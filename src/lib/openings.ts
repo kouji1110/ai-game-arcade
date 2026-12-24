@@ -38,6 +38,7 @@ export const OPENINGS: readonly Opening[] = [
   { id: 'yoku-aru-goshitsumon', ground: '#badeea', lines: ['はなしポットで、何ができますか。', 'ポットの頭のボタンを押してから話しかけると、ポットがお返事をします。'] },
   { id: 'tantou-fujiwara', ground: '#e3e283', lines: ['この12枚は、クッキーの空きかんに入っていた。'] },
   { id: 'saisho-no-hakushu', ground: '#7a8c5b', lines: ['拍手には、最初の一人がいる。', '私はそれで食べている。', '食べている、は言いすぎだった。', '一回四千円で、月に三回か四回。'] },
+  { id: 'mokutekichi', ground: '#ee8468', lines: ['中古で買った軽のカーナビは、', '前の持ち主の設定のままだった。'] },
 ];
 
 /** 2026-12-24 opens on the first; after the last it begins again. */

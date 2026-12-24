@@ -1,6 +1,6 @@
 /**
  * 海べの遊園地, between 横丁のあたり and 海のそば on 町の地図: one picture of 1440 like 朝市の通り.
- * The wheel turns (styles/machi-light.css); one can ride it at /machi/kanransha/. Seven of its twelve
+ * The wheel turns (styles/machi-light.css); one can ride it at /machi/kanransha/. Nine of its twelve
  * places are built. A free one is roped off (`FREE`): take its line out when something is built there.
  */
 import { INK, ROAD, SNOW, at, bare, circ, ground, lamp, land, lights, line, path, pine, put, rect, shade, words } from './machi-pen';
@@ -11,7 +11,7 @@ export const GONDOLAS = ['#e5352b', '#f08a2c', '#ffd21e', '#7fb24a', '#3f9a6d', 
 /** The middle of the wheel and how long its spokes are. */
 export const WHEEL = { x: 478, y: 92, r: 76 } as const;
 /** Places where nothing stands yet: the middle of the foot. */
-const FREE: readonly (readonly [number, number])[] = [[600, 462], [1320, 196], [842, 462], [1082, 462], [1320, 462]];
+const FREE: readonly (readonly [number, number])[] = [[600, 462], [842, 462], [1320, 462]];
 
 const snowOn = (d: string) => `<path class="yuki" d="${d}" fill="${SNOW}"/>`;
 const shine = (s: string) => {
@@ -125,6 +125,32 @@ function uranai() {
   shine(circ(1082, 168, 10, '#d7ecff'));
 }
 
+/** 顔出しパネル: 目も口も、ちがう所にはってある。うしろから、のぞいている人の足 */
+function panel() {
+  shade(1320, 196, 150);
+  put(line('M1262 196V120M1378 196V120', '#8a5a3c', 7) + line('M1306 196v-22M1334 196v-22', INK, 8));
+  put(rect(1246, 46, 148, 132, '#5b2a86', 5) + snowOn('M1243 50q0-8 9-8h136q9 0 9 8-14 7-30 1t-31 2-33-2-30 2-30-3Z'));
+  put(path('M1320 56c-44 0-58 34-58 66 0 22-3 38 1 48 8 6 20 3 24-6h66c4 9 16 12 24 6 4-10 1-26 1-48 0-32-14-66-58-66Z', '#1d1420') + `<ellipse cx="1320" cy="126" rx="44" ry="40" fill="#fffaf0"/>` + path('M1320 78c-8 20-34 22-46 48l-4-24 50-34 50 34-4 24c-12-26-38-28-46-48Z', '#1d1420') + circ(1290, 142, 8, '#f2a7a0') + circ(1350, 142, 8, '#f2a7a0'));
+  const eye = (x: number, y: number) => `<ellipse cx="${x}" cy="${y}" rx="11" ry="8" fill="#ffffff" stroke="${INK}" stroke-width="2.5"/>` + circ(x, y, 3.6, INK);
+  put(eye(1294, 114) + eye(1338, 134) + rect(1296, 90, 22, 8, INK, 4) + rect(1344, 110, 20, 8, INK, 4) + path('M1308 156q8-9 15-3 8-6 15 3-15 13-30 0Z', '#d8322b') + path('M1312 128q-6 12 4 12t4-12Z', '#e8c8a8'));
+  lights.push(rect(1246, 46, 148, 132, '#ffd98a22', 5));
+  shine(circ(1262, 40, 4, '#ffe36b') + circ(1320, 36, 4, '#ffe36b') + circ(1378, 40, 4, '#ffe36b'));
+}
+
+/** ゴーカート乗り場: 広い屋根の明かりと、柱が1本。桃色の車が、入ってくるところ */
+function gokart() {
+  shade(1082, 462, 190);
+  put(rect(1132, 366, 12, 96, '#fffdf6') + rect(1132, 424, 12, 9, '#c3cad4') + rect(1028, 366, 10, 78, '#dfe4ea'));
+  shine(rect(1006, 362, 156, 7, '#fff3c4'));
+  put(rect(996, 334, 176, 28, '#23307f', 4) + rect(996, 354, 176, 5, '#ee8468') + words(1084, 351, 'ゴーカート', 14, '#fffaf0') + snowOn('M993 337q0-8 9-8h164q9 0 9 8-16 7-34 1t-36 2-38-2-36 2-38-3Z'));
+  lights.push('<path d="M1006 369H1162L1186 462H982Z" fill="#fff0b055"/>');
+  put(rect(1040, 402, 24, 42, '#3f9a6d', 4) + rect(1044, 408, 16, 11, '#fffdf6', 2) + rect(998, 440, 60, 6, '#c3cad4', 2));
+  // 車
+  put(path('M1070 448q0-18 14-19l11-14h26l10 15q9 2 9 18Z', '#ee8468') + path('M1090 429l8-10h9v10ZM1111 419h7l7 10h-14Z', '#a9cfe0') + circ(1086, 450, 8, INK) + circ(1126, 450, 8, INK) + circ(1086, 450, 3, '#c3cad4') + circ(1126, 450, 3, '#c3cad4'));
+  shine(circ(1073, 441, 3.4, '#ffe98a'));
+  put(person(1158, 460, '#3f7fb5', '#ee8468'));
+}
+
 /** Stakes and a rope: something will be built here. */
 const lot = (x: number, y: number) =>
   put(path(`M${x - 54} ${y - 48}H${x + 54}L${x + 64} ${y - 4}H${x - 64}Z`, '#1c24300f') + line(`M${x - 54} ${y - 58}H${x + 54}L${x + 64} ${y - 16}H${x - 64}Z`, '#ffffff', 2.5) + line(`M${x - 54} ${y - 48}v-15M${x + 54} ${y - 48}v-15M${x - 64} ${y - 4}v-18M${x + 64} ${y - 4}v-18`, '#8a5a3c', 5));
@@ -153,6 +179,10 @@ export function drawYuen() {
   gamecorner();
   at('page:lives/shitteiru/');
   uranai();
+  at('game:fukuwarai');
+  panel();
+  at('story:mokutekichi');
+  gokart();
   at();
   for (const [x, y, s] of [[30, 214, 0.75], [292, 206, 0.8], [340, 176, 0.65], [636, 196, 0.9], [690, 226, 0.75], [742, 214, 0.7], [1000, 222, 0.7], [1210, 206, 0.95], [1412, 226, 0.8], [30, 480, 0.8], [496, 486, 0.75], [700, 492, 0.85], [742, 470, 0.9], [1200, 484, 0.8], [1420, 476, 0.9]] as const) pine(x, y, s);
   lamp(286, 250); lamp(700, 250); lamp(1000, 250); lamp(1220, 250); lamp(270, 470); lamp(990, 470);

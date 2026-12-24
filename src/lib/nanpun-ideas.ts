@@ -22,6 +22,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:yoyaku-gomei', min: 6, feel: 'think', say: { hitori: '7人のうち2匹がたぬき。6人の話を聞いて、票を入れます。', futari: '1台を2人で見て、だれに入れるか、小声で決めます。', minna: '全員で1人の幹事になって、票を多数決で決めます。' } },
   { ref: 'game:muzai-no-houga', min: 15, feel: 'word', laugh: true, say: { minna: '1人が被告人、ほかの人が決める。スマホは、まわして使います。' } },
   // ---- 考えるもの
+  { ref: 'game:fukuwarai', min: 2, feel: 'action', say: { hitori: 'むかいにすわったお母さんの「右」は、こちらの左です。', kodomo: 'へんな顔にすると、顔がひとこと言います。', futari: '声をかける係と、「そこ！」の係に分かれて。' } },
   { ref: 'game:kagefumi', min: 2, feel: 'action', say: { hitori: '夕日が低くなるほど、自分の影が長くなってこまります。', kodomo: '走る係と、うしろの影を見はる係に分かれて。', futari: '1日ずつ交代で。鬼だった時間が短いほうの勝ち。' } },
   { ref: 'game:cake-wa-buji', min: 3, feel: 'action', laugh: true, say: { hitori: '箱の中は見えません。鈴が鳴らない速さで、うちまで。', kodomo: '歩く係と、箱から聞こえた音を言う係に分かれて。', futari: '1人1箱ずつ。あけるのは、相手の役。' } },
   { ref: 'game:ugoitenaimon', min: 4, feel: 'action', laugh: true, say: { hitori: '子ども6人を相手に、鬼を1人で。', kodomo: '大人がとなえて、子どもが「うごいた！」と指す係。', futari: 'となえる人と、指す人に分かれて。' } },
@@ -67,6 +68,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'story:otsuresama', min: 4, feel: 'read', say: { hitori: 'イブの迷子の受付の話です。後味は、よくありません。' } },
   { ref: 'story:sanpun-dake-rainen', min: 5, feel: 'read', say: { hitori: '駅の時計だけが、3分早く来年になります。' } },
   { ref: 'story:yomu-tabi-ni-ichigyou', min: 3, feel: 'read', say: { hitori: '13行の話を、13回読みます。読むたびに、別の話です。', futari: '1回読むごとに、いま何が起きているか言いあいます。', minna: '1人が声に出して読み、みんなで「どこが消えた？」を当てます。' } },
+  { ref: 'story:mokutekichi', min: 4, feel: 'read', say: { hitori: '中古の車に残っていた行き先へ、近い順に行ってみる話。' } },
   { ref: 'story:saisho-no-hakushu', min: 5, feel: 'read', say: { hitori: '拍手をするのが仕事の人の、いちばん長い14秒。' } },
   { ref: 'story:hyakunijuu-made', min: 4, feel: 'read', say: { hitori: '1本の柱についた線を、高いほうから順に読みます。' } },
   { ref: 'story:juunikai-kara', min: 4, feel: 'read', say: { hitori: '12階から1階まで読んで、こんどは下から上へ。同じ文が、別の話になります。', futari: '1人がおりながら読み、もう1人が、のぼりながら読みます。' } },

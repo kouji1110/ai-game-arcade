@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { BALL, DARK, DRAW } from '../src/lib/damashie/draw';
+import { BALL, DARK, DRAW, ROAD, onRoad } from '../src/lib/damashie/draw';
 import { TRICKS, damashiePath, trickOf } from '../src/lib/damashie/list';
 import { HOLES, LOUD, OCTAVE, ROUND, holeAt, lead, pickLead, voices, whistle } from '../src/lib/damashie/oto';
 import { SOLIDS } from '../src/lib/damashie/solid';
@@ -52,6 +52,18 @@ describe('だまし絵', () => {
     }
     expect(at['#ffe500']!.length).toBeGreaterThan(50);
     expect(at['#ffe500']).toEqual(at['#10107a']);
+  });
+  it('keeps every ball of the rolling wheel on its own straight road, and all of them on one circle', () => {
+    for (let t = 0; t < ROAD.lap; t += 0.31) {
+      const turn = (t / ROAD.lap) * Math.PI * 2;
+      const hub = [500 + (ROAD.r / 2) * Math.cos(turn), 375 + (ROAD.r / 2) * Math.sin(turn)] as const;
+      for (let i = 0; i < ROAD.n; i++) {
+        const [x, y] = onRoad(i, t);
+        const a = (i / ROAD.n) * Math.PI;
+        expect((x - 500) * Math.sin(a) - (y - 375) * Math.cos(a)).toBeCloseTo(0);
+        expect(Math.hypot(x - hub[0], y - hub[1])).toBeCloseTo(ROAD.r / 2);
+      }
+    }
   });
   it('draws 13 dots and nothing else, each moving the same way wherever the knob stands', () => {
     const FRAMES = 44;

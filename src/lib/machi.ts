@@ -213,6 +213,8 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'page:lives/futari/', spot: 'コーヒーカップ', x: M, y: LOW, label: 'ふたりの目で', kind: '読む' },
       { ref: 'page:lab/detarame/', spot: 'ゲームコーナー', x: TILE.w + L, y: UP, label: 'でたらめに押す', kind: '見る' },
       { ref: 'page:lives/shitteiru/', spot: '占いの館', x: TILE.w + M, y: UP, label: 'あなただけが知っている', kind: '読む' },
+      { ref: 'game:fukuwarai', spot: '顔出しパネル', x: TILE.w + 600, y: UP },
+      { ref: 'story:mokutekichi', spot: 'ゴーカート乗り場', x: TILE.w + M, y: LOW },
     ],
   },
   {

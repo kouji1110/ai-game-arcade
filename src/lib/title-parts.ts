@@ -13,6 +13,7 @@ const TURNS: readonly string[] = [
   'みかんが一つ|足りない',
   '字幕は|自動生成です',
   'となりの|Wi-Fi',
+  'そこじゃない|福笑い',
 ];
 const BY_TITLE = new Map(TURNS.map((t) => [t.replaceAll('|', ''), t.split('|')]));
 

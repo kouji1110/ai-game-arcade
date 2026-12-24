@@ -41,6 +41,7 @@ export const GAME_LETTERS = [
   { slug: 'santa-no-shitami', file: 'tego', font: 'new-tegomin', weight: 400, from: ['index.html', 'game.js', 'logic.js'], only: /./, more: '0123456789Z（）？' },
   { slug: 'ugoitenaimon', file: 'yuhi', font: 'reggae-one', weight: 400, more: said('ugoitenaimon', ['index.html', 'game.js', 'logic.js']) + '.m' },
   { slug: 'kagefumi', file: 'kage', font: 'potta-one', weight: 400, more: said('kagefumi', ['index.html', 'game.js', 'logic.js']) + '.m' },
+  { slug: 'fukuwarai', file: 'fuku', font: 'kaisei-decol', weight: 700, more: said('fukuwarai', ['index.html', 'game.js', 'logic.js']) + '.m' },
   { slug: 'cake-wa-buji', file: 'kiwi', font: 'kiwi-maru', weight: 500, more: said('cake-wa-buji', ['index.html', 'game.js', 'logic.js', 'words.js', 'open.js']) + '.m%' },
   ...mannaka(),
 ];

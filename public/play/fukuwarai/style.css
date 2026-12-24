@@ -1,0 +1,429 @@
+/* ポスターのまま: 紫のふろしき、紙の白、墨。黄色は、いま押すものだけ */
+@font-face {
+  font-family: 'Fuku';
+  src: url('fuku.woff2') format('woff2');
+  font-display: swap;
+}
+:root {
+  --world: #5b2a86;
+  --world-ink: #ffffff;
+  --world-soft: rgba(255, 255, 255, 0.16);
+  --ink: #1d1420;
+  --paper: #f7efdc;
+  --deep: #3b1760;
+  --yellow: #ffd500;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--world);
+  color: var(--paper);
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
+body {
+  word-break: auto-phrase;
+  --ph: 1;
+}
+button {
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+#app,
+#play,
+#title {
+  position: absolute;
+  inset: 0;
+}
+#play {
+  display: none;
+}
+#app[data-screen='play'] #play {
+  display: block;
+}
+#view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  height: 50px;
+  padding: max(3px, env(safe-area-inset-top, 0px)) 6px 0;
+  display: flex;
+  align-items: center;
+}
+.icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--deep);
+  color: var(--paper);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.icon svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#sound[aria-pressed='true'] .off,
+#sound[aria-pressed='false'] .on {
+  display: none;
+}
+#who {
+  margin: 0 auto;
+  padding: 4px 12px 6px;
+  border-radius: 20px;
+  background: var(--deep);
+  text-align: center;
+  white-space: nowrap;
+  font: 700 14px/1.25 'Fuku', serif;
+}
+#who b {
+  font-size: 20px;
+  margin-right: 8px;
+}
+#reply {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  padding: 5px 14px 7px;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: #ffffff;
+  color: var(--ink);
+  font: 700 19px/1.2 'Fuku', serif;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+#reply:empty {
+  display: none;
+}
+#pad {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0;
+  height: calc(212px + env(safe-area-inset-bottom, 0px));
+  padding: 4px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  grid-template-columns: 92px minmax(0, 270px);
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+}
+#card0 {
+  padding: 6px 4px 7px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+  font: 700 15px/1.2 'Fuku', serif;
+}
+#sample {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 3px;
+}
+#cross {
+  display: grid;
+  height: 100%;
+  grid-template: 1fr 1fr 1fr / 1fr 1.25fr 1fr;
+  grid-template-areas: '. u .' 'l s r' '. d .';
+  gap: 6px;
+}
+#cross button {
+  min-height: 48px;
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 700 27px/1 'Fuku', serif;
+}
+#cross [data-w='up'] {
+  grid-area: u;
+}
+#cross [data-w='left'] {
+  grid-area: l;
+}
+#cross [data-w='right'] {
+  grid-area: r;
+}
+#cross [data-w='down'] {
+  grid-area: d;
+}
+#cross [data-w='soko'] {
+  grid-area: s;
+  background: var(--yellow);
+  font-size: 25px;
+}
+#cross button.now {
+  background: #c9a9e6;
+}
+#cross button:active {
+  transform: scale(0.95);
+}
+#end {
+  position: absolute;
+  z-index: 4;
+  inset: auto 0 0;
+  padding: 16px 18px max(14px, env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: var(--deep);
+}
+#endLine {
+  margin: 0;
+  font: 700 clamp(23px, 6.4vmin, 40px)/1.3 'Fuku', serif;
+  text-wrap: balance;
+}
+#endMore {
+  margin: 5px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: 700;
+  color: #dcc8ef;
+  white-space: pre-line;
+}
+#endMore:empty {
+  display: none;
+}
+#score {
+  margin: 10px 0 12px;
+  display: flex;
+  gap: 28px;
+  justify-content: center;
+}
+#score p {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+#score b {
+  font: 700 27px/1 'Fuku', serif;
+  color: var(--yellow);
+}
+.row {
+  width: min(460px, 100%);
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 10px;
+}
+.btn {
+  min-height: 52px;
+  padding: 4px 12px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.17);
+  color: var(--paper);
+  font: 700 20px/1.15 'Fuku', serif;
+}
+.btn.main {
+  background: var(--yellow);
+  color: var(--ink);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+button:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}
+#sheet {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  padding: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--deep);
+}
+#card {
+  width: min(480px, 100%);
+}
+#card.book {
+  width: min(880px, 100%);
+}
+#card h2 {
+  margin: 0 0 12px;
+  font: 700 28px/1.2 'Fuku', serif;
+}
+#card h2 small {
+  margin-left: 10px;
+  font-size: 20px;
+  color: var(--yellow);
+}
+#card ul {
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  font-size: 17px;
+  line-height: 1.55;
+  font-weight: 700;
+}
+#card .people {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-bottom: 12px;
+}
+#card .one {
+  min-height: 78px;
+  padding: 8px 14px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.14);
+  text-align: left;
+}
+#card .one b {
+  display: block;
+  font: 700 20px/1.3 'Fuku', serif;
+}
+#card .one span {
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+#card .one:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#card .lines {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+#card .lines p {
+  margin: 0;
+  min-height: clamp(38px, 6.4vh, 50px);
+  padding: 3px 9px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.1);
+  color: #dcc8ef;
+}
+#card .lines p.has {
+  background: var(--paper);
+  color: var(--ink);
+}
+#card > .btn {
+  width: 100%;
+}
+#live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (hover: none) {
+  #card .keys {
+    display: none;
+  }
+}
+@media (min-width: 700px) {
+  #card .lines {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  #card .lines p {
+    min-height: 62px;
+    font-size: 15px;
+  }
+}
+@media (min-width: 700px) and (min-height: 900px) and (max-aspect-ratio: 1/1) {
+  #pad {
+    height: 270px;
+    grid-template-columns: 130px 380px;
+    gap: 24px;
+  }
+}
+/* よこ長: 紙は左、声は右 */
+@media (min-aspect-ratio: 1/1) {
+  #pad,
+  #end {
+    inset: 50px 0 0 auto;
+    width: var(--side);
+    height: auto;
+  }
+  #pad {
+    grid-template: auto minmax(0, 260px) / minmax(0, 300px);
+    align-content: center;
+    gap: 18px;
+    padding: 0 20px 20px;
+    background: none;
+  }
+  #card0 {
+    justify-self: center;
+    width: clamp(84px, 24vh, 170px);
+  }
+  #end {
+    inset: 0 0 0 auto;
+    justify-content: center;
+    padding: 60px 24px 24px;
+  }
+  #score {
+    flex-direction: column;
+    gap: 12px;
+    margin: 22px 0;
+  }
+  #score p {
+    justify-content: center;
+  }
+  #end .row {
+    grid-template-columns: 1fr;
+  }
+  #bar {
+    right: var(--side);
+  }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 460px) {
+  #pad {
+    inset: 0 0 0 auto;
+    grid-template: minmax(0, 210px) / 74px minmax(0, 220px);
+    gap: 10px;
+    padding: 0 12px;
+  }
+}
+/* ポスターの梅の もようが、画面のはしまで つづく */
+#app #title.poster {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='66' height='58' viewBox='0 0 92 80'%3E%3Cg fill='%236b3a97'%3E%3Cg id='u'%3E%3Ccircle cx='20' cy='11' r='7.5'/%3E%3Ccircle cx='29' cy='17.5' r='7.5'/%3E%3Ccircle cx='25.5' cy='28' r='7.5'/%3E%3Ccircle cx='14.5' cy='28' r='7.5'/%3E%3Ccircle cx='11' cy='17.5' r='7.5'/%3E%3C/g%3E%3Cuse xlink:href='%23u' x='46' y='40'/%3E%3C/g%3E%3C/svg%3E");
+}

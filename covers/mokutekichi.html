@@ -1,0 +1,25 @@
+<!-- 目的地の履歴: カーナビの道すじが、ひと筆がきの家になりかけている。車は、まだ とちゅう -->
+<style>body{background:#ee8468}svg{position:absolute;inset:0}</style>
+<svg width="600" height="900" viewBox="0 0 600 900">
+<defs><filter id="g" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.02"/></filter></defs>
+<rect width="600" height="900" fill="#ee8468"/>
+<!-- 川と 畑 -->
+<path d="M-20 850C120 800 160 730 300 742C440 752 500 820 640 790V850C520 880 430 812 300 802C180 792 120 870-20 920Z" fill="#f8c7a4"/>
+<!-- ほかの道 -->
+<g fill="none" stroke="#fbe3cb" stroke-linecap="round" stroke-linejoin="round">
+<path d="M-20 700H620M-20 452H620M150-20V920M450-20V920" stroke-width="20"/>
+<path d="M300 240V-20M300 240L620 505M300 240L-20 505M150 575H-20M450 575H620M300 700V920M-20 330H190M410 330H620M60 700V920M540 700V920M60 452V-20M540 452V-20M240 700V575H360V700" stroke-width="9"/>
+</g>
+<!-- 道すじ -->
+<path d="M362 700H450V452L300 326L150 452V628" fill="none" stroke="#fff8ea" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M362 700H450V452L300 326L150 452V628" fill="none" stroke="#23307f" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M150 640V700H238" fill="none" stroke="#23307f" stroke-width="12" stroke-dasharray="1 25" stroke-linecap="round"/>
+<circle cx="362" cy="700" r="13" fill="#fff8ea"/>
+<!-- いまの場所 -->
+<g transform="translate(150 610)"><circle r="54" fill="#fff8ea"/><path d="M0 34L30-28L0-13L-30-28Z" fill="#d42a2a"/></g>
+<!-- 行き先 -->
+<g transform="translate(262 700)"><path d="M0 4C-14-26-42-48-42-80A42 42 0 0 1 42-80C42-48 14-26 0 4Z" fill="#d42a2a" stroke="#fff8ea" stroke-width="9"/><circle cy="-80" r="15" fill="#fff8ea"/></g>
+<rect width="600" height="900" filter="url(#g)" opacity=".13"/>
+<text x="300" y="128" text-anchor="middle" font-family="Zen Kaku Gothic New" font-weight="900" font-size="104" fill="#23307f" stroke="#ee8468" stroke-width="26" paint-order="stroke" stroke-linejoin="round" letter-spacing="-3">目的地の</text>
+<text x="300" y="242" text-anchor="middle" font-family="Zen Kaku Gothic New" font-weight="900" font-size="104" fill="#23307f" stroke="#ee8468" stroke-width="26" paint-order="stroke" stroke-linejoin="round">履歴</text>
+</svg>

@@ -1,0 +1,27 @@
+<!-- そこじゃない福笑い: 題の字が、そのまま顔の部品。まゆも目も口も、教えた所に行ってくれない -->
+<style>body{background:#5b2a86}svg{position:absolute;inset:0}text{font-family:'Kaisei Decol';font-weight:700;stroke:currentColor;stroke-width:3;stroke-linejoin:round}</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+<defs>
+<pattern id="ume" width="92" height="80" patternUnits="userSpaceOnUse"><g fill="#6b3a97"><g id="u"><circle cx="20" cy="11" r="7.5"/><circle cx="29" cy="17.500" r="7.500"/><circle cx="25.500" cy="28" r="7.500"/><circle cx="14.500" cy="28" r="7.500"/><circle cx="11" cy="17.500" r="7.500"/></g><use href="#u" x="46" y="40"/></g></pattern>
+<filter id="cut" x="-.2" y="-.2" width="1.4" height="1.4"><feDropShadow dx="5" dy="8" stdDeviation="0" flood-color="#1d1420" flood-opacity=".3"/></filter>
+</defs>
+<rect width="600" height="800" fill="#5b2a86"/><rect width="600" height="800" fill="url(#ume)"/>
+<!-- 髪と顔 -->
+<g transform="translate(300 420) scale(.87) translate(-300 -420)">
+<path d="M300 40C120 40-10 170-14 400C-20 560 0 690-24 800C20 850 90 830 120 770H480C510 830 580 850 624 800C600 690 620 560 614 400C610 170 480 40 300 40Z" fill="#1d1420"/>
+<path d="M300 132C168 132 98 214 82 330C70 400 22 452 32 552C44 690 160 770 300 770C440 770 556 690 568 552C578 452 530 400 518 330C502 214 432 132 300 132Z" fill="#fffaf0"/>
+<path d="M300 116C266 206 160 230 76 338L60 250L150 130L300 84L450 130L540 250L524 338C440 230 334 206 300 116Z" fill="#1d1420"/>
+<path d="M226 48C240-6 360-6 374 48C346 74 254 74 226 48Z" fill="#d8322b"/>
+<circle cx="112" cy="590" r="56" fill="#f2a7a0"/><circle cx="490" cy="600" r="56" fill="#f2a7a0"/>
+<!-- まゆ -->
+<g filter="url(#cut)"><g transform="translate(196 262) rotate(-17)"><path d="M-128 44C-124-50 10-92 124-52C140-4 122 34 100 42C30 14-54 18-128 44Z" fill="#1d1420" stroke="#fffdf6" stroke-width="9" stroke-linejoin="round"/><text x="2" y="8" font-size="70" text-anchor="middle" fill="#fffdf6" color="#fffdf6" letter-spacing="-4">そこ</text></g></g>
+<g filter="url(#cut)"><g transform="translate(446 336) rotate(24)"><path d="M128 46C122-48-10-88-116-52C-134-6-116 34-96 42C-28 14 54 20 128 46Z" fill="#1d1420" stroke="#fffdf6" stroke-width="9" stroke-linejoin="round"/><text x="-4" y="12" font-size="70" text-anchor="middle" fill="#fffdf6" color="#fffdf6" letter-spacing="-6">じゃ</text></g></g>
+<!-- 目 -->
+<g filter="url(#cut)"><g transform="translate(150 424) rotate(-8)"><ellipse rx="84" ry="62" fill="#fffdf6" stroke="#1d1420" stroke-width="13"/><text y="34" font-size="100" text-anchor="middle" fill="#1d1420" color="#1d1420">な</text></g></g>
+<g filter="url(#cut)"><g transform="translate(392 498) rotate(10)"><ellipse rx="84" ry="62" fill="#fffdf6" stroke="#1d1420" stroke-width="13"/><text y="34" font-size="100" text-anchor="middle" fill="#1d1420" color="#1d1420">い</text></g></g>
+<!-- 鼻 -->
+<g filter="url(#cut)"><g transform="translate(222 556) rotate(-13)"><path d="M-14-76C-24-24-70 4-58 44C-40 72 40 72 58 44C70 4 24-24 14-76Z" fill="#fffdf6" stroke="#1d1420" stroke-width="10" stroke-linejoin="round"/><text y="42" font-size="80" text-anchor="middle" fill="#1d1420" color="#1d1420">福</text></g></g>
+<!-- 口 -->
+<g filter="url(#cut)"><g transform="translate(376 676) rotate(-12)"><path d="M-150-14C-104-84-44-78 0-52C44-78 104-84 150-14C108 64 54 84 0 84C-54 84-108 64-150-14Z" fill="#d8322b" stroke="#fffdf6" stroke-width="9" stroke-linejoin="round"/><text y="42" font-size="112" text-anchor="middle" fill="#fffdf6" color="#fffdf6" letter-spacing="-4">笑い</text></g></g>
+</g>
+</svg>

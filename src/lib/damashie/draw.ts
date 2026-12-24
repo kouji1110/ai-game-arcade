@@ -547,4 +547,45 @@ const kuchibue: Draw = (c, k, t) => {
   c.arc(x + 11, y - 16, 5.5, 0, 7);
   c.fill();
 };
-export const DRAW: Record<string, Draw> = { tama, kage, ashi, mawaru, kabe, uzu, ugoku, kieru, tooku, rouka, ten, agari, kuchibue };
+/** Eight balls, each on a straight road of its own through the middle: where ball `i` is at `t` seconds. */
+export const ROAD = { n: 8, r: 262, lap: 4.6 };
+export function onRoad(i: number, t: number): [number, number] {
+  const a = (i / ROAD.n) * Math.PI;
+  const d = ROAD.r * Math.cos((t / ROAD.lap) * Math.PI * 2 - a);
+  return [500 + d * Math.cos(a), 375 + d * Math.sin(a)];
+}
+const korogaru: Draw = (c, k, t) => {
+  fill(c, '#1f4a43');
+  c.fillStyle = '#2b6157';
+  c.beginPath();
+  c.arc(500, 375, ROAD.r + 48, 0, 7);
+  c.fill();
+  c.lineCap = 'round';
+  c.globalAlpha = ease(k);
+  for (let i = 0; i < ROAD.n; i++) {
+    const a = (i / ROAD.n) * Math.PI;
+    const [x, y] = [Math.cos(a) * ROAD.r, Math.sin(a) * ROAD.r];
+    c.strokeStyle = i === 0 ? '#ffe500' : '#8fc4b4';
+    c.lineWidth = i === 0 ? 9 : 5;
+    c.beginPath();
+    c.moveTo(500 - x, 375 - y);
+    c.lineTo(500 + x, 375 + y);
+    c.stroke();
+  }
+  c.globalAlpha = 1;
+  for (let i = ROAD.n - 1; i >= 0; i--) {
+    const [x, y] = onRoad(i, t);
+    c.fillStyle = '#fff6e0';
+    c.beginPath();
+    c.arc(x, y, 27, 0, 7);
+    c.fill();
+    if (i) continue;
+    c.globalAlpha = ease(k);
+    c.fillStyle = '#ffe500';
+    c.beginPath();
+    c.arc(x, y, 27, 0, 7);
+    c.fill();
+    c.globalAlpha = 1;
+  }
+};
+export const DRAW: Record<string, Draw> = { tama, kage, ashi, mawaru, kabe, uzu, ugoku, kieru, tooku, rouka, ten, agari, kuchibue, korogaru };
