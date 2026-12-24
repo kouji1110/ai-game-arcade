@@ -348,7 +348,7 @@ button:focus-visible {
   background: none;
 }
 #card .list {
-  max-height: min(560px, calc(100dvh - 160px));
+  max-height: min(620px, calc(100dvh - 142px));
   margin: 0;
   padding: 2px 4px 6px;
   overflow-x: hidden;
