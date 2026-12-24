@@ -1,0 +1,294 @@
+---
+import LabPage from '../../components/LabPage.astro';
+import { EVERY, PEOPLE, RIGHT, chance } from '../../lib/lab/kensa';
+
+const ill = PEOPLE / EVERY[0];
+const well = PEOPLE - ill;
+const found = Math.round(ill * RIGHT[1]);
+const wrong = Math.round(well * (1 - RIGHT[1]));
+const twice = Math.round(chance(EVERY[0], RIGHT[1], 2) * 10);
+const many = (n: number) => n.toLocaleString('ja-JP');
+---
+
+<LabPage slug="kensa">
+  <section class="lab-stage ks" data-ks aria-label="町の全員を検査する">
+    <p class="lab-say ks-say" role="status" data-say>{PEOPLE / 10000}万人の町です。だれが病気かは、見ても分かりません。</p>
+    <canvas class="ks-town" data-crowd role="img" aria-label="町の人が小さくびっしり並んでいる絵"></canvas>
+    <p class="ks-key">
+      <span><i class="k-grey"></i>町の人</span>
+      <span><i class="k-yellow"></i>陽性と出た人</span>
+      <span><i class="k-ill"></i>本当に病気の人</span>
+    </p>
+    <div class="ks-keys">
+      <button type="button" class="btn btn-hi" data-go>全員を検査する</button>
+      <button type="button" class="btn btn-hi" data-twice hidden>陽性の人だけ、もう1回検査する</button>
+    </div>
+    <p class="lab-note ks-note" data-note></p>
+    <dl class="ks-bars" data-bars hidden>
+      <div data-bar="1"><dt>1回の検査で陽性</dt><dd><span class="ks-bar" aria-hidden="true"><i></i></span><span data-words></span></dd></div>
+      <div data-bar="2" hidden><dt>2回とも陽性</dt><dd><span class="ks-bar" aria-hidden="true"><i></i></span><span data-words></span></dd></div>
+    </dl>
+    <div data-result></div>
+    <div class="ks-knobs" data-knobs hidden>
+      <h2>数を変えて、もう一度</h2>
+      <div class="lab-knob"><span id="ks-every">病気の人</span>
+        <div class="lab-seg" role="group" aria-labelledby="ks-every" data-every>
+          {EVERY.map((n, i) => <button type="button" value={n} aria-pressed={i === 0 ? 'true' : 'false'}>{n}人に1人</button>)}
+        </div>
+      </div>
+      <div class="lab-knob"><span id="ks-right">検査が当たる割合</span>
+        <div class="lab-seg" role="group" aria-labelledby="ks-right" data-right>
+          {RIGHT.map((r, i) => <button type="button" value={r} aria-pressed={i === 1 ? 'true' : 'false'}>{+(r * 100).toFixed(1)}%</button>)}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Fragment slot="why">
+    <p>{many(PEOPLE)}人のうち、病気の人は{ill}人。99%が陽性になるので、約{found}人です。</p>
+    <p>健康な人は{many(well)}人います。外れは1%だけでも、約{wrong}人が陽性になります。<b>健康な人が多すぎて、1%の外れのほうが、病気の人より多い</b>のです。</p>
+    <p>陽性の人だけをもう1回検査すると、こんどは病気の人がずっと多い集まりを調べることになります。だから、約{twice}割まで上がります。</p>
+    <p>ここでは、2回目の外れかたは1回目と関係ないことにしています。本当の検査は、同じ人がくり返し外れることもあるので、別の方法で確かめることがあります。</p>
+    <p>また、本当の検査は、症状がある人や心配する理由がある人が受けることが多く、そのときの数字はちがいます。検査を受けない理由にも、陽性を放っておく理由にもなりません。陽性が出たら、再検査や医師への相談を。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { EVERY, PEOPLE, RIGHT, chance, count, town, type Town } from '../../lib/lab/kensa';
+  import { fresh } from '../../lib/lab/rng';
+  import { choose, done, loop, onLook, reduced } from '../../scripts/lab/kit';
+  import { drawTown, spots, type Figure } from '../../scripts/lab/kensa-draw';
+
+  onPage('lab-kensa', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-ks]');
+    if (!root) return;
+    const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const canvas = q<HTMLCanvasElement>('[data-crowd]');
+    const go = q<HTMLButtonElement>('[data-go]');
+    const again = q<HTMLButtonElement>('[data-twice]');
+    const rnd = fresh();
+    const first = q('[data-say]').textContent!;
+    const many = (n: number) => n.toLocaleString('ja-JP');
+
+    let every: number = EVERY[0];
+    let right: number = RIGHT[1];
+    let now: Town | null = null;
+    let n = count(town(() => 0.5, PEOPLE, 1, 0));
+    /** Who the first test called, the ill ones first (as they stand after being counted), and in town order. */
+    let called: number[] = [];
+    let sorted: number[] = [];
+    let kept: number[] = [];
+    type Step = 'town' | 'sweep' | 'gather' | 'held' | 'reveal' | 'sort' | 'told' | 'sweep2' | 'gather2' | 'twice';
+    let step: Step = 'town';
+    let t = 0;
+    const LONG: Partial<Record<Step, number>> = { sweep: 3.2, gather: 1.8, reveal: 2.4, sort: 1.1, sweep2: 2.4, gather2: 1.6 };
+    const AFTER: Partial<Record<Step, Step>> = { sweep: 'gather', gather: 'held', reveal: 'sort', sort: 'told', sweep2: 'gather2', gather2: 'twice' };
+
+    const ease = (p: number) => (p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2);
+    const between = (a: number, b: number, p: number) => a + (b - a) * p;
+    const share = (hit: number, of: number) => (hit === of ? 100 : Math.min(99, Math.round((hit / Math.max(1, of)) * 100)));
+    /** How many of the ill have been shown black so far. */
+    const shownIll = () => Math.min(n.hit, Math.floor(Math.min(1, t / (LONG.reveal! * 0.9)) * n.hit));
+
+    function* figures(w: number, h: number): Iterable<Figure> {
+      const all = spots(PEOPLE, w, h);
+      const at = (i: number) => ({ x: all.x(i), y: all.y(i), s: all.s });
+      const p = Math.min(1, t / (LONG[step] ?? 1));
+      if (step === 'town' || step === 'sweep') {
+        for (let i = 0; i < PEOPLE; i++) {
+          const up = step === 'sweep' && !!now!.first[i] && (all.x(i) + all.s / 2) / w < p;
+          yield { ...at(i), kind: up ? 'yellow' : 'grey', up };
+        }
+        return;
+      }
+      // Who is ill goes to the foot: that stays in sight when the page moves down to the answer.
+      const big = spots(called.length, w, h, 84, true);
+      const to = (k: number) => ({ x: big.x(k), y: big.y(k), s: big.s });
+      if (step === 'gather') {
+        // First the others walk off, then those with a hand up come together.
+        const gone = Math.min(1, p / 0.45);
+        const move = ease(Math.max(0, (p - 0.3) / 0.7));
+        if (gone < 1)
+          for (let i = 0; i < PEOPLE; i++)
+            if (!now!.first[i]) yield { x: all.x(i), y: all.y(i) + gone * gone * 60, s: all.s, kind: 'grey', up: false, alpha: 1 - gone };
+        for (let k = 0; k < called.length; k++) {
+          const a = at(called[k]!);
+          const b = to(k);
+          yield { x: between(a.x, b.x, move), y: between(a.y, b.y, move), s: between(a.s, b.s, move), kind: 'yellow', up: true };
+        }
+        return;
+      }
+      if (step === 'held' || step === 'reveal') {
+        let left = step === 'held' ? 0 : shownIll();
+        for (let k = 0; k < called.length; k++) {
+          const black = now!.ill[called[k]!] === 1 && left > 0;
+          if (black) left--;
+          yield { ...to(k), kind: black ? 'ill' : 'yellow', up: true };
+        }
+        return;
+      }
+      const slot = new Map(sorted.map((i, k) => [i, k]));
+      const kind = (i: number) => (now!.ill[i] ? ('ill' as const) : ('yellow' as const));
+      if (step === 'sort') {
+        const move = ease(p);
+        for (let k = 0; k < called.length; k++) {
+          const i = called[k]!;
+          const a = to(k);
+          const b = to(slot.get(i)!);
+          yield { x: between(a.x, b.x, move), y: between(a.y, b.y, move), s: a.s, kind: kind(i), up: true };
+        }
+        return;
+      }
+      if (step === 'told' || step === 'sweep2') {
+        for (let k = 0; k < sorted.length; k++) {
+          const i = sorted[k]!;
+          // The tester goes over them again: who is not called this time lets the hand down and turns grey.
+          const seen = step === 'sweep2' && (big.x(k) + big.s / 2) / w < p;
+          const out = seen && !now!.second[i];
+          yield { ...to(k), kind: out && !now!.ill[i] ? 'grey' : kind(i), up: !out };
+        }
+        return;
+      }
+      const last = spots(kept.length, w, h, 72);
+      const move = ease(step === 'twice' ? 1 : Math.max(0, (p - 0.25) / 0.75));
+      const gone = step === 'twice' ? 1 : Math.min(1, p / 0.4);
+      if (gone < 1)
+        for (let k = 0; k < sorted.length; k++) {
+          const i = sorted[k]!;
+          if (!now!.second[i]) yield { x: big.x(k), y: big.y(k) + gone * gone * 60, s: big.s, kind: now!.ill[i] ? 'ill' : 'grey', up: false, alpha: 1 - gone };
+        }
+      for (let k = 0; k < kept.length; k++) {
+        const i = kept[k]!;
+        const a = to(slot.get(i)!);
+        yield { x: between(a.x, last.x(k), move), y: between(a.y, last.y(k), move), s: between(a.s, last.s, move), kind: kind(i), up: true };
+      }
+    }
+    const wave = () => (step === 'sweep' || step === 'sweep2' ? Math.min(1, t / LONG[step]!) : undefined);
+    const draw = () => drawTown(canvas, figures, wave());
+
+    const bar = (which: 1 | 2, hit: number, of: number) => {
+      const row = q(`[data-bar="${which}"]`);
+      row.hidden = false;
+      row.querySelector('i')!.style.width = `${(hit / Math.max(1, of)) * 100}%`;
+      row.querySelector('[data-words]')!.textContent = `${many(of)}人のうち病気は${many(hit)}人（${share(hit, of)}%）`;
+      q('[data-bars]').hidden = false;
+    };
+    /** What is said and which button there is, at each stop. */
+    const words = () => {
+      const say = q('[data-say]');
+      const busy = step === 'sweep' || step === 'gather' || step === 'reveal' || step === 'sort' || step === 'sweep2' || step === 'gather2';
+      go.disabled = again.disabled = busy;
+      if (step === 'sweep') say.textContent = `全員を検査しています。陽性の人は、手をあげます。`;
+      else if (step === 'gather') say.textContent = '陰性の人は、帰ります。';
+      else if (step === 'held') {
+        say.textContent = `陽性は${many(n.positive)}人。この中で、本当に病気なのは何人でしょう？`;
+        go.textContent = '本当に病気の人を見る';
+      } else if (step === 'reveal') say.textContent = `本当に病気の人は、黒くなります。${many(shownIll())}人`;
+      else if (step === 'told') {
+        say.textContent = `陽性${many(n.positive)}人のうち、本当に病気なのは${many(n.hit)}人（${share(n.hit, n.positive)}%）。`;
+        const missed = n.ill - n.hit;
+        q('[data-note]').textContent = `何回もやると、平均は${(chance(every, right) * 100).toFixed(1)}%です。町の病気の人は${many(n.ill)}人で、${missed ? `${many(missed)}人は陰性と出て帰りました。` : '全員が陽性と出ました。'}`;
+        bar(1, n.hit, n.positive);
+        go.hidden = true;
+        again.hidden = false;
+        q('[data-knobs]').hidden = false;
+      } else if (step === 'sweep2') say.textContent = '手をあげた人だけ、もう1回検査します。';
+      else if (step === 'gather2') say.textContent = 'こんどは陰性だった人は、帰ります。';
+      else if (step === 'twice') {
+        say.textContent = `2回とも陽性${many(n.twice)}人のうち、本当に病気なのは${many(n.twiceHit)}人。何回もやると、平均は${Math.round(chance(every, right, 2) * 100)}%です。`;
+        // Often nobody well is left in a run: then 100% is what was counted, and the average has to be said too.
+        const well = PEOPLE * (1 - 1 / every) * (1 - right) ** 2;
+        const usual = well < 0.5 ? '平均でも1人いないほどです' : `平均すると${many(Math.round(well))}人ほどいます`;
+        const none = n.twice === n.twiceHit ? `今回は、2回とも外れた健康な人がいませんでした（${usual}）。` : '';
+        q('[data-note]').textContent = `${none}`;
+        bar(2, n.twiceHit, n.twice);
+        again.hidden = true;
+        go.hidden = false;
+        go.classList.replace('btn-hi', 'btn-quiet');
+        go.textContent = 'もう一度、はじめから';
+      }
+      canvas.setAttribute(
+        'aria-label',
+        step === 'town' ? '町の人が小さくびっしり並んでいる絵' : step === 'held' ? '陽性と出た人が手をあげて並んでいる絵' : '陽性と出た人のうち、本当に病気の人が黒くぬられた絵',
+      );
+    };
+    const enter = (next: Step) => {
+      step = next;
+      t = 0;
+      words();
+      if (next === 'told') done(root);
+    };
+    const run = loop(signal, (dt) => {
+      t += dt;
+      if (t >= LONG[step]!) enter(AFTER[step]!);
+      else if (step === 'reveal') words();
+      draw();
+      return !!LONG[step];
+    });
+    const start = (next: Step) => {
+      // The picture, what is said about it and the button should all be in sight.
+      const { top, bottom } = canvas.getBoundingClientRect();
+      if (top < 0 || bottom > innerHeight - 70) q('[data-say]').scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' });
+      enter(next);
+      if (reduced()) {
+        while (AFTER[step]) enter(AFTER[step]!);
+        return draw();
+      }
+      run.start();
+    };
+    const reset = () => {
+      run.stop();
+      step = 'town';
+      t = 0;
+      now = null;
+      go.hidden = false;
+      go.disabled = false;
+      go.classList.replace('btn-quiet', 'btn-hi');
+      go.textContent = '全員を検査する';
+      again.hidden = true;
+      q('[data-say]').textContent = first;
+      q('[data-note]').textContent = '';
+      q('[data-bars]').hidden = true;
+      q('[data-bar="2"]').hidden = true;
+      draw();
+    };
+    const test = () => {
+      now = town(rnd, every, right);
+      n = count(now);
+      called = [];
+      for (let i = 0; i < PEOPLE; i++) if (now.first[i]) called.push(i);
+      sorted = [...called].sort((a, b) => now!.ill[a]! - now!.ill[b]!);
+      kept = sorted.filter((i) => now!.second[i]);
+      start('sweep');
+    };
+    go.addEventListener('click', () => {
+      if (step === 'town') test();
+      else if (step === 'held') start('reveal');
+      else if (step === 'twice') {
+        reset();
+        test();
+      }
+    });
+    again.addEventListener('click', () => step === 'told' && start('sweep2'));
+    const changed = () => {
+      reset();
+      q('[data-say]').scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' });
+    };
+    choose(q('[data-every]'), (v) => {
+      every = Number(v);
+      changed();
+    });
+    choose(q('[data-right]'), (v) => {
+      right = Number(v);
+      changed();
+    });
+    onLook(canvas, signal, draw);
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/lab.css';
+  @import '../../styles/lab-kensa.css';
+  @import '../../styles/lab-why.css';
+</style>

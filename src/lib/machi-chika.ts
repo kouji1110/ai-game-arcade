@@ -10,9 +10,6 @@ import { INK, at, circ, land, lights, line, off, pane, path, put, rect, words } 
 
 type Empty = 'mogura' | 'hone' | 'kame' | 'tane';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [1320, 196, 'mogura'],
-  [122, 456, 'tane'],
-  [362, 456, 'kame'],
   [600, 456, 'hone'],
   [842, 456, 'mogura'],
   [1082, 456, 'kame'],
@@ -172,6 +169,37 @@ function ito(x: number, y: number) {
   put(line(`M${x - 33} ${y - 82}Q${x - 28} ${y - 60} ${x - 21} ${y - 44}M${x + 22} ${y - 42}q9 5 17 0M${x + 82} ${y - 42}q8 2 20 1`, '#ffffff', 2.4) + cup(x - 34, y - 82, -50) + cup(x - 20, y - 43, 20) + cup(x + 21, y - 42, 80) + cup(x + 40, y - 42, -80) + cup(x + 80, y - 42, 80));
 }
 
+/** もちを返す係: うすと、ふりあげたきね。もちは、天井にくっついたまま、のびている */
+function mochi(x: number, y: number) {
+  put(path(`M${x + 14} ${y - 116}q14 6 28 0l-5 46q10 20-9 23-19-3-9-23Z`, '#fffaf0'));
+  put(path(`M${x - 32} ${y - 30}h60l-7 32h-46Z`, '#b97a3a') + oval(x - 2, y - 30, 31, 9, '#f0c17f') + oval(x - 2, y - 31, 24, 6.5, '#fffaf0') + line(`M${x - 18} ${y - 18}l2 19M${x - 2} ${y - 17}v19M${x + 14} ${y - 18}l-2 19`, '#8b5526', 2));
+  person(x - 58, y + 1, '#4b6a57', SKIN[1], '#d9dadb', `M${x - 66} ${y - 30}l3-20M${x - 50} ${y - 30}l-7-22`);
+  put(line(`M${x - 62} ${y - 52}L${x - 28} ${y - 84}`, '#8b5526', 4) + `<g transform="rotate(44 ${x - 24} ${y - 86})">${rect(x - 34, y - 104, 20, 36, '#d9a05b', 4) + rect(x - 34, y - 74, 20, 7, '#f0c17f', 3)}</g>`);
+  person(x + 60, y + 1, '#8a5a86', SKIN[0], '#e9e6e0', `M${x + 52} ${y - 30}l-24-4M${x + 68} ${y - 30}l3 13`);
+  put(rect(x + 53, y - 26, 14, 16, '#fffaf0', 3));
+}
+/** この行列、あと何分？: 小さなほこらへ、部屋の外から列がつづく */
+function retsu(x: number, y: number) {
+  put(line(`M${x + 34} ${y + 2}v-62M${x + 78} ${y + 2}v-62`, '#d8452e', 6) + line(`M${x + 24} ${y - 64}h64`, '#d8452e', 8) + line(`M${x + 32} ${y - 48}h48`, '#d8452e', 4) + line(`M${x + 22} ${y - 69}h68`, INK, 3));
+  put(rect(x + 43, y - 32, 26, 34, '#7a5b41', 2) + path(`M${x + 34} ${y - 30}l22-15 22 15Z`, '#3a4152') + rect(x + 49, y - 24, 14, 20, '#ffd45c', 1));
+  lights.push(rect(x + 49, y - 24, 14, 20, '#ffe9a5', 1));
+  const coat = ['#ffd21e', '#4a7fb5', '#7a9e5f', '#d8452e', '#8a5aa0'];
+  [12, -14, -40, -64, -86].forEach((d, i) => person(x + d, y + 1, i ? coat[i]! : '#c56a86', SKIN[i % 3]!, i % 2 ? INK : '#6b4a2f'));
+  put(rect(x - 74, y - 37, 18, 6, '#ffd21e', 3) + rect(x - 60, y - 34, 5, 15, '#ffd21e', 2));
+}
+/** 検査の実験: みんなが手をあげている。だれも、熱はなさそう */
+function kensa(x: number, y: number) {
+  put(rect(x - 84, y - 92, 58, 46, '#ffffff', 3) + rect(x - 84, y - 92, 58, 46, '#ffffff', 3) + line(`M${x - 76} ${y - 80}h30M${x - 76} ${y - 70}h40M${x - 76} ${y - 60}h22`, '#9aa3ad', 3) + rect(x - 40, y - 84, 8, 8, '#ffd21e', 1));
+  const up = (px: number, py: number, f: string, k: number) => person(px, py, f, SKIN[k]!, k ? INK : '#6b4a2f', `M${px - 8} ${py - 31}l-4 13M${px + 8} ${py - 31}l6-22`);
+  up(x - 22, y - 7, '#7a9e5f', 1);
+  up(x + 22, y - 7, '#8a5aa0', 0);
+  up(x + 64, y - 7, '#d8452e', 2);
+  up(x, y + 2, '#f2c14e', 2);
+  up(x + 43, y + 2, '#4a7fb5', 1);
+  person(x - 60, y + 2, '#ffffff', SKIN[0], '#3a2f2a', `M${x - 68} ${y - 30}l-3 13M${x - 52} ${y - 30}l13 3`);
+  put(rect(x - 44, y - 33, 12, 16, '#e6cda0', 1.5));
+}
+
 export function drawChika() {
   land(rect(-720, 0, 2880, 560, '#6d4d3f'));
   const buried: string[] = [];
@@ -190,6 +218,7 @@ export function drawChika() {
   const homes: [string, number, number, (x: number, y: number) => void][] = [
     ['art:kaigara-no-nikki', 122, 196, kaigara], ['page:log/mistakes/', 362, 196, machigai], ['page:zukan/uchuu/', 600, 196, inseki],
     ['page:lab/koukan/', 842, 196, koukan], ['page:lab/tomodachi/', 1082, 196, ito],
+    ['game:mochi-wo-kaesu', 1320, 196, mochi], ['page:tools/gyouretsu/', 122, 456, retsu], ['page:lab/kensa/', 362, 456, kensa],
   ];
   for (const [ref, x, y, draw] of homes) {
     at(ref);

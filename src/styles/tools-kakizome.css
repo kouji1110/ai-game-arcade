@@ -299,6 +299,18 @@
   background: #17161b;
   color: #fbf9f2;
 }
+.kz-link {
+  display: block;
+  width: min(100%, 460px);
+  min-height: 44px;
+  margin: 8px auto 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: #fbf9f2;
+  color: #17161b;
+  font: inherit;
+}
 .kz-note {
   word-break: auto-phrase;
   --ph: 1;

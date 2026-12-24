@@ -1,0 +1,304 @@
+/* ポスターの色のまま: 冬の空の水色と、うすの木の色。字は、もち */
+@font-face {
+  font-family: 'Mochi';
+  src: url('mochi.woff2') format('woff2');
+  font-display: swap;
+}
+:root {
+  --ink: #1d2b33;
+  --cream: #fffaf0;
+  --sun: #ffd65a;
+  --red: #d63a24;
+  --wood: #b97a3a;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #93cfe4;
+  color: var(--ink);
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
+body {
+  word-break: auto-phrase;
+  --ph: 1;
+}
+button {
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+#app,
+#play,
+#title {
+  position: absolute;
+  inset: 0;
+}
+#play {
+  display: none;
+}
+#app[data-screen='play'] #play {
+  display: block;
+}
+#view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 50px;
+  padding: max(3px, env(safe-area-inset-top, 0px)) 6px 0;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+#bar button {
+  pointer-events: auto;
+}
+#where {
+  margin: 0 auto;
+  font: 400 21px/1.1 'Mochi', sans-serif;
+  white-space: nowrap;
+}
+.icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--cream);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.icon svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#sound[aria-pressed='true'] .off,
+#sound[aria-pressed='false'] .on {
+  display: none;
+}
+#bar {
+  z-index: 3;
+  color: var(--ink);
+}
+#bar .icon {
+  color: inherit;
+}
+#say {
+  position: absolute;
+  z-index: 2;
+  inset: calc(max(3px, env(safe-area-inset-top, 0px)) + 50px) 16px auto;
+  margin: 0;
+  text-align: center;
+  font: 400 clamp(19px, 5.2vmin, 30px)/1.35 'Mochi', sans-serif;
+  color: var(--ink);
+  -webkit-text-stroke: 5px rgba(255, 250, 240, 0.85);
+  paint-order: stroke fill;
+  text-wrap: balance;
+  pointer-events: none;
+}
+/* うすの胴に、焼き印のように */
+#board {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: max(10px, env(safe-area-inset-bottom, 0px));
+  width: calc(var(--r, 140px) * 2.12);
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: 1.35fr 0.9fr 0.8fr;
+  align-items: end;
+  gap: 4px;
+  text-align: center;
+  color: #2c1503;
+  font: 400 clamp(13px, calc(var(--r, 140px) * 0.1), 19px)/1.25 'Mochi', sans-serif;
+  pointer-events: none;
+}
+#board p {
+  margin: 0;
+}
+#board b {
+  display: block;
+  font-size: 1.75em;
+  line-height: 1.05;
+  font-weight: 400;
+}
+#board #cm {
+  font-size: 3.5em;
+  line-height: 0.95;
+}
+#board p:nth-child(3) {
+  display: flex;
+  flex-direction: column-reverse;
+}
+#board.ok #cm {
+  color: #fff6d8;
+}
+#end {
+  color: var(--cream);
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0;
+  max-height: 100%;
+  overflow: hidden;
+  padding: 20px 20px max(18px, env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: var(--ink);
+}
+#endTitle {
+  margin: 0;
+  font: 400 clamp(32px, 9vmin, 60px)/1.15 'Mochi', sans-serif;
+  color: var(--sun);
+}
+#endLine {
+  margin: 6px 0 8px;
+  font-size: clamp(15px, 3.8vmin, 18px);
+  line-height: 1.55;
+  font-weight: 700;
+  white-space: pre-line;
+  text-wrap: balance;
+}
+#endNote {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  opacity: 0.82;
+}
+.row {
+  width: min(460px, 100%);
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 10px;
+}
+.btn {
+  min-height: 52px;
+  padding: 4px 14px;
+  border: 0;
+  border-radius: 26px;
+  background: rgba(255, 250, 240, 0.16);
+  color: var(--cream);
+  font: 400 21px/1.15 'Mochi', sans-serif;
+}
+.btn.main {
+  background: var(--sun);
+  color: var(--ink);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+button:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+}
+#sheet {
+  color: var(--cream);
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  padding: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+}
+#card {
+  width: min(460px, 100%);
+  max-height: 100%;
+}
+#card h2 {
+  margin: 0 0 14px;
+  font: 400 32px/1.2 'Mochi', sans-serif;
+  color: var(--sun);
+}
+#card ul {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 13px;
+  font-size: 17px;
+  line-height: 1.55;
+  font-weight: 700;
+}
+#card .men {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-bottom: 12px;
+}
+#card .man {
+  min-height: 72px;
+  padding: 8px 14px;
+  border-radius: 18px;
+  background: rgba(255, 250, 240, 0.13);
+  text-align: left;
+}
+#card .man b {
+  display: block;
+  font: 400 20px/1.25 'Mochi', sans-serif;
+}
+#card .man span {
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+#card .man.done {
+  background: var(--sun);
+  color: var(--ink);
+}
+#card .man:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#card > .btn {
+  width: 100%;
+}
+#live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (hover: none) {
+  #card .keys {
+    display: none;
+  }
+}

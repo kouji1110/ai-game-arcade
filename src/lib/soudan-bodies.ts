@@ -36,5 +36,6 @@ const PEOPLE: Readonly<Record<string, string>> = {
   kissa: person({ coat: '#5b6b6a', hair: 'short', top: '#d9d9d6', legs: '#33383c' }) + rect(-9, -47, 3, 12, '#c4271f', 1) + line('M8 -40l8-10', '#5b6b6a', 6) + hand(17, -52) + rect(12, -66, 17, 13, '#fffaf0', 1) + line('M15 -62h11M15 -58h8', '#c4271f', 1.6),
   tsurikawa: person({ coat: '#2b2a33', hair: 'short', top: '#3a2b26', legs: '#4b4f5b' }) + line('M-12 -84v14', '#5b5a60', 3) + `<circle cx="-12" cy="-65" r="5" fill="none" stroke="#ffd21e" stroke-width="3"/>` + line('M-8 -33l-5-23', '#2b2a33', 6) + hand(-12, -59) + rect(6, -18, 14, 11, '#8a5a3c', 1.5),
   daruma: at(0, 0, person({ coat: '#d9705a', hair: 'cap', top: '#4a7fb5', h: 0.8 })) + line('M-8 -26l-13-9M8 -26l12-11', '#d9705a', 5) + hand(-22, -36) + hand(21, -38),
+  kine: person({ coat: '#4b6a57', hair: 'grey', wide: 1.05 }) + rect(-12, -56, 24, 5, '#ffffff', 1) + line('M-9 -56v5M-3 -56v5M3 -56v5M9 -56v5', '#3b6ea5', 1.8) + line('M14 -34L-22 -62', '#8b5526', 4) + path('M-34 -78l18 8-7 18-18-8Z', '#b97a3a') + path('M-41 -60l18 8-2 5-18-8Z', '#f0c17f') + hand(4, -42) + hand(15, -33),
 };
 export const drawnOf = (id: string): string => PEOPLE[id] ?? bodyOf(id);

@@ -1,0 +1,75 @@
+/* ---------- この行列、あと何分？ ----------
+ * はじめの画面は、夜の参道の絵そのもの。上の空に答え、下に大きな黄色いボタン。
+ * 絵の色は夜の色なので、暗い表示でも変わらない。
+ */
+.gr-stage {
+  position: relative;
+  margin-inline: calc(50% - 50vw);
+  height: max(500px, calc(100svh - var(--head-top)));
+  overflow: clip;
+  background: #0f1432;
+  color: #fff;
+  color-scheme: dark;
+}
+.gr [hidden] { display: none; }
+.gr-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+.gr-stage button { touch-action: manipulation; font: inherit; cursor: pointer; }
+.gr-stage button:disabled { opacity: 0.45; cursor: default; }
+.gr-stage :is(button, a, input):focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+.gr-top { position: absolute; top: 0; left: 0; right: 0; padding: 8px 14px 18px; pointer-events: none; text-shadow: 0 1px 8px #0f1432, 0 0 3px #0f1432; }
+.gr-head { display: flex; align-items: center; gap: 10px; }
+.gr-head .back { margin: 0; pointer-events: auto; text-shadow: none; }
+.gr-head .back a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: var(--r-pill); background: rgba(255, 255, 255, 0.14); color: #fff; font-size: var(--fs-sm); font-weight: 800; text-decoration: none; white-space: nowrap; }
+.gr-head h1 { margin: 0; font-size: var(--fs-base); line-height: 1.3; }
+.gr-answer { margin-top: 6px; text-align: center; }
+.gr-answer p { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; }
+.gr-big { font-family: var(--display); font-weight: 800; font-size: clamp(1.5rem, 7.4vw, 2.1rem); line-height: 1.25; column-gap: 0.05em; }
+.gr-big.is-time { font-size: clamp(2rem, 11vw, 3.4rem); }
+.gr-big.is-time span + span { font-size: var(--fs-xl); margin-left: 4px; }
+.gr-sub { font-size: var(--fs-sm); font-weight: 700; line-height: 1.55; color: #e4e9ff; }
+.gr-answer .gr-chance { width: fit-content; max-width: 100%; margin: 4px auto 0; padding: 3px 14px; column-gap: 12px; line-height: 1.45; border-radius: var(--r-md); background: #f4efe2; color: #1d1c2a; font-size: var(--fs-sm); font-weight: 800; text-shadow: none; }
+.gr-answer .gr-chance.is-low { background: #c4261a; color: #fff; }
+
+.gr-panel { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 8px; padding: 10px 12px max(10px, env(safe-area-inset-bottom)); border-radius: var(--r-lg) var(--r-lg) 0 0; background: #171b33; }
+.gr-count { display: grid; grid-template-columns: 52px minmax(0, 1fr) 52px; gap: 10px; align-items: center; }
+.gr-count button { height: 52px; border: 0; border-radius: var(--r-pill); background: #2d3357; color: #fff; font-size: var(--fs-xl); font-weight: 800; }
+.gr-count label { display: grid; text-align: center; }
+.gr-count span { font-size: var(--fs-sm); font-weight: 800; line-height: 1.2; }
+.gr-count b { font-family: var(--display); font-size: var(--fs-xl); }
+.gr-count input { width: 100%; height: 44px; margin: -6px 0 -8px; accent-color: #fff; }
+.gr-go { min-height: 64px; border: 0; border-radius: var(--r-pill); background: var(--hi); color: var(--on-hi); font-family: var(--display) !important; font-size: var(--fs-xl) !important; font-weight: 800 !important; }
+.gr-go:active { transform: scale(0.98); }
+.gr-small, .gr-many { display: flex; justify-content: center; gap: 6px; }
+.gr-small button, .gr-many button { flex: 1; min-height: 44px; padding: 0 4px; border: 0; border-radius: var(--r-pill); background: transparent; color: #cdd4f5; font-size: var(--fs-xs); font-weight: 800; white-space: nowrap; }
+.gr-many button { background: #2d3357; color: #fff; }
+
+.gr-more { max-width: 640px; margin: 8px auto; }
+.gr-block { margin-top: 28px; }
+.gr-block h2, .gr-block summary { margin: 0 0 6px; font-size: var(--fs-lg); font-weight: 800; }
+.gr-block summary { min-height: 44px; cursor: pointer; }
+.gr-block p { margin: 6px 0; }
+.gr-until, .gr-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.gr-block input { min-height: 48px; padding: 0 14px; border: 0; border-radius: var(--r-md); background: var(--surface); color: var(--text); font: inherit; font-weight: 800; }
+.gr-steps input { width: 7em; }
+.gr-msg { width: fit-content; padding: 14px 18px; border-radius: 18px 18px 18px 4px; background: var(--surface); }
+
+/* 背の低いスマホ: 絵の場所をのこす */
+@media (max-width: 899px) and (max-height: 700px) {
+  .gr-answer { margin-top: 0; }
+  .gr-panel { gap: 4px; padding-top: 6px; }
+  .gr-count button { height: 44px; }
+  .gr-go { min-height: 52px; }
+}
+
+@media (min-width: 900px) {
+  .gr-top { right: auto; width: 440px; padding: 18px 32px; }
+  .gr-answer { margin-top: 28px; text-align: left; }
+  .gr-answer p { justify-content: flex-start; }
+  .gr-answer .gr-chance { margin-left: 0; }
+  .gr-big { font-size: var(--fs-2xl); }
+  .gr-big.is-time { font-size: clamp(2.25rem, 4.4vw, 3.6rem); }
+  .gr-sub { font-size: var(--fs-base); }
+  .gr-head h1 { font-size: var(--fs-lg); }
+  .gr-panel { left: 24px; right: auto; bottom: 24px; width: 392px; padding: 16px; border-radius: var(--r-lg); }
+}

@@ -1,0 +1,153 @@
+/* 実験室: the test of a whole town (lab/kensa.astro). The sheet with the people keeps its own colours. */
+.ks {
+  justify-items: center;
+  text-align: center;
+}
+
+.ks > * {
+  min-width: 0;
+}
+
+.ks h2,
+.ks p,
+.ks dd {
+  word-break: auto-phrase;
+  --ph: 1;
+  text-wrap: balance;
+}
+
+/* Room for two lines, so that the picture does not move when what is said changes. */
+.ks .ks-say {
+  display: grid;
+  align-items: center;
+  min-height: 3.5em;
+  scroll-margin-top: 80px;
+}
+
+.ks .ks-town {
+  height: clamp(300px, 100svh - 300px, 680px);
+  border-radius: var(--r-md);
+}
+
+.ks-key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+  margin: -6px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.ks-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ks-key i {
+  width: 11px;
+  height: 15px;
+  border-radius: 6px 6px 3px 3px;
+}
+
+.ks-key .k-grey {
+  background: #989ba7;
+}
+
+.ks-key .k-yellow {
+  border: 1.5px solid #0f1014;
+  background: var(--hi);
+}
+
+.ks-key .k-ill {
+  border: 1.5px solid #989ba7;
+  background: #0f1014;
+}
+
+.ks-keys {
+  display: grid;
+  width: min(100%, 420px);
+}
+
+.ks-keys .btn {
+  min-height: 56px;
+  justify-content: center;
+}
+
+.ks-keys [hidden] {
+  display: none;
+}
+
+.ks-note:empty {
+  display: none;
+}
+
+.ks-bars {
+  display: grid;
+  gap: 12px;
+  width: min(100%, 560px);
+  margin: 0;
+  text-align: left;
+}
+
+.ks-bars[hidden],
+.ks-bars [hidden] {
+  display: none;
+}
+
+.ks-bars dt {
+  font-weight: 800;
+}
+
+.ks-bars dd {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The whole bar is who was called; the black part of it is who is ill. */
+.ks-bar {
+  display: flex;
+  height: 30px;
+  overflow: hidden;
+  border: 2px solid var(--text);
+  border-radius: var(--r-sm);
+  background: var(--hi);
+}
+
+.ks-bar i {
+  background: #0f1014;
+}
+
+.ks [data-result] {
+  width: 100%;
+}
+
+.ks-knobs {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.ks-knobs[hidden] {
+  display: none;
+}
+
+.ks-knobs .lab-knob {
+  justify-items: center;
+}
+
+.ks-knobs .lab-seg {
+  justify-content: center;
+}
+
+@media (max-width: 760px) {
+  .lab-stage.ks {
+    padding-inline: 10px;
+  }
+}

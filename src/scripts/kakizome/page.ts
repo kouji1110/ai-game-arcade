@@ -166,7 +166,10 @@ export function startKakizome(signal: AbortSignal): void {
     if (mode === 'write') {
       const left = brushes[kind]!.ink;
       level.style.transform = `scaleY(${left.toFixed(2)})`;
-      dipButton.classList.toggle('is-dry', left < 0.34);
+      const dry = left < 0.34;
+      if (dry && !dipButton.classList.contains('is-dry')) note.textContent = '墨がへりました。「墨」を押すと、つけなおせます。';
+      else if (!dry && dipButton.classList.contains('is-dry')) note.textContent = '';
+      dipButton.classList.toggle('is-dry', dry);
     }
   };
   const go = () => {
@@ -223,6 +226,7 @@ export function startKakizome(signal: AbortSignal): void {
   const rub = (on: boolean) => {
     clean = on;
     sheetBox.classList.toggle('is-clean', on);
+    $('rub').textContent = on ? '赤い字を出す' : '赤い字を消す';
     $('rub').setAttribute('aria-pressed', String(on));
   };
 
@@ -502,8 +506,12 @@ export function startKakizome(signal: AbortSignal): void {
       await navigator.clipboard.writeText(`${text}\n${url}`);
       note.textContent = 'リンクをコピーしました。送りたい所に貼ってください。';
     } catch {
-      prompt('このリンクを送ってください', url);
-      note.textContent = 'コピーできなかったので、リンクを出しました。もう一度「送る」で出ます。';
+      // The link itself, already selected: a phone then offers to copy it.
+      const box = Object.assign(document.createElement('input'), { value: `${text} ${url}`, readOnly: true, className: 'kz-link' });
+      box.setAttribute('aria-label', '送るリンク');
+      note.replaceChildren('この1行をコピーして送ってください。', box);
+      box.focus({ preventScroll: true });
+      box.select();
     }
   });
   on('save', async () => {

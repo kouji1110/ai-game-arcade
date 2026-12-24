@@ -27,6 +27,7 @@ const SHOTS = {
   'zukan-umi': ['/zukan/umi/kushikurage/', '.zk-case img', 0.5, 0.5],
   zukan: ['/zukan/uchuu/', '.zk-grid img', 0.5, 0.5],
   'lab-erebeta': ['/lab/#q-erebeta', '.is-here .lq-pic svg', 0.5, 0.5],
+  'lab-kensa': ['/lab/#q-kensa', '.is-here .lq-pic svg', 0.5, 0.5],
   'lab-gacha': ['/lab/#q-gacha', '.is-here .lq-pic svg', 0.5, 0.5],
   'lab-koukan': ['/lab/#q-koukan', '.is-here .lq-pic svg', 0.5, 0.5],
   'lab-seki': ['/lab/#q-seki', '.is-here .lq-pic svg', 0.5, 0.5],

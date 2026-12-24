@@ -15,6 +15,7 @@ import { RUNS, coinsOf, nameOf, odds as penney, play, reply, runOf } from '../sr
 import { HAND as BY_HAND, bowl, expected as meanRings, pickTwo, rings as ringsOf, tie, tieAll } from '../src/lib/lab/soba';
 import { PEOPLE, TRIES, chance as allFind, circles, fill, rings, search } from '../src/lib/lab/boxes';
 import { buses, expected, nextBus } from '../src/lib/lab/bus';
+import { PEOPLE as TOWN, chance as reallyIll, count, town } from '../src/lib/lab/kensa';
 import { call, chanceUp, floorAt, goesUp, moment, ups } from '../src/lib/lab/erebeta';
 import { around, grow, isLess, report } from '../src/lib/lab/friends';
 import { LAW, SEEDS, World, differ, lawName, spread } from '../src/lib/lab/life';
@@ -715,5 +716,22 @@ describe('エレベーターは反対ばかり来る', () => {
     expect(chanceUp(2, 1)).toBeCloseTo(1 / 9, 10);
     expect([1, 2, 3, 10].map((n) => Math.round(chanceUp(9, n) * 100))).toEqual([89, 80, 74, 54]);
     expect(moment(rnd, 3)).toHaveLength(3);
+  });
+});
+
+describe('99%当たる検査', () => {
+  it('is right about one in eleven of those it calls, and nine in ten of those it calls twice', () => {
+    expect(reallyIll(1000, 0.99)).toBeCloseTo(0.0902, 3);
+    expect(reallyIll(1000, 0.99, 2)).toBeCloseTo(0.9075, 3);
+    const rnd = random(17);
+    const sum = { ill: 0, positive: 0, hit: 0, twice: 0, twiceHit: 0 };
+    for (let i = 0; i < 100; i++) {
+      const n = count(town(rnd, 1000, 0.99));
+      expect(n.ill).toBe(TOWN / 1000);
+      for (const k of Object.keys(sum) as (keyof typeof sum)[]) sum[k] += n[k];
+    }
+    expect(sum.positive / 100).toBeCloseTo(110, -1);
+    expect(sum.hit / sum.positive).toBeCloseTo(0.09, 2);
+    expect(sum.twiceHit / sum.twice).toBeCloseTo(0.91, 1);
   });
 });

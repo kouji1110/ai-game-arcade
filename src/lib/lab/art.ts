@@ -185,7 +185,18 @@ function lift(): string {
   const person = `<g transform="translate(204 62)"><path d="M-4 0v-10M4 0v-10" stroke="${INK}" stroke-width="4"/><rect x="-8" y="-22" width="16" height="15" rx="6" fill="${HI}" stroke="${INK}" stroke-width="2"/><circle cy="-28" r="6" fill="${INK}"/></g>`;
   return `${ground(HI)}<rect x="86" y="14" width="148" height="168" fill="${PALE}" stroke="${INK}" stroke-width="6"/>${floors}${rooms}<rect x="142" y="17" width="44" height="162" fill="#3a3c47"/><path d="M164 17V94" stroke="${PALE}" stroke-width="3"/><rect x="146" y="94" width="36" height="42" rx="6" fill="${HI}" stroke="${INK}" stroke-width="4"/><path d="M164 100v32" stroke="${INK}" stroke-width="3"/>${person}<rect y="182" width="320" height="18" fill="${INK}"/>`;
 }
+/** A crowd with one hand up: nothing says whether that one is ill. The edges are cut away. */
+function crowd(): string {
+  const man = (x: number, y: number, k: number, f: string, edge = '') => `<g transform="translate(${x} ${y}) scale(${k})"><circle cy="-13" r="6.500" fill="${f}"${edge}/><rect x="-8" y="-5" width="16" height="22" rx="7" fill="${f}"${edge}/></g>`;
+  let out = ground(INK);
+  for (let row = 0; row < 6; row++) for (let col = 0; col < 14; col++) {
+    const [x, y] = [8 + col * 23 + (row % 2) * 11, 22 + row * 34];
+    if (Math.abs(x - 160) > 38 || Math.abs(y - 100) > 58) out += man(x, y, 0.85, GREY);
+  }
+  return `${out}<path d="M178 96L200 48" stroke="${HI}" stroke-width="15" stroke-linecap="round"/>${man(160, 106, 3.1, HI)}`;
+}
 const ART: Record<string, () => string> = {
+  kensa: crowd,
   erebeta: lift,
   kiru: pack,
   osaki: threes,

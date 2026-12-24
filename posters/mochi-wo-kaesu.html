@@ -1,0 +1,42 @@
+<!-- もちを返す係: きねが上あご、うすが下あご。もちを舌にした、木のけものの口に、手が入っている -->
+<style>body{background:#7ec4dd}svg{position:absolute;inset:0}</style>
+<svg id="s" width="600" height="800" viewBox="0 0 600 800"></svg>
+<script type="module">
+await document.fonts.load('400 100px "Mochiy Pop One"','もちを返す係');
+const s=document.getElementById('s');let r=7;const R=()=>(r=(r*16807)%2147483647)/2147483647;
+const W1='#e0a45c',W2='#b8742f',W3='#7d4719',CR='#fffaf0',INK='#1d2b33',RED='#d63a24';
+let o='';
+const grain=(x,y,w,h,n,c)=>{let g='';for(let i=0;i<n;i++){const X=x+w*(i+.5)/n+R()*8-4;g+=`<path d="M${X} ${y}q${R()*10-5} ${h/2} ${R()*8-4} ${h}" stroke="${c}" stroke-width="${1.5+R()*2.2}" fill="none" opacity=".45"/>`}return g};
+// 上あご = きね
+o+=`<g transform="rotate(-9 300 260)">
+<path d="M250 -80h84v170h-84z" fill="${W3}"/><path d="M262 -80h22v170h-22z" fill="${W2}"/>
+<path d="M66 70Q66 44 96 44H512Q540 44 540 72V318Q540 344 512 346H96Q66 346 66 318Z" fill="${W2}"/>
+<clipPath id="a"><path d="M66 70Q66 44 96 44H512Q540 44 540 72V318Q540 344 512 346H96Q66 346 66 318Z"/></clipPath>
+<g clip-path="url(#a)"><rect x="66" y="44" width="474" height="56" fill="${W1}"/>${grain(66,96,474,260,17,W3)}<rect x="440" y="96" width="110" height="260" fill="${W3}" opacity=".35"/></g>
+<g><ellipse cx="196" cy="176" rx="62" ry="58" fill="${CR}"/><ellipse cx="408" cy="176" rx="62" ry="58" fill="${CR}"/>
+<circle cx="216" cy="200" r="27" fill="${INK}"/><circle cx="386" cy="200" r="27" fill="${INK}"/><circle cx="225" cy="191" r="8" fill="${CR}"/><circle cx="395" cy="191" r="8" fill="${CR}"/>
+<path d="M118 118Q180 88 262 132" stroke="${W3}" stroke-width="22" fill="none" stroke-linecap="round"/><path d="M486 118Q424 88 342 132" stroke="${W3}" stroke-width="22" fill="none" stroke-linecap="round"/>
+<ellipse cx="282" cy="272" rx="9" ry="13" fill="${W3}"/><ellipse cx="324" cy="272" rx="9" ry="13" fill="${W3}"/></g>
+<path d="M66 318H540" stroke="${W3}" stroke-width="6" opacity=".5"/></g>`;
+// 口の中と、下あご = うす
+o+=`<path d="M22 560Q22 470 300 470T578 560L556 830H44Z" fill="${W2}"/>
+<clipPath id="b"><path d="M22 560Q22 470 300 470T578 560L556 830H44Z"/></clipPath><g clip-path="url(#b)">${grain(30,560,540,270,19,W3)}<path d="M440 560Q470 700 440 830H600V540Z" fill="${W3}" opacity=".35"/></g>
+<ellipse cx="300" cy="556" rx="278" ry="92" fill="${W1}"/><ellipse cx="300" cy="558" rx="244" ry="75" fill="${W3}"/>
+<ellipse cx="300" cy="566" rx="232" ry="66" fill="#54290c"/>`;
+// 舌 = もち。口から、べろんと
+o+=`<path d="M124 560C120 496 220 470 304 474C404 478 482 508 474 566C468 604 430 612 400 616C392 660 400 724 366 744C322 768 262 756 250 716C240 684 250 640 238 616C190 612 128 606 124 560Z" fill="#cdb98d" transform="translate(5 12)"/>
+<path d="M124 556C120 492 220 466 304 470C404 474 482 504 474 562C468 600 430 608 400 612C392 656 400 720 366 740C322 764 262 752 250 712C240 680 250 636 238 612C190 608 128 602 124 556Z" fill="${CR}"/>`;
+for(let i=0;i<54;i++){const a=R()*6.28,d=Math.sqrt(R());const x=356+Math.cos(a)*92*d,y=528+Math.sin(a)*38*d;o+=`<ellipse cx="${x}" cy="${y}" rx="9.5" ry="5" transform="rotate(${R()*180} ${x} ${y})" fill="#fffdf6" stroke="#b08b4a" stroke-width="2"/>`}
+// 手
+o+=`<g transform="translate(-6 6)"><path d="M-40 452L64 470L150 500" stroke="${RED}" stroke-width="96" fill="none"/><path d="M96 480L190 512" stroke="${CR}" stroke-width="82"/>
+<path d="M130 492L232 524" stroke="#f1be94" stroke-width="62" stroke-linecap="round"/>
+<path d="M226 502L304 508M234 520L316 530M232 540L306 552M222 556L282 572" stroke="#f1be94" stroke-width="24" stroke-linecap="round"/>
+<path d="M214 494Q250 470 276 478" stroke="#f1be94" stroke-width="24" fill="none" stroke-linecap="round"/>
+<path d="M254 514L292 518M254 534L294 542" stroke="#c98157" stroke-width="3" stroke-linecap="round"/></g>`;
+// 題: 1字ずつ、もちの重さで
+const F='font-family="Mochiy Pop One" text-anchor="middle"';
+const T=(t,x,y,z,q)=>{for(const [w,c,dy] of [[z*.24,'#cdb98d',9],[z*.24,CR,0],[0,INK,0]])o+=`<text ${F} x="${x}" y="${y+dy}" font-size="${z}" transform="rotate(${q} ${x} ${y})" fill="${c}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round">${t}</text>`};
+const P=[['も',70,706,98,-7],['ち',168,722,98,4],['を',256,712,64,-4],['返',350,722,104,3],['す',444,716,74,-5],['係',530,716,90,5]];
+P.forEach(p=>T(...p));
+s.innerHTML=o;
+</script>

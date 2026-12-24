@@ -55,3 +55,5 @@ export const OTOSHI_KEY = 'aga-otoshimono';
 export const GAMES_PICKED_KEY = 'aga-games-picked';
 /** 「鍵しめたっけ？をなくす」: who is minding the house, when it was locked, and the other things to check. */
 export const KAGI_KEY = 'aga-kagi';
+/** 「この行列、あと何分？」: the rows in front, the times of the presses and the time to arrive by. */
+export const GYOURETSU_KEY = 'tool:gyouretsu:queue';

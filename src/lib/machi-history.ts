@@ -86,6 +86,8 @@ const OPENED: Readonly<Record<string, string>> = {
   'page:log/mistakes/': '「まちがえたこと」だけを',
   'page:zukan/uchuu/': '「マニアック図鑑」',
   'page:lab/koukan/': 'プレゼント交換で自分のが戻る',
+  'page:lab/kensa/': '99%当たる検査',
+  'page:tools/gyouretsu/': 'この行列、あと何分？',
   'page:lab/tomodachi/': '友だちが多い',
   'page:tools/shinseki/': 'あの人、だれだっけ？',
 };
