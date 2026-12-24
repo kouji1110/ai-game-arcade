@@ -211,6 +211,7 @@
       solved: false,
       review: false,
       hist: [],
+      page: 0,
       seatKey: [],
       trayKey: '',
     };
@@ -230,15 +231,11 @@
     cluesEl.innerHTML = puzzle.clues
       .map((cl, i) => {
         const txt = L.clueParts(cl)
-          .map((p) => (typeof p === 'string' ? p : '<b class="n">' + K.face(cur.roster[p.s]) + cur.roster[p.s].name + '</b>'))
+          .map((p) => (typeof p === 'string' ? p : '<b class="n" style="--who:' + cur.roster[p.s].color + '">' + K.face(cur.roster[p.s]) + cur.roster[p.s].name + '</b>'))
           .join('');
-        return (
-          '<li class="clue" data-i="' + i + '"><button class="clue-main" data-i="' + i + '"><span class="x" aria-hidden="true"></span><span class="txt">' + txt +
-          '</span></button><button class="clue-done" data-i="' + i + '" aria-pressed="false" aria-label="済みの印"><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></i></button></li>'
-        );
+        return '<li class="clue" data-i="' + i + '"><button class="clue-main" data-i="' + i + '"><span class="x" aria-hidden="true"></span><span class="txt">' + txt + '</span></button></li>';
       })
       .join('');
-    cluesEl.scrollTop = 0;
     $('clueCount').textContent = count(puzzle.clues.length);
     setScreen('play');
     layout();
@@ -318,7 +315,7 @@
       const rel = cur.sel >= 0 && L.students(cl).indexOf(cur.sel) >= 0;
       const cls = 'clue' + (cur.done[i] ? ' done' : '') + (cur.bad[i] ? ' bad' : cur.wasbad[i] ? ' wasbad' : '') + (rel ? ' rel' : '') + (i === cur.focus ? ' focus' : '');
       if (li.className !== cls) li.className = cls;
-      li.lastChild.setAttribute('aria-pressed', String(!!cur.done[i]));
+      li.firstChild.setAttribute('aria-description', cur.done[i] ? '済みの印' : '');
     });
     updateBar();
     if (game.mode === 'tutorial') renderCoach();
@@ -497,8 +494,7 @@
     kick(roomEl, 'shake');
     kick($('missBox'), 'hit');
     update();
-    const first = cluesEl.children[bad[0]];
-    if (first && first.scrollIntoView) first.scrollIntoView({ block: 'nearest' });
+    turnClues(bad[0] >= Math.ceil(cur.puzzle.clues.length / 2));
     hideToast();
     spendMiss();
   }
@@ -662,12 +658,23 @@
   cluesEl.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b || !cur) return;
+    if (b.dataset.more) {
+      turnClues(!cur.page);
+      K.sfx('pick');
+      return;
+    }
     const i = +b.dataset.i;
-    if (b.classList.contains('clue-done')) {
-      cur.done[i] = !cur.done[i];
+    // 1回目で光る、2回目で「済み」の印、3回目で印を消す
+    if (cur.done[i]) {
+      cur.done[i] = false;
+      cur.focus = -1;
+      K.sfx('mark');
+    } else if (cur.focus === i) {
+      cur.done[i] = true;
+      cur.focus = -1;
       K.sfx('mark');
     } else {
-      cur.focus = cur.focus === i ? -1 : i;
+      cur.focus = i;
       K.sfx('pick');
     }
     update();
@@ -732,21 +739,65 @@
     const C = cur.puzzle.C;
     const big = wide ? W >= 1000 && H >= 680 : W >= 700 && H >= 900; // タブレットや PC
     app.classList.toggle('big', big);
-    const colW = wide ? (Math.min(W, 1040) - 48) / 2 : Math.min(W, big ? 720 : 560) - 24;
-    const availW = colW - 56 - (C - 1) * 8 - 4;
-    const trayRows = Math.ceil(cur.puzzle.N / Math.max(1, Math.floor((colW + 4) / (big ? 88 : 56))));
-    const coach = game && game.mode === 'tutorial' ? 70 : 0;
-    // 縦長のときは、ヒントが3つ半は見えるだけの高さを残して、教室をできるだけ大きくする
-    const rows = Math.min(cur.puzzle.clues.length, 3.4);
-    const availH = H - 48 - 42 - 92 - trayRows * (big ? 92 : 58) - 12 - coach - (wide ? 0 : 28 + rows * (big ? 58 : 46));
-    let sw = Math.min(big ? (wide ? 136 : 150) : 108, availW / C, (availH - (R - 1) * 8) / R / 0.8);
-    sw = Math.max(48, Math.floor(sw));
-    const sh = Math.max(46, Math.round(sw * 0.8));
+    const gap = 8;
+    const colW = wide ? (H <= 460 ? (Math.min(W, 1040) - 32) * 0.4 : (Math.min(W, 1040) - 48) / 2) : Math.min(W, big ? 720 : 560) - 24;
+    const availW = colW - 56 - (C - 1) * gap - 4;
+    const short = H <= (wide ? 460 : 720); // 背の低いスマホ（横にしたときも）
+    app.classList.toggle('short', short);
+    // 生徒の札の段は、全員がならんでいる高さを取っておく（座るたびにヒントが動かないように）
+    const trayRows = Math.ceil(cur.puzzle.N / (big ? Math.max(1, Math.floor((colW + 4) / 88)) : 6)); // 電話の札は、いつも1段に6人
+    const trayH = trayRows * (big ? 84 : short ? 44 : 54) + (trayRows - 1) * 4;
     const st = document.documentElement.style;
+    st.setProperty('--tray', trayH + 'px');
+    const tall = (el) => el.offsetHeight + parseFloat(getComputedStyle(el).marginTop) + parseFloat(getComputedStyle(el).marginBottom);
+    const fixed = tall($('play').querySelector('.bar')) + tall($('actions')) + tall($('play').querySelector('.clues-head'));
+    const board = tall(roomEl.querySelector('.board'));
+    const coach = game && game.mode === 'tutorial' ? tall($('coach')) : 0;
+    const wrapTop = wide ? 0 : parseFloat(getComputedStyle(cluesEl.parentNode).marginTop);
+    const rest = H - fixed - board - coach - trayH - (short ? 4 : 8) - wrapTop;
+    // ヒントは、全部がいちどに見える列の数を選ぶ（1列、せまければ2列、もっと低ければ3列）
+    let cluesH = 0;
+    let fits = false;
+    const old = cluesEl.querySelector('.more');
+    if (old) old.remove();
+    for (const li of cluesEl.children) li.hidden = false;
+    // それでも入らないときは、顔をやめて名前を色で書き（tight 1）、文節にこだわらず折る（tight 2）
+    for (const [cols, tight] of [[1, 0], [2, 0], [3, 0], [3, 1], [3, 2]]) {
+      cluesEl.dataset.cols = cols;
+      cluesEl.dataset.tight = tight;
+      cluesH = cluesEl.offsetHeight;
+      if (wide) {
+        fits = cluesH <= H - fixed;
+      } else fits = (rest - cluesH - (R - 1) * gap) / R >= (cols === 1 ? 58 : 44);
+      if (fits) break;
+    }
+    const roomH = wide ? H - fixed + tall($('play').querySelector('.clues-head')) - board - coach - trayH - 8 : rest - cluesH;
+    const maxW = Math.floor(Math.min(big ? (wide ? 136 : 150) : 108, availW / C));
+    let sh = Math.min(Math.round(maxW * 0.8), Math.floor((roomH - (R - 1) * gap) / R));
+    sh = Math.max(44, sh);
+    const sw = Math.max(48, Math.min(maxW, Math.round(sh * 1.5)));
     st.setProperty('--sw', sw + 'px');
     st.setProperty('--sh', sh + 'px');
-    st.setProperty('--fs', Math.round(Math.min(sh * 0.56, sw * 0.5)) + 'px');
-    st.setProperty('--fn', Math.max(13, Math.min(20, sw * 0.18)).toFixed(1) + 'px');
+    st.setProperty('--fs', Math.round(Math.min(sh * 0.56, sw * 0.5, sh - 19)) + 'px');
+    st.setProperty('--fn', Math.max(13, Math.min(20, sh * 0.22)).toFixed(1) + 'px');
+    // とても小さい画面で、どうしても受けざらが押し出されるときだけ: 半分ずつ出して、ボタンでめくる
+    const over = () => $('actions').getBoundingClientRect().bottom > H + 1 || cluesEl.getBoundingClientRect().bottom > $('actions').getBoundingClientRect().top + 2;
+    if (over()) {
+      const li = document.createElement('li');
+      li.className = 'clue more';
+      li.innerHTML = '<button class="clue-main" data-more="1"></button>';
+      cluesEl.appendChild(li);
+      turnClues(cur.page);
+    }
+  }
+  function turnClues(page) {
+    const more = cluesEl.querySelector('.more');
+    if (!more) return;
+    const n = cur.puzzle.clues.length;
+    const half = Math.ceil(n / 2);
+    cur.page = page ? 1 : 0;
+    for (let i = 0; i < n; i++) cluesEl.children[i].hidden = i < half === !!cur.page;
+    more.firstChild.textContent = 'ほかに ' + (cur.page ? half : n - half) + 'こ';
   }
   window.addEventListener('resize', layout);
   document.addEventListener('visibilitychange', () => {
@@ -788,5 +839,7 @@
 
   renderTitle();
   layout();
+  // 字の形がとどくと、ヒントの行の高さが変わる
+  if (document.fonts) document.fonts.ready.then(layout);
   K.publishRecord();
 })();

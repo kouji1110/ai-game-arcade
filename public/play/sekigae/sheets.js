@@ -226,7 +226,7 @@ window.SekigaeSheets = function (api) {
         word('より窓がわ', '左右だけをくらべます。前か後ろかは問いません') +
         word('あいだ', '左右にならんだ3人のまん中') +
         word('〜か〜', '少なくとも片方が当てはまる') +
-        word('ヒントを押す', '関係する生徒と席が光ります。右の丸は「済み」の印') +
+        word('ヒントを押す', '関係する生徒と席が光ります。もう一度で「済み」の印、3回目で消えます') +
         '<li class="keys"><b>キーボード</b>矢印 移動、Enter えらぶ・置く、Backspace はずす、Z もどす、R 最初から、H 教えて、D 決める、M 音</li>' +
         '</ul><div class="btns"><button class="btn primary" data-act="ok">とじる</button></div>',
       { ok: close },

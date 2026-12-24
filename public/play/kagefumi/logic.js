@@ -43,14 +43,14 @@ const pole = (x, y) => [box('pole', x - 0.14, y - 0.14, 0.28, 0.28, 8)];
 export const LAMP = 4.6;
 export const GLOW = 9.5; // 街灯の光が とどくところ
 
-/** 6日ぶん。w×h は、たて長の画面での広さ（よこ長では、北東の線で折りかえす）。 */
+/** 6日ぶん。limit は、鬼でいていい秒（あわせて）。w×h は、たて長の画面での広さ（よこ長では、北東の線で折りかえす）。 */
 export const DAYS = [
-  { name: '空き地', from: 870, w: 12.4, h: 24, kids: ['mio', 'gen', 'haru'], oni: 'gen', quick: 0.84, start: [3.5, 6.9], things: [box('pipes', 2.8, 14.2, 3.4, 1.5, 1.5), ...tree(9.4, 7.1), box('crate', 8.1, 17.8, 1.3, 1.2, 1.1)] },
-  { name: '材木置き場', from: 872, w: 12.4, h: 24, kids: ['mio', 'nozomi', 'haru'], oni: 'haru', quick: 0.9, start: [6.2, 10.3], things: [box('logs', 1.4, 9.1, 3.8, 1.5, 1.7), box('logs', 7.4, 15.1, 4, 1.5, 1.7), box('shed', 2.1, 17.8, 2.8, 2.2, 2.6), ...pole(8.3, 5.9)] },
-  { name: '公園', from: 874, w: 12.4, h: 24, kids: ['chibi', 'gen', 'nozomi', 'haru'], oni: 'nozomi', quick: 0.93, start: [4.4, 5.7], things: [box('slide', 7.3, 11, 1.5, 3.4, 2.2), ...tree(2.7, 16.5), ...tree(10.1, 19.4), box('bench', 2.3, 9.1, 2.1, 0.6, 0.5)] },
-  { name: '部長のいる日', from: 876, w: 12.4, h: 24, kids: ['kame', 'mio', 'chibi', 'nozomi', 'haru'], oni: 'kame', kame: [6.7, 9.8], quick: 0.96, start: [3.5, 5.3], things: [box('pipes', 7.6, 16.2, 3.4, 1.5, 1.5), ...tree(2.7, 13.3), ...pole(10.6, 5.7)] },
-  { name: '街灯が1つ', night: true, w: 12.4, h: 24, kids: ['chibi', 'mio', 'haru'], oni: 'haru', quick: 0.92, start: [6.2, 6.2], lamps: [[6.2, 12]], things: [box('bench', 8.7, 7.3, 2.1, 0.6, 0.5), box('crate', 2.7, 14.9, 1.3, 1.2, 1.1), box('shed', 8.5, 16.7, 2.6, 2, 2.6)] },
-  { name: '街灯が3つ', night: true, w: 12.4, h: 24, kids: ['kame', 'mio', 'gen', 'nozomi', 'haru'], oni: 'nozomi', kame: [9.2, 10.3], quick: 0.98, start: [5.3, 4.1], lamps: [[3, 5.7], [9.6, 11.9], [3.5, 18.7]], things: [box('logs', 4.4, 11.4, 3.6, 1.4, 1.7), box('slide', 8.3, 16.7, 1.5, 3.2, 2.2)] },
+  { name: '空き地', limit: 20, from: 870, w: 12.4, h: 24, kids: ['mio', 'gen', 'haru'], oni: 'gen', quick: 0.84, start: [3.5, 6.9], things: [box('pipes', 2.8, 14.2, 3.4, 1.5, 1.5), ...tree(9.4, 7.1), box('crate', 8.1, 17.8, 1.3, 1.2, 1.1)] },
+  { name: '材木置き場', limit: 20, from: 872, w: 12.4, h: 24, kids: ['mio', 'nozomi', 'haru'], oni: 'haru', quick: 0.9, start: [6.2, 10.3], things: [box('logs', 1.4, 9.1, 3.8, 1.5, 1.7), box('logs', 7.4, 15.1, 4, 1.5, 1.7), box('shed', 2.1, 17.8, 2.8, 2.2, 2.6), ...pole(8.3, 5.9)] },
+  { name: '公園', limit: 15, from: 874, w: 12.4, h: 24, kids: ['chibi', 'gen', 'nozomi', 'haru'], oni: 'nozomi', quick: 0.93, start: [4.4, 5.7], things: [box('slide', 7.3, 11, 1.5, 3.4, 2.2), ...tree(2.7, 16.5), ...tree(10.1, 19.4), box('bench', 2.3, 9.1, 2.1, 0.6, 0.5)] },
+  { name: '部長のいる日', limit: 12, from: 876, w: 12.4, h: 24, kids: ['kame', 'mio', 'chibi', 'nozomi', 'haru'], oni: 'kame', kame: [6.7, 9.8], quick: 0.96, start: [3.5, 5.3], things: [box('pipes', 7.6, 16.2, 3.4, 1.5, 1.5), ...tree(2.7, 13.3), ...pole(10.6, 5.7)] },
+  { name: '街灯が1つ', limit: 20, night: true, w: 12.4, h: 24, kids: ['chibi', 'mio', 'haru'], oni: 'haru', quick: 0.92, start: [6.2, 6.2], lamps: [[6.2, 12]], things: [box('bench', 8.7, 7.3, 2.1, 0.6, 0.5), box('crate', 2.7, 14.9, 1.3, 1.2, 1.1), box('shed', 8.5, 16.7, 2.6, 2, 2.6)] },
+  { name: '街灯が3つ', limit: 10, night: true, w: 12.4, h: 24, kids: ['kame', 'mio', 'gen', 'nozomi', 'haru'], oni: 'nozomi', kame: [9.2, 10.3], quick: 0.98, start: [5.3, 4.1], lamps: [[3, 5.7], [9.6, 11.9], [3.5, 18.7]], things: [box('logs', 4.4, 11.4, 3.6, 1.4, 1.7), box('slide', 8.3, 16.7, 1.5, 3.2, 2.2)] },
 ];
 export const LENGTH = 80; // 1日の秒
 export const NIGHT = { from: 1020, to: 1050 }; // 17:00〜17:30「ごはんよ」
@@ -350,6 +350,12 @@ export function tick(g, dt, push = { x: 0, y: 0 }) {
 }
 export const you = (g) => g.all[0];
 export const won = (g) => g.over && g.oni !== you(g);
+/** あなたが鬼だった秒。ほんの少しでも鬼になれば 1秒。 */
+export const seconds = (g) => Math.ceil(you(g).was - 1e-6);
+/** つぎの日がひらくのは、さいごに鬼でなく、鬼だった秒も その日の limit までのとき。 */
+export const passed = (g) => won(g) && seconds(g) <= g.day.limit;
+/** 鬼だった秒の、ほめことば（影を見て逃げる人は 2〜12秒、立っているだけの人は 32〜65秒）。 */
+export const praise = (s) => (s === 0 ? 'かんぺき！' : s <= 5 ? 'すごい！' : s <= 12 ? 'じょうず！' : 'にげきった！');
 /** 終わったとき、だれが いつ鬼だったか。 */
 export const spans = (g) => g.log.map((e, i) => ({ id: e.id, from: e.t, to: g.log[i + 1]?.t ?? g.t }));
 

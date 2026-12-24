@@ -141,10 +141,29 @@ button {
 #clock.late b {
   color: #ff9c6e;
 }
+#quota {
+  position: absolute;
+  z-index: 2;
+  inset: calc(max(3px, env(safe-area-inset-top, 0px)) + 52px) 16px auto;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 2px 12px 3px;
+  border-radius: 14px;
+  background: var(--cream);
+  color: var(--ink);
+  font: 400 14px/1.3 'Kage', sans-serif;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+#quota.over {
+  background: #d3301f;
+  color: #fff;
+}
 #say {
   position: absolute;
   z-index: 2;
-  inset: calc(max(3px, env(safe-area-inset-top, 0px)) + 58px) 16px auto;
+  inset: calc(max(3px, env(safe-area-inset-top, 0px)) + 86px) 16px auto;
   margin: 0 auto;
   width: fit-content;
   padding: 7px 18px 9px;
@@ -174,16 +193,60 @@ button {
 }
 #endTitle {
   margin: 0;
-  font: 400 clamp(32px, 9vmin, 60px)/1.15 'Kage', sans-serif;
+  font: 400 clamp(24px, 6.4vmin, 40px)/1.2 'Kage', sans-serif;
+  color: var(--cream);
+}
+/* いちばん大きいのは、鬼だった秒 */
+#endScore {
+  margin: 4px 0 0;
+  font: 400 18px/1.2 'Kage', sans-serif;
+}
+#endScore span {
+  display: block;
   color: var(--sun);
+  font-size: clamp(30px, 8vmin, 48px);
+  line-height: 1.1;
+}
+#endScore b {
+  font-weight: 400;
+  font-size: clamp(96px, 27vmin, 168px);
+  font-variant-numeric: tabular-nums;
+}
+#endBest {
+  margin: 2px 0 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 700;
+  white-space: pre-line;
 }
 #endLine {
-  margin: 6px 0 12px;
-  font-size: clamp(15px, 3.8vmin, 18px);
+  margin: 0 0 12px;
+  font-size: clamp(14px, 3.6vmin, 17px);
   line-height: 1.55;
   font-weight: 700;
   white-space: pre-line;
   text-wrap: balance;
+}
+#endLine:empty,
+#endBest:empty {
+  display: none;
+}
+/* 横にした電話: 秒を左に、ほかを右に */
+@media (max-height: 500px) and (orientation: landscape) {
+  #end {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: repeat(5, auto);
+    align-content: center;
+    column-gap: 20px;
+    padding-block: 12px;
+  }
+  #endTitle { grid-area: 1 / 1; }
+  #endScore { grid-area: 2 / 1 / 4 / 2; }
+  #endBest { grid-area: 4 / 1 / 6 / 2; }
+  #endLine { grid-area: 1 / 2; align-self: end; }
+  #score { grid-area: 2 / 2 / 4 / 3; margin: 0 auto 8px; }
+  #end .row { grid-area: 4 / 2 / 6 / 3; justify-self: center; align-self: start; }
 }
 #score {
   width: min(460px, 100%);

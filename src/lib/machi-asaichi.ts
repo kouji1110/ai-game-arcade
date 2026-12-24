@@ -16,7 +16,7 @@ const shine = (s: string) => {
 /** What stands in a lit window: seen at night too, but no window itself (scripts/machi-kage.mts passes it over). */
 const indoors = (s: string) => {
   put(s);
-  lights.push(`<g class="in">${s}</g>`);
+  lights.push(`<g data-indoors="">${s}</g>`);
 };
 /** Somebody standing: feet at y. */
 const person = (x: number, y: number, coat: string, hat: string) =>

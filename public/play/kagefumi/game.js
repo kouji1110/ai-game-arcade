@@ -1,4 +1,4 @@
-import { COUNT, DAYS, HIDE, KIDS, LENGTH, begin as start, clock, hhmm, open, spans, tick, won, you } from './logic.js';
+import { COUNT, DAYS, HIDE, KIDS, LENGTH, begin as start, clock, hhmm, open, passed, praise, seconds, spans, tick, won, you } from './logic.js';
 import { COLOUR, at, field, frameOf, headOf, paint, push } from './draw.js';
 import { hush, sfx, sound } from './sound.js';
 
@@ -30,10 +30,13 @@ const num = (v) => (Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0);
 const save = (() => {
   const d = read(`${SLUG}:week`) ?? {};
   const list = Array.isArray(d.days) ? d.days : [];
-  return { days: DAYS.map((_, i) => ({ tries: num(list[i]?.tries), won: list[i]?.won === true, best: Number.isFinite(list[i]?.best) ? list[i].best : null })), told: Array.isArray(d.told) ? d.told : [], tail: num(d.tail) };
+  const days = DAYS.map((_, i) => ({ tries: num(list[i]?.tries), won: list[i]?.won === true, best: Number.isFinite(list[i]?.best) ? list[i].best : null }));
+  // 前の決まり（3回遊べば つぎの日）でひらいた日は、ひらいたまま。d.open がない記録は、前のもの
+  const before = days.reduce((top, day, i) => (i && (day.won || days[i - 1].won || days[i - 1].tries >= 3) ? i : top), 0);
+  return { days, open: Number.isFinite(d.open) ? num(d.open) : before, told: Array.isArray(d.told) ? d.told : [], tail: num(d.tail) };
 })();
 sound.on = read(`${SLUG}:muted`) !== true;
-const isOpen = (i) => i === 0 || save.days[i].won || save.days[i - 1].won || save.days[i - 1].tries >= 3;
+const isOpen = (i) => i <= save.open || save.days[i].won || save.days[i - 1].won;
 function keep() {
   write(`${SLUG}:week`, save);
   const n = save.days.filter((d) => d.won).length;
@@ -72,6 +75,7 @@ function begin(n) {
   tell('');
   fit();
   $('clock').querySelector('span').textContent = DAYS[n].name;
+  quota();
   cv.focus({ preventScroll: true });
   sfx.wake();
   if (g.day.night) sfx.song();
@@ -91,6 +95,15 @@ function fit() {
   ground = field(g.day, v, px, i + 1);
 }
 addEventListener('resize', fit);
+
+/** 鬼でいていい秒を、時計の下に小さく。 */
+function quota() {
+  const s = seconds(g);
+  const limit = g.day.limit;
+  const text = ready ? `鬼 ${s}秒／${limit}秒まで` : `鬼は あわせて ${limit}秒まで`;
+  if ($('quota').textContent !== text) $('quota').textContent = text;
+  $('quota').classList.toggle('over', s > limit);
+}
 
 /* ---- はじめてのことだけ、その場で1行 ---- */
 function tell(text, hold = 3.4) {
@@ -261,6 +274,7 @@ function frame(ms) {
   const min = clock(g);
   $('clock').querySelector('b').textContent = hhmm(min);
   $('clock').classList.toggle('late', LENGTH - g.t < 12);
+  quota();
 
   const me = you(g);
   let mark = '#ffe100';
@@ -309,13 +323,12 @@ function frame(ms) {
 }
 
 /* ---- おわり ---- */
-const minutes = (sec) => Math.round((sec / LENGTH) * (g.day.night ? 30 : 992 - g.day.from));
 function ribbon() {
   const a = g.day.night ? 1020 : g.day.from;
   const list = spans(g);
   const x = (t) => (t / LENGTH) * 440;
   const bar = list.map((s) => `<rect x="${x(s.from).toFixed(1)}" y="20" width="${Math.max(1.5, x(s.to) - x(s.from)).toFixed(1)}" height="30" fill="${COLOUR[s.id]}"/>${x(s.to) - x(s.from) > 58 || s === list.at(-1) ? `<text x="${Math.min(s === list.at(-1) ? 440 : 999, (x(s.from) + x(s.to)) / 2 + (s === list.at(-1) ? 30 : 0)).toFixed(1)}" y="70" text-anchor="${s === list.at(-1) ? 'end' : 'middle'}">${nameOf(s.id)}</text>` : ''}`).join('');
-  return `<svg viewBox="0 0 440 76" role="img" aria-label="${list.map((s) => `${nameOf(s.id)} ${minutes(s.to - s.from)}分`).join('、')}"><g font-family="Kage, sans-serif" font-size="15" fill="#fff6dc"><text x="0" y="13">だれが鬼だったか</text><text x="440" y="13" text-anchor="end">${hhmm(a)}から ${hhmm(clock(g))}</text>${bar}</g></svg>`;
+  return `<svg viewBox="0 0 440 76" role="img" aria-label="${list.map((s) => `${nameOf(s.id)} ${Math.ceil(s.to - s.from)}秒`).join('、')}"><g font-family="Kage, sans-serif" font-size="15" fill="#fff6dc"><text x="0" y="13">だれが鬼だったか</text><text x="440" y="13" text-anchor="end">${hhmm(a)}から ${hhmm(clock(g))}</text>${bar}</g></svg>`;
 }
 function why() {
   const last = g.log.at(-1);
@@ -323,9 +336,8 @@ function why() {
   const far = (m) => (m >= 9.95 ? Math.round(m) : m.toFixed(1));
   if (won(g)) {
     const best = g.log.filter((e) => e.by === 'you').sort((a, b) => b.far - a.far)[0];
-    if (!me.was) return 'いちども 鬼に ならなかった。';
     if (best) return `あなたが ふんだ ${nameOf(best.id)}の影は、足もとから ${far(best.far)}m 先だった。`;
-    return `鬼だったのは、${minutes(me.was)}分だけ。`;
+    return me.was ? '' : 'いちども 鬼に ならなかった。';
   }
   if (last.why === 'hide') return `${hhmm(last.at)}、日かげに ${HIDE}秒より 長く いて、鬼になった。`;
   if (last.why === 'step') return `${hhmm(last.at)}、${nameOf(last.by)}に ふまれた。足もとから ${far(last.far)}m 先の、影だった。`;
@@ -336,32 +348,44 @@ function finish() {
   stick = null;
   tell('');
   FirstHand.hide();
-  const ok = won(g);
+  const ok = passed(g);
+  const s = seconds(g);
+  const limit = g.day.limit;
   const d = save.days[i];
   d.tries++;
-  const was = Math.round(you(g).was * 10) / 10;
+  const old = d.best === null ? null : Math.ceil(d.best);
+  if (won(g)) d.best = d.best === null ? s : Math.min(d.best, s);
   if (ok) {
     d.won = true;
-    d.best = d.best === null ? was : Math.min(d.best, was);
   }
+  // 3回あそべば、だめでも つぎの日へ行ける。1つの日で止まったままにしない
+  if (ok || d.tries >= 3) save.open = Math.max(save.open, Math.min(DAYS.length - 1, i + 1));
   const tail = Math.round(Math.max(0, ...g.log.filter((e) => e.by === 'you').map((e) => e.far)));
   save.tail = Math.max(save.tail, tail);
   keep();
   if (ok) sfx.win();
-  $('endTitle').textContent = ok ? 'にげきった！' : 'あしたの鬼は、あなた';
+  const title = ok ? praise(s) : won(g) ? '鬼が 長すぎた' : 'あしたの鬼は、あなた';
+  $('endTitle').textContent = title;
+  $('endSec').textContent = s;
+  const record = won(g) && old !== null && s < old;
+  const best = d.best === null ? '' : record ? `この日の 新記録（前は ${old}秒）` : `この日の いちばんは ${Math.ceil(d.best)}秒`;
+  const goal = ok ? '' : i + 1 < DAYS.length && isOpen(i + 1) ? `めあては、鬼で終わらず ${limit}秒まで` : won(g) ? `${limit}秒までなら、つぎの日へ` : `鬼で終わらず ${limit}秒までなら、つぎの日へ`;
+  $('endBest').textContent = [best, goal].filter(Boolean).join('\n');
   $('endLine').textContent = why();
   $('score').innerHTML = ribbon();
   const next = ok && i + 1 < DAYS.length;
   $('on').textContent = next ? 'つぎの日へ' : ok ? 'さいしょの日へ' : 'もう一度';
   $('on').onclick = () => begin(next ? i + 1 : ok ? 0 : i);
-  $('again').hidden = !ok;
-  $('again').onclick = () => begin(i);
-  $('live').textContent = `${$('endTitle').textContent} ${$('endLine').textContent}`;
+  const pass = !ok && i + 1 < DAYS.length && isOpen(i + 1);
+  $('again').hidden = !ok && !pass;
+  $('again').textContent = pass ? 'つぎの日へ' : 'もう一度';
+  $('again').onclick = () => begin(pass ? i + 1 : i);
+  $('live').textContent = `${title} 鬼だったのは${s}秒。${$('endBest').textContent} ${$('endLine').textContent}`;
   paint(c, g, v, ground, { t: now, px });
   const image = photo(ok);
   setTimeout(() => ended && ($('end').hidden = false), 900);
   try {
-    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `影ふみ「${DAYS[i].name}」\n${$('endTitle').textContent}\n鬼だったのは ${minutes(you(g).was)}分${tail ? `・${tail}m先の影を ふんだ` : ''}`, ...(image ? { image } : {}) }, location.origin);
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `影ふみ「${DAYS[i].name}」\n鬼だったのは ${s}秒\n${title}${tail ? `・${tail}m先の影を ふんだ` : ''}`, ...(image ? { image } : {}) }, location.origin);
   } catch {
     /* ひとりで開いているとき */
   }
@@ -389,7 +413,7 @@ function photo(ok) {
     p.font = "400 40px 'Kage', sans-serif";
     p.textBaseline = 'middle';
     p.fillStyle = ok ? '#ffe100' : CREAM;
-    p.fillText(ok ? 'にげきった！' : 'あしたの鬼は、あなた', 830, 752, 420);
+    p.fillText(`鬼だったのは ${seconds(g)}秒`, 830, 752, 420);
     return q.toDataURL('image/jpeg', 0.86);
   } catch {
     return null;
@@ -419,12 +443,12 @@ $('goList').onclick = () =>
   card(
     `<h2 id="cardTitle">日を えらぶ</h2><div class="days">${DAYS.map((day, n) => {
       const d = save.days[n];
-      return `<button class="day${d.won ? ' done' : ''}" data-i="${n}"${isOpen(n) ? '' : ' disabled'}><b>${day.name}</b><span>${d.won ? (d.best ? `鬼だったのは ${Math.round(d.best)}秒` : 'いちども 鬼に ならず') : isOpen(n) ? `${day.kids.length}人と` : 'まえの日の あとで'}</span></button>`;
+      return `<button class="day${d.won ? ' done' : ''}" data-i="${n}"${isOpen(n) ? '' : ' disabled'}><b>${day.name}</b><span>${d.won ? (d.best ? `鬼だったのは ${Math.ceil(d.best)}秒` : 'いちども 鬼に ならず') : isOpen(n) ? `${day.kids.length}人と・鬼は${day.limit}秒まで` : 'まえの日を クリアすると'}</span></button>`;
     }).join('')}</div><button class="btn" data-close>とじる</button>`,
     () => $('card').querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => begin(Number(b.dataset.i)))),
   );
 $('goHelp').onclick = () =>
-  card(`<h2 id="cardTitle">遊び方</h2><ul><li>影を ふまれた人が、つぎの鬼。日が しずんだとき 鬼だった人の 負け。</li><li>鬼になったら、数えたあと、だれかの影を ふみにいく。ふみかえしは なし。</li><li>影は 太陽の はんたいへ のびる。日が ひくくなるほど、長くなる。</li><li>木や 小屋の影に 入ると、自分の影は きえる。でも、${HIDE}秒まで。</li><li>影は、壁に あたると 壁を のぼる。のぼった影は ふめない。</li><li class="keys">キーボードは、矢印キーで 走る。</li></ul><button class="btn" data-close>とじる</button>`);
+  card(`<h2 id="cardTitle">遊び方</h2><ul><li>影を ふまれた人が、つぎの鬼。日が しずんだとき 鬼だった人の 負け。</li><li>鬼だった時間は、みじかいほど よい。日ごとの 秒数（10〜20秒）までで にげきると、つぎの日が ひらく。3回 あそんでも ひらく。</li><li>鬼になったら、数えたあと、だれかの影を ふみにいく。ふみかえしは なし。</li><li>影は 太陽の はんたいへ のびる。日が ひくくなるほど、長くなる。</li><li>木や 小屋の影に 入ると、自分の影は きえる。でも、${HIDE}秒まで。</li><li>影は、壁に あたると 壁を のぼる。のぼった影は ふめない。</li><li class="keys">キーボードは、矢印キーで 走る。</li></ul><button class="btn" data-close>とじる</button>`);
 const nextDay = () => Math.max(0, save.days.findIndex((d, n) => !d.won && isOpen(n)));
 $('go').onclick = () => begin(nextDay());
 function title() {
@@ -433,7 +457,7 @@ function title() {
   FirstHand.hide();
   $('sheet').hidden = $('end').hidden = true;
   const n = nextDay();
-  $('goNote').textContent = n ? DAYS[n].name : '';
+  $('goNote').textContent = `${n ? `${DAYS[n].name}・` : ''}鬼は ${DAYS[n].limit}秒まで`;
 }
 $('home').onclick = title;
 function toggle() {

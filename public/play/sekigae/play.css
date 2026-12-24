@@ -27,7 +27,7 @@
 .room { position: relative; flex: none; align-self: center; }
 .room.shake { animation: shake 0.45s; }
 /* チョークの線は、うしろの面だけをかすれさせる */
-.board::before, .seat::before, .side::before, .clue::before, .clue-done i::before { content: ''; position: absolute; inset: 0; pointer-events: none; -webkit-mask: var(--chalk-thin) 0 0 / 128px; mask: var(--chalk-thin) 0 0 / 128px; }
+.board::before, .seat::before, .side::before, .clue::before { content: ''; position: absolute; inset: 0; pointer-events: none; -webkit-mask: var(--chalk-thin) 0 0 / 128px; mask: var(--chalk-thin) 0 0 / 128px; }
 .board { position: relative; height: 26px; margin: 0 30px 8px; display: grid; place-items: center; font-size: 14px; line-height: 1; letter-spacing: 0.4em; }
 .board::before { border: 2.5px solid var(--white); border-radius: 3px 6px 4px 5px; }
 .board span { padding-left: 0.4em; }
@@ -65,7 +65,7 @@
 .wipe { position: absolute !important; z-index: 5; width: 84px !important; height: 44px !important; animation: wipe 0.5s linear both; }
 
 /* ---------- まだ座っていない生徒 ---------- */
-.tray { flex: none; margin-top: 8px; min-height: 58px; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 4px; border-radius: 10px; }
+.tray { flex: none; margin-top: 8px; min-height: var(--tray, 58px); display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 4px; border-radius: 10px; }
 .tray.over { background: rgba(251, 248, 236, 0.1); }
 .tray .empty { align-self: center; font-size: 15px; color: var(--dust); }
 .tray .empty.ng { color: var(--pink); font-size: 18px; }
@@ -84,42 +84,50 @@
 .drag .tok svg { width: 34px; height: 34px; }
 .drag .nm { font-size: 13px; color: var(--deep); }
 
-/* ---------- ヒント ---------- */
-.clues-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: 6px; }
-.clues-head { flex: none; display: flex; align-items: baseline; gap: 8px; padding: 0 4px 2px; font-size: 14px; }
-.clues-head strong { font-size: 18px; font-weight: 400; color: var(--pink); }
+/* ---------- ヒント。全部がいちどに見える。列の数は game.js が決める ---------- */
+.clues-wrap { flex: none; display: flex; flex-direction: column; margin-top: 6px; }
+.clues-head { flex: none; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; padding: 0 2px 2px; font-size: 13px; line-height: 1.4; }
+.clues-head strong { font-size: 17px; font-weight: 400; color: var(--pink); }
 .clues-head span { color: var(--dust); }
 .clues-head .legend { margin-left: auto; }
-.clues { flex: 1; min-height: 0; list-style: none; margin: 0; padding: 0 0 6px; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-.clue { position: relative; display: flex; align-items: stretch; min-height: 44px; margin-bottom: 2px; }
+.clues { list-style: none; margin: 0; padding: 0 0 4px; column-gap: 6px; column-count: 1; }
+.clues[data-cols='2'] { column-count: 2; }
+.clues[data-cols='3'] { column-count: 3; column-gap: 4px; }
+/* 行の高さは列ごとに。となりの長いヒントに合わせて、のびないように */
+.clue { position: relative; display: flex; min-height: 44px; margin-bottom: 2px; break-inside: avoid; }
 .clue::before { border-bottom: 2px solid var(--faint); opacity: 0.55; }
-.clue-main { flex: 1; min-width: 0; text-align: left; padding: 5px 4px; font-size: 16px; line-height: 1.4; display: flex; align-items: center; gap: 6px; touch-action: pan-y; }
-.clue-main .txt { display: block; }
+.clue-main { position: relative; flex: 1; min-width: 0; text-align: left; padding: 3px 5px; font-size: 16px; line-height: 1.35; display: flex; align-items: center; }
+.clue-main .txt { display: block; min-width: 0; }
+.clues[data-cols='2'] .clue-main { font-size: 14px; line-height: 1.25; }
+.clues[data-cols='3'] .clue-main { font-size: 13px; line-height: 1.18; padding: 2px 2px 2px 3px; }
 .clue .n { font-weight: 400; white-space: nowrap; }
-.clue .n svg { display: inline-block; width: 20px; height: 20px; vertical-align: -4px; margin-right: 3px; }
-.clue .n + .n { margin-left: 2px; }
-.clue .x { flex: none; position: relative; width: 20px; height: 20px; display: none; }
+.clue .n svg { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-right: 2px; }
+.clue.more .clue-main { justify-content: center; text-align: center; color: var(--yellow); }
+.clue.more::before { border: 2.5px dashed var(--faint); border-radius: 8px; opacity: 1; }
+/* 入りきらないとき（背の低いスマホの12席）: 顔のかわりに、名前をその生徒の色で */
+.clues:is([data-tight='1'], [data-tight='2']) .n { color: var(--who); }
+.clues:is([data-tight='1'], [data-tight='2']) .n svg { display: none; }
+.clues[data-tight='2'] { word-break: normal; line-break: strict; --ph: 0; }
+/* まちがったヒントの ×、済みのしるしは、右上のすみに */
+.clue .x { position: absolute; top: -3px; right: -3px; width: 14px; height: 14px; display: none; }
 .clue.bad .x, .clue.wasbad .x { display: block; }
-.clue .x::before, .clue .x::after { content: ''; position: absolute; left: 0; right: 0; top: 8px; height: 4px; border-radius: 3px; background: var(--pink); transform: rotate(47deg); }
+.clue .x::before, .clue .x::after { content: ''; position: absolute; left: 0; right: 0; top: 5px; height: 3px; border-radius: 3px; background: var(--pink); transform: rotate(47deg); }
 .clue .x::after { transform: rotate(-44deg); }
-.clue.wasbad .x { opacity: 0.55; scale: 0.7; }
+.clue.wasbad .x { opacity: 0.55; scale: 0.8; }
 .clue.bad { color: var(--pink); animation: shake 0.4s; }
-.clue.bad::before { border-bottom-color: var(--pink); opacity: 1; }
-.clue.rel::before { border-bottom: 3px solid var(--yellow); opacity: 1; }
-.clue.focus::before { border: 3px solid var(--yellow); border-radius: 14px 22px 12px 20px / 20px 12px 22px 14px; opacity: 1; }
-.clue.focus .clue-main { padding-left: 12px; }
-.clue.done .txt { opacity: 0.62; text-decoration: line-through; text-decoration-thickness: 2.5px; }
-.clue-done { flex: none; width: 46px; display: grid; place-items: center; touch-action: pan-y; }
-.clue-done i { position: relative; width: 25px; height: 25px; display: grid; place-items: center; }
-.clue-done i::before { border: 2.5px solid var(--dust); border-radius: 48% 52% 55% 45% / 52% 46% 54% 48%; }
-.clue-done svg { width: 26px; height: 26px; translate: 3px -4px; fill: none; stroke: var(--yellow); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
-.clue.done .clue-done svg { opacity: 1; }
+.clue.bad::before { border: 2.5px solid var(--pink); border-radius: 8px; opacity: 1; }
+/* えらんだ生徒の出てくるヒントは、黄色く光る */
+.clue.rel { background: rgba(255, 223, 112, 0.22); border-radius: 8px; }
+.clue.rel::before { border: 2.5px solid var(--yellow); border-radius: 8px; opacity: 1; }
+.clue.focus::before { border: 3px solid var(--yellow); border-radius: 12px 16px 10px 14px / 14px 10px 16px 12px; opacity: 1; }
+.clue.done .txt { opacity: 0.55; text-decoration: line-through; text-decoration-thickness: 2px; }
+.clue.done::after { content: ''; position: absolute; right: 4px; bottom: 6px; width: 6px; height: 12px; border: solid var(--yellow); border-width: 0 2.5px 2.5px 0; rotate: 45deg; pointer-events: none; }
 #app.big .clue { min-height: 54px; }
 #app.big .clue-main { font-size: 20px; }
-#app.big .clue .n svg { width: 26px; height: 26px; vertical-align: -5px; }
+#app.big .clues[data-cols='2'] .clue-main { font-size: 17px; line-height: 1.35; padding: 4px 8px; }
 
 /* ---------- 受けざら ---------- */
-.actions { display: flex; gap: 8px; margin: 0 -12px; }
+.actions { display: flex; gap: 8px; margin: auto -12px 0; }
 .actions.hide > * { visibility: hidden; }
 .mini { position: relative; flex: none; width: 60px; height: 54px; display: grid; justify-items: center; align-content: space-between; font-size: 13px; line-height: 1.2; color: var(--wood-ink); transition: transform 0.1s; }
 /* 短くなったチョーク */
@@ -163,9 +171,29 @@
   .bar-mid span { font-size: 13px; }
 }
 @media (max-height: 460px) {
+  /* 横にした電話: ヒントの側を広く */
+  #app.wide[data-screen='play'] #play { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: 16px; }
   .actions, .sill { padding-top: 12px; padding-bottom: 6px; }
   .mini { height: 46px; }
   .stub, .duster { height: 26px; }
   .decide, .btn { height: 46px; min-height: 46px; }
   .bar { height: 44px; }
 }
+
+/* ---------- 背の低いスマホ: ヒントが全部入るように、まわりをつめる ---------- */
+#app.short .bar { height: 44px; }
+#app.short .board { height: 18px; margin-bottom: 4px; font-size: 13px; }
+#app.short .room.solved .board { font-size: 15px; }
+#app.short .tray { margin-top: 4px; }
+#app.short .tb { height: 44px; }
+#app.short .tb .tok { gap: 0; }
+#app.short .tb .tok svg { width: 26px; height: 26px; }
+#app.short .tb .nm { line-height: 1.05; }
+#app.short .seats { row-gap: 4px; }
+#app.short .clues-wrap { margin-top: 2px; }
+#app.short .clues { padding-bottom: 0; }
+#app.short .actions { padding-top: 8px; padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px)); }
+#app.short .mini { height: 46px; }
+#app.short .stub, #app.short .duster { height: 27px; }
+#app.short .decide { height: 46px; }
+#app.short .toast { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }

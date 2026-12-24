@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DAYS, LENGTH, begin, open, play, reach, shadowsOf, stepping, sunAt, tick, turned, won, you } from '../public/play/kagefumi/logic.js';
+import { DAYS, LENGTH, begin, open, passed, play, reach, shadowsOf, stepping, sunAt, tick, turned, won, you } from '../public/play/kagefumi/logic.js';
 
 const games = (i: number, bot: string, n: number) => Array.from({ length: n }, (_, k) => play(i, bot, { seed: k + 1, wide: k % 2 === 1 }));
 
@@ -38,6 +38,15 @@ describe('影ふみ', () => {
     expect(careful.filter((g) => won(g)).length).toBeGreaterThanOrEqual(4);
     expect(careful.reduce((s, g) => s + you(g).was, 0) / 6).toBeLessThan(mean('still') * 0.7);
   }, 60_000);
+  it('opens the next day for who watches the shadows, mostly not for who runs about at random', () => {
+    const rate = (bot: string) => {
+      const all = DAYS.flatMap((_: any, i: number) => games(i, bot, 8));
+      return all.filter((g) => passed(g)).length / all.length;
+    };
+    // Measured over 300 games a day: watching 76–96%, at random 1–18%.
+    expect(rate('careful')).toBeGreaterThan(0.7);
+    expect(rate('wild')).toBeLessThan(0.3);
+  }, 90_000);
   it('ends at sunset, and the times of being it add up', () => {
     const g = begin(3, { seed: 5 });
     while (!g.over) tick(g, 1 / 30);
