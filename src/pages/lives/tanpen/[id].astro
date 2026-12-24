@@ -2,6 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import LifePicture from '../../../components/LifePicture.astro';
 import { chapterYear, isFuture, lifeHues, publishedPeople } from '../../../lib/lives';
 import { countChars, readingMinutes } from '../../../lib/stories';
 import { TANPEN, tanpenChapter, tanpenId, type Tanpen } from '../../../lib/tanpen';
@@ -31,30 +32,38 @@ const next = TANPEN[at + 1];
   <article class="tp-read hue" style={`--hue:${hues.get(it.slug) ?? 0}`} data-tanpen-read={tanpenId(it)}>
     <header>
       <p class="back"><a href={tanpenPath(base)}>← 1編だけ読むなら</a></p>
+      <LifePicture slug={it.slug} phone={128} wide={200} eager />
+      <div>
       <h1>{scene.data.title}</h1>
       <p class="tp-meta">
         <span>{year}年{isFuture(year, new Date()) && '（これからの話）'}</span>
         <span>{scene.data.place}</span>
         <span><span class="num">{minutes}</span>分</span>
       </p>
-      {it.before && <p class="tp-before">{it.before}</p>}
+      </div>
     </header>
+    {it.before && <p class="tp-before">{it.before}</p>}
     <div class="scene-text tp-text">
       <Content />
     </div>
     <footer data-tanpen-end>
       {next ? (
         <a class="tp-next hue" style={`--hue:${hues.get(next.slug) ?? 0}`} href={tanpenPath(base, tanpenId(next))}>
-          <small>次の1編</small>
-          <strong>{sceneOf(next).data.title}</strong>
-          <span>{next.hook}</span>
+          <span class="tb-book">
+            <LifePicture slug={next.slug} phone={170} wide={200} />
+            <span class="tb-band"><b>{next.hook}</b></span>
+          </span>
+          <span>
+            <small>次の1編</small>
+            <strong>{sceneOf(next).data.title}</strong>
+          </span>
         </a>
       ) : (
         <p class="tp-last">これで{TANPEN.length}編です。</p>
       )}
       <p class="tp-life">
-        <a class="btn btn-quiet" href={lifePath(base, it.slug, it.age)}>{person.data.short}の、この前とこの後を読む</a>
-        <a class="btn btn-quiet" href={tanpenPath(base)}>{TANPEN.length}編の目次</a>
+        <a href={lifePath(base, it.slug, it.age)}>{person.data.short}の、この前とこの後を読む</a>
+        <a href={tanpenPath(base)}>{TANPEN.length}編を見る</a>
       </p>
     </footer>
   </article>
@@ -83,5 +92,6 @@ const next = TANPEN[at + 1];
 
 <style is:global>
   @import '../../../styles/lives.css';
+  @import '../../../styles/tanpen-books.css';
   @import '../../../styles/lives-tanpen.css';
 </style>

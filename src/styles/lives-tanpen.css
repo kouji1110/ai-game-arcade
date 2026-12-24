@@ -1,33 +1,64 @@
 /* ---------- 1編だけ読むなら (/lives/tanpen/) ---------- */
 
-.tp-head {
-  max-width: 44em;
+/* The table in the shop: as dark as the wall of /lives/, from edge to edge. */
+.tp-shop {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  background: var(--ink);
+  color: #f3efe3;
 }
 
-.tp-head h1 {
-  margin-top: 16px;
+.tp-shop-in {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 16px clamp(16px, 3vw, 40px) 44px;
+}
+
+.tp-shop h1 {
+  margin: 12px 0 2px;
+  font-size: clamp(1.875rem, 4.4vw, 3.25rem);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.tp-lead {
+  margin: 0 0 22px;
+  color: #a2a5b1;
 }
 
 .tp-foot {
-  margin: 32px 0 0;
+  max-width: 46em;
+  margin: 28px 0 0;
+  line-height: 1.9;
   color: var(--muted);
 }
 
-/* One of them */
+/* One of them, read by itself: its cover, the words, and the next book at the end. */
 .tp-read {
   max-width: 44em;
   margin: 0 auto;
 }
 
 .tp-read header {
-  padding: 24px 0 8px;
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  align-items: end;
+  gap: 20px 36px;
+  padding: 16px 0 8px;
+}
+
+.tp-read .back {
+  grid-column: 1 / -1;
+  margin: 0;
 }
 
 .tp-read h1 {
-  margin: 22px 0 10px;
-  font-size: clamp(2.4rem, 7vw, 4.5rem);
-  line-height: 1.12;
+  margin: 0 0 10px;
+  font-size: clamp(2.25rem, 6vw, 4rem);
+  line-height: 1.15;
   letter-spacing: -0.03em;
+  word-break: auto-phrase;
+  --ph: 1;
 }
 
 .tp-meta {
@@ -40,46 +71,46 @@
 }
 
 .tp-before {
-  margin: 24px 0 0;
-  padding: 18px 22px;
-  border-radius: var(--r-md);
-  background: var(--pc-soft);
-  line-height: 1.85;
+  margin: 28px 0 0;
+  padding-left: 18px;
+  border-left: 5px solid var(--pc);
+  line-height: 1.95;
+  color: var(--muted);
 }
 
 .tp-text {
-  padding: 40px 0 64px;
+  padding: 40px 0 72px;
 }
 
 .tp-next {
   display: grid;
-  gap: 4px;
-  padding: 26px 28px;
-  border-radius: var(--r-lg);
-  background: oklch(0.82 0.11 var(--hue));
-  color: #14151a;
+  grid-template-columns: 200px minmax(0, 1fr);
+  align-items: center;
+  gap: 20px 36px;
+  color: var(--text);
   text-decoration: none;
 }
 
 .tp-next small {
-  font-size: var(--fs-sm);
+  display: block;
   font-weight: 700;
+  color: var(--muted);
 }
 
 .tp-next strong {
+  display: block;
   font-family: var(--display);
-  font-size: var(--fs-2xl);
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
   font-weight: 800;
-  line-height: 1.3;
-}
-
-.tp-next span {
-  font-weight: 600;
-  line-height: 1.7;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
 }
 
 .tp-next:hover strong {
   text-decoration: underline;
+  text-decoration-color: var(--hi);
+  text-decoration-thickness: 5px;
+  text-underline-offset: 0.2em;
 }
 
 .tp-last {
@@ -90,6 +121,34 @@
 .tp-life {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 20px 0 0;
+  gap: 4px 28px;
+  margin: 36px 0 0;
+}
+
+.tp-life a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text);
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .tp-read header,
+  .tp-next {
+    grid-template-columns: 128px minmax(0, 1fr);
+    gap: 14px 18px;
+  }
+
+  .tp-read h1 {
+    font-size: clamp(1.75rem, 8vw, 2.25rem);
+  }
+
+  .tp-meta {
+    font-size: var(--fs-sm);
+  }
+
+  .tp-next {
+    grid-template-columns: 170px minmax(0, 1fr);
+  }
 }

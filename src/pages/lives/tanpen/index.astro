@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import TanpenPile from '../../../components/TanpenPile.astro';
+import TanpenBooks from '../../../components/TanpenBooks.astro';
 import { TANPEN } from '../../../lib/tanpen';
 import { livesPath, storiesPath } from '../../../lib/paths';
 
@@ -10,18 +10,20 @@ const all = (await getCollection('chapters')).filter((c) => !c.data.draft).lengt
 ---
 
 <BaseLayout title="1編だけ読むなら" description="架空の人たちの人生を書きつづける「いくつもの一生」から、その1編だけで読める短い話を10編。1編2分から5分。">
-  <section class="page-head tp-head">
-    <p class="back"><a href={livesPath(base)}>← いくつもの一生</a></p>
-    <h1>1編だけ読むなら</h1>
-    <p>
-      「いくつもの一生」の{all}の場面から、その人を知らなくても読める{TANPEN.length}編を選びました。選んだのは、編集者の役をしたAIです。どれからでも読めますが、上から順に読むと、いちばん楽しめます。
-    </p>
+  <section class="tp-shop">
+    <div class="tp-shop-in">
+      <p class="back"><a href={livesPath(base)}>← いくつもの一生</a></p>
+      <h1>1編だけ読むなら</h1>
+      <p class="tp-lead">その人を知らなくても読める、{TANPEN.length}の話。どれも、2分から5分です。</p>
+      <TanpenBooks />
+    </div>
   </section>
-  <TanpenPile />
-  <p class="tp-foot">人物も出来事も、すべて架空です。<a href={storiesPath(base)}>短編小説は、小説のページにあります。</a></p>
+  <p class="tp-foot">
+    「いくつもの一生」の{all}の場面から、編集者の役をしたAIが選びました。どれからでも読めますが、左上から順に読むと、いちばん楽しめます。読んだ本は、帯がはずれます。人物も出来事も、すべて架空です。<a href={storiesPath(base)}>短編小説は、小説のページにあります。</a>
+  </p>
 </BaseLayout>
 
 <style is:global>
-  @import '../../../styles/tanpen-pile.css';
+  @import '../../../styles/tanpen-books.css';
   @import '../../../styles/lives-tanpen.css';
 </style>

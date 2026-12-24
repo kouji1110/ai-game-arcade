@@ -1,6 +1,7 @@
 /** The wall of いくつもの一生 at work (LifeWall.astro): the year, whom the words follow, and the visitor's own place. */
 import { alongside, BORN_KEY, nearestPeer, parseBorn, type NarabePerson } from '../lib/lives-narabe';
-import { hereAt, tellOf, tellers, wallCaption, yearAt, yearFrom, type WallPerson } from '../lib/lives-wall';
+import { hereAt, tellOf, tellers, wallCaption, yearAt, type WallPerson } from '../lib/lives-wall';
+import { lifeRuler } from './life-ruler';
 
 interface Print {
   p: WallPerson;
@@ -12,9 +13,8 @@ interface Print {
 export function lifeWall(signal: AbortSignal): void {
   const wall = document.querySelector<HTMLElement>('[data-wall]');
   const dock = wall?.querySelector<HTMLElement>('[data-dock]');
-  const ruler = wall?.querySelector<HTMLElement>('[data-ruler]');
   const tell = wall?.querySelector<HTMLAnchorElement>('[data-tell]');
-  if (!wall || !dock || !ruler || !tell) return;
+  if (!wall || !dock || !tell) return;
   const on = { signal };
   const [from, to, thisYear] = [Number(wall.dataset.from), Number(wall.dataset.to), Number(wall.dataset.thisYear)];
   const opening = Number(wall.dataset.year);
@@ -67,9 +67,7 @@ export function lifeWall(signal: AbortSignal): void {
   const show = (next: number) => {
     year = next;
     wall.style.setProperty('--at', `${yearAt(year, from, to)}%`);
-    find('[data-year-now]').textContent = `${year}年`;
-    ruler.setAttribute('aria-valuenow', String(year));
-    ruler.setAttribute('aria-valuetext', `${year}年`);
+    ruler.tell(year);
     for (const x of prints) {
       x.li.dataset.here = hereAt(x.p, year);
       x.age.textContent = wallCaption(x.p, year);
@@ -84,60 +82,19 @@ export function lifeWall(signal: AbortSignal): void {
     say();
   };
   /** The year stays in the address, so that coming back from a life opens the same wall. */
-  const settle = () => {
+  function settle(): void {
     const url = new URL(location.href);
     if (year === opening) url.searchParams.delete('y');
     else url.searchParams.set('y', String(year));
     history.replaceState(history.state, '', url);
     if (!data) void load().then(say, () => { /* the wall works without the words */ });
-  };
+  }
   const move = (next: number) => {
     show(Math.min(to, Math.max(from, next)));
     settle();
   };
 
-  // ---- the ruler: a mouse drags at once, a finger once it goes sideways (up and down moves the page: touch-action in the CSS)
-  const at = (event: PointerEvent) => {
-    const box = ruler.getBoundingClientRect();
-    return yearFrom((event.clientX - box.left) / box.width, from, to);
-  };
-  let held: { id: number; x: number; moving: boolean } | undefined;
-  ruler.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0) return;
-    held = { id: event.pointerId, x: event.clientX, moving: event.pointerType === 'mouse' };
-    if (!data) load().then(say, () => {});
-    if (!held.moving) return;
-    ruler.setPointerCapture(event.pointerId);
-    show(at(event));
-  }, on);
-  ruler.addEventListener('pointermove', (event) => {
-    if (held?.id !== event.pointerId) return;
-    if (!held.moving && Math.abs(event.clientX - held.x) > 5) {
-      held.moving = true;
-      ruler.setPointerCapture(event.pointerId);
-    }
-    if (held.moving && at(event) !== year) show(at(event));
-  }, on);
-  ruler.addEventListener('pointerup', (event) => {
-    if (held?.id !== event.pointerId) return;
-    held = undefined;
-    move(at(event));
-  }, on);
-  ruler.addEventListener('pointercancel', () => (held = undefined), on);
-  ruler.setAttribute('role', 'slider');
-  ruler.tabIndex = 0;
-  ruler.setAttribute('aria-valuemin', String(from));
-  ruler.setAttribute('aria-valuemax', String(to));
-  ruler.addEventListener('keydown', (event) => {
-    const next = { ArrowRight: year + 1, ArrowUp: year + 1, ArrowLeft: year - 1, ArrowDown: year - 1, PageUp: year + 10, PageDown: year - 10, Home: from, End: to }[event.key];
-    if (next === undefined) return;
-    event.preventDefault();
-    move(next);
-  }, on);
-  for (const step of wall.querySelectorAll<HTMLButtonElement>('[data-step]')) {
-    step.hidden = false;
-    step.addEventListener('click', () => move(year + Number(step.dataset.step)), on);
-  }
+  const ruler = lifeRuler(dock, { from, to }, { signal, show, move, hold: () => { if (!data) load().then(say, () => {}); } });
 
   // ---- a print under the mouse or the keyboard is the one the words are about
   const choose = (event: Event) => {
@@ -206,7 +163,7 @@ export function lifeWall(signal: AbortSignal): void {
     chosen = false;
     hang(y, true);
     settle();
-    ruler.focus({ preventScroll: true });
+    ruler.focus();
   }, on);
   out?.querySelector('[data-forget]')?.addEventListener('click', () => {
     try { localStorage.removeItem(BORN_KEY); } catch { /* nothing to remove */ }

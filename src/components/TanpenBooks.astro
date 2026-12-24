@@ -1,0 +1,47 @@
+---
+/**
+ * 1編だけ読むなら as books lying face up in a shop: the print of the person is the cover, and the band of paper round it (帯)
+ * says the one line that sells it. The band of the first one not read yet is yellow; a book that has been read has lost its band.
+ */
+import { getCollection } from 'astro:content';
+import LifePicture from './LifePicture.astro';
+import { chapterYear, lifeHues, publishedPeople } from '../lib/lives';
+import { tanpenPath } from '../lib/paths';
+import { tanpenId } from '../lib/tanpen';
+import { tanpenBooks } from '../lib/tanpen-shelf';
+
+interface Props {
+  /** Only these people's, on other pages. */
+  only?: readonly string[];
+}
+const { only } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const people = publishedPeople(await getCollection('people'));
+const hues = lifeHues(people);
+const books = tanpenBooks(people, await getCollection('chapters'), only);
+---
+
+<ol class:list={['tb', only && 'is-few']} data-tanpen-shelf>
+  {books.map(({ t, person, title, minutes }, i) => (
+      <li class:list={['hue', i === 0 && 'is-first']} style={`--hue:${hues.get(t.slug) ?? 0}`}>
+        <a href={tanpenPath(base, tanpenId(t))} data-tanpen-id={tanpenId(t)}>
+          <span class="tb-book">
+            <LifePicture slug={t.slug} phone={only ? 113 : 170} wide={only ? 170 : 225} eager={!only && i < 4} />
+            <span class="tb-band">
+              <small data-tanpen-tag>まずはこれ</small>
+              <b>{t.hook}</b>
+            </span>
+          </span>
+          <strong>{title}</strong>
+          <span class="tb-where">{person.data.country}・{chapterYear(person.data.born, t.age)}年<span class="nw">{minutes}分<i hidden>・読んだ</i></span></span>
+        </a>
+      </li>
+  ))}
+</ol>
+
+<script>
+  import { onPage } from '../lib/page-life';
+  import { tanpenRead } from '../scripts/tanpen-read';
+
+  onPage('tanpen-shelf', tanpenRead);
+</script>

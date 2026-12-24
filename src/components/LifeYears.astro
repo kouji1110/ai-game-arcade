@@ -1,0 +1,134 @@
+---
+/**
+ * The 年表: one year at a time, everybody's. The page holds the years of its decade and shows one (src/scripts/life-years.ts, and
+ * without scripts the address: `#y1994`); the ruler of the wall moves it, over into other decades too. Lives that touch in a
+ * year stand first, joined to each other.
+ */
+import { getCollection, type CollectionEntry } from 'astro:content';
+import LifeLine from './LifeLine.astro';
+import LifePicture from './LifePicture.astro';
+import LifeRuler from './LifeRuler.astro';
+import { byDecade, isFuture, jstYear, timelineRows, type Cell } from '../lib/lives';
+import { castOf, knotsIn, meetsOf, type Cast } from '../lib/lives-cast';
+import { wallYears, yearAt } from '../lib/lives-wall';
+import { MOMENTS } from '../lib/futari/moments';
+import { futariPath, lifePath, lifeTimelinePath, livesPath } from '../lib/paths';
+
+interface Props {
+  decade: number;
+  /** The year to begin with; the first of the decade when not given. */
+  year?: number;
+}
+type C = CollectionEntry<'chapters'>;
+type Entry = Extract<Cell<C>, { kind: 'entry' }>['entry'];
+const { decade } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const all = await getCollection('people');
+const chapters = (await getCollection('chapters')).filter((c) => !c.data.draft);
+const cast = castOf(all, chapters);
+const meets = meetsOf(all);
+const now = new Date();
+const rows = byDecade(timelineRows<CollectionEntry<'people'>, C>(all, chapters)).find((d) => d.decade === decade)!.rows;
+const open = rows.some((r) => r.year === Astro.props.year) ? Astro.props.year! : rows[0]!.year;
+const { from, to } = wallYears(cast);
+const who = new Map(cast.map((p) => [p.id, p]));
+const meetYears = [...new Set(meets.map((m) => m.year))];
+
+const years = rows.map(({ year, cells }) => {
+  const at = new Map(cells.map(({ person, cell }) => [person.id, cell]));
+  const told = cast.flatMap((p) => {
+    const cell = at.get(p.id)!;
+    return cell.kind === 'entry' ? [{ p, entry: cell.entry }] : [];
+  });
+  const knots = knotsIn(meets, year).map((ids) => ({
+    // The oldest first, as everywhere.
+    people: cast.filter((p) => ids.includes(p.id)).map((p) => ({ p, entry: told.find((t) => t.p === p)?.entry })),
+    moments: MOMENTS.filter((m) => m.year === year && ids.includes(m.left.slug) && ids.includes(m.right.slug)),
+  }));
+  const joined = new Set(knots.flatMap((k) => k.people.map((x) => x.p)));
+  const alive = cells.filter(({ cell }) => cell.kind === 'unwritten').length;
+  return {
+    year,
+    knots,
+    rest: told.filter((t) => !joined.has(t.p)),
+    wall: cast.map((p) => ({ p, kind: at.get(p.id)!.kind })),
+    sum: `${told.length}人の1年が書いてあります。${alive ? `ほかに${alive}人が、どこかで生きています。` : ''}`,
+    next: meetYears.find((y) => y > year),
+  };
+});
+const blockId = (year: number, p: Cast) => `y${year}-${p.id}`;
+const said = (entry: Entry) => entry.scene && `場面「${entry.scene.data.title}」を読む`;
+---
+
+<div class="ly" style={`--at:${yearAt(open, from, to)}%`} data-years data-year={open} data-from={from} data-to={to} data-root={lifeTimelinePath(base)}>
+  {years.map(({ year, knots, rest, wall, sum, next }) => (
+    <section class:list={['ly-year', year === open && 'is-open']} id={`y${year}`} data-y={year} aria-labelledby={`yh${year}`}>
+      <div class="ly-band">
+        <div class="ly-band-in">
+          <p class="back"><a href={`${livesPath(base)}?y=${year}`}>← みんなの壁</a></p>
+          <h2 id={`yh${year}`}><b>{year}</b>年</h2>
+          <div>
+            <p class="ly-sum">{isFuture(year, now) && <mark>AIが考えた未来</mark>}{sum}</p>
+            <ul class="ly-wall">
+              {wall.map(({ p, kind }) => (
+                <li class="hue" style={`--hue:${p.hue}`} data-kind={kind}>
+                  <a href={kind === 'entry' ? `#${blockId(year, p)}` : lifePath(base, p.id)}>
+                    <LifePicture slug={p.id} phone={40} wide={58} alt={p.short} />
+                    <span>{kind === 'unborn' ? '' : kind === 'gone' ? '完結' : year - p.born}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      {knots.map(({ people, moments }) => (
+        <div class="ly-knot">
+          <h3>この年、{people.map((x) => x.p.short).join('と')}の一生が重なります</h3>
+          <ul>
+            {people.map(({ p, entry }) => (
+              <li class="hue" style={`--hue:${p.hue}`} id={blockId(year, p)}>
+                <a class="ly-face" href={lifePath(base, p.id, entry?.age)}><LifePicture slug={p.id} phone={92} wide={132} /></a>
+                <div>
+                  <a class="ly-who" href={lifePath(base, p.id, entry?.age)}>{p.short}<b>{year - p.born}歳</b></a>
+                  {entry ? (
+                    <>
+                      {entry.events.map((line) => <p class="ly-line"><LifeLine text={line} year={year} people={who} /></p>)}
+                      {entry.scene && <a class="ly-scene" href={lifePath(base, p.id, entry.age)}>{said(entry)}</a>}
+                    </>
+                  ) : <p class="ly-none">{p.short}の一生には、この年はまだ書いてありません。</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+          {moments.map((m) => <p class="ly-eyes"><a href={futariPath(base, m.id)}>「{m.title}」を、ふたりの目で見る</a></p>)}
+        </div>
+      ))}
+
+      <ul class="ly-people">
+        {rest.map(({ p, entry }) => (
+          <li class="hue" style={`--hue:${p.hue}`} id={blockId(year, p)}>
+            <a class="ly-who" href={lifePath(base, p.id, entry.age)}>{p.short}<b>{entry.age}歳</b></a>
+            {entry.events.map((line) => <p class="ly-line"><LifeLine text={line} year={year} people={who} /></p>)}
+            {entry.scene && <a class="ly-scene" href={lifePath(base, p.id, entry.age)}>{said(entry)}</a>}
+          </li>
+        ))}
+      </ul>
+
+      <p class="ly-go">
+        {year > from ? <a href={lifeTimelinePath(base, year - 1)} data-go={year - 1}>← {year - 1}年</a> : <span />}
+        {next && <a href={lifeTimelinePath(base, next)} data-go={next}>次にだれかが重なるのは、{next}年</a>}
+        {year < to ? <a href={lifeTimelinePath(base, year + 1)} data-go={year + 1}>{year + 1}年 →</a> : <span />}
+      </p>
+    </section>
+  ))}
+  <LifeRuler people={cast} meets={meets} year={open} thisYear={jstYear(now)} />
+</div>
+
+<script>
+  import { onPage } from '../lib/page-life';
+  import { lifeYears } from '../scripts/life-years';
+
+  onPage('life-years', lifeYears);
+</script>
