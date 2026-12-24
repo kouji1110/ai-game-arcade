@@ -1,81 +1,88 @@
-// The picture: 1000×1000. Everybody has a head of their own shape; only わたし is ever yellow.
+// The picture: 1000×1000, in the colours of the poster (mustard, ink, paper, red), and people with an inked edge.
+// Everybody has a head of their own shape; only わたし is ever yellow.
 import { FIRST, GAP, SPOT, TRUCK, imoAge, lastPose, myPose, nosy, pose, truckX, BIRD } from './logic.js';
 
 const SKIN = { jii: '#dba883', baa: '#f0c8a8', chichi: '#e3b08a', haha: '#f3cdb0', ani: '#eabb96', imo: '#f6d0b4', oji: '#e09a78', mio: '#f8dcc8', aka: '#fbd6c0', me: '#f1c6a4' };
-const INK = '#23222b';
+const INK = '#1a1a2b';
+const EDGE = 10; // the inked edge round somebody
+const C = { wall: '#eeb12f', board: '#c9861f', line: '#a96c14', post: INK, paper: '#fffaf0', old: '#f3e7cc', glass: '#a9bcb4', green: '#5d7a49', red: '#d8261c' };
 const LINE = '#7a4a3a';
 
 let g;
-const P = (d, f) => { g.fillStyle = f; g.fill(new Path2D(d)); };
-const S = (d, c, w) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(d)); };
-const E = (x, y, rx, ry, f, a = 0) => { g.fillStyle = f; g.beginPath(); g.ellipse(x, y, rx, ry, a, 0, 7); g.fill(); };
-const R = (x, y, w, h, f, r = 0) => { g.fillStyle = f; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
-const T = (s, x, y, px, f, w = 800) => { g.fillStyle = f; g.font = `${w} ${px}px "Hiragino Sans","Noto Sans JP",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, x, y); };
+// While `edge` is on, every shape is drawn in ink and a little fatter: what sticks out behind the figure is its outline.
+let edge = false;
+const inked = (fn) => { edge = true; fn(); edge = false; fn(); };
+const lay = (path, f) => { g.fillStyle = edge ? INK : f; path ? g.fill(path) : g.fill(); if (edge) { g.strokeStyle = INK; g.lineWidth = EDGE; g.lineJoin = 'round'; path ? g.stroke(path) : g.stroke(); } };
+const P = (d, f) => lay(new Path2D(d), f);
+const S = (d, c, w) => { g.strokeStyle = edge ? INK : c; g.lineWidth = edge ? w + EDGE : w; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(d)); };
+const E = (x, y, rx, ry, f, a = 0) => { g.beginPath(); g.ellipse(x, y, rx, ry, a, 0, 7); lay(null, f); };
+const R = (x, y, w, h, f, r = 0) => { g.beginPath(); g.roundRect(x, y, w, h, r); lay(null, f); };
+const T = (s, x, y, px, f, w = 800) => { if (edge) return; g.fillStyle = f; g.font = `${w} ${px}px "Hiragino Sans","Noto Sans JP",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, x, y); };
 function at(x, y, s, a, fn) { g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s); fn(); g.restore(); }
 const hash = (n) => { const x = Math.sin(n * 127.1) * 43758.5; return x - Math.floor(x); };
 
 /* ---------- 庭と家 ---------- */
 
-const SKY = ['#bcd3dd', '#c7d9dc', '#d9d5cb', '#b9cdd8', '#ccd3da', '#c3dae2', '#e2cdb4', '#cdd6df', '#bdd5e0', '#c9dde0'];
+const SKY = ['#f6d27a', '#f3e7cc', '#f0c65a', '#f3e7cc', '#e9dfc9', '#f6d27a', '#f0c65a', '#e9dfc9', '#f6d27a', '#f3e7cc'];
 function yard(i, t) {
   R(0, 0, 1000, 1000, SKY[i]);
   // となりの空き地に、少しずつ家が建つ
   const up = Math.min(5, Math.floor(i / 1.5));
-  if (up > 0) R(-10, 330 - up * 44, 74, up * 44 + 260, '#a9b1b5');
-  for (let k = 0; k < up; k++) R(12, 306 - k * 44, 30, 22, k === i % 3 ? '#f3dca0' : '#8b979d', 2);
+  if (up > 0) R(-10, 330 - up * 44, 74, up * 44 + 260, '#4c4c60');
+  for (let k = 0; k < up; k++) R(12, 306 - k * 44, 30, 22, k === i % 3 ? '#fbd873' : '#77778a', 2);
   // うち
-  R(56, 96, 888, 560, '#e9ddc6');
-  R(56, 470, 888, 190, '#8d6a4e');
-  for (let x = 84; x < 944; x += 34) R(x, 470, 3, 190, '#7b5a41');
-  for (const x of [56, 372, 604, 928]) R(x, 96, 16, 566, '#6b4d39');
-  R(56, 186, 888, 12, '#6b4d39');
+  R(56, 96, 888, 560, C.wall);
+  R(56, 470, 888, 190, C.board);
+  for (let x = 84; x < 944; x += 34) R(x, 470, 4, 190, C.line);
+  for (const x of [56, 372, 604, 928]) R(x, 96, 14, 566, C.post);
+  R(56, 186, 888, 12, C.post);
   // 左右の窓
   for (const x of [112, 672]) {
-    R(x, 226, 212, 210, '#5d4433', 3);
-    R(x + 10, 236, 192, 190, x < 200 ? '#f4dfae' : '#f0e3c4');
-    for (let k = 1; k < 4; k++) R(x + 10 + k * 48, 236, 4, 190, '#a78866');
-    for (let k = 1; k < 3; k++) R(x + 10, 236 + k * 63, 192, 4, '#a78866');
+    R(x, 226, 212, 210, INK, 3);
+    R(x + 10, 236, 192, 190, x < 200 ? C.paper : C.old);
+    for (let k = 1; k < 4; k++) R(x + 10 + k * 48, 236, 5, 190, INK);
+    for (let k = 1; k < 3; k++) R(x + 10, 236 + k * 63, 192, 5, INK);
   }
   // まんなかのガラス戸。撮っている人が、うすく写っている
-  R(388, 198, 216, 462, '#5d4433');
-  R(398, 208, 196, 452, '#7e97a0');
-  P('M398 208h196v90l-196 170Z', '#93abb3');
-  P('M398 520l196-170v60l-196 170Z', '#8ca4ac');
+  R(388, 198, 216, 462, INK);
+  R(398, 208, 196, 452, '#8fa59f');
+  P('M398 208h196v90l-196 170Z', '#a9bcb4');
+  P('M398 520l196-170v60l-196 170Z', '#a0b4ad');
   R(398, 208, 196, 452, '#e9f0f01c');
-  R(492, 208, 8, 452, '#5d4433');
+  R(492, 208, 8, 452, INK);
   // しめかざり
   S('M452 214q44 26 88 0', '#c9a95f', 11);
   P('M474 224l-7 30 13-5 7 5-3-30ZM508 224l-3 30 9-5 12 5-7-30Z', '#f7f4ec');
   E(496, 226, 11, 10, '#e2762f');
   P('M496 217l-9-9 9 3 9-5Z', '#4f7a45');
   // 屋根
-  P('M-10 70 40 8H960l50 62v40H-10Z', '#4c5560');
-  for (let x = 20; x < 1000; x += 46) S(`M${x} ${66}l${(500 - x) * 0.03} -56`, '#5b6570', 5);
-  R(-10, 98, 1020, 16, '#3a424c');
+  P('M-10 70 40 8H960l50 62v40H-10Z', INK);
+  for (let x = 20; x < 1000; x += 46) S(`M${x} ${66}l${(500 - x) * 0.03} -56`, '#3a3a50', 6);
+  R(-10, 98, 1020, 16, C.red);
   if (i !== 3 && i !== 6) {
     const h = i === 4 ? 46 : 16;
-    P(`M-10 80L30 ${6 - h * 0.3}H970L1010 80v${h * 0.5}H-10Z`, '#fbfcfd');
-    P(`M-10 ${70 + h * 0.4}q500 16 1020 0v30q-40 ${h * 0.8}-85 0t-85 0-85 0-85 0-85 0-85 0-85 0-85 0-85 0-85 0-85 0-85 0Z`, '#e6edf2');
+    P(`M-10 80L30 ${6 - h * 0.3}H970L1010 80v${h * 0.5}H-10Z`, C.paper);
+    P(`M-10 ${70 + h * 0.4}q500 16 1020 0v30q-40 ${h * 0.8}-85 0t-85 0-85 0-85 0-85 0-85 0-85 0-85 0-85 0-85 0-85 0-85 0Z`, '#efe3c6');
   }
   // 地面
   const snowy = [0.3, 0.55, 0.4, 0.2, 1, 0.5, 0.25, 0.7, 0.45, 0.8][i];
-  R(0, 640, 1000, 360, snowy > 0.5 ? '#e8edf0' : '#cfc6b4');
-  E(500, 1010, 700, 330, snowy > 0.5 ? '#f6f9fa' : '#d9d1c1');
+  R(0, 640, 1000, 360, snowy > 0.5 ? '#efe3c6' : '#dcc79a');
+  E(500, 1010, 700, 330, snowy > 0.5 ? C.paper : '#e8d8b2');
   for (let k = 0; k < 26; k++) {
     const [x, y] = [hash(k + 1) * 1000, 690 + hash(k + 40) * 300];
-    if (snowy > 0.5) E(x, y, 26 + hash(k) * 40, 5, '#dfe6ea');
-    else if (hash(k + 9) < snowy) E(x, y, 40 + hash(k) * 60, 11, '#f7f9fa');
-    else E(x, y, 9, 4, '#b8ad99');
+    if (snowy > 0.5) E(x, y, 26 + hash(k) * 40, 5, '#efe3c6');
+    else if (hash(k + 9) < snowy) E(x, y, 40 + hash(k) * 60, 11, C.paper);
+    else E(x, y, 9, 4, '#bfa774');
   }
   // 門松。毎年おなじもの
   for (const x of [352, 640]) {
     for (const [dx, h] of [[-13, 92], [0, 118], [13, 78]]) {
-      R(x + dx - 7, 650 - h, 14, h, '#7fa05c', 3);
-      E(x + dx, 650 - h, 7, 4, '#d9e3b8');
+      R(x + dx - 7, 650 - h, 14, h, C.green, 3);
+      E(x + dx, 650 - h, 7, 4, C.paper);
     }
-    P(`M${x - 34} 616q10-34 26-10 6-34 18-4 16-30 24 14Z`, '#3f6b47');
-    R(x - 24, 612, 48, 46, '#b3925b', 4);
-    S(`M${x - 24} 626h48M${x - 24} 642h48`, '#8f7142', 4);
+    P(`M${x - 34} 616q10-34 26-10 6-34 18-4 16-30 24 14Z`, INK);
+    R(x - 24, 612, 48, 46, C.old, 4);
+    S(`M${x - 24} 626h48M${x - 24} 642h48`, INK, 4);
   }
   tree(i, t);
 }
@@ -84,12 +91,12 @@ function tree(i, t) {
   const h = 90 + i * 62;
   const x = 962;
   const sway = Math.sin(t * 1.3) * 3;
-  P(`M${x - 4 - i * 1.7} 722Q${x - 6 - i} ${720 - h / 2} ${x + sway - 6} ${720 - h}h5Q${x + 2 + i} ${720 - h / 2} ${x + 5 + i * 1.7} 722Z`, '#6d5242');
+  P(`M${x - 4 - i * 1.7} 722Q${x - 6 - i} ${720 - h / 2} ${x + sway - 6} ${720 - h}h5Q${x + 2 + i} ${720 - h / 2} ${x + 5 + i * 1.7} 722Z`, '#5a3a22');
   for (let k = 0; k < 2 + i; k++) {
     const y = 720 - h * (0.42 + (k / (2 + i)) * 0.56);
     const side = k % 2 ? 1 : -1;
     const l = 22 + (h - (720 - y)) * 0.22 + i * 3;
-    S(`M${x - 4} ${y}q${side * l * 0.5} -4 ${side * l + sway} ${-l * 0.7}`, '#6d5242', 3 + i * 0.7);
+    S(`M${x - 4} ${y}q${side * l * 0.5} -4 ${side * l + sway} ${-l * 0.7}`, '#5a3a22', 3 + i * 0.7);
     if (i > 4 && k % 2 === 0) E(x - 4 + side * l + sway, y - l * 0.7 + 10, 10, 9, '#e0782f');
   }
   if (!i) { R(x + 6, 690, 26, 32, '#f7f4ec', 2); S(`M${x + 19} 722v20`, '#8d6a4e', 4); T('柿', x + 19, 706, 20, INK); }
@@ -106,11 +113,11 @@ function reflection(i) {
     R(-15, 12, 30, 19, '#3a3c46', 4); E(0, 21, 6.5, 6.5, '#dfecef'); E(-10, 2, 3, 4, '#5a4a45'); E(10, 2, 3, 4, '#5a4a45');
   });
   g.globalAlpha = 0.52;
-  R(398, 208, 196, 452, '#8399a1');
-  P('M398 208h196v90l-196 170Z', '#9db3ba');
-  P('M398 520l196-170v60l-196 170Z', '#8ca4ac');
+  R(398, 208, 196, 452, '#8fa59f');
+  P('M398 208h196v90l-196 170Z', '#a9bcb4');
+  P('M398 520l196-170v60l-196 170Z', '#a0b4ad');
   g.globalAlpha = 1;
-  R(492, 208, 8, 452, '#5d4433');
+  R(492, 208, 8, 452, INK);
   g.restore();
 }
 
@@ -368,12 +375,12 @@ function person(who, p, i, t, m) {
   const breathe = Math.sin(t * 1.6 + x) * 1.6;
   const lean = (p.look?.[0] ?? 0) * 0.05;
   const legs = { jii: i >= 6 ? '#24545a' : '#4c4a50', chichi: '#4b4a45', haha: '#4a5568', ani: '#2c313c' }[who];
-  if (legs) at(x, y, s, 0, () => { R(-62, 300, 52, 330, legs); R(10, 300, 52, 330, legs); R(-72, 612, 66, 34, INK, 14); R(6, 612, 66, 34, INK, 14); });
-  at(x, y + breathe, s, lean, () => WHO[who]({ ...p, skin: SKIN[who] ?? '#c98a4b' }, i, m));
+  if (legs) at(x, y, s, 0, () => inked(() => { R(-62, 300, 52, 330, legs); R(10, 300, 52, 330, legs); R(-72, 612, 66, 34, INK, 14); R(6, 612, 66, 34, INK, 14); }));
+  at(x, y + breathe, s, lean, () => inked(() => WHO[who]({ ...p, skin: SKIN[who] ?? '#c98a4b' }, i, m)));
   if (p.snow) {
     const k = Math.min(1, p.snow / 0.25);
     g.globalAlpha = Math.min(1, (3.4 - p.snow) / 0.4);
-    at(x, y - 260 * (1 - k), s, 0, () => { P('M-96-20Q-100-116-40-126 0-154 44-124 104-112 98-18 84 30 52 8 30 44 0 14-30 40-56 6-86 28-96-20Z', '#fdfeff'); P('M-90-20Q-60 6-40-8 0 18 40-8 66 10 92-20 84 28 52 8 30 44 0 14-30 40-56 6-86 28-90-20Z', '#dfe8ee'); });
+    at(x, y - 260 * (1 - k), s, 0, () => { inked(() => P('M-96-20Q-100-116-40-126 0-154 44-124 104-112 98-18 84 30 52 8 30 44 0 14-30 40-56 6-86 28-96-20Z', '#fdfeff')); P('M-90-20Q-60 6-40-8 0 18 40-8 66 10 92-20 84 28 52 8 30 44 0 14-30 40-56 6-86 28-90-20Z', '#dfe8ee'); });
     g.globalAlpha = 1;
   }
 }
@@ -381,8 +388,7 @@ function person(who, p, i, t, m) {
 /** The uncle of 2021: a face on a tablet that ばあちゃん holds. */
 function tablet(p) {
   at(...SPOT.tab, 1, -0.05, () => {
-    S('M-150 60Q-100 90-84 40', '#fbfaf6', 34);
-    R(-98, -74, 196, 148, '#1b1c21', 14);
+    inked(() => { S('M-150 60Q-100 90-84 40', '#fbfaf6', 34); R(-98, -74, 196, 148, INK, 14); });
     g.save(); g.beginPath(); g.roundRect(-88, -64, 176, 128, 5); g.clip();
     R(-88, -64, 176, 128, '#b8a78e');
     at(0, p.near ? 24 : 4, p.near ? 1.5 : 0.6, 0, () => WHO.oji({ ...p, mouth: p.frozen ? 'open' : p.mouth, lid: p.frozen ? 0.3 : p.lid, look: p.frozen ? [0.8, -0.6] : p.look, skin: SKIN.oji, hand: null }, 3, false));
@@ -395,9 +401,9 @@ function truck(d) {
   const x = truckX(d);
   at(x, 700, 1, Math.sin(d * 30) * 0.003, () => {
     E(0, 262, 560, 22, '#00000030');
-    R(-520, -300, 720, 470, '#e8e4d8', 14); R(-520, 100, 720, 70, '#c2453a');
-    T('灯油', -200, -90, 190, '#c2453a', 900); T('いかがですか', -200, 50, 62, '#4a4a50', 800);
-    P('M206 170V-190H372Q412-186 436-110L470 10 520 40V170Z', '#c2453a'); P('M250-150H360Q386-146 402-96L424-6H250Z', '#a9c6d2');
+    inked(() => { R(-520, -300, 720, 470, C.paper, 14); P('M206 170V-190H372Q412-186 436-110L470 10 520 40V170Z', C.red); }); R(-520, 100, 720, 70, C.red);
+    T('灯油', -200, -90, 190, C.red, 900); T('いかがですか', -200, 50, 62, '#4a4a50', 800);
+    P('M250-150H360Q386-146 402-96L424-6H250Z', '#a9c6d2');
     E(330, -40, 40, 46, '#e3b08a'); P('M288-50q0-46 42-46t44 40Z', '#3d5a45');
     R(-530, 160, 1060, 34, '#3b3d45');
     for (const w of [-380, -190, 380]) { E(w, 200, 74, 74, '#24252b'); E(w, 200, 34, 34, '#b8bcc4'); }
@@ -439,7 +445,7 @@ export function scene(ctx, px, y, t, calls = [], run = null) {
   if (near) {
     const d = t - calls.filter((c) => c <= t).at(-1) - 2.1 - y.slow;
     const k = Math.min(1, d / 0.35, Math.max(0, (1.6 - d) / 0.3));
-    at(520, 1330 - 560 * k, 3.5, Math.sin(d * 9) * 0.04, () => WHO.inu({ look: [0, 0.4], lid: 1, mouth: 'flat', skin: '#c98a4b' }));
+    at(520, 1330 - 560 * k, 3.5, Math.sin(d * 9) * 0.04, () => inked(() => WHO.inu({ look: [0, 0.4], lid: 1, mouth: 'flat', skin: '#c98a4b' })));
   }
   g.restore();
 }
@@ -455,11 +461,11 @@ function me(run, i, t) {
   const coat = '#ffe500', hair = '#3a2c2a';
   if (run.phase === 'slip') {
     const k = Math.min(1, run.since / 0.22);
-    at(x, y + 200 * s * k, s, 1.35 * k, () => backView(coat, hair, 0, true));
+    at(x, y + 200 * s * k, s, 1.35 * k, () => inked(() => backView(coat, hair, 0, true)));
     return;
   }
-  if (p.back && run.phase !== 'turn') { at(x, y + Math.abs(Math.sin(run.p * 46)) * -14, s, Math.sin(run.p * 46) * 0.05, () => backView(coat, hair, Math.sin(run.p * 46))); return; }
-  at(x, y + Math.sin(t * 1.6) * 1.6, s * (run.phase === 'turn' ? 1 : 1), 0, () => {
+  if (p.back && run.phase !== 'turn') { at(x, y + Math.abs(Math.sin(run.p * 46)) * -14, s, Math.sin(run.p * 46) * 0.05, () => inked(() => backView(coat, hair, Math.sin(run.p * 46)))); return; }
+  at(x, y + Math.sin(t * 1.6) * 1.6, s, 0, () => inked(() => {
     P('M-96 330V160Q-90 100-28 88H28Q90 100 96 160V330Z', coat);
     S('M0 130V330', '#d9c200', 6); P('M-44 84Q0 122 44 84L50 108Q0 140-50 108Z', '#f7f4ec');
     E(0, -78, 27, 25, hair);
@@ -470,7 +476,7 @@ function me(run, i, t) {
     eyes(run.phase === 'turn' ? 18 : 0, 2, 26, 14, q, { brow: { up: 24, arc: 7, c: hair, w: 6 } });
     cheeks(0, 27, 38, 12, '#ee7f7488'); E(0, 20, 6, 5, '#d79c7b'); E(-30, 40, 3, 3, '#8a5a45');
     mouth(0, 38, 44, 'smile');
-  });
+  }));
 }
 function backView(coat, hair, sw, down) {
   S(`M-34 300l${-10 - sw * 14} 130M34 300l${10 - sw * 14} 130`, '#3d4a63', 42);
@@ -492,3 +498,34 @@ export function faceAt(who, i) {
   return [x, y];
 }
 export const yearName = (i) => `${FIRST + i}年`;
+
+/* ---------- 現像: 撮れた写真は、版画のように、ふちが少しゆれる ---------- */
+
+let field = null;
+/** Smooth wobble of ±3 px, worked out once. */
+function wobble(n) {
+  if (field?.n === n) return field;
+  const cell = 17, w = Math.ceil(n / cell) + 2;
+  const make = (seed) => {
+    const v = Float32Array.from({ length: w * w }, (_, k) => hash(k * 1.37 + seed) * 2 - 1);
+    const out = new Float32Array(n * n);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const [a, b] = [x / cell, y / cell], [c, d] = [a | 0, b | 0], u = a - c, q = b - d, k = d * w + c;
+      const [e, f] = [u * u * (3 - 2 * u), q * q * (3 - 2 * q)];
+      out[y * n + x] = ((v[k] * (1 - e) + v[k + 1] * e) * (1 - f) + (v[k + w] * (1 - e) + v[k + w + 1] * e) * f) * 2.7;
+    }
+    return out;
+  };
+  return (field = { n, dx: make(3), dy: make(71) });
+}
+export function develop(cv) {
+  try {
+    const n = cv.width, c = cv.getContext('2d'), { dx, dy } = wobble(n);
+    const from = c.getImageData(0, 0, n, n), to = c.createImageData(n, n);
+    const [a, b] = [new Uint32Array(from.data.buffer), new Uint32Array(to.data.buffer)];
+    const lim = (v) => (v < 0 ? 0 : v >= n ? n - 1 : v | 0);
+    for (let k = 0, y = 0; y < n; y++) for (let x = 0; x < n; x++, k++) b[k] = a[lim(y + dy[k]) * n + lim(x + dx[k])];
+    c.putImageData(to, 0, 0);
+  } catch { /* the picture stays as it is */ }
+  return cv;
+}

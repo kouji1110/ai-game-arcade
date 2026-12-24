@@ -166,6 +166,16 @@ const GAMES = {
       await p.waitForTimeout(3600);
     },
   },
+  'ganjitsu-ichimai': {
+    size: [390, 844], save: { 'ganjitsu-ichimai:sound': 'false', 'ganjitsu-ichimai:rules': 'true' }, frame: ['#frame'], cover: true, at: [0, 0.06],
+    async play(p) {
+      await p.evaluate(() => { let s = 11; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; });
+      await presses(p, '#start', 300);
+      for (let k = 0; k < 8; k++) { await p.waitForTimeout(400); await p.locator('#shutter').dispatchEvent('pointerdown'); await p.waitForFunction(() => !document.getElementById('next').disabled); await p.click('#next'); }
+      await p.waitForTimeout(300);
+      await p.click('#call'); await p.waitForTimeout(500); await p.click('#call'); await p.waitForTimeout(1150);
+    },
+  },
 };
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json' };
