@@ -63,7 +63,7 @@ const nameParts = (tool: Tool) => tool.title.split(/(?<=、)/);
                 <a href={toolPath(base, tool.slug)} class="st-sign" data-new-id={`t:${tool.slug}`}>
                   <span class="st-settle">
                     <span class="st-hang">
-                      <img {...pic(thumb(tool.slug), ...(i === 0 ? BIG : SMALL))} alt="" width="640" height="400" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+                      <img {...pic(thumb(tool.slug), (i === 0 ? BIG : SMALL)[0], (i === 0 ? BIG : SMALL)[1])} alt="" width="640" height="400" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
                     </span>
                   </span>
                   <span class="st-words">

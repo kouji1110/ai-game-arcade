@@ -1,5 +1,6 @@
 ---
 /** 立ち読み: the top of /stories/. One book a window, open at its first words; another stands in front every day. */
+import type { CollectionEntry } from 'astro:content';
 import { jstDay } from '../lib/dates';
 import { OPENINGS, inkOn, openingOf } from '../lib/openings';
 import { coverPath, storyPath } from '../lib/paths';
@@ -8,7 +9,7 @@ import { storyLength, type ShelfEntry } from '../lib/stories';
 import { titleParts } from '../lib/title-parts';
 
 interface Props {
-  shelf: readonly ShelfEntry[];
+  shelf: readonly ShelfEntry<CollectionEntry<'stories'>>[];
 }
 const { shelf } = Astro.props;
 const base = import.meta.env.BASE_URL;
@@ -72,6 +73,9 @@ const row = [...books.slice(first), ...books.slice(0, first)];
       const at = [...row.children].findIndex((li) => (li as HTMLElement).dataset.n === String(openingOf(today)));
       if (at > 0) row.append(...[...row.children].slice(0, at));
       stand.dataset.day = today;
+      // The row would stay with the book it was snapped to, wherever that went.
+      void row.offsetWidth;
+      row.scrollLeft = 0;
     }
 
     const books = [...row.children] as HTMLElement[];
