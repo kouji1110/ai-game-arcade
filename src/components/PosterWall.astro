@@ -69,7 +69,7 @@ const open = (columns: number) => columns - (places % columns);
   }
   {
     ask && (
-      <li class="pw-ask" style={`--w3:${open(3)};--w4:${open(4)};--w5:${open(5)}`}>
+      <li class:list={['pw-ask', { 'is-slim': open(3) === 1 }]} style={`--w3:${open(3)};--w4:${open(4)};--w5:${open(5)}`}>
         <a href={joinBase(base, 'nanpun/')}>
           <strong>どれにするか迷ったら</strong>
           <span>あいている時間と人数から、代わりにえらびます。</span>

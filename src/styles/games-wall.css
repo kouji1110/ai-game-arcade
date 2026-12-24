@@ -399,6 +399,17 @@
     padding: 18px;
   }
 
+  /* One place left: as large as a poster, and only the question. */
+  .pw .pw-ask.is-slim a {
+    height: auto;
+    aspect-ratio: 3 / 4;
+    padding: 12px;
+  }
+
+  .pw-ask.is-slim a > span {
+    display: none;
+  }
+
   .pw-sheet {
     border-radius: 4px;
   }
