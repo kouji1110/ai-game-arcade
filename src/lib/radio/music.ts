@@ -10,7 +10,7 @@ import { BAR, INTRO, RING as SONG_RING, SONG_TITLE, TUNE as SONG, VERSE, versesI
 import type { Tune } from './schedule';
 import type { Mood } from './town';
 
-export type Player = 'piano' | 'guitar' | 'vibes' | 'box' | 'marimba' | 'accordion' | 'clarinet' | 'flute' | 'melodica' | 'strings' | 'bass';
+export type Player = 'piano' | 'guitar' | 'vibes' | 'box' | 'marimba' | 'accordion' | 'clarinet' | 'flute' | 'melodica' | 'strings' | 'bass' | 'epiano';
 export type Drum = 'kick' | 'brush' | 'swish' | 'shaker' | 'rim' | 'hat';
 export type Inst = Player | Drum | 'thump';
 export interface MusicNote {
@@ -66,27 +66,27 @@ const USUAL: Record<Mood, string> = { night: 'おやすみ', morning: '朝ごは
 type Asked = Pick<Tune, 'len' | 'mood' | 'seed'> & Partial<Pick<Tune, 'title'>>;
 export const bandOf = (tune: Omit<Asked, 'len'>): Band => BANDS[tune.title?.split('の').pop() ?? ''] ?? BANDS[USUAL[tune.mood]];
 
-const RANGE: Record<Player, Voice> = {
+export const RANGE: Record<Player, Voice> = {
   piano: { low: 67, high: 84 }, guitar: { low: 60, high: 77 }, vibes: { low: 65, high: 82 }, box: { low: 74, high: 91 },
   marimba: { low: 65, high: 82 }, accordion: { low: 65, high: 82 }, clarinet: { low: 60, high: 78 }, flute: { low: 70, high: 87 },
-  melodica: { low: 65, high: 81 }, strings: { low: 58, high: 74 }, bass: { low: 31, high: 48 },
+  melodica: { low: 65, high: 81 }, strings: { low: 58, high: 74 }, bass: { low: 31, high: 48 }, epiano: { low: 63, high: 80 },
 };
 const NAMES: Record<Player, string> = {
   piano: 'ピアノ', guitar: 'ギター', vibes: 'ビブラフォン', box: 'オルゴール', marimba: 'マリンバ', accordion: 'アコーディオン',
-  clarinet: 'クラリネット', flute: 'フルート', melodica: '鍵盤ハーモニカ', strings: '弦', bass: 'ベース',
+  clarinet: 'クラリネット', flute: 'フルート', melodica: '鍵盤ハーモニカ', strings: '弦', bass: 'ベース', epiano: '電気ピアノ',
 };
 
 const mod = (n: number) => ((n % 12) + 12) % 12;
 const moveChord = (c: Chord, up: number): Chord => ({ tones: c.tones.map((t) => mod(t + up)), bass: mod(c.bass + up), scale: c.scale.map((t) => mod(t + up)) });
-const moveRound = (r: Round, up: number): Round => r.map((bar) => bar.map((c) => moveChord(c, up)));
+export const moveRound = (r: Round, up: number): Round => r.map((bar) => bar.map((c) => moveChord(c, up)));
 /** The key of pitch class `pc` that lies closest to `near`. */
-const nearest = (pc: number, near: number) => {
+export const nearest = (pc: number, near: number) => {
   const d = mod(pc - near);
   return near + (d > 6 ? d - 12 : d);
 };
 
 /** Three notes of the chord, moved as little as possible from the ones before. */
-function voicing(chord: Chord, last: readonly number[] | undefined, middle: number): number[] {
+export function voicing(chord: Chord, last: readonly number[] | undefined, middle: number): number[] {
   // With a seventh the root is left to the bass.
   const tones = chord.tones.length > 3 ? chord.tones.slice(1) : chord.tones;
   let best: number[] = [];
@@ -413,8 +413,9 @@ const COMP = 0.24;
 const BASS = 0.5;
 
 /** 「アコーディオン、ギター、ベース」: who is heard in it, the one with the tune first. */
-export function playersOf(tune: Asked): string {
+export const playersOf = (tune: Asked): string => playersIn(writeTune(tune));
+export function playersIn(notes: readonly MusicNote[]): string {
   const loud = new Map<Player, number>();
-  for (const n of writeTune(tune)) if (n.inst in NAMES) loud.set(n.inst as Player, Math.max(loud.get(n.inst as Player) ?? 0, n.gain * (n.inst === 'bass' ? 0.1 : 1)));
+  for (const n of notes) if (n.inst in NAMES) loud.set(n.inst as Player, Math.max(loud.get(n.inst as Player) ?? 0, n.gain * (n.inst === 'bass' ? 0.1 : 1)));
   return [...loud].sort((a, b) => b[1] - a[1]).map(([p]) => NAMES[p]).join('、');
 }

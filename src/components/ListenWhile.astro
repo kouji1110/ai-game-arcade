@@ -1,0 +1,69 @@
+---
+/** Under the title of a story: the quiet records of 「喫茶」 on the radio, while one reads. The small player at the foot of the window stops them. */
+---
+
+<button type="button" class="listen-while" data-listen-while aria-pressed="false">曲をかけて読む</button>
+
+<script>
+  import { onPage } from '../lib/page-life';
+  import { keepRadio, radioNow } from '../lib/radio/set';
+
+  onPage('listen-while', (signal) => {
+    const button = document.querySelector<HTMLButtonElement>('[data-listen-while]');
+    if (!button) return;
+    // The programme is long: it is fetched when a finger goes for the button, not before.
+    let coming: Promise<typeof import('../lib/radio/sound')> | undefined;
+    const fetchIt = () => (coming ??= import('../lib/radio/sound'));
+    for (const name of ['pointerenter', 'pointerdown', 'focus'] as const) button.addEventListener(name, () => void fetchIt().catch(() => (coming = undefined)));
+    const show = () => {
+      const on = Boolean(radioNow()?.playing);
+      button.textContent = on ? '曲を止める' : '曲をかけて読む';
+      button.setAttribute('aria-pressed', String(on));
+    };
+    const watch = () => radioNow()?.onChange(show, signal);
+    button.addEventListener('click', () => {
+      const there = radioNow();
+      if (there?.playing) return there.stop();
+      // Opened inside the click: a phone lets no page begin to sound later.
+      const ac = 'AudioContext' in window ? new AudioContext() : undefined;
+      void ac?.resume();
+      void fetchIt().then(({ Radio }) => {
+        if (signal.aborted) return void ac?.close();
+        const radio = radioNow() ?? keepRadio(new Radio([]));
+        if (!there) watch();
+        radio.tuneTo(4);
+        radio.start(ac);
+        document.dispatchEvent(new Event('radio:on'));
+      }).catch(() => {
+        coming = undefined;
+        void ac?.close();
+      });
+    });
+    watch();
+    show();
+  });
+</script>
+
+<style>
+  .listen-while {
+    min-height: 44px;
+    margin-top: 10px;
+    padding: 8px 18px;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: color-mix(in srgb, currentColor 10%, transparent);
+    color: inherit;
+    font: 700 var(--fs-sm) / 1.4 var(--sans);
+    cursor: pointer;
+  }
+
+  .listen-while::before {
+    content: '♪';
+    margin-right: 0.5em;
+  }
+
+  .listen-while:hover,
+  .listen-while[aria-pressed='true'] {
+    background: color-mix(in srgb, currentColor 18%, transparent);
+  }
+</style>

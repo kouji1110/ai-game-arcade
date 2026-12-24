@@ -6,6 +6,7 @@ import { endMark, publishedStories, nextEpisodeNote, seriesNeighbors, storyLengt
 import ShelfMarks from '../../components/ShelfMarks.astro';
 import { coverPath, storiesPath, storyOgPath, storyPath, storyPicturePath } from '../../lib/paths';
 import NextPicks from '../../components/NextPicks.astro';
+import ListenWhile from '../../components/ListenWhile.astro';
 import PillarStory from '../../components/PillarStory.astro';
 import ShrinkStory from '../../components/ShrinkStory.astro';
 import StairStory from '../../components/StairStory.astro';
@@ -101,6 +102,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
         <p class="story-meta">
           <span class="num">{minutes}</span>分で読めます・{amount}
         </p>
+        {!pictures && <ListenWhile />}
         </div>
       </header>
       {pictures ? (

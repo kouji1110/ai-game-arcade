@@ -4,6 +4,7 @@
  * is a corner that talks first and then plays a tune until the next slot begins.
  */
 import { BOX_TITLE, PARTS, boxPartAt, boxScript } from './box';
+import { CALL_AT, REST_CALLS, SEAT_CALLS, cafeAt, cafeCall, cafeWords, sideAt, sideTitle, type Cafe } from './cafe';
 import { CAST, recordedLength, type Actors, type Voice } from './cast';
 import { EYES_SHUT, LIVE_FROM, LIVE_SLOT, liveAt, liveLines, type Live } from './live';
 import { JST, jst, type Sky } from './clock';
@@ -37,7 +38,7 @@ export interface Tune {
   mood: Mood;
   seed: number;
 }
-export type SlotKind = Corner | 'weather' | 'road' | 'news' | 'live' | 'serial' | 'box' | 'music' | 'sound';
+export type SlotKind = Corner | 'weather' | 'road' | 'news' | 'live' | 'serial' | 'box' | 'music' | 'sound' | 'cafe';
 export interface Slot {
   /** Slots since 1970 in Japan time; also the seed of its tune. */
   n: number;
@@ -60,6 +61,8 @@ export interface Slot {
   /** Where the microphone of 「町の音」 stands, and what is written there. */
   spot?: Spot;
   note?: string;
+  /** The seat belt sign of 「喫茶」. */
+  cafe?: Cafe;
 }
 
 export { jst, type Sky } from './clock';
@@ -78,6 +81,7 @@ export const CORNERS: Record<SlotKind, string> = {
   box: '長い番組',
   music: '曲だけの放送',
   sound: '町の音',
+  cafe: '喫茶「飛ばない飛行機」',
 };
 
 /** What each of the hour's 30 slots holds. */
@@ -246,7 +250,7 @@ export function slotOf(n: number, news: readonly string[] = [], pieces: readonly
   const mood = moodAt(hour);
   const plan = planOf(ymd).map((k, at): SlotKind => (k === 'talk' && mood === 'night' && at !== TALK_AT_NIGHT ? 'night' : k));
   const part = boxPartAt(ymd, hour, i);
-  const kind = (part ? 'box' : plan[i]) as Exclude<SlotKind, 'music' | 'sound'>;
+  const kind = (part ? 'box' : plan[i]) as Exclude<SlotKind, 'music' | 'sound' | 'cafe'>;
   // How many slots of this kind have gone by, so that a pool is dealt right through.
   const before = (list: readonly SlotKind[]) => list.filter((x) => x === kind).length;
   const k = (day * 24 + hour) * before(plan) + before(plan.slice(0, i)) + day;
@@ -329,9 +333,23 @@ export function soundSlotOf(n: number): Slot {
   const spot = spotAt(n);
   return { n, start, kind: 'sound', corner: CORNERS.sound, title: spot.name, sky: skyAt(start), lines: [], tune: { title: spot.name, at: SLOT, len: 0, mood: moodAt(jst(start).hour), seed: n }, spot, note: wordsAt(n) };
 }
-/** 1: talk and tunes, 2: tunes only, 3: the sounds of the town. */
-export type Channel = 1 | 2 | 3;
-export const onChannel = (channel: Channel, n: number, news: readonly string[] = []): Slot => (channel === 3 ? soundSlotOf(n) : channel === 2 ? musicSlotOf(n) : slotOf(n, news));
+/** The fourth channel: records that run on without a gap, and a rest of six minutes in every half hour (cafe.ts). */
+export function cafeSlotOf(n: number): Slot {
+  const start = n * SLOT - JST;
+  const sky = skyAt(start);
+  const call = cafeCall(n);
+  const title = sideTitle(sideAt(n), TUNE_THINGS);
+  return {
+    n, start, kind: 'cafe', corner: CORNERS.cafe, title, sky, lines: call ? layLines([`${CAFE_OWNER}: ${call}`], CALL_AT) : [],
+    tune: { title, at: 0, len: SLOT, mood: moodAt(jst(start).hour), seed: n }, note: cafeWords(n, sky), cafe: cafeAt(n),
+  };
+}
+const CAFE_OWNER: Actors = 'cul';
+/** Slots until the sign of the café changes, in minutes from `sec`. */
+export const cafeLeft = (slot: Slot, sec: number): number => Math.max(1, Math.ceil(((slot.cafe?.left ?? 0) * SLOT - (sec - slot.start)) / 60));
+/** 1: talk and tunes, 2: tunes only, 3: the sounds of the town, 4: the café. */
+export type Channel = 1 | 2 | 3 | 4;
+export const onChannel = (channel: Channel, n: number, news: readonly string[] = []): Slot => (channel === 4 ? cafeSlotOf(n) : channel === 3 ? soundSlotOf(n) : channel === 2 ? musicSlotOf(n) : slotOf(n, news));
 
 export const slotNumber = (sec: number) => Math.floor((sec + JST) / SLOT);
 
@@ -381,6 +399,7 @@ export function everyLine(): Pick<Line, 'voice' | 'text'>[] {
     ...[...WEATHER_NOTES, '以上です。', '……。', 'では、おまけに。以上です。'].map((l) => `hut: ${l}`),
     ...hours.filter((h) => h % 3 === 0).map((h) => runWords(`${h}時23分`)),
     ...TUNE_CALLS,
+    ...[...REST_CALLS, ...SEAT_CALLS].map((l) => `${CAFE_OWNER}: ${l}`),
     tuneWords(SONG_TITLE),
     ...TUNE_THINGS.flatMap((t) => Object.values(TUNE_FORMS).flatMap((forms) => forms.map((f) => tuneWords(`${t}の${f}`)))),
   ];

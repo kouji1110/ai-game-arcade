@@ -10,6 +10,7 @@ const FATHER: Face = { wide: 0.92, long: 1.1, jaw: 0.75, eyes: 'droop', brow: 1.
 const SHOPMAN: Face = { wide: 1.1, long: 0.97, jaw: 0.85, eyes: 'dot', brow: 1.6, nose: 'round', beard: 'moustache', stout: 1.22 };
 const ENGINEER: Face = { wide: 0.9, long: 1.08, jaw: 0.5, eyes: 'narrow', nose: 'long', glasses: '#e8dcc0', stout: 0.88 };
 const SINGER: Face = { wide: 1.12, long: 0.94, jaw: 0.35, eyes: 'droop', brow: 0.8, nose: 'round', lines: 0.95, stout: 1.2 };
+const SAILOR: Face = { wide: 1.04, long: 1.04, jaw: 0.8, eyes: 'narrow', brow: 1.8, nose: 'round', beard: 'stubble', lines: 0.5, stout: 1.1 };
 const FATOU: Face = { wide: 1.08, long: 0.96, jaw: 0.45, eyes: 'dot', brow: 1.5, nose: 'small' };
 
 /**
@@ -111,6 +112,8 @@ function splice(ctx: Ctx, x: number, y: number, w: number, h: number) {
   box(ctx, x - w / 2, y - h / 2, w, h, 3, SPLICE);
 }
 
+/** Where the ship lies, as far from the mast as the picture goes. */
+const SHIP = 590;
 const CARD = { x: -300, y: -330, w: 600, h: 400 };
 const card = (x: number, y: number, w: number, h: number): Pt[] => [
   [x, y + h],
@@ -225,7 +228,14 @@ const shots: Shot[] = [
         disc(ctx, CARD.x + rand(i + 50) * CARD.w + Math.sin(t + i) * 12, y, 3 + rand(i + 90) * 4, SPLICE);
       }
     },
-    over: (ctx, _, a) => { ctx.globalAlpha = a; disc(ctx, 0, CARD.y + 18, 11, SUN); },
+    over: (ctx, t, a) => {
+      ctx.globalAlpha = a; disc(ctx, 0, CARD.y + 18, 11, SUN);
+      // Her father smooths the corner down; she stands under the snow and puts out a hand for it.
+      const done = ramp(t, 3, 4.2);
+      person(ctx, { look: FATHER, x: -372, y: 338, h: 470, face: 1, skin: '#5a3223', robe: INDIGO, trim: CREAM, pattern: 'bands', head: 'cap', cloth: CREAM, near: [lerp(30, 12, done), lerp(-68, -44, done)], nod: lerp(-0.08, 0.14, done), smile: 0.5, t });
+      const reach = ramp(t, 3.4, 4.6);
+      person(ctx, { look: AMI_CHILD, x: 205, y: 338, h: 235, grown: 0.1, face: -1, robe: SUN, trim: RUST, pattern: 'bands', head: 'puffs', nod: -0.3, near: [lerp(12, 24, reach), lerp(-40, -86, reach)], smile: 0.9, t: t + 1 });
+    },
   },
   {
     id: 'moon', age: 7, dur: 8.5, caption: '人が月に着いたと、ラジオが言った。\nアミナタは、月からの声も聞こえるのかと思った。',
@@ -438,26 +448,34 @@ const shots: Shot[] = [
     id: 'sea', age: 23, dur: 8.5, caption: '番組が、夜のあいだ短波でも流れる。\nマルセイユで聞いた、という船乗りの手紙が来た。',
     sky: NIGHT, ground: INDIGO, groundY: 120, ink: CREAM, width: 6,
     glow: { x: -330, y: -250, r: 560, colour: '#ffb52e', a: 0.22 },
+    // The camera goes the way of the wave: from the mast, over the dark water, to one ship.
+    cam: (t) => { const k = ramp(t, 1.9, 5.9); return { x: lerp(-330, SHIP, k), y: lerp(-150, 30, k), zoom: 1.6 - Math.sin(k * Math.PI) * 0.45 }; },
     line: (t, v) => across(v, (x) => 120 + Math.sin(x / 70 + t * 1.4) * 14 + Math.sin(x / 29 - t) * 4),
     under: (ctx, t, a, v) => {
-      stars(ctx, t, a, v, 80);
+      stars(ctx, t, a, { hw: v.hw + MARGIN, hh: v.hh }, 80);
       const x = -330;
+      ctx.save(); ctx.beginPath(); ctx.rect(-v.hw - MARGIN, -v.hh - MARGIN, (v.hw + MARGIN) * 2, v.hh + MARGIN + 122); ctx.clip();
       ctx.lineWidth = 6; ctx.strokeStyle = SUN;
       for (let i = 0; i < 6; i++) {
-        const p = (t * 0.22 + i / 6) % 1;
-        ctx.globalAlpha = a * (1 - p) * 0.85;
-        ctx.beginPath(); ctx.arc(x, -250, 30 + p * 900, -0.75, 0.62); ctx.stroke();
+        const p = (t * 0.2 + i / 6) % 1;
+        ctx.globalAlpha = a * (1 - p ** 3) * 0.8;
+        ctx.beginPath(); ctx.arc(x, -250, 30 + p * 1010, -0.75, 0.62); ctx.stroke();
       }
+      ctx.restore();
       ctx.globalAlpha = a; ctx.strokeStyle = CREAM; ctx.lineWidth = 7;
       ctx.beginPath(); ctx.moveTo(x - 75, 125); ctx.lineTo(x, -250); ctx.lineTo(x + 75, 125);
       for (let i = 1; i < 6; i++) { const w = 75 * (i / 6); const y = -250 + 375 * (i / 6); ctx.moveTo(x - w, y); ctx.lineTo(x + w, y); }
       ctx.stroke();
       disc(ctx, x, -256, 14, Math.sin(t * 4) > 0 ? '#ff5b3a' : '#7c2414');
-      const sx = lerp(v.hw + 80, 270, ramp(t, 0.6, 6)); const sy = Math.sin(t * 1.2) * 7;
-      ctx.translate(sx, 112 + sy); ctx.rotate(Math.sin(t) * 0.02);
-      poly(ctx, [[-150, -45], [160, -45], [125, 25], [-125, 25]], RUST);
-      box(ctx, 20, -120, 95, 78, 4, CREAM); box(ctx, 62, -165, 28, 48, 2, SUN);
-      const lit = ramp(t, 4.8, 5.4); disc(ctx, 50, -84, 34 * lit, 'rgba(255,196,70,0.4)'); disc(ctx, 50, -84, 13, lit > 0.2 ? SUN : '#6e6650');
+      ctx.translate(SHIP, 118 + Math.sin(t * 1.2) * 7); ctx.rotate(Math.sin(t) * 0.02);
+      // One man on the night watch, and the set on a box beside him.
+      const heard = ramp(t, 5, 6);
+      poly(ctx, [[-190, -50], [210, -50], [165, 32], [-160, 32]], RUST);
+      box(ctx, 60, -150, 110, 102, 4, CREAM); box(ctx, 112, -205, 32, 58, 2, SUN); box(ctx, -190, -56, 400, 9, 4, CREAM);
+      disc(ctx, 98, -106, 40 * heard, 'rgba(255,196,70,0.35)'); disc(ctx, 98, -106, 15, SUN);
+      box(ctx, -110, -84, 46, 30, 3, '#6b4630'); box(ctx, -112, -114, 50, 32, 6, '#8fa6d8'); disc(ctx, -98, -98, 9, DEEP); box(ctx, -84, -106, 16, 6, 2, heard > 0.5 ? SUN : DEEP);
+      disc(ctx, -88, -98, 62 * heard, 'rgba(255,196,70,0.22)');
+      person(ctx, { look: SAILOR, x: -18, y: -52, h: 122, face: -1, robe: '#e8dcc0', trim: INDIGO, legs: INDIGO, cut: 'trousers', head: 'cap', cloth: DEEP, near: [lerp(12, 31, ramp(t, 4.4, 5)), lerp(-44, -47, ramp(t, 4.4, 5))], nod: lerp(-0.04, 0.16, heard) + Math.sin(t * 2.2) * 0.04 * heard, shut: ramp(t, 6.4, 7), smile: heard, tone: NIGHT, dim: 0.12, t });
     },
   },
   {
@@ -642,6 +660,13 @@ const shots: Shot[] = [
       // The splices go by, each a small jump in the sound.
       ctx.globalAlpha = a;
       for (let i = 0; i < 9; i++) { const span = v.hw * 2 + 200; const x = ((i * span) / 9 - t * 110 + span * 4) % span - span / 2; splice(ctx, x, -200, 18, 44); }
+      // Fatou on the roof with the small set. She listens for the breath before each splice; near the end she shuts her eyes.
+      ctx.globalAlpha = a;
+      box(ctx, -v.hw - MARGIN, 262, v.hw + MARGIN + 60, 500, 6, '#141c46'); box(ctx, -v.hw - MARGIN, 252, v.hw + MARGIN + 74, 18, 4, '#26336e');
+      const on = 0.8 + Math.sin(t * 2) * 0.1;
+      disc(ctx, -96, 214, 150, `rgba(255,181,46,${0.13 * on})`); disc(ctx, -96, 214, 84, `rgba(255,181,46,${0.16 * on})`);
+      person(ctx, { look: FATOU, x: -262, y: 268, h: 385, grown: 0.65, face: 1, robe: SUN, trim: RUST, pattern: 'bands', head: 'braids', sit: true, near: [27, -24], far: [22, -22], nod: 0.12 + Math.sin(t * 1.9) * 0.03, shut: ramp(t, 7.4, 8.2), smile: lerp(-0.2, 0.4, ramp(t, 7.8, 9)), tone: NIGHT, dim: 0.2, t });
+      box(ctx, -140, 186, 92, 66, 8, RUST); disc(ctx, -114, 220, 19, '#6e2b18'); box(ctx, -86, 200, 30, 11, 3, SUN); disc(ctx, -71, 230, 7, CREAM);
     },
   },
   {

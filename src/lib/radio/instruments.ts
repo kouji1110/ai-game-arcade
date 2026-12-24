@@ -125,13 +125,15 @@ function piano(key: number): Float32Array {
   return struck(key, Math.min(3.4, long * 0.8), parts, 0.1);
 }
 
-export const isSampled = (p: Player) => ['piano', 'guitar', 'bass', 'vibes', 'box', 'marimba'].includes(p);
+export const isSampled = (p: Player) => ['piano', 'guitar', 'bass', 'vibes', 'box', 'marimba', 'epiano'].includes(p);
 export function sampleOf(p: Player, key: number): Float32Array {
   if (p === 'guitar') return string(key, 2.6, 0.5, 0.38, Math.max(1.4, 4.4 - (key - 45) * 0.06), 0.18);
   if (p === 'bass') return string(key, 2.2, 0.16, 0.5, 3.4, 0.3);
   if (p === 'vibes') return struck(key, 3, [{ ratio: 1, gain: 1, fade: 4.4 }, { ratio: 4, gain: 0.16, fade: 1.3 }, { ratio: 10, gain: 0.04, fade: 0.2 }], 0.03, 0.32);
   if (p === 'box') return struck(key, 2, [{ ratio: 1, gain: 1, fade: 2.6 }, { ratio: 2.003, gain: 0.1, fade: 1.2 }, { ratio: 5.42, gain: 0.16, fade: 0.35 }], 0.1);
   if (p === 'marimba') return struck(key, 1, [{ ratio: 1, gain: 1, fade: 1.1 }, { ratio: 3.93, gain: 0.26, fade: 0.28 }, { ratio: 9.4, gain: 0.07, fade: 0.08 }], 0.12);
+  // An electric piano: a tine beside a tone bar, with a little ring at the start and a slow tremble.
+  if (p === 'epiano') return struck(key, 3, [{ ratio: 1, gain: 1, fade: 4.6 }, { ratio: 2, gain: 0.2, fade: 2.4 }, { ratio: 3, gain: 0.07, fade: 1.4 }, { ratio: 14.2, gain: 0.05, fade: 0.25 }], 0.03, 0.2);
   return piano(key);
 }
 

@@ -2,6 +2,7 @@
  * Plays the programme with Web Audio, following the clock. The tunes are made here; the voices are
  * recordings (cast.ts), one small file a line, fetched shortly before they are due.
  */
+import { BELL_AT, cafeNoises, cafeNotes } from './cafe';
 import { lineKey, recordedLength } from './cast';
 import { BLOWN, RATE, drumOf, isSampled, roomOf, sampleOf, type Blown } from './instruments';
 import { writeTune, type Drum, type Inst, type MusicNote, type Player } from './music';
@@ -75,7 +76,7 @@ const MUSIC = 0.72;
 /** Left to right (-1 to 1), how much of the room is heard, and how near the microphone it stands. */
 const SEATS: Partial<Record<Inst, readonly [number, number, number]>> = {
   piano: [-0.22, 0.2, 1.15], guitar: [0.3, 0.16, 1.25], vibes: [0.24, 0.3, 0.63], box: [-0.1, 0.34, 0.72], marimba: [-0.32, 0.2, 0.9],
-  accordion: [-0.12, 0.2, 1.05], clarinet: [0.08, 0.26, 0.56], flute: [-0.08, 0.3, 0.63], melodica: [0.12, 0.22, 0.95], strings: [0, 0.5, 0.56],
+  accordion: [-0.12, 0.2, 1.05], clarinet: [0.08, 0.26, 0.56], flute: [-0.08, 0.3, 0.63], melodica: [0.12, 0.22, 0.95], strings: [0, 0.5, 0.56], epiano: [-0.14, 0.24, 0.8],
   bass: [0, 0.05, 0.92], brush: [0.2, 0.16, 2.2], swish: [0.26, 0.14, 1.7], shaker: [-0.4, 0.1, 2.4], hat: [0.38, 0.12, 2], rim: [-0.28, 0.2, 2.2], kick: [0, 0.06, 1.5],
 };
 function seatOf(desk: Desk, inst: Inst): AudioNode {
@@ -123,7 +124,7 @@ function strike(desk: Desk, n: MusicNote, when: number) {
   const env = ac.createGain();
   env.gain.setValueAtTime(n.gain, when);
   // Bars and the comb of a music box ring on; a string is stopped by the hand.
-  const rings = player === 'box' || player === 'vibes' || player === 'marimba';
+  const rings = player === 'epiano' || player === 'box' || player === 'vibes' || player === 'marimba';
   const end = when + n.len + (rings ? 1.4 : 0.05);
   env.gain.setTargetAtTime(0, end, rings ? 0.3 : player === 'bass' ? 0.05 : 0.11);
   src.connect(env);
@@ -252,6 +253,26 @@ function pips(desk: Desk, slot: Slot): Cue[] {
   }));
 }
 
+/** The bell of the seat belt sign: one note when it comes on, two when it goes off. */
+function bell({ ac, music, room }: Desk, when: number, off: boolean) {
+  (off ? [659.3, 523.3] : [523.3]).forEach((f, i) => {
+    for (const [k, loud] of [[1, 0.13], [2, 0.03]] as const) {
+      const at = when + i * 0.42;
+      const o = ac.createOscillator();
+      const env = ac.createGain();
+      o.frequency.value = f * k;
+      env.gain.setValueAtTime(0, at);
+      env.gain.linearRampToValueAtTime(loud, at + 0.012);
+      env.gain.setTargetAtTime(0, at + 0.012, 0.42 / k);
+      o.connect(env);
+      env.connect(music);
+      env.connect(room);
+      o.start(at);
+      o.stop(at + 2.4);
+    }
+  });
+}
+
 /** Somebody's knuckles on a floor, a storey away. */
 export const knocks = (desk: Desk, lines: readonly Line[]): Cue[] =>
   lines.filter((l) => isKnock(l.text)).flatMap((l) =>
@@ -316,6 +337,14 @@ export const tuneCues = (desk: Desk, tune: Parameters<typeof writeTune>[0] & { a
 /** The tune and the time signal of a slot, in order. The voices are laid by Radio. */
 export function cuesOf(desk: Desk, slot: Slot): Cue[] {
   if (slot.spot) return noisesOf(slot.n, slot.sky).map((x) => ({ at: x.at, run: (when) => noise(desk, x, when) }));
+  if (slot.cafe) {
+    const sign: Cue[] = slot.lines.length ? [{ at: BELL_AT, run: (when) => bell(desk, when, !slot.cafe!.seated) }] : [];
+    return [
+      ...cafeNotes(slot.n).map((x): Cue => ({ at: x.at, run: (when) => play(desk, x, when) })),
+      ...cafeNoises(slot.n, slot.sky).map((x): Cue => ({ at: x.at, run: (when) => noise(desk, x, when) })),
+      ...sign,
+    ].sort((a, b) => a.at - b.at);
+  }
   return [...tuneCues(desk, slot.tune), ...knocks(desk, slot.lines), ...pips(desk, slot)].sort((a, b) => a.at - b.at);
 }
 
@@ -354,11 +383,11 @@ export class Radio {
     signal.addEventListener('abort', () => this.listeners.delete(fn));
   }
 
-  /** Call from a click: browsers only allow sound after one. */
-  start() {
+  /** Call from a click: browsers only allow sound after one. `ready` was opened in the click, when this file had to be fetched first. */
+  start(ready?: AudioContext) {
     if (this.playing) return;
     try {
-      this.ac = new AudioContext();
+      this.ac = ready ?? new AudioContext();
     } catch {
       return;
     }
@@ -491,7 +520,7 @@ export class Radio {
   /** The name of what is on, for the locked screen. */
   private nowOn(now: number) {
     const slot = this.slot(slotNumber(now));
-    const title = slot.spot ? `町の音　${slot.spot.name}` : now - slot.start >= slot.tune.at ? `曲「${slot.tune.title}」` : slot.corner;
+    const title = slot.cafe ? `喫茶　曲「${slot.title}」` : slot.spot ? `町の音　${slot.spot.name}` : now - slot.start >= slot.tune.at ? `曲「${slot.tune.title}」` : slot.corner;
     if (title === this.shown) return;
     this.shown = title;
     showPlaying({ title, by: 'となり町ラジオ' });

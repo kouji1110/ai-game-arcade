@@ -51,6 +51,8 @@
   align-items: center;
   gap: 10px;
   font-weight: 800;
+  word-break: auto-phrase;
+  --ph: 1;
 }
 
 .radio-corner .num {
@@ -100,7 +102,7 @@
   --at: 0;
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   flex: 1 1 100%;
   max-width: 420px;
   padding-top: 12px;
@@ -127,7 +129,7 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  left: calc((var(--at) + 0.5) * 100% / 3 - 2px);
+  left: calc((var(--at) + 0.5) * 100% / 4 - 2px);
   width: 4px;
   height: 20px;
   border-radius: 0 0 3px 3px;
