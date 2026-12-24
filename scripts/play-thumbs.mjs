@@ -191,6 +191,15 @@ const GAMES = {
       await p.waitForTimeout(400);
     },
   },
+  'kidoku-tsukezu': {
+    size: [800, 500], save: { 'kidoku-tsukezu:mute': '1', 'kidoku-tsukezu:rules': '1', 'kidoku-tsukezu:best': '3' }, frame: ['#stage'], cover: true, zoom: 0.65, at: [0, 0.14], hide: '#dock, #status, #mute, .more',
+    async play(p) {
+      await presses(p, '#goPlay', 200);
+      await presses(p, '#premise .go', 150);
+      for (let k = 0; k < 3; k++) { await p.mouse.click(400, 20); await p.waitForTimeout(150); }
+      await p.waitForTimeout(300);
+    },
+  },
 };
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json' };
