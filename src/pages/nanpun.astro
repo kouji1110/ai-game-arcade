@@ -128,7 +128,7 @@ const ideas = IDEAS.filter((i) => items.some((x) => x.ref === i.ref));
             return <text data-mark={(h * 5) % 60} class="npn-hour" {x} {y} dy="0.36em">{h}</text>;
           })
         }
-        <g class="npn-hands" data-hands hidden>
+        <g class="npn-hands" data-hands visibility="hidden">
           <g data-hour><line class="is-rim" x2="0" y2="-112" /><line x2="0" y2="-112" /></g>
           <g data-minute><line class="is-rim" x2="0" y2="-214" /><line x2="0" y2="-214" /></g>
           <circle r="17" />
@@ -246,7 +246,7 @@ const ideas = IDEAS.filter((i) => items.some((x) => x.ref === i.ref));
     const face = (sweep = 1) => {
       const jst = new Date((running() ? start : Date.now()) + 9 * 3_600_000);
       const from = jst.getUTCMinutes() + jst.getUTCSeconds() / 60;
-      hands.removeAttribute('hidden');
+      hands.removeAttribute('visibility');
       hands.querySelector('[data-hour]')!.setAttribute('transform', `rotate(${((jst.getUTCHours() % 12) + from / 60) * 30})`);
       hands.querySelector('[data-minute]')!.setAttribute('transform', `rotate(${from * 6})`);
       for (const b of root.querySelectorAll<HTMLElement>('.npn-rim')) {
