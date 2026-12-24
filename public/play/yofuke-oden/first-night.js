@@ -1,6 +1,6 @@
 /*
  * はじめての夜。決まりは先に読ませず、それが起きたときに、1行ずつ言う。1つにつき1回だけ。
- * o: todo まだ言っていないこと、save(todo)、clock() 秒、G { ING, needsOf, isReady, isPeak, isBroken }
+ * o: todo まだ言っていないこと、save(todo)、clock() 秒、slot(何番めの札) 札かけの番号、G { ING, needsOf, isReady, isPeak, isBroken }
  * 1行は { msg, card | cell | btn | seat | lamp }。どこを指すかも、いっしょに持つ。
  */
 function firstNight(o) {
@@ -41,7 +41,7 @@ function firstNight(o) {
     if (cells.length) return wait('30分すすめると、煮える');
     if (sel >= 0) return { msg: key ? 'Enter で、鍋に入れる' : '鍋の、あいている所へ', cell: [4, 1, 7, 3, 5, 0, 2, 6, 8].find((i) => !S.pot[i]) };
     const card = S.hand.findIndex((k) => seatOf(k) >= 0);
-    if (card >= 0) return { msg: '注文は「' + ING[S.hand[card]].name + '」。' + (key ? card + 1 + ' のキーで、えらぶ' : '札をおす'), card, slip: seatOf(S.hand[card]) };
+    if (card >= 0) return { msg: '注文は「' + ING[S.hand[card]].name + '」。' + (key ? o.slot(card) + ' のキーで、えらぶ' : '札をおす'), card, slip: seatOf(S.hand[card]) };
     return wait('30分すすめて、札を待つ');
   }
   /** 1品めのあと: 先に煮ておける、と気づくまで */
@@ -64,6 +64,8 @@ function firstNight(o) {
       S.seats = [null, Object.assign(c, { order: ['chikuwa'], patience: 5, maxPat: 5 }), null];
       S.hand = ['daikon', 'chikuwa', 'tamago', 'konnyaku'];
     },
+    /** はじめての夜でなくても言う1行 */
+    say: (line) => queue.push({ ...line, t0: 0 }),
     placed() {
       if (!left('serve')) done('more');
     },
@@ -96,7 +98,7 @@ function firstNight(o) {
       if (left('serve')) return serve(S, sel, key, cursor);
       return left('more') ? ahead(S) : null;
     },
-    /** 文を出す。box: { side, x, y, w }（CSS px）。side なら鍋の右、でなければ札のすぐ上 */
+    /** 文を出す。box: { x, y, w }（CSS px）。札のすぐ上 */
     show(line, box) {
       const msg = line ? line.msg : '';
       if (msg !== spoken) {
@@ -105,11 +107,9 @@ function firstNight(o) {
         el.textContent = msg.replace(/」(?=.)/g, '」\u2060').replace('あと', 'あと\u2060');
       }
       if (!msg) return;
-      el.classList.toggle('side', box.side);
       el.style.maxWidth = box.w + 'px';
-      const half = el.offsetHeight / 2 + 8;
       el.style.left = box.x + 'px';
-      el.style.top = (box.side ? Math.max(half, Math.min(innerHeight - half, box.y)) : box.y) + 'px';
+      el.style.top = box.y + 'px';
     },
   };
 }

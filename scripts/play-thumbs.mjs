@@ -155,6 +155,17 @@ const GAMES = {
       await p.waitForTimeout(1400);
     },
   },
+  'yofuke-oden': {
+    size: [390, 844], save: { 'yofuke-oden:muted': 'true', 'yofuke-oden:rules': '1', 'yofuke-oden:todo': '[]' }, clip: () => ({ box: [0, COUNTER_Y - 152, 600, 375].map((v) => (v * scale) / devicePixelRatio) }), cover: true,
+    async play(p) {
+      await presses(p, '#goPlay', 300);
+      await p.evaluate(() => {
+        for (const [seat, id, k] of [[0, 'mieko', 'atsuage'], [1, 'yama', 'tamago'], [2, 'toki', 'daikon']]) S.seats[seat] = { ...makeRegular(S, { id, wish: [] }), plated: [{ k, peak: true }] };
+        S.pot = [['konnyaku', 4], ['daikon', 5], ['chikuwa', 2]].map(([k, sim], i) => ({ k, sim, id: 500 + i })).concat(Array(6).fill(null));
+      });
+      await p.waitForTimeout(3600);
+    },
+  },
 };
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json' };
