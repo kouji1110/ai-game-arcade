@@ -1,0 +1,358 @@
+---
+import LabPage from '../../components/LabPage.astro';
+import { DICE } from '../../lib/lab/saikoro';
+import { PIPS } from '../../scripts/lab/saikoro-draw';
+
+// The die opened out: four faces in a row, one over and one under the second.
+const NET: [number, number][] = [[1, 1], [2, 1], [1, 0], [0, 1], [1, 2], [3, 1]];
+---
+
+<LabPage slug="saikoro">
+  <section class="lab-stage sai" data-sai aria-label="ふってみる">
+    <h2>まず、あなたから1つ選んでください</h2>
+    <div class="sai-picks" role="group" aria-label="サイコロを選ぶ">
+      {
+        DICE.map((d, i) => (
+          <button type="button" class="sai-pick" value={i} aria-pressed="false" data-pick>
+            <span class="sai-name"><b>{d.name}</b>のサイコロ</span>
+            <svg class={`sai-net sai-n${i}`} viewBox="-1 -1 98 74" role="img" aria-label={`開くと、6つの面は ${[...d.faces].sort().join('、')}`}>
+              {d.faces.map((v, f) => (
+                <g transform={`translate(${NET[f]![0] * 24} ${NET[f]![1] * 24})`}>
+                  <rect width="24" height="24" />
+                  {PIPS[v]!.map(([x, y]) => (
+                    <circle cx={12 + x * 6.5} cy={12 + y * 6.5} r={v === 1 ? 4 : 2.6} />
+                  ))}
+                </g>
+              ))}
+            </svg>
+            <span class="sai-whose" data-whose />
+          </button>
+        ))
+      }
+    </div>
+    <p class="sai-kame">
+      <svg viewBox="0 0 64 44" aria-hidden="true">
+        <path d="M8 30C8 14 18 6 29 6s21 8 21 24z" />
+        <path class="sai-shell" d="M19 30l4-13h12l4 13M23 17l-6-6M35 17l6-6" />
+        <circle cx="54" cy="24" r="8" />
+        <circle class="sai-eye" cx="56.500" cy="22" r="1.800" />
+        <rect x="12" y="30" width="9" height="9" rx="4" />
+        <rect x="36" y="30" width="9" height="9" rx="4" />
+      </svg>
+      <span><b>カメの部長</b><span data-kame aria-live="polite">お先に、どうぞ。</span></span>
+    </p>
+    <div class="sai-play" data-play hidden>
+      <p class="sai-heads"><span data-head="0"></span><span data-head="1"></span></p>
+      <canvas class="sai-table" data-table role="img" aria-label="サイコロをふる台。左があなた、右が部長"></canvas>
+      <div class="lab-row sai-keys">
+        <button type="button" class="btn btn-hi" data-times="1">1回ふる</button>
+        <button type="button" class="btn" data-times="10">10回</button>
+        <button type="button" class="btn" data-times="1000">1000回</button>
+      </div>
+      <p class="lab-say" role="status" data-say></p>
+      <div class="sai-score" data-score hidden>
+        <p><b data-won="0"></b><span>あなたの勝ち</span></p>
+        <p><b data-won="1"></b><span>部長の勝ち</span></p>
+        <i data-bar></i>
+      </div>
+    </div>
+    <div class="sai-out" data-out hidden>
+      <h3>3つの組を、ぜんぶ数えると</h3>
+      <figure class="sai-ring"><div data-ring1></div><figcaption>矢印の先が、負けやすいほうです。2つのサイコロの出方36とおりを、ひとつずつ数えました。</figcaption></figure>
+      <p class="sai-why">大事なのは目の大きさではなく、相手より上になる回数です。だから、じゃんけんのように、ひと回りすることがあります。</p>
+      <div data-result></div>
+    </div>
+  </section>
+
+  <section class="lab-stage sai" data-sai-two aria-label="2つずつ">
+    <h2>同じサイコロを、2つずつふると</h2>
+    <p class="sai-lead">同じ色を2つずつ持って、目を足した数でくらべます。勝ちやすい向きは、どうなるでしょう。</p>
+    <p class="sai-heads"><span data-head="0"></span><span data-head="1"></span></p>
+    <canvas class="sai-table" data-table role="img" aria-label="サイコロを2つずつふる台"></canvas>
+    <div class="lab-row sai-keys">
+      <button type="button" class="btn" data-one>2つずつ1回ふる</button>
+      <button type="button" class="btn btn-hi" data-many>3組を1000回ずつ</button>
+    </div>
+    <p class="lab-say" role="status" data-say></p>
+    <div class="sai-out" data-out hidden>
+      <ul class="sai-list" role="list" data-list></ul>
+      <div class="sai-both">
+        <figure class="sai-ring"><figcaption>1つずつのとき</figcaption><div data-ring1></div></figure>
+        <figure class="sai-ring"><figcaption>2つずつのとき</figcaption><div data-ring2></div></figure>
+      </div>
+      <p class="sai-note">%は、1つずつなら36とおり、2つずつなら1296とおりの出方を、ぜんぶ数えたものです。</p>
+      <p class="sai-why" data-turned></p>
+    </div>
+  </section>
+
+  <Fragment slot="why">
+    <p>3つのサイコロの目を平均すると、どれも3.5です。ふつうのサイコロと同じで、合計の大きさでは差がありません。</p>
+    <p>黒はたいてい3です。白の2には勝てて、5には負けます。6を足すと、36とおりのうち21とおりで黒の勝ちです。白は半分が5なので、黄色によく勝ちます。黄色はたいてい4なので、黒の3によく勝ちます。こうして、ひと回りします。</p>
+    <p>2つ足すと、よく出る数が変わります。黒はたいてい6、白は4回に3回が7か10です。1つのときは白に勝ちやすかった黒が、こんどは負けやすくなります。</p>
+    <p>ただし、黒と黄色の組は、2つずつでもほとんど半々です。1000回ふったくらいでは、勝ち負けが入れかわって見えることもあります。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { DICE, answerTo, arrows, odds, percent, toss, type Throw } from '../../lib/lab/saikoro';
+  import { fresh } from '../../lib/lab/rng';
+  import { done, loop, onLook, reduced } from '../../scripts/lab/kit';
+  import { drawTable, ring, still, type Fall, type Side } from '../../scripts/lab/saikoro-draw';
+
+  onPage('lab-saikoro', (signal) => {
+    const first = document.querySelector<HTMLElement>('[data-sai]');
+    const second = document.querySelector<HTMLElement>('[data-sai-two]');
+    if (!first || !second) return;
+    const q = <T extends Element = HTMLElement>(from: Element, s: string) => from.querySelector<T>(s)!;
+    const rnd = fresh();
+    // The title turns between its words: left to itself a phone cuts サイコロ in two.
+    const title = document.querySelector<HTMLElement>('.lab-head h1')!;
+    title.replaceChildren('いちばん強い', document.createElement('wbr'), 'サイコロは', document.createElement('wbr'), 'どれ？');
+
+    /** A table with its dice: who plays, how many each, and a throw that can be watched coming down. */
+    function table(box: HTMLElement, k: number, who: () => [number, number]) {
+      const canvas = q<HTMLCanvasElement>(box, '[data-table]');
+      const spins = () => Array.from({ length: k * 2 }, () => ({ yaw: -0.45 + (rnd() - 0.5) * 0.5, spin: [rnd() - 0.5, rnd() - 0.5, rnd() - 0.5] as [number, number, number], turns: 9 + rnd() * 6 }));
+      let ways = spins();
+      let last: Throw | undefined;
+      let fallen = 1;
+      const draw = () => {
+        const dice = who();
+        const side = (s: 0 | 1): Side => {
+          const fell = last?.[s ? 'b' : 'a'];
+          const falls: Fall[] = Array.from({ length: k }, (_, i) =>
+            fell ? { die: dice[s], face: fell[i]!, k: fallen, ...ways[s * k + i]! } : still(dice[s], 0, -0.45 + i * 0.2),
+          );
+          if (!last || fallen < 1) return { dice: falls };
+          const [mine, theirs] = s ? [last.y, last.x] : [last.x, last.y];
+          return { dice: falls, total: mine, won: mine > theirs };
+        };
+        drawTable(canvas, [side(0), side(1)]);
+      };
+      return {
+        canvas,
+        draw,
+        /** A new throw in the air. */
+        hold(t: Throw) {
+          last = t;
+          ways = spins();
+          fallen = 0;
+        },
+        come(share: number) {
+          fallen = Math.min(1, share);
+          draw();
+        },
+        clear() {
+          last = undefined;
+          fallen = 1;
+          draw();
+        },
+      };
+    }
+    const heads = (box: HTMLElement, [a, b]: [number, number], k: number) => {
+      const many = k > 1 ? '2つ' : '';
+      q(box, '[data-head="0"]').textContent = `あなた：${DICE[a]!.name}${many}`;
+      q(box, '[data-head="1"]').textContent = `部長：${DICE[b]!.name}${many}`;
+    };
+
+    // ---- one die each
+    let mine = 0;
+    let other = answerTo(0);
+    let picked = false;
+    let won = [0, 0];
+    let rolls = 0;
+    const one = table(first, 1, () => [mine, other]);
+    const picks = [...first.querySelectorAll<HTMLButtonElement>('[data-pick]')];
+    const keys = [...first.querySelectorAll<HTMLButtonElement>('[data-times]')];
+    const score = () => {
+      q(first, '[data-score]').hidden = rolls === 0;
+      q(first, '[data-won="0"]').textContent = `${won[0]}回`;
+      q(first, '[data-won="1"]').textContent = `${won[1]}回`;
+      q(first, '[data-bar]').style.setProperty('--you', `${rolls ? (won[0]! / rolls) * 100 : 50}%`);
+    };
+    /** The throws still to be shown, and how long each takes. */
+    let queue: Throw[] = [];
+    let at = 0;
+    let time = 0;
+    let span = 1;
+    const count = (t: Throw) => {
+      rolls++;
+      won[t.x > t.y ? 0 : 1]!++;
+    };
+    const tell = (t: Throw) => `${t.x}と${t.y}で、${t.x > t.y ? 'あなた' : '部長'}の勝ちです。`;
+    const finish = () => {
+      for (const b of keys) b.disabled = false;
+      if (queue.length >= 1000) {
+        q(first, '[data-say]').textContent = `ぜんぶで${rolls}回。部長の勝ちは${percent(won[1]!, rolls)}です。`;
+        q(first, '[data-out]').hidden = false;
+        done(first);
+      }
+    };
+    const many = loop(signal, (dt) => {
+      time += dt;
+      if (queue.length >= 1000) {
+        // The dice keep tumbling while the count climbs, and come to rest on the last throw.
+        const share = Math.min(1, time / 2.4);
+        const upto = Math.floor(queue.length * share * share);
+        while (at < upto) count(queue[at++]!);
+        const hop = (time % 0.4) / 0.4;
+        if (share < 0.75) {
+          if (hop < dt / 0.4) one.hold(queue[at]!);
+          one.come(hop * 0.7);
+        } else {
+          if (share - dt / 2.4 < 0.75) one.hold(queue[queue.length - 1]!);
+          one.come((share - 0.75) * 4);
+        }
+        score();
+        q(first, '[data-say]').textContent = `${rolls}回`;
+        if (share < 1) return true;
+        finish();
+        return false;
+      }
+      one.come(time / span);
+      if (time < span) return true;
+      const t = queue[at]!;
+      count(t);
+      score();
+      q(first, '[data-say]').textContent = tell(t);
+      // A short stop to read it.
+      if (time < span + (queue.length > 1 ? 0.12 : 0)) {
+        rolls--;
+        won[t.x > t.y ? 0 : 1]!--;
+        return true;
+      }
+      if (++at >= queue.length) {
+        finish();
+        return false;
+      }
+      one.hold(queue[at]!);
+      time = 0;
+      return true;
+    });
+    for (const key of keys)
+      key.addEventListener('click', () => {
+        const n = Number(key.dataset.times);
+        queue = Array.from({ length: n }, () => toss(rnd, mine, other, 1));
+        at = 0;
+        time = 0;
+        span = n === 1 ? 1.2 : 0.3;
+        q(first, '[data-say]').textContent = '';
+        if (reduced()) {
+          for (const t of queue) count(t);
+          one.hold(queue[n - 1]!);
+          one.come(1);
+          score();
+          q(first, '[data-say]').textContent = tell(queue[n - 1]!);
+          return finish();
+        }
+        for (const b of keys) b.disabled = true;
+        one.hold(queue[0]!);
+        many.start();
+      });
+    for (const b of picks)
+      b.addEventListener('click', () => {
+        const next = Number(b.value);
+        if (picked && next === mine) return;
+        many.stop();
+        for (const k of keys) k.disabled = false;
+        picked = true;
+        mine = next;
+        other = answerTo(mine);
+        won = [0, 0];
+        rolls = 0;
+        picks.forEach((o, i) => {
+          o.setAttribute('aria-pressed', String(i === mine));
+          q(o, '[data-whose]').textContent = i === mine ? 'あなた' : i === other ? '部長' : '';
+          o.classList.toggle('is-other', i === other);
+        });
+        q(first, 'h2').textContent = 'ふってみましょう。大きいほうが勝ちです';
+        q(first, '[data-kame]').textContent = `では、わたしは、${DICE[other]!.name}いのを使わせていただきます。`;
+        q(first, '[data-play]').hidden = false;
+        q(first, '[data-say]').textContent = '';
+        heads(first, [mine, other], 1);
+        score();
+        one.clear();
+        heads(second, [mine, other], 2);
+        two.clear();
+        q(second, '[data-say]').textContent = '';
+        const play = q(first, '[data-play]');
+        if (play.getBoundingClientRect().bottom > innerHeight) play.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+      });
+    q(first, '[data-ring1]').innerHTML = ring(arrows(1), '1つずつのときの勝ちやすさ');
+
+    // ---- two dice each, the same colours
+    const two = table(second, 2, () => [mine, other]);
+    heads(second, [mine, other], 2);
+    const onceKey = q<HTMLButtonElement>(second, '[data-one]');
+    let wait: Throw | undefined;
+    let flight = 0;
+    const settle = () => {
+      const t = wait!;
+      q(second, '[data-say]').textContent = t.x === t.y ? `${t.x}と${t.y}で、引き分けです。` : `${t.x}と${t.y}で、${t.x > t.y ? 'あなた' : '部長'}の勝ちです。`;
+      onceKey.disabled = false;
+    };
+    const fly = loop(signal, (dt) => {
+      flight += dt;
+      two.come(flight / 1.2);
+      if (flight < 1.2) return true;
+      settle();
+      return false;
+    });
+    const throwTwo = () => {
+      wait = toss(rnd, mine, other, 2);
+      two.hold(wait);
+      q(second, '[data-say]').textContent = '';
+      flight = 0;
+      if (reduced()) {
+        two.come(1);
+        return settle();
+      }
+      onceKey.disabled = true;
+      fly.start();
+    };
+    onceKey.addEventListener('click', throwTwo);
+    q<HTMLButtonElement>(second, '[data-many]').addEventListener('click', (e) => {
+      (e.currentTarget as HTMLButtonElement).textContent = 'もう一度、1000回ずつ';
+      throwTwo();
+      const TIMES = 1000;
+      const exact = arrows(2);
+      const before = arrows(1);
+      // Each pair is named as it went with one die each: the one that had the better of it first.
+      q(second, '[data-list]').replaceChildren(
+        ...before.map(({ from: a, to: b }) => {
+          let [x, y] = [0, 0];
+          for (let i = 0; i < TIMES; i++) {
+            const t = toss(rnd, a, b, 2);
+            if (t.x > t.y) x++;
+            else if (t.x < t.y) y++;
+          }
+          const n = odds(a, b, 2);
+          const li = document.createElement('li');
+          const top = x >= y ? [a, b, x, y] : [b, a, y, x];
+          li.innerHTML = `<p><b>${DICE[top[0]!]!.name} ${top[2]}回</b><span>${DICE[top[1]!]!.name} ${top[3]}回</span></p><p class="sai-exact">数えると ${DICE[a]!.name}${percent(n.win, n.all)}　${DICE[b]!.name}${percent(n.lose, n.all)}</p>`;
+          return li;
+        }),
+      );
+      q(second, '[data-ring1]').innerHTML = ring(before, '1つずつのとき');
+      q(second, '[data-ring2]').innerHTML = ring(exact, '2つずつのとき');
+      const flipped = exact.filter((now) => before.some((was) => was.from === now.to && was.to === now.from)).length;
+      q(second, '[data-turned]').textContent =
+        flipped === exact.length
+          ? '矢印が、3本とも反対を向きました。2つ足すと、よく出る数が変わって、どちらが上になりやすいかも変わるからです。'
+          : `矢印の${flipped}本が、反対を向きました。`;
+      const out = q(second, '[data-out]');
+      out.hidden = false;
+      out.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+    });
+
+    onLook(one.canvas, signal, one.draw);
+    onLook(two.canvas, signal, two.draw);
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/lab.css';
+  @import '../../styles/lab-saikoro.css';
+  @import '../../styles/lab-why.css';
+</style>

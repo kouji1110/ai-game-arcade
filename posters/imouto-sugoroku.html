@@ -1,0 +1,35 @@
+<!-- 妹が勝つすごろく: 大きなサイコロ。上の面の「1」が、赤い丸のかわりに、みかん（妹のこま）。題は、ほかの2つの面に子どもの字で -->
+<style>body{background:#cddc39}svg{position:absolute;inset:0}text{font-family:'Hachi Maru Pop';stroke-linejoin:round;stroke-linecap:round;paint-order:stroke}</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+<defs>
+<filter id="wax" x="-.05" y="-.05" width="1.1" height="1.1"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5"/></filter>
+<filter id="rough" x="-.05" y="-.05" width="1.1" height="1.1"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="1" seed="2" result="g"/><feColorMatrix in="g" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -5 3.75" result="h"/><feComposite in="d" in2="h" operator="in"/></filter>
+<clipPath id="top"><path d="M300 42L566 188L300 338L34 188Z"/></clipPath>
+</defs>
+<rect width="600" height="800" fill="#cddc39"/>
+<!-- 影 -->
+<path d="M34 540L300 690L566 540V600L300 782L70 652Q30 628 34 540Z" fill="#a9b81f" filter="url(#wax)"/>
+<!-- サイコロ -->
+<g filter="url(#wax)" stroke="#20310f" stroke-width="13" stroke-linejoin="round">
+<path d="M34 188L300 338V742L48 588Q34 580 34 562Z" fill="#fffef4"/>
+<path d="M566 188L300 338V742L552 588Q566 580 566 562Z" fill="#e9ecc6"/>
+<path d="M300 42L566 188L300 338L34 188Z" fill="#fffef4"/>
+</g>
+<!-- 1の目は、みかん -->
+<g filter="url(#wax)">
+<ellipse cx="318" cy="238" rx="118" ry="38" fill="#d9d8b4"/>
+<ellipse cx="300" cy="164" rx="116" ry="92" fill="#f8860c" stroke="#20310f" stroke-width="11"/>
+<path d="M196 190C214 238 268 254 322 248" fill="none" stroke="#d25f00" stroke-width="13" stroke-linecap="round"/>
+<path d="M232 128C244 108 262 98 280 95" fill="none" stroke="#ffd59a" stroke-width="13" stroke-linecap="round"/>
+<path d="M298 84C300 28 356 8 404 28C396 72 346 100 298 84Z" fill="#35913a" stroke="#20310f" stroke-width="10" stroke-linejoin="round"/>
+<path d="M300 84C330 70 356 52 384 38" fill="none" stroke="#20310f" stroke-width="5"/>
+<g fill="#d25f00"><circle cx="246" cy="170" r="4"/><circle cx="352" cy="190" r="4"/><circle cx="330" cy="146" r="4"/><circle cx="288" cy="206" r="4"/><circle cx="268" cy="138" r="3.500"/><circle cx="374" cy="160" r="3.500"/></g>
+</g>
+<!-- 題 -->
+<g filter="url(#rough)" fill="#e23b1e" stroke="#e23b1e">
+<g transform="matrix(1 .565 0 1 34 188)" stroke-width="8" font-size="126"><text x="5" y="160">妹<tspan stroke-width="13">が</tspan></text><text x="5" y="316"><tspan stroke-width="6.5">勝</tspan><tspan stroke-width="13">つ</tspan></text></g>
+</g>
+<g filter="url(#rough)" fill="#1d4fbf" stroke="#1d4fbf">
+<g transform="matrix(1 -.565 0 1 300 338)" stroke-width="13" font-size="124"><text x="6" y="158">すご</text><text x="6" y="312">ろく</text></g>
+</g>
+</svg>

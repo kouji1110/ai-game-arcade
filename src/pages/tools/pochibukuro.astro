@@ -1,0 +1,89 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import { TOOLS } from '../../lib/tools';
+import { toolsPath } from '../../lib/paths';
+import { ANIMALS, ANIMAL_NAMES, NAME_MAX } from '../../lib/pochibukuro';
+import { STEPS, STEP_BOX } from '../../scripts/pochibukuro-sheet';
+
+const tool = TOOLS.find((t) => t.slug === 'pochibukuro')!;
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title={tool.title} description={tool.summary}>
+  <header class="tool-head is-lean pb-head">
+    <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
+    <h1>お札が舌になるぽち袋</h1>
+    <p class="pb-lead">舌をひっぱると、お年玉が出てきます。A4に刷って、はさみとのりで。</p>
+  </header>
+
+  <div class="tool pb" data-pochibukuro>
+    <noscript><p class="pane">ぽち袋の紙を作るには、JavaScriptを動かしてください。</p></noscript>
+    <div class="pb-bench" data-bench hidden>
+      <div class="pb-window">
+        <canvas data-stage role="img" aria-label="ぽち袋"></canvas>
+        <button type="button" class="btn btn-hi pb-pull" data-pull>舌をひっぱる</button>
+      </div>
+
+      <div class="pb-pick">
+        <div class="pb-two" role="group" aria-label="作る袋（A4の1枚に2つ）">
+          {[0, 1].map((i) => (
+            <button type="button" data-env={i} aria-pressed="false">
+              <canvas width="88" height="76" data-little="now" data-of={i} aria-hidden="true" />
+              {i + 1}つ目
+            </button>
+          ))}
+        </div>
+        <div class="pb-animals" role="group" aria-label="動物を選ぶ">
+          {ANIMALS.map((a) => (
+            <button type="button" data-animal={a} aria-pressed="false">
+              <canvas width="160" height="120" data-little={a} aria-hidden="true" />
+              <span>{ANIMAL_NAMES[a]}</span>
+            </button>
+          ))}
+        </div>
+        <label class="pb-name">
+          <span>名前（なくてもいい）</span>
+          <span class="pb-field"><input type="text" data-name maxlength={NAME_MAX} placeholder="はるちゃん" autocomplete="off" />へ</span>
+        </label>
+        <div class="pb-go">
+          <button type="button" class="btn btn-hi" data-print>2つを印刷する</button>
+          <button type="button" class="btn btn-quiet" data-pdf>PDFを保存</button>
+        </div>
+        <p class="tool-note">名前はこの画面の中だけで使います。どこにも送りません。</p>
+        <p class="tool-note" role="status" data-said></p>
+      </div>
+    </div>
+
+    <div class="pb-under">
+      <figure class="pb-preview">
+        <canvas data-sheet width="840" height="1188" role="img" aria-label="A4に印刷される紙。2つぶんの顔と下あご"></canvas>
+        <figcaption>この1枚が印刷されます</figcaption>
+      </figure>
+      <section aria-labelledby="pb-how">
+        <h2 id="pb-how">作り方</h2>
+        <ol class="pb-steps">
+          {STEPS.map((words, i) => (
+            <li>
+              <canvas width={STEP_BOX.w * 8} height={STEP_BOX.h * 8} data-step={i} aria-hidden="true" />
+              <p><b class="num">{i + 1}</b>{words.join('、')}。</p>
+            </li>
+          ))}
+        </ol>
+        <p class="tool-note">千円も五千円も一万円も入ります。長いほうを三つに折ってください。口は開いたままなので、わたすまで逆さにしないで。</p>
+      </section>
+    </div>
+    <div class="pb-paper"><img data-paper alt="" /></div>
+  </div>
+
+  <NextPicks current="tool:pochibukuro" intro />
+</BaseLayout>
+
+<script>
+  import '../../scripts/pochibukuro';
+</script>
+
+<style is:global>
+  @import '../../styles/tools.css';
+  @import '../../styles/tools-pochibukuro.css';
+</style>

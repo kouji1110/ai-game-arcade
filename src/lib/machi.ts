@@ -205,7 +205,7 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
-    // The old marshalling yard: carriages people live in (machi-sousha.ts). Five of its twelve places are free.
+    // The old marshalling yard: carriages people live in (machi-sousha.ts). Two of its twelve places are free.
     id: 'sousha', name: '操車場のあと', wide: true, places: [
       { ref: 'page:tools/futon/', spot: '寝台車', x: L, y: UP, label: '何人ねられる？', kind: '使う' },
       { ref: 'page:tools/kagu/', spot: '貨車', x: M, y: UP, label: '家具は入る？', kind: '使う' },
@@ -214,6 +214,9 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'page:lab/ari/', spot: '転車台', x: TILE.w + L, y: UP, label: 'アリを1万歩', kind: '見る' },
       { ref: 'page:tools/warikan/', spot: '食堂車', x: TILE.w + 600, y: UP, label: 'もめない割り勘', kind: '使う' },
       { ref: 'page:tools/aruku-nenga/', spot: '郵便車', x: TILE.w + M, y: LOW, label: '歩いてとどく年賀状', kind: '使う' },
+      { ref: 'game:imouto-sugoroku', spot: 'すごろくの客車', x: 600, y: UP },
+      { ref: 'page:tools/pochibukuro/', spot: '口のあいた貨車', x: M, y: LOW, label: 'ぽち袋', kind: '使う' },
+      { ref: 'page:lab/saikoro/', spot: 'サイコロを積んだ貨車', x: TILE.w + L, y: LOW, label: 'いちばん強いサイコロ', kind: '見る' },
     ],
   },
   {

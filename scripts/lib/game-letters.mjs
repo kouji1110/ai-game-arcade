@@ -43,6 +43,7 @@ export const GAME_LETTERS = [
   { slug: 'kagefumi', file: 'kage', font: 'potta-one', weight: 400, more: said('kagefumi', ['index.html', 'game.js', 'logic.js']) + '.m' },
   { slug: 'fukuwarai', file: 'fuku', font: 'kaisei-decol', weight: 700, more: said('fukuwarai', ['index.html', 'game.js', 'logic.js']) + '.m' },
   { slug: 'monkiri-gata', file: 'mon', font: 'shippori-antique-b1', weight: 400, more: said('monkiri-gata', ['index.html', 'game.js', 'logic.js']) + '%—' },
+  { slug: 'imouto-sugoroku', file: 'maru', font: 'hachi-maru-pop', weight: 400, more: said('imouto-sugoroku', ['index.html', 'game.js', 'logic.js', 'words.js', 'draw.js']) },
   { slug: 'cake-wa-buji', file: 'kiwi', font: 'kiwi-maru', weight: 500, more: said('cake-wa-buji', ['index.html', 'game.js', 'logic.js', 'words.js', 'open.js']) + '.m%' },
   ...mannaka(),
 ];

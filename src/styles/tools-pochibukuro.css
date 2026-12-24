@@ -1,0 +1,280 @@
+/* ---------- お札が舌になるぽち袋 ----------
+ * The envelope on a black window with one button, the choices beside it (below on a phone), the printed sheet and the
+ * four steps under them. Paper is always white. Every selector starts with .pb.
+ */
+
+.pb-head .pb-lead {
+  word-break: auto-phrase;
+  --ph: 1;
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+
+.pb figure {
+  margin: 0;
+}
+
+.pb-bench {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 16px 24px;
+  align-items: start;
+}
+
+.pb-window {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px 14px;
+  border-radius: var(--r-lg);
+  background: var(--ink);
+}
+
+.pb-window canvas {
+  height: clamp(360px, 100svh - var(--head-top) - 250px, 720px);
+  aspect-ratio: 100 / 167;
+  max-width: 100%;
+  object-fit: contain;
+  cursor: pointer;
+}
+
+.pb-pull {
+  min-height: 48px;
+  min-width: 200px;
+}
+
+.pb-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pb-two,
+.pb-animals {
+  display: grid;
+  gap: 6px;
+}
+
+.pb-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.pb-animals {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.pb-two button,
+.pb-animals button {
+  border: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pb-two button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  border-radius: var(--r-pill);
+}
+
+.pb-two canvas {
+  width: 34px;
+  height: auto;
+}
+
+.pb-animals button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border-radius: var(--r-md);
+  font-size: var(--fs-xs);
+}
+
+.pb-animals canvas {
+  width: 100%;
+  max-width: 100px;
+  height: auto;
+}
+
+.pb-two button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.pb-animals button[aria-pressed='true'] {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.pb-name {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.pb-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-size: var(--fs-md);
+}
+
+.pb-field input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.pb-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pb-go .btn {
+  flex: 1 1 140px;
+  min-height: 48px;
+}
+
+.pb-under {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: 32px;
+}
+
+.pb-preview {
+  text-align: center;
+  color: var(--muted);
+}
+
+.pb-preview canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 210 / 297;
+  background: #fff;
+  border-radius: var(--r-md);
+  outline: 1px solid var(--surface-2);
+}
+
+.pb-under h2 {
+  margin: 0 0 8px;
+}
+
+.pb-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 10px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.pb-steps canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-md);
+  background: #fff;
+  outline: 1px solid var(--surface-2);
+}
+
+.pb-steps p {
+  margin: 6px 0 0;
+  font-size: var(--fs-sm);
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.pb-steps b {
+  margin-right: 6px;
+  font-family: var(--display);
+  font-weight: 800;
+}
+
+@media (max-width: 760px) {
+  .pb-bench,
+  .pb-under {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pb-window canvas {
+    height: clamp(300px, 100svh - var(--head-top) - 260px, 560px);
+  }
+}
+
+.pb-paper {
+  display: none;
+}
+
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  html.pb-printing body {
+    background: #fff;
+  }
+
+  html.pb-printing body * {
+    visibility: hidden;
+  }
+
+  html.pb-printing :is(header, footer, main > :not(.pb), .pb > :not(.pb-paper)) {
+    display: none;
+  }
+
+  html.pb-printing .pb-paper,
+  html.pb-printing .pb-paper img {
+    display: block;
+    visibility: visible;
+  }
+
+  html.pb-printing .pb-paper img {
+    width: 210mm;
+    max-width: 100%;
+    max-height: 296.6mm;
+    height: auto;
+    object-fit: contain;
+  }
+
+  /* nothing above or below the sheet, or the browser shrinks it and adds a page */
+  html.pb-printing,
+  html.pb-printing body {
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  html.pb-printing body > :not(main) {
+    display: none;
+  }
+
+  html.pb-printing :is(main, .pb) {
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    width: auto;
+    max-width: none;
+  }
+}

@@ -86,4 +86,11 @@ describe('うごいてないもん', () => {
   it('puts nobody behind the player, whose own shadow would hide them', () => {
     for (const ev of [...L.EVENINGS, L.anyEvening(3), L.anyEvening(8)]) for (const k of L.open(ev).kids) expect(Math.abs(k.lane)).toBeGreaterThan(0.15);
   });
+
+  it('the hint after two lost tries is true: a slow round, then a quick one, catches those who remember', () => {
+    for (const ev of later) {
+      const caught = (rhythm: Parameters<typeof play>[1]) => [0, 1, 2, 3, 4, 5].reduce((n, i) => n + L.caughtOf(play({ ...ev, seed: ev.seed + i * 100 }, rhythm, i)).filter((k: G) => k.mem >= 0.6).length, 0);
+      expect(caught((chant) => (chant % 2 ? 0.5 : 0.16)), ev.name).toBeGreaterThan(caught((_, said) => (said < 6 ? 0.5 : 0.16)));
+    }
+  });
 });

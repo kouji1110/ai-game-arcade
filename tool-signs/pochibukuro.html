@@ -1,0 +1,27 @@
+<!-- お札が舌になるぽち袋: がま口が、かえるになって、お札の舌を出す。口金の2つの玉が目 -->
+<style>body{background:#2f7a5f}</style>
+<svg width="640" height="400" viewBox="0 0 640 400">
+  <defs>
+    <filter id="r" filterUnits="userSpaceOnUse" x="-20" y="-20" width="680" height="440"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+    <filter id="k" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .85  0 0 0 4 -2.600"/></filter>
+  </defs>
+  <g filter="url(#r)">
+    <!-- 上の口金と、口の中 -->
+    <path d="M70 196C86 90 190 62 320 62S554 90 570 196Z" fill="#cf3f2b"/>
+    <path d="M78 196C120 150 210 140 320 140S520 150 562 196L540 226C480 264 160 264 100 226Z" fill="#1d1c2a"/>
+    <path d="M78 194C100 108 200 84 320 84S540 108 562 194" fill="none" stroke="#fff3dc" stroke-width="18" stroke-linecap="round"/>
+    <!-- 目になる、口金の玉 -->
+    <g fill="#fff3dc"><circle cx="232" cy="72" r="54"/><circle cx="408" cy="72" r="54"/></g>
+    <g fill="#1d1c2a"><circle cx="240" cy="76" r="26"/><circle cx="400" cy="76" r="26"/></g>
+    <g fill="#fff3dc"><circle cx="250" cy="66" r="9"/><circle cx="410" cy="66" r="9"/></g>
+    <!-- がま口の袋 -->
+    <path d="M72 214C130 244 510 244 568 214C600 300 520 368 320 368S40 300 72 214Z" fill="#cf3f2b"/>
+    <path d="M70 196C130 232 510 232 570 196" fill="none" stroke="#fff3dc" stroke-width="22" stroke-linecap="round"/>
+    <!-- お札の舌 -->
+    <path d="M232 176Q320 158 408 176L416 340Q370 362 320 354T224 340Z" fill="#fff3dc" stroke="#1d1c2a" stroke-width="11" stroke-linejoin="round"/>
+    <g fill="none" stroke="#2f7a5f" stroke-width="7"><rect x="250" y="198" width="140" height="136" rx="4"/></g>
+    <g fill="#cf3f2b"><ellipse cx="320" cy="238" rx="13" ry="27" transform="rotate(0 320 266)"/><ellipse cx="320" cy="238" rx="13" ry="27" transform="rotate(45 320 266)"/><ellipse cx="320" cy="238" rx="13" ry="27" transform="rotate(90 320 266)"/><ellipse cx="320" cy="238" rx="13" ry="27" transform="rotate(135 320 266)"/><ellipse cx="320" cy="238" rx="13" ry="27" transform="rotate(180 320 266)"/><ellipse cx="320" cy="238" rx="13" ry="27" transform="rotate(225 320 266)"/><ellipse cx="320" cy="238" rx="13" ry="27" transform="rotate(270 320 266)"/><ellipse cx="320" cy="238" rx="13" ry="27" transform="rotate(315 320 266)"/></g>
+    <circle cx="320" cy="266" r="21" fill="#ffd21f"/>
+  </g>
+  <rect width="640" height="400" filter="url(#k)" opacity=".16"/>
+</svg>

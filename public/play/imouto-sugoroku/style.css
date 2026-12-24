@@ -1,0 +1,614 @@
+/* ポスターのまま: 若草の色に、白いサイコロとみかん。字は、子どもの丸い字 */
+@font-face {
+  font-family: 'Maru';
+  src: url('maru.woff2') format('woff2');
+  font-display: swap;
+}
+:root {
+  --world: #cddc39;
+  --world-ink: #20310f;
+  --world-soft: rgba(32, 49, 15, 0.12);
+  --ink: #20310f;
+  --paper: #fffef4;
+  --orange: #f27a08;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--world);
+  color: var(--ink);
+  font-family: 'Hiragino Maru Gothic ProN', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+body {
+  word-break: auto-phrase;
+  --ph: 1;
+}
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+#app,
+#play,
+#title {
+  position: absolute;
+  inset: 0;
+}
+/* 丸い字は細いので、同じ色でふちどって、クレヨンの太さに */
+#end h2,
+.goal,
+.start,
+.paste b,
+.paste span,
+.say {
+  font-family: 'Maru', 'Hiragino Maru Gothic ProN', sans-serif;
+  font-weight: 400;
+  -webkit-text-stroke: 0.055em currentColor;
+  paint-order: stroke fill;
+}
+#play {
+  display: none;
+  grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  padding: max(2px, env(safe-area-inset-top, 0px)) 10px max(10px, env(safe-area-inset-bottom, 0px));
+}
+#app[data-screen='play'] #play {
+  display: grid;
+}
+#bar {
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#bar strong {
+  font-size: 18px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.icon svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#sound[aria-pressed='true'] .off,
+#sound[aria-pressed='false'] .on {
+  display: none;
+}
+
+/* だれが、何を望んでいて、何の目が出るか */
+#people {
+  display: grid;
+  gap: 5px;
+}
+.person {
+  --pc: #555;
+  position: relative;
+  width: 100%;
+  min-height: 46px;
+  padding: 3px 10px 3px 4px;
+  border-radius: 14px;
+  background: rgba(255, 254, 244, 0.45);
+  display: grid;
+  grid-template: auto auto / 42px minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: center;
+  text-align: left;
+}
+.person > .piece {
+  grid-row: 1 / 3;
+  width: 40px;
+  height: 40px;
+}
+.person[aria-pressed='true'] {
+  background: var(--paper);
+  box-shadow: inset 0 0 0 3px var(--pc);
+}
+.person .wish {
+  font-size: 14px;
+  line-height: 1.25;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.person .wish b {
+  margin-right: 6px;
+  font-weight: 900;
+}
+.person .wish i {
+  margin-left: 6px;
+  font-style: normal;
+  font-weight: 900;
+}
+.person .wish i.wait {
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  vertical-align: -0.08em;
+  opacity: 0.45;
+}
+.person .wish i.ok {
+  color: #1f7a2e;
+}
+.person .wish i.no {
+  color: #c01530;
+}
+.dice {
+  display: flex;
+  gap: 4px;
+}
+.die {
+  width: 19px;
+  height: 19px;
+  display: block;
+  transition: opacity 0.2s;
+}
+.dice .used {
+  opacity: 0.25;
+}
+.dice .now {
+  animation: toss 0.3s ease-out;
+}
+@keyframes toss {
+  0% {
+    transform: scale(1) rotate(0);
+  }
+  50% {
+    transform: scale(2) rotate(200deg);
+  }
+  100% {
+    transform: scale(1.35) rotate(360deg);
+  }
+}
+
+/* 紙 */
+#table {
+  position: relative;
+  min-height: 0;
+  margin: 8px 0;
+}
+#board {
+  position: absolute;
+  background: var(--paper);
+  border-radius: 6px;
+}
+#board > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+#trail {
+  z-index: 3;
+}
+.square {
+  position: absolute;
+  z-index: 1;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: var(--sq, #fff);
+  border: 2.5px solid var(--ink);
+  display: grid;
+  place-items: center;
+}
+.square > em {
+  font-style: normal;
+  font-size: calc(var(--s) * 0.3);
+  font-weight: 700;
+  opacity: 0.4;
+}
+.start,
+.goal {
+  border-radius: 14px;
+  font-size: calc(var(--s) * 0.235);
+  white-space: nowrap;
+}
+.start {
+  background: var(--ink);
+  color: var(--paper);
+}
+.goal {
+  background: #ffe500;
+  font-size: calc(var(--s) * 0.27);
+}
+#board.aim .square:not(.start):not(.goal):not(.full) {
+  border-style: dashed;
+  border-color: var(--orange);
+}
+.square.over {
+  outline: 5px solid var(--orange);
+  outline-offset: 1px;
+}
+.square:focus-visible,
+.btn:focus-visible,
+.icon:focus-visible,
+.person:focus-visible,
+.paste:focus-visible {
+  outline: 4px solid #1c5fd0;
+  outline-offset: 2px;
+}
+/* 折り紙を切ったカード */
+.paste {
+  position: relative;
+  width: var(--c, 62px);
+  height: var(--c, 62px);
+  border-radius: 9px;
+  background: var(--cc);
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  line-height: 1;
+  white-space: nowrap;
+  transform: rotate(var(--r, 0deg));
+}
+.paste[data-k='s'] {
+  color: #fff;
+}
+.paste b {
+  font-size: calc(var(--c, 62px) * 0.5);
+  line-height: 0.95;
+}
+.paste svg {
+  width: calc(var(--c, 62px) * 0.5);
+  height: calc(var(--c, 62px) * 0.5);
+  margin-bottom: calc(var(--c, 62px) * 0.03);
+}
+.paste span {
+  font-size: calc(var(--c, 62px) * 0.232);
+}
+.paste[data-k='x'] span {
+  font-size: calc(var(--c, 62px) * 0.21);
+  text-align: center;
+}
+.paste[data-k='x'] svg {
+  width: calc(var(--c, 62px) * 0.4);
+  height: calc(var(--c, 62px) * 0.4);
+}
+.paste[data-k='z'] span,
+.paste[data-k='s'] span {
+  font-size: calc(var(--c, 62px) * 0.2);
+}
+/* 貼っても、マスの番号は残る */
+.square u {
+  position: absolute;
+  z-index: 1;
+  left: -5%;
+  top: -7%;
+  min-width: 1.7em;
+  padding: 0.12em 0.3em;
+  border-radius: 1em;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  font-size: calc(var(--s) * 0.19);
+  font-weight: 900;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+.square .paste {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  --c: calc(var(--s) * 1.02);
+}
+.square .paste.print {
+  border-style: solid;
+  border-radius: 50%;
+}
+.square.hit .paste {
+  animation: bump 0.4s ease-out;
+}
+@keyframes bump {
+  40% {
+    transform: scale(1.35) rotate(-6deg);
+  }
+}
+.paste.held {
+  outline: 5px solid var(--orange);
+  outline-offset: 2px;
+}
+#ghost {
+  position: fixed;
+  z-index: 30;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.token {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  top: 0;
+  width: calc(var(--s) * 0.62);
+  height: calc(var(--s) * 0.62);
+  margin: calc(var(--s) * -0.31) 0 0 calc(var(--s) * -0.31);
+  pointer-events: none;
+}
+.token svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#play[data-phase='set'] .token {
+  opacity: 0;
+}
+#live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.say {
+  position: absolute;
+  z-index: 6;
+  padding: 5px 11px 6px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 17px;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: pop 0.18s ease-out;
+}
+@keyframes pop {
+  from {
+    transform: scale(0.6);
+  }
+}
+
+#foot {
+  min-height: 142px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 10px;
+}
+#tray {
+  min-height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+#tray p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+#tools,
+#end .row {
+  display: flex;
+  gap: 10px;
+}
+.btn {
+  flex: 1;
+  min-height: 56px;
+  padding: 6px 14px;
+  border-radius: 18px;
+  background: var(--paper);
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.btn.main {
+  flex: 1.5;
+  background: var(--orange);
+  color: #1d0d00;
+}
+.btn:disabled {
+  opacity: 0.4;
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+#end {
+  padding: 0;
+}
+#end h2 {
+  margin: 0;
+  font-size: 29px;
+  line-height: 1.2;
+}
+#end p {
+  margin: 5px 0 10px;
+  font-size: 15.5px;
+  line-height: 1.45;
+  font-weight: 700;
+  min-height: 2.9em;
+}
+#sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  padding: 14px;
+  display: grid;
+  place-items: center;
+  background: rgba(32, 49, 15, 0.72);
+}
+#card {
+  width: min(520px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 20px 18px 18px;
+  border-radius: 18px;
+  background: var(--paper);
+}
+#card h2 {
+  margin: 0 0 12px;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+#card ul {
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+  font-size: 16px;
+  line-height: 1.6;
+}
+#card li + li {
+  margin-top: 8px;
+}
+#card .btn {
+  width: 100%;
+  background: var(--ink);
+  color: #fff;
+}
+.picks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.picks button {
+  min-height: 62px;
+  border-radius: 14px;
+  background: var(--world);
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+.picks button small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+}
+.picks button:disabled {
+  background: #ebe9d6;
+  color: #77765f;
+}
+
+@media (min-aspect-ratio: 1/1) {
+  #play {
+    grid-template: auto auto 1fr / minmax(300px, 34%) minmax(0, 1fr);
+    column-gap: 20px;
+    padding: 6px 20px 16px;
+  }
+  #bar {
+    grid-area: 1 / 1;
+  }
+  #people {
+    grid-area: 2 / 1;
+  }
+  #foot {
+    grid-area: 3 / 1;
+  }
+  #table {
+    grid-area: 1 / 2 / 4 / 3;
+  }
+  .person .wish {
+    font-size: 15px;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (min-height: 620px) {
+  #people {
+    gap: 8px;
+  }
+  .person {
+    min-height: 62px;
+    grid-template-columns: 52px minmax(0, 1fr);
+  }
+  .person > .piece {
+    width: 50px;
+    height: 50px;
+  }
+  .person .wish {
+    font-size: 17px;
+  }
+  .die {
+    width: 24px;
+    height: 24px;
+  }
+}
+@media (max-height: 720px) {
+  #bar {
+    height: 44px;
+  }
+  .person {
+    min-height: 44px;
+  }
+  .person > .piece {
+    width: 36px;
+    height: 36px;
+  }
+  #foot {
+    min-height: 126px;
+    gap: 6px;
+  }
+  .btn {
+    min-height: 48px;
+  }
+  .paste {
+    --c: 56px;
+  }
+  #tray {
+    min-height: 60px;
+  }
+  #end h2 {
+    font-size: 24px;
+  }
+  #end p {
+    margin: 2px 0 6px;
+    font-size: 14px;
+  }
+}
+@media (max-height: 460px) {
+  #people {
+    gap: 3px;
+  }
+  .person {
+    min-height: 40px;
+  }
+  .person > .piece {
+    width: 32px;
+    height: 32px;
+  }
+  .person .wish {
+    font-size: 13px;
+  }
+  .die {
+    width: 16px;
+    height: 16px;
+  }
+}

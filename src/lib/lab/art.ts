@@ -129,7 +129,18 @@ function car(): string {
   }
   return `${out}<path d="M88 96C100 124 130 128 150 130" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M140 122l12 8-11 8" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
 }
+function dice(): string {
+  /** A die seen from a corner: the top, the left and the right face, pips lying on each. */
+  const die = (x: number, y: number, s: number, f: string, pip: string, [top, left, right]: number[]) => {
+    const spots: Record<number, number[][]> = { 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]] };
+    const face = (m: string, n: number) => `<g transform="matrix(${m})"><path d="M-1-1H1V1H-1z" fill="${f}" stroke="${INK}" stroke-width=".09" stroke-linejoin="round"/>${spots[n]!.map(([a, b]) => `<circle cx="${a! * 0.5}" cy="${b! * 0.5}" r=".18" fill="${pip}"/>`).join('')}</g>`;
+    const [w, h] = [s * 0.866, s * 0.5];
+    return face(`${w / 2} ${h / 2} ${-w / 2} ${h / 2} ${x} ${y - h}`, top!) + face(`${w / 2} ${h / 2} 0 ${s / 2} ${x - w / 2} ${y + h / 2}`, left!) + face(`${w / 2} ${-h / 2} 0 ${s / 2} ${x + w / 2} ${y + h / 2}`, right!);
+  };
+  return `${ground('#c9ccd6')}${die(78, 108, 42, '#2a2c34', PALE, [3, 2, 4])}${die(160, 90, 42, '#fff', INK, [5, 4, 2])}${die(242, 108, 42, HI, INK, [4, 3, 5])}`;
+}
 const ART: Record<string, () => string> = {
+  saikoro: dice,
   seki: car,
   koukan: swap,
   gacha: capsules, detarame: press, hako: boxes, ari: ant, life, 'monty-hall': doors, 'make-make': lines, tanjobi: days, bus, senkyo: vote, tomodachi: friends, michi: roads };

@@ -7,6 +7,7 @@ import { collect, expected as fullSet, pair, waitFor } from '../src/lib/lab/gach
 import { TOYS } from '../src/lib/lab/gacha-toys';
 import { chanceNone, own, parties, ringSwap, shuffle } from '../src/lib/lab/koukan';
 import { board, rides } from '../src/lib/lab/seki';
+import { DICE, answerTo, arrows, odds, toss, totals } from '../src/lib/lab/saikoro';
 import { PEOPLE, TRIES, chance as allFind, circles, fill, rings, search } from '../src/lib/lab/boxes';
 import { buses, expected, nextBus } from '../src/lib/lab/bus';
 import { around, grow, isLess, report } from '../src/lib/lab/friends';
@@ -457,6 +458,38 @@ describe('席をまちがえた新幹線', () => {
       // The seat left for the last one is their own or the one of the first.
       expect([0, 99]).toContain(sat[99]);
       expect(ok).toBe(sat[99] === 99);
+    }
+  });
+});
+
+describe('3つのサイコロ', () => {
+  const ring = (k: number) => arrows(k).map((e) => [DICE[e.from]!.name, DICE[e.to]!.name, e.win, e.all]);
+
+  it('goes round: each die beats the next in at least 58 of 100 cases', () => {
+    expect(ring(1)).toEqual([['黒', '白', 21, 36], ['白', '黄色', 21, 36], ['黄色', '黒', 25, 36]]);
+    for (const e of arrows(1)) expect(e.win / e.all).toBeGreaterThan(0.58);
+    // Whatever is picked first, there is one that beats it.
+    for (const mine of [0, 1, 2]) expect(odds(answerTo(mine), mine, 1).win).toBeGreaterThan(18);
+  });
+
+  it('goes round the other way with two of each', () => {
+    expect(ring(2)).toEqual([['白', '黒', 765, 1296], ['黄色', '白', 765, 1296], ['黒', '黄色', 671, 1296]]);
+    for (const k of [1, 2]) for (const e of arrows(k)) expect(odds(e.from, e.to, k).tie).toBe(0);
+  });
+
+  it('has nothing to tell them apart on average, and rolls as it counts', () => {
+    for (const d of DICE) expect(totals(d.faces, 1).reduce((a, b) => a + b)).toBe(21);
+    const rnd = random(5);
+    for (const k of [1, 2]) {
+      for (const [a, b] of [[0, 1], [1, 2], [2, 0]] as const) {
+        let won = 0;
+        for (let i = 0; i < 40000; i++) {
+          const t = toss(rnd, a, b, k);
+          if (t.x > t.y) won++;
+        }
+        const n = odds(a, b, k);
+        expect(won / 40000).toBeCloseTo(n.win / n.all, 1);
+      }
     }
   });
 });

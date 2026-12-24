@@ -9,7 +9,7 @@ import { INK, ROAD, SNOW, at, bare, circ, ground, lamp, land, lights, line, path
 const SKIN = '#f0c8a0';
 const IRON = '#3a3f4c';
 const GRAVEL = '#cfcabd';
-export const FREE: readonly (readonly [number, number])[] = [[600, 196], [362, 462], [842, 462], [1082, 196], [1320, 462]];
+export const FREE: readonly (readonly [number, number])[] = [[1082, 196], [1320, 462]];
 
 const snowOn = (d: string) => `<path class="yuki" d="${d}" fill="${SNOW}"/>`;
 /** Shines at night and is there by day as well. */
@@ -135,6 +135,42 @@ function shashousha() {
   shine(circ(684, 384, 5, '#ff7a5a'));
 }
 
+/** 客車: 窓ごとに、すごろくの1コマ。先頭の窓に妹、屋根にみかん */
+function kyakusha() {
+  shade(600, 198, 176);
+  put(wheels(196, 540, 562, 638, 660) + rect(514, 178, 172, 8, IRON, 2));
+  put(rect(512, 98, 176, 82, '#c3d235', 8) + rect(512, 162, 176, 6, '#fffef4') + rect(520, 90, 160, 12, '#7f8f1c', 6) + roofSnow(518, 94, 164));
+  put(line('M534 130H666', '#7f8f1c', 5));
+  for (const [i, x, coat, hair] of [[0, 534, '#1c5fd0', '#2b1a1c'], [1, 578, '#8a4b1c', '#e9edf2'], [2, 622, '#d22457', '#5d3a2a'], [3, 666, '#f27a08', '#2b1a1c']] as const) {
+    shine(circ(x, 130, 17, i === 3 ? '#ffe98a' : '#ffe0a0'));
+    indoors(circ(x, 127, 6.5, SKIN) + path(`M${x - 7} 126a7 7 0 0 1 14 0Z`, hair) + path(`M${x - 11} 142q1-9 11-9t11 9q-11 8-22 0Z`, coat));
+    put(`<circle cx="${x}" cy="130" r="17" fill="none" stroke="${INK}" stroke-width="3"/>`);
+  }
+  // 屋根のみかん
+  put(circ(666, 74, 13, '#ff9418') + path('M666 62q3-10 15-9-3 11-15 9Z', '#3f9c35') + path('M655 70q5-7 11-7', '#ffd59a'));
+}
+
+/** 口のあいた貨車: 屋根が上あご、あゆみ板が、赤い舌 */
+function pochisha() {
+  shade(362, 464, 176);
+  put(wheels(462, 306, 328, 400, 422) + rect(278, 444, 172, 8, IRON, 2));
+  put(rect(278, 400, 172, 46, '#fffdf6', 6) + path('M270 384q92-46 188 0v8H270Z', '#fffdf6') + line('M270 392q92-54 188 0', INK, 3) + path('M280 390H448V404H280Z', '#7a1420'));
+  lights.push(path('M280 390H448V404H280Z', '#ff9a5acc'));
+  put(line('M278 404H450M278 404V444M450 404V444', INK, 3));
+  put(path('M338 398H390V452q0 12-26 12t-26-12Z', '#e5352b') + line('M364 404v46', '#a81f1a', 3));
+  put(person(436, 463, '#3f7fb5', '#ffd21e') + rect(420, 436, 12, 16, '#fffaf0', 1.5) + circ(426, 444, 3, '#e5352b') + snowOn('M284 380q78-38 160 0-20 6-40 1t-40-2-40 2-40-1Z') + circ(328, 370, 6, INK) + circ(400, 370, 6, INK) + circ(330, 368, 2, SNOW) + circ(402, 368, 2, SNOW));
+}
+
+/** サイコロを積んだ貨車: 3つとも、上の目がちがう */
+function saikorosha() {
+  shade(842, 464, 192);
+  put(wheels(462, 778, 800, 884, 906) + rect(748, 444, 188, 8, IRON, 2) + rect(748, 428, 188, 18, '#6b4f3a', 3) + line('M762 428v18M806 428v18M880 428v18M922 428v18', '#4d3727', 3));
+  const dice = [[756, 374, '#2d343d', '#ffffff', [[15, 15], [39, 15], [15, 39], [39, 39]]], [815, 374, '#ffffff', INK, [[14, 14], [27, 27], [40, 40]]], [874, 374, '#ffd21e', INK, [[27, 27]]]] as const;
+  for (const [x, y, f, dot, pips] of dice) put(rect(x, y, 54, 54, f, 9) + `<rect x="${x}" y="${y}" width="54" height="54" rx="9" fill="none" stroke="${INK}" stroke-width="3"/>` + pips.map(([a, b]) => circ(x + a, y + b, pips.length === 1 ? 9 : 5, dot)).join('') + snowOn(`M${x + 3} ${y + 3}q4-8 14-6t20 0 14 6q-12 6-24 1t-24-1Z`));
+  // くらべている部長
+  put(path('M702 463q0-24 22-24t22 24Z', '#54803a') + circ(752, 450, 7, '#9dbb58') + circ(754, 449, 1.6, INK) + rect(708, 460, 8, 5, '#9dbb58') + rect(730, 460, 8, 5, '#9dbb58'));
+}
+
 /** Track without a train: a buffer stop, and what the snow has made of it. */
 function stop(x: number, y: number) {
   put(line(`M${x + 34} ${y - 1}V${y - 34}M${x + 58} ${y - 1}V${y - 34}M${x + 58} ${y - 28}L${x + 80} ${y - 1}`, '#5d6470', 6) + rect(x + 24, y - 42, 44, 14, '#d8322b', 2) + rect(x + 34, y - 42, 8, 14, '#fffdf6') + rect(x + 51, y - 42, 8, 14, '#fffdf6') + snowOn(`M${x + 23} ${y - 40}q0-7 8-7h30q8 0 8 7-12 5-23 1t-23-1Z`));
@@ -157,6 +193,12 @@ export function drawSousha() {
     // ふみきり
     for (const x of [242, 962]) put(rect(x - 17, y - 7, 34, 18, '#b9a27c', 2) + line(`M${x - 17} ${y}h34M${x - 17} ${y + 6}h34`, '#7c8592', 2.4));
   }
+  at('game:imouto-sugoroku');
+  kyakusha();
+  at('page:tools/pochibukuro/');
+  pochisha();
+  at('page:lab/saikoro/');
+  saikorosha();
   at('page:tools/futon/');
   shindaisha();
   at('page:tools/kagu/');

@@ -229,7 +229,15 @@ function finish() {
   else if (g.over === 'dusk') sfx.chime();
   report(n, all);
 }
+/** 同じ夕方に2回負けたら、つかまらなかった子のことを1つ。言うことは、tests/ugoitenaimon.test.ts が本当か確かめる。 */
+function lesson(ok) {
+  if (ok || mode.kind !== 'week' || save.days[mode.i].tries < 2) return '';
+  const k = left(g).filter((q) => q.mem >= 0.6).sort((a, b) => b.mem - a.mem)[0];
+  return k ? `${k.name}は、前の回の リズムを おぼえている。\n1回 ゆっくり 言って、つぎの回を 早口に。` : '';
+}
 function lineOf(n, all, ok) {
+  const tip = lesson(ok);
+  if (tip) return `${g.over === 'touch' ? `${g.toucher.name}の 手が、せなかに。` : `あと${g.ev.goal - n}人 つかまえれば 勝ち。`}\n${tip}`;
   if (g.over === 'touch') return g.toucher.kame ? '部長の 手が、せなかに。\nうごいた ところは、だれも 見ていない。' : `${g.toucher.name}の 手が、せなかに とどいた。`;
   const rest = left(g).sort((a, b) => a.d - b.d);
   const near = rest[0];

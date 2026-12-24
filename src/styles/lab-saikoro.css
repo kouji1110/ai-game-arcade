@@ -1,0 +1,409 @@
+/* 実験室: the three dice (lab/saikoro.astro). */
+.lab[data-lab='saikoro'] h1 {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  --ph: 0;
+}
+
+.sai {
+  justify-items: center;
+  text-align: center;
+}
+
+.sai > *,
+.sai-play > *,
+.sai-out > * {
+  min-width: 0;
+}
+
+.sai h2,
+.sai h3,
+.sai p,
+.sai figcaption {
+  word-break: auto-phrase;
+  --ph: 1;
+  text-wrap: balance;
+}
+
+.sai-picks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 640px;
+}
+
+.sai-pick {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 10px;
+  padding: 14px 6px 10px;
+  border: 3px solid transparent;
+  border-radius: var(--r-md);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.sai-pick:hover {
+  border-color: var(--line);
+}
+
+.sai-pick[aria-pressed='true'] {
+  border-color: var(--text);
+}
+
+.sai-pick.is-other {
+  border-color: var(--text);
+  border-style: dashed;
+}
+
+.sai-name {
+  display: grid;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.sai-name b {
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+}
+
+.sai-net {
+  width: 100%;
+  max-width: 150px;
+}
+
+.sai-net rect {
+  stroke-width: 1.5;
+}
+
+.sai-net.sai-n0 rect {
+  fill: #22242b;
+  stroke: #8a8d99;
+}
+
+.sai-net.sai-n0 circle {
+  fill: #fff;
+}
+
+.sai-net.sai-n1 rect {
+  fill: #fff;
+  stroke: #15161a;
+}
+
+.sai-net.sai-n2 rect {
+  fill: var(--hi);
+  stroke: #15161a;
+}
+
+.sai-net.sai-n1 circle,
+.sai-net.sai-n2 circle {
+  fill: #15161a;
+}
+
+.sai-whose {
+  min-height: 1.7em;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  font-weight: 800;
+}
+
+.sai-pick[aria-pressed='true'] .sai-whose {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.sai-pick.is-other .sai-whose {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.sai-kame {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  text-align: left;
+}
+
+.sai-kame svg {
+  flex: none;
+  width: 68px;
+  fill: var(--muted);
+}
+
+.sai-kame .sai-shell {
+  fill: none;
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.sai-kame .sai-eye {
+  fill: var(--surface);
+}
+
+.sai-kame > span {
+  display: grid;
+  padding: 8px 16px;
+  border-radius: var(--r-md);
+  background: var(--bg);
+  font-weight: 700;
+}
+
+.sai-kame b {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.sai-play,
+.sai-out {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.sai-play[hidden],
+.sai-out[hidden],
+.sai-score[hidden] {
+  display: none;
+}
+
+.sai-heads {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  max-width: 640px;
+  margin: 0;
+  font-weight: 800;
+}
+
+.lab-stage .sai-table {
+  width: 100%;
+  max-width: 640px;
+  height: 210px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
+.sai-keys {
+  justify-content: center;
+}
+
+.sai-keys .btn {
+  min-width: 96px;
+}
+
+.sai .lab-say {
+  min-height: 1.75em;
+}
+
+.sai-score {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+  max-width: 640px;
+}
+
+.sai-score p {
+  display: grid;
+  margin: 0;
+  font-weight: 700;
+}
+
+.sai-score b {
+  font-family: var(--display);
+  font-size: clamp(1.75rem, 6vw, 3rem);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Yours from the left, 部長's in yellow from the right; the tick is the half. */
+.sai-score i {
+  --you: 50%;
+  grid-column: 1 / -1;
+  position: relative;
+  height: 20px;
+  border: 2px solid var(--text);
+  border-radius: var(--r-pill);
+  background: linear-gradient(var(--muted), var(--muted)) 0 0 / var(--you) 100% no-repeat var(--hi);
+}
+
+.sai-score i::after {
+  content: '';
+  position: absolute;
+  inset: -6px auto -6px 50%;
+  width: 2px;
+  background: var(--text);
+}
+
+.sai-out h3 {
+  margin: 12px 0 0;
+  font-size: var(--fs-lg);
+}
+
+.sai-ring {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+}
+
+.sai-ring svg {
+  display: block;
+  width: 100%;
+  max-width: 380px;
+  margin-inline: auto;
+}
+
+.sai-ring > div {
+  width: 100%;
+}
+
+.sai-ring figcaption {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.sai-both {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 20px;
+  width: 100%;
+}
+
+.sai-both figcaption {
+  color: var(--text);
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+}
+
+.sai-arrow {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sai-pct rect {
+  fill: var(--hi);
+  stroke: var(--on-hi);
+  stroke-width: 1.5;
+}
+
+.sai-pct text,
+.sai-node text {
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-family: var(--display);
+  font-weight: 800;
+}
+
+.sai-pct text {
+  fill: var(--on-hi);
+  font-size: 15px;
+}
+
+.sai-node text {
+  font-size: 18px;
+}
+
+.sai-node rect {
+  stroke-width: 3;
+}
+
+.sai-n0.sai-node rect {
+  fill: #22242b;
+  stroke: #8a8d99;
+}
+
+.sai-n0.sai-node text {
+  fill: #fff;
+}
+
+.sai-n1.sai-node rect {
+  fill: #fff;
+  stroke: #15161a;
+}
+
+.sai-n2.sai-node rect {
+  fill: var(--hi);
+  stroke: #15161a;
+}
+
+.sai-n1.sai-node text,
+.sai-n2.sai-node text {
+  fill: #15161a;
+}
+
+.sai-why {
+  max-width: 32em;
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+.sai-lead,
+.sai-note {
+  max-width: 34em;
+  margin: 0;
+}
+
+.sai-note {
+  color: var(--muted);
+}
+
+.sai-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sai-list li {
+  padding: 12px 10px;
+  border-radius: var(--r-md);
+  background: var(--bg);
+}
+
+.sai-list p {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 14px;
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sai-list b {
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+}
+
+.sai-list .sai-exact {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+@media (max-width: 760px) {
+  .sai.lab-stage {
+    padding: 16px 8px;
+  }
+
+  .lab-stage .sai-table {
+    height: 176px;
+  }
+}
