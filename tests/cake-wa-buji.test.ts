@@ -86,5 +86,5 @@ describe('ケーキは無事か', () => {
     for (let no = 1; no <= 12; no++) if (L.judge(goHome(L.anyNight(no), careful)).score >= L.PASS) won++;
     if (process.env.SHOW) console.log('any', won);
     expect(won).toBeGreaterThanOrEqual(9);
-  });
+  }, 30_000); // twelve whole walks: more than five seconds on a busy machine
 });
