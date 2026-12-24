@@ -15,10 +15,11 @@ interface Props {
   about?: string;
   /** In the footer: one line, on black. */
   foot?: boolean;
+  /** One line until it is pressed. */
+  folded?: boolean;
 }
-const { page, about, foot = false } = Astro.props;
+const { page, about, foot = false, folded = foot || Boolean(about) } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const folded = foot || Boolean(about);
 const Box = folded ? 'details' : 'div';
 ---
 

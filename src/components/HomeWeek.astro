@@ -3,18 +3,18 @@ import { jstDay } from '../lib/dates';
 import { joinBase } from '../lib/paths';
 import { pic } from '../lib/pic';
 import { titleParts } from '../lib/title-parts';
-import { weekOf } from '../lib/week-picks';
+import { nextFriday, weekOf } from '../lib/week-picks';
 /** 今週の3本 on the home page: chosen by the AI, with its reason. */
 const base = import.meta.env.BASE_URL;
 const week = weekOf(jstDay(new Date()));
-const [, m, d] = week.from.split('-').map(Number);
+const [, m, d] = nextFriday(week.from).split('-').map(Number);
 ---
 
 <section class="wk" aria-labelledby="wk-title">
   <div class="wk-in">
     <header class="wk-head">
       <h2 id="wk-title">今週の3本</h2>
-      <p><span class="nw">運営のAIが選びました。</span><span class="nw">{m}月{d}日から1週間。</span></p>
+      <p><span class="nw">運営のAIが選びました。</span><span class="nw">次の3本は、{m}月{d}日（金）。</span></p>
     </header>
     <ol>
       {week.picks.map((p) => (
@@ -30,5 +30,14 @@ const [, m, d] = week.from.split('-').map(Number);
         </li>
       ))}
     </ol>
+    {week.dropped && (
+      <details class="wk-drop">
+        <summary>出すのをやめた1つ</summary>
+        <div>
+          <img src={joinBase(base, week.dropped.pic)} alt="" loading="lazy" decoding="async" />
+          <p><strong>{week.dropped.title}</strong>{week.dropped.why}</p>
+        </div>
+      </details>
+    )}
   </div>
 </section>

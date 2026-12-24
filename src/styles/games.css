@@ -1,9 +1,5 @@
 /* ---------- A game's own page: what is around the stage ---------- */
 
-.tag.tag-kodomo {
-  background: var(--hi-soft);
-}
-
 /* ---------- Game detail ---------- */
 
 .game-head {
@@ -97,108 +93,124 @@
   display: none;
 }
 
+/* The wall of the poster goes on under the game, from edge to edge; everything on it is written in one ink. */
 .game-info {
+  --text: var(--sheet-ink, #0f1014);
+  --muted: var(--text);
+  --line: color-mix(in srgb, var(--text) 24%, transparent);
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 24px 56px;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 40px clamp(40px, 7vw, 112px);
   align-items: start;
+  margin-inline: calc(50% - 50vw);
+  padding: clamp(36px, 5vw, 72px) max(16px, calc(50vw - 50%)) clamp(28px, 3vw, 40px);
+  background: var(--sheet, #f3f4f6);
+  color: var(--text);
 }
 
-.game-info > p {
+.game-what p {
+  max-width: 34em;
   margin: 0;
-  font-size: var(--fs-lg);
-  line-height: 1.9;
+  line-height: 1.95;
 }
 
-.game-info dl {
+.game-what .game-lead {
+  margin: 0 0 18px;
+  font-family: var(--display);
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.game-how h2 {
+  margin: 0 0 12px;
+  font-size: var(--fs-xl);
+}
+
+.game-row {
   display: grid;
-  grid-template-columns: max-content 1fr;
+  grid-template-columns: 6.5em minmax(0, 1fr);
+  gap: 0 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.game-row > ul:only-child {
+  grid-column: 1 / -1;
+}
+
+.game-row h3 {
   margin: 0;
-  padding: 8px 20px;
-  border-radius: 18px;
-  background: var(--surface);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  line-height: 1.75;
+}
+
+.game-row ul {
+  margin: 0;
+  padding: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.75;
+  list-style: none;
+}
+
+.game-by {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 32px;
+  grid-column: 1 / -1;
+  color: var(--muted);
   font-size: var(--fs-sm);
 }
 
-.game-info dt,
-.game-info dd {
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.game-info dt:last-of-type,
-.game-info dd:last-of-type {
-  border-bottom: 0;
-}
-
-.game-info dt {
-  padding-right: 20px;
-  font-weight: 800;
-}
-
-.game-info dd {
+.game-by p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 20px;
   margin: 0;
 }
 
-.game-info dd > a:not(.tag) {
+.game-by a:not(.tag) {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  color: var(--text);
   font-weight: 700;
 }
 
-.game-info .controls {
-  width: 100%;
-  border-collapse: collapse;
+.game-by .game-tags {
+  gap: 6px;
 }
 
-.game-info .controls th,
-.game-info .controls td {
-  padding: 0 0 8px;
-  vertical-align: top;
-  text-align: left;
+.game-by .tag {
+  border: 1.5px solid var(--line);
+  background: transparent;
+  color: var(--text);
 }
 
-.game-info .controls tr:last-child th,
-.game-info .controls tr:last-child td {
-  padding-bottom: 0;
+.game-by .tag:hover {
+  background: var(--hi);
+  color: var(--on-hi);
 }
 
-.game-info .controls th {
-  padding-right: 14px;
-  font-weight: 700;
-  white-space: nowrap;
-  color: var(--muted);
+/* A finger has no use for the keys. */
+@media (any-hover: none) and (any-pointer: coarse) and (not (any-pointer: fine)) {
+  .game-row.is-keys {
+    display: none;
+  }
 }
 
-.controls-item {
-  display: block;
-  line-height: 1.6;
-}
-
-.game-info dd .tag {
-  margin: 0 6px 4px 0;
-  background: var(--bg);
-  font-size: var(--fs-xs);
-}
-
-/* A phone: what is pressed, and under it what that does. Beside each other the second column was a few letters wide. */
+/* A phone: what is pressed, and under it what that does. */
 @media (max-width: 640px) {
-  .game-info .controls :is(tr, th, td) {
-    display: block;
-  }
-
-  .game-info .controls th {
-    padding-bottom: 0;
-  }
-
-  html[data-text='large'] .game-info dl {
+  .game-row {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  html[data-text='large'] .game-info dt {
-    padding-bottom: 0;
-    border-bottom: 0;
   }
 }
 
@@ -230,13 +242,9 @@
 }
 
 @media (max-width: 760px) {
-
   .game-info {
-    grid-template-columns: 1fr;
-  }
-
-  .game-info > p {
-    font-size: var(--fs-base);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
   }
 }
 
@@ -300,11 +308,15 @@ html .game-head + .next-picks {
   margin-bottom: 40px;
 }
 
-/* Narrow screens: the name and the star on one line, the rest below. */
+/* Narrow screens: the name on a line of its own, the star and the way back under it. */
 @media (max-width: 640px) {
   .game-head {
     margin-bottom: 20px;
     padding: 16px 0 0;
+  }
+
+  .game-title {
+    flex-basis: 100%;
   }
 
   .player-actions {

@@ -214,26 +214,6 @@
   color: #0f1014;
 }
 
-/* When the tortoise is on next, and how far he has got. */
-.radio-kame {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  margin: 20px 0 0;
-  padding: 16px 20px;
-  border-radius: var(--r-md);
-  background: var(--surface);
-}
-
-.radio-kame strong {
-  font-family: var(--display);
-  font-weight: 800;
-}
-
-.radio-kame span {
-  word-break: auto-phrase;
-  --ph: 1;
-}
 
 .radio-hint {
   color: #a2a5b1;
@@ -247,6 +227,17 @@
   grid-template-columns: repeat(30, minmax(0, 1fr));
   gap: 3px;
   margin: 16px 0 0;
+  padding-bottom: 24px;
+}
+
+.radio-dial span {
+  position: absolute;
+  bottom: 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
 }
 
 .radio-dial i {
@@ -266,22 +257,130 @@
 .radio-dial b {
   position: absolute;
   top: -6px;
-  bottom: -6px;
+  height: 38px;
   width: 4px;
   margin-left: -2px;
   border-radius: 2px;
   background: var(--text);
 }
 
-.radio-next {
-  margin: 44px 0 0;
+/* The programmes: a wall of pictures out of them, from edge to edge under the set. */
+.radio-shows {
+  margin: 28px calc(50% - 50vw) 0;
+  padding-top: clamp(28px, 4vw, 56px);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.radio-shows > :is(h2, p) {
+  width: var(--page);
+  margin: 0 auto;
+}
+
+.radio-shows > h2 {
+  font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+  line-height: 1.3;
+}
+
+.radio-shows ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: clamp(18px, 2vw, 28px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.radio-shows li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0 clamp(16px, 1.8vw, 28px) 36px;
+}
+
+.radio-shows li[hidden] {
+  display: none;
+}
+
+.radio-shows img {
+  display: block;
+  width: calc(100% + 2 * clamp(16px, 1.8vw, 28px));
+  max-width: none;
+  height: auto;
+  margin: 0 calc(-1 * clamp(16px, 1.8vw, 28px)) 16px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.radio-shows li p {
+  margin: 0 0 16px;
+  color: #c9ccd6;
+  font-size: var(--fs-sm);
+  line-height: 1.8;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.radio-shows li .radio-when {
+  margin: 0;
+  color: var(--hi);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.radio-when b {
+  white-space: nowrap;
+  margin: 0 0.25em 0 0;
+  font-family: var(--display);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+}
+
+.radio-shows h3 {
+  margin: 4px 0 8px;
+  font-size: var(--fs-lg);
+  line-height: 1.45;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.radio-shows .btn {
+  margin-top: auto;
+}
+
+/* The picture and the words press the button too. */
+.radio-shows .btn::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.radio-shows .btn-hi:hover {
+  background: #ffffff;
+  color: var(--on-hi);
+}
+
+/* What comes next, as lines of a timetable, and beside it how to listen. */
+.radio-under {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 40px clamp(40px, 7vw, 112px);
+  margin: clamp(40px, 5vw, 72px) 0 0;
+}
+
+.radio-under h2 {
+  margin: 0 0 14px;
+  font-size: var(--fs-2xl);
+}
+
+.radio-next h2 small {
+  margin-left: 0.4em;
+  color: var(--muted);
+  font-size: var(--fs-sm);
 }
 
 .radio-next ol {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin: 0;
+  margin: 0 0 16px;
   padding: 0;
   list-style: none;
 }
@@ -289,45 +388,39 @@
 .radio-next li {
   display: flex;
   align-items: baseline;
-  gap: 14px;
-  padding: 16px 20px;
-  border-radius: var(--r-md);
-  background: var(--surface);
+  gap: 18px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
 }
 
 .radio-next time {
-  min-width: 3.2em;
-  font-size: var(--fs-lg);
+  flex: none;
+  min-width: 3em;
+  font-size: var(--fs-2xl);
+  line-height: 1.2;
 }
 
-.radio-next strong,
-.radio-next small {
-  display: block;
+.radio-next li > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 14px;
 }
 
 .radio-next small {
   color: var(--muted);
-  font-size: var(--fs-xs);
-}
-
-.radio-about {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px 48px;
-  margin: 48px 0 0;
-}
-
-.radio-about h2 {
-  margin: 0 0 8px;
-  font-size: var(--fs-xl);
+  font-size: var(--fs-sm);
 }
 
 .radio-about p {
-  margin: 0 0 12px;
+  margin: 0 0 14px;
 }
 
-.radio-about > :last-child {
-  grid-column: 1 / -1;
+.radio-about summary {
+  min-height: 44px;
+  padding: 10px 0;
+  font-weight: 800;
+  cursor: pointer;
 }
 
 .radio-credits {
@@ -356,8 +449,7 @@
     font-size: var(--fs-xl);
   }
 
-  .radio-next ol,
-  .radio-about {
+  .radio-under {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -383,47 +475,6 @@
   }
 }
 
-.radio-serial {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 24px;
-  margin: 12px 0 0;
-  padding: 16px 20px;
-  border-radius: var(--r-md);
-  background: var(--hi-soft);
-}
-
-.radio-serial p {
-  flex: 1 1 18em;
-  margin: 0;
-  word-break: auto-phrase;
-  --ph: 1;
-}
-
-.radio-serial strong {
-  display: block;
-  font-family: var(--display);
-  font-size: var(--fs-lg);
-  font-weight: 800;
-}
-
-.radio-serial[hidden] {
-  display: none;
-}
-
-/* A cover stands beside the words on a phone too. */
-.radio-serial img + p {
-  flex-basis: 12em;
-}
-
-.radio-serial img {
-  flex: none;
-  width: 56px;
-  height: auto;
-  border-radius: 6px;
-}
-
 /* The timer: white while it runs. */
 .radio-sleep {
   background: #2a2c36;
@@ -443,4 +494,44 @@
 .radio-sleep[aria-pressed='true']:hover {
   background: #ffffff;
   color: #0f1014;
+}
+
+@media (min-width: 641px) and (max-width: 1080px) {
+  .radio-shows ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* A phone: the picture at the edge of the screen, its words beside it. */
+@media (max-width: 640px) {
+  .radio-shows ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .radio-shows li {
+    min-height: 200px;
+    padding: 14px 16px 18px calc(40vw + 14px);
+  }
+
+  .radio-shows img {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 40vw;
+    height: 100%;
+    margin: 0;
+    aspect-ratio: auto;
+  }
+
+  /* The tortoise stands at the left of its picture. */
+  .radio-shows img[data-left] {
+    object-position: 14% 50%;
+  }
+
+  .radio-shows li p {
+    margin-bottom: 12px;
+    line-height: 1.65;
+    word-break: normal;
+    --ph: 0;
+  }
 }

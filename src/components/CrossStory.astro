@@ -30,6 +30,7 @@ const note = (t: string) => t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
           </div>
           <div class="cw-hidden" data-found hidden></div>
         </div>
+        <p class="cw-again" data-again hidden><button type="button">カギを読みかえす</button></p>
         <div class="cw-clues">
           {(['タテ', 'ヨコ'] as const).map((way) => (
             <section>
@@ -150,6 +151,9 @@ const note = (t: string) => t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
       const finish = (quiet: boolean) => {
         full = true;
         $('type').hidden = true;
+        // On a phone the clues that are done with fold away, so that the story goes on right under the grid.
+        box.classList.add('is-full');
+        $('again').hidden = false;
         const skip = box.querySelector<HTMLElement>('[data-skip]');
         if (skip) skip.hidden = true;
         // The direction without clues has filled itself.
@@ -160,7 +164,13 @@ const note = (t: string) => t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
           const other = only.has('タテ') ? 'ヨコ' : 'タテ';
           const lines = side.map((a) => side.map((b) => right.get(other === 'ヨコ' ? a * width + b : b * width + a) ?? '■').join(''));
           const found = $('found');
-          found.innerHTML = `<p>${other}に、ならんだ字</p>${lines.filter((l) => other === 'ヨコ' || l !== '■'.repeat(width)).map((l) => `<b>${l}</b>`).join('')}`;
+          const read = `<p>${other}に、ならんだ字</p>${lines.filter((l) => other === 'ヨコ' || l !== '■'.repeat(width)).map((l) => `<b>${l}</b>`).join('')}`;
+          if (quiet) found.innerHTML = read;
+          else {
+            // Two of three readers would rather have found it themselves.
+            found.innerHTML = '<p>カギのない向きにも、字がならびました。</p><button type="button">たしかめる</button>';
+            found.querySelector('button')!.addEventListener('click', () => (found.innerHTML = read));
+          }
           found.hidden = false;
         }
         show();
@@ -172,6 +182,10 @@ const note = (t: string) => t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
       };
       const tell = (w: Word) => w.cells.forEach((c, i) => typed.set(c, w.word[i]!));
 
+      $('again').firstElementChild!.addEventListener('click', () => {
+        box.classList.remove('is-full');
+        $('again').hidden = true;
+      });
       $('answer').hidden = true;
       $('after').hidden = true;
       $('type').hidden = false;

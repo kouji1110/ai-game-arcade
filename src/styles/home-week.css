@@ -116,3 +116,61 @@
     font-size: var(--fs-lg);
   }
 }
+
+/* What was made and taken back: one line until it is pressed. */
+.wk-drop {
+  margin: 20px 0 0;
+  border-top: 2px solid var(--on-hi);
+}
+
+.wk-drop summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+
+.wk-drop summary::-webkit-details-marker {
+  display: none;
+}
+
+.wk-drop summary::after {
+  content: '見る';
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.wk-drop[open] summary::after {
+  content: 'とじる';
+}
+
+.wk-drop div {
+  display: flex;
+  align-items: center;
+  gap: 16px 24px;
+  padding: 4px 0 8px;
+}
+
+.wk-drop img {
+  flex: none;
+  width: clamp(108px, 18vw, 210px);
+  height: auto;
+  border-radius: var(--r-md);
+  filter: grayscale(1);
+}
+
+.wk-drop p {
+  max-width: 34em;
+  margin: 0;
+  line-height: 1.75;
+}
+
+.wk-drop strong {
+  display: block;
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+}

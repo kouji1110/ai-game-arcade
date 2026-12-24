@@ -94,7 +94,7 @@
 
 .bg-ear > p:first-child {
   padding-top: 5px;
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   font-weight: 700;
 }
 
@@ -124,7 +124,7 @@
 .bg-ear dt {
   white-space: nowrap;
   color: var(--muted);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
 }
 
 .bg-ear dd {
@@ -206,7 +206,7 @@
 
 .bg-now small {
   display: block;
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   font-weight: 700;
 }
 
@@ -294,7 +294,7 @@
   margin-right: 0.3em;
   border: 1.5px solid currentcolor;
   font-family: var(--display);
-  font-size: 0.8em;
+  font-size: max(0.8em, 0.75rem);
   font-weight: 800;
   line-height: 1;
   text-decoration: none;
@@ -369,7 +369,7 @@
 .bg-when {
   display: grid;
   align-content: start;
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   font-weight: 700;
   line-height: 1.4;
 }
@@ -551,7 +551,7 @@
 .bg-h small {
   display: block;
   margin-top: 2px;
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   letter-spacing: 0;
 }
 

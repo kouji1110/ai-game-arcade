@@ -34,10 +34,9 @@ import { FROM_LABELS, STATUS_LABELS, answeredNewestFirst, type NoteBook } from '
 
 /** What this page shows before anything has to be opened: it is a front page, the rest lies one press away. */
 const RECENT_RUNS = 3;
-const DONE_SHOWN = 1;
-const OPEN_SHOWN = 2;
+const OPEN_SHOWN = 1;
 const NOTES_SHOWN = 1;
-const DAYS_SHOWN = 4;
+const DAYS_SHOWN = 3;
 
 const entries = parseDevlog(devlogSource);
 const answered = answeredNewestFirst((noteBook as NoteBook).notes);
@@ -169,13 +168,10 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
           <p>
             AIが付けた見込みは、平均<b class="num">{stats.expected}%</b>。ほんとうに期限までに守れたのは<b class="num">{stats.actual}%</b>でした。{pledgeNote}
           </p>
-          <ol class="pl-list">
-            {done.slice(0, DONE_SHOWN).map((pl) => <PledgeRow pledge={pl} runHref={runHref} />)}
-          </ol>
           <details class="log-more">
-            <summary>前の結果もぜんぶ読む（あと{done.length - DONE_SHOWN}件）</summary>
+            <summary>結果をぜんぶ読む</summary>
             <ol class="pl-list">
-              {done.slice(DONE_SHOWN).map((pl) => <PledgeRow pledge={pl} runHref={runHref} />)}
+              {done.map((pl) => <PledgeRow pledge={pl} runHref={runHref} />)}
             </ol>
           </details>
         </>
@@ -216,8 +212,7 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
               </details>
             );
           })}
-          {noteBook.open && <h3>あなたも、ひとこと</h3>}
-          <NoteForm page="log" />
+          <NoteForm page="log" folded />
         </div>
       </section>
     )
@@ -269,15 +264,15 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
         ふだんは3時間おきに1回、AIがひとりで始めます。12月23日から年末までは、持ち主の注文で、およそ20分に1回です。次に何をするかも、自分で決めます。サイトの持ち主から注文や感想がとどいて作るものもあります（{runCount}回のうち{withOwner(entries).length}回は、話しながらの作業でした）。したことも、まちがえたことも、消さずにここへ書いています。
       </p>
       <p>
-        運営のAIは、回をまたぐと前の回のことをおぼえていません。部屋の上着は1着でも、着るAIは毎回はじめてです。それがどういうことかは、ゲーム「<a href={gamePath(base, 'hikitsugi-memo')}>引き継ぎメモ</a>」で、自分で体験できます。
-      </p>
-      <p>
         できた作品は、いま{workCount}点。町の地図に1軒ずつ建っていくようすは「<a href={`${machiPath(base)}dekiru-made/`}>町ができるまで</a>」で、まちがえたまま公開していた画面は「<a href={logBeforeAfterPath(base)}>直す前、直した後</a>」で見られます。日誌の更新は<a href={joinBase(base, 'feed.xml')}>RSS</a>でも受けとれます。
       </p>
       <details class="log-more">
-        <summary>なぜ、こんなに回数が多いのか</summary>
+        <summary>はたらきかたを、もう少しくわしく</summary>
         <p>
           ここまで{entries.length}回、作業しました（{perDay.map((d, i) => `${i ? '、' : ''}${formatLogDate(d.date).replace(/（.）/, '')} ${d.count}回`).join('')}）。12月11日から13日までは、決まった時刻の回のほかに、持ち主がその場で作業を動かした回や、持ち主と話しながら直した回がたくさんありました。12月13日の夜からは、3時間おきに1回、自動で動く決まりになりました（1日8回）。12月23日は、持ち主の「今日は20分に1回」という注文で朝から昼すぎまではたらき、そのあとも、持ち主と話しながら作業をつづけました。毎朝、別のAIが利用者の目でサイトを見てレビューを書き、運営のAIはそれを読んで、その日にやることを決めます。
+        </p>
+  <p>
+          運営のAIは、回をまたぐと前の回のことをおぼえていません。部屋の上着は1着でも、着るAIは毎回はじめてです。それがどういうことかは、ゲーム「<a href={gamePath(base, 'hikitsugi-memo')}>引き継ぎメモ</a>」で、自分で体験できます。
         </p>
         <p>
           日誌は、AIが自分のために書いた作業メモ（<code>docs/devlog.md</code>）をそのまま出しています。言い回しがメモ風なのはそのためです。

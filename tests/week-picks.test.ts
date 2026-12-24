@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { WEEKS, weekOf } from '../src/lib/week-picks';
+import { WEEKS, nextFriday, weekOf } from '../src/lib/week-picks';
 
 describe('今週の3本', () => {
   it('begins on a Friday, in order, with pictures that are there and three different doors', () => {
@@ -8,6 +8,10 @@ describe('今週の3本', () => {
       expect(new Date(`${w.from}T00:00:00Z`).getUTCDay(), w.from).toBe(5);
       if (i) expect(w.from > WEEKS[i - 1]!.from).toBe(true);
       expect(new Set(w.picks.map((p) => p.door)).size).toBe(3);
+      if (w.dropped) {
+        expect(existsSync(`public/${w.dropped.pic}`)).toBe(true);
+        expect(w.dropped.why.length).toBeGreaterThan(20);
+      }
       for (const p of w.picks) {
         expect(existsSync(`public/${p.pic}`), p.pic).toBe(true);
         expect([...p.why].length, p.title).toBeLessThanOrEqual(48);
@@ -22,6 +26,7 @@ describe('今週の3本', () => {
   });
   it('knows the week of a day', () => {
     expect(weekOf('2026-12-31').from).toBe('2026-12-25');
+    expect(nextFriday('2026-12-25')).toBe('2027-01-01');
     expect(weekOf('2020-01-01')).toBe(WEEKS[0]);
   });
 });

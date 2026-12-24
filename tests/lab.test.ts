@@ -287,7 +287,7 @@ describe('アリ', () => {
   });
 });
 
-describe('直感で10問', () => {
+describe('勘で答える10問', () => {
   const [a, b, c] = EXPERIMENTS;
   const wrong = (n: number) => (n === 0 ? 1 : 0);
 
@@ -301,7 +301,7 @@ describe('直感で10問', () => {
     all = watched(all, c!.slug);
     expect(score(EXPERIMENTS, all)).toMatchObject({ right: 1, wrong: 1, open: EXPERIMENTS.length - 3 });
     expect(markOf(c!, all)).toBe('seen');
-    expect(shareLine(EXPERIMENTS, all)).toBe(`直感で${EXPERIMENTS.length}問　○×${'・'.repeat(EXPERIMENTS.length - 2)}\n2問こたえて、当たったのは1問でした。`);
+    expect(shareLine(EXPERIMENTS, all)).toBe(`勘で答える${EXPERIMENTS.length}問　○×${'・'.repeat(EXPERIMENTS.length - 2)}\n2問こたえて、当たったのは1問でした。`);
     expect(shareLine(EXPERIMENTS, {})).toBeNull();
   });
 

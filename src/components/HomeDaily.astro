@@ -26,7 +26,7 @@ const dailies = DAILY_GAMES.flatMap((d) => {
     <a class="hd-one" href={d.href} data-daily-one={d.slug} hidden={i > 0}>
       <span class="hd-board"><img {...pic(d.poster, 132, 270)} alt="" width="900" height="1200" decoding="async" loading="lazy" /></span>
       <span class="hd-text">
-        <span class="chip chip-ink">今日の1問</span>
+        <span class="hd-day"><span class="chip chip-ink">今日の1問</span> <small>毎日0時にかわります</small></span>
         <strong>{titleParts(d.label).map((part) => <span class="nw">{part}</span>)}</strong>
         <span class="hd-note">{d.note}</span>
         <span class="hd-more">

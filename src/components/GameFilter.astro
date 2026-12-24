@@ -39,7 +39,7 @@ const rows = [
     }
     <p data-gf-new hidden><button type="button" aria-pressed="false" data-gf-fresh>まだ遊んでいないもの</button></p>
   </div>
-  <button type="button" class="gf-open" aria-expanded="false" aria-controls="gf-rows" data-gf-open>しぼる</button>
+  <button type="button" class="gf-open" aria-expanded="false" aria-controls="gf-rows" data-gf-open>えらぶ</button>
 </div>
 
 <script>
@@ -112,7 +112,7 @@ const rows = [
       $('word').hidden = !pair && left > 0;
       // On a small screen the bar is one button, which says what is chosen.
       const chosen = [...box.querySelectorAll('[data-gf-rows] button[aria-pressed="true"]')].filter((b) => (b as HTMLButtonElement).value || b === $('fresh')).map((b) => b.textContent);
-      $('open').textContent = chosen.length ? `${chosen.join('・')}　${left}本` : 'しぼる';
+      $('open').textContent = chosen.length ? `${chosen.join('・')}　${left}本` : 'えらぶ';
       $('open').classList.toggle('is-on', chosen.length > 0);
     };
     // The posters walk to their new places, where the browser can do that by itself.

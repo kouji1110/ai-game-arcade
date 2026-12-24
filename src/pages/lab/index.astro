@@ -4,15 +4,15 @@ import { EXPERIMENTS } from '../../lib/lab/list';
 import { labArt } from '../../lib/lab/art';
 import { joinBase } from '../../lib/paths';
 
-/** 直感で10問: the experiments as one sheet of questions. The answers appear here only after an experiment has been watched. */
+/** 勘で答える10問: the experiments as one sheet of questions. The answers appear here only after an experiment has been watched. */
 const base = import.meta.env.BASE_URL;
 const MARKS = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="o" cx="20" cy="20" r="12.5"/><path class="x" d="M10 10l20 20M30 10L10 30"/></svg>';
 ---
 
-<BaseLayout title={`実験室：直感で${EXPERIMENTS.length}問`} description="まず予想して、本当に千回やってみて確かめる実験室。モンティ・ホール問題、誕生日のパラドックス、ライフゲームなど。">
+<BaseLayout title={`実験室：勘で答える${EXPERIMENTS.length}問`} description="まず予想して、本当に千回やってみて確かめる実験室。モンティ・ホール問題、誕生日のパラドックス、ライフゲームなど。">
   <section class="lq-stage">
     <header class="lq-head">
-      <h1>直感で{EXPERIMENTS.length}問</h1>
+      <h1>勘で答える{EXPERIMENTS.length}問</h1>
       <p>選んだら、その場で本当に何度もためして、確かめます。</p>
     </header>
     <ol class="lq" role="list" data-lq-list>
@@ -110,7 +110,7 @@ const MARKS = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="o" cx=
       const { right, wrong, open } = score(EXPERIMENTS, mine);
       q('[data-lq-say]').textContent = right + wrong === 0
         ? '予想を選んで、確かめると、ここに○か×がつきます。'
-        : `${right + wrong}問こたえて、当たりは${right}問。${open ? `のこりは${open}問です。` : wrong > right ? 'たいていの人は、半分も当たりません。' : '直感を信じても、だいじょうぶそうです。'}`;
+        : `${right + wrong}問こたえて、当たりは${right}問。${open ? `のこりは${open}問です。` : wrong > right ? 'たいていの人は、半分も当たりません。' : '勘を信じても、だいじょうぶそうです。'}`;
       q('[data-lq-tools]').hidden = right + wrong === 0;
     }
     for (const row of document.querySelectorAll<HTMLElement>('[data-lq]')) {

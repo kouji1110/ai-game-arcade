@@ -128,7 +128,9 @@
 }
 
 /* The newest notebook, open on the desk: handwriting on the left page, what was done on the right one. */
+/* Over the heap of mistakes, which grows: its name must stay readable. */
 .hut-note {
+  z-index: 1;
   grid-template-columns: 27% 1fr;
   gap: 0;
 }

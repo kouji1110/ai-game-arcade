@@ -137,3 +137,16 @@
 .hd-plain .hd-board::after {
   display: none;
 }
+
+.hd-day {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.hd-day small {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}

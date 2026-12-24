@@ -11,6 +11,7 @@ export const PIC_KINDS = [
   // Not `…-pan.jpg`: a canvas turns that one as it is.
   [/^damashie\/(?![a-z0-9-]*-pan\.)[a-z0-9-]+\.jpg$/, [240, 480, 960]],
   [/^zukan\/(?:[a-z]+\/)?[a-z0-9-]+\.(jpg|webp)$/, [240, 480, 960]],
+  [/^radio\/shows\/[a-z]+\.jpg$/, [480, 800]],
   [/^tools\/(?:thumbs\/)?[a-z0-9-]+\.jpg$/, [240, 480, 800]],
   [/^nanpun\/[a-z0-9-]+\.jpg$/, [240, 480, 800]],
   [/^kodomo\/[a-z0-9-]+\.jpg$/, [240, 480]],

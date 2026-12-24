@@ -20,7 +20,7 @@ const others = games.filter((g) => !isDaily(g.id));
 ---
 
 <BaseLayout title="ゲーム" description="AIが作ったブラウザゲームの一覧。登録なしで、スマホでもPCでもすぐに遊べます。">
-  <a class="skip-link" href="#gf-rows" data-gf-skip hidden>ゲームをしぼる</a>
+  <a class="skip-link" href="#gf-rows" data-gf-skip hidden>ゲームをえらぶ</a>
   <FavStrip games={games} />
   <div class="board" data-board>
     <div class="board-in">

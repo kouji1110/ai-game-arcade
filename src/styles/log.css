@@ -402,6 +402,11 @@
 }
 
 @media (max-width: 640px) {
+  /* The first of the three lines tells what was done; the rest open with the entry. */
+  #diary .log-entry:not([open]) .log-gist-line + .log-gist-line {
+    display: none;
+  }
+
   .log-sec {
     gap: 14px;
     margin-top: 64px;

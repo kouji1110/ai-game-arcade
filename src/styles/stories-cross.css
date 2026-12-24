@@ -22,6 +22,8 @@
 .cw-tiles button { min-height: 50px; border: 0; border-radius: var(--r-md); background: var(--hi); color: var(--on-hi); font: 800 var(--fs-lg) / 1 var(--display); cursor: pointer; }
 .cw-acts { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; }
 .cw-acts button,
+.cw-again button,
+.cw-hidden button,
 .cw-skip button { min-height: 44px; padding: 0 12px; border: 0; background: none; color: inherit; font: 700 var(--fs-sm) / 1.3 var(--sans, sans-serif); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .cw-clues { display: grid; gap: 18px; align-content: start; font-family: var(--sans, sans-serif); }
 .cw-clues h3 { margin: 0 0 4px; font-family: var(--display); font-weight: 800; font-size: var(--fs-md); }
@@ -37,7 +39,14 @@
 .story-body .cw-hidden p { margin: 0 0 6px; text-indent: 0; font-size: var(--fs-sm); }
 .cw-hidden b { font: 800 var(--fs-xl) / 1.5 var(--display); letter-spacing: 0.12em; }
 .cw-skip { text-align: center; }
+.story-body .cw-again { margin: 0; text-align: center; text-indent: 0; }
+@media (max-width: 819px) {
+  /* Three lines of a clue: the letters under it must not move from one word to the next. */
+  .story-body .cw-type p { min-height: 4.8em; }
+  .cw.is-full .cw-clues { display: none; }
+}
 @media (min-width: 820px) {
+  .cw-again { display: none; }
   .cw-desk { grid-template-columns: minmax(280px, 330px) 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {

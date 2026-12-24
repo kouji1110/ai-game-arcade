@@ -1,5 +1,5 @@
 /**
- * 直感で10問 (/lab/): what the visitor guessed for each experiment, and whether they have since watched
+ * 勘で答える10問 (/lab/): what the visitor guessed for each experiment, and whether they have since watched
  * it run. Kept in their browser only. The first guess before the result counts, and only that one.
  */
 import type { Experiment } from './list';
@@ -48,5 +48,5 @@ export function shareLine(list: readonly Experiment[], all: Guesses): string | n
   const { marks, right, wrong } = score(list, all);
   if (right + wrong === 0) return null;
   const row = marks.map((m) => ({ right: '○', wrong: '×', seen: '・', open: '・' })[m]).join('');
-  return `直感で10問　${row}\n${right + wrong}問こたえて、当たったのは${right}問でした。`.replace('10問', `${list.length}問`);
+  return `勘で答える10問　${row}\n${right + wrong}問こたえて、当たったのは${right}問でした。`.replace('10問', `${list.length}問`);
 }
