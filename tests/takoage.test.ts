@@ -1,7 +1,7 @@
 /** 凧あげ: a finger only sets the height; the wind of that height does the rest. The samples can really be flown. */
 import { describe, expect, it } from 'vitest';
 import { ALIVE, nameOf } from '../public/play/takoage/alive.js';
-import { BOX, DAYS, DT, LEVELS, WORKS, alike, dayOf, fly, frame, handAt, letter, oddities, place, readOut, rng, stepKite, stepLetter, windAt } from '../public/play/takoage/logic.js';
+import { BOX, DAYS, DT, LEVELS, WORKS, alike, dayOf, fly, frame, handAt, letter, oddities, onLine, place, readOut, rng, slip, stepKite, stepLetter, windAt } from '../public/play/takoage/logic.js';
 
 type Point = number[];
 interface Part {
@@ -134,6 +134,39 @@ describe('writing', () => {
     expect(plain).toBeLessThan(good - 10);
     expect(first).toBeLessThan(plain - 15);
     expect(none).toBeLessThan(first);
+  });
+
+  it('shows where the kite left the sample, and which way', () => {
+    const model = parts[0]!.p.path;
+    expect(slip(model, model).d).toBeLessThan(1);
+    const moved = (m: Point[], x: number, y: number) => slip(m.map((q) => [q[0]! + x, q[1]! + y]), m);
+    expect(moved(model, 0, 40)).toMatchObject({ say: '高すぎ' });
+    expect(moved(model, 0, -40)).toMatchObject({ say: '低すぎ' });
+    // Only the end is wrong: the mark stands there, not where the line was still good
+    const late = slip(model.map((q, i) => (i < model.length * 0.7 ? q : [q[0]!, q[1]! + 60])), model);
+    expect(late.x).toBeGreaterThan(model[Math.floor(model.length * 0.65)]![0]!);
+    // Left and right are said only where the line stands upright
+    const down = Array.from({ length: 60 }, (_, i) => [100 + i * 0.6, 280 - i * 4, i * 4]);
+    expect(moved(down, 50, 0)).toMatchObject({ say: '右すぎ' });
+    expect(moved(down, -50, 0)).toMatchObject({ say: '左すぎ' });
+  });
+
+  it('knows during the flight whether the kite is on the line', () => {
+    const near = (play: Partial<Record<string, number>>) =>
+      mean(
+        parts.map(({ p }) => {
+          const s = open(p);
+          const at: number[] = [];
+          while (!s.done) {
+            s.aim = play.aim ?? (s.tehon[Math.min(s.tehon.length - 1, s.path.length + 8)]?.[1] ?? 150);
+            stepLetter(s);
+            at.push(onLine(s) as number);
+          }
+          return mean(at);
+        }),
+      );
+    expect(near({})).toBeGreaterThan(0.9);
+    expect(near({ aim: 150 })).toBeLessThan(0.5);
   });
 
   it('always comes to an end by itself', () => {

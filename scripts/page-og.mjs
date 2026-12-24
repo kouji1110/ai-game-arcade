@@ -304,6 +304,25 @@ for (const path of paths) {
     const shot = await wide.locator('[data-ki-sheet]').screenshot();
     await wide.close();
     html = pageCard({ title: 'こどもの えにっき', say: '遊んだことが、その日の絵日記になります。' }, `data:image/png;base64,${shot.toString('base64')}`).replace('width:390px;border-radius:34px;border:10px solid #0f1014', 'width:470px;border-radius:12px').replace(words('こどもの えにっき'), 'こどもの<br>えにっき');
+  } else if (path === '/nanpun/') {
+    // The clock itself, with half an hour in it.
+    const wide = await browser.newPage({ viewport: { width: 1300, height: 900 }, colorScheme: 'light', reducedMotion: 'reduce', timezoneId: 'Asia/Tokyo' });
+    await wide.clock.setFixedTime(new Date('2026-12-24T10:08:00+09:00'));
+    // A plan whose three pictures can be told apart
+    await wide.goto(`${site}/nanpun/?who=hitori&min=30&p=game.poi-ichimai~story.matsutake-no-basho~game.ichiman-nen~game.sekken-suberi~game.takoage~game.kidoku-tsukezu`, { waitUntil: 'networkidle' });
+    await wide.addStyleTag({ content: '.npn-dial{width:620px!important}' });
+    const shot = await wide.locator('.npn-dial').screenshot();
+    await wide.close();
+    html = `<style>${base} img{position:absolute;right:16px;top:0;height:630px} .site{position:absolute;left:64px;top:56px}
+      h1{position:absolute;left:64px;top:158px;font-size:84px;font-weight:900;line-height:1.24;letter-spacing:-.03em} .say{position:absolute;left:64px;bottom:64px;font-size:30px;font-weight:700;line-height:1.6}
+    </style><img src="data:image/png;base64,${shot.toString('base64')}">${mark}<h1>いま、<br>何分<br>ありますか</h1><p class="say">その時間にちょうど入る、<br>遊ぶものと読むもの</p>`;
+  } else if (path === '/sagasu/') {
+    const wide = await browser.newPage({ viewport: { width: 1200, height: 900 }, colorScheme: 'light', reducedMotion: 'reduce' });
+    await wide.goto(`${site}/sagasu/?q=${encodeURIComponent('長ぐつ')}`, { waitUntil: 'networkidle' });
+    await wide.addStyleTag({ content: '.sg-rows li:nth-child(n+7){display:none}.sg-rows small{display:none!important}.sg-form .btn{display:none}.sg-page{padding:14px 0}' });
+    const shot = await wide.locator('.sg-page').screenshot();
+    await wide.close();
+    html = mapCard(d, `data:image/png;base64,${shot.toString('base64')}`, 'ゲームも小説も、だれかの一生も、1つの言葉から');
   } else if (path.startsWith('/tools/') && signs.has(path.split('/')[2])) {
     html = signCard({ title: d.title, lines: LINES[path.split('/')[2]], full: path === '/tools/nenga/' }, signs.get(path.split('/')[2]));
   } else {

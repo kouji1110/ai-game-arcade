@@ -1,7 +1,7 @@
 /** The clock face of 「いま、何分ありますか」: the minutes one has are a slice of it, starting at the minute hand. */
 
-/** Radii on a sheet of 660×660 with the middle at 0,0. */
-export const DIAL = { half: 330, face: 250, picture: 184, label: 268 } as const;
+/** Radii on a sheet of 704×704 with the middle at 0,0. */
+export const DIAL = { half: 352, face: 250, picture: 184, label: 297 } as const;
 
 const round = (n: number) => Math.round(n * 100) / 100;
 /** Where `minute` stands (0 is twelve o'clock) at distance `r`. */

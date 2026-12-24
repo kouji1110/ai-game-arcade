@@ -1,8 +1,31 @@
+/* ポスターの筆の字（Yuji Syuku、SIL OFL）。ことばを変えたら node scripts/game-letters.mjs takoage */
+@font-face {
+  font-family: 'Fude';
+  src: url('fude.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Fude';
+  src: url('fude-kanji.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+4E00-9FFF;
+}
 :root {
   --world: #cfe8f0;
   --world-ink: #0f1014;
   --world-soft: rgba(15, 16, 20, 0.12);
-  --navy: #1c1a1c;
+  /* ポスターの色: 墨、凧の紙、朱 */
+  --ink: #1c1a1c;
+  --paper: #fbf7ec;
+  --red: #d8321f;
+  --fude: 'Fude', 'Yuji Syuku', 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+  --z: 1;
+}
+/* 大きい画面では、空の上のものも大きく */
+@media (min-width: 700px) and (min-height: 700px) {
+  :root {
+    --z: 1.55;
+  }
 }
 * {
   box-sizing: border-box;
@@ -13,7 +36,7 @@ body {
   height: 100%;
   overflow: hidden;
   background: #a5d5ea;
-  color: var(--navy);
+  color: var(--ink);
   font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
   -webkit-text-size-adjust: 100%;
   -webkit-user-select: none;
@@ -72,43 +95,52 @@ button {
 .kids #word {
   display: none;
 }
+/* 凧の紙: 上と下に朱、ふちに墨 */
+.icon,
+#card,
+#card .list canvas,
+#card.kids .btn {
+  --top: 9px;
+  --bottom: 5px;
+  border: 2.5px solid var(--ink);
+  background: linear-gradient(var(--red) var(--top), var(--paper) var(--top) calc(100% - var(--bottom)), var(--red) calc(100% - var(--bottom)));
+}
 #bar {
   position: absolute;
   inset: 0 0 auto;
-  height: 52px;
-  padding: max(4px, env(safe-area-inset-top, 0px)) 6px 0;
+  height: calc(52px * var(--z));
+  padding: max(6px, env(safe-area-inset-top, 0px)) 8px 0;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 4px;
 }
 #where {
   min-width: 0;
   margin: 0 auto;
-  padding: 7px 16px;
-  border-radius: 999px;
-  background: var(--navy);
-  color: #f3f5f9;
-  font-size: 15px;
+  padding-top: calc(6px * var(--z));
+  font-family: var(--fude);
+  font-size: calc(24px * var(--z));
   line-height: 1.25;
-  font-weight: 900;
+  font-weight: 400;
   text-align: center;
   white-space: nowrap;
+  -webkit-text-stroke: calc(5px * var(--z)) var(--paper);
+  paint-order: stroke fill;
 }
 .icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: #ffffff;
+  width: max(44px, calc(40px * var(--z)));
+  height: max(46px, calc(42px * var(--z)));
+  padding: 4px 0 0;
   display: grid;
   place-items: center;
   flex: none;
 }
 .icon svg {
-  width: 26px;
-  height: 26px;
+  width: calc(25px * var(--z));
+  height: calc(25px * var(--z));
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.4;
+  stroke-width: 2.6;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -118,68 +150,79 @@ button {
 }
 #desk {
   position: absolute;
-  inset: 56px 10px auto;
-  height: 88px;
+  inset: 58px 10px auto;
+  height: 86px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 12px;
 }
 #word {
+  --end: calc(8px * var(--z));
   margin: 0;
-  padding: 5px;
-  border-radius: 13px;
-  background: #ffffff;
+  padding: 4px calc(5px + var(--end));
+  border: 2.5px solid var(--ink);
+  background: linear-gradient(90deg, var(--red) var(--end), var(--paper) var(--end) calc(100% - var(--end)), var(--red) calc(100% - var(--end)));
   display: flex;
   flex-wrap: wrap;
-  gap: 1px;
-  font-size: 20px;
+  font-family: var(--fude);
+  font-size: calc(24px * var(--z));
   line-height: 1;
-  font-weight: 900;
 }
 #word span {
-  width: 1.5em;
-  height: 1.7em;
-  border-radius: 8px;
+  width: 1.24em;
+  height: 1.6em;
   display: grid;
   place-items: center;
-  color: #6d7480;
+  color: #77736d;
 }
 #word .done {
-  color: #1c1a1c;
+  color: var(--ink);
 }
 #word .now {
-  background: #1c1a1c;
-  color: #ffffff;
+  color: var(--red);
+  font-size: 1.42em;
+  width: 1.1em;
+  height: 1.127em;
 }
 #mini {
-  width: 80px;
-  height: 88px;
+  width: 78px;
+  height: 86px;
   flex: none;
 }
 #say {
   position: absolute;
   left: 50%;
-  bottom: max(9px, env(safe-area-inset-bottom, 0px));
+  bottom: max(8px, env(safe-area-inset-bottom, 0px));
   width: max-content;
   max-width: calc(100% - 20px);
   margin: 0;
-  padding: 7px 16px;
-  border-radius: 18px;
   transform: translateX(-50%);
-  background: #1c1a1c;
-  color: #ffffff;
-  font-size: 15px;
-  line-height: 1.35;
-  font-weight: 800;
+  font-family: var(--fude);
+  font-size: calc(20px * var(--z));
+  line-height: 1.3;
   text-align: center;
   text-wrap: balance;
+  -webkit-text-stroke: calc(5px * var(--z)) var(--paper);
+  paint-order: stroke fill;
 }
 #say:empty {
   display: none;
 }
-#app.live #mini {
+#app.live #desk,
+#app.over #say {
   display: none;
+}
+@media (min-width: 700px) and (min-height: 700px) {
+  #desk {
+    top: 84px;
+    height: 150px;
+    gap: 26px;
+  }
+  #mini {
+    width: 136px;
+    height: 150px;
+  }
 }
 /* 横長の画面: 左に題と紙、右に空 */
 .side #bar {
@@ -187,23 +230,22 @@ button {
   width: var(--left);
 }
 .side #where {
-  padding: 7px 10px;
+  font-size: 21px;
+  padding-top: 9px;
 }
 .side #desk {
   right: auto;
   left: 8px;
-  top: 58px;
+  top: max(62px, calc(54px * var(--z)));
   width: calc(var(--left) - 16px);
   height: auto;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 .side #word {
   justify-content: center;
-}
-.side #word span {
-  width: 1.27em;
+  font-size: 24px;
 }
 .side #mini {
   width: 128px;
@@ -219,324 +261,352 @@ button {
   inset: 10px 10px auto auto;
 }
 .kids #say {
-  font-size: 19px;
+  font-size: calc(24px * var(--z));
 }
 
 .btn {
-  min-height: 50px;
-  padding: 4px 14px;
-  border-radius: 999px;
-  background: #e6eff3;
-  color: #0f1014;
-  font-size: 16px;
-  font-weight: 900;
+  min-height: calc(50px * var(--b, 1));
+  padding: 4px 12px;
+  border: 2.5px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--fude);
+  font-size: calc(21px * var(--b, 1));
+  line-height: 1.2;
 }
 .btn.main {
-  background: #ffe500;
+  background: var(--red);
+  color: var(--paper);
 }
 .btn:active {
   transform: scale(0.97);
 }
 button:focus-visible {
-  outline: 3px solid #0f1014;
-  outline-offset: 2px;
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
 }
 .row {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-template-columns: 1.35fr 1fr;
   gap: 8px;
+}
+.row .btn:only-child {
+  grid-column: 1 / -1;
 }
 
 #sheet {
   position: absolute;
   z-index: 5;
   inset: 0;
-  padding: 12px;
+  padding: 14px 12px;
   display: grid;
   place-items: center;
-  background: rgba(20, 40, 56, 0.5);
+}
+#sheet.paper,
+#sheet.long {
+  background: linear-gradient(#5fb0db, #cfe8f0 70%, #eef6f3);
 }
 #card {
-  width: min(440px, 100%);
+  --top: 22px;
+  --bottom: 12px;
+  width: min(460px, 100%);
   max-height: 100%;
-  padding: 20px 18px 16px;
-  border-radius: 28px;
-  background: #ffffff;
-  color: #0f1014;
+  padding: calc(var(--top) + 14px) 18px calc(var(--bottom) + 14px);
+  color: var(--ink);
 }
 #card h2 {
-  margin: 0 0 12px;
-  font-size: 23px;
-  line-height: 1.35;
-  font-weight: 900;
+  margin: 0 0 10px;
+  font-family: var(--fude);
+  font-size: 30px;
+  line-height: 1.25;
+  font-weight: 400;
   text-wrap: balance;
-}
-#card .day {
-  margin: 0 0 2px;
-  font-size: 14px;
-  font-weight: 800;
-}
-#card .things {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 8px;
-}
-#card .things li {
-  padding: 8px 14px 8px 8px;
-  border-radius: 18px;
-  background: #e6eff3;
-  display: grid;
-  grid-template-columns: 66px 1fr;
-  gap: 12px;
-  align-items: center;
-}
-#card .things canvas {
-  width: 66px;
-  height: 66px;
-  border-radius: 12px;
-  background: #f2f6f7;
-}
-#card .things b {
-  display: block;
-  font-size: 17px;
-  line-height: 1.3;
-  font-weight: 900;
-}
-#card .things span {
-  display: block;
-  margin-top: 2px;
-  font-size: 14px;
-  line-height: 1.45;
-  font-weight: 700;
 }
 #how {
   display: block;
   width: 100%;
-  border-radius: 18px;
+  border: 2.5px solid var(--ink);
 }
 #card .note {
   margin: 10px 0;
-  font-size: 14px;
-  line-height: 1.55;
-  font-weight: 600;
+  font-family: var(--fude);
+  font-size: 18px;
+  line-height: 1.6;
+}
+#card .note b {
+  font-weight: 400;
+  color: var(--red);
 }
 #card > .btn {
   width: 100%;
-  margin-top: 14px;
+  margin-top: 6px;
 }
-/* 項目の多い札。小さい画面では、2列にして1枚に収める */
-#card.long .things {
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
-#card.long .things li {
-  padding: 5px 8px 5px 5px;
-  grid-template-columns: 38px 1fr;
-  gap: 7px;
-  align-items: start;
-}
-#card.long .things canvas {
-  width: 38px;
-  height: 38px;
-}
-#card.long .things b {
-  font-size: 14px;
-}
-#card.long .things span {
-  font-size: 13px;
-  line-height: 1.35;
+/* 日をえらぶ: 空に、小さい凧をならべる */
+#card.long {
+  padding: 0;
+  border: 0;
+  background: none;
 }
 #card .list {
-  max-height: min(420px, calc(100dvh - 210px));
+  max-height: min(620px, calc(100dvh - 142px));
   margin: 0;
-  padding: 0;
+  padding: 2px 4px 6px;
   overflow-x: hidden;
   overflow-y: auto;
   list-style: none;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 7px;
+  gap: 12px 14px;
 }
 #card .list button {
+  position: relative;
   width: 100%;
   min-height: 58px;
-  padding: 6px 6px 8px;
-  border-radius: 16px;
-  background: #e6eff3;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
 }
 #card .list canvas {
-  width: 100%;
-  border-radius: 11px;
-}
-#card .list b {
-  font-size: 15px;
-  font-weight: 900;
-}
-#card .list span {
-  min-height: 17px;
-  font-size: 13px;
-  font-weight: 700;
-}
-#card .list .full {
-  background: #ffe500;
-}
-#card .list button:disabled {
-  background: #f2f6f7;
-  color: #6c7590;
-  cursor: default;
-}
-
-#card.result {
-  padding: 12px 12px 14px;
-}
-#card.result canvas {
+  --top: 12px;
+  --bottom: 7px;
   display: block;
   width: 100%;
-  border-radius: 18px;
+  padding: var(--top) 0 var(--bottom);
 }
-#card.result .text {
-  padding: 12px 6px 0;
+#card .list li:nth-child(odd) canvas {
+  transform: rotate(-2deg);
+}
+#card .list li:nth-child(3n + 2) canvas {
+  transform: rotate(1.6deg);
+}
+#card .list b {
+  font-family: var(--fude);
+  font-size: 19px;
+  line-height: 1.25;
+  font-weight: 400;
+}
+#card .list span {
+  position: absolute;
+  inset: 12px 0 34px;
+  display: grid;
+  place-items: center;
+  font-family: var(--fude);
+  font-size: 21px;
+}
+#card .list .can {
+  color: var(--red);
+}
+#card .list button:disabled {
+  color: #4a4f57;
+  cursor: default;
+}
+#card.long > .btn {
+  margin-top: 12px;
+}
+
+/* 終わり: 空の絵はかくさず、下に凧の紙を1枚 */
+#sheet.result {
+  place-items: end center;
+  padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+}
+#card.result {
+  --top: 13px;
+  --bottom: 8px;
+  padding: calc(var(--top) + 8px) 12px calc(var(--bottom) + 10px);
+  pointer-events: auto;
+}
+.fuda {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fuda canvas {
+  width: calc(84px * var(--b, 1));
+  height: calc(84px * var(--b, 1));
+  flex: none;
+}
+.fuda .text {
+  min-width: 0;
+  font-family: var(--fude);
 }
 #card.result h2 {
   margin: 0;
-  font-size: 20px;
+  font-size: calc(26px * var(--b, 1));
 }
-#card em {
+#card.result h2.long {
+  font-size: calc(22px * var(--b, 1));
+}
+.fuda p {
+  margin: 3px 0 0;
+  font-size: calc(17px * var(--b, 1));
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.fuda i {
   font-style: normal;
   white-space: nowrap;
-  padding: 0 0.14em;
-  border-radius: 0.24em;
-  background: #ffe500;
 }
-#card .pts {
-  margin: 2px 0 0;
-  display: flex;
-  align-items: baseline;
-  gap: 3px;
-  font-size: 15px;
-  font-weight: 900;
+.fuda p:empty {
+  display: none;
 }
-#card .pts b {
-  font-size: 34px;
-  line-height: 1.15;
-  font-weight: 900;
+.fuda .why {
+  color: var(--red);
 }
-#card .pts span {
-  margin-left: 12px;
-  font-size: 13px;
-  font-weight: 700;
+#card.result .row {
+  margin-top: 8px;
 }
-#card .mine {
-  margin: 8px 0 0;
-  font-size: 18px;
-  line-height: 1.4;
-  font-weight: 900;
+@media (min-width: 700px) and (min-height: 700px) {
+  #card {
+    --b: 1.3;
+    width: min(620px, 100%);
+  }
+  #card h2 {
+    font-size: 40px;
+  }
+  #card .note {
+    font-size: 23px;
+  }
+  #card .list {
+    max-height: calc(100dvh - 240px);
+    gap: 22px 26px;
+  }
+  #card .list b {
+    font-size: 25px;
+  }
 }
-#card .why {
-  margin: 2px 0 0;
-  font-size: 14px;
-  line-height: 1.5;
-  font-weight: 600;
+@media (max-width: 380px) {
+  .fuda canvas {
+    width: 64px;
+    height: 64px;
+  }
+  #card.result h2.long {
+    font-size: 21px;
+  }
 }
-#card .row {
-  margin-top: 12px;
+.side #sheet.result {
+  place-items: end start;
+  padding: 0 0 8px 8px;
 }
+.side #card.result {
+  width: calc(var(--left) - 16px);
+}
+.side .fuda {
+  flex-direction: column;
+  gap: 2px;
+  text-align: center;
+}
+.side #card.result .row {
+  grid-template-columns: 1fr;
+}
+/* 横にしたスマホ: 左の列に収まるように */
+@media (max-height: 560px) {
+  .side #card.result {
+    padding: calc(var(--top) + 4px) 8px calc(var(--bottom) + 6px);
+  }
+  .side #card.result h2,
+  .side #card.result h2.long {
+    font-size: 21px;
+  }
+  .side .fuda canvas {
+    width: 62px;
+    height: 62px;
+  }
+  .side .fuda p {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+  .side .fuda .why:not(.good) {
+    display: none;
+  }
+  .side #card.result .row {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .side .row .btn {
+    min-height: 46px;
+    padding: 2px 4px;
+    font-size: 18px;
+  }
+}
+
 #card.kids {
   width: auto;
   padding: 0;
+  border: 0;
   background: none;
 }
 #card.kids .btn {
-  min-height: 96px;
+  --top: 16px;
+  --bottom: 10px;
+  min-height: 88px;
   margin: 0;
-  padding: 0 34px 0 24px;
+  padding: 10px 26px 4px;
+  color: var(--ink);
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 30px;
+  font-size: 34px;
 }
 #card.kids svg {
   width: 48px;
   height: 48px;
   fill: none;
-  stroke: currentColor;
-  stroke-width: 3;
+  stroke: var(--red);
+  stroke-width: 3.4;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .kids #sheet {
-  background: none;
   align-items: end;
-  padding-bottom: 32px;
+  padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
 }
-@media (max-height: 660px) and (max-aspect-ratio: 1/1) {
-  #card {
-    padding: 14px 14px 12px;
-  }
-  #card h2 {
-    margin-bottom: 8px;
-    font-size: 20px;
-  }
-  #card.result canvas {
-    width: 84%;
-    margin: 0 auto;
+/* 低い画面では、まんなかの絵にかからないよう右へ */
+@media (max-height: 460px) {
+  .kids #sheet {
+    justify-items: end;
   }
 }
 @media (min-aspect-ratio: 1/1) {
   #card.long {
-    width: min(760px, 100%);
-  }
-  #card.long .things {
-    grid-template-columns: repeat(4, 1fr);
+    width: min(860px, 100%);
   }
   #card.long .list {
-    grid-template-columns: repeat(7, 1fr);
-  }
-  #card.result {
-    width: min(820px, 100%);
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: 16px;
-    align-items: center;
+    grid-template-columns: repeat(5, 1fr);
   }
 }
-@media (max-height: 460px) {
+@media (max-height: 560px) {
   #card {
-    padding: 12px 14px;
+    --top: 14px;
+    --bottom: 8px;
   }
   #card h2 {
-    margin-bottom: 6px;
-    font-size: 19px;
+    margin-bottom: 4px;
+    font-size: 24px;
   }
   #card .note {
-    margin: 4px 0;
-    font-size: 13px;
+    margin: 5px 0;
+    font-size: 16px;
     line-height: 1.4;
   }
-  #card .things {
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
+  #card.paper {
+    width: min(660px, 100%);
+    padding: calc(var(--top) + 6px) 14px calc(var(--bottom) + 8px);
   }
-  #card.long .things {
-    grid-auto-flow: row;
-  }
-  #card:not(.long):not(.result) {
-    width: min(620px, 100%);
+  #how {
+    float: left;
+    width: 38%;
+    margin: 4px 14px 6px 0;
   }
   #card > .btn {
+    clear: both;
     min-height: 44px;
-    margin-top: 8px;
+    margin-top: 4px;
   }
-  #card.result .text {
-    padding-top: 0;
+  #card.long .list {
+    max-height: calc(100dvh - 118px);
   }
 }
 #live {

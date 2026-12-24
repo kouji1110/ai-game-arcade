@@ -2,12 +2,16 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { joinBase, logPath } from '../lib/paths';
 import { SAGASU_WORDS, search } from '../lib/sagasu';
+import { rowsOf } from '../lib/sagasu-rows';
 import { sagasuWorks } from '../lib/sagasu-works';
 
 const base = import.meta.env.BASE_URL;
 const works = await sagasuWorks(base);
 // Words found in at least three works, with how many. Counted at build, so the page grows with the site.
 const words = SAGASU_WORDS.map((w) => ({ w, n: search(works, w).length })).filter((x) => x.n >= 3);
+// The page opens on one of them, another one each day.
+const first = words[Math.floor((Date.now() + 9 * 3_600_000) / 86_400_000) % words.length].w;
+const rows = rowsOf(search(works, first), 8);
 const years = works.filter((w) => w.k === '一生').reduce((n, w) => n + new Set(w.l.map((l) => l.a)).size, 0);
 ---
 
@@ -15,25 +19,35 @@ const years = works.filter((w) => w.k === '一生').reduce((n, w) => n + new Set
   title="ことばでさがす"
   description="「雪」や「電話」のような言葉を1つ入れると、ゲーム、小説、架空の人たちの一生、ラジオの話から、その言葉が出てくる所を全部さがします。"
 >
-  <section class="page-head sg-head">
+  <header class="sg-head">
     <h1><span class="nw">ことばで</span><span class="nw">さがす</span></h1>
-    <p>ゲーム、小説、絵、ラジオの話、架空の人たちの{years}年ぶんの一生。その全部から、1つの言葉が出てくる所をさがします。</p>
-  </section>
+    <p><span class="nw">ゲームも小説も、</span><span class="nw">{years}年ぶんの一生も、</span><span class="nw">1つの言葉で。</span></p>
+  </header>
 
-  <form class="sg-form" role="search" action={joinBase(base, 'sagasu/')} data-sg data-src={joinBase(base, 'sagasu.json')}>
-    <label class="sr-only" for="sg-q">さがす言葉</label>
-    <input id="sg-q" name="q" type="search" maxlength="40" placeholder="たとえば、雪" autocomplete="off" enterkeyhint="search" />
-    <button class="btn" type="submit">さがす</button>
-  </form>
+  <div class="sg-page">
+    <form class="sg-form" role="search" action={joinBase(base, 'sagasu/')} data-sg data-src={joinBase(base, 'sagasu.json')}>
+      <label class="sr-only" for="sg-q">さがす言葉</label>
+      <input id="sg-q" name="q" type="search" maxlength="40" placeholder={first} autocomplete="off" enterkeyhint="search" />
+      <button class="btn" type="submit">さがす</button>
+    </form>
+    <ol class="sg-rows" role="list" data-sg-rows>
+      {
+        rows.map((r) => (
+          <li>
+            <a href={r.href} data-astro-reload={r.kind === '小説' || undefined}>
+              <span class="sg-row"><span class="sg-l"><i>{r.before}</i></span><mark>{r.word}</mark><span class="sg-r"><i>{r.after}</i></span></span>
+              <small>{r.from}</small>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
   <noscript><p>この機能には JavaScript が必要です。</p></noscript>
 
-  <div class="sg-words">
-    <h2>いろいろな所に出てくる言葉</h2>
-    <ul>
-      {words.map(({ w, n }) => <li><a href={`${joinBase(base, 'sagasu/')}?q=${encodeURIComponent(w)}`} data-sg-word={w}>{w}<small>{n}</small></a></li>)}
-    </ul>
-    <p>数は、その言葉が出てくる作品と話の数です。</p>
-  </div>
+  <ul class="sg-words" role="list" aria-label="いろいろな所に出てくる言葉と、その数">
+    {words.map(({ w, n }) => <li><a href={`${joinBase(base, 'sagasu/')}?q=${encodeURIComponent(w)}`} data-sg-word={w} aria-current={w === first ? 'true' : undefined}>{w}<small>{n}</small></a></li>)}
+  </ul>
 
   <section class="sg-out" data-sg-out hidden aria-labelledby="sg-sum">
     <h2 id="sg-sum" class="sg-sum" data-sg-sum aria-live="polite"></h2>
@@ -52,7 +66,8 @@ const years = works.filter((w) => w.k === '一生').reduce((n, w) => n + new Set
 
 <script>
   import { onPage } from '../lib/page-life';
-  import { SAGASU_KINDS, dotsOf, ranked, search, snippet, termsOf, textFragment, written, type Found, type Hit, type SagasuKind, type SagasuWork } from '../lib/sagasu';
+  import { SAGASU_KINDS, dotsOf, ranked, search, snippet, termsOf, written, type Found, type Hit, type SagasuKind, type SagasuWork } from '../lib/sagasu';
+  import { linkOf, rowsOf, type Row } from '../lib/sagasu-rows';
 
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
     const node = document.createElement(tag);
@@ -87,10 +102,24 @@ const years = works.filter((w) => w.k === '一生').reduce((n, w) => n + new Set
     let shown = PAGE;
     let turn = 0;
 
-    const linkOf = (work: SagasuWork, hit?: Hit) => {
-      if (work.k === '一生' && hit?.a !== undefined) return `${work.h}#age-${hit.a}`;
-      if (work.k === '小説' && hit) return work.h + textFragment(hit);
-      return work.h;
+    /** The word in the middle of the page, and the lines that meet in it. */
+    const rowEl = (r: Row) => {
+      const li = el('li');
+      const a = el('a');
+      a.href = r.href;
+      if (r.kind === '小説') a.dataset.astroReload = '';
+      const row = el('span', 'sg-row');
+      const [l, m] = [el('span', 'sg-l'), el('span', 'sg-r')];
+      l.append(el('i', '', r.before));
+      m.append(el('i', '', r.after));
+      row.append(l, el('mark', '', r.word), m);
+      a.append(row, el('small', '', r.from));
+      li.append(a);
+      return li;
+    };
+    const drawRows = () => {
+      const some = rowsOf(found, 8);
+      if (some.length) $('rows').replaceChildren(...some.map(rowEl));
     };
     const lineEl = (work: SagasuWork, hit: Hit) => {
       const li = el('li');
@@ -258,6 +287,7 @@ const years = works.filter((w) => w.k === '一生').reduce((n, w) => n + new Set
       if (!found.length) sum.textContent = `「${q}」は、0か所`;
       else sum.append(el('span', 'nw', `「${used}」は、`), el('span', 'nw', count ? `${found.length}の作品と話に${count}回` : `${found.length}の題名に`));
       $('none').hidden = found.length > 0;
+      drawRows();
       drawKinds();
       drawYears();
       drawList();
@@ -296,9 +326,9 @@ const years = works.filter((w) => w.k === '一生').reduce((n, w) => n + new Set
         e.preventDefault();
         e.stopPropagation();
         input.value = a.dataset.sgWord ?? '';
+        // Its lines come together right above: the page stays where the words are, or goes back up to see them.
         void run(input.value).then(() => {
-          // On a phone the results are below the words.
-          if (out.getBoundingClientRect().top > innerHeight * 0.6) out.scrollIntoView({ block: 'start', behavior: 'smooth' });
+          if ($('rows').getBoundingClientRect().top < 0) document.querySelector('.sg-page')!.scrollIntoView({ block: 'start', behavior: 'smooth' });
         });
       });
     }
