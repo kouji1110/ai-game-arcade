@@ -1,8 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
 import { chapterYear, isFuture, lifeHues, publishedPeople } from '../lib/lives';
-import { countChars, readingMinutes } from '../lib/stories';
-import { TANPEN, tanpenChapter, tanpenId } from '../lib/tanpen';
+import { TANPEN, tanpenId } from '../lib/tanpen';
+import { TANPEN_DOOR, tanpenBooks } from '../lib/tanpen-shelf';
 import { portraitPath, tanpenPath } from '../lib/paths';
 import { pic } from '../lib/pic';
 
@@ -19,18 +19,13 @@ const people = publishedPeople(await getCollection('people'));
 const chapters = await getCollection('chapters');
 const hues = lifeHues(people);
 const now = new Date();
-/** The three that stand on the shelves. */
-const DOOR = ['sevim-arslan', 'nguyen-thi-thu', 'lucia-berti'];
-const books = TANPEN.filter((t) => !small || DOOR.includes(t.slug)).map((t, i) => {
-  const person = people.find((p) => p.id === t.slug);
-  const scene = chapters.find((c) => c.id === tanpenChapter(t) && !c.data.draft);
-  if (!person || !scene) throw new Error(`1編だけ読むなら: ${tanpenChapter(t)} がない`);
+const books = tanpenBooks(people, chapters, small ? TANPEN_DOOR : TANPEN.map((t) => t.slug)).map(({ t, person, title, minutes }, i) => {
   const year = chapterYear(person.data.born, t.age);
   return {
     t,
-    title: scene.data.title,
+    title,
+    minutes,
     hue: hues.get(t.slug) ?? 0,
-    minutes: readingMinutes(countChars(scene.body ?? '')),
     where: `${person.data.country}・${year}年${isFuture(year, now) ? '（これからの話）' : ''}`,
     // Nobody piles books up straight.
     out: [0, 34, 12, 46, 6, 28, 52, 16, 40, 8][i % 10],
@@ -73,12 +68,7 @@ const books = TANPEN.filter((t) => !small || DOOR.includes(t.slug)).map((t, i) =
 
 <script>
   import { onPage } from '../lib/page-life';
-  import { TANPEN_KEY } from '../lib/storage-keys';
+  import { tanpenRead } from '../scripts/tanpen-read';
 
-  onPage('tanpen-pile', () => {
-    let read: unknown;
-    try { read = JSON.parse(localStorage.getItem(TANPEN_KEY) ?? '[]'); } catch { /* no marks */ }
-    if (!Array.isArray(read)) return;
-    for (const a of document.querySelectorAll<HTMLElement>('[data-tanpen-id]')) a.querySelector('i')!.hidden = !read.includes(a.dataset.tanpenId!);
-  });
+  onPage('tanpen-pile', tanpenRead);
 </script>

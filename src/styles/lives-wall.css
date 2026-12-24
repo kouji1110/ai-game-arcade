@@ -1,0 +1,681 @@
+/* ---------- いくつもの一生 (/lives/): the wall of prints in one year (LifeWall.astro), and the quiet lines under it ---------- */
+
+.lw {
+  --paper: #f3efe3;
+  --dim: #a2a5b1;
+  position: relative;
+  width: 100vw;
+  margin: 14px 0 0 calc(50% - 50vw);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.lw-in {
+  /* As wide as the prints may be so that all rows stand above the ruler: 426px is the rest of the screen, 34px a line of ages. */
+  max-width: clamp(1180px, (100svh - 426px - var(--rows) * 34px) * 0.75 / var(--rows) * var(--cols) + 194px, 1760px);
+  margin: 0 auto;
+  padding: 18px clamp(12px, 3vw, 48px) 16px;
+}
+
+.lw-head {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  align-items: start;
+  gap: 12px 40px;
+  min-height: 88px;
+  margin-bottom: 14px;
+}
+
+.lw h1 {
+  margin: 0 0 4px;
+  font-size: clamp(1.875rem, 3.6vw, 3.25rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.lw-head p {
+  margin: 0;
+  color: var(--dim);
+}
+
+/* One of them, in this year: the words follow whoever is under the mouse, or one life along the ruler. */
+.lw-tell {
+  display: block;
+  color: var(--paper);
+  text-decoration: none;
+}
+
+.lw-tell strong {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--display);
+  font-size: clamp(1.25rem, 2.2vw, 1.875rem);
+  font-weight: 800;
+  line-height: 1.35;
+  color: oklch(0.82 0.12 var(--hue));
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.lw-tell > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  max-width: 44em;
+  overflow: hidden;
+  line-height: 1.7;
+}
+
+.lw-tell:hover > span {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/* ---------- the prints ---------- */
+
+.life-wall {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 14px clamp(8px, 1vw, 14px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.life-wall li {
+  position: relative;
+  min-width: 0;
+}
+
+.life-wall a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.life-wall .life-pic {
+  border-radius: 4px;
+  transition: opacity 0.35s;
+}
+
+/* Not born yet: only a shade of the print. */
+.life-wall [data-here='unborn'] .life-pic {
+  opacity: 0.16;
+}
+
+.life-wall [data-here='done'] .life-pic {
+  opacity: 0.5;
+}
+
+.is-told .life-pic,
+.life-wall a:focus-visible .life-pic {
+  outline: 3px solid oklch(0.82 0.12 var(--hue));
+  outline-offset: 2px;
+}
+
+.life-wall a:focus-visible {
+  outline: none;
+}
+
+.lw-age {
+  display: block;
+  margin-top: 7px;
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-here='unborn'] .lw-age,
+[data-here='quiet'] .lw-age,
+[data-here='done'] .lw-age {
+  color: var(--dim);
+}
+
+[data-here='unborn'] .lw-age,
+[data-here='done'] .lw-age {
+  font-size: var(--fs-xs);
+  line-height: 1.95;
+}
+
+.life-news {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 2px 7px;
+  background: var(--hi);
+  color: var(--on-hi);
+  font-size: var(--fs-2xs);
+  font-weight: 800;
+}
+
+.life-news[hidden] {
+  display: none;
+}
+
+/* The last place on the wall is the visitor's: it fills the open end of the row. */
+.life-wall .lw-you {
+  grid-column: span var(--sw);
+  container-type: inline-size;
+}
+
+.lw-ask,
+.lw-me {
+  height: 100%;
+}
+
+.lw-ask {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  aspect-ratio: 3 / 4;
+  height: auto;
+  max-width: 100%;
+  padding: 12px;
+  border: 2px dashed var(--dim);
+  border-radius: 4px;
+}
+
+.lw-ask[hidden],
+.lw-me[hidden] {
+  display: none;
+}
+
+.lw-ask label {
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+}
+
+.lw-ask input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--paper);
+  color: #14181a;
+  font: inherit;
+  font-size: max(16px, 1rem);
+}
+
+.lw-ask input::placeholder {
+  font-size: 0.8em;
+}
+
+.lw-ask input:focus-visible {
+  outline: 3px solid var(--hi);
+  outline-offset: 2px;
+}
+
+.lw-ask button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--hi);
+  color: var(--on-hi);
+  font-family: var(--display);
+  font-weight: 800;
+}
+
+.lw-me-print {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+  border-radius: 4px;
+  background: var(--paper);
+  color: #14181a;
+  transition: opacity 0.35s;
+}
+
+[data-here='unborn'] .lw-me-print {
+  opacity: 0.16;
+}
+
+.lw-me-print b {
+  position: absolute;
+  top: 9%;
+  right: 9%;
+  font-family: var(--display);
+  font-size: clamp(1.25rem, 22cqw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.15;
+  writing-mode: vertical-rl;
+}
+
+.lw-me-print small {
+  position: absolute;
+  bottom: 6%;
+  left: 9%;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+/* Wider than a print: one line instead. */
+@container (min-width: 260px) {
+  .lw-ask {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    aspect-ratio: auto;
+    min-height: 72px;
+  }
+
+  .lw-me {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: auto;
+  }
+
+  .lw-me-print {
+    width: 84px;
+  }
+
+  .lw-me-print b {
+    font-size: var(--fs-lg);
+  }
+}
+
+.lw-msg {
+  margin: 12px 0 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+/* ---------- the ruler: every life is a line, from its first year to the last one written ---------- */
+
+.lw-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px clamp(8px, 3vw, 48px) calc(8px + env(safe-area-inset-bottom));
+  border-top: 1px solid #31343d;
+  background: var(--ink);
+}
+
+.lw-step {
+  width: 44px;
+  height: 64px;
+  padding: 0 0 6px;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  font-size: var(--fs-3xl);
+  line-height: 1;
+}
+
+.lw-step[hidden] {
+  display: none;
+}
+
+.lw-step:hover {
+  color: var(--hi);
+}
+
+.lw-ruler {
+  position: relative;
+  padding: 36px 0 20px;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.lw-ruler:focus-visible {
+  outline: 3px solid var(--hi);
+  outline-offset: 2px;
+}
+
+.lw-ruler svg {
+  display: block;
+  width: 100%;
+  height: clamp(48px, calc(var(--n) * 3.6px), 96px);
+  overflow: visible;
+}
+
+.lw-ruler path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.lw-life {
+  stroke: oklch(0.7 0.16 var(--hue));
+  stroke-width: 2.6;
+}
+
+.lw-scene {
+  stroke: var(--paper);
+  stroke-width: 3.6;
+  stroke-linecap: round;
+}
+
+.lw-meet {
+  stroke: var(--paper);
+  stroke-width: 1;
+  opacity: 0.5;
+}
+
+.lw-mine {
+  stroke: var(--hi);
+  stroke-width: 3.4;
+}
+
+.lw-cursor {
+  position: absolute;
+  top: 30px;
+  bottom: 18px;
+  left: var(--at);
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--hi);
+}
+
+.lw-year {
+  position: absolute;
+  top: 0;
+  left: clamp(48px, var(--at), 100% - 48px);
+  width: 96px;
+  margin-left: -48px;
+  background: var(--hi);
+  color: var(--on-hi);
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  line-height: 30px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.lw-decade,
+.lw-now {
+  position: absolute;
+  bottom: 0;
+  font-size: var(--fs-2xs);
+  line-height: 16px;
+  color: var(--dim);
+  transform: translateX(-50%);
+}
+
+.lw-now {
+  color: var(--paper);
+  font-weight: 700;
+}
+
+.lw-all {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 28px;
+  margin: 20px 0 0;
+}
+
+.lw-all a[hidden] {
+  display: none;
+}
+
+.lw-all a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* ---------- everything else: names of parts and plain lines ---------- */
+
+.lv-part {
+  margin-top: 72px;
+  scroll-margin-top: 88px;
+}
+
+.lw-all + .lv-part,
+.lv-part[hidden] + .lv-part {
+  margin-top: 40px;
+}
+
+.lv-part h2 {
+  margin: 0 0 14px;
+  font-size: var(--fs-2xl);
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.lv-part h3 {
+  margin: 28px 0 0;
+  font-size: var(--fs-lg);
+}
+
+.lv-three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 48px 56px;
+  align-items: start;
+}
+
+.lv-three p {
+  margin: 4px 0 0;
+}
+
+.lv-three p a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.lv-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lv-rows.is-across {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 0 40px;
+}
+
+.lv-rows a {
+  display: block;
+  padding: 14px 0 14px 16px;
+  border-left: 5px solid var(--pc);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.lv-rows > * + * {
+  margin-top: 14px;
+}
+
+.lv-rows.is-across > * {
+  margin-top: 14px;
+}
+
+.lv-rows a {
+  padding-block: 0;
+}
+
+.lv-rows strong {
+  display: block;
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  line-height: 1.5;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+/* A line out of a life, not a title. */
+.lv-rows.is-lines strong {
+  font-family: inherit;
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: 1.8;
+  word-break: normal;
+}
+
+.lv-rows span {
+  display: block;
+  font-size: var(--fs-sm);
+  line-height: 1.75;
+  color: var(--muted);
+}
+
+.lv-rows i {
+  font-style: normal;
+}
+
+.lv-rows a:hover strong {
+  text-decoration: underline;
+  text-decoration-color: var(--hi);
+  text-decoration-thickness: 4px;
+  text-underline-offset: 0.2em;
+}
+
+/* The two eyes of one moment, half and half in one frame. */
+.lv-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  aspect-ratio: 16 / 9;
+}
+
+.lv-two > span:not(.film-row-length) {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Half of a 16:9 frame is narrower than a picture of 4:3: it fills the height and loses its sides. */
+.lv-two .fu-art {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 154%;
+  max-width: none;
+  transform: translate(-50%, -50%);
+}
+
+.lv-foot {
+  max-width: 46em;
+  font-size: var(--fs-sm);
+  line-height: 1.9;
+  color: var(--muted);
+}
+
+.lv-foot button {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+@media (max-width: 1000px) {
+  .life-wall {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .life-wall .lw-you {
+    grid-column: span var(--s5);
+  }
+
+  .lw-head {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .lw-decade.is-odd {
+    display: none;
+  }
+
+  .lv-three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .lw-in {
+    max-width: none;
+    padding-top: 12px;
+  }
+
+  .lw-head {
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .lw-head p {
+    font-size: var(--fs-sm);
+  }
+
+  .lw-tell > span {
+    font-size: var(--fs-md);
+    line-height: 1.6;
+  }
+
+  .life-wall {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 8px;
+  }
+
+  .life-wall .lw-you {
+    grid-column: span var(--s3);
+  }
+
+  .lw-age {
+    margin-top: 4px;
+    font-size: var(--fs-base);
+  }
+
+  .lw-dock {
+    gap: 0;
+    padding-inline: 0;
+  }
+
+  .lw-step {
+    width: 44px;
+  }
+
+  .lw-ruler {
+    padding: 34px 0 17px;
+  }
+
+  .lw-ruler svg {
+    height: clamp(48px, calc(var(--n) * 3.3px), 84px);
+  }
+
+  .lv-part {
+    margin-top: 52px;
+  }
+
+  .lv-three {
+    gap: 44px;
+  }
+
+  .lv-part h2 {
+    margin-bottom: 12px;
+    font-size: var(--fs-xl);
+  }
+}
+
+/* On a low phone the prints come first: the words keep to two lines. */
+@media (max-width: 640px) and (max-height: 720px) {
+  .lw-tell > span {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+}

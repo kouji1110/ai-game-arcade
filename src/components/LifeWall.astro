@@ -1,0 +1,123 @@
+---
+/**
+ * How /lives/ begins: everybody's print on one wall, all in the same year. The ruler underneath is the lives themselves,
+ * one line each; moving along it lets them be born and grow older, and the words above follow one of them. The visitor can
+ * hang there too. Without the script it is a wall of links in the year of the day it was built.
+ */
+import LifePicture from './LifePicture.astro';
+import type { WallPerson } from '../lib/lives-wall';
+import { lastSpan, lifeLines, openingYear, tellOf, tellers, wallCaption, hereAt, wallColumns, yearAt } from '../lib/lives-wall';
+import { lifePath, lifeTimelinePath } from '../lib/paths';
+
+interface Props {
+  people: readonly (WallPerson & { name: string; hue: number; scenes: readonly number[]; lines: Readonly<Record<string, string>> })[];
+  /** Years in which one life turns up in another. */
+  meets: readonly { a: string; b: string; year: number }[];
+  /** Today, Japan date. */
+  ymd: string;
+}
+const { people, meets, ymd } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const n = people.length;
+const thisYear = Number(ymd.slice(0, 4));
+const year = openingYear(people, ymd);
+const first = tellers(people, year)[0] ?? people[0]!;
+const lineOf = (p: (typeof people)[number]) => p.lines[String(year - p.born)];
+const words = tellOf(first, year, lineOf(first));
+const score = lifeLines(people, meets);
+const at = (y: number) => `${yearAt(y, score.from, score.to).toFixed(2)}%`;
+const decades = Array.from({ length: Math.floor((score.to - score.from) / 10) + 1 }, (_, i) => Math.ceil(score.from / 10) * 10 + i * 10).filter((y) => y <= score.to - 3);
+const hue = new Map(people.map((p) => [p.id, p.hue]));
+const cols = wallColumns(n);
+---
+
+<section
+  class="lw"
+  id="people"
+  aria-labelledby="lw-title"
+  style={`--at:${at(year)};--n:${n + 1};--cols:${cols};--rows:${Math.ceil((n + 1) / cols)};--s3:${lastSpan(n, 3)};--s5:${lastSpan(n, 5)};--sw:${lastSpan(n, cols)}`}
+  data-wall
+  data-year={year}
+  data-from={score.from}
+  data-to={score.to}
+  data-this-year={thisYear}
+  data-src={`${base}lives/narabe.json`}
+>
+  <div class="lw-in">
+    <div class="lw-head">
+      <div>
+        <h1 id="lw-title">いくつもの一生</h1>
+        <p>架空の{n}人が、同じ世界で生きています。</p>
+      </div>
+      <a class="lw-tell hue" style={`--hue:${first.hue}`} href={lifePath(base, first.id, year - first.born)} data-tell={first.id}>
+        <strong data-tell-head>{words.head}</strong>
+        <span data-tell-text>{words.text}</span>
+      </a>
+    </div>
+
+    <ol class="life-wall">
+      {people.map((p, i) => (
+        <li style={`--hue:${p.hue}`} data-here={hereAt(p, year)} class:list={["hue", p === first && "is-told"]}>
+          <a
+            href={lifePath(base, p.id)}
+            data-life={p.id}
+            data-name={p.short}
+            data-born={p.born}
+            data-country={p.country}
+            data-ended={p.ended ? '' : undefined}
+            data-ages={p.ages.join(',')}
+            data-line={lineOf(p)}
+          >
+            <LifePicture slug={p.id} phone={113} wide={170} alt={p.name} eager={i < 6} />
+            <span class="lw-age" data-age>{wallCaption(p, year)}</span>
+            <span class="life-news" hidden />
+          </a>
+        </li>
+      ))}
+      <li class="lw-you" data-you hidden>
+        <form class="lw-ask" data-you-form>
+          <label for="lw-born">あなたは？</label>
+          <input id="lw-born" name="year" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="生まれた年" required />
+          <button type="submit">ならぶ</button>
+        </form>
+        <div class="lw-me" data-me hidden>
+          <span class="lw-me-print"><b>あなた</b><small data-me-born></small></span>
+          <span class="lw-age" data-me-age></span>
+        </div>
+      </li>
+    </ol>
+    <p class="lw-msg" data-you-msg role="status" hidden></p>
+  </div>
+
+  <div class="lw-dock" data-dock>
+    <button type="button" class="lw-step" data-step="-1" aria-label="1年前" hidden>‹</button>
+    <div class="lw-ruler" data-ruler aria-label="見る年">
+      <span class="lw-year" data-year-now>{year}年</span>
+      <svg viewBox={`0 0 ${score.w} ${score.h}`} preserveAspectRatio="none" aria-hidden="true">
+        {score.meets.map((m) => <path class="lw-meet" d={`M${m.x} ${m.y0}V${m.y1}`} />)}
+        {score.lines.map((l) => (
+          <g class="hue" style={`--hue:${hue.get(l.id)}`}>
+            <path class="lw-life" d={`M${l.x0} ${l.y}H${l.x1}`} />
+            {l.scenes.length > 0 && <path class="lw-scene" d={l.scenes.map((x) => `M${x} ${l.y}h.01`).join('')} />}
+          </g>
+        ))}
+        <path class="lw-mine" data-mine d="" />
+      </svg>
+      <span class="lw-cursor" aria-hidden="true"></span>
+      {decades.map((y) => <span class:list={['lw-decade', (y % 20 !== 0 || Math.abs(y - thisYear) < 9) && 'is-odd']} style={`left:${at(y)}`} aria-hidden="true">{y}</span>)}
+      <span class="lw-now" style={`left:${at(thisYear)}`} aria-hidden="true">いま</span>
+    </div>
+    <button type="button" class="lw-step" data-step="1" aria-label="1年あと" hidden>›</button>
+  </div>
+</section>
+<p class="lw-all">
+  <a href="#beside" data-beside-go hidden>あなたの一生と並べる</a>
+  <a href={lifeTimelinePath(base, year)} data-all-year>{year}年を、全員ぶん読む</a>
+</p>
+
+<script>
+  import { onPage } from '../lib/page-life';
+  import { lifeWall } from '../scripts/life-wall';
+
+  onPage('life-wall', lifeWall);
+</script>

@@ -315,13 +315,6 @@ export function quietLines<P extends PersonLike, C>(cells: readonly { person: P;
   ].filter(Boolean);
 }
 
-/** A one-line status for a person, e.g. 「12歳（1946年）まで」. */
-export function progressLabel(born: number, upTo: number, ended: boolean): string {
-  if (upTo < 0) return 'まだ書いていません';
-  const year = chapterYear(born, upTo);
-  return ended ? `${upTo}歳（${year}年）で完結` : `${upTo}歳（${year}年）まで`;
-}
-
 /**
  * The newest published scenes across every published life, newest first (publish date, then the
  * older person's scene first so the order is stable). Readers come back to find what was added.
