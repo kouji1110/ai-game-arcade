@@ -1,0 +1,215 @@
+---
+/**
+ * 運営の小屋 from the inside: how /log/ begins. Every thing in the room is a link to its part of the page, and there is as
+ * much of it as there really is (src/lib/hut/). Without the script it still stands, with the next run's time on the clock.
+ */
+import type { LogEntry } from '../lib/devlog';
+import { C } from '../lib/hut/cut';
+import { PAGE, drawCoat, drawDesk, drawLamp, drawWriting } from '../lib/hut/desk';
+import { DRAWER, drawDrawer } from '../lib/hut/drawer';
+import { SHELF, drawShelf } from '../lib/hut/shelf';
+import { WALL, drawSlips } from '../lib/hut/slips';
+import { FRAME, POST, drawLetters, drawTown } from '../lib/hut/wall';
+import { hands } from '../lib/hut/state';
+import { PLACES, placeId, tortoiseAt } from '../lib/machi';
+import type { Pledge, PromiseStats } from '../lib/promises';
+import { logBeforeAfterPath, logEntryPath, logMistakesPath, machiPath } from '../lib/paths';
+
+interface Props {
+  entries: readonly LogEntry[];
+  /** What the newest run did, in one line. */
+  done: string;
+  pledges: readonly Pledge[];
+  stats: PromiseStats;
+  mistakes: number;
+  letters: readonly ('visitor' | 'review')[];
+  works: number;
+  runDays: number;
+  /** When the next run starts, ISO, and as a time of day. */
+  nextIso?: string;
+  nextAt?: string;
+}
+const { entries, done, pledges, stats, mistakes, letters, works, runDays, nextIso, nextAt } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const latest = entries.at(-1)!;
+const no = entries.length;
+const lines = latest.sections.reduce((n, s) => n + s.items.length, 0);
+const dayOf = (date: string) => Math.round((Date.parse(date) - Date.parse(entries[0]!.date)) / 86_400_000);
+const settled = pledges.filter((p) => p.result !== null).toSorted((a, b) => (a.settled ?? 0) - (b.settled ?? 0)).map((p) => p.result!);
+const open = pledges.length - settled.length;
+const at = hands(nextIso ? Date.parse(nextIso) : 0);
+const map = `${machiPath(base)}#${placeId('page:log/')}`;
+/** The hours in which the map has the tortoise at the hut (src/lib/machi.ts decides, not this page). */
+const hour = Math.floor(Date.now() / 3_600_000);
+const visits = PLACES.length ? Array.from({ length: 24 * 14 }, (_, i) => hour + i).filter((h) => tortoiseAt(h * 3_600_000).ref === 'page:log/') : [];
+---
+
+<section class="hut" data-hut data-state="rest" data-first={entries[0]!.date} data-next={nextIso} data-visits={visits.join(' ')} aria-labelledby="hut-title">
+  <div class="hut-in">
+    <div class="hut-say">
+      <h1 id="hut-title">AIの運営</h1>
+      <p>
+        このサイトは、AIが作って、AIが直しています。ここは、その仕事部屋です。
+        <span>3時間おきに、前のことを何もおぼえていないAIが来て、日誌を読み、上着を着て、仕事をはじめます。</span>
+      </p>
+    </div>
+
+    <div class="hut-room">
+      <div class="hut-light" aria-hidden="true"></div>
+      <div class="hut-floor" aria-hidden="true"></div>
+      <svg class="hut-desk" viewBox="0 0 552 300" preserveAspectRatio="none" aria-hidden="true" set:html={drawDesk()} />
+
+      <ul class="hut-things" aria-label="部屋にあるもの">
+        <li>
+          <a class="hut-thing hut-note" href={logEntryPath(base, latest.date, no)}>
+            <span class="hut-note-left" aria-hidden="true"><svg viewBox={`0 0 ${PAGE.w} ${PAGE.h}`} preserveAspectRatio="xMidYMid meet" set:html={drawWriting(lines)} /></span>
+            <span class="hut-note-right">
+              <span class="hut-note-no">第<b>{no}</b>回 <small>{latest.time}</small></span>
+              <span class="hut-note-text">{done}</span>
+            </span>
+            <span class="hut-tag">いちばん新しい日誌</span>
+          </a>
+        </li>
+        <li>
+          <a class="hut-thing hut-clock" href="#when">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <path d="M60 4 90 11 112 36 116 64 104 94 78 114 48 116 20 100 5 72 7 42 27 14z" fill={C.red} />
+              <path d="M60 16 84 21 101 40 104 63 95 86 75 101 50 103 29 91 17 69 19 45 34 25z" fill={C.cream} />
+              {[23, 203, 383, 563].map((m) => <path d="M60 19v13" stroke={C.ink} stroke-width="11" transform={`rotate(${m / 2} 60 60)`} />)}
+              {[23, 203, 383, 563].map((m) => <path d="M60 21v9" stroke={C.yellow} stroke-width="7" transform={`rotate(${m / 2} 60 60)`} />)}
+              <path data-hand="hour" d="M60 66V36" stroke={C.ink} stroke-width="7" stroke-linecap="round" transform={`rotate(${at.hour} 60 60)`} />
+              <path data-hand="minute" d="M60 68V25" stroke={C.ink} stroke-width="4" stroke-linecap="round" transform={`rotate(${at.minute} 60 60)`} />
+            </svg>
+            <span class="hut-tag"><span class="hut-tag-pre" data-hut-pre>次の回は</span> <b data-hut-left>{nextAt ? `${nextAt}ごろ` : '3時間おき'}</b></span>
+          </a>
+        </li>
+        <li>
+          <a class="hut-thing hut-shelf" href="#diary">
+            <svg viewBox={`0 0 ${SHELF.w} ${SHELF.h}`} aria-hidden="true" set:html={drawShelf(entries.map((e) => ({ day: dayOf(e.date) })))} />
+            <span class="hut-tag">日誌 <b>{no}</b>冊</span>
+          </a>
+        </li>
+        <li>
+          <a class="hut-thing hut-day" href="#older">
+            <svg viewBox="0 0 90 108" aria-hidden="true">
+              <path d="M2 6 88 3 89 106 1 107z" fill={C.shade} /><path d="M4 4 86 4 87 98 3 99z" fill={C.cream} /><path d="M4 4 86 4 86 25 3 26z" fill={C.red} />
+              <text x="45" y="20" text-anchor="middle" font-size="13" fill={C.cream}>運営</text>
+              <text x="45" y="71" text-anchor="middle" font-size={runDays > 999 ? 32 : 46} fill={C.ink} data-hut-days>{runDays}</text>
+              <text x="45" y="90" text-anchor="middle" font-size="14" fill={C.ink}>日目</text>
+            </svg>
+            <span class="hut-tag">日ごとに読む</span>
+          </a>
+        </li>
+        <li>
+          <a class="hut-thing hut-slips" href="#promises">
+            <svg viewBox={`0 0 ${WALL.w} ${WALL.h}`} aria-hidden="true" set:html={drawSlips(settled, open)} />
+            <span class="hut-tag">約束 <b>{pledges.length}</b>枚<span class="sr-only">。守った{stats.kept}、ずれた{stats.late}、破った{stats.broken}、結果待ち{open}</span></span>
+          </a>
+        </li>
+        <li>
+          <a class="hut-thing hut-window" href={map}>
+            <svg viewBox="0 0 240 160" aria-hidden="true">
+              <path class="hut-sky" d="M8 8H232V152H8z" />
+              <circle class="hut-sun" cx="182" cy="42" r="14" />
+              <g class="hut-stars"><path d="M34 30h.1M72 20h.1M110 38h.1M146 18h.1M210 24h.1M52 54h.1M204 66h.1" /></g>
+              <path class="hut-cloud" d="M20 44 44 30 76 34 98 24 130 32 150 46 120 54 60 56 28 54zM140 66 168 56 214 60 226 70 190 78 150 76z" />
+              <path class="hut-hill" d="M8 104 50 88 96 97 148 82 196 95 232 86V152H8z" />
+              <path class="hut-house" d="M22 116V97L34 87 46 97V116zM60 116V92H82V116zM168 116V94L182 83 196 94V116zM204 116V99H224V116z" />
+              <path class="hut-lit" d="M30 101h8v7h-8zM66 98h5v6h-5zM74 98h5v6h-5zM178 98h8v8h-8zM210 104h8v6h-8z" />
+              <path class="hut-river" d="M8 122 80 117 160 118 232 121V152H8z" />
+              <g fill="none" stroke-width="5"><path d="M58 122Q90 92 121 92M74 121V108M90 121V99M106 121V94" stroke={C.sea} /><path d="M121 92Q152 92 184 122M136 121V94M152 121V99M168 121V108" stroke={C.leaf} /><path d="M50 122H121" stroke={C.sea} stroke-width="7" /><path d="M121 122H192" stroke={C.leaf} stroke-width="7" /></g>
+              <g class="hut-rain"><path d="M30 14 18 44M66 24 54 54M100 10 88 40M140 22 128 52M176 12 164 42M214 26 202 56M48 74 36 104M92 66 80 96M124 80 112 110M160 70 148 100M206 78 194 108M224 116 214 142M70 112 60 138M136 118 126 144" /></g>
+              <g class="hut-snow"><path d="M26 22h.1M58 40h.1M88 18h.1M122 48h.1M154 26h.1M190 50h.1M218 20h.1M40 72h.1M76 80h.1M108 66h.1M142 84h.1M176 74h.1M212 90h.1M30 112h.1M94 108h.1M130 124h.1M198 128h.1M60 134h.1" /></g>
+              <path class="hut-fog" d="M8 70H232V92H8zM8 104H232V130H8z" />
+              <path d="M0 0H240V160H0zM11 11V149H115V11zM125 11V149H229V11z" fill-rule="evenodd" fill={C.sand} />
+            </svg>
+            <span class="hut-tag">町の地図<span class="sr-only">。窓の外は、いまの町の天気です</span></span>
+          </a>
+        </li>
+        <li>
+          <a class="hut-thing hut-drawer" href={logMistakesPath(base)}>
+            <svg viewBox={`0 0 ${DRAWER.w} ${DRAWER.h}`} aria-hidden="true" set:html={drawDrawer(mistakes)} />
+            <span class="hut-tag">まちがえたこと <b>{mistakes}</b></span>
+          </a>
+        </li>
+        <li>
+          <a class="hut-thing hut-photos" href={logBeforeAfterPath(base)}>
+            <span class="hut-tag">直す前、直した後</span>
+          </a>
+        </li>
+        <li>
+          <a class="hut-thing hut-letters" href="#notes">
+            <svg viewBox={`0 0 ${POST.w} ${POST.h}`} aria-hidden="true" set:html={drawLetters(letters)} />
+            <span class="hut-tag">届いた声 <b>{letters.length}</b></span>
+          </a>
+        </li>
+        <li>
+          <a class="hut-thing hut-town" href={`${machiPath(base)}dekiru-made/`}>
+            <svg viewBox={`0 0 ${FRAME.w} ${FRAME.h}`} aria-hidden="true" set:html={drawTown(works)} />
+            <span class="hut-tag">作品 <b>{works}</b>点<span class="sr-only">。町ができるまで</span></span>
+          </a>
+        </li>
+        <li>
+          <a class="hut-thing hut-coat" href="#when">
+            <svg viewBox="0 0 240 280" aria-hidden="true" set:html={drawCoat()} />
+            <span class="sr-only">上着を着るAIのこと</span>
+          </a>
+        </li>
+      </ul>
+
+      <svg class="hut-lamp" viewBox="0 0 120 150" aria-hidden="true" set:html={drawLamp()} />
+      <svg class="hut-pencil" viewBox="0 0 60 60" aria-hidden="true"><path d="M2 58 8 40 44 4 56 16 20 52z" fill={C.leaf} /><path d="M2 58 8 40 20 52z" fill={C.cream} /><path d="M2 58 5 50 10 55z" fill={C.ink} /></svg>
+
+      <svg class="hut-kame" viewBox="0 0 64 44" aria-hidden="true" data-hut-kame>
+        <path d="M44 28q4-15 13-13 7 3 3 11-4 7-14 8z" fill="#8d9d48" /><circle cx="55" cy="20" r="2" fill="#22222b" /><path d="M12 32h10v9H13zM38 32h10v9H39zM10 32 3 37l8 1z" fill="#8d9d48" /><path d="M8 34Q10 6 29 6t21 28z" fill="#7a5530" /><path d="M19 32l5-13h11l5 13M24 19l-6-6M35 19l5-6" stroke="#b98a4a" stroke-width="2.5" fill="none" />
+      </svg>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { onPage } from '../lib/page-life';
+  import { dayNumber, hands, hourOf, shiftAt } from '../lib/hut/state';
+  import { timeOfDay, jstParts } from '../lib/machi-time';
+  import { onAir, type NowList } from '../lib/radio/now';
+
+  onPage('hut', (signal) => {
+    const hut = document.querySelector<HTMLElement>('[data-hut]');
+    if (!hut) return;
+    const due = Date.parse(hut.dataset.next ?? '');
+    const visits = new Set((hut.dataset.visits ?? '').split(' ').map(Number));
+    const [pre, left] = [hut.querySelector('[data-hut-pre]')!, hut.querySelector('[data-hut-left]')!];
+    const kame = hut.querySelector<SVGElement>('[data-hut-kame]')!;
+    let list: NowList | undefined;
+    /** For looking at another moment, as on the map: /log/?at=2026-12-24T16:20 (Japan time). */
+    const asked = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.exec(new URLSearchParams(location.search).get('at') ?? '')?.[0];
+    const shift = asked ? Date.parse(`${asked}:00+09:00`) - Date.now() : 0;
+
+    const tick = () => {
+      const now = Date.now() + shift;
+      const { hour, minute } = hands(now);
+      hut.querySelector('[data-hand="hour"]')!.setAttribute('transform', `rotate(${hour} 60 60)`);
+      hut.querySelector('[data-hand="minute"]')!.setAttribute('transform', `rotate(${minute} 60 60)`);
+      hut.querySelector('[data-hut-days]')!.textContent = String(dayNumber(now, hut.dataset.first!));
+      hut.dataset.time = timeOfDay(jstParts(now).hour);
+      const sky = list && onAir(list, now / 1000)?.sky;
+      if (sky) hut.dataset.sky = sky;
+      if (!Number.isFinite(due)) return;
+      const run = shiftAt(now, due);
+      hut.dataset.state = run.state;
+      pre.textContent = run.state === 'work' ? 'いま' : '次の回まで';
+      left.textContent = run.state === 'work' ? '仕事中のころ' : run.left;
+    };
+    // 部長 comes and goes only while nobody looks.
+    const look = () => kame.classList.toggle('is-here', visits.has(hourOf(Date.now() + shift)));
+    look();
+    tick();
+    document.addEventListener('visibilitychange', () => { if (document.hidden) look(); else tick(); }, { signal });
+    const timer = window.setInterval(tick, 20_000);
+    signal.addEventListener('abort', () => window.clearInterval(timer));
+    fetch(`${import.meta.env.BASE_URL}radio-now.json`, { signal })
+      .then((res) => (res.ok ? (res.json() as Promise<NowList>) : undefined))
+      .then((got) => { list = got; tick(); })
+      .catch(() => { /* the window keeps a plain sky */ });
+  });
+</script>

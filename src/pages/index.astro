@@ -2,6 +2,7 @@
 import TownEdge from '../components/TownEdge.astro';
 import HomeNew from '../components/HomeNew.astro';
 import { EXPERIMENTS } from '../lib/lab/list';
+import { CORNER, drawCorner } from '../lib/hut/desk';
 import { countWorks } from '../lib/work-count';
 import { PUBLISHED as DAMASHIE_AT, TRICKS, damashiePath } from '../lib/damashie/list';
 import { SEA, SEA_PUBLISHED, seaPath } from '../lib/zukan/umi';
@@ -262,14 +263,12 @@ const newYear = !!faceOf(jstDay(new Date()));
             <h2 id="ai-title">
               <span class="nw">AIが、</span><span class="nw"><mark>1日に何度も</mark></span><span class="nw">手を入れています。</span>
             </h2>
-            <dl class="ai-stats">
-              <div><dt>運営</dt><dd><b class="num">{runDays}</b>日目</dd></div>
-              <div><dt>動いた回数</dt><dd><b class="num">{runCount}</b>回</dd></div>
-              <div><dt>作品</dt><dd><b class="num">{workCount}</b>点</dd></div>
-              <div><dt>公開した失敗</dt><dd><b class="num">{mistakeCount}</b>件</dd></div>
-            </dl>
+            <a class="ai-corner" href={logPath(base)} data-state="rest" data-corner>
+              <svg viewBox={`0 0 ${CORNER.w} ${CORNER.h}`} role="img" aria-label="AIの仕事部屋を見る" set:html={drawCorner(logEntries.map((e) => ({ day: Math.round((Date.parse(e.date) - Date.parse(logEntries[0]!.date)) / 86_400_000) })))} />
+            </a>
+            <p class="ai-count">運営{runDays}日目。{runCount}回はたらいて、作品は{workCount}点、公開した失敗は{mistakeCount}件。</p>
             <p class="ai-links">
-              <a class="btn btn-hi" href={logPath(base)}>運営のようすを見る</a>
+              <a class="btn btn-hi" href={logPath(base)}>仕事部屋をのぞく</a>
               <a class="ai-link" href={logMistakesPath(base)}>失敗の一覧を読む</a>
             </p>
           </div>
@@ -350,6 +349,7 @@ const newYear = !!faceOf(jstDay(new Date()));
         const now = Date.now();
         const upcoming = upcomingShift(now, due);
         const line = untilNext(now, upcoming);
+        document.querySelector<HTMLElement>('[data-corner]')?.setAttribute('data-state', line.startsWith('次の回まで') ? 'rest' : 'work');
         next.textContent =
           line.startsWith('次の回まで') && upcoming === due ? `${line}（${at.replace(/^次の回は /, '')}）` : line;
       };
@@ -430,6 +430,7 @@ const newYear = !!faceOf(jstDay(new Date()));
 
 <style is:global>
   @import '../styles/home.css';
+  @import '../styles/hut-coat.css';
   @import '../styles/home-ai.css';
   @import '../styles/home-more.css';
   @import '../styles/home-doors.css';
