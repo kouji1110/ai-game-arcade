@@ -1,0 +1,61 @@
+---
+/**
+ * One record of a うそさがし, set as the paper it is (src/styles/uso-papers.css). Every line is a button of the same
+ * look: nothing here may tell one line from another. What is only drawn (strips, holes, a snowman) is hidden from
+ * screen readers and says nothing that could count as evidence.
+ */
+import { USO_HANDS, USO_UPRIGHT, byWho, type UsoDoc } from '../lib/uso';
+
+interface Props {
+  doc: UsoDoc;
+  n: number;
+}
+const { doc, n } = Astro.props;
+const { kind } = doc;
+const upright = USO_UPRIGHT.has(kind);
+// Upright, figures of two digits share the place of one letter; in squares every figure has its own.
+const wide = (s: string) => s.replace(/\d/g, (d) => String.fromCharCode(d.charCodeAt(0) + 0xfee0));
+const pieces = (s: string) => (kind === 'genkou' ? [wide(s)] : upright || kind === 'kikitori' ? s.split(/(\d+)/).filter(Boolean) : [s]);
+const isNumber = (s: string) => (upright || kind === 'kikitori') && /^\d+$/.test(s);
+---
+
+<section class:list={['uso-doc', `is-${kind}`, USO_HANDS[kind] && `is-${USO_HANDS[kind]}`]} id={`uso-kiroku-${n}`} data-uso-doc={doc.tab} data-uso-upright={upright ? kind : undefined} aria-labelledby={`uso-doc-${n}`}>
+  <p class="uso-doc-from">{doc.from}</p>
+  <div class="uso-sheet">
+    <header>
+      <h2 id={`uso-doc-${n}`}>{doc.title}</h2>
+      {kind === 'daichou' && <span class="uso-seals" aria-hidden="true"><i></i><i></i></span>}
+      {kind === 'hikae' && <span class="uso-mark" aria-hidden="true">控</span>}
+      {kind === 'denwa' && (
+        <svg class="uso-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 19q0-10 16-10t16 10l-1 5-8-1-1-6q-6-2-12 0l-1 6-8 1z"></path><path d="M17 22h14l6 17H11z"></path></svg>
+      )}
+      {kind === 'denchu' && (
+        <svg class="uso-kame" viewBox="0 0 240 104" aria-hidden="true">
+          <path d="M42 78Q43 22 104 18q66-3 72 58Q110 86 42 78z"></path><path d="M80 34l37-3 18 22-20 19-37-3-13-19zM80 34 66 26M117 31l12-12M135 53l36-2M115 72l3 9M78 69l-7 10M65 50l-19 2"></path>
+          <path d="M173 58q12-24 33-20 19 5 13 21-7 14-43 13M41 73q-13 2-21 12 13 1 25-5M62 81q-2 13-8 17 13 3 20-2l5-14M146 82q3 12 12 15 9 0 11-7-6-5-7-11"></path><path d="M205 47v4M209 58q-5 4-10 1"></path>
+        </svg>
+      )}
+      {kind === 'harigami' && (
+        <svg class="uso-yuki" viewBox="0 0 90 104" aria-hidden="true"><path d="M27 31q3-20 20-19 18 2 17 20-1 9-7 13 21 7 20 28-2 25-32 25T13 73q0-20 20-28-6-5-6-14z"></path><path d="M38 28v3M53 28v3M45 35l-1 3M39 41q6 4 13 0M45 60v1M45 71v1M20 60 5 46M6 53l3-8M70 60l15-14M84 53l-3-8"></path></svg>
+      )}
+    </header>
+    <div class="uso-body">
+      {byWho(doc.lines).map(({ who, lines }) => (
+        <div class="uso-person">
+          {who && <h3 class="uso-who">{pieces(who).map((p) => (isNumber(p) ? <span class="uso-2">{p}</span> : p))}</h3>}
+          <ul>
+            {lines.map((line) => (
+              <li>
+                <button type="button" class="uso-line" data-line={line.id} aria-pressed="false">
+                  {line.at !== undefined && <span class="uso-at">{pieces(line.at).map((p) => (isNumber(p) ? <span class="uso-2">{p}</span> : p))}</span>}
+                  <span class="uso-says"><span class="uso-text">{upright ? pieces(line.text).map((p) => (isNumber(p) ? <span class="uso-2">{p}</span> : p)) : line.text}</span></span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+  {kind === 'denchu' && <div class="uso-strips" aria-hidden="true">{[1, 1, 0, 1, 0, 1, 1].map((left) => <span class:list={[!left && 'is-gone']}>{left ? <Fragment>部長は<br />そらの家</Fragment> : ''}</span>)}</div>}
+</section>

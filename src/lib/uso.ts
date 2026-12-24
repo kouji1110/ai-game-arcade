@@ -15,11 +15,21 @@ export interface UsoLine {
   text: string;
 }
 
-/** poster: a notice; talk: people's words; log: a diary by the hour; form: names and values; machine: a terse record. */
-export type UsoKind = 'poster' | 'talk' | 'log' | 'form' | 'machine';
+/**
+ * What sort of paper a record is; it is set accordingly (src/components/UsoPaper.astro, src/styles/uso-papers.css).
+ * denchu: a child's notice on a pole; kisoku: a painted board of rules; harigami: a notice in a corridor;
+ * kikitori: the town hall's interview form; jidoukai: the one children made; denwa: a telephone note;
+ * daichou: a ledger, written upright between its lines; note: a notebook; genkou: a composition, one letter a square;
+ * kenshin: the card of a health check; hikae: the carbon copy of a job; bihin: a list in a ring binder;
+ * kansoku: the strip the hut prints.
+ */
+export type UsoKind =
+  | 'denchu' | 'kisoku' | 'harigami' | 'kikitori' | 'jidoukai' | 'denwa' | 'daichou' | 'note' | 'genkou' | 'kenshin' | 'hikae' | 'bihin' | 'kansoku';
 
 export interface UsoDoc {
   kind: UsoKind;
+  /** Two or three letters for the row that leads from one record to the next. */
+  tab: string;
   title: string;
   /** Who wrote it, and when. */
   from: string;
@@ -54,6 +64,26 @@ export interface UsoCase {
 }
 
 export { USO_KEY } from './storage-keys';
+
+/** Records that are written from top to bottom. The page finds their height (src/scripts/uso.ts). */
+export const USO_UPRIGHT: ReadonlySet<UsoKind> = new Set(['daichou', 'genkou', 'kisoku']);
+
+/** Consecutive lines of one speaker stand under one name. */
+export function byWho(lines: readonly UsoLine[]): { who?: string; lines: UsoLine[] }[] {
+  const out: { who?: string; lines: UsoLine[] }[] = [];
+  for (const line of lines) {
+    const last = out.at(-1);
+    if (last && last.who === line.who) last.lines.push(line);
+    else out.push({ who: line.who, lines: [line] });
+  }
+  return out;
+}
+
+/** The hand a record is written in, where somebody wrote it by hand (scripts/uso-fonts.mts); the rest is set in type. */
+export const USO_HANDS: Partial<Record<UsoKind, UsoHand>> = {
+  denchu: 'marker', harigami: 'marker', jidoukai: 'child', genkou: 'child', kikitori: 'pen', denwa: 'pen', note: 'marker',
+};
+export type UsoHand = 'marker' | 'child' | 'pen';
 
 export function pairKey(a: string, b: string): string {
   return [a, b].toSorted().join('+');
@@ -108,4 +138,13 @@ export function parseUso(raw: string | null): Record<string, UsoState> {
 export function usoResult(title: string, { tries, hints }: UsoState): string {
   const how = hints ? `ヒント${hints}つ` : 'ヒントなし';
   return `うそさがし「${title}」\n${tries}回目で、うそを見つけた（${how}）`;
+}
+
+/** The handwritings of one case, cut to its letters: public/uso/<slug>-<hand>.woff2 (scripts/uso-fonts.mts). */
+export function usoFaces(base: string, item: Pick<UsoCase, 'slug' | 'docs'>): string {
+  const head = base.endsWith('/') ? base : `${base}/`;
+  const hands = [...new Set(item.docs.flatMap((d) => USO_HANDS[d.kind] ?? []))];
+  return hands
+    .map((h) => `@font-face{font-family:'Uso ${h}';src:url('${head}uso/${item.slug}-${h}.woff2') format('woff2');font-display:swap}`)
+    .join('');
 }

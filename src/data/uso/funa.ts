@@ -31,7 +31,8 @@ export const FUNA: UsoCase = {
   ],
   docs: [
     {
-      kind: 'poster',
+      kind: 'kisoku',
+      tab: '決まり',
       title: '「つれない会」の決まり',
       from: '町民プールのかべのはり紙',
       lines: [
@@ -43,7 +44,8 @@ export const FUNA: UsoCase = {
       ],
     },
     {
-      kind: 'talk',
+      kind: 'kikitori',
+      tab: '話',
       title: '関係のある人の話',
       from: '役場の聞きとり・12月22日',
       lines: [
@@ -60,7 +62,8 @@ export const FUNA: UsoCase = {
       ],
     },
     {
-      kind: 'form',
+      kind: 'hikae',
+      tab: '手すり',
       title: '橋の手すりの塗りなおし',
       from: '役場・12月21日の作業の控え',
       lines: [
@@ -72,7 +75,8 @@ export const FUNA: UsoCase = {
       ],
     },
     {
-      kind: 'log',
+      kind: 'note',
+      tab: '日誌',
       title: '「つれない会」の日誌',
       from: '書記の橋本さん・12月21日',
       lines: [
@@ -85,7 +89,8 @@ export const FUNA: UsoCase = {
       ],
     },
     {
-      kind: 'talk',
+      kind: 'denwa',
+      tab: 'つり堀',
       title: 'むこう岸のつり堀',
       from: '電話での聞きとり・12月22日',
       lines: [
@@ -95,7 +100,8 @@ export const FUNA: UsoCase = {
       ],
     },
     {
-      kind: 'machine',
+      kind: 'kansoku',
+      tab: '観測',
       title: '観測小屋の記録',
       from: '橋のたもと・12月21日',
       lines: [
