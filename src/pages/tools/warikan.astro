@@ -4,7 +4,7 @@ import NextPicks from '../../components/NextPicks.astro';
 import { TOOLS } from '../../lib/tools';
 import { toolsPath } from '../../lib/paths';
 import { EXAMPLE, calculate, chatMessage, yen, type Result } from '../../lib/warikan';
-import { rowHtml } from '../../scripts/warikan-bill';
+import { seatHtml } from '../../scripts/warikan-bill';
 
 const tool = TOOLS.find((t) => t.slug === 'warikan')!;
 const base = import.meta.env.BASE_URL;
@@ -13,73 +13,88 @@ const units = [1, 10, 100, 500];
 // 見本の伝票は、ビルドのときに作っておく（スクリプトが動く前から見える）。
 const res = calculate(EXAMPLE) as Result;
 const people = EXAMPLE.people
-  .map((p, i) => rowHtml({ ...p, id: i + 1, name: '', ghost: p.name }, i, { line: res.lines[i], organizer: i === EXAMPLE.organizer, open: false, alone: false }))
+  .map((p, i) => seatHtml({ ...p, id: i + 1, name: '', ghost: p.name, paid: 0 }, i, { line: res.lines[i], organizer: i === EXAMPLE.organizer, open: false }))
   .join('');
 ---
 
 <BaseLayout title={tool.title} description={tool.summary}>
-  <header class="tool-head is-lean">
-    <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
-    <h1>{tool.title}</h1>
-  </header>
+  <div class="wk" data-warikan>
+    <div class="wk-head">
+      <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
+      <h1>{tool.title}</h1>
+    </div>
 
-  <div class="tool wk duo" data-warikan>
-    <section class="wk-bill" aria-label="伝票">
-      <div class="wk-top">
-        <p class="tool-whose" data-whose>見本の4人なら、</p>
+    <div class="wk-table">
+      <section class="wk-bill" aria-label="伝票">
+        <p class="wk-whose" data-whose>見本の4人です。金額を入れると、自分たちの席になります。</p>
         <label class="wk-sum">
           <span>合計</span>
-          <span class="wk-money"><input id="wk-total" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder={EXAMPLE.total.toLocaleString('ja-JP')} /></span>
+          <input id="wk-total" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder={EXAMPLE.total.toLocaleString('ja-JP')} /><i>円</i>
         </label>
         <label class="wk-sum">
-          <span>そのうちお酒</span>
-          <span class="wk-money"><input id="wk-drinks" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder={EXAMPLE.drinks.toLocaleString('ja-JP')} /></span>
+          <span>うちお酒</span>
+          <input id="wk-drinks" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder={EXAMPLE.drinks.toLocaleString('ja-JP')} /><i>円</i>
         </label>
-      </div>
-      <p class="wk-error" role="status" data-error hidden></p>
+        <p class="wk-error" role="status" data-error hidden></p>
+      </section>
       <ol class="wk-people" data-people set:html={people} />
-      <div class="wk-foot">
-        <div class="wk-count" role="group" aria-label="人数">
-          <button type="button" data-less aria-label="1人へらす">−</button>
-          <b data-count>{EXAMPLE.people.length}人</b>
-          <button type="button" data-add aria-label="1人ふやす">＋</button>
-        </div>
-        <p class="wk-ok" aria-live="polite" data-ok>合わせて <b>{yen(res.total)}</b></p>
+      <div class="wk-tray" data-tray>
+        <div class="wk-heap" data-heap aria-hidden="true"></div>
+        <p aria-live="polite" data-got>お金を押すと、受けとった印</p>
       </div>
-    </section>
+    </div>
 
-    <div class="wk-side">
+    <div class="wk-bar">
+      <div class="wk-count" role="group" aria-label="人数">
+        <button type="button" data-less aria-label="1人へらす">−</button>
+        <b data-count>{EXAMPLE.people.length}人</b>
+        <button type="button" data-add aria-label="1人ふやす">＋</button>
+      </div>
       <fieldset class="wk-units" aria-label="何円単位にするか">
         {units.map((u) => (
-          <label class="wk-chip">
-            <input type="radio" name="wk-unit" value={u} checked={u === EXAMPLE.unit} />
-            <span>{u}円単位</span>
-          </label>
+          <label><input type="radio" name="wk-unit" value={u} checked={u === EXAMPLE.unit} /><span>{u}<small>円単位</small></span></label>
         ))}
       </fieldset>
-      <section class="wk-chat" aria-label="トークに貼る文" data-chat>
-        <p class="wk-msg" data-msg>{chatMessage(res, EXAMPLE.people)}</p>
-        <button type="button" class="btn" data-copy>この文をコピー</button>
-      </section>
+      <button type="button" class="wk-copy" data-copy>トークに貼る文をコピー</button>
     </div>
+
+    <section class="wk-edit" id="wk-edit" aria-label="この人のこと" data-edit hidden>
+      <div class="wk-edit-top">
+        <input type="text" maxlength="20" autocomplete="off" enterkeyhint="done" aria-label="名前" data-f="name" />
+        <button type="button" data-close>とじる</button>
+      </div>
+      <div class="wk-seg" role="group" aria-label="出す量">
+        {[['more', '多め', '1.3倍'], ['normal', 'ふつう', ''], ['less', '少なめ', '0.7倍']].map(([v, label, by]) => (
+          <label><input type="radio" name="wk-share" value={v} data-f="share" /><span>{label}{by && <small>{by}</small>}</span></label>
+        ))}
+      </div>
+      <div class="wk-more">
+        <label class="wk-org"><input type="checkbox" data-f="drank" /><span>お酒を飲んだ</span></label>
+        <label class="wk-org"><input type="checkbox" data-f="org" /><span>幹事（端数を持つ）</span></label>
+      </div>
+      <p class="wk-reason" data-reason></p>
+      <button type="button" data-remove>この人を消す</button>
+    </section>
   </div>
 
-  <section class="tool-about">
-    <div class="tool-about-block">
-      <h2>しくみ</h2>
-      <p>
-        お酒の代金は飲んだ人だけで分け、残りは全員で分けます。「多め」は1.3倍、「少なめ」は0.7倍です。100円単位などにそろえても、だれもちょうどの金額から1単位以上はずれません。単位より小さい端数は、幹事が持ちます。幹事がいなければ「多め」の人、それもいなければ先頭の人です。だから、合計は1円もずれません。
-      </p>
-      <p>入れた内容は、どこにも送られず、保存もされません。このツールも、このサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。</p>
-    </div>
+  <section class="wk-after">
+    <h2>トークには、こう出ます</h2>
+    <p class="wk-msg" data-msg>{chatMessage(res, EXAMPLE.people)}</p>
+    <p><button type="button" class="btn btn-quiet" data-reset>はじめからにする</button></p>
+    <h2>しくみ</h2>
+    <p>
+      お酒の代金は飲んだ人だけで分け、残りは全員で分けます。「多め」は1.3倍、「少なめ」は0.7倍です。100円単位などにそろえても、だれもちょうどの金額から1単位以上はずれません。単位より小さい端数は、幹事が持ちます。幹事がいなければ「多め」の人、それもいなければ先頭の人です。だから、合計は1円もずれません。
+    </p>
+    <p>入れた内容は、どこにも送られません。集金が何日かにわたってもよいように、このブラウザの中にだけ残ります。このツールも、このサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。</p>
   </section>
   <NextPicks current="tool:warikan" intro />
 </BaseLayout>
 
 <script>
   import { onPage } from '../../lib/page-life';
-  import { EXAMPLE, MAX_PEOPLE, UNITS, calculate, chatMessage, yen, type Share, type Unit } from '../../lib/warikan';
-  import { marksOf, nameOf, rowHtml, type Row } from '../../scripts/warikan-bill';
+  import { EXAMPLE, MAX_PEOPLE, STORE_KEY as KEY, UNITS, calculate, chatMessage, yen, type Share, type Unit } from '../../lib/warikan';
+  import { cashArt, marksOf, nameOf, seatHtml, settled, type Row } from '../../scripts/warikan-bill';
+
 
   /** 全角の数字やカンマが混じっていても読む。数字でなければ NaN。 */
   const toInt = (text: string): number => {
@@ -97,10 +112,14 @@ const people = EXAMPLE.people
     const whose = q('[data-whose]');
     const errorEl = q('[data-error]');
     const peopleEl = q('[data-people]');
-    const okEl = q('[data-ok]');
-    const msgEl = q('[data-msg]');
-    const chatEl = q('[data-chat]');
+    const editEl = q('[data-edit]');
+    const nameEl = q<HTMLInputElement>('[data-f="name"]');
+    const orgEl = q<HTMLInputElement>('[data-f="org"]');
+    const heapEl = q('[data-heap]');
+    const gotEl = q('[data-got]');
+    const msgEl = document.querySelector<HTMLElement>('[data-msg]')!;
     const copyBtn = q<HTMLButtonElement>('[data-copy]');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let nextId = 1;
     let rows: Row[] = [];
@@ -109,21 +128,25 @@ const people = EXAMPLE.people
     let unit: Unit = EXAMPLE.unit;
     /** いまの人たちは見本か。金額か名前か人数を入れると、見本の人たちはいなくなる。 */
     let guests = true;
+    /** 見本のまま、人数やお酒などを自分の会に合わせはじめた。 */
+    let touched = false;
+    /** 幹事を、自分で決めた。 */
+    let orgOwn = false;
     let message = '';
 
-    const plain = (): Row => ({ id: nextId++, name: '', ghost: '', drank: false, share: 'normal' });
+    const plain = (): Row => ({ id: nextId++, name: '', ghost: '', drank: false, share: 'normal', paid: 0 });
     const invite = () => {
-      rows = EXAMPLE.people.map((p) => ({ ...p, id: nextId++, name: '', ghost: p.name }));
+      rows = EXAMPLE.people.map((p) => ({ ...p, id: nextId++, name: '', ghost: p.name, paid: 0 }));
       organizerId = rows[EXAMPLE.organizer]?.id ?? -1;
       guests = true;
     };
     /** 見本の人たちを、同じ人数の、まだ何も入れていない人たちに替える。 */
     const farewell = () => {
-      if (!guests) return false;
+      if (!guests) return;
       guests = false;
-      organizerId = -1;
-      for (const r of rows) Object.assign(r, { ghost: '', drank: false, share: 'normal' });
-      return true;
+      if (!orgOwn) organizerId = -1;
+      // 自分で直した人は、そのまま残す。さわっていない人の「多め」やお酒は、見本のものなので残さない
+      for (const r of rows) Object.assign(r, r.own ? { ghost: '', paid: 0 } : { ghost: '', drank: false, share: 'normal', paid: 0 });
     };
     const untouched = () => rows.length === EXAMPLE.people.length && organizerId < 0 && rows.every((r) => !r.name.trim() && !r.drank && r.share === 'normal');
 
@@ -139,9 +162,44 @@ const people = EXAMPLE.people
       });
     };
 
+    const keep = () => {
+      try {
+        if (guests && !touched) localStorage.removeItem(KEY);
+        else localStorage.setItem(KEY, JSON.stringify({ guests, orgOwn, total: totalEl.value, drinks: drinksEl.value, unit, org: rows.findIndex((r) => r.id === organizerId), rows: rows.map(({ name, ghost, drank, share, paid, own }) => ({ name, ghost, drank, share, paid, own })) }));
+      } catch {
+        /* 残せない設定でも使える */
+      }
+    };
+    const recall = (): boolean => {
+      try {
+        const s = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+        if (!s || !Array.isArray(s.rows) || s.rows.length < 1 || s.rows.length > MAX_PEOPLE) return false;
+        rows = s.rows.map((r: Partial<Row>) => ({
+          ...plain(),
+          name: String(r.name ?? '').slice(0, 20),
+          ghost: String(r.ghost ?? '').slice(0, 20),
+          own: r.own === true,
+          drank: r.drank === true,
+          share: r.share === 'more' || r.share === 'less' ? r.share : 'normal',
+          paid: Number.isInteger(r.paid) ? r.paid! : 0,
+        }));
+        organizerId = rows[s.org]?.id ?? -1;
+        totalEl.value = String(s.total ?? '');
+        drinksEl.value = String(s.drinks ?? '');
+        if ((UNITS as readonly number[]).includes(s.unit)) unit = s.unit;
+        guests = s.guests === true;
+        touched = guests;
+        orgOwn = s.orgOwn === true;
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
     const build = () => {
+      const res = work();
       peopleEl.innerHTML = rows
-        .map((r, i) => rowHtml(r, i, { organizer: r.id === organizerId, open: r.id === openId, alone: rows.length <= 1 }))
+        .map((r, i) => seatHtml(r, i, { line: typeof res === 'string' ? undefined : res.lines[i], organizer: r.id === organizerId, open: r.id === openId }))
         .join('');
       q('[data-count]').textContent = `${rows.length}人`;
       q<HTMLButtonElement>('[data-less]').disabled = rows.length <= 1;
@@ -153,41 +211,60 @@ const people = EXAMPLE.people
       const bad = typeof res === 'string';
       const noTotal = totalEl.value.trim() === '';
       whose.hidden = !noTotal;
-      whose.textContent = guests ? `見本の${rows.length}人なら、` : '合計は、まだ見本です。';
+      whose.textContent = guests ? (touched ? '金額と名前は、まだ見本です。合計を入れてください。' : `見本の${rows.length}人です。金額を入れると、自分たちの席になります。`) : '金額は、まだ見本です。合計を入れてください。';
       drinksEl.placeholder = noTotal ? EXAMPLE.drinks.toLocaleString('ja-JP') : 'なし';
-      // お酒の代金が空なのに「お酒」の印がある: 計算は止めずに、黙って無視しないで知らせる。
+      // お酒の代金が空なのに「お酒」の人がいる: 計算は止めずに、黙って無視しないで知らせる。
       const unused = !bad && !res.drinkSplit && toInt(drinksEl.value) === 0 && !noTotal && rows.some((r) => r.drank);
-      errorEl.hidden = !bad && !unused;
-      errorEl.textContent = bad ? res : unused ? 'お酒の代金も入れると、飲んだ人だけで分けます。' : '';
+      const nobody = !bad && toInt(drinksEl.value) > 0 && !rows.some((r) => r.drank);
+      errorEl.hidden = !bad && !unused && !nobody;
+      errorEl.textContent = bad ? res : unused ? 'お酒の代金も入れると、飲んだ人だけで分けます。' : nobody ? 'お酒を飲んだ人の、お茶を押してください。' : '';
+      let got = 0;
       rows.forEach((r, i) => {
         const li = peopleEl.querySelector<HTMLElement>(`[data-id="${r.id}"]`)!;
         const line = bad ? undefined : res.lines[i];
-        const put = (sel: string, text: string) => (li.querySelector(sel)!.textContent = text);
-        put('[data-name]', nameOf(r, i));
-        put('[data-marks]', marksOf(r, line, r.id === organizerId));
-        put('[data-amount]', line ? yen(line.amount) : '—');
-        put('[data-reason]', line?.reason ?? '');
-        li.querySelector('[data-open]')!.setAttribute('aria-expanded', String(r.id === openId));
-        li.querySelector<HTMLElement>('.wk-edit')!.hidden = r.id !== openId;
-        for (const inp of li.querySelectorAll<HTMLInputElement>('input')) {
-          const f = inp.dataset.f;
-          if (f === 'drank') inp.checked = r.drank;
-          else if (f === 'org') inp.checked = r.id === organizerId;
-          else if (f === 'share') inp.checked = r.share === inp.value;
-          else inp.placeholder = nameOf({ ...r, name: '' }, i);
-        }
+        const done = settled(r, line);
+        if (done) got += r.paid;
+        const name = nameOf(r, i);
+        const what = line ? yen(line.amount) : '—';
+        li.classList.toggle('is-paid', done);
+        li.querySelector('[data-name]')!.textContent = name;
+        li.querySelector('[data-marks]')!.textContent = marksOf(r, line, r.id === organizerId);
+        li.querySelector('[data-amount]')!.textContent = what;
+        li.querySelector('[data-cash]')!.innerHTML = line ? cashArt(line.amount) : '';
+        const pay = li.querySelector<HTMLButtonElement>('[data-pay]')!;
+        pay.disabled = !line || line.amount === 0;
+        pay.setAttribute('aria-pressed', String(done));
+        pay.setAttribute('aria-label', `${name}の${what}を受けとった`);
+        const who = li.querySelector('[data-open]')!;
+        who.setAttribute('aria-expanded', String(r.id === openId));
+        who.setAttribute('aria-label', `${name}の名前や多め・少なめを直す`);
+        li.querySelector<HTMLInputElement>('[data-drank]')!.checked = r.drank;
       });
-      okEl.hidden = bad;
-      chatEl.hidden = bad;
-      message = bad ? '' : chatMessage(res, rows);
+      const at = rows.findIndex((r) => r.id === openId);
+      editEl.hidden = at < 0;
+      if (at >= 0) {
+        const r = rows[at]!;
+        if (document.activeElement !== nameEl) nameEl.value = r.name;
+        nameEl.placeholder = `名前（${nameOf({ ...r, name: '' }, at)}）`;
+        for (const inp of editEl.querySelectorAll<HTMLInputElement>('[data-f="share"]')) inp.checked = inp.value === r.share;
+        orgEl.checked = r.id === organizerId;
+        q<HTMLInputElement>('[data-f="drank"]').checked = r.drank;
+        q<HTMLButtonElement>('[data-remove]').disabled = rows.length <= 1;
+        q('[data-reason]').textContent = bad ? '' : `${yen(res.lines[at]!.amount)}: ${res.lines[at]!.reason}`;
+      }
+      const left = bad ? [] : rows.flatMap((r, i) => (settled(r, res.lines[i]) ? [] : [`${nameOf(r, i)}\u00a0${yen(res.lines[i]!.amount)}`]));
+      heapEl.innerHTML = got ? cashArt(got) : '';
+      gotEl.textContent = bad ? '' : !got ? 'お金を押すと、受けとった印' : left.length > 2 ? `${yen(got)}集まった。あと${left.length}人` : left.length ? `まだの人: ${left.join('、')}` : `全員ぶん、${yen(got)}ちょうど`;
+      copyBtn.disabled = bad;
+      message = bad ? '' : chatMessage(res, rows, rows.map((r, i) => settled(r, res.lines[i])));
       msgEl.textContent = message;
-      if (!bad) okEl.querySelector('b')!.textContent = yen(res.total);
+      keep();
     };
 
     for (const el of [totalEl, drinksEl]) {
       el.addEventListener('input', () => {
         const none = totalEl.value.trim() === '' && drinksEl.value.trim() === '';
-        if (none && !guests && untouched()) {
+        if (none && !guests && !touched && untouched()) {
           invite();
           build();
         } else if (!none) farewell();
@@ -195,9 +272,60 @@ const people = EXAMPLE.people
       });
     }
 
-    peopleEl.addEventListener('input', (e) => {
+    const open = (id: number) => {
+      openId = id;
+      render();
+      if (id < 0) return;
+      // 直している人の席が、下の紙にかくれないようにする
+      const seat = peopleEl.querySelector(`[data-id="${id}"]`)!.getBoundingClientRect();
+      const over = seat.bottom + 12 - editEl.getBoundingClientRect().top;
+      if (over > 0) window.scrollBy({ top: over, behavior: still ? 'auto' : 'smooth' });
+    };
+    /** お金が、席からお盆へ動く（もどすときは逆）。 */
+    const slide = (from: Element, to: Element, art: string) => {
+      if (still || !art) return;
+      const a = from.getBoundingClientRect();
+      const b = to.getBoundingClientRect();
+      const fly = document.createElement('div');
+      fly.className = 'wk-fly';
+      fly.innerHTML = art;
+      const home = root.getBoundingClientRect();
+      fly.style.left = `${a.left - home.left}px`;
+      fly.style.top = `${a.top - home.top}px`;
+      root.append(fly);
+      fly.animate([{ transform: 'none' }, { transform: `translate(${b.left - a.left}px, ${b.top - a.top}px)` }], { duration: 380, easing: 'cubic-bezier(.3,.7,.3,1)' }).onfinish = () => fly.remove();
+    };
+
+    peopleEl.addEventListener('change', (e) => {
       const inp = e.target as HTMLInputElement;
-      const r = rows.find((x) => x.id === Number(inp.closest<HTMLElement>('.wk-row')?.dataset.id));
+      const r = rows.find((x) => x.id === Number(inp.closest<HTMLElement>('.wk-seat')?.dataset.id));
+      if (!r) return;
+      r.drank = inp.checked;
+      r.own = touched = true;
+      render();
+    });
+    peopleEl.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      const li = t.closest<HTMLElement>('.wk-seat');
+      const r = rows.find((x) => x.id === Number(li?.dataset.id));
+      if (!li || !r) return;
+      if (t.closest('[data-open]')) return open(openId === r.id ? -1 : r.id);
+      if (!t.closest('[data-pay]')) return;
+      const res = work();
+      if (typeof res === 'string') return;
+      const line = res.lines[rows.indexOf(r)]!;
+      const spot = li.querySelector('[data-cash]')!;
+      const back = settled(r, line);
+      r.paid = back ? 0 : line.amount;
+      touched = true;
+      if (back) slide(heapEl, spot, cashArt(line.amount));
+      else slide(spot, heapEl, cashArt(line.amount));
+      render();
+    });
+
+    editEl.addEventListener('input', (e) => {
+      const inp = e.target as HTMLInputElement;
+      const r = rows.find((x) => x.id === openId);
       if (!r) return;
       if (inp.dataset.f === 'name') {
         farewell();
@@ -205,39 +333,36 @@ const people = EXAMPLE.people
       } else if (inp.dataset.f === 'drank') r.drank = inp.checked;
       else if (inp.dataset.f === 'org') organizerId = inp.checked ? r.id : -1;
       else if (inp.dataset.f === 'share') r.share = inp.value as Share;
+      if (inp.dataset.f === 'org') orgOwn = true;
+      else r.own = true;
+      touched = true;
       render();
     });
-    peopleEl.addEventListener('click', (e) => {
-      const t = e.target as HTMLElement;
-      const id = Number(t.closest<HTMLElement>('.wk-row')?.dataset.id);
-      if (t.closest('[data-open]')) {
-        openId = openId === id ? -1 : id;
-        render();
-      } else if (t.closest('[data-remove]') && rows.length > 1) {
-        farewell();
-        rows = rows.filter((r) => r.id !== id);
-        if (organizerId === id) organizerId = -1;
-        openId = -1;
-        build();
-        render();
-      }
+    nameEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.isComposing) nameEl.blur();
     });
+    q('[data-close]').addEventListener('click', () => open(-1));
+    document.addEventListener('keydown', (e) => e.key === 'Escape' && openId >= 0 && open(-1), { signal });
+    const drop = (r: Row | undefined) => {
+      if (!r || rows.length <= 1) return;
+      touched = true;
+      rows = rows.filter((x) => x !== r);
+      if (organizerId === r.id) organizerId = -1;
+      openId = -1;
+      build();
+      render();
+    };
+    q('[data-remove]').addEventListener('click', () => drop(rows.find((r) => r.id === openId)));
+    q('[data-less]').addEventListener('click', () => drop(rows.at(-1)));
     q('[data-add]').addEventListener('click', () => {
       if (rows.length >= MAX_PEOPLE) return;
-      farewell();
+      touched = true;
       rows.push(plain());
       build();
       render();
     });
-    q('[data-less]').addEventListener('click', () => {
-      if (rows.length <= 1) return;
-      farewell();
-      const gone = rows.pop()!;
-      if (organizerId === gone.id) organizerId = -1;
-      build();
-      render();
-    });
-    for (const r of root.querySelectorAll<HTMLInputElement>('input[name="wk-unit"]')) {
+    const unitEls = [...root.querySelectorAll<HTMLInputElement>('input[name="wk-unit"]')];
+    for (const r of unitEls) {
       r.addEventListener('change', () => {
         const u = Number(r.value);
         if ((UNITS as readonly number[]).includes(u)) unit = u as Unit;
@@ -255,14 +380,31 @@ const people = EXAMPLE.people
         window.prompt('この文をコピーしてください', message);
       }
       window.clearTimeout(copyTimer);
-      copyTimer = window.setTimeout(() => (copyBtn.textContent = 'この文をコピー'), 2000);
+      copyTimer = window.setTimeout(() => (copyBtn.textContent = 'トークに貼る文をコピー'), 2000);
     });
     signal.addEventListener('abort', () => window.clearTimeout(copyTimer));
 
-    invite();
-    // 読みこみなおしたときに、ブラウザが金額を残していることがある
-    if (totalEl.value.trim() || drinksEl.value.trim()) farewell();
-    unit = (Number(q<HTMLInputElement>('input[name="wk-unit"]:checked').value) || 100) as Unit;
+    document.querySelector('[data-reset]')?.addEventListener(
+      'click',
+      () => {
+        totalEl.value = drinksEl.value = '';
+        touched = orgOwn = false;
+        openId = -1;
+        invite();
+        build();
+        render();
+        root.scrollIntoView({ block: 'start' });
+      },
+      { signal },
+    );
+
+    if (!recall()) {
+      invite();
+      // 読みこみなおしたときに、ブラウザが金額を残していることがある
+      if (totalEl.value.trim() || drinksEl.value.trim()) farewell();
+      unit = (Number(unitEls.find((u) => u.checked)?.value) || 100) as Unit;
+    }
+    for (const u of unitEls) u.checked = Number(u.value) === unit;
     build();
     render();
   });

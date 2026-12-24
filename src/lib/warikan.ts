@@ -4,6 +4,9 @@ export type Share = 'more' | 'normal' | 'less';
 export type Unit = 1 | 10 | 100 | 500;
 
 export const UNITS: readonly Unit[] = [1, 10, 100, 500];
+/** 席・金額・受けとった印。このブラウザの中だけ（src/lib/site-storage.ts）。 */
+export const STORE_KEY = 'tool:warikan:table';
+
 export const MAX_PEOPLE = 20;
 export const MAX_TOTAL = 1_000_000_000;
 
@@ -157,14 +160,15 @@ export function calculate(input: Input): Result | string {
   return { lines, total, leftover, absorber, absorberRole, drinkSplit };
 }
 
-/** グループのトークに貼る文。 */
-export function chatMessage(result: Result, people: readonly Person[]): string {
+/** グループのトークに貼る文。paid は、もう受けとった人。 */
+export function chatMessage(result: Result, people: readonly Person[], paid: readonly boolean[] = []): string {
   const rows = result.lines.map((l, i) => {
     const p = people[i]!;
     const marks: string[] = [];
     if (result.drinkSplit && !p.drank) marks.push('お酒なし');
     if (p.share === 'more') marks.push('多め');
     if (p.share === 'less') marks.push('少なめ');
+    if (paid[i]) marks.push('受けとりました');
     return `${l.name} ${yen(l.amount)}${marks.length ? `（${marks.join('・')}）` : ''}`;
   });
   const out = [`割り勘です（合計 ${yen(result.total)}）`, ...rows];
@@ -174,6 +178,8 @@ export function chatMessage(result: Result, people: readonly Person[]): string {
       result.absorberRole === 'organizer' ? `幹事の${name}` : name;
     out.push(`端数の${yen(result.leftover)}は、${who}が持ちます`);
   }
+  const left = result.lines.filter((_, i) => !paid[i]);
+  if (paid.some(Boolean)) out.push(left.length ? `まだの人: ${left.map((l) => l.name).join('、')}` : '全員ぶん、受けとりました');
   return out.join('\n');
 }
 

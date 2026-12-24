@@ -5,10 +5,12 @@ const TONES = {
   wood: { top: '#f7bd84', left: '#e8954f', right: '#b8672c', line: '#7a3f17' },
   lit: { top: '#fff6bf', left: '#ffe500', right: '#e3c200', line: '#7a5f00' },
   mate: { top: '#fffbe6', left: '#fbe9ae', right: '#dfc67c', line: '#7a5f00' },
+  /** 横の影の線の上。前の影の線は mate */
+  cross: { top: '#e9fbff', left: '#b4e6f3', right: '#83bccb', line: '#1f5563' },
   glue: { top: '#ffffff', left: '#eee9df', right: '#cfc7b8', line: '#857b6b' },
 };
 const INK = '#1a1714';
-const ROOM = { dark: '#8f877b', wall: '#bdb5a7', light: '#f6efe0', floor: '#655a4d', floorFar: '#4e453b', disc: '#39322b', discRim: '#211d19', paper: '#fbf3e4', hole: '#fffbe0', holeRim: '#f2552c', mark: '#ffe500' };
+const ROOM = { dark: '#8f877b', wall: '#bdb5a7', light: '#f6efe0', floor: '#655a4d', floorFar: '#4e453b', disc: '#39322b', discRim: '#211d19', paper: '#fbf3e4', hole: '#fffbe0', holeRim: '#f2552c', mark: '#ffe500', side: '#6fd3ee' };
 /** どれだけ壁がななめに見えるか。左右の壁は、まん中の角へむかって上がる。 */
 const SLANT = 0.17;
 const SERIF = 'kage';
@@ -224,9 +226,9 @@ export function createView(canvas, biggest = 58) {
   }
 
   /** 「前」「横」の札。台のふちと、影の名前の横に、同じ形で出す。 */
-  function tag(x, y, word) {
+  function tag(x, y, word, ground = ROOM.paper) {
     const r = Math.max(9, Math.min(view.lay.wide ? 15 : 13, view.lay.s * 0.5));
-    g.fillStyle = ROOM.paper;
+    g.fillStyle = ground;
     g.beginPath();
     g.roundRect(x - r, y - r, r * 2, r * 2, r * 0.55);
     g.fill();
@@ -338,7 +340,7 @@ export function createView(canvas, biggest = 58) {
           } else g.arc(x + q / 2, y + q / 2, q * 0.24, 0, Math.PI * 2);
           g.stroke();
         } else {
-          g.strokeStyle = ROOM.mark;
+          g.strokeStyle = front || !state.rows ? ROOM.mark : ROOM.side;
           g.lineWidth = 3;
           g.strokeRect(x + 0.5, y + 0.5, q - 1, q - 1);
         }
@@ -364,6 +366,31 @@ export function createView(canvas, biggest = 58) {
     for (let i = 1; i < 4; i++) g.lineTo(p[i][0], p[i][1]);
     g.closePath();
   };
+
+  /** えらんだ木から、前と横へ1本ずつのびる線。この線の上に木が残っていれば、影はくずれない。 */
+  function row(i, axis) {
+    const color1 = axis ? ROOM.mark : ROOM.side;
+    const c = cellOf(block, i);
+    const at = (k) => (axis ? project(c.x + 0.5, k, c.z + 0.5) : project(k, c.y + 0.5, c.z + 0.5));
+    const [x0, y0] = at(-0.9);
+    const [x1, y1] = at((axis ? block.d : block.w) + 0.9);
+    for (const [color, width] of [[INK, 6], [color1, 3]]) {
+      g.strokeStyle = color;
+      g.lineWidth = width;
+      g.beginPath();
+      g.moveTo(x0, y0);
+      g.lineTo(x1, y1);
+      g.stroke();
+    }
+    // 手前の端に、どちらの影の線か
+    const [x, y] = y0 > y1 ? [x0, y0] : [x1, y1];
+    tag(x, y, axis ? '前' : '横', color1);
+  }
+  /** えらんだ木と、同じ線の上か（前の線なら mate、横の線なら cross の色）。 */
+  function inRow(i, c) {
+    const a = cellOf(block, i);
+    return c.z !== a.z ? null : c.x === a.x ? TONES.mate : c.y === a.y ? TONES.cross : null;
+  }
 
   /** state: { solid, holes, aim, time, still, names, sides, backed, mates, gone, glow, dark } */
   view.draw = (state) => {
@@ -393,7 +420,7 @@ export function createView(canvas, biggest = 58) {
     view.faces = [];
     g.lineJoin = 'round';
     for (const c of cubes) {
-      const tones = c.i >= 0 && (state.aim?.cell === c.i || state.glow?.has(c.i)) ? TONES.lit : state.mates?.has(c.i) ? TONES.mate : TONES.wood;
+      const tones = c.i >= 0 && (state.aim?.cell === c.i || state.glow?.has(c.i)) ? TONES.lit : (c.i >= 0 && state.rows && state.aim && inRow(state.aim.cell, c)) || (state.mates?.has(c.i) ? TONES.mate : TONES.wood);
       for (const f of seen) {
         const nx = c.x + f.n[0];
         const ny = c.y + f.n[1];
@@ -409,11 +436,12 @@ export function createView(canvas, biggest = 58) {
         if (c.i >= 0) view.faces.push({ i: c.i, n: f.n, pts });
       }
     }
-    // かくれている木も、ふちだけは見える。gone は、いまぬかれた所
-    for (const set of [state.mates, state.gone]) {
+    // かくれている木も、ふちだけは見える。gone は、いまぬかれた所。fall は、いっしょに落ちる木
+    for (const set of [state.mates, state.glow, state.gone, state.fall]) {
       if (!set) continue;
-      g.strokeStyle = set === state.gone ? '#fbf3e4' : ROOM.mark;
-      g.setLineDash(set === state.gone ? [4, 4] : []);
+      const dashed = set === state.gone || set === state.fall;
+      g.strokeStyle = dashed ? '#fbf3e4' : ROOM.mark;
+      g.setLineDash(dashed ? [4, 4] : []);
       g.lineWidth = 2;
       for (const i of set) {
         const c = cellOf(block, i);
@@ -424,6 +452,7 @@ export function createView(canvas, biggest = 58) {
       }
       g.setLineDash([]);
     }
+    if (state.rows && state.aim) for (const axis of [0, 1]) row(state.aim.cell, axis);
     if (state.aim?.glue !== undefined && state.aim.glue >= 0) {
       const c = cellOf(block, state.aim.glue);
       g.globalAlpha = 0.85;

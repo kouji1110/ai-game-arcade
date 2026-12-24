@@ -243,6 +243,8 @@ export interface Scene {
   walk?: Walk | null;
   /** 道の点を動かす */
   moving?: boolean;
+  /** 豆電球の明かり（ページの絵だけ。保存する画像には入れない） */
+  glow?: boolean;
 }
 
 export function viewBox(room: Room): string {
@@ -253,6 +255,9 @@ export function drawRoom(scene: Scene): string {
   const { room, layout, people } = scene;
   const font = Math.round(Math.min(27, Math.max(19, Math.max(room.w, room.h) * 0.058)));
   let out = tatami(room, scene.jo);
+  if (scene.glow) {
+    for (const k of [0.5, 0.37, 0.23]) out += `<ellipse cx="${n(room.w / 2)}" cy="${n(room.h / 2)}" rx="${n(room.w * k)}" ry="${n(room.h * k)}" fill="#ffd27a" opacity=".1"/>`;
+  }
   for (const f of room.furniture) {
     const r = furnitureRect(room, f);
     out += rect(r.x + 1, r.y + 1, r.w - 2, r.h - 2, 5, `${fill('wood', '#8a5f3c')} stroke="#3d2a1a" stroke-width="2"`);
@@ -298,12 +303,11 @@ export function drawRoom(scene: Scene): string {
     }
     labels += `<text x="${n(lx + bw + (wide - bw) / 2 - (count === null ? 0 : 3))}" y="${n(cy + fs * 0.36)}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#fff">${text}</text></g>`;
   });
-  out += labels;
-
+  // 道の点は名前の下に、番号と歩く人は名前の上に描く。
   const walk = scene.walk;
   if (walk && walk.points.length > 1) {
     const d = walk.points.map(([x, y], i) => `${i ? 'L' : 'M'}${n(x)} ${n(y)}`).join('');
-    out += `<g class="ft-walk" pointer-events="none"><path d="${d}" fill="none" stroke="#0f1014" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0 19"/><path d="${d}" fill="none" stroke="#ffe500" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0 19"/>`;
+    out += `<g class="ft-walk" pointer-events="none"><path d="${d}" fill="none" stroke="#0f1014" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0 19"/><path d="${d}" fill="none" stroke="#ffe500" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0 19"/></g>${labels}<g class="ft-walk" pointer-events="none">`;
     walk.at.forEach(([x, y], i) => {
       out += `<circle cx="${n(x)}" cy="${n(y)}" r="15" fill="#ffe500" stroke="#0f1014" stroke-width="3"/><text x="${n(x)}" y="${n(y + 7)}" text-anchor="middle" font-size="20" font-weight="800" fill="#0f1014">${i + 1}</text>`;
     });
@@ -313,6 +317,62 @@ export function drawRoom(scene: Scene): string {
       out += `<g><circle r="14" fill="#0f1014" stroke="#ffe500" stroke-width="5"/><animateMotion dur="${n(Math.max(2.4, length / 95))}s" repeatCount="indefinite" path="${d}"/></g>`;
     }
     out += '</g>';
+  } else out += labels;
+  return out;
+}
+
+/* ---- ページの絵だけの、入口の外の廊下とトイレの戸 ---- */
+
+/** 壁の内がわから、廊下の向こうの壁の外まで */
+const HALL = 86;
+const EDGE = 14;
+
+/** 廊下のぶん、入口の辺だけ広くした絵のはんい。 */
+export function houseViewBox(room: Room): string {
+  const side = room.door.side;
+  const pad = (s: typeof side) => (s === side ? HALL : EDGE);
+  return `${-pad('left')} ${-pad('top')} ${room.w + pad('left') + pad('right')} ${room.h + pad('top') + pad('bottom')}`;
+}
+
+/** 入口の外。廊下は絵の外まで続き、夜中の道は戸を出てトイレへ向かう。 */
+export function drawHall(room: Room, walk?: Walk | null): string {
+  const d = doorSpan(room);
+  const flat = d.side === 'top' || d.side === 'bottom';
+  // u は壁ぞい、v は壁から外へ。
+  const at = (u: number, v: number): [number, number] =>
+    d.side === 'bottom' ? [u, room.h + v] : d.side === 'top' ? [u, -v] : d.side === 'left' ? [-v, u] : [room.w + v, u];
+  const box = (u0: number, u1: number, v0: number, v1: number, rx: number, attrs: string) => {
+    const [ax, ay] = at(u0, v0);
+    const [bx, by] = at(u1, v1);
+    return rect(Math.min(ax, bx), Math.min(ay, by), Math.abs(bx - ax), Math.abs(by - ay), rx, attrs);
+  };
+  const length = flat ? room.w : room.h;
+  const mid = (d.a + d.b) / 2;
+  const dir = mid > length / 2 ? -1 : 1;
+  const goal = Math.min(length - 32, Math.max(32, mid + dir * 150));
+  let out = box(-3000, 3000, 0, 76, 0, 'fill="#55392a"');
+  for (const v of [30, 53]) out += box(-3000, 3000, v, v + 1.5, 0, 'fill="#3b261b"');
+  for (let u = -960, i = 0; u < 1600; u += 73, i++) {
+    const [from, to] = [[0, 30], [30, 53], [53, 76]][i % 3]!;
+    out += box(u, u + 1.5, from!, to!, 0, 'fill="#3b261b"');
   }
+  out += box(-3000, 3000, 76, HALL, 0, fill('wall', '#2f2d29'));
+  // トイレの戸と名前
+  out += box(goal - 30, goal + 30, 73, HALL + 2, 2, 'fill="#e8d6ae" stroke="#2a1c12" stroke-width="2"');
+  const [kx, ky] = at(goal + 20, 80);
+  out += `<circle cx="${n(kx)}" cy="${n(ky)}" r="3.5" fill="#2a1c12"/>`;
+  const sign = flat ? 57 : 41;
+  const end = at(goal, sign);
+  if (walk && walk.points.length) {
+    const last = walk.points[walk.points.length - 1]!;
+    // 戸の、トイレに近いほうの端から出て、廊下を「トイレ」の名前まで
+    const out0 = dir > 0 ? d.b - 10 : d.a + (d.b - d.a) * 0.3 + 8;
+    const path = [last, at(out0, 2), at(out0, sign - 12), at(out0 + dir * 12, sign), at(goal - dir * (flat ? 38 : 22), sign)]
+      .map(([x, y], i) => `${i ? 'L' : 'M'}${n(x)} ${n(y)}`)
+      .join('');
+    out += `<path d="${path}" fill="none" stroke="#ffe500" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0 17"/>`;
+  }
+  out += rect(end[0] - 31, end[1] - 13, 62, 26, 13, 'fill="#f4efe0"');
+  out += `<text x="${n(end[0])}" y="${n(end[1] + 6)}" text-anchor="middle" font-size="17" font-weight="800" fill="#1b140e">トイレ</text>`;
   return out;
 }

@@ -11,7 +11,7 @@ import {
   type Person,
   type Result,
 } from '../src/lib/warikan';
-import { marksOf, rowHtml } from '../src/scripts/warikan-bill';
+import { cash, marksOf, seatHtml, settled } from '../src/scripts/warikan-bill';
 
 const P = (name: string, drank = false, share: Person['share'] = 'normal'): Person => ({ name, drank, share });
 const make = (over: Partial<Input>): Input => ({
@@ -225,13 +225,12 @@ describe('chatMessage', () => {
 describe('the bill', () => {
   const page = readFileSync('src/pages/tools/warikan.astro', 'utf8');
   const r = ok(EXAMPLE);
-  const row = { ...EXAMPLE.people[0]!, id: 7, name: '', ghost: 'たろう' };
+  const row = { ...EXAMPLE.people[0]!, id: 7, name: '', ghost: 'たろう', paid: 0 };
 
   it('opens with the example worked out, and every field empty', () => {
-    const html = rowHtml(row, 0, { line: r.lines[0], organizer: true, open: false, alone: false });
+    const html = seatHtml(row, 0, { line: r.lines[0], organizer: true, open: false });
     expect(html).toContain('7,740円');
     expect(html).toContain('<b data-name>たろう</b>');
-    expect(html).toContain('placeholder="たろう" value=""'); // the name is a shadow in an empty field: nothing to clear
     for (const id of ['wk-total', 'wk-drinks']) expect(page.match(new RegExp(`<input id="${id}"[^]*?/>`))![0]).not.toMatch(/\bvalue=/);
   });
   it('says under a name only what is not as usual', () => {
@@ -239,9 +238,29 @@ describe('the bill', () => {
     expect(marksOf({ ...row, share: 'normal' }, r.lines[1], false)).toBe('');
   });
   it('shows a typed name as it was typed', () => {
-    const html = rowHtml({ ...row, name: '<b>"さとう"&' }, 0, { organizer: false, open: true, alone: true });
+    const html = seatHtml({ ...row, name: '<b>"さとう"&' }, 0, { organizer: false, open: true });
     expect(html).toContain('&lt;b&gt;&quot;さとう&quot;&amp;');
     expect(html).not.toContain('<b>"');
     expect(html).toContain('—');
+  });
+  it('lays out exactly the money that is owed', () => {
+    for (const n of [1, 40, 1999, 7740, 28_888]) expect(cash(n).reduce((a, b) => a + b, 0)).toBe(n);
+    expect(cash(7740)).toEqual([5000, 1000, 1000, 500, 100, 100, 10, 10, 10, 10]);
+  });
+  it('does not count somebody as done whose share has changed since they paid', () => {
+    const paid = { ...row, paid: 7740 };
+    expect(settled(paid, r.lines[0])).toBe(true);
+    expect(settled(row, r.lines[0])).toBe(false);
+    const now = { ...r.lines[0]!, amount: 8000 };
+    expect(settled(paid, now)).toBe(false);
+    expect(marksOf(paid, now, false)).toContain('前に7,740円受けとった');
+  });
+  it('tells the group who has paid', () => {
+    const text = chatMessage(r, EXAMPLE.people, [false, true, false, false]);
+    expect(text).toContain('はなこ 2,800円（お酒なし・受けとりました）');
+    expect(text).not.toContain('けん 5,900円（');
+    expect(text).toContain('まだの人: たろう、けん、ミキ');
+    expect(chatMessage(r, EXAMPLE.people)).not.toContain('まだの人');
+    expect(chatMessage(r, EXAMPLE.people, [true, true, true, true])).toContain('全員ぶん、受けとりました');
   });
 });

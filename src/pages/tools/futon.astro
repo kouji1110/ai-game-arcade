@@ -4,7 +4,7 @@ import NextPicks from '../../components/NextPicks.astro';
 import { TOOLS } from '../../lib/tools';
 import { toolsPath } from '../../lib/paths';
 import { FUTON, JO, MAT, defaultState, roomOf, solve, walk, type Kind } from '../../lib/futon';
-import { drawRoom, viewBox } from '../../scripts/futon-draw';
+import { drawHall, drawRoom, houseViewBox } from '../../scripts/futon-draw';
 
 const tool = TOOLS.find((t) => t.slug === 'futon')!;
 const base = import.meta.env.BASE_URL;
@@ -15,102 +15,107 @@ const room = roomOf(first);
 const solved = solve({ room, counts: first.counts, overlap: false });
 const layout = solved.layouts[0]!;
 const pick = Math.max(0, layout.cross.indexOf(Math.max(...layout.cross)));
-const picture = drawRoom({ room, jo: first.jo, layout, people: solved.people, head: 0, selected: pick, walk: walk(room, layout.slots, pick) });
+const firstWalk = walk(room, layout.slots, pick);
+const picture = drawHall(room, firstWalk) + drawRoom({ room, jo: first.jo, layout, people: solved.people, head: 0, selected: pick, walk: firstWalk, glow: true });
 const kinds: Kind[] = ['a', 'k', 'b'];
 ---
 
 <BaseLayout title={tool.title} description={tool.summary}>
-  <header class="tool-head ft-head">
-    <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
-    <h1><span class="nw">その部屋に</span><span class="nw">何人ねられる？</span></h1>
-  </header>
-
-  <div class="tool ft" data-futon>
-    <div class="ft-main">
-      <div class="ft-answer" aria-live="polite" data-answer>
-        <p class="tool-whose" data-example>見本の部屋なら、</p>
-        <p class="ft-headline" data-headline><span class="nw">4人</span><span class="nw">ねられます</span></p>
-        <p class="ft-sub" data-sub><span class="nw">6畳に、</span><span class="nw">おとな2・子ども2</span></p>
-        <ul class="ft-tips" data-tips></ul>
-        <p class="tool-mine" data-example><a href="#ft-people-title">自分の部屋に直す</a></p>
+  <div class="tool" data-futon>
+    <div class="ft">
+      <div class="ft-head">
+        <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
+        <h1><span class="nw">その部屋に</span><span class="nw">何人ねられる？</span></h1>
       </div>
 
-      <div class="ft-view">
-        <svg data-svg role="img" aria-label="部屋に布団をしいて、人がねているところを上から見た絵" viewBox={viewBox(room)} preserveAspectRatio="xMidYMid meet" set:html={picture} />
-      </div>
-
-      <div class="ft-bar">
-        <button type="button" class="ft-act" data-alt>別の置き方<small data-alt-n></small></button>
-        <button type="button" class="ft-act" data-head>頭の向き<small data-head-n>おまかせ</small></button>
-        <button type="button" class="ft-act" data-overlap aria-pressed="false">少し重ねる<small>10cmまで</small></button>
-      </div>
-
-      <section class="ft-night" aria-labelledby="ft-night-title">
-        <h2 id="ft-night-title"><span class="nw">夜中にトイレへ行くと、</span><span class="nw">だれをまたぐ？</span></h2>
-        <p class="ft-say" data-say aria-live="polite">人を押すと、入口までの道が出ます。</p>
-        <div class="ft-who" data-who></div>
-        <div class="ft-night-acts">
-          <button type="button" class="btn btn-hi" data-fewer>またぐ人をへらす</button>
-          <button type="button" class="btn btn-quiet" data-restless aria-pressed="false" hidden></button>
+      <div class="ft-stage" data-stage>
+        <svg data-svg role="img" aria-label="夜の部屋に布団をしいて、人がねているところを上から見た絵" viewBox={houseViewBox(room)} preserveAspectRatio="xMidYMid meet" set:html={picture} />
+        <button type="button" class="ft-bubble" data-bubble hidden></button>
+        <div class="ft-bar" role="group" aria-label="置き方を変える">
+          <button type="button" class="ft-act" data-alt><span>別の<br />置き方</span><small data-alt-n></small></button>
+          <button type="button" class="ft-act" data-head><span>頭の<br />向き</span><small data-head-n>おまかせ</small></button>
+          <button type="button" class="ft-act" data-overlap aria-pressed="false"><span>少し<br />重ねる</span><small>いまは、なし</small></button>
         </div>
-      </section>
-    </div>
+      </div>
 
-    <div class="ft-side">
-      <section class="pane ft-pane" aria-labelledby="ft-people-title">
-        <h2 id="ft-people-title">ねる人</h2>
-        {kinds.map((k) => (
-          <div class="ft-row" data-count={k}>
-            <p>{FUTON[k].name}<small>布団 {FUTON[k].w}×{FUTON[k].l}cm</small></p>
-            <button type="button" data-step="-1" aria-label={`${FUTON[k].name}を1人へらす`}>−</button>
-            <output>{first.counts[k]}</output>
-            <button type="button" data-step="1" aria-label={`${FUTON[k].name}を1人ふやす`}>＋</button>
+      <div class="ft-desk">
+        <div class="ft-answer" aria-live="polite" data-answer>
+          <div class="ft-example" data-example>
+            <p>見本の部屋なら、</p>
+            <button type="button" class="ft-mine" data-open="room">自分の部屋に直す</button>
           </div>
-        ))}
-      </section>
+          <p class="ft-headline" data-headline><span class="nw">4人</span><span class="nw">ねられます</span></p>
+          <p class="ft-sub" data-sub><span class="nw">6畳に、</span><span class="nw">おとな2・子ども2</span></p>
+          <ul class="ft-tips" data-tips></ul>
+        </div>
 
-      <section class="pane ft-pane" aria-labelledby="ft-room-title">
-        <h2 id="ft-room-title">部屋の広さ</h2>
-        <div class="ft-seg ft-jo" role="group" aria-label="畳の数">
-          {JO.map((jo) => <button type="button" data-jo={jo} aria-pressed={jo === first.jo}>{jo}畳</button>)}
-          <button type="button" data-jo="0" aria-pressed="false">長さで入れる</button>
+        <div class="ft-tabs" role="group" aria-label="入れる所">
+          <button type="button" data-tab="people" aria-pressed="true"><b>ねる人</b><span data-value="people">4人</span></button>
+          <button type="button" data-tab="room" aria-pressed="false"><b>部屋</b><span data-value="room">6畳</span></button>
+          <button type="button" data-tab="door" aria-pressed="false"><b><span class="nw">入口と</span><span class="nw">家具</span></b><span data-value="door">下の右</span></button>
+          <button type="button" data-tab="night" aria-pressed="false"><b>夜中</b><span data-value="night">またぐ人</span></button>
         </div>
-        <div class="ft-seg" role="group" aria-label="畳の大きさ" data-mats>
-          {Object.entries(MAT).map(([id, m]) => <button type="button" data-mat={id} aria-pressed={id === first.mat}>{m.name}</button>)}
-        </div>
-        <div data-custom hidden>
-          {(['w', 'h'] as const).map((key) => (
-            <div class="ft-row">
-              <label for={`ft-${key}`}>{key === 'w' ? 'よこ' : 'たて'}<small>cm</small></label>
-              <button type="button" data-size={key} data-step="-10" aria-label={`${key === 'w' ? 'よこ' : 'たて'}を10cm小さく`}>−</button>
-              <input id={`ft-${key}`} data-input={key} type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" value={room[key]} />
-              <button type="button" data-size={key} data-step="10" aria-label={`${key === 'w' ? 'よこ' : 'たて'}を10cm大きく`}>＋</button>
+
+        <section class="ft-pane" data-pane="people" aria-label="ねる人">
+          {kinds.map((k) => (
+            <div class="ft-row" data-count={k}>
+              <p>{FUTON[k].name}<small>布団 {FUTON[k].w}×{FUTON[k].l}cm</small></p>
+              <button type="button" data-step="-1" aria-label={`${FUTON[k].name}を1人へらす`}>−</button>
+              <output>{first.counts[k]}</output>
+              <button type="button" data-step="1" aria-label={`${FUTON[k].name}を1人ふやす`}>＋</button>
             </div>
           ))}
-        </div>
-        <p class="ft-dim" data-dim>よこ{room.w}cm × たて{room.h}cm</p>
-      </section>
+        </section>
 
-      <section class="pane ft-pane" aria-labelledby="ft-door-title">
-        <h2 id="ft-door-title">入口（ふすま）</h2>
-        <p class="ft-label">絵のどの辺？</p>
-        <div class="ft-seg ft-four" role="group" aria-label="入口の辺" data-door-side></div>
-        <div class="ft-seg" role="group" aria-label="入口の位置" data-door-spot></div>
-      </section>
+        <section class="ft-pane" data-pane="room" aria-label="部屋の広さ" hidden>
+          <div class="ft-seg ft-jo" role="group" aria-label="畳の数">
+            {JO.map((jo) => <button type="button" data-jo={jo} aria-pressed={jo === first.jo}>{jo}畳</button>)}
+            <button type="button" data-jo="0" aria-pressed="false">長さで入れる</button>
+          </div>
+          <div class="ft-seg" role="group" aria-label="畳の大きさ" data-mats>
+            {Object.entries(MAT).map(([id, m]) => <button type="button" data-mat={id} aria-pressed={id === first.mat}>{m.name}</button>)}
+          </div>
+          <div data-custom hidden>
+            {(['w', 'h'] as const).map((key) => (
+              <div class="ft-row">
+                <label for={`ft-${key}`}>{key === 'w' ? 'よこ' : 'たて'}<small>cm</small></label>
+                <button type="button" data-size={key} data-step="-10" aria-label={`${key === 'w' ? 'よこ' : 'たて'}を10cm小さく`}>−</button>
+                <input id={`ft-${key}`} data-input={key} type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" value={room[key]} />
+                <button type="button" data-size={key} data-step="10" aria-label={`${key === 'w' ? 'よこ' : 'たて'}を10cm大きく`}>＋</button>
+              </div>
+            ))}
+          </div>
+          <p class="ft-dim" data-dim>よこ{room.w}cm × たて{room.h}cm</p>
+        </section>
 
-      <section class="pane ft-pane" aria-labelledby="ft-furn-title">
-        <h2 id="ft-furn-title">よけるもの<small>たんす、テレビ台など</small></h2>
-        <div data-furniture></div>
-        <button type="button" class="ft-add" data-add>＋ 家具を足す</button>
-      </section>
+        <section class="ft-pane" data-pane="door" aria-label="入口と家具" hidden>
+          <p class="ft-label">入口（ふすま）は、絵のどの辺？</p>
+          <div class="ft-seg ft-four" role="group" aria-label="入口の辺" data-door-side></div>
+          <p class="ft-label">その辺の、どこ？</p>
+          <div class="ft-seg" role="group" aria-label="入口の位置" data-door-spot></div>
+          <p class="ft-label">よけるもの（たんす、テレビ台など）</p>
+          <div data-furniture></div>
+          <button type="button" class="ft-add" data-add>＋ 家具を足す</button>
+        </section>
 
-      <div class="ft-send">
-        <button type="button" class="btn" data-save>置き方の画像を保存</button>
-        <button type="button" class="btn btn-quiet" data-send>このページを送る</button>
-        <p class="tool-note" role="status" data-sent></p>
-        <p class="tool-note">布団の大きさはメーカーでちがいます。</p>
+        <section class="ft-pane" data-pane="night" aria-label="夜中にトイレへ行くと、だれをまたぐ？" hidden>
+          <h2><span class="nw">夜中にトイレへ行くと、</span><span class="nw">だれをまたぐ？</span></h2>
+          <p class="ft-say" data-say>人を押すと、入口までの道が出ます。</p>
+          <div class="ft-who" data-who></div>
+          <div class="ft-night-acts">
+            <button type="button" class="ft-wide ft-go" data-fewer>またぐ人をへらす</button>
+            <button type="button" class="ft-wide" data-restless aria-pressed="false" hidden></button>
+          </div>
+        </section>
       </div>
     </div>
+
+    <section class="ft-after">
+      <button type="button" class="btn" data-save>置き方の画像を保存</button>
+      <button type="button" class="btn btn-quiet" data-send>このページを送る</button>
+      <p class="tool-note" role="status" data-sent></p>
+      <p class="tool-note">布団の大きさはメーカーでちがいます。</p>
+    </section>
   </div>
 
   <NextPicks current="tool:futon" intro />
@@ -145,7 +150,7 @@ const kinds: Kind[] = ['a', 'k', 'b'];
     type Spot,
     type State,
   } from '../../lib/futon';
-  import { drawRoom, viewBox } from '../../scripts/futon-draw';
+  import { drawHall, drawRoom, houseViewBox, viewBox } from '../../scripts/futon-draw';
 
   onPage('tool-futon', (signal) => {
     const root = document.querySelector<HTMLElement>('[data-futon]');
@@ -191,17 +196,26 @@ const kinds: Kind[] = ['a', 'k', 'b'];
     const left = () => names({ a: state.counts.a - solved.counts.a, k: state.counts.k - solved.counts.k, b: state.counts.b - solved.counts.b });
     const roomName = () => (state.jo ? `${state.jo}畳` : 'この部屋');
 
-    const picture = () =>
-      drawRoom({
-        room: roomOf(state),
-        jo: state.jo,
-        layout: layout(),
-        people: solved.people,
-        head: state.head,
-        selected: picked,
-        walk: layout() && picked >= 0 ? walk(roomOf(state), layout()!.slots, picked) : null,
-        moving: !still,
-      });
+    const picture = () => {
+      const room = roomOf(state);
+      const way = layout() && picked >= 0 ? walk(room, layout()!.slots, picked) : null;
+      return (
+        drawHall(room, way) +
+        drawRoom({ room, jo: state.jo, layout: layout(), people: solved.people, head: state.head, selected: picked, walk: way, moving: !still, glow: true })
+      );
+    };
+
+    const open = (tab: string) => {
+      for (const b of all<HTMLElement>('[data-tab]')) b.setAttribute('aria-pressed', String(b.dataset.tab === tab));
+      for (const pane of all<HTMLElement>('[data-pane]')) pane.hidden = pane.dataset.pane !== tab;
+    };
+    const value = (key: string, text: string) => (q(`[data-value="${key}"]`).textContent = text);
+    /** 絵の上の吹き出し。押すと「夜中」が開く。 */
+    const bubble = (text: string) => {
+      const b = q<HTMLButtonElement>('[data-bubble]');
+      b.hidden = !text;
+      b.textContent = text;
+    };
 
     const night = () => {
       const l = layout();
@@ -216,8 +230,9 @@ const kinds: Kind[] = ['a', 'k', 'b'];
           b.type = 'button';
           b.dataset.pick = String(i);
           b.setAttribute('aria-pressed', String(i === picked));
-          b.append(el('span', '', p.name), el('b', '', `${l.cross[i]}人`));
-          if (p.id === state.restless) b.append(el('small', '', 'よく起きる'));
+          b.append(el('span', '', p.id === state.restless ? `${p.name}（よく起きる）` : p.name));
+          const over = walk(roomOf(state), l.slots, i)?.over.map((k) => solved.people[k]!.name);
+          b.append(el('small', '', !over ? '出られない' : over.length ? `${over.join('・')}をまたぐ` : 'だれもまたがない'));
           return [b];
         }),
       );
@@ -226,16 +241,28 @@ const kinds: Kind[] = ['a', 'k', 'b'];
       if (person && l) {
         const way = walk(roomOf(state), l.slots, picked);
         const names = (way?.over ?? []).map((i) => solved.people[i]!.name);
+        bubble(
+          note ||
+            (!way
+              ? `${person.name}は、出られません`
+              : names.length
+                ? `${person.name}は、トイレまでに${names.length}人またぎます`
+                : `${person.name}は、だれもまたぎません`),
+        );
         if (!way) chunks(say, `${person.name}は、`, '家具にふさがれて', '出られません。');
         else if (!names.length) chunks(say, `${person.name}は、`, 'だれも', 'またがずに', '行けます。');
         else {
           const baby = way.over.some((i) => l.slots[i]!.kind === 'b');
-          chunks(say, `${person.name}は、`, `${names.length}人`, 'またぎます', `（${names.join('・')}）`, ...(baby ? ['赤ちゃんを', 'またぐので', '気をつけて。'] : []));
+          chunks(say, `${person.name}は、`, `${names.length}人`, 'またぎます。', ...(baby ? ['赤ちゃんを', 'またぐので', '気をつけて。'] : []));
         }
         const on = state.restless === person.id;
         restless.setAttribute('aria-pressed', String(on));
         restless.textContent = on ? `${person.name}は、よく起きる人 ✓` : `${person.name}を「よく起きる人」にする`;
-      } else chunks(say, 'だれも', 'ねていません。');
+      } else {
+        chunks(say, 'だれも', 'ねていません。');
+        bubble('');
+      }
+      value('night', l ? `のべ${l.total}人` : '−');
       const done = !l || l.total <= solved.least;
       button.disabled = done && !fewer;
       button.textContent = done ? (fewer ? 'ふつうの並べ方にもどす' : 'これがいちばん少ない置き方') : 'またぐ人をへらす';
@@ -249,7 +276,7 @@ const kinds: Kind[] = ['a', 'k', 'b'];
     const render = () => {
       const room = roomOf(state);
       const l = layout();
-      svg.setAttribute('viewBox', viewBox(room));
+      svg.setAttribute('viewBox', houseViewBox(room));
       svg.innerHTML = picture();
       const seats = total(solved.counts);
       const want = total(state.counts);
@@ -265,11 +292,15 @@ const kinds: Kind[] = ['a', 'k', 'b'];
       else chunks(q('[data-sub]'), '下の「ねる人」で', '足してください');
       if (want && doorBlocked(room)) chunks(q('[data-sub]'), '入口が', '家具で', 'ふさがれています');
       q('[data-tips]').replaceChildren();
+      value('people', `${want}人`);
+      value('room', state.jo ? `${state.jo}畳` : `${room.w}×${room.h}`);
+      value('door', state.furniture.length ? `家具${state.furniture.length}つ` : `入口は${SIDE_NAME[room.door.side]}`);
 
       q('[data-alt-n]').textContent = solved.layouts.length > 1 ? `${(alt % solved.layouts.length) + 1}/${solved.layouts.length}` : 'ほかになし';
       q<HTMLButtonElement>('[data-alt]').disabled = solved.layouts.length < 2;
       q('[data-head-n]').textContent = ['おまかせ', 'ぎゃく向き', '左・上へ', '右・下へ'][state.head]!;
       q('[data-overlap]').setAttribute('aria-pressed', String(state.overlap));
+      q('[data-overlap] small').textContent = state.overlap ? '10cmまで' : 'いまは、なし';
       night();
       if (!l) q('[data-who]').replaceChildren();
 
@@ -279,7 +310,17 @@ const kinds: Kind[] = ['a', 'k', 'b'];
         if (!want) return;
         if (seats < want) {
           q('[data-tips]').replaceChildren(
-            ...tips({ room, counts: state.counts, overlap: state.overlap }).map((t) => el('li', '', t)),
+            ...tips({ room, counts: state.counts, overlap: state.overlap }).map((t) => {
+              const li = el('li', '', t);
+              // その場で試せるものは、押せるようにする
+              if (t.includes('重ねれば')) {
+                const b = el('button', 'ft-try', '重ねてみる');
+                b.type = 'button';
+                b.addEventListener('click', () => q<HTMLButtonElement>('[data-overlap]').click());
+                li.append(b);
+              }
+              return li;
+            }),
           );
         } else if (want < MOST && !doorBlocked(room)) {
           const c = state.counts;
@@ -415,6 +456,11 @@ const kinds: Kind[] = ['a', 'k', 'b'];
         night();
         return;
       }
+      const tab = target.closest<HTMLElement>('[data-tab], [data-open], [data-bubble]');
+      if (tab) {
+        open(tab.dataset.tab ?? tab.dataset.open ?? 'night');
+        return;
+      }
       const jo = target.closest<HTMLElement>('[data-jo]');
       if (jo) {
         const value = Number(jo.dataset.jo) as Jo | 0;
@@ -483,7 +529,7 @@ const kinds: Kind[] = ['a', 'k', 'b'];
         note = `置き方と寝る場所を変えました：${before}人 → ${after}人`;
         night();
       }
-      q('.ft-view').scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
+      q('[data-stage]').scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
     });
     q('[data-restless]').addEventListener('click', () => {
       const person = solved.people[picked];

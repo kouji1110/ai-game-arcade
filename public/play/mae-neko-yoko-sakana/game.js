@@ -145,7 +145,7 @@ function duel(foe) {
   match.stop();
   screen = 'match';
   // 部長に勝ったあとは、大きい木で
-  match.start(foe?.who === 'bucho' && beaten.has('bucho') ? { ...foe, small: false } : foe);
+  match.start(foe?.who === 'bucho' && beaten.has('bucho') ? { ...foe, small: false } : foe, beaten.has('ko'));
   setWork(match.work);
   solid = match.solid;
   $('name').textContent = foe ? `${foe.name}とぬきっこ` : 'ふたりでぬきっこ';
@@ -712,7 +712,7 @@ $('sound').addEventListener('click', () => {
 
 /* ---------- 動かす ---------- */
 function drawNow() {
-  view.draw({ solid, holes: open, aim, time, still: calm.matches, sides: screen !== 'title', names: nameOf, ...(duelling() ? { backed: match.backed, mates: match.mates, gone: match.gone, glow: match.glow, dark: match.dark } : null) });
+  view.draw({ solid, holes: open ?? (duelling() ? match.risk : null), aim, time, still: calm.matches, sides: screen !== 'title', names: nameOf, ...(duelling() ? { rows: !match.over, fall: match.fall, backed: match.backed, mates: match.mates, gone: match.gone, glow: match.glow, dark: match.dark } : null) });
 }
 let last = 0;
 let hold = 1.8;

@@ -47,7 +47,13 @@ function deal() {
 }
 
 /* ---- 画面 ---- */
-const card = (k, extra = '', tag = 'span') => `<${tag} class="card ${CARDS[k].kind} ${extra}" data-k="${k}"><b>${face(k)}</b><i>${CARDS[k].n}</i></${tag}>`;
+const card = (k, extra = '', tag = 'span') => `<${tag} class="card ${CARDS[k].kind} ${extra}" data-k="${k}"><b>${face(k)}</b><i>${num(k)}</i></${tag}>`;
+/** 相手の用事に＋いくつ、自分の用事から−いくつ、いくつまで止めるか。2とおりある数は、そのまま。 */
+function num(k) {
+  const { kind, n } = CARDS[k];
+  if (!/^\d+$/.test(n)) return n;
+  return kind === 'push' ? `<sub>＋</sub>${n}` : kind === 'clear' ? `<sub>−</sub>${n}` : kind === 'guard' ? `${n}<sub>まで</sub>` : n;
+}
 const face = (k) => CARDS[k].name.replace('|', '<wbr>');
 const KIND = { push: '押す', guard: 'ことわる', clear: 'へらす', odd: 'そのほか' };
 const signed = (n) => (n > 0 ? `＋${n}` : n < 0 ? `−${-n}` : '±0');
@@ -73,7 +79,8 @@ function draw() {
   $('youNext').textContent = next ? `→ ${next.you.pile}` : '';
   for (const [id, w, p] of [['foeName', 'きのう', S.foe], ['youName', 'きょう', S.you]]) {
     const c = live && carry(p);
-    $(id).textContent = c ? `${w}・${c}` : old && w === 'きのう' ? `${old}日めの自分` : `${w}の自分`;
+    $(id).textContent = c ? `${w}・${c}` : old && w === 'きのう' ? `${old}日めの自分の用事` : `${w}の自分の用事`;
+    $('goal').hidden = S.day > 2;
     $(id).classList.toggle('carry', !!c);
   }
   $('board').innerHTML = TIMES.map((t, i) => {
@@ -84,14 +91,14 @@ function draw() {
     return `<li class="${now ? 'now' : i < S.turn ? 'past' : 'yet'}"${now ? ' aria-current="step"' : ''}>
       <div class="cell foe">${S.plan[i].map((k) => card(k, '', 'button')).join('') || '<em>何もしない</em>'}</div>
       <div class="time"><b>${t}</b>${mark}</div>
-      <div class="cell you">${mine.map((k, j) => card(k, now ? 'mine' : '', 'button').replace('data-k', `${now ? `data-out="${j}" ` : ''}data-k`)).join('')}${now ? '<u></u>'.repeat(MOST - mine.length) : h && !mine.length ? '<em>何もしない</em>' : ''}</div></li>`;
+      <div class="cell you">${mine.map((k, j) => card(k, now ? 'mine' : '', 'button').replace('data-k', `${now ? `data-out="${j}" ` : ''}data-k`)).join('')}${now ? '<sub></sub>'.repeat(MOST - mine.length) : h && !mine.length ? '<em>何もしない</em>' : ''}</div></li>`;
   }).join('');
   $('hand').style.setProperty('--many', S.hand.length || 1);
   $('hand').classList.toggle('five', S.hand.length > 4);
-  $('hand').innerHTML = live ? S.hand.map((k, i) => `<button class="card big ${CARDS[k].kind}${put.includes(i) ? ' out' : ''}" data-i="${i}" data-k="${k}" aria-pressed="${put.includes(i)}"><b>${face(k)}</b><i>${CARDS[k].n}</i><span>${CARDS[k].say}</span></button>`).join('') : '';
+  $('hand').innerHTML = live ? S.hand.map((k, i) => `<button class="card big ${CARDS[k].kind}${put.includes(i) ? ' out' : ''}" data-i="${i}" data-k="${k}" aria-pressed="${put.includes(i)}"><b>${face(k)}</b><i>${num(k)}</i><span>${CARDS[k].say}</span></button>`).join('') : '';
   $('rest').textContent = `これから来る ${S.pile.length}枚`;
   const left = (MOST - put.length) * IDLE;
-  if (live) $('end').innerHTML = `${put.length ? LINES.go(TIMES[S.turn]) : LINES.none}${left ? `<small>あしたの朝に＋${left}</small>` : ''}`;
+  if (live) $('end').innerHTML = `${put.length ? LINES.go(TIMES[S.turn]) : LINES.none}${left ? `<small>次の日の朝に＋${left}</small>` : ''}`;
   teach();
 }
 /** 前の時間から残っているもの */
@@ -201,7 +208,7 @@ function result() {
   const way = S.won ? null : couldWin();
   const words = S.won
     ? `<p class="diary">${diary(S.day)}</p><p>${S.day === LAST_DAY ? `10日で押しつけた用事は${S.sent}、押しつけられた用事は${S.got}。どちらも自分です。` : S.margin >= 8 ? `差は${n}。勝ちすぎた。いまの出し方が、そっくり、あしたの相手。` : S.margin <= 3 ? `たった${tsu(n)}の差。いまの出し方が、そっくり、あしたの相手。` : 'いま出したカードが、あしたの相手。出す順番も同じ。'}${S.idle ? `出さなかった${S.idle}枚ぶん、あしたの朝に用事が${S.idle * IDLE}。` : ''}</p>`
-    : `<p>${n ? `あと${tsu(n + 1)}少なければ勝てた。` : '同じ数なら、きのうの自分の勝ち。'}相手は、もう一度まったく同じことをする。</p><p>負けられるのは、あと${S.lives - 1 > 0 ? `${S.lives - 1}回` : '0回。次で負けると終わり'}。</p>${way ? `<p class="cap">この手札でも、${way.you.pile}対${way.foe.pile}で勝てた</p>${strip(way.all)}<p class="tip" id="tip"></p>` : ''}`;
+    : `<p>${n ? `あと${tsu(n + 1)}少なければ勝てた。` : '同じ数なら、きのうの自分の勝ち。'}相手は、もう一度まったく同じことをする。</p><p>負けられるのは、あと${S.lives - 1 > 0 ? `${S.lives - 1}回` : '0回。次で負けると終わり'}。</p>${way ? `<p class="cap">こう出せば、${way.you.pile}対${way.foe.pile}で勝てた。次は、ちがう手札が来る</p>${strip(way.all)}<p class="tip" id="tip"></p>` : ''}`;
   panel(`<h2 tabindex="-1">${S.won ? (S.day === LAST_DAY ? '年が明けた' : 'きょうの勝ち') : 'きのうの勝ち'}</h2>${words}
     ${S.won && S.day < LAST_DAY - 1 && S.day > 1 && S.won9.day === S.day ? '<p>これまでで、いちばん大きい勝ち。大みそかには、この日の自分がもう一度来る。</p>' : ''}<div class="row">${S.won && S.day === LAST_DAY ? '<button class="btn" data-act="new">1日めから</button><button class="btn main" data-act="swap">正月も続ける</button>' : '<button class="btn main" data-act="swap">カードを1枚もらう</button>'}</div>`, !!way);
   tell(S.won ? 'きょうの勝ち' : 'きのうの勝ち');
@@ -211,13 +218,13 @@ function swap() {
   keep();
   const foe = S.won ? nextFoe() : S.plan;
   panel(`<h2 tabindex="-1">1枚もらう</h2>${S.won ? `<p>差が${S.margin}なので、${S.offer.length}枚からえらべる。${S.offer.length < 4 ? `差が${S.margin < 5 ? 5 : 10}なら、${S.offer.length + 1}枚。` : ''}</p>` : ''}
-    <div class="gift">${S.offer.map((k) => `<button class="card big ${CARDS[k].kind}" data-take="${k}"><b>${face(k)}</b><i>${CARDS[k].n}</i><span>${CARDS[k].say}</span></button>`).join('')}</div>
+    <div class="gift">${S.offer.map((k) => `<button class="card big ${CARDS[k].kind}" data-take="${k}"><b>${face(k)}</b><i>${num(k)}</i><span>${CARDS[k].say}</span></button>`).join('')}</div>
     <p class="cap">${ahd()}</p>${strip(foe)}<p class="tip" id="tip"></p>
     <div class="row"><button class="btn" data-act="skip">もらわない</button></div>`, true);
 }
 /** 大みそかだけは、きのうではなく、いちばん大きく勝った日の自分が来る */
 const nextFoe = () => (S.day + 1 === LAST_DAY ? S.won9.plan : S.mine);
-const ahd = () => (S.won ? `${S.day + 1 === LAST_DAY ? `大みそかの相手は、差が${S.won9.margin}だった${S.won9.day}日めの自分` : 'あしたの相手'}。朝の用事は${morning(S.day + 1) + tomorrow()}から` : `もう一度、この相手。朝の用事は${S.owed + morning(S.day)}から`);
+const ahd = () => (S.won ? `${S.day + 1 === LAST_DAY ? `大みそかの相手は、差が${S.won9.margin}だった${S.won9.day}日めの自分` : 'あしたの相手'}。あなたは、用事${morning(S.day + 1) + tomorrow()}から始まる` : `もう一度、この相手。あなたは、用事${S.owed + morning(S.day)}から始まる`);
 let take = null;
 function drop(k) {
   take = k;
@@ -225,7 +232,7 @@ function drop(k) {
   for (const c of S.deck) many[c] = (many[c] ?? 0) + 1;
   const order = Object.keys(CARDS).filter((c) => many[c]);
   panel(`<h2 tabindex="-1">かわりに1枚すてる</h2><p>もらうのは「${nameOf(k)}」。持てるのは、いつも${S.deck.length}枚。</p>
-    <div class="deck">${order.map((c) => `<button class="card ${CARDS[c].kind}" data-drop="${c}"><b>${face(c)}</b><i>${CARDS[c].n}</i>${many[c] > 1 ? `<small>${many[c]}枚</small>` : ''}</button>`).join('')}</div>
+    <div class="deck">${order.map((c) => `<button class="card ${CARDS[c].kind}" data-drop="${c}"><b>${face(c)}</b><i>${num(c)}</i>${many[c] > 1 ? `<small>${many[c]}枚</small>` : ''}</button>`).join('')}</div>
     <p class="cap">${ahd()}</p>${strip(S.won ? nextFoe() : S.plan)}<p class="tip" id="tip"></p>
     <div class="row"><button class="btn" data-act="swap">えらびなおす</button></div>`, true);
 }
@@ -318,7 +325,7 @@ function help() {
 function rest() {
   const many = {};
   for (const c of S.pile) many[c] = (many[c] ?? 0) + 1;
-  $('card').innerHTML = `<h2 id="cardTitle">これから来るカード</h2><p>来る順番は、分かりません。</p><div class="deck">${Object.keys(CARDS).filter((c) => many[c]).map((c) => `<button class="card ${CARDS[c].kind}" data-k="${c}"><b>${face(c)}</b><i>${CARDS[c].n}</i>${many[c] > 1 ? `<small>${many[c]}枚</small>` : ''}</button>`).join('') || 'もうありません。'}</div><p class="tip" id="cardTip"></p><div class="row"><button class="btn main" id="close">とじる</button></div>`;
+  $('card').innerHTML = `<h2 id="cardTitle">これから来るカード</h2><p>来る順番は、分かりません。</p><div class="deck">${Object.keys(CARDS).filter((c) => many[c]).map((c) => `<button class="card ${CARDS[c].kind}" data-k="${c}"><b>${face(c)}</b><i>${num(c)}</i>${many[c] > 1 ? `<small>${many[c]}枚</small>` : ''}</button>`).join('') || 'もうありません。'}</div><p class="tip" id="cardTip"></p><div class="row"><button class="btn main" id="close">とじる</button></div>`;
   $('sheet').hidden = false;
   $('close').focus();
 }

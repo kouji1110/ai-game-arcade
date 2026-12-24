@@ -386,7 +386,14 @@ body:has(.uso-bar:not([hidden])) .radio-mini {
     font-size: var(--fs-md);
   }
 
-  /* What is said about two lines needs the room; of the lines, the beginning is enough. */
+  .uso-bar[data-held='2'] .uso-slip-line {
+    padding-block: 3px 4px;
+    font-size: var(--fs-base);
+    line-height: 1.35;
+  }
+
+  /* Two lines held up would cover a third of the window: of each, the beginning is enough (pressing it leads back). */
+  .uso-bar[data-held='2'] .uso-slip-line span,
   .uso-say:not(:empty) + .uso-held .uso-slip-line span {
     overflow: hidden;
     text-overflow: ellipsis;

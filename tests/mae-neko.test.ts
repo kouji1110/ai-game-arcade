@@ -8,6 +8,19 @@ import { DAILY, STAGES } from '../public/play/mae-neko-yoko-sakana/forms.js';
 interface Work { front: string; side: string; best: number; form: string }
 const works = [...STAGES, ...DAILY] as Work[];
 
+describe('pairs for ぬきっこ', () => {
+  it('nobody wins by giving the first turn away: every deal can be played for a while', () => {
+    expect(SMALL.length).toBeGreaterThan(15);
+    for (const { front, side } of SMALL) for (let n = 0; n < 4; n++) {
+      const b = makeBlock(front, side);
+      let solid = deal(b, n * 977 + 5, 8);
+      let turns = 0;
+      for (let may = safe(b, solid); may.length; may = safe(b, solid), turns++) solid = pull(b, solid, may[(n * 7 + turns) % may.length]!).solid;
+      expect(turns, `${front}/${side}`).toBeGreaterThan(2);
+    }
+  });
+});
+
 describe('works', () => {
   it('the AI form keeps both shadows, hangs together and weighs what it says', () => {
     expect(works.length).toBeGreaterThan(100);

@@ -3,11 +3,11 @@ import { makeBlock, count, holeSides, holes, pieces } from './logic.js';
 import { STAGES } from './forms.js';
 import { deal, lottery, pull, safe, think, backed, mates, turningPoint } from './duel.js';
 
-/** 5×5の小さな絵の、どの2枚の組でも。1かたまりで、影が欠けない組だけ。 */
+/** 5×5の小さな絵の、どの2枚の組でも。1かたまりで、影が欠けず、はじめから ぬける木のある組だけ（「t」の組の多くは、どれをぬいても穴だった）。 */
 const TINY = ['t', 'jugi', 'kobata', 'koie', 'yane', 'isu5'];
 export const SMALL = TINY.flatMap((front) => TINY.filter((side) => side !== front).map((side) => ({ front, side }))).filter((p) => {
   const b = makeBlock(p.front, p.side);
-  return !holes(b, b.hull).total && pieces(b, b.hull).length === 1;
+  return !holes(b, b.hull).total && pieces(b, b.hull).length === 1 && safe(b, b.hull).length > 0;
 });
 export const LADDER = [
   { who: 'ko', name: 'ミオ', turns: 6, small: true, hint: true, hi: 'こわしたほうが、負けだよ', win: 'えー、もう1回！', lose: 'やった。もう1回やろ', slow: 900 },
@@ -31,7 +31,7 @@ export function createMatch(room) {
   let luck = lottery(1);
   let round = 0;
 
-  m.start = (foe) => {
+  m.start = (foe, known = false) => {
     round++;
     const small = !foe || !!foe.small;
     const pairs = foe?.hint ? STAGES.slice(0, 4) : small ? SMALL : STAGES.slice(4);
@@ -39,7 +39,7 @@ export function createMatch(room) {
     luck = lottery(seed);
     m.work = pairs[Math.floor(luck() * pairs.length)];
     m.block = makeBlock(m.work.front, m.work.side);
-    Object.assign(m, { on: true, over: false, mine: true, moves: 0, aim: null, open: null, glow: null, dark: 0, foe, two: !foe, hint: !!foe?.hint, lights: [3, 3], mates: null, gone: null, steps: [], turned: null });
+    Object.assign(m, { on: true, over: false, mine: true, moves: 0, aim: null, open: null, glow: null, dark: 0, foe, two: !foe, hint: !!foe?.hint && !known, lights: foe?.hint ? [4, 4] : [3, 3], mates: null, fall: null, risk: null, gone: null, steps: [], turned: null });
     m.solid = deal(m.block, seed, foe?.turns ?? 8);
     $('pYou').innerHTML = `<b>${m.two ? '先の人' : 'あなた'}</b>`;
     $('pFoe').innerHTML = m.two ? '<b>後の人</b>' : `${face(foe.who)}<b>${foe.name}</b>`;
@@ -60,10 +60,14 @@ export function createMatch(room) {
     m.aim = { cell: f.i, face: f };
     m.backed = null;
     m.mates = null;
+    m.risk = null;
     m.gone = null;
+    // いっしょに落ちる木は、だれにでも見える。影に穴があくかどうかは、自分で読むか、あかりで調べる
+    const { fallen } = pull(m.block, m.solid, f.i);
+    m.fall = fallen.length ? new Set(fallen) : null;
     play('pick');
     if (m.hint) light(f.i);
-    else say(pull(m.block, m.solid, f.i).fallen.length ? 'この木に、ほかの木がぶら下がっている' : '同じ影を作る木は、ほかにある？');
+    else say(m.fall ? `点線の${fallen.length}個も、いっしょに落ちる` : '線の上に、かわりの木はある？ 前と横、両方いる');
     show();
   };
   /** 同じ影を作る木を光らせて、ぬくとどうなるかを言う。 */
@@ -72,13 +76,14 @@ export function createMatch(room) {
     m.mates = new Set(mates(m.block, m.solid, i));
     const k = m.backed;
     const r = k.front && k.side ? pull(m.block, m.solid, i) : null;
-    const word = r?.open ? 'つながった木も落ちて、影に穴があく' : r?.fallen.length ? 'つながった木も落ちる。影は、だいじょうぶ' : r ? 'どちらの影にも、かわりの木がある' : `${!k.front && !k.side ? '前も横も' : !k.front ? '前の影は' : '横の影は'}、この木だけ。ぬくと穴`;
+    m.risk = r?.open ?? null;
+    const word = r?.open ? 'この木はよくても、つながった木が落ちて穴' : r?.fallen.length ? 'つながった木も落ちる。影は、だいじょうぶ' : r ? 'どちらの影にも、かわりの木がある' : `${!k.front && !k.side ? '前も横も' : !k.front ? '前の影は' : '横の影は'}、この木だけ。ぬくと穴`;
     say(word, !r || !!r.open);
   }
   /** あかり: 1回の勝負に3回だけ、えらんだ木を調べられる。 */
   const turnNo = () => (m.mine ? 0 : 1);
   m.lamp = () => {
-    if (m.over || m.busy || m.hint || m.backed) return;
+    if (m.over || m.busy || m.backed) return;
     if (!m.aim) return say('先に、木を1つえらぶ');
     if (!m.lights[turnNo()]) return;
     m.lights[turnNo()]--;
@@ -99,6 +104,8 @@ export function createMatch(room) {
     m.aim = null;
     m.backed = null;
     m.mates = null;
+    m.fall = null;
+    m.risk = null;
     m.solid = r.solid;
     // 相手がぬいた所は、つぎに木をえらぶまで、ふちを残す
     m.gone = !m.two && !m.mine && m.foe.who !== 'bucho' ? new Set([i, ...r.fallen]) : null;
@@ -115,6 +122,14 @@ export function createMatch(room) {
     if (m.two) return say(`${fell}${m.mine ? '先の人' : '後の人'}の番`);
     if (m.mine) {
       const my = round;
+      // 答えが出るのは、はじめての勝負の、はじめの番だけ
+      const alone = m.hint;
+      m.hint = false;
+      if (alone) {
+        show();
+        room.after(1200, () => my === round && room.lookBack());
+        return say(`つぎは、○×なし。まよったら、あかり（${m.lights[0]}回）`);
+      }
       if (m.foe.who !== 'bucho') room.after(1200, () => my === round && room.lookBack());
       return say(`${m.foe.name}がぬいた。${fell}あなたの番`);
     }
@@ -169,7 +184,7 @@ export function createMatch(room) {
     m.won = !byMe;
     const who = m.two ? (byMe ? '先の人' : '後の人') : byMe ? 'あなた' : m.foe.name;
     const why = r.fallen.length ? `ぬいた1個につながっていた${r.fallen.length}個が、いっしょに落ちた。` : 'かわりの木が、なかった。';
-    m.why = `${where}に穴。${why}${ways.length ? `\nぬける木は、まだ${ways.length}個あった（黄色）。` : '\nもう、どれをぬいても穴だった。'}`;
+    m.why = `${who}がぬいて、${where}に穴があいた。${why}${ways.length ? `\nぬける木は、まだ${ways.length}個あった（黄色）。` : '\nもう、どれをぬいても穴だった。'}`;
     m.who = who;
     m.turned = byMe && !m.two && !ways.length ? turningPoint(m.block, m.steps) : null;
     if (m.turned?.ago) m.why += `\n${m.turned.ago}つ前の番に、勝てる手があった。`;

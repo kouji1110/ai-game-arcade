@@ -145,6 +145,20 @@ h2:focus {
   grid-template-columns: 1fr 1fr;
   color: #fff;
 }
+#goal {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 2px 0 4px;
+  background: var(--ink);
+  color: #ffe500;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+}
+#goal[hidden] {
+  display: none;
+}
 .side {
   position: relative;
   display: flex;
@@ -399,6 +413,13 @@ h2:focus {
 .card i {
   white-space: nowrap;
   font: 400 17px/1.15 'Dela', sans-serif;
+}
+.card i sub {
+  font-family: system-ui, sans-serif;
+  font-size: 0.55em;
+  font-weight: 800;
+  text-decoration: none;
+  vertical-align: 0.12em;
 }
 .card small {
   font-size: 13px;
@@ -805,6 +826,15 @@ h2:focus {
   #desk {
     grid-column: 1 / -1;
   }
+  /* 横長では、盤と段をそろえるため、上の帯の中に */
+  #goal {
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 15px;
+    pointer-events: none;
+  }
   #score {
     grid-template: 1fr 1fr / 1fr;
   }
@@ -1075,5 +1105,11 @@ h2:focus {
   * {
     animation: none !important;
     transition: none !important;
+  }
+}
+/* 細いスマホでは、山の絵より、だれの用事の数かの字を先に */
+@media (max-width: 380px) {
+  .side .heap {
+    display: none;
   }
 }

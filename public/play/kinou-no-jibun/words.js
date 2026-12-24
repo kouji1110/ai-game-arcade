@@ -20,7 +20,7 @@ export function dateOf(day) {
 }
 export const LINES = {
   first: 'カードを押すと、朝に出ます',
-  second: '2枚まで。左の列は、きのう出した分',
+  second: '2枚まで。きのうの分は、もう見えている',
   end: '決まったら、ここ',
   empty: 'カードを押すと、ここに説明が出ます。もう一度押すと、もどります。',
   none: '何も出さないで進む',
