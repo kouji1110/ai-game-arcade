@@ -111,7 +111,7 @@ const ideas = IDEAS.filter((i) => items.some((x) => x.ref === i.ref));
     </header>
 
     <div class="npn-dial" data-dial>
-      <svg viewBox="-330 -330 660 660" aria-hidden="true">
+      <svg viewBox={`${-DIAL.half} ${-DIAL.half} ${DIAL.half * 2} ${DIAL.half * 2}`} aria-hidden="true">
         <circle class="npn-face" r={DIAL.face} />
         <defs data-cuts></defs>
         <g data-slices></g>
@@ -139,7 +139,7 @@ const ideas = IDEAS.filter((i) => items.some((x) => x.ref === i.ref));
           MINUTES.map((m) => {
             const [x, y] = onDial(m, DIAL.label);
             return (
-              <button type="button" class="npn-rim" data-min={m} aria-pressed="false" style={`--x:${x / 660};--y:${y / 660}`}>
+              <button type="button" class="npn-rim" data-min={m} aria-pressed="false" style={`--x:${x / (DIAL.half * 2)};--y:${y / (DIAL.half * 2)}`}>
                 {m === 60 ? <><b class="num">1</b>時間</> : <><b class="num">{m}</b>分</>}
               </button>
             );
