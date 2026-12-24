@@ -1,6 +1,7 @@
 import { lineKey, recordedLength } from './cast';
 import { layLines, type Line } from './schedule';
 import { knocks, setDesk, tuneCues, type Desk } from './sound';
+import { speakerOf } from './speaker';
 import type { Mood } from './town';
 
 /** Plays one script (an episode of つづきの電話, a part of the long programme) on its own page, whenever somebody asks for it. */
@@ -42,6 +43,7 @@ export class EpisodePlayer {
   async play(): Promise<void> {
     if (this.closed) return;
     if (this.ac) {
+      speakerOf(this.ac).wake();
       await this.ac.resume();
       this.playing = true;
       return;
@@ -49,18 +51,22 @@ export class EpisodePlayer {
     let ac: AudioContext | undefined;
     try {
       ac = this.shared ?? new AudioContext();
+      speakerOf(ac).wake();
       void ac.resume();
     } catch {
       // No sound here: the words still run.
     }
     const clips = ac ? await this.fetchAll(ac) : [];
     if (this.closed) {
-      if (!this.shared) void ac?.close();
+      if (!this.shared && ac) {
+        speakerOf(ac).rest();
+        void ac.close();
+      }
       return;
     }
     if (ac) {
       this.out = ac.createGain();
-      this.out.connect(ac.destination);
+      this.out.connect(speakerOf(ac).node);
       const desk = setDesk(ac, this.out);
       this.ac = ac;
       this.zero = ac.currentTime + 0.1 - this.stoppedAt;
@@ -74,14 +80,20 @@ export class EpisodePlayer {
   pause(): void {
     this.stoppedAt = this.t;
     this.playing = false;
-    if (this.ac) void this.ac.suspend();
+    if (this.ac) {
+      speakerOf(this.ac).rest();
+      void this.ac.suspend();
+    }
   }
 
   close(): void {
     this.closed = true;
     this.playing = false;
     this.out?.disconnect();
-    if (!this.shared) void this.ac?.close();
+    if (!this.shared && this.ac) {
+      speakerOf(this.ac).rest();
+      void this.ac.close();
+    }
     this.ac = undefined;
   }
 

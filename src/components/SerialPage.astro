@@ -39,6 +39,7 @@ const others = [
   <div class="radio-set">
     <div class="radio-view">
       <canvas data-tsu-canvas role="img" aria-label={view}></canvas>
+      <button type="button" class="btn radio-full-btn" data-radio-full>画面いっぱい</button>
       {serial.cover && <div class="tsu-cover" data-tsu-cover hidden><img {...pic(coverPath(base, serial.cover), 260, 340)} alt={`「${serial.title}」の表紙`} width="600" height="900" /></div>}
     </div>
     <div class="radio-say">
@@ -73,8 +74,12 @@ const others = [
   import { isKnock, startAt, type SerialDraw, type SerialId, type SerialMoment } from '../lib/radio/serial';
   import { pictureOf } from '../lib/radio/serial-pictures';
   import { serialById } from '../lib/radio/serials';
+  import { pausedNow, playingKeys, showPlaying } from '../lib/radio/now-playing';
   import { radioNow } from '../lib/radio/set';
+  import { speakerOf } from '../lib/radio/speaker';
   import { nameOf } from '../lib/radio/who';
+  import { keepAwake } from '../scripts/awake';
+  import { fullView } from '../scripts/radio/full';
 
   onPage('tsuzuki', (signal) => {
     const root = document.querySelector<HTMLElement>('[data-tsuzuki]');
@@ -138,7 +143,10 @@ const others = [
       $('who').textContent = who;
       setCaption($('words'), words);
     };
+    const awake = keepAwake(() => Boolean(player?.playing) || full.open, signal);
+    const full = fullView(root.querySelector<HTMLElement>('.radio-set')!, signal, () => awake.check());
     const keys = () => {
+      awake.check();
       play.hidden = !n;
       play.textContent = player?.playing ? '止める' : ended ? 'もう一度聞く' : player && player.t > 0 ? '続きを聞く' : round && again ? `${again.day(n)}日目から聞く` : 'この回を聞く';
       next.hidden = round || !(ended && n < out);
@@ -205,13 +213,16 @@ const others = [
       busy = false;
       if (signal.aborted) return mine.close();
       keys();
+      showPlaying({ title: `「${serial.title}」${$('no').textContent}`, by: 'つづきの電話' });
     };
     /** Inside a tap: the one sound output for a whole round. */
     const wake = () => {
       radioNow()?.stop();
+      playingKeys({ play: () => play.click(), pause: () => play.click() });
       if (!round) return;
       try {
         ac ??= new AudioContext();
+        speakerOf(ac).wake();
         void ac.resume();
       } catch {
         // No sound here: the words still run.
@@ -221,6 +232,7 @@ const others = [
       if (!player || busy) return;
       if (player.playing) {
         player.pause();
+        pausedNow();
         keys();
         return;
       }
@@ -262,6 +274,23 @@ const others = [
     let rest = 32;
     const sight = new IntersectionObserver(([e]) => (seen = e.isIntersecting));
     sight.observe(canvas);
+    /** What comes when an episode is over; by a timer as well, because nothing is painted on a dark screen. */
+    const onward = () => {
+      if (!player?.playing || busy || player.t < player.length) return;
+      const then = round ? after() : undefined;
+      if (then) {
+        open(then);
+        void start();
+        return;
+      }
+      player.close();
+      if (ac) speakerOf(ac).rest();
+      pausedNow();
+      ended = true;
+      if (!round) remember();
+      keys();
+    };
+    const steps = window.setInterval(onward, 500);
     let frame = 0;
     let painted = 0;
     const paint = (now: number) => {
@@ -279,19 +308,8 @@ const others = [
           m = { n, said, since: t - line.at, ...(talking && player.playing && { voice: line.voice }) };
           say(isKnock(line.text) ? '' : nameOf(line.voice, 'serial', id), line.text);
         }
-        if (player.playing && t >= player.length) {
-          const then = round ? after() : undefined;
-          if (then) {
-            open(then);
-            void start();
-          } else {
-            player.close();
-            ended = true;
-            if (!round) remember();
-            keys();
-          }
-        }
       }
+      onward();
       if (!seen) return;
       const began = performance.now();
       draw(ctx, canvas.width, canvas.height, clock(), m, calm.matches);
@@ -307,10 +325,13 @@ const others = [
     const timer = window.setInterval(newDay, 5000);
     signal.addEventListener('abort', () => {
       window.clearInterval(timer);
+      window.clearInterval(steps);
+      playingKeys({});
       cancelAnimationFrame(frame);
       watch.disconnect();
       sight.disconnect();
       player?.close();
+      if (ac) speakerOf(ac).rest();
       void ac?.close();
     });
     newDay();

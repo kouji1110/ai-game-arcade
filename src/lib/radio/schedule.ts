@@ -11,6 +11,7 @@ import { mulberry } from './rng';
 import { KASA, herScript, type KasaSky } from './kasa/script';
 import { KNOCK_EVERY, SERIAL_SLOT, isKnock, knocksIn, type SerialId } from './serial';
 import { SERIALS, airing } from './serials';
+import { spotAt, wordsAt, type Spot } from './sounds';
 import { PIECES, ROADS, TUNE_FORMS, TUNE_THINGS, WEATHER_NOTES, type Corner, type Mood, type Piece } from './town';
 
 export const SLOT = 120;
@@ -33,7 +34,7 @@ export interface Tune {
   mood: Mood;
   seed: number;
 }
-export type SlotKind = Corner | 'weather' | 'road' | 'news' | 'live' | 'serial' | 'box' | 'music';
+export type SlotKind = Corner | 'weather' | 'road' | 'news' | 'live' | 'serial' | 'box' | 'music' | 'sound';
 export interface Slot {
   /** Slots since 1970 in Japan time; also the seed of its tune. */
   n: number;
@@ -53,6 +54,9 @@ export interface Slot {
   serial?: SerialId;
   /** The part of the long programme, when this slot is one. */
   part?: number;
+  /** Where the microphone of 「町の音」 stands, and what is written there. */
+  spot?: Spot;
+  note?: string;
 }
 
 export { jst, type Sky } from './clock';
@@ -70,6 +74,7 @@ export const CORNERS: Record<SlotKind, string> = {
   serial: 'つづきの電話',
   box: '長い番組',
   music: '曲だけの放送',
+  sound: '町の音',
 };
 
 /** What each of the hour's 30 slots holds. */
@@ -236,7 +241,7 @@ export function slotOf(n: number, news: readonly string[] = [], pieces: readonly
   const mood = moodAt(hour);
   const plan = planOf(ymd).map((k, at): SlotKind => (k === 'talk' && mood === 'night' && at !== TALK_AT_NIGHT ? 'night' : k));
   const part = boxPartAt(ymd, hour, i);
-  const kind = (part ? 'box' : plan[i]) as Exclude<SlotKind, 'music'>;
+  const kind = (part ? 'box' : plan[i]) as Exclude<SlotKind, 'music' | 'sound'>;
   // How many slots of this kind have gone by, so that a pool is dealt right through.
   const before = (list: readonly SlotKind[]) => list.filter((x) => x === kind).length;
   const k = (day * 24 + hour) * before(plan) + before(plan.slice(0, i)) + day;
@@ -308,9 +313,15 @@ export function musicSlotOf(n: number): Slot {
   const title = `${pick(TUNE_THINGS)}の${forms[((n % forms.length) + forms.length) % forms.length]}`;
   return { n, start, kind: 'music', corner: CORNERS.music, title, sky: skyAt(start), lines: [], tune: { title, at: 0.8, len: SLOT - GAP - 0.8, mood, seed } };
 }
-/** 1: talk and tunes, 2: tunes only. */
-export type Channel = 1 | 2;
-export const onChannel = (channel: Channel, n: number, news: readonly string[] = []): Slot => (channel === 2 ? musicSlotOf(n) : slotOf(n, news));
+/** The third channel: the same clock, and what is to be heard in the town just there. */
+export function soundSlotOf(n: number): Slot {
+  const start = n * SLOT - JST;
+  const spot = spotAt(n);
+  return { n, start, kind: 'sound', corner: CORNERS.sound, title: spot.name, sky: skyAt(start), lines: [], tune: { title: spot.name, at: SLOT, len: 0, mood: moodAt(jst(start).hour), seed: n }, spot, note: wordsAt(n) };
+}
+/** 1: talk and tunes, 2: tunes only, 3: the sounds of the town. */
+export type Channel = 1 | 2 | 3;
+export const onChannel = (channel: Channel, n: number, news: readonly string[] = []): Slot => (channel === 3 ? soundSlotOf(n) : channel === 2 ? musicSlotOf(n) : slotOf(n, news));
 
 export const slotNumber = (sec: number) => Math.floor((sec + JST) / SLOT);
 

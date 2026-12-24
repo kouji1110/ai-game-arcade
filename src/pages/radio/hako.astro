@@ -28,7 +28,7 @@ const linesOf = (lines: string) =>
     </header>
     <noscript><p>声で聞くには JavaScript が必要です。おたよりは、下で読めます。</p></noscript>
     <div class="radio-set">
-      <div class="radio-view"><canvas data-hako-canvas role="img" aria-label="放送局の机。箱の中のおたよりが、1通ずつへっていく"></canvas></div>
+      <div class="radio-view"><canvas data-hako-canvas role="img" aria-label="放送局の机。箱の中のおたよりが、1通ずつへっていく"></canvas><button type="button" class="btn radio-full-btn" data-radio-full>画面いっぱい</button></div>
       <div class="radio-say">
         <p class="radio-corner"><span data-hako-no></span></p>
         <p class="radio-line"><span class="radio-who" data-hako-who></span><span data-hako-words></span></p>
@@ -81,7 +81,11 @@ const linesOf = (lines: string) =>
   import { EpisodePlayer } from '../../lib/radio/episode';
   import { layLines } from '../../lib/radio/schedule';
   import { isKnock } from '../../lib/radio/serial';
+  import { pausedNow, playingKeys, showPlaying } from '../../lib/radio/now-playing';
   import { radioNow } from '../../lib/radio/set';
+  import { speakerOf } from '../../lib/radio/speaker';
+  import { keepAwake } from '../../scripts/awake';
+  import { fullView } from '../../scripts/radio/full';
 
   onPage('hako', (signal) => {
     const root = document.querySelector<HTMLElement>('[data-hako]');
@@ -119,7 +123,10 @@ const linesOf = (lines: string) =>
       $('who').textContent = who;
       setCaption($('words'), words);
     };
+    const awake = keepAwake(() => Boolean(player?.playing) || full.open, signal);
+    const full = fullView(root.querySelector<HTMLElement>('.radio-set')!, signal, () => awake.check());
     const keys = () => {
+      awake.check();
       play.textContent = player?.playing ? '止める' : ended ? 'もう一度、はじめから' : player && player.t > 0 ? '続きを聞く' : n > 1 ? `${PARTS[n - 1].letters[0].no}通目から聞く` : 'はじめから聞く';
       parts.forEach((b, i) => (i + 1 === n ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
       $('hint').textContent = ended ? '下の「とどいた順」にならべかえると、話が前から読めます。' : '音が出せないときも、文字で進みます。';
@@ -143,13 +150,19 @@ const linesOf = (lines: string) =>
       if (signal.aborted) return mine.close();
       store(n);
       keys();
+      showPlaying({ title: `${PARTS[n - 1].letters[0].no}通目から`, by: 'となり町ラジオ' });
     };
     /** Inside a click: the one sound output for all ten parts. */
     const wake = () => {
       radioNow()?.stop();
-      if (ac) return void ac.resume();
+      playingKeys({ play: () => play.click(), pause: () => play.click() });
+      if (ac) {
+        speakerOf(ac).wake();
+        return void ac.resume();
+      }
       try {
         ac = new AudioContext();
+        speakerOf(ac).wake();
         void ac.resume();
       } catch {
         // No sound here: the words still run.
@@ -159,6 +172,7 @@ const linesOf = (lines: string) =>
       if (busy) return;
       if (player?.playing) {
         player.pause();
+        pausedNow();
         keys();
         return;
       }
@@ -196,6 +210,22 @@ const linesOf = (lines: string) =>
       }),
     );
 
+    /** On to the next five letters when these are over; by a timer as well, because nothing is painted on a dark screen. */
+    const onward = () => {
+      if (!player?.playing || busy || player.t < player.length) return;
+      if (n < PARTS.length) {
+        open(n + 1);
+        void start();
+      } else {
+        player.close();
+        if (ac) speakerOf(ac).rest();
+        pausedNow();
+        ended = true;
+        store(1);
+        keys();
+      }
+    };
+    const timer = window.setInterval(onward, 500);
     let frame = 0;
     let painted = 0;
     const first = layLines(boxScript(1), 0.8);
@@ -210,17 +240,7 @@ const linesOf = (lines: string) =>
       if (line && player && !ended) say(isKnock(line.text) ? '戸のほうから' : boxName(line.voice), line.text);
       const at = ended ? 'おしまい' : m.no ? `${m.no}通目 / ${LETTERS.length}通` : `おたより ${LETTERS.length}通`;
       if ($('no').textContent !== at) $('no').textContent = at;
-      if (player?.playing && t >= player.length) {
-        if (n < PARTS.length) {
-          open(n + 1);
-          void start();
-        } else {
-          player.close();
-          ended = true;
-          store(1);
-          keys();
-        }
-      }
+      onward();
       drawBox(ctx, canvas.width, canvas.height, now / 1000, player?.playing ? m : { ...m, voice: undefined }, calm.matches);
     };
     const watch = new ResizeObserver(() => {
@@ -231,9 +251,12 @@ const linesOf = (lines: string) =>
     });
     watch.observe(canvas);
     signal.addEventListener('abort', () => {
+      window.clearInterval(timer);
       cancelAnimationFrame(frame);
       watch.disconnect();
       player?.close();
+      playingKeys({});
+      if (ac) speakerOf(ac).rest();
       void ac?.close();
     });
     open(Math.min(PARTS.length, Math.max(1, Math.floor(stored()))));
@@ -243,6 +266,7 @@ const linesOf = (lines: string) =>
 
 <style is:global>
   @import '../../styles/radio.css';
+  @import '../../styles/radio-full.css';
   @import '../../styles/radio-tsuzuki.css';
   @import '../../styles/radio-hako.css';
 </style>

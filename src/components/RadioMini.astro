@@ -25,7 +25,7 @@ const base = import.meta.env.BASE_URL;
       box.hidden = !radio.playing;
       const sec = Date.now() / 1000;
       const slot = onChannel(radio.channel, slotNumber(sec));
-      now.textContent = sec - slot.start >= slot.tune.at ? `曲「${slot.tune.title}」` : slot.corner;
+      now.textContent = slot.spot ? `町の音　${slot.spot.name}` : sec - slot.start >= slot.tune.at ? `曲「${slot.tune.title}」` : slot.corner;
     };
     box.querySelector('[data-radio-mini-stop]')?.addEventListener('click', () => radio.stop());
     radio.onChange(show, signal);

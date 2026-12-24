@@ -95,29 +95,94 @@
   display: none;
 }
 
-/* Two channels: the one that is on is white. */
-.radio-channels {
-  display: flex;
-  padding: 4px;
-  border-radius: var(--r-pill);
-  background: #2a2c36;
+/* The stations stand on the scale of a radio; the pointer slides to the one that is on. */
+.radio-tuner {
+  --at: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  flex: 1 1 100%;
+  max-width: 420px;
+  padding-top: 12px;
+  border-radius: 14px;
+  background: #23252f;
+  overflow: hidden;
 }
 
-.radio-channels button {
-  min-height: 44px;
-  padding: 0 16px;
+.radio-tuner svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 14px;
+}
+
+.radio-tuner path {
+  stroke: #8d91a0;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.radio-tuner i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc((var(--at) + 0.5) * 100% / 3 - 2px);
+  width: 4px;
+  height: 20px;
+  border-radius: 0 0 3px 3px;
+  background: var(--hi);
+  transition: left 0.45s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.radio-tuner button {
+  min-height: 52px;
+  padding: 8px 4px 6px;
   border: 0;
-  border-radius: var(--r-pill);
   background: none;
-  color: #ffffff;
+  color: #b9bcc8;
   font: inherit;
+  font-size: var(--fs-sm);
   font-weight: 700;
+  line-height: 1.25;
   cursor: pointer;
 }
 
-.radio-channels button[aria-pressed='true'] {
-  background: #ffffff;
-  color: #0f1014;
+.radio-tuner small {
+  display: block;
+  color: #a2a5b1;
+  font-size: var(--fs-2xs);
+}
+
+.radio-tuner button:hover,
+.radio-tuner button[aria-pressed='true'],
+.radio-tuner button[aria-pressed='true'] small {
+  color: #ffffff;
+}
+
+.radio-tuner button[aria-pressed='true'] {
+  font-weight: 800;
+}
+
+/* A triangle to start, a square to stop. */
+.radio-play::before {
+  width: 14px;
+  height: 16px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  content: '';
+}
+
+.radio-play[aria-pressed='true']::before {
+  height: 14px;
+  clip-path: none;
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radio-tuner i {
+    transition: none;
+  }
 }
 
 .radio-set .btn-hi:hover {
@@ -355,4 +420,25 @@
   width: 56px;
   height: auto;
   border-radius: 6px;
+}
+
+/* The timer: white while it runs. */
+.radio-sleep {
+  background: #2a2c36;
+  color: #ffffff;
+}
+
+.radio-sleep[aria-pressed='true'] {
+  background: #ffffff;
+  color: #0f1014;
+}
+
+.radio-sleep:hover {
+  background: #3a3d4a;
+  color: #ffffff;
+}
+
+.radio-sleep[aria-pressed='true']:hover {
+  background: #ffffff;
+  color: #0f1014;
 }

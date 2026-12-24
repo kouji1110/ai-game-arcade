@@ -7,6 +7,9 @@ import { BLOWN, RATE, drumOf, isSampled, roomOf, sampleOf, type Blown } from './
 import { writeTune, type Drum, type Inst, type MusicNote, type Player } from './music';
 import { SLOT, SLOTS_PER_HOUR, onChannel, slotNumber, type Channel, type Line, type Slot } from './schedule';
 import { KNOCK_EVERY, isKnock, knocksIn } from './serial';
+import { pausedNow, playingKeys, showPlaying } from './now-playing';
+import { noisesOf, type Noise } from './sounds';
+import { speakerOf } from './speaker';
 import { japaneseVoice, readable } from './voice';
 
 const hz = (key: number) => 440 * 2 ** ((key - 69) / 12);
@@ -258,6 +261,49 @@ export const knocks = (desk: Desk, lines: readonly Line[]): Cue[] =>
     }),
   );
 
+/** One sound of 「町の音」. */
+function noise({ ac, room, music, noise: hiss }: Desk, n: Noise, when: number) {
+  const env = ac.createGain();
+  const rise = Math.min(n.rise, n.len * 0.6);
+  env.gain.setValueAtTime(0, when);
+  env.gain.linearRampToValueAtTime(n.gain, when + Math.max(0.002, rise));
+  // Long ones cross over into the next; short ones die away like a knock.
+  if (n.len > 1.5) env.gain.linearRampToValueAtTime(0, when + n.len);
+  else env.gain.setTargetAtTime(0, when + rise, (n.len - rise) / 3);
+  const end = when + n.len + (n.len > 1.5 ? 0.02 : n.len);
+  if (n.kind === 'tone') {
+    const o = ac.createOscillator();
+    o.frequency.setValueAtTime(n.from, when);
+    o.frequency.exponentialRampToValueAtTime(n.to, when + n.len);
+    o.connect(env);
+    o.start(when);
+    o.stop(end);
+  } else {
+    const src = ac.createBufferSource();
+    src.buffer = hiss;
+    src.loop = true;
+    const f = ac.createBiquadFilter();
+    f.type = 'bandpass';
+    f.Q.value = n.q ?? 0.7;
+    f.frequency.setValueAtTime(n.from, when);
+    f.frequency.exponentialRampToValueAtTime(n.to, when + n.len);
+    src.connect(f).connect(env);
+    src.start(when, (n.at * 0.37) % 1.9);
+    src.stop(end);
+  }
+  const far = ac.createGain();
+  far.gain.value = n.far;
+  env.connect(far).connect(room);
+  const near = ac.createGain();
+  near.gain.value = 1 - n.far * 0.6;
+  env.connect(near);
+  if ('createStereoPanner' in ac) {
+    const pan = ac.createStereoPanner();
+    pan.pan.value = n.side;
+    near.connect(pan).connect(music);
+  } else near.connect(music);
+}
+
 export interface Cue {
   /** Seconds from the start of the slot. */
   at: number;
@@ -269,6 +315,7 @@ export const tuneCues = (desk: Desk, tune: Parameters<typeof writeTune>[0] & { a
 
 /** The tune and the time signal of a slot, in order. The voices are laid by Radio. */
 export function cuesOf(desk: Desk, slot: Slot): Cue[] {
+  if (slot.spot) return noisesOf(slot.n, slot.sky).map((x) => ({ at: x.at, run: (when) => noise(desk, x, when) }));
   return [...tuneCues(desk, slot.tune), ...knocks(desk, slot.lines), ...pips(desk, slot)].sort((a, b) => a.at - b.at);
 }
 
@@ -277,10 +324,18 @@ const TICK = 400;
 const AHEAD = 2.6;
 /** Voices are fetched this many seconds before they are due. */
 const FETCH_AHEAD = 14;
+/** With the screen dark a phone wakes the page less often: more is laid at a time. */
+const AHEAD_DARK = 9;
+/** Before the timer stops the radio it gets quieter for so many seconds. */
+const FADE = 12;
 
 export class Radio {
   playing = false;
   channel: Channel = 1;
+  /** When the radio stops by itself (seconds, wall clock). */
+  stopsAt: number | undefined;
+  private volume: GainNode | undefined;
+  private shown = '';
   private ac: AudioContext | undefined;
   private desk: Desk | undefined;
   private timer = 0;
@@ -310,7 +365,10 @@ export class Radio {
     const master = this.ac.createDynamicsCompressor();
     master.threshold.value = -14;
     master.ratio.value = 4;
-    master.connect(this.ac.destination);
+    const speaker = speakerOf(this.ac);
+    this.volume = this.ac.createGain();
+    master.connect(this.volume).connect(speaker.node);
+    speaker.wake();
     this.desk = setDesk(this.ac, master);
     void this.ac.resume();
     // iPhones only let a page speak later if it has spoken once inside the click.
@@ -323,14 +381,40 @@ export class Radio {
     this.laid = Date.now() / 1000 + 0.1;
     this.timer = window.setInterval(() => this.lay(), TICK);
     this.lay();
+    document.addEventListener('visibilitychange', this.onSight);
+    playingKeys({ pause: () => this.stop(), stop: () => this.stop(), play: () => this.start() });
     this.tell();
+  }
+
+  /** The moment the screen goes dark the next seconds are laid at once. */
+  private onSight = () => this.lay();
+
+  /** Stops by itself after so many minutes; without a number it plays on. */
+  sleepIn(minutes?: number) {
+    this.stopsAt = minutes === undefined ? undefined : Date.now() / 1000 + minutes * 60;
+    if (this.ac && this.volume) this.volume.gain.cancelScheduledValues(0).setValueAtTime(1, this.ac.currentTime);
+    this.tell();
+  }
+
+  /** True when it was time to stop. */
+  private sleeps(now: number): boolean {
+    if (this.stopsAt === undefined || !this.ac || !this.volume) return false;
+    const left = this.stopsAt - now;
+    if (left <= 0) {
+      this.stop();
+      return true;
+    }
+    if (left <= FADE) this.volume.gain.setTargetAtTime(left / FADE, this.ac.currentTime, 0.2);
+    return false;
   }
 
   /** Call from a click, too: what is playing is cut off, and the other channel begins where its clock is. */
   tuneTo(channel: Channel) {
     if (channel === this.channel) return;
     const on = this.playing;
+    const { stopsAt } = this;
     this.stop();
+    this.stopsAt = stopsAt;
     this.channel = channel;
     if (on) this.start();
     else this.tell();
@@ -348,6 +432,11 @@ export class Radio {
     this.clips.clear();
     this.said.clear();
     this.hush();
+    this.stopsAt = undefined;
+    this.shown = '';
+    document.removeEventListener('visibilitychange', this.onSight);
+    pausedNow();
+    if (this.ac) speakerOf(this.ac).rest();
     void this.ac?.close();
     this.ac = undefined;
     this.desk = undefined;
@@ -364,7 +453,8 @@ export class Radio {
   }
 
   private lay() {
-    if (!this.ac || !this.desk) return;
+    if (!this.ac || !this.desk || this.sleeps(Date.now() / 1000)) return;
+    speakerOf(this.ac).wake();
     if (this.ac.state !== 'running') {
       // A phone call or a locked screen stopped it; pick the programme up where the clock is.
       this.laid = Date.now() / 1000 + 0.1;
@@ -374,7 +464,9 @@ export class Radio {
     const now = Date.now() / 1000;
     // Late (the tab slept): what was missed stays missed, as on a real radio.
     const from = Math.max(this.laid, now);
-    const to = now + AHEAD;
+    const ahead = document.hidden ? AHEAD_DARK : AHEAD;
+    const to = now + ahead;
+    this.nowOn(now);
     if (to <= from) return;
     // Audio time minus wall time.
     const toAudio = this.ac.currentTime - now;
@@ -392,8 +484,17 @@ export class Radio {
     }
     for (const n of this.cues.keys()) if (n < slotNumber(now)) this.cues.delete(n);
     this.laid = to;
-    this.voices(now, toAudio);
+    this.voices(now, toAudio, ahead);
     this.speak(now);
+  }
+
+  /** The name of what is on, for the locked screen. */
+  private nowOn(now: number) {
+    const slot = this.slot(slotNumber(now));
+    const title = slot.spot ? `町の音　${slot.spot.name}` : now - slot.start >= slot.tune.at ? `曲「${slot.tune.title}」` : slot.corner;
+    if (title === this.shown) return;
+    this.shown = title;
+    showPlaying({ title, by: 'となり町ラジオ' });
   }
 
   private fetchClip(key: string) {
@@ -407,18 +508,18 @@ export class Radio {
   }
 
   /** Lays the recorded lines that are due; somebody who tunes in mid-sentence hears the rest of it. */
-  private voices(now: number, toAudio: number) {
+  private voices(now: number, toAudio: number, ahead: number) {
     const n = slotNumber(now);
     for (const slot of [this.slot(n), this.slot(n + 1)]) {
       for (const line of slot.lines) {
         const start = slot.start + line.at;
-        if (start > now + FETCH_AHEAD || start + line.len < now + 0.3 || recordedLength(line.voice, line.text) === undefined) continue;
+        if (start > now + FETCH_AHEAD + ahead || start + line.len < now + 0.3 || recordedLength(line.voice, line.text) === undefined) continue;
         const id = `${slot.n}:${line.at}`;
         if (this.said.has(id)) continue;
         const key = lineKey(line.voice, line.text);
         const clip = this.clips.get(key);
         if (!clip) this.fetchClip(key);
-        if (!(clip instanceof AudioBuffer) || start > now + AHEAD) continue;
+        if (!(clip instanceof AudioBuffer) || start > now + ahead) continue;
         const at = Math.max(start, now + 0.05);
         const src = this.desk!.ac.createBufferSource();
         src.buffer = clip;
