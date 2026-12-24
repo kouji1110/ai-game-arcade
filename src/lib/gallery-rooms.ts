@@ -42,7 +42,7 @@ const HOMES: Room = {
   columns: [
     { wide: 330, works: [
       { id: 'kumori-garasu', ratio: 4 / 3, who: 'shougakusei', says: 'ここ、名前かいてもいい？' },
-      { id: 'dareka-no-hikidashi', ratio: 3 / 2, who: 'kagiya', says: 'そのかぎ、うちで作ったやつだ。' },
+      { id: 'dareka-no-hikidashi', ratio: 1, who: 'kagiya', says: 'そのかぎ、うちで作ったやつだ。' },
     ] },
     { wide: 570, works: [{ id: 'danchi-monohoshi', ratio: 4 / 3, who: 'okami', says: '洗濯物を見れば、何人家族か分かります。', phone: 'wide' }] },
     { wide: 330, works: [{ id: 'ekimae-machiawase', ratio: 1, who: 'futari', says: 'わたしたちの影も、何か言ってる？', phone: 'tall' }] },

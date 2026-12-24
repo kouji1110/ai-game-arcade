@@ -206,8 +206,10 @@ button {
   border-radius: 50%;
   vertical-align: -2px;
 }
+.key span + span {
+  margin-left: 16px;
+}
 .key .s {
-  margin-left: 12px;
   border: 2px solid var(--ink);
   border-radius: 3px;
   background: var(--egg);
@@ -265,6 +267,15 @@ button {
 }
 .ghost .tag {
   stroke-width: 5px;
+}
+.why {
+  font-size: 13px;
+  font-weight: 800;
+  fill: #ffd9cd;
+  paint-order: stroke;
+  stroke: var(--ink);
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
 .room {
   outline: none;

@@ -145,6 +145,11 @@ function rooms(q) {
   q.ask.forEach((a, i) => (said[a.t] = sure(q, i, said)[0]));
   return new Set(said.filter((r, t) => r !== null && !honest(q, t))).size;
 }
+/** ひとつの部屋を、答えに何回つかえるか（多いと、同じ部屋を言いつづけるだけの晩になる） */
+export function dull(q) {
+  const count = (r) => q.ask.filter(({ t }) => (fixed(q, t) ? r === q.me[t] : !inWindow(q, t, r) && !isShut(q, r) && !names(q).some((w) => q.who[w][t] === r))).length;
+  return Math.max(...[0, 1, 2, 3, 4, 5].map(count));
+}
 export const lies = (q) => q.ask.filter((a) => !honest(q, a.t)).length;
 
 /* ---- 問題を作る（scripts/aribai-days.mjs が使う） ---- */
@@ -211,7 +216,7 @@ export function draft(want, rnd) {
 function fits(q, want) {
   const hard = traps(q);
   const n = hard.filter(Boolean).length;
-  return n >= (want.traps ?? 0) && n <= (want.most ?? 9) && (n < 2 || hard.lastIndexOf(true) >= hard.length - 2) && q.ask.filter((a) => fixed(q, a.t)).length <= 1 && (want.lies[1] < 3 || lies(q) < 3 || rooms(q) > 1);
+  return dull(q) <= (want.dull ?? 9) && n >= (want.traps ?? 0) && n <= (want.most ?? 9) && (n < 2 || hard.lastIndexOf(true) >= hard.length - 2) && q.ask.filter((a) => fixed(q, a.t)).length <= 1 && (want.lies[1] < 3 || lies(q) < 3 || rooms(q) > 1);
 }
 /** だれが、いつ、何を話して、どの時刻を聞くか */
 function talk(q, want, rnd, bad, rest) {
@@ -255,6 +260,9 @@ export function solvable(q, round, said) {
     return solvable(q, round + 1, next);
   });
 }
+/** 前に言ったことから考えて、その時刻に、いたと言える部屋（だれがいたかは、数えない） */
+export const reach = (q, said, t) =>
+  [0, 1, 2, 3, 4, 5].filter((r) => !inWindow(q, t, r) && !isShut(q, r) && said.every((s, u) => s === null || s === undefined || u === t || FAR[s][r] <= Math.abs(u - t)));
 /** ばれたときに、どの質問までもどればよいか。もどったあとの said もいっしょに */
 export function backTo(q, round, said) {
   const s = [...said];

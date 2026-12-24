@@ -114,7 +114,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'art:kumori-garasu', min: 2, feel: 'touch', say: { hitori: 'くもった窓を指でふくと、外のバス停が見えます。', kodomo: '窓に、指でおえかき。ふいた所から、バスが見えます。', futari: '1人が指で描いて、くもる前にもう1人が当てます。' } },
   { ref: 'art:shiranai-teiryujo', min: 3, feel: 'watch', say: { hitori: '時刻表をすみまで読んで、気になる1本を押します。', futari: '番号を言いあって、住むならどっちの町かを決めます。' } },
   { ref: 'art:mumeito-sokuryozu', min: 3, feel: 'touch', say: { hitori: '地図を押して、島でいちばんの景色をさがします。', futari: '1人が景色だけを見せて、地図のどこからかを当てます。' } },
-  { ref: 'art:dareka-no-hikidashi', min: 2, feel: 'touch', say: { hitori: '知らない人の引き出し。どけると、下から何か出てきます。', kodomo: '「はさみ、どこ？」と聞いて、いっしょにさがします。', futari: 'どんな人の引き出しか、せーので言います。' } },
+  { ref: 'art:dareka-no-hikidashi', min: 4, feel: 'touch', say: { hitori: '知らない人の引き出しを、上から1つずつ。下へ行くほど昔です。', kodomo: 'どんな人の引き出しか、1つ出すたびに当てっこします。', futari: 'となりどうしの引き出しを開けて、見くらべます。' } },
   { ref: 'art:hodoite-amu', min: 2, feel: 'touch', say: { hitori: '編み目にさわると、そこまでほどけて、別の柄になります。', kodomo: 'さわった所まで、毛糸がするするほどけます。' } },
   { ref: 'art:suna-no-niwa', min: 3, feel: 'touch', say: { hitori: '指で砂に筋を引きます。うまい・へたは、ありません。' } },
   { ref: 'art:kirikabu', min: 3, feel: 'touch', say: { hitori: '年輪をなぞると、その年のことが読めます。', futari: '自分の生まれた年くらいの輪を、交代でさがします。' } },

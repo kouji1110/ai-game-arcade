@@ -7,7 +7,7 @@
  *   node scripts/aribai-days.mjs --add=30   only more days at the end (once days are out)
  */
 import { existsSync, writeFileSync } from 'node:fs';
-import { draft, lies, luck, mulberry, traps } from '../public/play/tabeta-no-wa/logic.js';
+import { draft, dull, lies, luck, mulberry, traps } from '../public/play/tabeta-no-wa/logic.js';
 
 const dir = 'public/play/tabeta-no-wa';
 const H = 'haha', C = 'chichi', I = 'imo', B = 'baa';
@@ -20,8 +20,8 @@ const NIGHTS = [
   { n: 6, who: [H, C, I], place: 2, clean: [4], asks: 4, lies: [2, 3], traps: 2, luck: [0.08, 0.2] },
   { n: 6, who: [H, C, B], place: 4, kara: [5], asks: 4, lies: [2, 4], traps: 2, luck: [0.05, 0.15] },
   { n: 6, who: [H, I, B], place: 1, clean: [5], asks: 5, lies: [2, 4], traps: 2, luck: [0.04, 0.14] },
-  { n: 6, who: [H, C, I, B], place: 0, clean: [4], asks: 5, lies: [2, 4], traps: 2, luck: [0.03, 0.12] },
-  { n: 6, who: [H, C, I, B], place: 3, kara: [5], asks: 5, lies: [3, 4], traps: 2, luck: [0.02, 0.09] },
+  { n: 6, who: [H, C, I], place: 0, clean: [4], asks: 5, lies: [2, 4], traps: 2, dull: 3, luck: [0.02, 0.12] },
+  { n: 6, who: [H, C, I, B], place: 3, kara: [5], asks: 5, lies: [3, 4], traps: 2, dull: 3, luck: [0.01, 0.09] },
   { n: 6, who: [H, C, I], place: 2, kara: [0], asks: 5, lies: [3, 4], traps: 3, luck: [0.01, 0.07] },
 ];
 /** The days go round these; the food follows from the place (words.js). */
@@ -48,7 +48,7 @@ const add = Number(process.argv.find((a) => a.startsWith('--add='))?.slice(6) ??
 if (!add) {
   const stages = NIGHTS.map((w, i) => make(w, 700 + i));
   write('STAGES', '10の晩', stages);
-  stages.forEach((q, i) => console.log(i + 1, 'lies', lies(q), 'luck', luck(q).toFixed(2), 'think', traps(q).map(Number).join('')));
+  stages.forEach((q, i) => console.log(i + 1, 'lies', lies(q), 'luck', luck(q).toFixed(2), 'think', traps(q).map(Number).join(''), 'same room', dull(q)));
 }
 const old = add && existsSync(`${dir}/days.js`) ? (await import(`../${dir}/days.js`)).DAYS : [];
 const days = [...old];

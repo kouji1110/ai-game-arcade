@@ -1,4 +1,4 @@
-import { backTo, check, clock, honest, inWindow, isShut, known, metAt, names, sure } from './logic.js';
+import { backTo, check, clock, honest, inWindow, isShut, known, metAt, names, reach, sure } from './logic.js';
 import { ROOM_H, ROOM_W, cat, face, food, house, portrait, roomX, roomY } from './draw.js';
 import { ASK, ASK_BAA, CLEAN, FOOD, HMM, KARA, NIGHTS, ROOMS, WHO, YES, did } from './words.js';
 import { STAGES } from './stages.js';
@@ -105,7 +105,7 @@ function people(list) {
       }
       const moved = g.dataset.r !== undefined && g.dataset.r !== String(r);
       g.dataset.r = r;
-      const step = Math.min(42, 164 / here.length);
+      const step = Math.min(54, 164 / here.length);
       const x = roomX(r) + ROOM_W / 2 + (i - (here.length - 1) / 2) * step;
       g.style.transform = `translate(${x}px, ${roomY(r) + ROOM_H}px)`;
       g.setAttribute('class', p.ghost ? 'ghost' : '');
@@ -123,10 +123,12 @@ function people(list) {
   });
   for (const g of [...folk.children]) if (!seen.has(g.dataset.id)) g.remove();
 }
+/** ×のわけ: 食べ物が消えた時刻の部屋、入れものがあった部屋、だれも行っていない部屋 */
+const whyShut = (r) => (r === q.place ? '食べ物が消えた時刻' : q.shut.find(([x]) => x === r)?.[1] === 'kara' ? '入れものが、ここに' : 'だれも来ていない');
 const cross = (r) => {
   const x = roomX(r) + ROOM_W / 2;
   const y = roomY(r) + ROOM_H / 2 + 6;
-  return `<rect x="${roomX(r)}" y="${roomY(r)}" width="${ROOM_W}" height="${ROOM_H}" fill="#3d1a0b" opacity=".62"/><path d="M${x - 18} ${y - 18}l36 36m0-36l-36 36" stroke="#ff6a55" stroke-width="8" stroke-linecap="round"/>`;
+  return `<rect x="${roomX(r)}" y="${roomY(r)}" width="${ROOM_W}" height="${ROOM_H}" fill="#3d1a0b" opacity=".62"/><path d="M${x - 18} ${y - 18}l36 36m0-36l-36 36" stroke="#ff6a55" stroke-width="8" stroke-linecap="round"/><text class="why" x="${x}" y="${roomY(r) + ROOM_H - 9}" text-anchor="middle">${whyShut(r)}</text>`;
 };
 function draw() {
   const k = known(q, round);
@@ -190,7 +192,7 @@ function opening() {
   return s;
 }
 function heard() {
-  open(`<h2 id="cardTitle">聞いた話</h2><div class="log">${opening()}${q.ask.slice(0, round + 1).flatMap((a) => a.say).map(told).join('')}</div><p class="key"><i class="o"></i>点線の丸は、本当にいた所<i class="s"></i>四角は、答えた所</p><button class="btn" data-close>とじる</button>`);
+  open(`<h2 id="cardTitle">聞いた話</h2><div class="log">${opening()}${q.ask.slice(0, round + 1).flatMap((a) => a.say).map(told).join('')}</div><p class="key"><span><i class="o"></i>本当にいた所</span><span><i class="s"></i>答えた所</span></p><button class="btn" data-close>とじる</button>`);
 }
 function speech() {
   const a = q.ask[round];
@@ -305,7 +307,11 @@ function found(bad, r) {
   $('talk').innerHTML = `<div class="ask big"><i style="background:${COLOR[by]}">${portrait(by)}</i><h2>${text}</h2></div>`;
   const b = backTo(q, round, said);
   const same = b.round === round;
-  $('foot').innerHTML = `<p class="note">${same ? 'うそが、ばれた' : `${clock(q.ask[b.round].t)}の答えが、まずかった`}</p><div class="row">${btn('tell', '正直に言う')}${btn('redo', same ? '言いなおす' : `${clock(q.ask[b.round].t)}から言いなおす`, true)}</div>`;
+  // 前の答えのせいなら、そのせいで何が残らなくなったかを言う
+  const early = q.ask[b.round].t;
+  const only = same ? [] : reach(q, said, a.t);
+  const blame = only.length && only.length < 3 ? `${clock(early)}に${ROOMS[said[early]]}と言うと、${T}は${only.map((x) => ROOMS[x]).join('か')}しか残らない` : `${clock(early)}の答えが、まずかった`;
+  $('foot').innerHTML = `<p class="note">${same ? 'うそが、ばれた' : blame}</p><div class="row">${btn('tell', '正直に言う')}${btn('redo', same ? '言いなおす' : `${clock(q.ask[b.round].t)}から言いなおす`, true)}</div>`;
   $('redo').onclick = () => {
     ({ round, said } = b);
     turn();
@@ -503,7 +509,7 @@ $('goList').onclick = () => {
 };
 $('goHelp').onclick = () =>
   open(
-    '<h2 id="cardTitle">遊び方</h2><ul><li>つまみ食いをした夜のことを、家族に聞かれます。聞かれた時刻にいた部屋を押して答えます。</li><li>だれかに会った時刻は、本当の部屋を答えます。</li><li>うそをつくときは、だれもいなかった部屋を。家族の話から、だれがどこにいたかを考えます。</li><li>20分で行けるのは、戸口か階段でつながった、となりの部屋までです。</li><li>×の部屋にいたと言うと、ばれます。</li><li>下の小さい家は、時刻ごとのようすです。丸が家族、四角が答えた所、点線の丸が本当にいた所。</li><li>家族は、うそを言いません。よく考えれば、どの晩も、勘にたよらずに答えきれます。</li><li>「ねこに聞く」と、ばれない部屋へ、ねこが歩いていきます。</li><li>「正直に言う」と、その晩はそこで終わりです。どうなるかは、言ってみてのお楽しみ。</li></ul><button class="btn" data-close>とじる</button>',
+    '<h2 id="cardTitle">遊び方</h2><ul><li>つまみ食いをした夜のことを、家族に聞かれます。聞かれた時刻にいた部屋を押して答えます。</li><li>だれかに会った時刻は、本当の部屋を答えます。</li><li>うそをつくときは、だれもいなかった部屋を。家族の話から、だれがどこにいたかを考えます。</li><li>20分で行けるのは、戸口か階段でつながった、となりの部屋まで。前に言った部屋からも、行けないといけません。戸口ですれちがっても、会ったことにはなりません。</li><li>会わなかったことも、手がかりです。あなたが本当にひとりでいた部屋には、その時刻、だれもいませんでした。</li><li>×の部屋にいたと言うと、ばれます。</li><li>下の小さい家は、時刻ごとのようすです。丸が家族、四角が答えた所、点線の丸が本当にいた所。</li><li>家族は、うそを言いません。よく考えれば、どの晩も、勘にたよらずに答えきれます。</li><li>「ねこに聞く」と、ばれない部屋へ、ねこが歩いていきます。</li><li>「正直に言う」と、その晩はそこで終わりです。どうなるかは、言ってみてのお楽しみ。</li></ul><button class="btn" data-close>とじる</button>',
   );
 $('home').onclick = title;
 function mute() {
