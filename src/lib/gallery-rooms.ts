@@ -1,0 +1,101 @@
+import { bodyOf } from './bus/bodies';
+
+/**
+ * The rooms of the gallery (/gallery/): which picture hangs where and how large, and who of the town stands before it.
+ * The people are the riders of 3番バス (`src/lib/bus/bodies.ts`), one to a room, somebody else every hour.
+ */
+export interface Hung {
+  id: string;
+  /** Width by height of its thumbnail. */
+  ratio: number;
+  /** Who comes to see it, and what they say to themselves: at most 22 letters, never how the work goes on. */
+  who: string;
+  says: string;
+  /** On a phone: over the whole width, or beside two others. */
+  phone?: 'wide' | 'tall';
+}
+export interface Room {
+  id: string;
+  name: string;
+  note: string;
+  /** Side by side on the wall; how wide each column is on a window of 1560. */
+  columns: readonly { wide: number; works: readonly Hung[] }[];
+}
+
+const PLACES: Room = {
+  id: 'iku',
+  name: '行ってみる',
+  note: '番号を変えると、ちがう場所に着きます。',
+  columns: [
+    { wide: 580, works: [{ id: 'shiranai-teiryujo', ratio: 4 / 3, who: 'yakin', says: '夜勤明けです。ここで、待たせてください。', phone: 'wide' }] },
+    { wide: 330, works: [{ id: 'furitsumoru', ratio: 3 / 4, who: 'yukidaruma', says: '雪のことなら、わたしに聞いて。', phone: 'tall' }] },
+    { wide: 320, works: [
+      { id: 'mumeito-sokuryozu', ratio: 4 / 3, who: 'sokuryo', says: 'この島、測りに行きたいなあ。' },
+      { id: 'toji-no-kage', ratio: 4 / 3, who: 'kansoku', says: '影の長さ、合っています。' },
+    ] },
+  ],
+};
+const HOMES: Room = {
+  id: 'kurashi',
+  name: 'だれかの暮らし',
+  note: '知らない人のことが、すこし分かります。',
+  columns: [
+    { wide: 330, works: [
+      { id: 'kumori-garasu', ratio: 4 / 3, who: 'shougakusei', says: 'ここ、名前かいてもいい？' },
+      { id: 'dareka-no-hikidashi', ratio: 3 / 2, who: 'kagiya', says: 'そのかぎ、うちで作ったやつだ。' },
+    ] },
+    { wide: 570, works: [{ id: 'danchi-monohoshi', ratio: 4 / 3, who: 'okami', says: '洗濯物を見れば、何人家族か分かります。', phone: 'wide' }] },
+    { wide: 330, works: [{ id: 'ekimae-machiawase', ratio: 1, who: 'futari', says: 'わたしたちの影も、何か言ってる？', phone: 'tall' }] },
+  ],
+};
+const HANDS: Room = {
+  id: 'sawaru',
+  name: 'さわると変わる',
+  note: '美術館ですが、さわってください。',
+  columns: [
+    { wide: 410, works: [{ id: 'hodoite-amu', ratio: 1, who: 'hitsuji', says: 'それ、もとは、わたしです。' }] },
+    { wide: 370, works: [
+      { id: 'jimen-no-danmen', ratio: 4 / 3, who: 'inu', says: 'うちの犬が、ほりたがっています。' },
+      { id: 'suna-no-niwa', ratio: 4 / 3, who: 'kakashi', says: '足あとを付けたのは、わたしではない。' },
+    ] },
+    { wide: 410, works: [{ id: 'kirikabu', ratio: 1, who: 'daiku', says: 'いい木だ。立っているときに会いたかった。' }] },
+  ],
+};
+const LIGHT: Room = {
+  id: 'hikari',
+  name: '写真ではありません',
+  note: '光の進みかたを、1本ずつ計算して描きました。どれも3枚ずつあります。',
+  columns: [
+    { wide: 480, works: [
+      { id: 'yama-no-asa', ratio: 16 / 10, who: 'moufu', says: '見ているだけで、寒い。' },
+      { id: 'kotatsu-no-mikan', ratio: 4 / 3, who: 'mikan', says: 'うちのみかんのほうが、あまいよ。' },
+    ] },
+    { wide: 330, works: [
+      { id: 'koori-no-shita', ratio: 4 / 3, who: 'koori', says: '上にのったら、割れるかな。' },
+      { id: 'asa-no-mizu', ratio: 4 / 3, who: 'hansode', says: '水を1杯、ください。' },
+    ] },
+    { wide: 420, works: [
+      { id: 'ameagari-nijuniji', ratio: 4 / 3, who: 'kasa', says: 'かさを忘れた人が、3人はいるね。' },
+      { id: 'oki-no-asa', ratio: 16 / 10, who: 'tsuri', says: 'この波なら、つれる。' },
+    ] },
+  ],
+};
+export const ROOMS: readonly Room[] = [PLACES, HOMES, HANDS, LIGHT];
+
+/** The wall of works nobody has chosen a room for yet: they hang there by themselves. */
+export function arrivals(works: readonly { id: string; data: { aspectRatio: string } }[]): Room {
+  const placed = new Set(ROOMS.flatMap(hungIn).map((h) => h.id));
+  const fresh = works.filter((w) => !placed.has(w.id));
+  const columns = fresh.map(({ id, data }) => {
+    const [a = 4, b = 3] = data.aspectRatio.split(':').map(Number);
+    return { wide: Math.min(400, 1200 / fresh.length), works: [{ id, ratio: a / b, who: 'nimotsu', says: 'お届けものです。' }] };
+  });
+  return { id: 'todoita', name: '届いたばかり', note: 'まだ、部屋が決まっていません。', columns };
+}
+
+export const hungIn = (room: Room): Hung[] => room.columns.flatMap((c) => [...c.works]);
+
+export const GUARD = { who: 'motobuchou', says: '閉館です。でも、見ていっていいですよ。' } as const;
+
+/** Somebody standing on (0, 0) in a box as large as anybody of them needs. They look to the left. */
+export const visitorSvg = (who: string): string => `<svg viewBox="-36 -78 72 80" aria-hidden="true">${bodyOf(who)}</svg>`;

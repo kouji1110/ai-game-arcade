@@ -318,6 +318,7 @@ body:has(.uso-bar:not([hidden])) .radio-mini {
 
 .uso-bag {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   padding: 18px 22px;

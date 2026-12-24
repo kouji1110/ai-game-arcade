@@ -37,8 +37,10 @@ export const look = () => {
     return rows;
   }, []);
 
-  if (document.documentElement.scrollWidth > innerWidth + 1) {
-    const out = all.filter((el) => main.contains(el) && el.getBoundingClientRect().right > innerWidth + 1);
+  // Not innerWidth: a phone zooms out to what sticks out, and innerWidth grows with it
+  const screenWide = document.documentElement.clientWidth;
+  if (document.documentElement.scrollWidth > screenWide + 1) {
+    const out = all.filter((el) => main.contains(el) && el.getBoundingClientRect().right > screenWide + 1);
     say('wide', out.at(-1) ?? document.body, `${document.documentElement.scrollWidth}px`);
   }
 

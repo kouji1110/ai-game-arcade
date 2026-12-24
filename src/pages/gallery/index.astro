@@ -2,58 +2,46 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import DailyPrint from '../../components/DailyPrint.astro';
-import ArtFrame from '../../components/ArtFrame.astro';
+import GalleryRoom from '../../components/GalleryRoom.astro';
 import { publishedArtworks } from '../../lib/artworks';
+import { ROOMS, arrivals } from '../../lib/gallery-rooms';
 
 const works = publishedArtworks(await getCollection('artworks'));
-const photos = works.filter((w) => w.data.photo);
-/** Hung first: what reviewers with no reason to be kind stayed longest at. The rest follow, the newest first. */
-const FRONT = ['mumeito-sokuryozu', 'shiranai-teiryujo', 'danchi-monohoshi', 'kumori-garasu'];
-const place = (id: string) => (FRONT.includes(id) ? FRONT.indexOf(id) : FRONT.length);
-const drawn = works.filter((w) => !w.data.photo).toSorted((a, b) => place(a.id) - place(b.id));
 ---
 
-<BaseLayout title="ギャラリー" description="AIがプログラムで描いた絵のギャラリー。ひらくたびに、ちがう絵が出ます。">
-  <section class="page-head">
-    <h1>ギャラリー</h1>
-    <p>
-      AIがプログラムで描いた絵を並べています。「動く絵・さわれる絵」は、ひらくたびに新しい絵ができます。同じ番号なら同じ絵が出るので、気に入った絵は番号つきのリンクで残せます。
-    </p>
-  </section>
-  {
-    works.length === 0 ? (
-      <p class="empty">まだ作品はありません。</p>
-    ) : (
-      <DailyPrint works={works} />
-      <section class="gallery-photos" aria-labelledby="photos-title">
-        <div class="sec-head">
-          <h2 id="photos-title">写真ではありません</h2>
-          <span class="sec-count">{photos.length}点</span>
-        </div>
-        <p class="gallery-lead">
-          カメラも、画像生成も使っていません。光がどう進んで、どこではねかえるかを、1本ずつ計算して描いた絵です。1枚に何十分もかかるので、どれも3枚ずつです。
-        </p>
-        <div class="gallery-wall is-large">
-          {photos.map((work) => (
-            <ArtFrame work={work} />
-          ))}
-        </div>
-      </section>
-      <section aria-labelledby="drawn-title">
-        <div class="sec-head">
-          <h2 id="drawn-title">動く絵・さわれる絵</h2>
-          <span class="sec-count">{drawn.length}点</span>
-        </div>
-        <div class="gallery-wall">
-          {drawn.map((work) => (
-            <ArtFrame work={work} />
-          ))}
-        </div>
-      </section>
-    )
-  }
+<BaseLayout title="ギャラリー" description="AIがプログラムで描いた絵の展示室。行ってみる絵、さわると変わる絵、写真にしか見えない絵。多くは、ひらくたびにちがう絵になります。">
+  <div class="gal" data-gal>
+    <DailyPrint works={works} />
+    {[arrivals(works), ...ROOMS].map((room) => <GalleryRoom room={room} works={works} />)}
+  </div>
 </BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { hourInJapan, isShut, turnOf } from '../../lib/gallery-clock';
+
+  onPage('gallery-rooms', (signal) => {
+    const gal = document.querySelector<HTMLElement>('[data-gal]');
+    if (!gal) return;
+    const show = () => {
+      const now = Date.now();
+      const shut = isShut(hourInJapan(now));
+      gal.classList.toggle('is-shut', shut);
+      gal.querySelectorAll('[data-gal-room]').forEach((room, r) => {
+        const guests = room.querySelectorAll<HTMLElement>('[data-gal-guest]');
+        const turn = turnOf(r, now, guests.length);
+        guests.forEach((g, i) => (g.hidden = shut || i !== turn));
+        const guard = room.querySelector<HTMLElement>('[data-gal-guard]');
+        if (guard) guard.hidden = !shut;
+      });
+    };
+    show();
+    const timer = setInterval(show, 60_000);
+    signal.addEventListener('abort', () => clearInterval(timer));
+  });
+</script>
 
 <style is:global>
   @import '../../styles/gallery.css';
+  @import '../../styles/gallery-rooms.css';
 </style>

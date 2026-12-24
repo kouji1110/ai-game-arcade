@@ -17,7 +17,7 @@ export function shrink(root: HTMLElement, signal: AbortSignal) {
   const yellow = getComputedStyle(root).getPropertyValue('--hi');
 
   const holder = canvas.parentElement!;
-  const pics = [...root.querySelectorAll<HTMLElement>('[data-span]')].map((el) => ({ el, img: el.querySelector('img')!, span: Number(el.dataset.span), y: 0, own: 1, near: false }));
+  const pics = [...root.querySelectorAll<HTMLElement>('[data-span]')].map((el) => ({ el, img: el.querySelector('img')!, lid: el.querySelector<HTMLElement>('[data-lid]'), span: Number(el.dataset.span), y: 0, own: 1, near: false }));
   const marks = [...root.querySelectorAll<HTMLElement>('[data-tall]')].map((el) => ({ el, tall: Number(el.dataset.tall), y: 0 }));
   /** Sizes on the screen, in CSS pixels. */
   let [w, h, person, ground, eye] = [0, 0, 0, 0, 0];
@@ -345,6 +345,8 @@ export function shrink(root: HTMLElement, signal: AbortSignal) {
         // Too near to see whole, it goes out of focus and away
         p.img.style.transform = `scale(${Math.min(k, 3.2).toFixed(4)})`;
         p.img.style.opacity = String(k > 1 ? 1 - soft(1.35, 3.2, k) : soft(0.004, 0.03, k));
+        // A lid over it is as large as it is, and goes with it
+        if (p.lid) Object.assign(p.lid.style, { transform: p.img.style.transform, opacity: p.img.style.opacity });
       }
   };
 

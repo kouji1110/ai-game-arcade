@@ -2738,5 +2738,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 280,
+    "due": 292,
+    "text": "第292回までに、ギャラリーの壁に、新しい絵を1枚掛ける",
+    "forecast": 55,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

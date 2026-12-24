@@ -98,7 +98,7 @@ for (const u of publishedUso()) items.set(`uso:${u.slug}`, { shelf: 'うそさ�
 const volume = (title: string, n: number, summary: string, href: string, slug: string): Item => ({ shelf: '図鑑', title, summary: `${summary}${n}点。`, href, thumb: joinBase(base, slug) });
 items.set('zukan:uchu', volume('マニアック図鑑 宇宙', SPACE.length, '取りよせられない、本当にある物。', zukanPath(base), 'zukan/miranda.jpg'));
 items.set('zukan:umi', volume('マニアック図鑑 深海', SEA.length, '下へ読むと、深くもぐります。', seaPath(base), 'zukan/umi/kushikurage.jpg'));
-items.set('zukan:mikuro', volume('マニアック図鑑 ミクロ', MICRO.length, '下へ読むと、小さくなります。', microPath(base), 'zukan/mikuro/kumamushi.jpg'));
+items.set('zukan:mikuro', volume('マニアック図鑑 ミクロ', MICRO.length, '下へ読むと、小さくなります。', microPath(base), 'zukan/mikuro/shio.jpg'));
 items.set('zukan:musubi', volume('マニアック図鑑 結び目', KNOTS.length, 'ページの端から端まで、1本のひも。', knotPath(base), 'zukan/musubi/awaji.webp'));
 items.set('life:tanpen', { shelf: 'いくつもの一生', title: '1編だけ読むなら', summary: 'だれも知らなくても読める、10の場面。', href: tanpenPath(base), thumb: filmPosterPath(base, 'hayaokuri') });
 
