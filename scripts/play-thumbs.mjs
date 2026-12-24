@@ -176,6 +176,21 @@ const GAMES = {
       await p.click('#call'); await p.waitForTimeout(500); await p.click('#call'); await p.waitForTimeout(1150);
     },
   },
+  'yoyaku-gomei': {
+    size: [390, 844], save: { 'yoyaku-gomei:sound': 'false', 'yoyaku-gomei:want': '"human"' }, frame: ['.faces', '.stage'], cover: true, hide: '.fact, .yubi, .bar',
+    async play(p) {
+      await p.evaluate(() => { let s = 23; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; });
+      await presses(p, '#start', 300);
+      for (let k = 0; k < 12; k++) {
+        if (await p.evaluate(() => document.querySelector('.faces .now span')?.textContent === 'マチ')) break;
+        if (await p.locator('#sheet:not([hidden]) [data-b]').count()) await p.locator('#card [data-b]').first().click();
+        else await p.locator('#view .foot .go:not(:disabled)').last().click();
+        await p.waitForTimeout(160);
+      }
+      await p.addStyleTag({ content: '.faces { padding-top: 10px !important } .stage { flex: 0 0 132px !important } #view .stage > svg { height: 172px !important }' });
+      await p.waitForTimeout(400);
+    },
+  },
 };
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json' };
