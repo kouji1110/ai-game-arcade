@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Koma from './Koma.astro';
 import NextPicks from './NextPicks.astro';
 import { EXPERIMENTS, experimentOf } from '../lib/lab/list';
 import { joinBase } from '../lib/paths';
@@ -15,17 +16,18 @@ const at = EXPERIMENTS.indexOf(it);
 const next = EXPERIMENTS[(at + 1) % EXPERIMENTS.length]!;
 ---
 
-<BaseLayout title={`${it.title}（${it.known}）`} description={it.summary}>
+<BaseLayout title={`${it.title}（実験室）`} description={it.summary}>
   <div class="lab" data-lab={slug}>
     <div class:list={[it.ask && 'lab-front']}>
     <header class="lab-head">
       <p class="back"><a href={joinBase(base, 'lab/')}>← 実験室</a></p>
       <h1>{it.title}</h1>
-      <p class="lab-known">{it.known}</p>
+      <p class="lab-known" data-known hidden={!!it.ask}>{it.known}</p>
     </header>
     {
       it.ask && (
         <section class="lab-ask" aria-label="予想">
+          <Koma slug={slug} steps={it.ask.steps} />
           <p class="lab-q">{it.ask.q}</p>
           <div class="lab-choices" data-guess>
             {it.ask.choices.map((c, i) => (
@@ -84,6 +86,8 @@ const next = EXPERIMENTS[(at + 1) % EXPERIMENTS.length]!;
       // Somebody who comes back has already seen it: the first guess stays the one that counts.
       keep(had[slug]?.seen ? had : watched(had, slug));
       line.classList.add('is-out');
+      // The name people know it by gives the answer away (「…のパラドックス」): it comes with the result.
+      root.querySelector<HTMLElement>('[data-known]')!.hidden = false;
       const words = () => {
         const say = document.createElement('b');
         say.textContent = mine < 0 ? '結果' : mine === right ? '予想どおり' : `予想は「${all[mine]!.textContent}」でした。答えは、`;

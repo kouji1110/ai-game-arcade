@@ -84,3 +84,11 @@
     font-size: var(--fs-base);
   }
 }
+
+/* Who a name is, for readers who began in the middle (lives-who.ts). */
+.life-who.is-told::after {
+  content: '（' attr(data-who) '）';
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 0.72em;
+}

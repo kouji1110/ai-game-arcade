@@ -55,5 +55,3 @@ export function lampAt(hour: number): { sun: boolean; way: number } {
   return { sun, way: ((hour + 0.5 - (sun ? 6 : 18) + 24) % 24) / 12 };
 }
 
-/** A heading without 「（集中運営、3:10の回）」 and the like: on the page of the day the hour says it. */
-export const taskOf = (title: string): string => title.replace(/（[^（）]*(?:運営|オーナー|持ち主)[^（）]*）$/, '').trim() || title;

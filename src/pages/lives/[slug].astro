@@ -8,6 +8,7 @@ import KnownOpened from '../../components/KnownOpened.astro';
 import LifeLine from '../../components/LifeLine.astro';
 import { ageStops, backlinks, decadeOf, isFuture, lifeEntries, lifeHues, publishedPeople, writtenUpTo } from '../../lib/lives';
 import { halfId, halfOf, secretsAt } from '../../lib/shitteiru/secrets';
+import { castAt } from '../../lib/lives-who';
 import { momentsOf } from '../../lib/futari/moments';
 import { futariPath, knownPath, lifePath, lifeTimelinePath, livesPath, paradePath } from '../../lib/paths';
 
@@ -147,7 +148,7 @@ const sceneList = entries.filter((e) => e.scene);
                 <div class="ly-what">
                   {e.events.map((line) => (
                     <p data-half={halfOf(person.id, e.age, line)}>
-                      <LifeLine text={line} year={e.year} people={who} />
+                      <LifeLine text={line} year={e.year} people={who} cast={castAt(person.id, e.age)} />
                     </p>
                   ))}
                   {secretsAt(person.id, e.age).map(({ secret, other }) => (
@@ -250,6 +251,8 @@ const sceneList = entries.filter((e) => e.scene);
   });
   import { lifeKnown } from '../../scripts/life-known';
   onPage('life-known', lifeKnown);
+  import { lifeWho } from '../../scripts/life-who';
+  onPage('life-who', lifeWho);
 
   import { LIFE_SHIORI_KEY, lifeNews, markLife, nextAge, parseLifeShiori } from '../../lib/life-shiori';
 

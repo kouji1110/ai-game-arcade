@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseDevlog } from '../src/lib/devlog';
-import { chiefOf, hoursOf, lampAt, taskOf } from '../src/lib/log-hours';
+import { chiefOf, hoursOf, lampAt } from '../src/lib/log-hours';
 
 const runs = parseDevlog(`---
 ## 2026-12-24 03:10 ポイの直し（集中運営）
@@ -35,11 +35,5 @@ describe('one day of the log by the hour', () => {
     expect(lampAt(17)).toEqual({ sun: true, way: 11.5 / 12 });
     expect(lampAt(18).sun).toBe(false);
     expect(lampAt(5).way).toBeCloseTo(11.5 / 12);
-  });
-
-  it('leaves out of a heading what only sorts it', () => {
-    expect(taskOf('影ふみ・小説（集中運営、3:10の回）')).toBe('影ふみ・小説');
-    expect(taskOf('（集中運営）')).toBe('（集中運営）');
-    expect(taskOf('ポイ一枚（直し）')).toBe('ポイ一枚（直し）');
   });
 });

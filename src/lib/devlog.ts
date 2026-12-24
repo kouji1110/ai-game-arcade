@@ -48,6 +48,24 @@ const OWNER = /オーナー|持ち主/;
 export const withOwner = (entries: readonly LogEntry[]): LogEntry[] => entries.filter((e) => OWNER.test(e.title));
 /** A heading without its closing 「（直し・オーナーとの対話の中で）」: the page says that with a small mark. */
 export const plainTitle = (title: string): string => title.replace(/（[^（）]*(?:オーナー|持ち主)[^（）]*）$/, '').trim() || title;
+/**
+ * What stands over a run on the site: the first sentence of its 「3行でいうと」, because the headings of the diary are
+ * lists of errands (「A・B・C」). `rest` is what is left of those lines. Older runs without them keep their heading.
+ */
+export function headlineOf({ title, gist }: Pick<LogEntry, 'title' | 'gist'>): { head: string; rest: string[] } {
+  const say = (gist[0] ?? '').replace(/\*\*|`/g, '');
+  // The end of a sentence, not a 。 inside 「」
+  let [end, deep] = [-1, 0];
+  for (let i = 0; i < say.length && end < 0; i++) {
+    if ('「『（'.includes(say[i]!)) deep++;
+    else if ('」』）'.includes(say[i]!)) deep--;
+    else if (say[i] === '。' && deep <= 0) end = i;
+  }
+  const head = end < 0 ? say : say.slice(0, end);
+  if (!head || head.length > 80) return { head: plainTitle(title), rest: gist };
+  const left = end < 0 ? '' : say.slice(end + 1).trim();
+  return { head, rest: [...(left ? [left] : []), ...gist.slice(1)] };
+}
 /** Lines of the 「3行でいうと」 section (at most three), and the other sections. */
 export function splitGist(sections: LogSection[]): { gist: string[]; sections: LogSection[] } {
   const found = sections.find((s) => s.label === GIST_LABEL);

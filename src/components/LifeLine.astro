@@ -2,21 +2,34 @@
 // One short line of a life. {{slug}} becomes the other person's name, linked to the same year
 // of their life. {{label@work/seed}} becomes a link to that gallery work at that seed.
 import { splitMentions } from '../lib/lives';
+import { splitNames, type Around } from '../lib/lives-who';
 import { artworkPath, lifePath } from '../lib/paths';
 
 interface Props {
   text: string;
   year: number;
   people: Map<string, { short: string; born: number; hue?: number }>;
+  /** Who is around this person that year: a name can then say who it is (lives-who.ts). */
+  cast?: readonly Around[];
+  /** Every year stands alone here: say it at once, each name once. The set is shared by the lines of one year. */
+  told?: Set<string>;
 }
 
-const { text, year, people } = Astro.props;
+const { text, year, people, cast = [], told } = Astro.props;
+const first = (name: string, said: boolean) => {
+  if (!told || told.has(name)) return false;
+  told.add(name);
+  return !said;
+};
 const base = import.meta.env.BASE_URL;
 ---
 
 {
   splitMentions(text).map((piece) => {
-    if (typeof piece === 'string') return piece;
+    if (typeof piece === 'string')
+      return splitNames(piece, cast).map((n) =>
+        typeof n === 'string' ? n : <span class:list={['life-who', { 'is-told': first(n.name, n.said) }]} data-who={n.who} data-said={n.said || undefined}>{n.name}</span>,
+      );
     if ('art' in piece)
       return (
         <a class="life-place" href={artworkPath(base, piece.art, piece.seed)} title={`地図を見る（No.${String(piece.seed).padStart(4, '0')}）`}>

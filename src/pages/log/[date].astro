@@ -6,9 +6,9 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LogBody from '../../components/LogBody.astro';
 import devlogSource from '../../../docs/devlog.md?raw';
-import { formatLogDate, groupByDate, inlineHtml, mistakesOf, parseDevlog } from '../../lib/devlog';
+import { formatLogDate, groupByDate, headlineOf, inlineHtml, mistakesOf, parseDevlog } from '../../lib/devlog';
 import { skyAt, skyInk } from '../../lib/gyakusan-sky';
-import { chiefOf, hoursOf, lampAt, taskOf } from '../../lib/log-hours';
+import { chiefOf, hoursOf, lampAt } from '../../lib/log-hours';
 import { logDayPath, logMistakesPath, logPath } from '../../lib/paths';
 import { pic } from '../../lib/pic';
 import { logWorksByDay } from './_works';
@@ -88,10 +88,10 @@ const dusk = hours.at(-1)?.hour;
                   <details class:list={['dy-run', entry === band.chief && 'is-chief']} id={`entry-${entry.index + 1}`}>
                     <summary>
                       <small>第{entry.index + 1}回{entry.time && `　${entry.time}`}</small>
-                      <span>{taskOf(entry.title)}</span>
+                      <span>{headlineOf(entry).head}</span>
                     </summary>
                     <div class="dy-paper">
-                      {entry.gist.map((line) => <p set:html={inlineHtml(line)} />)}
+                      {headlineOf(entry).rest.map((line) => <p set:html={inlineHtml(line)} />)}
                       <LogBody entry={entry} />
                     </div>
                   </details>

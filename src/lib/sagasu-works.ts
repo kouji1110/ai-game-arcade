@@ -92,7 +92,7 @@ export async function sagasuWorks(base: string): Promise<SagasuWork[]> {
     ...SEA.map((i): SagasuWork => ({ k: '図鑑', t: `${i.yomi}（${i.name}）`, h: seaPath(base, i.slug), l: [i.pitch, ...i.body, i.care].map(line) })),
     ...ITEMS.map((i): SagasuWork => ({ k: '図鑑', t: `${i.yomi}（${i.name}）`, h: zukanPath(base, i.slug), l: [i.pitch, ...i.body, i.care].map(line) })),
     // The question only, never the answer.
-    ...EXPERIMENTS.map((e): SagasuWork => ({ k: '実験室', t: e.title, h: labPath(base, e.slug), l: [e.known, e.summary, ...(e.ask ? [e.ask.q] : [])].map(line) })),
+    ...EXPERIMENTS.map((e): SagasuWork => ({ k: '実験室', t: e.title, h: labPath(base, e.slug), l: [e.known, e.summary, ...(e.ask ? [...e.ask.steps, e.ask.q] : [])].map(line) })),
     ...publishedUso().map((u): SagasuWork => ({ k: 'ミステリー', t: u.title, h: usoPath(base, u.slug), l: [u.summary, ...u.intro].map(line) })),
     ...CORNERS.map(([t, y, path, about]): SagasuWork => ({ k: 'ページ', t, y, h: joinBase(base, path), l: [line(about)] })),
     ...publishedMysteries(await getCollection('mysteries')).map((m): SagasuWork => ({

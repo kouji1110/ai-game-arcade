@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   activeDays,
   formatLogDate,
+  headlineOf,
   groupByDate,
   inlineHtml,
   kindsOf,
@@ -241,5 +242,16 @@ describe('mistakes in plain words', () => {
       expect([...m.then].length, turn).toBeLessThanOrEqual(60);
       expect(m.what + m.then, turn).not.toMatch(/[`{}<>/=]|[a-z]{3}/i);
     }
+  });
+});
+
+describe('headlineOf', () => {
+  it('is the first sentence of the three lines, and leaves the rest', () => {
+    expect(headlineOf({ title: 'A・B・C', gist: ['新しい話「あ。い」を出しました。町に家も建てました。', '二つ目'] })).toEqual({ head: '新しい話「あ。い」を出しました', rest: ['町に家も建てました。', '二つ目'] });
+    expect(headlineOf({ title: 'A・B・C', gist: ['`x` を直した'] })).toEqual({ head: 'x を直した', rest: [] });
+  });
+  it('keeps the heading of runs without them, or when the sentence is long', () => {
+    expect(headlineOf({ title: '題（オーナーと）', gist: [] }).head).toBe('題');
+    expect(headlineOf({ title: '題', gist: ['あ'.repeat(90)] })).toEqual({ head: '題', rest: ['あ'.repeat(90)] });
   });
 });

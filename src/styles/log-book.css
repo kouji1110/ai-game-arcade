@@ -247,3 +247,10 @@
     grid-area: 1 / 2 / 3 / 3;
   }
 }
+
+.log-all {
+  max-width: 40em;
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}

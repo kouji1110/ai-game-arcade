@@ -1,0 +1,98 @@
+{
+  "aminata-diallo": [
+    {"name": "ファトゥ", "who": "娘", "from": 28},
+    {"name": "イブライマ", "who": "夫", "from": 26}
+  ],
+  "edna-piercey": [
+    {"name": "ナン", "who": "祖母", "from": 0},
+    {"name": "ウィンス", "who": "兄", "from": 3}
+  ],
+  "gilson-amaral": [
+    {"name": "ヴァウジール", "who": "いとこ", "from": 9},
+    {"name": "クラウジア", "who": "競りの客", "from": 26},
+    {"name": "クラウジア", "who": "妻", "from": 27},
+    {"name": "クラウジア", "who": "別れた妻", "from": 34},
+    {"name": "ベアトリス", "who": "娘", "from": 28}
+  ],
+  "hanna-kowalska": [
+    {"name": "イェジ", "who": "クレーンの運転手", "from": 27},
+    {"name": "イェジ", "who": "夫", "from": 29},
+    {"name": "レオン", "who": "となりの机の同僚", "from": 23},
+    {"name": "エヴァ", "who": "娘", "from": 32},
+    {"name": "バシャさん", "who": "団地の人", "from": 44}
+  ],
+  "iwanaga-teruyo": [
+    {"name": "ミツオ", "who": "灯台の家の子", "from": 5},
+    {"name": "和美", "who": "工場の同室の人", "from": 18},
+    {"name": "勝", "who": "トラックの運転手", "from": 22},
+    {"name": "勝", "who": "夫", "from": 25},
+    {"name": "勝", "who": "別れた夫", "from": 41},
+    {"name": "晴美", "who": "娘", "from": 26},
+    {"name": "山根さん", "who": "職場の先輩", "from": 23},
+    {"name": "くまさん", "who": "勝の無線仲間", "from": 31},
+    {"name": "くまさん", "who": "勝が雇った人", "from": 32}
+  ],
+  "lucia-berti": [
+    {"name": "ティト", "who": "兄", "from": 2},
+    {"name": "アルベルト", "who": "局の技師", "from": 28},
+    {"name": "アルベルト", "who": "夫", "from": 30},
+    {"name": "ダニエル", "who": "息子", "from": 32},
+    {"name": "パブロ", "who": "息子の同級生", "from": 39},
+    {"name": "イネス", "who": "息子が連れた人", "from": 58},
+    {"name": "イネス", "who": "息子の妻", "from": 59},
+    {"name": "マルティナ", "who": "孫", "from": 61},
+    {"name": "ニコ", "who": "孫が連れた男の子", "from": 81}
+  ],
+  "marisol-cruz": [
+    {"name": "ヒメナ", "who": "姪", "from": 26},
+    {"name": "チュイ", "who": "タマル売り", "from": 31}
+  ],
+  "mitsuhashi-yoko": [
+    {"name": "ハル", "who": "母方の祖母", "from": 23}
+  ],
+  "nguyen-thi-thu": [
+    {"name": "フォン", "who": "後輩の実習生", "from": 26},
+    {"name": "フォン", "who": "仕事の相棒", "from": 33}
+  ],
+  "olafur-bjarnason": [
+    {"name": "ヘルガ", "who": "薬局で働く人", "from": 20},
+    {"name": "ヘルガ", "who": "妻", "from": 27},
+    {"name": "エッダ", "who": "娘", "from": 29},
+    {"name": "シッギ", "who": "電器屋", "from": 33}
+  ],
+  "park-minjun": [
+    {"name": "スジン", "who": "妹", "from": 3},
+    {"name": "ヘウォン", "who": "妻", "from": 29},
+    {"name": "ハヨン", "who": "娘", "from": 31}
+  ],
+  "ravi-menon": [
+    {"name": "アヌ", "who": "いとこ", "from": 13},
+    {"name": "サンディープ", "who": "商船学校の仲間", "from": 21}
+  ],
+  "sevim-arslan": [
+    {"name": "ギュル", "who": "幼なじみ", "from": 5},
+    {"name": "ムラト", "who": "時計屋", "from": 20},
+    {"name": "ムラト", "who": "夫", "from": 21},
+    {"name": "デニズ", "who": "娘", "from": 23},
+    {"name": "おばあさん", "who": "父の車", "from": 14}
+  ],
+  "toma-kautu": [
+    {"name": "テレシア", "who": "妹", "from": 3},
+    {"name": "カイエア", "who": "いとこ", "from": 23},
+    {"name": "ニナ", "who": "パン屋の店の人", "from": 29},
+    {"name": "ニナ", "who": "一緒に暮らす人", "from": 32}
+  ],
+  "toribio-condori": [
+    {"name": "ネリー", "who": "妹", "from": 3},
+    {"name": "ドン・フリオ", "who": "縫い場の社長", "from": 21},
+    {"name": "エルサ", "who": "マス売りの人", "from": 28},
+    {"name": "エルサ", "who": "妻", "from": 29},
+    {"name": "マリナ", "who": "娘", "from": 32}
+  ],
+  "wagih-nassar": [
+    {"name": "ハムディ", "who": "友だち", "from": 18},
+    {"name": "サミーハ", "who": "フィルム係の人", "from": 28},
+    {"name": "サミーハ", "who": "妻", "from": 30},
+    {"name": "ナジュマ", "who": "娘", "from": 31}
+  ]
+}

@@ -1,0 +1,180 @@
+/**
+ * What a question of 実験室 is about, in two or three small pictures (240×160 each; Koma.astro). A visitor
+ * wrote that the questions were hard to understand: they were one long paragraph each. The words under the
+ * pictures are `ask.steps` in list.ts. A picture shows the situation and never how it ends.
+ */
+const INK = '#0f1014';
+const HI = '#ffe500';
+const GREY = '#8a8d99';
+const PALE = '#dcdee5';
+const WHITE = '#fff';
+const EDGE = `stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
+type P = readonly [number, number];
+
+/** Somebody standing with their feet at (x, y). `hand` = where the right hand is, from the shoulder. */
+const man = (x: number, y: number, f: string = INK, k = 1, hand?: P) =>
+  `<g transform="translate(${x} ${y}) scale(${k})">${hand ? `<path d="M8 -36L${8 + hand[0]} ${-36 + hand[1]}" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M8 -36L${8 + hand[0]} ${-36 + hand[1]}" stroke="${f}" stroke-width="6" stroke-linecap="round"/>` : ''}<rect x="-14" y="-44" width="28" height="44" rx="12" fill="${f}" ${EDGE}/><circle cy="-60" r="12" fill="${f}" ${EDGE}/></g>`;
+const arrow = (d: string, tip: P, turn: number, w = 6, c = INK) =>
+  `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><path d="M-13 -10L2 0L-13 10" transform="translate(${tip[0]} ${tip[1]}) rotate(${turn})" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const word = (x: number, y: number, s: number, t: string, f = INK) => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" fill="${f}">${t}</text>`;
+const box = (x: number, y: number, w: number, h: number, f: string, r = 8) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${EDGE}/>`;
+const floor = (y = 140) => `<path d="M0 ${y}H240" stroke="${INK}" stroke-width="5"/>`;
+const grid = (n: number, m: number, draw: (col: number, row: number, i: number) => string) => Array.from({ length: n * m }, (_, i) => draw(i % n, Math.floor(i / n), i)).join('');
+const cross = (x: number, y: number, r: number, w = 10) => `<path d="M${x - r} ${y - r}L${x + r} ${y + r}M${x + r} ${y - r}L${x - r} ${y + r}" stroke="${INK}" stroke-width="${w}" stroke-linecap="round"/>`;
+const coin = (x: number, y: number, face: string, r = 22, f = WHITE) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${EDGE}/>${word(x, y + r * 0.42, r * 1.15, face)}`;
+const rain = (x0: number, x1: number, y0: number, y1: number) => {
+  let d = '';
+  for (let y = y0, r = 0; y < y1; y += 24, r++) for (let x = x0 + (r % 2) * 13; x < x1; x += 26) d += `M${x} ${y}l-4 12`;
+  return `<path d="${d}" stroke="${GREY}" stroke-width="4" stroke-linecap="round"/>`;
+};
+const umbrella = (x: number, y: number, k = 1, f = HI) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 0V44q0 9-9 9" fill="none" ${EDGE}/><path d="M-36 6a36 32 0 0 1 72 0q-9-8-18 0q-9-8-18 0q-9-8-18 0q-9-8-18 0z" fill="${f}" ${EDGE}/></g>`;
+const shut = (x: number, y: number, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0-52V6q0 7 7 7" fill="none" ${EDGE}/><path d="M-8-40h16L0 0z" fill="${HI}" ${EDGE}/></g>`;
+const house = (x: number, y: number) => `<path d="M${x} ${y}v-42l30-28 30 28v42z" fill="${WHITE}" ${EDGE}/><rect x="${x + 21}" y="${y - 30}" width="18" height="30" fill="${INK}"/>`;
+const office = (x: number, y: number) => box(x, y - 88, 54, 88, GREY, 2) + grid(2, 3, (c, r) => `<rect x="${x + 11 + c * 19}" y="${y - 76 + r * 21}" width="13" height="12" fill="${WHITE}"/>`) + `<rect x="${x + 19}" y="${y - 16}" width="16" height="16" fill="${INK}"/>`;
+const busOf = (x: number, y: number, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">${box(0, -46, 74, 40, HI, 9)}<path d="M10-36h14v13H10zM30-36h14v13H30zM50-36h14v13H50z" fill="${INK}"/><circle cx="18" cy="-6" r="8" fill="${INK}"/><circle cx="56" cy="-6" r="8" fill="${INK}"/></g>`;
+const gift = (x: number, y: number, f: string, tie: string, s = 38) => `${box(x - s / 2, y - s, s, s, f, 5)}<path d="M${x} ${y - s}v${s}M${x - s / 2} ${y - s / 2}h${s}" stroke="${tie}" stroke-width="6"/><path d="M${x} ${y - s}q-16-16-17-3q1 6 17 3q16-16 17-3q-1 6-17 3" fill="none" ${EDGE}/>`;
+const card = (x: number, y: number, t: string, f = WHITE, turn = 0, w = 36, h = 50) => `<g transform="translate(${x} ${y}) rotate(${turn})">${box(-w / 2, -h / 2, w, h, f, 6)}${word(0, 9, 26, t)}</g>`;
+const mikan = (x: number, y: number, r: number) => `<ellipse cx="${x}" cy="${y - r * 0.88}" rx="${r}" ry="${r * 0.88}" fill="#ff9412" ${EDGE}/><path d="M${x} ${y - r * 1.76}q${r * 0.3} ${-r * 0.45} ${r * 0.75} ${-r * 0.12}q${-r * 0.3} ${r * 0.3} ${-r * 0.75} ${r * 0.12}z" fill="#2f7d32"/>`;
+const belt = `<rect x="-20" y="112" width="280" height="26" rx="13" fill="${INK}"/>${[10, 45, 80, 115, 150, 185, 220].map((x) => `<circle cx="${x}" cy="125" r="6" fill="${GREY}"/>`).join('')}`;
+
+const door = (x: number, f: string, t = '') => `${box(x, 30, 56, 110, f, 3)}<circle cx="${x + 45}" cy="90" r="4.500" fill="${INK}"/>${t ? word(x + 27, 82, 34, t) : ''}`;
+const open = (x: number) => `<rect x="${x}" y="30" width="56" height="110" fill="${INK}" ${EDGE}/><path d="M${x} 30l-20 8v112l20-10z" fill="${PALE}" ${EDGE}/>${['は', 'ず', 'れ'].map((t, i) => word(x + 30, 68 + i * 27, 24, t, WHITE)).join('')}`;
+
+/** A small world of squares: which are alive is worked out nowhere, it only has to look like one. */
+const ALIVE = '0010011000011000100100011010010001100110001000110010';
+const cells = (x0: number, y0: number, n: number, m: number, s: number, change = -1) =>
+  grid(n, m, (c, r, i) => `<rect x="${x0 + c * s}" y="${y0 + r * s}" width="${s - 2}" height="${s - 2}" fill="${i === change ? HI : ALIVE[(i * 7 + r) % ALIVE.length] === '1' ? INK : '#e9ebf0'}"${i === change ? ` ${EDGE.replace('"5"', '"4"')}` : ''}/>`);
+const coins = (x: number, n: number, f: string) => Array.from({ length: n }, (_, i) => `<ellipse cx="${x}" cy="${128 - i * 11}" rx="25" ry="9" fill="${f}" stroke="${INK}" stroke-width="4"/>`).join('');
+/** A pile of coins that gets lower from left to right. */
+const loses = (t: string, f: string) => `${floor()}${box(14, 14, 50, 50, f, 12)}${word(39, 51, 34, t)}${coins(100, 7, HI)}${coins(155, 5, HI)}${coins(210, 3, HI)}`;
+const paper = (x: number, y: number, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">${box(-24, -34, 48, 68, WHITE, 4)}${[1, 2, 3].map((n) => `${word(-11, -11 + (n - 1) * 20, 16, String(n))}<path d="M1 ${-17 + (n - 1) * 20}h13" stroke="${n === 1 ? INK : GREY}" stroke-width="6"/>`).join('')}</g>`;
+const link = (a: P, b: P, c = INK) => `<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="${c}" stroke-width="5"/>`;
+const dot = (p: P, f: string, r = 13) => `<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${f}" ${EDGE}/>`;
+const ME: P = [66, 80];
+const PAL: P = [150, 80];
+const mine: P[] = [[28, 34], [26, 122]];
+const theirs: P[] = [[206, 24], [224, 62], [222, 104], [186, 138], [140, 24]];
+const roads = (cut: boolean) => `<path d="M34 80L120 24L206 80L120 136Z" fill="none" stroke="${INK}" stroke-width="24" stroke-linejoin="round"/><path d="M34 80L120 24L206 80L120 136Z" fill="none" stroke="${PALE}" stroke-width="14" stroke-linejoin="round"/>${cut ? `<path d="M120 30V130" stroke="${INK}" stroke-width="24"/><path d="M120 24V136" stroke="${HI}" stroke-width="14"/>` : ''}`;
+const town = `<path d="M6 100V72l22-20 22 20v28z" fill="${WHITE}" ${EDGE}/><rect x="192" y="48" width="40" height="54" fill="${GREY}" ${EDGE}/><path d="M202 60h7v9h-7zM215 60h7v9h-7zM202 77h7v9h-7zM215 77h7v9h-7z" fill="${WHITE}"/>`;
+const car = (x: number, y: number, turn: number) => `<rect x="-9" y="-5" width="18" height="10" rx="4" fill="${INK}" transform="translate(${x} ${y}) rotate(${turn})"/>`;
+/** The ant from above, its head towards `turn`. */
+const ant = (x: number, y: number, turn: number, k = 1) => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${k})"><path d="M-15-9L0-1L15-9M-17 2H17M-15 14L0 3L15 14M-3-17L-8-25M3-17L8-25" fill="none" stroke="${GREY}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><ellipse cy="15" rx="7" ry="10" fill="${GREY}"/><circle r="4.500" fill="${GREY}"/><circle cy="-12" r="6" fill="${GREY}"/></g>`;
+const bend = (from: string, to: string, right: boolean) => `${[0, 1, 2].map((i) => box(21 + i * 66, 47, 66, 66, i === 1 ? from : WHITE, 0)).join('')}${ant(120, 82, 0, 1.25)}${right ? arrow('M120 34Q122 14 160 14H186V30', [186, 36], 90) : arrow('M120 34Q118 14 80 14H54V30', [54, 36], 90)}<g>${box(right ? 24 : 176, 122, 32, 32, from, 0)}${arrow(right ? 'M68 138H98' : 'M170 138H142', right ? [100, 138] : [140, 138], right ? 0 : 180, 5)}${box(right ? 112 : 96, 122, 32, 32, to, 0)}</g>`;
+const ball = (x: number, y: number, f: string, r = 17) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${WHITE}"/><path d="M${x - r} ${y}a${r} ${r} 0 0 1 ${2 * r} 0z" fill="${f}"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" ${EDGE}/><path d="M${x - r} ${y}h${2 * r}" stroke="${INK}" stroke-width="4"/>`;
+const seat = (x: number, y: number, f: string) => box(x, y, 30, 24, f, 6);
+const net = (x: number, faces: string, f: string, ink: string) => grid(2, 3, (c, r, i) => `${box(x + c * 31, 24 + r * 38, 31, 38, f, 3)}${word(x + 15.5 + c * 31, 52 + r * 38, 25, faces[i]!, ink)}`);
+const die = (x: number, y: number, t: string, f: string, turn = 0, s = 50, ink = INK) => `<g transform="translate(${x} ${y}) rotate(${turn})">${box(-s / 2, -s / 2, s, s, f, 10)}${word(0, s * 0.27, s * 0.72, t, ink)}</g>`;
+const noodle = (d: string) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#b5a68f" stroke-width="6" stroke-linecap="round"/>`;
+const bowl = `<path d="M20 74h200q-6 70-64 76H84Q26 144 20 74z" fill="${HI}" ${EDGE}/>`;
+const lift = (floorNo: number, extra = '') => `${box(70, 8, 100, 144, WHITE, 2)}${Array.from({ length: 9 }, (_, i) => `<path d="M70 ${22.4 + i * 14.4}h100" stroke="${GREY}" stroke-width="2"/>`).join('')}<rect x="106" y="10" width="28" height="140" fill="${GREY}"/><rect x="108" y="${152 - floorNo * 14.4 + 1}" width="24" height="13" rx="3" fill="${HI}" stroke="${INK}" stroke-width="3"/>${extra}`;
+const crowd = (hit: (i: number) => boolean) => grid(11, 5, (c, r, i) => `<g transform="translate(${20 + c * 20} ${20 + r * 30})"><circle r="5.500" cy="-5" fill="${hit(i) ? HI : GREY}"${hit(i) ? ` stroke="${INK}" stroke-width="3"` : ''}/><rect x="-7" y="1" width="14" height="14" rx="5" fill="${hit(i) ? HI : GREY}"${hit(i) ? ` stroke="${INK}" stroke-width="3"` : ''}/></g>`);
+const strip = (sign: string, f: string) => `${box(-26, -44, 52, 88, WHITE, 10)}<rect x="-13" y="-30" width="26" height="34" rx="5" fill="${f}" stroke="${INK}" stroke-width="4"/>${word(0, -4, 27, sign)}`;
+
+const KOMA: Record<string, readonly string[]> = {
+  'monty-hall': [
+    `${floor()}${[22, 92, 162].map((x) => door(x, WHITE, '？')).join('')}`,
+    `${floor()}${door(22, HI)}${door(92, WHITE)}${door(162, WHITE)}${man(66, 154, WHITE, 0.95, [-22, -20])}`,
+    `${floor()}${door(12, HI)}${open(112)}${door(178, WHITE)}${man(88, 154, INK, 0.95, [18, -22])}`,
+  ],
+  life: [
+    cells(12, 8, 9, 6, 24),
+    `${cells(8, 40, 5, 5, 21)}${cells(130, 40, 5, 5, 21, 7)}${arrow('M92 24Q120 8 146 22', [150, 26], 40, 5)}`,
+    `${cells(8, 40, 5, 5, 21)}${cells(130, 40, 5, 5, 21)}${word(182, 116, 76, '？').replace('<text', `<text stroke="${HI}" stroke-width="12" paint-order="stroke"`)}${word(59, 26, 18, '300回あと')}${word(181, 26, 18, '300回あと')}`,
+  ],
+  'make-make': [
+    loses('A', WHITE),
+    loses('B', PALE),
+    `${floor()}${['A', 'B', 'B', 'A', 'B'].map((t, i) => `${box(12 + i * 44, 20, 36, 36, t === 'A' ? WHITE : PALE, 9)}${word(30 + i * 44, 47, 25, t)}`).join('')}${coins(62, 5, HI)}${arrow('M104 108H138', [142, 108], 0)}${word(186, 130, 58, '？')}`,
+  ],
+  tanjobi: [
+    `${floor()}<path d="M170 140V26h50v114" fill="${INK}" ${EDGE}/>${man(38, 140, PALE)}${man(80, 140, WHITE)}${man(122, 140, GREY)}${arrow('M196 58H160', [156, 58], 180, 6, HI)}`,
+    `${floor()}${man(56, 140, HI)}${man(120, 140, PALE)}${man(184, 140, HI)}${[56, 184].map((x) => `${box(x - 33, 8, 66, 36, WHITE, 8)}${word(x, 32, 15, '5月12日')}`).join('')}`,
+  ],
+  bus: [
+    `${floor(112)}${[4, 84, 164].map((x) => busOf(x, 108, 0.92)).join('')}${word(120, 40, 24, '平均10分おき')}<path d="M44 140h80M124 140h80" stroke="${INK}" stroke-width="4"/><path d="M44 130v20M124 130v20M204 130v20" stroke="${INK}" stroke-width="4"/>`,
+    `${floor(112)}${busOf(2, 108, 0.72)}${busOf(58, 108, 0.72)}${busOf(182, 108, 0.72)}${word(122, 40, 24, 'ばらばら')}<path d="M29 140H209" stroke="${INK}" stroke-width="4"/><path d="M29 130v20M85 130v20M209 130v20" stroke="${INK}" stroke-width="4"/>`,
+    `${floor()}<path d="M62 140V40" ${EDGE}/><circle cx="62" cy="36" r="24" fill="${HI}" ${EDGE}/>${word(62, 43, 17, 'バス')}${man(124, 140, WHITE)}<circle cx="190" cy="66" r="30" fill="${WHITE}" ${EDGE}/><path d="M190 48v18l13 9" fill="none" ${EDGE}/>`,
+  ],
+  senkyo: [
+    `${paper(48, 58)}${paper(120, 50)}${paper(192, 58)}${[24, 48, 72, 96, 120, 144, 168, 192, 216].map((x) => man(x, 164, x === 96 ? HI : WHITE, 0.6)).join('')}`,
+    `${paper(120, 52, 0.95)}${[42, 120, 198].map((x, i) => `${arrow(`M${120 + (i - 1) * 28} 92L${x} 106`, [x, 110], i === 0 ? 120 : i === 1 ? 90 : 60, 5)}${box(x - 36, 122, 72, 32, i === 1 ? HI : WHITE, 8)}${word(x, 144, 14, ['1位の人数', '点数', '決選'][i]!)}`).join('')}`,
+  ],
+  tomodachi: [
+    `${link([44, 44], [118, 84])}${link([118, 84], [196, 40])}${link([118, 84], [88, 132])}${link([118, 84], [186, 126])}${link([196, 40], [186, 126])}${dot([44, 44], WHITE, 17)}${dot([118, 84], WHITE, 17)}${dot([196, 40], WHITE, 17)}${dot([88, 132], WHITE, 17)}${dot([186, 126], WHITE, 17)}`,
+    `${link(ME, PAL)}${mine.map((p) => link(ME, p)).join('')}${theirs.map((p) => link(PAL, p, GREY)).join('')}${[...mine, ...theirs].map((p) => dot(p, PALE, 11)).join('')}${dot(ME, HI, 22)}${dot(PAL, WHITE, 22)}${word(66, 87, 18, '3人')}${word(150, 90, 26, '？')}`,
+  ],
+  michi: [
+    `${roads(false)}<path d="M34 80L120 24M120 136L206 80" stroke="${HI}" stroke-width="14"/>${town}${car(120, 24, 0)}${car(120, 136, 0)}${word(56, 34, 21, '20分')}${word(186, 34, 21, '45分')}${word(56, 143, 21, '45分')}${word(188, 143, 21, '20分')}${word(120, 89, 25, '65分')}`,
+    `${roads(true)}${town}${box(84, 62, 72, 36, WHITE, 8)}${word(120, 88, 24, '0分')}`,
+    `${roads(true)}${town}${box(78, 58, 84, 44, HI, 10)}${word(120, 89, 26, '？分')}`,
+  ],
+  hako: [
+    `${grid(7, 4, (c, r, i) => `${box(9 + c * 32.500, 10 + r * 37, 27, 29, i === 9 ? HI : WHITE, 4)}`)}${card(120, 66, '37', HI, -6, 46, 56)}`,
+    `${floor()}${grid(4, 3, (c, r, i) => box(104 + c * 33, 26 + r * 36, 28, 28, [0, 5, 6].includes(i) ? INK : WHITE, 4))}${man(54, 140, HI, 1.1, [34, -14])}`,
+    `${[24, 62, 100, 138, 176, 214].map((x, i) => man(x, 122, i === 3 ? INK : WHITE, 0.9)).join('')}${cross(138, 30, 14)}${word(120, 150, 20, '全員の負け')}`,
+  ],
+  ari: [
+    bend(WHITE, INK, true),
+    bend(INK, WHITE, false),
+    `${grid(9, 6, (c, r) => `<rect x="${5 + c * 26}" y="${2 + r * 26}" width="24" height="24" fill="${['14', '23', '24', '33', '35'].includes(`${r}${c}`) ? INK : '#e9ebf0'}"/>`)}${ant(147, 66, 90, 1)}${word(120, 146, 34, '1万歩').replace('<text', `<text stroke="${HI}" stroke-width="12" paint-order="stroke"`)}`,
+  ],
+  detarame: [
+    `${box(18, 22, 96, 78, WHITE, 16)}${word(66, 78, 46, '左')}${box(126, 22, 96, 78, HI, 16)}${word(174, 78, 46, '右')}${'右左左右左右右右左左'.split('').map((t, i) => `<rect x="${18 + i * 20.700}" y="120" width="17" height="22" rx="4" fill="${t === '右' ? HI : WHITE}" stroke="${INK}" stroke-width="3"/>`).join('')}`,
+    `${floor()}${box(20, 62, 84, 78, PALE, 12)}<circle cx="46" cy="92" r="8" fill="${INK}"/><circle cx="78" cy="92" r="8" fill="${INK}"/><path d="M46 116h32" ${EDGE}/><path d="M62 62V46" ${EDGE}/><path d="M112 78l18-16V16h98v66H132z" fill="${WHITE}" ${EDGE}/>${word(180, 44, 19, 'つぎは')}${word(180, 72, 25, '「右」')}`,
+  ],
+  gacha: [
+    grid(5, 2, (c, r, i) => ball(30 + c * 45, 46 + r * 62, [INK, HI, GREY, '#ff9412', PALE][(i * 2 + r) % 5]!)) + grid(5, 2, (c, r, i) => word(30 + c * 45, 59 + r * 62, 13, String(i + 1))),
+    `${floor()}${box(18, 14, 84, 74, WHITE, 26)}${ball(44, 66, HI, 13)}${ball(76, 66, GREY, 13)}${ball(60, 42, INK, 13)}${box(14, 84, 92, 56, INK, 10)}<circle cx="44" cy="112" r="14" fill="${PALE}"/><path d="M34 112h20" ${EDGE}/><rect x="68" y="108" width="28" height="22" rx="4" fill="${GREY}"/>${ball(146, 121, HI)}${ball(192, 121, HI)}${word(170, 84, 22, 'ダブり')}`,
+  ],
+  koukan: [
+    `${floor()}${gift(44, 140, HI, INK, 40)}${gift(120, 140, WHITE, INK, 40)}${gift(196, 140, INK, HI, 40)}${arrow('M52 78Q120 6 184 62', [190, 68], 48)}${arrow('M186 84Q150 62 130 76', [126, 80], 140, 5)}`,
+    `${floor()}${man(76, 140, WHITE, 1.15, [30, 8])}${gift(140, 140, HI, INK, 42)}${box(120, 14, 104, 46, WHITE, 12)}${word(172, 45, 21, 'わたしの')}`,
+    `${grid(5, 2, (c, r) => man(20 + c * 18, 66 + r * 42, WHITE, 0.52))}${word(56, 148, 22, '10人')}<path d="M118 12V148" stroke="${INK}" stroke-width="4"/>${grid(10, 10, (c, r) => `<circle cx="${132 + c * 10.500}" cy="${20 + r * 10.500}" r="3.700" fill="${INK}"/>`)}${word(180, 148, 22, '100人')}`,
+  ],
+  seki: [
+    `${grid(5, 3, (c, r, i) => seat(24 + c * 42, 14 + r * 30, i === 7 ? HI : WHITE))}${man(56, 156, HI, 0.8)}${word(96, 134, 27, '？')}${arrow('M86 114Q122 118 124 100', [124, 96], -90, 5)}`,
+    `${grid(5, 3, (c, r, i) => seat(24 + c * 42, 14 + r * 30, i === 7 ? HI : i < 5 ? GREY : WHITE))}${man(122, 160, WHITE, 0.8)}${cross(123, 86, 9, 7)}${arrow('M146 124Q184 124 184 102', [184, 96], -90, 5)}`,
+    `${grid(5, 3, (c, r, i) => seat(24 + c * 42, 14 + r * 30, i === 12 ? WHITE : GREY))}${man(120, 162, INK, 0.85)}${word(178, 140, 23, '100人め')}`,
+  ],
+  saikoro: [
+    `${net(9, '333336', INK, WHITE).replaceAll(`stroke="${INK}"`, `stroke="${GREY}"`)}${net(89, '222555', WHITE, INK)}${net(169, '144444', HI, INK)}`,
+    `${floor()}${man(52, 140, WHITE, 1, [22, -14])}${man(188, 140, GREY, 1)}${die(96, 74, '？', PALE, 0, 40)}${word(52, 40, 22, '先')}${word(188, 40, 22, 'あと')}`,
+    `${die(70, 66, '5', WHITE, -10, 62)}${die(172, 66, '4', HI, 9, 62)}${word(121, 80, 36, '＞')}${word(70, 140, 24, '勝ち')}`,
+  ],
+  mikan: [
+    `${belt}${mikan(40, 112, 19)}${mikan(102, 112, 31)}${mikan(160, 112, 15)}${mikan(208, 112, 24)}${arrow('M176 34H70', [66, 34], 180)}`,
+    `${belt}${mikan(46, 112, 16)}${mikan(190, 112, 22)}${mikan(118, 80, 30)}<path d="M118-6V14" stroke="${INK}" stroke-width="24"/><path d="M92 42Q88 12 118 12Q148 12 144 42" fill="none" stroke="${INK}" stroke-width="12" stroke-linecap="round"/>`,
+    `${belt}${mikan(176, 112, 18)}${mikan(38, 112, 30)}${arrow('M84 40H28', [24, 40], 180)}${cross(124, 60, 16)}<path d="M150 30Q124 6 98 30" fill="none" ${EDGE}/>`,
+  ],
+  kasa: [
+    `${floor()}${house(12, 140)}${office(174, 140)}${arrow('M84 74H158', [162, 74], 0, 5)}${word(122, 60, 20, '朝')}${arrow('M160 112H86', [82, 112], 180, 5)}${word(122, 132, 20, '夕方')}`,
+    `${rain(10, 236, 4, 130)}${floor()}${umbrella(142, 44, 1.25)}${man(120, 140, WHITE, 0.95, [14, -2])}`,
+    `${floor()}<circle cx="202" cy="38" r="20" fill="${HI}" ${EDGE}/>${house(12, 140)}${shut(92, 126)}${shut(112, 126)}${man(168, 140, WHITE)}${arrow('M194 104H220', [224, 104], 0, 5)}`,
+  ],
+  soba: [
+    `${bowl}${noodle('M50 70q20-40 44-12t40-8')}${noodle('M84 72q30-60 60-26t44 20')}${noodle('M130 70q18-30 44-14')}${word(120, 122, 28, '100本')}`,
+    `${noodle('M12 132Q30 60 104 66')}${noodle('M228 132Q212 60 138 66')}<circle cx="121" cy="66" r="19" fill="${HI}" ${EDGE}/><path d="M112 58q18 0 18 16M130 58q-18 0-18 16" fill="none" stroke="${INK}" stroke-width="4"/>`,
+    `${noodle('M30 60q22-40 46-6t-8 46')}${noodle('M96 126q30 20 50-14t48-8')}${noodle('M130 40q34-26 66 6')}${[[30, 60], [68, 100], [96, 126], [194, 104], [130, 40], [196, 46]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="${HI}" stroke="${INK}" stroke-width="4"/>`).join('')}`,
+  ],
+  osaki: [
+    `${['表', '裏', '裏', '表', '裏'].map((t, i) => coin(30 + i * 45, 90 - (i % 2) * 14, t, 21, t === '表' ? HI : WHITE)).join('')}<path d="M20 134H190" stroke="${INK}" stroke-width="5"/>${arrow('M180 134H214', [218, 134], 0, 5)}`,
+    `${man(34, 78, WHITE, 0.85)}${man(34, 156, GREY, 0.85)}${['表', '裏', '裏'].map((t, i) => coin(92 + i * 50, 46, t, 21, t === '表' ? HI : WHITE)).join('')}${['裏', '裏', '裏'].map((_, i) => coin(92 + i * 50, 122, '？', 21, PALE)).join('')}`,
+    `${['裏', '表', '表', '裏', '裏'].map((t, i) => coin(30 + i * 45, 76, t, 20, t === '表' ? HI : WHITE)).join('')}${box(92, 44, 142, 64, 'none', 14)}${word(163, 142, 26, 'そろった！')}`,
+  ],
+  kiru: [
+    ['1', '2', '3', '4', '5'].map((t, i) => card(52 + i * 34, 82 + Math.abs(i - 2) * 5, t, i === 2 ? HI : WHITE, (i - 2) * 9, 44, 66)).join(''),
+    `${[0, 1, 2, 3, 4, 5].map((i) => box(28, 124 - i * 9, 74, 11, i > 3 ? HI : WHITE, 3)).join('')}${[0, 1].map((i) => box(142, 124 - i * 9, 74, 11, WHITE, 3)).join('')}${arrow('M66 60Q120 4 172 78', [176, 86], 65)}${word(196, 40, 24, '10回')}`,
+    `${['8', '3', '4', 'K', '6'].map((t, i) => card(30 + i * 45, 58, t, i === 1 || i === 2 ? HI : WHITE, 0, 42, 62)).join('')}<path d="M75 102v14h45v-14" fill="none" ${EDGE}/>${word(98, 142, 20, 'となり')}`,
+  ],
+  erebeta: [
+    `${lift(5)}${man(154, 34, HI, 0.17)}<circle cx="154" cy="28" r="9" fill="${HI}" stroke="${INK}" stroke-width="4"/>${arrow('M218 28H180', [176, 28], 180, 5)}${word(206, 58, 20, '9階')}${word(40, 148, 18, '1階')}${word(40, 26, 18, '10階')}`,
+    `${lift(5)}${arrow('M46 118V44', [46, 38], -90)}${arrow('M196 42V116', [196, 122], 90)}`,
+    `${floor()}${box(26, 22, 88, 118, GREY, 2)}<path d="M70 22V140" ${EDGE}/>${box(136, 62, 34, 50, WHITE, 8)}<path d="M145 80l8-10 8 10z" fill="${GREY}"/><path d="M144 92l9 12 9-12z" fill="${HI}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>${man(204, 140, WHITE, 1, [-38, 4])}`,
+  ],
+  kensa: [
+    crowd((i) => i === 27),
+    `<g transform="translate(64 66)">${strip('＋', HI)}</g><g transform="translate(176 66)">${strip('−', PALE)}</g>${word(64, 146, 24, '陽性')}${word(176, 146, 24, '陰性')}`,
+    `${[36, 78, 120, 162, 204].map((x) => `${man(x, 152, WHITE, 0.95)}<circle cx="${x}" cy="38" r="17" fill="${HI}" ${EDGE}/>${word(x, 48, 27, '＋')}`).join('')}`,
+  ],
+};
+export const komaOf = (slug: string): readonly string[] => KOMA[slug] ?? [];

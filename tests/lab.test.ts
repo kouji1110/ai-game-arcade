@@ -20,6 +20,7 @@ import { call, chanceUp, floorAt, goesUp, moment, ups } from '../src/lib/lab/ere
 import { around, grow, isLess, report } from '../src/lib/lab/friends';
 import { LAW, SEEDS, World, differ, lawName, spread } from '../src/lib/lab/life';
 import { guessed, markOf, parseGuesses, score, shareLine, watched } from '../src/lib/lab/guess';
+import { komaOf } from '../src/lib/lab/koma';
 import { EXPERIMENTS, experimentOf } from '../src/lib/lab/list';
 import { Reader, coin, longestRun, middle, turns } from '../src/lib/lab/mind';
 import { type Host, chance, round, wins } from '../src/lib/lab/monty';
@@ -283,6 +284,19 @@ describe('アリ', () => {
       for (let i = 0; i < 20000; i++) a.step();
       expect(Math.max(...a.cells)).toBeLessThan(id.length);
       expect(id).toMatch(/^[RL]+$/);
+    }
+  });
+});
+
+describe('問いの絵', () => {
+  it('tells every question in two or three pictures with a short line each, and asks one thing', () => {
+    for (const { slug, ask } of EXPERIMENTS) {
+      expect(ask!.steps.length, slug).toBeGreaterThanOrEqual(2);
+      expect(ask!.steps.length, slug).toBeLessThanOrEqual(3);
+      expect(komaOf(slug), slug).toHaveLength(ask!.steps.length);
+      for (const s of ask!.steps) expect(s.length, s).toBeLessThanOrEqual(36);
+      expect(ask!.q.length, ask!.q).toBeLessThanOrEqual(28);
+      expect(komaOf(slug).join(''), slug).not.toMatch(/NaN|undefined/);
     }
   });
 });

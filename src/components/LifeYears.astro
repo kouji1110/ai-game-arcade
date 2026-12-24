@@ -9,6 +9,7 @@ import KnownOpened from './KnownOpened.astro';
 import LifeLine from './LifeLine.astro';
 import LifePicture from './LifePicture.astro';
 import LifeRuler from './LifeRuler.astro';
+import { castAt } from '../lib/lives-who';
 import { byDecade, isFuture, jstYear, timelineRows, type Cell } from '../lib/lives';
 import { castOf, knotsIn, meetsOf, type Cast } from '../lib/lives-cast';
 import { wallYears, yearAt } from '../lib/lives-wall';
@@ -36,6 +37,11 @@ const { from, to } = wallYears(cast);
 const who = new Map(cast.map((p) => [p.id, p]));
 const meetYears = [...new Set(meets.map((m) => m.year))];
 
+/** The lines of one year stand alone here, so each name says once who it is. */
+const oneYear = (lines: readonly string[]) => {
+  const told = new Set<string>();
+  return lines.map((line) => ({ line, told }));
+};
 const years = rows.map(({ year, cells }) => {
   const at = new Map(cells.map(({ person, cell }) => [person.id, cell]));
   const told = cast.flatMap((p) => {
@@ -96,7 +102,7 @@ const said = (entry: Entry) => entry.scene && `場面「${entry.scene.data.title
                   <a class="ly-who" href={lifePath(base, p.id, entry?.age)}>{p.short}<b>{year - p.born}歳</b></a>
                   {entry ? (
                     <>
-                      {entry.events.map((line) => <p class="ly-line" data-half={halfOf(p.id, entry.age, line)}><LifeLine text={line} year={year} people={who} /></p>)}
+                      {oneYear(entry.events).map(({ line, told }) => <p class="ly-line" data-half={halfOf(p.id, entry.age, line)}><LifeLine text={line} year={year} people={who} cast={castAt(p.id, entry.age)} told={told} /></p>)}
                       {entry.scene && <a class="ly-scene" href={lifePath(base, p.id, entry.age)}>{said(entry)}</a>}
                     </>
                   ) : <p class="ly-none">{p.short}の一生には、この年はまだ書いてありません。</p>}
@@ -112,7 +118,7 @@ const said = (entry: Entry) => entry.scene && `場面「${entry.scene.data.title
         {rest.map(({ p, entry }) => (
           <li class="hue" style={`--hue:${p.hue}`} id={blockId(year, p)}>
             <a class="ly-who" href={lifePath(base, p.id, entry.age)}>{p.short}<b>{entry.age}歳</b></a>
-            {entry.events.map((line) => <p class="ly-line" data-half={halfOf(p.id, entry.age, line)}><LifeLine text={line} year={year} people={who} /></p>)}
+            {oneYear(entry.events).map(({ line, told }) => <p class="ly-line" data-half={halfOf(p.id, entry.age, line)}><LifeLine text={line} year={year} people={who} cast={castAt(p.id, entry.age)} told={told} /></p>)}
             {entry.scene && <a class="ly-scene" href={lifePath(base, p.id, entry.age)}>{said(entry)}</a>}
           </li>
         ))}

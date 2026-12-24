@@ -12,7 +12,7 @@
   --card: #fff;
   --card-c: var(--on-hi);
   margin-inline: calc(50% - 50vw);
-  padding: 28px calc(50vw - 50%) 40px;
+  padding: 20px calc(50vw - 50%) 32px;
   background: var(--hi);
   color: var(--on-hi);
 }
@@ -39,31 +39,44 @@
 }
 
 .lab-head h1 {
-  margin: 20px 0 6px;
-  font-size: clamp(2.3rem, 7.4vw, 5.5rem);
-  line-height: 1.12;
+  margin: 0;
+  font-size: clamp(1.25rem, 1.1rem + 0.9vw, 2rem);
+  line-height: 1.25;
   letter-spacing: -0.03em;
   word-break: auto-phrase;
   --ph: 1;
 }
 
+/* The name of it is small: the pictures and the one question under them are what is to be read. */
+.lab-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+
+.lab-head .back {
+  margin: 0;
+}
+
 .lab-known {
   margin: 0;
+  font-size: var(--fs-sm);
   font-weight: 700;
 }
 
 .lab-ask {
   display: grid;
-  gap: 20px;
-  margin-top: 28px;
+  gap: 14px;
+  margin-top: 14px;
 }
 
 .lab-q {
   margin: 0;
-  max-width: 34em;
-  font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.375rem);
-  font-weight: 700;
-  line-height: 1.7;
+  font: 800 clamp(1.5rem, 1.1rem + 1.8vw, 2.75rem) / 1.25 var(--display);
+  letter-spacing: -0.03em;
+  word-break: auto-phrase;
+  --ph: 1;
 }
 
 .lab-choices {
@@ -348,7 +361,7 @@
 @media (max-width: 760px) {
   .lab-stage,
   .lab-front {
-    padding-block: 20px 28px;
+    padding-block: 14px 28px;
   }
 
   .lab-choices button {
