@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-// @ts-expect-error: a game file without types
 import * as L from '../public/play/ugoitenaimon/logic.js';
 
 type G = any;
