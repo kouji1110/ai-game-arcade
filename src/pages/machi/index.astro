@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { DISTRICTS, PLACES, TILE, placeId, tortoiseAt } from '../../lib/machi';
+import MachiHud from '../../components/MachiHud.astro';
+import MachiPass from '../../components/MachiPass.astro';
+import { DISTRICTS, PLACES, TILE, placeId, timeOfDay } from '../../lib/machi';
 import { drawDistrict } from '../../lib/machi-art';
 import { drawGround } from '../../lib/machi-ground';
 import { machiWorks } from '../../lib/machi-works';
@@ -36,109 +38,99 @@ const names: MachiName[] = [
   ...districts.flatMap((d) => d.places.map((p) => ({ id: p.id, names: p.also ? [p.title, p.also] : [p.title], near: d.name }))),
   ...newcomers.map((w) => ({ id: w.id, names: [w.title], near: '引っ越してきたばかり' })),
 ];
-const kinds = ['遊ぶ', '読む', '見る', '使う'] as const;
 const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(2)}%`;
-const start = tortoiseAt(Date.now());
 const inside = busInside();
 const spots = Object.fromEntries(districts.flatMap((d) => d.places.map((p) => [p.ref, { id: p.id, spot: p.spot, title: p.title, near: d.name }])));
+/** Light, snow and sun before the first paint: a visitor at night never sees the town by day. Later changes: src/scripts/machi/town.ts. */
+const firstLight = `(function (root) {
+  var asked = /[?&]at=(\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d)/.exec(location.search);
+  var d = new Date((asked ? Date.parse(asked[1] + ':00+09:00') : Date.now()) + 324e5);
+  var hour = d.getUTCHours();
+  root.dataset.time = (${timeOfDay})(hour);
+  root.classList.toggle('is-winter', d.getUTCMonth() === 11 || d.getUTCMonth() < 2);
+  root.style.setProperty('--sun', (((hour + 6) % 12) + d.getUTCMinutes() / 60) / 12);
+})(document.currentScript.parentElement);`;
 ---
 
-<BaseLayout title="町の地図" description="このサイトのゲーム、小説、絵が、ひとつの町の中に建っています。歩いてえらべる地図です。カメの「部長」も、どこかにいます。">
-  <div class="machi" data-machi data-time="day">
-    <header class="page-head machi-head">
-      <h1>町の地図</h1>
-      <p>ここの作品は、ぜんぶこの町のどこかにあります。気になる建物を押すと、入れます。</p>
-    </header>
-    <form class="machi-find" role="search" data-find autocomplete="off">
-      <label class="sr-only" for="machi-find-q">作品の名前でさがす</label>
-      <input id="machi-find-q" type="search" placeholder="作品の名前でさがす" enterkeyhint="search" data-find-q />
-      <ul data-find-hits aria-label="見つかった作品" hidden></ul>
-      <p data-find-say role="status"></p>
-    </form>
-    <div class="machi-bar">
-      <div class="machi-kinds" role="group" aria-label="地図に出すもの">
-        <button type="button" data-kind="" aria-pressed="true">ぜんぶ</button>
-        {kinds.map((k) => <button type="button" data-kind={k} aria-pressed="false">{k}</button>)}
-      </div>
-      <p class="machi-been" data-machi-been hidden><b class="num" data-machi-count></b> / {count}か所に行きました</p>
-      <a class="btn btn-quiet" href={joinBase(base, 'machi/dekiru-made/')}>町ができるまでを見る</a>
-    </div>
-    <p class="machi-kame" data-kame-line>
-      <span data-kame-say>カメの「部長」が、地図のどこかにいます。</span>
-      <a class="btn btn-quiet" href={`#${spots[start.ref].id}`} data-kame-go>見に行く</a>
-    </p>
-    <p class="machi-kame machi-busline">
-      <span data-bus-say>3番バスが、町を回っています。</span>
-      <a class="btn btn-quiet" href={joinBase(base, 'machi/bus/')}>バスに乗る</a>
-    </p>
-
-    <div class="machi-map" data-map>
-      {grounds.map((g) => <svg class={`machi-ground is-${g.shape}`} viewBox={`0 0 ${g.w} ${g.h}`} aria-hidden="true" focusable="false" set:html={g.svg} />)}
-      <div class="machi-dusk"></div>
-      {
-        districts.map((d) => (
-          <section class:list={['machi-tile', { 'is-wide': d.wide }]} aria-labelledby={`d-${d.id}`}>
-            {d.panes.map((i) => (
-              <div class="machi-pane">
-                <svg viewBox={`${i * TILE.w} 0 ${TILE.w} ${TILE.h}`} aria-hidden="true" focusable="false">
-                  <g class="machi-base" set:html={d.art.base} />
-                </svg>
-                <svg class="machi-lights" viewBox={`${i * TILE.w} 0 ${TILE.w} ${TILE.h}`} aria-hidden="true" focusable="false" set:html={d.art.lights} />
-                <ul>
-                  {d.places.filter((p) => Math.floor(p.x / TILE.w) === i).map((p) => (
-                    <li id={p.id} data-place={p.ref} data-place-kind={p.kind} class:list={{ 'is-main': p.ref.startsWith('page:') }} style={`left:${pct(p.x % TILE.w, TILE.w)};top:${pct(p.y, TILE.h)}`}>
-                      <a href={p.href} title={`${p.spot}（${p.kind}）`}>
-                        <span class:list={['machi-name', { 'is-short': [...p.title].length <= 7 && !p.title.includes('、') }]}>{p.title.startsWith('となり町') ? <><span>となり町</span><span>{p.title.slice(4)}</span></> : p.title}</span>
-                        <span class="sr-only">（{p.spot}・{p.kind}）</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-            <h2 id={`d-${d.id}`}>{d.name}</h2>
-          </section>
-        ))
-      }
-      <a class="machi-bus" data-machi-bus data-to="left" href={joinBase(base, 'machi/bus/')} aria-label="3番バスに乗る" hidden>
-        <svg data-face="side" viewBox={`0 0 ${BUS.w} ${BUS.h}`} aria-hidden="true" set:html={busBody() + busWheels() + inside.back + inside.front} />
-        {(['front', 'back'] as const).map((face) => (
-          <svg data-face={face} viewBox="0 0 80 84" aria-hidden="true">
-            <ellipse cx="40" cy="80" rx="38" ry="4" fill="#1c2430" opacity=".22" />
-            <path d="M12 68h12v13H12zM56 68h12v13H56z" fill="#23262f" />
-            <rect x="6" y="6" width="68" height="68" rx="9" fill="#ffd21e" />
-            <rect x="6" y="48" width="68" height="26" rx="6" fill="#f4f1e6" />
-            <rect x="12" y="17" width="56" height="28" rx="4" fill="#a9cfe0" />
-            {face === 'front' ? (
-              <><rect x="24" y="6" width="32" height="11" rx="3" fill="#23262f" /><path d="M33 11.5h14" stroke="#ffe500" stroke-width="4" /><circle cx="54" cy="33" r="7" fill="#e4b48c" /><path d="M46 31a8 7 0 0 1 16 0z" fill="#22365a" /><path d="M45 45q0-7 9-7t9 7z" fill="#2f4d6e" /><circle cx="15" cy="60" r="5" fill="#fff3b0" /><circle cx="65" cy="60" r="5" fill="#fff3b0" /></>
-            ) : <path d="M10 54h9v10h-9zM61 54h9v10h-9z" fill="#d9483b" />}
+<BaseLayout title="町の地図" description="このサイトのゲーム、小説、絵が、ひとつの町の中に建っています。歩いてえらべる地図です。カメの「部長」も、どこかにいます。" roomsRow={false} town={false}>
+  <div class="machi machi-wide" data-machi data-time="day">
+    <script is:inline set:html={firstLight} />
+    <div class="machi-town">
+      <MachiPass count={count} />
+      <MachiHud />
+      <div class="machi-map" data-map>
+        {grounds.map((g) => <svg class={`machi-ground is-${g.shape}`} viewBox={`0 0 ${g.w} ${g.h}`} aria-hidden="true" focusable="false" set:html={g.svg} />)}
+        <div class="machi-dusk"></div>
+        {
+          districts.map((d) => (
+            <section class:list={['machi-tile', { 'is-wide': d.wide }]} data-district={d.id} aria-labelledby={`d-${d.id}`}>
+              {d.panes.map((i) => (
+                <div class="machi-pane">
+                  <svg viewBox={`${i * TILE.w} 0 ${TILE.w} ${TILE.h}`} aria-hidden="true" focusable="false">
+                    <g class="machi-base" set:html={d.art.base} />
+                  </svg>
+                  <svg class="machi-lights" viewBox={`${i * TILE.w} 0 ${TILE.w} ${TILE.h}`} aria-hidden="true" focusable="false" set:html={d.art.lights} />
+                  <ul>
+                    {d.places.filter((p) => Math.floor(p.x / TILE.w) === i).map((p) => (
+                      <li id={p.id} data-place={p.ref} data-place-kind={p.kind} class:list={{ 'is-main': p.ref.startsWith('page:') }} style={`left:${pct(p.x % TILE.w, TILE.w)};top:${pct(p.y, TILE.h)}`}>
+                        <a href={p.href} title={`${p.spot}（${p.kind}）`}>
+                          <span class:list={['machi-name', { 'is-short': [...p.title].length <= 7 && !p.title.includes('、') }]}>{p.title.startsWith('となり町') ? <><span>となり町</span><span>{p.title.slice(4)}</span></> : p.title}</span>
+                          <span class="sr-only">（{p.spot}・{p.kind}）</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+              <h2 id={`d-${d.id}`} tabindex="-1">{d.name}</h2>
+            </section>
+          ))
+        }
+        <a class="machi-bus" data-machi-bus data-to="left" href={joinBase(base, 'machi/bus/')} aria-label="3番バスに乗る" title="3番バスに乗る" hidden>
+          <svg data-face="side" viewBox={`0 0 ${BUS.w} ${BUS.h}`} aria-hidden="true" set:html={busBody() + busWheels() + inside.back + inside.front} />
+          {(['front', 'back'] as const).map((face) => (
+            <svg data-face={face} viewBox="0 0 80 84" aria-hidden="true">
+              <ellipse cx="40" cy="80" rx="38" ry="4" fill="#1c2430" opacity=".22" />
+              <g id={face === 'front' ? 'bus-front' : undefined}>
+              <path d="M12 68h12v13H12zM56 68h12v13H56z" fill="#23262f" />
+              <rect x="6" y="6" width="68" height="68" rx="9" fill="#ffd21e" />
+              <rect x="6" y="48" width="68" height="26" rx="6" fill="#f4f1e6" />
+              <rect x="12" y="17" width="56" height="28" rx="4" fill="#a9cfe0" />
+              {face === 'front' ? (
+                <><rect x="24" y="6" width="32" height="11" rx="3" fill="#23262f" /><path d="M33 11.5h14" stroke="#ffe500" stroke-width="4" /><circle cx="54" cy="33" r="7" fill="#e4b48c" /><path d="M46 31a8 7 0 0 1 16 0z" fill="#22365a" /><path d="M45 45q0-7 9-7t9 7z" fill="#2f4d6e" /><circle cx="15" cy="60" r="5" fill="#fff3b0" /><circle cx="65" cy="60" r="5" fill="#fff3b0" /></>
+              ) : <path d="M10 54h9v10h-9zM61 54h9v10h-9z" fill="#d9483b" />}
+              </g>
+            </svg>
+          ))}
+        </a>
+        <button type="button" class="kame" data-kame hidden aria-label="カメの部長">
+          <svg viewBox="0 0 64 44" aria-hidden="true">
+            <g id="kame-head" class="kame-head"><path d="M44 28q4-15 13-13 7 3 3 11-4 7-14 8z" fill="#8d9d48" /><circle cx="55" cy="20" r="2" fill="#22222b" /></g>
+            <g id="kame-shell">
+              <path d="M12 32h10v9H13zM38 32h10v9H39zM10 32 3 37l8 1z" fill="#8d9d48" />
+              <path d="M8 34Q10 6 29 6t21 28z" fill="#7a5530" />
+              <path d="M19 32l5-13h11l5 13M24 19l-6-6M35 19l5-6" stroke="#b98a4a" stroke-width="2.5" fill="none" />
+            </g>
           </svg>
-        ))}
-      </a>
-      <button type="button" class="kame" data-kame hidden aria-label="カメの部長">
-        <svg viewBox="0 0 64 44" aria-hidden="true">
-          <path d="M44 28q4-15 13-13 7 3 3 11-4 7-14 8z" fill="#8d9d48" />
-          <circle cx="55" cy="20" r="2" fill="#22222b" />
-          <path d="M12 32h10v9H13zM38 32h10v9H39zM10 32 3 37l8 1z" fill="#8d9d48" />
-          <path d="M8 34Q10 6 29 6t21 28z" fill="#7a5530" />
-          <path d="M19 32l5-13h11l5 13M24 19l-6-6M35 19l5-6" stroke="#b98a4a" stroke-width="2.5" fill="none" />
-        </svg>
-        <span class="kame-say" data-kame-bubble hidden></span>
-      </button>
+          <span class="kame-say" data-kame-bubble hidden></span>
+        </button>
+      </div>
     </div>
 
-    {
-      newcomers.length > 0 && (
-        <section class="machi-new" aria-labelledby="machi-new-title">
-          <h2 id="machi-new-title">引っ越してきたばかり</h2>
-          <p>まだ家が決まっていない、新しい作品です。</p>
-          <ul>
-            {newcomers.map((w) => <li id={w.id}><a href={w.href}><span class="chip">{w.kind}</span>{w.title}</a></li>)}
-          </ul>
-        </section>
-      )
-    }
-    <p class="machi-foot">昼は明るく、夜は窓に明かりがつきます（日本時間）。行ったところの名前には、黄色い印がつきます。印は、このブラウザの中だけに残ります。</p>
+    <div class="machi-after">
+      {
+        newcomers.length > 0 && (
+          <section class="machi-new" aria-labelledby="machi-new-title">
+            <h2 id="machi-new-title">引っ越してきたばかり</h2>
+            <p>まだ家が決まっていない、新しい作品です。</p>
+            <ul>
+              {newcomers.map((w) => <li id={w.id}><a href={w.href}><span class="chip">{w.kind}</span>{w.title}</a></li>)}
+            </ul>
+          </section>
+        )
+      }
+      <p class="machi-foot">夜になると、窓に明かりがつきます（日本時間）。入った家の名前は、黄色になります。このブラウザの中だけの記録です。</p>
+    </div>
     <script type="application/json" data-machi-names set:html={JSON.stringify(names).replace(/</g, '\\u003c')} />
     <script type="application/json" data-machi-spots set:html={JSON.stringify(spots).replace(/</g, '\\u003c')} />
   </div>
@@ -146,199 +138,14 @@ const spots = Object.fromEntries(districts.flatMap((d) => d.places.map((p) => [p
 
 <script>
   import { onPage } from '../../lib/page-life';
-  import { mapAt, mapSize } from '../../lib/bus/on-map';
-  import { STAND, STOPS, busAt, nextStop } from '../../lib/bus/route';
-  import { MACHI_KEY, jstParts, parseBeen, timeOfDay, tortoiseAt, type Tortoise } from '../../lib/machi';
-  import { findNames, type MachiName } from '../../lib/machi-search';
-
-  onPage('machi', (signal) => {
-    const root = document.querySelector<HTMLElement>('[data-machi]');
-    const spotsEl = root?.querySelector('[data-machi-spots]');
-    const kame = root?.querySelector<HTMLButtonElement>('[data-kame]');
-    if (!root || !spotsEl || !kame) return;
-    const spots = JSON.parse(spotsEl.textContent ?? '{}') as Record<string, { id: string; spot: string; title: string; near: string }>;
-    const say = root.querySelector<HTMLElement>('[data-kame-say]')!;
-    const go = root.querySelector<HTMLAnchorElement>('[data-kame-go]')!;
-    const bubble = root.querySelector<HTMLElement>('[data-kame-bubble]')!;
-    // ?at=2026-12-24T17:09 shows another moment, as on the radio's page.
-    const asked = new URLSearchParams(location.search).get('at');
-    const fixed = asked && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(asked) ? Date.parse(`${asked}:00+09:00`) : NaN;
-    const now = () => (Number.isFinite(fixed) ? fixed : Date.now());
-
-    let at: Tortoise | undefined;
-    const lines = (t: Tortoise, name: string) =>
-      t.mood === 'asleep' ? 'すう……。朝の7時まで、寝ています。'
-      : t.mood === 'office' ? 'だれかを、待っているようです。'
-      : `${name}の前にいます。見ているあいだは、動きません。`;
-    /** He only moves while nobody is looking: when the page opens, or when its tab comes back. */
-    const place = () => {
-      const ms = now();
-      const { hour, month } = jstParts(ms);
-      root.dataset.time = timeOfDay(hour);
-      root.classList.toggle('is-winter', month === 12 || month <= 2);
-      at = tortoiseAt(ms);
-      const spot = spots[at.ref];
-      const home = document.getElementById(spot?.id ?? '');
-      if (!spot || !home) return;
-      // He stands on the map itself, beside the door, so the filter never hides him.
-      home.closest('.machi-pane')!.append(kame);
-      kame.style.left = home.style.left;
-      kame.style.top = home.style.top;
-      kame.classList.toggle('is-edge', parseFloat(home.style.left) > 75);
-      kame.classList.toggle('is-right', parseFloat(home.style.left) > 45);
-      kame.classList.toggle('is-low', parseFloat(home.style.top) > 50);
-      kame.classList.toggle('is-asleep', at.mood === 'asleep');
-      kame.hidden = false;
-      bubble.hidden = true;
-      go.href = `#${spot.id}`;
-      say.textContent =
-        at.mood === 'asleep' ? `カメの「部長」は、${spot.near}の${spot.spot}で寝ています。`
-        : at.mood === 'office' ? 'カメの「部長」は、橋のところにいます。火曜と木曜の夕方は、いつもここです。'
-        : `カメの「部長」が、さっき${spot.near}で見つかりました。`;
-    };
-    place();
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) place(); }, { signal });
-
-    // 3番バス, by the clock. It is moved only while the map is on the screen.
-    const map = root.querySelector<HTMLElement>('[data-map]')!;
-    const bus = root.querySelector<HTMLElement>('[data-machi-bus]')!;
-    const busSay = root.querySelector<HTMLElement>('[data-bus-say]')!;
-    const tall = matchMedia('(max-width: 720px)');
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const opened = Date.now();
-    let frame = 0;
-    const drive = () => {
-      const state = busAt(now() + (Number.isFinite(fixed) ? Date.now() - opened : 0));
-      if (calm) state.way = 0;
-      const shape = tall.matches ? 'tall' : 'wide';
-      const { x, y, to } = mapAt(shape, state);
-      const [w, h] = mapSize(shape);
-      bus.style.transform = `translate(${((x / w) * map.clientWidth).toFixed(1)}px, ${((y / h) * map.clientHeight).toFixed(1)}px)`;
-      bus.dataset.to = to;
-      const words = state.t < STAND ? `3番バスは、いま「${STOPS[state.stop].name}」にとまっています。` : `3番バスは、「${STOPS[nextStop(state.stop)].name}」へむかっています。`;
-      if (busSay.textContent !== words) busSay.textContent = words;
-      frame = requestAnimationFrame(drive);
-    };
-    bus.hidden = false;
-    const near = new IntersectionObserver((seen) => {
-      cancelAnimationFrame(frame);
-      if (seen.at(-1)?.isIntersecting) drive();
-    }, { rootMargin: '200px' });
-    near.observe(map);
-    signal.addEventListener('abort', () => { near.disconnect(); cancelAnimationFrame(frame); });
-
-    const showBubble = () => {
-      if (!at) return;
-      bubble.textContent = lines(at, spots[at.ref].spot);
-      bubble.hidden = false;
-    };
-    kame.addEventListener('click', () => { if (bubble.hidden) showBubble(); else bubble.hidden = true; }, { signal });
-    go.addEventListener('click', (e) => {
-      e.preventDefault();
-      kame.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-      kame.focus({ preventScroll: true });
-      showBubble();
-    }, { signal });
-
-    // 遊ぶ・読む・見る・使う
-    const buttons = root.querySelectorAll<HTMLButtonElement>('[data-kind]');
-    const only = (kind: string) => {
-      for (const o of buttons) o.setAttribute('aria-pressed', String(o.dataset.kind === kind));
-      for (const li of root.querySelectorAll<HTMLElement>('[data-place-kind]')) li.classList.toggle('is-off', !!kind && li.dataset.placeKind !== kind);
-    };
-    /** Kept in the address, so coming back from a work finds the map as it was. */
-    const choose = (kind: string) => {
-      only(kind);
-      const url = new URL(location.href);
-      if (kind) url.searchParams.set('kind', kind);
-      else url.searchParams.delete('kind');
-      history.replaceState(history.state, '', url);
-    };
-    for (const b of buttons) b.addEventListener('click', () => choose(b.dataset.kind ?? ''), { signal });
-    const kept = new URLSearchParams(location.search).get('kind') ?? '';
-    if ([...buttons].some((b) => b.dataset.kind === kept)) only(kept);
-
-    // 作品の名前でさがす
-    const names = JSON.parse(root.querySelector('[data-machi-names]')!.textContent ?? '[]') as MachiName[];
-    const form = root.querySelector<HTMLFormElement>('[data-find]')!;
-    const q = root.querySelector<HTMLInputElement>('[data-find-q]')!;
-    const hits = root.querySelector<HTMLUListElement>('[data-find-hits]')!;
-    const found = root.querySelector<HTMLElement>('[data-find-say]')!;
-    let timer = 0;
-    let marked: HTMLElement | null = null;
-    const unmark = () => {
-      clearTimeout(timer);
-      marked?.classList.remove('is-found');
-      marked = null;
-    };
-    signal.addEventListener('abort', unmark);
-    const close = () => {
-      hits.replaceChildren();
-      hits.hidden = true;
-      found.textContent = '';
-    };
-    const goTo = (id: string) => {
-      const target = document.getElementById(id);
-      const link = target?.querySelector('a');
-      if (!target || !link) return;
-      // Closed first, so that the map has stopped moving before the page scrolls to the place.
-      close();
-      if (target.classList.contains('is-off')) choose('');
-      unmark();
-      marked = target;
-      target.classList.add('is-found');
-      link.focus({ preventScroll: true });
-      link.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-      timer = window.setTimeout(unmark, 6000);
-    };
-    const list = () => {
-      const all = findNames(names, q.value);
-      hits.replaceChildren(...all.slice(0, 6).map((h) => {
-        const li = document.createElement('li');
-        const button = document.createElement('button');
-        button.type = 'button';
-        const title = document.createElement('b');
-        title.textContent = h.name;
-        const near = document.createElement('span');
-        near.textContent = h.near;
-        button.append(title, near);
-        button.addEventListener('click', () => goTo(h.id));
-        li.append(button);
-        return li;
-      }));
-      hits.hidden = !all.length;
-      found.textContent =
-        !q.value.trim() ? ''
-        : !all.length ? '見つかりません。名前の一部だけでも、さがせます。'
-        : all.length > 6 ? `ほかに${all.length - 6}件あります。続けて入れると、しぼれます。`
-        : '';
-    };
-    q.addEventListener('input', list, { signal });
-    q.addEventListener('focus', list, { signal });
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const first = findNames(names, q.value)[0];
-      if (first) goTo(first.id);
-    }, { signal });
-
-    // 行ったところ
-    let been = new Set<string>();
-    try { been = new Set(parseBeen(localStorage.getItem(MACHI_KEY))); } catch { /* storage unavailable */ }
-    let n = 0;
-    for (const li of root.querySelectorAll<HTMLElement>('[data-place]')) {
-      if (!been.has(new URL(li.querySelector('a')!.href).pathname)) continue;
-      li.classList.add('is-been');
-      n++;
-    }
-    if (n) {
-      root.querySelector('[data-machi-count]')!.textContent = String(n);
-      root.querySelector<HTMLElement>('[data-machi-been]')!.hidden = false;
-    }
-  });
+  import { openTown } from '../../scripts/machi/town';
+  onPage('machi', openTown);
 </script>
 
 <style is:global>
   @import '../../styles/machi.css';
+  @import '../../styles/machi-pass.css';
+  @import '../../styles/machi-hud.css';
   @import '../../styles/machi-light.css';
   @import '../../styles/machi-bus.css';
 </style>

@@ -135,6 +135,10 @@ const pairCard = (d) => `<style>${base}
 const hutCard = (shot) => `<style>${base}
   body{background:#d98f78} img{position:absolute;inset:0;width:1200px;clip-path:inset(0 0 3px)} .site{position:absolute;left:60px;bottom:26px}
 </style><img src="${shot}">${mark}`;
+/** 町の地図: its first view, whose sign says the name of the site already. */
+const townCard = (shot) => `<style>${base}
+  img{position:absolute;inset:0;width:1200px} .site{position:absolute;right:40px;top:40px;font-size:0} .site>*{font-size:28px}
+</style><img src="${shot}">${mark}`;
 /** The mistakes: the drawer of that room. */
 const drawerCard = (drawer) => `<style>${base}
   body{background:#20325c;color:#fff3dc} svg{position:absolute;right:30px;bottom:34px;width:600px;height:auto}
@@ -216,12 +220,15 @@ for (const path of paths) {
   }
   else if (path === '/log/mae-ato/') html = pairCard(d);
   else if (path === '/machi/') {
-    const wide = await browser.newPage({ viewport: { width: 1240, height: 900 }, colorScheme: 'light' });
-    await wide.goto(`${site}/machi/?at=2026-12-24T18:30`);
-    const box = await wide.locator('[aria-labelledby="d-eki"]').boundingBox();
-    const shot = await wide.screenshot({ fullPage: true, clip: { x: box.x, y: box.y, width: box.width * 2, height: box.width * 2 * 0.4 } });
+    // The page's own first view at nightfall: the sign is its title.
+    const wide = await browser.newPage({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 2, colorScheme: 'light' });
+    await wide.goto(`${site}/machi/?at=2026-12-24T19:30`);
+    await wide.addStyleTag({ content: '.hud,.peek,.kame,.pass-post,.site-header{display:none!important}.pass-sign{transform:scale(1.35);transform-origin:0 100%}' });
+    await wide.waitForTimeout(800);
+    const box = await wide.locator('.machi-town').boundingBox();
+    const shot = await wide.screenshot({ clip: { x: 0, y: box.y, width: 1200, height: 630 } });
     await wide.close();
-    html = mapCard(d, `data:image/png;base64,${shot.toString('base64')}`);
+    html = townCard(`data:image/png;base64,${shot.toString('base64')}`);
   } else if (path === '/lives/futari/') {
     // One moment twice, as it stands on the list of lives.
     const wide = await browser.newPage({ viewport: { width: 1700, height: 1000 }, colorScheme: 'light' });
@@ -261,8 +268,9 @@ for (const path of paths) {
     // The shopping street at noon, with the bus standing in front of it.
     await wide.addInitScript(() => {
       const [real, from] = [Date.now, Date.now()];
-      const lap = Math.ceil(Date.parse('2026-12-23T12:00:00+09:00') / 392000) * 392000;
-      Date.now = () => lap + 5 * 28000 + 4000 + real() - from;
+      // 18 stops of 28 seconds; the seventh is 商店街 (src/lib/bus/route.ts).
+      const lap = Math.ceil(Date.parse('2026-12-23T12:00:00+09:00') / 504000) * 504000;
+      Date.now = () => lap + 6 * 28000 + 4000 + real() - from;
     });
     await wide.goto(site + path);
     await wide.waitForTimeout(3500);

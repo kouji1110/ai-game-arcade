@@ -1,0 +1,57 @@
+---
+import { joinBase } from '../lib/paths';
+/**
+ * Where one comes into the town: the sky of this hour over the pass, and the sign at its border, on top of 町の地図.
+ * The hills end where the map begins (its first row of colour is theirs) and are drawn in the map's own units, so the
+ * two roads run on into their tunnels. The sign says the one thing to know; the post beside it points to the two rides.
+ */
+interface Props {
+  /** How many houses there are. */
+  count: number;
+}
+const { count } = Astro.props;
+const base = import.meta.env.BASE_URL;
+/** The wash that lies over the map at each hour (styles/machi-light.css). Here it is mixed in beforehand: the sky, the sun and the moon stay clear of it. */
+const WASH = { day: '#ffffff', morning: '#ffeedd', evening: '#f6cdaa', night: '#55649c' } as const;
+const INKS = { near: '#769877', far: '#a5c4bf', stone: '#bdb6a6', hole: '#2b3340', road: '#f7f3ea', snow: '#ffffff', post: '#8a6748' };
+const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const under = (ink: string, wash: string) => `rgb(${channels(ink).map((v, i) => Math.round((v * channels(wash)[i]!) / 255)).join(' ')})`;
+const tones = Object.entries(WASH).map(([time, wash]) => `.machi[data-time='${time}']{${Object.entries(INKS).map(([k, ink]) => `--p-${k}:${under(ink, wash)}`).join(';')}}`).join('');
+
+const cap = (x: number, y: number, w: number) => `M${x - w} ${y + w * 0.6}L${x} ${y}L${x + w} ${y + w * 0.58}q${-w * 0.35} ${w * 0.22}-${w * 0.62} 0t-${w * 0.7} ${w * 0.06}-${w * 0.68}-${w * 0.04}Z`;
+const far = [[150, 92], [420, 118], [690, 82], [1010, 106], [1290, 74]] as const;
+const near = [[60, 152], [330, 146], [575, 156], [850, 142], [1130, 152], [1400, 136]] as const;
+const ridge = (tops: readonly (readonly [number, number])[], dip: number) =>
+  `M0 240V${tops[0]![1] + 40}` + tops.map(([x, y], i) => `L${x} ${y}` + (tops[i + 1] ? `L${(x + tops[i + 1]![0]) / 2 + 14} ${dip + (i % 2 ? 8 : -6)}` : '')).join('') + 'L1440 170V240Z';
+const stars = [[40, 30], [112, 66], [205, 22], [286, 52], [372, 28], [468, 60], [560, 24], [742, 46], [826, 20], [905, 64], [1066, 34], [1150, 60], [1236, 24], [1372, 42]] as const;
+---
+
+<style is:inline set:html={tones} />
+<header class="pass">
+  <svg class="pass-stars" viewBox="0 0 1440 100" aria-hidden="true" focusable="false">{stars.map(([x, y], i) => <circle cx={x} cy={y} r={i % 3 ? 2 : 3} fill="#fff6d2" />)}</svg>
+  <div class="pass-sun" aria-hidden="true"></div>
+  <svg class="pass-hills" viewBox="0 0 1440 240" aria-hidden="true" focusable="false">
+    <path d={ridge(far, 160)} style="fill:var(--p-far)" />
+    <path class="yuki" d={far.map(([x, y]) => cap(x, y, 40)).join('')} style="fill:var(--p-snow)" />
+    <path d={ridge(near, 192)} style="fill:var(--p-near)" />
+    <path class="yuki" d={near.map(([x, y]) => cap(x, y, 28)).join('')} style="fill:var(--p-snow)" />
+    {[242, 962].map((x) => (
+      <>
+        <path d={`M${x - 34} 240V198a34 34 0 0 1 68 0V240Z`} style="fill:var(--p-stone)" />
+        <path d={`M${x - 23} 240V200a23 23 0 0 1 46 0V240Z`} style="fill:var(--p-hole)" />
+        <path d={`M${x - 16} 240L${x - 7} 204H${x + 7}L${x + 16} 240Z`} style="fill:var(--p-road)" />
+        <path class="yuki" d={`M${x - 37} 196a37 37 0 0 1 74 0q-12 5-24-3t-26 0-24 3Z`} style="fill:var(--p-snow)" />
+      </>
+    ))}
+  </svg>
+  <nav class="pass-post" aria-label="町めぐり">
+    <a href={joinBase(base, 'machi/bus/')}><span>3番バスに乗る</span></a>
+    <a href={joinBase(base, 'machi/dekiru-made/')}><span>町ができるまで</span></a>
+  </nav>
+  <div class="pass-sign">
+    <h1>となり町<small>の地図</small></h1>
+    <svg viewBox="0 0 64 44" aria-hidden="true"><path d="M44 28q4-15 13-13 7 3 3 11-4 7-14 8zM12 32h10v9H13zM38 32h10v9H39zM10 32 3 37l8 1zM8 34Q10 6 29 6t21 28z" fill="#fff" /><path d="M19 32l5-13h11l5 13M24 19l-6-6M35 19l5-6" stroke="#2c5f9e" stroke-width="2.5" fill="none" /></svg>
+    <p data-sign-new><span>1軒に1つ、ゲームや小説や絵。</span><span>押すと、入れます。</span></p>
+    <p data-machi-been hidden><span>{count}軒のうち、</span><span><b class="num" data-machi-count></b>軒に入りました。</span></p>
+  </div>
+</header>

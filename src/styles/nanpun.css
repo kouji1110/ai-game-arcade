@@ -260,8 +260,10 @@
   line-height: 1.4;
 }
 .npn-text h3 a {
-  display: inline-block;
-  padding: 4px 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 2px 0;
   color: var(--text);
   text-decoration: none;
 }

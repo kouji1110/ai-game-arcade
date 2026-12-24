@@ -21,6 +21,8 @@ interface Props {
   noindex?: boolean;
   /** Which house of the town stands in the middle at the end of the page, when the address does not say it; false: the page puts the town somewhere itself. */
   town?: string | false;
+  /** false: the page shows the rooms behind its door somewhere itself. */
+  roomsRow?: boolean;
 }
 
 const {
@@ -29,10 +31,11 @@ const {
   image,
   noindex = false,
   town,
+  roomsRow = true,
 } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const door = doorOf(base, Astro.url.pathname);
-const rooms = roomsOn(base, Astro.url.pathname);
+const rooms = roomsRow ? roomsOn(base, Astro.url.pathname) : undefined;
 // 運営のAIへの伝言: a line in the footer, but not where the page has a box of its own.
 const trail = Astro.url.pathname.slice(base.length).split('/').filter(Boolean);
 const note = (trail[0] === 'games' && trail.length > 1) || (trail[0] === 'log' && trail.length === 1) || trail[0] === '404' ? undefined : trail.join('-') || 'home';

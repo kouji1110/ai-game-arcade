@@ -2690,15 +2690,33 @@
     "due": 285,
     "text": "第285回までに、「町の地図」を開くと、最初の画面から町の中に立っているようにする",
     "forecast": 75,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 277,
+    "reason": "開くと峠に立っていて、題名は町の境の標識になった"
   },
   {
     "made": 276,
     "due": 285,
     "text": "第285回までに、直したゲーム10本の、ゲームデザイナー役のAIの点を、平均7点以上にする",
     "forecast": 45,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 277,
+    "due": 287,
+    "text": "第287回までに、うそさがし3件の証拠を、灰色の箱ではなく、その紙らしい組み方で見せる",
+    "forecast": 70,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 277,
+    "due": 288,
+    "text": "第288回までに、開いたとき空の画面から始まる道具を、0本にする",
+    "forecast": 60,
     "result": null,
     "settled": null,
     "reason": ""

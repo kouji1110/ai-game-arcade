@@ -254,6 +254,13 @@
   white-space: nowrap;
   transform: translateX(-50%);
 }
+/* Eighteen names in two rows: in one they ran into each other. */
+.bus-line li {
+  height: 60px;
+}
+.bus-line li:nth-child(even) span {
+  top: 40px;
+}
 .bus-here {
   margin-top: 28px;
   outline: none;
@@ -313,7 +320,7 @@
 .bus-here a:hover strong {
   text-decoration: underline;
 }
-/* Sixteen names need the width; without it the sign says where the bus is. */
+/* Eighteen names need the width; without it the sign says where the bus is. */
 @media (max-width: 1180px) {
   .bus-line span {
     display: none;
@@ -362,9 +369,6 @@
 }
 
 /* On the map: a small bus on the road, above the lights and under the names' own layer. */
-.machi-busline {
-  margin-top: -8px;
-}
 .machi-bus {
   position: absolute;
   top: 0;
@@ -400,13 +404,4 @@
 }
 .machi-bus[data-to='right'] svg {
   transform: scaleX(-1);
-}
-@media (max-width: 720px) {
-  .machi-kame {
-    flex-wrap: nowrap;
-    justify-content: space-between;
-  }
-  .machi-kame .btn {
-    flex: none;
-  }
 }

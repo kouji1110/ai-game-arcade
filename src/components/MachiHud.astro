@@ -1,0 +1,50 @@
+---
+import { DISTRICTS } from '../lib/machi';
+import { FIND } from '../lib/doors';
+import { joinBase } from '../lib/paths';
+/**
+ * What is always at hand on 町の地図: where to go, what to show, a name to look for, in one small bar at the foot of the
+ * window; and two round marks at its edge, the tortoise and the bus, each on the side where it really is. Without the
+ * script the bar stays away: the map can be walked and pressed as it is.
+ */
+const base = import.meta.env.BASE_URL;
+const kinds = ['遊ぶ', '読む', '見る', '使う'] as const;
+/** The land of each district, as on the map. */
+const LAND: Readonly<Record<string, string>> = { touge: 'hill', yama: 'hill', jinja: 'hill', danchi: 'town', shotengai: 'town', sento: 'town', eki: 'town', umi: 'sea' };
+const others = FIND.rooms.filter((r) => r.path !== 'machi/');
+---
+
+<div class="hud" data-hud hidden>
+  <div class="hud-go" id="hud-go" data-hud-panel="go" role="group" aria-label="行き先" hidden>
+    {DISTRICTS.map((d) => (
+      <a href={`#d-${d.id}`} data-hud-to={d.id} class:list={[`is-${LAND[d.id] ?? 'grass'}`, { 'is-wide': d.wide }]}><span>{d.name}</span></a>
+    ))}
+    <svg data-hud-kame viewBox="0 0 64 44" aria-hidden="true"><use href="#kame-head" /><use href="#kame-shell" /></svg>
+    <svg data-hud-bus viewBox="0 0 80 84" aria-hidden="true"><use href="#bus-front" /></svg>
+  </div>
+  <form class="hud-find" id="hud-find" data-hud-panel="find" role="search" data-find autocomplete="off" hidden>
+    <ul data-find-hits aria-label="見つかった作品" hidden></ul>
+    <p data-find-say role="status"></p>
+    <p class="hud-other"><span>名前がわからないとき</span>{others.map((r) => <a href={joinBase(base, r.path)}>{r.label}さがす</a>)}</p>
+    <div class="hud-field">
+      <label class="sr-only" for="machi-find-q">作品の名前でさがす</label>
+      <input id="machi-find-q" type="search" placeholder="作品の名前" enterkeyhint="search" data-find-q />
+      <button type="button" data-hud-close aria-label="家さがしをやめる">×</button>
+    </div>
+  </form>
+  <div class="hud-bar">
+    <button type="button" data-hud-open="go" aria-expanded="false" aria-controls="hud-go">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.500s7-6.6 7-11.700a7 7 0 1 0-14 0c0 5.1 7 11.7 7 11.700Z" /><circle cx="12" cy="9.8" r="2.3" /></svg>行き先
+    </button>
+    <button type="button" class="hud-which" data-hud-open="kinds" aria-expanded="false" aria-controls="hud-kinds"><span data-hud-kind>ぜんぶ</span></button>
+    <div class="hud-kinds" id="hud-kinds" data-hud-panel="kinds" role="group" aria-label="地図に出すもの">
+      <button type="button" data-kind="" aria-pressed="true">ぜんぶ</button>
+      {kinds.map((k) => <button type="button" data-kind={k} aria-pressed="false">{k}</button>)}
+    </div>
+    <button type="button" data-hud-open="find" aria-expanded="false" aria-controls="hud-find">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>家さがし
+    </button>
+  </div>
+</div>
+<button type="button" class="peek" data-peek="kame" hidden><i aria-hidden="true"></i><svg viewBox="0 0 64 44" aria-hidden="true"><use class="kame-head" href="#kame-head" /><use href="#kame-shell" /></svg></button>
+<button type="button" class="peek" data-peek="bus" aria-label="3番バスを見に行く" hidden><i aria-hidden="true"></i><svg viewBox="0 0 80 84" aria-hidden="true"><use href="#bus-front" /></svg></button>

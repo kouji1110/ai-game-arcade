@@ -1,114 +1,19 @@
 /* 町の地図 (/machi/): a town of flat pictures, with HTML labels so the letters stay readable. */
-.machi-head {
-  padding-bottom: 0;
+/* From edge to edge, right under the header. The sky, the map and the bar at its foot share one frame. */
+.machi-wide {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
 }
-/* 作品の名前でさがす */
-.machi-find {
-  margin: 16px 0 0;
-}
-.machi-find input {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 440px;
-  min-height: 48px;
-  padding: 0 20px;
-  border: 0;
-  border-radius: var(--r-pill);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--fs-base);
-}
-.machi-find input::placeholder {
-  color: var(--muted);
-}
-.machi-find ul {
+.machi-town {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
-  gap: 6px;
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
+  grid-template-columns: 100%;
 }
-.machi-find ul[hidden] {
-  display: none;
-}
-.machi-find button {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0 12px;
-  width: 100%;
-  height: 100%;
-  min-height: 48px;
-  padding: 6px 16px;
-  border: 0;
-  border-radius: var(--r-md);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--fs-sm);
-  text-align: left;
-  cursor: pointer;
-}
-.machi-find button span {
-  color: var(--muted);
-  font-size: var(--fs-xs);
-}
-.machi-find p {
-  margin: 8px 0 0;
-  font-size: var(--fs-sm);
-  font-weight: 700;
-}
-.machi-find p:empty {
-  margin: 0;
-}
-.machi-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 24px;
-  margin: 12px 0 0;
-}
-.machi-kinds {
-  display: flex;
-  gap: 6px;
-}
-.machi-kinds button {
-  min-height: 44px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: var(--r-pill);
-  background: var(--surface);
-  color: var(--text);
-  white-space: nowrap;
-  font: inherit;
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  cursor: pointer;
-}
-.machi-kinds button[aria-pressed='true'] {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-.machi-been {
-  margin: 0;
-  font-size: var(--fs-sm);
-  font-weight: 700;
-}
-.machi-been b {
-  font-size: var(--fs-xl);
-}
-.machi-kame {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  margin: 12px 0 20px;
+.machi-after {
+  width: var(--page);
+  margin: 0 auto;
 }
 .machi-map {
+  grid-area: 2 / 1;
   position: relative;
   isolation: isolate;
   display: grid;
@@ -116,7 +21,6 @@
   overflow: hidden;
   /* clip: jumping to a place must never scroll the map inside its own frame. */
   overflow: clip;
-  border-radius: var(--r-lg);
 }
 .machi-tile,
 .machi-pane {
@@ -170,6 +74,8 @@ div.machi-dusk {
   line-height: 1.2;
   letter-spacing: 0.04em;
   pointer-events: none;
+  outline: none;
+  scroll-margin-top: calc(var(--header-h) + 10px);
   --halo: #f3f7ec;
   text-shadow: 2px 0 var(--halo), -2px 0 var(--halo), 0 2px var(--halo), 0 -2px var(--halo), 1.5px 1.5px var(--halo), -1.5px 1.5px var(--halo), 1.5px -1.5px var(--halo), -1.5px -1.5px var(--halo);
 }
@@ -199,8 +105,8 @@ div.machi-dusk {
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  width: clamp(112px, 15vw, 190px);
-  height: clamp(106px, 13vw, 170px);
+  width: clamp(112px, 13.4vw, 260px);
+  height: clamp(106px, 12.4vw, 230px);
   transform: translateX(-50%);
   text-decoration: none;
 }
@@ -302,8 +208,7 @@ div.machi-dusk {
   width: 100%;
   height: 100%;
 }
-.kame.is-asleep path:first-child,
-.kame.is-asleep circle {
+.kame.is-asleep .kame-head {
   display: none;
 }
 /* In the right-hand column he stands on the other side of the door, inside the frame. */
@@ -392,9 +297,6 @@ div.machi-dusk {
   .machi-tile.is-wide {
     grid-template-columns: 1fr;
   }
-  .machi-map {
-    margin-inline: -8px;
-  }
   .machi-ground.is-wide,
   .machi .off-tall {
     display: none;
@@ -402,12 +304,6 @@ div.machi-dusk {
   .machi-ground.is-tall,
   .machi .off-wide {
     display: inline;
-  }
-  .machi-kinds {
-    gap: 4px;
-  }
-  .machi-kinds button {
-    padding: 0 13px;
   }
   .machi-tile li a {
     width: min(112px, 25.5vw);
@@ -421,10 +317,6 @@ div.machi-dusk {
 }
 
 @media (max-width: 400px) {
-  .machi-kinds button {
-    min-width: 44px;
-    padding: 0 12px;
-  }
   .machi-name {
     /* Houses stand about 26vw apart: wider names would cover the neighbour's. */
     max-width: min(92px, 26vw);
