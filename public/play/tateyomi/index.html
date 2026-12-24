@@ -139,6 +139,9 @@
       .cell.sel {
         background: #ffe500;
       }
+      .cell.lead {
+        background: #fff6b3;
+      }
       .cell.cur {
         outline: 3px solid #2f6fb0;
         outline-offset: -3px;
@@ -168,7 +171,7 @@
         border-top: 1px solid #d9dbe1;
         border-left: 1px solid #d9dbe1;
         pointer-events: none;
-        transition: width 0.38s, height 0.38s, left 0.38s;
+        transition: width 0.38s, height 0.38s, left 0.38s, top 0.38s;
       }
       #paper.shake {
         animation: shake 0.3s;
@@ -324,11 +327,23 @@
       .slim .msg {
         top: 740px;
       }
+      .slim.short .bar {
+        top: 558px;
+      }
+      .slim.short .msg {
+        top: 632px;
+      }
       .slim #end {
         padding: 30px 30px 0;
       }
       .slim .list {
         font-size: 16px;
+      }
+      .slim.short #end {
+        padding-top: 16px;
+      }
+      .slim.short .list div {
+        padding: 6px 0;
       }
       .slim .end-buttons {
         left: 30px;
@@ -399,8 +414,8 @@
           <h2 id="rulesTitle">遊び方</h2>
           <ol>
             <li><span>「－」「＋」で1行の字数を変えると、文字が並びかわる</span></li>
-            <li><span>うまく合うと、たての列に本音が出てくる</span></li>
-            <li><span>見つけたら、上から下へなぞる</span></li>
+            <li><span>言いそうなことの、はじめの2字を順に押すと、その2つがたてにならぶ</span></li>
+            <li><span>たての列に本音が出たら、上から下へなぞる</span></li>
           </ol>
           <button class="rules-go" id="rulesGo">とじる</button>
         </div>
@@ -451,11 +466,14 @@
       const SHAPES = {
         '': { w: 600, h: 800, pw: 560, ph: 500 },
         slim: { w: 460, h: 822, pw: 420, ph: 500 }, // たて長のスマホ
+        'slim short': { w: 460, h: 716, pw: 420, ph: 394 }, // ブラウザの帯が出ているスマホ
         wide: { w: 960, h: 520, pw: 570, ph: 388 }, // 低い横長の画面: 手紙を左、ボタンを右に
       };
       let shape = SHAPES[''];
       const MIN_W = 5;
       const MAX_W = 12;
+      /** 1行の字数のいちばん多いところ。短い手紙は、字が小さくならないように10字から。 */
+      const mostOf = (L) => L.from || L.most || MAX_W;
 
       // Each letter: text, and the hidden words (read top to bottom at `width`).
       const LETTERS = [
@@ -464,6 +482,7 @@
           ask: 'たてに、言いにくいことが1つ（4文字）',
           text: 'ごはんは、温めて。大家さんが来たら、ねてるって言っといて。家賃は来週。',
           words: [{ w: 'ごめんね', width: 6 }],
+          most: 10,
           after: '家賃は、たぶん来週もむりそうだ。',
         },
         {
@@ -471,6 +490,7 @@
           ask: 'たてに、父が言わないことが1つ（4文字）',
           text: 'お母さんがな、ゆうびんで米とおもしろい本、全部いっしょに送ったってよ。体に気をつけて。父より',
           words: [{ w: 'さびしい', width: 7 }],
+          most: 10,
           after: '次の日、もう1通きた。「米、着いたか」',
         },
         {
@@ -478,6 +498,7 @@
           ask: 'たてに、お願いが1つ（5文字）',
           text: '先輩、駅前やきとり屋です。めっちゃ安いけどなんかボロくて、いすがゆれます。でも、先輩の好きなねぎま、ありますよ。',
           words: [{ w: 'やめないで', width: 8 }],
+          most: 10,
           after: '送別会の日、先輩はねぎまを3本たのんだ。',
         },
         {
@@ -485,6 +506,7 @@
           ask: 'たてに、ほんとうの気持ちが1つ（6文字）',
           text: 'お知らせです。本日で退職いたします。思えばせわしない日々でもいい思い出ばかりでした。皆さまには、ただ感謝しかありません。',
           words: [{ w: 'せいせいした', width: 9 }],
+          most: 10,
           after: 'このメールに、返信が3通きた。3人とも、たてに読んでいた。',
         },
         {
@@ -492,6 +514,7 @@
           ask: 'たてに、いちばん言いたいことが1つ（5文字）',
           text: '拝啓、愛するご主人。きょうはひなたでごろん。ゆめの中でまたあなたにねだりました。敬具。ねこより',
           words: [{ w: 'ごはんまだ', width: 7 }],
+          most: 10,
           after: 'この手紙は、えさ皿の下にあった。',
         },
         {
@@ -566,7 +589,8 @@
       function resize() {
         const fit = (q) => Math.min(window.innerWidth / q.w, window.innerHeight / q.h);
         const playing = document.getElementById('play').classList.contains('on');
-        let name = fit(SHAPES.slim) > fit(SHAPES['']) * 1.05 ? 'slim' : '';
+        const tall = fit(SHAPES['slim short']) > fit(SHAPES.slim) ? 'slim short' : 'slim';
+        let name = fit(SHAPES[tall]) > fit(SHAPES['']) * 1.05 ? tall : '';
         if (playing && window.innerHeight < 500 && fit(SHAPES.wide) > fit(SHAPES[''])) name = 'wide';
         shape = SHAPES[name];
         stage.className = name;
@@ -590,7 +614,7 @@
       }
       function save() {
         try {
-          localStorage.setItem(SLUG + ':progress', JSON.stringify({ stage: idx, hints, done }));
+          localStorage.setItem(SLUG + ':progress', JSON.stringify({ stage: idx, hints, done, turns }));
         } catch (e) {}
       }
       function saveRecord() {
@@ -659,9 +683,13 @@
       let hintLevel = 0;
       let solved = false;
       let sel = null; // { col, r1, r2 }
+      let first = null; // 先に押した1字（chars の番号）。つぎの字を押すと、その2つがたてにならぶ
+      let folds = 0; // この手紙を並べかえた回数
+      let turns = []; // 手紙ごとの、読めるまでに並べかえた回数
       let cursor = { col: 0, row: 0 };
       let cellSize = 40;
       let gx = 0;
+      let gy = 0;
       let keyMode = false;
 
       const paper = document.getElementById('paper');
@@ -696,7 +724,9 @@
         solved = false;
         sel = null;
         cursor = { col: 0, row: 0 };
-        width = L.from || (L.words.some((x) => x.width === MAX_W) ? MAX_W - 1 : MAX_W);
+        width = mostOf(L);
+        folds = 0;
+        first = null;
         const no = lesson ? 'はじめの1通' : `${i + 1}通目`;
         document.getElementById('no').textContent = lesson ? no : `${no} / 8`;
         document.getElementById('hintBtn').textContent = lesson ? 'とばす' : 'ヒント';
@@ -715,7 +745,7 @@
           paper.appendChild(d);
           return d;
         });
-        setMsg(fresh ? '「－」を1つ押しては、たての列を読む。' : '', fresh);
+        setMsg(fresh ? '言いそうなことを思いついたら、その字を順に押す。' : '', fresh);
         fresh = false;
         if (!lesson) save();
         show('play');
@@ -729,27 +759,29 @@
         const r = rows();
         cellSize = Math.floor(Math.min(shape.pw / width, shape.ph / r, 58));
         gx = Math.round((shape.pw - cellSize * width) / 2);
-        const fs = Math.round(cellSize * 0.62);
+        // 行が少ないうちは、紙のまん中に
+        gy = Math.round(Math.max(0, shape.ph - cellSize * r) * 0.42);
+        const fs = Math.round(cellSize * 0.66);
         cells.forEach((d, k) => {
           const col = k % width;
           const row = Math.floor(k / width);
           if (instant) d.style.transition = 'none';
           d.style.width = d.style.height = cellSize + 'px';
           d.style.fontSize = fs + 'px';
-          d.style.transform = `translate(${gx + col * cellSize}px, ${row * cellSize}px)`;
+          d.style.transform = `translate(${gx + col * cellSize}px, ${gy + row * cellSize}px)`;
           if (instant) {
             void d.offsetWidth;
             d.style.transition = '';
           }
         });
         gridTop.style.left = gx + 'px';
-        gridTop.style.top = '0px';
+        gridTop.style.top = gy + 'px';
         gridTop.style.width = cellSize * width + 'px';
         gridTop.style.height = cellSize * r + 'px';
         wnum.textContent = width;
         const ae = document.activeElement;
         minus.disabled = width <= MIN_W;
-        plus.disabled = width >= MAX_W;
+        plus.disabled = width >= mostOf(letter);
         if (ae === minus && minus.disabled) focusEl(plus);
         else if (ae === plus && plus.disabled) focusEl(minus);
         paint();
@@ -780,7 +812,8 @@
           const col = k % width;
           const row = Math.floor(k / width);
           const inSel = sel && sel.col === col && row >= Math.min(sel.r1, sel.r2) && row <= Math.max(sel.r1, sel.r2);
-          d.classList.toggle('sel', !!inSel);
+          d.classList.toggle('sel', !!inSel || k === first);
+          d.classList.toggle('lead', letter === LESSON && !solved && width === LESSON.words[0].width && col === 0);
           // Circles stay only while the words stand in their column.
           d.classList.toggle('found', fc.has(k) && found.some((f) => f.width === width && inWord(f, k)));
           d.classList.toggle('hint', hintSet.has(k));
@@ -794,9 +827,11 @@
 
       function setWidth(w) {
         if (solved) return;
-        w = Math.max(MIN_W, Math.min(MAX_W, w));
+        w = Math.max(MIN_W, Math.min(mostOf(letter), w));
         if (w === width) return;
         width = w;
+        folds++;
+        first = null;
         sel = null;
         cursor.col = Math.min(cursor.col, width - 1);
         cursor.row = Math.min(cursor.row, rows() - 1);
@@ -811,15 +846,22 @@
       function teach() {
         if (letter !== LESSON || solved || onTitle()) return FirstHand.hide();
         const goal = LESSON.words[0];
-        if (width > goal.width) {
-          return FirstHand.show({ key: 'w' + width, text: width > goal.width + 1 ? '1行の字数をへらす' : 'もう1回', at: () => minus });
-        }
-        const p = wordAt(goal.w, width);
-        const mid = (k) => {
+        const p = wordAt(goal.w, goal.width);
+        // 手は、字の右下から指す。字の上に重ねると、読めない
+        const beside = (k) => ({
+          isConnected: true,
+          getBoundingClientRect() {
+            const r = cells[k].getBoundingClientRect();
+            return new DOMRect(r.left + r.width * 0.42, r.top + r.height * 0.42, r.width, r.height);
+          },
+        });
+        if (width === LESSON.from) return FirstHand.show({ key: 'w', text: '1行の字数をへらす', at: () => minus });
+        if (width > goal.width) return FirstHand.show({ key: 'two' + first, text: '2つの字を、順に押す', at: () => beside(first === p ? p + goal.width : p) });
+        const edge = (k) => {
           const r = cells[k].getBoundingClientRect();
-          return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+          return { x: r.right + r.width * 0.12, y: r.top + r.height / 2 };
         };
-        FirstHand.show({ key: 'col', text: '上から下へ、なぞる', side: 'down', marker: cells[p].getBoundingClientRect().width * 0.8, at: () => [mid(p), mid(p + (goal.w.length - 1) * width)] });
+        FirstHand.show({ key: 'col', text: '上から下へ、なぞる', side: 'down', at: () => [edge(p), edge(p + (goal.w.length - 1) * width)] });
       }
       function endLesson() {
         const go = onward;
@@ -857,13 +899,14 @@
             const lesson = L === LESSON;
             if (!lesson) {
               if (!done.includes(idx)) done.push(idx);
+              turns[idx] = folds;
               saveRecord();
               save();
             }
             const last = !lesson && idx === LETTERS.length - 1;
             teach();
             setMsg(
-              `<button class="next" id="nextBtn">${lesson ? '1通目へ →' : last ? 'おわりに →' : '次の手紙 →'}</button>「<em>${hit.w}</em>」。${L.after}`,
+              `<button class="next" id="nextBtn">${lesson ? '1通目へ →' : last ? 'おわりに →' : '次の手紙 →'}</button>「<em>${hit.w}</em>」。${!lesson && folds <= L.words.length ? (L.words.length > 1 ? '1回ずつで読めた。' : '1回で読めた。') : ''}${L.after}`,
             );
             const nb = document.getElementById('nextBtn');
             nb.addEventListener('click', next);
@@ -909,9 +952,11 @@
         paint();
       }
 
+      /** 1回の並べかえで（言葉が2つなら2回で）読めた手紙の数。 */
+      const once = () => LETTERS.filter((L, i) => turns[i] <= L.words.length).length;
       function finish() {
         document.getElementById('endLead').textContent =
-          hints === 0 ? 'ヒントなしで、ぜんぶ読みときました。' : `ヒントを ${hints} 回つかって、ぜんぶ読みときました。`;
+          (hints === 0 ? 'ヒントなしで、ぜんぶ読みときました。' : `ヒントを ${hints} 回つかって、ぜんぶ読みときました。`) + (once() ? `1回の並べかえで読めたのは、${once()}通。` : '');
         const list = document.getElementById('endList');
         list.innerHTML = '';
         LETTERS.forEach((L) => {
@@ -939,17 +984,55 @@
       }
 
       // ---- pointer selection on the paper ----
-      let dragging = false;
+      let dragging = null; // { col, row, to }
       function cellFromEvent(e) {
         const rect = paper.getBoundingClientRect();
         const s = rect.width / shape.pw;
         const x = (e.clientX - rect.left) / s - gx;
-        const y = (e.clientY - rect.top) / s;
+        const y = (e.clientY - rect.top) / s - gy;
         const col = Math.floor(x / cellSize);
         const row = Math.floor(y / cellSize);
         if (col < 0 || col >= width || row < 0 || row >= rows()) return null;
         if (row * width + col >= chars.length) return null;
         return { col, row };
+      }
+      const at = (c) => c.row * width + c.col;
+      const spot = (k) => ({ col: k % width, row: Math.floor(k / width) });
+      /**
+       * 1字を押す。はじめの1字は、しるしが付くだけ。つぎに押した字は、同じ列ならそこまでを選び、
+       * ちがう列なら、2つの字がたてにならぶように並べかえる: 思いついた言葉の字を、順に押していけばよい。
+       */
+      function tap(k) {
+        if (first === null || first === k) {
+          first = first === k ? null : k;
+          sel = null;
+          setMsg(first === null ? '' : 'つぎの字を押す。');
+        } else {
+          const [a, b] = [spot(first), spot(k)];
+          const gap = Math.abs(k - first);
+          const start = Math.min(first, k);
+          if (a.col === b.col) {
+            sel = { col: a.col, r1: Math.min(a.row, b.row), r2: Math.max(a.row, b.row) };
+            // 言葉の長さになるまでは、まだ途中
+            const short = Math.min(...letter.words.filter((x) => !found.some((f) => f.w === x.w)).map((x) => [...x.w].length));
+            if (sel.r2 - sel.r1 + 1 >= short) {
+              first = null;
+              check();
+              return;
+            }
+          } else if (gap >= MIN_W && gap <= mostOf(letter)) {
+            setWidth(gap);
+            const c = spot(start);
+            first = start;
+            sel = { col: c.col, r1: c.row, r2: c.row + 1 };
+            cursor = spot(k);
+          } else {
+            first = k;
+            sel = null;
+          }
+        }
+        paint();
+        teach();
       }
       paper.addEventListener('pointerdown', (e) => {
         e.preventDefault();
@@ -957,35 +1040,30 @@
         keyMode = false;
         const c = cellFromEvent(e);
         if (!c) return;
-        // A second tap in the same column closes a range started by a single tap.
-        if (sel && sel.col === c.col && sel.r1 === sel.r2 && c.row !== sel.r1) {
-          sel.r2 = c.row;
-          dragging = false;
-          paint();
-          check();
-          return;
-        }
-        sel = { col: c.col, r1: c.row, r2: c.row };
-        dragging = true;
+        dragging = { ...c, to: c.row };
         try {
           paper.setPointerCapture(e.pointerId);
         } catch (err) {}
-        paint();
       });
       paper.addEventListener('pointermove', (e) => {
-        if (!dragging || !sel) return;
+        if (!dragging) return;
         const c = cellFromEvent(e);
-        if (!c) return;
-        if (c.row !== sel.r2) {
-          sel.r2 = c.row;
+        if (!c || c.row === dragging.to) return;
+        dragging.to = c.row;
+        first = null;
+        sel = { col: dragging.col, r1: dragging.row, r2: c.row };
+        paint();
+      });
+      function endDrag(e) {
+        if (!dragging) return;
+        const d = dragging;
+        dragging = null;
+        if (d.to !== d.row) check();
+        else if (e.type === 'pointerup') tap(at(d));
+        else {
+          sel = null;
           paint();
         }
-      });
-      function endDrag() {
-        if (!dragging) return;
-        dragging = false;
-        if (sel && sel.r1 !== sel.r2) check();
-        else if (sel) setMsg('同じ列の、終わりの字も押してください。');
       }
       paper.addEventListener('pointerup', endDrag);
       paper.addEventListener('pointercancel', endDrag);
@@ -1040,6 +1118,7 @@
         if (k === 'h' || k === 'H') return letter === LESSON ? undefined : useHint();
         if (k === 'Escape') {
           sel = null;
+          first = null;
           paint();
           return;
         }
@@ -1056,16 +1135,7 @@
         if (k === 'Enter' || k === ' ') {
           e.preventDefault(); // 解けたときに出る「次の手紙」まで、同じ Enter で押してしまわないように
           keyMode = true;
-          if (sel && sel.open && sel.col === cursor.col && sel.r1 !== cursor.row) {
-            sel.r2 = cursor.row;
-            sel.open = false;
-            paint();
-            check();
-          } else {
-            sel = { col: cursor.col, r1: cursor.row, r2: cursor.row, open: true };
-            setMsg('同じ列の、終わりの字に動かして Enter。');
-            paint();
-          }
+          tap(at(cursor));
         }
       });
 
@@ -1075,10 +1145,12 @@
         if (!fresh && saved && !saved.cleared && saved.stage > 0) {
           hints = saved.hints || 0;
           done = Array.isArray(saved.done) ? saved.done : [];
+          turns = Array.isArray(saved.turns) ? saved.turns : [];
           startLetter(Math.min(saved.stage, LETTERS.length - 1));
         } else {
           hints = 0;
           done = [];
+          turns = [];
           startLetter(0);
         }
       }
@@ -1114,6 +1186,8 @@
       document.getElementById('againBtn').addEventListener('click', () => begin(true));
       document.getElementById('titleBtn').addEventListener('click', () => toTitle(true));
       toTitle();
+      /** 検査のために。 */
+      window.__tate = { get state() { return { idx, width, folds, turns, first, found: found.map((f) => f.w), solved, words: letter.words }; }, cell: (k) => cells[k].getBoundingClientRect(), wordAt };
     </script>
   </body>
 </html>
