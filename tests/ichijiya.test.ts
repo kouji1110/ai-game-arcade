@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DICT, FIRST, GUESTS, LEVELS, daily, make, met, solve, swap } from '../public/play/ichijiya/logic.js';
 import { WORDS } from '../public/play/ichijiya/words.js';
@@ -52,5 +53,33 @@ describe('一字屋の問題', () => {
     const wants = Array.from({ length: 30 }, (_, i) => daily(`2027-01-${String(i + 1).padStart(2, '0')}`).wants[0]);
     // The order is dealt again once in a while, so one repeat may slip in there.
     expect(new Set(wants).size).toBeGreaterThan(24);
+  });
+});
+
+describe('一字屋の見せ方', () => {
+  const file = (name: string) => readFileSync(new URL(`../public/play/ichijiya/${name}`, import.meta.url), 'utf8');
+
+  it('always has a letter that stands out, and never all of them: what can be traded is seen before it is pressed', () => {
+    // Six presses of ten used to end in 「この店にありません」 (2026-12-24)
+    let open = 0;
+    let shut = 0;
+    for (const level of [0, 1, 2])
+      for (let seed = 1; seed <= 25; seed++) {
+        const g = make(seed * 77, level);
+        for (const state of [g, ...solve(g, g.wants)!.map((_, k, path) => play(g, path.slice(0, k + 1)))]) {
+          const fits = state.items.flatMap((_: string, i: number) => [swap(state, i, 0), swap(state, i, 1)]).filter(Boolean).length;
+          expect(fits).toBeGreaterThan(0);
+          open += fits;
+          shut += state.items.length * 2 - fits;
+        }
+      }
+    expect(shut / (open + shut)).toBeGreaterThan(0.4);
+    expect(file('game.js')).toMatch(/const fits = Boolean\(swap\(state, i, p\)\);/);
+  });
+
+  it('shows the hint where the face of the guest was, so that the shelf stays where it is', () => {
+    const html = file('index.html');
+    expect(html.indexOf('id="slots"')).toBeGreaterThan(html.indexOf('id="face"'));
+    expect(html.indexOf('id="slots"')).toBeLessThan(html.indexOf('id="bubble"'));
   });
 });
