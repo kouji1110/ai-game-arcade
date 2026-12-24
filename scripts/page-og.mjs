@@ -242,7 +242,7 @@ for (const path of paths) {
     const [wall, say] = path === '/stories/' ? ['.books', 'AIが書いた短編と連載。3分から読めます'] : ['.life-wall', '架空の人たちの一生を、0歳から1年ずつ'];
     const wide = await browser.newPage({ viewport: { width: 1240, height: 1200 }, colorScheme: 'light' });
     await wide.goto(site + path);
-    await wide.addStyleTag({ content: `${wall}{gap:8px!important;grid-template-columns:repeat(6,1fr)!important}.book-side,.book-ask,.life-wall a>:not(img),.lw-more{display:none!important}.site-header{display:none!important}` });
+    await wide.addStyleTag({ content: `${wall}{gap:8px!important;grid-template-columns:repeat(6,1fr)!important}.book-side,.book-ask,.life-wall a>:not(img),.lw-you,.lw-dock{display:none!important}.life-wall .life-pic{opacity:1!important;outline:0!important}.site-header{display:none!important}` });
     await wide.locator(wall).scrollIntoViewIfNeeded();
     await wide.waitForTimeout(1500);
     const shot = await wide.locator(wall).screenshot();

@@ -1,0 +1,89 @@
+---
+/** Under the wall of /lives/: 今日の1人, three of 「1編だけ読むなら」 and the newest scenes, all as plain lines in their person's hue. */
+import type { CollectionEntry } from 'astro:content';
+import { shiftYmd } from '../lib/daily';
+import { jstDay } from '../lib/dates';
+import { chapterPerson, chapterYear, newestScenes } from '../lib/lives';
+import { todayLife } from '../lib/lives-today';
+import { lifePath, tanpenPath } from '../lib/paths';
+import { TANPEN, tanpenId } from '../lib/tanpen';
+import { TANPEN_DOOR, tanpenBooks } from '../lib/tanpen-shelf';
+
+interface Props {
+  people: CollectionEntry<'people'>[];
+  chapters: CollectionEntry<'chapters'>[];
+  hues: ReadonlyMap<string, number>;
+  /** Today, Japan date. */
+  ymd: string;
+}
+const { people, chapters, hues, ymd } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const tint = (id: string) => `--hue:${hues.get(id) ?? 0}`;
+const days = [0, 1, 2].flatMap((n) => todayLife(people, shiftYmd(ymd, n)) ?? []);
+const books = tanpenBooks(people, chapters, TANPEN_DOOR);
+// Readers coming back look for what was added since last time.
+const byId = new Map(people.map((p) => [p.id, p]));
+const fresh = newestScenes(chapters, new Set(byId.keys()), 3).map((c) => {
+  const p = byId.get(chapterPerson(c.id))!;
+  const [, m, d] = jstDay(c.data.publishedAt).split('-').map(Number);
+  return { c, p, year: chapterYear(p.data.born, c.data.age), added: `${m}月${d}日` };
+});
+---
+
+<div class="lv-part lv-three">
+  {days.length > 0 && (
+    <section aria-labelledby="today-title">
+      <h2 id="today-title">今日の1人</h2>
+      <ol class="lv-rows" data-tl-set>
+        {days.map(({ ymd: day, person, age, lines }, i) => (
+          <li class="hue" style={tint(person.id)} data-tl={day} hidden={i > 0}>
+            <a href={lifePath(base, person.id, age)}>
+              <strong>{person.data.short}、{age}歳の1年</strong>
+              <span>{lines.join('')}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+  <section aria-labelledby="tanpen-title">
+    <h2 id="tanpen-title">1編だけ読むなら</h2>
+    <ol class="lv-rows">
+      {books.map(({ t, title, minutes }) => (
+        <li class="hue" style={tint(t.slug)}>
+          <a href={tanpenPath(base, tanpenId(t))} data-tanpen-id={tanpenId(t)}>
+            <strong>{t.hook}</strong>
+            <span>「{title}」{minutes}分<i hidden>・読んだ</i></span>
+          </a>
+        </li>
+      ))}
+    </ol>
+    <p><a href={tanpenPath(base)}>その人を知らなくても読める{TANPEN.length}編</a></p>
+  </section>
+  {fresh.length > 0 && (
+    <section aria-labelledby="new-title">
+      <h2 id="new-title">新しい場面</h2>
+      <ol class="lv-rows">
+        {fresh.map(({ c, p, year, added }) => (
+          <li class="hue" style={tint(p.id)}>
+            <a href={lifePath(base, p.id, c.data.age)}>
+              <strong>{c.data.title}</strong>
+              <span>{p.data.short}・{c.data.age}歳（{year}年）、{added}に足しました</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+</div>
+
+<script>
+  import { onPage } from '../lib/page-life';
+  import { tanpenRead } from '../scripts/tanpen-read';
+  import { todayCard } from '../scripts/today-life';
+
+  onPage('life-lines', () => {
+    todayCard();
+    tanpenRead();
+  });
+</script>
