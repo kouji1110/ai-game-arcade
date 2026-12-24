@@ -1,0 +1,14 @@
+---
+/** At the foot of a page where lives are read: says that the reading has just opened something (src/scripts/life-known.ts). */
+import { SECRETS, halfId } from '../lib/shitteiru/secrets';
+import { knownPath } from '../lib/paths';
+
+const pairs = SECRETS.map((s) => s.halves.map(halfId).join(' ')).join(',');
+---
+
+<p class="kn-opened" data-known-pairs={pairs} hidden><a class="btn btn-hi" href={knownPath(import.meta.env.BASE_URL)}><span>あなただけが知っていること<b>＋<span data-known-n></span></b></span></a></p>
+
+<style is:global>
+  .kn-opened { margin: 28px 0; text-align: center; }
+  .kn-opened[hidden] { display: none; }
+</style>

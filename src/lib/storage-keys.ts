@@ -21,6 +21,8 @@ export const SHIORI_KEY = 'aga-shiori';
 export const SHRINK_KEY = 'aga-shrink';
 export const FAV_KEY = 'aga-favs';
 export const TANPEN_KEY = 'aga-tanpen';
+/** The years of lives read that belong to 「あなただけが知っていること」. */
+export const KNOWN_KEY = 'aga-shitteiru';
 export const BORN_KEY = 'aga-born';
 export const LIFE_SHIORI_KEY = 'aga-lives';
 export const HOURS_KEY = 'aga-hours';

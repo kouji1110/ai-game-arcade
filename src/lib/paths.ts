@@ -148,6 +148,11 @@ export function lifePath(base: string, slug: string, age?: number): string {
   return joinBase(base, `lives/${slug}/${age === undefined ? '' : `#age-${age}`}`);
 }
 
+/** 「あなただけが知っていること」: what only a reader of two lives can know. */
+export function knownPath(base: string): string {
+  return joinBase(base, 'lives/shitteiru/');
+}
+
 /** The film of a finished life, and its poster (made by scripts/film-poster.mjs). */
 export function filmPath(base: string, slug: string): string {
   return joinBase(base, `lives/${slug}/movie/`);

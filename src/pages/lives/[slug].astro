@@ -4,10 +4,12 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import LifePicture from '../../components/LifePicture.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FilmLink from '../../components/FilmLink.astro';
+import KnownOpened from '../../components/KnownOpened.astro';
 import LifeLine from '../../components/LifeLine.astro';
 import { ageStops, backlinks, decadeOf, isFuture, lifeEntries, lifeHues, publishedPeople, writtenUpTo } from '../../lib/lives';
+import { halfId, halfOf, secretsAt } from '../../lib/shitteiru/secrets';
 import { momentsOf } from '../../lib/futari/moments';
-import { futariPath, lifePath, lifeTimelinePath, livesPath, paradePath } from '../../lib/paths';
+import { futariPath, knownPath, lifePath, lifeTimelinePath, livesPath, paradePath } from '../../lib/paths';
 
 export const getStaticPaths = (async () => {
   const people = publishedPeople(await getCollection('people'));
@@ -136,9 +138,16 @@ const sceneList = entries.filter((e) => e.scene);
                 </p>
                 <div class="ly-what">
                   {e.events.map((line) => (
-                    <p>
+                    <p data-half={halfOf(person.id, e.age, line)}>
                       <LifeLine text={line} year={e.year} people={who} />
                     </p>
+                  ))}
+                  {secretsAt(person.id, e.age).map(({ secret, other }) => (
+                    <aside class="ly-known" data-known-other={halfId(other)} hidden>
+                      <a href={knownPath(base)}>あなただけが知っていること</a>
+                      <p>{secret.know}</p>
+                      <a href={lifePath(base, other.slug, other.age)}>もう片方は、{who.get(other.slug)!.short}の{who.get(other.slug)!.born + other.age}年</a>
+                    </aside>
                   ))}
                   {seenBy.map((b) => (
                     <p class="ly-seen hue" style={`--hue:${hues.get(b.from.id) ?? 0}`}>
@@ -171,6 +180,7 @@ const sceneList = entries.filter((e) => e.scene);
         })
       }
     </ol>
+    <KnownOpened />
     <p class="life-end">
       {
         ended
@@ -230,6 +240,9 @@ const sceneList = entries.filter((e) => e.scene);
     );
     window.addEventListener('hashchange', () => open(location.hash), { signal });
   });
+  import { lifeKnown } from '../../scripts/life-known';
+  onPage('life-known', lifeKnown);
+
   import { LIFE_SHIORI_KEY, lifeNews, markLife, nextAge, parseLifeShiori } from '../../lib/life-shiori';
 
   /**

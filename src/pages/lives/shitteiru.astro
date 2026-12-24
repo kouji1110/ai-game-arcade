@@ -1,0 +1,111 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LifePicture from '../../components/LifePicture.astro';
+import { lifeHues, publishedPeople } from '../../lib/lives';
+import { SECRETS, halfId, type Half } from '../../lib/shitteiru/secrets';
+import { lifePath, lifeTimelinePath, livesPath } from '../../lib/paths';
+
+/** 「あなただけが知っていること」: sixteen prints cut down the middle. A half shows once its year was read; two halves tell. */
+const base = import.meta.env.BASE_URL;
+const people = publishedPeople(await getCollection('people'));
+const hues = lifeHues(people);
+const byId = new Map(people.map((p) => [p.id, p.data]));
+const of = (h: Half) => {
+  const p = byId.get(h.slug)!;
+  return { ...h, id: halfId(h), short: p.short, year: p.born + h.age, hue: hues.get(h.slug) ?? 0 };
+};
+const secrets = SECRETS.map((s) => ({ ...s, halves: [of(s.halves[0]), of(s.halves[1])] as const }));
+/** What stands under a print of which one half was read. The other one stays without a name. */
+const halfSaid = (mine: ReturnType<typeof of>, other: ReturnType<typeof of>) => `${mine.short}の${mine.year}年は、読みました。残りは、${other.year}年を生きた、だれかです。`;
+---
+
+<BaseLayout
+  title="あなただけが知っていること（いくつもの一生）"
+  description="別々に生きている2人の、別々の1年。両方を読んだ人にだけ、分かることがあります。読むと、1つずつ開きます。"
+>
+  <section class="kn" data-kn>
+    <div class="kn-in">
+      <p class="back"><a href={livesPath(base)}>← いくつもの一生</a></p>
+      <header>
+        <h1>あなただけが<span>知っていること</span></h1>
+        <p class="kn-count" data-kn-count hidden><b class="num" data-kn-n>0</b><span>／{secrets.length}</span></p>
+        <p class="kn-lead">どの版画も、2人の、別々の1年からできています。年を押すと、その年が読めます。両方を読むと、当人たちの知らないことが、下に出ます。</p>
+      </header>
+      <ol class="kn-list">
+        {secrets.map((s) => (
+          <li data-kn-secret>
+            <div class="kn-print">
+              {s.halves.map((h, i) => (
+                <a
+                  class:list={['kn-half', 'hue', i ? 'is-right' : 'is-left']}
+                  style={`--hue:${h.hue}`}
+                  href={lifeTimelinePath(base, h.year)}
+                  data-kn-half={h.id}
+                  data-read-href={lifePath(base, h.slug, h.age)}
+                  data-read-label={`${h.short}の${h.year}年`}
+                  aria-label={`${h.year}年を読む`}
+                >
+                  <span class="kn-year num" aria-hidden="true">{h.year}<small>年</small><i>ここから</i></span>
+                  <LifePicture slug={h.slug} phone={174} wide={270} />
+                </a>
+              ))}
+            </div>
+            <p class="kn-half-said" data-kn-said={halfSaid(s.halves[0], s.halves[1])} data-kn-said-2={halfSaid(s.halves[1], s.halves[0])} hidden></p>
+            <p class="kn-know" data-kn-know hidden>{s.know}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="kn-foot">読んだ年は、このブラウザの中にだけ残ります。<button type="button" data-kn-forget hidden>ぜんぶ閉じる</button></p>
+    </div>
+  </section>
+  <noscript><style is:inline>.kn-know[hidden] { display: block !important; } .kn-half img { visibility: visible !important; } .kn-year { display: none !important; }</style></noscript>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { readHalves, stateOf } from '../../lib/shitteiru/keep';
+  import { KNOWN_KEY } from '../../lib/storage-keys';
+
+  onPage('life-secrets', () => {
+    const page = document.querySelector<HTMLElement>('[data-kn]');
+    if (!page) return;
+    const read = readHalves();
+    const rows = { both: [] as Element[], one: [] as Element[], none: [] as Element[] };
+    let known = 0;
+    for (const row of page.querySelectorAll<HTMLElement>('[data-kn-secret]')) {
+      const halves = [...row.querySelectorAll<HTMLAnchorElement>('[data-kn-half]')];
+      const state = stateOf([halves[0]!.dataset.knHalf!, halves[1]!.dataset.knHalf!], read);
+      rows[state === 'both' || state === 'none' ? state : 'one'].push(row);
+      halves.forEach((half, i) => {
+        if (state !== 'both' && state !== i) return;
+        half.classList.add('is-read');
+        half.href = half.dataset.readHref!;
+        half.setAttribute('aria-label', half.dataset.readLabel!);
+      });
+      if (state === 'both') {
+        known += 1;
+        row.querySelector<HTMLElement>('[data-kn-know]')!.hidden = false;
+      } else if (state !== 'none') {
+        const said = row.querySelector<HTMLElement>('[data-kn-said]')!;
+        said.textContent = (state === 0 ? said.dataset.knSaid : said.dataset.knSaid2)!;
+        said.hidden = false;
+      }
+    }
+    // What is known stands first, then the halves; one place to begin, or to go on.
+    page.querySelector('.kn-list')!.append(...rows.both, ...rows.one, ...rows.none);
+    page.querySelector('[data-kn-half]:not(.is-read)')?.classList.add('is-next');
+    page.querySelector('[data-kn-n]')!.textContent = String(known);
+    page.querySelector<HTMLElement>('[data-kn-count]')!.hidden = false;
+    const forget = page.querySelector<HTMLButtonElement>('[data-kn-forget]')!;
+    forget.hidden = read.size === 0;
+    forget.onclick = () => {
+      try { localStorage.removeItem(KNOWN_KEY); } catch { /* nothing was kept */ }
+      location.reload();
+    };
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/lives-shitteiru.css';
+</style>

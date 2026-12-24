@@ -9,7 +9,8 @@ import { lifeHues, publishedPeople } from '../../lib/lives';
 import { castOf, meetsOf } from '../../lib/lives-cast';
 import { jstDay } from '../../lib/dates';
 import { MOMENTS } from '../../lib/futari/moments';
-import { futariPath, lifePath, lifeTimelinePath } from '../../lib/paths';
+import { SECRETS, halfId } from '../../lib/shitteiru/secrets';
+import { futariPath, knownPath, lifePath, lifeTimelinePath } from '../../lib/paths';
 
 const people = publishedPeople(await getCollection('people'));
 const chapters = await getCollection('chapters');
@@ -17,6 +18,7 @@ const base = import.meta.env.BASE_URL;
 const hues = lifeHues(people);
 const ymd = jstDay(new Date());
 const wall = castOf(people, chapters);
+const pairs = SECRETS.map((s) => s.halves.map(halfId).join(' ')).join(',');
 const door = MOMENTS.find((m) => m.id === 'shunsetsusen')!;
 ---
 
@@ -25,6 +27,11 @@ const door = MOMENTS.find((m) => m.id === 'shunsetsusen')!;
   description="架空の人たちの一生を、1年ずつ短く書いていく企画。全員が同じ世界に住んでいて、思わぬところでつながります。年を動かすと、みんなが生まれ、年をとっていきます。"
 >
   <LifeWall people={wall} meets={meetsOf(people)} ymd={ymd} />
+
+  <a class="kn-door" href={knownPath(base)}>
+    <span><strong>あなただけが<i>知っていること</i></strong><span>別々の2人の年を、両方読むと、1つ開きます。</span></span>
+    <b><span data-kn-door={pairs}>0</span><small>／{SECRETS.length}</small></b>
+  </a>
 
   <section class="lv-part" data-lives-resume hidden aria-labelledby="resume-title">
     <h2 id="resume-title">続きから読む</h2>
@@ -69,6 +76,13 @@ const door = MOMENTS.find((m) => m.id === 'shunsetsusen')!;
 <script>
   import { onPage } from '../../lib/page-life';
   import { LIFE_SHIORI_KEY, lifeNews, newsBadge, newsLabel, nextAge, parseLifeShiori } from '../../lib/life-shiori';
+
+  import { openedOf, readHalves } from '../../lib/shitteiru/keep';
+  onPage('lives-known', () => {
+    const door = document.querySelector<HTMLElement>('[data-kn-door]');
+    if (!door) return;
+    door.textContent = String(openedOf(door.dataset.knDoor!, readHalves()));
+  });
 
   /** 「前に来たときから2年ぶん増えました」 under the prints, and a 続きから row for returning readers. */
   onPage('lives-shelf', () => {
@@ -119,4 +133,5 @@ const door = MOMENTS.find((m) => m.id === 'shunsetsusen')!;
   @import '../../styles/futari-door.css';
   @import '../../styles/lives-ruler.css';
   @import '../../styles/lives-wall.css';
+  @import '../../styles/lives-shitteiru.css';
 </style>

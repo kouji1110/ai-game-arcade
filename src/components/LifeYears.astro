@@ -5,12 +5,14 @@
  * year stand first, joined to each other.
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
+import KnownOpened from './KnownOpened.astro';
 import LifeLine from './LifeLine.astro';
 import LifePicture from './LifePicture.astro';
 import LifeRuler from './LifeRuler.astro';
 import { byDecade, isFuture, jstYear, timelineRows, type Cell } from '../lib/lives';
 import { castOf, knotsIn, meetsOf, type Cast } from '../lib/lives-cast';
 import { wallYears, yearAt } from '../lib/lives-wall';
+import { halfOf } from '../lib/shitteiru/secrets';
 import { MOMENTS } from '../lib/futari/moments';
 import { futariPath, lifePath, lifeTimelinePath, livesPath } from '../lib/paths';
 
@@ -94,7 +96,7 @@ const said = (entry: Entry) => entry.scene && `場面「${entry.scene.data.title
                   <a class="ly-who" href={lifePath(base, p.id, entry?.age)}>{p.short}<b>{year - p.born}歳</b></a>
                   {entry ? (
                     <>
-                      {entry.events.map((line) => <p class="ly-line"><LifeLine text={line} year={year} people={who} /></p>)}
+                      {entry.events.map((line) => <p class="ly-line" data-half={halfOf(p.id, entry.age, line)}><LifeLine text={line} year={year} people={who} /></p>)}
                       {entry.scene && <a class="ly-scene" href={lifePath(base, p.id, entry.age)}>{said(entry)}</a>}
                     </>
                   ) : <p class="ly-none">{p.short}の一生には、この年はまだ書いてありません。</p>}
@@ -110,7 +112,7 @@ const said = (entry: Entry) => entry.scene && `場面「${entry.scene.data.title
         {rest.map(({ p, entry }) => (
           <li class="hue" style={`--hue:${p.hue}`} id={blockId(year, p)}>
             <a class="ly-who" href={lifePath(base, p.id, entry.age)}>{p.short}<b>{entry.age}歳</b></a>
-            {entry.events.map((line) => <p class="ly-line"><LifeLine text={line} year={year} people={who} /></p>)}
+            {entry.events.map((line) => <p class="ly-line" data-half={halfOf(p.id, entry.age, line)}><LifeLine text={line} year={year} people={who} /></p>)}
             {entry.scene && <a class="ly-scene" href={lifePath(base, p.id, entry.age)}>{said(entry)}</a>}
           </li>
         ))}
@@ -123,12 +125,15 @@ const said = (entry: Entry) => entry.scene && `場面「${entry.scene.data.title
       </p>
     </section>
   ))}
+  <KnownOpened />
   <LifeRuler people={cast} meets={meets} year={open} thisYear={jstYear(now)} />
 </div>
 
 <script>
   import { onPage } from '../lib/page-life';
+  import { lifeKnown } from '../scripts/life-known';
   import { lifeYears } from '../scripts/life-years';
 
   onPage('life-years', lifeYears);
+  onPage('life-known', lifeKnown);
 </script>
