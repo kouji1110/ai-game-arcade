@@ -1,0 +1,404 @@
+/*
+ * 「ツール」: a street of hanging shop signs. From the header down the page is one wall; each group is an iron bar
+ * across the whole window with its name painted on it, and the tools hang from it as boards on two chains.
+ * A row that does not fit under the bar hangs from a thinner rod of its own (each sign draws the rod across the
+ * window, and the signs of one row draw the same one).
+ */
+.st {
+  --iron: var(--ink);
+  --edge: var(--ink);
+  --chain: var(--ink);
+  width: 100vw;
+  margin: 0 calc(50% - 50vw) -96px;
+  padding-bottom: 88px;
+  background: var(--surface);
+  overflow-x: clip;
+}
+
+@media (prefers-color-scheme: dark) {
+  .st {
+    --edge: var(--surface-2);
+    --chain: var(--muted);
+  }
+}
+
+/* The name of the shop, small like a label on a wall. */
+.st-shop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px 16px;
+  padding: 14px 16px 12px;
+}
+
+.st-shop h1 {
+  margin: 0;
+  font-size: var(--fs-xl);
+}
+
+.st-shop p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.st-bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 16px;
+  min-height: 80px;
+  margin: 0;
+  padding: 10px 16px 4px;
+  background: var(--iron);
+  color: var(--on-ink);
+  font-size: clamp(1.7rem, 4.2vw, 2.9rem);
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.st-now {
+  padding: 0 0.5em;
+  border-radius: var(--r-sm);
+  background: var(--hi);
+  color: var(--on-hi);
+  font-size: 0.62em;
+  line-height: 1.7;
+}
+
+.st-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 40px 36px;
+  margin: 0;
+  padding: 0 24px 56px;
+  list-style: none;
+}
+
+.st-row > li {
+  --w: 300px;
+  --drop: 28px;
+  position: relative;
+  flex: 0 1 var(--w);
+  min-width: 0;
+}
+
+/* The rod of this row. */
+.st-row > li::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: -100vw;
+  left: -100vw;
+  height: 9px;
+  background: var(--iron);
+}
+
+.st-row > li:nth-child(5n + 2) {
+  --w: 262px;
+  --drop: 66px;
+}
+
+.st-row > li:nth-child(5n + 3) {
+  --w: 324px;
+  --drop: 40px;
+}
+
+.st-row > li:nth-child(5n + 4) {
+  --w: 274px;
+  --drop: 22px;
+}
+
+.st-row > li:nth-child(5n) {
+  --w: 296px;
+  --drop: 54px;
+}
+
+.st-sign {
+  display: grid;
+  gap: 12px;
+  color: var(--text);
+  text-align: center;
+  text-decoration: none;
+}
+
+.st-settle,
+.st-hang {
+  display: block;
+  transform-origin: 50% 0;
+}
+
+/* The two chains, from the rod to the board: a link seen flat, then one seen from its edge. */
+.st-hang {
+  position: relative;
+  padding-top: var(--drop);
+}
+
+.st-hang::before,
+.st-hang::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 16%;
+  width: 10px;
+  height: calc(var(--drop) + 2px);
+  background: var(--chain);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='18' fill='none' stroke='black'%3E%3Crect x='2' y='1' width='6' height='11' rx='3' stroke-width='2'/%3E%3Cpath d='M5 10.5v9M5-1v2.5' stroke-width='2.6'/%3E%3C/svg%3E") 0 0 / 10px 18px repeat-y;
+}
+
+.st-hang::after {
+  right: 16%;
+  left: auto;
+}
+
+/* A board: the picture, with a thickness of plain colour below it. */
+.st-hang img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: solid var(--edge);
+  border-width: 4px 4px 11px;
+  border-radius: var(--r-sm);
+  background: var(--edge);
+}
+
+.st-words {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.st-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 8px;
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.st-name .nw {
+  white-space: normal;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+/* 新着: only for tools added since the last visit (NewMarks adds .is-new). */
+.st-new {
+  display: none;
+  font-family: var(--sans);
+}
+
+.st-sign.is-new .st-new {
+  display: inline-flex;
+}
+
+.st-use {
+  max-width: 22em;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+/* Today's board: far larger than the rest. */
+.st-today .st-row {
+  padding-bottom: 48px;
+}
+
+.st-today .st-row > li {
+  --w: 640px;
+  --drop: 48px;
+  flex-basis: var(--w);
+}
+
+.st-today .st-hang img {
+  border-width: 6px 6px 16px;
+}
+
+.st-today .st-name {
+  font-size: clamp(1.7rem, 3.4vw, 2.8rem);
+}
+
+.st-today .st-use {
+  font-size: var(--fs-lg);
+}
+
+/* A wide window: today's words stand on the wall beside the board. */
+@media (min-width: 1000px) {
+  .st-today .st-row > li {
+    --w: 1040px;
+  }
+
+  .st-today .st-sign {
+    grid-template-columns: minmax(0, 640px) minmax(0, 1fr);
+    align-items: end;
+    gap: 44px;
+    text-align: left;
+  }
+
+  .st-today .st-words {
+    justify-items: start;
+    gap: 14px;
+    padding-bottom: 24px;
+  }
+
+  .st-today .st-name {
+    justify-content: flex-start;
+  }
+}
+
+/* A tablet: three to a row. */
+@media (min-width: 641px) and (max-width: 999px) {
+  .st-row {
+    gap: 32px 22px;
+  }
+
+  .st-row > li {
+    flex-basis: calc(var(--w) * 0.76);
+  }
+
+  .st-row .st-name {
+    font-size: var(--fs-lg);
+  }
+
+  .st-today .st-row > li {
+    flex-basis: var(--w);
+  }
+
+  .st-today .st-name {
+    font-size: clamp(1.7rem, 4.4vw, 2.6rem);
+  }
+}
+
+/* A phone: today's across, the rest two by two at their own heights. */
+@media (max-width: 640px) {
+  .st {
+    padding-bottom: 80px;
+  }
+
+  .st-bar {
+    min-height: 60px;
+    gap: 4px 10px;
+    padding: 8px 12px 2px;
+    font-size: clamp(1.35rem, 6.4vw, 1.7rem);
+    letter-spacing: 0.01em;
+  }
+
+  .st-row {
+    gap: 22px 14px;
+    padding: 0 16px 32px;
+  }
+
+  .st-row > li,
+  .st-row > li:nth-child(n) {
+    --drop: 22px;
+    flex: 0 0 calc(50% - 7px);
+  }
+
+  .st-row > li:nth-child(4n + 2) {
+    --drop: 46px;
+  }
+
+  .st-row > li:nth-child(4n + 3) {
+    --drop: 36px;
+  }
+
+  .st-row > li:nth-child(4n + 3) .st-settle {
+    padding-inline: 6px;
+  }
+
+  .st-row > li:nth-child(4n) {
+    --drop: 20px;
+  }
+
+  .st-row > li:nth-child(4n) .st-settle {
+    padding-inline: 3px;
+  }
+
+  .st-today .st-row > li:nth-child(n) {
+    --drop: 34px;
+    flex-basis: 100%;
+  }
+
+  .st-sign {
+    gap: 8px;
+  }
+
+  .st-hang img {
+    border-width: 3px 3px 8px;
+  }
+
+  .st-name {
+    font-size: var(--fs-md);
+  }
+
+  /* 文字を大きく: two to a row still, so the longest name needs no third line. */
+  html[data-text='large'] .st-name {
+    font-size: var(--fs-sm);
+  }
+
+  .st-use {
+    font-size: var(--fs-xs);
+  }
+
+  .st-today .st-use {
+    font-size: var(--fs-md);
+  }
+}
+
+/* One gentle settle as the street opens, and a swing when a sign is pointed at. */
+@media (prefers-reduced-motion: no-preference) {
+  .st-settle {
+    animation: st-settle 1.8s var(--ease) both;
+  }
+
+  .st-row > li:nth-child(even) .st-settle {
+    animation-delay: 0.12s;
+  }
+
+  .st-sign:hover .st-hang,
+  .st-sign:focus-visible .st-hang {
+    animation: st-swing 1.5s ease-in-out;
+  }
+
+  .st-today .st-sign:hover .st-hang,
+  .st-today .st-sign:focus-visible .st-hang {
+    animation-name: st-swing-big;
+  }
+}
+
+@keyframes st-settle {
+  0% { transform: rotate(2deg); }
+  30% { transform: rotate(-1.3deg); }
+  55% { transform: rotate(0.7deg); }
+  78% { transform: rotate(-0.3deg); }
+  100% { transform: rotate(0); }
+}
+
+@keyframes st-swing {
+  0%, 100% { transform: rotate(0); }
+  18% { transform: rotate(3.2deg); }
+  42% { transform: rotate(-2.2deg); }
+  64% { transform: rotate(1.2deg); }
+  84% { transform: rotate(-0.5deg); }
+}
+
+@keyframes st-swing-big {
+  0%, 100% { transform: rotate(0); }
+  18% { transform: rotate(1.3deg); }
+  42% { transform: rotate(-0.9deg); }
+  64% { transform: rotate(0.5deg); }
+  84% { transform: rotate(-0.2deg); }
+}

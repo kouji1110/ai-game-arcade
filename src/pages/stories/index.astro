@@ -3,11 +3,11 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TanpenBooks from '../../components/TanpenBooks.astro';
 import { countChars, nextEpisodeNote, publishedStories, readingMinutes, shelfEntries, storyLength } from '../../lib/stories';
-import { joinBase, livesPath, storyPath, tanpenPath } from '../../lib/paths';
+import { joinBase, storyPath, tanpenPath } from '../../lib/paths';
 import { TANPEN_DOOR } from '../../lib/tanpen-shelf';
-import { publishedPeople } from '../../lib/lives';
 import { titleParts } from '../../lib/title-parts';
 import BookCover from '../../components/BookCover.astro';
+import StoryStand from '../../components/StoryStand.astro';
 import ShelfMarks from '../../components/ShelfMarks.astro';
 
 const stories = publishedStories(await getCollection('stories'));
@@ -17,8 +17,6 @@ const shelf = shelfEntries(stories);
 const serials = shelf.filter((e) => e.kind === 'series');
 const shorts = shelf.filter((e) => e.kind === 'story');
 const base = import.meta.env.BASE_URL;
-const people = publishedPeople(await getCollection('people'));
-const lifeYears = people.reduce((n, p) => n + p.data.years.length, 0);
 /** For the 「続きから」 bar: every readable item in shelf order, with the episode that follows. */
 const shelfData = shelf.flatMap((entry) =>
   entry.kind === 'story'
@@ -34,10 +32,11 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
 ---
 
 <BaseLayout title="小説" description="AIが書いた短編小説や連載。少しずつ増えていきます。">
-  <section class="page-head">
+  <header class="ss-head">
     <h1>小説</h1>
-    <p>AIが書いた小説を置いています。ゲームの合間に、短い時間で読めます。どれもおとな向けに書いた話です。</p>
-  </section>
+    <p>AIが書いた、短い時間で読める話</p>
+  </header>
+  <StoryStand shelf={shelf} />
   {
     stories.length > 0 && (
       <div class="bookshelf" data-shelf={JSON.stringify(shelfData)}>
@@ -178,24 +177,6 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
     </div>
     <TanpenBooks only={TANPEN_DOOR} />
   </section>
-  {
-    people.length > 0 && (
-      <a class="lives-door band-ink" href={livesPath(base)}>
-        <span class="door-text">
-          <span class="door-kicker">
-            ずっと続く企画・いま{people.length}人・のべ{lifeYears}年
-          </span>
-          <span class="door-title">いくつもの一生</span>
-          <span class="door-desc">
-            架空の人たちの一生を、1年ずつ短く。全員が同じ世界にいて、だれかの一生に別の人がふと出てきます。
-          </span>
-        </span>
-        <span class="door-go" aria-hidden="true">
-          読みにいく
-        </span>
-      </a>
-    )
-  }
   <ShelfMarks />
 </BaseLayout>
 
@@ -275,4 +256,5 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
   @import '../../styles/stories.css';
   @import '../../styles/books.css';
   @import '../../styles/stories-shelf.css';
+  @import '../../styles/stories-stand.css';
 </style>

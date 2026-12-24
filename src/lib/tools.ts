@@ -183,3 +183,49 @@ export function toolGroups(day: string, tools: readonly Tool[] = TOOLS): ToolGro
     .toSorted((a, b) => a.rank - b.rank)
     .map(({ title, tools: list }) => ({ title, tools: list }));
 }
+
+/** きょういちばん大きく下げる看板と、その理由（「きょう」に続けて読むひとこと）。 */
+export interface TodaysTool {
+  slug: string;
+  why: string;
+}
+
+/** 看板の上に書く、だれのための道具か。 */
+const FOR_WHOM: Readonly<Record<string, string>> = {
+  cake: 'ケーキを切る人に',
+  futon: '帰省の人を泊める前に',
+  hatsuhinode: '初日の出を見る人に',
+  otoshidama: 'お年玉を用意する人に',
+  tsutsumi: 'プレゼントを包む人に',
+  warikan: 'お会計をまとめる人に',
+  kuji: '当番を決める人に',
+  tegami: '言いにくいことがある人に',
+  'tsumetaku-mienai': '返事を送る前の人に',
+  kagu: '家具を買う人に',
+  gyakusan: '出かける前の人に',
+  'koe-no-jikan': '人前で話す人に',
+  kiriban: '記念日がある人に',
+};
+
+/** この日（月-日）のあいだは、決まった道具を出す。 */
+const SEASON: readonly { from: string; to: string; slug: string }[] = [
+  { from: '12-01', to: '12-23', slug: 'tsutsumi' },
+  { from: '12-24', to: '12-25', slug: 'cake' },
+  { from: '12-26', to: '12-30', slug: 'futon' },
+  { from: '12-31', to: '12-31', slug: 'hatsuhinode' },
+  { from: '01-01', to: '01-01', slug: 'hatsuhinode' },
+  { from: '01-02', to: '01-03', slug: 'otoshidama' },
+];
+
+/**
+ * `day`（日本の日付 YYYY-MM-DD）にいちばん役に立つ道具を、`open`（公開中の slug）から選ぶ。
+ * 季節の決まりがない日は、一年じゅう使う道具を日がわりで回す。
+ */
+export function todaysTool(day: string, open: readonly string[]): TodaysTool | undefined {
+  const md = day.slice(5);
+  const season = SEASON.find((s) => md >= s.from && md <= s.to && open.includes(s.slug));
+  const allYear = GROUPS.filter((g) => !g.newYear).flatMap((g) => g.slugs).filter((slug) => open.includes(slug));
+  const pool = allYear.length > 0 ? allYear : open;
+  const slug = season?.slug ?? pool[Math.floor(Date.parse(`${day}T00:00:00Z`) / 86_400_000) % pool.length];
+  return slug === undefined ? undefined : { slug, why: FOR_WHOM[slug] ?? 'この道具がいる人に' };
+}

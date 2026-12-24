@@ -1,0 +1,39 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { OPENINGS, inkOn, openingOf } from '../src/lib/openings';
+
+const dir = 'src/content/stories/';
+const bodyOf = (id: string) => readFileSync(`${dir}${id}.md`, 'utf8').split('---').slice(2).join('---').replace(/<[^>]+>|\*\*|^Q\. |^A\. /gm, '');
+
+describe('立ち読み', () => {
+  it('shows every published book once, the serials by their first episode', () => {
+    const books = readdirSync(dir)
+      .map((f) => f.slice(0, -3))
+      .filter((id) => !/-(0[2-9]|[1-9]\d)$/.test(id) && !/^draft: true/m.test(readFileSync(`${dir}${id}.md`, 'utf8')));
+    expect(OPENINGS.map((o) => o.id).sort()).toEqual(books.sort());
+  });
+  it('quotes the story itself, from its first pages, in order', () => {
+    for (const { id, lines } of OPENINGS) {
+      expect(lines.join('').length, id).toBeLessThanOrEqual(72);
+      const body = bodyOf(id);
+      if (!body.trim()) continue; // a story in pictures only
+      let from = 0;
+      for (const line of lines) {
+        const at = body.indexOf(line, from);
+        expect(at, `${id}: ${line}`).toBeGreaterThanOrEqual(0);
+        expect(at, `${id}: ${line}`).toBeLessThan(700);
+        from = at + line.length;
+      }
+    }
+  });
+  it('takes the next book every day and begins again', () => {
+    expect(openingOf('2026-12-24')).toBe(0);
+    expect(openingOf('2026-12-25')).toBe(1);
+    expect(openingOf('2026-12-23')).toBe(OPENINGS.length - 1);
+    expect(new Set(OPENINGS.map((_, i) => openingOf(new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10)))).size).toBe(OPENINGS.length);
+  });
+  it('chooses the letters that stand out', () => {
+    expect(inkOn('#121212')).toBe('light');
+    expect(inkOn('#f6d212')).toBe('dark');
+  });
+});

@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { TOOLS, publishedTools, toolDate, toolGroups, type Tool } from '../src/lib/tools';
+import { TOOLS, publishedTools, todaysTool, toolDate, toolGroups, type Tool } from '../src/lib/tools';
 import { toolPath, toolsPath } from '../src/lib/paths';
 import { isFutureDay } from '../src/lib/dates';
 
@@ -63,5 +63,29 @@ describe('toolGroups', () => {
     const list = toolGroups('2027-03-01', [make('atarashii', '2027-02-01')]);
     expect(list).toHaveLength(1);
     expect(list[0]).toMatchObject({ title: 'ほかの道具' });
+  });
+});
+
+describe('todaysTool', () => {
+  const open = publishedTools().map((t) => t.slug);
+  const slugOn = (day: string) => todaysTool(day, open)?.slug;
+
+  it('follows the days around New Year', () => {
+    expect(['2026-12-01', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-30'].map(slugOn)).toEqual(['tsutsumi', 'tsutsumi', 'cake', 'cake', 'futon', 'futon']);
+    expect(['2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03'].map(slugOn)).toEqual(['hatsuhinode', 'hatsuhinode', 'otoshidama', 'otoshidama']);
+  });
+
+  it('takes another tool of the whole year each other day, each with its own words', () => {
+    const days = Array.from({ length: 30 }, (_, i) => new Date(Date.UTC(2027, 5, 1 + i)).toISOString().slice(0, 10));
+    const picks = days.map((day) => todaysTool(day, open)!);
+    expect(picks.every((p, i) => i === 0 || p.slug !== picks[i - 1]!.slug)).toBe(true);
+    const newYear = toolGroups('2027-06-01').at(-1)!.tools.map((t) => t.slug);
+    expect(picks.filter((p) => newYear.includes(p.slug))).toEqual([]);
+    expect(picks.filter((p) => p.why === 'この道具がいる人に')).toEqual([]);
+  });
+
+  it('picks only what is published', () => {
+    expect(todaysTool('2026-12-24', ['kuji'])?.slug).toBe('kuji');
+    expect(todaysTool('2026-12-24', [])).toBeUndefined();
   });
 });

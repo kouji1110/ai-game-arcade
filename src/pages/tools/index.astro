@@ -1,13 +1,14 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { jstDay } from '../../lib/dates';
-import { toolGroups } from '../../lib/tools';
+import { todaysTool, toolGroups, type Tool } from '../../lib/tools';
 import { joinBase, toolPath } from '../../lib/paths';
 import { pic } from '../../lib/pic';
 
-const groups = toolGroups(jstDay(new Date()));
+const day = jstDay(new Date());
+const groups = toolGroups(day);
 const base = import.meta.env.BASE_URL;
-// 一覧のカードに出す「何の役に立つか」の一行。ここにないツールは summary を出す。
+// 看板の下に出す「何の役に立つか」の一行。ここにないツールは summary を出す。
 const uses: Record<string, string> = {
   kuji: '当番や順番を、グループのトークで公平に決める',
   'koe-no-jikan': 'スピーチの原稿が、読むと何秒かかるか分かる',
@@ -24,140 +25,90 @@ const uses: Record<string, string> = {
   tsutsumi: '手元の紙でプレゼントが包めるか、折り方といっしょに分かる',
   cake: '5人や7人でも、家にある物でケーキを同じ大きさに切れる',
   'aruku-nenga': 'かいた羊が、本当に歩いて、元日にはがきをとどける',
-  calendar: '来年の12か月ぶん。よその家の予定が、もう書きこんである',
+  calendar: 'ほかの家の予定がもう書いてある、来年の12か月ぶん',
 };
+
+// 看板の通り: きょうの1枚をいちばん上に大きく下げ、ほかは使うときごとの鉄の棒に下げる。
+const all = groups.flatMap((group, g) => group.tools.map((tool) => ({ tool, g })));
+const signs = all.map((sign, order) => ({ ...sign, order }));
+const today = todaysTool(day, signs.map((s) => s.tool.slug))!;
+const thumb = (slug: string) => joinBase(base, `tools/thumbs/${slug}.jpg`);
+/** How wide a board stands: the big one on top, and the others. */
+const BIG = [358, 640] as const;
+const SMALL = [170, 300] as const;
+const sizes = (width: readonly [number, number]) => pic(thumb(today.slug), ...width).sizes;
+const nameParts = (tool: Tool) => tool.title.split(/(?<=、)/);
 ---
 
 <BaseLayout title="ツール" description="AIが作った、暮らしや仕事で使える小さな道具。入力した内容はどこにも送られません。">
-  <section class="page-head">
-    <h1>ツール</h1>
-    <p>暮らしで使える小さな道具です。入れた文や数字は、どこにも送りません。</p>
-  </section>
-  {
-    groups.map((group) => (
-      <section class="tool-group">
-        <h2>{group.title}</h2>
-        <ol class="tool-cards">
-          {group.tools.map((tool) => (
-            <li>
-              <a href={toolPath(base, tool.slug)} class="tool-card" data-new-id={`t:${tool.slug}`}>
-                <img {...pic(joinBase(base, `tools/thumbs/${tool.slug}.jpg`), 125, 400)} alt="" width="640" height="400" loading="lazy" decoding="async" />
-                <span class="tool-card-body">
-                  <strong class="tool-card-title">
-                    <span>{tool.title.split(/(?<=、)/).map((part) => <span class="nw">{part}</span>)}</span>
-                    <span class="chip chip-ink tool-card-new">新着</span>
-                  </strong>
-                  <span class="tool-card-use">{uses[tool.slug] ?? tool.summary}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </section>
-    ))
-  }
+  <div class="st" data-st>
+    <div class="st-shop">
+      <h1>ツール</h1>
+      <p>入れた文や数字は、<span class="nw">どこにも送りません。</span></p>
+    </div>
+    {
+      [{ title: undefined, list: signs.filter((s) => s.tool.slug === today.slug) }, ...groups.map((group, g) => ({ title: group.title, list: signs.filter((s) => s.g === g && s.tool.slug !== today.slug) }))].map(({ title, list }, i) => (
+        <section class:list={['st-group', { 'st-today': i === 0 }]}>
+          <h2 class="st-bar">
+            {title ?? (
+              <Fragment>
+                <span class="st-now">きょう</span>
+                <span data-st-why>{today.why}</span>
+              </Fragment>
+            )}
+          </h2>
+          <ul class="st-row" data-st-row={i === 0 ? 'top' : i - 1} data-sizes={sizes(i === 0 ? BIG : SMALL)}>
+            {list.map(({ tool, g, order }) => (
+              <li data-slug={tool.slug} data-group={g} data-order={order}>
+                <a href={toolPath(base, tool.slug)} class="st-sign" data-new-id={`t:${tool.slug}`}>
+                  <span class="st-settle">
+                    <span class="st-hang">
+                      <img {...pic(thumb(tool.slug), ...(i === 0 ? BIG : SMALL))} alt="" width="640" height="400" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+                    </span>
+                  </span>
+                  <span class="st-words">
+                    <strong class="st-name">
+                      <span>{nameParts(tool).map((part) => <span class="nw">{part}</span>)}</span>
+                      <span class="chip chip-hi st-new">新着</span>
+                    </strong>
+                    <span class="st-use">{uses[tool.slug] ?? tool.summary}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
 </BaseLayout>
 
-<style>
-  .tool-group + .tool-group {
-    margin-top: 64px;
-  }
-  .tool-group h2 {
-    margin: 0 0 20px;
-    font-size: clamp(1.6rem, 3vw, 2.4rem);
-    letter-spacing: -0.02em;
-  }
-  .tool-cards {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 36px 24px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .tool-card {
-    display: grid;
-    align-content: start;
-    gap: 14px;
-    color: var(--text);
-    text-decoration: none;
-  }
-  .tool-card img {
-    width: 100%;
-    height: auto;
-    border-radius: var(--r-lg);
-    background: var(--surface);
-    transition: transform 0.4s var(--ease);
-  }
-  .tool-card:hover img {
-    transform: scale(1.02);
-  }
-  .tool-card-body {
-    display: grid;
-    gap: 6px;
-  }
-  .tool-card-title {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 10px;
-    font-family: var(--display);
-    font-size: var(--fs-xl);
-    font-weight: 800;
-    line-height: 1.35;
-    letter-spacing: -0.02em;
-  }
-  /* 新着: only for tools added since the last visit (NewMarks adds .is-new). */
-  .tool-card-new {
-    display: none;
-    font-family: var(--sans);
-    letter-spacing: 0;
-  }
-  .tool-card.is-new .tool-card-new {
-    display: inline-flex;
-  }
-  .tool-card-use {
-    color: var(--muted);
-    font-size: var(--fs-md);
-    line-height: 1.7;
-    word-break: auto-phrase;
-    --ph: 1;
-  }
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { jstDay } from '../../lib/dates';
+  import { todaysTool } from '../../lib/tools';
 
-  @media (max-width: 900px) {
-    .tool-cards {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
+  // The page was built on another day, perhaps: take down the big board and hang today's in its place.
+  onPage('tools-street', () => {
+    const top = document.querySelector<HTMLElement>('[data-st-row="top"]');
+    const why = document.querySelector<HTMLElement>('[data-st-why]');
+    if (!top || !why) return;
+    const signs = [...document.querySelectorAll<HTMLElement>('[data-st] li[data-slug]')].toSorted((a, b) => Number(a.dataset.order) - Number(b.dataset.order));
+    const today = todaysTool(jstDay(new Date()), signs.map((li) => li.dataset.slug!));
+    const next = signs.find((li) => li.dataset.slug === today?.slug);
+    const old = top.querySelector<HTMLElement>('li');
+    if (!today || !next || !old || next === old) return;
+    const row = document.querySelector<HTMLElement>(`[data-st-row="${old.dataset.group}"]`);
+    if (!row) return;
+    const resize = (li: HTMLElement, to: HTMLElement) => li.querySelector('img')?.setAttribute('sizes', to.dataset.sizes ?? '');
+    resize(old, row);
+    resize(next, top);
+    row.insertBefore(old, [...row.children].find((li) => Number((li as HTMLElement).dataset.order) > Number(old.dataset.order)) ?? null);
+    top.append(next);
+    why.textContent = today.why;
+  });
+</script>
 
-  /* A phone: a row each, the picture on the left. */
-  @media (max-width: 600px) {
-    .tool-group + .tool-group {
-      margin-top: 44px;
-    }
-    .tool-cards {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 14px;
-    }
-    .tool-card {
-      grid-template-columns: 125px minmax(0, 1fr);
-      align-items: center;
-    }
-    .tool-card img {
-      border-radius: var(--r-sm);
-    }
-    .tool-card-title {
-      font-size: var(--fs-lg);
-    }
-    /* 「予定がもう書いてあるカレンダー」 is longer than the room beside the picture: it turns between phrases. */
-    .tool-card-title .nw {
-      white-space: normal;
-      word-break: auto-phrase;
-      --ph: 1;
-    }
-    .tool-card-use {
-      font-size: var(--fs-sm);
-      line-height: 1.6;
-    }
-  }
+<style is:global>
+  @import '../../styles/tools-street.css';
 </style>

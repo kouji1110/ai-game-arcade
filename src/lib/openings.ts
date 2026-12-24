@@ -1,0 +1,57 @@
+/**
+ * 立ち読み at the top of /stories/ (StoryStand.astro): one book at a time, as large as the window, with words out of its
+ * first pages. The words are the story's own, letter for letter (tests/openings.test.ts finds them near its beginning),
+ * short enough for eight upright lines on a phone, and stop where one wants the next sentence.
+ */
+export interface Opening {
+  /** The story, or the first episode of a serial. */
+  id: string;
+  /** Paragraphs. A story without words says what its first picture shows. */
+  lines: readonly string[];
+  /** The colour of the cover's ground: the whole window takes it. */
+  ground: string;
+}
+
+/** In the order in which the days take them. A new story goes at the end. */
+export const OPENINGS: readonly Opening[] = [
+  { id: 'otsuresama', ground: '#a51d2f', lines: ['迷子の放送では、名前を言わない。', '言うのは服の色と、待っている場所だけだ。', '合っていたら渡す。最初の日に、そう習った。'] },
+  { id: 'douzo-goyukkuri', ground: '#17473a', lines: ['沢田には、決まりが三つある。', '犬のいる家には入らない。', '子どもの靴のある家には入らない。', '一時間より長くはいない。'] },
+  { id: 'sanpun-dake-rainen', ground: '#1e2a5a', lines: ['「大みそかの夜は、三分だけ、駅が来年になる」', '引きつぎの日に、駅長がそう言った。'] },
+  { id: 'mikan-ga-hitotsu', ground: '#2a1e12', lines: ['うちの寺の除夜の鐘には、数える係がいる。', '正しくは、いた。ばあちゃんだった。'] },
+  { id: 'kawari-ni-ayamarimasu-01', ground: '#ea4e2a', lines: ['謝罪は、四十五度で三秒。', 'これより浅いと軽く見え、これより長いと芝居に見える。'] },
+  { id: 'matsutake-no-basho', ground: '#e8e0cf', lines: ['通夜の客が帰ると、残った七人は、だれも仏の話をしなくなった。', '「鉄男さんは、あれを、言っていかんかったかね」'] },
+  { id: 'juunikai-kara', ground: '#f6d212', lines: ['「さて」と言ったら、部屋にひびいた。', '家具のない部屋は、こんなに広い。', '今夜は、知らない天井の下でねむる。'] },
+  { id: 'hoshi-hitotsu', ground: '#2444d4', lines: ['すずき歯科　★☆☆☆☆', '痛くないと聞いて行った。本当に痛くなかった。ちゃんとやったのか、不安になる。'] },
+  { id: 'kanpai-no-mae-ni-sanpun', ground: '#72121e', lines: ['わたしの仕事は、人が人前で話す三分間を、前の晩に書いておくことだ。'] },
+  { id: 'yomu-tabi-ni-ichigyou', ground: '#6238ad', lines: ['妻は、インコに話しかける。', '息子の声で、返事がくる。', '一日じゅう、話しかけている。', 'わたしには、話しかけない。'] },
+  { id: 'kaitai-mae-no-chouritsu', ground: '#eadec6', lines: ['「いえ、運ばないんです。家と一緒に壊してもらうことになってて」', '「その前に一度、調律をお願いできませんか」'] },
+  { id: 'jimaku-wa-jidou', ground: '#121212', lines: ['この字幕は、機械が音から作りました。', 'まちがいがあります。'] },
+  { id: 'hyakunijuu-made', ground: '#127e7e', lines: ['これは残せますよ、と言った。', 'ただし、わたしの車に積むなら百二十センチまで。', 'どこを残すか、来週までに決めておいてください。'] },
+  { id: 'shuuten-no-wasuremono-01', ground: '#121e4e', lines: ['「でもね塚越さん、忘れものには、忘れた人の一日がくっついてくるんだよ」'] },
+  { id: 'tonari-no-wifi', ground: '#1e4ea2', lines: ['まわりのWi-Fiの名前と電波の強さを、毎日書きとめています。', '名前が変わった日だけを、ならべます。'] },
+  { id: 'keshita-kadouka', ground: '#15161b', lines: ['「母の部屋なんです」と電話の女は言った。', 'たぶん、と言う人は、だいたい半分しか持っていない。'] },
+  { id: 'negiri-jizo', ground: '#77736c', lines: ['安いものを、もっと安く買う。これもまあ、分かる。', 'ところが中には、ただのものを値切る人がおりまして。'] },
+  { id: 'fuzaihyou-no-ura', ground: '#f7c9d0', lines: ['十二月の荷物は、箱の大きさより重さで覚える。'] },
+  { id: 'nijuuyojikan-eigyou', ground: '#96deea', lines: ['大江トシ子が店の裏口の鍵をあけるのは、毎晩二時ちょうどだった。', '二時は、この店がいちばん空く時間だった。'] },
+  { id: 'teiin-9mei', ground: '#1e4e42', lines: ['文字は、一つもありません。', 'エレベーターを上から見た、絵だけの話です。'] },
+  { id: 'goban-wo-tobashite', ground: '#efe7da', lines: ['各家は、読んだしるしにハンコを押し、余白に一言書いてもかまわないことになっています。'] },
+  { id: 'yoku-aru-goshitsumon', ground: '#badeea', lines: ['はなしポットで、何ができますか。', 'ポットの頭のボタンを押してから話しかけると、ポットがお返事をします。'] },
+  { id: 'tantou-fujiwara', ground: '#e3e283', lines: ['この12枚は、クッキーの空きかんに入っていた。'] },
+];
+
+/** 2026-12-24 opens on the first; after the last it begins again. */
+const FIRST_DAY = Date.UTC(2026, 11, 24);
+export function openingOf(ymd: string, n = OPENINGS.length): number {
+  const days = Math.round((Date.parse(`${ymd}T00:00:00Z`) - FIRST_DAY) / 86_400_000);
+  return ((days % n) + n) % n;
+}
+
+/** White or black letters: whichever stands out more on the ground (WCAG contrast). */
+export function inkOn(ground: string): 'light' | 'dark' {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const v = Number.parseInt(ground.slice(i, i + 2), 16) / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return 1.05 / (l + 0.05) >= (l + 0.05) / 0.053 ? 'light' : 'dark';
+}
