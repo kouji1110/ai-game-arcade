@@ -8,6 +8,8 @@ import { COURSES, FPS, GOAL, PRAISES, RUN, canMix, courseOf, createSim, geneLeng
 import { card, scene } from './stages-draw.js';
 import { STAGES } from './stages.js';
 import { RUBBER, erase, mirror, toolRow } from './tools.js';
+import { TRIES, WAYS, again, factsOf, okWays, shortOf, watch, wayName } from './ways.js';
+import { boxOf, createWall, metres as wayMetres } from './ways-draw.js';
 import { startWork } from './work.js';
 
 const SLUG = 'rakugaki-aruku';
@@ -30,7 +32,7 @@ function load() {
   } catch {
     /* 記録なしで遊べる */
   }
-  const pets = (Array.isArray(d.pets) ? d.pets : []).filter((p) => p && okStrokes(p.strokes) && buildRig(p.strokes)).map((p) => ({ id: Number(p.id) || 1, name: String(p.name || '').slice(0, 10), strokes: p.strokes, learned: p.learned && typeof p.learned === 'object' ? p.learned : {}, ...(okBorn(p.born) && { born: p.born }) }));
+  const pets = (Array.isArray(d.pets) ? d.pets : []).filter((p) => p && okStrokes(p.strokes) && buildRig(p.strokes)).map((p) => ({ id: Number(p.id) || 1, name: String(p.name || '').slice(0, 10), strokes: p.strokes, learned: p.learned && typeof p.learned === 'object' ? p.learned : {}, ...(okBorn(p.born) && { born: p.born }), ...(p.ways && { ways: okWays(buildRig(p.strokes), p.ways) }) }));
   return { pets: pets.slice(0, BARN), next: Number(d.next) || pets.length + 1, race: d.race && typeof d.race === 'object' ? d.race : {}, best: Number(d.best) || 0, stages: d.stages && typeof d.stages === 'object' ? d.stages : {}, mute: d.mute === true };
 }
 const save = load();
@@ -83,6 +85,7 @@ function show(name) {
   stopWork();
   mode = null;
   if (name !== 'stage' && name !== 'draw') quest = null;
+  way = '';
   if (name === 'title') refreshTitle();
   if (name === 'stages') paintStages();
   if (name === 'draw') paintPaper();
@@ -305,6 +308,7 @@ $('toStage').onclick = () => {
         const now = run(rig, v.g, courseOf(z));
         Object.assign(v, { r: now, s: now.bad ? -999 : praiseOf(a).of(now), m: praiseOf(a).show(now) });
       }
+      if (editing.ways) editing.ways = again(rig, editing.ways);
       if (inBarn(editing)) keep();
     }
     openStage(editing);
@@ -332,6 +336,7 @@ let race = null;
 let quest = null; // いどんでいるステージ
 let ends = []; // 前の回に、だめだった所
 let blink = 0;
+let way = ''; // 集めた歩きかたを、1つだけ見ているとき
 const inBarn = (p) => save.pets.includes(p);
 /** 足のうらで感じる子は、同じほめかたと道でも、べつに覚える。 */
 const keyOf = () => `${praise.id}:${course.id}${touch ? ':touch' : ''}`;
@@ -358,8 +363,10 @@ function openStage(p) {
 }
 let begin = ''; // はじめかた: 空ならつづき、new ならまっさら、ほかは手本にする覚えた動き
 let picked = ''; // 自分で選んだはじめかた。選んでいないのに、つづきが「まっさら」に変わらないように
+const isWay = (key) => key.startsWith('way:');
 const skill = (key) => {
   if (key === 'born') return '親ゆずり';
+  if (isWay(key)) return `集めた「${wayName(key.slice(4))}」`;
   const [a, z] = key.split(':');
   return a === 'goal' ? `ステージ「${courseOf(z).name}」` : `${courseOf(z).name}の「${praiseOf(a).short}」${isTouch(key) ? '（足のうら）' : ''}`;
 };
@@ -391,7 +398,7 @@ function idle() {
   begin = begin.id;
   const slid = [...$('panel').querySelectorAll('.chips')].map((q) => q.scrollLeft);
   $('panel').innerHTML = `<h2>ほめること（2つまで）</h2>${chips(PRAISES, praise.two || praise, 'praise')}<h2>練習する道</h2>${chips(COURSES, course, 'course')}${startWith}
-    <div class="chips sense"><button class="chip" id="touch" aria-pressed="${touch}"><i aria-hidden="true"></i>足のうらで感じる</button></div>
+    <div class="chips sense"><button class="chip" id="touch" aria-pressed="${touch}"><i aria-hidden="true"></i>足のうらで感じる</button><button class="chip" id="collect">歩きかたを集める</button></div>
     ${known && !begin ? moreButtons() : `<button class="btn main big" id="train">${known ? '30回、練習する（きょうだいが生まれる）' : '30回、練習する'}</button>`}`;
   // 横に流したところは、選びなおしても、そのまま
   $('panel').querySelectorAll('.chips').forEach((q, i) => (q.scrollLeft = slid[i] || 0));
@@ -410,6 +417,7 @@ function idle() {
     idle();
     $('panel').querySelector(`[data-course="${course.id}"]`).focus({ preventScroll: true });
   }));
+  $('collect').onclick = openWays;
   $('touch').onclick = () => {
     touch = !touch;
     idle();
@@ -442,10 +450,10 @@ let tries = 0; // 小屋に入れない子でも、やり直すたびにちが�
 function train(rounds = ROUNDS) {
   stopWork();
   let known = learned();
-  const model = !quest && begin && begin !== 'new' ? (begin === 'born' ? { g: gift() } : pet.learned[begin]) : null;
+  const model = !quest && begin && begin !== 'new' ? (begin === 'born' ? { g: gift() } : isWay(begin) ? pet.ways[begin.slice(4)] : pet.learned[begin]) : null;
   if (begin && known && (!quest || begin === 'new')) {
     // 前に覚えたことは、もとの子に残す
-    pet = { id: 0, name: inBarn(pet) ? `${pet.name.slice(0, 8)}・2` : '', strokes: pet.strokes, learned: model ? { [begin]: model } : {} };
+    pet = { id: 0, name: inBarn(pet) ? `${pet.name.slice(0, 8)}・2` : '', strokes: pet.strokes, learned: model && !isWay(begin) ? { [begin]: model } : {}, ...(pet.ways && { ways: pet.ways }) };
     known = null;
     $('where').textContent = pet.name || 'なまえは、まだない';
   }
@@ -487,7 +495,7 @@ function train(rounds = ROUNDS) {
         flagAt = forward() ? next.hero.m : 0;
       }
       $('small').textContent = `${base + next.round}回目の練習`;
-      if (next.round === 1 && from && !base) $('shout').textContent = from === 'born' ? '親ゆずりの動きから、始めます。' : `${skill(from)}で覚えた動きから、始めます。`;
+      if (next.round === 1 && from && !base) $('shout').textContent = from === 'born' ? '親ゆずりの動きから、始めます。' : isWay(from) ? `${skill(from)}から、始めます。` : `${skill(from)}で覚えた動きから、始めます。`;
       else if (next.round === 1 && !base) $('shout').textContent = 'どうすれば進むのか、まだ何も分かりません。';
       else $('shout').textContent = rec ? 'いままでで、いちばん！' : '';
       if (quest) {
@@ -505,19 +513,21 @@ function train(rounds = ROUNDS) {
   };
   train.tick();
 }
+/** 小屋に入れる。いっぱいなら、入れない。 */
+function settle() {
+  if (inBarn(pet)) return;
+  pet.full = save.pets.length >= BARN;
+  if (pet.full) return;
+  pet.id = save.next++;
+  pet.name ||= `らくがき${pet.id}ごう`;
+  save.pets.push(pet);
+}
 function learn(best, n, since) {
   stopWork();
   const before = learned();
   const better = !before || best.score >= before.s;
   pet.learned[keyOf()] = { g: better ? best.genes : before.g, m: praise.show(better ? best : before.r), s: better ? best.score : before.s, n, since, ...(from && { from }), r: better ? { m: best.m, up: best.up, air: best.air, ...(quest && { near: best.near, state: best.state, time: best.time }) } : before.r };
-  if (!inBarn(pet)) {
-    pet.full = save.pets.length >= BARN;
-    if (!pet.full) {
-      pet.id = save.next++;
-      pet.name ||= `らくがき${pet.id}ごう`;
-      save.pets.push(pet);
-    }
-  }
+  settle();
   if (forward()) save.best = Math.max(save.best, pet.learned[keyOf()].r.m);
   keep();
   real();
@@ -543,7 +553,7 @@ function remark(r) {
     return `「${(p < q ? a : b).short}」のほうは、これからです。`;
   }
   if (praise.id === 'jump') return r.air < 0.4 ? 'とんだ、と言えばとんでいます。' : r.up < 0.6 ? 'とぶのは上手。着地は、これから。' : pick(['着地のことは、まだほめられていません。', 'とんでいるあいだ、本人もおどろいています。'], r.air);
-  if (praise.id === 'back') return -r.m < 1 ? 'うしろが、どっちか分かっていないようです。' : '前より速いかもしれません。前は、見えていません。';
+  if (praise.id === 'back') return -r.m < 1 ? 'うしろが、どっちか分かっていないようです。' : '前へ行くより、速いかもしれません。行き先は、見えていません。';
   if (r.m < 0.6) return pick(['足をばたばたしたことは、おぼえました。', '今日は、ここまで。線をもう1本たすと、変わるかも。'], r.m);
   if (r.up < 0.45) return '「立て」とは、だれも言っていません。頭を下にしたほうが速いと、自分で気づきました。';
   if (r.up < 0.7) return pick(['歩くというより、ころがり方がうまくなりました。', '立っている時間より、たおれている時間のほうが速い子です。'], r.m);
@@ -554,6 +564,7 @@ const STUCK = 'この子は、もう伸びきったようです。絵を直す�
 function finish() {
   mode = 'done';
   begin = '';
+  if (way) return wayDone();
   if (quest) return questDone();
   const r = lastStats;
   const v = praise.show(r);
@@ -567,6 +578,7 @@ function finish() {
   const hint = praise.id === 'far' && r.up < 0.6 ? '「立って歩いたら」をほめてみる' : 'ほめかたを変える';
   $('panel').innerHTML = `${pet.full ? '<p>小屋がいっぱいで、この子は残せません。小屋で1ぴき出すと、入れます。</p>' : `<div class="name"><label for="nm">なまえ</label><input id="nm" maxlength="10" autocomplete="off" enterkeyhint="done" value="${esc(pet.name)}" /></div>`}
     <div class="grid"><button class="btn" id="other">${old ? 'まっさらから' : hint}</button><button class="btn" id="again">もう一度見る</button><button class="btn${old ? ' main' : ''}" id="fix">絵を直す</button><button class="btn" id="toRace">今日のかけっこへ</button></div>
+    <button class="btn" id="collect">ちがう歩きかたを、集める</button>
     ${moreButtons(!old)}`;
   const nm = $('nm');
   if (nm) nm.onchange = () => {
@@ -582,6 +594,7 @@ function finish() {
   $('again').onclick = real;
   $('fix').onclick = () => openPaper(pet);
   $('toRace').onclick = () => openRace(pet);
+  $('collect').onclick = openWays;
   bindMore();
   const title = pet.name || 'らくがき';
   const did = praise.id === 'jump' ? `${v.toFixed(1)}m とびました` : `10秒で${praised('back') ? '、うしろへ' : ''} ${v.toFixed(1)}m${praised('back') ? '' : ' 歩きました'}${praised('jump') ? `・高さ ${r.air.toFixed(1)}m` : ''}`;
@@ -593,7 +606,7 @@ const QUEST_SHOWN = [1, 6, 16, 30];
 /** ほかの道やほめかたで覚えた動きも、手本にする。 */
 function taught(known) {
   const own = Object.entries(pet.learned).filter(([key, v]) => v !== known && !isTouch(key) && fits(key, v?.g, rig)).map(([, v]) => v.g);
-  const list = [...(known ? [known.g] : []), ...own, ...Object.values(pet.born?.g || {}).filter((g) => g.length === geneLength(rig))];
+  const list = [...(known ? [known.g] : []), ...own, ...Object.values(pet.born?.g || {}).filter((g) => g.length === geneLength(rig)), ...Object.values(pet.ways || {}).filter((v) => v.m > 0).map((v) => v.g)];
   return list.length ? list : null;
 }
 const linesOf = (r) => r.ink.filter((q) => !q.deco).length;
@@ -716,7 +729,8 @@ function fastest(p, on) {
   const r = buildRig(p.strokes);
   let best = null;
   const born = Object.entries(p.born?.g || {}).map(([, g]) => ['far:born', { g }]);
-  for (const [k, v] of [...Object.entries(p.learned), ...born]) {
+  const ways = Object.values(p.ways || {}).filter((v) => v.m > 0).map((v) => ['far:way', v]);
+  for (const [k, v] of [...Object.entries(p.learned), ...born, ...ways]) {
     if (!fits(k, v?.g, r)) continue;
     const m = run(r, v.g, on).m;
     if (!best || m > best.m) best = { g: v.g, m, here: k.split(':')[1] === on.id, touch: isTouch(k) };
@@ -729,7 +743,7 @@ function openRace(p = null) {
   race = { ...raceOf(ymd()), day: ymd() };
   course = race.course;
   mode = 'lineup';
-  const can = (x) => Object.keys(x.learned).length > 0 || !!x.born;
+  const can = (x) => Object.keys(x.learned).length > 0 || !!x.born || Object.values(x.ways || {}).some((v) => v.m > 0);
   race.runner = p && can(p) ? p : null;
   const able = save.pets.filter(can).slice().reverse();
   race.runner ??= able[0] || null;
@@ -844,7 +858,10 @@ function paintBarn() {
       const [a, z] = k.split(':');
       if (a === 'goal') return `ステージ「${courseOf(z).name}」 ${v.r?.state === 'clear' ? `${v.r.time.toFixed(1)}秒でクリア` : `${Math.round(v.m)}%`}（練習 ${v.n}回）`;
       return `${courseOf(z).name}・「${praiseOf(a).short}」${isTouch(k) ? '（足のうら）' : ''} ${v.m.toFixed(1)}m${a.includes('+') && a.includes('jump') && v.r ? `・高さ ${v.r.air.toFixed(1)}m` : ''}（練習 ${v.n}回${v.from ? `、${skill(v.from)}から` : ''}）`;
-    })], [['練習する', () => openStage(p)], ['年賀状をとどけてもらう', () => window.open('../../tools/aruku-nenga/', '_top')], ['子どもをもうける', () => openNest(p)], ['絵を直す', () => openPaper(p)], ['小屋から出す（消える）', () => {
+    })], [['練習する', () => openStage(p)], [Object.keys(p.ways || {}).length ? `歩きかた集め（${Object.keys(p.ways).length} / ${WAYS.length}）` : '歩きかたを集める', () => {
+      openStage(p);
+      openWays();
+    }], ['年賀状をとどけてもらう', () => window.open('../../tools/aruku-nenga/', '_top')], ['子どもをもうける', () => openNest(p)], ['絵を直す', () => openPaper(p)], ['小屋から出す（消える）', () => {
       save.pets = save.pets.filter((x) => x !== p);
       keep();
       paintBarn();
@@ -860,6 +877,8 @@ const parentOf = (p) => {
   const r = buildRig(p.strokes);
   const own = Object.entries(p.learned).filter(([k, v]) => !isTouch(k) && !k.startsWith('goal') && fits(k, v?.g, r)).sort((a, b) => b[1].n - a[1].n).map(([k, v]) => [k, v.g]);
   const born = Object.entries(p.born?.g || {}).filter(([k, g]) => fits(k, g, r));
+  const best = Object.values(p.ways || {}).reduce((a, b) => (b.m > (a?.m ?? 0) ? b : a), null);
+  if (!own.length && !born.length && best) own.push(['far:hiroba', best.g]);
   return { key: `p${p.id}`, name: p.name || 'らくがき', strokes: p.strokes, gen: p.born?.gen || 1, skills: Object.fromEntries([...born, ...own].slice(-6)) };
 };
 const elderOf = (r) => ({ key: r.id, name: r.name, strokes: r.strokes, gen: 1, skills: { 'far:hiroba': genesOf(r.id, 'hiroba'), 'far:kaidan': genesOf(r.id, 'kaidan') } });
@@ -981,6 +1000,154 @@ function chooseKid() {
   $('reroll').onclick = () => $('hatch').click();
 }
 $('goBarn').onclick = () => show('barn');
+
+/* ---- 歩きかた集め ---- */
+let wall = null;
+let tried = 0;
+let aim = ''; // ねらっているます
+let close = null; // ねらったますに、いちばん近かった子
+let hunting = false;
+const got = () => Object.keys(pet.ways || {}).length;
+const tallWall = () => $('wall').clientWidth < $('wall').clientHeight * 1.25;
+function openWays() {
+  course = COURSES[0];
+  show('ways');
+  hunting = false;
+  tried = 0;
+  aim = '';
+  wall = createWall(rig);
+  for (const [id, v] of Object.entries(pet.ways || {})) wall.put(id, v, -1e4, calm.matches);
+  $('waysName').textContent = `歩きかた集め${pet.name ? `・${pet.name}` : ''}`;
+  layWays();
+  if (got()) waysRest();
+  else hunt();
+}
+/** ますごとのボタン。絵は canvas が描く。 */
+function layWays() {
+  const [w, h] = [$('wall').clientWidth, $('wall').clientHeight];
+  const part = (v, all) => `${((v / all) * 100).toFixed(3)}%`; // 上の文の長さで壁がのびちぢみしても、ずれない
+  $('cells').innerHTML = WAYS.map(({ id }, i) => {
+    const b = boxOf(i, w, h, tallWall());
+    const v = pet.ways?.[id];
+    return `<button data-way="${id}" style="left:${part(b.x, w)};top:${part(b.y, h)};width:${part(b.w, w)};height:${part(b.h, h)}" aria-label="${wayName(id)}・${v ? wayMetres(v.m) : 'まだいない'}"></button>`;
+  }).join('');
+  $('cells').querySelectorAll('button').forEach((b) => (b.onclick = () => {
+    const id = b.dataset.way;
+    if (pet.ways?.[id]) return openWay(id);
+    if (hunting) return;
+    $('waysSay').textContent = `「${wayName(id)}」は、まだいません。${EMPTY[id.split('-')[0]]}`;
+    $('hunt').textContent = 'ここをねらって、ためす';
+    aim = id;
+    wall.aim(id);
+  }));
+}
+const EMPTY = {
+  up: '頭を高くしたまま、進む子です。',
+  low: '頭を半分くらいまで下げて、進む子です。',
+  down: '頭を地面の近くにおいて、進む子です。',
+  roll: '10秒のあいだに、1回転より多く回る子です。',
+  back: 'うしろへ進む子です。',
+};
+function hunt() {
+  stopWork();
+  $('waysSay').setAttribute('aria-live', 'off'); // ためしているあいだは、読み上げを止める
+  hunting = true;
+  tried = 0;
+  close = null;
+  pet.ways ||= {};
+  const known = Object.entries(pet.learned).filter(([k, v]) => !isTouch(k) && fits(k, v?.g, rig)).map(([, v]) => v.g);
+  work = startWork({ hunt: true, strokes: pet.strokes, seed: 1 + Math.floor(Math.random() * 1e6), found: pet.ways, known, aim }, (n) => {
+    tried = n.tried;
+    if (n.near) close = n.near;
+    if (n.id) {
+      const first = !pet.ways[n.id];
+      pet.ways[n.id] = n.way;
+      wall.put(n.id, n.way, first ? performance.now() : -1e4, calm.matches);
+      if (first) tone(523 * 1.0595 ** (got() * 2 - 2), 0, 0.16);
+    }
+    if (tried >= TRIES || (aim && n.id === aim)) return waysRest(true);
+    $('waysSay').textContent = aim ? `「${wayName(aim)}」をねらって、${tried}回ためしました。` : `${tried}回ためして、ちがう動きの子を、${got()}ひき見つけました。`;
+  });
+  $('waysSay').textContent = 'でたらめに動かして、ちがう動きの子を1ぴきずつ残します。';
+  $('hunt').textContent = 'ここで止める';
+}
+$('hunt').onclick = () => (hunting ? waysRest(true) : hunt());
+function waysRest(ended = false) {
+  stopWork();
+  $('waysSay').setAttribute('aria-live', 'polite');
+  hunting = false;
+  const list = Object.entries(pet.ways);
+  if (ended && list.length) {
+    settle();
+    save.best = Math.max(save.best, ...list.map(([, v]) => v.m));
+    keep();
+    if (!pet.full) $('waysName').textContent = `歩きかた集め・${pet.name}`;
+  }
+  layWays();
+  $('hunt').textContent = list.length ? `もう${TRIES}回、ためす` : 'もう一度、ためす';
+  if (!list.length) return void ($('waysSay').textContent = 'まだ、1ぴきも進めません。足を1本たすと、変わるかもしれません。');
+  const [far, v] = list.reduce((a, b) => (Math.abs(b[1].m) > Math.abs(a[1].m) ? b : a));
+  const missed = aim && !pet.ways[aim] && close;
+  const next = missed ? `「${wayName(aim)}」は、出ませんでした。${shortOf(close, aim)}` : aim && pet.ways[aim] ? `「${wayName(aim)}」が、${tried}回めで出ました！` : `${WAYS.length}のうち、${list.length}ひき。押すと、大きく見られます。${list.length < WAYS.length ? '空いた所を押すと、そこをねらえます。' : ''}`;
+  $('waysSay').textContent = pet.full ? '小屋がいっぱいなので、残せません。1ぴき出すと、入れます。' : next;
+  aim = '';
+  wall.aim('');
+  if (!ended) return;
+  if (!missed) cheer();
+  send(`「${pet.name || 'らくがき'}」の歩きかた、${WAYS.length}のうち${list.length}\nいちばん遠いのは「${wayName(far)}」${wayMetres(v.m)}`, wallPhoto);
+}
+$('waysBack').onclick = () => {
+  if (inBarn(pet)) keep();
+  openStage(pet);
+};
+function openWay(id) {
+  show('stage');
+  way = id;
+  course = COURSES[0];
+  mode = 'real';
+  clock = -0.6;
+  actors = [{ rig, sim: createSim(rig, pet.ways[id].g, course), hero: true }];
+  $('where').textContent = pet.name || 'らくがき';
+  $('shout').textContent = '';
+  $('small').textContent = '';
+  $('panel').innerHTML = '';
+}
+function wayDone() {
+  const id = way;
+  const { g, m } = pet.ways[id];
+  $('big').textContent = `${Math.abs(m).toFixed(1)}m`;
+  $('small').textContent = `${wayName(id)}・10秒で${m < 0 ? '、うしろへ' : ''}`;
+  $('shout').textContent = factsOf(watch(rig, g));
+  $('panel').innerHTML = `<div class="grid"><button class="btn" id="again">もう一度見る</button><button class="btn" id="toWall">ほかの歩きかた</button></div>
+    <button class="btn main big" id="grow">この動きから、30回練習する</button>`;
+  $('again').onclick = () => openWay(id);
+  $('toWall').onclick = openWays;
+  $('grow').onclick = () => {
+    praise = chosen = praiseOf(m < 0 ? 'back' : 'far');
+    touch = false;
+    way = '';
+    begin = `way:${id}`;
+    train();
+  };
+}
+/** 送る絵: 壁を、そのまま1枚に。 */
+function wallPhoto() {
+  const cv = Object.assign(document.createElement('canvas'), { width: 1280, height: 800 });
+  const c = cv.getContext('2d');
+  c.fillStyle = '#ff9f7a';
+  c.fillRect(0, 0, 1280, 800);
+  const all = createWall(rig);
+  for (const [id, v] of Object.entries(pet.ways)) all.put(id, v, -1e4, true);
+  c.fillStyle = INKS[0];
+  c.font = `900 52px ${FONT}`;
+  c.fillText(`${(pet.name || 'らくがき').slice(0, 10)}の歩きかた`, 40, 78);
+  c.textAlign = 'right';
+  c.fillText(`${got()} / ${WAYS.length}`, 1240, 78);
+  c.translate(40, 108);
+  c.scale(1.6, 1.6);
+  all.paint(c, 750, 415, false, 0);
+  return cv.toDataURL('image/jpeg', 0.86);
+}
 let opener = null;
 function dialog(title, lines, buttons) {
   opener = document.activeElement;
@@ -999,11 +1166,12 @@ function closeDialog() {
   opener?.focus?.();
 }
 $('sheet').onclick = (e) => e.target === $('sheet') && closeDialog();
-$('goHelp').onclick = () => dialog('遊び方', ['まるなど、閉じた形は「かたい体」。線は「曲がる足」になります。', '太い線は重くて力が強く、細い線は軽くて力が弱い足になります。', '練習では、でたらめな動きを毎回18とおり試して、ほめられたものだけを残します。', 'あなたが決めるのは、何をほめるか。言っていないことは、覚えません。2つほめると、両方できる子が残ります。', '「足のうらで感じる」子は、足がついたことを感じて、関節の曲げかたを変えます。13の絵で試したら、石段で平均1割ほど遠くへ行きました。ほかの道や、もう練習した子にあとから足したときは、ほとんど変わりません。', '道が変わると、練習もやり直し。前に覚えた動きから始めることもできます。どちらが早いかは、やってみないと分かりません。', '2ひきの子どもは、足といっしょに、親が覚えた動きをもらいます。先輩どうしの子83ぴきで測ると、練習なしで進む長さは、まん中の子で 2.2m（何も知らない子は 0.2m）。でも28ぴきに30回練習させたら、差はほとんどなくなりました。', 'ステージは、ゴールに着けばクリア。だめなときは、練習をふやすより、絵を変えるほうが早いこともあります。'], [['かく', () => openPaper()]]);
+$('goHelp').onclick = () => dialog('遊び方', ['まるなど、閉じた形は「かたい体」。線は「曲がる足」になります。', '太い線は重くて力が強く、細い線は軽くて力が弱い足になります。', '練習では、でたらめな動きを毎回18とおり試して、ほめられたものだけを残します。', 'あなたが決めるのは、何をほめるか。言っていないことは、覚えません。2つほめると、両方できる子が残ります。', '「足のうらで感じる」子は、足がついたことを感じて、関節の曲げかたを変えます。13の絵で試したら、石段で平均1割ほど遠くへ行きました。ほかの道や、もう練習した子にあとから足したときは、ほとんど変わりません。', '道が変わると、練習もやり直し。前に覚えた動きから始めることもできます。どちらが早いかは、やってみないと分かりません。', '2ひきの子どもは、足といっしょに、親が覚えた動きをもらいます。先輩どうしの子83ぴきで測ると、練習なしで進む長さは、まん中の子で 2.2m（何も知らない子は 0.2m）。でも28ぴきに30回練習させたら、差はほとんどなくなりました。', '「歩きかたを集める」では、いちばん遠くへ行く子だけでなく、ちがう動きの子も1ぴきずつ残します。頭の高さと、地面をはなれる長さで、15に分けます。', 'ステージは、ゴールに着けばクリア。だめなときは、練習をふやすより、絵を変えるほうが早いこともあります。'], [['かく', () => openPaper()]]);
 
 /* ---- もどる・音・キー ---- */
 document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => show(b.dataset.go)));
 $('leave').onclick = () => {
+  if (way) return openWays();
   if (quest) return show('stages');
   if (race?.nest) return show('nest');
   if (race || inBarn(pet)) return show('title');
@@ -1238,6 +1406,16 @@ function frame(now) {
     if (!moved || calm.matches) paintArt(false);
     return;
   }
+  if (screen === 'ways') {
+    while (due >= 1) {
+      due--;
+      if (!calm.matches) wall.step();
+    }
+    const { c, w, h, r } = fit($('wallArt'));
+    c.setTransform(r, 0, 0, r, 0, 0);
+    c.clearRect(0, 0, w, h);
+    return wall.paint(c, w, h, tallWall(), performance.now(), blink > 0);
+  }
   if (screen !== 'stage') return;
   while (due >= 1) {
     due--;
@@ -1260,9 +1438,9 @@ function frame(now) {
       return paintStage();
     }
     if (praised('jump')) real.air = Math.max(clock < 0.3 ? 0 : real.air || 0, s.gap() / 100);
-    const v = praise.id === 'jump' ? real.air : (praised('back') ? -1 : 1) * (s.distance() / 100);
+    const v = !way && praise.id === 'jump' ? real.air : ((way ? pet.ways[way].m < 0 : praised('back')) ? -1 : 1) * (s.distance() / 100);
     $('big').textContent = clock < 0 ? 'よーい' : `${v.toFixed(1)}m`;
-    $('small').textContent = clock < 0 ? '' : `のこり ${Math.max(0, Math.ceil(RUN - clock))}秒${praise.two && praised('jump') ? `・高さ ${real.air.toFixed(1)}m` : ''}`;
+    $('small').textContent = clock < 0 ? '' : `のこり ${Math.max(0, Math.ceil(RUN - clock))}秒${!way && praise.two && praised('jump') ? `・高さ ${real.air.toFixed(1)}m` : ''}`;
     if (clock >= 0) $('shout').textContent = '';
     if (s.frame >= RUN * FPS) finish();
   } else if (mode === 'race') {
@@ -1292,6 +1470,7 @@ addEventListener('resize', () => {
   if (app.dataset.screen === 'draw') paintPaper();
   if (app.dataset.screen === 'barn') paintBarn();
   if (app.dataset.screen === 'nest') paintNest();
+  if (app.dataset.screen === 'ways') layWays();
   if (app.dataset.screen === 'stages') paintStages();
 });
 sound();

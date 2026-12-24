@@ -7,6 +7,7 @@ import { RESIDENTS, genesOf } from '../public/play/rakugaki-aruku/residents.js';
 import { buildRig } from '../public/play/rakugaki-aruku/rig.js';
 import { COURSES, GOAL, PRAISES, canMix, courseOf, createSim, geneLength, praiseOf, run, solesOf, wave } from '../public/play/rakugaki-aruku/sim.js';
 import { STAGES, createWorld } from '../public/play/rakugaki-aruku/stages.js';
+import { WAYS, again, awayFrom, createHunt, factsOf, okWays, shortOf, watch, wayOf } from '../public/play/rakugaki-aruku/ways.js';
 
 const ring = (x: number, y: number, r: number) => ({ c: 1, pts: Array.from({ length: 25 }, (_, i) => [Math.round(x + r * Math.cos((i / 24) * Math.PI * 2)), Math.round(y + r * Math.sin((i / 24) * Math.PI * 2))]) });
 const line = (...pts: number[][]) => ({ c: 0, pts });
@@ -252,5 +253,59 @@ describe('2ひきの子ども', () => {
       expect(buildRig(k.strokes)).not.toBeNull();
     }
     expect(litter([elder('himo'), { strokes: [line([10, 10], [12, 12])], skills: {} }], 3)).toEqual([]);
+  });
+});
+
+describe('歩きかた集め', () => {
+  const rig = buildRig(WALKER)!;
+  const hunt = createHunt(rig, 7);
+  while (hunt.tried < 200) hunt.tryOne();
+  const found = Object.entries(hunt.found);
+
+  it('keeps creatures that really move in different ways, each in its own place', () => {
+    expect(found.length).toBeGreaterThanOrEqual(7);
+    for (const [id, { g, m }] of found) {
+      const r = watch(rig, g);
+      expect(wayOf(r)).toBe(id);
+      expect(r.m).toBeCloseTo(m, 2);
+      expect(r.m).toBe(run(rig, g, COURSES[0]).m);
+    }
+  });
+
+  it('never gives a place to one that goes less far, and goes on from what was found', () => {
+    const more = createHunt(rig, 8, hunt.found);
+    while (more.tried < 60) more.tryOne();
+    for (const [id, { m }] of found) expect(Math.abs(more.found[id].m)).toBeGreaterThanOrEqual(Math.abs(m));
+  });
+
+  it('gives the same walls for the same number, and does not count standing still', () => {
+    const twin = createHunt(rig, 7);
+    while (twin.tried < 40) twin.tryOne();
+    for (const [id, { m }] of Object.entries(twin.found)) expect(Math.abs(hunt.found[id].m)).toBeGreaterThanOrEqual(Math.abs(m));
+    expect(wayOf({ m: 0.2, up: 1, fly: 0, turns: 0 })).toBe('');
+    expect(wayOf({ m: -3, up: 1, fly: 0.5, turns: 4 })).toBe('back-hop');
+  });
+
+  it('drops broken records, and sorts anew when the drawing has changed', () => {
+    const [id, way] = found[0];
+    expect(okWays(rig, { [id]: way, 'up-fly': way, 'low-hop': { g: [1], m: 2 }, 'up-hop': { g: way.g, m: 'x' } })).toEqual({ [id]: way });
+    for (const [k, { g }] of Object.entries(again(rig, hunt.found))) expect(wayOf(watch(rig, g))).toBe(k);
+  });
+
+  it('aims at an empty place, and says what the nearest one lacks', () => {
+    for (const [id, { g }] of found) expect(awayFrom(watch(rig, g), id)).toBe(0);
+    const near = { m: 4, up: 0.9, fly: 0.12, turns: 0.75 };
+    expect(awayFrom(near, 'roll-stick')).toBeGreaterThan(awayFrom(near, 'up-stick'));
+    expect(shortOf(near, 'roll-walk')).toBe('いちばん近い子は、0.75回転しました。1回転で入ります。');
+    expect(shortOf(near, 'up-stick')).toContain('1.2秒');
+    const empty = WAYS.find((w) => !hunt.found[w.id])!.id;
+    const aimed = createHunt(rig, 3, hunt.found, [], empty);
+    while (aimed.tried < 40) aimed.tryOne();
+    expect(aimed.found[empty] || aimed.near).toBeTruthy();
+  });
+
+  it('says only what can be measured', () => {
+    expect(factsOf({ m: 5, up: 0.3, fly: 0.4, turns: 3.25 })).toBe('10秒で、3回転しました。10秒のうち4.0秒は、どこも地面についていません。');
+    for (const [, { g }] of found) expect(factsOf(watch(rig, g))).toMatch(/。$/);
   });
 });

@@ -45,7 +45,7 @@ window.NANSAI_SCHEDULE = [
   {"day":"2027-01-31","slug":"gilson-amaral","ages":[1,10,13,22,26]},
   {"day":"2027-02-01","slug":"mitsuhashi-yoko","ages":[3,11,16,26,34]},
   {"day":"2027-02-02","slug":"toribio-condori","ages":[2,7,19,25,28]},
-  {"day":"2027-02-03","slug":"wagih-nassar","ages":[2,12,20,24,29]},
+  {"day":"2027-02-03","slug":"wagih-nassar","ages":[2,12,20,24,30]},
   {"day":"2027-02-04","slug":"aminata-diallo","ages":[1,13,22,24,35]},
   {"day":"2027-02-05","slug":"park-minjun","ages":[5,25,29,37,45]},
   {"day":"2027-02-06","slug":"sevim-arslan","ages":[1,10,18,22,31]},

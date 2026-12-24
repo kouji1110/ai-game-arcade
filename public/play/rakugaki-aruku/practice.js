@@ -2,6 +2,7 @@
 import { createSchool } from './learn.js';
 import { buildRig } from './rig.js';
 import { courseOf, praiseOf } from './sim.js';
+import { TRIES, createHunt } from './ways.js';
 
 export const ROUNDS = 30;
 export const LOTS = 100;
@@ -23,3 +24,17 @@ export async function* practice({ strokes, course, praise, seed, from, rounds = 
     yield { round: school.round, hero, ghosts: [r[3], r[7], r[12]].map((k) => k.genes), best: school.best, grew: school.grew, all: r.map((k) => ({ state: k.state, x: k.x })) };
   }
 }
+
+/** 歩きかた集め。ますに入った子と、いま何とおりめかを返す。 */
+export async function* gather({ strokes, seed, found, known, aim }, rest = null) {
+  const hunt = createHunt(buildRig(strokes), seed, found, known, aim);
+  while (hunt.tried < TRIES) {
+    const id = hunt.tryOne();
+    if (rest) await rest();
+    if (id) yield { id, way: hunt.found[id], tried: hunt.tried };
+    else if (hunt.tried % 10 === 0) yield { tried: hunt.tried, near: hunt.near };
+    if (aim && hunt.found[aim]) return;
+  }
+}
+/** 頼まれたほうの仕事。 */
+export const jobOf = (data, rest = null) => (data.hunt ? gather(data, rest) : practice(data, rest));

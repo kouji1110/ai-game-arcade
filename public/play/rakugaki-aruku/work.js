@@ -1,5 +1,5 @@
 /* 練習を、裏ではじめる。ゲームと「歩いてとどく年賀状」で使う。 */
-import { practice } from './practice.js';
+import { jobOf } from './practice.js';
 
 /** 練習をはじめる。Worker が使えないときは、画面の合間に少しずつ。 */
 export function startWork(data, onNote) {
@@ -11,7 +11,7 @@ export function startWork(data, onNote) {
       await new Promise((ok) => setTimeout(ok, 0));
       t = performance.now();
     };
-    for await (const n of practice(data, rest)) {
+    for await (const n of jobOf(data, rest)) {
       if (!live) return;
       onNote(n);
     }

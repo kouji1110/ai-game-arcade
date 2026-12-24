@@ -17,7 +17,7 @@ export function random(seed) {
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const PUSH = 0.6; // 足のうらで感じたときに、曲げる大きさの限り
 /** n は、感じない子の長さ。そこから先は、足のうらの分。 */
-function tidy(g, n = g.length) {
+export function tidy(g, n = g.length) {
   g[0] = clamp(g[0], 0.5, 2.3);
   for (let i = 1; i < n; i += 3) {
     g[i] = clamp(g[i], 0, 0.7);
@@ -28,7 +28,7 @@ function tidy(g, n = g.length) {
   // 保存しても同じに歩くように、けたをそろえる
   return g.map((v) => Math.round(v * 1000) / 1000);
 }
-function fresh(n, rnd) {
+export function fresh(n, rnd) {
   const g = [0.7 + rnd() * 1.2];
   while (g.length < n) g.push(rnd() * 0.6, rnd(), (rnd() - 0.5) * 0.3);
   return tidy(g);
