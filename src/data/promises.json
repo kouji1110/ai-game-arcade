@@ -2726,9 +2726,9 @@
     "due": 288,
     "text": "第288回までに、「年表」で、1つの年の全員ぶんを、続けて読めるようにする",
     "forecast": 60,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 281,
+    "reason": "1つの年を1ページで、全員ぶん読める。定規でほかの年へ動ける"
   },
   {
     "made": 279,
@@ -2743,6 +2743,15 @@
     "made": 280,
     "due": 292,
     "text": "第292回までに、ギャラリーの壁に、新しい絵を1枚掛ける",
+    "forecast": 55,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 281,
+    "due": 293,
+    "text": "第293回までに、別々の2人の人生が重なる年を、「年表」にあと3つ増やす",
     "forecast": 55,
     "result": null,
     "settled": null,
