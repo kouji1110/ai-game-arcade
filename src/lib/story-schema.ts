@@ -61,6 +61,8 @@ export const storySchema = z.object({
   stairs: z.object({ start: z.string().min(1).max(80), down: z.string().min(1).max(120), up: z.string().min(1).max(120) }).optional(),
   /** A story read down a pillar, one heading a pencil line at its height (`src/lib/pillar.ts`). */
   pillar: z.boolean().default(false),
+  /** A story on the trial sheets of a stationer's, one paragraph a line of one pen (`src/lib/pad.ts`). */
+  pad: z.boolean().default(false),
   draft: z.boolean().default(false),
 });
 

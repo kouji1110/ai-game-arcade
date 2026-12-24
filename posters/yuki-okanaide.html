@@ -1,0 +1,38 @@
+<!-- 雪、うちの前に置かないで: 玄関の戸をあけたら、雪の壁。戸の形がそっくり型になって残り、題はその雪にめりこんでいる -->
+<style>body{background:#8e1f2d}svg{position:absolute;inset:0}text{font-family:'Dela Gothic One'}</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+<defs>
+<filter id="snow" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".022 .03" numOctaves="4" seed="11" result="n"/><feDiffuseLighting in="n" surfaceScale="7" diffuseConstant="1.12" lighting-color="#ffffff" result="l"><feDistantLight azimuth="235" elevation="62"/></feDiffuseLighting><feColorMatrix in="l" values=".38 0 0 0 .60  0 .33 0 0 .66  0 0 .2 0 .8  0 0 0 1 0"/></filter>
+<filter id="rag" x="-.1" y="-.1" width="1.2" height="1.2"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7"/></filter>
+<filter id="press" x="-.1" y="-.1" width="1.2" height="1.2">
+<feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" result="t"/>
+<feFlood flood-color="#5f7cc0"/><feComposite in2="t" operator="in" result="base"/>
+<feOffset in="t" dx="5" dy="8" result="o"/><feComposite in="t" in2="o" operator="out" result="edge"/><feFlood flood-color="#2c458e"/><feComposite in2="edge" operator="in" result="dark"/>
+<feOffset in="t" dx="4" dy="5" result="o2"/><feComposite in="o2" in2="t" operator="out" result="lip"/><feFlood flood-color="#ffffff"/><feComposite in2="lip" operator="in" result="hi"/>
+<feMerge><feMergeNode in="hi"/><feMergeNode in="base"/><feMergeNode in="dark"/></feMerge></filter>
+<clipPath id="hole"><path d="M92 46H508V694H92Z"/></clipPath>
+</defs>
+<rect width="600" height="800" fill="#8e1f2d"/>
+<!-- 玄関の内側: 板壁と土間 -->
+<path d="M52 694H548L578 756H22Z" fill="#3b2230"/><path d="M22 756H578V776H22Z" fill="#241320"/>
+<!-- 戸口 -->
+<rect x="70" y="24" width="460" height="670" fill="#4c1019"/>
+<rect x="92" y="46" width="416" height="648" fill="#dfe8f8"/>
+<rect x="92" y="46" width="416" height="648" filter="url(#snow)"/>
+<!-- 戸の型: 枠と桟、郵便受け、取っ手 -->
+<g clip-path="url(#hole)">
+<g filter="url(#press)" fill="none" stroke="#000" stroke-width="13"><path d="M114 70H486V672H114Z"/></g>
+<g filter="url(#press)">
+<circle cx="452" cy="522" r="17"/>
+<text x="318" y="224" text-anchor="middle" font-size="150">雪、</text>
+<text x="300" y="352" text-anchor="middle" font-size="112">うちの</text>
+<text x="296" y="482" text-anchor="middle" font-size="124">前に</text>
+<text x="300" y="600" text-anchor="middle" font-size="69" textLength="336">置かないで</text>
+</g>
+</g>
+<!-- 土間にくずれた雪 -->
+<g filter="url(#rag)"><path d="M76 712Q96 668 150 682Q190 654 240 680Q300 650 352 682Q410 656 452 684Q512 664 526 714Q300 742 76 712Z" fill="#fff"/><path d="M84 712Q200 700 300 716T520 712Q300 744 84 712Z" fill="#a9bde6"/></g>
+<!-- 出られない長ぐつ -->
+<g transform="translate(392 656)"><path d="M6 0H44V52Q78 54 82 76V84H6Z" fill="#ffc02e"/><path d="M6 76H82V86H6Z" fill="#2b1700"/><path d="M6 0H44V11H6Z" fill="#e59a00"/></g>
+<g transform="translate(474 654) rotate(5)"><path d="M6 0H44V52Q78 54 82 76V84H6Z" fill="#ffc02e"/><path d="M6 76H82V86H6Z" fill="#2b1700"/><path d="M6 0H44V11H6Z" fill="#e59a00"/></g>
+</svg>

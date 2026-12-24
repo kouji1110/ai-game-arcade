@@ -1,7 +1,7 @@
 /**
  * 操車場のあと, between 横丁のあたり and 海べの遊園地 on 町の地図: one picture of 1440 like 朝市の通り.
  * The trains have stopped where they were, and somebody lives in every carriage. Rails run through both
- * rows from edge to edge. Twelve places; those in `FREE` are an end of track, waiting for the next work:
+ * rows from edge to edge. Twelve places; all taken since 2026-12-24. `FREE` holds ends of track waiting for the next work:
  * to build there, take its entry out of `FREE`, draw a carriage (feet at y 196 or 462) and add the place in machi.ts.
  */
 import { INK, ROAD, SNOW, at, bare, circ, ground, lamp, land, lights, line, path, pine, put, rect, shade, words } from './machi-pen';
@@ -9,7 +9,7 @@ import { INK, ROAD, SNOW, at, bare, circ, ground, lamp, land, lights, line, path
 const SKIN = '#f0c8a0';
 const IRON = '#3a3f4c';
 const GRAVEL = '#cfcabd';
-export const FREE: readonly (readonly [number, number])[] = [[1082, 196], [1320, 462]];
+export const FREE: readonly (readonly [number, number])[] = [];
 
 const snowOn = (d: string) => `<path class="yuki" d="${d}" fill="${SNOW}"/>`;
 /** Shines at night and is there by day as well. */
@@ -171,6 +171,31 @@ function saikorosha() {
   put(path('M702 463q0-24 22-24t22 24Z', '#54803a') + circ(752, 450, 7, '#9dbb58') + circ(754, 449, 1.6, INK) + rect(708, 460, 8, 5, '#9dbb58') + rect(730, 460, 8, 5, '#9dbb58'));
 }
 
+/** ラッセル車: 黄色い除雪の車両。雪は左の、だれもいない所へ飛ばす */
+function yukikaki() {
+  shade(1082, 198, 190);
+  put(snowOn('M960 196q4-34 24-30 6-24 26-14 10 4 12 20 10 6 10 24Z') + circ(986, 142, 5, SNOW) + circ(1004, 128, 4, SNOW) + circ(970, 120, 3.4, SNOW) + circ(1016, 112, 3, SNOW));
+  put(wheels(196, 1062, 1086, 1134, 1156) + rect(1040, 178, 138, 8, IRON, 2));
+  put(rect(1040, 124, 136, 56, '#ffb400', 6) + rect(1040, 160, 136, 7, INK) + rect(1092, 88, 76, 44, '#ffb400', 5) + rect(1086, 80, 88, 11, '#e08a00', 5) + roofSnow(1090, 84, 80));
+  put(path('M1044 120q-6 44-42 74h44Z', '#d43b2a') + line('M1040 126q-6 38-32 62', '#ffffff', 4));
+  shine(rect(1100, 98, 30, 26, '#ffe0a0', 3) + rect(1138, 98, 22, 26, '#ffe0a0', 3));
+  indoors(circ(1114, 112, 6.5, SKIN) + path('M1107 111a7 7 0 0 1 14 0Z', '#23307f') + path('M1105 124q1-7 9-7t9 7Z', '#23307f'));
+  shine(circ(1130, 73, 7, '#ffd21e'));
+  put(rect(1124, 77, 12, 5, IRON, 1));
+}
+
+/** 文具の貨車: 屋根に大きなペンが寝ていて、横の板は、だれでも書いていい紙 */
+function bungu() {
+  shade(1320, 464, 192);
+  put(wheels(462, 1256, 1278, 1362, 1384) + rect(1226, 444, 188, 8, IRON, 2));
+  put(rect(1226, 366, 188, 80, '#cbbcf4', 5) + rect(1236, 376, 128, 60, '#fbfcf8', 2) + rect(1236, 372, 128, 9, '#1f9f86', 2));
+  put(line('M1246 402q5-14 11 0t11 0 11 0 11 0 11 0', INK, 2.8) + line('M1250 422h34M1294 422h20', '#1b56c4', 2.4) + line('M1322 394q10-8 18 2M1326 408h24', '#087a4b', 3.4) + line('M1324 424h30', '#cf2577', 4));
+  shine(rect(1374, 380, 30, 34, '#ffe0a0', 3));
+  indoors(circ(1389, 398, 6.5, SKIN) + path('M1382 397a7 7 0 0 1 14 0Z', '#5d3a2a') + path('M1379 414q1-9 10-9t10 9Z', '#c22231'));
+  put(rect(1244, 344, 124, 20, '#23282f', 9) + path('M1368 346l34 8-34 8Z', '#e0b04a') + circ(1403, 354, 3, INK) + rect(1250, 340, 48, 5, '#8b94a0', 2) + snowOn('M1246 346q6-10 26-8t34 0 30 0 24 7q-20 6-42 2t-40 1-32-2Z'));
+  put(person(1232, 463, '#087a4b', '#2b1a1c'));
+}
+
 /** Track without a train: a buffer stop, and what the snow has made of it. */
 function stop(x: number, y: number) {
   put(line(`M${x + 34} ${y - 1}V${y - 34}M${x + 58} ${y - 1}V${y - 34}M${x + 58} ${y - 28}L${x + 80} ${y - 1}`, '#5d6470', 6) + rect(x + 24, y - 42, 44, 14, '#d8322b', 2) + rect(x + 34, y - 42, 8, 14, '#fffdf6') + rect(x + 51, y - 42, 8, 14, '#fffdf6') + snowOn(`M${x + 23} ${y - 40}q0-7 8-7h30q8 0 8 7-12 5-23 1t-23-1Z`));
@@ -199,6 +224,10 @@ export function drawSousha() {
   pochisha();
   at('page:lab/saikoro/');
   saikorosha();
+  at('game:yuki-okanaide');
+  yukikaki();
+  at('story:tameshigaki');
+  bungu();
   at('page:tools/futon/');
   shindaisha();
   at('page:tools/kagu/');

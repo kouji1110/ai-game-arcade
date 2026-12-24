@@ -139,7 +139,18 @@ function dice(): string {
   };
   return `${ground('#c9ccd6')}${die(78, 108, 42, '#2a2c34', PALE, [3, 2, 4])}${die(160, 90, 42, '#fff', INK, [5, 4, 2])}${die(242, 108, 42, HI, INK, [4, 3, 5])}`;
 }
+function mikans(): string {
+  const mikan = (x: number, r: number) => {
+    const [ry, y] = [r * 0.86, 150 - r * 0.86];
+    const top = y - ry * 0.86;
+    return `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${ry}" fill="#ff9412"/><ellipse cx="${x - r * 0.45}" cy="${y - ry * 0.34}" rx="${r * 0.18}" ry="${ry * 0.26}" fill="#ffb24a"/><path d="M${x} ${top}q${r * 0.25} ${-r * 0.4} ${r * 0.65} ${-r * 0.16}q${-r * 0.28} ${r * 0.28} ${-r * 0.65} ${r * 0.16}z" fill="#2f7d32"/><circle cx="${x}" cy="${top}" r="${r * 0.11}" fill="#2f7d32"/>`;
+  };
+  const rollers = Array.from({ length: 11 }, (_, i) => `<circle cx="${10 + i * 30}" cy="166" r="7" fill="${GREY}"/>`).join('');
+  // On the belt, small and large by turns; the list and the card cut the edges.
+  return `${ground(HI)}<rect x="-20" y="150" width="360" height="32" rx="16" fill="${INK}"/>${rollers}${mikan(90, 20)}${mikan(153, 40)}${mikan(224, 27)}`;
+}
 const ART: Record<string, () => string> = {
+  mikan: mikans,
   saikoro: dice,
   seki: car,
   koukan: swap,

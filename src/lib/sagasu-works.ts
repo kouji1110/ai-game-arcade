@@ -59,7 +59,7 @@ export async function sagasuWorks(base: string): Promise<SagasuWork[]> {
       l: [
         { s: s.data.description, off: '紹介文' },
         // 「二十四時間営業」 shows only the part for the hour it is opened in.
-        ...beforeTheEnd(plainLines(s.body ?? '')).map((t) => (s.data.hourly ? { s: t, off: '読める時間が決まっている所' } : line(t))),
+        ...beforeTheEnd(plainLines(s.body ?? '').map((t) => (s.data.pad ? t.replace(/^[^\d:]+[0-6]?: /, '') : t))).map((t) => (s.data.hourly ? { s: t, off: '読める時間が決まっている所' } : line(t))),
       ],
     })),
     ...people.map((p): SagasuWork => ({

@@ -1,0 +1,24 @@
+<!-- 試し書き: ペンのためし線の「ぐるぐる」。ふるえて始まり、だんだん丸くなって、さいごの1回が、さかなになる -->
+<style>body{background:#cbbcf4}svg{position:absolute;inset:0}</style>
+<svg width="600" height="900" viewBox="0 0 600 900">
+<defs>
+<filter id="ink" x="-.05" y="-.05" width="1.1" height="1.1"><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 2.7" result="h"/><feComposite in="SourceGraphic" in2="h" operator="in"/></filter>
+<filter id="paper" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .2  0 0 0 0 .1  0 0 0 0 .4  0 0 0 -1.5 .86"/></filter>
+</defs>
+<rect width="600" height="900" fill="#cbbcf4"/>
+<g filter="url(#ink)" fill="none" stroke="#17181f" stroke-linecap="round" stroke-linejoin="round"><path id="coil" stroke-width="13"/></g>
+<g filter="url(#ink)" fill="none" stroke="#087a4b" stroke-linecap="round" stroke-linejoin="round"><path d="M540 560C470 500 330 500 236 566C150 626 84 680 58 742C120 716 150 706 176 740C196 768 176 800 158 830C230 800 262 800 330 802C450 806 540 742 556 672C566 628 566 590 540 560Z" stroke-width="17"/><path d="M196 664C236 690 262 722 270 780" stroke-width="13"/></g>
+<circle cx="476" cy="628" r="17" fill="#087a4b"/>
+<text x="66" y="352" font-family="Klee One" font-weight="600" font-size="0">.</text>
+<g fill="#17181f" font-family="Klee One" font-weight="600" stroke="#17181f" stroke-width="3.500" stroke-linejoin="round"><text x="40" y="150" font-size="132" textLength="520">試し書き</text></g>
+<rect width="600" height="900" filter="url(#paper)" opacity=".5"/>
+</svg>
+<script>
+let s=5;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+const p=[];const N=900;
+for(let i=0;i<=N;i++){const u=i/N;const a=u*Math.PI*2*11.2-Math.PI*.5;const R=34+58*u;const x=70+u*430+Math.cos(a)*R*.8;const y=300+u*118+Math.sin(a)*R*1.12;const k=Math.pow(1-u,1.7)*13;
+ p.push([x+Math.sin(i*1.31)*k*.5+Math.sin(i*.47+2)*k*.7,y+Math.cos(i*1.07)*k*.6+Math.sin(i*.61)*k*.6]);}
+let d='M'+p.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L');
+const e=p.at(-1);d+=`C${e[0]+70} ${e[1]-20} 590 500 540 560`;
+document.getElementById('coil').setAttribute('d',d);
+</script>

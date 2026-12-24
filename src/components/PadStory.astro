@@ -1,0 +1,102 @@
+---
+/** A story on trial sheets: every pen has its hand and colour, and the black one shakes as much as the story says. */
+import { PENS, parsePad } from '../lib/pad';
+
+const { body } = Astro.props as { body: string };
+const sheets = parsePad(body);
+/** Where a line stands on its sheet: people write wherever there is room, but always below the last one. */
+const lean = [0, 3, -1, 2, -3, 1, -2];
+const place = ['start', 'end', 'start', 'center', 'end', 'start', 'center', 'end'];
+const LOOPS = Array.from({ length: 9 }, (_, i) => `q${9 + (i % 3)}-${24 + ((i * 5) % 9)} ${2 - (i % 2)}-${27 + (i % 4)}t${11 + (i % 3)} ${27 + (i % 4)}`).join('');
+---
+
+<svg class="pad-defs" aria-hidden="true" width="0" height="0">
+  {[1, 2, 3, 4, 5, 6].map((n) => (
+    <filter id={`shake-${n}`} x="-5%" y="-20%" width="110%" height="140%">
+      <feTurbulence type="turbulence" baseFrequency={n > 3 ? '.055 .075' : '.045 .06'} numOctaves="2" seed={n * 3} result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale={[0, 0.6, 1.8, 3.2, 4.4, 5.8, 7.8][n]} xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  ))}
+</svg>
+{sheets.map((s, i) => (
+  <section class="pad" style={`--tilt:${[-0.5, 0.4, -0.2, 0.6][i % 4]}deg`}>
+    <h2>{s.date}</h2>
+    {s.lines.map((l, k) => {
+      const at = l.text.length > 17 ? 'start' : place[(k * 3 + i) % place.length];
+      return (
+        <p class={`pen pen-${PENS[l.pen].hand}`} data-pen={l.pen} style={`--lean:${lean[(k * 2 + i) % 7]! * 0.55}deg;align-self:${at}`}>
+          <span class="pad-sr">{PENS[l.pen].name}: </span>
+          {l.text === '~' ? (
+            <svg viewBox="0 0 150 46" role="img" aria-label="ぐるぐる"><path d={`M6 34${LOOPS}`} /></svg>
+          ) : (
+            <span style={l.shake ? `filter:url(#shake-${l.shake})` : undefined}>{l.text}</span>
+          )}
+        </p>
+      );
+    })}
+  </section>
+))}
+
+<style is:global>
+  @font-face { font-family: 'Pad klee'; src: url('/stories/tameshigaki/klee.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Pad maru'; src: url('/stories/tameshigaki/maru.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Pad hoso'; src: url('/stories/tameshigaki/hoso.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Pad futo'; src: url('/stories/tameshigaki/futo.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Pad fude'; src: url('/stories/tameshigaki/fude.woff2') format('woff2'); font-display: swap; }
+  .pad-defs { position: absolute; }
+  /* The sheet is paper by day and by night: the ink has its colours only on white. */
+  .pad {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    max-width: 620px;
+    margin: 0 auto 44px;
+    padding: 0 clamp(16px, 5vw, 40px) 40px;
+    border-top: 26px solid #1f9f86;
+    border-radius: 4px 4px 0 0;
+    background: #fbfcf8;
+    color: #1d1f25;
+    rotate: var(--tilt);
+    overflow: hidden;
+  }
+  .story-body .pad h2 {
+    align-self: flex-end;
+    margin: 12px 0 2px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #5d6470;
+    font-family: var(--display);
+    font-size: var(--fs-sm);
+    font-weight: 800;
+    line-height: 1.4;
+  }
+  .story-body .pad .pen {
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    text-indent: 0;
+    line-height: 1.42;
+    word-break: auto-phrase;
+    --ph: 1;
+    rotate: var(--lean);
+  }
+  .pad .pen > span:last-child { display: inline-block; }
+  .pad .pen svg { display: block; width: 132px; height: auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  .story-body .pad .pen-klee { font-family: 'Pad klee', cursive; font-size: 1.62em; }
+  .story-body .pad .pen-maru { font-family: 'Pad maru', cursive; font-size: 1.28em; }
+  .story-body .pad .pen-hoso { font-family: 'Pad hoso', cursive; font-size: 1.12em; }
+  .story-body .pad .pen-futo { font-family: 'Pad futo', cursive; font-size: 1.75em; line-height: 1.2; }
+  .story-body .pad .pen-fude { font-family: 'Pad fude', serif; font-size: 1.7em; }
+  .pad [data-pen='太黒'] { -webkit-text-stroke: 0.055em currentColor; }
+  .pad [data-pen='緑'] { color: #087a4b; }
+  .pad [data-pen='青'] { color: #1b56c4; }
+  .story-body .pad .pen[data-pen='青'] { font-size: 1em; }
+  .pad [data-pen='太'] { color: #6b2fb0; }
+  .pad [data-pen='太'] svg { stroke-width: 6; }
+  .pad [data-pen='赤'] { color: #c22231; }
+  .pad [data-pen='桃'] { color: #cf2577; }
+  .pad [data-pen='桃'] svg { stroke-width: 4; }
+  .pad [data-pen='橙'] { color: #ad4c00; }
+  .pad-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>

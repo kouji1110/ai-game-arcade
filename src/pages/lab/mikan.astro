@@ -1,0 +1,238 @@
+---
+import LabPage from '../../components/LabPage.astro';
+import { BOX, HAND, bestPass, chance } from '../../lib/lab/mikan';
+
+const best = bestPass();
+const percent = (p: number) => `${(p * 100).toFixed(1)}%`;
+---
+
+<LabPage slug="mikan">
+  <section class="lab-stage mk" data-mk aria-label={`${HAND}個でやってみる`}>
+    <h2>まず、{HAND}個で1回やってみてください</h2>
+    <p class="mk-lead">いちばん大きいと思ったら「取る」。見送ったみかんは、戻ってきません。</p>
+    <canvas class="mk-belt" data-belt role="img" aria-label="流れてきたみかん"></canvas>
+    <div class="mk-keys">
+      <button type="button" class="btn btn-hi" data-take>取る</button>
+      <button type="button" class="btn" data-pass>見送る</button>
+      <button type="button" class="btn btn-hi mk-again" data-again hidden>もう一度やる</button>
+    </div>
+    <p class="lab-say" role="status" data-say></p>
+    <canvas class="mk-tray" data-tray role="img" aria-label="見送ったみかん"></canvas>
+  </section>
+
+  <section class="lab-stage mk" data-mk-many aria-label={`${BOX}個を1000回`}>
+    <h2>{BOX}個を、1000回やってみる</h2>
+    <p class="mk-lead">やり方はこうです。はじめの何個かは取らずに、大きさだけ覚える。そのあと、それまでのどれより大きいみかんが来たら取る。来なければ、最後の1個を取ります。</p>
+    <label class="lab-knob"><span>はじめの何個を見送る？ <output class="num" data-count>10個</output></span><input type="range" min="0" max={BOX - 1} value="10" data-knob /></label>
+    <figure class="mk-one">
+      <canvas class="mk-box" data-box role="img" aria-label={`${BOX}個が流れてくる順。左上から右へ`}></canvas>
+      <p class="lab-key"><span><i class="k-none"></i>見送った</span><span><i class="k-hi"></i>取った</span><span><i class="mk-frame"></i>いちばん大きい</span></p>
+      <figcaption data-one></figcaption>
+    </figure>
+    <div class="lab-row">
+      <button type="button" class="btn" data-shake>別の並び</button>
+      <button type="button" class="btn" data-run>この数で1000回</button>
+    </div>
+    <div class="mk-result" data-tally hidden>
+      <p class="lab-big"><b data-won></b><span>回、いちばん大きいのが取れた（1000回のうち）</span></p>
+      <ul role="list">
+        <li><b data-other></b><span>ほかのみかんを取った</span></li>
+        <li><b data-stuck></b><span>最後の1個を取るしかなかった<small data-rank></small></span></li>
+      </ul>
+    </div>
+    <button type="button" class="btn btn-hi mk-sweep" data-sweep>0個から{BOX - 1}個まで、ぜんぶためす</button>
+    <p class="lab-say" role="status" data-say></p>
+    <canvas class="mk-curve" data-curve role="img" aria-label="見送る数ごとの、いちばん大きいのが取れた割合。点は実験、線は計算"></canvas>
+    <div data-result></div>
+  </section>
+
+  <Fragment slot="why">
+    <p>はじめに見送るのは、「大きいみかんとは、どのくらいか」を知るためです。少なすぎると、まだ小さいうちに手を出してしまいます。多すぎると、いちばん大きいのを見送っている間に通してしまいます。その間の、ちょうどいい所が山のてっぺんです。</p>
+    <p>出る順を全部の場合で計算すると、{BOX}個なら、{best}個を見送るのがいちばんよく、いちばん大きいのが取れるのは{percent(chance(best))}です。これより当たるやり方は、大きさを見くらべることしかできないかぎり、ありません。個数がもっと多くなっても、見送る割合も当たる割合も、約37%のままです。</p>
+    <p>ただし、いい話ばかりではありません。{percent(best / BOX)}の回は、いちばん大きいのが、見送った{best}個の中にいます。そのときは最後の1個まで手が出せず、大きいか小さいかは運まかせです。「いちばん」だけを狙うやり方なので、「そこそこ大きいのがほしい」なら、もっと早く手を打つほうがいいのです。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { BOX, HAND, rankOf, run, take, tally, widths, type Tally } from '../../lib/lab/mikan';
+  import { fresh } from '../../lib/lab/rng';
+  import { done, loop, onLook, reduced } from '../../scripts/lab/kit';
+  import { bestOf, drawBelt, drawBox, drawCurve, drawTray } from '../../scripts/lab/mikan-draw';
+
+  onPage('lab-mikan', (signal) => {
+    const first = document.querySelector<HTMLElement>('[data-mk]');
+    const second = document.querySelector<HTMLElement>('[data-mk-many]');
+    if (!first || !second) return;
+    const q = <T extends Element = HTMLElement>(from: Element, s: string) => from.querySelector<T>(s)!;
+    const rnd = fresh();
+    // The title turns between its words.
+    document.querySelector('.lab-head h1')!.replaceChildren('いちばん大きい', document.createElement('wbr'), 'みかんを', document.createElement('wbr'), '取れる？');
+
+    // ---- one round by hand
+    const belt = q<HTMLCanvasElement>(first, '[data-belt]');
+    const tray = q<HTMLCanvasElement>(first, '[data-tray]');
+    const takeKey = q<HTMLButtonElement>(first, '[data-take]');
+    const passKey = q<HTMLButtonElement>(first, '[data-pass]');
+    const again = q<HTMLButtonElement>(first, '[data-again]');
+    let row = widths(rnd);
+    let at = 0;
+    let mine: number | undefined;
+    /** Where the mikan on the belt is: 0 before the eye, 1 gone, -1 coming. */
+    let shift = 0;
+    let going = 0;
+    const draw = () => {
+      drawBelt(belt, { width: row[mine ?? at]!, shift }, mine === undefined ? `${at + 1}個め（全部で${HAND}個）` : `あなたのみかん（${mine + 1}個め）`);
+      drawTray(tray, { widths: row, shown: mine === undefined ? at : HAND, mine, largest: mine === undefined ? undefined : row.indexOf(Math.max(...row)) });
+    };
+    const place = () => {
+      const bigger = row.slice(0, at).filter((w) => w > row[at]!).length;
+      q(first, '[data-say]').textContent =
+        at === 0 ? '1個め。くらべる相手は、まだありません。' : at === HAND - 1 ? '最後の1個です。これを取ります。' : bigger === 0 ? '今までで、いちばん大きいみかんです。' : `今まで見た中で、大きいほうから${bigger + 1}番めです。`;
+      passKey.hidden = at === HAND - 1;
+    };
+    const slide = loop(signal, (dt) => {
+      // Out to the left, then the next one in from the right.
+      shift += dt * 7 * going;
+      if (shift >= 1) {
+        at++;
+        shift = -1;
+        draw();
+        return true;
+      }
+      if (shift < 0 && shift + dt * 7 >= 0) {
+        shift = 0;
+        going = 0;
+        passKey.disabled = takeKey.disabled = false;
+        place();
+        draw();
+        return false;
+      }
+      draw();
+      return true;
+    });
+    passKey.addEventListener('click', () => {
+      if (mine !== undefined || going || at >= HAND - 1) return;
+      if (reduced()) {
+        at++;
+        place();
+        return draw();
+      }
+      going = 1;
+      passKey.disabled = takeKey.disabled = true;
+      slide.start();
+    });
+    takeKey.addEventListener('click', () => {
+      if (mine !== undefined || going) return;
+      mine = at;
+      const rank = rankOf(row, mine);
+      const top = row.indexOf(Math.max(...row));
+      q(first, '[data-say]').textContent =
+        rank === 1
+          ? `当たり！ ${HAND}個の中で、いちばん大きいみかんでした。`
+          : `大きいほうから${rank}番め。いちばん大きいのは${top + 1}個め（太いわく）でした。`;
+      takeKey.hidden = passKey.hidden = true;
+      again.hidden = false;
+      draw();
+    });
+    again.addEventListener('click', () => {
+      row = widths(rnd);
+      at = 0;
+      mine = undefined;
+      again.hidden = true;
+      takeKey.hidden = passKey.hidden = false;
+      place();
+      draw();
+    });
+    place();
+    onLook(belt, signal, draw);
+    onLook(tray, signal, draw);
+
+    // ---- a thousand boxes
+    const knob = q<HTMLInputElement>(second, '[data-knob]');
+    const box = q<HTMLCanvasElement>(second, '[data-box]');
+    const curve = q<HTMLCanvasElement>(second, '[data-curve]');
+    const sweepKey = q<HTMLButtonElement>(second, '[data-sweep]');
+    const newBox = () => Array.from({ length: BOX }, () => rnd());
+    let sizes = newBox();
+    let swept: (Tally | undefined)[] = [];
+    let full = false;
+    const pass = () => Number(knob.value);
+    const drawChart = () => drawCurve(curve, { swept, pass: pass(), full });
+    const drawOne = () => {
+      const got = take(sizes, pass());
+      const top = sizes.indexOf(Math.max(...sizes));
+      drawBox(box, sizes, pass(), got.at, top);
+      const rank = rankOf(sizes, got.at);
+      q(second, '[data-one]').textContent = `この並びでは、${got.at + 1}個めを取って、${rank === 1 ? 'いちばん大きいみかんでした。' : `大きいほうから${rank}番め。いちばん大きいのは${top + 1}個めでした。`}`;
+      q(second, '[data-count]').textContent = `${pass()}個`;
+    };
+    knob.addEventListener('input', () => {
+      drawOne();
+      drawChart();
+      q(second, '[data-tally]').hidden = true;
+    });
+    q(second, '[data-shake]').addEventListener('click', () => {
+      sizes = newBox();
+      drawOne();
+    });
+    q(second, '[data-run]').addEventListener('click', () => {
+      const n = run(rnd, pass(), 1000);
+      q(second, '[data-won]').textContent = String(n.won);
+      q(second, '[data-other]').textContent = `${n.other}回`;
+      q(second, '[data-stuck]').textContent = `${n.stuck}回`;
+      q(second, '[data-rank]').textContent = n.stuck ? `そのみかんは、平均すると大きいほうから${Math.round(n.stuckRanks / n.stuck)}番め` : '';
+      const out = q(second, '[data-tally]');
+      out.hidden = false;
+      out.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+    });
+
+    let next = 0;
+    const finish = () => {
+      full = true;
+      drawChart();
+      const best = bestOf(swept);
+      q(second, '[data-say]').textContent = `この実験の1位は、${best}個見送り（1000回のうち${swept[best]!.won}回）。山の上は平らなので、ためすたびに少し動きます。`;
+      sweepKey.disabled = false;
+      sweepKey.textContent = 'もう一度、ぜんぶためす';
+      done(second);
+    };
+    const step = () => {
+      swept[next] = run(rnd, next, 1000, tally());
+      next++;
+    };
+    const sweep = loop(signal, () => {
+      // Two numbers a frame: the dots can be watched coming.
+      for (let i = 0; i < 2 && next < BOX; i++) step();
+      q(second, '[data-say]').textContent = `${next - 1}個見送る場合まで、1000回ずつためしました。`;
+      if (next < BOX) {
+        drawChart();
+        return true;
+      }
+      finish();
+      return false;
+    });
+    sweepKey.addEventListener('click', () => {
+      swept = [];
+      full = false;
+      next = 0;
+      sweepKey.disabled = true;
+      const { top, bottom } = curve.getBoundingClientRect();
+      if (bottom > innerHeight || top < 0) curve.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' });
+      if (reduced()) {
+        while (next < BOX) step();
+        return finish();
+      }
+      sweep.start();
+    });
+    drawOne();
+    onLook(box, signal, drawOne);
+    onLook(curve, signal, drawChart);
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/lab.css';
+  @import '../../styles/lab-mikan.css';
+  @import '../../styles/lab-why.css';
+</style>

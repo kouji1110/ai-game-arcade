@@ -8,6 +8,7 @@ import { TOYS } from '../src/lib/lab/gacha-toys';
 import { chanceNone, own, parties, ringSwap, shuffle } from '../src/lib/lab/koukan';
 import { board, rides } from '../src/lib/lab/seki';
 import { DICE, answerTo, arrows, odds, toss, totals } from '../src/lib/lab/saikoro';
+import { bestPass, chance as getLargest, rankOf, run as boxes100, take, widths } from '../src/lib/lab/mikan';
 import { PEOPLE, TRIES, chance as allFind, circles, fill, rings, search } from '../src/lib/lab/boxes';
 import { buses, expected, nextBus } from '../src/lib/lab/bus';
 import { around, grow, isLess, report } from '../src/lib/lab/friends';
@@ -306,7 +307,7 @@ describe('直感で10問', () => {
 
   it('does not always put the right choice in the same place', () => {
     const at = EXPERIMENTS.map((e) => e.ask!.answer);
-    for (const n of [0, 1, 2]) expect(at.filter((x) => x === n).length, `choice ${n}`).toBeLessThanOrEqual(5);
+    for (const n of [0, 1, 2]) expect(at.filter((x) => x === n).length, `choice ${n}`).toBeLessThanOrEqual(Math.ceil(EXPERIMENTS.length / 3));
     for (const e of EXPERIMENTS) expect(e.ask!.choices[e.ask!.answer], e.slug).toBeTruthy();
   });
 });
@@ -490,6 +491,57 @@ describe('3つのサイコロ', () => {
         const n = odds(a, b, k);
         expect(won / 40000).toBeCloseTo(n.win / n.all, 1);
       }
+    }
+  });
+});
+
+describe('いちばん大きいみかん', () => {
+  it('passes 37 of 100 at best, and then wins 37.1%', () => {
+    expect(bestPass(100)).toBe(37);
+    expect(getLargest(37)).toBeCloseTo(0.371, 3);
+    expect(getLargest(0)).toBe(0.01);
+    expect(getLargest(99)).toBeCloseTo(0.01, 5);
+    // The small cases are known by hand.
+    expect([bestPass(3), getLargest(1, 3), bestPass(4)]).toEqual([1, 0.5, 1]);
+  });
+
+  it('counts the same as every order of five, tried one by one', () => {
+    const orders = (left: number[]): number[][] => (left.length ? left.flatMap((x) => orders(left.filter((y) => y !== x)).map((rest) => [x, ...rest])) : [[]]);
+    const all = orders([1, 2, 3, 4, 5]);
+    for (let pass = 0; pass < 5; pass++) {
+      const won = all.filter((o) => o[take(o, pass).at] === 5).length;
+      expect(won / all.length).toBeCloseTo(getLargest(pass, 5), 10);
+    }
+  });
+
+  it('runs as it counts, and often ends with the last one', () => {
+    const rnd = random(3);
+    for (const pass of [0, 10, 37, 80]) {
+      const n = boxes100(rnd, pass, 20000);
+      expect(n.won + n.other + n.stuck).toBe(n.times);
+      expect(n.won / n.times).toBeCloseTo(getLargest(pass), 1);
+    }
+    const n = boxes100(rnd, 37, 20000);
+    expect(n.stuck / n.times).toBeCloseTo(0.37, 1);
+    // What is left at the end is any of the others.
+    expect(n.stuckRanks / n.stuck).toBeGreaterThan(45);
+    expect(n.stuckRanks / n.stuck).toBeLessThan(58);
+  });
+
+  it('takes the first one larger than all that went by, or the last', () => {
+    expect(take([3, 1, 2, 5, 9], 2)).toEqual({ at: 3, stuck: false });
+    expect(take([9, 1, 2, 5, 3], 2)).toEqual({ at: 4, stuck: true });
+    expect(rankOf([9, 1, 2, 5, 3], 4)).toBe(3);
+  });
+
+  it('draws twelve that can be told apart', () => {
+    const rnd = random(11);
+    for (let i = 0; i < 200; i++) {
+      const w = widths(rnd).sort((a, b) => a - b);
+      expect(w).toHaveLength(12);
+      expect(w[0]).toBeGreaterThan(0.25);
+      expect(w[11]).toBeLessThanOrEqual(1);
+      for (let k = 1; k < 12; k++) expect(w[k]! - w[k - 1]!).toBeGreaterThan(0.015);
     }
   });
 });

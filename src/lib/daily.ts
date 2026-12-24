@@ -44,6 +44,7 @@ export const DAILY_GAMES: readonly DailyGame[] = [
   { slug: 'sonna-koto', note: 'だれに、どの順で話すと、あのうわさになるか', since: '2026-12-25' },
   { slug: 'monkiri-gata', note: 'たたんだ紙を切って、お手本の紋にする', since: '2026-12-25' },
   { slug: 'imouto-sugoroku', note: 'マスを貼りかえて、小さい目の妹を1番にする', since: '2026-12-25' },
+  { slug: 'yuki-okanaide', note: '雪を左に置いて、町じゅうの道をあける道順のパズル', since: '2026-12-25' },
 ];
 const MAX_DAYS = 400;
 const YMD = /^\d{4}-\d{2}-\d{2}$/;

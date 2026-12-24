@@ -1,0 +1,162 @@
+/* 実験室: the mikans on a belt (lab/mikan.astro). */
+.lab[data-lab='mikan'] h1 {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  --ph: 0;
+}
+
+.mk {
+  justify-items: center;
+  text-align: center;
+}
+
+.mk > * {
+  min-width: 0;
+}
+
+.mk h2,
+.mk p,
+.mk figcaption,
+.mk span,
+.mk small {
+  word-break: auto-phrase;
+  --ph: 1;
+  text-wrap: balance;
+}
+
+.mk-lead {
+  margin: 0;
+  max-width: 34em;
+}
+
+.mk-belt {
+  height: clamp(250px, 34vh, 380px);
+  max-width: 760px;
+}
+
+.mk-tray {
+  height: 150px;
+  max-width: 640px;
+}
+
+.mk-keys {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  max-width: 440px;
+}
+
+.mk-keys .btn {
+  flex: 1;
+  justify-content: center;
+  min-height: 60px;
+  font-size: var(--fs-xl);
+}
+
+.mk-keys [hidden] {
+  display: none;
+}
+
+.mk .lab-say {
+  min-height: 3.5em;
+}
+
+.mk .lab-knob {
+  width: 100%;
+  max-width: 560px;
+}
+
+.mk-one {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  max-width: 520px;
+  margin: 0;
+}
+
+.mk-box {
+  aspect-ratio: 1;
+}
+
+.mk-one figcaption {
+  min-height: 3.5em;
+  font-weight: 700;
+}
+
+.mk .lab-row {
+  justify-content: center;
+}
+
+.mk-result {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  max-width: 560px;
+}
+
+.mk-result[hidden] {
+  display: none;
+}
+
+.mk-result .lab-big {
+  justify-content: center;
+}
+
+.mk-result ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mk-result li {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  padding: 12px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
+.mk-result li b {
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-variant-numeric: tabular-nums;
+}
+
+.mk-result small {
+  display: block;
+  color: var(--muted);
+}
+
+.mk-sweep {
+  min-height: 56px;
+  text-align: center;
+}
+
+.mk-curve {
+  height: clamp(280px, 46vh, 420px);
+}
+
+.mk [data-result] {
+  width: 100%;
+}
+
+.mk .lab-result {
+  text-wrap: pretty;
+}
+
+.mk .lab-key {
+  justify-content: center;
+}
+
+.mk .lab-key .mk-frame {
+  border: 3px solid var(--text);
+  border-radius: 4px;
+}
+
+.mk .lab-key .k-none {
+  border: 1px solid var(--muted);
+}
