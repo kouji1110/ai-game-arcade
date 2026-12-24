@@ -72,6 +72,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'story:yomu-tabi-ni-ichigyou', min: 3, feel: 'read', say: { hitori: '13行の話を、13回読みます。読むたびに、別の話です。', futari: '1回読むごとに、いま何が起きているか言いあいます。', minna: '1人が声に出して読み、みんなで「どこが消えた？」を当てます。' } },
   { ref: 'game:yuki-okanaide', min: 5, feel: 'think', say: { hitori: '走る前に、赤い矢印の出ない回り方を考えます。', kodomo: '運転する係と、「左に家があるよ」と言う係で。', futari: '1つの道ごとに、かわりばんこに運転します。' } },
   { ref: 'game:warete-kara', min: 4, feel: 'touch', say: { hitori: '割れ目をつないで、さいごに金を流します。', kodomo: '好きな皿を自分で割って、直せます。', futari: '1人が形で、もう1人がもようでさがします。' } },
+  { ref: 'game:kinou-no-jibun', min: 30, feel: 'think', say: { hitori: 'カードで10日、きのうの自分に勝ちつづけます。', futari: '1人があしたの分まで考えて、口を出します。' } },
   { ref: 'game:futon-made', min: 4, feel: 'touch', say: { hitori: '息をそろえて寝たふり。前の席の話が聞こえてきます。', kodomo: '押すと、すう。はなすと、はく。いっしょに息をして。', futari: '1人が息の係、もう1人が前の席の声を読みます。' } },
   { ref: 'game:tabeta-no-wa', min: 5, feel: 'think', say: { hitori: '家族の話を聞いて、ばれないうそを1つずつ。', futari: 'どの部屋にいたことにするか、2人で相談します。' } },
   { ref: 'art:rousoku', min: 5, feel: 'watch', say: { hitori: '5分半で燃えつきる、ろうそくを1本。', futari: '電気を消して、火の前でだまっていられます。' } },

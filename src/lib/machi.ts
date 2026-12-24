@@ -278,6 +278,7 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'page:lab/soba/', spot: '海草のそば屋', x: M, y: UP, label: 'そばの端を結ぶと', kind: '見る' },
       { ref: 'page:tools/kagi/', spot: 'たこが留守番の家', x: R, y: LOW, label: '鍵しめたっけ？', kind: '使う' },
       { ref: 'story:kikoeru-eiga', spot: 'しずんだ映画館', x: TILE.w + M, y: UP },
+      { ref: 'game:kinou-no-jibun', spot: '腕ずもうの家', x: TILE.w + R, y: UP },
     ],
   },
 ];

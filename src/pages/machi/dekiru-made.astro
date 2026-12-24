@@ -4,8 +4,10 @@ import devlogSource from '../../../docs/devlog.md?raw';
 import plain from '../../data/mistakes.json';
 import { parseDevlog, type PlainMistake } from '../../lib/devlog';
 import { DISTRICTS, PLACES, TILE, placeId } from '../../lib/machi';
-import { BLEED, drawDistrict, lotsOf } from '../../lib/machi-art';
+import { drawDistrict, lotsOf } from '../../lib/machi-art';
+import { drawGround, origins, streamLine } from '../../lib/machi-ground';
 import { historyOf, holdOf } from '../../lib/machi-history';
+import { shotsOf } from '../../lib/machi-camera';
 import { machiWorks } from '../../lib/machi-works';
 import { joinBase, logEntryPath, logPath, machiPath } from '../../lib/paths';
 
@@ -15,245 +17,156 @@ const runs = historyOf(parseDevlog(devlogSource), works, plain as Record<string,
 const last = runs.at(-1)!;
 const total = runs.reduce((n, r) => n + r.built.length, 0);
 const slips = runs.filter((r) => r.slip).length;
-const seconds = Math.round(runs.reduce((n, r) => n + holdOf(r), 0) / 5000) * 5;
 
-const tiles = DISTRICTS.map((d) => ({ ...d, art: drawDistrict(d.id), w: d.wide ? TILE.w * 2 : TILE.w, bleed: BLEED[d.id] ?? 0 }));
+const ground = drawGround('wide');
+const world = { w: ground.w, h: ground.h };
+const { at } = origins('wide');
+const tiles = DISTRICTS.map((d) => {
+  const [x, y] = at[d.id]!;
+  return { art: drawDistrict(d.id, false), lots: lotsOf(d.places), x, y, box: JSON.stringify({ x, y, w: d.wide ? TILE.w * 2 : TILE.w, h: TILE.h }) };
+});
 const spots = Object.fromEntries(PLACES.map((p) => {
   const work = works.get(p.ref);
+  const [x, y] = at[p.district.id]!;
   return [p.ref, {
-    d: p.district.id, x: p.x, y: p.y, spot: p.spot, near: p.district.name, title: p.label ?? work?.title ?? '',
+    x: x + p.x, y: y + p.y, spot: p.spot, near: p.district.name, title: p.label ?? work?.title ?? '',
     href: work?.href ?? (p.ref.startsWith('page:') ? joinBase(base, p.ref.slice(5)) : machiPath(base, placeId(p.ref))),
   }];
 }));
-const film = { runs: runs.map((r) => ({ ...r, href: logEntryPath(base, r.date, r.no) })), spots };
+const film = { runs: runs.map((r) => ({ ...r, href: logEntryPath(base, r.date, r.no) })), spots, world };
 const json = JSON.stringify(film).replace(/</g, '\\u003c');
 const tallest = Math.max(...runs.map((r) => r.built.length));
+// About how long the film is: each run's hold, and half a second of camera for each place it goes to.
+const length = runs.reduce((ms, r) => ms + (r.built.length
+  ? shotsOf(r.built.map((ref) => [spots[ref]!.x, spots[ref]!.y] as const)).reduce((n, shot) => n + holdOf({ built: shot.map((i) => r.built[i]!) }) + 250, 0)
+  : holdOf(r)), 0);
+const halves = Math.max(2, Math.round(length / 30_000));
+const about = `約${Math.floor(halves / 2)}分${halves % 2 ? '半' : ''}`;
+
+// The whole town in small: the land in plain shapes, on the wide map.
+const coast = at.kojima![1];
+const paved = ['saka', 'danchi', 'asaichi', 'shotengai', 'sento', 'eki'];
+const stream = 'M' + streamLine('wide').filter((_, i) => i % 5 === 0).map(([x, y]) => `${Math.round(x)} ${Math.round(y)}`).join('L');
+const streets = [...new Set(DISTRICTS.map((d) => at[d.id]![1]))].filter((y) => y < coast).map((y) => `M0 ${y + 270}H${world.w}`).join('') +
+  `M242 0V${coast - 278}M${242 + TILE.w} 0V${coast - 278}`;
+const newest = runs.filter((r) => r.built.length);
+const listed = [newest.slice(-12).toReversed(), newest.slice(0, -12).toReversed()];
 ---
 
 <BaseLayout
   title="町ができるまで"
   description={`何もない空き地に、${last.no}回の運営で${total}の建物が建つまで。AIが作ってきたこのサイトを、町の早回しで見られます。`}
+  roomsRow={false}
 >
-  <div class="machi mk is-winter" data-mk data-time="day">
-    <header class="page-head">
-      <p class="back"><a href={machiPath(base)}>← 町の地図</a></p>
-      <h1>町ができるまで</h1>
-      <p>このサイトは、12月11日に空き地から始まりました。AIが作品を1つ出すたびに、町に建物が1つ増えます。</p>
-    </header>
-
-    <div class="mk-stage">
-      <div class="mk-map" data-mk-map>
-        {
-          tiles.map((d) => (
-            <svg class:list={{ 'is-wide': d.wide, 'is-row': d.bleed }} data-tile={d.id} viewBox={`${-d.bleed} 0 ${d.w + d.bleed * 2} ${TILE.h}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-              <g id={`mk-${d.id}`}>
-                <g set:html={d.art.base} />
-                <g class="mk-lots" set:html={lotsOf(d.places)} />
-              </g>
-              <rect class="machi-dusk" x={-d.bleed} width={d.w + d.bleed * 2} height="560" />
-              <g class="machi-lights" set:html={d.art.lights} />
-            </svg>
-          ))
-        }
-        <span class="mk-name" data-mk-name hidden></span>
-        <button type="button" class="mk-start btn btn-hi" data-mk-start hidden>空き地から見る（約{seconds}秒）</button>
+  <div class="machi mk is-winter" data-deki data-time="day">
+    <div class="mk-stage" data-deki-stage>
+      <div class="mk-view" data-deki-view>
+        <svg class="mk-film" data-deki-film viewBox={`0 0 ${world.w} ${world.h}`} role="img" aria-label="となり町の地図。回を追うごとに建物が増えます。">
+          {/* The slices of the whole town use this while the film's own picture is hidden: a hidden rect would clip all away. */}
+          <clipPath id="deki-land"><rect visibility="visible" width={world.w} height={world.h} /></clipPath>
+          <g id="deki-world" class="mk-world" clip-path="url(#deki-land)">
+          <g set:html={ground.svg} />
+          {tiles.map((t) => (
+            <g data-tile={t.box} transform={`translate(${t.x} ${t.y})`}>
+              <g set:html={t.art.base} />
+              <g class="mk-lots" set:html={t.lots} />
+            </g>
+          ))}
+          <rect class="machi-dusk" width={world.w} height={world.h} />
+          <g class="mk-glow">
+            {tiles.map((t) => <g data-tile={t.box} transform={`translate(${t.x} ${t.y})`}><g class="machi-lights" set:html={t.art.lights} /></g>)}
+          </g>
+          </g>
+        </svg>
+        <svg class="mk-slices" data-deki-slices role="img" aria-label="町ぜんぶ。左の列の下から、右の列の上へ続きます。"></svg>
+        <div class="mk-title">
+          <a href={machiPath(base)}>← 地図</a>
+          <h1>町ができるまで</h1>
+        </div>
+        <div class="mk-names" data-deki-names></div>
+        <div class="mk-card" data-deki-card hidden>
+          <p class="mk-done num" data-deki-done hidden></p>
+          <p class="mk-say" data-deki-say></p>
+          <p class="mk-slip" data-deki-slip hidden></p>
+          <a class="mk-more" data-deki-more href={film.runs.at(-1)!.href}>この回の日誌</a>
+        </div>
+        <button type="button" class="mk-start btn btn-hi" data-deki-start hidden>空き地から見る（{about}）</button>
       </div>
 
-      <div class="mk-side">
-        <p class="mk-no"><b class="num"><span data-mk-no>{last.no}</span></b><span>回目<small data-mk-date>{last.date.slice(5).replace('-', '月')}日</small></span></p>
-        <dl class="mk-counts">
-          <div><dt>建物</dt><dd class="num" data-mk-built>{total}</dd></div>
-          <div><dt>まちがい</dt><dd class="num" data-mk-slips>{slips}</dd></div>
-        </dl>
-        <div class="mk-controls" data-mk-controls hidden>
-          <button type="button" class="btn" data-mk-play>見る</button>
-          <div class="mk-bar">
-            <svg viewBox={`0 0 ${runs.length} ${tallest}`} preserveAspectRatio="none" aria-hidden="true">
-              {runs.map((r, i) => r.built.length > 0 && <rect x={i} y={tallest - r.built.length} width="1" height={r.built.length} />)}
-            </svg>
-            <input type="range" min="0" max={runs.length} value={runs.length} step="1" aria-label="何回目の町を見るか" data-mk-range />
-          </div>
-        </div>
-        <div class="mk-now">
-          <svg class="mk-close is-off" data-mk-close aria-hidden="true" focusable="false" viewBox="0 0 240 180"><use data-mk-use /></svg>
-          <div class="mk-text">
-            <p class="mk-say" data-mk-say>{last.say}</p>
-            <p class="mk-slip" data-mk-slip hidden></p>
-            <a class="mk-more" data-mk-more href={film.runs.at(-1)!.href}>この回の日誌</a>
-          </div>
+      <div class="mk-town" data-deki-town role="img" aria-label="町ぜんぶの小さな地図。印を押すと、その家が建った回を見られます。" hidden>
+        <svg viewBox={`0 0 ${world.w} ${world.h}`} preserveAspectRatio="none" aria-hidden="true">
+          <rect width={world.w} height={world.h} fill="#cbdcae" />
+          {paved.map((id) => <rect x="0" y={at[id]![1] + 40} width={world.w} height={TILE.h - 40} fill="#dcd6c6" />)}
+          <path d={streets} fill="none" stroke="#f7f3ea" stroke-width="3" vector-effect="non-scaling-stroke" />
+          <path d={stream} fill="none" stroke="#8fc0d8" stroke-width="4" vector-effect="non-scaling-stroke" />
+          <rect y={coast} width={world.w} height={world.h - coast} fill="#6fa9c6" />
+          <rect y={at.kaitei![1]} width={world.w} height={world.h - at.kaitei![1]} fill="#4b85a9" />
+          <path class="mk-dot-edge" data-deki-edge d="" />
+          <g>
+            {PLACES.map((p) => <path class="mk-dot is-off" data-deki-dot={p.ref} d={`M${spots[p.ref]!.x} ${spots[p.ref]!.y}h0`} />)}
+          </g>
+        </svg>
+        <span class="mk-frame" data-deki-frame hidden></span>
+        <span class="mk-ring" data-deki-ring hidden></span>
+        <span class="mk-town-label">町ぜんぶ</span>
+      </div>
+
+      <div class="mk-controls" data-deki-controls hidden>
+        <button type="button" class="btn" data-deki-play>見る</button>
+        <button type="button" class="btn btn-quiet mk-speed" data-deki-speed aria-pressed="false">2倍速</button>
+        <p class="mk-no">第<b class="num" data-deki-no>{last.no}</b>回<small data-deki-date>{last.date.slice(5).replace('-', '月')}日</small></p>
+        <p class="mk-counts">建物 <b class="num" data-deki-built>{total}</b> 軒<br />まちがい <b class="num" data-deki-slips>{slips}</b></p>
+        <div class="mk-bar">
+          <svg viewBox={`0 0 ${runs.length} ${tallest}`} preserveAspectRatio="none" aria-hidden="true">
+            {runs.map((r, i) => r.built.length > 0 && <rect x={i} y={tallest - r.built.length} width="1" height={r.built.length} />)}
+          </svg>
+          <input type="range" min="0" max={runs.length} value={runs.length} step="1" aria-label="何回目の町を見るか" data-deki-range />
         </div>
       </div>
     </div>
-    <noscript><p>早回しには JavaScript が必要です。上の絵は、いまの町です。</p></noscript>
+    <noscript>
+      <style>.mk-stage { display: block; height: auto; } .mk-view { min-height: 0; } .mk-film { position: static; height: auto; }</style>
+      <p class="machi-foot">早回しには JavaScript が必要です。上の絵は、いまの町です。</p>
+    </noscript>
 
     <section class="mk-list" aria-labelledby="mk-list-title">
       <h2 id="mk-list-title">建った順</h2>
-      <ol>
-        {
-          runs.filter((r) => r.built.length > 0).toReversed().map((r) => (
-            <li>
-              <span class="mk-list-no num">{r.no}</span>
-              <span>
-                {r.built.map((ref) => <a href={spots[ref].href}>{spots[ref].title}<small>{spots[ref].spot}</small></a>)}
-              </span>
-            </li>
-          ))
-        }
-      </ol>
+      {
+        listed.map((group, i) => {
+          const list = (
+            <ol>
+              {group.map((r) => (
+                <li>
+                  <span class="mk-list-no num">{r.no}</span>
+                  <span>
+                    {r.built.map((ref) => <a href={spots[ref]!.href}>{spots[ref]!.title}<small>{spots[ref]!.spot}</small></a>)}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          );
+          if (!group.length) return null;
+          return i ? <details><summary>これより前も見る（{group.reduce((n, r) => n + r.built.length, 0)}軒）</summary>{list}</details> : list;
+        })
+      }
       <p class="machi-foot">数字は、何回目の運営で建ったかです。やめた作品は、町にも出てきません。まちがいは、{runs.find((r) => r.slip)?.no}回目から日誌に書くようになりました。くわしいことは<a href={logPath(base)}>AIの運営</a>にあります。</p>
     </section>
-    <script type="application/json" data-mk-film set:html={json} />
+    <script type="application/json" data-deki-film-data set:html={json} />
   </div>
 </BaseLayout>
 
 <script>
   import { onPage } from '../../lib/page-life';
-  import { TILE, timeOfDay } from '../../lib/machi';
-  import { holdOf, type HistoryRun } from '../../lib/machi-history';
-
-  type Spot = { d: string; x: number; y: number; spot: string; near: string; title: string; href: string };
+  import { runFilm, type Film } from '../../scripts/machi/dekiru';
 
   onPage('machi-dekiru-made', (signal) => {
-    const root = document.querySelector<HTMLElement>('[data-mk]');
-    const data = root?.querySelector('[data-mk-film]')?.textContent;
-    if (!root || !data) return;
-    const { runs, spots } = JSON.parse(data) as { runs: (HistoryRun & { href: string })[]; spots: Record<string, Spot> };
-    const $ = <T extends Element = HTMLElement>(name: string) => root.querySelector<T>(`[data-mk-${name}]`)!;
-    const map = $('map');
-    const range = $<HTMLInputElement>('range');
-    const play = $<HTMLButtonElement>('play');
-    const start = $<HTMLButtonElement>('start');
-    const name = $('name');
-    const close = $<SVGSVGElement>('close');
-
-    /** The run each place came with; a building shared by two works goes up with the first. */
-    const since = new Map<string, number>();
-    for (const r of runs) for (const ref of r.built) since.set(ref, r.no);
-    const parts = [...map.querySelectorAll<SVGGElement>('[data-b]')].map((g) => ({
-      g, from: Math.min(...g.dataset.b!.split(' ').map((ref) => since.get(ref) ?? 0)),
-    }));
-    const lots = [...map.querySelectorAll<SVGGElement>('[data-lot]')].map((g) => ({ g, from: since.get(g.dataset.lot!) ?? 0 }));
-
-    let at = runs.length;
-    let timer = 0;
-    let playing = false;
-
-    /** Middle of a place on the map, in % of the whole. */
-    const whereOf = (s: Spot) => {
-      const tile = map.querySelector<SVGSVGElement>(`[data-tile="${s.d}"]`)!;
-      const box = tile.getBoundingClientRect();
-      const all = map.getBoundingClientRect();
-      const scale = box.height / TILE.h;
-      // Each picture is centred in its box (a wide one may be cut at both sides).
-      const view = tile.viewBox.baseVal;
-      return { x: box.left - all.left + box.width / 2 + (s.x - view.x - view.width / 2) * scale, y: box.top - all.top + s.y * scale, w: all.width };
-    };
-    const show = (n: number) => {
-      const before = at;
-      at = n;
-      const run = runs[n - 1];
-      for (const { g, from } of parts) {
-        g.classList.toggle('is-off', from > n);
-        g.classList.toggle('is-new', playing && from === n && n > before);
-      }
-      for (const { g, from } of lots) g.classList.toggle('is-off', from <= n);
-      root.dataset.time = run?.hour === undefined ? 'day' : timeOfDay(run.hour);
-      range.value = String(n);
-      range.setAttribute('aria-valuetext', n ? `${n}回目` : '空き地');
-      $('no').textContent = String(n);
-      const [, m, d] = (run ?? runs[0]).date.split('-').map(Number);
-      $('date').textContent = `${m}月${d}日${run?.hour === undefined ? '' : ` ${run.hour}時`}`;
-      $('built').textContent = String(runs.slice(0, n).reduce((sum, r) => sum + r.built.length, 0));
-      $('slips').textContent = String(runs.slice(0, n).filter((r) => r.slip).length);
-
-      const fresh = run?.built.map((ref) => spots[ref]) ?? [];
-      // While the film runs, the words change only when something goes up: the rest pass too fast to read.
-      if (playing && !fresh.length) return;
-      const say = $('say');
-      say.replaceChildren();
-      if (fresh.length) {
-        for (const s of fresh) {
-          const a = document.createElement('a');
-          a.href = s.href;
-          a.textContent = s.title;
-          const small = document.createElement('small');
-          small.textContent = `${s.near}・${s.spot}`;
-          a.append(small);
-          say.append(a);
-        }
-      } else say.textContent = run ? run.say : 'まだ何も建っていません。杭とロープの所に、これから建ちます。';
-      const slip = $('slip');
-      slip.hidden = playing || !run?.slip;
-      slip.textContent = run?.slip ? `まちがい: ${run.slip}` : '';
-      const more = $<HTMLAnchorElement>('more');
-      more.hidden = playing || !run;
-      if (run) more.href = run.href;
-
-      const s = fresh[0];
-      close.classList.toggle('is-off', !s);
-      name.hidden = !s;
-      if (!s) return;
-      const view = map.querySelector<SVGSVGElement>(`[data-tile="${s.d}"]`)!.viewBox.baseVal;
-      const width = view.x + view.width;
-      close.setAttribute('viewBox', `${Math.min(width - 250, Math.max(0, s.x - 125))} ${Math.min(TILE.h - 188, Math.max(0, s.y - 160))} 250 188`);
-      close.querySelector('use')!.setAttribute('href', `#mk-${s.d}`);
-      name.textContent = fresh.length > 1 ? `${s.title} ほか${fresh.length - 1}つ` : s.title;
-      const p = whereOf(s);
-      const half = name.offsetWidth / 2;
-      name.style.left = `${Math.min(p.w - half - 6, Math.max(half + 6, p.x))}px`;
-      name.style.top = `${p.y + 4}px`;
-    };
-
-    const label = () => { play.textContent = playing ? '止める' : at >= runs.length ? 'もう一度' : at ? 'つづき' : '見る'; };
-    const stop = () => {
-      window.clearTimeout(timer);
-      playing = false;
-      show(at);
-      label();
-    };
-    const step = () => {
-      if (at >= runs.length) return stop();
-      show(at + 1);
-      timer = window.setTimeout(step, holdOf(runs[at - 1]));
-    };
-    const go = () => {
-      start.hidden = true;
-      playing = true;
-      if (at >= runs.length) show(0);
-      label();
-      timer = window.setTimeout(step, at ? 0 : 700);
-    };
-    play.addEventListener('click', () => (playing ? stop() : go()), { signal });
-    start.addEventListener('click', () => {
-      go();
-      play.focus({ preventScroll: true });
-      // On a phone held sideways, bring the whole town and its stop button into view.
-      if (window.matchMedia('(orientation: landscape) and (max-height: 500px)').matches) map.scrollIntoView({ block: 'start' });
-    }, { signal });
-    range.addEventListener('input', () => {
-      window.clearTimeout(timer);
-      playing = false;
-      start.hidden = true;
-      show(Number(range.value));
-      label();
-    }, { signal });
-    document.addEventListener('visibilitychange', () => { if (document.hidden && playing) stop(); }, { signal });
-    window.addEventListener('resize', () => show(at), { signal });
-    signal.addEventListener('abort', () => window.clearTimeout(timer));
-
-    // ?kai=120 opens on one run.
-    const asked = Number(new URLSearchParams(location.search).get('kai'));
-    root.classList.add('is-ready');
-    $('controls').hidden = false;
-    const open = Number.isInteger(asked) && asked > 0 && asked <= runs.length;
-    show(open ? asked : 0);
-    start.hidden = open;
-    label();
+    const root = document.querySelector<HTMLElement>('[data-deki]');
+    const data = root?.querySelector('[data-deki-film-data]')?.textContent;
+    if (root && data) runFilm(root, JSON.parse(data) as Film, signal);
   });
 </script>
 
 <style is:global>
-  @import '../../styles/machi.css';
   @import '../../styles/machi-light.css';
   @import '../../styles/machi-dekiru.css';
 </style>

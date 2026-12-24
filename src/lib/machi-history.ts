@@ -118,5 +118,5 @@ export function historyOf(entries: readonly LogEntry[], works: ReadonlyMap<Place
   });
 }
 
-/** How long a run stays on the screen while the film plays, in milliseconds. */
-export const holdOf = (run: Pick<HistoryRun, 'built'>): number => (run.built.length ? 950 + 250 * Math.min(3, run.built.length - 1) : 110);
+/** How long what a run built is looked at while the film plays, in milliseconds; a run without a building passes by. */
+export const holdOf = (run: Pick<HistoryRun, 'built'>): number => (run.built.length ? 280 + 80 * Math.min(3, run.built.length - 1) : 15);

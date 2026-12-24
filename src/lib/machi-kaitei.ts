@@ -9,7 +9,7 @@ import { GLOW, INK, at, circ, land, light, lights, line, path, put, rect, words 
 
 type Empty = 'kai' | 'tsubo' | 'kane' | 'fune';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [122, 196, 'kai'], [600, 196, 'fune'], [842, 196, 'tsubo'], [1320, 196, 'kane'],
+  [122, 196, 'kai'], [600, 196, 'fune'], [842, 196, 'tsubo'],
   [122, 462, 'tsubo'], [362, 462, 'kane'], [842, 462, 'kai'], [1082, 462, 'fune'], [1320, 462, 'kai'],
 ];
 
@@ -140,6 +140,25 @@ function tako() {
   lights.push(key);
 }
 
+/** ふたごの家: 左と右で色がちがう1軒。2本のえんとつから腕が出て、屋根の上で腕ずもう。左が太い */
+function futago() {
+  at('game:kinou-no-jibun');
+  const [x, y] = [1320, 196];
+  put(rect(x - 66, y - 74, 66, 74, '#2f8a90') + rect(x, y - 74, 66, 74, '#ff7a55') + rect(x - 66, y - 10, 132, 10, '#16262b') + path(`M${x - 78} ${y - 72}l18-26h60v26Z`, '#0b5d63') + path(`M${x + 78} ${y - 72}l-18-26h-60v26Z`, '#d8432a'));
+  // えんとつと、しまの袖
+  put(rect(x - 54, y - 112, 32, 24, '#16262b', 2) + rect(x + 32, y - 108, 18, 20, '#16262b', 2));
+  put(line(`M${x - 38} ${y - 110}Q${x - 36} ${y - 142} ${x - 2} ${y - 152}`, '#fff4d6', 26) + line(`M${x + 41} ${y - 108}Q${x + 38} ${y - 136} ${x + 10} ${y - 150}`, '#fff4d6', 11));
+  put(line(`M${x - 51} ${y - 122}l26 5M${x - 45} ${y - 137}l21 14M${x - 32} ${y - 150}l12 20M${x + 35} ${y - 118}l11-2M${x + 32} ${y - 130}l9-6`, '#16262b', 5));
+  put(line(`M${x - 14} ${y - 150}L${x + 2} ${y - 154}`, '#ffb27d', 20) + circ(x + 6, y - 157, 14, '#ffb27d') + line(`M${x + 2} ${y - 163}h15M${x + 1} ${y - 156}h17M${x + 3} ${y - 149}h14`, '#8a4a2a', 2.5));
+  // 窓が2つずつ、ドアは同じ形
+  for (const d of [-56, 38]) {
+    put(rect(x + d, y - 60, 18, 20, '#31455a', 2));
+    light(x + d, y - 60, 18, 20);
+  }
+  put(rect(x - 30, y - 44, 22, 44, '#fff4d6', 3) + rect(x + 8, y - 44, 22, 44, '#fff4d6', 3) + words(x - 19, y - 24, '23', 14, '#0b5d63') + words(x + 19, y - 24, '24', 14, '#d8432a') + circ(x - 13, y - 14, 2, INK) + circ(x + 13, y - 14, 2, INK));
+  put(line(`M${x} ${y - 98}V${y}`, '#16262b', 3));
+}
+
 /** しずんだ映画館: 砂に、かたむいて立つ。看板はまだつき、映写室の光の中を、魚が通る */
 function eiga() {
   at('story:kikoeru-eiga');
@@ -212,6 +231,7 @@ export function drawKaitei() {
   for (const [x, y, what] of FREE) EMPTY[what](x, y);
   soba();
   eiga();
+  futago();
   tako();
   at();
   busStop();
