@@ -252,6 +252,7 @@ function back(to) {
   draw();
 }
 function hint() {
+  if (over) return; // the word is there already: nothing comes next
   if (mode.kind === 'free') return line.length ? finish() : say('まず、動物を1ぴき通してください');
   const word = words().at(-1);
   let path = solve(word, game.goal, game.hand.filter((a) => !line.includes(a)), game.steps - line.length);
