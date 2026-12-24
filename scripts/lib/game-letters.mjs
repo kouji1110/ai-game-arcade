@@ -37,6 +37,7 @@ export const GAME_LETTERS = [
   { slug: 'ganjitsu-ichimai', file: 'kiri', font: 'stick', weight: 400, more: 'こっち見て！シャッターもう10年2345678へアルバムを遊び方とじるタイマー走ころんだふり向く押すと、目があけいる氷指はなし歩9' },
   { slug: 'ganjitsu-ichimai', file: 'hizuke', font: 'dotgothic16', part: 'latin', weight: 400, more: "0123456789' /" },
   { slug: 'yoyaku-gomei', file: 'yado', font: 'kaisei-tokumin', weight: 800, more: '0123456789、。「」あいうえおかがきぎくぐけこさしじすずせそただちっつづてでとどなにぬのはぱびふぶへぽまみむめもゃやらりるれわをんアウェオキクゲゴサスチッツトナヒフブベマミメユヨリロン・ー中事人今会何係停先入再出分切前勝化匹口合同呂回場夜室宴寝布帳幹座弱当待思息手掌握数新方旅日明朝本来枚止毛泊消湯火用画番目票符答結聞自葉見言計話車転遊運開雪電面音頭風館駅鼻！（）？昼夕役顔色変' },
+  { slug: 'kidoku-tsukezu', file: 'futo', font: 'm-plus-1', weight: 900, more: '/0123456789:AB、。「」あいうえおかがきくけげこさしじずせただちっつてとどなにのはびふへほまみむもらるわをんイェカグザシスゼタトハバピフプミルレンー三二人会何分司唐営図土変好学室家寿嵐店待悪揚教文方族既日明時曜書村来果業次母焼父知章第結習葉西話読課議買通遊長開階青館高鳥（）／？' },
   ...mannaka(),
 ];
 /** Only the Japanese letters, marks and figures that these files really say (comments left out). */
