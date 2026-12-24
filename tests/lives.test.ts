@@ -17,7 +17,6 @@ import {
   placeVisits,
   plainLine,
   publishedPeople,
-  quietLines,
   splitMentions,
   timelineRows,
   writtenUpTo,
@@ -127,11 +126,7 @@ describe('timelineRows', () => {
       [],
     );
     expect(byDecade(rows).map((d) => d.decade)).toEqual([1910, 1930]);
-    expect(quietLines(rows[1].cells)).toEqual([
-      'この年はまだ書いていない: C（34歳）',
-      'まだ生まれていない: B（2年後）',
-      'もういない: D',
-    ]);
+    expect(rows[1].cells.map(({ cell }) => cell.kind).toSorted()).toEqual(['entry', 'gone', 'unborn', 'unwritten']);
   });
 });
 

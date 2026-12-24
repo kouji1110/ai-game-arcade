@@ -1,0 +1,189 @@
+/* TanpenBooks.astro: 1編だけ読むなら as books lying face up, each with a band of paper that says why to read it. */
+
+.tb {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 26px clamp(14px, 1.9vw, 26px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tb a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.tb-book {
+  position: relative;
+  display: block;
+  transition: transform 0.25s var(--ease);
+}
+
+.tb a:hover .tb-book {
+  transform: translateY(-6px);
+}
+
+.tb-book .life-pic {
+  border-radius: 3px;
+}
+
+/* Round the book, so a little wider than it; the folds are the two thin lines. */
+.tb-band {
+  --band: #f3efe3;
+  position: absolute;
+  right: -3px;
+  bottom: 0;
+  left: -3px;
+  display: grid;
+  align-content: center;
+  min-height: 34%;
+  padding: 10px 11px 11px;
+  box-sizing: border-box;
+  border-right: 3px solid color-mix(in srgb, var(--band) 72%, #14181a);
+  border-left: 3px solid color-mix(in srgb, var(--band) 72%, #14181a);
+  background: var(--band);
+  color: #14181a;
+}
+
+.tb-band b {
+  font-family: var(--display);
+  font-size: var(--fs-base);
+  font-weight: 800;
+  line-height: 1.45;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.tb-band small {
+  display: none;
+}
+
+.is-first .tb-band {
+  --band: var(--hi);
+}
+
+/* A tab on the band, not a line in it: the band stays low and the name on the cover free. */
+.is-first .tb-band small {
+  position: absolute;
+  bottom: 100%;
+  left: -3px;
+  display: block;
+  padding: 2px 9px 0;
+  background: var(--band);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+}
+
+/* Whoever has read a book has taken its band off. */
+.is-read .tb-band {
+  display: none;
+}
+
+.tb a > strong {
+  display: block;
+  margin-top: 11px;
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.tb-where {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.9em;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  opacity: 0.75;
+}
+
+.tb-where i {
+  font-style: normal;
+}
+
+.tb a:hover > strong {
+  text-decoration: underline;
+  text-decoration-color: var(--hi);
+  text-decoration-thickness: 4px;
+  text-underline-offset: 0.2em;
+}
+
+.tb a:focus-visible {
+  outline: 3px solid var(--hi);
+  outline-offset: 6px;
+}
+
+/* Three of them on /stories/ */
+.is-few {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.tb-door {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: 24px 56px;
+  margin: 56px 0;
+}
+
+.tb-door h2 {
+  margin: 0 0 8px;
+  font-size: var(--fs-2xl);
+}
+
+.tb-door p {
+  margin: 0 0 16px;
+  line-height: 1.8;
+}
+
+@media (max-width: 900px) {
+  .tb {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tb-door {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .tb {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 16px;
+  }
+
+  .tb-band {
+    padding: 7px 8px 8px;
+  }
+
+  .tb-band b {
+    font-size: var(--fs-sm);
+    line-height: 1.42;
+  }
+
+  html[data-text='large'] .tb-band b {
+    font-size: var(--fs-xs);
+  }
+
+  /* Three abreast on a phone are too narrow for bands: a row slides sideways. */
+  .tb.is-few {
+    display: flex;
+    margin-inline: -16px;
+    padding: 0 16px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  .tb.is-few li {
+    flex: 0 0 46%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-book {
+    transition: none;
+  }
+}

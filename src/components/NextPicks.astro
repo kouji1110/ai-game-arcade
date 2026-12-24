@@ -8,7 +8,7 @@ import { publishedUso } from '../data/uso';
 import { TRICKS, damashiePath } from '../lib/damashie/list';
 import { labArt } from '../lib/lab/art';
 import { EXPERIMENTS, labPath } from '../lib/lab/list';
-import { filmPosterPath, mysteryCoverPath, tanpenPath, usoPath } from '../lib/paths';
+import { mysteryCoverPath, tanpenPath, usoPath } from '../lib/paths';
 import { ITEMS as SPACE, zukanPath } from '../lib/zukan/items';
 import { MICRO, microPath } from '../lib/zukan/mikuro';
 import { KNOTS, knotPath } from '../lib/zukan/musubi';
@@ -100,7 +100,7 @@ items.set('zukan:uchu', volume('マニアック図鑑 宇宙', SPACE.length, '�
 items.set('zukan:umi', volume('マニアック図鑑 深海', SEA.length, '下へ読むと、深くもぐります。', seaPath(base), 'zukan/umi/kushikurage.jpg'));
 items.set('zukan:mikuro', volume('マニアック図鑑 ミクロ', MICRO.length, '下へ読むと、小さくなります。', microPath(base), 'zukan/mikuro/shio.jpg'));
 items.set('zukan:musubi', volume('マニアック図鑑 結び目', KNOTS.length, 'ページの端から端まで、1本のひも。', knotPath(base), 'zukan/musubi/awaji.webp'));
-items.set('life:tanpen', { shelf: 'いくつもの一生', title: '1編だけ読むなら', summary: 'だれも知らなくても読める、10の場面。', href: tanpenPath(base), thumb: filmPosterPath(base, 'hayaokuri') });
+items.set('life:tanpen', { shelf: 'いくつもの一生', title: '1編だけ読むなら', summary: 'だれも知らなくても読める、10の場面。', href: tanpenPath(base), thumb: joinBase(base, 'nanpun/lives-tanpen.jpg') });
 
 /** This very work, for 「さっき開いたもの」 on the home page. */
 const me = items.get(current);

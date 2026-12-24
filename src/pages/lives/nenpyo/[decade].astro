@@ -1,107 +1,28 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import LifeLine from '../../../components/LifeLine.astro';
-import { byDecade, isFuture, jstYear, lifeHues, publishedPeople, quietLines, timelineRows, type Row } from '../../../lib/lives';
-import { lifePath, lifeTimelinePath } from '../../../lib/paths';
-
-type P = CollectionEntry<'people'>;
-type C = CollectionEntry<'chapters'>;
+import LifeYears from '../../../components/LifeYears.astro';
+import { byDecade, timelineRows } from '../../../lib/lives';
 
 export const getStaticPaths = (async () => {
-  const people = publishedPeople(await getCollection('people'));
   const chapters = (await getCollection('chapters')).filter((c) => !c.data.draft);
-  const decades = byDecade(timelineRows<P, C>(people, chapters));
-  const hues = lifeHues(people);
-  return decades.map((d, i) => ({
-    params: { decade: String(d.decade) },
-    props: {
-      rows: d.rows,
-      decade: d.decade,
-      all: decades.map((x) => x.decade),
-      index: i,
-      who: new Map(people.map((p) => [p.id, { short: p.data.short, born: p.data.born, hue: hues.get(p.id) ?? 0 }])),
-    },
-  }));
+  return byDecade(timelineRows(await getCollection('people'), chapters)).map((d) => ({ params: { decade: String(d.decade) }, props: { decade: d.decade } }));
 }) satisfies GetStaticPaths;
 
 interface Props {
-  rows: Row<P, C>[];
   decade: number;
-  all: number[];
-  index: number;
-  who: Map<string, { short: string; born: number; hue: number }>;
 }
-
-const { rows, decade, all, index, who } = Astro.props;
-const base = import.meta.env.BASE_URL;
-const now = new Date();
-const firstFuture = rows.find((r) => isFuture(r.year, now));
-const prev = all[index - 1];
-const next = all[index + 1];
+const { decade } = Astro.props;
 ---
 
-<BaseLayout
-  title={`年表 ${decade}年代（いくつもの一生）`}
-  description={`${decade}年代を、何人もの一生の目で読む年表。`}
->
-  <p class="back"><a href={lifeTimelinePath(base)}>&larr; 年表</a></p>
-  <header class="tl-head">
-    <h1>年表 <span>{decade}年代</span></h1>
-    <p>同じ行が、同じ年です。書いた年だけを並べています。</p>
-  </header>
-  <nav class="tl-decades" aria-label="10年ごと">
-    {all.map((d) => (
-      <a href={lifeTimelinePath(base, undefined, d)} aria-current={d === decade ? 'page' : undefined}>{d}年代</a>
-    ))}
-  </nav>
-
-  {
-    rows.map((row) => (
-      <>
-        {firstFuture === row && <p class="tl-today">ここが今日（{jstYear(now)}年）。ここから下は、AIが考えた未来です</p>}
-        <section class="tl-row" id={`y${row.year}`} aria-labelledby={`yh${row.year}`}>
-          <h2 class="tl-year" id={`yh${row.year}`}>{row.year}</h2>
-          <div class="tl-body">
-            <ul class="tl-cells">
-              {row.cells.map(({ person, cell }) =>
-                cell.kind === 'entry' ? (
-                  <li class="hue" style={`--hue:${who.get(person.id)?.hue ?? 0}`}>
-                    <a class="tl-who" href={lifePath(base, person.id, cell.entry.age)}>
-                      {person.data.short}
-                      <b>{cell.entry.age}歳</b>
-                    </a>
-                    {cell.entry.events.map((line) => (
-                      <p class="tl-line">
-                        <LifeLine text={line} year={row.year} people={who} />
-                      </p>
-                    ))}
-                    {cell.entry.scene && (
-                      <a class="tl-scene" href={lifePath(base, person.id, cell.entry.age)}>
-                        場面「{cell.entry.scene.data.title}」
-                      </a>
-                    )}
-                  </li>
-                ) : null,
-              )}
-            </ul>
-            {quietLines(row.cells).map((line) => (
-              <p class="tl-quiet">{line}</p>
-            ))}
-          </div>
-        </section>
-      </>
-    ))
-  }
-
-  <nav class="tl-pager" aria-label="前後の10年">
-    {prev !== undefined ? <a href={lifeTimelinePath(base, undefined, prev)}>&larr; {prev}年代</a> : <span />}
-    {next !== undefined && <a href={lifeTimelinePath(base, undefined, next)}>{next}年代 &rarr;</a>}
-  </nav>
+<BaseLayout title={`年表 ${decade}年代（いくつもの一生）`} description={`${decade}年代の1年ずつを、何人もの一生の目で読む年表。`}>
+  <h1 class="sr-only">いくつもの一生の年表、{decade}年代</h1>
+  <LifeYears decade={decade} />
 </BaseLayout>
 
 <style is:global>
   @import '../../../styles/lives.css';
-  @import '../../../styles/lives-timeline.css';
+  @import '../../../styles/lives-ruler.css';
+  @import '../../../styles/lives-years.css';
 </style>

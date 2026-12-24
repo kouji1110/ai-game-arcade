@@ -153,13 +153,14 @@ const mapCard = (d, shot, say = 'ゲームも小説も絵も、この町のど�
   h1{font-size:72px;font-weight:900;line-height:1.2} .say{font-size:27px;font-weight:700;line-height:1.5}
 </style><img src="${shot}"><div class="card"><div><h1>${esc(d.title)}</h1><p class="say">${say}</p></div>${mark}</div>`;
 
-/** One of 1編だけ読むなら: the front of the book whose spine lies in the pile. */
+/** One of 1編だけ読むなら: the print of its person as the book, and its band drawn out over the whole card. */
 const bookCard = (d) => `<style>${base}
-  body{display:grid;grid-template-rows:1fr auto;padding:64px 72px 54px 150px;background:oklch(0.82 0.11 ${d.hue});color:#14151a}
-  body::before{content:"";position:absolute;inset:0 auto 0 62px;width:34px;background:oklch(0.42 0.13 ${d.hue})}
-  h1{align-self:center;font-size:${d.title.length > 7 ? 116 : 150}px;font-weight:900;line-height:1.15;letter-spacing:-.03em}
-  .say{font-size:36px;font-weight:700;line-height:1.55} .foot{display:flex;align-items:flex-end;justify-content:space-between;gap:40px} .site{flex:none}
-</style><h1>${esc(d.title)}</h1><div class="foot"><p class="say">${words(d.description)}</p>${mark}</div>`;
+  body{background:#0f1014;color:#f3efe3}
+  img{position:absolute;left:64px;top:48px;width:400px;height:534px}
+  h1{position:absolute;left:516px;right:56px;bottom:290px;font-size:${Math.min(108, Math.floor(628 / [...d.title].length))}px;font-weight:900;line-height:1.16;letter-spacing:-.03em;white-space:nowrap}
+  .site{position:absolute;left:516px;top:56px}
+  .say{position:absolute;inset:auto 0 48px;padding:26px 56px 28px 516px;min-height:196px;display:grid;align-content:center;background:#ffe500;color:#14181a;font-size:36px;font-weight:800;line-height:1.5}
+</style><img src="${d.pic}">${mark}<h1>${esc(d.title)}</h1><div class="say"><p>${words(d.description)}</p></div>`;
 
 mkdirSync(outDir, { recursive: true });
 const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
@@ -258,11 +259,11 @@ for (const path of paths) {
   } else if (path === '/lives/tanpen/') {
     const wide = await browser.newPage({ viewport: { width: 1240, height: 1200 }, colorScheme: 'light' });
     await wide.goto(site + path);
-    const shot = await wide.locator('.tp-pile').screenshot();
+    const shot = await wide.locator('.tp-shop-in .tb').screenshot();
     await wide.close();
     html = mapCard(d, `data:image/png;base64,${shot.toString('base64')}`, '人を知らなくても読める、短い話を10編');
   } else if (path.startsWith('/lives/tanpen/')) {
-    html = bookCard(d);
+    html = bookCard({ ...d, pic: jpg(`lives/${path.split('/').at(-2).replace(/-\d+$/, '')}.jpg`) });
   } else if (path === '/machi/bus/') {
     const wide = await browser.newPage({ viewport: { width: 1248, height: 1000 }, colorScheme: 'light' });
     // The shopping street at noon, with the bus standing in front of it.
