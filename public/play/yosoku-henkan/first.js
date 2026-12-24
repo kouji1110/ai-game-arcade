@@ -45,7 +45,7 @@ function firstReply(o) {
     if (!v.on || !v.R.req) return null;
     const t = v.words.join('');
     const first = left('word');
-    if (left('del') && v.words.length && leaky(v.R, t)) return { k: 'del', msg: '知らない言葉は、消せる', sr: '前の持ち主の言葉が入りました。「1つ消す」ボタンで消せます。', at: '#del' };
+    if (left('del') && v.words.length && leaky(v.R, t)) return { k: 'del', msg: '前の持ち主の言葉は、消せる', sr: '前の持ち主の言葉が入りました。「1つ消す」ボタンで消せます。', at: '#del' };
     if (first && v.words.length && fits(v.R, t)) return { msg: 'これで伝わる', sr: 'これで伝わります。送信ボタンで送ります。', at: '#send' };
     const next = way(v.R, v.words)[0];
     const here = (v.page ? v.list : v.list.slice(0, 3)).indexOf(next);

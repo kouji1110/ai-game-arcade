@@ -147,16 +147,14 @@
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
 
 /* ---------- 横に広いとき: 左に図、右に乗りかえ ---------- */
-#app.wide[data-screen='play'] #play { max-width: 1000px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: 'bar bar' 'left tr' 'actions tr'; column-gap: 16px; padding: 0 16px 10px; }
+#app.wide[data-screen='play'] #play { max-width: var(--sheet-w, 1000px); display: grid; grid-template-columns: minmax(0, var(--share, 1.9fr)) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; grid-template-areas: 'bar bar' 'dia lines' 'dia tr' 'dia actions'; column-gap: 16px; padding: 0 16px 10px; }
 #app.wide .bar { grid-area: bar; }
-#app.wide .left { grid-area: left; }
 #app.wide .actions { grid-area: actions; }
-#app.wide .tr-wrap { grid-area: tr; margin-top: 0; }
-#app.wide.short[data-screen='play'] #play { grid-template-rows: auto auto minmax(0, 1fr) auto; grid-template-areas: 'bar bar' 'dia lines' 'dia tr' 'dia actions'; }
-#app.wide.short .left { display: contents; }
-#app.wide.short .dia { grid-area: dia; align-self: start; }
-#app.wide.short .lines { grid-area: lines; }
-#app.wide.short .tr-wrap { margin-top: 6px; }
+#app.wide .tr-wrap { grid-area: tr; }
+#app.wide .left { display: contents; }
+#app.wide .dia { grid-area: dia; align-self: start; }
+#app.wide .lines { grid-area: lines; }
+#app.wide .tr-wrap { margin-top: 6px; }
 #app.wide .toast { left: 28%; }
 /* できあがりの紙が出ているあいだは、下のボタンをしまう */
 #app:has(.sheet.clear:not([hidden])) .actions { visibility: hidden; }

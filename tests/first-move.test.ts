@@ -53,7 +53,7 @@ describe('夜更けのおでん: はじめての夜', () => {
 
 describe('予測変換しか使えない: さいしょの1通', () => {
   const html = read('yosoku-henkan/index.html');
-  const data = html.slice(html.indexOf('const START = '), html.indexOf('const FINAL_A'));
+  const data = read('yosoku-henkan/words.js') + html.slice(html.indexOf('const ROUNDS_A'), html.indexOf('const FINAL_A'));
   const { START, NEXT, LEAKS, ROUNDS_A, MAXW, arrange } = new Function(`${data}; return { START, NEXT, LEAKS, ROUNDS_A, MAXW, arrange };`)();
   const firstReply = new Function('document', `${read('yosoku-henkan/first.js')}; return firstReply;`)(documentStub);
 
@@ -88,8 +88,7 @@ describe('予測変換しか使えない: さいしょの1通', () => {
 });
 
 describe('予測変換しか使えない: 候補の順', () => {
-  const html = read('yosoku-henkan/index.html');
-  const { START, NEXT, MAXW, arrange } = new Function(`${html.slice(html.indexOf('const START = '), html.indexOf('const ROUNDS_A'))}; return { START, NEXT, MAXW, arrange };`)();
+  const { START, NEXT, MAXW, arrange } = new Function(`${read('yosoku-henkan/words.js')}; return { START, NEXT, MAXW, arrange };`)();
 
   it('puts what was chosen before in front, and what this sentence has said already at the end', () => {
     expect(arrange(NEXT['ごめん'], { 明日は: 2 }, ['ごめん'])[0]).toBe('明日は');
@@ -108,6 +107,55 @@ describe('予測変換しか使えない: 候補の順', () => {
         if (words.includes(list[0]) && !/^[。！？…、]$/.test(list[0])) expect(list.every((w) => words.includes(w)), words.join('')).toBe(true);
         words.push(list[0]);
       }
+    }
+  });
+});
+
+describe('予測変換しか使えない: ずれた返事', () => {
+  const html = read('yosoku-henkan/index.html');
+  const cut = (a: string, b: string) => html.slice(html.indexOf(a), html.indexOf(b));
+  const { START, NEXT, ODD, ROUNDS, judge } = new Function(`${read('yosoku-henkan/words.js')}${cut('const ROUNDS_A', 'let ROUNDS = ')}${cut('function judge', 'function endingFor(')}; return { START, NEXT, ODD, ROUNDS: [...ROUNDS_A, ...ROUNDS_B], judge };`)();
+  const words = [...START, ...Object.values(NEXT).flat()] as string[];
+
+  it('everybody has a word of their own for what does not fit, about something that can really be typed', () => {
+    expect(Object.keys(ODD).sort()).toEqual(ROUNDS.map((r: any) => r.who).sort());
+    for (const [who, list] of Object.entries(ODD) as [string, string[][]][])
+      for (const [k] of list) expect(words.some((w) => w.includes(k)), `${who}: ${k}`).toBe(true);
+  });
+  it('a cat that has eaten is not an answer to mother, and going to hospital is one to the shop', () => {
+    const [, mother, , shop] = ROUNDS;
+    expect(judge(mother, 'こむぎがごはん食べた').kind).toBe('bad');
+    expect(judge(mother, 'もう食べたこむぎも食べた').kind).toBe('leak');
+    expect(judge(shop, '明日は病院に行く。').kind).toBe('leak');
+    expect(judge(shop, 'おばあちゃんに会いたい').reply).toContain('おばあちゃん');
+  });
+});
+
+describe('予測変換しか使えない: 売ったあと', () => {
+  const { START, NEXT, arrange, soldPhone, SOLD_MAIL } = new Function(`${read('yosoku-henkan/words.js')}${read('yosoku-henkan/sold.js')}; return { START, NEXT, arrange, soldPhone, SOLD_MAIL };`)();
+  const learn = (...lines: string[][]) => {
+    const weight: Record<string, Record<string, number>> = {};
+    for (const words of lines) words.forEach((w, i) => ((weight[words[i - 1] ?? '^'] ??= {})[w] = (weight[words[i - 1] ?? '^'][w] ?? 0) + 1));
+    return weight;
+  };
+
+  it('answers with the words the player taught, and says which they are', () => {
+    const before = soldPhone({ START, NEXT, arrange }, {});
+    const after = soldPhone({ START, NEXT, arrange }, learn(['いま', '駅', 'に着いた', '。'], ['ごめん', '明日は', '行けない', '。']));
+    const boss = (x: typeof before) => x.all.find((m: any) => m.start === '明日は');
+    expect(boss(before).text).toBe('明日は病院に行く。');
+    expect(before.all.every((m: any) => m.mine === 0)).toBe(true);
+    expect(boss(after).text).toBe('明日は行けない。');
+    expect(boss(after).steps.filter((s: any) => s.mine).map((s: any) => s.w)).toEqual(['行けない', '。']);
+    expect(after.three[0].turned).toBeGreaterThanOrEqual(after.three[2].turned);
+    expect(after.habit).toMatchObject({ p: 'いま', w: '駅' });
+  });
+
+  it('starts every mail with a word that is on the keyboard, and always has an answer', () => {
+    for (const m of SOLD_MAIL) {
+      expect(START).toContain(m.start);
+      expect(m.reply.at(-1)[0], m.who).toBeNull();
+      for (const [k] of m.reply.slice(0, -1)) expect([...START, ...Object.values(NEXT).flat()].some((w) => (w as string).includes(k) || k.includes(w as string)), `${m.who}: ${k}`).toBe(true);
     }
   });
 });

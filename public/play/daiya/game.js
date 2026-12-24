@@ -765,15 +765,21 @@
     app.classList.toggle('short', short);
     if (!cur) return;
     const p = cur.puzzle;
-    const colW = wide ? ((Math.min(W, 1000) - 48) * 1.15) / 2.15 : Math.min(W, 560) - 24;
     const rows = p.lines.length >= 4 ? Math.ceil(p.lines.length / 2) : p.lines.length;
     const linesH = rows * 50;
-    const scale = (colW - 8) / VW;
-    const byHeight = short ? H - 48 - 24 : wide ? H - 48 - 70 - linesH - 20 : H - 48 - 66 - linesH - 20 - 190;
-    const dh = Math.max(170, Math.floor(Math.min(byHeight, wide ? 700 : 520)));
-    // 縦に余裕があるときは、駅のあいだを広げて見やすくする
     const n = p.stations.length;
-    RH = Math.max(42, Math.min(game && game.mode === 'tutorial' ? 128 : 80, (dh / scale - TOP - 32) / (n - 1)));
+    const byHeight = short ? H - 48 - 24 : wide ? H - 48 - 40 : H - 48 - 66 - linesH - 20 - 190;
+    // 横に広い窓では、図が左いっぱい、線と乗りかえは右の列。右の列は、発車の時刻が切れない 370 より細くしない
+    const fits = (byHeight / (TOP + 32 + 50 * (n - 1))) * VW + 8;
+    const sheetW = wide ? Math.round(Math.min(W, 1400, Math.max(1200, fits * 1.53 + 48))) : 0;
+    const share = short ? 1.15 : Math.max(1.15, Math.min(1.9, (sheetW - 48) / 370 - 1));
+    const colW = wide ? ((sheetW - 48) * share) / (share + 1) : Math.min(W, 560) - 24;
+    document.documentElement.style.setProperty('--sheet-w', sheetW + 'px');
+    document.documentElement.style.setProperty('--share', share.toFixed(3) + 'fr');
+    const scale = (colW - 8) / VW;
+    const dh = Math.max(170, Math.floor(Math.min(byHeight, wide ? 900 : 520)));
+    // 縦に余裕があるときは、駅のあいだを広げて見やすくする
+    RH = Math.max(42, Math.min(wide && !short ? 170 : game && game.mode === 'tutorial' ? 128 : 80, (dh / scale - TOP - 32) / (n - 1)));
     document.documentElement.style.setProperty('--dh', Math.min(Math.round(vbH(n) * scale), short ? dh : 9999) + 'px');
     if (cur) update(true);
   }

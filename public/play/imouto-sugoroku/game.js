@@ -1,7 +1,8 @@
 import { PEOPLE, WANT, cardWord, dayNo, granted, run, wins } from './logic.js';
 import { CARD, HUE, die, piece, pieceSvg, sign } from './draw.js';
-import { AFTER, CRY, SAD } from './words.js';
+import { AFTER, AFTER_MORE, CRY, SAD } from './words.js';
 import { STAGES } from './stages.js';
+import { MORE } from './more.js';
 import { DAYS } from './days.js';
 import { NEXT_YEAR } from './next-year.js';
 import { hush, sfx, sound } from './sound.js';
@@ -34,7 +35,7 @@ const count = (v) => (Number.isInteger(v) && v > 0 ? Math.min(v, 999) : 0);
 /** won: 局ごとに、何回めにふって勝ったか（0 はまだ） */
 const save = (() => {
   const d = read(`${SLUG}:save`) ?? {};
-  return { won: STAGES.map((_, i) => count(d.won?.[i])), day: d.day?.date ? { date: String(d.day.date), won: count(d.day.won), rolls: count(d.day.rolls) } : null, told: d.told === true, looked: d.looked === true, year: d.year === true };
+  return { won: STAGES.map((_, i) => count(d.won?.[i])), more: MORE.map((_, i) => count(d.more?.[i])), day: d.day?.date ? { date: String(d.day.date), won: count(d.day.won), rolls: count(d.day.rolls) } : null, told: d.told === true, looked: d.looked === true, year: d.year === true };
 })();
 sound.on = read(`${SLUG}:muted`) !== true;
 const done = () => save.won.filter(Boolean).length;
@@ -108,7 +109,7 @@ function paper() {
   board.innerHTML = `<svg><path d="${line(geo.at)}" fill="none" stroke="#20310f" stroke-width="${geo.s * 0.1}" stroke-linejoin="round" stroke-linecap="round" opacity=".28"/></svg>${squares.join('')}<svg id="trail"></svg>${q.who.map((w, i) => `<div class="token" data-i="${i}">${piece(w)}</div>`).join('')}`;
 }
 
-/** 見ている人が、いまの紙で、どこに止まるか。数字は、何回めのサイコロか */
+/** 見ている人が、いまの紙で、どこに止まるか。数字は、何回めの番か（休んだ分も数えるので、人どうしでくらべられる） */
 function trail() {
   const el = $('trail');
   if (!el || phase !== 'set') return el && (el.innerHTML = '');
@@ -116,7 +117,6 @@ function trail() {
   const r = run(q, putNow());
   const s = geo.s;
   let out = '';
-  let nth = 0;
   const seen = {};
   const arc = (a, b, bend, dash) => {
     const [p, t] = [geo.at[a], geo.at[b]];
@@ -130,9 +130,12 @@ function trail() {
     for (const st of l.steps) {
       // 先頭とかわられて、動かされた分も
       if (st.by === 'x' && st.other === who && l.i !== who) arc(st.to, st.from, 0.3, true);
+      // 「みんな、ここへ」で、呼ばれた分も
+      const came = st.came?.find(([j]) => j === who);
+      if (came) arc(came[1], st.to, 0.3, true);
       if (l.i !== who) continue;
       if (st.from !== st.to) arc(st.from, st.to, st.by === 'roll' ? -0.32 : 0.35, st.by !== 'roll');
-      if (st.by === 'roll') badges.push([st.to, ++nth]);
+      if (st.by === 'roll') badges.push([st.to, l.round]);
     }
   }
   for (const [k, n] of badges) {
@@ -255,6 +258,8 @@ function grab(i) {
   held = i;
   if (i >= 0) sfx.peel();
   tray();
+  if (q.cards[i] === 'w') tip('まだあがっていない全員が、来る');
+  if (q.cards[i] === 'x') tip('いちばん前の人と、入れかわる');
 }
 function stick(i, s) {
   if (s < 1 || s >= q.n || q.fixed?.[s]) return false;
@@ -432,10 +437,17 @@ async function roll() {
       void el?.offsetWidth;
       el?.classList.add('hit');
       const k = st.by[0];
-      say(l.i, k === 'x' && st.other < 0 ? 'もう先頭' : CRY[w][k]);
+      say(l.i, k === 'x' && st.other < 0 ? 'もう先頭' : k === 'w' && !st.came.length ? 'もう、いるよ' : CRY[w][k]);
       sfx.card(k);
       await wait(430);
       if (me !== trip) return;
+      if (st.came?.length) {
+        const a = st.came.map(([j, was]) => stand(j, was));
+        st.came.forEach(([j]) => (spot[j] = st.to));
+        await Promise.all(st.came.map(([j], n) => slide(j, a[n], stand(j), 520, 0.6)));
+        if (me !== trip) return;
+        settle();
+      }
       if (st.from !== st.to) {
         const a = stand(l.i);
         spot[l.i] = st.to;
@@ -477,6 +489,10 @@ function finish(r) {
       const old = save.won[mode.i];
       if (!old || rolls < old) save.won[mode.i] = rolls;
       more = AFTER[mode.i];
+    } else if (mode.kind === 'more') {
+      const old = save.more[mode.i];
+      if (!old || rolls < old) save.more[mode.i] = rolls;
+      more = AFTER_MORE[mode.i];
     } else if (mode.kind === 'daily') {
       if (!save.day.won) save.day.won = save.day.rolls;
       daily();
@@ -515,8 +531,9 @@ function finish(r) {
     again.textContent = mode.kind === 'year' ? 'もう一度見る' : '貼りなおす';
     again.onclick = mode.kind === 'year' ? () => start(mode) : () => edit();
     const last = mode.kind === 'stage' && mode.i === STAGES.length - 1;
-    on.textContent = mode.kind !== 'stage' ? 'はじめの画面へ' : last ? '1年たつ' : 'つぎの紙';
-    on.onclick = () => (mode.kind !== 'stage' ? title() : last ? start({ kind: 'year' }) : start({ kind: 'stage', i: mode.i + 1 }));
+    const on2 = mode.kind === 'more' && mode.i < MORE.length - 1;
+    on.textContent = on2 ? 'つぎの紙' : mode.kind !== 'stage' ? 'はじめの画面へ' : last ? '1年たつ' : 'つぎの紙';
+    on.onclick = () => (on2 ? start({ kind: 'more', i: mode.i + 1 }) : mode.kind !== 'stage' ? title() : last ? start({ kind: 'year' }) : start({ kind: 'stage', i: mode.i + 1 }));
   }
   $('end').hidden = false;
   $('live').textContent = `${head}。${more}`;
@@ -550,7 +567,7 @@ function daily() {
 /** 送る絵: 着いた順に並んだ、こまたち。貼った場所は、かかない */
 async function tell(r, head) {
   const day = today();
-  const name = mode.kind === 'daily' ? `今日のすごろく ${Number(day.slice(5, 7))}/${Number(day.slice(8))}` : mode.kind === 'year' ? '1年後のすごろく' : `${mode.i + 1}枚めの紙`;
+  const name = mode.kind === 'daily' ? `今日のすごろく ${Number(day.slice(5, 7))}/${Number(day.slice(8))}` : mode.kind === 'year' ? '1年後のすごろく' : mode.kind === 'more' ? `「ごはんだよ」の${mode.i + 1}枚め` : `${mode.i + 1}枚めの紙`;
   const times = mode.kind === 'year' ? '' : `${mode.kind === 'daily' ? save.day.won : rolls}回めで`;
   let image;
   try {
@@ -668,7 +685,7 @@ function start(m) {
   mode = m;
   sfx.wake();
   const n = dayNo(today());
-  q = m.kind === 'stage' ? STAGES[m.i] : m.kind === 'daily' ? DAYS[((n % DAYS.length) + DAYS.length) % DAYS.length] : NEXT_YEAR;
+  q = m.kind === 'stage' ? STAGES[m.i] : m.kind === 'more' ? MORE[m.i] : m.kind === 'daily' ? DAYS[((n % DAYS.length) + DAYS.length) % DAYS.length] : NEXT_YEAR;
   if (m.kind === 'daily' && save.day?.date !== today()) save.day = { date: today(), won: 0, rolls: 0 };
   where = q.cards.map(() => 0);
   who = 0;
@@ -681,7 +698,7 @@ function start(m) {
   app.dataset.screen = 'play';
   $('sheet').hidden = $('end').hidden = true;
   $('tray').hidden = $('tools').hidden = false;
-  $('where').textContent = m.kind === 'stage' ? `${m.i + 1}枚めの紙` : m.kind === 'daily' ? '今日のすごろく' : '1年後';
+  $('where').textContent = m.kind === 'stage' ? `${m.i + 1}枚めの紙` : m.kind === 'more' ? `ごはんだよ ${m.i + 1}` : m.kind === 'daily' ? '今日のすごろく' : '1年後';
   people();
   fit();
   tray();
@@ -718,15 +735,16 @@ $('go').onclick = () => start({ kind: 'stage', i: next() });
 $('goDaily').onclick = () => start({ kind: 'daily' });
 $('goList').onclick = () => {
   open(
-    `<h2 id="cardTitle">どの紙にする？</h2><div class="picks">${STAGES.map((_, i) => `<button data-i="${i}" ${i && !save.won[i - 1] && !save.won[i] ? 'disabled' : ''}>${i + 1}<small>${save.won[i] ? `${save.won[i]}回め` : i && !save.won[i - 1] ? 'まだ' : 'これから'}</small></button>`).join('')}${save.year ? '<button data-year>1年後</button>' : ''}</div><button class="btn" data-close>とじる</button>`,
+    `<h2 id="cardTitle">どの紙にする？</h2><div class="picks">${STAGES.map((_, i) => `<button data-i="${i}" ${i && !save.won[i - 1] && !save.won[i] ? 'disabled' : ''}>${i + 1}<small>${save.won[i] ? `${save.won[i]}回め` : i && !save.won[i - 1] ? 'まだ' : 'これから'}</small></button>`).join('')}${save.year ? '<button data-year>1年後</button>' : ''}</div><h3>ごはんだよ</h3><div class="picks">${MORE.map((_, i) => { const open = i ? save.more[i - 1] || save.more[i] : save.won[2]; return `<button data-m="${i}" ${open ? '' : 'disabled'}>${i + 1}<small>${save.more[i] ? `${save.more[i]}回め` : open ? 'これから' : i ? 'まだ' : '3のあと'}</small></button>`; }).join('')}</div><button class="btn" data-close>とじる</button>`,
   );
   $('card').querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => start({ kind: 'stage', i: Number(b.dataset.i) })));
+  $('card').querySelectorAll('[data-m]').forEach((b) => (b.onclick = () => start({ kind: 'more', i: Number(b.dataset.m) })));
   const y = $('card').querySelector('[data-year]');
   if (y) y.onclick = () => start({ kind: 'year' });
 };
 $('goHelp').onclick = () =>
   open(
-    '<h2 id="cardTitle">遊び方</h2><ul><li>カードをぜんぶマスに貼って、「ふってみる」。妹が1番で、みんなの「」もかない、全員があがれば勝ち。</li><li>人を押すと、その人の止まるマスが見えます。数字は、何回めのサイコロか。</li><li>ふる順番は、上の人から。「1回休み」では、サイコロの目はへりません。あがりは、ぴったりでなくてもいい。</li><li>カードで動いた先にカードがあれば、それもはたらきます。「先頭とかわる」は、いちばん前の人と入れかわるだけ。同じマスに2人いれば、上に名前のある人と。</li><li>「ビリからの、1番」は、みんなが1回ずつふり終えたとき、いちどでもいちばんうしろにいればいい。</li><li>貼ったカードは、押すとはがれます。引けば、よそへ動かせます。</li><li>「部長に聞く」と、1枚貼ってくれます。1回ふったのと同じに数えます。</li></ul><button class="btn" data-close>とじる</button>',
+    '<h2 id="cardTitle">遊び方</h2><ul><li>カードをぜんぶマスに貼って、「ふってみる」。妹が1番で、みんなの望みもかなって、全員があがれば勝ち。</li><li>人を押すと、その人の止まるマスが見えます。数字は、何回めの番か。休むと、1つとびます。</li><li>ふる順番は、上の人から。「1回休み」では、サイコロの目はへりません。あがりは、ぴったりでなくてもいい。</li><li>カードで動いた先にカードがあれば、それもはたらきます。「先頭とかわる」は、いちばん前の人と入れかわるだけ。同じマスに2人いれば、上に名前のある人と。</li><li>「みんな、ここへ」は、まだあがっていない全員が、そのマスへ来ます。前にいた人は、もどされます。</li><li>「ビリからの、1番」は、みんなが1回ずつふり終えたとき、いちどでもいちばんうしろにいればいい。</li><li>貼ったカードは、押すとはがれます。引けば、よそへ動かせます。</li><li>「部長に聞く」と、1枚貼ってくれます。1回ふったのと同じに数えます。</li></ul><button class="btn" data-close>とじる</button>',
   );
 $('home').onclick = title;
 $('roll').onclick = roll;

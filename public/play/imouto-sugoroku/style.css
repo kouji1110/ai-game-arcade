@@ -228,7 +228,7 @@ button {
   font-style: normal;
   font-size: calc(var(--s) * 0.3);
   font-weight: 700;
-  opacity: 0.4;
+  opacity: 0.62;
 }
 .start,
 .goal {
@@ -293,11 +293,13 @@ button {
 .paste span {
   font-size: calc(var(--c, 62px) * 0.232);
 }
-.paste[data-k='x'] span {
+.paste[data-k='x'] span,
+.paste[data-k='w'] span {
   font-size: calc(var(--c, 62px) * 0.21);
   text-align: center;
 }
-.paste[data-k='x'] svg {
+.paste[data-k='x'] svg,
+.paste[data-k='w'] svg {
   width: calc(var(--c, 62px) * 0.4);
   height: calc(var(--c, 62px) * 0.4);
 }
@@ -494,6 +496,10 @@ button {
   width: 100%;
   background: var(--ink);
   color: #fff;
+}
+#card h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
 }
 .picks {
   display: grid;

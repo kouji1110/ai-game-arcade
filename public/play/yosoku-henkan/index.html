@@ -103,6 +103,22 @@
   @keyframes yubi { 0%, 45%, 100% { transform: translateY(8px); } 62%, 80% { transform: none; } }
   @media (prefers-reduced-motion: reduce) { #yubi { animation: none; } }
 
+  /* 売ったあとの画面: 先頭の言葉だけが押される。黄色は、遊んだ人が覚えさせた言葉 */
+  .mine { background: #ffe14d; padding: 1px 0; }
+  .chip.hit { background: #22211f; color: #f4f1ea; }
+  .chip.hit.mine { background: #ffe14d; color: #22211f; }
+  .sold #bar .chip { color: #22211f; opacity: 1; }
+  .sold #bar .chip.hit:not(.mine) { color: #f4f1ea; }
+  .sold #kbdnote { display: none; }
+  #answers { flex: none; min-height: var(--kh); box-sizing: border-box; padding: 10px 14px; display: flex; flex-direction: column; justify-content: center; gap: 8px; background: #d3d0c7; }
+  /* こんどは新しいスマホ。割れたキーボードは出てこない */
+  .asked :is(#compose, #bar, #kbd) { display: none; }
+  .after :is(#compose, #bar, #kbd > *) { visibility: hidden; }
+  #answers[hidden] { display: none; }
+  #answers button { min-height: 46px; border-radius: 23px; background: #22211f; color: #f4f1ea; font-size: 16px; font-weight: 700; }
+  .card .quote.from { border-left-color: #22211f; }
+  .card .quote small { display: block; font-size: 13px; line-height: 20px; color: #6b665d; }
+
   /* cards */
   #dim { background: rgba(29,28,26,.6); display: flex; align-items: center; justify-content: center; z-index: 40; }
   .card { width: min(420px, calc(100% - 24px)); max-height: calc(100% - 24px); display: flex; flex-direction: column; background: #f4f1ea; border-radius: 6px; overflow: hidden; }
@@ -129,10 +145,13 @@
     .big { font-size: 32px; line-height: 36px; }
     .cfoot { display: flex; gap: 8px; padding: 8px 14px 10px; }
     .card .btn.sub { margin-top: 0; }
+    .card .btn { width: auto; flex: 1 1 auto; padding: 0 6px; font-size: 14px; white-space: nowrap; }
     #cmore { flex: none; margin: 0; }
   }
   @media (max-width: 365px) { #tbar .tchip { font-size: 14px; } #tbar #tmore, #tbar #tdel { width: 40px; } }
   @media (hover: none) { .chip i { display: none; } }
+  /* 広い窓では、スマホのまわりもポスターの色 */
+  @media (min-width: 700px) { html, body { background: #ff6f5c; } }
 :root { --world: #ff6f61; --world-ink: #0f1014; --world-soft: #ffc4bd; }
 </style>
 <link rel="stylesheet" href="poster.css" />
@@ -144,7 +163,7 @@
 <div id="stage">
   <div class="layer" id="chat">
     <div id="head"><span class="back" aria-hidden="true">‹</span><span class="who" id="who"></span><span class="n" id="cnt"></span></div>
-    <div id="goal"><b>伝えたいこと</b><span id="goaltext"></span></div>
+    <div id="goal"><b id="goalhead">伝えたいこと</b><span id="goaltext"></span></div>
     <div id="msgs" aria-live="polite"></div>
     <div id="compose">
       <div id="field" aria-live="polite"></div>
@@ -173,6 +192,7 @@
     <div id="rest" role="group" aria-label="ほかの候補" hidden></div>
     <p id="lead" aria-hidden="true" hidden></p>
     <svg id="yubi" viewBox="0 0 26 33" aria-hidden="true" hidden><path d="M6 21V4.2a3 3 0 0 1 6 0V13h7a5 5 0 0 1 5 5v4.5A8.5 8.5 0 0 1 15.5 31h-3A8.5 8.5 0 0 1 4 24.5L1.3 19.5a2.4 2.4 0 0 1 4.1-2.5z"/></svg>
+    <div id="answers" hidden></div>
     <div id="nextwrap" class="hide"><button id="next" type="button">次へ</button></div>
   </div>
 
@@ -222,106 +242,13 @@
     </div>
   </div>
 </div>
+<script src="words.js"></script>
 <script src="first.js"></script>
+<script src="sold.js"></script>
 <script>
 'use strict';
 const SLUG = 'yosoku-henkan';
 const $ = (id) => document.getElementById(id);
-
-// ---- the previous owner's predictive text: word -> next words, most used first ----
-const START = ['ごめん', 'いま', 'こむぎが', 'もう', '明日は', 'ありがとう', 'あの日', 'おばあちゃん', '大丈夫'];
-const NEXT = {
-  'ごめん': ['ね', 'ほんとに', '寝てた', '明日は', '少し', 'いま'],
-  'ね': ['。', '！', 'こむぎが'],
-  'ほんとに': ['ごめん', 'ありがとう', '好きでした', '大丈夫', '行けない'],
-  '寝てた': ['。', '！', 'こむぎと'],
-  'こむぎと': ['寝てた', '病院に', 'パン屋'],
-  '少し': ['遅れる', 'だけ', '寝る', '泣いた'],
-  'だけ': ['遅れる', '。', '寝る'],
-  '遅れる': ['。', 'かも', '！', 'ごめん'],
-  'かも': ['。', '！', 'しれない'],
-  'しれない': ['。', '！'],
-  'いま': ['こむぎが', '起きた', '駅', '家', '帰った', '病院に'],
-  'こむぎが': ['寝てる', 'ごはん', '吐いた', 'おばあちゃんの'],
-  '寝てる': ['。', '！', 'から'],
-  'から': ['行けない', 'あとで', '。'],
-  'あとで': ['連絡する', '。', 'ね'],
-  '連絡する': ['。', 'ね', '！'],
-  'ごはん': ['食べた', '。', 'まだ'],
-  '吐いた': ['。', '！'],
-  'おばあちゃんの': ['家', 'ごはん', '声が'],
-  '声が': ['聞きたい', '。'],
-  '聞きたい': ['。', 'な', '！'],
-  '起きた': ['。', '！', 'ばっかり'],
-  '駅': ['で泣いた', 'まで来て', 'に着いた', 'の前の'],
-  'で泣いた': ['。', '！', 'こと'],
-  'こと': ['ある', '。', 'ない'],
-  'ある': ['。', '？', '！'],
-  'まで来て': ['。', 'ほしい', '！'],
-  'ほしい': ['。', '！'],
-  'の前の': ['パン屋', '改札'],
-  'パン屋': ['やめた', '。', 'に行く'],
-  'やめた': ['。', '！', 'けど'],
-  'に行く': ['。', 'ね', 'から'],
-  '改札': ['にいる', '。'],
-  'にいる': ['。', 'よ', '！'],
-  'に着いた': ['。', 'よ', '！', 'ばっかり'],
-  'よ': ['。', '！', 'こむぎが'],
-  'ばっかり': ['。', '！'],
-  '家': ['にいる', 'に帰る', 'の鍵'],
-  'に帰る': ['。', 'ね', 'かも'],
-  'の鍵': ['ない', '。'],
-  'ない': ['。', '！', 'かも'],
-  '帰った': ['。', 'よ', '！', 'ばっかり'],
-  'もう': ['寝る', '大丈夫', '食べた', '行けない', '言えない', '少し'],
-  '食べた': ['。', 'こむぎも', 'よ', '！'],
-  'こむぎも': ['食べた', '元気', '寝てる'],
-  '寝る': ['。', 'ね', '！'],
-  '大丈夫': ['じゃない', '。', 'だよ', '！'],
-  'だよ': ['。', '！'],
-  'じゃない': ['。', 'かも'],
-  '行けない': ['。', 'かも', 'ごめん', '！'],
-  '言えない': ['けど', '。', 'かも'],
-  'けど': ['好きでした', 'ありがとう', 'ごめん', '大丈夫'],
-  '明日は': ['病院に', '行けない', '休み', '行ける', 'パン屋'],
-  '行ける': ['。', 'よ', '！', 'かも'],
-  '休み': ['。', 'だから', 'だよ', '！'],
-  'だから': ['おばあちゃんの', '寝る', '行ける'],
-  'ありがとう': ['おばあちゃん', '。', '！', 'こむぎ', 'ね'],
-  'おばあちゃん': ['元気？', 'に会いたい', '、'],
-  '元気？': ['わたしは', 'こむぎが', '。'],
-  'わたしは': ['元気', '大丈夫', 'まだ'],
-  'まだ': ['言えない', '食べてない', '起きてる', '駅'],
-  '食べてない': ['。', '！', 'けど'],
-  '起きてる': ['。', '？', 'よ'],
-  '元気': ['。', 'だよ', '！', 'です'],
-  'です': ['。'],
-  'に会いたい': ['。', 'な', '！'],
-  'な': ['。', '！'],
-  'こむぎ': ['ごはんだよ', '。', '！'],
-  'ごはんだよ': ['。', '！'],
-  'あの日': ['は', '言えなかった', '駅で'],
-  'は': ['ごめん', 'ありがとう', '楽しかった'],
-  '言えなかった': ['けど', 'こと', '。'],
-  '駅で': ['待ってた', '泣いた'],
-  '待ってた': ['。', 'けど', '！'],
-  '泣いた': ['。', 'けど', '！'],
-  '楽しかった': ['。', 'ね', '！', 'けど'],
-  '好きでした': ['。', '！', '…'],
-  '病院に': ['行く', 'いる', '行ってきた'],
-  '行く': ['。', 'から', 'ね'],
-  'いる': ['。', 'から', 'よ'],
-  '行ってきた': ['。', 'よ', 'こむぎと'],
-  '？': START, '。': START, '！': START, '…': START, '、': START,
-};
-// words that only make sense to the previous owner
-const LEAKS = ['こむぎ', 'おばあちゃん', '泣いた', '好きでした', '病院', 'パン屋', '吐いた', 'あの日', '言えない', '言えなかった', '待ってた'];
-const MAXW = 12;
-/** 候補の順。よく選んだ言葉ほど前に、いまの文でもう使った言葉は、うしろに（同じ所をぐるぐる回らないように） */
-function arrange(base, learned, used) {
-  const again = (x) => used.includes(x) && !/^[。！？…、]$/.test(x);
-  return base.map((x, i) => ({ x, s: (base.length - i) + (learned[x] || 0) * 2.5 - (again(x) ? 1000 : 0) })).sort((a, b) => b.s - a.s).map((o) => o.x);
-}
 
 const ROUNDS_A = [
   { who: 'リョウ', msg: ['いまどこ？', 'もう店の前にいる'], goal: '駅に着いたと伝える',
@@ -340,7 +267,7 @@ const ROUNDS_A = [
     leak: { 'こむぎ': 'いいよ〜。てか、こむぎって誰！？', '泣いた': '遅れるのはいいけど、泣いたって何、どうした', default: 'いいよ〜。前半どうした？' },
     bad: 'え、来るの？来ないの？' },
   { who: 'バイト 店長', msg: ['明日、急で悪いんだけどシフト入れる？', '17時から'], goal: '明日は行けないと断る',
-    req: [['行けない']], contra: ['行ける'],
+    req: [['行けない', '明日は病院に']], contra: ['行ける'],
     good: '了解です。ほかの人に聞いてみます',
     leak: { '病院': '了解です。病院、お大事にね', 'こむぎ': '了解です。……こむぎさんって新人さん？', default: '了解です。ほかの人に聞いてみます。……前半のは誤送信かな？' },
     bad: 'えーと、入れるってこと？　入れないってこと？' },
@@ -350,6 +277,19 @@ const ROUNDS_A = [
     leak: { '泣いた': '大丈夫って言いながら泣いたって書いてあるけど。電話しようか？', '好きでした': '……好きでした？　誰に？　ちょっと、あとで電話して', 'こむぎ': 'こむぎ？　なにそれ。でも元気ならいいや', default: '大丈夫ならいいけど。後半、ちょっと気になる' },
     bad: 'ほんとに？　なんか変だよ。あとで電話するね' },
 ];
+/** ずれた返事を受けとった人の、ひとこと。上から順に、文に入っていた言葉で。どれもなければ R.bad */
+const ODD = {
+  'リョウ': [['好きでした', '……おれに？　店の前で言われても'], ['泣いた', '泣いてんの！？　だから、どこにいるの'], ['こむぎ', 'だれだよ、こむぎ。おまえは、どこにいるの'], ['病院', '病院！？　行くから、場所教えて'], ['おばあちゃん', 'おばあちゃん？　おれ、リョウだけど。どこにいるの'], ['パン屋', 'パンはいいから、早く来て'], ['言えな', 'いや、場所は言えよ'], ['遅れる', '遅れるのは分かった。いま、どこ？'], ['寝', '寝るな。店の前だぞ'], ['家', 'え、まだ家なの！？']],
+  '母': [['好きでした', '……だれを？　ごはんの話をしてるんだけど'], ['泣いた', 'どうしたの。ごはん、食べてから話しなさい'], ['吐いた', '吐いたの！？　おかゆにしなさい'], ['こむぎ', 'こむぎは食べたのね。で、こむぎって誰？　あんたは？'], ['病院', '病院！？　電話に出なさい'], ['おばあちゃん', 'おばあちゃんより、あんたのごはんの話'], ['食べてない', 'やっぱり。お米、送るからね'], ['まだ', '「まだ」って、何時だと思ってるの']],
+  'サキ': [['好きでした', 'えっ……明日、駅前で聞くね。で、時間は大丈夫なの？'], ['泣いた', 'え、泣いてるの？　明日、やめとく？'], ['こむぎ', 'こむぎって誰！？　その人も来るの？'], ['病院', '病院！？　明日は、無理しないで'], ['おばあちゃん', 'おばあちゃんも来るの？　いいけど'], ['行けない', 'えー、来ないの？　もうカフェ、予約したのに'], ['パン屋', 'パン屋じゃなくて、カフェね。10時だよ？'], ['言えな', '何を！？　気になって寝られないんだけど'], ['寝', '寝坊しないでよ〜。10時だよ？']],
+  'バイト 店長': [['好きでした', '……えーと。シフトの話を、していいかな'], ['泣いた', 'えっ、つらいことがあったの？　シフトは……どっちかな'], ['こむぎ', 'こむぎさんが入ってくれるの？　……どなた？'], ['病院', '病院？　それは、入れないってことかな？'], ['おばあちゃん', 'おばあちゃんは、うちの店にはいないよ'], ['パン屋', 'うちも、パン屋なんだけどな……'], ['言えな', '言いにくいのは分かった。入れる？　入れない？'], ['行ける', 'お、助かる！　じゃあ、17時によろしく'], ['寝', '寝るのは、シフトのあとじゃだめかな']],
+  '姉': [['じゃない', 'やっぱり。いま、電話していい？'], ['好きでした', '……だれを？　それで元気ないのか。電話するね'], ['泣いた', '泣いたの？　いま、電話していい？'], ['こむぎ', 'こむぎって誰。あんたは、大丈夫なの？'], ['病院', '病院！？　母さんには言わないから、電話して'], ['おばあちゃん', 'おばあちゃんに会いたいのか。正月、いっしょに行こう'], ['言えな', '言えないことがあるなら、よけい電話するね']],
+  '弟': [['好きでした', 'は？　いいから、鍵'], ['泣いた', '泣きたいのは、おれだよ。鍵ないんだけど'], ['こむぎ', 'こむぎって誰。その人、鍵もってる？'], ['病院', '病院！？　え、おれ、行ったほうがいい？'], ['おばあちゃん', 'ばあちゃん家まで、鍵とりに行けってこと？'], ['鍵', 'いや、鍵がないのは、おれ'], ['駅', 'まだ駅か。寒いんだけど'], ['寝', '寝ないで。開けて']],
+  'ユイ': [['好きでした', 'え、だれのこと！？　電話かけるね'], ['泣いた', '泣いてるの！？　かけるよ'], ['こむぎ', 'こむぎって誰！？　かけるね'], ['病院', '病院！？　かけるよ'], ['おばあちゃん', 'おばあちゃん、起きてるの？'], ['起きて', 'よかった、かけるね'], ['言えな', '言えないなら、かけるね']],
+  'さくら歯科': [['好きでした', '恐れ入りますが、当院では、お気持ちだけ頂戴しております。ご予約は、10時でよろしいでしょうか。'], ['泣いた', '痛みが強いようでしたら、本日でも診察いたします。'], ['こむぎ', '恐れ入りますが、当院では、動物の診察はしておりません。'], ['病院', '当院は、歯科でございます。明日10時で、よろしいでしょうか。'], ['おばあちゃん', '付きそいの方も、どうぞお越しください。10時で、よろしいでしょうか。'], ['行けない', '承知しました。では、ご予約は取り消しておきます。'], ['パン屋', '診察のあと2時間は、パンをお控えください。']],
+  '父': [['好きでした', '……父さんは、そういう話は分からん。母さんに言いなさい'], ['泣いた', 'なにかあったか。いいから、帰ってこい'], ['こむぎ', 'こむぎ？　もちなら、あるぞ'], ['病院', '病院？　どこが悪いんだ'], ['行けない', 'そうか。ばあちゃんには、言っておく'], ['おばあちゃん', 'ばあちゃんのことは分かった。おまえは、帰るのか'], ['休み', '休みなのは分かった。帰ってくるのか？']],
+  'ハル': [['じゃない', 'だよね。……ちゃんと会って、あやまりたい'], ['好きでした', '……え。いま、過去形で言った？'], ['泣いた', '泣かせたよね。ほんとに、ごめん'], ['こむぎ', 'こむぎって？　……新しい友だち？'], ['病院', '病院！？　え、どうしたの'], ['おばあちゃん', 'おばあちゃんに相談したの？　そんなに怒ってたんだ……'], ['言えな', '言いたいことがあるなら、聞くよ'], ['ごめん', 'なんで、そっちがあやまるの。……怒ってない？']],
+};
 const FINAL_A = { who: '知らない番号', msg: ['はじめまして。そのスマホを、前に使っていた者です。急にすみません。', '「あの日」と打つと、続きに何が出ますか。', '送ろうとして、送らなかった言葉があるんです。自分ではもう思い出せなくて。出たとおりに、送ってもらえませんか。'], goal: '「あの日」の続きを送る' };
 const ENDINGS_A = [
   { id: 'suki', key: '好きでした', name: '好きでした', reply: ['……そうでした。それでした。', '送らなくてよかったのか、送ればよかったのか、まだ分かりません。でも、思い出せてよかったです。ありがとうございます。'] },
@@ -412,7 +352,7 @@ let best = parseInt(lsGet(SLUG + ':best') || '-1', 10);
 let seen = []; try { seen = JSON.parse(lsGet(SLUG + ':endings') || '[]'); if (!Array.isArray(seen)) seen = []; } catch (e) { seen = []; }
 
 // ---- line breaking: keep each word together, never split it across lines ----
-const KEEP = ['こむぎ', 'おばあちゃん', 'ばあちゃん', 'ごはん', 'ありがとう', 'はじめまして', 'つづき', 'もういちど', '打ちぐせ', '持ち主'].concat(START, ...Object.values(NEXT)).map((w) => w.replace(/[、。！？…]/g, '')).filter((w) => w.length > 1);
+const KEEP = ['どうしましょう', 'こむぎ', 'おばあちゃん', 'ばあちゃん', 'ごはん', 'ありがとう', 'はじめまして', 'つづき', 'もういちど', '打ちぐせ', '持ち主'].concat(START, ...Object.values(NEXT)).map((w) => w.replace(/[、。！？…]/g, '')).filter((w) => w.length > 1);
 let segmenter = null; try { segmenter = new Intl.Segmenter('ja', { granularity: 'word' }); } catch (e) {}
 function runs(t) {
   if (!segmenter) return [t];
@@ -571,6 +511,7 @@ function startGame(p) {
 function current() { return round < ROUNDS.length ? ROUNDS[round] : FINAL; }
 function startRound() {
   const R = current();
+  leaveSold();
   words = []; page = 0; roundTaps = 0; phase = 'wait';
   msgs.textContent = '';
   $('who').textContent = R.who;
@@ -610,9 +551,10 @@ function del() {
 function shakeKbd() { const n = $('kbdnote'); n.classList.remove('shake'); void n.offsetWidth; n.classList.add('shake'); tone(180, 0.08, 0.04, 'square'); }
 
 function judge(R, t) {
-  const ok = R.req.every((g) => g.some((s) => t.includes(s))) && !R.contra.some((s) => t.includes(s));
+  const own = t.replace(/こむぎ[がも](?:ごはん)?(?:食べた|元気)/g, ''); // 猫が食べた話は、自分の返事にならない
+  const ok = R.req.every((g) => g.some((s) => own.includes(s))) && !R.contra.some((s) => t.includes(s));
   const leak = LEAKS.find((k) => t.includes(k) && !(R.ok || []).includes(k));
-  if (!ok) return { kind: 'bad', reply: R.bad };
+  if (!ok) return { kind: 'bad', reply: ((ODD[R.who] || []).find(([k]) => t.includes(k)) || [0, R.bad])[1] };
   if (leak) return { kind: 'leak', reply: R.leak[leak] || R.leak.default };
   return { kind: 'good', reply: R.good };
 }
@@ -668,12 +610,20 @@ function send() {
     const e = endingFor(t);
     let delay = 700;
     e.reply.forEach((m, i) => {
-      later(delay, () => { const d = addRow('…', false, 'dots'); later(1100, () => { d.remove(); addRow(m, false); pon(); if (i === e.reply.length - 1) later(1600, () => showResult(e, t)); }); });
+      later(delay, () => { const d = addRow('…', false, 'dots'); later(1100, () => { d.remove(); addRow(m, false); pon(); if (i === e.reply.length - 1) later(1200, () => afterword('結果を見る', () => showResult(e, t))); }); });
       delay += 1100 + 900;
     });
   }
 }
+// さいごの返事は、読み終わるまで置いておく
+let afterGo = null;
+function afterword(t, fn) {
+  phase = 'next'; afterGo = fn; $('next').textContent = t; $('nextwrap').classList.remove('hide');
+  later(50, () => $('next').focus({ preventScroll: true }));
+}
 function nextRound() {
+  if (afterGo) { const go = afterGo; afterGo = null; $('nextwrap').classList.add('hide'); go(); return; }
+  if (sold) { sold.go(); return; }
   if (phase !== 'next') return;
   round++;
   startRound();
@@ -692,7 +642,7 @@ function showResult(e, lastText) {
     try { const image = picture(n); if (image) message.image = image; } catch (err) {}
     if (window.parent !== window) window.parent.postMessage(message, location.origin);
   } catch (err) {}
-  const labels = { good: '伝わった', leak: '伝わった（余計なこと）', bad: '伝わらなかった' };
+  const labels = { good: '伝わった', leak: '伝わった（余計なことまで）', bad: '伝わらなかった' };
   const card = $('card'); card.textContent = '';
   card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', '結果');
   const body = document.createElement('div'); body.className = 'cbody';
@@ -704,9 +654,10 @@ function showResult(e, lastText) {
   ROUNDS.forEach((R, i) => { const d = document.createElement('div'); const a = document.createElement('span'); a.textContent = R.who; const b = document.createElement('span'); b.className = 'm'; b.textContent = labels[results[i]]; d.append(a, b); rows.appendChild(d); });
   h('p', null, '前の持ち主に送った言葉');
   h('div', 'quote', lastText);
-  h('p', null, '結末「' + e.name + '」　見た結末 ' + seenIn(ENDINGS) + ' / ' + ENDINGS.length);
-  if (part === 1 && seenIn(ENDINGS_B) === 0) h('p', 'learn', 'タイトルに「つづきの5通」が出ました。前の持ち主から、また連絡が来ます。');
-  const again = h('button', 'btn', 'もういちど'); again.type = 'button'; again.addEventListener('click', (ev) => { ev.stopPropagation(); startGame(part); });
+  h('p', null, '結末は「' + e.name + '」。見た結末は、ぜんぶで ' + seen.length + ' / ' + ALL_ENDINGS);
+  if (part === 1 && seenIn(ENDINGS_B) === 0) h('p', 'learn', 'はじめの画面に、「つづきの5通」のボタンが出ました。前の持ち主から、また連絡が来ます。');
+  const sell = h('button', 'btn', 'スマホを売る'); sell.type = 'button'; sell.addEventListener('click', (ev) => { ev.stopPropagation(); startSold(); });
+  const again = h('button', 'btn sub', 'もういちど'); again.type = 'button'; again.addEventListener('click', (ev) => { ev.stopPropagation(); startGame(part); });
   const tt = h('button', 'btn sub', 'タイトルへ'); tt.type = 'button'; tt.addEventListener('click', (ev) => { ev.stopPropagation(); showTitle(true); });
   // 下にまだ文があるときは、そう言う
   const more = document.createElement('button'); more.type = 'button'; more.id = 'cmore'; more.textContent = 'つづき ↓'; more.hidden = true; foot.prepend(more);
@@ -718,6 +669,100 @@ function showResult(e, lastText) {
   $('dim').classList.remove('hide'); syncInert(); body.scrollTop = 0;
   say('結果。5通中 ' + n + ' 通、伝わりました。' + cmt + '結末は「' + e.name + '」です。');
   focusEl(big);
+}
+
+// ---- 売ったあと（sold.js）: 遊んだ人が覚えさせたくせで、次の持ち主の返事が決まる ----
+let sold = null;
+function leaveSold() {
+  sold = null; afterGo = null; $('chat').classList.remove('sold', 'asked', 'after'); $('answers').hidden = true;
+  $('goalhead').textContent = '伝えたいこと';
+}
+function marked(el, steps) {
+  steps.forEach((s) => { const e = document.createElement('span'); e.className = 'ph-run' + (s.mine ? ' mine' : ''); e.textContent = s.w; el.appendChild(e); });
+  return el;
+}
+function startSold() {
+  run++; closeRules(); $('dim').classList.add('hide'); syncInert();
+  const phone = soldPhone({ START, NEXT, arrange }, weight);
+  phase = 'sold'; words = []; page = 0; msgs.textContent = ''; renderField(); renderBar();
+  $('chat').classList.add('sold');
+  $('goalhead').textContent = 'いまの持ち主'; $('goaltext').textContent = ''; putText($('goaltext'), '野村さん');
+  $('who').textContent = 'スマホを売って、3か月'; $('cnt').textContent = '';
+  addSys('買ったのは、野村さん。キーボードは、まだ壊れています。');
+  addSys('最初の1語だけ自分でえらんで、あとは左はしの言葉を押していく人です。');
+  let i = -1, ready = true, taps0 = 0;
+  const ask = (t) => { ready = true; $('nextwrap').classList.remove('hide'); $('next').textContent = t; later(50, () => $('next').focus({ preventScroll: true })); };
+  sold = { go() { if (!ready) return; ready = false; $('nextwrap').classList.add('hide'); i++; i < phone.three.length ? mail(phone.three[i]) : asked(); } };
+  ask('野村さんの返事を見る');
+  say('スマホを売って、3か月。買ったのは、野村さん。最初の1語だけ選んで、あとはいつも先頭の言葉を押します。');
+
+  function bubble(who, el, me) {
+    const r = document.createElement('div'); r.className = 'row new' + (me ? ' me' : '');
+    const b = document.createElement('div'); b.className = 'bub';
+    const s = document.createElement('span'); s.className = 'sr'; s.textContent = who + '：'; b.append(s, el);
+    r.appendChild(b); msgs.appendChild(r); msgs.scrollTop = msgs.scrollHeight;
+  }
+  const plain = (t) => putText(document.createElement('span'), t);
+  function bar(step, hit) {
+    document.querySelectorAll('#bar .chip').forEach((b, k) => {
+      const w = step && step.shown[k];
+      b.textContent = ''; b.classList.remove('hit', 'mine');
+      if (w) { const t = document.createElement('span'); t.className = 'w'; t.textContent = w; b.appendChild(t); b.classList.toggle('long', w.length > 5); }
+      if (hit && !k) { b.classList.add('hit'); b.classList.toggle('mine', step.mine); }
+    });
+  }
+  function mail(m) {
+    msgs.textContent = ''; $('who').textContent = m.who; $('cnt').textContent = (i + 1) + ' / ' + phone.three.length;
+    const field = $('field'); field.textContent = ''; bar(null);
+    let t = 300;
+    m.msg.forEach((x) => later(t, () => { bubble(m.who, plain(x)); pon(); }));
+    t += 900 + m.msg[0].length * 45;
+    m.steps.forEach((s) => {
+      later(t, () => bar(s, false)); t += 380;
+      later(t, () => { bar(s, true); tick(); marked(field, [s]); }); t += s.mine ? 620 : 380;
+    });
+    later(t + 150, () => { field.textContent = ''; bar(null); bubble('野村さん', marked(document.createElement('span'), m.steps), true); sent(); });
+    later(t + 1500, () => { bubble(m.who, plain(m.answer)); pon(); if (m.mine && !taps0) { taps0 = 1; addSys('黄色は、あなたも選んだ言葉です'); msgs.scrollTop = msgs.scrollHeight; } });
+    later(t + 2300, () => ask(i === phone.three.length - 1 ? '自分のスマホを見る' : 'つぎの返事'));
+  }
+  // さいごに、知らない番号から。こんどは、こちらが前の持ち主
+  function asked() {
+    msgs.textContent = ''; $('field').textContent = ''; bar(null); $('chat').classList.add('asked');
+    $('goalhead').textContent = '新しいスマホ'; $('goaltext').textContent = 'あなた';
+    $('who').textContent = '知らない番号'; $('cnt').textContent = '';
+    const h = phone.habit;
+    const lines = ['はじめまして。中古のスマホを買った、野村といいます。',
+      !h ? 'このスマホ、あまり使われていなかったみたいですが、猫の話ばかり出ます。' : h.p === '^' ? '何も打たないうちから、いつも「' + h.w + '」が出ます。' : '「' + h.p + '」と打つと、いつも先に「' + h.w + '」が出ます。',
+      'これは、だれのくせですか。'];
+    lines.forEach((x, k) => later(500 + k * 1300, () => { bubble('知らない番号', plain(x)); pon(); }));
+    later(500 + lines.length * 1300, () => {
+      const box = $('answers'); box.textContent = ''; box.hidden = false;
+      SOLD_ANSWERS.forEach((a) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = a.say; b.addEventListener('click', () => answer(a)); box.appendChild(b); });
+      msgs.scrollTop = msgs.scrollHeight; focusEl(box.firstChild);
+    });
+  }
+  function answer(a) {
+    $('answers').hidden = true; bubble('あなた', plain(a.say), true); sent();
+    a.reply.forEach((x, k) => later(1200 + k * 1700, () => { bubble('知らない番号', plain(x)); pon(); }));
+    later(1200 + a.reply.length * 1700 + 300, () => { $('chat').classList.remove('asked'); $('chat').classList.add('after'); msgs.scrollTop = msgs.scrollHeight; afterword('野村さんが送った3通', () => last(a)); });
+  }
+  function last(a) {
+    phase = 'soldend';
+    const card = $('card'); card.textContent = ''; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', '売ったスマホの、その後');
+    const body = document.createElement('div'); body.className = 'cbody';
+    const foot = document.createElement('div'); foot.className = 'cfoot'; card.append(body, foot);
+    const h2 = document.createElement('h2'); h2.tabIndex = -1; h2.textContent = '野村さんが送った3通'; body.appendChild(h2);
+    phone.three.forEach((m) => { const q = document.createElement('div'); q.className = 'quote from'; const s = document.createElement('small'); s.textContent = m.who + 'へ'; q.append(s, marked(document.createElement('span'), m.steps)); body.appendChild(q); });
+    const p = document.createElement('p');
+    putText(p, phone.three.some((m) => m.mine) ? '黄色は、あなたのくせ。ほかの打ちかたで返事をすると、野村さんの返事も変わります。' : '今回は、あなたのくせが残りませんでした。前の持ち主の言葉ばかりです。'); body.appendChild(p);
+    [['もういちど', 'btn', () => startGame(part)], ['タイトルへ', 'btn sub', () => showTitle(true)]].forEach(([t, c, f]) => { const b = document.createElement('button'); b.type = 'button'; b.className = c; b.textContent = t; b.addEventListener('click', (ev) => { ev.stopPropagation(); f(); }); foot.appendChild(b); });
+    $('dim').classList.remove('hide'); syncInert(); body.scrollTop = 0; focusEl(h2);
+    lsSet(SLUG + ':sold', a.id);
+    try {
+      const best3 = phone.three.slice().sort((x, y) => y.mine - x.mine)[0];
+      if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text: '予測変換しか使えないスマホを売った。\n次の持ち主が、' + best3.who.replace(' ', '') + 'に送った返事は\n「' + best3.text.slice(0, 60) + '」' }, location.origin);
+    } catch (err) {}
+  }
 }
 
 // The picture to send: this person's own oddest replies, under the messages they answered.
@@ -779,11 +824,11 @@ function picture(n) {
 }
 
 function showTitle(focus) {
-  run++; phase = 'title';
+  run++; phase = 'title'; leaveSold();
   $('dim').classList.add('hide'); $('app').dataset.screen = 'title'; syncInert(); soundLabel();
   if (focus) focusEl($('start'));
   $('best').textContent = '';
-  if (best >= 0) $('best').textContent = 'さいこう 伝わった ' + best + ' / 5\n見た結末 ' + seen.length + ' / ' + ALL_ENDINGS;
+  if (best >= 0) $('best').textContent = 'いちばん多く伝わったのは ' + best + '通\n見た結末 ' + seen.length + ' / ' + ALL_ENDINGS;
   tryWords = []; tryPage = 0; renderTry();
   $('start2').classList.toggle('hide', seenIn(ENDINGS_A) === 0);
   msgs.textContent = ''; words = []; render();
@@ -869,7 +914,7 @@ window.addEventListener('keydown', (e) => {
     else if (e.code === 'Enter') send();
     else if (/^Key[A-Z]$/.test(e.code)) shakeKbd();
   }
-  else if (phase === 'next' && go) { e.preventDefault(); nextRound(); }
+  else if ((phase === 'next' || (sold && phase === 'sold')) && go) { e.preventDefault(); nextRound(); }
   else if (phase === 'result' && go) { e.preventDefault(); startGame(part); }
 });
 document.addEventListener('wheel', (e) => { if (!e.target.closest || !e.target.closest('#msgs, .cbody')) e.preventDefault(); }, { passive: false });

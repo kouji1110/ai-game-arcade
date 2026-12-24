@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { PEOPLE, WANT, cardWord, granted, run, solve, wins } from '../public/play/imouto-sugoroku/logic.js';
 import { STAGES } from '../public/play/imouto-sugoroku/stages.js';
+import { MORE } from '../public/play/imouto-sugoroku/more.js';
 import { DAYS } from '../public/play/imouto-sugoroku/days.js';
 import { NEXT_YEAR } from '../public/play/imouto-sugoroku/next-year.js';
-import { AFTER, CRY, SAD } from '../public/play/imouto-sugoroku/words.js';
+import { AFTER, AFTER_MORE, CRY, SAD } from '../public/play/imouto-sugoroku/words.js';
 
 const two = (over = {}) => ({ n: 10, who: ['imo', 'ani'], rolls: [[2, 2, 2, 2, 2, 2], [5, 5, 5, 5]], cards: [], wants: [['imo', 'rank', 1]], ...over });
 
@@ -32,8 +33,18 @@ describe('妹が勝つすごろく: the rules', () => {
     expect(t.log[2].at).toBe(5);
     expect(t.log[3].steps[0].from).toBe(4);
   });
+  it('「みんな、ここへ」 brings everybody who is still on the way, and nobody who is home', () => {
+    const r = run(two({ n: 20, who: ['imo', 'ani', 'jii'], rolls: [[6, 1], [3, 1], [20]] }), { 3: 'w' });
+    // 兄が3で呼ぶ: 妹は6からもどされ、じいちゃんは、ふりだしから来る
+    expect(r.log[1].steps[1]).toMatchObject({ by: 'w', to: 3, came: [[0, 6], [2, 0]] });
+    expect(r.stat[0].backs).toBe(1);
+    expect(r.stat[2].backs).toBe(0);
+    const s = run(two({ rolls: [[2, 2, 2], [10]] }), { 4: 'w' });
+    expect(s.log.at(-1)?.i).toBe(0);
+    expect(s.rank[1]).toBe(1);
+  });
   it('quick and slow give the same result', () => {
-    for (const q of [...STAGES, ...DAYS]) {
+    for (const q of [...STAGES, ...MORE, ...DAYS]) {
       const [a, b] = [run(q, q.a), run(q, q.a, true)];
       expect(b.rank).toEqual(a.rank);
       expect(b.stat).toEqual(a.stat);
@@ -42,7 +53,7 @@ describe('妹が勝つすごろく: the rules', () => {
 });
 
 describe('妹が勝つすごろく: the sheets', () => {
-  const all = [...STAGES, ...DAYS];
+  const all = [...STAGES, ...MORE, ...DAYS];
   it('every sheet is won with the answer the tortoise knows, and not by leaving it empty', () => {
     for (const q of all) {
       expect(Object.values(q.a).sort()).toEqual([...q.cards].sort());
@@ -50,16 +61,19 @@ describe('妹が勝つすごろく: the sheets', () => {
       expect(run(q, {}).rank[0]).not.toBe(1);
       expect(q.who[0]).toBe('imo');
       expect(q.n).toBeLessThanOrEqual(20);
-      for (const s of Object.keys(q.a)) expect((q.fixed as Record<string, string> | undefined)?.[s]).toBeUndefined();
+      for (const s of Object.keys(q.a)) expect((q as { fixed?: Record<string, string> }).fixed?.[s]).toBeUndefined();
     }
   });
   it('the number of ways is counted, and cards stuck anywhere hardly ever win after the first sheet', () => {
-    for (const q of [...STAGES.slice(0, 9), ...DAYS.slice(0, 12)]) {
+    for (const q of [...STAGES.slice(0, 9), ...MORE.slice(0, 3), ...DAYS.slice(0, 12)]) {
       const { all: of, found } = solve(q);
       expect([found.length, of]).toEqual([q.ways, q.of]);
     }
     for (const q of all.slice(2)) expect(q.ways / q.of).toBeLessThan(0.03);
     expect(DAYS.length).toBeGreaterThanOrEqual(120);
+  });
+  it('no 「ごはんだよ」 sheet is won without calling somebody', () => {
+    for (const q of MORE) for (const put of solve(q).found) expect(run(q, put).log.some((l: any) => l.steps.some((s: any) => s.by === 'w' && s.came.length))).toBe(true);
   });
   it('a year later the sheet was made by the sister: you win, she is last', () => {
     const r = run(NEXT_YEAR, {});
@@ -68,6 +82,7 @@ describe('妹が勝つすごろく: the sheets', () => {
   });
   it('has words for every card, wish and person', () => {
     expect(AFTER).toHaveLength(STAGES.length);
+    expect(AFTER_MORE).toHaveLength(MORE.length);
     for (const q of all) {
       for (const c of q.cards) expect(cardWord(c)).not.toMatch(/undefined|NaN/);
       for (const w of q.wants) {
@@ -77,7 +92,7 @@ describe('妹が勝つすごろく: the sheets', () => {
         expect(SAD).toHaveProperty(kind as string);
         expect(typeof granted(q, run(q, q.a), w as [string, string, number])).toBe('boolean');
       }
-      for (const w of q.who) for (const k of ['f', 'b', 'z', 's', 'x', 'up']) expect(CRY[w as 'imo']).toHaveProperty(k);
+      for (const w of q.who) for (const k of ['f', 'b', 'z', 's', 'x', 'w', 'up']) expect(CRY[w as 'imo']).toHaveProperty(k);
     }
   });
 });

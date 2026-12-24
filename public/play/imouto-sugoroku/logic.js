@@ -2,7 +2,7 @@
  * すごろくの決まり（画面のことは何も知らない）。
  * 出目は、人ごとに先に決まっている。変えられるのは、どのマスにどのカードを貼るかだけ。
  *   problem = { n: あがりのマス, who: ['imo', …ふる順], rolls: [[…], …], cards: ['b3', …], fixed: { マス: カード }, wants: [[だれ, 望み, 数], …], exact }
- *   カード: f3 3つ進む / b3 3つもどる / z 1回休み / s ふりだしへ / x いちばん前の人と、かわる
+ *   カード: f3 3つ進む / b3 3つもどる / z 1回休み / s ふりだしへ / x いちばん前の人と、かわる / w まだあがっていない人が、みんなこのマスへ来る
  */
 export const PEOPLE = {
   imo: { name: '妹' },
@@ -12,7 +12,7 @@ export const PEOPLE = {
   bucho: { name: '部長' },
 };
 
-export const cardWord = (c) => (c[0] === 'f' ? `${c[1]}つ進む` : c[0] === 'b' ? `${c[1]}つもどる` : c === 'z' ? '1回休み' : c === 's' ? 'ふりだしへ' : '先頭とかわる');
+export const cardWord = (c) => (c[0] === 'f' ? `${c[1]}つ進む` : c[0] === 'b' ? `${c[1]}つもどる` : c === 'z' ? '1回休み' : c === 's' ? 'ふりだしへ' : c === 'w' ? 'みんな、ここへ' : '先頭とかわる');
 
 /** 1局を、さいごまで。`put` は { マス: カード }。`quick` なら、動きの記録を作らない */
 export function run(q, put, quick = false) {
@@ -66,6 +66,18 @@ export function run(q, put, quick = false) {
           at[first] = from;
           stat[i].swaps++;
           steps.push({ from, to: at[i], by: 'x', other: first });
+          break;
+        }
+        if (card === 'w') {
+          // 前にいた人は、もどされる。集まった先のカードは、はたらかない
+          const came = [];
+          for (let j = 0; j < m; j++) {
+            if (j === i || rank[j] || at[j] === from) continue;
+            if (at[j] > from) stat[j].backs++;
+            came.push([j, at[j]]);
+            at[j] = from;
+          }
+          steps.push({ from, to: from, by: 'w', came });
           break;
         }
         if (card === 's') {
