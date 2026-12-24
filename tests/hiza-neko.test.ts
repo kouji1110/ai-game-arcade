@@ -165,3 +165,30 @@ it('a flick that is over before the arm is there still pulls the paper away', ()
   expect(g.over).toBe('done');
   expect(at(g, 'kabin')[1]).toBeLessThan(270);
 });
+
+describe('起きる前から', () => {
+  it('goes back to before the last pull, the books still out of the way, and the same hand does the same', () => {
+    const g = start('tea');
+    for (const b of ['hon', 'hon2', 'hon3']) drag(g, [at(g, b), [300, at(g, b)[1] + 60]], 60);
+    pet(g, 2);
+    g.stir = 0.9;
+    const shot = L.snapshot(g);
+    const kept = JSON.stringify(shot);
+    drag(g, [[126, 350], [170, 470]], 300);
+    expect(g.over).toBe('awake');
+    expect(JSON.stringify(shot)).toBe(kept);
+    const two = [0, 1].map(() => L.rewind([L.snapshot(start('tea')), shot]).g);
+    expect(two[0]!.things).toEqual(shot.things);
+    expect([two[0]!.over, two[0]!.stir]).toEqual([null, L.SOUND]);
+    for (const h of two) drag(h, [[126, 350], [170, 470]], 60);
+    expect(two[0]!.over).toBeNull();
+    expect(two[0]).toEqual(two[1]);
+  });
+  it('goes further back than a moment with the robot running', () => {
+    const g = start('robo');
+    const quiet = L.snapshot(g);
+    tap(g, 'switch');
+    const running = L.snapshot(g);
+    expect(L.rewind([quiet, running]).left).toBe(0);
+  });
+});

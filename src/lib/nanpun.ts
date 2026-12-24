@@ -20,6 +20,8 @@ export interface Idea {
   feel: Feel;
   /** People laughed at it (testers said so, not its maker). */
   laugh?: true;
+  /** No clock, nobody waiting, nothing that is lost by being slow: のんびり on the wall of games. */
+  calm?: true;
   say: Partial<Record<Who, string>>;
 }
 

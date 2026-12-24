@@ -2,11 +2,9 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
 import { TOOLS } from '../../lib/tools';
-import { toolsPath } from '../../lib/paths';
-import { MAX_AMOUNT, MAX_PER_AGE, MONEY, TIERS, YEAR, moneyName, yen } from '../../lib/otoshidama';
+import { GRADE_GROUPS, MAX_AMOUNT, MAX_NAME, MAX_PER_AGE, TIERS, YEAR, yen } from '../../lib/otoshidama';
 
 const tool = TOOLS.find((t) => t.slug === 'otoshidama')!;
-const base = import.meta.env.BASE_URL;
 const modes = [
   { id: 'grade', label: ['学年で', 'ふえる'] },
   { id: 'same', label: ['みんな', '同じ'] },
@@ -16,149 +14,136 @@ const limits = [
   { id: 'school', label: '高3まで' },
   { id: 'twenty', label: '20歳まで' },
 ];
+const steps = [
+  ...TIERS.map((t, i) => ({ rule: 'grade', id: String(i), name: t.label })),
+  { rule: 'same', id: 'same', name: 'ひとり' },
+  { rule: 'age', id: 'perAge', name: '年齢×' },
+];
 ---
 
 <BaseLayout title={tool.title} description={tool.summary}>
-  <header class="tool-head">
-    <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
-    <h1><span class="nw">お年玉は</span><span class="nw">全部でいくら？</span></h1>
-    <p>子どもの学年と決め方を選ぶと、合計と、用意するお札の枚数が出ます。</p>
-  </header>
-
   <div class="tool od" data-otoshidama>
-    <div class="od-bench">
-      <div class="od-out">
-        <div class="tool-result od-answer" aria-live="polite">
-          <p class="tool-label"><span data-example>見本の3人なら、</span>{YEAR}年の元日に</p>
-          <p class="od-total" data-total></p>
-          <p class="od-bags" data-bags></p>
-          <p class="tool-mine" data-sums hidden><span>金額は、まだ見本のままです。</span><a href="#od-rule-title">金額を直す</a></p>
-          <ul class="od-money" data-money>
-            {MONEY.map((m) => (
-              <li data-m={m}>
-                <span>{moneyName(m)}</span>
-                <b></b>
-              </li>
-            ))}
-          </ul>
-          <p><button type="button" class="od-thousand" data-thousand aria-pressed="false">千円札だけで入れる</button></p>
-        </div>
-        <section class="pane od-memo" aria-label="袋に入れる額" data-memo-pane>
-          <ol class="od-bags-list" data-envelopes></ol>
-          <p><button type="button" class="btn" data-copy>メモをコピー</button></p>
-          <p class="tool-note">メモには、子どもの名前と金額が入ります。</p>
-          <p class="tool-note">銀行の窓口は、年内は12月30日（水）まで。窓口や両替の決まりは銀行ごとにちがいます。</p>
-        </section>
-        <section class="od-send" aria-label="このページを送る">
-          <p><button type="button" class="btn btn-quiet" data-send data-title={tool.title}>このページを送る</button></p>
-          <p class="tool-note">送るのは、ページの題名とアドレスだけ。名前や金額は入りません。</p>
-          <p class="od-sent" role="status" data-sent></p>
-        </section>
-      </div>
-
+    <section class="od-cloth" aria-label="ポチ袋と、用意するお金">
       <div class="od-in">
-        <section class="pane od-who" aria-labelledby="od-kids-title">
-          <h2 class="od-h2" id="od-kids-title">子どもと、いまの学年</h2>
-          <ul class="od-kids" data-kids></ul>
-          <p class="tool-picks">
-            <button type="button" class="tool-pick" data-add>子どもを足す</button>
-            <button type="button" class="tool-pick tool-pick-quiet" data-reset>見本にもどす</button>
-          </p>
-          <p class="tool-note"><span data-example>いまは見本の3人です。名前と学年を、あなたの家の子に直してください。</span>入れたことは、このブラウザの中だけに保存します。</p>
-        </section>
+        <div class="od-sum">
+          <h1><span class="nw">お年玉は</span><span class="nw">全部でいくら？</span></h1>
+          <div aria-live="polite">
+            <p class="od-when"><b data-when></b>の元日<span data-example>（見本の3人）</span></p>
+            <p class="od-total" data-total></p>
+          </div>
+          <ul class="od-purse" aria-label="用意するお金" data-purse></ul>
+          <p class="od-thousand-row"><button type="button" class="od-pill" data-thousand aria-pressed="false">千円札だけで入れる</button></p>
+        </div>
 
-        <section class="pane od-rule" aria-labelledby="od-rule-title">
-          <h2 class="od-h2" id="od-rule-title">金額の決め方</h2>
-          <div class="tool-seg od-seg" role="radiogroup" aria-labelledby="od-rule-title">
-            {modes.map((m) => (
-              <label>
-                <input type="radio" name="od-mode" value={m.id} checked={m.id === 'grade'} />
-                <span>
-                  <i class="nw">{m.label[0]}</i>
-                  <i class="nw">{m.label[1]}</i>
-                </span>
-              </label>
-            ))}
+        <div class="od-row">
+          <p class="od-hint" data-hint><span data-example>袋を押すと、名前と金額を直せます。</span><span data-last></span></p>
+          <ul class="od-bags" data-bags></ul>
+        </div>
+
+        <div class="od-foot">
+          <form class="od-edit" data-edit aria-label="この袋を直す" hidden>
+            <label class="od-f-name"><span>名前</span><input type="text" maxlength={MAX_NAME} autocomplete="off" enterkeyhint="done" data-name /></label>
+            <label class="od-f-grade">
+              <span>いまの学年</span>
+              <select data-grade>
+                {GRADE_GROUPS.map((g) => (
+                  <optgroup label={g.label}>
+                    {g.grades.map((x) => <option value={x.level}>{x.label}</option>)}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+            <div class="od-f-yen">
+              <span>この子の金額</span>
+              <div>
+                <button type="button" class="od-sq" data-turn="-1" aria-label="金額をへらす">−</button>
+                <label class="od-yen"><input type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" aria-label="金額（円）" data-amount /><i>円</i></label>
+                <button type="button" class="od-sq" data-turn="1" aria-label="金額をふやす">＋</button>
+              </div>
+            </div>
+            <p class="od-f-note"><button type="button" class="od-all" data-all hidden></button></p>
+            <p class="od-f-do">
+              <button type="submit" class="btn btn-hi">できた</button>
+              <button type="button" class="od-pill" data-remove>この袋をなくす</button>
+            </p>
+          </form>
+          <p class="od-gone" role="status" data-gone hidden><span></span><button type="button" class="od-pill">もどす</button></p>
+
+          <div class="od-years" data-years>
+            <div class="od-years-head">
+              <button type="button" class="btn btn-hi" data-play>年を進める</button>
+              <p data-ahead></p>
+              <div class="od-limit" role="group" aria-label="何歳まであげるか">
+                {limits.map((l) => (
+                  <button type="button" data-limit={l.id} aria-pressed={l.id === 'school'}>{l.label}</button>
+                ))}
+              </div>
+            </div>
+            <div class="od-ruler">
+              <div class="od-bars" aria-hidden="true" data-bars></div>
+              <input type="range" min="0" max="12" step="1" value="0" aria-label="何年のお正月か" data-range />
+            </div>
           </div>
-          <div data-rule="grade">
-            <ul class="od-steps">
-              {TIERS.map((t, i) => (
-                <li data-step={i}>
-                  <span>{t.label}</span>
-                  <button type="button" class="od-sq" data-by="-500" aria-label={`${t.label}を500円へらす`}>−</button>
-                  <label class="od-yen">
-                    <input type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" aria-label={`${t.label}の金額（円）`} />
-                    <i>円</i>
-                  </label>
-                  <button type="button" class="od-sq" data-by="500" aria-label={`${t.label}を500円ふやす`}>＋</button>
-                </li>
-              ))}
-            </ul>
-            <p class="tool-note">はじめの金額は見本です。おうちの金額に直してください。</p>
-          </div>
-          <div data-rule="same" hidden>
-            <ul class="od-steps">
-              <li data-step="same">
-                <span>ひとり</span>
-                <button type="button" class="od-sq" data-by="-500" aria-label="500円へらす">−</button>
-                <label class="od-yen">
-                  <input type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" aria-label="ひとり分の金額（円）" />
-                  <i>円</i>
-                </label>
-                <button type="button" class="od-sq" data-by="500" aria-label="500円ふやす">＋</button>
-              </li>
-            </ul>
-          </div>
-          <div data-rule="age" hidden>
-            <ul class="od-steps">
-              <li data-step="perAge">
-                <span>年齢×</span>
-                <button type="button" class="od-sq" data-by="-100" aria-label="100円へらす">−</button>
-                <label class="od-yen">
-                  <input type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" aria-label="年齢にかける金額（円）" />
-                  <i>円</i>
-                </label>
-                <button type="button" class="od-sq" data-by="100" aria-label="100円ふやす">＋</button>
-              </li>
-            </ul>
-            <p class="tool-note">年齢は、その学年でむかえる年で数えます（小1は7歳）。</p>
-          </div>
-          <p class="tool-note">金額は数字を打っても直せます。100円きざみで、{yen(MAX_AMOUNT)}まで（年齢×は{yen(MAX_PER_AGE)}まで）。</p>
-          <p class="od-live" data-live></p>
-        </section>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <section class="od-future" aria-labelledby="od-future-title" data-future>
-      <div class="od-future-head">
-        <h2 id="od-future-title" data-future-title></h2>
-        <div class="od-limit" role="group" aria-label="どこまで数えるか">
-          {limits.map((l) => (
-            <button type="button" data-limit={l.id} aria-pressed={l.id === 'school'}>{l.label}</button>
+    <div class="od-under">
+      <section aria-labelledby="od-rule-title">
+        <h2 id="od-rule-title">みんなの金額の決め方</h2>
+        <div class="tool-seg od-seg" role="radiogroup" aria-labelledby="od-rule-title">
+          {modes.map((m) => (
+            <label>
+              <input type="radio" name="od-mode" value={m.id} checked={m.id === 'grade'} />
+              <span><i class="nw">{m.label[0]}</i><i class="nw">{m.label[1]}</i></span>
+            </label>
           ))}
         </div>
-      </div>
-      <p class="od-sum" data-sum></p>
-      <div class="od-chart" role="group" aria-label="年ごとの合計" data-chart></div>
-      <ul class="od-legend" data-legend></ul>
-      <div class="od-year" aria-live="polite" data-detail></div>
-      <details class="od-table">
-        <summary>表で見る</summary>
-        <table>
-          <thead>
-            <tr><th scope="col">年</th><th scope="col">だれに</th><th scope="col">合計</th></tr>
-          </thead>
-          <tbody data-table></tbody>
-        </table>
-      </details>
-    </section>
+        <ul class="od-steps">
+          {steps.map((s) => (
+            <li data-step={s.id} data-rule={s.rule} hidden={s.rule !== 'grade'}>
+              <span>{s.name}</span>
+              <button type="button" class="od-sq" data-turn="-1" aria-label={`${s.name}をへらす`}>−</button>
+              <label class="od-yen"><input type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" aria-label={`${s.name}の金額（円）`} /><i>円</i></label>
+              <button type="button" class="od-sq" data-turn="1" aria-label={`${s.name}をふやす`}>＋</button>
+            </li>
+          ))}
+        </ul>
+        <p class="tool-note" data-rule="grade">はじめの金額は見本で、世の中の相場ではありません。おうちの金額に直してください。</p>
+        <p class="tool-note" data-rule="age" hidden>年齢は、その学年でむかえる年で数えます（小1は7歳）。</p>
+        <p class="tool-note">100円きざみで、{yen(MAX_AMOUNT)}まで（年齢×は{yen(MAX_PER_AGE)}まで）。</p>
+      </section>
+
+      <section aria-labelledby="od-memo-title">
+        <h2 id="od-memo-title">銀行へ持っていくメモ</h2>
+        <pre class="od-memo" data-memo></pre>
+        <p class="od-memo-do">
+          <button type="button" class="btn" data-copy>メモをコピー</button>
+          <button type="button" class="btn btn-quiet" data-send data-title={tool.title}>このページを送る</button>
+          <button type="button" class="btn btn-quiet" data-reset>見本にもどす</button>
+        </p>
+        <p class="od-sent" role="status" data-sent></p>
+        <p class="tool-note">銀行の窓口は、年内は12月30日（水）まで。窓口や両替の決まりは銀行ごとにちがいます。</p>
+        <p class="tool-note">入れた名前と金額は、このブラウザの中だけに保存します。「このページを送る」で送るのは、題名とアドレスだけです。</p>
+      </section>
+    </div>
+
+    <details class="od-table">
+      <summary>{YEAR}年から先を、表で見る</summary>
+      <table>
+        <thead>
+          <tr><th scope="col">年</th><th scope="col">だれに</th><th scope="col">合計</th></tr>
+        </thead>
+        <tbody data-table></tbody>
+      </table>
+    </details>
   </div>
 
   <section class="tool-about">
     <div class="tool-about-block">
       <h2>しくみ</h2>
       <p>
-        学年は、1月1日のときの学年です。4月に1つ上がるので、{YEAR}年の元日はいまの学年、次の年の元日は1つ上で数えます。先の年も、いま選んでいる決め方と金額がそのまま続くとして足します。お札は、ひとりの袋ごとに、なるべく少ない枚数に分けます。
+        学年は、1月1日のときの学年です。4月に1つ上がるので、{YEAR}年の元日はいまの学年、次の年の元日は1つ上で数えます。先の年も、いま選んでいる決め方と金額がそのまま続くとして足します。1人だけ金額を変えた子は、ほかの子との差がずっと同じとして数えます。お札は、ひとりの袋ごとに、なるべく少ない枚数に分けます。
       </p>
       <p>このツールも、このサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。</p>
     </div>
@@ -168,402 +153,9 @@ const limits = [
 
 <script>
   import { onPage } from '../../lib/page-life';
-  import {
-    GRADE_GROUPS,
-    MAX_AMOUNT,
-    MAX_KIDS,
-    MAX_NAME,
-    MAX_PER_AGE,
-    MONEY,
-    YEAR,
-    future,
-    gradeLabel,
-    kidName,
-    memo,
-    newYear,
-    parseAmount,
-    readState,
-    sampleState,
-    yen,
-    type Kid,
-    type Limit,
-    type Mode,
-    type State,
-  } from '../../lib/otoshidama';
+  import { startOtoshidama } from '../../scripts/otoshidama/page';
 
-  onPage('tool-otoshidama', (signal) => {
-    const root = document.querySelector<HTMLElement>('[data-otoshidama]');
-    if (!root) return;
-    const KEY = 'tool:otoshidama:state';
-    const q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
-    const all = <T extends HTMLElement>(sel: string) => [...root.querySelectorAll<T>(sel)];
-    const kidsEl = q('[data-kids]');
-    const addBtn = q<HTMLButtonElement>('[data-add]');
-    const copyBtn = q<HTMLButtonElement>('[data-copy]');
-
-    let saved: unknown = null;
-    try {
-      saved = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-    } catch {
-      /* 読めなければ見本から */
-    }
-    let state: State = readState(saved);
-    let picked = YEAR;
-
-    const save = () => {
-      try {
-        localStorage.setItem(KEY, JSON.stringify(state));
-      } catch {
-        /* 保存できなくても、開いているあいだは使える */
-      }
-    };
-
-    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => {
-      const node = document.createElement(tag);
-      if (cls) node.className = cls;
-      if (text) node.textContent = text;
-      return node;
-    };
-    /** 棒と名前の色。4つをくり返す。 */
-    const tone = (index: number) => `od-tone-${index % 4}`;
-    /** 棒の上の短い数。 */
-    const short = (n: number) => (n >= 10_000 ? `${Math.round(n / 1000) / 10}万` : n.toLocaleString('ja-JP'));
-
-    const renderNow = () => {
-      const now = newYear(state);
-      // The large sum was taken for one's own answer: until something is changed it says whose it is.
-      const sample = sampleState();
-      const example = JSON.stringify(state) === JSON.stringify(sample);
-      for (const e of all('[data-example]')) e.hidden = !example;
-      // With one's own children in it, the sample sums looked like the going rate.
-      q('[data-sums]').hidden = example || !state.kids.length || state.mode !== 'grade' || JSON.stringify(state.tiers) !== JSON.stringify(sample.tiers);
-      q('[data-total]').textContent = yen(now.total);
-      q('[data-bags]').textContent = state.kids.length ? `ポチ袋 ${now.bags}枚` : '子どもを足してください';
-      for (const li of all<HTMLLIElement>('[data-m]')) {
-        const m = Number(li.dataset.m) as (typeof MONEY)[number];
-        const n = now.counts[m];
-        li.querySelector('b')!.textContent = `${n}枚`;
-        li.classList.toggle('is-zero', n === 0);
-        // 硬貨は、使うときだけ出す。
-        li.hidden = m < 1000 && n === 0;
-      }
-      q('[data-memo-pane]').hidden = !state.kids.length;
-      q('[data-money]').hidden = !state.kids.length;
-      q('[data-thousand]').hidden = !state.kids.length;
-      q('[data-envelopes]').replaceChildren(
-        ...now.shares.map((x) => {
-          const li = el('li');
-          li.append(el('i', `od-dot ${tone(x.index)}`), el('span', '', `${x.name}（${gradeLabel(x.level)}）`), el('b', '', yen(x.amount)));
-          return li;
-        }),
-      );
-    };
-
-    const renderFuture = () => {
-      const f = future(state);
-      const box = q('[data-future]');
-      box.hidden = !f.last || !f.max;
-      q('[data-live]').textContent = f.last ? `${YEAR}年は ${yen(newYear(state).total)}、最後まで ${yen(f.total)}` : '';
-      if (!f.last || !f.max) return;
-      q('[data-future-title]').textContent = state.limit === 'school' ? '最後の子が卒業するまで' : '最後の子が20歳になるまで';
-      const line = (...parts: (string | [string])[]) => {
-        const span = el('span', 'od-line');
-        for (const p of parts) span.append(typeof p === 'string' ? el('span', 'nw', p) : el('b', 'nw', p[0]));
-        return span;
-      };
-      q('[data-sum]').replaceChildren(
-        line(f.years.length > 1 ? `あと${f.years.length}年。` : '今年が最後。', 'ぜんぶで', [yen(f.total)]),
-        line('いちばん多い年は', `${f.max.year}年の`, [yen(f.max.total)]),
-        line('最後にあげるお年玉は', `${f.last.year}年の元日、`, [`${f.last.shares.map((x) => x.name).join('と')}へ`]),
-      );
-
-      if (!f.years.some((y) => y.year === picked)) picked = YEAR;
-      const chart = q('[data-chart]');
-      const scroll = chart.scrollLeft;
-      chart.replaceChildren(
-        ...f.years.map((y) => {
-          const b = el('button', 'od-col');
-          b.type = 'button';
-          b.dataset.year = String(y.year);
-          b.setAttribute('aria-pressed', String(y.year === picked));
-          b.setAttribute('aria-label', `${y.year}年 ${yen(y.total)}`);
-          const bar = el('span', 'od-bar');
-          for (const x of y.shares) {
-            const seg = el('i', tone(x.index));
-            seg.style.height = `${(x.amount / f.max!.total) * 100}%`;
-            bar.append(seg);
-          }
-          const stack = el('span', 'od-stack');
-          const top = el('small', '', short(y.total));
-          top.style.bottom = `${(y.total / f.max!.total) * 100}%`;
-          stack.append(bar, top);
-          b.append(stack, el('span', 'od-col-year', String(y.year)));
-          return b;
-        }),
-      );
-      chart.scrollLeft = scroll;
-
-      q('[data-legend]').replaceChildren(
-        ...state.kids.map((k, i) => {
-          const li = el('li');
-          li.append(el('i', `od-dot ${tone(i)}`), el('span', '', kidName(k, i)));
-          return li;
-        }),
-      );
-      renderYear(f.years);
-      q('[data-table]').replaceChildren(
-        ...f.years.map((y) => {
-          const tr = el('tr');
-          const th = el('th', '', String(y.year));
-          th.scope = 'row';
-          const who = el('td');
-          for (const x of y.shares) who.append(el('span', 'nw', `${x.name} ${yen(x.amount)}`), ' ');
-          tr.append(th, who, el('td', '', yen(y.total)));
-          return tr;
-        }),
-      );
-    };
-
-    const renderYear = (years: ReturnType<typeof future>['years']) => {
-      const y = years.find((r) => r.year === picked);
-      if (!y) return;
-      for (const b of all<HTMLButtonElement>('.od-col')) b.setAttribute('aria-pressed', String(Number(b.dataset.year) === picked));
-      const list = el('ul');
-      for (const x of y.shares) {
-        const li = el('li');
-        li.append(el('i', `od-dot ${tone(x.index)}`), el('span', '', `${x.name}（${gradeLabel(x.level)}）`), el('b', '', yen(x.amount)));
-        list.append(li);
-      }
-      const head = el('p');
-      head.append(el('span', '', `${y.year}年`), el('b', '', yen(y.total)));
-      q('[data-detail]').replaceChildren(head, list);
-    };
-
-    let typing: HTMLInputElement | null = null;
-    const renderRule = () => {
-      for (const box of all('[data-rule]')) box.hidden = box.dataset.rule !== state.mode;
-      for (const li of all('[data-step]')) {
-        const id = li.dataset.step!;
-        const value = id === 'same' ? state.same : id === 'perAge' ? state.perAge : state.tiers[Number(id)]!;
-        const input = li.querySelector('input')!;
-        // Not under somebody's fingers: the sum above follows while they type.
-        if (input !== typing) input.value = value.toLocaleString('ja-JP');
-        const [less, more] = li.querySelectorAll('button');
-        less!.disabled = value <= 0;
-        more!.disabled = value >= (id === 'perAge' ? MAX_PER_AGE : MAX_AMOUNT);
-      }
-    };
-
-    const render = () => {
-      renderRule();
-      renderNow();
-      renderFuture();
-    };
-    const changed = () => {
-      save();
-      render();
-    };
-
-    /** ×で消したばかりの行。次に子どもの一覧が変わるまで、もどせる。 */
-    let gone: { kid: Kid; index: number } | null = null;
-    const forget = () => {
-      gone = null;
-      kidsEl.querySelector('.od-gone')?.remove();
-    };
-    const goneRow = ({ kid, index }: NonNullable<typeof gone>) => {
-      const li = el('li', 'od-gone');
-      const who = `${kidName(kid, index)}（${gradeLabel(kid.level)}）`;
-      const text = el('span', '', `${who}の行を消しました`);
-      text.setAttribute('role', 'status');
-      const undo = el('button', 'btn btn-hi', 'もどす');
-      undo.type = 'button';
-      undo.setAttribute('aria-label', `${who}の行をもどす`);
-      li.append(text, undo);
-      return li;
-    };
-
-    const buildKids = () => {
-      const rows: HTMLLIElement[] = state.kids.map((k, i) => {
-          const li = el('li', 'od-kid');
-          li.dataset.i = String(i);
-          const name = el('input');
-          name.type = 'text';
-          name.maxLength = MAX_NAME;
-          name.value = k.name;
-          name.placeholder = `${i + 1}人目`;
-          name.setAttribute('aria-label', `${i + 1}人目の名前（なくてもよい）`);
-          const grade = el('select');
-          grade.setAttribute('aria-label', `${i + 1}人目の学年`);
-          for (const g of GRADE_GROUPS) {
-            const group = el('optgroup');
-            group.label = g.label;
-            for (const { level, label } of g.grades) group.append(new Option(label, String(level), false, level === k.level));
-            grade.append(group);
-          }
-          const remove = el('button', 'od-sq od-remove', '×');
-          remove.type = 'button';
-          remove.setAttribute('aria-label', `${i + 1}人目を消す`);
-          li.append(el('i', `od-dot ${tone(i)}`), name, grade, remove);
-          return li;
-        });
-      if (gone) rows.splice(gone.index, 0, goneRow(gone));
-      kidsEl.replaceChildren(...rows);
-      addBtn.disabled = state.kids.length >= MAX_KIDS;
-    };
-
-    const setControls = () => {
-      for (const r of all<HTMLInputElement>('input[name="od-mode"]')) r.checked = r.value === state.mode;
-      q('[data-thousand]').setAttribute('aria-pressed', String(state.thousandOnly));
-      for (const b of all('[data-limit]')) b.setAttribute('aria-pressed', String(b.dataset.limit === state.limit));
-    };
-
-    kidsEl.addEventListener('input', (e) => {
-      const t = e.target as HTMLInputElement | HTMLSelectElement;
-      const kid = state.kids[Number(t.closest<HTMLElement>('.od-kid')?.dataset.i)];
-      if (!kid) return;
-      forget();
-      if (t instanceof HTMLSelectElement) kid.level = Number(t.value);
-      else kid.name = t.value;
-      changed();
-    });
-    kidsEl.addEventListener('click', (e) => {
-      const target = e.target as HTMLElement;
-      const rowRemove = (i: number) => kidsEl.querySelector<HTMLElement>(`.od-kid[data-i="${i}"] .od-remove`);
-      if (target.closest('.od-gone button') && gone) {
-        const { kid, index } = gone;
-        gone = null;
-        state.kids.splice(index, 0, kid);
-        buildKids();
-        changed();
-        rowRemove(index)?.focus();
-        return;
-      }
-      const btn = target.closest('.od-remove');
-      if (!btn) return;
-      const i = Number(btn.closest<HTMLElement>('.od-kid')!.dataset.i);
-      gone = { kid: state.kids.splice(i, 1)[0]!, index: i };
-      buildKids();
-      changed();
-      kidsEl.querySelector<HTMLElement>('.od-gone button')?.focus();
-    });
-    addBtn.addEventListener('click', () => {
-      if (state.kids.length >= MAX_KIDS) return;
-      state.kids.push({ name: '', level: 1 });
-      gone = null;
-      buildKids();
-      changed();
-      kidsEl.lastElementChild?.querySelector('input')?.focus();
-    });
-    q('[data-reset]').addEventListener('click', () => {
-      if (!window.confirm('入れた子どもと金額を、はじめの見本にもどしますか？')) return;
-      state = sampleState();
-      gone = null;
-      picked = YEAR;
-      buildKids();
-      setControls();
-      changed();
-    });
-    for (const r of all<HTMLInputElement>('input[name="od-mode"]')) {
-      r.addEventListener('change', () => {
-        state.mode = r.value as Mode;
-        changed();
-      });
-    }
-    for (const li of all('[data-step]')) {
-      const id = li.dataset.step!;
-      const max = id === 'perAge' ? MAX_PER_AGE : MAX_AMOUNT;
-      const input = li.querySelector('input')!;
-      const current = () => (id === 'same' ? state.same : id === 'perAge' ? state.perAge : state.tiers[Number(id)]!);
-      const set = (v: number) => {
-        if (id === 'same') state.same = v;
-        else if (id === 'perAge') state.perAge = v;
-        else state.tiers[Number(id)] = v;
-        changed();
-      };
-      /** 打った数を決める。読めないときは、前の金額にもどす。 */
-      const commit = () => {
-        typing = null;
-        const v = parseAmount(input.value, max);
-        if (v !== null && v !== current()) set(v);
-        else input.value = current().toLocaleString('ja-JP');
-      };
-      input.addEventListener('focus', () => input.select());
-      input.addEventListener('blur', commit);
-      input.addEventListener('input', (e) => {
-        const v = (e as InputEvent).isComposing ? null : parseAmount(input.value, max);
-        if (v === null || v === current()) return;
-        typing = input;
-        set(v);
-        typing = null;
-      });
-      input.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && !e.isComposing) input.blur();
-      });
-      li.addEventListener('click', (e) => {
-        const by = Number((e.target as HTMLElement).closest<HTMLElement>('[data-by]')?.dataset.by);
-        if (by) set(Math.min(max, Math.max(0, current() + by)));
-      });
-    }
-    q('[data-thousand]').addEventListener('click', () => {
-      state.thousandOnly = !state.thousandOnly;
-      setControls();
-      changed();
-    });
-    for (const b of all<HTMLButtonElement>('[data-limit]')) {
-      b.addEventListener('click', () => {
-        state.limit = b.dataset.limit as Limit;
-        setControls();
-        changed();
-      });
-    }
-    q('[data-chart]').addEventListener('click', (e) => {
-      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.od-col');
-      if (!b) return;
-      picked = Number(b.dataset.year);
-      renderYear(future(state).years);
-    });
-
-    let copyTimer = 0;
-    copyBtn.addEventListener('click', async () => {
-      const text = memo(state);
-      try {
-        await navigator.clipboard.writeText(text);
-        copyBtn.textContent = 'コピーしました';
-      } catch {
-        window.prompt('この文をコピーしてください', text);
-      }
-      window.clearTimeout(copyTimer);
-      copyTimer = window.setTimeout(() => (copyBtn.textContent = 'メモをコピー'), 2000);
-    });
-    signal.addEventListener('abort', () => window.clearTimeout(copyTimer));
-
-    const sendBtn = q<HTMLButtonElement>('[data-send]');
-    sendBtn.addEventListener('click', async () => {
-      // 送るのは題名とアドレスだけ。入れた名前や金額は、どこにも足さない。
-      const title = sendBtn.dataset.title!;
-      const url = `${location.origin}${location.pathname}`;
-      const said = q('[data-sent]');
-      said.textContent = '';
-      if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-        try {
-          await navigator.share({ title, url });
-          return;
-        } catch (e) {
-          if ((e as Error).name === 'AbortError') return;
-        }
-      }
-      try {
-        await navigator.clipboard.writeText(url);
-        said.textContent = 'このページのアドレスをコピーしました。LINEなどに貼れます。';
-      } catch {
-        window.prompt('このアドレスをコピーしてください', url);
-      }
-    });
-
-    buildKids();
-    setControls();
-    render();
-  });
+  onPage('tool-otoshidama', startOtoshidama);
 </script>
 
 <style is:global>

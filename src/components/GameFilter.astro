@@ -15,11 +15,11 @@ const base = import.meta.env.BASE_URL;
 const people = new Map(Astro.props.games.map((g) => [g.id, g.players]));
 const forTwo = (slug: string) => (people.get(slug)?.[0] ?? 9) <= 2;
 const forMore = (slug: string) => (people.get(slug)?.[1] ?? 0) >= 3;
-const ideas = IDEAS.flatMap((i) => (i.ref.startsWith('game:') ? [{ slug: i.ref.slice(5), who: WHO.filter((w) => (w === 'futari' ? forTwo(i.ref.slice(5)) : w === 'minna' ? forMore(i.ref.slice(5)) : i.say[w])), feel: gameFeel(i.feel), laugh: i.laugh ? ['warau'] : [] }] : []));
+const ideas = IDEAS.flatMap((i) => (i.ref.startsWith('game:') ? [{ slug: i.ref.slice(5), who: WHO.filter((w) => (w === 'futari' ? forTwo(i.ref.slice(5)) : w === 'minna' ? forMore(i.ref.slice(5)) : i.say[w])), feel: gameFeel(i.feel), laugh: [...(i.laugh ? ['warau'] : []), ...(i.calm ? ['nonbiri'] : []), ...(i.min <= 3 ? ['sugu'] : [])] }] : []));
 const kinds = Object.fromEntries(ideas.filter((i) => people.has(i.slug)).map((i) => [i.slug, [...i.who, i.feel, ...i.laugh]]));
 const rows = [
   { id: 'who', label: 'だれと', all: 'だれとでも', of: [['hitori', 'ひとり'], ['kodomo', 'こども'], ['futari', 'ふたり'], ['minna', 'みんな']] },
-  { id: 'feel', label: 'どんなゲーム', all: 'なんでも', of: [['action', '動かす'], ['think', '考える'], ['word', 'ことば'], ['warau', '笑える']] },
+  { id: 'feel', label: 'どんなゲーム', all: 'なんでも', of: [['action', '動かす'], ['think', '考える'], ['word', 'ことば'], ['warau', '笑える'], ['nonbiri', 'のんびり'], ['sugu', '3分で']] },
 ];
 ---
 

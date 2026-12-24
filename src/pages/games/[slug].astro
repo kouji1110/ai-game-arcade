@@ -55,7 +55,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
         <span class="btn btn-hi play-cover-btn" data-play-label>遊ぶ</span>
       </span>
     </a>
-    <div class="play-layer">
+    <div class="play-layer" data-asks={players ? '' : undefined}>
       <div class="play-bar">
         <button type="button" id="play-close"><span aria-hidden="true">←</span> とじる</button>
         <span class="play-bar-title">{title}</span>
@@ -593,7 +593,8 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
     };
     const slug = location.pathname.split('/').filter(Boolean).at(-1) ?? '';
     const beginAtOnce = () => {
-      if (!iframe || !layer || iframe.getAttribute('src') || location.hash.length > 1) return;
+      // A game for two or more asks on its poster who is playing.
+      if (!iframe || !layer || layer.dataset.asks !== undefined || iframe.getAttribute('src') || location.hash.length > 1) return;
       try {
         if (!isNewTo(slug, Object.keys(localStorage))) return;
       } catch {

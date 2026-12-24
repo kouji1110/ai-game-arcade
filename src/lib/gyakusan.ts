@@ -43,7 +43,7 @@ export const PRESETS: Record<PresetId, Preset> = {
     ask: '何時に着く？',
     toBe: '着くには',
     done: '着く',
-    time: '09:30',
+    time: '08:30',
     steps: steps([
       ['起きてから動きだすまで', 10],
       ['身じたく', 25],
@@ -178,6 +178,9 @@ export interface Now {
   /** 目標より何分おそいか。早ければマイナス。分の単位は時計の表示に合わせる。 */
   lateMin: number;
 }
+
+/** 着く時刻まで3時間より多く余るのに始めたのは、時間を計ってみる練習。余裕や「○時間早い」は言わない。 */
+export const isPractice = (run: Run): boolean => run.deadline - run.startedAt - totalMins(run.steps) * MINUTE > 3 * 3_600_000;
 
 export function progress(run: Run, now: number): Now {
   const index = run.stamps.length;

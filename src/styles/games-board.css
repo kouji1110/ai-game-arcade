@@ -399,6 +399,11 @@
     display: none;
   }
 
+  .gf p {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
   .gf-rows.is-open {
     display: grid;
     margin-bottom: 8px;
@@ -518,5 +523,12 @@
 
   .tag-list a {
     flex: none;
+  }
+}
+
+/* Two rows of buttons, one over the other, where they do not fit side by side. */
+@media (max-width: 1060px) {
+  .gf-rows {
+    flex-direction: column;
   }
 }

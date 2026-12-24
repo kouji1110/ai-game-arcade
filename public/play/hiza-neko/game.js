@@ -1,4 +1,4 @@
-import { H, SEAT, W, catOf, find, lift, move, open, press, reach, sleepOf, step, stirNow } from './logic.js';
+import { H, SEAT, W, catOf, find, lift, move, open, press, reach, rewind, snapshot, sleepOf, step, stirNow } from './logic.js';
 import { STAGES } from './stages.js';
 import { INK, dusk, face, floor, scene, sun } from './draw.js';
 import { sfx, sound } from './sound.js';
@@ -38,6 +38,8 @@ let g = null;
 let at = 0; // 何番め
 let kitten = false;
 let tries = 0;
+let shots = []; // 触る前の部屋の写し。失敗したとき、そこへ戻る
+let backs = 0; // この段で、戻した回数
 let V = null;
 let clock = 0;
 let since = 0;
@@ -61,11 +63,14 @@ function begin(i, small = kitten) {
   kitten = small;
   g = open(STAGES[i], kitten ? KITTEN : 1);
   since = short = far = left = stirred = 0;
+  shots = [];
+  backs = 0;
   words = [];
   wet = [];
   away = false;
   cursor.on = false;
   app.dataset.screen = 'play';
+  app.removeAttribute('data-full');
   $('sheet').hidden = $('end').hidden = true;
   $('say').hidden = false;
   $('where').textContent = `${STAGES[i].time}　${STAGES[i].name}`;
@@ -73,6 +78,31 @@ function begin(i, small = kitten) {
   tell(tries >= 2 ? STAGES[i].hint : STAGES[i].say);
   layout();
   teach();
+  cv.focus({ preventScroll: true });
+}
+/** 失敗のひとつ手前へ。床のしみも、そのときのぶんだけにする。 */
+function back() {
+  const to = rewind(shots);
+  const drops = shots[to.left].wet;
+  g = to.g;
+  shots = shots.slice(0, to.left);
+  wet = wet.slice(0, drops);
+  delete g.wet;
+  backs++;
+  since = short = left = rough = 0;
+  stirred = g.stir;
+  far = reach(g);
+  words = [];
+  away = false;
+  finger = null;
+  cursor.on = false;
+  held.clear();
+  taught = null;
+  app.removeAttribute('data-full');
+  $('end').hidden = true;
+  $('say').hidden = false;
+  tell(tries >= 2 ? STAGES[at].hint : 'すこし前に、もどした。');
+  if (g.touches === 0) teach();
   cv.focus({ preventScroll: true });
 }
 function tell(text) {
@@ -93,7 +123,8 @@ function layout() {
   const rh = wide ? W + 8 : H + 8;
   const s = Math.min((vw - (wide ? 24 : 6)) / rw, (vh - top - foot) / rh);
   V = { s, px, wide, top, foot, x: (vw - rw * s) / 2 + 4 * s, y: top + (vh - top - foot - rh * s) / 2 + 2 * s, vw, vh };
-  const f = Math.min(foot * 0.0075, wide ? 1.35 : 0.98);
+  // 縦の画面では、ねこの右に、ボタン2つ（172）が並ぶだけの幅を残す
+  const f = Math.min(foot * 0.0075, wide ? 1.35 : Math.min(0.98, (vw - 192) / 200));
   V.face = { x: (wide ? V.x : 0) + 100 * f, y: vh - 54 * f, s: f };
   app.style.setProperty('--foot', `${foot}px`);
   app.style.setProperty('--face', `${V.face.x + 100 * f}px`);
@@ -163,15 +194,16 @@ function ended() {
   const pct = Math.round(g.most * 100);
   if (won) {
     tries = 0;
+    // 戻して取れた段は 100（ねむりの深さは残さない）。あとで戻さずに取れば、そちらになる
     const d = doneOf(kitten);
-    d[s.id] = Math.min(d[s.id] ?? 100, pct);
+    d[s.id] = Math.min(d[s.id] ?? 100, backs ? 100 : Math.min(99, pct));
     write(`${SLUG}:save`, save);
     const n = Object.keys(save.done).length;
     const k = Object.keys(save.kitten).length;
     write(`arcade:record:${SLUG}`, { label: k ? `子ねこも乗せて ${k}つ取れた` : n === STAGES.length ? '8つとも取れた' : `8つのうち ${n}つ取れた`, updatedAt: Date.now() });
     sfx.got();
     $('endTitle').textContent = s.cat ? '立てた。' : '取れた。';
-    $('endLine').textContent = `${s.got}\nねこは、${sleepOf(g.most)}。`;
+    $('endLine').textContent = `${s.got}\nねこは、${sleepOf(g.most)}。${backs ? `\nもどした ${backs}回。` : ''}`;
   } else {
     tries++;
     if (g.over === 'awake') sfx.meow();
@@ -179,7 +211,12 @@ function ended() {
     $('endLine').textContent = (g.over === 'awake' ? WHY[g.why] ?? '' : g.over === 'spilt' ? '急に動かすと、こぼれる。' : 'もっと、さっと引きぬけば、花びんは残る。') + (g.over === 'awake' ? '\nひざが、寒い。' : '');
   }
   const last = at === STAGES.length - 1;
-  $('next').textContent = won ? (last ? (kitten ? 'はじめの画面へ' : '子ねこも乗せる') : 'つぎへ') : 'やりなおす';
+  $('next').textContent = won ? (last ? (kitten ? 'はじめの画面へ' : '子ねこも乗せる') : 'つぎへ') : 'はじめから';
+  $('next').classList.toggle('main', won);
+  $('back').hidden = won || !shots.length;
+  // 縦の画面で、下の欄を幅いっぱいに使う: 失敗（ボタン2つが並ぶ）と、言葉の長い最後の段
+  app.toggleAttribute('data-full', !won || Boolean(s.cat));
+  $('back').textContent = g.over === 'awake' ? '起きる前から' : g.over === 'spilt' ? 'こぼれる前から' : 'たおれる前から';
   $('next').onclick = () => {
     if (!won) begin(at);
     else if (!last) begin(at + 1);
@@ -193,12 +230,13 @@ function ended() {
   report(won);
 }
 $('again').onclick = () => begin(at);
+$('back').onclick = back;
 $('retry').onclick = () => begin(at);
 
 /* ---- 結果を送る ---- */
 function report(won) {
   const s = g.stage;
-  const text = won ? `「ひざにねこがいるので」\n${s.cat ? 'ねこを起こさずに、立てた。' : `ねこを起こさずに、${s.name}を取った。`}\nねこは、${sleepOf(g.most)}。` : `「ひざにねこがいるので」\n${s.name}は、取れなかった。${g.over === 'awake' ? '\nねこは、行ってしまった。' : ''}`;
+  const text = won ? `「ひざにねこがいるので」\n${s.cat ? 'ねこを起こさずに、立てた。' : `ねこを起こさずに、${s.name}を取った。`}\nねこは、${sleepOf(g.most)}。${backs ? `\n（起きる前などへ ${backs}回もどした）` : ''}` : `「ひざにねこがいるので」\n${s.name}は、取れなかった。${g.over === 'awake' ? '\nねこは、行ってしまった。' : ''}`;
   try {
     let image;
     try {
@@ -320,7 +358,7 @@ function paint(dt) {
   const f = V.face;
   const tip = toWindow(g.tip);
   const state = g.over === 'awake' ? 4 : stirNow(g);
-  if (g.over !== 'awake' || since < 0.9) face(c, f.x, f.y - (g.over === 'awake' ? Math.sin(clamp(since / 0.9) * Math.PI) * 26 : 0), f.s, state, clock, { look: clamp((tip.x - f.x) / 300, -1, 1), pet: g.petting > g.t - 0.2 && !g.over });
+  if ((g.over !== 'awake' || since < 0.9) && (V.wide || g.over === 'awake' || !app.hasAttribute('data-full'))) face(c, f.x, f.y - (g.over === 'awake' ? Math.sin(clamp(since / 0.9) * Math.PI) * 26 : 0), f.s, state, clock, { look: clamp((tip.x - f.x) / 300, -1, 1), pet: g.petting > g.t - 0.2 && !g.over });
   if (state === 0 && !g.over) {
     c.fillStyle = '#fff4dc';
     for (let i = 0; i < 2; i++) {
@@ -382,7 +420,9 @@ cv.addEventListener('pointerdown', (e) => {
   down(toRoom(e.clientX, e.clientY));
 });
 function down(p) {
+  const shot = { ...snapshot(g), wet: wet.length };
   const r = press(g, p);
+  if (r !== 'over') shots = [...shots.slice(-59), shot];
   if (r === 'short') {
     short = 1;
     sfx.short();
@@ -466,7 +506,7 @@ $('sheet').onclick = (e) => {
 function wants(small) {
   const d = doneOf(small);
   card(
-    `<h2 id="cardTitle">${small ? '子ねこも 乗せて' : 'ほしい物を えらぶ'}</h2><div class="wants">${STAGES.map((s, i) => `<button class="want${d[s.id] !== undefined ? ' done' : ''}" data-i="${i}"${isOpen(i, small) ? '' : ' disabled'}><b>${s.name}</b><span>${d[s.id] !== undefined ? sleepOf(d[s.id] / 100) : s.time}</span></button>`).join('')}</div>
+    `<h2 id="cardTitle">${small ? '子ねこも 乗せて' : 'ほしい物を えらぶ'}</h2><div class="wants">${STAGES.map((s, i) => `<button class="want${d[s.id] !== undefined ? ' done' : ''}" data-i="${i}"${isOpen(i, small) ? '' : ' disabled'}><b>${s.name}</b><span>${d[s.id] === undefined ? s.time : d[s.id] < 100 ? sleepOf(d[s.id] / 100) : 'もどして取れた'}</span></button>`).join('')}</div>
     ${allDone() ? `<button class="btn" data-small style="margin-bottom:8px">${small ? 'ねこ1ぴきに もどす' : '子ねこも 乗せる（起きやすい）'}</button>` : ''}<button class="btn" data-close>とじる</button>`,
     () => {
       $('card').querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => begin(Number(b.dataset.i), small)));

@@ -1,183 +1,417 @@
-/* ---------- お年玉は全部でいくら？ ----------
- * Every selector starts with .od. Rows and bars are made by the page script, so these are global.
- * Wide: input on the left, this new year on the right. Narrow: answer first, then input.
- * The years ahead run the full width underneath.
+/* ---------- お年玉は全部でいくら？: envelopes in a row on the red cloth of New Year ----------
+ * The cloth is the first screen: the sum and the money to get ready, the envelopes (each is a button),
+ * and the years at its foot, where the envelopes go one by one. Its colours do not follow the dark setting.
  */
-
-.od-bench {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-areas: 'in out';
-  gap: 20px;
-  align-items: start;
+.od-cloth {
+  --felt: #b3301f;
+  --felt-deep: #8f2215;
+  --slip: #fff6e4;
+  --slip-ink: #2a1712;
+  margin-inline: calc(50% - 50vw);
+  background-color: var(--felt);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='126'%3E%3Cpath d='M0 0L72 126M72 0L0 126M36 0V126M0 42L36 63 72 42M0 84L36 63 72 84M0 42V84M72 42V84M0 0L36 21 72 0M0 126L36 105 72 126' fill='none' stroke='%23a92b1b' stroke-width='2'/%3E%3C/svg%3E");
+  color: #fff;
 }
-.od-in,
-.od-out {
-  display: grid;
-  gap: 12px;
-  min-width: 0;
+.od:not([data-ready]) .od-in {
+  visibility: hidden;
 }
-.od-in {
-  grid-area: in;
-}
-.od-out {
-  grid-area: out;
-}
-.od p {
+.od p,
+.od ul {
   margin: 0;
-}
-.od-h2 {
-  margin: 0;
-  font-family: var(--display);
-  font-size: var(--fs-xl);
-  font-weight: 800;
-}
-.od .pane {
-  gap: 14px;
-}
-
-/* ---- This new year ---- */
-
-.od-total {
-  font-family: var(--display);
-  font-size: clamp(3.25rem, 11vw, 6rem);
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-}
-.od-bags {
-  font-size: var(--fs-xl);
-  font-weight: 800;
-}
-.od-money {
-  display: grid;
-  gap: 4px;
-  margin: 14px 0;
   padding: 0;
   list-style: none;
 }
-.od-money li {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 6px 16px;
-  border-radius: var(--r-md);
-  background: var(--bg);
-  color: var(--text);
+.od-in {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.62fr) minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  gap: 8px 48px;
+  width: var(--page);
+  min-height: calc(100svh - var(--head-top));
+  margin-inline: auto;
+  padding: 36px 0 24px;
+}
+.od-when span {
+  display: inline-block;
+}
+.od-in > * {
+  min-width: 0;
+}
+
+/* ---- The sum, and the money to get ready ---- */
+.od-sum {
+  align-self: center;
+}
+.od-sum h1 {
+  margin: 0 0 clamp(12px, 3svh, 32px);
+  font-size: var(--fs-xl);
+  line-height: 1.3;
+}
+.od-when {
+  font-weight: 700;
+}
+.od-when b {
+  font-family: var(--display);
+  font-size: var(--fs-xl);
   font-weight: 800;
 }
-.od-money li.is-zero {
-  color: var(--muted);
-  font-weight: 600;
-}
-.od-money b {
+.od .od-total {
+  margin: 0 0 clamp(10px, 2.4svh, 24px) -0.03em;
   font-family: var(--display);
-  font-size: var(--fs-2xl);
+  font-size: clamp(3.4rem, 7.2vw, 6.4rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-.od-thousand {
+.od-purse {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  min-height: 118px;
+}
+.od-purse li {
+  display: grid;
+  justify-items: start;
+  width: 88px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.od-purse svg {
+  width: 84px;
+  height: 70px;
+  overflow: visible;
+}
+.od-purse b {
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1.1;
+}
+.od-thousand-row {
+  padding-top: 10px !important;
+}
+.od-pill {
   min-height: 44px;
-  padding: 0 18px;
-  border: 2px solid var(--on-hi);
+  padding: 0 16px;
+  border: 0;
   border-radius: var(--r-pill);
-  background: transparent;
-  color: var(--on-hi);
+  background: var(--felt-deep);
+  color: #fff;
+  font: inherit;
   font-size: var(--fs-sm);
   font-weight: 800;
 }
-.od-thousand[aria-pressed='true'] {
-  background: var(--on-hi);
-  color: var(--hi);
+.od-pill[aria-pressed='true'] {
+  background: var(--slip);
+  color: var(--slip-ink);
 }
 
-.od-bags-list,
-.od-year ul {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.od-bags-list li,
-.od-year li {
+/* ---- The envelopes ---- */
+.od-row {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 14px;
-  border-radius: var(--r-md);
-  background: var(--bg);
+  flex-direction: column;
+  justify-content: center;
+}
+.od-hint {
+  min-height: 1.8em;
+  font-size: var(--fs-sm);
   font-weight: 700;
+  text-align: center;
+  word-break: auto-phrase;
+  --ph: 1;
 }
-.od-bags-list span,
-.od-year li span {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.od-bags-list b,
-.od-year li b {
-  margin-left: auto;
-  font-family: var(--display);
-  font-size: var(--fs-lg);
-  white-space: nowrap;
-}
-.od-dot {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 4px;
-}
-.od-tone-0 {
-  background: var(--text);
-}
-.od-tone-1 {
-  background: var(--hi);
-}
-.od-tone-2 {
-  background: color-mix(in srgb, var(--text) 55%, var(--surface));
-}
-.od-tone-3 {
-  background: color-mix(in srgb, var(--text) 25%, var(--surface));
-}
-
-/* ---- Rule and children ---- */
-
-.od .od-seg span {
+.od-bags {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  align-content: center;
-  padding: 8px 4px;
-  font-size: var(--fs-sm);
-  text-align: center;
+  gap: 14px 18px;
+  --bag: clamp(118px, 11.4vw, 160px);
 }
-.od-seg i {
-  font-style: normal;
+.od-bags:is([data-n='6'], [data-n='7'], [data-n='8']) {
+  --bag: clamp(96px, 9.6vw, 128px);
 }
-.od-steps {
+.od-bags:is([data-n='9'], [data-n='10'], [data-n='11'], [data-n='12'], [data-n='13']) {
+  --bag: clamp(78px, 7.4vw, 100px);
+}
+.od-bags li {
   display: grid;
-  gap: 4px;
-  margin: 0 0 8px;
+  align-content: end;
+  width: var(--bag);
+}
+.od-bags li:has(.od-add),
+.od-bags li:has(.is-over) {
+  padding-bottom: 32px;
+}
+.od-bag {
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  width: 100%;
   padding: 0;
-  list-style: none;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.2s var(--ease);
 }
-.od-steps li {
+.od-bag svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.od-bag b {
+  margin-top: 4px;
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.od-bags:is([data-n='9'], [data-n='10'], [data-n='11'], [data-n='12'], [data-n='13']) .od-bag b {
+  font-size: var(--fs-sm);
+}
+.od-bag[aria-pressed='true'] {
+  transform: translateY(-10px);
+}
+.od-bag[aria-pressed='true'] b {
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  background: var(--slip);
+  color: var(--slip-ink);
+}
+@media (hover: hover) {
+  .od-bag:hover {
+    transform: translateY(-6px);
+  }
+}
+.od-bag:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+.od-peek {
+  animation: od-out 0.42s var(--ease);
+}
+@keyframes od-out {
+  from {
+    transform: translateY(46px);
+  }
+}
+/* An empty place: a child who gets none any more, or one who is not there yet. */
+.od-bag.is-over,
+.od-bag.od-add {
+  align-content: center;
+  height: auto;
+  aspect-ratio: 1 / 1.1;
+  border: 2px dashed rgb(255 255 255 / 0.55);
+  border-radius: 6px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.od-bag.is-over {
+  border-style: solid;
+  border-color: rgb(255 255 255 / 0.28);
+}
+.od-bag.od-add span {
+  font-family: var(--display);
+  font-size: var(--fs-3xl);
+  font-weight: 800;
+  line-height: 1.1;
+}
+.od-bag small {
+  max-width: 5em;
+  font-size: var(--fs-xs);
+}
+.od-bag.is-over span {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* ---- The foot: the years, or the slip on which one envelope is changed ---- */
+.od-foot {
+  grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 44px 6.4em 44px;
+  align-items: end;
+  min-height: 176px;
+}
+.od-years-head {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  padding: 4px 4px 4px 14px;
-  border-radius: var(--r-md);
-  background: var(--bg);
+  gap: 8px 18px;
+  margin-bottom: 6px;
+}
+.od-years-head p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.od-years-head p b {
+  font-family: var(--display);
+  font-size: var(--fs-xl);
   font-weight: 800;
 }
+.od-years-head p small {
+  font-size: var(--fs-xs);
+}
+.od-years-head .btn {
+  min-width: 9em;
+}
+.od-limit {
+  display: flex;
+  margin-left: auto;
+  border-radius: var(--r-pill);
+  background: var(--felt-deep);
+}
+.od-limit button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+.od-limit button[aria-pressed='true'] {
+  background: var(--slip);
+  color: var(--slip-ink);
+}
+.od-ruler {
+  position: relative;
+}
+.od-bars {
+  display: flex;
+  gap: 4px;
+}
+.od-bars > span {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.od-bars i {
+  display: flex;
+  flex-direction: column-reverse;
+  height: 78px;
+  border-bottom: 3px solid rgb(255 255 255 / 0.4);
+}
+.od-bars em {
+  display: block;
+  box-shadow: none;
+  border-top: 1px solid var(--felt);
+}
+.od-bars .is-now i {
+  border-bottom-color: var(--hi);
+  background: rgb(255 255 255 / 0.2);
+}
+.od-bars small {
+  display: flex;
+  justify-content: center;
+  height: 1.6em;
+  overflow: visible;
+  font-family: var(--display);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.od-bars .is-now small {
+  font-size: var(--fs-md);
+}
+.od-ruler input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.od-ruler:focus-within .od-bars {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
+.od-edit {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.8fr) minmax(0, 1.3fr) auto;
+  align-items: end;
+  gap: 6px 20px;
+  padding: 18px 22px;
+  border-radius: 4px;
+  background: var(--slip);
+  color: var(--slip-ink);
+  color-scheme: light;
+}
+.od-edit label > span,
+.od-f-yen > span {
+  display: block;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+.od .od-edit input,
+.od .od-edit select {
+  min-height: 48px;
+  border: 0;
+  border-bottom: 2px solid var(--slip-ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--slip-ink);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+.od .od-edit select {
+  background: #f3e4c6;
+}
+.od-f-yen > div {
+  display: flex;
+  gap: 6px;
+}
+.od-f-note {
+  grid-column: 1 / 4;
+  order: 5;
+  min-height: 44px;
+}
+.od-all {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.od-f-do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.od-gone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding-bottom: 10px !important;
+  font-weight: 700;
+}
+
+/* ---- An amount with − and ＋ ---- */
 .od-yen {
   display: flex;
+  flex: 1;
   align-items: center;
   gap: 2px;
   min-width: 0;
-  min-height: 44px;
 }
 .od .od-yen input {
   width: 100%;
@@ -185,292 +419,109 @@
   min-height: 44px;
   padding: 0 4px;
   border: 0;
-  border-radius: var(--r-md);
-  background: var(--surface);
-  color: var(--text);
+  border-bottom: 2px solid currentcolor;
+  border-radius: 0;
+  background: transparent;
   font-family: var(--display);
-  font-size: var(--fs-lg);
+  font-size: var(--fs-xl);
   font-weight: 800;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 .od-yen i {
   font-style: normal;
+  font-weight: 700;
 }
 .od-sq {
-  min-width: 44px;
-  min-height: 44px;
+  flex: none;
+  width: 48px;
+  min-height: 48px;
   padding: 0;
   border: 0;
-  border-radius: var(--r-md);
-  background: var(--surface);
-  color: var(--text);
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: var(--on-accent);
   font-family: var(--display);
   font-size: var(--fs-xl);
   font-weight: 800;
+}
+.od-edit .od-sq {
+  background: var(--slip-ink);
+  color: var(--slip);
 }
 .od-sq:disabled {
   opacity: 0.3;
 }
-.od-sq:active:not(:disabled) {
-  background: var(--hi);
-  color: var(--on-hi);
-}
-.od .od-live {
-  padding: 10px 14px;
-  border-radius: var(--r-md);
-  background: var(--hi-soft);
-  font-weight: 800;
-  word-break: auto-phrase;
-  --ph: 1;
-}
-.od-live:empty {
-  display: none;
-}
-.od-kids {
+
+/* ---- Under the cloth ---- */
+.od-under {
   display: grid;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 40px 64px;
+  align-items: start;
+  padding: 48px 0 16px;
+}
+.od-under section {
+  display: grid;
+  gap: 14px;
+}
+.od-under h2 {
   margin: 0;
-  padding: 0;
-  list-style: none;
+  font-size: var(--fs-2xl);
 }
-.od-kid {
+.od-seg i {
+  font-style: normal;
+}
+.od-steps li {
   display: grid;
-  grid-template-columns: 14px minmax(0, 1fr) minmax(0, 7.5em) 44px;
+  grid-template-columns: minmax(5em, 1fr) 48px minmax(0, 8.500em) 48px;
   align-items: center;
   gap: 8px;
-  padding: 8px 8px 8px 12px;
-  border-radius: var(--r-md);
-  background: var(--bg);
+  padding: 5px 0;
+  font-weight: 800;
 }
-.od-gone {
+.od-memo {
+  margin: 0;
+  padding: 4px 0 4px 18px;
+  border-left: 6px solid var(--hi);
+  font-family: var(--sans);
+  font-size: var(--fs-base);
+  line-height: 1.9;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.od-memo-do {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
-  padding: 8px 8px 8px 14px;
-  border-radius: var(--r-md);
-  background: var(--hi-soft);
-  font-weight: 800;
-}
-.od-gone span {
-  min-width: 0;
-  word-break: auto-phrase;
-  --ph: 1;
-}
-.od-gone .btn {
-  flex: none;
-}
-.od-send p {
-  margin: 0 0 6px;
-}
-.od .od-sent {
-  font-weight: 800;
 }
 .od-sent:empty {
   display: none;
-}
-.od .od-kid input[type='text'],
-.od .od-kid select {
-  min-width: 0;
-  min-height: 48px;
-  padding: 0 10px;
-  background-color: var(--surface);
-  font-weight: 700;
-}
-
-/* ---- The years ahead ---- */
-
-.od-future {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  margin-top: 20px;
-  padding: 24px;
-  border-radius: var(--r-lg);
-  background: var(--surface);
-}
-.od-future-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
-}
-.od-future h2 {
-  margin: 0;
-  font-size: var(--fs-2xl);
-  line-height: 1.35;
-  word-break: auto-phrase;
-  --ph: 1;
-}
-.od-limit {
-  display: flex;
-  gap: 4px;
-  padding: 4px;
-  border-radius: var(--r-pill);
-  background: var(--bg);
-}
-.od-limit button {
-  min-height: 44px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: var(--r-pill);
-  background: transparent;
-  color: var(--text);
-  font-size: var(--fs-sm);
-  font-weight: 800;
-}
-.od-limit button[aria-pressed='true'] {
-  background: var(--text);
-  color: var(--bg);
-}
-.od-sum {
-  display: grid;
-  gap: 4px;
-  font-family: var(--display);
-  font-size: var(--fs-xl);
-  font-weight: 800;
-  line-height: 1.5;
-}
-.od-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: 0.3em;
-}
-.od-line b {
-  padding: 0 0.25em;
-  border-radius: var(--r-sm);
-  background: var(--hi);
-  color: var(--on-hi);
-  font-size: var(--fs-2xl);
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-/* A short row that slides sideways; up and down still moves the page. */
-.od-chart {
-  display: flex;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding: 8px 4px 4px;
-  border-radius: var(--r-md);
-  background: var(--bg);
-}
-.od-col {
-  display: grid;
-  flex: 1 0 44px;
-  max-width: 88px;
-  gap: 6px;
-  padding: 4px 0;
-  border: 0;
-  border-radius: var(--r-md);
-  background: transparent;
-  color: var(--text);
-}
-.od-col[aria-pressed='true'] {
-  background: var(--surface-2);
-}
-.od-stack {
-  position: relative;
-  display: block;
-  height: 180px;
-  margin-top: 20px;
-}
-.od-bar {
-  display: flex;
-  flex-direction: column-reverse;
-  height: 100%;
-  width: 58%;
-  margin-inline: auto;
-}
-.od-bar i {
-  flex: none;
-  box-shadow: inset 0 -2px 0 var(--bg);
-}
-.od-bar i:last-child {
-  border-radius: 6px 6px 0 0;
-}
-.od-stack small {
-  position: absolute;
-  left: 0;
-  right: 0;
-  font-family: var(--display);
-  font-size: var(--fs-2xs);
-  font-weight: 800;
-  line-height: 1.6;
-  text-align: center;
-  white-space: nowrap;
-}
-.od-col-year {
-  font-family: var(--display);
-  font-size: var(--fs-xs);
-  font-weight: 800;
-}
-.od-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--fs-sm);
-  font-weight: 700;
-}
-.od-legend li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.od-year {
-  display: grid;
-  gap: 8px;
-  width: min(100%, 560px);
-}
-.od .od-year > p {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  font-family: var(--display);
-  font-size: var(--fs-xl);
-  font-weight: 800;
 }
 .od-table summary {
   display: flex;
   align-items: center;
   width: fit-content;
   min-height: 44px;
-  padding: 0 18px;
-  border-radius: var(--r-pill);
-  background: var(--bg);
-  font-size: var(--fs-sm);
   font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
   cursor: pointer;
 }
 .od-table table {
   width: min(100%, 720px);
   margin-top: 10px;
-  border-collapse: separate;
-  border-spacing: 0 4px;
+  border-collapse: collapse;
   font-size: var(--fs-sm);
   text-align: left;
 }
-.od-table thead th {
-  padding: 0 10px;
-  color: var(--muted);
-}
-.od-table tbody th,
-.od-table tbody td {
-  padding: 8px 10px;
-  background: var(--bg);
+.od-table th,
+.od-table td {
+  padding: 8px 10px 8px 0;
+  border-bottom: 1px solid var(--line);
   vertical-align: top;
 }
-.od-table tbody th {
-  border-radius: var(--r-sm) 0 0 var(--r-sm);
-  font-family: var(--display);
-}
-.od-table tbody td:last-child {
-  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+.od-table td:last-child {
   font-family: var(--display);
   font-weight: 800;
   text-align: right;
@@ -481,90 +532,112 @@
 }
 
 @media (max-width: 900px) {
-  .od-bench {
+  .od-in {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: none;
-    gap: 12px;
-  }
-  /* Who, how much in all, how it is decided, the memo: the answer stands right under the children. */
-  .od-in,
-  .od-out {
-    display: contents;
-  }
-  .od-rule {
-    order: 2;
-  }
-  .od-answer {
-    order: 1;
-  }
-  .od-memo {
-    order: 3;
-  }
-  .od-send {
-    order: 4;
-  }
-  .od-future {
-    margin-top: 12px;
-  }
-}
-
-@media (max-width: 640px) {
-  .od-future {
-    padding: 18px 12px;
-  }
-  .od-future h2 {
-    font-size: var(--fs-xl);
+    grid-template-rows: auto 1fr auto;
+    gap: 14px;
+    width: min(100% - 32px, 720px);
+    padding: 16px 0 14px;
   }
   .od-sum {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 12px;
+  }
+  .od-sum h1 {
+    grid-column: 1 / -1;
+    margin: 0 0 6px;
     font-size: var(--fs-lg);
   }
-}
-
-/* 文字を大きく on a phone: the label and the name each get their own line. */
-@media (max-width: 640px) {
-  html[data-text='large'] .od-steps li {
-    grid-template-columns: 44px minmax(0, 1fr) 44px;
-    padding: 6px;
+  .od .od-total {
+    margin-bottom: 8px;
+    font-size: clamp(2.6rem, 15vw, 5.6rem);
   }
-  html[data-text='large'] .od-steps span {
+  .od-purse {
     grid-column: 1 / -1;
-    padding-left: 8px;
+    gap: 6px 10px;
+    align-content: start;
+    min-height: 84px;
   }
-  html[data-text='large'] .od-kid {
-    grid-template-columns: 14px minmax(0, 1fr) 44px;
+  .od-purse li {
+    grid-template-columns: 46px auto;
+    align-items: center;
+    column-gap: 6px;
+    width: auto;
   }
-  html[data-text='large'] .od-kid select {
-    grid-column: 2;
-    grid-row: 2;
+  .od-purse svg {
+    grid-row: 1 / 3;
+    width: 46px;
+    height: 39px;
   }
-  html[data-text='large'] .od-kid .od-remove {
-    grid-column: 3;
-    grid-row: 1;
+  .od-purse span {
+    align-self: end;
+    font-size: var(--fs-2xs);
   }
-}
-/* いちばん細い画面も、学年の名前は上の段に。 */
-@media (max-width: 359px) {
-  .od-steps li {
-    grid-template-columns: 44px minmax(0, 1fr) 44px;
-    padding: 6px;
+  .od-purse b {
+    align-self: start;
   }
-  .od-steps span {
+  .od-thousand-row {
     grid-column: 1 / -1;
-    padding-left: 8px;
+    padding-top: 8px !important;
+  }
+  .od-bags {
+    gap: 10px 8px;
+    --bag: min(23%, 150px);
+  }
+  .od-bags:is([data-n='1'], [data-n='2'], [data-n='3']) {
+    --bag: min(31%, 170px);
+  }
+  .od-bags:is([data-n='5'], [data-n='6']) {
+    --bag: min(28%, 150px);
+  }
+  .od-bags:is([data-n='7'], [data-n='8'], [data-n='9'], [data-n='10'], [data-n='11'], [data-n='12'], [data-n='13']) {
+    --bag: min(22%, 130px);
+  }
+  .od-bag b {
+    font-size: var(--fs-base);
+  }
+  .od-foot {
+    min-height: 168px;
+  }
+  .od-years-head {
+    gap: 4px 10px;
+  }
+  .od-years-head p {
+    order: 3;
+    width: 100%;
+  }
+  .od-bars {
+    gap: 2px;
+  }
+  .od-bars i {
+    height: 56px;
+  }
+  .od-edit {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 6px 14px;
+    padding: 12px 14px;
+  }
+  .od-f-yen,
+  .od-f-note,
+  .od-f-do {
+    grid-column: 1 / -1;
+  }
+  .od-f-note {
+    order: 0;
+    min-height: 40px;
+  }
+  .od-f-do {
+    padding-top: 4px !important;
+  }
+  .od-under {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    padding-top: 32px;
   }
 }
-
-/* 360px より細いと名前の欄が1文字も入らないので、学年は下の段に。 */
-@media (max-width: 380px) {
-  .od-kid {
-    grid-template-columns: 14px minmax(0, 1fr) 44px;
-  }
-  .od .od-kid select {
-    grid-column: 2;
-    grid-row: 2;
-  }
-  .od-kid .od-remove {
-    grid-column: 3;
-    grid-row: 1;
+@media (prefers-reduced-motion: reduce) {
+  .od-peek {
+    animation: none;
   }
 }

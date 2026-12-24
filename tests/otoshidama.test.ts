@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { amountFor, future, memo, newYear, parseAmount, readState, sampleState, split, type State } from '../src/lib/otoshidama';
+import { amountFor, forAll, future, memo, knobFor, newYear, parseAmount, readState, sampleState, setOwn, split, turnKnob, type State } from '../src/lib/otoshidama';
 
 const state = (over: Partial<State>): State => ({ ...sampleState(), ...over });
 
@@ -24,6 +24,25 @@ describe('お年玉', () => {
       [2028, 1, 3500],
     ]);
     expect(amountFor(12, s)).toBe(9000);
+  });
+
+  it('changes the sum of everybody the rule holds for, and says what a later year needs', () => {
+    const s = turnKnob(knobFor(8, sampleState()), 7000, sampleState());
+    expect([amountFor(7, s), amountFor(9, s), amountFor(4, s)]).toEqual([7000, 7000, 3000]);
+    expect(turnKnob('perAge', 9999, s).perAge).toBe(3000);
+    // 2039年の元日は、ハル（高3）だけ。
+    expect(newYear(s, 12)).toMatchObject({ total: 10_000, bags: 1, counts: { 10000: 1 } });
+  });
+
+  it('gives one child another sum, keeps the difference, and can make it the rule', () => {
+    const two = state({ kids: [{ name: 'a', level: 7 }, { name: 'b', level: 9 }] });
+    const own = setOwn(0, 7000, two);
+    expect(newYear(own).shares.map((x) => x.amount)).toEqual([7000, 5000]);
+    // 高校生になっても、2,000円の差はそのまま。
+    expect(newYear(own, 3).shares.map((x) => x.amount)).toEqual([12_000, 10_000]);
+    expect(readState(JSON.parse(JSON.stringify(own)))).toEqual(own);
+    expect(setOwn(0, 5000, own)).toEqual(two);
+    expect(newYear(forAll(0, own)).shares.map((x) => x.amount)).toEqual([7000, 7000]);
   });
 
   it('finds the biggest year and the last envelope', () => {

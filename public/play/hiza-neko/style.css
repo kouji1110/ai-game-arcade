@@ -140,6 +140,23 @@ button {
 #foot button {
   pointer-events: auto;
 }
+#app[data-full]:not([data-wide]) #foot {
+  left: 0;
+  padding-left: 16px;
+}
+/* 背の低い画面では、部屋にかからないように、行を詰める */
+@media (max-height: 700px) {
+  #app:not([data-wide]) #foot {
+    padding-top: 0;
+  }
+  #app:not([data-wide]) #endTitle {
+    font-size: 18px;
+  }
+  #app:not([data-wide]) #endLine {
+    margin: 0 0 4px;
+    line-height: 1.25;
+  }
+}
 #say {
   margin: 0;
   font: 400 clamp(17px, 4.7vmin, 27px)/1.4 'Omori', sans-serif;
@@ -174,6 +191,12 @@ button {
   background: var(--paper);
   color: var(--ink);
 }
+.btn.back {
+  flex: 1;
+  border-color: #ffd83d;
+  background: #ffd83d;
+  color: var(--ink);
+}
 .btn:active {
   transform: scale(0.97);
 }
@@ -202,6 +225,7 @@ button:focus-visible {
 #app[data-wide] #end .row {
   grid-area: 1 / 2 / 3 / 3;
 }
+#app[data-wide] .btn.back,
 #app[data-wide] .btn.main {
   min-width: 220px;
 }

@@ -53,6 +53,8 @@ const LAST_LEVEL: Record<Limit, number> = { school: 12, twenty: 14 };
 export interface Kid {
   name: string;
   level: number;
+  /** この子だけ、決め方の金額にいくら足すか（へらすならマイナス）。学年が上がっても、差はそのまま。 */
+  extra?: number;
 }
 
 export interface State {
@@ -92,6 +94,7 @@ export function readState(raw: unknown): State {
     s.kids = r.kids.slice(0, MAX_KIDS).map((k: Partial<Kid> | null) => ({
       name: typeof k?.name === 'string' ? k.name.slice(0, MAX_NAME) : '',
       level: int(k?.level, MIN_LEVEL, MAX_LEVEL, 1),
+      ...(int(k?.extra, -MAX_AMOUNT, MAX_AMOUNT, 0) ? { extra: k!.extra! } : {}),
     }));
   }
   if (r.mode === 'same' || r.mode === 'age') s.mode = r.mode;
@@ -104,10 +107,54 @@ export function readState(raw: unknown): State {
   return s;
 }
 
+/** その学年の子の金額を決めている所。学年の段、みんな同じ額、年齢にかける額のどれか。 */
+export type Knob = number | 'same' | 'perAge';
+
+export const knobFor = (level: number, s: State): Knob =>
+  s.mode === 'same' ? 'same' : s.mode === 'age' ? 'perAge' : TIERS.findIndex((t) => level <= t.upTo);
+
+export const knobMax = (knob: Knob): number => (knob === 'perAge' ? MAX_PER_AGE : MAX_AMOUNT);
+export const knobStep = (knob: Knob): number => (knob === 'perAge' ? 100 : 500);
+
+export const readKnob = (knob: Knob, s: State): number => (knob === 'same' ? s.same : knob === 'perAge' ? s.perAge : (s.tiers[knob] ?? 0));
+
+export function turnKnob(knob: Knob, value: number, s: State): State {
+  const v = Math.min(knobMax(knob), Math.max(0, value));
+  if (knob === 'same') return { ...s, same: v };
+  if (knob === 'perAge') return { ...s, perAge: v };
+  return { ...s, tiers: s.tiers.map((t, i) => (i === knob ? v : t)) };
+}
+
 export function amountFor(level: number, s: State): number {
   if (s.mode === 'same') return s.same;
   if (s.mode === 'age') return ageOf(level) * s.perAge;
   return s.tiers[TIERS.findIndex((t) => level <= t.upTo)] ?? 0;
+}
+
+/** その子の金額。決め方の金額に、その子だけの差を足す。 */
+export const amountOf = (kid: Kid, level: number, s: State): number =>
+  Math.min(MAX_AMOUNT, Math.max(0, amountFor(level, s) + (kid.extra ?? 0)));
+
+/** この子だけの金額にする。決め方と同じになったら、差は持たない。 */
+export function setOwn(index: number, amount: number, s: State): State {
+  const v = Math.min(MAX_AMOUNT, Math.max(0, amount));
+  return {
+    ...s,
+    kids: s.kids.map((k, i) => {
+      if (i !== index) return k;
+      const extra = v - amountFor(k.level, s);
+      return { name: k.name, level: k.level, ...(extra ? { extra } : {}) };
+    }),
+  };
+}
+
+/** この子の金額を、同じ決め方の子みんなの金額にする。年齢にかける決め方では、できない。 */
+export function forAll(index: number, s: State): State {
+  const kid = s.kids[index]!;
+  const knob = knobFor(kid.level, s);
+  if (knob === 'perAge') return s;
+  const next = turnKnob(knob, amountOf(kid, kid.level, s), s);
+  return { ...next, kids: s.kids.map((k) => (knobFor(k.level, s) === knob ? { name: k.name, level: k.level } : k)) };
 }
 
 export const MONEY = [10_000, 5000, 1000, 500, 100] as const;
@@ -141,12 +188,13 @@ const sum = (list: Share[]) => list.reduce((n, s) => n + s.amount, 0);
 /** YEAR から after 年後のお正月。2年目からは、決めた学年をこえた子は入らない。 */
 function sharesAfter(s: State, after: number): Share[] {
   return s.kids
-    .map((k, index) => ({ index, name: kidName(k, index), level: k.level + after, amount: amountFor(k.level + after, s) }))
+    .map((k, index) => ({ index, name: kidName(k, index), level: k.level + after, amount: amountOf(k, k.level + after, s) }))
     .filter((x) => after === 0 || x.level <= LAST_LEVEL[s.limit]);
 }
 
-export function newYear(s: State) {
-  const shares = sharesAfter(s, 0);
+/** YEAR から after 年後のお正月に、いくら要るか。 */
+export function newYear(s: State, after = 0) {
+  const shares = sharesAfter(s, after);
   const counts: Counts = split(0);
   for (const x of shares) {
     const c = split(x.amount, s.thousandOnly);

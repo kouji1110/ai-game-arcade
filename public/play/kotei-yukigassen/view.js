@@ -3,7 +3,7 @@
  * x は横、y は高さ、z は奥行き（自分が 0、相手は奥）。
  */
 import { NAVY, WHITE, blob, burst, canvasOf, clock as drawClock, kid, LOOKS, lump, paintWall, rays, RED, school, wallLayer, HIGH } from './draw.js';
-import { CELL, GAP, N, SPAN, depth, rng, wallZ } from './logic.js';
+import { CELL, GAP, N, SPAN, depth, heightOf, rng, wallZ } from './logic.js';
 
 const EYE = 100; // 目の高さ
 const BACK = 100; // 目は、自分のうしろ
@@ -125,6 +125,55 @@ function wall(c, V, k, l, mine) {
   c.fill();
   c.drawImage(l.cv, near.x - SPAN * near.s, near.y - HIGH * near.s, SPAN * 2 * near.s, HIGH * near.s);
 }
+/**
+ * 自分の壁。高くなっても相手を見失わないように、相手と相手の壁がある所だけ、向こうが透ける。
+ * 稜線は残す（壁がなくなったわけではない。雪の量も当たりも、そのまま）。
+ */
+function myWall(c, V, w, l) {
+  const k = w.me;
+  const holes = w.foes.filter((q) => !q.out).map((q) => hole(V, q));
+  c.save();
+  for (const h of holes) {
+    c.beginPath();
+    c.rect(0, 0, V.w, V.h);
+    c.roundRect(...h);
+    c.clip('evenodd');
+  }
+  wall(c, V, k, l, true);
+  c.restore();
+  if (!holes.length) return;
+  c.save();
+  c.beginPath();
+  for (const h of holes) c.roundRect(...h);
+  c.clip();
+  c.globalAlpha = 0.24;
+  wall(c, V, k, l, true);
+  c.globalAlpha = 0.85;
+  c.strokeStyle = '#2f4fb8';
+  c.lineWidth = 1.6 * V.px;
+  c.lineJoin = 'round';
+  // 上の面の、手前のふちと奥のふち
+  for (const [dz, wob] of [[-4, 0], [5, 5]]) {
+    const o = V.at(k.home, 0, wallZ(k) + dz);
+    c.beginPath();
+    for (let i = 0; i <= N; i++) {
+      const x = i * CELL - SPAN;
+      const h = depth(k.snow, x);
+      c.lineTo(o.x + x * o.s, o.y - (h + lump(x + wob, h)) * o.s);
+    }
+    c.stroke();
+  }
+  c.restore();
+}
+/** 相手1人ぶんの、透ける所 [x, y, 幅, 高さ, 角]。体と、その子の壁が入る大きさ。 */
+function hole(V, k) {
+  const wallAt = V.at(k.home, 0, wallZ(k));
+  const me = V.at(k.x, heightOf(k) + 14, k.z);
+  const left = Math.min(wallAt.x - SPAN * 0.9 * wallAt.s, me.x - 24 * me.s);
+  const right = Math.max(wallAt.x + SPAN * 0.9 * wallAt.s, me.x + 24 * me.s);
+  const top = Math.min(me.y, wallAt.y - (Math.max(...k.snow) + 8) * wallAt.s);
+  return [left, top, right - left, wallAt.y + 8 * wallAt.s - top, 16 * wallAt.s];
+}
 function shade(c, V, x, z, r, a = 0.3) {
   const p = V.at(x, 0, z);
   c.fillStyle = `rgba(20,42,130,${a})`;
@@ -157,7 +206,7 @@ export function field(c, V, w, l, t, { air = true, pull = null, after = null } =
     list.push([wallZ(k), () => wall(c, V, k, l.get(k), false)]);
   }
   list.push([GAP, () => {
-    wall(c, V, w.me, l.get(w.me), true);
+    myWall(c, V, w, l.get(w.me));
     after?.();
   }]);
   list.push([0, () => {

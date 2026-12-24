@@ -58,6 +58,31 @@ export function open(stage, light = 1) {
   };
   return g;
 }
+/* ---- 起きる前へ もどる ---- */
+/**
+ * A cat that has been put back sleeps at least this well. Measured over 339 runs lost by a careless hand (median 0.60 before the
+ * last pull): from 0.3, a second try a third faster than careful and without petting still got through every one with one cat
+ * (from 0.45 three in four). With the kitten, who wakes easier, one has to be careful or pet her.
+ */
+export const SOUND = 0.3;
+/** Everything the room is at this moment, as a copy of its own (the stage never changes and is shared). */
+export function snapshot(g) {
+  const { stage, ...rest } = g;
+  return { stage, ...structuredClone(rest) };
+}
+/** Worth going back to: the robot stands still (or it would run straight on into the lap) and the tea is still in its cup. */
+const calm = (s) => s.things.every((q) => !q.on && !(q.id === s.stage.want && q.water !== undefined && q.water < 0.8));
+/**
+ * `shots` were taken before each touch, oldest first. Gives the room back as it was before the last touch worth going back to,
+ * no finger on it and the cat asleep again, and how many of the shots still lie before that moment.
+ */
+export function rewind(shots) {
+  let i = shots.length - 1;
+  while (i > 0 && !calm(shots[i])) i--;
+  const g = snapshot(shots[i]);
+  Object.assign(g, { over: null, why: '', events: [], down: false, hold: null, ending: undefined, petting: undefined, pet: 0, stir: Math.min(g.stir, SOUND) });
+  return { g, left: i };
+}
 export const find = (g, id) => g.things.find((q) => q.id === id);
 const goalOf = (g) => find(g, g.stage.want);
 export const reach = (g) => (g.tool ? find(g, g.tool).tool : 0);

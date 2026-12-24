@@ -1,241 +1,250 @@
 /* ---------- 何時に始めればいい？ ----------
- * Every selector starts with .gy. Rows are made by the page script, so these are global.
- * Wide: input on the left, answer on the right. Narrow: time, answer, steps, timeline.
+ * The first screen is the sky of that morning, from the hour one starts (top) to the hour one arrives (bottom).
+ * The sky and the colour of the words on it (--c, and --p for its opposite) are set by the page script; the
+ * colours of this scene do not change with the dark setting. Rows are made by the script, so these are global.
  */
 
-.gy-bench {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
-}
-.gy-col {
-  display: grid;
-  gap: 12px;
-  min-width: 0;
-}
-.gy-h2 {
-  margin: 0;
-  font-family: var(--display);
-  font-size: var(--fs-xl);
-  font-weight: 800;
+.gy {
+  margin-inline: calc(50% - 50vw);
 }
 
-.gy .gy-when {
-  gap: 14px;
+.gy-stage,
+.gy-scene {
+  --c: #000000;
+  --p: #ffffff;
+  min-height: calc(100svh - var(--head-top));
+  padding: 6px max(12px, env(safe-area-inset-right)) 12px max(12px, env(safe-area-inset-left));
+  background: #b4ddf6;
+  color: var(--c);
+  color-scheme: light;
 }
-.gy-presets {
+.gy:not([data-ready]) .gy-stage {
+  visibility: hidden;
+}
+.gy p,
+.gy ol {
+  margin: 0;
+}
+.gy ol {
+  padding: 0;
+  list-style: none;
+}
+/* Everything that lies straight on the sky takes the colour the script picked for its height. */
+.gy [data-ink] {
+  color: var(--c, #000000);
+  border-radius: var(--r-md);
+}
+
+.gy button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.gy button:focus-visible,
+.gy a:focus-visible,
+.gy select:focus-visible {
+  outline: 3px solid currentColor;
+  box-shadow: 0 0 0 6px var(--hi);
+}
+
+/* ---- the first screen: one column ---- */
+
+.gy-stage {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 8px;
 }
-.gy-preset {
+.gy .gy-stage > * {
+  width: min(100%, 560px);
+  margin-inline: auto;
+}
+.gy-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 10px;
+}
+.gy-back a {
+  display: inline-flex;
+  align-items: center;
   min-height: 44px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: var(--r-pill);
-  background: var(--bg);
-  color: var(--text);
+  padding: 0 4px;
   font-size: var(--fs-sm);
   font-weight: 800;
+  text-decoration: none;
 }
-.gy-preset[aria-pressed='true'] {
-  background: var(--text);
-  color: var(--bg);
+.gy-top h1 {
+  margin: 0;
+  font-size: var(--fs-base);
+  text-align: right;
 }
-.gy-time {
+.gy-presets {
+  grid-column: 1 / -1;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
+  gap: 6px;
 }
-.gy-time input {
-  min-height: 52px;
-  min-width: 10em;
-  padding: 0 16px;
-  border: 2px solid transparent;
-  border-radius: var(--r-md);
-  background: var(--bg);
-  color: var(--text);
-  font: inherit;
-  font-family: var(--display);
-  font-size: var(--fs-xl);
+.gy-presets button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 2px solid currentColor;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: inherit;
+  font-size: var(--fs-xs);
   font-weight: 800;
 }
-.gy-time input:focus {
-  border-color: var(--text);
-  outline: none;
+.gy-presets button[aria-pressed='true'] {
+  border-color: var(--c);
+  background: var(--c);
+  color: var(--p);
 }
 
-/* The title stays clear of the site header when the live view scrolls to it. */
-.gy-head {
-  scroll-margin-top: 80px;
+.gy-answer {
+  display: grid;
+  justify-items: center;
+  font-family: var(--display);
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
-
-/* Wide and tall enough: the answer stays in view while the steps are edited. */
-@media (min-width: 901px) and (min-height: 800px) {
-  .gy-col-out {
-    position: sticky;
-    top: 84px;
-  }
+.gy-answer-day:empty,
+.gy-answer-total:empty {
+  display: none;
 }
-
-/* ---- Answer ---- */
-
 .gy-answer-time {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  column-gap: 10px;
-  font-family: var(--display);
-  font-size: var(--fs-2xl);
-  font-weight: 800;
-  line-height: 1.15;
+  justify-content: center;
+  column-gap: 8px;
+  font-size: var(--fs-xl);
+  line-height: 1.1;
 }
 .gy-answer-time b {
-  font-size: clamp(4rem, 11vw, 6.5rem);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.03em;
+  font-size: clamp(4.25rem, 22vw, 6.5rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
 }
-.gy-answer-day:empty {
+.gy-answer-time b:empty {
   display: none;
 }
-.gy-answer-day {
-  flex-basis: 100%;
-}
 .gy-answer-total {
-  font-weight: 800;
-}
-.gy-go {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
-  margin-top: 14px !important;
-}
-.gy-go span {
   font-size: var(--fs-sm);
-  font-weight: 700;
-}
-/* The main button sits on yellow: keep it dark on hover too. */
-.gy-answer .btn:hover {
-  background: var(--ink);
-  color: var(--on-ink);
 }
 
-/* ---- Timeline ---- */
+/* ---- the band ---- */
 
-.gy .gy-line-pane {
-  gap: 14px;
-}
-.gy-line {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.gy-line li {
-  display: grid;
-  grid-template-columns: 4.2em 14px minmax(0, 1fr);
-  column-gap: 12px;
-}
-.gy-line li::before {
-  content: '';
-  grid-column: 2;
-  grid-row: 1;
-  width: 14px;
-  height: 14px;
-  margin-top: 6px;
-  border-radius: var(--r-pill);
-  background: var(--text);
-}
-/* The line down to the next dot. */
-.gy-line li:not(.is-end)::after {
-  content: '';
-  grid-column: 2;
-  grid-row: 1;
-  justify-self: center;
-  width: 2px;
-  height: calc(100% - 20px);
-  margin-top: 20px;
-  margin-bottom: -6px;
-  background: var(--text);
-}
-.gy-at {
-  grid-column: 1;
-  grid-row: 1;
+.gy-band {
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+}
+.gy .gy-rows {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 60px;
+}
+/* As tall as its minutes, but never too small for a finger. */
+.gy-seg {
+  flex: var(--m, 10) 0 calc(var(--m, 10) * 2.6px);
+  display: grid;
+  grid-template-columns: 3.6em minmax(0, 1fr);
+  gap: 8px;
+}
+.gy-seg.is-open {
+  flex: 0 0 auto;
+}
+.gy-at {
   align-self: start;
+  justify-self: end;
   font-family: var(--display);
-  font-size: var(--fs-xl);
+  font-size: var(--fs-lg);
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.1;
+  text-align: right;
   font-variant-numeric: tabular-nums;
 }
 .gy-at small {
+  display: block;
   font-size: var(--fs-2xs);
 }
-.gy-what {
-  grid-column: 3;
-  grid-row: 1;
+.gy-face {
+  position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 62px;
-  padding-bottom: 12px;
+  min-width: 0;
+  min-height: 44px;
+  border-radius: var(--r-sm);
+  background: #ffffff;
+  color: #0f1014;
+}
+.gy-seg-head {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: center;
+  gap: 0 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+.gy-seg-name {
+  flex: 1 1 9em;
+  min-width: 0;
+  font-size: var(--fs-md);
   font-weight: 800;
-  line-height: 1.5;
+  line-height: 1.4;
   overflow-wrap: anywhere;
+  word-break: auto-phrase;
+  --ph: 1;
 }
-.gy-what small {
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--muted);
+.gy-seg-note {
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  background: #e8e9ee;
+  font-size: var(--fs-2xs);
+  font-weight: 800;
 }
-.gy-line li.is-end::before {
-  background: var(--hi);
-  box-shadow: 0 0 0 2px var(--text);
+.gy-seg-note:empty {
+  display: none;
 }
-.gy-line li.is-end .gy-what {
-  min-height: 0;
-  padding-bottom: 0;
+.gy-seg-mins {
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  line-height: 1.4;
+  white-space: nowrap;
 }
-
-/* ---- Editor ---- */
-
-.gy .gy-edit {
-  gap: 14px;
+.gy-seg.is-open .gy-seg-head {
+  flex: none;
 }
-.gy-all {
-  margin: 0;
+.gy-seg.is-open .gy-face {
+  box-shadow: 0 0 0 3px #0f1014;
 }
-.gy-rows {
+.gy-seg-edit {
   display: grid;
   gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  padding: 0 10px 12px;
 }
-.gy-row {
-  display: grid;
-  gap: 8px;
-  padding: 12px;
-  border-radius: var(--r-md);
-  background: var(--bg);
-}
-.gy-row-top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 44px;
-  gap: 8px;
-}
-.gy .gy-row input[type='text'] {
+.gy-name {
+  width: 100%;
   min-height: 48px;
   padding: 0 12px;
-  background: var(--surface);
+  border: 0;
+  border-radius: var(--r-md);
+  background: #eef0f4;
+  color: #0f1014;
+  font-size: var(--fs-base);
   font-weight: 700;
 }
-.gy-row-bottom {
+.gy-seg-tools {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -248,52 +257,44 @@
   align-items: center;
   gap: 4px;
 }
-.gy .gy-row .gy-mins input {
-  width: 3em;
-  padding: 0 6px;
+.gy-mins {
+  font-weight: 800;
+}
+.gy-mins input {
+  width: 2.8em;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-md);
+  background: #eef0f4;
+  color: #0f1014;
   font-family: var(--display);
   font-size: var(--fs-xl);
   font-weight: 800;
   text-align: center;
 }
-.gy-mins span {
-  font-weight: 800;
+.gy-mins input[aria-invalid='true'] {
+  box-shadow: inset 0 0 0 2px #c4261a;
 }
-.gy .gy-row .gy-mins input[aria-invalid='true'] {
-  box-shadow: inset 0 0 0 2px var(--bad);
-}
-.gy-error {
-  margin: 0;
-  color: var(--bad);
+.gy-sq {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: #eef0f4;
+  color: #0f1014;
   font-size: var(--fs-sm);
   font-weight: 800;
 }
-.gy-error[hidden] {
-  display: none;
-}
-.gy-sq {
-  min-width: 44px;
-  min-height: 48px;
-  padding: 0 4px;
-  border: 0;
-  border-radius: var(--r-md);
-  background: var(--surface);
-  color: var(--text);
-  font-family: var(--display);
-  font-size: var(--fs-base);
-  font-weight: 800;
-}
-.gy-quiet {
-  min-width: 44px;
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--surface-2);
-}
-.gy-sq:disabled {
-  opacity: 0.3;
-}
 .gy-sq:active:not(:disabled) {
-  background: var(--hi);
-  color: var(--on-hi);
+  background: #0f1014;
+  color: #ffffff;
+}
+.gy p.gy-error {
+  color: #c4261a;
+  font-size: var(--fs-sm);
+  font-weight: 800;
 }
 .gy-usual {
   display: flex;
@@ -303,25 +304,297 @@
   font-size: var(--fs-sm);
   font-weight: 800;
 }
-.gy .gy-usual .tool-pick {
-  background: var(--hi);
-  color: var(--on-hi);
+.gy-usual .gy-pill {
+  background: #eef0f4;
+}
+/* The edge to pull, with a mouse only: a finger on a phone always moves the page. */
+.gy-grip {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .gy-grip {
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    right: 0;
+    bottom: -5px;
+    display: block;
+    height: 11px;
+    cursor: ns-resize;
+    user-select: none;
+  }
+  .gy-grip::after {
+    content: '';
+    position: absolute;
+    left: calc(50% - 20px);
+    top: 2px;
+    width: 40px;
+    height: 4px;
+    border-radius: var(--r-pill);
+    background: #0f1014;
+    opacity: 0.18;
+  }
+  .gy-grip:hover::after,
+  .gy-grip:active::after {
+    opacity: 1;
+  }
 }
 
-/* ---- Live ---- */
+/* ---- the foot: when one arrives, and go ---- */
 
-.gy-live,
-.gy-result {
+.gy-end {
   display: grid;
-  gap: 12px;
+  justify-items: center;
+  font-weight: 800;
+}
+.gy-ask {
+  font-size: var(--fs-xs);
+}
+.gy-end-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.gy-shift {
+  min-width: 56px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 2px solid currentColor;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+.gy-end-time {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px;
+  min-width: 9.5rem;
+  min-height: 48px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--display);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.gy-end-time b {
+  font-size: var(--fs-3xl);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+.gy-time-box {
+  display: flex;
+  gap: 14px;
+  margin-top: 8px;
+}
+.gy-time-box label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.gy-time-box select {
+  min-width: 4.5em;
+  min-height: 48px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: #ffffff;
+  color: #0f1014;
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+}
+.gy-go {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+.gy .gy-go .btn {
+  width: 100%;
+  min-height: 56px;
+  font-size: var(--fs-lg);
+}
+.gy .btn-hi:hover:not(:disabled) {
+  background: #0f1014;
+  color: #ffffff;
+}
+.gy-more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.gy-all {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+.gy-pill {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: #ffffff;
+  color: #0f1014;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+/* On a phone the button stays at the foot of the window while the band is read, and the two small
+   buttons come after the first screen, so that the band has the room. */
+@media (max-width: 759px) {
+  .gy .gy-stage > .gy-go {
+    position: sticky;
+    bottom: 8px;
+    z-index: 2;
+  }
+  /* Not over the fields of a row that is being changed. */
+  .gy .gy-stage:has(.is-open) > .gy-go {
+    position: static;
+  }
+  .gy .gy-ask,
+  .gy .gy-go p {
+    display: none;
+  }
+  .gy .gy-stage > .gy-more {
+    margin-top: 16px;
+  }
+}
+
+@media (max-width: 759px) and (max-height: 700px) {
+  .gy .gy-stage {
+    gap: 4px;
+  }
+  .gy-seg {
+    flex-basis: calc(var(--m, 10) * 1.6px);
+  }
+  .gy-answer-time b {
+    font-size: clamp(3.25rem, 17vw, 4rem);
+  }
+}
+
+/* ---- wide: the hours and the button on the left, the band down the right ---- */
+
+@media (min-width: 760px) {
+  .gy-stage {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    grid-template-rows: auto auto 1fr auto auto auto;
+    align-content: stretch;
+    column-gap: clamp(20px, 4vw, 64px);
+    row-gap: 12px;
+    padding: 16px max(24px, calc(50vw - 660px)) 20px;
+  }
+  /* Under the hours and the button the sky turns in the empty middle only, and melts into the band's sky. */
+  .gy-stage::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 auto 0 0;
+    width: calc(50% - 20px);
+    background: var(--calm, none);
+    -webkit-mask-image: linear-gradient(90deg, #000000 70%, transparent);
+    mask-image: linear-gradient(90deg, #000000 70%, transparent);
+  }
+  .gy .gy-stage > * {
+    grid-column: 1;
+    width: 100%;
+  }
+  .gy .gy-stage > .gy-band {
+    grid-column: 2;
+    grid-row: 1 / 6;
+  }
+  .gy-top {
+    grid-row: 1;
+  }
+  .gy-top h1 {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-bottom: 10px;
+    font-size: var(--fs-2xl);
+    text-align: left;
+  }
+  .gy-presets {
+    grid-row: 3;
+  }
+  .gy-presets button {
+    flex: 0 1 auto;
+    padding: 0 14px;
+  }
+  .gy-answer {
+    grid-row: 2;
+    justify-self: start;
+    justify-items: start;
+    margin-top: clamp(0px, 3vh, 32px);
+    text-align: left;
+  }
+  .gy-answer-time {
+    justify-content: flex-start;
+    font-size: var(--fs-3xl);
+  }
+  .gy-answer-time b {
+    flex-basis: 100%;
+    font-size: clamp(6rem, min(14vw, 24vh), 12rem);
+  }
+  .gy-answer-total {
+    font-size: var(--fs-lg);
+  }
+  .gy-end {
+    grid-row: 4;
+    justify-items: start;
+  }
+  .gy-end-row {
+    justify-content: flex-start;
+  }
+  .gy-end-time {
+    min-width: 0;
+  }
+  .gy-go {
+    grid-row: 5;
+    justify-items: start;
+  }
+  .gy .gy-stage > .gy-more {
+    grid-column: 2;
+    grid-row: 6;
+    justify-content: center;
+  }
+  .gy .gy-go .btn {
+    max-width: 420px;
+    min-height: 64px;
+    font-size: var(--fs-xl);
+  }
+}
+
+/* ---- timing: the sky of now ---- */
+
+.gy-scene {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  padding-block: 20px;
+  text-align: center;
+}
+.gy .gy-scene > * {
   width: min(100%, 640px);
   margin-inline: auto;
 }
-.gy-status {
-  margin: 0;
-  padding: 14px 20px;
+.gy p.gy-status {
+  padding: 12px 18px;
   border-radius: var(--r-md);
-  background: var(--surface);
+  background: #ffffff;
+  color: #0f1014;
   font-size: var(--fs-lg);
   font-weight: 800;
   line-height: 1.6;
@@ -329,21 +602,13 @@
   --ph: 1;
   font-variant-numeric: tabular-nums;
 }
-.gy-status.is-late {
-  background: var(--bad);
-  color: var(--bg);
+.gy p.gy-status.is-late {
+  background: #c4261a;
+  color: #ffffff;
 }
 .gy-now {
   display: grid;
   justify-items: center;
-  padding: 24px 20px;
-  border-radius: var(--r-lg);
-  background: var(--hi);
-  color: var(--on-hi);
-  text-align: center;
-}
-.gy-now p {
-  margin: 0;
 }
 .gy-count,
 .gy-next {
@@ -353,7 +618,7 @@
 }
 .gy-now-name {
   margin: 6px 0;
-  font-size: clamp(1.75rem, 7vw, 2.75rem);
+  font-size: clamp(1.75rem, 8vw, 3rem);
   line-height: 1.3;
   overflow-wrap: anywhere;
   word-break: auto-phrase;
@@ -362,16 +627,16 @@
 }
 .gy-left {
   display: grid;
-  gap: 6px;
-  margin-bottom: 14px !important;
+  justify-items: center;
+  margin-block: 8px 18px !important;
   font-family: var(--display);
   font-weight: 800;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
 .gy-left b {
-  font-size: clamp(3rem, 15vw, 5.5rem);
-  letter-spacing: -0.03em;
+  font-size: clamp(3.25rem, 19vw, 9rem);
+  letter-spacing: -0.04em;
   white-space: nowrap;
 }
 .gy-left small {
@@ -383,28 +648,27 @@
 .gy-left.is-over b {
   padding: 0 16px;
   border-radius: var(--r-md);
-  background: var(--ink);
-  color: var(--on-ink);
+  background: var(--c);
+  color: var(--p);
 }
 .gy .gy-done {
   min-height: 80px;
   font-size: var(--fs-xl);
 }
-.gy .gy-live-sub .btn:disabled:hover {
-  background: var(--surface);
-  color: var(--text);
-}
 .gy-live-sub {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  margin: 0;
 }
 
-/* ---- Result ---- */
+/* ---- result ---- */
 
+.gy-label {
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
 .gy-obs {
-  margin: 8px 0 12px;
+  margin-block: 0;
   font-size: clamp(1.625rem, 6vw, 2.5rem);
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -412,101 +676,107 @@
   --ph: 1;
   text-wrap: balance;
 }
-.gy-sum span {
-  display: block;
-}
 .gy-sum {
   font-weight: 800;
   word-break: auto-phrase;
   --ph: 1;
 }
-.gy-compare {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.gy-sum span {
+  display: inline-block;
 }
-.gy-compare li {
+.gy-strips {
   display: grid;
-  gap: 6px;
-  padding: 14px 16px;
-  border-radius: var(--r-md);
-  background: var(--bg);
+  gap: 12px;
+  text-align: left;
 }
-.gy-compare p {
+.gy-strip p {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 12px;
-  margin: 0;
+  font-weight: 800;
+}
+.gy-strip p b {
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+}
+.gy-track {
+  display: flex;
+  height: 48px;
+}
+.gy-track i {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--display);
+  font-size: var(--fs-sm);
+  font-style: normal;
+  font-weight: 800;
+}
+/* A thin line between the parts that does not add to their length. */
+.gy-track i + i {
+  box-shadow: inset 2px 0 0 var(--gap);
+}
+.gy-strip.is-plan i {
+  --gap: #0f1014;
+  background: #ffffff;
+  color: #0f1014;
+}
+.gy-strip.is-real i {
+  --gap: #ffffff;
+  background: #0f1014;
+  color: #ffffff;
+}
+.gy ol.gy-compare {
+  display: grid;
+  gap: 3px;
+  text-align: left;
+}
+.gy-compare li {
+  display: grid;
+  grid-template-columns: 1.6em minmax(0, 1fr) auto;
+  gap: 0 8px;
+  padding: 8px 14px;
+  border-radius: var(--r-sm);
+  background: #ffffff;
+  color: #0f1014;
 }
 .gy-compare strong {
-  min-width: 0;
   overflow-wrap: anywhere;
 }
+.gy-compare small {
+  grid-column: 2 / -1;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+.gy-no {
+  font-family: var(--display);
+  font-weight: 800;
+}
 .gy-diff {
-  flex: none;
   font-size: var(--fs-sm);
   font-weight: 800;
 }
 .gy-diff.is-long {
-  color: var(--bad);
-}
-.gy-bar {
-  display: grid;
-  grid-template-columns: 2.6em minmax(0, 1fr) 3.6em;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--fs-xs);
-  font-weight: 700;
-}
-.gy-bar b {
-  text-align: right;
-  font-family: var(--display);
-  font-size: var(--fs-sm);
-}
-.gy-track i {
-  display: block;
-  height: 12px;
-  border-radius: var(--r-pill);
-  background: var(--muted);
-  opacity: 0.45;
-}
-.gy-bar.is-real .gy-track i {
-  background: var(--text);
-  opacity: 1;
+  color: #c4261a;
 }
 .gy-result-actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
-  margin: 0;
 }
-/* On the grey card the quiet button needs the white ground. */
-.gy-result .pane .btn-quiet {
-  background: var(--bg);
+.gy .gy-result-actions .btn:not(.btn-hi) {
+  background: #0f1014;
+  color: #ffffff;
+}
+.gy-note {
+  font-size: var(--fs-xs);
+  font-weight: 700;
 }
 
-/* One column: the two wrappers dissolve so the answer can sit right under the time. */
-@media (max-width: 900px) {
-  .gy-bench {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-  .gy-col {
-    display: contents;
-  }
-  .gy-when {
-    order: 1;
-  }
-  .gy-answer {
-    order: 2;
-  }
-  .gy-edit {
-    order: 3;
-  }
-  .gy-line-pane {
-    order: 4;
-  }
+.gy-sky-note {
+  margin: 0;
+  font-size: var(--fs-xs);
+  font-weight: 700;
 }

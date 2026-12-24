@@ -4,6 +4,7 @@ import {
   actuals,
   clockText,
   deadlineFor,
+  isPractice,
   observation,
   parseMins,
   progress,
@@ -83,5 +84,10 @@ describe('parseMins', () => {
 
   it('says it cannot read anything else, instead of 0', () => {
     for (const text of ['abc', '', '1a', '-5', '分']) expect(parseMins(text)).toBeNull();
+  });
+
+  it('takes a start long before the time as practice', () => {
+    const run = { preset: 'go' as const, steps: [{ name: 'a', mins: 30 }], startedAt: 0, stamps: [] };
+    expect([3, 4].map((h) => isPractice({ ...run, deadline: h * 3_600_000 }))).toEqual([false, true]);
   });
 });

@@ -83,7 +83,7 @@ export function ball() {
 export const blob = (c, x, y, r) => c.drawImage(ball(), x - r, y - r, r * 2, r * 2);
 
 /* ---- 壁の絵。1つの壁に、1枚 ---- */
-export const HIGH = 70; // 壁の絵の高さ
+export const HIGH = 90; // 壁の絵の高さ。試合で壁は 81 まで積もる（かくれたまま 600試合）。でこぼこの 2 を足しても切れない高さ
 /** 手で積んだ、でこぼこ（絵だけのこと）。 */
 export const lump = (x, h) => (Math.sin(x * 0.29 + 1) * 1.1 + Math.sin(x * 0.61) * 0.7 + Math.sin(x * 1.3 + 2) * 0.35) * Math.min(1, h / 14);
 export function wallLayer(k) {
