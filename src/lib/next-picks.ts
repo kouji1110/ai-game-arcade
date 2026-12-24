@@ -7,10 +7,12 @@ export type Ref = `${Shelf}:${string}`;
 export const CURATED: Record<Ref, Ref[]> = {
   // ゲームのあとは、1つめをいつもゲームに。もう1本遊びたくて残っている人が多い（12月24日のレビュー）
   'game:yomawari': ['game:kotei-yukigassen', 'game:oyasumi-danchi', 'story:mikan-ga-hitotsu'],
+  'game:monkiri-gata': ['game:mae-neko-yoko-sakana', 'tool:katagami', 'art:yuki-no-michi'],
   'game:fukuwarai': ['game:ugoitenaimon', 'tool:otoshidama', 'art:kotatsu-no-mikan'],
   'game:kagefumi': ['game:ugoitenaimon', 'game:yuki-no-ashiato', 'art:toji-no-kage'],
   'story:mokutekichi': ['story:keshita-kadouka', 'art:shiranai-teiryujo', 'game:jutai-wo-kesu'],
   'story:saisho-no-hakushu': ['story:kaitai-mae-no-chouritsu', 'game:nagadenwa', 'art:madogawa-no-seki'],
+  'tool:katagami': ['game:monkiri-gata', 'art:yuki-no-michi', 'tool:nenga'],
   'tool:shugo-shashin': ['game:ganjitsu-ichimai', 'tool:futon', 'game:sekigae'],
   'game:cake-wa-buji': ['game:kitta-hito', 'game:santa-no-shitami', 'tool:cake'],
   'game:ugoitenaimon': ['game:kotei-yukigassen', 'game:jidou-door', 'uso:tokei'],

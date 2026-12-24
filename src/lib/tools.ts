@@ -149,6 +149,14 @@ export const TOOLS: Tool[] = [
     draft: false,
     aiTools: ['Claude Sonnet 5.6'],
   },
+  {
+    slug: 'katagami',
+    title: '切り紙の型紙',
+    summary: '紋をえらんでA4の紙1枚に印刷。折って、灰色を切って、開くと、窓にはる紙の紋になります。',
+    publishedAt: '2026-12-24T17:35:00+09:00',
+    draft: false,
+    aiTools: ['Claude Sonnet 5.6'],
+  },
 ];
 
 /** 下書きをのぞき、新しい順（同じ日はタイトル順）。新しい配列を返す。 */
@@ -171,7 +179,7 @@ export interface ToolGroup {
 /** どんなときに使うか。新しいツールは、ここにも足す（忘れても「ほかの道具」に出る）。 */
 const GROUPS: readonly { title: string; slugs: readonly string[]; newYear?: boolean }[] = [
   { title: '年末年始に', slugs: ['aruku-nenga', 'calendar', 'otoshidama', 'hatsuhinode', 'nenga', 'futon', 'shugo-shashin'], newYear: true },
-  { title: '切る・包む・運ぶ前に', slugs: ['cake', 'tsutsumi', 'kagu'] },
+  { title: '切る・包む・運ぶ前に', slugs: ['cake', 'tsutsumi', 'kagu', 'katagami'] },
   { title: 'だれかとのことに', slugs: ['warikan', 'kuji', 'tegami', 'tsumetaku-mienai'] },
   { title: '時間と日にちに', slugs: ['gyakusan', 'koe-no-jikan', 'kiriban'] },
 ];
@@ -214,6 +222,7 @@ const FOR_WHOM: Readonly<Record<string, string>> = {
   'koe-no-jikan': '人前で話す人に',
   kiriban: '記念日がある人に',
   'shugo-shashin': 'みんなで写真を撮る人に',
+  katagami: '窓をかざる人に',
 };
 
 /** この日（月-日）のあいだは、決まった道具を出す。 */

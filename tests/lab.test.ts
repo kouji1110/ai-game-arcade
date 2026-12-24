@@ -6,6 +6,7 @@ import { room, chance as sameDay, dateOf } from '../src/lib/lab/birthday';
 import { collect, expected as fullSet, pair, waitFor } from '../src/lib/lab/gacha';
 import { TOYS } from '../src/lib/lab/gacha-toys';
 import { chanceNone, own, parties, ringSwap, shuffle } from '../src/lib/lab/koukan';
+import { board, rides } from '../src/lib/lab/seki';
 import { PEOPLE, TRIES, chance as allFind, circles, fill, rings, search } from '../src/lib/lab/boxes';
 import { buses, expected, nextBus } from '../src/lib/lab/bus';
 import { around, grow, isLess, report } from '../src/lib/lab/friends';
@@ -408,6 +409,54 @@ describe('プレゼント交換', () => {
         expect(holds[order[0]!]).toBe(order[1]);
         expect(new Set(holds).size).toBe(n);
       }
+    }
+  });
+});
+
+describe('席をまちがえた新幹線', () => {
+  /** Every way a car can fill, each with its chance: the choices are fed to `board` one by one. */
+  const every = (n: number) => {
+    let [ok, all] = [0, 0];
+    const walk = (picks: number[], weight: number) => {
+      let i = 0;
+      const ride = board(() => picks[i++] ?? 0, n);
+      // The first one and everybody pushed choose among the seats that are left.
+      const next = [0, ...ride.pushed][picks.length];
+      if (next === undefined) {
+        all += weight;
+        if (ride.ok) ok += weight;
+        return;
+      }
+      const free = n - next;
+      for (let k = 0; k < free; k++) walk([...picks, (k + 0.5) / free], weight / free);
+    };
+    walk([], 1);
+    return { ok, all };
+  };
+
+  it('lets the last one have their own seat exactly half the time, however many seats', () => {
+    for (let n = 2; n <= 8; n++) {
+      const { ok, all } = every(n);
+      expect(all).toBeCloseTo(1, 10);
+      expect(ok).toBeCloseTo(0.5, 10);
+    }
+    for (const n of [10, 50, 100]) expect(rides(random(n), n, 20000).at(-1)! / 20000).toBeCloseTo(0.5, 1);
+  });
+
+  it('seats everybody once, in their own seat whenever it is free', () => {
+    const rnd = random(31);
+    for (let t = 0; t < 500; t++) {
+      const { sat, pushed, ok } = board(rnd, 100);
+      expect(new Set(sat).size).toBe(100);
+      sat.forEach((seat, who) => {
+        if (who === 0) return;
+        const found = sat.slice(0, who).includes(who);
+        expect(pushed.includes(who)).toBe(found);
+        if (!found) expect(seat).toBe(who);
+      });
+      // The seat left for the last one is their own or the one of the first.
+      expect([0, 99]).toContain(sat[99]);
+      expect(ok).toBe(sat[99] === 99);
     }
   });
 });

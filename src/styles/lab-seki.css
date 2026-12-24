@@ -1,0 +1,156 @@
+/* 実験室: the car with the lost ticket (lab/seki.astro). */
+.sk {
+  justify-items: center;
+  text-align: center;
+}
+
+.sk > *,
+.sk-out > * {
+  min-width: 0;
+}
+
+.sk-sizes,
+.sk-keys,
+.sk .lab-key {
+  justify-content: center;
+}
+
+.sk-sizes button {
+  min-width: 76px;
+}
+
+.sk-keys {
+  scroll-margin-top: 72px;
+}
+
+.sk-keys .btn {
+  min-width: 150px;
+}
+
+.sk-keys [data-go] {
+  min-width: 200px;
+}
+
+.sk-keys [hidden] {
+  display: none;
+}
+
+.sk .lab-say {
+  min-height: 1.75em;
+  max-width: 24em;
+  text-wrap: balance;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.lab-stage .sk-car {
+  width: 100%;
+  min-height: 160px;
+}
+
+.lab-key .sk-own,
+.lab-key .sk-other {
+  width: 16px;
+  height: 14px;
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+
+.lab-key .sk-other {
+  border: 2px solid var(--text);
+  background: var(--hi);
+}
+
+.lab-key .sk-line {
+  width: 18px;
+  height: 3px;
+  border-radius: 0;
+  background: var(--text);
+}
+
+.sk .lab-tally {
+  min-height: 1.75em;
+}
+
+.sk .lab-tally:empty {
+  display: block;
+}
+
+.sk-out {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.sk-out[hidden] {
+  display: none;
+}
+
+.sk-note {
+  margin: 0;
+  font-weight: 700;
+}
+
+.sk-three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sk-three .lab-big {
+  display: grid;
+  align-content: start;
+}
+
+.sk-three .lab-big > span {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.sk-three .lab-big b {
+  font-size: clamp(1.5rem, 7vw, 3.5rem);
+}
+
+.sk-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* The same three lines as in the chart. */
+.sk-name i {
+  width: 20px;
+}
+
+.sk-l0 {
+  height: 2px;
+  background: var(--text);
+}
+
+.sk-l1 {
+  height: 4px;
+  background: var(--muted);
+}
+
+.sk-l2 {
+  height: 10px;
+  border: 2px solid var(--text);
+  border-radius: 5px;
+  background: var(--hi);
+}
+
+.sk-chart {
+  height: clamp(240px, 36vw, 320px);
+}
+
+@media (max-width: 760px) {
+  .sk.lab-stage {
+    padding: 16px 8px;
+    gap: 10px;
+  }
+
+  .sk .lab-say {
+    font-size: var(--fs-base);
+  }
+}

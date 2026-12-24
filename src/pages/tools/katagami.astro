@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import { TOOLS } from '../../lib/tools';
+import { gamePath, toolsPath } from '../../lib/paths';
+import { SIZES, type SizeId } from '../../lib/katagami';
+import { CRESTS } from '../../../public/play/monkiri-gata/logic.js';
+
+const tool = TOOLS.find((t) => t.slug === 'katagami')!;
+const base = import.meta.env.BASE_URL;
+const sizes = Object.entries(SIZES) as [SizeId, (typeof SIZES)[SizeId]][];
+---
+
+<BaseLayout title={tool.title} description={tool.summary}>
+  <header class="tool-head is-lean kg-head">
+    <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
+    <h1>切り紙の型紙</h1>
+    <p class="kg-lead">A4に刷って、折って、灰色を切ると、窓にはる紋になります。</p>
+  </header>
+
+  <div class="tool kg" data-katagami>
+    <noscript><p class="pane">型紙を作るには、JavaScriptを動かしてください。折り方は下にあります。</p></noscript>
+    <div class="kg-bench" data-bench hidden>
+      <figure class="kg-window">
+        <canvas data-crest role="img" aria-label="紋を開いたところ"></canvas>
+        <figcaption><strong data-name></strong><span data-to></span></figcaption>
+      </figure>
+
+      <div class="kg-pick">
+        <div class="kg-mons" role="group" aria-label="紋を選ぶ">
+          {CRESTS.map((c) => (
+            <button type="button" data-mon={c.id} aria-pressed="false" aria-label={c.name} title={c.name}>
+              <canvas width="96" height="96" aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+        <div class="kg-sizes" role="group" aria-label="大きさ">
+          {sizes.map(([id, s]) => (
+            <button type="button" data-size={id} aria-pressed="false">
+              {s.name}
+              <small>{s.r / 5}cm{s.at.length > 1 && ` ${s.at.length}枚`}</small>
+            </button>
+          ))}
+        </div>
+        <div class="kg-go">
+          <button type="button" class="btn btn-hi" data-print>印刷する</button>
+          <button type="button" class="btn btn-quiet" data-pdf>PDFを保存</button>
+        </div>
+        <p class="tool-note" data-thick hidden></p>
+        <p class="tool-note" role="status" data-said></p>
+      </div>
+    </div>
+
+    <div class="kg-under">
+      <figure class="kg-preview">
+        <canvas data-sheet width="840" height="1188" role="img" aria-label="A4に印刷される型紙"></canvas>
+        <figcaption>この1枚が印刷されます</figcaption>
+      </figure>
+      <section aria-labelledby="kg-how">
+        <h2 id="kg-how">作り方</h2>
+        <ol class="kg-steps">
+          <li>丸を切りぬきます。</li>
+          <li>太い線で半分に折ります。刷った面を外にします。</li>
+          <li>ほかの線でじゃばらに折ります。線と点は山折り、点線は谷折り。灰色の面が外に出ます。ねこ・ハート・カメの部長は、この手順がありません。</li>
+          <li>重ねたまま、灰色を切りとります。</li>
+          <li>そっと開きます。裏は白いので、裏を表にして貼れば白い紋になります。色紙に刷ってもかまいません。</li>
+        </ol>
+        <p class="kg-game"><a class="btn btn-quiet" href={gamePath(base, 'monkiri-gata')}>画面で切って遊ぶ「紋切り型」</a></p>
+      </section>
+    </div>
+    <div class="kg-paper"><img data-paper alt="" /></div>
+  </div>
+
+  <NextPicks current="tool:katagami" intro />
+</BaseLayout>
+
+<script>
+  import '../../scripts/katagami';
+</script>
+
+<style is:global>
+  @import '../../styles/tools.css';
+  @import '../../styles/tools-katagami.css';
+</style>

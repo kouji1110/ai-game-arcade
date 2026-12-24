@@ -2909,5 +2909,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 299,
+    "due": 313,
+    "text": "第313回までに、「紋切り型」の紋を12から16にふやし、うち1つは、紙をまん中からずらして折る",
+    "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

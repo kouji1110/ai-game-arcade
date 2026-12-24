@@ -205,7 +205,7 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
-    // Between the railway and the sea. Twelve places; the free ones are roped off (FREE in machi-yuen.ts).
+    // Between the railway and the sea. Twelve places, all taken (machi-yuen.ts).
     id: 'yuen', name: '海べの遊園地', wide: true, places: [
       { ref: 'page:lab/gacha/', spot: 'ガチャの小屋', x: L, y: UP, label: 'ガチャが全部そろうまで', kind: '見る' },
       { ref: 'page:machi/kanransha/', spot: '観覧車', x: 478, y: UP, label: '観覧車に乗る', kind: '見る' },
@@ -215,6 +215,9 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'page:lives/shitteiru/', spot: '占いの館', x: TILE.w + M, y: UP, label: 'あなただけが知っている', kind: '読む' },
       { ref: 'game:fukuwarai', spot: '顔出しパネル', x: TILE.w + 600, y: UP },
       { ref: 'story:mokutekichi', spot: 'ゴーカート乗り場', x: TILE.w + M, y: LOW },
+      { ref: 'page:tools/katagami/', spot: '遊園地の休けい所', x: 600, y: LOW, label: '切り紙の型紙', kind: '使う' },
+      { ref: 'game:monkiri-gata', spot: '切り紙の屋台', x: TILE.w + L, y: LOW },
+      { ref: 'page:lab/seki/', spot: 'まめ新幹線', x: TILE.w + 600, y: LOW, label: '席をまちがえた1人め', kind: '見る' },
     ],
   },
   {

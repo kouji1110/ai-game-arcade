@@ -28,6 +28,7 @@ const SHOTS = {
   zukan: ['/zukan/uchuu/', '.zk-grid img', 0.5, 0.5],
   'lab-gacha': ['/lab/#q-gacha', '.is-here .lq-pic svg', 0.5, 0.5],
   'lab-koukan': ['/lab/#q-koukan', '.is-here .lq-pic svg', 0.5, 0.5],
+  'lab-seki': ['/lab/#q-seki', '.is-here .lq-pic svg', 0.5, 0.5],
   'lab-life': ['/lab/life/', '[data-canvas]', 0.5, 0.5],
   kane: ['/kane/', '.kn-pic', 0.95, 0.5],
   nikki: ['/nikki/', '.nk-two svg', 0.5, 0.5],

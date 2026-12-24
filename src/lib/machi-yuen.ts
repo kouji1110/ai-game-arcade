@@ -1,7 +1,7 @@
 /**
  * 海べの遊園地, between 横丁のあたり and 海のそば on 町の地図: one picture of 1440 like 朝市の通り.
- * The wheel turns (styles/machi-light.css); one can ride it at /machi/kanransha/. Nine of its twelve
- * places are built. A free one is roped off (`FREE`): take its line out when something is built there.
+ * The wheel turns (styles/machi-light.css); one can ride it at /machi/kanransha/. All of its
+ * twelve places are built since 2026-12-24.
  */
 import { INK, ROAD, SNOW, at, bare, circ, ground, lamp, land, lights, line, path, pine, put, rect, shade, words } from './machi-pen';
 
@@ -10,8 +10,6 @@ const SKIN = '#f0c8a0';
 export const GONDOLAS = ['#e5352b', '#f08a2c', '#ffd21e', '#7fb24a', '#3f9a6d', '#3fa7a0', '#3f7fb5', '#5a5fb0', '#8a56c2', '#c9546a', '#f2a7b5', '#fffdf6'] as const;
 /** The middle of the wheel and how long its spokes are. */
 export const WHEEL = { x: 478, y: 92, r: 76 } as const;
-/** Places where nothing stands yet: the middle of the foot. */
-const FREE: readonly (readonly [number, number])[] = [[600, 462], [842, 462], [1320, 462]];
 
 const snowOn = (d: string) => `<path class="yuki" d="${d}" fill="${SNOW}"/>`;
 const shine = (s: string) => {
@@ -151,9 +149,57 @@ function gokart() {
   put(person(1158, 460, '#3f7fb5', '#ee8468'));
 }
 
-/** Stakes and a rope: something will be built here. */
-const lot = (x: number, y: number) =>
-  put(path(`M${x - 54} ${y - 48}H${x + 54}L${x + 64} ${y - 4}H${x - 64}Z`, '#1c24300f') + line(`M${x - 54} ${y - 58}H${x + 54}L${x + 64} ${y - 16}H${x - 64}Z`, '#ffffff', 2.5) + line(`M${x - 54} ${y - 48}v-15M${x + 54} ${y - 48}v-15M${x - 64} ${y - 4}v-18M${x + 64} ${y - 4}v-18`, '#8a5a3c', 5));
+/** 切り紙の屋台: 紅の屋根に、丸い紋の看板。ひもに、開いた星がならぶ */
+function kirigami() {
+  shade(842, 462, 164);
+  put(rect(770, 384, 6, 78, '#6b4f3a') + rect(908, 384, 6, 78, '#6b4f3a') + rect(776, 390, 132, 44, '#7d0a1c'));
+  put(path('M756 390L774 350H910L928 390Z', '#c4122f') + snowOn('M770 358l4-10H910l4 10q-18 7-36 0t-36 1-36-1-36 0Z'));
+  put(circ(842, 338, 30, '#fffdf8') + circ(842, 338, 25, '#c4122f'));
+  const star = (x: number, y: number, r: number) => {
+    let d = '';
+    for (let i = 0; i < 10; i++) {
+      const a = (i * Math.PI) / 5;
+      const k = i % 2 ? r * 0.42 : r;
+      d += `${i ? 'L' : 'M'}${(x + Math.sin(a) * k).toFixed(1)} ${(y - Math.cos(a) * k).toFixed(1)}`;
+    }
+    return path(`${d}Z`, '#fffdf8');
+  };
+  put(star(842, 340, 20));
+  put(line('M776 396q66 14 132 0', '#fffdf8', 1.6) + star(796, 411, 9) + star(826, 415, 9) + star(858, 415, 9) + star(888, 411, 9));
+  put(rect(764, 432, 156, 30, '#c4122f', 3) + words(842, 453, '切り紙', 17, '#fffdf8'));
+  lights.push(rect(776, 390, 132, 42, '#ffd98a66'));
+  put(circ(766, 396, 5, '#ff9a7a') + circ(918, 396, 5, '#ff9a7a'));
+}
+
+/** 休けい所: 大きな窓いっぱいに、切った紋がはってある */
+function yasumi() {
+  shade(600, 462, 150);
+  put(rect(530, 372, 140, 90, '#dfe9e6', 3) + rect(522, 360, 156, 14, '#3f7f86', 3) + snowOn('M520 363q0-8 9-8h142q9 0 9 8-14 7-30 1t-32 2-34-2-32 2-32-3Z'));
+  put(rect(540, 384, 84, 60, '#7fb0c0', 2));
+  lights.push(rect(540, 384, 84, 60, '#ffd98a', 2));
+  // 紋は、明かりがつくと、影になる
+  const dot = (x: number, y: number, r: number) => `M${(x - r).toFixed(1)} ${y.toFixed(1)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+  const flower = (x: number, y: number, n: number, r: number, f: string) =>
+    path(Array.from({ length: n }, (_, i) => dot(x + Math.sin((i / n) * Math.PI * 2) * r, y - Math.cos((i / n) * Math.PI * 2) * r, 4)).join('') + dot(x, y, 6), f);
+  const all = (f: string) => flower(561, 403, 5, 8, f) + flower(603, 402, 6, 8, f) + flower(582, 428, 8, 8, f);
+  put(all('#fffdf8'));
+  lights.push(all('#a8642c'));
+  put(line('M582 384v60', '#fffdf8', 2.5));
+  shine(rect(636, 396, 24, 66, '#ffe0a0', 2));
+  put(rect(540, 450, 70, 6, '#8a5a3c', 2) + line('M548 456v6M602 456v6', '#8a5a3c', 4));
+}
+
+/** 豆新幹線: 子どもの乗る大きさ。きっぷをなくした人が、まだホームにいる */
+function mametetsu() {
+  shade(1320, 462, 196);
+  put(line('M1212 460H1428', '#8b93a0', 5) + line('M1226 456v8M1258 456v8M1290 456v8M1322 456v8M1354 456v8M1386 456v8M1416 456v8', '#6b5a4a', 5));
+  put(path('M1226 452V404q0-10 10-10H1366c30 0 46 26 56 44 5 9 0 14-9 14Z', '#fffdf8') + path('M1226 438H1422q4 14-9 14H1226Z', '#2f5fa8') + path('M1376 402c14 5 24 15 31 26h-31Z', '#2b2f4a'));
+  put(rect(1284, 394, 3, 58, '#c3cad4') + rect(1340, 394, 3, 58, '#c3cad4'));
+  shine([1238, 1260, 1294, 1316, 1350].map((x) => rect(x, 408, 15, 16, '#ffe0a0')).join('') + circ(1414, 436, 4, '#ffe36b'));
+  put([1245, 1301, 1324].map((x) => circ(x, 418, 5.5, SKIN) + path(`M${x - 6} 418a6 6 0 0 1 12 0Z`, '#2b1a1c')).join(''));
+  put(rect(1232, 352, 90, 24, '#23307f', 4) + words(1277, 369, 'まめ新幹線', 13, '#fffaf0') + line('M1277 376v18', '#5d6470', 4));
+  put(person(1214, 462, '#ffd21e', '#5a3f8f') + words(1214, 414, '？', 17, '#c8352a'));
+}
 
 export function drawYuen() {
   ground('#cbdcae');
@@ -166,7 +212,6 @@ export function drawYuen() {
     put(rect(-720, 252, 2880, 36, ROAD) + line('M-708 270H2150', '#d9d1bf', 2, ' stroke-dasharray="14 16"'));
     for (const [x, y] of [[-650, 200], [-520, 440], [-300, 200], [-120, 440], [1520, 210], [1650, 440], [1860, 200], [2040, 430]] as const) pine(x, y);
   }
-  if (bare) for (const [x, y] of FREE) lot(x, y);
   at('page:lab/gacha/');
   gachaya();
   at('page:machi/kanransha/');
@@ -183,7 +228,13 @@ export function drawYuen() {
   panel();
   at('story:mokutekichi');
   gokart();
+  at('game:monkiri-gata');
+  kirigami();
+  at('page:tools/katagami/');
+  yasumi();
+  at('page:lab/seki/');
+  mametetsu();
   at();
-  for (const [x, y, s] of [[30, 214, 0.75], [292, 206, 0.8], [340, 176, 0.65], [636, 196, 0.9], [690, 226, 0.75], [742, 214, 0.7], [1000, 222, 0.7], [1210, 206, 0.95], [1412, 226, 0.8], [30, 480, 0.8], [496, 486, 0.75], [700, 492, 0.85], [742, 470, 0.9], [1200, 484, 0.8], [1420, 476, 0.9]] as const) pine(x, y, s);
+  for (const [x, y, s] of [[30, 214, 0.75], [292, 206, 0.8], [340, 176, 0.65], [636, 196, 0.9], [690, 226, 0.75], [742, 214, 0.7], [1000, 222, 0.7], [1210, 206, 0.95], [1412, 226, 0.8], [30, 480, 0.8], [496, 486, 0.75], [700, 492, 0.85], [742, 470, 0.9], [1196, 512, 0.75], [1428, 516, 0.8]] as const) pine(x, y, s);
   lamp(286, 250); lamp(700, 250); lamp(1000, 250); lamp(1220, 250); lamp(270, 470); lamp(990, 470);
 }

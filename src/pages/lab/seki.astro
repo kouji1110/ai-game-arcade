@@ -1,0 +1,237 @@
+---
+import LabPage from '../../components/LabPage.astro';
+import { SIZES } from '../../lib/lab/seki';
+---
+
+<LabPage slug="seki">
+  <section class="lab-stage sk" data-sk aria-label="乗せてみる">
+    <div class="lab-seg sk-sizes" role="group" aria-label="席の数" data-sizes>
+      {SIZES.map((n) => <button type="button" value={n} aria-pressed={n === 100 ? 'true' : 'false'}>{n}席</button>)}
+    </div>
+    <div class="lab-row sk-keys" data-keys>
+      <button type="button" class="btn btn-hi" data-go>100人を乗せる</button>
+      <button type="button" class="btn" data-skip hidden>すぐ最後まで</button>
+    </div>
+    <p class="lab-say" role="status" data-say>1人めは、きっぷをなくしています。</p>
+    <canvas class="sk-car" data-car role="img" aria-label="上から見た新幹線の車両。まん中が通路で、片側に3席、反対側に2席"></canvas>
+    <p class="lab-key">
+      <span><i class="sk-own"></i>自分の席にすわった</span>
+      <span><i class="sk-other"></i>ちがう席にすわった</span>
+      <span><i class="sk-line"></i>席を取られた順</span>
+    </p>
+    <p class="lab-tally" data-tally></p>
+  </section>
+
+  <section class="lab-stage" data-sk-many aria-label="1000回まとめて">
+    <h2>10席、50席、100席で1000回ずつ</h2>
+    <div class="lab-row"><button type="button" class="btn btn-hi" data-many>1000回まとめて</button></div>
+    <div class="sk-out" data-out hidden>
+      <p class="sk-note">さいごの人が、自分の席にすわれた割合</p>
+      <div class="sk-three">
+        {
+          SIZES.map((n, i) => (
+            <p class="lab-big">
+              <span class="sk-name"><i class={`sk-l${i}`} />{n}席</span>
+              <b data-pct={i} />
+              <span data-num={i} />
+            </p>
+          ))
+        }
+      </div>
+      <canvas class="sk-chart" data-chart role="img" aria-label="10席、50席、100席で、さいごの人が自分の席にすわれた割合が、回を重ねるごとにどう変わったかの折れ線"></canvas>
+      <div data-result></div>
+    </div>
+  </section>
+
+  <Fragment slot="why">
+    <p>さいごの人が乗るとき、空いている席は1つだけです。それは、1人めの本当の席か、さいごの人の自分の席の、どちらかになります。</p>
+    <p>ほかの人の席は残りません。その席の持ち主が乗ってきたとき、もし空いていたら、持ち主がすわるからです。</p>
+    <p>てきとうに席を選ぶのは、1人めと、自分の席を取られた人だけです。この2つの席がどちらも空いているあいだ、選ばれやすさは同じです。</p>
+    <p>先に1人めの席がうまると、そのあとの人はみんな自分の席にすわれます。先にさいごの人の席がうまると、さいごの人はすわれません。どちらが先かは半分ずつなので、答えは半分です。席がいくつあっても同じです。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { SIZES, board, rides, type Ride } from '../../lib/lab/seki';
+  import { shuffle } from '../../lib/lab/koukan';
+  import { fresh } from '../../lib/lab/rng';
+  import { choose, done, font, hiLine, loop, onLook, pen, reduced } from '../../scripts/lab/kit';
+  import { drawCar, timetable, type Timetable } from '../../scripts/lab/seki-draw';
+
+  onPage('lab-seki', (signal) => {
+    const stage = document.querySelector<HTMLElement>('[data-sk]');
+    const many = document.querySelector<HTMLElement>('[data-sk-many]');
+    if (!stage || !many) return;
+    const q = <T extends HTMLElement = HTMLElement>(from: HTMLElement, s: string) => from.querySelector<T>(s)!;
+    const rnd = fresh();
+
+    // ---- one car to watch
+    const car = q<HTMLCanvasElement>(stage, '[data-car]');
+    const goKey = q<HTMLButtonElement>(stage, '[data-go]');
+    const skipKey = q<HTMLButtonElement>(stage, '[data-skip]');
+    const say = q(stage, '[data-say]');
+    let n = 100;
+    /** Where in the car each person's own seat is. */
+    let place = shuffle(rnd, n);
+    let ride: Ride | undefined;
+    let plan: Timetable | undefined;
+    let time = 0;
+    let rode = 0;
+    let got = 0;
+    const draw = () => drawCar(car, { n, place, ride, plan, time });
+    const tell = (words: string) => {
+      if (say.textContent !== words) say.textContent = words;
+    };
+    const arrived = () => {
+      const r = ride!;
+      time = plan!.end;
+      rode++;
+      if (r.ok) got++;
+      const holder = r.sat.indexOf(n - 1) + 1;
+      tell(r.ok ? `${n}人めは、自分の席にすわれました。` : `${n}人めの席には、${holder}人めがいました。`);
+      q(stage, '[data-tally]').textContent = `${n}席で${rode}回ためして、さいごの人がすわれたのは${got}回`;
+      goKey.hidden = false;
+      goKey.textContent = 'もう1回';
+      skipKey.hidden = true;
+      draw();
+    };
+    const run = loop(signal, (dt) => {
+      time += dt;
+      if (time >= plan!.end) {
+        arrived();
+        return false;
+      }
+      // What is happening now: the latest one who could not sit where their ticket says.
+      const late = [...ride!.pushed].reverse().find((who) => time >= plan!.found[who]!);
+      const first = time >= plan!.leave[0]!;
+      tell(late !== undefined ? `${late + 1}人めの席は、ふさがっていました。` : first ? (ride!.sat[0] === 0 ? '1人めは、たまたま自分の席でした。' : '1人めが、ちがう席にすわりました。') : '1人めが、てきとうな席へ向かいます。');
+      draw();
+      return true;
+    });
+    const reset = () => {
+      run.stop();
+      ride = plan = undefined;
+      time = 0;
+      place = shuffle(rnd, n);
+      goKey.hidden = false;
+      goKey.textContent = `${n}人を乗せる`;
+      skipKey.hidden = true;
+      tell('1人めは、きっぷをなくしています。');
+    };
+    goKey.addEventListener('click', () => {
+      // The seats marked before the first car stay where they are; every car after it has new tickets.
+      if (ride) place = shuffle(rnd, n);
+      ride = board(rnd, n);
+      plan = timetable(ride);
+      time = 0;
+      const keys = q(stage, '[data-keys]');
+      if (car.getBoundingClientRect().bottom > innerHeight) keys.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' });
+      if (reduced()) return arrived();
+      goKey.hidden = true;
+      skipKey.hidden = false;
+      run.start();
+    });
+    skipKey.addEventListener('click', () => {
+      run.stop();
+      arrived();
+    });
+    choose(q(stage, '[data-sizes]'), (v) => {
+      n = Number(v);
+      rode = got = 0;
+      q(stage, '[data-tally]').textContent = '';
+      reset();
+      draw();
+    });
+
+    // ---- a thousand cars of each size
+    const TIMES = 1000;
+    const FROM = 20; // the chart begins here
+    const chart = q<HTMLCanvasElement>(many, '[data-chart]');
+    const manyKey = q<HTMLButtonElement>(many, '[data-many]');
+    let runs: number[][] = [];
+    let upto = 0;
+    const graph = () => {
+      if (!runs.length || upto < FROM) return;
+      const { c, w, h, t } = pen(chart);
+      if (!w) return;
+      const [left, right, top, foot] = [44, 60, 26, 26];
+      const x = (i: number) => left + ((i + 1 - FROM) / (TIMES - FROM)) * (w - left - right);
+      const y = (v: number) => top + (1 - v) * (h - top - foot);
+      c.font = font(13, false);
+      c.textBaseline = 'middle';
+      c.textAlign = 'right';
+      for (const v of [0, 0.25, 0.5, 0.75, 1]) {
+        c.fillStyle = t.line;
+        c.fillRect(left, y(v), w - left - right, 1);
+        c.fillStyle = t.muted;
+        c.fillText(`${v * 100}%`, left - 6, y(v));
+      }
+      c.textBaseline = 'alphabetic';
+      c.textAlign = 'left';
+      c.fillText(`${FROM}回`, left, h - 6);
+      c.textAlign = 'right';
+      c.fillText(`${TIMES}回`, w - right, h - 6);
+      const trace = (g: number) => () => {
+        for (let i = FROM - 1; i < upto; i++) c[i >= FROM ? 'lineTo' : 'moveTo'](x(i), y(runs[g]![i]! / (i + 1)));
+      };
+      const stroke = (g: number, style: string, width: number) => {
+        c.beginPath();
+        trace(g)();
+        c.strokeStyle = style;
+        c.lineWidth = width;
+        c.lineJoin = 'round';
+        c.stroke();
+      };
+      // The widest goes under, the thinnest on top: all three are seen even where they meet.
+      hiLine(c, t, 7, trace(2));
+      stroke(1, t.muted, 3.5);
+      stroke(0, t.text, 1.5);
+      // Names at the ends, kept apart.
+      const ends = SIZES.map((size, g) => ({ size, at: y(runs[g]![upto - 1]! / upto) })).sort((a, b) => a.at - b.at);
+      const spread = ends.map((e) => e.at);
+      for (let i = 1; i < spread.length; i++) spread[i] = Math.max(spread[i]!, spread[i - 1]! + 18);
+      const shift = (spread.reduce((a, b) => a + b, 0) - ends.reduce((a, e) => a + e.at, 0)) / ends.length;
+      c.font = font(14);
+      c.textAlign = 'left';
+      c.textBaseline = 'middle';
+      c.fillStyle = t.text;
+      ends.forEach((e, i) => c.fillText(`${e.size}席`, x(upto - 1) + 9, spread[i]! - shift));
+    };
+    const numbers = () => {
+      SIZES.forEach((_, g) => {
+        const hit = runs[g]![upto - 1]!;
+        q(many, `[data-pct="${g}"]`).textContent = `${((hit / upto) * 100).toFixed(1)}%`;
+        q(many, `[data-num="${g}"]`).textContent = `${hit}回`;
+      });
+    };
+    const pour = loop(signal, (dt) => {
+      // Slow at first, where the lines still jump about.
+      upto = reduced() ? TIMES : Math.min(TIMES, upto + Math.max(1, Math.round(dt * (20 + upto * 1.3))));
+      numbers();
+      graph();
+      if (upto < TIMES) return true;
+      manyKey.disabled = false;
+      done(many);
+      return false;
+    });
+    manyKey.addEventListener('click', () => {
+      runs = SIZES.map((size) => rides(rnd, size, TIMES));
+      upto = 0;
+      manyKey.disabled = true;
+      manyKey.textContent = 'もう一度、1000回ずつ';
+      q(many, '[data-out]').hidden = false;
+      pour.start();
+      q(many, '[data-out]').scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+    });
+
+    onLook(car, signal, draw);
+    onLook(chart, signal, graph);
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/lab.css';
+  @import '../../styles/lab-seki.css';
+  @import '../../styles/lab-why.css';
+</style>

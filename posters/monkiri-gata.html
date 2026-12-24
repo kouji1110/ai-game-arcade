@@ -1,0 +1,21 @@
+<!-- 紋切り型: 5丁のはさみを、刃先をそろえて丸く並べると、丸に梅の紋になる。持ち手の輪が、花びら -->
+<style>body{background:#c4122f}svg{position:absolute;inset:0}text{font-family:'Shippori Antique B1';font-weight:400}</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+<defs>
+<filter id="paper" x="-.1" y="-.1" width="1.2" height="1.2"><feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#4a0010" flood-opacity=".45"/></filter>
+<!-- 1丁の半分: 刃は右、輪は左。かなめは (0,-104)。先は (0,0) のほう -->
+<g id="half">
+<path d="M2 2C15 -26 21 -66 17 -100C14 -116 2 -122 -8 -128L-22 -146L-34 -138C-26 -120 -12 -108 -5 -96C-1 -66 1 -30 2 2Z"/>
+<ellipse cx="-39" cy="-173" rx="29" ry="34" transform="rotate(-14 -39 -173)" fill="none" stroke="#fffdf8" stroke-width="16"/>
+</g>
+<g id="hasami"><use href="#half" transform="rotate(5 0 -104)"/><use href="#half" transform="scale(-1 1) rotate(5 0 -104)"/><circle cy="-106" r="5.500" fill="#c4122f"/></g>
+</defs>
+<rect width="600" height="800" fill="#c4122f"/>
+<g filter="url(#paper)" fill="#fffdf8" transform="translate(300 292)">
+<circle r="258" fill="none" stroke="#fffdf8" stroke-width="17"/>
+<g id="ring"></g>
+<circle r="11"/>
+</g>
+<g filter="url(#paper)"><text x="300" y="730" font-size="146" text-anchor="middle" fill="#fffdf8" letter-spacing="-8">紋切り型</text></g>
+</svg>
+<script>for(let i=0;i<5;i++){const u=document.createElementNS('http://www.w3.org/2000/svg','use');u.setAttribute('href','#hasami');u.setAttribute('transform',`rotate(${i*72}) translate(0 -20)`);document.getElementById('ring').append(u)}</script>

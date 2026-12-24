@@ -115,7 +115,22 @@ function swap(): string {
   const path = `<path d="M118 88C130 40 236 34 244 92S194 158 148 134" fill="none" stroke="${HI}" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 14"/><path d="M164 128l-20 4 9 18" fill="none" stroke="${HI}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
   return `${ground(INK)}${path}${box(106, 123, 56, PALE, INK, -6)}${box(184, 58, 30, GREY, PALE, 14)}${box(240, 108, 26, PALE, GREY, -16)}`;
 }
+function car(): string {
+  const seat = (x: number, y: number, f: string, edge = '') => `<rect x="${x}" y="${y}" width="24" height="16" rx="4" fill="${f}"${edge}/>`;
+  // Five rows of three and two, lying. The list and the card cut the edges: the whole car stays in the middle.
+  let out = `${ground(INK)}<rect x="62" y="42" width="196" height="122" rx="20" fill="${PALE}"/>`;
+  for (let col = 0; col < 5; col++) {
+    const x = 76 + col * 35;
+    [50, 69, 88, 121, 140].forEach((y, row) => {
+      const at = col * 5 + row;
+      if (at === 21) return void (out += seat(x, y, '#fff', ` stroke="${INK}" stroke-width="4"`));
+      out += at === 2 || at === 13 ? seat(x, y, HI, ` stroke="${INK}" stroke-width="3"`) : seat(x, y, [6, 10, 19, 24].includes(at) ? '#fff' : '#c9ccd6');
+    });
+  }
+  return `${out}<path d="M88 96C100 124 130 128 150 130" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M140 122l12 8-11 8" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
 const ART: Record<string, () => string> = {
+  seki: car,
   koukan: swap,
   gacha: capsules, detarame: press, hako: boxes, ari: ant, life, 'monty-hall': doors, 'make-make': lines, tanjobi: days, bus, senkyo: vote, tomodachi: friends, michi: roads };
 export const labArt = (slug: string) => ART[slug]?.() ?? ground(INK);

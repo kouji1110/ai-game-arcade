@@ -51,6 +51,8 @@ const OPENED: Readonly<Record<string, string>> = {
   'page:machi/kanransha/': '観覧車に乗る',
   'page:lab/gacha/': '10種類のガチャ',
   'page:lab/detarame/': 'でたらめに',
+  'page:lab/seki/': '1人めが席をまちがえた新幹線',
+  'page:tools/katagami/': '切り紙の型紙',
   'page:tools/kuji/': 'くじ引き',
   'page:lives/futari/': 'ふたりの目で',
   'page:lives/shitteiru/': 'あなただけが知っていること',

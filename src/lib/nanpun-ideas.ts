@@ -22,6 +22,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:yoyaku-gomei', min: 6, feel: 'think', say: { hitori: '7人のうち2匹がたぬき。6人の話を聞いて、票を入れます。', futari: '1台を2人で見て、だれに入れるか、小声で決めます。', minna: '全員で1人の幹事になって、票を多数決で決めます。' } },
   { ref: 'game:muzai-no-houga', min: 15, feel: 'word', laugh: true, say: { minna: '1人が被告人、ほかの人が決める。スマホは、まわして使います。' } },
   // ---- 考えるもの
+  { ref: 'game:monkiri-gata', min: 3, feel: 'think', say: { hitori: 'お手本のどこが、たたんだ紙のどこになるか。', kodomo: '「好きに切る」なら、どう切っても模様になります。', futari: '1人が切って、もう1人が開く前に形を当てます。' } },
   { ref: 'game:fukuwarai', min: 2, feel: 'action', say: { hitori: 'むかいにすわったお母さんの「右」は、こちらの左です。', kodomo: 'へんな顔にすると、顔がひとこと言います。', futari: '声をかける係と、「そこ！」の係に分かれて。' } },
   { ref: 'game:kagefumi', min: 2, feel: 'action', say: { hitori: '夕日が低くなるほど、自分の影が長くなってこまります。', kodomo: '走る係と、うしろの影を見はる係に分かれて。', futari: '1日ずつ交代で。鬼だった時間が短いほうの勝ち。' } },
   { ref: 'game:cake-wa-buji', min: 3, feel: 'action', laugh: true, say: { hitori: '箱の中は見えません。鈴が鳴らない速さで、うちまで。', kodomo: '歩く係と、箱から聞こえた音を言う係に分かれて。', futari: '1人1箱ずつ。あけるのは、相手の役。' } },
@@ -115,6 +116,7 @@ export const IDEAS: readonly Idea[] = [
   // ---- 実験室
   { ref: 'page:lab/gacha', min: 4, feel: 'think', say: { hitori: '何回でそろうか予想してから、回します。', kodomo: '出たおもちゃの名前を言いながら回します。', futari: '交代で回して、最後の1つを待ちます。', minna: '全員で回数を予想してから、まわします。' } },
   { ref: 'page:lab/koukan', min: 4, feel: 'think', say: { hitori: '予想してから、まぜて配るのを何回か見ます。', kodomo: '「あなた」に自分のが戻るか、当てながらまぜます。', futari: '1人ずつ予想を言ってから、ためします。', minna: '交換会の前に、みんなで予想してからためします。' } },
+  { ref: 'page:lab/seki', min: 4, feel: 'think', say: { hitori: '予想してから、100人が乗るのを何回か見ます。', kodomo: '10席の車両で、「すわれる？」を当てっこします。', futari: '「すわれる」「すわれない」に分かれて、1回ずつ。', minna: '帰省の前に、みんなで予想してからためします。' } },
   { ref: 'page:lab/monty-hall', min: 5, feel: 'think', say: { hitori: '替えるか、替えないか。1000人でやって確かめます。', futari: '1人は「替える」、1人は「替えない」で勝負します。', minna: '先に全員で予想を言ってから、ボタンを押します。' } },
   { ref: 'page:lab/hako', min: 5, feel: 'think', say: { hitori: '作戦を1つ考えてから、答えを見ます。', futari: '答えを見る前に、2人で作戦会議をします。', minna: '先に全員で作戦を1つ決めてから、動かします。' } },
   { ref: 'page:lab/ari', min: 4, feel: 'watch', say: { hitori: 'アリが何か始めるまで、気長に見ています。', kodomo: '紙を散らかして、アリに片づけさせてみます。' } },
@@ -132,6 +134,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'tool:hatsuhinode', min: 3, feel: 'touch', say: { hitori: '砂浜で日の出を待って、見えたらすぐ、ねころびます。', futari: '元日の朝、どこの海へ何時に行くかを決めます。', kodomo: '100mの展望台をおりる間に、日の出を何回見られるか。' } },
   { ref: 'tool:shugo-shashin', min: 3, feel: 'talk', say: { hitori: '帰省の前に、だれを前に座らせるかを決めておきます。', minna: '人数と背を入れて、出てきた絵のとおりに並びます。' } },
   { ref: 'tool:futon', min: 3, feel: 'talk', say: { hitori: '帰省の前に、実家の6畳に何人ねられるかを見ます。', minna: 'だれが入口の近くにねるか、絵を見ながら決めます。' } },
+  { ref: 'tool:katagami', min: 10, feel: 'think', say: { hitori: '紙1枚で、窓のかざりを1つ。灰色を切るだけです。', kodomo: '大人が折って切り、子どもが開く係。裏の白が出ます。', futari: '2人でちがう紋を刷って、開くまで見せないで。', minna: '小を4枚ずつ刷って、みんなで窓いっぱいに貼ります。' } },
   { ref: 'tool:cake', min: 2, feel: 'talk', say: { hitori: '5人や7人で同じに切る印を、わりばし1本でつけます。', kodomo: '「何人で切る？」と聞いて、人数を押してもらいます。', minna: '切る前に、誕生日の人を大きくするかを決めます。' } },
   { ref: 'tool:tsutsumi', min: 3, feel: 'talk', say: { hitori: 'プレゼントを包む前に、手元の紙で足りるかを見ます。', kodomo: '出てきた折り方の絵を見ながら、いっしょに包みます。', futari: '1人が箱をはかり、1人が絵のとおりに折ります。' } },
   { ref: 'tool:kagu', min: 3, feel: 'talk', say: { hitori: 'ほしいソファの大きさを入れて、廊下の角をまがれるか見ます。', futari: '1人がメジャーで廊下をはかり、1人が数字を入れます。' } },
