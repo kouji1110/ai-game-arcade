@@ -2810,5 +2810,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 288,
+    "due": 303,
+    "text": "第303回までに、「重箱づめ」を、1つの列に同じ色を入れるだけでは高い点にならないように直す",
+    "forecast": 60,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]
