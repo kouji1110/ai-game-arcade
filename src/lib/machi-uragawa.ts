@@ -12,7 +12,7 @@ import { GLOW, INK, at, circ, hung, light, lights, line, off, pane, path, put, r
 
 type Empty = 'hammock' | 'tent' | 'parasol';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [1082, 232, 'tent'], [122, 456, 'parasol'], [1320, 456, 'tent'],
+  [122, 456, 'parasol'], [1320, 456, 'tent'],
 ];
 
 const GRASS = '#a8d07c';
@@ -195,6 +195,16 @@ function hiraya(x: number, y: number) {
   lights.push(circ(x - 50, y - 29, 5, '#ffe08a') + circ(x - 50, y - 29, 15, '#ffd45c44'));
 }
 
+/** 2階だての家と電話ボックス: 電線が、8の字にたるんでいる */
+function denwa(x: number, y: number) {
+  put(rect(x - 74, y - 64, 72, 64, '#fbeeda') + path(`M${x - 84} ${y - 62}L${x - 38} ${y - 96}L${x + 8} ${y - 62}Z`, '#3a2350') + rect(x - 28, y - 26, 17, 26, '#8a5a3c', 2) + line(`M${x - 74} ${y - 33}h72`, '#d9c39f', 3));
+  light(x - 64, y - 56, 18, 15);
+  put(rect(x - 32, y - 56, 18, 15, '#9fb7c4', 2) + rect(x - 64, y - 26, 22, 16, '#9fb7c4', 2));
+  put(rect(x + 38, y - 76, 40, 76, '#ff7a4d', 5) + rect(x + 44, y - 62, 28, 48, '#cdeaf4', 2) + rect(x + 52, y - 48, 12, 17, '#3a2350', 3) + words(x + 58, y - 65, '電話', 10, '#ffffff'));
+  lights.push(rect(x + 44, y - 62, 28, 48, `${GLOW}88`, 2));
+  put(line(`M${x - 2} ${y - 58}C${x + 24} ${y - 34} ${x + 36} ${y - 84} ${x + 20} ${y - 86}S${x + 14} ${y - 34} ${x + 38} ${y - 58}`, INK, 2.5));
+}
+
 function ushi(x: number, y: number) {
   put(rect(x - 24, y - 36, 48, 23, '#ffffff', 9) + path(`M${x - 14} ${y - 36}q12-2 16 6t-8 9-12-4ZM${x + 10} ${y - 36}q14 0 13 11t-10 3Z`, INK) + line(`M${x - 17} ${y}v-15M${x - 8} ${y}v-14M${x + 9} ${y}v-14M${x + 18} ${y}v-15`, '#f0ece2', 5));
   put(line(`M${x + 24} ${y - 32}q8 6 4 18`, '#ffffff', 3) + `<g transform="rotate(-28 ${x - 28} ${y - 22})">${rect(x - 41, y - 32, 20, 15, '#ffffff', 5) + rect(x - 44, y - 25, 9, 10, '#f0a99a', 4) + circ(x - 31, y - 27, 1.8, INK) + path(`M${x - 24} ${y - 32}l7-6 1 8Z`, INK)}</g>`);
@@ -207,7 +217,7 @@ export function drawUragawa() {
   const homes: [string, number, number, (x: number, y: number) => void][] = [
     ['page:lab/michi/', 122, 232, michi], ['page:lab/make-make/', 362, 232, make], ['page:tools/tsumetaku-mienai/', 842, 232, tsumetaku], ['page:lab/erebeta/', 600, 232, erebeta],
     ['page:lab/tanjobi/', 1320, 232, tanjobi], ['page:tools/kiriban/', 600, 456, kiriban], ['page:lab/bus/', 1082, 456, bus], ['game:oriru-eki', 842, 456, densha],
-    ['story:rokujou-wo-hanbun', 362, 456, hiraya],
+    ['story:rokujou-wo-hanbun', 362, 456, hiraya], ['uso:hachiji', 1082, 232, denwa],
   ];
   for (const [ref, x, y, draw] of homes) {
     at(ref);

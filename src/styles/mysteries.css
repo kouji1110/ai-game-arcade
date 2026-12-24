@@ -139,6 +139,22 @@
   font-size: var(--fs-xs);
   font-weight: 800;
   line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* The posters are 90px wide there. */
+@media (max-width: 720px) {
+  .my-marks:has(> :nth-child(2)) {
+    right: 4px;
+    bottom: 4px;
+    left: 4px;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .my-marks span {
+    padding-inline: 8px;
+  }
 }
 
 .my-marks .my-new {

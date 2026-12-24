@@ -1,105 +1,30 @@
 ---
-import LogItems from './LogItems.astro';
+import LogBody from './LogBody.astro';
 import { LOG_KIND_LABELS, formatLogDate, inlineHtml, mistakesOf, plainTitle, withOwner, type LogEntry, type LogSection } from '../lib/devlog';
-import { logDayPath, logMistakesPath } from '../lib/paths';
-
-interface AddedWork {
-  kind: string;
-  title: string;
-  href: string;
-}
+import { logDayPath } from '../lib/paths';
 
 interface Props {
   groups: { date: string; entries: LogEntry[] }[];
-  /** Works published each day ("YYYY-MM-DD" → works). */
-  added: Map<string, AddedWork[]>;
   /** Index of the entry to show open, if it is on this page. */
   openIndex?: number;
   /** Runs of a day that this page leaves out ("YYYY-MM-DD" → how many): linked to the day's page. */
   rest?: Map<string, number>;
-  /** On a day's own page: what the day brought beside the runs, and one press opens them all. */
-  whole?: boolean;
 }
 
-const { groups, added, openIndex, rest, whole = false } = Astro.props;
+const { groups, openIndex, rest } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const mistakesHref = logMistakesPath(base);
-/** How many of a day's new works show before 「ほか N 件」. */
-const SHOWN = 5;
 
-// Short labels read faster than the full section names.
-const SHORT: Record<string, string> = {
-  やったこと: 'したこと',
-  判断の理由: 'なぜそうしたか',
-};
-const labelOf = (label: string) => (label.startsWith('次にやること') ? 'つぎにやること' : (SHORT[label] ?? label));
-const NONE = /^なし[。.]?$/;
-/** A section that says something (「まちがえたこと: なし」 does not). */
-const says = (s: LogSection | undefined) => !!s && s.items.some((i) => i.text.trim() && !NONE.test(i.text.trim()));
-const kindOf = (s: LogSection) =>
-  s.label === '迷ったこと' && says(s)
-    ? 'mayoi'
-    : s.label === 'まちがえたこと' && says(s)
-      ? 'mistake'
-      : s.label.startsWith('次にやること')
-        ? 'next'
-        : 'plain';
-/**
- * The operator's doubts and mistakes read first, each in its own box: a visitor cannot get
- * them anywhere else. The work notes follow in one quiet box, and what comes next is last.
- */
-const boxesOf = (sections: LogSection[]) =>
-  (['mayoi', 'mistake', 'plain', 'next'] as const)
-    .map((kind) => ({ kind, parts: sections.filter((s) => kindOf(s) === kind) }))
-    .filter((box) => box.parts.length > 0);
+const says = (s: LogSection | undefined) => !!s && s.items.some((i) => i.text.trim() && !/^なし[。.]?$/.test(i.text.trim()));
 const hasDoubt = (e: LogEntry) => says(e.sections.find((s) => s.label === '迷ったこと'));
 const hasMistake = (e: LogEntry) => mistakesOf([e]).length > 0;
 ---
 
-<div class:list={['logbook', whole && 'is-whole']}>
+<div class="logbook">
   {
     groups.map((group) => {
-      const works = added.get(group.date) ?? [];
       const left = rest?.get(group.date) ?? 0;
-      const first = group.entries.at(-1)!.index + 1;
-      const last = group.entries[0].index + 1;
       return (
         <section class="log-day" aria-label={formatLogDate(group.date)}>
-          {whole && <div class="log-side">
-            <p class="log-day-range">第{first}回{first !== last && `〜第${last}回`}</p>
-            <p class="log-howto">「くわしく」を押すと、理由、迷ったこと、まちがえたことまで、書いたまま読めます。</p>
-            <button type="button" class="btn btn-quiet log-toggle" id="log-toggle">すべて開く</button>
-            {works.length > 0 && (
-              <div class="log-added">
-                <p class="log-added-title">この日増えた作品 <span>{works.length}件</span></p>
-                <ul>
-                  {works.slice(0, SHOWN).map((w) => (
-                    <li>
-                      <a href={w.href}>
-                        <span class="log-added-kind">{w.kind}</span>
-                        <span class="log-added-name">{w.title}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-                {works.length > SHOWN && (
-                  <details class="log-added-more">
-                    <summary>ほか {works.length - SHOWN} 件を見る</summary>
-                    <ul>
-                      {works.slice(SHOWN).map((w) => (
-                        <li>
-                          <a href={w.href}>
-                            <span class="log-added-kind">{w.kind}</span>
-                            <span class="log-added-name">{w.title}</span>
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                )}
-              </div>
-            )}
-          </div>}
           <div class="log-entries">
             {group.entries.map((entry) => (
               <details class="log-entry" id={`entry-${entry.index + 1}`} open={entry.index === openIndex}>
@@ -108,7 +33,7 @@ const hasMistake = (e: LogEntry) => mistakesOf([e]).length > 0;
                     <span class="log-no">第<b class="num">{entry.index + 1}</b>回</span>
                     <span class="log-when">
                       {[
-                        !whole && formatLogDate(entry.date),
+                        formatLogDate(entry.date),
                         entry.time,
                         ...entry.kinds.map((k) => LOG_KIND_LABELS[k]),
                         withOwner([entry]).length > 0 && '持ち主と話しながら',
@@ -132,21 +57,7 @@ const hasMistake = (e: LogEntry) => mistakesOf([e]).length > 0;
                     {hasMistake(entry) && <span class="log-flag is-mistake">まちがえたことあり</span>}
                   </span>
                 </summary>
-                <div class="log-body">
-                  {boxesOf(entry.sections).map((box) => (
-                    <div class={`log-section is-${box.kind}`}>
-                      {box.parts.map((section) => (
-                        <div class="log-part">
-                          {section.label && <p class="log-label">{labelOf(section.label)}</p>}
-                          <LogItems items={section.items} />
-                        </div>
-                      ))}
-                      {box.kind === 'mistake' && (
-                        <p class="log-mistakes-link"><a href={mistakesHref}>ほかの回のまちがえたことも読む</a></p>
-                      )}
-                    </div>
-                  ))}
-                </div>
+                <LogBody entry={entry} />
               </details>
             ))}
             {left > 0 && (
@@ -160,25 +71,3 @@ const hasMistake = (e: LogEntry) => mistakesOf([e]).length > 0;
     })
   }
 </div>
-
-<script>
-  import { onPage } from '../lib/page-life';
-
-  onPage('logbook', () => {
-    const toggle = document.getElementById('log-toggle');
-    if (!toggle) return;
-    const all = () => [...document.querySelectorAll<HTMLDetailsElement>('details.log-entry')];
-    toggle.addEventListener('click', () => {
-      const openAll = all().some((d) => !d.open);
-      all().forEach((d) => (d.open = openAll));
-      toggle.textContent = openAll ? 'すべて閉じる' : 'すべて開く';
-    });
-    // A link to #entry-N opens that entry.
-    const hash = location.hash.slice(1);
-    const target = hash ? document.getElementById(hash) : null;
-    if (target instanceof HTMLDetailsElement) {
-      target.open = true;
-      target.scrollIntoView();
-    }
-  });
-</script>

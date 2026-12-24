@@ -1,0 +1,38 @@
+<!-- 毎晩8時のまちがい電話: 題の「8」は、受話器のコード。片方のはしから出て、もう片方のはしへ帰ってくる。樹脂の電話機のつや -->
+<style>body{background:#3a2350}canvas{position:absolute;inset:0;width:600px;height:800px}</style>
+<canvas id="c" width="1200" height="1600"></canvas>
+<script type="module">
+await Promise.all([document.fonts.load('900 100px "Zen Maru Gothic"','毎晩時のまちがい電話')]);
+const c=document.getElementById('c').getContext('2d');c.scale(2,2);
+const BG='#3a2350',CR='#ffe9c9',OR='#ff7a4d',DK='#24132f';
+c.fillStyle=BG;c.fillRect(0,0,600,800);
+c.fillStyle=CR;c.textAlign='center';c.textBaseline='alphabetic';
+const T=(t,x,y,z,w)=>{c.font=`900 ${z}px "Zen Maru Gothic"`;c.save();c.translate(x,y);if(w)c.scale(w/c.measureText(t).width,1);c.fillText(t,0,0);c.restore()};
+T('毎',86,292,140);T('晩',86,448,140);T('時',514,292,140);T('の',514,448,140);
+T('まちがい電話',300,752,112,552);
+// 8の字。上のまん中(受話器)から出て、上のまん中へ帰る
+const cx=300,top=128,bot=628;
+const P=u=>{const t=u*Math.PI*2;const y=(top+bot)/2-(bot-top)/2*Math.cos(t);const k=1+.17*(-Math.cos(t));return[cx+118*k*Math.sin(2*t)*(1),y]};
+// 等間隔に歩く
+const pts=[];let L=0,prev=P(0);const N=6000;for(let i=0;i<=N;i++){const p=P(i/N);L+=Math.hypot(p[0]-prev[0],p[1]-prev[1]);pts.push([p[0],p[1],L]);prev=p}
+const at=d=>{let a=0,b=N;while(b-a>1){const m=(a+b)>>1;pts[m][2]<d?a=m:b=m}return a};
+const pitch=13.5,R=25;
+const coil=(d0,d1)=>{for(let d=d0;d<d1;d+=pitch){
+ const seg=[];for(let k=0;k<=22;k++){const q=d+pitch*k/22*1.0,i=at(Math.min(L-1,q)),j=Math.min(N,i+6),h=Math.max(0,i-6);let tx=pts[j][0]-pts[h][0],ty=pts[j][1]-pts[h][1];const l=Math.hypot(tx,ty)||1;tx/=l;ty/=l;const a=k/22*Math.PI;const s=Math.cos(a)*R,f=Math.sin(a)*7;seg.push([pts[i][0]-ty*s+tx*f,pts[i][1]+tx*s+ty*f])}
+ const draw=(w,col,from=0,to=seg.length)=>{c.lineWidth=w;c.strokeStyle=col;c.lineCap='round';c.lineJoin='round';c.beginPath();seg.slice(from,to).forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke()};
+ draw(13,'#8c2f1c');draw(9.6,OR);draw(3,'#ffc3a0',6,12);
+}};
+coil(0,L*.25);coil(L*.25,L*.5);coil(L*.5,L*.72);
+// 交わる所: 手前のコードの下に、すきまをあける
+c.save();c.lineWidth=70;c.strokeStyle=BG;c.lineCap='butt';c.beginPath();for(let i=at(L*.715);i<at(L*.785);i++)c.lineTo(pts[i][0],pts[i][1]);c.stroke();c.restore();
+coil(L*.7,L-4);
+// 受話器
+c.save();c.translate(300,96);
+const body=()=>{c.beginPath();c.moveTo(-178,52);c.bezierCurveTo(-200,-6,-168,-62,-96,-66);c.bezierCurveTo(-40,-70,40,-70,96,-66);c.bezierCurveTo(168,-62,200,-6,178,52);c.quadraticCurveTo(174,66,158,66);c.lineTo(88,66);c.quadraticCurveTo(74,66,72,50);c.bezierCurveTo(68,12,54,2,30,0);c.lineTo(-30,0);c.bezierCurveTo(-54,2,-68,12,-72,50);c.quadraticCurveTo(-74,66,-88,66);c.lineTo(-158,66);c.quadraticCurveTo(-174,66,-178,52);c.closePath()};
+c.lineJoin='round';c.lineWidth=16;c.strokeStyle=BG;body();c.stroke();
+c.fillStyle='#8c2f1c';c.save();c.translate(0,7);body();c.fill();c.restore();
+c.fillStyle=OR;body();c.fill();c.save();body();c.clip();
+c.strokeStyle='#ffc3a0';c.lineWidth=9;c.lineCap='round';c.beginPath();c.moveTo(-164,2);c.bezierCurveTo(-158,-34,-130,-49,-92,-51);c.bezierCurveTo(-60,-54,-20,-55,20,-55);c.stroke();
+c.fillStyle='#d9562f';c.fillRect(-200,50,400,20);c.restore();
+c.restore();
+</script>

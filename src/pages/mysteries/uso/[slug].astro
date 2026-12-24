@@ -4,6 +4,7 @@ import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import BuchoTruth from '../../../components/BuchoTruth.astro';
 import FunaTruth from '../../../components/FunaTruth.astro';
+import HachijiTruth from '../../../components/HachijiTruth.astro';
 import TebukuroTruth from '../../../components/TebukuroTruth.astro';
 import TokeiTruth from '../../../components/TokeiTruth.astro';
 import YukidarumaTruth from '../../../components/YukidarumaTruth.astro';
@@ -24,7 +25,7 @@ interface Props {
 const { item } = Astro.props;
 const base = import.meta.env.BASE_URL;
 // The answer and what really happened are shipped sealed. One component per case.
-const TRUTHS: Record<string, typeof BuchoTruth> = { bucho: BuchoTruth, funa: FunaTruth, yukidaruma: YukidarumaTruth, tokei: TokeiTruth, tebukuro: TebukuroTruth };
+const TRUTHS: Record<string, typeof BuchoTruth> = { bucho: BuchoTruth, funa: FunaTruth, yukidaruma: YukidarumaTruth, tokei: TokeiTruth, tebukuro: TebukuroTruth, hachiji: HachijiTruth };
 const Truth = TRUTHS[item.slug];
 const answer = JSON.stringify(item.answer);
 const cases = publishedUso();
@@ -88,7 +89,7 @@ const nextCase = cases[(cases.findIndex((c) => c.slug === item.slug) + 1) % case
         <a class="btn btn-quiet" href={mysteriesPath(base)}>ほかのミステリー</a>
       </p>
     </section>
-    <p class="uso-made">作ったAI: {item.aiTools.join('、')}。町も人も、カメも架空です。</p>
+    <p class="uso-made">作ったAI: {item.aiTools.join('、')}。町も、出てくる人や生き物も、架空です。</p>
     <NextPicks current={`uso:${item.slug}`} first={`uso:${nextCase.slug}`} all={{ href: mysteriesPath(base), label: 'ミステリーを見る' }} />
     <SealedContent id="uso-answer"><Fragment set:html={answer} /></SealedContent>
     <SealedContent id="uso-truth"><Truth /></SealedContent>

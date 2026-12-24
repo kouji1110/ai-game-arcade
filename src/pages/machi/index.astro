@@ -75,7 +75,7 @@ const firstLight = `(function (root) {
                   <svg class="machi-lights" viewBox={`${i * TILE.w} 0 ${TILE.w} ${TILE.h}`} aria-hidden="true" focusable="false" set:html={d.art.lights} />
                   <ul>
                     {d.places.filter((p) => Math.floor(p.x / TILE.w) === i).map((p) => (
-                      <li id={p.id} data-place={p.ref} data-place-kind={p.kind} class:list={{ 'is-main': p.ref.startsWith('page:') }} style={`left:${pct(p.x % TILE.w, TILE.w)};top:${pct(p.y, TILE.h)}`}>
+                      <li id={p.id} data-place={p.ref} data-place-kind={p.kind} class:list={{ 'is-main': /^page:[a-z]+\/$/.test(p.ref) }} style={`left:${pct(p.x % TILE.w, TILE.w)};top:${pct(p.y, TILE.h)}`}>
                         <a href={p.href} title={`${p.spot}（${p.kind}）`}>
                           <span class:list={['machi-name', { 'is-short': [...p.title].length <= 7 && !p.title.includes('、') }]}>{p.title.startsWith('となり町') ? <><span>となり町</span><span>{p.title.slice(4)}</span></> : p.title}</span>
                           <span class="sr-only">（{p.spot}・{p.kind}）</span>
@@ -132,7 +132,7 @@ const firstLight = `(function (root) {
           </section>
         )
       }
-      <p class="machi-foot">夜になると、窓に明かりがつきます（日本時間）。地球のうらがわだけは、昼と夜がさかさまです。入った家の名前は、黄色になります。このブラウザの中だけの記録です。毎晩22時から30分は、町の消灯。入った家だけが光って、星座になります。</p>
+      <p class="machi-foot">夜になると、窓に明かりがつきます（日本時間）。地球のうらがわだけは、昼と夜がさかさまです。黒い名前は、棚やコーナーの入口。入った家の名前は、黄色になります。このブラウザの中だけの記録です。毎晩22時から30分は、町の消灯。入った家だけが光って、星座になります。</p>
     </div>
     <script type="application/json" data-machi-names set:html={JSON.stringify(names).replace(/</g, '\\u003c')} />
     <script type="application/json" data-machi-spots set:html={JSON.stringify(spots).replace(/</g, '\\u003c')} />

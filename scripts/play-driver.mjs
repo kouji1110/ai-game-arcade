@@ -1,6 +1,6 @@
 /**
  * 試遊のための、画面の係: node scripts/play-driver.mjs <port> <写真の置き場所>
- * /open?url=…[&freeze=1][&keep=1]  /tap?x=&y=[&ms=]  /drag?x0=&y0=&x1=&y1=[&hold=][&ms=]  /move  /up  /wait?ms=  /scroll?y=
+ * /open?url=…[&freeze=1][&keep=1][&w=1440&h=900]（900より広いと、マウスのパソコン）  /tap?x=&y=[&ms=]  /drag?x0=&y0=&x1=&y1=[&hold=][&ms=]  /move  /up  /wait?ms=  /scroll?y=
  * freeze のときは、求められたぶんだけ時計が進む。keep なら、同じブラウザのまま（記録を残して）別のページをひらく。
  */
 import http from 'node:http';
@@ -34,7 +34,7 @@ http
           return;
         }
         await c?.close();
-        c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+        c = await b.newContext({ viewport: { width: +(g('w') ?? 390), height: +(g('h') ?? 844) }, hasTouch: !(g('w') > 900), isMobile: !(g('w') > 900) });
         p = await c.newPage();
         frozen = g('freeze') == '1';
         if (frozen) await p.clock.install();
@@ -42,7 +42,7 @@ http
         frozen ? await p.clock.runFor(600) : await p.waitForTimeout(900);
         out = await shot();
       } else if (a == '/tap') {
-        await p.touchscreen.tap(+g('x'), +g('y'));
+        await (p.viewportSize().width > 900 ? p.mouse.click(+g('x'), +g('y')) : p.touchscreen.tap(+g('x'), +g('y')));
         const w = +(g('ms') || 400);
         frozen ? await p.clock.runFor(w) : await p.waitForTimeout(w);
         out = (await shot()) + ' ' + p.url();

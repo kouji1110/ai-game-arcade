@@ -1,11 +1,12 @@
 import type { UsoCase } from '../../lib/uso';
 import { BUCHO } from './bucho';
 import { FUNA } from './funa';
+import { HACHIJI } from './hachiji';
 import { TEBUKURO } from './tebukuro';
 import { TOKEI } from './tokei';
 import { YUKIDARUMA } from './yukidaruma';
 
-export const USO_CASES: readonly UsoCase[] = [BUCHO, FUNA, YUKIDARUMA, TOKEI, TEBUKURO];
+export const USO_CASES: readonly UsoCase[] = [BUCHO, FUNA, YUKIDARUMA, TOKEI, TEBUKURO, HACHIJI];
 
 /** Published cases, newest first. */
 export function publishedUso(cases: readonly UsoCase[] = USO_CASES): UsoCase[] {

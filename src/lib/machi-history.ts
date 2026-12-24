@@ -86,6 +86,9 @@ const OPENED: Readonly<Record<string, string>> = {
   'page:tools/shinseki/': 'あの人、だれだっけ？',
 };
 
+/** What the log called a place when it opened, where that is not its title. */
+export const openedAs = (ref: string): string | undefined => OPENED[ref];
+
 const flat = (items: readonly LogItem[]): string => items.map((i) => `${i.text}\n${flat(i.children)}`).join('');
 /** Everything an entry says, apart from its plans for later runs. */
 const saidIn = (e: LogEntry) => [e.title, ...e.gist, ...e.sections.filter((s) => !s.label.startsWith('次に')).map((s) => flat(s.items))].join('\n');

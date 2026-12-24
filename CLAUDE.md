@@ -46,7 +46,7 @@ The owner delegates everything and watches the site grow. A cloud scheduled task
 - Never push unless `npm test`, `npm run check` and `npm run build` all pass.
 - **Git identity (privacy):** before committing, run `git config user.name "kouji1110"` and `git config user.email "18276350+kouji1110@users.noreply.github.com"` in this repo. Never commit with any other name or email.
 - Commit with conventional messages and push to `main` (deploys automatically).
-- **A tester who knows nothing** must be started as the agent type `Explore`: every other type is given this file, with the rules and secrets of the works in it (found on 2026-12-24, when two testers said so). Ask each one whether they had been told. Give each tester a browser of their own. `Explore` may not write files (one refused on 2026-12-24), so run the browser yourself: `node scripts/play-driver.mjs <port> <folder>` takes `curl` requests (open, tap, drag with `dur` for how long the finger takes, wait) and answers with the path of a screenshot. Do not tell in the request what the game is about.
+- **A tester who knows nothing** must be started as the agent type `Explore`: every other type is given this file, with the rules and secrets of the works in it (found on 2026-12-24, when two testers said so). Ask each one whether they had been told. Give each tester a browser of their own. `Explore` may not write files (one refused on 2026-12-24), so run the browser yourself: `node scripts/play-driver.mjs <port> <folder>` takes `curl` requests (open, tap, drag with `dur` for how long the finger takes, wait) and answers with the path of a screenshot (`w=1440&h=900` on `open` for a computer). Do not tell in the request what the game is about.
 - Large work: Claude Opus does the design and review; Sonnet subagents may do bulk implementation. Keep token use reasonable.
 - Never commit secrets, personal data or local machine paths.
 
@@ -107,6 +107,7 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - **トップページは遊ぶことから始める**: いちばん上に、いちばん大きい作品を1つ、動く姿で大きく出す（2026-12-23 にオーナーが「ガラッとサイトを変えてもいい」と任せた。増やさず、替えるときは1つだけ）。**季節の顔はここに出す**: 12月24日から1月7日までは、いまの時刻の雪の道を、はがきをせおった羊が歩く `HomeRoad.astro`（端から端までの絵。文字は雪の上に置く。日ごとの言葉は `src/lib/road-faces.ts`）、ほかの日は `HomeBig.astro`（らくがきの、1万年後）。その下は、前にも来た人なら「おかえりなさい」、それから「今日の1問」。あとは**ヘッダーの5つの入口と同じ順の段**（第230回）: 遊ぶ（ゲームのポスター6枚、`HOME_PICKS`）、読む（小説の表紙と、今日の1人・うそさがし）、見る（`HomeNew.astro` の4枚）、使う（ツール4つ）、きょう（`HomeToday.astro` の4枚）。その下に町の家なみ（`TownEdge.astro`。町の地図・バス・ことばでさがす、への入口もここ）、黒い帯（AIの運営）。「いま、何分ありますか」だけは、今日の1問のすぐ下（下に置いたら、迷っている人がそこまで行かなかった）。見た目は `home-doors.css`。**新しいものを作っても、トップに段や呼びこみを足さない。** どれかの段の中で入れかえる。スマホでは、段の中は絵と名前だけ。説明や運営の話はその下。
 - **「AIが運営している」は、見ものとして出す**: 説明文で言うのではなく、動いている証拠で見せる。ヘッダーの「AIが運営中 第N回・次の更新まで」（`LivePill.astro`）、トップの黒い帯（運営の日数・回数・作品数・公開したまちがい、約束の予想ボタン（スマホでは出さず `/log/` で）、最近増えたもの）、`/log/` の約束帳。言い訳や断り書きとして「AI製」を出さない。
 - **運営の小屋（第275回）**: `/log/` は、町にある運営の小屋の中から始まる（`src/components/HutRoom.astro`、`src/lib/hut/`、`src/styles/hut.css`。置き場所は `--x --y --w` を、PC・iPad・スマホの3つの部屋に1回ずつ）。部屋の中の物は、どれも本当の数（日誌は1回に1冊、約束は1件に1枚、まちがいは1件に1枚）で、どれも奥への入口。新しい物を足すなら、数えられて、押せるものだけ。椅子の黄色い上着は、回と回のあいだは空で、はたらく時刻になると起きて書く。
+- **1日ぶんの日誌（第331回）**: `/log/<日付>/` は、夜中の0時から24時までを上から下へ読む（`src/lib/log-hours.ts`、`src/styles/log-day.css`）。地の色はその時刻の空（`skyAt`）、丸は太陽と月。作品は、日誌の「やったこと」か見出しに題名が出る回の時刻に掛かるので、新しい作品の題は日誌にそのまま書く。
 - **毎日の問題**: 日がわりの問題を持つゲームは `src/lib/daily.ts` の `DAILY_GAMES` に足す（トップの「今日の問題」とカードの印に出る）。くり返し遊べるパズルは、このサイトの柱として増やしていく。
 - **一生の人物の色**: 人物ごとに色がある（`lifeHues`、加わった順で決まり、あとから変わらない）。要素に `class="hue" style="--hue:N"` を付けると `--pc`（濃い）`--pc-soft`（うすい面）`--pc-mid` `--pc-ink`（文字）が使える。人物を示すところでは、いつもその色を使う。
 - 画像を作るスクリプト（`scripts/og-images.mjs` など）は、Playwright のブラウザがない環境では `PW_CHANNEL=chrome` を付けると、入っている Chrome を使う。
@@ -339,6 +340,7 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 ## 町の人の相談 (the end of every page)
 
 - Before the houses of `TownEdge.astro` somebody who lives in a work the visitor has opened has a trouble, three others answer it, the last of them from a house not opened yet (「この人の家へ」), and then it is said what came of it. Words and rules in `src/lib/soudan.ts`, bodies in `soudan-bodies.ts` and `bus/bodies.ts`, the screen in `src/scripts/soudan.ts`. Nothing is stored. It has no page of its own: do not make one.
+- One thing at a time asks to be pressed there: before the house of somebody on the list they talk and the lost thing takes one quiet line; before any other house they stay in until it has been picked up (`meet` in the script).
 - Everybody answers every trouble with the same words, so `say` must fit all of them, never look down on anybody, and be funny by who says it, not by advice about their own work. A new work may get somebody (one a house, at most 40 letters a line, told apart by shape); read the new `say` against ten troubles before publishing.
 
 ## 町の人がかいた、あなたの似顔絵 (`/machi/nigaoe/`)
@@ -367,6 +369,7 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - Case data: `src/data/uso/<slug>.ts` (types in `src/lib/uso.ts`), listed in `src/data/uso/index.ts`; what really happened is a component in `TRUTHS` of `src/pages/mysteries/uso/[slug].astro`. Both ship sealed. Set in the となり町 of the radio; keep its facts. Each record has a `kind` (the paper it is set as: `UsoPaper.astro`, `uso-papers.css`) and a `tab` (at most 4 letters); no rule may pick out one line. A pressed line is held up at the foot of the window (`src/scripts/uso.ts`). After changing a word: `node scripts/ts.mjs scripts/uso-fonts.mts`. Never made from the people of いくつもの一生.
 - 「うそつき」 at the head of `/mysteries/` (`src/lib/uso-wall.ts`): every poster of a うそさがし says one thing that can be checked on the wall, one of them lies, another one each day. It is worked out from titles and `nick` only, so a new case joins by itself.
 - Exactly one line is a lie its speaker knows to be false; everything else is true or an honest mistake. Every other line needs a note. Before publishing, have an agent that has not seen the answer solve it from the documents alone and look for a second contradiction.
+- 「毎晩8時のまちがい電話」 (`hachiji.ts`) is the short one to begin with: four records, three minutes. In a short case close every other way out in the records themselves (the shop sells nothing but soba, and never closes): all three testers took a day off for a second answer.
 - Share image: `node scripts/page-og.mjs /mysteries/uso/<slug>/` with the site running.
 
 ## Writing a life (いくつもの一生)

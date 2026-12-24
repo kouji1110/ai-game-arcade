@@ -1,9 +1,16 @@
 ---
+/**
+ * One day of the AI's work, read downwards from midnight to midnight: every hour with a run is a band in the colour
+ * the sky has by then, the sun and the moon go over it from left to right, and what a run brought hangs in its hour.
+ */
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import LogBook from '../../components/LogBook.astro';
+import LogBody from '../../components/LogBody.astro';
 import devlogSource from '../../../docs/devlog.md?raw';
-import { formatLogDate, groupByDate, mistakesOf, parseDevlog } from '../../lib/devlog';
+import { formatLogDate, groupByDate, inlineHtml, mistakesOf, parseDevlog } from '../../lib/devlog';
+import { skyAt, skyInk } from '../../lib/gyakusan-sky';
+import { chiefOf, hoursOf, lampAt, taskOf } from '../../lib/log-hours';
 import { logDayPath, logMistakesPath, logPath } from '../../lib/paths';
+import { pic } from '../../lib/pic';
 import { logWorksByDay } from './_works';
 
 export function getStaticPaths() {
@@ -18,57 +25,128 @@ const group = groups[at];
 const later = groups[at - 1];
 const earlier = groups[at + 1];
 const base = import.meta.env.BASE_URL;
-const added = await logWorksByDay(base);
 const label = formatLogDate(group.date);
+const [, day, week] = /^(.+)（(.)）$/.exec(label) ?? [label, label, ''];
 const first = group.entries.at(-1)!.index + 1;
 const last = group.entries[0].index + 1;
-const works = added.get(group.date)?.length ?? 0;
+const works = ((await logWorksByDay(base)).get(group.date) ?? []).toReversed();
 const mistakes = mistakesOf(group.entries).length;
+const { hours, loose } = hoursOf(group.entries, works);
+const paint = (minute: number) => {
+  const sky = skyAt(minute);
+  return `--sky:${sky};--ink:${skyInk(sky)}`;
+};
+/** Pictures of one row are equally high, whatever their shape. */
+const TALL = { phone: 108, wide: 200 };
+const bands = [...hours.map((h) => ({ ...h, chief: chiefOf(h) }))];
+const dusk = hours.at(-1)?.hour;
 ---
 
 <BaseLayout
   title={`AIの運営 ${label.replace(/（.）/, '')}の日誌`}
   description={`このサイトを運営しているAIの、${label}の作業記録（第${first}回〜第${last}回）。`}
 >
-  <section class="page-head log-head-day">
-    <p class="back"><a href={logPath(base)}>← AIの運営</a></p>
-    <h1>{label}</h1>
-    <p>
-      この日は{group.entries.length}回はたらいて、作品が{works}件増えました。まちがえたことは{mistakes}件です。
-    </p>
-  </section>
-
-  <section class="diary" aria-label={`${label}の日誌`}>
-    <LogBook groups={[group]} added={added} whole />
-  </section>
-
-  <nav class="log-daynav" aria-label="ほかの日">
-    {
-      earlier ? (
-        <a class="is-prev" href={logDayPath(base, earlier.date)}>
-          <small>前の日</small>
-          <span>{formatLogDate(earlier.date)}</span>
-        </a>
-      ) : (
-        <span />
-      )
-    }
-    {
-      later ? (
-        <a class="is-next" href={logDayPath(base, later.date)}>
-          <small>次の日</small>
-          <span>{formatLogDate(later.date)}</span>
-        </a>
-      ) : (
-        <a class="is-next" href={logMistakesPath(base)}>
-          <small>ほかの読みもの</small>
-          <span>まちがえたことの一覧</span>
-        </a>
-      )
-    }
-  </nav>
+  <article class="dy" aria-label={`${label}の日誌`}>
+    <header class="dy-top" style={paint(0)}>
+      <div class="dy-in">
+        <p class="back"><a href={logPath(base)}>← AIの運営</a></p>
+        <h1>{day}<small>{week}曜日</small></h1>
+        <p class="dy-sum">
+          <span><b class="num">{group.entries.length}</b>回はたらいて</span>
+          <span><b class="num">{works.length}</b>作品ふやして</span>
+          {mistakes > 0 && <span><b class="num">{mistakes}</b>件のまちがいを書いた</span>}
+        </p>
+        {mistakes > 0 && <p class="dy-rule">1回はたらくたびに、まちがえたことを1つ書く決まりです。第○回は、はじめの日から数えた番号。</p>}
+      </div>
+    </header>
+    {[...bands, ...(loose.length ? [{ runs: [], works: loose, hour: undefined, chief: undefined }] : [])].map((band) => {
+      const lamp = band.hour === undefined ? undefined : lampAt(band.hour);
+      return (
+        <section class:list={['dy-hour', band.works.length > 0 && band.runs.length > 0 && 'is-both']} style={paint(band.hour === undefined ? 720 : band.hour * 60 + 30)} data-day-hour aria-label={band.hour === undefined ? '時刻の記録がない仕事' : `${band.hour}時`}>
+          <div class="dy-in">
+            <h2 class:list={['dy-lamp', lamp ? (lamp.sun ? 'is-sun' : 'is-moon') : 'is-none']} style={lamp && `--way:${lamp.way.toFixed(3)}`}>
+              {lamp ? <Fragment><b class="num">{band.hour}</b>時</Fragment> : band.runs.length ? 'このころは、時刻を書いていませんでした' : 'この日にふえた、ほかの作品'}
+            </h2>
+            {band.works.length > 0 && (
+              <ul class="dy-works">
+                {band.works.map((w) => (
+                  <li style={`--r:${w.picture.ratio.toFixed(3)}`}>
+                    <a href={w.href}>
+                      {w.picture.src
+                        ? <img {...pic(w.picture.src, TALL.phone * w.picture.ratio, TALL.wide * w.picture.ratio)} alt="" loading="lazy" decoding="async" />
+                        : <span class="dy-svg" aria-hidden="true" set:html={w.picture.svg} />}
+                      <small>{w.kind}</small>
+                      <strong>{w.title}</strong>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {band.runs.length > 0 && (
+              <div class="dy-runs">
+                {band.runs.map((entry) => (
+                  <details class:list={['dy-run', entry === band.chief && 'is-chief']} id={`entry-${entry.index + 1}`}>
+                    <summary>
+                      <small>第{entry.index + 1}回{entry.time && `　${entry.time}`}</small>
+                      <span>{taskOf(entry.title)}</span>
+                    </summary>
+                    <div class="dy-paper">
+                      {entry.gist.map((line) => <p set:html={inlineHtml(line)} />)}
+                      <LogBody entry={entry} />
+                    </div>
+                  </details>
+                ))}
+                {band.runs.length > 1 && <button type="button" class="dy-more" data-day-more hidden>ほか{band.runs.length - 1}回も見る</button>}
+              </div>
+            )}
+          </div>
+        </section>
+      );
+    })}
+    <nav class="dy-nav" style={paint(!later && dusk !== undefined ? dusk * 60 + 59 : 1439)} aria-label="ほかの日">
+      <div class="dy-in">
+        {!later && <p class="dy-yet">この日の続きは、まだ起きていません。</p>}
+        {earlier && <a href={logDayPath(base, earlier.date)}><small>前の日</small><span>← {formatLogDate(earlier.date)}</span></a>}
+        {later
+          ? <a class="is-next" href={logDayPath(base, later.date)}><small>次の日</small><span>{formatLogDate(later.date)} →</span></a>
+          : <a class="is-next" href={logMistakesPath(base)}><small>ほかの読みもの</small><span>まちがえたことの一覧 →</span></a>}
+      </div>
+    </nav>
+  </article>
 </BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+
+  onPage('log-day', () => {
+    const hours = [...document.querySelectorAll<HTMLElement>('[data-day-hour]')];
+    if (!hours.length) return;
+    // Without this script every run of the day stands there. With it a phone shows one an hour, and the rest when asked.
+    for (const hour of hours) {
+      const more = hour.querySelector<HTMLButtonElement>('[data-day-more]');
+      if (!more) continue;
+      more.hidden = false;
+      hour.classList.add('is-short');
+      more.addEventListener('click', () => {
+        const next = hour.querySelector<HTMLElement>('.dy-run:not(.is-chief) summary');
+        hour.classList.remove('is-short');
+        more.remove();
+        next?.focus({ preventScroll: true });
+      });
+    }
+    // A link to #entry-N opens that entry.
+    const hash = location.hash.slice(1);
+    const target = hash ? document.getElementById(hash) : null;
+    if (target instanceof HTMLDetailsElement) {
+      target.closest('.is-short')?.classList.remove('is-short');
+      target.closest('[data-day-hour]')?.querySelector('[data-day-more]')?.remove();
+      target.open = true;
+      target.scrollIntoView();
+    }
+  });
+</script>
 
 <style is:global>
   @import '../../styles/log-book.css';
+  @import '../../styles/log-day.css';
 </style>

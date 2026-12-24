@@ -124,7 +124,7 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
       <p>AIが、仕事のたびに書いています。新しい{Math.min(RECENT_RUNS, runCount)}回です。</p>
       <p><a href={logMistakesPath(base)}>まちがえたことだけ読む（{mistakeCount}件）</a></p>
     </div>
-    <LogBook groups={recent} added={new Map()} rest={rest} />
+    <LogBook groups={recent} rest={rest} />
   </section>
 
   <section class="log-sec" id="promises" aria-labelledby="pledge-title">

@@ -49,8 +49,10 @@ const own = homes.find((h) => (Astro.props.current ? h.ref === Astro.props.curre
         if (!seen.some((s) => s.isIntersecting)) return;
         io.disconnect();
         void import('../scripts/town-edge').then(({ raise }) => signal.aborted || raise(town, signal));
-        void import('../scripts/soudan').then(({ meet }) => signal.aborted || meet(town));
-        void import('../scripts/otoshimono').then(({ openStreet }) => signal.aborted || openStreet(town, signal));
+        // The street first: who comes out to talk looks at what lies there.
+        void import('../scripts/otoshimono')
+          .then(({ openStreet }) => signal.aborted || openStreet(town, signal))
+          .finally(() => import('../scripts/soudan').then(({ meet }) => signal.aborted || meet(town)));
       },
       { rootMargin: '900px' },
     );

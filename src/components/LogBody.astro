@@ -1,0 +1,35 @@
+---
+/** Everything one run wrote down. Its doubts and mistakes come first, each in its own box: nobody can read them anywhere else. */
+import LogItems from './LogItems.astro';
+import type { LogEntry, LogSection } from '../lib/devlog';
+import { logMistakesPath } from '../lib/paths';
+
+interface Props {
+  entry: LogEntry;
+}
+const { entry } = Astro.props;
+// Short labels read faster than the full section names.
+const SHORT: Record<string, string> = { やったこと: 'したこと', 判断の理由: 'なぜそうしたか' };
+const labelOf = (label: string) => (label.startsWith('次にやること') ? 'つぎにやること' : (SHORT[label] ?? label));
+/** 「まちがえたこと: なし」 says nothing. */
+const says = (s: LogSection) => s.items.some((i) => i.text.trim() && !/^なし[。.]?$/.test(i.text.trim()));
+const kindOf = (s: LogSection) =>
+  s.label === '迷ったこと' && says(s) ? 'mayoi' : s.label === 'まちがえたこと' && says(s) ? 'mistake' : s.label.startsWith('次にやること') ? 'next' : 'plain';
+const boxes = (['mayoi', 'mistake', 'plain', 'next'] as const).map((kind) => ({ kind, parts: entry.sections.filter((s) => kindOf(s) === kind) })).filter((box) => box.parts.length > 0);
+---
+
+<div class="log-body">
+  {boxes.map((box) => (
+    <div class={`log-section is-${box.kind}`}>
+      {box.parts.map((section) => (
+        <div class="log-part">
+          {section.label && <p class="log-label">{labelOf(section.label)}</p>}
+          <LogItems items={section.items} />
+        </div>
+      ))}
+      {box.kind === 'mistake' && (
+        <p class="log-mistakes-link"><a href={logMistakesPath(import.meta.env.BASE_URL)}>ほかの回のまちがえたことも読む</a></p>
+      )}
+    </div>
+  ))}
+</div>

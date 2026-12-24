@@ -1,0 +1,385 @@
+/* ---------- One day of the log (/log/<date>/): 24 hours from top to bottom ----------
+   Every band brings its own ground and ink (--sky, --ink), so the page looks the same in both settings; only the
+   paper of an opened run follows them. */
+
+.dy {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  overflow: clip;
+}
+
+.dy-top,
+.dy-hour,
+.dy-nav {
+  background: var(--sky);
+  color: var(--ink);
+}
+
+.dy-in {
+  width: min(var(--page), 100% - 64px);
+  margin: 0 auto;
+}
+
+.dy-top .dy-in {
+  padding: 24px 0 36px;
+}
+
+.dy-top .back {
+  margin: 0 0 28px;
+}
+
+.dy h1 {
+  margin: 0;
+  font-size: clamp(3.25rem, 11vw, 9rem);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+
+.dy h1 small {
+  margin-left: 0.5em;
+  font-size: var(--fs-xl);
+  letter-spacing: 0;
+}
+
+.dy-sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 28px;
+  margin: 24px 0 0;
+  font-weight: 700;
+}
+
+.dy-sum b {
+  margin-right: 3px;
+  font-size: var(--fs-3xl);
+  line-height: 1.1;
+}
+
+.dy-rule {
+  margin: 12px 0 0;
+  font-size: var(--fs-sm);
+}
+
+.dy-hour .dy-in {
+  padding: 20px 0 32px;
+}
+
+/* The hour stands in the sun or in the moon, which go from left to right while the day goes down the page. */
+.dy-lamp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 92px;
+  height: 92px;
+  margin: 0 0 20px;
+  margin-left: calc((100% - 92px) * var(--way, 0));
+  border-radius: 50%;
+  font-family: var(--display);
+  font-size: var(--fs-base);
+  font-weight: 800;
+}
+
+.dy-lamp b {
+  margin-right: 1px;
+  font-size: var(--fs-3xl);
+  letter-spacing: -0.04em;
+}
+
+.dy-lamp.is-sun {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.dy-lamp.is-moon {
+  background: #f1efe4;
+  color: #14181a;
+}
+
+.dy-lamp.is-none {
+  justify-content: flex-start;
+  width: auto;
+  height: auto;
+  margin-left: 0;
+  font-size: var(--fs-xl);
+}
+
+.dy-works {
+  --tall: 200px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px 20px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.dy-works li {
+  /* Upright pictures are narrow; their titles need room for six letters. */
+  width: max(calc(var(--tall) * var(--r)), 6.4em);
+}
+
+.dy-works a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.dy-works img,
+.dy-svg {
+  display: block;
+  width: calc(var(--tall) * var(--r));
+  aspect-ratio: var(--r);
+  object-fit: cover;
+  margin-bottom: 8px;
+  border-radius: var(--r-sm);
+  overflow: hidden;
+}
+
+.dy-svg {
+  background: #f3f4f6;
+}
+
+.dy-svg svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.dy-works small,
+.dy-run small {
+  display: block;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.dy-works strong {
+  display: block;
+  font-family: var(--display);
+  font-size: var(--fs-base);
+  line-height: 1.4;
+  word-break: auto-phrase;
+  --ph: 1;
+  overflow-wrap: anywhere;
+}
+
+.dy-works a:hover strong,
+.dy-run summary:hover span,
+.dy-nav a:hover span {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+.dy-runs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 40px;
+  align-items: start;
+}
+
+.dy-run {
+  scroll-margin-top: 84px;
+}
+
+.dy-run summary {
+  display: grid;
+  align-content: center;
+  min-height: 48px;
+  padding: 7px 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.dy-run summary::-webkit-details-marker {
+  display: none;
+}
+
+.dy-run summary span {
+  font-weight: 700;
+  line-height: 1.55;
+  text-wrap: pretty;
+  word-break: auto-phrase;
+  --ph: 1;
+  overflow-wrap: anywhere;
+}
+
+.dy-run summary span::after {
+  content: '＋';
+  display: inline-grid;
+  place-content: center;
+  width: 20px;
+  height: 20px;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--sky);
+  font-size: var(--fs-xs);
+  line-height: 1;
+  vertical-align: 1px;
+}
+
+.dy-run[open] summary span::after {
+  content: '−';
+}
+
+.dy-paper {
+  margin: 8px 0 24px;
+  padding: 24px 26px 0;
+  border-radius: var(--r-lg);
+  background: var(--bg);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.dy-paper > p {
+  max-width: 44em;
+  margin: 0 0 12px;
+  line-height: 1.9;
+}
+
+.dy-more {
+  justify-self: start;
+  display: none;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  cursor: pointer;
+}
+
+.dy-nav .dy-in {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px 32px;
+  padding: 40px 0 64px;
+}
+
+.dy-nav a {
+  display: grid;
+  align-content: center;
+  min-height: 56px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.dy-nav a span {
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+}
+
+.dy-nav .is-next {
+  margin-left: auto;
+  text-align: right;
+}
+
+.dy-yet {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* With room beside each other: what came on the left, how on the right. The hour goes over both. */
+@media (min-width: 1000px) {
+  .is-both .dy-in {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 40px;
+    align-items: start;
+  }
+
+  .is-both .dy-lamp {
+    grid-column: 1 / -1;
+  }
+
+  .is-both .dy-runs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .dy-in {
+    width: calc(100% - 32px);
+  }
+
+  .dy-top .dy-in {
+    padding: 18px 0 28px;
+  }
+
+  .dy-top .back {
+    margin-bottom: 20px;
+  }
+
+  .dy-sum {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    font-size: var(--fs-sm);
+  }
+
+  .dy-sum b {
+    display: block;
+  }
+
+  .dy-hour .dy-in {
+    padding: 10px 0 12px;
+  }
+
+  .dy-lamp {
+    width: 68px;
+    height: 68px;
+    margin-bottom: 12px;
+    margin-left: calc((100% - 68px) * var(--way, 0));
+    font-size: var(--fs-sm);
+  }
+
+  .dy-lamp b {
+    font-size: var(--fs-2xl);
+  }
+
+  .dy-works {
+    --tall: 108px;
+    gap: 16px 12px;
+    margin-bottom: 14px;
+  }
+
+  .dy-works strong {
+    font-size: var(--fs-xs);
+  }
+
+  .dy-runs {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dy-hour.is-short .dy-run:not(.is-chief) {
+    display: none;
+  }
+
+  /* On the line of the run's number, so that it costs no height. */
+  .dy-hour.is-short .dy-more {
+    position: absolute;
+    top: -9px;
+    right: 0;
+    display: block;
+    padding-left: 24px;
+  }
+
+  .dy-paper {
+    padding: 20px 18px 0;
+  }
+
+  .dy-nav .dy-in {
+    padding: 28px 0 48px;
+  }
+}

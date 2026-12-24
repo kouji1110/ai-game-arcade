@@ -1,4 +1,4 @@
-/* ---------- 日誌: one run after another (LogBook.astro), on /log/ and on a day's own page ---------- */
+/* ---------- 日誌: one run after another (LogBook.astro) ---------- */
 
 .logbook {
   min-width: 0;
@@ -26,8 +26,7 @@
   padding-top: 0;
 }
 
-.log-entry summary::-webkit-details-marker,
-.log-added-more summary::-webkit-details-marker {
+.log-entry summary::-webkit-details-marker {
   display: none;
 }
 
@@ -217,158 +216,6 @@
 
 .log-rest b {
   margin: 0 2px;
-}
-
-/* ---------- One day of the log ---------- */
-
-.log-head-day {
-  padding-top: 20px;
-}
-
-/* Three classes: ui.css sets the margin of every plain line in a page head. */
-.page-head.log-head-day .back {
-  margin: 0 0 28px;
-}
-
-.is-whole .log-day {
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  gap: 32px 64px;
-  align-items: start;
-}
-
-/* The day's works stay beside the runs while they pass. */
-.log-side {
-  position: sticky;
-  top: 88px;
-}
-
-.log-day-range {
-  margin: 0 0 6px;
-  font-family: var(--display);
-  font-size: var(--fs-xl);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.log-howto {
-  margin: 0 0 16px;
-  max-width: 24em;
-  font-size: var(--fs-sm);
-  color: var(--muted);
-}
-
-.log-added {
-  margin-top: 32px;
-}
-
-.log-added-title {
-  margin: 0 0 4px;
-  font-family: var(--display);
-  font-weight: 800;
-}
-
-.log-added-title span {
-  margin-left: 4px;
-  color: var(--muted);
-}
-
-.log-added ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.log-added a {
-  display: grid;
-  align-content: center;
-  min-height: 48px;
-  padding: 4px 0;
-  line-height: 1.5;
-  text-decoration: none;
-}
-
-.log-added-kind {
-  font-size: var(--fs-2xs);
-  color: var(--muted);
-}
-
-.log-added-name {
-  font-weight: 700;
-}
-
-.log-added a:hover .log-added-name {
-  text-decoration: underline;
-  text-decoration-color: var(--hi);
-  text-decoration-thickness: 3px;
-  text-underline-offset: 0.2em;
-}
-
-.log-added-more summary {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  cursor: pointer;
-  list-style: none;
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
-}
-
-.log-daynav {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 16px 32px;
-  margin-top: 72px;
-}
-
-.log-daynav a {
-  display: grid;
-  align-content: center;
-  min-height: 56px;
-  text-decoration: none;
-}
-
-.log-daynav small {
-  color: var(--muted);
-}
-
-.log-daynav a span {
-  font-family: var(--display);
-  font-size: var(--fs-xl);
-  font-weight: 800;
-}
-
-.log-daynav a:hover span {
-  text-decoration: underline;
-  text-decoration-color: var(--hi);
-  text-decoration-thickness: 4px;
-  text-underline-offset: 0.2em;
-}
-
-.log-daynav .is-prev span::before {
-  content: '← ';
-}
-
-.log-daynav .is-next {
-  margin-left: auto;
-  text-align: right;
-}
-
-.log-daynav .is-next span::after {
-  content: ' →';
-}
-
-@media (max-width: 860px) {
-  .is-whole .log-day {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .log-side {
-    position: static;
-  }
 }
 
 @media (max-width: 640px) {
