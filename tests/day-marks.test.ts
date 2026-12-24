@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { addMark, compareLine, markBefore, markText, parseDayMark, parseMarks, type DayMark } from '../src/lib/day-marks';
 
 const pts = (date: string, value: number): DayMark => ({ date, game: 'mannaka-no-ji', value, unit: '点', hints: 0 });
@@ -38,5 +40,15 @@ describe('きのうの自分とくらべる', () => {
     expect(compareLine(sec('2026-12-27', 60, 1), sec('2026-12-26', 160))).toBe('きのうは 2分40秒');
     expect(markText(sec('2026-12-27', 120, 2))).toBe('2分・ヒント2回');
     expect(markText(pts('2026-12-27', -5))).toBe('−5点');
+  });
+});
+
+describe('結果といっしょに、きょうの点や時間を送るゲーム', () => {
+  it('sends `day` with the result of its daily puzzle', () => {
+    for (const slug of ['hinata-neko', 'kousui-kakuritsu', 'mannaka-no-ji', 'kairanban', 'nagashi-somen', 'yuki-no-ashiato', 'jubako-zume', 'oshiire']) {
+      const dir = join('public/play', slug);
+      const source = readdirSync(dir).filter((f) => f.endsWith('.js')).map((f) => readFileSync(join(dir, f), 'utf8')).join('\n');
+      expect(source, slug).toMatch(/unit: '(点|秒)'/);
+    }
   });
 });

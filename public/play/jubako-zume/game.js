@@ -201,8 +201,9 @@ function currentStreak() {
   return streakOf(loadDays(), ymdStr(jstToday().ymd));
 }
 // 遊びに来られるよう、コピーする文の最後にゲームのページの URL を付ける（サイトの「いまの結果をコピー」と同じ形）
-function postResult(text) {
+function postResult(text, day) {
   const msg = { type: 'arcade:result', slug: SLUG, text };
+  if (day) msg.day = day;
   try {
     msg.image = jubakoPhoto();
   } catch (e) {
@@ -619,11 +620,13 @@ function finishGame() {
   if (mode === 'daily' && total > dayBest) {
     lsSet('jubako-zume:daily2', JSON.stringify({ date: dayInfo.ymd, best: total }));
   }
+  // きのうの自分とくらべるのは、その日の1回目だけ（2回目からはカードの順を知っている）
+  const firstToday = mode === 'daily' && !loadDays().includes(ymdStr(dayInfo.ymd));
   if (mode === 'daily') markDailyDone(dayInfo.ymd);
   publishRecord();
   const ai = jubakoAi(deck, LINES, evalLine);
   final = { total, newBest, rank: rankOf(total), ai, mine: { board, lineRes } };
-  if (mode === 'daily') postResult(dailyBody());
+  if (mode === 'daily') postResult(dailyBody(), firstToday ? { date: ymdStr(dayInfo.ymd), value: total, unit: '点', hints: 0 } : null);
   state = 'over';
   resultAt = t;
   sfxFinal(final.rank);

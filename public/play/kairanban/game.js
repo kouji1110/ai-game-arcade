@@ -102,13 +102,13 @@
       localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label: parts.join('・').slice(0, 40), updatedAt: Date.now() }));
     } catch (e) {}
   }
-  function postResult(text, draw) {
+  function postResult(text, draw, day) {
     let image;
     try {
       image = draw && draw();
     } catch (e) {} // 絵がなくても、文は送れる
     try {
-      parent.postMessage(image ? { type: 'arcade:result', slug: SLUG, text, image } : { type: 'arcade:result', slug: SLUG, text }, location.origin);
+      parent.postMessage({ type: 'arcade:result', slug: SLUG, text, ...(image ? { image } : {}), ...(day ? { day } : {}) }, location.origin);
     } catch (e) {}
   }
 
@@ -645,6 +645,8 @@
         run.times.map((t, i) => i + 1 + '丁目 ' + fmtTime(t)).join('／') + '\n' +
         (st >= 2 ? st + '日続けています' : '同じ町、あなたは何分で回れる？'),
       () => root.KairanPhoto.ofDay(run.towns.map((t) => t.p), run.times.map(fmtClock), fmtTime(total)),
+      // きのうの自分とくらべる: その日の最初の記録
+      { date: run.ymd, value: Math.floor(dailyLog[run.ymd].ms / 1000), unit: '秒', hints: dailyLog[run.ymd].hints },
     );
     setTimeout(() => {
       if (screen === 'play' && mode === 'daily' && run && run.result && $('sheet').hidden) resultSheet();

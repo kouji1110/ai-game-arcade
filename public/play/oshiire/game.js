@@ -127,13 +127,13 @@ function publishRecord() {
     localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label: parts.join('・').slice(0, 40), updatedAt: Date.now() }));
   } catch (e) {}
 }
-function postResult(text) {
+function postResult(text, day) {
   let image;
   try {
     image = photo();
   } catch (e) {} // 絵がなくても、文は送れる
   try {
-    parent.postMessage({ type: 'arcade:result', slug: SLUG, text, image }, location.origin);
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text, image, day }, location.origin);
   } catch (e) {}
 }
 
@@ -181,6 +181,7 @@ let cursorX = 0;
 let hints = 0;
 let elapsed = 0; // この押し入れでかかった時間
 let running = false;
+let dailyDate = ''; // 解いている5問の日（日本時間）
 let dailyIndex = 0;
 let dailyCodes = [];
 let dailyMs = 0;
@@ -234,7 +235,8 @@ function setPuzzle(puzzle) {
 }
 function startDaily() {
   mode = 'daily';
-  dailyCodes = G.dailyCodes(todayJST());
+  dailyDate = todayJST();
+  dailyCodes = G.dailyCodes(dailyDate);
   dailyIndex = 0;
   dailyMs = 0;
   dailyHints = 0;
@@ -537,7 +539,8 @@ function finishDaily() {
   const md = today.slice(5).replace('-', '/').replace(/^0/, '');
   const tail = [cmp, st >= 2 ? st + '日続けています' : ''].filter(Boolean).join('・');
   lastResult = '押し入れにしまう 今日の5問（' + md + '）\n' + fmtTime(dailyMs) + (dailyHints ? '（ヒント' + dailyHints + '回）' : '（ヒントなし）') + (hardMs != null ? '・むずかしい5問目 ' + fmtTime(hardMs) : '') + (tail ? '\n' + tail : '') + '\n同じ5問、あなたは何秒でいける？';
-  postResult(lastResult);
+  // きのうの自分とくらべるのは、その日の1回目だけ（2回目からは答えを知っている）
+  postResult(lastResult, prev ? undefined : { date: dailyDate, value: Math.floor(dailyMs / 1000), unit: '秒', hints: dailyHints });
   screen = 'dailyDone';
 }
 

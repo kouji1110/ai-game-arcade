@@ -20,6 +20,7 @@ export const LOOKS = {
   aka: { say: '赤いコートの人', skin: '#f0c09d', hair: '#6b3a22', cut: 'pony', coat: '#c8322c', in: '#f6efe0', legs: '#2c2933', shoe: '#c8322c', wide: 0.92, bag: 'tote' },
   megane: { say: '丸めがねの人', skin: '#eab48e', hair: '#b9b4ab', cut: 'bald', coat: '#3f4a5c', in: '#d8c9a3', legs: '#6a6256', shoe: '#4b3629', glasses: true, old: true, wide: 1, bag: 'none', hold: 'paper' },
   // 乗ってきた人と、立っていた人。中央より先まで乗る
+  me: { say: 'あなた', skin: '#f0bd97', hair: '#4a3128', cut: 'short', coat: '#f2c318', in: '#fff8e6', legs: '#4b4a58', shoe: '#2f2d34', wide: 1, bag: 'none' },
   new0: { say: '', skin: '#e8b592', hair: '#4a3a33', cut: 'short', coat: '#a9a294', in: '#efe9da', legs: '#7f7a72', shoe: '#55504a', wide: 1, bag: 'none' },
   new1: { say: '', skin: '#efc3a2', hair: '#6b4a38', cut: 'bob', coat: '#c9a9a0', in: '#ffffff', legs: '#6d6470', shoe: '#55504a', wide: 0.92, bag: 'tote' },
   new2: { say: '', skin: '#d79f79', hair: '#b9b4ab', cut: 'side', coat: '#7f8f9c', in: '#efe9da', legs: '#59606a', shoe: '#35333a', old: true, wide: 1.04, bag: 'brief' },
@@ -77,7 +78,7 @@ export function tone(hex, k) {
 /** pose: { up 顔を上げる 0..1, shut 目をつぶる, tilt 首, side 目の向き -1..1, pack かばんを持つ 0..1, rise 立つ 0..1, t 秒 } */
 export function person(g, id, has, pose) {
   const L = LOOKS[id] ?? LOOKS.new0;
-  const { up = 0, shut = false, tilt = 0, side = 0, pack = 0, rise = 0, t = 0 } = pose;
+  const { up = 0, shut = false, tilt = 0, side = 0, pack = 0, rise = 0, t = 0, peek = false } = pose;
   const w = 41 * L.wide;
   const small = L.small ? 34 : 0;
   g.save();
@@ -118,7 +119,7 @@ export function person(g, id, has, pose) {
   // 頭
   g.translate(0, top - 6);
   g.rotate(tilt);
-  head(g, L, up, shut, side);
+  head(g, L, up, shut, side, peek);
   g.restore();
 }
 
@@ -295,7 +296,7 @@ function back(g, L) {
   else if (L.cut === 'bun') oval(g, 0, -80, 15, 14, h);
   else if (L.cut === 'curl') for (const [x, y] of [[-30, -46], [30, -46], [-34, -24], [34, -24], [-30, -4], [30, -4]]) oval(g, x, y, 13, 13, h);
 }
-function head(g, L, up, shut, side) {
+function head(g, L, up, shut, side, peek) {
   const s = L.skin;
   // 顔は、うつむくと下へ、見上げると上へ
   const d = (1 - up) * 7 - up * 5;
@@ -307,7 +308,12 @@ function head(g, L, up, shut, side) {
   const brow = L.brow ?? L.hair;
   for (const k of [-1, 1]) {
     const x = k * 11.5 + ex;
-    if (shut) line(g, [[x - 5, ey], [x, ey + 3.4, x + 5, ey]], INK, 2.6);
+    if (shut && !(peek && k > 0)) line(g, [[x - 5, ey], [x, ey + 3.4, x + 5, ey]], INK, 2.6);
+    else if (shut) {
+      // うす目: 片方だけ、細くあいている
+      oval(g, x, ey + 1, 3.6, 2.8, INK);
+      line(g, [[x - 6, ey - 2], [x + 6, ey - 2]], INK, 2.4);
+    }
     else if (up < 0.45) line(g, [[x - 5, ey - 1], [x, ey + 1.6, x + 5, ey - 1]], INK, 3);
     else {
       oval(g, x, ey, 3.3, 4.3, INK);
@@ -328,7 +334,7 @@ function head(g, L, up, shut, side) {
   if (L.glasses) line(g, [[ex - 2, ey - 1], [ex + 2, ey - 1]], INK, 2.2);
   line(g, [[ex * 1.2 + 1, ey + 3], [ex * 1.2 + 4.5, ey + 10, ex * 1.2 - 1, ey + 11]], tone(s, 0.74), 2.2);
   if (L.beard) path(g, [[-25, -22], [-20, 2, 0, 9], [20, 2, 25, -22], [14, -9, 0, -10], [-14, -9, -25, -22]], 'rgb(38 33 31 / 0.4)');
-  if (shut) oval(g, ex, ey + 19, 3.2, 3.8, tone(s, 0.5));
+  if (shut && !peek) oval(g, ex, ey + 19, 3.2, 3.8, tone(s, 0.5));
   else line(g, [[ex - 4.5, ey + 19], [ex, ey + 20.6, ex + 4.5, ey + 19]], '#8f3f35', 2.4);
   hair(g, L, d * 0.4);
 }
@@ -393,25 +399,37 @@ function hair(g, L, d) {
   g.restore();
 }
 
-/** つり革の手と、立っている人（線だけ。すわっている人が見えるように） */
-export function stander(g, sleeve, mine, ring, floor, sway) {
-  const w = mine ? 5 : 4.4;
-  const color = mine ? '#ffd91a' : '#ffffff';
-  const s = sway * 5;
-  g.save();
-  // 体の線: 手から、肩、くつへ
-  line(g, [[-12, ring + 34], [-30 + s, ring + 96, -40 + s, ring + 128], [-46 + s * 0.6, floor - 140, -30, floor - 6]], mine ? INK : 'rgb(29 27 34 / 0.55)', w + (mine ? 5 : 3));
-  line(g, [[-12, ring + 34], [-30 + s, ring + 96, -40 + s, ring + 128], [-46 + s * 0.6, floor - 140, -30, floor - 6]], color, w);
-  line(g, [[34 + s, ring + 140], [44 + s, floor - 160, 30, floor - 6]], mine ? INK : 'rgb(29 27 34 / 0.55)', w + (mine ? 5 : 3));
-  line(g, [[34 + s, ring + 140], [44 + s, floor - 160, 30, floor - 6]], color, w);
-  for (const k of [-1, 1]) {
-    const x = k * 25;
-    path(g, [[x - 15, floor - 4], [x - 14, floor - 30, x, floor - 30], [x + 14, floor - 30, x + 15, floor - 4], [x, floor + 4, x - 15, floor - 4]], mine ? '#ffd91a' : tone(sleeve, 0.8));
-  }
-  // 袖と手
+/** つり革をにぎる手と、袖 */
+export function strapHand(g, sleeve, ring) {
   path(g, [[-15, ring + 16], [13, ring + 18], [6, ring + 78], [-32, ring + 72]], sleeve);
   path(g, [[-17, ring + 12], [15, ring + 14], [14, ring + 24], [-18, ring + 22]], tone(sleeve, 0.74));
   box(g, -15, ring - 12, 29, 26, 11, '#ecb891');
   for (const k of [-8, -1, 6]) line(g, [[k, ring - 8], [k, ring + 4]], '#c78a63', 2);
-  g.restore();
+}
+
+/**
+ * 立っている人を、うしろから。(0, 0) は頭のまん中。low まで、コートがつづく。
+ * すわっている人の顔と持ちものがかくれないように、手前の低いところに描く。
+ */
+export function behind(g, id, low, dim = 0.78) {
+  const L = LOOKS[id] ?? LOOKS.new0;
+  const coat = tone(L.coat, dim);
+  const h = L.cut === 'bald' ? tone(L.skin, 0.92) : L.hair;
+  const body = [[-14, 33], [-50, 36, -53, 72], [-49, low], [49, low], [53, 72], [50, 36, 14, 33]];
+  box(g, -11, 18, 22, 26, 8, tone(L.skin, 0.84));
+  path(g, body, coat);
+  // ふちどりで、うしろの人と分ける
+  g.strokeStyle = 'rgb(29 27 34 / 0.55)';
+  g.lineWidth = 3;
+  g.stroke();
+  // 両わきの腕
+  for (const k of [-1, 1]) line(g, [[k * 33, 66], [k * 36, 90, k * 34, low]], tone(L.coat, dim * 0.8), 3);
+  path(g, [[-18, 34], [0, 48, 18, 34], [12, 30], [-12, 30]], tone(L.coat, dim * 0.72));
+  for (const k of [-1, 1]) oval(g, k * 30, 4, 6, 9, tone(L.skin, 0.9));
+  if (L.cut === 'bun') oval(g, 0, -34, 15, 13, h);
+  if (L.cut === 'curl') for (const [x, y] of [[-24, -16], [-8, -28], [12, -28], [26, -12], [-28, 8], [28, 8], [-16, 22], [16, 22]]) oval(g, x, y, 14, 14, h);
+  oval(g, 0, -1, 33, L.cut === 'square' ? 33 : 35, h);
+  if (L.cut === 'square') box(g, -30, -38, 60, 30, 3, h);
+  if (L.cut === 'bob') path(g, [[-31, -6], [-36, 22, -28, 30], [28, 30], [36, 22, 31, -6]], h);
+  line(g, [[-17, -22], [-4, -30, 11, -27]], 'rgb(255 255 255 / 0.2)', 4);
 }

@@ -105,13 +105,13 @@ function photo() {
   });
   return c.toDataURL('image/jpeg', 0.85);
 }
-function postResult(text) {
+function postResult(text, day) {
   let image;
   try {
     image = photo();
   } catch (e) {} // 絵がなくても、文は送れる
   try {
-    parent.postMessage({ type: 'arcade:result', slug: SLUG, text, image }, location.origin);
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text, image, day }, location.origin);
   } catch (e) {}
 }
 const fmtClock = (sec) => Math.floor(sec / 60) + ':' + String(Math.floor(sec) % 60).padStart(2, '0');
@@ -749,7 +749,7 @@ function dailyDone() {
   const sum = (key) => rec.reduce((a, r) => a + r[key], 0);
   const [, m, d] = g.date.split('-').map(Number);
   const st = currentStreak();
-  postResult(`だれが先に通った？ ${m}/${d}\n${rec.map((r) => (r.m || r.h ? '○' : '◎')).join('')} ${fmtClock(sum('t'))}（◎は一度で正解）` + (st >= 2 ? `\n${st}日続けています` : ''));
+  postResult(`だれが先に通った？ ${m}/${d}\n${rec.map((r) => (r.m || r.h ? '○' : '◎')).join('')} ${fmtClock(sum('t'))}（◎は一度で正解）` + (st >= 2 ? `\n${st}日続けています` : ''), { date: g.date, value: sum('t'), unit: '秒', hints: sum('h') });
   const line = g.results.map((r, i) => `${i + 1}問目 ${fmtClock(r.t)} ${r.m || r.h ? '○' : '◎'}`).join('、');
   show(
     `<canvas role="img" aria-label="${line}"></canvas><h2 id="sheetTitle">今日の3問、解けました</h2><div class="boot"></div>` +

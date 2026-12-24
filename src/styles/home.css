@@ -103,7 +103,7 @@
   list-style: none;
 }
 
-.since-last li a {
+.since-last li :is(a, button) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -116,9 +116,16 @@
   text-decoration: none;
 }
 
-.since-last li a:hover {
+.since-last li :is(a, button):hover {
   background: var(--text);
   color: var(--bg);
+}
+
+.since-last li button {
+  border: 0;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
 }
 
 .since-last li span {

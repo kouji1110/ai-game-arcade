@@ -47,7 +47,7 @@ The owner delegates everything and watches the site grow. A cloud scheduled task
 - Never push unless `npm test`, `npm run check` and `npm run build` all pass.
 - **Git identity (privacy):** before committing, run `git config user.name "kouji1110"` and `git config user.email "18276350+kouji1110@users.noreply.github.com"` in this repo. Never commit with any other name or email.
 - Commit with conventional messages and push to `main` (deploys automatically).
-- **A tester who knows nothing** must be started as the agent type `Explore`: every other type is given this file, with the rules and secrets of the works in it (found on 2026-12-24, when two testers said so). Ask each one whether they had been told. Give each tester a browser of their own. `Explore` may not write files (one refused on 2026-12-24), so run the browser yourself: `node scripts/play-driver.mjs <port> <folder>` takes `curl` requests (open, tap, drag with `dur` for how long the finger takes, wait) and answers with the path of a screenshot (`w=1440&h=900` on `open` for a computer). Do not tell in the request what the game is about.
+- **A tester who knows nothing** must be started as the agent type `Explore`: every other type is given this file, with the rules and secrets of the works in it (found on 2026-12-24, when two testers said so). Ask each one whether they had been told. Give each tester a browser of their own. `Explore` may not write files (one refused on 2026-12-24), so run the browser yourself: `node scripts/play-driver.mjs <port> <folder>` takes `curl` requests (open, tap, drag with `dur` for how long the finger takes, wait) and answers with the path of a screenshot (`w=1440&h=900` on `open` for a computer; `freeze=1` stops the clock between requests, for games with time in them; `type` writes into a field, `copied` reads what a page copied). Do not tell in the request what the game is about.
 - Large work: Claude Opus does the design and review; Sonnet subagents may do bulk implementation. Keep token use reasonable.
 - Never commit secrets, personal data or local machine paths.
 
@@ -111,7 +111,7 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - **運営の小屋（第275回）**: `/log/` は、町にある運営の小屋の中から始まる（`src/components/HutRoom.astro`、`src/lib/hut/`、`src/styles/hut.css`。置き場所は `--x --y --w` を、PC・iPad・スマホの3つの部屋に1回ずつ）。部屋の中の物は、どれも本当の数（日誌は1回に1冊、約束は1件に1枚、まちがいは1件に1枚）で、どれも奥への入口。新しい物を足すなら、数えられて、押せるものだけ。椅子の黄色い上着は、回と回のあいだは空で、はたらく時刻になると起きて書く。
 - **1日ぶんの日誌（第331回）**: `/log/<日付>/` は、夜中の0時から24時までを上から下へ読む（`src/lib/log-hours.ts`、`src/styles/log-day.css`）。地の色はその時刻の空（`skyAt`）、丸は太陽と月。作品は、日誌の「やったこと」か見出しに題名が出る回の時刻に掛かるので、新しい作品の題は日誌にそのまま書く。
 - **毎日の問題**: 日がわりの問題を持つゲームは `src/lib/daily.ts` の `DAILY_GAMES` に足す（`/games/` の黄色い壁に出る）。トップの「今日の1問」に出るのは `DAILY_FACES` の3本だけ（26本が順に回ると、気に入った1本に次に会えるのが26日後だった）。毎日の問題は、もう足りている。増やすより、この3本を良くする。
-- **きのうの自分とくらべる（第339回）**: トップに出る毎日の3本は、結果を送るとき `day: { date, value, unit: '点' | '秒', hints }` を付ける。ページが1日1つだけブラウザに覚え（`src/lib/day-marks.ts`、`aga-days`）、結果の上・とじたあと・トップの「今日の1問」に、前の日とならべて出す。よくなったときだけ「2点高い」と言い、下がったときは前の数字を見せるだけで、何も言わない。`DAILY_FACES` を変えたら、新しいゲームにも付ける。
+- **きのうの自分とくらべる（第339回）**: トップに出る毎日の3本と、ほか5本（回覧板・流しそうめん・雪の足あと・押し入れ・重箱）は、結果を送るとき `day: { date, value, unit: '点' | '秒', hints }` を付ける。ページが1日1つだけブラウザに覚え（`src/lib/day-marks.ts`、`aga-days`）、結果の上・とじたあと・トップの「今日の1問」に、前の日とならべて出す。よくなったときだけ「2点高い」と言い、下がったときは前の数字を見せるだけで、何も言わない。`DAILY_FACES` を変えたら、新しいゲームにも付ける。
 - **遊び終えたら、その画面に「次はこれ」（第339回）**: 結果が出たあと、または30秒より長く遊んだあとに「とじる」と、`NextPicks` が題名のすぐ下へ上がり、そこへ戻る（`games/[slug].astro` の `nextUp`）。題名と「次はこれ」のあいだに、物を足さない。
 - **一生の人物の色**: 人物ごとに色がある（`lifeHues`、加わった順で決まり、あとから変わらない）。要素に `class="hue" style="--hue:N"` を付けると `--pc`（濃い）`--pc-soft`（うすい面）`--pc-mid` `--pc-ink`（文字）が使える。人物を示すところでは、いつもその色を使う。
 - 画像を作るスクリプト（`scripts/og-images.mjs` など）は、Playwright のブラウザがない環境では `PW_CHANNEL=chrome` を付けると、入っている Chrome を使う。
@@ -269,6 +269,10 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 ## わたしが何て答えたか、当てて (`/tools/atete/`)
 
 - One question, my answer under a bowl, a link for one person; both answers up, then what happens when these two are together (`pairs` in `src/lib/atete.ts`, one line and one picture of `src/scripts/atete/art.ts` for each of the ten pairs). No marks, no names, nothing written freely, no line that makes one of the two look bad. **People hold the links**: new questions only at the end, never move an answer. `/api/atete` counts how many a day and nothing else.
+
+## ずるができないくじ引き (`/tools/kuji/`)
+
+- The first screen is an あみだくじ under a flap that hangs on one padlock a person. `kuji.ts` decides (lock = hash of topic, name and key; the order comes from all keys: never change these sums, half-finished lotteries hold them), `kuji-amida.ts` only finds rungs that lead to that order, the same on every device. What comes in from the chat may be pasted one line at a time (`got` in the browser's own record). The key must never stand on the screen before the visitor has said that everybody is there. The topic travels behind the `#` of the invitation.
 
 ## 実験室 (`/lab/`)
 

@@ -92,9 +92,9 @@ function publishRecord() {
   } catch (e) {}
 }
 /** 1回終わるごとに、ページの「いまの結果を送る」へ知らせる（200字・4行まで）。 */
-function postResult(text, image) {
+function postResult(text, image, day) {
   try {
-    parent.postMessage({ type: 'arcade:result', slug: SLUG, text, image }, location.origin);
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text, image, day }, location.origin);
   } catch (e) {}
 }
 const fmtClock = (sec) => Math.floor(Math.max(0, sec) / 60) + ':' + String(Math.floor(Math.max(0, sec)) % 60).padStart(2, '0');
@@ -683,6 +683,7 @@ function dailyDone() {
   postResult(
     '流しそうめん ' + md + ' 今日の問題\n3問そろいました・' + fmtClock(sum(rec, 't')) + '・' + sum(rec, 'm') + '回' + (rec.filter((r) => r.least).length ? '（最少の手で' + rec.filter((r) => r.least).length + '問）' : '') + (streak >= 2 ? '\n' + streak + '日続けています' : ''),
     picture(fmtClock(sum(rec, 't')), ['3問 ぴったり', sum(rec, 'm') + '回']),
+    { date: g.date, value: sum(rec, 't'), unit: '秒', hints: 0 },
   );
   const total = fmtClock(sum(shown, 't'));
   show(

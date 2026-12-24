@@ -3,813 +3,96 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
 import { TOOLS } from '../../lib/tools';
 import { toolsPath } from '../../lib/paths';
+import { paperSvg } from '../../scripts/kuji-paper';
 
 const tool = TOOLS.find((t) => t.slug === 'kuji')!;
 const base = import.meta.env.BASE_URL;
-// 見本のくじ。「くじを引く」を押すと、本物と同じ計算で引く。
-const example = { topic: '大掃除 1番がお風呂、2番が窓', names: ['たろう', 'はなこ', 'じろう'] };
+// 見本のくじ。「ためしに引く」を押すと、本物と同じ計算で引く。
+const example = { topic: '大掃除 1番がお風呂そうじ', names: ['たろう', 'はなこ', 'じろう', 'みき'] };
+const first = paperSvg({ w: 366, h: 330, seats: example.names.map((name) => ({ name, state: 'shut' as const })) });
 ---
 
 <BaseLayout title={tool.title} description={tool.summary}>
-  <header class="tool-head is-lean">
-    <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
-    <h1>{tool.title}</h1>
-  </header>
+  <div class="kj" data-kuji data-example-topic={example.topic} data-example-names={example.names.join(' ')}>
+    <div class="kj-head">
+      <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
+      <h1>{tool.title}</h1>
+    </div>
 
-  <div class="tool kuji" data-kuji data-example-topic={example.topic} data-example-names={example.names.join(' ')}>
-    <section class="kuji-draw" aria-label="くじ">
-      <p class="kuji-topic"><span class="tool-sample" data-whose>見本</span><b data-board-topic>{example.topic}</b></p>
-      <ol class="kuji-lots" data-lots>
-        {example.names.map((n) => (
-          <li class="kuji-lot">
-            <span class="kuji-env" aria-hidden="true"><span class="kuji-mark">？</span></span>
-            <b>{n}</b>
-          </li>
-        ))}
-      </ol>
-      <p class="kuji-go"><button type="button" class="btn" data-draw>くじを引く</button></p>
-      <div class="kuji-result" data-result aria-live="polite"></div>
-      <p class="kuji-share" data-share-row hidden><button type="button" class="btn" data-share>結果の文をコピーする</button></p>
+    <section class="kj-sheet" aria-label="くじ" data-sheet>
+      <p class="kj-topic"><small data-whose>見本</small><span data-board-topic>{example.topic}</span></p>
+      <div class="kj-art" data-art set:html={first} />
     </section>
 
-    <div class="kuji-forms">
-      <section aria-labelledby="kuji-join">
-        <h2 id="kuji-join" class="kuji-h"><span class="kuji-no">1</span>自分たちで引く<small>ひとりずつ、自分のスマホで</small></h2>
-        <div class="kuji-col">
-          <label class="field">
-            <span class="field-label">お題</span>
-            <input type="text" data-topic maxlength="80" placeholder="トークに送られたお題を、そのままコピー" />
-          </label>
-          <label class="field">
-            <span class="field-label">あなたの名前</span>
-            <input type="text" data-name maxlength="20" placeholder="例: たろう（空白は使えません）" />
-          </label>
-          <button type="button" class="btn kuji-make" data-make>コードを作る</button>
-          <p class="kuji-error" data-join-error role="alert"></p>
+    <section class="kj-desk" aria-label="いますること">
+      <ol class="kj-steps" data-steps>
+        <li data-step="1"><i>1</i>南京錠を送る</li>
+        <li data-step="2"><i>2</i>鍵を送る</li>
+        <li data-step="3"><i>3</i>あみだがあく</li>
+      </ol>
 
-          <div class="kuji-mine" data-mine hidden>
-            <div class="kuji-send kuji-now">
-              <p class="tool-label">いま送るのは、これだけ</p>
-              <p class="kuji-msg" data-msg1></p>
-              <p><button type="button" class="btn" data-copy="1">コピーする</button></p>
-            </div>
-            <details class="kuji-send kuji-later">
-              <summary>全員のコードがそろったら開く</summary>
-              <p class="tool-note">先に送ると、あとの人が結果を選べてしまいます。全員のコードが出てから送ってください。</p>
-              <p class="kuji-msg" data-msg2></p>
-              <p><button type="button" class="btn" data-copy="2">コピーする</button></p>
-            </details>
-            <p class="tool-picks kuji-keep">
-              <span class="tool-note">合言葉はこの端末の中にだけ保存されます。ページを閉じても消えません。</span>
-              <button type="button" class="tool-pick tool-pick-quiet" data-reset>このくじをやめて作り直す</button>
-            </p>
-          </div>
+      <div class="kj-pane kj-hello" data-pane="hello">
+        <p class="kj-lead">1人1つ、南京錠をかけます。全員の鍵がそろうまで、だれも中を見られません。</p>
+        <div class="kj-row">
+          <button type="button" class="kj-big" data-draw>ためしに引く</button>
+          <button type="button" class="kj-big kj-dark" data-own>自分たちで引く</button>
         </div>
-      </section>
+      </div>
 
-      <section aria-labelledby="kuji-open">
-        <h2 id="kuji-open" class="kuji-h"><span class="kuji-no">2</span>結果を見る<small>だれがやっても同じ</small></h2>
-        <div class="kuji-col">
-          <label class="field">
-            <span class="field-label">お題</span>
-            <input type="text" data-topic2 maxlength="80" placeholder="1 と同じお題" />
-          </label>
-          <div class="field">
-            <label class="field-label" for="kuji-chat">トークを貼る</label>
-            <textarea id="kuji-chat" rows="6" data-chat spellcheck="false" placeholder="トークの画面から、【くじ】で始まる文をまとめてコピーして貼ってください。ほかの文がまざっていてもかまいません。"></textarea>
-          </div>
-          <p class="tool-picks">
-            <button type="button" class="tool-pick" data-sample>トークの例を入れて試す</button>
-          </p>
+      <div class="kj-pane" data-pane="form" hidden>
+        <label>お題<input type="text" data-topic maxlength="80" autocomplete="off" placeholder="例: 大掃除 1番がお風呂" /></label>
+        <label>あなたの名前<input type="text" data-name maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="例: たろう" /></label>
+        <p class="kj-error" data-join-error role="alert"></p>
+        <div class="kj-row"><button type="button" class="kj-big" data-make>南京錠をかける</button><button type="button" class="kj-quiet" data-watch>入らずに、結果だけ見る</button></div>
+      </div>
+
+      <div class="kj-pane" data-pane="talk" hidden>
+        <div class="kj-pane" data-send>
+          <p class="kj-lead" data-send-say></p>
+          <p class="kj-line" data-msg></p>
+          <button type="button" class="kj-big" data-copy>コピーする</button>
         </div>
-      </section>
-    </div>
+        <label data-topic2-row hidden>お題<input type="text" data-topic2 maxlength="80" autocomplete="off" placeholder="トークに送られたお題" /></label>
+        <div class="kj-in">
+          <label>来た返事をコピーして入れる<textarea rows="2" data-chat spellcheck="false" placeholder="【くじ】で始まる文"></textarea></label>
+          <button type="button" class="kj-big kj-dark" data-paste>貼る</button>
+        </div>
+        <p class="kj-lead" data-say aria-live="polite"></p>
+        <button type="button" class="kj-big" data-release hidden></button>
+        <div class="kj-row"><span data-keep>とじても大丈夫。つづきは、このスマホやパソコンに残ります。</span><button type="button" class="kj-quiet" data-reset>やめて作り直す</button></div>
+      </div>
+
+      <div class="kj-pane" data-pane="open" hidden>
+        <p class="kj-lead" data-result aria-live="polite"></p>
+        <ol class="kj-order" data-order hidden></ol>
+        <div class="kj-row" data-done hidden>
+          <button type="button" class="kj-big" data-share>結果をコピーする</button>
+          <button type="button" class="kj-big" data-draw data-again>もう一度引く</button>
+          <button type="button" class="kj-big kj-dark" data-own>自分たちで引く</button>
+          <button type="button" class="kj-quiet" data-reset data-new>新しいくじを作る</button>
+        </div>
+      </div>
+    </section>
   </div>
 
-  <section class="kuji-how" aria-labelledby="kuji-how">
-    <div class="sec-head"><h2 id="kuji-how">やり方</h2><span class="sec-count">4つの手順</span></div>
-    <ol class="kuji-steps">
-      <li><b>お題を決める</b>だれか1人が、お題（例:「大掃除 1番がお風呂」）をトークに送る。</li>
-      <li><b>コードを送る</b>全員がこのページの「1」で自分のコードを作り、<em>コードだけ</em>を送る。</li>
-      <li><b>合言葉を送る</b>全員のコードがそろったら、それぞれ合言葉つきの文を送る。</li>
-      <li><b>結果を見る</b>だれでも、トークを「2」に貼ると結果が出る。だれがやっても同じ結果になる。</li>
-    </ol>
+  <section class="kj-after">
+    <h2>なぜ、ずるができないのか</h2>
+    <p>鍵は、あなたのスマホが作った合言葉です。南京錠の8文字は、お題と名前と鍵から計算したもので、南京錠を見ても鍵は分かりません。逆に、鍵からはだれでも南京錠を計算できるので、あとで鍵をすりかえると、すぐに分かります。</p>
+    <p>あみだの横線は、全員の鍵をまぜて決めます。1本でも鍵がちがえば、横線はまったく変わります。だから、南京錠がそろった時点で結果は決まっているのに、それを知っている人は、まだいません。だれのスマホであけても、同じあみだになります。</p>
+    <h2>気をつけること</h2>
+    <p>さいごに鍵を出す人は、結果を見てから「出さない」ことはできます。「鍵を出さなかった人は1番」のように、先に決めておいてください。南京錠は8文字なので、時間をかければ、同じ南京錠になる別の鍵を探すことも、理屈の上ではできます。当番や順番のような、ふだんの小さなことに使ってください。お金を賭けることには使わないでください。</p>
+    <p>入れた内容は、どこにも送られません。あなたの鍵は、このブラウザの中にだけ残ります。このツールも、このサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。</p>
   </section>
-
-  <section class="tool-about">
-    <div class="tool-about-block">
-      <h2>なぜ、ずるができないのか</h2>
-      <p>
-        合言葉を、中身の見えない封筒に入れて先に渡すのと同じです。「コード」は、お題・名前・合言葉から計算した、封筒のようなものです。コードから合言葉は分かりませんが、合言葉からコードは誰でも計算できるので、あとで合言葉を変えるとすぐに分かります。
-      </p>
-      <p>
-        結果は、全員の合言葉をまぜて決めます。1人でも合言葉がちがえば、結果はまったく変わります。全員がコードを出し終えた時点で、結果はもう決まっていますが、それを知っている人はまだいません。
-      </p>
-    </div>
-    <div class="tool-about-block">
-      <h2>気をつけること</h2>
-      <p>
-        最後に合言葉を出す人は、結果を見てから「出さない」ことはできます。始める前に「合言葉を出さなかった人は1番」のように決めておいてください。コードは8文字なので、時間をかければ別の合言葉で同じコードを探すことも、理屈の上ではできます。当番や順番決めのような、ふだんの小さなことに使ってください。お金を賭けることには使わないでください。
-      </p>
-      <p>入力した内容は、ほかのどこにも送られません。このツールも、このサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。</p>
-    </div>
-  </section>
-<NextPicks current="tool:kuji" intro />
+  <NextPicks current="tool:kuji" intro />
 </BaseLayout>
-
-<style is:global>
-  @import '../../styles/tools.css';
-</style>
-
-<style is:global>
-  .kuji-draw {
-    scroll-margin-top: 80px;
-  }
-  /* One object: the lots lying on the table, and under them what one types to make their own. */
-  .kuji-draw {
-    display: grid;
-    justify-items: center;
-    gap: 16px;
-    text-align: center;
-  }
-  .kuji-topic {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 6px 12px;
-    margin: 0;
-    font-size: var(--fs-xl);
-    overflow-wrap: anywhere;
-    word-break: auto-phrase;
-    --ph: 1;
-  }
-  .kuji-lots {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 20px 12px;
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .kuji-lot {
-    display: grid;
-    justify-items: center;
-    align-content: start;
-    gap: 4px;
-    width: clamp(100px, 22vw, 220px);
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-  .kuji-lot > b {
-    font-size: var(--fs-lg);
-  }
-  .kuji-lot code {
-    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-    font-size: var(--fs-xs);
-  }
-  .kuji-lot small {
-    font-size: var(--fs-xs);
-    font-weight: 800;
-    color: var(--muted);
-  }
-  .kuji-lot small.is-ok {
-    color: var(--ok);
-  }
-  .kuji-lot small.is-bad {
-    color: var(--bad);
-  }
-  /* A sealed envelope: a flap folded down, a yellow seal on its point. */
-  .kuji-env {
-    position: relative;
-    display: block;
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    margin-bottom: 4px;
-    border-radius: var(--r-md);
-    background: var(--surface-2);
-  }
-  .kuji-env::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: var(--accent);
-    clip-path: polygon(0 0, 100% 0, 50% 58%);
-  }
-  .kuji-mark {
-    position: absolute;
-    top: 56%;
-    left: 50%;
-    display: grid;
-    place-items: center;
-    width: 2.2em;
-    height: 2.2em;
-    border-radius: 50%;
-    background: var(--hi);
-    color: var(--on-hi);
-    font-family: var(--display);
-    font-size: var(--fs-xl);
-    font-weight: 800;
-    transform: translate(-50%, -50%);
-  }
-  /* Opened: the slip with the number stands out of the pocket. */
-  .is-open .kuji-env {
-    background: transparent;
-    animation: kuji-in 0.35s var(--ease) both;
-  }
-  .is-open .kuji-env::before {
-    inset: auto 0 0;
-    height: 46%;
-    border-radius: 0 0 var(--r-md) var(--r-md);
-    background: var(--accent);
-    clip-path: polygon(0 0, 50% 45%, 100% 0, 100% 100%, 0 100%);
-    z-index: 1;
-  }
-  .is-open .kuji-mark {
-    top: 0;
-    bottom: 12%;
-    left: 10%;
-    right: 10%;
-    display: block;
-    width: auto;
-    height: auto;
-    padding-top: 6%;
-    border-radius: var(--r-md);
-    background: var(--surface);
-    box-shadow: inset 0 0 0 2px var(--text);
-    color: var(--text);
-    font-size: var(--fs-2xl);
-    line-height: 1.2;
-    transform: none;
-  }
-  .is-open.is-first .kuji-mark {
-    background: var(--hi);
-    box-shadow: none;
-    color: var(--on-hi);
-    font-size: var(--fs-3xl);
-  }
-  .kuji-more .kuji-env {
-    background: transparent;
-    border: 3px dashed var(--surface-2);
-  }
-  .kuji-more .kuji-env::before {
-    display: none;
-  }
-  .kuji-go,
-  .kuji-share {
-    margin: 0;
-  }
-  .kuji-go .btn,
-  .kuji-make {
-    min-height: 56px;
-    padding: 0 40px;
-    font-size: var(--fs-lg);
-  }
-  .kuji-result {
-    display: grid;
-    gap: 8px;
-    max-width: 34em;
-  }
-  .kuji-result:empty {
-    display: none;
-  }
-  .kuji-result p {
-    margin: 0;
-    padding: 12px 20px;
-    border-radius: var(--r-md);
-    background: var(--hi-soft);
-    font-weight: 700;
-    line-height: 1.7;
-  }
-
-  .kuji-forms {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    gap: 40px 32px;
-    margin-top: 48px;
-  }
-  .kuji-col {
-    display: grid;
-    gap: 16px;
-  }
-  .kuji .kuji-col :is(input, textarea) {
-    background: var(--surface);
-  }
-  .kuji .kuji-col input[readonly] {
-    background: transparent;
-  }
-  .kuji-col .tool-pick {
-    background: var(--surface);
-  }
-  .kuji-h {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 6px 12px;
-    margin: 0 0 16px;
-    font-size: var(--fs-xl);
-    line-height: 1.3;
-  }
-  .kuji-no {
-    display: inline-grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: var(--ink);
-    color: var(--on-ink);
-  }
-  .kuji-h small {
-    font-family: var(--sans);
-    font-size: var(--fs-sm);
-    font-weight: 600;
-    letter-spacing: 0;
-    color: var(--muted);
-  }
-  .kuji-make {
-    justify-self: start;
-  }
-  .kuji-error {
-    margin: 0;
-    font-size: var(--fs-base);
-    font-weight: 700;
-    color: var(--bad);
-  }
-  .kuji-error:empty {
-    display: none;
-  }
-
-  .kuji-mine {
-    display: grid;
-    gap: 12px;
-  }
-  .kuji-send {
-    padding: 22px 24px 24px;
-    border-radius: var(--r-lg);
-    background: var(--surface);
-  }
-  .kuji-send p {
-    margin: 0 0 12px;
-  }
-  .kuji-send p:last-child {
-    margin-bottom: 0;
-  }
-  .kuji-now {
-    background: var(--hi);
-    color: var(--on-hi);
-  }
-  .kuji-now .tool-label {
-    font-size: var(--fs-base);
-  }
-  .kuji-msg {
-    padding: 14px 16px;
-    border-radius: var(--r-md);
-    background: var(--bg);
-    color: var(--text);
-    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-    font-size: var(--fs-lg);
-    font-weight: 700;
-    line-height: 1.6;
-    overflow-wrap: anywhere;
-    user-select: all;
-  }
-  /* On yellow the button is always black, in dark mode too. */
-  .kuji-now .btn {
-    background: var(--on-hi);
-    color: var(--hi);
-  }
-  .kuji-now .btn:hover {
-    background: var(--on-hi);
-    color: var(--hi);
-  }
-  .kuji-later summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: 44px;
-    font-size: var(--fs-lg);
-    font-weight: 800;
-    cursor: pointer;
-    list-style: none;
-  }
-  .kuji-later summary::-webkit-details-marker {
-    display: none;
-  }
-  /* A plus that turns into a minus. */
-  .kuji-later summary::after {
-    content: '＋';
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: var(--bg);
-  }
-  .kuji-later[open] summary::after {
-    content: '－';
-  }
-  .kuji-later[open] summary {
-    margin-bottom: 10px;
-  }
-  .kuji-keep {
-    padding: 0 4px;
-  }
-  .kuji-keep .tool-note {
-    flex: 1 1 16em;
-  }
-  @keyframes kuji-in {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-  }
-
-  /* やり方: four numbered cards under the tool. */
-  .kuji-how {
-    margin-top: 72px;
-  }
-  .kuji-how + .tool-about {
-    margin-top: 12px;
-  }
-  .kuji-steps {
-    list-style: none;
-    counter-reset: k;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-    margin: 0;
-    padding: 0;
-  }
-  .kuji-steps li {
-    counter-increment: k;
-    padding: 22px 22px 24px;
-    border-radius: var(--r-lg);
-    background: var(--surface);
-    font-size: var(--fs-sm);
-    line-height: 1.8;
-  }
-  .kuji-steps li::before {
-    content: counter(k);
-    display: block;
-    margin-bottom: 10px;
-    font-family: var(--display);
-    font-size: var(--fs-3xl);
-    font-weight: 800;
-    line-height: 1;
-  }
-  .kuji-steps b {
-    display: block;
-    margin-bottom: 4px;
-    font-family: var(--display);
-    font-size: var(--fs-lg);
-    font-weight: 800;
-  }
-  .kuji-steps em {
-    padding: 1px 4px;
-    border-radius: 4px;
-    background: var(--hi);
-    color: var(--on-hi);
-    font-style: normal;
-    font-weight: 700;
-  }
-
-  @media (max-width: 900px) {
-    .kuji-steps {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .kuji-how {
-      margin-top: 56px;
-    }
-  }
-  @media (max-width: 640px) {
-    .kuji-forms {
-      grid-template-columns: minmax(0, 1fr);
-      margin-top: 36px;
-    }
-    .kuji-topic {
-      font-size: var(--fs-md);
-    }
-    .kuji-lots {
-      gap: 16px 10px;
-    }
-    .kuji-lot {
-      width: calc((100% - 20px) / 3);
-    }
-    .kuji-make {
-      justify-self: stretch;
-    }
-    .kuji-send {
-      padding: 18px 16px 20px;
-    }
-    .kuji-msg {
-      font-size: var(--fs-base);
-    }
-    .kuji-steps {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    /* Phone: the number sits beside the text, so four steps stay short. */
-    .kuji-steps li {
-      position: relative;
-      padding: 16px 18px 18px 58px;
-    }
-    .kuji-steps li::before {
-      position: absolute;
-      left: 20px;
-      top: 14px;
-      margin: 0;
-      font-size: var(--fs-2xl);
-      line-height: 1.2;
-    }
-    .kuji-share .btn {
-      width: 100%;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .is-open .kuji-env {
-      animation: none;
-    }
-  }
-</style>
 
 <script>
   import { onPage } from '../../lib/page-life';
-  import {
-    cleanName,
-    draw,
-    firstMessage,
-    makeSecureSecret,
-    normalize,
-    parseMessages,
-    sealCode,
-    secondMessage,
-  } from '../../lib/kuji';
-
-  onPage('tool-kuji', () => {
-    const KEY = 'tool:kuji:mine';
-    interface Mine {
-      topic: string;
-      name: string;
-      secret: string;
-      code: string;
-    }
-
-    const root = document.querySelector<HTMLElement>('[data-kuji]');
-    if (root) {
-      const q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
-      const topic = q<HTMLInputElement>('[data-topic]');
-      const name = q<HTMLInputElement>('[data-name]');
-      const make = q<HTMLButtonElement>('[data-make]');
-      const joinError = q('[data-join-error]');
-      const mineBox = q('[data-mine]');
-      const msg1 = q('[data-msg1]');
-      const msg2 = q('[data-msg2]');
-      const topic2 = q<HTMLInputElement>('[data-topic2]');
-      const chat = q<HTMLTextAreaElement>('[data-chat]');
-      const lots = q('[data-lots]');
-      const boardTopic = q('[data-board-topic]');
-      const whose = q('[data-whose]');
-      const goRow = q('.kuji-go');
-      const drawBtn = q<HTMLButtonElement>('[data-draw]');
-      const exampleTopic = root.dataset.exampleTopic!;
-      const exampleNames = root.dataset.exampleNames!.split(' ');
-      /** トークの欄に、例を入れたまま。 */
-      let sampled = false;
-      const result = q('[data-result]');
-      const shareRow = q('[data-share-row]');
-      let lastOrder: string[] | undefined;
-
-      const load = (): Mine | undefined => {
-        try {
-          const raw = localStorage.getItem(KEY);
-          const v = raw ? JSON.parse(raw) : undefined;
-          return v && typeof v.secret === 'string' && typeof v.code === 'string' ? (v as Mine) : undefined;
-        } catch {
-          return undefined;
-        }
-      };
-      const save = (m: Mine | undefined) => {
-        try {
-          if (m) localStorage.setItem(KEY, JSON.stringify(m));
-          else localStorage.removeItem(KEY);
-        } catch {
-          /* storage unavailable: the secret lives only while the page is open */
-        }
-      };
-
-      let mine = load();
-      const showMine = () => {
-        mineBox.hidden = !mine;
-        topic.readOnly = name.readOnly = !!mine;
-        make.hidden = !!mine;
-        if (!mine) {
-          check();
-          return;
-        }
-        topic.value = mine.topic;
-        name.value = mine.name;
-        msg1.textContent = firstMessage(mine.name, mine.code);
-        msg2.textContent = secondMessage(mine.name, mine.code, mine.secret);
-        if (!topic2.value) topic2.value = mine.topic;
-        check();
-      };
-
-      make.addEventListener('click', async () => {
-        const t = normalize(topic.value);
-        const n = cleanName(name.value);
-        joinError.textContent = !t ? 'お題を入れてください。' : !n ? '名前を入れてください。' : '';
-        if (!t || !n) return;
-        if (!globalThis.crypto?.subtle) {
-          joinError.textContent = 'このブラウザでは計算できません。新しめのブラウザで開いてください。';
-          return;
-        }
-        const secret = makeSecureSecret();
-        mine = { topic: t, name: n, secret, code: await sealCode(t, n, secret) };
-        save(mine);
-        showMine();
-        q<HTMLButtonElement>('[data-copy="1"]').focus();
-      });
-
-      q('[data-reset]').addEventListener('click', () => {
-        if (!confirm('合言葉を消して作り直します。もうコードを送っていたら、そのくじには参加できなくなります。')) return;
-        mine = undefined;
-        save(undefined);
-        showMine();
-        name.focus();
-      });
-
-      const copy = async (text: string, btn: HTMLButtonElement) => {
-        let ok = false;
-        try {
-          await navigator.clipboard.writeText(text);
-          ok = true;
-        } catch {
-          ok = false;
-        }
-        const old = btn.textContent;
-        btn.textContent = ok ? 'コピーしました' : '長押しで選んでコピーしてください';
-        setTimeout(() => (btn.textContent = old), 1800);
-      };
-      root.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) =>
-        btn.addEventListener('click', () => copy((btn.dataset.copy === '1' ? msg1 : msg2).textContent ?? '', btn)),
-      );
-
-      interface Lot {
-        name: string;
-        code?: string;
-        state?: string;
-        tone?: 'is-ok' | 'is-bad';
-      }
-      const put = (tag: string, text: string, cls = '') => {
-        const el = document.createElement(tag);
-        el.textContent = text;
-        if (cls) el.className = cls;
-        return el;
-      };
-      /** 封筒を並べる。order があれば、その順に開けて番号を出す。more は、まだ来ていない人の場所。 */
-      const lay = (list: Lot[], order?: string[], more = false) => {
-        const sorted = order ? order.map((n) => list.find((l) => l.name === n)!) : list;
-        lots.replaceChildren(
-          ...sorted.map((l, i) => {
-            const li = document.createElement('li');
-            li.className = `kuji-lot${order ? ' is-open' : ''}${order && i === 0 ? ' is-first' : ''}`;
-            const env = put('span', '', 'kuji-env');
-            env.append(put('span', order ? `${i + 1}番` : '？', 'kuji-mark'));
-            const mark = env.firstElementChild as HTMLElement;
-            env.style.animationDelay = `${i * 0.15}s`;
-            if (!order) mark.setAttribute('aria-hidden', 'true');
-            li.append(env, put('b', l.name));
-            if (l.code) li.append(put('code', l.code));
-            if (l.state) li.append(put('small', l.state, l.tone ?? ''));
-            return li;
-          }),
-        );
-        if (more) {
-          const li = put('li', '', 'kuji-lot kuji-more');
-          li.append(put('span', '', 'kuji-env'), put('small', 'ほかの人'));
-          lots.append(li);
-        }
-      };
-      const note = (text: string) => result.append(put('p', text));
-
-      let run = 0;
-      const check = async () => {
-        const id = ++run;
-        const pasted = chat.value.trim() !== '';
-        const entries = parseMessages(chat.value);
-        const t = normalize(topic2.value);
-        const d = await draw(t, entries);
-        if (id !== run) return;
-        result.replaceChildren();
-        lastOrder = d.order;
-        shareRow.hidden = !d.order;
-        const n = cleanName(name.value);
-        const guest = !mine && !pasted && !topic.value && !name.value && !topic2.value;
-        whose.hidden = !(guest || sampled);
-        goRow.hidden = !guest;
-        drawBtn.textContent = 'くじを引く';
-        boardTopic.textContent = guest ? exampleTopic : (pasted && t) || mine?.topic || normalize(topic.value) || t || 'お題';
-
-        if (guest) {
-          lay(exampleNames.map((x) => ({ name: x })));
-          return;
-        }
-        if (!pasted) {
-          lay([{ name: mine?.name ?? (n || 'あなた'), code: mine?.code }], undefined, true);
-          return;
-        }
-        lay(
-          d.checked.map((c) => ({
-            name: c.name,
-            code: c.code,
-            state: c.status === 'ok' ? '合っている' : c.status === 'waiting' ? 'まだ' : 'コードと合わない',
-            tone: c.status === 'ok' ? ('is-ok' as const) : c.status === 'mismatch' ? ('is-bad' as const) : undefined,
-          })),
-          d.order,
-        );
-        if (d.checked.length === 0) {
-          note('【くじ】で始まる文が見つかりません。');
-          return;
-        }
-        const bad = d.checked.filter((c) => c.status === 'mismatch').length;
-        const waiting = d.checked.filter((c) => c.status === 'waiting').length;
-        if (!t) note('お題を入れてください。お題がちがうと、全員「合わない」になります。');
-        else if (bad > 0)
-          note(
-            bad === d.checked.length
-              ? '全員がコードと合いません。お題が一字でもちがうと合わなくなります。トークのお題をコピーしてください。'
-              : `${bad}人の合言葉が、最初に送ったコードと合いません。送りまちがいか、あとから合言葉を変えています。`,
-          );
-        else if (waiting > 0) note(`いま ${d.checked.length}人。あと${waiting}人の合言葉を待っています。まだ、だれにも結果は分かりません。`);
-        else if (d.checked.length < 2) note('2人以上いないと、くじになりません。');
-        if (d.order) note(`${d.order.length}人の合言葉がそろいました。`);
-      };
-
-      /** 見本のくじを、本物と同じ計算で引く。合言葉はそのつど作る。 */
-      drawBtn.addEventListener('click', async () => {
-        const id = ++run;
-        const entries = await Promise.all(
-          exampleNames.map(async (n) => {
-            const secret = makeSecureSecret();
-            return { name: n, secret, code: await sealCode(exampleTopic, n, secret) };
-          }),
-        );
-        const { order } = await draw(exampleTopic, entries);
-        if (id !== run || !order) return;
-        lay(exampleNames.map((x) => ({ name: x })), order);
-        drawBtn.textContent = 'もう一度引く';
-      });
-
-      let timer: number | undefined;
-      const soon = () => {
-        clearTimeout(timer);
-        timer = window.setTimeout(check, 200);
-      };
-      chat.addEventListener('input', () => {
-        sampled = false;
-        soon();
-      });
-      topic2.addEventListener('input', soon);
-      topic.addEventListener('input', soon);
-      name.addEventListener('input', soon);
-
-      q('[data-share]').addEventListener('click', (e) => {
-        if (!lastOrder) return;
-        const lines = [
-          `【くじの結果】${normalize(topic2.value)}`,
-          ...lastOrder.map((n, i) => `${i + 1}番 ${n}`),
-          `確かめる: ${location.origin}${location.pathname}`,
-        ];
-        copy(lines.join('\n'), e.currentTarget as HTMLButtonElement);
-      });
-
-      q('[data-sample]').addEventListener('click', async () => {
-        const t = '大掃除 1番がお風呂、2番が窓';
-        const people = ['たろう', 'はなこ', 'じろう'];
-        const lines: string[] = [];
-        const made = await Promise.all(
-          people.map(async (n) => {
-            const s = makeSecureSecret();
-            return { n, s, c: await sealCode(t, n, s) };
-          }),
-        );
-        lines.push(`はなこ: お題「${t}」でいこう`);
-        made.forEach((m) => lines.push(`${m.n}: ${firstMessage(m.n, m.c)}`));
-        lines.push('じろう: そろったね');
-        made.forEach((m) => lines.push(`${m.n}: ${secondMessage(m.n, m.c, m.s)}`));
-        topic2.value = t;
-        chat.value = lines.join('\n');
-        sampled = true;
-        await check();
-        q('.kuji-draw').scrollIntoView({ block: 'start', behavior: 'smooth' });
-      });
-
-      showMine();
-    }
-  });
+  import { startKuji } from '../../scripts/kuji-page';
+  onPage('tool-kuji', startKuji);
 </script>
+
+<style is:global>
+  @import '../../styles/tools.css';
+  @import '../../styles/tools-kuji.css';
+</style>

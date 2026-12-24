@@ -189,9 +189,11 @@ html:has(.gf:not([hidden])) {
   left: 8px;
   max-width: calc(100% - 16px);
   margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  border-radius: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  word-break: auto-phrase;
+  --ph: 1;
   pointer-events: none;
 }
 
@@ -210,7 +212,6 @@ html:has(.gf:not([hidden])) {
 .pb .record-value {
   font-size: inherit;
   font-weight: inherit;
-  text-wrap: nowrap;
 }
 
 /* The heading is a sheet of the wall too; its letters are as wide as the sheet. */

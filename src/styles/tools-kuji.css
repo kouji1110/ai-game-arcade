@@ -1,0 +1,103 @@
+/* ---------- ずるができないくじ引き ----------
+ * The first screen is one sheet of あみだくじ on the red of the tool's sign. A flap covers the rungs and hangs on one
+ * padlock a person; what one does next stands under it, one step at a time. The colours are those of the sign and do not
+ * change with the dark setting. The sheet is made by src/scripts/kuji-paper.ts.
+ */
+.kj {
+  --ink: #1d1c2a;
+  --paper: #fff3dc;
+  --red: #cf3f2b;
+  --flap: #ecd7ab;
+  display: flex;
+  flex-direction: column;
+  margin-inline: calc(50% - 50vw);
+  min-height: calc(100svh - var(--head-top));
+  scroll-margin-top: var(--head-top);
+  background: var(--red);
+  color: var(--ink);
+  color-scheme: light;
+}
+.kj p, .kj ol { margin: 0; padding: 0; }
+.kj [hidden] { display: none; }
+.kj button { touch-action: manipulation; font: inherit; font-weight: 800; cursor: pointer; }
+.kj :is(button, a, input, textarea):focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
+.kj-head { display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
+.kj-head .back a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: var(--r-pill); background: var(--paper); color: var(--ink); font-size: var(--fs-sm); font-weight: 800; text-decoration: none; }
+.kj-head h1 { margin: 0; color: #fff; font-size: var(--fs-lg); line-height: 1.3; }
+
+/* ---- the sheet ---- */
+.kj-sheet { width: min(1000px, 100% - 24px); margin: 0 auto; padding-top: 12px; overflow: hidden; background: var(--paper); }
+.kj-topic { padding: 0 14px 4px !important; font-family: var(--display); font-size: var(--fs-lg); font-weight: 800; line-height: 1.4; text-align: center; overflow-wrap: anywhere; word-break: auto-phrase; --ph: 1; }
+.kj-topic small { margin-right: 8px; padding: 2px 8px; border-radius: var(--r-pill); background: var(--ink); color: var(--paper); font-family: var(--sans); font-size: var(--fs-xs); }
+.kj-art { height: clamp(270px, 100svh - 410px, 460px); }
+/* While somebody is typing and copying, the sheet is low, so that the locks and the buttons stand on one screen. */
+.kj[data-small] .kj-art { height: clamp(176px, 100svh - 640px, 260px); }
+.kj-svg { display: block; }
+.kj-svg text { fill: var(--ink); font-weight: 800; }
+.kj-name { font-family: var(--sans); }
+.kj-lines { fill: none; stroke: var(--ink); stroke-linecap: round; }
+.kj-num { fill: var(--ink); }
+.kj-svg .kj-no { fill: var(--paper); font-family: var(--display); }
+.kj-way { fill: none; stroke: var(--red); stroke-linecap: round; stroke-linejoin: round; }
+.kj-flap { transition: transform 0.7s cubic-bezier(0.6, 0, 0.8, 0.4); }
+.kj-flap rect { fill: var(--flap); }
+.kj-fold { stroke: #cdb27a; stroke-width: 2; stroke-dasharray: 7 6; }
+.kj-lock text { text-anchor: middle; font-size: 13px; }
+.kj-lock .kj-code { font-family: var(--mono); }
+.kj-shackle { fill: none; stroke: var(--ink); stroke-width: 11; }
+.kj-svg .kj-body { fill: #ffd21f; }
+.kj-hole { fill: var(--ink); }
+.is-open > .kj-shackle, .kj-lock.is-open .kj-shackle { transform: translate(0, -13px) rotate(-16deg); }
+.kj-shackle { transition: transform 0.25s; }
+.kj-lock.is-open .kj-body { fill: #fff; }
+.kj-lock.is-none .kj-body { fill: none; stroke: #a98f58; stroke-width: 3; stroke-dasharray: 6 5; }
+.kj-lock.is-none .kj-shackle { stroke: #a98f58; stroke-width: 3; stroke-dasharray: 6 5; }
+.kj-lock.is-none .kj-hole { fill: #a98f58; }
+.kj-lock.is-wrong .kj-body { fill: var(--red); }
+.kj-lock.is-wrong .kj-word { fill: #a52312; }
+.kj-svg.is-fallen .kj-flap { transform: translateY(110%); }
+.kj-dot circle { fill: #ffd21f; stroke: var(--ink); stroke-width: 3; }
+.kj-dot text { font-size: 15px; text-anchor: middle; }
+
+/* ---- what to do now ---- */
+.kj-desk { flex: 1; width: min(1000px, 100% - 24px); margin: 0 auto 24px; padding: 14px 16px 20px; background: #fff; border-top: 3px solid var(--ink); }
+.kj .kj-steps { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-around; margin: -14px -16px 14px; background: var(--flap); font-size: var(--fs-sm); font-weight: 800; list-style: none; }
+.kj-steps li { display: flex; align-items: center; min-height: 44px; padding: 0 10px; white-space: nowrap; }
+.kj-steps li[aria-current] { background: #fff; }
+.kj-steps i { margin-right: 5px; font-family: var(--display); font-style: normal; font-size: var(--fs-lg); }
+.kj-pane { display: grid; gap: 12px; justify-items: start; max-width: 620px; margin: 0 auto; font-weight: 600; line-height: 1.6; }
+.kj-pane > * { min-width: 0; max-width: 100%; }
+.kj-pane > .kj-pane { width: 100%; max-width: none; }
+.kj-big { min-height: 54px; padding: 0 26px; border: 0; border-radius: var(--r-pill); background: #ffd21f; color: var(--ink); font-size: var(--fs-lg) !important; }
+.kj-dark { background: var(--ink); color: #fff; }
+.kj-quiet { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--ink); font-size: var(--fs-sm) !important; text-decoration: underline; text-underline-offset: 4px; }
+.kj-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.kj-hello { justify-items: center; text-align: center; }
+.kj-hello .kj-row { justify-content: center; }
+.kj-lead { font-family: var(--display); font-size: var(--fs-lg); font-weight: 800; line-height: 1.5; word-break: auto-phrase; --ph: 1; }
+.kj-pane label { display: grid; gap: 4px; width: 100%; font-size: var(--fs-sm); font-weight: 800; }
+.kj-pane :is(input, textarea) { width: 100%; min-height: 48px; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 0; background: #fff; color: var(--ink); font: inherit; font-size: var(--fs-base); font-weight: 600; }
+.kj-pane ::placeholder { color: #6d6a75; }
+.kj-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; width: 100%; }
+.kj-in textarea { min-height: 54px; }
+.kj-line { width: 100%; padding: 12px 14px !important; background: var(--paper); font-family: var(--mono); font-size: var(--fs-base); font-weight: 700; overflow-wrap: anywhere; white-space: pre-wrap; user-select: all; }
+.kj-error { color: #a52312; font-weight: 800; }
+.kj-error:empty { display: none; }
+
+/* ---- who got what ---- */
+.kj-order { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; }
+.kj-order button { min-height: 48px; padding: 4px 16px; border: 2px solid var(--ink); border-radius: 0; background: #fff; color: var(--ink); font-size: var(--fs-base); overflow-wrap: anywhere; }
+.kj-order button[aria-pressed='true'] { border-color: var(--red); background: var(--red); color: #fff; }
+.kj-order i { margin-right: 8px; font-family: var(--display); font-style: normal; font-size: var(--fs-lg); }
+
+.kj-after { max-width: 40em; margin: 40px auto 0; }
+.kj-after h2 { margin: 32px 0 8px; font-size: var(--fs-xl); }
+.kj-after p { line-height: 1.9; }
+
+@media (max-width: 640px) {
+  .kj-sheet, .kj-desk { width: 100%; }
+  .kj-desk { margin-bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kj-flap, .kj-shackle { transition: none; }
+}

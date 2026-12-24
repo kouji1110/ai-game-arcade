@@ -1,5 +1,5 @@
 /* 車内と、窓の外。人は people.js */
-import { LOOKS, SLEEVES, person, stander, tone } from './people.js';
+import { LOOKS, SLEEVES, behind, person, strapHand, tone } from './people.js';
 import { SEATS, STOPS, mulberry, telling } from './logic.js';
 
 const TAU = Math.PI * 2;
@@ -136,25 +136,6 @@ function outside(g, look, x0, y0, w, h) {
     rect(g, x - 500, base - h * 0.2, w + 1000, h * 0.2, '#a8a294');
     rect(g, x - 500, base - h * 0.2, w + 1000, 7, '#f0c419');
     for (let k = -1; k < w / 300 + 2; k++) rect(g, x + k * 330 - 90, y0, 20, h, '#8d9a92');
-    const mid = x + w / 2;
-    g.beginPath();
-    g.roundRect(mid - 150, y0 + 14, 300, 92, 8);
-    g.fillStyle = '#ffffff';
-    g.fill();
-    rect(g, mid - 150, y0 + 78, 300, 14, '#c8402f');
-    g.beginPath();
-    g.arc(mid, y0 + 85, 12, 0, TAU);
-    g.fillStyle = '#ffffff';
-    g.fill();
-    g.lineWidth = 6;
-    g.strokeStyle = '#1d1b22';
-    g.stroke();
-    g.fillStyle = '#1d1b22';
-    g.font = `400 46px Eki, sans-serif`;
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.fillText(STOPS[look.stop] ?? '', mid, y0 + 47);
-    g.textBaseline = 'alphabetic';
   }
 }
 
@@ -184,6 +165,52 @@ function cloth() {
     g.fillRect(x, y, 1.6, 3.6);
   }
   return c;
+}
+
+/** 駅の名前の板。つり革の輪より上に、手前へつるす（窓の中だと、頭と輪にかくれる） */
+function board(g, look) {
+  if (look.home === null) return;
+  const a = Math.min(1, (0.5 - Math.abs(look.home)) / 0.3);
+  if (a <= 0) return;
+  const { w, pole, ring, top } = stage;
+  const low = ring - 30;
+  const high = Math.max(62, Math.min(92, low - Math.max(top + 2, pole - 20)));
+  const y = low - high;
+  const mid = w / 2;
+  g.save();
+  g.globalAlpha = a;
+  if (y > pole) for (const k of [-110, 104]) rect(g, mid + k, pole, 6, y - pole + 4, '#5b5a60');
+  g.beginPath();
+  g.roundRect(mid - 130, y, 260, high, 10);
+  g.fillStyle = '#ffffff';
+  g.fill();
+  g.lineWidth = 6;
+  g.strokeStyle = '#1d1b22';
+  g.stroke();
+  rect(g, mid - 127, y + high - 17, 254, 9, '#c8402f');
+  g.fillStyle = '#1d1b22';
+  g.font = `400 ${Math.round(high * 0.6)}px Eki, sans-serif`;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText(STOPS[look.stop] ?? '', mid, y + (high - 17) / 2 + 3);
+  g.textBaseline = 'alphabetic';
+  g.restore();
+}
+/** 「あなた」の黄色いラベル */
+function you(g, x, y) {
+  g.beginPath();
+  g.roundRect(x - 46, y - 19, 92, 38, 19);
+  g.fillStyle = '#ffd91a';
+  g.fill();
+  g.lineWidth = 3;
+  g.strokeStyle = '#1d1b22';
+  g.stroke();
+  g.fillStyle = '#1d1b22';
+  g.font = '800 23px "Hiragino Sans","Noto Sans JP",sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText('あなた', x, y + 1);
+  g.textBaseline = 'alphabetic';
 }
 
 /** look: { day, leg, stop, far, clock, speed, home, sway, pairs 歩いている人, mineLabel, dark } */
@@ -254,7 +281,6 @@ export function draw(g, s, look) {
     person(g, p.id === 'new' ? `new${(i * 3 + look.day) % 4}` : LOOKS[p.id] ? p.id : 'new0', p.has, posing(s, p, i, look, rise));
     g.restore();
   });
-  if (look.memo) memo(g, s, look);
   if (s.seat >= 0) mine(g, s.seat, look, s.peek);
   // 降りていく人
   for (const a of look.leaving ?? []) {
@@ -275,25 +301,21 @@ export function draw(g, s, look) {
   for (let i = 0; i < SEATS; i++) {
     const held = hands.find((o) => Math.abs(o.x - i) < 0.12);
     const swing = held ? sway * 0.03 : sway * 0.12 + Math.sin(look.clock * 3 + i) * 0.03 * (0.3 + look.speed);
-    strap(g, at(i), pole, ring, swing, held?.mine);
+    strap(g, at(i), pole, ring, swing, held);
   }
   for (const o of hands) {
     g.save();
     g.translate(at(o.x) + sway * 2, 0);
-    if (o.mine) stander(g, '#2b2a33', true, ring, floor + 10, sway);
-    else stander(g, SLEEVES[o.id] ?? SLEEVES.r1, false, ring, floor + 10, sway);
+    strapHand(g, o.mine ? LOOKS.me.coat : SLEEVES[o.id] ?? SLEEVES.r1, ring);
+    g.translate(sway * 3, seat + 88);
+    behind(g, o.mine ? 'me' : o.id, h - seat, o.mine ? 1 : 0.78);
     g.restore();
   }
-  if (live.length && look.label) {
-    const x = at(s.me.x);
-    g.beginPath();
-    g.roundRect(x - 44, floor + 22, 88, 34, 17);
-    g.fillStyle = '#ffd91a';
-    g.fill();
-    g.fillStyle = '#1d1b22';
-    g.font = '800 21px "Hiragino Sans","Noto Sans JP",sans-serif';
-    g.textAlign = 'center';
-    g.fillText('あなた', x, floor + 46);
+  if (look.memo) memo(g, s, look);
+  board(g, look);
+  if (look.label) {
+    if (live.length) you(g, at(s.me.x) + sway * 5, seat + 174);
+    else if (s.seat >= 0) you(g, at(s.seat), seat - 34);
   }
   if (look.dark) {
     g.fillStyle = `rgb(18 16 24 / ${look.dark})`;
@@ -336,7 +358,9 @@ function adverts(g, look) {
   });
 }
 
-function strap(g, x, pole, ring, swing, mine) {
+/** 空いているつり革は、白く光る。ほかの人がにぎっているものは、灰色 */
+function strap(g, x, pole, ring, swing, held) {
+  const mine = held?.mine;
   g.save();
   g.translate(x, pole);
   g.rotate(swing);
@@ -348,11 +372,16 @@ function strap(g, x, pole, ring, swing, mine) {
   g.fill();
   g.beginPath();
   g.arc(0, d - 14, 24, 0, TAU);
+  if (!held) {
+    g.lineWidth = 22;
+    g.strokeStyle = 'rgb(255 255 255 / 0.55)';
+    g.stroke();
+  }
   g.lineWidth = 9;
   g.strokeStyle = '#8f8b80';
   g.stroke();
   g.lineWidth = 6.5;
-  g.strokeStyle = mine ? '#ffd91a' : '#ffffff';
+  g.strokeStyle = mine ? '#ffd91a' : held ? '#a7a499' : '#ffffff';
   g.stroke();
   g.restore();
 }
@@ -387,62 +416,14 @@ function memo(g, s, look) {
     g.fillText(text, at(i), stage.seat + 74);
   });
 }
-/** すわれた。自分は、黄色い線の人 */
+/** すわれた。黄色いコートの、ねむそうな自分 */
 function mine(g, i, look, peek) {
   g.save();
   g.translate(at(i), stage.seat);
-  const nod = peek ? 0.05 : Math.sin(look.clock * 0.9) * 0.08 + 0.1;
-  const line = (width, color) => {
-    g.lineWidth = width;
-    g.strokeStyle = color;
-    g.lineJoin = 'round';
-    g.lineCap = 'round';
-    g.beginPath();
-    g.moveTo(-20, -148);
-    g.quadraticCurveTo(-44, -146, -44, -112);
-    g.lineTo(-46, 4);
-    g.lineTo(-34, 12);
-    g.lineTo(-30, 104);
-    g.moveTo(20, -148);
-    g.quadraticCurveTo(44, -146, 44, -112);
-    g.lineTo(46, 4);
-    g.lineTo(34, 12);
-    g.lineTo(30, 104);
-    g.moveTo(-36, 10);
-    g.lineTo(36, 10);
-    g.moveTo(-40, -60);
-    g.quadraticCurveTo(-30, -26, 0, -28);
-    g.quadraticCurveTo(30, -26, 40, -60);
-    g.stroke();
-    g.save();
-    g.translate(0, -156);
-    g.rotate(nod);
-    g.beginPath();
-    g.ellipse(0, -36, 29, 37, 0, 0, TAU);
-    if (peek) {
-      // うす目: 片方だけ、あいている
-      g.moveTo(13, -30);
-      g.arc(11, -30, 2.4, 0, TAU);
-    }
-    g.moveTo(-17, -30);
-    g.quadraticCurveTo(-12, -25, -7, -30);
-    g.moveTo(7, -30);
-    g.quadraticCurveTo(12, -25, 17, -30);
-    g.stroke();
-    g.restore();
-  };
-  g.fillStyle = 'rgb(29 27 34 / 0.75)';
-  g.beginPath();
-  g.roundRect(-45, -148, 90, 162, 26);
-  g.fill();
-  g.beginPath();
-  g.ellipse(Math.sin(nod) * 36, -192, 29, 37, nod, 0, TAU);
-  g.fill();
-  line(10, '#1d1b22');
-  line(5, '#ffd91a');
+  const nod = peek ? 0.04 : Math.sin(look.clock * 0.9) * 0.06 + 0.1;
+  person(g, 'me', undefined, { up: peek ? 0.3 : 0.1, shut: true, peek, tilt: nod, t: look.clock });
   g.restore();
 }
-
 /** 土曜日の終わり: ホームから見た電車。gone 0..1 で走り去る */
 export function platform(g, s, look, gone) {
   const { w, h, seat, floor, top } = stage;
@@ -496,33 +477,15 @@ export function platform(g, s, look, gone) {
   g.restore();
   g.restore();
 }
-/** ホームに立つ、黄色い線の人（うしろから） */
+/** ホームに立つ自分（うしろから） */
 function me(g) {
-  for (const [lw, c] of [[11, '#1d1b22'], [5.5, '#ffd91a']]) {
+  for (const k of [-1, 1]) {
+    rect(g, k * 15 - 11, -92, 22, 88, LOOKS.me.legs);
     g.beginPath();
-    g.moveTo(-18, -196);
-    g.quadraticCurveTo(-46, -192, -46, -160);
-    g.lineTo(-44, -80);
-    g.lineTo(-24, -80);
-    g.lineTo(-22, 0);
-    g.lineTo(-4, 0);
-    g.lineTo(0, -76);
-    g.lineTo(4, 0);
-    g.lineTo(22, 0);
-    g.lineTo(24, -80);
-    g.lineTo(44, -80);
-    g.lineTo(46, -160);
-    g.quadraticCurveTo(46, -192, 18, -196);
-    g.closePath();
-    g.moveTo(29, -238);
-    g.ellipse(0, -238, 29, 36, 0, 0, TAU);
-    if (lw > 6) {
-      g.fillStyle = c;
-      g.fill();
-    }
-    g.lineWidth = lw;
-    g.strokeStyle = c;
-    g.lineJoin = 'round';
-    g.stroke();
+    g.ellipse(k * 16, -4, 15, 8, 0, 0, TAU);
+    g.fillStyle = LOOKS.me.shoe;
+    g.fill();
   }
+  g.translate(0, -232);
+  behind(g, 'me', 162, 1);
 }

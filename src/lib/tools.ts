@@ -16,7 +16,7 @@ export const TOOLS: Tool[] = [
   {
     slug: 'kuji',
     title: 'ずるができないくじ引き',
-    summary: '当番や順番をグループのトークで決めるくじ。全員の合言葉がそろうまで、だれにも結果が分かりません。',
+    summary: '当番や順番をグループのトークで決めるくじ。1人1つ南京錠をかけて、全員の鍵がそろうと、あみだくじがあきます。それまで、だれにも結果は分かりません。',
     publishedAt: '2026-12-12',
     draft: false,
     aiTools: ['Claude Opus 5.5'],

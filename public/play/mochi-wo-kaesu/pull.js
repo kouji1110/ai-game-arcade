@@ -3,7 +3,6 @@ import { RED, hand, hourOf } from './draw.js';
 import { LOOKS, person } from './people.js';
 
 export const WHO = { baa: 'baa', jii: 'jii', mio: 'mio', dai: 'dai', bucho: 'bucho', futa: 'futaA', tomi: 'tomi', kotai: 'baa' };
-const FULL = 200;
 /** k = のびぐあい（0〜1）。top〜bottom の間に描く。grit = 残った つぶの わりあい。 */
 export function pull(c, W, top, bottom, { id, cm, need, hour, k, grit, t = 0 }) {
   const H = bottom - top;
@@ -12,7 +11,8 @@ export function pull(c, W, top, bottom, { id, cm, need, hour, k, grit, t = 0 }) 
   c.fillRect(0, top, W, H + 2);
   const left = Math.max(W * 0.03, W / 2 - 450);
   const right = W - left;
-  const R = Math.min(H * 0.3, W * 0.29);
+  // 人は小さめ。ものさしを、できるだけ長くとる
+  const R = Math.min(H * 0.3, W * 0.22);
   const who = WHO[id];
   const x = left + R * 0.78;
   const desk = bottom - H * 0.17;
@@ -32,8 +32,10 @@ export function pull(c, W, top, bottom, { id, cm, need, hour, k, grit, t = 0 }) 
   c.fillStyle = '#f0c17f';
   c.fillRect(0, desk, W, Math.max(6, R * 0.09));
   const x0 = mouth[0];
-  const full = right - R * 0.5 - x0;
-  const at = (v) => x0 + (v / FULL) * full;
+  // ふつうは 160cm まで。どの回も同じ目もりで、長さをくらべられる
+  const max = cm > 160 ? 200 : 160;
+  const full = Math.min(right, W - 18) - x0;
+  const at = (v) => x0 + (v / max) * full;
   const ry = desk + Math.max(6, R * 0.09) + 2;
   c.strokeStyle = c.fillStyle = '#2c1503';
   c.lineWidth = 2;
@@ -41,12 +43,12 @@ export function pull(c, W, top, bottom, { id, cm, need, hour, k, grit, t = 0 }) 
   c.textAlign = 'center';
   c.textBaseline = 'alphabetic';
   c.beginPath();
-  for (let v = 0; v <= FULL; v += 10) {
+  for (let v = 0; v <= max; v += 10) {
     c.moveTo(at(v), ry);
     c.lineTo(at(v), ry + (v % 50 ? 6 : 13));
   }
   c.stroke();
-  for (const v of [50, 100, 150, 200]) c.fillText(String(v), at(v), ry + 30);
+  for (let v = 0; v <= max; v += 50) c.fillText(String(v), at(v), ry + 30);
   // 目標の旗
   const fh = R * 0.75;
   c.fillStyle = RED;
@@ -59,7 +61,20 @@ export function pull(c, W, top, bottom, { id, cm, need, hour, k, grit, t = 0 }) 
   // もち。長くのびるほど、細く、まん中がたれる
   const now = Math.max(6, cm * k);
   const wave = Math.sin(t * 2.1) * R * 0.02;
-  const end = [at(now), mouth[1] - R * 0.1 + wave];
+  // もちの先が、ちょうど now の目もりに来る
+  const end = [at(now) - R * 0.07, mouth[1] - R * 0.1 + wave];
+  // 口から先までを、ものさしの上に写す
+  const bar = Math.max(7, R * 0.09);
+  c.fillStyle = '#fffaf0';
+  c.fillRect(x0, ry - bar - 2, at(now) - x0, bar);
+  c.strokeRect(x0, ry - bar - 2, at(now) - x0, bar);
+  c.save();
+  c.setLineDash([5, 5]);
+  c.beginPath();
+  c.moveTo(at(now), end[1]);
+  c.lineTo(at(now), ry);
+  c.stroke();
+  c.restore();
   const thick = R * (0.34 - 0.19 * Math.min(1, now / 170));
   const sag = Math.min(R * (0.1 + 0.62 * (now / 170)), desk - mouth[1] - thick) + wave;
   const n = 40;
@@ -98,9 +113,9 @@ export function pull(c, W, top, bottom, { id, cm, need, hour, k, grit, t = 0 }) 
     c.strokeStyle = col;
     c.lineWidth = Math.max(4, R * 0.06);
     c.beginPath();
-    c.moveTo(end[0] - R * 0.1, end[1] + dy * R * 0.09);
-    c.lineTo(end[0] + R * 1.3, end[1] - R * 1.05 + dy * R * 0.03);
+    c.moveTo(end[0] - R * 0.08, end[1] + dy * R * 0.09);
+    c.lineTo(end[0] + R * 0.8, end[1] - R * 1.45 + dy * R * 0.03);
     c.stroke();
   }
-  hand(c, { R: R * 0.9 }, [end[0] + R * 2.6, end[1] + R * 0.2], end[0] + R * 0.98, end[1] - R * 0.72, '#eab88f', '#f3efe6');
+  hand(c, { R: R * 0.9 }, [end[0] + R * 2.2, end[1] - R * 1.2], end[0] + R * 0.6, end[1] - R * 1.12, '#eab88f', '#f3efe6');
 }

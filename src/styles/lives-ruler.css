@@ -18,6 +18,13 @@
   color: var(--paper);
 }
 
+/* A low window (a phone on its side, a page enlarged to 200%): the ruler takes its place in the page, not over it. */
+@media (max-height: 520px) {
+  .lw-dock {
+    position: static;
+  }
+}
+
 .lw-step {
   width: 44px;
   height: 64px;

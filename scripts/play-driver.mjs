@@ -1,6 +1,7 @@
 /**
  * 試遊のための、画面の係: node scripts/play-driver.mjs <port> <写真の置き場所>
  * /open?url=…[&freeze=1][&keep=1][&w=1440&h=900]（900より広いと、マウスのパソコン）  /tap?x=&y=[&ms=]  /drag?x0=&y0=&x1=&y1=[&hold=][&ms=]  /move  /up  /wait?ms=  /scroll?y=
+ * /type?text=[&clear=1]（さいごに押した欄に入れる）  /copied（コピーされた文を返す）
  * freeze のときは、求められたぶんだけ時計が進む。keep なら、同じブラウザのまま（記録を残して）別のページをひらく。
  */
 import http from 'node:http';
@@ -34,12 +35,14 @@ http
           return;
         }
         await c?.close();
-        c = await b.newContext({ viewport: { width: +(g('w') ?? 390), height: +(g('h') ?? 844) }, hasTouch: !(g('w') > 900), isMobile: !(g('w') > 900) });
+        c = await b.newContext({ viewport: { width: +(g('w') ?? 390), height: +(g('h') ?? 844) }, hasTouch: !(g('w') > 900), isMobile: !(g('w') > 900), permissions: ['clipboard-read', 'clipboard-write'] });
         p = await c.newPage();
         frozen = g('freeze') == '1';
         if (frozen) await p.clock.install();
         await p.goto(g('url'));
-        frozen ? await p.clock.runFor(600) : await p.waitForTimeout(900);
+        // install() alone lets the clock run on; pauseAt() really stops it.
+        if (frozen) await p.clock.pauseAt(new Date(Date.now() + 1500));
+        await p.waitForTimeout(frozen ? 100 : 900);
         out = await shot();
       } else if (a == '/tap') {
         await (p.viewportSize().width > 900 ? p.mouse.click(+g('x'), +g('y')) : p.touchscreen.tap(+g('x'), +g('y')));
@@ -82,6 +85,14 @@ http
         const w = +(g('ms') || 400);
         frozen ? await p.clock.runFor(w) : await p.waitForTimeout(w);
         out = await shot();
+      } else if (a == '/type') {
+        // Into whatever was pressed last; clear=1 empties it first.
+        if (g('clear') === '1') await p.keyboard.press('ControlOrMeta+a');
+        await p.keyboard.insertText(g('text') ?? '');
+        await p.waitForTimeout(600);
+        out = await shot();
+      } else if (a == '/copied') {
+        out = await p.evaluate(() => navigator.clipboard.readText());
       } else if (a == '/scroll') {
         const y = g('y');
         await p.evaluate((y) => (y == 'end' ? scrollTo(0, document.body.scrollHeight) : scrollBy(0, +y)), y);

@@ -108,7 +108,7 @@ function teach() {
         const b = px(G, u[0] * 0.3, u[1] * 0.3);
         return [{ x: a[0], y: a[1] }, { x: b[0], y: b[1] }];
       },
-      text: g.folds ? 'つぶの所を おくまで' : 'はしを まん中へ',
+      text: g.folds ? 'つぶの所を おくまで' : 'もちの はしを、まん中へ',
     });
     $('live').textContent = 'もちのはしを、まん中へ なぞって返します。';
   }

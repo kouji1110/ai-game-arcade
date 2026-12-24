@@ -77,6 +77,8 @@ function start(other, day) {
   first = !other && day === 0 && !read(`${SLUG}:rules`) ? 1 : 0;
   ending = 0;
   told = false;
+  hurry(false);
+  $('fast').hidden = first > 0;
   $('where').textContent = other ? `別の車両 ${day + 1}日め` : DAYS[day];
   say((other ? OTHER : MORNING)[day]);
   $('spots').hidden = false;
@@ -173,12 +175,22 @@ function frame(now) {
   else if (!held) tick(dt);
   paint(dt);
 }
+/** 「次の駅まで」の早送り。着いたら、ふつうにもどる */
+let fast = false;
+function hurry(on) {
+  fast = on;
+  $('fast').setAttribute('aria-pressed', String(on));
+}
+$('fast').onclick = () => {
+  if (s && !finale && !held && !s.sat && !s.over && s.phase === 'ride') hurry(!fast);
+};
 function tick(dt) {
   look.clock += dt;
   // はじめの日の2駅めは、だれの前に立つかを見せて、待つ
   if (first === 2 && s.phase === 'ride' && s.t > 2.2) return;
-  // すわってから見ているあいだは、早送り
-  for (let k = s.peek ? 4 : 1; k > 0; k--) {
+  if (fast && s.phase !== 'ride') hurry(false);
+  // すわってから見ているあいだと、「次の駅まで」を押したあとは、早送り
+  for (let k = s.peek || fast ? 4 : 1; k > 0; k--) {
     const events = s.over ? [] : step(s, dt);
     for (const e of events) on(e);
     motion(dt);
@@ -186,7 +198,7 @@ function tick(dt) {
   }
   if (first === 1 && s.leg === 1 && s.phase === 'ride' && s.t > 3 && !told) {
     told = true;
-    say('白い線は、ほかに立っている人。みんな、席をねらっている。');
+    say('手前の背中は、ほかに立っている人。みんな、席をねらっている。');
   }
   if (ending && look.clock > ending) {
     ending = 0;
@@ -402,6 +414,7 @@ function saturday() {
   look = newLook(5);
   $('where').textContent = DAYS[5];
   $('spots').hidden = false;
+  $('fast').hidden = true;
   finale = makeFinale({
     s, look, g, sfx, route, say, stage: () => stage,
     ask(text, label, fn) {
@@ -445,7 +458,7 @@ function closeSheet() {
 }
 $('sheet').onclick = (ev) => { if (ev.target === $('sheet') && app.dataset.screen === 'title') closeSheet(); };
 function help() {
-  sheet('遊び方', `<ul class="help"><li>つり革を押すと、その席の前へ行く。前の人が降りたら、すわれる。早くすわるほど、点が多い。</li><li>降りる駅は、人ごとに決まっている。きのう見た人は、きょうも同じ駅で降りる。</li><li>いつもとちがう物を持っている人は、ちがう駅で降りる。花たばなら病院、つりざおなら港、旅行かばんなら、遠くまで。</li><li>降りる人は、少し前に、かばんを持つ。顔を上げるだけの人は、降りないかもしれない。</li><li>ほかの人も、席をねらっている。すわってねむると、そのあとに降りた人は見られない。うす目で見ていると、点は半分。</li></ul><p class="keys">キーボード: ← → で動く（1〜6 でも）／Esc はじめの画面へ／M 音</p>`);
+  sheet('遊び方', `<ul class="help"><li>つり革を押すと、その席の前へ行く。前の人が降りたら、すわれる。早くすわるほど、点が多い。</li><li>降りる駅は、人ごとに決まっている。きのう見た人は、きょうも同じ駅で降りる。</li><li>いつもとちがう物を持っている人は、ちがう駅で降りる。花たばなら病院、つりざおなら港、旅行かばんなら、遠くまで。</li><li>降りる人は、少し前に、かばんを持つ。顔を上げるだけの人は、降りないかもしれない。</li><li>ほかの人も、席をねらっている。すわってねむると、そのあとに降りた人は見られない。うす目で見ていると、点は半分。</li><li>立つ所を決めたら、右上の「≫」で、次の駅まで早く進む。</li></ul><p class="keys">キーボード: ← → で動く（1〜6 でも）／Esc はじめの画面へ／M 音</p>`);
 }
 function fresh() {
   save.other = { seed: 1 + Math.floor(Math.random() * 1e6), pts: [], seen: [] };

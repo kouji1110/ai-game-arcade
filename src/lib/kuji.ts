@@ -137,3 +137,37 @@ export async function draw(topic: string, entries: readonly Entry[]): Promise<Dr
   keyed.sort((a, b) => compareBytes(a.k, b.k));
   return { checked, order: keyed.map((x) => x.n) };
 }
+
+const toUrl = (text: string) => btoa(String.fromCharCode(...enc.encode(text))).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+const fromUrl = (text: string) =>
+  normalize(new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(text.replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0))));
+
+export interface Invitation {
+  topic: string;
+  /** さそった人の南京錠。開いた人の画面に、はじめから並ぶ。 */
+  from?: Entry;
+}
+
+/** お題と、さそった人の南京錠を、リンクの「#」のうしろに入れる形にする。サーバーには届かない。 */
+export function inviteHash(topic: string, from?: Entry): string {
+  return `t=${toUrl(normalize(topic))}${from ? `&l=${toUrl(cleanName(from.name))}.${from.code}` : ''}`;
+}
+
+/** リンクの中身。読めないもの、長すぎるものは undefined。 */
+export function readInvite(hash: string): Invitation | undefined {
+  const m = /^#?t=([\w-]{1,440})(?:&l=([\w-]{1,120})\.([2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}))?$/.exec(hash);
+  if (!m) return undefined;
+  try {
+    const topic = fromUrl(m[1]);
+    if (!topic || [...topic].length > 80) return undefined;
+    const name = m[2] ? cleanName(fromUrl(m[2])) : '';
+    return name ? { topic, from: { name, code: m[3] } } : { topic };
+  } catch {
+    return undefined;
+  }
+}
+
+/** ほかの人をさそう文。お題はリンクに入っているので、写しまちがえない。 */
+export function inviteMessage(topic: string, page: string, from?: Entry): string {
+  return `くじを引きます。お題「${normalize(topic)}」\n名前を入れて、南京錠をかけてください。\n${page}#${inviteHash(topic, from)}`;
+}

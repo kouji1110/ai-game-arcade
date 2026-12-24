@@ -4,12 +4,16 @@ import {
   cleanName,
   draw,
   firstMessage,
+  inviteHash,
+  inviteMessage,
   makeSecret,
   makeSecureSecret,
   parseMessages,
+  readInvite,
   sealCode,
   secondMessage,
 } from '../src/lib/kuji';
+import { amida, way } from '../src/lib/kuji-amida';
 
 const TOPIC = '年末の大掃除 1番がお風呂';
 
@@ -115,5 +119,31 @@ describe('draw', () => {
       seen.add((await draw(TOPIC, [...base.slice(0, 5), other])).order!.join());
     }
     expect(seen.size).toBeGreaterThan(1);
+  });
+});
+
+describe('the invitation', () => {
+  it('carries the topic and the lock of who invites, and is not taken for a lock itself', () => {
+    const from = { name: 'じいじ', code: 'AB2C-9XYZ' };
+    expect(readInvite(`#${inviteHash(` ${TOPIC}🎍 `, from)}`)).toEqual({ topic: `${TOPIC}🎍`, from });
+    expect(readInvite(`#${inviteHash(TOPIC)}`)).toEqual({ topic: TOPIC });
+    for (const bad of ['', '#t=', '#t=%%', '#t=_w', '#t=5bm0&l=5bm0.AB2C', `#${inviteHash('あ'.repeat(81))}`]) expect(readInvite(bad)).toBeUndefined();
+    expect(parseMessages(inviteMessage(TOPIC, 'https://example.com/', from))).toEqual([]);
+  });
+});
+
+describe('amida', () => {
+  it('leads everybody to the number that was drawn, and no two rungs touch', () => {
+    for (let n = 2; n <= 16; n++)
+      for (let k = 0; k < 12; k++) {
+        const names = Array.from({ length: n }, (_, i) => `人${i}`);
+        const order = names.map((x, i) => ({ x, i: (i * 7 + k * k * 3 + ((i * k) % 5)) % 17 })).toSorted((a, b) => a.i - b.i).map((o) => o.x);
+        const rungs = amida(names, order);
+        names.forEach((name, c) => expect(way(rungs, c).at(-1)![0]).toBe(order.indexOf(name)));
+        rungs.forEach((r, i) => {
+          for (const s of rungs.slice(i + 1)) if (Math.abs(r.at - s.at) <= 1) expect(Math.abs(r.y - s.y)).toBeGreaterThan(0.004);
+        });
+        expect(amida(names, order)).toEqual(rungs);
+      }
   });
 });
