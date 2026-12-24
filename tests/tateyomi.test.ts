@@ -48,6 +48,13 @@ describe('たてに読むと', () => {
 
   it('opens what people have saved before there was a count', () => {
     expect(html).toContain("Array.isArray(saved.turns) ? saved.turns : []");
-    expect(html).toContain("LETTERS.filter((L, i) => turns[i] <= L.words.length)"); // undefined <= 1 is false: not counted, no NaN
+    const once = html.match(/const once = \(\) => (.*);/)![1];
+    const count = (turns: unknown[]) => new Function('LETTERS', 'turns', `return ${once}`)(LETTERS, JSON.parse(JSON.stringify(turns)));
+    const turns: number[] = [];
+    turns[3] = 1; // the first three were read before there was a count; saving makes null of them
+    turns[4] = 5;
+    turns[6] = 2; // this letter has two words
+    expect(count(turns)).toBe(2);
+    expect(count([])).toBe(0);
   });
 });
