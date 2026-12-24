@@ -166,6 +166,11 @@
   color: #ffffff;
 }
 
+.hud-go .is-chika {
+  background: #6d4d3f;
+  color: #ffffff;
+}
+
 .hud-go .is-ura {
   background: linear-gradient(#f08a2c 14%, #a8d07c 14% 72%, #b3e0f0 72%);
 }

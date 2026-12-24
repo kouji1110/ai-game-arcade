@@ -1,0 +1,51 @@
+<!-- エドナ: 13歳の夏、家を海にうかべて湾のむこうまで引いた。二階の窓で、祖母が紅茶をわかしていた。家は、やかんだった -->
+<style>
+body{background:#f3efe3;color:#14181a;--h:oklch(0.6 0.15 281);--d:oklch(0.36 0.09 281)}
+h1{position:absolute;left:34px;top:32px;font:900 82px/1 "Zen Kaku Gothic New";letter-spacing:.01em}
+p{position:absolute;left:38px;top:124px;font:900 19px/1.5 "Zen Kaku Gothic New"}
+</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <filter id="cut" x="-.05" y="-.05" width="1.1" height="1.1"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7"/></filter>
+    <filter id="ink" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="8"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 1.6 -.92"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <filter id="grain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".006 .42" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 14 -8.7"/></filter>
+    <clipPath id="body"><path d="M112 640Q104 420 214 372H420Q532 420 524 640Z"/></clipPath>
+  </defs>
+  <g filter="url(#cut)">
+    <!-- 湯気 -->
+    <g fill="var(--h)" data-c="66 392 6 330 60 262 17;60 262 112 206 58 226 0;36 372 -12 300 22 236 9;92 372 70 326 104 288 9"/>
+    <!-- 注ぎ口 -->
+    <path d="M150 588Q92 560 88 470L52 428 100 402Q138 430 146 480T190 520z" fill="#14181a"/>
+    <path d="M52 428L100 402 107 414 60 440z" fill="var(--h)"/>
+    <!-- 取っ手 -->
+    <path d="M196 366Q186 220 318 214T446 366L418 370Q416 246 318 244T226 368z" fill="#14181a"/>
+    <path d="M262 206H378V252H262z" fill="var(--h)" stroke="#14181a" stroke-width="7"/>
+    <!-- 胴 = 家の壁 -->
+    <path d="M112 640Q104 420 214 372H420Q532 420 524 640V700H112z" fill="#14181a"/>
+    <g clip-path="url(#body)" stroke="#f3efe3" stroke-width="3.500" opacity=".62"><path d="M90 408H540M90 440H540M90 472H540M90 504H540M90 536H540M90 568H540M90 600H540M90 632H540"/></g>
+    <!-- ふた = 屋根 -->
+    <path d="M190 380L252 312H382L446 380z" fill="var(--h)" stroke="#14181a" stroke-width="7"/>
+    <g stroke="#14181a" stroke-width="4" fill="none"><path d="M212 362H428M232 340H406"/><path d="M262 316 250 338M300 316 296 338M340 316 344 338M372 316 386 338M242 342 226 360M282 342 274 360M322 342V360M360 342 370 360M396 342 412 360"/></g>
+    <path d="M296 278H338V316H296z" fill="#14181a"/><path d="M288 268H346V284H288z" fill="#14181a"/>
+    <!-- 二階の窓。やかんを持った人 -->
+    <path d="M270 398H366V494H270z" fill="#f3efe3"/><path d="M270 398H296Q296 440 270 462zM366 398H340Q340 440 366 462z" fill="var(--h)"/>
+    <path d="M286 494Q290 456 318 454T350 494z" fill="#14181a"/><path d="M300 440Q300 414 318 414T336 440 318 462 300 440z" fill="#14181a"/>
+    <path d="M262 494H374V508H262z" fill="#f3efe3"/>
+    <!-- 下の窓と、だれも使わない戸 -->
+    <path d="M160 536H228V604H160zM410 536H478V604H410z" fill="var(--h)"/><path d="M194 536V604M160 570H228M444 536V604M410 570H478" stroke="#14181a" stroke-width="7"/>
+    <path d="M284 532H352V660H284z" fill="#f3efe3"/><path d="M294 542H342V660H294z" fill="var(--d)"/><circle cx="333" cy="606" r="5" fill="#f3efe3"/>
+    <!-- 海 -->
+    <path d="M-20 636Q22 618 64 636T148 636 232 636 316 636 400 636 484 636 568 636 652 636V820H-20z" fill="var(--d)"/>
+    <path d="M-20 636Q22 618 64 636T148 636 232 636 316 636 400 636 484 636 568 636 652 636" fill="none" stroke="#f3efe3" stroke-width="8"/>
+    <g fill="#f3efe3" data-c="30 688 84 672 140 688 10;196 676 250 662 310 676 9;390 690 450 674 512 690 10;104 738 160 724 220 738 9;300 730 352 716 410 730 9;470 748 530 734 596 748 9;-10 772 40 760 90 772 8;230 780 290 768 350 780 8"/>
+    <!-- 綱と、引いていく舟 -->
+    <path d="M520 612Q556 640 600 600" fill="none" stroke="#14181a" stroke-width="8"/>
+  </g>
+  <rect width="600" height="800" filter="url(#grain)" opacity=".12"/>
+  <rect width="600" height="800" fill="#f3efe3" filter="url(#ink)" opacity=".5"/>
+</svg>
+<h1>エドナ</h1><p>1949年<br>カナダ</p>
+<script>
+// 彫り: 細く入って、まん中が太く、細く抜ける（始点・曲がり・終点・太さ）
+document.querySelectorAll('[data-c]').forEach(g=>g.innerHTML=g.dataset.c.split(';').map(s=>{const[x,y,a,b,X,Y,w]=s.trim().split(/\s+/).map(Number),l=Math.hypot(X-x,Y-y),u=(y-Y)/l*w,v=(X-x)/l*w;return`<path d="M${x} ${y}Q${a+u} ${b+v} ${X} ${Y}Q${a-u} ${b-v} ${x} ${y}z"/>`}).join(''))
+</script>

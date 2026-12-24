@@ -60,6 +60,16 @@ const signed = (n) => (n > 0 ? `＋${n}` : n < 0 ? `−${-n}` : '±0');
 const placed = () => put.map((i) => S.hand[i]);
 const ahead = () => step(S.you, S.foe, placed(), S.plan[S.turn], S.turn);
 
+/** 手札の1枚で、この時間に用事がどう変わるか（もう出してある分とくらべて。次の時間に効く分は入らない） */
+function does(i) {
+  const rest = put.filter((x) => x !== i);
+  const base = rest.length < MOST ? rest : [rest[0]];
+  const end = (list) => step(S.you, S.foe, list.map((x) => S.hand[x]), S.plan[S.turn], S.turn);
+  const [a, b] = [end(base), end(put.includes(i) ? put : [...base, i])];
+  const [foe, you] = [b.foe.pile - a.foe.pile, b.you.pile - a.you.pile];
+  return [foe && `相手${signed(foe)}`, you && `自分${signed(you)}`].filter(Boolean).map((t) => `<small>${t}</small>`).join('') || '<small class="nil">いまは0</small>';
+}
+
 function heap(el, n) {
   el.style.setProperty('--n', Math.min(n, 60));
 }
@@ -91,11 +101,11 @@ function draw() {
     return `<li class="${now ? 'now' : i < S.turn ? 'past' : 'yet'}"${now ? ' aria-current="step"' : ''}>
       <div class="cell foe">${S.plan[i].map((k) => card(k, '', 'button')).join('') || '<em>何もしない</em>'}</div>
       <div class="time"><b>${t}</b>${mark}</div>
-      <div class="cell you">${mine.map((k, j) => card(k, now ? 'mine' : '', 'button').replace('data-k', `${now ? `data-out="${j}" ` : ''}data-k`)).join('')}${now ? '<sub></sub>'.repeat(MOST - mine.length) : h && !mine.length ? '<em>何もしない</em>' : ''}</div></li>`;
+      <div class="cell you">${mine.map((k, j) => card(k, now ? 'mine' : '', 'button').replace('data-k', `${now ? `data-out="${j}" ` : ''}data-k`)).join('')}${now ? '<u></u>'.repeat(MOST - mine.length) : h && !mine.length ? '<em>何もしない</em>' : ''}</div></li>`;
   }).join('');
   $('hand').style.setProperty('--many', S.hand.length || 1);
   $('hand').classList.toggle('five', S.hand.length > 4);
-  $('hand').innerHTML = live ? S.hand.map((k, i) => `<button class="card big ${CARDS[k].kind}${put.includes(i) ? ' out' : ''}" data-i="${i}" data-k="${k}" aria-pressed="${put.includes(i)}"><b>${face(k)}</b><i>${num(k)}</i><span>${CARDS[k].say}</span></button>`).join('') : '';
+  $('hand').innerHTML = live ? S.hand.map((k, i) => `<button class="card big ${CARDS[k].kind}${put.includes(i) ? ' out' : ''}" data-i="${i}" data-k="${k}" aria-pressed="${put.includes(i)}"><b>${face(k)}</b><i>${num(k)}</i>${does(i)}<span>${CARDS[k].say}</span></button>`).join('') : '';
   $('rest').textContent = `これから来る ${S.pile.length}枚`;
   const left = (MOST - put.length) * IDLE;
   if (live) $('end').innerHTML = `${put.length ? LINES.go(TIMES[S.turn]) : LINES.none}${left ? `<small>次の日の朝に＋${left}</small>` : ''}`;
@@ -309,7 +319,10 @@ async function report(line) {
 /* ---- はじめての人 ---- */
 function teach() {
   const hand = window.FirstHand;
-  if (taught || S.day !== 1 || S.phase !== 'play' || S.turn > 0 || app.dataset.screen !== 'play') return hand.hide();
+  const off = taught || S.day !== 1 || S.phase !== 'play' || S.turn > 0 || app.dataset.screen !== 'play';
+  // 吹き出しが、カードの説明にかからないだけの高さ
+  $('say').classList.toggle('teach', !off);
+  if (off) return hand.hide();
   if (!put.length) hand.show({ at: () => $('hand').children[0], text: LINES.first, key: 1 });
   else if (put.length === 1) hand.show({ at: () => $('hand').children[put[0] === 1 ? 2 : 1], text: LINES.second, key: 2 });
   else hand.show({ at: () => $('end'), text: LINES.end, key: 3 });

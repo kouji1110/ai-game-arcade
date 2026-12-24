@@ -83,6 +83,10 @@ const OPENED: Readonly<Record<string, string>> = {
   'page:tools/tsumetaku-mienai/': 'この返事、冷たく見えない？',
   'page:tools/kiriban/': 'キリのいい日さがし',
   'page:lab/kiru/': 'トランプは何回きればまざる',
+  'page:log/mistakes/': '「まちがえたこと」だけを',
+  'page:zukan/uchuu/': '「マニアック図鑑」',
+  'page:lab/koukan/': 'プレゼント交換で自分のが戻る',
+  'page:lab/tomodachi/': '友だちが多い',
   'page:tools/shinseki/': 'あの人、だれだっけ？',
 };
 

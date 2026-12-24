@@ -521,6 +521,20 @@ export function scene(c, g, ui) {
     c.lineWidth = 3;
     c.strokeStyle = '#c22a1c';
     c.stroke(disc(g.stage.spot.x, g.stage.spot.y, 40 + Math.sin(t * 3) * 1.5));
+    // どこまで運べばいいか（点線の丸だけでは、だれにも伝わらなかった）
+    c.setLineDash([]);
+    c.font = '400 15px Omori, sans-serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.lineWidth = 5;
+    c.lineJoin = 'round';
+    for (const [i, w] of ['ねこを', 'ここへ'].entries()) {
+      const y = g.stage.spot.y - 9 + i * 18;
+      c.strokeStyle = '#fff4d6';
+      c.strokeText(w, g.stage.spot.x, y);
+      c.fillStyle = '#c23a22';
+      c.fillText(w, g.stage.spot.x, y);
+    }
     c.restore();
   }
   const flats = all.filter((q) => q.flat);

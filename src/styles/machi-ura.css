@@ -1,8 +1,8 @@
 /* 地球のうらがわ, the last district of 町の地図 (lib/machi-uragawa.ts): its light is the light of twelve hours later
    (`data-ura`), there is no snow, and whoever stands there stands on his head. `--ura` = its share of the map's height. */
 .machi[data-time] .machi-map > .machi-dusk {
-  bottom: calc(var(--ura) * 0.9);
-  /* The night ends inside the earth, not along a line. */
+  /* It ends at the bottom of the sea: 地面の下 has only its lamps, the same at every hour. */
+  bottom: calc(var(--ura) * 1.94);
   background-image: linear-gradient(to top, #ffffff, #ffffff00 3vw);
 }
 .machi[data-ura] .machi-map > .machi-dusk.is-ura {
@@ -37,6 +37,15 @@
 .machi[data-time] [data-district='uragawa'] h2 {
   color: #ffffff;
   --halo: #4a2a24;
+}
+
+/* 地面の下 (lib/machi-chika.ts): no daylight comes down there, so its lamps burn all day. */
+.machi[data-time] [data-district='chika'] .machi-lights {
+  opacity: 1;
+}
+.machi[data-time] [data-district='chika'] h2 {
+  color: #ffffff;
+  --halo: #4a332c;
 }
 
 /* The lights go out on our side only. */

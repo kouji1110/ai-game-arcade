@@ -32,7 +32,7 @@ describe('観覧車に乗る', () => {
 
   it('has every building of the map in the window, except those beside the wheel', () => {
     const seen = new Set(HOUSES.flatMap((h) => h.refs));
-    expect(PLACES.filter((p) => p.district.id !== 'yuen' && p.district.id !== 'kaitei' && p.district.id !== 'uragawa' && !seen.has(p.ref)).map((p) => p.ref)).toEqual([]);
+    expect(PLACES.filter((p) => p.district.id !== 'yuen' && p.district.id !== 'kaitei' && p.district.id !== 'chika' && p.district.id !== 'uragawa' && !seen.has(p.ref)).map((p) => p.ref)).toEqual([]);
     expect(HOUSES.filter((h) => h.side === 'sea').every((h) => h.d < 1600)).toBe(true);
     for (const svg of [baseSheet(), lightSheet()]) expect(svg).not.toMatch(/NaN|undefined|Infinity/);
     expect(cellAt(CELL.cols + 1)).toEqual({ x: CELL.w, y: CELL.h });

@@ -5,6 +5,7 @@
  * two columns, `tall` (phones) one. The buildings of machi-art.ts stand on it, tile by tile.
  */
 import { DISTRICTS, TILE } from './machi';
+import { earth } from './machi-chika';
 import { underside } from './machi-uragawa';
 import { WALL, steep, stoneWall } from './machi-wall';
 
@@ -197,7 +198,8 @@ export function drawGround(shape: Shape): { svg: string; w: number; h: number } 
   const coast = landEnd(shape);
   out.push(`<rect y="${coast}" width="${w}" height="${h - coast}" fill="${SEA}"/>`);
   out.push(deeps(-80, w + 80, shape, at.kaitei[1], TH));
-  // And under the bottom of the sea, the other side of the earth.
+  // And under the bottom of the sea the earth, and the other side of it.
+  out.push(earth(shape, w, at.chika[1], TH));
   out.push(underside(shape, w, at.uragawa[1], TH));
 
   // The hill ends at 坂の下: a stone wall, over which the stream comes down. On a phone it runs along the top instead.

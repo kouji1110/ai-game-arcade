@@ -442,6 +442,9 @@ h2:focus {
   font-weight: 600;
   line-height: 1.45;
 }
+#say.teach {
+  height: 5.4em;
+}
 #say b {
   margin-right: 0.6em;
   color: var(--hi);
@@ -459,6 +462,16 @@ h2:focus {
 }
 #hand .card b {
   font-size: 14px;
+}
+/* この時間に、用事がどう変わるか */
+#hand .card small {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+#hand .card .nil {
+  opacity: 0.62;
 }
 #hand #hand b,
 .cell b,
@@ -1110,6 +1123,11 @@ h2:focus {
 /* 細いスマホでは、山の絵より、だれの用事の数かの字を先に */
 @media (max-width: 380px) {
   .side .heap {
+    display: none;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 520px) {
+  #hand .card small {
     display: none;
   }
 }

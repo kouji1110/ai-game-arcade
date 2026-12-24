@@ -290,7 +290,17 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
-    // Under the bottom of the sea, upside down: the next works go here (`FREE` in machi-uragawa.ts).
+    // Rooms dug into the earth: the next works go here (`FREE` in machi-chika.ts).
+    id: 'chika', name: '地面の下', wide: true, sea: true, places: [
+      { ref: 'art:kaigara-no-nikki', spot: 'アンモナイトの家', x: L, y: UP },
+      { ref: 'page:log/mistakes/', spot: 'まちがいの倉庫', x: M, y: UP, label: '公開したまちがい', kind: '読む' },
+      { ref: 'page:zukan/uchuu/', spot: '落ちてきた星の部屋', x: R, y: UP, label: '宇宙の図鑑', kind: '見る' },
+      { ref: 'page:lab/koukan/', spot: '一年じゅうクリスマスの部屋', x: TILE.w + L, y: UP, label: 'プレゼント交換', kind: '見る' },
+      { ref: 'page:lab/tomodachi/', spot: '糸電話の部屋', x: TILE.w + M, y: UP, label: '友だちが多いのはどっち？', kind: '見る' },
+    ],
+  },
+  {
+    // Under all that, upside down (machi-uragawa.ts, full since 2026-12-25). It must stay the last one.
     id: 'uragawa', name: '地球のうらがわ', wide: true, sea: true, places: [
       { ref: 'page:lab/michi/', spot: '近道のトンネル', x: L, y: 232, label: '渋滞の町に近道を', kind: '見る' },
       { ref: 'page:lab/make-make/', spot: '下がる矢印の店', x: M, y: 232, label: '負ける遊びを2つ', kind: '見る' },
