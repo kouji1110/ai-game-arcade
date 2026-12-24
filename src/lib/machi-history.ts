@@ -41,6 +41,12 @@ const OPENED: Readonly<Record<string, string>> = {
   'page:lab/': '新しいコーナー「実験室」',
   'page:zukan/': '「マニアック図鑑」',
   'page:damashie/': '「だまし絵」',
+  'page:nikki/': 'あしたの人と、交換日記',
+  'page:bangumi/': '「番組表」を公開',
+  'page:nanpun/': 'いま、何分ありますか',
+  'page:tools/calendar/': '予定が、もう書いてあるカレンダー',
+  'page:tools/hatsuhinode/': '初日の出を、2回見る',
+  'page:lives/tanpen/': '1編だけ読むなら',
 };
 
 const flat = (items: readonly LogItem[]): string => items.map((i) => `${i.text}\n${flat(i.children)}`).join('');

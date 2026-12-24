@@ -60,8 +60,10 @@ const STREAM: Record<Shape, readonly Pt[]> = {
     // Over the stone wall of 坂の下, and past its pond.
     [742, 1610], [738, 1690], [716, 1790], [718, 1914], [738, 2030], [734, 2110],
     [772, 2208], [728, 2288], [718, 2428], [722, 2538], [730, 2638],
-    [680, 2748], [720, 2838], [720, 2988], [736, 3088], [722, 3188],
-    [772, 3300], [728, 3378], [728, 3558], [742, 3638], [742, 3738], [800, 3814], [930, 3834], [1080, 3828],
+    // Between the two halves of 朝市の通り.
+    [712, 2740], [720, 2860], [716, 2990], [730, 3110], [722, 3210],
+    [680, 3296], [720, 3386], [720, 3536], [736, 3636], [722, 3736],
+    [772, 3848], [728, 3926], [728, 4106], [742, 4186], [742, 4286], [800, 4362], [930, 4382], [1080, 4376],
   ],
   // On a phone it runs along one edge, and crosses to the other between two districts.
   tall: [
@@ -69,7 +71,8 @@ const STREAM: Record<Shape, readonly Pt[]> = {
     [6, 1500], [2, 1800], [8, 2060], [40, 2130], [180, 2178], [380, 2196], [580, 2212], [690, 2250], [714, 2350],
     [712, 2700], [716, 3150], [690, 3230], [560, 3274], [360, 3290], [150, 3304], [30, 3340], [4, 3440],
     [6, 3800], [4, 4240], [8, 4700], [4, 5336], [40, 5422], [180, 5466], [380, 5484], [580, 5498], [690, 5536], [714, 5636],
-    [714, 6096], [712, 6696], [716, 7096], [700, 7206],
+    [712, 6100], [716, 6600],
+    [714, 7192], [712, 7792], [716, 8192], [700, 8302],
   ],
 };
 const WIDTH: Record<Shape, Pt> = { wide: [26, 48], tall: [34, 52] };
@@ -106,9 +109,9 @@ export function wet(shape: Shape, district: string, x: number, y: number): boole
 }
 
 /** How far the road through a row of houses swings from the straight, by district. Straight where things stand on it. */
-const SWING: Readonly<Record<string, number>> = { yama: 13, jinja: -12, gakkou: 12, ie: -13, saka: -8, danchi: 12, akichi: -12 };
+const SWING: Readonly<Record<string, number>> = { yama: 13, jinja: -12, gakkou: 12, ie: -13, saka: -8, danchi: 12, akichi: -12, asaichi: -7 };
 /** Districts whose lower houses have a lane of their own in front. */
-const LANES: Record<Shape, readonly string[]> = { wide: ['yama', 'jinja', 'gakkou', 'ie', 'saka', 'danchi', 'akichi', 'shotengai', 'sento', 'eki'], tall: ['yama', 'gakkou', 'saka', 'danchi', 'shotengai', 'sento', 'eki'] };
+const LANES: Record<Shape, readonly string[]> = { wide: ['yama', 'jinja', 'gakkou', 'ie', 'saka', 'danchi', 'akichi', 'asaichi', 'shotengai', 'sento', 'eki'], tall: ['yama', 'gakkou', 'saka', 'danchi', 'asaichi', 'shotengai', 'sento', 'eki'] };
 
 /** The road from the top of the map to the bottom, near `x`: a little to one side past the lower houses. */
 function roadDown(shape: Shape, x: number): Pt[] {
@@ -148,10 +151,10 @@ export function drawGround(shape: Shape): { svg: string; w: number; h: number } 
   }
   // Paving: one town centre, not one box a district. It begins at the foot of the hill.
   if (shape === 'wide') {
-    const [n, a, b, c] = [row('saka'), row('danchi'), row('shotengai'), row('eki')];
+    const [n, a, b, c] = [row('saka'), row('danchi'), row('asaichi'), row('eki')];
     out.push(area([[-60, n + 72], [200, n + 54], [470, n + 70], [690, n + 58], [712, n + 260], [724, a - 60], [730, a + 40], [716, a + 260], [760, b + 10], [1040, b - 26], [1330, b + 14], [1520, b + 40], [1520, b + 480], [1300, c - 14], [1010, c + 4], [800, c + 30], [724, c + 250], [720, c + 470], [520, c + 530], [230, c + 500], [-60, c + 530]], PAVE));
   } else
-    for (const [from, till] of [['saka', 'saka'], ['danchi', 'danchi'], ['shotengai', 'eki']] as const) {
+    for (const [from, till] of [['saka', 'saka'], ['danchi', 'danchi'], ['asaichi', 'eki']] as const) {
       const [a, b] = [row(from) + 30, row(till) + 520];
       out.push(area([[-60, a + 20], [200, a - 20], [480, a + 22], [780, a - 6], [790, (a + b) / 2], [780, b], [500, b + 24], [240, b - 16], [-60, b + 14], [-70, (a + b) / 2]], PAVE));
     }

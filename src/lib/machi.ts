@@ -131,6 +131,18 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
+    // Above 商店街: a street of a morning market. Six of its twelve pitches are still open
+    // (drawn as land in machi-asaichi.ts): x 122 and 600 up, 362 low; TILE.w + 362 up, + 122 and + 600 low.
+    id: 'asaichi', name: '朝市の通り', wide: true, places: [
+      { ref: 'page:bangumi/', spot: '電器屋', x: M, y: UP, label: '番組表', kind: '見る' },
+      { ref: 'page:tools/calendar/', spot: '印刷所', x: TILE.w + L, y: UP, label: '2027年のカレンダー', kind: '使う' },
+      { ref: 'page:lives/tanpen/', spot: '町の本屋', x: TILE.w + R, y: UP, label: '1編だけ読むなら', kind: '読む' },
+      { ref: 'page:nikki/', spot: '交換ノートの家', x: L, y: LOW, label: '交換日記', kind: '読む' },
+      { ref: 'page:nanpun/', spot: '待合所', x: R, y: LOW, label: '何分ありますか', kind: '使う' },
+      { ref: 'page:tools/hatsuhinode/', spot: '魚市場', x: TILE.w + M, y: LOW, label: '初日の出', kind: '使う' },
+    ],
+  },
+  {
     id: 'shotengai', name: '商店街', places: [
       { ref: 'game:jidou-door', spot: 'コンビニ', x: L, y: UP },
       { ref: 'game:otsuri', spot: 'パン屋', x: M, y: UP },

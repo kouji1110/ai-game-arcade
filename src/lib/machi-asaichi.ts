@@ -1,0 +1,248 @@
+/**
+ * 朝市の通り, above 商店街 on 町の地図: one picture of 1440 like 坂の下, with twelve places for a
+ * stall. Six are built; the other six are pitches the market has not filled yet (tarpaulins, fish
+ * boxes, chalk, a hand cart). They are land, not buildings: a new work takes one of them over.
+ */
+import { INK, PAVE, ROAD, SNOW, at, bare, circ, ground, lamp, lights, line, path, put, rect, shade, tree, words } from './machi-pen';
+
+const WOOD = '#8a5a3c';
+const SKIN = '#f0c8a0';
+
+const snowOn = (d: string) => `<path class="yuki" d="${d}" fill="${SNOW}"/>`;
+/** A shape that shines at night, and stays in the daytime picture as it is. */
+const shine = (s: string) => {
+  put(s);
+  lights.push(s);
+};
+/** Somebody standing: feet at y. */
+const person = (x: number, y: number, coat: string, hat: string) =>
+  line(`M${x - 3.5} ${y - 11}v10M${x + 3.5} ${y - 11}v10`, INK, 4) + rect(x - 8, y - 30, 16, 21, coat, 5) + circ(x, y - 37, 7.5, SKIN) + path(`M${x - 8} ${y - 38}a8 8 0 0 1 16 0Z`, hat);
+
+/* ---------- the pitches nobody has taken yet ---------- */
+
+/** A swept place with its corners marked in chalk. */
+function pitch(x: number, y: number) {
+  put(path(`M${x - 66} ${y - 52}H${x + 66}L${x + 78} ${y + 2}H${x - 78}Z`, '#1c24300d'));
+  put(line(`M${x - 66} ${y - 36}v-16h20M${x + 46} ${y - 52}h20v16M${x + 76} ${y - 14}l2 16h-22M${x - 56} ${y + 2}h-22l3-16`, '#ffffff', 4));
+}
+/** A tarpaulin folded and tied, lying flat. */
+const tarp = (x: number, y: number, f: string, dark: string) =>
+  path(`M${x - 32} ${y - 16}L${x + 24} ${y - 20} ${x + 34} ${y - 2} ${x - 26} ${y + 2}Z`, dark) + path(`M${x - 32} ${y - 23}L${x + 24} ${y - 27} ${x + 34} ${y - 9} ${x - 26} ${y - 5}Z`, f) +
+  line(`M${x - 8} ${y - 25}l6 19M${x + 10} ${y - 26}l7 18`, '#e3cfa8', 2.5) + snowOn(`M${x - 30} ${y - 23}l26-2q-4 8-13 6t-11 2Z`);
+/** A white fish box; `open` shows the ice. */
+const box = (x: number, y: number) =>
+  rect(x - 19, y - 15, 38, 15, '#f7f7f2', 2) + rect(x - 21, y - 19, 42, 6, '#dfe4e6', 2) + line(`M${x - 9} ${y - 7}h18`, '#3f7fb5', 3);
+const crate = (x: number, y: number) =>
+  rect(x - 17, y - 22, 34, 22, '#c79a5b', 2) + line(`M${x - 15} ${y - 15}h30M${x - 15} ${y - 7}h30`, '#8a6236', 2.5) + line(`M${x - 11} ${y - 20}v18M${x + 11} ${y - 20}v18`, '#a97a3f', 3);
+const cart = (x: number, y: number) =>
+  line(`M${x + 26} ${y - 22}L${x + 56} ${y - 34}M${x + 52} ${y - 38}l8 8`, WOOD, 4.5) + rect(x - 36, y - 28, 66, 9, '#b08050', 2) + line(`M${x - 34} ${y - 28}v-10M${x + 28} ${y - 28}v-10M${x - 34} ${y - 37}h62`, WOOD, 3) +
+  `<circle cx="${x - 8}" cy="${y - 13}" r="12.5" fill="none" stroke="${INK}" stroke-width="4"/>` + line(`M${x - 8} ${y - 24}v22M${x - 19} ${y - 13}h22`, '#6d7480', 2) + line(`M${x + 24} ${y - 19}v17`, WOOD, 4) +
+  snowOn(`M${x - 34} ${y - 28}q8-9 19-4t17-2 14 6Z`);
+/** A market umbrella, shut and tied to its post. */
+const shut = (x: number, y: number, f: string) =>
+  rect(x - 11, y - 8, 22, 9, '#8b94a0', 3) + line(`M${x} ${y - 6}V${y - 96}`, '#6b7080', 4) + path(`M${x} ${y - 98}L${x + 10} ${y - 44} ${x} ${y - 36} ${x - 10} ${y - 44}Z`, f) +
+  line(`M${x - 8} ${y - 57}h16`, '#e3cfa8', 3) + circ(x, y - 99, 3, INK) + snowOn(`M${x - 3} ${y - 84}l3-14 4 14Z`);
+const gull = (x: number, y: number) =>
+  line(`M${x - 2} ${y - 5}v5M${x + 3} ${y - 5}v5`, '#e0a02e', 2) + path(`M${x - 11} ${y - 12}q2 8 12 8t9-10l6-2-6-4q-6-2-8 5Z`, '#ffffff') + path(`M${x - 11} ${y - 12}l14 0q-4 7-10 4Z`, '#9aa2ae') + circ(x + 9, y - 16, 1.2, INK);
+
+function pitches() {
+  // 左の半分
+  pitch(122, 196);
+  put(tarp(98, 176, '#3f7fb5', '#2f5d8c') + crate(154, 192) + crate(150, 170) + crate(188, 196) + gull(150, 148));
+  pitch(600, 196);
+  put(cart(590, 194) + box(647, 178) + tarp(565, 156, '#5f7f5c', '#46603f'));
+  pitch(362, 462);
+  put(shut(316, 452, '#d65061') + box(380, 456) + box(421, 460) + box(382, 438) + box(420, 442) + box(400, 420) + gull(405, 401));
+  // 右の半分
+  pitch(1082, 196);
+  put(shut(1040, 190, '#e0a02e') + shut(1062, 196, '#3f7f7a') + crate(1128, 190) + tarp(1116, 160, '#b8ac94', '#94886f'));
+  pitch(842, 462);
+  put(tarp(818, 432, '#e0a02e', '#b57e1c') + tarp(818, 420, '#3f7fb5', '#2f5d8c') + crate(880, 456) + box(806, 462));
+  pitch(1320, 462);
+  put(cart(1296, 458) + crate(1372, 450) + box(1365, 428) + tarp(1346, 468, '#3f7f7a', '#2f625e'));
+}
+
+/* ---------- the six that are open ---------- */
+
+/** 電器屋: テレビが壁いっぱい。屋根には、大きなアンテナ */
+function denkiya() {
+  shade(362, 196, 176);
+  put(line('M320 76V24M306 30h28M310 41h20M314 52h12M307 30v-7M333 30v-7', '#5d6470', 3.5));
+  put(`<g transform="rotate(-24 404 56)">` + `<ellipse cx="404" cy="52" rx="25" ry="11" fill="#c9cfd8"/>` + line('M404 52v-15', '#5d6470', 3) + circ(404, 36, 3.5, '#d9483b') + `</g>` + line('M404 58v18', '#5d6470', 5));
+  put(rect(282, 82, 160, 114, '#f1e4c8') + rect(276, 72, 172, 12, '#2f4d6e', 2) + snowOn('M280 73q0-7 8-7h148q8 0 8 7-13 6-28 0t-32 2-30-2-34 2-32-2Z'));
+  put(rect(288, 88, 148, 22, '#d9483b', 3) + words(362, 105, 'でんき', 16, '#fff6e4'));
+  put(rect(288, 114, 104, 76, '#2a2c36', 4));
+  const set = (i: number, j: number, sky: string, inside: (x: number, y: number) => string) => {
+    const [x, y] = [293 + i * 32.5, 119 + j * 23.5];
+    shine(rect(x, y, 29, 20, sky, 3) + inside(x, y));
+  };
+  set(0, 0, '#8fc0d8', (x, y) => path(`M${x + 2} ${y + 20}L${x + 12} ${y + 6} ${x + 22} ${y + 20}Z`, '#40557a'));
+  set(1, 0, '#ffd45c', (x, y) => circ(x + 14, y + 12, 6, '#f2612c') + rect(x, y + 13, 29, 7, '#3f7fb5'));
+  set(2, 0, '#b9d2a1', (x, y) => path(`M${x + 6} ${y + 15}q8-14 16 0Z`, '#7a5530') + circ(x + 23, y + 13, 3, '#8d9d48'));
+  set(0, 1, '#f2b7c4', (x, y) => circ(x + 14, y + 9, 5, SKIN) + path(`M${x + 6} ${y + 20}q8-12 16 0Z`, '#2f4d6e'));
+  set(1, 1, '#eef2f4', (x, y) => ['#f2b705', '#3f7f7a', '#d65061', '#3f7fb5'].map((f, k) => rect(x + 2 + k * 6.3, y + 2, 6.3, 16, f)).join(''));
+  set(2, 1, '#2f3a6a', (x, y) => circ(x + 20, y + 7, 4, '#fff3c4') + rect(x + 4, y + 11, 8, 9, '#ffd45c'));
+  set(0, 2, '#9fd0b0', (x, y) => rect(x + 5, y + 5, 19, 12, '#ffffff', 2) + rect(x + 8, y + 8, 13, 2.5, INK));
+  set(1, 2, '#8fc0d8', (x, y) => path(`M${x + 5} ${y + 10}q8-8 16 0l5-4v9l-5-4q-8 8-16-1Z`, '#f2612c'));
+  set(2, 2, '#f6a25e', (x, y) => path(`M${x + 8} ${y + 17}v-7l7-6 7 6v7Z`, '#8a3a2c'));
+  put(rect(400, 122, 34, 74, WOOD, 2)); shine(rect(405, 128, 24, 34, '#ffe9a5', 2));
+  put(circ(405, 170, 2.5, '#e0b04a') + rect(396, 110, 42, 8, '#2f4d6e', 2));
+  // 店の前に、1台だけ
+  put(line('M453 196l4-10M475 196l-4-10', WOOD, 3) + rect(447, 164, 34, 24, '#8a5a3c', 4));
+  shine(rect(451, 168, 21, 16, '#cfe8f2', 3));
+  put(circ(477, 172, 1.8, '#f7f0df') + circ(477, 179, 1.8, '#f7f0df') + line('M458 164l-6-12M466 164l8-13', '#5d6470', 2));
+}
+
+/** 印刷所: のこぎりの形の屋根。刷りあがった大きな紙が、ひもに干してある */
+function insatsu() {
+  shade(842, 196, 186);
+  put(rect(768, 96, 118, 100, '#c96f4a') + line('M768 112h118M768 130h118M768 148h118M768 166h118M768 184h118', '#b55f3d', 2));
+  for (let i = 0; i < 3; i++) {
+    const x = 764 + i * 42;
+    put(path(`M${x} 98V60L${x + 42} 98Z`, '#4a5568') + snowOn(`M${x} 66V59L${x + 36} 92q-8 3-12-4t-12-8Z`));
+    shine(path(`M${x + 4} 94V72L${x + 12} 79V94Z`, '#a9c4d2'));
+  }
+  put(rect(776, 106, 66, 20, '#f7f0df', 2) + words(809, 121, '印刷', 14, INK));
+  shine(rect(778, 138, 40, 28, '#a9c4d2', 2)); put(line('M798 138v28M778 152h40', '#f7f0df', 2.5));
+  put(rect(832, 136, 38, 60, '#5b3a28', 2)); shine(rect(837, 141, 28, 22, '#ffe9a5', 2));
+  // 刷った紙の山
+  put(rect(748, 178, 30, 18, '#fffaf0', 1) + line('M748 183h30M748 188h30', '#d9d1bf', 1.6) + rect(752, 171, 22, 8, '#fffaf0', 1));
+  // ひもと、紙
+  put(line('M936 196V84M934 86h6', WOOD, 6));
+  put(line('M884 100Q910 112 936 94M884 148Q910 160 936 142', '#6b4f3a', 2));
+  const sheet = (x: number, y: number, tilt: number, head: string) => {
+    let grid = '';
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) grid += rect(x + 3.5 + c * 5.2, y + 16 + r * 6, 3.4, 3.4, c === 0 ? '#d9483b' : '#8b8f9a');
+    put(`<g transform="rotate(${tilt} ${x + 13} ${y})">` + rect(x, y, 26, 36, '#fffdf6', 1) + rect(x, y + 3, 26, 9, head) + grid + rect(x + 4, y - 3, 3.5, 7, '#e0a02e') + rect(x + 18.5, y - 3, 3.5, 7, '#e0a02e') + '</g>');
+  };
+  sheet(887, 104, 6, '#3f7fb5');
+  sheet(913, 101, -8, '#d65061');
+  sheet(888, 152, 5, '#5f9a4a');
+  sheet(911, 150, -6, '#e0a02e');
+}
+
+/** 町の本屋: ひらいた本の形の、ひさし */
+function honya() {
+  shade(1320, 196, 184);
+  put(rect(1254, 58, 132, 138, '#e9dcc2') + path('M1244 60L1262 40H1378L1396 60Z', '#5b4a6e') + snowOn('M1255 48l7-9h116l7 9q-13 6-27 0t-32 2-30-2-30 1Z'));
+  shine(rect(1270, 68, 36, 24, '#a9c4d2', 2)); shine(rect(1334, 68, 36, 24, '#a9c4d2', 2));
+  put(line('M1288 68v24M1352 68v24', '#e9dcc2', 2.5));
+  // 本の背がならぶ窓
+  put(rect(1262, 140, 76, 56, '#5b3a28', 2)); put(rect(1266, 144, 68, 48, '#ffe9b8', 1)); lights.push(rect(1266, 144, 68, 48, '#ffd45c99', 1));
+  const spines = ['#d9483b', '#3f7fb5', '#5f9a4a', '#f2b705', '#8c4a6e', '#3f7f7a', '#c96f4a', '#2f4d6e'];
+  for (let row = 0; row < 2; row++) {
+    for (let i = 0, x = 1269; x < 1326; i++) {
+      const [w, h] = [5 + ((i * 3 + row) % 4), 15 + ((i * 5 + row * 2) % 6)];
+      put(rect(x, 167 + row * 23 - h, w, h, spines[(i + row * 3) % 8]!));
+      x += w + 1.2;
+    }
+    put(rect(1266, 167 + row * 23, 68, 2.5, WOOD));
+  }
+  put(rect(1346, 140, 30, 56, '#6b4f3a', 2)); shine(rect(1350, 145, 22, 26, '#ffe9a5', 2));
+  // ひさし: 表紙の上に、左右のページ
+  put(path('M1226 146L1244 106Q1282 90 1320 112 1358 90 1396 106L1414 146Q1366 130 1320 150 1274 130 1226 146Z', '#a8323f'));
+  put(path('M1234 138L1249 106Q1284 92 1320 112V144Q1278 126 1234 138Z', '#fffaf0') + path('M1406 138L1391 106Q1356 92 1320 112V144Q1362 126 1406 138Z', '#f3ecdc'));
+  put(line('M1256 112q26-7 52 4M1252 120q28-7 56 5M1248 128q30-7 60 6M1332 116q26-11 52-4M1332 125q28-12 56-5M1332 134q30-13 60-6', '#9a94a0', 2.4));
+  put(line('M1320 112v34', '#c9bfa8', 3) + path('M1340 100v40l6-6 6 4v-40Z', '#f2b705'));
+  // 立ち読み
+  put(person(1400, 197, '#3f7f7a', INK) + path('M1388 174l8 3 8-3v10l-8 3-8-3Z', '#d9483b') + line('M1396 177v10', '#fffaf0', 1.4));
+  put(rect(1232, 182, 30, 14, WOOD, 1) + rect(1235, 176, 24, 6, '#3f7fb5') + rect(1238, 170, 22, 6, '#f2b705') + rect(1234, 164, 24, 6, '#5f9a4a'));
+}
+
+/** 交換ノートの家: 戸の差し入れ口に、大きなノート。となりに、長いえんぴつ */
+function noteHouse() {
+  shade(122, 462, 160);
+  put(rect(160, 318, 17, 40, '#8c4a3a') + rect(157, 314, 23, 7, '#6b3428', 2));
+  put(rect(66, 382, 112, 80, '#f6ead2') + path('M50 390L122 312 194 390Z', '#3f6fa3') + path('M50 390L122 312 194 390h-10L122 324 60 390Z', '#2f547e'));
+  put(snowOn('M86 351L122 312 158 351q-8 6-16-2t-18 3-18-2-20 2Z'));
+  shine(circ(122, 366, 12, '#a9c4d2')); put(line('M122 354v24M110 366h24', '#f6ead2', 2.5));
+  put(rect(76, 390, 60, 72, WOOD, 3) + rect(82, 398, 48, 20, '#a3714e', 2) + rect(82, 446, 48, 12, '#a3714e', 2) + circ(128, 440, 2.8, '#f1d9a0'));
+  // 差し入れ口と、つきでたノート
+  put(rect(78, 428, 56, 11, '#e0b04a', 3) + rect(84, 431.5, 44, 4, INK, 2));
+  put(`<g transform="translate(106 433) rotate(-13) scale(1.28) translate(-106 -433)">` + rect(88, 402, 38, 32, '#d9483b', 2) + rect(91, 405, 38, 29, '#fffdf6', 1) + line('M96 412h27M96 418h27M96 424h22', '#7f9db0', 2) + rect(88, 402, 7, 32, '#a8323f', 1) + '</g>' + rect(82, 434, 48, 5, '#c9962f', 1));
+  shine(rect(144, 404, 26, 28, '#ffe9a5', 2)); put(line('M157 404v28M144 418h26', '#f6ead2', 2.5) + rect(141, 432, 32, 5, WOOD, 1));
+  // えんぴつ
+  put(`<g transform="rotate(9 196 462)">` + rect(190, 378, 13, 76, '#f2b705') + line('M196.500 380v72', '#d99a04', 3) + path('M190 378l6.500-17 6.500 17Z', '#e8c89a') + path('M194 368l2.500-7 2.500 7Z', INK) + rect(190, 452, 13, 6, '#c9cfd8') + rect(190, 457, 13, 7, '#e58a96', 3) + '</g>');
+  // ポスト
+  put(line('M40 462v-30', '#5d6470', 5) + rect(28, 414, 26, 20, '#d9483b', 4) + rect(33, 420, 16, 3, INK) + snowOn('M28 418q0-7 7-7h12q7 0 7 7Z'));
+}
+
+/** 待合所: 建物ごと、大きな時計。文字盤が1切れ、ぬいてある */
+function machiai() {
+  shade(600, 462, 168);
+  const [cx, cy, r] = [600, 384, 76];
+  const p = (min: number, d: number) => `${(cx + Math.sin((min * Math.PI) / 30) * d).toFixed(1)} ${(cy - Math.cos((min * Math.PI) / 30) * d).toFixed(1)}`;
+  // 輪郭: 5分から15分までを切りとった丸と、下の壁
+  const shape = `M${cx} ${cy}L${p(15, r)}A${r} ${r} 0 0 1 ${p(22.5, r)}L${cx + 54} 462H${cx - 54}L${p(37.5, r)}A${r} ${r} 0 1 1 ${p(5, r)}Z`;
+  put(path(shape, '#2f625e'));
+  put(path(`M${cx} ${cy}L${p(15, 64)}A64 64 0 1 1 ${p(5, 64)}Z`, '#fffaf0'));
+  lights.push(path(`M${cx} ${cy}L${p(15, 64)}A64 64 0 1 1 ${p(5, 64)}Z`, '#ffe9a5'));
+  let ticks = '';
+  for (let m = 20; m <= 60; m += 5) ticks += line(`M${p(m, 56)}L${p(m, 61)}`, INK, m % 15 ? 2.5 : 5);
+  put(ticks);
+  lights.push(ticks);
+  // ぬいた1切れは、少し外へ
+  put(`<g transform="translate(7 -12)">` + path(`M${cx} ${cy}L${p(5, r)}A${r} ${r} 0 0 1 ${p(15, r)}Z`, '#2f625e') + path(`M${cx + 6} ${cy - 5}L${p(5.9, 64)}A64 64 0 0 1 ${p(14, 64)}Z`, '#ffd21e') + '</g>');
+  put(snowOn(`M${p(48, r + 1)}A${r + 1} ${r + 1} 0 0 1 ${p(3.5, r + 1)}Q${p(1, 62)} ${p(57, 72)}T${p(52, 71)}T${p(48, r + 1)}Z`));
+  // 中の待合所
+  put(path('M560 462V420Q560 404 576 404H624Q640 404 640 420V462Z', '#3a2f28'));
+  lights.push(path('M560 462V420Q560 404 576 404H624Q640 404 640 420V462Z', '#ffd45c55'));
+  put(rect(566, 442, 68, 6, '#c79a5b', 2) + line('M572 448v12M628 448v12', '#c79a5b', 4));
+  put(rect(572, 424, 17, 20, '#d9483b', 5) + circ(580.5, 418, 7, SKIN) + path('M573 417a7.500 7.500 0 0 1 15 0Z', INK) + rect(605, 428, 15, 16, '#e0a02e', 5) + circ(612.5, 422, 6.5, SKIN) + path('M606 421a6.500 6.500 0 0 1 13 0Z', '#3f6fa3'));
+  put(line('M578 444l8 3v12M610 444l8 3v12', INK, 4));
+  // 針は、夜も見える
+  shine(line(`M${cx} ${cy}L${p(5, 52)}`, INK, 4.5) + line(`M${cx} ${cy}L${p(50, 36)}`, INK, 6.5) + circ(cx, cy, 6, '#d9483b'));
+}
+
+/** 魚市場: あいた破風の中を、日の出がのぼる */
+function ichiba() {
+  shade(1082, 462, 208);
+  put(path('M966 386L1082 298 1198 386Z', '#4a5568'));
+  put(path('M990 380L1082 311 1174 380Z', '#ffd9a0'));
+  lights.push(path('M990 380L1082 311 1174 380Z', '#ffe9a566'));
+  put(line('M1082 362L1040 343M1082 362l-27-32M1082 362v-44M1082 362l27-32M1082 362l42-19', '#f6a25e', 5));
+  shine(path('M1050 364a32 32 0 0 1 64 0Z', '#e5482f'));
+  put(rect(1008, 362, 148, 18, '#3f7fb5') + line('M1022 369q6-5 12 0t12 0M1066 374q6-5 12 0t12 0M1112 368q6-5 12 0t12 0', '#b9dcea', 2.5));
+  put(snowOn('M966 386L1082 298 1198 386h-12L1082 309 978 386Z'));
+  put(rect(982, 386, 200, 76, '#3a4658')); lights.push(rect(982, 386, 200, 56, '#ffd45c55'));
+  put(rect(974, 378, 216, 14, '#8a3a2c', 2) + rect(1042, 374, 80, 22, '#f7f0df', 3) + words(1082, 391, '魚市場', 15, INK));
+  for (const x of [986, 1052, 1112, 1178]) put(rect(x - 4, 392, 8, 70, '#a97a3f'));
+  // つるした大きな魚
+  put(line('M1150 392v12', '#c9cfd8', 2) + path('M1150 404l-9-8h18l-9 8q17 14 9 34l-9 8-9-8q-8-20 9-34Z', '#7f97a0') + path('M1150 412q10 12 5 26l-5 5Z', '#dfe7ee') + circ(1145, 436, 2.2, INK));
+  put(person(1090, 455, '#2f4d6e', '#d9483b') + rect(1081, 433, 18, 17, '#f7f4ea', 2));
+  // 氷の箱
+  for (const [x, y] of [[1014, 462], [1016, 444], [1124, 462]] as const) {
+    put(box(x, y) + path(`M${x - 14} ${y - 20}q7-8 15-1l8-5v11l-8-4q-8 7-15-1Z`, y < 450 ? '#f2612c' : '#8fa9b8'));
+  }
+  put(box(1056, 464) + gull(1176, 340));
+}
+
+export function drawAsaichi() {
+  ground(PAVE);
+  if (!bare) {
+    put(rect(720, 0, 720, 560, PAVE) + `<rect class="yuki" x="720" width="720" height="560" fill="#ffffff" opacity=".45"/>`);
+    // 「町ができるまで」では、1段を1枚で使う。左右に、半分ずつのばす
+    for (const x of [-720, 1440]) put(rect(x, 0, 720, 560, PAVE) + `<rect class="yuki" x="${x}" width="720" height="560" fill="#ffffff" opacity=".45"/>`);
+    for (const x of [-494, 226, 946, 1666]) put(rect(x, 0, 32, 560, ROAD));
+    put(rect(-720, 252, 2880, 36, ROAD) + line('M-708 270H2150', '#d9d1bf', 2, ' stroke-dasharray="14 16"'));
+    for (const [x, y] of [[-650, 200], [-520, 440], [-300, 200], [-120, 440], [1520, 210], [1650, 440], [1860, 200], [2040, 430]] as const) tree(x, y);
+  }
+  pitches();
+  at('page:bangumi/');
+  denkiya();
+  at('page:tools/calendar/');
+  insatsu();
+  at('page:lives/tanpen/');
+  honya();
+  at('page:nikki/');
+  noteHouse();
+  at('page:nanpun/');
+  machiai();
+  at('page:tools/hatsuhinode/');
+  ichiba();
+  at();
+  // 朝市の、のぼり
+  for (const [x, y, f] of [[214, 250, '#d9483b'], [488, 250, '#3f7f7a'], [934, 250, '#3f7f7a'], [1208, 250, '#d9483b']] as const)
+    put(line(`M${x} ${y}v-72h24`, '#6b7080', 3) + rect(x + 3, y - 70, 20, 48, f, 2) + words(x + 13, y - 51, '朝', 14, '#fffaf0') + words(x + 13, y - 32, '市', 14, '#fffaf0'));
+  lamp(486, 462); lamp(1222, 462);
+}

@@ -6,6 +6,7 @@
  * The map itself asks for the buildings only (`bare`): there the land is one picture for the
  * whole town (machi-ground.ts), and trees that would stand in its stream are marked.
  */
+import { drawAsaichi } from './machi-asaichi';
 import { drawSaka } from './machi-saka';
 import {
   type Art, GLOW, GRASS, INK, PAVE, ROAD, SNOW, at, bare, base, block, car, circ, clean, dry, flatRoof, gable, ground, house, joined, lamp, land, light,
@@ -370,6 +371,7 @@ const DRAW: Record<string, () => void> = {
     tree(470, 206, 0.9); tree(22, 420, 0.9); lamp(206, 460); lamp(478, 460);
   },
   saka: drawSaka,
+  asaichi: drawAsaichi,
   danchi() {
     ground(PAVE);
     land(rect(0, 56, 226, 152, '#cfe0b4') + rect(258, 56, 462, 152, '#cfe0b4'));
@@ -864,7 +866,7 @@ const DRAW: Record<string, () => void> = {
 };
 
 /** How far a picture goes on past each side, for /machi/dekiru-made/ where it has a row to itself. */
-export const BLEED: Readonly<Record<string, number>> = { saka: 720, yokocho: 720, umi: 720 };
+export const BLEED: Readonly<Record<string, number>> = { saka: 720, asaichi: 720, yokocho: 720, umi: 720 };
 
 export function drawDistrict(id: string, alone = true): Art {
   const draw = DRAW[id];
