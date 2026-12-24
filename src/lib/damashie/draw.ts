@@ -1,3 +1,4 @@
+import { kotatsu } from './kotatsu.ts';
 import { ROUND, holeSpans, lead, pickLead, voices, whistleHz } from './oto.ts';
 import { dots } from './walk.ts';
 
@@ -588,4 +589,4 @@ const korogaru: Draw = (c, k, t) => {
     c.globalAlpha = 1;
   }
 };
-export const DRAW: Record<string, Draw> = { tama, kage, ashi, mawaru, kabe, uzu, ugoku, kieru, tooku, rouka, ten, agari, kuchibue, korogaru };
+export const DRAW: Record<string, Draw> = { tama, kage, ashi, mawaru, kabe, uzu, ugoku, kieru, tooku, rouka, ten, agari, kuchibue, korogaru, kotatsu };

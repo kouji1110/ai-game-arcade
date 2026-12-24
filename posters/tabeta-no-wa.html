@@ -1,0 +1,29 @@
+<!-- 食べたのは私です: プリンの、食べられて無くなった所が、食べた人の横顔になっている -->
+<style>body{background:#17404b}svg{position:absolute;inset:0}text{font-family:'Tsukimi Rounded';font-weight:700}</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+<defs>
+<linearGradient id="egg" x1="0" x2="1"><stop offset="0" stop-color="#ffcf45"/><stop offset=".55" stop-color="#ffc72e"/><stop offset="1" stop-color="#e39b12"/></linearGradient>
+<linearGradient id="car" x1="0" x2="1"><stop offset="0" stop-color="#7a3512"/><stop offset="1" stop-color="#4b1c08"/></linearGradient>
+<filter id="grain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .05  0 0 0 0 0  0 0 0 .55 -.24"/></filter>
+<!-- プリンの形から、左の横顔をくりぬく。顔は右を向いている -->
+<clipPath id="left"><path d="M600 0H238C236 250 240 286 252 312 266 338 262 352 254 368 252 380 262 392 290 424 304 440 300 450 282 455 274 458 274 464 280 470 298 474 304 482 296 490 286 495 284 499 284 502 300 508 302 520 288 528 272 536 274 552 276 570 274 596 246 606 214 604 180 606 172 640 172 800H600Z"/></clipPath>
+</defs>
+<rect width="600" height="800" fill="#17404b"/>
+<!-- 皿 -->
+<ellipse cx="318" cy="716" rx="262" ry="42" fill="#0d2a33"/>
+<ellipse cx="318" cy="700" rx="262" ry="42" fill="#fff1cf"/><ellipse cx="318" cy="696" rx="214" ry="29" fill="#e6d3a2"/>
+<g clip-path="url(#left)">
+<path d="M150 262Q340 226 500 262L566 684Q330 736 74 684Z" fill="url(#egg)"/>
+<path d="M150 262Q340 226 500 262L514 352Q500 392 474 372 452 350 432 380 408 420 380 384 352 350 326 388 296 432 262 394L120 420Z" fill="url(#car)"/>
+<ellipse cx="325" cy="262" rx="176" ry="24" fill="#8f4a20"/><path d="M390 252q52 0 80 9" fill="none" stroke="#d99a5a" stroke-width="7" stroke-linecap="round"/>
+<path d="M514 440l22 160" stroke="#fff1cf" stroke-width="12" stroke-linecap="round" opacity=".55"/>
+</g>
+<!-- 横顔の目: とぼけて、よそを見ている -->
+<path d="M206 404q16 11 36-1" fill="none" stroke="#fff1cf" stroke-width="8" stroke-linecap="round"/>
+<path d="M196 370q20-15 46-5" fill="none" stroke="#fff1cf" stroke-width="7" stroke-linecap="round"/>
+<path d="M250 503q-22 1-34-14" fill="none" stroke="#fff1cf" stroke-width="7" stroke-linecap="round"/>
+<path d="M262 520q9 8 4 18-10 5-14-5-1-9 10-13Z" fill="#ffc72e"/>
+<!-- 題 -->
+<g fill="#fff1cf"><text x="36" y="128" font-size="118" textLength="528">食べたのは</text><text x="564" y="226" font-size="92" text-anchor="end">私です</text></g>
+<rect width="600" height="800" filter="url(#grain)" opacity=".35"/>
+</svg>

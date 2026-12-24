@@ -3026,5 +3026,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 312,
+    "due": 326,
+    "text": "第326回までに、「食べたのは私です」の8・9・10晩めを、仕組みを知らないAI3人に遊んでもらい、おもしろさの平均が7.5点以上になる",
+    "forecast": 45,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

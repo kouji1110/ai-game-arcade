@@ -9,7 +9,7 @@ const SKIN = '#f0c8a0';
 const SEA = '#6fa9c6';
 const FOAM = '#b9dcea';
 const PLANK = '#e3cfa8';
-export const FREE: readonly (readonly [number, number])[] = [[122, 456], [842, 468], [1320, 456]];
+export const FREE: readonly (readonly [number, number])[] = [[122, 456]];
 
 const n = (v: number) => Math.round(v * 10) / 10;
 /** Snow lies on it in winter, and one sees it is an island: sand and a rim of foam all round. */
@@ -132,6 +132,28 @@ function shirase() {
   put(person(604, 456, '#d8322b', '#23307f') + line('M694 456v-14h20v14M694 442v-20', '#8a5a3c', 4));
 }
 
+/** つまみ食いの家: 大きなプリンが家。食べられた所が横顔の形で、口のわきにカラメルがついた人が、知らない顔で立っている */
+function purin() {
+  at('game:tabeta-no-wa');
+  islet(842, 468);
+  put(`<ellipse cx="836" cy="460" rx="84" ry="12" fill="#fff1cf"/>` + path('M784 352h100l22 108q-68 14-138 0Z', '#ffc72e') + path('M784 352h100l5 26q-10 18-22 4-12 20-26 0-14 20-28 0-12 16-34 2Z', '#6b2d0e') + `<ellipse cx="834" cy="352" rx="50" ry="8" fill="#8f4a20"/>`);
+  put(path('M782 350c0 14 4 20 6 26-3 6 4 10 11 18 3 4-3 6-8 7 0 4 8 4 9 8-2 4-5 5-5 7 5 2 5 6 0 8 1 12-6 14-26 14v-88Z', SEA));
+  put(snowOn('M786 350q8-10 48-10t50 10q-20 9-50 5t-48-5Z') + rect(842, 410, 24, 48, '#6b2d0e', 12) + circ(860, 436, 2.4, '#ffc72e'));
+  light(812, 414, 18, 18, 9);
+  light(876, 412, 18, 18, 9);
+  put(person(924, 462, '#ffc72e', '#8f3a1c') + circ(918, 428, 2, '#6b2d0e'));
+}
+
+/** ろうそくの島: ろうそくが灯台のかわり。夜だけ、火がつく */
+function rousoku() {
+  at('art:rousoku');
+  islet(1320, 456);
+  put(`<ellipse cx="1320" cy="450" rx="62" ry="11" fill="#7d8f9a"/>` + path('M1288 338q30-14 64 4v106q-32 12-64 0Z', '#f3e6cb') + path('M1340 340q14-2 12 8v64q-3 8-7 0v-40q-6 6-7-4ZM1290 346q8 0 8 12v30q-5 8-8 0ZM1312 346q9 2 8 14v14q-4 7-8 0Z', '#fffaf0') + `<ellipse cx="1320" cy="339" rx="31" ry="7" fill="#dcc79c"/>` + line('M1320 338v-13', INK, 3.5));
+  put(rect(1308, 412, 24, 38, '#8a5a3c', 12) + line('M1372 452v-24M1364 436h16', '#8a5a3c', 4) + person(1396, 452, '#8a56c2', '#23307f'));
+  light(1300, 376, 14, 18, 7);
+  lights.push(path('M1320 330q-16-12 0-38 16 26 0 38Z', '#ffd45c') + `<circle class="w" cx="1320" cy="316" r="34" fill="${GLOW}" opacity=".35"/>`);
+}
+
 export function drawKojima() {
   land(rect(-720, 0, 2880, 560, SEA));
   // Water
@@ -169,5 +191,7 @@ export function drawKojima() {
   buta();
   tsutsumi();
   shirase();
+  purin();
+  rousoku();
   at();
 }

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { BALL, DARK, DRAW, ROAD, onRoad } from '../src/lib/damashie/draw';
 import { TRICKS, damashiePath, trickOf } from '../src/lib/damashie/list';
 import { HOLES, LOUD, OCTAVE, ROUND, holeAt, lead, pickLead, voices, whistle } from '../src/lib/damashie/oto';
+import { copyAt, topOf } from '../src/lib/damashie/kotatsu';
 import { SOLIDS } from '../src/lib/damashie/solid';
 import { STRIDE } from '../src/lib/damashie/walk';
 
@@ -99,6 +100,19 @@ describe('だまし絵', () => {
     for (const dot of moves(person)) expect(Math.max(...dot.flat().map(Math.abs))).toBeGreaterThan(3);
     const wide = (f: [number, number, number][]) => Math.max(...f.map((a) => a[0])) - Math.min(...f.map((a) => a[0]));
     expect(wide(apart[0]!)).toBeGreaterThan(wide(person[0]!) * 2);
+  });
+  it('gives both kotatsu one table top, only turned and moved', () => {
+    const [right, left] = [topOf(0), topOf(1)];
+    // Every distance between two corners, so sides and both diagonals: a turn and a shift keep them all.
+    const size = (p: [number, number][]) => p.flatMap((a, i) => p.slice(i + 1).map((b) => Math.hypot(a[0] - b[0], a[1] - b[1]))).toSorted((a, b) => a - b);
+    for (const top of [left, copyAt(0.4), copyAt(1)]) size(top).forEach((d, i) => expect(d).toBeCloseTo(size(right)[i]!, 8));
+    // The yellow copy starts on the one and ends on the other.
+    copyAt(0).forEach((p, i) => p.forEach((v, q) => expect(v).toBeCloseTo(right[i]![q]!, 8)));
+    copyAt(1).forEach((p, i) => p.forEach((v, q) => expect(v).toBeCloseTo(left[i]![q]!, 8)));
+    // And they stand so that one reaches away from us and the other across.
+    const box = (p: [number, number][]) => [0, 1].map((q) => Math.max(...p.map((v) => v[q]!)) - Math.min(...p.map((v) => v[q]!)));
+    expect(box(right)[1]! / box(right)[0]!).toBeGreaterThan(1.15);
+    expect(box(left)[0]! / box(left)[1]!).toBeGreaterThan(2);
   });
   it('climbs for ever and is, after one octave, the sound it was', () => {
     const set = (t: number) => voices(t).map((v) => `${v.hz.toFixed(2)} ${v.loud.toFixed(5)}`).toSorted();

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ろうそくが短くなるまで</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+  canvas { display: block; width: 100%; height: 100%; object-fit: contain; outline: none; cursor: pointer; }
+  canvas:focus-visible { outline: 4px solid #ffe27a; outline-offset: -4px; }
+  #say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+</head>
+<body>
+<canvas id="c" role="img" tabindex="0" aria-label="夜の机で、ろうそくが1本燃えている。押すと、火が消える"></canvas>
+<p id="say" aria-live="polite"></p>
+<script src="melt.js"></script>
+<script src="table.js"></script>
+<script>
+(() => {
+  'use strict';
+  const M = window.MELT, N = M.N, W = 900, H = 1200;
+  const q = new URLSearchParams(location.search), n = Number(q.get('seed'));
+  const SEED = Number.isInteger(n) && n >= 1 && n <= 9999 ? n : 1 + Math.floor(Math.random() * 9999);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, still = q.has('still');
+  const canvas = document.getElementById('c'), say = document.getElementById('say');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+  const room = M.room(SEED);
+  const LONG = 330; // 燃えつきるまでの秒数
+  const STEPS = 3000;
+  let s = M.begin(room), done = 0;
+  const burnTo = (age) => { while (done < Math.round(age * STEPS)) { M.step(s, 1 / STEPS); done++; } };
+  const at = Number(q.get('at'));
+  burnTo(q.has('at') && at >= 0 && at <= 1 ? at : 0.4);
+
+  /* ---------- ろうそく: 1点ずつ、ろうの厚さから光をきめる ---------- */
+  const R = 104, CX = 430, BASE = 1010, E = 0.2, Q = 2; // Q: 何点ごとに計算するか
+  const BW = 170, BH = 480, OX = CX - (BW * Q) / 2, OY = BASE + 44 - BH * Q;
+  const [body, bc] = sheet(BW, BH), img = bc.createImageData(BW, BH);
+  const WAX = [[246, 232, 205], [205, 62, 44], [232, 196, 116], [112, 146, 118], [226, 178, 168]][room.wax];
+  const soft = new Float32Array(s.skin.length);
+  const yOf = (h) => BASE - h * R;
+  const tops = new Float32Array(N);
+  function mould(fire) {
+    // すじを、すこしなめらかに
+    const { rows, skin } = s;
+    for (let i = 0; i < N; i++) tops[i] = s.rim[i];
+    for (let r = 0; r < rows; r++) for (let i = 0; i < N; i++) {
+      const o = r * N;
+      soft[o + i] = skin[o + i] * 0.4 + (skin[o + ((i + 1) % N)] + skin[o + ((i + N - 1) % N)]) * 0.15 + ((skin[(r ? r - 1 : 0) * N + i]) + skin[(r < rows - 1 ? r + 1 : r) * N + i]) * 0.15;
+    }
+    const thick = (h, a) => {
+      const y = Math.max(0, Math.min(rows - 1.001, h / M.DY)), r = Math.floor(y), f = y - r;
+      const x = ((a / (Math.PI * 2)) * N + N * 4) % N, i = Math.floor(x) % N, g = x - Math.floor(x), j = (i + 1) % N;
+      return (soft[r * N + i] * (1 - g) + soft[r * N + j] * g) * (1 - f) + (soft[(r + 1) * N + i] * (1 - g) + soft[(r + 1) * N + j] * g) * f;
+    };
+    const rimAt = (a) => { const x = ((a / (Math.PI * 2)) * N + N * 4) % N, i = Math.floor(x) % N, g = x - Math.floor(x); return tops[i] * (1 - g) + tops[(i + 1) % N] * g; };
+    const d = img.data, lv = s.level ?? room.tall, pool = Math.min(lv + s.pool * 0.6, Math.min(...tops) - 0.01);
+    const cool = 0.2 + 0.14 * (1 - fire);
+    for (let py = 0, o = 0; py < BH; py++) {
+      const sy = OY + py * Q, hMid = (BASE - sy) / R;
+      const sideL = 1 + thick(Math.max(0, hMid), -Math.PI / 2) * 0.9 + Math.pow(Math.max(0, 0.16 - hMid), 2) * (3 + s.foot[Math.round(N * 0.75)]), sideR = 1 + thick(Math.max(0, hMid), Math.PI / 2) * 0.9 + Math.pow(Math.max(0, 0.16 - hMid), 2) * (3 + s.foot[N / 4]);
+      for (let px = 0; px < BW; px++, o += 4) {
+        const x = (OX + px * Q - CX) / R, w = x < 0 ? sideL : sideR, u = x / w;
+        d[o + 3] = 0;
+        if (Math.abs(u) >= 1) continue;
+        const a = Math.asin(u), cos = Math.sqrt(1 - u * u);
+        const h = (BASE + cos * R * E - sy) / R;
+        if (h < -0.04) continue;
+        let r = 0, g = 0, b = 0;
+        const top = rimAt(a);
+        if (h <= top + 0.004) {
+          // 外がわ
+          const t = thick(h, a), du = (thick(h, a + 0.09) - thick(h, a - 0.09)) / 0.18, dv = ((thick(h + 0.05, a) - thick(h - 0.05, a)) / 0.1) * Math.min(1, Math.max(0, h / 0.35));
+          let nx = u - du * cos * 1.5, ny = -dv * 1.4, nz = cos + du * u * 1.5; const l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
+          const face = nx * -0.55 + ny * 0.5 + nz * 0.67, key = 0.3 + 0.7 * Math.max(0, face), wall = fire * (0.1 + 0.13 * Math.max(0, face)); // wall: 部屋から返ってくる火の色
+                // 窓からの青い光
+          const up = Math.max(0, ny * 0.8 + nz * 0.25 + 0.15);               // 火から
+          const inside = fire * (h > lv ? 1.25 : 1.2 * Math.exp(-(lv - h) / 0.95)) * (0.72 + 0.28 * cos) * (1 - Math.min(0.25, t * 0.5)) * (0.5 + 0.5 * Math.max(0, nx * -0.3 + ny * 0.75 + nz * 0.75) + 0.16); // ろうの中を通ってくる光
+          const far = fire * up * 0.62 / (1 + (lv + 0.8 - h) * 0.32);
+          const shine = Math.pow(Math.max(0, nx * -0.36 + ny * 0.42 + nz * 0.83), 38) * (0.16 + 0.25 * fire * Math.exp(-(lv - h) / 3));
+          const edge = Math.pow(1 - cos, 3) * 0.18;
+          r = WAX[0] * (cool * 0.72 * key + 0.05 + wall + far + inside * 1.12) + 255 * shine - edge * 40;
+          g = WAX[1] * (cool * 0.92 * key + 0.06 + wall * 0.68 + far * 0.74 + inside * 0.76) + 240 * shine - edge * 40;
+          b = WAX[2] * (cool * 1.3 * key + 0.09 + wall * 0.42 + far * 0.42 + inside * 0.36) + 215 * shine - edge * 20;
+          const lip = top - h; // ふちは、うすくて明るい
+          if (lip < 0.09) { const k = (1 - lip / 0.09) * (0.2 + fire * 0.6); r += 60 * k; g += 46 * k; b += 22 * k; }
+        } else {
+          // 口の中: むこうのふちと、とけたろう
+          const back = rimAt(Math.PI - a), hb = (BASE - cos * R * E - sy) / R;
+          const inner = 0.87, ux = x / inner;
+          if (hb > back) continue;
+          const cz = Math.abs(ux) < 1 ? Math.sqrt(1 - ux * ux) : 0;
+          const yb = (BASE - pool * R - sy) / (R * E * inner);
+          if (Math.abs(ux) < 1 && Math.abs(yb) < cz) {
+            const dd = Math.hypot(x - 0.02, yb * 0.9), glow = fire * (0.62 + 0.7 * Math.exp(-dd * 2.4)), gl = Math.pow(Math.max(0, 1 - Math.hypot(x + 0.33, (yb - 0.25) * 1.6) * 2.6), 2) * (0.35 + fire * 0.4);
+            r = WAX[0] * (glow * 1.05 + 0.1) + 255 * gl; g = WAX[1] * (glow * 0.72 + 0.12) + 235 * gl; b = WAX[2] * (glow * 0.34 + 0.17) + 200 * gl;
+          } else {
+            const deep = Math.min(1, Math.max(0, back - hb) * 1.6), k = fire * (1.15 - deep * 0.25);
+            r = WAX[0] * (k * 1.08 + 0.08); g = WAX[1] * (k * 0.8 + 0.1); b = WAX[2] * (k * 0.42 + 0.15);
+          }
+        }
+        d[o] = Math.min(255, r); d[o + 1] = Math.min(255, g); d[o + 2] = Math.min(255, b);
+        d[o + 3] = 255 * Math.min(1, (1 - Math.abs(u)) * R * w / Q);
+      }
+    }
+    bc.putImageData(img, 0, 0);
+  }
+
+  /* ---------- 火と、けむり ---------- */
+  let lit = 1, target = 1, puff = 0, lean = 0, tall = 1, smoke = [], out = false;
+  const wickTip = () => ({ x: CX + 3, y: yOf(s.wick + 0.02) });
+  function flame(t) {
+    if (lit < 0.02) return;
+    const p = wickTip(), k = lit, hgt = 128 * tall * k, wd = 23 * (0.8 + 0.2 * tall) * Math.sqrt(k), lx = lean * hgt * 1.15;
+    const shape = (h, w, dy) => {
+      ctx.beginPath(); ctx.moveTo(p.x, p.y + 10 + dy);
+      ctx.bezierCurveTo(p.x + w * 1.25, p.y + 6 + dy, p.x + w * 1.05 + lx * 0.3, p.y - h * 0.42, p.x + lx, p.y - h);
+      ctx.bezierCurveTo(p.x - w * 1.05 + lx * 0.3, p.y - h * 0.42, p.x - w * 1.25, p.y + 6 + dy, p.x, p.y + 10 + dy);
+      ctx.closePath();
+    };
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const halo = ctx.createRadialGradient(p.x, p.y - 50, 0, p.x, p.y - 50, 250);
+    halo.addColorStop(0, `rgba(255,176,70,${0.42 * k})`); halo.addColorStop(0.35, `rgba(255,140,40,${0.13 * k})`); halo.addColorStop(1, 'rgba(255,120,30,0)');
+    ctx.fillStyle = halo; ctx.fillRect(p.x - 260, p.y - 310, 520, 520); ctx.restore();
+    const g = ctx.createLinearGradient(0, p.y + 10, 0, p.y - hgt);
+    g.addColorStop(0, 'rgba(70,110,230,.55)'); g.addColorStop(0.16, 'rgba(255,150,60,.75)'); g.addColorStop(0.42, 'rgba(255,214,110,.98)'); g.addColorStop(0.8, 'rgba(255,190,72,.95)'); g.addColorStop(1, 'rgba(255,140,40,.35)');
+    ctx.save(); ctx.shadowColor = 'rgba(255,160,50,.9)'; ctx.shadowBlur = 26; ctx.fillStyle = g; shape(hgt, wd, 0); ctx.fill(); ctx.restore();
+    ctx.save(); const c = ctx.createLinearGradient(0, p.y, 0, p.y - hgt * 0.8); c.addColorStop(0, 'rgba(255,240,200,0)'); c.addColorStop(0.35, 'rgba(255,250,225,.95)'); c.addColorStop(1, 'rgba(255,236,160,0)'); ctx.fillStyle = c; shape(hgt * 0.8, wd * 0.6, -4); ctx.fill(); ctx.restore();
+  }
+  function wick() {
+    const p = wickTip(), y = yOf((s.level ?? room.tall) + s.pool * 0.6);
+    ctx.lineCap = 'round'; ctx.strokeStyle = '#1d120c'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(CX, y); ctx.quadraticCurveTo(CX - 2, (y + p.y) / 2, p.x, p.y); ctx.stroke();
+    const e = Math.max(lit, puff);
+    if (e > 0.03) { ctx.fillStyle = `rgba(255,${90 + 90 * lit},30,${e})`; ctx.beginPath(); ctx.arc(p.x, p.y + 2, 4.6, 0, 7); ctx.fill(); }
+  }
+  function smokes(dt, t) {
+    const p = wickTip();
+    if (puff > 0.05 && lit < 0.1 && Math.random() < dt * 34) smoke.push({ x: p.x, y: p.y - 6, r: 3, a: 0.32 * puff, p: Math.random() * 7 });
+    const w = Math.sin(s.dir) * s.blow;
+    for (const m of smoke) { m.y -= dt * (92 - m.r * 0.6); m.x += dt * (Math.sin(m.y / 38 + t * 1.3) * 22 + w * 60); m.r += dt * 11; m.a -= dt * 0.055; }
+    smoke = smoke.filter((m) => m.a > 0 && m.y > -60);
+    for (const m of smoke) { const g = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r); g.addColorStop(0, `rgba(196,208,222,${m.a})`); g.addColorStop(1, 'rgba(196,208,222,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, 7); ctx.fill(); }
+  }
+
+  /* ---------- 1枚の絵 ---------- */
+  const table = window.TABLE(room, { W, H, CX, BASE, R });
+  function draw(t, dt) {
+    const p = wickTip(), flick = lit * (0.93 + 0.07 * Math.sin(t * 13) * Math.sin(t * 7.3));
+    table.draw(ctx, { x: p.x + lean * 60, y: p.y - 55, height: Math.max(0.4, (BASE - p.y + 60) / R) }, flick, WAX, s, M);
+    wick();
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(body, OX, OY, BW * Q, BH * Q);
+    wickFront();
+    flame(t); smokes(dt, t);
+    table.over(ctx, flick);
+  }
+  /** しんは、手前のふちより上に出ている所だけ、もう一度かく */
+  function wickFront() {
+    const front = yOf(s.rim[0]) + R * E - 4;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, front); ctx.clip(); wick(); ctx.restore();
+  }
+
+  let last = 0, count = 0, wait = 0;
+  function frame(now) {
+    if (document.hidden) { last = now; requestAnimationFrame(frame); return; }
+    if (calm && now - last < 90) { requestAnimationFrame(frame); return; }
+    const dt = Math.min(0.08, (now - last) / 1000 || 0.016), t = now / 1000; last = now;
+    if (!out) burnTo(Math.min(1, done / STEPS + dt / LONG));
+    if (done >= STEPS && !out) { out = true; target = 0; say.textContent = '燃えつきた。押すと、新しいろうそくに火をつける'; }
+    lit += (target - lit) * Math.min(1, dt * (target ? 5 : 9));
+    if (!target) puff = Math.max(0, puff - dt * 0.09); else puff = Math.min(1, puff + dt * 2);
+    const w = Math.sin(s.dir) * Math.min(0.85, s.blow) + (wait > 0 ? wait * pushed : 0);
+    wait = Math.max(0, wait - dt * 2.4);
+    lean += (w * (0.75 + 0.25 * Math.sin(t * 9)) + Math.sin(t * 3.1) * 0.03 - lean) * Math.min(1, dt * 7);
+    tall += ((1.02 - s.blow * 0.24 + 0.05 * Math.sin(t * 5.3) + 0.04 * Math.sin(t * 11)) - tall) * Math.min(1, dt * 8);
+    if (count++ % 3 === 0) mould(lit);
+    draw(t, dt);
+    requestAnimationFrame(frame);
+  }
+  let pushed = 0;
+  function press(x) {
+    if (target) {
+      target = 0; out = true; puff = 1; pushed = x < CX ? 1.5 : -1.5; wait = 1;
+      say.textContent = '火が消えた。もう一度押すと、つく';
+    } else {
+      if (done >= STEPS) { s = M.begin(room); done = 0; soft.fill(0); }
+      target = 1; out = false; say.textContent = '火がついた';
+    }
+  }
+  canvas.addEventListener('click', (e) => { const b = canvas.getBoundingClientRect(), k = Math.min(b.width / W, b.height / H); press((e.clientX - b.left - (b.width - W * k) / 2) / k); });
+  canvas.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press(0); } });
+  lean = Math.sin(s.dir) * Math.min(0.85, s.blow) * 0.9;
+  mould(1); draw(1, 0);
+  if (!still) requestAnimationFrame((now) => { last = now; frame(now); });
+})();
+</script>
+</body>
+</html>

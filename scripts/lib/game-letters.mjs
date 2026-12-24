@@ -47,6 +47,7 @@ export const GAME_LETTERS = [
   { slug: 'yuki-okanaide', file: 'dela', font: 'dela-gothic-one', weight: 400, more: said('yuki-okanaide', ['index.html', 'game.js', 'words.js']) + ':+' },
   { slug: 'cake-wa-buji', file: 'kiwi', font: 'kiwi-maru', weight: 500, more: said('cake-wa-buji', ['index.html', 'game.js', 'logic.js', 'words.js', 'open.js']) + '.m%' },
   { slug: 'warete-kara', file: 'opti', font: 'kaisei-opti', weight: 700, more: said('warete-kara', ['index.html', 'game.js', 'logic.js', 'draw.js']) },
+  { slug: 'tabeta-no-wa', file: 'tsuki', font: 'tsukimi-rounded', weight: 700, more: said('tabeta-no-wa', ['index.html', 'game.js', 'logic.js', 'words.js']) + ':' },
   ...mannaka(),
 ];
 /** Only the Japanese letters, marks and figures that these files really say (comments left out). */

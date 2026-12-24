@@ -72,6 +72,8 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'story:yomu-tabi-ni-ichigyou', min: 3, feel: 'read', say: { hitori: '13行の話を、13回読みます。読むたびに、別の話です。', futari: '1回読むごとに、いま何が起きているか言いあいます。', minna: '1人が声に出して読み、みんなで「どこが消えた？」を当てます。' } },
   { ref: 'game:yuki-okanaide', min: 5, feel: 'think', say: { hitori: '走る前に、赤い矢印の出ない回り方を考えます。', kodomo: '運転する係と、「左に家があるよ」と言う係で。', futari: '1つの道ごとに、かわりばんこに運転します。' } },
   { ref: 'game:warete-kara', min: 4, feel: 'touch', say: { hitori: '割れ目をつないで、さいごに金を流します。', kodomo: '好きな皿を自分で割って、直せます。', futari: '1人が形で、もう1人がもようでさがします。' } },
+  { ref: 'game:tabeta-no-wa', min: 5, feel: 'think', say: { hitori: '家族の話を聞いて、ばれないうそを1つずつ。', futari: 'どの部屋にいたことにするか、2人で相談します。' } },
+  { ref: 'art:rousoku', min: 5, feel: 'watch', say: { hitori: '5分半で燃えつきる、ろうそくを1本。', futari: '電気を消して、火の前でだまっていられます。' } },
   { ref: 'story:san-jikan-oki', min: 2, feel: 'read', say: { hitori: '歩いている人から3時間おきに1通。元日の0時まで。' } },
   { ref: 'story:tabakoya-no-kado', min: 5, feel: 'read', say: { hitori: '119番の電話。もうない店を目印に、救急車が走ります。' } },
   { ref: 'story:tameshigaki', min: 3, feel: 'read', say: { hitori: '文房具屋の試し書きの紙10枚。ペンの色で人が分かります。' } },
