@@ -37,7 +37,7 @@ const others = [
     ))}
   </nav>
   <div class="radio-set">
-    <div class="radio-view">
+    <div class="radio-view is-desk">
       <canvas data-tsu-canvas role="img" aria-label={view}></canvas>
       <button type="button" class="btn radio-full-btn" data-radio-full>画面いっぱい</button>
       {serial.cover && <div class="tsu-cover" data-tsu-cover hidden><img {...pic(coverPath(base, serial.cover), 260, 340)} alt={`「${serial.title}」の表紙`} width="600" height="900" /></div>}

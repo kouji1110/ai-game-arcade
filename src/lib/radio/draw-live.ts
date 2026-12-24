@@ -1,16 +1,18 @@
 /**
  * The picture of 部長の実況中継: the tortoise from close by, a tape measure, the goal, the commentators'
- * table and the people behind the rope. He stands still in it. Only while everybody's eyes are shut does
- * he move, and then the picture is the inside of your eyelids, unless you peek.
+ * table and the people behind the rope, with the town's own houses on the hill behind them. He stands still
+ * in it. Only while everybody's eyes are shut does he move, and then the picture is the inside of your
+ * eyelids, unless you peek.
  */
 import { clamp01, ease, lerp } from '../film/engine';
-import { lightAt, mix } from './draw';
+import { mix, outdoors, penOn as townPen } from './draw';
+import { paintHouses } from './draw-houses';
+import { TAU, lit, penOn, shade, type Dot, type Pen } from './kasa/pen';
 import { EYES_SHUT, type Goal, type Live, type Pose, type Round } from './live';
+import { formsOn, litPen, person, still as sheet, type Look } from './near';
 import { mulberry } from './rng';
-import { jst } from './clock';
 import type { Slot } from './schedule';
 
-const TAU = Math.PI * 2;
 const BLINK = 0.22;
 
 interface Moment {
@@ -36,180 +38,269 @@ export function momentAt(slot: Slot, t: number): Moment {
 
 const START: Omit<Round, 'cm'> = { to: 0, pose: 'stand', face: 1 };
 
+const SKIN = '#98a565';
+const COATS = ['#c4532d', '#46518c', '#d9a62c', '#4d8a5b', '#8a5b83', '#3f7fae', '#7a5a44', '#b8465a'];
+const SCARVES = ['#f1e6d2', '#d2503a', '#5c8fb0', '#e0b32f', '#7c9a6a'];
+const HAIRS: readonly (readonly [Look['hair'], string])[] = [['cap', '#46518c'], ['bob', '#3a2a26'], ['short', '#6b4b2f'], ['bun', '#9a9da6'], ['cap', '#a8432f'], ['hat', '#5a5148'], ['short', '#26222a'], ['bald', '#8b8f98']];
+
 export function drawLive(ctx: CanvasRenderingContext2D, width: number, height: number, sec: number, slot: Slot & { live: Live }, peek: boolean, still = false): void {
-  const { live } = slot;
-  const { hour, minute } = jst(sec);
-  const light = lightAt(hour + minute / 60);
-  const { sky } = slot;
+  if (!width || !height) return;
+  const { live, sky } = slot;
+  const out = outdoors(sec, sky);
+  const { dark } = out.light;
   const t = still ? 0 : sec;
   const m = momentAt(slot, sec - slot.start);
+  const { night } = live;
 
   // 560 units high, and never narrower than 620.
   const s = Math.min(height / 560, width / 620);
   const W = width / s;
   const H = height / s;
   const G = H * 0.6;
+  const floor = G + (H - G) * 0.6;
+  const size = Math.min(1.35, H / 470);
+  const { cover } = out.scene;
+  /** The light comes from where the sun or the moon stands: left before noon. */
+  const side = (out.hour < 12 && out.hour >= 6) || out.hour >= 18 ? -1 : 1;
+  const r = mulberry(live.goalAt * 31 + live.district.length);
+
+  // Everything that stands still
+  sheet(ctx, width, height, `live|${Math.floor(sec / 60)}|${sky}|${live.goalAt}`, (own) => {
+    own.setTransform(s, 0, 0, s, 0, 0);
+    own.lineCap = 'round';
+    own.lineJoin = 'round';
+    backdrop(own);
+  });
   ctx.setTransform(s, 0, 0, s, 0, 0);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  const c = (hex: string, own = 0.62) => mix(hex, '#131a38', light.dark * own);
-  const rect = (x: number, y: number, w: number, h: number, fill: string, r = 0) => {
-    ctx.fillStyle = fill;
-    ctx.beginPath();
-    ctx.roundRect(x, y, w, h, r);
-    ctx.fill();
-  };
-  const oval = (x: number, y: number, rx: number, ry: number, fill: string, turn = 0, from = 0, to = TAU) => {
-    ctx.fillStyle = fill;
-    ctx.beginPath();
-    ctx.ellipse(x, y, rx, ry, turn, from, to);
-    ctx.fill();
-  };
-  const line = (pts: readonly (readonly [number, number])[], stroke: string, w: number) => {
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = w;
-    ctx.beginPath();
-    pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-    ctx.stroke();
-  };
-  const shape = (pts: readonly (readonly [number, number])[], fill: string) => {
-    ctx.fillStyle = fill;
-    ctx.beginPath();
-    pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-    ctx.closePath();
-    ctx.fill();
-  };
+  const bare = penOn(ctx);
+  const pen = litPen(ctx, out.wash);
+  const { form, ball, limb } = formsOn(pen, side);
+  const forms = { form, ball, limb };
 
-  // Sky, hedge, ground
-  const grey = sky === 'clear' || sky === 'wind' ? 0 : 0.5;
-  const air = ctx.createLinearGradient(0, 0, 0, G);
-  air.addColorStop(0, mix(light.sky, light.dark > 0.5 ? '#1c2233' : '#a9b2bc', grey));
-  air.addColorStop(1, mix(light.low, light.dark > 0.5 ? '#2c3346' : '#d3d8dc', grey));
-  ctx.fillStyle = air;
-  ctx.fillRect(0, 0, W, H);
-  const r = mulberry(live.goalAt * 31 + live.district.length);
-  for (let x = -20; x < W + 60; x += 46) oval(x + r() * 20, G - 74 - r() * 22, 44, 40, c('#5f8a63', 0.72));
-  rect(0, G - 78, W, 90, c('#5f8a63', 0.72));
-  const snow = sky === 'snow';
-  rect(0, G - 8, W, H - G + 8, c(snow ? '#eef2f4' : '#c9b78e'));
-  rect(0, G - 8, W, 10, c(snow ? '#dbe2e8' : '#a9b98c'));
-
+  if (!night) board(m.k !== undefined ? '？' : String(m.done ? live.rounds[m.done - 1].to : 0));
   // People behind the rope. Those who are honest cover their eyes.
-  const crowd = live.night ? 0 : Math.floor(W / 74);
-  const COATS = ['#c4532d', '#46518c', '#e0b32f', '#4d8a5b', '#8a5b83', '#3f6fae'];
-  for (let i = 0; i < crowd; i++) {
-    const x = 34 + i * 74 + r() * 26;
-    const tall = 8 + r() * 26;
-    const coat = c(COATS[Math.floor(r() * COATS.length)]);
-    const y = G - 62 - tall;
-    const skin = c('#e8c3a0');
-    // Nobody stands behind the commentators.
-    if (x < 204) continue;
-    rect(x - 19, y + 14, 38, 76, coat, 14);
-    oval(x, y, 16, 17, skin);
-    oval(x, y - 6, 17, 12, c(['#2a2320', '#6b4b2f', '#8b8f98'][i % 3]), 0, Math.PI, TAU);
-    if (m.shut > 0.5 && i % 5 !== 3) {
-      line([[x - 16, y + 34], [x - 13, y + 1], [x - 2, y - 1]], coat, 9);
-      line([[x + 16, y + 34], [x + 13, y + 1], [x + 2, y - 1]], coat, 9);
-      oval(x - 5, y - 1, 7, 5, skin);
-      oval(x + 5, y - 1, 7, 5, skin);
-    } else for (const e of [-6, 6]) oval(x + e, y - 1, 2, 2.4, '#1b1b22');
-  }
-  if (crowd) {
-    line([[0, G - 26], [W, G - 26]], c('#c4261a'), 4);
-    for (let x = 24; x < W; x += 150) rect(x - 4, G - 40, 8, 44, c('#f3f4f6'), 3);
-  }
-
-  // The commentators' table on the left
-  const tx = 96;
-  const ty = G + 8;
-  const booth = (x: number, coat: string, hair: string, tie: boolean) => {
-    rect(x - 23, ty - 62, 46, 62, c(coat), 14);
-    if (tie) shape([[x - 4, ty - 58], [x + 4, ty - 58], [x + 6, ty - 26], [x, ty - 18], [x - 6, ty - 26]], c('#a3302a'));
-    oval(x, ty - 78, 19, 20, c('#e8c3a0'));
-    oval(x, ty - 85, 20, 14, c(hair), 0, Math.PI, TAU);
-    for (const e of [-6, 6]) {
-      if (m.shut > 0.5) line([[x + e - 3, ty - 78], [x + e + 3, ty - 78]], '#1b1b22', 2);
-      else oval(x + e, ty - 78, 2.2, 2.6, '#1b1b22');
+  const people = night ? 0 : Math.floor((W - 190) / 74);
+  for (let i = 0; i < people; i++) {
+    const x = 232 + i * 74 + r() * 24;
+    const child = r() < 0.26;
+    const tall = child ? -6 : 24 + r() * 22;
+    const [hair, tone] = child ? (['child', '#2c2422'] as const) : HAIRS[Math.floor(r() * HAIRS.length)];
+    const look: Look = {
+      coat: COATS[Math.floor(r() * COATS.length)], hair, tone, skin: ['#f0cba8', '#e6b78f', '#d9a57c'][i % 3],
+      ...(r() < 0.75 && { scarf: SCARVES[Math.floor(r() * SCARVES.length)] }), glasses: r() < 0.2,
+    };
+    const breath = still ? 0 : Math.sin(t * 1.5 + i * 1.9) * 0.9;
+    const honest = i % 5 !== 3;
+    const k = child ? 0.84 : 1;
+    const y = G - 66 - tall;
+    const hem = child ? 44 : 78;
+    pen.oval(x - side * 7, G + 7, 25, 4.5, 'rgba(24,18,34,0.26)');
+    for (const e of [-9, 9]) {
+      limb([[x + e * k, y + hem * k - 6], [x + e * k, G + 1]], shade(look.coat, 0.55), 10 * k);
+      form([[x + e * k - 6, G - 3], [x + e * k + 6, G - 3], [x + e * k + 8, G + 6], [x + e * k - 8, G + 6]], '#4a3a34', 2, 0);
     }
-  };
-  booth(tx - 38, live.night ? '#46518c' : '#e2622f', '#3a2620', false);
-  booth(tx + 38, live.night ? '#7d93b8' : '#5b5f6b', '#b9bcc4', true);
-  rect(tx - 82, ty - 24, 164, 12, c('#f3f4f6'), 4);
-  rect(tx - 74, ty - 14, 148, 48, c('#ffffff'), 3);
-  ctx.fillStyle = '#0f1014';
-  ctx.font = '800 26px "Zen Kaku Gothic New", "Hiragino Sans", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('実況席', tx, ty + 11);
-  line([[tx - 38, ty - 24], [tx - 30, ty - 50]], c('#3c414c'), 4);
-  oval(tx - 29, ty - 53, 6, 7, c('#3c414c'));
+    person(pen, forms, x, y + breath, k, look, m.shut > 0.5 && honest ? 'hands' : 'open', hem);
+  }
+  if (people) {
+    for (let x = 212; x < W + 150; x += 150) {
+      if (x < W) {
+        form([[x - 4, G + 6, 1], [x - 4, G - 42], [x, G - 47], [x + 4, G - 42], [x + 4, G + 6, 1]], '#f3f1ea', 3, 0);
+        if (cover) pen.oval(x, G - 46, 5, 3, '#ffffff');
+      }
+      pen.flow([[x - 150, G - 36], [x - 75, G - 25], [x, G - 36]], '#8f1f1a', 5);
+      pen.flow([[x - 150, G - 37], [x - 75, G - 26], [x, G - 37]], '#d2392c', 3);
+    }
+  }
+  table();
 
   // The tape measure along the ground: 0 at the start, a mark each 10 cm.
   const reach = Math.max(live.goalAt, ...live.rounds.map((x) => x.to), 60) + 14;
-  const x0 = live.night ? W * 0.52 : Math.min(150, W * 0.2);
-  const px = live.night ? 6 : (W - x0 - 112) / reach;
+  const x0 = night ? W * 0.56 : Math.min(150, W * 0.2);
+  const px = night ? 6 : (W - x0 - 112) / reach;
   const X = (cm: number) => x0 + cm * px;
-  const floor = G + (H - G) * 0.6;
-  if (!live.night) {
-    const tape = floor + 26;
-    rect(X(-24), tape, W, 26, c('#ffe500', 0.4));
-    ctx.font = '800 15px "Zen Kaku Gothic New", "Hiragino Sans", sans-serif';
+  if (!night) {
+    const y = floor + 26;
+    const from = Math.max(26, X(-24));
+    pen.rect(from, y + 4, W, 26, 'rgba(24,18,30,0.24)');
+    pen.rect(from, y, W, 26, '#ffe500');
+    pen.rect(from, y + 23, W, 3, '#cfae00');
     for (let cm = -20; X(cm) < W + 20; cm += 10) {
+      if (X(cm) < from + 10) continue;
       const fifty = cm % 50 === 0;
-      line([[X(cm), tape], [X(cm), tape + (fifty ? 12 : 7)]], '#17160a', 2);
+      pen.line([[X(cm), y + 1], [X(cm), y + (fifty ? 11 : 7)]], '#17160a', 2);
       if (fifty) {
-        ctx.fillStyle = '#17160a';
-        ctx.fillText(String(cm), X(cm) + (cm ? 0 : 0), tape + 19);
+        ctx.textBaseline = 'middle';
+        pen.text(String(cm), X(cm), y + 18, 14, '#17160a');
       }
     }
-    drawGoal(live.goal, X(live.goalAt), floor);
+    // Its case
+    form([[from - 24, y + 28, 1], [from - 25, y - 4], [from - 12, y - 13], [from + 6, y - 9], [from + 12, y + 28, 1]], '#3a3e4b', 5, 1.6);
+    ball(from - 7, y + 9, 9, 9, '#c4402f');
+    goalAt(live.goal, X(live.goalAt), floor);
   }
 
   // Him
   const before = m.done ? live.rounds[m.done - 1] : START;
   const next = live.rounds[m.done];
-  const size = Math.min(1.35, H / 470);
   if (m.k !== undefined && next && peek) {
-    if (live.night) atWork(X(before.to), floor);
+    if (night) atWork(X(before.to), floor);
     else running(X(lerp(before.to, next.to, ease(clamp01((m.k - 0.12) / 0.7)))), floor, next.to < before.to ? -1 : next.face);
   } else {
-    const seen = m.k !== undefined && m.k > 0.5 && next ? next : before;
+    const shown = m.k !== undefined && m.k > 0.5 && next ? next : before;
     const last = live.rounds[m.done - 1];
     // Where he got to, dust still hangs in the air.
     const since = last ? sinceOpen(slot, sec - slot.start) : 9;
-    if (last && Math.abs(last.cm) > 10 && !live.night && since < 1.6) {
-      ctx.globalAlpha = 0.5 * (1 - since / 1.6);
-      for (let i = 0; i < 7; i++) oval(X(lerp(last.to - last.cm, last.to, i / 7)) - 20, floor - 8 - since * 14, 12 + since * 16, 8 + since * 9, c('#efe3c6'));
+    if (last && Math.abs(last.cm) > 10 && !night && since < 1.6) {
+      ctx.globalAlpha = 0.55 * (1 - since / 1.6);
+      for (let i = 0; i < 9; i++) pen.oval(X(lerp(last.to - last.cm, last.to, i / 9)) - 20, floor - 8 - since * 14 - (i % 3) * 5, 12 + since * 18, 8 + since * 11, cover > 0.7 ? '#ffffff' : '#eadbb8');
       ctx.globalAlpha = 1;
     }
-    tortoise(X(seen.to), floor, seen.face, m.done === 0 && live.night ? 'asleep' : seen.pose);
+    tortoise(X(shown.to), floor, shown.face, m.done === 0 && night ? 'asleep' : shown.pose);
   }
 
-  // The board: what the tape says now
-  if (!live.night) {
-    const cm = m.k !== undefined ? undefined : before.to;
-    rect(W - 190, 22, 168, 76, '#0f1014', 16);
-    ctx.fillStyle = '#ffe500';
-    ctx.font = '800 38px "Zen Kaku Gothic New", "Hiragino Sans", sans-serif';
-    ctx.fillText(cm === undefined ? '？' : String(cm), W - 124, 62);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '800 20px "Zen Kaku Gothic New", "Hiragino Sans", sans-serif';
-    ctx.fillText('cm', W - 58, 66);
-  }
-
-  if (snow || sky === 'rain') {
-    ctx.globalAlpha = snow ? 0.9 : 0.45;
-    for (let i = 0; i < 60; i++) {
-      const y = (i * 71 + t * (snow ? 34 + (i % 5) * 7 : 620)) % (H + 20) - 10;
-      const x = (i * 131.7 + (snow ? Math.sin(t * 0.7 + i) * 18 : 0)) % W;
-      if (snow) oval(x, y, 2 + (i % 3), 2 + (i % 3), '#ffffff');
-      else line([[x, y], [x - 4, y + 18]], '#e6f0f8', 2);
-    }
-    ctx.globalAlpha = 1;
-  }
-
+  weather();
   if (m.shut && !still) lids();
+
+  function backdrop(own: CanvasRenderingContext2D) {
+    const p = litPen(own, out.wash);
+    const plain = penOn(own);
+    const f = formsOn(p, side);
+    const rnd = mulberry(live.goalAt * 7 + 3);
+    const air = own.createLinearGradient(0, 0, 0, G - 60);
+    air.addColorStop(0, out.top);
+    air.addColorStop(1, out.low);
+    own.fillStyle = air;
+    own.fillRect(0, 0, W, G);
+    plain.glow(side < 0 ? W * 0.16 : W * 0.86, G * 0.34, 330, night ? '176,192,255' : '255,240,196', out.grey ? 0.2 : 0.6);
+    if (night && !out.grey) for (let i = 0; i < 90; i++) plain.oval(rnd() * W, rnd() * (G - 190), 0.7 + rnd() * 1.3, 0.7 + rnd() * 1.3, `rgba(255,255,255,${(0.3 + rnd() * 0.6).toFixed(2)})`);
+    // The town on its hill, a different part of it at every place
+    const zoom = Math.max(0.92, W / 1500);
+    own.save();
+    own.translate(-(1600 * zoom - W) * rnd(), G - 56 - 640 * zoom);
+    own.scale(zoom, zoom);
+    own.beginPath();
+    own.rect(0, -900, 1600, 1560);
+    own.clip();
+    paintHouses(townPen(own, out.wash, out.low), out.scene);
+    own.restore();
+    const haze = own.createLinearGradient(0, G - 330, 0, G - 40);
+    const [hr, hg, hb] = (out.low.match(/\d+/g) ?? ['0', '0', '0']).map(Number);
+    haze.addColorStop(0, `rgba(${hr},${hg},${hb},0.16)`);
+    haze.addColorStop(1, `rgba(${hr},${hg},${hb},0.6)`);
+    own.fillStyle = haze;
+    own.fillRect(0, 0, W, G);
+    // The hedge: lumps of leaves, the nearer the lighter
+    for (const [base, high, tone] of [[G - 52, 30, '#3f6350'], [G - 34, 28, '#53795a']] as const)
+      for (let x = -30; x < W + 40; x += 34 + rnd() * 16) {
+        const w = 30 + rnd() * 14;
+        const y = base - high * (0.5 + rnd() * 0.5);
+        f.form([[x - w, G, 1], [x - w * 0.96, y + 8], [x - w * 0.4, y - 9], [x + w * 0.3, y - 12], [x + w * 0.95, y + 6], [x + w, G, 1]], tone, 8, 0);
+        for (let i = 0; i < 9; i++) p.oval(x + (rnd() - 0.5) * w * 1.5, y + rnd() * 34, 3.6, 2, rnd() < 0.5 ? lit(tone, 0.16) : shade(tone, 0.14), rnd() * 3);
+        if (cover) for (const [dx, dy, q] of [[-0.42, -2, 0.5], [0.3, -7, 0.56], [0.02, -8, 0.5]] as const) {
+          p.oval(x + dx * w, y + dy + 3, q * w, 6 + cover * 5, '#ccd8e6');
+          p.oval(x + dx * w + side * 2, y + dy, q * w, 5 + cover * 5, '#ffffff');
+        }
+      }
+    // The ground: a trodden path, or snow
+    const white = cover > 0.7;
+    const earth = white ? '#eef3f8' : '#cbb68c';
+    p.rect(0, G - 10, W, H - G + 10, earth);
+    p.rect(0, G - 10, W, 13, white ? '#cfdae6' : '#93a06c');
+    for (let x = 0; x < W; x += 7) p.line([[x, G + 4], [x + (rnd() - 0.5) * 6, G - 4 - rnd() * 9]], white ? '#ffffff' : ['#8b9a63', '#a5ad76', '#7a8a58'][Math.floor(rnd() * 3)], 2.6);
+    for (let i = 0; i < 26; i++) {
+      const k = rnd();
+      const y = lerp(G + 14, H, k);
+      p.oval(rnd() * W, y, 60 + rnd() * 130, 3 + k * 8, white ? (i % 2 ? '#f9fbfd' : '#dde6ef') : i % 2 ? '#d6c39b' : '#bda77c');
+    }
+    for (let i = 0; i < 70; i++) {
+      const k = rnd();
+      const [x, y, q] = [rnd() * W, lerp(G + 10, H, k * k), 1.4 + k * 3.4];
+      if (white) p.oval(x, y, q * 1.6, q * 0.5, '#c9d6e3');
+      else {
+        p.oval(x - side * q * 0.5, y + q * 0.5, q * 1.5, q * 0.7, shade(earth, 0.24));
+        p.oval(x, y, q * 1.3, q * 0.9, ['#a8967a', '#e4d8bd', '#978a78'][i % 3]);
+      }
+    }
+    if (cover && !white) for (let i = 0; i < 7; i++) f.form([[i * W / 6 - 60, G + 4], [i * W / 6 - 20, G - 5 - rnd() * 4], [i * W / 6 + 50, G - 2], [i * W / 6 + 80, G + 6], [i * W / 6, G + 11 + rnd() * 6]], '#ffffff', 2, 0);
+    const near = own.createLinearGradient(0, G, 0, H);
+    near.addColorStop(0, 'rgba(28,20,46,0)');
+    near.addColorStop(1, 'rgba(28,20,46,0.2)');
+    own.fillStyle = near;
+    own.fillRect(0, G, W, H - G);
+    if (dark > 0.3) {
+      // One street lamp stands by the table
+      p.rect(188, G - 250, 6, 262, '#343a48', 2);
+      p.line([[190, G - 246], [150, G - 262]], '#343a48', 5);
+      p.poly([[134, G - 258], [166, G - 258], [158, G - 272], [142, G - 272]], '#343a48');
+      plain.oval(150, G - 257, 13, 5, '#fff0c2');
+      plain.glow(150, G - 250, 220, '255,214,138', 0.55 * dark);
+      own.save();
+      own.translate(150, G + 30);
+      own.scale(1, 0.26);
+      plain.glow(0, 0, 300, '255,214,138', 0.6 * dark);
+      own.restore();
+    }
+  }
+
+  /** The commentators' table on the left, under its cloth. */
+  function table() {
+    // By night it stands under the street lamp.
+    const pen = litPen(ctx, mix(out.wash, '#ffe3b4', 0.55 * dark));
+    const forms = formsOn(pen, dark > 0.3 ? 1 : side);
+    const { form, ball } = forms;
+    const tx = 98;
+    const ty = G + 8;
+    const saying = (id: string) => !still && slot.lines.some((l) => l.voice === id && sec - slot.start >= l.at && sec - slot.start < l.at + l.len);
+    const mouth = (on: boolean) => (on ? Math.max(0, Math.sin(t * 15)) : 0);
+    const eyes = m.shut > 0.5 ? 'shut' : 'open';
+    person(pen, forms, tx - 40, ty - 82, 1.12, night ? { coat: '#5c74a8', hair: 'nightcap', tone: '#5c74a8', headset: true } : { coat: '#e2622f', hair: 'short', tone: '#3a2620', headset: true, collar: '#f7f2e6' }, eyes, 70, mouth(saying(night ? 'ancw' : 'anc')));
+    person(pen, forms, tx + 40, ty - 84, 1.12, night ? { coat: '#8f86a8', hair: 'nightcap', tone: '#6f8f7a', glasses: true } : { coat: '#5b5f6b', hair: 'short', tone: '#b9bcc4', glasses: true, collar: '#ffffff', tie: '#a3302a' }, eyes, 70, mouth(saying('akashi')));
+    pen.oval(tx, ty + 42, 96, 9, 'rgba(24,18,34,0.28)');
+    form([[tx - 80, ty - 14, 1], [tx - 84, ty + 40, 1], [tx - 42, ty + 36], [tx, ty + 41], [tx + 42, ty + 36], [tx + 84, ty + 40, 1], [tx + 80, ty - 14, 1]], '#c93a2c', 6, 0);
+    for (const x of [-58, -20, 22, 60]) pen.line([[tx + x, ty - 6], [tx + x * 1.05, ty + 36]], '#a92c22', 2.4);
+    form([[tx - 88, ty - 24, 1], [tx + 88, ty - 24, 1], [tx + 90, ty - 12, 1], [tx - 90, ty - 12, 1]], '#e9dcc0', 3, 1.4);
+    pen.rect(tx - 50, ty - 5, 100, 33, '#fffaf0', 2);
+    ctx.textBaseline = 'middle';
+    pen.text('実況席', tx, ty + 12, 25, '#17161a');
+    // Two microphones, and tea
+    for (const x of [-40, 38]) {
+      pen.line([[tx + x + 20, ty - 24], [tx + x + 10, ty - 46]], '#2b2d36', 3);
+      ball(tx + x + 8, ty - 50, 6, 7.5, '#4a4e5c');
+      pen.oval(tx + x + 20, ty - 24, 8, 2.6, '#2b2d36');
+    }
+    form([[tx - 9, ty - 40, 1], [tx + 5, ty - 40, 1], [tx + 4, ty - 25], [tx - 8, ty - 25]], '#6f9a8a', 3, 1);
+    if (!still) for (let i = 0; i < 3; i++) {
+      const k = (t * 0.4 + i / 3) % 1;
+      pen.oval(tx - 2 + Math.sin(t * 1.4 + i * 2) * 3, ty - 44 - k * 22, 3 + k * 4, 4 + k * 4, `rgba(255,255,255,${(0.3 * (1 - k)).toFixed(3)})`);
+    }
+  }
+
+  /** The board: what the tape says now, in chalk. */
+  function board(words: string) {
+    const [bx, by] = [W - 196, Math.max(22, G - 330)];
+    pen.rect(bx + 80, by + 60, 9, G - by - 62 - 56, '#7a5638');
+    form([[bx - 4, by - 4, 1], [bx + 176, by - 4, 1], [bx + 176, by + 82, 1], [bx - 4, by + 82, 1]], '#9a6d45', 5, 2);
+    pen.rect(bx + 6, by + 6, 160, 66, '#22392f', 2);
+    pen.oval(bx + 110, by + 50, 44, 12, 'rgba(255,255,255,0.05)', -0.2);
+    ctx.textBaseline = 'middle';
+    bare.text(words, bx + 68, by + 41, 44, '#ffe95a');
+    bare.text('cm', bx + 134, by + 47, 21, '#f3f0e4');
+    if (cover) form([[bx - 6, by - 2], [bx + 30, by - 9], [bx + 90, by - 7], [bx + 150, by - 10], [bx + 178, by - 2], [bx + 120, by + 2], [bx + 50, by + 1]], '#ffffff', 2, 0);
+  }
+
+  function weather() {
+    if (sky !== 'snow' && sky !== 'rain') return;
+    const snow = sky === 'snow';
+    for (let i = 0; i < (snow ? 90 : 70); i++) {
+      const near = i % 9 === 0 ? 2.2 : 1;
+      const y = (i * 71 + t * (snow ? (34 + (i % 5) * 7) * near : 640)) % (H + 20) - 10;
+      const x = (i * 131.7 + (snow ? Math.sin(t * 0.7 + i) * 18 : 0) + W) % W;
+      if (snow) bare.oval(x, y, (1.6 + (i % 3) * 0.8) * near, (1.6 + (i % 3) * 0.8) * near, `rgba(255,255,255,${near > 1 ? 0.4 : 0.92})`);
+      else bare.line([[x, y], [x - 4, y + 20]], 'rgba(230,240,248,0.42)', 1.8);
+    }
+  }
 
   /** The inside of the eyelids. Peeking leaves a slit where he is. */
   function lids() {
@@ -218,152 +309,213 @@ export function drawLive(ctx: CanvasRenderingContext2D, width: number, height: n
     const curve = lerp(0, 34, m.shut);
     for (const up of [true, false]) {
       const edge = up ? Math.max(-curve, mid - gap) : Math.min(H + curve, mid + gap * 0.9);
-      ctx.fillStyle = up ? '#2b1512' : '#231010';
+      const skin = ctx.createLinearGradient(0, up ? 0 : H, 0, edge);
+      skin.addColorStop(0, '#1c0b0c');
+      skin.addColorStop(1, night ? '#2a1416' : '#5a221b');
+      ctx.fillStyle = skin;
       ctx.beginPath();
       ctx.moveTo(-10, up ? -10 : H + 10);
       ctx.lineTo(-10, edge);
       ctx.quadraticCurveTo(W / 2, edge + (up ? -curve : curve) * (peek ? 0.6 : -0.6), W + 10, edge);
       ctx.lineTo(W + 10, up ? -10 : H + 10);
       ctx.fill();
-      if (peek) for (let x = 12; x < W; x += 26) line([[x, edge + (up ? -4 : 4)], [x + (x - W / 2) * 0.03, edge + (up ? 14 : -10)]], '#140a0a', 3);
+      if (!peek) continue;
+      // Lashes, following the lid
+      for (let x = 14; x < W; x += up ? 19 : 30) {
+        const k = x / W;
+        const y = edge + (up ? -curve : curve) * 0.6 * 2 * k * (1 - k);
+        const lean = (k - 0.5) * 26;
+        const len = (up ? 30 : -15) + Math.sin(x) * 4;
+        bare.poly([[x - 2.6, y - (up ? 3 : -3)], [x + 2.6, y - (up ? 3 : -3)], [x + lean * 0.8, y + len * 0.7], [x + lean, y + len]], '#140809');
+      }
     }
     if (peek) return;
     // What floats there when you shut your eyes by day.
-    for (let i = 0; i < 5; i++) {
-      ctx.globalAlpha = 0.1 * m.shut * (1 - light.dark * 0.6);
-      oval(W * (0.2 + 0.15 * i) + Math.sin(t * 0.9 + i * 2) * 26, H * (0.35 + 0.08 * ((i * 2) % 5)) + Math.cos(t * 0.7 + i) * 18, 46 + i * 9, 30 + i * 6, '#e2703a');
-    }
-    ctx.globalAlpha = 1;
+    const warm = 0.42 * m.shut * (1 - dark * 0.75);
+    for (let i = 0; i < 6; i++)
+      bare.glow(W * (0.14 + 0.15 * i) + Math.sin(t * 0.9 + i * 2) * 30, H * (0.3 + 0.09 * ((i * 2) % 5)) + Math.cos(t * 0.7 + i) * 20, 90 + i * 17, i % 2 ? '226,112,58' : '240,170,90', warm);
   }
 
-  function shell(x: number, y: number, k: number) {
-    oval(x, y, 62 * k, 50 * k, c('#5d6b3a'), 0, Math.PI, TAU);
-    rect(x - 64 * k, y - 5 * k, 128 * k, 12 * k, c('#7d8a4c'), 6 * k);
-    for (const [dx, dy] of [[-32, -18], [0, -28], [32, -18]] as const)
-      shape(Array.from({ length: 6 }, (_, i) => [x + (dx + Math.cos((i / 6) * TAU) * 14) * k, y + (dy + Math.sin((i / 6) * TAU) * 12) * k] as const), c('#76864a'));
+  function shell(k: number) {
+    const dome: Dot[] = [[-66, 2, 1], [-61, -20], [-42, -43], [0, -55], [42, -44], [62, -21], [68, 2, 1]];
+    pen.at(0, 0, 0, () => {
+      form(dome, '#66753c', 10, 0);
+      pen.within(dome, () => {
+        const plate = (x: number, y: number, w: number, h: number, lean: number) => {
+          const at = (q: number): Dot[] => [[-0.52, -1], [0.52, -1], [1, 0], [0.56, 1], [-0.56, 1], [-1, 0]].map(([a, b]) => [x + (a * w + b * lean) * q, y + b * h * q, 1] as const);
+          pen.poly(at(1), '#8d9a55');
+          pen.poly(at(0.7), '#a3ab68');
+          pen.poly(at(0.36), '#6f7338');
+        };
+        plate(-27, -46, 13, 8, -4);
+        plate(0, -51, 14, 8, 0);
+        plate(27, -46, 13, 8, 4);
+        plate(-47, -23, 12, 12, -6);
+        plate(-17, -26, 15, 14, -2);
+        plate(16, -26, 15, 14, 2);
+        plate(47, -23, 12, 12, 6);
+        // Shade gathers on the side away from the light and under the dome
+        const g = ctx.createLinearGradient(side * 70, -50, -side * 60, 6);
+        g.addColorStop(0, 'rgba(255,240,190,0.24)');
+        g.addColorStop(0.45, 'rgba(255,240,190,0)');
+        g.addColorStop(1, 'rgba(24,20,40,0.42)');
+        ctx.fillStyle = g;
+        ctx.fillRect(-70, -60, 140, 66);
+      });
+      // The rim, plate by plate
+      form([[-68, -3], [0, -8], [70, -3], [71, 6], [0, 9], [-69, 6]], '#8f8246', 3, 1.4);
+      for (let i = -4; i <= 4; i++) pen.line([[i * 14.6, -6], [i * 15, 7]], '#6b6234', 1.8);
+      if (sky === 'snow') form([[-34, -44], [-14, -56], [14, -58], [38, -45], [20, -46], [0, -49], [-18, -46]], '#ffffff', 3, 0);
+    }, k);
   }
   function head(x: number, y: number, k: number, eyes: 'side' | 'front' | 'shut') {
-    oval(x, y, 19 * k, 15 * k, c('#9aab66'));
-    if (eyes === 'front') for (const e of [-7, 7]) oval(x + e * k, y - 3 * k, 3 * k, 3.6 * k, '#14160c');
-    else if (eyes === 'side') oval(x + 7 * k, y - 4 * k, 2.8 * k, 3.4 * k, '#14160c');
-    else line([[x + 3 * k, y - 3 * k], [x + 11 * k, y - 3 * k]], '#14160c', 2.4 * k);
-    line(eyes === 'front' ? [[x - 5 * k, y + 6 * k], [x + 5 * k, y + 6 * k]] : [[x + 7 * k, y + 6 * k], [x + 16 * k, y + 5 * k]], '#4c5730', 2 * k);
+    pen.at(x, y, 0, () => {
+      form(eyes === 'front' ? [[-19, 0], [-13, -14], [0, -17], [13, -14], [19, 0], [11, 12], [-11, 12]] : [[-19, 1], [-14, -13], [2, -17], [16, -11], [22, -1], [18, 9], [4, 13], [-13, 11]], SKIN, 5, 1.6);
+      for (const [dx, dy] of [[-10, -6], [-5, -11], [-12, 3], [-4, -3]] as const) pen.oval(dx, dy, 2.2, 1.6, '#7f8d50');
+      if (eyes === 'front') for (const e of [-8, 8]) eye(e, -3);
+      else if (eyes === 'side') eye(8, -5);
+      else pen.flow([[3, -4], [8, -2], [13, -5]], '#2a2c18', 2.4);
+      pen.flow(eyes === 'front' ? [[-8, 6], [0, 7.6], [8, 6]] : [[5, 7], [13, 5.4], [21, 2]], '#4f5a30', 2);
+      pen.oval(eyes === 'front' ? -2.4 : 19, eyes === 'front' ? 1 : -3, 1, 1, '#4f5a30');
+    }, k);
+    function eye(ex: number, ey: number) {
+      pen.oval(ex, ey, 5, 5.2, '#c9c98e');
+      pen.oval(ex + 0.6, ey, 3.6, 4.2, '#15160c');
+      bare.oval(ex + 1.6, ey - 1.6, 1.2, 1.2, '#ffffff');
+      pen.flow([[ex - 5, ey - 3], [ex, ey - 6], [ex + 5, ey - 4]], '#6f7c44', 2.2);
+    }
+  }
+  /** A thick leg with its nails. */
+  function leg(x: number, lift: number) {
+    form([[x - 13, -26], [x - 12, -6 - lift], [x - 15, 1 - lift], [x + 13, 1 - lift], [x + 11, -8 - lift], [x + 13, -26]], SKIN, 5, 0);
+    for (const n of [-8, 0, 8]) pen.oval(x + n, -0.6 - lift, 3, 2.2, '#e3dcb4');
+    for (const [dx, dy] of [[-5, -14], [4, -18], [5, -9]] as const) pen.oval(x + dx, dy - lift, 2.6, 1.8, '#7f8d50');
   }
   function tortoise(x: number, y: number, face: 1 | -1, pose: Pose) {
     const k = size;
+    pen.oval(x - side * 10 * k, y + 5 * k, 86 * k, 10 * k, 'rgba(20,14,34,0.32)');
     ctx.save();
     ctx.translate(x, y);
-    oval(0, 4 * k, 74 * k, 9 * k, 'rgba(20,16,10,0.22)');
-    ctx.scale(face, 1);
-    const kick = pose === 'dream' ? Math.sin(t * 7) * 8 : 0;
-    const low = live.night ? 8 : 0;
-    const leg = c('#8a9a5b');
-    if (pose !== 'shell') for (const [lx, d] of [[-40, kick], [36, -kick]] as const) rect((lx - 11 + d) * k, (-20 + low) * k, 24 * k, (24 - low) * k, leg, 9 * k);
+    ctx.scale(face * k, k);
+    const kick = pose === 'dream' && !still ? Math.sin(t * 7) * 7 : 0;
+    const low = night ? 9 : 0;
     if (pose !== 'shell') {
-      const out = pose === 'asleep' || pose === 'cat' || pose === 'leaf' ? 60 : pose === 'neck' ? 84 : 78;
-      const hy = live.night ? (pose === 'neck' ? -22 : -4) : -36;
-      line([[50 * k, -16 * k], [out * k, hy * k]], leg, 17 * k);
-      head((out + 5) * k, hy * k, k, live.night && pose !== 'neck' ? 'shut' : pose === 'look' ? 'front' : 'side');
-      if (pose === 'eat') oval((out + 28) * k, (hy + 6 + Math.sin(t * 6) * 1.5) * k, 15 * k, 7 * k, c('#6fae4e'), -0.4);
-    } else oval(56 * k, -12 * k, 9 * k, 9 * k, '#1d2110');
-    ctx.translate(0, live.night && !still ? Math.sin(t * 1.4) * 0.8 : 0);
-    shell(0, (-12 + low) * k, k);
+      form([[-60, -10 + low], [-76, -4 + low], [-84, 1 + low * 0.2], [-66, 0 + low * 0.3]], SKIN, 2, 0);
+      leg(-42 + kick, Math.max(0, kick) * 0.5);
+      leg(38 - kick, Math.max(0, -kick) * 0.5);
+      const reach = pose === 'asleep' || pose === 'cat' || pose === 'leaf' || pose === 'dream' ? 66 : pose === 'neck' ? 88 : 82;
+      const hy = night ? (pose === 'neck' ? -24 : -7) : -38;
+      limb([[46, -16 + low], [62, -18 + low * 0.7], [reach, hy + 3]], SKIN, 19);
+      for (const q of [0.3, 0.6]) pen.line([[lerp(52, reach, q) - 3, lerp(-14, hy, q) - 6], [lerp(52, reach, q) + 2, lerp(-14, hy, q) + 5]], '#7f8d50', 1.8);
+      head(reach + 6, hy, 1, night && pose !== 'neck' ? 'shut' : pose === 'look' ? 'front' : 'side');
+      if (pose === 'eat') form([[reach + 22, hy + 8], [reach + 32, hy - 7 + Math.sin(t * 6) * 1.5], [reach + 52, hy - 4], [reach + 50, hy + 9], [reach + 34, hy + 14]], '#7dbb58', 4, 1.4);
+    } else pen.oval(57, -12, 11, 11, '#1d2110');
+    ctx.translate(0, -12 + low + (night && !still ? Math.sin(t * 1.4) * 0.9 : 0));
+    shell(1);
     if (pose === 'cat') {
-      const fur = c('#c98b4a');
-      oval(-4 * k, -64 * k, 34 * k, 15 * k, fur);
-      oval(26 * k, -70 * k, 13 * k, 12 * k, fur);
-      shape([[16 * k, -76 * k], [18 * k, -90 * k], [26 * k, -80 * k]], fur);
-      shape([[27 * k, -80 * k], [35 * k, -89 * k], [37 * k, -75 * k]], fur);
-      line([[-34 * k, -62 * k], [-50 * k, -48 * k], [-44 * k, (-36 + Math.sin(t) * 3) * k]], fur, 7 * k);
+      const fur = '#c98b4a';
+      pen.flow([[-34, -52], [-54, -40], [-52, -24 + (still ? 0 : Math.sin(t) * 3)]], fur, 8);
+      form([[-42, -46], [-30, -66], [-2, -73], [22, -66], [28, -50], [0, -47]], fur, 7, 1.6);
+      for (const sx of [-22, -10, 2]) pen.flow([[sx, -70], [sx - 3, -62], [sx - 1, -55]], '#a56a30', 3.4);
+      form([[14, -54], [15, -75, 1], [21, -70], [30, -70], [36, -76, 1], [38, -55], [26, -48]], fur, 4, 1.4);
+      for (const e of [22, 31]) pen.flow([[e - 3, -60], [e, -58.6], [e + 3, -60]], '#3a2414', 1.6);
+      pen.oval(27, -56, 1.8, 1.3, '#d9786a');
     }
-    if (pose === 'leaf') oval(4 * k, -60 * k, 15 * k, 7 * k, c('#c4632d', 0.4), -0.3);
+    if (pose === 'leaf') {
+      form([[-14, -54], [2, -66], [22, -58], [8, -50]], '#c4632d', 3, 1);
+      pen.flow([[-14, -54], [4, -57], [24, -59]], '#8f4119', 1.4);
+    }
     ctx.restore();
   }
   /** On two legs, at full speed, with his case. Nobody has ever been believed about this. */
   function running(x: number, y: number, face: 1 | -1) {
-    const k = size * 0.94;
     const p = t * 24;
+    pen.oval(x - side * 6, y + 4, 52 * size, 7 * size, 'rgba(20,14,34,0.3)');
     ctx.save();
     ctx.translate(x, y - Math.abs(Math.sin(p)) * 7);
-    ctx.scale(face, 1);
-    const limb = c('#8a9a5b');
-    for (const d of [0, Math.PI]) {
+    ctx.scale(face * size * 0.94, size * 0.94);
+    for (const d of [Math.PI, 0]) {
       const a = Math.sin(p + d);
-      line([[-4 * k, -26 * k], [(a * 24 - 4) * k, -10 * k], [(a * 34 - 10) * k, (a > 0 ? 0 : -14) * k]], limb, 13 * k);
+      limb([[-4, -28], [a * 24 - 4, -11], [a * 34 - 10, a > 0 ? -2 : -15]], SKIN, 15);
+      pen.oval(a * 34 - 2, a > 0 ? 1 : -12, 9, 4.6, SKIN);
     }
-    line([[6 * k, -66 * k], [(24 + Math.sin(p) * 14) * k, -52 * k], [(34 + Math.sin(p) * 18) * k, -62 * k]], limb, 11 * k);
-    ctx.save();
-    ctx.translate(-4 * k, -58 * k);
-    ctx.rotate(-1.18);
-    shell(0, 0, k * 0.78);
+    limb([[6, -66], [24 + Math.sin(p) * 14, -52], [34 + Math.sin(p) * 18, -62]], SKIN, 12);
+    pen.at(-4, -58, -1.18, () => shell(0.78));
+    limb([[6, -88], [14, -102], [24, -112]], SKIN, 17);
+    head(29, -114, 1, 'side');
+    const hx = -30 - Math.sin(p) * 10;
+    limb([[-6, -72], [hx - 4, -62], [hx, -50]], SKIN, 12);
+    form([[hx - 22, -48, 1], [hx + 22, -48, 1], [hx + 22, -19, 1], [hx - 22, -19, 1]], '#6b4229', 5, 1.6);
+    pen.rect(hx - 22, -38, 44, 2.4, '#4d2d1a');
+    pen.rect(hx - 4, -41, 8, 8, '#d9b34c', 1.5);
+    pen.flow([[hx - 7, -48], [hx - 6, -56], [hx + 6, -56], [hx + 7, -48]], '#4d2d1a', 3.4);
     ctx.restore();
-    line([[8 * k, -92 * k], [22 * k, -110 * k]], limb, 15 * k);
-    head(29 * k, -114 * k, k, 'side');
-    const hx = (-30 - Math.sin(p) * 10) * k;
-    line([[-6 * k, -72 * k], [hx, -50 * k]], limb, 11 * k);
-    rect(hx - 20 * k, -48 * k, 40 * k, 27 * k, c('#5b3a24'), 4 * k);
-    line([[hx - 7 * k, -49 * k], [hx - 7 * k, -55 * k], [hx + 7 * k, -55 * k], [hx + 7 * k, -49 * k]], c('#5b3a24'), 3 * k);
-    ctx.restore();
-    ctx.globalAlpha = 0.6;
-    for (let i = 1; i < 5; i++) oval(x - face * (34 + i * 22), y - 5 - ((t * 60 + i * 9) % 14), 13 - i * 2, 9 - i, c('#efe3c6'));
+    ctx.globalAlpha = 0.66;
+    for (let i = 1; i < 6; i++) pen.oval(x - face * (34 + i * 22), y - 5 - ((t * 60 + i * 9) % 14), 15 - i * 2, 11 - i * 1.4, cover > 0.7 ? '#ffffff' : '#eadbb8');
     ctx.globalAlpha = 1;
   }
   /** What he does at night instead of sleeping: the papers. */
   function atWork(x: number, y: number) {
     const k = size;
-    const glow = ctx.createRadialGradient(x + 74 * k, y - 70 * k, 6, x + 74 * k, y - 60 * k, 170 * k);
-    glow.addColorStop(0, 'rgba(255,222,130,0.75)');
-    glow.addColorStop(1, 'rgba(255,222,130,0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(x - 160 * k, y - 250 * k, 420 * k, 300 * k);
+    pen.oval(x + 40 * k, y + 4 * k, 150 * k, 11 * k, 'rgba(10,8,26,0.4)');
+    // His lamp has a light of its own
+    const own = litPen(ctx, 'rgb(255,238,204)');
+    const f = formsOn(own, 1);
+    bare.glow(x + 74 * k, y - 62 * k, 230 * k, '255,214,128', 0.85);
     ctx.save();
     ctx.translate(x, y);
-    line([[0, -14 * k], [24 * k, -4 * k]], '#8a9a5b', 15 * k);
-    ctx.save();
-    ctx.translate(-8 * k, -44 * k);
-    ctx.rotate(-1.3);
-    shell(0, 0, k * 0.8);
-    ctx.restore();
-    line([[6 * k, -80 * k], [18 * k, -94 * k]], '#8a9a5b', 15 * k);
-    head(25 * k, -98 * k, k, 'side');
+    ctx.scale(k, k);
+    f.limb([[0, -16], [14, -10], [26, -5]], SKIN, 16);
+    own.at(-8, -44, -1.3, () => {
+      const dome: Dot[] = [[-52, 2, 1], [-48, -18], [-32, -36], [0, -44], [32, -36], [49, -18], [53, 2, 1]];
+      f.form(dome, '#5d6b38', 9, 2);
+      for (const px of [-30, 0, 30]) for (const [q, tone] of [[1, '#8d9a55'], [0.6, '#a3ab68'], [0.3, '#6f7338']] as const) own.poly([[-12, 0], [-6, -11], [6, -11], [12, 0], [6, 11], [-6, 11]].map(([a, b]) => [px + a * q, -21 + b * q, 1] as const), tone);
+      own.rect(-54, -3, 108, 9, '#8f8246', 4);
+    });
+    f.limb([[4, -78], [10, -88], [20, -95]], SKIN, 17);
+    f.form([[6, -97], [11, -111], [26, -115], [41, -108], [46, -98], [40, -89], [16, -86]], SKIN, 5, 1.6);
+    own.oval(33, -101, 2.8, 3.4, '#15160c');
+    own.flow([[34, -91], [40, -92.6], [45, -95]], '#4f5a30', 2);
     // Reading glasses, low table, a pile that does not get smaller
-    ctx.strokeStyle = '#1b1b22';
-    ctx.lineWidth = 2.4 * k;
-    ctx.beginPath();
-    ctx.arc(32 * k, -101 * k, 6.5 * k, 0, TAU);
-    ctx.stroke();
-    rect(38 * k, -34 * k, 124 * k, 8 * k, '#8a5b34', 2);
-    for (const lx of [46, 148]) rect(lx * k, -28 * k, 7 * k, 28 * k, '#6f4727');
-    for (let i = 0; i < 9; i++) rect((112 + (i % 2) * 3) * k, (-40 - i * 5) * k, 40 * k, 4 * k, i % 2 ? '#f4efe2' : '#ffffff');
-    rect(50 * k, -38 * k, 40 * k, 4 * k, '#ffffff');
-    const w = Math.sin(t * 13) * 5;
-    line([[2 * k, -62 * k], [36 * k, -52 * k], [(66 + w) * k, -43 * k]], '#8a9a5b', 11 * k);
-    line([[(66 + w) * k, -40 * k], [(74 + w) * k, -60 * k]], '#c4261a', 3.4 * k);
-    line([[98 * k, -34 * k], [98 * k, -72 * k], [82 * k, -84 * k]], '#3c414c', 4 * k);
-    shape([[64 * k, -78 * k], [92 * k, -92 * k], [94 * k, -72 * k]], '#ffe500');
+    own.arc(33, -101, 7, 0, TAU, '#1b1b22', 2.4);
+    own.line([[26, -102], [12, -104]], '#1b1b22', 2);
+    f.form([[36, -35, 1], [166, -35, 1], [166, -25, 1], [36, -25, 1]], '#9a6a40', 3, 2);
+    for (const lx of [44, 150]) own.rect(lx, -25, 8, 26, '#6f4727');
+    for (let i = 0; i < 11; i++) own.poly([[110 + (i % 3) * 3, -36 - i * 5], [154 + (i % 2) * 4, -36 - i * 5], [153 + (i % 2) * 4, -40.4 - i * 5], [109 + (i % 3) * 3, -40.4 - i * 5]], i % 4 === 1 ? '#cfe0ea' : i % 2 ? '#efe7d2' : '#fffdf6');
+    own.poly([[50, -36], [92, -36], [89, -40], [54, -40]], '#fffdf6');
+    const w = still ? 0 : Math.sin(t * 13) * 5;
+    f.limb([[2, -62], [34, -54], [66 + w, -44]], SKIN, 12);
+    own.line([[66 + w, -40], [74 + w, -60]], '#c4261a', 3.4);
+    own.flow([[100, -36], [106, -66], [84, -84]], '#3c414c', 4);
+    own.poly([[62, -76], [94, -96], [98, -74]], '#e9c83a');
+    bare.poly([[62, -76], [98, -74], [80, -69]], '#fff7cf');
     ctx.restore();
   }
-  function drawGoal(goal: Goal, x: number, y: number) {
+  function goalAt(goal: Goal, x: number, y: number) {
+    pen.oval(x - side * 8, y + 2, 38, 6, 'rgba(20,14,34,0.28)');
     if (goal === '白菜') {
-      oval(x, y - 24, 25, 32, c('#f1f4dd'));
-      for (const a of [-0.5, 0.5, 0]) oval(x + a * 26, y - 34, 15, 28, c(a ? '#a9cf7c' : '#c9e29a'), a * 0.7);
-      for (const a of [-7, 0, 7]) line([[x + a * 0.5, y], [x + a, y - 34]], c('#fbfcf2'), 5);
+      form([[x - 24, y - 2], [x - 30, y - 34], [x - 22, y - 62], [x, y - 70], [x + 22, y - 62], [x + 30, y - 34], [x + 24, y - 2], [x, y + 3]], '#9cc56e', 7, 2);
+      for (const a of [-1, 1]) form([[x + a * 3, y], [x + a * 23, y - 14], [x + a * 26, y - 44], [x + a * 12, y - 58], [x + a * 2, y - 30]], '#c5df97', 5, 2);
+      for (const a of [-15, 0, 15]) pen.flow([[x + a * 0.5, y - 1], [x + a * 0.8, y - 24], [x + a, y - 48]], '#f7faea', a ? 4 : 7);
     } else if (goal === 'みかん') {
-      oval(x, y - 20, 24, 21, c('#f08a24'));
-      oval(x + 3, y - 41, 9, 4, c('#4d8a3b'), -0.4);
-      oval(x - 9, y - 27, 5, 3.4, c('#f9b567'), -0.6);
+      ball(x, y - 22, 27, 23, '#f08a24');
+      for (let i = 0; i < 12; i++) pen.oval(x + Math.cos(i * 2.4) * (6 + i * 1.4), y - 20 + Math.sin(i * 2.4) * (5 + i), 1.1, 0.9, '#d06f13');
+      pen.oval(x + 2, y - 43, 4, 2, '#5b7a3a');
+      form([[x + 3, y - 43], [x + 14, y - 54], [x + 29, y - 50], [x + 17, y - 42]], '#4d8a3b', 3, 1.2);
     } else if (goal === '左の長ぐつ') {
-      shape([[x - 18, y - 66], [x + 12, y - 66], [x + 13, y - 24], [x + 34, y - 16], [x + 36, y], [x - 18, y]], c('#e0b32f'));
-      rect(x - 20, y - 70, 34, 9, c('#b98d1c'), 3);
-      rect(x - 19, y - 5, 56, 6, c('#7c5f14'), 2);
+      // A left one: seen from the side, its toe to the left.
+      form([[x + 18, y - 72, 1], [x - 14, y - 72, 1], [x - 14, y - 30], [x - 36, y - 20], [x - 40, y - 2], [x + 18, y - 2, 1]], '#e3b32c', 8, 2.6);
+      form([[x + 21, y - 76, 1], [x - 17, y - 76, 1], [x - 17, y - 66, 1], [x + 21, y - 66, 1]], '#c4941d', 3, 1.4);
+      pen.rect(x - 41, y - 5, 60, 6, '#7c5f14', 2);
     } else if (goal === '落ちている名刺') {
-      shape([[x - 30, y - 2], [x - 18, y - 24], [x + 34, y - 24], [x + 24, y - 2]], '#ffffff');
-      line([[x - 12, y - 17], [x + 10, y - 17]], '#8b8f98', 2.4);
-      line([[x - 16, y - 10], [x + 18, y - 10]], '#1b1b22', 3.4);
+      form([[x - 34, y - 1, 1], [x - 20, y - 25, 1], [x + 40, y - 25, 1], [x + 28, y - 1, 1]], '#fffdf6', 2, 0);
+      pen.line([[x - 12, y - 18], [x + 12, y - 18]], '#8b8f98', 2.4);
+      pen.line([[x - 17, y - 10], [x + 20, y - 10]], '#1b1b22', 3.6);
     } else {
-      shape([[x - 42, y], [x - 34, y - 17], [x + 36, y - 17], [x + 44, y]], c('#a3302a'));
-      line([[x - 34, y - 9], [x + 36, y - 9]], c('#c9584f'), 3);
-      oval(x, y - 9, 4, 3, c('#ffe08a'));
+      form([[x - 48, y - 1], [x - 42, y - 20], [x, y - 25], [x + 42, y - 20], [x + 48, y - 1], [x, y + 3]], '#a3302a', 6, 2.4);
+      pen.flow([[x - 45, y - 8], [x, y - 11], [x + 45, y - 8]], '#d98a5f', 2);
+      ball(x, y - 21, 5, 3, '#ffe08a');
+      for (const a of [-1, 1]) pen.line([[x + a * 48, y - 1], [x + a * 55, y + 3]], '#ffe08a', 3);
     }
   }
 }

@@ -55,7 +55,7 @@ function windows(lights: string, x0: number, y0: number, { l, r }: { l: number; 
   let d = '';
   const inside = (x: number, y: number) => x >= l - 4 && x <= r + 4 && y <= 0 && y >= -up;
   const n = (v: number) => String(Math.round(v * 10) / 10);
-  for (const [tag, name] of lights.matchAll(/<(rect|circle|path|ellipse)\b[^>]*>/g)) {
+  for (const [tag, name] of lights.replace(/<g class="in">.*?<\/g>/gs, '').matchAll(/<(rect|circle|path|ellipse)\b[^>]*>/g)) {
     const a = (k: string) => Number(new RegExp(`\\b${k}="(-?[\\d.]+)"`).exec(tag)?.[1] ?? 0);
     const fill = /fill="(#[0-9a-f]+)"/i.exec(tag)?.[1] ?? '';
     if (fill.length > 7 && parseInt(fill.slice(7), 16) < 0x99) continue;

@@ -68,7 +68,7 @@ export interface Scene {
   cover: number;
 }
 
-function penOn(ctx: CanvasRenderingContext2D, wash: string, low: string): Pen {
+export function penOn(ctx: CanvasRenderingContext2D, wash: string, low: string): Pen {
   const by = (wash.match(/\d+/g) ?? []).map(Number);
   const c = (hex: string, haze = 0) => {
     const lit = `rgb(${rgb(hex).map((v, i) => Math.round((v * by[i]) / 255)).join(',')})`;
@@ -132,26 +132,37 @@ function sheetFor(owner: object, scale: number, key: string, paint: (ctx: Canvas
   return sheet;
 }
 
+/** The light and the colours of the air at a moment, for every picture that has the town in it. */
+export function outdoors(sec: number, sky: Sky) {
+  const { hour: hh, minute, month } = jst(sec);
+  const hour = hh + minute / 60;
+  const light = lightAt(hour);
+  const { dark } = light;
+  const grey = sky === 'clear' || sky === 'wind' ? 0 : sky === 'snow' ? 0.35 : 0.55;
+  const winter = month === 12 || month <= 2;
+  const scene: Scene = { hour, sky, dark, cover: sky === 'snow' ? 1 : winter ? 0.4 : 0 };
+  return {
+    hour, winter, light, grey, scene,
+    top: mix(light.sky, dark > 0.5 ? '#1c2440' : '#a9b2bc', grey),
+    low: mix(light.low, dark > 0.5 ? '#3a4366' : '#dbe0e4', grey),
+    wash: mix(light.wash, dark > 0.5 ? '#56618f' : '#e3e8ee', grey * 0.6),
+  };
+}
+
 /** Where one looks from close by: the microphones of 「町の音」. */
 export interface Near {
   x: number;
   y: number;
   zoom: number;
+  /** No microphone stands there: somebody only looks out of a window. */
+  bare?: boolean;
 }
 
 export function drawTown(ctx: CanvasRenderingContext2D, width: number, height: number, sec: number, slot: Pick<Slot, 'title' | 'start' | 'sky' | 'lines'>, on: boolean, still = false, near?: Near): void {
   if (!width || !height) return;
-  const { hour: hh, minute, month } = jst(sec);
-  const hour = hh + minute / 60;
-  const light = lightAt(hour);
-  const { dark } = light;
   const { sky } = slot;
-  const grey = sky === 'clear' || sky === 'wind' ? 0 : sky === 'snow' ? 0.35 : 0.55;
-  const top = mix(light.sky, dark > 0.5 ? '#1c2440' : '#a9b2bc', grey);
-  const low = mix(light.low, dark > 0.5 ? '#3a4366' : '#dbe0e4', grey);
-  const wash = mix(light.wash, dark > 0.5 ? '#56618f' : '#e3e8ee', grey * 0.6);
-  const winter = month === 12 || month <= 2;
-  const scene: Scene = { hour, sky, dark, cover: sky === 'snow' ? 1 : winter ? 0.4 : 0 };
+  const { hour, winter, light, grey, top, low, wash, scene } = outdoors(sec, sky);
+  const { dark } = light;
   const pen = penOn(ctx, wash, low);
   const { c, rect, shape, disc, line, glow } = pen;
   const t = still ? 0 : sec;
@@ -399,7 +410,7 @@ export function drawTown(ctx: CanvasRenderingContext2D, width: number, height: n
     if (i % 5 === 0) line([[x + lean, foot - tip], [x + lean * 1.1, foot - tip - 20]], mix(reed, c('#8a6a48'), 0.6), 7);
   }
 
-  if (near) microphone(pen, near, t);
+  if (near && !near.bare) microphone(pen, near, t);
   weather(pen, { left, up, foot, w: seen.w }, sky, t, low);
 }
 

@@ -69,7 +69,7 @@ describe('つづきの電話', () => {
     const ctx = new Proxy({} as Record<string, unknown>, {
       get: (_, key) => (...args: unknown[]) => {
         if (args.some((a) => typeof a === 'number' && !Number.isFinite(a))) bad.push(String(key));
-        return key === 'createLinearGradient' ? { addColorStop: () => undefined } : undefined;
+        return String(key).endsWith('Gradient') ? { addColorStop: () => undefined } : undefined;
       },
       set: () => true,
     }) as unknown as CanvasRenderingContext2D;

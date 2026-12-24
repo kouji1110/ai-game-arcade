@@ -7,6 +7,12 @@
   color: #ffffff;
 }
 
+/* What lies on the desk is part of the story: nothing stands on it. */
+.radio-view.is-desk .radio-full-btn {
+  top: 14px;
+  bottom: auto;
+}
+
 /* On the radio's own page the station is the first screen, from edge to edge; its name stands on the set. */
 .radio-front:not(.is-full) {
   position: relative;
@@ -41,7 +47,7 @@
   /* Picture, words and the button that turns the sound on, all before the first swipe. */
   .radio-front:not(.is-full) {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: clamp(150px, 100svh - var(--header-h, 100px) - 474px, 560px) auto;
+    grid-template-rows: clamp(224px, 100svh - var(--header-h, 100px) - 474px, 560px) auto;
     height: auto;
   }
 
@@ -61,12 +67,14 @@
     font-size: var(--fs-lg);
   }
 
-  .radio-front:not(.is-full) .radio-peek {
-    top: auto;
-    bottom: 14px;
+  /* While the tortoise is on, his picture is small enough: the button takes the place of the name. */
+  .radio-front:not(.is-full):has(.radio-peek:not([hidden])) h1 {
+    opacity: 0;
   }
 
+  /* The button first: on a short screen the stations may stand below the edge, it may not. */
   .radio-front:not(.is-full) .radio-tuner {
+    order: 1;
     max-width: none;
   }
 

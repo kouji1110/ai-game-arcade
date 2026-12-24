@@ -13,6 +13,11 @@ const shine = (s: string) => {
   put(s);
   lights.push(s);
 };
+/** What stands in a lit window: seen at night too, but no window itself (scripts/machi-kage.mts passes it over). */
+const indoors = (s: string) => {
+  put(s);
+  lights.push(`<g class="in">${s}</g>`);
+};
 /** Somebody standing: feet at y. */
 const person = (x: number, y: number, coat: string, hat: string) =>
   line(`M${x - 3.5} ${y - 11}v10M${x + 3.5} ${y - 11}v10`, INK, 4) + rect(x - 8, y - 30, 16, 21, coat, 5) + circ(x, y - 37, 7.5, SKIN) + path(`M${x - 8} ${y - 38}a8 8 0 0 1 16 0Z`, hat);
@@ -33,7 +38,7 @@ function cakeya() {
   put(snowOn('M48 62q0-8 9-8h22q9 4 18 0h48q10 5 20 0h22q9 0 9 8-15 7-30 1t-34 2-36-2-30 3-18-4Z'));
   put(words(122, 90, 'ケーキ', 22, '#8c1c3a'));
   shine(rect(60, 112, 76, 60, '#ffd98a', 5));
-  put(`<g>` + path('M60 172v-22q12-14 24-6t22-4 30 6v26Z', '#fffdf6') + path('M76 138q4-24 26-22 16 2 20 16Z', '#d9483b') + circ(124, 134, 5, '#ffffff') + rect(74, 134, 48, 8, '#ffffff', 4) + `<ellipse cx="98" cy="149" rx="20" ry="10" fill="#f0c8a0"/>` + circ(98, 151, 5, '#ec8b74') + circ(88, 147, 1.8, INK) + circ(108, 147, 1.8, INK) + path('M77 151q4 18 21 18t21-18q-8 7-21 6t-21-6Z', '#ffffff') + `</g>`);
+  indoors(path('M60 172v-22q12-14 24-6t22-4 30 6v26Z', '#fffdf6') + path('M76 138q4-24 26-22 16 2 20 16Z', '#d9483b') + circ(124, 134, 5, '#ffffff') + rect(74, 134, 48, 8, '#ffffff', 4) + `<ellipse cx="98" cy="149" rx="20" ry="10" fill="#f0c8a0"/>` + circ(98, 151, 5, '#ec8b74') + circ(88, 147, 1.8, INK) + circ(108, 147, 1.8, INK) + path('M77 151q4 18 21 18t21-18q-8 7-21 6t-21-6Z', '#ffffff'));
   put(rect(146, 112, 38, 84, '#8c1c3a', 3) + circ(177, 156, 2.6, '#ffc23d'));
   shine(rect(152, 119, 26, 32, '#ffd98a', 2));
   put(rect(50, 180, 92, 16, '#e2cbb0'));
@@ -73,7 +78,7 @@ function shashinkan() {
   put(snowOn('M772 318q2-10 14-10h20v8h72v-8h18q14 1 16 10-18 6-34 1t-40 2-38-1Z'));
   put(circ(842, 362, 37, '#c9a25a') + circ(842, 362, 31, '#1c2430'));
   shine(circ(842, 362, 27, '#ffd98a'));
-  put([[826, 366, 5.5, '#2f5d8c'], [842, 360, 6, '#8a5bb5'], [858, 366, 5.5, '#3f7f7a']].map(([x, y, r, f]) => path(`M${Number(x) - 8} ${Number(y) + 19}q0-14 8-14t8 14Z`, String(f)) + circ(Number(x), Number(y), Number(r), SKIN)).join('') + path('M833 387q0-12 9-12t9 12Z', '#d9483b') + circ(842, 372, 4.6, SKIN));
+  indoors([[826, 366, 5.5, '#2f5d8c'], [842, 360, 6, '#8a5bb5'], [858, 366, 5.5, '#3f7f7a']].map(([x, y, r, f]) => path(`M${Number(x) - 8} ${Number(y) + 19}q0-14 8-14t8 14Z`, String(f)) + circ(Number(x), Number(y), Number(r), SKIN)).join('') + path('M833 387q0-12 9-12t9 12Z', '#d9483b') + circ(842, 372, 4.6, SKIN));
   put(path('M908 330q34 4 30 44t-14 58q-12-30-8-60t-8-34Z', '#221c2c'));
   put(person(930, 462, '#6b4a34', '#22202a'));
 }
@@ -86,8 +91,8 @@ function shoHall() {
   put(rect(282, 358, 160, 104, '#7f8f5e', 4) + rect(282, 358, 160, 14, '#20242c', 3));
   shine(rect(330, 384, 64, 78, '#ffe3a0'));
   put(path('M330 462v-30q-12-26-9-44t9 2 9 26 3 46Z', SKIN) + path('M394 462v-30q12-26 9-44t-9 2-9 26-3 46Z', SKIN));
-  put(circ(354, 432, 4.5, '#20242c') + path('M349 438h9l2 10h10v3h-9v11h-3v-8h-9Z', '#20242c') + path('M364 440l20-8v18h-20Z', '#20242c') + line('M368 449v13M381 449v13', '#20242c', 2.4));
-  put(words(362, 402, 'ホール', 12, '#20242c'));
+  indoors(circ(354, 432, 4.5, '#20242c') + path('M349 438h9l2 10h10v3h-9v11h-3v-8h-9Z', '#20242c') + path('M364 440l20-8v18h-20Z', '#20242c') + line('M368 449v13M381 449v13', '#20242c', 2.4));
+  indoors(words(362, 402, 'ホール', 12, '#20242c'));
 }
 
 /** 電器屋: テレビが壁いっぱい。屋根には、大きなアンテナ */
@@ -212,10 +217,10 @@ function machiai() {
   put(snowOn(`M${p(48, r + 1)}A${r + 1} ${r + 1} 0 0 1 ${p(3.5, r + 1)}Q${p(1, 62)} ${p(57, 72)}T${p(52, 71)}T${p(48, r + 1)}Z`));
   // 中の待合所
   put(path('M560 462V420Q560 404 576 404H624Q640 404 640 420V462Z', '#3a2f28'));
-  lights.push(path('M560 462V420Q560 404 576 404H624Q640 404 640 420V462Z', '#ffd45c55'));
-  put(rect(566, 442, 68, 6, '#c79a5b', 2) + line('M572 448v12M628 448v12', '#c79a5b', 4));
-  put(rect(572, 424, 17, 20, '#d9483b', 5) + circ(580.5, 418, 7, SKIN) + path('M573 417a7.500 7.500 0 0 1 15 0Z', INK) + rect(605, 428, 15, 16, '#e0a02e', 5) + circ(612.5, 422, 6.5, SKIN) + path('M606 421a6.500 6.500 0 0 1 13 0Z', '#3f6fa3'));
-  put(line('M578 444l8 3v12M610 444l8 3v12', INK, 4));
+  lights.push(path('M560 462V420Q560 404 576 404H624Q640 404 640 420V462Z', '#b98a45'));
+  indoors(rect(566, 442, 68, 6, '#c79a5b', 2) + line('M572 448v12M628 448v12', '#c79a5b', 4));
+  indoors(rect(572, 424, 17, 20, '#d9483b', 5) + circ(580.5, 418, 7, SKIN) + path('M573 417a7.500 7.500 0 0 1 15 0Z', INK) + rect(605, 428, 15, 16, '#e0a02e', 5) + circ(612.5, 422, 6.5, SKIN) + path('M606 421a6.500 6.500 0 0 1 13 0Z', '#3f6fa3'));
+  indoors(line('M578 444l8 3v12M610 444l8 3v12', INK, 4));
   // 針は、夜も見える
   shine(line(`M${cx} ${cy}L${p(5, 52)}`, INK, 4.5) + line(`M${cx} ${cy}L${p(50, 36)}`, INK, 6.5) + circ(cx, cy, 6, '#d9483b'));
 }
@@ -234,13 +239,14 @@ function ichiba() {
   put(rect(974, 378, 216, 14, '#8a3a2c', 2) + rect(1042, 374, 80, 22, '#f7f0df', 3) + words(1082, 391, '魚市場', 15, INK));
   for (const x of [986, 1052, 1112, 1178]) put(rect(x - 4, 392, 8, 70, '#a97a3f'));
   // つるした大きな魚
-  put(line('M1150 392v12', '#c9cfd8', 2) + path('M1150 404l-9-8h18l-9 8q17 14 9 34l-9 8-9-8q-8-20 9-34Z', '#7f97a0') + path('M1150 412q10 12 5 26l-5 5Z', '#dfe7ee') + circ(1145, 436, 2.2, INK));
-  put(person(1090, 455, '#2f4d6e', '#d9483b') + rect(1081, 433, 18, 17, '#f7f4ea', 2));
+  indoors(line('M1150 392v12', '#c9cfd8', 2) + path('M1150 404l-9-8h18l-9 8q17 14 9 34l-9 8-9-8q-8-20 9-34Z', '#7f97a0') + path('M1150 412q10 12 5 26l-5 5Z', '#dfe7ee') + circ(1145, 436, 2.2, INK));
+  indoors(person(1090, 455, '#2f4d6e', '#d9483b') + rect(1081, 433, 18, 17, '#f7f4ea', 2));
   // 氷の箱
   for (const [x, y] of [[1014, 462], [1016, 444], [1124, 462]] as const) {
-    put(box(x, y) + path(`M${x - 14} ${y - 20}q7-8 15-1l8-5v11l-8-4q-8 7-15-1Z`, y < 450 ? '#f2612c' : '#8fa9b8'));
+    indoors(box(x, y) + path(`M${x - 14} ${y - 20}q7-8 15-1l8-5v11l-8-4q-8 7-15-1Z`, y < 450 ? '#f2612c' : '#8fa9b8'));
   }
-  put(box(1056, 464) + gull(1176, 340));
+  indoors(box(1056, 464));
+  put(gull(1176, 340));
 }
 
 /** 落とし物の小屋: 棚に傘と、左の長ぐつ。軒のひもに、おなじ手ぶくろが2つ */
@@ -251,11 +257,12 @@ function otoshimono() {
   put(rect(1268, 330, 104, 21, '#f7f0df', 3) + words(1320, 346, '落とし物', 15, INK));
   // 棚の見える、大きな窓
   shine(rect(1252, 378, 98, 66, '#ffe9b8', 3));
-  put(line('M1252 412h98', WOOD, 4) + rect(1248, 442, 106, 7, WOOD, 2));
+  indoors(line('M1252 412h98', WOOD, 4));
+  put(rect(1248, 442, 106, 7, WOOD, 2));
   const boot = (x: number, y: number, f: string) => path(`M${x} ${y - 20}h9v11q9 1 9 9h-18Z`, f);
-  put(boot(1258, 410, '#d9a21b') + boot(1280, 410, '#3f7fb5') + boot(1302, 410, '#5f9a4a') + boot(1324, 410, '#2f4d6e'));
+  indoors(boot(1258, 410, '#d9a21b') + boot(1280, 410, '#3f7fb5') + boot(1302, 410, '#5f9a4a') + boot(1324, 410, '#2f4d6e'));
   const umbrella = (x: number, f: string) => path(`M${x - 5} 419l5-3 5 3-3 20h-4Z`, f) + line(`M${x} 417v-1`, INK, 2);
-  put(umbrella(1262, '#8c4a6e') + umbrella(1278, '#3f7f7a') + umbrella(1294, '#d9483b') + path('M1310 440v-13q0-8 9-8t9 8v13Z', '#8a5a3c') + rect(1334, 428, 11, 12, '#f2b705', 2));
+  indoors(umbrella(1262, '#8c4a6e') + umbrella(1278, '#3f7f7a') + umbrella(1294, '#d9483b') + path('M1310 440v-13q0-8 9-8t9 8v13Z', '#8a5a3c') + rect(1334, 428, 11, 12, '#f2b705', 2));
   put(rect(1360, 384, 32, 78, WOOD, 3)); shine(rect(1365, 391, 22, 26, '#ffe9a5', 2)); put(circ(1386, 430, 2.6, '#e0b04a'));
   // ひもと、おなじ向きの手ぶくろ
   put(line('M1244 358Q1300 372 1356 358', '#f7f0df', 2));
