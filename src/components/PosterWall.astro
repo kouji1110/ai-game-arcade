@@ -1,80 +1,41 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { DAILY_GAMES } from '../lib/daily';
-import { cardTags, tagLabel } from '../lib/games';
 import { gamePath, joinBase } from '../lib/paths';
 import { titleParts } from '../lib/title-parts';
 import RecordBadge from './RecordBadge.astro';
 import { pic } from '../lib/pic';
 
 /**
- * The games as posters on a wall (posters/<slug>.html, made into pictures by scripts/game-posters.mjs).
- * The first one hangs four times as large. `ask` adds a last tile that fills the open end of the row
- * for people who cannot decide.
+ * One row of game posters for the home page (posters/<slug>.html, made into pictures by scripts/game-posters.mjs),
+ * with a line of its own under each. The wall of /games/ is PosterBoard.astro.
  */
 interface Props {
   games: CollectionEntry<'games'>[];
-  ask?: boolean;
-  /** One row for the home page, with a line of its own under each (by slug) and none of them large. */
-  row?: Readonly<Record<string, string>>;
+  /** By slug: how to enjoy it, in a few words. */
+  row: Readonly<Record<string, string>>;
 }
-const { games, ask = false, row } = Astro.props;
+const { games, row } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const daily = new Map(DAILY_GAMES.map((d) => [d.slug, d]));
-// Places taken on the wall: the large one takes four.
-const places = games.length + (games.length > 4 ? 3 : 0);
-const open = (columns: number) => columns - (places % columns);
 ---
 
-<ul class:list={['pw', { 'pw-row': row }]} data-game-grid>
+<ul class="pw">
   {
-    games.map((game, i) => {
-      const { title, tags, players } = game.data;
-      const big = !row && i === 0 && games.length > 4;
-      return (
-        <li class:list={{ 'pw-big': big }} data-game={game.id}>
-          <a href={gamePath(base, game.id)} data-new-id={`g:${game.id}`}>
-            <span class="pw-sheet" style={`view-transition-name: game-${game.id}`}>
-              <img
-                {...pic(joinBase(base, `play/${game.id}/poster.jpg`), big ? 236 : 113, big ? 480 : row ? 190 : 230)}
-                alt=""
-                width="420"
-                height="560"
-                loading={i < 6 ? 'eager' : 'lazy'}
-                decoding="async"
-              />
-              <span class="pw-marks">
-                <span class="pw-new">新着</span>
-              </span>
+    games.map((game) => (
+      <li data-game={game.id}>
+        <a href={gamePath(base, game.id)} data-new-id={`g:${game.id}`}>
+          <span class="pw-sheet" style={`view-transition-name: game-${game.id}`}>
+            <img {...pic(joinBase(base, `play/${game.id}/poster.jpg`), 113, 190)} alt="" width="420" height="560" decoding="async" />
+            <span class="pw-marks">
+              <span class="pw-new">新着</span>
             </span>
-            <span class="pw-text">
-              <strong>{titleParts(title).map((part) => <span class="nw">{part}</span>)}</strong>
-              {players && !row && <b class="pw-players">{players[0]}〜{players[1]}人で</b>}
-              <span class="pw-note">
-                {row?.[game.id] ??
-                  daily.get(game.id)?.note ??
-                  cardTags(tags)
-                    .filter((t) => t !== 'minna')
-                    .slice(0, 2)
-                    .map(tagLabel)
-                    .join('・')}
-              </span>
-              {daily.has(game.id) && <em class="pw-status" data-games-daily={game.id} hidden />}
-            </span>
-          </a>
-          <RecordBadge slug={game.id} />
-        </li>
-      );
-    })
-  }
-  {
-    ask && (
-      <li class:list={['pw-ask', { 'is-slim': open(3) === 1 }]} style={`--w3:${open(3)};--w4:${open(4)};--w5:${open(5)}`}>
-        <a href={joinBase(base, 'nanpun/')}>
-          <strong>どれにするか迷ったら</strong>
-          <span>あいている時間と人数から、代わりにえらびます。</span>
+          </span>
+          <span class="pw-text">
+            <strong>{titleParts(game.data.title).map((part) => <span class="nw">{part}</span>)}</strong>
+            <span class="pw-note">{row[game.id]}</span>
+          </span>
         </a>
+        <RecordBadge slug={game.id} />
       </li>
-    )
+    ))
   }
 </ul>

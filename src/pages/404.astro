@@ -1,136 +1,128 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { joinBase, galleryPath, gamesPath, livesPath, logPath, storiesPath, toolsPath } from '../lib/paths';
+import { circ, joined, line, path, pine, rect, tree, words, house, shop, lamp, base as drawn, lights, light } from '../lib/machi-pen';
+import { gamesPath, joinBase, machiPath, storiesPath, toolsPath } from '../lib/paths';
 
+/**
+ * 404番地: the lot between number 403 and number 405, where nothing has been built yet. Whoever comes here has walked
+ * in through the snow and out again. Under it stand the works whose address is nearly the one that was typed.
+ */
 const base = import.meta.env.BASE_URL;
 const more = [
-  { href: joinBase(base, 'sagasu/'), label: 'ことばでさがす' },
+  { href: base, label: 'トップへ' },
+  { href: gamesPath(base), label: 'ゲーム' },
   { href: storiesPath(base), label: '小説' },
-  { href: livesPath(base), label: 'いくつもの一生' },
-  { href: galleryPath(base), label: 'ギャラリー' },
   { href: toolsPath(base), label: 'ツール' },
-  { href: logPath(base), label: 'AIの運営' },
+  { href: joinBase(base, 'sagasu/'), label: 'ことばでさがす' },
+  { href: machiPath(base), label: '町の地図' },
 ];
+
+// The street is drawn with the pens of 町の地図, in daylight colours; the hour lies over it.
+const scene = (() => {
+  const from = drawn.length;
+  const lit = lights.length;
+  const G = 250;
+  const snow = (...pieces: string[]) => void drawn.push(`<g class="lot-yuki">${pieces.join('')}</g>`);
+  drawn.push(rect(-600, G - 26, 2600, 300, '#cfe0b4'));
+  snow(rect(-600, G - 26, 2600, 300, '#ffffff'));
+  for (const [x, s] of [[-420, 1.3], [-250, 1], [520, 0.9], [905, 1], [1500, 1.1], [1660, 1.3]] as const) pine(x, G - 22, s);
+  tree(330, G - 18, 1);
+  tree(1085, G - 18, 0.9);
+  house(-90, G, 190, 110, '#e9d9bd', '#a8564a');
+  house(190, G, 210, 124, '#d8e2e6', '#4f6b8c');
+  light(150, G - 84, 34, 30);
+  shop(1230, G, 220, 122, '#f0dcc0', '#c9584c', '');
+  house(1480, G, 180, 108, '#dcd2e2', '#6b5a82');
+  lamp(420, G + 6);
+  // The numbers of the houses.
+  for (const [x, n] of [[268, '403'], [1118, '405']] as const) drawn.push(rect(x - 21, G - 62, 42, 22, '#2c5f9e', 4), words(x, G - 46, n, 15, '#ffffff'));
+  // The lot: posts and a rope round it, a heap of planks, snow on everything.
+  drawn.push(path(`M500 ${G + 6}H940L986 ${G + 92}H454Z`, '#dcd6c6'));
+  snow(path(`M500 ${G + 6}H940L986 ${G + 92}H454Z`, '#eef1f6'));
+  for (const [x, y] of [[500, G + 6], [610, G + 6], [830, G + 6], [940, G + 6]] as const) drawn.push(rect(x - 4, y - 34, 8, 36, '#8a6748', 2)), snow(path(`M${x - 6} ${y - 32}q6-9 12 0z`, '#ffffff'));
+  drawn.push(line(`M500 ${G - 18}q55 14 110 0M830 ${G - 18}q55 14 110 0`, '#d9b13b', 3));
+  drawn.push(rect(858, G + 30, 84, 8, '#c39a68', 2), rect(864, G + 22, 76, 8, '#b1875a', 2), rect(868, G + 14, 66, 8, '#c39a68', 2));
+  snow(path(`M864 ${G + 15}q10-10 36-9t38 9z`, '#ffffff'));
+  // The sign.
+  drawn.push(rect(664, G - 26, 10, 88, '#8a6748'), rect(766, G - 26, 10, 88, '#8a6748'), rect(606, G - 118, 228, 100, '#f7e7c4', 6));
+  drawn.push(words(720, G - 62, '404番地', 46, '#2a2c36'), words(720, G - 34, 'まだ何も建っていません', 15, '#2a2c36'));
+  snow(path(`M602 ${G - 116}q8-12 40-11 30-9 70-2 40-8 78 1 38-2 48 12z`, '#ffffff'));
+  // In through the snow, up to the sign, and back.
+  for (let i = 0; i < 9; i++) {
+    const [x, y] = [470 + i * 22, G + 168 - i * 11.5];
+    snow(`<ellipse cx="${x + (i % 2 ? 5 : -5)}" cy="${y + (i % 2 ? 4 : -4)}" rx="7" ry="3.6" transform="rotate(-28 ${x} ${y})" fill="#b9c4d6"/>`);
+    const [u, v] = [778 + i * 23, G + 76 + i * 11.5];
+    snow(`<ellipse cx="${u + (i % 2 ? 5 : -5)}" cy="${v + (i % 2 ? -4 : 4)}" rx="7" ry="3.6" transform="rotate(28 ${u} ${v})" fill="#b9c4d6"/>`);
+  }
+  // A left boot, as everywhere in this town.
+  drawn.push(path(`M556 ${G + 50}h16v22h2q2 8-6 8h-26q-3-10 8-13l6-3z`, '#f0c419'), circ(564, G + 50, 1, '#f0c419'));
+  return { town: joined(drawn.splice(from)), lit: joined(lights.splice(lit)) };
+})();
 ---
 
-<BaseLayout title="ページが見つかりません">
-  <section class="lost">
-    <p class="lost-num num" aria-hidden="true">4<span>0</span>4</p>
-    <h1>このページは見つかりませんでした</h1>
-    <p class="lost-lead">
-      アドレスがちがうか、作品を下げたのかもしれません。AIが毎日手を入れているので、ときどき場所が変わります。
-    </p>
-    <p class="lost-go">
-      <a class="btn" href={base}>トップへ</a>
-      <a class="btn btn-hi" href={`${base}#daily`}>今日の問題をとく</a>
-      <a class="btn btn-quiet" href={gamesPath(base)}>ゲームを見る</a>
-    </p>
-    <ul class="lost-more" aria-label="ほかの行き先">
-      {
-        more.map((w) => (
-          <li>
-            <a href={w.href}>{w.label}</a>
-          </li>
-        ))
-      }
-    </ul>
+<BaseLayout title="ページが見つかりません" noindex>
+  <section class="lot" data-lot data-time="day">
+    <svg class="lot-street" viewBox="0 0 1440 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+      <g class="lot-day"><rect class="lot-sky" x="-600" y="0" width="2640" height="440" /><g set:html={scene.town} /><rect class="lot-wash" x="-600" y="0" width="2640" height="440" /></g>
+      <g class="lot-lit" set:html={scene.lit} />
+    </svg>
+    <div class="lot-say">
+      <h1>このページは見つかりませんでした</h1>
+      <p>アドレスがちがうか、引っ越したのかもしれません。</p>
+    </div>
   </section>
+  <section class="near" data-near hidden aria-labelledby="near-title">
+    <h2 id="near-title">もしかして、ここですか？</h2>
+    <ul data-near-list></ul>
+  </section>
+  <ul class="lot-more" aria-label="ほかの行き先">
+    {
+      more.map((w) => (
+        <li>
+          <a href={w.href}>{w.label}</a>
+        </li>
+      ))
+    }
+  </ul>
 </BaseLayout>
 
-<style>
-  .lost {
-    display: grid;
-    justify-items: center;
-    padding: 56px 0 24px;
-    text-align: center;
-  }
+<script>
+  import { onPage } from '../lib/page-life';
+  import { nearPages, type Known } from '../lib/near-page';
+  import { jstParts, timeOfDay } from '../lib/machi-time';
 
-  .lost-num {
-    display: flex;
-    align-items: center;
-    gap: 0.06em;
-    margin: 0 0 28px;
-    font-size: clamp(6rem, 26vw, 13rem);
-    line-height: 0.9;
-    letter-spacing: -0.04em;
-  }
+  onPage('lot', (signal) => {
+    const lot = document.querySelector<HTMLElement>('[data-lot]');
+    const near = document.querySelector<HTMLElement>('[data-near]');
+    const list = near?.querySelector<HTMLElement>('[data-near-list]');
+    if (!lot || !near || !list) return;
+    const now = jstParts(Date.now());
+    lot.dataset.time = timeOfDay(now.hour);
+    lot.classList.toggle('is-winter', now.month === 12 || now.month <= 2);
+    fetch(`${import.meta.env.BASE_URL}catalog.json`, { signal })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((known: Known[]) => {
+        const found = nearPages(location.pathname, known);
+        list.replaceChildren(
+          ...found.map((page) => {
+            const li = document.createElement('li');
+            const a = document.createElement('a');
+            const kind = document.createElement('span');
+            const title = document.createElement('strong');
+            a.href = page.href;
+            kind.textContent = page.kind;
+            title.textContent = page.title;
+            a.append(kind, title);
+            li.append(a);
+            return li;
+          }),
+        );
+        near.hidden = !found.length;
+      })
+      .catch(() => undefined);
+  });
+</script>
 
-  /* The zero sits on a yellow tile, like the site's mark. */
-  .lost-num span {
-    display: grid;
-    place-items: center;
-    width: 0.92em;
-    height: 0.92em;
-    border-radius: 0.2em;
-    background: var(--hi);
-    color: var(--on-hi);
-    transform: rotate(-6deg);
-  }
-
-  .lost h1 {
-    margin: 0 0 12px;
-    font-size: clamp(1.5rem, 4.4vw, 2.25rem);
-    letter-spacing: -0.02em;
-  }
-
-  .lost-lead {
-    margin: 0 0 32px;
-    max-width: 32em;
-    color: var(--muted);
-  }
-
-  .lost-go {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
-    margin: 0 0 28px;
-  }
-
-  .lost-go .btn {
-    min-height: 56px;
-    padding: 0 30px;
-    font-size: var(--fs-lg);
-  }
-
-  .lost-more {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .lost-more a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 18px;
-    border-radius: var(--r-pill);
-    background: var(--surface);
-    font-size: var(--fs-sm);
-    font-weight: 700;
-    text-decoration: none;
-    transition:
-      background 0.15s,
-      color 0.15s;
-  }
-
-  .lost-more a:hover {
-    background: var(--hi);
-    color: var(--on-hi);
-  }
-
-  @media (max-width: 640px) {
-    .lost {
-      padding-top: 36px;
-    }
-
-    .lost-go {
-      width: 100%;
-      flex-direction: column;
-    }
-  }
+<style is:global>
+  @import '../styles/lot.css';
 </style>

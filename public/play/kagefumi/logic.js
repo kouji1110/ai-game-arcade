@@ -45,7 +45,7 @@ export const GLOW = 9.5; // 街灯の光が とどくところ
 
 /** 6日ぶん。limit は、鬼でいていい秒（あわせて）。w×h は、たて長の画面での広さ（よこ長では、北東の線で折りかえす）。 */
 export const DAYS = [
-  { name: '空き地', limit: 20, from: 870, w: 12.4, h: 24, kids: ['mio', 'gen', 'haru'], oni: 'gen', quick: 0.78, start: [3.5, 6.9], things: [box('pipes', 2.8, 14.2, 3.4, 1.5, 1.5), ...tree(9.4, 7.1), box('crate', 8.1, 17.8, 1.3, 1.2, 1.1)] },
+  { name: '空き地', limit: 30, from: 870, w: 12.4, h: 24, kids: ['mio', 'gen', 'haru'], oni: 'gen', quick: 0.78, start: [3.5, 6.9], things: [box('pipes', 2.8, 14.2, 3.4, 1.5, 1.5), ...tree(9.4, 7.1), box('crate', 8.1, 17.8, 1.3, 1.2, 1.1)] },
   { name: '材木置き場', limit: 20, from: 872, w: 12.4, h: 24, kids: ['mio', 'nozomi', 'haru'], oni: 'haru', quick: 0.9, start: [6.2, 10.3], things: [box('logs', 1.4, 9.1, 3.8, 1.5, 1.7), box('logs', 7.4, 15.1, 4, 1.5, 1.7), box('shed', 2.1, 17.8, 2.8, 2.2, 2.6), ...pole(8.3, 5.9)] },
   { name: '公園', limit: 15, from: 874, w: 12.4, h: 24, kids: ['chibi', 'gen', 'nozomi', 'haru'], oni: 'nozomi', quick: 0.93, start: [4.4, 5.7], things: [box('slide', 7.3, 11, 1.5, 3.4, 2.2), ...tree(2.7, 16.5), ...tree(10.1, 19.4), box('bench', 2.3, 9.1, 2.1, 0.6, 0.5)] },
   { name: '部長のいる日', limit: 12, from: 876, w: 12.4, h: 24, kids: ['kame', 'mio', 'chibi', 'nozomi', 'haru'], oni: 'kame', kame: [6.7, 9.8], quick: 0.96, start: [3.5, 5.3], things: [box('pipes', 7.6, 16.2, 3.4, 1.5, 1.5), ...tree(2.7, 13.3), ...pole(10.6, 5.7)] },

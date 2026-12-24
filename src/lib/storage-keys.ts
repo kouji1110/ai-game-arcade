@@ -49,3 +49,5 @@ export const NOTES_KEY = 'aga-notes';
 export const LIDS_KEY = 'aga-futa';
 /** 落とし物: the thing being carried, the houses asked, and what was handed over (src/lib/otoshimono.ts). */
 export const OTOSHI_KEY = 'aga-otoshimono';
+/** sessionStorage: with whom and what kind, on the wall of /games/ (GameFilter.astro); gone with the tab. */
+export const GAMES_PICKED_KEY = 'aga-games-picked';

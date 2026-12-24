@@ -5,7 +5,8 @@ import { IDEAS } from '../lib/nanpun-ideas';
  * Two presses and the wall shows only what fits: with whom, and what one feels like doing. Whom a game suits and what
  * kind it is come from the plans of 「いま、何分ありますか」 (nanpun-ideas.ts), but ふたり and みんな are only the games
  * really made for that many (`players`): whoever presses ふたり wants somebody to play against. Somebody with records
- * can also hide what they have played. It works on every `[data-game-grid]` of the page; without scripts all games just stay.
+ * can also hide what they have played. It is a bar at the foot of the window, so that the page begins with the posters; on a
+ * small screen the bar is one button that says what is chosen. It works on every `[data-game-grid]` of the page; without scripts all games just stay.
  */
 interface Props {
   games: readonly { id: string; players?: readonly [number, number] }[];
@@ -22,22 +23,28 @@ const rows = [
 ];
 ---
 
-<div class="gf" data-game-filter data-kinds={JSON.stringify(kinds)} hidden>
-  {
-    rows.map((r) => (
-      <p role="group" aria-label={r.label} data-gf={r.id}>
-        <button type="button" value="" aria-pressed="true">{r.all}</button>
-        {r.of.map(([value, label]) => <button type="button" value={value} aria-pressed="false">{label}</button>)}
-      </p>
-    ))
-  }
-  <p class="gf-new" data-gf-new hidden><button type="button" aria-pressed="false" data-gf-fresh>まだ遊んでいないもの</button><span data-gf-note></span></p>
-  <p class="gf-two" data-gf-two hidden>1台で、いっしょに遊べるゲームです。<a href={`${base}nanpun/`}>1人用を、みんなで見て楽しむなら</a></p>
-  <p class="gf-none" data-gf-none hidden>ぴったりのゲームが、まだありません。<button type="button" data-gf-clear>もとにもどす</button></p>
+<div class="gf" data-game-filter data-kinds={JSON.stringify(kinds)} style="view-transition-name: games-bar" hidden>
+  <p class="gf-word" data-gf-word aria-live="polite" hidden>
+    <span data-gf-two>1台で、いっしょに遊べるゲームです。<a href={`${base}nanpun/`}>1人用を、みんなで見て楽しむなら</a></span>
+    <span data-gf-none>ぴったりのゲームが、まだありません</span>
+  </p>
+  <div class="gf-rows" id="gf-rows" data-gf-rows>
+    {
+      rows.map((r) => (
+        <p role="group" aria-label={r.label} data-gf={r.id}>
+          <button type="button" value="" aria-pressed="true">{r.all}</button>
+          {r.of.map(([value, label]) => <button type="button" value={value} aria-pressed="false">{label}</button>)}
+        </p>
+      ))
+    }
+    <p data-gf-new hidden><button type="button" aria-pressed="false" data-gf-fresh>まだ遊んでいないもの</button></p>
+  </div>
+  <button type="button" class="gf-open" aria-expanded="false" aria-controls="gf-rows" data-gf-open>しぼる</button>
 </div>
 
 <script>
   import { onPage } from '../lib/page-life';
+  import { GAMES_PICKED_KEY } from '../lib/storage-keys';
   import { splitPlayed } from '../lib/records';
 
   onPage('game-filter', (signal) => {
@@ -48,8 +55,15 @@ const rows = [
     const picked: Record<string, string> = { who: '', feel: '' };
     const $ = (name: string) => box.querySelector<HTMLElement>(`[data-gf-${name}]`)!;
     let fresh = false;
-    // What was chosen stays in the address, so that the way back from a game finds the same wall.
-    const asked = new URLSearchParams(location.search);
+    // What was chosen stays in the address, so that the way back from a game finds the same wall; for whoever
+    // comes back by the menu it is kept until the tab is closed.
+    let kept = '';
+    try {
+      kept = sessionStorage.getItem(GAMES_PICKED_KEY) ?? '';
+    } catch {
+      /* storage unavailable */
+    }
+    const asked = new URLSearchParams(location.search || kept);
     for (const row of box.querySelectorAll<HTMLElement>('[data-gf]')) {
       const id = row.dataset.gf!;
       const buttons = [...row.querySelectorAll('button')];
@@ -57,12 +71,17 @@ const rows = [
       for (const b of buttons)
         b.addEventListener('click', () => {
           picked[id] = b.value;
-          update();
+          change();
           keep();
         });
     }
     const keep = () => {
       const q = new URLSearchParams(Object.entries(picked).filter(([, v]) => v)).toString();
+      try {
+        sessionStorage.setItem(GAMES_PICKED_KEY, q);
+      } catch {
+        /* storage unavailable */
+      }
       history.replaceState(history.state, '', `${location.pathname}${q ? `?${q}` : ''}${location.hash}`);
     };
     const update = () => {
@@ -73,7 +92,6 @@ const rows = [
         played = new Set();
       }
       $('new').hidden = !played.size;
-      $('note').textContent = `${cards.length}本のうち${played.size}本に記録があります`;
       if (!played.size) fresh = false;
       $('fresh').setAttribute('aria-pressed', String(fresh));
       let left = 0;
@@ -84,27 +102,39 @@ const rows = [
         if (fits) left++;
       }
       const on = fresh || Object.values(picked).some(Boolean);
-      for (const grid of document.querySelectorAll('[data-game-grid]')) grid.classList.toggle('is-filtered', on);
+      document.querySelector('.board-in')!.classList.toggle('is-filtered', on);
       for (const row of box.querySelectorAll<HTMLElement>('[data-gf]')) for (const b of row.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.value === picked[row.dataset.gf!]));
-      // Each heading counts what is under it now; a section with nothing left goes away.
-      for (const section of document.querySelectorAll<HTMLElement>('[data-game-section]')) {
-        const shown = section.querySelectorAll('[data-game]:not([hidden])').length;
-        const count = section.querySelector('[data-game-count]');
-        if (count) count.textContent = String(shown);
-        section.hidden = shown === 0;
-      }
-      $('two').hidden = !(picked.who === 'futari' || picked.who === 'minna') || !left;
+      const total = document.querySelector<HTMLElement>('[data-game-total]')!;
+      total.textContent = on ? String(left) : total.dataset.gameTotal!;
+      const pair = (picked.who === 'futari' || picked.who === 'minna') && left > 0;
+      $('two').hidden = !pair;
       $('none').hidden = left > 0;
+      $('word').hidden = !pair && left > 0;
+      // On a small screen the bar is one button, which says what is chosen.
+      const chosen = [...box.querySelectorAll('[data-gf-rows] button[aria-pressed="true"]')].filter((b) => (b as HTMLButtonElement).value || b === $('fresh')).map((b) => b.textContent);
+      $('open').textContent = chosen.length ? `${chosen.join('・')}　${left}本` : 'しぼる';
+      $('open').classList.toggle('is-on', chosen.length > 0);
     };
+    // The posters walk to their new places, where the browser can do that by itself.
+    const change = () => {
+      const top = document.querySelector('[data-board]')!;
+      const go = () => {
+        update();
+        if (top.getBoundingClientRect().top < 0) top.scrollIntoView({ block: 'start', behavior: 'instant' });
+      };
+      if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) go();
+      else document.startViewTransition(go);
+    };
+    const open = (on: boolean) => {
+      $('rows').classList.toggle('is-open', on);
+      $('open').setAttribute('aria-expanded', String(on));
+    };
+    $('open').addEventListener('click', () => open(!$('rows').classList.contains('is-open')));
+    document.addEventListener('click', (e) => !box.contains(e.target as Node) && open(false), { signal });
+    document.addEventListener('keydown', (e) => e.key === 'Escape' && open(false), { signal });
     $('fresh').addEventListener('click', () => {
       fresh = !fresh;
-      update();
-    });
-    $('clear').addEventListener('click', () => {
-      picked.who = picked.feel = '';
-      fresh = false;
-      update();
-      keep();
+      change();
     });
     update();
     box.hidden = false;

@@ -381,8 +381,10 @@ function finish() {
   $('endSec').textContent = s;
   const record = won(g) && old !== null && s < old;
   const best = d.best === null ? '' : record ? `この日の 新記録（前は ${old}秒）` : `この日の いちばんは ${Math.ceil(d.best)}秒`;
+  // 鬼で終わった回のほうが みじかいとき、数字が かわらないわけを言う
+  const lost = !won(g) && d.best !== null && s < d.best ? '鬼で 終わった回は、入らない' : '';
   const goal = ok ? '' : i + 1 < DAYS.length && isOpen(i + 1) ? `めあては、鬼で終わらず ${limit}秒まで` : won(g) ? `${limit}秒までなら、つぎの日へ` : `鬼で終わらず ${limit}秒までなら、つぎの日へ`;
-  $('endBest').textContent = [best, goal].filter(Boolean).join('\n');
+  $('endBest').textContent = [best, lost, goal].filter(Boolean).join('\n');
   $('endLine').textContent = why();
   $('score').innerHTML = ribbon();
   const next = ok && i + 1 < DAYS.length;
@@ -460,7 +462,7 @@ $('goList').onclick = () =>
     () => $('card').querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => begin(Number(b.dataset.i)))),
   );
 $('goHelp').onclick = () =>
-  card(`<h2 id="cardTitle">遊び方</h2><ul><li>影を ふまれた人が、つぎの鬼。日が しずんだとき 鬼だった人の 負け。</li><li>鬼だった時間は、みじかいほど よい。日ごとの 秒数（10〜20秒）までで にげきると、つぎの日が ひらく。3回 あそんでも ひらく。</li><li>鬼になったら、数えたあと、だれかの影を ふみにいく。ふみかえしは なし。</li><li>影は 太陽の はんたいへ のびる。日が ひくくなるほど、長くなる。</li><li>木や 小屋の影に 入ると、自分の影は きえる。でも、${HIDE}秒まで。</li><li>影は、壁に あたると 壁を のぼる。のぼった影は ふめない。</li><li class="keys">キーボードは、矢印キーで 走る。</li></ul><button class="btn" data-close>とじる</button>`);
+  card(`<h2 id="cardTitle">遊び方</h2><ul><li>影を ふまれた人が、つぎの鬼。日が しずんだとき 鬼だった人の 負け。</li><li>鬼だった時間は、みじかいほど よい。日ごとの 秒数（10〜30秒）までで にげきると、つぎの日が ひらく。3回 あそんでも ひらく。</li><li>鬼になったら、数えたあと、だれかの影を ふみにいく。ふみかえしは なし。</li><li>影は 太陽の はんたいへ のびる。日が ひくくなるほど、長くなる。</li><li>木や 小屋の影に 入ると、自分の影は きえる。でも、${HIDE}秒まで。</li><li>影は、壁に あたると 壁を のぼる。のぼった影は ふめない。</li><li class="keys">キーボードは、矢印キーで 走る。</li></ul><button class="btn" data-close>とじる</button>`);
 const nextDay = () => Math.max(0, save.days.findIndex((d, n) => !d.won && isOpen(n)));
 $('go').onclick = () => begin(nextDay());
 function title() {

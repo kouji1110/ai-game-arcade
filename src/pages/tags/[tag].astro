@@ -2,7 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PosterWall from '../../components/PosterWall.astro';
+import PosterBoard from '../../components/PosterBoard.astro';
 import TagList from '../../components/TagList.astro';
 import { collectTags, publishedGames, tagLabel, tagNote } from '../../lib/games';
 import { kidsPath } from '../../lib/kodomo';
@@ -20,47 +20,37 @@ const games = all.filter((g) => g.data.tags.includes(tag));
 ---
 
 <BaseLayout title={name}>
-  <section class="page-head tag-head">
-    <p class="eyebrow">タグでしぼったゲーム</p>
-    <h1>{name}<span class="tag-count num">{games.length}<small>本</small></span></h1>
-    {tagNote(tag) && <p>{tagNote(tag)}</p>}
-    {
-      tag === 'kodomo' && (
-        <p class="tag-kids">
-          <a class="btn btn-hi" href={kidsPath(import.meta.env.BASE_URL)}>大きな字のページ「こどもと遊ぶ」で見る</a>
-        </p>
-      )
-    }
-  </section>
+  <div class="board is-only">
+    <PosterBoard games={games}>
+      <Fragment slot="title">
+        <h1 class={name.length > 6 ? 'is-long' : undefined}>{name}</h1>
+        <p><b>{games.length}<small>本</small></b></p>
+      </Fragment>
+    </PosterBoard>
+  </div>
+  {tagNote(tag) && <p class="tag-note">{tagNote(tag)}</p>}
+  {
+    tag === 'kodomo' && (
+      <p class="tag-kids">
+        <a class="btn btn-hi" href={kidsPath(import.meta.env.BASE_URL)}>大きな字のページ「こどもと遊ぶ」で見る</a>
+      </p>
+    )
+  }
   <TagList tags={collectTags(all)} current={tag} total={all.length} />
-  <PosterWall games={games} />
 </BaseLayout>
 
 <style is:global>
   @import '../../styles/records.css';
-  @import '../../styles/games-wall.css';
+  @import '../../styles/games-board.css';
 </style>
 
 <style>
-  .tag-head h1 {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px 18px;
-    max-width: none;
-  }
-  /* 本数は見出しの横に、同じ太い数字で。 */
-  .tag-count {
-    white-space: nowrap;
-    font-size: 0.6em;
+  .tag-note {
+    margin: 0 0 20px;
     color: var(--muted);
   }
-  .tag-count small {
-    margin-left: 3px;
-    font-size: 0.6em;
-  }
   .tag-kids {
-    margin-top: 20px;
+    margin: 0 0 20px;
   }
   .tag-kids .btn::after {
     content: '→';

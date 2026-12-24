@@ -1,13 +1,16 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PosterWall from '../../components/PosterWall.astro';
+import PosterBoard from '../../components/PosterBoard.astro';
 import TagList from '../../components/TagList.astro';
 import GameFilter from '../../components/GameFilter.astro';
 import FavStrip from '../../components/FavStrip.astro';
 import { collectTags, publishedGames } from '../../lib/games';
 import { DAILY_GAMES } from '../../lib/daily';
+import { kidsPath } from '../../lib/kodomo';
+import { joinBase } from '../../lib/paths';
 
+const base = import.meta.env.BASE_URL;
 const games = publishedGames(await getCollection('games'));
 const isDaily = (id: string) => DAILY_GAMES.some((d) => d.slug === id);
 // Each game hangs once: the ones that change every day on their own wall.
@@ -16,30 +19,28 @@ const others = games.filter((g) => !isDaily(g.id));
 ---
 
 <BaseLayout title="ゲーム" description="AIが作ったブラウザゲームの一覧。登録なしで、スマホでもPCでもすぐに遊べます。">
-  <section class="page-head">
-    <h1>ゲーム</h1>
-    <p>ぜんぶで{games.length}本。気になったポスターを押すと、登録なしですぐ遊べます。</p>
-  </section>
   <FavStrip games={games} />
-  <GameFilter games={games.map((g) => ({ id: g.id, players: g.data.players }))} />
-  <section aria-labelledby="games-any-title" data-game-section>
-    <div class="sec-head">
-      <h2 id="games-any-title">いつでも遊べるゲーム</h2>
-      <span class="sec-count"><span data-game-count>{others.length}</span>本・新しい順</span>
+  <div class="board" data-board>
+    <div class="board-in">
+    <section aria-labelledby="games-title">
+      <PosterBoard games={others} end={{ href: joinBase(base, 'nanpun/'), title: '迷ったら', text: '時間と人数から、代わりにえらびます' }}>
+        <Fragment slot="title">
+          <h1 id="games-title">ゲーム</h1>
+          <p><b><span data-game-total={others.length}>{others.length}</span><small>本</small></b>登録なしで遊べます</p>
+        </Fragment>
+      </PosterBoard>
+    </section>
+    <section id="daily" aria-labelledby="games-daily-title">
+      <PosterBoard games={dailies} tone="hi" end={{ href: kidsPath(base), title: 'こどもと', text: '大きな字で、負けないゲーム' }}>
+        <Fragment slot="title">
+          <h2 id="games-daily-title">毎日<br />0時に<br />かわる</h2>
+          <p><b>{dailies.length}<small>本</small></b></p>
+        </Fragment>
+      </PosterBoard>
+    </section>
     </div>
-    <PosterWall games={others} ask />
-  </section>
-  {
-    dailies.length > 0 && (
-      <section class="games-daily" id="daily" aria-labelledby="games-daily-title" data-game-section>
-        <div class="sec-head">
-          <h2 id="games-daily-title">毎日の問題</h2>
-          <span class="sec-count"><span data-game-count>{dailies.length}</span>本・毎日0時にかわります</span>
-        </div>
-        <PosterWall games={dailies} />
-      </section>
-    )
-  }
+    <GameFilter games={games.map((g) => ({ id: g.id, players: g.data.players }))} />
+  </div>
   <section class="games-kinds" aria-labelledby="games-kinds-title">
     <h2 id="games-kinds-title">種類の名前でさがす</h2>
     <TagList tags={collectTags(games)} total={games.length} />
@@ -49,12 +50,25 @@ const others = games.filter((g) => !isDaily(g.id));
 <script>
   import { onPage } from '../../lib/page-life';
   import { jstDayKey } from '../../lib/artworks';
-  import { dailyKey, dailyStatus, parseDays } from '../../lib/daily';
+  import { DAILY_GAMES, dailyKey, dailyPick, dailyStatus, parseDays } from '../../lib/daily';
 
   onPage('games-daily', () => {
     const els = document.querySelectorAll<HTMLElement>('[data-games-daily]');
     if (!els.length) return;
     const today = jstDayKey(new Date());
+    // The large sheet of the yellow wall is 今日の1問, the same as on the home page.
+    const hung = [...document.querySelectorAll<HTMLElement>('#daily [data-game]')];
+    const large = hung[0];
+    const pick = dailyPick(today, DAILY_GAMES);
+    const chosen = hung.find((li) => li.dataset.game === pick);
+    if (large && chosen && chosen !== large) {
+      const [a, b] = [chosen.querySelector('img')!, large.querySelector('img')!];
+      a.sizes = b.sizes;
+      a.loading = 'eager';
+      chosen.classList.add('pb-big');
+      large.classList.toggle('pb-big', false);
+      large.before(chosen);
+    }
     for (const el of els) {
       let raw: string | null = null;
       try {
@@ -73,6 +87,6 @@ const others = games.filter((g) => !isDaily(g.id));
 
 <style is:global>
   @import '../../styles/records.css';
-  @import '../../styles/games-wall.css';
+  @import '../../styles/games-board.css';
   @import '../../styles/games-fav.css';
 </style>

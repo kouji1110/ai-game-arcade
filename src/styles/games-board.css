@@ -1,0 +1,522 @@
+/* ---------- The wall of /games/ and /tags/: posters pasted edge to edge (PosterBoard.astro) ---------- */
+.board {
+  --cols: 8;
+  margin: 16px calc(50% - 50vw) 0;
+  background: #17181d;
+}
+
+.board,
+.board section {
+  scroll-margin-top: var(--header-h);
+}
+
+.board.is-only {
+  margin-bottom: 40px;
+}
+
+.pb li[hidden] {
+  display: none;
+}
+
+.pb {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-flow: dense;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pb.is-few {
+  --cols: 4;
+}
+
+.pb li {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+/* What fits hangs on one wall under one heading, wherever it hung before. */
+.board-in.is-filtered {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-flow: dense;
+}
+
+.board-in.is-filtered :is(section, .pb) {
+  display: contents;
+}
+
+.board-in.is-filtered :is(.pb-end, .is-hi) {
+  display: none;
+}
+
+.pb .pb-big {
+  grid-area: span 2 / span 2;
+}
+
+.pb a {
+  position: absolute;
+  inset: 0;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.pb-sheet,
+.pb-sheet img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pb-sheet img {
+  object-fit: cover;
+}
+
+/* What the poster cannot say. */
+.pb-say {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px 14px;
+  background: #0f1014;
+  color: #ffffff;
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  word-break: auto-phrase;
+  --ph: 1;
+  translate: 0 101%;
+  transition: translate 0.22s var(--ease);
+}
+
+.pb-say strong {
+  font-family: var(--display);
+  font-size: var(--fs-base);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.pb-big .pb-say strong {
+  font-size: var(--fs-xl);
+}
+
+@media (hover: hover) {
+  .pb a:hover .pb-say {
+    translate: 0;
+  }
+}
+
+.pb a:focus-visible {
+  outline: 4px solid var(--hi);
+  outline-offset: -4px;
+}
+
+.pb a:focus-visible .pb-say {
+  translate: 0;
+}
+
+/* Small labels pasted over a corner. */
+.pb-marks {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.pb-marks em,
+.pb .record-card {
+  padding: 2px 9px;
+  border-radius: var(--r-pill);
+  background: #ffffff;
+  color: #0f1014;
+  font-size: var(--fs-2xs);
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1.6;
+}
+
+.pb-marks em[hidden],
+.pb-marks .pb-new {
+  display: none;
+}
+
+.pb .is-new .pb-new {
+  display: inline-block;
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.pb-marks .pb-status.done {
+  background: #07733f;
+  color: #ffffff;
+}
+
+.pb .record-card {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  max-width: calc(100% - 16px);
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.pb .record-card[hidden] {
+  display: none;
+}
+
+.pb .record-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.pb .record-value {
+  font-size: inherit;
+  font-weight: inherit;
+  text-wrap: nowrap;
+}
+
+/* The heading is a sheet of the wall too; its letters are as wide as the sheet. */
+.pb-title > div {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: space-between;
+  padding: 9cqi;
+}
+
+.pb .pb-title {
+  background: #0f1014;
+  color: #ffffff;
+}
+
+.pb .pb-title.is-hi {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.pb-title :is(h1, h2) {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 27cqi;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.05em;
+}
+
+.pb-title h2,
+.pb-title .is-long {
+  font-size: 21cqi;
+}
+
+.pb-title p {
+  margin: 0;
+  font-size: max(11.5px, 8cqi);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.pb-title p b {
+  display: block;
+  font-family: var(--display);
+  font-size: 24cqi;
+  line-height: 1.1;
+}
+
+.pb-title p small {
+  margin-left: 0.1em;
+  font-size: 0.5em;
+}
+
+/* What is left of the last row. */
+.pb .pb-end {
+  --span: var(--e8);
+  grid-column: span var(--span);
+  aspect-ratio: auto;
+  min-height: 160px;
+}
+
+.pb-end a {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  padding: 16px;
+  background: #2b2e37;
+  text-align: center;
+  transition: background 0.15s;
+}
+
+.pb-end a:hover {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.pb-end strong {
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.pb-end span {
+  font-size: var(--fs-xs);
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+/* ---------- The bar at the foot of the window: whom one plays with, what one feels like ---------- */
+.gf {
+  position: sticky;
+  z-index: 20;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: center;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  /* It comes to rest below the wall. */
+  margin: 14px auto 40px;
+}
+
+.gf[hidden],
+.gf [hidden] {
+  display: none;
+}
+
+/* The radio's own bar stands in the same place while it plays. */
+@media (max-width: 1180px) {
+  body:has(.radio-mini:not([hidden])) .gf {
+    bottom: calc(82px + env(safe-area-inset-bottom));
+  }
+}
+
+.gf-rows {
+  display: flex;
+  align-items: center;
+  gap: 4px 18px;
+  padding: 6px;
+  border-radius: 30px;
+  background: var(--ink);
+  outline: 2px solid #ffffff;
+}
+
+.gf p {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+}
+
+.gf button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: #ffffff;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.gf button:hover {
+  background: #2b2e37;
+}
+
+.gf button[aria-pressed='true'] {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+/* Without a mouse row: one button that says what is chosen, and the choices above it. */
+.gf .gf-open {
+  display: none;
+}
+
+.gf-word {
+  margin-bottom: 8px;
+  padding: 4px 16px;
+  border-radius: 22px;
+  background: #ffffff;
+  outline: 2px solid var(--ink);
+  color: #0f1014;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-align: center;
+}
+
+.gf-word a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+}
+
+.games-kinds {
+  margin-top: 56px;
+}
+
+@media (min-width: 1700px) {
+  .board {
+    --cols: 10;
+  }
+
+  .pb .pb-end {
+    --span: var(--e10);
+  }
+}
+
+@media (max-width: 1200px) {
+  .board {
+    --cols: 6;
+  }
+
+  .pb .pb-end {
+    --span: var(--e6);
+  }
+}
+
+@media (max-width: 900px) {
+  .board {
+    --cols: 5;
+  }
+
+  .pb .pb-end {
+    --span: var(--e5);
+  }
+
+  .gf-rows {
+    display: none;
+  }
+
+  .gf-rows.is-open {
+    display: grid;
+    margin-bottom: 8px;
+  }
+
+  .gf .gf-rows button {
+    padding: 0 11px;
+  }
+
+  .gf .gf-open {
+    display: block;
+    padding: 0 24px;
+    background: var(--ink);
+    outline: 2px solid #ffffff;
+    font-size: var(--fs-base);
+  }
+
+  .gf .gf-open.is-on {
+    background: var(--hi);
+    color: var(--on-hi);
+    outline-color: var(--ink);
+  }
+}
+
+@media (max-width: 600px) {
+  .board {
+    --cols: 3;
+  }
+
+  .pb.is-few {
+    --cols: 2;
+  }
+
+  .pb .pb-end {
+    --span: var(--e3);
+    min-height: 120px;
+  }
+
+  .pb-marks {
+    top: 5px;
+    left: 5px;
+  }
+
+  .pb .record-card {
+    bottom: 5px;
+    left: 5px;
+    max-width: calc(100% - 10px);
+  }
+
+  .pb-marks em,
+  .pb .record-card {
+    padding: 1px 7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-say {
+    transition: none;
+  }
+}
+
+/* ---------- 種類の名前 ---------- */
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 20px;
+}
+
+.tag-list a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+
+.tag-list a:hover {
+  background: var(--surface-2);
+}
+
+.tag-list a small {
+  font-family: var(--display);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.tag-list a[aria-current='page'] {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.tag-list a[aria-current='page'] small {
+  color: inherit;
+  opacity: 0.7;
+}
+
+/* A phone: the tags are one row to swipe along, not five rows before the games. */
+@media (max-width: 600px) {
+  .tag-list {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin: 0 -16px 16px;
+    padding: 4px 16px;
+    scrollbar-width: none;
+  }
+
+  .tag-list a {
+    flex: none;
+  }
+}

@@ -1,0 +1,75 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { DAILY_GAMES } from '../lib/daily';
+import { cardTags, tagLabel } from '../lib/games';
+import { bigSpots, endSpans } from '../lib/poster-board';
+import { gamePath, joinBase } from '../lib/paths';
+import { pic } from '../lib/pic';
+import RecordBadge from './RecordBadge.astro';
+
+/**
+ * The games as posters pasted edge to edge on one long wall, no margin between them, as on a building site in town.
+ * The heading of the wall is a sheet among the sheets (slot `title`), a few posters hang four times as large, and what
+ * a poster cannot say (kind of game, how many can play) comes up on it under a mouse or the keyboard.
+ */
+interface Props {
+  games: CollectionEntry<'games'>[];
+  /** The sheet of the heading: black, or yellow for the games that change every day. */
+  tone?: 'ink' | 'hi';
+  /** A last sheet that fills the open end of the wall and leads somewhere else. */
+  end?: { href: string; title: string; text: string };
+}
+const { games, tone = 'ink', end } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const daily = new Map(DAILY_GAMES.map((d) => [d.slug, d]));
+const big = new Set(bigSpots(games.length));
+const ends = endSpans(games.length + 1 + big.size * 3);
+const few = games.length < 7;
+---
+
+<ul class:list={['pb', { 'is-few': few }]} data-game-grid>
+  <li class:list={['pb-title', `is-${tone}`]}><div><slot name="title" /></div></li>
+  {
+    games.map((game, i) => {
+      const { title, tags, players } = game.data;
+      const large = big.has(i);
+      const kind = daily.get(game.id)?.note ?? cardTags(tags).filter((t) => t !== 'minna').slice(0, 2).map(tagLabel).join('・');
+      return (
+        <li class:list={{ 'pb-big': large }} data-game={game.id}>
+          <a href={gamePath(base, game.id)} data-new-id={`g:${game.id}`}>
+            <span class="pb-sheet" style={`view-transition-name: game-${game.id}`}>
+              <img
+                {...pic(joinBase(base, `play/${game.id}/poster.jpg`), large ? 260 : few ? 195 : 130, large ? 480 : few ? 360 : 230)}
+                alt=""
+                width="420"
+                height="560"
+                loading={i < 6 ? 'eager' : 'lazy'}
+                decoding="async"
+              />
+            </span>
+            <span class="pb-say">
+              <strong>{title}</strong>
+              {players && <b>{players[0]}〜{players[1]}人で</b>}
+              <span>{kind}</span>
+            </span>
+            <span class="pb-marks">
+              <em class="pb-new">新着</em>
+              {daily.has(game.id) && <em class="pb-status" data-games-daily={game.id} hidden />}
+            </span>
+          </a>
+          <RecordBadge slug={game.id} />
+        </li>
+      );
+    })
+  }
+  {
+    end && (
+      <li class="pb-end" style={Object.entries(ends).map(([columns, span]) => `--e${columns}:${span}`).join(';')}>
+        <a href={end.href}>
+          <strong>{end.title}</strong>
+          <span>{end.text}</span>
+        </a>
+      </li>
+    )
+  }
+</ul>

@@ -1,0 +1,129 @@
+/* 404番地: the empty lot of the page that is not there (404.astro). */
+.lot {
+  --sky: #cfe6f2;
+  --under: #cfe6f2;
+  --wash: #ffffff;
+  position: relative;
+  display: grid;
+  height: clamp(420px, 100svh - var(--head-top) - 200px, 640px);
+  margin: 0 calc(50% - 50vw);
+  overflow: hidden;
+  background: var(--sky);
+  color: #0f1014;
+}
+.lot[data-time='morning'] {
+  --sky: #f6dcc4;
+  --under: #f6ece2;
+  --wash: #ffeedd;
+}
+.lot[data-time='evening'] {
+  --sky: #efa777;
+  --under: #f8d0b2;
+  --wash: #f6cdaa;
+}
+.lot[data-time='night'] {
+  --sky: #1b2345;
+  --under: #404962;
+  --wash: #6b79b3;
+  color: #ffffff;
+}
+.lot-street {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 78%;
+}
+.lot-day {
+  isolation: isolate;
+}
+/* The sky under the wash; times the wash it is --sky, which stands above the picture. */
+.lot-sky {
+  fill: var(--under);
+}
+.lot-wash {
+  fill: var(--wash);
+  mix-blend-mode: multiply;
+}
+.lot-street text {
+  font-family: var(--display);
+}
+.lot .yuki,
+.lot-yuki,
+.lot-lit {
+  display: none;
+}
+.lot.is-winter .yuki,
+.lot.is-winter .lot-yuki,
+.lot[data-time='night'] .lot-lit {
+  display: inline;
+}
+.lot-say {
+  position: relative;
+  padding: clamp(28px, 6vh, 56px) 24px 0;
+  text-align: center;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+.lot-say h1 {
+  margin: 0 0 6px;
+  font-size: clamp(1.6rem, 4.4vw, 3rem);
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+.lot-say p {
+  margin: 0;
+  font-weight: 700;
+}
+.near {
+  margin-top: 36px;
+}
+.near[hidden] {
+  display: none;
+}
+.near h2 {
+  margin: 0 0 12px;
+  font-size: var(--fs-2xl);
+}
+.near ul,
+.lot-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.near a {
+  display: grid;
+  padding: 14px 24px;
+  border-radius: var(--r-md);
+  background: var(--hi);
+  color: var(--on-hi);
+  text-decoration: none;
+}
+.near a span {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+.near a strong {
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  line-height: 1.4;
+}
+.lot-more {
+  margin-top: 32px;
+}
+.lot-more a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  font-weight: 700;
+  text-decoration: none;
+}
+.lot-more a:hover {
+  background: var(--hi);
+  color: var(--on-hi);
+}
