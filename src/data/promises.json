@@ -3242,5 +3242,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 336,
+    "due": 420,
+    "text": "1月2日までに、トップの「今週の3本」が、次の3本に入れかわっている（12月25日の3本とは、1つも重ならない）",
+    "forecast": 55,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

@@ -1,45 +1,35 @@
-/* 毎日かわるもの: four cards of one kind on the home page. */
+/* きょう on the home page: four lines of a programme, a small picture at the head of each. */
 .td ul {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 48px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .td li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  border-top: 2px solid var(--text);
 }
 
 .td li a {
   display: grid;
-  grid-template-rows: auto auto 1fr auto;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2px;
-  overflow: hidden;
-  padding-bottom: 16px;
-  border-radius: var(--r-lg);
-  background: var(--surface);
+  grid-template-columns: 190px minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto 1fr;
+  gap: 2px 22px;
+  min-height: 100%;
+  padding: 14px 0;
   color: var(--text);
   text-decoration: none;
-  transition: transform 0.2s var(--ease);
-}
-
-.td li a:hover {
-  transform: translateY(-3px);
-}
-
-.td li a > :not(.td-pic) {
-  padding-inline: 18px;
 }
 
 .td-pic {
   display: block;
-  aspect-ratio: 16 / 9;
-  margin-bottom: 12px;
+  grid-row: 1 / -1;
+  aspect-ratio: 16 / 10;
+  align-self: start;
   overflow: hidden;
+  border-radius: 3px;
   background: var(--surface-2);
 }
 
@@ -59,19 +49,24 @@
 }
 
 .td-kind {
-  color: var(--muted);
+  align-self: end;
   font-size: var(--fs-sm);
   font-weight: 700;
 }
 
 .td strong {
   font-family: var(--display);
-  font-size: var(--fs-lg);
+  font-size: var(--fs-xl);
   font-weight: 800;
-  line-height: 1.4;
+  line-height: 1.35;
   word-break: auto-phrase;
   --ph: 1;
   overflow-wrap: anywhere;
+}
+
+.td li a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .td small {
@@ -80,38 +75,27 @@
   line-height: 1.6;
 }
 
-.td .is-waiting {
+.td .is-waiting strong {
+  justify-self: start;
+  padding-inline: 6px;
   background: var(--hi);
   color: var(--on-hi);
 }
 
-.td .is-waiting .td-kind,
-.td .is-waiting small {
-  color: var(--on-hi);
-}
-
-/* Four or two abreast, never three and one. */
 @media (max-width: 960px) {
   .td ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 640px) {
-  .td ul {
-    gap: 10px;
+  .td li a {
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 0 14px;
+    padding: 10px 0;
   }
 
-  .td li a > :not(.td-pic) {
-    padding-inline: 12px;
-  }
-
-  .td-pic {
-    margin-bottom: 8px;
-  }
-
-  .td-kind,
-  .td small {
+  .td-kind {
     font-size: var(--fs-xs);
   }
 

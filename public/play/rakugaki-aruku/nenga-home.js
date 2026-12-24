@@ -57,9 +57,9 @@ export function createRoadArt(canvas, { pet = null, day = 0, snow = false, sunri
     const [pw, ph] = [Math.round(w * r), Math.round(h * r)];
     if (canvas.width !== pw || canvas.height !== ph) Object.assign(canvas, { width: pw, height: ph });
     const wide = w >= 900;
-    const low = wide ? h * 0.6 : Math.min(h * 0.56, room() - 16);
+    const low = wide ? h * 0.52 : Math.min(h * 0.56, room() - 16);
     const scale = Math.min(w / (wide ? 1300 : 640), low / 400);
-    const mid = w * (wide ? 0.6 : 0.5);
+    const mid = w * (wide ? 0.74 : 0.5);
     const x = from + walker.at;
     cam = cam === null ? x : cam + (x - cam) * (1 - Math.exp(-dt * 5));
     c.setTransform(r, 0, 0, r, 0, 0);

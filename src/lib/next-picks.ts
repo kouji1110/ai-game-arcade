@@ -193,6 +193,6 @@ export const HOME_PICKS: readonly { slug: string; how: string }[] = [
   { slug: 'ichiman-nen', how: 'ひとりで・6分' },
   { slug: 'cake-wa-buji', how: 'ひとりで・1箱1分' },
   { slug: 'zenbu-ka', how: 'ひとりでも、ふたりでも・3分' },
-  { slug: 'hiza-neko', how: 'ひとりで・1つ1分' },
+  { slug: 'nagadenwa', how: 'ひとりで・3分' },
   { slug: 'muzai-no-houga', how: '3人から8人・15分' },
 ];

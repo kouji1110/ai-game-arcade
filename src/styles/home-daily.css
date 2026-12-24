@@ -1,0 +1,131 @@
+/* ---------- 今日の1問 at the top of the home page (HomeDaily.astro) ---------- */
+.hd-one {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  align-items: end;
+  gap: 14px 16px;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+.hd-one[hidden] {
+  display: none;
+}
+/* The poster of the day on a board: two legs in the snow. */
+.hd-board {
+  position: relative;
+  display: block;
+  border: 5px solid #ffffff;
+  border-radius: 6px;
+  background: #ffffff;
+}
+.hd-board::before,
+.hd-board::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 90%;
+  width: 7px;
+  height: calc(10% + 16px);
+  background: #6b4a35;
+}
+.hd-board::before {
+  left: 14%;
+}
+.hd-board::after {
+  right: 14%;
+}
+.hd-board img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  border-radius: 2px;
+}
+.hd-text {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+.hd-text strong {
+  font-family: var(--display);
+  font-size: clamp(1.55rem, 7vw, 2rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+.hd-text .nw {
+  display: inline-block;
+}
+.hd-note {
+  font-weight: 700;
+  line-height: 1.5;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+.hd-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: center;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.hd-more .daily-status {
+  margin: 0;
+}
+.hd-more:not(:has(> :not([hidden]))) {
+  display: none;
+}
+.hd-go {
+  grid-column: 1 / -1;
+  min-height: 58px;
+  font-size: var(--fs-lg);
+}
+@media (min-width: 900px) {
+  .hd-one {
+    grid-template-columns: 252px minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    gap: 18px 40px;
+  }
+  .hd-board {
+    grid-row: 1 / 3;
+    border-width: 8px;
+    border-radius: 10px;
+  }
+  .hd-board::before,
+  .hd-board::after {
+    width: 12px;
+    height: calc(10% + 26px);
+  }
+  .hd-text {
+    gap: 10px;
+  }
+  .hd-text strong {
+    font-size: clamp(2.6rem, 4.4vw, 4rem);
+    line-height: 1.08;
+  }
+  .hd-note {
+    font-size: var(--fs-lg);
+  }
+  .hd-go {
+    grid-column: 2;
+    justify-self: start;
+    min-width: 320px;
+    min-height: 64px;
+  }
+}
+/* After the first week of January it stands on the page itself. */
+.hd-plain {
+  margin: 24px 0 0;
+  padding: 20px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  isolation: isolate;
+}
+.hd-plain .hd-board::before,
+.hd-plain .hd-board::after {
+  display: none;
+}

@@ -4,6 +4,7 @@
  */
 import { LOST, dayOf, handOver, kindOfRef, lostOf, lyingToday, parsePocket, type House, type Lost, type Pocket } from '../lib/otoshimono';
 import { drawLost } from '../lib/otoshimono-draw';
+import { MACHI_KEY, knowsTheTown, parseBeen } from '../lib/machi-been';
 import { OTOSHI_KEY } from '../lib/storage-keys';
 import css from './otoshimono.css?inline';
 
@@ -12,6 +13,13 @@ const read = (): Pocket => {
     return parsePocket(localStorage.getItem(OTOSHI_KEY));
   } catch {
     return parsePocket(null);
+  }
+};
+const knowsTown = (): boolean => {
+  try {
+    return knowsTheTown(parseBeen(localStorage.getItem(MACHI_KEY)));
+  } catch {
+    return false;
   }
 };
 /** False when nothing can be kept: then there is nothing to pick up either. */
@@ -107,7 +115,7 @@ export function openStreet(town: HTMLElement, signal: AbortSignal): void {
     const asked = !!ref && pocket.tried.includes(ref);
     if (ref && !asked) go.append(button(fresh ? 'btn btn-quiet' : 'btn btn-hi', `「${spot}」にとどける`, () => void knock(item, pic)));
     // 拾ったばかりのときは、いまいる家ではなく、地図のほうを目立たせる
-    if (!ref) words.append(el('p', 'lost-how', 'この町の、だれの物でしょう。作品のページの終わりが、その家の玄関です。'));
+    if (!ref) words.append(el('p', 'lost-how', 'この町の、だれの物でしょう。作品のページのいちばん下で、その家にとどけられます。'));
     if (!onMap) go.append(Object.assign(el('a', ref && !asked && !fresh ? 'btn btn-quiet' : 'btn btn-hi', '町の地図でさがす'), { href: map }));
     go.append(button('btn btn-quiet', '道にもどす', () => {
       write({ ...read(), have: undefined, tried: [], said: undefined });
@@ -150,7 +158,7 @@ export function openStreet(town: HTMLElement, signal: AbortSignal): void {
     if (have) return pocketed(have);
     const home = LOST.find((l) => l.owner === ref && pocket.done[l.id] && pocket.done[l.id]! < dayOf(Date.now()));
     const item = lyingToday(pocket, Date.now());
-    if (item && write(pocket)) return lying(item);
+    if (item && knowsTown() && write(pocket)) return lying(item);
     if (home) {
       const face = el('span', 'lost-face');
       face.innerHTML = drawLost(home.id);
@@ -159,39 +167,6 @@ export function openStreet(town: HTMLElement, signal: AbortSignal): void {
     box.hidden = true;
   };
   street();
-}
-
-/** At a house, with something in the hand: a round mark that leads to the door at the end of the page. */
-export function showWay(town: HTMLElement, signal: AbortSignal): void {
-  const item = lostOf(read().have);
-  if (!item) return;
-  const mark = button('lost-way', '', () => town.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
-  mark.innerHTML = drawLost(item.id);
-  mark.append(el('span', '', '玄関へ ↓'));
-  mark.setAttribute('aria-label', `${item.name}を持って、この家の玄関へ`);
-  const box = el('div', 'lost');
-  dressed(box, mark);
-  town.append(box);
-  // It leads the way in; whoever reads or plays on is left alone.
-  const away = () => {
-    if (scrollY < innerHeight * 1.2 && town.getBoundingClientRect().top > innerHeight) {
-      // From the first move on only the thing itself, so that it covers no button; and above whatever bar the page has.
-      if (scrollY > 40) mark.classList.add('is-round');
-      lift();
-      return;
-    }
-    box.remove();
-    removeEventListener('scroll', away);
-  };
-  const lift = () => {
-    let bar = document.elementsFromPoint(innerWidth - 40, innerHeight - 12).find((e) => !box.contains(e));
-    while (bar && !/sticky|fixed/.test(getComputedStyle(bar).position)) bar = bar.parentElement ?? undefined;
-    const top = bar?.getBoundingClientRect().top ?? innerHeight;
-    mark.style.bottom = top > innerHeight / 2 && top < innerHeight ? `${Math.round(innerHeight - top + 12)}px` : '';
-  };
-  lift();
-  addEventListener('scroll', away, { signal, passive: true });
-  document.addEventListener('otoshimono', () => box.remove(), { signal });
 }
 
 /** On 町の地図: the thing is a button of the bar, and opens above it. */

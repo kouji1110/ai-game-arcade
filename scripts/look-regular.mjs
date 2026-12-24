@@ -53,6 +53,9 @@ const memory = {
   'aga-born': '1984',
   'aga-machi': JSON.stringify(games.map((g) => `/games/${g.slug}/`)),
   'aga-seen': JSON.stringify(['g:daiya']),
+  // Something picked up in the street, and one question of 実験室 answered: both once broke a screen nobody looked at.
+  'aga-otoshimono': JSON.stringify({ have: 'kutsushita', tried: [], done: {} }),
+  'aga-lab': JSON.stringify({ 'monty-hall': { pick: 0, seen: true } }),
 };
 
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -61,7 +64,7 @@ const found = [];
 const queue = [...pages];
 const started = Date.now();
 await Promise.all(Array.from({ length: 6 }, async () => {
-  const context = await browser.newContext({ viewport: { width, height: width < 700 ? 844 : 900 }, hasTouch: width < 1100, isMobile: width < 1100, colorScheme: view.includes('d') ? 'dark' : 'light' });
+  const context = await browser.newContext({ viewport: { width, height: width < 380 ? 640 : width < 700 ? 844 : 900 }, hasTouch: width < 1100, isMobile: width < 1100, colorScheme: view.includes('d') ? 'dark' : 'light' });
   await context.addInitScript(() => {
     const knows = CSS.supports.bind(CSS);
     CSS.supports = (...a) => !a.join().includes('auto-phrase') && knows(...a);

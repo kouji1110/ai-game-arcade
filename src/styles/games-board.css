@@ -49,7 +49,7 @@
   display: contents;
 }
 
-.board-in.is-filtered :is(.pb-end, .is-hi) {
+.board-in.is-filtered :is(.pb-end, .is-hi, .pb-split) {
   display: none;
 }
 
@@ -109,9 +109,36 @@
   }
 }
 
+/* The frame is drawn over the picture: an outline on the link is painted under the sheet and is not seen. */
+.pb a {
+  scroll-margin: var(--header-h) 0 12px;
+}
+
 .pb a:focus-visible {
-  outline: 4px solid var(--hi);
-  outline-offset: -4px;
+  outline: none;
+}
+
+.pb a:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 3px solid #0f1014;
+  box-shadow:
+    inset 0 0 0 5px var(--hi),
+    inset 0 0 0 8px #0f1014;
+  pointer-events: none;
+}
+
+/* The bar at the foot must never lie on the poster the keyboard is at. */
+html:has(.gf:not([hidden])) {
+  scroll-padding-bottom: 88px;
+}
+
+@media (max-width: 1180px) {
+  html:has(.gf:not([hidden])):has(.radio-mini:not([hidden])) {
+    scroll-padding-bottom: 156px;
+  }
 }
 
 .pb a:focus-visible .pb-say {
@@ -231,6 +258,10 @@
   font-family: var(--display);
   font-size: 24cqi;
   line-height: 1.1;
+}
+
+.pb-title .pb-split {
+  display: block;
 }
 
 .pb-title p small {

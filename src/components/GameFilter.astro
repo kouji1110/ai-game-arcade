@@ -138,6 +138,20 @@ const rows = [
     });
     update();
     box.hidden = false;
+    // For the keyboard: from the head of the page straight to the bar, past sixty posters.
+    const skip = document.querySelector<HTMLAnchorElement>('[data-gf-skip]');
+    if (skip) {
+      skip.hidden = false;
+      skip.addEventListener(
+        'click',
+        (e) => {
+          e.preventDefault();
+          const small = $('open').offsetParent !== null;
+          (small ? $('open') : box.querySelector<HTMLElement>('[data-gf-rows] button'))?.focus();
+        },
+        { signal },
+      );
+    }
     window.addEventListener('storage', update, { signal });
     window.addEventListener('pageshow', update, { signal });
   });

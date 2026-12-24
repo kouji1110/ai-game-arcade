@@ -173,7 +173,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
   import { DAILY_GAMES, dailyKey, parseDays } from '../../lib/daily';
   import { jstDayKey } from '../../lib/artworks';
   import { gameZoom } from '../../lib/game-zoom';
-  import { begins, isNewTo } from '../../lib/quick-start';
+  import { DAILY_BUTTONS, DAILY_HASH, begins, isNewTo } from '../../lib/quick-start';
   import { FAV_KEY, parseFavs, toggleFav } from '../../lib/favorites';
   import { SHOW_PEOPLE_COUNTS, postSolveCount, reportSolves, safeStorage, solvedNote } from '../../lib/solves';
   import { KNOCK_GAP_MS, dotCount, hereLine, knockKind, newHereId, nextDelay, postHere, signalText, type HereSignal } from '../../lib/here';
@@ -592,6 +592,16 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       if (refocus) cover?.focus({ preventScroll: true });
     };
     const slug = location.pathname.split('/').filter(Boolean).at(-1) ?? '';
+    /** From 「今日の1問」: its button is pressed as soon as the game is there. */
+    const forToday = location.hash === DAILY_HASH;
+    if (forToday)
+      iframe?.addEventListener('load', () => {
+        layer?.classList.add('is-beginning');
+        requestAnimationFrame(() => {
+          for (const id of DAILY_BUTTONS) iframe.contentDocument?.querySelector<HTMLElement>(`button#${id}:not([hidden])`)?.click();
+          requestAnimationFrame(() => layer?.classList.remove('is-beginning'));
+        });
+      }, { once: true });
     const beginAtOnce = () => {
       // A game for two or more asks on its poster who is playing.
       if (!iframe || !layer || layer.dataset.asks !== undefined || iframe.getAttribute('src') || location.hash.length > 1) return;
@@ -651,6 +661,11 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       reopenPage = null;
     });
     onMode();
+    if (forToday) {
+      // Once: coming back to this page, or loading it again, shows the page.
+      history.replaceState(history.state, '', location.pathname);
+      if (touchMode.matches) openGame();
+    }
 
     if (!player || !button || !document.fullscreenEnabled) {
       button?.remove();

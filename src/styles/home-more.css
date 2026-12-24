@@ -1,15 +1,6 @@
 @media (max-width: 1000px) {
-  .daily-one-card {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  }
-
-  .top,
   .ai-in {
     grid-template-columns: 1fr;
-  }
-
-  .top {
-    padding-top: 36px;
   }
 
   .ai-recent ul {
@@ -18,81 +9,12 @@
 }
 
 @media (max-width: 640px) {
-  /* スマホの最初の画面: 見出しのすぐ下に今日の1問。説明とボタンはそのあと */
   .top {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    padding: 20px 0 24px;
-    gap: 0;
-  }
-
-  .top-copy {
-    display: contents;
-  }
-
-  .top-copy[hidden] {
-    display: none;
-  }
-
-  .top-copy .eyebrow {
-    order: 0;
-    align-self: flex-start;
-  }
-
-  .top-title {
-    order: 1;
-    margin-bottom: 18px;
-    font-size: clamp(1.5rem, 7vw, 2rem);
-  }
-
-  /* What happened to one's own things comes before anything new. */
-  .top .you {
-    order: 2;
-    margin-block: 0 28px;
-  }
-
-  .top-daily {
-    order: 3;
+    padding: 12px 0;
   }
 
   .top-lead {
-    order: 4;
-    margin: 24px 0 16px;
-    font-size: var(--fs-base);
-  }
-
-  .top-copy > .top-cta {
-    order: 5;
-  }
-
-  .top-cta .btn {
-    flex: 1 1 auto;
-  }
-
-  .top .daily-rest {
-    align-self: stretch;
-  }
-
-  .daily-one-art {
-    margin: 12px 0 12px 12px;
-  }
-
-  .daily-one-text {
-    padding: 16px 16px 0;
-  }
-
-  /* Beside the poster there is room for the label or the hint, not both. */
-  .daily-one-hint {
     display: none;
-  }
-
-  .daily-one-go {
-    min-width: 0;
-    margin: 12px 16px 16px;
-    padding: 6px 16px;
-    font-size: var(--fs-base);
-    line-height: 1.35;
   }
 
   .ai {

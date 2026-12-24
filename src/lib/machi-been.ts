@@ -19,6 +19,10 @@ export function addBeen(been: readonly string[], path: string): string[] {
   return been.includes(path) ? [...been] : [...been, path].slice(-MAX_BEEN);
 }
 
+/** Nothing lies in the street and nobody asks for advice before a visitor has opened this many pages: at a first visit nobody knew what it was for. */
+export const FIRST_VISITS = 4;
+export const knowsTheTown = (been: readonly string[]): boolean => been.length >= FIRST_VISITS;
+
 /** So many houses to a file of outlines for the end of a page (scripts/machi-kage.mts). */
 export const KAGE_PART = 12;
 

@@ -7,6 +7,7 @@ import GameFilter from '../../components/GameFilter.astro';
 import FavStrip from '../../components/FavStrip.astro';
 import { collectTags, publishedGames } from '../../lib/games';
 import { DAILY_GAMES } from '../../lib/daily';
+import { DAILY_HASH } from '../../lib/quick-start';
 import { kidsPath } from '../../lib/kodomo';
 import { joinBase } from '../../lib/paths';
 
@@ -19,6 +20,7 @@ const others = games.filter((g) => !isDaily(g.id));
 ---
 
 <BaseLayout title="ゲーム" description="AIが作ったブラウザゲームの一覧。登録なしで、スマホでもPCでもすぐに遊べます。">
+  <a class="skip-link" href="#gf-rows" data-gf-skip hidden>ゲームをしぼる</a>
   <FavStrip games={games} />
   <div class="board" data-board>
     <div class="board-in">
@@ -26,12 +28,15 @@ const others = games.filter((g) => !isDaily(g.id));
       <PosterBoard games={others} end={{ href: joinBase(base, 'nanpun/'), title: '迷ったら', text: '時間と人数から、代わりにえらびます' }}>
         <Fragment slot="title">
           <h1 id="games-title">ゲーム</h1>
-          <p><b><span data-game-total={others.length}>{others.length}</span><small>本</small></b>登録なしで遊べます</p>
+          <p>
+            <b><span data-game-total={games.length}>{games.length}</span><small>本</small></b>登録なしで遊べます
+            <span class="pb-split">{dailies.length}本は毎日かわる</span>
+          </p>
         </Fragment>
       </PosterBoard>
     </section>
     <section id="daily" aria-labelledby="games-daily-title">
-      <PosterBoard games={dailies} tone="hi" end={{ href: kidsPath(base), title: 'こどもと', text: '大きな字で、負けないゲーム' }}>
+      <PosterBoard games={dailies} tone="hi" hash={DAILY_HASH} end={{ href: kidsPath(base), title: 'こどもと', text: '大きな字で、負けないゲーム' }}>
         <Fragment slot="title">
           <h2 id="games-daily-title">毎日<br />0時に<br />かわる</h2>
           <p><b>{dailies.length}<small>本</small></b></p>
@@ -59,7 +64,7 @@ const others = games.filter((g) => !isDaily(g.id));
     // The large sheet of the yellow wall is 今日の1問, the same as on the home page.
     const hung = [...document.querySelectorAll<HTMLElement>('#daily [data-game]')];
     const large = hung[0];
-    const pick = dailyPick(today, DAILY_GAMES);
+    const pick = dailyPick(today);
     const chosen = hung.find((li) => li.dataset.game === pick);
     if (large && chosen && chosen !== large) {
       const [a, b] = [chosen.querySelector('img')!, large.querySelector('img')!];

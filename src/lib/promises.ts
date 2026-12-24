@@ -104,8 +104,8 @@ export function promiseStats(list: readonly Pledge[]): PromiseStats {
   };
 }
 
-/** A promise about what the review AIs will say, not about the works. Visitors never see those reviews. */
-export const aboutReviews = (p: Pick<Pledge, 'text'>): boolean => /レビュー|評論家|の点が/.test(p.text);
+/** A promise about what AIs will say in a review or a trial, not about the works: no visitor can check it. */
+export const aboutReviews = (p: Pick<Pledge, 'text'>): boolean => /レビュー|評論家|の点が|AI\s*[0-9０-９]+人/.test(p.text);
 
 /**
  * The promise to put in front of visitors: about the works, not about what the review AIs will say

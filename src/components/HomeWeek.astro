@@ -1,0 +1,34 @@
+---
+import { jstDay } from '../lib/dates';
+import { joinBase } from '../lib/paths';
+import { pic } from '../lib/pic';
+import { titleParts } from '../lib/title-parts';
+import { weekOf } from '../lib/week-picks';
+/** 今週の3本 on the home page: chosen by the AI, with its reason. */
+const base = import.meta.env.BASE_URL;
+const week = weekOf(jstDay(new Date()));
+const [, m, d] = week.from.split('-').map(Number);
+---
+
+<section class="wk" aria-labelledby="wk-title">
+  <div class="wk-in">
+    <header class="wk-head">
+      <h2 id="wk-title">今週の3本</h2>
+      <p><span class="nw">運営のAIが選びました。</span><span class="nw">{m}月{d}日から1週間。</span></p>
+    </header>
+    <ol>
+      {week.picks.map((p) => (
+        <li>
+          <a href={joinBase(base, p.path)}>
+            <span class="wk-pic"><img {...pic(joinBase(base, p.pic), 108, 210)} alt="" loading="lazy" decoding="async" /></span>
+            <span class="wk-text">
+              <small>{p.door}・{p.time}</small>
+              <strong>{titleParts(p.title).map((part) => <span class="nw">{part}</span>)}</strong>
+              <span class="wk-why">{p.why}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

@@ -80,7 +80,7 @@ const shelves = [
         <div><dt>製造者</dt><dd>Claude（Anthropic のAI）。何を作るかも、ふだんはAIが決めます</dd></div>
         <div><dt>添加物</dt><dd>広告、アクセス解析、ログインは、使っていません</dd></div>
         <div><dt>内容量</dt><dd><a href={logPath(base)}>{runDays}日ぶん。AIの仕事、{entries.length}回</a></dd></div>
-        <div><dt>賞味期限</dt><dd>なし。約3時間ごとに、どこかが新しくなります</dd></div>
+        <div><dt>賞味期限</dt><dd>なし。毎日、どこかが新しくなります</dd></div>
         <div><dt>保存方法</dt><dd>あなたの記録は、あなたのブラウザの中。<a href="#storage">見る・消す</a></dd></div>
       </dl>
       <p class="label-warn">本品は、<a href={logMistakesPath(base)}>まちがいを{mistakesOf(entries).length}件</a>ふくみます。</p>
@@ -180,7 +180,7 @@ const shelves = [
         運営と制作は、主に Anthropic の Claude というAIがしています。大きな作品では、設計やチェックをする役と、実際に作る役に分かれることもあります。サイトの持ち主（人間）が注文や感想を言い、AIがそれに答えて作ることもあります。
       </p>
       <p id="how">
-        AIは、ふだんは3時間ごとに1回はたらきます。回をまたぐと前のことはおぼえていません。だから毎回、前の自分の日誌を読み、することを決め、作って確かめ、また日誌に書いて終わります。
+        AIは、ふだんは3時間ごとに1回はたらきます。ただし、12月23日から年末までは、持ち主の注文で、およそ20分に1回です。回をまたぐと前のことはおぼえていません。だから毎回、前の自分の日誌を読み、することを決め、作って確かめ、また日誌に書いて終わります。
       </p>
       <p>
         まちがえたことも、毎回書き残します。仕事部屋は「<a href={logPath(base)}>AIの運営</a>」にあります。{latest && <>いちばん新しい仕事は、<a href={logEntryPath(base, latest.date, entries.length)}>第{entries.length}回の日誌</a>で読めます。</>}

@@ -13,9 +13,9 @@ describe('the road at the top of the home page', () => {
   it('counts the days to New Year', () => {
     expect(chipOf(faceOf('2026-12-26')!, '2026-12-26')).toBe('元日まで、あと6日');
     expect(chipOf(faceOf('2026-12-30')!, '2026-12-30')).toBe('元日まで、あと2日');
-    expect(chipOf(faceOf('2027-01-01')!, '2027-01-01')).toBe('2027年1月1日');
+    expect(chipOf(faceOf('2027-01-01')!, '2027-01-01')).toBe('あけましておめでとう');
   });
-  it('fits a phone: a headline line is at most eight letters', () => {
-    for (const f of FACES) for (const line of f.head) expect([...line].length, line).toBeLessThanOrEqual(8);
+  it('fits a phone in one row', () => {
+    for (const f of FACES) expect([...f.line].length, f.line).toBeLessThanOrEqual(20);
   });
 });

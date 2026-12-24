@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readdirSync } from 'node:fs';
-import { DAILY_GAMES, PICK_START, addDay, currentStreak, dailyKey, dailyPick, dailyStatus, parseDays, shiftYmd, streakLine } from '../src/lib/daily';
+import { DAILY_FACES, DAILY_GAMES, FACES_FROM, addDay, currentStreak, dailyKey, dailyPick, dailyStatus, parseDays, shiftYmd, streakLine } from '../src/lib/daily';
 
 describe('daily', () => {
   it('builds the key', () => {
@@ -71,35 +71,12 @@ describe('DAILY_GAMES', () => {
 });
 
 describe('dailyPick', () => {
-  const days = Array.from({ length: 40 }, (_, i) => shiftYmd(PICK_START, i));
-
-  it('keeps the puzzle that was on the page when the order was fixed', () => {
-    expect(dailyPick('2026-12-22', DAILY_GAMES)).toBe('nagashi-somen');
+  it('goes round the three faces from their first day, across the year', () => {
+    const days = Array.from({ length: 12 }, (_, i) => shiftYmd(FACES_FROM, i));
+    expect(days.map(dailyPick)).toEqual(Array.from({ length: 4 }, () => [...DAILY_FACES]).flat());
   });
 
-  it('shows every puzzle once before any comes back', () => {
-    const old = DAILY_GAMES.filter((g) => !g.since);
-    expect(new Set(days.slice(0, old.length).map((d) => dailyPick(d, old))).size).toBe(old.length);
-    expect(dailyPick(days[old.length], old)).toBe(dailyPick(days[0], old));
-  });
-
-  it('a new game changes no day before its first one, and opens on that day', () => {
-    // Late enough that every game of the list has had its first day: one still waiting would rightly go before it.
-    const at = DAILY_GAMES.length + 5;
-    const since = days[at];
-    const more = [{ slug: 'new-one', note: '', since }, ...DAILY_GAMES];
-    for (const d of days.slice(0, at)) expect(dailyPick(d, more)).toBe(dailyPick(d, DAILY_GAMES));
-    expect(dailyPick(since, more)).toBe('new-one');
-    for (let i = 1; i < days.length; i++) expect(dailyPick(days[i], more)).not.toBe(dailyPick(days[i - 1], more));
-  });
-
-  it('asks for `since` on every game added after the order was fixed', () => {
-    const fixed = 11;
-    expect(DAILY_GAMES.filter((g) => !g.since).length, 'give the new game a `since`').toBeLessThanOrEqual(fixed);
-  });
-
-  it('copes with a bad date and with no games', () => {
-    expect(dailyPick('nope', DAILY_GAMES)).toBe('nagashi-somen');
-    expect(dailyPick('2026-12-25', [])).toBeUndefined();
+  it('names only daily games, whatever the day', () => {
+    for (const day of ['2026-12-25', '2027-02-28', '2028-02-29', 'nope']) expect(DAILY_GAMES.some((g) => g.slug === dailyPick(day)), day).toBe(true);
   });
 });

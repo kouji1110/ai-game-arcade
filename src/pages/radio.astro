@@ -290,11 +290,11 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       peeking = !peeking;
       peek.setAttribute('aria-pressed', String(peeking));
       peek.textContent = peeking ? 'ちゃんとつぶる' : 'うす目をあける';
-      painted = 0;
+      painted = -Infinity;
     });
 
     let frame = 0;
-    let painted = 0;
+    let painted = -Infinity;
     const paint = (now: number) => {
       frame = requestAnimationFrame(paint);
       // 30 pictures a second are plenty for a town; one every ten seconds when motion is not wanted.
@@ -326,7 +326,7 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       const dpr = Math.min(2, devicePixelRatio || 1);
       canvas.width = Math.round(canvas.clientWidth * dpr);
       canvas.height = Math.round(canvas.clientHeight * dpr);
-      painted = 0;
+      painted = -Infinity;
     };
     const watch = new ResizeObserver(fit);
     watch.observe(canvas);
@@ -343,7 +343,7 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
         : '音を出さなくても、文字で読めます。';
       for (const b of root.querySelectorAll<HTMLElement>('[data-radio-channel]')) b.setAttribute('aria-pressed', String(Number(b.dataset.radioChannel) === radio.channel));
       $('tuner').style.setProperty('--at', String(radio.channel - 1));
-      painted = 0;
+      painted = -Infinity;
     };
     play.addEventListener('click', () => (radio.playing ? radio.stop() : radio.start()));
     for (const b of root.querySelectorAll<HTMLButtonElement>('[data-radio-channel]')) {

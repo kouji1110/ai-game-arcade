@@ -192,40 +192,6 @@
   padding: 0 14px;
 }
 
-.lost-way {
-  position: fixed;
-  z-index: 30;
-  right: 16px;
-  bottom: calc(16px + env(safe-area-inset-bottom));
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 60px;
-  padding: 4px 20px 4px 8px;
-  border: 0;
-  border-radius: var(--r-pill);
-  background: #14161b;
-  color: #ffffff;
-  outline: 2px solid #ffffff;
-  font: inherit;
-  font-size: var(--fs-sm);
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.lost .lost-way.is-round {
-  padding: 4px;
-}
-
-.lost .lost-way.is-round span {
-  display: none;
-}
-
-.lost .lost-way svg {
-  width: 52px;
-  height: 52px;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .lost-face.is-turning {
     animation: lost-turn 0.28s;
@@ -281,13 +247,6 @@
 
   .lost:not(.is-small) > .lost-pic .lost-face {
     width: 190px;
-  }
-}
-
-/* Over the poster, not over the buttons under it. */
-@media (min-width: 861px) {
-  .lost-way {
-    bottom: 96px;
   }
 }
 

@@ -78,6 +78,51 @@
   color: var(--hi);
   transform: translateY(-50%);
 }
+/* Right under the box, before the other lines. */
+.sg-answer {
+  order: 2;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: min(100% - 32px, 620px);
+  margin: 0 auto 12px;
+  scroll-margin-block: 80px 96px;
+}
+.sg-answer[hidden] {
+  display: none;
+}
+.sg-answer p {
+  margin: 0;
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.sg-answer a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 16px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+.sg-answer a:hover {
+  background: var(--surface-2);
+}
+.sg-answer strong {
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  line-height: 1.35;
+}
+.sg-answer .chip {
+  flex: none;
+}
+
 .sg-rows a {
   display: block;
   padding: 7px 0 6px;

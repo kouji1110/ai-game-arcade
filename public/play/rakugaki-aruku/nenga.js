@@ -504,7 +504,7 @@ function openWrite(prev) {
 /** 着く日に合った一言。 */
 function ideas() {
   const words = SAY[kindOf(letter.now ? Date.now() : newYear(Date.now()) || tomorrow(Date.now()))];
-  $('say').placeholder = words[0];
+  $('say').placeholder = `例: ${words[0]}`;
   $('ideas').replaceChildren(...words.slice(1).map((t) => {
     const b = Object.assign(document.createElement('button'), { type: 'button', textContent: t });
     b.onclick = () => ($('say').value = t);
@@ -513,7 +513,7 @@ function ideas() {
 }
 $('write').onsubmit = (e) => {
   e.preventDefault();
-  Object.assign(letter, { to: clean($('to').value, LONGEST.to).replace(/へ$/, ''), from: clean($('from').value, LONGEST.from), say: clean($('say').value, LONGEST.say, true) || $('say').placeholder, name: clean($('pet').value, LONGEST.name) });
+  Object.assign(letter, { to: clean($('to').value, LONGEST.to).replace(/へ$/, ''), from: clean($('from').value, LONGEST.from), say: clean($('say').value, LONGEST.say, true), name: clean($('pet').value, LONGEST.name) });
   openSend();
 };
 

@@ -69,7 +69,7 @@ export const SEA: readonly Sea[] = [
     drawn: 'いろいろな種類の特徴を、1ぴきにまとめました。', source: { name: 'ワシントン大学「A blind date in the deep sea」', url: 'https://www.washington.edu/news/2018/03/22/a-blind-date-in-the-deep-sea-first-ever-observations-of-a-living-anglerfish-a-female-with-her-tiny-mate-coupled-for-life/' },
   },
   {
-    slug: 'scalyfoot', name: 'ウロコフネタマガイ', yomi: '鉄のうろこの巻き貝', pitch: '足に鉄のよろいを着ていて、磁石にくっつく。', m: 2400, range: '1,700〜2,900 m（インド洋の、熱い水がわく所だけ）',
+    slug: 'scalyfoot', name: 'ウロコフネタマガイ', yomi: '鉄のうろこの巻き貝', pitch: '足に鉄のよろいを着ていて、磁石にくっつく。', m: 2400, range: '2,400〜2,900 m（インド洋の、熱い水がわく所だけ）',
     body: ['足が、黒いうろこでおおわれています。うろこには、硫化鉄という、鉄と硫黄の化合物が入っています。体に鉄を着ている動物は、ほかに知られていません。', '体から出た硫黄が、まわりの水の鉄と出会って、うろこの中で固まるようです。鉄の少ない場所に住むなかまのうろこは、白いままです。', '住んでいる場所を全部合わせても、サッカー場いくつか分。2019年に、海の底をほる計画のせいで絶滅するおそれがあるとして、はじめて「絶滅危惧」になった動物です。'],
     facts: [['大きさ', '4〜5 cm'], ['うろこ', '硫化鉄（場所によっては鉄なし）'], ['見つかった年', '2001年']], care: 'さびます。', dark: '見えません。鉄は、光りません。',
     size: { own: 4.5, ownName: 'ウロコフネタマガイ 4.5cm', ref: 2.65, refName: '500円玉 2.7cm' }, drawn: 'うろこの重なりかたと色を、写真に似せました。', source: { name: 'JAMSTEC の発表（2019年）', url: 'https://www.jamstec.go.jp/e/about/press_release/20190910/' },

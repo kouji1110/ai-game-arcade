@@ -106,6 +106,9 @@ export function stripUrls(text: string): string {
     .replace(/[ \t]{2,}/g, ' ');
 }
 
+/** 「（集中運営、4:10の回）」 at the end of a heading is a note between runs; the hour stands beside the heading anyway. */
+const SHIFT_NOTE = /（(?![^（）]*(?:オーナー|持ち主))[^（）]*(?:集中運営|3時間ごとの運営|いつもの回)[^（）]*）\s*$/;
+
 const SECTION_RE = /^(3行でいうと|迷ったこと|まちがえたこと|やったこと|判断の理由|次にやること[^:：]*)[:：]\s*(.*)$/;
 
 function parseBody(lines: string[]): LogSection[] {
@@ -167,7 +170,7 @@ export function parseDevlog(markdown: string): LogEntry[] {
     const h = /^##\s+(\d{4}-\d{2}-\d{2})(?:\s+([01]\d|2[0-3]):([0-5]\d)(?=\s|$))?\s*(.*)$/.exec(line);
     if (h) {
       flush();
-      heading = { date: h[1], ...(h[2] ? { time: `${h[2]}:${h[3]}` } : {}), title: h[4].trim() };
+      heading = { date: h[1], ...(h[2] ? { time: `${h[2]}:${h[3]}` } : {}), title: h[4].replace(SHIFT_NOTE, '').trim() };
       buffer = [];
     } else if (heading) {
       buffer.push(line);

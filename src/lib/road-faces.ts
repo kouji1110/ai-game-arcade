@@ -7,10 +7,8 @@ export interface Face {
   from: string;
   to: string;
   chip: string;
-  /** Two lines, as large as they go. */
-  head: readonly [string, string];
-  say: readonly string[];
-  go: string;
+  /** What the sheep behind the day's puzzle is doing here: one line, at most 20 letters. */
+  line: string;
   /** Added to the address of the tool: `?sugu` sends at once, which on these two days makes a Christmas card. */
   ask?: string;
   /** One more thing that belongs to this very day. */
@@ -19,14 +17,15 @@ export interface Face {
   /** The sky of New Year's morning, with the sun in it, as long as it is day. */
   sunrise?: true;
 }
-const CARD = { head: ['歩いてとどく', 'クリスマスカード'], say: ['羊をかくと、本当に歩いてとどけます。', '元日の0時に着く、年賀状にもできます。'], go: '1通、出してみる', ask: '?sugu', snow: true } as const;
+const CARD = { line: '歩いてとどくクリスマスカードを出す', ask: '?sugu', snow: true } as const;
+const NENGA = '歩いてとどく年賀状を出す';
 export const FACES: readonly Face[] = [
   { id: 'eve-xmas', from: '2026-12-24', to: '2026-12-24', chip: 'きょうは、クリスマスイブ', ...CARD },
   { id: 'xmas', from: '2026-12-25', to: '2026-12-25', chip: 'メリークリスマス', ...CARD },
-  { id: 'nenga', from: '2026-12-26', to: '2026-12-30', chip: '元日まで、あと{days}日', head: ['歩いてとどく', '年賀状'], say: ['羊をかくと、本当に歩いて、', '元日の0時にとどけます。'], go: '1通、出してみる' },
-  { id: 'omisoka', from: '2026-12-31', to: '2026-12-31', chip: 'きょうは、大みそか', head: ['今夜0時に着く', '年賀状'], say: ['いまから出しても、間に合います。', '羊が、夜どおし歩きます。'], go: '1通、出してみる', more: { to: 'kane', text: '除夜の鐘を、みんなで108回つく' } },
-  { id: 'ganjitsu', from: '2027-01-01', to: '2027-01-01', chip: '2027年1月1日', head: ['あけまして', 'おめでとう'], say: ['年賀状が、歩いて着くころです。', '返事は、同じ羊にもたせて帰せます。'], go: '年賀状を出す', more: { to: 'hatsuhinode', text: '初日の出を2回見る' }, sunrise: true },
-  { id: 'matsunouchi', from: '2027-01-02', to: '2027-01-07', chip: 'まだ、間に合います', head: ['歩いてとどく', '年賀状'], say: ['羊をかくと、本当に歩いて、', 'あしたの朝7時にとどけます。'], go: '1通、出してみる', sunrise: true },
+  { id: 'nenga', from: '2026-12-26', to: '2026-12-30', chip: '元日まで、あと{days}日', line: NENGA },
+  { id: 'omisoka', from: '2026-12-31', to: '2026-12-31', chip: 'きょうは、大みそか', line: '今夜0時に着く年賀状を出す', more: { to: 'kane', text: '除夜の鐘をつく' } },
+  { id: 'ganjitsu', from: '2027-01-01', to: '2027-01-01', chip: 'あけましておめでとう', line: NENGA, more: { to: 'hatsuhinode', text: '初日の出を2回見る' }, sunrise: true },
+  { id: 'matsunouchi', from: '2027-01-02', to: '2027-01-07', chip: 'まだ、間に合います', line: NENGA, sunrise: true },
 ];
 /** The face of a day in Japan (YYYY-MM-DD), if the road is there at all. */
 export const faceOf = (day: string): Face | undefined => FACES.find((f) => day >= f.from && day <= f.to);

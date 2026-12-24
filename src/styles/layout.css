@@ -706,3 +706,13 @@ html[data-text='large'] .live-next {
     display: none !important;
   }
 }
+
+/* On a phone the running mark is a word with its yellow dot: as a black pill it was the loudest thing above every work. */
+@media (max-width: 640px) {
+  .live,
+  .live:hover {
+    padding-inline: 4px;
+    background: none;
+    color: var(--text);
+  }
+}

@@ -138,7 +138,7 @@
   white-space: nowrap;
 }
 .poster button:focus-visible {
-  outline: 3px solid var(--world-ink);
+  outline: 3px solid var(--world-ink, currentColor);
   outline-offset: 3px;
 }
 @media (min-aspect-ratio: 1/1) {

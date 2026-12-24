@@ -18,8 +18,10 @@ interface Props {
   tone?: 'ink' | 'hi';
   /** A last sheet that fills the open end of the wall and leads somewhere else. */
   end?: { href: string; title: string; text: string };
+  /** Added to every address: the daily wall opens the day's puzzle itself. */
+  hash?: string;
 }
-const { games, tone = 'ink', end } = Astro.props;
+const { games, tone = 'ink', end, hash = '' } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const daily = new Map(DAILY_GAMES.map((d) => [d.slug, d]));
 const big = new Set(bigSpots(games.length));
@@ -36,7 +38,7 @@ const few = games.length < 7;
       const kind = daily.get(game.id)?.note ?? cardTags(tags).filter((t) => t !== 'minna').slice(0, 2).map(tagLabel).join('・');
       return (
         <li class:list={{ 'pb-big': large }} data-game={game.id}>
-          <a href={gamePath(base, game.id)} data-new-id={`g:${game.id}`}>
+          <a href={`${gamePath(base, game.id)}${hash}`} data-new-id={`g:${game.id}`}>
             <span class="pb-sheet" style={`view-transition-name: game-${game.id}`}>
               <img
                 {...pic(joinBase(base, `play/${game.id}/poster.jpg`), large ? 260 : few ? 195 : 130, large ? 480 : few ? 360 : 230)}

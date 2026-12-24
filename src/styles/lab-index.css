@@ -332,7 +332,7 @@
 
 @media (min-width: 1200px) {
   .lq-score {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 19em) auto;
     align-items: center;
   }
 }

@@ -10,6 +10,8 @@ import { MICRO_PUBLISHED, microPath } from '../lib/zukan/mikuro';
 import { KNOTS_PUBLISHED, knotPath } from '../lib/zukan/musubi';
 import { ITEMS as ZUKAN, PUBLISHED, spacePath } from '../lib/zukan/items';
 import HomeBig from '../components/HomeBig.astro';
+import HomeDaily from '../components/HomeDaily.astro';
+import HomeWeek from '../components/HomeWeek.astro';
 import HomeRoad from '../components/HomeRoad.astro';
 import { faceOf } from '../lib/road-faces';
 import FavStrip from '../components/FavStrip.astro';
@@ -29,7 +31,7 @@ import BookCover from '../components/BookCover.astro';
 import UsoLink from '../components/UsoLink.astro';
 import { publishedUso } from '../data/uso';
 import TodayLife from '../components/TodayLife.astro';
-import { artworkPath, gamePath, gamesPath, logPath, toolPath, toolsPath, thumbnailPath, mysteryPath, usoPath, storiesPath, storyPath } from '../lib/paths';
+import { artworkPath, gamePath, gamesPath, logPath, toolPath, toolsPath, mysteryPath, usoPath, storiesPath, storyPath } from '../lib/paths';
 import devlogSource from '../../docs/devlog.md?raw';
 import { formatLogDate, parseDevlog } from '../lib/devlog';
 import { publishedTools, toolDate, toolGroups } from '../lib/tools';
@@ -39,7 +41,6 @@ import { jstDayStart } from '../lib/feed';
 import { publishedPeople } from '../lib/lives';
 import { bangumiPath, joinBase, livesPath, radioPath } from '../lib/paths';
 import { HOME_PICKS } from '../lib/next-picks';
-import { DAILY_GAMES } from '../lib/daily';
 import pledgeBook from '../data/promises.json';
 import { nextShift, nextShiftAt, pledgeKeys, pledgesForVisitors, promiseStats, type Pledge } from '../lib/promises';
 import { mistakesOf } from '../lib/devlog';
@@ -127,18 +128,6 @@ const chapters = await getCollection('chapters');
 const workCount = countWorks({ games: games.length, stories: storyWorks, mysteries: allMysteries.length, artworks: allArtworks.length });
 /** What the newest run did, in its own plain words (the first line of 「3行でいうと」). */
 const doneLine = latestLog?.gist[0] ? firstSentence(latestLog.gist[0].replace(/\*\*|`/g, '')) : latestLog?.title;
-const dailies = DAILY_GAMES.flatMap((d) => {
-  const g = games.find((x) => x.id === d.slug);
-  if (!g) return [];
-  return [
-    {
-      ...d,
-      label: g.data.title,
-      href: gamePath(base, d.slug),
-      poster: thumbnailPath(base, g.id, 'poster.jpg'),
-    },
-  ];
-});
 const homeGames = HOME_PICKS.flatMap(({ slug }) => games.filter((g) => g.id === slug));
 const homeHow = Object.fromEntries(HOME_PICKS.map(({ slug, how }) => [slug, how]));
 const toolGroup = toolGroups(jstDay(new Date()))[0]!;
@@ -147,50 +136,33 @@ const newYear = !!faceOf(jstDay(new Date()));
 ---
 
 <BaseLayout town={false}>
-  {newYear ? <HomeRoad /> : <HomeBig />}
-  <section class="top">
-    <div class="top-copy">
-      <h1 class="top-title">
-        <span>AIが毎日つくる、</span><span>遊びと読みものの場所。</span>
-      </h1>
-      <p class="top-lead">
-        ゲームが{games.length}本、毎日かわる問題が{dailies.length}本。小説も絵もあります。登録なしで、すぐ遊べます。
-      </p>
-    </div>
-    <HomeYou people={lifePeople} chapters={chapters} />
-    {
-      dailies.length > 0 && (
-        <div class="daily-one top-daily" id="daily" data-daily-count>
-          {dailies.map((d, i) => (
-            <a class="daily-one-card" href={d.href} data-daily-one={d.slug} hidden={i > 0}>
-              <span class="daily-one-art"><img {...pic(d.poster, 150, 300)} alt="" width="900" height="1200" decoding="async" loading="lazy" /></span>
-              <span class="daily-one-text">
-                <span class="daily-one-label"><span class="chip chip-hi">今日の1問</span><span class="daily-one-hint"><span>毎日0時にかわります・</span><span>だれでも同じ問題</span></span></span>
-                <strong>{d.label}</strong>
-                <span class="daily-one-note">{d.note}</span>
-                <em class="daily-status" data-daily-slug={d.slug} hidden />
-                <span class="daily-solvers" data-solvers={d.slug} hidden />
-                <span class="daily-one-next" data-daily-next hidden />
-              </span>
-              <span class="daily-one-go" aria-hidden="true">解く</span>
-            </a>
-          ))}
-          <a class="daily-rest" href={`${gamesPath(base)}#daily`}>毎日の問題は、ほかに{dailies.length - 1}本</a>
-        </div>
-      )
-    }
-  </section>
+  <header class="top">
+    <h1 class="top-title"><span>AIが毎日つくる、</span><span>遊びと読みものの場所。</span></h1>
+    <p class="top-lead">ゲーム{games.length}本、小説{storyWorks}作品、絵も道具もあります。登録なしで、すぐ遊べます。</p>
+  </header>
+  {
+    newYear ? (
+      <HomeRoad><HomeDaily games={games} /></HomeRoad>
+    ) : (
+      <>
+        <div class="hd-plain"><HomeDaily games={games} /></div>
+        <HomeBig />
+      </>
+    )
+  }
+  <HomeYou people={lifePeople} chapters={chapters} />
 
   <details class="since-last" data-since-last hidden>
     <summary>前に来たときから、増えたもの<span class="since-count"><b class="num" data-since-count></b>件</span></summary>
     <ul></ul>
   </details>
 
+  <HomeWeek />
   <NanpunLink />
   <FavStrip games={games} />
 
   {/* The five doors of the header, in the same order (src/lib/doors.ts). */}
-  <section class="home-section" id="games" aria-labelledby="home-games-title">
+  <section class="home-section home-games" id="games" aria-labelledby="home-games-title">
     <div class="sec-head">
       <h2 id="home-games-title">遊ぶ</h2>
       <span class="sec-count">はじめてなら、この{homeGames.length}本</span>
@@ -336,7 +308,7 @@ const newYear = !!faceOf(jstDay(new Date()));
 <script>
   import { onPage } from '../lib/page-life';
   import { jstDayKey } from '../lib/artworks';
-  import { DAILY_GAMES, dailyKey, dailyPick, dailyStatus, parseDays, shiftYmd } from '../lib/daily';
+  import { dailyKey, dailyPick, dailyStatus, parseDays, shiftYmd } from '../lib/daily';
   import { SHOW_PEOPLE_COUNTS, postSolve, reportSolves, safeStorage, solversLine } from '../lib/solves';
   import { untilNext, upcomingShift } from '../lib/promises';
 
@@ -365,7 +337,7 @@ const newYear = !!faceOf(jstDay(new Date()));
     if (one) {
       const cards = [...one.querySelectorAll<HTMLElement>('[data-daily-one]')];
       const cardOf = (ymd: string) => {
-        const slug = dailyPick(ymd, DAILY_GAMES);
+        const slug = dailyPick(ymd);
         return cards.find((el) => el.dataset.dailyOne === slug) ?? cards[0];
       };
       const card = cardOf(today);
@@ -382,8 +354,8 @@ const newYear = !!faceOf(jstDay(new Date()));
       if (next && tomorrow && done) {
         next.textContent = `あしたの1問は「${tomorrow.querySelector('strong')?.textContent ?? ''}」`;
         next.hidden = false;
-        const go = card?.querySelector<HTMLElement>('.daily-one-go');
-        if (go) go.textContent = 'もう一度ひらく';
+        const go = card?.querySelector<HTMLElement>('[data-daily-go]');
+        if (go) go.textContent = '今日の1問を、もう一度ひらく';
       }
     }
     // 毎日かわる問題: この端末で遊んだ日から「今日は済み」「○日続けています」を出す
@@ -418,7 +390,7 @@ const newYear = !!faceOf(jstDay(new Date()));
         .then((data: { counts?: Record<string, number> }) => {
           for (const el of solverEls) {
             const slug = el.dataset.solvers ?? '';
-            const line = solversLine(Number(data.counts?.[slug] ?? 0), mine(slug), !el.closest('.daily-one-card'));
+            const line = solversLine(Number(data.counts?.[slug] ?? 0), mine(slug), !el.closest('.hd-one'));
             el.textContent = line;
             el.hidden = !line;
           }
@@ -446,6 +418,8 @@ const newYear = !!faceOf(jstDay(new Date()));
   @import '../styles/home-shelf.css';
   @import '../styles/home-big.css';
   @import '../styles/home-road.css';
+  @import '../styles/home-daily.css';
+  @import '../styles/home-week.css';
   @import '../styles/home-today.css';
   @import '../styles/home-new.css';
 </style>

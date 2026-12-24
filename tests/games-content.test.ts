@@ -67,6 +67,14 @@ describe.each(gameDirs)('game "%s"', (slug) => {
     if (raw.zoom) expect(raw.fill).toBe(true);
   });
 
+  it('shows a picture on its page and in a sent link once it is public', () => {
+    // Two games were out for hours with thumbnail.jpg in the folder and no word of it here: their pages had no picture at all.
+    const raw = JSON.parse(readFileSync(join(dir, 'game.json'), 'utf8'));
+    if (raw.draft) return;
+    expect(raw.thumbnail, 'thumbnail').toBeTruthy();
+    expect(raw.ogImage ?? raw.thumbnail).toMatch(/\.(png|jpe?g|webp)$/);
+  });
+
   it('has its thumbnail and share image files when declared', () => {
     const raw = JSON.parse(readFileSync(join(dir, 'game.json'), 'utf8'));
     for (const file of [raw.thumbnail, raw.ogImage].filter(Boolean)) {

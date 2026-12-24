@@ -119,7 +119,7 @@ export function showsOf(ymd: string, guide: Guide): Show[] {
   const said = <T,>(list: readonly T[], n: number) => list[(((day * 7 + n) % list.length) + list.length) % list.length];
   const out: Show[] = talksOf(ymd);
 
-  const puzzle = guide.games[dailyPick(ymd, DAILY_GAMES) ?? ''];
+  const puzzle = guide.games[dailyPick(ymd)];
   if (puzzle) {
     const note = DAILY_GAMES.find((d) => guide.games[d.slug] === puzzle)?.note;
     out.push({ min: 0, len: 1440, ch: 'play', title: `今日の1問「${puzzle.title}」`, note, href: puzzle.href, pick: true });

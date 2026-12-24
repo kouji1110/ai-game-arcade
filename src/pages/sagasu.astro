@@ -30,6 +30,7 @@ const years = works.filter((w) => w.k === '一生').reduce((n, w) => n + new Set
       <input id="sg-q" name="q" type="search" maxlength="40" placeholder={first} autocomplete="off" enterkeyhint="search" />
       <button class="btn" type="submit">さがす</button>
     </form>
+    <div class="sg-answer" data-sg-answer aria-live="polite" hidden></div>
     <ol class="sg-rows" role="list" data-sg-rows>
       {
         rows.map((r) => (
@@ -117,9 +118,26 @@ const years = works.filter((w) => w.k === '一生').reduce((n, w) => n + new Set
       li.append(a);
       return li;
     };
+    // The lines of today's word, for when the box is emptied again.
+    const todays = [...$('rows').children];
     const drawRows = () => {
       const some = rowsOf(found, 8);
-      if (some.length) $('rows').replaceChildren(...some.map(rowEl));
+      $('rows').replaceChildren(...some.map(rowEl));
+      return some.length;
+    };
+    /** What must be seen at the box itself: works whose title was asked for, or that there is nothing. */
+    const answer = (words: string, titled: readonly Found[] = []) => {
+      const box = $('answer');
+      box.replaceChildren(
+        ...(words ? [el('p', '', words)] : []),
+        ...titled.map(({ work }) => {
+          const a = el('a');
+          a.href = work.h;
+          a.append(el('span', 'chip', work.k), el('strong', '', work.t));
+          return a;
+        }),
+      );
+      box.hidden = !box.childElementCount;
     };
     const lineEl = (work: SagasuWork, hit: Hit) => {
       const li = el('li');
@@ -243,10 +261,15 @@ const years = works.filter((w) => w.k === '一生').reduce((n, w) => n + new Set
         else a.removeAttribute('aria-current');
       }
       out.hidden = !q;
-      if (!q) return;
+      if (!q) {
+        $('rows').replaceChildren(...todays);
+        answer('');
+        return;
+      }
       const clear = () => {
         found = [];
         list.replaceChildren();
+        $('rows').replaceChildren();
         for (const n of ['years', 'kinds', 'more', 'none']) $(n).hidden = true;
       };
       // Kana for a common word is looked up in its usual writing; 「て」 alone is too short, but 「手」 is not.
@@ -255,6 +278,7 @@ const years = works.filter((w) => w.k === '一生').reduce((n, w) => n + new Set
       if (!termsOf(used).length) {
         clear();
         $('sum').textContent = 'もう1文字入れてください';
+        answer('もう1文字入れてください');
         return;
       }
       let works: SagasuWork[];
@@ -264,6 +288,7 @@ const years = works.filter((w) => w.k === '一生').reduce((n, w) => n + new Set
         if (signal.aborted || mine !== turn) return;
         clear();
         $('sum').textContent = '読みこめませんでした。もう一度「さがす」を押してください';
+        answer($('sum').textContent!);
         return;
       }
       if (signal.aborted || mine !== turn) return;
@@ -287,7 +312,10 @@ const years = works.filter((w) => w.k === '一生').reduce((n, w) => n + new Set
       if (!found.length) sum.textContent = `「${q}」は、0か所`;
       else sum.append(el('span', 'nw', `「${used}」は、`), el('span', 'nw', count ? `${found.length}の作品と話に${count}回` : `${found.length}の題名に`));
       $('none').hidden = found.length > 0;
-      drawRows();
+      const lines = drawRows();
+      // A title asked for comes first, right at the box; a common word in many titles has its lines there already.
+      const titled = found.filter((f) => f.titled);
+      answer(found.length ? '' : `「${q}」は、見つかりませんでした。`, titled.length <= 3 || !lines ? titled.slice(0, 3) : []);
       drawKinds();
       drawYears();
       drawList();
@@ -312,7 +340,7 @@ const years = works.filter((w) => w.k === '一生').reduce((n, w) => n + new Set
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       window.clearTimeout(wait);
-      void run(input.value);
+      void run(input.value).then(() => !$('answer').hidden && $('answer').scrollIntoView({ block: 'nearest' }));
       // Puts a phone's keyboard away; with a real keyboard the place in the page is kept.
       if (matchMedia('(pointer: coarse)').matches) input.blur();
     });

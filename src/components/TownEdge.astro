@@ -38,7 +38,6 @@ const own = homes.find((h) => (Astro.props.current ? h.ref === Astro.props.curre
 
 <script>
   import { onPage } from '../lib/page-life';
-  import { OTOSHI_KEY } from '../lib/storage-keys';
 
   // Nothing is fetched or drawn before the end of the page comes near.
   onPage('town', (signal) => {
@@ -57,14 +56,6 @@ const own = homes.find((h) => (Astro.props.current ? h.ref === Astro.props.curre
       { rootMargin: '900px' },
     );
     io.observe(town);
-    // Somebody comes to a house with a thing in the hand: a mark that leads to its door.
-    let pocket: string | null = null;
-    try {
-      pocket = localStorage.getItem(OTOSHI_KEY);
-    } catch {
-      /* storage unavailable */
-    }
-    if (town.dataset.townRef && pocket?.includes('"have"')) void import('../scripts/otoshimono').then(({ showWay }) => signal.aborted || showWay(town, signal));
     signal.addEventListener('abort', () => io.disconnect());
   });
 </script>

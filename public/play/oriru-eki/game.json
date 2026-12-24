@@ -9,5 +9,7 @@
   "aspectRatio": "3:4",
   "fill": true,
   "zoom": true,
+  "thumbnail": "thumbnail.jpg",
+  "ogImage": "og.png",
   "draft": false
 }

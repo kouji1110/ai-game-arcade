@@ -1,0 +1,118 @@
+/* ---------- 今週の3本 (HomeWeek.astro) ----------
+ * The one yellow ground of the home page: the hand that chooses, louder than the shelves under it.
+ */
+.wk + .npn-link {
+  margin-top: 28px;
+}
+.wk {
+  margin: 0 calc(50% - 50vw);
+  background: var(--hi);
+  color: var(--on-hi);
+}
+.wk-in {
+  width: var(--page);
+  margin: 0 auto;
+  padding: 44px 0 48px;
+}
+.wk-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 20px;
+  margin-bottom: 26px;
+}
+.wk-head h2 {
+  margin: 0;
+  font-size: clamp(2.1rem, 1.5rem + 2.6vw, 3.6rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.wk-head p {
+  margin: 0;
+  font-weight: 700;
+}
+.wk .nw {
+  display: inline-block;
+}
+.wk ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wk a {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: center;
+  gap: 18px;
+  color: inherit;
+  text-decoration: none;
+}
+.wk-pic {
+  display: block;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.wk-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.25s var(--ease);
+}
+.wk a:hover img {
+  transform: scale(1.04);
+}
+.wk-text {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.wk small {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.wk strong {
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1.25;
+}
+.wk a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.wk-why {
+  font-size: var(--fs-md);
+  line-height: 1.7;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+@media (max-width: 1100px) {
+  .wk ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .wk a {
+    grid-template-columns: 108px minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+  }
+  .wk-text {
+    gap: 4px;
+  }
+}
+@media (max-width: 640px) {
+  .wk-in {
+    padding: 28px 0 32px;
+  }
+  .wk-head {
+    margin-bottom: 18px;
+  }
+  .wk strong {
+    font-size: var(--fs-lg);
+  }
+}

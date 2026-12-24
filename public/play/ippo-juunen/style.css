@@ -143,8 +143,10 @@ button {
   cursor: pointer;
   outline: none;
 }
+/* A shadow inside a canvas is painted under the picture: the frame has to be an outline. */
 #view:focus-visible {
-  box-shadow: inset 0 0 0 3px var(--lamp);
+  outline: 4px solid var(--ink);
+  outline-offset: -4px;
 }
 
 #foot {

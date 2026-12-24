@@ -217,10 +217,20 @@ function closed() {
   return ![...reach].some((i) => p.near[i].some((j) => !s.road[j] && isOpen(s, j)));
 }
 const WAYS = ['上', '右', '下', '左'];
-const sideOf = (to) => {
-  const a = geo.at(s.at);
+const sideOf = (to, from = s.at) => {
+  const a = geo.at(from);
   const b = geo.at(to);
   return WAYS[b.y < a.y - 1 ? 0 : b.x > a.x + 1 ? 1 : b.y > a.y + 1 ? 2 : 3];
+};
+/** 道すじを、画面の向きのことばで: 「右へ2歩、上へ1歩」 */
+const spoken = (way) => {
+  const runs = [];
+  way.forEach((to, i) => {
+    const side = sideOf(to, i ? way[i - 1] : s.at);
+    if (runs.at(-1)?.side === side) runs.at(-1).n++;
+    else runs.push({ side, n: 1 });
+  });
+  return runs.map((r) => `${r.side}へ${runs.length > 1 ? '' : '、'}${r.n}歩`).join('、');
 };
 const around = () => {
   const list = choices(p, s).filter((i) => i !== s.at).map(sideOf);
@@ -281,7 +291,7 @@ $('ask').onclick = () => {
     const rest = way.findIndex((to) => to !== s.at);
     arrow = [];
     for (let from = s.at, i = Math.max(0, rest); i < way.length && arrow.length < 3 && way[i] !== from && way[i] !== s.at && !arrow.includes(way[i]); i++) arrow.push((from = way[i]));
-    tellNote(rest > 0 ? `ここで${rest * 10}年待ってから、矢印のほうへ。` : `矢印のほうへ、${arrow.length}歩。`);
+    tellNote(rest > 0 ? `ここで${rest * 10}年待ってから、${spoken(arrow)}。` : `${spoken(arrow)}。`);
   } else {
     const n = backTo();
     tellNote(`ここからは、もう行けない。${n}歩もどすと、行ける。`);

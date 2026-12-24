@@ -13,14 +13,11 @@ export const DAILY_PREFIX = 'arcade:daily:';
 /**
  * Games that have a daily puzzle, in the order the home page shows them. `note` is the one
  * line under the title. A slug with no published game is skipped by the pages.
- * The home page shows one of them a day as 今日の1問; all of them are listed on /games/.
- * A game added from now on needs `since`: the day after it is published (Japan date). Until then
- * 今日の1問 leaves it out, so the day's puzzle never changes in the middle of the day.
+ * All of them are listed on /games/; 今日の1問 of the home page is one of DAILY_FACES.
  */
 export interface DailyGame {
   slug: string;
   note: string;
-  since?: string;
 }
 export const DAILY_GAMES: readonly DailyGame[] = [
   { slug: 'yuki-no-ashiato', note: '雪の足あとの重なりから、通った順を当てる' },
@@ -34,21 +31,21 @@ export const DAILY_GAMES: readonly DailyGame[] = [
   { slug: 'nagashi-somen', note: '流れを分けて注文どおりにする、数のパズル' },
   { slug: 'hinata-neko', note: 'ひなたに、ねこを1匹ずつ置くパズル' },
   { slug: 'kousui-kakuritsu', note: '空のしるしを読んで、あしたの雨を%で言う' },
-  { slug: 'mae-neko-yoko-sakana', note: '2つの影をのこして、木を軽くけずるパズル', since: '2026-12-24' },
-  { slug: 'ichijiya', note: '1字かえて、ねこをたこにするパズル', since: '2026-12-24' },
-  { slug: 'tanuki-ga-tooru', note: '動物を順番に通して、ことばを変えるパズル', since: '2026-12-24' },
-  { slug: 'rakugaki-aruku', note: 'らくがきに歩きかたを教えて、かけっこ', since: '2026-12-24' },
-  { slug: 'kitta-hito', note: 'ケーキを切って、さいごに大きいのを残すパズル', since: '2026-12-24' },
-  { slug: 'yoyaku-gomei', note: '7人の話の食いちがいから、まざった2人を見つける', since: '2026-12-24' },
-  { slug: 'sekken-suberi', note: '石けん1個で、銭湯の全員をすべらせる', since: '2026-12-25' },
-  { slug: 'sonna-koto', note: 'だれに、どの順で話すと、あのうわさになるか', since: '2026-12-25' },
-  { slug: 'monkiri-gata', note: 'たたんだ紙を切って、お手本の紋にする', since: '2026-12-25' },
-  { slug: 'imouto-sugoroku', note: 'マスを貼りかえて、小さい目の妹を1番にする', since: '2026-12-25' },
-  { slug: 'yuki-okanaide', note: '雪を左に置いて、町じゅうの道をあける道順のパズル', since: '2026-12-25' },
-  { slug: 'warete-kara', note: '割れた皿のかけらをつないで、金でとめる', since: '2026-12-25' },
-  { slug: 'tabeta-no-wa', note: 'つまみ食いの夜を、ばれないうそで答える', since: '2026-12-25' },
-  { slug: 'kono-ashi', note: 'くすぐって、こたつの足がだれのか当てる', since: '2026-12-26' },
-  { slug: 'ippo-juunen', note: '1歩で10年。家に囲まれずに友だちの所へ', since: '2026-12-26' },
+  { slug: 'mae-neko-yoko-sakana', note: '2つの影をのこして、木を軽くけずるパズル' },
+  { slug: 'ichijiya', note: '1字かえて、ねこをたこにするパズル' },
+  { slug: 'tanuki-ga-tooru', note: '動物を順番に通して、ことばを変えるパズル' },
+  { slug: 'rakugaki-aruku', note: 'らくがきに歩きかたを教えて、かけっこ' },
+  { slug: 'kitta-hito', note: 'ケーキを切って、さいごに大きいのを残すパズル' },
+  { slug: 'yoyaku-gomei', note: '7人の話の食いちがいから、まざった2人を見つける' },
+  { slug: 'sekken-suberi', note: '石けん1個で、銭湯の全員をすべらせる' },
+  { slug: 'sonna-koto', note: 'だれに、どの順で話すと、あのうわさになるか' },
+  { slug: 'monkiri-gata', note: 'たたんだ紙を切って、お手本の紋にする' },
+  { slug: 'imouto-sugoroku', note: 'マスを貼りかえて、小さい目の妹を1番にする' },
+  { slug: 'yuki-okanaide', note: '雪を左に置いて、町じゅうの道をあける道順のパズル' },
+  { slug: 'warete-kara', note: '割れた皿のかけらをつないで、金でとめる' },
+  { slug: 'tabeta-no-wa', note: 'つまみ食いの夜を、ばれないうそで答える' },
+  { slug: 'kono-ashi', note: 'くすぐって、こたつの足がだれのか当てる' },
+  { slug: 'ippo-juunen', note: '1歩で10年。家に囲まれずに友だちの所へ' },
 ];
 const MAX_DAYS = 400;
 const YMD = /^\d{4}-\d{2}-\d{2}$/;
@@ -122,32 +119,18 @@ export function dailyStatus(days: readonly string[], today: string): string {
   return '今日はまだ';
 }
 
-/** The first day of the present order, and the game it began with. */
-export const PICK_START = '2026-12-22';
-const PICK_FIRST = 'nagashi-somen';
-
 /**
- * 今日の1問: the slug of the day's puzzle, the same for everyone.
- * Each day takes the game that has waited longest (never shown first, then list order), counted
- * forward from PICK_START. Adding a game with a later `since` therefore changes no day before it;
- * picking by the number of games did, and swapped the puzzle at noon on 2026-12-22.
+ * 今日の1問 goes round only these three, one for the eye, one for a guess, one for words, each done in a few minutes. With all
+ * of DAILY_GAMES in turn a puzzle somebody liked came back after 26 days (weekly review of 2026-12-25); the others keep their
+ * own daily puzzles on /games/. Changing the list or FACES_FROM changes the days to come.
  */
-export function dailyPick(ymd: string, games: readonly DailyGame[]): string | undefined {
-  const from = Math.max(0, games.findIndex((g) => g.slug === PICK_FIRST));
-  const order = [...games.slice(from), ...games.slice(0, from)];
-  if (!YMD.test(ymd) || ymd < PICK_START) return order[0]?.slug;
-  const shown = new Map<string, number>();
-  let pick: string | undefined;
-  for (let day = PICK_START, i = 0; day <= ymd; day = shiftYmd(day, 1), i++) {
-    let oldest = Infinity;
-    for (const g of order) {
-      const last = shown.get(g.slug) ?? -1;
-      if ((!g.since || g.since <= day) && last < oldest) {
-        oldest = last;
-        pick = g.slug;
-      }
-    }
-    if (pick) shown.set(pick, i);
-  }
-  return pick;
+export const FACES_FROM = '2026-12-26';
+export const DAILY_FACES = ['hinata-neko', 'kousui-kakuritsu', 'mannaka-no-ji'] as const;
+/** What stood on the page on the day before the three. */
+const LAST_OF_ALL = 'mae-neko-yoko-sakana';
+
+/** 今日の1問: the slug of the day's puzzle (Japan date), the same for everyone. */
+export function dailyPick(ymd: string): string {
+  if (!YMD.test(ymd) || ymd < FACES_FROM) return LAST_OF_ALL;
+  return DAILY_FACES[Math.round((Date.parse(ymd) - Date.parse(FACES_FROM)) / 86400e3) % DAILY_FACES.length]!;
 }

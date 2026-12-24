@@ -1,189 +1,28 @@
 /* ---------- Home ---------- */
 
-/* First screen: what the site is on the left, today's one pick on the right. */
+/* What the site is, in one line above everything. */
 .top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  align-items: center;
-  gap: 32px 56px;
-  padding: 56px 0 40px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 28px;
+  padding: 18px 0 16px;
 }
 
 .top-title {
-  margin: 0 0 20px;
-  font-size: clamp(2rem, 3.4vw, 3.1rem);
-  line-height: 1.18;
-  letter-spacing: -0.035em;
+  margin: 0;
+  font-size: clamp(1.4rem, 6.6vw, 2.1rem);
+  line-height: 1.25;
+  letter-spacing: -0.03em;
 }
 
 .top-title span {
-  display: block;
-}
-
-.top-lead {
-  margin: 0 0 28px;
-  word-break: auto-phrase;
-  --ph: 1;
-  max-width: 30em;
-  font-size: var(--fs-lg);
-  line-height: 1.8;
-  color: var(--muted);
-}
-
-.top-cta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 0;
-}
-
-/* 今日の1問 on the first screen: picture on top, text below. */
-.top-daily {
-  margin: 0;
-}
-
-/* The way to the rest of the daily puzzles, under the day's one. */
-.daily-rest {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 48px;
-  margin-top: 10px;
-  border-radius: var(--r-pill);
-  background: var(--surface);
-  color: var(--text);
-  font-size: var(--fs-md);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.daily-rest::after {
-  content: '→';
-}
-
-.daily-rest:hover {
-  background: var(--hi);
-  color: var(--on-hi);
-}
-
-/* 今日の問題: the daily puzzles, one tap from the top of the page. */
-.daily {
-  margin-top: 8px;
-  scroll-margin-top: 88px;
-}
-
-/* 今日の1問: the day's one puzzle, large, above the rest. */
-.daily-one {
-  margin-bottom: 28px;
-}
-
-.daily-one-card {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  overflow: hidden;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.daily-one-card[hidden] {
-  display: none;
-}
-
-/* The day's game by its poster, always whole, however much stands beside it. */
-.daily-one-art {
-  align-self: start;
-  grid-row: 1 / 3;
-  margin: 18px 0 18px 18px;
-  border-radius: 6px;
-  background: var(--surface-2);
-  overflow: hidden;
-}
-
-.daily-one-art img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 3 / 4;
-  transition: transform 0.5s var(--ease);
-}
-
-.daily-one-card:hover .daily-one-art img {
-  transform: scale(1.03);
-}
-
-.daily-one-text {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 28px 28px 0;
-}
-
-.daily-one-label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 4px;
-}
-
-.daily-one-hint span {
   display: inline-block;
 }
 
-.daily-one-hint {
-  font-size: var(--fs-xs);
+.top-lead {
+  margin: 0;
   font-weight: 700;
-  color: var(--muted);
-}
-
-.daily-one-text strong {
-  font-family: var(--display);
-  font-size: clamp(1.6rem, 3vw, 2.4rem);
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-}
-
-.daily-one-note {
-  font-size: var(--fs-base);
-  color: var(--muted);
-}
-
-.daily-one-next {
-  margin-top: 6px;
-  font-size: var(--fs-sm);
-  font-weight: 700;
-}
-
-.daily-one-go {
-  align-self: end;
-  margin: 14px 28px 28px;
-  display: flex;
-  text-align: center;
-  word-break: auto-phrase;
-  --ph: 1;
-  align-items: center;
-  justify-content: center;
-  min-width: 120px;
-  min-height: 52px;
-  padding: 0 28px;
-  border-radius: var(--r-pill);
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: var(--fs-lg);
-  font-weight: 800;
-  transition:
-    background 0.15s,
-    color 0.15s;
-}
-
-.daily-one-card:hover .daily-one-go {
-  background: var(--hi);
-  color: var(--on-hi);
 }
 
 .daily-status {
@@ -288,18 +127,3 @@
   color: var(--muted);
 }
 
-/* 今日 ○人が解きました（サーバーがあるときだけ出る） */
-.daily-solvers {
-  display: block;
-  margin-top: 4px;
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  color: var(--muted);
-}
-
-.daily-one-card .daily-solvers {
-  font-size: var(--fs-sm);
-  color: var(--text);
-}
-
-/* 3つ・4つと数の決まった並びは、途中の幅で1つだけ下にこぼれないようにする */

@@ -4,7 +4,7 @@ import { joinBase, toolPath } from '../lib/paths';
 import { FACES, chipOf, faceOf } from '../lib/road-faces';
 /**
  * The top of the home page around New Year (road-faces.ts; before and after it is HomeBig): the snowy road of となり町
- * in the light of this very hour, and on it a sheep with a card on its back, really walking (nenga-home.js). Somebody
+ * in the light of this very hour, 今日の1問 on a board in its snow (the slot), and behind it a sheep with a card on its back, really walking (nenga-home.js). Somebody
  * with a creature of their own in 「らくがきが、歩きだす」 sees that one.
  */
 const base = import.meta.env.BASE_URL;
@@ -15,17 +15,18 @@ const more = { kane: joinBase(base, 'kane/'), hatsuhinode: toolPath(base, 'hatsu
 
 <div class="road" data-road={joinBase(base, 'play/rakugaki-aruku/nenga-home.js')}>
   <canvas aria-hidden="true"></canvas>
-  {FACES.map((f) => (
-    <div class="road-face" data-face={f.id} data-snow={f.snow && 'yes'} data-sunrise={f.sunrise && 'yes'} hidden={f !== now}>
-      <a class="road-text" href={`${toolPath(base, 'aruku-nenga')}${f.ask ?? ''}`}>
-        <span class="chip chip-ink" data-road-chip>{chipOf(f, f === now ? day : f.from)}</span>
-        <strong>{f.head.map((line) => <span>{line}</span>)}</strong>
-        <span class="road-say">{f.say.map((line) => <span class="nw">{line}</span>)}</span>
-        <span class="btn btn-hi">{f.go}</span>
-      </a>
-      {f.more && <a class="road-more" href={more[f.more.to]}>{f.more.text}</a>}
-    </div>
-  ))}
+  <div class="road-snow" data-road-snow>
+    <slot />
+    {FACES.map((f) => (
+      <p class="road-face" data-face={f.id} data-snow={f.snow && 'yes'} data-sunrise={f.sunrise && 'yes'} hidden={f !== now}>
+        <a class="road-go" href={`${toolPath(base, 'aruku-nenga')}${f.ask ?? ''}`}>
+          <small data-road-chip>{chipOf(f, f === now ? day : f.from)}</small>
+          <b>{f.line}</b>
+        </a>
+        {f.more && <a class="road-go is-more" href={more[f.more.to]}><b>{f.more.text}</b></a>}
+      </p>
+    ))}
+  </div>
 </div>
 
 <script>
@@ -70,7 +71,7 @@ const more = { kane: joinBase(base, 'kane/'), hatsuhinode: toolPath(base, 'hatsu
       }
       const pet = ownPet(kept);
       if (pet) chip.textContent = `あなたの「${pet.name}」が、歩いています`;
-      art = createRoadArt(canvas, { pet, day: Math.floor(Date.now() / 86_400_000), snow: shown.dataset.snow === 'yes', sunrise: shown.dataset.sunrise === 'yes', calm, room: () => shown.offsetTop });
+      art = createRoadArt(canvas, { pet, day: Math.floor(Date.now() / 86_400_000), snow: shown.dataset.snow === 'yes', sunrise: shown.dataset.sunrise === 'yes', calm, room: () => box.querySelector<HTMLElement>('[data-road-snow]')!.offsetTop });
       box.classList.add('is-live');
       start();
     };

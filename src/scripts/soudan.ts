@@ -2,7 +2,7 @@
  * 「だれかに相談」 in the street at the end of a page (TownEdge.astro). Who may stand there and what they say is in
  * lib/soudan.ts. Nothing is remembered: who has come out is known from the houses whose lights are on.
  */
-import { MACHI_KEY, parseBeen, placeId } from '../lib/machi-been';
+import { MACHI_KEY, knowsTheTown, parseBeen, placeId } from '../lib/machi-been';
 import { TOWNSPEOPLE, talkOf, type Townsman } from '../lib/soudan';
 import { drawnOf } from '../lib/soudan-bodies';
 import css from './soudan.css?inline';
@@ -47,6 +47,7 @@ export function meet(town: HTMLElement): void {
   } catch {
     /* storage unavailable: only the house of this page is known */
   }
+  if (!knowsTheTown([...been])) return;
   const here = town.dataset.townRef;
   const met = new Set(TOWNSPEOPLE.filter((p) => p.ref === here || been.has(homes.get(placeId(p.ref)) ?? '-')).map((p) => p.ref));
   const day = Math.floor((Date.now() + 9 * 36e5) / 864e5);
