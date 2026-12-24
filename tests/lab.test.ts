@@ -10,6 +10,7 @@ import { board, rides } from '../src/lib/lab/seki';
 import { DICE, answerTo, arrows, odds, toss, totals } from '../src/lib/lab/saikoro';
 import { bestPass, chance as getLargest, rankOf, run as boxes100, take, widths } from '../src/lib/lab/mikan';
 import { needed, share, start, walk, wetWalks } from '../src/lib/lab/kasa';
+import { HAND as BY_HAND, bowl, expected as meanRings, pickTwo, rings as ringsOf, tie, tieAll } from '../src/lib/lab/soba';
 import { PEOPLE, TRIES, chance as allFind, circles, fill, rings, search } from '../src/lib/lab/boxes';
 import { buses, expected, nextBus } from '../src/lib/lab/bus';
 import { around, grow, isLess, report } from '../src/lib/lab/friends';
@@ -565,5 +566,37 @@ describe('傘が何本あればぬれない', () => {
     expect(share(5)).toBeCloseTo(0.0368, 3);
     expect(needed()).toBe(21);
     for (const n of [1, 2, 5]) expect(wetWalks(random(n), n, 200000) / 200000).toBeCloseTo(share(n), 2);
+  });
+});
+
+describe('そばの端を結ぶと輪はいくつ', () => {
+  it('closes a loop only when both ends are of one noodle', () => {
+    const b = bowl(3);
+    expect(tie(b, 1, 2)).toBe(false);
+    expect(ringsOf(b)).toEqual([]);
+    expect(tie(b, 3, 0)).toBe(true);
+    expect(tie(b, 4, 5)).toBe(true);
+    expect([b.loops, b.loose.length]).toEqual([2, 0]);
+    expect(ringsOf(b).map((r) => r.length)).toEqual([2, 1]);
+    expect(() => tie(b, 0, 1)).toThrow();
+  });
+  it('uses every noodle once, and counts the same loops', () => {
+    const rnd = random(4);
+    for (let i = 0; i < 200; i++) {
+      const b = bowl(BY_HAND);
+      while (b.loose.length) tie(b, ...pickTwo(rnd, b));
+      const all = ringsOf(b);
+      expect(all).toHaveLength(b.loops);
+      expect(all.flat().sort((x, y) => x - y)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    }
+  });
+  it('makes as few loops as the sum says', () => {
+    expect(meanRings(1)).toBe(1);
+    expect(meanRings(100)).toBeCloseTo(3.2843, 3);
+    expect(meanRings(10000)).toBeCloseTo(5.59, 2);
+    const rnd = random(9);
+    let total = 0;
+    for (let i = 0; i < 20000; i++) total += tieAll(rnd, 100);
+    expect(total / 20000).toBeCloseTo(meanRings(100), 1);
   });
 });

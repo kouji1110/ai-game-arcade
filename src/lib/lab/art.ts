@@ -155,7 +155,15 @@ function umbrella(): string {
   // One walker under one umbrella; the list and the card cut the edges, so all stays in the middle.
   return `${ground(INK)}<path d="${rain}" stroke="${GREY}" stroke-width="3" stroke-linecap="round"/><g transform="translate(160 104) scale(.68) translate(-160 -110)"><path d="M160 34v6" stroke="${PALE}" stroke-width="7" stroke-linecap="round"/><path d="M76 102a84 66 0 0 1 168 0q-21-16-42 0q-21-16-42 0q-21-16-42 0q-21-16-42 0z" fill="${HI}"/><path d="M160 96v46" stroke="${PALE}" stroke-width="6" stroke-linecap="round"/><circle cx="142" cy="116" r="13" fill="${PALE}"/><path d="M140 134v22l-14 22m14-22l15 22M140 140l20 2" fill="none" stroke="${PALE}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>`;
 }
+function soba(): string {
+  const noodle = (d: string) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#a89c8c" stroke-width="6" stroke-linecap="round"/>`;
+  // Loose ends, and two of them brought together: no loop is shown. The list and the card cut the edges.
+  const heap = ['M104 70q22-10 30 8t30 6t34 8', 'M98 112q18 16 34 2t32 4t26 22', 'M122 148q4-22 24-22t22-20t34-10', 'M140 50q-6 24 14 30t10 30', 'M214 118q-22 6-26 24t-24 18'].map(noodle).join('');
+  const tying = `${noodle('M118 88q16 20 36 4')}${noodle('M208 66q-30-2-34 22t-20 4')}<circle cx="154" cy="92" r="12" fill="${HI}" stroke="${INK}" stroke-width="4"/>`;
+  return `${ground(HI)}<g transform="translate(160 100) scale(.76) translate(-160 -100)"><circle cx="160" cy="100" r="82" fill="${PALE}" stroke="${INK}" stroke-width="13"/>${heap}${tying}</g>`;
+}
 const ART: Record<string, () => string> = {
+  soba,
   kasa: umbrella,
   mikan: mikans,
   saikoro: dice,

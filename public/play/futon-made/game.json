@@ -1,0 +1,15 @@
+{
+  "title": "ふとんまで寝たふり",
+  "titleKana": "ふとんまでねたふり",
+  "description": "おばあちゃんの家からの帰り道、車のうしろの席で寝たふりをするゲーム。押すと息をすい、はなすとはきます。「アイス買う？」と聞かれて出そうな返事は、すいながらのみこむ。笑いは、はきながらにがす。寝ていると思われているあいだだけ、前の席の話が聞けます。5さいの夜から始まって、すこしずつ大きくなります。",
+  "tags": ["rhythm", "one-button", "reading", "touch"],
+  "publishedAt": "2026-12-24T22:50:00+09:00",
+  "aiTools": ["Claude Opus 5.6"],
+  "controls": "指・マウス：押しているあいだ息をすう／はなすとはく\nキーボード：Space・↑ 押しているあいだ息をすう／Esc はじめの画面へ\nその他：M 音のオン・オフ",
+  "thumbnail": "thumbnail.jpg",
+  "ogImage": "og.png",
+  "aspectRatio": "3:4",
+  "fill": true,
+  "zoom": false,
+  "draft": false
+}

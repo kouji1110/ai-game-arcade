@@ -1,0 +1,302 @@
+---
+import LabPage from '../../components/LabPage.astro';
+import { BOWLS, HAND, MANY, STRANDS, expected } from '../../lib/lab/soba';
+
+const mean = expected(STRANDS);
+const last = expected(10);
+const first = STRANDS * 2 - 1;
+---
+
+<LabPage slug="soba">
+  <section class="lab-stage sb" data-sb aria-label={`そば${HAND}本を、自分の手で結ぶ`}>
+    <h2>まず、{HAND}本で結んでみる</h2>
+    <p class="sb-lead">まん中はふたの下で、見えません。どの端とどの端が同じそばかは、わからないまま、ぱっと2つ押してください。</p>
+    <div class="sb-bowl" data-hand>
+      <canvas data-scene role="img" aria-label="上から見たどんぶり。ふたのまわりに、そばの端が出ています"></canvas>
+      {Array.from({ length: HAND * 2 }, (_, i) => <button type="button" class="sb-end" data-end={i} aria-pressed="false" aria-label={`そばの端 ${i + 1}`} />)}
+    </div>
+    <p class="lab-say" role="status" data-say>端を1つ押して、つぎにもう1つ。</p>
+    <p class="sb-count">できた輪 <b class="num" data-loops>0</b>こ</p>
+    <div class="sb-keys">
+      <button type="button" class="btn" data-rest>のこりは、おまかせ</button>
+      <button type="button" class="btn btn-quiet" data-again>新しいどんぶり</button>
+    </div>
+  </section>
+
+  <section class="lab-stage sb" data-sb-many aria-label={`そば${STRANDS}本を結ぶ`}>
+    <h2>{STRANDS}本を、でたらめに結ぶ</h2>
+    <p class="sb-lead">端は{STRANDS * 2}こ。2つずつ{STRANDS}回結びます。輪になったそばは、黄色くなります。</p>
+    <canvas class="sb-pot" data-pot role="img" aria-label="100本のそばが入ったどんぶり。輪になった分が黄色くなる"></canvas>
+    <canvas class="sb-when" data-when role="img" aria-label="何回めの結びで輪ができたかを示す帯"></canvas>
+    <p class="sb-count" role="status"><span data-tied>0回結びました</span>　輪 <b class="num" data-many-loops>0</b>こ</p>
+    <button type="button" class="btn btn-hi sb-go" data-go>{STRANDS}本を結ぶ</button>
+    <div class="sb-rings" data-rings hidden>
+      <h3>できた輪を、長い順に</h3>
+      <ul role="list" data-ring-list></ul>
+      <p class="lab-note">輪の大きさは、つながったそばの本数のとおりです（小さい輪は、見えるように少し大きくしています）。</p>
+    </div>
+  </section>
+
+  <section class="lab-stage sb" data-sb-bowls aria-label={`どんぶり${BOWLS}杯ぶん`}>
+    <h2>どんぶり{BOWLS}杯で、ためす</h2>
+    <p class="sb-lead">{STRANDS}本入りを{BOWLS}杯。1杯ずつ、できた輪を数えます。</p>
+    <button type="button" class="btn btn-hi sb-go" data-run>{BOWLS}杯ぶん結ぶ</button>
+    <p class="lab-big sb-big" data-tally hidden><span>輪は、平均</span><b data-mean></b><span>こ</span></p>
+    <p class="lab-say" role="status" data-sum></p>
+    <canvas class="sb-chart" data-chart role="img" aria-label="輪の数ごとの、どんぶりの数の棒グラフ"></canvas>
+    <div data-result></div>
+  </section>
+
+  <Fragment slot="why">
+    <p>端を1つ持って、相手をえらぶところを考えます。結んでいない端がたくさんあるとき、<b>自分のそばの反対の端は、そのうちのたった1つ</b>です。それを引いたときだけ、輪になります。ほかを引けば、そばが長くなるだけです。</p>
+    <p>はじめは、相手が{first}こあるので、輪になるのは{first}回に1回。結ぶたびに端は2つずつへって、{first - 2}回に1回、{first - 4}回に1回……。のこりが少なくなると、3回に1回。さいごの1回は、相手が1つしかないので、かならず輪になります。</p>
+    <p>できる輪の数は、平均すると、この「見こみ」を全部足したものです。</p>
+    <p class="sb-sum">1 ＋ 1/3 ＋ 1/5 ＋ …… ＋ 1/{first} ＝ {mean.toFixed(2)}こ</p>
+    <p>足し算の中身を見ると、さいごの10回ぶんだけで{last.toFixed(2)}こあります。<b>輪の半分より多くは、さいごの10回で生まれます。</b>はじめの90回で生まれる輪は、平均{(mean - last).toFixed(1)}こほどです。</p>
+    <p>本数をふやしても、足されるのは小さな数ばかり。{MANY / 10000}万本にしても、平均は{expected(MANY).toFixed(2)}こです。そばを100倍にして、ふえる輪は{(expected(MANY) - mean).toFixed(1)}こほど。</p>
+    <p class="sb-try"><button type="button" class="btn" data-huge>{MANY / 10000}万本を、いま結ぶ</button><span role="status" data-huge-say></span></p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { BOWLS, HAND, MANY, STRANDS, bowl, expected, pickTwo, rings, tie, tieAll } from '../../lib/lab/soba';
+  import { fresh } from '../../lib/lab/rng';
+  import { done, loop, onLook, reduced } from '../../scripts/lab/kit';
+  import { drawBars, drawHand, drawPot, drawWhen, endSpot, handShape, potShape, ringPath } from '../../scripts/lab/soba-draw';
+
+  onPage('lab-soba', (signal) => {
+    const first = document.querySelector<HTMLElement>('[data-sb]');
+    const second = document.querySelector<HTMLElement>('[data-sb-many]');
+    const third = document.querySelector<HTMLElement>('[data-sb-bowls]');
+    if (!first || !second || !third) return;
+    const q = <T extends Element = HTMLElement>(from: Element, s: string) => from.querySelector<T>(s)!;
+    const rnd = fresh();
+    // The title turns between its words.
+    document.querySelector('.lab-head h1')!.replaceChildren('そばの端を', document.createElement('wbr'), '結ぶと', document.createElement('wbr'), '輪はいくつ？');
+
+    // ---- eight noodles by hand
+    const scene = q<HTMLCanvasElement>(first, '[data-scene]');
+    const ends = [...first.querySelectorAll<HTMLButtonElement>('[data-end]')];
+    const say = q(first, '[data-say]');
+    const rest = q<HTMLButtonElement>(first, '[data-rest]');
+    let hand = bowl(HAND);
+    let shape = handShape(rnd);
+    let held = -1;
+    let wait = 0;
+    const draw = () => drawHand(scene, hand, shape, held);
+    const place = () => {
+      ends.forEach((b, e) => {
+        const [x, y] = endSpot(shape.slot[e]!);
+        b.style.left = `${50 + x * 50}%`;
+        b.style.top = `${50 + y * 50}%`;
+        // The number goes by where the end is, not by which noodle it belongs to.
+        b.setAttribute('aria-label', `そばの端 ${shape.slot[e]! + 1}`);
+      });
+      // The keyboard goes round the bowl.
+      ends.map((b, e) => [shape.slot[e]!, b] as const).sort((x, y) => x[0] - y[0]).forEach(([, b]) => b.parentElement!.append(b));
+    };
+    const show = () => {
+      ends.forEach((b, e) => {
+        b.hidden = hand.tie[e] !== -1;
+        b.setAttribute('aria-pressed', String(e === held));
+      });
+      q(first, '[data-loops]').textContent = String(hand.loops);
+      rest.disabled = !hand.loose.length;
+      draw();
+    };
+    const join = (x: number, y: number) => {
+      const loop = tie(hand, x, y);
+      held = -1;
+      if (!hand.loose.length) {
+        const sizes = rings(hand).map((r) => `${r.length}本`);
+        say.textContent = `ぜんぶ結べました。ふたを取ると、輪は${hand.loops}こ（そば${sizes.join('・')}ぶん）。`;
+      } else say.textContent = loop ? '輪になりました！ 同じそばの両端でした。' : '結びました。長くなっただけで、輪ではありません。';
+    };
+    ends.forEach((b, e) =>
+      b.addEventListener('click', () => {
+        if (hand.tie[e] !== -1 || wait) return;
+        if (held === e) held = -1;
+        else if (held < 0) {
+          held = e;
+          say.textContent = 'もう1つ、相手の端を押してください。';
+        } else join(held, e);
+        show();
+      }),
+    );
+    const stopAuto = () => {
+      window.clearTimeout(wait);
+      wait = 0;
+    };
+    const auto = () => {
+      const pair: [number, number] = held >= 0 ? [held, hand.loose.filter((e) => e !== held)[Math.floor(rnd() * (hand.loose.length - 1))]!] : pickTwo(rnd, hand);
+      join(...pair);
+      wait = hand.loose.length ? window.setTimeout(auto, 550) : 0;
+      show();
+    };
+    rest.addEventListener('click', () => {
+      if (wait || !hand.loose.length) return;
+      if (reduced()) {
+        while (hand.loose.length) join(...pickTwo(rnd, hand));
+        return show();
+      }
+      auto();
+    });
+    q(first, '[data-again]').addEventListener('click', () => {
+      stopAuto();
+      hand = bowl(HAND);
+      shape = handShape(rnd);
+      held = -1;
+      say.textContent = '端を1つ押して、つぎにもう1つ。';
+      place();
+      show();
+    });
+    signal.addEventListener('abort', stopAuto);
+    place();
+    show();
+    onLook(scene, signal, draw);
+
+    // ---- a hundred noodles
+    const pot = q<HTMLCanvasElement>(second, '[data-pot]');
+    const when = q<HTMLCanvasElement>(second, '[data-when]');
+    const go = q<HTMLButtonElement>(second, '[data-go]');
+    const list = q(second, '[data-ring-list]');
+    let big = bowl(STRANDS);
+    let pile = potShape(rnd);
+    /** At which tie each loop was born, counted from 1. */
+    let born: number[] = [];
+    let latest: [number, number] | undefined;
+    let owed = 0;
+    const ties = () => STRANDS - big.loose.length / 2;
+    const paint = () => {
+      drawPot(pot, big, pile, latest);
+      drawWhen(when, born, ties(), STRANDS);
+    };
+    const step = () => {
+      latest = pickTwo(rnd, big);
+      if (tie(big, ...latest)) born.push(ties());
+    };
+    const counts = () => {
+      q(second, '[data-tied]').textContent = `${ties()}回結びました`;
+      q(second, '[data-many-loops]').textContent = String(big.loops);
+    };
+    const finish = () => {
+      latest = undefined;
+      paint();
+      counts();
+      list.replaceChildren(
+        ...rings(big).map((r) => {
+          const li = document.createElement('li');
+          const size = Math.max(46, Math.round((r.length / STRANDS) * 290));
+          li.innerHTML = `<svg viewBox="-50 -50 100 100" width="${size}" height="${size}" aria-hidden="true"><path class="edge" d="${ringPath(size)}"/><path class="fill" d="${ringPath(size)}"/></svg><span><b class="num">${r.length}</b>本</span>`;
+          return li;
+        }),
+      );
+      q(second, '[data-rings]').hidden = false;
+      go.disabled = false;
+      go.textContent = 'もう1杯、結ぶ';
+    };
+    const run = loop(signal, (dt) => {
+      // The last ten, where most loops are born, go slowly enough to watch.
+      owed += dt * (big.loose.length > 20 ? 14 : 3);
+      while (owed >= 1 && big.loose.length) {
+        step();
+        owed--;
+      }
+      if (!big.loose.length) {
+        finish();
+        return false;
+      }
+      paint();
+      counts();
+      return true;
+    });
+    go.addEventListener('click', () => {
+      if (!big.loose.length) {
+        big = bowl(STRANDS);
+        pile = potShape(rnd);
+        born = [];
+      }
+      go.disabled = true;
+      q(second, '[data-rings]').hidden = true;
+      owed = 1;
+      if (reduced()) {
+        while (big.loose.length) step();
+        return finish();
+      }
+      const { top, bottom } = pot.getBoundingClientRect();
+      if (bottom > innerHeight || top < 0) pot.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      run.start();
+    });
+    onLook(pot, signal, paint);
+
+    // ---- a thousand bowls
+    const chart = q<HTMLCanvasElement>(third, '[data-chart]');
+    const key = q<HTMLButtonElement>(third, '[data-run]');
+    const tallyLine = q(third, '[data-tally]');
+    /** How many bowls ended with each number of loops. */
+    let tally: number[] = [];
+    let tried = 0;
+    let total = 0;
+    let told = false;
+    const bars = () => drawBars(chart, tally, tried ? total / tried : undefined);
+    const add = (times: number) => {
+      for (let i = 0; i < times && tried < BOWLS; i++) {
+        const n = tieAll(rnd, STRANDS);
+        tally[n] = (tally[n] ?? 0) + 1;
+        total += n;
+        tried++;
+      }
+      q(third, '[data-mean]').textContent = (total / tried).toFixed(2);
+      tallyLine.hidden = false;
+      q(third, '[data-sum]').textContent = `${tried}杯めまで数えました。`;
+      bars();
+    };
+    const end = () => {
+      let usual = 0;
+      for (let n = 1; n <= 5; n++) usual += tally[n] ?? 0;
+      let most = tally.length - 1;
+      while (most && !tally[most]) most--;
+      q(third, '[data-sum]').textContent = `${BOWLS}杯のうち${usual}杯は、輪が5こ以下。いちばん多い杯でも${most}こでした。`;
+      key.disabled = false;
+      key.textContent = 'もう一度、ためす';
+      if (!told) done(third);
+      told = true;
+    };
+    const many = loop(signal, () => {
+      add(10);
+      if (tried < BOWLS) return true;
+      end();
+      return false;
+    });
+    key.addEventListener('click', () => {
+      tally = [];
+      tried = total = 0;
+      key.disabled = true;
+      if (reduced()) {
+        add(BOWLS);
+        return end();
+      }
+      const { top, bottom } = chart.getBoundingClientRect();
+      if (bottom > innerHeight || top < 0) chart.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      many.start();
+    });
+    onLook(chart, signal, bars);
+
+    // ---- ten thousand noodles, once
+    const huge = document.querySelector<HTMLElement>('[data-lab="soba"] [data-huge-say]');
+    document.querySelector('[data-lab="soba"] [data-huge]')?.addEventListener(
+      'click',
+      () => {
+        huge!.textContent = `いま結んだら、輪は${tieAll(rnd, MANY)}こでした（平均は${expected(MANY).toFixed(1)}こ）。`;
+      },
+      { signal },
+    );
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/lab.css';
+  @import '../../styles/lab-soba.css';
+  @import '../../styles/lab-why.css';
+</style>

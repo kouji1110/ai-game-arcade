@@ -80,6 +80,23 @@ const brass = `<circle cx="104" cy="112" r="76" fill="#6d4f1b"/><circle cx="100"
 
 const TICKS = Array.from({ length: 12 }, (_, i) => `<path d="M100 50v${i % 3 ? 6 : 12}" stroke="#5b6170" stroke-width="3" transform="rotate(${i * 30} 100 106)"/>`).join('');
 
+/* くつ */
+const shoe = p('M34 150q-8-52 12-74q6-24 30-22l28 4q10 26 36 34q30 8 34 34q2 18-6 26z', '#d33a32') + p('M140 92q30 8 34 34q2 18-6 26h-34q18-28 6-60z', '#a92823') + p('M46 76q6-24 30-22l28 4q-2 14-14 18q-24 10-44 0z', '#4a1512') + p('M28 146h146q6 0 4 10q-4 14-18 14h-116q-14 0-18-14q-2-10 2-10z', '#fbf4e6') + p('M150 146h24q6 0 4 10q-4 14-18 14h-20q12-8 10-24z', '#d8cfbb') + turn(-14, p('M88 78h46q8 0 8 9v8q0 9-8 9h-46z', '#fbf4e6') + p('M126 78h8q8 0 8 9v8q0 9-8 9h-8z', '#ded3bd')) + line('M54 92q-8 18-6 40', '#e9675c', 5);
+const sole = p('M74 20q32-14 50 8q16 22 10 60q-4 26 2 50q4 38-28 46q-34 4-42-30q-4-22 2-46q-22-60 6-88z', '#fbf4e6') + p('M112 20q26 18 22 68q-4 26 2 50q4 38-28 46q-12 1-20-3q34-10 26-50q-8-30 0-56q6-34-2-55z', '#ded3bd') + [44, 60, 76, 92, 108, 132, 148, 162].map((y) => line(`M${y > 120 ? 78 : 76} ${y}q8-6 16 0t16 0 14-2`, '#c9bfa8', 4)).join('');
+
+/* 活字 */
+const type = p('M58 58l26-22h62l-20 22z', '#dfe5ee') + p('M126 58l20-22v112l-20 28z', '#6f788c') + p('M58 58h68v118h-68z', '#a2abbd') + line('M64 66v102', '#cfd6e2', 4) + line('M58 146h68', '#7d869a', 5);
+
+/* スプーン */
+const spoon = `<ellipse cx="104" cy="54" rx="31" ry="41" fill="#6f788c"/><ellipse cx="100" cy="50" rx="31" ry="41" fill="#cdd4e0"/>` + p('M94 88h12l5 88q-11 12-22 0z', '#cdd4e0') + p('M101 88h5l5 88q-5 6-10 6z', '#8c95a8');
+
+/* サイコロ */
+const die = (a: string, b: string, c: string) => p('M36 74l66-30 62 26-62 34z', '#e9c48d') + p('M36 74l66 30v72l-60-30q-6-3-6-10z', '#cf9f61') + p('M164 70l-62 34v72l56-32q6-3 6-10z', '#a87438') + line('M40 76l62 28M102 104v66M102 104l58-32', '#f3d8ae', 3) + a + b + c;
+const pip = (x: number, y: number, r = 6, fill = '#3a2410') => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r}" fill="${fill}"/>`;
+
+/* 回数券 */
+const ticket = p('M24 62h152v24q-10 2-10 14t10 14v24h-152v-24q10-2 10-14t-10-14z', '#f3e3bd') + p('M166 62h10v24q-10 2-10 14t10 14v24h-10z', '#d6c294') + p('M24 132h152v6h-152z', '#d6c294');
+
 /** Front and back of each thing, by its id. */
 const SIDES: Readonly<Record<string, readonly [string, string]>> = {
   kutsushita: [
@@ -126,6 +143,23 @@ const SIDES: Readonly<Record<string, readonly [string, string]>> = {
   jishaku: [
     brass + `<circle cx="100" cy="106" r="60" fill="#f7f4ea"/>` + TICKS + `<g transform="rotate(38 100 106)">${p('M100 60l12 46h-24z', '#d33a32')}${p('M100 152l12-46h-24z', '#3a4152')}</g><circle cx="100" cy="106" r="6" fill="#1d2028"/>` + line('M146 74q12 16 10 36M54 138q-12-14-12-34', '#8b93a5', 4) + p('M156 116l-8-10h15zM42 98l-7 11h15z', '#8b93a5') + p('M64 72q8-16 24-20q-4 12-24 20zM126 148q14-4 20-18q2 14-20 18z', '#ffffff', 'opacity=".9"'),
     flip(brass) + `<circle cx="100" cy="106" r="62" fill="#c48f33"/>` + t(100, 90, 15, '#4a3208', '海図にない') + t(100, 112, 15, '#4a3208', '島で使うこと') + line('M66 128q10-9 20 0t20 0t20 0', '#4a3208', 4),
+  ],
+  kutsu: [shoe, turn(12, sole)],
+  katsuji: [
+    turn(-6, type + `<g transform="translate(200 0) scale(-1 1)">${line('M112 74q-2 30-24 46M108 92q8 20 22 28', '#22252d', 9)}</g>`),
+    turn(8, flip(type) + line('M84 60q-14-20-6-40', '#5d8a3a', 5) + p('M78 22q-34-14-44 14q26 14 44-14z', '#7cb04c') + p('M78 24q8-26 36-18q-6 26-36 18z', '#5d8a3a') + line('M44 34q18 0 32-10M106 12q-14 4-26 12', '#a9d07e', 2.500)),
+  ],
+  spoon: [
+    turn(32, spoon + line('M82 30q6-12 18-12', '#ffffff', 5) + p('M80 62q8-10 20-4t20-2q0 20-20 26q-16-4-20-20z', '#ffc72e') + p('M82 70q10 8 34-2q-4 14-16 18q-12-4-18-16z', '#8f4a20')),
+    turn(-32, spoon + line('M82 34q4-14 14-18', '#ffffff', 5)) + turn(6, p('M44 116h120v46h-120z', '#fbfaf6') + p('M44 162h120l-6 7h-108z', '#c9c4b2') + t(104, 135, 14, '#1d2028', 'だれのでも', HAND) + t(104, 153, 14, '#1d2028', 'ありません', HAND)),
+  ],
+  saikoro: [
+    die(`<ellipse cx="100" cy="73" rx="13" ry="8" fill="#c23b32"/>`, pip(56, 102) + pip(82, 146), pip(118, 116) + pip(134, 122) + pip(150, 124)),
+    die([[74, 70], [92, 62], [110, 54], [92, 88], [110, 80], [128, 72]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="6" ry="4" fill="#3a2410"/>`).join('') + turn(-20, p('M66 48q-8 0-8 11t8 11h62q8 0 8-11t-8-11z', '#f0cd97') + p('M86 48h22v22h-22z', '#e2b67a') + line('M92 55v8M98 55v8M104 55v8', '#c4934f', 2.500)), pip(68, 126), pip(118, 132) + pip(148, 116) + pip(133, 124)),
+  ],
+  kaisuuken: [
+    turn(-7, ticket + t(100, 86, 13, '#8a5a2c', '回数券 11') + t(96, 113, 24, '#3a2410', '1回') + line('M124 122h34', '#8a5a2c', 2.500) + t(140, 118, 10, '#8a7650', '月　日') + line('M24 62h152', '#b98b4a', 3, 'stroke-dasharray="3 6"')),
+    turn(6, flip(ticket) + t(100, 88, 12, '#3a2410', 'つぎの便まで') + t(100, 110, 18, '#c23b32', '4時間10分') + t(100, 128, 10.5, '#3a2410', 'おかけになって')),
   ],
 };
 export const LOST_DRAWN = Object.keys(SIDES);

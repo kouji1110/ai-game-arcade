@@ -1,0 +1,399 @@
+/* 夜の布。地は藍、糸は生成り、街灯の黄色 */
+@font-face {
+  font-family: 'Drop';
+  src: url('drop.woff2') format('woff2');
+  font-display: swap;
+}
+:root {
+  --world: #1c2555;
+  --world-ink: #f7ecd2;
+  --world-soft: rgba(247, 236, 210, 0.16);
+  --night: #131a3f;
+  --thread: #f7ecd2;
+  --lamp: #ffcf3a;
+  --drop: 'Drop', 'Hiragino Maru Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--night);
+  color: var(--thread);
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+body {
+  word-break: auto-phrase;
+  --ph: 1;
+}
+button {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+#app,
+#title {
+  position: absolute;
+  inset: 0;
+}
+#play {
+  display: none;
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: pointer;
+}
+#app[data-screen='play'] #play {
+  display: block;
+}
+canvas {
+  position: absolute;
+  left: 0;
+  display: block;
+  -webkit-tap-highlight-color: transparent;
+}
+#bar {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 48px;
+  padding: max(2px, env(safe-area-inset-top, 0px)) 4px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#where {
+  font-family: var(--drop);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.icon svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#sound[aria-pressed='true'] .off,
+#sound[aria-pressed='false'] .on {
+  display: none;
+}
+#doubt {
+  margin-left: auto;
+  display: flex;
+  gap: 5px;
+}
+#doubt svg {
+  width: 30px;
+  height: 20px;
+  fill: none;
+  stroke: var(--thread);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+#doubt svg.open {
+  opacity: 1;
+  stroke: var(--lamp);
+}
+#doubt svg.open circle {
+  fill: var(--lamp);
+}
+#doubt svg:not(.open) circle,
+#doubt svg:not(.open) .lid,
+#doubt svg.open .lash {
+  display: none;
+}
+/* 前の席の声 */
+#talk {
+  position: absolute;
+  left: 50%;
+  top: var(--talk, 52px);
+  transform: translateX(-50%);
+  width: min(92vw, 620px);
+  margin: 0;
+  min-height: 76px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  font-family: var(--drop);
+  font-size: var(--say, 22px);
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+#talk b {
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1.2;
+  opacity: 0.75;
+}
+#talk.secret {
+  color: var(--lamp);
+}
+#talk.hush {
+  opacity: 0.8;
+}
+#talk.lost {
+  color: #ff8270;
+}
+#talk.in {
+  animation: in 0.25s ease-out;
+}
+@keyframes in {
+  from {
+    translate: 0 6px;
+    opacity: 0;
+  }
+}
+#press {
+  position: absolute;
+  inset: 48px 0 0;
+}
+#choose {
+  position: absolute;
+  inset: auto 0 max(18px, env(safe-area-inset-bottom, 0px));
+  display: grid;
+  gap: 10px;
+  width: min(92vw, 460px);
+  margin-inline: auto;
+}
+.btn {
+  min-height: 56px;
+  padding: 10px 22px;
+  border-radius: 16px;
+  background: var(--thread);
+  color: var(--night);
+  font-family: var(--drop);
+  font-size: 20px;
+  line-height: 1.25;
+}
+.btn.main {
+  background: var(--lamp);
+}
+.btn.quiet {
+  background: rgba(247, 236, 210, 0.16);
+  color: var(--thread);
+}
+.btn:active {
+  transform: scale(0.98);
+}
+.btn[disabled] {
+  opacity: 0.35;
+  cursor: default;
+}
+button:focus-visible {
+  outline: 3px solid var(--lamp);
+  outline-offset: 3px;
+}
+#live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* 朝のページ（結果・一覧・遊び方） */
+#sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: var(--world);
+  display: grid;
+  overflow: hidden;
+}
+#card {
+  width: min(100%, 560px);
+  height: 100%;
+  margin: 0 auto;
+  padding: max(16px, env(safe-area-inset-top, 0px)) 20px max(16px, env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+#card h2 {
+  margin: 0;
+  font-family: var(--drop);
+  font-weight: 400;
+  font-size: clamp(28px, 8vmin, 40px);
+  line-height: 1.15;
+}
+#card p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+}
+#card canvas {
+  position: static;
+  width: 100%;
+  border-radius: 16px;
+  flex: 0 1 auto;
+  min-height: 0;
+}
+.heard {
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 9px;
+  margin-top: 8px;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.heard li {
+  padding-left: 22px;
+  position: relative;
+}
+.heard li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 13px;
+  border-top: 2.5px dashed var(--lamp);
+}
+.heard .no {
+  opacity: 0.55;
+}
+.heard .no::before {
+  border-color: var(--thread);
+}
+.cap {
+  font-family: var(--drop);
+  font-size: 18px !important;
+}
+.foot {
+  margin-top: auto;
+  display: grid;
+  gap: 10px;
+}
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.nights {
+  display: grid;
+  gap: 8px;
+}
+.nights button {
+  min-height: 58px;
+  padding: 8px 18px;
+  border-radius: 16px;
+  background: var(--world-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+}
+.nights b {
+  font-family: var(--drop);
+  font-weight: 400;
+  font-size: 22px;
+}
+.nights span {
+  font-size: 14px;
+  font-weight: 700;
+}
+.nights button[disabled] {
+  opacity: 0.4;
+}
+.how {
+  display: grid;
+  gap: 14px;
+}
+.how svg {
+  width: 84px;
+  height: 50px;
+  flex: none;
+}
+.how div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+@media (max-height: 460px) {
+  #talk {
+    width: auto;
+    max-width: 62vw;
+    min-height: 0;
+    padding: 4px 18px 7px;
+    border-radius: 14px;
+    background: var(--night);
+  }
+  #card {
+    width: min(100%, 780px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: center;
+    gap: 10px 22px;
+  }
+  #card > h2 {
+    grid-column: 1 / -1;
+  }
+  .nights {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .heard {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .foot {
+    grid-column: 1 / -1;
+    margin: 0;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+  }
+  .btn {
+    min-height: 46px;
+    font-size: 17px;
+    padding: 6px 12px;
+  }
+  #choose {
+    grid-template-columns: 1fr 1fr;
+    width: min(92vw, 640px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #talk.in {
+    animation: none;
+  }
+}
+#card .mini {
+  margin-top: -8px;
+  font-size: 14px;
+  font-weight: 700;
+  opacity: 0.8;
+}
+@media (max-height: 460px) {
+  #card .mini {
+    display: none;
+  }
+}

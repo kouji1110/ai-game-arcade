@@ -9,7 +9,7 @@ const SKIN = '#f0c8a0';
 const SEA = '#6fa9c6';
 const FOAM = '#b9dcea';
 const PLANK = '#e3cfa8';
-export const FREE: readonly (readonly [number, number])[] = [[122, 456]];
+export const FREE: readonly (readonly [number, number])[] = [];
 
 const n = (v: number) => Math.round(v * 10) / 10;
 /** Snow lies on it in winter, and one sees it is an island: sand and a rim of foam all round. */
@@ -154,6 +154,21 @@ function rousoku() {
   lights.push(path('M1320 330q-16-12 0-38 16 26 0 38Z', '#ffd45c') + `<circle class="w" cx="1320" cy="316" r="34" fill="${GLOW}" opacity=".35"/>`);
 }
 
+/** ふとんの島: 山が1枚のふとん。車が1台、山を回って帰ってきた。寝ている子は、おぶわれている */
+function futon() {
+  at('game:futon-made');
+  islet(122, 456);
+  const hill = 'M34 450q4-86 58-96 46-6 62 34 12 30 56 34 8 14 4 28Z';
+  put(path(hill, '#3d4fa0') + path('M80 358q30-12 52 8l4 84H76ZM156 392q12 26 40 29l4 29h-46Z', '#5a6cbc') + [[52, 430], [62, 408], [50, 446], [66, 386], [64, 438], [144, 424], [146, 442]].map(([x, y]) => circ(x!, y!, 2.6, '#f7ecd2')).join(''));
+  put(`<path d="M42 444q6-74 50-82 38-4 54 32 14 32 56 36" fill="none" stroke="#f7ecd2" stroke-width="3" stroke-dasharray="9 7" stroke-linecap="round"/>`);
+  put(rect(92, 410, 40, 42, '#fff1cf', 3) + path('M84 412l28-24 28 24Z', '#d8322b') + snowOn('M88 409l24-21 24 21q-12 5-24 1t-24-1Z'));
+  light(98, 420, 12, 12);
+  light(115, 424, 11, 28);
+  put(rect(178, 434, 42, 13, '#fffdf6', 5) + path('M184 435q2-14 12-14h6q9 0 12 14Z', '#fffdf6') + rect(189, 425, 8, 8, '#23307f', 1.5) + rect(200, 425, 8, 8, '#23307f', 1.5) + circ(188, 448, 5, INK) + circ(210, 448, 5, INK));
+  light(174, 437, 5, 5);
+  put(person(156, 460, '#46608f', '#1d1828') + rect(161, 431, 12, 17, '#ffcf3a', 6) + circ(166, 426, 6, '#241a30'));
+}
+
 export function drawKojima() {
   land(rect(-720, 0, 2880, 560, SEA));
   // Water
@@ -193,5 +208,6 @@ export function drawKojima() {
   shirase();
   purin();
   rousoku();
+  futon();
   at();
 }
