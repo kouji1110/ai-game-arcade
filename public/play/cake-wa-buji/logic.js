@@ -5,6 +5,8 @@ export const HALF = 11.5; // 箱の半分
 export const WIDE = 300; // 道のはば
 export const TOP = 150; // いちばん速い歩き
 const STEP = 1 / 120;
+/** ぶつかった力が、腕と箱に伝わりきるまでの時間。人も自分も、ぶつかれば すこし たわむ */
+const GIVE = 0.18;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
 export function lottery(seed) {
@@ -18,17 +20,18 @@ export function lottery(seed) {
   };
 }
 
-/* ---- ケーキ ---- 1つめが台。on は、のっている相手（-1 は箱の底） */
+/* ---- ケーキ ---- 1つめが台。on は、のっている相手（-1 は箱の底）。
+   grip は、箱の中の すべりにくさ（1より大きいと、すべりにくい） */
 const ring = (n, d, make, from = 0) => Array.from({ length: n }, (_, i) => { const a = from + (i / n) * Math.PI * 2; return make(Math.sin(a) * d, Math.cos(a) * d); });
 const berry = (on) => (x, y) => ({ k: 'berry', x, y, on, r: 1.25, h: 2.1, mu: 0.5 });
 const santa = (x, y, on, k = 'santa') => ({ k, x, y, on, r: 1.3, h: 4.4, mu: 0.6, tip: 0.42 });
 const plate = (x, y, on) => ({ k: 'plate', x, y, on, r: 2, h: 0.4, mu: 0.5 });
 export const CAKES = {
-  short: { name: 'いちごのショートケーキ', parts: () => [{ k: 'cream', r: 7.4, h: 6, mu: 0.3 }, ...ring(7, 5.3, berry(0), Math.PI / 7), santa(0, -2.2, 0), plate(0, 1.1, 0)] },
-  log: { name: '丸太のケーキ', parts: () => [{ k: 'log', r: 4.1, h: 8.2, long: 9, mu: 0.32, muRoll: 0.18 }, { ...santa(-4.6, 0, 0), ph: 0 }, { k: 'mush', x: 1, y: 0, on: 0, r: 1.3, h: 2.2, mu: 0.4, ph: 0.12 }, { k: 'mush', x: 3.4, y: 0, on: 0, r: 1.1, h: 1.8, mu: 0.4, ph: -0.3 }, { ...berry(0)(6.4, 0), ph: 0.1 }] },
-  chou: { name: 'シュークリームの塔', parts: () => [{ k: 'puffs', n: 8, r: 6.9, h: 3.1, mu: 0.36 }, { k: 'puffs', n: 6, r: 5.2, h: 2.9, mu: 0.33, on: 0 }, { k: 'puffs', n: 4, r: 3.6, h: 2.8, mu: 0.33, on: 1 }, { k: 'puffs', n: 1, r: 1.9, h: 2.8, mu: 0.33, on: 2 }, { ...santa(0, 0, 3, 'star'), h: 3 }] },
-  ice: { name: 'アイスケーキ', parts: () => [{ k: 'ice', r: 7, h: 5.4, mu: 0.27 }, ...ring(5, 4.7, (x, y) => ({ k: 'scoop', x, y, on: 0, r: 1.5, h: 2.4, mu: 0.4 }), Math.PI / 5), santa(0, 0, 0, 'penguin')] },
-  tall: { name: '3段のケーキ', parts: () => [{ k: 'cream', r: 7.6, h: 4.4, mu: 0.33 }, { k: 'cream', r: 5.5, h: 4, mu: 0.31, on: 0 }, { k: 'cream', r: 3.5, h: 3.6, mu: 0.31, on: 1 }, ...ring(6, 6.5, berry(0), Math.PI / 6), santa(0, 0, 2)] },
+  short: { name: 'いちごのショートケーキ', grip: 0.94, parts: () => [{ k: 'cream', r: 7.4, h: 6, mu: 0.3 }, ...ring(7, 5.3, berry(0), Math.PI / 7), santa(0, -2.2, 0), plate(0, 1.1, 0)] },
+  log: { name: '丸太のケーキ', grip: 1.28, parts: () => [{ k: 'log', r: 4.1, h: 8.2, long: 9, mu: 0.32, muRoll: 0.231 }, { ...santa(-4.6, 0, 0), ph: 0 }, { k: 'mush', x: 1, y: 0, on: 0, r: 1.3, h: 2.2, mu: 0.4, ph: 0.12 }, { k: 'mush', x: 3.4, y: 0, on: 0, r: 1.1, h: 1.8, mu: 0.4, ph: -0.3 }, { ...berry(0)(6.4, 0), ph: 0.1 }] },
+  chou: { name: 'シュークリームの塔', grip: 0.97, parts: () => [{ k: 'puffs', n: 8, r: 6.9, h: 3.1, mu: 0.36 }, { k: 'puffs', n: 6, r: 5.2, h: 2.9, mu: 0.33, on: 0 }, { k: 'puffs', n: 4, r: 3.6, h: 2.8, mu: 0.33, on: 1 }, { k: 'puffs', n: 1, r: 1.9, h: 2.8, mu: 0.33, on: 2 }, { ...santa(0, 0, 3, 'star'), h: 3 }] },
+  ice: { name: 'アイスケーキ', grip: 0.895, parts: () => [{ k: 'ice', r: 7, h: 5.4, mu: 0.27 }, ...ring(5, 4.7, (x, y) => ({ k: 'scoop', x, y, on: 0, r: 1.5, h: 2.4, mu: 0.4 }), Math.PI / 5), santa(0, 0, 0, 'penguin')] },
+  tall: { name: '3段のケーキ', grip: 0.8, parts: () => [{ k: 'cream', r: 7.6, h: 4.4, mu: 0.33 }, { k: 'cream', r: 5.5, h: 4, mu: 0.31, on: 0 }, { k: 'cream', r: 3.5, h: 3.6, mu: 0.31, on: 1 }, ...ring(6, 6.5, berry(0), Math.PI / 6), santa(0, 0, 2)] },
 };
 const bake = (id) => CAKES[id].parts().map((p) => ({ x: 0, y: 0, on: -1, ...p, vx: 0, vy: 0, ax: 0, ay: 0, fx: 0, fy: 0, x0: p.x ?? 0, y0: p.y ?? 0, home: p.on ?? -1, fell: false, flat: false, tipped: null, roll: 0, trail: [], dents: null }));
 
@@ -81,7 +84,7 @@ export function lightOf(b, t) {
 }
 
 export function open(ev) {
-  const g = { ev, t: 0, x: 0, y: 0, vx: 0, vy: 0, ax: 0, ay: 0, acc: 0, ...street(ev), parts: bake(ev.cake), smears: [], log: [], marks: [], bell: 0, over: false, bumps: 0, onIce: false, warm: 0 };
+  const g = { ev, t: 0, x: 0, y: 0, vx: 0, vy: 0, ax: 0, ay: 0, acc: 0, ...street(ev), parts: bake(ev.cake), smears: [], log: [], marks: [], bell: 0, over: false, bumps: 0, onIce: false, warm: 0, jx: 0, jy: 0, bvx: 0, bvy: 0, harm: 0, spans: [], kick: null };
   g.dents = new Float32Array(32);
   return g;
 }
@@ -94,10 +97,18 @@ export function walk(g, want, dt) {
     one(g, want, STEP);
   }
 }
+/** いま 箱の中で起きることの、もとになった 体の動き */
+function causeOf(g) {
+  if (g.why && g.t - g.why.t < 0.9) return g.why.k;
+  if (g.onIce) return 'ice';
+  if (!g.last || g.t - g.last.t > 1) return 'walk';
+  const b = g.last.k === 'stop' && g.bands.find((q) => q.y - g.y > 0 && q.y - g.y < 170);
+  return b ? 'signal' : g.last.k;
+}
 function note(g, k, size, what) {
   const last = g.log.at(-1);
   if (last && last.k === k && last.what === what && g.t - last.t < 0.7) { last.size = Math.max(last.size, size); last.to = g.t; return; }
-  g.log.push({ k, size, what, t: g.t, to: g.t, y: g.y, x: g.x, why: g.why && g.t - g.why.t < 0.9 ? g.why.k : g.last ?? 'walk' });
+  g.log.push({ k, size, what, t: g.t, to: g.t, y: g.y, x: g.x, why: causeOf(g) });
 }
 function one(g, want, dt) {
   g.t += dt;
@@ -114,7 +125,12 @@ function one(g, want, dt) {
   g.vx += (wx - g.vx) * k;
   g.vy += (wy - g.vy) * k;
   const dv = Math.hypot(wx - g.vx, wy - g.vy);
-  if (!g.onIce && dv > 60) g.last = Math.hypot(wx, wy) < Math.hypot(g.vx, g.vy) ? 'stop' : Math.hypot(g.vx, g.vy) < 45 ? 'start' : 'turn';
+  if (!g.onIce && dv > 60) {
+    const v = Math.hypot(g.vx, g.vy);
+    const w = Math.hypot(wx, wy);
+    const along = (wx * g.vx + wy * g.vy) / (w * v || 1);
+    g.last = { k: w < v ? 'stop' : v < 45 ? 'start' : along > 0.9 ? 'rush' : 'turn', t: g.t };
+  }
   g.x += g.vx * dt;
   g.y += g.vy * dt;
   if (g.y < 0) { g.y = 0; g.vy = Math.max(0, g.vy); }
@@ -142,13 +158,36 @@ function one(g, want, dt) {
       if (into < 0) {
         g.vx -= into * 1.15 * nx;
         g.vy -= into * 1.15 * ny;
-        if (into < -18 && g.t - (o.hit ?? -9) > 0.8) { o.hit = g.t; g.bumps++; g.why = { k: o.k, t: g.t }; note(g, 'bump', -into, o.k); }
+        // 足は すぐ止まるが、箱に力が届くのは、すこしずつ
+        g.jx += into * 1.15 * nx;
+        g.jy += into * 1.15 * ny;
+        if (into < -18 && g.t - (o.hit ?? -9) > 0.8) {
+          o.hit = g.t;
+          o.hn = [-nx, -ny];
+          g.bumps++;
+          g.why = { k: o.k === 'walk' ? 'person' : o.k, t: g.t };
+          note(g, 'bump', -into, o.k);
+          // ぶつかった所（絵のため）
+          g.hitAt = { x: o.x + nx * o.r, y: o.y + ny * o.r, size: -into, t: g.t };
+        }
       }
     }
   }
-  g.ax = (g.vx - ovx) / dt;
-  g.ay = (g.vy - ovy) / dt;
+  // 箱の速さ: 歩きは そのまま、ぶつかった ぶんだけ おくれて届く
+  const bx = g.vx + g.jx;
+  const by = g.vy + g.jy;
+  const q = dt / GIVE;
+  g.jx -= g.jx * q;
+  g.jy -= g.jy * q;
+  g.ax = (bx - g.bvx) / dt;
+  g.ay = (by - g.bvy) / dt;
+  g.bvx = bx;
+  g.bvy = by;
+  // 急な力が かかった瞬間（絵と音のため。大きさは ほんとうの加速）
+  const m = Math.hypot(g.ax, g.ay);
+  if (m > 230 && (!g.kick || g.t - g.kick.t > 0.6)) g.kick = { m, t: g.t, slower: g.ax * g.vx + g.ay * g.vy < 0 };
   inside(g, dt);
+  reckon(g);
   if (g.y >= g.ev.len) g.over = true;
 }
 function others(g, dt) {
@@ -186,7 +225,7 @@ function others(g, dt) {
 /* ---- 箱の中 ---- 箱から見ると、箱の加速と逆の力がかかる */
 function inside(g, dt) {
   const { parts, ax, ay } = g;
-  const soft = 1 - g.warm * 0.38; // 保冷剤が切れると、すべりやすい
+  const soft = (1 - g.warm * 0.38) * CAKES[g.ev.cake].grip; // 保冷剤が切れると、すべりやすい
   const near = Math.hypot(ax, ay) / (parts[0].mu * soft * G);
   g.bell = Math.max(g.bell * (1 - dt * 5), clamp((near - 0.55) / 0.45));
   for (const p of parts) {
@@ -317,9 +356,36 @@ function squeeze(g) {
   }
 }
 
+/* どの瞬間が、どれだけ こわしたか。歩きながら、あけたときの 点のひき算を そのまま数える */
+function reckon(g) {
+  const harm = losses(g).reduce((n, l) => n + l[1], 0);
+  if (Math.abs(harm - g.harm) < 1e-4) return;
+  let s = g.spans.at(-1);
+  const why = causeOf(g);
+  if (!s || g.t - s.to > 0.6 || (s.why !== why && why !== 'walk')) g.spans.push((s = { t: g.t, to: g.t, y: g.y, why, harm: 0 }));
+  s.to = g.t;
+  s.harm += harm - g.harm;
+  g.harm = harm;
+}
+/** いちばん こわした瞬間。なければ null */
+export function worst(g) {
+  let best = null;
+  for (const s of g.spans) if (s.harm > (best?.harm ?? 0.5)) best = s;
+  return best;
+}
+
 /* ---- 箱をあけたら ---- */
 /** 無事の度合い（0〜100）と、何がどうなったか。 */
 export function judge(g) {
+  const lost = losses(g);
+  if (g.warm > 0) lost.push(['warm', g.warm * 18]);
+  const berries = g.parts.filter((p) => p.k === 'berry' && p.fell).length;
+  const sum = lost.reduce((n, l) => n + l[1], 0);
+  const score = Math.max(0, Math.round(100 - sum));
+  return { score, lost, berries, off: Math.hypot(g.parts[0].x, g.parts[0].y), grade: score >= 97 ? 4 : score >= 80 ? 3 : score >= 55 ? 2 : score >= 25 ? 1 : 0 };
+}
+/* 形の くずれで 引く点（保冷剤のぶんは、のぞく） */
+function losses(g) {
   const b = g.parts[0];
   const lost = [];
   const off = Math.hypot(b.x, b.y);
@@ -327,20 +393,16 @@ export function judge(g) {
   if (b.long && Math.abs(b.roll) > 0.2) lost.push(['roll', Math.min(26, Math.abs(b.roll) * 16)]);
   const smear = g.smears.reduce((n, s) => n + s.size, 0);
   if (smear) lost.push(['smear', Math.min(20, 2 + smear * 0.14)]);
-  let berries = 0;
   for (const p of g.parts.slice(1)) {
     const tier = p.k === 'cream' || p.k === 'puffs';
     if (tier) {
       const up = g.parts[p.home];
       if (p.fell) lost.push(['tier', 16]);
       else { const q = Math.hypot(p.x - up.x, p.y - up.y); if (q > 0.5) lost.push(['lean', Math.min(11, q * 3.4)]); }
-    } else if (p.fell) { if (!p.tip) berries++; lost.push([p.tip ? 'doll' : 'berry', p.tip ? 11 : p.flat ? 8 : 6]); }
+    } else if (p.fell) { lost.push([p.tip ? 'doll' : 'berry', p.tip ? 11 : p.flat ? 8 : 6]); }
     else if (p.tipped) lost.push(['doll', 8]);
     else if (!b.long) { const up = g.parts[p.home]; const q = Math.hypot(p.x - up.x - p.x0, p.y - up.y - p.y0); if (q > 0.5) lost.push(['stray', Math.min(4, q * 1.2)]); }
   }
-  if (g.warm > 0) lost.push(['warm', g.warm * 18]);
-  const sum = lost.reduce((n, l) => n + l[1], 0);
-  const score = Math.max(0, Math.round(100 - sum));
-  return { score, lost, berries, off, grade: score >= 97 ? 4 : score >= 80 ? 3 : score >= 55 ? 2 : score >= 25 ? 1 : 0 };
+  return lost;
 }
 export const PASS = 80;

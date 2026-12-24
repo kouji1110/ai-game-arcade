@@ -97,13 +97,30 @@ export function street(c, g, v, t) {
   shop(c, Y, low);
   const seen = (o) => o.y > low && o.y < top;
   c.lineCap = 'round';
-  for (const o of g.things) if (seen(o)) thing(c, o, Y(o.y));
-  for (const o of [...g.people].filter(seen).sort((a, b) => b.y - a.y)) o.k === 'dog' ? dog(c, o, Y(o.y), t) : o.k === 'sway' ? drunk(c, o, Y, g.t) : person(c, o, Y(o.y), t);
+  for (const o of g.things) if (seen(o)) recoil(c, o, Y(o.y), g.t, 5, () => thing(c, o, Y(o.y)));
+  for (const o of [...g.people].filter(seen).sort((a, b) => b.y - a.y)) recoil(c, o, Y(o.y), g.t, 15, () => (o.k === 'dog' ? dog(c, o, Y(o.y), t) : o.k === 'sway' ? drunk(c, o, Y, g.t) : person(c, o, Y(o.y), t)));
   for (let i = Math.floor(low / 190) - 1; i < top / 190 + 1; i++) for (const s of [-1, 1]) {
     const y = i * 190 + 95;
     if (!g.bands.some((b) => y > b.y - 95 && y < b.y + b.h + 95)) house(c, kind, s, i, half, Y(y));
   }
   c.restore();
+}
+/** ぶつかられた相手は、はじかれて、よろける（絵だけ。居場所は 変わらない） */
+function recoil(c, o, y, t, far, draw) {
+  const a = t - (o.hit ?? -9);
+  if (!o.hn || a < 0 || a > 0.7) { draw(); return; }
+  const k = Math.sin(Math.min(1, a / 0.7) * Math.PI) * (1 - a * 0.6);
+  c.save();
+  c.translate(o.x + o.hn[0] * far * k, y - o.hn[1] * far * k);
+  c.rotate(Math.sin(a * 30) * 0.28 * (1 - a / 0.7));
+  c.translate(-o.x, -y);
+  draw();
+  c.restore();
+  // おどろいた しるし
+  c.strokeStyle = CREAM; c.lineWidth = 4; c.lineCap = 'round';
+  const x = o.x + o.hn[0] * far * k;
+  const top = y - o.hn[1] * far * k - (o.r ?? 20) - 6;
+  for (const s of [-1, 0, 1]) { c.beginPath(); c.moveTo(x + s * 9, top - (s ? 0 : 3)); c.lineTo(x + s * 16, top - 12 - (s ? 0 : 6)); c.stroke(); }
 }
 function lamp(c, x, y, red, n) {
   box(c, x - 15, y - 30, 30, 54, 7, DEEP);
@@ -272,7 +289,7 @@ function dog(c, o, y, t) {
   c.restore();
 }
 /** あなた。両手で箱を持つ。`shake` は鈴のゆれ、`slip` は箱の中の音 */
-export function me(c, g, v, t, shake) {
+export function me(c, g, v, t, shake, sw = { x: 0, y: 0 }) {
   c.save();
   c.translate(v.cx + g.x * v.s, v.cy);
   c.scale(v.s, v.s);
@@ -283,10 +300,17 @@ export function me(c, g, v, t, shake) {
   c.rotate(lean);
   box(c, -12, -8 - st * 14, 10, 19, 4, '#22101a'); box(c, 2, -8 + st * 14, 10, 19, 4, '#22101a');
   c.strokeStyle = '#2f5d52'; c.lineWidth = 11; c.lineCap = 'round';
-  c.beginPath(); c.moveTo(-17, 0); c.lineTo(-20, -22); c.moveTo(17, 0); c.lineTo(20, -22); c.stroke();
+  // 腕は、ゆれる箱に ついていく
+  c.beginPath(); c.moveTo(-17, 0); c.lineTo(-20 + sw.x * 0.7, -22 + sw.y * 0.7); c.moveTo(17, 0); c.lineTo(20 + sw.x * 0.7, -22 + sw.y * 0.7); c.stroke();
   oval(c, 0, 1, 24, 14, '#2f5d52'); box(c, -12, -8, 24, 16, 8, '#f4e4cc'); oval(c, 0, 1, 11.5, 12, '#2b1a1c'); c.fillStyle = '#2b1a1c'; c.beginPath(); c.ellipse(0, 11, 4, 8, 0, 0, TAU); c.fill();
   // 箱
-  c.save(); c.translate(0, -35);
+  // ゆれた先の 箱と、とり残される影
+  const far = Math.hypot(sw.x, sw.y);
+  if (far > 2) oval(c, 0, -35, 22, 22, '#2a0b1844');
+  c.save(); c.translate(sw.x, -35 + sw.y); c.rotate(Math.max(-0.55, Math.min(0.55, sw.x / 22 + sw.y * (sw.x < 0 ? -1 : 1) * 0.006)));
+  // リボンの はしは、おくれて なびく
+  c.strokeStyle = RED; c.lineWidth = 3.4; c.lineCap = 'round';
+  for (const s of [-1, 1]) { c.beginPath(); c.moveTo(0, -4); c.quadraticCurveTo(s * 14 - sw.x * 0.5, 10 - sw.y * 0.4, s * 17 - sw.x * 1.5, 20 - sw.y * 1.2); c.stroke(); }
   box(c, -20, -20, 40, 40, 3, '#e9d8c6'); box(c, -20, -21.5, 40, 38, 3, '#fffaf0');
   c.fillStyle = RED; c.fillRect(-3, -21.5, 6, 38); c.fillRect(-20, -5.5, 40, 6);
   oval(c, -7, -5, 7.5, 4.4, '#c21f2d', 0.45); oval(c, 7, -5, 7.5, 4.4, '#c21f2d', -0.45); oval(c, 0, -3, 3, 3, RED);

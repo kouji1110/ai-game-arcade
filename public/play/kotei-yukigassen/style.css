@@ -247,7 +247,7 @@ button:focus-visible {
   width: 100%;
   margin-top: 14px;
 }
-/* 項目の多い札。小さい画面では、2列にして1枚に収める */
+/* 項目の多いカード。小さい画面では、2列にして1枚に収める */
 #card.long .things {
   grid-template-columns: 1fr 1fr;
   gap: 6px;
@@ -314,7 +314,7 @@ button:focus-visible {
   cursor: default;
 }
 
-/* 終わり: 校庭の絵の上に、はじめの声と同じ帯。文は、下の土の所 */
+/* 終わり: 校庭の絵の上に、はじめの声と同じ帯。文は、手前の雪の上 */
 #sheet:has(.result) {
   padding: 0;
   background: none;
@@ -329,7 +329,7 @@ button:focus-visible {
   padding: 0;
   border-radius: 0;
   background: none;
-  color: #ffffff;
+  color: var(--navy);
   pointer-events: none;
 }
 #card.result button {
@@ -374,7 +374,7 @@ button:focus-visible {
 #card.result .pts b {
   font-size: 38px;
   line-height: 1.2;
-  color: #ffe500;
+  color: #e8321e;
 }
 #card .row {
   margin-top: 12px;
@@ -454,12 +454,6 @@ button:focus-visible {
     font-size: 24px;
   }
 }
-/* たての画面: 言葉は、校庭のすぐ下。下の土の所には、ふたりの大きな姿 */
-@media (max-aspect-ratio: 1/1) {
-  #say {
-    bottom: calc(var(--foot, 200px) - 48px);
-  }
-}
 @media (min-width: 700px) and (min-height: 700px) {
   #title.poster .poster-head p {
     font-size: 28px;
@@ -511,11 +505,6 @@ button:focus-visible {
     padding-bottom: 30px;
   }
 }
-@media (min-width: 700px) and (min-height: 700px) and (max-aspect-ratio: 1/1) {
-  #say {
-    bottom: calc(var(--foot, 200px) - 66px);
-  }
-}
 #live {
   position: absolute;
   width: 1px;
@@ -523,4 +512,17 @@ button:focus-visible {
   margin: 0;
   overflow: hidden;
   clip-path: inset(50%);
+}
+/* 横に広い画面: 名前は左へ。まんなかの時計を、かくさない */
+@media (min-aspect-ratio: 1/1), (min-width: 700px) {
+  #where {
+    margin-left: 6px;
+  }
+}
+@media (min-aspect-ratio: 1/1) {
+  #card.result h2 {
+    top: 7%;
+    padding-block: 8px;
+    font-size: clamp(24px, 6vmin, 50px);
+  }
 }

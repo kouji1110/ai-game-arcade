@@ -262,27 +262,62 @@ button {
   font: 400 17px/1.5 'Kiwi', sans-serif;
 }
 #why {
-  list-style: none;
   margin: 10px 0 0;
-  padding: 0;
-  display: grid;
-  gap: 5px;
   font-size: 14px;
   line-height: 1.45;
 }
-#why li {
-  display: grid;
-  grid-template-columns: 58px 1fr;
-  gap: 10px;
+#why p {
+  margin: 0;
 }
-#why li i {
-  font-style: normal;
+#why .lead {
   color: #a03a55;
-  text-align: right;
+  font-size: 12px;
+}
+#why .when {
+  font: 400 19px/1.35 'Kiwi', sans-serif;
+}
+#why .road {
+  position: relative;
+  height: 8px;
+  margin: 26px 6px 0;
+  border-radius: 4px;
+  background: #e2c9ad;
+}
+#why .road i {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+#why .sig {
+  width: 4px;
+  height: 16px;
+  border-radius: 2px;
+  background: #b58f7c;
+}
+#why .spot {
+  width: 18px;
+  height: 18px;
+  border: 3px solid var(--cream);
+  border-radius: 50%;
+  background: var(--red);
+}
+#why .m {
+  position: absolute;
+  bottom: 12px;
+  transform: translateX(-50%);
+  color: #a03a55;
+  font-weight: 700;
   white-space: nowrap;
 }
-#why b {
-  font-weight: 700;
+#why .ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  color: #a03a55;
+  font-size: 12px;
+}
+#why .what {
+  margin-top: 4px;
 }
 .row {
   display: grid;
@@ -433,9 +468,20 @@ button:focus-visible {
     font-size: 15px;
   }
   #why {
-    margin-top: 6px;
-    gap: 2px;
+    margin-top: 4px;
     font-size: 13px;
+  }
+  #why .lead {
+    display: none;
+  }
+  #why .when {
+    font-size: 16px;
+  }
+  #why .road {
+    margin-top: 20px;
+  }
+  #why .ends {
+    margin-top: 2px;
   }
   .row {
     margin-top: 8px;

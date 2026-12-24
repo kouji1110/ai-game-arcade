@@ -1,7 +1,7 @@
 import { CAKES, HALF, NIGHTS, PASS, TOP, anyNight, judge, lightOf, open, walk } from './logic.js';
 import { CREAM, DEEP, GOLD, WINE, flakes, me, street } from './draw.js';
 import { table, waiting } from './open.js';
-import { GRADE, TO, sound as noise, story } from './words.js';
+import { GRADE, TO, moment, sound as noise } from './words.js';
 import { sfx, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -19,7 +19,7 @@ const num = (v) => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
 const save = (() => {
   const d = read(`${SLUG}:nights`) ?? {};
   const l = Array.isArray(d.list) ? d.list : [];
-  return { list: NIGHTS.map((_, i) => ({ tries: num(l[i]?.tries), best: Math.min(100, num(l[i]?.best)) })), no: num(d.no), safe: num(d.safe), all: num(d.all), held: d.held === true };
+  return { list: NIGHTS.map((_, i) => ({ tries: num(l[i]?.tries), best: Math.min(100, num(l[i]?.best)), fails: num(l[i]?.fails), why: typeof l[i]?.why === 'string' ? l[i].why : null })), no: num(d.no), safe: num(d.safe), all: num(d.all), held: d.held === true };
 })();
 sound.on = read(`${SLUG}:muted`) !== true;
 const isOpen = (i) => i === 0 || save.list[i].tries > 0 || save.list[i - 1].best >= PASS || save.list[i - 1].tries >= 2;
@@ -48,6 +48,9 @@ let rung = 0;
 let told = {};
 let res = null;
 let jolt = 0;
+let sw = { x: 0, y: 0, vx: 0, vy: 0 }; // 手の中の箱の ゆれ
+let felt = null; // もう音を出した、急な力
+let endless = { no: 0, fails: 0, why: null }; // 毎回ちがう道で、つづけて くずした回数
 let asleep = true;
 
 function size() {
@@ -71,6 +74,8 @@ function begin(m) {
   keys.clear();
   kw = { x: 0, y: 0 };
   words = [];
+  sw = { x: 0, y: 0, vx: 0, vy: 0 };
+  felt = null;
   seen = steps = rung = jolt = 0;
   told = {};
   res = null;
@@ -84,10 +89,39 @@ function begin(m) {
   const v = view();
   $('spot').style.left = `${v.cx}px`;
   $('spot').style.top = `${v.cy - 150 * v.s}px`;
-  if (!save.held) FirstHand.show({ at: () => (phase === 'walk' && app.dataset.screen === 'play' && g.y < 60 && !finger ? $('spot') : null), text: '押さえたほうへ 歩く' });
-  else FirstHand.hide();
+  const at = (what) => () => (phase === 'walk' && app.dataset.screen === 'play' && g.y < 60 && !finger ? what() : null);
+  const past = mode.no ? (endless.no === mode.no ? endless : null) : save.list[mode.i];
+  if (!save.held) FirstHand.show({ at: at(() => $('spot')), text: '押さえたほうへ 歩く' });
+  else if (past?.fails >= 2) {
+    const [text, way] = TIPS[past.why] ?? TIPS.walk;
+    FirstHand.show({ at: at(() => route(way)), text, side: 'down' });
+  } else FirstHand.hide();
   cv.focus({ preventScroll: true });
   wake();
+}
+/* 2回つづけて くずしたら、出だしに 手で見せる。道すじは、人を まん中にした cm（横、前） */
+const TIPS = {
+  stop: ['はなさず、手前へ すべらす', [[0, 190], [0, 25]]],
+  signal: ['はなさず、手前へ すべらす', [[0, 190], [0, 25]]],
+  red: ['信号は、手前から ゆっくり', [[0, 160], [0, 25]]],
+  person: ['人は、早めに よける', [[0, 70], [65, 150]]],
+  sway: ['よっぱらいは、待つ', [[0, 150], [0, 25]]],
+  dog: ['犬は、遠くから よける', [[0, 70], [-75, 140]]],
+  kid: ['走る子は、待つ', [[0, 150], [0, 25]]],
+  thing: ['物は、早めに よける', [[0, 70], [65, 150]]],
+  wall: ['まんなかを 歩く', [[70, 90], [0, 130]]],
+  start: ['手前から、そっと 出る', [[0, 40], [0, 130]]],
+  rush: ['手前から、そっと 出る', [[0, 40], [0, 130]]],
+  turn: ['まがるときは、ゆっくり', [[0, 110], [50, 120]]],
+  ice: ['氷の上は、そろそろ', [[0, 140], [0, 75]]],
+  warm: ['もう少し 先を 押す', [[0, 80], [0, 170]]],
+  walk: ['指は 近く、そっと', [[0, 160], [0, 110]]],
+};
+for (const k of ['owner', 'kanban', 'bike', 'yuki', 'hachi']) TIPS[k] = TIPS[k === 'owner' ? 'dog' : 'thing'];
+function route(way) {
+  const v = view();
+  const r = cv.getBoundingClientRect();
+  return way.map(([x, y]) => ({ x: r.left + v.cx + (g.x + x) * v.s, y: r.top + v.cy - y * v.s }));
 }
 let sayTill = 0;
 let signal = null; // いま 言葉を出している 信号
@@ -123,7 +157,7 @@ function advance(dt) {
   walk(g, want(dt), dt);
   while (seen < g.log.length) {
     const l = g.log[seen++];
-    if (l.k === 'bump') { sfx.bump(); jolt = Math.min(1, l.size / 90); continue; }
+    if (l.k === 'bump') { const k = clamp(l.size / 90); sfx.bump(k); jolt = Math.max(0.35, k); try { navigator.vibrate?.(Math.round(30 + k * 60)); } catch { /* ふるえない機械 */ } continue; }
     if (l.k === 'red') continue;
     const t = noise(l);
     const near = words.filter((w) => now - w.t < 0.5).length;
@@ -131,6 +165,12 @@ function advance(dt) {
     if (l.k === 'wall') sfx.splat(clamp(l.size / 60)); else if (l.k === 'slip') sfx.slip(clamp(l.size / 60)); else sfx.drop();
     if (!save.list[0].tries && !told.slip && l.k === 'slip') { told.slip = true; say('箱の中で 何か 動いた', 3); }
   }
+  if (g.kick && g.kick !== felt) {
+    felt = g.kick;
+    // ぶつかった音は べつに鳴る。これは、急に 止まった（まがった）ときの くつの音
+    if (!g.hitAt || g.t - g.hitAt.t > 0.3) sfx.skid(clamp((g.kick.m - 230) / 370));
+  }
+  swing(dt);
   if (g.bell > 0.35 && now - rung > 0.13) { rung = now; sfx.bell(g.bell); if (!save.list[0].tries && !told.bell) { told.bell = true; say('鈴が 鳴ったら、急ぎすぎ', 3.4); } }
   const n = Math.floor(g.y / 62);
   if (n !== steps) { steps = n; sfx.step(n); }
@@ -139,8 +179,53 @@ function advance(dt) {
   if (g.ice.length && !told.ice && g.ice.some((q) => q.y > g.y && q.y - g.y < 330)) { told.ice = true; say('こおった所は、すぐに 止まれない', 3); }
   if (g.warm > 0 && !told.warm) { told.warm = true; say('保冷剤が 切れた。すべりやすい', 3); }
   // 出ているあいだに 色が 変わったら、言葉も 変える
+  // 渡りはじめたら、信号の言葉は もう 要らない
+  if (signal && g.y > signal.y - 6) { if ($('say').textContent === signalWord(signal)) say('', 0); signal = null; }
   if (signal) { const s = signalWord(signal); if ($('say').textContent !== s) $('say').textContent = $('live').textContent = s; }
   if (g.over) arrive();
+}
+/** 手の中の箱は、体の 急な力と 反対へ ふれて、もどる（絵のため。大きさは ほんとうの加速） */
+function swing(dt) {
+  const k = 240;
+  const gain = calm ? 1.5 : 5.5;
+  for (let i = 0; i < 4; i++) {
+    const h = dt / 4;
+    sw.vx += (-k * sw.x - 11 * sw.vx - gain * g.ax) * h;
+    sw.vy += (-k * sw.y - 11 * sw.vy + gain * g.ay) * h; // 画面の下が +。止まると、箱は前（上）へ
+    sw.x += sw.vx * h;
+    sw.y += sw.vy * h;
+  }
+  const d = Math.hypot(sw.x, sw.y);
+  if (d > 17) { sw.x *= 17 / d; sw.y *= 17 / d; }
+}
+/** ぶつかった所の しるしと、急に 止まったときの くつのあと */
+function marks(v) {
+  const at = (x, y) => [v.cx + x * v.s, v.cy - (y - g.y) * v.s];
+  const k = g.kick;
+  if (k && k.slower && g.t - k.t < 0.45 && (!g.hitAt || g.t - g.hitAt.t > 0.45)) {
+    const d = Math.hypot(g.ax, g.ay);
+    if (d > 60) {
+      // 力の向きは うしろ向き。くつは、そのぶん 前へ すべって、あとが 手前に のこる
+      const ux = g.ax / d;
+      const uy = -g.ay / d;
+      const [x, y] = at(g.x, g.y);
+      c.save(); c.globalAlpha = clamp((0.45 - (g.t - k.t)) * 4); c.strokeStyle = DEEP; c.fillStyle = CREAM; c.lineCap = 'round'; c.lineWidth = 6 * v.s;
+      for (const s of [-1, 1]) { const px = x - uy * s * 9 * v.s; const py = y + ux * s * 9 * v.s; c.beginPath(); c.moveTo(px + ux * 14 * v.s, py + uy * 14 * v.s); c.lineTo(px + ux * (22 + k.m / 30) * v.s, py + uy * (22 + k.m / 30) * v.s); c.stroke(); for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(px + (ux * (10 - i * 5) - uy * s * (6 + i * 5)) * v.s, py + (uy * (10 - i * 5) + ux * s * (6 + i * 5)) * v.s, (5 - i) * v.s, 0, 7); c.fill(); } }
+      c.restore();
+    }
+  }
+  const h = g.hitAt;
+  if (!h || g.t - h.t > 0.5) return;
+  const a = g.t - h.t;
+  const [x, y] = at(h.x, h.y);
+  const r = (13 + clamp(h.size / 90) * 17) * v.s * (calm ? 1 : 0.7 + Math.min(1, a * 12) * 0.3);
+  c.save(); c.globalAlpha = clamp((0.5 - a) * 5); c.translate(x, y);
+  c.beginPath();
+  for (let i = 0; i < 16; i++) { const q = (i / 16) * Math.PI * 2; const l = i % 2 ? r * 0.45 : r * (i % 4 ? 0.85 : 1.15); c.lineTo(Math.cos(q) * l, Math.sin(q) * l); }
+  c.closePath();
+  c.lineJoin = 'round'; c.lineWidth = 6; c.strokeStyle = DEEP; c.stroke(); c.fillStyle = GOLD; c.fill();
+  c.fillStyle = CREAM; c.beginPath(); c.arc(0, 0, r * 0.25, 0, 7); c.fill();
+  c.restore();
 }
 function arrive() {
   phase = 'home';
@@ -168,7 +253,10 @@ function finish() {
   since = now;
   const e = mode.no ? null : save.list[mode.i];
   const before = e?.best ?? 0;
-  if (e) { e.tries++; e.best = Math.max(e.best, res.score); } else save.no = Math.max(save.no, mode.no);
+  const why = moment(g, res.score);
+  const failed = res.score < PASS;
+  if (e) { e.tries++; e.best = Math.max(e.best, res.score); e.fails = failed ? e.fails + 1 : 0; e.why = failed ? why.why : null; }
+  else { save.no = Math.max(save.no, mode.no); endless = { no: mode.no, fails: failed ? (endless.no === mode.no ? endless.fails : 0) + 1 : 0, why: why.why }; }
   save.all++;
   if (res.score >= PASS) save.safe++;
   keep();
@@ -177,19 +265,7 @@ function finish() {
   $('endScore').firstElementChild.textContent = `${res.score}%`;
   $('endScore').lastElementChild.textContent = e && before && res.score > before ? `前は ${before}%` : e && before > res.score ? `いちばんは ${before}%` : '無事の 度合い';
   $('endLine').textContent = TO[g.ev.to].say[res.grade >= 3 ? 2 : res.grade >= 1 ? 1 : 0];
-  const list = story(g);
-  if (g.warm > 0.05 && list.length < 3) list.push({ y: null, why: '保冷剤が 切れて', what: 'クリームが とけた' });
-  $('why').replaceChildren(...(list.length ? list : [{ y: null, why: '', what: '箱の中では、何も 起きなかった' }]).map((l) => {
-    const li = document.createElement('li');
-    const i = document.createElement('i');
-    const s = document.createElement('span');
-    const b = document.createElement('b');
-    i.textContent = l.y === null ? '' : `${Math.max(1, Math.round(l.y / 100))}m`;
-    b.textContent = l.what;
-    s.append(l.why ? `${l.why} ` : '', b);
-    if (l.y === null) { s.style.gridColumn = '1 / -1'; li.append(s); } else li.append(i, s);
-    return li;
-  }));
+  result(why);
   const next = mode.no ? { no: mode.no + 1 } : mode.i + 1 < NIGHTS.length ? { i: mode.i + 1 } : { no: Math.max(1, save.no + 1) };
   const can = next.no || isOpen(next.i);
   $('on').textContent = !can ? 'もう一度 運ぶ' : next.no ? `${next.no}本めの 帰り道へ` : 'つぎの ケーキへ';
@@ -200,10 +276,34 @@ function finish() {
   $('live').textContent = `${GRADE[res.grade]}。無事の度合い ${res.score}パーセント。`;
   $('on').focus({ preventScroll: true });
   title();
-  const text = `「ケーキは無事か」 ${CAKES[g.ev.cake].name}\n${GRADE[res.grade].replaceAll(' ', '')}（無事の度合い ${res.score}%）${list[0] ? `\n${list.map((l) => (l.why + l.what).replaceAll(' ', '')).slice(0, 1)}` : ''}`;
+  const text = `「ケーキは無事か」 ${CAKES[g.ev.cake].name}\n${GRADE[res.grade].replaceAll(' ', '')}（無事の度合い ${res.score}%）${why.why ? `\n${why.text.replaceAll(' ', '')}` : ''}`;
   let image;
   try { image = photo(); } catch { /* 文だけ送る */ }
   try { parent.postMessage({ type: 'arcade:result', slug: SLUG, text, ...(image ? { image } : {}) }, location.origin); } catch { /* ひとりで開いているとき */ }
+}
+
+/** いちばん こわした瞬間の1文と、帰り道の どこかを示す 短い線 */
+function result(why) {
+  const el = (name, cls, text) => { const e = document.createElement(name); e.className = cls; if (text) e.textContent = text; return e; };
+  const parts = why.why && why.why !== 'warm' ? [el('p', 'lead', 'いちばん くずれたのは')] : [];
+  parts.push(el('p', 'when', why.text));
+  if (why.y !== null) {
+    const at = (y) => `${clamp(y / g.ev.len) * 100}%`;
+    const road = el('div', 'road');
+    road.setAttribute('aria-hidden', 'true');
+    for (const b of g.bands) { const i = el('i', 'sig'); i.style.left = at(b.y); road.append(i); }
+    const spot = el('i', 'spot');
+    spot.style.left = at(why.y);
+    const m = el('b', 'm', `${Math.max(1, Math.round(why.y / 100))}m`);
+    m.style.left = `clamp(20px, ${at(why.y)}, 100% - 20px)`;
+    road.append(spot, m);
+    const ends = el('p', 'ends');
+    ends.setAttribute('aria-hidden', 'true');
+    ends.append(el('span', '', '店'), el('span', '', TO[g.ev.to].name));
+    parts.push(road, ends);
+  }
+  if (why.what) parts.push(el('p', 'what', why.what));
+  $('why').replaceChildren(...parts);
 }
 
 /* ---- 絵 ---- */
@@ -249,7 +349,8 @@ function draw() {
       c.strokeStyle = '#fff3dfaa'; c.lineWidth = 3; c.setLineDash([2, 11]); c.lineCap = 'round'; c.beginPath(); c.moveTo(x, v.cy - 62 * v.s); c.lineTo(finger.x, finger.y); c.stroke(); c.setLineDash([]);
       c.strokeStyle = CREAM; c.lineWidth = 3; c.beginPath(); c.arc(finger.x, finger.y, 24 + s * 8, 0, 7); c.stroke();
     }
-    me(c, g, v, g.t, g.bell);
+    me(c, g, v, g.t, g.bell, sw);
+    marks(v);
     flakes(c, v, calm ? 0 : g.t);
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
     words = words.filter((w) => now - w.t < 1.2);

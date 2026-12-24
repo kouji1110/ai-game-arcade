@@ -1,6 +1,7 @@
-import { BLUE, LOOKS, arrow, NAVY, RED, SANS, WHITE, blob, burst, canvasOf, changed, clock as drawClock, fence, finger, flat, kid, paintSnow, rays, school, snowLayer, topOf, word } from './draw.js';
-import { BALL, CELL, DT, G, GAMES, N, VMAX, VMIN, W, advice, canThrow, depth, foresee, gameOf, grab, handOf, leading, open, putBack, reachOf, step, toss, trace } from './logic.js';
+import { BLUE, NAVY, RED, SANS, WHITE, arrow, blob, burst, canvasOf, finger, word } from './draw.js';
+import { BALL, CELL, DT, G, GAMES, N, RISE, SAFE, SPAN, VMAX, VMIN, YAW, advice, canThrow, cover, depth, foresee, gameOf, grab, heightOf, leading, open, putBack, step, toss, trace, wallZ } from './logic.js';
 import { hush, sfx, sound } from './sound.js';
+import { arcs, backdrop, field, lens, papers } from './view.js';
 
 const $ = (id) => document.getElementById(id);
 const SLUG = 'kotei-yukigassen';
@@ -56,15 +57,15 @@ let quake = 0;
 let words = [];
 let bits = []; // 飛びちる雪
 let bangs = [];
+let glass = []; // 自分に当たって、画面についた雪
 let flash = [];
 let tell = { text: '', t: 0 };
 let pull = null; // { id, x0, y0, x, y } 引いている指
-let stick = null; // キーで: { up, power, down }
+let stick = null; // キーで: { yaw, power, dir }
 let ended = null;
-let old = new Float64Array(w.snow.length); // 絵にした雪
 let settle = 0;
-let grown = []; // いま高くなったかべ: { before, x0, x1, t }
-let seen = { rise: 0, safe: 0, duck: 0 }; // はじめの試合で、もう見せた手引き
+let grown = []; // いま高くなったかべ: { who, before, x0, x1, t }
+let seen = { rise: 0, safe: 0, duck: 0, low: 0 }; // はじめの試合で、もう見せた手引き
 let foe = null; // いま、立ってねらっている相手
 
 function start(i, seed = Math.floor(Math.random() * 1e6) + 1) {
@@ -72,12 +73,13 @@ function start(i, seed = Math.floor(Math.random() * 1e6) + 1) {
   w = open(gameOf(i), seed);
   words = [];
   bits = [];
+  glass = [];
   bangs = [];
   flash = [];
   pull = stick = ended = hint = null;
   quake = slow = acc = settle = 0;
   grown = [];
-  seen = { rise: 0, safe: 0, duck: 0 };
+  seen = { rise: 0, safe: 0, duck: 0, low: 0 };
   foe = null;
   tell = { text: '', t: 0 };
   $('sheet').hidden = true;
@@ -94,46 +96,14 @@ const say = (text, sec = 3) => (tell = { text, t: sec });
 
 /* ---- 画面の大きさ ---- */
 let V = {};
+let walls = new Map(); // 人ごとの、壁の絵
 function layout() {
-  const vw = innerWidth;
-  const vh = innerHeight;
   const px = Math.min(2, devicePixelRatio || 1);
-  cv.width = Math.round(vw * px);
-  cv.height = Math.round(vh * px);
-  // たての画面では、下の土の所に、ふたりの大きな姿（雪のつきぐあい）を出す
-  const tall = vw < vh;
-  const foot = tall ? clamp(vh * 0.36, 190, 470) : clamp(vh * 0.13, 44, 96);
-  const s = Math.min(vw / (W + 4), (vh - foot - 24) / 172);
-  V = { tall, px, w: cv.width, h: cv.height, vw, vh, s: s * px, ox: ((vw - W * s) / 2) * px, land: (vh - foot) * px };
-  V.high = Math.min(150, (V.land - 20) / V.s);
-  // 動かない絵: 空と集中線、校舎
-  V.back = canvasOf(V.w, V.h);
-  const c = V.back.getContext('2d');
-  const hand = handOf(w.me);
-  rays(c, X(hand.x), Y(hand.y), V.w, V.h, px, 11, Math.round(110 + vw / 20));
-  const z = Math.min((vw / 236) * 1.0, (vh - foot) / 196) * px;
-  V.clock = school(c, V.ox + W * 0.43 * V.s, V.land + 2 * px, z);
-  V.snow = snowLayer(Math.min(V.s, vw > 700 ? 4 : 2.6), V.high);
-  V.flat = flat(Math.min(V.s, vw > 700 ? 4 : 2.6), 16);
-  paintSnow(V.snow, w.snow);
-  old.set(w.snow);
-  V.soil = canvasOf(V.w, V.h - V.land + 4 * px);
-  soil(V.soil.getContext('2d'), V.soil.width, V.soil.height, px);
-  app.style.setProperty('--foot', `${foot}px`);
-}
-const X = (x) => V.ox + x * V.s;
-const Y = (y) => V.land - y * V.s;
-function soil(c, ww, hh, px) {
-  c.fillStyle = NAVY;
-  c.fillRect(0, 0, ww, hh);
-  c.fillStyle = '#1d2f78';
-  for (let i = 0; i < 130; i++) {
-    const v = Math.sin(i * 127.1) * 43758.5453;
-    const u = Math.sin(i * 311.7) * 24634.6345;
-    c.beginPath();
-    c.ellipse((v - Math.floor(v)) * ww, 6 * px + (u - Math.floor(u)) * hh, (2 + (i % 5)) * px, (1 + (i % 3) * 0.5) * px, 0, 0, 7);
-    c.fill();
-  }
+  cv.width = Math.round(innerWidth * px);
+  cv.height = Math.round(innerHeight * px);
+  V = Object.assign(lens(cv.width, cv.height, px), { vw: innerWidth, vh: innerHeight });
+  backdrop(V);
+  walls = papers(V, w);
 }
 addEventListener('resize', () => {
   if (app.dataset.screen !== 'play') return;
@@ -142,24 +112,21 @@ addEventListener('resize', () => {
 });
 
 /* ---- 投げる ---- */
-const LONG = 128; // これだけ引くと、いちばん強い
-/** いまの引きかた → 向きと速さ。 */
+const LONG = 130; // これだけ引くと、いちばん強い
+/** いまの引きかた → 横の向きと速さ。角度は、いつも同じ。 */
 function shot() {
-  if (stick) {
-    const a = stick.up;
-    return { dx: Math.cos(a), dy: Math.sin(a), v: VMIN + (VMAX - VMIN) * stick.power, len: 1 };
-  }
+  if (stick) return { yaw: stick.yaw, v: VMIN + (VMAX - VMIN) * stick.power, x: 0, y: 0.3 + stick.power * 0.7 };
   if (!pull) return null;
-  let dx = pull.x0 - pull.x;
+  let dx = pull.x - pull.x0;
   let dy = pull.y - pull.y0;
   const len = Math.hypot(dx, dy);
   if (len < 14) return null;
   // 前へ（あいてのほうへ）なぞっても、その向きに投げる
-  if (dx < 0 && dy < -dx * 0.6) [dx, dy] = [-dx, -dy];
-  const max = Math.min(LONG, V.vw * 0.36);
-  // ほぼ真うしろや、下へは投げられない
-  const a = clamp(Math.atan2(dy, dx), -0.35, 1.5);
-  return { dx: Math.cos(a), dy: Math.sin(a), v: VMIN + (VMAX - VMIN) * clamp((len - 14) / (max - 14)), len };
+  if (dy < 0) [dx, dy] = [-dx, -dy];
+  const long = Math.min(LONG, V.vh * 0.2);
+  const u = clamp((len - 14) / (long - 14));
+  // 画面の上で、引いた反対のほうへ、まっすぐ
+  return { yaw: clamp(-Math.atan2(dx, Math.max(dy, 1)) * 0.46, -YAW, YAW), v: VMIN + (VMAX - VMIN) * u, x: clamp(dx / long, -1, 1), y: clamp(dy / long) };
 }
 const can = () => phase === 'play' && !w.over && !w.me.out;
 function rise(quiet = false) {
@@ -180,7 +147,7 @@ function letGo(fire) {
   pull = stick = null;
   w.me.stand = false;
   if (!can()) return;
-  if (!fire || !q || !toss(w, w.me, q.dx, q.dy, q.v)) return putBack(w, w.me);
+  if (!fire || !q || !toss(w, w.me, q.yaw, RISE, q.v)) return putBack(w, w.me);
   if (!save.threw && w.thrown > 1) {
     save.threw = true;
     keep();
@@ -219,62 +186,66 @@ addEventListener('keydown', (e) => {
     if (document.activeElement?.tagName === 'BUTTON') document.activeElement.blur();
     e.preventDefault();
     keys.add(e.key);
-    if (e.key === ' ' && !e.repeat && rise()) stick = { up: last, power: 0, dir: 1 };
+    if (e.key === ' ' && !e.repeat && rise()) stick = { yaw: last, power: 0, dir: 1 };
   }
 });
-let last = 0.75; // キーで決めた、前の角度
+let last = 0; // キーで決めた、前の向き
 addEventListener('keyup', (e) => {
   keys.delete(e.key);
   if (e.key === ' ' && stick) letGo(true);
 });
 
 /* ---- 起きたこと ---- */
-function pop(x, y, text, size, color = NAVY, back = WHITE, life = 1.1, alone = false) {
-  words.push({ x, y, text, size, color, back, life, alone, t: 0, tilt: text.length > 6 ? 0 : (Math.random() - 0.5) * 0.24 });
+function pop(x, y, z, text, size, color = NAVY, back = WHITE, life = 1.1, alone = false) {
+  // 同じ所に、いま出たばかりのひとことがあれば、その上に
+  while (words.some((q) => q.t < 0.8 && q.x === x && q.z === z && Math.abs(q.y - y) < 14)) y += 15;
+  // 大事なひとことが出たら、小さいひとことは消える
+  if (alone) words = words.filter((q) => q.alone);
+  words.push({ x, y, z, text, size, color, back, life, alone, t: 0, tilt: text.length > 6 ? 0 : (Math.random() - 0.5) * 0.24 });
 }
-function spray(x, y, n, v, up = 1) {
+function spray(x, y, z, n, v, up = 1) {
   for (let i = 0; i < n; i++) {
     const a = Math.random() * 6.283;
     const q = v * (0.3 + Math.random());
-    bits.push({ x, y, vx: Math.cos(a) * q, vy: Math.abs(Math.sin(a)) * q * up + v * 0.3, r: 0.6 + Math.random() * 2.2, t: 0, life: 0.5 + Math.random() * 0.5 });
+    bits.push({ x, y, z, vx: Math.cos(a) * q, vy: Math.abs(Math.sin(a)) * q * up + v * 0.3, vz: (Math.random() - 0.5) * q, r: 0.7 + Math.random() * 2.2, t: 0, life: 0.5 + Math.random() * 0.5 });
   }
 }
+const topOf = (k) => heightOf(k) + 4;
 const THANKS = ['ゆきを ありがとう', 'もっと ちょうだい', 'りっぱな かべ！', 'わーい'];
 function hear(e) {
   const me = w.me;
   if (e.k === 'grab') {
     if (e.by === me) sfx.grab();
-    const [a, b] = reachOf(w, e.by);
-    const x = (a + b) / 2;
-    const h = handOf(e.by);
     // 壁から手へ、雪が動く
-    for (let i = 0; i < 14; i++) bits.push({ x: x + (Math.random() - 0.5) * 16, y: depth(w.snow, x) + 2, vx: ((h.x - x) / 0.3) * (0.8 + Math.random() * 0.4), vy: 70 + Math.random() * 70, r: 1 + Math.random() * 2, t: 0, life: 0.34 });
+    const { x, face } = e.by;
+    for (let i = 0; i < 14; i++) bits.push({ x: x + (Math.random() - 0.5) * 34, y: cover(e.by) + 2, z: wallZ(e.by), vx: 20 * face, vy: 90 + Math.random() * 60, vz: -face * 50, r: 1 + Math.random() * 2, t: 0, life: 0.34 });
   } else if (e.k === 'rise') {
     sfx.rise();
     seen.rise++;
   }
   else if (e.k === 'toss') {
     sfx.toss(Math.hypot(e.b.vx, e.b.vy) / VMAX);
-    if (e.by === me) flash.push({ x: e.b.x, y: e.b.y, a: Math.atan2(e.b.vy, e.b.vx), t: 0 });
+    if (e.by === me) flash.push({ x: e.b.x, y: e.b.y, z: e.b.z, yaw: Math.atan2(e.b.vx, e.b.vz), t: 0 });
   } else if (e.k === 'hit') {
-    bangs.push({ x: e.x, y: e.y, t: 0, seed: Math.floor(e.x * 7) + 1, r: 20 });
-    spray(e.x, e.y, 26, 90);
+    bangs.push({ x: e.x, y: e.y, z: e.z, t: 0, seed: Math.floor(Math.abs(e.x) * 7) + 1, r: e.to === me ? 26 : 22 });
+    spray(e.x, e.y, e.z, 30, 90);
     if (e.to === me) {
       sfx.ouch();
       quake = 1;
       navigator.vibrate?.(30);
-      pop(me.x + 14, me.y + 62, 'べちゃ', 26, WHITE, RED);
+      splat();
+      pop(0, 62, 0, 'べちゃ', 32, WHITE, RED);
     } else {
       sfx.hit(e.to.hits);
       quake = 0.5;
       const near = e.to.tough - e.to.hits;
-      pop(e.to.x, topOf(e.to) + 30, near > 1 ? 'あたり！' : near === 1 ? 'あと1こ！' : '雪だるま！', near > 1 ? 24 : 28, near > 1 ? NAVY : RED);
+      pop(e.to.x, topOf(e.to) + 22, e.to.z, near > 1 ? 'あたり！' : near === 1 ? 'あと1こ！' : '雪だるま！', near > 1 ? 24 : 28, near > 1 ? NAVY : RED);
     }
   } else if (e.k === 'puff') {
     sfx.puff(e.gift);
-    spray(e.x, e.y, e.push ? 22 : 12, e.push ? 80 : 52);
-    const mine = e.by !== me && Math.abs(e.x - me.x - 24) < 27;
-    if (e.gift || mine) grown.push({ before: lately.slice(), x0: e.x - 24, x1: e.x + 24, t: 0, mine });
+    spray(e.x, e.y, e.z, e.push ? 24 : 14, e.push ? 80 : 52);
+    const mine = e.near === me;
+    if (e.near) grown.push({ who: e.near, before: lately.get(e.near).slice(), x0: e.x - e.near.home - 20, x1: e.x - e.near.home + 20, t: 0, mine });
     if (e.gift) {
       // はずれは、相手へのおくりもの。もらった子が、うれしがる
       sfx.gift();
@@ -284,13 +255,13 @@ function hear(e) {
       // はじめの何回かは、いま起きたことを、その場で。あとは、もらった子のひとこと
       if (n <= (learning() ? 3 : 1)) {
         grown.at(-1).here = true;
-        pop(e.x, 104, 'かべに なった！', 24, NAVY, '#ffe500', 1.8, true);
-      } else pop(e.near.x, topOf(e.near) + 48, THANKS[(n - 2) % THANKS.length], 17, NAVY, '#ffe500', 1.7);
+        pop(e.near.x, 74, e.near.z, 'かべに なった！', 25, NAVY, '#ffe500', 1.8, true);
+      } else pop(e.near.x, topOf(e.near) + 26, e.near.z, THANKS[(n - 2) % THANKS.length], 17, NAVY, '#ffe500', 1.7);
     } else if (e.by !== me && learning() && !seen.safe && me.up < 0.3 && !me.out && !busy()) {
       seen.safe++;
-      pop(me.x + 12, topOf(me) + 34, 'セーフ！', 24, NAVY, '#ffe500', 1.5);
+      pop(0, 58, 10, 'セーフ！', 28, NAVY, '#ffe500', 1.5);
     } else if (mine && !busy()) {
-      pop(e.x + 4, e.y + 26, 'かべが ふえた', 17, NAVY, WHITE, 1.4);
+      pop(e.x, 58, 17, 'かべが ふえた', 19, NAVY, WHITE, 1.4);
     }
   } else if (e.k === 'out') {
     slow = e.to === me || w.foes.every((k) => k.out) ? 0.9 : 0.35;
@@ -301,7 +272,7 @@ function hear(e) {
     pull = stick = null;
     if (w.bell) {
       sfx.bell();
-      pop(W / 2, 120, 'キーンコーン', 30, NAVY, '#ffe500', 2);
+      pop(0, 96, 300, 'キーンコーン', 32, NAVY, '#ffe500', 2);
     } else if (e.won) sfx.win();
     else sfx.lose();
   }
@@ -315,7 +286,7 @@ function frame(now) {
   prev = now;
   if (app.dataset.screen === 'play') tick(dt);
 }
-const lately = new Float64Array(N); // 1つ前の、雪の高さ
+const lately = new Map(); // 1つ前の、壁の高さ
 function tick(dt, quiet = false) {
   clock += dt;
   const stop = !$('sheet').hidden && phase !== 'card';
@@ -327,7 +298,7 @@ function tick(dt, quiet = false) {
       phase = 'play';
       pt = 0;
       sfx.go();
-      if (!save.threw) say('うしろへ引っぱって、はなす', 60);
+      if (!save.threw) say('下へ引っぱって、はなす', 60);
     }
     if (phase === 'play' || phase === 'end') {
       if (stick) aimByKey(dt);
@@ -335,7 +306,7 @@ function tick(dt, quiet = false) {
       acc += dt * rate;
       while (acc >= DT) {
         acc -= DT;
-        lately.set(w.snow);
+        for (const k of [w.me, ...w.foes]) lately.set(k, k.snow.slice());
         if (phase === 'play') step(w);
         else after();
         for (const k of w.foes) k.glad = Math.max(0, (k.glad ?? 0) - DT);
@@ -351,9 +322,10 @@ function tick(dt, quiet = false) {
       q.t += dt * rate;
       q.vy -= G * 0.9 * dt * rate;
       q.x += q.vx * dt * rate;
+      q.z += (q.vz ?? 0) * dt * rate;
       q.y += q.vy * dt * rate;
     }
-    bits = bits.filter((q) => q.t < q.life && q.y > depth(w.snow, q.x) - 2);
+    bits = bits.filter((q) => q.t < q.life && q.y > -1);
     for (const q of grown) q.t += dt;
     grown = grown.filter((q) => q.t < 1.8);
     for (const q of bangs) q.t += dt * (slow > 0 ? 0.6 : 1);
@@ -361,6 +333,8 @@ function tick(dt, quiet = false) {
     for (const q of flash) q.t += dt;
     flash = flash.filter((q) => q.t < 0.2);
     quake = Math.max(0, quake - dt * 3);
+    for (const q of glass) q.t += dt;
+    glass = glass.filter((q) => q.t < q.life);
     tell.t -= dt;
   }
   if (quiet) return;
@@ -369,8 +343,6 @@ function tick(dt, quiet = false) {
     cx.drawImage(scene, 0, 0);
     return;
   }
-  const d = changed(w.snow, old);
-  if (d) paintSnow(V.snow, w.snow, ...d);
   paint();
   // はじめの2回だけ。そばに、べつのひとことが出ているあいだは、言わない
   const text = phase === 'play' && tell.t > 0 && !save.threw && w.thrown < 2 && !hint && !busy() ? tell.text : '';
@@ -390,7 +362,11 @@ function guide(dt) {
     if (hint?.k !== w.me) seen.duck++;
     if (seen.duck <= 4) set(w.me, 'はなすと、かくれる', 0.15);
   } else if (foe && !w.me.stand && seen.rise <= 2) set(w.me, 'さわらないで、かくれよう', 0.4);
-  else if (foe && !w.me.stand && seen.rise <= 6) set(foe, 'いまなら 当たる', 0.15);
+  else if (foe && foe.t > 0.85 && !w.me.stand && seen.rise <= 6) set(foe, 'いまなら 当たる', 0.15);
+  else if (!foe && w.thrown > 2 && cover(w.me) < SAFE && seen.low < 1) {
+    seen.low++;
+    set(w.me, 'かべが ひくくなった', 2);
+  }
 }
 /** 勝負がついたあとも、飛んでいる雪は落ちる。 */
 function after() {
@@ -407,15 +383,23 @@ function after() {
   Object.assign(w, { over: true, won, draw, left });
 }
 function aimByKey(dt) {
-  const v = (keys.has('ArrowUp') || keys.has('ArrowLeft') ? 1 : 0) - (keys.has('ArrowDown') || keys.has('ArrowRight') ? 1 : 0);
-  last = stick.up = clamp(stick.up + v * dt * 1.1, -0.1, 1.45);
-  stick.power += stick.dir * dt * 0.85;
+  const v = (keys.has('ArrowRight') ? 1 : 0) - (keys.has('ArrowLeft') ? 1 : 0);
+  last = stick.yaw = clamp(stick.yaw + v * dt * 0.6, -YAW, YAW);
+  stick.power += stick.dir * dt * 0.7;
   if (stick.power >= 1) stick.dir = -1;
   if (stick.power <= 0) stick.dir = 1;
   stick.power = clamp(stick.power);
 }
 
 /* ---- 絵 ---- */
+/** 自分に当たると、見ている画面にも、雪がつく。 */
+function splat() {
+  if (calm.matches) return;
+  const r = Math.random;
+  for (let i = 0; i < 5; i++) glass.push({ x: 0.5 + (r() - 0.5) * (i ? 0.95 : 0.3), y: 0.35 + r() * 0.5, r: i ? 0.03 + r() * 0.06 : 0.13, t: 0, life: 1 + r() * 0.8 });
+}
+/** 文字の大きさのもと。小さい画面で 1、大きい画面で 1.7 まで。 */
+const zoom = () => clamp(Math.min(V.vw / 390, V.vh / 640), 0.8, 1.7) * V.px;
 function paint() {
   const c = cx;
   const jolt = calm.matches ? 0 : quake * 7 * V.px;
@@ -424,121 +408,74 @@ function paint() {
   c.fillStyle = BLUE;
   c.fillRect(0, 0, V.w, V.h);
   c.setTransform(1, 0, 0, 1, Math.sin(clock * 90) * jolt, Math.cos(clock * 77) * jolt * 0.7);
-  c.drawImage(V.back, 0, 0);
-  drawClock(c, V.clock, w.left / w.game.time, w.left);
-  drawField(c, w, clock);
-  for (const q of grown) more(c, q);
-  const demo = lesson();
-  if (V.tall) board(c, demo);
-  // はじめの1こが当たるまでは、何も言わない
-  const size = V.tall ? clamp(V.vw * 0.058, 20, 46) : clamp(V.vh / 34, 14, 26);
-  if (w.me.hits || w.foes.some((k) => k.hits)) state(c, V.w / 2, ((V.vw > 699 && V.vh > 699 ? 84 : 62) + size) * V.px, size * V.px);
-  // ねらい
   const q = shot();
-  if (q && w.me.hold > 0) preview(c, q);
+  const demo = lesson();
+  const me = w.me;
+  const real = { ...me };
+  // 手本のあいだは、自分の姿も、いっしょに動く
+  if (demo) Object.assign(me, { up: demo.e > 0 && demo.u < 0.74 ? 1 : 0, hold: demo.e > 0 && !demo.gone ? BALL : 0, swing: demo.gone && demo.u < 0.74 ? 0.2 : 0 });
+  field(c, V, w, walls, clock, { pull: demo ? { x: 0, y: demo.e } : q });
+  if (demo) Object.assign(me, { up: real.up, hold: real.hold, swing: real.swing });
+  for (const g of grown) more(c, g);
+  if (q && me.hold > 0) preview(c, q);
   if (q && pull) pulled(c);
-  for (const b of w.balls) {
-    const z = Math.min(1, b.n / 9);
-    trail(c, b, z);
-    blob(c, X(b.x), Y(b.y), b.r * V.s * 1.12);
-    if (Y(b.y) < 52 * V.px) up(c, b);
-  }
   c.fillStyle = WHITE;
-  for (const p of bits) {
-    c.globalAlpha = clamp((1 - p.t / p.life) * 2);
+  for (const b of bits) {
+    const p = V.at(b.x, b.y, b.z);
+    c.globalAlpha = clamp((1 - b.t / b.life) * 2);
     c.beginPath();
-    c.arc(X(p.x), Y(p.y), p.r * V.s * 0.62, 0, 7);
+    c.arc(p.x, p.y, b.r * p.s * 0.7, 0, 7);
     c.fill();
   }
   c.globalAlpha = 1;
-  for (const b of bangs) burst(c, X(b.x), Y(b.y), b.r * V.s, b.t / 0.34, b.seed);
+  for (const b of bangs) {
+    const p = V.at(b.x, b.y, b.z);
+    burst(c, p.x, p.y, b.r * p.s, b.t / 0.34, b.seed);
+  }
   for (const f of flash) dash(c, f);
-  if (hint) beside(c, hint);
   if (demo) show(c, demo);
   flakes(c);
+  for (const g of glass) {
+    c.globalAlpha = clamp((g.life - g.t) * 2.4) * 0.94;
+    blob(c, g.x * V.w, g.y * V.h + g.t * g.t * 40 * V.px, g.r * Math.min(V.w, V.h) * (0.8 + Math.min(1, g.t * 14) * 0.2));
+  }
+  c.globalAlpha = 1;
+  if (hint) beside(c, hint);
+  // はじめの1こが当たるまでは、何も言わない
+  if (phase === 'play' && (me.hits || w.foes.some((k) => k.hits))) state(c, V.w / 2, V.h - 30 * V.px, 17 * zoom());
   for (const p of words) {
     const u = p.t / p.life;
     const grow = p.t < 0.09 ? 0.5 + p.t * 8 : p.t < 0.18 ? 1.22 - (p.t - 0.09) * 2.4 : 1;
-    const size = p.size * V.px * grow * clamp(V.s / V.px / 1.5, 1, 1.7);
+    const size = p.size * zoom() * grow;
     const half = (p.text.length * size) / 2 + 14 * V.px;
-    word(c, clamp(X(p.x), half, V.w - half), Math.max(80 * V.px, Y(p.y)) - u * 14 * V.px, p.text, size, p.color, p.back, u > 0.88 ? (1 - u) * 8 : 1, p.tilt);
+    const o = V.at(p.x, p.y, p.z);
+    word(c, clamp(o.x, half, V.w - half), Math.max(84 * V.px, o.y) - u * 14 * V.px, p.text, size, p.color, p.back, u > 0.88 ? (1 - u) * 8 : 1, p.tilt);
   }
   if (phase === 'call') call(c);
 }
 /** いま高くなった分のかべを、黄色く。前の高さは点線で残す。 */
 function more(c, q) {
+  const { who } = q;
   const a = clamp((1.8 - q.t) / 0.7);
-  const from = clamp(Math.floor(q.x0 / CELL), 0, N - 1);
-  const to = clamp(Math.ceil(q.x1 / CELL), 0, N - 1);
+  const from = clamp(Math.floor((q.x0 + SPAN) / CELL), 0, N - 1);
+  const to = clamp(Math.ceil((q.x1 + SPAN) / CELL), 0, N - 1);
+  const o = V.at(who.home, 0, wallZ(who) - 4);
+  const X = (i) => o.x + ((i + 0.5) * CELL - SPAN) * o.s;
+  const Y = (y) => o.y - y * o.s;
   c.globalAlpha = a * 0.92;
   c.fillStyle = q.mine ? '#ffffff' : '#ffe500';
   c.beginPath();
-  for (let i = from; i <= to; i++) c.lineTo(X((i + 0.5) * CELL), Y(Math.max(q.before[i], w.snow[i])) - 1.5 * V.px);
-  for (let i = to; i >= from; i--) c.lineTo(X((i + 0.5) * CELL), Y(q.before[i]));
+  for (let i = from; i <= to; i++) c.lineTo(X(i), Y(Math.max(q.before[i], who.snow[i]) + 1.2));
+  for (let i = to; i >= from; i--) c.lineTo(X(i), Y(q.before[i]));
   c.fill();
-  c.strokeStyle = NAVY;
-  c.lineWidth = 2 * V.px;
-  c.setLineDash([5 * V.px, 4 * V.px]);
-  c.beginPath();
-  for (let i = from; i <= to; i++) c.lineTo(X((i + 0.5) * CELL), Y(q.before[i]));
-  c.stroke();
-  c.setLineDash([]);
-  const top = Math.max(...Array.from({ length: to - from + 1 }, (_, i) => w.snow[from + i]));
-  if (q.here) {
-    // 「かべに なった！」から、いま積もった所へ
-    const x = X((q.x0 + q.x1) / 2);
-    const y = Y(depth(w.snow, (q.x0 + q.x1) / 2) + 3 + Math.abs(Math.sin(q.t * 7)) * 4);
-    arrow(c, x, Math.min(Y(88), y - 16 * V.s), x, y, 6 * V.s, '#ffe500');
-  } else {
-    // 高くなった、の矢印
-    const [x, y] = [X((q.x0 + q.x1) / 2 + (q.mine ? 0 : 3)), Y(top) - (8 + ease(q.t / 0.4) * 10) * V.s];
-    arrow(c, x, y + 11 * V.s, x, y, 4 * V.s, q.mine ? '#ffffff' : '#ffe500');
-  }
+  const top = Math.max(...who.snow.slice(from, to + 1));
+  const x = X((from + to) / 2);
+  // 高くなった、の矢印
+  const lift = (6 + ease(q.t / 0.4) * 9) * o.s;
+  if (!(q.mine && who.up > 0.3)) arrow(c, x, Y(top) + 8 * o.s - lift, x, Y(top) - 4 * o.s - lift, 3.6 * o.s, q.mine ? '#ffffff' : '#ffe500');
   c.globalAlpha = 1;
 }
-const STATE = { 1: ['かってる', '#ffe500', '#0f1014'], 0: ['おなじ', '#8fa9ee', '#0f1014'], '-1': ['まけてる', RED, WHITE] };
-/** 下の土の所: ふたりの大きな姿。当たった雪が体につき、たくさんついたほうが負けている。 */
-const seat = () => {
-  const top = V.land + 8 * V.px;
-  const high = V.h - top;
-  const n = w.foes.length;
-  return { high, base: top + high * 0.76, x: V.w * [0.36, 0.21, 0.17][n - 1], s: Math.min((high * 0.56) / 50, (V.w * [0.18, 0.18, 0.15][n - 1]) / 27) };
-};
-function board(c, demo) {
-  const { high, base, x: mine, s: big } = seat();
-  const one = (k, x, s, name, look, arm = null) => {
-    // 青い窓の中に、雪をふんで立つ
-    const [wide, up] = [27 * s, 56 * s];
-    c.save();
-    c.beginPath();
-    c.roundRect(x - wide, base + 5 * s - up, wide * 2, up, 9 * s);
-    if (demo && name === 'きみ') {
-      c.strokeStyle = '#ffe500';
-      c.lineWidth = 9 * V.px;
-      c.stroke();
-    }
-    c.clip();
-    c.fillStyle = '#2d53c9';
-    c.fillRect(x - wide, base - up, wide * 2, up * 2);
-    c.fillStyle = WHITE;
-    c.beginPath();
-    c.ellipse(x, base + 6 * s, 40 * s, 8 * s, 0, 0, 7);
-    c.fill();
-    c.restore();
-    kid(c, x, base, s, k, look, clock, arm);
-    c.fillStyle = WHITE;
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.font = `900 ${Math.max(14 * V.px, Math.min(7 * s, high * 0.085))}px ${SANS}`;
-    c.fillText(name, x, base + 5 * s + high * 0.075);
-  };
-  const live = shot();
-  if (demo) one({ ...w.me, up: demo.e > 0 && demo.u < 0.74 ? 1 : 0, hold: demo.e > 0 && !demo.gone ? BALL : 0, swing: demo.gone && demo.u < 0.74 ? 0.2 : 0 }, mine, big, 'きみ', LOOKS.me, { x: -demo.e * 0.9, y: demo.e * 0.6 });
-  else one(w.me, mine, big, 'きみ', LOOKS.me, live ? { x: -live.dx * clamp(live.v / VMAX), y: live.dy * clamp(live.v / VMAX) } : null);
-  const n = w.foes.length;
-  const s = Math.min(big * (n === 1 ? 0.8 : 1), (V.w * [0.18, 0.125, 0.1][n - 1]) / 27);
-  w.foes.forEach((k, i) => one(k, V.w * ([[0.8], [0.6, 0.86], [0.45, 0.665, 0.88]][n - 1][i]), s, k.name, LOOKS[k.name] ?? LOOKS['けんた']));
-}
+const STATE = { 1: ['かってる', '#ffe500', '#0f1014'], 0: ['おなじ', '#dfe8ff', '#0f1014'], '-1': ['まけてる', RED, WHITE] };
 /** いま、どちらが勝っているか。 */
 function state(c, x, y, size) {
   const [text, back, ink] = STATE[leading(w)];
@@ -553,71 +490,62 @@ function state(c, x, y, size) {
   c.fillStyle = ink;
   c.fillText(text, x, y + size * 0.05);
 }
-/** その子のそばの、ひとこと。 */
+/** その子のそばの、ひとこと。自分のことは、足もとに。 */
 function beside(c, { k, text }) {
-  const size = clamp(V.s / V.px / 1.5, 1, 1.7) * 15 * V.px;
+  const mine = k === w.me;
+  const size = 16 * zoom();
+  const o = mine ? V.at(0, -5, 0) : V.at(k.x, topOf(k) + 24, k.z);
   c.font = `900 ${size}px ${SANS}`;
   const wide = c.measureText(text).width + size * 1.3;
-  const x = clamp(X(k.x), wide / 2 + 8 * V.px, V.w - wide / 2 - 8 * V.px);
-  const y = Y(topOf(k) + 26) - size * 0.4;
+  const x = clamp(o.x, wide / 2 + 8 * V.px, V.w - wide / 2 - 8 * V.px);
+  const y = mine ? Math.min(o.y + size * 1.6, V.h - size * 1.2) : Math.max(o.y, 78 * V.px);
+  const way = mine ? -1 : 1;
   c.fillStyle = '#ffe500';
   c.beginPath();
   c.roundRect(x - wide / 2, y - size * 0.95, wide, size * 1.9, size * 0.5);
-  c.moveTo(X(k.x) - size * 0.4, y + size * 0.9);
-  c.lineTo(X(k.x) + size * 0.4, y + size * 0.9);
-  c.lineTo(X(k.x), y + size * 1.5);
+  c.fill();
+  c.beginPath();
+  c.moveTo(o.x - size * 0.4, y + way * size * 0.85);
+  c.lineTo(o.x + size * 0.4, y + way * size * 0.85);
+  c.lineTo(o.x, y + way * size * 1.5);
   c.fill();
   c.fillStyle = NAVY;
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   c.fillText(text, x, y);
 }
-/** 雪と、子どもたち。 */
-function drawField(c, g, t, layer = V.snow, out = V.flat, z = { x: X, y: Y, s: V.s, land: V.land, w: V.w }) {
-  outside(c, out, z);
-  const all = [...g.foes].sort((a, b) => b.x - a.x);
-  for (const k of all) kid(c, z.x(k.x), z.y(k.y - 1.5), z.s, k, LOOKS[k.name] ?? LOOKS['けんた'], t);
-  const p = g === w ? shot() : null;
-  kid(c, z.x(g.me.x), z.y(g.me.y - 1.5), z.s, g.me, LOOKS.me, t, p ? { x: -p.dx * clamp(p.v / VMAX), y: p.dy * clamp(p.v / VMAX) } : null);
-  // 雪の手前の面。校庭の外は、はしの深さのまま
-  if (g === w) c.drawImage(V.soil, 0, z.land - 2 * V.px);
-  c.drawImage(layer.cv, z.x(0), z.land - layer.high * z.s, W * z.s, layer.high * z.s);
-}
-/** 校庭の外（広い画面のとき）。 */
-function outside(c, layer, z) {
-  if (z.x(0) < 2) return;
-  const wide = W * z.s;
-  for (let x = z.x(0) - wide; x > -wide; x -= wide) c.drawImage(layer.cv, x, z.land - layer.high * z.s, wide + 1, layer.high * z.s);
-  for (let x = z.x(W); x < z.w; x += wide) c.drawImage(layer.cv, x - 1, z.land - layer.high * z.s, wide + 1, layer.high * z.s);
-  fence(c, z.x(0) - 1 * z.s, z.land - 3 * z.s, z.s, -1);
-  fence(c, z.x(W) + 1 * z.s, z.land - 3 * z.s, z.s, 1);
-}
 /** 飛ぶ先の点線。はじめの相手には、おしまいまで。強い相手ほど、手前まで。 */
 function preview(c, q) {
-  const h = handOf(w.me);
-  const path = trace(w, h.x, h.y, q.dx * q.v, q.dy * q.v);
-  const to = Math.max(8, Math.floor(path.length * w.game.see));
+  const way = trace(w, w.me, q.yaw, RISE, q.v);
+  const { path } = way;
   // 1つめと2つめの相手には、このままだとどうなるかも見せる
-  const end = no < 2 ? foresee(w, path) : null;
-  const all = no < 2 ? path.length : to;
-  for (let i = 5, n = 0; i < all; i += 5, n++) {
-    const u = i / path.length;
-    c.fillStyle = end?.hit ? (n % 2 ? WHITE : RED) : n % 2 ? WHITE : '#ffe500';
+  const end = no < 2 ? foresee(w, way) : null;
+  const all = no < 2 ? path.length : Math.max(8, Math.floor(path.length * w.game.see));
+  // 地面の影の線で、奥行きが分かる
+  c.fillStyle = 'rgba(20,42,130,.42)';
+  for (let i = 4; i < all; i += 4) {
+    const p = V.at(path[i][0], 0, path[i][2]);
     c.beginPath();
-    c.arc(X(path[i][0]), Y(path[i][1]), (3.6 - u * 1.6) * V.px * clamp(V.s / V.px / 1.35, 1, 1.8), 0, 7);
+    c.ellipse(p.x, p.y, 1.5 * p.s, 0.6 * p.s, 0, 0, 7);
     c.fill();
   }
+  for (let i = 4, n = 0; i < all; i += 4, n++) {
+    const p = V.at(...path[i]);
+    c.fillStyle = end?.hit ? (n % 2 ? WHITE : RED) : n % 2 ? WHITE : '#ffe500';
+    c.beginPath();
+    c.arc(p.x, p.y, clamp(p.s * 1.5, 2.6 * V.px, 7 * V.px), 0, 7);
+    c.fill();
+  }
+  const p = V.at(...path.at(-1));
   if (end?.hit) {
     const k = end.hit;
+    const o = V.at(k.x, heightOf(k) * 0.6, k.z);
     c.strokeStyle = RED;
     c.lineWidth = 4 * V.px;
     c.beginPath();
-    c.arc(X(k.x), Y(k.y + (topOf(k) - k.y) * 0.55), (17 + Math.sin(clock * 9)) * V.s, 0, 7);
+    c.arc(o.x, o.y, (20 + Math.sin(clock * 9)) * o.s, 0, 7);
     c.stroke();
-  } else if (end?.wall) {
-    const [x, y] = path.at(-1);
-    word(c, X(x), Y(y + 7), 'かべ', 15 * V.px * clamp(V.s / V.px / 1.5, 1, 1.7), NAVY, WHITE);
-  }
+  } else if (end?.wall) word(c, p.x, p.y - 4 * p.s, 'かべ', 17 * zoom(), NAVY, WHITE);
 }
 /** 引いた指のあと。 */
 function pulled(c) {
@@ -629,85 +557,65 @@ function pulled(c) {
   c.stroke();
   arrow(c, ax, ay, bx, by, 11 * V.px, '#ffe500');
 }
-function trail(c, b, z) {
-  const v = Math.hypot(b.vx, b.vy) || 1;
-  const [ux, uy] = [b.vx / v, -b.vy / v];
-  const len = (10 + v * 0.13) * V.s * z;
-  const [x, y] = [X(b.x), Y(b.y)];
-  c.lineCap = 'round';
-  for (const [o, l, a] of [[-0.75, 0.7, 0.75], [0, 1, 0.9], [0.75, 0.62, 0.75]]) {
-    const [sx, sy] = [x - uy * o * b.r * V.s - ux * b.r * V.s * 1.3, y + ux * o * b.r * V.s - uy * b.r * V.s * 1.3];
-    c.strokeStyle = `rgba(250,252,255,${a})`;
-    c.lineWidth = 2.6 * V.px;
-    c.beginPath();
-    c.moveTo(sx, sy);
-    c.lineTo(sx - ux * len * l, sy - uy * len * l);
-    c.stroke();
-  }
-}
-/** 画面の上へ出た雪玉。 */
-function up(c, b) {
-  const x = clamp(X(b.x), 60 * V.px, V.w - 60 * V.px);
-  c.fillStyle = WHITE;
-  c.beginPath();
-  c.moveTo(x, 56 * V.px);
-  c.lineTo(x - 9 * V.px, 70 * V.px);
-  c.lineTo(x + 9 * V.px, 70 * V.px);
-  c.fill();
-}
 /** 投げた手から出る線。 */
 function dash(c, f) {
   const u = f.t / 0.2;
+  const [a, b] = [V.at(f.x, f.y, f.z), V.at(f.x + Math.sin(f.yaw) * 60, f.y + 42, f.z + Math.cos(f.yaw) * 60)];
   c.save();
-  c.translate(X(f.x), Y(f.y));
-  c.rotate(-f.a);
+  c.translate(a.x, a.y);
+  c.rotate(Math.atan2(b.y - a.y, b.x - a.x));
   c.globalAlpha = 1 - u;
   c.fillStyle = WHITE;
+  const s = a.s * 0.55;
   for (let i = -3; i <= 3; i++) {
     c.save();
-    c.rotate(i * 0.13);
+    c.rotate(i * 0.16);
     c.beginPath();
-    c.moveTo((26 + u * 60) * V.s, 0);
-    c.lineTo((16 + u * 60) * V.s, -1.6 * V.s);
-    c.lineTo((52 + u * 90 - Math.abs(i) * 5) * V.s, 0);
-    c.lineTo((16 + u * 60) * V.s, 1.6 * V.s);
+    c.moveTo((26 + u * 60) * s, 0);
+    c.lineTo((16 + u * 60) * s, -1.6 * s);
+    c.lineTo((52 + u * 90 - Math.abs(i) * 5) * s, 0);
+    c.lineTo((16 + u * 60) * s, 1.6 * s);
     c.fill();
     c.restore();
   }
   c.restore();
 }
-/** はじめの2回: 引っぱる指の手本。自分の姿の上から始める（縦の画面では、下の大きな姿）。 */
+/** はじめの2回: 引っぱる指の手本。自分の姿の上から始める。 */
 function lesson() {
   if (phase !== 'play' || save.threw || w.thrown > 1 || pull || stick || w.me.scoop > 0 || w.me.dizzy || hint || busy()) return null;
   const u = (clock * 0.5) % 1;
   return { u, e: ease((u - 0.14) / 0.42), gone: u > 0.6 }; // gone: はなした
 }
 function show(c, { u, e, gone }) {
-  const h = handOf(w.me);
-  const { x: mine, base, s } = seat();
-  const [x0, y0] = V.tall ? [mine, base - 26 * s] : [X(w.me.x), Y(w.me.y + 16)];
-  const long = Math.min(150 * V.px, x0 - 26 * V.px);
-  const [x, y] = [x0 - e * long, y0 + e * long * 0.42];
+  const o = V.at(9, 34, 0);
+  // ちょうど届く長さだけ、引いて見せる
+  const v = 240;
+  const long = Math.min(LONG, V.vh * 0.2) * V.px * 0.55;
+  const [x, y] = [o.x, o.y + e * long];
   c.globalAlpha = u > 0.9 ? (1 - u) * 10 : 1;
   c.strokeStyle = WHITE;
   c.lineWidth = 3 * V.px;
   c.beginPath();
-  c.arc(x0, y0, 10 * V.px, 0, 7);
+  c.arc(o.x, o.y, 10 * V.px, 0, 7);
   c.stroke();
-  if (!gone) arrow(c, x0, y0, x, y, 11 * V.px, '#ffe500');
+  if (!gone) arrow(c, o.x, o.y, x, y, 11 * V.px, '#ffe500');
   if (e > 0.1) {
-    const path = trace(w, h.x, h.y, 150 * e, 130 * e + 40);
-    const from = gone ? Math.floor(((u - 0.6) / 0.3) * path.length) : 5;
-    for (let i = 5, k = 0; i < path.length; i += 5, k++) {
+    const { path } = trace(w, w.me, 0, RISE, VMIN + (v - VMIN) * e);
+    const from = gone ? Math.floor(((u - 0.6) / 0.3) * path.length) : 4;
+    for (let i = 4, k = 0; i < path.length; i += 4, k++) {
       if (i < from) continue;
+      const p = V.at(...path[i]);
       c.fillStyle = k % 2 ? WHITE : '#ffe500';
       c.beginPath();
-      c.arc(X(path[i][0]), Y(path[i][1]), 3 * V.px, 0, 7);
+      c.arc(p.x, p.y, clamp(p.s * 1.4, 2.4 * V.px, 6 * V.px), 0, 7);
       c.fill();
     }
-    if (gone && from < path.length) blob(c, X(path[from][0]), Y(path[from][1]), 6 * V.s);
+    if (gone && from < path.length) {
+      const p = V.at(...path[from]);
+      blob(c, p.x, p.y, 6 * p.s);
+    }
   }
-  finger(c, x + (gone ? 10 * V.px : 0), y + (gone ? 8 * V.px : 0), (u > 0.1 && !gone ? 1.25 : 1.45) * V.px);
+  finger(c, x, y + (gone ? 12 * V.px : 0), (u > 0.1 && !gone ? 1.35 : 1.55) * V.px);
   c.globalAlpha = 1;
 }
 const ease = (u) => (u = clamp(u)) * u * (3 - 2 * u);
@@ -719,14 +627,14 @@ function flakes(c) {
     const x = (((f.x + Math.sin(t * 0.7 + f.y * 9) * 0.012 - t * 0.012) % 1) + 1) % 1;
     const y = (f.y + t * f.v) % 1;
     c.beginPath();
-    c.ellipse(x * V.w, y * V.land, f.r * V.px * 0.8, f.r * V.px * 1.3, 0.4, 0, 7);
+    c.ellipse(x * V.w, y * V.h, f.r * V.px * 0.8, f.r * V.px * 1.3, 0.4, 0, 7);
     c.fill();
   }
 }
 /** はじめの声。 */
 function call(c) {
   const u = clamp(pt / 0.14) * (pt > 1.3 ? clamp((1.5 - pt) / 0.2) : 1);
-  const y = V.h * (V.vh < 460 ? 0.3 : 0.27);
+  const y = V.h * (V.vh < 460 ? 0.4 : 0.44);
   c.save();
   c.translate(V.w / 2, y);
   c.rotate(-0.05);
@@ -747,39 +655,15 @@ function call(c) {
 }
 
 /* ---- 試合のあと: 校庭の絵 ---- */
-function yard(c, wide, high, { foot = 0.05, x = 0.5 } = {}) {
-  const land = high * (1 - foot);
-  const s = Math.min(wide / (W + 8), land / 170);
-  const ox = wide * x - (W / 2) * s;
-  const zx = (v) => ox + v * s;
-  const zy = (v) => land - v * s;
-  const h0 = handOf(w.me);
-  rays(c, zx(h0.x), zy(h0.y), wide, high, high / 700, 11, 170);
-  const q = school(c, zx(W * 0.43), land + 2, Math.min(high / 330, s * 0.86));
-  drawClock(c, q, w.left / w.game.time, w.left);
-  // 自分の投げた雪玉の道すじ。当たったのは赤、はずれたのは点線。はしに、雪玉
-  c.lineCap = 'round';
-  const mine = w.arcs.filter((b) => b.by === w.me).sort((p, r) => (p.done === 'snow' ? 0 : 1) - (r.done === 'snow' ? 0 : 1));
-  for (const b of mine) {
-    const missed = !b.done || b.done === 'snow';
-    c.strokeStyle = missed ? '#c4d2fa' : RED;
-    c.lineWidth = Math.max(2, s * (missed ? 0.9 : 1.5));
-    c.setLineDash(missed ? [s * 0.2, s * 3.6] : []);
-    c.beginPath();
-    b.path.forEach(([a, e], i) => (i ? c.lineTo(zx(a), zy(e)) : c.moveTo(zx(a), zy(e))));
-    c.stroke();
-  }
-  c.setLineDash([]);
-  for (const b of mine) if (b.done && b.done !== 'snow') burst(c, zx(b.path.at(-1)[0]), zy(b.path.at(-1)[1]), 6 * s, 0.1, Math.floor(b.path.at(-1)[0]) + 3);
-  c.fillStyle = NAVY;
-  c.fillRect(0, land - 1, wide, high);
-  const l = snowLayer(Math.min(s, 4), 150);
-  paintSnow(l, w.snow);
-  drawField(c, { ...w, me: { ...w.me, stand: false, hold: 0 } }, 1, l, flat(Math.min(s, 4), 16), { x: zx, y: zy, s, land, w: wide });
-  for (const b of mine) if (b.done) blob(c, zx(b.path.at(-1)[0]), zy(b.path.at(-1)[1]) - (b.done === 'snow' ? 2 * s : 0), 4.4 * s);
+function yard(c, wide, high, px, foot = 0) {
+  const v = lens(wide, high, px, foot);
+  backdrop(v);
+  const g = { ...w, me: { ...w.me, stand: false, hold: 0, swing: 0, up: 0 }, balls: [], field: w.field.filter((q) => q.z > 12) };
+  const l = papers(v, g);
+  field(c, v, g, l, 1, { air: false, after: () => arcs(c, v, w) });
 }
 
-/* ---- 札 ---- */
+/* ---- カード ---- */
 function sheet(html, cls = '') {
   $('card').className = cls;
   $('card').innerHTML = html;
@@ -788,6 +672,7 @@ function sheet(html, cls = '') {
 }
 function finish() {
   phase = 'card';
+  $('say').textContent = '';
   const q = (save.games[no] ??= at(no));
   q.tries++;
   const better = w.won && (!q.best || w.thrown < q.best);
@@ -798,7 +683,7 @@ function finish() {
   keep();
   const them = w.foes.length > 1 ? 'あいて' : w.foes[0].name;
   ended = {
-    head: w.me.out ? 'きみが雪だるま' : w.won && !w.bell ? `${w.foes.length > 1 ? 'みんな' : `${them}が`}雪だるま` : w.draw ? 'チャイム！ ひきわけ' : w.won ? 'チャイム！ きみの かち' : 'チャイム！ きみの まけ',
+    head: w.me.out ? 'きみが雪だるま' : w.won && !w.bell ? `かち！ ${w.foes.length > 1 ? 'みんな' : them} 雪だるま` : w.draw ? 'チャイム！ ひきわけ' : w.won ? 'チャイム！ きみの かち' : 'チャイム！ きみの まけ',
     // ひとことだけ、大きく。勝ったら数えたこと、負けたら次にやってみること
     line: !w.won ? advice(w) : better && q.won > 1 ? `<b>${w.thrown}</b>こで 勝った。いちばん少ない！` : `<b>${w.thrown}</b>こ なげて <b>${w.hit}</b>こ 当てた`,
   };
@@ -819,16 +704,15 @@ function result() {
     </div>`, 'result');
   still();
 }
-/** 終わりの絵を、いまの画面の大きさでかく。文の札の上まで。 */
+/** 終わりの絵を、いまの画面の大きさでかく。 */
 function still() {
   scene = canvasOf(V.w, V.h);
-  const foot = $('card').querySelector('.told').getBoundingClientRect().height * V.px;
-  yard(scene.getContext('2d'), V.w, V.h, { foot: foot / V.h });
+  yard(scene.getContext('2d'), V.w, V.h, V.px, $('card').querySelector('.told').getBoundingClientRect().height * V.px * 0.8);
 }
 function photo() {
   const cv2 = canvasOf(1280, 800);
   const c = cv2.getContext('2d');
-  yard(c, 1280, 800, { foot: 0.12 });
+  yard(c, 1280, 800, 1.4);
   c.fillStyle = WHITE;
   c.fillRect(0, 728, 1280, 72);
   c.fillStyle = NAVY;
@@ -859,13 +743,15 @@ function send() {
 function help() {
   sheet(`<h2 id="cardTitle">遊び方</h2>
     <ul class="how">${[
-      ['うしろへ引っぱって、', 'はなすと、なげる。'],
+      ['下へ引っぱって、', 'はなすと、なげる。'],
+      ['左右にずらすと、', '向きが かわる。'],
       ['さわらなければ、', 'かくれている。'],
       ['雪玉は、', '前のかべの雪で作る。'],
+      ['かべが ひくいと、', 'しゃがんでも 当たる。'],
       ['はずれた雪は、', 'あいてのかべになる。'],
       ['たくさん雪がつくと、', '雪だるまになって、まけ。'],
     ].map((q) => `<li>${q.map((t) => `<span>${t}</span>`).join('')}</li>`).join('')}</ul>
-    <p class="note keys">キー: Space をおして力をため、はなす。↑ ↓ で向き。</p>
+    <p class="note keys">キー: Space をおして力をため、はなす。← → で向き。</p>
     <button class="btn" data-do="ok">とじる</button>`);
 }
 function list() {

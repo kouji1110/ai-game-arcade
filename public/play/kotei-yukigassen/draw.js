@@ -1,8 +1,8 @@
 /*
  * 「校庭の雪合戦」の絵。ポスターと同じ、こい青と、光の当たった雪の粒と、赤いはちまき。
- * 雪は、黒い土の上に積もっている分しかない。
+ * 奥行きのある校庭は view.js。ここは、部品と、子どもたち。
  */
-import { BASE, CELL, N, TALL, W, depth, heightOf, rng } from './logic.js';
+import { CELL, N, SPAN, TALL, cover, depth, reachOf, rng } from './logic.js';
 
 export const BLUE = '#1c3ba6';
 export const NAVY = '#0d1a4d';
@@ -82,89 +82,53 @@ export function ball() {
 }
 export const blob = (c, x, y, r) => c.drawImage(ball(), x - r, y - r, r * 2, r * 2);
 
-/**
- * 雪をかく。l: { cv, c, k 1目もりの画素、low 土の下の余白 }。x0〜x1（校庭の目もり）だけをかき直す。
- */
-export function snowLayer(k, high) {
-  const cv = canvasOf(W * k, high * k);
-  return { cv, c: cv.getContext('2d'), k, high };
+/* ---- 壁の絵。1つの壁に、1枚 ---- */
+export const HIGH = 70; // 壁の絵の高さ
+/** 手で積んだ、でこぼこ（絵だけのこと）。 */
+export const lump = (x, h) => (Math.sin(x * 0.29 + 1) * 1.1 + Math.sin(x * 0.61) * 0.7 + Math.sin(x * 1.3 + 2) * 0.35) * Math.min(1, h / 14);
+export function wallLayer(k) {
+  const cv = canvasOf(SPAN * 2 * k, HIGH * k);
+  return { cv, c: cv.getContext('2d'), k, old: new Float64Array(N).fill(-9) };
 }
-export function paintSnow(l, snow, x0 = 0, x1 = W) {
+/** 変わった列だけを、かき直す。dim: 0 は光の当たる面、1 は影の面 */
+export function paintWall(l, snow, dim = 0) {
+  let from = N;
+  let to = -1;
+  for (let i = 0; i < N; i++)
+    if (Math.abs(snow[i] - l.old[i]) > 0.08) {
+      from = Math.min(from, i);
+      to = i;
+    }
+  if (to < 0) return;
+  for (let i = Math.max(0, from - 2); i <= Math.min(N - 1, to + 2); i++) l.old[i] = snow[i];
   const g = grains();
-  const { k, high, c } = l;
-  const a = Math.max(0, Math.floor(x0 * k));
-  const b = Math.min(l.cv.width, Math.ceil(x1 * k));
+  const { k, c } = l;
+  const a = Math.max(0, Math.floor((from - 3) * CELL * k));
+  const b = Math.min(l.cv.width, Math.ceil((to + 4) * CELL * k));
   const H = l.cv.height;
-  if (b <= a) return;
   const im = c.createImageData(b - a, H);
   const D = im.data;
-  const z = Math.max(1, 2.2 / k); // 粒は、画面の1点より大きくしない
+  const z = Math.max(1, 3 / k); // 粒は、画面の1点より大きくしない
   for (let x = a; x < b; x++) {
-    const wx = (x + 0.5) / k;
+    const wx = (x + 0.5) / k - SPAN;
     const h = depth(snow, wx);
-    if (h < 0.35) continue;
-    const slope = (depth(snow, wx + 3) - depth(snow, wx - 3)) / 6;
-    const face = Math.max(-0.5, Math.min(0.42, slope * 0.34));
+    if (h < 0.6) continue;
+    const slope = (depth(snow, wx + 4) - depth(snow, wx - 4)) / 8;
+    const side = Math.max(-0.3, Math.min(0.3, slope * 0.16));
     const gx = Math.floor(x * z) & 255;
-    // 表面は、こぶのある丸い面
-    const rough = Math.sin(wx * 0.62) * 0.35 + Math.sin(wx * 1.37 + 2) * 0.3 + g[(9 << 8) + (Math.floor(wx * 1.6) & 255)] * 0.8;
-    const top = (high - h + rough) * k;
+    const top = (HIGH - h - lump(wx, h)) * k;
     for (let y = Math.max(0, Math.floor(top)); y < H; y++) {
       const down = (y - top) / k;
       const q = g[(Math.floor(y * z) & 255) * T + gx];
-      const l0 = 0.92 + face - Math.min(0.62, down * 0.02) + q * 1.7;
-      const u = l0 < 0 ? 0 : l0 > 1 ? 1 : l0;
+      const u = Math.max(0, Math.min(1, 0.9 - dim * 0.34 + side - Math.min(0.5, down * 0.017) + (down < 1.6 ? 0.35 : 0) + q * 1.5));
       const i = (y * (b - a) + (x - a)) * 4;
       D[i] = DIM[0] + (LIT[0] - DIM[0]) * u;
       D[i + 1] = DIM[1] + (LIT[1] - DIM[1]) * u;
       D[i + 2] = DIM[2] + (LIT[2] - DIM[2]) * u;
-      D[i + 3] = y < top + 1 ? 180 : 255;
+      D[i + 3] = y < top + 1 ? 170 : 255;
     }
   }
   c.putImageData(im, a, 0);
-}
-/** 校庭の外の、平らな雪。 */
-export function flat(k, high) {
-  const l = snowLayer(k, high);
-  paintSnow(l, new Float64Array(N).fill(BASE));
-  return l;
-}
-/** 校庭のはしの、さく。(x, y) は足もと */
-export function fence(c, x, y, s, dir) {
-  c.lineCap = 'round';
-  c.strokeStyle = '#8fa9ee';
-  c.lineWidth = 0.7 * s;
-  c.beginPath();
-  for (let i = 0; i <= 5; i++) {
-    c.moveTo(x, y - (8 + i * 9) * s);
-    c.lineTo(x + dir * 46 * s, y - (8 + i * 9) * s);
-  }
-  for (let i = 1; i < 6; i++) {
-    c.moveTo(x + dir * i * 9 * s, y);
-    c.lineTo(x + dir * i * 9 * s, y - 53 * s);
-  }
-  c.stroke();
-  c.strokeStyle = NAVY;
-  c.lineWidth = 3.4 * s;
-  c.beginPath();
-  for (const q of [0, 46]) {
-    c.moveTo(x + dir * q * s, y);
-    c.lineTo(x + dir * q * s, y - 57 * s);
-  }
-  c.stroke();
-}
-/** どこからどこまで変わったか。前の雪を before に写す。 */
-export function changed(snow, before) {
-  let a = N;
-  let b = -1;
-  for (let i = 0; i < N; i++)
-    if (Math.abs(snow[i] - before[i]) > 0.06) {
-      a = Math.min(a, i);
-      b = i;
-    }
-  if (b < 0) return null;
-  for (let i = Math.max(0, a - 2); i <= Math.min(N - 1, b + 2); i++) before[i] = snow[i];
-  return [(a - 3) * CELL, (b + 4) * CELL];
 }
 
 /* ---- 空と校舎 ---- */
@@ -250,7 +214,7 @@ const limb = (c, w, color, ...p) => {
 const mix = (a, b, u) => a + (b - a) * u;
 /** 見た目: coat 服、band はちまき、cap 帽子 */
 export const LOOKS = {
-  me: { coat: NAVY, pants: NAVY, band: RED, hair: NAVY },
+  me: { coat: '#14256b', pants: NAVY, band: RED, hair: NAVY },
   けんた: { coat: '#6f8fe8', pants: NAVY, band: WHITE, hair: '#2a1c18' },
   みお: { coat: '#f7b2a2', pants: NAVY, band: WHITE, hair: '#2a1c18', tail: true },
   たく: { coat: '#6f8fe8', pants: '#27428f', cap: '#ffd23e', hair: '#2a1c18' },
@@ -262,206 +226,278 @@ export const LOOKS = {
   大将: { coat: '#10131f', pants: '#10131f', band: WHITE, hair: '#10131f', big: 1.22, buttons: true },
 };
 /**
- * 子ども1人。(x, y) は足もと、s は目もり。
- * k: logic.js の子ども。pull: 引いた向き { x, y }（−1〜1。腕を引く）
+ * 子ども1人。(x, y) は足もと、s は1目もりの画素。
+ * k: logic.js の子ども。back: 背中から見る（自分）。pull: 引いた向き { x, y }（x は横、y は下。0〜1）
  */
-export function kid(c, x, y, s, k, look, t, pull = null) {
+export function kid(c, x, y, s, k, look, t, { back = false, pull = null } = {}) {
   const big = look.big ?? 1;
+  const step = k.out ? Math.max(0, cover(k) - 12) : Math.max(0, reachOf(k) - TALL) * k.up; // 雪にのった分。雪だるまは、壁の上に
   c.save();
-  c.translate(x, y);
-  const u = (s * TALL * big) / 74;
-  c.scale(u * k.face, u);
+  c.translate(x, y - step * s);
+  const u = (s * TALL) / 74;
+  c.scale(u * big, u);
   c.lineCap = c.lineJoin = 'round';
-  if (k.out) snowman(c, k, look, t);
-  else body(c, k, look, t, pull ? { x: pull.x * k.face, y: pull.y } : null);
+  if (step > 1) {
+    // 足もとに固めた雪
+    const d = step * s / u + 5;
+    c.save();
+    c.beginPath();
+    c.moveTo(-17, 0);
+    c.quadraticCurveTo(0, -7, 17, 0);
+    c.quadraticCurveTo(21, d * 0.6, 27, d);
+    c.quadraticCurveTo(0, d + 9, -27, d);
+    c.quadraticCurveTo(-21, d * 0.6, -17, 0);
+    c.clip();
+    blob(c, 4, 22, 46);
+    c.restore();
+  }
+  if (k.out) snowman(c, k, look, t, back);
+  else body(c, k, look, t, back, pull);
   c.restore();
 }
-function head(c, hx, hy, look, t, mood) {
-  c.fillStyle = SKIN;
+function ribbon(c, x, y, wave, look) {
+  c.strokeStyle = look.band;
+  c.lineWidth = 5;
   c.beginPath();
-  c.arc(hx, hy, 11.5, 0, 7);
-  c.fill();
-  // 目と口（前をむいている）
-  c.fillStyle = '#1a1420';
-  c.strokeStyle = '#1a1420';
-  c.lineWidth = 2;
-  if (mood === 'ouch' || mood === 'out') {
-    for (const q of [2, 8]) {
+  c.moveTo(x, y);
+  c.quadraticCurveTo(x + 12, y + 2 + wave, x + 25, y - 5 + wave * 1.6);
+  c.moveTo(x, y);
+  c.quadraticCurveTo(x + 8, y + 10 - wave, x + 20, y + 11 - wave);
+  c.stroke();
+}
+function head(c, x, y, look, t, mood, back) {
+  const R = 13;
+  const wave = Math.sin(t * 7) * 2.4;
+  c.fillStyle = look.hair;
+  if (look.tail) {
+    for (const q of back ? [0] : [-1, 1]) {
       c.beginPath();
-      c.moveTo(hx + q - 2, hy - 1.6);
-      c.lineTo(hx + q + 1.4, hy + 0.6);
-      c.lineTo(hx + q - 2, hy + 2.6);
-      c.stroke();
-    }
-    c.beginPath();
-    c.ellipse(hx + 5, hy + 6.4, 2.6, 1.8, 0, 0, 7);
-    c.fill();
-  } else {
-    const blink = (t * 0.7 + hx) % 3 < 0.09;
-    for (const q of [3, 8.4]) {
-      c.beginPath();
-      c.ellipse(hx + q, hy + 0.6, 1.5, blink ? 0.3 : 2.1, 0, 0, 7);
+      c.ellipse(x + q * 14, y + (back ? 7 : 3) + wave * 0.3, 5, 8.5, q * -0.4, 0, 7);
       c.fill();
     }
-    c.beginPath();
-    if (mood === 'shout') c.ellipse(hx + 6, hy + 6, 2.5, 3, 0, 0, 7), c.fill();
-    else c.arc(hx + 5.4, hy + 4, 2.6, 0.3, 2.6), c.stroke();
   }
-  // 髪
-  c.fillStyle = look.hair;
-  c.beginPath();
-  c.arc(hx - 0.6, hy - 2.6, 11.7, Math.PI * 0.98, -0.12);
-  c.quadraticCurveTo(hx + 6, hy - 6, hx - 2, hy - 4.4);
-  c.quadraticCurveTo(hx - 8, hy + 1, hx - 11, hy + 3);
-  c.fill();
-  const wave = Math.sin(t * 9) * 2.4;
-  if (look.tail) {
+  if (back) {
     c.beginPath();
-    c.ellipse(hx - 14, hy + 2 + wave * 0.4, 4.6, 7.4, 0.5, 0, 7);
+    c.arc(x, y, R, 0, 7);
     c.fill();
-  }
-  if (look.cap) {
-    c.fillStyle = look.cap;
+    c.fillStyle = SKIN;
+    for (const q of [-1, 1]) {
+      c.beginPath();
+      c.ellipse(x + q * 13, y + 2.5, 2.4, 3.6, 0, 0, 7);
+      c.fill();
+    }
+    c.strokeStyle = look.band;
+    c.lineWidth = 5.4;
     c.beginPath();
-    c.arc(hx, hy - 3.6, 12, Math.PI, 0);
-    c.lineTo(hx + 17, hy - 2.6);
-    c.lineTo(hx + 11, hy - 1);
-    c.lineTo(hx - 12, hy - 1);
+    c.moveTo(x - 12.6, y - 3.4);
+    c.quadraticCurveTo(x, y + 0.6, x + 12.6, y - 3.4);
+    c.stroke();
+    ribbon(c, x + 1, y - 1.4, wave, look);
+    c.fillStyle = look.band;
+    c.beginPath();
+    c.ellipse(x, y - 1.4, 4.6, 4, 0, 0, 7);
     c.fill();
     return;
   }
-  c.strokeStyle = look.band;
-  c.lineWidth = 4.6;
+  c.fillStyle = SKIN;
   c.beginPath();
-  c.moveTo(hx + 10.6, hy - 4.4);
-  c.lineTo(hx - 10.4, hy - 3.4);
-  c.stroke();
-  c.lineWidth = 3.8;
-  c.beginPath();
-  c.moveTo(hx - 10, hy - 3.4);
-  c.quadraticCurveTo(hx - 22, hy - 12 + wave, hx - 32, hy - 3 + wave);
-  c.moveTo(hx - 10, hy - 3.4);
-  c.quadraticCurveTo(hx - 20, hy - 1 - wave, hx - 27, hy + 6 - wave);
-  c.stroke();
-}
-function body(c, k, look, t, pull) {
-  const up = k.up;
-  const hurt = k.dizzy > 0;
-  const swing = k.swing > 0 ? 1 - k.swing / 0.34 : -1;
-  const lean = hurt ? -0.24 : swing >= 0 ? 0.1 : pull ? -0.06 : 0;
-  c.rotate(lean);
-  // 足: しゃがむと、ひざがまがる
-  const hip = mix(-15, -30, up);
-  const run = swing >= 0 ? 7 : 0;
-  limb(c, 9, look.pants, -1, hip, mix(-12, -8, up) - run, mix(-9, -15, up), mix(-9, -7, up) - run * 1.4, -2);
-  limb(c, 9, look.pants, 2, hip, mix(12, 8, up) + run * 0.6, mix(-10, -15, up), mix(9, 7, up) + run, -2);
-  const neck = hip - mix(12, 16, up);
-  limb(c, 17, look.coat, 0, hip - 2, mix(3, 1, up), neck);
-  if (look.buttons) {
-    c.fillStyle = '#ffd23e';
-    for (const q of [0.25, 0.6, 0.95]) {
+  c.arc(x, y, R, 0, 7);
+  c.fill();
+  for (const q of [-1, 1]) {
+    c.beginPath();
+    c.ellipse(x + q * 13, y + 2, 2.4, 3.4, 0, 0, 7);
+    c.fill();
+  }
+  c.fillStyle = c.strokeStyle = '#1a1420';
+  c.lineWidth = 2.2;
+  if (mood === 'ouch' || mood === 'out') {
+    for (const q of [-1, 1]) {
       c.beginPath();
-      c.arc(4, mix(hip, neck, q), 1.5, 0, 7);
+      c.moveTo(x + q * 7.4, y - 1.6);
+      c.lineTo(x + q * 3.6, y + 0.8);
+      c.lineTo(x + q * 7.4, y + 3);
+      c.stroke();
+    }
+    c.beginPath();
+    c.ellipse(x, y + 7.4, 3, 2.2, 0, 0, 7);
+    c.fill();
+  } else {
+    const blink = (t * 0.7 + (look.coat.charCodeAt(2) % 7)) % 3 < 0.09;
+    for (const q of [-1, 1]) {
+      c.beginPath();
+      c.ellipse(x + q * 5, y + 1, 1.8, blink ? 0.4 : 2.5, 0, 0, 7);
+      c.fill();
+    }
+    c.beginPath();
+    if (mood === 'shout') {
+      c.ellipse(x, y + 7.4, 3.4, 3.4, 0, 0, 7);
+      c.fill();
+    } else {
+      c.arc(x, y + 4.4, 3.2, 0.3, 2.84);
+      c.stroke();
+    }
+    c.fillStyle = '#ee9a86';
+    for (const q of [-1, 1]) {
+      c.beginPath();
+      c.ellipse(x + q * 9, y + 5, 2.3, 1.5, 0, 0, 7);
       c.fill();
     }
   }
-  const hx = mix(6, 4, up);
-  const hy = neck - 15;
-  const sh = neck + 1;
-  const arm = (w, ax, ay, bx, by, handy = true) => {
-    limb(c, w, look.coat, 0, sh, ax, ay, bx, by);
-    if (!handy) return;
-    c.fillStyle = SKIN;
-    c.beginPath();
-    c.arc(bx, by, 4.8, 0, 7);
-    c.fill();
-  };
-  const holds = k.hold > 0;
-  if (holds) {
-    // 腕を引いて、ねらう
-    const px = pull ? pull.x : -0.7;
-    const py = pull ? pull.y : -0.5;
-    const bx = -6 + px * 22;
-    const by = sh - 16 - py * 16;
-    arm(7.4, 15, sh - 4, 24, sh - 12); // 前の手で、ねらう
-    head(c, hx, hy, look, t, 'shout');
-    arm(7.6, -10 + px * 4, sh - 6, bx, by);
-    blob(c, bx - 1, by - 9 * Math.sqrt(k.big), 10.5 * Math.sqrt(k.big));
-  } else if (swing >= 0) {
-    // 投げおわり（ポスターの形）
-    arm(7.4, -16, sh + 8, -24, sh + 2);
-    head(c, hx + 2, hy, look, t, 'shout');
-    arm(7.6, 17, sh - 9, 29, sh - 18 + swing * 16);
-  } else if (k.glad > 0) {
-    // 雪をもらって、ばんざい
-    const q = Math.sin(t * 16) * 3;
-    arm(7.4, -13, sh - 6, -17, sh - 22 + q);
-    head(c, hx, hy - Math.abs(q) * 0.6, look, t, 'shout');
-    arm(7.4, 14, sh - 6, 18, sh - 22 - q);
-  } else if (hurt) {
-    arm(7.4, -14, sh - 4, -22, sh - 14);
-    head(c, hx - 3, hy, look, t, 'ouch');
-    arm(7.4, 13, sh - 4, 22, sh - 12);
-  } else {
-    // しゃがんで、頭をかかえる
-    arm(7.4, -11, sh + 9, -4, sh + 14);
-    head(c, hx, hy + Math.sin(t * 3 + k.x) * 0.6, look, t, '');
-    arm(7.4, 13, sh + 8, 12, sh - 4);
-  }
-  cover(c, k, hip, neck, hx, hy);
-}
-/** 体についた雪。当たるほど、丸くなっていく。 */
-function cover(c, k, hip, neck, hx, hy) {
-  const p = Math.min(1, k.hits / k.tough);
-  if (!p) return;
-  blob(c, hx - 4, hy - 12, 8 + p * 4);
-  if (p > 0.24) blob(c, hx + 7, hy - 11, 5 + p * 5);
-  if (p > 0.3) blob(c, -4, mix(hip, neck, 0.55), 6 + p * 9);
-  if (p > 0.45) blob(c, 6, mix(hip, neck, 0.2), 5 + p * 10);
-  if (p > 0.6) blob(c, 0, hip + 5, 6 + p * 13);
-  if (p > 0.75) blob(c, hx - 11, hy + 2, 8);
-}
-function snowman(c, k, look, t) {
-  const w = Math.sin(t * 2 + k.x) * 0.02;
-  c.rotate(w);
-  limb(c, 5, look.coat, -12, -30, -27, -40);
-  limb(c, 5, look.coat, 12, -30, 27, -42);
-  for (const [x, y] of [[-29, -41], [29, -43]]) {
-    c.fillStyle = SKIN;
-    c.beginPath();
-    c.arc(x, y, 4.4, 0, 7);
-    c.fill();
-  }
-  blob(c, 0, -19, 22);
-  blob(c, 0, -50, 17);
-  // 雪の中から、顔だけ
-  c.save();
+  // 前がみ
+  c.fillStyle = look.hair;
   c.beginPath();
-  c.ellipse(2, -49, 11.5, 10.4, 0, 0, 7);
-  c.clip();
-  head(c, 0, -48, { ...look, cap: null, tail: false, band: 'rgba(0,0,0,0)' }, t, 'out');
-  c.restore();
+  c.arc(x, y - 1.2, R + 0.4, Math.PI * 1.02, -0.06);
+  c.quadraticCurveTo(x + 6, y - 6.4, x + 1, y - 5.6);
+  c.quadraticCurveTo(x - 5, y - 4.4, x - R - 0.4, y - 1.2);
+  c.fill();
   if (look.cap) {
     c.fillStyle = look.cap;
     c.beginPath();
-    c.arc(0, -60, 11, Math.PI, 0);
-    c.lineTo(16, -59);
-    c.lineTo(-11, -59);
+    c.arc(x, y - 3.6, R + 0.8, Math.PI, 0);
+    c.quadraticCurveTo(x, y - 7.6, x - R - 0.8, y - 3.6);
+    c.fill();
+    c.beginPath();
+    c.ellipse(x, y - 4.8, R + 1, 3.6, 0, 0, Math.PI);
+    c.fill();
+    return;
+  }
+  ribbon(c, x + 12, y - 5, wave, look);
+  c.strokeStyle = look.band;
+  c.lineWidth = 5;
+  c.beginPath();
+  c.moveTo(x - 12.4, y - 5.4);
+  c.quadraticCurveTo(x, y - 8, x + 12.4, y - 5.4);
+  c.stroke();
+}
+function body(c, k, look, t, back, pull) {
+  const up = k.up;
+  const hurt = k.dizzy > 0;
+  const swing = k.swing > 0 ? 1 - k.swing / 0.34 : -1;
+  if (hurt) c.rotate(back ? 0.1 : -0.16);
+  const hip = mix(-7, -26, up);
+  const neck = hip - mix(4, 20, up);
+  const sh = neck + 3;
+  // 足: しゃがむと、ひざがまがる
+  for (const q of [-1, 1]) limb(c, 10, look.pants, q * 5, hip, q * mix(13, 7, up), mix(-9, -13, up), q * mix(9, 7.5, up), -3);
+  limb(c, 24, look.coat, 0, hip - 3, 0, neck + 9);
+  if (up > 0.4) {
+    // えりの所の、白いマフラー
+    c.fillStyle = back ? '#2a3f96' : WHITE;
+    c.beginPath();
+    c.ellipse(0, neck + 1, 9.5, 3.6, 0, 0, 7);
+    c.fill();
+  }
+  if (look.buttons && !back) {
+    c.fillStyle = '#ffd23e';
+    for (const q of [0.1, 0.4, 0.7]) {
+      c.beginPath();
+      c.arc(0, mix(hip, neck, q), 1.8, 0, 7);
+      c.fill();
+    }
+  }
+  const hx = 0;
+  const hy = neck - 11.5 + (up < 0.3 && !hurt ? Math.sin(t * 3 + k.x) * 0.7 : 0);
+  const arm = (ax, ay, bx, by) => {
+    limb(c, 8.4, look.coat, ax < 0 ? -9 : 9, sh + 2, ax, ay, bx, by);
+    c.fillStyle = back ? RED : look.band === WHITE ? '#e8eeff' : look.cap ?? SKIN;
+    c.beginPath();
+    c.arc(bx, by, 5.4, 0, 7);
+    c.fill();
+  };
+  const holds = k.hold > 0;
+  const g = Math.sqrt(k.big);
+  if (holds && back) {
+    // うしろへ腕を引いて、ねらう。引くほど、玉は手前へ
+    const p = pull ?? { x: 0, y: 0 };
+    const [bx, by, r] = [17 + p.x * 16, mix(-34, -58, up) + p.y * 34, 11 + p.y * 4];
+    head(c, hx, hy, look, t, '', true);
+    arm(-20, sh + 1, -17 - p.x * 5, sh - 15);
+    arm(21 + p.x * 6, sh + 4 + p.y * 9, bx, by + r * 0.7);
+    snowOn(c, k, hip, neck, hx, hy);
+    blob(c, bx, by, r);
+    return;
+  }
+  if (holds) {
+    // 頭の上に、かまえる
+    const by = hy - 21 - 5 * g + Math.sin(t * 9) * 0.8;
+    arm(-19, sh - 2, -24, sh - 14);
+    head(c, hx, hy, look, t, 'shout', back);
+    arm(19, sh - 9, 13, by + 8 * g);
+    blob(c, 11, by, 10.5 * g);
+  } else if (swing >= 0) {
+    arm(-17, sh + 9, -21, sh + 17);
+    head(c, hx, hy, look, t, 'shout', back);
+    if (back) arm(17, sh - 12, 11, sh - 31 + swing * 10);
+    else arm(15, sh + 3, 6, sh + 8 + swing * 12);
+  } else if (k.glad > 0) {
+    // 雪をもらって、ばんざい
+    const q = Math.sin(t * 16) * 3;
+    arm(-17, sh - 8, -21, sh - 26 + q);
+    head(c, hx, hy - Math.abs(q) * 0.6, look, t, 'shout', back);
+    arm(17, sh - 8, 21, sh - 26 - q);
+  } else if (hurt) {
+    head(c, hx, hy, look, t, 'ouch', back);
+    arm(-19, sh - 4, -25, sh - 16);
+    arm(19, sh - 4, 25, sh - 14);
+  } else {
+    // しゃがんで、頭をかかえる
+    head(c, hx, hy, look, t, '', back);
+    arm(-18, sh + 1, mix(-11, -18, up), mix(hy - 5, sh + 18, up));
+    arm(18, sh + 1, mix(11, 18, up), mix(hy - 5, sh + 18, up));
+  }
+  snowOn(c, k, hip, neck, hx, hy);
+}
+/** 体についた雪。当たるほど、丸くなっていく。 */
+function snowOn(c, k, hip, neck, hx, hy) {
+  const p = Math.min(1, k.hits / k.tough);
+  if (!p) return;
+  blob(c, hx - 5, hy - 11, 8 + p * 4);
+  if (p > 0.24) blob(c, hx + 8, hy - 9, 5 + p * 5);
+  if (p > 0.3) blob(c, -7, mix(hip, neck, 0.55), 7 + p * 9);
+  if (p > 0.45) blob(c, 8, mix(hip, neck, 0.2), 6 + p * 10);
+  if (p > 0.6) blob(c, 0, hip + 5, 7 + p * 14);
+  if (p > 0.75) blob(c, hx - 13, hy + 4, 8);
+}
+function snowman(c, k, look, t, back) {
+  c.rotate(Math.sin(t * 2 + k.x) * 0.02);
+  for (const q of [-1, 1]) {
+    limb(c, 5.4, look.coat, q * 13, -30, q * 29, -42);
+    c.fillStyle = back ? RED : SKIN;
+    c.beginPath();
+    c.arc(q * 31, -43, 5, 0, 7);
+    c.fill();
+  }
+  blob(c, 0, -20, 24);
+  blob(c, 0, -53, 18.5);
+  if (!back) {
+    // 雪の中から、顔だけ
+    c.save();
+    c.beginPath();
+    c.ellipse(0, -51, 12, 11, 0, 0, 7);
+    c.clip();
+    head(c, 0, -52, { ...look, cap: null, tail: false, band: 'rgba(0,0,0,0)' }, t, 'out', false);
+    c.restore();
+    c.fillStyle = NAVY;
+    for (const y of [-27, -16]) {
+      c.beginPath();
+      c.arc(0, y, 2.5, 0, 7);
+      c.fill();
+    }
+  }
+  if (look.cap) {
+    c.fillStyle = look.cap;
+    c.beginPath();
+    c.arc(0, -63, 13, Math.PI, 0);
+    c.quadraticCurveTo(0, -58, -13, -63);
     c.fill();
   } else {
     c.strokeStyle = look.band;
-    c.lineWidth = 4.6;
+    c.lineWidth = 5;
     c.beginPath();
-    c.moveTo(14, -58);
-    c.quadraticCurveTo(0, -62, -14, -57);
-    c.quadraticCurveTo(-24, -62, -32, -52);
+    c.moveTo(-16, -61);
+    c.quadraticCurveTo(0, -65, 16, -61);
     c.stroke();
-  }
-  c.fillStyle = NAVY;
-  for (const y of [-26, -16]) {
-    c.beginPath();
-    c.arc(3, y, 2.3, 0, 7);
-    c.fill();
+    ribbon(c, back ? 2 : 15, -62, Math.sin(t * 7) * 2.4, look);
   }
 }
 
@@ -536,4 +572,3 @@ export function word(c, x, y, text, size, color = NAVY, back = WHITE, alpha = 1,
   c.fillText(text, 0, 0);
   c.restore();
 }
-export const topOf = (k) => k.y + (k.out ? TALL * 0.95 : heightOf(k));

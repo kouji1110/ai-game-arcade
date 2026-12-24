@@ -8,22 +8,61 @@ export const RES = 480;
 export const PASS = 70;
 const PAD = 8;
 
-/** たたんだ紙。angle は扇の角度。θ は 0 から angle、右から下まわり */
-export function fold(n) {
+/**
+ * たたんだ紙。angle は扇の角度。θ は 0 から angle、右から下まわり。
+ * off = { d, at } は、折り目の先が、紙のまん中でないとき: まん中から d（紙の半径 = 1）だけ、at の向き（開いた絵の上から時計まわり）。
+ * そのときも扇の座標は半径1に収める（紙の半径は s = 1 / (1 + d)）。
+ */
+export function fold(n, off) {
   const angle = Math.PI / n;
   const ox = n === 1 ? RES + PAD : PAD;
   const w = ox + RES + PAD;
   const h = Math.ceil((n === 2 || n === 1 ? 1 : Math.sin(angle)) * RES) + PAD * 2;
   const p = { n, angle, w, h, ox, oy: PAD, m: new Uint8Array(w * h) };
+  if (off) Object.assign(p, { off, s: 1 / (1 + off.d) });
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (inWedge(p, (x - ox) / RES, (y - PAD) / RES, 4 / RES)) p.m[y * w + x] = 1;
   return p;
 }
 /** 扇の中か。e だけ、折り目の外まで広げて見る（折り目の上で、紙が切れて見えないように） */
 function inWedge(p, x, y, e = 0) {
-  if (x * x + y * y > 1) return false;
+  if (p.off) {
+    const r = outer(p, Math.max(0, Math.min(p.angle, Math.atan2(y, x))));
+    if (x * x + y * y > r * r) return false;
+  } else if (x * x + y * y > 1) return false;
   if (y < -e) return false;
   if (p.n === 1) return true;
   return x * Math.sin(p.angle) - y * Math.cos(p.angle) >= -e;
+}
+/*
+ * 折り目の先がずれた紙。開くと、まわりの 0 〜 2n−1 番めの扇。たたむと同じ所に重なるが、紙のふちまでの遠さは、1枚ずつちがう。
+ * はさみは全部の紙を同じ線で切るので、マスクは「いちばん出ている紙」の形で1つ持てば足りる。
+ */
+/** k 番めの扇の、扇の角度 θ の向きの、ふちまでの遠さ（扇の座標） */
+export function edge(p, k, theta) {
+  if (!p.off) return 1;
+  const phi = k % 2 ? (k + 1) * p.angle - theta : k * p.angle + theta;
+  const a = phi - p.off.at;
+  return p.s * (Math.sqrt(1 - (p.off.d * Math.sin(a)) ** 2) - p.off.d * Math.cos(a));
+}
+/** いちばん出ている紙のふち */
+export function outer(p, theta) {
+  let r = 0;
+  for (let k = 0; k < 2 * p.n; k++) r = Math.max(r, edge(p, k, theta));
+  return r;
+}
+/** 開いた絵（紙の半径 = 1、まん中が原点）の上の、折り目の先 */
+export const apex = (p) => (p.off ? [p.off.d * Math.sin(p.off.at), -p.off.d * Math.cos(p.off.at)] : [0, 0]);
+/** 開いた紙の上の1点が、たたんだ紙のどこか: 扇の座標と、裏返っているか */
+export function folded(p, u, v, turn = 0) {
+  const [ax, ay] = apex(p);
+  const [x, y] = [u - ax, v - ay];
+  const two = p.angle * 2;
+  // 上が θ=0
+  let q = (Math.atan2(y, x) + Math.PI / 2 - turn) % two;
+  if (q < 0) q += two;
+  const back = q > p.angle;
+  if (back) q = two - q;
+  return { r: Math.hypot(x, y) * (p.s ?? 1), q, back };
 }
 export const copy = (p) => ({ ...p, m: p.m.slice() });
 /** (r, t): まん中からの遠さと、扇のどのへんか（0 と 1 が折り目） */
@@ -203,6 +242,32 @@ export function partAt(p, label, parts, x, y) {
   return null;
 }
 
+/** 開いた紙が、いくつに分かれているか（粗い目で、本当に開いて数える） */
+function islands(p) {
+  const N = 240;
+  const m = new Uint8Array(N * N);
+  for (let j = 0; j < N; j++)
+    for (let i = 0; i < N; i++) {
+      const [u, v] = [((i + 0.5) / N) * 2 - 1, ((j + 0.5) / N) * 2 - 1];
+      if (u * u + v * v > 1) continue;
+      const { r, q } = folded(p, u, v);
+      m[j * N + i] = hasPaper(p, r * Math.cos(q), r * Math.sin(q)) ? 1 : 0;
+    }
+  let count = 0;
+  for (let i = 0; i < m.length; i++) {
+    if (!m[i]) continue;
+    let size = 0;
+    const st = [i];
+    m[i] = 0;
+    while (st.length) {
+      const q = st.pop();
+      size++;
+      for (const o of [q - 1, q + 1, q - N, q + N]) if (m[o]) (m[o] = 0), st.push(o);
+    }
+    if (size > 30) count++;
+  }
+  return count;
+}
 /** 開くと1まいか。折り目に紙が残っていないと、となりとつながらない */
 export function hold(p) {
   let a = 0;
@@ -214,6 +279,11 @@ export function hold(p) {
   }
   const need = RES * 0.02;
   const [l, z] = [a >= need, b >= need];
+  // 先がずれた紙は、折り目が両方残っていても、出ている紙だけでつながっていると、開いたとき離れる
+  if (p.off && l && z) {
+    const pieces = islands(p);
+    return { whole: pieces === 1, l, z, pieces };
+  }
   // n が 1 のときは、折り目は1本
   if (p.n === 1) return { whole: l || z, l, z, pieces: l || z ? 1 : 2 };
   return { whole: l && z, l, z, pieces: l && z ? 1 : l || z ? p.n : p.n * 2 };
@@ -280,7 +350,9 @@ function windows(p) {
   const seen = new Uint8Array(w * h);
   const off = (i) => {
     const [x, y] = [((i % w) * Q + Q / 2 - p.ox) / RES, (Math.floor(i / w) * Q + Q / 2 - p.oy) / RES];
-    return !inWedge(p, x, y) ? 1 : x * x + y * y > 0.94 ? 2 : 0;
+    if (!inWedge(p, x, y)) return 1;
+    const rim = p.off ? outer(p, Math.max(0, Math.min(p.angle, Math.atan2(y, x)))) : 1;
+    return x * x + y * y > 0.94 * rim * rim ? 2 : 0;
   };
   let count = 0;
   for (let i = 0; i < m.length; i++) {
@@ -304,9 +376,10 @@ function windows(p) {
 export function compare(want, got) {
   const a = small(want);
   let total = 0;
-  for (const v of small(fold(want.n)).m) total += v;
+  for (const v of small(fold(want.n, want.off)).m) total += v;
   const straight = match(a, small(got), total);
-  const turned = match(a, small(got, true), total);
+  // 先がずれた紙は、左右を逆に切ると別の紋になる
+  const turned = want.off ? -1 : match(a, small(got, true), total);
   // 窓の数がちがえば、形がどれだけ近くても、まだできあがりではない
   const gap = windows(got) - windows(want);
   const cap = gap ? PASS - 1 : 100;
@@ -331,7 +404,7 @@ export function lineOf(n, spec) {
 }
 /** お手本のとおりに切った紙。cuts の1つ = { line, keep: 残すほうの1点 } */
 export function made(d) {
-  const p = fold(d.n);
+  const p = fold(d.n, d.off);
   for (const c of d.cuts) {
     const { label, parts } = cut(p, lineOf(d.n, c.line));
     const [x, y] = polar(d.n, ...c.keep);
@@ -341,7 +414,7 @@ export function made(d) {
   return p;
 }
 const c = (keep, ...line) => ({ keep, line });
-/** 12の紋。to は、どこに貼るものか */
+/** まん中で折る紋。to は、どこに貼るものか */
 export const CRESTS = [
   { id: 'hoshi', name: '星', n: 5, to: '観覧車の てっぺんに', cuts: [c([0.2, 0.5], [0.4, 1.12], [1.06, -0.05])] },
   { id: 'ume', name: '梅', n: 5, to: '梅干し屋の のれんに', cuts: [c([0.2, 0.5], [0.53, 1.12], [0.56, 1], ['q', 0.82, 1.12, 0.92, 0.62], ['q', 0.98, 0.33, 0.955, 0], [0.96, -0.12])] },
@@ -355,6 +428,18 @@ export const CRESTS = [
   { id: 'kagome', name: 'かごの目', n: 6, to: 'かご屋の 軒さきに', cuts: [c([0.2, 0.5], [0.56, 1.1], [0.99, -0.03]), c([0.2, 0.5], [0.78, -0.1], [0.78, 0], [0.52, 0.72], [0.52, 0], [0.52, -0.1]), c([0.5, 0.9], [0.39, 1.15], [0.36, 0.5], [0.39, -0.15])] },
   { id: 'hanabi', name: '花火', n: 8, to: '花火師の はっぴに', cuts: [c([0.2, 0.5], [0.66, 1.2], [0.68, 1], [0.99, -0.04]), c([0.2, 0.2], [0.58, 1.1], [0.58, 1], [0.5, 0.3], [0.24, 1], [0.22, 1.2]), c([0.2, 0.5], [0.86, -0.15], [0.84, 0], ['q', 0.74, 0.55, 0.62, 0], [0.6, -0.15]), c([0.3, 0.2], [0.11, -0.3], [0.11, 1.3])] },
   { id: 'bucho', name: 'カメの部長', n: 1, to: '部長の 名刺に', cuts: [c([0.2, 0.5], [0.96, -0.015], [0.96, 0], ['q', 1.0, 0.07, 0.78, 0.075], ['q', 0.68, 0.08, 0.63, 0.11], [0.68, 0.19], ['q', 1.0, 0.17, 0.96, 0.27], ['q', 0.88, 0.34, 0.68, 0.32], ['q', 0.75, 0.5, 0.67, 0.67], ['q', 0.92, 0.7, 0.9, 0.8], ['q', 0.8, 0.86, 0.65, 0.81], ['q', 0.62, 0.9, 0.65, 0.955], [0.87, 1], [0.91, 1.01])] },
+  { id: 'suzu', name: '鈴', n: 1, to: 'ねこの 首輪に', cuts: [c([0.2, 0.5], [0.96, -0.01], [0.96, 0], ['q', 0.983, 0.07, 0.769, 0.09], ['q', 0.674, 0.1, 0.589, 0.08], ['q', 0.866, 0.33, 0.753, 0.56], ['q', 1.135, 0.77, 0.86, 1], [0.861, -0.99]), c([0.2, 0.5], [0.831, -0.01], [0.83, 0], ['q', 0.834, 0.03, 0.75, 0.04], ['q', 0.665, 0.04, 0.66, 0], [0.661, -0.01]), c([0.2, 0.5], [0.361, -0.97], [0.36, 1], [0.469, 0.78], ['q', 0.434, 0.71, 0.524, 0.69], ['q', 0.647, 0.68, 0.688, 0.73], ['q', 0.745, 0.78, 0.646, 0.81], ['q', 0.602, 0.82, 0.558, 0.82], [0.47, 1], [0.471, -0.98])] },
+  { id: 'kikko', name: '亀甲', n: 6, to: '酒屋の 前かけに', cuts: [c([0.3, 0.5], [0.872, -0.13], [0.87, 0], [1.005, 1], [1.036, 1.1]), c([0.3, 0.5], [0.765, -0.1], [0.764, 0], [0.772, 0.29], [0.607, 0.76], [0.375, 0.61], [0.356, 0], [0.359, -0.21]), c([0.4, 0.5], [0.22, -0.3], [0.22, 0], [0.254, 1], [0.254, 1.3])] },
+  { id: 'haguruma', name: '歯車', n: 5, to: '時計屋の 戸に', cuts: [c([0.2, 0.5], [1.06, 0.22], [1, 0.25], [0.8, 0.31], [0.8, 0.69], [1, 0.75], [1.06, 0.78]), c([0.2, 0.5], [0.65, 1.12], [0.65, 1], ['q', 0.66, 0.56, 0.49, 0.52], ['q', 0.32, 0.45, 0.33, 1], [0.33, 1.12]), c([0.5, 0.5], [0.15, -0.3], [0.15, 1.3])] },
+];
+
+/**
+ * 16の紋。最後の1つは、折り目の先が紙のまん中でない。
+ * 切り紙の型紙（/tools/katagami/）は、まん中で折る CRESTS だけを刷る。
+ */
+export const STAGES = [
+  ...CRESTS,
+  { id: 'ichiban', name: '一番星', n: 5, to: '天文台の 丸窓に', off: { d: 0.42, at: 0.62 }, cuts: [c([0.7, 0.5], [0.13, 1.14], [0.34, -0.07]), c([0.7, 0.5], [0.37, 1.12], [0.365, 1], ['q', 0.365, 0.74, 0.305, 0.74], ['q', 0.245, 0.72, 0.243, 1], [0.24, 1.12])] },
 ];
 
 /* ---- 今日の紋 ---- */
@@ -439,11 +524,12 @@ export function dailyCrest(ymd) {
 }
 export const praise = (s) => (s >= 95 ? '瓜二つ' : s >= 85 ? 'みごと' : s >= PASS ? 'できあがり' : s >= 40 ? '惜しい' : 'べつの紋');
 /** 覚えておく形: 線の点を千分の1で、ひとつながりの数に。残したほうの1点もいっしょに */
-export const pack = (n, cuts) => ({ n, c: cuts.map((q) => ({ l: q.line.flat().map((v) => Math.round(v * 1000)), k: q.keep.map((v) => Math.round(v * 1000)) })) });
+export const pack = (n, cuts, off) => ({ n, ...(off ? { o: [off.d, off.at] } : {}), c: cuts.map((q) => ({ l: q.line.flat().map((v) => Math.round(v * 1000)), k: q.keep.map((v) => Math.round(v * 1000)) })) });
 export function unpack(d) {
   try {
     if (![1, 2, 3, 4, 5, 6, 8].includes(d.n) || !Array.isArray(d.c) || d.c.length > 40) return null;
-    const p = fold(d.n);
+    if (d.o && !(Array.isArray(d.o) && d.o.every(Number.isFinite) && d.o[0] >= 0 && d.o[0] <= 0.6)) return null;
+    const p = fold(d.n, d.o && { d: d.o[0], at: d.o[1] });
     for (const q of d.c) {
       if (!Array.isArray(q.l) || q.l.length > 4000 || !q.l.every(Number.isFinite) || !q.k.every(Number.isFinite)) return null;
       const line = [];

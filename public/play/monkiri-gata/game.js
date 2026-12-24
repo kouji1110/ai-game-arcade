@@ -1,5 +1,5 @@
-import { CRESTS, PASS, compare, copy, cut, dailyCrest, falls, fold, hasPaper, hold, keepOnly, lineOf, made, pack, partAt, praise, reach, stays, tidy, unpack } from './logic.js';
-import { INK, RED, opened, rim, wedge } from './draw.js';
+import { PASS, STAGES, apex, compare, copy, cut, dailyCrest, falls, fold, hasPaper, hold, keepOnly, lineOf, made, pack, partAt, praise, reach, stays, tidy, unpack } from './logic.js';
+import { INK, RED, opened, rim, stack, wedge } from './draw.js';
 import { hush, sfx, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -30,17 +30,17 @@ const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' })
 const save = (() => {
   const d = read(`${SLUG}:book`) ?? {};
   const best = {};
-  for (const q of CRESTS) if (d.best?.[q.id]?.s) best[q.id] = { s: num(d.best[q.id].s), p: d.best[q.id].p, t: d.best[q.id].t === true };
+  for (const q of STAGES) if (d.best?.[q.id]?.s) best[q.id] = { s: num(d.best[q.id].s), p: d.best[q.id].p, t: d.best[q.id].t === true };
   return { best, told: d.told === true, day: d.day?.date ? { date: String(d.day.date), s: num(d.day.s), sheets: Math.max(0, Math.floor(d.day.sheets) || 0) } : null, free: Array.isArray(d.free) ? d.free.slice(-12) : [] };
 })();
 sound.on = read(`${SLUG}:muted`) !== true;
-const cleared = (i) => (save.best[CRESTS[i].id]?.s ?? 0) >= PASS;
-const isOpen = (i) => i === 0 || cleared(i - 1) || !!save.best[CRESTS[i].id];
-const done = () => CRESTS.filter((_, i) => cleared(i)).length;
+const cleared = (i) => (save.best[STAGES[i].id]?.s ?? 0) >= PASS;
+const isOpen = (i) => i === 0 || cleared(i - 1) || !!save.best[STAGES[i].id];
+const done = () => STAGES.filter((_, i) => cleared(i)).length;
 function keep() {
   write(`${SLUG}:book`, save);
-  const all = CRESTS.map((q) => save.best[q.id]?.s ?? 0);
-  if (done()) write(`arcade:record:${SLUG}`, { label: `紋帳 ${done()}／${CRESTS.length}・いちばん似た紋 ${Math.max(...all)}%`, updatedAt: Date.now() });
+  const all = STAGES.map((q) => save.best[q.id]?.s ?? 0);
+  if (done()) write(`arcade:record:${SLUG}`, { label: `紋帳 ${done()}／${STAGES.length}・いちばん似た紋 ${Math.max(...all)}%`, updatedAt: Date.now() });
 }
 
 /* ---- いま ---- */
@@ -98,7 +98,7 @@ addEventListener('resize', fit);
 /** お手本の黄色い所と、手もとの紙を、同じ色に */
 const tinted = () => !!want && $('crease').getAttribute('aria-pressed') === 'true';
 function repaint() {
-  paperArt = wedge(p, Math.round(view.R * Math.min(px, 2)), tinted() ? '#fff0a3' : undefined);
+  paperArt = stack(p, Math.round(view.R * Math.min(px, 2)), tinted() ? '#fff0a3' : undefined);
   if (parts) partArt();
   dirty = true;
 }
@@ -126,26 +126,27 @@ const tell = (text) => {
 
 function start(m) {
   mode = m;
-  spec = m.kind === 'stage' ? CRESTS[m.i] : m.kind === 'daily' ? dailyCrest(today()) : null;
+  spec = m.kind === 'stage' ? STAGES[m.i] : m.kind === 'daily' ? dailyCrest(today()) : null;
   want = spec ? made(spec) : null;
+  // 先がずれた紙は、お手本の上に、どこを切るのかを黄色で見せて始める
   sheets = 0;
   if (m.kind === 'daily' && save.day?.date !== today()) save.day = { date: today(), s: 0, sheets: 0 };
   $('sheet').hidden = true;
   app.dataset.screen = 'play';
   play.dataset.kind = m.kind;
-  $('who').textContent = m.kind === 'stage' ? `${m.i + 1}／${CRESTS.length}` : m.kind === 'daily' ? `今日の紋 ${Number(today().slice(5, 7))}/${Number(today().slice(8))}` : '好きに切る';
+  $('who').textContent = m.kind === 'stage' ? `${m.i + 1}／${STAGES.length}` : m.kind === 'daily' ? `今日の紋 ${Number(today().slice(5, 7))}/${Number(today().slice(8))}` : '好きに切る';
   if (spec) {
     $('wantName').textContent = m.kind === 'daily' ? 'お手本' : spec.name;
     $('wantTo').textContent = spec.to;
   }
-  $('crease').setAttribute('aria-pressed', String(m.kind === 'stage' && m.i < 4));
+  $('crease').setAttribute('aria-pressed', String(m.kind === 'stage' && (m.i < 4 || !!spec.off)));
   hint = m.kind === 'stage' && m.i === 0 && !save.told ? 0 : 9;
   sfx.wake();
   sheet();
 }
 /** 新しい紙 */
 function sheet() {
-  p = fold(spec?.n ?? mode.n);
+  p = fold(spec?.n ?? mode.n, spec?.off);
   cuts = [];
   past = [];
   parts = snip = open = drag = cursor = null;
@@ -154,7 +155,7 @@ function sheet() {
   setPhase('cut');
   sample();
   fit();
-  tell(hint < 9 ? '' : mode.kind === 'free' ? '紙に線をかくと、切れます' : mode.kind === 'stage' && mode.i === 1 ? '「わ」は折り目。開くと、つながる所' : '');
+  tell(hint < 9 ? '' : p.off ? '折り目の先が、まん中でない' : mode.kind === 'free' ? '紙に線をかくと、切れます' : mode.kind === 'stage' && mode.i === 1 ? '「わ」は折り目。開くと、つながる所' : '');
   if (hint < 9) teach();
 }
 function sample() {
@@ -163,20 +164,32 @@ function sample() {
   const g = s.getContext('2d');
   g.clearRect(0, 0, 480, 480);
   const on = $('crease').getAttribute('aria-pressed') === 'true';
+  // 折り目の先。ふつうは紙のまん中
+  const [x, y] = apex(want).map((v) => 240 + v * 239);
+  const fan = () => {
+    g.beginPath();
+    g.moveTo(x, y);
+    g.arc(x, y, want.off ? 480 : 239, -Math.PI / 2, -Math.PI / 2 + want.angle);
+  };
+  const paper = () => {
+    if (!want.off) return;
+    g.beginPath();
+    g.arc(240, 240, 239, 0, 7);
+    g.clip();
+  };
   if (on) {
     // 切るのは、この扇1つぶん
-    g.beginPath();
-    g.moveTo(240, 240);
-    g.arc(240, 240, 239, -Math.PI / 2, -Math.PI / 2 + want.angle);
+    g.save();
+    paper();
+    fan();
     g.fillStyle = 'rgba(255,217,26,.38)';
     g.fill();
+    g.restore();
   }
-  g.drawImage(opened(want, 480, { crease: on ? 0.1 : 0 }), 0, 0);
+  g.drawImage(opened(want, 480, { crease: on || want.off ? 0.1 : 0 }), 0, 0);
   if (on) {
     g.save();
-    g.beginPath();
-    g.moveTo(240, 240);
-    g.arc(240, 240, 239, -Math.PI / 2, -Math.PI / 2 + want.angle);
+    fan();
     g.clip();
     g.drawImage(opened(want, 480, { crease: 0, color: '#ffe46a' }), 0, 0);
     g.restore();
@@ -313,7 +326,7 @@ function partArt() {
   parts.art = new Map();
   for (const q of parts.list) {
     const one = keepOnly(copy(p), parts.label, q.id);
-    parts.art.set(q.id, wedge(one, Math.round(view.R * Math.min(px, 2)), tinted() ? '#fff0a3' : undefined));
+    parts.art.set(q.id, stack(one, Math.round(view.R * Math.min(px, 2)), tinted() ? '#fff0a3' : undefined));
   }
 }
 function drop(q) {
@@ -359,10 +372,11 @@ $('openIt').onclick = () => {
   if (!open.whole) open.score = 0;
   finalArt();
   falling = [];
-  if (tinted()) paperArt = wedge(p, Math.round(view.R * Math.min(px, 2)));
+  if (tinted()) paperArt = stack(p, Math.round(view.R * Math.min(px, 2)));
   setPhase('open');
 };
 function finalArt() {
+  open.layers = new Map();
   const S = Math.round(view.Ro * 2 * Math.min(px, 2));
   open.art = opened(p, S, { turn: open.turn });
   open.rim = want ? rim(want, S, INK) : null;
@@ -374,7 +388,7 @@ function finish() {
   setPhase('done');
   sheets++;
   const s = open.score;
-  const mine = pack(p.n, cuts);
+  const mine = pack(p.n, cuts, p.off);
   if (mode.kind === 'stage' && s) {
     const was = save.best[spec.id];
     if (!was || s > was.s) save.best[spec.id] = { s, p: mine, t: open.turned };
@@ -391,13 +405,13 @@ function finish() {
   }
   keep();
   if (open.whole) sfx.end(mode.kind === 'free' ? 90 : s);
-  const apart = open.whole ? '' : `折り目を ぜんぶ 切ったので、${open.pieces}枚に 分かれました`;
+  const apart = open.whole ? '' : `${open.l && open.z ? '細い所が なくなって' : '折り目を ぜんぶ 切ったので'}、${open.pieces}枚に 分かれました`;
   $('endLine').innerHTML = mode.kind === 'free' ? (open.whole ? 'できあがり' : 'ばらばら') : open.whole ? `${praise(s)}<small>${s}%</small>` : 'ばらばら';
   const few = spec && open.whole && s >= PASS && cuts.length <= spec.cuts.length;
   $('endMore').textContent = apart || (mode.kind === 'free' ? `${cuts.length}回 切りました` : s >= PASS ? (mode.kind === 'daily' ? `${save.day.sheets}枚めの紙・${cuts.length}回 切りました` : few ? `${cuts.length}回で 切れました` : `${cuts.length}回 切りました。${spec.cuts.length}回でも できます`) : s >= 40 && open.gap ? (open.gap < 0 ? '穴が、お手本より 少ない' : '穴が、お手本より 多い') : '細い線が、お手本の形。70%で できあがり');
   const next = mode.kind === 'stage' && s >= PASS;
-  const last = next && mode.i === CRESTS.length - 1;
-  $('on').textContent = next ? (last ? '紋帳を見る' : `つぎは ${CRESTS[mode.i + 1].name}`) : mode.kind === 'daily' && s >= PASS ? 'はじめの画面へ' : 'もう1枚';
+  const last = next && mode.i === STAGES.length - 1;
+  $('on').textContent = next ? (last ? '紋帳を見る' : `つぎは ${STAGES[mode.i + 1].name}`) : mode.kind === 'daily' && s >= PASS ? 'はじめの画面へ' : 'もう1枚';
   $('on').onclick = () => (last ? (title(), book()) : next ? start({ kind: 'stage', i: mode.i + 1 }) : mode.kind === 'daily' && s >= PASS ? title() : again());
   $('again').hidden = !(next || (mode.kind === 'daily' && s >= PASS) || mode.kind === 'free');
   $('again').textContent = mode.kind === 'free' ? 'たたみ方を かえる' : 'もう1枚';
@@ -672,15 +686,17 @@ function paintOpen() {
   const all = spread();
   const end = all + HALF;
   const go = ease(open.t / (0.25 + Math.max(all, 0.3)));
-  const R = v.R + (v.Ro - v.R) * go;
+  // 扇の半径1が、画面で何画素か。先がずれた紙は、紙の半径が s
+  const R = v.R + (v.Ro / (p.s ?? 1) - v.R) * go;
+  const [ax, ay] = apex(p).map((a) => a * v.Ro);
   const base = -Math.PI / 2 - open.turn;
   const rot = v.rot + (base - v.rot) * go;
-  const [x, y] = [v.x + (v.xo - v.x) * go, v.y + (v.yo - v.y) * go];
+  const [x, y] = [v.x + (v.xo + ax - v.x) * go, v.y + (v.yo + ay - v.y) * go];
   c.save();
   if (t < end) {
     c.translate(x, y);
     c.rotate(rot);
-    const one = (k, s = 1) => {
+    const one = (k, s = 1, layer = k) => {
       // s は、となりの扇から起きあがるところ（-1 → 1）
       c.save();
       c.rotate(k * p.angle);
@@ -689,28 +705,32 @@ function paintOpen() {
         c.rotate(p.angle);
         c.scale(1, -1);
       }
-      if (k % 2 ? s > 0 : s < 0) put(shadeLight(), R);
-      else put(paperArt, R);
+      const back = k % 2 ? s > 0 : s < 0;
+      if (p.off) put(layerArt(layer % (2 * p.n), back), R);
+      else put(back ? shadeLight() : paperArt, R);
       c.restore();
     };
     shadow(true);
     const step = Math.min(n - 1, Math.floor(Math.max(0, t) / PLEAT));
     const f = ease((Math.max(0, t) - step * PLEAT) / PLEAT);
     const upto = t >= all ? n - 1 : step;
+    // まだ開いていない紙は、下に重なったまま
+    if (p.off && t < all) put(paperArt, R);
     for (let k = 0; k <= upto; k++) one(k);
     shadow(false);
     if (t < all) one(upto + 1, -Math.cos(f * Math.PI) || 0.001);
     else {
       const s = Math.cos(ease((t - all) / HALF) * Math.PI);
       c.scale(1, s || 0.001);
-      for (let k = 0; k < n; k++) one(k);
+      for (let k = 0; k < n; k++) one(k, 1, 2 * n - 1 - k);
     }
     c.restore();
     return;
   }
   shadow(true, 12);
   const S = v.Ro * 2;
-  if (open.whole) c.drawImage(open.art, v.xo - v.Ro, v.yo - v.Ro, S, S);
+  // 先がずれた紙で折り目が両方あるのに分かれたときは、開いた絵が、もう分かれている
+  if (open.whole || (p.off && open.l && open.z)) c.drawImage(open.art, v.xo - v.Ro, v.yo - v.Ro, S, S);
   else {
     // つながっていない所で、はらりと離れる
     const away = ease((t - end) / 0.5);
@@ -724,13 +744,15 @@ function paintOpen() {
       c.save();
       c.translate(v.xo + Math.cos(h) * v.Ro * 0.12 * away, v.yo + Math.sin(h) * v.Ro * 0.12 * away + j * 20 * away);
       c.rotate(j * 0.5 * away);
+      c.translate(ax, ay);
       c.beginPath();
       if (n === 1) c.rect(k ? -v.Ro * 1.1 : 0, -v.Ro * 1.1, v.Ro * 1.1, v.Ro * 2.2);
       else {
         c.moveTo(0, 0);
-        c.arc(0, 0, v.Ro * 1.05, a, a + wide1);
+        c.arc(0, 0, v.Ro * (p.off ? 2 : 1.05), a, a + wide1);
       }
       c.clip();
+      c.translate(-ax, -ay);
       shadow(false);
       c.drawImage(open.art, -v.Ro, -v.Ro, S, S);
       c.restore();
@@ -742,6 +764,12 @@ function paintOpen() {
     c.drawImage(open.rim, v.xo - v.Ro, v.yo - v.Ro, S, S);
   }
   c.restore();
+}
+/** 先がずれた紙の、k 番めの1枚。ふちの長さが1枚ずつちがう */
+function layerArt(k, back) {
+  const key = `${k}${back}`;
+  if (!open.layers.has(key)) open.layers.set(key, wedge(p, paperArt.R, back ? '#eddcd5' : undefined, k));
+  return open.layers.get(key);
 }
 let light = null;
 /** 裏がわに回った紙 */
@@ -809,14 +837,14 @@ function card(html) {
 }
 const small = (paper, turn = 0) => opened(paper, 200, { turn, crease: 0.05 });
 function book() {
-  card(`<h2 id="cardTitle">紋帳</h2><div class="crests">${CRESTS.map((q, i) => `<button data-i="${i}"${isOpen(i) ? '' : ' disabled'}><i></i>${q.name}<small>${save.best[q.id] ? `${save.best[q.id].s}%` : isOpen(i) ? 'まだ' : '—'}</small></button>`).join('')}</div><button class="btn" data-close>とじる</button>`);
+  card(`<h2 id="cardTitle">紋帳</h2><div class="crests">${STAGES.map((q, i) => `<button data-i="${i}"${isOpen(i) ? '' : ' disabled'}><i></i>${q.name}<small>${save.best[q.id] ? `${save.best[q.id].s}%` : isOpen(i) ? 'まだ' : '—'}</small></button>`).join('')}</div><button class="btn" data-close>とじる</button>`);
   const all = [...$('card').querySelectorAll('[data-i]')];
   all.forEach((b) => (b.onclick = () => start({ kind: 'stage', i: Number(b.dataset.i) })));
   let i = 0;
   // 1こまに1つずつ
   const next = () => {
     if ($('sheet').hidden || i >= all.length || !all[i].isConnected) return;
-    const b = save.best[CRESTS[i].id];
+    const b = save.best[STAGES[i].id];
     const q = b?.p && unpack(b.p);
     if (q) all[i].querySelector('i').replaceWith(small(q, b.t ? q.angle : 0));
     i++;
@@ -838,8 +866,8 @@ $('goBook').onclick = book;
 $('goHelp').onclick = () =>
   card('<h2 id="cardTitle">遊び方</h2><ul><li>たたんだ紙に 線をかくと、はさみが その線を 切ります。はしから はしまで 切ると、2つに 分かれます。</li><li>いらないほうを 押すと、落ちます。小さな くずは、ひとりでに 落ちます。</li><li>「わ」は、紙が 折れて つながっている所。両がわの「わ」を ぜんぶ 切りおとすと、開いたとき ばらばらに なります。</li><li>「開く」を 押すと、お手本と くらべます。70%で できあがり。紙は 何枚でも 使えます。</li><li>キーボードは、矢印で 動かして、スペースで 点、Enterで 切る。Zで もどす、Oで 開く。</li></ul><button class="btn" data-close>とじる</button>');
 const nextOne = () => {
-  const i = CRESTS.findIndex((_, k) => !cleared(k));
-  return i < 0 ? CRESTS.length - 1 : i;
+  const i = STAGES.findIndex((_, k) => !cleared(k));
+  return i < 0 ? STAGES.length - 1 : i;
 };
 $('go').onclick = () => start({ kind: 'stage', i: nextOne() });
 $('goDaily').onclick = () => start({ kind: 'daily' });
@@ -848,7 +876,7 @@ function title() {
   p = null;
   FirstHand.hide();
   $('sheet').hidden = $('end').hidden = true;
-  $('goNote').textContent = done() ? `${nextOne() + 1}. ${CRESTS[nextOne()].name}` : '';
+  $('goNote').textContent = done() ? `${nextOne() + 1}. ${STAGES[nextOne()].name}` : '';
   $('dayNote').textContent = save.day?.date === today() && save.day.s ? `${save.day.s}%` : `${dailyCrest(today()).cuts.length}回で切れる`;
 }
 $('home').onclick = title;

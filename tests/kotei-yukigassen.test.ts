@@ -2,11 +2,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { BALL, DT, FULL, GAMES, LOW, N, TALL, VMAX, W, advice, canThrow, covered, depth, foresee, gameOf, grab, handOf, heap, leading, open as openMatch, plan, putBack, rng, scoop, slump, snowNear, step, sum, toss, total, trace } from '../public/play/kotei-yukigassen/logic.js';
+import { BALL, DT, FULL, GAMES, LOW, N, RISE, SAFE, TALL, VMAX, advice, canThrow, cover, covered, depth, foresee, gameOf, grab, heap, heightOf, leading, open as openMatch, plan, putBack, rng, scoop, slump, snowNear, spill, step, sum, toss, total, trace } from '../public/play/kotei-yukigassen/logic.js';
 
 interface Kid {
   x: number;
-  y: number;
+  z: number;
+  snow: Float64Array;
   face: number;
   up: number;
   stand: boolean;
@@ -18,7 +19,6 @@ interface Kid {
   dizzy?: number;
 }
 interface Match {
-  snow: Float64Array;
   me: Kid;
   foes: Kid[];
   balls: { x: number; y: number; by: Kid }[];
@@ -34,9 +34,9 @@ interface Match {
   gift: number;
   events: { k: string; gift?: boolean }[];
 }
-type Shot = { dx: number; dy: number; v: number } | null;
+type Shot = { yaw: number; rise: number; v: number } | null;
 const open = openMatch as unknown as (g: unknown, seed: number) => Match;
-const aimAt = plan as unknown as (w: Match, k: Kid, to: Kid, high?: boolean) => Shot;
+const aimAt = plan as unknown as (w: Match, k: Kid, to: Kid, high?: boolean, slopes?: number[]) => Shot;
 /** Nobody throws but us. */
 function calm(i: number, seed = 1) {
   const w = open(gameOf(i), seed);
@@ -48,7 +48,7 @@ const run = (w: Match, sec: number) => {
 };
 
 /** Somebody who stands up, aims for a while, and lets go with a certain error. `patient`: waits until the other side stands up. */
-function play(i: number, seed: number, o: { aim: number; wait: number; miss: number; guess: number; patient?: boolean } | null) {
+function play(i: number, seed: number, o: { aim: number; wait: number; miss: number; guess: number; patient?: boolean; always?: boolean } | null) {
   const w = open(gameOf(i), seed);
   const r = rng(seed * 7 + 1);
   let t = 0.8;
@@ -64,21 +64,22 @@ function play(i: number, seed: number, o: { aim: number; wait: number; miss: num
         if (aim <= 0) {
           const alive = w.foes.filter((k) => !k.out);
           const to = alive.find((k) => k.up > 0.5) ?? alive[Math.floor(r() * alive.length)];
-          const p = to && aimAt(w, w.me, to);
-          if (p) toss(w, w.me, p.dx, p.dy * (1 + (r() + r() - 1) * o.miss), Math.min(VMAX, p.v * (1 + (r() + r() - 1) * o.miss * 0.8) * (1 + off)));
+          const p = to && aimAt(w, w.me, to, false, [RISE]);
+          if (p) toss(w, w.me, p.yaw + (r() + r() - 1) * o.miss * 0.6, RISE, Math.min(VMAX, p.v * (1 + (r() + r() - 1) * o.miss * 0.6) * (1 + off)));
           off *= 0.55;
           w.me.stand = false;
           t = o.wait * (0.7 + r() * 0.6);
         }
       } else if (t <= 0 && canThrow(w, w.me) && (!o.patient || w.foes.some((k) => !k.out && k.stand) || r() < 0.004)) aim = o.aim;
     }
+    if (o?.always) w.me.stand = true;
     step(w);
     w.events.length = 0;
     worst = Math.max(worst, Math.abs(total(w) - w.all));
   }
   return { w, worst };
 }
-const good = { aim: 0.6, wait: 0.8, miss: 0.07, guess: 0.12, patient: true };
+const good = { aim: 0.6, wait: 0.8, miss: 0.07, guess: 0.1, patient: true };
 const plain = { aim: 0.9, wait: 1.3, miss: 0.16, guess: 0.25 };
 const wins = (i: number, o: Parameters<typeof play>[2]) => Array.from({ length: 12 }, (_, s) => play(i, s + 1, o)).filter((q) => q.w.won).length;
 
@@ -86,17 +87,30 @@ describe('the snow', () => {
   it('is only moved: heaped, taken, and sliding down where it is steep', () => {
     const snow = new Float64Array(N).fill(6);
     const all = sum(snow);
-    heap(snow, 100, 500, 5);
+    heap(snow, 0, 500, 5);
     expect(sum(snow)).toBeCloseTo(all + 500, 6);
-    const top = depth(snow, 100);
+    const top = depth(snow, 0);
     for (let i = 0; i < 300; i++) slump(snow, 0.8);
-    expect(depth(snow, 100)).toBeLessThan(top);
+    expect(depth(snow, 0)).toBeLessThan(top);
     expect(sum(snow)).toBeCloseTo(all + 500, 6);
-    const got = scoop(snow, 80, 120, 100);
+    const got = scoop(snow, -20, 20, 100);
     expect(got).toBeCloseTo(100, 1);
-    expect(sum(snow)).toBeCloseTo(all + 500 - got, 6);
-    expect(scoop(snow, 80, 120, 1e6)).toBeLessThan(700);
+    expect(sum(snow)).toBeCloseTo(all + 400, 1);
+    const before = sum(snow);
+    expect(before - spill(snow)).toBeCloseTo(sum(snow), 6);
     expect(Math.min(...snow)).toBeGreaterThanOrEqual(0);
+  });
+
+  it('cannot be heaped up without end', () => {
+    const snow = new Float64Array(N);
+    for (let i = 0; i < 400; i++) {
+      heap(snow, 0, BALL, 8);
+      for (let n = 0; n < 30; n++) {
+        slump(snow, 0.8);
+        spill(snow);
+      }
+    }
+    expect(Math.max(...snow)).toBeLessThan(75);
   });
 
   it('is the same amount from the first ball to the last, in every match', () => {
@@ -107,9 +121,9 @@ describe('the snow', () => {
 describe('a throw', () => {
   it('comes out of the wall of the one who throws, and goes back when nothing is thrown', () => {
     const w = calm(0);
-    const before = snowNear(w, w.me);
+    const before = snowNear(w.me);
     expect(grab(w, w.me)).toBe(true);
-    expect(snowNear(w, w.me)).toBeCloseTo(before - BALL, 0);
+    expect(snowNear(w.me)).toBeCloseTo(before - BALL, 0);
     putBack(w, w.me);
     expect(w.me.hold).toBe(0);
     expect(total(w)).toBeCloseTo(w.all, 6);
@@ -118,26 +132,30 @@ describe('a throw', () => {
   it('that misses makes the wall of the other side higher', () => {
     const w = calm(0);
     const foe = w.foes[0]!;
-    const h = handOf(w.me);
-    const before = snowNear(w, foe);
-    // straight into the front of the wall
-    const s = 0.5;
-    const d = foe.x - 32 - h.x;
-    const v = Math.sqrt((270 * d * d * (1 + s * s)) / (2 * (d * s + h.y - 22)));
-    toss(w, w.me, 1, s, v);
+    const before = snowNear(foe);
+    // into the front of the wall
+    let v = 200;
+    while (!(trace(w as never, w.me as never, 0, RISE, v) as { end: { wall?: unknown } }).end.wall) v += 1;
+    toss(w, w.me, 0, RISE, v);
     run(w, 3);
     expect(w.hit).toBe(0);
     expect(w.gift).toBe(1);
-    expect(snowNear(w, foe)).toBeGreaterThan(before + BALL * 0.5);
+    expect(snowNear(foe)).toBeGreaterThan(before + BALL * 0.5);
   });
 
   it('that hits sticks to the body, until there is a snowman', () => {
     const w = calm(0);
     const foe = w.foes[0]!;
     for (let i = 0; i < foe.tough && !w.over; i++) {
+      foe.up = 1;
       const p = aimAt(w, w.me, foe, true)!;
-      toss(w, w.me, p.dx, p.dy, p.v);
-      run(w, 3.4);
+      foe.up = 0;
+      toss(w, w.me, p.yaw, p.rise, p.v);
+      for (let n = 0; n < 200 && !w.over; n++) {
+        foe.up = foe.out ? 0 : 1;
+        foe.stand = true;
+        step(w);
+      }
     }
     expect(foe.hits).toBe(foe.tough);
     expect(foe.out).toBe(true);
@@ -147,38 +165,33 @@ describe('a throw', () => {
 
   it('cannot be made without snow', () => {
     const w = calm(0);
-    scoop(w.snow, 0, W, 1e6);
+    w.me.snow.fill(0);
     expect(canThrow(w, w.me)).toBe(false);
-    expect(toss(w, w.me, 1, 1, 200)).toBeNull();
-    expect(advice(w)).toContain('雪が なくなったら');
+    expect(toss(w, w.me, 0, RISE, 200)).toBeNull();
+    expect(advice(w)).toContain('かべが ひくい');
   });
 });
 
 describe('what the picture says', () => {
-  const see = foresee as unknown as (w: Match, path: number[][]) => { hit?: Kid; wall?: Kid } | null;
-
   it('foretells a hit and a wall, and is right', () => {
     let hits = 0;
     let walls = 0;
     let wrong = 0;
     let all = 0;
-    for (let s = 0.2; s < 2.4; s += 0.2)
-      for (let v = 120; v <= VMAX; v += 12) {
+    for (let yaw = -0.3; yaw <= 0.3; yaw += 0.1)
+      for (let v = 200; v <= VMAX; v += 6) {
         const w = calm(0, 3);
-        const h = handOf(w.me);
-        const u = 1 / Math.sqrt(1 + s * s);
         grab(w, w.me);
-        const said = see(w, trace(w as never, h.x, h.y, v * u, v * s * u));
-        toss(w, w.me, 1, s, v);
+        const said = foresee(w as never, trace(w as never, w.me as never, yaw, RISE, v) as never) as { hit?: Kid; wall?: Kid } | null;
+        toss(w, w.me, yaw, RISE, v);
         run(w, 4);
         if (said?.hit) hits++;
         if (said?.wall) walls++;
         all++;
         if (Boolean(w.hit) !== Boolean(said?.hit) || Boolean(w.gift) !== Boolean(said?.wall)) wrong++;
       }
-    // Somebody may still sink a little into the snow while the ball is in the air: one throw in a hundred.
     expect(wrong / all).toBeLessThan(0.012);
-    expect(hits).toBeGreaterThan(5);
+    expect(hits).toBeGreaterThan(1);
     expect(walls).toBeGreaterThan(5);
   });
 
@@ -216,18 +229,28 @@ describe('what the picture says', () => {
 });
 
 describe('hiding', () => {
-  it('a wall of the first match covers somebody who is crouching, but not somebody who stands', () => {
-    for (let s = 1; s <= 5; s++) {
-      const w = calm(0, s);
-      const top = Math.max(...Array.from({ length: 20 }, (_, i) => depth(w.snow, w.me.x + 12 + i * 2)));
-      expect(top).toBeGreaterThan(w.me.y + LOW);
-      run(w, 0.5);
-      expect(w.me.up).toBeLessThan(0.1);
-      w.me.stand = true;
-      run(w, 0.6);
-      expect(w.me.up).toBeGreaterThan(0.9);
-      expect(TALL).toBeGreaterThan(LOW * 1.5);
-    }
+  /** How often one throw of the other side finds somebody behind a wall of this height. */
+  const found = (high: number, up: number) => {
+    const w = calm(0, 2);
+    w.me.snow.forEach((v, i) => (w.me.snow[i] = Math.min(v, high)));
+    w.me.up = up;
+    const p = aimAt(w, w.foes[0]!, w.me)!;
+    return Boolean((trace(w as never, w.foes[0] as never, p.yaw, p.rise, p.v) as { end: { hit?: unknown } }).end.hit);
+  };
+  it('works behind a wall, not behind a low one, and never for somebody who stands', () => {
+    expect(found(99, 0)).toBe(false);
+    expect(found(SAFE - 8, 0)).toBe(true);
+    expect(found(99, 1)).toBe(true);
+    expect(cover(calm(0).me)).toBeGreaterThan(SAFE);
+    expect(TALL).toBeGreaterThan(LOW * 1.5);
+  });
+
+  it('whoever throws looks over the wall, however high it is', () => {
+    const w = calm(2);
+    const foe = w.foes[0]!;
+    foe.snow.fill(70);
+    foe.up = 1;
+    expect(heightOf(foe as never)).toBeGreaterThan(80);
   });
 });
 
@@ -245,6 +268,13 @@ describe('the matches', () => {
     expect(wins(0, plain)).toBeGreaterThanOrEqual(10);
     expect(wins(4, plain)).toBeLessThan(wins(4, good));
     expect(wins(3, plain)).toBeLessThan(wins(0, plain));
+  });
+
+  it('are lost by throwing without looking, and by never hiding', () => {
+    const mash = { aim: 0.15, wait: 0.2, miss: 0.3, guess: 0.3 };
+    const upright = { aim: 0.6, wait: 0.4, miss: 0.1, guess: 0.1, always: true };
+    for (let i = 1; i < GAMES.length; i++) expect(wins(i, mash), `${i}`).toBeLessThanOrEqual(1);
+    for (let i = 2; i < GAMES.length; i++) expect(wins(i, upright), `${i}`).toBeLessThanOrEqual(5);
   });
 
   it('come back a second time, quicker and with a surer aim', () => {

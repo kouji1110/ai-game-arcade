@@ -328,7 +328,18 @@ function ribbon() {
   const a = g.day.night ? 1020 : g.day.from;
   const list = spans(g);
   const x = (t) => (t / LENGTH) * 440;
-  const bar = list.map((s) => `<rect x="${x(s.from).toFixed(1)}" y="20" width="${Math.max(1.5, x(s.to) - x(s.from)).toFixed(1)}" height="30" fill="${COLOUR[s.id]}"/>${x(s.to) - x(s.from) > 58 || s === list.at(-1) ? `<text x="${Math.min(s === list.at(-1) ? 440 : 999, (x(s.from) + x(s.to)) / 2 + (s === list.at(-1) ? 30 : 0)).toFixed(1)}" y="70" text-anchor="${s === list.at(-1) ? 'end' : 'middle'}">${nameOf(s.id)}</text>` : ''}`).join('');
+  // 名前は、帯に収まるだけ。さいごの鬼の名前は、いつも右はしに。となりと重なる名前は出さない
+  const wide = (s) => [...nameOf(s.id)].length * 15 + 8;
+  const end = list.at(-1);
+  const bar = list
+    .map((s) => {
+      const [from, to] = [x(s.from), x(s.to)];
+      const mid = (from + to) / 2;
+      const box = `<rect x="${from.toFixed(1)}" y="20" width="${Math.max(1.5, to - from).toFixed(1)}" height="30" fill="${COLOUR[s.id]}"/>`;
+      if (s === end) return `${box}<text x="440" y="70" text-anchor="end">${nameOf(s.id)}</text>`;
+      return to - from > 58 && mid + wide(s) / 2 < 440 - wide(end) ? `${box}<text x="${mid.toFixed(1)}" y="70" text-anchor="middle">${nameOf(s.id)}</text>` : box;
+    })
+    .join('');
   return `<svg viewBox="0 0 440 76" role="img" aria-label="${list.map((s) => `${nameOf(s.id)} ${Math.ceil(s.to - s.from)}秒`).join('、')}"><g font-family="Kage, sans-serif" font-size="15" fill="#fff6dc"><text x="0" y="13">だれが鬼だったか</text><text x="440" y="13" text-anchor="end">${hhmm(a)}から ${hhmm(clock(g))}</text>${bar}</g></svg>`;
 }
 function why() {

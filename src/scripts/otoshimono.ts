@@ -91,9 +91,10 @@ export function openStreet(town: HTMLElement, signal: AbortSignal): void {
     const { pic, words } = look(item, pocket.said);
     const go = el('p', 'lost-go');
     const asked = !!ref && pocket.tried.includes(ref);
-    if (ref && !asked) go.append(button('btn btn-hi', `「${spot}」にとどける`, () => void knock(item, pic)));
+    if (ref && !asked) go.append(button(fresh ? 'btn btn-quiet' : 'btn btn-hi', `「${spot}」にとどける`, () => void knock(item, pic)));
+    // 拾ったばかりのときは、いまいる家ではなく、地図のほうを目立たせる
     if (!ref) words.append(el('p', 'lost-how', 'この町の、だれの物でしょう。作品のページの終わりが、その家の玄関です。'));
-    if (!onMap) go.append(Object.assign(el('a', ref && !asked ? 'btn btn-quiet' : 'btn btn-hi', '町の地図でさがす'), { href: map }));
+    if (!onMap) go.append(Object.assign(el('a', ref && !asked && !fresh ? 'btn btn-quiet' : 'btn btn-hi', '町の地図でさがす'), { href: map }));
     go.append(button('btn btn-quiet', '道にもどす', () => {
       write({ ...read(), have: undefined, tried: [], said: undefined });
       street();

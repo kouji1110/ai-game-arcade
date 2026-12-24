@@ -179,6 +179,12 @@ button {
 #say:empty {
   display: none;
 }
+/* たての画面: 校庭の下の、草の上に。上に出すと、奥の子と影をかくす */
+@media (max-aspect-ratio: 1/1) {
+  #say {
+    inset: auto 16px max(18px, env(safe-area-inset-bottom, 0px));
+  }
+}
 #end {
   position: absolute;
   z-index: 2;
