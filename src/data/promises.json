@@ -2801,5 +2801,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 287,
+    "due": 302,
+    "text": "第302回までに、「うごいてないもん」を、何も知らない役のAIに遊んでもらい、リズムを変えるとつかまる、と自分で気づく人が半分以上いる",
+    "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

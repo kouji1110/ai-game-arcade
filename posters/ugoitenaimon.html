@@ -1,0 +1,49 @@
+<!-- うごいてないもん: 気をつけで立つ子。でも、足もとからのびる影は、全力で走っている -->
+<style>body{background:#f0682f}canvas{position:absolute;inset:0;width:600px;height:800px}</style>
+<canvas id="c" width="1200" height="1600"></canvas>
+<script type="module">
+await document.fonts.load('400 100px "Reggae One"','うごいてないもん');
+const c=document.getElementById('c').getContext('2d');c.scale(2,2);c.lineCap=c.lineJoin='round';
+let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+const INK='#3b1230',CREAM='#fff0cf';
+c.fillStyle='#f0682f';c.fillRect(0,0,600,800);
+const g=c.createLinearGradient(0,800,0,150);g.addColorStop(0,'rgba(255,176,60,.75)');g.addColorStop(.55,'rgba(255,150,50,0)');c.fillStyle=g;c.fillRect(0,0,600,800);
+const line=(p,w,f)=>{c.strokeStyle=f;c.lineWidth=w;c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()};
+const curve=(p,w,f)=>{c.strokeStyle=f;c.lineWidth=w;c.beginPath();c.moveTo(p[0],p[1]);c.quadraticCurveTo(p[2],p[3],p[4],p[5]);c.stroke()};
+const dot=(x,y,q,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,q,0,7);c.fill()};
+// 影: 足もと (150,722) から右上へ、走っている
+c.save();
+c.translate(150,722);c.scale(.86,.86);c.transform(1,0,-.12,1,0,0);
+c.fillStyle=c.strokeStyle=INK;
+// うしろ足（地面とつながっている足）
+curve([0,0,60,-40,150,-150],62,INK);
+// 前へ出したひざ
+curve([165,-170,285,-150,318,-160],64,INK);curve([318,-160,322,-110,300,-60],50,INK);curve([300,-58,330,-52,350,-62],40,INK);
+// からだ
+c.beginPath();c.moveTo(118,-150);c.quadraticCurveTo(160,-290,232,-372);c.quadraticCurveTo(300,-392,322,-330);c.quadraticCurveTo(290,-230,232,-128);c.closePath();c.fill();c.lineWidth=26;c.stroke();
+// うで
+curve([250,-345,160,-330,122,-262],44,INK);curve([122,-262,104,-300,112,-322],38,INK);
+curve([300,-340,392,-300,410,-318],44,INK);curve([410,-318,440,-352,432,-392],38,INK);
+// あたまと、ぼうし
+dot(345,-440,70,INK);c.beginPath();c.moveTo(275,-452);c.bezierCurveTo(280,-540,420,-540,416,-444);c.quadraticCurveTo(480,-440,490,-416);c.quadraticCurveTo(400,-420,275,-452);c.fill();
+c.restore();
+// はねる土ぼこりと、走る線
+for(const [x,y,w] of [[286,520,64],[262,574,44],[318,468,48]])line([[x-w-30,y],[x-30,y]],7,INK);
+// 本人: 気をつけ
+c.save();c.translate(112,724);
+const B='#2f58b8',L='#26305c';
+c.fillStyle=L;c.fillRect(-27,-92,25,86);c.fillRect(2,-92,25,86);
+c.fillStyle=CREAM;c.beginPath();c.ellipse(-19,-3,24,11,0,0,7);c.ellipse(19,-3,24,11,0,0,7);c.fill();
+c.fillStyle=B;c.beginPath();c.moveTo(-30,-196);c.quadraticCurveTo(0,-206,30,-196);c.lineTo(38,-86);c.lineTo(-38,-86);c.fill();
+line([[-37,-184],[-46,-96]],19,B);line([[37,-184],[46,-96]],19,B);dot(-47,-86,10,'#f3b98c');dot(47,-86,10,'#f3b98c');
+dot(0,-243,52,'#f3b98c');
+c.fillStyle='#e33a2c';c.beginPath();c.arc(0,-251,54,Math.PI,0);c.quadraticCurveTo(0,-262,-54,-251);c.fill();c.beginPath();c.ellipse(0,-256,64,11,0,0,7);c.fill();
+dot(-19,-232,6,INK);dot(19,-232,6,INK);line([[-11,-208],[11,-208]],5.5,INK);
+// ひやあせ
+c.fillStyle='#ffffff';c.beginPath();c.moveTo(66,-280);c.quadraticCurveTo(82,-254,66,-248);c.quadraticCurveTo(52,-254,66,-280);c.fill();
+c.restore();
+// 題。まっすぐ立っている字と、こらえきれない「もん」
+const T=(t,x,y,z,a)=>{c.save();c.translate(x,y);c.rotate(a);c.font=`400 ${z}px "Reggae One"`;c.textAlign='center';c.textBaseline='middle';c.fillStyle=CREAM;c.fillText(t,0,0);c.restore()};
+[...'うごいて'].forEach((t,i)=>T(t,87+i*142,98,150,0));
+T('な',87,248,150,0);T('い',226,248,150,0);T('も',372,256,150,.2);T('ん',512,262,150,.3);
+</script>

@@ -22,6 +22,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:yoyaku-gomei', min: 6, feel: 'think', say: { hitori: '7人のうち2匹がたぬき。6人の話を聞いて、票を入れます。', futari: '1台を2人で見て、だれに入れるか、小声で決めます。', minna: '全員で1人の幹事になって、票を多数決で決めます。' } },
   { ref: 'game:muzai-no-houga', min: 15, feel: 'word', laugh: true, say: { minna: '1人が被告人、ほかの人が決める。スマホは、まわして使います。' } },
   // ---- 考えるもの
+  { ref: 'game:ugoitenaimon', min: 4, feel: 'action', laugh: true, say: { hitori: '子ども6人を相手に、鬼を1人で。', kodomo: '大人がとなえて、子どもが「うごいた！」と指す係。', futari: 'となえる人と、指す人に分かれて。' } },
   { ref: 'game:santa-no-shitami', min: 3, feel: 'think', laugh: true, say: { hitori: '明るいうちに、通る道を決めておきます。', kodomo: 'ブロックを覚える係と、足を置く係に分かれて。', futari: '1歩ずつ交代で。ふんだほうの負け。' } },
   { ref: 'game:yuki-no-ashiato', min: 5, feel: 'think', say: { hitori: '重なった足あとの、上にあるほうが、あと。', kodomo: 'いちばん上の足あとはどれか、いっしょにさがします。', futari: '分かっても言わずに、「せーの」で指をさします。' } },
   { ref: 'game:hinata-neko', min: 5, feel: 'think', say: { hitori: 'ひなたに、ねこを1匹ずつ。考えれば、かならず決まります。' } },
@@ -53,6 +54,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:tojinaide', min: 8, feel: 'word', laugh: true, say: { hitori: 'ページのほうから、話しかけてきます。' } },
   { ref: 'game:hikitsugi-memo', min: 8, feel: 'word', say: { hitori: '3時間で記憶が消えるAIになって、次の自分にメモを残します。' } },
   // ---- ミステリー
+  { ref: 'uso:tokei', min: 10, feel: 'solve', say: { hitori: '時計が正しかった夜の話です。紙に時刻を書くと早い。', futari: '1人が人の話、もう1人が時刻の記録を読んで。' } },
   { ref: 'uso:yukidaruma', min: 10, feel: 'solve', say: { hitori: '足あとのない雪だるま。うそは、1行だけです。', futari: '1人が人の話、もう1人が記録を読んで、つき合わせます。' } },
   { ref: 'uso:funa', min: 10, feel: 'solve', say: { hitori: '全員の話の中に、うそが1つだけあります。', futari: '分かっても言わずに、紙に書いて同時に見せます。', minna: '1人が記録を読みあげて、ほかの全員がうそをさがします。' } },
   { ref: 'uso:bucho', min: 10, feel: 'solve', say: { hitori: 'カメが、歩いて行けるはずのない所に。うそは1行だけです。', futari: '証言を1人ずつ分けて、本人になったつもりで読みあげます。' } },

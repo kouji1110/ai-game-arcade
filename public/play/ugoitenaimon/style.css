@@ -1,0 +1,356 @@
+/* ポスターの色のまま: 夕日のだいだいと、影のむらさき。字は、壁にかいたチョーク */
+@font-face {
+  font-family: 'Yuhi';
+  src: url('yuhi.woff2') format('woff2');
+  font-display: swap;
+}
+:root {
+  --world: #f0682f;
+  --world-ink: #3b1230;
+  --world-soft: rgba(59, 18, 48, 0.14);
+  --ink: #3b1230;
+  --cream: #fff0cf;
+  --sun: #ffdf6b;
+  --red: #e33a2c;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #f0682f;
+  color: var(--cream);
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
+body {
+  word-break: auto-phrase;
+  --ph: 1;
+}
+button {
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+#app,
+#play,
+#title {
+  position: absolute;
+  inset: 0;
+}
+#play {
+  display: none;
+}
+#app[data-screen='play'] #play {
+  display: block;
+}
+#view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 50px;
+  padding: max(3px, env(safe-area-inset-top, 0px)) 6px 0;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+#bar button {
+  pointer-events: auto;
+}
+#where {
+  margin: 0 auto;
+  font: 400 21px/1.1 'Yuhi', sans-serif;
+  white-space: nowrap;
+}
+.icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--cream);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.icon svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#sound[aria-pressed='true'] .off,
+#sound[aria-pressed='false'] .on {
+  display: none;
+}
+#bar {
+  z-index: 3;
+  color: var(--ink);
+}
+#bar .icon {
+  color: inherit;
+}
+#chalk {
+  position: absolute;
+  z-index: 1;
+  inset: calc(max(3px, env(safe-area-inset-top, 0px)) + 52px) 0 auto;
+  margin: 0;
+  text-align: center;
+  font: 400 clamp(38px, min(13.4vw, 9vh), 92px)/1.1 'Yuhi', sans-serif;
+  letter-spacing: 0.02em;
+  color: var(--cream);
+  pointer-events: none;
+}
+#chalk i {
+  display: inline-block;
+  font-style: normal;
+  opacity: 0.24;
+}
+#chalk i.on {
+  opacity: 1;
+}
+#chalk i.now {
+  animation: pop 0.16s ease-out;
+}
+@keyframes pop {
+  from {
+    transform: scale(1.5) rotate(-6deg);
+  }
+}
+#say {
+  position: absolute;
+  z-index: 2;
+  inset: calc(max(3px, env(safe-area-inset-top, 0px)) + 54px) 16px auto;
+  margin: 0;
+  text-align: center;
+  font: 400 clamp(19px, 5.2vmin, 32px)/1.35 'Yuhi', sans-serif;
+  color: var(--ink);
+  text-wrap: balance;
+  pointer-events: none;
+}
+#app[data-view='wall'] #say {
+  top: auto;
+  bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 104px);
+  color: var(--cream);
+}
+#app[data-view='look'] #say {
+  color: var(--cream);
+}
+#app[data-view='look'] #bar {
+  color: var(--cream);
+}
+#app:not([data-view='wall']) #chalk,
+#app:not([data-view='wall']) #next,
+#app:not([data-view='look']) #back {
+  display: none;
+}
+#foot {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 max(12px, env(safe-area-inset-bottom, 0px));
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+#foot button {
+  pointer-events: auto;
+}
+#next {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--ink);
+  font: 400 56px/1 'Yuhi', sans-serif;
+  touch-action: none;
+}
+#next b {
+  font-weight: 400;
+}
+#next.last {
+  background: var(--red);
+  color: #ffffff;
+}
+#next:active {
+  transform: scale(0.94);
+}
+#back {
+  position: relative;
+  min-width: 190px;
+  min-height: 54px;
+  padding: 6px 26px;
+  overflow: hidden;
+  border-radius: 27px;
+  background: linear-gradient(90deg, var(--sun) calc(var(--rest, 1) * 100%), var(--cream) 0);
+  color: var(--ink);
+  font: 400 24px/1.1 'Yuhi', sans-serif;
+}
+#end {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0;
+  max-height: 100%;
+  overflow: hidden;
+  padding: 20px 20px max(18px, env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: var(--ink);
+}
+#endTitle {
+  margin: 0;
+  font: 400 clamp(32px, 9vmin, 60px)/1.15 'Yuhi', sans-serif;
+  color: var(--sun);
+}
+#endLine {
+  margin: 6px 0 12px;
+  font-size: clamp(15px, 3.8vmin, 18px);
+  line-height: 1.55;
+  font-weight: 700;
+  white-space: pre-line;
+  text-wrap: balance;
+}
+#score {
+  width: min(460px, 100%);
+  margin-bottom: 14px;
+}
+#score svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.row {
+  width: min(460px, 100%);
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 10px;
+}
+.btn {
+  min-height: 52px;
+  padding: 4px 14px;
+  border: 0;
+  border-radius: 26px;
+  background: rgba(255, 240, 207, 0.16);
+  color: var(--cream);
+  font: 400 21px/1.15 'Yuhi', sans-serif;
+}
+.btn.main {
+  background: var(--sun);
+  color: var(--ink);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+button:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+}
+#next:focus-visible {
+  outline-color: var(--ink);
+}
+#sheet {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  padding: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+}
+#card {
+  width: min(460px, 100%);
+  max-height: 100%;
+}
+#card h2 {
+  margin: 0 0 14px;
+  font: 400 32px/1.2 'Yuhi', sans-serif;
+  color: var(--sun);
+}
+#card ul {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 13px;
+  font-size: 17px;
+  line-height: 1.55;
+  font-weight: 700;
+}
+#card .days {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-bottom: 12px;
+}
+#card .day {
+  min-height: 72px;
+  padding: 8px 14px;
+  border-radius: 18px;
+  background: rgba(255, 240, 207, 0.14);
+  text-align: left;
+}
+#card .day b {
+  display: block;
+  font: 400 20px/1.25 'Yuhi', sans-serif;
+}
+#card .day span {
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+#card .day.done {
+  background: var(--sun);
+  color: var(--ink);
+}
+#card .day:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#card > .btn {
+  width: 100%;
+}
+#live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (hover: none) {
+  #card .keys {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #chalk i.now {
+    animation: none;
+  }
+}

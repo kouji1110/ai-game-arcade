@@ -106,7 +106,8 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'game:santa-no-shitami', spot: '煙突のある家', x: TILE.w + 125, y: UP },
       { ref: 'story:hyakunijuu-made', spot: '材木屋', x: 122, y: LOW, label: '120センチ' },
       { ref: 'art:madogawa-no-seki', spot: '飛行機の喫茶店', x: R, y: UP },
-      // Still free: right of the painted mountain, and between the pond and the house of drawers.
+      { ref: 'game:ugoitenaimon', spot: '夕日の空き地', x: TILE.w + R, y: UP },
+      { ref: 'uso:tokei', spot: '時計屋', x: TILE.w + M, y: LOW, label: '正しかった時計' },
     ],
   },
   {

@@ -1,8 +1,7 @@
 /**
  * 坂の下, between the school and 団地 on 町の地図: the hill ends in a stone wall, and the shops
  * begin. One picture of 1440 like the pass; the left half is paved, the right half green, with a
- * pond that the stream fills. Three plots are still free (machi.ts says which); what lies on them
- * now belongs to nobody and goes when somebody builds there.
+ * pond that the stream fills. Every plot is built on.
  */
 import { GLOW, INK, PAVE, ROAD, SNOW, at, bare, circ, flatRoof, ground, lamp, land, light, lights, line, pane, path, pine, put, rect, shade, tree, words } from './machi-pen';
 import { WALL, steep, stoneWall } from './machi-wall';
@@ -164,10 +163,31 @@ export function drawSaka() {
   put(line('M80 448h46M80 455h46M84 441h38', '#d9b483', 6) + rect(72, 404, 62, 11, '#f7f0df', 1) + words(103, 413, '材木', 10, INK));
   put(path('M150 462L158 366H176L170 462Z', '#d9a765') + path('M170 462L176 366H181L176 462Z', '#a97a3f') + line('M157 384h9M156 400h11M155 418h9M155 421h11M155 424h8M154 442h9', INK, 1.6));
 
+  // だるまさんがころんだをする空き地: 鬼は塀を向いて、3人はとちゅうで止まっている。塀には、4人の影
+  at('game:ugoitenaimon');
+  shade(1322, 196, 156);
+  put(rect(1246, 108, 150, 76, '#efe2cb') + line('M1246 133.500H1396M1246 158.500H1396M1284 108v25M1334 108v25M1384 108v25M1262 134v25M1310 134v25M1358 134v25M1284 159v25M1334 159v25M1384 159v25', '#cdbb9c', 2) + rect(1240, 100, 162, 9, '#a08d74', 2) + `<path class="yuki" d="M1240 101q0-8 8-8h146q8 0 8 8-14 5-30 0t-34 2-32-2-34 1-32-1Z" fill="${SNOW}"/>`);
+  const child = (x: number, y: number, coat: string, hat: string, arms: string) => line(`M${x - 4} ${y - 12}v11M${x + 4} ${y - 12}l5 5`, INK, 4) + rect(x - 8, y - 30, 16, 20, coat, 5) + line(arms, coat, 4.5) + circ(x, y - 38, 8.5, '#f3c29c') + path(`M${x - 9} ${y - 39}a9 9 0 0 1 18 0Z`, hat);
+  const cast = (x: number) => circ(x, 146, 9, '#6d5560') + path(`M${x - 11} 184q0-28 11-28t11 28Z`, '#6d5560');
+  put(cast(1266) + cast(1302) + cast(1378));
+  put(child(1340, 190, '#4b8b6f', '#3a2a22', 'M1333 164l-7-9 8-6M1347 164l7-9-8-6'));
+  put(child(1264, 200, '#2f58b8', '#d9483b', 'M1257 175l-10-7M1271 175l10 5') + child(1303, 202, '#f2b705', '#fffaf0', 'M1296 177l-9 6M1310 177l10-7') + child(1381, 201, '#d65061', '#4a2a1c', 'M1374 176l-10 4M1388 176l10-8'));
+  lamp(1412, 200);
+
+  // 時計屋: まるい看板の時計は、3分進んでいる
+  at('uso:tokei');
+  shade(1084, 462, 132);
+  put(rect(1024, 366, 120, 96, '#e9dcc2') + path('M1010 370L1026 344H1142L1158 370Z', '#44576f') + `<path class="yuki" d="M1021 353l6-10h114l6 10q-14 7-30 1t-30 2-32-2-34-1Z" fill="${SNOW}"/>`);
+  put(rect(1016, 392, 136, 11, '#b5432f', 2) + rect(1040, 372, 88, 17, '#44576f', 2) + words(1084, 385, '時計', 13, '#f8ecd2'));
+  pane(1034, 410, 48, 34);
+  put(circ(1046, 424, 7, '#fffaf0') + circ(1066, 420, 5.5, '#e0b04a') + rect(1060, 430, 13, 10, '#8a5a3c', 1) + line('M1046 424v-4M1046 424h3', INK, 1.5));
+  put(rect(1096, 410, 32, 52, '#6b4f3a', 2) + circ(1122, 438, 2.2, '#e0b04a')); light(1101, 415, 22, 18);
+  put(rect(1081, 318, 6, 28, '#5d6470') + circ(1084, 312, 22, '#5d6470') + circ(1084, 312, 18, '#fffaf0') + line('M1084 312l5.5-12M1084 312l-10-1', INK, 2.6)); lights.push(circ(1084, 312, 18, '#ffe98a'));
+
   at();
 
-  // 空いている所: 木
-  for (const [x, y, s] of [[1290, 190, 1], [1342, 184, 1.15], [1392, 194, 0.95], [1050, 420, 0.95], [1098, 452, 1.1], [1144, 424, 0.9], [34, 452, 0.9]] as const) tree(x, y, s);
+  // 坂のふもとの木
+  tree(34, 452, 0.9);
   pine(1204, 404, 0.9);
   lamp(216, 250); lamp(494, 250); lamp(1204, 250); lamp(496, 462); lamp(1226, 462);
 }

@@ -4,6 +4,7 @@ import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import BuchoTruth from '../../../components/BuchoTruth.astro';
 import FunaTruth from '../../../components/FunaTruth.astro';
+import TokeiTruth from '../../../components/TokeiTruth.astro';
 import YukidarumaTruth from '../../../components/YukidarumaTruth.astro';
 import SealedContent from '../../../components/SealedContent.astro';
 import UsoPaper from '../../../components/UsoPaper.astro';
@@ -22,7 +23,7 @@ interface Props {
 const { item } = Astro.props;
 const base = import.meta.env.BASE_URL;
 // The answer and what really happened are shipped sealed. One component per case.
-const TRUTHS: Record<string, typeof BuchoTruth> = { bucho: BuchoTruth, funa: FunaTruth, yukidaruma: YukidarumaTruth };
+const TRUTHS: Record<string, typeof BuchoTruth> = { bucho: BuchoTruth, funa: FunaTruth, yukidaruma: YukidarumaTruth, tokei: TokeiTruth };
 const Truth = TRUTHS[item.slug];
 const answer = JSON.stringify(item.answer);
 const cases = publishedUso();
