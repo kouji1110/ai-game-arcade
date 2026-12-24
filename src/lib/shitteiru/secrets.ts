@@ -102,6 +102,21 @@ export const SECRETS: readonly Secret[] = [
     halves: [half('toma-kautu', 12, '祖父に教わった三つの星'), half('marisol-cruz', 39, '夜の水先、イオアネ')],
     know: 'イオアネの名前が、遠い国の地図の備考に書かれた年に、イオアネは亡くなりました。星は、トマがおぼえています。',
   },
+  {
+    id: 'hitotsu',
+    halves: [half('sevim-arslan', 24, 'ごまパンの屋台にも紙を'), half('hanna-kowalska', 48, '「bir tane」と鉛筆で')],
+    know: '「bir tane」は「一つ」。値札ではなく、ごまパンの受け取りです。屋台に無理に書かせた人は、イェジの上着を売った人です。',
+  },
+  {
+    id: 'mimi',
+    halves: [half('gilson-amaral', 35, 'とれた耳も、あります'), half('toribio-condori', 32, '「とれた耳も、あります」とあった')],
+    know: '似ているはずです。くまの紙も、海のびんの「ほんもの」も、ベアトリスが書きました。トリビオは、一人の子の字を、国じゅうの字だと思っています。',
+  },
+  {
+    id: 'ikiteiru',
+    halves: [half('wagih-nassar', 28, '生きている人の役が来たら'), half('ravi-menon', 30, '三度目に、老人は')],
+    know: '49年後、ワギーフは白い背広で、生きている人をやりました。船の食堂じゅうが手をたたいたことは、だれも本人に教えていません。',
+  },
 ];
 
 export const halfId = (h: Pick<Half, 'slug' | 'age' | 'part'>) => `${h.slug}:${h.age}${h.part ? `:${h.part}` : ''}`;
