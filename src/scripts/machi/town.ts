@@ -4,6 +4,7 @@
  */
 import { mapAt, mapSize } from '../../lib/bus/on-map';
 import { STOPS, busAt } from '../../lib/bus/route';
+import { otherSide } from '../../lib/machi-time';
 import { MACHI_KEY, jstParts, parseBeen, timeOfDay, tortoiseAt, type Tortoise } from '../../lib/machi';
 import { openHud } from './hud';
 import { openShoto } from './shoto';
@@ -43,6 +44,7 @@ export function openTown(signal: AbortSignal): void {
     const ms = now();
     const { hour, minute, month } = jstParts(ms);
     root.dataset.time = timeOfDay(hour);
+    root.dataset.ura = otherSide(timeOfDay(hour));
     root.classList.toggle('is-winter', month === 12 || month <= 2);
     root.style.setProperty('--sun', String((((hour + 6) % 12) + minute / 60) / 12));
     at = tortoiseAt(ms);

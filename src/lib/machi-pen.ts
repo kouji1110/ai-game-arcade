@@ -25,6 +25,8 @@ export let bare = '';
 export const put = (s: string) => void base.push(s);
 /** Land: only for a picture that stands alone. */
 export const land = (s: string) => void (bare || base.push(s));
+/** Shown on one shape of the map only: `off('tall', …)` stays away from phones. */
+export const off = (shape: Shape, s: string) => `<g class="off-${shape}">${s}</g>`;
 /** Classes that take a tree or a lamp out of the water, on either shape of the map. */
 export function dry(x: number, y: number, draw: () => void) {
   const off = bare ? (['wide', 'tall'] as Shape[]).filter((s) => wet(s, bare, x, y)).map((s) => `off-${s}`) : [];
@@ -41,6 +43,21 @@ export function moved(dx: number, draw: () => void) {
   draw();
   for (const [list, i] of [[base, from], [lights, glow]] as const)
     if (list.length > i) list.splice(i, list.length, `<g transform="translate(${dx})">${list.slice(i).join('')}</g>`);
+}
+/** On 地球のうらがわ a house hangs from the ground by its foot, so far above the place it belongs to. */
+export const LIFT = 108;
+/** Houses for other pages (shadows, streets) stand up wherever they come from. */
+let upright = false;
+export const standUp = (on: boolean) => void (upright = on);
+/** Draws something standing at (x, y) and hangs it upside down over that place; there is no snow on that side. */
+export function hung(x: number, y: number, draw: () => void) {
+  const [from, glow] = [base.length, lights.length];
+  draw();
+  for (const [list, i] of [[base, from], [lights, glow]] as const) {
+    if (list.length === i) continue;
+    const s = list.slice(i).join('').replace(/<(?:path|rect) class="yuki"[^>]*\/>/g, '');
+    list.splice(i, list.length, upright ? s : `<g transform="rotate(180 ${x} ${y - LIFT / 2})">${s}</g>`);
+  }
 }
 /**
  * What is drawn next belongs to these places (the refs of machi.ts), until the next call. The

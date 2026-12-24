@@ -174,10 +174,22 @@ export function showWay(town: HTMLElement, signal: AbortSignal): void {
   town.append(box);
   // It leads the way in; whoever reads or plays on is left alone.
   const away = () => {
-    if (scrollY < innerHeight * 1.2 && town.getBoundingClientRect().top > innerHeight) return;
+    if (scrollY < innerHeight * 1.2 && town.getBoundingClientRect().top > innerHeight) {
+      // From the first move on only the thing itself, so that it covers no button; and above whatever bar the page has.
+      if (scrollY > 40) mark.classList.add('is-round');
+      lift();
+      return;
+    }
     box.remove();
     removeEventListener('scroll', away);
   };
+  const lift = () => {
+    let bar = document.elementsFromPoint(innerWidth - 40, innerHeight - 12).find((e) => !box.contains(e));
+    while (bar && !/sticky|fixed/.test(getComputedStyle(bar).position)) bar = bar.parentElement ?? undefined;
+    const top = bar?.getBoundingClientRect().top ?? innerHeight;
+    mark.style.bottom = top > innerHeight / 2 && top < innerHeight ? `${Math.round(innerHeight - top + 12)}px` : '';
+  };
+  lift();
   addEventListener('scroll', away, { signal, passive: true });
   document.addEventListener('otoshimono', () => box.remove(), { signal });
 }

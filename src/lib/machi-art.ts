@@ -10,12 +10,13 @@ import { DISTRICTS } from './machi';
 import { drawAsaichi } from './machi-asaichi';
 import { drawSaka } from './machi-saka';
 import { drawKaitei } from './machi-kaitei';
+import { drawUragawa } from './machi-uragawa';
 import { drawKojima } from './machi-kojima';
 import { drawSousha } from './machi-sousha';
 import { drawYuen } from './machi-yuen';
 import {
   type Art, GLOW, GRASS, INK, PAVE, ROAD, SNOW, at, bare, base, block, car, circ, clean, dry, flatRoof, gable, ground, house, joined, lamp, land, light,
-  lights, line, moved, pane, path, pine, put, rect, shade, shop, tree, words,
+  lights, line, moved, pane, path, pine, put, rect, shade, shop, standUp, tree, words,
 } from './machi-pen';
 
 export type { Art };
@@ -381,6 +382,7 @@ const DRAW: Record<string, () => void> = {
   yuen: drawYuen,
   kojima: drawKojima,
   kaitei: drawKaitei,
+  uragawa: drawUragawa,
   danchi() {
     ground(PAVE);
     land(rect(0, 56, 226, 152, '#cfe0b4') + rect(258, 56, 462, 152, '#cfe0b4'));
@@ -875,7 +877,7 @@ const DRAW: Record<string, () => void> = {
 };
 
 /** How far a picture goes on past each side, for /machi/dekiru-made/ where it has a row to itself. */
-export const BLEED: Readonly<Record<string, number>> = { saka: 720, asaichi: 720, yokocho: 720, sousha: 720, yuen: 720, umi: 720, kojima: 720, kaitei: 720 };
+export const BLEED: Readonly<Record<string, number>> = { saka: 720, asaichi: 720, yokocho: 720, sousha: 720, yuen: 720, umi: 720, kojima: 720, kaitei: 720, uragawa: 720 };
 
 export function drawDistrict(id: string, alone = true): Art {
   const draw = DRAW[id];
@@ -888,7 +890,9 @@ export function drawDistrict(id: string, alone = true): Art {
 const MARK = /^<\/g><g(?: data-b="([^"]*)")?>$/;
 /** The buildings of a district one by one, by their refs, still where they stand in its picture. For the bus. */
 export function housesOf(id: string): Map<string, Art> {
+  standUp(true);
   drawDistrict(id);
+  standUp(false);
   const cut = (pieces: readonly string[]) => {
     const own = new Map<string, string>();
     let ref = '';

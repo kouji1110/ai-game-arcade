@@ -18,7 +18,9 @@ const homes = Object.fromEntries(
 <BaseLayout title="町の人がかいた、あなたの似顔絵" description="顔を見たことのない町の5人が、折った紙に、1人ずつ続きをかきます。手がかりは、あなたがこのサイトで開いたものだけ。">
   <div class="ng" data-nigaoe>
     <div class="ng-room">
-      <div class="ng-sheet" data-ng-sheet><canvas data-ng-canvas role="img" aria-label="5人が続きをかいた、あなたの似顔絵"></canvas></div>
+      <div class="ng-sheet" data-ng-sheet><canvas data-ng-canvas role="img" aria-label="5人が続きをかいた、あなたの似顔絵"></canvas>
+        <ol class="ng-folded" data-ng-folded aria-hidden="true">{['頭', '目', '口', '体', '足'].map((part) => <li><span>{part}</span></li>)}</ol>
+      </div>
       <div class="ng-side">
         <p class="ng-back"><a href={machiPath(base)}>← 町の地図</a></p>
         <h1><span>町の人がかいた、</span><span>あなたの似顔絵</span></h1>

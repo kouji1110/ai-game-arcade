@@ -213,6 +213,14 @@
   cursor: pointer;
 }
 
+.lost .lost-way.is-round {
+  padding: 4px;
+}
+
+.lost .lost-way.is-round span {
+  display: none;
+}
+
 .lost .lost-way svg {
   width: 52px;
   height: 52px;

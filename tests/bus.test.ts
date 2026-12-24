@@ -39,7 +39,7 @@ describe('3番バス', () => {
     // 夜勤あけの人 wanted to get off at the stop after his own.
     const yakin = RIDERS.find((r) => r.id === 'yakin')!;
     expect(yakin.off).toContain(`${yakin.to - yakin.from - 1}個前`);
-    expect(mapSize('wide')).toEqual([1440, 548 * 14]);
+    expect(mapSize('wide')).toEqual([1440, 548 * 15]);
   });
 
   it('has riders with a body, short lines and a way to go', () => {

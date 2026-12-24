@@ -46,6 +46,35 @@
   clip-path: inset(0 0 calc(100% - var(--open, 0) * 100%) 0);
   transition: clip-path 0.45s ease-out;
 }
+/* Whose turn it is, on each strip that is still folded */
+.ng-folded {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 20fr 18fr 17.33fr 26.67fr 18fr;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.ng-folded li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  color: #ffffff;
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+}
+.ng-folded svg {
+  width: 56px;
+  height: 60px;
+}
+.ng-folded .is-open {
+  visibility: hidden;
+}
 /* The folds, on the paper already open */
 .ng-sheet::after {
   position: absolute;

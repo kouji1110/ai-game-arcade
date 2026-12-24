@@ -54,6 +54,11 @@ export function openSheet(signal: AbortSignal): void {
     solved: size(SOLVED_KEY),
     hour: new Date(now + 9 * 36e5).getUTCHours(),
   };
+  // Who is to draw is known from the start: their heads wait on the folded paper.
+  const waiting = () => q('folded').querySelectorAll('li').forEach((li, k) => {
+    li.querySelector('svg')?.remove();
+    li.insertAdjacentHTML('afterbegin', `<svg viewBox="-42 -88 84 90">${drawnOf(parts[k]!.by.id)}</svg>`);
+  });
   const cloth = Promise.all(recent.map(picture)).then((all) => all.filter((x) => x !== undefined));
 
   canvas.width = SHEET.w * K;
@@ -140,6 +145,7 @@ export function openSheet(signal: AbortSignal): void {
     open = i;
     const last = i === parts.length - 1;
     sheet.style.setProperty('--open', String(FOLDS[i + 1]! / SHEET.h));
+    q('folded').querySelectorAll('li').forEach((li, k) => li.classList.toggle('is-open', k <= i));
     speak(parts[i]!);
     next.textContent = last ? 'できあがり' : 'つぎをひらく';
     void draw(i, slowly);
@@ -170,6 +176,7 @@ export function openSheet(signal: AbortSignal): void {
     finish();
     turn++;
     parts = portraitOf(facts, turn);
+    waiting();
     root.classList.remove('is-whole');
     ask.hidden = true;
     after.hidden = true;
@@ -225,5 +232,6 @@ export function openSheet(signal: AbortSignal): void {
 
   const shares = matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({ files: [new File([], 'a.jpg', { type: 'image/jpeg' })] });
   if (!shares) q('send').textContent = '画像を保存';
+  waiting();
   unfold(0);
 }

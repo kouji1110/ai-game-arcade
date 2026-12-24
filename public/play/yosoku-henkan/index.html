@@ -490,7 +490,7 @@ function renderBar() {
   rest.hidden = !page; rest.textContent = '';
   if (page) c.slice(BAR).forEach((w, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.i = String(BAR + i); fillChip(b, w, BAR + i, live, full); rest.appendChild(b); });
   $('more').disabled = !live || !others;
-  $('page').textContent = page ? 'とじる' : live && others ? 'あと' + others : '';
+  $('page').textContent = page ? 'とじる' : live && others ? 'ほか ' + others : '';
   $('more').setAttribute('aria-expanded', String(!!page));
   $('more').setAttribute('aria-label', page ? 'ほかの候補をとじる' : 'ほかの候補を見る（あと' + others + 'つ）');
   $('del').disabled = !live || !words.length;

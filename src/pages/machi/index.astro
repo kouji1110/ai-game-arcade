@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import MachiHud from '../../components/MachiHud.astro';
 import MachiPass from '../../components/MachiPass.astro';
 import { DISTRICTS, PLACES, TILE, placeId, timeOfDay } from '../../lib/machi';
+import { otherSide } from '../../lib/machi-time';
 import { drawDistrict } from '../../lib/machi-art';
 import { drawGround } from '../../lib/machi-ground';
 import { machiWorks } from '../../lib/machi-works';
@@ -47,6 +48,7 @@ const firstLight = `(function (root) {
   var d = new Date((asked ? Date.parse(asked[1] + ':00+09:00') : Date.now()) + 324e5);
   var hour = d.getUTCHours();
   root.dataset.time = (${timeOfDay})(hour);
+  root.dataset.ura = (${otherSide})(root.dataset.time);
   root.classList.toggle('is-winter', d.getUTCMonth() === 11 || d.getUTCMonth() < 2);
   root.style.setProperty('--sun', (((hour + 6) % 12) + d.getUTCMinutes() / 60) / 12);
 })(document.currentScript.parentElement);`;
@@ -58,9 +60,10 @@ const firstLight = `(function (root) {
     <div class="machi-town">
       <MachiPass count={count} />
       <MachiHud />
-      <div class="machi-map" data-map>
+      <div class="machi-map" data-map style={`--ura:${pct(TILE.h, grounds[0]!.h)}`}>
         {grounds.map((g) => <svg class={`machi-ground is-${g.shape}`} viewBox={`0 0 ${g.w} ${g.h}`} aria-hidden="true" focusable="false" set:html={g.svg} />)}
         <div class="machi-dusk"></div>
+        <div class="machi-dusk is-ura"></div>
         {
           districts.map((d) => (
             <section class:list={['machi-tile', { 'is-wide': d.wide }]} data-district={d.id} aria-labelledby={`d-${d.id}`}>
@@ -129,7 +132,7 @@ const firstLight = `(function (root) {
           </section>
         )
       }
-      <p class="machi-foot">夜になると、窓に明かりがつきます（日本時間）。入った家の名前は、黄色になります。このブラウザの中だけの記録です。毎晩22時から30分は、町の消灯。入った家だけが光って、星座になります。</p>
+      <p class="machi-foot">夜になると、窓に明かりがつきます（日本時間）。地球のうらがわだけは、昼と夜がさかさまです。入った家の名前は、黄色になります。このブラウザの中だけの記録です。毎晩22時から30分は、町の消灯。入った家だけが光って、星座になります。</p>
     </div>
     <script type="application/json" data-machi-names set:html={JSON.stringify(names).replace(/</g, '\\u003c')} />
     <script type="application/json" data-machi-spots set:html={JSON.stringify(spots).replace(/</g, '\\u003c')} />
@@ -149,4 +152,5 @@ const firstLight = `(function (root) {
   @import '../../styles/machi-light.css';
   @import '../../styles/machi-bus.css';
   @import '../../styles/machi-shoto.css';
+  @import '../../styles/machi-ura.css';
 </style>

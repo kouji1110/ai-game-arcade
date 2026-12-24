@@ -75,6 +75,12 @@ const OPENED: Readonly<Record<string, string>> = {
   'page:tools/kakizome/': '迷うとにじむ書き初め',
   'page:tools/kagi/': '鍵しめたっけ',
   'page:lab/osaki/': 'お先にどうぞ',
+  'page:lab/michi/': '新しいコーナー「実験室」',
+  'page:lab/make-make/': '新しいコーナー「実験室」',
+  'page:lab/tanjobi/': '新しいコーナー「実験室」',
+  'page:lab/bus/': '新しいコーナー「実験室」',
+  'page:tools/tsumetaku-mienai/': 'この返事、冷たく見えない？',
+  'page:tools/kiriban/': 'キリのいい日さがし',
   'page:lab/kiru/': 'トランプは何回きればまざる',
   'page:tools/shinseki/': 'あの人、だれだっけ？',
 };

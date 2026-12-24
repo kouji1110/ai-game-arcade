@@ -273,7 +273,7 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
-    // Under the water, below the islets: the next works go here (`FREE` in machi-kaitei.ts, full since 2026-12-25: make new land first).
+    // Under the water, below the islets: the next works go here (machi-kaitei.ts, full since 2026-12-25).
     id: 'kaitei', name: '海の底', wide: true, sea: true, places: [
       { ref: 'page:lab/soba/', spot: '海草のそば屋', x: M, y: UP, label: 'そばの端を結ぶと', kind: '見る' },
       { ref: 'page:tools/kagi/', spot: 'たこが留守番の家', x: R, y: LOW, label: '鍵しめたっけ？', kind: '使う' },
@@ -287,6 +287,17 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'story:tate-wa-otto', spot: '黒いマスの新聞社', x: TILE.w + M, y: LOW },
       { ref: 'page:lab/kiru/', spot: 'カニのカード屋', x: M, y: LOW, label: '何回きればまざる？', kind: '見る' },
       { ref: 'page:tools/shinseki/', spot: '貝の本家', x: TILE.w + L, y: LOW, label: 'あの人、だれだっけ？', kind: '使う' },
+    ],
+  },
+  {
+    // Under the bottom of the sea, upside down: the next works go here (`FREE` in machi-uragawa.ts, six spots).
+    id: 'uragawa', name: '地球のうらがわ', wide: true, sea: true, places: [
+      { ref: 'page:lab/michi/', spot: '近道のトンネル', x: L, y: 232, label: '渋滞の町に近道を', kind: '見る' },
+      { ref: 'page:lab/make-make/', spot: '下がる矢印の店', x: M, y: 232, label: '負ける遊びを2つ', kind: '見る' },
+      { ref: 'page:tools/tsumetaku-mienai/', spot: '冷蔵庫の郵便局', x: TILE.w + L, y: 232, label: 'この返事、冷たく見えない？', kind: '使う' },
+      { ref: 'page:lab/tanjobi/', spot: 'ケーキの集会所', x: TILE.w + R, y: 232, label: '同じ誕生日の人', kind: '見る' },
+      { ref: 'page:tools/kiriban/', spot: 'あと1でそろう塔', x: R, y: 456, label: 'キリのいい日さがし', kind: '使う' },
+      { ref: 'page:lab/bus/', spot: '3台いっしょのバス停', x: TILE.w + M, y: 456, label: 'バスを何分待つ？', kind: '見る' },
     ],
   },
 ];

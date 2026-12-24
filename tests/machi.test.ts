@@ -1,8 +1,9 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DISTRICTS, MACHI_KEY, PLACES, TILE, addBeen, parseBeen, placeId, placeOf, timeOfDay, tortoiseAt } from '../src/lib/machi';
-import { drawDistrict } from '../src/lib/machi-art';
+import { drawDistrict, housesOf } from '../src/lib/machi-art';
 import { drawGround, origins, wet } from '../src/lib/machi-ground';
+import { otherSide } from '../src/lib/machi-time';
 import { siteStorage } from '../src/lib/site-storage';
 
 const jst = (s: string) => Date.parse(`${s}:00+09:00`);
@@ -56,7 +57,7 @@ describe('町の地図', () => {
     for (const shape of ['wide', 'tall'] as const) {
       const { svg, w, h } = drawGround(shape);
       expect(svg).not.toMatch(/NaN|undefined|Infinity/);
-      expect(h / TILE.h).toBe(shape === 'wide' ? 14 : 28);
+      expect(h / TILE.h).toBe(shape === 'wide' ? 15 : 30);
       expect(w).toBe(shape === 'wide' ? 1440 : 720);
       expect(Object.keys(origins(shape).at)).toEqual(DISTRICTS.map((d) => d.id));
       // The boat is the one place that belongs on water.
@@ -69,6 +70,23 @@ describe('町の地図', () => {
 
   it('tells the time of day', () => {
     expect([4, 6, 12, 17, 18].map(timeOfDay)).toEqual(['night', 'morning', 'day', 'evening', 'night']);
+  });
+});
+
+describe('地球のうらがわ', () => {
+  it('has its light twelve hours later, by the same function the page sends as text', () => {
+    const sent = new Function(`return (${otherSide})`)() as typeof otherSide;
+    for (let h = 0; h < 24; h++) expect(sent(timeOfDay(h))).toBe({ morning: 'evening', day: 'night', evening: 'morning', night: 'day' }[timeOfDay(h)]);
+    expect(timeOfDay(12)).toBe('day');
+    expect(otherSide(timeOfDay(12))).toBe(timeOfDay(0));
+  });
+
+  it('hangs its houses on the map, without snow, and stands them up for the row of shadows', () => {
+    const hanging = drawDistrict('uragawa', false).base;
+    expect(hanging.match(/rotate\(180/g)!.length).toBeGreaterThan(12);
+    expect(hanging).not.toContain('yuki');
+    for (const [ref, art] of housesOf('uragawa')) expect(art.base, ref).not.toContain('rotate(180');
+    expect(drawDistrict('uragawa', false).base).toBe(hanging);
   });
 });
 

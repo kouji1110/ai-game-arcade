@@ -85,6 +85,13 @@ button {
   cursor: pointer;
 }
 
+/* A double tap selected the whole frame of a picture or a game and laid the yellow of ::selection over it. */
+iframe,
+canvas {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 ::selection {
   background: var(--hi);
   color: var(--on-hi);

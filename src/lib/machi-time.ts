@@ -6,6 +6,9 @@ export function timeOfDay(hour: number): TimeOfDay {
   return hour < 16 ? 'day' : 'evening';
 }
 
+/** 地球のうらがわ: twelve hours away, so its evening is our morning. */
+export const otherSide = (t: TimeOfDay): TimeOfDay => (({ morning: 'evening', day: 'night', evening: 'morning', night: 'day' }) as const)[t];
+
 /** Japan's clock at `ms`. */
 export function jstParts(ms: number): { day: number; weekday: number; hour: number; minute: number; month: number } {
   const d = new Date(ms + 9 * 3_600_000);

@@ -1,0 +1,60 @@
+/* 地球のうらがわ, the last district of 町の地図 (lib/machi-uragawa.ts): its light is the light of twelve hours later
+   (`data-ura`), there is no snow, and whoever stands there stands on his head. `--ura` = its share of the map's height. */
+.machi[data-time] .machi-map > .machi-dusk {
+  bottom: calc(var(--ura) * 0.9);
+  /* The night ends inside the earth, not along a line. */
+  background-image: linear-gradient(to top, #ffffff, #ffffff00 3vw);
+}
+.machi[data-ura] .machi-map > .machi-dusk.is-ura {
+  top: calc(100% - var(--ura) * 0.9);
+  bottom: 0;
+  background-color: #ffffff;
+  background-image: linear-gradient(#ffffff, #ffffff00 3vw);
+}
+.machi[data-ura='morning'] .machi-map > .machi-dusk.is-ura {
+  background-color: #ffeedd;
+}
+.machi[data-ura='evening'] .machi-map > .machi-dusk.is-ura {
+  background-color: #f6cdaa;
+}
+.machi[data-ura='night'] .machi-map > .machi-dusk.is-ura {
+  background-color: #55649c;
+}
+.machi[data-ura] [data-district='uragawa'] .machi-lights {
+  opacity: 0;
+}
+.machi[data-ura='evening'] [data-district='uragawa'] .machi-lights {
+  opacity: 0.8;
+}
+.machi[data-ura='night'] [data-district='uragawa'] .machi-lights {
+  opacity: 1;
+}
+.machi[data-ura='night'] [data-ura-sun] {
+  display: none;
+}
+
+/* Its name stands over the fire in the middle of the earth, at any hour. */
+.machi[data-time] [data-district='uragawa'] h2 {
+  color: #ffffff;
+  --halo: #4a2a24;
+}
+
+/* The lights go out on our side only. */
+.machi .machi-shoto {
+  background: linear-gradient(#070b2400, #070b2494 300px, #070b2494 calc(100% - var(--ura)), #070b2400 calc(100% - var(--ura) + 3vw));
+}
+.machi.is-out .machi-tile[data-district='uragawa'] li:not(.is-been, .is-found) a:not(:hover, :focus-visible) .machi-name {
+  background: #ffffff;
+  color: #0f1014;
+}
+
+/* 部長 holds on to the ground there: 108 of the 720 units above his place. */
+[data-district='uragawa'] .kame {
+  margin-top: -15%;
+}
+[data-district='uragawa'] .kame svg {
+  transform: scaleY(-1);
+}
+[data-district='uragawa'] .kame.is-edge svg {
+  transform: scale(-1);
+}
