@@ -5,6 +5,7 @@ import { Ant, LAWS } from '../src/lib/lab/ant';
 import { room, chance as sameDay, dateOf } from '../src/lib/lab/birthday';
 import { collect, expected as fullSet, pair, waitFor } from '../src/lib/lab/gacha';
 import { TOYS } from '../src/lib/lab/gacha-toys';
+import { chanceNone, own, parties, ringSwap, shuffle } from '../src/lib/lab/koukan';
 import { PEOPLE, TRIES, chance as allFind, circles, fill, rings, search } from '../src/lib/lab/boxes';
 import { buses, expected, nextBus } from '../src/lib/lab/bus';
 import { around, grow, isLess, report } from '../src/lib/lab/friends';
@@ -374,5 +375,39 @@ describe('ガチャ', () => {
     const both = mean(Array.from({ length: 20000 }, () => pair(rnd, 10)));
     expect(both).toBeCloseTo(exact, 0);
     expect(both / 2).toBeLessThan(fullSet(10));
+  });
+});
+
+describe('プレゼント交換', () => {
+  const some = (n: number) => 1 - chanceNone(n);
+
+  it('gives somebody their own back about as often with 100 as with 10', () => {
+    expect(some(2)).toBeCloseTo(1 / 2, 10);
+    expect(some(3)).toBeCloseTo(2 / 3, 10);
+    expect(some(4)).toBeCloseTo(15 / 24, 10);
+    expect(some(10)).toBeCloseTo(1 - 1 / Math.E, 6);
+    expect(some(100)).toBeCloseTo(1 - 1 / Math.E, 12);
+  });
+
+  it('does so when really mixed: one person on average gets their own back', () => {
+    const rnd = random(11);
+    for (const n of [10, 100]) {
+      const all = parties(rnd, n, 20000);
+      expect(all.filter((k) => k > 0).length / all.length).toBeCloseTo(some(n), 1);
+      expect(all.reduce((a, b) => a + b, 0) / all.length).toBeCloseTo(1, 1);
+    }
+    expect([...shuffle(rnd, 30)].sort((a, b) => a - b)).toEqual(Array.from({ length: 30 }, (_, i) => i));
+  });
+
+  it('never does in a ring where everybody hands theirs to the right', () => {
+    const rnd = random(12);
+    for (const n of [2, 10, 100]) {
+      for (let t = 0; t < 200; t++) {
+        const { order, holds } = ringSwap(rnd, n);
+        expect(own(holds)).toEqual([]);
+        expect(holds[order[0]!]).toBe(order[1]);
+        expect(new Set(holds).size).toBe(n);
+      }
+    }
   });
 });

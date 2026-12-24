@@ -1,0 +1,296 @@
+---
+import LabPage from '../../components/LabPage.astro';
+
+const ROWS = [2, 3, 4, 5, 10, 100];
+---
+
+<LabPage slug="koukan">
+  <section class="lab-stage kk" data-kk aria-label="まぜて配る">
+    <div class="lab-seg kk-sizes" role="group" aria-label="人数" data-sizes>
+      <button type="button" value="10" aria-pressed="true">10人</button>
+      <button type="button" value="30" aria-pressed="false">30人</button>
+      <button type="button" value="100" aria-pressed="false">100人</button>
+    </div>
+    <canvas class="kk-ring" data-ring role="img" aria-label="輪になって座る人と、それぞれのプレゼント。服と包み紙が同じ柄なら、自分のプレゼント"></canvas>
+    <p class="lab-say" role="status" data-say>服と同じ柄の包みが、自分のプレゼントです。</p>
+    <p class="lab-tally" data-tally></p>
+    <div class="lab-row kk-keys"><button type="button" class="btn btn-hi" data-mix>まぜて配る</button></div>
+  </section>
+
+  <section class="lab-stage" data-kk-many aria-label="1000回ずつためす">
+    <h2>10人の会と、100人の会を1000回ずつ</h2>
+    <div class="lab-row"><button type="button" class="btn btn-hi" data-many>1000回ずつためす</button></div>
+    <div class="kk-out" data-out hidden>
+      <p class="kk-note">自分のが戻った人が、1人でもいた会</p>
+      <div class="kk-two">
+        <p class="lab-big"><span class="kk-name"><i class="kk-ten"></i>10人の会</span><b data-pct="0"></b><span data-num="0"></span></p>
+        <p class="lab-big"><span class="kk-name"><i class="kk-hundred"></i>100人の会</span><b data-pct="1"></b><span data-num="1"></span></p>
+      </div>
+      <canvas class="kk-chart" data-chart role="img" aria-label="10人の会と100人の会で、だれかに自分のが戻った割合が、回を重ねるごとにどう変わったかの折れ線"></canvas>
+      <p class="kk-tell" data-mean></p>
+      <div data-result></div>
+    </div>
+  </section>
+
+  <section class="lab-stage kk" data-kk-ring aria-label="だれにも戻らない配り方">
+    <h2>自分のが戻らないようにするには</h2>
+    <ol class="kk-steps">
+      <li>立つ順を、くじで決める</li>
+      <li>その順に、輪になる</li>
+      <li>全員いっせいに、右どなりへ渡す</li>
+    </ol>
+    <canvas class="kk-ring" data-ring role="img" aria-label="10人が輪になり、全員が右どなりへプレゼントを渡す"></canvas>
+    <p class="lab-say" role="status" data-say>となりに渡すので、自分のは戻りません。</p>
+    <div class="lab-row kk-keys"><button type="button" class="btn btn-hi" data-pass>順を決めて、渡す</button></div>
+    <p class="kk-tell">去年と同じ人にならないように、順は毎回くじで決め直します。</p>
+  </section>
+
+  <Fragment slot="why">
+    <p>大事なのは、「戻ってくる人は、平均で何人か」です。</p>
+    <p>10人の会なら、あなたが自分のを受け取る割合は10分の1。それが10人ぶんあるので、平均で1人です。100人の会なら、割合は100分の1に下がりますが、人が100人います。やっぱり平均で1人。</p>
+    <p>平均が1人でも、2人や3人に戻る会があるので、だれにも戻らない会も残ります。その割合は、5人以上なら、何人でも37%くらいです。残りの約63%の会では、だれかに自分のが戻っています。</p>
+    <table class="kk-table">
+      <thead><tr><th scope="col">人数</th><th scope="col">1人が自分のを引く</th><th scope="col">だれかに戻る</th></tr></thead>
+      <tbody>
+        {ROWS.map((n) => <tr data-row={n}><th scope="row">{n}人</th><td data-one /><td data-some /></tr>)}
+      </tbody>
+    </table>
+    <p>この表は、全員が自分以外のを受け取る配り方が何通りあるかを数える式で、この画面で計算しています。そういう並べ方は「完全順列」とよばれ、300年ほど前にモンモールという人が調べました。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { chanceNone, own, parties, ringSwap, shuffle } from '../../lib/lab/koukan';
+  import { fresh } from '../../lib/lab/rng';
+  import { choose, done, font, hiLine, loop, onLook, pen, reduced } from '../../scripts/lab/kit';
+  import { drawScene, type Scene } from '../../scripts/lab/koukan-draw';
+
+  onPage('lab-koukan', (signal) => {
+    const first = document.querySelector<HTMLElement>('[data-kk]');
+    const many = document.querySelector<HTMLElement>('[data-kk-many]');
+    const last = document.querySelector<HTMLElement>('[data-kk-ring]');
+    if (!first || !many || !last) return;
+    const q = <T extends HTMLElement = HTMLElement>(from: HTMLElement, s: string) => from.querySelector<T>(s)!;
+    const rnd = fresh();
+    const seq = (n: number) => Array.from({ length: n }, (_, i) => i);
+    /** For each present (by its owner), who holds it. */
+    const holderOf = (holds: readonly number[]) => {
+      const at = new Array<number>(holds.length);
+      holds.forEach((owner, who) => (at[owner] = who));
+      return at;
+    };
+    const paint = (canvas: HTMLCanvasElement, scene: Scene) => {
+      const { c, w, t } = pen(canvas);
+      if (w) drawScene(c, t, w, scene);
+    };
+
+    for (const tr of document.querySelectorAll<HTMLElement>('[data-row]')) {
+      const n = Number(tr.dataset.row);
+      q(tr, '[data-one]').textContent = `${Math.round(100 / n)}%`;
+      q(tr, '[data-some]').textContent = `${((1 - chanceNone(n)) * 100).toFixed(1)}%`;
+    }
+
+    // ---- one party to watch
+    const ring = q<HTMLCanvasElement>(first, '[data-ring]');
+    const mixKey = q<HTMLButtonElement>(first, '[data-mix]');
+    let scene: Scene = { n: 10, seat: seq(10), holds: seq(10), light: false };
+    let mixed = 0;
+    let withSome = 0;
+    let time = 0;
+    let order: number[] = []; // the order in which the presents set off
+    const draw = () => paint(ring, scene);
+    const told = () => {
+      scene = { ...scene, fly: undefined, light: true };
+      const back = own(scene.holds);
+      const n = back.length;
+      mixed++;
+      if (n) withSome++;
+      q(first, '[data-say]').textContent = !n ? 'だれにも、自分のは戻りませんでした。' : back.includes(0) ? (n === 1 ? 'あなたに、あなたのが戻りました。' : `あなたをふくむ${n}人に、自分のが戻りました。`) : `${n}人に、自分のが戻りました。`;
+      q(first, '[data-tally]').textContent = `${scene.n}人で${mixed}回まぜて、だれかに戻ったのは${withSome}回`;
+      mixKey.disabled = false;
+      draw();
+    };
+    const fly = loop(signal, (dt) => {
+      time += dt;
+      const f = scene.fly!;
+      (f.at as number[]).forEach((_, owner) => ((f.at as number[])[owner] = Math.max(0, Math.min(1, (time - (order[owner]! / scene.n) * 0.9) / 0.9))));
+      draw();
+      if (time < 1.9) return true;
+      told();
+      return false;
+    });
+    mixKey.addEventListener('click', () => {
+      const from = holderOf(scene.holds);
+      scene = { ...scene, holds: shuffle(rnd, scene.n), light: false, fly: { from, at: new Array<number>(scene.n).fill(0), round: false } };
+      mixKey.textContent = 'もう一回まぜる';
+      if (reduced()) return told();
+      mixKey.disabled = true;
+      order = shuffle(rnd, scene.n);
+      time = 0;
+      q(first, '[data-say]').textContent = 'まぜています。';
+      fly.start();
+    });
+    choose(q(first, '[data-sizes]'), (v) => {
+      fly.stop();
+      const n = Number(v);
+      scene = { n, seat: seq(n), holds: seq(n), light: false };
+      mixed = withSome = 0;
+      mixKey.disabled = false;
+      mixKey.textContent = 'まぜて配る';
+      q(first, '[data-say]').textContent = n > 40 ? '小さい数字が席、箱の数字がだれのプレゼントかです。' : n > 15 ? '服と同じ番号の包みが、自分のプレゼントです。' : '服と同じ柄の包みが、自分のプレゼントです。';
+      q(first, '[data-tally]').textContent = n > 40 ? '太いわくの1番が、あなたです。' : '';
+      draw();
+    });
+
+    // ---- a thousand parties each
+    const TIMES = 1000;
+    const GROUPS = [10, 100];
+    const FROM = 30; // the chart begins here
+    const chart = q<HTMLCanvasElement>(many, '[data-chart]');
+    let runs: number[][] = []; // for each size: parties so far with somebody's own back, after 1, 2, …
+    let backs: number[] = [];
+    let upto = 0;
+    const graph = () => {
+      if (!runs.length || upto < FROM) return;
+      const { c, w, h, t } = pen(chart);
+      if (!w) return;
+      const [left, right, top, foot] = [44, 58, 10, 26];
+      const x = (i: number) => left + ((i + 1 - FROM) / (TIMES - FROM)) * (w - left - right);
+      const y = (v: number) => top + (1 - v) * (h - top - foot);
+      c.font = font(13, false);
+      c.textBaseline = 'middle';
+      c.textAlign = 'right';
+      for (const v of [0, 0.5, 1]) {
+        c.fillStyle = t.line;
+        c.fillRect(left, y(v), w - left - right, 1);
+        c.fillStyle = t.muted;
+        c.fillText(`${v * 100}%`, left - 6, y(v));
+      }
+      c.textBaseline = 'alphabetic';
+      c.textAlign = 'left';
+      c.fillText(`${FROM}回`, left, h - 6);
+      c.textAlign = 'right';
+      c.fillText(`${TIMES}回`, w - right, h - 6);
+      const trace = (g: number) => () => {
+        for (let i = FROM - 1; i < upto; i++) c[i >= FROM ? 'lineTo' : 'moveTo'](x(i), y(runs[g]![i]! / (i + 1)));
+      };
+      // 100 goes under, wide and yellow; 10 runs over it, thin and dark: both are seen even where they meet.
+      hiLine(c, t, 6, trace(1));
+      c.beginPath();
+      trace(0)();
+      c.strokeStyle = t.text;
+      c.lineWidth = 2;
+      c.stroke();
+      // Names at the ends, kept apart.
+      const ends = GROUPS.map((n, g) => ({ n, at: y(runs[g]![upto - 1]! / upto) }));
+      const [a, b] = ends[0]!.at <= ends[1]!.at ? [ends[0]!, ends[1]!] : [ends[1]!, ends[0]!];
+      const push = Math.max(0, 20 - (b.at - a.at)) / 2;
+      c.font = font(14);
+      c.textAlign = 'left';
+      c.textBaseline = 'middle';
+      c.fillStyle = t.text;
+      c.fillText(`${a.n}人`, x(upto - 1) + 9, a.at - push);
+      c.fillText(`${b.n}人`, x(upto - 1) + 9, b.at + push);
+    };
+    const numbers = () => {
+      GROUPS.forEach((_, g) => {
+        const hit = runs[g]![upto - 1]!;
+        q(many, `[data-pct="${g}"]`).textContent = `${((hit / upto) * 100).toFixed(1)}%`;
+        q(many, `[data-num="${g}"]`).textContent = `${upto}回のうち${hit}回`;
+      });
+    };
+    const pour = loop(signal, (dt) => {
+      // Slow at first, where the lines still jump about.
+      upto = reduced() ? TIMES : Math.min(TIMES, upto + Math.max(1, Math.round(dt * (20 + upto * 1.3))));
+      numbers();
+      graph();
+      if (upto < TIMES) return true;
+      q(many, '[data-mean]').textContent = `自分のが戻った人の数は、1回の会につき平均で、10人の会が${(backs[0]! / TIMES).toFixed(2)}人、100人の会が${(backs[1]! / TIMES).toFixed(2)}人でした。`;
+      q<HTMLButtonElement>(many, '[data-many]').disabled = false;
+      done(many);
+      return false;
+    });
+    q<HTMLButtonElement>(many, '[data-many]').addEventListener('click', (e) => {
+      const key = e.currentTarget as HTMLButtonElement;
+      const results = GROUPS.map((n) => parties(rnd, n, TIMES));
+      backs = results.map((r) => r.reduce((a, b) => a + b, 0));
+      runs = results.map((r) => {
+        let hit = 0;
+        return r.map((k) => (hit += k ? 1 : 0));
+      });
+      upto = 0;
+      key.disabled = true;
+      key.textContent = 'もう一度、1000回ずつ';
+      q(many, '[data-out]').hidden = false;
+      q(many, '[data-mean]').textContent = '';
+      pour.start();
+      q(many, '[data-out]').scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+    });
+
+    // ---- the ring nobody gets their own back from
+    const circle = q<HTMLCanvasElement>(last, '[data-ring]');
+    const passKey = q<HTMLButtonElement>(last, '[data-pass]');
+    const N = 10;
+    let round: Scene = { n: N, seat: seq(N), holds: seq(N), light: false };
+    let next = ringSwap(rnd, N);
+    let from: number[] = round.seat.slice();
+    let t0 = 0;
+    const turn = () => paint(circle, round);
+    const seatOf = (o: readonly number[]) => holderOf(o);
+    const WALK = 1;
+    const PAUSE = 0.35;
+    const PASS = 1;
+    const passed = () => {
+      round = { n: N, seat: seatOf(next.order), holds: next.holds, light: true };
+      q(last, '[data-say]').textContent = `全員がとなりの人のを受け取りました。自分のが戻った人は${own(next.holds).length}人。`;
+      passKey.disabled = false;
+      passKey.textContent = 'もう一度、順を決めて渡す';
+      turn();
+    };
+    const walk = loop(signal, (dt) => {
+      t0 += dt;
+      const to = seatOf(next.order);
+      if (t0 < WALK + PAUSE) {
+        const k = Math.min(1, t0 / WALK);
+        const e = k * k * (3 - 2 * k);
+        // Everybody takes the shorter way round to their new place.
+        const walking = from.map((a, who) => {
+          let d = (((to[who]! - a) % N) + N) % N;
+          if (d > N / 2) d -= N;
+          return a + d * e;
+        });
+        round = { n: N, seat: to, walk: walking, holds: seq(N), light: false };
+        q(last, '[data-say]').textContent = 'くじの順に、輪になります。';
+      } else {
+        const f = Math.min(1, (t0 - WALK - PAUSE) / PASS);
+        round = { n: N, seat: to, holds: next.holds, light: false, fly: { from: seq(N), at: new Array<number>(N).fill(f), round: true } };
+        q(last, '[data-say]').textContent = '右どなりへ渡します。';
+        if (f >= 1) {
+          passed();
+          return false;
+        }
+      }
+      turn();
+      return true;
+    });
+    passKey.addEventListener('click', () => {
+      from = round.seat.slice();
+      next = ringSwap(rnd, N);
+      if (reduced()) return passed();
+      passKey.disabled = true;
+      t0 = 0;
+      walk.start();
+    });
+
+    onLook(ring, signal, draw);
+    onLook(circle, signal, turn);
+    onLook(chart, signal, graph);
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/lab.css';
+  @import '../../styles/lab-koukan.css';
+  @import '../../styles/lab-why.css';
+</style>

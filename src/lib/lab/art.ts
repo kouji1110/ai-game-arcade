@@ -107,6 +107,15 @@ function capsules(): string {
   const heap = ([[128, 88, INK, -20], [164, 94, HI, 12], [200, 87, GREY, -35], [146, 60, GREY, 30], [184, 62, INK, 18]] as [number, number, string, number][]).map((b) => ball(...b)).join('');
   return `${ground(PALE)}<path d="M96 112V76a68 62 0 0 1 136 0v36z" fill="#c9ccd6" stroke="${INK}" stroke-width="5"/>${heap}<rect x="86" y="110" width="156" height="90" rx="18" fill="${INK}"/><circle cx="134" cy="148" r="21" fill="${PALE}"/><rect x="117" y="143" width="34" height="10" rx="5" fill="${INK}"/><rect x="172" y="152" width="50" height="34" rx="9" fill="${GREY}"/>${ball(262, 170, HI, 25)}`;
 }
+function swap(): string {
+  /** A wrapped box with its bow. */
+  const box = (x: number, y: number, s: number, f: string, tie: string, turn: number) =>
+    `<g transform="translate(${x} ${y}) rotate(${turn})"><rect x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}" rx="${s / 9}" fill="${f}"/><path d="M0 ${-s / 2}v${s}M${-s / 2} 0h${s}" stroke="${tie}" stroke-width="${s / 8}"/><path d="M0 ${-s / 2}c${-s / 3} ${-s / 2.400} ${-s / 1.700} 0 0 0c${s / 1.700} 0 ${s / 3} ${-s / 2.400} 0 0" fill="none" stroke="${f}" stroke-width="${s / 11}" stroke-linejoin="round"/></g>`;
+  // It goes out, round, and toward the place it left. The list and the card cut the edges: all stays in the middle.
+  const path = `<path d="M118 88C130 40 236 34 244 92S194 158 148 134" fill="none" stroke="${HI}" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 14"/><path d="M164 128l-20 4 9 18" fill="none" stroke="${HI}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `${ground(INK)}${path}${box(106, 123, 56, PALE, INK, -6)}${box(184, 58, 30, GREY, PALE, 14)}${box(240, 108, 26, PALE, GREY, -16)}`;
+}
 const ART: Record<string, () => string> = {
+  koukan: swap,
   gacha: capsules, detarame: press, hako: boxes, ari: ant, life, 'monty-hall': doors, 'make-make': lines, tanjobi: days, bus, senkyo: vote, tomodachi: friends, michi: roads };
 export const labArt = (slug: string) => ART[slug]?.() ?? ground(INK);

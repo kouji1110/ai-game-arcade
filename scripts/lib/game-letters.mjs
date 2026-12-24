@@ -40,6 +40,7 @@ export const GAME_LETTERS = [
   { slug: 'kidoku-tsukezu', file: 'futo', font: 'm-plus-1', weight: 900, more: '/0123456789:AB、。「」あいうえおかがきくけげこさしじずせただちっつてとどなにのはびふへほまみむもらるわをんイェカグザシスゼタトハバピフプミルレンー三二人会何分司唐営図土変好学室家寿嵐店待悪揚教文方族既日明時曜書村来果業次母焼父知章第結習葉西話読課議買通遊長開階青館高鳥（）／？' },
   { slug: 'santa-no-shitami', file: 'tego', font: 'new-tegomin', weight: 400, from: ['index.html', 'game.js', 'logic.js'], only: /./, more: '0123456789Z（）？' },
   { slug: 'ugoitenaimon', file: 'yuhi', font: 'reggae-one', weight: 400, more: said('ugoitenaimon', ['index.html', 'game.js', 'logic.js']) + '.m' },
+  { slug: 'cake-wa-buji', file: 'kiwi', font: 'kiwi-maru', weight: 500, more: said('cake-wa-buji', ['index.html', 'game.js', 'logic.js', 'words.js', 'open.js']) + '.m%' },
   ...mannaka(),
 ];
 /** Only the Japanese letters, marks and figures that these files really say (comments left out). */

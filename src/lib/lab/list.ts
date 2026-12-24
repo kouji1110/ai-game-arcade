@@ -89,6 +89,12 @@ export const EXPERIMENTS: readonly Experiment[] = [
     ask: { q: '10種類のおもちゃが、同じ割合で出るガチャがあります。全部そろうまで、平均で何回まわす？', choices: ['15回くらい', '20回くらい', '30回くらい', '50回くらい'], answer: 2, after: '30回くらい（平均29回ほど）。9種類までは、平均19回ほど。さいごの1つを待つだけで、平均10回かかります。' },
     publishedAt: '2026-12-24T12:10:00+09:00',
   },
+  {
+    slug: 'koukan', title: 'プレゼント交換で自分のが戻る？', known: '完全順列（モンモールの問題）',
+    summary: 'まず1回まぜて配るところから。つぎに10人の会と100人の会を、1000回ずつ。',
+    ask: { q: '10人のプレゼント交換と、100人の交換。だれか1人でも自分のプレゼントが戻ってくるのは、どちらが多い？', choices: ['10人のほう', '100人のほう', 'どちらもほとんど同じ'], answer: 2, after: 'どちらもほとんど同じです。約63%、10回に6回くらいは、だれかに自分のが戻ります。人数がふえても、ほぼ変わりません。' },
+    publishedAt: '2026-12-24T14:14:00+09:00',
+  },
 ];
 export const labPath = (base: string, slug = '') => `${base.replace(/\/$/, '')}/lab/${slug ? `${slug}/` : ''}`;
 export const experimentOf = (slug: string) => EXPERIMENTS.find((e) => e.slug === slug);

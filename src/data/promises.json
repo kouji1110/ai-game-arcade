@@ -2828,5 +2828,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 290,
+    "due": 304,
+    "text": "第304回までに、「ケーキは無事か」を、何も知らない役のAIに遊んでもらい、5箱のうち3箱以上を無事に運べる人が半分以上いる",
+    "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

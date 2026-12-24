@@ -1,0 +1,429 @@
+/* ポスターのまま: ぶどう酒色の包み紙、生クリーム、いちご、鈴の金 */
+@font-face {
+  font-family: 'Kiwi';
+  src: url('kiwi.woff2') format('woff2');
+  font-display: swap;
+}
+:root {
+  --world: #8c1c3a;
+  --world-ink: #fff3df;
+  --world-soft: rgba(255, 243, 223, 0.16);
+  --wine: #5b1730;
+  --deep: #3c0f22;
+  --cream: #fff3df;
+  --red: #e2333f;
+  --gold: #ffc23d;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--deep);
+  color: var(--cream);
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
+body {
+  word-break: auto-phrase;
+  --ph: 1;
+}
+button {
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+#app,
+#play,
+#title {
+  position: absolute;
+  inset: 0;
+}
+#play {
+  display: none;
+}
+#app[data-screen='play'] #play {
+  display: block;
+}
+#view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  padding: max(6px, env(safe-area-inset-top, 0px)) 6px 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+#bar button {
+  pointer-events: auto;
+}
+.icon,
+#cold {
+  height: 44px;
+  border-radius: 22px;
+  background: var(--deep);
+  color: var(--cream);
+  flex: none;
+}
+.icon {
+  width: 44px;
+  display: grid;
+  place-items: center;
+}
+.icon svg,
+#cold svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#sound[aria-pressed='true'] .off,
+#sound[aria-pressed='false'] .on {
+  display: none;
+}
+#where {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 5px 16px 0;
+  border-radius: 22px;
+  background: var(--deep);
+  text-align: center;
+}
+#to {
+  display: block;
+  font: 400 16px/1.35 'Kiwi', sans-serif;
+  white-space: nowrap;
+}
+#way {
+  display: block;
+  height: 6px;
+  margin-top: 3px;
+  border-radius: 3px;
+  background: rgba(255, 243, 223, 0.2);
+}
+#wayDone {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 3px;
+  background: var(--gold);
+}
+#cold {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 12px 0 9px;
+  color: #bdeadf;
+  font: 400 18px/1 'Kiwi', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+#cold svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.8;
+}
+#cold b {
+  min-width: 1.2em;
+  font-weight: 400;
+  text-align: right;
+}
+#cold.out {
+  background: var(--red);
+  color: #fff;
+}
+#say {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: calc(max(6px, env(safe-area-inset-top, 0px)) + 58px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 9px 18px;
+  border-radius: 22px;
+  background: var(--cream);
+  color: var(--wine);
+  font: 400 17px/1.4 'Kiwi', sans-serif;
+  text-align: center;
+  pointer-events: none;
+}
+#say:empty {
+  display: none;
+}
+#spot {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  pointer-events: none;
+}
+#lift {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: max(9vh, 40px);
+  transform: translateX(-50%);
+  min-width: 220px;
+  min-height: 64px;
+  padding: 0 34px;
+  border-radius: 32px;
+  background: var(--gold);
+  color: var(--deep);
+  font: 400 22px/1 'Kiwi', sans-serif;
+}
+#lift:active {
+  transform: translateX(-50%) scale(0.97);
+}
+/* 結果: 皿の下にしく、レースの紙 */
+#end {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 18px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: var(--cream);
+  color: var(--wine);
+  animation: rise 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+#end::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% - 1px);
+  height: 11px;
+  background: radial-gradient(circle at 11px 11px, var(--cream) 10.5px, transparent 11px) 0 0 / 22px 11px repeat-x;
+}
+@keyframes rise {
+  from {
+    transform: translateY(60%);
+    opacity: 0;
+  }
+}
+#end .head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+#end h2 {
+  margin: 0;
+  font: 400 30px/1.2 'Kiwi', sans-serif;
+  white-space: nowrap;
+}
+#endScore {
+  margin: 0;
+  text-align: right;
+  white-space: nowrap;
+  font: 400 15px/1.2 'Kiwi', sans-serif;
+}
+#endScore b {
+  font-weight: 400;
+  font-size: 34px;
+}
+#endScore span {
+  display: block;
+  font-size: 13px;
+}
+#endLine {
+  margin: 6px 0 0;
+  font: 400 17px/1.5 'Kiwi', sans-serif;
+}
+#why {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+#why li {
+  display: grid;
+  grid-template-columns: 58px 1fr;
+  gap: 10px;
+}
+#why li i {
+  font-style: normal;
+  color: #a03a55;
+  text-align: right;
+  white-space: nowrap;
+}
+#why b {
+  font-weight: 700;
+}
+.row {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+.btn {
+  min-height: 54px;
+  padding: 6px 14px;
+  border-radius: 27px;
+  background: #ecd6bf;
+  color: var(--wine);
+  font: 400 17px/1.2 'Kiwi', sans-serif;
+}
+.btn.main {
+  background: var(--red);
+  color: #fff;
+}
+.btn:active {
+  transform: scale(0.98);
+}
+button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+#live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: rgba(60, 15, 34, 0.72);
+}
+#card {
+  width: min(460px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--cream);
+  color: var(--wine);
+}
+#card h2 {
+  margin: 0 0 12px;
+  font: 400 24px/1.3 'Kiwi', sans-serif;
+}
+#card p {
+  margin: 0 0 10px;
+  font-size: 15px;
+  line-height: 1.75;
+}
+#card > .btn {
+  width: 100%;
+  margin-top: 8px;
+}
+.cakes {
+  display: grid;
+  gap: 8px;
+}
+.cakes button {
+  display: grid;
+  grid-template-columns: 74px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 66px;
+  padding: 4px 16px 4px 6px;
+  border-radius: 16px;
+  background: #f3dfc7;
+  text-align: left;
+}
+.cakes button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.cakes canvas {
+  width: 74px;
+  height: 58px;
+  display: block;
+}
+.cakes b {
+  display: block;
+  font: 400 16px/1.35 'Kiwi', sans-serif;
+}
+.cakes small {
+  font-size: 13px;
+}
+.cakes em {
+  font: 400 18px/1 'Kiwi', sans-serif;
+  color: var(--red);
+}
+@media (min-aspect-ratio: 1/1) {
+  #bar {
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  #end {
+    left: auto;
+    right: 0;
+    top: 0;
+    width: min(40%, 430px);
+    padding: 26px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    animation-name: slide;
+  }
+  #end::before {
+    top: 0;
+    bottom: 0;
+    left: -10px;
+    right: auto;
+    width: 11px;
+    height: auto;
+    background: radial-gradient(circle at 11px 11px, var(--cream) 10.5px, transparent 11px) 0 0 / 11px 22px repeat-y;
+  }
+  #endLine {
+    font-size: 19px;
+  }
+  #why {
+    font-size: 15px;
+    margin-top: 16px;
+  }
+}
+@keyframes slide {
+  from {
+    transform: translateX(60%);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #end {
+    animation: none;
+  }
+}

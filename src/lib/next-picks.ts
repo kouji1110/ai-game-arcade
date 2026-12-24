@@ -7,6 +7,7 @@ export type Ref = `${Shelf}:${string}`;
 export const CURATED: Record<Ref, Ref[]> = {
   // ゲームのあとは、1つめをいつもゲームに。もう1本遊びたくて残っている人が多い（12月24日のレビュー）
   'game:yomawari': ['game:kotei-yukigassen', 'game:oyasumi-danchi', 'story:mikan-ga-hitotsu'],
+  'game:cake-wa-buji': ['game:kitta-hito', 'game:santa-no-shitami', 'tool:cake'],
   'game:ugoitenaimon': ['game:kotei-yukigassen', 'game:jidou-door', 'uso:tokei'],
   'game:santa-no-shitami': ['game:yuki-no-ashiato', 'game:hitori-osouji', 'art:danchi-monohoshi'],
   'story:hyakunijuu-made': ['story:matsutake-no-basho', 'art:danchi-monohoshi', 'game:ganjitsu-ichimai'],
@@ -73,6 +74,7 @@ export const CURATED: Record<Ref, Ref[]> = {
   'game:kitta-hito': ['game:mofu-no-toriai', 'tool:cake', 'game:kotatsu-kara'],
   'tool:cake': ['game:kitta-hito', 'tool:tsutsumi', 'game:ganjitsu-ichimai'],
   'art:madogawa-no-seki': ['art:danchi-monohoshi', 'game:sonna-koto', 'story:tonari-no-wifi'],
+  'art:yuki-no-michi': ['art:furitsumoru', 'game:yuki-no-ashiato', 'game:kousui-kakuritsu'],
   'art:dareka-no-hikidashi': ['art:danchi-monohoshi', 'story:tonari-no-wifi', 'game:oshiire'],
   'story:negiri-jizo': ['story:douzo-goyukkuri', 'story:hoshi-hitotsu', 'game:otsuri'],
   'story:douzo-goyukkuri': ['story:mikan-ga-hitotsu', 'game:kaiyaku', 'game:ganjitsu-ichimai'],
@@ -149,7 +151,7 @@ export function nextPicks(current: Ref, available: ReadonlySet<Ref> | readonly R
 export const HOME_PICKS: readonly { slug: string; how: string }[] = [
   { slug: 'sonna-koto', how: 'ひとりで・1問1分' },
   { slug: 'ichiman-nen', how: 'ひとりで・6分' },
-  { slug: 'kaiyaku', how: 'ひとりで・10分' },
+  { slug: 'cake-wa-buji', how: 'ひとりで・1箱1分' },
   { slug: 'mofu-no-toriai', how: 'ふたりで・5分' },
   { slug: 'santa-no-shitami', how: 'ひとりで・1軒1分' },
   { slug: 'muzai-no-houga', how: '3人から8人・15分' },

@@ -1,0 +1,189 @@
+/* 実験室: the present exchange (lab/koukan.astro). */
+.kk {
+  justify-items: center;
+  text-align: center;
+  scroll-margin-top: 66px;
+}
+
+.kk > *,
+.kk-out > * {
+  min-width: 0;
+}
+
+.kk-sizes {
+  justify-content: center;
+}
+
+.kk-sizes button {
+  min-width: 76px;
+}
+
+.lab-stage .kk-ring {
+  width: 100%;
+  max-width: 560px;
+  aspect-ratio: 1;
+}
+
+.kk .lab-say {
+  min-height: 3.4em;
+  max-width: 24em;
+  text-wrap: balance;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+@media (min-width: 761px) {
+  .kk .lab-say {
+    min-height: 1.75em;
+  }
+}
+
+.kk .lab-tally:empty {
+  display: block;
+}
+
+.kk .lab-tally {
+  min-height: 1.6em;
+}
+
+.kk-keys {
+  justify-content: center;
+}
+
+.kk-keys .btn {
+  min-width: 220px;
+}
+
+.kk-out {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.kk-out[hidden] {
+  display: none;
+}
+
+.kk-note {
+  margin: 0;
+  font-weight: 700;
+}
+
+.kk-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.kk-two .lab-big {
+  display: grid;
+  align-content: start;
+}
+
+.kk-two .lab-big > span {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.kk-two .lab-big b {
+  font-size: clamp(1.9rem, 9vw, 3.5rem);
+}
+
+.kk-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The same two lines as in the chart. */
+.kk-name i {
+  width: 22px;
+}
+
+.kk-ten {
+  height: 3px;
+  background: var(--text);
+}
+
+.kk-hundred {
+  height: 10px;
+  border: 2px solid var(--text);
+  border-radius: 5px;
+  background: var(--hi);
+}
+
+.kk-chart {
+  height: clamp(240px, 36vw, 320px);
+}
+
+.kk-tell {
+  margin: 0;
+  max-width: 40em;
+  font-weight: 700;
+}
+
+.kk-steps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: kk;
+}
+
+.kk-steps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px 8px 8px;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  font-weight: 700;
+  text-align: left;
+  counter-increment: kk;
+}
+
+.kk-steps li::before {
+  content: counter(kk);
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--bg);
+  font-family: var(--display);
+  font-weight: 800;
+}
+
+.kk-table {
+  width: 100%;
+  margin: 8px 0 16px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.kk-table th,
+.kk-table td {
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+
+.kk-table thead th {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.kk-table tr > :first-child {
+  text-align: left;
+}
+
+@media (max-width: 760px) {
+  .kk.lab-stage {
+    padding-inline: 12px;
+  }
+}

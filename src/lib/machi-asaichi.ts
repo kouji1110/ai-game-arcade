@@ -1,6 +1,6 @@
 /**
  * 朝市の通り, above 商店街 on 町の地図: one picture of 1440 like 坂の下, with twelve places for a
- * stall. Six are built; the other six are pitches the market has not filled yet (tarpaulins, fish
+ * stall. Eight are built; the other four are pitches the market has not filled yet (tarpaulins, fish
  * boxes, chalk, a hand cart). They are land, not buildings: a new work takes one of them over.
  */
 import { INK, PAVE, ROAD, SNOW, at, bare, circ, ground, lamp, lights, line, path, put, rect, shade, tree, words } from './machi-pen';
@@ -47,10 +47,6 @@ const gull = (x: number, y: number) =>
 
 function pitches() {
   // 左の半分
-  pitch(122, 196);
-  put(tarp(98, 176, '#3f7fb5', '#2f5d8c') + crate(154, 192) + crate(150, 170) + crate(188, 196) + gull(150, 148));
-  pitch(600, 196);
-  put(cart(590, 194) + box(647, 178) + tarp(565, 156, '#5f7f5c', '#46603f'));
   pitch(362, 462);
   put(shut(316, 452, '#d65061') + box(380, 456) + box(421, 460) + box(382, 438) + box(420, 442) + box(400, 420) + gull(405, 401));
   // 右の半分
@@ -62,7 +58,37 @@ function pitches() {
   put(cart(1296, 458) + crate(1372, 450) + box(1365, 428) + tarp(1346, 468, '#3f7f7a', '#2f625e'));
 }
 
-/* ---------- the six that are open ---------- */
+/* ---------- the ones that are open ---------- */
+
+/** ケーキ屋: 店が、持ち手のついたケーキの箱。窓に、サンタの鼻 */
+function cakeya() {
+  shade(122, 196, 158);
+  put(line('M92 62C92 36 104 28 122 28S152 36 152 62', '#8c1c3a', 11));
+  put(rect(50, 60, 144, 136, '#fffaf0', 3) + rect(50, 60, 144, 44, '#f3dfc7', 3) + rect(50, 101, 144, 4, '#dcc4a6'));
+  put(snowOn('M48 62q0-8 9-8h22q9 4 18 0h48q10 5 20 0h22q9 0 9 8-15 7-30 1t-34 2-36-2-30 3-18-4Z'));
+  put(words(122, 90, 'ケーキ', 22, '#8c1c3a'));
+  shine(rect(60, 112, 76, 60, '#ffd98a', 5));
+  put(`<g>` + path('M60 172v-22q12-14 24-6t22-4 30 6v26Z', '#fffdf6') + path('M76 138q4-24 26-22 16 2 20 16Z', '#d9483b') + circ(124, 134, 5, '#ffffff') + rect(74, 134, 48, 8, '#ffffff', 4) + `<ellipse cx="98" cy="149" rx="20" ry="10" fill="#f0c8a0"/>` + circ(98, 151, 5, '#ec8b74') + circ(88, 147, 1.8, INK) + circ(108, 147, 1.8, INK) + path('M77 151q4 18 21 18t21-18q-8 7-21 6t-21-6Z', '#ffffff') + `</g>`);
+  put(rect(146, 112, 38, 84, '#8c1c3a', 3) + circ(177, 156, 2.6, '#ffc23d'));
+  shine(rect(152, 119, 26, 32, '#ffd98a', 2));
+  put(rect(50, 180, 92, 16, '#e2cbb0'));
+  put(person(214, 197, '#2f5d52', '#2b1a1c') + rect(220, 171, 17, 14, '#fffaf0', 1.5) + rect(227, 171, 3, 14, '#d9483b'));
+}
+
+/** 雪の観測小屋: 屋根に風見と風速計。庭に、足の長い白い百葉箱。戸口の布に、大きな結晶 */
+function yukigoya() {
+  shade(600, 196, 170);
+  put(line('M566 74V22M552 34h28', '#5d6470', 3) + circ(552, 34, 5, '#d9483b') + circ(580, 34, 5, '#d9483b') + path('M566 14l16 6-16 6Z', '#e0a02e'));
+  put(rect(530, 92, 104, 104, '#3f6f86') + line('M530 118h104M530 144h104M530 170h104', '#345d71', 2.5));
+  put(path('M520 94L582 54 644 94Z', '#2d4555') + snowOn('M518 94L582 50 646 94h-14L582 64 532 94Z'));
+  shine(rect(540, 106, 36, 34, '#ffd98a', 3));
+  put(line('M558 106v34M540 123h36', '#f7f4ea', 3));
+  put(rect(588, 108, 36, 88, '#1f3240', 2));
+  const [x, y] = [606, 142];
+  put(Array.from({ length: 6 }, (_, i) => `<g transform="rotate(${i * 60} ${x} ${y})">` + line(`M${x} ${y}v-15M${x} ${y - 7}l-5-5M${x} ${y - 7}l5-5`, '#ffffff', 2.4) + `</g>`).join(''));
+  // 百葉箱
+  put(line('M660 196v-42M688 196v-42M660 176h28', '#dfe4e6', 4) + rect(652, 118, 44, 38, '#ffffff', 2) + line('M657 127h34M657 134h34M657 141h34M657 148h34', '#c3cbd1', 2.4) + path('M646 119l28-13 28 13Z', '#dfe4e6') + snowOn('M645 119l29-16 29 16q-14 4-29 0t-29 0Z'));
+}
 
 /** 電器屋: テレビが壁いっぱい。屋根には、大きなアンテナ */
 function denkiya() {
@@ -228,6 +254,10 @@ export function drawAsaichi() {
     for (const [x, y] of [[-650, 200], [-520, 440], [-300, 200], [-120, 440], [1520, 210], [1650, 440], [1860, 200], [2040, 430]] as const) tree(x, y);
   }
   pitches();
+  at('game:cake-wa-buji');
+  cakeya();
+  at('art:yuki-no-michi');
+  yukigoya();
   at('page:bangumi/');
   denkiya();
   at('page:tools/calendar/');

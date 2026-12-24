@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ひとひらの来た道</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+  canvas { display: block; width: 100%; height: 100%; object-fit: contain; outline: none; }
+  canvas:focus-visible { outline: 4px solid #ffe27a; outline-offset: -4px; }
+  #say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+</head>
+<body>
+<canvas id="c" role="img" tabindex="0" aria-label="雪の結晶を大きく写した絵。押すと、そこが育った高さが分かる"></canvas>
+<p id="say" aria-live="polite"></p>
+<script src="sky.js"></script>
+<script src="grow.js"></script>
+<script src="ice.js"></script>
+<script>
+(() => {
+  'use strict';
+  const W = 1200, H = 1600, YELLOW = '#ffe27a', INK = '#f4f6fa';
+  const q = new URLSearchParams(location.search), n = Number(q.get('seed'));
+  const SEED = Number.isInteger(n) && n >= 1 && n <= 9999 ? n : 1 + Math.floor(Math.random() * 9999);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, still = q.has('still');
+  const canvas = document.getElementById('c'), say = document.getElementById('say');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+  const sky = window.SKY.make(SEED), L = window.GROW.cells();
+  const luck = window.SKY.random(SEED * 31 + 11);
+
+  // ---------- where things stand on the sheet ----------
+  const MID = { x: 505, y: 705 }, BW = 1000, BH = 1160, AT = { x: MID.x - BW / 2, y: MID.y - BH / 2 };
+  const SCALE = 556 / (window.GROW.R - 9); // the arms end this far from the middle
+  const SKY_TOP = 190, SKY_LOW = 1250, AXIS = 1180;
+  const yOf = (h) => SKY_LOW - (h / sky.top) * (SKY_LOW - SKY_TOP);
+  const hOf = (t) => sky.top * (1 - t);
+
+  // ---------- the night behind ----------
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const tone = sky.tone;
+  function behind(x, y) {
+    const t = Math.max(0, Math.min(1, y / H)), c = mix(tone.top, tone.low, t * t * (3 - 2 * t));
+    // the lamp of the microscope: a wide, soft brightness up and to the left
+    const d = Math.hypot(x - 330, y - 430) / 1000, e = Math.max(0, 1 - d), k = e * e * 46, edge = Math.max(0, Math.hypot(x - 600, y - 720) / 1000 - 0.45) * 34;
+    return [c[0] + k - edge, c[1] + k * 1.04 - edge, c[2] + k * 1.08 - edge];
+  }
+  const [back, bc] = sheet(W, H);
+  {
+    const [small, sc] = sheet(150, 200), img = sc.createImageData(150, 200);
+    for (let y = 0, o = 0; y < 200; y++) for (let x = 0; x < 150; x++, o += 4) { const c = behind(x * 8 + 4, y * 8 + 4); img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255; }
+    sc.putImageData(img, 0, 0); bc.imageSmoothingEnabled = true; bc.drawImage(small, 0, 0, W, H);
+    // other snow, far out of focus
+    for (let i = 0; i < 26; i++) {
+      const x = luck() * W, y = luck() * H * 0.86, rad = 14 + luck() ** 2 * 120, g = bc.createRadialGradient(x, y, 0, x, y, rad), a = 0.025 + luck() * 0.06;
+      g.addColorStop(0, `rgba(220,232,246,${a})`); g.addColorStop(0.7, `rgba(220,232,246,${a * 0.75})`); g.addColorStop(1, 'rgba(220,232,246,0)');
+      bc.fillStyle = g; bc.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    }
+    const [g0, gc] = sheet(256, 256), noise = gc.createImageData(256, 256);
+    for (let i = 0; i < noise.data.length; i += 4) { const v = luck() < 0.5 ? 0 : 255; noise.data[i] = noise.data[i + 1] = noise.data[i + 2] = v; noise.data[i + 3] = luck() * 9; }
+    gc.putImageData(noise, 0, 0); bc.fillStyle = bc.createPattern(g0, 'repeat'); bc.fillRect(0, 0, W, H);
+  }
+
+  // ---------- words ----------
+  const FONT = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';
+  const font = (w, s) => `${w} ${s}px ${FONT}`;
+  /** Small words are never below 13 points on the screen. */
+  let unit = 34;
+  function measure() {
+    const b = canvas.getBoundingClientRect(), k = Math.min(b.width / W, b.height / H) || 0.4;
+    unit = Math.round(Math.max(32, Math.min(44, 13.2 / k)));
+  }
+  const metres = (h) => `${(Math.round(h / 10) * 10).toLocaleString('en-US')}m`;
+  const degrees = (t) => `${t < -0.05 ? '−' : ''}${Math.abs(t).toFixed(1)}℃`;
+  const before = (h) => { const m = Math.round(h / sky.speed / 60); return m < 1 ? '着くところ' : `着く${m}分前`; };
+
+  // ---------- the instrument at the side ----------
+  const [strip, stc] = sheet(W, H);
+  function drawStrip() {
+    const c = stc; c.clearRect(0, 0, W, H);
+    const x0 = 1022, temps = []; for (let i = 0; i <= 120; i++) temps.push(sky.temp((sky.top * i) / 120));
+    const lo = Math.min(-20, ...temps), hi = Math.max(0, ...temps), xOf = (t) => x0 + ((t - lo) / (hi - lo)) * 64;
+    // cloud: hatching, the closer the damper
+    c.lineWidth = 1.6;
+    for (let y = SKY_TOP; y < SKY_LOW; y += 11) {
+      const w = sky.wet(hOf((y - SKY_TOP) / (SKY_LOW - SKY_TOP))), a = Math.max(0, (w - 0.55) / 0.45);
+      if (!a) continue; c.strokeStyle = `rgba(230,238,250,${0.08 + a * 0.3})`; c.beginPath();
+      for (let x = x0 - 6 + ((y / 11) % 2) * 9; x < AXIS - 16; x += 18) { c.moveTo(x, y + 9); c.lineTo(x + 9, y); }
+      c.stroke();
+    }
+    c.strokeStyle = 'rgba(244,246,250,.8)'; c.lineWidth = 2; c.beginPath(); c.moveTo(AXIS, SKY_TOP); c.lineTo(AXIS, SKY_LOW); c.moveTo(x0 - 10, SKY_LOW); c.lineTo(AXIS + 8, SKY_LOW);
+    for (let h = 0; h <= sky.top; h += 100) { const y = yOf(h), l = h % 500 ? 6 : 16; c.moveTo(AXIS, y); c.lineTo(AXIS - l, y); }
+    c.stroke();
+    c.lineJoin = 'round'; c.lineWidth = 3.4; c.strokeStyle = '#ffd1b0'; c.beginPath(); temps.forEach((t, i) => { const y = yOf((sky.top * i) / 120); i ? c.lineTo(xOf(t), y) : c.moveTo(xOf(t), y); }); c.stroke();
+    c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillStyle = INK; c.font = font(700, unit);
+    const each = sky.top > 2600 ? 1000 : 500;
+    c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 8;
+    for (let h = each; h < sky.top - each * 0.35; h += each) c.fillText(String(h), AXIS - 22, yOf(h));
+    c.fillText(metres(sky.top), AXIS + 6, SKY_TOP - unit * 1.75);
+    c.fillText('生まれた所', AXIS + 6, SKY_TOP - unit * 2.95);
+    c.fillStyle = '#ffd1b0'; c.fillText(degrees(sky.temp(sky.top)), AXIS + 6, SKY_TOP - unit * 0.6);
+    c.fillText(degrees(sky.temp(0)), AXIS + 6, SKY_LOW + unit * 0.75);
+    c.shadowBlur = 0;
+  }
+
+  // ---------- the crystal ----------
+  const [ice, ic] = sheet(BW, BH), [ring, rc] = sheet(BW, BH), [half, hf] = sheet(BW / 4, BH / 4), [shade, sh] = sheet(BW / 20, BH / 20);
+  let pic = null, data = null, shown = -1, fresh = [], glints = [];
+  /** Shows the crystal as it was at part t of the fall; while it grows the edge of the newest ice is bright. */
+  function reveal(t, edge) {
+    const d = data.data, { rgba, order, start, bin, BINS, time } = pic;
+    const paint = (p, on) => { const o = p * 4; d[o] = rgba[o]; d[o + 1] = rgba[o + 1]; d[o + 2] = rgba[o + 2]; d[o + 3] = on ? rgba[o + 3] : 0; };
+    for (const p of fresh) paint(p, time[p] <= t);
+    fresh = [];
+    const from = shown < 0 ? 0 : bin(Math.max(0, Math.min(t, shown) - 0.001)), to = shown < 0 ? BINS : bin(Math.min(1, Math.max(t, shown))) + 1;
+    for (let i = start[from]; i < start[to]; i++) { const p = order[i]; paint(p, t >= 1 || time[p] <= t); }
+    if (edge && t < 1) for (let i = start[bin(Math.max(0, t - 0.012))]; i < start[bin(t) + 1]; i++) {
+      const p = order[i]; if (time[p] > t) continue;
+      const k = Math.max(0, 1 - (t - time[p]) / 0.012) * 0.75, o = p * 4;
+      d[o] += (255 - d[o]) * k; d[o + 1] += (252 - d[o + 1]) * k; d[o + 2] += (240 - d[o + 2]) * k; fresh.push(p);
+    }
+    ic.putImageData(data, 0, 0); shown = t;
+    // its shadow on the glass below: a small copy, blackened, is soft enough when drawn large
+    hf.globalCompositeOperation = 'copy'; hf.drawImage(ice, 0, 0, half.width, half.height);
+    sh.imageSmoothingQuality = 'high'; sh.globalCompositeOperation = 'copy'; sh.drawImage(half, 0, 0, shade.width, shade.height);
+    sh.globalCompositeOperation = 'source-in'; sh.fillStyle = '#04080f'; sh.fillRect(0, 0, shade.width, shade.height);
+  }
+
+  // ---------- what has been pressed ----------
+  let chosen = null;
+  function choose(p) {
+    const t = pic.time[p], x = p % BW, y = Math.floor(p / BW);
+    chosen = { t: Math.max(0, Math.min(1, t)), x: x + AT.x, y: y + AT.y };
+    // the crystal's outline as it was then, and the ice that came on just at that time
+    const img = rc.createImageData(BW, BH), d = img.data, { order, start, bin, time, rgba } = pic, half = 0.02;
+    const was = (j) => rgba[j * 4 + 3] > 60 && time[j] <= t;
+    const gold = (j, a) => { const o = j * 4; if (d[o + 3] >= a) return; d[o] = 255; d[o + 1] = 208; d[o + 2] = 56; d[o + 3] = a; };
+    for (let i = 0; i < start[bin(Math.min(1, t + half)) + 1]; i++) {
+      const j = order[i]; if (rgba[j * 4 + 3] <= 60) continue;
+      const far = Math.abs(time[j] - t) / half;
+      if (far < 1) gold(j, 175 * (1 - far * far));
+      if (time[j] <= t && (!was(j - 3) || !was(j + 3) || !was(j - 3 * BW) || !was(j + 3 * BW))) gold(j, 255);
+    }
+    rc.putImageData(img, 0, 0);
+    const h = hOf(chosen.t);
+    say.textContent = `高さ ${metres(h)}、${degrees(sky.temp(h))}、${before(h)}。${window.SKY.grows(sky.temp(h), sky.wet(h))}。`;
+  }
+  function nearest(x, y, reach) {
+    const cx = Math.round(x - AT.x), cy = Math.round(y - AT.y);
+    for (let r = 0; r <= reach; r += 2) for (let a = 0, m = Math.max(1, Math.round(r)); a < m; a++) {
+      const u = Math.round(cx + r * Math.cos((a / m) * 6.2832)), v = Math.round(cy + r * Math.sin((a / m) * 6.2832));
+      if (u < 0 || v < 0 || u >= BW || v >= BH) continue;
+      const p = v * BW + u; if (data.data[p * 4 + 3] > 80) return p;
+    }
+    return null;
+  }
+
+  // ---------- one picture ----------
+  const hexagon = (c, x, y, r, turn = 0) => { c.beginPath(); for (let i = 0; i < 6; i++) { const a = turn + (i * Math.PI) / 3 - Math.PI / 2; c.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); } c.closePath(); };
+  let now = 0;
+  function paint(time = 0) {
+    const c = ctx;
+    c.drawImage(back, 0, 0);
+    if (pic) {
+      // ice stands a little off the glass below it
+      c.imageSmoothingQuality = 'high'; c.globalAlpha = 0.34; c.drawImage(shade, AT.x + 12, AT.y + 20, BW, BH); c.globalAlpha = 1;
+      c.drawImage(ice, AT.x, AT.y);
+      if (now < 0.012) { hexagon(c, MID.x, MID.y, 6 + 600 * now); c.fillStyle = 'rgba(236,244,255,.9)'; c.fill(); }
+    } else { hexagon(c, MID.x, MID.y, 9); c.fillStyle = 'rgba(236,244,255,.8)'; c.fill(); }
+    for (const g of glints) {
+      const a = Math.max(0, Math.sin(time * g.rate + g.turn)) ** 24; if (a < 0.05) continue;
+      c.save(); c.globalCompositeOperation = 'lighter'; c.translate(g.x, g.y); c.strokeStyle = `rgba(255,250,236,${a * 0.9})`; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-16 * a, 0); c.lineTo(16 * a, 0); c.moveTo(0, -16 * a); c.lineTo(0, 16 * a); c.stroke(); c.fillStyle = `rgba(255,252,240,${a})`; c.beginPath(); c.arc(0, 0, 2.6, 0, 7); c.fill(); c.restore();
+    }
+    if (chosen) c.drawImage(ring, AT.x, AT.y);
+    c.drawImage(strip, 0, 0);
+
+    const t = chosen ? chosen.t : now, h = hOf(t), y = yOf(h);
+    if (chosen) {
+      // from the point to its height, bending once
+      c.lineJoin = 'round';
+      for (const [w, col] of [[7, 'rgba(10,14,24,.55)'], [3, YELLOW]]) { c.lineWidth = w; c.strokeStyle = col; c.beginPath(); c.moveTo(chosen.x, chosen.y); c.lineTo(995, y); c.lineTo(AXIS, y); c.stroke(); }
+      c.beginPath(); c.arc(chosen.x, chosen.y, 11, 0, 7); c.lineWidth = 7; c.strokeStyle = 'rgba(10,14,24,.55)'; c.stroke(); c.lineWidth = 3.4; c.strokeStyle = YELLOW; c.stroke();
+    }
+    hexagon(c, AXIS, y, 15); c.fillStyle = chosen ? YELLOW : INK; c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(10,14,24,.6)'; c.stroke();
+
+    // the slip below: what is known about this moment
+    const big = Math.round(unit * 1.45), mid = Math.round(unit * 1.12);
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    c.fillStyle = 'rgba(8,12,22,.42)'; c.beginPath(); c.roundRect(30, 1300, 1140, 274, 30); c.fill();
+    c.fillStyle = chosen ? YELLOW : INK; c.fillRect(64, 1334, 6, 100);
+    c.fillStyle = INK; c.font = font(800, big);
+    const first = now >= 1 && !chosen ? '結晶を押してみてください' : `高さ ${metres(h)}　${degrees(sky.temp(h))}`;
+    c.fillText(first, 90, 1374, 1050);
+    c.font = font(600, mid);
+    const second = now >= 1 && !chosen ? 'そこが育った高さと、時刻が出ます' : t >= 1 ? '地面に着きました' : `${chosen ? before(h) : before(h).replace('着く', '着くまで ').replace('分前', '分')}・${window.SKY.grows(sky.temp(h), sky.wet(h))}`;
+    c.fillText(second, 90, 1432, 1050);
+    c.fillStyle = 'rgba(244,246,250,.82)'; c.font = font(600, unit);
+    c.fillText(`No.${String(SEED).padStart(4, '0')}　${sky.month}月の夜`, 90, 1500, 1050);
+    c.fillText(`生まれた高さ ${metres(sky.top)}・落ちるのに ${Math.round(sky.minutes)}分`, 90, 1500 + unit * 1.3, 1050);
+  }
+
+  // ---------- the sum, a little at a time ----------
+  const G = window.GROW.make(sky);
+  const channel = new MessageChannel();
+  const turn = () => new Promise((done) => { channel.port1.onmessage = done; channel.port2.postMessage(0); });
+  const frame = () => new Promise((done) => (document.hidden ? setTimeout(done, 50) : requestAnimationFrame(() => setTimeout(done, 0))));
+  async function prepare() {
+    const began = performance.now();
+    let t = performance.now();
+    while (!G.done) {
+      const a = performance.now(); G.work(6);
+      if (performance.now() - t > 9) { await turn(); t = performance.now(); }
+      if (performance.now() - a > 9) { await turn(); t = performance.now(); }
+    }
+    window.YUKI.sum = performance.now() - began;
+    const work = window.ICE.develop(G, L, BW, BH, SCALE, (x, y) => behind(x + AT.x, y + AT.y), SEED, sky.flutter);
+    let step = work.next(); t = performance.now();
+    while (!step.done) { if (performance.now() - t > 8) { await turn(); t = performance.now(); } step = work.next(); }
+    await turn();
+    pic = step.value; data = ic.createImageData(BW, BH);
+    window.YUKI.took = performance.now() - began;
+  }
+
+  // ---------- the fall ----------
+  const FALL = 12;
+  let playing = false, clock = 0, last = 0;
+  const show = (t) => { now = Math.max(0, Math.min(1, t)); if (pic) reveal(now, playing); paint(clock); };
+  function sparkle() {
+    const { order, rgba } = pic;
+    for (let i = 0; i < 4000 && glints.length < 9; i++) {
+      const p = order[Math.floor(luck() * order.length)], o = p * 4;
+      if (rgba[o] > 236 && rgba[o + 3] > 220) glints.push({ x: (p % BW) + AT.x, y: Math.floor(p / BW) + AT.y, rate: 0.7 + luck() * 0.9, turn: luck() * 6.28 });
+    }
+  }
+  let running = false;
+  function loop(ms) {
+    running = false;
+    if (document.hidden) return;
+    const idle = !playing;
+    if (!idle || ms - last >= 125) {
+      const dt = Math.min(0.1, (ms - last) / 1000); last = ms; clock += dt;
+      if (playing) { const t = now + dt / FALL; if (t >= 1) { playing = false; show(1); } else show(t); }
+      else paint(clock);
+    }
+    if (playing || (!calm && !still && now >= 1)) wake();
+  }
+  function wake() { if (!running) { running = true; requestAnimationFrame(loop); } }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && pic) { last = performance.now(); wake(); } });
+
+  // ---------- hands ----------
+  const spot = (e) => { const b = canvas.getBoundingClientRect(), k = Math.min(b.width / W, b.height / H); return { x: (e.clientX - b.left - (b.width - W * k) / 2) / k, y: (e.clientY - b.top - (b.height - H * k) / 2) / k, k }; };
+  let from = null, dragging = false;
+  function scrub(p) {
+    playing = false; chosen = null;
+    show(from.x > 985 ? (p.y - SKY_TOP) / (SKY_LOW - SKY_TOP) : (p.x - 90) / 820);
+    wake();
+  }
+  function tap(p) {
+    if (p.x > 985 && p.y < 1300) { playing = false; chosen = null; show((p.y - SKY_TOP) / (SKY_LOW - SKY_TOP)); wake(); return; }
+    if (p.y >= 1300) { replay(); return; }
+    const hit = nearest(p.x, p.y, Math.max(34, 22 / p.k));
+    if (hit === null) chosen = null; else { playing = false; choose(hit); }
+    paint(clock); wake();
+  }
+  function replay() { if (calm) { chosen = null; show(1); return; } chosen = null; show(0); playing = true; last = performance.now(); wake(); }
+  canvas.addEventListener('pointerdown', (e) => { if (!pic) return; from = spot(e); dragging = false; try { canvas.setPointerCapture(e.pointerId); } catch { /* handed on by the page */ } });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!from) return;
+    const p = spot(e);
+    if (!dragging && Math.hypot(p.x - from.x, p.y - from.y) * p.k > 9) dragging = true;
+    if (dragging) scrub(p);
+  });
+  canvas.addEventListener('pointerup', (e) => { if (from && !dragging) tap(spot(e)); from = null; });
+  canvas.addEventListener('pointercancel', () => { from = null; });
+  let key = 0;
+  window.addEventListener('keydown', (e) => {
+    if (!pic) return;
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); playing = false; chosen = null; show(now + (e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -0.02 : 0.02)); wake(); }
+    else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault(); playing = false; show(1);
+      for (let i = 0; i < 9; i++) { const y = MID.y - 540 + ((key++ % 6) * 540) / 5, hit = nearest(MID.x, y, 40); if (hit !== null) { choose(hit); break; } }
+      paint(clock);
+    }
+  });
+  addEventListener('resize', () => { measure(); drawStrip(); paint(clock); });
+
+  window.YUKI = { sky, G, back, ice, goto: (t) => { playing = false; chosen = null; show(t); }, press: (x, y) => { const hit = nearest(x, y, 40); if (hit !== null) choose(hit); paint(clock); return chosen; }, ready: false, took: 0, sum: 0 };
+  measure(); drawStrip(); paint();
+  prepare().then(async () => {
+    await frame();
+    const at = q.has('at') ? Math.max(0, Math.min(1, Number(q.get('at')) || 0)) : null;
+    if (!still && !calm) sparkle();
+    if (at !== null || still || calm) { show(at ?? 1); if (!still) wake(); }
+    else { show(0); playing = true; last = performance.now(); wake(); }
+    window.YUKI.ready = true;
+  });
+})();
+</script>
+</body>
+</html>

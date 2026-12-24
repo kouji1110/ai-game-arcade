@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>ケーキは無事か</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="title.css" />
+    <script src="phrase.js" defer></script>
+    <script src="hand.js"></script>
+  </head>
+  <body>
+    <div id="app" data-screen="title">
+      <section class="screen poster hung" id="title" aria-label="はじめの画面" style="--sheet: #8d1c3a; --sheet-ink: #ffffff">
+        <div class="poster-head">
+          <h1>ケーキは無事か</h1>
+          <p>箱の中は、着いて<br />あけるまで見えない。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="go"><b>持って帰る</b><span id="goNote"></span></button>
+          <div class="poster-row">
+            <button class="poster-link" id="goList">ケーキをえらぶ</button>
+            <button class="poster-link" id="goHelp">遊び方</button>
+            <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
+          </div>
+        </div>
+      </section>
+
+      <main id="play" aria-label="ケーキは無事か">
+        <canvas id="view" tabindex="0" aria-label="夜の道を上から見た絵。矢印キーで歩く。"></canvas>
+        <header id="bar">
+          <button class="icon" id="home" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <div id="where"><strong id="to"></strong><span id="way"><i id="wayDone"></i></span></div>
+          <div id="cold" role="img" aria-label="保冷剤ののこり"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.4 4.6 12 7l2.6-2.4M9.4 19.4 12 17l2.6 2.4M4 11l3.4-1.2-.7-3.5M20 13l-3.4 1.2.7 3.5M20 11l-3.4-1.2.7-3.5M4 13l3.4 1.2-.7 3.5" /></svg><b id="coldLeft"></b></div>
+          <button class="icon" id="sound" aria-label="音" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" /><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" /><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5" /></svg></button>
+        </header>
+        <p id="say"></p>
+        <i id="spot" aria-hidden="true"></i>
+        <button id="lift" hidden>箱をあける</button>
+        <section id="end" hidden>
+          <div class="head"><h2 id="endTitle"></h2><p id="endScore"><b></b><span></span></p></div>
+          <p id="endLine"></p>
+          <ol id="why"></ol>
+          <div class="row"><button class="btn main" id="on"></button><button class="btn" id="again">もう一度</button></div>
+        </section>
+      </main>
+      <p id="live" role="status" aria-live="polite"></p>
+      <div id="sheet" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle"></div></div>
+    </div>
+    <script type="module" src="game.js"></script>
+  </body>
+</html>
