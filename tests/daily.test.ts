@@ -84,9 +84,11 @@ describe('dailyPick', () => {
   });
 
   it('a new game changes no day before its first one, and opens on that day', () => {
-    const since = days[17];
+    // Late enough that every game of the list has had its first day: one still waiting would rightly go before it.
+    const at = DAILY_GAMES.length + 5;
+    const since = days[at];
     const more = [{ slug: 'new-one', note: '', since }, ...DAILY_GAMES];
-    for (const d of days.slice(0, 17)) expect(dailyPick(d, more)).toBe(dailyPick(d, DAILY_GAMES));
+    for (const d of days.slice(0, at)) expect(dailyPick(d, more)).toBe(dailyPick(d, DAILY_GAMES));
     expect(dailyPick(since, more)).toBe('new-one');
     for (let i = 1; i < days.length; i++) expect(dailyPick(days[i], more)).not.toBe(dailyPick(days[i - 1], more));
   });

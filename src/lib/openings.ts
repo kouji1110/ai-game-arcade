@@ -45,6 +45,7 @@ export const OPENINGS: readonly Opening[] = [
   { id: 'kikoeru-eiga', ground: '#d4501c', lines: ['夕暮れの台所。流しの前に、男のさびしげな背中。', '男は水を出し、たったひとりで、まな板を洗いはじめる。'] },
   { id: 'tate-wa-otto', ground: '#c3c787', lines: ['作っているのは、ひと組の夫婦です。', 'タテのカギは夫が、ヨコのカギは妻が書きます。'] },
   { id: 'rokujou-wo-hanbun', ground: '#17594f', lines: ['台所の窓を大きく。', '道が見えるように。'] },
+  { id: 'chouji-no-naoshi', ground: '#8fa3a0', lines: ['「まだ死なないだろう」', '「だから頼んでるんだ。死んでからじゃ、直せない」'] },
 ];
 
 /** 2026-12-24 opens on the first; after the last it begins again. */

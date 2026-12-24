@@ -302,6 +302,8 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'game:oriru-eki', spot: '顔だけの電車', x: TILE.w + L, y: 456 },
       { ref: 'page:lab/bus/', spot: '3台いっしょのバス停', x: TILE.w + M, y: 456, label: 'バスを何分待つ？', kind: '見る' },
       { ref: 'story:rokujou-wo-hanbun', spot: '工務店の平屋', x: M, y: 456 },
+      { ref: 'game:ippo-juunen', spot: '背中に町のあるカメ', x: L, y: 456 },
+      { ref: 'story:chouji-no-naoshi', spot: '駅前の喫茶店', x: TILE.w + R, y: 456 },
     ],
   },
 ];

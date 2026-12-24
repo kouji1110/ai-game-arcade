@@ -48,6 +48,7 @@ export const DAILY_GAMES: readonly DailyGame[] = [
   { slug: 'warete-kara', note: '割れた皿のかけらをつないで、金でとめる', since: '2026-12-25' },
   { slug: 'tabeta-no-wa', note: 'つまみ食いの夜を、ばれないうそで答える', since: '2026-12-25' },
   { slug: 'kono-ashi', note: 'くすぐって、こたつの足がだれのか当てる', since: '2026-12-26' },
+  { slug: 'ippo-juunen', note: '1歩で10年。家に囲まれずに友だちの所へ', since: '2026-12-26' },
 ];
 const MAX_DAYS = 400;
 const YMD = /^\d{4}-\d{2}-\d{2}$/;

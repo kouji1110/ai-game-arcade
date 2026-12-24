@@ -58,6 +58,7 @@ const HANDS: Room = {
       { id: 'jimen-no-danmen', ratio: 4 / 3, who: 'inu', says: 'うちの犬が、ほりたがっています。' },
       { id: 'suna-no-niwa', ratio: 4 / 3, who: 'kakashi', says: '足あとを付けたのは、わたしではない。' },
     ] },
+    { wide: 300, works: [{ id: 'yuki-no-michi', ratio: 3 / 4, who: 'koori', says: '空の高い所で、生まれたんだって。', phone: 'tall' }] },
     { wide: 300, works: [{ id: 'rousoku', ratio: 3 / 4, who: 'hoshi', says: '火を見ると、だまってしまうね。', phone: 'tall' }] },
     { wide: 410, works: [{ id: 'kirikabu', ratio: 1, who: 'daiku', says: 'いい木だ。立っているときに会いたかった。' }] },
   ],

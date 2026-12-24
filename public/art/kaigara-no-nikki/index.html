@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>貝がらの日記</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body { -webkit-user-select: none; user-select: none; }
+  canvas { display: block; width: 100%; height: 100%; object-fit: contain; outline: none; touch-action: pan-y; cursor: pointer; }
+  canvas:focus-visible { outline: 4px solid #ffe27a; outline-offset: -4px; }
+  #grow { position: absolute; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; background: rgba(250,247,238,.96); color: #17181a; font: 700 13px/1 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; cursor: pointer; touch-action: manipulation; }
+  #grow:focus-visible { outline: 3px solid #ffe27a; outline-offset: 2px; }
+  #say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+</head>
+<body>
+<canvas id="c" role="img" tabindex="0" aria-label="巻き貝のからを大きく写した絵。押すと、そこがふちだったころのことが出る。左右の矢印で年を変える"></canvas>
+<button id="grow" type="button" aria-label="小さいころから育つようすを見る">育てる</button>
+<p id="say" aria-live="polite"></p>
+<script src="grow.js"></script>
+<script src="shell.js"></script>
+<script>
+(() => {
+  'use strict';
+  const W = 1200, H = 900, YELLOW = '#ffe27a';
+  const q = new URLSearchParams(location.search), n = Number(q.get('seed'));
+  const SEED = Number.isInteger(n) && n >= 1 && n <= 9999 ? n : 1 + Math.floor(Math.random() * 9999);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, still = q.has('still');
+  const canvas = document.getElementById('c'), say = document.getElementById('say');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  const shell = window.KAI.make(SEED), md = window.SHELL.model(shell), turn = window.SHELL.turner(shell.form);
+  const TAU = window.SHELL.TAU, total = md.total;
+
+  // ---------- where the camera stands at each age ----------
+  const full = window.SHELL.bounds(md, turn, total);
+  const FIT = Math.min(880 / (full[2] - full[0]), 650 / (full[3] - full[1]));
+  /** The youngest shell shown: half a year's worth of the first turns. */
+  const BABY = Math.min(0.42, (TAU * 1.6) / total);
+  const lipAt = (age) => total * (BABY + (1 - BABY) * age);
+  const boxes = new Map();
+  function camera(age, k) {
+    const end = lipAt(age);
+    let b = boxes.get(end);
+    if (!b) { b = window.SHELL.bounds(md, turn, end); if (boxes.size > 300) boxes.clear(); boxes.set(end, b); }
+    // a young shell is small, but not as small as it really was: it would not be seen
+    const real = Math.max(b[2] - b[0], b[3] - b[1]) / Math.max(full[2] - full[0], full[3] - full[1]);
+    const s = age >= 1 ? FIT : Math.min(880 / (b[2] - b[0]), 650 / (b[3] - b[1])) * Math.min(1, 0.52 + 0.48 * Math.sqrt(real));
+    return { end, cam: { s: s * k, x: (600 - ((b[0] + b[2]) / 2) * s) * k, y: (432 + ((b[1] + b[3]) / 2) * s) * k }, W: W * k, H: H * k };
+  }
+
+  // ---------- words ----------
+  const FONT = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';
+  let unit = 40, taken = 180;
+  function measure() {
+    const b = canvas.getBoundingClientRect(), k = Math.min(b.width / W, b.height / H) || 0.4;
+    unit = Math.round(Math.max(30, Math.min(46, 13.4 / k)));
+    const size = b.width < 500 ? 52 : 60, button = document.getElementById('grow');
+    const right = (b.width - W * k) / 2, under = (b.height - H * k) / 2;
+    button.style.width = button.style.height = `${size}px`;
+    button.style.left = `${b.left + b.width - right - size - 8}px`;
+    button.style.top = `${b.top + b.height - under - size - 8}px`;
+    taken = (size + 16) / k;
+  }
+  const seasonOfRow = (row) => { let i = shell.seasons.findIndex((p) => row < p.end); return i < 0 ? shell.seasons.length - 1 : i; };
+  const rowOfAge = (age) => Math.max(0, (lipAt(age) / total) * shell.rows - 1);
+  const ageWords = (age) => { const p = shell.seasons[seasonOfRow(rowOfAge(age))]; return `${p.year}年め、${window.KAI.SEASONS[p.season]}`; };
+
+  // ---------- the picture on the sheet ----------
+  const work = document.createElement('canvas'), wc = work.getContext('2d');
+  const held = document.createElement('canvas'), hc = held.getContext('2d');
+  let shown = null, age = 1, chosen = null, label = null;
+  function put(pic) {
+    work.width = pic.W; work.height = pic.H;
+    wc.putImageData(new ImageData(pic.data, pic.W, pic.H), 0, 0);
+    held.width = W; held.height = H; hc.imageSmoothingQuality = 'high'; hc.drawImage(work, 0, 0, W, H);
+    shown = pic; paint();
+  }
+  function slip(lines, x, y, mark) {
+    ctx.font = `700 ${unit}px ${FONT}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    const w = Math.max(...lines.map((s) => ctx.measureText(s).width)) + unit * 1.5, h = lines.length * unit * 1.45 + unit * 0.55;
+    const left = Math.max(16, Math.min(W - w - taken, x - w / 2)), top = y - h;
+    ctx.fillStyle = 'rgba(250,247,238,.96)'; ctx.beginPath(); ctx.roundRect(left, top, w, h, Math.min(h / 2, unit)); ctx.fill();
+    if (mark) { ctx.fillStyle = YELLOW; ctx.fillRect(left + unit * 0.7, top + unit * 1.3, Math.min(ctx.measureText(mark).width, w - unit * 1.4), unit * 0.4); }
+    ctx.fillStyle = '#17181a';
+    lines.forEach((s, i) => ctx.fillText(s, left + unit * 0.75, top + unit * (1 + i * 1.45) + 1));
+  }
+  function paint() {
+    if (!shown) { const p = shell.look.paper; ctx.fillStyle = `rgb(${p[0]},${p[1]},${p[2]})`; ctx.fillRect(0, 0, W, H); return; }
+    ctx.drawImage(held, 0, 0);
+    if (label) slip([label], 600, H - 24);
+    if (chosen) {
+      for (const [w, c] of [[9, 'rgba(20,16,12,.6)'], [4, YELLOW]]) { ctx.lineWidth = w; ctx.strokeStyle = c; ctx.beginPath(); ctx.arc(chosen.x, chosen.y, 17, 0, 7); ctx.stroke(); }
+      const [head, ...rest] = chosen.text.split('。'), body = `${rest.join('。')}`;
+      const room = Math.floor((W - 16 - taken) / unit) - 2, lines = [head];
+      // break after a comma when the sentence is too long for one line
+      let left = body;
+      while (left.length > room) { let at = left.lastIndexOf('、', room - 1) + 1; if (at < 5) at = room; lines.push(left.slice(0, at)); left = left.slice(at); }
+      lines.push(left);
+      const tall = lines.length * unit * 1.45 + unit;
+      slip(lines, 600, chosen.y > H - tall - 80 ? tall + 24 : H - 20, head);
+    }
+  }
+
+  // ---------- the work, a slice at a time ----------
+  const channel = new MessageChannel();
+  let wakeUp = null;
+  channel.port1.onmessage = () => { const f = wakeUp; wakeUp = null; if (f) f(); };
+  const pause = () => new Promise((done) => { wakeUp = done; channel.port2.postMessage(0); });
+  const frame = () => new Promise((done) => (document.hidden ? setTimeout(done, 30) : requestAnimationFrame(() => done())));
+  let ticket = 0, slow = false;
+  const touch = matchMedia('(pointer: coarse)').matches;
+  /** Draws one picture in slices; gives up when a newer one has been asked for. */
+  async function render(view, fine) {
+    const mine = ++ticket, job = window.SHELL.picture(shell, md, { ...view, S: touch || slow ? 1 : 2 }, fine);
+    let t = performance.now(), step = job.next();
+    while (!step.done) {
+      if (performance.now() - t > 8) { await pause(); if (mine !== ticket) return null; t = performance.now(); }
+      const a = performance.now();
+      step = job.next();
+      if (performance.now() - a > 45) slow = true;
+    }
+    return step.value;
+  }
+  let busy = false, wanted = false, settle = 0;
+  /** While the age is changing: a small quick picture; when it rests: the fine one. */
+  async function rough() {
+    wanted = true;
+    if (busy) return;
+    busy = true;
+    while (wanted) {
+      wanted = false;
+      const pic = await render(camera(age, 0.4), false);
+      if (pic) { put(pic); await frame(); }
+    }
+    busy = false;
+  }
+  async function fine() {
+    const pic = await render(camera(age, 1), true);
+    if (!pic) return false;
+    put(pic); window.NIKKI.ready = true;
+    return true;
+  }
+  function restSoon() { clearTimeout(settle); settle = setTimeout(() => { wanted = false; fine(); }, 420); }
+
+  let growing = 0;
+  function setAge(a) {
+    growing++;
+    age = Math.max(0, Math.min(1, a)); chosen = null; label = ageWords(age);
+    say.textContent = label;
+    rough(); restSoon();
+  }
+  /** Asked for: once, from the first turns to full size. */
+  async function grow() {
+    clearTimeout(settle); wanted = false; chosen = null;
+    if (calm) { age = 1; label = null; await fine(); return; }
+    const began = performance.now(), LONG = 4000, run = ++growing;
+    for (;;) {
+      const t = Math.min(1, (performance.now() - began) / LONG);
+      if (t >= 1) break;
+      age = t * t * (3 - 2 * t) * 0.35 + t * 0.65;
+      label = ageWords(age);
+      const mine = ticket + 1;
+      const pic = await render(camera(age, 0.4), false);
+      if (!pic || mine !== ticket || run !== growing) return;
+      put(pic); await frame();
+      if (mine !== ticket || run !== growing) return;
+    }
+    age = 1; label = null;
+    await fine();
+  }
+  document.getElementById('grow').addEventListener('click', grow);
+  /** On opening: the finished shell, rough at once and then fine. Nothing else starts by itself. */
+  async function open() {
+    await frame();
+    const first = await render(camera(age, 0.4), false);
+    if (!first) return;
+    put(first); await frame();
+    await fine();
+  }
+
+  // ---------- hands ----------
+  const spot = (e) => { const b = canvas.getBoundingClientRect(), k = Math.min(b.width / W, b.height / H); return { x: (e.clientX - b.left - (b.width - W * k) / 2) / k, y: (e.clientY - b.top - (b.height - H * k) / 2) / k, k }; };
+  function press(x, y) {
+    if (!shown || shown.W !== W) return null;
+    for (let r = 0; r <= 30; r += 3) for (let a = 0; a < 6.28; a += r ? 3 / r : 7) {
+      const u = Math.round(x + r * Math.cos(a)), v = Math.round(y + r * Math.sin(a));
+      if (u < 0 || v < 0 || u >= W || v >= H) continue;
+      const row = shown.ids[v * W + u];
+      if (row >= 0) {
+        const i = seasonOfRow(row);
+        chosen = { x: u, y: v, row, season: i, text: window.KAI.lineFor(shell, i) };
+        label = null; say.textContent = chosen.text; paint();
+        return chosen;
+      }
+    }
+    chosen = null; label = null; paint();
+    return null;
+  }
+  let from = null, dragging = false;
+  canvas.addEventListener('pointerdown', (e) => { from = { ...spot(e), age }; dragging = false; });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!from) return;
+    const p = spot(e), dx = (p.x - from.x) * p.k, dy = (p.y - from.y) * p.k;
+    if (!dragging && Math.abs(dx) > 9 && Math.abs(dx) > Math.abs(dy)) { dragging = true; try { canvas.setPointerCapture(e.pointerId); } catch { /* handed on by the page */ } }
+    if (dragging) {
+      // from a full grown shell the first stroke, either way, goes back in time
+      const d = (p.x - from.x) / 850;
+      setAge(from.age >= 1 && d > 0 ? 1 - d : from.age + d);
+    }
+  });
+  canvas.addEventListener('pointerup', (e) => {
+    if (from && !dragging) {
+      const p = spot(e);
+      if (!shown || shown.W !== W) { growing++; clearTimeout(settle); wanted = false; fine().then((ok) => ok && press(p.x, p.y)); }
+      else press(p.x, p.y);
+    }
+    from = null;
+  });
+  canvas.addEventListener('pointercancel', () => { from = null; });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setAge(age + (e.key === 'ArrowLeft' ? -0.04 : 0.04)); }
+    else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      for (let i = 0; i < 12; i++) if (press(600 + ((i % 3) - 1) * 130, 320 + Math.floor(i / 3) * 90)) break;
+    } else if (e.key === 'Escape') { chosen = null; label = null; paint(); }
+  });
+  addEventListener('resize', () => { measure(); paint(); });
+
+  window.NIKKI = { shell, ready: false, press, goto: async (a) => { age = a; chosen = null; label = a < 1 ? ageWords(a) : null; await fine(); } };
+  measure(); paint();
+  const at = q.has('at') ? Math.max(0, Math.min(1, Number(q.get('at')) || 0)) : null;
+  if (at !== null) { age = at; label = age < 1 ? ageWords(age) : null; }
+  if (still) fine(); else open();
+})();
+</script>
+</body>
+</html>

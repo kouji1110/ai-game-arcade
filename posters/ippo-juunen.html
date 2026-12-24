@@ -1,0 +1,34 @@
+<!-- 1歩10年: カメの前足と後ろ足のあいだに、小屋から城、ビルまでが建っている。題は甲羅の上 -->
+<style>body{background:#e3b24a}svg{position:absolute;inset:0}</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+<defs>
+<filter id="e" x="-.05" y="-.05" width="1.1" height="1.1"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+<filter id="n" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" seed="8"/><feColorMatrix values="0 0 0 0 .35 0 0 0 0 .2 0 0 0 0 0 0 0 0 1.4 -.72"/></filter>
+<clipPath id="s"><path d="M-70 452C-60 96 120 26 300 26S660 96 670 452Z"/></clipPath>
+</defs>
+<rect width="600" height="800" fill="#e3b24a"/>
+<g stroke="#c4902f" stroke-width="1.5" opacity=".6"><path d="M0 160H600M0 320H600M0 480H600M0 640H600M150 0V800M300 0V800M450 0V800"/></g>
+<g filter="url(#e)" stroke="#2b2118" stroke-linejoin="round">
+<rect x="-10" y="716" width="620" height="100" fill="#c8402c" stroke="none"/>
+<!-- 足 -->
+<g fill="#efd9a0" stroke-width="7">
+<path d="M4 430C-6 560 10 640-6 716Q-8 748 24 748H122Q150 746 142 712C126 640 150 540 148 430Z"/>
+<path d="M452 430C450 540 474 640 458 712Q450 746 478 748H576Q608 748 606 716C590 640 606 560 596 430Z"/>
+</g>
+<g fill="#2b2118" stroke="none"><path d="M18 748q10-26 22 0ZM56 748q10-26 22 0ZM94 748q10-26 22 0ZM484 748q10-26 22 0ZM522 748q10-26 22 0ZM560 748q10-26 22 0Z"/></g>
+<g fill="none" stroke="#b98f4c" stroke-width="5" stroke-linecap="round"><path d="M40 520h34M58 556h40M34 596h30M66 636h36M500 520h34M520 556h40M494 596h30M526 636h36"/></g>
+<!-- 甲羅 -->
+<path d="M-70 452C-60 96 120 26 300 26S660 96 670 452Z" fill="#2f6b4a" stroke-width="8"/>
+<g clip-path="url(#s)" fill="none" stroke="#e3b24a" stroke-width="7"><path d="M150 52L96 176L-40 214M450 52L504 176L640 214M96 176L34 330L-60 372M504 176L566 330L660 372M34 330L78 452M566 330L522 452M190 452L160 400H440L410 452M160 400L34 330M440 400L566 330"/></g>
+<rect x="-20" y="430" width="640" height="46" rx="20" fill="#d99b2b" stroke-width="7"/>
+<!-- あいだの町 -->
+<g stroke-width="5">
+<path d="M154 716L186 640L222 716Z" fill="#c79b52"/><path d="M178 716v-24h18v24Z" fill="#2b2118"/>
+<path d="M226 716V664H288V716Z" fill="#fff7e4"/><path d="M216 668L236 634H280L300 668Z" fill="#27589b"/><path d="M236 690h42" stroke="#c8402c" stroke-width="14"/>
+<path d="M300 716L308 662H374L382 716Z" fill="#8a9aa0"/><path d="M314 662V620H368V662Z" fill="#fff7e4"/><path d="M302 626L320 598H362L380 626Z" fill="#27589b"/><path d="M324 598V570H358V598Z" fill="#fff7e4"/><path d="M314 574L341 540L368 574Z" fill="#27589b"/>
+<path d="M392 716V512H446V716Z" fill="#fff7e4"/><g fill="#27589b" stroke="none"><path d="M401 526h14v14h-14zM423 526h14v14h-14zM401 552h14v14h-14zM423 552h14v14h-14zM401 578h14v14h-14zM423 578h14v14h-14zM401 604h14v14h-14zM423 604h14v14h-14zM401 630h14v14h-14zM423 630h14v14h-14zM401 656h14v14h-14zM423 656h14v14h-14z"/></g><path d="M411 716v-28h16v28Z" fill="#c8402c"/>
+</g>
+</g>
+<g font-family="Kaisei Tokumin" font-weight="800" fill="#fff7e4" text-anchor="middle"><text x="300" y="214" font-size="172" textLength="318">1歩</text><text x="300" y="386" font-size="176" textLength="410">10年</text></g>
+<rect width="600" height="800" filter="url(#n)" opacity=".35"/>
+</svg>

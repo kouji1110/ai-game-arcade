@@ -12,7 +12,6 @@ import { GLOW, INK, at, circ, hung, light, lights, line, off, pane, path, put, r
 
 type Empty = 'hammock' | 'tent' | 'parasol';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [122, 456, 'parasol'], [1320, 456, 'tent'],
 ];
 
 const GRASS = '#a8d07c';
@@ -195,6 +194,23 @@ function hiraya(x: number, y: number) {
   lights.push(circ(x - 50, y - 29, 5, '#ffe08a') + circ(x - 50, y - 29, 15, '#ffd45c44'));
 }
 
+/** カメの背中の町: 甲羅の上に、わらの家、瓦の家、ビル */
+function kame(x: number, y: number) {
+  put(rect(x - 52, y - 16, 20, 16, '#d5b06a', 5) + rect(x + 26, y - 16, 20, 16, '#d5b06a', 5) + path(`M${x + 48} ${y - 14}q20-2 16-24q2-14 16-13q14 1 12 14q-2 9-14 8q-2 20-24 22Z`, '#d5b06a') + circ(x + 82, y - 41, 2.4, INK));
+  put(path(`M${x - 66} ${y - 12}C${x - 60} ${y - 62} ${x + 50} ${y - 62} ${x + 56} ${y - 12}Z`, '#2f6b4a') + line(`M${x - 28} ${y - 46}l-10 34M${x + 18} ${y - 46}l10 34M${x - 5} ${y - 49}v37`, '#e3b24a', 2.5) + rect(x - 70, y - 16, 130, 9, '#e3b24a', 4));
+  put(path(`M${x - 48} ${y - 38}l13-26 13 24Z`, '#c79b52') + rect(x - 18, y - 64, 26, 16, '#fff7e4') + path(`M${x - 23} ${y - 62}l7-13h24l6 13Z`, '#27589b') + rect(x + 16, y - 94, 22, 50, '#fff7e4', 1));
+  light(x - 11, y - 59, 11, 9);
+  for (const d of [88, 76, 64]) lights.push(rect(x + 20, y - d, 5, 7, GLOW) + rect(x + 29, y - d, 5, 7, GLOW));
+  put([88, 76, 64].map((d) => rect(x + 20, y - d, 5, 7, '#6f97a8') + rect(x + 29, y - d, 5, 7, '#6f97a8')).join(''));
+}
+/** 喫茶店: 屋根の上のカップに、赤えんぴつが1本。窓ぎわに、ならんだいす */
+function kissa(x: number, y: number) {
+  put(rect(x - 62, y - 50, 116, 50, '#8fa3a0') + rect(x - 68, y - 56, 128, 9, '#4a3a31', 3) + path(`M${x - 58} ${y - 44}h72v9h-72Z`, '#c4271f') + rect(x + 26, y - 36, 20, 36, '#4a3a31', 2));
+  put(rect(x - 6, y - 97, 6, 26, '#c4271f') + path(`M${x - 24} ${y - 80}h40q0 24-14 24h-12q-14 0-14-24Z`, '#fbf8f0') + line(`M${x + 16} ${y - 76}q13 0 7 10-4 5-11 3`, '#fbf8f0', 4));
+  light(x - 54, y - 32, 64, 18);
+  put(rect(x - 44, y - 14, 5, 14, INK) + rect(x - 51, y - 16, 19, 4, INK) + rect(x - 14, y - 14, 5, 14, INK) + rect(x - 21, y - 16, 19, 4, INK));
+}
+
 /** 2階だての家と電話ボックス: 電線が、8の字にたるんでいる */
 function denwa(x: number, y: number) {
   put(rect(x - 74, y - 64, 72, 64, '#fbeeda') + path(`M${x - 84} ${y - 62}L${x - 38} ${y - 96}L${x + 8} ${y - 62}Z`, '#3a2350') + rect(x - 28, y - 26, 17, 26, '#8a5a3c', 2) + line(`M${x - 74} ${y - 33}h72`, '#d9c39f', 3));
@@ -218,6 +234,7 @@ export function drawUragawa() {
     ['page:lab/michi/', 122, 232, michi], ['page:lab/make-make/', 362, 232, make], ['page:tools/tsumetaku-mienai/', 842, 232, tsumetaku], ['page:lab/erebeta/', 600, 232, erebeta],
     ['page:lab/tanjobi/', 1320, 232, tanjobi], ['page:tools/kiriban/', 600, 456, kiriban], ['page:lab/bus/', 1082, 456, bus], ['game:oriru-eki', 842, 456, densha],
     ['story:rokujou-wo-hanbun', 362, 456, hiraya], ['uso:hachiji', 1082, 232, denwa],
+    ['game:ippo-juunen', 122, 456, kame], ['story:chouji-no-naoshi', 1320, 456, kissa],
   ];
   for (const [ref, x, y, draw] of homes) {
     at(ref);

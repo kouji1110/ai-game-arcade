@@ -1,0 +1,24 @@
+<!-- 弔辞の直し: 喫茶店のカップに、赤えんぴつが線香のように立って、先から煙がのぼる -->
+<style>body{background:#8fa3a0}svg{position:absolute;inset:0}</style>
+<svg width="600" height="900" viewBox="0 0 600 900">
+<defs>
+<filter id="n" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 .1 0 0 0 0 .15 0 0 0 0 .15 0 0 0 1.5 -.75"/></filter>
+<filter id="b" x="-.5" y="-.2" width="2" height="1.4"><feGaussianBlur stdDeviation="9"/></filter>
+<filter id="b2" x="-.5" y="-.2" width="2" height="1.4"><feGaussianBlur stdDeviation="2.200"/></filter>
+<linearGradient id="c" x1="0" x2="1"><stop offset="0" stop-color="#fbf8f0"/><stop offset=".62" stop-color="#e9e3d5"/><stop offset="1" stop-color="#b9b6aa"/></linearGradient>
+</defs>
+<rect width="600" height="900" fill="#8fa3a0"/><rect y="738" width="600" height="162" fill="#4a3a31"/>
+<!-- 煙 -->
+<g fill="none" stroke="#fff" stroke-linecap="round"><path d="M318 372C318 300 250 280 262 206S350 130 330-20" stroke-width="30" opacity=".3" filter="url(#b)"/><path d="M318 380C318 304 262 280 270 206S342 130 326-20" stroke-width="5" opacity=".85" filter="url(#b2)"/><path d="M318 380C322 310 292 270 306 206S300 100 276-20" stroke-width="3" opacity=".6" filter="url(#b2)"/></g>
+<!-- 赤えんぴつ -->
+<path d="M298 660V436L318 384L338 436V660Z" fill="#e8c69a"/><path d="M298 660V440Q305 428 311.500 440Q318 428 324.500 440Q331 428 338 440V660Z" fill="#c4271f"/><path d="M311.500 440Q318 428 324.500 440V660H311.500Z" fill="#dd4336"/><path d="M311 402L318 384L325 402Z" fill="#c4271f"/><circle cx="318" cy="385" r="16" fill="#ff8a3c" opacity=".55" filter="url(#b)"/><circle cx="318" cy="386" r="4.500" fill="#ffd9a0"/>
+<!-- カップ -->
+<ellipse cx="312" cy="806" rx="220" ry="30" fill="#1f1713" opacity=".5"/><ellipse cx="300" cy="790" rx="208" ry="30" fill="#d8d3c6"/><ellipse cx="300" cy="783" rx="208" ry="28" fill="#fbf8f0"/><ellipse cx="300" cy="782" rx="104" ry="12" fill="#cfc9ba"/>
+<path d="M440 656C520 640 526 742 418 734" fill="none" stroke="#d6d1c3" stroke-width="22"/>
+<path d="M160 626H440C440 720 402 782 346 782H254C198 782 160 720 160 626Z" fill="url(#c)"/>
+<ellipse cx="300" cy="626" rx="140" ry="24" fill="#fbf8f0"/><ellipse cx="300" cy="629" rx="127" ry="19" fill="#2a1710"/><path d="M298 634V600H338V636Q318 642 298 634Z" fill="#c4271f"/><path d="M311.500 638V600H324.500V638Z" fill="#dd4336"/><ellipse cx="318" cy="638" rx="26" ry="4" fill="#6b4130"/>
+<!-- 題 -->
+<g font-family="Shippori Mincho B1" font-weight="800" fill="#1d2322" font-size="112" text-anchor="middle"><text x="486" y="150">弔</text><text x="486" y="274">辞</text><text x="112" y="206">の</text><text x="112" y="330">直</text><text x="112" y="454">し</text></g>
+<path d="M112 114V470" stroke="#c4271f" stroke-width="0"/>
+<rect width="600" height="900" filter="url(#n)" opacity=".4"/>
+</svg>
