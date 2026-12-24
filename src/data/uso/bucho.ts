@@ -33,7 +33,8 @@ export const BUCHO: UsoCase = {
   ],
   docs: [
     {
-      kind: 'poster',
+      kind: 'denchu',
+      tab: 'はり紙',
       title: 'カメをさがしています',
       from: 'そら（小学4年）のはり紙',
       lines: [
@@ -45,7 +46,8 @@ export const BUCHO: UsoCase = {
       ],
     },
     {
-      kind: 'talk',
+      kind: 'kikitori',
+      tab: '話',
       title: '近所の人の話',
       from: '役場の聞きとり・10月1日',
       lines: [
@@ -61,7 +63,8 @@ export const BUCHO: UsoCase = {
       ],
     },
     {
-      kind: 'log',
+      kind: 'daichou',
+      tab: '番台',
       title: '番台の日誌',
       from: '銭湯・9月30日',
       lines: [
@@ -74,7 +77,8 @@ export const BUCHO: UsoCase = {
       ],
     },
     {
-      kind: 'form',
+      kind: 'kenshin',
+      tab: '健診',
       title: '町の健診の控え',
       from: '町民センター・9月30日の朝',
       lines: [
@@ -84,7 +88,8 @@ export const BUCHO: UsoCase = {
       ],
     },
     {
-      kind: 'machine',
+      kind: 'kansoku',
+      tab: '観測',
       title: '観測小屋の記録',
       from: '橋のたもと・9月30日',
       lines: [

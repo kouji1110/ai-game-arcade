@@ -30,7 +30,8 @@ export const YUKIDARUMA: UsoCase = {
   ],
   docs: [
     {
-      kind: 'poster',
+      kind: 'harigami',
+      tab: '決まり',
       title: '雪だるまコンクールの決まり',
       from: '小学校の廊下のはり紙',
       lines: [
@@ -41,7 +42,8 @@ export const YUKIDARUMA: UsoCase = {
       ],
     },
     {
-      kind: 'talk',
+      kind: 'jidoukai',
+      tab: '話',
       title: '関係のある人の話',
       from: '児童会の聞きとり・12月18日の朝',
       lines: [
@@ -57,7 +59,8 @@ export const YUKIDARUMA: UsoCase = {
       ],
     },
     {
-      kind: 'form',
+      kind: 'bihin',
+      tab: '道具',
       title: '学校の道具と、こわれた所',
       from: '職員室のノート・12月17日の朝',
       lines: [
@@ -69,7 +72,8 @@ export const YUKIDARUMA: UsoCase = {
       ],
     },
     {
-      kind: 'log',
+      kind: 'daichou',
+      tab: '当直',
       title: '当直の日誌',
       from: '理科の井上先生・12月17日の夜',
       lines: [
@@ -81,7 +85,8 @@ export const YUKIDARUMA: UsoCase = {
       ],
     },
     {
-      kind: 'log',
+      kind: 'genkou',
+      tab: '朝',
       title: '朝の校庭のようす',
       from: '3年生のミオ・12月18日',
       lines: [
@@ -92,7 +97,8 @@ export const YUKIDARUMA: UsoCase = {
       ],
     },
     {
-      kind: 'machine',
+      kind: 'kansoku',
+      tab: '観測',
       title: '観測小屋の記録',
       from: '山のふもと・12月17日',
       lines: [

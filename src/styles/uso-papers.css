@@ -1,0 +1,795 @@
+/*
+ * The records of a うそさがし, each set as the paper it is: a notice on a pole, a ledger ruled from top to bottom, a form, a
+ * card, the strip of a machine (kinds: src/lib/uso.ts). It is the setting that makes the paper: no texture, no torn edge,
+ * no yellowed ground, no shadow. Ink is the colour of the text and ground that of the page, so in the dark they change
+ * places. All lines of a record look the same, whatever they say: a rule here may never pick one of them out.
+ */
+
+.uso-doc {
+  --rule: color-mix(in srgb, var(--text) 42%, var(--bg));
+  --hair: color-mix(in srgb, var(--text) 22%, var(--bg));
+  position: relative;
+  margin: 0 0 30px;
+  break-inside: avoid;
+  scroll-margin-top: 12px;
+}
+
+/* Who wrote it, and when: said on the desk, not on the paper. */
+.uso-doc-from {
+  margin: 0 0 6px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.uso-sheet {
+  position: relative;
+  padding: 20px 16px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.uso-sheet header { position: relative; }
+
+.uso-sheet h2 {
+  margin: 0;
+  font-size: var(--fs-xl);
+  line-height: 1.35;
+}
+
+.uso-sheet ul,
+.uso-sheet h3 {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  list-style: none;
+}
+
+.uso-sheet svg {
+  display: block;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- a line ---------- */
+.uso-line {
+  display: flex;
+  align-items: baseline;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 6px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-base);
+  line-height: 1.6;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  /* Reached with the Tab key, it never stops behind the bar (--bar: its height, src/scripts/uso.ts). */
+  scroll-margin-top: 12px;
+  scroll-margin-bottom: calc(var(--bar, 110px) + 12px);
+}
+
+.uso-line:hover {
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+}
+
+.uso-line:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: -3px;
+}
+
+/* Pressed: gone over with the highlighter. */
+.uso-line[aria-pressed='true'] .uso-text {
+  background: var(--hi);
+  color: var(--on-hi);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.is-done .uso-line {
+  cursor: default;
+}
+
+.uso-at {
+  flex: none;
+  font-weight: 800;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.uso-says {
+  flex: 1;
+  min-width: 0;
+}
+
+.uso-2 {
+  -webkit-text-combine: horizontal;
+  text-combine-upright: all;
+}
+
+/* ---------- the hands ---------- */
+.is-marker :is(h2, .uso-line, .uso-after-note),
+.uso-slip[data-hand='marker'] span {
+  font-family: 'Uso marker', var(--sans);
+  font-weight: 400;
+}
+
+.is-child :is(h2, .uso-who, .uso-line, .uso-after-note),
+.uso-slip[data-hand='child'] span {
+  font-family: 'Uso child', var(--sans);
+  font-weight: 400;
+  -webkit-text-stroke: 0.3px;
+}
+
+.is-pen :is(.uso-line, .uso-after-note),
+.uso-slip[data-hand='pen'] span {
+  font-family: 'Uso pen', var(--sans);
+  font-weight: 600;
+}
+
+.uso-slip[data-hand='mincho'] span {
+  font-family: var(--mincho);
+}
+
+.uso-slip[data-hand='mono'] span {
+  font-family: var(--mono);
+}
+
+/* ---------- a child's notice, tied round a pole ---------- */
+.is-denchu::before {
+  content: '';
+  position: absolute;
+  inset: 1.9rem 0 -30px;
+  width: 26%;
+  margin: 0 auto;
+  background: color-mix(in srgb, var(--text) 34%, var(--desk));
+}
+
+/* The bands that hold it. */
+.is-denchu .uso-sheet::before {
+  content: '';
+  position: absolute;
+  inset: -12px 37% auto;
+  height: 6px;
+  background: var(--text);
+}
+
+.is-denchu .uso-sheet {
+  container-type: inline-size;
+  margin: 30px 8px 0;
+  padding: 18px 14px 10px;
+}
+
+/* Ten letters across the sheet. */
+.is-denchu h2 {
+  font-size: clamp(1rem, 9.7cqi, 2.5rem);
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.uso-kame {
+  width: min(60%, 210px);
+  margin: 8px auto 2px;
+}
+
+.is-denchu .uso-line {
+  padding-block: 5px;
+  font-size: var(--fs-lg);
+  line-height: 1.5;
+}
+
+.uso-strips {
+  display: grid;
+  position: relative;
+  grid-template-columns: repeat(7, 1fr);
+  margin: 0 8px;
+}
+
+.uso-strips span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 6.4rem;
+  border-top: 1px dashed var(--rule);
+  background: var(--bg);
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  font-family: 'Uso marker', var(--sans);
+  font-size: var(--fs-xs);
+  line-height: 1.25;
+}
+
+.uso-strips span + span {
+  border-left: 1px solid var(--rule);
+}
+
+/* Somebody took it along. */
+.uso-strips .is-gone {
+  background: none;
+}
+
+/* ---------- rules on a board, painted from top to bottom ---------- */
+.is-kisoku .uso-sheet {
+  padding: 0 12px 26px;
+  border: 4px solid var(--text);
+}
+
+.is-kisoku header {
+  margin: 0 -12px 14px;
+  padding: 10px 14px 12px;
+  background: var(--text);
+  color: var(--bg);
+  text-align: center;
+}
+
+.is-kisoku .uso-sheet::before,
+.is-kisoku .uso-sheet::after {
+  content: '';
+  position: absolute;
+  bottom: 8px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--text);
+}
+
+.is-kisoku .uso-sheet::before { left: 8px; }
+.is-kisoku .uso-sheet::after { right: 8px; }
+
+.is-kisoku .uso-line {
+  font-family: var(--display);
+  font-weight: 800;
+}
+
+/* ---------- a notice in the corridor ---------- */
+.is-harigami .uso-sheet {
+  padding: 26px 22px 20px;
+}
+
+.is-harigami .uso-sheet::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border: 2px solid var(--text);
+  pointer-events: none;
+}
+
+.is-harigami header { min-height: 98px; }
+
+.is-harigami h2 {
+  font-size: clamp(1.4rem, 7.4vw, 1.875rem);
+  line-height: 1.35;
+}
+
+.uso-yuki {
+  position: absolute;
+  right: 6px;
+  bottom: 2px;
+  width: 58px;
+}
+
+.is-harigami .uso-line {
+  font-size: var(--fs-lg);
+  line-height: 1.5;
+}
+
+.is-harigami li + li {
+  border-top: 2px dotted var(--rule);
+}
+
+/* ---------- the town hall's form for what people say ---------- */
+.is-kikitori .uso-sheet {
+  padding: 16px 12px 14px;
+}
+
+.is-kikitori h2 {
+  margin-bottom: 12px;
+  text-align: center;
+  letter-spacing: 0.12em;
+}
+
+.is-kikitori .uso-body {
+  border: 2px solid var(--text);
+}
+
+.is-kikitori .uso-person {
+  display: grid;
+  grid-template-columns: 2.3rem minmax(0, 1fr);
+}
+
+.is-kikitori .uso-person + .uso-person {
+  border-top: 2px solid var(--text);
+}
+
+.is-kikitori .uso-who {
+  border-right: 1px solid var(--text);
+  writing-mode: vertical-rl;
+  font-family: var(--display);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  line-height: 2.3rem;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.is-kikitori li + li {
+  border-top: 1px solid var(--rule);
+}
+
+.is-kikitori .uso-line {
+  padding: 8px 8px 8px 10px;
+  font-size: 1.0625em;
+  line-height: 1.5;
+}
+
+/* ---------- the same, asked by children ---------- */
+.is-jidoukai h2 {
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.is-jidoukai .uso-person {
+  padding: 8px 0 4px;
+}
+
+.is-jidoukai .uso-who {
+  width: fit-content;
+  padding: 1px 14px 2px;
+  border: 2px solid var(--text);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-base);
+  line-height: 1.5;
+}
+
+.is-jidoukai .uso-line {
+  font-size: var(--fs-lg);
+  line-height: 1.45;
+  padding-block: 7px;
+}
+
+.is-jidoukai li {
+  border-bottom: 1px dashed var(--rule);
+}
+
+/* ---------- a telephone note ---------- */
+.is-denwa .uso-sheet {
+  padding: 14px 14px 14px 72px;
+}
+
+.is-denwa .uso-sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 58px;
+  background: var(--text);
+}
+
+.is-denwa .uso-mark {
+  position: absolute;
+  top: 2px;
+  left: -64px;
+  width: 42px;
+  stroke: var(--bg);
+}
+
+.is-denwa .uso-who {
+  margin-top: 6px;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+
+.is-denwa li {
+  border-bottom: 1px solid var(--rule);
+}
+
+.is-denwa .uso-line {
+  padding-inline: 4px;
+  font-size: 1.0625em;
+  line-height: 1.5;
+}
+
+/* ---------- a ledger: ruled from top to bottom, the hour at the head of each entry ---------- */
+.is-daichou .uso-sheet {
+  padding: 16px 14px;
+}
+
+.is-daichou header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  margin-bottom: 12px;
+}
+
+.uso-seals {
+  display: flex;
+}
+
+.uso-seals i {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--text);
+}
+
+.uso-seals i + i { border-left: 0; }
+
+.is-daichou :is(h2, .uso-line) {
+  font-family: var(--mincho);
+}
+
+.is-daichou h2 {
+  letter-spacing: 0.1em;
+}
+
+.is-daichou:not(.is-up) .uso-at {
+  width: 4.6em;
+}
+
+/* Their size is measured the moment it is set. Where motion is reduced, base.css gives everything a transition of no
+   length, and with it the old size would be measured. */
+.uso-doc[data-uso-upright] :is(.uso-body, .uso-body *) {
+  transition-property: none !important;
+}
+
+/* Written upright (src/scripts/uso.ts sets --p, the width of a column, and --h, the height they all need). */
+.is-up .uso-body {
+  width: 100%;
+  height: var(--h);
+  overflow: clip;
+  overflow-clip-margin: 4px;
+  writing-mode: vertical-rl;
+}
+
+.is-up .uso-line {
+  display: block;
+  width: auto;
+  height: 100%;
+  min-width: 100%;
+  min-height: 0;
+  padding: 0;
+  writing-mode: vertical-rl;
+  line-height: var(--p);
+}
+
+.is-up.is-daichou .uso-body {
+  box-sizing: content-box;
+  border: solid var(--text);
+  border-width: 2px 0;
+  background: repeating-linear-gradient(to left, transparent 0 calc(var(--p) - 1px), var(--hair) calc(var(--p) - 1px) var(--p));
+}
+
+.is-up.is-daichou .uso-line {
+  display: grid;
+  grid-template-columns: 4.7em minmax(0, 1fr);
+}
+
+.is-up.is-daichou .uso-at {
+  padding-top: 0.5em;
+  border-bottom: 1px solid var(--text);
+  font-weight: 700;
+}
+
+.is-up.is-daichou .uso-says {
+  padding-block: 0;
+  padding-top: 0.5em;
+}
+
+.is-up.is-kisoku li + li {
+  box-sizing: content-box;
+  margin-right: var(--gap);
+  padding-right: calc(var(--gap) - 1px);
+  border-right: 1px solid var(--rule);
+}
+
+/* ---------- a notebook with a margin ---------- */
+.is-note .uso-sheet {
+  --p: 1.8rem;
+  padding: 0;
+}
+
+.is-note header {
+  padding: 16px 16px 8px 4.4rem;
+}
+
+.is-note .uso-body {
+  border-top: 2px solid var(--text);
+  padding-bottom: var(--p);
+  background: repeating-linear-gradient(transparent 0 calc(var(--p) - 1px), var(--hair) calc(var(--p) - 1px) var(--p));
+}
+
+.is-note .uso-sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 3.7rem;
+  border-left: 1px solid var(--rule);
+}
+
+.is-note .uso-line {
+  align-items: start;
+  min-height: calc(2 * var(--p));
+  padding: 0 12px 0 0;
+  line-height: var(--p);
+}
+
+.is-note .uso-at {
+  width: 3.7rem;
+  padding-right: 0.7rem;
+  margin-right: 0.7rem;
+  text-align: right;
+  font-weight: 400;
+}
+
+/* ---------- a composition: one letter a square ---------- */
+.is-genkou .uso-sheet {
+  padding: 14px 14px 16px;
+}
+
+.is-genkou h2 {
+  margin-bottom: 8px;
+  font-size: var(--fs-2xl);
+}
+
+.is-up.is-genkou .uso-body {
+  box-sizing: content-box;
+  outline: 2px solid var(--rule);
+  background:
+    repeating-linear-gradient(to left, transparent 0 calc(var(--p) - 1px), var(--hair) calc(var(--p) - 1px) var(--p)),
+    repeating-linear-gradient(transparent 0 calc(var(--p) - 1px), var(--hair) calc(var(--p) - 1px) var(--p));
+}
+
+.is-up.is-genkou .uso-line {
+  display: block;
+  padding-top: calc(0.09 * var(--p));
+  font-size: calc(0.82 * var(--p));
+  letter-spacing: 0.2195em;
+  text-spacing-trim: space-all;
+}
+
+.is-up.is-genkou .uso-at:not(:empty) {
+  margin-bottom: var(--p);
+}
+
+/* ---------- the card of the health check ---------- */
+.is-kenshin .uso-sheet {
+  overflow: clip;
+  padding: 0 14px 16px;
+  border-radius: 14px;
+}
+
+.is-kenshin header {
+  margin: 0 -14px 14px;
+  padding: 11px 16px;
+  background: var(--text);
+  color: var(--bg);
+}
+
+.is-kenshin ul {
+  display: grid;
+  gap: 8px;
+}
+
+.is-kenshin .uso-line {
+  align-items: stretch;
+  padding: 0;
+  border: 1.5px solid var(--text);
+  border-radius: 6px;
+}
+
+.is-kenshin .uso-at {
+  display: grid;
+  width: 6.6em;
+  align-content: center;
+  padding: 6px 8px;
+  border-right: 1.5px solid var(--text);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+}
+
+.is-kenshin .uso-says {
+  align-self: center;
+  padding: 9px 10px;
+}
+
+/* ---------- the carbon copy of a job ---------- */
+.is-hikae .uso-sheet {
+  padding: 30px 14px 16px;
+}
+
+/* Where it was torn off the block. */
+.is-hikae .uso-sheet::before {
+  content: '';
+  position: absolute;
+  inset: 13px 0 auto;
+  border-top: 2px dashed var(--rule);
+}
+
+.is-hikae header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.is-hikae .uso-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 2px solid var(--text);
+  border-radius: 50%;
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+}
+
+.is-hikae ul {
+  border: 2px solid var(--text);
+}
+
+.is-hikae li + li {
+  border-top: 1px solid var(--text);
+}
+
+.is-hikae .uso-line {
+  align-items: stretch;
+  padding: 0;
+}
+
+.is-hikae .uso-at {
+  display: grid;
+  width: 6.4em;
+  align-content: center;
+  padding: 6px 8px;
+  border-right: 1px solid var(--text);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+}
+
+.is-hikae .uso-says {
+  align-self: center;
+  padding: 8px 10px;
+}
+
+/* ---------- a list in a ring binder ---------- */
+.is-bihin .uso-sheet {
+  padding: 16px 14px 14px 46px;
+}
+
+.is-bihin .uso-sheet::before {
+  content: '';
+  position: absolute;
+  inset: 18px auto 18px 12px;
+  width: 18px;
+  background: radial-gradient(circle at 50% 50%, var(--desk) 0 8px, transparent 8.6px) 0 0 / 18px 44px;
+}
+
+.is-bihin h2 {
+  padding-bottom: 8px;
+  border-bottom: 3px double var(--text);
+}
+
+.is-bihin li {
+  border-bottom: 1px solid var(--rule);
+}
+
+.is-bihin .uso-line {
+  flex-direction: column;
+  padding: 7px 4px 8px;
+}
+
+.is-bihin .uso-at {
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+/* ---------- the strip of the hut ---------- */
+.is-kansoku .uso-sheet {
+  padding: 14px 30px 18px;
+  font-family: var(--mono);
+}
+
+/* The holes by which the machine pulls it along. */
+.is-kansoku .uso-sheet::before,
+.is-kansoku .uso-sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 8px;
+  width: 12px;
+  background: radial-gradient(circle at 50% 50%, var(--desk) 0 4.6px, transparent 5.2px) 0 0 / 12px 20px;
+}
+
+.is-kansoku .uso-sheet::after { inset: 0 8px 0 auto; }
+
+.is-kansoku h2 {
+  margin-bottom: 8px;
+  font-family: var(--mono);
+  font-size: var(--fs-base);
+  letter-spacing: 0.2em;
+}
+
+.is-kansoku .uso-line {
+  padding-inline: 2px;
+  font-size: var(--fs-md);
+}
+
+.is-kansoku .uso-at {
+  width: 5.2ch;
+  font-weight: 700;
+}
+
+/* The needle: one jump an entry. */
+.is-kansoku .uso-says {
+  position: relative;
+  padding-left: 30px;
+}
+
+.is-kansoku .uso-says::before {
+  content: '';
+  position: absolute;
+  inset: -14px auto -14px 12px;
+  border-left: 2px solid var(--rule);
+}
+
+.is-kansoku .uso-says::after {
+  content: '';
+  position: absolute;
+  top: 0.75em;
+  left: 5px;
+  width: 15px;
+  border-top: 3px solid var(--text);
+}
+
+/* ---------- what came afterwards ---------- */
+.uso-after-note {
+  margin: 0;
+  font-size: var(--fs-xl);
+  line-height: 1.7;
+}
+
+.uso-after .is-kisoku .uso-sheet,
+.uso-after .is-harigami .uso-sheet,
+.is-tegami .uso-sheet {
+  padding: 26px 24px;
+}
+
+.uso-after .is-kisoku .uso-after-note {
+  font-weight: 700;
+}
+
+.uso-after .is-denchu .uso-sheet {
+  padding-bottom: 20px;
+}
+
+.is-tegami .uso-after-note {
+  line-height: 2.2rem;
+  background: repeating-linear-gradient(transparent 0 calc(2.2rem - 1px), var(--hair) calc(2.2rem - 1px) 2.2rem);
+}
+
+.is-kansoku dl {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.is-kansoku dl div {
+  display: flex;
+  gap: 14px;
+}
+
+.is-kansoku dt {
+  flex: none;
+  font-weight: 700;
+}
+
+.is-kansoku dd { margin: 0; }

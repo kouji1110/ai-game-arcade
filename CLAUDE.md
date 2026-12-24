@@ -281,7 +281,7 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 
 ## Adding a うそさがし (ひとりで解くミステリー)
 
-- Case data: `src/data/uso/<slug>.ts` (types in `src/lib/uso.ts`), listed in `src/data/uso/index.ts`; what really happened is a component in `TRUTHS` of `src/pages/mysteries/uso/[slug].astro`. Both ship sealed. Set in the となり町 of the radio; keep its facts. Never made from the people of いくつもの一生.
+- Case data: `src/data/uso/<slug>.ts` (types in `src/lib/uso.ts`), listed in `src/data/uso/index.ts`; what really happened is a component in `TRUTHS` of `src/pages/mysteries/uso/[slug].astro`. Both ship sealed. Set in the となり町 of the radio; keep its facts. Each record has a `kind` (the paper it is set as: `UsoPaper.astro`, `uso-papers.css`) and a `tab` (at most 4 letters); no rule may pick out one line. A pressed line is held up at the foot of the window (`src/scripts/uso.ts`). After changing a word: `node scripts/ts.mjs scripts/uso-fonts.mts`. Never made from the people of いくつもの一生.
 - Exactly one line is a lie its speaker knows to be false; everything else is true or an honest mistake. Every other line needs a note. Before publishing, have an agent that has not seen the answer solve it from the documents alone and look for a second contradiction.
 - Share image: `node scripts/page-og.mjs /mysteries/uso/<slug>/` with the site running.
 
