@@ -203,7 +203,9 @@
     return clock.ms + (clock.running ? performance.now() - clock.since : 0);
   }
   setInterval(() => {
-    if (screen === 'play') $('time').textContent = fmtClock(elapsed());
+    if (screen !== 'play') return;
+    $('time').textContent = fmtClock(elapsed());
+    showHints();
   }, 250);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
@@ -289,6 +291,7 @@
     $('ptick').hidden = !timed;
     $('ptick').style.left = (p.half / m) * 100 + '%';
     if (!flashTimer) showMsg.apply(null, baseMsg());
+    showHints();
     $('btnUndo').textContent = restore ? '取り消す' : '1手もどす';
     $('btnUndo').classList.toggle('nudge', stuck.size > 0 && !restore);
     $('time').textContent = fmtClock(elapsed());
@@ -544,8 +547,16 @@
     rewindTo(1);
     flash('最初からにしました（「取り消す」で、元の道に戻せます）', '');
   }
+  // 1つの町に3回。1分たつごとに1回ふえる（前は何回でも出て、ヒントだけで町が終わった）
+  const hintsLeft = () => Math.max(0, 3 + Math.floor(elapsed() / 60000) - hints);
+  function showHints() {
+    $('btnHint').textContent = 'ヒント ' + hintsLeft();
+    $('btnHint').classList.toggle('empty', !hintsLeft());
+  }
   function hint() {
     if (solved || puzzle.tiny) return;
+    if (hintCell >= 0) return; // もう出ている
+    if (!hintsLeft()) return flash('ヒントは、1分たつごとに1回ふえます', 'warn');
     const h = G.hint(puzzle, path);
     hints++;
     if (run) run.hints++;
@@ -682,6 +693,7 @@
         '<li>' + B.icon('board') + '<div><b>となりの家へ、なぞる</b><span>回覧板のある家から、線がのびます。</span></div></li>' +
         '<li>' + B.icon('on') + '<div><b>全部の家に1回ずつ</b><span>同じ家は2回通れません。</span></div></li>' +
         '<li class="plain"><div><b>戻るとき</b><span>線を逆になぞるか、線の上の家をタップ。もう行けない家ができると、ふるえて知らせます。</span></div></li>' +
+        '<li class="plain"><div><b>ヒント</b><span>1つの町に3回。1分たつごとに1回ふえます。</span></div></li>' +
         '</ul><h3>町内の決まり</h3><ul class="rules two">' + ruleRows(ORDER) + '</ul>' +
         '<p class="keys">キーボード：矢印 進む・戻る／Z 1手もどす／R 最初から／H ヒント／Enter つぎへ／M 音／Esc タイトルへ</p>' +
         '<div class="actions"><button class="btn primary" type="button" data-act="close">とじる</button></div>',

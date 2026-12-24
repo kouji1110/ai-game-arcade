@@ -445,7 +445,7 @@ function update(quiet) {
   });
   const st = $('status');
   st.classList.toggle('done', wrong === 0);
-  $('statusText').textContent = wrong === 0 ? 'そろいました' : 'あと' + wrong + 'つ';
+  $('statusText').textContent = wrong === 0 ? 'そろいました' : 'あと' + wrong + '椀';
   $('btnUndo').classList.toggle('off', !cur.hist.length || cur.solved);
   $('btnReset').classList.toggle('off', cur.solved || cur.settings.every((s, i) => s === p.start[i]));
   renderInfo(f);

@@ -33,6 +33,7 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .btn:active { transform: scale(0.96) rotate(-0.6deg); }
 .btn.primary { background: var(--red); color: #fff; font-size: 20px; }
 .btn.nudge { background: var(--pink); }
+.btn.empty { color: rgba(0, 0, 0, 0.55); }
 .btn:disabled { opacity: 0.4; cursor: default; }
 button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .icon-btn { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; }
