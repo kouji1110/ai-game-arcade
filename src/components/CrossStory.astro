@@ -70,6 +70,9 @@ const note = (t: string) => t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
     }
     if (end) end.hidden = true;
 
+    // All of them first: a grid that is found again opens the one after it.
+    weeks.slice(1).forEach((w) => (w.hidden = true));
+
     weeks.forEach((box, no) => {
       const $ = <T extends HTMLElement>(name: string) => box.querySelector<T>(`[data-${name}]`)!;
       const words = JSON.parse(box.dataset.words!) as Word[];
@@ -169,7 +172,6 @@ const note = (t: string) => t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
       };
       const tell = (w: Word) => w.cells.forEach((c, i) => typed.set(c, w.word[i]!));
 
-      if (no) box.hidden = true;
       $('answer').hidden = true;
       $('after').hidden = true;
       $('type').hidden = false;
