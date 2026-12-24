@@ -19,6 +19,8 @@ export const USO_KEY = 'aga-uso';
 export const MACHI_KEY = 'aga-machi';
 export const SHIORI_KEY = 'aga-shiori';
 export const SHRINK_KEY = 'aga-shrink';
+/** How many lines of 「三時間おきに生きています」 were read. */
+export const RELAY_KEY = 'aga-relay';
 export const FAV_KEY = 'aga-favs';
 export const TANPEN_KEY = 'aga-tanpen';
 /** The years of lives read that belong to 「あなただけが知っていること」. */

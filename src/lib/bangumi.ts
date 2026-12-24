@@ -179,7 +179,7 @@ export function showsOf(ymd: string, guide: Guide): Show[] {
       note: '4日間、毎時50分に3人ずつ年をとる', mark: ymd === SPRINT[0] ? '新' : ymd === SPRINT[1] ? '終' : undefined,
     });
 
-  if (ymd >= FIRST_NIGHT) out.push({ min: SHOTO.from, len: SHOTO.len, ch: 'sky', title: '町の消灯', note: '町の地図の明かりが消えて、入ったことのある家だけが、星座になる30分', href: `${base}machi/`, pick: true, mark: ymd === FIRST_NIGHT ? '新' : undefined });
+  if (ymd >= FIRST_NIGHT) out.push({ min: SHOTO.from, len: SHOTO.len, ch: 'sky', title: '町の消灯', note: '町の地図の明かりが消えて、入った家だけが星座になる30分。3回、なにかが通ります', href: `${base}machi/`, pick: true, mark: ymd === FIRST_NIGHT ? '新' : undefined });
 
   if (FULL_MOONS.includes(ymd)) out.push({ min: at(17), len: 420, ch: 'sky', title: '今夜は満月', note: 'これは、ほんとうの空の話。晴れていたら、外で', pick: true, pic: 'moon' });
   if (ymd === '2026-12-30') out.push({ min: at(9), len: 360, ch: 'sky', title: '銀行の窓口は、年内はこの日まで', note: 'お年玉の新札は、何枚いる？', href: `${base}tools/otoshidama/`, pick: true, pic: 'bank' });

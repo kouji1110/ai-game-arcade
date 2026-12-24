@@ -264,6 +264,7 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'page:lab/mikan/', spot: 'みかんの木の島', x: L, y: UP, label: 'いちばん大きいみかん', kind: '見る' },
       { ref: 'page:tools/tegami/', spot: '流れついたびん', x: M, y: UP - 6, label: 'たてにかくす手紙', kind: '使う' },
       { ref: 'page:lab/monty-hall/', spot: '3つのドア', x: TILE.w + M, y: UP + 2, label: '3つのドア', kind: '見る' },
+      { ref: 'story:san-jikan-oki', spot: '知らせを待つ家', x: 600, y: LOW, label: '三時間おきに生きています' },
       { ref: 'page:tools/otoshidama/', spot: '貯金箱の家', x: M, y: LOW + 2, label: 'お年玉の新札', kind: '使う' },
       { ref: 'page:tools/tsutsumi/', spot: '包まれた岩', x: TILE.w + M, y: LOW, label: 'その紙で包める？', kind: '使う' },
     ],

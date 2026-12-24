@@ -66,6 +66,41 @@
   white-space: nowrap;
 }
 
+/* What comes next over the dark town, and what has just been. */
+.hud-next {
+  position: absolute;
+  bottom: calc(100% + 68px);
+  left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 8px 18px;
+  translate: -50%;
+  border-radius: var(--r-pill);
+  background: #0f1014e0;
+  color: #ffffff;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  pointer-events: none;
+}
+
+.hud-next span {
+  display: inline-block;
+}
+
+/* It passes over whatever part of the town is in the window. */
+.shoto-event {
+  position: fixed;
+  z-index: 18;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hud:has([aria-expanded='true']) .hud-next,
 .hud:has([aria-expanded='true']) .hud-star {
   visibility: hidden;
 }

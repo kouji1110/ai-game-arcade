@@ -1,0 +1,88 @@
+---
+/**
+ * The lines of a relay (src/lib/relay.ts) down a long road: the ground of each is the sky of its hour, and between two
+ * of them lies as much paper as was walked. Under the last one stands what is known about the next.
+ */
+import { LAST_SLOT, missed, parseRelay, slotWords } from '../lib/relay';
+
+const { body } = Astro.props as { body: string };
+const lines = parseRelay(body);
+/** The sky at each hour of a line. */
+const SKY: Readonly<Record<number, string>> = { 0: '#0b1030', 3: '#0a0d26', 6: '#34406f', 9: '#cfe3ee', 12: '#eaf2f3', 15: '#f3dfc0', 18: '#6a4a6b', 21: '#141a44' };
+const LIGHT = new Set([9, 12, 15]);
+const last = lines.at(-1)!;
+/** Every hour of the way, with those at which nothing came. */
+const rows = lines.flatMap((l, i) => [
+  ...(i ? missed(lines[i - 1]!.slot, l.slot).map((slot) => ({ slot, hour: Number(slot.slice(11)), text: '', km: 0, walked: 0, n: 0 })) : []),
+  { slot: l.slot, hour: l.hour, text: l.text, km: l.km, walked: l.km - (lines[i - 1]?.km ?? 0), n: i + 1 },
+]);
+---
+
+<div class="relay" data-relay data-count={lines.length} data-last={last.slot}>
+  {rows.map((r, i) => {
+    const { day, hour } = slotWords(r.slot);
+    const above = rows[i - 1];
+    return (
+      <section class:list={['rl', { 'is-light': LIGHT.has(r.hour), 'is-none': !r.text }]} id={r.n ? `r${r.n}` : undefined} data-n={r.n || undefined} style={`--from:${SKY[above?.hour ?? r.hour]};--sky:${SKY[r.hour]};--km:${Math.min(i ? 16 : 2, r.walked)}`}>
+        <div class="rl-in">
+          <p class="rl-when">{(!above || slotWords(above.slot).day !== day) && <b>{day}</b>}<span>{hour}</span></p>
+          {r.text ? <p class="rl-text">{r.text}</p> : <p class="rl-text">（知らせがありませんでした）</p>}
+          {r.text && <p class="rl-km">{i === 0 ? '3時間で' : '出発から'} <b class="num">{r.km}</b>km</p>}
+        </div>
+      </section>
+    );
+  })}
+  <section class:list={['rl rl-wait', { 'is-light': LIGHT.has(last.hour) }]} style={`--from:${SKY[last.hour]};--sky:${SKY[last.hour]};--km:0`} data-relay-wait>
+    <div class="rl-in">
+      {last.slot === LAST_SLOT ? <p class="rl-next">おわり</p> : <p class="rl-next" data-relay-next>つぎの知らせは、3時間あとです。</p>}
+      <p class="rl-how">書いているのは、3時間ごとに入れかわるAIです。前に書いたAIの考えは残っていないので、届いた知らせだけを読んで、つぎの1通を書きます。前の知らせは直せません。元日の0時の1通で終わります。このページは、どこまで読んだかを覚えています。</p>
+    </div>
+  </section>
+  <a class="btn btn-hi rl-go" data-relay-go hidden></a>
+</div>
+
+<script>
+  import { onPage } from '../lib/page-life';
+  import { slotWords, waiting } from '../lib/relay';
+  import { RELAY_KEY } from '../lib/storage-keys';
+
+  onPage('relay', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-relay]');
+    if (!root) return;
+    const count = Number(root.dataset.count);
+    const next = root.querySelector<HTMLElement>('[data-relay-next]');
+    const say = () => {
+      const w = waiting(root.dataset.last!, Date.now());
+      if (!next || w.state === 'over') return;
+      const { hour } = slotWords(w.slot);
+      next.textContent = w.state === 'coming' ? `つぎの知らせは、${hour}すぎに来ます。` : `${hour}の知らせが、まだ来ません。`;
+    };
+    say();
+    const timer = window.setInterval(say, 60_000);
+    signal.addEventListener('abort', () => clearInterval(timer));
+
+    // How many lines this reader has had on the screen
+    let read = 0;
+    try { read = Math.min(count, Number(localStorage.getItem(RELAY_KEY)) || 0); } catch { /* storage unavailable */ }
+    const go = root.querySelector<HTMLAnchorElement>('[data-relay-go]')!;
+    if (read > 0 && read < count) {
+      const first = root.querySelector<HTMLElement>(`#r${read + 1}`)!;
+      first.classList.add('is-new');
+      go.href = `#r${read + 1}`;
+      go.textContent = `新しい${count - read}通へ`;
+      go.hidden = false;
+      go.addEventListener('click', (e) => { e.preventDefault(); go.hidden = true; first.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, { signal });
+    }
+    const seen = new IntersectionObserver((all) => {
+      for (const e of all) {
+        const n = Number((e.target as HTMLElement).dataset.n);
+        if (!e.isIntersecting || n <= read) continue;
+        read = n;
+        go.hidden = true;
+        try { localStorage.setItem(RELAY_KEY, String(read)); } catch { /* storage unavailable */ }
+      }
+    }, { rootMargin: '0px 0px -25%' });
+    for (const el of root.querySelectorAll('[data-n]')) seen.observe(el);
+    signal.addEventListener('abort', () => seen.disconnect());
+  });
+</script>

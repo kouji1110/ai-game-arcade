@@ -36,7 +36,7 @@ export function readingMinutes(chars: number): number {
 }
 
 /** How long a story takes and how much there is of it: letters, or pictures (about nine seconds each). */
-export function storyLength(story: { body?: string; data: { pad?: boolean; pictures?: readonly string[]; shrink?: { gone: readonly number[] }; stairs?: unknown } }): { minutes: number; amount: string } {
+export function storyLength(story: { body?: string; data: { pad?: boolean; relay?: boolean; pictures?: readonly string[]; shrink?: { gone: readonly number[] }; stairs?: unknown } }): { minutes: number; amount: string } {
   const pictures = story.data.pictures?.length;
   if (pictures) return { minutes: Math.max(1, Math.round((pictures * 9) / 60)), amount: `絵${pictures}枚` };
   // Read as many times as it has lines, a little slower than prose.
@@ -45,6 +45,8 @@ export function storyLength(story: { body?: string; data: { pad?: boolean; pictu
   // Ten sheets are looked at, not only read: the hands are half of what they say.
   const sheets = story.data.pad && (story.body ?? '').split(/^## /m).length - 1;
   if (sheets) return { minutes: Math.max(1, Math.round((sheets * 22) / 60)), amount: `紙${sheets}枚` };
+  const told = story.data.relay && (story.body ?? '').split(/^## /m).length - 1;
+  if (told) return { minutes: Math.max(1, Math.round((told * 14) / 60)), amount: `${told}通` };
   const chars = countChars(story.body ?? '');
   // Down, and up again.
   if (story.data.stairs) return { minutes: readingMinutes(chars * 2) + 1, amount: `約${chars.toLocaleString('ja-JP')}字を、2回` };

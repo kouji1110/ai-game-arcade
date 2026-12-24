@@ -215,7 +215,7 @@ export function openHud(root: HTMLElement, { signal, calm }: { signal: AbortSign
       put(sign.bus, district);
       const top = document.querySelector('.site-header')!.getBoundingClientRect().bottom;
       const star = hud.querySelector<HTMLElement>('[data-shoto-open]')!;
-      const floor = Math.min(innerHeight, hud.getBoundingClientRect().top) - (star.hidden ? 0 : 62);
+      const floor = Math.min(innerHeight, hud.getBoundingClientRect().top) - (star.hidden ? 0 : 112);
       const sides: { el: HTMLElement; x: number; up: boolean }[] = [];
       // At the end of the map they would lie over what comes after it.
       if (box.bottom < top + 160) {

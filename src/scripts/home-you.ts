@@ -2,9 +2,9 @@ import { jstDayKey } from '../lib/artworks';
 import { currentStreak, dailyKey, parseDays } from '../lib/daily';
 import { LIFE_SHIORI_KEY, parseLifeShiori } from '../lib/life-shiori';
 import { VOTES_KEY, parseVotes } from '../lib/predictions';
-import { CARDS_KEY, MOST, RUSU_BASE_KEY, RUSU_KEY, UWASA_KEY, addTold, cardRow, diaryRow, islandRow, noteRow, paperRow, parseIds, parseTold, phoneRow, promiseRow, uwasaRow, type Reply, type Row, type Settled } from '../lib/rusu';
+import { CARDS_KEY, MOST, RUSU_BASE_KEY, RUSU_KEY, UWASA_KEY, addTold, cardRow, diaryRow, islandRow, noteRow, paperRow, parseIds, parseTold, phoneRow, promiseRow, relayRow, uwasaRow, type Reply, type Row, type Settled } from '../lib/rusu';
 import { RECENT_KEY, SHOW, parseLast } from '../lib/last-seen';
-import { HEARD_KEY, KASA_KEY, NIKKI_KEY, NOTES_KEY, OTOSHI_KEY, SHINBUN_KEY, VOTER_KEY } from '../lib/storage-keys';
+import { HEARD_KEY, KASA_KEY, NIKKI_KEY, NOTES_KEY, OTOSHI_KEY, RELAY_KEY, SHINBUN_KEY, VOTER_KEY } from '../lib/storage-keys';
 import { YOU_HIDE_KEY, anyDays, lastWeek, lifeToRead, runWords, type LifeInfo } from '../lib/streak';
 
 interface Data {
@@ -16,6 +16,9 @@ interface Data {
   /** The poster of the game a word is sent round the town in, and a sheep on its way with a card. */
   uwasa: string;
   card: string;
+  walker: string;
+  /** How many lines 「三時間おきに生きています」 has. */
+  relay: number;
   island: string;
   /** The game's own reckoning of how long an island has waited (public/play/ichiman-nen/away.js). */
   away: string;
@@ -72,6 +75,8 @@ async function news(data: Data, told: readonly string[], signal: AbortSignal): P
   if (uwasa) jobs.push(Promise.resolve({ ...uwasa, href: data.go.uwasa, paint: picture(data.uwasa) }));
   const card = cardRow(read(here, CARDS_KEY), Date.now(), told);
   if (card) jobs.push(Promise.resolve({ ...card, href: `${data.go.card}?dashita#${card.code}`, paint: picture(data.card) }));
+  const walk = relayRow(read(here, RELAY_KEY), data.relay);
+  if (walk) jobs.push(Promise.resolve({ ...walk, href: `${data.go.relay}#r${data.relay - (walk.fresh - 1)}`, paint: picture(data.walker) }));
   const isles = read(here, 'ichiman-nen:save');
   if (isles && isles.includes('"past"'))
     jobs.push(

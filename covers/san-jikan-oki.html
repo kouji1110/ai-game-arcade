@@ -1,0 +1,30 @@
+<!-- 三時間おきに生きています: 夜の雪の上の道が、心電図の線になっている。とんがりの、のぼりの途中に、あかりを持った人が1人 -->
+<style>body{background:#e4ebee}svg{position:absolute;inset:0}</style>
+<svg width="600" height="900" viewBox="0 0 600 900">
+<defs>
+<filter id="gr" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .45  0 0 0 0 .52  0 0 0 -1.7 .86"/></filter>
+<radialGradient id="lamp"><stop offset="0" stop-color="#ffb000"/><stop offset=".35" stop-color="#ffb000" stop-opacity=".75"/><stop offset="1" stop-color="#ffb000" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="600" height="900" fill="#e4ebee"/>
+<g fill="none" stroke-linejoin="round" stroke-linecap="butt">
+<path id="p" d="M-40 640H96Q122 640 134 612T166 584 198 612 224 640H262L300 706 368 268 436 804 470 640H506Q528 640 536 622T560 606 584 622 606 640H660" stroke="#c3d0d6" stroke-width="70" transform="translate(13 16)"/>
+<path d="M-40 640H96Q122 640 134 612T166 584 198 612 224 640H262L300 706 368 268 436 804 470 640H506Q528 640 536 622T560 606 584 622 606 640H660" stroke="#15191e" stroke-width="58"/>
+<path d="M-40 640H96Q122 640 134 612T166 584 198 612 224 640H262L300 706 368 268 436 804 470 640H506Q528 640 536 622T560 606 584 622 606 640H660" stroke="#e4ebee" stroke-width="5" stroke-dasharray="26 19"/>
+</g>
+<circle cx="338" cy="470" r="118" fill="url(#lamp)"/>
+<!-- 歩く人: 坂に体をあずけて -->
+<g transform="translate(322 500) rotate(9)" stroke-linecap="round" stroke-linejoin="round">
+<path d="M-3 -2L-15 30M3 -2L10 20 7 32" stroke="#e4ebee" stroke-width="9" fill="none"/>
+<path d="M-12 0Q-17 -42 -2 -50 14 -50 13 -28L10 2Z" fill="#e8402a"/>
+<rect x="-29" y="-46" width="20" height="33" rx="7" fill="#f4f7f8"/>
+<circle cx="8" cy="-62" r="12" fill="#f4f7f8"/><path d="M-5 -63a13 13 0 0 1 26 -2Z" fill="#e8402a"/>
+<path d="M7 -38L25 -27" stroke="#e8402a" stroke-width="8"/><circle cx="29" cy="-24" r="8" fill="#fff6d6"/>
+</g>
+<g font-family="Kaisei Tokumin" font-weight="800" fill="#15191e">
+<text x="36" y="132" font-size="89" textLength="528">三時間おきに</text>
+<text x="36" y="252" font-size="98" textLength="280">生きて</text>
+
+<text x="36" y="372" font-size="98" textLength="196">いま</text><text x="36" y="492" font-size="98">す</text>
+</g>
+<rect width="600" height="900" filter="url(#gr)" opacity=".4"/>
+</svg>

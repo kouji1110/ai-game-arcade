@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FIRST_NIGHT, SHOTO, fitStars, isOut, isSoon, joinStars, untilTurn, type Star } from '../src/lib/shoto';
+import { EVENT_MINUTES, EVENT_SECONDS, FIRST_NIGHT, SHOTO, eventAt, eventsOn, fitStars, isOut, isSoon, joinStars, untilTurn, type Star } from '../src/lib/shoto';
 
 const jst = (s: string) => Date.parse(`${s}+09:00`);
 
@@ -37,5 +37,29 @@ describe('消灯', () => {
     expect(on[0]).toEqual([10, 70]);
     expect(on[1]).toEqual([110, 20]);
     for (const [x, y] of on) expect(x >= 10 && x <= 110 && y >= 20 && y <= 70).toBe(true);
+  });
+});
+
+describe('what passes over the dark town', () => {
+  const at = (s: string) => jst(s);
+  it('comes three times a night, never twice the same, and the last one goes before the lights are back', () => {
+    for (let d = 0; d < 60; d++) {
+      const tonight = eventsOn(at(`${FIRST_NIGHT}T22:00:00`) + d * 86_400_000);
+      expect(new Set(tonight).size).toBe(3);
+      expect(eventsOn(at(`${FIRST_NIGHT}T22:00:00`) + (d + 1) * 86_400_000)).not.toEqual(tonight);
+    }
+    expect(EVENT_MINUTES.at(-1)! * 60 + EVENT_SECONDS).toBeLessThan(SHOTO.len * 60);
+    expect(eventsOn(at('2026-12-24T22:00:00'))[2]).toBe('sled');
+    expect(eventsOn(at('2026-12-25T22:00:00'))).not.toContain('sled');
+    expect(eventsOn(at('2026-12-31T22:00:00'))[2]).toBe('fireworks');
+  });
+  it('knows what goes on, what comes and what has been', () => {
+    expect(eventAt(at('2026-12-24T21:59:00'))).toEqual({});
+    const first = eventAt(at('2026-12-24T22:01:00'));
+    expect([first.now, first.past, first.next?.time]).toEqual([undefined, undefined, '22時06分']);
+    expect(eventAt(at('2026-12-24T22:06:10')).now?.since).toBeCloseTo(10);
+    const after = eventAt(at('2026-12-24T22:08:00'));
+    expect([after.past?.time, after.next?.time]).toEqual(['22時06分', '22時14分']);
+    expect(eventAt(at('2026-12-24T22:28:00')).next).toBeUndefined();
   });
 });

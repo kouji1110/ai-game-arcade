@@ -13,7 +13,7 @@ export { RUSU_BASE_KEY, RUSU_KEY } from './storage-keys';
 
 export interface Row {
   /** What it is about: also picks the picture. */
-  about: 'note' | 'diary' | 'paper' | 'promise' | 'phone' | 'life' | 'uwasa' | 'card' | 'island' | 'lost';
+  about: 'note' | 'diary' | 'paper' | 'promise' | 'phone' | 'life' | 'uwasa' | 'card' | 'island' | 'lost' | 'relay';
   kind: string;
   line: string;
   more: string;
@@ -108,6 +108,13 @@ export function promiseRow(votes: Readonly<Record<string, Choice>>, settled: Rea
     more: `${result === '守った' ? '守れました' : result === '破った' ? '守れませんでした' : '半分だけ守れました'}。予想は${hit || '引き分け'}`,
     told: `promise:${key}`,
   };
+}
+
+/** Lines of 「三時間おきに生きています」 that came since this visitor read it. */
+export function relayRow(read: string | null, lines: number): (Row & { fresh: number }) | undefined {
+  const n = Number(read);
+  if (!Number.isInteger(n) || n < 1 || n >= lines) return undefined;
+  return { about: 'relay', kind: '三時間おきに生きています', line: `知らせが、${lines - n}つ届いています`, more: '歩いている人から', fresh: lines - n };
 }
 
 export function phoneRow(heard: string | null, out: number, title: string): Row | undefined {

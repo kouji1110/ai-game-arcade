@@ -3,13 +3,13 @@
  * (`sea: true` in machi.ts). `FREE` holds the islets nobody lives on yet: to build there, take the entry out of `FREE`,
  * draw the house after `at(...)` and `islet(x, y)` (feet at y) and add the place in machi.ts.
  */
-import { INK, SNOW, at, circ, land, light, lights, line, path, put, rect, words } from './machi-pen';
+import { GLOW, INK, SNOW, at, circ, land, light, lights, line, path, put, rect, words } from './machi-pen';
 
 const SKIN = '#f0c8a0';
 const SEA = '#6fa9c6';
 const FOAM = '#b9dcea';
 const PLANK = '#e3cfa8';
-export const FREE: readonly (readonly [number, number])[] = [[122, 456], [600, 462], [842, 468], [1320, 456]];
+export const FREE: readonly (readonly [number, number])[] = [[122, 456], [842, 468], [1320, 456]];
 
 const n = (v: number) => Math.round(v * 10) / 10;
 /** Snow lies on it in winter, and one sees it is an island: sand and a rim of foam all round. */
@@ -121,6 +121,17 @@ function kasa() {
   put(person(1396, 190, '#3f7fb5', '#5d3a2a') + line('M1378 128l-5 10M1396 122l-5 10M1414 130l-5 10M1404 144l-4 8', '#ffffff', 3));
 }
 
+/** 知らせを待つ家: 庭に立てた大きな電話が、3時間おきに光る。いすは2つ。1つは空いている */
+function shirase() {
+  at('story:san-jikan-oki');
+  islet(600, 462);
+  put(rect(518, 396, 78, 56, '#fffaf0', 2) + path('M508 398l14-30h70l14 30Z', '#5d4a7a') + snowOn('M515 383l7-15h70l7 15q-14 8-30 1t-30 1-24-1Z') + rect(528, 414, 20, 38, '#8a5a3c', 2) + rect(560, 410, 24, 20, '#7f9db0', 2));
+  light(560, 410, 24, 20, 2);
+  put(`<g transform="rotate(5 648 388)">` + rect(618, 326, 62, 126, INK, 11) + rect(624, 336, 50, 104, '#141a44', 5) + rect(630, 352, 34, 16, '#ffffff', 7) + rect(630, 374, 26, 16, '#ffffff', 7) + `</g>`);
+  lights.push(`<g transform="rotate(5 648 388)">` + rect(624, 336, 50, 104, '#fff3c466', 5) + rect(630, 396, 36, 16, GLOW, 7) + `</g>`);
+  put(person(604, 456, '#d8322b', '#23307f') + line('M694 456v-14h20v14M694 442v-20', '#8a5a3c', 4));
+}
+
 export function drawKojima() {
   land(rect(-720, 0, 2880, 560, SEA));
   // Water
@@ -157,5 +168,6 @@ export function drawKojima() {
   doors();
   buta();
   tsutsumi();
+  shirase();
   at();
 }

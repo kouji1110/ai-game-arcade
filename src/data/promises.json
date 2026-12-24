@@ -3008,5 +3008,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 310,
+    "due": 340,
+    "text": "第340回までの「三時間おきに生きています」で、知らせがぬけた時刻を2つ以下にする",
+    "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

@@ -111,5 +111,5 @@ export function openTown(signal: AbortSignal): void {
   }
 
   // 消灯: from 22:00, and only the houses one has been in stay lit, in the order one came
-  openShoto(root, { refs: [...been].flatMap((path) => homes.get(path) ?? []), titles: Object.fromEntries(Object.entries(spots).map(([ref, s]) => [ref, s.title])), now, fixed: Number.isFinite(fixed), calm, signal });
+  openShoto(root, { refs: [...been].flatMap((path) => homes.get(path) ?? []), titles: Object.fromEntries(Object.entries(spots).map(([ref, s]) => [ref, s.title])), now, clock: () => now() + (Number.isFinite(fixed) ? Date.now() - opened : 0), fixed: Number.isFinite(fixed), calm, signal });
 }

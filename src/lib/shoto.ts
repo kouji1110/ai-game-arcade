@@ -25,6 +25,47 @@ export function untilTurn(ms: number): number {
   return Math.min(...turns.map((t) => (t > now ? t - now : t - now + day)));
 }
 
+/** What passes over the dark town, three times a night: the same for everybody, by the clock. `soon` never tells what it is; after `gone` seconds nothing of it is left to see. */
+export const EVENTS = {
+  stars: { soon: '空を見ていてください', after: '流れ星がたくさん', gone: 77 },
+  lanterns: { soon: 'だれか歩いてきます', after: 'ちょうちんの列でした', gone: 74 },
+  beam: { soon: '海のほうから光が来ます', after: '沖の船のサーチライト', gone: 78 },
+  swans: { soon: '空がさわがしくなります', after: '白鳥の引っこしでした', gone: 70 },
+  signals: { soon: '暗い家の窓を見ていてください', after: '懐中電灯のないしょ話', gone: 75 },
+  balloon: { soon: '下からなにか上がってきます', after: 'だれかの手をはなれた風船', gone: 78 },
+  sled: { soon: '鈴の音が近づいています', after: 'いま、通りましたよね', gone: 54 },
+  fireworks: { soon: '海でだれかが準備しています', after: '来年のぶんのためし打ち', gone: 72 },
+} as const;
+export type EventKind = keyof typeof EVENTS;
+/** Minutes after 22:00 at which one begins, and how many seconds it lasts. */
+export const EVENT_MINUTES = [6, 14, 22] as const;
+export const EVENT_SECONDS = 80;
+/** For so many seconds before it something can be seen coming. */
+export const EVENT_BEFORE = 45;
+const TURNING = ['stars', 'signals', 'lanterns', 'swans', 'beam', 'balloon'] as const;
+const LAST: Readonly<Record<string, EventKind>> = { '12-24': 'sled', '12-31': 'fireworks' };
+/** Tonight's three. Two of them are others than last night's. */
+export function eventsOn(ms: number): readonly EventKind[] {
+  const day = Math.floor((ms - START) / 86_400_000);
+  const n = TURNING.length;
+  const pick = [0, 1, 2].map((i) => TURNING[(((day * 2 + i) % n) + n) % n]!) as EventKind[];
+  const last = LAST[new Date(ms + 9 * 3_600_000).toISOString().slice(5, 10)];
+  if (last) pick[2] = last;
+  return pick;
+}
+export interface Tonight { kind: EventKind; /** Seconds since it began; below 0 it has not come yet. */ since: number; time: string }
+/** The one going on or coming next, and the one that has just been (until the next one is near). */
+export function eventAt(ms: number): { now?: Tonight; next?: Tonight; past?: Tonight } {
+  if (!isOut(ms)) return {};
+  const into = ((ms + 9 * 3_600_000) % 86_400_000) / 1000 - SHOTO.from * 60;
+  const all = eventsOn(ms).map((kind, i) => ({ kind, since: into - EVENT_MINUTES[i]! * 60, time: `22時${String(EVENT_MINUTES[i]).padStart(2, '0')}分` }));
+  return {
+    now: all.find((e) => e.since >= 0 && e.since < EVENT_SECONDS),
+    next: all.find((e) => e.since < 0),
+    past: all.findLast((e) => e.since >= EVENT_SECONDS),
+  };
+}
+
 export type Star = readonly [number, number];
 /** The shortest net of lines that joins all the stars: pairs of their numbers (Prim). Two lines of it never cross. */
 export function joinStars(stars: readonly Star[]): [number, number][] {

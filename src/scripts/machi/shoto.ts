@@ -1,13 +1,13 @@
 /** 消灯 on 町の地図 (lib/shoto.ts): the lights go out from the sea to the pass, and the houses one has been in stay. */
 import { PLACES } from '../../lib/machi';
 import { origins, type Shape } from '../../lib/machi-ground';
-import { fitStars, isOut, joinStars, nameOf, untilTurn, type Star } from '../../lib/shoto';
+import { EVENTS, EVENT_BEFORE, eventAt, fitStars, isOut, joinStars, nameOf, untilTurn, type Star } from '../../lib/shoto';
 import { mulberry } from '../../lib/radio/rng';
 
 const HUT = 'page:log/';
 const PALE = '#fff3c4';
 
-export function openShoto(root: HTMLElement, { refs, titles, now, fixed, calm, signal }: { refs: readonly string[]; titles: Readonly<Record<string, string>>; now: () => number; fixed: boolean; calm: boolean; signal: AbortSignal }): void {
+export function openShoto(root: HTMLElement, { refs, titles, now, clock, fixed, calm, signal }: { refs: readonly string[]; titles: Readonly<Record<string, string>>; now: () => number; clock: () => number; fixed: boolean; calm: boolean; signal: AbortSignal }): void {
   const map = root.querySelector<HTMLElement>('[data-map]')!;
   const button = root.querySelector<HTMLButtonElement>('[data-shoto-open]')!;
   const dialog = root.querySelector<HTMLDialogElement>('[data-shoto]')!;
@@ -41,7 +41,38 @@ export function openShoto(root: HTMLElement, { refs, titles, now, fixed, calm, s
     }).join('');
     map.append(sheet);
   };
-  const say = () => (homes.length ? '星座を見る' : '町の消灯');
+  /* ---------- what passes over it, three times a night (EVENTS in lib/shoto.ts) ---------- */
+  const next = root.querySelector<HTMLElement>('[data-shoto-next]')!;
+  let watch = 0;
+  let stage: { close(): void } | undefined;
+  const tick = async () => {
+    const { now: on, next: coming, past } = eventAt(clock());
+    const left = coming ? Math.ceil(-coming.since) : 0;
+    const gone = on && on.since > EVENTS[on.kind].gone ? on : past;
+    const lines = on && gone !== on ? [`${EVENTS[on.kind].soon}`]
+      : left && left <= 90 ? [`あと${left}秒。`, EVENTS[coming!.kind].soon]
+      : [...(gone && (!coming || gone.since < 150) ? [`${EVENTS[gone.kind].after}。`] : []), ...(coming ? [`${coming.time}。`, EVENTS[coming.kind].soon] : ['あしたの22時は、また別のものが'])];
+    const html = lines.map((l) => `<span>${l}</span>`).join('');
+    if (next.innerHTML !== html) next.innerHTML = html;
+    const near = on ?? (coming && coming.since > -EVENT_BEFORE ? coming : undefined);
+    if (near && !stage) {
+      stage = { close: () => {} };
+      const { openEvent } = await import('./shoto-events');
+      if (stage && !signal.aborted && isOut(clock())) stage = openEvent(root, near.kind, () => { const e = eventAt(clock()); return (e.now ?? e.next)?.since; }, calm);
+    } else if (!near) {
+      stage?.close();
+      stage = undefined;
+    }
+  };
+  const keepWatch = (out: boolean) => {
+    clearInterval(watch);
+    next.hidden = !out;
+    if (out) { void tick(); watch = window.setInterval(() => void tick(), 1000); }
+    else { stage?.close(); stage = undefined; }
+  };
+  signal.addEventListener('abort', () => keepWatch(false));
+
+  const say = () => (homes.length ? '星座を見る' : '町の消灯って？');
   const go = (out: boolean, slowly: boolean) => {
     timers.splice(0).forEach(clearTimeout);
     if (out) drawSky();
@@ -54,6 +85,7 @@ export function openShoto(root: HTMLElement, { refs, titles, now, fixed, calm, s
     root.classList.toggle('is-out', out);
     button.textContent = say();
     button.hidden = !out;
+    keepWatch(out);
     if (!out && dialog.open) dialog.close();
   };
   const check = (slowly: boolean) => {

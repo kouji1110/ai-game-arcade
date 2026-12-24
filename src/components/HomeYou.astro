@@ -1,9 +1,10 @@
 ---
-import type { CollectionEntry } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 import { DAILY_GAMES } from '../lib/daily';
 import { lifeEntries, lifeHues } from '../lib/lives';
 import { gamePath, gamesPath, joinBase, lifePath, logPath, machiPath, portraitPath } from '../lib/paths';
 import { picAt } from '../lib/pic';
+import { parseRelay } from '../lib/relay';
 
 /**
  * 「おかえりなさい」: for somebody who has been here before, in place of the words for a first visit. What happened to
@@ -17,7 +18,10 @@ interface Props {
 const { people, chapters } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const hues = lifeHues(people);
+const relay = (await getCollection('stories')).find((s) => s.data.relay && !s.data.draft);
 const data = {
+  relay: relay ? parseRelay(relay.body ?? '').length : 0,
+  walker: picAt('/covers/san-jikan-oki.jpg', 160),
   daily: DAILY_GAMES.map((d) => d.slug),
   lives: people.map((p) => ({
     slug: p.id,
@@ -27,7 +31,7 @@ const data = {
     href: lifePath(base, p.id),
     face: picAt(portraitPath(base, p.id), 160),
   })),
-  go: { note: `${logPath(base)}#note-`, diary: joinBase(base, 'nikki/'), paper: joinBase(base, 'shinbun/'), promise: `${logPath(base)}#promises`, phone: joinBase(base, 'radio/'), uwasa: gamePath(base, 'sonna-koto'), card: joinBase(base, 'tools/aruku-nenga/'), island: gamePath(base, 'ichiman-nen'), lost: machiPath(base) },
+  go: { note: `${logPath(base)}#note-`, diary: joinBase(base, 'nikki/'), paper: joinBase(base, 'shinbun/'), promise: `${logPath(base)}#promises`, phone: joinBase(base, 'radio/'), uwasa: gamePath(base, 'sonna-koto'), card: joinBase(base, 'tools/aruku-nenga/'), island: gamePath(base, 'ichiman-nen'), lost: machiPath(base), relay: joinBase(base, 'stories/san-jikan-oki/') },
   promises: joinBase(base, 'promises.json'),
   replies: joinBase(base, 'note-replies.json'),
   uwasa: picAt('/play/sonna-koto/poster.jpg', 160),
