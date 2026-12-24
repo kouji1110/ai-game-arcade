@@ -117,6 +117,21 @@ export const SECRETS: readonly Secret[] = [
     halves: [half('wagih-nassar', 28, '生きている人の役が来たら'), half('ravi-menon', 30, '三度目に、老人は')],
     know: '49年後、ワギーフは白い背広で、生きている人をやりました。船の食堂じゅうが手をたたいたことは、だれも本人に教えていません。',
   },
+  {
+    id: 'maru',
+    halves: [half('sevim-arslan', 9, '勝った日は名前に丸'), half('hanna-kowalska', 50, 'ゼロがついていた')],
+    know: 'ゼロではなく、丸です。払っていないのではなく、ハンナが負けた、という意味でした。ハンナは、負けた相手に、お金を送りました。',
+  },
+  {
+    id: 'nichiyou',
+    halves: [half('gilson-amaral', 18, '日曜しか乗らなかったおばあさん'), half('toribio-condori', 33, '日曜しか使っていない、おばあさん')],
+    know: '海を日曜しか使わなかったおばあさんは、いません。ジルソンが初めて車を売った日の、うそのおばあさんです。',
+  },
+  {
+    id: 'gakkou-no-umi',
+    halves: [half('toribio-condori', 26, 'ミシンで縫い合わせる'), half('marisol-cruz', 40, 'まん中に縫い目が一本あります')],
+    know: '学校の海は、青いシーツです。半分は、出かせぎに行った母の荷物を包んでいました。マリソルは、布の海の縮尺を出したのです。',
+  },
 ];
 
 export const halfId = (h: Pick<Half, 'slug' | 'age' | 'part'>) => `${h.slug}:${h.age}${h.part ? `:${h.part}` : ''}`;
