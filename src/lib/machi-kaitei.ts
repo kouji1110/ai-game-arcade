@@ -10,7 +10,7 @@ import { GLOW, INK, at, circ, land, light, lights, line, path, put, rect, words 
 type Empty = 'kai' | 'tsubo' | 'kane' | 'fune';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
   [600, 196, 'fune'],
-  [122, 462, 'tsubo'], [362, 462, 'kane'], [1082, 462, 'fune'],
+  [1082, 462, 'fune'],
 ];
 
 const SAND = '#dcc995';
@@ -106,6 +106,32 @@ function soba() {
   light(x + 30, y - 58, 28, 26);
   // 客
   put(line(`M${x + 80} ${y - 4}v-16M${x + 72} ${y - 20}h18`, '#8a5a3c', 4) + oval(x + 82, y - 34, 17, 13, '#f2a23c') + path(`M${x + 95} ${y - 34}l14-11v22Z`, '#f2a23c') + circ(x + 74, y - 37, 2.4, INK) + line(`M${x + 67} ${y - 30}q-9-2-10-12`, '#b4d65f', 3.5));
+}
+
+/** かるたの家: 2枚のカードが、もたれ合って立っている。まん中は、すきま */
+function karuta() {
+  at('game:zenbu-ka');
+  const [x, y] = [122, 462];
+  const face = (cx: number, a: number, ground: string) => `<g transform="translate(${cx} ${y}) rotate(${a})">${rect(-31, -112, 62, 114, '#1c1a22', 7) + rect(-27, -108, 54, 106, ground, 4) + circ(0, -78, 19, '#fbf3e0') + line('M-12 -82C-5 -84 3 -86 5 -82C7 -76 3 -67 -1 -65M-3 -92C-4 -82 -7 -73 -11 -67M10 -87C13 -84 15 -80 15 -77', '#d63a26', 4)}</g>`;
+  put(face(x - 58, 17, '#d63a26') + face(x + 58, -17, '#6fb3c4'));
+  put(path(`M${x - 28} ${y + 2}L${x} ${y - 84}L${x + 28} ${y + 2}Z`, '#1c1a22'));
+  lights.push(path(`M${x - 21} ${y + 1}L${x} ${y - 64}L${x + 21} ${y + 1}Z`, GLOW));
+}
+
+/** カニのカード屋: 切るのは、はさみのほうの「切る」がうまい */
+function kani() {
+  at('page:lab/kiru/');
+  const [x, y] = [362, 462];
+  const RED = '#d5482f';
+  const card = (dx: number, a: number) => `<g transform="translate(${x + dx} ${y - 66}) rotate(${a})">${rect(-10, -34, 20, 32, '#ffffff', 3) + rect(-7, -31, 14, 26, '#23304a', 2)}</g>`;
+  // Above the table a crab, its claws full of cards.
+  put(line(`M${x - 38} ${y - 74}Q${x - 74} ${y - 82} ${x - 66} ${y - 112}M${x + 38} ${y - 74}Q${x + 74} ${y - 82} ${x + 66} ${y - 112}`, RED, 10));
+  put(circ(x - 66, y - 118, 15, RED) + circ(x + 66, y - 118, 15, RED) + path(`M${x - 66} ${y - 120}l-9-18h18ZM${x + 66} ${y - 120}l-9-18h18Z`, '#f7e3b4'));
+  put(`<ellipse cx="${x}" cy="${y - 78}" rx="46" ry="29" fill="${RED}"/>` + line(`M${x - 14} ${y - 100}v-14M${x + 14} ${y - 100}v-14`, RED, 5) + circ(x - 14, y - 117, 7, '#ffffff') + circ(x + 14, y - 117, 7, '#ffffff') + circ(x - 13, y - 116, 3.4, INK) + circ(x + 15, y - 116, 3.4, INK));
+  put(card(-24, -24) + card(-8, -8) + card(8, 8) + card(24, 24));
+  put(rect(x - 72, y - 56, 144, 12, '#8a5a3c', 3) + rect(x - 62, y - 44, 124, 46, '#1f6a5a'));
+  put(rect(x - 34, y - 34, 68, 24, '#f7e3b4', 3) + line(`M${x - 20} ${y - 22}h40`, '#c63f2a', 5));
+  light(x - 34, y - 34, 68, 24);
 }
 
 /** いかの書道教室: 先生は、墨には困らない。干した半紙は、どれも少しにじんでいる */
@@ -293,6 +319,8 @@ export function drawKaitei() {
   for (const [x, y, h] of [[26, 470, 96], [178, 466, 50], [716, 472, 128], [1198, 470, 46], [1420, 466, 108]] as const) weed(x, y, h);
   for (const [x, y, what] of FREE) EMPTY[what](x, y);
   soba();
+  karuta();
+  kani();
   eiga();
   futago();
   tako();

@@ -1,0 +1,308 @@
+---
+import LabPage from '../../components/LabPage.astro';
+import { CARDS, PAIRS, PULL, newPack } from '../../lib/lab/kiru';
+
+/** Black to white in the order of a new pack. */
+const shade = (card: number) => Math.round(8 + (card / (CARDS - 1)) * 247);
+---
+
+<LabPage slug="kiru">
+  <section class="lab-stage kr" data-kr aria-label="トランプを自分できる">
+    <h2>まず、自分できってみる</h2>
+    <p class="kr-lead">{CARDS}枚を横に並べました。色は、新しいときの順番（黒から白へ）。下の黄色い線は、まだとなりどうしのところです。</p>
+    <div class="kr-board">
+      <p class="kr-ends" aria-hidden="true"><span>← いちばん上</span><span>いちばん下 →</span></p>
+      <div class="kr-deck" data-deck role="img" aria-label={`${CARDS}枚のトランプの並び`}>
+        <div>
+          {newPack().map((card) => <span class="kr-card is-next" data-card style={`--at:${card};--row:0;background:rgb(${shade(card)} ${shade(card)} ${shade(card)})`}><i /></span>)}
+        </div>
+      </div>
+    </div>
+    <p class="lab-big kr-big"><span>となりどうしのまま</span><b data-kept>{PAIRS}</b><span>組</span></p>
+    <p class="lab-say" role="status" data-say>新しいトランプです。</p>
+    <div class="kr-keys">
+      <button type="button" class="btn btn-hi" data-way="hindu">ヒンズーで1回きる</button>
+      <button type="button" class="btn" data-way="riffle">リフルで1回きる</button>
+    </div>
+    <button type="button" class="btn btn-quiet" data-new>新しいトランプにもどす</button>
+    <dl class="kr-ways">
+      <div><dt>ヒンズー</dt><dd>上から{PULL[0]}〜{PULL[1]}枚ずつ取って、順に重ねていく。</dd></div>
+      <div><dt>リフル</dt><dd>2つの山に分けて、ぱらぱらと交互に落とす。</dd></div>
+    </dl>
+  </section>
+
+  <section class="lab-stage kr" data-kr-many aria-label="1000組でためす">
+    <h2>1000組を、何回もきってみる</h2>
+    <p class="kr-lead">新しいトランプ1000組を、1回ずつきっては数えます。線は、残った組の数の平均です。</p>
+    <button type="button" class="btn btn-hi kr-go" data-run>1000組きる</button>
+    <div class="kr-out" data-out hidden>
+      <p class="lab-say" role="status" data-sum></p>
+      <canvas class="kr-chart" data-chart role="img" aria-label="きった回数と、となりどうしのまま残った組の数の折れ線。ヒンズーはゆっくり、リフルは急に減る"></canvas>
+      <div class="kr-facts" data-facts hidden>
+        <h3>残りが1組くらいになるまで</h3>
+        <div class="kr-two">
+          <p><span>ヒンズー</span><b data-need="hindu"></b></p>
+          <p><span>リフル</span><b data-need="riffle"></b></p>
+        </div>
+        <p class="kr-note">よくまざった並びでも、たまたま平均1組はとなりになります。平均が1.25組より少なくなった回数です。</p>
+        <h3>次の1枚を当てる勝負</h3>
+        <p class="kr-note">1枚ずつめくる前に、「さっきのカードの、新しいときに次だったカード」と言いつづけます（もう出ていたら、残りのいちばん上だったカード）。{CARDS}枚で当たる平均は、</p>
+        <table class="kr-table">
+          <tbody>
+            <tr><th scope="row">ヒンズー10回</th><td data-hit="hindu"></td></tr>
+            <tr><th scope="row">リフル7回</th><td data-hit="riffle"></td></tr>
+            <tr><th scope="row">完全にでたらめ</th><td data-hit="luck"></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div data-result></div>
+    </div>
+  </section>
+
+  <Fragment slot="why">
+    <p>ヒンズーで離れるのは、<b>取ったかたまりと、かたまりの境目だけ</b>です。かたまりの中のカードは、ずっと手をつないだまま。1回で境目は6か所ほどで、のこりの組はそのまま次の回へ行きます。</p>
+    <p>しかも、かたまりの順番がひっくり返るだけなので、上のほうのカードと下のほうのカードが、1枚ずつ混ざり合うことがありません。</p>
+    <p>リフルは、2つの山のカードがほとんど1枚か2枚ずつ、交互に落ちます。<b>1回できるたびに、残った組はだいたい半分</b>になります。51組が、25組、13組、6組と減っていきます。</p>
+    <p>52枚のトランプは、リフル7回くらいでよくまざる、という有名な研究があります（ベイヤーとダイアコニス、1992年）。ここの数は、その考え方と同じ形の切り方を、この画面で計算したものです。</p>
+    <h3>ふだんは、どうする？</h3>
+    <p>いちばんかんたんなのは、<b>裏向きでテーブルに広げて、両手でぐちゃぐちゃに混ぜる</b>ことです。それから、そろえます。</p>
+    <p>リフルができるなら、7回。途中にヒンズーを足してもかまいませんが、ヒンズーだけですませるのは、おすすめしません。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { CARDS, PAIRS, follow, kept, namedByLuck, newPack, pulls, riffle, tally, type Way } from '../../lib/lab/kiru';
+  import { fresh } from '../../lib/lab/rng';
+  import { done, font, hiLine, loop, onLook, pen, reduced } from '../../scripts/lab/kit';
+
+  onPage('lab-kiru', (signal) => {
+    const first = document.querySelector<HTMLElement>('[data-kr]');
+    const many = document.querySelector<HTMLElement>('[data-kr-many]');
+    if (!first || !many) return;
+    const q = <T extends Element = HTMLElement>(from: Element, s: string) => from.querySelector<T>(s)!;
+    const rnd = fresh();
+
+    // ---- one pack in the hand
+    const cards = [...first.querySelectorAll<HTMLElement>('[data-card]')]; // by the card's place in a new pack
+    const keys = [...first.querySelectorAll<HTMLButtonElement>('button')];
+    let pack = newPack();
+    let times: Record<Way, number> = { hindu: 0, riffle: 0 };
+    let timers: number[] = [];
+    const later = (ms: number, what: () => void) => void timers.push(window.setTimeout(what, ms));
+    const put = (card: number, at: number, row: 0 | 1, wait = 0) => {
+      const s = cards[card]!.style;
+      s.transitionDelay = `${wait}ms, 0ms`;
+      s.setProperty('--at', String(at));
+      s.setProperty('--row', String(row));
+    };
+    const settle = () => {
+      pack.forEach((card, at) => {
+        put(card, at, 0);
+        cards[card]!.classList.toggle('is-next', pack[at + 1] === card + 1);
+      });
+      q(first, '.kr-deck').classList.remove('is-moving');
+      q(first, '[data-kept]').textContent = String(kept(pack));
+      const { hindu, riffle: r } = times;
+      q(first, '[data-say]').textContent = hindu + r ? [hindu && `ヒンズー${hindu}回`, r && `リフル${r}回`].filter(Boolean).join('と') + 'きりました。' : '新しいトランプです。';
+      keys.forEach((b) => (b.disabled = false));
+    };
+    const stop = () => {
+      timers.forEach(window.clearTimeout);
+      timers = [];
+    };
+    const cut = (way: Way) => {
+      stop();
+      const old = pack;
+      const moves: (() => void)[] = [];
+      let ends = 0;
+      if (way === 'hindu') {
+        const packets = pulls(rnd, old);
+        pack = packets.flat();
+        // Off the top of the old pack first, and each packet in front of the one before.
+        let at = CARDS;
+        packets
+          .slice()
+          .reverse()
+          .forEach((p, k) => {
+            at -= p.length;
+            const from = at;
+            moves.push(() => p.forEach((card, i) => put(card, from + i, 1, k * 150)));
+            ends = k * 150 + 420;
+          });
+        later(30, () => moves.forEach((m) => m()));
+      } else {
+        const r = riffle(rnd, old);
+        pack = r.pack;
+        later(30, () => old.forEach((card, i) => put(card, i + (i < r.cut ? -1.5 : 1.5), 1)));
+        later(520, () => pack.forEach((card, at) => put(card, at, 0, at * 16)));
+        ends = 520 + CARDS * 16 + 300;
+      }
+      times[way]++;
+      if (reduced()) {
+        stop();
+        return settle();
+      }
+      keys.forEach((b) => (b.disabled = true));
+      q(first, '.kr-deck').classList.add('is-moving');
+      q(first, '[data-say]').textContent = 'きっています。';
+      later(30 + ends, settle);
+    };
+    for (const b of first.querySelectorAll<HTMLButtonElement>('[data-way]'))
+      b.addEventListener('click', () => {
+        const { top, bottom } = q(first, '.kr-board').getBoundingClientRect();
+        if (top < 0 || bottom > innerHeight) q(first, '.kr-board').scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' });
+        cut(b.dataset.way as Way);
+      });
+    q(first, '[data-new]').addEventListener('click', () => {
+      stop();
+      pack = newPack();
+      times = { hindu: 0, riffle: 0 };
+      settle();
+    });
+    signal.addEventListener('abort', stop);
+
+    // ---- a thousand packs
+    const PACKS = 1000;
+    const TIMES = 60;
+    const WAYS: Way[] = ['hindu', 'riffle'];
+    const NAMES = { hindu: 'ヒンズー', riffle: 'リフル' };
+    /** Where each line is marked, as the two are usually done. */
+    const MARK = { hindu: 10, riffle: 7 };
+    const chart = q<HTMLCanvasElement>(many, '[data-chart]');
+    const key = q<HTMLButtonElement>(many, '[data-run]');
+    let sums = { hindu: tally(TIMES), riffle: tally(TIMES) };
+    let upto = 0;
+    let time = 0;
+    let told = false;
+    const mean = (way: Way, k: number) => sums[way].kept[k]! / sums[way].packs;
+    const graph = () => {
+      if (!sums.hindu.packs) return;
+      const { c, w, h, t } = pen(chart);
+      if (!w) return;
+      const [left, right, top, foot] = [30, 14, 24, 28];
+      const x = (k: number) => left + (k / TIMES) * (w - left - right);
+      const y = (v: number) => top + (1 - v / PAIRS) * (h - top - foot);
+      c.font = font(13, false);
+      c.textBaseline = 'middle';
+      for (const v of [0, 10, 20, 30, 40, 50]) {
+        c.fillStyle = t.line;
+        c.fillRect(left, y(v), w - left - right, 1);
+        c.fillStyle = t.muted;
+        c.textAlign = 'right';
+        c.fillText(String(v), left - 6, y(v));
+      }
+      c.textAlign = 'left';
+      c.fillText('残った組', 0, 8);
+      c.textBaseline = 'alphabetic';
+      for (let k = 0; k <= TIMES; k += 10) {
+        c.textAlign = k === TIMES ? 'right' : 'center';
+        c.fillText(k === TIMES ? `${k}回` : String(k), x(k) + (k === TIMES ? right - 2 : 0), h - 6);
+      }
+      const trace = (way: Way) => () => {
+        for (let k = 0; k <= upto; k++) c[k ? 'lineTo' : 'moveTo'](x(k), y(mean(way, k)));
+      };
+      hiLine(c, t, 6, trace('hindu'));
+      c.beginPath();
+      trace('riffle')();
+      c.strokeStyle = t.text;
+      c.lineWidth = 3;
+      c.stroke();
+      // One point of each, said in words.
+      c.textAlign = 'left';
+      c.textBaseline = 'middle';
+      for (const way of WAYS) {
+        const k = MARK[way];
+        if (upto < k) continue;
+        const v = mean(way, k);
+        c.beginPath();
+        c.arc(x(k), y(v), 6, 0, Math.PI * 2);
+        c.fillStyle = way === 'hindu' ? t.hi : t.text;
+        c.fill();
+        c.lineWidth = 2.5;
+        c.strokeStyle = t.text;
+        c.stroke();
+        c.font = font(14);
+        c.fillStyle = t.text;
+        const up = way === 'hindu' ? -14 : -13;
+        c.fillText(`${k}回で${v.toFixed(1)}組`, x(k) + 6, y(v) + up);
+      }
+      // Names at the ends, one over the other where the lines meet.
+      if (upto === TIMES) {
+        c.textAlign = 'right';
+        c.font = font(14);
+        const at = Math.min(y(mean('hindu', TIMES)), y(mean('riffle', TIMES)));
+        for (const [i, way] of WAYS.entries()) {
+          const ny = at - 36 + i * 20;
+          const name = NAMES[way];
+          c.fillStyle = t.text;
+          c.fillText(name, w - right, ny);
+          const end = w - right - c.measureText(name).width - 6;
+          const line = () => {
+            c.moveTo(end - 22, ny);
+            c.lineTo(end, ny);
+          };
+          if (way === 'hindu') hiLine(c, t, 5, line);
+          else {
+            c.beginPath();
+            line();
+            c.strokeStyle = t.text;
+            c.lineWidth = 3;
+            c.stroke();
+          }
+        }
+      }
+    };
+    const finish = () => {
+      upto = TIMES;
+      q(many, '[data-sum]').textContent = `${PACKS}組ずつ、${TIMES}回まできりました。`;
+      for (const way of WAYS) {
+        const need = sums[way].kept.findIndex((v) => v / PACKS < 1.25);
+        q(many, `[data-need="${way}"]`).textContent = need < 0 ? `${TIMES}回より多く` : `${need}回`;
+        q(many, `[data-hit="${way}"]`).textContent = `${(sums[way].named[MARK[way]]! / PACKS).toFixed(1)}枚`;
+      }
+      q(many, '[data-hit="luck"]').textContent = `${namedByLuck().toFixed(1)}枚`;
+      q(many, '[data-facts]').hidden = false;
+      key.disabled = false;
+      key.textContent = 'もう一度、1000組';
+      graph();
+      if (!told) done(many);
+      told = true;
+    };
+    const fill = (upTo: number) => {
+      while (sums.hindu.packs < upTo) for (const way of WAYS) follow(rnd, way, sums[way]);
+    };
+    const run = loop(signal, (dt) => {
+      time += dt;
+      fill(Math.min(PACKS, sums.hindu.packs + 25));
+      upto = Math.min(TIMES, Math.floor(time * 28));
+      q(many, '[data-sum]').textContent = `${sums.hindu.packs}組を数えました。`;
+      graph();
+      if (upto < TIMES || sums.hindu.packs < PACKS) return true;
+      finish();
+      return false;
+    });
+    key.addEventListener('click', () => {
+      sums = { hindu: tally(TIMES), riffle: tally(TIMES) };
+      upto = time = 0;
+      q(many, '[data-out]').hidden = false;
+      q(many, '[data-facts]').hidden = true;
+      key.disabled = true;
+      if (reduced()) {
+        fill(PACKS);
+        return finish();
+      }
+      fill(25);
+      const { top, bottom } = chart.getBoundingClientRect();
+      if (bottom > innerHeight || top < 0) chart.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      run.start();
+    });
+    onLook(chart, signal, graph);
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/lab.css';
+  @import '../../styles/lab-kiru.css';
+  @import '../../styles/lab-why.css';
+</style>

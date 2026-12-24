@@ -10,6 +10,7 @@ import { board, rides } from '../src/lib/lab/seki';
 import { DICE, answerTo, arrows, odds, toss, totals } from '../src/lib/lab/saikoro';
 import { bestPass, chance as getLargest, rankOf, run as boxes100, take, widths } from '../src/lib/lab/mikan';
 import { needed, share, start, walk, wetWalks } from '../src/lib/lab/kasa';
+import { CARDS, PAIRS, PULL, follow, kept, named, namedByLuck, newPack, pulls, riffle, shuffled, tally, type Way } from '../src/lib/lab/kiru';
 import { RUNS, coinsOf, nameOf, odds as penney, play, reply, runOf } from '../src/lib/lab/osaki';
 import { HAND as BY_HAND, bowl, expected as meanRings, pickTwo, rings as ringsOf, tie, tieAll } from '../src/lib/lab/soba';
 import { PEOPLE, TRIES, chance as allFind, circles, fill, rings, search } from '../src/lib/lab/boxes';
@@ -655,5 +656,43 @@ describe('お先にどうぞ', () => {
       won += g.winner;
     }
     expect(won / 20000).toBeCloseTo(2 / 3, 1);
+  });
+});
+
+describe('トランプを何回きるか', () => {
+  const sorted = (pack: number[]) => [...pack].sort((a, b) => a - b);
+  const after = (way: Way, times: number) => {
+    const rnd = random(8);
+    const t = tally(times);
+    for (let i = 0; i < 4000; i++) follow(rnd, way, t);
+    return { kept: t.kept.map((v) => v / t.packs), named: t.named.map((v) => v / t.packs) };
+  };
+
+  it('keeps all 52 cards, whichever way they are shuffled', () => {
+    const rnd = random(3);
+    for (const way of ['hindu', 'riffle'] as const) expect(sorted(shuffled(rnd, way, newPack()))).toEqual(newPack());
+    expect([kept(newPack()), named(newPack())]).toEqual([PAIRS, CARDS]);
+  });
+
+  it('turns the packets round in ヒンズー and keeps each as it was', () => {
+    const packets = pulls(random(5), newPack());
+    expect(packets.slice().reverse().flat()).toEqual(newPack());
+    for (const p of packets.slice(1)) expect(p.length >= PULL[0] && p.length <= PULL[1]).toBe(true);
+    expect(kept(packets.flat())).toBe(CARDS - packets.length);
+  });
+
+  it('drops the two halves into each other in リフル', () => {
+    const { cut, pack } = riffle(random(5), newPack());
+    expect(pack.filter((c) => c < cut)).toEqual(newPack().slice(0, cut));
+    expect(pack.filter((c) => c >= cut)).toEqual(newPack().slice(cut));
+  });
+
+  it('leaves about 16 pairs after ten ヒンズー and about one after seven リフル, as the page says', () => {
+    const hindu = after('hindu', 10);
+    const riffled = after('riffle', 7);
+    expect(Math.round(hindu.kept[10]!)).toBe(16);
+    expect(Math.round(riffled.kept[7]!)).toBe(1);
+    expect(hindu.named[10]!).toBeGreaterThan(17);
+    expect(riffled.named[7]!).toBeLessThan(namedByLuck() + 0.5);
   });
 });

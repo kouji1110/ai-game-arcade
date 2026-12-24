@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>ぜんぶ「か」のかるた</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="title.css" />
+    <script src="phrase.js" defer></script>
+    <script src="hand.js"></script>
+  </head>
+  <body>
+    <div id="app" data-screen="title">
+      <section class="screen poster hung" id="title" aria-label="はじめの画面" style="--sheet: #cf3723; --sheet-ink: #ffffff">
+        <div class="poster-head">
+          <h1>ぜんぶ「か」のかるた</h1>
+          <p>1文字めでは、1枚も決まらない。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="go"><b>はじめる</b><span id="goNote"></span></button>
+          <div class="poster-row">
+            <button class="poster-link" id="goWho">相手をえらぶ</button>
+            <button class="poster-link" id="goPrint">印刷して遊ぶ</button>
+            <button class="poster-link" id="goHelp">遊び方</button>
+          </div>
+        </div>
+      </section>
+
+      <main id="play" aria-label="かるた">
+        <header id="bar">
+          <button class="icon" id="home" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500" /></svg></button>
+          <div class="side" id="them"><i id="theirFace" aria-hidden="true"></i><span id="theirName"></span><b id="theirs">0</b></div>
+          <div class="side" id="me"><b id="mine">0</b><span>あなた</span></div>
+          <button class="icon" id="sound" aria-label="音" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z" /><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.700 7.700 0 0 1 0 11" /><path class="off" d="m16 9.500 5 5m0-5-5 5" /></svg></button>
+        </header>
+        <section id="slip" aria-live="off"><div id="upper"></div><div id="lower"></div></section>
+        <section id="board" aria-label="場のカード"></section>
+        <footer id="foot"><p id="say" aria-live="polite"></p><div id="acts"></div></footer>
+      </main>
+
+      <section id="end" aria-label="結果">
+        <div id="fan" aria-hidden="true"></div>
+        <h2 id="endTitle"></h2>
+        <p id="endLine"></p>
+        <div class="acts">
+          <button class="btn main" id="again">もう一度</button>
+          <button class="btn" id="other">相手をえらぶ</button>
+          <button class="btn" id="top">はじめの画面へ</button>
+        </div>
+      </section>
+
+      <section id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div id="card"><h2 id="sheetTitle"></h2><div id="sheetBody"></div><button class="btn" id="shut">とじる</button></div></section>
+    </div>
+    <script type="module" src="game.js"></script>
+  </body>
+</html>

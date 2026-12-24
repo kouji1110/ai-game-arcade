@@ -75,6 +75,7 @@ const OPENED: Readonly<Record<string, string>> = {
   'page:tools/kakizome/': '迷うとにじむ書き初め',
   'page:tools/kagi/': '鍵しめたっけ',
   'page:lab/osaki/': 'お先にどうぞ',
+  'page:lab/kiru/': 'トランプは何回きればまざる',
   'page:tools/shinseki/': 'あの人、だれだっけ？',
 };
 

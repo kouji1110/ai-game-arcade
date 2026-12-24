@@ -171,7 +171,15 @@ function threes(): string {
   const row = (y: number, faces: number[]) => faces.map((f, i) => coin(96 + i * 64, y, !!f)).join('');
   return `${ground(HI)}<g transform="translate(160 100) scale(.8) translate(-160 -100)"><rect x="64" y="96" width="192" height="8" rx="4" fill="${INK}"/>${row(62, [0, 1, 1])}${row(138, [0, 0, 1])}</g>`;
 }
+/** A pack in two halves, falling into one. Where each card lands says nothing about how well it mixes. */
+function pack(): string {
+  const card = (x: number, y: number, turn: number, f: string) => `<rect x="-40" y="-6" width="80" height="12" rx="4" fill="${f}" stroke="${INK}" stroke-width="3" transform="translate(${x} ${y}) rotate(${turn})"/>`;
+  const half = (side: 1 | -1, f: string) => Array.from({ length: 5 }, (_, i) => card(160 + side * 66, 48 + i * 11, side * (30 - i * 3), f)).join('');
+  const heap = Array.from({ length: 6 }, (_, i) => card(160 + (i % 2 ? 9 : -9), 122 + i * 11, i % 2 ? -4 : 4, i % 2 ? PALE : GREY)).join('');
+  return `${ground(HI)}<g transform="translate(160 100) scale(.72) translate(-160 -109)">${half(-1, GREY)}${half(1, PALE)}${heap}</g>`;
+}
 const ART: Record<string, () => string> = {
+  kiru: pack,
   osaki: threes,
   soba,
   kasa: umbrella,

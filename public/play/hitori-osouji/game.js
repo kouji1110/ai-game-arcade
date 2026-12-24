@@ -593,19 +593,26 @@ let drag = null;
 $('stage').addEventListener('pointerdown', (e) => {
   if (mode !== 'walk') return;
   const cell = cellAt(e);
-  drag = { id: e.pointerId, cell, self: cell === planned(), moved: false };
-  if (!drag.self) go(cell);
+  // A drag that begins away from the self is a swipe: it leads the self by as much as the finger moves, not to the finger
+  // (three testers in a row walked down first because their finger lay below).
+  drag = { id: e.pointerId, cell, home: planned(), from: { x: e.clientX, y: e.clientY }, self: cell === planned(), moved: false };
 });
 $('stage').addEventListener('pointermove', (e) => {
   if (!drag || e.pointerId !== drag.id) return;
-  const cell = cellAt(e);
+  let cell = cellAt(e);
+  if (!drag.self) {
+    const x = (drag.home % parsed.w) + Math.round((e.clientX - drag.from.x) / view.s);
+    const y = Math.floor(drag.home / parsed.w) + Math.round((e.clientY - drag.from.y) / view.s);
+    if (!drag.moved && y * parsed.w + x === drag.home) return;
+    cell = x < 0 || y < 0 || x >= parsed.w || y >= parsed.h ? -1 : y * parsed.w + x;
+  }
   if (cell === drag.cell) return;
   drag.cell = cell;
   drag.moved = true;
   go(cell);
 });
 addEventListener('pointerup', () => {
-  if (drag?.self && !drag.moved) act('W');
+  if (drag && !drag.moved) drag.self ? act('W') : go(drag.cell);
   drag = null;
 });
 addEventListener('pointercancel', () => (drag = null));

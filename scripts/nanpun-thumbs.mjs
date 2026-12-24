@@ -32,6 +32,7 @@ const SHOTS = {
   'lab-mikan': ['/lab/#q-mikan', '.is-here .lq-pic svg', 0.5, 0.5],
   'lab-kasa': ['/lab/#q-kasa', '.is-here .lq-pic svg', 0.5, 0.5],
   'lab-osaki': ['/lab/#q-osaki', '.is-here .lq-pic svg', 0.5, 0.5],
+  'lab-kiru': ['/lab/#q-kiru', '.is-here .lq-pic svg', 0.5, 0.5],
   'lab-soba': ['/lab/#q-soba', '.is-here .lq-pic svg', 0.5, 0.5],
   'lab-saikoro': ['/lab/#q-saikoro', '.is-here .lq-pic svg', 0.5, 0.5],
   'lab-life': ['/lab/life/', '[data-canvas]', 0.5, 0.5],
