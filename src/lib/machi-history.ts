@@ -48,6 +48,12 @@ const OPENED: Readonly<Record<string, string>> = {
   'page:tools/shugo-shashin/': '集合写真の並び方',
   'page:tools/hatsuhinode/': '初日の出を、2回見る',
   'page:lives/tanpen/': '1編だけ読むなら',
+  'page:machi/kanransha/': '観覧車に乗る',
+  'page:lab/gacha/': '10種類のガチャ',
+  'page:lab/detarame/': 'でたらめに',
+  'page:tools/kuji/': 'くじ引き',
+  'page:lives/futari/': 'ふたりの目で',
+  'page:lives/shitteiru/': 'あなただけが知っていること',
 };
 
 const flat = (items: readonly LogItem[]): string => items.map((i) => `${i.text}\n${flat(i.children)}`).join('');

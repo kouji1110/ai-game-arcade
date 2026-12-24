@@ -29,7 +29,7 @@ describe('そんなこと、言ってない: the eight and what each of them alw
   it('goes on to 3日前, stops at the fourth step, and goes round the bus stops', () => {
     expect([1, 2, 3, 4].map((n) => words(walk(start, Array(n).fill('bucho'))).day)).toEqual(['きのう', 'おととい', '3日前', '4日前']);
     expect(words(walk(start, Array(6).fill('shinbun'))).verb).toBe('店ごと食べた');
-    expect(walk(start, Array(20).fill('unten'))).toEqual(start);
+    expect(walk(start, Array(22).fill('unten'))).toEqual(start);
     expect(walk(start, ['kutsu', 'kutsu'])).toEqual(start);
     expect(walk(start, ['sankai', 'sankai'])).toEqual(start);
   });
@@ -45,7 +45,7 @@ describe('そんなこと、言ってない: the eight and what each of them alw
     expect(PLACES).toHaveLength(STOPS.length);
     // Words under way and the puzzles hold a place by its number: the first sixteen stay where they are.
     expect(PLACES.slice(0, 16)).toEqual(['牧場', '峠の茶屋', '山のふもと', '学校', '団地', '商店街', '駅前', '鐘の下', '船着き場', '灯台', '新聞社', '橋の上', '銭湯', '空き地', '家の前', '神社']);
-    const near = ['牧場', '茶屋', 'ふもと', '学校', 'デパート', '団地', '朝市', '商店街', '駅前', '鐘', '船着き場', '灯台', '新聞社', '橋', '銭湯', '印刷所', '空き地', '池', '家', '神社'];
+    const near = ['牧場', '茶屋', 'ふもと', '学校', 'デパート', '団地', '朝市', '商店街', '駅前', '鐘', '観覧車', '船着き場', '灯台', '裏門', '新聞社', '橋', '銭湯', '印刷所', '空き地', '池', '家', '神社'];
     near.forEach((word, i) => {
       expect(PLACES[ROUTE[i]]).toContain(word);
       expect(STOPS[i].name).toContain(word);

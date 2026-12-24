@@ -77,6 +77,8 @@ const STREAM: Record<Shape, readonly Pt[]> = {
 };
 const WIDTH: Record<Shape, Pt> = { wide: [26, 48], tall: [34, 52] };
 const spine = { wide: smooth(STREAM.wide), tall: smooth(STREAM.tall) };
+/** The middle of the stream, for whoever looks at the town from elsewhere (観覧車). */
+export const streamLine = (shape: Shape): readonly Pt[] => spine[shape];
 const widthAt = (shape: Shape, i: number) => WIDTH[shape][0] + ((WIDTH[shape][1] - WIDTH[shape][0]) * i) / spine[shape].length;
 
 function band(shape: Shape, more: number): string {

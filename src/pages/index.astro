@@ -110,6 +110,7 @@ const recent = newestWorks(
     { kind: '毎日の読みもの', title: 'あしたの人と、交換日記', href: joinBase(base, 'nikki/'), at: new Date('2026-12-23T13:05:00+09:00') },
     { kind: 'これからのこと', title: '番組表', href: bangumiPath(base), at: new Date('2026-12-23T12:20:00+09:00') },
     { kind: 'えらぶページ', title: 'いま、何分ありますか', href: joinBase(base, 'nanpun/'), at: new Date('2026-12-23T09:15:00+09:00') },
+    { kind: '町の地図', title: '観覧車に乗る', href: joinBase(base, 'machi/kanransha/'), at: new Date('2026-12-24T16:05:00+09:00') },
     { kind: '町の地図', title: '3番バスに乗る', href: joinBase(base, 'machi/bus/'), at: new Date('2026-12-23T08:20:00+09:00') },
     { kind: 'ギャラリー', title: 'だまし絵', href: damashiePath(base), at: new Date(DAMASHIE_AT) },
     { kind: '図鑑・第4巻', title: 'マニアック図鑑 結び目', href: knotPath(base), at: new Date(KNOTS_PUBLISHED) },
@@ -279,7 +280,7 @@ const newYear = !!faceOf(jstDay(new Date()));
                 <small>{formatLogDate(latestLog.date)}{latestLog.time && ` ${latestLog.time}`}</small>
               </span>
               <span class="ai-now-text">{doneLine}</span>
-              {nextAt && <span class="ai-next" data-next={nextAtIso}>次の回は {nextAt} ごろ</span>}
+              {nextAt && <span class="ai-next" data-home-next={nextAtIso}>次の回は {nextAt} ごろ</span>}
             </a>
             {openPledges.length > 0 && (
               <div class="ai-card ai-bet">
@@ -340,9 +341,9 @@ const newYear = !!faceOf(jstDay(new Date()));
 
   onPage('home', (signal) => {
     // The next run's time was fixed at build; once it is well past, say so instead of a stale promise.
-    const next = document.querySelector<HTMLElement>('[data-next]');
+    const next = document.querySelector<HTMLElement>('[data-home-next]');
     if (next) {
-      const due = Date.parse(next.dataset.next ?? '');
+      const due = Date.parse(next.dataset.homeNext ?? '');
       const at = next.textContent ?? '';
       const tick = () => {
         // A missed run rolls on to the next slot of the three-hour schedule.

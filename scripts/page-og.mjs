@@ -34,6 +34,7 @@ const all = [
   '/machi/',
   '/machi/dekiru-made/',
   '/machi/bus/',
+  '/machi/kanransha/',
   '/games/',
   '/kodomo/',
   '/tools/',
@@ -270,15 +271,23 @@ for (const path of paths) {
     // The shopping street at noon, with the bus standing in front of it.
     await wide.addInitScript(() => {
       const [real, from] = [Date.now, Date.now()];
-      // 18 stops of 28 seconds; the seventh is 商店街 (src/lib/bus/route.ts).
-      const lap = Math.ceil(Date.parse('2026-12-23T12:00:00+09:00') / 504000) * 504000;
-      Date.now = () => lap + 6 * 28000 + 4000 + real() - from;
+      // 22 stops of 28 seconds; the eighth is 商店街 (src/lib/bus/route.ts).
+      const lap = Math.ceil(Date.parse('2026-12-23T12:00:00+09:00') / 616000) * 616000;
+      Date.now = () => lap + 7 * 28000 + 4000 + real() - from;
     });
     await wide.goto(site + path);
     await wide.waitForTimeout(3500);
     const shot = await wide.locator('[data-stage]').screenshot();
     await wide.close();
     html = mapCard(d, `data:image/png;base64,${shot.toString('base64')}`, '羊も、荷物も乗ってきます。気になる所でおりられます');
+  } else if (path === '/machi/kanransha/') {
+    const wide = await browser.newPage({ viewport: { width: 1200, height: 800 }, timezoneId: 'Asia/Tokyo' });
+    await wide.goto(`${site}/machi/kanransha/?at=2026-12-24T20:30&t=64`);
+    await wide.waitForSelector('[data-ready]');
+    await wide.waitForTimeout(1200);
+    const shot = await wide.locator('.kan-window').screenshot();
+    await wide.close();
+    html = mapCard(d, `data:image/png;base64,${shot.toString('base64')}`, '上がるほど、ゲームや小説の家が、遠くまで見えてきます');
   } else if (path === '/zukan/musubi/') {
     // Four grounds side by side, each with its knot
     const row = await browser.newPage({ viewport: { width: 1200, height: 484 } });

@@ -21,6 +21,6 @@ describe('the town in shadow', () => {
   });
 
   it('stays small: it is fetched at the end of a page', () => {
-    expect(JSON.stringify(shadows).length).toBeLessThan(45_000);
+    expect(JSON.stringify(shadows).length).toBeLessThan(50_000);
   });
 });

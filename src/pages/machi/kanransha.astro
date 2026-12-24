@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { placeOf } from '../../lib/machi';
+import { machiWorks } from '../../lib/machi-works';
+import { GONDOLAS } from '../../lib/machi-yuen';
+import { HOUSES, LAND } from '../../lib/kanransha-sheet';
+import { joinBase, machiPath } from '../../lib/paths';
+
+const base = import.meta.env.BASE_URL;
+const works = await machiWorks(base);
+const houses = HOUSES.map((h) => ({
+  x: h.x, d: h.d, side: h.side, k: h.k,
+  places: h.refs.flatMap((ref) => {
+    const p = placeOf(ref)!;
+    const work = works.get(ref);
+    if (!work && !ref.startsWith('page:')) return [];
+    return [{ ref, spot: p.spot, title: p.label ?? work!.title, href: work?.href ?? joinBase(base, ref.slice(5)) }];
+  }),
+}));
+const data = { houses, land: LAND, colours: GONDOLAS, base: joinBase(base, 'machi/kanransha-ie.svg'), lights: joinBase(base, 'machi/kanransha-akari.svg') };
+const count = houses.length;
+---
+
+<BaseLayout title="観覧車に乗る" description="となり町を、空から見る2分半。上がるほど、ゲームや小説の家が、遠くまで見えてきます。家を押すと、そこへ行けます。" town="page:machi/kanransha/">
+  <div class="kan" data-kan>
+    <div class="kan-window">
+      <canvas role="img" aria-label="観覧車の窓から見た、となり町。家が、手前から山のほうまで並んでいる"></canvas>
+      <p class="back kan-back"><a href={machiPath(base)}>← 町の地図</a></p>
+    </div>
+    <div class="kan-desk">
+      <h1>観覧車に乗る</h1>
+      <p class="kan-say" data-say aria-live="polite">1周、2分半。町の{count}軒が、上から見えます。</p>
+      <div class="kan-do">
+        <button type="button" class="btn btn-hi" data-go>乗る</button>
+        <a class="btn btn-hi" data-more hidden></a>
+        <button type="button" class="btn" data-turn hidden>海のほうを見る</button>
+        <button type="button" class="btn" data-loud aria-pressed="true" hidden>音を消す</button>
+        <button type="button" class="btn" data-off hidden>もう降りる</button>
+      </div>
+    </div>
+    <section class="kan-after" data-after aria-labelledby="kan-after-title" hidden>
+      <h2 id="kan-after-title">窓から見えた家</h2>
+      <ul data-seen></ul>
+    </section>
+    <noscript><p class="machi-foot">観覧車が動くには、JavaScript が必要です。<a href={machiPath(base)}>町の地図</a>からも、どの家にも行けます。</p></noscript>
+    <script type="application/json" data-kan-data set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
+  </div>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { openWheel } from '../../scripts/machi/kanransha';
+  onPage('kanransha', openWheel);
+</script>
+
+<style is:global>
+  @import '../../styles/machi-light.css';
+  @import '../../styles/kanransha.css';
+</style>

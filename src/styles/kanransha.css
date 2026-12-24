@@ -1,0 +1,184 @@
+/* 観覧車に乗る (/machi/kanransha/): the window and the desk under it are one gondola, as large as the screen. */
+.kan {
+  --gondola: #ffd21e;
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+}
+
+.kan-window {
+  position: relative;
+  padding: 14px 14px 0;
+  background: var(--gondola);
+}
+
+.kan-window canvas {
+  display: block;
+  width: 100%;
+  height: calc(100svh - var(--header-h) - 208px);
+  min-height: 300px;
+  border-radius: 34px 34px 14px 14px;
+  background: #46528f;
+  touch-action: pan-y;
+}
+
+.kan-back {
+  position: absolute;
+  top: 26px;
+  left: 30px;
+  margin: 0;
+}
+
+.kan-back a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.kan-desk {
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  box-sizing: border-box;
+  min-height: 194px;
+  padding: 14px 24px 20px;
+  background: var(--gondola);
+  color: #15161a;
+  text-align: center;
+}
+
+.kan-desk h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
+  line-height: 1.2;
+}
+
+.is-riding .kan-desk h1 {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+/* The loudspeaker: a dark plate in the paint, so that it reads on every colour. */
+.kan-say {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: min(100%, 46rem);
+  min-height: 3.4em;
+  margin: 0 auto;
+  font-weight: 700;
+  line-height: 1.5;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.is-riding .kan-say {
+  padding: 8px 18px;
+  border-radius: var(--r-md);
+  background: #15161a;
+  color: #ffffff;
+  font-size: var(--fs-md);
+}
+
+.kan-do {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.kan-do .btn {
+  min-height: 44px;
+}
+
+.kan-do .btn:not(.btn-hi) {
+  background: #ffffff;
+  color: #15161a;
+}
+
+.kan-do .btn-hi {
+  border: 2px solid #15161a;
+}
+
+.kan-do [data-go].btn {
+  min-width: 11rem;
+  background: #15161a;
+  color: #ffffff;
+}
+
+.kan-after {
+  max-width: 60rem;
+  margin: 32px auto 0;
+  padding: 0 24px;
+}
+
+.kan-after ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kan-after a {
+  display: grid;
+  min-height: 44px;
+  padding: 14px 18px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.kan-after a:hover {
+  background: var(--hi-soft);
+}
+
+.kan-after span {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+@media (max-width: 640px) {
+  .kan-window {
+    padding: 10px 10px 0;
+  }
+
+  .kan-window canvas {
+    height: calc(100svh - var(--header-h) - 268px);
+    border-radius: 26px 26px 12px 12px;
+  }
+
+  .kan-back {
+    top: 18px;
+    left: 20px;
+  }
+
+  .kan-desk {
+    min-height: 258px;
+    padding: 12px 14px 16px;
+  }
+
+  .is-riding .kan-do {
+    align-content: flex-start;
+    min-height: 96px;
+  }
+
+  .kan-do .btn {
+    padding-inline: 14px;
+    font-size: var(--fs-sm);
+  }
+
+  .is-riding .kan-do .btn-hi {
+    width: 100%;
+  }
+
+  .is-riding .btn-hi[hidden] {
+    display: block;
+    visibility: hidden;
+  }
+}

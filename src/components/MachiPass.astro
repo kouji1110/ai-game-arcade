@@ -3,7 +3,7 @@ import { joinBase } from '../lib/paths';
 /**
  * Where one comes into the town: the sky of this hour over the pass, and the sign at its border, on top of 町の地図.
  * The hills end where the map begins (its first row of colour is theirs) and are drawn in the map's own units, so the
- * two roads run on into their tunnels. The sign says the one thing to know; the post beside it points to the two rides.
+ * two roads run on into their tunnels. The sign says the one thing to know; the post beside it points to the rides.
  */
 interface Props {
   /** How many houses there are. */
@@ -46,6 +46,7 @@ const stars = [[40, 30], [112, 66], [205, 22], [286, 52], [372, 28], [468, 60], 
   </svg>
   <nav class="pass-post" aria-label="町めぐり">
     <a href={joinBase(base, 'machi/bus/')}><span>3番バスに乗る</span></a>
+    <a href={joinBase(base, 'machi/kanransha/')}><span>観覧車に乗る</span></a>
     <a href={joinBase(base, 'machi/dekiru-made/')}><span>町ができるまで</span></a>
   </nav>
   <div class="pass-sign">

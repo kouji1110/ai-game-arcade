@@ -13,6 +13,7 @@ mkdirSync(out, { recursive: true });
 /** address, the element with the picture, and where the 16:10 cut sits in it (0 left/top … 1 right/bottom). */
 const SHOTS = {
   'machi-bus': ['/machi/bus/?at=2026-12-24T12:03', '.bus-stage', 0.5, 1],
+  'machi-kanransha': ['/machi/kanransha/?at=2026-12-24T16:30&t=68', '.kan-window canvas', 0.5, 0.2],
   'machi-dekiru-made': ['/machi/?at=2026-12-24T12:00', '.machi-map', 0.12, 0.1, 0.32],
   'radio-hako': ['/radio/?at=2026-12-24T12:27', '[data-radio-town]', 0.5, 0.35],
   'lives-futari': ['/lives/futari/', '#michi .fu-stage', 0.5, 1],

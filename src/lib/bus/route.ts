@@ -1,6 +1,6 @@
 /**
  * 3番バス: one bus that goes round the town of 町の地図 by the clock, so everyone sees it in the
- * same place. It stands at a stop, then runs to the next one; twenty stops make a lap. The map
+ * same place. It stands at a stop, then runs to the next one; twenty-two stops make a lap. The map
  * (/machi/) shows it from above, /machi/bus/ from beside it, with the people who ride.
  */
 import { DISTRICTS, TILE, type Place } from '../machi';
@@ -24,8 +24,10 @@ export const STOPS: readonly Stop[] = [
   { name: '商店街', district: 'shotengai' },
   { name: '駅前', district: 'eki' },
   { name: '除夜の鐘', district: 'yokocho', half: 0 },
+  { name: '観覧車前', district: 'yuen', half: 0 },
   { name: '船着き場', district: 'umi', half: 0 },
   { name: '灯台', district: 'umi', half: 1 },
+  { name: '遊園地の裏門', district: 'yuen', half: 1 },
   { name: '新聞社前', district: 'yokocho', half: 1 },
   { name: '川と橋', district: 'kawa' },
   { name: '銭湯前', district: 'sento' },

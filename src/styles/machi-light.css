@@ -75,3 +75,25 @@
   color: var(--muted);
   font-size: var(--fs-sm);
 }
+
+/* The wheel of 海べの遊園地 on 町の地図. Four small steps a second: nobody sees them, and a phone paints a fifteenth as often. */
+.kan-wheel,
+.kan-gon {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kan-wheel {
+    animation: kan-turn 120s steps(480) infinite;
+  }
+
+  .kan-gon {
+    animation: kan-turn 120s steps(480) infinite reverse;
+  }
+}
+@keyframes kan-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -11,7 +11,7 @@ const view = viewAt < 0 ? '390' : args.splice(viewAt, 2)[1];
 const site = process.env.OG_SITE ?? 'http://localhost:3000';
 const width = parseInt(view, 10);
 /** 「<」 is the browser's back button. The pages with a ground of their own stand between the white ones. */
-const way = args.length ? args : ['/', '/games/', '/games/daiya/', '<', '/zukan/', '/zukan/uchuu/', '/zukan/iapetus/', '/stories/', '/stories/hoshi-hitotsu/', '/zukan/umi/', '/zukan/umi/kushikurage/', '/tools/', '/tools/warikan/', '/zukan/mikuro/', '/zukan/mikuro/shio/', '<', '/mysteries/', '/mysteries/uso/funa/', '/zukan/musubi/', '/zukan/musubi/chou/', '/lives/', '/lives/lucia-berti/', '/lives/lucia-berti/movie/', '/gallery/', '/gallery/yama-no-asa/', '/damashie/', '/damashie/neko/', '/lab/', '/lab/monty-hall/', '/kane/', '/radio/', '/radio/tsuzuki/', '/shinbun/', '/bangumi/', '/kodomo/', '/nikki/', '/machi/', '/machi/bus/', '/nanpun/', '/sagasu/', '/log/', '/log/mistakes/', '/about/', '/'];
+const way = args.length ? args : ['/', '/games/', '/games/daiya/', '<', '/zukan/', '/zukan/uchuu/', '/zukan/iapetus/', '/stories/', '/stories/hoshi-hitotsu/', '/zukan/umi/', '/zukan/umi/kushikurage/', '/tools/', '/tools/kiriban/', '/tools/warikan/', '/zukan/mikuro/', '/zukan/mikuro/shio/', '<', '/mysteries/', '/mysteries/uso/funa/', '/zukan/musubi/', '/zukan/musubi/chou/', '/lives/', '/lives/lucia-berti/', '/lives/lucia-berti/movie/', '/gallery/', '/gallery/yama-no-asa/', '/damashie/', '/damashie/neko/', '/lab/', '/lab/monty-hall/', '/kane/', '/radio/', '/radio/tsuzuki/', '/shinbun/', '/bangumi/', '/kodomo/', '/nikki/', '/machi/', '/machi/bus/', '/nanpun/', '/sagasu/', '/log/', '/log/mistakes/', '/about/', '/'];
 
 /** The first element of every class (and of every tag without one): how it is drawn. */
 const look = () => {
@@ -66,6 +66,9 @@ for (const step of way) {
     const own = b.seen[name];
     if (own) now.forEach((v, i) => { if (v !== own[i]) out.push(`${name} ${a.LIST[i]}: ${v.slice(0, 60)} ← ${own[i].slice(0, 60)}`); });
   }
+  // What is not there at all any more: another page's script has written over it.
+  const lost = Object.keys(b.seen).filter((name) => !(name in a.seen) && !name.includes('noscript'));
+  if (lost.length) out.unshift(`missing: ${lost.slice(0, 12).join(' ')}`);
   if (out.length) {
     bad++;
     console.log(`${been.at(-2) ?? ''} → ${path}${back ? '（もどる）' : ''}  ${out.length}か所\n    ${out.slice(0, 6).join('\n    ')}`);
