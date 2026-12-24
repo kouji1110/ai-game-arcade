@@ -240,6 +240,7 @@ function undo() {
 /** Stand still until time runs out, quickly. */
 function handOver() {
   if (mode !== 'walk' || anim) return;
+  if (shown >= R.steps) return choice(); // gone back to somebody who used every step: nothing is left to wait for
   cur = pad(cur);
   resim();
   mode = 'auto';

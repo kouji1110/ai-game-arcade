@@ -1,7 +1,7 @@
 /*
  * はじめての人への1行と、指。きまりは先に読ませず、さいしょの1通を返しながら、要るときに1つずつ言う。
  * o: todo まだ言っていないこと、save(todo)、NEXT・START 予測変換の辞書、leaks 前の持ち主の言葉、
- *    view() いまの { on 打てるか, round, R, words, page, list 候補 }、say(文) 読み上げ
+ *    view() いまの { on 打てるか, round, R, words, page ほかの候補もひらいているか, list 候補 }、say(文) 読み上げ
  */
 function firstReply(o) {
   const chat = document.getElementById('chat');
@@ -48,26 +48,28 @@ function firstReply(o) {
     if (left('del') && v.words.length && leaky(v.R, t)) return { k: 'del', msg: '知らない言葉は、消せる', sr: '前の持ち主の言葉が入りました。「1つ消す」ボタンで消せます。', at: '#del' };
     if (first && v.words.length && fits(v.R, t)) return { msg: 'これで伝わる', sr: 'これで伝わります。送信ボタンで送ります。', at: '#send' };
     const next = way(v.R, v.words)[0];
-    const here = v.list.slice(v.page * 3, v.page * 3 + 3).indexOf(next);
+    const here = (v.page ? v.list : v.list.slice(0, 3)).indexOf(next);
     if (left('more') && next && here < 0 && (!v.words.length || waited)) return { k: 'more', msg: 'ほかの言葉は、ここ', sr: '「ほかの候補を見る」ボタンで、続きの候補が出ます。', at: '#more' };
     if (!first) return null;
     const chip = here < 0 ? '' : '.chip[data-i="' + here + '"]';
-    if (!v.words.length) return { msg: '上の言葉をおすと、入る', sr: '候補を選ぶと、言葉が入ります。数字の1、2、3のキーでも選べます。まずは、' + (here + 1) + '番の「' + next + '」。', at: chip };
+    if (!v.words.length) return { msg: '上の言葉をおすと、入る', sr: '候補を選ぶと、言葉が入ります。番号のキーでも選べます。まずは、' + (here + 1) + '番の「' + next + '」。', at: chip };
     if (waited && chip) return { msg: 'つぎは「' + next + '」', sr: 'つぎは、' + (here + 1) + '番の「' + next + '」。', at: chip };
     return { msg: 'つづきは、前の持ち主のくせ', sr: '続きの候補は、前の持ち主がよく打っていた言葉です。', at: '' };
   }
 
   function show(waited) {
     const l = todo.length ? line(o.view(), waited) : null;
-    lead.hidden = !l;
+    lead.hidden = !l || !!o.view().page; // ひらいた候補の上には、重ねない
     hand.toggleAttribute('hidden', !l || !l.at);
     chat.classList.toggle('teach', !!l);
     if (!l) return void (last = '');
     lead.textContent = l.msg;
     if (l.at) {
       const b = document.querySelector(l.at);
-      hand.style.left = b.offsetLeft + b.offsetWidth * (l.at[0] === '.' ? 0.62 : 0.5) - 12 + 'px';
-      hand.style.top = b.offsetTop + b.offsetHeight * 0.52 + 'px';
+      let [x, y] = [0, 0];
+      for (let e = b; e && e !== chat; e = e.offsetParent) [x, y] = [x + e.offsetLeft, y + e.offsetTop];
+      hand.style.left = x + b.offsetWidth * (l.at[0] === '.' ? 0.62 : 0.5) - 12 + 'px';
+      hand.style.top = y + b.offsetHeight * 0.52 + 'px';
     }
     if (l.msg !== last) o.say(l.sr);
     last = l.msg;
