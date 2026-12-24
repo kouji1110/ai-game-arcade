@@ -93,6 +93,8 @@ button:disabled { cursor: default; }
 .choice .btn { flex: 1 1 0; }
 @media (max-height: 700px) and (orientation: portrait) {
   .ctrl { height: 154px; }
+  .choice { gap: 6px; }
+  .choice .btn { min-height: 44px; padding-block: 2px; } /* 3つ並んでも、低い画面で下が切れない */
   .msg { margin: 5px 0; font-size: 15px; line-height: 1.4; }
   .msg.big strong { font-size: 32px; }
   .row b, .row i { height: 20px; line-height: 20px; font-size: 13px; }

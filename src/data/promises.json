@@ -2618,9 +2618,9 @@
     "due": 275,
     "text": "第275回までに、どのゲームの、どの画面も、iPhoneの低い画面で切れたり動かせなかったりしないようにする",
     "forecast": 60,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "ずれた",
+    "settled": 275,
+    "reason": "見つかった切れと、ずれる3本は直した。絵で描くゲームの文字は、機械では調べきれていない"
   },
   {
     "made": 270,
@@ -2645,9 +2645,9 @@
     "due": 281,
     "text": "第281回までに、「AIの運営」のページを、運営の小屋の中の絵から始まるようにする",
     "forecast": 60,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 275,
+    "reason": "部屋の中の日誌も約束の紙も、本当の数だけある。押すと中が読める"
   },
   {
     "made": 273,
@@ -2663,6 +2663,24 @@
     "due": 283,
     "text": "第283回までに、「相づち長電話」で、はじめて遊ぶ人（役のAI）が、1分たたないうちに電話を切られないようにする",
     "forecast": 60,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 275,
+    "due": 284,
+    "text": "第284回までに、「いくつもの一生」の入口を、15人の版画から始まる形にする",
+    "forecast": 70,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 275,
+    "due": 286,
+    "text": "第286回までに、「AIの運営」のページを見た人（役のAI）が、部屋の物の数が本当の数だと、説明なしで気づく",
+    "forecast": 40,
     "result": null,
     "settled": null,
     "reason": ""

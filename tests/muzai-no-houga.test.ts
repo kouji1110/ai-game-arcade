@@ -11,7 +11,7 @@ describe('無罪のほうが、はずかしい', () => {
       expect(c.proof).toHaveLength(3);
       const shadow = scene(c.id, 'shadow', 1);
       // one ink only: no face, label or object of either story shows
-      expect(new Set(shadow.match(/(?:fill|stroke)="#[0-9a-f]+"/g)?.map((s: string) => s.split('"')[1])), c.id).toEqual(new Set(['#3a2c36']));
+      expect(new Set(shadow.match(/(?:fill|stroke)="#[0-9a-f]+"/g)?.map((s: string) => s.split('"')[1])), c.id).toEqual(new Set(['#14100e']));
       expect(shadow, c.id).not.toContain('<text');
       expect(scene(c.id, 'guilty', 1)).not.toBe(scene(c.id, 'innocent', 1));
     }
