@@ -1013,13 +1013,15 @@
           const start = Math.min(first, k);
           if (a.col === b.col) {
             sel = { col: a.col, r1: Math.min(a.row, b.row), r2: Math.max(a.row, b.row) };
-            // 言葉の長さになるまでは、まだ途中
-            const short = Math.min(...letter.words.filter((x) => !found.some((f) => f.w === x.w)).map((x) => [...x.w].length));
-            if (sel.r2 - sel.r1 + 1 >= short) {
+            // のこりの言葉でいちばん長いものに届くまでは、合っていなければ、まだ途中かもしれない
+            const left = letter.words.filter((x) => !found.some((f) => f.w === x.w)).map((x) => x.w);
+            const text = Array.from({ length: sel.r2 - sel.r1 + 1 }, (_, i) => chars[(sel.r1 + i) * width + sel.col]).join('');
+            if (left.includes(text) || [...text].length >= Math.max(...left.map((w) => [...w].length))) {
               first = null;
               check();
               return;
             }
+            setMsg(`「${text}」。続きがあれば、つぎの字を押す。`);
           } else if (gap >= MIN_W && gap <= mostOf(letter)) {
             setWidth(gap);
             const c = spot(start);

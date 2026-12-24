@@ -71,6 +71,7 @@ export const CURATED: Record<Ref, Ref[]> = {
   'game:rakugaki-aruku': ['game:ichiman-nen', 'tool:aruku-nenga', 'art:kumori-garasu'],
   'game:kitta-hito': ['game:mofu-no-toriai', 'tool:cake', 'game:kotatsu-kara'],
   'tool:cake': ['game:kitta-hito', 'tool:tsutsumi', 'game:ganjitsu-ichimai'],
+  'art:madogawa-no-seki': ['art:danchi-monohoshi', 'game:sonna-koto', 'story:tonari-no-wifi'],
   'art:dareka-no-hikidashi': ['art:danchi-monohoshi', 'story:tonari-no-wifi', 'game:oshiire'],
   'story:negiri-jizo': ['story:douzo-goyukkuri', 'story:hoshi-hitotsu', 'game:otsuri'],
   'story:douzo-goyukkuri': ['story:mikan-ga-hitotsu', 'game:kaiyaku', 'game:ganjitsu-ichimai'],

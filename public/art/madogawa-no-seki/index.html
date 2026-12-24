@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>窓側の席</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+  canvas { display: block; width: 100%; height: 100%; object-fit: contain; outline: none; }
+  canvas:focus-visible { outline: 4px solid #ffe27a; outline-offset: -4px; }
+  #say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+</head>
+<body>
+<canvas id="c" role="img" tabindex="0" aria-label="夜の飛行機の窓から見た、町の明かり"></canvas>
+<p id="say" aria-live="polite"></p>
+<script src="who.js"></script>
+<script src="land.js"></script>
+<script src="cabin.js"></script>
+<script src="talk.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { W, H, PANE } = window.CABIN, { LONG, NEAR, LIVE, FAR, INKS, KINDS, round } = window.LAND;
+  const q = new URLSearchParams(location.search), n = Number(q.get('seed'));
+  const SEED = Number.isInteger(n) && n >= 1 && n <= 9999 ? n : 1 + Math.floor(Math.random() * 9999);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, still = q.has('still');
+  const K = 1.2, canvas = document.getElementById('c'); canvas.width = W * K; canvas.height = H * K;
+  const ctx = canvas.getContext('2d'); ctx.scale(K, K);
+  const sheet = (w, h, k = K) => { const c = document.createElement('canvas'); c.width = Math.ceil(w * k); c.height = Math.ceil(h * k); const x = c.getContext('2d'); x.scale(k, k); return [c, x]; };
+  const r = window.LAND.random(SEED * 31 + 5);
+  const land = window.LAND.make(SEED);
+
+  // ---------- the eye: HIGH metres up, looking out to the left and down ----------
+  const HIGH = 2500, F = 900, CY = 470, SKY = 208, TILT = Math.atan((CY - SKY) / F), CT = Math.cos(TILT), ST = Math.sin(TILT);
+  const rowOf = (d) => CY - (F * (-HIGH * CT + d * ST)) / (d * CT + HIGH * ST);
+  const zoomOf = (d) => F / (d * CT + HIGH * ST);
+  const deepOf = (y) => { const a = TILT + Math.atan((y - CY) / F); return a <= 0.0001 ? 1e9 : HIGH / Math.tan(a); };
+  const LOW = PANE.y + PANE.h, ROWS = Math.ceil((LOW - SKY) / 2), TW = 4096;
+  const rowD = Array.from({ length: ROWS }, (_, i) => Math.min(FAR * 3, deepOf(SKY + i * 2 + 1.4))), rowZ = rowD.map(zoomOf);
+
+  // ---------- the land, painted once: one row of it for every two rows of the window ----------
+  const [ground, gc] = sheet(TW, ROWS, 1), [glow, lc] = sheet(TW, ROWS, 1), sea = [];
+  {
+    const step = 8, gw = TW / step, img = gc.createImageData(gw, ROWS), px = img.data;
+    for (let j = 0; j < ROWS; j++) {
+      const d = rowD[j], haze = Math.min(1, d / 60000) ** 0.7, wetRow = new Uint8Array(gw); sea.push(wetRow);
+      for (let i = 0; i < gw; i++) {
+        const x = (i * LONG) / gw, h = land.height(x, Math.min(d, FAR)), wet = h < 0; wetRow[i] = wet ? 1 : 0;
+        let c;
+        if (wet) { const s = Math.min(1, -h * 3); c = [13 - 5 * s, 22 - 8 * s, 42 - 11 * s]; }
+        else { const lean = land.height(x + 260, Math.min(d, FAR)) - h, hill = Math.min(1, h / 1.6), l = Math.max(-9, Math.min(17, lean * 75)) * (0.35 + hill); c = [22 + 9 * hill + l, 28 + 11 * hill + l, 40 + 15 * hill + l * 1.2]; }
+        const o = (j * gw + i) * 4; px[o] = c[0] + (44 - c[0]) * haze; px[o + 1] = c[1] + (54 - c[1]) * haze; px[o + 2] = c[2] + (84 - c[2]) * haze; px[o + 3] = 255;
+      }
+    }
+    const [tiny, tc] = sheet(gw, ROWS, 1); tc.putImageData(img, 0, 0); gc.imageSmoothingEnabled = true; gc.drawImage(tiny, 0, 0, TW, ROWS);
+    if (land.river) { gc.strokeStyle = '#0b1428'; for (let j = 0; j < ROWS; j++) if (rowD[j] < 13000) { gc.fillStyle = '#0c1630'; const x = (round(land.riverAt(rowD[j])) / LONG) * TW, w = Math.max(1, (land.river.w * 2 * TW) / LONG); gc.fillRect(x - w / 2, j, w, 1); } }
+  }
+  const puffs = INKS.map((ink) => { const [c, x] = sheet(32, 32, 1), g = x.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, ink); g.addColorStop(0.25, `${ink}66`); g.addColorStop(1, `${ink}00`); x.fillStyle = g; x.fillRect(0, 0, 32, 32); return c; });
+  const N = land.count, SY = new Float32Array(N), SZ = new Float32Array(N), live = [];
+  lc.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < N; i++) {
+    const d = land.d[i], tx = (land.x[i] / LONG) * TW; SY[i] = rowOf(d); SZ[i] = zoomOf(d);
+    const ty = (SY[i] - SKY) / 2, s = land.size[i], w = 13 + s * 5, h = Math.max(2.5, w * Math.min(1, 1700 / d) * 0.6);
+    lc.globalAlpha = d > LIVE ? 0.2 : 0.11 + Math.max(0, s - 1) * 0.06; lc.drawImage(puffs[land.ink[i] === 6 || land.ink[i] === 5 ? land.ink[i] : land.kind[i] === 2 && land.ink[i] === 2 ? 0 : 1], tx - w / 2, ty - h / 2, w, h);
+    if (d > LIVE) { lc.globalAlpha = Math.min(1, 0.5 + s * 0.3); lc.fillStyle = INKS[land.ink[i]]; lc.fillRect(tx - 0.6, ty, 1.3, 1); }
+    else live.push(i);
+  }
+  const byInk = INKS.map((_, k) => live.filter((i) => land.ink[i] === k));
+
+  // ---------- what moves on the ground ----------
+  const cars = land.roads.flatMap((road) => Array.from({ length: Math.max(2, Math.round(road.long / 420)) }, () => ({ road, at: r(), way: r() < 0.5 ? 1 : -1, v: 13 + r() * 9 })));
+  const trains = Array.from({ length: 5 }, (_, i) => ({ x: (i * LONG) / 5 + r() * 3000, way: i % 2 ? 1 : -1, v: 24 }));
+  const stars = Array.from({ length: 90 }, () => [r() * W, 60 + r() * (SKY - 66), 0.5 + r() * 1.1, r()]);
+  const moon = r() < 0.6 ? { x: 210 + r() * 330, y: 128 + r() * 34 } : null, glint = moon ? moon.x : 200 + r() * 500;
+  const clouds = Array.from({ length: 3 + Math.floor(r() * 4) }, () => ({ x: r() * 14000, d: 2100 + r() * 3800, s: 0.7 + r() * 0.9, turn: r() }));
+  const [cloud, cc] = sheet(420, 120, 1); for (let i = 0; i < 90; i++) { const f = r(), x = 50 + f * 320, w = 14 + r() * 26 + Math.sin(f * Math.PI) * 34, g = cc.createRadialGradient(0, 0, 0, 0, 0, w); g.addColorStop(0, 'rgba(120,134,168,.075)'); g.addColorStop(1, 'rgba(126,140,172,0)'); cc.save(); cc.translate(x, 60 + (r() - 0.5) * 58 * Math.sin(f * Math.PI)); cc.scale(1, 0.42); cc.fillStyle = g; cc.beginPath(); cc.arc(0, 0, w, 0, 7); cc.fill(); cc.restore(); }
+
+  // ---------- the cabin ----------
+  const [cabin, bc] = sheet(W, H); const tip = window.CABIN.wing(bc, r); window.CABIN.frost(bc, r); window.CABIN.wall(bc, r);
+  const seat = `${tip ? 28 + Math.floor(r() * 16) : 3 + Math.floor(r() * 9)}A`;
+
+  // ---------- the night: a minute of it in a second, from nine until dawn ----------
+  const FROM = 1262, TO = 1788;
+  const part = Number(q.get('at')) || 0;
+  let secs = part * (TO - FROM), eye = land.start + secs * 55, pace = 1, last = 0;
+  const minute = () => Math.min(TO, FROM + secs);
+  const clock = () => { const m = Math.floor(minute()) % 1440; return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
+  const isOn = (i, m = minute()) => m >= land.on[i] ? m < land.off[i] || land.on[i] > land.off[i] : m < land.off[i];
+  const across = (x) => { let d = round(x - eye); if (d > LONG / 2) d -= LONG; return d; };
+  const sxOf = (i) => W / 2 + across(land.x[i]) * SZ[i];
+  const inPane = (x, y, o = 0) => { const p = PANE, dx = Math.max(p.x + p.r - x, x - (p.x + p.w - p.r), 0), dy = Math.max(p.y + p.r - y, y - (p.y + p.h - p.r), 0); return x > p.x + o && x < p.x + p.w - o && y > p.y && y < p.y + p.h - o && Math.hypot(dx, dy) < p.r - o; };
+
+  const talk = window.TALK({ land, KINDS, seed: SEED, minute, isOn, sxOf, SY, inPane, live, wing: tip });
+
+  function sky(dawn) {
+    const g = ctx.createLinearGradient(0, PANE.y, 0, SKY + 6), mix = (a, b) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * dawn)).join(',')})`;
+    g.addColorStop(0, mix([9, 13, 30], [66, 92, 142])); g.addColorStop(0.7, mix([24, 34, 66], [178, 162, 170])); g.addColorStop(1, mix([50, 62, 98], [246, 186, 138]));
+    ctx.fillStyle = g; ctx.fillRect(PANE.x, PANE.y, PANE.w, SKY - PANE.y + 8);
+    ctx.fillStyle = '#e8eeff'; for (const [x, y, s, b] of stars) { ctx.globalAlpha = (0.25 + b * 0.7) * (1 - dawn) * Math.min(1, (SKY - y) / 50); ctx.fillRect(x, y, s, s); } ctx.globalAlpha = 1;
+    if (moon) { ctx.globalAlpha = 1 - dawn * 0.5; const m = ctx.createRadialGradient(moon.x, moon.y, 8, moon.x, moon.y, 90); m.addColorStop(0, 'rgba(236,236,216,.42)'); m.addColorStop(1, 'rgba(236,236,216,0)'); ctx.fillStyle = m; ctx.fillRect(moon.x - 90, moon.y - 90, 180, Math.min(180, SKY - moon.y + 96)); ctx.fillStyle = '#f6f1dc'; ctx.beginPath(); ctx.arc(moon.x, moon.y, 13, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+  }
+  function strip(tex) {
+    for (let j = 0; j < ROWS; j++) {
+      const z = rowZ[j], wide = Math.min(TW, (PANE.w / z / LONG) * TW), left = ((round(eye - PANE.w / 2 / z)) / LONG) * TW, y = SKY + j * 2, one = Math.min(wide, TW - left);
+      const w1 = (one / wide) * PANE.w; ctx.drawImage(tex, left, j, one, 1, PANE.x, y, w1, 2.5); if (one < wide) ctx.drawImage(tex, 0, j, wide - one, 1, PANE.x + w1, y, PANE.w - w1, 2.5);
+    }
+  }
+  /** The road of the moon on the water: short strokes, only where there is water. */
+  function glitter(t, dawn) {
+    if (!moon && dawn < 0.2) return;
+    ctx.fillStyle = dawn > 0.3 ? '#f4c9a4' : '#d9dcc8';
+    for (let i = 0; i < 260; i++) {
+      const f = ((i * 0.618034) % 1), j = Math.floor(f * ROWS), wob = Math.sin(i * 12.9 + Math.floor(t * 3 + i * 0.37) * 7.7), x = glint + wob * (6 + f * 52), at = Math.floor((round(eye + (x - W / 2) / rowZ[j]) / LONG) * (TW / 8));
+      if (!sea[j][at]) continue; ctx.globalAlpha = 0.5 * (1 - Math.abs(wob) * 0.7) * (1 - f * 0.5); ctx.fillRect(x, SKY + j * 2, 3 + f * 12, 1.4 + f * 0.8);
+    }
+    ctx.globalAlpha = 1;
+  }
+  const beam = (k, t) => { const a = (t * 0.9 + k * 1.7) % 6.283; return Math.max(0, Math.cos(a)) ** 14; };
+
+  function paint(t) {
+    const m = minute(), dawn = Math.max(0, Math.min(1, (m - 1690) / 98)), fade = 1 - dawn * 0.75;
+    ctx.save(); window.CABIN.hole(ctx); ctx.clip();
+    sky(dawn); ctx.imageSmoothingEnabled = true; strip(ground);
+    glitter(t, dawn);
+    if (dawn) { ctx.globalCompositeOperation = 'screen'; const g = ctx.createLinearGradient(0, SKY, 0, LOW); g.addColorStop(0, `rgba(196,142,122,${dawn * 0.62})`); g.addColorStop(1, `rgba(78,92,124,${dawn * 0.6})`); ctx.fillStyle = g; ctx.fillRect(PANE.x, SKY, PANE.w, LOW - SKY); }
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = fade * (1 - 0.5 * Math.max(0, Math.min(1, (m - 1330) / 220))); strip(glow);
+    // ----- each light by itself
+    byInk.forEach((list, k) => {
+      ctx.fillStyle = INKS[k]; ctx.globalAlpha = fade;
+      for (const i of list) {
+        if (!isOn(i, m)) continue; const x = sxOf(i); if (x < PANE.x || x > PANE.x + PANE.w) continue;
+        if (k === 5 && (t + i * 0.13) % 1.6 > 0.9) continue;
+        const s = Math.max(1, land.size[i] * (0.62 + SZ[i] * 6.2)); ctx.fillRect(x - s / 2, SY[i] - s / 2, s, s);
+        if (land.size[i] > 1.95) { const b = s * 9; ctx.globalAlpha = fade * 0.5; ctx.drawImage(puffs[k], x - b / 2, SY[i] - b / 2, b, b); ctx.globalAlpha = fade; }
+      }
+    });
+    land.lighthouse.forEach((i, k) => { const b = beam(k, t), x = sxOf(i); if (b > 0.02 && x > 60 && x < 840) { const s = 30 + 130 * b; ctx.globalAlpha = b; ctx.drawImage(puffs[2], x - s / 2, SY[i] - s / 2, s, s); } });
+    ctx.globalAlpha = fade;
+    talk.moving.length = 0;
+    const move = (x, d, what, ink, s) => { const z = zoomOf(d), sx = W / 2 + across(x) * z, sy = rowOf(d); if (sx < PANE.x || sx > PANE.x + PANE.w) return; ctx.fillStyle = ink; const w = s * (0.55 + z * 5); ctx.fillRect(sx - w / 2, sy - w / 2, w, w); if (what) talk.moving.push({ of: what, x: sx, y: sy }); };
+    for (const car of cars) {
+      const { way, long } = car.road, f = (((car.at + (car.way * t * car.v) / long) % 1) + 1) % 1, p = f * (way.length - 1), a = Math.floor(p), u = p - a, A = way[a], B = way[a + 1]; if (!B) continue;
+      const x = A[0] + (B[0] - A[0]) * u, d = A[1] + (B[1] - A[1]) * u; if (d < NEAR || d > LIVE || (m > 1500 && car.at > 0.4)) continue;
+      move(x, d + car.way * 7, car, car.way > 0 ? '#f4f6ff' : '#ff6a50', 1.5);
+    }
+    if (m < 1475 || m > 1725) for (const tr of trains) for (let k = 0; k < 9; k++) { const x = tr.x + tr.way * t * tr.v + k * 21; move(x, land.rail(x), k === 4 ? tr : null, '#fff0c0', 1.7); }
+    // ----- thin cloud between here and there
+    ctx.globalCompositeOperation = 'source-over';
+    for (const c of clouds) { const z = F / (c.d * CT + 1100 * ST), y = CY - (F * (-1100 * CT + c.d * ST)) / (c.d * CT + 1100 * ST); let x = (((c.x - eye) % 14000) + 14000) % 14000; if (x > 9000) x -= 14000; const w = 1500 * c.s * z, sx = W / 2 + (x - 2600) * z; if (sx > -w && sx < W + w) { ctx.globalAlpha = 0.75 - dawn * 0.2; ctx.drawImage(cloud, sx - w / 2, y - w * 0.13, w, w * 0.26); } }
+    ctx.globalAlpha = 1; const hz = ctx.createLinearGradient(0, SKY - 12, 0, SKY + 74); hz.addColorStop(0, 'rgba(62,76,116,0)'); hz.addColorStop(0.2, `rgba(${62 + 170 * dawn},${76 + 98 * dawn},${116 + 26 * dawn},.72)`); hz.addColorStop(1, 'rgba(62,76,116,0)'); ctx.fillStyle = hz; ctx.fillRect(PANE.x, SKY - 12, PANE.w, 88);
+    talk.draw(ctx, t, puffs[0]);
+    ctx.restore();
+    ctx.drawImage(cabin, 0, 0, W, H);
+    if (tip) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const on = t % 1.4 < 0.12 ? 1 : 0.42; ctx.globalAlpha = on; ctx.drawImage(puffs[5], tip[0] - 50, tip[1] - 80, 74, 74); ctx.restore(); ctx.fillStyle = '#ffb0a4'; ctx.fillRect(tip[0] - 15, tip[1] - 45, 4, 4); }
+    // the reading light of this seat, seen in the pane when it answers
+    const lit = talk.lamp(t); if (lit) { ctx.save(); window.CABIN.hole(ctx); ctx.clip(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(450, 900, 20, 450, 900, 560); g.addColorStop(0, 'rgba(255,226,160,.42)'); g.addColorStop(1, 'rgba(255,226,160,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, 900); ctx.restore(); }
+    window.CABIN.card(ctx, { ...talk.card(), time: clock(), seat, no: String(SEED).padStart(4, '0'), light: lit });
+  }
+
+  // ---------- hands ----------
+  const say = document.getElementById('say');
+  const spot = (e) => { const b = canvas.getBoundingClientRect(), k = Math.min(b.width / W, b.height / H); return [(e.clientX - b.left - (b.width - W * k) / 2) / k, (e.clientY - b.top - (b.height - H * k) / 2) / k, k]; };
+  const told = () => { const c = talk.card(); say.textContent = `${c.where} ${c.text}`; if (still || calm) paint(now); };
+  let now = part * 100, gap = 31, slow = 0;
+  canvas.addEventListener('click', (e) => { const [x, y, k] = spot(e); if (talk.press(x, y, Math.max(26, 24 / k), now)) told(); });
+  canvas.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const [x, y] = spot(e); talk.over(x, y); canvas.style.cursor = talk.hovers() ? 'pointer' : 'default'; });
+  canvas.addEventListener('pointerleave', () => talk.over(-99, -99));
+  window.addEventListener('keydown', (e) => { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); talk.next(now); told(); });
+  window.MADO = { talk, land, sxOf, SY, goto: (s) => { secs = s; eye = land.start + s * 55; paint(now); }, paint: () => paint(now), speed: 0 };
+
+  function step(ms) {
+    requestAnimationFrame(step);
+    if (document.hidden || ms - last < gap) return;
+    // a slow device gets fewer pictures a second, not a hot back
+    slow += ((ms - last > gap * 1.6 ? 1 : 0) - slow) * 0.06; if (slow > 0.6 && gap < 80) { gap *= 1.35; slow = 0; }
+    const dt = Math.min(0.1, (ms - last) / 1000); last = ms; now += dt;
+    pace += ((talk.busy() ? 0.28 : 1) - pace) * dt * 1.6;
+    secs += dt * pace; if (!calm) eye += dt * 55 * pace;
+    paint(now);
+  }
+  paint(now);
+  if (!still) requestAnimationFrame((ms) => { last = ms; step(ms); });
+})();
+</script>
+</body>
+</html>
