@@ -74,6 +74,12 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .hole.ink { box-shadow: 0 0 0 2.5px var(--deep); }
 .arrows { position: absolute; inset: 0; width: 100%; height: 100%; }
 .arrow { fill: var(--ink); transition: opacity 0.2s; }
+/* まだめくっていない字: うら返しの紙。めくると、横に回って字が出る */
+.cell.shut::before { content: ''; position: absolute; inset: 13%; background: var(--pale); box-shadow: 3px 4px 0 var(--deep); }
+.cell.shut.left::before, .cell.shut.bottom::before { rotate: -2deg; }
+.cell.shut.right::before { rotate: 1.6deg; }
+.cell.turned span { animation: turned 0.34s ease-out both; animation-delay: inherit; }
+@keyframes turned { from { transform: rotateY(88deg); } }
 /* 読んでいる2字だけを、こく */
 .reading :is(.cell, .arrow, .word) { opacity: 0.18; }
 .reading :is(.cell.read, .arrow.now, .word.now) { opacity: 1; }
@@ -86,9 +92,15 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .word.right { right: 0; bottom: 0; }
 .word.bottom { left: 0; bottom: 0; }
 
-#info { flex: none; width: 100%; max-width: 640px; min-height: 48px; padding: 0 16px; display: flex; align-items: center; justify-content: center; gap: 14px; text-align: center; font-size: 16px; font-weight: 700; line-height: 1.35; }
+#info { flex: none; width: 100%; max-width: 640px; min-height: 62px; padding: 0 16px; display: flex; align-items: center; justify-content: center; gap: 14px; text-align: center; font-size: 16px; font-weight: 700; line-height: 1.35; }
 #info b { font-family: var(--moji); font-size: 21px; font-weight: 800; }
 #info .chip { order: 1; min-height: 44px; padding: 0 18px; background: var(--deep); font-family: var(--moji); font-size: 17px; font-weight: 800; }
+
+#info .chip small { display: block; font-family: var(--goth); font-size: 13px; line-height: 1.1; }
+#info .chip { line-height: 1.15; padding: 5px 18px; }
+#info i { font-style: normal; font-size: 1.5em; margin: 0 2px; }
+#info .why { display: block; font-size: 15px; }
+#info .big { display: block; line-height: 1.15; }
 
 /* 候補: 穴と同じ形に切りぬいた紙 */
 #tiles { flex: none; display: grid; grid-template-columns: repeat(3, var(--t)); gap: 10px; }
@@ -138,8 +150,6 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .slip .piece { transform: translate(6%, 8%) rotate(7deg) scale(0.95); }
 .piece b { font-weight: 800; font-size: calc(var(--s) * 0.56); line-height: 1; }
 .piece span { font-size: max(13px, calc(var(--s) * 0.13)); font-weight: 700; line-height: 1.3; }
-/* 秒とまちがいは、読み上げと記録にだけ（紙の上は、字と点） */
-.slot i { display: none; }
 #rNote { margin: 10px 0 8px; text-align: center; font-weight: 700; line-height: 1.6; }
 .btns { width: 100%; max-width: 480px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .btns .main { grid-column: 1 / 3; grid-row: 1; }
@@ -175,7 +185,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 @media (max-height: 700px) {
   .bar { height: 46px; }
   .wide #play { grid-template-rows: 46px minmax(0, 1fr) auto auto minmax(0, 1fr); }
-  #info { min-height: 38px; font-size: 15px; }
+  #info { min-height: 52px; font-size: 15px; }
   #info b { font-size: 18px; }
   #tiles { gap: 8px; }
   .btn { min-height: 46px; font-size: 16px; }

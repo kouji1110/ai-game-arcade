@@ -288,9 +288,11 @@ function startDaily() {
   game = { mode: 'daily', date, idx: d.finished ? 0 : d.done.length, results: d.finished ? [] : d.done, replay: d.finished };
   begin(dailyPuzzle(date, game.idx));
 }
+// レベルを上げていくときは、まちがいとヒントを合わせて3回まで。前は何回でも出せて、見ずに「決まり」を押すだけで進めた
+const CHANCES = 3;
 function startEndless() {
   wake();
-  game = { mode: 'endless', keep: pace === 'keep', base: hash32((Date.now() / 1000) | 0), level: chosenLevel(), cleared: 0 };
+  game = { mode: 'endless', keep: pace === 'keep', base: hash32((Date.now() / 1000) | 0), level: chosenLevel(), cleared: 0, left: pace === 'keep' ? Infinity : CHANCES };
   begin(endlessPuzzle(game.base, game.level, 0));
 }
 function next() {
@@ -322,7 +324,7 @@ function begin(puzzle) {
     $('subLabel').textContent = `${m}月${d}日・${n}枚`;
   } else {
     $('modeLabel').textContent = 'レベル' + game.level;
-    $('subLabel').textContent = game.keep ? `${game.cleared + 1}問目・${n}枚` : `${n}枚`;
+    $('subLabel').textContent = game.keep ? `${game.cleared + 1}問目・${n}枚` : `まちがえるのは、あと${game.left}回`;
   }
   const p = params(lv);
   say(
@@ -589,17 +591,39 @@ function decide() {
   if (bad.length) {
     cur.miss++;
     sfx.bad();
+    if (spend()) return;
     const at = (x) => cur.order.indexOf(x);
     const first = bad.reduce((a, b) => (Math.min(at(b.before), at(b.after)) < Math.min(at(a.before), at(a.after)) ? b : a));
     return point(first, 'まだ合いません。');
   }
   solve();
 }
+/** 残りの回数を1つ使う。なくなったら、本当の順番を見せて終わり（true）。 */
+function spend() {
+  if (game.mode !== 'endless' || game.keep) return false;
+  game.left--;
+  $('subLabel').textContent = `まちがえるのは、あと${game.left}回`;
+  if (game.left > 0) return false;
+  cur.done = true;
+  loupe = null;
+  renderCards();
+  const g = game;
+  if (g.cleared) postResult(`だれが先に通った？ レベル${g.level}まで\n${g.cleared}問、順番を当てました`);
+  show(
+    `<h2 id="sheetTitle">レベル${g.level}で、おしまい</h2><p>3回を使いきりました。ほんとうは、この順。</p>${logList()}<p class="strong">${g.cleared ? g.cleared + '問、順番を当てました' : 'はじめの1問でした'}</p>` +
+      `<div class="btns"><button class="primary" data-act="again">もう一度</button><button data-act="title">タイトルへ</button></div>`,
+    { again: startEndless, title: goTitle },
+  );
+  logArt();
+  return true;
+}
 function hint() {
   if (!cur || cur.done) return;
   const c = hintFor(cur.puzzle, cur.order.slice(0, cur.set));
   if (!c) return say('いまの順で、だいじょうぶです。「この順で決まり」を押してください');
+  if (game.left === 1) return say('ヒントは1回ぶん使います。\nあと1回なので、もう使えません');
   cur.hints++;
+  spend();
   point(c, '');
 }
 /** 通った時刻を、問題ごとに決めて書く。 */

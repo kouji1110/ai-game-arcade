@@ -116,7 +116,7 @@ function fit() {
   const wide = W / H > 1.15;
   const low = H < 700;
   const bar = low ? 46 : 54;
-  const info = low ? 40 : 50;
+  const info = low ? 54 : 66;
   const cross = wide ? Math.min(H - bar - 6, W * 0.56) : Math.min(W * 1.03, H - bar - info - (low ? 176 : 204), 720);
   const tile = wide ? Math.min((W - cross - 74) / 3, (H - bar - info - 40) / 2, 150) : Math.min((Math.min(W, 640) - 52) / 3, (H - bar - info - cross - 30) / 2, 160);
   crossSize = cross;
@@ -228,7 +228,8 @@ function toggleMute() {
 }
 
 // ---------- records ----------
-let best = parseInt(lsGet(SLUG + ':best') || '0', 10) || 0;
+// 2026-12-24 に「めくる字が少ないほど高い点」（20点満点）に替えた。前の点（5000点満点）とはくらべられないので、別の名前で残す
+let best = parseInt(lsGet(SLUG + ':best20') || '0', 10) || 0;
 let bestStreak = parseInt(lsGet(SLUG + ':streak') || '0', 10) || 0;
 // 遊びに来られるよう、コピーする文の最後にゲームのページの URL を付ける（サイトの「いまの結果をコピー」と同じ形）
 function pageUrl() {
@@ -253,13 +254,13 @@ function publishRecord() {
   try {
     localStorage.setItem(
       'arcade:record:' + SLUG,
-      JSON.stringify({ label: '今日の5問 さいこう ' + best + '点' + (currentStreak() >= 2 ? '・' + currentStreak() + '日続けています' : ''), updatedAt: Date.now() }),
+      JSON.stringify({ label: '今日の5問 さいこう ' + best + '/20点' + (currentStreak() >= 2 ? '・' + currentStreak() + '日続けています' : ''), updatedAt: Date.now() }),
     );
   } catch (e) {}
 }
 function loadDaily(ymd) {
   try {
-    const o = JSON.parse(lsGet(SLUG + ':daily') || 'null');
+    const o = JSON.parse(lsGet(SLUG + ':daily20') || 'null');
     if (o && o.date === ymd && typeof o.score === 'number' && Array.isArray(o.rows)) return o;
   } catch (e) {}
   return null;
@@ -357,10 +358,10 @@ function toTitle(focus) {
   const td = jstToday();
   const d = loadDaily(td.ymd);
   const st = currentStreak();
-  $('bDaily').innerHTML = '<b>今日の5問</b><span>' + (d ? '今日は済み・' + d.score + '点' : td.m + '月' + td.day + '日の問題') + '</span>';
-  $('bPractice').innerHTML = '<b>れんしゅう</b><span>' + (practiceLv === 'mix' ? 'ヒントあり' : lvText(practiceLv)) + '</span>';
+  $('bDaily').innerHTML = '<b>今日の5問</b><span>' + (d ? '今日は済み・' + d.score + '/20点' : td.m + '月' + td.day + '日の問題') + '</span>';
+  $('bPractice').innerHTML = '<b>れんしゅう</b><span>' + (practiceLv === 'mix' ? '何問でも' : lvText(practiceLv)) + '</span>';
   document.querySelectorAll('#title [data-lv]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lv === practiceLv)));
-  $('tFoot').textContent = st >= 2 ? st + '日続けています' : best > 0 ? 'さいこう ' + best + '点' : bestStreak > 0 ? '最長 ' + bestStreak + '問連続' : '';
+  $('tFoot').textContent = st >= 2 ? st + '日続けています' : best > 0 ? 'さいこう ' + best + '/20点' : bestStreak > 0 ? '最長 ' + bestStreak + '問連続' : '';
   $('bDaily').classList.toggle('sel', kb && titleSel === 0);
   $('bPractice').classList.toggle('sel', kb && titleSel === 1);
   if (focus === true) focusEl($('bDaily'));
@@ -410,7 +411,7 @@ function beginPuzzle() {
   const p = mode === 'lesson' ? lesson.p : mode === 'daily' ? session.list[session.idx] : nextPracticePuzzle();
   const rnd = mulberry32(hash((mode === 'daily' ? session.ymd : (Math.random() * 1e9) | 0) * 31 + (mode === 'daily' ? session.idx : 0) + p.c.charCodeAt(0)));
   const order = shuffle([p.c, ...p.decoys], rnd);
-  cur = { p, order, crossed: new Set(), miss: 0, t: 0, solved: false, hints: [] };
+  cur = { p, order, crossed: new Set(), miss: 0, solved: false, open: mode === 'lesson' ? SLOTS.slice() : [] };
   canNext = false;
   focusIdx = 0;
   clearTimeout(ctimer);
@@ -418,10 +419,12 @@ function beginPuzzle() {
   document.documentElement.style.setProperty('--ji', ji(p));
   if (mode === 'daily' && session.list[session.idx + 1]) ji(session.list[session.idx + 1]);
   SLOTS.forEach((k) => {
+    if (mode !== 'lesson') return crossCells[k].classList.add('shut');
     crossCells[k].firstChild.textContent = p[k][0];
     crossCells[k].classList.add('pop');
     crossCells[k].style.animationDelay = SLOTS.indexOf(k) * 50 + 'ms';
   });
+  if (mode !== 'lesson') turn(1);
   $('reveal').hidden = true;
   const tiles = $('tiles');
   tiles.innerHTML = '';
@@ -442,10 +445,45 @@ function beginPuzzle() {
   renderInfo();
   renderFocus();
   const open = (k) => (k === 'top' || k === 'left' ? p[k][0] + '□' : '□' + p[k][0]);
-  const clue = (named ? named + '。' : mode === 'daily' ? '第' + (session.idx + 1) + '問。' : 'れんしゅう' + (practice.lv === 'mix' ? '' : '、' + lvText(practice.lv)) + '、' + practice.count + '問目。') + 'まんなかの□に同じ字を入れて、' + SLOTS.map((k) => SLOT_JA[k] + '、' + open(k)).join('。') + '。この四つが熟語になる字を選びます。選べる字は、' + order.map((c, i) => i + 1 + '番、' + c).join('。') + '。';
+  const clue = (named ? named + '。' : mode === 'daily' ? '第' + (session.idx + 1) + '問。' : 'れんしゅう' + (practice.lv === 'mix' ? '' : '、' + lvText(practice.lv)) + '、' + practice.count + '問目。') + 'まんなかの□に同じ字を入れて、' + cur.open.map((k) => SLOT_JA[k] + '、' + open(k)).join('。') + '。' + (cur.open.length < 4 ? 'ほかはまだ見えません。' : '') + '四つとも熟語になる字を選びます。選べる字は、' + order.map((c, i) => i + 1 + '番、' + c).join('。') + '。';
   $('srClue').textContent = clue;
   focusEl($('srClue'));
   if (mode === 'lesson') startGuide();
+}
+
+// ---------- 字をめくる: 見えている字が少ないうちに当てるほど、高い点 ----------
+const WORTH = [0, 4, 3, 2, 1]; // 1字だけ見えていれば4点
+const FULL = { t: 'top', l: 'left', r: 'right', b: 'bottom' };
+const fitsAt = (ch, k) => (cur.p.fits[ch] || '').includes(k[0]);
+const pair = (ch, k) => (k === 'top' || k === 'left' ? cur.p[k][0] + ch : ch + cur.p[k][0]);
+/** つぎの n 字をめくる。めくった所を返す。 */
+function turn(n) {
+  const next = [...cur.p.order].map((x) => FULL[x]).slice(cur.open.length, cur.open.length + n);
+  next.forEach((k, i) => {
+    const cell = crossCells[k];
+    cell.firstChild.textContent = cur.p[k][0];
+    cell.classList.remove('shut');
+    cell.classList.add('turned');
+    cell.style.animationDelay = i * 140 + 'ms';
+    cur.open.push(k);
+  });
+  return next;
+}
+/** 自分から1字めくる。 */
+function openOne() {
+  if (state !== 'play' || mode === 'lesson' || cur.solved || cur.open.length >= 4) return;
+  sfx('tap');
+  const [k] = turn(1);
+  cur.why = '';
+  renderInfo();
+  renderFocus();
+  say(SLOT_JA[k] + '、' + pair('□', k) + '。いま当てると' + WORTH[cur.open.length] + '点');
+  focusEl($('info').querySelector('button'));
+}
+/** その字ではだめなわけ: 見えている字と熟語にならない所。なければ、これからめくる所。 */
+function whyNot(ch) {
+  const seen = cur.open.find((k) => !fitsAt(ch, k));
+  return seen ? '「' + pair(ch, seen) + '」は辞書にない' : '「' + ch + '」は、ほかの字と合わない';
 }
 
 // ---------- はじめの1問: 矢印の向きに2字ずつ読むことを、手で見せる ----------
@@ -543,29 +581,21 @@ function renderInfo() {
     b.addEventListener('click', endLesson);
     el.appendChild(b);
     txt.innerHTML = '<b class="big">' + (guideAt > 0 && guideAt % 5 === 0 ? '四つとも熟語になる字は？' : '矢印の向きに2字ずつ読む') + '</b>';
-  } else if (mode === 'practice') {
-    const b = document.createElement('button');
-    b.className = 'chip';
-    b.textContent = 'ヒント';
-    b.type = 'button';
-    b.addEventListener('click', hint);
-    el.appendChild(b);
-    txt.textContent = practice.streak ? 'まちがえずに ' + practice.streak + '問つづき' : cur.miss ? 'まちがい ' + cur.miss + '回' : '四つとも熟語になる字は？';
   } else {
-    // 点の決まりは、初めて遊ぶ日の、その場で
-    const rule = !session.first ? '' : cur.miss ? '（1回で150点へる）' : session.idx === 0 ? 'はやく答えるほど高い点' : '';
-    txt.textContent = cur.miss ? 'まちがい ' + cur.miss + '回' + rule : rule || '四つとも熟語になる字は？';
-    if (rule) txt.innerHTML = '<b class="big">' + txt.textContent + '</b>';
+    const now = WORTH[cur.open.length];
+    if (cur.open.length < 4) {
+      const b = document.createElement('button');
+      b.className = 'chip';
+      b.type = 'button';
+      b.innerHTML = 'もう1字<small>' + WORTH[cur.open.length + 1] + '点になる</small>';
+      b.setAttribute('aria-label', 'もう1字めくる。当てたときの点は' + WORTH[cur.open.length + 1] + '点になる');
+      b.addEventListener('click', openOne);
+      el.appendChild(b);
+    }
+    txt.innerHTML = (cur.why ? '<span class="why">' + cur.why + '</span>' : '') + '<b class="big">いま当てると<i>' + now + '</i>点</b>';
   }
   el.appendChild(txt);
-  $('tm').textContent = mode === 'daily' ? fmt(sessionTime()) : '';
-}
-function fmt(s) {
-  s = Math.floor(s);
-  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-}
-function sessionTime() {
-  return session.rows.reduce((a, r) => a + r.t, 0) + (cur && !cur.solved ? cur.t : 0);
+  $('tm').textContent = mode === 'daily' ? session.rows.reduce((a, r) => a + r.pts, 0) + '点' : mode === 'practice' && practice.streak > 1 ? practice.streak + '問つづき' : '';
 }
 function renderFocus() {
   const tiles = $('tiles').children;
@@ -574,19 +604,6 @@ function renderFocus() {
     tiles[i].classList.toggle('x', cur.crossed.has(i));
   }
 }
-function hint() {
-  if (mode !== 'practice' || !cur || cur.solved) return;
-  sfx('tap');
-  const left = SLOTS.filter((k) => !cur.hints.some((h) => h.k === k));
-  if (!left.length) return;
-  const k = left[Math.floor(Math.random() * left.length)];
-  const w = k === 'top' || k === 'left' ? cur.p[k][0] + '？' : '？' + cur.p[k][0];
-  cur.hints.push({ k, w, y: cur.p[k][1] });
-  corner(k, w, cur.p[k][1]);
-  renderInfo();
-  say('ヒント。' + w + ' は「' + cur.p[k][1] + '」');
-  focusEl($('info').querySelector('button'));
-}
 function pickTile(i) {
   if (state !== 'play' || cur.solved || cur.crossed.has(i)) return;
   if (mode === 'lesson') stopGuide();
@@ -594,16 +611,16 @@ function pickTile(i) {
   const tile = $('tiles').children[i];
   if (ch === cur.p.c) {
     cur.solved = true;
+    cur.won = cur.open.length;
     sfx('ok');
     say('正解。「' + ch + '」です。');
     crossCells.c.classList.remove('try');
     crossCells.c.firstChild.textContent = ch;
     crossCells.c.classList.add('ink');
     flyIn(tile);
-    let pts = 0;
     if (mode === 'daily') {
-      pts = Math.max(100, 1000 - Math.floor(cur.t) * 10 - 150 * cur.miss);
-      session.rows.push({ c: cur.p.c, miss: cur.miss, t: cur.t, pts });
+      const pts = WORTH[cur.open.length];
+      session.rows.push({ c: cur.p.c, miss: cur.miss, open: cur.open.length, pts });
     } else if (mode === 'practice') {
       if (cur.miss === 0) practice.streak++;
       else practice.streak = 0;
@@ -638,6 +655,12 @@ function pickTile(i) {
       guideTimer = setTimeout(guideStep, 1600);
     }
     if (mode === 'practice') practice.streak = 0;
+    if (mode !== 'lesson') {
+      if (cur.open.length >= 4) return giveUp(ch);
+      cur.why = whyNot(ch);
+      const more = turn(2); // はずすと2字めくれる（自分でめくるより、1点高くつく）
+      say(cur.why + '。' + more.map((k) => SLOT_JA[k] + '、' + pair('□', k)).join('。') + '。いま当てると' + WORTH[cur.open.length] + '点');
+    }
     renderInfo();
     // move keyboard focus to the next open tile
     for (let n = 1; n <= 6; n++) {
@@ -650,6 +673,22 @@ function pickTile(i) {
   }
   renderFocus();
 }
+/** 四つとも見えていて、まちがえた: この問題は0点。正しい字が入る。 */
+function giveUp(ch) {
+  const bad = SLOTS.find((k) => !fitsAt(ch, k));
+  cur.solved = true;
+  cur.lost = '「' + pair(ch, bad) + '」は辞書にない';
+  if (mode === 'daily') session.rows.push({ c: cur.p.c, miss: cur.miss, open: 4, pts: 0 });
+  else practice.solved++;
+  clearTimeout(ctimer);
+  ctimer = setTimeout(() => {
+    crossCells.c.classList.remove('try');
+    crossCells.c.firstChild.textContent = cur.p.c;
+    crossCells.c.classList.add('ink');
+    ctimer = setTimeout(showReveal, 500);
+  }, 700);
+  renderFocus();
+}
 function showReveal() {
   if (state !== 'play') return;
   $('tiles').hidden = true;
@@ -657,6 +696,8 @@ function showReveal() {
   const r = $('reveal');
   r.hidden = false;
   r.innerHTML = '';
+  // まだめくっていなかった字も、ここで見える
+  turn(4);
   // 四つの熟語は、十字のあいている角へ
   SLOTS.forEach((k) => corner(k, compound(cur.p, k), cur.p[k][1]));
   $('cross').classList.add('solved');
@@ -668,11 +709,13 @@ function showReveal() {
   b.addEventListener('click', nextPuzzle);
   r.appendChild(b);
   if (mode === 'lesson') readBack(0);
-  if (mode === 'daily' && session.first) {
+  if (mode !== 'lesson') {
     const got = document.createElement('div');
     got.className = 'txt';
-    got.innerHTML = '<b class="big">＋' + session.rows[session.rows.length - 1].pts + '点</b>';
+    const n = cur.lost ? 0 : WORTH[cur.won];
+    got.innerHTML = (cur.lost ? '<span class="why">' + cur.lost + '</span>' : '') + '<b class="big">' + (cur.lost ? '0点' : cur.won + '字見ただけで、' + n + '点').replace('4字見ただけで', '4字見て') + '</b>';
     $('info').appendChild(got);
+    if (mode === 'daily') $('tm').textContent = session.rows.reduce((a, x) => a + x.pts, 0) + '点';
   }
   canNext = true;
   say(SLOTS.map((k) => compound(cur.p, k) + '、' + cur.p[k][1]).join('。') + '。');
@@ -694,20 +737,20 @@ function nextPuzzle() {
 }
 function finishDaily() {
   const score = session.rows.reduce((a, r) => a + r.pts, 0);
-  const marks = session.rows.map((r) => (r.miss ? '△' : '◯')).join('');
+  const marks = session.rows.map((r) => r.pts).join('・');
   const rec = {
     date: session.ymd,
     m: session.m,
     day: session.day,
     score,
     marks,
-    rows: session.rows.map((r) => ({ c: r.c, miss: r.miss, t: Math.floor(r.t), pts: r.pts })),
+    rows: session.rows.map((r) => ({ c: r.c, miss: r.miss, open: r.open, pts: r.pts })),
   };
-  lsSet(SLUG + ':daily', JSON.stringify(rec));
+  lsSet(SLUG + ':daily20', JSON.stringify(rec));
   markDailyDone(session.ymd);
   if (score > best) {
     best = score;
-    lsSet(SLUG + ':best', String(best));
+    lsSet(SLUG + ':best20', String(best));
   }
   publishRecord();
   sfx('fin');
@@ -721,19 +764,19 @@ function showResult(d, again) {
   $('rLead').textContent = d.m + '月' + d.day + '日の5問' + (again ? '（今日は済み）' : '');
   if (again) markDailyDone(d.date);
   const streak = currentStreak();
-  $('rScore').innerHTML = d.score + '<small>点</small>';
+  $('rScore').innerHTML = d.score + '<small>/20点</small>';
   const at = ['top', 'left', 'c', 'right', 'bottom'];
   $('rList').innerHTML = d.rows
     .map((r, i) => {
       const p = P.find((q) => q.c === r.c);
-      return '<div class="slot ' + at[i] + (r.miss ? ' slip' : '') + '"><div class="piece"><b' + (p ? ' style="font-family:' + ji(p) + ',var(--min)"' : '') + '>' + r.c + '</b><span>' + r.pts + '点</span></div><i>' + r.t + '秒' + (r.miss ? '<br>まちがい' + r.miss : '') + '</i></div>';
+      return '<div class="slot ' + at[i] + (r.miss ? ' slip' : '') + '"><div class="piece"><b' + (p ? ' style="font-family:' + ji(p) + ',var(--min)"' : '') + '>' + r.c + '</b><span>' + r.pts + '点</span></div></div>';
     })
     .join('');
-  const okN = d.rows.filter((x) => !x.miss).length;
-  $('rNote').innerHTML = (okN === d.rows.length ? '5問とも、まちがえずに入りました。' : '5問のうち' + okN + '問は、まちがえずに入りました。') + '<br>' + (streak >= 2 ? streak + '日続けています。' : '今日が1日目。あしたも来ると2日続きます。');
+  const few = d.rows.filter((x) => x.pts >= 3).length;
+  $('rNote').innerHTML = (few ? few + '問は、2字見るまでに当てました。' : '2字見るまでに当てると、3点からです。') + '<br>' + (streak >= 2 ? streak + '日続けています。' : '今日が1日目。あしたも来ると2日続きます。');
   say(d.m + '月' + d.day + '日の五問、結果。' + d.score + '点。' + d.rows.map((r, i) => i + 1 + '問目、' + r.c + '、' + r.pts + '点' + (r.miss ? '、まちがい' + r.miss + '回' : '')).join('。') + '。');
   focusEl($('rLead'));
-  const body = 'まんなかの字 ' + d.m + '/' + d.day + ' ' + d.marks + ' ' + d.score + '点' + (streak >= 2 ? '\n' + streakNote(streak) : '');
+  const body = 'まんなかの字 ' + d.m + '/' + d.day + ' ' + d.score + '/20点（' + d.marks + '）' + (streak >= 2 ? '\n' + streakNote(streak) : '');
   postResult(body, d);
   copyText = body + (pageUrl() ? '\n' + pageUrl() : '');
   $('copyMsg').textContent = '';
@@ -784,7 +827,7 @@ howBox.addEventListener('keydown', (e) => {
 });
 // はじめての人には、紙を読ませずに、数えない1問から。終わったら、選んだほうへ進む
 function begin(go, name) {
-  const seen = best > 0 || bestStreak > 0 || loadDays().length > 0 || lsGet(SLUG + ':daily') !== null || lsGet(SLUG + ':rules') === '1';
+  const seen = best > 0 || bestStreak > 0 || loadDays().length > 0 || lsGet(SLUG + ':daily') !== null || lsGet(SLUG + ':daily20') !== null || lsGet(SLUG + ':rules') === '1';
   if (seen) return go();
   startLesson(go, name);
 }
@@ -882,7 +925,7 @@ window.addEventListener('keydown', (e) => {
       focusIdx = +k - 1;
       pickTile(focusIdx);
     } else if (k === 'h' || k === 'H') {
-      hint();
+      openOne();
     } else if (k === 'Enter' || k === ' ') {
       kb = true;
       pickTile(focusIdx);
@@ -908,19 +951,6 @@ window.addEventListener('keydown', (e) => {
     else if (k === 'c' || k === 'C') copyResult();
   }
 });
-
-// ---------- loop (timer only) ----------
-let last = performance.now();
-function loop(now) {
-  const dt = Math.min((now - last) / 1000, 0.25);
-  last = now;
-  if (state === 'play' && cur && !cur.solved) {
-    cur.t += dt;
-    if (mode === 'daily') $('tm').textContent = fmt(sessionTime());
-  }
-  requestAnimationFrame(loop);
-}
-requestAnimationFrame(loop);
 
 setMuteLabel();
 paper();
