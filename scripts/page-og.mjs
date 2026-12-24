@@ -292,6 +292,18 @@ for (const path of paths) {
     const shot = await wide.screenshot();
     await wide.close();
     html = mapCard({ title: 'マニアック図鑑 ミクロ' }, `data:image/png;base64,${shot.toString('base64')}`, '下へ送ると、小さくなります。足もとは、髪の毛1本');
+  } else if (path === '/kodomo/') {
+    // A finished page of the diary, on its yellow desk.
+    const wide = await browser.newPage({ viewport: { width: 640, height: 1400 }, colorScheme: 'light' });
+    await wide.goto(`${site}/healthz`);
+    const said = { takoage: 'そらに ひつじを かいた。めえと ないた。', 'poi-ichimai': 'きんぎょを 10ぴき すくった。くろい でめきんも いた。', 'oyasumi-danchi': 'あくび 3かいで、みんな ねた。さいごは おじいさん。' };
+    const p = Object.entries(said).map(([g, s]) => ({ g, s, i: jpg(`kodomo/${g}.jpg`) }));
+    await wide.evaluate((book) => sessionStorage.setItem('aga-enikki', book), JSON.stringify({ '2026-12-25': { p, h: 1 } }));
+    await wide.goto(`${site}/kodomo/?at=2026-12-25T09:00`);
+    await wide.waitForTimeout(1800);
+    const shot = await wide.locator('[data-ki-sheet]').screenshot();
+    await wide.close();
+    html = pageCard({ title: 'こどもの えにっき', say: '遊んだことが、その日の絵日記になります。' }, `data:image/png;base64,${shot.toString('base64')}`).replace('width:390px;border-radius:34px;border:10px solid #0f1014', 'width:470px;border-radius:12px').replace(words('こどもの えにっき'), 'こどもの<br>えにっき');
   } else if (path.startsWith('/tools/') && signs.has(path.split('/')[2])) {
     html = signCard({ title: d.title, lines: LINES[path.split('/')[2]], full: path === '/tools/nenga/' }, signs.get(path.split('/')[2]));
   } else {

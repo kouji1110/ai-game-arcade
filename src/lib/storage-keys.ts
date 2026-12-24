@@ -9,6 +9,8 @@ export const FILM_KEY = 'aga-film';
 export const SOLVED_KEY = 'aga-solved';
 export const YOU_HIDE_KEY = 'aga-you-hide';
 export const NIKKI_KEY = 'aga-nikki';
+/** The picture diary of /kodomo/: a sentence and a small picture for each game a child played that day. */
+export const ENIKKI_KEY = 'aga-enikki';
 /** sessionStorage: a plan of 「いま、何分ありますか」 under way. */
 export const PLAN_KEY = 'aga-nanpun';
 export const HEAVY_KEY = 'aga-heavy';

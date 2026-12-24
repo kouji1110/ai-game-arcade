@@ -1,3 +1,4 @@
+import { said } from './diary.js';
 import { AMBER, COLLAR, CREAM, DOT, NAVY, NIGHT, awake, backdrop, canvasOf, dial, floor, grain, knot, pane, puff, quilt, stitch, windowOf, wire } from './draw.js';
 import { DT, HOUR, NIGHTS, PEOPLE, YAWN, asleep, clockOf, dayOf, first, minuteOf, nightOf, open, press, roomNo, step, threads } from './logic.js';
 import { hush, sfx, sound } from './sound.js';
@@ -523,6 +524,7 @@ function finish() {
   $('say').textContent = '';
   if (KIDS) {
     ended = { won: true };
+    toDiary(said(g), kidsPicture);
     $('end').innerHTML = `<button class="btn main" data-do="again">${REDO}もういちど</button>`;
   } else {
     const r = (save.nights[no] ??= night(no));
@@ -614,6 +616,41 @@ function photo() {
   const [y] = ended.th;
   put(!y ? '見ていただけ' : ended.n === 1 ? `${y.at} ${y.room}号室から` : `いちばん長い糸 ${Math.max(...ended.th.map((q) => q.n))}人`, 668, 27);
   return q.toDataURL('image/jpeg', 0.88);
+}
+/** みんなの あくびと、首まで掛けた ふとん。 */
+function kidsPicture(c, w, h) {
+  const keepL = L;
+  const { cols, rows } = g;
+  const ch = (h * 1.28 - 150) / rows;
+  const cw = Math.min(ch * 1.5, (w - 150) / cols);
+  L = { vw: w, vh: h, px: 1, cols, rows, cw, ch, bx: (w - cw * cols) / 2, by: 124, gap: 0 };
+  try {
+    c.drawImage(floor(w, h, 1), 0, 0);
+    c.drawImage(backdrop(L), 0, 0);
+    dial(c, w / 2, 58, 40, g.t, null);
+    const night = { ...g, rooms: g.rooms.map((q) => ({ ...q, state: 'yawn', t0: g.t - 0.6 })) };
+    for (let i = 0; i < g.rooms.length; i++) pane(c, night, L, i, 1, { yawn: 0.6, off: 1 });
+    c.drawImage(quilt(w, h, 1), 0, L.by + ch * 2.62, w, h);
+  } finally {
+    L = keepL;
+  }
+}
+/** こどもの えにっき（/kodomo/）へ: この1回の絵と、1文。 */
+function toDiary(kids, paint) {
+  if (parent === window) return;
+  let image;
+  try {
+    const q = canvasOf(960, 720);
+    paint(q.getContext('2d'), 960, 720);
+    image = q.toDataURL('image/jpeg', 0.88);
+  } catch {
+    /* 絵が作れなくても、文は送る */
+  }
+  try {
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: kids, kids, image }, location.origin);
+  } catch {
+    /* サイトの外 */
+  }
 }
 function send() {
   if (parent === window) return;

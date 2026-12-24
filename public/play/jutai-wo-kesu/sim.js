@@ -26,7 +26,7 @@ export function rng(seed) {
   return () => (s = (s * 48271) % 2147483647) / 2147483647;
 }
 
-/** Seconds between two entries of run.stopLog. */
+/** Seconds between two entries of run.stillLog. */
 export const LOG = 0.5;
 
 /** What a driver wants to do now, m/s². `top` is the speed limit of the road. */
@@ -126,7 +126,7 @@ export function step(run, pedal) {
     }
   }
   merge(run);
-  if (run.stopLog && run.t >= run.stopLog.length * LOG) run.stopLog.push(run.stops);
+  if (run.stillLog && run.t >= run.stillLog.length * LOG) run.stillLog.push(standing(run));
   return run;
 }
 
@@ -192,6 +192,9 @@ export function coach(run, was) {
   const short = mean + (gapOf(run) - 50) * 0.12 - me.v;
   return was ? short > -1.2 : short > 1.2;
 }
+
+/** The cars behind the yellow one that stand at this moment. */
+export const standing = (run) => run.cars.reduce((n, c, i) => n + (i > run.me && c.v < STAND ? 1 : 0), 0);
 
 export const done = (run) => run.cars.every((c) => c.at);
 

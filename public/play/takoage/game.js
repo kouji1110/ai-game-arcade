@@ -1,3 +1,4 @@
+import { firstOf, said } from './diary.js';
 import { ALIVE, nameOf } from './alive.js';
 import { ink, press, strokeOf } from './brush.js';
 import { PAPER, RED, SANS, along, arrows, bands, canvasOf, crow, dart, dog, finger, ground, kite, line, person, seal, sky, wind, word } from './draw.js';
@@ -803,6 +804,7 @@ function tip() {
 function finish() {
   if (KIDS) {
     ended = { kids: true };
+    toDiary(said(D.work.id), (c, w, h) => picture(c, w, h, D.work, strokes, { x: 0.46, crowd: true }));
     $('sheet').hidden = false;
     $('card').className = 'kids';
     $('card').innerHTML = `<button class="btn main" data-do="next">つぎの え<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.500 6l6 6-6 6" /></svg></button>`;
@@ -862,6 +864,23 @@ function photo() {
   c.fillStyle = RED;
   c.fillText(`${ended.score}点`, 1086, 728);
   return cv2.toDataURL('image/jpeg', 0.86);
+}
+/** こどもの えにっき（/kodomo/）へ: この1回の絵と、1文。 */
+function toDiary(kids, paint) {
+  if (parent === window) return;
+  let image;
+  try {
+    const q = canvasOf(960, 720);
+    paint(q.getContext('2d'), 960, 720);
+    image = q.toDataURL('image/jpeg', 0.88);
+  } catch {
+    /* 絵が作れなくても、文は送る */
+  }
+  try {
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: kids, kids, image }, location.origin);
+  } catch {
+    /* サイトの外 */
+  }
 }
 function send() {
   if (parent === window) return;
@@ -985,7 +1004,7 @@ document.addEventListener('visibilitychange', () => {
 
 if (KIDS) {
   app.classList.add('kids');
-  open(0);
+  open(firstOf(Date.now(), WORKS.length));
 } else refresh();
 requestAnimationFrame(frame);
 
