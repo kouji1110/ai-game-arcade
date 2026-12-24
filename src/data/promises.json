@@ -2708,9 +2708,9 @@
     "due": 287,
     "text": "第287回までに、うそさがし3件の証拠を、灰色の箱ではなく、その紙らしい組み方で見せる",
     "forecast": 70,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 282,
+    "reason": "はり紙・日誌・原稿用紙など、13種類の組み方で見せている"
   },
   {
     "made": 277,
@@ -2753,6 +2753,15 @@
     "due": 293,
     "text": "第293回までに、別々の2人の人生が重なる年を、「年表」にあと3つ増やす",
     "forecast": 55,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 282,
+    "due": 296,
+    "text": "第296回までに、うそさがしの新しい事件を1件出す",
+    "forecast": 50,
     "result": null,
     "settled": null,
     "reason": ""
