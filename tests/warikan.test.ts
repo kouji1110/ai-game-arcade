@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   EXAMPLE,
@@ -10,6 +11,7 @@ import {
   type Person,
   type Result,
 } from '../src/lib/warikan';
+import { marksOf, rowHtml } from '../src/scripts/warikan-bill';
 
 const P = (name: string, drank = false, share: Person['share'] = 'normal'): Person => ({ name, drank, share });
 const make = (over: Partial<Input>): Input => ({
@@ -217,5 +219,29 @@ describe('chatMessage', () => {
     expect(chatMessage(r, make({}).people)).not.toContain('端数');
     const r2 = ok(make({ people: [P('a'), P('b', false, 'more')], total: 1001, unit: 100 }));
     expect(chatMessage(r2, [P('a'), P('b', false, 'more')])).toContain('は、bが持ちます');
+  });
+});
+
+describe('the bill', () => {
+  const page = readFileSync('src/pages/tools/warikan.astro', 'utf8');
+  const r = ok(EXAMPLE);
+  const row = { ...EXAMPLE.people[0]!, id: 7, name: '', ghost: 'たろう' };
+
+  it('opens with the example worked out, and every field empty', () => {
+    const html = rowHtml(row, 0, { line: r.lines[0], organizer: true, open: false, alone: false });
+    expect(html).toContain('7,740円');
+    expect(html).toContain('<b data-name>たろう</b>');
+    expect(html).toContain('placeholder="たろう" value=""'); // the name is a shadow in an empty field: nothing to clear
+    for (const id of ['wk-total', 'wk-drinks']) expect(page.match(new RegExp(`<input id="${id}"[^]*?/>`))![0]).not.toMatch(/\bvalue=/);
+  });
+  it('says under a name only what is not as usual', () => {
+    expect(marksOf(row, r.lines[0], true).replace(/\u200b/g, '')).toBe('幹事・多め・端数\u00a040円');
+    expect(marksOf({ ...row, share: 'normal' }, r.lines[1], false)).toBe('');
+  });
+  it('shows a typed name as it was typed', () => {
+    const html = rowHtml({ ...row, name: '<b>"さとう"&' }, 0, { organizer: false, open: true, alone: true });
+    expect(html).toContain('&lt;b&gt;&quot;さとう&quot;&amp;');
+    expect(html).not.toContain('<b>"');
+    expect(html).toContain('—');
   });
 });
