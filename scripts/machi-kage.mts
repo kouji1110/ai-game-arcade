@@ -10,7 +10,7 @@
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { STOPS, placesAt } from '../src/lib/bus/route';
-import { placeId } from '../src/lib/machi';
+import { DISTRICTS, placeId } from '../src/lib/machi';
 import { housesOf } from '../src/lib/machi-art';
 import { HIGH } from '../src/lib/bus/street';
 import { KAGE_PART as PART } from '../src/lib/machi-been';
@@ -32,15 +32,19 @@ const page = await browser.newPage({ viewport: { width: HALF * 2 * K, height: (U
 
 interface Shadow { id: string; l: number; r: number; d: string; w: string }
 const out: Shadow[] = [];
-for (let stop = STOPS.length - 1; stop >= 0; stop--) {
-  const art = housesOf(STOPS[stop].district);
+// The way of the bus backwards; the islets, where it does not come, after the lighthouse.
+const groups = STOPS.map(({ district }, i) => ({ district, places: placesAt(i) })).reverse();
+const coast = groups.findIndex((g) => g.district === 'umi') + 1;
+groups.splice(coast, 0, ...DISTRICTS.filter((d) => d.sea).map((d) => ({ district: d.id, places: d.places })));
+for (const { district, places } of groups) {
+  const art = housesOf(district);
   const seen = new Set<string>();
-  for (const at of placesAt(stop)) {
+  for (const at of places) {
     // One house may hold two works (the bath): it stands once, and either lights it.
     const [refs, one] = [...art].find(([key]) => key.split(' ').includes(at.ref)) ?? [];
     if (!refs || !one || seen.has(refs)) continue;
     seen.add(refs);
-    const both = placesAt(stop).filter((q) => refs.split(' ').includes(q.ref));
+    const both = places.filter((q) => refs.split(' ').includes(q.ref));
     const p = { ref: at.ref, y: at.y, x: both.reduce((sum, q) => sum + q.x, 0) / both.length };
     const up = Math.min(UP, HIGH[p.ref] ?? UP);
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${HALF * 2 * K}" height="${(UP + DOWN) * K}" viewBox="${p.x - HALF} ${p.y - UP} ${HALF * 2} ${UP + DOWN}"><clipPath id="c"><rect x="${p.x - HALF}" y="${p.y - up}" width="${HALF * 2}" height="${up + DOWN}"/></clipPath><g clip-path="url(#c)">${one.base}</g></svg>`;

@@ -129,7 +129,7 @@ const firstLight = `(function (root) {
           </section>
         )
       }
-      <p class="machi-foot">夜になると、窓に明かりがつきます（日本時間）。入った家の名前は、黄色になります。このブラウザの中だけの記録です。</p>
+      <p class="machi-foot">夜になると、窓に明かりがつきます（日本時間）。入った家の名前は、黄色になります。このブラウザの中だけの記録です。毎晩22時から30分は、町の消灯。入った家だけが光って、星座になります。</p>
     </div>
     <script type="application/json" data-machi-names set:html={JSON.stringify(names).replace(/</g, '\\u003c')} />
     <script type="application/json" data-machi-spots set:html={JSON.stringify(spots).replace(/</g, '\\u003c')} />
@@ -148,4 +148,5 @@ const firstLight = `(function (root) {
   @import '../../styles/machi-hud.css';
   @import '../../styles/machi-light.css';
   @import '../../styles/machi-bus.css';
+  @import '../../styles/machi-shoto.css';
 </style>

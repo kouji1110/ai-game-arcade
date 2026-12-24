@@ -115,9 +115,13 @@ const SWING: Readonly<Record<string, number>> = { yama: 13, jinja: -12, gakkou: 
 /** Districts whose lower houses have a lane of their own in front. */
 const LANES: Record<Shape, readonly string[]> = { wide: ['yama', 'jinja', 'gakkou', 'ie', 'saka', 'danchi', 'akichi', 'asaichi', 'shotengai', 'sento', 'eki'], tall: ['yama', 'gakkou', 'saka', 'danchi', 'asaichi', 'shotengai', 'sento', 'eki'] };
 
+/** Where the last district on land ends. */
+const landEnd = (shape: Shape): number => origins(shape).at.kojima[1];
+
 /** The road from the top of the map to the bottom, near `x`: a little to one side past the lower houses. */
 function roadDown(shape: Shape, x: number): Pt[] {
-  const { h } = origins(shape);
+  // As far as the coast; there is no road at sea.
+  const h = landEnd(shape);
   return smooth(Array.from({ length: Math.round((h * 4) / TH) + 1 }, (_, i): Pt => {
     const tile = Math.floor(i / 4);
     const still = i % 4 !== 3 || tile === 0 || i > (h * 4) / TH - 6;
@@ -170,6 +174,9 @@ export function drawGround(shape: Shape): { svg: string; w: number; h: number } 
   const shores = shape === 'wide' ? [[ux, uy, TW * 2]] as const : [[0, uy, 0], [0, uy + TH, TW]] as const;
   for (const [x, y, wide] of shores) out.push(wide ? area([[x - 80, y + 352], [x + wide * 0.25, y + 330], [x + wide * 0.55, y + 352], [x + wide * 0.8, y + 326], [x + wide + 80, y + 350], [x + wide + 80, y + 700], [x - 80, y + 700]], SAND) : area([[x + 268, y + 350], [x + 460, y + 330], [x + 780, y + 346], [x + 780, y + 530], [x + 520, y + 542], [x + 300, y + 520]], SAND));
   out.push(`<rect class="yuki" width="${w}" height="${h}" fill="#ffffff" opacity=".42"/>`);
+  // Beyond the shore there is only water.
+  const coast = landEnd(shape);
+  out.push(`<rect y="${coast}" width="${w}" height="${h - coast}" fill="${SEA}"/>`);
 
   // The hill ends at 坂の下: a stone wall, over which the stream comes down. On a phone it runs along the top instead.
   const foot = row('saka');
@@ -201,15 +208,16 @@ export function drawGround(shape: Shape): { svg: string; w: number; h: number } 
   // Roads. First all lines, then the crossings, then the bridges.
   const across: Pt[][] = [];
   const columns = shape === 'wide' ? [242, 242 + TW] : [242];
-  for (const y of new Set(halves.map((p) => p.y))) {
-    const cells = halves.filter((p) => p.y === y).toSorted((a, b) => a.x - b.x);
+  const onLand = halves.filter((p) => p.y < coast);
+  for (const y of new Set(onLand.map((p) => p.y))) {
+    const cells = onLand.filter((p) => p.y === y).toSorted((a, b) => a.x - b.x);
     across.push(smooth(cells.flatMap((p): Pt[] => {
       const s = SWING[p.id] ?? 0;
       return [[p.x + (p.x ? 0 : -40), y + 270], [p.x + 130, y + 270 + s * 0.8], [p.x + 242, y + 270 + s], [p.x + 420, y + 270 + s * 0.4], [p.x + 600, y + 270 - s * 0.3]];
     }).concat([[w + 40, y + 270]])));
   }
   // The way down ends at the last road before the sea.
-  const last = halves.at(-1)!.y + 270;
+  const last = onLand.at(-1)!.y + 270;
   const down = columns.map((x) => roadDown(shape, x).filter(([, y]) => y <= last));
   const lanes = LANES[shape].map((id): Pt[] => {
     const [x, y] = at[id];

@@ -24,6 +24,7 @@ const own = homes.find((h) => (Astro.props.current ? h.ref === Astro.props.curre
     <p class="town-say">
       {own ? <><b>{own.at.district.name}の「{own.at.spot}」に、</b><b>明かりがつきました。</b></> : <><b>作品を開くと、</b><b>その家に明かりがつきます。</b></>}
       <span data-town-alone hidden>いまは、AIの小屋だけ</span>
+      <span data-town-shoto hidden></span>
       <span data-town-count hidden>開いた家 <b class="num" data-town-been></b> / {homes.length}</span>
     </p>
     <p class="town-go">

@@ -6,8 +6,10 @@
  * The map itself asks for the buildings only (`bare`): there the land is one picture for the
  * whole town (machi-ground.ts), and trees that would stand in its stream are marked.
  */
+import { DISTRICTS } from './machi';
 import { drawAsaichi } from './machi-asaichi';
 import { drawSaka } from './machi-saka';
+import { drawKojima } from './machi-kojima';
 import { drawSousha } from './machi-sousha';
 import { drawYuen } from './machi-yuen';
 import {
@@ -376,6 +378,7 @@ const DRAW: Record<string, () => void> = {
   asaichi: drawAsaichi,
   sousha: drawSousha,
   yuen: drawYuen,
+  kojima: drawKojima,
   danchi() {
     ground(PAVE);
     land(rect(0, 56, 226, 152, '#cfe0b4') + rect(258, 56, 462, 152, '#cfe0b4'));
@@ -870,7 +873,7 @@ const DRAW: Record<string, () => void> = {
 };
 
 /** How far a picture goes on past each side, for /machi/dekiru-made/ where it has a row to itself. */
-export const BLEED: Readonly<Record<string, number>> = { saka: 720, asaichi: 720, yokocho: 720, sousha: 720, yuen: 720, umi: 720 };
+export const BLEED: Readonly<Record<string, number>> = { saka: 720, asaichi: 720, yokocho: 720, sousha: 720, yuen: 720, umi: 720, kojima: 720 };
 
 export function drawDistrict(id: string, alone = true): Art {
   const draw = DRAW[id];
@@ -898,7 +901,7 @@ export function housesOf(id: string): Map<string, Art> {
   return new Map([...cut(base)].map(([ref, art]) => [ref, { base: art, lights: glow.get(ref) ?? '' }]));
 }
 
-const ON_WATER = new Set(['uso:bucho', 'art:mumeito-sokuryozu', 'game:ichiman-nen', 'game:ki-no-tonari', 'art:oki-no-asa', 'story:yomu-tabi-ni-ichigyou']);
+const ON_WATER = new Set(['uso:bucho', 'art:mumeito-sokuryozu', 'game:ichiman-nen', 'game:ki-no-tonari', 'art:oki-no-asa', 'story:yomu-tabi-ni-ichigyou', ...DISTRICTS.filter((d) => d.sea).flatMap((d) => d.places.map((p) => p.ref))]);
 /** Empty plots, one for each place on land: four stakes and a rope. For /machi/dekiru-made/. */
 export const lotsOf = (places: readonly { ref: string; x: number; y: number }[]): string =>
   places

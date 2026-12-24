@@ -10,7 +10,7 @@ import { joinBase } from '../lib/paths';
 const base = import.meta.env.BASE_URL;
 const kinds = ['遊ぶ', '読む', '見る', '使う'] as const;
 /** The land of each district, as on the map. */
-const LAND: Readonly<Record<string, string>> = { touge: 'hill', yama: 'hill', jinja: 'hill', danchi: 'town', asaichi: 'town', shotengai: 'town', sento: 'town', eki: 'town', umi: 'sea' };
+const LAND: Readonly<Record<string, string>> = { touge: 'hill', yama: 'hill', jinja: 'hill', danchi: 'town', asaichi: 'town', shotengai: 'town', sento: 'town', eki: 'town', umi: 'sea', kojima: 'sea' };
 const others = FIND.rooms.filter((r) => r.path !== 'machi/');
 ---
 
@@ -33,6 +33,7 @@ const others = FIND.rooms.filter((r) => r.path !== 'machi/');
     </div>
   </form>
   <div class="hud-lost" id="hud-lost" data-hud-panel="lost" role="group" aria-label="持っている落とし物" hidden></div>
+  <button type="button" class="hud-star" data-shoto-open hidden>星座を見る</button>
   <div class="hud-bar">
     <button type="button" data-hud-open="go" aria-expanded="false" aria-controls="hud-go">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.500s7-6.6 7-11.700a7 7 0 1 0-14 0c0 5.1 7 11.7 7 11.700Z" /><circle cx="12" cy="9.8" r="2.3" /></svg>行き先
@@ -48,5 +49,10 @@ const others = FIND.rooms.filter((r) => r.path !== 'machi/');
     <button type="button" class="hud-hand" data-hud-open="lost" aria-expanded="false" aria-controls="hud-lost" aria-label="持っている落とし物を見る" hidden></button>
   </div>
 </div>
+<dialog class="shoto" data-shoto aria-label="消灯のあいだの星座">
+  <canvas width="1200" height="900" role="img" aria-label="入った家をつないだ星座"></canvas>
+  <p data-shoto-say></p>
+  <div><button type="button" class="btn btn-hi" data-shoto-save>画像を保存</button><button type="button" class="btn btn-quiet" data-shoto-close>とじる</button></div>
+</dialog>
 <button type="button" class="peek" data-peek="kame" hidden><i aria-hidden="true"></i><svg viewBox="0 0 64 44" aria-hidden="true"><use class="kame-head" href="#kame-head" /><use href="#kame-shell" /></svg></button>
 <button type="button" class="peek" data-peek="bus" aria-label="3番バスを見に行く" hidden><i aria-hidden="true"></i><svg viewBox="0 0 80 84" aria-hidden="true"><use href="#bus-front" /></svg></button>

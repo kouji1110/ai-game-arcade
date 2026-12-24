@@ -27,7 +27,7 @@ export interface View {
 }
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 /** How deep each side goes, in the units of the map. */
-const DEEP: Readonly<Record<Side, number>> = { town: 5150, sea: 900 };
+const DEEP: Readonly<Record<Side, number>> = { town: 5150, sea: 1500 };
 const FLAT: Readonly<Record<Side, number>> = { town: 5400, sea: 2600 };
 /** No house is nearer than this: its foot stands just above the lower edge of the window. */
 const NEAR = 330;

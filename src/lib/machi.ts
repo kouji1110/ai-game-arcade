@@ -26,6 +26,8 @@ export interface District {
   name: string;
   /** Spans both columns of the wide map: a 1440 picture, shown as two halves on a phone. */
   wide?: boolean;
+  /** Out at sea: no road, and 3番バス does not come here. */
+  sea?: boolean;
   places: Place[];
 }
 
@@ -251,6 +253,16 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'art:kotatsu-no-mikan', spot: 'みかんの売店', x: TILE.w + 600, y: UP },
       { ref: 'art:oki-no-asa', spot: '灯台', x: TILE.w + 426, y: LOW - 8 },
       { ref: 'story:yomu-tabi-ni-ichigyou', spot: '鳥かごの岩', x: TILE.w + 632, y: LOW, label: '1行なくなる話' },
+    ],
+  },
+  {
+    // Off the shore: twelve islets, some still empty (`FREE` in machi-kojima.ts). The next works go here.
+    id: 'kojima', name: '沖の小島', wide: true, sea: true, places: [
+      { ref: 'page:lab/mikan/', spot: 'みかんの木の島', x: L, y: UP, label: 'いちばん大きいみかん', kind: '見る' },
+      { ref: 'page:tools/tegami/', spot: '流れついたびん', x: M, y: UP - 6, label: 'たてにかくす手紙', kind: '使う' },
+      { ref: 'page:lab/monty-hall/', spot: '3つのドア', x: TILE.w + M, y: UP + 2, label: '3つのドア', kind: '見る' },
+      { ref: 'page:tools/otoshidama/', spot: '貯金箱の家', x: M, y: LOW + 2, label: 'お年玉の新札', kind: '使う' },
+      { ref: 'page:tools/tsutsumi/', spot: '包まれた岩', x: TILE.w + M, y: LOW, label: 'その紙で包める？', kind: '使う' },
     ],
   },
 ];

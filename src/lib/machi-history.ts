@@ -64,6 +64,11 @@ const OPENED: Readonly<Record<string, string>> = {
   'page:tools/warikan/': 'もめない割り勘',
   'page:tools/aruku-nenga/': '歩いてとどく年賀状',
   'page:lab/ari/': 'アリを',
+  'page:lab/mikan/': 'いちばん大きいみかん',
+  'page:lab/monty-hall/': '新しいコーナー「実験室」',
+  'page:tools/tegami/': 'かくす手紙',
+  'page:tools/otoshidama/': 'お年玉、ぜんぶでいくら？',
+  'page:tools/tsutsumi/': 'この紙で、包める？',
   'page:lives/shitteiru/': 'あなただけが知っていること',
 };
 

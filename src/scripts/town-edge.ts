@@ -3,6 +3,7 @@
  * is known at once, so only the parts of the town that stand in this window are fetched.
  */
 import widths from '../data/machi-kage.json';
+import { isOut, isSoon } from '../lib/shoto';
 import { KAGE_PART, MACHI_KEY, parseBeen } from '../lib/machi-been';
 
 interface Shadow {
@@ -112,6 +113,11 @@ export function raise(town: HTMLElement, signal: AbortSignal): void {
   });
   size.observe(row);
   signal.addEventListener('abort', () => size.disconnect());
+
+  const night = town.querySelector<HTMLElement>('[data-town-shoto]')!;
+  const out = isOut(Date.now());
+  night.hidden = !out && !isSoon(Date.now());
+  night.textContent = out ? 'いま町は消灯中。地図に、あなたの星座' : '22時から30分、町の明かりが消えます';
 
   const count = lit.size;
   town.querySelector('[data-town-been]')!.textContent = String(count);

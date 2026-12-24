@@ -1,0 +1,140 @@
+/* 消灯 on 町の地図 (scripts/machi/shoto.ts): from 22:00 every house is dark but those one has been in. */
+.machi-shoto {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  /* The hills above the map keep their light: darkness begins a little way below them. */
+  background: linear-gradient(#070b2400, #070b2494 300px);
+  opacity: 0;
+  transition: opacity 5s;
+}
+
+.is-out .machi-shoto {
+  opacity: 1;
+}
+
+.machi-shoto svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.machi-shoto .is-tall {
+  display: none;
+}
+
+.shoto-line {
+  fill: none;
+  stroke: #fff3c4;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  opacity: 0.62;
+}
+
+/* The lamps of the houses one has not been in, and the street lamps, which are nobody's. */
+.machi-lights > g {
+  transition: opacity 0.5s;
+}
+
+.is-dark .machi-lights > g:not(.is-lit) {
+  opacity: 0;
+}
+
+.is-out .machi-lights {
+  z-index: 3;
+}
+
+.machi.is-out .machi-tile li:not(.is-been, .is-found) a:not(:hover, :focus-visible) .machi-name {
+  background: #1a2146;
+  color: #c9d0ec;
+}
+
+.hud-star {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  translate: -50%;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--hi);
+  color: var(--on-hi);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.hud:has([aria-expanded='true']) .hud-star {
+  visibility: hidden;
+}
+
+.shoto {
+  box-sizing: border-box;
+  width: min(760px, 100vw - 24px);
+  max-height: none;
+  padding: 14px;
+  border: 0;
+  border-radius: var(--r-lg);
+  background: #0f1014;
+  color: #ffffff;
+}
+
+.shoto::backdrop {
+  background: #05071acc;
+}
+
+.shoto canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-md);
+}
+
+.shoto [hidden] {
+  display: none;
+}
+
+.shoto p {
+  margin: 14px 6px;
+  line-height: 1.7;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.shoto div {
+  display: flex;
+  gap: 8px;
+}
+
+@media (max-width: 720px) {
+  .machi-shoto .is-wide {
+    display: none;
+  }
+
+  .machi-shoto .is-tall {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .machi-shoto,
+  .machi-lights > g {
+    transition: none;
+  }
+}
+
+/* The bar rests in this space at the end of the map. */
+.machi-after {
+  padding-top: 72px;
+}
+
+.pass-sign .pass-shoto,
+.is-out .pass-sign p:not(.pass-shoto) {
+  display: none;
+}
+
+.is-out .pass-sign .pass-shoto {
+  display: block;
+}

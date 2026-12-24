@@ -26,9 +26,10 @@ describe('3番バス', () => {
     expect(busAt((start + LEG - 0.001) * 1000).way).toBeCloseTo(1, 3);
   });
 
-  it('stops at every place of the map once', () => {
-    expect(STOPS.flatMap((_, i) => placesAt(i)).length).toBe(PLACES.length);
-    for (const p of PLACES) expect(stopOf(p.ref), p.ref).toBeGreaterThanOrEqual(0);
+  it('stops at every place of the map once, but for the islets out at sea', () => {
+    const onLand = PLACES.filter((p) => !p.district.sea);
+    expect(STOPS.flatMap((_, i) => placesAt(i)).length).toBe(onLand.length);
+    for (const p of onLand) expect(stopOf(p.ref), p.ref).toBeGreaterThanOrEqual(0);
   });
 
   it('says how long a lap takes, on the bus as on the page', () => {
@@ -38,7 +39,7 @@ describe('3番バス', () => {
     // 夜勤あけの人 wanted to get off at the stop after his own.
     const yakin = RIDERS.find((r) => r.id === 'yakin')!;
     expect(yakin.off).toContain(`${yakin.to - yakin.from - 1}個前`);
-    expect(mapSize('wide')).toEqual([1440, 548 * 12]);
+    expect(mapSize('wide')).toEqual([1440, 548 * 13]);
   });
 
   it('has riders with a body, short lines and a way to go', () => {
@@ -93,7 +94,7 @@ describe('3番バス', () => {
     const blocks = STOPS.map((_, i) => blockAt(i));
     for (const b of blocks) expect(b.base + b.lights + b.near).not.toMatch(/NaN|undefined|Infinity/);
     // Two places share one building at the bath house, and two are the river itself.
-    expect(blocks.reduce((n, b) => n + Object.keys(b.spots).length, 0)).toBeGreaterThanOrEqual(PLACES.length - 4);
+    expect(blocks.reduce((n, b) => n + Object.keys(b.spots).length, 0)).toBeGreaterThanOrEqual(PLACES.filter((p) => !p.district.sea).length - 4);
     const { stops, length } = measure(blocks);
     expect(stops.every((x, i) => i === 0 || x > stops[i - 1])).toBe(true);
     expect(length).toBeGreaterThan(stops.at(-1)!);

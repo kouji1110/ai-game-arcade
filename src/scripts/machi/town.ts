@@ -6,6 +6,7 @@ import { mapAt, mapSize } from '../../lib/bus/on-map';
 import { STOPS, busAt } from '../../lib/bus/route';
 import { MACHI_KEY, jstParts, parseBeen, timeOfDay, tortoiseAt, type Tortoise } from '../../lib/machi';
 import { openHud } from './hud';
+import { openShoto } from './shoto';
 
 export interface Spot { id: string; spot: string; title: string; near: string }
 
@@ -96,9 +97,11 @@ export function openTown(signal: AbortSignal): void {
   let been = new Set<string>();
   try { been = new Set(parseBeen(localStorage.getItem(MACHI_KEY))); } catch { /* storage unavailable */ }
   let n = 0;
+  const homes = new Map<string, string>();
   for (const li of root.querySelectorAll<HTMLElement>('[data-place]')) {
     if (!been.has(new URL(li.querySelector('a')!.href).pathname)) continue;
     li.classList.add('is-been');
+    homes.set(new URL(li.querySelector('a')!.href).pathname, li.dataset.place!);
     n++;
   }
   if (n) {
@@ -106,4 +109,7 @@ export function openTown(signal: AbortSignal): void {
     root.querySelector<HTMLElement>('[data-machi-been]')!.hidden = false;
     root.querySelector<HTMLElement>('[data-sign-new]')!.hidden = true;
   }
+
+  // 消灯: from 22:00, and only the houses one has been in stay lit, in the order one came
+  openShoto(root, { refs: [...been].flatMap((path) => homes.get(path) ?? []), titles: Object.fromEntries(Object.entries(spots).map(([ref, s]) => [ref, s.title])), now, fixed: Number.isFinite(fixed), calm, signal });
 }
