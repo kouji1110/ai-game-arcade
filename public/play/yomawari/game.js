@@ -1,7 +1,7 @@
 import { CREAM, NAVY, PAPER, RED, SANS, WOOD, at, baby, canvasOf, cut, dashes, dog, edge, grandpa, home as drawHome, modes, print, tanuki, thief, town, walkers, wave, word } from './draw.js';
 import { said } from './diary.js';
 import { firstNight } from './first.js';
-import { DT, FAR, H, LAMPS, NEAR, NIGHTS, NOISY, W, blame, clap, dateOf, hears, hourOf, nightOf, open, pauses, ringOf, step } from './logic.js';
+import { DT, FAR, H, LAMPS, NEAR, NIGHTS, NOISY, W, blame, clap, dateOf, hears, hourOf, nightOf, open, pauses, ringOf, step, marksOf } from './logic.js';
 import { hush, sfx, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -640,7 +640,7 @@ function help() {
   const seen = ['hi', 'aka', 'inu', 'mimi', 'doro', 'kaze', 'tanu', 'kane'].filter((k, i) => i < 2 || isOpen(i - 1));
   sheet(`<h2 id="cardTitle">遊び方</h2>
     <p class="note">タップで、ひょうし木を打つ。だまっているほど輪が広がり、輪の中の家ぜんぶにとどきます。おしたままにすると、輪がちぢみます。はなすと打ちます。</p>${notes(seen)}
-    <p class="note">つづけて当てるほど、点が高くなります。むだに3回打つと、しかられます。ちょうちんは5つ。朝5時まで回れば、次の夜へ。</p>
+    <p class="note">つづけて当てるほど、点が高くなります。むだに3回打つと、しかられます。ちょうちんは5つ。朝5時まで回れば、次の夜へ。点の目安は、計算で200晩ずつ回した、まん中の点です。</p>
     <button class="btn" data-do="ok">とじる</button>`, 'long');
 }
 function list() {
@@ -698,6 +698,15 @@ function finish() {
   result();
   send();
 }
+/** 点のものさし。今夜の点が、2つの目安のどのあたりか。 */
+function ruler(score) {
+  const { blind, careful } = marksOf(no);
+  const end = Math.min(careful * 1.6, Math.max(careful * 1.3, score)); // 字が重ならないように、右はここまで
+  const x = (n) => `${(Math.min(1, n / end) * 100).toFixed(1)}%`;
+  return `<div class="ruler" role="img" aria-label="目をつぶって同じ間で打つと${blind}点くらい。よく見て打つと${careful}点くらい。今夜は${score}点">
+    <div class="bar"><i style="left:${x(blind)}"></i><i style="left:${x(careful)}"></i><em style="left:${x(score)}">今夜</em></div>
+    <div class="ends" aria-hidden="true"><span>目をつぶって打つと<br /><b>${blind}点</b></span><span style="left:${x(careful)}">よく見て打つと<br /><b>${careful}点</b></span></div></div>`;
+}
 function result() {
   const { head, score, better, best, h, clean } = ended;
   const nextOk = isOpen(no + 1);
@@ -707,6 +716,7 @@ function result() {
     ${lamps.length ? `<div class="lost">${lamps.join('')}</div>` : ''}
     <h2 id="cardTitle">${head}</h2>
     <p class="pts"><b>${score}</b>点<span>${better ? 'いままででいちばん' : `いちばんは${best}点`}</span></p>
+    ${ruler(score)}
     <p class="why">${h?.top.pts ? `いちばんの1回は、${h.top.quiet.toFixed(1)}秒だまって +${h.top.pts}点` : '点になった1回は、なかった'}</p>
     <div class="row">${nextOk ? `<button class="btn ${w.won ? 'main' : ''}" data-do="next">${dateOf(no + 1)}へ</button>` : ''}<button class="btn ${w.won && nextOk ? '' : 'main'}" data-do="again">もう一度</button></div></div>`, 'result');
   // 今夜の音の地図（版画）。下に、打った時のならび

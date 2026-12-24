@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { firstNight, pair } from '../public/play/yomawari/first.js';
-import { DT, FAR, GROW, H, LAMPS, NEAR, NIGHTS, SLOTS, SOFT, W, blame, canReach, clap, dateOf, hears, hourOf, nightOf, onRoute, open as openNight, pauses, ringOf, step } from '../public/play/yomawari/logic.js';
+import { DT, FAR, GROW, H, LAMPS, NEAR, NIGHTS, SLOTS, SOFT, W, blame, canReach, clap, dateOf, hears, hourOf, marksOf, nightOf, onRoute, open as openNight, pauses, ringOf, rng, step } from '../public/play/yomawari/logic.js';
 
 type House = { i: number; x: number; y: number; kind: string; fire: null | { left: number; mimi: boolean; heard: boolean }; awake: number; lit: boolean };
 interface World {
@@ -43,8 +43,9 @@ function quiet(put: (w: World) => void) {
 }
 
 /** 輪の中を見て、火だけに届く大きさで打つ人。eyes: 赤ちゃんを見ているか、miss: 大きさの見まちがい、wind: 風で輪がずれるのを見ているか */
-function play(night: Night, seed: number, { eyes = true, miss = 0, wind = true } = {}) {
+function play(night: Night, seed: number, { eyes = true, miss = 0, wind = true, dice = false } = {}) {
   const w = open(night, seed);
+  const r = rng(seed + 5); // dice: 大きさの見まちがいを、scripts/yomawari-sim.mjs と同じさいころで
   let goal = 0;
   let cool = 0;
   let k = 0;
@@ -74,7 +75,7 @@ function play(night: Night, seed: number, { eyes = true, miss = 0, wind = true }
     w.reach = keep;
     const all = w.houses.filter((h) => h.fire).length + w.thief.filter((q) => !q.run).length;
     if (best.n && (best.n > 1 || best.n === all || best.left < 9)) {
-      goal = best.r + 4 + (((k++ * 37) % 11) / 5 - 1) * miss;
+      goal = best.r + 4 + (dice ? r() + r() - 1 : ((k++ * 37) % 11) / 5 - 1) * miss;
       w.hold = true;
     }
   }
@@ -512,4 +513,19 @@ describe('はじめての人の、さいしょの2けん', () => {
         expect(new Set([p.fire, p.baby, p.other]).size).toBe(3);
       }
   });
+});
+
+describe('点の目安', () => {
+  it('is what a careful player really gets, far above a steady beat with the eyes shut', () => {
+    const middle = (a: number[]) => a.sort((x, y) => x - y)[a.length >> 1]!;
+    NIGHTS.forEach((n, i) => {
+      const seeds = Array.from({ length: 40 }, (_, k) => k + 1);
+      const got = middle(seeds.map((s) => play(n as Night, s, { miss: 10, dice: true }).score));
+      const { blind, careful } = marksOf(i);
+      expect(got / careful, dateOf(i)).toBeGreaterThan(0.7);
+      expect(got / careful, dateOf(i)).toBeLessThan(1.3);
+      expect(blind, dateOf(i)).toBeLessThan(careful * 0.4);
+    });
+    expect(marksOf(20)).toEqual({ blind: 400, careful: 4000 });
+  }, 60000);
 });

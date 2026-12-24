@@ -90,6 +90,16 @@ export function nightOf(i) {
   const k = i - NIGHTS.length;
   return { len: 72, fires: Math.min(40, 22 + k), life: Math.max(9, 12 - k * 0.1), aka: Math.min(6, 3 + Math.floor(k / 4)), fresh: [], ...MIX[k % MIX.length] };
 }
+/*
+ * 点の目安。200晩ずつ回した、まん中の点（打つ人の書き方は scripts/yomawari-sim.mjs と同じ）。
+ * blind: 目をつぶって同じ間で打つ（0.8〜4秒のうち、いちばん点になる間）。careful: 見て打ち、輪の大きさを少しまちがえる（miss 10）。
+ * 年が明けたあとは、晩ごとの差（blind 150〜650、careful 3400〜4950）のまん中。NIGHTS や点を変えたら測りなおす。
+ */
+const MARKS = [[550, 2900], [450, 3400], [300, 2500], [350, 2600], [450, 4500], [500, 3900], [800, 8200]];
+export function marksOf(i) {
+  const [blind, careful] = MARKS[i] ?? [400, 4000];
+  return { blind, careful };
+}
 /** 0番は12月25日。 */
 export function dateOf(i) {
   if (i < 7) return `12月${25 + i}日`;

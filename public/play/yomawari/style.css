@@ -485,6 +485,67 @@ button:focus-visible {
   font-size: 13px;
   font-weight: 700;
 }
+/* 点のものさし。藍の線に、目安の2つのきざみと、今夜の朱い印 */
+.ruler {
+  margin: 4px 0 6px;
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 700;
+}
+.ruler .bar {
+  position: relative;
+  height: 4px;
+  margin-top: 22px;
+  background: #14204a;
+}
+.ruler i {
+  position: absolute;
+  top: -5px;
+  width: 4px;
+  height: 14px;
+  margin-left: -2px;
+  background: #14204a;
+}
+.ruler em {
+  position: absolute;
+  bottom: -5px;
+  width: 44px;
+  margin-left: -22px;
+  padding-bottom: 14px;
+  color: #c4310f;
+  text-align: center;
+  font-style: normal;
+  font-weight: 900;
+}
+.ruler em::after {
+  content: '';
+  position: absolute;
+  left: 15px;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #f4502a;
+}
+.ruler .ends {
+  position: relative;
+  height: 40px;
+  margin-top: 6px;
+}
+.ruler .ends span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+}
+.ruler .ends span + span {
+  translate: -50% 0;
+  text-align: center;
+}
+.ruler b {
+  font-size: 15px;
+  font-weight: 900;
+}
 #card .why {
   margin: 2px 0 0;
   font-size: 14px;

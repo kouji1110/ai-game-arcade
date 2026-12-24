@@ -109,6 +109,7 @@ function begin() {
   chunks = [];
   on = [];
   goal = null;
+  nudge = null;
   want = quake = closing = endU = freeze = 0;
   punch = null;
   ended = null;
@@ -223,7 +224,9 @@ const drain = () => {
 
 /* ---- 手 ---- */
 const ready = () => mode === 'play' && !g.over && $('sheet').hidden;
-let hand = null; // { id, x, y, px, py }
+let hand = null; // { id, x, y, px, py, moved }
+let dragged = false; // 1回でも、指をすべらせて紙を動かした
+let nudge = null; // 金魚を押しただけの人に、動かし方を絵で見せる { f, t }
 const unit = () => V.px / V.s;
 cv.addEventListener('pointerdown', (e) => {
   sfx.wake();
@@ -252,6 +255,10 @@ addEventListener('pointermove', (e) => {
     touch = false;
     aim(e.clientX * unit(), e.clientY * unit());
   } else if (hand?.id === e.pointerId) {
+    if (Math.hypot(e.clientX - hand.x, e.clientY - hand.y) > 12) {
+      hand.moved = dragged = true;
+      nudge = null;
+    }
     aim(hand.px + (e.clientX - hand.x) * unit() * 1.5, hand.py + (e.clientY - hand.y) * unit() * 1.5);
   }
 });
@@ -270,8 +277,27 @@ function rest() {
 }
 function release(e) {
   if (hand?.id !== e.pointerId) return;
+  const h = hand;
   hand = null;
-  if (e.type === 'pointerup' && ready()) want = 0.4;
+  if (e.type !== 'pointerup' || !ready()) return;
+  if (!KIDS && !h.moved && pressedOnly(e.clientX * unit(), e.clientY * unit())) return;
+  want = 0.4;
+}
+/**
+ * 指を動かさずに、はなした。紙に何ものっていないか、はなれた金魚を押しただけ（まだ1回も動かしていない人）なら、
+ * すくわずに、動かし方を見せる。紙の上の金魚を、そのばで押してすくうのは、今までどおり。
+ */
+function pressedOnly(x, y) {
+  const p = g.poi;
+  const gap = (f, qx, qy) => Math.hypot(f.x - qx, f.y - qy);
+  const swim = g.fish.filter((f) => f.state === 'swim');
+  const touched = swim.filter((f) => gap(f, x, y) < 48 && gap(f, p.x, p.y) > R + 16).sort((a, b) => gap(a, x, y) - gap(b, x, y))[0];
+  if (above(g).length && (dragged || !touched)) return false;
+  const f = touched ?? swim.sort((a, b) => gap(a, p.x, p.y) - gap(b, p.x, p.y))[0];
+  if (!f) return false;
+  nudge = { f, t: 0 };
+  say('指をすべらせると、紙が動く。\n金魚の下へ動かして、はなす', 3.2);
+  return true;
 }
 addEventListener('pointerup', release);
 addEventListener('pointercancel', release);
@@ -353,6 +379,7 @@ function run(dt) {
   quake = Math.max(0, quake - dt * 2.6);
   for (const f of g.fish) if (f.state === 'creak') quake = Math.max(quake, 0.5 - f.t * 0.6);
   if (punch && (punch.t += dt) > 0.7) punch = null;
+  if (nudge && (nudge.t += dt) > 3.2) nudge = null;
   for (const l of [rings, drops, words, chunks]) for (const q of l) q.t += dt;
   rings = rings.filter((q) => q.t < q.life);
   drops = drops.filter((q) => q.t < q.life);
@@ -397,7 +424,9 @@ function teach() {
   const box = $('say');
   const p = g.poi;
   // ポイに重ねない: いつも、紙のない側へ
-  const u = V.wide ? p.x / V.w : p.y / V.h;
+  // 動かし方を見せているあいだは、行き先の金魚にも重ねない
+  const q = nudge ? nudge.f : p;
+  const u = V.wide ? q.x / V.w : q.y / V.h;
   if (box.textContent !== text || Math.abs(u - 0.5) > 0.1) box.className = V.wide ? (u < 0.5 ? 'right' : 'left') : u < 0.5 ? 'down' : 'up';
   if (box.textContent !== text) box.textContent = text;
 }
@@ -505,7 +534,8 @@ function paint(c) {
       fish(c, { ...q.f, x: 0, y: 0, a: q.f.a + u * 5, wag: 0.2, bend: 0.3, phase: clock * 22 });
       c.restore();
     }
-  if (mode === 'play' && !g.scoops.length && !hand) {
+  if (mode === 'play' && nudge) slide(c);
+  else if (mode === 'play' && !g.scoops.length && !hand) {
     if (KIDS) poke(c);
     else if (!save.plays) lead(c);
   }
@@ -643,6 +673,25 @@ function lead(c) {
     finger(c, x, y + 6, down);
     word(c, inside(x), y + 78, down || u < 0.5 ? 'おしたまま' : 'ここで、はなす', 23, INK, 0);
   } else if (u > 0.55) word(c, inside(f.x), f.y + 44, 'ここで、クリック', 23, INK, 0);
+  c.restore();
+}
+/** 紙から金魚への矢印と、紙の下の水の上を、同じ向きにすべる指（はなれた所で動かせる、と分かるように）。 */
+function slide(c) {
+  const p = g.poi;
+  const { f, t } = nudge;
+  const u = (t % 1.4) / 1.4;
+  const v = Math.max(0, Math.min(1, (u - 0.15) / 0.65));
+  const k = v * v * (3 - 2 * v);
+  // 紙は指の1.5倍動く。長すぎる道は、ちぢめる
+  const dx = (f.x - p.x) / 1.5;
+  const dy = (f.y - p.y) / 1.5;
+  const cut = Math.min(1, 90 / (Math.hypot(dx, dy) || 1));
+  // 指の道のまん中が、紙の下に来るように
+  const y = Math.min(g.h - 140, p.y + R + 55);
+  const at = (q, size) => Math.max(24, Math.min(size - 60, q));
+  c.save();
+  arrow(c, p, f);
+  finger(c, at(p.x + dx * cut * (k - 0.5), g.w), at(y + dy * cut * (k - 0.5), g.h), u > 0.08 && u < 0.85);
   c.restore();
 }
 /** 終わり: 使い終わった紙を、大きく。 */

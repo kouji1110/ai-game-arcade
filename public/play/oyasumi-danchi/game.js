@@ -312,6 +312,8 @@ function teach() {
   if (!text && on && !g.over) {
     const none = !g.yawns.length;
     if (tiny) text = none ? 'だいだいの窓は、ねむい人。\n押すと、あくびがとなりへうつる' : '';
+    // 3時間たっても1回も押していない人へ。窓も時刻も、言わない
+    else if (none && !g.knocks && g.t >= HOUR * 3) text = '待つだけだと朝になる。\nだいだいの窓は、何回押してもいい';
     else if (mark !== null && none) text = `長い針が${minuteOf(g.at)}分のころ、1回でできる。\nどの窓から？`;
     else if (none && no === 0 && night(0).tries === 0) text = g.t < HOUR ? 'つぎは9部屋。\n1回でぜんぶねむる窓をさがす' : '1時間ごとに、同じ順でねむくなる';
     else if (none && night(no).tries === 1 && night(no).best !== 1) text = '1回でぜんぶねむる窓が、かならずある。\n1時間見て、ねむくなる順をおぼえる';
