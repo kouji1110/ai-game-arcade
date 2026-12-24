@@ -96,6 +96,14 @@
   gap: 40px 28px;
 }
 
+/* Four in one row: the fourth would stand alone under three. */
+@media (min-width: 1000px) {
+  .my-wall:has(> li:nth-child(4):last-child) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
 .my-wall a,
 .my-tables a {
   color: var(--text);

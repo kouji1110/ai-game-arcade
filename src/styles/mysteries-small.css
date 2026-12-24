@@ -34,11 +34,13 @@
   }
 
   /* Two by two there is no room for a sentence, and the poster says its own. */
-  .my-wall li:not(:first-child) .my-say {
+  .my-wall li:not(:first-child:nth-last-child(odd)) .my-say {
     display: none;
   }
 
   .my-wall a {
+    grid-template-rows: none;
+    align-content: start;
     gap: 12px;
   }
 
