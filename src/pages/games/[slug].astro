@@ -185,7 +185,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
   import { gameZoom } from '../../lib/game-zoom';
   import { DAILY_BUTTONS, DAILY_HASH, begins, isNewTo } from '../../lib/quick-start';
   import { FAV_KEY, parseFavs, toggleFav } from '../../lib/favorites';
-  import { SHOW_PEOPLE_COUNTS, postSolveCount, reportSolves, safeStorage, solvedNote } from '../../lib/solves';
+  import { COUNT_SOLVES, SHOW_PEOPLE_COUNTS, postSolveCount, reportSolves, safeStorage, solvedNote } from '../../lib/solves';
   import { KNOCK_GAP_MS, dotCount, hereLine, knockKind, newHereId, nextDelay, postHere, signalText, type HereSignal } from '../../lib/here';
 
   /**
@@ -359,7 +359,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
         solvedTimer = setTimeout(() => (solvedEl.hidden = true), 600);
       }, 9000);
     };
-    if (SHOW_PEOPLE_COUNTS && DAILY_GAMES.some((d) => d.slug === dailySlug)) {
+    if (COUNT_SOLVES && DAILY_GAMES.some((d) => d.slug === dailySlug)) {
       window.addEventListener(
         'storage',
         (event) => {
@@ -371,6 +371,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
             if (n !== null && body.day === today) place = n;
             return n !== null;
           }).then(async (sent) => {
+            if (!SHOW_PEOPLE_COUNTS) return;
             if (sent > 0) here.send('solve');
             // Only a finish of today's puzzle gets the note (not a stray write of other days).
             if (!parseDays(event.newValue).includes(today)) return;

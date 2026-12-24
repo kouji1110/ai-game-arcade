@@ -1,0 +1,19 @@
+<!-- わたしが何て答えたか、当てて: ふせたおわんが、だまっている人の顔。頭の糸底がまげで、答えの紙がはみだしている -->
+<style>body{background:#e9a13b}</style>
+<svg width="640" height="400" viewBox="0 0 640 400">
+  <defs>
+    <filter id="r" filterUnits="userSpaceOnUse" x="-20" y="-20" width="680" height="440"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="31"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+    <filter id="k" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .85  0 0 0 4 -2.600"/></filter>
+  </defs>
+  <g filter="url(#r)">
+    <path d="M96 336Q320 392 560 336L548 356Q320 398 108 356Z" fill="#b8741c"/>
+    <path d="M372 318 566 296 578 352 392 366Z" fill="#fff3dc"/>
+    <path d="M250 70 260 24H380L390 70Z" fill="#8e2a20"/>
+    <path d="M116 330C116 176 190 62 320 62S524 176 524 330Q320 366 116 330Z" fill="#cf3f2b"/>
+    <path d="M120 296Q320 334 520 296L524 330Q320 366 116 330Z" fill="#1d1c2a"/>
+    <ellipse cx="250" cy="186" rx="30" ry="32" fill="#fff3dc"/><ellipse cx="390" cy="186" rx="30" ry="32" fill="#fff3dc"/>
+    <circle cx="262" cy="188" r="14" fill="#1d1c2a"/><circle cx="402" cy="188" r="14" fill="#1d1c2a"/>
+    <path d="M280 258 298 246 316 260 334 246 352 260 366 250" fill="none" stroke="#1d1c2a" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <rect width="640" height="400" filter="url(#k)" opacity=".16"/>
+</svg>

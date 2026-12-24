@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import { TOOLS } from '../../lib/tools';
+import { toolsPath } from '../../lib/paths';
+import { QUESTIONS } from '../../lib/atete';
+import { BOWL_BLACK, BOWL_RED, thing } from '../../scripts/atete/art';
+
+const tool = TOOLS.find((t) => t.slug === 'atete')!;
+const base = import.meta.env.BASE_URL;
+const first = QUESTIONS[0]!;
+---
+
+<BaseLayout title={tool.title} description={tool.summary}>
+  <section class="at" data-atete data-phase="ask" style={`--at-ground:${first.ground}`}>
+    <div class="at-top">
+      <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
+      <h1>{tool.title}</h1>
+    </div>
+    <div class="at-head" aria-live="polite">
+      <p class="at-step" data-at-step>答えを1つえらんで、だれかに当ててもらう</p>
+      <h2 data-at-big>{first.ask}</h2>
+      <p class="at-sub" data-at-sub hidden></p>
+    </div>
+    <div class="at-picture">
+      <svg viewBox="0 0 400 240" aria-hidden="true" data-at-thing set:html={thing(0)} />
+    </div>
+    <div class="at-happen" data-at-happen aria-live="polite" hidden>
+      <p class="at-where" data-at-where></p>
+      <p class="at-say" data-at-say></p>
+    </div>
+    <div class="at-table" data-at-table hidden>
+      <div class="at-seat" data-at-seat="a">
+        <p data-at-who></p>
+        <div class="at-slot"><b data-at-slip></b><svg viewBox="0 0 200 130" aria-hidden="true" set:html={BOWL_RED} /></div>
+      </div>
+      <div class="at-seat" data-at-seat="b">
+        <p data-at-who></p>
+        <div class="at-slot"><b data-at-slip></b><svg viewBox="0 0 200 130" aria-hidden="true" set:html={BOWL_BLACK} /></div>
+      </div>
+    </div>
+    <div class="at-act">
+      <div class="at-choices" data-at-choices role="group" aria-label="答え">
+        {first.answers.map((a, i) => <button type="button" data-at-choice={i}>{a}</button>)}
+      </div>
+      <p class="at-words" data-at-words hidden></p>
+      <button type="button" class="btn btn-hi at-main" data-at-main hidden></button>
+      <button type="button" class="at-beside" data-at-beside hidden>となりの人に、いま当ててもらう</button>
+      <div class="at-small">
+        <button type="button" data-at-again hidden>答えをえらびなおす</button>
+        <button type="button" data-at-other>ほかの問いにする</button>
+      </div>
+      <p class="at-note" role="status" data-at-note></p>
+    </div>
+  </section>
+
+  <section class="at-about">
+    <h2>どう遊ぶ？</h2>
+    <ol>
+      <li>4つから答えを1つえらぶと、おわんでかくれます。</li>
+      <li>リンクを、だれか1人に送ります。となりにいる人なら、このままスマホをわたします。</li>
+      <li>相手は、あなたの答えを当ててから、自分の答えをえらびます。2つのおわんがあいて、2人でいると起きることが出ます。</li>
+    </ol>
+    <p>返事のリンクが来たら、あなたも2人の答えを見られます。点数はありません。</p>
+    <p>答えは、リンクの中にだけ入っています。このサイトのサーバーは、作られた・ひらかれたリンクの数を、1日ごとに数えるだけです。このツールは{tool.aiTools.join('と')}が作りました。</p>
+  </section>
+
+  <NextPicks current="tool:atete" intro />
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { initAtete } from '../../scripts/atete/page';
+
+  onPage('tool-atete', initAtete);
+</script>
+
+<style is:global>
+  @import '../../styles/tools.css';
+  @import '../../styles/tools-atete.css';
+</style>

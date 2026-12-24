@@ -88,6 +88,7 @@ const OPENED: Readonly<Record<string, string>> = {
   'page:lab/koukan/': 'プレゼント交換で自分のが戻る',
   'page:lab/kensa/': '99%当たる検査',
   'page:tools/gyouretsu/': 'この行列、あと何分？',
+  'page:tools/atete/': 'わたしが何て答えたか、当てて',
   'page:lab/tomodachi/': '友だちが多い',
   'page:tools/shinseki/': 'あの人、だれだっけ？',
 };

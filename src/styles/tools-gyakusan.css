@@ -392,8 +392,14 @@
 }
 .gy-time-box {
   display: flex;
-  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 14px;
   margin-top: 8px;
+}
+.gy-hours {
+  display: flex;
+  gap: 14px;
 }
 .gy-time-box label {
   display: flex;

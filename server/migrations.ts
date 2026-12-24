@@ -78,4 +78,15 @@ export const migrations: readonly Migration[] = [
       primary key (issue, voter)
     )`,
   },
+  {
+    // わたしが何て答えたか、当てて: how often a link was made, opened, answered and given back, per Japan date.
+    // Only the totals: no question, no answer, no id.
+    id: '007-atete-days',
+    sql: `create table atete_days (
+      day text not null,
+      kind text not null check (kind in ('sent', 'open', 'both', 'back')),
+      n integer not null default 0,
+      primary key (day, kind)
+    )`,
+  },
 ];

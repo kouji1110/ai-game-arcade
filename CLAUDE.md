@@ -265,6 +265,10 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 
 - The page is the table after the meal: a cushion is a person, the money before them their share, the glass お酒 or お茶. Pressing the money marks it as received; whoever's share changes afterwards is no longer done. While the amounts are still the example, only what the visitor set themselves is carried over (`own`): the example's 「多め」 must never get into somebody's real bill.
 
+## わたしが何て答えたか、当てて (`/tools/atete/`)
+
+- One question, my answer under a bowl, a link for one person; both answers up, then what happens when these two are together (`pairs` in `src/lib/atete.ts`, one line and one picture of `src/scripts/atete/art.ts` for each of the ten pairs). No marks, no names, nothing written freely, no line that makes one of the two look bad. **People hold the links**: new questions only at the end, never move an answer. `/api/atete` counts how many a day and nothing else.
+
 ## 実験室 (`/lab/`)
 
 - Things nobody believes until they are tried a thousand times: ask for a guess, run it, then say why. **Title, summary and card picture never tell the result** (nor do those of a だまし絵): a guess only works when it can be wrong. `src/lib/lab/list.ts` lists them (`ask` too: `/lab/` is 「勘で答える○問」, one question at a time as large as the window, where people guess, watch, and get ○ or ×; `src/lib/lab/guess.ts`. Browsers keep the number of the choice, so never reorder choices, and do not always put the right one last), the sums are `src/lib/lab/<name>.ts` (pure, `tests/lab.test.ts` checks them against the known value), the page is `src/pages/lab/<slug>.astro` inside `LabPage.astro`, the card picture is in `art.ts`. **Every number on the page is computed there and then**; when a result has appeared the page calls `done()` and the answer opens.

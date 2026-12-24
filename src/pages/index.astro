@@ -309,7 +309,7 @@ const newYear = !!faceOf(jstDay(new Date()));
   import { onPage } from '../lib/page-life';
   import { jstDayKey } from '../lib/artworks';
   import { dailyKey, dailyPick, dailyStatus, parseDays, shiftYmd } from '../lib/daily';
-  import { SHOW_PEOPLE_COUNTS, postSolve, reportSolves, safeStorage, solversLine } from '../lib/solves';
+  import { COUNT_SOLVES, SHOW_PEOPLE_COUNTS, postSolve, reportSolves, safeStorage, solversLine } from '../lib/solves';
   import { untilNext, upcomingShift } from '../lib/promises';
   import { compareLine, markBefore, markOf, markText, dayName, parseMarks } from '../lib/day-marks';
   import { DAYS_KEY } from '../lib/storage-keys';
@@ -392,7 +392,7 @@ const newYear = !!faceOf(jstDay(new Date()));
     // 今日 ○人が解きました: 済んだ日をサーバーに1回だけ知らせてから、今日の人数を読む。
     // サーバーがないとき（astro dev など）は何も出さない。
     const solverEls = [...document.querySelectorAll<HTMLElement>('[data-solvers]')];
-    if (SHOW_PEOPLE_COUNTS && solverEls.length) {
+    if (COUNT_SOLVES && solverEls.length) {
       const slugs = [...new Set(solverEls.map((el) => el.dataset.solvers ?? ''))];
       const mine = (slug: string) => {
         try {
@@ -401,7 +401,9 @@ const newYear = !!faceOf(jstDay(new Date()));
           return false;
         }
       };
-      void reportSolves(slugs, today, safeStorage(), (body) => postSolve(body, signal))
+      const reported = reportSolves(slugs, today, safeStorage(), (body) => postSolve(body, signal));
+      if (!SHOW_PEOPLE_COUNTS) return;
+      void reported
         .then(() => fetch(`/api/solves?day=${today}`, { signal }))
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
         .then((data: { counts?: Record<string, number> }) => {

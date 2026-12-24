@@ -318,9 +318,35 @@ export function initGyakusan(signal: AbortSignal): void {
   for (const select of [hourEl, minuteEl]) {
     select.addEventListener('change', () => setTime(Number(hourEl.value) * 60 + Number(minuteEl.value)));
   }
+  /** 続けて押す人には、時と分の欄をひらく（4つめの「−5分」は、ほしい時刻が遠いしるし）。 */
+  let shifts = 0;
   for (const b of root.querySelectorAll<HTMLButtonElement>('[data-shift]')) {
-    b.addEventListener('click', () => setTime((parseClock(list().time) ?? parseClock(PRESETS[preset].time)!) + Number(b.dataset.shift)));
+    b.addEventListener('click', () => {
+      setTime((parseClock(list().time) ?? parseClock(PRESETS[preset].time)!) + Number(b.dataset.shift));
+      if (++shifts === 4 && q('[data-time-box]').hidden) q('[data-time-open]').click();
+    });
   }
+  /** 取り返しのつかないボタンは、2回押す。確認の窓は、出ないブラウザがある（LINEの中など）。 */
+  const twice = (name: string, sure: string, run: () => void) => {
+    const button = q(name);
+    const calm = button.textContent;
+    let timer = 0;
+    const rest = () => {
+      window.clearTimeout(timer);
+      delete button.dataset.sure;
+      button.textContent = calm;
+    };
+    button.addEventListener('click', () => {
+      if (button.dataset.sure) {
+        rest();
+        run();
+        return;
+      }
+      button.dataset.sure = '1';
+      button.textContent = sure;
+      timer = window.setTimeout(rest, 4000);
+    });
+  };
   const setStep = (i: number, mins: number) => {
     const step = list().steps[i];
     const row = rowsEl.children[i];
@@ -424,8 +450,7 @@ export function initGyakusan(signal: AbortSignal): void {
     renderAnswer();
     rowsEl.lastElementChild?.querySelector<HTMLInputElement>('[data-f="name"]')?.focus();
   });
-  q('[data-reset]').addEventListener('click', () => {
-    if (!window.confirm(`「${PRESETS[preset].label}」の手順を、はじめの見本にもどしますか？`)) return;
+  twice('[data-reset]', 'もう1回押すと、もどります', () => {
     lists[preset] = sample(preset);
     save();
     showPreset();
@@ -614,8 +639,8 @@ export function initGyakusan(signal: AbortSignal): void {
   };
   q('[data-back]').addEventListener('click', back);
   q('[data-result-back]').addEventListener('click', back);
-  q('[data-quit]').addEventListener('click', () => {
-    if (!run || !window.confirm('計るのをやめますか？')) return;
+  twice('[data-quit]', 'もう1回押すと、やめます', () => {
+    if (!run) return;
     // 終わったぶんは、ほんとうの時間なので覚えておく。
     if (run.stamps.length) {
       history = remember(history, actuals(run));

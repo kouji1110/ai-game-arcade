@@ -47,6 +47,10 @@ const SHORT = { go: '出かける', cook: '夕ごはんを作る', clean: '大�
         <div class="gy-time-box" id="gy-time-box" data-time-box hidden>
           <label><select data-hour>{Array.from({ length: 24 }, (_, h) => <option value={h}>{h}</option>)}</select>時</label>
           <label><select data-minute>{Array.from({ length: 60 }, (_, m) => <option value={m}>{String(m).padStart(2, '0')}</option>)}</select>分</label>
+          <span class="gy-hours">
+          <button type="button" class="gy-shift" data-shift="-60" aria-label="1時間早くする">−1時間</button>
+          <button type="button" class="gy-shift" data-shift="60" aria-label="1時間おそくする">＋1時間</button>
+          </span>
         </div>
       </div>
 
