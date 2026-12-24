@@ -1,200 +1,126 @@
-/* うそさがし: documents to read side by side, and a bar that keeps the two picked lines. */
+/*
+ * うそさがし (/mysteries/uso/<slug>/): what happened and what to do, then a desk with the records on it (uso-papers.css),
+ * and at the foot of the window the lines that are held up to be compared (src/scripts/uso.ts).
+ */
 .uso-head {
-  margin-top: 20px;
   display: grid;
-  grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
-  gap: clamp(20px, 5vw, 72px);
-  align-items: center;
+  grid-template-columns: minmax(0, 330px) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 16px clamp(28px, 5vw, 72px);
+  margin: 14px 0 40px;
+}
+
+.uso-head .my-cover {
+  grid-row: 1 / -1;
 }
 
 .uso-head h1 {
-  margin: 10px 0 18px;
-  font-size: clamp(2rem, 4.6vw, 3.25rem);
-  line-height: 1.2;
+  margin: 10px 0 0;
+  font-size: clamp(2rem, 4.6vw, 3.5rem);
+  line-height: 1.15;
   letter-spacing: -0.02em;
   text-wrap: balance;
   word-break: auto-phrase;
   --ph: 1;
 }
 
-.uso-head p {
-  margin: 0 0 8px;
-}
-
 .uso-kind {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 4px 10px;
   margin: 0;
   font-size: var(--fs-sm);
   font-weight: 700;
 }
 
-.uso-rule {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 20px clamp(20px, 4vw, 56px);
-  margin: 36px 0 16px;
-  padding: clamp(22px, 3vw, 36px);
-  border-radius: var(--r-lg);
-  background: var(--hi-soft);
-  color: var(--on-hi-soft, var(--text));
+.uso-intro {
+  max-width: 41em;
 }
 
-.uso-rule h2,
-.uso-rule h3 {
-  margin: 0 0 8px;
-  font-size: var(--fs-xl);
-  line-height: 1.4;
-}
-
-.uso-rule p {
+.uso-intro p {
   margin: 0 0 6px;
 }
 
-.uso-rule ul {
-  margin: 0;
-  padding-left: 1.2em;
-}
-
-.uso-docs {
-  columns: 2;
-  column-gap: 16px;
-}
-
-.uso-doc {
-  margin: 0 0 16px;
-  padding: clamp(18px, 2.2vw, 28px);
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  break-inside: avoid;
-}
-
-.uso-doc h2 {
-  margin: 0 0 10px;
-  font-size: var(--fs-xl);
-  line-height: 1.4;
-}
-
-.uso-doc-from {
-  margin: 0;
-  color: var(--muted);
-  font-size: var(--fs-sm);
+.uso-intro .uso-rule {
+  margin-top: 16px;
   font-weight: 700;
 }
 
-.uso-doc ul {
-  display: grid;
-  gap: 4px;
-  margin: 0 -10px;
-  padding: 0;
-  list-style: none;
+.uso-rule strong {
+  display: block;
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1.4;
 }
 
-.uso-line {
-  display: flex;
-  gap: 12px;
-  width: 100%;
-  min-height: 44px;
-  padding: 9px 10px;
-  border: 0;
-  border-radius: var(--r-sm);
-  background: none;
-  color: var(--text);
-  font: inherit;
-  line-height: 1.65;
-  text-align: left;
-  cursor: pointer;
-}
-
-.uso-line:hover {
-  background: var(--surface-2);
-}
-
-.uso-line[aria-pressed='true'] {
+.uso-rule mark {
   background: var(--hi);
   color: var(--on-hi);
 }
 
-.uso-at {
-  flex: none;
-  width: 4.6em;
-  font-weight: 800;
+/* While one reads there is nothing but the records: the head of the site goes away with the first line. */
+body:has(.uso) .site-header {
+  position: relative;
+  top: 0;
 }
 
-.uso-who {
-  margin: 12px 10px 2px;
-  font-size: var(--fs-sm);
-  font-weight: 800;
+/* ---------- the desk ---------- */
+.uso {
+  --desk: var(--surface-2);
 }
 
-/* Each kind of document has its own voice. */
-.uso-doc.is-poster h2 {
-  font-size: clamp(1.75rem, 3vw, 2.25rem);
+.uso-desk {
+  margin-inline: calc(50% - 50vw);
+  padding: 26px calc(50vw - 50%) 0;
+  background: var(--desk);
 }
 
-.uso-doc.is-poster .uso-text {
+.uso-docs {
+  columns: 3;
+  column-gap: 26px;
+}
+
+.uso-memo {
+  margin: 0 0 30px;
+  padding: 18px 20px 20px;
+  background: var(--hi-soft);
+  break-inside: avoid;
+  scroll-margin-top: 12px;
+}
+
+.uso-memo h2 {
+  margin: 0 0 6px;
   font-size: var(--fs-lg);
-  font-weight: 700;
+  line-height: 1.4;
 }
 
-.uso-doc.is-log .uso-text {
-  font-family: var(--mincho);
-  font-size: var(--fs-lg);
+.uso-memo ul {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0 0 0 1.1em;
+  font-size: var(--fs-md);
+  line-height: 1.6;
 }
 
-.uso-doc.is-form .uso-line {
-  flex-direction: column;
-  gap: 0;
-}
-
-.uso-doc.is-form .uso-at {
-  width: auto;
-  font-size: var(--fs-sm);
-}
-
-.uso-doc.is-form .uso-text {
-  font-size: var(--fs-lg);
-}
-
-.uso-doc.is-machine {
-  background: var(--ink);
-  color: var(--on-ink);
-  --text: #f3f4f6;
-  --muted: #a2a5b1;
-  --surface-2: #272a32;
-}
-
-.uso-doc.is-machine .uso-at,
-.uso-doc.is-machine dt {
-  width: 3.6em;
-  font-family: var(--display);
-  font-variant-numeric: tabular-nums;
-}
-
-/* The bar */
+/* ---------- what is held up ---------- */
 .uso-bar {
   position: sticky;
-  bottom: 12px;
+  bottom: 0;
   z-index: 30;
-  margin: 8px 0 0;
-  padding: 14px 14px 14px 22px;
-  border-radius: var(--r-lg);
+  margin-inline: calc(50% - 50vw);
+  padding: 12px calc(50vw - 50%) calc(12px + env(safe-area-inset-bottom));
   background: var(--ink);
   color: var(--on-ink);
-  outline: 3px solid var(--bg);
 }
 
 .uso-bar[hidden],
 .uso-open[hidden],
+.uso-picked[hidden],
 .uso [data-uso-share][hidden] {
   display: none;
-}
-
-.uso-bar-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
 }
 
 .uso-bar .btn {
@@ -206,28 +132,107 @@
   color: #f3f4f6;
 }
 
+.uso-bar .btn-hi {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
 .uso-bar .btn:disabled {
   background: #2b2e37;
   color: #a2a5b1;
   cursor: default;
 }
 
+.uso-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .uso-picked {
-  display: -webkit-box;
   flex: 1;
-  min-width: 0;
   margin: 0;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  font-size: var(--fs-sm);
   font-weight: 700;
-  line-height: 1.6;
+}
+
+.uso-held:not(:empty) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.uso-held:not(:empty) + .uso-bar-row {
+  margin-top: 10px;
+}
+
+/* A line of a record, held up: a slip of the same paper in the same hand. */
+.uso-slip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.uso-slip-line {
+  display: grid;
+  align-content: center;
+  min-height: 44px;
+  padding: 7px 0 8px 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+}
+
+.uso-slip-line small {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.uso-slip-drop {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-xl);
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Only for a mouse: after a tap, a finger would leave it standing. */
+@media (hover: hover) {
+  .uso-bar .btn-quiet:hover,
+  .uso-slip-line:hover,
+  .uso-slip-drop:hover {
+    background: var(--hi);
+    color: var(--on-hi);
+  }
+
+  .uso-bar .btn-hi:not(:disabled):hover {
+    background: #fff;
+  }
+
+  .uso-slip-line:hover small {
+    color: inherit;
+  }
 }
 
 .uso-say:not(:empty) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: start;
+  padding-bottom: 12px;
+}
+
+.uso-say > div {
   max-width: 48em;
-  padding: 4px 0 14px;
 }
 
 .uso-say strong {
@@ -235,17 +240,158 @@
 }
 
 .uso-say p {
-  margin: 4px 0 0;
+  margin: 2px 0 0;
+  line-height: 1.65;
 }
 
-/* While the bar is here, the little radio button moves out of its way. */
+/* From one record to the next, where they do not stand side by side. */
+.uso-tabs {
+  display: none;
+}
+
+/* The little radio button moves out of the way. */
 body:has(.uso-bar:not([hidden])) .radio-mini {
-  top: 76px;
+  top: 12px;
   bottom: auto;
 }
 
-.is-done .uso-line {
-  cursor: default;
+@media (max-width: 1080px) {
+  .uso-docs {
+    columns: 2;
+  }
+
+  .uso-tabs {
+    display: flex;
+    flex: 1;
+    gap: 2px;
+  }
+
+  .uso-tabs a {
+    display: grid;
+    flex: 0 1 64px;
+    place-items: center;
+    min-width: 0;
+    min-height: 44px;
+    border-radius: var(--r-sm);
+    color: inherit;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .uso-tabs a[aria-current] {
+    background: #2b2e37;
+  }
+
+  .uso-bar-row {
+    flex-wrap: wrap;
+  }
+
+  .uso-picked {
+    flex: 1 0 100%;
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+    text-align: center;
+  }
+}
+
+@media (max-width: 760px) {
+  .uso-head {
+    grid-template-columns: 150px minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: 12px 16px;
+    margin: 8px 0 22px;
+  }
+
+  .uso-head .my-cover {
+    grid-row: auto;
+  }
+
+  .uso-name {
+    align-self: center;
+  }
+
+  .uso-head h1 {
+    font-size: clamp(1.375rem, 7vw, 2rem);
+    line-height: 1.25;
+  }
+
+  .uso-intro {
+    grid-column: 1 / -1;
+    font-size: var(--fs-md);
+    line-height: 1.65;
+  }
+
+  .uso-intro .uso-rule {
+    margin-top: 10px;
+  }
+
+  .uso-rule strong {
+    font-size: var(--fs-lg);
+  }
+
+  .uso-desk {
+    padding-top: 18px;
+  }
+
+  .uso-docs {
+    columns: 1;
+  }
+
+  .uso-bar {
+    padding-block: 8px calc(8px + env(safe-area-inset-bottom));
+  }
+
+  .uso-bar-row {
+    gap: 6px 4px;
+  }
+
+  .uso-tabs {
+    flex: 1 1 0;
+    gap: 0;
+  }
+
+  .uso-tabs a {
+    flex: 1 1 auto;
+    padding: 0 2px;
+  }
+
+  .uso-bar .btn-quiet {
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: var(--fs-sm);
+  }
+
+  /* The answer has a row of its own, and only when there are two lines to answer with. */
+  .uso-bar [data-uso-check] {
+    flex: 1 0 100%;
+    order: -1;
+  }
+
+  .uso-bar [data-uso-check]:disabled {
+    display: none;
+  }
+
+  .uso-held:not(:empty) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .uso-held:not(:empty) + .uso-bar-row {
+    margin-top: 6px;
+  }
+
+  .uso-slip-line {
+    font-size: var(--fs-md);
+  }
+
+  /* What is said about two lines needs the room; of the lines, the beginning is enough. */
+  .uso-say:not(:empty) + .uso-held .uso-slip-line span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 /* The answer */
@@ -318,6 +464,7 @@ body:has(.uso-bar:not([hidden])) .radio-mini {
 
 .uso-bag {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   padding: 18px 22px;
@@ -399,39 +546,14 @@ body:has(.uso-bar:not([hidden])) .radio-mini {
 
 .uso-after {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px;
   margin: 28px 0 20px;
+  padding: clamp(16px, 3vw, 30px);
+  background: var(--desk);
 }
 
 .uso-after .uso-doc {
-  margin: 0;
-}
-
-.uso-after-note {
-  margin: 12px 0 0;
-  font-size: var(--fs-xl);
-  font-weight: 800;
-  line-height: 1.8;
-}
-
-.uso-after dl {
-  display: grid;
-  gap: 10px;
-  margin: 14px 0 0;
-}
-
-.uso-after dl div {
-  display: flex;
-  gap: 12px;
-}
-
-.uso-after dt {
-  flex: none;
-  font-weight: 800;
-}
-
-.uso-after dd {
   margin: 0;
 }
 
@@ -459,34 +581,9 @@ body:has(.uso-bar:not([hidden])) .radio-mini {
 }
 
 @media (max-width: 760px) {
-  .uso-head,
-  .uso-rule,
   .uso-sum,
   .uso-after {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .uso-docs {
-    columns: 1;
-  }
-
-  .uso-bar {
-    bottom: 8px;
-    margin-inline: -8px;
-    padding: 12px;
-  }
-
-  .uso-bar-row {
-    flex-wrap: wrap;
-  }
-
-  .uso-picked {
-    flex: 1 0 100%;
-    -webkit-line-clamp: 1;
-  }
-
-  .uso-bar [data-uso-check] {
-    flex: 1;
   }
 
   .uso-sum ol {
@@ -503,16 +600,15 @@ body:has(.uso-bar:not([hidden])) .radio-mini {
   }
 }
 
-/* On a dark page the black pieces step up from the ground. */
+/* On a dark page the bar steps up from the ground. */
 @media (prefers-color-scheme: dark) {
-  .uso-doc.is-machine,
   .uso-bar {
-    background: #30333d;
-    --surface-2: #40444f;
+    background: #40444f;
   }
 
   .uso-bar .btn-quiet,
-  .uso-bar .btn:disabled {
-    background: #454955;
+  .uso-bar .btn:disabled,
+  .uso-tabs a[aria-current] {
+    background: #5b606d;
   }
 }

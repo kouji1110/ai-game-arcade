@@ -1,7 +1,7 @@
 /**
  * 坂の下, between the school and 団地 on 町の地図: the hill ends in a stone wall, and the shops
  * begin. One picture of 1440 like the pass; the left half is paved, the right half green, with a
- * pond that the stream fills. Five plots are still free (machi.ts says which); what lies on them
+ * pond that the stream fills. Three plots are still free (machi.ts says which); what lies on them
  * now belongs to nobody and goes when somebody builds there.
  */
 import { GLOW, INK, PAVE, ROAD, SNOW, at, bare, circ, flatRoof, ground, lamp, land, light, lights, line, pane, path, pine, put, rect, shade, tree, words } from './machi-pen';
@@ -62,9 +62,18 @@ export function drawSaka() {
   put(counter); lights.push(counter);
   put(rect(376, 154, 58, 42, '#9db7c4', 1) + line('M405 154v42', '#fbf3e2', 3)); light(378, 156, 25, 40, 1); light(407, 156, 25, 40, 1);
 
-  // となりの駐車場（空いている所のひとつ。放送は、ここまで聞こえる）
-  put(rect(506, 116, 178, 80, '#c5bfb1', 8) + line('M524 126v36M556 126v36M588 126v36M620 126v36M652 126v36', '#ffffff', 3) + line('M676 118v40', '#8b94a0', 3) + rect(665, 96, 22, 22, '#3f6fa3', 4) + words(676, 113, 'P', 17, '#ffffff'));
-  for (const [x, f] of [[572, '#4a7fb5'], [604, '#f1f0ea']] as const) put(rect(x - 11, 130, 22, 32, f, 5) + rect(x - 8.5, 137, 17, 7, '#b9d3de', 2) + rect(x - 9, 153, 18, 5, '#00000026', 2));
+  // もう飛ばない飛行機の喫茶店: 窓側の席だけ、いつも埋まっている
+  at('art:madogawa-no-seki');
+  shade(590, 196, 176);
+  put(line('M572 170v20M640 170v20', '#5d6470', 5) + circ(572, 190, 6, '#2f333d') + circ(640, 190, 6, '#2f333d'));
+  put(path('M656 128L680 74H695L690 132Z', '#b3402f') + path('M660 134L692 122 699 128 676 144Z', '#c9cfd8'));
+  put(path('M508 150Q510 128 540 122H656L692 128Q690 158 648 172H540Q510 170 508 150Z', '#f3f1ea') + path('M510 157Q516 170 540 172H648Q676 164 687 147 618 160 510 157Z', '#d5d8dc') + line('M512 152Q600 160 689 142', '#b3402f', 4));
+  put(path('M514 140Q520 128 536 126V138Z', '#33465e'));
+  put(`<path class="yuki" d="M526 125Q560 114 600 115T668 122q-8 7-20 3t-26 3-30-3-30 3-36-3Z" fill="${SNOW}"/>`);
+  for (let i = 0; i < 6; i++) pane(550 + i * 17, 132, 10, 13);
+  put(path('M578 158L614 158 654 184 632 186Z', '#aeb6c0'));
+  // 乗り口の階段と、看板
+  put(path('M524 168h16v5h-6v6h-6v6h-6v6h-6v5h-8v-5h4v-6h4v-6h4v-6h4Z', '#8a5a3c') + rect(486, 150, 4, 46, '#5d6470') + rect(470, 138, 38, 18, '#26211d', 3) + words(489, 151, '喫茶', 12, '#ffe27a')); lights.push(rect(470, 138, 38, 18, '#ffd45c66', 3));
 
   // スーパー坂下店: 屋根の上に、大きななす。4つめのレジは、機械
   at('story:tantou-fujiwara');
@@ -137,13 +146,28 @@ export function drawSaka() {
   put(circ(1320, 357, 5, '#e0b04a') + line('M1262 412H1378', '#5d8478', 3) + rect(1270, 378, 46, 28, '#a3cabb', 2) + rect(1324, 378, 46, 28, '#a3cabb', 2) + rect(1270, 418, 100, 30, '#a3cabb', 2));
   pane(1280, 384, 26, 13); pane(1334, 384, 26, 13); put(circ(1293, 402, 2.6, '#e0b04a') + circ(1347, 402, 2.6, '#e0b04a'));
   put(rect(1307, 420, 26, 42, '#6b4f3a', 2) + circ(1328, 442, 2.2, '#e0b04a')); light(1311, 425, 18, 12); pane(1278, 426, 20, 14); pane(1342, 426, 20, 14);
+  // サンタが下見する家: 窓の前の雪に、長ぐつのあと。中には、出しっぱなしのブロック
+  at('game:santa-no-shitami');
+  shade(845, 196, 150);
+  put(rect(890, 84, 20, 40, '#8c4a3a') + rect(887, 80, 26, 7, '#6b3428', 2) + `<path class="yuki" d="M886 81q0-7 7-7h14q7 0 7 7Z" fill="${SNOW}"/>`);
+  put(rect(780, 134, 130, 62, '#f6e6c4') + path('M766 138L845 82 924 138Z', '#23805a') + `<path class="yuki" d="M790 121L845 82 900 121q-10 6-20-2t-20 2-18-6-18 7-16-4-18 3Z" fill="${SNOW}"/>`);
+  const playroom = rect(792, 148, 66, 34, '#ffe9a5', 2) + path('M842 180l-11 0 11-26 11 26Z', '#23a05a') + circ(842, 153, 2.6, '#e5402a') + rect(797, 174, 9, 7, '#e5402a', 1) + rect(809, 174, 9, 7, '#1f7fd1', 1) + rect(803, 167, 9, 7, '#f7a500', 1);
+  put(playroom + line('M825 148v34', '#fbf3e2', 3)); lights.push(playroom);
+  put(rect(872, 152, 24, 44, '#c4341f', 2) + circ(891, 175, 2, '#ffd21c') + circ(884, 163, 6, '#23805a') + circ(884, 163, 2.6, '#c4341f'));
+  put([[776, 201], [789, 206], [802, 200], [815, 205]].map(([x, y]) => `<ellipse class="yuki" cx="${x}" cy="${y}" rx="4.4" ry="2.4" fill="#8fa3b5"/>`).join(''));
+
+  // 柱を切る材木屋: 線の入った柱が1本、立てかけてある
+  at('story:hyakunijuu-made');
+  shade(130, 462, 150);
+  put(rect(66, 402, 104, 60, '#a8845a') + path('M56 404L68 384H182L172 404Z', '#5f6f78') + `<path class="yuki" d="M64 392l5-9h112l-3 9q-14 5-28 0t-30 2-28-2-28 0Z" fill="${SNOW}"/>`);
+  put(rect(74, 412, 58, 50, '#5b4630', 1)); light(76, 414, 54, 30, 1);
+  put(line('M80 448h46M80 455h46M84 441h38', '#d9b483', 6) + rect(72, 404, 62, 11, '#f7f0df', 1) + words(103, 413, '材木', 10, INK));
+  put(path('M150 462L158 366H176L170 462Z', '#d9a765') + path('M170 462L176 366H181L176 462Z', '#a97a3f') + line('M157 384h9M156 400h11M155 418h9M155 421h11M155 424h8M154 442h9', INK, 1.6));
+
   at();
 
-  // 空いている所: 畑、材木置き場、木
-  put(rect(770, 128, 150, 66, '#b2946b', 8) + [0, 1, 2, 3].map((i) => line(`M782 ${140 + i * 14}h126`, '#7fa65a', 6, ' stroke-dasharray="1 12"')).join('') + `<path class="yuki" d="M776 133h138M776 147h138M776 161h138M776 175h138M776 189h138" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>`);
+  // 空いている所: 木
   for (const [x, y, s] of [[1290, 190, 1], [1342, 184, 1.15], [1392, 194, 0.95], [1050, 420, 0.95], [1098, 452, 1.1], [1144, 424, 0.9], [34, 452, 0.9]] as const) tree(x, y, s);
-  const logs = 'M103 454h57M110 442h43M117 430h29';
-  put(line('M92 460v-40M170 460v-40', '#7a5b41', 5) + line(logs, '#d9b483', 14, ' stroke-dasharray="0 14"') + line(logs, '#b98a52', 6, ' stroke-dasharray="0 14"') + `<path class="yuki" d="M112 426q18-9 40 0 4 4-4 4h-34q-6 0-2-4Z" fill="${SNOW}"/>`);
   pine(1204, 404, 0.9);
   lamp(216, 250); lamp(494, 250); lamp(1204, 250); lamp(496, 462); lamp(1226, 462);
 }

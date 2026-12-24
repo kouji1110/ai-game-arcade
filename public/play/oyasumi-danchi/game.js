@@ -539,7 +539,9 @@ function finish() {
     const lone = g.rooms.filter((q) => q.root?.n === 1).length;
     const sub = !g.won ? `まだ起きていたのは${awake}部屋` : n === 1 ? `${ended.th[0].at}に${ended.th[0].room}号室から、${g.rooms.length}部屋ぜんぶ` : better ? 'いままででいちばん少ない' : r.best < n ? `いちばん少なかったのは${r.best}回` : lone ? `${lone}人は、まだ目がさえている` : '少ないほど、いい夜';
     const longest = Math.max(0, ...ended.th.map((y) => y.n));
-    const line = g.knocks > 4 ? `窓を${g.knocks}回たたいて、起こしてしまった` : n === 1 ? '糸は1本。とぎれなかった' : n ? `糸は${n}本に切れた。いちばん長いのは${longest}人` : 'だれも、あくびをしなかった';
+    // だれかが起きてしまうと、その人のところで糸が切れて見える
+    const cut = g.order.some((o) => o.by >= 0 && !g.order.some((x) => x.i === o.by));
+    const line = g.knocks > 4 ? `窓を${g.knocks}回たたいて、起こしてしまった` : n === 1 ? (cut ? '糸は1本。とちゅうで、目をさました人がいる' : '糸は1本。とぎれなかった') : n ? `糸は${n}本に切れた。いちばん長いのは${longest}人` : 'だれも、あくびをしなかった';
     const nextOk = isOpen(no + 1);
     // 寝かせることができた夜は、1回でできる手本を見られる
     const tip = g.won ? (n === 1 ? '' : '<button class="tip" data-do="see">1回で寝かせるところを見る</button>') : `<p class="tip">${r.tries < 2 ? 'この夜にも、1回で全部ねむる窓がある' : `長い針が${minuteOf(g.at)}分のころ、1回でできる窓がある`}</p>`;

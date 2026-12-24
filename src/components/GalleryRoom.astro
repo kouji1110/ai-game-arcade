@@ -1,0 +1,71 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { GUARD, hungIn, visitorSvg, type Room } from '../lib/gallery-rooms';
+import { artFilePath, artworkPath } from '../lib/paths';
+import { pic } from '../lib/pic';
+
+/** One wall of the gallery from edge to edge: its name, its pictures in their own shapes, and the floor somebody stands on. */
+interface Props {
+  room: Room;
+  works: CollectionEntry<'artworks'>[];
+}
+const { room, works } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const byId = new Map(works.map((w) => [w.id, w]));
+const total = room.columns.reduce((n, c) => n + c.wide, 0) + (room.columns.length - 1) * 56;
+/** Where on the floor one stands for a picture, in hundredths: on a computer under its column, on a phone in its half. */
+const middle = (id: string) => {
+  let x = (1560 - total) / 2;
+  for (const c of room.columns) {
+    if (c.works.some((w) => w.id === id)) return Math.round(((x + c.wide * 0.5) / 1560) * 100);
+    x += c.wide + 56;
+  }
+  return 50;
+};
+const hung = hungIn(room).filter((h) => byId.has(h.id));
+const count = hung.length;
+---
+
+{
+  count > 0 && (
+    <section class="gal-room" data-gal-room={room.id} aria-labelledby={`gal-${room.id}`}>
+      <div class="gal-name">
+        <h2 id={`gal-${room.id}`}>{room.name}</h2>
+        <p>{room.note}</p>
+      </div>
+      <div class="gal-hang">
+        {room.columns.map((c) => (
+          <div class="gal-col" style={`--w: ${c.wide}`}>
+            {c.works.filter((h) => byId.has(h.id)).map((h) => {
+              const { title, hook, thumbnail } = byId.get(h.id)!.data;
+              return (
+                <a class:list={['gal-work', h.phone && `is-${h.phone}`]} href={artworkPath(base, h.id)} data-new-id={`a:${h.id}`}>
+                  <img {...pic(artFilePath(base, h.id, thumbnail), h.phone === 'wide' ? 350 : 169, c.wide)} alt="" loading="lazy" decoding="async" style={`--r: ${h.ratio.toFixed(4)}; view-transition-name: art-${h.id}`} />
+                  <span class="gal-plate">
+                    <b>{title}</b>
+                    <span>{hook}</span>
+                    <i class="chip chip-hi gal-new">新着</i>
+                  </span>
+                </a>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+      <div class="gal-floor">
+        {hung.map((h, i) => (
+          <p class:list={['gal-guest', middle(h.id) > 55 && 'is-right']} style={`--x: ${middle(h.id)}%`} data-gal-guest={i} hidden={i > 0}>
+            <Fragment set:html={visitorSvg(h.who)} />
+            <span>{h.says}</span>
+          </p>
+        ))}
+        {room.id === 'iku' && (
+          <p class="gal-guest" style="--x: 46%" data-gal-guard hidden>
+            <Fragment set:html={visitorSvg(GUARD.who)} />
+            <span>{GUARD.says}</span>
+          </p>
+        )}
+      </div>
+    </section>
+  )
+}

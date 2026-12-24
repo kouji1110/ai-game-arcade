@@ -1,9 +1,10 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import TanpenPile from '../../components/TanpenPile.astro';
+import TanpenBooks from '../../components/TanpenBooks.astro';
 import { countChars, nextEpisodeNote, publishedStories, readingMinutes, shelfEntries, storyLength } from '../../lib/stories';
 import { joinBase, livesPath, storyPath, tanpenPath } from '../../lib/paths';
+import { TANPEN_DOOR } from '../../lib/tanpen-shelf';
 import { publishedPeople } from '../../lib/lives';
 import { titleParts } from '../../lib/title-parts';
 import BookCover from '../../components/BookCover.astro';
@@ -169,13 +170,13 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
       </section>
     )
   }
-  <section class="tp-door" aria-labelledby="tanpen-title">
+  <section class="tb-door" aria-labelledby="tanpen-title">
     <div>
       <h2 id="tanpen-title">1編だけ読むなら</h2>
       <p>架空の人たちの人生を書きつづける「いくつもの一生」から、短編として読める場面を10編。1編、2分から5分です。</p>
       <a class="btn" href={tanpenPath(base)}>ほかの7編も見る</a>
     </div>
-    <TanpenPile small />
+    <TanpenBooks only={TANPEN_DOOR} />
   </section>
   {
     people.length > 0 && (
@@ -269,7 +270,7 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
 </script>
 
 <style is:global>
-  @import '../../styles/tanpen-pile.css';
+  @import '../../styles/tanpen-books.css';
   @import '../../styles/marks.css';
   @import '../../styles/stories.css';
   @import '../../styles/books.css';

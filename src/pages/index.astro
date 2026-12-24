@@ -8,7 +8,7 @@ import { PUBLISHED as DAMASHIE_AT, TRICKS, damashiePath } from '../lib/damashie/
 import { SEA, SEA_PUBLISHED, seaPath } from '../lib/zukan/umi';
 import { MICRO_PUBLISHED, microPath } from '../lib/zukan/mikuro';
 import { KNOTS_PUBLISHED, knotPath } from '../lib/zukan/musubi';
-import { ITEMS as ZUKAN, PUBLISHED, zukanPath } from '../lib/zukan/items';
+import { ITEMS as ZUKAN, PUBLISHED, spacePath } from '../lib/zukan/items';
 import HomeBig from '../components/HomeBig.astro';
 import HomeRoad from '../components/HomeRoad.astro';
 import { faceOf } from '../lib/road-faces';
@@ -115,7 +115,7 @@ const recent = newestWorks(
     { kind: '図鑑・第4巻', title: 'マニアック図鑑 結び目', href: knotPath(base), at: new Date(KNOTS_PUBLISHED) },
     { kind: '図鑑・第3巻', title: 'マニアック図鑑 ミクロ', href: microPath(base), at: new Date(MICRO_PUBLISHED) },
     { kind: '図鑑・第2巻', title: 'マニアック図鑑 深海', href: seaPath(base), at: new Date(SEA_PUBLISHED) },
-    { kind: '新しいコーナー', title: 'マニアック図鑑 宇宙', href: zukanPath(base), at: new Date(PUBLISHED) },
+    { kind: '新しいコーナー', title: 'マニアック図鑑 宇宙', href: spacePath(base), at: new Date(PUBLISHED) },
     { kind: '新しいコーナー', title: '実験室', href: joinBase(base, 'lab/'), at: new Date(EXPERIMENTS[0]!.publishedAt) },
     ...tools.map((t) => ({ kind: 'ツール', title: t.title, href: toolPath(base, t.slug), at: toolDate(t) })),
   ],

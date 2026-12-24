@@ -150,6 +150,51 @@ body:is(.zmi-grey, :has(> * .zmi.zmi-grey)) .site-header {
   height: 100%;
 }
 
+/* A lid: the round cap of a sample dish. It stays as large as its place while the page shrinks. */
+.zmi-lid {
+  position: absolute;
+  inset: 12%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  border-radius: 50%;
+  background: #dfe5e7;
+  color: #11151a;
+  outline: 3px solid #11151a;
+  outline-offset: -14px;
+  font-size: var(--fs-sm);
+  text-align: center;
+  cursor: pointer;
+}
+
+.zmi-lid[hidden] {
+  display: none;
+}
+
+/* What is under it is not shown, not even at the edges. */
+.zmi-pic:has(.zmi-lid:not([hidden])) img {
+  visibility: hidden;
+}
+
+.zmi-lid b {
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+}
+
+.zmi-lid i {
+  margin-top: 8px;
+  font-style: normal;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.zk-head .zmi-lids {
+  margin-top: 14px;
+}
+
 .zmi-text {
   position: relative;
   z-index: 1;

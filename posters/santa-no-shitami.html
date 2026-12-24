@@ -1,0 +1,39 @@
+<!-- サンタの下見: まっくらな紙に、長ぐつが1つ。けずれた所にだけ、床いっぱいのおもちゃが見える。つま先のすぐ下に、あひる -->
+<style>body{background:#15120f}canvas{position:absolute;inset:0;width:600px;height:800px}</style>
+<canvas id="c" width="1200" height="1600"></canvas>
+<script type="module">
+import { crayon, thing } from '../public/play/santa-no-shitami/draw.js';
+await document.fonts.load('400 100px "New Tegomin"','サンタの下見');
+const c=document.getElementById('c').getContext('2d');c.scale(2,2);
+let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+const line=(k,p,w,f)=>{k.strokeStyle=f;k.lineWidth=w;k.lineCap='round';k.beginPath();p.forEach(([x,y],i)=>i?k.lineTo(x,y):k.moveTo(x,y));k.stroke()};
+// 明かりのついた床
+const lit=document.createElement('canvas');lit.width=1200;lit.height=1600;const l=lit.getContext('2d');l.scale(2,2);
+l.fillStyle='#ffc21c';l.fillRect(0,0,600,800);
+for(let i=0;i<9;i++){l.fillStyle=i%2?'#ffb40e':'#ffcb3a';l.fillRect(i*70-14,0,70,800)}
+const put=(kind,x,y,z,a,col=0)=>{l.save();l.translate(x,y);l.scale(z,z);thing(l,{kind,x:0,y:0,a,c:col});l.restore()};
+put('block',235,690,10.5,.5,0);put('train',392,655,11,-1.1);put('block',300,560,10,-.5,2);put('block',420,500,9.5,.9,4);put('drum',262,428,10,.4);put('block',395,385,10,-.2,3);put('block',500,330,10,1.1,0);put('bear',300,292,9,.5);put('duck',428,236,12.5,-2.5);put('block',215,560,9,1.3,3);put('block',205,330,9.5,.3,2);
+// 上の黒
+const dark=document.createElement('canvas');dark.width=1200;dark.height=1600;const d=dark.getContext('2d');
+d.save();d.scale(12,12);crayon(d,9);d.restore();d.scale(2,2);
+for(let i=0;i<500;i++){const x=r()*600,y=r()*800;line(d,[[x,y],[x+20+r()*60,y-14-r()*40]],.8+r()*1.6,i%2?'#28231d':'#0b0907')}
+d.globalCompositeOperation='destination-out';
+// 長ぐつの底
+const boot=new Path2D('M300 770C214 772 196 712 208 650 214 604 238 588 236 556 222 500 176 430 186 334 196 232 270 188 352 190 452 192 506 268 496 372 488 456 430 506 418 560 414 596 430 616 424 664 416 730 382 768 300 770Z');
+d.save();d.translate(56,-6);d.rotate(.09);d.translate(-6,-10);d.clip(boot);
+for(let i=-10;i<130;i++){const x=i*6.2;line(d,[[x-190+r()*8,820],[x+110+r()*8,120]],4.4+r()*2.6,'#000')}
+d.restore();
+// すべり止めのみぞは、黒のまま
+d.globalCompositeOperation='source-over';d.save();d.translate(56,-6);d.rotate(.09);d.translate(-6,-10);d.clip(boot);
+d.restore();
+d.globalCompositeOperation='destination-out';
+d.save();d.translate(56,-6);d.rotate(.09);d.translate(-6,-10);d.lineWidth=3;d.stroke(boot);for(let i=0;i<34;i++){const a=r()*6.28,x=340+Math.cos(a)*(170+r()*10),y=430+Math.sin(a)*(290+r()*10);line(d,[[x,y],[x+12+r()*24,y-26-r()*40]],1.2+r()*1.6,'#000')}d.restore();
+c.drawImage(lit,0,0,600,800);c.drawImage(dark,0,0,600,800);
+// 題: 針でひっかいた字
+const T=(t,x,y,z)=>{const mk=()=>{const k=document.createElement('canvas');k.width=1200;k.height=1600;const q=k.getContext('2d');q.scale(2,2);return[k,q]};const[k,q]=mk(),[m,n]=mk();
+ n.font=`400 ${z}px "New Tegomin"`;n.lineWidth=z*.085;n.lineJoin='round';n.fillText(t,x,y);n.strokeText(t,x,y);n.globalCompositeOperation='destination-out';for(let i=0;i<150;i++)line(n,[[i*5-60+r()*4,190],[i*5+20+r()*4,0]],.4+r()*.7,'#000');
+ ['#ff6a4d','#ffd21c','#7ed39a','#6ec3f0','#ff9cc0','#ffd21c'].forEach((f,i)=>{q.fillStyle=f;q.fillRect(i*98+8,0,99,800)});q.globalCompositeOperation='destination-in';q.drawImage(m,0,0,600,800);c.drawImage(k,0,0,600,800)};
+T('サンタの下見',18,128,96);
+// すみに、寝息
+c.save();c.fillStyle=c.strokeStyle='#9fd8ff';c.font='400 60px "New Tegomin"';c.lineWidth=3;[[40,742,34],[72,716,46],[112,682,60]].forEach(([x,y,z])=>{c.font=`400 ${z}px "New Tegomin"`;c.fillText('Z',x,y);c.strokeText('Z',x,y)});c.restore();
+</script>

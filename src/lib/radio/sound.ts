@@ -3,8 +3,9 @@
  * recordings (cast.ts), one small file a line, fetched shortly before they are due.
  */
 import { lineKey, recordedLength } from './cast';
-import { writeTune, type MusicNote } from './music';
-import { SLOT, SLOTS_PER_HOUR, slotNumber, slotOf, type Line, type Slot } from './schedule';
+import { BLOWN, RATE, drumOf, isSampled, roomOf, sampleOf, type Blown } from './instruments';
+import { writeTune, type Drum, type Inst, type MusicNote, type Player } from './music';
+import { SLOT, SLOTS_PER_HOUR, onChannel, slotNumber, type Channel, type Line, type Slot } from './schedule';
 import { KNOCK_EVERY, isKnock, knocksIn } from './serial';
 import { japaneseVoice, readable } from './voice';
 
@@ -14,7 +15,12 @@ export interface Desk {
   ac: BaseAudioContext;
   talk: GainNode;
   music: GainNode;
+  /** Where each instrument stands: left or right, near or far. */
+  seats: Map<Inst, AudioNode>;
+  room: AudioNode;
   noise: AudioBuffer;
+  samples: Map<string, AudioBuffer>;
+  waves: Map<Player, PeriodicWave>;
 }
 
 /** The nodes every sound goes through. */
@@ -47,95 +53,183 @@ export function setDesk(ac: BaseAudioContext, out: AudioNode): Desk {
     f.connect(to);
     return f;
   };
-  const music = gain(0.85, out);
+  const music = gain(MUSIC, out);
   const talk = gain(1.6, out);
+  const hall = ac.createConvolver();
+  const sides = [roomOf(0, ac.sampleRate), roomOf(1, ac.sampleRate)];
+  const walls = ac.createBuffer(2, sides[0].length, ac.sampleRate);
+  sides.forEach((side, c) => walls.getChannelData(c).set(side));
+  hall.buffer = walls;
+  hall.connect(music);
   // The air of a far-off station.
   loop().connect(filter('bandpass', 2600, 0.5, gain(0.0028, out)));
 
-  return { ac, music, talk, noise };
+  return { ac, music, talk, noise, room: filter('highpass', 180, 0.5, hall), seats: new Map(), samples: new Map(), waves: new Map() };
+}
+/** How loud the bands are beside the voices. */
+const MUSIC = 0.72;
+
+/** Left to right (-1 to 1), how much of the room is heard, and how near the microphone it stands. */
+const SEATS: Partial<Record<Inst, readonly [number, number, number]>> = {
+  piano: [-0.22, 0.2, 1.15], guitar: [0.3, 0.16, 1.25], vibes: [0.24, 0.3, 0.63], box: [-0.1, 0.34, 0.72], marimba: [-0.32, 0.2, 0.9],
+  accordion: [-0.12, 0.2, 1.05], clarinet: [0.08, 0.26, 0.56], flute: [-0.08, 0.3, 0.63], melodica: [0.12, 0.22, 0.95], strings: [0, 0.5, 0.56],
+  bass: [0, 0.05, 0.92], brush: [0.2, 0.16, 2.2], swish: [0.26, 0.14, 1.7], shaker: [-0.4, 0.1, 2.4], hat: [0.38, 0.12, 2], rim: [-0.28, 0.2, 2.2], kick: [0, 0.06, 1.5],
+};
+function seatOf(desk: Desk, inst: Inst): AudioNode {
+  const there = desk.seats.get(inst);
+  if (there) return there;
+  const { ac } = desk;
+  const seat = ac.createGain();
+  const [side, far, near] = SEATS[inst] ?? [0, 0, 1];
+  seat.gain.value = near;
+  const send = ac.createGain();
+  send.gain.value = far;
+  seat.connect(send).connect(desk.room);
+  // Older iPhones have no panner: everybody sits in the middle.
+  const pan = 'createStereoPanner' in ac ? ac.createStereoPanner() : undefined;
+  if (pan) {
+    pan.pan.value = side;
+    seat.connect(pan).connect(desk.music);
+  } else seat.connect(desk.music);
+  desk.seats.set(inst, seat);
+  return seat;
+}
+
+/** One sample serves the keys beside it too: at most this many semitones apart. */
+const SPREAD = 3;
+/** So many samples are kept; the oldest go first. */
+const KEPT = 90;
+function sampled(desk: Desk, name: string, make: () => Float32Array): AudioBuffer {
+  const there = desk.samples.get(name);
+  if (there) return there;
+  const data = make();
+  const buffer = desk.ac.createBuffer(1, data.length, RATE);
+  buffer.getChannelData(0).set(data);
+  if (desk.samples.size >= KEPT) desk.samples.delete(desk.samples.keys().next().value!);
+  desk.samples.set(name, buffer);
+  return buffer;
+}
+
+function strike(desk: Desk, n: MusicNote, when: number) {
+  const { ac } = desk;
+  const player = n.inst as Player;
+  const near = Math.round(n.key / SPREAD) * SPREAD;
+  const src = ac.createBufferSource();
+  src.buffer = sampled(desk, `${player}${near}`, () => sampleOf(player, near));
+  src.playbackRate.value = 2 ** ((n.key - near) / 12);
+  const env = ac.createGain();
+  env.gain.setValueAtTime(n.gain, when);
+  // Bars and the comb of a music box ring on; a string is stopped by the hand.
+  const rings = player === 'box' || player === 'vibes' || player === 'marimba';
+  const end = when + n.len + (rings ? 1.4 : 0.05);
+  env.gain.setTargetAtTime(0, end, rings ? 0.3 : player === 'bass' ? 0.05 : 0.11);
+  src.connect(env);
+  // Played softly, everything is duller too.
+  const lid = ac.createBiquadFilter();
+  lid.type = 'lowpass';
+  lid.frequency.value = 1600 + 14000 * n.gain;
+  env.connect(lid).connect(seatOf(desk, player));
+  src.start(when);
+  src.stop(end + (rings ? 1.6 : 0.6));
+}
+
+function blow(desk: Desk, n: MusicNote, when: number, how: Blown) {
+  const { ac } = desk;
+  const player = n.inst as Player;
+  let wave = desk.waves.get(player);
+  if (!wave) {
+    const size = how.overtones.length + 1;
+    wave = ac.createPeriodicWave(new Float32Array(size), Float32Array.from([0, ...how.overtones]));
+    desk.waves.set(player, wave);
+  }
+  const end = when + Math.max(n.len, how.attack + 0.03);
+  const env = ac.createGain();
+  const loud = n.gain * how.gain;
+  env.gain.setValueAtTime(0, when);
+  env.gain.linearRampToValueAtTime(loud, when + how.attack);
+  // A long note swells a little and then lets go.
+  if (n.len > 0.7) env.gain.linearRampToValueAtTime(loud * 1.12, when + how.attack + (n.len - how.attack) * 0.4);
+  env.gain.linearRampToValueAtTime(loud * 0.82, end);
+  env.gain.setTargetAtTime(0, end, how.release / 2.5);
+  const lid = ac.createBiquadFilter();
+  lid.type = 'lowpass';
+  const f = hz(n.key);
+  // The sound opens as the breath comes.
+  lid.frequency.setValueAtTime(f * 2, when);
+  lid.frequency.linearRampToValueAtTime(Math.min(9000, f * (5 + n.gain * 7)), when + how.attack * 1.6);
+  lid.connect(env).connect(seatOf(desk, player));
+  const stop = end + how.release * 2;
+  const reeds = [-how.apart / 2, ...(how.apart ? [how.apart / 2] : [])].map((cents) => {
+    const o = ac.createOscillator();
+    o.setPeriodicWave(wave);
+    o.frequency.value = f;
+    // It comes to its pitch from just below.
+    o.detune.setValueAtTime(cents - 22, when);
+    o.detune.linearRampToValueAtTime(cents, when + 0.06);
+    o.connect(lid);
+    o.start(when);
+    o.stop(stop);
+    return o;
+  });
+  if (how.sway && n.len > 0.35) {
+    const lfo = ac.createOscillator();
+    lfo.frequency.value = how.rate;
+    const depth = ac.createGain();
+    // Vibrato only once the note stands.
+    depth.gain.setValueAtTime(0, when + 0.16);
+    depth.gain.linearRampToValueAtTime(how.sway, when + 0.5);
+    lfo.connect(depth);
+    for (const o of reeds) depth.connect(o.detune);
+    lfo.start(when);
+    lfo.stop(stop);
+  }
+  if (how.breath) {
+    const air = ac.createBufferSource();
+    air.buffer = desk.noise;
+    const band = ac.createBiquadFilter();
+    band.type = 'bandpass';
+    band.frequency.value = Math.min(6000, f * 3);
+    band.Q.value = 0.8;
+    const amount = ac.createGain();
+    amount.gain.setValueAtTime(how.breath * 3, when);
+    amount.gain.setTargetAtTime(how.breath, when + 0.03, 0.05);
+    air.connect(band).connect(amount).connect(env);
+    air.start(when, (n.at * 0.37) % 1);
+    air.loop = true;
+    air.stop(stop);
+  }
 }
 
 /** One note of a tune at audio time `when`. */
 function play(desk: Desk, n: MusicNote, when: number) {
-  const { ac, music, noise } = desk;
+  if (n.inst === 'thump') return thump(desk, n, when);
+  const how = BLOWN[n.inst as Player];
+  if (how) return blow(desk, n, when, how);
+  if (isSampled(n.inst as Player)) return strike(desk, n, when);
+  const src = desk.ac.createBufferSource();
+  src.buffer = sampled(desk, n.inst, () => drumOf(n.inst as Drum));
+  const env = desk.ac.createGain();
+  env.gain.value = n.gain;
+  src.connect(env).connect(seatOf(desk, n.inst));
+  src.start(when);
+}
+
+function thump({ ac, music }: Desk, n: MusicNote, when: number) {
   const env = ac.createGain();
   env.connect(music);
-  env.gain.setValueAtTime(0, when);
-  const osc = (type: OscillatorType, frequency: number, to: AudioNode, stop: number) => {
-    const o = ac.createOscillator();
-    o.type = type;
-    o.frequency.value = frequency;
-    o.connect(to);
-    o.start(when);
-    o.stop(stop);
-    return o;
-  };
-  const f = hz(n.key);
-  if (n.inst === 'tick' || n.inst === 'brush') {
-    const src = ac.createBufferSource();
-    src.buffer = noise;
-    const hp = ac.createBiquadFilter();
-    hp.type = n.inst === 'tick' ? 'highpass' : 'bandpass';
-    hp.frequency.value = n.inst === 'tick' ? 7000 : 2400;
-    src.connect(hp).connect(env);
-    env.gain.setValueAtTime(n.gain, when);
-    env.gain.exponentialRampToValueAtTime(0.0001, when + n.len);
-    src.start(when, (n.at * 0.37) % 1.5, n.len + 0.02);
-    return;
-  }
-  if (n.inst === 'thump') {
-    const o = osc('sine', 110, env, when + 0.3);
-    o.frequency.exponentialRampToValueAtTime(46, when + 0.12);
-    env.gain.setValueAtTime(n.gain, when);
-    env.gain.exponentialRampToValueAtTime(0.0001, when + 0.24);
-    return;
-  }
-  if (n.inst === 'pad') {
-    const lp = ac.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.value = 900;
-    lp.connect(env);
-    const end = when + n.len + 0.4;
-    osc('sawtooth', f * 0.997, lp, end);
-    osc('sawtooth', f * 1.003, lp, end);
-    env.gain.linearRampToValueAtTime(n.gain, when + Math.min(0.5, n.len / 3));
-    env.gain.setValueAtTime(n.gain, when + n.len * 0.8);
-    env.gain.linearRampToValueAtTime(0, end);
-    return;
-  }
-  if (n.inst === 'reed') {
-    const lp = ac.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.value = Math.min(3200, f * 4);
-    lp.connect(env);
-    const end = when + n.len + 0.12;
-    const o = osc('square', f, lp, end);
-    const wobble = ac.createGain();
-    wobble.gain.value = f * 0.006;
-    wobble.connect(o.frequency);
-    osc('sine', 5.4, wobble, end);
-    env.gain.linearRampToValueAtTime(n.gain * 0.5, when + 0.03);
-    env.gain.setTargetAtTime(n.gain * 0.34, when + 0.05, 0.15);
-    env.gain.setTargetAtTime(0, when + n.len, 0.03);
-    return;
-  }
-  // Struck and plucked things: a quick start, then the sound dies away by itself.
-  const ring = n.inst === 'bell' ? Math.max(1.4, n.len * 1.6) : n.inst === 'bass' ? n.len * 1.3 : Math.max(0.35, n.len);
-  env.gain.linearRampToValueAtTime(n.gain, when + 0.006);
-  env.gain.exponentialRampToValueAtTime(0.0001, when + ring);
-  osc(n.inst === 'bell' ? 'sine' : 'triangle', f, env, when + ring + 0.02);
-  if (n.inst === 'bell') {
-    const top = ac.createGain();
-    top.connect(env);
-    top.gain.setValueAtTime(0.35, when);
-    top.gain.exponentialRampToValueAtTime(0.001, when + 0.25);
-    osc('sine', f * 4, top, when + 0.3);
-  }
+  const o = ac.createOscillator();
+  o.frequency.value = 110;
+  o.connect(env);
+  o.start(when);
+  o.stop(when + 0.3);
+  o.frequency.exponentialRampToValueAtTime(46, when + 0.12);
+  env.gain.setValueAtTime(n.gain, when);
+  env.gain.exponentialRampToValueAtTime(0.0001, when + 0.24);
 }
 
 /** The time signal: three short, one long, the long one on the hour. */
 function pips(desk: Desk, slot: Slot): Cue[] {
-  if ((slot.n + 1) % SLOTS_PER_HOUR !== 0) return [];
+  if (slot.kind === 'music' || (slot.n + 1) % SLOTS_PER_HOUR !== 0) return [];
   return [3, 2, 1, 0].map((left) => ({
     at: SLOT - left - (left ? 0 : 0.001),
     run: (when) => {
@@ -170,7 +264,7 @@ export interface Cue {
   run: (when: number) => void;
 }
 
-export const tuneCues = (desk: Desk, tune: Pick<Slot['tune'], 'at' | 'len' | 'mood' | 'seed'>): Cue[] =>
+export const tuneCues = (desk: Desk, tune: Parameters<typeof writeTune>[0] & { at: number }): Cue[] =>
   writeTune(tune).map((n): Cue => ({ at: tune.at + n.at, run: (w) => play(desk, n, w) }));
 
 /** The tune and the time signal of a slot, in order. The voices are laid by Radio. */
@@ -186,6 +280,7 @@ const FETCH_AHEAD = 14;
 
 export class Radio {
   playing = false;
+  channel: Channel = 1;
   private ac: AudioContext | undefined;
   private desk: Desk | undefined;
   private timer = 0;
@@ -231,6 +326,20 @@ export class Radio {
     this.tell();
   }
 
+  /** Call from a click, too: what is playing is cut off, and the other channel begins where its clock is. */
+  tuneTo(channel: Channel) {
+    if (channel === this.channel) return;
+    const on = this.playing;
+    this.stop();
+    this.channel = channel;
+    if (on) this.start();
+    else this.tell();
+  }
+
+  private slot(n: number): Slot {
+    return onChannel(this.channel, n, this.news);
+  }
+
   stop() {
     if (!this.playing) return;
     this.playing = false;
@@ -270,7 +379,7 @@ export class Radio {
     // Audio time minus wall time.
     const toAudio = this.ac.currentTime - now;
     for (let n = slotNumber(from); n <= slotNumber(to); n++) {
-      const slot = slotOf(n, this.news);
+      const slot = this.slot(n);
       let cues = this.cues.get(n);
       if (!cues) {
         cues = cuesOf(this.desk, slot);
@@ -300,7 +409,7 @@ export class Radio {
   /** Lays the recorded lines that are due; somebody who tunes in mid-sentence hears the rest of it. */
   private voices(now: number, toAudio: number) {
     const n = slotNumber(now);
-    for (const slot of [slotOf(n, this.news), slotOf(n + 1, this.news)]) {
+    for (const slot of [this.slot(n), this.slot(n + 1)]) {
       for (const line of slot.lines) {
         const start = slot.start + line.at;
         if (start > now + FETCH_AHEAD || start + line.len < now + 0.3 || recordedLength(line.voice, line.text) === undefined) continue;
@@ -330,7 +439,7 @@ export class Radio {
   private speak(now: number) {
     const voice = 'speechSynthesis' in window && japaneseVoice(speechSynthesis.getVoices());
     if (!voice) return;
-    const slot = slotOf(slotNumber(now), this.news);
+    const slot = this.slot(slotNumber(now));
     const t = now - slot.start;
     const line = slot.lines.find((l) => t >= l.at - 0.1 && t < l.at + 1.2);
     if (!line || !this.byDevice(line)) return;

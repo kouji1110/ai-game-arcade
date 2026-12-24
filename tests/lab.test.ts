@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { Ant, LAWS } from '../src/lib/lab/ant';
 import { room, chance as sameDay, dateOf } from '../src/lib/lab/birthday';
+import { collect, expected as fullSet, pair, waitFor } from '../src/lib/lab/gacha';
+import { TOYS } from '../src/lib/lab/gacha-toys';
 import { PEOPLE, TRIES, chance as allFind, circles, fill, rings, search } from '../src/lib/lab/boxes';
 import { buses, expected, nextBus } from '../src/lib/lab/bus';
 import { around, grow, isLess, report } from '../src/lib/lab/friends';
@@ -343,5 +345,34 @@ describe('でたらめに、押してください', () => {
     expect([g.same, g.times]).toEqual([same, times]);
     expect(turns([0, 1, 1, 0])).toBe(2);
     expect(longestRun([0, 1, 1, 1, 0])).toBe(3);
+  });
+});
+
+describe('ガチャ', () => {
+  const mean = (list: number[]) => list.reduce((a, b) => a + b, 0) / list.length;
+
+  it('expects 7381/252 spins for ten kinds, a whole ten of them for the last one', () => {
+    expect(fullSet(10)).toBeCloseTo(7381 / 252, 10);
+    expect(waitFor(10, 9)).toBe(10);
+    expect(fullSet(1)).toBe(1);
+    expect(TOYS.length).toBe(10);
+  });
+
+  it('collects about that many when really spun', () => {
+    const rnd = random(5);
+    const all = Array.from({ length: 20000 }, () => collect(rnd, 10));
+    expect(all.every((w) => w.length === 10 && w[0] === 1)).toBe(true);
+    expect(mean(all.map((w) => w.reduce((a, b) => a + b, 0)))).toBeCloseTo(7381 / 252, 0);
+    expect(mean(all.map((w) => w[9]!))).toBeCloseTo(10, 0);
+  });
+
+  it('needs fewer spins each when two hand each other their doubles', () => {
+    // Until every kind has come twice: kinds × ∫ 1 − (1 − e^−t (1 + t))^kinds dt
+    let exact = 0;
+    for (let t = 0.005; t < 60; t += 0.01) exact += 10 * (1 - (1 - Math.exp(-t) * (1 + t)) ** 10) * 0.01;
+    const rnd = random(8);
+    const both = mean(Array.from({ length: 20000 }, () => pair(rnd, 10)));
+    expect(both).toBeCloseTo(exact, 0);
+    expect(both / 2).toBeLessThan(fullSet(10));
   });
 });

@@ -1,0 +1,28 @@
+---
+/** A story read down a pillar: the wood runs along the whole text, and every heading is a pencil line across it. */
+import { parseMarks } from '../lib/pillar';
+
+const { body } = Astro.props as { body: string };
+const marks = parseMarks(body);
+/** The five lines that stand together, a little apart, as five hands drew them. */
+const five = [-9, -5, -2, 3, 7];
+---
+
+<div class="pillar">
+  {marks.map((m) => (
+    <section class:list={['pl-mark', { 'is-floor': m.cm === 0, 'is-water': m.who === '水' }]} style={`--down:${m.down}`}>
+      <div class="pl-wood" aria-hidden="true">
+        {m.who === '線だけ' ? five.map((y, i) => <i style={`--y:${y}px;--w:${[72, 84, 78, 60, 66][i]}%`} />) : m.cm > 0 && <i />}
+        <span class="pl-cm">{m.cm}</span>
+        {m.who === '釘の穴' && <b class="pl-hole" />}
+        {m.who === '電車' && (
+          <svg class="pl-train" viewBox="0 0 64 34"><path d="M4 7Q30 3 60 6L61 25Q30 28 5 26ZM10 11l9-1 0 8-9 0ZM23 10l9 0 0 8-9 0ZM36 10l8 0 1 8-9 0ZM49 10l7 0 0 8-7 0Z" /><circle cx="15" cy="30" r="3" /><circle cx="48" cy="29" r="3" /><path d="M25 14h.5M28 15h.5M30 13.5h.5" /></svg>
+        )}
+      </div>
+      <div class="pl-text">
+        <h2><span class="pl-sr">{m.cm}センチ </span><b>{m.who}</b>{m.when && <span>{m.when}</span>}</h2>
+        {m.lines.map((l) => <p>{l}</p>)}
+      </div>
+    </section>
+  ))}
+</div>

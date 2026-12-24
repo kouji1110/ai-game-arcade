@@ -2,7 +2,7 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ZukanVols from '../../../components/ZukanVols.astro';
 import { HAIR, MICRO, isBeyond, lengthText, microCode, microPath } from '../../../lib/zukan/mikuro';
-import { zukanPath } from '../../../lib/zukan/items';
+import { spacePath } from '../../../lib/zukan/items';
 import { pic } from '../../../lib/pic';
 
 const base = import.meta.env.BASE_URL;
@@ -16,6 +16,8 @@ const gap = (i: number) => (i ? Math.round(24 + Math.log2(MICRO[i - 1]!.span / M
       <ZukanVols at="mikuro" />
       <h1><span class="nw">下へ送ると、</span><span class="nw">小さくなります。</span></h1>
       <p>下に立っているのが、あなたです。足もとの細い線が、髪の毛1本。どちらも、ほぼ実物大です。どこまで小さくなっても、髪の毛は、正しい大きさで足もとに見えています。</p>
+      <p><b>ダニなどの小さい生きものが、大きく出ます。苦手な人は気をつけてください。</b></p>
+      <p class="zmi-lids"><button type="button" class="btn btn-quiet" data-lids aria-pressed="false">虫や菌に、ふたをする</button></p>
     </header>
     <p class="zmi-meter" aria-hidden="true"><span>いま、あなたの背は</span><span data-pre></span><b class="num" data-num>1.4</b><span data-unit>cm</span></p>
     <ol class="zmi-items">
@@ -45,6 +47,7 @@ const gap = (i: number) => (i ? Math.round(24 + Math.log2(MICRO[i - 1]!.span / M
               <a href={microPath(base, s.slug)} data-new-id={`z:${s.slug}`}>
                 <span class="zmi-pic" data-span={s.span}>
                   <img {...pic(`/zukan/mikuro/${s.slug}.webp`, 374, 540, 760)} alt="" width="960" height="960" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+                  {s.shiver && <span class="zmi-lid" data-lid={s.shiver} hidden={s.shiver === 'open'}><b>ふたをしています</b><span>{s.shiver === 'shut' ? 'ぞわっとする人が、多いので。' : '虫や菌のなかまです。'}</span><i>押すと、取れます</i></span>}
                 </span>
                 <span class="zmi-text">
                   <span class="zk-code num">{microCode(s)}　{s.of} {lengthText(s.m)}</span>
@@ -61,7 +64,7 @@ const gap = (i: number) => (i ? Math.round(24 + Math.log2(MICRO[i - 1]!.span / M
     <div class="zmi-end">
       <h2>髪の毛は、もう、<br />見わたすかぎりの地面です。</h2>
       <p>足もとに草のように生えているのは、髪の毛をおおう、あぶらの分子。1本の高さは、100万分の1〜2ミリです。</p>
-      <p class="zmi-go"><button type="button" class="btn btn-hi" data-grow>大きく、もどる</button><a class="btn btn-quiet" href={zukanPath(base)}>宇宙へ行く</a></p>
+      <p class="zmi-go"><button type="button" class="btn btn-hi" data-grow>大きく、もどる</button><a class="btn btn-quiet" href={spacePath(base)}>宇宙へ行く</a></p>
     </div>
     <div class="zmi-hold" aria-hidden="true"><canvas data-stage></canvas><p class="zmi-hair" data-hair></p></div>
   </div>
@@ -70,10 +73,12 @@ const gap = (i: number) => (i ? Math.round(24 + Math.log2(MICRO[i - 1]!.span / M
 <script>
   import { onPage } from '../../../lib/page-life';
   import { shrink } from '../../../scripts/zukan/shrink';
+  import { lids } from '../../../scripts/zukan/lids';
 
   onPage('zukan-shrink', (signal) => {
     const root = document.querySelector<HTMLElement>('[data-shrink]');
     if (!root) return;
+    lids(root, signal);
     shrink(root, signal);
     // Back up the whole way at once: a hair becomes a thread again in a few seconds.
     root.querySelector('[data-grow]')!.addEventListener('click', () => {

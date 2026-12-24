@@ -2,7 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
-import { ITEMS, byLight, byTrain, codeOf, round, zukanPath, type Item } from '../../lib/zukan/items';
+import { ITEMS, byLight, byTrain, codeOf, round, spacePath, zukanPath, type Item } from '../../lib/zukan/items';
 import { joinBase } from '../../lib/paths';
 import SpecimenCase from '../../components/SpecimenCase.astro';
 
@@ -25,7 +25,7 @@ const big = size && Math.max(size.own, size.ref);
     <div class="zk-one">
       <SpecimenCase picture={`/zukan/${item.slug}.jpg`} label={`${item.name}の標本`} />
       <div class="zk-say">
-        <p class="back"><a href={zukanPath(base)}>← カタログ</a></p>
+        <p class="back"><a href={spacePath(base)}>← カタログ</a></p>
         <p class="zk-code num">{codeOf(item)}</p>
         <h1>{item.yomi}</h1>
         <p class="zk-name">{item.name}</p>
@@ -109,7 +109,7 @@ const big = size && Math.max(size.own, size.ref);
       <a href={zukanPath(base, prev.slug)}><small>前の品</small>{prev.yomi}</a>
       <a href={zukanPath(base, next.slug)}><small>次の品</small>{next.yomi}</a>
     </nav>
-    <NextPicks current="zukan:uchu" all={{ href: zukanPath(base), label: 'この巻をぜんぶ見る' }} />
+    <NextPicks current="zukan:uchu" all={{ href: spacePath(base), label: 'この巻をぜんぶ見る' }} />
   </article>
 </BaseLayout>
 

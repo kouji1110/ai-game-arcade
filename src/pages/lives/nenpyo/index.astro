@@ -1,59 +1,23 @@
 ---
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { byDecade, isFuture, lifeHues, publishedPeople, timelineRows } from '../../../lib/lives';
-import { lifeTimelinePath, livesPath } from '../../../lib/paths';
+import LifeYears from '../../../components/LifeYears.astro';
+import { jstDay } from '../../../lib/dates';
+import { decadeOf } from '../../../lib/lives';
+import { castOf } from '../../../lib/lives-cast';
+import { openingYear } from '../../../lib/lives-wall';
 
-const people = publishedPeople(await getCollection('people'));
-const chapters = (await getCollection('chapters')).filter((c) => !c.data.draft);
-const decades = byDecade(timelineRows<CollectionEntry<'people'>, CollectionEntry<'chapters'>>(people, chapters));
-const base = import.meta.env.BASE_URL;
-const hues = lifeHues(people);
-const now = new Date();
+/** The way in is the wall (/lives/). This address, which people hold and pages name, opens the year the wall opens on today. */
+const year = openingYear(castOf(await getCollection('people'), await getCollection('chapters')), jstDay(new Date()));
 ---
 
-<BaseLayout
-  title="年表（いくつもの一生）"
-  description="同じ年を、何人もの一生の目で読む年表。ある人が0歳の年に、別の人はまだ生まれていない。"
->
-  <p class="back"><a href={livesPath(base)}>&larr; いくつもの一生</a></p>
-  <header class="tl-head">
-    <h1>年表</h1>
-    <p>同じ年に、それぞれの人が何をしていたかを並べています。10年ごとに1ページです。</p>
-  </header>
-  <ol class="decades">
-    {
-      decades.map(({ decade, rows }) => {
-        const seen = new Set(rows.flatMap((r) => r.cells.filter((c) => c.cell.kind === 'entry').map((c) => c.person.id)));
-        const who = people.filter((p) => seen.has(p.id)).toSorted((a, b) => a.data.born - b.data.born);
-        const count = rows.reduce((n, r) => n + r.cells.filter((c) => c.cell.kind === 'entry').length, 0);
-        return (
-          <li>
-            <a href={lifeTimelinePath(base, undefined, decade)}>
-              <strong>
-                {decade}
-                <small>年代</small>
-              </strong>
-              {rows.every((r) => isFuture(r.year, now)) && <span class="chip chip-hi dc-future">AIが考えた未来</span>}
-              <span class="dc-who">
-                {who.map((p) => (
-                  <span class="who hue" style={`--hue:${hues.get(p.id) ?? 0}`}>
-                    {p.data.short}
-                  </span>
-                ))}
-              </span>
-              <span class="dc-count">
-                {rows.length}年ぶん・のべ{count}人
-              </span>
-            </a>
-          </li>
-        );
-      })
-    }
-  </ol>
+<BaseLayout title="年表（いくつもの一生）" description="同じ年を、何人もの一生の目で読む年表。ある人が0歳の年に、別の人はまだ生まれていない。">
+  <h1 class="sr-only">いくつもの一生の年表</h1>
+  <LifeYears decade={decadeOf(year)} year={year} />
 </BaseLayout>
 
 <style is:global>
   @import '../../../styles/lives.css';
-  @import '../../../styles/lives-timeline.css';
+  @import '../../../styles/lives-ruler.css';
+  @import '../../../styles/lives-years.css';
 </style>

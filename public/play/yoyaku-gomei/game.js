@@ -1,5 +1,5 @@
 import * as L from './logic.js';
-import { RYOKAN_ART } from './draw.js';
+import { RYOKAN_ART, shoes } from './draw.js';
 import { EKI_ART } from './eki-draw.js';
 import { STRONG } from './knots.js';
 import { PLACES, askWords, clueWords, gist, heardOf, helloWords, lastWords, murmurs, pushText, reasonText, say, thought } from './words.js';
@@ -63,6 +63,8 @@ let acts = {};
 let votes = null;
 /** 押す所をさす指 */
 const YUBI = '<svg class="yubi" viewBox="0 0 26 33" aria-hidden="true"><path d="M6 21V4.2a3 3 0 0 1 6 0V13h7a5 5 0 0 1 5 5v4.5A8.5 8.5 0 0 1 15.5 31h-3A8.5 8.5 0 0 1 4 24.5L1.3 19.5a2.4 2.4 0 0 1 4.1-2.5z"/></svg>';
+/** 顔の下に、その人のくつが1足。いなくなると、くつもない。たぬき（雪だるま）だった人のは、葉っぱ（水）になる */
+const pair = (state, name = '') => `<svg class="kutsu" viewBox="0 0 72 94" ${name ? `role="img" aria-label="${name}"` : 'aria-hidden="true"'}>${shoes(W.id, state)}</svg>`;
 function faces(point = false) {
   return `<div class="faces">${g.alive.map((on, i) => {
     const tan = g.how[i] === 'bath' && g.roles[i] === 'tanuki' || i !== YOU && g.roles[YOU] === 'tanuki' && g.roles[i] === 'tanuki';
@@ -71,7 +73,7 @@ function faces(point = false) {
     const aim = point && ui.now === i;
     const cls = [on ? '' : 'out', tan ? 'tanuki' : '', ui.now === i ? 'now' : '', aim ? 'aim' : ''].join(' ');
     const state = on ? (tan ? U.st.pal : '') : g.how[i] === 'night' ? U.st.night : tan ? U.st.foe : U.st.out;
-    return `<button data-act="who" data-i="${i}" class="${cls}" aria-label="${san(i)}${state ? `、${state}` : ''}${mark ? `、しるし${mark}` : ''}">${D.chip(i, { out: W.id === 'eki' && tan ? 'snow' : g.how[i] })}<span>${W.NAMES[i]}</span>${n ? `<i class="n">${n}</i>` : mark ? `<i class="${mark === '×' ? 'bad' : ''}">${mark}</i>` : ''}${aim ? YUBI : ''}</button>`;
+    return `<button data-act="who" data-i="${i}" class="${cls}" aria-label="${san(i)}${state ? `、${state}` : ''}${mark ? `、しるし${mark}` : ''}">${D.chip(i, { out: W.id === 'eki' && tan ? 'snow' : g.how[i] })}<span>${W.NAMES[i]}</span>${pair(!on && tan ? 'foe' : on ? '' : 'none')}${n ? `<i class="n">${n}</i>` : mark ? `<i class="${mark === '×' ? 'bad' : ''}">${mark}</i>` : ''}${aim ? YUBI : ''}</button>`;
   }).join('')}</div>`;
 }
 function show({ stage, cls = '', words, foot, on = {}, fact = true, strip = true, live = false, point = '' }) {
@@ -535,6 +537,10 @@ function skip() {
 }
 
 /* ---------- 会計 ---------- */
+/** くつ箱: 7足のうち、2足が葉っぱになった */
+const genkan = (ts) => `<ul class="genkan">${W.NAMES.map((n, i) => `<li>${pair(ts.includes(i) ? 'foe' : '')}<b>${n}</b></li>`).join('')}</ul>`;
+/** 送る絵: 上に会計、下にくつ箱 */
+const card = (ts, bill) => `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800"><rect width="1280" height="800" fill="${W.id === 'eki' ? '#2a3a6b' : '#0b4648'}"/>${bill.replace(/<svg[^>]*>/, '<svg x="0" y="0" width="1280" height="590" viewBox="0 106 390 180" preserveAspectRatio="xMidYMid slice">')}<g>${W.NAMES.map((n, i) => `<g transform="translate(${62 + i * 176} 606) scale(1.28)">${shoes(W.id, ts.includes(i) ? 'foe' : '')}</g><text x="${108 + i * 176}" y="772" font-size="32" font-weight="800" text-anchor="middle" fill="#f3e2b4" font-family="'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif">${n}</text>`).join('')}</g></svg>`;
 function end() {
   if (!g.over) g.over = L.check(g) ?? 'tanuki';
   const meTan = g.roles[YOU] === 'tanuki';
@@ -560,7 +566,7 @@ function end() {
   const today = ui.today;
   show({
     stage: D.bill(g.over, Array.from({ length: N }, (_, i) => ({ i, t: ts.includes(i) }))), fact: false, strip: false,
-    words: `<span class="tag">${g.over === 'people' ? U.winP : U.winF}${won ? '・あなたの勝ち' : ''}</span><h2 role="status">${U.were(names)}</h2><p>${how}</p>${today ? `<p class="mind">${today.again ? '今日の記録は、さいしょの1回のままです。' : `今日の宴会を、記録しました。${streakLine(ui.result.streak)}。`}あしたの宴会は、0時にかわります。</p>` : ''}`,
+    words: `<span class="tag">${g.over === 'people' ? U.winP : U.winF}${won ? '・あなたの勝ち' : ''}</span><h2 role="status">${U.were(names)}</h2>${genkan(ts)}<p>${how}</p>${today ? `<p class="mind">${today.again ? '今日の記録は、さいしょの1回のままです。' : `今日の宴会を、記録しました。${streakLine(ui.result.streak)}。`}あしたの宴会は、0時にかわります。</p>` : ''}`,
     foot: go('minds', 'みんなの頭の中', 'sub') + (today ? go('home', 'はじめの画面へ') : go('again', U.again)),
     on: { minds: review, again: () => begin(), home, quit: home },
   });
@@ -673,7 +679,7 @@ async function paint(src) {
 }
 async function sendResult(won, names, meTan) {
   const text = `${W.id === 'ryokan' ? '予約は5名様です' : `予約は5名様です「${U.title}」`}\n${g.over === 'people' ? U.winP : U.winF}（わたしは${meTan ? W.foe : '人'}で、${won ? '勝ち' : '負け'}）\n${W.foe}は${names.replace('あなた', 'わたし')}。${ui.peak ? `いちばんうたがわれたとき、${ui.peak}%` : ''}`;
-  const src = view.querySelector('.stage svg').outerHTML.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800"');
+  const src = card(L.tanukis(g), view.querySelector('.stage svg').outerHTML);
   send(text);
   send(text, await paint(src));
 }
@@ -688,7 +694,10 @@ function setPlace(id) {
   $('app').querySelector('.poster-head p').innerHTML = U.lead;
   $('start').querySelector('b').textContent = U.start;
   $('foe').textContent = W.foe;
-  $('art').innerHTML = D.poster();
+  // 山の旅館では、ポスターをそのまま掛ける。雪の駅は、駅の絵
+  const inn = W.id === 'ryokan';
+  $('title').classList.toggle('hung', inn);
+  $('title').querySelector('.poster-art').innerHTML = inn ? '<img src="poster.jpg" alt="" width="900" height="1200" />' : D.poster();
   for (const b of document.querySelectorAll('[data-place-id]')) b.setAttribute('aria-pressed', String(b.dataset.placeId === W.id));
 }
 $('places').addEventListener('click', (e) => { const id = e.target.closest('[data-place-id]')?.dataset.placeId; if (id) { write('place', id); setPlace(id); } });

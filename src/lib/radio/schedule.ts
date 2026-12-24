@@ -33,7 +33,7 @@ export interface Tune {
   mood: Mood;
   seed: number;
 }
-export type SlotKind = Corner | 'weather' | 'road' | 'news' | 'live' | 'serial' | 'box';
+export type SlotKind = Corner | 'weather' | 'road' | 'news' | 'live' | 'serial' | 'box' | 'music';
 export interface Slot {
   /** Slots since 1970 in Japan time; also the seed of its tune. */
   n: number;
@@ -69,6 +69,7 @@ export const CORNERS: Record<SlotKind, string> = {
   live: '部長の実況中継',
   serial: 'つづきの電話',
   box: '長い番組',
+  music: '曲だけの放送',
 };
 
 /** What each of the hour's 30 slots holds. */
@@ -233,9 +234,9 @@ export function slotOf(n: number, news: readonly string[] = [], pieces: readonly
   const { hour, day, ymd } = jst(start);
   const i = ((n % SLOTS_PER_HOUR) + SLOTS_PER_HOUR) % SLOTS_PER_HOUR;
   const mood = moodAt(hour);
-  const plan = planOf(ymd).map((k, at) => (k === 'talk' && mood === 'night' && at !== TALK_AT_NIGHT ? 'night' : k));
+  const plan = planOf(ymd).map((k, at): SlotKind => (k === 'talk' && mood === 'night' && at !== TALK_AT_NIGHT ? 'night' : k));
   const part = boxPartAt(ymd, hour, i);
-  const kind = part ? 'box' : plan[i];
+  const kind = (part ? 'box' : plan[i]) as Exclude<SlotKind, 'music'>;
   // How many slots of this kind have gone by, so that a pool is dealt right through.
   const before = (list: readonly SlotKind[]) => list.filter((x) => x === kind).length;
   const k = (day * 24 + hour) * before(plan) + before(plan.slice(0, i)) + day;
@@ -293,6 +294,23 @@ export function slotOf(n: number, news: readonly string[] = [], pieces: readonly
     ...(part && { part }),
   };
 }
+
+/** The second channel: the same clock, and nothing but tunes, one every two minutes. */
+export function musicSlotOf(n: number): Slot {
+  const start = n * SLOT - JST;
+  const mood = moodAt(jst(start).hour);
+  // Its own numbers, so that the two channels never play the same tune.
+  const seed = n + 500_000_000;
+  const rng = mulberry(seed * 7);
+  const pick = <T,>(list: readonly T[]) => list[Math.floor(rng() * list.length)];
+  // The four bands of the hour take turns.
+  const forms = TUNE_FORMS[mood];
+  const title = `${pick(TUNE_THINGS)}の${forms[((n % forms.length) + forms.length) % forms.length]}`;
+  return { n, start, kind: 'music', corner: CORNERS.music, title, sky: skyAt(start), lines: [], tune: { title, at: 0.8, len: SLOT - GAP - 0.8, mood, seed } };
+}
+/** 1: talk and tunes, 2: tunes only. */
+export type Channel = 1 | 2;
+export const onChannel = (channel: Channel, n: number, news: readonly string[] = []): Slot => (channel === 2 ? musicSlotOf(n) : slotOf(n, news));
 
 export const slotNumber = (sec: number) => Math.floor((sec + JST) / SLOT);
 

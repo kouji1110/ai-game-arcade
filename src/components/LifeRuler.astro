@@ -1,0 +1,41 @@
+---
+/**
+ * The lives themselves as a ruler: one line each, a dot for a longer scene, a thread where two of them touch. Under the wall of
+ * /lives/ and under the 年表 (src/scripts/life-ruler.ts moves it; the page around it holds --at, the place of the year).
+ */
+import type { Cast, Meet } from '../lib/lives-cast';
+import { lifeLines, yearAt } from '../lib/lives-wall';
+
+interface Props {
+  people: readonly Cast[];
+  meets: readonly Meet[];
+  year: number;
+  thisYear: number;
+}
+const { people, meets, year, thisYear } = Astro.props;
+const score = lifeLines(people, meets);
+const at = (y: number) => `${yearAt(y, score.from, score.to).toFixed(2)}%`;
+const decades = Array.from({ length: Math.floor((score.to - score.from) / 10) + 1 }, (_, i) => Math.ceil(score.from / 10) * 10 + i * 10).filter((y) => y <= score.to - 3);
+const hue = new Map(people.map((p) => [p.id, p.hue]));
+---
+
+<div class="lw-dock" data-dock style={`--n:${people.length + 1}`}>
+  <button type="button" class="lw-step" data-step="-1" aria-label="1年前" hidden>‹</button>
+  <div class="lw-ruler" data-ruler aria-label="見る年">
+    <span class="lw-year" data-year-now>{year}年</span>
+    <svg viewBox={`0 0 ${score.w} ${score.h}`} preserveAspectRatio="none" aria-hidden="true">
+      {score.meets.map((m) => <path class="lw-meet" d={`M${m.x} ${m.y0}V${m.y1}`} />)}
+      {score.lines.map((l) => (
+        <g class="hue" style={`--hue:${hue.get(l.id)}`}>
+          <path class="lw-life" d={`M${l.x0} ${l.y}H${l.x1}`} />
+          {l.scenes.length > 0 && <path class="lw-scene" d={l.scenes.map((x) => `M${x} ${l.y}h.01`).join('')} />}
+        </g>
+      ))}
+      <path class="lw-mine" data-mine d="" />
+    </svg>
+    <span class="lw-cursor" aria-hidden="true"></span>
+    {decades.map((y) => <span class:list={['lw-decade', (y % 20 !== 0 || Math.abs(y - thisYear) < 9) && 'is-odd']} style={`left:${at(y)}`} aria-hidden="true">{y}</span>)}
+    <span class="lw-now" style={`left:${at(thisYear)}`} aria-hidden="true">いま</span>
+  </div>
+  <button type="button" class="lw-step" data-step="1" aria-label="1年あと" hidden>›</button>
+</div>

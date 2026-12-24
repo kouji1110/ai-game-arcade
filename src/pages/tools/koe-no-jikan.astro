@@ -23,6 +23,8 @@ const samples = [
     text: 'はじめまして、今日からこの部署でお世話になる〇〇です。前の職場では六年間、倉庫の在庫を数える仕事をしていました。数を合わせるのは得意ですが、人の名前を覚えるのは少し苦手です。二回目にお名前をうかがってしまったら、すみません。三回目までには必ず覚えます。休みの日は、近所の銭湯をめぐっています。これまでに四十二軒行きました。おすすめを聞かれたら、たぶん十分は話します。仕事では、まず皆さんのやり方を覚えるところから始めます。分からないことはすぐに聞きますので、どうぞよろしくお願いいたします。',
   },
 ];
+// 何も入れていないあいだに出ている見本
+const example = samples[1]!;
 const targets = [
   { value: '0', label: 'なし' },
   { value: '30', label: '30秒' },
@@ -34,74 +36,74 @@ const targets = [
 ---
 
 <BaseLayout title={tool.title} description={tool.summary}>
-  <header class="tool-head">
+  <header class="tool-head is-lean">
     <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
     <h1>{tool.title}</h1>
-    <p>スピーチやあいさつの原稿を貼ると、声に出して読む時間の目安が出ます。「30秒」「1分」の位置にも印が入ります。</p>
   </header>
 
-  <div class="tool" data-koe>
-    <div class="bench">
-      <section class="pane" aria-label="原稿と読み方">
-        <div class="field">
-          <label class="field-label" for="koe-text">原稿</label>
-          <textarea id="koe-text" rows="9" maxlength="10000" placeholder="ここに原稿を貼るか、書いてください。" spellcheck="false"></textarea>
-          <p class="tool-picks">
-            <span class="tool-picks-label">見本で試す</span>
-            {
-              samples.map((x) => (
-                <button type="button" class="tool-pick" data-sample={x.text}>
-                  {x.label}
-                </button>
-              ))
-            }
-            <button type="button" class="tool-pick tool-pick-quiet" data-clear>消す</button>
-          </p>
+  <div class="tool koe duo" data-koe>
+    <section class="koe-sheet" aria-label="原稿と時間">
+      <div class="koe-top">
+        <p class="koe-whose" data-whose><span class="tool-sample">見本</span><span data-whose-text>{example.label}</span></p>
+        <div class="koe-clock">
+          <p class="tool-time" data-time aria-live="polite">0秒</p>
+          <button type="button" class="koe-play" data-play aria-label="読むはやさで再生">
+            <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path class="koe-go" d="M7 4l14 8-14 8z" /><path class="koe-halt" d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>
+          </button>
         </div>
-
-        <fieldset class="tool-seg koe-speeds">
-          <legend>読む速さ</legend>
-          {
-            speeds.map(([id, s]) => (
-              <label>
-                <input type="radio" name="koe-speed" value={id} checked={id === 'normal'} />
-                <span>{s.label}<small>{s.cpm}字/分</small></span>
-              </label>
-            ))
-          }
-        </fieldset>
-
-        <div class="tool-target">
-          <label class="field-label" for="koe-target">目標の長さ<small>こえると知らせます</small></label>
-          <select id="koe-target">
-            {targets.map((t) => <option value={t.value}>{t.label}</option>)}
-          </select>
-          <span class="tool-free" data-free hidden>
-            <input id="koe-free" type="number" inputmode="numeric" min="1" max="3600" value="90" aria-label="目標の秒数" /> 秒
-          </span>
-        </div>
-
-        <p class="tool-note">書いた文はこの端末の中だけに保存され、どこにも送られません。</p>
-      </section>
-
-      <div class="out">
-        <div class="tool-result" aria-live="polite">
-          <p class="tool-label">読む時間の目安</p>
-          <p class="tool-time" data-time>0秒</p>
-          <p class="tool-meta"><span data-chars>0</span> 字（「、」「。」で息をつく間も入れた時間）</p>
-          <p class="tool-diff" data-diff></p>
-        </div>
-
-        <section class="pane" aria-labelledby="koe-preview">
-          <div class="tool-preview-head">
-            <h2 id="koe-preview">どこが何秒か</h2>
-            <button type="button" class="btn" data-practice disabled>練習する</button>
-          </div>
-          <div class="tool-text" data-preview>
-            <p class="tool-empty">原稿を入れると、ここに印つきで出ます。</p>
-          </div>
-        </section>
+        <div class="koe-line"><i data-bar></i></div>
+        <p class="tool-meta"><b data-clock>0:00</b><small><span data-chars>0</span>字</small></p>
+        <p class="tool-diff" data-diff></p>
       </div>
+
+      <div class="koe-paste">
+        <textarea id="koe-text" rows="2" maxlength="10000" aria-label="原稿" placeholder="自分の原稿をここに貼る" spellcheck="false"></textarea>
+      </div>
+
+      <div class="tool-text" data-preview></div>
+    </section>
+
+    <div class="koe-side">
+      <p class="koe-acts">
+        <button type="button" class="btn" data-practice>大きな文字で練習する</button>
+        <button type="button" class="btn btn-quiet" data-use>この見本を直して使う</button>
+        <button type="button" class="btn btn-quiet" data-clear hidden>原稿を消す</button>
+      </p>
+
+      <fieldset class="tool-seg koe-speeds">
+        <legend>読む速さ</legend>
+        {
+          speeds.map(([id, s]) => (
+            <label>
+              <input type="radio" name="koe-speed" value={id} checked={id === 'normal'} />
+              <span>{s.label}<small>{s.cpm}字/分</small></span>
+            </label>
+          ))
+        }
+      </fieldset>
+
+      <div class="tool-target">
+        <label class="field-label" for="koe-target">目標の長さ<small>こえると知らせます</small></label>
+        <select id="koe-target">
+          {targets.map((t) => <option value={t.value}>{t.label}</option>)}
+        </select>
+        <span class="tool-free" data-free hidden>
+          <input id="koe-free" type="number" inputmode="numeric" min="1" max="3600" value="90" aria-label="目標の秒数" /> 秒
+        </span>
+      </div>
+
+      <p class="tool-picks">
+        <span class="tool-picks-label">ほかの見本</span>
+        {
+          samples.map((x) => (
+            <button type="button" class="tool-pick" data-sample={x.text} data-label={x.label}>
+              {x.label}
+            </button>
+          ))
+        }
+      </p>
+
+      <p class="tool-note">書いた文はこの端末の中だけに保存され、どこにも送られません。</p>
     </div>
 
     <div class="practice" data-overlay role="dialog" aria-modal="true" aria-label="練習" hidden>
@@ -160,6 +162,18 @@ const targets = [
       const diffEl = q('[data-diff]');
       const preview = q('[data-preview]');
       const practiceBtn = q<HTMLButtonElement>('[data-practice]');
+      const playBtn = q<HTMLButtonElement>('[data-play]');
+      const bar = q('[data-bar]');
+      const clockEl = q('[data-clock]');
+      const whose = q('[data-whose]');
+      const whoseText = q('[data-whose-text]');
+      const useBtn = q<HTMLButtonElement>('[data-use]');
+      const clearBtn = q<HTMLButtonElement>('[data-clear]');
+      // 何も入れていないあいだは見本を出す。
+      const first = root.querySelectorAll<HTMLButtonElement>('[data-sample]')[1]!;
+      let example = { text: first.dataset.sample ?? '', label: first.dataset.label ?? '' };
+      const isExample = () => charCount(text.value) === 0;
+      const source = () => (isExample() ? example.text : text.value);
       const overlay = q('[data-overlay]');
       const ptext = q('[data-ptext]');
       const pclock = q('[data-pclock]');
@@ -185,30 +199,78 @@ const targets = [
         /* storage unavailable: the text just is not remembered */
       }
 
+      // ---- その場で読む ----
+      let line = buildTimeline('', 300);
+      let letters: HTMLElement[] = [];
+      let at = 0;
+      let from = 0;
+      let frame = 0;
+      let running = false;
+
+      const show = () => {
+        const n = at > 0 ? readCount(line, at) : 0;
+        preview.classList.toggle('is-playing', at > 0);
+        letters.forEach((s, i) => {
+          s.classList.toggle('is-read', i < n - 1);
+          s.classList.toggle('is-now', i === n - 1);
+        });
+        bar.style.width = `${line.total > 0 ? Math.min(100, (at / line.total) * 100) : 0}%`;
+        clockEl.textContent = `${clock(at)} / ${clock(Math.round(line.total))}`;
+      };
+      const halt = () => {
+        running = false;
+        cancelAnimationFrame(frame);
+        playBtn.classList.remove('is-on');
+        playBtn.setAttribute('aria-label', '読むはやさで再生');
+      };
+      const step = (now: number) => {
+        if (!running) return;
+        at = Math.min(line.total, (now - from) / 1000);
+        show();
+        // 読んでいる字が画面の外へ出たら、ついていく
+        const box = preview.querySelector('.is-now')?.getBoundingClientRect();
+        if (box && (box.bottom > window.innerHeight - 24 || box.top < 80)) {
+          window.scrollBy({ top: box.top - window.innerHeight * 0.35, behavior: 'instant' });
+        }
+        if (at >= line.total) halt();
+        else frame = requestAnimationFrame(step);
+      };
+      playBtn.addEventListener('click', () => {
+        if (running) return halt();
+        if (at >= line.total) at = 0;
+        running = true;
+        playBtn.classList.add('is-on');
+        playBtn.setAttribute('aria-label', 'とめる');
+        from = performance.now() - at * 1000;
+        frame = requestAnimationFrame(step);
+      });
+      signal.addEventListener('abort', halt);
+
       const render = () => {
-        const src = text.value;
+        halt();
+        at = 0;
+        const src = source();
         const chars = [...src];
-        const tl = buildTimeline(src, SPEEDS[speedId()].cpm);
+        const tl = (line = buildTimeline(src, SPEEDS[speedId()].cpm));
         const goal = target();
+        const guest = isExample();
         timeEl.textContent = formatDuration(tl.total);
         charsEl.textContent = String(charCount(src));
-        practiceBtn.disabled = charCount(src) === 0;
+        whose.hidden = !guest;
+        whoseText.textContent = example.label;
+        useBtn.hidden = !guest;
+        clearBtn.hidden = !text.value;
+        text.rows = guest ? 2 : 7;
         diffEl.className = 'tool-diff';
         diffEl.textContent = '';
-        if (goal > 0 && charCount(src) > 0) {
+        if (goal > 0) {
           const r = compareTarget(tl.total, goal);
           diffEl.textContent = `目標 ${formatDuration(goal)}：${r.message}`;
           diffEl.classList.add(`is-${r.kind}`);
         }
 
         preview.replaceChildren();
-        if (charCount(src) === 0) {
-          const p = document.createElement('p');
-          p.className = 'tool-empty';
-          p.textContent = '原稿を入れると、ここに印つきで出ます。';
-          preview.append(p);
-          return;
-        }
+        letters = [];
         const cut = goal > 0 ? cutIndex(tl, goal) : undefined;
         const events: { index: number; label: string; cut: boolean }[] = markPositions(tl).map((m) => ({
           index: snapIndex(src, m.index),
@@ -222,7 +284,12 @@ const targets = [
         const addText = (to: number) => {
           if (to <= pos) return;
           const span = document.createElement('span');
-          span.textContent = chars.slice(pos, to).join('');
+          for (const c of chars.slice(pos, to)) {
+            const letter = document.createElement('i');
+            letter.textContent = c;
+            letters.push(letter);
+            span.append(letter);
+          }
           if (over) span.className = 'is-over';
           preview.append(span);
           pos = to;
@@ -240,6 +307,7 @@ const targets = [
           preview.append(mark);
         }
         addText(chars.length);
+        show();
       };
 
       let saveTimer: number | undefined;
@@ -262,12 +330,24 @@ const targets = [
       free.addEventListener('input', render);
       for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-sample]')) {
         btn.addEventListener('click', () => {
-          if (text.value.trim() && text.value !== btn.dataset.sample && !confirm('いまの原稿を見本に入れかえますか？')) return;
+          // 見本を見ているあいだは、見本を差しかえるだけ。
+          if (isExample()) {
+            example = { text: btn.dataset.sample ?? '', label: btn.dataset.label ?? '' };
+            render();
+            return;
+          }
+          if (text.value !== btn.dataset.sample && !confirm('いまの原稿を見本に入れかえますか？')) return;
           text.value = btn.dataset.sample ?? '';
           text.dispatchEvent(new Event('input'));
         });
       }
-      q('[data-clear]').addEventListener('click', () => {
+      useBtn.addEventListener('click', () => {
+        text.value = example.text;
+        text.dispatchEvent(new Event('input'));
+        text.focus();
+      });
+      clearBtn.addEventListener('click', () => {
+        window.clearTimeout(saveTimer);
         text.value = '';
         try {
           localStorage.removeItem(KEY);
@@ -365,10 +445,11 @@ const targets = [
       });
 
       practiceBtn.addEventListener('click', () => {
+        halt();
         const speed = SPEEDS[speedId()];
-        tl = buildTimeline(text.value, speed.cpm);
+        tl = buildTimeline(source(), speed.cpm);
         ptext.replaceChildren();
-        spans = [...text.value].map((c) => {
+        spans = [...source()].map((c) => {
           const s = document.createElement('span');
           s.textContent = c;
           ptext.append(s);

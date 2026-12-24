@@ -78,6 +78,14 @@ export const headOnly = (i, mood = 'calm') => HEADS[i](mood);
 /** 名札に使う、小さな顔 */
 export const chip = (i, { mood = 'calm', out = '' } = {}) => `<svg viewBox="52 20 144 144" aria-hidden="true">${G('', body(i) + HEADS[i](out ? 'sleep' : mood))}${out === 'night' ? leaf(122, 62, 1.15, -12) : ''}</svg>`;
 
+/** くつ箱のくつ、1足。山の旅館はポスターの赤いスリッパ、雪の駅は長ぐつ。いなくなった人のは、ない */
+const PAIR = {
+  ryokan: (f) => `<g transform="translate(${f > 0 ? 37 : 35} 0) scale(${f} 1)"><path d="M0 22C0 5 8 0 18 0S35 6 35 24 32 54 32 68 28 92 18 92 4 82 4 68 0 42 0 22z" fill="#6d1219"/><path d="M5 40C16 32 24 32 31 40 31 52 28 58 28 69S25 87 18 87 8 79 8 69 5 52 5 40z" fill="#a3262b"/><path d="M0 22C0 5 8 0 18 0S35 6 35 24Q35 40 33 52 17 36 2 52 0 36 0 22z" fill="#c22b2e"/><path d="M6 18Q8 6 17 5" fill="none" stroke="#e8706a" stroke-width="3" stroke-linecap="round"/><circle cx="18" cy="26" r="5" fill="#dfae48"/></g>`,
+  eki: (f) => `<g transform="translate(${f > 0 ? 37 : 35} 0) scale(${f} 1)"><path d="M6 0H28V52Q36 58 36 74 36 92 20 92H6Z" fill="#8f1f1a"/><path d="M6 0H28V46Q35 56 35 70 34 84 20 84H6Z" fill="#d5402b"/><path d="M6 0H28V12H6Z" fill="#f3e2b4"/><path d="M6 84H35V92H6Z" fill="#22161f"/></g>`,
+};
+const GONE = { ryokan: `<g transform="translate(36 50)">${leaf(0, 0, 2.3, 62, '#8fbf4d')}</g>`, eki: '<path d="M4 78Q14 66 36 68T70 76Q74 90 38 90T4 78Z" fill="#bfe0f2"/><path d="M26 60l24 6-24 7Z" fill="#ee7b30"/><circle cx="16" cy="60" r="5" fill="#22161f"/><circle cx="60" cy="58" r="5" fill="#22161f"/>' };
+export const shoes = (place, state) => (state === 'foe' ? GONE[place] : state === 'none' ? '' : PAIR[place](-1) + PAIR[place](1));
+
 /** たぬきのしっぽ。根もとが (0,0)、上へのびる */
 export const tail = (s = 1, a = 0) => G(`scale(${s}) rotate(${a})`, P('M-9 4C-24-14-34-42-20-68C-12-84 12-88 22-70C36-44 24-12 10 4Z', '#8d6039') + P('M-24-58C-20-84 12-90 23-68C26-60 27-52 26-46C16-56 10-44 0-52C-8-44-16-56-26-46C-27-50-26-54-24-58Z', '#3b2a24') + L('M-14-26q4 6 2 12M8-32q6 6 3 14', '#6f4828', 3));
 
@@ -85,16 +93,17 @@ export const tail = (s = 1, a = 0) => G(`scale(${s}) rotate(${a})`, P('M-9 4C-24
 export const svg = (inner, label = '', box = '0 0 390 300', fit = 'xMidYMax meet') => `<svg viewBox="${box}" preserveAspectRatio="${fit}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${inner}</svg>`;
 /** 宴会場。どんな形の画面でも足りるように、左右と上を広く描く */
 function hall() {
-  const fold = (x, up) => P(`M${x} ${up ? 60 : 70}L${x + 62} ${up ? 70 : 60}V214L${x} ${up ? 214 : 222}Z`, up ? '#e3b23c' : '#d6a22e');
+  // 金箔の屏風。箔は、ます目に貼ってある
+  const fold = (x, up) => P(`M${x} ${up ? 60 : 70}L${x + 62} ${up ? 70 : 60}V214L${x} ${up ? 214 : 222}Z`, up ? '#dfae48' : '#d19f3b') + [0, 1, 2, 3, 4].map((k) => R(x + (k * 31) % 62, 72 + k * 29, 31, 29, k % 2 ? '#ffe28c' : '#96601a', 0, 'opacity=".2"')).join('') + L(`M${x + 31} 64V218M${x} ${up ? 101 : 100}h62M${x} 130h62M${x} 159h62M${x} 188h62`, '#f3d684', 1.1);
   // 屏風の上の欄間: 格子と、まるい窓が1つ
-  const ranma = R(-500, -700, 1400, 700, '#6a3129') + R(-500, -34, 1400, 34, '#54271f') + R(-500, -190, 1400, 14, '#54271f') + Array.from({ length: 44 }, (_, k) => R(-490 + k * 32, -176, 5, 142, '#54271f')).join('') + E(195, -105, 56, 56, '#54271f') + E(195, -105, 48, 48, '#f7e7b6') + leaf(192, -108, 1.7, 28, '#7a3b30');
-  return ranma + R(-500, 0, 1400, 300, '#7a3b30') + R(-500, 0, 1400, 26, '#54271f') + `<g fill="#54271f">${[-420, -210, 410, 620].map((x) => R(x, 0, 12, 220, '#54271f')).join('')}</g>` +
-    [-390, -180, 440, 650].map((x) => R(x, 44, 160, 150, '#fdf0cf', 3) + L(`M${x + 53} 44v150M${x + 107} 44v150M${x} 94h160M${x} 144h160`, '#b07c4c', 3)).join('') +
-    [0, 1, 2, 3, 4, 5].map((k) => fold(10 + k * 62, k % 2 === 0)).join('') + L('M24 150q40-40 90-18t92-14 80 6 84-20', '#a8741d', 6, 'opacity=".55"') + E(306, 104, 22, 22, '#f7e7b6') + P('M40 206q20-46 34-10q16-40 34 8Z', '#5f7a3c', 'opacity=".8"') +
+  const ranma = R(-500, -700, 1400, 700, '#0b4648') + R(-500, -34, 1400, 34, '#072f31') + R(-500, -190, 1400, 14, '#072f31') + Array.from({ length: 44 }, (_, k) => R(-490 + k * 32, -176, 5, 142, '#072f31')).join('') + E(195, -105, 56, 56, '#072f31') + E(195, -105, 48, 48, '#f3e2b4') + leaf(192, -108, 1.7, 28, '#8fbf4d');
+  return ranma + R(-500, 0, 1400, 300, '#125a5b') + R(-500, 0, 1400, 26, '#072f31') + `<g>${[-420, -210, 410, 620].map((x) => R(x, 0, 12, 220, '#072f31')).join('')}</g>` +
+    [-390, -180, 440, 650].map((x) => R(x, 44, 160, 150, '#fdf0cf', 3) + L(`M${x + 53} 44v150M${x + 107} 44v150M${x} 94h160M${x} 144h160`, '#0b4648', 3)).join('') +
+    [0, 1, 2, 3, 4, 5].map((k) => fold(10 + k * 62, k % 2 === 0)).join('') + L('M24 150q40-40 90-18t92-14 80 6 84-20', '#8a5a14', 5, 'opacity=".5"') + E(306, 104, 22, 22, '#fff3cf') + P('M40 206q20-46 34-10q16-40 34 8Z', '#5f7a3c', 'opacity=".8"') +
     R(-500, 214, 1400, 90, '#b8a35c') + L('M-500 214H900', '#8d7a40', 4);
 }
 /** 手前の長いおぜん */
-const desk = () => R(-500, 266, 1400, 40, '#a53227') + R(-500, 262, 1400, 9, '#c94a38') +
+const desk = () => R(-500, 266, 1400, 40, '#8c1c22') + R(-500, 262, 1400, 9, '#c22b2e') +
   [-300, -110, 62, 330, 520, 700].map((x) => E(x, 262, 26, 6, '#f7f2e6') + E(x, 259, 18, 4.5, '#e9b36a') + R(x + 34, 244, 12, 19, '#5a7d63', 3)).join('') + G('translate(292 256)', mikan(-10, 0) + mikan(12, 0) + mikan(1, -13));
 export const hallScene = (i, o) => svg(hall() + G('translate(75 24)', person(i, o)) + desk());
 export const roomScene = () => svg(hall() + desk());

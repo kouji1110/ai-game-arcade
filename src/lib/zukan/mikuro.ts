@@ -18,6 +18,8 @@ export interface Micro {
   drawn: string;
   source: { name: string; url: string };
   more?: { name: string; url: string }[];
+  /** Alive, with legs or holes or hairs: many cannot look at it. 'shut' has a lid from the start, 'open' only when all lids are asked for. */
+  shiver?: 'shut' | 'open';
   /** The button under it: what it says before, after, and what has happened then. */
   act?: { on: string; off: string; say: string; /** Means nothing in a finished picture: only where the thing itself moves. */ moving?: true };
 }
@@ -38,7 +40,7 @@ export const MICRO: readonly Micro[] = [
     drawn: '四角い形と、階段のへこみは、本物の塩に合わせました。きずや、にごりは、はぶいています。とけかたは、似せたものです。', source: { name: 'カリフォルニア大学「Salt — the only rock we eat」', url: 'https://ucanr.edu/program/uc-master-food-preserver/article/salt-only-rock-we-eat-may-2025' },
   },
   {
-    slug: 'kumamushi', name: 'クマムシ', yomi: '8本足の大ねぼう', pitch: '30年こおったあとで起きて、歩いて、卵をうんだ。', m: 350e-6, of: '体長', span: 483e-6,
+    slug: 'kumamushi', shiver: 'open', name: 'クマムシ', yomi: '8本足の大ねぼう', pitch: '30年こおったあとで起きて、歩いて、卵をうんだ。', m: 350e-6, of: '体長', span: 483e-6,
     body: ['1983年に南極でとったコケを、−20度でしまっておき、2014年にとかしました。中にいたクマムシ2ひきと、卵が1つ、目をさましました。そのうち1ぴきと、卵からかえった子は、そのあと何度も卵をうみました。', 'かわいてくると、頭と足をひっこめて、しわだらけの樽のようになります。この形のときは、とてもじょうぶです。2007年には、樽のまま宇宙へ運ばれ、外の真空にさらされて、多くが生きて帰ってきました。'],
     facts: [['体長', '0.05〜1.2 mm（種類による）'], ['足', '8本。先に、かぎづめ'], ['ねていた長さ', '30年と少し']], care: 'お届けのあと、30年ほど、しまっておけます。', hair: '電柱くらいです。',
     act: { on: 'かわかす', off: '水をかける', say: '足をひっこめて、樽になりました。長さが4割ほどちぢんだ、という測定があります。' },
@@ -46,13 +48,13 @@ export const MICRO: readonly Micro[] = [
     more: [{ name: 'ESA「宇宙で生きのびた小さな動物」', url: 'https://www.esa.int/Our_Activities/Human_Spaceflight/Research/Tiny_animals_survive_exposure_to_space' }, { name: '樽になったときの長さの測定', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7062702' }],
   },
   {
-    slug: 'kaodani', name: 'ニキビダニ（顔ダニ）', yomi: '顔に住んでいる同居人', pitch: '夜になると、毛穴から出てきて、顔の上を歩く。', m: 300e-6, of: '体長', span: 476e-6,
+    slug: 'kaodani', shiver: 'shut', name: 'ニキビダニ（顔ダニ）', yomi: '顔に住んでいる同居人', pitch: '夜になると、毛穴から出てきて、顔の上を歩く。', m: 300e-6, of: '体長', span: 476e-6,
     body: ['ふだんは、顔の毛穴の中にいます。夜になると出てきて、歩いて、相手をさがします。ほとんどの大人の顔に、住んでいるそうです。', '長いあいだ、「おしりの穴がない。一生ぶんをためこんで、死ぬときに全部出す」と言われてきました。2022年の研究で、穴は、ちゃんと見つかりました。ぬれぎぬでした。'],
     facts: [['体長', '0.3 mm ほど'], ['住まい', '顔の毛穴、まつ毛の根もと'], ['食べもの', '皮ふのあぶら'], ['足1本を動かす筋肉', '細胞 3つ']], care: 'すでに、お届けずみかもしれません。', hair: 'ひとかかえある、丸太です。',
     drawn: '長い体と短い足を似せて、髪の毛と同じ縮尺でならべました。毛の上を歩いているところは、想像です。', source: { name: 'レディング大学などの発表（EurekAlert、2022年）', url: 'https://www.eurekalert.org/news-releases/956390' },
   },
   {
-    slug: 'houshanchu', name: '放散虫', yomi: 'ガラスのまり', pitch: 'まりの中にまりがあり、その中にも、もう1つ入っている。', m: 180e-6, of: 'とげの先から先', span: 185e-6,
+    slug: 'houshanchu', shiver: 'open', name: '放散虫', yomi: 'ガラスのまり', pitch: 'まりの中にまりがあり、その中にも、もう1つ入っている。', m: 180e-6, of: 'とげの先から先', span: 185e-6,
     body: ['海にただよう、たった1つの細胞でできた生きものです。海の水にとけている材料で、自分の体の中に、ガラスの骨組みを作ります。まりが何重にもなって、細い柱でつながっているものもいます。', '死ぬと、骨組みだけが海の底へしずみます。それが積もって固まった石が「チャート」です。厚さ数センチの層1枚が、およそ2万年分と見つもった研究があります。日本の山で、この石をひろえます。もとは、遠い海の底です。'],
     facts: [['大きさ', '0.02〜0.3 mm（1つで暮らすもの）'], ['材料', 'ガラス（二酸化ケイ素）'], ['いま生きている種類', '800ほど']], care: 'ガラスです。中のまりも、ガラスです。', hair: 'マンホールのふたより、太いです。',
     act: { on: '中を見る', off: 'とじる', say: '3つのまりは、細い柱でつながっています。' },
@@ -60,7 +62,7 @@ export const MICRO: readonly Micro[] = [
     more: [{ name: 'ロンドン大学「Radiolaria」', url: 'https://www.ucl.ac.uk/GeolSci/micropal/radiolaria.html' }],
   },
   {
-    slug: 'ikada', name: 'イカダケイソウ', yomi: 'すべるガラスの棒', pitch: 'たがいにすべって、のびちぢみする。海の南京玉すだれ。', m: 80e-6, of: '棒1本の長さ', span: 171e-6,
+    slug: 'ikada', shiver: 'open', name: 'イカダケイソウ', yomi: 'すべるガラスの棒', pitch: 'たがいにすべって、のびちぢみする。海の南京玉すだれ。', m: 80e-6, of: '棒1本の長さ', span: 171e-6,
     body: ['珪藻という、ガラスの箱に入った藻です。棒の1本が、1つの細胞。となりとくっついたまま、するすると、すべります。みんなでのびて、みんなでちぢんで、はなればなれにはなりません。', '日本の生物物理学会も、動画の説明で「南京玉すだれ」にたとえています。どうやって動いているのか、何のためなのかは、まだ分かっていません。'],
     facts: [['棒1本の長さ', '0.07〜0.2 mm'], ['1組', '2〜30本'], ['箱の材料', 'ガラス（二酸化ケイ素）'], ['金色の所', '日の光で、養分を作る所']], care: 'のばすと、置き場所にこまります。', hair: 'あなたの背と、ちょうど同じです。',
     drawn: '棒の形、中の金色、すべりかたを似せました。動きは、見やすい速さに変えています。', source: { name: '日本生物物理学会の動画', url: 'https://biophys.jp/video/detail_en.php?id=472' }, more: [{ name: 'Wikipedia「Bacillaria」', url: 'https://en.wikipedia.org/wiki/Bacillaria' }],
@@ -79,20 +81,20 @@ export const MICRO: readonly Micro[] = [
     drawn: '形と厚みを合わせて、光が通る長さから、色を計算しています。', source: { name: 'エクスプロラトリアム「Red blood cells」', url: 'https://annex.exploratorium.edu/imaging_station/students/red_blood_cells.html' }, more: [{ name: '看護roo!「赤血球の働き」', url: 'https://www.kango-roo.com/learning/2192/' }],
   },
   {
-    slug: 'enseki', name: '円石藻（えんせきそう）', yomi: '石のお皿を着た藻', pitch: '1つぶは見えないのに、ふえると宇宙から見える。', m: 5.5e-6, of: '直径', span: 8e-6,
+    slug: 'enseki', shiver: 'open', name: '円石藻（えんせきそう）', yomi: '石のお皿を着た藻', pitch: '1つぶは見えないのに、ふえると宇宙から見える。', m: 5.5e-6, of: '直径', span: 8e-6,
     body: ['海にただよう藻です。歯車のような、石灰のお皿を自分で作って、体じゅうに15枚ほど着ています。', 'ふえすぎると、海が、牛乳をたらしたような青みどり色になります。人工衛星の写真に、はっきりうつります。', 'むかしの円石藻のお皿が、海の底に積もって固まったものが、白亜という白い石です。恐竜のいた「白亜紀」の、白亜です。'],
     facts: [['直径', '0.004〜0.008 mm'], ['お皿の数', '6〜30枚（多くは15枚ほど）'], ['お皿の材料', '貝がらと同じ、炭酸カルシウム']], care: '料理は、のせられません。', hair: '学校のプールの長さです。',
     drawn: 'エミリアニア・ハクスレイという種類です。お皿が二重なこと、すきまのならびを合わせました。中の細胞のみどりは、見やすくこくしています。', source: { name: 'NASA「Coccolithophores」', url: 'https://science.nasa.gov/earth/earth-observatory/coccolithophores' }, more: [{ name: 'お皿の数を数えた論文（PeerJ）', url: 'https://peerj.com/articles/4608' }],
   },
   {
-    slug: 'jishaku', name: '磁性細菌', yomi: '方位磁石を持つ細菌', pitch: '体の中で磁石を作って、1列にならべている。', m: 3.5e-6, of: '体長', span: 5.03e-6,
+    slug: 'jishaku', shiver: 'open', name: '磁性細菌', yomi: '方位磁石を持つ細菌', pitch: '体の中で磁石を作って、1列にならべている。', m: 3.5e-6, of: '体長', span: 5.03e-6,
     body: ['鉄をとりこんで、体の中で、小さな磁石の結晶を作ります。それを20個ほど、1列にならべています。方位磁石の針と、同じしくみです。', '方角を感じて、曲がっているのではありません。針が入っているので、体ごと向いてしまうのです。死んだ菌でも、向きます。', '地球の磁石の線は、北半球では、北の地面の下へ向かっています。それにそって泳ぐと、この菌の好きな、酸素の少ない泥の中に着きます。'],
     facts: [['体長', '0.002〜0.004 mm'], ['磁石の数', '15〜20個ほど'], ['磁石の材料', '砂鉄と同じ、磁鉄鉱']], care: '冷蔵庫には、はりつきません。', hair: '13階建てのビルの高さです。',
     act: { moving: true, on: '磁石を逆にする', off: 'もとの向きにする', say: '体ごと、くるりと回りました。考えて曲がったのではありません。' },
     drawn: 'らせんの体と、1列の磁石を合わせました。体の色は、本当はもっとうすく、ほとんどすきとおっています。', source: { name: '日本生物工学会「磁性細菌」の解説', url: 'https://www.sbj.or.jp/wp-content/uploads/file/sbj/9605/9605_tokushu_3.pdf' }, more: [{ name: 'Wikipedia「Magnetotactic bacteria」', url: 'https://en.wikipedia.org/wiki/Magnetotactic_bacteria' }],
   },
   {
-    slug: 'daichoukin', name: '大腸菌', yomi: 'プロペラで泳ぐ細菌', pitch: 'のばすと体長の800倍になるDNAを、体の中にたたんでいる。', m: 2e-6, of: '体長', span: 4.84e-6,
+    slug: 'daichoukin', shiver: 'open', name: '大腸菌', yomi: 'プロペラで泳ぐ細菌', pitch: 'のばすと体長の800倍になるDNAを、体の中にたたんでいる。', m: 2e-6, of: '体長', span: 4.84e-6,
     body: ['おなかの中にも住んでいる細菌です。体の長さは、およそ0.002mm。その中に、設計図のDNAが1本、輪になって入っています。のばすと、1.5〜1.6mm。体長の、およそ800倍です。', '泳ぐときは、根もとのモーターで、長い毛を1秒に100回ほど回します。毛は束になって、船のプロペラのように体をおします。1秒で、体長の10倍ほど進みます。身長170cmの人なら、時速60kmです。'],
     facts: [['体長', '0.002 mm ほど'], ['中のDNA', 'のばすと 1.5〜1.6 mm'], ['毛の回転', '1秒に 100回ほど'], ['まっすぐ泳ぐ時間', '1秒ほど。それから向きを変える']], care: '中の糸は、引き出さないでください。もどせません。', hair: '20階建てのビルの高さです。',
     act: { on: '向きを変える', off: 'まっすぐ泳ぐ', say: '毛を逆に回すと、束がばらけて、体がふらふらと回ります。たまたま向いたほうへ、また泳ぎます。' },
@@ -106,7 +108,7 @@ export const MICRO: readonly Micro[] = [
     drawn: '長さと太さ、部品の数とならびを合わせました。部品の細かい形と、糸のはみ出しかたは、かんたんにしています。長さは光の波に近くても、細すぎて、ふつうの顕微鏡では見えません。', source: { name: 'TMVの形と組み立て（PMC）', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1692547' }, more: [{ name: 'スタンリーのノーベル賞講演', url: 'https://www.nobelprize.org/uploads/2018/06/stanley-lecture.pdf' }],
   },
   {
-    slug: 'phage', name: 'T4ファージ', yomi: '細菌に着陸するもの', pitch: '機械に見えるが、だれも作っていない。', m: 0.2e-6, of: '高さ', span: 0.268e-6,
+    slug: 'phage', shiver: 'open', name: 'T4ファージ', yomi: '細菌に着陸するもの', pitch: '機械に見えるが、だれも作っていない。', m: 0.2e-6, of: '高さ', span: 0.268e-6,
     body: ['大腸菌だけをねらうウイルスです。長い足が6本。アメリカの国立衛生研究所も「月着陸船に似た形」と紹介しています。', '菌の上におりると、しっぽのさやが、ぎゅっと、半分より短くちぢみます。中のかたい管が、菌の壁をつきぬけます。頭につまったDNAが、そこから入っていきます。', '細菌にとりつくウイルスを、ぜんぶ合わせた数の見つもりは、10の30乗から32乗。1のあとに、0が30個以上つづく数です。'],
     facts: [['高さ', '200 nm（0.0002 mm）ほど'], ['さやの長さ', '92.5 nm。ちぢむと 42 nm'], ['足', '長いものが 6本']], care: '細菌の方は、ご遠慮ください。', hair: '東京スカイツリー（634m）より高いです。',
     act: { on: '着陸させる', off: 'もどす', say: 'さやがちぢんで、頭が下がりました。中の管は、もう、菌の中です。' },

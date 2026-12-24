@@ -83,6 +83,12 @@ export const EXPERIMENTS: readonly Experiment[] = [
     ask: { q: '左か右を、できるだけでたらめに100回押します。機械は、前の手だけを見て、次の1手を先に言います。たいていの人は、何回くらい当てられる？', choices: ['50回より、だいぶ少ない', '50回より、多い', 'ちょうど50回くらい'], answer: 1, after: 'たいていの人は、50回より多く当てられます。人は、でたらめがへたです。コインは、50回くらい。' },
     publishedAt: '2026-12-23T23:20:00+09:00',
   },
+  {
+    slug: 'gacha', title: '10種類のガチャが全部そろうのは何回目？', known: 'クーポンコレクター問題',
+    summary: 'まず自分で回します。つぎに1000人で。ダブりは、どのくらいたまるでしょう。',
+    ask: { q: '10種類のおもちゃが、同じ割合で出るガチャがあります。全部そろうまで、平均で何回まわす？', choices: ['15回くらい', '20回くらい', '30回くらい', '50回くらい'], answer: 2, after: '30回くらい（平均29回ほど）。9種類までは、平均19回ほど。さいごの1つを待つだけで、平均10回かかります。' },
+    publishedAt: '2026-12-24T12:10:00+09:00',
+  },
 ];
 export const labPath = (base: string, slug = '') => `${base.replace(/\/$/, '')}/lab/${slug ? `${slug}/` : ''}`;
 export const experimentOf = (slug: string) => EXPERIMENTS.find((e) => e.slug === slug);

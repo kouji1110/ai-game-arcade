@@ -1,57 +1,172 @@
 /* ---------- もめない割り勘 ----------
- * Every selector starts with .wk. The rows are made by the page script, so these are global.
+ * The bill of the evening is the whole tool: the total is written on top of it, everybody's share stands on it,
+ * marked with the highlighter, and it adds up at the foot. Every selector starts with .wk.
+ * The rows are made by src/scripts/warikan-bill.ts, so these are global.
  */
 
+.wk p {
+  margin: 0;
+}
+.wk-bill {
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+/* ---- The head of the bill: what it cost ---- */
+
+.wk-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 6px 10px;
+  padding: 14px 20px 18px;
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.wk-top .tool-whose {
+  grid-column: 1 / -1;
+}
+.wk-sum {
+  display: grid;
+  gap: 4px;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
 .wk-money {
   position: relative;
-}
-.wk-money input {
-  padding-right: 48px !important;
-  font-family: var(--display);
-  font-size: var(--fs-xl) !important;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
+  display: block;
 }
 .wk-money::after {
   content: '円';
   position: absolute;
-  right: 18px;
-  bottom: 14px;
-  font-weight: 800;
+  right: 14px;
+  bottom: 0;
+  line-height: 60px;
   color: var(--muted);
   pointer-events: none;
 }
+.wk .wk-money input {
+  min-height: 60px;
+  padding: 0 36px 0 14px;
+  font-family: var(--display);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+@media (prefers-color-scheme: dark) {
+  .wk .wk-money input {
+    background: var(--surface-2);
+  }
+}
+.wk-error {
+  padding: 10px 20px;
+  background: var(--hi-soft);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+
+/* ---- One line a person ---- */
 
 .wk-people {
-  display: grid;
-  gap: 8px;
   margin: 0;
-  padding: 0;
+  padding: 0 20px;
   list-style: none;
 }
-
 .wk-row {
+  border-bottom: 1.5px solid var(--line);
+}
+.wk-line {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(6.2em, auto);
+  align-items: center;
   gap: 10px;
-  padding: 14px;
-  border-radius: var(--r-md);
-  background: var(--bg);
+  min-height: 62px;
+  padding: 5px 0;
 }
-.wk-row-top {
+.wk-who {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  min-height: 48px;
+  padding: 0 0 0 18px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  line-height: 1.35;
+  text-align: left;
+}
+/* The corner that says it opens. */
+.wk-who::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -5px;
+  border: solid var(--muted);
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+.wk-who[aria-expanded='true']::before {
+  transform: rotate(45deg);
+}
+.wk-who b {
+  overflow: hidden;
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wk-who small {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--muted);
+  word-break: keep-all;
+}
+.wk-who small:empty {
+  display: none;
+}
+/* The share, marked as one marks a bill. */
+.wk-amount {
+  justify-self: end;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--hi);
+  color: var(--on-hi);
+  font-family: var(--display);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.wk-edit {
+  display: grid;
   gap: 8px;
+  padding: 0 0 16px 18px;
 }
-.wk .wk-row input[type='text'] {
-  background: var(--surface);
+.wk-reason {
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  word-break: auto-phrase;
+  --ph: 1;
 }
-.wk-row-flags {
+.wk-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.wk-more {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-/* Toggle chips: a checkbox or radio drawn as a 44px pill. */
+/* A checkbox or radio drawn as a 44px pill. */
 .wk-chip {
   position: relative;
   display: block;
@@ -70,11 +185,12 @@
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0 14px;
   border-radius: var(--r-pill);
-  background: var(--surface);
+  background: var(--bg);
   font-size: var(--fs-sm);
   font-weight: 800;
+  color: var(--muted);
   white-space: nowrap;
   transition:
     background 0.15s,
@@ -92,124 +208,120 @@
 @media (hover: hover) {
   .wk-chip:hover input:not(:checked) + span {
     background: var(--hi-soft);
+    color: var(--text);
   }
 }
 
-.wk-seg {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+/* ---- The foot: how many, and that it adds up ---- */
+
+.wk-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 20px 14px;
 }
-.wk-seg .wk-chip span {
-  padding: 0 8px;
+.wk-count {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.wk-count b {
+  min-width: 3em;
+  font-weight: 800;
+  text-align: center;
+}
+.wk-count button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1;
+}
+.wk-count button:disabled {
+  opacity: 0.35;
+}
+.wk-ok {
+  font-size: var(--fs-base);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.wk-ok b {
+  font-family: var(--display);
+  font-weight: 800;
+}
+
+/* ---- Beside the bill: the unit, and the message as it will lie in the chat ---- */
+
+.wk-side {
+  display: grid;
+  gap: 12px;
 }
 .wk-units {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-}
-.wk-units .wk-chip span {
-  min-height: 52px;
-  border-radius: var(--r-md);
-  background: var(--bg);
-  font-size: var(--fs-base);
-}
-
-.wk-remove {
-  min-width: 44px;
-  justify-content: center;
-}
-
-/* ---- Result ---- */
-
-.wk-total {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
-}
-.wk-total-num {
-  font-family: var(--display);
-  font-size: clamp(1.75rem, 5vw, 2.25rem);
-  font-weight: 800;
-  line-height: 1.2;
-  font-variant-numeric: tabular-nums;
-}
-.wk-total-ok {
-  font-size: var(--fs-lg);
-  font-weight: 800;
-}
-.wk-error {
-  margin-top: 6px !important;
-  font-weight: 800;
-}
-
-.wk-list {
-  display: grid;
   gap: 6px;
+  min-width: 0;
   margin: 0;
   padding: 0;
-  list-style: none;
+  border: 0;
 }
-.wk-item {
+.wk-units .wk-chip span {
+  padding: 0 4px;
+  background: var(--surface);
+}
+.wk-units .wk-chip input:checked + span {
+  background: var(--text);
+}
+.wk-chat {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 2px 12px;
-  align-items: baseline;
-  padding: 14px 18px;
-  border-radius: var(--r-md);
-  background: var(--bg);
+  justify-items: end;
+  gap: 10px;
+  padding: 18px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
 }
-.wk-name {
-  font-weight: 800;
-  overflow-wrap: anywhere;
-}
-.wk-amount {
-  grid-row: span 2;
-  align-self: center;
-  font-family: var(--display);
-  font-size: var(--fs-2xl);
-  font-weight: 800;
-  line-height: 1.2;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.wk-reason {
-  font-size: var(--fs-sm);
-  line-height: 1.6;
-  color: var(--muted);
-  word-break: auto-phrase;
-  --ph: 1;
-}
-
 .wk-msg {
-  margin: 0;
-  padding: 14px 16px;
-  border-radius: var(--r-md);
+  max-width: 100%;
+  padding: 14px 18px;
+  border-radius: 20px 20px 5px 20px;
   background: var(--bg);
-  font: inherit;
   font-size: var(--fs-md);
-  line-height: 1.8;
+  line-height: 1.75;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.wk-pane-head {
-  margin: 0;
-  font-family: var(--display);
-  font-size: var(--fs-xl);
-  font-weight: 800;
-}
 
-@media (max-width: 900px) {
-  .wk .bench {
-    grid-template-columns: minmax(0, 1fr);
+@media (max-width: 640px) {
+  .wk-top {
+    gap: 2px 8px;
+    padding: 8px 14px 12px;
   }
-}
-@media (max-width: 480px) {
-  .wk .pane {
-    padding: 18px;
+  .wk .wk-money input {
+    min-height: 52px;
+    padding: 0 32px 0 8px;
+    font-size: var(--fs-xl);
+  }
+  .wk-money::after {
+    right: 10px;
+    line-height: 52px;
+  }
+  .wk-people {
+    padding: 0 14px;
+  }
+  .wk-line {
+    gap: 8px;
+    min-height: 58px;
   }
   .wk-amount {
+    padding: 2px 6px;
     font-size: var(--fs-xl);
+  }
+  .wk-foot {
+    padding: 6px 14px 10px;
   }
 }

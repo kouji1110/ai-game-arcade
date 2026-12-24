@@ -33,8 +33,19 @@ export const GAME_LETTERS = [
   { slug: 'muzai-no-houga', file: 'fude', font: 'zen-antique', weight: 400, more: `${ALL_KANA}ー、。「」？！　＋−0123456789無罪有判決裁始見本何人番順自分目証拠一二三位事件被告障子影最後言出指開聞次終点同周遊方話返父母兄姉弟妹先生` },
   { slug: 'muzai-no-houga', file: 'jiken', font: 'zen-antique', weight: 400, licence: 'fude', more: muzai() },
   { slug: 'yofuke-oden', file: 'kiri', font: 'potta-one', weight: 400, more: '0123456789:/¥+！？…、 　円分売上夜更けののれんをしまうちょうちんが消えた店じまいひまなまずまずにぎわったの行列のできる屋台お客さんゼロ人品話聞いたさいこう記録もう一晩常連帳まだ固い頼まれていないすくった帰ってしまった捨てる音ありなしいちばん煮くずれおまかせつ大根たまごちくわこんにゃくはんぺん厚揚げすすめる遊び方とじるつづけるそれで回目ヤマおトキ源ミエ子新田くん角の席屋白井町' },
+  { slug: 'ganjitsu-ichimai', file: 'te', font: 'yomogi', weight: 400, more: said('ganjitsu-ichimai', ['logic.js', 'game.js']) },
+  { slug: 'ganjitsu-ichimai', file: 'kiri', font: 'stick', weight: 400, more: 'こっち見て！シャッターもう10年2345678へアルバムを遊び方とじるタイマー走ころんだふり向く押すと、目があけいる氷指はなし歩9' },
+  { slug: 'ganjitsu-ichimai', file: 'hizuke', font: 'dotgothic16', part: 'latin', weight: 400, more: "0123456789' /" },
+  { slug: 'yoyaku-gomei', file: 'yado', font: 'kaisei-tokumin', weight: 800, more: '0123456789、。「」あいうえおかがきぎくぐけこさしじすずせそただちっつづてでとどなにぬのはぱびふぶへぽまみむめもゃやらりるれわをんアウェオキクゲゴサスチッツトナヒフブベマミメユヨリロン・ー中事人今会何係停先入再出分切前勝化匹口合同呂回場夜室宴寝布帳幹座弱当待思息手掌握数新方旅日明朝本来枚止毛泊消湯火用画番目票符答結聞自葉見言計話車転遊運開雪電面音頭風館駅鼻！（）？昼夕役顔色変' },
+  { slug: 'kidoku-tsukezu', file: 'futo', font: 'm-plus-1', weight: 900, more: '/0123456789:AB、。「」あいうえおかがきくけげこさしじずせただちっつてとどなにのはびふへほまみむもらるわをんイェカグザシスゼタトハバピフプミルレンー三二人会何分司唐営図土変好学室家寿嵐店待悪揚教文方族既日明時曜書村来果業次母焼父知章第結習葉西話読課議買通遊長開階青館高鳥（）／？' },
+  { slug: 'santa-no-shitami', file: 'tego', font: 'new-tegomin', weight: 400, from: ['index.html', 'game.js', 'logic.js'], only: /./, more: '0123456789Z（）？' },
   ...mannaka(),
 ];
+/** Only the Japanese letters, marks and figures that these files really say (comments left out). */
+function said(/** @type {string} */ slug, /** @type {string[]} */ files) {
+  const text = files.map((f) => readFileSync(join('public/play', slug, f), 'utf8').replace(/\/\*[\s\S]*?\*\/|(^|[^:'"])\/\/.*/g, '$1')).join('');
+  return [...new Set(`0123456789/ ${(text.match(/[\u3000-\u30ff\u4e00-\u9fff々！？…]/g) ?? []).join('')}`)].sort().join('');
+}
 /** The kanji of the cases that stand on the paper and in the headings of 「無罪のほうが、はずかしい」, a file of their own. */
 function muzai() {
   const text = readFileSync('public/play/muzai-no-houga/cases.js', 'utf8');

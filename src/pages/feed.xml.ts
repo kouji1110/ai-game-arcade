@@ -13,7 +13,7 @@ import { PUBLISHED as DAMASHIE_AT, TRICKS, damashiePath } from '../lib/damashie/
 import { SEA, SEA_PUBLISHED, seaPath } from '../lib/zukan/umi';
 import { MICRO, MICRO_PUBLISHED, microPath } from '../lib/zukan/mikuro';
 import { KNOTS, KNOTS_PUBLISHED, knotPath } from '../lib/zukan/musubi';
-import { ITEMS, PUBLISHED, zukanPath } from '../lib/zukan/items';
+import { ITEMS, PUBLISHED, spacePath } from '../lib/zukan/items';
 import { EXPERIMENTS, labPath } from '../lib/lab/list';
 import { publishedTools, toolDate } from '../lib/tools';
 import { publishedArtworks } from '../lib/artworks';
@@ -73,7 +73,7 @@ export const GET: APIRoute = async ({ site }) => {
     category: 'ツール',
   }));
   const zukan: FeedItem[] = [
-    { title: 'マニアック図鑑「宇宙」', link: abs(zukanPath(base)), description: ITEMS.map((i) => i.yomi).join('、'), date: new Date(PUBLISHED), category: 'マニアック図鑑' },
+    { title: 'マニアック図鑑「宇宙」', link: abs(spacePath(base)), description: ITEMS.map((i) => i.yomi).join('、'), date: new Date(PUBLISHED), category: 'マニアック図鑑' },
   ];
   zukan.push({ title: 'マニアック図鑑「深海」', link: abs(seaPath(base)), description: SEA.map((i) => i.yomi).join('、'), date: new Date(SEA_PUBLISHED), category: 'マニアック図鑑' });
   zukan.push({ title: 'マニアック図鑑「結び目」', link: abs(knotPath(base)), description: KNOTS.map((i) => i.yomi).join('、'), date: new Date(KNOTS_PUBLISHED), category: 'マニアック図鑑' });

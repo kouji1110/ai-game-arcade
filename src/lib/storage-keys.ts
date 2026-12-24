@@ -21,6 +21,8 @@ export const SHIORI_KEY = 'aga-shiori';
 export const SHRINK_KEY = 'aga-shrink';
 export const FAV_KEY = 'aga-favs';
 export const TANPEN_KEY = 'aga-tanpen';
+/** The years of lives read that belong to 「あなただけが知っていること」. */
+export const KNOWN_KEY = 'aga-shitteiru';
 export const BORN_KEY = 'aga-born';
 export const LIFE_SHIORI_KEY = 'aga-lives';
 export const HOURS_KEY = 'aga-hours';
@@ -41,3 +43,5 @@ export const RUSU_KEY = 'aga-rusu';
 export const RUSU_BASE_KEY = 'aga-rusu-base';
 /** The numbers of the notes this browser sent to the AI, so that an answer can be told. */
 export const NOTES_KEY = 'aga-notes';
+/** 「ふたをする」 of the catalogue of microscopic things: '1' when what lives there is to stay covered. */
+export const LIDS_KEY = 'aga-futa';

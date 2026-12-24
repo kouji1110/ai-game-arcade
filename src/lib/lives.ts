@@ -297,25 +297,6 @@ export function byDecade<R extends { year: number }>(rows: readonly R[]): { deca
 }
 
 /**
- * The quiet part of a 年表 row in short lines: who is not written for that year, who was not
- * born yet, who is gone.
- */
-export function quietLines<P extends PersonLike, C>(cells: readonly { person: P; cell: Cell<C> }[]): string[] {
-  const unborn = cells.flatMap(({ person, cell }) =>
-    cell.kind === 'unborn' ? [`${person.data.short}（${cell.yearsUntil}年後）`] : [],
-  );
-  const unwritten = cells.flatMap(({ person, cell }) =>
-    cell.kind === 'unwritten' ? [`${person.data.short}（${cell.age}歳）`] : [],
-  );
-  const gone = cells.flatMap(({ person, cell }) => (cell.kind === 'gone' ? [person.data.short] : []));
-  return [
-    unwritten.length ? `この年はまだ書いていない: ${unwritten.join('・')}` : '',
-    unborn.length ? `まだ生まれていない: ${unborn.join('・')}` : '',
-    gone.length ? `もういない: ${gone.join('・')}` : '',
-  ].filter(Boolean);
-}
-
-/**
  * The newest published scenes across every published life, newest first (publish date, then the
  * older person's scene first so the order is stable). Readers come back to find what was added.
  */

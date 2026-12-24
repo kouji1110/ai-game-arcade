@@ -2,7 +2,7 @@
  * Who rides 3番バス. Everyone here is somebody of となり町 (the radio, the newspaper, the works on
  * the map). `on` and `off` are said while the bus stands, at most 34 letters; `say` in its order
  * on the way, at most 40. No line may explain a うそさがし, the ten-day telephone story or the
- * newspaper. A new rider needs a body in `people.ts`.
+ * newspaper. A new rider needs a body in `bodies.ts`.
  */
 export interface Rider {
   id: string;

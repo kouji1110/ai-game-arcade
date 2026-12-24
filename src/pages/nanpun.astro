@@ -26,7 +26,7 @@ const tools = new Map(publishedTools().map((t) => [t.slug, t]));
 const uso = new Map(publishedUso().map((u) => [u.slug, u]));
 // Cut from the pages themselves by scripts/nanpun-thumbs.mjs.
 const card = (name: string) => joinBase(base, `nanpun/${name}.jpg`);
-const PAGES: Record<string, { title: string; kind: string }> = {
+const PAGES: Record<string, { title: string; kind: string; at?: string }> = {
   'radio/hako': { title: '3年ぶんのおたより、ぜんぶ読みます', kind: 'ラジオ' },
   'lives/futari': { title: 'ふたりの目で', kind: '絵とお話' },
   'lives/tanpen': { title: '1編だけ読むなら', kind: '短い話' },
@@ -40,7 +40,7 @@ const PAGES: Record<string, { title: string; kind: string }> = {
   'zukan/musubi': { title: 'マニアック図鑑 結び目', kind: '図鑑' },
   'zukan/mikuro': { title: 'マニアック図鑑 ミクロ', kind: '図鑑' },
   'zukan/umi': { title: 'マニアック図鑑 深海', kind: '図鑑' },
-  zukan: { title: 'マニアック図鑑 宇宙', kind: '図鑑' },
+  zukan: { title: 'マニアック図鑑 宇宙', kind: '図鑑', at: 'zukan/uchuu' },
   'lab/life': { title: '1マスだけちがう世界', kind: '実験室' },
 };
 
@@ -89,7 +89,7 @@ function itemOf(ref: string): Item | undefined {
     return slug === 'hayaokuri'
       ? { ref, title: 'みんなの一生、早送り', kind: 'ムービー', href: paradePath(base), pic: filmPosterPath(base, slug) }
       : { ref, title: FILMS[slug].title, kind: 'ムービー', href: filmPath(base, slug), pic: filmPosterPath(base, slug) };
-  return PAGES[slug] && { ref, ...PAGES[slug], href: joinBase(base, `${slug}/`), pic: card(slug.replace('/', '-')) };
+  return PAGES[slug] && { ref, ...PAGES[slug], href: joinBase(base, `${PAGES[slug].at ?? slug}/`), pic: card(slug.replace('/', '-')) };
 }
 const items: Item[] = [
   ...IDEAS.flatMap((i) => itemOf(i.ref) ?? []),

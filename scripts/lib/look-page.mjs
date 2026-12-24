@@ -37,8 +37,10 @@ export const look = () => {
     return rows;
   }, []);
 
-  if (document.documentElement.scrollWidth > innerWidth + 1) {
-    const out = all.filter((el) => main.contains(el) && el.getBoundingClientRect().right > innerWidth + 1);
+  // Not innerWidth: a phone zooms out to what sticks out, and innerWidth grows with it
+  const screenWide = document.documentElement.clientWidth;
+  if (document.documentElement.scrollWidth > screenWide + 1) {
+    const out = all.filter((el) => main.contains(el) && el.getBoundingClientRect().right > screenWide + 1);
     say('wide', out.at(-1) ?? document.body, `${document.documentElement.scrollWidth}px`);
   }
 
@@ -67,7 +69,8 @@ export const look = () => {
       const box = e === document.body ? { left: 0, right: innerWidth } : k.overflowX === 'visible' ? undefined : e.getBoundingClientRect();
       if (!box || whole.every((r) => r.right < box.right + 4 && r.left > box.left - 4)) continue;
       // Nothing of it to be seen at all is a slide that waits, not a mistake.
-      if (whole.some((r) => r.left < box.right - 4 && r.right > box.left + 4)) say('cut', el, `「${words(el)}」`);
+      // The lines of ことばでさがす run out of the window on purpose.
+      if (!el.closest('.sg-rows') && whole.some((r) => r.left < box.right - 4 && r.right > box.left + 4)) say('cut', el, `「${words(el)}」`);
       break;
     }
     if (/^(block|flex|grid|list-item|inline-block|table-cell)$/.test(c.display) && !el.querySelector('br,ruby,wbr') && [...el.querySelectorAll('*')].every((k) => css(k).display.startsWith('inline') && shown(k))) {

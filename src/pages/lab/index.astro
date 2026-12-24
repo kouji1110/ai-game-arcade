@@ -10,13 +10,48 @@ const MARKS = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="o" cx=
 ---
 
 <BaseLayout title={`実験室：直感で${EXPERIMENTS.length}問`} description="まず予想して、本当に千回やってみて確かめる実験室。モンティ・ホール問題、誕生日のパラドックス、ライフゲームなど。">
-  <section class="page-head lab-top">
-    <p class="eyebrow">実験室</p>
-    <h1>直感で{EXPERIMENTS.length}問</h1>
-    <p>答えだと思うものを選んでください。正しいかどうかは、その場で本当に何度もやってみて確かめます。</p>
+  <section class="lq-stage">
+    <header class="lq-head">
+      <h1>直感で{EXPERIMENTS.length}問</h1>
+      <p>選んだら、その場で本当に何度もためして、確かめます。</p>
+    </header>
+    <ol class="lq" role="list" data-lq-list>
+      {
+        EXPERIMENTS.map((e, i) => (
+          <li id={`q-${e.slug}`} data-lq={e.slug}>
+            <a class="lq-pic" href={joinBase(base, `lab/${e.slug}/`)} tabindex="-1" aria-hidden="true">
+              <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" set:html={labArt(e.slug)} />
+              <Fragment set:html={MARKS.replace('<svg', '<svg class="lq-mark"')} />
+            </a>
+            <div class="lq-body">
+              <p class="lq-n"><b class="num">{i + 1}</b>問め</p>
+              <h2>{e.title}</h2>
+              <p class="lq-q">{e.ask?.q ?? e.summary}</p>
+              {e.ask && (
+                <div class="lq-choices" role="group" aria-label={`${e.title}の予想`}>
+                  {e.ask.choices.map((c, n) => (
+                    <button type="button" value={n} aria-pressed="false">
+                      {c}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <p class="lq-after" data-lq-after hidden />
+              <p class="lq-go">
+                <a class="btn" href={joinBase(base, `lab/${e.slug}/`)} data-new-id={`x:${e.slug}`} data-lq-go>
+                  やってみて確かめる
+                </a>
+                <button type="button" class="lq-next" data-lq-next>つぎの問題へ</button>
+              </p>
+              <p class="lq-known">{e.known}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
   </section>
   <div class="lq-score" data-lq-score>
-    <ol>
+    <ol role="list">
       {
         EXPERIMENTS.map((e, i) => (
           <li>
@@ -34,43 +69,6 @@ const MARKS = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="o" cx=
       <button type="button" class="btn btn-quiet" data-lq-reset>はじめからやり直す</button>
     </p>
   </div>
-
-  <ol class="lq" data-lq-list>
-    {
-      EXPERIMENTS.map((e, i) => (
-        <li id={`q-${e.slug}`} data-lq={e.slug}>
-          <span class="lq-tile lq-big" aria-hidden="true">
-            <b class="num">{i + 1}</b>
-            <Fragment set:html={MARKS} />
-          </span>
-          <div class="lq-body">
-            <h2>{e.title}</h2>
-            <p class="lq-q">{e.ask?.q ?? e.summary}</p>
-            {e.ask && (
-              <div class="lq-choices" role="group" aria-label={`${e.title}の予想`}>
-                {e.ask.choices.map((c, n) => (
-                  <button type="button" value={n} aria-pressed="false">
-                    {c}
-                  </button>
-                ))}
-              </div>
-            )}
-            <p class="lq-after" data-lq-after hidden />
-            <p class="lq-go">
-              <a class="btn btn-quiet" href={joinBase(base, `lab/${e.slug}/`)} data-new-id={`x:${e.slug}`} data-lq-go>
-                やってみて確かめる
-              </a>
-              <small>{e.known}</small>
-            </p>
-          </div>
-          <button type="button" class="btn btn-quiet lq-next" data-lq-next>つぎの問題へ</button>
-          <a class="lq-pic" href={joinBase(base, `lab/${e.slug}/`)} tabindex="-1" aria-hidden="true">
-            <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" set:html={labArt(e.slug)} />
-          </a>
-        </li>
-      ))
-    }
-  </ol>
 </BaseLayout>
 
 <script>
@@ -106,12 +104,12 @@ const MARKS = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="o" cx=
         after.textContent = mark === 'open' ? '' : e.ask?.after ?? '';
         const go = row.querySelector<HTMLElement>('[data-lq-go]')!;
         go.textContent = mark === 'open' ? 'やってみて確かめる' : 'もう一度見る';
-        go.classList.toggle('btn-quiet', !(mark === 'open' && pick >= 0));
-        go.classList.toggle('btn-hi', mark === 'open' && pick >= 0);
+        // Until something is picked the choices are what is to be pressed.
+        go.classList.toggle('is-ready', mark === 'open' && pick >= 0);
       }
       const { right, wrong, open } = score(EXPERIMENTS, mine);
       q('[data-lq-say]').textContent = right + wrong === 0
-        ? '予想を選んで、確かめると、ここに○と×がつきます。'
+        ? '予想を選んで、確かめると、ここに○か×がつきます。'
         : `${right + wrong}問こたえて、当たりは${right}問。${open ? `のこりは${open}問です。` : wrong > right ? 'たいていの人は、半分も当たりません。' : '直感を信じても、だいじょうぶそうです。'}`;
       q('[data-lq-tools]').hidden = right + wrong === 0;
     }
@@ -124,21 +122,19 @@ const MARKS = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="o" cx=
         show();
       });
     }
-    // A phone shows one question at a time, and the numbers on top turn to it: eleven, one under the other, were eight screens.
+    // One question at a time, and the numbers under it turn to it: eleven, one under the other, were eight screens on a phone.
     const list = document.querySelector<HTMLElement>('[data-lq-list]')!;
-    const narrow = matchMedia('(max-width: 760px)');
     const turnTo = (slug: string, look = true) => {
       const at = Math.max(0, EXPERIMENTS.findIndex((e) => e.slug === slug));
       EXPERIMENTS.forEach((e, i) => {
         document.querySelector(`[data-lq="${e.slug}"]`)!.classList.toggle('is-here', i === at);
         q(`[data-lq-tile="${e.slug}"]`).setAttribute('aria-current', String(i === at));
       });
-      if (look && narrow.matches) box.scrollIntoView({ block: 'start', behavior: 'instant' });
+      if (look && list.getBoundingClientRect().top < 60) list.closest('.lq-stage')!.scrollIntoView({ block: 'start', behavior: 'instant' });
       try { sessionStorage.setItem('aga-lab-at', EXPERIMENTS[at]!.slug); } catch { /* starts from the first one next time */ }
     };
     for (const e of EXPERIMENTS)
       q(`[data-lq-tile="${e.slug}"]`).addEventListener('click', (ev) => {
-        if (!narrow.matches) return;
         ev.preventDefault();
         turnTo(e.slug);
       });

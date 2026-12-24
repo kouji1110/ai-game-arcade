@@ -1,5 +1,5 @@
 ---
-import { zukanPath } from '../lib/zukan/items';
+import { spacePath, zukanPath } from '../lib/zukan/items';
 import { seaPath } from '../lib/zukan/umi';
 import { microPath } from '../lib/zukan/mikuro';
 import { knotPath } from '../lib/zukan/musubi';
@@ -9,11 +9,11 @@ interface Props {
 }
 const base = import.meta.env.BASE_URL;
 const VOLS = [
-  ['uchuu', '第1巻', '宇宙', zukanPath(base)],
+  ['uchuu', '第1巻', '宇宙', spacePath(base)],
   ['umi', '第2巻', '深海', seaPath(base)],
   ['mikuro', '第3巻', 'ミクロ', microPath(base)],
   ['musubi', '第4巻', '結び目', knotPath(base)],
 ] as const;
 ---
 
-<nav class="zk-vols" aria-label="巻">{VOLS.map(([id, no, name, href]) => <a href={href} aria-current={id === Astro.props.at ? 'page' : undefined}><small>{no}</small>{name}</a>)}</nav>
+<nav class="zk-vols" aria-label="巻"><a href={zukanPath(base)}>全4巻</a>{VOLS.map(([id, no, name, href]) => <a href={href} aria-current={id === Astro.props.at ? 'page' : undefined}><small>{no}</small>{name}</a>)}</nav>

@@ -1,10 +1,40 @@
 import { ICE, LIMIT, NAME, TIMER, VOICE, YEARS, comment, lastComment, lastPose, makeYear, myPose, newRun, pose, step } from './logic.js';
-import { faceAt, scene, yearName } from './draw.js';
+import { develop, faceAt, scene, yearName } from './draw.js';
 
 const SLUG = 'ganjitsu-ichimai';
 const $ = (id) => document.getElementById(id);
 const app = $('app'), pic = $('pic'), ctx = pic.getContext('2d');
 const PHOTO = 640;
+const HAND = 'Te, "Hiragino Sans", sans-serif', DATE = 'Hizuke, monospace';
+const stamp = (n) => `'${18 + n} 1 1`;
+
+/* ---------- 紙 ---------- */
+/** A paper's edge, cut by hand: points along the four sides, each a little out of line. */
+function trim(seed, amp) {
+  let z = seed * 9301 + 49297;
+  const wob = () => { z = (z * 9301 + 49297) % 233280; return `${((z / 233280 - 0.5) * 2 * amp).toFixed(1)}px`; };
+  const side = (n, at) => Array.from({ length: n }, (_, k) => { const [x, y] = at((k / n) * 100); return `calc(${x.toFixed(1)}% + ${wob()}) calc(${y.toFixed(1)}% + ${wob()})`; });
+  return `polygon(${[...side(17, (v) => [v, 0]), ...side(17, (v) => [100, v]), ...side(17, (v) => [100 - v, 100]), ...side(17, (v) => [0, 100 - v])].join(',')})`;
+}
+document.querySelectorAll('.cut').forEach((el, n) => { const amp = el.matches('.sheet') ? 1.8 : 1.5; el.style.setProperty('--cut', trim(n + 3, amp)); el.style.setProperty('--cut2', trim(n + 40, amp)); });
+/** The shutter: the first sunrise of the poster, じいちゃん's head. Its ten rays are the time that is left. */
+const RAYS = 10;
+for (const el of document.querySelectorAll('.sun')) {
+  const ray = (k) => `<path class="ray" d="M-8 -103L8 -101 7 -${k % 2 ? 122 : 134} -8 -${k % 2 ? 123 : 132}Z" transform="translate(140 156) rotate(${-81 + k * 18})"/>`;
+  el.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 280 176" aria-hidden="true">${Array.from({ length: RAYS }, (_, k) => ray(k)).join('')}<path d="M48 178C41 116 78 64 139 63 200 62 240 114 233 178Z" fill="#1a1a2b"/><path d="M52 178C46 118 82 68 139 67 198 67 235 116 229 178Z" fill="#cf2118"/><g fill="none" stroke-linecap="round"><path d="M127 66Q130 52 122 42M139 64Q143 52 140 38M151 66Q156 54 166 47" stroke="#1a1a2b" stroke-width="4.5"/><path d="M88 96Q102 85 116 94M162 94Q176 85 190 96" stroke="#fffaf0" stroke-width="9"/><path class="shut" d="M91 108Q102 118 114 108M164 108Q176 118 187 108" stroke="#1a1a2b" stroke-width="6"/><path class="open" d="M102 109v1M176 109v1" stroke="#1a1a2b" stroke-width="16"/></g></svg>`);
+}
+function rays(el, left) {
+  const on = Math.ceil(left * RAYS);
+  if (el.dataset.on === String(on)) return;
+  el.dataset.on = String(on);
+  el.querySelectorAll('.ray').forEach((r, k) => { r.classList.toggle('off', k >= on); r.classList.toggle('late', on <= 3); });
+}
+function caption(text, n) {
+  const w = $('words');
+  w.textContent = text;
+  w.classList.toggle('long', text.length > 30);
+  $('stamp').textContent = n === undefined ? '' : stamp(n);
+}
 
 function read(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } }
 function write(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private window */ } }
@@ -35,12 +65,14 @@ const beep = (hi) => tone(hi ? 1760 : 1175, 0, 0.07, 0.07);
 /* ---------- 10年 ---------- */
 let screen = 'title', seed = 1, i = 0, year = null, t = 0, calls = [], run = null, held = false, going = false, beeped = 0;
 let photos = [], past = {}, view = 9;
-const demo = { y: makeYear(3, 8), t: 0, calls: [] };
+let lesson = read(`${SLUG}:rules`) ? 0 : 1; // はじめての年だけ、手で教える
 
 function show(name) {
   screen = name;
   app.dataset.screen = name;
+  app.dataset.years = String(Math.min(3, name === 'play' ? i : photos.length - 1));
   size();
+  teach();
 }
 function begin() {
   wake();
@@ -48,6 +80,7 @@ function begin() {
   photos = [];
   past = {};
   open(0);
+  setTimeout(() => develop(Object.assign(document.createElement('canvas'), { width: PHOTO, height: PHOTO })), 400); // the wobble, before it is needed
 }
 function open(n) {
   i = n;
@@ -60,30 +93,38 @@ function open(n) {
   const last = !!year.def.last;
   run = last ? newRun() : null;
   $('play').classList.toggle('last', last);
-  $('year').textContent = `${yearName(n)} 元日`;
-  $('note').textContent = last ? `${year.def.note}今年はタイマーで撮る。押したら、走る。` : year.def.note;
-  $('hold').innerHTML = last ? '10秒のタイマーを押す' : '';
+  app.classList.toggle('run', last);
+  caption(year.def.note, n);
+  if (last) label('タイマー', '押したら、走る');
   paint();
   show('play');
   $(last ? 'hold' : 'shutter').focus({ preventScroll: true });
 }
+function label(a, b) {
+  const el = $('hold').lastElementChild;
+  if (el.dataset.text === a + b) return;
+  el.dataset.text = a + b;
+  el.replaceChildren(a, ...(b ? [Object.assign(document.createElement('small'), { textContent: b })] : []));
+}
+/** The first year: call, then wait for the eyes. Nothing is said before it is needed. */
+function teach() {
+  if (!lesson || screen !== 'play') return window.FirstHand.hide();
+  if (lesson === 1) window.FirstHand.show({ at: () => $('call').firstElementChild, text: 'よぶと、みんなが見る', y: 0.9 });
+  else window.FirstHand.show({ at: () => $('shutter'), text: '全員の目があいたら', y: 0.8 });
+}
 function paint() {
-  const left = Math.max(0, (run ? TIMER : LIMIT) - t);
-  $('time').firstElementChild.style.transform = `scaleX(${left / (run ? TIMER : LIMIT)})`;
-  $('time').classList.toggle('late', left < (run ? 3 : 5));
-  $('timeText').textContent = run ? (going ? `あと${Math.ceil(left)}秒` : 'タイマー 10秒') : left < 5 ? `寒い。あと${Math.ceil(left)}秒で、カメラがかってに撮る` : 'みんな、寒いのをがまんしている';
+  const all = run ? TIMER : LIMIT;
+  const left = Math.max(0, all - t);
+  rays($(run ? 'hold' : 'shutter'), left / all);
+  const cold = run ? (going ? `あと${Math.ceil(left)}秒` : '今年は、タイマーで撮る') : left < 5 ? `寒い。あと${Math.ceil(left)}秒で、カメラがかってに撮る` : i < 2 && !lesson ? '太陽の光が全部消えるまでに、1枚だけ' : '';
+  if ($('cold').textContent !== cold) $('cold').textContent = cold;
   if (!run) {
     const n = VOICE - calls.length;
     $('voice').textContent = n ? `あと${n}回` : '声がかれた';
     $('call').disabled = !n;
   } else if (going) {
     const [a, b] = run.phase === 'run' ? (ICE.some(([p, q]) => run.p > p - 0.07 && run.p < q) ? ['氷！ 指をはなして歩く', ''] : ['走る', '押しているあいだ']) : run.phase === 'slip' ? ['ころんだ！', ''] : run.phase === 'turn' ? ['ふり向く', ''] : [run.lid ? '目をあけている' : '押すと、目があく', '長くは、もたない'];
-    const text = `${a}|${b}`;
-    if ($('hold').dataset.text !== text) {
-      $('hold').dataset.text = text;
-      $('hold').textContent = a;
-      if (b) $('hold').append(Object.assign(document.createElement('small'), { textContent: b }));
-    }
+    label(a, b);
   }
   if (run) $('track').lastElementChild.style.left = `calc(13px + ${run.p} * (100% - 26px))`;
 }
@@ -100,6 +141,7 @@ function call() {
   void say.offsetWidth;
   say.classList.add('on');
   calls.push(t);
+  if (lesson === 1) { lesson = 2; teach(); }
   paint();
 }
 function shoot(auto = false) {
@@ -117,17 +159,17 @@ function shoot(auto = false) {
   const cv = document.createElement('canvas');
   cv.width = cv.height = PHOTO;
   scene(cv.getContext('2d'), PHOTO, year, t, calls, run);
-  photos.push({ i, cv, result, said });
+  photos.push({ i, cv: develop(cv), result, said });
+  if (lesson) { lesson = 0; write(`${SLUG}:rules`, true); }
   $('say').classList.remove('on');
   const f = $('flash');
   f.classList.remove('on');
   void f.offsetWidth;
   f.classList.add('on');
-  $('shotYear').textContent = `${yearName(i)} 元日`;
-  $('count').innerHTML = `いい顔 <b>${result.filter((r) => r.ok).length}</b> / ${result.length}`;
-  $('comment').textContent = said;
+  caption(said, i);
+  $('count').innerHTML = `いい顔<b>${result.filter((r) => r.ok).length}/${result.length}</b>`;
   const next = $('next');
-  next.textContent = i === YEARS - 1 ? '10年分のアルバムを見る' : `${yearName(i + 1)}へ`;
+  next.textContent = i === YEARS - 1 ? 'アルバムを見る' : `${yearName(i + 1)}へ`;
   next.disabled = true; // the finger that took the picture must not turn the page
   show('shot');
   shotAt = performance.now();
@@ -138,7 +180,7 @@ let shotAt = 0;
 function album() {
   const all = photos.flatMap((p) => p.result);
   const good = all.filter((r) => r.ok).length;
-  $('total').textContent = `10年で、いい顔は ${good} / ${all.length}`;
+  $('total').innerHTML = `10年で、いい顔は<b>${good}/${all.length}</b>`;
   const most = Object.entries(past).filter(([k]) => !k.startsWith('me:') && !/:(見てる|トラック|鳥|犬)$/.test(k)).sort((a, b) => b[1] - a[1])[0];
   const habit = most && most[1] > 1 ? `${NAME[most[0].split(':')[0]]}の「${most[0].split(':')[1]}」が${most[1]}回。` : '';
   $('sum').textContent = `${habit}ほかの9枚の、ガラス戸も見てみてください。`;
@@ -163,7 +205,7 @@ function album() {
 function look(k) {
   view = Math.max(0, Math.min(YEARS - 1, k));
   [...$('grid').children].forEach((b, n) => b.setAttribute('aria-pressed', String(n === view)));
-  $('cap').replaceChildren(Object.assign(document.createElement('b'), { textContent: yearName(view) }), photos[view].said);
+  caption(photos[view].said, view);
   draw();
 }
 /** The nine pictures of this round. The tenth is for those who play. */
@@ -174,18 +216,33 @@ function send(good, of, habit) {
     cv.width = 1280;
     cv.height = 800;
     const c = cv.getContext('2d');
-    c.fillStyle = '#17181d';
+    c.fillStyle = '#52703f';
     c.fillRect(0, 0, 1280, 800);
-    const s = 236, x0 = 26, y0 = 96;
+    const s = 214;
     for (let k = 0; k < 10; k++) {
-      const x = x0 + (k % 5) * (s + 12), y = y0 + Math.floor(k / 5) * (s + 66);
-      if (k < 9) c.drawImage(photos[k].cv, x, y, s, s);
-      else { c.fillStyle = '#ffe500'; c.fillRect(x, y, s, s); c.fillStyle = '#0f1014'; c.font = '800 24px "Hiragino Sans","Noto Sans JP",sans-serif'; c.textAlign = 'center'; c.fillText('10枚目は', x + s / 2, y + s / 2 - 8); c.fillText('遊んだ人だけ', x + s / 2, y + s / 2 + 28); }
-      c.fillStyle = '#fbfbfc';
-      c.font = '800 24px "Hiragino Sans","Noto Sans JP",sans-serif';
-      c.textAlign = 'left';
-      c.fillText(yearName(k), x, y + s + 32);
+      c.save();
+      c.translate(140 + (k % 5) * 250, 218 + Math.floor(k / 5) * 306);
+      c.rotate([-0.05, 0.03, -0.02, 0.05, -0.035, 0.04, -0.03, 0.025, -0.05, 0.03][k]);
+      c.fillStyle = k < 9 ? '#fffaf0' : '#f3e7cc';
+      c.strokeStyle = '#1a1a2b';
+      c.lineWidth = 4;
+      c.beginPath(); c.rect(-s / 2 - 12, -s / 2 - 12, s + 24, s + 58); c.fill(); c.stroke();
+      c.textAlign = 'center';
+      if (k < 9) {
+        c.drawImage(photos[k].cv, -s / 2, -s / 2, s, s);
+        c.fillStyle = '#c43c14';
+        c.font = `26px ${DATE}`;
+        c.textAlign = 'right';
+        c.fillText(stamp(k), s / 2, s / 2 + 32);
+      } else { c.fillStyle = '#1a1a2b'; c.font = `30px ${HAND}`; ['10枚目は、', '遊んだ人だけ'].forEach((v, n) => { c.fillText(v, 0, n * 44); c.strokeStyle = '#1a1a2b'; c.lineWidth = 0.9; c.strokeText(v, 0, n * 44); }); }
+      c.restore();
     }
+    c.fillStyle = '#fffaf0';
+    c.textAlign = 'center';
+    c.font = `40px ${HAND}`;
+    c.fillText('いい顔', 520, 62);
+    c.font = `62px ${DATE}`;
+    c.fillText(`${good}/${of}`, 710, 66);
     image = cv.toDataURL('image/jpeg', 0.86);
   } catch { /* the words still go */ }
   try { parent.postMessage({ type: 'arcade:result', slug: SLUG, image, text: `年に1枚だけの家族写真を、10年分。\nいい顔は ${good} / ${of}${habit ? `\n${habit}` : ''}` }, location.origin); } catch { /* not in a frame */ }
@@ -199,7 +256,7 @@ function size() {
 }
 function draw() {
   const px = pic.width;
-  if (screen === 'title') return scene(ctx, px, demo.y, demo.t, demo.calls);
+  if (screen === 'title') return;
   if (screen === 'play') return scene(ctx, px, year, t, calls, run);
   const p = photos[screen === 'album' ? view : photos.length - 1];
   if (!p) return;
@@ -207,30 +264,40 @@ function draw() {
   if (screen === 'shot') marks(p, px, (performance.now() - shotAt) / 1000);
 }
 function marks(p, px, s) {
-  const dpr = px / $('frame').clientWidth;
+  const dpr = Math.max(px / $('frame').clientWidth, px / 390); // 大きな画面では、しるしも大きく
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   p.result.forEach((r, k) => {
     const a = Math.min(1, Math.max(0, (s - 0.45 - k * 0.09) / 0.15));
     if (!a) return;
     const [fx, fy] = faceAt(r.who, p.i);
-    const font = 13 * dpr;
+    const font = 17 * dpr;
     ctx.globalAlpha = a;
-    ctx.font = `800 ${font}px "Hiragino Sans","Noto Sans JP",sans-serif`;
+    ctx.font = `${font}px ${HAND}`;
+    ctx.lineCap = ctx.lineJoin = 'round';
     if (r.ok) {
-      const [x, y, R] = [Math.min(px - 12 * dpr, (fx / 1000) * px + 21 * dpr), (fy / 1000) * px - 26 * dpr, 10 * dpr];
-      ctx.fillStyle = '#ffe500';
-      ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill();
-      ctx.strokeStyle = '#0f1014'; ctx.lineWidth = 2.6 * dpr; ctx.lineCap = ctx.lineJoin = 'round';
-      ctx.beginPath(); ctx.moveTo(x - R * 0.42, y); ctx.lineTo(x - R * 0.08, y + R * 0.36); ctx.lineTo(x + R * 0.46, y - R * 0.34); ctx.stroke();
+      // 赤えんぴつの、まる
+      const [x, y, R] = [Math.min(px - 16 * dpr, (fx / 1000) * px + 24 * dpr), (fy / 1000) * px - 27 * dpr, 11.5 * dpr];
+      ctx.beginPath(); ctx.arc(x, y, R + 4 * dpr, 0, 7); ctx.fillStyle = '#fffaf0'; ctx.fill();
+      ctx.strokeStyle = '#1a1a2b'; ctx.lineWidth = 1.6 * dpr; ctx.stroke();
+      ctx.strokeStyle = '#cf2118'; ctx.lineWidth = 2.8 * dpr;
+      ctx.beginPath();
+      for (let q = 0; q <= 40 * a; q++) { const [w, v] = [-1.9 + q * 0.18, R * (0.78 + (q > 34 ? 0.16 : 0) + 0.05 * Math.sin(q * 0.7 + k))]; ctx.lineTo(x + Math.cos(w) * v, y + Math.sin(w) * v); }
+      ctx.stroke();
     } else {
-      const w = ctx.measureText(r.why).width + 14 * dpr, h = 22 * dpr;
+      const w = ctx.measureText(r.why).width + 14 * dpr, h = 26 * dpr;
       const x = Math.max(w / 2 + 3 * dpr, Math.min(px - w / 2 - 3 * dpr, (fx / 1000) * px));
-      const y = Math.min(px - h, (fy / 1000) * px + 24 * dpr);
-      ctx.fillStyle = '#0f1014';
-      ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2); ctx.fill();
-      ctx.fillStyle = '#fff';
-      ctx.fillText(r.why, x, y + dpr);
+      const y = Math.min(px - h, (fy / 1000) * px + 26 * dpr);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate((k % 2 ? 1 : -1) * 0.035);
+      ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = '#1a1a2b'; ctx.lineWidth = 2 * dpr;
+      ctx.beginPath(); ctx.rect(-w / 2, -h / 2, w, h); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#1a1a2b';
+      ctx.fillText(r.why, 0, dpr);
+      ctx.lineWidth = 0.5 * dpr;
+      ctx.strokeText(r.why, 0, dpr);
+      ctx.restore();
     }
     ctx.globalAlpha = 1;
   });
@@ -240,12 +307,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - was) / 1000 || 0);
   was = now;
-  if (screen === 'title') {
-    demo.t += dt;
-    if (demo.t > 18) { demo.t = 0; demo.calls = []; }
-    if ([6, 6.7, 13, 13.7][demo.calls.length] < demo.t) demo.calls.push(demo.t);
-    draw();
-  } else if (screen === 'play') {
+  if (screen === 'play') {
     if (!run || going) t += dt;
     if (run && going) {
       const before = run.phase;
@@ -262,6 +324,10 @@ function frame(now) {
 
 /* ---------- 指とキー ---------- */
 $('start').addEventListener('click', begin);
+const help = (on) => { $('rules').hidden = !on; $('title').inert = on; $(on ? 'rulesGo' : 'goHelp').focus({ preventScroll: true }); };
+$('goHelp').addEventListener('click', () => help(true));
+$('rulesGo').addEventListener('click', () => help(false));
+$('rules').addEventListener('click', (e) => { if (e.target === $('rules')) help(false); });
 $('again').addEventListener('click', begin);
 $('call').addEventListener('click', call);
 $('shutter').addEventListener('pointerdown', (e) => { e.preventDefault(); wake(); shoot(); });
@@ -287,6 +353,7 @@ $('sound').addEventListener('click', () => {
 $('sound').setAttribute('aria-pressed', String(sound));
 addEventListener('keydown', (e) => {
   const space = e.key === ' ' || e.key === 'Enter';
+  if (e.key === 'Escape' && !$('rules').hidden) return help(false);
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
   if (screen === 'album' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return look(view + (e.key === 'ArrowLeft' ? -1 : 1));
   if (screen !== 'play') { if (e.key === ' ' && !e.repeat && document.activeElement?.tagName === 'BUTTON' && !document.activeElement.disabled) document.activeElement.click(); return; }
@@ -298,6 +365,6 @@ addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') { if 
 new ResizeObserver(size).observe($('frame'));
 
 const best = read(`${SLUG}:best`);
-if (best) $('best').textContent = `これまでの、いちばん: いい顔 ${best}`;
+if (best) $('best').textContent = `いい顔 ${best}`;
 size();
 requestAnimationFrame(frame);

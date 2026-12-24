@@ -72,6 +72,35 @@
         z-index: 5;
         font-size: 14px;
       }
+      #ansForm:focus-within {
+        right: 12px;
+        left: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 10px;
+        padding: 10px 14px;
+        border-radius: 14px;
+        color: #1b1b1b;
+        white-space: normal;
+      }
+      #ansForm:focus-within label {
+        flex: 1 0 100%;
+      }
+      #ansForm:focus-within input {
+        flex: 1;
+        min-width: 0;
+        height: 44px;
+        padding: 0 10px;
+        border: 2px solid #1b1b1b;
+        border-radius: 8px;
+        font: inherit;
+        font-size: 16px;
+      }
+      #ansForm:focus-within button {
+        height: 44px;
+        padding: 0 16px;
+      }
       [tabindex='-1']:focus {
         outline: none;
       }
@@ -1013,13 +1042,15 @@
           const start = Math.min(first, k);
           if (a.col === b.col) {
             sel = { col: a.col, r1: Math.min(a.row, b.row), r2: Math.max(a.row, b.row) };
-            // 言葉の長さになるまでは、まだ途中
-            const short = Math.min(...letter.words.filter((x) => !found.some((f) => f.w === x.w)).map((x) => [...x.w].length));
-            if (sel.r2 - sel.r1 + 1 >= short) {
+            // のこりの言葉でいちばん長いものに届くまでは、合っていなければ、まだ途中かもしれない
+            const left = letter.words.filter((x) => !found.some((f) => f.w === x.w)).map((x) => x.w);
+            const text = Array.from({ length: sel.r2 - sel.r1 + 1 }, (_, i) => chars[(sel.r1 + i) * width + sel.col]).join('');
+            if (left.includes(text) || [...text].length >= Math.max(...left.map((w) => [...w].length))) {
               first = null;
               check();
               return;
             }
+            setMsg(`「${text}」。続きがあれば、つぎの字を押す。`);
           } else if (gap >= MIN_W && gap <= mostOf(letter)) {
             setWidth(gap);
             const c = spot(start);

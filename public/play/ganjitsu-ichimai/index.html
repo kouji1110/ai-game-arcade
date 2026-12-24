@@ -4,59 +4,76 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover" />
     <title>元日に1枚だけ</title>
+    <link rel="stylesheet" href="title.css" />
     <link rel="stylesheet" href="style.css" />
     <script src="phrase.js" defer></script>
   </head>
   <body>
     <div id="app" data-screen="title">
-      <div id="frame">
-        <canvas id="pic" role="img" aria-label="家の前にならんだ家族"></canvas>
-        <p id="say" aria-hidden="true"></p>
-        <div id="flash" aria-hidden="true"></div>
-      </div>
-
-      <section class="panel" id="title" aria-label="はじめの画面">
-        <h1>元日に<br />1枚だけ</h1>
-        <p class="lead">家族の写真を、年に1枚だけ撮る。それを10年。撮りなおしは、できません。</p>
-        <ul class="how">
-          <li><b>こっち見て！</b>とよぶと、みんながこちらを見ます。ただし、人によって少しおそい。1年に6回まで。</li>
-          <li>みんなの目があいているときに、<b>シャッター</b>。</li>
-        </ul>
-        <button class="btn main" id="start">2018年からはじめる</button>
-        <p class="best" id="best"></p>
+      <section class="screen poster hung" id="title" aria-label="はじめの画面" style="--sheet: #6d8a58; --sheet-ink: #ffffff">
+        <div class="poster-head">
+          <h1>元日に<br />1枚だけ</h1>
+          <p>家族の写真を、年に1枚だけ、10年。<br />撮りなおしは、できません。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="start"><b>2018年からはじめる</b><span id="best"></span></button>
+          <div class="poster-row">
+            <button class="poster-link" id="goHelp">遊び方</button>
+          </div>
+        </div>
       </section>
 
+      <!-- 緑の机の上に、写真。下に、前の年までの写真が重なっていく -->
+      <div id="print">
+        <i class="old"></i><i class="old"></i><i class="old"></i>
+        <div class="sheet cut">
+          <div id="frame">
+            <canvas id="pic" role="img" aria-label="家の前にならんだ家族"></canvas>
+            <p id="say" aria-hidden="true"></p>
+            <div id="flash" aria-hidden="true"></div>
+          </div>
+          <div class="foot">
+            <p id="words" role="status"></p>
+            <b id="stamp"></b>
+          </div>
+        </div>
+      </div>
+
       <section class="panel" id="play" aria-label="撮影">
-        <div class="top">
-          <strong id="year"></strong>
-          <button class="icon" id="sound" aria-pressed="true" aria-label="音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" /><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" /><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5" /></svg></button>
-        </div>
-        <p id="note"></p>
-        <div id="time"><i></i><span id="timeText"></span></div>
+        <p id="cold"></p>
+        <button class="icon" id="sound" aria-pressed="true" aria-label="音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" /><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" /><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5" /></svg></button>
         <div id="track" aria-hidden="true"><i class="ice"></i><i class="ice"></i><i class="gap"></i><b></b></div>
-        <div class="acts" id="acts">
-          <button class="btn" id="call">こっち見て！<small id="voice"></small></button>
-          <button class="btn main" id="shutter">シャッター<small>1枚だけ</small></button>
+        <div id="acts">
+          <button id="call"><span class="cut"><b>こっち見て！</b><small id="voice"></small></span></button>
+          <button class="sun" id="shutter"><b>シャッター</b></button>
+          <button class="sun" id="hold"><b></b></button>
         </div>
-        <button class="btn main" id="hold"></button>
       </section>
 
       <section class="panel" id="shot" aria-label="撮れた写真">
-        <div class="top"><strong id="shotYear"></strong><span class="count" id="count"></span></div>
-        <p id="comment" role="status"></p>
-        <button class="btn main" id="next"></button>
+        <p id="count"></p>
+        <button class="btn cut" id="next"></button>
       </section>
 
-      <section id="album" aria-label="10年分のアルバム">
-        <div id="big"><p class="cap" id="cap"></p></div>
-        <div class="side">
-          <h2 id="total"></h2>
-          <p id="sum"></p>
-          <div id="grid"></div>
-          <button class="btn main" id="again">もう10年</button>
-        </div>
+      <section class="panel" id="album" aria-label="10年分のアルバム">
+        <div id="grid"></div>
+        <h2 id="total"></h2>
+        <p id="sum"></p>
+        <button class="btn cut" id="again">もう10年</button>
       </section>
+
+      <div id="rules" hidden role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+        <div class="cut">
+          <h2 id="rulesTitle">遊び方</h2>
+          <p><b>こっち見て！</b>とよぶと、みんながこちらを見る。人によって、少しおそい。1年に6回まで。</p>
+          <p>みんなの目があいているときに、<b>シャッター</b>。1年に1枚だけ。</p>
+          <p>太陽の光が全部消えると、寒くて、カメラがかってに撮る。</p>
+          <button class="btn cut" id="rulesGo">とじる</button>
+        </div>
+      </div>
     </div>
+    <script src="hand.js"></script>
     <script type="module" src="game.js"></script>
   </body>
 </html>

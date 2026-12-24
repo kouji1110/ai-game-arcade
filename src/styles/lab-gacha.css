@@ -1,0 +1,301 @@
+/* 実験室: the capsule-toy machine (lab/gacha.astro). */
+.gc {
+  scroll-margin-top: 66px;
+}
+
+.gc > *,
+.gc-out > * {
+  min-width: 0;
+}
+
+.gc-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 761px) {
+  .gc-row {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+}
+
+.gc-slot {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 2px dashed var(--line);
+  border-radius: var(--r-md);
+}
+
+.gc-slot > span:first-child {
+  display: block;
+  width: 80%;
+}
+
+.gc-slot svg {
+  display: block;
+  width: 100%;
+}
+
+/* Not yet obtained: only the outline. */
+.gc-slot:not(.is-got) svg * {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.4px;
+  opacity: 0.6;
+}
+
+.gc-slot.is-got {
+  border-style: solid;
+  border-color: #fff;
+  background: #fff;
+  animation: gc-in 0.35s;
+}
+
+@keyframes gc-in {
+  40% { transform: scale(1.16); }
+}
+
+.gc-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.gc-floor {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: 14px;
+  width: 100%;
+  max-width: 450px;
+  margin: 0 auto;
+}
+
+.gc-machine {
+  position: relative;
+  width: 148px;
+  height: 214px;
+}
+
+.gc-body {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.gc-dome {
+  fill: var(--surface-2);
+  stroke: var(--text);
+  stroke-width: 3;
+}
+
+.gc-shine {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 6;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+
+.gc-case {
+  fill: var(--hi);
+  stroke: var(--text);
+  stroke-width: 3;
+}
+
+.gc-knob {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.gc-capsule {
+  position: absolute;
+  left: 57px;
+  top: 169px;
+  width: 34px;
+  height: 34px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gc-capsule i {
+  position: absolute;
+  left: 0;
+  width: 34px;
+  height: 17px;
+  background: #fff;
+}
+
+.gc-capsule .gc-top {
+  top: 0;
+  border-radius: 17px 17px 0 0;
+  background: #d8432f;
+}
+
+.gc-capsule .gc-bottom {
+  top: 17px;
+  border-radius: 0 0 17px 17px;
+}
+
+/* The toy that has just come out stands in front of the mouth of the machine. */
+.gc-pop {
+  position: absolute;
+  left: 41px;
+  bottom: 0;
+  width: 66px;
+  height: 66px;
+}
+
+.gc-pop:not(:empty) {
+  padding: 6px;
+  border: 3px solid var(--text);
+  border-radius: var(--r-md);
+  background: #fff;
+  animation: gc-in 0.3s;
+}
+
+.gc-pop.is-new:not(:empty) {
+  background: var(--hi);
+}
+
+.gc-pop svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.gc-doubles {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 6px;
+}
+
+.gc-doubles p {
+  margin: 0;
+  font-weight: 700;
+}
+
+.gc-doubles b {
+  font-size: var(--fs-xl);
+}
+
+.gc-pile {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 4px solid var(--text);
+  border-radius: var(--r-md) var(--r-md) 0 0;
+  background: var(--surface-2);
+}
+
+.gc-pile span {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  padding: 2px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.gc-pile svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.gc .lab-say {
+  min-height: 3.4em;
+  text-align: center;
+  text-wrap: balance;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+@media (min-width: 761px) {
+  .gc .lab-say {
+    min-height: 1.75em;
+  }
+}
+
+.gc-nums {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.gc-nums dt {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.gc-nums dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.gc-nums b {
+  font-size: var(--fs-xl);
+}
+
+.gc-keys {
+  justify-content: center;
+}
+
+.gc-keys .btn {
+  padding-inline: 16px;
+}
+
+.gc-keys .btn[hidden] {
+  display: none;
+}
+
+.gc-out {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.gc-out[hidden] {
+  display: none;
+}
+
+.gc-out h2 {
+  margin-top: 16px;
+}
+
+.gc-hist {
+  height: 280px;
+}
+
+.gc-parts {
+  height: 82px;
+}
+
+.gc-tell {
+  margin: 0;
+  max-width: 40em;
+  font-weight: 700;
+}
+
+.gc-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px 28px;
+}
+
+.gc-two .lab-big {
+  display: grid;
+}

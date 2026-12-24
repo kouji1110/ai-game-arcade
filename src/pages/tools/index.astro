@@ -149,6 +149,12 @@ const uses: Record<string, string> = {
     .tool-card-title {
       font-size: var(--fs-lg);
     }
+    /* 「予定がもう書いてあるカレンダー」 is longer than the room beside the picture: it turns between phrases. */
+    .tool-card-title .nw {
+      white-space: normal;
+      word-break: auto-phrase;
+      --ph: 1;
+    }
     .tool-card-use {
       font-size: var(--fs-sm);
       line-height: 1.6;

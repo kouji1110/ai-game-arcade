@@ -18,13 +18,13 @@ const base = import.meta.env.BASE_URL;
     const radio = radioNow();
     if (!box || !radio || document.querySelector('[data-radio]')) return;
     // The programme is long: only somebody who is listening needs it.
-    const { slotNumber, slotOf } = await import('../lib/radio/schedule');
+    const { onChannel, slotNumber } = await import('../lib/radio/schedule');
     if (signal.aborted) return;
     const now = box.querySelector<HTMLElement>('[data-radio-mini-now]')!;
     const show = () => {
       box.hidden = !radio.playing;
       const sec = Date.now() / 1000;
-      const slot = slotOf(slotNumber(sec));
+      const slot = onChannel(radio.channel, slotNumber(sec));
       now.textContent = sec - slot.start >= slot.tune.at ? `曲「${slot.tune.title}」` : slot.corner;
     };
     box.querySelector('[data-radio-mini-stop]')?.addEventListener('click', () => radio.stop());

@@ -102,6 +102,11 @@ function press(): string {
   const row = '0110100110110100101100'.split('').map((v, i) => `<rect x="${20 + i * 12.8}" y="170" width="10" height="14" rx="3" fill="${v === '1' ? HI : GREY}"/>`).join('');
   return `${ground(INK)}${key(20, PALE, INK, '左')}${key(168, HI, INK, '右')}${row}`;
 }
+function capsules(): string {
+  const ball = (x: number, y: number, f: string, turn: number) => `<g transform="translate(${x} ${y}) rotate(${turn})"><circle r="19" fill="#fff"/><path d="M-19 0a19 19 0 0 1 38 0z" fill="${f}"/><circle r="19" fill="none" stroke="${INK}" stroke-width="4"/></g>`;
+  const heap = ([[128, 88, INK, -20], [164, 94, HI, 12], [200, 87, GREY, -35], [146, 60, GREY, 30], [184, 62, INK, 18]] as [number, number, string, number][]).map((b) => ball(...b)).join('');
+  return `${ground(PALE)}<path d="M96 112V76a68 62 0 0 1 136 0v36z" fill="#c9ccd6" stroke="${INK}" stroke-width="5"/>${heap}<rect x="86" y="110" width="156" height="90" rx="18" fill="${INK}"/><circle cx="134" cy="148" r="21" fill="${PALE}"/><rect x="117" y="143" width="34" height="10" rx="5" fill="${INK}"/><rect x="172" y="152" width="50" height="34" rx="9" fill="${GREY}"/>${ball(262, 170, HI, 25)}`;
+}
 const ART: Record<string, () => string> = {
-  detarame: press, hako: boxes, ari: ant, life, 'monty-hall': doors, 'make-make': lines, tanjobi: days, bus, senkyo: vote, tomodachi: friends, michi: roads };
+  gacha: capsules, detarame: press, hako: boxes, ari: ant, life, 'monty-hall': doors, 'make-make': lines, tanjobi: days, bus, senkyo: vote, tomodachi: friends, michi: roads };
 export const labArt = (slug: string) => ART[slug]?.() ?? ground(INK);
