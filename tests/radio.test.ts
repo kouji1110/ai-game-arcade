@@ -6,6 +6,7 @@ import { SONGS, chordOf } from '../src/lib/radio/harmony';
 import { sampleOf } from '../src/lib/radio/instruments';
 import { chordAt, writeMelody } from '../src/lib/radio/melody';
 import { BANDS, playersOf, writeTune } from '../src/lib/radio/music';
+import { SONG_HOURS, SONG_TITLE, TUNE, VERSES } from '../src/lib/radio/song';
 import { mulberry } from '../src/lib/radio/rng';
 import { TUNE_FORMS } from '../src/lib/radio/town';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -165,10 +166,11 @@ describe('となり町ラジオ: the bands', () => {
     for (let n = DAY[0].n; n < DAY[0].n + 720; n += 17) {
       const slot = onChannel(2, n);
       expect(slot).toEqual(onChannel(2, n));
-      expect(slot.lines).toEqual([]);
+      // Words stand on this channel only while 「町の歌」 is played.
+      expect(slot.lines.every((l) => l.sung && slot.title === SONG_TITLE)).toBe(true);
       expect(slot.tune.seed).not.toBe(slotOf(n).tune.seed);
       const last = Math.max(...writeTune(slot.tune).map((x) => x.at));
-      expect(last).toBeGreaterThan(slot.tune.len - 4);
+      if (slot.title !== SONG_TITLE) expect(last).toBeGreaterThan(slot.tune.len - 4);
       expect(last).toBeLessThan(slot.tune.len);
     }
   });
@@ -197,7 +199,7 @@ describe('となり町ラジオ: sound', () => {
     for (const month of ['01', '04', '07', '10'])
       for (let i = 0; i < 700; i++) {
         const slot = slotOf(slotNumber(at(`2027-${month}-01T00:00:00`)) + i, NEWS);
-        for (const l of slot.lines) if (l.voice !== 'ai' && l.text !== EYES_SHUT) expect(known.has(lineKey(l.voice, l.text)), l.text).toBe(true);
+        for (const l of slot.lines) if (!l.sung && l.voice !== 'ai' && l.text !== EYES_SHUT) expect(known.has(lineKey(l.voice, l.text)), l.text).toBe(true);
       }
   });
 
@@ -286,4 +288,52 @@ it('keeps the programme out of what the home page loads', () => {
     const text = readFileSync(file, 'utf8');
     expect(text.match(/^import (?!type)[^\n]*(schedule|serials|town|box)'/gm) ?? [], file).toEqual([]);
   }
+});
+
+describe('町の歌', () => {
+  const time = (s: string) => Date.parse(`${s}+09:00`) / 1000;
+  const five = slotOf(slotNumber(time('2026-12-24T17:00:00')));
+  const tunes = onChannel(2, five.n);
+
+  it('has a note for every mora, in a range a person can sing', () => {
+    for (const verse of VERSES) {
+      expect(verse).toHaveLength(TUNE.length);
+      verse.forEach((words, p) => {
+        const mora = [...words.replace(/[\s　]/g, '')].filter((c) => !'ゃゅょャュョ'.includes(c)).length;
+        expect(mora, words).toBe(TUNE[p]!.keys.length);
+        expect(TUNE[p]!.beats).toHaveLength(TUNE[p]!.keys.length);
+        expect(TUNE[p]!.beats.reduce((a, b) => a + b)).toBe(16);
+      });
+    }
+    const keys = TUNE.flatMap((p) => p.keys);
+    expect(Math.max(...keys) - Math.min(...keys)).toBeLessThanOrEqual(14);
+  });
+
+  it('is played at its hours from its first day, after the talk and with its words in time', () => {
+    for (const t of ['2026-12-24T12:00:00', '2026-12-24T08:00:00', '2026-12-25T17:02:00', '2026-12-25T18:00:00']) {
+      expect(slotOf(slotNumber(time(t))).tune.title, t).not.toBe(SONG_TITLE);
+      expect(onChannel(2, slotNumber(time(t))).tune.title, t).not.toBe(SONG_TITLE);
+    }
+    for (let day = 0; day < 40; day++)
+      for (const hour of SONG_HOURS) {
+        const n = slotNumber(time('2026-12-25T00:00:00') + day * 86400 + hour * 3600);
+        for (const [slot, verses] of [[slotOf(n), 2], [onChannel(2, n), 3]] as const) {
+          expect(slot.tune.title).toBe(SONG_TITLE);
+          const sung = slot.lines.filter((l) => l.sung);
+          expect(sung).toHaveLength(verses * TUNE.length);
+          const last = sung.at(-1)!;
+          expect(last.at + last.len).toBeLessThan(slot.tune.at + slot.tune.len - 2);
+        }
+      }
+    for (const slot of [five, tunes]) {
+      const notes = writeTune(slot.tune);
+      // The first word comes with the first note of its tune.
+      const first = slot.lines.find((l) => l.sung)!;
+      const note = notes.find((x) => x.inst === 'clarinet')!;
+      expect(Math.abs(slot.tune.at + note.at - first.at)).toBeLessThan(0.02);
+      expect(lineAt(slot, first.at + 0.1)).toBe(first);
+      expect(Math.max(...notes.map((x) => x.at))).toBeLessThan(slot.tune.len);
+    }
+    expect(playersOf(five.tune)).toContain('クラリネット');
+  });
 });

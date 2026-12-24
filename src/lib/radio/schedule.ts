@@ -11,6 +11,7 @@ import { mulberry } from './rng';
 import { KASA, herScript, type KasaSky } from './kasa/script';
 import { KNOCK_EVERY, SERIAL_SLOT, isKnock, knocksIn, type SerialId } from './serial';
 import { SERIALS, airing } from './serials';
+import { SONG_TITLE, isSongSlot, songLines } from './song';
 import { spotAt, wordsAt, type Spot } from './sounds';
 import { PIECES, ROADS, TUNE_FORMS, TUNE_THINGS, WEATHER_NOTES, type Corner, type Mood, type Piece } from './town';
 
@@ -26,6 +27,8 @@ export interface Line {
   len: number;
   text: string;
   voice: Voice;
+  /** A line of 「町の歌」: on the screen while the band plays, and said by nobody. */
+  sung?: true;
 }
 export interface Tune {
   title: string;
@@ -161,6 +164,8 @@ export function layLines(texts: readonly string[], from = 1.2): Line[] {
   });
 }
 
+const sungLines = (at: number, len: number): Line[] => songLines(at, len).map((l) => ({ ...l, voice: 'desk', sung: true }));
+
 const split = (text: string) => text.trim().split('\n').map((l) => l.trim()).filter(Boolean);
 const two = (n: number) => String(n).padStart(2, '0');
 const clockWords = (hour: number) => (hour === 0 ? '午前0時' : hour < 12 ? `午前${hour}時` : hour === 12 ? '正午' : `午後${hour - 12}時`);
@@ -277,14 +282,17 @@ export function slotOf(n: number, news: readonly string[] = [], pieces: readonly
 
   const rng = mulberry(n * 104729);
   const pick = <T,>(list: readonly T[]) => list[Math.floor(rng() * list.length)];
-  const name = `${pick(TUNE_THINGS)}の${pick(TUNE_FORMS[mood])}`;
-  const call = pick(TUNE_CALLS);
+  // 「町の歌」 takes the place of the tune; 「いま作った曲」 would not be true of it.
+  const song = !part && isSongSlot(start);
+  const name = song ? SONG_TITLE : `${pick(TUNE_THINGS)}の${pick(TUNE_FORMS[mood])}`;
+  const call = song ? TUNE_CALLS[0] : pick(TUNE_CALLS);
   // The long programme only breathes between its parts.
   if (!part) texts.push(call, tuneWords(name));
 
   const lines = layLines(texts);
   const last = lines[lines.length - 1];
   const at = last.at + last.len + 0.6;
+  if (song) lines.push(...sungLines(at, SLOT - GAP - at));
   return {
     n,
     start,
@@ -310,8 +318,10 @@ export function musicSlotOf(n: number): Slot {
   const pick = <T,>(list: readonly T[]) => list[Math.floor(rng() * list.length)];
   // The four bands of the hour take turns.
   const forms = TUNE_FORMS[mood];
-  const title = `${pick(TUNE_THINGS)}の${forms[((n % forms.length) + forms.length) % forms.length]}`;
-  return { n, start, kind: 'music', corner: CORNERS.music, title, sky: skyAt(start), lines: [], tune: { title, at: 0.8, len: SLOT - GAP - 0.8, mood, seed } };
+  const title = isSongSlot(start) ? SONG_TITLE : `${pick(TUNE_THINGS)}の${forms[((n % forms.length) + forms.length) % forms.length]}`;
+  const len = SLOT - GAP - 0.8;
+  const lines = title === SONG_TITLE ? sungLines(0.8, len) : [];
+  return { n, start, kind: 'music', corner: CORNERS.music, title, sky: skyAt(start), lines, tune: { title, at: 0.8, len, mood, seed } };
 }
 /** The third channel: the same clock, and what is to be heard in the town just there. */
 export function soundSlotOf(n: number): Slot {
@@ -371,6 +381,7 @@ export function everyLine(): Pick<Line, 'voice' | 'text'>[] {
     ...[...WEATHER_NOTES, '以上です。', '……。', 'では、おまけに。以上です。'].map((l) => `hut: ${l}`),
     ...hours.filter((h) => h % 3 === 0).map((h) => runWords(`${h}時23分`)),
     ...TUNE_CALLS,
+    tuneWords(SONG_TITLE),
     ...TUNE_THINGS.flatMap((t) => Object.values(TUNE_FORMS).flatMap((forms) => forms.map((f) => tuneWords(`${t}の${f}`)))),
   ];
   const seen = new Map(raw.map((l) => whoSays(l)).map((l) => [`${l.voice}|${l.text}`, l]));

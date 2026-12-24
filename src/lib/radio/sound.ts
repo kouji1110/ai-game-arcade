@@ -513,7 +513,7 @@ export class Radio {
     for (const slot of [this.slot(n), this.slot(n + 1)]) {
       for (const line of slot.lines) {
         const start = slot.start + line.at;
-        if (start > now + FETCH_AHEAD + ahead || start + line.len < now + 0.3 || recordedLength(line.voice, line.text) === undefined) continue;
+        if (start > now + FETCH_AHEAD + ahead || start + line.len < now + 0.3 || line.sung || recordedLength(line.voice, line.text) === undefined) continue;
         const id = `${slot.n}:${line.at}`;
         if (this.said.has(id)) continue;
         const key = lineKey(line.voice, line.text);
@@ -532,7 +532,7 @@ export class Radio {
   }
 
   private byDevice(line: Line): boolean {
-    if (isKnock(line.text)) return false;
+    if (line.sung || isKnock(line.text)) return false;
     return recordedLength(line.voice, line.text) === undefined || this.clips.get(lineKey(line.voice, line.text)) === 'missing';
   }
 

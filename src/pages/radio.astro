@@ -206,7 +206,7 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       if (next !== words) {
         words = next;
         setCaption($('words'), next);
-        $('who').textContent = slot.spot ? slot.spot.name : line?.text === EYES_SHUT ? '目をつぶっています' : line ? (isKnock(line.text) ? '電話のむこう' : nameOf(line.voice, slot.kind, slot.serial)) : music ? band : '';
+        $('who').textContent = slot.spot ? slot.spot.name : line?.text === EYES_SHUT ? '目をつぶっています' : line && !line.sung ? (isKnock(line.text) ? '電話のむこう' : nameOf(line.voice, slot.kind, slot.serial)) : music ? band : '';
       }
       const left = Math.ceil(SLOT * ahead - t);
       const wait = slot.spot ? `マイクは、あと${Math.ceil(left / 60)}分で「${upNext}」へ` : music ? `あと${left >= 60 ? `${Math.floor(left / 60)}分` : ''}${left % 60 || left < 60 ? `${left % 60}秒` : ''}で「${upNext}」` : '';

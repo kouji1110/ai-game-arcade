@@ -3,9 +3,10 @@
  * title (ワルツ, 行進曲, 子守歌 …) says who plays and how. An opening, a melody, its answer, a middle
  * part, the melody once more with everybody, and an end that slows down exactly when time is up.
  */
-import { SONGS, type Chord, type Round, type Song } from './harmony';
+import { SONGS, chordOf, type Chord, type Round, type Song } from './harmony';
 import { chordAt, writeMelody, type Feel, type Rng, type Sung, type Voice } from './melody';
 import { mulberry } from './rng';
+import { BAR, INTRO, RING as SONG_RING, SONG_TITLE, TUNE as SONG, VERSE, versesIn } from './song';
 import type { Tune } from './schedule';
 import type { Mood } from './town';
 
@@ -129,7 +130,56 @@ const SLOWING = [1.08, 1.24];
 /** What rings on after the last chord. */
 const RING = 2.6;
 
+/** Who has the tune of 「町の歌」 in each verse, and how many octaves up it lies for them. */
+const SINGERS: readonly (readonly [Player, number])[] = [['clarinet', 0], ['flute', 1], ['accordion', 0]];
+
+/** 「町の歌」 is not composed: the same notes every time, only the players' hands differ a little. */
+function writeSong(tune: Asked): MusicNote[] {
+  const rng = mulberry(tune.seed * 48271 + 11);
+  const notes: MusicNote[] = [];
+  const eighth = BAR / 8;
+  const put = (inst: Inst, e: number, len: number, key: number, gain: number) =>
+    notes.push({ at: Math.max(0, e * eighth + (rng() - 0.35) * 0.01), len: len * eighth, key, gain: gain * (0.92 + rng() * 0.16), inst });
+  let held: number[] | undefined;
+
+  const phraseAt = (p: number, e: number, singer: Player, up: number, full: number) => {
+    const { keys, beats, chords } = SONG[p]!;
+    let at = e;
+    keys.forEach((key, i) => {
+      put(singer, at, beats[i]! * 0.93, key + 12 * up, LEAD * (at % 8 ? 0.98 : 1.1));
+      at += beats[i]!;
+    });
+    chords.forEach((bar, b) => {
+      const [one, two = one] = bar.split(',').map(chordOf);
+      const start = e + b * 8;
+      [one, two].forEach((chord, half) => {
+        held = voicing(chord!, held, 60);
+        const root = nearest(chord!.bass, 40);
+        put('bass', start + half * 4, 2.6, root, BASS * full);
+        for (const k of held) put('guitar', start + half * 4 + 2, 1.4, k, COMP * full);
+        // The refrain is where everybody comes in.
+        if (p >= 4) for (const k of held.slice(1)) put('strings', start + half * 4, 4, k, 0.08);
+      });
+      put('kick', start, 0.2, 0, 0.22 * full);
+      for (const i of [2, 6]) put('brush', start + i, 0.2, 0, 0.12 * full);
+      if (p >= 4) for (let i = 1; i < 8; i += 2) put('shaker', start + i, 0.2, 0, 0.07);
+    });
+  };
+
+  // The band plays the last line first, so that one knows the note to begin on.
+  phraseAt(SONG.length - 1, 0, 'vibes', 0, 0.75);
+  const verses = versesIn(tune.len);
+  for (let v = 0; v < verses; v++) {
+    const [singer, up] = SINGERS[v]!;
+    SONG.forEach((_, p) => phraseAt(p, (INTRO + v * VERSE + p * 2) * 8, singer, up, p >= 4 || v ? 1 : 0.85));
+  }
+  const end = (INTRO + verses * VERSE) * 8;
+  [48, 60, 64, 67, 72].forEach((key, i) => notes.push({ at: end * eighth + i * 0.055, len: SONG_RING - 0.4, key, gain: i ? 0.3 : 0.4, inst: i ? 'guitar' : 'bass' }));
+  return notes.filter((n) => n.at < tune.len - 0.4).sort((x, y) => x.at - y.at);
+}
+
 export function writeTune(tune: Asked): MusicNote[] {
+  if (tune.title === SONG_TITLE) return writeSong(tune);
   const rng = mulberry(tune.seed * 48271 + 11);
   const pick = <T,>(list: readonly T[]): T => list[Math.floor(rng() * list.length)];
   const band = bandOf(tune);

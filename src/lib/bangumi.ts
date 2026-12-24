@@ -13,6 +13,7 @@ import { icsOf, midnight } from './ics';
 import { BOX_FROM, BOX_HOURS, BOX_SLOT, BOX_TITLE, PARTS } from './radio/box';
 import { LIVE_FROM, LIVE_SLOT, liveAt } from './radio/live';
 import { mulberry } from './radio/rng';
+import { SONG_FROM, SONG_TITLE } from './radio/song';
 import { SLOTS_PER_HOUR, skyAt, slotNumber, slotOf, type Sky } from './radio/schedule';
 import { SERIAL_SLOT } from './radio/serial';
 import { airing } from './radio/serials';
@@ -146,6 +147,10 @@ export function showsOf(ymd: string, guide: Guide): Show[] {
         mark: n === 1 ? '新' : n === last ? '終' : undefined, pick: true, hourly: true, again: 'つづきの電話', pic: 'phone',
       });
   }
+
+  // It is played four times a day; the guide prints the one of the evening.
+  if (start + 17 * 3600 >= SONG_FROM)
+    out.push({ min: at(17), len: 2, ch: 'radio', title: SONG_TITLE, note: '町のだれもが知っている歌。歌うのは、聞いている人', href: `${base}radio/`, mark: start + 17 * 3600 === SONG_FROM ? '新' : undefined });
 
   if (ymd >= BOX_FROM)
     for (const h of BOX_HOURS)
