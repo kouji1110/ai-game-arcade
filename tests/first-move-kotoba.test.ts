@@ -14,23 +14,14 @@ describe('the first move of the games of words', () => {
     expect(play).not.toMatch(/open\(|seen\(/);
   });
 
-  it('the page itself tells how to go on, not a card', () => {
-    const html = file('tojinaide');
-    expect(html).toMatch(/getElementById\('open'\)\.addEventListener\('click', \(e\) => \{\s*e\.stopPropagation\(\);\s*run\(\);/);
-    expect(html).toContain('いま、押しましたね。');
-  });
-
-  it('the page answers back within its first five lines, with what this reader has just done', () => {
-    const html = file('tojinaide');
-    const greet = html.match(/async function greet\(took\) \{[^]*?\n {6}\}/)![0];
-    // First the time it took to press, then a pause of five seconds with two different answers
-    expect(greet.indexOf('secs(took)')).toBeLessThan(greet.indexOf('silence(5000, true)'));
+  it('the page itself tells how to go on, not a card, and answers the first press at once', () => {
+    const js = file('tojinaide', 'game.js');
+    expect(js).toMatch(/getElementById\('open'\)\.addEventListener\('click', \(e\) => \{\s*e\.stopPropagation\(\);\s*run\(\);/);
+    const greet = js.match(/async function greet\(took\) \{[^]*?\n\}/)![0];
     expect(greet.match(/await say\(/g)!.length).toBeLessThanOrEqual(4);
-    const story = html.slice(html.indexOf('async function story()'));
-    expect(story.indexOf('await greet(')).toBeLessThan(story.indexOf('ひとつ、お願いがあります。'));
-    // …and asks for its twenty seconds after at most 16 more lines
-    const before = story.slice(story.indexOf('ひとつ、お願いがあります。'), story.indexOf('silence(20000)'));
-    expect(before.match(/await say\(/g)!.length).toBeLessThanOrEqual(16);
+    // The first thing to decide comes after at most 8 more lines
+    const before = js.slice(js.indexOf("await say('わたしは、このページです。')"), js.indexOf('await offer(ABOUT.press'));
+    expect(before.match(/await say\(/g)!.length).toBeLessThanOrEqual(12);
   });
 
   it('what the page has said stays readable, in light and in dark', () => {

@@ -51,7 +51,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:tateyomi', min: 8, feel: 'word', say: { hitori: '1行の字数を変えると、手紙にかくれた本音が出てきます。' } },
   { ref: 'game:yosoku-henkan', min: 6, feel: 'word', laugh: true, say: { hitori: '前の持ち主の予測変換だけで、返事をします。', minna: '返事は全員で相談。送る前に、1人が声に出して読みます。' } },
   { ref: 'game:kidoku-tsukezu', min: 8, feel: 'word', say: { hitori: '既読をつけずに、集合時間を当てます。' } },
-  { ref: 'game:tojinaide', min: 8, feel: 'word', laugh: true, say: { hitori: 'ページのほうから、話しかけてきます。' } },
+  { ref: 'game:tojinaide', min: 5, feel: 'word', laugh: true, say: { hitori: '3つしか覚えられないページと、話します。' } },
   { ref: 'game:hikitsugi-memo', min: 8, feel: 'word', say: { hitori: '3時間で記憶が消えるAIになって、次の自分にメモを残します。' } },
   // ---- ミステリー
   { ref: 'uso:tokei', min: 10, feel: 'solve', say: { hitori: '時計が正しかった夜の話です。紙に時刻を書くと早い。', futari: '1人が人の話、もう1人が時刻の記録を読んで。' } },
