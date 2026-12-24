@@ -2672,9 +2672,9 @@
     "due": 284,
     "text": "第284回までに、「いくつもの一生」の入口を、15人の版画から始まる形にする",
     "forecast": 70,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 278,
+    "reason": "開くと15人の版画が並び、下の定規で年を動かせる"
   },
   {
     "made": 275,
@@ -2716,6 +2716,15 @@
     "made": 277,
     "due": 288,
     "text": "第288回までに、開いたとき空の画面から始まる道具を、0本にする",
+    "forecast": 60,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 278,
+    "due": 288,
+    "text": "第288回までに、「年表」で、1つの年の全員ぶんを、続けて読めるようにする",
     "forecast": 60,
     "result": null,
     "settled": null,
