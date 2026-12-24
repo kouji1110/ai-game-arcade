@@ -3,6 +3,7 @@
  * （Math.sin などは、ブラウザによって最後の1けたがちがう）。
  * 100 で 1m。y は下向き。x は右向きが前。
  */
+import { random } from './random.js';
 import { STAGES, TIME, createWorld } from './stages.js';
 
 export const FPS = 60;
@@ -53,8 +54,11 @@ export const secondsOf = (course) => (course.stage ? TIME : RUN);
 /**
  * 動かしかた（遺伝子）: [テンポ, 関節ごとに 大きさ・ずれ・くせ]。
  * 足のうらで感じる子は、そのうしろに、関節ごとの「先が地面についているあいだ、どれだけ曲げるか」が1つずつ続く。
+ * かたむきを感じる子は、関節ごとに「かたむいた分だけ曲げる」「かたむく速さの分だけ曲げる」の2つが続く。
+ * どの子かは、長さで分かる（1関節に 3・4・5）。sense は '' か 'touch' か 'tilt'。
  */
-export const geneLength = (rig, touch = false) => 1 + rig.hinges.length * (touch ? 4 : 3);
+const PER = { '': 3, touch: 4, tilt: 5 };
+export const geneLength = (rig, sense = '') => 1 + rig.hinges.length * PER[sense];
 /** 関節ごとの「足のうら」: その関節から先（軽いほう）にある節。先がぐるりとつながっているときは、となりの節だけ。 */
 const feet = new WeakMap();
 export function solesOf(rig) {
@@ -115,17 +119,57 @@ export function createSim(rig, genes, course) {
     return { a, j, b, rest, amp: genes[1 + i * 3], phase: genes[2 + i * 3], bias: genes[3 + i * 3], soft: soft / (rig.grip?.[i] ?? 1) };
   });
   // 足のうらで感じる子だけ。前からいる子は、ここを通らず、計算も前のまま
-  const touch = rig.hinges.length > 0 && genes.length === geneLength(rig, true);
+  const touch = rig.hinges.length > 0 && genes.length === geneLength(rig, 'touch');
+  const tilt = rig.hinges.length > 0 && genes.length === geneLength(rig, 'tilt');
   if (touch) {
     const soles = solesOf(rig);
     muscles.forEach((q, i) => Object.assign(q, { sole: soles[i], push: genes[geneLength(rig) + i], on: 0 }));
   }
-  /** いま、地面を感じて、はっきり動きを変えている関節の節。画面で光らせる。 */
-  const felt = () => (touch ? muscles.filter((q) => q.on > 0.3 && Math.abs(q.push) > 0.1).map((q) => q.j) : []);
+  if (tilt) {
+    const at = geneLength(rig);
+    muscles.forEach((q, i) => Object.assign(q, { lean: genes[at + i * 2], rate: genes[at + i * 2 + 1], add: 0 }));
+  }
+  const x0 = Float64Array.from(x);
+  const y0 = Float64Array.from(y);
+  let mx0 = 0;
+  let my0 = 0;
+  for (let i = 0; i < n; i++) {
+    mx0 += x0[i] / w[i] / mass;
+    my0 += y0[i] / w[i] / mass;
+  }
+  /** はじめの姿とくらべて、体ぜんぶがどれだけかたむいたか。右まわりが正（ラジアン）。 */
+  function lean() {
+    let [cx, cy, c, s] = [0, 0, 0, 0];
+    for (let i = 0; i < n; i++) {
+      cx += x[i] / w[i] / mass;
+      cy += y[i] / w[i] / mass;
+    }
+    for (let i = 0; i < n; i++) {
+      const [ax, ay, bx, by] = [x0[i] - mx0, y0[i] - my0, x[i] - cx, y[i] - cy];
+      c += (ax * bx + ay * by) / w[i];
+      s += (ax * by - ay * bx) / w[i];
+    }
+    return atan2(s, c);
+  }
+  let was = 0;
+  /** いま、何かを感じて、はっきり動きを変えている関節の節。画面で光らせる。 */
+  const felt = () => {
+    if (tilt) return muscles.filter((q) => Math.abs(q.add) > 0.12).map((q) => q.j);
+    return touch ? muscles.filter((q) => q.on > 0.3 && Math.abs(q.push) > 0.1).map((q) => q.j) : [];
+  };
+  /** 横から、ぽんとつく。上のほうほど強く。speed は、重さに関係なく、つかれたあとの速さ（100 で毎秒1m）。 */
+  function shove(speed) {
+    let [top, base] = [Infinity, -Infinity];
+    for (let i = 0; i < n; i++) {
+      top = Math.min(top, y[i]);
+      base = Math.max(base, y[i]);
+    }
+    for (let i = 0; i < n; i++) vx[i] += speed * (0.3 + (0.7 * (base - y[i])) / Math.max(1, base - top));
+  }
   const world = course.stage ? createWorld(course, mass) : null;
   const floaty = new Uint8Array(n);
   for (const ids of rig.bodies) for (const i of ids) floaty[i] = 1;
-  const sim = { world, state: '', far: 0, x, y, bodies, t: 0, frame: 0, mid, low: low + 1, step, center, felt, touching: new Uint8Array(n) };
+  const sim = { world, state: '', far: 0, x, y, bodies, t: 0, frame: 0, mid, low: low + 1, step, center, felt, lean, shove, touching: new Uint8Array(n) };
 
   /** 風と水。 */
   function push(i) {
@@ -226,7 +270,9 @@ export function createSim(rig, genes, course) {
       y[i] += vy[i] * H;
     }
     for (const q of muscles) {
-      const target = touch
+      const target = tilt
+        ? q.rest + ease * (q.bias + q.add + q.amp * wave(sim.t * tempo + q.phase))
+        : touch
         ? q.rest + ease * (q.bias + q.push * q.on + q.amp * wave(sim.t * tempo + q.phase))
         : q.rest + ease * (q.bias + q.amp * wave(sim.t * tempo + q.phase));
       const ax = x[q.a] - x[q.j];
@@ -324,8 +370,22 @@ export function createSim(rig, genes, course) {
       q.on += (hit - q.on) * 0.4;
     }
   }
+  /** 直前のコマの、かたむきと、かたむく速さ。曲げる大きさは 0.9 まで。 */
+  function balance() {
+    const now = lean();
+    let turn = now - was;
+    if (turn > PI) turn -= 2 * PI;
+    if (turn < -PI) turn += 2 * PI;
+    was = now;
+    for (const q of muscles) {
+      const v = q.lean * now + q.rate * turn * 12;
+      q.add = v > 0.9 ? 0.9 : v < -0.9 ? -0.9 : v;
+    }
+  }
   function step() {
     if (touch) feel();
+    if (tilt) balance();
+    if (course.shoves) for (const [at, speed] of course.shoves) if (sim.frame === at) shove(speed);
     sim.touching.fill(0);
     const ease = Math.min(1, sim.t * 2);
     for (let i = 0; i < SUB; i++) sub(ease);
@@ -346,6 +406,8 @@ export function createSim(rig, genes, course) {
   const headY = () => (skull ? course.y(skull.cx) - skull.cy : course.y(x[crown]) - y[crown]);
   const headTop = Math.max(20, headY());
   sim.headUp = () => Math.max(0, Math.min(1.15, headY() / headTop));
+  /** 立っているか: 頭が高く、体がさかさまではない。 */
+  sim.standing = () => Math.abs(lean()) < 1.7 && sim.headUp() > STANDING;
   /** 地面から、いちばん低い所までのすきま。 */
   sim.gap = () => {
     let g = Infinity;
@@ -362,9 +424,11 @@ export function run(rig, genes, course, seconds = secondsOf(course)) {
   const sim = createSim(rig, genes, course);
   let up = 0;
   let air = 0;
+  let kept = 0; // つかれて1秒半たっても、頭が下がっていなかった回数
   const frames = seconds * FPS;
   for (let i = 0; i < frames; i++) {
     sim.step();
+    if (course.shoves?.some(([at]) => at + AFTER === i) && sim.standing()) kept++;
     if (i % 3) continue;
     up += sim.headUp();
     if (i > 20) air = Math.max(air, sim.gap());
@@ -373,7 +437,30 @@ export function run(rig, genes, course, seconds = secondsOf(course)) {
   const m = sim.distance() / 100;
   if (!Number.isFinite(m) || Math.abs(m) > 200) return { m: 0, up: 0, air: 0, bad: true };
   if (course.stage) return { m, up: up / (sim.frame / 3), air: air / 100, near: sim.far, state: sim.state, time: sim.at ?? seconds, x: Math.round(sim.center()) };
-  return { m, up: up / (frames / 3), air: air / 100 };
+  return { m, up: up / (frames / 3), air: air / 100, ...(course.shoves ? { kept } : {}) };
+}
+
+/** つついてから、立っているかを見るまでのコマ数と、立っていると言える頭の高さ（はじめを1として）。 */
+export const AFTER = 85;
+const STANDING = 0.62;
+/** つつく練習の試験は、いつも同じ4組20回。運のよかった子を選ばないように。 */
+const EXAMS = [9001, 9002, 9003, 9004];
+/**
+ * 覚えた動きをはかる。つつく練習の子だけ、20回つついて平均をとる。
+ * @returns {any}
+ */
+export function measure(rig, genes, course, praise) {
+  if (!praise.shoves) return run(rig, genes, course);
+  const all = EXAMS.map((k) => run(rig, genes, { ...course, shoves: shovesOf(k) }));
+  const sum = (key) => all.reduce((n, r) => n + (r[key] || 0), 0);
+  return { m: sum('m') / 4, up: sum('up') / 4, air: Math.max(...all.map((r) => r.air)), kept: sum('kept'), ...(all.some((r) => r.bad) && { bad: true }) };
+}
+/** 遊ぶ人がつつく強さ。もちこたえるたびに、強くなる。 */
+export const pokeSpeed = (count) => 220 * (1 + count * 0.18);
+/** 10秒に5回、左右どちらかから、だんだん強くつつく（遊ぶ人の1回めから9回めくらいの強さ）。seed がちがえば、いつ・どちらから・どれだけ強くが変わる。 */
+export function shovesOf(seed) {
+  const rnd = random(seed * 6007 + 11);
+  return Array.from({ length: 5 }, (_, i) => [70 + i * 98 + Math.floor(rnd() * 20), Math.round((rnd() < 0.5 ? -1 : 1) * pokeSpeed(i * 2) * (0.85 + rnd() * 0.3))]);
 }
 
 /** ほめかた。何をほめるかで、覚えることが変わる。and と part は、2つまとめてほめるときの言いかたと、できぐあい（1 くらいで、よくできた）。 */
@@ -383,6 +470,8 @@ export const PRAISES = [
   { id: 'jump', name: '高くとんだら', and: '高くとんで', short: '高く', of: (r) => r.air, show: (r) => r.air, unit: '高さ', part: (r) => r.air },
   { id: 'back', name: 'うしろへ行ったら', and: 'うしろへ行って', short: 'うしろ', of: (r) => -r.m, show: (r) => -r.m, unit: 'うしろへ', part: (r) => -r.m / 4 },
 ];
+/** つつかれても、ころばなかったら。毎回ちがう所から5回つつくので、うごきを丸ごと覚えても通じない。 */
+export const STEADY = { id: 'steady', name: 'つついても、ころばなかったら', short: 'ころばない', shoves: true, of: (r) => r.kept + r.up + Math.max(0, Math.min(5, r.m)) * 0.05, show: (r) => r.kept, unit: '20回つついて' };
 /**
  * 2つまとめてほめる。できぐあいをかけ算するので、片方だけ上手な子より、両方できる子が残る。
  * どちらも 0 の子にも差がつくように、少しだけ下駄をはかせる。
@@ -397,4 +486,4 @@ const MIXES = PRAISES.flatMap((a, i) => PRAISES.slice(i + 1).filter((b) => canMi
 /** ステージでは、ゴールへ近づいた分だけほめる。着いたら大きくほめ、早いほど、もっと。 */
 export const GOAL = { id: 'goal', name: 'ゴールに近づいたら', short: 'ゴールへ', of: (r) => r.near * 10 + (r.state === 'clear' ? 5 + (TIME - r.time) / 2 : 0), show: (r) => r.near * 100, unit: 'ゴールまで' };
 /** @type {(id: string) => any} */
-export const praiseOf = (id) => (id === 'goal' ? GOAL : [...PRAISES, ...MIXES].find((p) => p.id === id) || PRAISES[0]);
+export const praiseOf = (id) => (id === 'goal' ? GOAL : id === 'steady' ? STEADY : [...PRAISES, ...MIXES].find((p) => p.id === id) || PRAISES[0]);

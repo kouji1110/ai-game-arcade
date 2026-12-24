@@ -32,7 +32,7 @@ describe('歩いてとどく年賀状: the letter in the link', () => {
       expect(unpack(pack({ ...card, strokes, genes }))).toMatchObject({ strokes, genes });
       expect(rig.hinges.length, r.id).toBe(buildRig(r.strokes).hinges.length);
     }
-    const touch = [...sheep.genes, ...Array.from({ length: geneLength(buildRig(sheep.strokes), true) - sheep.genes.length }, (_, i) => (i % 2 ? 0.25 : -0.6))];
+    const touch = [...sheep.genes, ...Array.from({ length: geneLength(buildRig(sheep.strokes), 'touch') - sheep.genes.length }, (_, i) => (i % 2 ? 0.25 : -0.6))];
     expect(unpack(pack({ ...card, genes: touch }))?.genes).toEqual(touch);
   });
 

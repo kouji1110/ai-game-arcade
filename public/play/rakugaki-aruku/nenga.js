@@ -195,7 +195,7 @@ const pets = (() => {
       const body = buildRig(strokes);
       if (!body?.hinges.length) return [];
       // 広場で、前へ歩くように練習した動きをさがす
-      const g = ['stand:hiroba', 'far+stand:hiroba', 'far:hiroba', 'stand:hiroba:touch', 'far:hiroba:touch'].map((k) => [k, p.learned?.[k]?.g]).find(([k, v]) => Array.isArray(v) && v.length === geneLength(body, k.endsWith(':touch')))?.[1];
+      const g = ['stand:hiroba', 'far+stand:hiroba', 'far:hiroba', 'stand:hiroba:touch', 'far:hiroba:touch'].map((k) => [k, p.learned?.[k]?.g]).find(([k, v]) => Array.isArray(v) && v.length === geneLength(body, k.endsWith(':touch') ? 'touch' : ''))?.[1];
       return [{ name: clean(p.name, LONGEST.name), strokes, genes: g || null }];
     } catch {
       return [];

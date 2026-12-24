@@ -182,3 +182,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outli
   .btn.big { min-height: 52px; }
   .places li { padding: 5px 14px; }
 }
+@media (max-height: 900px) and (max-aspect-ratio: 1/1) {
+  /* 「はじめかた」が増えると4段になる。横に流して、子にかからないように */
+  #stage .panel:has([data-start]) .chips, #stage .sense.chips { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; margin-inline: -12px; padding-inline: 12px; }
+  #stage .panel:has([data-start]) .chip, #stage .sense .chip { flex: none; }
+}

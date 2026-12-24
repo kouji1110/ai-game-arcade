@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FILMS } from '../src/lib/film';
+import { aminata } from '../src/lib/film/aminata';
 import { AIR_FADE, AIR_LAYERS, AIR_RATE, airAt, airLoop, airPlan, airSince } from '../src/lib/film/ambience';
 import { shotStarts } from '../src/lib/film/engine';
 import { RINGS, lucia } from '../src/lib/film/lucia';
@@ -8,6 +9,17 @@ import { apart } from '../src/lib/film/sound';
 const plan = airPlan(lucia);
 const starts = shotStarts(lucia);
 const startOf = (id: string) => starts[lucia.shots.findIndex((s) => s.id === id)];
+
+describe('the air of the places in Aminata’s film', () => {
+  it('has a tape wherever one runs, the sea with the sailor, and never drowns her voice', () => {
+    const heard = Object.fromEntries(Object.entries(aminata.air!).map(([id, mix]) => [id, Object.keys(mix).join('+')]));
+    expect(heard).toEqual({ bridge: 'river', moon: 'insects', cut: 'tape', hum: 'tape', sunday: 'tape', sea: 'sea', reply: 'tape', breath: 'tape', hands: 'tape', night: 'insects+tape' });
+    const loud = (x: Float32Array) => Math.sqrt(x.reduce((n, v) => n + v * v, 0) / x.length);
+    for (const layer of ['tape', 'insects', 'sea'] as const) expect(loud(airLoop(layer)), layer).toBeLessThan(0.02);
+    // Her humming (0.16 at the least) is more than ten times the hiss behind it.
+    expect(loud(airLoop('tape')) + loud(airLoop('insects'))).toBeLessThan(0.016);
+  });
+});
 
 describe('the air of the places in Lucia’s film', () => {
   it('has the river, the snow and the exchange where the picture shows them', () => {

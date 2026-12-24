@@ -1,12 +1,12 @@
 /**
- * The air of a place under a film: river, snowy night, telephone exchange. No files: each layer is a
+ * The air of a place under a film: river, snowy night, telephone exchange, sea, a room with a tape running. No files: each layer is a
  * loop worked out here sample by sample from a seeded noise, so it is the same every time. This part
  * is pure; sound.ts plays it. A film says which shot has what (`Film.air`), nothing else is needed.
  */
 import { clamp01, ease, rand } from './engine';
 
-export type AirLayer = 'river' | 'snow' | 'hum' | 'relays';
-export const AIR_LAYERS: readonly AirLayer[] = ['river', 'snow', 'hum', 'relays'];
+export type AirLayer = 'river' | 'snow' | 'hum' | 'relays' | 'sea' | 'tape' | 'insects';
+export const AIR_LAYERS: readonly AirLayer[] = ['river', 'snow', 'hum', 'relays', 'sea', 'tape', 'insects'];
 /** How loud each layer is in a shot, 0–1. A layer left out is silent. */
 export type AirMix = Readonly<Partial<Record<AirLayer, number>>>;
 /** One entry per shot: when it starts and what is heard in it. */
@@ -58,12 +58,15 @@ const band = (x: Float32Array, from: number, to: number) => {
 
 function noise(length: number, seed: number): Float32Array {
   let s = seed >>> 0;
-  return Float32Array.from({ length }, () => {
+  // A plain loop: `Float32Array.from` took most of the wait after the click on 「再生」.
+  const out = new Float32Array(length);
+  for (let i = 0; i < length; i++) {
     s = (s + 0x6d2b79f5) >>> 0;
     let v = Math.imul(s ^ (s >>> 15), s | 1);
     v ^= v + Math.imul(v ^ (v >>> 7), v | 61);
-    return ((v ^ (v >>> 14)) >>> 0) / 2147483648 - 1;
-  });
+    out[i] = ((v ^ (v >>> 14)) >>> 0) / 2147483648 - 1;
+  }
+  return out;
 }
 
 const rms = (x: Float32Array) => Math.sqrt(x.reduce((n, v) => n + v * v, 0) / x.length) || 1;
@@ -74,13 +77,15 @@ const scaled = (x: Float32Array, level: number) => {
 
 /** A slow uneven swell between `floor` and 1, meeting itself at the ends of the loop. */
 function swell(length: number, points: number, floor: number, seed: number): Float32Array {
-  return Float32Array.from({ length }, (_, i) => {
+  const heights = Array.from({ length: points }, (_, j) => rand(seed + j));
+  const out = new Float32Array(length);
+  for (let i = 0; i < length; i++) {
     const at = (i / length) * points;
     const j = Math.floor(at);
-    const a = rand(seed + j);
-    const b = rand(seed + ((j + 1) % points));
-    return floor + (1 - floor) * (a + (b - a) * ease(at - j));
-  });
+    const a = heights[j];
+    out[i] = floor + (1 - floor) * (a + (heights[(j + 1) % points] - a) * ease(at - j));
+  }
+  return out;
 }
 
 /** Adds a short sound into the loop at `at` seconds, wrapping round its end. */
@@ -161,5 +166,50 @@ function relays(): Float32Array {
   return out;
 }
 
+/** Open water at night: four swells of unequal length, each with a little foam at its end. */
+function sea(): Float32Array {
+  const n = 27 * AIR_RATE;
+  const deep = scaled(band(noise(n, 51), 90, 420), 0.011);
+  const slow = swell(n, 7, 0.4, 300);
+  const out = deep.map((v, i) => v * slow[i] * 0.6);
+  const body = scaled(band(noise(n, 52), 160, 800), 0.017);
+  const foam = scaled(band(noise(n, 53), 1100, 3600), 0.0042);
+  for (const [at, long, loud] of [[0.8, 6.4, 1], [7.9, 5.6, 0.75], [13.6, 7, 0.95], [20.7, 5.4, 0.7]]) {
+    const from = Math.round(at * AIR_RATE);
+    put(out, at, long, (_, k, i) => {
+      const j = (from + i) % n;
+      // Comes in slowly, falls, and draws back.
+      const crest = Math.sin(Math.PI * k ** 1.5) ** 2;
+      const late = Math.sin(Math.PI * k ** 3) ** 2;
+      return (body[j] * crest + foam[j] * late) * loud;
+    });
+  }
+  return out;
+}
+
+/** A studio with a tape running: its hiss, the motor, and one tick at each turn of the reel. */
+function tape(): Float32Array {
+  const n = 12 * AIR_RATE;
+  const hiss = scaled(band(noise(n, 61), 1500, 6000), 0.0021);
+  const room = scaled(band(noise(n, 62), 110, 420), 0.0018);
+  const out = hiss.map((v, i) => v + room[i] + sine(100, i / AIR_RATE) * 0.0014);
+  for (let i = 0; i < 10; i++) put(out, 0.4 + i * 1.2, 0.05, (s, k) => sine(420, s) * 0.0045 * (1 - k) ** 3 * Math.min(1, k * 14));
+  return out;
+}
+
+/** A warm night outside: three crickets, each with a pitch and a pace of its own. */
+function insects(): Float32Array {
+  const n = 24 * AIR_RATE;
+  const out = scaled(band(noise(n, 71), 100, 330), 0.0026);
+  for (const [first, every, hz, loud, pulses] of [[0.3, 1, 4150, 0.0042, 3], [0.7, 1.5, 3720, 0.0028, 4], [1.1, 2, 4480, 0.0019, 6]]) {
+    for (let at = first, c = 0; at < 23.2; at += every, c++) {
+      // Now and then one of them stops to listen.
+      if (rand(c + hz) < 0.16) continue;
+      for (let p = 0; p < pulses; p++) put(out, at + p * 0.046, 0.034, (s, k) => sine(hz, s) * loud * Math.sin(Math.PI * k) ** 2);
+    }
+  }
+  return out;
+}
+
 /** The loop of one layer, mono at AIR_RATE. */
-export const airLoop = (layer: AirLayer): Float32Array => ({ river, snow: snowNight, hum, relays })[layer]();
+export const airLoop = (layer: AirLayer): Float32Array => ({ river, snow: snowNight, hum, relays, sea, tape, insects })[layer]();

@@ -715,4 +715,18 @@ function score(): Note[] {
   return notes.toSorted((a, b) => a.at - b.at);
 }
 
-export const aminata: Film = { slug: 'aminata-diallo', title: 'アミナタの41年', pitch: '録音テープの線でたどる、ラジオの人の一生。', born: 1962, shots, notes: score() };
+export const aminata: Film = { slug: 'aminata-diallo', title: 'アミナタの41年', pitch: '録音テープの線でたどる、ラジオの人の一生。', born: 1962, shots, notes: score(),
+  // The rooms where she works have a tape running in them; at the end it is all that is left of the room.
+  air: {
+    bridge: { river: 1 },
+    moon: { insects: 1 },
+    cut: { tape: 0.8 },
+    hum: { tape: 1 },
+    sunday: { tape: 0.7 },
+    sea: { sea: 1 },
+    reply: { tape: 0.5 },
+    breath: { tape: 1 },
+    hands: { tape: 0.8 },
+    night: { insects: 0.8, tape: 0.6 },
+  },
+};

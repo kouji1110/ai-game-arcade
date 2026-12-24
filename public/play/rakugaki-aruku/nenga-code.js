@@ -143,7 +143,7 @@ export function unpack(hash) {
       const [per, low, bits] = GENE[(i - 1) % 3];
       genes.push(milli(r.put(bits) / per - low));
     }
-    if (touch) while (genes.length < geneLength(rig, true)) genes.push(milli(r.put(11) / 1000 - 0.6));
+    if (touch) while (genes.length < geneLength(rig, 'touch')) genes.push(milli(r.put(11) / 1000 - 0.6));
     return { back, color, depart, due, trips, walked, name: clean(name, LONGEST.name) || 'らくがき', to: clean(to, LONGEST.to), from: clean(from, LONGEST.from), say: clean(say, LONGEST.say, true), strokes, genes };
   } catch {
     return null;

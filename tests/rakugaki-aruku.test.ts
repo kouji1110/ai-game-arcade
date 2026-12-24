@@ -5,7 +5,7 @@ import { practice } from '../public/play/rakugaki-aruku/practice.js';
 import { raceOf } from '../public/play/rakugaki-aruku/race.js';
 import { RESIDENTS, genesOf } from '../public/play/rakugaki-aruku/residents.js';
 import { buildRig } from '../public/play/rakugaki-aruku/rig.js';
-import { COURSES, GOAL, PRAISES, canMix, courseOf, createSim, geneLength, praiseOf, run, solesOf, wave } from '../public/play/rakugaki-aruku/sim.js';
+import { COURSES, GOAL, AFTER, PRAISES, STEADY, canMix, courseOf, createSim, geneLength, measure, praiseOf, run, shovesOf, solesOf, wave } from '../public/play/rakugaki-aruku/sim.js';
 import { STAGES, createWorld } from '../public/play/rakugaki-aruku/stages.js';
 import { WAYS, again, awayFrom, createHunt, factsOf, okWays, shortOf, watch, wayOf } from '../public/play/rakugaki-aruku/ways.js';
 
@@ -125,7 +125,7 @@ describe('足のうらで感じる', () => {
     const genes = genesOf('inu', 'kaidan')!;
     const body = buildRig(inu.strokes)!;
     const same = [...genes, ...Array(body.hinges.length).fill(0)];
-    expect(same).toHaveLength(geneLength(body, true));
+    expect(same).toHaveLength(geneLength(body, 'touch'));
     expect(run(body, same, courseOf('kaidan'))).toEqual(run(body, genes, courseOf('kaidan')));
   });
 
@@ -133,7 +133,7 @@ describe('足のうらで感じる', () => {
     // 右足のつけ根だけが感じる。先の節は、その足の節
     const j = rig.hinges.findIndex((_: number[], i: number) => solesOf(rig)[i].length === 2);
     expect(j).toBeGreaterThanOrEqual(0);
-    const genes = Array(geneLength(rig, true)).fill(0);
+    const genes = Array(geneLength(rig, 'touch')).fill(0);
     genes[0] = 1;
     genes[geneLength(rig) + j] = 0.5;
     const sim = createSim(rig, genes, COURSES[0]);
@@ -145,13 +145,58 @@ describe('足のうらで感じる', () => {
   it('learns it by practice, starting from what somebody without it knew', { timeout: 90_000 }, () => {
     const plain = createSchool(rig, courseOf('kaidan'), 3);
     while (plain.round < 5) plain.tryOne();
-    const school = createSchool(rig, courseOf('kaidan'), 4, plain.best!.genes, praiseOf('far'), plain.best!.score, true);
+    const school = createSchool(rig, courseOf('kaidan'), 4, plain.best!.genes, praiseOf('far'), plain.best!.score, 'touch');
     while (school.round < 8) school.tryOne();
     const { genes, score } = school.best!;
-    expect(genes).toHaveLength(geneLength(rig, true));
+    expect(genes).toHaveLength(geneLength(rig, 'touch'));
     expect(score).toBeGreaterThanOrEqual(plain.best!.score);
     expect(school.last.some((k: { genes: number[] }) => k.genes.slice(geneLength(rig)).some((v) => v !== 0))).toBe(true);
     expect(run(rig, genes, courseOf('kaidan')).m).toBe(school.best!.m);
+  });
+});
+
+describe('かたむきを感じる・つつく', () => {
+  const inu = RESIDENTS.find((r) => r.id === 'inu')!;
+  const body = buildRig(inu.strokes)!;
+  const plain = genesOf('inu', 'hiroba')!;
+
+  it('does nothing until it is learned, and is told from the other two by its length', () => {
+    const same = [...plain, ...Array(body.hinges.length * 2).fill(0)];
+    expect(same).toHaveLength(geneLength(body, 'tilt'));
+    expect(run(body, same, COURSES[0])).toEqual(run(body, plain, COURSES[0]));
+    expect(new Set(['', 'touch', 'tilt'].map((q) => geneLength(body, q))).size).toBe(3);
+  });
+
+  it('feels which way the body leans, and bends the joints by it', () => {
+    const genes = [1, ...Array(geneLength(body, 'tilt') - 1).fill(0)];
+    genes[geneLength(body)] = 1.2;
+    const lean = (dir: number) => {
+      const sim = createSim(body, genes, COURSES[0]);
+      for (let i = 0; i < 20; i++) sim.step();
+      sim.shove(dir * 500);
+      for (let i = 0; i < 12; i++) sim.step();
+      return sim;
+    };
+    expect(lean(1).lean()).toBeGreaterThan(0.05);
+    expect(lean(-1).lean()).toBeLessThan(-0.05);
+    expect(lean(1).felt().length).toBeLessThanOrEqual(1);
+  });
+
+  it('is pushed at other moments every round, but always the same way for the same number', () => {
+    expect(shovesOf(3)).toEqual(shovesOf(3));
+    expect(shovesOf(3)).not.toEqual(shovesOf(4));
+    for (let k = 0; k < 40; k++) expect(shovesOf(k).at(-1)![0] + AFTER).toBeLessThan(600);
+  });
+
+  // 頭の高い鳥の絵。つつかれる練習をすると、試験の20回で立っている回数がふえる
+  it('learns not to fall when it is pushed', { timeout: 60_000 }, () => {
+    const rig = buildRig([ring(180, 70, 30), line([172, 98], [160, 170], [150, 250]), line([188, 98], [200, 170], [212, 250])])!;
+    const school = createSchool(rig, COURSES[0], 77, null, STEADY, -Infinity, 'tilt');
+    while (school.round < 1) school.tryOne();
+    const first = school.best!.kept;
+    while (school.round < 12) school.tryOne();
+    expect(school.best!.kept).toBeGreaterThan(first);
+    expect(measure(rig, school.best!.genes, COURSES[0], STEADY).kept).toBe(school.best!.kept);
   });
 });
 
