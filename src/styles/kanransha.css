@@ -14,8 +14,8 @@
 .kan-window canvas {
   display: block;
   width: 100%;
-  height: calc(100svh - var(--header-h) - 208px);
-  min-height: 300px;
+  height: calc(100svh - var(--head-top) - 236px);
+  min-height: 240px;
   border-radius: 34px 34px 14px 14px;
   background: #46528f;
   touch-action: pan-y;
@@ -43,7 +43,7 @@
   align-content: center;
   gap: 10px;
   box-sizing: border-box;
-  min-height: 194px;
+  min-height: 222px;
   padding: 14px 24px 20px;
   background: var(--gondola);
   color: #15161a;
@@ -81,6 +81,28 @@
   background: #15161a;
   color: #ffffff;
   font-size: var(--fs-md);
+}
+
+/* While riding nothing on the desk may move: whoever reaches for a button must not find another one there. The plate is
+   as high as its longest line, the way to a house has a row of its own under the buttons, there from the start. */
+.is-riding .kan-desk {
+  align-content: start;
+}
+
+.is-riding .kan-say {
+  min-height: calc(3em + 16px);
+}
+
+.is-riding .kan-do [data-more] {
+  order: 1;
+  flex-basis: 100%;
+  max-width: 24rem;
+  margin-inline: calc(50% - min(50%, 12rem));
+}
+
+.is-riding .kan-do [data-more][hidden] {
+  display: inline-flex;
+  visibility: hidden;
 }
 
 .kan-do {
@@ -149,7 +171,7 @@
   }
 
   .kan-window canvas {
-    height: calc(100svh - var(--header-h) - 268px);
+    height: calc(100svh - var(--head-top) - 246px);
     border-radius: 26px 26px 12px 12px;
   }
 
@@ -159,26 +181,18 @@
   }
 
   .kan-desk {
-    min-height: 258px;
+    min-height: 236px;
     padding: 12px 14px 16px;
   }
 
-  .is-riding .kan-do {
-    align-content: flex-start;
-    min-height: 96px;
+  .is-riding .kan-say {
+    min-height: calc(4.5em + 16px);
+    padding-inline: 12px;
+    font-size: var(--fs-sm);
   }
 
   .kan-do .btn {
     padding-inline: 14px;
     font-size: var(--fs-sm);
-  }
-
-  .is-riding .kan-do .btn-hi {
-    width: 100%;
-  }
-
-  .is-riding .btn-hi[hidden] {
-    display: block;
-    visibility: hidden;
   }
 }

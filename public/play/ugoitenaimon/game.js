@@ -1,4 +1,4 @@
-import { EVENINGS, KIDS, LOOK, PHRASE, TOUCH, anyEvening, caughtOf, duskOf, face, left, open, point, say, tick, won } from './logic.js';
+import { CREEP, EVENINGS, KIDS, LOOK, PHRASE, TIP, TOUCH, anyEvening, caughtOf, duskOf, face, left, open, point, say, thought, tick, won } from './logic.js';
 import { CREAM, INK, LOOK as COLOURS, SUN, castShadow, eyeOf, kid, longShadow, myShadow, placeOf, wall, wallOf, yard } from './draw.js';
 import { hush, sfx, sound } from './sound.js';
 
@@ -52,7 +52,8 @@ let gone = []; // つかまって、列へ歩いていく子
 let ended = false;
 let overAt = 0;
 let keys = false;
-let empty = 0;
+let stirred = new Map(); // ふりむいてから、いつ・何が うごいたか
+let unlock = 0; // 結果のボタンが、押せるようになる時刻
 let pan = 1; // ふりむく、いきおい
 
 function begin(m) {
@@ -62,7 +63,7 @@ function begin(m) {
   bubbles = [];
   gone = [];
   ended = false;
-  overAt = empty = 0;
+  overAt = 0;
   app.dataset.screen = 'play';
   $('sheet').hidden = $('end').hidden = true;
   $('foot').hidden = false;
@@ -107,7 +108,7 @@ function speak() {
   }
   early = false;
   sfx.say(g.said - 1);
-  if (g.said === 1) tell('');
+  if (g.said === 4) tell(''); // 前の回の1行は、すこし残す
   if (g.said === 2 && !save.said) {
     save.said = true;
     FirstHand.hide();
@@ -119,6 +120,7 @@ function speak() {
 function looking() {
   app.dataset.view = 'look';
   pan = 0;
+  stirred = new Map();
   tell('');
   const m = left(g).filter((k) => k.moved);
   if (!save.pointed && m.length) {
@@ -153,12 +155,8 @@ function away() {
 function turned() {
   FirstHand.hide();
   if (g.over) return;
-  const last = g.log[g.log.length - 1];
-  empty = last.caught.length ? 0 : empty + 1;
   toWall();
-  if (empty >= 2) {
-    tell(empty % 2 ? 'おなじ リズムだと、みんな 止まれる' : 'かげが 走りだしたら、早口で');
-  }
+  tell(thought(g));
 }
 
 /* ---- 「うごいた！」 ---- */
@@ -221,6 +219,9 @@ function finish() {
   const more = mode.kind === 'week' && ok && mode.i + 1 < EVENINGS.length;
   $('on').textContent = !ok ? 'もう一度' : more ? 'つぎの 夕方へ' : 'べつの 夕方へ';
   $('again').textContent = ok ? 'もう一度' : '夕方を えらぶ';
+  // 「言う」と同じ場所に出るので、続けて押している指では すすまないように
+  $('on').disabled = $('again').disabled = true;
+  unlock = now + 1;
   $('end').hidden = false;
   tell('');
   $('live').textContent = `${$('endTitle').textContent}。${$('endLine').textContent}`;
@@ -233,7 +234,8 @@ function lineOf(n, all, ok) {
   const rest = left(g).sort((a, b) => a.d - b.d);
   const near = rest[0];
   const how = near ? (near.kame ? `部長は あと${(near.d - TOUCH).toFixed(1)}m。うごいた ところは、だれも 見ていない。` : `${near.name}が、あと${(near.d - TOUCH).toFixed(1)}mの 所まで 来ていた。`) : 'みんなで 手を つないで、帰る。';
-  return ok ? how : `5時の チャイム。あと${g.ev.goal - n}人 つかまえれば 勝ち。\n${how}`;
+  const why = g.over === 'dusk' ? thought(g) : '';
+  return `${ok ? how : `5時の チャイム。あと${g.ev.goal - n}人 つかまえれば 勝ち。\n${how}`}${why ? `\n${why}` : ''}`;
 }
 /** 自分の「だるまさんがころんだ」を、点のならびで。間があくほど、はなれる。 */
 function strip() {
@@ -324,23 +326,62 @@ function ground(kind) {
   c.drawImage(back.cc, 0, 0);
   c.setTransform(px, 0, 0, px, 0, 0);
 }
-/** ふりむかれた子の、からだのようす。 */
+/** うごきの大きさ。後の夕方ほど、小さい。 */
+const strength = () => (mode.kind === 'week' ? [1.5, 1.35, 1.2, 1.1, 1, 0.9][mode.i] : 1);
+/** うごきはじめた子を おぼえる（ゆれと土ぼこりは、そこから数える） */
+function watch() {
+  for (const k of g.kids) {
+    if (k.out || k.kame || !k.moved) continue;
+    const kind = k.hops > 0 ? 'hop' : k.stirred === 'balloon' && k.v <= CREEP ? 'balloon' : 'body';
+    const was = stirred.get(k.id);
+    if (!was || (kind === 'hop' && was.kind !== 'hop')) stirred.set(k.id, { at: g.pt, kind });
+  }
+}
+/** ゆれ。止まりきれずに、大きく2〜3回 */
+const wobble = (u) => (u > 0 && u < 1.8 ? Math.sin(u * 12) * Math.exp(-u * 1.7) : 0);
+/** ふりむかれた子の、からだのようす。うごいていない子は、ぴくりともしない。 */
 function pose(k) {
   const t = g.pt;
   if (g.phase !== 'look') return { step: k.step, tilt: Math.sin(k.step) * 0.05, flap: 0, drift: k.v ? -0.16 + Math.sin(k.step) * 0.08 : 0, t: g.t };
+  const m = stirred.get(k.id);
+  if (!m) return { step: k.step, tilt: 0, flap: 0, drift: 0, t: 0 };
+  const a = strength();
+  const u = t - m.at;
+  const fade = Math.max(0, 1 - u / 1.8);
   let tilt = 0;
   let flap = 0;
-  let drift = 0;
-  const rest = k.swayAt - t;
-  if (k.moved && rest > 0) {
-    const a = Math.min(1, rest / 0.5);
-    if (k.sway) drift = Math.sin(t * 9) * 0.34 * a;
-    if (!k.sway || k.v > 0.05) {
-      tilt = Math.sin(t * 12) * 0.17 * a;
-      flap = a;
-    }
-  } else if (k.tipAt && t > k.tipAt - 0.35) tilt = Math.sin(t * 40) * 0.02 + (t - k.tipAt + 0.35) * 0.22;
+  let drift = k.sway ? wobble(u) * 0.55 * a : 0;
+  if (k.tipAt && t < k.tipAt) tilt = Math.max(0, t - k.tipAt + TIP) * 0.6 * a + Math.sin(t * 40) * 0.03;
+  else if (m.kind !== 'balloon') tilt = wobble(u) * 0.25 * a;
+  if (m.kind !== 'balloon') flap = fade * Math.min(1, a);
   return { step: k.step, tilt, flap, drift, t: g.t };
+}
+/** 影は、からだに すこし おくれて ゆれる */
+function lag(k) {
+  const m = g.phase === 'look' && stirred.get(k.id);
+  return m && m.kind !== 'balloon' ? wobble(g.pt - m.at - 0.16) * 0.55 * strength() : 0;
+}
+/** 足もとの土ぼこり。からだが うごいた子だけ */
+function dust(k, p) {
+  const m = stirred.get(k.id);
+  if (!m || m.kind === 'balloon') return;
+  const u = g.pt - m.at;
+  if (u < 0 || (k.tipAt && g.pt < k.tipAt)) return;
+  const a = strength();
+  const s = Math.max(p.s, 80) * (k.two ? 1.4 : 1);
+  const out = 1 - Math.exp(-u * 3.5);
+  c.fillStyle = '#ffe0a8';
+  c.globalAlpha = Math.max(0, 0.75 - u * 0.32);
+  for (let i = 0; i < 8; i++) {
+    const side = i % 2 ? 1 : -1;
+    const n = Math.floor(i / 2);
+    const x = p.x + side * s * (0.12 + out * (0.08 + n * 0.09) * a);
+    const y = p.y - s * (0.005 + out * (n % 2 ? 0.09 : 0.03) * a + (i % 3) * 0.012);
+    c.beginPath();
+    c.arc(x, y, s * (0.018 + out * 0.028) * a * (1 - n * 0.13) * (i % 3 ? 1 : 1.35), 0, 7);
+    c.fill();
+  }
+  c.globalAlpha = 1;
 }
 const word = (text, x, y, size, col, edge = INK) => {
   c.font = `400 ${size}px 'Yuhi', sans-serif`;
@@ -381,8 +422,20 @@ function parade() {
     c.restore();
   });
 }
+/** タッチした子が、夕日を せにして、すぐ そこに 立っている。 */
+function tagged() {
+  const k = g.toucher;
+  const top = innerHeight - $('end').offsetHeight;
+  const s = Math.min((top - 90) / (k.kame ? 0.9 : k.id === 'tama' ? 1.8 : 1.25), (innerWidth * (k.kame || k.two ? 0.4 : 0.8)) / (k.two ? 1 : 0.9));
+  const y = top - 18;
+  c.save();
+  c.translate(innerWidth / 2, y);
+  c.scale(s, s);
+  kid(c, k.id, { step: 1.5, tilt: -0.08, flap: calm ? 0.4 : Math.max(0, 1 - (overAt - 1.8)) * 0.6 + 0.3, t: overAt, face: 'say', k: 0.05 });
+  c.restore();
+}
 function line() {
-  if (ended && g.over !== 'touch') return parade();
+  if (ended) return g.over === 'touch' ? tagged() : parade();
   gone.forEach((q, i) => {
     const to = slot(i);
     const k = calm ? 1 : clamp((q.t - 0.45) / 0.5);
@@ -419,7 +472,11 @@ function frame(ms) {
     g.pt += dt;
     g.t += dt;
     overAt += dt;
-    if (!ended && overAt > (g.over === 'dusk' ? 0.1 : 1.15)) finish();
+    if (!ended && overAt > (g.over === 'dusk' ? 0.1 : g.over === 'touch' ? 1.9 : 1.15)) finish();
+  }
+  if (ended && unlock && now > unlock) {
+    unlock = 0;
+    $('on').disabled = $('again').disabled = false;
   }
   if (g.over === 'touch' && !g.tapped) {
     g.tapped = true;
@@ -436,7 +493,8 @@ function frame(ms) {
   gone.forEach((q) => (q.t += dt));
   pan = Math.min(1, pan + dt / 0.16);
   const dusk = duskOf(g);
-  if (app.dataset.view === 'wall') {
+  // 負けたときは、ふりかえった広場で、だれが タッチしたかを見せる
+  if (app.dataset.view === 'wall' && !(ended && g.over === 'touch')) {
     ground('wall');
     for (const k of left(g).sort((a, b) => b.d - a.d)) {
       if (k === g.toucher) continue;
@@ -452,8 +510,9 @@ function frame(ms) {
     if (g.phase === 'turn' && !calm) whip(clamp(g.pt / 0.24));
   } else {
     ground('look');
+    if (g.phase === 'look') watch();
     const all = left(g).sort((a, b) => b.d - a.d);
-    if (!ended) for (const k of all) longShadow(c, E, placeOf(E, { ...k, d: show.get(k.id) }), k.two || k.kame);
+    if (!ended) for (const k of all) longShadow(c, E, placeOf(E, { ...k, d: show.get(k.id) }), k.two || k.kame, lag(k));
     if (!ended) all.forEach((k) => {
       const p = placeOf(E, { ...k, d: show.get(k.id) });
       const hop = show.get(k.id) - k.d > 0.05 ? Math.abs(Math.sin(show.get(k.id) * 6)) * p.s * 0.12 : k.hops > 0 ? Math.abs(Math.sin(k.hops * 14)) * p.s * 0.05 : 0;
@@ -463,6 +522,7 @@ function frame(ms) {
       c.scale(p.s, p.s);
       kid(c, k.id, { ...pose(k), face: b?.no ? 'say' : '', k: 0.12 + dusk * 0.12 });
       c.restore();
+      if (g.phase === 'look') dust(k, p);
       if (keys) word(String(g.kids.filter((q) => !q.out).indexOf(k) + 1), p.x, p.y + 16, 22, SUN);
     });
     $('back').style.setProperty('--rest', String(clamp(1 - g.pt / LOOK)));
@@ -498,6 +558,10 @@ cv.addEventListener('pointerdown', (e) => {
   if (g.phase === 'wall') speak();
   else if (g.phase === 'look') pick(e.clientX, e.clientY);
 });
+// 結果が出たあとも 押しつづけていたら、手が 止まるまで 待つ
+const stillBusy = () => unlock && (unlock = Math.max(unlock, now + 0.6));
+addEventListener('pointerdown', stillBusy, true);
+addEventListener('keydown', stillBusy, true);
 addEventListener('keydown', (e) => {
   if (e.key === 'm' || e.key === 'M') return toggle();
   if (e.key === 'Escape') {

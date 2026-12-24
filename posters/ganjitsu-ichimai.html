@@ -1,38 +1,38 @@
-<!-- 元日に1枚だけ: とりなおしのできない家族写真。カメラが上を向いていて、写ったのは空と、頭だけ。じいちゃんの頭が、初日の出になった -->
-<style>body{background:#6d8a58}svg{position:absolute;inset:0}</style>
+<!-- 元日に1枚だけ: 鏡もちが、カメラになっている。みかんがシャッター。押せるのは、年に1回 -->
+<style>body{background:#cf2a1b}svg{position:absolute;inset:0}</style>
 <svg width="600" height="800" viewBox="0 0 600 800">
   <defs>
-    <filter id="r" filterUnits="userSpaceOnUse" x="-20" y="-20" width="640" height="840"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="21"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
-    <filter id="k" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="4" seed="5"/><feColorMatrix values="0 0 0 0 .72  0 0 0 0 .47  0 0 0 0 .05  0 0 0 3 -1.500"/></filter>
-    <clipPath id="p"><rect x="38" y="36" width="524" height="676"/></clipPath>
+    <filter id="r" filterUnits="userSpaceOnUse" x="-20" y="-20" width="640" height="840"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="8"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+    <filter id="k" filterUnits="userSpaceOnUse" x="0" y="0" width="600" height="800"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 0  0 0 0 0 0  0 0 0 2.4 -1.35"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <filter id="wd" filterUnits="userSpaceOnUse" x="0" y="560" width="600" height="240"><feTurbulence type="fractalNoise" baseFrequency=".008 .16" numOctaves="3" seed="12"/><feColorMatrix values="0 0 0 0 .62  0 0 0 0 .36  0 0 0 0 .12  0 0 0 2.2 -1.05"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <clipPath id="lens"><circle cx="300" cy="474" r="92"/></clipPath>
   </defs>
-  <!-- 前の年までの写真 -->
-  <g filter="url(#r)" stroke="#1a1a2b" stroke-width="3" fill="#fffaf0"><rect x="16" y="14" width="568" height="772" fill="#efe3c6" transform="rotate(5 300 400)"/><rect x="16" y="14" width="568" height="772" fill="#f6ecd5" transform="rotate(-4.500 300 400)"/><rect x="16" y="14" width="568" height="772" fill="#f3e7cc" transform="rotate(2.600 300 400)"/></g>
-  <g transform="rotate(-1.400 300 400)">
-  <g filter="url(#r)"><rect x="14" y="14" width="572" height="772" fill="#fffaf0" stroke="#1a1a2b" stroke-width="3"/><g clip-path="url(#p)"><rect width="600" height="800" fill="#eeb12f"/><rect width="600" height="800" filter="url(#k)" opacity=".35"/><g id="fam"></g></g><g id="t"></g></g>
-  <text x="40" y="757" font-family="Yomogi" font-size="33" fill="#1a1a2b" stroke="#1a1a2b" stroke-width=".8">ことしも、頭だけ。</text>
-  <text x="562" y="755" text-anchor="end" font-family="DotGothic16" font-size="24" letter-spacing="1" fill="#d8451c">'27  1  1</text>
+  <rect width="600" height="800" fill="#000" filter="url(#k)" opacity=".5"/>
+  <g filter="url(#r)">
+    <!-- 三方 -->
+    <path d="M92 830L118 618H482L508 830z" fill="#e6bd7c"/><path d="M92 830L118 618H482L508 830z" fill="#000" filter="url(#wd)"/>
+    <path d="M34 566H566L548 626H52z" fill="#f3d299"/><path d="M34 566H566L548 626H52z" fill="#000" filter="url(#wd)"/><path d="M52 626H548" stroke="#7c4414" stroke-width="5"/>
+    <!-- もち -->
+    <path d="M74 512C70 420 170 380 300 380S530 420 526 512C522 572 430 582 300 582S78 572 74 512z" fill="#fffaf0"/>
+    <path d="M526 512C522 572 430 582 300 582S78 572 74 512C120 548 200 552 300 552S480 548 526 512z" fill="#ecd9c6"/>
+    <path d="M156 340C154 276 216 250 300 250S446 276 444 340C442 392 380 402 300 402S158 392 156 340z" fill="#fffaf0"/>
+    <path d="M444 340C442 392 380 402 300 402S158 392 156 340C190 368 240 372 300 372S410 368 444 340z" fill="#ecd9c6"/>
+    <!-- ファインダー -->
+    <rect x="180" y="300" width="62" height="42" rx="6" fill="#1c1a22"/><path d="M190 332l16-22h12l-16 22z" fill="#8fb4c8"/>
+    <!-- みかん -->
+    <path d="M240 214C238 178 262 166 300 166S362 178 360 214 336 262 300 262 242 250 240 214z" fill="#ffab1f"/><path d="M360 214C358 250 336 262 300 262S242 250 240 214C256 238 276 244 300 244S346 238 360 214z" fill="#ef8512"/>
+    <g fill="#ef8512"><circle cx="262" cy="206" r="2.500"/><circle cx="278" cy="222" r="2.500"/><circle cx="332" cy="212" r="2.500"/><circle cx="318" cy="230" r="2.500"/><circle cx="342" cy="196" r="2.500"/></g>
+    <path d="M262 178C226 184 202 170 184 148 228 126 258 142 270 172z" fill="#2f7a3d"/><path d="M196 152Q236 154 262 176" stroke="#1d5228" stroke-width="3" fill="none"/>
+    <!-- レンズ -->
+    <circle cx="300" cy="474" r="118" fill="#1c1a22"/><circle cx="300" cy="474" r="104" fill="none" stroke="#fffaf0" stroke-width="2" stroke-dasharray="2 9.600"/><circle cx="300" cy="474" r="92" fill="#0d2438"/>
+    <g clip-path="url(#lens)" id="in"><rect x="200" y="374" width="200" height="110" fill="#f6b43c"/><circle cx="300" cy="484" r="42" fill="#cf2a1b"/><rect x="200" y="484" width="200" height="90" fill="#123a52"/><g fill="#0d1a26"><circle cx="258" cy="500" r="17"/><path d="M232 574V536q0-18 26-18t26 18v38z"/><circle cx="300" cy="512" r="13"/><path d="M280 574V544q0-16 20-16t20 16v30z"/><circle cx="342" cy="498" r="18"/><path d="M314 574V536q0-18 28-18t28 18v38z"/></g></g>
+    <path d="M226 446A80 80 0 0 1 268 402" stroke="#fffaf0" stroke-width="11" fill="none" stroke-linecap="round"/>
+    <!-- 指 -->
+    <path d="M620 6L470 46C420 60 364 92 324 128 306 146 316 176 342 172 372 166 398 146 424 138 440 160 470 168 500 160L620 132z" fill="#f7cfa2"/>
+    <path d="M620 132L500 160C470 168 440 160 424 138 398 146 372 166 342 172 330 174 322 168 318 160 360 150 390 124 430 118 470 140 540 120 620 100z" fill="#e2a673"/>
+    <path d="M330 130Q316 140 320 156 338 156 350 138 342 128 330 130z" fill="#fff0e0"/>
+    <path d="M520-10H620V160L540 152z" fill="#1c1a22"/><path d="M516 26l22 126" stroke="#fffaf0" stroke-width="10"/>
   </g>
+  <g font-family="Dela Gothic One" fill="#fffaf0"><text x="26" y="112" font-size="88" letter-spacing="-5">元日に</text></g>
+  <text x="300" y="746" text-anchor="middle" font-family="Dela Gothic One" font-size="104" letter-spacing="-8" fill="#1c1a22">1枚だけ</text>
 </svg>
-<script>
-const RED='#d8261c',INK='#1a1a2b',PAPER='#fffaf0',SKIN='#f7d2a8';let h='',l='';
-const f=v=>v.toFixed(1);
-const CH={元:[[[24,14],[78,14]],[[4,42],[96,42]],[[38,44],[34,68],[6,96]],[[62,44],[62,88],[97,88],[97,70]]],日:[[[24,96],[24,10],[80,10],[80,96]],[[24,50],[80,50]],[[24,88],[80,88]]],に:[[[20,6],[14,50],[20,94]],[[44,24],[90,24]],[[50,56],[44,86],[92,86]]],1:[[[26,26],[54,4],[54,97]]],
-枚:[[[2,30],[48,30]],[[27,2],[27,98]],[[25,34],[4,74]],[[30,40],[46,62]],[[66,2],[48,42]],[[58,24],[98,24]],[[86,24],[76,60],[46,95]],[[57,42],[72,70],[97,95]]],だ:[[[6,28],[62,24]],[[38,4],[30,50],[8,96]],[[52,50],[88,48]],[[54,70],[52,89],[92,87]],[[72,6],[82,24]],[[88,0],[98,18]]],け:[[[16,4],[10,50],[16,94]],[[36,32],[98,30]],[[74,4],[74,56],[50,97]]]};
-const put=(ch,x,y,k,w,c)=>CH[ch].map(s=>`<path d="M${s.map(([a,b])=>`${f(x+a*k)} ${f(y+b*k)}`).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="miter"/>`).join('');
-h+=put('元',76,58,1.22,23,INK)+put('日',228,58,1.22,23,INK)+put('に',384,58,1.22,23,INK);
-h+=put('1',46,211,1.18,32,RED)+put('枚',158,206,1.1,17,INK)+put('だ',290,206,1.1,18,INK)+put('け',420,206,1.1,18,INK);
-const line=(d,c=INK,w=7)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const dot=(x,y,r=9)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}"/>`;
-// じいちゃんの頭 = 初日の出。目は、つぶっている
-for(let i=1;i<8;i++){const a=Math.PI+(i+.5)*Math.PI/9,q=r=>`${f(312+r*Math.cos(a))} ${f(600+r*Math.sin(a))}`;l+=`<path d="M${q(192)}L${q(i%2?222:240)}" stroke="${RED}" stroke-width="16"/>`;}
-l+=`<path d="M140 606C120 590 116 640 130 662L150 670zM484 606C504 590 508 640 494 662L474 670z" fill="${RED}" stroke="${RED}" stroke-width="10"/><path d="M140 720V600A172 172 0 0 1 484 600V720z" fill="${RED}"/>`+line('M296 430Q300 410 288 396M312 428Q318 406 314 388M328 430Q336 412 350 402',INK,5);
-l+=`<path d="M218 616Q240 596 264 614M352 614Q376 596 398 616" fill="none" stroke="${PAPER}" stroke-width="16" stroke-linecap="round"/>`+line('M222 648Q242 670 262 648M354 648Q374 670 394 648',INK,9);
-// 父: まっすぐ見ている
-l+=`<path d="M44 640C24 630 24 672 44 684zM206 640C226 630 226 672 206 684z" fill="${SKIN}" stroke="${INK}" stroke-width="6"/><path d="M42 730V566H208V730z" fill="${SKIN}" stroke="${INK}" stroke-width="6"/><path d="M36 640C22 560 66 520 130 524 200 516 230 570 214 640 204 620 206 606 196 596 150 604 100 600 72 588 54 600 48 620 36 640z" fill="${INK}"/>`+dot(92,664)+dot(160,664)+`<path d="M62 640h58v48h-58zM132 640h58v48h-58zM120 660h12" fill="none" stroke="${INK}" stroke-width="7"/>`;
-// 母: 横を見ている
-l+=`<path d="M396 730C388 640 410 566 488 562 566 560 590 630 584 730z" fill="${INK}"/><path d="M428 730V642H552V730z" fill="${SKIN}"/>`+[458,520].map(x=>`<ellipse cx="${x}" cy="684" rx="17" ry="15" fill="${PAPER}" stroke="${INK}" stroke-width="5"/>`+dot(x-8,684,8)).join('')+line('M440 658Q456 648 472 656M506 656Q522 648 538 658',INK,6);
-// 妹: ピースだけ
-l+=`<path transform="translate(12 6)" d="M276 730V700Q262 694 268 680L252 610Q254 594 268 602L292 664 308 598Q322 588 326 606L318 682Q330 696 322 730z" fill="${SKIN}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`+line('M294 694Q310 688 324 696',INK,5);
-document.getElementById('t').innerHTML=h;document.getElementById('fam').innerHTML=l;
-</script>

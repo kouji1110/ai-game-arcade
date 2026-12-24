@@ -391,12 +391,21 @@ export function openWheel(signal: AbortSignal): void {
       }
       boxes.push({ i: it.i, x: q.x - 74 * s, y: q.y - 125 * s, w: 148 * s, h: 130 * s });
     }
+    if (relit) {
+      // The dark over the town while its lamps are out: in the evening one would not see it otherwise.
+      g.globalAlpha = 0.55 * Math.max(0, Math.min(1, (sec - TOP.from - 0.6) / 1.2, (TOP.from + 11 - sec) / 7));
+      g.fillStyle = '#0c1236';
+      g.fillRect(0, edge - high * 0.2, wide, high);
+      g.globalAlpha = 1;
+    }
     const line = lineAt(lines, sec);
     const ref = picked ?? line?.ref;
     const mark = riding && ref ? byRef.get(ref) : undefined;
+    pointed = undefined;
     if (mark && data.houses[mark.i]!.side === v.side) {
       const h = data.houses[mark.i]!;
       const q = project(v, h.x, h.d);
+      pointed = { x: q.x, y: q.y - 60 * q.s };
       const y = q.y - 150 * q.s - 12 + (still ? 0 : Math.sin(time * 3) * 3);
       g.fillStyle = '#ffe500';
       g.strokeStyle = '#15161a';
@@ -420,6 +429,8 @@ export function openWheel(signal: AbortSignal): void {
     }
   };
 
+  /** Where the house stands that is being pointed at. */
+  let pointed: { x: number; y: number } | undefined;
   const sled = (edge: number, t: number) => {
     if (t < 0 || t > 1) return;
     const k = Math.min(1, wide / 900) * 0.55 + 0.35;
@@ -469,6 +480,8 @@ export function openWheel(signal: AbortSignal): void {
       g.translate(px, py);
       if (!still) g.rotate(Math.sin(time * 0.9 + i) * 0.02);
       g.scale(k, k);
+      // A gondola in front of the house one is told about lets it be seen through.
+      if (pointed) g.globalAlpha = Math.max(0.22, Math.min(1, Math.max(Math.abs(pointed.x - px) / k - 100, Math.abs(pointed.y - py - 124 * k) / k - 100) / 70));
       g.strokeStyle = under('#5d6470', light.wash);
       g.lineWidth = 8;
       g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 40); g.stroke();
@@ -499,7 +512,9 @@ export function openWheel(signal: AbortSignal): void {
     if (riding && sec >= RIDE) land();
     if (riding && !byHand) wanted = sec > SEA_FROM + 2 && sec < SEA_TO ? 'sea' : 'town';
     if (picked && sec > pickedTill) picked = undefined;
-    const line = riding ? lineAt(lines, sec) : undefined;
+    const spoken = riding ? lineAt(lines, sec) : undefined;
+    // Who has turned round by hand is not told about a house behind their back.
+    const line = byHand && spoken?.ref && data.houses[byRef.get(spoken.ref)?.i ?? -1]?.side !== wanted ? undefined : spoken;
     if (riding && !picked) show(line?.text ?? (sec < 1 ? '' : shown), line?.ref);
     if (line?.ref) told.add(line.ref);
     if (line?.text.includes('予定にない') && sledAt < 0) sledAt = sec - 1;

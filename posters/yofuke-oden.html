@@ -1,47 +1,59 @@
-<!-- 夜更けのおでん: 雪の夜、大きな赤ちょうちんが、そのまま屋台。紙に、鍋をはさんで話すふたりの影がうつり、下から足が出ている -->
-<style>body{background:#182a55}svg{position:absolute;inset:0}</style>
+<!-- 夜更けのおでん: 屋台の客は、のれんの下の足だけ。顔は見えず、話だけが聞こえてくる -->
+<style>body{background:#0f1f1c}svg{position:absolute;inset:0}</style>
 <svg width="600" height="800" viewBox="0 0 600 800">
   <defs>
-    <filter id="r" filterUnits="userSpaceOnUse" x="-60" y="-60" width="720" height="920"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="12"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
-    <filter id="k" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="2" seed="8"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .8  0 0 0 0 .5  0 0 0 5 -3.400"/></filter>
-    <path id="lan" d="M118 104H482C558 122 586 200 586 338 586 462 572 536 532 572H68C28 536 14 462 14 338 14 200 42 122 118 104z"/><clipPath id="c"><use href="#lan"/></clipPath>
+    <radialGradient id="g" gradientUnits="userSpaceOnUse" cx="300" cy="380" r="430"><stop offset="0" stop-color="#ffdf8e"/><stop offset=".45" stop-color="#f7b23c"/><stop offset="1" stop-color="#c8691b"/></radialGradient>
+    <linearGradient id="u" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffd673"/><stop offset="1" stop-color="#e08a2a"/></linearGradient>
+    <filter id="w" filterUnits="userSpaceOnUse" x="0" y="0" width="600" height="800"><feTurbulence type="fractalNoise" baseFrequency=".9 .02" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .2  0 0 0 0 0  0 0 0 1.6 -.72"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <filter id="w2" filterUnits="userSpaceOnUse" x="0" y="0" width="600" height="800"><feTurbulence type="fractalNoise" baseFrequency=".02 .9" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .2  0 0 0 0 0  0 0 0 1.4 -.66"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <filter id="soft" filterUnits="userSpaceOnUse" x="-20" y="0" width="640" height="800"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="r" filterUnits="userSpaceOnUse" x="-20" y="-20" width="640" height="840"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="21"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+    <clipPath id="c"><path id="cl" d="M22 78H214V516Q118 528 22 514zM222 78H388V512Q304 526 222 516zM396 78H578V514Q486 528 396 512z"/></clipPath>
   </defs>
-  <g filter="url(#r)" id="g"></g>
-  <text x="300" y="86" font-family="Potta One" font-size="66" text-anchor="middle" fill="#fff1d6" textLength="286" filter="url(#r)">夜更けの</text>
-  <rect width="600" height="800" filter="url(#k)" opacity=".3"/>
+  <!-- のれんの下からもれる明かり -->
+  <rect y="500" width="600" height="190" fill="url(#u)"/>
+  <path d="M0 684H600V800H0z" fill="#27382c"/>
+  <g id="shadow" fill="#0f1f1c"></g>
+  <g filter="url(#r)" id="legs"></g>
+  <!-- のれん -->
+  <rect width="600" height="84" fill="#0f1f1c"/>
+  <rect x="0" y="60" width="22" height="640" fill="#0f1f1c"/><rect x="578" y="60" width="22" height="640" fill="#0f1f1c"/>
+  <use href="#cl" fill="url(#g)"/>
+  <g clip-path="url(#c)">
+    <g filter="url(#soft)" fill="#b05a14" opacity=".62">
+      <path d="M40 560V440Q46 396 84 388Q62 340 96 318Q138 314 138 354Q138 380 122 390Q170 400 176 440V560z"/>
+      <path d="M232 560V452Q240 410 272 402Q252 352 288 334Q328 332 328 370Q326 394 312 404Q356 414 362 452V560z"/>
+      <path d="M420 560V436Q428 396 462 386Q444 340 478 320Q520 318 520 356Q518 384 502 392Q548 402 556 438V560z"/>
+    </g>
+    <use href="#cl" fill="#000" filter="url(#w)" opacity=".5"/><use href="#cl" fill="#000" filter="url(#w2)" opacity=".4"/>
+    <g fill="none" stroke="#a24f10" stroke-width="3" opacity=".5"><path d="M66 80Q60 300 70 520M160 80Q170 300 158 520M262 80Q256 300 266 520M346 80Q352 300 342 520M440 80Q434 300 444 520M532 80Q540 300 530 520"/></g>
+  </g>
+  <rect y="60" width="600" height="20" fill="#7a4a22"/><path d="M0 64H600" stroke="#a96d36" stroke-width="3"/>
+  <g fill="#c98a2a"><rect x="52" y="52" width="28" height="38"/><rect x="154" y="52" width="28" height="38"/><rect x="250" y="52" width="28" height="38"/><rect x="334" y="52" width="28" height="38"/><rect x="426" y="52" width="28" height="38"/><rect x="522" y="52" width="28" height="38"/></g>
+  <g font-family="Yuji Syuku" fill="#14110c" stroke="#14110c" stroke-width="7" font-size="204" text-anchor="middle"><text x="118" y="296">お</text><text x="296" y="296">で</text><text x="484" y="296">ん</text></g>
+  <text x="300" y="42" text-anchor="middle" font-family="Yuji Syuku" font-size="36" letter-spacing="14" fill="#ffd673">夜更けの</text>
 </svg>
 <script>
-const spl=(P,n=14)=>{const g=k=>P[Math.max(0,Math.min(P.length-1,k))],o=[];for(let i=0;i<P.length-1;i++)for(let q=0;q<=n;q++){const f=q/n;o.push([0,1,2].map(j=>{const a=g(i-1)[j],b=g(i)[j],d=g(i+1)[j],e=g(i+2)[j];return .5*(2*b+(d-a)*f+(2*a-5*b+4*d-e)*f*f+(3*b-a-3*d+e)*f*f*f);}));}return o;};
-const brush=(P,x,y,k,f)=>spl(P).map(([a,b,w])=>`<circle cx="${(x+a*k).toFixed(1)}" cy="${(y+b*k).toFixed(1)}" r="${(w*k/2).toFixed(1)}" fill="${f}"/>`).join('');
-const CH={お:[[[8,34,15],[34,32,13],[66,25,16]],[[38,4,17],[39,40,14],[38,74,16],[31,90,14],[14,86,14],[14,70,12],[36,54,11],[64,50,14],[86,62,17],[82,84,18],[56,95,13]],[[76,12,13],[96,32,17]]],
-で:[[[8,20,17],[40,18,14],[86,10,18]],[[84,12,14],[54,28,14],[38,54,18],[48,82,20],[80,92,16]],[[68,40,11],[78,56,13]],[[88,32,11],[98,48,13]]],
-ん:[[[60,2,17],[40,42,14],[10,96,17]],[[14,90,10],[32,60,12],[48,50,15],[56,66,16],[58,86,16],[74,92,15],[90,76,13],[98,58,8]]]};
-const put=(ch,x,y,k,f)=>CH[ch].map(s=>brush(s,x,y,k,f)).join('');
-const B='#9a5a26',K='#17131f',R='#e5402a',D='#b92a16',W='#fff1d6',O='#ffbe45';let h='';
-const ln=(d,w,c=K)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,fill=(d,c=K)=>`<path d="${d}" fill="${c}"/>`;
-// 雪
-let z=5;const rnd=()=>(z=z*16807%2147483647)/2147483647;
-for(let i=0;i<70;i++)h+=`<circle cx="${(rnd()*600).toFixed(0)}" cy="${(rnd()*740).toFixed(0)}" r="${(2.5+rnd()*5).toFixed(1)}" fill="${W}"/>`;
-h+=fill('M-10 748Q140 728 300 744 460 756 610 736V810H-10z',W);
-// 下から出ている足: 立っている店の人のげた、車輪、いすにすわった人の長ぐつ
-h+=fill('M92 590H190L184 706H146L141 640 136 706H100z','#5b86d6')+fill('M116 700H138V738H116zM150 700H172V738H150z','#f3c49a')+fill('M96 736H192V749H96zM108 746H122V764H108zM164 746H178V764H164z',B);
-h+=`<circle cx="296" cy="684" r="68" fill="none" stroke="${B}" stroke-width="15"/><circle cx="296" cy="684" r="13" fill="${B}"/>`+[0,1,2,3,4,5,6,7].map(i=>ln(`M296 684L${(296+64*Math.cos(i*Math.PI/4+.2)).toFixed(0)} ${(684+64*Math.sin(i*Math.PI/4+.2)).toFixed(0)}`,8,B)).join('');
-h+=fill('M432 652H552V668H432zM452 668L440 764H454L466 668zM528 668L540 764H554L542 668z',B);
-h+=fill('M442 590H540V656H452L446 700H410L420 640z','#8d8f45')+fill('M408 694H450L446 758H384C378 744 392 736 406 732z',D);
-// ちょうちん
-h+=`<use href="#lan" fill="${R}"/><g clip-path="url(#c)"><path d="M10 580C10 420 130 326 300 326 470 326 590 420 590 580z" fill="${O}"/>`;
-// 影: 店の人
-h+=fill('M64 590C62 530 84 500 122 490L126 474C104 462 98 432 108 412 122 386 166 386 178 412L180 424 192 436 182 442 180 458C176 470 164 474 156 474L158 488C186 494 200 516 204 590z')+fill('M112 414L84 398 90 420 78 434 110 430z')+ln('M176 520L214 536 246 496',22)+ln('M246 494L300 536M252 488L312 528',5);
-// 影: 鍋と具と湯気
-h+=fill('M252 540H378L370 590H260z')+fill('M244 532H386V546H244z')+`<circle cx="284" cy="522" r="17" fill="${K}"/>`+fill('M306 534L328 496 350 534z')+fill('M354 508H378V534H354z');
-h+=ln('M300 486C286 470 314 458 300 440 288 424 312 414 304 398',9,W)+ln('M334 476C320 458 348 446 334 428 322 412 346 400 338 384',9,W);
-// 影: 話しているお客（運転手の帽子）
-h+=fill('M400 590C404 530 426 502 456 492L454 476C444 478 432 478 426 470L432 462 414 454 430 446 412 436 426 420 428 408H398L424 396C442 366 500 366 512 402 520 432 512 464 494 476L496 490C534 500 552 530 554 590z')+ln('M440 548L400 530 384 494',20)+fill('M362 462H398L390 488H370z')+fill('M372 484L400 488 396 510 376 508z');
-h+=fill('M10 566H590V590H10z');
-// 骨は、影の上も通る
-for(let i=1;i<14;i++){const y=104+i*33.500;h+=`<path d="M0 ${y}Q300 ${(y+(y-338)*.1).toFixed(1)} 600 ${y}" fill="none" stroke="${D}" stroke-width="4" opacity="${y>330?.55:1}"/>`;}
-h+='</g>';
-h+=`<rect x="112" y="20" width="376" height="88" rx="8" fill="${K}"/><rect x="58" y="564" width="484" height="36" rx="6" fill="${K}"/>`;
-h+=put('お',56,142,1.52,K)+put('で',228,146,1.52,K)+put('ん',392,142,1.46,K);
-document.getElementById('g').innerHTML=h;
+// 7人ぶんの足を、うしろから。左から: 大工の地下足袋、ぞうり、すりへった革ぐつ、美容師のかかとの高いくつ（片方ぬげている）、新人の内また、ラーメン屋のゴム長、つっかけ
+const D='#0f1f1c',SKIN='#e3ae7d',P=[[68,'#22386b','tabi'],[148,'#7b2d4a','zori'],[226,'#4a4f5a','shoe'],[304,'','heel'],[382,'#2c3a4f','new'],[460,'#fbf5e6','boot'],[536,'#5b6a3c','geta']];
+let l='',s='';
+/** すね。上は x、下は b */
+const leg=(x,b,y,c,w=12,v=10)=>`<path d="M${x-w} 515H${x+w}Q${x+w+2} ${y-90} ${b+v} ${y}H${b-v}Q${x-w-3} ${y-90} ${x-w} 515z" fill="${c}"/>`;
+const at=(x,y,a,d)=>`<g transform="translate(${x} ${y}) rotate(${a})">${d}</g>`;
+/** くつのかかと側。原点は足首のまん中 */
+const back=(c,h=34,sole='#0f1f1c')=>`<path d="M-12-4H12Q14 14 17 ${h-6}H-17Q-14 14-12-4z" fill="${c}"/><path d="M-18 ${h-7}H18V${h}H-18z" fill="${sole}"/>`;
+for(const [x,c,k] of P){
+  l+=`<ellipse cx="${x}" cy="560" rx="33" ry="8" fill="#7d4a22"/><path d="M${x-26} 562L${x-34} 694M${x+26} 562L${x+34} 694M${x-30} 634H${x+30}" stroke="#5a3417" stroke-width="7" fill="none"/>`;
+  const L=x-17,R=x+17;
+  if(k==='tabi')l+=leg(L,L-3,664,c,14,13)+leg(R,R+3,664,c,14,13)+[[L-3,4],[R+3,-4]].map(([f,a])=>at(f,662,a,`<path d="M-14-26H14L17 34H-17z" fill="#16264d"/><path d="M-3-20v30M-3-14h7M-3-4h7M-3 6h7" stroke="#d9c27a" stroke-width="3" fill="none"/>`)).join('');
+  if(k==='zori')l+=leg(L,L,624,c,13,13)+leg(R,R,624,c,13,13)+[L,R].map(f=>`<path d="M${f-7} 622h14l3 40q6 14 4 24h-28q-2-10 4-24z" fill="#f6ecd8"/><path d="M${f-16} 686h32v9h-32z" fill="#c23a2a"/>`).join('');
+  if(k==='shoe')l+=leg(L,L-2,664,c,14,13)+leg(R,R+2,664,c,14,13)+at(L-2,662,5,back('#17171c',34,'#7d4a22'))+at(R+2,662,-5,back('#17171c',34,'#7d4a22'));
+  if(k==='heel')l+=leg(x-14,x+8,650,SKIN,11,6)+leg(x+14,x-10,642,SKIN,11,6)+at(x+8,650,-4,`<path d="M-8-8H8Q12 14 14 26H-14Q-12 14-8-8z" fill="#d8361f"/><path d="M-4 26H4L2 46H-2z" fill="#d8361f"/>`)+`<path d="M${x-17} 640h13q4 22-1 38-7 6-13 0-4-18 1-38z" fill="${SKIN}"/><path d="M${x-36} 690q14-14 30-4l4 9h-34z" fill="#d8361f"/>`;
+  if(k==='new')l+=leg(L-1,x-10,664,c,13,12)+leg(R+1,x+10,664,c,13,12)+at(x-14,662,-13,back('#8a4b22',34,'#17171c'))+at(x+14,662,13,back('#8a4b22',34,'#17171c'));
+  if(k==='boot')l+=leg(L,L,600,'#3b3f4a',12,12)+leg(R,R,600,'#3b3f4a',12,12)+[[L,3],[R,-3]].map(([f,a])=>at(f,596,a,`<path d="M-15 0H15L13 60Q16 80 18 92H-18Q-16 80-13 60z" fill="${c}"/><path d="M-18 92H18V100H-18z" fill="#b9c4bd"/><path d="M-15 10H15" stroke="#b9c4bd" stroke-width="4"/>`)).join('');
+  if(k==='geta')l+=leg(L,L-3,634,c,13,14)+leg(R,R+3,634,c,13,14)+[L-3,R+3].map(f=>`<path d="M${f-7} 632h14l3 26q6 10 3 18h-26q-3-8 3-18z" fill="${SKIN}"/><path d="M${f-16} 676h32v8h-32zM${f-10} 684h20v12h-20z" fill="#b9773a"/>`).join('');
+  const q=(x-300)*.5;
+  s+=`<path d="M${x-30} 696h60l${q+8} 110h-76z"/>`;
+}
+document.getElementById('legs').innerHTML=l;document.getElementById('shadow').innerHTML=s;
 </script>

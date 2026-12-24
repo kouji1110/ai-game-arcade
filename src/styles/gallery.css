@@ -24,7 +24,7 @@
   --c-soft: rgb(15 16 20 / 0.66);
   --c-face: rgb(15 16 20 / 0.08);
   --c-face-2: rgb(15 16 20 / 0.16);
-  --room: calc(100svh - var(--header-h));
+  --room: calc(100svh - var(--head-top));
   position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 300px);
@@ -278,7 +278,7 @@ html.art-layer {
 
   .art-stage {
     justify-self: center;
-    width: min(100%, calc((100svh - var(--header-h) - 220px) * var(--arw) / var(--arh)));
+    width: min(100%, calc((100svh - var(--head-top) - 220px) * var(--arw) / var(--arh)));
   }
 
   .hall .back {
@@ -424,7 +424,7 @@ html.art-layer {
   }
 
   .art-stage {
-    width: min(100vw, calc((100svh - var(--header-h) - 190px) * var(--arw) / var(--arh)));
+    width: min(100vw, calc((100svh - var(--head-top) - 190px) * var(--arw) / var(--arh)));
     margin-inline: -16px;
     border-radius: 0;
   }

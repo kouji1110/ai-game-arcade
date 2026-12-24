@@ -685,14 +685,17 @@ html[data-text='large'] .live-next {
   }
 }
 
-/* Height of the sticky header, for bars that stick right under it. */
+/* Height of the sticky header, for bars that stick right under it. --head-top is the whole header as it stands at the
+   top of a page: on phones and tablets it has a second row, which scrolls away. For things as large as the first view. */
 :root {
   --header-h: 65px;
+  --head-top: 65px;
 }
 
 @media (max-width: 860px) {
   :root {
     --header-h: 57px;
+    --head-top: 110px;
   }
 }
 

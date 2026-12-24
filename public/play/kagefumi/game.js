@@ -1,4 +1,4 @@
-import { COUNT, DAYS, HIDE, KIDS, LENGTH, begin as start, clock, hhmm, open, passed, praise, seconds, spans, tick, won, you } from './logic.js';
+import { COUNT, DAYS, HIDE, KIDS, LENGTH, begin as start, clock, endOf, hhmm, open, passed, praise, seconds, spans, tick, won, you } from './logic.js';
 import { COLOUR, at, field, frameOf, headOf, paint, push } from './draw.js';
 import { hush, sfx, sound } from './sound.js';
 
@@ -74,7 +74,7 @@ function begin(n) {
   held.clear();
   tell('');
   fit();
-  $('clock').querySelector('span').textContent = DAYS[n].name;
+  $('clock').querySelector('span').textContent = `${hhmm(endOf(DAYS[n]))}まで`;
   quota();
   cv.focus({ preventScroll: true });
   sfx.wake();
@@ -273,6 +273,7 @@ function frame(ms) {
   if (g.over && !ended) finish();
   const min = clock(g);
   $('clock').querySelector('b').textContent = hhmm(min);
+  $('clock').style.setProperty('--gone', (g.t / LENGTH).toFixed(3));
   $('clock').classList.toggle('late', LENGTH - g.t < 12);
   quota();
 

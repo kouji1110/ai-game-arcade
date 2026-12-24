@@ -69,4 +69,19 @@ describe('そこじゃない福笑い', () => {
     }
     expect([...heard].toSorted()).toEqual(L.SAYINGS.map((s: { id: string }) => s.id).toSorted());
   });
+  it('names the part that went farthest, only when it is more than a finger off', () => {
+    const put = sample('otafuku');
+    put.no.x += 10;
+    expect(L.worst('otafuku', put)).toBeNull();
+    put.no.x += 38;
+    expect(L.worst('otafuku', put)!.text).toBe('鼻が、右へ 指3本ぶん');
+    put.no.y -= 58;
+    expect(L.worst('otafuku', put)!.text).toBe('鼻が、右上へ 指5本ぶん');
+  });
+  it('says something else for another score, and tells of a paper that is hidden', () => {
+    const put = sample('otafuku');
+    expect(new Set([87, 61, 45, 10].map((pts) => L.plainLine(put, pts))).size).toBe(4);
+    put.no = { ...put.er };
+    expect(L.plainLine(put, 70)).toBe('右の目は、鼻の下で かくれんぼ。');
+  });
 });

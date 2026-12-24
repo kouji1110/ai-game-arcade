@@ -340,7 +340,7 @@ export function yard(c, E, dusk) {
   [[0, 2.2], [0, 3], [-0.28, 3.8], [0.28, 3.8], [0, 4.6], [0, 5.4], [-0.28, 6.2], [0.28, 6.2]].forEach(([x, d]) => ring(x - 0.1, d));
 }
 /** 地面にのびる影。夕日がま後ろなので、こちらへまっすぐのびてくる。 */
-export function longShadow(c, E, p, two) {
+export function longShadow(c, E, p, two, lean = 0) {
   const w = p.s * (two ? 0.5 : 0.17);
   const spread = 1 + (E.h - p.y) / Math.max(60, p.y - E.hy);
   const g = c.createLinearGradient(0, p.y, 0, Math.min(E.h, p.y + p.s * 2.4));
@@ -350,8 +350,9 @@ export function longShadow(c, E, p, two) {
   c.beginPath();
   c.moveTo(p.x - w, p.y);
   c.lineTo(p.x + w, p.y);
-  c.lineTo(p.x + (p.x - E.cx) * (spread - 1) * 0.35 + w * spread * 0.8, E.h);
-  c.lineTo(p.x + (p.x - E.cx) * (spread - 1) * 0.35 - w * spread * 0.8, E.h);
+  const far = p.x + (p.x - E.cx) * (spread - 1) * 0.35 + lean * p.s * 1.4;
+  c.lineTo(far + w * spread * 0.8, E.h);
+  c.lineTo(far - w * spread * 0.8, E.h);
   c.fill();
 }
 

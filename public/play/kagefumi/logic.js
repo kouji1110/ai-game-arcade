@@ -45,7 +45,7 @@ export const GLOW = 9.5; // 街灯の光が とどくところ
 
 /** 6日ぶん。limit は、鬼でいていい秒（あわせて）。w×h は、たて長の画面での広さ（よこ長では、北東の線で折りかえす）。 */
 export const DAYS = [
-  { name: '空き地', limit: 20, from: 870, w: 12.4, h: 24, kids: ['mio', 'gen', 'haru'], oni: 'gen', quick: 0.84, start: [3.5, 6.9], things: [box('pipes', 2.8, 14.2, 3.4, 1.5, 1.5), ...tree(9.4, 7.1), box('crate', 8.1, 17.8, 1.3, 1.2, 1.1)] },
+  { name: '空き地', limit: 20, from: 870, w: 12.4, h: 24, kids: ['mio', 'gen', 'haru'], oni: 'gen', quick: 0.78, start: [3.5, 6.9], things: [box('pipes', 2.8, 14.2, 3.4, 1.5, 1.5), ...tree(9.4, 7.1), box('crate', 8.1, 17.8, 1.3, 1.2, 1.1)] },
   { name: '材木置き場', limit: 20, from: 872, w: 12.4, h: 24, kids: ['mio', 'nozomi', 'haru'], oni: 'haru', quick: 0.9, start: [6.2, 10.3], things: [box('logs', 1.4, 9.1, 3.8, 1.5, 1.7), box('logs', 7.4, 15.1, 4, 1.5, 1.7), box('shed', 2.1, 17.8, 2.8, 2.2, 2.6), ...pole(8.3, 5.9)] },
   { name: '公園', limit: 15, from: 874, w: 12.4, h: 24, kids: ['chibi', 'gen', 'nozomi', 'haru'], oni: 'nozomi', quick: 0.93, start: [4.4, 5.7], things: [box('slide', 7.3, 11, 1.5, 3.4, 2.2), ...tree(2.7, 16.5), ...tree(10.1, 19.4), box('bench', 2.3, 9.1, 2.1, 0.6, 0.5)] },
   { name: '部長のいる日', limit: 12, from: 876, w: 12.4, h: 24, kids: ['kame', 'mio', 'chibi', 'nozomi', 'haru'], oni: 'kame', kame: [6.7, 9.8], quick: 0.96, start: [3.5, 5.3], things: [box('pipes', 7.6, 16.2, 3.4, 1.5, 1.5), ...tree(2.7, 13.3), ...pole(10.6, 5.7)] },
@@ -190,7 +190,7 @@ export function begin(i, { wide = false, seed = 1 } = {}) {
     const kame = id === 'kame';
     return { id, ...KIDS[id], x: kame ? day.kame[0] : a * day.w, y: kame ? day.kame[1] : b * day.h };
   });
-  g.all = [you, ...others].map((p) => ({ ...p, vx: 0, vy: 0, wx: 0, wy: 0, hide: HIDE, hidden: false, count: 0, safeFrom: null, safe: 0, think: rnd() * 0.3, step: 0, was: 0 }));
+  g.all = [you, ...others].map((p) => ({ ...p, vx: 0, vy: 0, wx: 0, wy: 0, hide: HIDE, hidden: false, count: 0, safeFrom: null, safe: 0, think: rnd() * 0.3, step: 0, idle: 0, was: 0 }));
   g.all.forEach((p) => shove(g, p));
   g.oni = g.all.find((p) => p.id === day.oni);
   g.oni.count = 2.6;
@@ -199,6 +199,8 @@ export function begin(i, { wide = false, seed = 1 } = {}) {
   return g;
 }
 export const clock = (g) => (g.day.night ? NIGHT.from + ((NIGHT.to - NIGHT.from) * g.t) / LENGTH : g.day.from + ((SUNSET - g.day.from) * g.t) / LENGTH);
+/** その日が終わる時刻。 */
+export const endOf = (day) => (day.night ? NIGHT.to : SUNSET);
 export const hhmm = (min) => `${Math.floor(min / 60) - 12}時${String(Math.floor(min % 60)).padStart(2, '0')}分`;
 function light(g) {
   if (g.day.night) {
@@ -227,6 +229,19 @@ function shove(g, p) {
     else p.y += u;
   }
 }
+/** あなたが物に まっすぐ ぶつかって止まったら、近いほうの角へ すべらせる。 */
+function slip(g, p, step) {
+  const near = BODY + 0.06;
+  const b = g.day.things.find((t) => !t.z0 && p.x > t.x - near && p.x < t.x + t.w + near && p.y > t.y - near && p.y < t.y + t.d + near);
+  if (!b) return;
+  const upright = Math.max(b.x - p.x, p.x - b.x - b.w) > Math.max(b.y - p.y, p.y - b.y - b.d); // 左右の面にいる
+  const side = upright ? p.wy : p.wx;
+  const half = upright ? p.y - b.y - b.d / 2 : p.x - b.x - b.w / 2;
+  const to = Math.sign(Math.abs(side) > 0.12 ? side : half) || 1;
+  if (upright) p.y += to * step;
+  else p.x += to * step;
+  shove(g, p);
+}
 function become(g, p, why, by = null, far = 0) {
   const old = g.oni;
   if (p === old) return;
@@ -247,8 +262,14 @@ const TURNS = Array.from({ length: 12 }, (_, i) => [Math.cos((i * Math.PI) / 6),
 function flee(g, p) {
   const o = g.oni;
   // 鬼が遠いあいだは、すきな所へ遊びにいく。鬼が部長だと、みんな つい忘れる
-  const lazy = o.id === 'kame' ? 1.1 : g.day.night ? 3.2 : 4;
-  if (!p.goal || Math.hypot(p.goal[0] - p.x, p.goal[1] - p.y) < 1) p.goal = [1 + g.rnd() * (g.day.w - 2), 1 + g.rnd() * (g.day.h - 2)];
+  const kame = o.id === 'kame';
+  const lazy = kame ? 1.1 : g.day.night ? 3.2 : 4;
+  // 部長の番が長いと、心配して のぞきに来る（だから、部長の番のまま終わることは少ない）
+  if (kame && g.t - g.log.at(-1).t > 12 && !(p.peek && p.goal)) {
+    p.goal = [o.x + (g.rnd() - 0.5) * 3, o.y + (g.rnd() - 0.5) * 3];
+    p.peek = true;
+  } else if (!kame) p.peek = false;
+  if (!p.goal || Math.hypot(p.goal[0] - p.x, p.goal[1] - p.y) < 1) p.goal = p.peek ? [o.x + (g.rnd() - 0.5) * 3, o.y + (g.rnd() - 0.5) * 3] : [1 + g.rnd() * (g.day.w - 2), 1 + g.rnd() * (g.day.h - 2)];
   const gx = (p.goal[0] - p.x) / (Math.hypot(p.goal[0] - p.x, p.goal[1] - p.y) || 1);
   const gy = (p.goal[1] - p.y) / (Math.hypot(p.goal[0] - p.x, p.goal[1] - p.y) || 1);
   let best = -Infinity;
@@ -274,6 +295,38 @@ function flee(g, p) {
   }
   return to;
 }
+/** (x, y) まで、物をよけて行く道: はじめに向かう点と、道のり。まっすぐ行けないときは、じゃまな物の角をまわる。 */
+export function around(g, p, x, y, deep = 2) {
+  const far = Math.hypot(x - p.x, y - p.y);
+  const [dx, dy] = far > 1e-6 ? [(x - p.x) / far, (y - p.y) / far] : [0, 1];
+  let wall = null;
+  let at = far;
+  for (const b of g.day.things) {
+    if (b.z0 > 0) continue;
+    const m = BODY - 0.08;
+    const big = { x: b.x - m, y: b.y - m, w: b.w + 2 * m, d: b.d + 2 * m };
+    const t = enter(big, p.x, p.y, dx, dy);
+    // 行き先が物のすぐきわなら、そこまでは行ける
+    const still = x > big.x && x < big.x + big.w && y > big.y && y < big.y + big.d;
+    if (t < at - (still ? BODY * 2 : 0)) [at, wall] = [t, b];
+  }
+  if (!wall || !deep) return { x, y, far };
+  let best = { x, y, far: far + 9 };
+  const m = BODY + 0.12;
+  for (const cx of [wall.x - m, wall.x + wall.w + m]) for (const cy of [wall.y - m, wall.y + wall.d + m]) {
+    if (!within(g, cx, cy) || Math.hypot(cx - p.x, cy - p.y) < 0.25) continue;
+    if (crosses(wall, p.x, p.y, cx, cy)) continue;
+    const rest = around(g, { x: cx, y: cy }, x, y, deep - 1).far;
+    const all = Math.hypot(cx - p.x, cy - p.y) + rest;
+    if (all < best.far) best = { x: cx, y: cy, far: all };
+  }
+  return best;
+}
+function crosses(b, x, y, tx, ty) {
+  const far = Math.hypot(tx - x, ty - y) || 1;
+  const m = BODY - 0.08;
+  return enter({ x: b.x - m, y: b.y - m, w: b.w + 2 * m, d: b.d + 2 * m }, x, y, (tx - x) / far, (ty - y) / far) < far;
+}
 function chase(g, p) {
   let best = Infinity;
   let to = [0, 0];
@@ -284,13 +337,15 @@ function chase(g, p) {
       const lead = 0.25;
       const x = s.x + q.vx * lead;
       const y = s.y + q.vy * lead;
-      let d = Math.hypot(x - p.x, y - p.y);
+      const way = around(g, p, x, y);
+      let d = way.far;
       if (p.aim === 'long') d -= q.tall * 3;
       if (q.id === p.eye) d -= 1.2; // いちど決めたら、少しは追う
+      if (q.pace) d -= Math.min(4, Math.max(0, q.idle - 1.5) * 2); // じっとしている子は、ねらいやすい
       if (d < best) {
         best = d;
-        const r = Math.hypot(x - p.x, y - p.y) || 1;
-        to = [(x - p.x) / r, (y - p.y) / r];
+        const r = Math.hypot(way.x - p.x, way.y - p.y) || 1;
+        to = [(way.x - p.x) / r, (way.y - p.y) / r];
         p.next = q.id;
       }
     }
@@ -326,7 +381,9 @@ export function tick(g, dt, push = { x: 0, y: 0 }) {
     p.x += p.vx * dt;
     p.y += p.vy * dt;
     shove(g, p);
+    if (p.id === 'you' && m > 0.3 && v && Math.hypot(p.x - ox, p.y - oy) < v * dt * 0.35) slip(g, p, v * dt * 0.8);
     p.step += Math.hypot(p.x - ox, p.y - oy);
+    p.idle = Math.hypot(p.wx, p.wy) > 0.2 ? 0 : p.idle + dt;
     if (oni) p.was += dt;
     p.hidden = !oni && p.pace > 0 && !open(g, p, 0.4).length;
     p.hide = p.hidden ? p.hide - dt : Math.min(HIDE, p.hide + dt * 1.2);

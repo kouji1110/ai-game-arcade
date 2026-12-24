@@ -1,4 +1,4 @@
-import { CAKES, NIGHTS, PASS, TOP, anyNight, judge, lightOf, open, walk } from './logic.js';
+import { CAKES, HALF, NIGHTS, PASS, TOP, anyNight, judge, lightOf, open, walk } from './logic.js';
 import { CREAM, DEEP, GOLD, WINE, flakes, me, street } from './draw.js';
 import { table, waiting } from './open.js';
 import { GRADE, TO, sound as noise, story } from './words.js';
@@ -90,11 +90,14 @@ function begin(m) {
   wake();
 }
 let sayTill = 0;
+let signal = null; // いま 言葉を出している 信号
 function say(text, sec = 2.6) {
+  signal = null;
   $('say').textContent = text;
   if (text) $('live').textContent = text;
   sayTill = now + sec;
 }
+const signalWord = (b) => (lightOf(b, g.t).red ? '赤。線の手前で、ゆっくり止まる' : '青。線が みじかくなると、赤に なる');
 /** 指までのきょりが、そのまま速さになる */
 function want(dt) {
   if (finger) {
@@ -132,9 +135,11 @@ function advance(dt) {
   const n = Math.floor(g.y / 62);
   if (n !== steps) { steps = n; sfx.step(n); }
   const b = g.bands.find((q) => q.y > g.y + 40 && q.y - g.y < 460);
-  if (b && !told[`b${b.y}`]) { told[`b${b.y}`] = true; say(lightOf(b, g.t).red ? '赤。線の手前で、ゆっくり止まる' : '信号の 線が みじかくなると、赤', 3); }
+  if (b && !told[`b${b.y}`]) { told[`b${b.y}`] = true; say(signalWord(b), 3); signal = b; }
   if (g.ice.length && !told.ice && g.ice.some((q) => q.y > g.y && q.y - g.y < 330)) { told.ice = true; say('こおった所は、すぐに 止まれない', 3); }
   if (g.warm > 0 && !told.warm) { told.warm = true; say('保冷剤が 切れた。すべりやすい', 3); }
+  // 出ているあいだに 色が 変わったら、言葉も 変える
+  if (signal) { const s = signalWord(signal); if ($('say').textContent !== s) $('say').textContent = $('live').textContent = s; }
   if (g.over) arrive();
 }
 function arrive() {
@@ -269,7 +274,17 @@ function draw() {
   const h = wide ? H : H - panel * e;
   const unit = Math.min(w / 30, h / 36);
   const o = phase === 'home' ? 0 : phase === 'lift' ? clamp((now - since - 0.35) / (calm ? 0.2 : 1.15)) : 1;
-  room(c, W, H, w / 2, h * (0.63 + 0.05 * e), unit, phase === 'done' || o >= 0.7 ? res.grade : -1, o, calm ? 0 : now);
+  // 着いたあとは、くずれて 前に出た かざりまで、板の上に 入れる（下の はしは、板の波形より 上）
+  let size = unit;
+  let base = h * (0.63 + 0.05 * e);
+  if (phase === 'done') {
+    const y = Math.max(HALF + 2, ...(g.smears.some((q) => q.c === 'y' && q.s > 0) ? [HALF + 6] : []));
+    const low = (y * 0.77 * 78) / (78 - y * 0.64) + 1.5; // 箱の まん中から いちばん下まで（unit の何倍か。open.js の P と同じ見かた）
+    const fit = Math.min(unit, (h - 16) / (low + 24));
+    size += (fit - unit) * e;
+    base += (Math.min(base, h - 16 - low * fit) - base) * e;
+  }
+  room(c, W, H, w / 2, base, size, phase === 'done' || o >= 0.7 ? res.grade : -1, o, calm ? 0 : now);
 }
 function frame(ms) {
   if (document.hidden || app.dataset.screen !== 'play') { asleep = true; return; }

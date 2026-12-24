@@ -164,6 +164,34 @@ export function look(face, put) {
   const o = { ...put, a, b, at, pts, out: pts.filter((p) => (p.x / a) ** 2 + (p.y / b) ** 2 > 1.12).length, score: score(face, put) };
   return { score: o.score, says: SAYINGS.filter((s) => s.when(o)).map((s) => s.id) };
 }
+/* ---- どこが ずれたか ---- */
+/** 指1本ぶんの はば（紙の上で）。 */
+export const FINGER = 16;
+/** いちばん はなれて置いた部品。指1本ぶんより近ければ null。text は、置いた紙が どちらへ ずれたか。 */
+export function worst(face, put) {
+  const at = FACES[face].at;
+  const all = PARTS.map((id) => ({ id, dx: put[id].x - at[id][0], dy: put[id].y - at[id][1] })).map((q) => ({ ...q, far: Math.hypot(q.dx, q.dy) }));
+  const w = all.reduce((a, b) => (b.far > a.far ? b : a));
+  if (w.far <= FINGER) return null;
+  // かたほうが もう一方の 半分もあれば、ななめ
+  const big = Math.max(Math.abs(w.dx), Math.abs(w.dy));
+  const side = Math.abs(w.dx) >= big / 2 ? (w.dx > 0 ? '右' : '左') : '';
+  const high = Math.abs(w.dy) >= big / 2 ? (w.dy > 0 ? '下' : '上') : '';
+  return { id: w.id, far: w.far, text: `${NAMES[w.id]}が、${side}${high}へ 指${Math.round(w.far / FINGER)}本ぶん` };
+}
+/** ひとことが 出ない顔の 言葉。点の はばで かわる。紙が すっかり かくれていたら、それを言う。 */
+export function plainLine(put, pts) {
+  // あとに置いた紙が、上に のる
+  for (let i = 0; i < PARTS.length; i++) {
+    const under = put[PARTS[i]];
+    const over = PARTS.slice(i + 1).find((id) => Math.hypot(put[id].x - under.x, put[id].y - under.y) < 18);
+    if (over) return `${NAMES[PARTS[i]]}は、${NAMES[over]}の下で かくれんぼ。`;
+  }
+  if (pts >= 80) return 'おしい顔、と言われます。';
+  if (pts >= 60) return 'ちょっと ねむそう、と言われます。';
+  if (pts >= 40) return '見れば見るほど、ふしぎな顔。';
+  return 'はじめまして、の顔です。';
+}
 /** はじめて聞くひとことを先に。同じなら、めずらしい順（遊んだ回数ではなく、聞いた数で）。 */
 export function order(ids, heard) {
   return [...ids].sort((p, q) => (heard[p] ?? 0) - (heard[q] ?? 0));

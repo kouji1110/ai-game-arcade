@@ -13,7 +13,7 @@
 }
 
 .dm-hall {
-  --room: min(100svh - var(--header-h), 1100px);
+  --room: min(100svh - var(--head-top), 1100px);
   position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 340px);
@@ -170,7 +170,7 @@
 
   .dm-pic {
     justify-self: center;
-    width: min(100vw, (100svh - var(--header-h) - 230px) * 4 / 3);
+    width: min(100vw, (100svh - var(--head-top) - 230px) * 4 / 3);
     margin-inline: -24px;
     border-radius: 0;
   }

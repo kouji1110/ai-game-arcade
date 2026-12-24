@@ -1,5 +1,5 @@
 /* 部屋の絵: 紫のふろしきの上の台紙と、目かくしの人。人は、すわっている所から 手をのばす。 */
-import { FACES, PARTS } from './logic.js';
+import { FACES, FINGER, PARTS } from './logic.js';
 import { BASE, INK, PAPER, cutOf, part } from './faces.js';
 
 export const CLOTH = '#5b2a86';
@@ -235,7 +235,38 @@ export function sample(c, face, now) {
     c.restore();
   }
 }
-export function paint(c, g, v, px, { ground, t, off = 0, talk = 0, wink = 1, laugh = 0, pop = null }) {
+/** お手本の場所を、できた顔の上に 点線で。置いた紙から、そこへ 線を引く。far は いちばん ずれた部品 */
+function answer(c, face, put, far, alpha) {
+  c.save();
+  c.globalAlpha = alpha;
+  for (const id of PARTS) {
+    const [x, y] = FACES[face].at[id];
+    const q = put[id];
+    const d = Math.hypot(q.x - x, q.y - y);
+    if (d <= FINGER) continue;
+    const [rx, ry] = cutOf(face, id);
+    // いちばん ずれた1つだけ、黄色で はっきり。ほかは うすく
+    const main = id === far;
+    const col = main ? '#ffd500' : '#ffffff';
+    c.globalAlpha = alpha * (main ? 1 : 0.75);
+    const stroke = () => {
+      line(c, main ? 9 : 5, INK);
+      line(c, main ? 4.5 : 2, col);
+    };
+    c.setLineDash([9, 10]);
+    c.beginPath();
+    c.ellipse(x, y, rx * 0.8, ry * 0.8, 0, 0, 7);
+    stroke();
+    c.beginPath();
+    c.moveTo(q.x, q.y);
+    c.lineTo(x, y);
+    stroke();
+    c.setLineDash([]);
+    ball(c, x, y, main ? 7 : 4, main ? 7 : 4, col, main ? 4 : 2);
+  }
+  c.restore();
+}
+export function paint(c, g, v, px, { ground, t, off = 0, talk = 0, wink = 1, laugh = 0, pop = null, show = 0, far = null }) {
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.drawImage(ground, 0, 0);
   c.setTransform(px * v.s, 0, 0, px * v.s, px * v.x, px * v.y);
@@ -246,6 +277,7 @@ export function paint(c, g, v, px, { ground, t, off = 0, talk = 0, wink = 1, lau
   for (const id of here) if (TURN[id] === 2) head(c, id, off, bob(id));
   sheet(c);
   const lean = () => here.includes('baa') && head(c, 'baa', off, bob('baa'));
+  let held = null;
   if (!g.over) {
     BASE[g.face](c);
     for (const id of PARTS) {
@@ -261,8 +293,11 @@ export function paint(c, g, v, px, { ground, t, off = 0, talk = 0, wink = 1, lau
     lean();
     const id = PARTS[g.i];
     const grip = arm(c, g.whoId, g.x, g.y, g.face, id);
-    piece(c, g.face, id, g.x, g.y, g.lean, 9);
-    thumb(c, g.whoId, grip);
+    // 持っている紙は、頭に かくれないよう、あとで描く
+    held = () => {
+      piece(c, g.face, id, g.x, g.y, g.lean, 9);
+      thumb(c, g.whoId, grip);
+    };
   } else {
     faceWith(c, g.face, g.put, talk, wink);
     lean();
@@ -275,4 +310,6 @@ export function paint(c, g, v, px, { ground, t, off = 0, talk = 0, wink = 1, lau
     head(c, id, off, bob(id));
     c.restore();
   }
+  held?.();
+  if (show > 0) answer(c, g.face, g.put, far, show);
 }

@@ -98,7 +98,7 @@ export function street(c, g, v, t) {
   const seen = (o) => o.y > low && o.y < top;
   c.lineCap = 'round';
   for (const o of g.things) if (seen(o)) thing(c, o, Y(o.y));
-  for (const o of [...g.people].filter(seen).sort((a, b) => b.y - a.y)) o.k === 'dog' ? dog(c, o, Y(o.y), t) : person(c, o, Y(o.y), t);
+  for (const o of [...g.people].filter(seen).sort((a, b) => b.y - a.y)) o.k === 'dog' ? dog(c, o, Y(o.y), t) : o.k === 'sway' ? drunk(c, o, Y, g.t) : person(c, o, Y(o.y), t);
   for (let i = Math.floor(low / 190) - 1; i < top / 190 + 1; i++) for (const s of [-1, 1]) {
     const y = i * 190 + 95;
     if (!g.bands.some((b) => y > b.y - 95 && y < b.y + b.h + 95)) house(c, kind, s, i, half, Y(y));
@@ -201,10 +201,64 @@ function person(c, o, y, t) {
   oval(c, 0, 0, 23, 13, coat); oval(c, -18, 2 - st * 6, 7, 9, coat); oval(c, 18, 2 + st * 6, 7, 9, coat);
   box(c, -11, -11, 22, 15, 7, kid ? GOLD : o.coat % 2 ? '#f0d9c0' : '#a3283a');
   oval(c, 0, -2, 11, 12, HAIR[o.coat % 4]);
-  if (o.k === 'sway') { c.strokeStyle = '#e2333f'; c.lineWidth = 4; c.beginPath(); c.arc(0, -2, 10, 0, TAU); c.stroke(); oval(c, 10, 6, 3, 6, '#e2333f', -0.6); oval(c, -5, -13, 3, 2, '#ff9d8a'); oval(c, 5, -13, 3, 2, '#ff9d8a'); }
-  else if (o.coat % 3 === 0 || kid) { oval(c, 0, -1, 12, 12, kid ? '#e2333f' : '#f0e2cf'); oval(c, 0, 0, 5, 5, kid ? '#fff3df' : '#c9b8a5'); }
+  if (o.coat % 3 === 0 || kid) { oval(c, 0, -1, 12, 12, kid ? '#e2333f' : '#f0e2cf'); oval(c, 0, 0, 5, 5, kid ? '#fff3df' : '#c9b8a5'); }
   else { c.strokeStyle = '#ffffff22'; c.lineWidth = 3; c.beginPath(); c.arc(-2, -4, 6, 3.4, 5); c.stroke(); }
   c.restore();
+}
+/**
+ * よっぱらい。頭に まいた ネクタイ、手に ぶらさげた すしの 折りづめ、うしろに 千鳥足の 足あと。
+ * 体は、これから 行くほうへ 先に かたむく（動きは logic.js と同じ式を、すこし先の時刻で読むだけ）。
+ */
+function drunk(c, o, Y, t) {
+  const at = (s) => o.mid + Math.sin(s * o.w + o.ph) * o.wide; // 足が 向かう先
+  // 足あと。歩いてきたほう（上）に、のこる
+  const beat = 0.3;
+  for (let i = Math.floor(t / beat) - 1, n = 0; n < 8; i--, n++) {
+    const ago = t - i * beat;
+    const side = i % 2 ? 1 : -1;
+    c.globalAlpha = 0.75 * (1 - n / 9);
+    oval(c, at(i * beat - 0.25) + side * 9, Y(o.y - o.vy * ago) + 6, 5, 8.5, CREAM, Math.cos((i * beat - 0.25) * o.w + o.ph) * -0.6 + side * 0.25);
+  }
+  c.globalAlpha = 1;
+  const lean = Math.max(-1, Math.min(1, (at(t + 0.55) - o.x) / 38));
+  const step = Math.sin(t * 6.5 + o.ph);
+  c.save(); c.translate(o.x, Y(o.y));
+  oval(c, 5 + lean * 8, 9, 27, 21, '#2a0b1866');
+  // 足は こうさ する。体より おくれる
+  box(c, -13 + step * 7, -2 + step * 9, 10, 17, 4, '#22101a'); box(c, 3 + step * 7, -2 - step * 9, 10, 17, 4, '#22101a');
+  // 上半身は、大きく かたむく
+  c.translate(lean * 15, Math.abs(lean) * 2);
+  c.rotate(lean * 0.5);
+  const suit = '#8794a8';
+  oval(c, -23, 1 - lean * 7, 8, 11, suit, 0.5); oval(c, 23, 1 + lean * 7, 8, 11, suit, -0.5);
+  oval(c, 0, 0, 25, 14, suit);
+  c.fillStyle = '#fff'; c.beginPath(); c.moveTo(-10, 4); c.lineTo(10, 4); c.lineTo(0, 15); c.fill();
+  // まっかな顔が、下から のぞく
+  oval(c, 0, 5, 12.5, 11, '#f7b49a');
+  oval(c, -7, 10, 4, 3, '#ef4f55'); oval(c, 7, 10, 4, 3, '#ef4f55'); oval(c, 0, 13.5, 3.6, 3.2, '#d8303c');
+  oval(c, 0, -2, 13, 11.5, HAIR[o.coat % 4]);
+  // 頭の ネクタイ。はちまきに して、太い先と 細い先を たらす
+  const flap = Math.sin(t * 9 + o.ph) * 0.16;
+  c.strokeStyle = '#3f86e0'; c.lineWidth = 6; c.lineCap = 'butt';
+  c.beginPath(); c.moveTo(-13, 0); c.quadraticCurveTo(0, 5, 13, 0); c.stroke();
+  const k = lean > 0 ? -1 : 1; // かたむいたのと 反対へ なびく
+  for (const [a, len, wide] of [[0.15, 30, 6.5], [-0.55, 22, 3.5]]) {
+    c.save(); c.translate(k * 12, 0); c.scale(k, 1); c.rotate(a + flap);
+    c.fillStyle = '#3f86e0'; c.beginPath(); c.moveTo(0, -2.5); c.lineTo(len - 6, -wide); c.lineTo(len + 3, 0); c.lineTo(len - 6, wide); c.lineTo(0, 2.5); c.fill();
+    c.strokeStyle = CREAM; c.lineWidth = 2; for (let x = 9; x < len - 4; x += 7) { c.beginPath(); c.moveTo(x, -wide * 0.65); c.lineTo(x + 3, wide * 0.65); c.stroke(); }
+    c.restore();
+  }
+  oval(c, k * 12, 0, 4, 4, '#2f6fc4');
+  c.restore();
+  // すしの 折りづめ。手から ひもで ぶらさがり、体と 反対へ ふれる
+  const hand = { x: o.x + lean * 15 - k * 25, y: Y(o.y) + 5 };
+  const bx = hand.x - k * 8 - lean * 8 + Math.sin(t * 5 + o.ph) * 4;
+  const by = hand.y + 22;
+  c.strokeStyle = CREAM; c.lineWidth = 1.8; c.beginPath(); c.moveTo(bx - 9, by - 7); c.lineTo(hand.x, hand.y); c.lineTo(bx + 9, by - 7); c.stroke();
+  oval(c, hand.x, hand.y, 4.5, 4.5, '#f7b49a');
+  box(c, bx - 14, by - 7, 28, 17, 2, '#6b4222'); box(c, bx - 14, by - 10, 28, 17, 2, '#d9a466');
+  c.strokeStyle = '#4a2c16'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(bx - 14, by - 6); c.lineTo(bx + 14, by + 3); c.moveTo(bx + 14, by - 6); c.lineTo(bx - 14, by + 3); c.stroke();
+  oval(c, bx, by - 1.5, 5, 5, '#2f7d55');
 }
 function dog(c, o, y, t) {
   const oy = y + (o.y - o.of.y);

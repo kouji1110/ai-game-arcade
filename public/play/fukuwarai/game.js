@@ -1,4 +1,5 @@
-import { NAMES, PARTS, PEOPLE, ROUNDS, SAYINGS, begin as start, look, order, say, tick } from './logic.js';
+import { NAMES, PARTS, PEOPLE, ROUNDS, SAYINGS, begin as start, look, order, plainLine, say, tick, worst } from './logic.js';
+import { cutOf } from './faces.js';
 import { cloth, faceWith, frameOf, headOf, paint, sample, sheet } from './draw.js';
 import { hush, sfx, sound } from './sound.js';
 
@@ -188,22 +189,36 @@ function frame(ms) {
   }
   if (pop) pop.t += dt;
   if (reply.text && (reply.t -= dt) <= 0) speak('');
-  if (reply.text && !g.over) {
-    const [hx, hy] = headOf(g.whoId);
-    const box = $('reply');
-    const half = box.offsetWidth / 2 + 6;
-    const low = hy > 100;
-    box.style.left = `${Math.max(half, Math.min(v.w - half, v.x + (hx + (low ? 0 : 92)) * v.s))}px`;
-    box.style.top = `${v.y + (low ? hy - 72 : hy + (hy < -100 ? 22 : -66)) * v.s}px`;
-  }
+  if (reply.text && !g.over) bubble();
+  // わらいが おさまってから、お手本の場所を 重ねる
+  const show = g.over ? Math.max(0, Math.min(1, (after - 2.4) * 2)) : 0;
+  if (show) $('endOff').classList.add('on');
   const off = g.over && after > 0.55 ? 1 : 0;
   const funny = result && result.says.some((s) => s !== 'futsuu');
   const laugh = off && funny ? Math.max(0, 1 - (after - 0.55) / 2.6) : 0;
   const talking = after > 0.9 && after < 2.9;
   const talk = talking ? Math.max(0, Math.sin(after * 15)) * 0.8 + 0.1 : 0;
   const blink = off && after % 3.1 > 2.95 ? 0.05 : 1;
-  paint(c, g, v, px, { ground, t, off, laugh, talk, wink: blink, pop });
+  paint(c, g, v, px, { ground, t, off, laugh, talk, wink: blink, pop, show, far: result?.far?.id });
   if (laugh) ha();
+}
+/** せりふは、頭のそば。持っている紙に かさなるなら、よける */
+function bubble() {
+  const [hx, hy] = headOf(g.whoId);
+  const box = $('reply');
+  const half = box.offsetWidth / 2 + 6;
+  const tall = box.offsetHeight / 2;
+  const low = hy > 100;
+  const spots = low
+    ? [[0, -72], [-112, -20], [112, -20], [-112, -120], [112, -120]]
+    : [[92, hy < -100 ? 22 : -66], [-92, hy < -100 ? 22 : -66], [112, 60], [-112, 60]];
+  const [rx, ry] = cutOf(g.face, PARTS[g.i]);
+  const px0 = v.x + g.x * v.s;
+  const py0 = v.y + g.y * v.s;
+  const at = spots.map(([dx, dy]) => [Math.max(half, Math.min(v.w - half, v.x + (hx + dx) * v.s)), v.y + (hy + dy) * v.s]);
+  const [x, y] = at.find(([x, y]) => Math.abs(x - px0) > half + rx * v.s || Math.abs(y - py0) > tall + ry * v.s + 6) ?? at[0];
+  box.style.left = `${x}px`;
+  box.style.top = `${y}px`;
 }
 /** わらい声の字が、頭の上から とぶ */
 function ha() {
@@ -240,7 +255,7 @@ function word(k, text, x, y, size, col, align = 'center') {
 /* ---- おわり ---- */
 function judge() {
   const r = look(g.face, g.put);
-  result = { ...r, says: order(r.says, save.heard) };
+  result = { ...r, says: order(r.says, save.heard), far: worst(g.face, g.put) };
   result.fresh = result.says.filter((s) => !save.heard[s]);
   const funny = result.says.filter((s) => s !== 'futsuu').length;
   setTimeout(() => (funny ? sfx.laugh([...new Set(g.turns)], Math.min(5, funny)) : sfx.quiet()), 550);
@@ -249,11 +264,16 @@ function finish() {
   shown = true;
   FirstHand.hide();
   $('reply').textContent = '';
+  const newcomer = i === 0 && known() === 0;
   for (const s of result.says) save.heard[s] = num(save.heard[s]) + 1;
   save.best[i] = Math.max(save.best[i] ?? 0, result.score);
   keep();
   const [first, ...rest] = result.says;
-  $('endLine').textContent = first ? `「${lineOf(first)}」` : '「おしい顔、と言われます。」';
+  const text = first ? lineOf(first) : plainLine(g.put, result.score);
+  $('endLine').textContent = `「${text}」`;
+  $('endOff').textContent = result.far?.text ?? '';
+  $('endOff').classList.remove('on');
+  $('endBook').textContent = !newcomer ? '' : first ? 'へんな顔の ひとことは、ひとこと帳に たまる。' : 'へんな顔には、ひとことが出る。';
   $('endMore').textContent = rest.slice(0, 2).map((s) => `「${lineOf(s)}」`).join('\n');
   $('pts').textContent = `${result.score}点`;
   $('cnt').textContent = `${known()}／${SAYINGS.length}`;
@@ -265,8 +285,8 @@ function finish() {
   $('pad').hidden = true;
   $('end').hidden = false;
   fit();
-  $('live').textContent = `できあがり。${$('endLine').textContent} お手本に ${result.score}点。`;
-  const image = photo(first);
+  $('live').textContent = `できあがり。${$('endLine').textContent} お手本に ${result.score}点。${result.far ? `${result.far.text}。` : ''}`;
+  const image = photo(text);
   try {
     parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `そこじゃない福笑い\n${$('endLine').textContent}\n${ROUNDS[i].name}${ROUNDS[i].who.length > 1 ? '' : 'と'}・そっくり ${result.score}点`, ...(image ? { image } : {}) }, location.origin);
   } catch {
@@ -274,7 +294,7 @@ function finish() {
   }
 }
 /** 送る絵: できた顔と、そのひとこと。 */
-function photo(first) {
+function photo(text) {
   try {
     const q = Object.assign(document.createElement('canvas'), { width: 1280, height: 800 });
     const k = q.getContext('2d');
@@ -286,7 +306,6 @@ function photo(first) {
     sheet(k);
     faceWith(k, g.face, g.put, 0.7);
     k.restore();
-    const text = first ? lineOf(first) : 'おしい顔、と言われます。';
     // 読点で折る
     const lines = text.split(/(?<=、)/);
     lines.forEach((s, n) => word(k, s, 720, 330 + (n - (lines.length - 1) / 2) * 92, Math.min(70, 520 / s.length), '#ffffff', 'left'));

@@ -216,6 +216,28 @@ button {
 #endMore:empty {
   display: none;
 }
+/* 点線と いっしょに 出る。場所は はじめから あけておく */
+#endOff {
+  margin: 8px 0 0;
+  font: 700 17px/1.35 'Fuku', serif;
+  color: var(--yellow);
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+#endOff.on {
+  opacity: 1;
+}
+#endBook {
+  margin: -6px 0 12px;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 700;
+  color: #dcc8ef;
+}
+#endOff:empty,
+#endBook:empty {
+  display: none;
+}
 #score {
   margin: 10px 0 12px;
   display: flex;
@@ -405,6 +427,9 @@ button:focus-visible {
     gap: 12px;
     margin: 22px 0;
   }
+  #endBook {
+    margin: -10px 0 18px;
+  }
   #score p {
     justify-content: center;
   }
@@ -426,4 +451,19 @@ button:focus-visible {
 /* ポスターの梅の もようが、画面のはしまで つづく */
 #app #title.poster {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='66' height='58' viewBox='0 0 92 80'%3E%3Cg fill='%236b3a97'%3E%3Cg id='u'%3E%3Ccircle cx='20' cy='11' r='7.5'/%3E%3Ccircle cx='29' cy='17.5' r='7.5'/%3E%3Ccircle cx='25.5' cy='28' r='7.5'/%3E%3Ccircle cx='14.5' cy='28' r='7.5'/%3E%3Ccircle cx='11' cy='17.5' r='7.5'/%3E%3C/g%3E%3Cuse xlink:href='%23u' x='46' y='40'/%3E%3C/g%3E%3C/svg%3E");
+}
+/* 低いスマホでは、下の札を つめて、顔を 大きく残す */
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  #end {
+    padding-top: 10px;
+  }
+  #endOff {
+    margin-top: 4px;
+  }
+  #score {
+    margin: 6px 0 8px;
+  }
+  #endMore {
+    line-height: 1.35;
+  }
 }

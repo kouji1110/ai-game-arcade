@@ -47,6 +47,27 @@ describe('影ふみ', () => {
     expect(rate('careful')).toBeGreaterThan(0.7);
     expect(rate('wild')).toBeLessThan(0.3);
   }, 90_000);
+  it('you slide round a thing you run straight into', () => {
+    const g: any = begin(0, { seed: 1 });
+    const pipes = g.day.things[0];
+    Object.assign(you(g), { x: pipes.x + pipes.w * 0.6, y: pipes.y - 0.5 });
+    for (let k = 0; k < 90; k++) tick(g, 1 / 30, { x: 0, y: 1 });
+    expect(you(g).y).toBeGreaterThan(pipes.y + pipes.d);
+  });
+  it('there is no place behind a thing where one can simply stand: who is it walks round', () => {
+    // Before `around` the pipes of the first day held whoever was it on the other side for the whole day.
+    const day: any = DAYS[0];
+    let safe = 0;
+    let all = 0;
+    for (const b of day.things.filter((t: any) => !t.z0)) for (const [x, y] of [[b.x - 0.5, b.y], [b.x + 0.5, b.y + b.d + 0.5], [b.x + b.w, b.y + b.d + 0.9], [b.x + b.w + 0.6, b.y + 0.4]]) for (const seed of [1, 2]) {
+      const g: any = begin(0, { seed });
+      Object.assign(you(g), { x, y });
+      while (!g.over) tick(g, 1 / 20);
+      all += 1;
+      safe += passed(g) ? 1 : 0;
+    }
+    expect(safe / all).toBeLessThan(0.1);
+  }, 60_000);
   it('ends at sunset, and the times of being it add up', () => {
     const g = begin(3, { seed: 5 });
     while (!g.over) tick(g, 1 / 30);

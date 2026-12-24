@@ -268,6 +268,10 @@ button {
 .btn:active {
   transform: scale(0.97);
 }
+.btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
 button:focus-visible {
   outline: 3px solid var(--sun);
   outline-offset: 2px;

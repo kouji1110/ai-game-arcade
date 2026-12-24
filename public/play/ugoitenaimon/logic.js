@@ -8,6 +8,7 @@
 export const PHRASE = [...'だるまさんがころんだ'];
 export const LOOK = 3.2; // ふりむいて見ていられる時間
 export const TURN = 0.24; // 「だ」から、目に入るまで
+export const TIP = 0.35; // 片足の子が、足を出す前に ぐらっと している秒
 export const TOUCH = 1; // ここまで来たら、せなかにタッチ
 export const CREEP = 0.05; // これより速ければ「うごいている」
 export const FASTEST = 0.15; // どんなに早口でも、1文字にかかる時間
@@ -95,6 +96,9 @@ export function open(ev) {
       moved: false,
       swayAt: 0, // 見られてから、ゆれている秒
       tipAt: 0, // 片足で止まってしまい、たえきれなくなる時刻
+      stopAt: 0, // 何文字めで、止まったか
+      belief: null, // 「だ」の直前に、あと何秒あると思っていたか
+      stirred: '', // この回、何がうごいたか（body / tip / balloon）
       freshAt: -9,
       hops: 0,
     })),
@@ -124,6 +128,9 @@ const careOf = (g, k) => k.margin + k.scare + (k.count ? g.spread * 1.5 : 0);
 /** 1文字言う。10文字めで、ふりむく。 */
 export function say(g) {
   if (g.phase !== 'wall' || g.over || (g.said && g.since < FASTEST - 0.001)) return false;
+  if (g.said === 0) for (const k of g.kids) Object.assign(k, { stopAt: 0, belief: null, stirred: '' });
+  // 「だ」が来る直前に、その子が考えていたこと（おわったあと、thought() が言う）
+  if (g.said === N - 1) for (const k of left(g)) k.belief = { left: guess(g, k), going: k.v > CREEP && runs(g, k) };
   if (g.said) g.beats.push(g.since);
   else g.began = g.pt;
   g.said++;
@@ -136,6 +143,7 @@ export function say(g) {
   return true;
 }
 
+const runs = (g, k) => guess(g, k) > careOf(g, k) + k.stop * (k.v / k.top) + 0.08;
 const slow = (k, dt) => Math.max(0, k.v - (k.top / k.stop) * dt);
 export function tick(g, dt) {
   if (g.over) return;
@@ -146,12 +154,16 @@ export function tick(g, dt) {
     for (const k of left(g)) {
       if (k.kame) {
         if (g.said) k.d -= k.top * dt;
-      } else if (g.said && g.pt - g.began > k.react + 0.2 && guess(g, k) > careOf(g, k) + k.stop * (k.v / k.top) + 0.08) {
+      } else if (g.said && g.pt - g.began > k.react + 0.2 && runs(g, k)) {
         k.v = Math.min(k.top, k.v + k.top * 4.5 * dt);
         k.freshAt = -9;
+        k.stopAt = 0;
       } else if (k.v) {
         k.v = slow(k, dt);
-        if (!k.v) k.freshAt = g.t;
+        if (!k.v) {
+          k.freshAt = g.t;
+          k.stopAt = g.said;
+        }
       }
       walk(k, dt);
       if (k.d <= TOUCH) {
@@ -172,6 +184,11 @@ export function tick(g, dt) {
       k.d = Math.max(TOUCH + 0.05, k.d);
       if (g.phase === 'look') {
         if (k.v > CREEP) k.moved = true;
+        // ぐらっと かたむきはじめたら、もう うごいている
+        if (k.tipAt && g.pt >= k.tipAt - TIP) {
+          k.moved = true;
+          k.stirred = 'tip';
+        }
         if (k.tipAt && g.pt >= k.tipAt) {
           // 片足でこらえていたのが、とんとん、と出る
           k.tipAt = 0;
@@ -200,9 +217,11 @@ function walk(k, dt) {
 function seen(g, k) {
   k.moved = k.v > CREEP;
   k.swayAt = k.moved ? 0.35 + (k.v / k.top) * 0.5 : 0;
+  k.stirred = k.moved ? 'body' : '';
   const late = g.t - k.freshAt < 0.3;
   if (k.sway && (k.moved || late)) {
     // からだは止まっていても、風船は止まらない
+    k.stirred ||= 'balloon';
     k.moved = true;
     k.swayAt = k.sway;
   }
@@ -254,5 +273,21 @@ export function face(g) {
     k.moved = false;
     k.swayAt = k.tipAt = k.hops = 0;
   }
+}
+/**
+ * ふりむいたあとに返す1行。その回に、子どもが本当に考えていたこと・していたことだけを言う。
+ * うごいたのに指されなかった子 → つかまった子 → だれもうごかなければ、いちばん早く止まった子。
+ */
+export function thought(g) {
+  const all = g.kids.filter((k) => !k.kame);
+  const k = all.find((q) => !q.out && q.stirred) ?? all.find((q) => g.log.at(-1)?.caught.includes(q.id));
+  if (k) {
+    if (k.stirred === 'tip') return `${k.name}は、片足で 止まって、ぐらっと した`;
+    if (k.stirred === 'balloon') return `${k.name}は 止まった。でも、風船は ゆれていた`;
+    if (k.belief?.going) return `${k.name}「まだ ${k.belief.left.toFixed(1)}秒 ある」と 思って、走ってた`;
+    return `${k.name}は、止まりかけて、まにあわなかった`;
+  }
+  const early = all.filter((q) => !q.out && q.stopAt).sort((a, b) => a.stopAt - b.stopAt)[0];
+  return early ? `${early.name}は「${PHRASE[early.stopAt - 1]}」で、もう 止まってた` : '';
 }
 export const won = (g) => g.over !== 'touch' && caughtOf(g).length >= g.ev.goal;

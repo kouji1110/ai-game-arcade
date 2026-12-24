@@ -116,8 +116,8 @@ function fit() {
   const wide = W / H > 1.15;
   const low = H < 700;
   const bar = low ? 46 : 54;
-  const info = low ? 54 : 66;
-  const cross = wide ? Math.min(H - bar - 6, W * 0.56) : Math.min(W * 1.03, H - bar - info - (low ? 176 : 204), 720);
+  const info = low ? 76 : 90;
+  const cross = wide ? Math.min(H - bar - 6, W * 0.56) : Math.min(W - 24, H - bar - info - (low ? 176 : 204), 720);
   const tile = wide ? Math.min((W - cross - 74) / 3, (H - bar - info - 40) / 2, 150) : Math.min((Math.min(W, 640) - 52) / 3, (H - bar - info - cross - 30) / 2, 160);
   crossSize = cross;
   const st = document.documentElement.style;
@@ -567,6 +567,12 @@ function endLesson() {
   lsSet(SLUG + ':rules', '1');
   lesson.go(true);
 }
+/** 決める前に見せる、はずしたときのこと（pickTile のとおり: 2字めくれる。四つ見えていたら0点）。 */
+function missNote(open) {
+  if (open >= 4) return 'はずすと、この問題は0点';
+  const more = Math.min(2, 4 - open);
+  return 'はずすと' + more + '字めくれて、' + WORTH[open + more] + '点';
+}
 function renderInfo() {
   const el = $('info');
   el.innerHTML = '';
@@ -585,16 +591,18 @@ function renderInfo() {
     const now = WORTH[cur.open.length];
     if (cur.open.length < 4) {
       const b = document.createElement('button');
-      b.className = 'chip';
+      b.className = 'chip more';
       b.type = 'button';
-      b.innerHTML = 'もう1字<small>' + WORTH[cur.open.length + 1] + '点になる</small>';
+      b.innerHTML = 'もう1字めくる<small>' + WORTH[cur.open.length + 1] + '点になる</small>';
       b.setAttribute('aria-label', 'もう1字めくる。当てたときの点は' + WORTH[cur.open.length + 1] + '点になる');
       b.addEventListener('click', openOne);
       el.appendChild(b);
     }
-    txt.innerHTML = (cur.why ? '<span class="why">' + cur.why + '</span>' : '') + '<b class="big">いま当てると<i>' + now + '</i>点</b>';
+    txt.innerHTML = '<b class="big">いま当てると<i>' + now + '</i>点</b><span class="miss">' + missNote(cur.open.length) + '</span>';
   }
   el.appendChild(txt);
+  // はずしたわけは、上に1行で
+  if (mode !== 'lesson' && cur.why) el.insertAdjacentHTML('afterbegin', '<span class="why">' + cur.why + '</span>');
   $('tm').textContent = mode === 'daily' ? session.rows.reduce((a, r) => a + r.pts, 0) + '点' : mode === 'practice' && practice.streak > 1 ? practice.streak + '問つづき' : '';
 }
 function renderFocus() {

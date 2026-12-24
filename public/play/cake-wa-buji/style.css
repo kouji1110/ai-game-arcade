@@ -416,6 +416,34 @@ button:focus-visible {
     margin-top: 16px;
   }
 }
+/* 低い画面では、板を つめて、ケーキの 場所を のこす */
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) {
+  #end {
+    padding-top: 10px;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  #end h2 {
+    font-size: 24px;
+  }
+  #endScore b {
+    font-size: 26px;
+  }
+  #endLine {
+    margin-top: 2px;
+    font-size: 15px;
+  }
+  #why {
+    margin-top: 6px;
+    gap: 2px;
+    font-size: 13px;
+  }
+  .row {
+    margin-top: 8px;
+  }
+  .btn {
+    min-height: 46px;
+  }
+}
 @keyframes slide {
   from {
     transform: translateX(60%);

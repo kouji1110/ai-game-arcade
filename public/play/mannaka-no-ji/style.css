@@ -64,8 +64,8 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .cell { position: absolute; width: 36%; height: 36%; display: grid; place-items: center; font-family: var(--ji), var(--min); font-weight: 800; font-size: calc(var(--x) * 0.352); line-height: 1; transition: opacity 0.2s; }
 .cell.top { left: 32%; top: -1%; }
 .cell.bottom { left: 32%; bottom: -1%; }
-.cell.left { left: -1%; top: 32%; }
-.cell.right { right: -1%; top: 32%; }
+.cell.left { left: 0; top: 32%; }
+.cell.right { right: 0; top: 32%; }
 .cell.pop { animation: rise 0.3s ease-out both; }
 .hole { position: absolute; left: 35.4%; top: 35.4%; width: 29.2%; height: 29.2%; background: var(--yel); box-shadow: 0 0 0 2.5px var(--deep), inset calc(var(--x) * 0.026) calc(var(--x) * 0.03) 0 var(--yel-2), inset calc(var(--x) * 0.034) calc(var(--x) * 0.04) calc(var(--x) * 0.03) rgba(90, 50, 0, 0.3); }
 .hole span { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--ji), var(--min); font-weight: 800; font-size: calc(var(--x) * 0.25); line-height: 1; background: var(--yel); }
@@ -95,11 +95,15 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 #info { flex: none; width: 100%; max-width: 640px; min-height: 62px; padding: 0 16px; display: flex; align-items: center; justify-content: center; gap: 14px; text-align: center; font-size: 16px; font-weight: 700; line-height: 1.35; }
 #info b { font-family: var(--moji); font-size: 21px; font-weight: 800; }
 #info .chip { order: 1; min-height: 44px; padding: 0 18px; background: var(--deep); font-family: var(--moji); font-size: 17px; font-weight: 800; }
-
+/* 黄色い札（答え）とは別の、もう1つの手。墨の紙 */
 #info .chip small { display: block; font-family: var(--goth); font-size: 13px; line-height: 1.1; }
 #info .chip { line-height: 1.15; padding: 5px 18px; }
+#info .chip.more { min-height: 52px; padding: 5px 12px; white-space: nowrap; background: var(--ink); color: #fff; box-shadow: 3px 4px 0 var(--deep); }
 #info i { font-style: normal; font-size: 1.5em; margin: 0 2px; }
+#info { flex-wrap: wrap; align-content: center; row-gap: 3px; }
+#info > .why { flex: 0 0 100%; }
 #info .why { display: block; font-size: 15px; }
+#info .miss { display: block; margin-top: 3px; font-size: 14px; white-space: nowrap; }
 #info .big { display: block; line-height: 1.15; }
 
 /* 候補: 穴と同じ形に切りぬいた紙 */
