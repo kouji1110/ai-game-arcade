@@ -40,7 +40,13 @@ http
         await p.mouse.down();
         const hold = +(g('hold') || 200);
         const mv = async () => {
-          await p.mouse.move(+g('x1'), +g('y1'), { steps: 4 });
+          // dur: a finger that takes so many milliseconds for the way (without it the finger is there at once).
+          const n = Math.round(+(g('dur') || 0) / 25);
+          for (let i = 1; i <= n; i++) {
+            await p.mouse.move(+g('x0') + ((+g('x1') - +g('x0')) * i) / n, +g('y0') + ((+g('y1') - +g('y0')) * i) / n);
+            frozen ? await p.clock.runFor(25) : await p.waitForTimeout(25);
+          }
+          if (!n) await p.mouse.move(+g('x1'), +g('y1'), { steps: 4 });
           frozen ? await p.clock.runFor(hold) : await p.waitForTimeout(hold);
         };
         await mv();

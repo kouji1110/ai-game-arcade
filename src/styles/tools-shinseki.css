@@ -1,0 +1,515 @@
+/* ---------- あの人、だれだっけ？: a tatami room from above, cushions tied with 水引 ---------- */
+.sk {
+  --tatami: #d8cf9d;
+  --weave: #cfc591;
+  --heri: #44604a;
+  --paper: #fffaf0;
+  --paper-ink: #221f1a;
+  --paper-soft: #6a6154;
+  --cord: #c4332a;
+  --man: #3c5784;
+  --woman: #9d4640;
+  --someone: #56663c;
+  margin-inline: calc(50% - 50vw);
+  background-color: var(--tatami);
+  /* Mats two to one, the weave along them, a cloth band on the long sides. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cg stroke='%23c6bb83' stroke-width='1'%3E%3Cpath d='M0 8h480M0 16h480M0 24h480M0 32h480M0 40h480M0 48h480M0 56h480M0 64h480M0 72h480M0 80h480M0 88h480M0 96h480M0 104h480M0 112h480M0 120h480M0 128h480M0 136h480M0 144h480M0 152h480M0 160h480M0 168h480M0 176h480M0 184h480M0 192h480M0 200h480M0 208h480M0 216h480M0 224h480M0 232h480M0 248h480M0 256h480M0 264h480M0 272h480M0 280h480M0 288h480M0 296h480M0 304h480M0 312h480M0 320h480M0 328h480M0 336h480M0 344h480M0 352h480M0 360h480M0 368h480M0 376h480M0 384h480M0 392h480M0 400h480M0 408h480M0 416h480M0 424h480M0 432h480M0 440h480M0 448h480M0 456h480M0 464h480M0 472h480'/%3E%3C/g%3E%3Cpath d='M0 0h480v7H0zM0 240h480v7H0z' fill='%2344604a'/%3E%3Cpath d='M120 7v233M360 247v233' stroke='%23a79c68' stroke-width='2'/%3E%3C/svg%3E");
+  color: var(--paper-ink);
+}
+.sk:not([data-ready]) .sk-first {
+  visibility: hidden;
+}
+.sk [hidden] {
+  display: none !important;
+}
+.sk p,
+.sk dl,
+.sk dd {
+  margin: 0;
+}
+
+.sk-first {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: calc(100svh - var(--head-top));
+  min-height: 500px;
+  padding: 10px max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left));
+}
+
+.sk-answer {
+  width: min(100%, 560px);
+  margin-inline: auto;
+  padding: 8px 14px 10px;
+  border-radius: var(--r-lg);
+  background: var(--paper);
+  text-align: center;
+}
+.sk-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  color: var(--paper-soft);
+}
+.sk-way,
+.sk-formal,
+.sk-back,
+.sk-note {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.sk-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  column-gap: 10px;
+  line-height: 1.25;
+}
+.sk-name {
+  padding: 0 0.35em;
+  border-radius: var(--r-sm);
+  background: var(--hi);
+  color: var(--on-hi);
+  font-family: var(--display);
+  font-size: var(--fs-3xl);
+  font-weight: 800;
+  text-wrap: balance;
+}
+.sk-name.sk-long {
+  font-size: var(--fs-xl);
+}
+.sk-yomi {
+  color: var(--paper-soft);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.sk-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.sk-facts span {
+  padding: 1px 10px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--paper-ink) 9%, transparent);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+.sk-back b {
+  margin-left: 0.3em;
+  font-family: var(--display);
+  font-size: var(--fs-base);
+  font-weight: 800;
+}
+.sk-note {
+  color: var(--paper-soft);
+}
+.sk-quick {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.sk button {
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--r-pill);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+.sk button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+.sk .sk-quick button {
+  padding: 0 14px;
+  background: var(--paper-ink);
+  color: var(--paper);
+}
+
+/* The tree takes what room the words and the buttons leave. */
+.sk-tree {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 170px;
+}
+.sk-tree svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.sk-world {
+  transform-origin: 0 0;
+}
+.sk-seat text {
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 800;
+  fill: #fff;
+}
+.sk-zabu {
+  fill: var(--someone);
+}
+.sk-seat[data-who='m'] .sk-zabu {
+  fill: var(--man);
+}
+.sk-seat[data-who='f'] .sk-zabu {
+  fill: var(--woman);
+}
+.sk-stitch {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.4;
+  stroke-dasharray: 5 4;
+  opacity: 0.45;
+}
+.sk-tassel {
+  fill: none;
+  stroke: var(--paper-ink);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.sk-seat[data-kind='me'] .sk-zabu {
+  fill: #221f1a;
+}
+.sk-seat[data-kind='ghost'] .sk-zabu {
+  fill: #ece5c2;
+  stroke: #6a6154;
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+.sk-seat[data-kind='ghost'] :is(.sk-stitch, .sk-tassel) {
+  display: none;
+}
+.sk-seat[data-kind='ghost'] text {
+  fill: #4d463a;
+}
+.sk-seat[data-here] .sk-zabu {
+  fill: var(--hi);
+  stroke: #221f1a;
+  stroke-width: 3;
+}
+.sk-seat[data-here] text {
+  fill: var(--on-hi);
+}
+.sk-seat[data-here] .sk-stitch {
+  stroke: #221f1a;
+}
+.sk-seat[data-step] {
+  cursor: pointer;
+}
+.sk-seat:focus-visible {
+  outline: none;
+}
+.sk-seat:focus-visible .sk-zabu {
+  stroke: #fff;
+  stroke-width: 5;
+}
+.sk-cord path {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.sk-red {
+  stroke: var(--cord);
+  stroke-width: 7;
+}
+.sk-core {
+  stroke: #f08a7a;
+  stroke-width: 1.6;
+}
+.sk-one {
+  translate: -3px -3.5px;
+}
+.sk-two {
+  translate: 3px 3.5px;
+}
+.sk-marriage .sk-red {
+  stroke-width: 6;
+}
+.sk-edge {
+  stroke: #6a6154;
+  stroke-width: 7.5;
+}
+.sk-white {
+  stroke: #fff;
+  stroke-width: 5;
+}
+
+.sk-live .sk-world,
+.sk-live .sk-seat {
+  transition: transform 0.45s var(--ease);
+}
+.sk-live .sk-cush {
+  animation: sk-in 0.45s var(--ease) backwards;
+}
+.sk-live .sk-cord path {
+  stroke-dasharray: 1 1;
+  animation: sk-tie 0.5s var(--ease) backwards;
+}
+@keyframes sk-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--from-x, 0), var(--from-y, 0));
+  }
+}
+@keyframes sk-tie {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.sk-pad {
+  display: grid;
+  grid-template-rows: auto auto;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-flow: column;
+  gap: 6px;
+  width: min(100%, 560px);
+  margin-inline: auto;
+}
+.sk .sk-pad button {
+  min-height: 48px;
+  padding: 0;
+  border-radius: var(--r-md);
+  background: var(--paper);
+  color: var(--paper-ink);
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.sk-pad small {
+  margin-right: 1px;
+  color: var(--paper-soft);
+  font-size: var(--fs-2xs);
+}
+.sk .sk-pad button:not(:disabled):active {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+.sk-tools {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  width: min(100%, 560px);
+  margin-inline: auto;
+}
+.sk .sk-tools button {
+  flex: 1 1 0;
+  padding: 0 6px;
+  background: var(--heri);
+  color: #fff;
+}
+.sk .sk-status {
+  align-self: center;
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.sk .sk-status:not(:empty) {
+  padding: 2px 14px;
+}
+
+.sk-more {
+  display: grid;
+  gap: 10px;
+  width: min(calc(100% - 24px), 560px);
+  margin-inline: auto;
+  padding-block: 4px 20px;
+}
+.sk-more dl {
+  padding: 12px 16px;
+  border-radius: var(--r-lg);
+  background: var(--paper);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.sk-more dt {
+  color: var(--paper-soft);
+  font-size: var(--fs-xs);
+}
+.sk-more dd + dt {
+  margin-top: 8px;
+}
+.sk-me,
+.sk-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  justify-self: center;
+  padding: 6px 14px;
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.sk .sk-me button {
+  min-width: 72px;
+  background: color-mix(in srgb, var(--paper-ink) 9%, transparent);
+  color: var(--paper-ink);
+}
+.sk .sk-me button[aria-pressed='true'] {
+  background: var(--paper-ink);
+  color: var(--paper);
+}
+.sk-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sk-legend i {
+  width: 24px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--cord);
+}
+.sk-legend .sk-l-marry {
+  border-top: 3px solid var(--cord);
+  border-bottom: 3px solid #fff;
+  outline: 1px solid #6a6154;
+  background: none;
+}
+.sk-noscript {
+  padding: 16px;
+  background: var(--paper);
+}
+
+/* Lying wide: the tree on the left as large as the window, words and buttons beside it. */
+@media (orientation: landscape) and (min-width: 760px) {
+  .sk {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+    grid-template-rows: auto auto auto auto 1fr;
+    column-gap: 20px;
+    min-height: calc(100svh - var(--head-top));
+    padding-inline: clamp(12px, 3vw, 40px);
+  }
+  .sk-first {
+    display: contents;
+  }
+  .sk-tree {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    height: calc(100svh - var(--head-top));
+    min-height: 420px;
+    align-self: start;
+  }
+  .sk-answer,
+  .sk-pad,
+  .sk-tools,
+  .sk-status,
+  .sk-more {
+    grid-column: 2;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .sk-answer {
+    margin-top: 16px;
+  }
+  .sk-pad {
+    margin-top: 10px;
+  }
+  .sk-tools {
+    margin-top: 6px;
+  }
+  .sk .sk-status {
+    justify-self: center;
+    width: auto;
+  }
+  .sk-more {
+    align-content: start;
+    margin-top: 10px;
+  }
+}
+
+/* A small phone. */
+@media (orientation: portrait) and (max-height: 700px) {
+  .sk-first {
+    gap: 5px;
+    padding-block: 6px;
+  }
+  .sk-answer {
+    padding: 4px 10px 6px;
+  }
+  .sk-title {
+    display: none;
+  }
+  .sk[data-start] .sk-title {
+    display: block;
+  }
+  .sk-name {
+    font-size: var(--fs-2xl);
+  }
+  .sk-name.sk-long {
+    font-size: var(--fs-lg);
+  }
+  .sk-way,
+  .sk-formal,
+  .sk-back,
+  .sk-note {
+    font-size: var(--fs-xs);
+  }
+  .sk .sk-pad button {
+    min-height: 44px;
+    font-size: var(--fs-base);
+  }
+  .sk-pad {
+    gap: 4px;
+  }
+}
+/* A phone on its side. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .sk-first {
+    height: auto;
+    min-height: 0;
+  }
+  .sk-tree {
+    min-height: calc(100svh - var(--head-top));
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  /* The same room at night. */
+  .sk {
+    --tatami: #2e3022;
+    --heri: #55745b;
+    --paper: #ece4cc;
+    --cord: #e0594c;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cg stroke='%23383a29' stroke-width='1'%3E%3Cpath d='M0 16h480M0 32h480M0 48h480M0 64h480M0 80h480M0 96h480M0 112h480M0 128h480M0 144h480M0 160h480M0 176h480M0 192h480M0 208h480M0 224h480M0 256h480M0 272h480M0 288h480M0 304h480M0 320h480M0 336h480M0 352h480M0 368h480M0 384h480M0 400h480M0 416h480M0 432h480M0 448h480M0 464h480'/%3E%3C/g%3E%3Cpath d='M0 0h480v7H0zM0 240h480v7H0z' fill='%23172219'/%3E%3Cpath d='M120 7v233M360 247v233' stroke='%231c1e14' stroke-width='2'/%3E%3C/svg%3E");
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-live .sk-world,
+  .sk-live .sk-seat {
+    transition: none;
+  }
+  .sk-live .sk-cush,
+  .sk-live .sk-cord path {
+    animation: none;
+  }
+}
+
+.sk-why {
+  max-width: 620px;
+  margin: 56px auto 0;
+}
+.sk-why h2 {
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+}

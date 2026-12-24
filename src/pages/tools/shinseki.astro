@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import { TOOLS } from '../../lib/tools';
+import { QUICK, STEPS, STEP_WORD } from '../../lib/shinseki';
+
+const tool = TOOLS.find((t) => t.slug === 'shinseki')!;
+---
+
+<BaseLayout title={tool.title} description={tool.summary}>
+  <section class="sk" data-sk data-start>
+    <div class="sk-first">
+      <div class="sk-answer">
+        <h1 class="sk-title">あの人、だれだっけ？</h1>
+        <div aria-live="polite" aria-atomic="true">
+          <p class="sk-way" data-sk-way></p>
+          <p class="sk-head"><strong class="sk-name" data-sk-name>わたし</strong><span class="sk-yomi" data-sk-yomi hidden></span></p>
+          <p class="sk-formal" data-sk-formal hidden></p>
+          <p class="sk-facts"><span data-sk-degree hidden></span><span data-sk-dna hidden></span></p>
+          <p class="sk-back" data-sk-back hidden>その人から見ると、わたしは<b data-sk-back-word></b><span data-sk-back-formal></span></p>
+          <p class="sk-note" data-sk-note hidden></p>
+        </div>
+        <div class="sk-quick" data-sk-quick>
+          {QUICK.map((q, i) => <button type="button" data-quick={i}>{q.label}</button>)}
+        </div>
+      </div>
+
+      <div class="sk-tree">
+        <svg data-sk-svg role="group" aria-label="家系図"></svg>
+      </div>
+
+      <div class="sk-pad" role="group" aria-label="つづけて押す言葉">
+        {STEPS.map((s) => <button type="button" data-step-key={s}><small>の</small>{STEP_WORD[s]}</button>)}
+      </div>
+      <div class="sk-tools">
+        <button type="button" data-sk-undo>ひとつ戻る</button>
+        <button type="button" data-sk-reset>はじめから</button>
+        <button type="button" data-sk-send>結果を送る</button>
+      </div>
+      <p class="sk-status" role="status" data-sk-status></p>
+      <p class="sk-status" data-sk-full hidden>ここまでです。これより先は「ひとつ戻る」で。</p>
+    </div>
+
+    <div class="sk-more">
+      <dl data-sk-more-facts hidden>
+        <dt>呼ぶときは</dt>
+        <dd data-sk-call></dd>
+        <dt>血のつながり</dt>
+        <dd data-sk-meet></dd>
+      </dl>
+      <div class="sk-me" role="group" aria-label="わたしは">
+        <span>わたしは</span>
+        <button type="button" data-sex="m" aria-pressed="false">男性</button>
+        <button type="button" data-sex="f" aria-pressed="false">女性</button>
+      </div>
+      <p class="sk-legend"><span><i class="sk-l-blood" aria-hidden="true"></i>赤いひもは、親子</span><span><i class="sk-l-marry" aria-hidden="true"></i>紅白のひもは、夫婦</span></p>
+    </div>
+    <noscript><p class="sk-noscript">このページは、JavaScript を使える状態で開いてください。</p></noscript>
+  </section>
+
+  <section class="sk-why">
+    <h2>親等の数え方</h2>
+    <p>親と子のつながりを1つたどるごとに、1親等です。きょうだいは、いちど親に上がってから下りるので2親等、いとこは4親等です。</p>
+    <p>結婚でできた関係は「姻族」と呼びます。日本の法律（民法）で親族になるのは、6親等までの血族と、配偶者と、3親等までの姻族です。</p>
+    <p>血のつながりの割合は、平均の目安です。この家系図では、きょうだいは父も母も同じとして数えています。養子や、父か母だけが同じきょうだいの場合は、呼び方や数え方が変わることがあります。</p>
+    <p>呼び方は、家や地域によってちがいます。</p>
+  </section>
+
+  <NextPicks current="tool:shinseki" intro />
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { startShinseki } from '../../scripts/shinseki/page';
+
+  onPage('tool-shinseki', startShinseki);
+</script>
+
+<style is:global>
+  @import '../../styles/tools-shinseki.css';
+</style>

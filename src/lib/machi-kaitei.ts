@@ -9,8 +9,8 @@ import { GLOW, INK, at, circ, land, light, lights, line, path, put, rect, words 
 
 type Empty = 'kai' | 'tsubo' | 'kane' | 'fune';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [122, 196, 'kai'], [600, 196, 'fune'], [842, 196, 'tsubo'],
-  [122, 462, 'tsubo'], [362, 462, 'kane'], [842, 462, 'kai'], [1082, 462, 'fune'], [1320, 462, 'kai'],
+  [600, 196, 'fune'],
+  [122, 462, 'tsubo'], [362, 462, 'kane'], [1082, 462, 'fune'], [1320, 462, 'kai'],
 ];
 
 const SAND = '#dcc995';
@@ -184,6 +184,48 @@ function eiga() {
   put(path(`M${x - 80} ${y + 3}q22-20 50-6t46-1q30-6 56 7Z`, SAND));
 }
 
+/** ねこのおもりの家: 鉄のおもりが、砂にめりこんでいる。眠っているので、だれも出かけられない */
+function omori() {
+  at('game:hiza-neko');
+  const [x, y] = [842, 196];
+  const IRON = '#3a3744';
+  put(line(`M${x - 24} ${y - 118}q-6-52 26-52t26 52`, '#26242e', 13));
+  put(path(`M${x - 50} ${y - 96}L${x - 56} ${y - 142}L${x - 26} ${y - 120}H${x + 26}L${x + 56} ${y - 142}L${x + 50} ${y - 96}L${x + 68} ${y + 4}H${x - 68}Z`, IRON) + path(`M${x - 49} ${y - 128}l4 20 13-9ZM${x + 49} ${y - 128}l-4 20-13-9Z`, '#ff9a86') + line(`M${x - 47} ${y - 92}L${x - 60} ${y - 10}`, '#6a647c', 4));
+  put(line(`M${x - 34} ${y - 90}q10 8 20 0M${x + 14} ${y - 90}q10 8 20 0`, '#fff4dc', 4) + path(`M${x - 5} ${y - 84}h10l-5 6Z`, '#ff9a86') + line(`M${x - 40} ${y - 80}l-22-3M${x - 40} ${y - 75}l-21 4M${x + 40} ${y - 80}l22-3M${x + 40} ${y - 75}l21 4`, '#fff4dc', 2));
+  put(rect(x - 15, y - 48, 30, 50, '#8a5a3c', 3) + circ(x + 8, y - 22, 2.6, '#f3c23c'));
+  const panes = [-44, 26].map((d) => rect(x + d, y - 46, 18, 20, '#31455a', 2)).join('');
+  put(panes);
+  lights.push([-44, 26].map((d) => rect(x + d, y - 46, 18, 20, GLOW, 2)).join('') + rect(x - 15, y - 48, 30, 10, '#ffd45c99', 2));
+  put(path(`M${x - 88} ${y + 5}q18-18 44-8t40-1 44 0 48 9Z`, SAND));
+}
+
+/** カメの両替所: 甲羅のもようのコインが、まるごと看板。カウンターで、先にどうぞと言われる */
+function ryogae() {
+  at('page:lab/osaki/');
+  const [x, y] = [122, 196];
+  put(rect(x - 60, y - 66, 120, 66, '#d9e6df') + rect(x - 60, y - 14, 120, 14, '#6f8f86') + path(`M${x - 72} ${y - 62}l12-16h120l12 16Z`, '#2f6f5f'));
+  const shell = circ(x, y - 108, 36, '#8a5f1c') + circ(x, y - 108, 32, '#f0c24b') + path(`M${x - 11} ${y - 126}h22l11 18-11 18h-22l-11-18Z`, '#d99b2c') + line(`M${x - 11} ${y - 126}h22l11 18-11 18h-22l-11-18ZM${x - 11} ${y - 126}l-9-11M${x + 11} ${y - 126}l9-11M${x + 22} ${y - 108}h9M${x + 11} ${y - 90}l9 11M${x - 11} ${y - 90}l-9 11M${x - 22} ${y - 108}h-9`, '#8a5f1c', 3);
+  put(shell);
+  lights.push(shell);
+  put(rect(x - 46, y - 50, 62, 32, '#31455a', 3) + line(`M${x - 34} ${y - 50}v32M${x - 20} ${y - 50}v32M${x - 6} ${y - 50}v32`, '#a8b8b2', 2.5) + rect(x + 26, y - 50, 26, 50, '#8a5a3c', 3));
+  light(x - 46, y - 50, 62, 32);
+  // 窓口のコイン3枚: 表・裏・裏
+  put([0, 1, 2].map((i) => circ(x - 36 + i * 21, y - 11, 8, '#8a5f1c') + circ(x - 36 + i * 21, y - 11, 6, i ? '#e8ecef' : '#f0c24b')).join(''));
+}
+
+/** 貝の本家: 大きい貝、中くらいの貝、小さい貝が、紅白のひもでつながっている */
+function honke() {
+  at('page:tools/shinseki/');
+  const [x, y] = [826, 462];
+  const clam = (cx: number, s: number, f: string, dark: string) =>
+    path(`M${cx - 40 * s} ${y - 8 * s}Q${cx - 50 * s} ${y - 62 * s} ${cx} ${y - 74 * s}Q${cx + 50 * s} ${y - 62 * s} ${cx + 40 * s} ${y - 8 * s}Q${cx} ${y + 6 * s} ${cx - 40 * s} ${y - 8 * s}Z`, f) +
+    line([-26, -13, 0, 13, 26].map((d) => `M${n(cx + d * 0.7 * s)} ${n(y - 10 * s)}L${n(cx + d * 1.15 * s)} ${n(y - (68 - Math.abs(d) * 0.55) * s)}`).join(''), dark, 3) +
+    path(`M${n(cx - 13 * s)} ${y}v${n(-20 * s)}a${n(13 * s)} ${n(13 * s)} 0 0 1 ${n(26 * s)} 0v${n(20 * s)}Z`, '#4a2f3a');
+  put(clam(x - 40, 1.35, '#f2b7a4', '#cf7f70') + clam(x + 42, 0.92, '#f6dcae', '#c99a58') + clam(x + 90, 0.46, '#cfe3e6', '#7fa7b2'));
+  lights.push(path(`M${x - 56} ${y}v-26a16 16 0 0 1 32 0v26Z`, GLOW) + path(`M${x + 31} ${y}v-18a11 11 0 0 1 22 0v18Z`, GLOW) + path(`M${x + 86} ${y}v-9a6 6 0 0 1 12 0v9Z`, GLOW));
+  put(line(`M${x - 40} ${y - 98}q40-26 82 31q26-14 50 28`, '#fffaf0', 7) + line(`M${x - 40} ${y - 98}q40-26 82 31q26-14 50 28`, '#d3302f', 3) + [[x - 40, y - 100], [x + 42, y - 68]].map(([a, b]) => line(`M${a} ${b}q-16-14-18 0t18 0q16-14 18 0t-18 0`, '#d3302f', 4)).join(''));
+}
+
 /* ---------- the floor, and what lies on it ---------- */
 
 /** The bottom of a ferry, up where the light is: one only sees it from here. */
@@ -233,6 +275,9 @@ export function drawKaitei() {
   eiga();
   futago();
   tako();
+  omori();
+  ryogae();
+  honke();
   at();
   busStop();
   boot();

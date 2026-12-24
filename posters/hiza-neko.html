@@ -1,0 +1,27 @@
+<!-- ひざにねこがいるので: ねこは、鉄のおもり。のっているあいだは、動けない -->
+<style>
+body{background:#ffb08a}
+h1{position:absolute;left:0;width:600px;top:352px;text-align:center;font:400 80px/1.09 "Dela Gothic One";letter-spacing:-.045em;color:#fff1cf;text-shadow:-2px -2px 0 #ffffff,2px 3px 0 #a99a86,5px 6px 0 #100e14}
+</style>
+<svg width="600" height="800" viewBox="0 0 600 800" style="position:absolute">
+  <defs>
+    <filter id="iron" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .75  0 0 0 0 .7  0 0 0 0 .85  0 0 0 1.500 -.83"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+  </defs>
+  <!-- ざぶとん: おもりで、まん中がへこむ -->
+  <path d="M-30 716Q60 650 150 690T450 690Q540 650 630 716V830H-30Z" fill="#e2432a"/>
+  <path d="M-30 716Q60 650 150 690T450 690Q540 650 630 716" fill="none" stroke="#2b2230" stroke-width="7"/>
+  <!-- しっぽは、もち手 -->
+  <path d="M214 214C196 92 262 34 330 50C404 68 396 160 384 214" fill="none" stroke="#1d1b23" stroke-width="46" stroke-linecap="round"/>
+  <path d="M205 176C206 104 262 62 314 66" fill="none" stroke="#6a647c" stroke-width="6" stroke-linecap="round"/>
+  <!-- おもりの体 -->
+  <path id="b" d="M112 298L96 176Q95 158 111 168L196 222H404L489 168Q505 158 504 176L488 298L540 676Q544 716 504 720H96Q56 716 60 676Z" fill="#292631"/>
+  <path d="M112 298L96 176Q95 158 111 168L196 222H404L489 168Q505 158 504 176L488 298L540 676Q544 716 504 720H96Q56 716 60 676Z" fill="#fff" filter="url(#iron)" opacity=".5"/>
+  <path d="M112 298L60 676Q56 716 96 720H504" fill="none" stroke="#141219" stroke-width="9" stroke-linecap="round"/>
+  <path d="M106 180L122 298 76 660M200 230H400" fill="none" stroke="#7c7590" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M126 200l14 66 38-32ZM474 200l-14 66-38-32Z" fill="#ff9a86"/>
+  <!-- 寝ている顔 -->
+  <g fill="none" stroke="#fff4dc" stroke-width="10" stroke-linecap="round"><path d="M176 290q32 24 64 0M360 290q32 24 64 0"/><path d="M300 322q-16 20-34 6M300 322q16 20 34 6" stroke-width="7"/></g>
+  <path d="M286 304h28l-14 18Z" fill="#ff9a86"/>
+  <g stroke="#fff4dc" stroke-width="4" stroke-linecap="round"><path d="M150 312l-84-12M150 326l-80 14M450 312l84-12M450 326l80 14"/></g>
+</svg>
+<h1>ひざに<br>ねこが<br>いるので</h1>

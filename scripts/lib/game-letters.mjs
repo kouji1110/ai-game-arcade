@@ -52,6 +52,7 @@ export const GAME_LETTERS = [
   { slug: 'mae-neko-yoko-sakana', file: 'kage', font: 'zen-antique', weight: 400, more: said('mae-neko-yoko-sakana', ['index.html', 'game.js', 'match.js', 'pictures.js']) },
   { slug: 'kinou-no-jibun', file: 'potta', font: 'potta-one', weight: 400, more: '0123456789 ＋−→〜×✕½？半分あしたきょうのにけカードを枚もらがちうかわりすて年明分に、回負遊び方来る強ぎ自分じぶんこれか勝ち終わったすてるでと' },
   { slug: 'kinou-no-jibun', file: 'dela', font: 'dela-gothic-one', weight: 400, more: '0123456789＋−〜×✕½？半分あした' },
+  { slug: 'hiza-neko', file: 'omori', font: 'dela-gothic-one', weight: 400, more: said('hiza-neko', ['index.html', 'game.js', 'logic.js', 'stages.js']) + 'Z' },
   ...mannaka(),
 ];
 /** Only the Japanese letters, marks and figures that these files really say (comments left out). */

@@ -86,7 +86,7 @@ const next = EXPERIMENTS[(at + 1) % EXPERIMENTS.length]!;
       line.classList.add('is-out');
       const words = () => {
         const say = document.createElement('b');
-        say.textContent = mine < 0 ? '結果' : mine === right ? '予想どおり' : `予想は「${all[mine]!.textContent}」でした`;
+        say.textContent = mine < 0 ? '結果' : mine === right ? '予想どおり' : `予想は「${all[mine]!.textContent}」でした。答えは、`;
         return [say, line.dataset.after!] as const;
       };
       line.replaceChildren(...words());

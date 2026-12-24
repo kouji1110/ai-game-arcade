@@ -28,6 +28,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:kagefumi', min: 2, feel: 'action', say: { hitori: '夕日が低くなるほど、自分の影が長くなってこまります。', kodomo: '走る係と、うしろの影を見はる係に分かれて。', futari: '1日ずつ交代で。鬼だった時間が短いほうの勝ち。' } },
   { ref: 'game:cake-wa-buji', min: 3, feel: 'action', laugh: true, say: { hitori: '箱の中は見えません。鈴が鳴らない速さで、うちまで。', kodomo: '歩く係と、箱から聞こえた音を言う係に分かれて。', futari: '1人1箱ずつ。あけるのは、相手の役。' } },
   { ref: 'game:ugoitenaimon', min: 4, feel: 'action', laugh: true, say: { hitori: '子ども6人を相手に、鬼を1人で。', kodomo: '大人がとなえて、子どもが「うごいた！」と指す係。', futari: 'となえる人と、指す人に分かれて。' } },
+  { ref: 'game:hiza-neko', min: 5, feel: 'action', laugh: true, say: { hitori: 'ねこの耳が動いたら、手を止めて、なでます。', kodomo: '引く係と、「ねこ、おきそう！」を言う係で。', futari: '1つずつ交代で。起こしたら、つぎの人の番。' } },
   { ref: 'game:santa-no-shitami', min: 3, feel: 'think', laugh: true, say: { hitori: '明るいうちに、通る道を決めておきます。', kodomo: 'ブロックを覚える係と、足を置く係に分かれて。', futari: '1歩ずつ交代で。ふんだほうの負け。' } },
   { ref: 'game:yuki-no-ashiato', min: 5, feel: 'think', say: { hitori: '重なった足あとの、上にあるほうが、あと。', kodomo: 'いちばん上の足あとはどれか、いっしょにさがします。', futari: '分かっても言わずに、「せーの」で指をさします。' } },
   { ref: 'game:hinata-neko', min: 5, feel: 'think', say: { hitori: 'ひなたに、ねこを1匹ずつ。考えれば、かならず決まります。' } },
@@ -130,6 +131,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'page:lab/saikoro', min: 4, feel: 'think', say: { hitori: '1つ選んで、1000回ふってみます。', kodomo: '先に選ぶ人を、かわりばんこに。', futari: '1人が先に選んで、もう1人があとから選びます。' } },
   { ref: 'page:lab/mikan', min: 4, feel: 'think', say: { hitori: '12個で腕試しをしてから、1000回ためします。', kodomo: '「取る？」「まだ！」と声に出して決めます。', futari: '1人ずつ12個に挑戦して、大きさ勝負。', minna: '全員で予想してから、取る人を決めて挑戦。' } },
   { ref: 'page:lab/kasa', min: 4, feel: 'think', say: { hitori: '本数を予想してから、2本で歩いてみます。', kodomo: '次は雨か晴れか、当てっこしながら歩かせます。', futari: '何本いるか言いあってから、1万回ためします。', minna: '全員で本数を予想してから、ためします。' } },
+  { ref: 'page:lab/osaki', min: 4, feel: 'think', say: { hitori: '3枚を決めて、部長と1000回勝負します。', kodomo: '1回ずつ投げて、どちらが先に出るか見ます。', futari: '有利なのはどちらか、言いあってから投げます。', minna: '全員で予想してから、3枚を決めて勝負します。' } },
   { ref: 'page:lab/soba', min: 4, feel: 'think', say: { hitori: '8本を自分で結んでから、100本をためします。', kodomo: '端を1つずつ、かわりばんこに押します。', futari: '輪の数を言いあってから、100本を結びます。', minna: '年越しそばの前に、みんなで輪の数を予想します。' } },
   { ref: 'page:lab/seki', min: 4, feel: 'think', say: { hitori: '予想してから、100人が乗るのを何回か見ます。', kodomo: '10席の車両で、「すわれる？」を当てっこします。', futari: '「すわれる」「すわれない」に分かれて、1回ずつ。', minna: '帰省の前に、みんなで予想してからためします。' } },
   { ref: 'page:lab/monty-hall', min: 5, feel: 'think', say: { hitori: '替えるか、替えないか。1000人でやって確かめます。', futari: '1人は「替える」、1人は「替えない」で勝負します。', minna: '先に全員で予想を言ってから、ボタンを押します。' } },
@@ -155,6 +157,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'tool:tsutsumi', min: 3, feel: 'talk', say: { hitori: 'プレゼントを包む前に、手元の紙で足りるかを見ます。', kodomo: '出てきた折り方の絵を見ながら、いっしょに包みます。', futari: '1人が箱をはかり、1人が絵のとおりに折ります。' } },
   { ref: 'tool:kagu', min: 3, feel: 'talk', say: { hitori: 'ほしいソファの大きさを入れて、廊下の角をまがれるか見ます。', futari: '1人がメジャーで廊下をはかり、1人が数字を入れます。' } },
   { ref: 'tool:kagi', min: 2, feel: 'talk', say: { hitori: '出かける前に。今日の留守番の名前を言いながら、鍵をしめます。', kodomo: '「よろしくね」を言う係は子ども。鍵は大人がしめます。' } },
+  { ref: 'tool:shinseki', min: 3, feel: 'talk', say: { hitori: '親せきの集まりの前に、あの人が何にあたるかを押して確かめます。', futari: '1人が「母の兄の…」と言って、1人が押して呼び名を当てます。', minna: '集まった人を1人ずつ押して、何親等かを読みあげます。' } },
   { ref: 'tool:calendar', min: 5, feel: 'talk', say: { hitori: '来年のカレンダーを、好きな絵12枚で作って印刷します。', futari: '1か月ずつ、交代で絵をえらびます。', kodomo: 'たんじょう日を書きこんでから、印刷します。' } },
   { ref: 'tool:otoshidama', min: 3, feel: 'talk', say: { futari: '今年いくら包むかを、いま決めてしまいます。' } },
 ];

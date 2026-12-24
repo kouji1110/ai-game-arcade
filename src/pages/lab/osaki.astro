@@ -1,0 +1,379 @@
+---
+import LabPage from '../../components/LabPage.astro';
+import { coinsSvg } from '../../scripts/lab/osaki-coin';
+import { RUNS, coinsOf, nameOf, odds, percent, reply } from '../../lib/lab/osaki';
+import { joinBase } from '../../lib/paths';
+
+const base = import.meta.env.BASE_URL;
+/** The honeycomb of a shell: one cell in the middle and the seams running out to the rim. */
+const hex = (r: number) => Array.from({ length: 6 }, (_, i) => [20 + Math.cos((i * Math.PI) / 3) * r, 20 + Math.sin((i * Math.PI) / 3) * r] as const);
+const cell = hex(6.4);
+const rim = hex(14);
+const shell = `M${cell.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L')}Z` + cell.map((p, i) => `M${p.map((v) => v.toFixed(1)).join(' ')}L${rim[i]!.map((v) => v.toFixed(1)).join(' ')}`).join('') + `M${rim.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L')}Z`;
+
+// The ring: each of these beats the next one round (it is the best answer to it).
+const ring = [reply(reply(reply(1))), reply(reply(1)), reply(1), 1].map((run, i, all) => ({ run, over: all[(i + 1) % 4]! }));
+const at = [[66, 40], [294, 40], [294, 200], [66, 200]] as const;
+const sample = { you: 3, him: reply(3) };
+---
+
+<LabPage slug="osaki">
+  <svg class="os-defs" width="0" height="0" aria-hidden="true">
+    <symbol id="os-0" viewBox="0 0 40 40">
+      <circle class="os-metal" cx="20" cy="20" r="18.5" />
+      <path class="os-cut" d={shell} />
+    </symbol>
+    <symbol id="os-1" viewBox="0 0 40 40">
+      <circle class="os-metal" cx="20" cy="20" r="18.5" />
+      <circle class="os-rim" cx="20" cy="20" r="14" />
+      <path class="os-one" d="M15.5 16l6-5h2.5v18h-5V17.500l-3.500 2.500z" />
+    </symbol>
+  </svg>
+
+  <section class="lab-stage os" data-os aria-label="コインを投げて勝負する">
+    <h2 data-title>まず、あなたの3枚を決めてください</h2>
+    <div class="os-side">
+      <p class="os-who">あなた<small data-hint>コインを押すと、表と裏が変わります</small></p>
+      <div class="os-three">
+        {[0, 1, 2].map((i) => <button type="button" class="os-flip" data-flip={i}><span data-face /><b data-word /></button>)}
+      </div>
+    </div>
+    <div class="os-side">
+      <p class="os-who os-kame">
+        <svg viewBox="0 0 64 44" aria-hidden="true">
+          <path d="M8 30C8 14 18 6 29 6s21 8 21 24z" />
+          <path class="os-shell" d="M19 30l4-13h12l4 13M23 17l-6-6M35 17l6-6" />
+          <circle cx="54" cy="24" r="8" />
+          <circle class="os-eye" cx="56.500" cy="22" r="1.800" />
+          <rect x="12" y="30" width="9" height="9" rx="4" />
+          <rect x="36" y="30" width="9" height="9" rx="4" />
+        </svg>
+        <span><small>カメの部長</small><span data-kame aria-live="polite">お先に、どうぞ。</span></span>
+      </p>
+      <div class="os-three" data-his aria-label="部長の3枚">
+        {[0, 1, 2].map(() => <span class="os-his"><span data-face /><b data-word /></span>)}
+      </div>
+    </div>
+    <button type="button" class="btn btn-hi os-big" data-fix>この3枚で勝負</button>
+
+    <div class="os-play" data-play hidden>
+      <p class="os-rule">コインを投げつづけて、自分の3枚が、先につづけて出たほうの勝ち。</p>
+      <ol class="os-row" data-row aria-label="出たコイン"></ol>
+      <p class="lab-say" role="status" data-say></p>
+      <div class="os-keys">
+        <button type="button" class="btn btn-hi" data-times="1">1回勝負</button>
+        <button type="button" class="btn" data-times="10">10回つづけて</button>
+        <button type="button" class="btn" data-times="1000">1000回</button>
+      </div>
+      <div class="os-score" data-score hidden>
+        <p><b data-won="0"></b><span>あなたの勝ち</span></p>
+        <p><b data-won="1"></b><span>部長の勝ち</span></p>
+        <div class="os-bar" data-bar><i></i><i></i></div>
+        <small>この3枚で勝負した、ぜんぶの合計です。</small>
+      </div>
+      <div data-result></div>
+    </div>
+  </section>
+
+  <section class="lab-stage os" data-os-all aria-label="ためした3枚">
+    <h2>部長に勝ち越せる3枚は、あるでしょうか</h2>
+    <p class="os-lead">3枚の決めかたは、8とおり。押すと、その3枚で勝負できます。</p>
+    <ul class="os-list" role="list">
+      {
+        RUNS.map((run) => (
+          <li>
+            <button type="button" data-run={run} aria-pressed="false">
+              <span class="os-mini" role="img" aria-label={nameOf(run)} set:html={coinsSvg(coinsOf(run))} />
+              <span class="os-res">
+                <span data-text>まだ</span>
+                <span class="os-bar" data-bar hidden><i /><i /></span>
+              </span>
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="lab-say" role="status" data-all></p>
+  </section>
+
+  <Fragment slot="why">
+    <p>部長は、あなたの3枚を見てから決めます。<b>あなたの、はじめの2枚を、自分のうしろの2枚にします。</b></p>
+    <div class="os-shift" role="img" aria-label={`部長の${nameOf(sample.him)}のうしろの2枚が、あなたの${nameOf(sample.you)}のはじめの2枚と重なっています`}>
+      <span class="os-tag" style="grid-row:1">部長</span>
+      <span class="os-tag" style="grid-row:2">あなた</span>
+      <i class="os-same" />
+      {coinsOf(sample.him).map((c, i) => <span style={`grid-area:1/${i + 2}`} set:html={coinsSvg([c]) + `<b>${c ? '裏' : '表'}</b>`} />)}
+      {coinsOf(sample.you).map((c, i) => <span style={`grid-area:2/${i + 3}`} set:html={coinsSvg([c]) + `<b>${c ? '裏' : '表'}</b>`} />)}
+    </div>
+    <p><b>人とためすなら。</b>相手に先に言ってもらいます。そして、<b>相手のまんなかをひっくり返して前に置き、そのうしろに相手のはじめの2枚</b>。相手が「表裏裏」なら、まんなかの裏をひっくり返した「表」のうしろに「表裏」で、「{nameOf(reply(3))}」です。必ず勝てるわけではないので、何回か勝負してください。</p>
+    <p>あなたの3枚が出るときは、その前に、たいてい何か1枚が出ています。それが部長の1枚めと同じなら、部長の3枚のほうが、1枚ぶん早くそろっています。<b>部長は、いつも1歩先を歩いています。</b></p>
+    <p>いちばんはっきりするのは、あなたが「裏裏裏」のとき。部長は「表裏裏」です。はじめの3枚がぜんぶ裏でなければ、裏が3枚つづく前に、かならず「表裏裏」が出ます。だから部長は、8回に7回勝ちます。</p>
+    <p>では、いちばん強い3枚はあるでしょうか。下の4つは、矢印の先の3枚に勝ちやすく、ひと回りしています。</p>
+    <svg class="os-ring" viewBox="0 0 360 248" role="img" aria-label={ring.map((r) => `${nameOf(r.run)}は${nameOf(r.over)}に${percent(...odds(r.over, r.run))}で勝つ`).join('、')}>
+      {
+        ring.map((r, i) => {
+          const [x1, y1] = at[i]!;
+          const [x2, y2] = at[(i + 1) % 4]!;
+          const [ux, uy] = [Math.sign(x2 - x1), Math.sign(y2 - y1)];
+          const [ax, ay] = [x1 + ux * (ux ? 62 : 0), y1 + uy * (uy ? 30 : 0)];
+          const [bx, by] = [x2 - ux * (ux ? 62 : 0), y2 - uy * (uy ? 30 : 0)];
+          const [mx, my] = [(ax + bx) / 2, (ay + by) / 2];
+          return (
+            <g>
+              <path class="os-arrow" d={`M${ax} ${ay}L${bx} ${by}M${bx - ux * 11 - uy * 8} ${by - uy * 11 - ux * 8}L${bx} ${by}L${bx - ux * 11 + uy * 8} ${by - uy * 11 + ux * 8}`} />
+              <rect class="os-pct" x={mx - 23} y={my - 13} width="46" height="26" rx="13" />
+              <text class="os-pct-t" x={mx} y={my}>{percent(...odds(r.over, r.run))}</text>
+            </g>
+          );
+        })
+      }
+      {ring.map((r, i) => (
+        <g transform={`translate(${at[i]![0]} ${at[i]![1]})`}>
+          {coinsOf(r.run).map((c, k) => <use href={`#os-${c}`} x={-57 + k * 39} y="-25" width="36" height="36" />)}
+          <text class="os-name" y="23">{nameOf(r.run)}</text>
+        </g>
+      ))}
+    </svg>
+    <details class="os-more">
+      <summary>8とおりぜんぶの計算</summary>
+    <p>あとに決める人は、どの相手にも、3回に2回以上の割合で勝てます。</p>
+    <table class="os-table">
+      <thead><tr><th>先の人</th><th>あとの人</th><th>あとの人の勝ち</th></tr></thead>
+      <tbody>
+        {RUNS.map((run) => {
+          const [n, all] = odds(run, reply(run));
+          return <tr><td>{nameOf(run)}</td><td>{nameOf(reply(run))}</td><td><b>{percent(n, all)}</b><small>{all}回に{n}回</small></td></tr>;
+        })}
+      </tbody>
+    </table>
+    </details>
+    <p>じゃんけんのように、ひと回りするものは、<a href={joinBase(base, 'lab/saikoro/')}>サイコロ</a>にもあります。あちらは目の数の話。こちらは、出る順番が重なる話です。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { coinsOf, nameOf, play, reply, runOf, type Coin, type Game } from '../../lib/lab/osaki';
+  import { fresh } from '../../lib/lab/rng';
+  import { done, loop, reduced } from '../../scripts/lab/kit';
+  import { coinSvg } from '../../scripts/lab/osaki-coin';
+
+  onPage('lab-osaki', (signal) => {
+    const first = document.querySelector<HTMLElement>('[data-os]');
+    const list = document.querySelector<HTMLElement>('[data-os-all]');
+    if (!first || !list) return;
+    const q = <T extends Element = HTMLElement>(from: Element, s: string) => from.querySelector<T>(s)!;
+    const rnd = fresh();
+    const flips = [...first.querySelectorAll<HTMLButtonElement>('[data-flip]')];
+    const his = [...first.querySelectorAll<HTMLElement>('.os-his')];
+    const keys = [...first.querySelectorAll<HTMLButtonElement>('[data-times]')];
+    const rows = [...list.querySelectorAll<HTMLButtonElement>('[data-run]')];
+    const fix = q<HTMLButtonElement>(first, '[data-fix]');
+    const row = q(first, '[data-row]');
+    const say = q(first, '[data-say]');
+    const mine: Coin[] = [0, 1, 1];
+    let fixed = false;
+    let told = false;
+    /** For each of the eight: games you won, games 部長 won. */
+    const tally = Array.from({ length: 8 }, () => [0, 0] as [number, number]);
+    const word = (c: Coin) => (c ? '裏' : '表');
+    const bar = (box: HTMLElement, [you, him]: [number, number]) => {
+      const [a, b] = box.querySelectorAll('i');
+      const all = you + him;
+      a!.style.width = `${all ? (you / all) * 100 : 0}%`;
+      b!.style.width = `${all ? (him / all) * 100 : 0}%`;
+    };
+
+    const score = () => {
+      const now = tally[runOf(mine)]!;
+      q(first, '[data-score]').hidden = now[0] + now[1] === 0;
+      q(first, '[data-won="0"]').textContent = `${now[0]}回`;
+      q(first, '[data-won="1"]').textContent = `${now[1]}回`;
+      bar(q(first, '[data-score] [data-bar]'), now);
+    };
+    const table = () => {
+      let tried = 0;
+      let ahead = 0;
+      rows.forEach((b, run) => {
+        const [you, him] = tally[run]!;
+        const all = you + him;
+        q(b, '[data-text]').textContent = all ? `あなた${you}・部長${him}` : 'まだ';
+        q(b, '[data-bar]').hidden = !all;
+        bar(q(b, '[data-bar]'), tally[run]!);
+        b.setAttribute('aria-pressed', String(fixed && run === runOf(mine)));
+        if (all >= 100) {
+          tried++;
+          if (you > him) ahead++;
+        }
+      });
+      q(list, '[data-all]').textContent = !tried
+        ? ''
+        : tried < 8
+          ? `100回より多く勝負した3枚は、${tried}とおり。そのうち、勝ち越せたのは${ahead}とおりです。`
+          : `8とおりぜんぶ、100回より多く勝負しました。勝ち越せた3枚は、${ahead}とおりです。`;
+    };
+
+    /** The last ten coins; the three that decided it are framed. */
+    const coins = (tosses: readonly Coin[], over: boolean) => {
+      const from = Math.max(0, tosses.length - 10);
+      row.replaceChildren(
+        ...tosses.slice(from).map((c, i) => {
+          const li = document.createElement('li');
+          const k = from + i - (tosses.length - 3);
+          if (over && k >= 0) li.className = k === 0 ? 'is-last is-head' : k === 2 ? 'is-last is-tail' : 'is-last';
+          li.innerHTML = `${coinSvg(c)}<b>${word(c)}</b>`;
+          return li;
+        }),
+      );
+    };
+    const tell = (g: Game) => {
+      coins(g.tosses, true);
+      say.textContent = `${g.tosses.length}枚めで、${g.winner ? '部長' : 'あなた'}の勝ちです。`;
+    };
+
+    const show = () => {
+      flips.forEach((b, i) => {
+        q(b, '[data-face]').innerHTML = coinSvg(mine[i]!);
+        q(b, '[data-word]').textContent = word(mine[i]!);
+        b.setAttribute('aria-label', `${i + 1}枚め、${word(mine[i]!)}。押すと${word((1 - mine[i]!) as Coin)}`);
+      });
+      const theirs = coinsOf(reply(runOf(mine)));
+      his.forEach((s, i) => {
+        q(s, '[data-face]').innerHTML = fixed ? coinSvg(theirs[i]!) : '';
+        q(s, '[data-word]').textContent = fixed ? word(theirs[i]!) : '？';
+        s.classList.toggle('is-blank', !fixed);
+      });
+      q(first, '[data-his]').setAttribute('aria-label', fixed ? `部長の3枚は${nameOf(reply(runOf(mine)))}` : '部長の3枚は、まだ決まっていません');
+      q(first, '[data-kame]').textContent = fixed ? 'では、わたしは、これで。' : 'お先に、どうぞ。';
+      fix.hidden = fixed;
+      q(first, '[data-play]').hidden = !fixed;
+      score();
+      table();
+    };
+
+    // ---- tossing
+    let games: Game[] = [];
+    let time = 0;
+    let coin = 0;
+    let game = 0;
+    let run = 0;
+    const count = (g: Game) => tally[run]![g.winner]++;
+    const enable = (on: boolean) => keys.forEach((b) => (b.disabled = !on));
+    const finish = () => {
+      enable(true);
+      score();
+      table();
+      const n = games.length;
+      if (n === 1) return tell(games[0]!);
+      coins(games[n - 1]!.tosses, true);
+      const him = games.filter((g) => g.winner === 1).length;
+      say.textContent = `${n}回やって、部長の勝ちは${him}回でした。`;
+      if (n >= 1000 && !told) {
+        told = true;
+        done(first);
+      }
+    };
+    const toss = loop(signal, (dt) => {
+      time += dt;
+      const g = games[game]!;
+      if (games.length === 1) {
+        // One coin at a time, faster as it drags on.
+        const wait = Math.max(0.12, 0.5 * 0.9 ** coin);
+        if (time < wait) return true;
+        time = 0;
+        coin++;
+        if (coin < g.tosses.length) {
+          coins(g.tosses.slice(0, coin), false);
+          say.textContent = `${coin}枚め`;
+          return true;
+        }
+        count(g);
+        finish();
+        return false;
+      }
+      if (games.length === 10) {
+        if (time < 0.45) return true;
+        time = 0;
+        count(g);
+        coins(g.tosses, true);
+        say.textContent = `${game + 1}回め：${g.winner ? '部長' : 'あなた'}の勝ち`;
+        score();
+        if (++game < games.length) return true;
+        finish();
+        return false;
+      }
+      const share = Math.min(1, time / 2);
+      const upto = Math.floor(games.length * share * share);
+      while (game < upto) count(games[game++]!);
+      score();
+      const seen = games[Math.max(0, game - 1)]!;
+      coins(seen.tosses, true);
+      say.textContent = `${game}回`;
+      if (share < 1) return true;
+      finish();
+      return false;
+    });
+    const stop = () => {
+      toss.stop();
+      enable(true);
+    };
+    for (const key of keys)
+      key.addEventListener('click', () => {
+        stop();
+        run = runOf(mine);
+        const n = Number(key.dataset.times);
+        games = Array.from({ length: n }, () => play(rnd, run, reply(run)));
+        game = coin = 0;
+        time = 0;
+        if (reduced()) {
+          games.forEach(count);
+          return finish();
+        }
+        enable(false);
+        row.replaceChildren();
+        say.textContent = '';
+        toss.start();
+      });
+
+    const clear = () => {
+      stop();
+      row.replaceChildren();
+      say.textContent = '';
+    };
+    flips.forEach((b, i) =>
+      b.addEventListener('click', () => {
+        mine[i] = (1 - mine[i]!) as Coin;
+        clear();
+        show();
+      }),
+    );
+    const settle = () => {
+      fixed = true;
+      q(first, '[data-title]').textContent = '先に出たほうが勝ちです';
+      q(first, '[data-hint]').textContent = 'コインを押せば、いつでも変えられます';
+    };
+    fix.addEventListener('click', () => {
+      settle();
+      show();
+      const keysBox = q(first, '.os-keys');
+      if (keysBox.getBoundingClientRect().bottom > innerHeight) keysBox.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' });
+    });
+    rows.forEach((b, r) =>
+      b.addEventListener('click', () => {
+        mine.splice(0, 3, ...coinsOf(r));
+        clear();
+        settle();
+        show();
+        first.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' });
+      }),
+    );
+    signal.addEventListener('abort', stop);
+    show();
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/lab.css';
+  @import '../../styles/lab-osaki.css';
+  @import '../../styles/lab-why.css';
+</style>

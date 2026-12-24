@@ -55,6 +55,7 @@ let acc = 0;
 let slow = 0;
 let quake = 0;
 let words = [];
+let missed = null; // さっきの1投が落ちた所
 let bits = []; // 飛びちる雪
 let bangs = [];
 let glass = []; // 自分に当たって、画面についた雪
@@ -72,6 +73,7 @@ function start(i, seed = Math.floor(Math.random() * 1e6) + 1) {
   no = i;
   w = open(gameOf(i), seed);
   words = [];
+  missed = null;
   bits = [];
   glass = [];
   bangs = [];
@@ -245,6 +247,7 @@ function hear(e) {
     sfx.puff(e.gift);
     spray(e.x, e.y, e.z, e.push ? 24 : 14, e.push ? 80 : 52);
     const mine = e.near === me;
+    if (e.by === me) missed = { x: e.x, y: e.y, z: e.z, text: short(e), t: 0 };
     if (e.near) grown.push({ who: e.near, before: lately.get(e.near).slice(), x0: e.x - e.near.home - 20, x1: e.x - e.near.home + 20, t: 0, mine });
     if (e.gift) {
       // はずれは、相手へのおくりもの。もらった子が、うれしがる
@@ -316,6 +319,7 @@ function tick(dt, quiet = false) {
       guide(dt);
     }
     if (phase === 'end' && pt > (w.bell ? 2.4 : 2)) finish();
+    if (missed && (missed.t += dt) > 2.6) missed = null;
     for (const q of words) q.t += dt;
     words = words.filter((q) => q.t < q.life);
     for (const q of bits) {
@@ -440,6 +444,7 @@ function paint() {
     blob(c, g.x * V.w, g.y * V.h + g.t * g.t * 40 * V.px, g.r * Math.min(V.w, V.h) * (0.8 + Math.min(1, g.t * 14) * 0.2));
   }
   c.globalAlpha = 1;
+  if (missed && phase === 'play' && !words.some((q) => q.alone || q.text === 'セーフ！')) landed(c);
   if (hint) beside(c, hint);
   // はじめの1こが当たるまでは、何も言わない
   if (phase === 'play' && (me.hits || w.foes.some((k) => k.hits))) state(c, V.w / 2, V.h - 30 * V.px, 17 * zoom());
@@ -514,6 +519,30 @@ function beside(c, { k, text }) {
   c.textBaseline = 'middle';
   c.fillText(text, x, y);
 }
+/** はずれた1投が、いちばん近い相手から見て、どうずれたか。 */
+function short(e) {
+  const k = w.foes.filter((q) => !q.out).sort((a, b) => Math.abs(a.x - e.x) - Math.abs(b.x - e.x))[0];
+  if (!k) return '';
+  if (Math.abs(e.x - k.x) > 20) return e.x < k.x ? '左すぎ' : '右すぎ';
+  if (e.near) return 'かべ';
+  return e.z < k.z ? '手前' : 'とびすぎ';
+}
+/** 落ちた所の、まると、ひとこと。次の1投で、ここからどれだけ直すかが分かる。 */
+function landed(c) {
+  const o = V.at(missed.x, missed.y, missed.z);
+  const a = clamp((2.6 - missed.t) * 3);
+  const r = Math.max(9 * V.px, 7 * o.s) * (missed.t < 0.15 ? 2 - missed.t * 6.6 : 1);
+  c.globalAlpha = a;
+  for (const [col, lw] of [[NAVY, 6], ['#ffe500', 3]]) {
+    c.strokeStyle = col;
+    c.lineWidth = lw * V.px;
+    c.beginPath();
+    c.ellipse(o.x, o.y, r, r * (missed.y > 1 ? 1 : 0.45), 0, 0, 7);
+    c.stroke();
+  }
+  c.globalAlpha = 1;
+  if (missed.text) word(c, clamp(o.x, 40 * V.px, V.w - 40 * V.px), o.y + r + 13 * V.px * zoom(), missed.text, 16 * zoom(), NAVY, '#ffe500', a);
+}
 /** 飛ぶ先の点線。はじめの相手には、おしまいまで。強い相手ほど、手前まで。 */
 function preview(c, q) {
   const way = trace(w, w.me, q.yaw, RISE, q.v);
@@ -545,7 +574,19 @@ function preview(c, q) {
     c.beginPath();
     c.arc(o.x, o.y, (20 + Math.sin(clock * 9)) * o.s, 0, 7);
     c.stroke();
-  } else if (end?.wall) word(c, p.x, p.y - 4 * p.s, 'かべ', 17 * zoom(), NAVY, WHITE);
+  } else if (no < 2 && all === path.length) {
+    // 落ちる所
+    const [x, y, z] = path.at(-1);
+    const o = V.at(x, y < 3 ? 0 : y, z);
+    for (const [col, lw] of [[NAVY, 6], ['#ffe500', 3]]) {
+      c.strokeStyle = col;
+      c.lineWidth = lw * V.px;
+      c.beginPath();
+      c.ellipse(o.x, o.y, Math.max(9 * V.px, 9 * o.s), Math.max(9 * V.px, 9 * o.s) * (y < 3 ? 0.45 : 1), 0, 0, 7);
+      c.stroke();
+    }
+  }
+  if (!end?.hit && end?.wall) word(c, p.x, p.y - 4 * p.s, 'かべ', 17 * zoom(), NAVY, WHITE);
 }
 /** 引いた指のあと。 */
 function pulled(c) {

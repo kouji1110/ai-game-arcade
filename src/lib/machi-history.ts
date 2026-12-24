@@ -73,6 +73,8 @@ const OPENED: Readonly<Record<string, string>> = {
   'page:lives/shitteiru/': 'あなただけが知っていること',
   'page:lab/soba/': 'そばの端を結ぶと',
   'page:tools/kagi/': '鍵しめたっけ',
+  'page:lab/osaki/': 'お先にどうぞ',
+  'page:tools/shinseki/': 'あの人、だれだっけ？',
 };
 
 const flat = (items: readonly LogItem[]): string => items.map((i) => `${i.text}\n${flat(i.children)}`).join('');

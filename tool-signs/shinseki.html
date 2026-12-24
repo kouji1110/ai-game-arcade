@@ -1,0 +1,41 @@
+<!-- あの人、だれだっけ？: 水引のひもが家系図になって、下がった1人だけ、だれだか分からない -->
+<style>body{background:#2f7a5f}</style>
+<svg width="640" height="400" viewBox="0 0 640 400">
+  <defs>
+    <filter id="r" filterUnits="userSpaceOnUse" x="-20" y="-20" width="680" height="440"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="8"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+    <filter id="k" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .85  0 0 0 4 -2.600"/></filter>
+  </defs>
+  <g filter="url(#r)">
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <!-- 夫婦の紅白のひもと、そこから下がる赤いひも -->
+      <path d="M200 100H440" stroke="#cf3f2b" stroke-width="18" transform="translate(0 -11)"/>
+      <path d="M200 100H440" stroke="#fff3dc" stroke-width="18" transform="translate(0 11)"/>
+      <path d="M320 112V250" stroke="#cf3f2b" stroke-width="22"/>
+      <!-- 水引の結び目 -->
+      <circle cx="294" cy="112" r="42" stroke="#cf3f2b" stroke-width="16"/>
+      <circle cx="346" cy="112" r="42" stroke="#fff3dc" stroke-width="16"/>
+      <path d="M294 70A42 42 0 0 1 336 112" stroke="#cf3f2b" stroke-width="16"/>
+    </g>
+    <g transform="translate(172 106) scale(.9) translate(-124 -106)">
+    <!-- おじいさん -->
+    <circle cx="124" cy="106" r="74" fill="#fff3dc"/>
+    <path d="M52 96C50 76 62 60 78 60C74 76 68 90 52 96ZM196 96C198 76 186 60 170 60C174 76 180 90 196 96Z" fill="#8fbcd6"/>
+    <circle cx="100" cy="104" r="8" fill="#1d1c2a"/><circle cx="148" cy="104" r="8" fill="#1d1c2a"/>
+    <path d="M124 128C104 118 88 132 80 140C100 150 116 142 124 134C132 142 148 150 168 140C160 132 144 118 124 128Z" fill="#8fbcd6"/>
+    </g>
+    <g transform="translate(468 106) scale(.9) translate(-516 -106)">
+    <!-- おばあさん -->
+    <circle cx="516" cy="34" r="28" fill="#20325c"/>
+    <circle cx="516" cy="106" r="74" fill="#fff3dc"/>
+    <path d="M443 96C448 54 480 34 516 34S584 54 589 96C560 92 532 80 516 62C500 80 472 92 443 96Z" fill="#20325c"/>
+    <path d="M482 108q10-12 20 0M530 108q10-12 20 0" fill="none" stroke="#1d1c2a" stroke-width="7" stroke-linecap="round"/>
+    <path d="M496 138q20 18 40 0" fill="none" stroke="#1d1c2a" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="468" cy="132" r="11" fill="#d98f78"/><circle cx="564" cy="132" r="11" fill="#d98f78"/>
+    </g>
+    <!-- だれだっけ -->
+    <circle cx="320" cy="292" r="90" fill="#ffd21f"/>
+    <path d="M284 264C286 232 356 224 358 266C360 296 320 294 320 322" fill="none" stroke="#1d1c2a" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="320" cy="356" r="14" fill="#1d1c2a"/>
+  </g>
+  <rect width="640" height="400" filter="url(#k)" opacity=".16"/>
+</svg>

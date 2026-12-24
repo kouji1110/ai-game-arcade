@@ -10,6 +10,7 @@ import { board, rides } from '../src/lib/lab/seki';
 import { DICE, answerTo, arrows, odds, toss, totals } from '../src/lib/lab/saikoro';
 import { bestPass, chance as getLargest, rankOf, run as boxes100, take, widths } from '../src/lib/lab/mikan';
 import { needed, share, start, walk, wetWalks } from '../src/lib/lab/kasa';
+import { RUNS, coinsOf, nameOf, odds as penney, play, reply, runOf } from '../src/lib/lab/osaki';
 import { HAND as BY_HAND, bowl, expected as meanRings, pickTwo, rings as ringsOf, tie, tieAll } from '../src/lib/lab/soba';
 import { PEOPLE, TRIES, chance as allFind, circles, fill, rings, search } from '../src/lib/lab/boxes';
 import { buses, expected, nextBus } from '../src/lib/lab/bus';
@@ -598,5 +599,61 @@ describe('そばの端を結ぶと輪はいくつ', () => {
     let total = 0;
     for (let i = 0; i < 20000; i++) total += tieAll(rnd, 100);
     expect(total / 20000).toBeCloseTo(meanRings(100), 1);
+  });
+});
+
+describe('お先にどうぞ', () => {
+  /** How often `b` shows before `a`, by going through what can happen toss by toss. */
+  const solve = (a: number, b: number) => {
+    // States: nothing, one coin (2), two coins (4), then the last two after each further coin.
+    let at = new Map<string, number>([['', 1]]);
+    let won = 0;
+    for (let n = 0; n < 400; n++) {
+      const next = new Map<string, number>();
+      for (const [seen, p] of at)
+        for (const c of ['表', '裏']) {
+          const s = (seen + c).slice(-3);
+          if (s === nameOf(b)) won += p / 2;
+          else if (s !== nameOf(a)) next.set(s, (next.get(s) ?? 0) + p / 2);
+        }
+      at = next;
+    }
+    return won;
+  };
+
+  it('answers with the middle turned over and the first two', () => {
+    for (const run of RUNS) {
+      const [a, b] = coinsOf(run);
+      expect(coinsOf(reply(run))).toEqual([1 - b, a, b]);
+      expect(runOf(coinsOf(run))).toBe(run);
+    }
+  });
+
+  it('knows the odds of every pair exactly', () => {
+    for (const a of RUNS) for (const b of RUNS) {
+      if (a === b) continue;
+      const [n, all] = penney(a, b);
+      expect(n / all, `${nameOf(a)} ${nameOf(b)}`).toBeCloseTo(solve(a, b), 9);
+    }
+  });
+
+  it('lets the one who answers have the better of it, by the best there is', () => {
+    expect(RUNS.map((run) => penney(run, reply(run)).join('/'))).toEqual(['7/8', '3/4', '2/3', '2/3', '2/3', '2/3', '3/4', '7/8']);
+    for (const run of RUNS) {
+      const best = Math.max(...RUNS.filter((r) => r !== run).map((r) => solve(run, r)));
+      expect(solve(run, reply(run))).toBeCloseTo(best, 9);
+    }
+  });
+
+  it('plays it out to the first of the two', () => {
+    const rnd = random(4);
+    const [mine, his] = [3, reply(3)];
+    let won = 0;
+    for (let i = 0; i < 20000; i++) {
+      const g = play(rnd, mine, his);
+      expect(runOf(g.tosses.slice(-3))).toBe(g.winner ? his : mine);
+      won += g.winner;
+    }
+    expect(won / 20000).toBeCloseTo(2 / 3, 1);
   });
 });

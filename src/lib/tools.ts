@@ -173,6 +173,14 @@ export const TOOLS: Tool[] = [
     draft: false,
     aiTools: ['Claude Sonnet 5.6', 'Claude Opus 5.6'],
   },
+  {
+    slug: 'shinseki',
+    title: 'あの人、だれだっけ？',
+    summary: '「わたしの母の兄の…」と押していくと、家系図がのびて、その人がわたしの何にあたるか、何親等か、どう呼べばいいかが分かります。',
+    publishedAt: '2026-12-25T00:50:00+09:00',
+    draft: false,
+    aiTools: ['Claude Opus 5.6', 'Claude Sonnet 5.6'],
+  },
 ];
 
 /** 下書きをのぞき、新しい順（同じ日はタイトル順）。新しい配列を返す。 */
@@ -194,7 +202,7 @@ export interface ToolGroup {
 }
 /** どんなときに使うか。新しいツールは、ここにも足す（忘れても「ほかの道具」に出る）。 */
 const GROUPS: readonly { title: string; slugs: readonly string[]; newYear?: boolean }[] = [
-  { title: '年末年始に', slugs: ['aruku-nenga', 'calendar', 'otoshidama', 'pochibukuro', 'hatsuhinode', 'nenga', 'futon', 'shugo-shashin'], newYear: true },
+  { title: '年末年始に', slugs: ['aruku-nenga', 'shinseki', 'calendar', 'otoshidama', 'pochibukuro', 'hatsuhinode', 'nenga', 'futon', 'shugo-shashin'], newYear: true },
   { title: '切る・包む・運ぶ前に', slugs: ['cake', 'tsutsumi', 'kagu', 'katagami'] },
   { title: 'だれかとのことに', slugs: ['warikan', 'kuji', 'tegami', 'tsumetaku-mienai'] },
   { title: '出かける前と、時間のことに', slugs: ['kagi', 'gyakusan', 'koe-no-jikan', 'kiriban'] },
@@ -241,6 +249,7 @@ const FOR_WHOM: Readonly<Record<string, string>> = {
   katagami: '窓をかざる人に',
   pochibukuro: 'お年玉をわたす人に',
   kagi: '鍵をしめたか不安になる人に',
+  shinseki: '親せきが集まる前の人に',
 };
 
 /** この日（月-日）のあいだは、決まった道具を出す。 */

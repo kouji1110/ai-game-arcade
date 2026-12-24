@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>ひざにねこがいるので</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="title.css" />
+    <script src="phrase.js" defer></script>
+    <script src="hand.js"></script>
+  </head>
+  <body>
+    <div id="app" data-screen="title">
+      <section class="screen poster hung" id="title" aria-label="はじめの画面" style="--sheet: #ffaf8a; --sheet-ink: #0f1014">
+        <div class="poster-head">
+          <h1>ひざにねこがいるので</h1>
+          <p>立てません。みかんは、手でたぐりよせる。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="go"><b id="goWord">はじめる</b><span id="goNote"></span></button>
+          <div class="poster-row">
+            <button class="poster-link" id="goList">ほしい物をえらぶ</button>
+            <button class="poster-link" id="goHelp">遊び方</button>
+            <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
+          </div>
+        </div>
+      </section>
+
+      <main id="play" aria-label="ひざにねこがいるので">
+        <canvas id="room" tabindex="0" aria-label="上から見た部屋。矢印キーで手を動かし、スペースキーを押しているあいだ、つかみます。"></canvas>
+        <header id="bar">
+          <button class="icon" id="home" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.500 8 12l6.500 6.500" /></svg></button>
+          <strong id="where"></strong>
+          <button class="icon" id="retry" aria-label="はじめからやりなおす"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8.500A7.500 7.500 0 1 1 4.500 13M6 3.500v5h5" /></svg></button>
+          <button class="icon" id="sound" aria-label="音" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 9.500h3l4-3.500v12l-4-3.500h-3z" /><path class="on" d="M15 9.200a4 4 0 0 1 0 5.600M17.600 6.800a7.400 7.400 0 0 1 0 10.400" /><path class="off" d="M15.500 9.500l5 5M20.500 9.500l-5 5" /></svg></button>
+        </header>
+        <section id="foot">
+          <p id="say"></p>
+          <div id="end" hidden>
+            <h2 id="endTitle"></h2>
+            <p id="endLine"></p>
+            <div class="row"><button class="btn main" id="next"></button><button class="btn" id="again">もう一度</button></div>
+          </div>
+        </section>
+      </main>
+      <p id="live" role="status" aria-live="polite"></p>
+      <div id="sheet" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle"></div></div>
+    </div>
+    <script type="module" src="game.js"></script>
+  </body>
+</html>

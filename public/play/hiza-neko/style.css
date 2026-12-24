@@ -1,0 +1,286 @@
+/* 床板の色の部屋。字は、鉄のおもりに浮き出た字と同じ、太い字 */
+@font-face {
+  font-family: 'Omori';
+  src: url('omori.woff2') format('woff2');
+  font-display: swap;
+}
+:root {
+  --world: #ffb08a;
+  --world-ink: #2b2230;
+  --world-soft: rgba(43, 34, 48, 0.12);
+  --ink: #2b2230;
+  --paper: #fff4dc;
+  --red: #c22a1c;
+  --iron: #2b2933;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #b9794a;
+  color: var(--ink);
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
+body {
+  word-break: auto-phrase;
+  --ph: 1;
+}
+button {
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+#app,
+#play,
+#title {
+  position: absolute;
+  inset: 0;
+}
+#play {
+  display: none;
+}
+#app[data-screen='play'] #play {
+  display: block;
+}
+#title.poster .poster-btn.main {
+  background: var(--iron);
+  color: var(--paper);
+  border-radius: 14px;
+}
+#title.poster .poster-btn b {
+  font: 400 21px/1.2 'Omori', sans-serif;
+}
+#room {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#room:active {
+  cursor: grabbing;
+}
+#bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 52px;
+  padding: 2px 4px 0;
+  padding-top: max(2px, env(safe-area-inset-top, 0px));
+  display: flex;
+  align-items: center;
+  color: var(--paper);
+  pointer-events: none;
+}
+#bar button {
+  pointer-events: auto;
+}
+#where {
+  flex: 1;
+  min-width: 0;
+  font: 400 18px/1.2 'Omori', sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.icon svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#sound[aria-pressed='true'] .off,
+#sound[aria-pressed='false'] .on {
+  display: none;
+}
+#foot {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  left: var(--face, 150px);
+  height: var(--foot, 150px);
+  padding: 6px 14px max(12px, env(safe-area-inset-bottom, 0px)) 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  color: var(--paper);
+  pointer-events: none;
+}
+#foot button {
+  pointer-events: auto;
+}
+#say {
+  margin: 0;
+  font: 400 clamp(17px, 4.7vmin, 27px)/1.4 'Omori', sans-serif;
+  text-wrap: balance;
+}
+#endTitle {
+  margin: 0;
+  font: 400 clamp(20px, 5.8vmin, 34px)/1.2 'Omori', sans-serif;
+}
+#endLine {
+  margin: 3px 0 7px;
+  font-size: clamp(13px, 3.5vmin, 18px);
+  line-height: 1.38;
+  font-weight: 700;
+  white-space: pre-line;
+}
+.row {
+  display: flex;
+  gap: 8px;
+}
+.btn {
+  min-height: 48px;
+  padding: 4px 12px;
+  border: 2.5px solid currentColor;
+  border-radius: 13px;
+  font: 400 15px/1.15 'Omori', sans-serif;
+  white-space: nowrap;
+}
+.btn.main {
+  flex: 1;
+  border-color: var(--paper);
+  background: var(--paper);
+  color: var(--ink);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+button:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 2px;
+}
+#app[data-wide] #foot {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 28px;
+  padding-right: 32px;
+}
+#app[data-wide] #end {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 28px;
+  align-items: center;
+}
+#app[data-wide] #endLine {
+  grid-column: 1;
+  margin: 2px 0 0;
+}
+#app[data-wide] #end .row {
+  grid-area: 1 / 2 / 3 / 3;
+}
+#app[data-wide] .btn.main {
+  min-width: 220px;
+}
+
+#sheet {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  padding: 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(43, 34, 48, 0.7);
+}
+#card {
+  width: min(460px, 100%);
+  max-height: 100%;
+  padding: 18px 16px 16px;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  background: var(--world);
+}
+#card h2 {
+  margin: 0 0 12px;
+  font: 400 24px/1.2 'Omori', sans-serif;
+}
+#card ul {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 700;
+}
+#card .wants {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+#card .want {
+  min-height: 62px;
+  padding: 6px 11px;
+  border: 2.5px solid var(--ink);
+  border-radius: 13px;
+  text-align: left;
+}
+#card .want b {
+  display: block;
+  font: 400 16px/1.25 'Omori', sans-serif;
+}
+#card .want span {
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+#card .want.done {
+  background: var(--iron);
+  color: var(--paper);
+}
+#card .want:disabled {
+  border-style: dashed;
+  opacity: 0.5;
+  cursor: default;
+}
+#card > .btn {
+  width: 100%;
+}
+#live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (hover: none) {
+  #card .keys {
+    display: none;
+  }
+}

@@ -162,7 +162,17 @@ function soba(): string {
   const tying = `${noodle('M118 88q16 20 36 4')}${noodle('M208 66q-30-2-34 22t-20 4')}<circle cx="154" cy="92" r="12" fill="${HI}" stroke="${INK}" stroke-width="4"/>`;
   return `${ground(HI)}<g transform="translate(160 100) scale(.76) translate(-160 -100)"><circle cx="160" cy="100" r="82" fill="${PALE}" stroke="${INK}" stroke-width="13"/>${heap}${tying}</g>`;
 }
+/** Three coins of each, on the two sides of a line: nothing says who does better. The edges are cut away. */
+function threes(): string {
+  const coin = (x: number, y: number, one: boolean) =>
+    `<g transform="translate(${x} ${y})"><circle r="27" fill="${PALE}" stroke="${INK}" stroke-width="5"/>${
+      one ? `<path d="M-7-6l9-8h5v28h-9V-3l-5 4z" fill="${INK}"/>` : `<path d="M10 0L5 8.7H-5L-10 0l5-8.7H5zM10 0h9M5 8.7l5 8.3M-5 8.700l-5 8.300M-10 0h-9M-5-8.700l-5-8.300M5-8.700l5-8.300" fill="none" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>`
+    }</g>`;
+  const row = (y: number, faces: number[]) => faces.map((f, i) => coin(96 + i * 64, y, !!f)).join('');
+  return `${ground(HI)}<g transform="translate(160 100) scale(.8) translate(-160 -100)"><rect x="64" y="96" width="192" height="8" rx="4" fill="${INK}"/>${row(62, [0, 1, 1])}${row(138, [0, 0, 1])}</g>`;
+}
 const ART: Record<string, () => string> = {
+  osaki: threes,
   soba,
   kasa: umbrella,
   mikan: mikans,

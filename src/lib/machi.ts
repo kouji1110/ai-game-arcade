@@ -273,12 +273,15 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
-    // Under the water, below the islets: the next works go here (`FREE` in machi-kaitei.ts, nine places).
+    // Under the water, below the islets: the next works go here (`FREE` in machi-kaitei.ts, five places).
     id: 'kaitei', name: '海の底', wide: true, sea: true, places: [
       { ref: 'page:lab/soba/', spot: '海草のそば屋', x: M, y: UP, label: 'そばの端を結ぶと', kind: '見る' },
       { ref: 'page:tools/kagi/', spot: 'たこが留守番の家', x: R, y: LOW, label: '鍵しめたっけ？', kind: '使う' },
       { ref: 'story:kikoeru-eiga', spot: 'しずんだ映画館', x: TILE.w + M, y: UP },
       { ref: 'game:kinou-no-jibun', spot: '腕ずもうの家', x: TILE.w + R, y: UP },
+      { ref: 'game:hiza-neko', spot: 'ねこのおもりの家', x: TILE.w + L, y: UP },
+      { ref: 'page:lab/osaki/', spot: 'カメの両替所', x: L, y: UP, label: 'お先にどうぞ', kind: '見る' },
+      { ref: 'page:tools/shinseki/', spot: '貝の本家', x: TILE.w + L, y: LOW, label: 'あの人、だれだっけ？', kind: '使う' },
     ],
   },
 ];

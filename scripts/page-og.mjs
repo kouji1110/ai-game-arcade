@@ -173,7 +173,7 @@ const font = await (async () => {
 })();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 /** Titles the browser turns in the middle of a word. */
-const LINES = { futon: ['その部屋に', '何人', 'ねられる？'], kuji: ['ずるが', 'できない', 'くじ引き'], tegami: ['本音を', 'たてに', 'かくす手紙'] };
+const LINES = { shinseki: ['あの人、', 'だれだっけ？'], futon: ['その部屋に', '何人', 'ねられる？'], kuji: ['ずるが', 'できない', 'くじ引き'], tegami: ['本音を', 'たてに', 'かくす手紙'] };
 /** The signs of the tools, printed at the size of the card. */
 const signs = new Map();
 const asked = names('tool-signs', '.html').filter((s) => paths.includes(`/tools/${s}/`));
