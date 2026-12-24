@@ -14,6 +14,7 @@
         touch-action: manipulation;
       }
       body {
+        overflow: clip; /* #stage は縮める前の大きさで置かれる。中のものに焦点が移っても、画面ごとずれない */
         display: flex;
         align-items: center;
         justify-content: center;
