@@ -2729,5 +2729,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 279,
+    "due": 292,
+    "text": "第292回までに、くじ引き・声に出すと何秒・キリのいい日さがしの3本を、見本が入った状態から始まるようにする",
+    "forecast": 60,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]
