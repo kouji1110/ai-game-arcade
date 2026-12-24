@@ -21,7 +21,7 @@ describe('the first move of the games of words', () => {
   });
 
   it('相づち長電話 brings its three buttons one by one', () => {
-    const lesson = file('nagadenwa').match(/const LESSON = \[[^]*?\n {6}\];/)![0];
+    const lesson = file('nagadenwa', 'logic.js').match(/const LESSON = \[[^]*?\n\];/)![0];
     expect([...lesson.matchAll(/kind: '(\w)', show: (\d)/g)].map((m) => m[1] + m[2])).toEqual(['u1', 'h2', 'a3']);
     const tips = [...lesson.matchAll(/tip: '([^']+)'/g)].map((m) => m[1]!);
     expect(tips).toHaveLength(6);
