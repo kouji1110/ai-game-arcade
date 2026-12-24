@@ -2837,5 +2837,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 291,
+    "due": 304,
+    "text": "第304回までに、「まんなかの字」を、何も知らない役のAI3人に遊んでもらい、点の平均が7点以上になる（作り直す前は4点）",
+    "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]
