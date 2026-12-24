@@ -1,46 +1,47 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ZukanVols from '../../components/ZukanVols.astro';
-import { ITEMS, byTrain, codeOf, zukanPath } from '../../lib/zukan/items';
-import { seaPath } from '../../lib/zukan/umi';
-import { microPath } from '../../lib/zukan/mikuro';
-import { knotPath } from '../../lib/zukan/musubi';
-import { joinBase } from '../../lib/paths';
+import { ITEMS, byTrain, spacePath } from '../../lib/zukan/items';
+import { SEA, seaPath } from '../../lib/zukan/umi';
+import { MICRO, microPath } from '../../lib/zukan/mikuro';
+import { KNOTS, knotPath } from '../../lib/zukan/musubi';
 import { pic } from '../../lib/pic';
 
 const base = import.meta.env.BASE_URL;
+const nearest = Math.min(...ITEMS.filter((i) => i.act !== 'chase').map((i) => i.km));
+// The shelf: one spine to a volume. No living creature stands for ミクロ.
+const BOOKS = [
+  { id: 'uchuu', title: '宇宙', href: spacePath(base), pic: '/zukan/pulsar.jpg', count: ITEMS.length, line: `お届けは、最短で${byTrain(nearest)}` },
+  { id: 'umi', title: '深海', href: seaPath(base), pic: '/zukan/umi/kairoudouketsu.jpg', count: SEA.length, line: '下へ送ると、もぐります' },
+  { id: 'mikuro', title: 'ミクロ', href: microPath(base), pic: '/zukan/mikuro/shio.jpg', count: MICRO.length, line: '下へ送ると、小さくなります' },
+  { id: 'musubi', title: '結び目', href: knotPath(base), pic: '/zukan/musubi/chou.jpg', count: KNOTS.length, line: '下まで、1本のひもです' },
+];
 ---
 
-<BaseLayout title="マニアック図鑑 宇宙" description="取りよせられない物のカタログ。スポンジの月、いちばん黒い惑星、ガラスの雨が横に降る星など、宇宙の変なものを16点。">
-  <div class="zk band">
-    <header class="zk-head">
-      <ZukanVols at="uchuu" />
-      <h1><span class="nw">取りよせられない</span><span class="nw">物の、カタログ。</span></h1>
-      <p>どれも、本当にあるものです。近い順に16点。「お届け」は、新幹線で休まず走ったときの目安です。</p>
+<BaseLayout title="マニアック図鑑" description="本当にあるのに、取りよせられない物の図鑑。宇宙、深海、ミクロ、結び目の全4巻。">
+  <div class="zks">
+    <header class="zks-head">
+      <h1>マニアック図鑑</h1>
+      <p>本当にあるのに、取りよせられない物</p>
     </header>
-    <ol class="zk-grid">
+    <ul class="zks-shelf">
       {
-        ITEMS.map((item, i) => (
-          <li>
-            <a href={zukanPath(base, item.slug)} data-new-id={`z:${item.slug}`}>
-              <img {...pic(joinBase(base, `zukan/${item.slug}.jpg`), 172, 280)} alt="" width="640" height="640" loading={i < 4 ? 'eager' : 'lazy'} decoding="async" />
-              <span class="zk-code num">{codeOf(item)}</span>
-              <b>{item.yomi}</b>
-              <span class="zk-name">{item.name}</span>
-              <span class="zk-ship">お届け <strong class="num">{item.act === 'chase' ? 'できません' : byTrain(item.km)}</strong></span>
+        BOOKS.map((b, i) => (
+          <li class={`zks-${b.id}`}>
+            <a href={b.href}>
+              <img {...pic(b.pic, 390, 940, 700)} alt="" width="960" height="960" decoding="async" />
+              <b>{[...b.title].map((letter) => <i>{letter}</i>)}</b>
+              <span class="zks-foot">
+                <small class="num">第{i + 1}巻・{b.count}点</small>
+                <span>{b.line}</span>
+              </span>
             </a>
           </li>
         ))
       }
-    </ol>
-    <nav class="zk-doors" aria-label="ほかの巻">
-      <a href={seaPath(base)}><img {...pic('/zukan/umi/chouchinankou.jpg', 136, 260)} alt="" width="960" height="960" loading="lazy" decoding="async" /><span><small>第2巻 深海</small><b>下へ送ると、もぐります。</b></span></a>
-      <a href={microPath(base)}><img {...pic('/zukan/mikuro/shio.jpg', 136, 260)} alt="" width="960" height="960" loading="lazy" decoding="async" /><span><small>第3巻 ミクロ</small><b>下へ送ると、小さくなります。</b></span></a>
-      <a href={knotPath(base)}><img {...pic('/zukan/musubi/awaji.jpg', 136, 260)} alt="" width="800" height="800" loading="lazy" decoding="async" /><span><small>第4巻 結び目</small><b>いちばん下まで、1本のひもです。</b></span></a>
-    </nav>
+    </ul>
   </div>
 </BaseLayout>
 
 <style is:global>
-  @import '../../styles/zukan.css';
+  @import '../../styles/zukan-shelf.css';
 </style>

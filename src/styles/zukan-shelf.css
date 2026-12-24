@@ -1,0 +1,207 @@
+/* マニアック図鑑の入口 (/zukan/): four huge books side by side, edge to edge. Each keeps its volume's own ground in both themes. */
+main:has(> .zks) {
+  padding-bottom: 0;
+}
+
+.zks-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 14px;
+  padding: 10px 0;
+}
+
+.zks-head h1 {
+  margin: 0;
+  font-size: var(--fs-md);
+}
+
+.zks-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.zks-shelf {
+  display: flex;
+  height: max(560px, 100svh - 170px);
+  margin: 0 calc(50% - 50vw);
+  padding: 0;
+  list-style: none;
+}
+
+.zks-shelf li {
+  flex: 1 1 0;
+  min-width: 0;
+  transition: flex-grow 0.45s var(--ease);
+}
+
+.zks-shelf li:focus-within {
+  flex-grow: 1.9;
+}
+
+@media (hover: hover) {
+  .zks-shelf li:hover {
+    flex-grow: 1.9;
+  }
+
+  .zks-shelf li:hover small {
+    background: var(--hi);
+    color: var(--on-hi);
+  }
+}
+
+.zks-uchuu { --g: #000; --t: #fff; }
+.zks-umi { --g: #060d15; --t: #fff; }
+.zks-mikuro { --g: #ecf0f1; --t: #101114; }
+.zks-musubi { --g: #c33b2d; --t: #fff; }
+
+.zks-shelf a {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 0;
+  background: var(--g);
+  color: var(--t);
+  text-decoration: none;
+}
+
+/* The ring that shows which book the keyboard is on lies over the picture. */
+.zks-shelf a:focus-visible {
+  outline: none;
+  border-radius: 0;
+}
+
+.zks-shelf a:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 8px solid var(--hi);
+}
+
+.zks-shelf img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.zks-shelf b {
+  position: absolute;
+  top: 36px;
+  left: 50%;
+  translate: -50% 0;
+  font-family: var(--display);
+  font-size: clamp(3.5rem, min(9vw, 15svh), 9rem);
+  font-weight: 800;
+  line-height: 1.06;
+  white-space: nowrap;
+  /* Cut out from its picture by an edge of the book's own colour, as printed lettering is. */
+  -webkit-text-stroke: 0.1em var(--g);
+  paint-order: stroke fill;
+}
+
+/* One letter under the other, each on its own line: the cut display font has no upright measures, and as vertical text its characters fall on each other. */
+.zks-shelf b i {
+  display: block;
+  font-style: normal;
+}
+
+.zks-foot {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 16px 8px 24px;
+  background: var(--g);
+  font-weight: 800;
+  text-align: center;
+}
+
+.zks-foot small {
+  padding: 2px 12px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-sm);
+}
+
+.zks-foot > span {
+  min-height: 3em;
+  font-size: var(--fs-sm);
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+/* A tablet: a taller header, and on an upright one so narrow a strip that the salt shows its small neighbours. */
+@media (min-width: 701px) and (max-width: 1100px) {
+  .zks-shelf {
+    height: max(560px, 100svh - 216px);
+  }
+}
+
+@media (min-width: 701px) and (max-aspect-ratio: 1/1) {
+  .zks-mikuro img {
+    object-position: 82% 50%;
+  }
+}
+
+@media (max-width: 700px) {
+  .zks-shelf {
+    flex-direction: column;
+    height: max(480px, 100svh - 234px);
+  }
+
+  .zks-shelf li {
+    flex: 1 1 0;
+    min-height: 120px;
+  }
+
+  .zks-shelf li:hover,
+  .zks-shelf li:focus-within {
+    flex-grow: 1;
+  }
+
+  .zks-shelf b {
+    top: 14px;
+    left: 18px;
+    translate: none;
+    font-size: clamp(2.25rem, min(13vw, 6svh), 4rem);
+  }
+
+  .zks-shelf b i {
+    display: inline;
+  }
+
+  .zks-foot {
+    inset: auto auto 0 0;
+    justify-items: start;
+    gap: 0;
+    padding: 0 18px 12px;
+    background: none;
+    text-align: left;
+    -webkit-text-stroke: 5px var(--g);
+    paint-order: stroke fill;
+  }
+
+  /* The thing stands to the right of its title (the pulsar is already clear of it, and would show a cut edge). */
+  .zks-shelf .zks-umi img,
+  .zks-shelf .zks-mikuro img {
+    translate: 22% 0;
+  }
+
+  .zks-foot small {
+    padding: 0;
+  }
+
+  .zks-foot > span {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zks-shelf li {
+    transition: none;
+  }
+}

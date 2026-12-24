@@ -7,7 +7,7 @@ import long from '../../../data/musubi/long.json';
 import { HEAD } from '../../../lib/zukan/himo/stage';
 import { KNOTS, knotCode, knotPath } from '../../../lib/zukan/musubi';
 import { HEAD_GROUND, SCENES } from '../../../lib/zukan/musubi-scenes';
-import { zukanPath } from '../../../lib/zukan/items';
+import { spacePath } from '../../../lib/zukan/items';
 import { pic } from '../../../lib/pic';
 
 const base = import.meta.env.BASE_URL;
@@ -50,7 +50,7 @@ const base = import.meta.env.BASE_URL;
       <div class="mu-in">
         <h2>おしまいです。<br />ここまで、<span class="nw"><b class="num" data-total>10</b>m ありました。</span></h2>
         <p>太さ8mmのひもとして、このページに見えているぶんを、はかりました。</p>
-        <p class="mu-go"><button type="button" class="btn btn-hi" data-haul>上まで、たぐる</button><a class="btn btn-quiet" href={zukanPath(base)}>宇宙へ行く</a></p>
+        <p class="mu-go"><button type="button" class="btn btn-hi" data-haul>上まで、たぐる</button><a class="btn btn-quiet" href={spacePath(base)}>宇宙へ行く</a></p>
       </div>
     </section>
   </div>

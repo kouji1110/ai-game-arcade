@@ -2,7 +2,7 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ZukanVols from '../../../components/ZukanVols.astro';
 import { HAIR, MICRO, isBeyond, lengthText, microCode, microPath } from '../../../lib/zukan/mikuro';
-import { zukanPath } from '../../../lib/zukan/items';
+import { spacePath } from '../../../lib/zukan/items';
 import { pic } from '../../../lib/pic';
 
 const base = import.meta.env.BASE_URL;
@@ -64,7 +64,7 @@ const gap = (i: number) => (i ? Math.round(24 + Math.log2(MICRO[i - 1]!.span / M
     <div class="zmi-end">
       <h2>髪の毛は、もう、<br />見わたすかぎりの地面です。</h2>
       <p>足もとに草のように生えているのは、髪の毛をおおう、あぶらの分子。1本の高さは、100万分の1〜2ミリです。</p>
-      <p class="zmi-go"><button type="button" class="btn btn-hi" data-grow>大きく、もどる</button><a class="btn btn-quiet" href={zukanPath(base)}>宇宙へ行く</a></p>
+      <p class="zmi-go"><button type="button" class="btn btn-hi" data-grow>大きく、もどる</button><a class="btn btn-quiet" href={spacePath(base)}>宇宙へ行く</a></p>
     </div>
     <div class="zmi-hold" aria-hidden="true"><canvas data-stage></canvas><p class="zmi-hair" data-hair></p></div>
   </div>

@@ -142,6 +142,8 @@ export const ITEMS: readonly Item[] = [
 export const PUBLISHED = '2026-12-23T15:12:00+09:00';
 export const itemOf = (slug: string) => ITEMS.find((i) => i.slug === slug);
 export const zukanPath = (base: string, slug = '') => `${base.replace(/\/$/, '')}/zukan/${slug ? `${slug}/` : ''}`;
+/** 第1巻「宇宙」. `zukanPath(base)` with no slug is the shelf of all the volumes. */
+export const spacePath = (base: string) => zukanPath(base, 'uchuu');
 /** 品番: U-01… in the order of the catalogue, nearest first. */
 export const codeOf = (item: Item) => `U-${String(ITEMS.indexOf(item) + 1).padStart(2, '0')}`;
 

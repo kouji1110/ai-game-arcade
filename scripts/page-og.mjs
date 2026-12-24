@@ -26,6 +26,7 @@ const all = [
   ...names('src/content/mysteries', '.md').map((s) => `/mysteries/${s}/`),
   '/lab/',
   '/zukan/',
+  '/zukan/uchuu/',
   '/zukan/mikuro/',
   '/zukan/musubi/',
   '/damashie/',
