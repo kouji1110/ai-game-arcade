@@ -22,6 +22,9 @@ const APPARENT = (2 / (DIP * RAD) ** 2) / (EARTH_KM * 1000);
 
 export const STAND = 1.5;
 export const LIE = 0.2;
+/** How tall somebody may say they are (cm), and where the eyes of somebody that tall are (m): 160 cm gives STAND. */
+export const TALL = { least: 80, most: 200, usual: 160 } as const;
+export const eyeFor = (cm: number): number => Math.round(cm * 0.9375) / 100;
 export const TOWER = 100;
 /** A lift of an observation deck, and somebody running down stairs (metres straight down a second). */
 export const LIFT_SPEED = 4;
@@ -150,7 +153,10 @@ export const CROWD = [
 ] as const;
 export type CrowdId = (typeof CROWD)[number]['id'];
 /** Seconds after somebody standing (before: negative) at which an eye on the same beach sees the sun. */
-export const seesAt = (rate: number, eye: number): number => gapOf(rate, STAND, eye);
+export const seesAt = (rate: number, eye: number, stand = STAND): number => gapOf(rate, stand, eye);
+/** Which of the seven on the beach we are (1: the first to see it), the tortoise included. */
+export const turnOf = (stand: number): number => 1 + CROWD.filter((c) => c.eye > stand).length;
+export const EVERYBODY = CROWD.length + 1;
 /** The tortoise sees it last, and the scene waits for him. */
 const LAST = 1.8;
 
@@ -158,6 +164,8 @@ export type SceneId = 'beach' | 'tower';
 export interface Run {
   scene: SceneId;
   rate: number;
+  /** The height of our own eyes when we stand on the beach. */
+  stand: number;
   /** Seconds since the light reached the starting height (negative: still dark). */
   t: number;
   eye: number;
@@ -173,12 +181,13 @@ export interface Run {
 }
 /** A sunrise counts once it has been watched this long. */
 export const WATCH = 1;
-export const topOf = (scene: SceneId): number => (scene === 'beach' ? STAND : TOWER);
+export const topOf = (run: Pick<Run, 'scene' | 'stand'>): number => (run.scene === 'beach' ? run.stand : TOWER);
 export const lowOf = (scene: SceneId): number => (scene === 'beach' ? LIE : STAND);
-export const startRun = (scene: SceneId, rate: number): Run => ({
-  scene, rate, t: scene === 'beach' ? -5 : -4, eye: topOf(scene), speed: 0, down: false, lit: 0, dark: 9, count: 0, seen: [], over: false,
+/** On the beach it begins early enough to see the first of them see it, however small we are. */
+export const startRun = (scene: SceneId, rate: number, stand = STAND): Run => ({
+  scene, rate, stand, t: scene === 'beach' ? Math.min(-5, seesAt(rate, CROWD[0].eye, stand) - 2) : -4, eye: topOf({ scene, stand }), speed: 0, down: false, lit: 0, dark: 9, count: 0, seen: [], over: false,
 });
-export const lightOf = (run: Run): number => lightAt(run.rate, topOf(run.scene), Math.max(0, run.t));
+export const lightOf = (run: Run): number => lightAt(run.rate, topOf(run), Math.max(0, run.t));
 export const inLight = (run: Run): boolean => run.t >= 0 && run.eye >= lightOf(run);
 
 /** Moves the scene on by `dt` seconds (small steps). Lying down happens in about half a second. */
@@ -201,6 +210,6 @@ export function step(run: Run, dt: number): void {
     run.lit = 0;
     run.dark += dt;
   }
-  const last = lightOf(run) <= lowOf(run.scene) && run.lit >= WATCH && (run.scene === 'tower' || run.t > seesAt(run.rate, CROWD.at(-1)!.eye) + LAST);
+  const last = lightOf(run) <= lowOf(run.scene) && run.lit >= WATCH && (run.scene === 'tower' || run.t > seesAt(run.rate, CROWD.at(-1)!.eye, run.stand) + LAST);
   if (last) run.over = true;
 }

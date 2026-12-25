@@ -88,6 +88,7 @@ svg, canvas { display: block; }
 .signs b { font-size: 14.5px; font-weight: 800; }
 /* 効きめの札 */
 .signs em { position: absolute; top: 0; right: 0; padding: 0 7px; border-radius: 5px; background: #24346f; color: var(--sub); font-size: 13px; font-style: normal; font-weight: 800; line-height: 19px; white-space: nowrap; word-break: normal; --ph: 0; }
+.signs em i { margin-left: 6px; font-style: normal; }
 .signs em.wet { background: var(--wet); color: #fff; }
 .signs em.dry { background: var(--gold); color: var(--night); }
 .signs li:has(em) small { padding-right: 0; }

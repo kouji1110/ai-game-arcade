@@ -8,6 +8,7 @@ import {
   dailyRound,
   dayScore,
   effectTag,
+  steps,
   effectWord,
   fromOldScore,
   histRows,
@@ -392,6 +393,15 @@ function tagSigns() {
     li.appendChild(em);
   });
 }
+/** 答えの出た朝に、しるしを1つ見るごとに確率がどう動いたかを書きそえる。さいごの数が「計算すると」の%になる。 */
+function stepSigns() {
+  const at = steps(S.days[S.i].obs);
+  [...$('signs').querySelectorAll('em')].forEach((em, i) => {
+    const to = document.createElement('i');
+    to.textContent = i ? `→${at[i + 1]}%` : `ふだん${at[0]}%→${at[1]}%`;
+    em.appendChild(to);
+  });
+}
 
 function renderDay() {
   const d = S.days[S.i];
@@ -461,6 +471,8 @@ function send() {
   if (S.teach && !S.i) $('voice').textContent = p === 50 ? '50%は何も言わないのと同じで、0点です。言い切るほど当たれば増え、外すと大きく減ります。' : (d.rained ? p : 100 - p) > 50 ? '当たり。もっと言い切れば、もっと高い点。外すと、大きく減ります。' : 'はずれ。言い切って外すほど大きく減ります。迷う日は、50%の近くへ。';
   $('next').textContent = S.i + 1 >= S.days.length ? '結果を見る' : '次の夕方へ';
   if (!$('signs').querySelector('em')) tagSigns();
+  stepSigns();
+  if (S.teach && S.i === 1) $('voice').textContent = '何も見なければ40%。しるしを1つ見るごとに動いて、さいごが「計算すると」の%です。';
   lead('');
   $('totalBox').textContent = minus(total()) + '点';
   renderStrip();

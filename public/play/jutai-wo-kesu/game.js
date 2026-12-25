@@ -5,7 +5,7 @@ import { drawBoard, makeBoard } from './board.js';
 import { newWave, trackFront, trackWave } from './wave.js';
 import { coachRing, createRing, flows, stepRing } from './ring.js';
 import { drawRing, makeRing } from './ring-draw.js';
-import { OTHER, mistake, rescue } from './replay.js';
+import { OTHER, mistake, note, rescue, rolledOn, wouldStand } from './replay.js';
 import { openFilm, share, sign } from './film.js';
 
 const SLUG = 'jutai-wo-kesu';
@@ -148,6 +148,40 @@ function count(no) {
   knock(counts.size);
 }
 
+/* ---------- the cars that did not have to stand ---------- */
+
+/** The drive as it was when each wave set out ahead, and who has come to stand since then. */
+let kept = [];
+/** After a wave went out: who would stand now with an ordinary driver, and who rolled on instead. */
+let spare = null;
+/** Seconds the yellow numbers stay after the last one. */
+const STAY = 4;
+function newSpare() {
+  kept = [];
+  spare = null;
+}
+function sparing(ahead) {
+  for (const k of kept) note(k.stood, run);
+  if (ahead?.born) kept = [...kept.slice(-2), { t: run.t, run: structuredClone(run), stood: [] }];
+  if (ahead?.gone) {
+    const from = kept.find((k) => k.t === ahead.from);
+    const list = from ? wouldStand(from.run) : [];
+    if (list.length) spare = { list, stood: from.stood, saved: new Map(), at: run.t };
+  }
+  if (!spare) return;
+  // `stood` goes on being written as long as its wave is remembered; after that it is written here.
+  if (!kept.some((k) => k.stood === spare.stood)) note(spare.stood, run);
+  const no = rolledOn(spare.list, spare.stood, run.t);
+  for (const s of spare.saved.values()) s.u = Math.min(1, s.u + DT * 4);
+  if (no !== null) {
+    const n = spare.saved.size + 1;
+    spare.saved.set(no, { n, u: 0 });
+    spare.at = run.t;
+    chime(n + 2);
+    say(`波が消えて、うしろの${n}台が\n止まらずにすんだ`, 3);
+  } else if (!spare.list.length && run.t > spare.at + STAY) spare = null;
+}
+
 /* ---------- screens ---------- */
 
 function show(name) {
@@ -236,6 +270,7 @@ function startRing(then) {
   $('burn').hidden = true;
   $('after').hidden = true;
   $('pedal').hidden = $('voice').hidden = false;
+  $('pedal').style.visibility = '';
   $('ringNext').textContent = then.id === 'daily' ? '今日の道へ' : `${then.name}へ`;
   app.classList.add('ringing', 'coached');
   show('play');
@@ -392,8 +427,8 @@ function advice() {
   if (run.auto) return down ? 'ブレーキ中。はなして！' : '近すぎてブレーキがかかった';
   if (down !== cue) return why;
   if (cue) return 'その調子';
-  if (run.cars.slice(Math.max(0, run.me - 5), run.me).some((c) => c.brake > 0)) return '前が赤い。そのまま待って';
-  return gapOf(run) < 45 ? 'そのまま。もうすこしあけよう' : 'そのまま待って';
+  if (run.cars.slice(Math.max(0, run.me - 5), run.me).some((c) => c.brake > 0)) return '前が赤い。はなしたまま待って';
+  return gapOf(run) < 45 ? 'はなしたまま、もうすこしあけよう' : 'はなしたまま待って';
 }
 
 /** Seconds of the introduction: whose road it is, and then the queue between that car and yours. */
@@ -424,6 +459,7 @@ function start(s, withCoach = s.id === STAGES[0].id && !best[s.id]) {
   why = '';
   front = [];
   newCounts(null);
+  newSpare();
   $('whose').textContent = `「${s.tag}」の車`;
   $('say').textContent = '';
   ready = { t: 0, end: INTRO.who + (best[s.id] ? 0 : INTRO.chain) };
@@ -448,7 +484,7 @@ function hud() {
   const now = standing(run);
   $('stops').textContent = `${now}台`;
   const same = usual.run.stillLog[Math.min(run.stillLog.length, usual.run.stillLog.length) - 1] ?? 0;
-  $('usual').textContent = same || now ? `ふつうなら ${same}台` : '';
+  $('usual').textContent = same || now ? `ふつうの人なら ${same}台` : '';
   const gap = gapOf(run);
   // While the pedal is pushed against the brake, the seconds left stand where the scale was: under the car.
   const hot = !fast && down && (run.auto || run.t - (run.last ?? -9) < 0.7);
@@ -459,6 +495,8 @@ function hud() {
   $('needle').style.setProperty('--n', String(Math.min(100, Math.max(0, gap))));
   $('needle').firstElementChild.textContent = `${Math.max(0, Math.round(gap))}m`;
   $('pedal').classList.toggle('on', down);
+  // Arrived: there is nothing left to press, but the picture keeps its place.
+  $('pedal').style.visibility = fast ? 'hidden' : '';
   if (coached && ready === null) voice(advice());
   if (ready === null) hush();
 }
@@ -487,8 +525,10 @@ function tick() {
   hand.push(fast ? OTHER : Number(down));
   step(run, fast ? null : down);
   const ahead = fast ? null : trackFront(front, run, DT);
-  if (ahead && !ahead.gone) tickAhead(ahead.i);
-  else if (ahead) {
+  if (!fast) sparing(ahead);
+  if (ahead?.gone === false) tickAhead(ahead.i);
+  else if (ahead?.gone) {
+    say('波が消えた！', 3);
     tone(660, 0.3, 0.08);
     tone(990, 0.4, 0.08, 'sine', 0.12);
   }
@@ -524,6 +564,7 @@ function tick() {
   if (!fast && run.cars[run.me].at) {
     fast = true;
     newCounts(null);
+    newSpare();
     front = [];
     say(`あなたは着いた。あとは「${stage.tag}」の車`, 40);
   }
@@ -703,7 +744,7 @@ function draw(now) {
   drawRoad(g, scene, stage, run, now, down);
   const intro = ready !== null;
   const lit = intro && ready.t > INTRO.who ? Math.ceil(Math.min(1, (ready.t - INTRO.who) / (INTRO.chain * 0.7)) * 24) : intro ? 1 : undefined;
-  drawBoard(g, scene.board, run, { sky: stage.sky, tag: stage.tag, meTag: intro && ready.t < INTRO.who ? '' : 'あなた', goal: stage.place, front, now, calm, counts, fresh, glow: lit });
+  drawBoard(g, scene.board, run, { sky: stage.sky, tag: stage.tag, meTag: intro && ready.t < INTRO.who ? '' : 'あなた', goal: stage.place, front, saved: spare?.saved, now, calm, counts, fresh, glow: lit });
 }
 
 function frame(now) {

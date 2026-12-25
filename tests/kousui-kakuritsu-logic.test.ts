@@ -20,6 +20,7 @@ import {
   reviewWord,
   signed,
   snap,
+  steps,
   trueChance,
 } from '../public/play/kousui-kakuritsu/logic.js';
 
@@ -55,6 +56,21 @@ describe('kousui-kakuritsu chance', () => {
     ]);
     expect(wet).toBeGreaterThan(0.9);
     expect(wet).toBeLessThanOrEqual(0.95);
+  });
+
+  it('shows the way from no sign to the last one, which is the chance of that day', () => {
+    for (const d of makeRound(7, 14)) {
+      const way = steps(d.obs);
+      expect(way).toHaveLength(SIGNS_PER_DAY + 1);
+      expect([way[0], way.at(-1)]).toEqual([40, Math.round(d.chance * 100)]);
+      // Each step goes the way its label says, and an unrelated sign does not move it.
+      d.obs.forEach((o: any, i: number) => {
+        const { dir } = effectTag(o.id, o.s);
+        if (dir > 0) expect(way[i + 1]).toBeGreaterThanOrEqual(way[i]!);
+        else if (dir < 0) expect(way[i + 1]).toBeLessThanOrEqual(way[i]!);
+        else expect(way[i + 1]).toBe(way[i]);
+      });
+    }
   });
 
   it('makes five different signs a day', () => {

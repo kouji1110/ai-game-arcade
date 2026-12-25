@@ -140,6 +140,7 @@ function places(board, run) {
 /**
  * o: { sky, tag (words over the last car), now (ms), calm, counts: Map(no → n), fresh: Map(no → 0…1),
  *      glow: how many cars from the end are lit, for the introduction, meTag, goal: the name of the place at the goal,
+ *      saved: Map(no → { n, u: 0…1 }): the cars that were spared a stop,
  *      room: write the metres on the yellow road, front: the waves coming from ahead (wave.js) }
  */
 export function drawBoard(g, board, run, o) {
@@ -212,6 +213,13 @@ export function drawBoard(g, board, run, o) {
     run.cars.forEach((q, i) => {
       const n = o.counts.get(q.no);
       if (n && q.v < 2 && d[i] !== undefined) number(g, at(d[i]), car, String(n), o.fresh?.get(q.no) ?? 1);
+    });
+  }
+  // Who rolled on where an ordinary driver would have made them stand: counted in yellow.
+  if (o.saved?.size) {
+    run.cars.forEach((q, i) => {
+      const s = o.saved.get(q.no);
+      if (s && d[i] !== undefined) number(g, at(d[i]), car, String(s.n), s.u, HI, '#0f1014');
     });
   }
   if (o.room && !home && end - d[run.me] > car * 1.7) metres(g, at((d[run.me] + car * 0.5 + end) / 2), car, `${Math.round((run.cars[run.me - 1]?.x ?? run.stage.goal) - me.x - CAR)}m`);
@@ -335,14 +343,14 @@ export function metres(g, p, car, text, road = '#0a0d16') {
 }
 
 /** The how manieth it was to come to stand. u: 0 just now, 1 and more some time ago. */
-export function number(g, p, car, text, u) {
+export function number(g, p, car, text, u, back = RED, ink = '#ffffff') {
   if (p.out) return;
   const r = Math.max(8, car * 0.4) * (u < 1 ? 1.7 - 0.7 * u : 1);
-  g.fillStyle = RED;
+  g.fillStyle = back;
   g.beginPath();
   g.arc(p.x, p.y, r, 0, 7);
   g.fill();
-  g.fillStyle = '#ffffff';
+  g.fillStyle = ink;
   g.font = `900 ${r * (text.length > 1 ? 1.05 : 1.3)}px ${FONT}`;
   g.textAlign = 'center';
   g.textBaseline = 'middle';

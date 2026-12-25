@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MAP, mapX, mapY } from '../src/lib/hinode-map';
 import {
-  CROWD, LIE, PLACES, STAND, climb, defaultDay, earthFrom, gapOf, inLight, lastFloor, lightOf, morningLon, morningOf, placeOf, riseAt, seesAt, stairs, startRun, step, sunAt, type Run,
+  CROWD, LIE, PLACES, STAND, climb, defaultDay, earthFrom, gapOf, inLight, lastFloor, lightOf, morningLon, morningOf, placeOf, riseAt, seesAt, stairs, startRun, step, sunAt, TALL, eyeFor, turnOf, type Run,
 } from '../src/lib/hinode';
 
 const jst = (ms: number) => new Date(ms + 9 * 3_600_000).toISOString().slice(11, 19);
@@ -99,6 +99,17 @@ describe('the others on the beach', () => {
     const lying = seesAt(rate, LIE);
     expect(lying).toBeGreaterThan(at.at(-2)!);
     expect(lying).toBeLessThan(at.at(-1)!);
+  });
+  it('take their turn round our own height, and however tall we are there is a second sunrise', () => {
+    expect(eyeFor(TALL.usual)).toBe(STAND);
+    expect([80, 110, 130, 160, 175, 200].map((cm) => turnOf(eyeFor(cm)))).toEqual([5, 4, 3, 3, 2, 2]);
+    for (const cm of [TALL.least, 120, TALL.most]) {
+      const start = startRun('beach', rate, eyeFor(cm));
+      expect(start.t).toBeLessThan(seesAt(rate, CROWD[0].eye, eyeFor(cm)));
+      const run = play(start, (r) => r.count > 0);
+      expect(run.count, `${cm}cm`).toBe(2);
+      expect(run.seen[1]! - run.seen[0]!).toBeCloseTo(gapOf(rate, eyeFor(cm), LIE), 0);
+    }
   });
   it('are waited for: the scene ends only after the tortoise has seen it', () => {
     const run = play(startRun('beach', rate), (r) => r.count > 0);

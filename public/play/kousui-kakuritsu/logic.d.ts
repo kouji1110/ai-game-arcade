@@ -17,6 +17,7 @@ export const FREE_DAYS: number;
 export function mulberry32(a: number): () => number;
 export function hashStr(s: string): number;
 export function trueChance(obs: Obs[]): number;
+export function steps(obs: Obs[]): number[];
 export function makeDay(rng: () => number): Day;
 export function makeRound(seed: number, n: number): Day[];
 export function dailyRound(ymd: string): Day[];

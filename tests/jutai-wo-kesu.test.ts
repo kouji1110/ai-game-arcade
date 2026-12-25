@@ -163,7 +163,7 @@ describe('渋滞を消す1台', () => {
           sim.step(run, want(run));
           const e = trackFront(waves, run, DT) as any;
           if (waves.length && !log.first) log.first = run.t;
-          if (e && !e.gone && e.i === run.me - 1 && !log.near) log.near = run.t;
+          if (e && !e.gone && !e.born && e.i === run.me - 1 && !log.near) log.near = run.t;
           if (e?.gone && !log.gone++) {
             expect(gapOf(run)).toBeGreaterThan(20);
             log.out = run.t;
@@ -178,6 +178,37 @@ describe('渋滞を消す1台', () => {
       const bad = watch(close());
       expect(bad.out === 0 || bad.out > good.out + 20, stage.id).toBe(true);
     }
+  });
+});
+
+describe('the cars that did not have to stand', () => {
+  /** Drives a road and collects who is said to have been spared a stop, as the game does. */
+  function spared(stage: any, want: (run: any) => boolean) {
+    const run: any = sim.createRun(stage);
+    const waves: any[] = [];
+    const kept: any[] = [];
+    while (!run.cars[run.me].at) {
+      sim.step(run, want(run));
+      const e = trackFront(waves, run, DT) as any;
+      for (const k of kept) {
+        replay.note(k.stood, run);
+        const no = k.list && replay.rolledOn(k.list, k.stood, run.t);
+        if (no) k.ok.push(no);
+      }
+      if (e?.born) kept.push({ t: run.t, run: structuredClone(run), stood: [], ok: [] });
+      if (e?.gone) {
+        const k = kept.find((q) => q.t === e.from);
+        k.list = replay.wouldStand(k.run);
+      }
+    }
+    return kept.filter((k) => k.ok.length);
+  }
+  it.each(STAGES.map((s: any) => [s.id, s]))('%s: several after the first wave that goes out, and none of them stands later in it', (_id, stage: any) => {
+    const [first] = spared(stage, careful);
+    expect(first.ok.length).toBeGreaterThan(4);
+    expect(first.ok.filter((no: number) => first.stood.includes(no))).toEqual([]);
+    // One after the other from the yellow car backwards.
+    expect(first.ok).toEqual(first.ok.toSorted((a: number, b: number) => a - b));
   });
 });
 

@@ -150,10 +150,15 @@ export function days(c, X, Y, R, list, font, hub = 0.36) {
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   const size = R * (n > 7 ? 0.108 : 0.165);
-  c.font = `${size}px ${font}`;
   list.forEach((d, i) => {
     const m = TOP + (i + 0.5) * w;
-    const q = R * (d.torn ? 0.8 : (hub + d.R * 0.95) * 0.5); // まん中の円と、布の先のあいだ。ちぎれた布はその外
+    // まん中の円と、布の先のあいだ。ちぎれた布はその外。短い布では、字を小さくして布からはみ出さないようにする
+    const end = d.R * (1 - 0.72 * (1 - Math.cos(w / 2)) - 0.075) - 0.02;
+    const q = R * (d.torn ? 0.8 : (hub + Math.min(end, d.R * 0.95 - 0.04)) * 0.5);
+    c.font = `${size}px ${font}`;
+    const long = Math.abs(Math.cos(m)) * c.measureText(d.text).width + Math.abs(Math.sin(m)) * size * 0.8;
+    const fit = d.torn ? 1 : Math.max(0.66, Math.min(1, (R * (end - hub)) / long));
+    if (fit < 1) c.font = `${size * fit}px ${font}`;
     const [x, y] = [X + Math.cos(m) * q, Y + Math.sin(m) * q];
     const dark = !d.torn && (d.wet === false || (typeof d.wet === 'number' && d.wet < 0.7));
     c.fillStyle = dark ? NIGHT : '#ffffff';

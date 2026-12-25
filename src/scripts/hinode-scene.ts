@@ -26,7 +26,7 @@ export function penOf(canvas: HTMLCanvasElement): { g: CanvasRenderingContext2D;
 }
 
 /** Degrees of the sun's edge above the horizon as this eye has it. */
-const shown = (run: Run): number => run.rate * run.t - DIP * (Math.sqrt(topOf(run.scene)) - Math.sqrt(run.eye));
+const shown = (run: Run): number => run.rate * run.t - DIP * (Math.sqrt(topOf(run)) - Math.sqrt(run.eye));
 
 /** How the beach lies in the picture: what stands there is put in by its distance and height, as a lens would. */
 interface Look { w: number; h: number; hy: number; f: number; eye: number; cx: number }
@@ -234,15 +234,19 @@ const scatter = (i: number): number => {
   return v - Math.floor(v);
 };
 
+/** The small picture in the upper right corner: what is said on the beach keeps clear of it. */
+interface Corner { left: number; foot: number }
 /** `pad`: what the buttons cover at the foot of the picture. */
-export function drawEye(canvas: HTMLCanvasElement, run: Run, time: number, pad = 0): void {
+export function drawEye(canvas: HTMLCanvasElement, run: Run, time: number, pad = 0, corner: Corner = { left: Infinity, foot: 0 }): void {
   const pen = penOf(canvas);
   if (!pen) return;
   const { g, w, h } = pen;
   const beach = run.scene === 'beach';
-  const low = beach ? clamp((STAND - run.eye) / (STAND - LIE)) : 0;
+  const low = beach ? clamp((run.stand - run.eye) / (run.stand - LIE)) : 0;
+  // How far the horizon lies down the picture goes by the height of the eye itself: a tall one needs more sand below it.
+  const dip = (STAND - run.eye) / (STAND - LIE);
   const tall = h - pad;
-  const hy = tall * (beach ? 0.53 + low * (w > 860 ? 0.15 : 0.19) : 0.62);
+  const hy = tall * (beach ? 0.53 + dip * (dip < 0 ? 0.32 : w > 860 ? 0.15 : 0.19) : 0.62);
   // 0.4 degrees across the picture: the sun is wider than the window.
   const px = Math.max(w, h * 1.1) / 0.4;
   const up = shown(run);
@@ -328,14 +332,14 @@ export function drawEye(canvas: HTMLCanvasElement, run: Run, time: number, pad =
   g.fill();
   g.fillRect(bx - 6, by - 14, 10, 8);
   g.fillRect(bx + 8, by - 20, 1.6, 13);
-  if (beach) drawBeach(g, look, tall, run, time, low, shore, light);
+  if (beach) drawBeach(g, look, tall, run, time, low, shore, light, corner);
   else drawLift(g, w, h, hy, run, light);
 }
 
-function drawBeach(g: Pen, l: Look, tall: number, run: Run, time: number, low: number, shore: number, light: number): void {
+function drawBeach(g: Pen, l: Look, tall: number, run: Run, time: number, low: number, shore: number, light: number, corner: Corner): void {
   const { w, h } = l;
   // How high above the sand the sunlight goes by just now: over everybody's head, then down through them.
-  const beam = lightAt(run.rate, STAND, run.t);
+  const beam = lightAt(run.rate, run.stand, run.t);
   const sunny = clamp(1 - beam / 0.06);
   const sand = mix('#262a4e', '#a98d78', light * 0.8);
   // Wet sand and the edge of the last wave.
@@ -399,29 +403,37 @@ function drawBeach(g: Pen, l: Look, tall: number, run: Run, time: number, low: n
       slab(g, t(color), -0.21, -size * 0.86, 0.42, size * 0.5, 0.12);
       dot(g, t('#3a2c25'), 0, -size * 0.93, 0.1);
       if (i % 2) slab(g, t(color), -0.12, -size * 0.93 - 0.12, 0.24, 0.13, 0.06);
-      if (run.t > seesAt(run.rate, size - 0.1) && i % 3 === 0) limb(g, t(color), 0.08, 0.16, -size * 0.78, 0.36, -size * 1.05);
+      if (run.t > seesAt(run.rate, size - 0.1, run.stand) && i % 3 === 0) limb(g, t(color), 0.08, 0.16, -size * 0.78, 0.36, -size * 1.05);
     });
   }
-  const saw = CROWD.map((c) => ({ ...c, ...PEOPLE[c.id], at: seesAt(run.rate, c.eye) }));
+  const saw = CROWD.map((c) => ({ ...c, ...PEOPLE[c.id], at: seesAt(run.rate, c.eye, run.stand) }));
   const placed = saw.map((c) => ({ ...c, on: spot(l, w > 860 ? c.wide : c.x * kx, c.z) }));
   for (const c of placed.toSorted((a, b) => b.z - a.z)) {
     const since = run.t - c.at;
     twice(c.on, (t) => c.draw(g, t, { glad: since > 0 && since < 3.2, back: low > 0.7 && since > 1.2 && c.id !== 'chichi', time }));
   }
   // What they say when it reaches them; after that, how many seconds before or after us.
+  const taken: { x: number; y: number; half: number }[] = [];
   for (const c of placed) {
     const since = run.t - c.at;
     if (since < 0) continue;
     const shout = since < 1.5;
     if (!shout && c.id === 'chichi') continue;
-    const text = shout ? c.say : c.at < 0 ? `あなたより${(-c.at).toFixed(1)}秒早い` : `${c.at.toFixed(1)}秒あと`;
+    const text = shout ? c.say : Math.abs(c.at) < 0.05 ? 'あなたと同時' : c.at < 0 ? `あなたより${(-c.at).toFixed(1)}秒早い` : `${c.at.toFixed(1)}秒あと`;
     g.font = `800 ${shout ? 17 : 13}px system-ui, sans-serif`;
     g.textBaseline = 'middle';
     g.textAlign = 'center';
     const half = g.measureText(text).width / 2 + 9;
     const side = c.id === 'chichi' ? 0.42 * c.on.s + half : c.id === 'kata' && !shout ? 0.24 * c.on.s + half : 0;
-    const x = clamp(c.on.x + side, half + 4, w - half - 4);
-    const y = Math.max(14, c.on.foot - c.top * c.on.s - (c.id === 'chichi' ? 0 : c.id === 'kata' && !shout ? -0.26 * c.on.s : 20));
+    let x = clamp(c.on.x + side, half + 4, w - half - 4);
+    let y = Math.max(14, c.on.foot - c.top * c.on.s - (c.id === 'chichi' ? 0 : c.id === 'kata' && !shout ? -0.26 * c.on.s : 20));
+    if (x + half > corner.left && y - 14 < corner.foot) {
+      if (w > 860) x = corner.left - half - 6;
+      else y = corner.foot + 18;
+    }
+    // On a small window two of them would lie on each other.
+    for (const o of taken) if (Math.abs(o.x - x) < o.half + half && Math.abs(o.y - y) < 29) y = o.y + 29;
+    taken.push({ x, y, half });
     g.fillStyle = shout ? '#ffffff' : '#0f1014';
     g.beginPath();
     g.roundRect(x - half, y - 14, half * 2, 28, 14);
@@ -450,6 +462,16 @@ function drawBeach(g: Pen, l: Look, tall: number, run: Run, time: number, low: n
       dot(g, red, -k * 34, 2, 13, 20);
       g.restore();
     }
+    // Testers took them for somebody else's.
+    if (run.count < 2) {
+      g.font = '800 13px system-ui, sans-serif';
+      g.textBaseline = 'middle';
+      g.textAlign = 'center';
+      slab(g, '#0f1014', l.cx - 44, tall - 40, 88, 26, 13);
+      g.fillStyle = '#ffffff';
+      g.fillText('あなたの手', l.cx, tall - 26.5);
+      g.textAlign = 'left';
+    }
   }
 }
 
@@ -475,8 +497,9 @@ function drawLift(g: Pen, w: number, h: number, hy: number, run: Run, light: num
   for (const f of [0, 1]) g.fillRect(f ? w - 14 : 0, 0, 14, h);
 }
 
-function person(g: CanvasRenderingContext2D, x: number, ground: number, m: number, eye: number): { x: number; y: number } {
-  const k = clamp((STAND - eye) / (STAND - LIE));
+function person(g: CanvasRenderingContext2D, x: number, ground: number, metre: number, eye: number, stand: number): { x: number; y: number } {
+  const k = clamp((stand - eye) / (stand - LIE));
+  const m = (metre * stand) / STAND;
   g.save();
   g.translate(x, ground - 0.1 * m * k);
   g.rotate((-Math.PI / 2) * k * 0.985);
@@ -519,7 +542,7 @@ function person(g: CanvasRenderingContext2D, x: number, ground: number, m: numbe
   g.lineTo((-0.02 - 0.12 * k) * m, (-0.72 - 0.75 * k) * m);
   g.stroke();
   g.restore();
-  return { x: x - (1.5 * k + 0.09) * m, y: ground - eye * m };
+  return { x: x - (1.5 * k + 0.09) * m, y: ground - eye * metre };
 }
 
 /** From the side: the sunlight comes in level over the sea and its lower edge sinks towards the ground. */
@@ -529,7 +552,7 @@ export function drawSide(canvas: HTMLCanvasElement, run: Run, time: number): voi
   const { g, w, h } = pen;
   const beach = run.scene === 'beach';
   const ground = h - 34;
-  const m = (ground - 14) / (beach ? 1.95 : TOWER + 14);
+  const m = (ground - 14) / (beach ? Math.max(1.95, run.stand + 0.45) : TOWER + 14);
   const small = w < 200;
   const x = beach ? (small ? w - 30 : Math.min(w * 0.74, w - 60)) : w * 0.7;
   g.fillStyle = '#bcd9ee';
@@ -546,7 +569,7 @@ export function drawSide(canvas: HTMLCanvasElement, run: Run, time: number): voi
   g.fill();
   let eye: { x: number; y: number };
   if (beach) {
-    eye = person(g, x, ground, m, run.eye);
+    eye = person(g, x, ground, m, run.eye, run.stand);
   } else {
     const top = ground - TOWER * m;
     for (const [bx, bw, bh] of [[0.42, 26, 9], [0.52, 20, 16], [0.84, 30, 24], [0.94, 26, 13]] as const) {

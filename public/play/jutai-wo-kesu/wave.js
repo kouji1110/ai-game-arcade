@@ -38,14 +38,18 @@ const ROLLING = 3.5;
 /**
  * The waves that come from ahead, before they reach the yellow car: call it once a tick with the same list.
  * i: the last car it has reached, pos: the same, gliding from car to car, out: null while it is on its way, then 0…1
- * while it goes out in the room that was left. Returns { gone, i } when it reaches the next car or goes out.
+ * while it goes out in the room that was left. Returns { born } when one sets out, { gone, i } when it reaches the next
+ * car or goes out (then with `from`, when it set out).
  */
 export function trackFront(list, run, dt) {
   const { cars, me } = run;
   let said = null;
   const head = cars[0];
   const newest = list.at(-1);
-  if (!cars[me].at && head.brake > 0 && head.v < 9 && (!newest || run.t - newest.from > 9)) list.push({ from: run.t, t: run.t, i: 0, pos: 0, low: 99, out: null });
+  if (!cars[me].at && head.brake > 0 && head.v < 9 && (!newest || run.t - newest.from > 9)) {
+    said = { born: true, i: 0 };
+    list.push({ from: run.t, t: run.t, i: 0, pos: 0, low: 99, out: null });
+  }
   for (const w of list) {
     if (w.out !== null) {
       w.out += dt * 1.1;
@@ -70,7 +74,7 @@ export function trackFront(list, run, dt) {
       if (cars[me - 1].x - cars[me].x < ENOUGH || w.low < ROLLING) w.dead = true;
       else {
         w.out = 0;
-        said = { gone: true, i: w.i };
+        said = { gone: true, i: w.i, from: w.from };
       }
     }
   }

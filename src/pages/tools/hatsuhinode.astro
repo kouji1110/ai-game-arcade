@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
 import { TOOLS } from '../../lib/tools';
 import { toolsPath } from '../../lib/paths';
-import { PLACES, defaultDay, morningOf } from '../../lib/hinode';
+import { PLACES, TALL, defaultDay, morningOf } from '../../lib/hinode';
 import { MAP, NAMED, mapX, mapY, morningPath } from '../../lib/hinode-map';
 
 const tool = TOOLS.find((t) => t.slug === 'hatsuhinode')!;
@@ -29,6 +29,7 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
       </div>
       <p class="hi-count" data-count hidden><b class="num" data-n>0</b>回</p>
       <div class="hi-panel" data-panel>
+        <label class="hi-tall" data-tall><span>あなたの身長</span><input type="range" min={TALL.least} max={TALL.most} step="1" value={TALL.usual} /><b class="num" data-tall-now>{TALL.usual}cm</b></label>
         <button type="button" class="btn btn-hi hi-main" data-main>日の出を待つ</button>
         <div class="hi-tabs" role="group" aria-label="見る場所">
           <button type="button" data-scene="beach" aria-pressed="true">砂浜で</button>
@@ -124,7 +125,7 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
   import { onPage } from '../../lib/page-life';
   import { icsOf } from '../../lib/ics';
   import {
-    LIE, LIFT_SPEED, STAND, TOWER, climb, defaultDay, earthFrom, eyeOf, farOf, gapOf, inLight, lastFloor, midnightOf, morningOf, placeOf, riseAt, stairs, startRun, step, sunAt,
+    EVERYBODY, LIE, LIFT_SPEED, STAND, TALL, TOWER, climb, defaultDay, earthFrom, eyeFor, eyeOf, farOf, gapOf, inLight, lastFloor, midnightOf, morningOf, placeOf, riseAt, stairs, startRun, step, sunAt, turnOf,
     type Run, type SceneId,
   } from '../../lib/hinode';
   import { morningPath } from '../../lib/hinode-map';
@@ -136,7 +137,7 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
     if (!root) return;
     const $ = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
     const KEY = 'tool:hatsuhinode:state';
-    const kept: { place?: string; best?: number } = (() => {
+    const kept: { place?: string; best?: number; tall?: number } = (() => {
       try {
         return JSON.parse(localStorage.getItem(KEY) ?? '{}') ?? {};
       } catch {
@@ -165,7 +166,17 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
     const main = $<HTMLButtonElement>('[data-main]');
     const say = $('[data-say]');
     const sceneRate = climb('2027-01-01', placeOf('tokyo'));
-    let run: Run = startRun('beach', sceneRate);
+    const tallRow = $('[data-tall]');
+    const tallEl = $<HTMLInputElement>('[data-tall] input');
+    if (kept.tall && kept.tall >= TALL.least && kept.tall <= TALL.most) tallEl.value = String(kept.tall);
+    const tall = () => Number(tallEl.value);
+    const stand = () => eyeFor(tall());
+    const sayTall = () => {
+      $('[data-tall-now]').textContent = `${tall()}cm`;
+      tallEl.setAttribute('aria-valuetext', `${tall()}センチ`);
+    };
+    sayTall();
+    let run: Run = startRun('beach', sceneRate, stand());
     let state: 'ready' | 'run' | 'done' = 'ready';
     let raf = 0;
     let then = 0;
@@ -174,8 +185,14 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
     };
     const sub = $('[data-sub]');
     const panel = $('[data-panel]');
+    // Once it runs the row with the height is gone, and the picture settles into the room it leaves.
+    let pad = 0;
     const paint = (time: number) => {
-      drawEye(eye, run, time / 1000, panel.offsetHeight + 12);
+      const room = panel.offsetHeight + 12;
+      if (state === 'ready') pad = room;
+      else if (state === 'run') pad += (room - pad) * 0.12;
+      const box = side.parentElement!;
+      drawEye(eye, run, time / 1000, pad, { left: box.offsetLeft, foot: box.offsetTop + box.offsetHeight });
       drawSide(side, run, time / 1000);
     };
     const beach = () => run.scene === 'beach';
@@ -185,9 +202,10 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
       front.toggleAttribute('data-now', state === 'run' && beach() && run.t >= 0 && !run.down);
       const cnt = $('[data-count]');
       cnt.hidden = state === 'ready';
+      tallRow.hidden = state === 'run' || !beach();
       $('[data-n]').textContent = String(run.count);
       if (state === 'done') return;
-      sub.textContent = state === 'ready' ? (beach() ? '太陽が出たらすぐねころぶと、もう一度のぼります。' : 'おりてくる日の光を追いこすと、何度でも見えます。') : '';
+      sub.textContent = state === 'ready' ? (beach() ? `太陽が出てから${Math.floor(gapOf(run.rate, run.stand, LIE))}秒のうちにねころぶと、もう一度見えます。` : 'おりてくる日の光を追いこすと、何度でも見えます。') : '';
       if (state === 'ready') return tell(beach() ? '元日の朝、東の海' : '下へおりるエレベーターの中');
       if (run.t < 0) return tell(`日の出まであと${Math.ceil(-run.t)}秒`);
       if (beach()) {
@@ -217,10 +235,10 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
           earth();
         }
         sub.textContent = gap
-          ? `この秒数で計算すると、地球の半径は${(Math.round(earthFrom(run.rate, Number(gap.toFixed(1)), STAND, LIE) / 10) * 10).toLocaleString('ja-JP')}km。本当は6,371km。`
+          ? `浜の${EVERYBODY}人のうち${turnOf(run.stand)}番目。秒数から出した地球の半径は${(Math.round(earthFrom(run.rate, Number(gap.toFixed(1)), run.stand, LIE) / 10) * 10).toLocaleString('ja-JP')}km（本当は6,371km）。`
           : run.seen[0]! > 1
-            ? 'ねて待つと、立っている人より9秒ほどおそく1回だけ見えます。はしが見えてからねころんでください。'
-            : '見えてから9秒のうちに、ねころんでください。';
+            ? `ねて待つと、立っているより${Math.round(gapOf(run.rate, run.stand, LIE))}秒ほどおそく1回だけ見えます。はしが見えてからねころんでください。`
+            : `見えてから${Math.floor(gapOf(run.rate, run.stand, LIE))}秒のうちに、ねころんでください。`;
       } else {
         const n = run.count;
         const record = n > (kept.best ?? 0);
@@ -232,6 +250,7 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
         sub.textContent = `${n < 2 ? '光がおりてくる速さは1秒に2mたらず。エレベーターはその2倍より速い。見えたらおりて、追いこしたら止まってください。' : n < 12 ? '下へ行くほど、光はゆっくりになります。少しだけおりてすぐ止まると、回数がふえます。' : 'AIの自動操作は、いちばん多くて31回でした。'}${kept.best && !record ? ` いままでの最高は${kept.best}回。` : ''}`;
       }
       $('[data-sent]').textContent = '';
+      words();
       buttons();
     };
     const frame = (time: number) => {
@@ -250,7 +269,7 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
     };
     const reset = (scene: SceneId) => {
       cancelAnimationFrame(raf);
-      run = startRun(scene, sceneRate);
+      run = startRun(scene, sceneRate, stand());
       state = 'ready';
       buttons();
       words();
@@ -282,6 +301,13 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
         buttons();
       }
     };
+    tallEl.addEventListener('input', () => {
+      sayTall();
+      kept.tall = tall();
+      keep();
+      reset('beach');
+      answer();
+    });
     let pressed = false;
     main.addEventListener('pointerdown', (e) => {
       if (e.button) return;
@@ -313,7 +339,7 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
     });
     $('[data-send]').addEventListener('click', async () => {
       const n = run.count;
-      const text = `${beach() ? (n > 1 ? '初日の出を、2回見ました。立って見てすぐねころぶだけ' : '初日の出を2回見ようとして、1回でした') : `100mの展望台をおりる間に、初日の出を${n}回見ました`}`;
+      const text = `${beach() ? (n > 1 ? `浜の${EVERYBODY}人のうち${turnOf(run.stand)}番目に初日の出を見て、ねころんでもう1回見ました` : '初日の出を2回見ようとして、1回でした') : `100mの展望台をおりる間に、初日の出を${n}回見ました`}`;
       const url = `${location.origin}${location.pathname}`;
       try {
         if (matchMedia('(pointer: coarse)').matches && navigator.share) await navigator.share({ text, url });
@@ -339,12 +365,14 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
       const top = eyeOf(place);
       const at = riseAt(day, place, top);
       const rate = climb(day, place);
-      const gap = gapOf(rate, top, top - STAND + LIE);
+      const own = stand();
+      const gap = gapOf(rate, (place.up ?? 0) + own, (place.up ?? 0) + LIE);
+      const [other, late] = own > eyeFor(115) ? [100, gapOf(rate, own, eyeFor(100))] : [170, gapOf(rate, eyeFor(170), own)];
       $('[data-a-label]').textContent = `${dayName()}の1回目（立って）`;
       $('[data-a-time]').textContent = clock(at);
       $('[data-a-gap]').textContent = place.up
         ? `高さ${place.up.toLocaleString('ja-JP')}mの山の上では、ねころんでも ${gap.toFixed(1)}秒しか変わりません。2回見るなら、低い砂浜へ。そのかわり、ふもとの海より${Math.round((riseAt(day, place, STAND) - at) / 60_000)}分早く見えます。`
-        : `すぐにねころぶと、${gap.toFixed(1)}秒後に2回目。`;
+        : `身長${tall()}cmなら、すぐにねころぶと${gap.toFixed(1)}秒後に2回目。となりに身長${other}cmの${other === 100 ? '子' : '人'}がいたら、${late.toFixed(1)}秒${other === 100 ? 'あとに' : '早く'}見えます。`;
       const az = sunAt(at, place.lat, place.lon).az;
       $('[data-needle]').setAttribute('transform', `rotate(${az.toFixed(1)})`);
       const off = Math.round(az - 90);
@@ -352,7 +380,7 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
       const floor = lastFloor(rate);
       const lift = gapOf(rate, TOWER, STAND);
       const rows: [string, number, string, number][] = [
-        ['砂浜でねころぶ', gapOf(rate, STAND, LIE), 'ねころぶ', 1],
+        ['砂浜でねころぶ', gapOf(rate, own, LIE), 'ねころぶ', 1],
         ...[floor, floor + 1].map((n): [string, number, string, number] => [`${n}階から階段をかけおりる`, stairs(rate, n).light, '階段', stairs(rate, n).legs]),
         ['100mの展望台からエレベーター', lift, 'エレベーター', (TOWER - STAND) / LIFT_SPEED],
       ];
@@ -364,6 +392,7 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
           return `<li><strong>${name}</strong><div class="hi-bars">${bar(light, '光')}${bar(body, how)}</div><b${late ? ' class="is-late">間に合わない' : `>${light - body < 1.5 ? 'ぎりぎり間に合う' : '間に合う'}`}</b></li>`;
         })
         .join('');
+      $<HTMLInputElement>('[data-e="hi"]').value = String(Math.round(own * 100));
       earth();
     };
     const num = (key: string) => Number($<HTMLInputElement>(`[data-e="${key}"]`).value.normalize('NFKC').replace(',', '.'));

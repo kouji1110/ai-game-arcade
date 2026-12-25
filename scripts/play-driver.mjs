@@ -1,6 +1,6 @@
 /**
  * 試遊のための、画面の係: node scripts/play-driver.mjs <port> <写真の置き場所>
- * /open?url=…[&freeze=1][&keep=1][&w=1440&h=900]（900より広いと、マウスのパソコン）  /tap?x=&y=[&ms=]  /drag?x0=&y0=&x1=&y1=[&hold=][&ms=]  /move  /up  /wait?ms=  /scroll?y=
+ * /open?url=…[&freeze=1][&keep=1][&w=1440&h=900]（900より広いと、マウスのパソコン）  /tap?x=&y=[&ms=]  /drag?x0=&y0=&x1=&y1=[&hold=][&ms=][&keep=1]（hold は、はなすまでのミリ秒。keep=1 で、つけたまま）  /move  /up  /wait?ms=  /scroll?y=
  * /path?s=x,y,ms;x,y,ms;…[&keep=1]（指をつけたまま、つぎつぎに動かす。ms はその点まで行く時間）
  * /type?text=[&clear=1]（さいごに押した欄に入れる）  /copied（コピーされた文を返す）
  * freeze のときは、求められたぶんだけ時計が進む。keep なら、同じブラウザのまま（記録を残して）別のページをひらく。

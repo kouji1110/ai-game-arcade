@@ -23,7 +23,7 @@ export function drive(run, hand, look) {
 }
 
 /** Notes, in order, who comes to stand behind the yellow car. */
-function note(list, run) {
+export function note(list, run) {
   for (const c of behind(run)) if (c.v < STAND && !list.includes(c.no)) list.push(c.no);
 }
 /** The cars behind that come to stand between two times. */
@@ -216,6 +216,43 @@ export function rescue(stage, hand) {
   const others = hand.map(() => OTHER);
   const mine = whole(stage, hand);
   return { kind: 'gone', limit: plan(stage).limit, t: pick.t, from, to, room: Math.round(pick.room), least: Math.round(pick.least), ahead: pick.cars, clean: clean.length > 0, n: stoodIn(stage, hand, from, to).length, still: mine.still, home: mine.home, hand, usual: { hand: others, n: stoodIn(stage, others, from, to).length, still: whole(stage, others).still } };
+}
+
+/** Seconds an ordinary driver is followed: long enough for one wave to run through the whole queue. */
+const FOLLOWED = 75;
+/**
+ * A wave from ahead has just gone out in the room the player left. `before`: the drive as it was when that wave set
+ * out. From there the same seconds are driven with an ordinary driver at the wheel, and only this one wave is followed
+ * through the cars behind: who would have come to stand in it, and when, first come first.
+ */
+export function wouldStand(before) {
+  const run = structuredClone(before);
+  const until = run.t + FOLLOWED;
+  const list = [];
+  let wave = null;
+  while (run.t < until) {
+    step(run, null);
+    const me = run.cars[run.me];
+    if (me.at) break;
+    if (!wave && me.brake > 0 && run.cars[run.me - 1].v < 11) wave = newWave(run.t);
+    const c = trackWave(wave, behind(run), run.t);
+    if (c) list.push({ no: c.no, t: run.t });
+    if (wave && !wave.open && run.t - wave.last > 9) break;
+  }
+  return list;
+}
+/** A car is said to be spared only this long after it would have stood: what the yellow car really did needs time too. */
+const SURE = 3;
+/**
+ * Live, once a tick: takes from `list` those whose moment has passed. Returns the number of a car that rolled through
+ * it, or null. `stood`: who really has come to stand since that wave set out.
+ */
+export function rolledOn(list, stood, t) {
+  while (list.length && t >= list[0].t + SURE) {
+    const { no } = list.shift();
+    if (!stood.includes(no)) return no;
+  }
+  return null;
 }
 
 /** The run as it was at a time, ready to be driven on. */

@@ -152,6 +152,9 @@ export function trueChance(obs) {
   return front * RAIN_IF_FRONT + (1 - front) * RAIN_IF_CLEAR;
 }
 
+/** 何も見ないときの確率と、しるしを1つずつ見ていったときの確率（%）。[何も見ない, 1つめまで, 2つめまで, …] */
+export const steps = (obs) => [...obs.keys(), obs.length].map((n) => Math.round(trueChance(obs.slice(0, n)) * 100));
+
 /** 1日分: 見えたしるし、降ったか、よく知る人の確率。 */
 export function makeDay(rng) {
   const front = rng() < PRIOR;

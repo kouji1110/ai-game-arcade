@@ -12,7 +12,7 @@ window.NANSAI_SCHEDULE = [
   {"day":"2026-12-29","slug":"toma-kautu","ages":[0,11,13,26,27]},
   {"day":"2026-12-30","slug":"olafur-bjarnason","ages":[2,10,20,26,34]},
   {"day":"2026-12-31","slug":"ravi-menon","ages":[4,16,22,27,29]},
-  {"day":"2027-01-01","slug":"gilson-amaral","ages":[5,10,16,22,29]},
+  {"day":"2027-01-01","slug":"gilson-amaral","ages":[5,10,16,22,31]},
   {"day":"2027-01-02","slug":"marisol-cruz","ages":[0,7,15,20,31]},
   {"day":"2027-01-03","slug":"toribio-condori","ages":[6,10,18,23,28]},
   {"day":"2027-01-04","slug":"wagih-nassar","ages":[6,13,21,28,29]},
@@ -50,5 +50,6 @@ window.NANSAI_SCHEDULE = [
   {"day":"2027-02-05","slug":"wagih-nassar","ages":[4,16,18,27,37]},
   {"day":"2027-02-06","slug":"mitsuhashi-yoko","ages":[2,11,19,24,33]},
   {"day":"2027-02-07","slug":"aminata-diallo","ages":[0,14,17,23,40]},
-  {"day":"2027-02-08","slug":"park-minjun","ages":[0,25,33,36,43]}
+  {"day":"2027-02-08","slug":"park-minjun","ages":[0,25,33,36,43]},
+  {"day":"2027-02-09","slug":"sevim-arslan","ages":[2,9,18,26,36]}
 ];
