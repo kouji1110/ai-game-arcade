@@ -10,7 +10,9 @@ const mix = (a, b, k) => {
   const [p, q] = [h(a), h(b)];
   return `rgb(${p.map((v, i) => Math.round(v + (q[i] - v) * k)).join()})`;
 };
-/** 年ごとの見た目: w 顔の横はば、chin あごの先、hair 髪の色、cut 横の髪の形と下のはし、top 服 */
+/** 年ごとの見た目: w 顔の横はば、chin あごの先、hair 髪の色、cut 横の髪の形と下のはし、top 服。
+ * たのまれた5人（fuji から）だけは、べつの人の顔: skin・shade 肌、jaw あごの角、eyeW・eyeH・droop 目、brows・slope まゆ、nose2 鼻、grin 歯、extra その人のしるし。
+ * 主人公は5歳から78歳まで同じ人なので、目鼻は変えない（娘は、母に似ている） */
 export const LOOK = {
   nyuen: { w: 66, chin: 132, hair: '#2a2130', side: 104, top: '#23406e', kind: 'smock', cheek: 1 },
   gakugei: { w: 65, chin: 136, hair: '#2a2130', side: 150, top: '#4f8a3a', kind: 'tree', cheek: 1 },
@@ -25,19 +27,55 @@ export const LOOK = {
   dosokai: { w: 63, chin: 149, hair: '#5a4a4c', side: 108, top: '#2f6f73', kind: 'knit', lash: 1, line: 1 },
   kanreki: { w: 63, chin: 149, hair: '#8d8489', side: 100, top: '#c8202f', kind: 'knit', line: 2, glasses: 1 },
   suki: { w: 63, chin: 148, hair: '#d9d4d6', side: 92, top: '#c4577a', kind: 'knit', line: 2, glasses: 1 },
-  fuji: { w: 63, chin: 146, hair: '#5b3a24', side: 100, top: '#d9661e', kind: 'knit', cheek: 1, hat: 'cap' },
-  kaidan: { w: 65, chin: 150, hair: '#17151b', side: 82, top: '#2f4a6b', kind: 'knit', line: 1, hat: 'towel' },
-  nami: { w: 62, chin: 147, hair: '#8a5326', side: 164, top: '#1f9aa8', kind: 'knit', lash: 1, hat: 'straw' },
-  katame: { w: 61, chin: 148, hair: '#33284f', side: 186, top: '#4d4a5e', kind: 'knit', lash: 1 },
-  gizagiza: { w: 67, chin: 130, hair: '#1d1a22', side: 96, top: '#5c9a3c', kind: 'smock', cheek: 1 },
+  fuji: { w: 63, chin: 146, hair: '#5b3a24', side: 100, top: '#d9661e', kind: 'knit', hat: 'cap', skin: '#d98f62', shade: '#b96d43', jaw: 0.72, eyeW: 0.86, eyeH: 0.5, brows: 1.3, nose2: 'strong', extra: 'goggle', grin: 1 },
+  kaidan: { w: 65, chin: 150, hair: '#17151b', side: 82, top: '#2f4a6b', kind: 'knit', line: 1, hat: 'towel', skin: '#e3a577', shade: '#bf7d50', jaw: 0.95, eyeW: 0.72, eyeH: 0.66, brows: 2, slope: -5, nose2: 'flat', extra: 'stubble' },
+  nami: { w: 62, chin: 147, hair: '#8a5326', side: 164, top: '#1f9aa8', kind: 'knit', hat: 'straw', skin: '#c98050', shade: '#a55f36', jaw: 0.6, eyeW: 1.05, eyeH: 0.8, droop: 0.22, brows: 0.7, nose2: 'button', extra: 'spots', grin: 1 },
+  katame: { w: 61, chin: 148, hair: '#33284f', side: 186, top: '#4d4a5e', kind: 'knit', skin: '#fbe0cf', shade: '#dcae9b', jaw: 0.34, eyeW: 1.12, eyeH: 0.86, droop: 0.3, brows: 0.6, slope: 8, nose2: 'long', extra: 'tears' },
+  gizagiza: { w: 67, chin: 130, hair: '#1d1a22', side: 96, top: '#5c9a3c', kind: 'smock', kid: 1, jaw: 0.84, eyeW: 0.8, eyeH: 1.15, brows: 1.1, slope: -3, nose2: 'button', extra: 'plaster', grin: 1 },
 };
 const SKIN = '#f6c9a4';
 const SHADE = '#e6a880';
 
+/** たのまれた5人の、その人だけのしるし */
+function mark(c, L, w, chin) {
+  const dot = (x, y, r, col) => (c.beginPath(), c.arc(x, y, r, 0, TAU), (c.fillStyle = col), c.fill());
+  if (L.extra === 'goggle') {
+    // 雪焼け: ゴーグルの形だけ、焼けていない
+    c.fillStyle = '#f0b48a';
+    c.beginPath();
+    c.roundRect(-51, 60, 102, 36, 17);
+    c.fill();
+  }
+  // ひげのそりあと
+  if (L.extra === 'stubble') for (let y = chin - 40; y < chin - 5; y += 6) for (let x = -60; x <= 60; x += 6) {
+    const X = x + (y % 12 ? 3 : 0);
+    if ((X / (w * 0.92)) ** 2 + ((y - chin + 46) / 42) ** 2 < 1 && (Math.abs(X) > 15 || y > chin - 18)) dot(X, y, 0.9, 'rgba(35,25,35,.55)');
+  }
+  if (L.extra === 'spots') for (const q of [-1, 1]) for (const [x, y] of [[24, 101], [33, 97], [41, 102], [31, 107], [47, 95]]) dot(q * x, y, 1.5, L.shade);
+  if (L.extra === 'tears') for (const q of [-1, 1]) {
+    c.fillStyle = 'rgba(214,92,110,.32)';
+    c.beginPath();
+    c.ellipse(q * 28, 88, 15, 7, q * 0.2, 0, TAU);
+    c.fill();
+  }
+  if (L.extra === 'plaster') {
+    c.save();
+    c.translate(42, 108);
+    c.rotate(0.5);
+    c.fillStyle = '#fff3d9';
+    c.beginPath();
+    c.roundRect(-11, -4.5, 22, 9, 4);
+    c.fill();
+    for (const x of [-2.5, 2.5]) dot(x, 0, 1, '#c99a78');
+    c.restore();
+  }
+}
 /** うしろの髪・首・服・顔。前髪より下にあるもの */
 export function face(c, id, o = {}) {
   const L = LOOK[id];
   const { w, chin } = L;
+  const skin = L.skin ?? SKIN;
+  const shade = L.shade ?? SHADE;
   const { look = { x: 0, y: 0 }, mouth = 'calm', shut = 0, brow = 0 } = o;
   c.lineJoin = c.lineCap = 'round';
   const line = (width, col = INK) => {
@@ -64,7 +102,7 @@ export function face(c, id, o = {}) {
   c.fill();
   body(c, id, L);
   // 首
-  c.fillStyle = SHADE;
+  c.fillStyle = shade;
   c.beginPath();
   c.moveTo(-23, chin - 24);
   c.lineTo(-25, chin + 24);
@@ -73,22 +111,22 @@ export function face(c, id, o = {}) {
   c.fill();
   // 耳
   for (const q of [-1, 1]) {
-    c.fillStyle = SKIN;
+    c.fillStyle = skin;
     c.beginPath();
     c.ellipse(q * (w + 3), 82, 10, 16, q * 0.12, 0, TAU);
     c.fill();
-    line(2.2, SHADE);
+    line(2.2, shade);
     c.beginPath();
     c.arc(q * (w + 4), 81, 6, q > 0 ? -1.4 : 2, q > 0 ? 1.4 : 4.6);
     c.stroke();
   }
   // 顔
-  c.fillStyle = SKIN;
+  c.fillStyle = skin;
   c.beginPath();
   c.moveTo(-w, 44);
   c.bezierCurveTo(-w - 1, -46, w + 1, -46, w, 44);
-  c.bezierCurveTo(w + 2, chin - 32, w * 0.55, chin, 0, chin);
-  c.bezierCurveTo(-w * 0.55, chin, -w - 2, chin - 32, -w, 44);
+  c.bezierCurveTo(w + 2, chin - 32, w * (L.jaw ?? 0.55), chin, 0, chin);
+  c.bezierCurveTo(-w * (L.jaw ?? 0.55), chin, -w - 2, chin - 32, -w, 44);
   c.fill();
   if (L.cheek || mouth === 'happy') {
     c.fillStyle = 'rgba(232,96,84,.32)';
@@ -98,9 +136,11 @@ export function face(c, id, o = {}) {
       c.fill();
     }
   }
+  if (L.extra) mark(c, L, w, chin);
   // 目（はさみを追う）
   const ey = 80;
   const eye = L.cheek ? 1.12 : 1;
+  const [ew, eh, droop] = [12 * (L.eyeW ?? 1), 10.5 * (L.eyeH ?? 1), L.droop ?? 0];
   for (const q of [-1, 1]) {
     const x = q * 27;
     if (shut > 0.6) {
@@ -119,7 +159,7 @@ export function face(c, id, o = {}) {
     }
     c.fillStyle = '#fffdf8';
     c.beginPath();
-    c.ellipse(x, ey, 12 * eye, 10.5 * eye * (o.wide ? 1.2 : 1), 0, 0, TAU);
+    c.ellipse(x, ey, ew * eye, eh * eye * (o.wide ? 1.2 : 1), q * droop, 0, TAU);
     c.fill();
     c.save();
     c.clip();
@@ -127,16 +167,16 @@ export function face(c, id, o = {}) {
     const dy = Math.max(-1, Math.min(1, (look.y - ey) / 40)) * 5;
     c.fillStyle = INK;
     c.beginPath();
-    c.arc(x + dx, ey + dy, (o.wide ? 5 : 6.4) * eye, 0, TAU);
+    c.arc(x + dx, ey + dy * Math.min(1, L.eyeH ?? 1), (o.wide ? 5 : 6.4) * eye * Math.min(1, L.eyeW ?? 1), 0, TAU);
     c.fill();
     c.fillStyle = '#fff';
     c.beginPath();
-    c.arc(x + dx + 2.2, ey + dy - 2.4, 2, 0, TAU);
+    c.arc(x + dx + 2.2, ey + dy * Math.min(1, L.eyeH ?? 1) - 2.4, L.eyeH < 0.7 ? 1.2 : 2, 0, TAU);
     c.fill();
     c.restore();
     line(3);
     c.beginPath();
-    c.ellipse(x, ey, 12.4 * eye, 10.8 * eye * (o.wide ? 1.2 : 1), 0, Math.PI * 1.08, Math.PI * 1.92);
+    c.ellipse(x, ey, (ew + 0.4) * eye, (eh + 0.3) * eye * (o.wide ? 1.2 : 1), q * droop, Math.PI * 1.08, Math.PI * 1.92);
     c.stroke();
     if (L.lash) {
       c.beginPath();
@@ -145,7 +185,7 @@ export function face(c, id, o = {}) {
       c.stroke();
     }
     if (L.line) {
-      line(1.6, SHADE);
+      line(1.6, shade);
       c.beginPath();
       c.arc(x, ey + 3, 14, 0.5, Math.PI - 0.5);
       if (L.line > 1) {
@@ -158,18 +198,22 @@ export function face(c, id, o = {}) {
     }
   }
   // まゆ
-  line(L.cheek ? 4 : 4.6, id === 'suki' ? '#a79da2' : mix(L.hair, '#000000', 0.1));
+  line((L.cheek ? 4 : 4.6) * (L.brows ?? 1), id === 'suki' ? '#a79da2' : mix(L.hair, '#000000', 0.1));
   for (const q of [-1, 1]) {
     c.beginPath();
-    c.moveTo(q * 14, 63 - brow * 7);
-    c.quadraticCurveTo(q * 28, 56 - brow * 3, q * 41, 63 + brow * 3);
+    const tip = L.slope ?? 0;
+    c.moveTo(q * 14, 63 - brow * 7 - tip);
+    c.quadraticCurveTo(q * 28, 56 - brow * 3, q * 41, 63 + brow * 3 + tip);
     c.stroke();
   }
   // 鼻
-  line(2.8, SHADE);
+  line(2.8, shade);
   c.beginPath();
-  c.moveTo(-1, 91);
-  c.quadraticCurveTo(-8, 105, 3, 105);
+  if (L.nose2 === 'strong') (c.moveTo(-6, 72), c.quadraticCurveTo(-3, 92, -13, 101), c.quadraticCurveTo(-8, 110, 7, 107));
+  else if (L.nose2 === 'flat') (c.moveTo(-15, 98), c.quadraticCurveTo(-17, 107, -8, 107), c.quadraticCurveTo(0, 113, 8, 107), c.quadraticCurveTo(17, 107, 15, 98));
+  else if (L.nose2 === 'button') (c.moveTo(-6, 100), c.quadraticCurveTo(0, 108, 6, 100));
+  else if (L.nose2 === 'long') (c.moveTo(-3, 76), c.lineTo(-9, 108), c.quadraticCurveTo(-3, 113, 4, 110));
+  else (c.moveTo(-1, 91), c.quadraticCurveTo(-8, 105, 3, 105));
   c.stroke();
   if (L.nose) {
     c.fillStyle = 'rgba(226,70,70,.55)';
@@ -204,13 +248,23 @@ export function face(c, id, o = {}) {
     c.bezierCurveTo(-9, my - 6, -5, my + 6, 0, my);
     c.bezierCurveTo(5, my - 6, 9, my + 6, 14, my);
     c.stroke();
+  } else if (L.grin) {
+    // 歯を見せて笑う。恐竜の子は、前歯が1本ない
+    c.moveTo(-17, my - 4);
+    c.quadraticCurveTo(0, my + (L.kid ? 15 : 10), 17, my - 4);
+    c.closePath();
+    c.fillStyle = '#fffdf8';
+    c.fill();
+    line(2.4);
+    c.stroke();
+    if (L.kid) (c.fillStyle = '#8f2434', c.fillRect(-1, my - 3, 6.5, 6.5));
   } else {
     c.moveTo(-9, my);
     c.quadraticCurveTo(0, my + (mouth === 'flat' ? 0 : 4), 9, my);
     c.stroke();
   }
   if (L.line) {
-    line(1.8, SHADE);
+    line(1.8, shade);
     c.beginPath();
     for (const q of [-1, 1]) {
       c.moveTo(q * 19, my - 17);

@@ -6,3 +6,4 @@
 - New evenings go at the end (records hold numbers). The last three are the story: grandmother loses on purpose too, and has for thirty years. No page tells it; the description only says that somebody very good at losing waits at the end.
 - 「つづけて何人に負けられる？」 deals anew in the browser (`find`), without undo; it opens after the third evening.
 - In 「つづけて」 a doubt travels: who was doubted once meets the next one with `stage.doubt` 1 (`rumor` in game.js, words in `RUMOR`), so the next must be lost without any; a clean loss ends the rumour. 「配達の人」 comes only there, always as the fourth (habit `few`, wish `early`: three of the first four tricks).
+- Faces (`faces.js`): how far somebody doubts (`lid` 0–2) is shown by each in a way of their own (lids, fringe, one eyebrow, a longer neck, glasses that slip, narrow eyes); grandmother's eyes are always shut and open, one and then both, when she doubts. All three steps must be told apart at the size of a phone.

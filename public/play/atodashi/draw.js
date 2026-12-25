@@ -167,9 +167,45 @@ export const LOOKS = {
   toko: { skin: '#f5caa4', sleeve: '#ffffff', cuff: '#e8452c', ground: '#9fdccb', hair: '#2a1c16', size: 1 },
 };
 
+/*
+ * 顔は、1人ずつ形がちがう。h 頭の高さ、u 目の所のはば、j あごの角のはば、d あごの深さ、n あごの先のはば。
+ * 光はいつも左上から。右がわの3分の1に、かたい影が落ちる（この作品の顔のしるし。丸い白目と桃色の頬は使わない）。
+ * eye: dot 点・tall たて長・slit ほそい・lid 重いまぶた・bush まゆにかくれる。nose: knob だんご・hook かぎ・long 長い・flat ひらたい・tip 小さい先だけ。
+ */
+const FACES = {
+  yuu: { h: 1.12, u: 1.04, j: 0.62, d: 0.98, n: 0.3, eye: 'tall', ex: 0.36, nose: 'tip', ear: 0.3, mouth: 'gap' },
+  baa: { h: 0.94, u: 1.12, j: 0.98, d: 0.94, n: 0.7, eye: 'slit', ex: 0.4, nose: 'flat', ear: 0.2, mouth: 'pucker', old: true, specs: 'round' },
+  mio: { h: 1.08, u: 0.88, j: 0.6, d: 1.18, n: 0.16, eye: 'lid', ex: 0.36, nose: 'tip', ear: 0, mouth: 'side', lash: true },
+  jii: { h: 1.32, u: 0.86, j: 0.74, d: 1.16, n: 0.5, eye: 'bush', ex: 0.34, nose: 'knob', ear: 0.32, mouth: 'pucker', old: true },
+  kuro: { h: 1.0, u: 1.0, j: 1.0, d: 1.12, n: 0.72, eye: 'dot', ex: 0.46, nose: 'hook', ear: 0.22, mouth: 'flat', stubble: true },
+  futa: { h: 0.92, u: 0.98, j: 0.9, d: 0.98, n: 0.5, eye: 'dot', ex: 0.52, nose: 'tip', ear: 0.26, mouth: 'gap', spots: true },
+  dai: { h: 0.94, u: 0.98, j: 1.12, d: 1.2, n: 0.95, eye: 'slit', ex: 0.42, nose: 'flat', ear: 0.2, mouth: 'flat', brow: 0.17, cleft: true },
+  kacho: { h: 1.16, u: 0.78, j: 0.66, d: 1.24, n: 0.42, eye: 'dot', ex: 0.34, nose: 'long', ear: 0.2, mouth: 'flat', specs: 'square' },
+  tomi: { h: 0.96, u: 0.92, j: 1.14, d: 1.06, n: 0.8, eye: 'lid', ex: 0.36, nose: 'knob', ear: 0, mouth: 'lips', chin: true },
+  bucho: { h: 0.86, u: 1.0, j: 0.74, d: 0.82, n: 0.42, eye: 'lid', ex: 0.56, nose: '', ear: 0, mouth: 'beak' },
+  kagami: { h: 1.08, u: 0.9, j: 0.68, d: 1.06, n: 0.3, eye: 'tall', ex: 0.36, nose: 'long', ear: 0.18, mouth: 'flat' },
+  chocho: { h: 1.04, u: 0.94, j: 1.06, d: 1.1, n: 0.86, eye: 'slit', ex: 0.36, nose: 'knob', ear: 0.24, mouth: 'flat', brow: 0.13, chin: true },
+  toko: { h: 1.04, u: 0.84, j: 0.82, d: 1.34, n: 0.4, eye: 'tall', ex: 0.34, nose: 'hook', ear: 0.22, mouth: 'side', brow: 0.09 },
+};
+const HAT = {
+  // 頭の形で切りぬかれる、前の髪
+  yuu: (c) => (c.moveTo(-2, -2), c.lineTo(-2, -0.3), c.lineTo(-0.7, -0.6), c.lineTo(-0.35, -0.34), c.lineTo(0, -0.62), c.lineTo(0.35, -0.34), c.lineTo(0.7, -0.6), c.lineTo(2, -0.3), c.lineTo(2, -2)),
+  baa: (c) => (c.moveTo(-2, -2), c.lineTo(-2, 0.2), c.lineTo(-1.02, 0.02), c.quadraticCurveTo(-0.7, -0.6, 0, -0.6), c.quadraticCurveTo(0.7, -0.6, 1.02, 0.02), c.lineTo(2, 0.2), c.lineTo(2, -2)),
+  mio: (c) => (c.moveTo(-2, -2), c.lineTo(-2, -0.26), c.lineTo(2, -0.26), c.lineTo(2, -2)),
+  futa: (c, side) => (c.moveTo(-2, -2), c.lineTo(-2, 0), c.quadraticCurveTo(side ? 0.7 : -0.7, -0.95, 2, 0), c.lineTo(2, -2)),
+  kacho: (c) => (c.moveTo(-2, -2), c.lineTo(-2, 0), c.lineTo(-0.62, -0.25), c.lineTo(-0.5, -0.78), c.lineTo(2, -0.6), c.lineTo(2, -2)),
+  tomi: (c) => (c.moveTo(-2, -2), c.lineTo(-2, -0.2), c.quadraticCurveTo(0, -0.85, 2, -0.2), c.lineTo(2, -2)),
+  kagami: (c) => (c.moveTo(-2, -2), c.lineTo(-2, 0.1), c.quadraticCurveTo(-0.3, -0.35, 0.35, -0.95), c.quadraticCurveTo(0.6, -0.5, 2, 0), c.lineTo(2, -2)),
+  chocho: (c) => (c.moveTo(-2, -2), c.lineTo(-2, 0.2), c.lineTo(-0.76, 0.02), c.quadraticCurveTo(-0.5, -0.86, 0.5, -0.8), c.quadraticCurveTo(0.74, -0.6, 0.76, 0.02), c.lineTo(2, 0.2), c.lineTo(2, -2)),
+  toko: (c) => (c.moveTo(-2, -2), c.lineTo(-2, 0.1), c.lineTo(-0.72, 0), c.lineTo(-0.6, -0.58), c.lineTo(0.7, -0.7), c.lineTo(0.74, 0), c.lineTo(2, 0.1), c.lineTo(2, -2)),
+  dai: (c) => (c.moveTo(-2, -2), c.lineTo(-2, -0.4), c.lineTo(2, -0.4), c.lineTo(2, -2)),
+};
+const SHADOW = 'rgba(52,18,48,.17)';
+
 /** 相手の顔。mood: '' ふつう／'go' ぽんの前／'win' 勝った／'lose' 負けた／'see' じっと見る。 */
 export function face(c, id, x, y, s, mood, t = 0, side = 0) {
   const L = LOOKS[id];
+  const F = FACES[id];
   const skin = L.face ?? L.skin;
   c.save();
   c.translate(x, y);
@@ -184,6 +220,28 @@ export function face(c, id, x, y, s, mood, t = 0, side = 0) {
     c.stroke();
     c.fill();
   };
+  const curve = (w, pts, col = INK) => {
+    c.beginPath();
+    c.moveTo(pts[0], pts[1]);
+    if (pts.length === 4) c.lineTo(pts[2], pts[3]);
+    else if (pts.length === 6) c.quadraticCurveTo(...pts.slice(2));
+    else c.bezierCurveTo(...pts.slice(2));
+    c.lineWidth = w;
+    c.strokeStyle = col;
+    c.stroke();
+  };
+  const dot = (X, Y, rx, ry, col) => (c.beginPath(), c.ellipse(X, Y, rx, ry, 0, 0, TAU), (c.fillStyle = col), c.fill());
+  const { h, u, j, d, n } = F;
+  const skull = () => {
+    c.moveTo(0, -h);
+    c.bezierCurveTo(u * 0.78, -h, u, -h * 0.55, u, 0);
+    c.bezierCurveTo(u, 0.34, j + 0.06, 0.5, j, 0.68);
+    c.bezierCurveTo(j - 0.06, d, n, d, 0, d);
+    c.bezierCurveTo(-n, d, -j + 0.06, d, -j, 0.68);
+    c.bezierCurveTo(-j - 0.06, 0.5, -u, 0.34, -u, 0);
+    c.bezierCurveTo(-u, -h * 0.55, -u * 0.78, -h, 0, -h);
+  };
+  const inside = (fn) => (c.save(), c.beginPath(), skull(), c.clip(), fn(), c.restore());
   // 肩
   blob(() => {
     if (id === 'bucho') c.ellipse(0, 2.3, 2.5, 1.75, 0, 0, TAU);
@@ -202,115 +260,140 @@ export function face(c, id, x, y, s, mood, t = 0, side = 0) {
     blob(() => (c.moveTo(-1.35, 1.15), c.lineTo(-0.8, 1.05), c.lineTo(1.3, 3.2), c.lineTo(0.5, 3.4), c.closePath()), PAPER, 0.04);
     blob(() => (c.moveTo(-0.5, 1.05), c.lineTo(0, 1.6), c.lineTo(0.5, 1.05), c.closePath()), '#ffffff', 0.03);
   }
-  if (id === 'toko') for (const d of [-0.8, 0.2, 1.1]) line(c, [d - 0.25, 1.3], [d - 0.25, 3], 0.16, d === 0.2 ? '#2f6fe0' : '#e8452c');
+  if (id === 'toko') for (const q of [-0.8, 0.2, 1.1]) line(c, [q - 0.25, 1.3], [q - 0.25, 3], 0.16, q === 0.2 ? '#2f6fe0' : '#e8452c');
   if (id === 'kagami') {
     // 鏡のわくの中に、いる
     blob(() => c.ellipse(0, 0.1, 1.72, 1.9, 0, 0, TAU), '#d9a63a', 0.07);
     blob(() => c.ellipse(0, 0.1, 1.44, 1.62, 0, 0, TAU), '#dff1f8', 0.05);
   }
   // うしろの髪
-  if (id === 'mio') blob(() => c.roundRect(-1.12, -1.05, 2.24, 2.4, 0.9), L.hair);
-  if (id === 'tomi') {
-    for (let i = 0; i < 7; i++) {
-      const a = Math.PI + (i / 6) * Math.PI;
-      blob(() => c.arc(Math.cos(a) * 0.98, Math.sin(a) * 0.86 - 0.1, 0.42, 0, TAU), L.hair, 0.05);
-    }
+  if (id === 'mio') blob(() => c.roundRect(-1.12, -1.12, 2.24, 2.6, 0.9), L.hair);
+  if (id === 'tomi') for (let i = 0; i < 8; i++) {
+    const a = Math.PI * 0.94 + (i / 7) * Math.PI * 1.12;
+    blob(() => c.arc(Math.cos(a) * 1.02, Math.sin(a) * 0.94 - 0.1, 0.44, 0, TAU), L.hair, 0.05);
   }
-  if (id === 'baa') blob(() => c.arc(0, -1.25, 0.46, 0, TAU), L.hair);
+  if (id === 'baa') blob(() => c.arc(0, -1.16, 0.46, 0, TAU), L.hair);
   // 頭
-  if (id === 'bucho') blob(() => c.ellipse(0, -0.05, 0.98, 0.86, 0, 0, TAU), skin);
-  else {
-    blob(() => (c.arc(-0.98, 0.1, 0.22, 0, TAU), c.moveTo(1.2, 0.1), c.arc(0.98, 0.1, 0.22, 0, TAU)), skin);
-    blob(() => c.ellipse(0, 0, 1, 1.06, 0, 0, TAU), skin);
-  }
-  // 前の髪
-  const cap = (h, col = L.hair) => {
-    c.save();
+  if (F.ear) for (const q of [-1, 1]) (blob(() => c.ellipse(q * (u + 0.04), 0.12, F.ear * 0.82, F.ear, 0, 0, TAU), skin), curve(0.045, [q * (u + 0.02), 0.02, q * (u + F.ear * 0.7), 0.1, q * (u + 0.04), 0.22]));
+  blob(skull, skin);
+  // かたい影
+  inside(() => {
     c.beginPath();
-    c.ellipse(0, 0, 1, 1.06, 0, 0, TAU);
-    c.clip();
-    c.fillStyle = col;
+    c.moveTo(u * 0.5, -h - 1);
+    c.lineTo(u * 0.62, 0);
+    c.lineTo(j * 0.5, 0.75);
+    c.lineTo(n * 0.1, d + 0.2);
+    c.lineTo(3, d + 0.2);
+    c.lineTo(3, -h - 1);
+    c.fillStyle = id === 'kagami' ? 'rgba(58,110,140,.2)' : SHADOW;
+    c.fill();
+    if (F.stubble) (c.beginPath(), c.ellipse(0, 1.0, 1.05, 0.56, 0, 0, TAU), (c.fillStyle = 'rgba(43,33,28,.2)'), c.fill());
+  });
+  if (HAT[id]) inside(() => {
     c.beginPath();
-    h();
+    HAT[id](c, side);
+    c.fillStyle = L.hair;
     c.fill();
     c.strokeStyle = INK;
     c.lineWidth = 0.06;
     c.stroke();
-    c.restore();
-  };
-  if (id === 'yuu') cap(() => (c.moveTo(-1.2, -1.3), c.lineTo(-1.2, -0.3), c.lineTo(-0.7, -0.55), c.lineTo(-0.35, -0.3), c.lineTo(0, -0.55), c.lineTo(0.35, -0.3), c.lineTo(0.7, -0.55), c.lineTo(1.2, -0.3), c.lineTo(1.2, -1.3)));
-  if (id === 'baa') cap(() => (c.moveTo(-1.2, -1.3), c.lineTo(-1.2, 0), c.quadraticCurveTo(-0.7, -0.75, 0, -0.72), c.quadraticCurveTo(0.7, -0.75, 1.2, 0), c.lineTo(1.2, -1.3)));
-  if (id === 'mio') cap(() => (c.moveTo(-1.2, -1.3), c.lineTo(-1.2, -0.28), c.lineTo(1.2, -0.28), c.lineTo(1.2, -1.3)));
-  if (id === 'jii') cap(() => (c.moveTo(-1.2, -0.5), c.lineTo(-0.82, -0.45), c.lineTo(-0.86, 0.1), c.lineTo(-1.2, 0.1), c.closePath(), c.moveTo(1.2, -0.5), c.lineTo(0.82, -0.45), c.lineTo(0.86, 0.1), c.lineTo(1.2, 0.1), c.closePath()));
-  if (id === 'futa') cap(() => (c.moveTo(-1.2, -1.3), c.lineTo(-1.2, -0.1), c.quadraticCurveTo(side ? 0.5 : -0.5, -0.9, 1.2, -0.1), c.lineTo(1.2, -1.3)));
-  if (id === 'kacho') cap(() => (c.moveTo(-1.2, -1.3), c.lineTo(-1.2, -0.1), c.lineTo(-0.7, -0.62), c.lineTo(1.2, -0.5), c.lineTo(1.2, -1.3)));
-  if (id === 'tomi') cap(() => (c.moveTo(-1.2, -1.3), c.lineTo(-1.2, -0.3), c.quadraticCurveTo(0, -0.95, 1.2, -0.3), c.lineTo(1.2, -1.3)));
-  if (id === 'kagami') {
-    cap(() => (c.moveTo(-1.2, -1.3), c.lineTo(-1.2, -0.2), c.quadraticCurveTo(-0.3, -0.35, 0.35, -0.95), c.quadraticCurveTo(0.7, -0.5, 1.2, -0.2), c.lineTo(1.2, -1.3)));
-    line(c, [-1.02, -0.72], [-0.72, -1.12], 0.1, '#ffffff');
-    line(c, [-1.12, -0.42], [-0.62, -1.06], 0.05, '#ffffff');
+  });
+  if (HAT[id]) (c.beginPath(), skull(), (c.lineWidth = 0.07), (c.strokeStyle = INK), c.stroke());
+  if (id === 'kagami') (line(c, [-1.02, -0.72], [-0.72, -1.12], 0.1, '#ffffff'), line(c, [-1.12, -0.42], [-0.62, -1.06], 0.05, '#ffffff'));
+  if (id === 'jii') {
+    // 耳の上だけの髪と、てっぺんの3本
+    for (const q of [-1, 1]) blob(() => (c.moveTo(q * 0.8, -0.62), c.quadraticCurveTo(q * 1.28, -0.5, q * 1.1, 0.02), c.lineTo(q * 0.86, -0.06), c.closePath()), L.hair, 0.04);
+    for (const q of [-1, 0, 1]) curve(0.05, [q * 0.12, -h, q * 0.2, -h - 0.3, q * 0.36, -h - 0.24]);
   }
-  if (id === 'chocho') cap(() => (c.moveTo(-1.2, -1.3), c.lineTo(-1.2, 0), c.lineTo(-0.78, -0.2), c.quadraticCurveTo(-0.4, -0.98, 0.5, -0.86), c.quadraticCurveTo(0.8, -0.6, 0.84, -0.2), c.lineTo(1.2, 0), c.lineTo(1.2, -1.3)));
-  if (id === 'toko') cap(() => (c.moveTo(-1.2, -1.3), c.lineTo(-1.2, -0.3), c.lineTo(-0.8, -0.62), c.quadraticCurveTo(0.1, -0.5, 0.7, -0.9), c.lineTo(1.2, -0.3), c.lineTo(1.2, -1.3)));
   if (id === 'dai') {
     // ねじりはちまき
-    cap(() => (c.moveTo(-1.2, -1.3), c.lineTo(-1.2, -0.5), c.lineTo(1.2, -0.5), c.lineTo(1.2, -1.3)));
-    blob(() => c.roundRect(-1.08, -0.72, 2.16, 0.34, 0.14), PAPER, 0.05);
-    for (let i = -3; i < 4; i++) line(c, [i * 0.3 - 0.08, -0.66], [i * 0.3 + 0.08, -0.44], 0.05, '#1d3f8f');
+    blob(() => c.roundRect(-1.1, -0.68, 2.2, 0.34, 0.14), PAPER, 0.05);
+    for (let i = -3; i < 4; i++) line(c, [i * 0.3 - 0.08, -0.62], [i * 0.3 + 0.08, -0.4], 0.05, '#1d3f8f');
   }
   if (id === 'kuro') {
-    blob(() => (c.moveTo(-1.06, -0.42), c.quadraticCurveTo(-1, -1.35, 0, -1.35), c.quadraticCurveTo(1, -1.35, 1.06, -0.42), c.closePath()), '#245b46', 0.06);
-    blob(() => c.roundRect(-1.12, -0.56, 2.24, 0.24, 0.1), PAPER, 0.05);
+    blob(() => (c.moveTo(-1.08, -0.42), c.quadraticCurveTo(-1.04, -1.35, 0, -1.35), c.quadraticCurveTo(1.04, -1.35, 1.08, -0.42), c.closePath()), '#245b46', 0.06);
+    blob(() => c.roundRect(-1.14, -0.56, 2.28, 0.24, 0.1), PAPER, 0.05);
   }
+  // しわ・そばかす・二重あご
+  const faint = 'rgba(74,30,32,.55)';
+  if (F.old) for (const q of [-1, 1]) (curve(0.045, [q * 0.34, 0.44, q * 0.5, 0.58, q * 0.44, 0.76], faint), curve(0.04, [q * (u - 0.2), 0.0, q * (u - 0.1), -0.03, q * (u - 0.04), -0.1], faint));
+  if (id === 'jii') for (const Y of [-0.86, -0.68]) curve(0.045, [-0.36, Y, 0, Y - 0.09, 0.36, Y], faint);
+  if (F.spots) for (const q of [-1, 1]) for (const [X, Y] of [[0.36, 0.3], [0.5, 0.36], [0.6, 0.27]]) dot(q * X, Y, 0.035, 0.035, faint);
+  if (F.chin) curve(0.05, [-0.42, d - 0.1, 0, d + 0.02, 0.42, d - 0.1]);
+  if (F.cleft) curve(0.055, [0, d - 0.2, 0.02, d - 0.06]);
+  if (F.stubble) for (let i = -4; i < 5; i++) curve(0.035, [i * 0.15, 0.94 - i * i * 0.012, i * 0.15, 1.0 - i * i * 0.012]);
   // 目
   const near = mood === 'go' || mood === 'see';
-  const ex = id === 'bucho' ? 0.5 : 0.38;
   const ey = id === 'bucho' ? -0.12 : 0.02;
-  for (const d of [-1, 1]) {
-    if (mood === 'win' && id !== 'bucho') {
-      c.lineWidth = 0.1;
-      c.strokeStyle = INK;
+  for (const q of [-1, 1]) {
+    const X = q * F.ex;
+    if (mood === 'see') {
+      // 見ている。白目が出るのは、このときだけ
+      blob(() => c.arc(X, ey, 0.25, 0, TAU), PAPER, 0.03);
+      dot(X, ey + 0.11, 0.12, 0.12, INK);
+    } else if (mood === 'win' && id !== 'bucho') curve(0.1, [X - 0.17, ey + 0.07, X, ey - 0.17, X + 0.17, ey + 0.07]);
+    else if (F.eye === 'bush') {
+      if (near) dot(X, ey + 0.05, 0.1, 0.12, INK);
+    } else if (F.eye === 'slit') near ? dot(X, ey, 0.1, 0.12, INK) : curve(0.095, [X - 0.17, ey + 0.01, X, ey - 0.05, X + 0.17, ey + 0.01]);
+    else if (F.eye === 'tall') dot(X, ey, 0.095, near ? 0.22 : 0.17, INK);
+    else if (F.eye === 'lid') {
+      const open = near ? 0.24 : 0.13;
+      const top = near ? 0.34 : 0.07; // ぽんの前は、まぶたが上がる
       c.beginPath();
-      c.arc(d * ex, ey + 0.1, 0.16, Math.PI * 1.1, Math.PI * 1.9);
-      c.stroke();
-    } else if (id === 'baa' || id === 'jii') {
-      if (near) (c.beginPath(), c.arc(d * ex, ey, 0.09, 0, TAU), (c.fillStyle = INK), c.fill());
-      else line(c, [d * ex - 0.14, ey], [d * ex + 0.14, ey + 0.03], 0.09, INK);
-    } else {
-      const big = near ? 0.2 : 0.15;
-      c.fillStyle = mood === 'see' ? PAPER : INK;
-      c.beginPath();
-      c.arc(d * ex, ey, mood === 'see' ? 0.27 : big, 0, TAU);
+      c.moveTo(X - 0.22, ey - 0.04);
+      c.quadraticCurveTo(X, ey + open * 2, X + 0.22, ey - 0.04);
+      c.quadraticCurveTo(X, ey - top, X - 0.22, ey - 0.04);
+      c.closePath();
+      c.fillStyle = PAPER;
       c.fill();
-      if (mood === 'see') {
-        c.lineWidth = 0.06;
-        c.strokeStyle = INK;
-        c.stroke();
-        c.fillStyle = INK;
-        c.beginPath();
-        c.arc(d * ex, ey + 0.13, 0.12, 0, TAU);
-        c.fill();
-      } else (c.beginPath(), c.arc(d * ex + 0.05, ey - 0.06, 0.05, 0, TAU), (c.fillStyle = PAPER), c.fill());
+      c.save();
+      c.clip();
+      dot(X + 0.04, ey + 0.03, 0.12, 0.14, INK);
+      c.restore();
+      curve(0.1, [X - 0.24, ey - 0.03, X, ey - top, X + 0.24, ey - 0.03]);
+      if (F.lash) curve(0.06, [X + q * 0.2, ey - 0.04, X + q * 0.36, ey - 0.13]);
+    } else dot(X, ey, near ? 0.15 : 0.11, near ? 0.15 : 0.11, INK);
+    if (F.brow) line(c, [X - q * 0.2, ey - (mood === 'win' ? 0.44 : mood === 'lose' ? 0.37 : id === 'toko' ? 0.33 : 0.25)], [X + q * 0.22, ey - (mood === 'win' ? 0.4 : mood === 'lose' ? 0.2 : 0.36)], F.brow, id === 'chocho' ? L.hair : INK);
+    if (F.eye === 'bush') {
+      // 目をかくす、まゆ
+      const up = near || mood === 'win' ? 0.3 : mood === 'lose' ? 0.02 : 0.1;
+      blob(() => (c.moveTo(X - q * 0.26, ey - up), c.quadraticCurveTo(X, ey - up - 0.34, X + q * 0.36, ey - up - 0.02), c.quadraticCurveTo(X + q * 0.3, ey - up + 0.2, X, ey - up + 0.1), c.closePath()), L.hair, 0.035);
     }
-    if (id === 'kacho' || id === 'baa') (c.beginPath(), c.arc(d * ex, ey, 0.32, 0, TAU), (c.lineWidth = 0.06), (c.strokeStyle = INK), c.stroke());
-    if (id === 'dai' || id === 'jii') line(c, [d * (ex - 0.18), ey - 0.3], [d * (ex + 0.2), ey - (mood === 'lose' ? 0.18 : 0.4)], 0.12, id === 'dai' ? INK : '#d8d2cf');
+    if (F.specs) (c.beginPath(), F.specs === 'round' ? c.arc(X, ey, 0.33, 0, TAU) : c.roundRect(X - 0.29, ey - 0.2, 0.58, 0.42, 0.06), (c.lineWidth = 0.075), (c.strokeStyle = INK), c.stroke());
   }
-  if (id === 'kacho' || id === 'baa') line(c, [-0.07, ey], [0.07, ey], 0.06, INK);
-  if (id !== 'bucho') for (const d of [-1, 1]) (c.beginPath(), c.ellipse(d * 0.66, 0.36, 0.16, 0.1, 0, 0, TAU), (c.fillStyle = 'rgba(242,68,124,.35)'), c.fill());
+  if (F.specs) line(c, [-0.07, ey], [0.07, ey], 0.07, INK);
   // 口
-  c.strokeStyle = INK;
-  c.lineWidth = 0.08;
-  c.beginPath();
-  const my = id === 'bucho' ? 0.36 : 0.5;
-  if (mood === 'win') {
-    if (id === 'bucho') (c.arc(0, my - 0.16, 0.3, 0.2 * Math.PI, 0.8 * Math.PI), c.stroke());
-    else (c.arc(0, my - 0.08, 0.3, 0, Math.PI), c.closePath(), (c.fillStyle = '#a3123f'), c.fill(), c.stroke());
-  } else if (mood === 'lose') (c.arc(0, my + 0.22, 0.24, 1.15 * Math.PI, 1.85 * Math.PI), c.stroke());
-  else if (mood === 'go') (c.ellipse(0, my, 0.17, 0.2, 0, 0, TAU), (c.fillStyle = '#a3123f'), c.fill(), c.stroke());
-  else (c.moveTo(-0.18, my), c.quadraticCurveTo(0, my + (id === 'dai' ? 0 : 0.12), 0.18, my), c.stroke());
-  if (id === 'chocho') blob(() => (c.moveTo(0, 0.3), c.quadraticCurveTo(0.3, 0.2, 0.62, 0.42), c.quadraticCurveTo(0.3, 0.5, 0, 0.4), c.quadraticCurveTo(-0.3, 0.5, -0.62, 0.42), c.quadraticCurveTo(-0.3, 0.2, 0, 0.3)), L.hair, 0.03);
-  if (id === 'toko') for (const d of [-1, 1]) line(c, [d * 0.04, 0.33], [d * 0.36, 0.27], 0.09, L.hair);
-  if (id === 'jii') blob(() => c.ellipse(0, 0.34, 0.3, 0.1, 0, 0, TAU), '#d8d2cf', 0.03);
+  const my = id === 'bucho' ? 0.42 : d - 0.42;
+  const wine = '#a3123f';
+  const bow = (w, Y, deep) => (c.moveTo(-w, Y), c.quadraticCurveTo(0, Y + deep, w, Y));
+  const wide = F.mouth === 'lips' ? 0.32 : j * 0.42;
+  if (F.mouth === 'beak') {
+    // カメの口は、いつも一本の線
+    const k = mood === 'win' ? 0.24 : mood === 'lose' ? -0.2 : 0.06;
+    if (mood === 'go') (dot(0, my, 0.2, 0.15, INK), dot(0, my, 0.13, 0.09, wine));
+    else curve(0.08, [-0.58, my - k, -0.2, my + k * 0.9, 0.2, my + k * 0.9, 0.58, my - k]);
+    for (const q of [-1, 1]) dot(q * 0.09, 0.16, 0.035, 0.045, INK);
+  } else if (mood === 'win') {
+    blob(() => (bow(wide, my - 0.1, 0.62), c.closePath()), wine, 0.035);
+    if (F.mouth === 'gap') for (const q of [-1, 1]) (q > 0) === !!side || id === 'yuu' ? (c.fillStyle = PAPER, c.fillRect(q * 0.12 - 0.08, my - 0.09, 0.16, 0.13)) : 0;
+    else if (F.mouth !== 'pucker') (c.fillStyle = PAPER, c.fillRect(-wide * 0.72, my - 0.09, wide * 1.44, 0.1));
+  } else if (mood === 'lose') curve(0.085, [-wide * 0.8, my + 0.1, 0, my - 0.2, wide * 0.8, my + 0.1]);
+  else if (mood === 'go') blob(() => c.ellipse(0, my, 0.16, F.mouth === 'pucker' ? 0.13 : 0.2, 0, 0, TAU), wine, 0.035);
+  else if (F.mouth === 'lips') (blob(() => (c.moveTo(-0.32, my), c.quadraticCurveTo(-0.12, my - 0.18, 0, my - 0.06), c.quadraticCurveTo(0.12, my - 0.18, 0.32, my), c.quadraticCurveTo(0, my + 0.26, -0.32, my)), '#c4143c', 0.03), curve(0.045, [-0.3, my, 0.3, my]));
+  else if (F.mouth === 'side') curve(0.085, [-0.12, my + 0.06, 0.1, my + 0.1, 0.32, my - 0.08]);
+  else if (F.mouth === 'pucker') (curve(0.075, [-0.16, my, 0, my + 0.08, 0.16, my]), curve(0.04, [-0.05, my + 0.12, 0.05, my + 0.12], faint));
+  else if (F.mouth === 'gap') curve(0.08, [-0.24, my - 0.02, 0, my + 0.18, 0.24, my - 0.02]);
+  else curve(0.085, [-wide * 0.7, my, wide * 0.7, my + (id === 'chocho' ? 0.02 : 0)]);
+  // 鼻: 影のほうを向く
+  const red = 'rgba(196,62,40,.42)';
+  if (F.nose === 'knob') (blob(() => c.ellipse(0.02, 0.3, 0.24, 0.2, 0, 0, TAU), skin, 0.035), dot(0.05, 0.33, 0.17, 0.13, red));
+  else if (F.nose === 'hook') curve(0.075, [-0.04, -0.08, 0.34, 0.12, 0.42, 0.42, -0.04, 0.4]);
+  else if (F.nose === 'long') curve(0.07, [0.02, -0.06, 0.1, 0.24, 0.24, 0.5, -0.06, 0.48]);
+  else if (F.nose === 'flat') (curve(0.07, [-0.2, 0.3, 0, 0.44, 0.2, 0.3]), curve(0.055, [-0.27, 0.22, -0.32, 0.32, -0.22, 0.36]), curve(0.055, [0.27, 0.22, 0.32, 0.32, 0.22, 0.36]));
+  else if (F.nose === 'tip') curve(0.07, [-0.07, 0.3, 0.06, 0.37, 0.1, 0.24]);
+  if (id === 'chocho') blob(() => (c.moveTo(0, 0.5), c.quadraticCurveTo(0.36, 0.38, 0.78, 0.7), c.quadraticCurveTo(0.36, 0.76, 0, 0.6), c.quadraticCurveTo(-0.36, 0.76, -0.78, 0.7), c.quadraticCurveTo(-0.36, 0.38, 0, 0.5)), L.hair, 0.03);
+  if (id === 'toko') for (const q of [-1, 1]) line(c, [q * 0.05, 0.6], [q * 0.32, 0.54], 0.08, L.hair);
+  if (id === 'jii') blob(() => (c.moveTo(-0.34, 0.66), c.quadraticCurveTo(0, 0.4, 0.34, 0.66), c.quadraticCurveTo(0, 0.62, -0.34, 0.66)), '#d8d2cf', 0.03);
   c.restore();
 }
 

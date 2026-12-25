@@ -28,5 +28,5 @@
 let s='';for(let i=0;i<9;i++){const k=i*5;s+=`<path d="M${306+k*.1} ${468+k*1.2}L${112+k*1.5} ${704-k*.05}" stroke="${i%2?'#e9d6ac':'#fff6df'}" stroke-width="5"/><path d="M${318-k*.1} ${470+k*1.2}L${540-k*1.5} ${700-k*.05}" stroke="${i%2?'#c79a5c':'#e4bf84'}" stroke-width="5"/>`}
 pages.innerHTML=s;
 const col=(w,x,y,z,st)=>[...w].map((c,i)=>{const p=c==='、';return `<text x="${x+(p?z*.62:0)}" y="${y+i*st-(p?z*.62:0)}" font-size="${z}">${c}</text>`}).join('');
-t.innerHTML=col('あとをひいて、',520,122,68,66)+col('あたたまる',420,150,76,74).replace(/$/,'')+col('九つの話',90,110,34,38);
+t.innerHTML=col('あとをひいて、',520,122,68,66)+col('あたたまる',420,150,76,74).replace(/$/,'')+col('十の話',90,110,34,38);
 </script>

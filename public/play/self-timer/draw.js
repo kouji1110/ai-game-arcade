@@ -17,28 +17,49 @@ export function frameOf(w, h, px = 1, top = 0) {
 export const at = (v, x, y, z) => [v.cx + (x * v.f) / z, v.hy + ((EYE - y) * v.f) / z, v.f / z];
 export const back = (v, X, Y, z) => [((X - v.cx) * z) / v.f, EYE - ((Y - v.hy) * z) / v.f];
 
-/* ---- だれが、どんな人か ---- */
+/* ---- だれが、どんな人か ----
+ * 2行目が顔。sx・sy 頭のはばと高さ、jaw あごの形、eye 目、nose 鼻、lip 口、marks しわ・そばかすなど。
+ * だんご鼻（dango）は、じいちゃんの血すじ。家族の外の人には付けない。 */
 const LOOKS = {
-  じいちゃん: { hair: 'old', col: '#e9e4da', top: '#5b7f5e', low: '#4a4238', extra: 'vest', brow: 1 },
-  ばあちゃん: { hair: 'bun', col: '#dcd5e2', top: '#9a6fb0', low: '#5a4470', extra: 'kimono', brow: 0 },
-  弟: { hair: 'spike', col: '#2b2330', top: '#2f9fd0', low: '#2b3d63', extra: 'star' },
-  いとこ: { hair: 'long', col: '#6b3a24', top: '#f4a6b5', low: '#3a3350', extra: 'scarf', two: '#f7f0df' },
-  下のいとこ: { hair: 'bob', col: '#6b3a24', top: '#f7c948', low: '#3a3350', extra: 'scarf', two: '#e8604c' },
-  赤いおばさん: { hair: 'perm', col: '#7a3b2e', top: '#d8323c', low: '#33283b', extra: 'beads', wide: 1.18 },
-  青いおばさん: { hair: 'perm', col: '#4a3a52', top: '#2f63c9', low: '#33283b', extra: 'beads', wide: 1.18 },
-  お父さん: { hair: 'short', col: '#2b2330', top: '#c98a3a', low: '#46506b', extra: 'coat', hat: '#7a4a2a' },
-  お母さん: { hair: 'long', col: '#2b2330', top: '#3f9a7d', low: '#33405c', extra: 'coat' },
-  赤ちゃん: { hair: 'curl', col: '#6b3a24', top: '#ffe27a' },
+  じいちゃん: { hair: 'old', col: '#e9e4da', top: '#5b7f5e', low: '#4a4238', extra: 'vest', brow: 1,
+    sx: 0.9, sy: 1.12, jaw: 'long', eye: 'line', nose: 'dango', lip: 'one', marks: 'old' },
+  ばあちゃん: { hair: 'bun', col: '#dcd5e2', top: '#9a6fb0', low: '#5a4470', extra: 'kimono', brow: 0,
+    sx: 0.96, sy: 0.92, jaw: 'round', eye: 'dot', nose: 'bean', lip: 'small', marks: 'smile', skin: '#ffdcc0' },
+  弟: { hair: 'spike', col: '#2b2330', top: '#2f9fd0', low: '#2b3d63', extra: 'star',
+    sx: 0.94, sy: 0.96, jaw: 'round', eye: 'wide', nose: 'dango', lip: 'gap', marks: 'plaster', skin: '#f3ba86' },
+  いとこ: { hair: 'long', col: '#6b3a24', top: '#f4a6b5', low: '#3a3350', extra: 'scarf', two: '#f7f0df',
+    sx: 0.86, sy: 1.12, jaw: 'point', eye: 'lash', nose: 'thin', lip: 'side', skin: '#ffdcc0' },
+  下のいとこ: { hair: 'bob', col: '#6b3a24', top: '#f7c948', low: '#3a3350', extra: 'scarf', two: '#e8604c',
+    sx: 1.02, sy: 0.92, jaw: 'round', eye: 'dot', nose: 'dango', lip: 'gap', marks: 'spots' },
+  赤いおばさん: { hair: 'perm', col: '#7a3b2e', top: '#d8323c', low: '#33283b', extra: 'beads', wide: 1.18,
+    sx: 1, sy: 0.94, jaw: 'wide', eye: 'lid', nose: 'dango', lip: 'red' },
+  青いおばさん: { hair: 'perm', col: '#4a3a52', top: '#2f63c9', low: '#33283b', extra: 'beads', wide: 1.18,
+    sx: 0.94, sy: 1.04, jaw: 'long', eye: 'happy', nose: 'dango', lip: 'red', marks: 'mole' },
+  お父さん: { hair: 'short', col: '#2b2330', top: '#c98a3a', low: '#46506b', extra: 'coat', hat: '#7a4a2a',
+    sx: 1, sy: 1, jaw: 'square', eye: 'dot', nose: 'dango', lip: 'wide', brow: 2, marks: 'beard', skin: '#f0b888' },
+  お母さん: { hair: 'long', col: '#2b2330', top: '#3f9a7d', low: '#33405c', extra: 'coat',
+    sx: 0.9, sy: 1.02, jaw: 'point', eye: 'happy', nose: 'thin', lip: 'small', skin: '#ffdcc0' },
+  赤ちゃん: { hair: 'curl', col: '#6b3a24', top: '#ffe27a',
+    sx: 1.03, sy: 0.96, jaw: 'wide', eye: 'far', nose: 'dango', lip: 'tooth' },
   ねこ: {}, 犬: {}, 部長: {},
-  社長: { hair: 'side', col: '#3a3038', top: '#4a4f66', low: '#343849', extra: 'tie', two: '#d8323c', wide: 1.15 },
-  山田さん: { hair: 'bob', col: '#2b2330', top: '#e98b2a', low: '#4a3350', extra: 'coat' },
-  田山さん: { hair: 'long', col: '#6b3a24', top: '#7c5bb5', low: '#33283b', extra: 'beads' },
-  先生: { hair: 'old', col: '#e9e4da', top: '#8a5a3c', low: '#4a4238', extra: 'tie', two: '#3f7a5c', specs: true, brow: 1 },
-  委員長: { hair: 'plait', col: '#2b2330', top: '#2c3e74', low: '#2c3e74', extra: 'sailor', specs: true },
-  花むこ: { hair: 'side', col: '#2b2330', top: '#f5f1ea', low: '#dfd8cc', extra: 'tie', two: '#c9a14a' },
-  花よめ: { hair: 'long', col: '#6b3a24', top: '#ffffff', low: '#ffffff', extra: 'dress', veil: true },
-  おじさん: { hair: 'old', col: '#4a3a38', top: '#7a3f8f', low: '#3f3a44', extra: 'vest', brow: 1, wide: 1.25 },
-  わたし: { hair: 'me', col: '#2b2330', top: RED, low: '#2d3560', extra: 'strap' },
+  社長: { hair: 'side', col: '#3a3038', top: '#4a4f66', low: '#343849', extra: 'tie', two: '#d8323c', wide: 1.15,
+    sx: 1.06, sy: 0.98, jaw: 'square', eye: 'lid', nose: 'eagle', lip: 'one', brow: 2, skin: '#eeb48a' },
+  山田さん: { hair: 'bob', col: '#2b2330', top: '#e98b2a', low: '#4a3350', extra: 'coat',
+    sx: 0.98, sy: 0.96, jaw: 'round', eye: 'happy', nose: 'button', lip: 'wide' },
+  田山さん: { hair: 'long', col: '#6b3a24', top: '#7c5bb5', low: '#33283b', extra: 'beads',
+    sx: 0.86, sy: 1.14, jaw: 'long', eye: 'happy', nose: 'eagle', lip: 'wide', skin: '#ffdcc0' },
+  先生: { hair: 'old', col: '#e9e4da', top: '#8a5a3c', low: '#4a4238', extra: 'tie', two: '#3f7a5c', specs: true, brow: 1,
+    sx: 0.86, sy: 1.16, jaw: 'point', eye: 'dot', nose: 'eagle', lip: 'small', marks: 'old' },
+  委員長: { hair: 'plait', col: '#2b2330', top: '#2c3e74', low: '#2c3e74', extra: 'sailor', specs: true,
+    sx: 0.94, sy: 1, jaw: 'point', eye: 'dot', nose: 'button', lip: 'small' },
+  花むこ: { hair: 'side', col: '#2b2330', top: '#f5f1ea', low: '#dfd8cc', extra: 'tie', two: '#c9a14a',
+    sx: 0.94, sy: 1.08, jaw: 'square', eye: 'far', nose: 'thin', lip: 'wide', brow: 2, skin: '#f3ba86' },
+  花よめ: { hair: 'long', col: '#6b3a24', top: '#ffffff', low: '#ffffff', extra: 'dress', veil: true,
+    sx: 0.92, sy: 1, jaw: 'round', eye: 'lash', nose: 'button', lip: 'red', skin: '#ffe2ca' },
+  おじさん: { hair: 'old', col: '#4a3a38', top: '#7a3f8f', low: '#3f3a44', extra: 'vest', brow: 1, wide: 1.25,
+    sx: 1.1, sy: 0.96, jaw: 'wide', eye: 'line', nose: 'dango', lip: 'gap', marks: 'mustache', skin: '#eeac82' },
+  わたし: { hair: 'me', col: '#2b2330', top: RED, low: '#2d3560', extra: 'strap',
+    sx: 0.96, sy: 0.98, jaw: 'round', eye: 'dot', nose: 'dango', lip: 'one' },
 };
 
 /* ---- 小さい道具 ---- */
@@ -139,63 +160,151 @@ function hatOn(col) {
   path(() => (c.moveTo(-0.23, -0.18), c.lineTo(-0.2, -0.4), c.quadraticCurveTo(0, -0.34, 0.2, -0.4), c.lineTo(0.23, -0.18), c.closePath()), col);
   path(() => (c.moveTo(-0.225, -0.2), c.lineTo(0.225, -0.2), c.lineTo(0.215, -0.26), c.lineTo(-0.215, -0.26), c.closePath()), PAPER, 0.015);
 }
+/* ---- 顔 ---- */
+const MOUTH = '#8c2f3a';
+const TONGUE = '#ff7d86';
+/** あごの線。上は、髪がのる丸のまま */
+const JAW = {
+  round: [0.25, 0.17, 0.15, 0.255],
+  wide: [0.29, 0.2, 0.19, 0.25],
+  square: [0.265, 0.24, 0.17, 0.26],
+  long: [0.24, 0.2, 0.13, 0.27],
+  point: [0.245, 0.12, 0.075, 0.27],
+};
+function skull([side, low, chin, end], skin) {
+  path(() => {
+    c.moveTo(-0.255, -0.02);
+    c.bezierCurveTo(-0.255, -0.33, 0.255, -0.33, 0.255, -0.02);
+    c.bezierCurveTo(side + 0.01, low * 0.8, chin + 0.05, end, 0, end);
+    c.bezierCurveTo(-chin - 0.05, end, -side - 0.01, low * 0.8, -0.255, -0.02);
+    c.closePath();
+  }, skin);
+}
+const stroke = (w, ...p) => path(() => (c.moveTo(p[0], p[1]), p.length > 4 ? c.quadraticCurveTo(p[2], p[3], p[4], p[5]) : c.lineTo(p[2], p[3])), null, w);
+/** 目。白目のある人は少しだけ。黒い点の人は、点ごと動いて、走る人を追う */
+function eyeOf(kind, x, q, [dx, dy]) {
+  const X = x + dx * 0.022;
+  const Y = dy * 0.022;
+  if (kind === 'wide') {
+    // まんまる。上のまぶたがない
+    oval(x, -0.005, 0.056, 0.064, '#fff', 0.017);
+    oval(x + dx * 0.024, dy * 0.028, 0.02, 0.022, INK, 0);
+  } else if (kind === 'far') oval(X * 1.22, Y + 0.005, 0.024, 0.026, INK, 0);
+  else if (kind === 'line') stroke(0.03, X - 0.05, Y + 0.012, X, Y - 0.012, X + 0.05, Y + 0.012);
+  else if (kind === 'happy') (stroke(0.026, X - 0.047, Y - 0.03 - q * 0.016, X, Y - 0.062, X + 0.047, Y - 0.03 + q * 0.016), oval(X, Y - 0.002, 0.021, 0.024, INK, 0));
+  else if (kind === 'lid') {
+    // 重いまぶた
+    path(() => (c.moveTo(x - 0.06, -0.012), c.lineTo(x + 0.06, -0.012), c.quadraticCurveTo(x + 0.052, 0.05, x, 0.05), c.quadraticCurveTo(x - 0.052, 0.05, x - 0.06, -0.012)), '#fff', 0.014);
+    path(() => c.arc(x + dx * 0.024, 0.013 + dy * 0.01, 0.024, 0, 7), INK, 0);
+    stroke(0.03, x - 0.066, -0.014, x + 0.066, -0.014);
+    stroke(0.012, x - 0.045, -0.052, x, -0.068, x + 0.045, -0.052);
+  } else if (kind === 'lash') {
+    oval(X, Y, 0.024, 0.036, INK, 0);
+    for (const i of [0, 1]) stroke(0.016, X + q * 0.012, Y - 0.018 + i * 0.012, X + q * 0.055, Y - 0.042 + i * 0.024);
+  } else oval(X, Y, 0.027, 0.032, INK, 0);
+}
+function noseOf(k, dx) {
+  const x = dx * 0.018;
+  const dark = 'rgba(190,84,50,.55)';
+  if (k.nose === 'dango') oval(x, 0.058, 0.053, 0.044, k.skin === SKIN || !k.skin ? '#ffbd8f' : '#e79a68', 0.018);
+  else if (k.nose === 'bean') path(() => c.arc(x, 0.05, 0.022, 0.1, Math.PI - 0.1), null, 0.018);
+  else if (k.nose === 'button') oval(x, 0.052, 0.017, 0.013, dark, 0);
+  else if (k.nose === 'thin') path(() => (c.moveTo(x + 0.004, -0.01), c.lineTo(x + 0.026, 0.066), c.lineTo(x - 0.004, 0.068)), null, 0.017);
+  else if (k.nose === 'eagle') path(() => (c.moveTo(x - 0.012, -0.03), c.bezierCurveTo(x + 0.05, -0.01, x + 0.062, 0.05, x + 0.034, 0.078), c.lineTo(x - 0.018, 0.07)), null, 0.02);
+}
+function lipOf(kind) {
+  const half = (w, y, d, fill, line = 0.02) => path(() => (c.moveTo(-w, y), c.quadraticCurveTo(0, y + d, w, y), c.closePath()), fill, line);
+  if (kind === 'one') stroke(0.024, -0.075, 0.13, 0, 0.19, 0.075, 0.13);
+  else if (kind === 'small') stroke(0.024, -0.036, 0.14, 0, 0.172, 0.036, 0.14);
+  else if (kind === 'side') stroke(0.024, -0.05, 0.16, 0.02, 0.178, 0.066, 0.132);
+  else if (kind === 'red') (path(() => (c.moveTo(-0.078, 0.137), c.quadraticCurveTo(-0.03, 0.108, 0, 0.126), c.quadraticCurveTo(0.03, 0.108, 0.078, 0.137), c.quadraticCurveTo(0, 0.222, -0.078, 0.137)), '#d8323c', 0.016), half(0.05, 0.14, 0.05, '#fff', 0.01));
+  else if (kind === 'wide') (half(0.112, 0.118, 0.15, '#fff', 0.02), stroke(0.01, -0.09, 0.148, 0, 0.17, 0.09, 0.148));
+  else if (kind === 'gap') (half(0.088, 0.12, 0.17, MOUTH, 0.02), box(-0.05, 0.122, 0.036, 0.03, 0.006, '#fff', 0), box(0.016, 0.122, 0.036, 0.03, 0.006, '#fff', 0));
+  else if (kind === 'tooth') (half(0.07, 0.125, 0.14, MOUTH, 0.02), box(-0.016, 0.127, 0.032, 0.026, 0.008, '#fff', 0));
+}
+function marksOf(k) {
+  const fold = 'rgba(150,74,48,.6)';
+  const thin = (...p) => { path(() => (c.moveTo(p[0], p[1]), c.quadraticCurveTo(p[2], p[3], p[4], p[5])), null, 0); c.lineWidth = 0.013; c.strokeStyle = fold; c.stroke(); };
+  if (k.marks === 'old') { for (const y of [-0.17, -0.135]) thin(-0.075, y, 0, y - 0.018, 0.075, y); for (const q of [-1, 1]) thin(q * 0.095, 0.085, q * 0.135, 0.125, q * 0.105, 0.175); }
+  if (k.marks === 'smile') for (const q of [-1, 1]) { thin(q * 0.165, -0.018, q * 0.19, -0.03, q * 0.212, -0.034); thin(q * 0.165, 0.004, q * 0.19, 0.006, q * 0.212, 0.014); thin(q * 0.08, 0.1, q * 0.11, 0.13, q * 0.09, 0.165); }
+  if (k.marks === 'spots') for (const q of [-1, 1]) for (const [x, y] of [[0.115, 0.065], [0.15, 0.08], [0.17, 0.055]]) oval(q * x, y, 0.0085, 0.0085, fold, 0);
+  if (k.marks === 'mole') oval(0.108, 0.135, 0.013, 0.013, INK, 0);
+  if (k.marks === 'plaster') { c.save(); c.translate(-0.165, 0.09); c.rotate(-0.5); box(-0.05, -0.019, 0.1, 0.038, 0.016, '#fff0d2', 0.012); c.restore(); }
+  if (k.marks === 'beard') for (let i = -4; i < 5; i++) stroke(0.011, i * 0.033, 0.214 - i * i * 0.0028, i * 0.033, 0.232 - i * i * 0.0028);
+  if (k.marks === 'mustache') path(() => (c.moveTo(0, 0.098), c.quadraticCurveTo(0.07, 0.085, 0.13, 0.13), c.quadraticCurveTo(0.06, 0.14, 0, 0.122), c.quadraticCurveTo(-0.06, 0.14, -0.13, 0.13), c.quadraticCurveTo(-0.07, 0.085, 0, 0.098)), k.col, 0.012);
+}
 /** mood: ok / sleep / face / phone / chat / warau / gasp。look は目のむき（-1〜1） */
 function head(k, mood, look, turn, t) {
+  const skin = k.skin ?? SKIN;
+  c.save();
+  // あごの先は、どの頭でも同じ高さに（首がはなれないように）
+  c.translate(0, 0.25 * (1 - k.sy));
+  c.scale(k.sx, k.sy);
   hairBack(k);
-  oval(-0.262, 0.03, 0.05, 0.06, SKIN);
-  oval(0.262, 0.03, 0.05, 0.06, SKIN);
-  oval(0, 0, R + 0.01, R, SKIN);
+  oval(-0.262, 0.03, 0.05, 0.06, skin);
+  oval(0.262, 0.03, 0.05, 0.06, skin);
+  skull(JAW[k.jaw], skin);
   const s = turn * 0.09;
-  const eye = (x, y, r = 0.058, dx = look[0], dy = look[1]) => {
+  const eye = (x, y, r, dx, dy) => {
     oval(x, y, r, r * 1.12, '#fff', 0.017);
     path(() => c.arc(x + dx * r * 0.42, y + dy * r * 0.42, r * 0.5, 0, 7), INK, 0);
   };
   const curve = (x, y, r, up) => path(() => (up ? c.arc(x, y + r * 0.4, r, Math.PI * 1.12, Math.PI * 1.88) : c.arc(x, y - r * 0.4, r, Math.PI * 0.12, Math.PI * 0.88)), null, 0.026);
-  if (mood !== 'face') for (const q of [-1, 1]) oval(q * 0.165 + s, 0.085, 0.045, 0.03, '#ff9f86', 0);
+  marksOf(k);
   if (mood === 'sleep') {
-    for (const q of [-1, 1]) curve(q * 0.105, 0.01, 0.06, false);
-    oval(0, 0.125, 0.04 + 0.012 * Math.sin(t * 2.4), 0.045, '#8c2f3a', 0.017);
-    path(() => (c.moveTo(0.04, 0.14), c.quadraticCurveTo(0.055, 0.2, 0.045, 0.235)), null, 0.02);
+    for (const q of [-1, 1]) curve(q * 0.12, 0.005, 0.052, false);
+    noseOf(k, 0);
+    oval(0, 0.155, 0.034 + 0.012 * Math.sin(t * 2.4), 0.038, MOUTH, 0.017);
+    stroke(0.02, 0.036, 0.165, 0.055, 0.2, 0.045, 0.235);
     oval(0.045, 0.25, 0.02, 0.028, '#7fd0ee', 0.012);
   } else if (mood === 'face') {
     eye(-0.115, -0.03, 0.085, 0.95, 0.5);
     eye(0.12, 0.0, 0.05, -0.95, -0.4);
-    path(() => (c.moveTo(-0.15, 0.09), c.quadraticCurveTo(0, 0.17, 0.15, 0.09), c.quadraticCurveTo(0.1, 0.19, 0, 0.19), c.quadraticCurveTo(-0.1, 0.19, -0.15, 0.09)), '#8c2f3a', 0.02);
-    path(() => (c.moveTo(-0.055, 0.15), c.lineTo(-0.05, 0.27 + 0.015 * Math.sin(t * 9)), c.arc(0, 0.27 + 0.015 * Math.sin(t * 9), 0.05, Math.PI, 0, true), c.lineTo(0.055, 0.15)), '#ff7d86', 0.02);
+    noseOf(k, 0);
+    path(() => (c.moveTo(-0.15, 0.1), c.quadraticCurveTo(0, 0.18, 0.15, 0.1), c.quadraticCurveTo(0.1, 0.2, 0, 0.2), c.quadraticCurveTo(-0.1, 0.2, -0.15, 0.1)), MOUTH, 0.02);
+    path(() => (c.moveTo(-0.055, 0.16), c.lineTo(-0.05, 0.28 + 0.015 * Math.sin(t * 9)), c.arc(0, 0.28 + 0.015 * Math.sin(t * 9), 0.05, Math.PI, 0, true), c.lineTo(0.055, 0.16)), TONGUE, 0.02);
   } else if (mood === 'phone') {
-    for (const q of [-1, 1]) path(() => (c.moveTo(q * 0.105 - 0.055, 0.045), c.quadraticCurveTo(q * 0.105, 0.075, q * 0.105 + 0.055, 0.045)), null, 0.026);
-    path(() => (c.moveTo(-0.035, 0.15), c.lineTo(0.035, 0.15)), null, 0.024);
+    for (const q of [-1, 1]) stroke(0.026, q * 0.12 - 0.045, 0.028, q * 0.12, 0.06, q * 0.12 + 0.045, 0.028);
+    noseOf(k, 0);
+    stroke(0.024, -0.035, 0.165, 0.035, 0.165);
   } else if (mood === 'chat') {
     for (const q of [-1, 1]) curve(q * 0.09 + s * 1.3, -0.02, 0.052, true);
-    const m = 0.035 + 0.035 * Math.abs(Math.sin(t * 8));
-    oval(s * 1.5, 0.125, 0.06, m, '#8c2f3a', 0.02);
+    noseOf(k, turn * 3);
+    oval(s * 1.5, 0.15, 0.058, 0.03 + 0.032 * Math.abs(Math.sin(t * 8)), MOUTH, 0.02);
   } else if (mood === 'yawn') {
     for (const q of [-1, 1]) curve(q * 0.115, -0.05, 0.062, true);
-    const m = 0.09 + 0.012 * Math.sin(t * 3);
-    oval(0, 0.115, 0.075, m, '#8c2f3a', 0.022);
-    oval(0, 0.115 + m * 0.55, 0.045, m * 0.32, '#ff7d86', 0);
+    const m = 0.085 + 0.012 * Math.sin(t * 3);
+    oval(0, 0.14, 0.07, m, MOUTH, 0.022);
+    oval(0, 0.14 + m * 0.55, 0.045, m * 0.32, TONGUE, 0);
+    c.save();
+    c.translate(0, -0.035);
+    noseOf(k, 0);
+    c.restore();
     oval(0.2, 0.0, 0.02, 0.028, '#7fd0ee', 0.012);
   } else if (mood === 'warau') {
     for (const q of [-1, 1]) curve(q * 0.11, -0.03, 0.065, true);
-    path(() => (c.moveTo(-0.14, 0.065), c.lineTo(0.14, 0.065), c.bezierCurveTo(0.13, 0.25, -0.13, 0.25, -0.14, 0.065)), '#8c2f3a', 0.024);
-    path(() => c.rect(-0.105, 0.072, 0.21, 0.032), '#fff', 0);
-    oval(0, 0.178, 0.06, 0.026, '#ff7d86', 0);
+    path(() => (c.moveTo(-0.14, 0.085), c.lineTo(0.14, 0.085), c.bezierCurveTo(0.13, 0.26, -0.13, 0.26, -0.14, 0.085)), MOUTH, 0.024);
+    path(() => c.rect(-0.105, 0.092, 0.21, 0.03), '#fff', 0);
+    oval(0, 0.19, 0.06, 0.026, TONGUE, 0);
+    noseOf(k, 0);
     for (const q of [-1, 1]) oval(q * 0.205, -0.07, 0.018, 0.027, '#7fd0ee', 0.01, -q * 0.6);
   } else if (mood === 'gasp') {
     eye(-0.105, -0.01, 0.072, 0, -0.6);
     eye(0.105, -0.01, 0.072, 0, -0.6);
-    oval(0, 0.145, 0.045, 0.055, '#8c2f3a', 0.02);
+    noseOf(k, 0);
+    oval(0, 0.165, 0.04, 0.045, MOUTH, 0.02);
   } else {
-    eye(-0.105, 0.0);
-    eye(0.105, 0.0);
-    path(() => (c.moveTo(-0.085, 0.105), c.quadraticCurveTo(0, 0.2, 0.085, 0.105), c.closePath()), '#fff', 0.022);
+    for (const q of [-1, 1]) eyeOf(k.eye, q * 0.1, q, look);
+    lipOf(k.lip);
+    noseOf(k, look[0]);
   }
-  if (k.brow && mood !== 'face') for (const q of [-1, 1]) path(() => (c.moveTo(q * 0.05, -0.085), c.lineTo(q * 0.155, -0.075)), null, 0.05), path(() => (c.moveTo(q * 0.055, -0.085), c.lineTo(q * 0.15, -0.076)), null, 0), (c.lineWidth = 0.028), (c.strokeStyle = k.col), c.beginPath(), c.moveTo(q * 0.055, -0.085), c.lineTo(q * 0.15, -0.076), c.stroke();
+  if (k.brow && mood !== 'face') for (const q of [-1, 1]) for (const [w, col] of k.brow === 2 ? [[0.036, k.col]] : [[0.05, INK], [0.026, k.col]]) path(() => (c.moveTo(q * 0.05, -0.075), c.quadraticCurveTo(q * 0.1, -0.1, q * 0.155, -0.072)), null, 0), (c.lineWidth = w), (c.strokeStyle = col), c.stroke();
   if (k.specs) {
-    for (const q of [-1, 1]) path(() => c.roundRect(q * 0.105 - 0.085, -0.075, 0.17, 0.15, 0.05), null, 0.02);
-    path(() => (c.moveTo(-0.02, 0), c.lineTo(0.02, 0)), null, 0.02);
+    for (const q of [-1, 1]) path(() => c.roundRect(q * 0.105 - 0.075, -0.065, 0.15, 0.13, 0.05), null, 0.02);
+    stroke(0.02, -0.03, 0, 0.03, 0);
   }
   hairFront(k, mood === 'gasp' && k.hat);
+  c.restore();
 }
 
 /* ---- 体 ---- */
@@ -242,7 +351,7 @@ function wear(k, neck, hem) {
   if (k.extra === 'strap') { l([[-0.1, neck + 0.01], [0.12, neck + 0.3]], INK, 0.03); }
   if (k.extra === 'dress') { l([[-0.19, neck + 0.3], [0.19, neck + 0.3]], '#d9cfe0', 0.03); for (const q of [-1, 0, 1]) l([[q * 0.12, neck + 0.34], [q * 0.25, -0.08]], '#d9cfe0', 0.016); }
 }
-const hand = (x, y) => oval(x, y, 0.052, 0.052, SKIN, 0.02);
+const hand = (x, y, k) => oval(x, y, 0.052, 0.052, k?.skin ?? SKIN, 0.02);
 
 /** 1人。view: front / back / run。 */
 function person(k, o, t) {
@@ -256,7 +365,7 @@ function person(k, o, t) {
   if (view === 'front') wear(k, neck, hem);
   else if (k.extra === 'strap') path(() => (c.moveTo(-0.12, neck + 0.02), c.lineTo(0.16, neck + 0.32)), null, 0.03);
   const sh = 0.205 * w;
-  const arm = (q, ex, ey, hx, hy) => (limb([[q * sh, neck + 0.12], [ex, ey], [hx, hy]], 0.105, k.top), hand(hx, hy));
+  const arm = (q, ex, ey, hx, hy) => (limb([[q * sh, neck + 0.12], [ex, ey], [hx, hy]], 0.105, k.top), hand(hx, hy, k));
   const headAt = [0, neck - R + 0.035];
   let tilt = 0;
   if (mood === 'sleep') (tilt = 0.42 + 0.05 * Math.sin(t * 2.4)), (headAt[0] = 0.09), (headAt[1] += 0.06);
@@ -290,9 +399,9 @@ function person(k, o, t) {
   c.translate(...headAt);
   c.rotate(tilt);
   if (view === 'back') {
-    oval(-0.262, 0.03, 0.05, 0.06, SKIN);
-    oval(0.262, 0.03, 0.05, 0.06, SKIN);
-    oval(0, 0, R + 0.012, R, SKIN);
+    oval(-0.262, 0.03, 0.05, 0.06, k.skin ?? SKIN);
+    oval(0.262, 0.03, 0.05, 0.06, k.skin ?? SKIN);
+    oval(0, 0, R + 0.012, R, k.skin ?? SKIN);
     path(() => (c.ellipse(0, -0.02, 0.275, 0.262, 0, Math.PI * 0.94, Math.PI * 2.06), c.lineTo(0.2, 0.15), c.lineTo(0.1, 0.1), c.lineTo(0.02, 0.17), c.lineTo(-0.09, 0.1), c.lineTo(-0.19, 0.15), c.closePath()), k.col);
     if (['long', 'bob'].includes(k.hair)) box(-0.28, -0.06, 0.56, k.hair === 'long' ? 0.42 : 0.24, 0.1, k.col), box(-0.262, -0.12, 0.524, 0.2, 0.05, k.col, 0);
     if (k.extra === 'scarf') box(-0.19, 0.24, 0.38, 0.12, 0.055, k.two, 0.02);

@@ -1,5 +1,6 @@
 <!-- 夜回り: ふりしきる雪で、紙はまっ白。拍子木をひとつ打つと、音のぶんだけ雪がふきとんで、まるい夜がのぞく -->
-<style>body{background:#f6f7fa}canvas{width:600px;height:800px}</style>
+<style>body{background:#f6f7fa}canvas{position:absolute;left:0;top:0;width:600px;height:800px}</style>
+<canvas id="w"></canvas>
 <canvas id="c" width="1200" height="1600"></canvas>
 <script>
 const c=document.getElementById('c').getContext('2d');c.scale(2,2);let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;
@@ -24,6 +25,12 @@ function draw(){c.fillStyle=N;c.fillRect(0,0,600,800);
   if(k)for(let i=0;i<26;i++)cut(w/2+4+r()*(k-8),e+k+40+r()*600,1.571,40+r()*70,1+r()*1.600,'#64330f');c.restore();};
  bou(cx+70,cy-14,.2,128,-170,40);bou(cx-160,cy+26,1.02,118,-150,0);
  for(let i=0;i<13;i++){const A=2.9+i*.27+r()*.1,q=30+r()*10,l=(i%2?34:78)+r()*30;cut(cx-4+Math.cos(A)*(q+l/2),cy+Math.sin(A)*(q+l/2),A,l,5+r()*3,i%3?'#f4492c':'#ffd9a0');}
+// 横長の画面で見える、ふりつづく雪と、左の拍子木のつづき（600の外）
+ if(L){const w=document.getElementById('w'),A=600+L+R;w.width=A*2;w.height=1600;w.style.left=`${-L}px`;w.style.width=`${A}px`;const k=w.getContext('2d');k.scale(2,2);k.translate(L,0);k.fillStyle=Y;k.fillRect(-L,0,A,800);
+  const snow=(x,y,a,l,v,col)=>{k.save();k.translate(x,y);k.rotate(a);k.fillStyle=col;k.beginPath();k.moveTo(-l/2,0);k.quadraticCurveTo(-l*.1,-v,l/2,-v*.2);k.quadraticCurveTo(0,v*.9,-l/2,0);k.fill();k.restore();};
+  for(let i=0;i<1.03*A;i++){const x=-L+r()*A;snow(x,r()*800,1.900+r()*.3,3+r()*7,.8+r()*1.300,r()<.7?'#9aa8d0':N);}
+  k.save();k.translate(cx-160,cy+26);k.rotate(1.02);k.fillStyle=N;k.fillRect(-68,-100,136,1400);k.fillStyle='#dd9a4c';k.fillRect(-59,-100,118,1400);k.fillStyle='#a9652a';
+  k.restore();k.save();k.translate(cx-160,cy+26);k.rotate(1.02);for(let i=0;i<110;i++){const x=-51+r()*102,y=100+r()*1000,l=24+r()*70,v=1+r()*2;k.fillStyle='#a9652a';k.beginPath();k.ellipse(x,y,v*.5,l/2,0,0,7);k.fill();}k.restore();}
 }
 document.fonts.load('190px "Yuji Syuku"','夜回り').then(draw);
 </script>

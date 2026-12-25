@@ -1,5 +1,6 @@
 <!-- サンタの下見: まっくらな紙に、長ぐつが1つ。けずれた所にだけ、床いっぱいのおもちゃが見える。つま先のすぐ下に、あひる -->
-<style>body{background:#15120f}canvas{position:absolute;inset:0;width:600px;height:800px}</style>
+<style>body{background:#15120f}canvas{position:absolute;inset:0;width:600px;height:800px}#w{left:auto}</style>
+<canvas id="w"></canvas>
 <canvas id="c" width="1200" height="1600"></canvas>
 <script type="module">
 import { crayon, thing } from '../public/play/santa-no-shitami/draw.js';
@@ -36,4 +37,8 @@ const T=(t,x,y,z)=>{const mk=()=>{const k=document.createElement('canvas');k.wid
 T('サンタの下見',18,128,96);
 // すみに、寝息
 c.save();c.fillStyle=c.strokeStyle='#9fd8ff';c.font='400 60px "New Tegomin"';c.lineWidth=3;[[40,742,34],[72,716,46],[112,682,60]].forEach(([x,y,z])=>{c.font=`400 ${z}px "New Tegomin"`;c.fillText('Z',x,y);c.strokeText('Z',x,y)});c.restore();
+// 横長の画面で見える、まだけずっていない黒（600の外）。となりを通った、くつのあとも少し
+if(L){const w=document.getElementById('w'),A=600+L+R;w.width=A*2;w.height=1600;w.style.cssText=`left:${-L}px;width:${A}px;height:800px`;const k=w.getContext('2d');k.scale(2,2);k.translate(L,0);k.fillStyle='#15120f';k.fillRect(-L,0,A,800);
+ for(let X=-L;X<600+R;X+=600){k.save();k.translate(X,0);k.scale(6,6);crayon(k,9+Math.round(X/600));k.restore()}
+ for(let i=0;i<500*A/600;i++){const x=-L+r()*A,y=r()*800;line(k,[[x,y],[x+20+r()*60,y-14-r()*40]],.8+r()*1.6,i%2?'#28231d':'#0b0907')}}
 </script>
