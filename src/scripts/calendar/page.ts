@@ -1,8 +1,11 @@
 import { YEAR, daysIn, openMonth } from '../../lib/calendar/year';
 import { jpegPdf } from '../../lib/calendar/pdf';
 import { WEEK, weekdayOf } from '../../lib/calendar/year';
-import { marksOf, notesOf } from '../../lib/calendar/story';
-import { PAPER, drawSheet, placeAt } from './sheet';
+import { NAMES, marksOf, notesOf } from '../../lib/calendar/story';
+import { PAPER, drawSheet, placeAt, type SheetLook } from './sheet';
+import { kitchen } from './wall';
+import { icsOf } from '../../lib/ics';
+import { saveCalendar } from '../calendar-file';
 
 interface Picture {
   id: string;
@@ -25,17 +28,22 @@ export function calendar(box: HTMLElement, signal: AbortSignal): void {
   const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
   const list = JSON.parse(box.dataset.list ?? '[]') as Picture[];
   const by = new Map(list.map((p) => [p.id, p]));
-  const kept = read();
-  let month = 1;
+  const kept = stored();
+  // 2027年になったら、その月から始まる
+  let month = Array.from({ length: 12 }, (_, i) => 12 - i).find((m) => openMonth(m, new Date())) ?? 1;
+  if (openMonth(12, new Date(Date.now() - 31 * 864e5))) month = 1;
+  /** いま近づいて読んでいる書きこみ。-1 は、離れて見ている。 */
+  let reading = -1;
   let made: Blob[] = [];
   let urls: string[] = [];
   const big = $<HTMLCanvasElement>('[data-big]');
+  const wall = kitchen(big, () => $('[data-bar]').offsetHeight, signal);
   const minis = [...box.querySelectorAll<HTMLCanvasElement>('[data-year] canvas')];
   const say = $('[data-say]');
   const picker = $<HTMLDialogElement>('[data-picker]');
   const planner = $<HTMLDialogElement>('[data-planner]');
 
-  function read(): Kept {
+  function stored(): Kept {
     let d: Partial<Kept> = {};
     try {
       d = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Kept>;
@@ -89,39 +97,80 @@ export function calendar(box: HTMLElement, signal: AbortSignal): void {
     ]).catch(() => undefined);
   })();
 
-  async function paint(canvas: HTMLCanvasElement, m: number, how: 'big' | 'mini' | 'print') {
+  async function lookOf(m: number, how: 'wall' | 'mini' | 'print'): Promise<SheetLook> {
     const p = pictureOf(m);
     const [img] = await Promise.all([load(how === 'mini' ? smallSrc(p.id) : p.src), fonts]);
+    const story = kept.story && (how === 'print' || (how === 'wall' && openMonth(m, new Date())));
+    return { month: m, first: kept.first, picture: img, credit: p.title, story, own: ownOf(m) };
+  }
+  async function paint(canvas: HTMLCanvasElement, m: number, how: 'mini' | 'print') {
+    const look = await lookOf(m, how);
     if (signal.aborted) return;
     canvas.height = Math.round((canvas.width * PAPER.h) / PAPER.w);
-    const story = kept.story && (how === 'print' || (how === 'big' && openMonth(m, new Date())));
-    drawSheet(canvas.getContext('2d')!, canvas.width, { month: m, first: kept.first, picture: img, credit: p.title, story, own: ownOf(m) });
+    drawSheet(canvas.getContext('2d')!, canvas.width, look);
   }
-  function show() {
-    const now = month;
-    big.width = Math.min(1100, Math.round(big.clientWidth * Math.min(2.5, devicePixelRatio || 1))) || 840;
-    void paint(big, month, 'big').then(() => {
-      if (now !== month) show();
-    });
-    $('[data-month]').textContent = `${month}月`;
-    big.setAttribute('aria-label', `${YEAR}年${month}月のカレンダー。絵は「${pictureOf(month).title}」`);
-    const wait = $('[data-wait]');
-    wait.hidden = !kept.story || openMonth(month, new Date());
-    wait.textContent = `${month}月の書きこみは、${month}月1日になると、ここに出ます。待てない人は、紙に印刷すると、12月まで読めます。`;
-    // スマホでは紙の字が小さいので、書きこみだけを下に大きく並べる
-    const open = kept.story && openMonth(month, new Date());
-    $('[data-notes]').replaceChildren(...(open ? notesOf(month) : []).map((n) => {
-      const li = document.createElement('li');
-      li.dataset.who = n.who;
-      const when = Object.assign(document.createElement('b'), { textContent: `${n.day}` });
-      const week = Object.assign(document.createElement('small'), { textContent: WEEK[weekdayOf(month, n.day)]! });
-      const text = Object.assign(document.createElement('span'), { textContent: n.text.replaceAll('\n', ' ') });
-      const mark = { o: '○', c: '○', p: '○', x: '×' }[marksOf(month)[n.day - 1]!];
-      if (mark) week.append(` ${mark}`);
-      li.append(when, week, text);
-      return li;
+  const isOpen = () => kept.story && openMonth(month, new Date());
+  const notes = () => (isOpen() ? notesOf(month) : []);
+
+  /** 帯の言葉とボタンを、いま見ている所に合わせる。 */
+  function label() {
+    const list = notes();
+    const note = list[reading];
+    box.classList.toggle('is-near', !!note);
+    for (const el of box.querySelectorAll('[data-month]')) el.textContent = `${month}月`;
+    $('[data-said]').textContent = note ? `${month}月${note.day}日（${WEEK[weekdayOf(month, note.day)]!}）` : '';
+    $('[data-count]').textContent = note ? `${reading + 1} / ${list.length}` : '';
+    $('[data-aloud]').textContent = note ? `${month}月${note.day}日、${NAMES[note.who]}で「${note.text.replaceAll('\n', ' ')}」` : '';
+    const last = reading === list.length - 1;
+    $('[data-next]').textContent = !last ? 'つぎ' : month < 12 && openMonth(month + 1, new Date()) ? `${month + 1}月へ` : '読みおわる';
+    $<HTMLButtonElement>('[data-prev]').disabled = reading === 0;
+    const read = $<HTMLButtonElement>('[data-read]');
+    // 読みおわった人と、まだ読めない月を見ている人には、読める日を予定に入れるボタンを
+    const ahead = !kept.story ? 0 : !list.length ? month : done === month && month < 12 ? month + 1 : 0;
+    read.hidden = !list.length || !!ahead;
+    const remind = $('[data-remind]');
+    remind.hidden = !ahead;
+    remind.textContent = `${ahead}月1日を予定に入れる`;
+    remind.dataset.month = String(ahead);
+    delete remind.dataset.usual;
+    const hint = $('[data-hint]');
+    hint.textContent = !kept.story
+      ? '書きこみは「なし」にしてあります。'
+      : !list.length
+        ? `${month}月の書きこみは${month}月1日から読めます。紙に印刷すると12月まで先に読めます。`
+        : done === month
+          ? month < 12
+            ? `つづきは${month + 1}月1日に。紙に印刷すると12月まで先に読めます。`
+            : 'これで1年ぶんです。'
+          : 'よその家の台所です。3人が予定を書きこんでいます。';
+    big.setAttribute('aria-label', `台所の壁にかかった${YEAR}年${month}月のカレンダー。絵は「${pictureOf(month).title}」`);
+  }
+  let done = 0;
+  function read(i: number) {
+    const note = notes()[i];
+    reading = note ? i : -1;
+    if (note) wall.near(note.day, !!note.wide);
+    else wall.far();
+    label();
+  }
+  function show(turn: -1 | 0 | 1 = 0) {
+    const m = month;
+    void lookOf(m, 'wall').then((look) => m === month && !signal.aborted && wall.show(look, turn));
+    // 画面の紙が読めない人のために、書きこみを文字でも
+    $('[data-notes]').replaceChildren(...notes().map((n) => {
+      const mark = { o: '○', c: '○', p: '○', x: '×' }[marksOf(month)[n.day - 1]!] ?? '';
+      return Object.assign(document.createElement('li'), { textContent: `${n.day}日 ${mark} ${NAMES[n.who]}: ${n.text.replaceAll('\n', ' ')}` });
     }));
-    for (const b of box.querySelectorAll<HTMLButtonElement>('[data-go]')) b.setAttribute('aria-current', String(Number(b.dataset.go) === month));
+    for (const b of box.querySelectorAll<HTMLButtonElement>('[data-go]')) b.setAttribute('aria-pressed', String(Number(b.dataset.go) === month));
+    label();
+  }
+  function turnTo(m: number) {
+    if (m === month) return;
+    const turn = m > month ? 1 : -1;
+    month = m;
+    reading = -1;
+    wall.far();
+    show(turn);
   }
   const mini = (m: number) => void paint(minis[m - 1]!, m, 'mini');
   const all = () => {
@@ -130,26 +179,37 @@ export function calendar(box: HTMLElement, signal: AbortSignal): void {
   };
 
   const on = (sel: string, run: (e: MouseEvent) => void) => $(sel).addEventListener('click', run as EventListener, { signal });
-  for (const b of box.querySelectorAll<HTMLButtonElement>('[data-turn]')) {
-    b.addEventListener('click', () => {
-      month = ((month - 1 + Number(b.dataset.turn) + 12) % 12) + 1;
-      show();
-    }, { signal });
-  }
-  for (const b of box.querySelectorAll<HTMLButtonElement>('[data-go]')) {
-    b.addEventListener('click', () => {
-      month = Number(b.dataset.go);
-      show();
-      const top = big.getBoundingClientRect().top;
-      if (top < 0 || top > innerHeight * 0.6) big.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, { signal });
-  }
+  for (const b of box.querySelectorAll<HTMLButtonElement>('[data-turn]')) b.addEventListener('click', () => turnTo(((month - 1 + Number(b.dataset.turn) + 12) % 12) + 1), { signal });
+  for (const b of box.querySelectorAll<HTMLButtonElement>('[data-go]')) b.addEventListener('click', () => turnTo(Number(b.dataset.go)), { signal });
+  on('[data-read]', () => {
+    read(0);
+    $('[data-next]').focus({ preventScroll: true });
+  });
+  on('[data-remind]', () => {
+    const button = $('[data-remind]');
+    const m = Number(button.dataset.month);
+    const day = `${YEAR}-${String(m).padStart(2, '0')}-01`;
+    saveCalendar(icsOf(day, { ch: 'read', min: 8 * 60, len: 10, title: `よその家のカレンダー、${m}月ぶん`, href: location.pathname }, location.origin, Date.now()), `calendar-${m}gatsu.ics`, button);
+  });
+  on('[data-prev]', () => read(reading - 1));
+  on('[data-next]', () => {
+    if (reading < notes().length - 1) return read(reading + 1);
+    done = month;
+    if (month < 12 && openMonth(month + 1, new Date())) {
+      turnTo(month + 1);
+      return read(0);
+    }
+    read(-1);
+  });
+  on('[data-far]', () => read(-1));
+  on('[data-down]', () => $('[data-own]').scrollIntoView({ behavior: 'smooth', block: 'start' }));
   for (const r of box.querySelectorAll<HTMLInputElement>('[name="cal-story"], [name="cal-first"]')) {
     r.checked = r.name === 'cal-story' ? (r.value === '1') === kept.story : Number(r.value) === kept.first;
     r.addEventListener('change', () => {
       if (r.name === 'cal-story') kept.story = r.value === '1';
       else kept.first = r.value === '1' ? 1 : 0;
       keep();
+      read(-1);
       all();
     }, { signal });
   }
@@ -196,11 +256,16 @@ export function calendar(box: HTMLElement, signal: AbortSignal): void {
     show();
     mini(month);
   }, { signal });
+  // 離れているとき: 絵を押すと絵、ますを押すとそこへ近づく。近いとき: 書きこみのない日を押すと、自分の予定を書ける
   big.addEventListener('click', (e) => {
-    const r = big.getBoundingClientRect();
-    const at = placeAt(month, kept.first, ((e.clientX - r.left) / r.width) * PAPER.w, ((e.clientY - r.top) / r.height) * PAPER.h);
-    if (at === 'picture') pick();
-    else if (at) plan(at);
+    const at = placeAt(month, kept.first, ...wall.at(e.clientX, e.clientY));
+    if (at === null) return read(-1);
+    if (at === 'picture') return reading < 0 ? pick() : read(-1);
+    const list = notes();
+    const hit = list.findIndex((n) => n.day === at || (n.wide && n.day + 1 === at));
+    if (reading < 0 && list.length) return read(hit >= 0 ? hit : list.reduce((best, n, i) => (Math.abs(n.day - at) < Math.abs(list[best]!.day - at) ? i : best), 0));
+    if (hit >= 0 && hit !== reading) read(hit);
+    else if (hit < 0) plan(at);
   }, { signal });
 
   // 紙にする
@@ -249,6 +314,7 @@ export function calendar(box: HTMLElement, signal: AbortSignal): void {
       say.textContent = 'できました。A4のたて、余白なしで印刷してください。';
       make.hidden = true;
       $('[data-ready]').hidden = false;
+      say.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } catch {
       say.textContent = 'うまく作れませんでした。もう一度、押してみてください。';
     }

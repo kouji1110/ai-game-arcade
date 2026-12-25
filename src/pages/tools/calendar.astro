@@ -8,7 +8,6 @@ import { publishedPeople } from '../../lib/lives';
 import { USO_CASES } from '../../data/uso';
 import { joinBase, mysteryCoverPath, portraitPath, toolsPath } from '../../lib/paths';
 import { pic } from '../../lib/pic';
-import { notesOf } from '../../lib/calendar/story';
 import { YEAR } from '../../lib/calendar/year';
 
 const tool = TOOLS.find((t) => t.slug === 'calendar')!;
@@ -23,80 +22,83 @@ const shelves = [
   { title: 'ミステリー', items: [...USO_CASES.map((u) => ({ id: `uso:${u.slug}`, title: u.title, src: mysteryCoverPath(base, u.slug) })), ...mysteries.map((m) => ({ id: `mystery:${m.id}`, title: m.data.title, src: mysteryCoverPath(base, m.id) }))] },
 ];
 const list = shelves.flatMap((s) => s.items);
-/** How the story of the other family begins, as large as a headline: five notes of three hands. */
-const opening = notesOf(1).filter((n) => [1, 8, 11, 12, 13].includes(n.day));
 ---
 
 <BaseLayout title={tool.title} description={tool.summary}>
-  <header class="tool-head">
-    <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
-    <h1><span class="nw">予定が</span><span class="nw">もう書いてある</span><span class="nw">カレンダー</span></h1>
-    <p>{YEAR}年の12か月ぶんに、よその家の予定がもう書きこんであります。A4で印刷できます。</p>
-  </header>
-  <section class="cal-open" aria-label="話のはじまり">
-    <ol>
-      {opening.map((n) => (
-        <li data-who={n.who}>
-          <small>1月{n.day}日</small>
-          <span>{n.text.replace(/\n/g, ' ')}</span>
-        </li>
-      ))}
-    </ol>
-    <p>書いているのは、3人です。説明はどこにもありません。予定だけを日づけの順に読んでいくと、1年ぶんの話になります。</p>
-  </section>
-
   <div class="cal" data-calendar data-list={JSON.stringify(list)} data-fonts={joinBase(base, 'tools/calendar/')}>
-    <div class="cal-desk">
-      <div class="cal-big">
-        <canvas data-big width="840" height="1188" role="img" aria-label="1月のカレンダー"></canvas>
-        <p class="cal-wait" data-wait hidden></p>
-        <ol class="cal-notes" data-notes aria-label="よその家の書きこみ"></ol>
+    <section class="cal-wallside" aria-label="台所の壁のカレンダー">
+      <canvas data-big role="img" aria-label="台所の壁にかかった1月のカレンダー"></canvas>
+      <div class="cal-top">
+        <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
+        <h1><span class="nw">予定が</span><span class="nw">もう書いてある</span><span class="nw">カレンダー</span></h1>
       </div>
-      <div class="cal-side">
-        <div class="cal-turn">
-          <button type="button" class="btn btn-quiet" data-turn="-1" aria-label="前の月">←</button>
-          <strong class="num" data-month aria-live="polite">1月</strong>
-          <button type="button" class="btn btn-quiet" data-turn="1" aria-label="次の月">→</button>
+      <ol class="cal-silent" data-notes aria-label="よその家の書きこみ"></ol>
+      <p class="cal-silent" aria-live="polite" data-aloud></p>
+      <div class="cal-bar" data-bar>
+        <div class="cal-bar-far">
+          <p class="cal-hint" data-hint>よその家の台所です。3人が予定を書きこんでいます。</p>
+          <div class="cal-turn">
+            <button type="button" data-turn="-1" aria-label="前の月">←</button>
+            <strong data-month aria-live="polite">1月</strong>
+            <button type="button" data-turn="1" aria-label="次の月">→</button>
+          </div>
+          <button type="button" class="cal-sub" data-down>自分用に印刷する</button>
+          <button type="button" class="cal-main" data-read>近づいて読む</button>
+          <button type="button" class="cal-main" data-remind hidden>2月1日を予定に入れる</button>
         </div>
-        <div class="cal-row">
-          <button type="button" class="btn" data-pick>絵をかえる</button>
-          <button type="button" class="btn" data-plan>予定を書く</button>
-        </div>
-        <fieldset class="cal-set">
-          <legend>よその家の書きこみ</legend>
-          <div class="tool-seg">
-            <label><input type="radio" name="cal-story" value="1" checked /><span>あり</span></label>
-            <label><input type="radio" name="cal-story" value="0" /><span>なし</span></label>
-          </div>
-        </fieldset>
-        <fieldset class="cal-set">
-          <legend>週のはじまり</legend>
-          <div class="tool-seg">
-            <label><input type="radio" name="cal-first" value="0" checked /><span>日曜</span></label>
-            <label><input type="radio" name="cal-first" value="1" /><span>月曜</span></label>
-          </div>
-        </fieldset>
-        <div class="cal-out">
-          <button type="button" class="btn btn-hi" data-make>12か月ぶんを作る</button>
-          <div class="cal-row" data-ready hidden>
-            <button type="button" class="btn btn-hi" data-print>印刷する</button>
-            <button type="button" class="btn" data-pdf>PDFで保存</button>
-          </div>
-          <button type="button" class="btn btn-quiet" data-one>この月だけ画像で保存</button>
-          <p class="tool-note" role="status" data-say>PDFは、コンビニのコピー機でも印刷できます。</p>
+        <div class="cal-bar-near">
+          <button type="button" class="cal-sub" data-far>はなれる</button>
+          <p class="cal-said"><strong data-said></strong><span data-count></span></p>
+          <button type="button" class="cal-sub" data-prev>まえ</button>
+          <button type="button" class="cal-main" data-next>つぎ</button>
         </div>
       </div>
-    </div>
-    <h2 class="cal-h2">12枚の絵</h2>
-    <ol class="cal-year" data-year>
-      {Array.from({ length: 12 }, (_, i) => (
-        <li>
-          <button type="button" data-go={i + 1} aria-label={`${i + 1}月を見る`}>
-            <canvas width="240" height="340" aria-hidden="true"></canvas>
-          </button>
-        </li>
-      ))}
-    </ol>
+    </section>
+
+    <section class="cal-own" data-own aria-labelledby="cal-own-title">
+      <h2 id="cal-own-title">自分の家にもかける</h2>
+      <p class="cal-lead">A4で12枚。月ごとに絵をえらんで、自分の予定も書いてから印刷できます。紙には、よその家の書きこみが12月まで全部入ります。日づけの順に読むと、1年ぶんの話になります。</p>
+      <div class="cal-desk">
+        <ol class="cal-year" data-year>
+          {Array.from({ length: 12 }, (_, i) => (
+            <li>
+              <button type="button" data-go={i + 1} aria-label={`${i + 1}月をえらぶ`}>
+                <canvas width="380" height="537" aria-hidden="true"></canvas>
+              </button>
+            </li>
+          ))}
+        </ol>
+        <div class="cal-side">
+          <div class="cal-row">
+            <button type="button" class="btn" data-pick><span><span data-month>1月</span>の絵をかえる</span></button>
+            <button type="button" class="btn" data-plan><span><span data-month>1月</span>に予定を書く</span></button>
+          </div>
+          <fieldset class="cal-set">
+            <legend>よその家の書きこみ</legend>
+            <div class="tool-seg">
+              <label><input type="radio" name="cal-story" value="1" checked /><span>あり</span></label>
+              <label><input type="radio" name="cal-story" value="0" /><span>なし</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="cal-set">
+            <legend>週のはじまり</legend>
+            <div class="tool-seg">
+              <label><input type="radio" name="cal-first" value="0" checked /><span>日曜</span></label>
+              <label><input type="radio" name="cal-first" value="1" /><span>月曜</span></label>
+            </div>
+          </fieldset>
+          <div class="cal-out">
+            <button type="button" class="btn btn-hi" data-make>12か月ぶんを作る</button>
+            <div class="cal-row" data-ready hidden>
+              <button type="button" class="btn btn-hi" data-print>印刷する</button>
+              <button type="button" class="btn" data-pdf>PDFで保存</button>
+            </div>
+            <button type="button" class="btn btn-quiet" data-one><span><span data-month>1月</span>だけ画像で保存</span></button>
+            <p class="tool-note" role="status" data-say>PDFは、コンビニのコピー機でも印刷できます。</p>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <dialog class="cal-dialog" data-picker aria-labelledby="cal-pick-title">

@@ -194,7 +194,7 @@ const guide = () => {
   const come = mode.kind === 'stage' && mode.n > 1 && cake.who.find((id) => !STAGES.slice(0, mode.n).some((c) => c.who.includes(id)));
   if (come) return `<span><b>${PEOPLE[come].name}</b>が来ました。${PEOPLE[come].rule}</span>`;
   if (isFirst()) return '<span>線を引いて、2切れに。大きいほうは<b>先に取られます</b>。</span>';
-  const first = mode.kind === 'stage' && mode.n < 2 ? '指で線を引いて、「ここで切る」。' : '';
+  const first = mode.kind === 'stage' && mode.n < 2 ? '指で線を引いて、「ここで切る」。' : mode.kind === 'stage' && need() > 2 && !save.best[mode.n] && !STAGES.slice(0, mode.n).some((c) => c.who.length > 1) ? '線を1本引くたびに「ここで切る」。' : '';
   return `<span>${first}${need()}人ぶん、${need()}切れに切ります。${mode.kind === 'daily' ? `<b>${save.day.used + 1}個め／${TRIES}個</b>` : ''}</span>`;
 };
 function fresh() {

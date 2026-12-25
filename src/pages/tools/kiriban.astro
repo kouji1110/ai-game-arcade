@@ -46,6 +46,7 @@ const kinds = Object.entries(KINDS);
           <button type="button" class="kb-go" data-go>走る</button>
           <p class="kb-small">
             <button type="button" data-back hidden>今日にもどる</button>
+            <button type="button" data-photo hidden>写真にして送る</button>
             <button type="button" data-ics hidden>カレンダーに入れる</button>
             <button type="button" data-copy hidden>文にしてコピー</button>
           </p>
@@ -402,6 +403,7 @@ const kinds = Object.entries(KINDS);
     type Kind,
     type Milestone,
   } from '../../lib/kiriban';
+  import { kiribanPhoto } from '../../scripts/kiriban-photo';
 
   onPage('tool-kiriban', (signal) => {
     const root = document.querySelector<HTMLElement>('[data-kiriban]');
@@ -592,6 +594,27 @@ const kinds = Object.entries(KINDS);
       const m = drive.aimed();
       if (!m) return;
       saveCalendar(icsEvent(m.m.at, m.what, Date.now(), `kiriban-${m.m.at}`), 'kiriban.ics', q('[data-ics]'));
+    });
+
+    // 看板の前で止まっているあいだだけ押せる
+    q('[data-photo]').addEventListener('click', async () => {
+      const s = drive.aimed();
+      if (!s) return;
+      const canvas = kiribanPhoto(s, getComputedStyle(q('h1')).fontFamily);
+      const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/jpeg', 0.9));
+      if (!blob) return;
+      const file = new File([blob], 'kiriban.jpg', { type: blob.type });
+      if (matchMedia('(hover: none)').matches && navigator.canShare?.({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], text: `${s.when}は${s.what}。\n${location.origin}${location.pathname}` });
+          return;
+        } catch (e) {
+          if ((e as Error).name === 'AbortError') return;
+        }
+      }
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: file.name });
+      a.click();
+      window.setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
     });
 
     // 日付が変わったら数えなおす

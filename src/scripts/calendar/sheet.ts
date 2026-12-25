@@ -64,16 +64,24 @@ export function toneOf(img: HTMLImageElement): string {
 
 /** 紙の上の場所（mm）は、何日か。絵の帯なら 'picture'。 */
 export function placeAt(month: number, first: 0 | 1, x: number, y: number): number | 'picture' | null {
+  if (x < 0 || x > PAPER.w || y < 0 || y > PAPER.h) return null;
   if (y < TOP) return 'picture';
   const cell = { w: GRID.w / 7, h: (GRID.h - HEAD) / rowsOf(month, first) };
   const [col, row] = [Math.floor((x - GRID.x) / cell.w), Math.floor((y - GRID.y - HEAD) / cell.h)];
   return daysOf(month, first).find((d) => d.col === col && d.row === row)?.day ?? null;
 }
 
-/** 1か月ぶんを描く。width は、できあがりの画素の幅。 */
-export function drawSheet(c: CanvasRenderingContext2D, width: number, look: SheetLook): void {
+/** その日のます（mm）。 */
+export function cellOf(month: number, first: 0 | 1, day: number): { x: number; y: number; w: number; h: number } {
+  const cell = { w: GRID.w / 7, h: (GRID.h - HEAD) / rowsOf(month, first) };
+  const { row, col } = daysOf(month, first)[day - 1]!;
+  return { x: GRID.x + col * cell.w, y: GRID.y + HEAD + row * cell.h, ...cell };
+}
+
+/** 1か月ぶんを描く。width は、できあがりの画素の幅。at は、紙の左上のかどを置く所（画素）。 */
+export function drawSheet(c: CanvasRenderingContext2D, width: number, look: SheetLook, at: readonly [number, number] = [0, 0]): void {
   const { month, first, picture, own } = look;
-  c.setTransform(width / PAPER.w, 0, 0, width / PAPER.w, 0, 0);
+  c.setTransform(width / PAPER.w, 0, 0, width / PAPER.w, at[0], at[1]);
   c.textBaseline = 'alphabetic';
   c.textAlign = 'left';
   c.fillStyle = '#ffffff';

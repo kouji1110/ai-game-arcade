@@ -80,6 +80,7 @@ let gust = 0;
 let bird = { x: 150, y: 150, vx: 0, vy: 0 }; // 凧（字と字のあいだも、ここにいる）
 let hand = null; // { id, y0, aim0 }
 let ended = null;
+let fix = -1; // 書きなおしている1字。-1 は、はじめから順に書いている
 let cue = 0;
 let heard = ''; // 下の人の声
 let tumble = 0;
@@ -100,7 +101,7 @@ const shown = (i) => {
   return text[i];
 };
 function spell() {
-  $('word').innerHTML = [...D.work.word].map((ch, i) => `<span class="${i < n || phase === 'alive' || phase === 'gather' ? 'done' : i === n ? 'now' : ''}">${ch}</span>`).join('');
+  $('word').innerHTML = [...D.work.word].map((ch, i) => `<span class="${(fix < 0 ? i < n : i !== n) || phase === 'alive' || phase === 'gather' ? 'done' : i === n ? 'now' : ''}">${ch}</span>`).join('');
 }
 const setPhase = (p) => {
   phase = p;
@@ -108,6 +109,7 @@ const setPhase = (p) => {
 };
 function open(i, seed = Math.floor(Math.random() * 1e6) + 1) {
   D = dayOf(i);
+  fix = -1;
   force = KIDS ? 0.72 : D.wind * (0.95 + rng(seed)() * 0.1);
   n = 0;
   paths = [];
@@ -130,6 +132,20 @@ function open(i, seed = Math.floor(Math.random() * 1e6) + 1) {
   $('where').textContent = `${D.name}${D.wind > 1.2 ? '・強い風' : ''}`;
   spell();
   layout();
+  bird = { x: BOX * 0.7, y: 20, vx: 0, vy: 0 };
+  begin();
+}
+/** 書き終わった絵の、i 番めの字だけを書きなおす。ほかの字はそのまま。 */
+function redo(i) {
+  $('sheet').hidden = true;
+  fix = n = i;
+  ended = eye = miss = null;
+  words = [];
+  drops = [];
+  crows = [];
+  quake = cheer = gust = tumble = close = 0;
+  hand = null;
+  app.classList.remove('over', 'live');
   bird = { x: BOX * 0.7, y: 20, vx: 0, vy: 0 };
   begin();
 }
@@ -277,10 +293,10 @@ function land() {
   const got = readOut(L.path);
   const c = part().c;
   const good = got?.c === c;
-  marks.push({ score, read: got?.c ?? null });
+  marks[n] = { score, read: got?.c ?? null };
   miss = !KIDS && score < 85 ? slip(L.path, L.tehon) : null;
-  paths.push(L.path.map((q) => [q[0], q[1]]));
-  strokes.push(thin(dots));
+  paths[n] = L.path.map((q) => [q[0], q[1]]);
+  strokes[n] = thin(dots);
   F = fitIn(D.work, strokes);
   setPhase('read');
   cheer = good ? 1 : 0.35;
@@ -322,6 +338,7 @@ function pop(x, y, text, size, life = 1.3, delay = 0, color) {
 function gather() {
   app.classList.add('live');
   setPhase('gather');
+  fix = -1;
   n = D.work.parts.length;
   spell();
   sfx.gather();
@@ -477,7 +494,7 @@ function stage() {
     if (pt > reading()) {
       n++;
       miss = null;
-      if (n >= D.work.parts.length) gather();
+      if (fix >= 0 || n >= D.work.parts.length) gather();
       else begin();
     }
   } else if (phase === 'gather') {
@@ -606,8 +623,9 @@ function paperOf(c) {
   sheetOf(c, m.x, m.y, m.w, m.h, 2.5 * V.px);
   c.globalAlpha = 1;
   if (phase === 'gather') return;
-  const upto = phase === 'read' ? n : strokes.length;
-  const key = `${upto}/${F.k}/${F.dx}/${F.dy}/${m.x}/${D.i}/${n}`;
+  // いま書いている字と、紙へ飛んでいくとちゅうの字は、まだ置かない
+  const off = phase === 'read' || fix >= 0 ? n : -1;
+  const key = `${strokes.length}/${off}/${phase === 'read'}/${F.k}/${F.dx}/${F.dy}/${m.x}/${D.i}/${n}`;
   if (little.key !== key) {
     // 紙の上の絵は、字が増えたときだけかく
     little = { key, cv: canvasOf(m.w, m.h) };
@@ -618,7 +636,7 @@ function paperOf(c) {
     l.globalAlpha = 0.45;
     if (phase !== 'read') ink(l, L.model, (x, y) => mini(...place(p, x, y)), fat(p.k) * (V.mini.w / 300) * 1.05, { color: RED, dry: false });
     l.globalAlpha = 1;
-    for (let i = 0; i < upto; i++) still(l, i, mini, (V.mini.w / 300) * 0.84 * 1.25);
+    for (let i = 0; i < strokes.length; i++) if (i !== off) still(l, i, mini, (V.mini.w / 300) * 0.84 * 1.25);
   }
   c.drawImage(little.cv, m.x, m.y);
 }
@@ -930,7 +948,8 @@ function result() {
     <div class="text"><h2 id="cardTitle"${name.split('、').some((q) => q.length > 8) ? ' class="long"' : ''}>${name}</h2>
     <p>${right ? `下の人は、ちゃんと<i>「${heard}」と</i>読んだ` : `下の人には<i>「${heard}」と</i>読めた`}</p>
     <p class="why${better ? ' good' : ''}">${better ? 'いままでで、いちばん' : help || (best > score ? `いちばんは ${best}点` : '')}</p></div></div>
-    <div class="row">${next ? `<button class="btn main" data-do="next">${dayOf(D.i + 1).name}へ</button>` : ''}<button class="btn ${next ? '' : 'main'}" data-do="again">もう一度</button></div>`, 'result');
+    <div class="row">${next ? `<button class="btn main" data-do="next">${dayOf(D.i + 1).name}へ</button>` : ''}<button class="btn ${next ? '' : 'main'}" data-do="again">もう一度</button></div>
+    ${marks.length > 1 && marks.some((m) => m.score < 100) ? `<div class="redo"><span>1字だけなおす</span>${marks.map((m, i) => `<button data-redo="${i}"${m.score < 85 && m.score === Math.min(...marks.map((q) => q.score)) ? ' class="low"' : ''} aria-label="「${shown(i)}」だけ書きなおす。いま${Math.round(m.score)}点">${shown(i)}<small>${Math.round(m.score)}</small></button>`).join('')}</div>` : ''}`, 'result');
   app.classList.add('over');
   stamp($('mark').getContext('2d'), 120, 120, 92, score);
   step();
@@ -1102,7 +1121,8 @@ function start(i, seed) {
 }
 $('sheet').addEventListener('click', (e) => {
   const b = e.target.closest('button');
-  if (b?.dataset.day) start(Number(b.dataset.day));
+  if (b?.dataset.redo) redo(Number(b.dataset.redo));
+  else if (b?.dataset.day) start(Number(b.dataset.day));
   else if (b?.dataset.do === 'next') start(KIDS ? (D.i + 1) % WORKS.length : D.i + 1);
   else if (b?.dataset.do === 'again') start(D.i);
   else if (b || (e.target === $('sheet') && !ended)) closeSheet();

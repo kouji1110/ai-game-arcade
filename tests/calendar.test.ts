@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
+import { cellOf, placeAt } from '../src/scripts/calendar/sheet';
 import { describe, expect, it } from 'vitest';
 import { HOLIDAYS, YEAR, daysIn, daysOf, holidayOf, openMonth, rowsOf, weekdayOf } from '../src/lib/calendar/year';
 import { fullMonths, marksOf, notesOf, walksUntil } from '../src/lib/calendar/story';
@@ -84,6 +85,19 @@ describe('よその家の書きこみ', () => {
   it('has its handwritings, cut to the words that are there', () => {
     for (const f of ['yomogi', 'klee-one', 'yusei-magic', 'yuji-syuku']) for (const end of ['.woff2', '-LICENSE.txt']) expect(existsSync(`public/tools/calendar/${f}${end}`)).toBe(true);
     expect(readFileSync('public/tools/calendar/yomogi-LICENSE.txt', 'utf8')).toContain('SIL Open Font License');
+  });
+});
+
+describe('台所の壁のカレンダー', () => {
+  it('finds the same day in the square it goes near to, and nothing beside the paper', () => {
+    for (const first of [0, 1] as const)
+      for (const m of MONTHS)
+        for (let day = 1; day <= daysIn(m); day++) {
+          const cell = cellOf(m, first, day);
+          expect(placeAt(m, first, cell.x + cell.w / 2, cell.y + cell.h / 2)).toBe(day);
+        }
+    expect(placeAt(1, 0, -5, 20)).toBeNull();
+    expect(placeAt(1, 0, 20, 20)).toBe('picture');
   });
 });
 

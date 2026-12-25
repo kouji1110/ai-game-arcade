@@ -30,7 +30,7 @@ export function kiribanDrive(root: HTMLElement, signal: AbortSignal) {
   const glass = q('[data-glass]');
   const canvas = root.querySelector<HTMLCanvasElement>('[data-road]')!;
   const ctx = canvas.getContext('2d')!;
-  const [signs, wheel, unit, above, under, go, back, ics, copy, say] = ['signs', 'drums', 'unit', 'above', 'under', 'go', 'back', 'ics', 'copy', 'say'].map((n) => q(`[data-${n}]`)) as HTMLElement[] as [HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLButtonElement, HTMLButtonElement, HTMLButtonElement, HTMLButtonElement, HTMLElement];
+  const [signs, wheel, unit, above, under, go, back, photo, ics, copy, say] = ['signs', 'drums', 'unit', 'above', 'under', 'go', 'back', 'photo', 'ics', 'copy', 'say'].map((n) => q(`[data-${n}]`)) as HTMLElement[] as [HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLButtonElement, HTMLButtonElement, HTMLButtonElement, HTMLButtonElement, HTMLButtonElement, HTMLElement];
 
   let trip: Trip | null = null;
   /** いま前にいる看板。-1 は今日。 */
@@ -114,6 +114,7 @@ export function kiribanDrive(root: HTMLElement, signal: AbortSignal) {
     go.hidden = !next;
     if (next) go.textContent = `${t.example ? '見本で、' : ''}${next.name}まで走る`;
     back.hidden = at < 0;
+    photo.hidden = at < 0 || t.example;
     ics.hidden = copy.hidden = t.example || !t.stops.length;
     tick();
   };
@@ -235,7 +236,7 @@ export function kiribanDrive(root: HTMLElement, signal: AbortSignal) {
       board.clear();
       above.textContent = '日付を入れてください';
       unit.textContent = under.textContent = '';
-      go.hidden = back.hidden = ics.hidden = copy.hidden = true;
+      go.hidden = back.hidden = photo.hidden = ics.hidden = copy.hidden = true;
       root.classList.remove('is-kiri');
       turn(0, 9999);
       drawRoad(ctx, view, 0, yearPart(Date.now()), []);
