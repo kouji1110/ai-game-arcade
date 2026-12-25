@@ -200,6 +200,9 @@ button {
   display: table;
   margin: 0 auto 3px;
 }
+#foot.quiet > :not(#hint) {
+  visibility: hidden;
+}
 .bubble {
   position: absolute;
   z-index: 2;
@@ -207,7 +210,8 @@ button {
   left: 50%;
   margin: 0;
   width: max-content;
-  max-width: min(330px, 92%);
+  max-width: min(28em, 92%);
+  text-wrap: balance;
   padding: 7px 14px 9px;
   border-radius: 16px;
   background: var(--cream);

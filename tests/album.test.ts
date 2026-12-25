@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { EACH, MOST, WISHES, addShot, captionOf, parseShots, shotDays, wishFor, type Shot } from '../src/lib/album';
+import { SKETCHES } from '../src/lib/album-sketch';
 
 const shot = (id: string, over: Partial<Shot> = {}): Shot => ({ id, slug: 'self-timer', day: '2026-12-26', text: 'x', ...over });
 /** One round that fills the frame and one that does not, in the words the games send. */
@@ -72,5 +73,11 @@ describe('アルバム', () => {
 
   it('leaves the title of the game out of the words under the picture', () => {
     expect(captionOf('「わたしは自動ドア」スーパー 0点\nハト 3羽', 'わたしは自動ドア')).toBe('スーパー 0点\nハト 3羽');
+  });
+});
+
+describe('the sketches in the empty frames', () => {
+  it('has one for every frame, and none for a frame that is gone', () => {
+    expect(Object.keys(SKETCHES).sort()).toEqual(WISHES.map((w) => w.id).sort());
   });
 });

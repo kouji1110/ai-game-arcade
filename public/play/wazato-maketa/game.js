@@ -154,6 +154,8 @@ function draw() {
   mine();
   $('undo').disabled = !backs.length || no < 0;
   $('undo').hidden = $('redo').hidden = no < 0;
+  // まだ1枚も出していないうちは、もどす物がない。はじめの案内が、その場所に立つ。
+  $('foot').classList.toggle('quiet', !g.log.length);
   $('hint').hidden = no < 0 || lost < 2;
   if (at !== undefined) (document.querySelector(`#mine [data-i="${Math.min(Number(at), g.hands[0].length - 1)}"]`) ?? null)?.focus({ preventScroll: true });
 }

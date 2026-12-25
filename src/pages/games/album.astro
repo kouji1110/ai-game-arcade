@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { WISHES } from '../../lib/album';
+import { SKETCHES } from '../../lib/album-sketch';
 import { OWN_SCREEN, sheetIn } from '../../lib/game-sheet';
 import { publishedGames } from '../../lib/games';
 import { gamePath, gamesPath } from '../../lib/paths';
@@ -39,7 +40,8 @@ const about = JSON.stringify(Object.fromEntries([...games].map(([id, title]) => 
         {frames.map((f) => (
           <li class:list={{ 'is-big': BIG.has(f.id), 'is-wide': f.id === WIDE }} data-wish={f.id} style={f.wall && `--c: ${f.wall.sheet}; --ci: ${f.wall.ink}`}>
             <a href={gamePath(base, f.slug)}>
-              <span class="alb-pic"><span class="alb-say">{f.say}</span></span>
+              <span class="alb-pic"><svg viewBox="0 0 160 100" aria-hidden="true" focusable="false" set:html={SKETCHES[f.id]} /></span>
+              <span class="alb-say">{f.say}</span>
               <span class="alb-from">{f.title}</span>
             </a>
           </li>

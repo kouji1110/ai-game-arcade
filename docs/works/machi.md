@@ -16,6 +16,8 @@
 - Before drawing a building call `at('game:<slug>')`, after it `at()`: 「町ができるまで」 (`/machi/dekiru-made/`, `src/lib/machi-history.ts`) raises each building in the run whose devlog entry first names the work, so write new works' titles in the devlog as they are.
 - The tortoise 部長 is somewhere else every hour (`tortoiseAt`) and only moves while nobody looks. Why he is at the bridge on Tuesdays and Thursdays is the answer of a うそさがし: never say it there. `/machi/?at=2026-12-24T17:10` shows another moment (Japan time).
 
+- The two pictures of a district are painted only near the window (`content-visibility` with `aspect-ratio` in `machi.css`, 2026-12-26: 2.5 s → 1.6 s on a slowed phone). So nothing in one district may point (`url(#…)`, `<use>`) to something defined inside another: shared shapes go into `SG_DEFS` or a picture of their own outside the panes.
+
 ## 落とし物 (the end of every page)
 
 - One thing a day lies before the houses of `TownEdge.astro`; whoever picks it up looks at both sides, finds the house (= the page of a work) it belongs to and hands it over there; thanks come the next morning in 「おかえりなさい」. Words and rules in `src/lib/otoshimono.ts`, pictures in `otoshimono-draw.ts`, the screen in `src/scripts/otoshimono.ts` (its CSS travels with it as `?inline`, so a page where nobody reaches the end sends none of it). It has no page of its own and no list: do not make one.

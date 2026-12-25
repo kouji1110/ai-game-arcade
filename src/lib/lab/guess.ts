@@ -32,6 +32,27 @@ export function parseGuesses(raw: string | null): Guesses {
 export const guessed = (all: Guesses, slug: string, pick: number): Guesses => (all[slug]?.seen ? all : { ...all, [slug]: { pick, seen: false } });
 export const watched = (all: Guesses, slug: string): Guesses => ({ ...all, [slug]: { pick: all[slug]?.pick ?? -1, seen: true } });
 
+/**
+ * カメの部長 has guessed too, before anybody came: one choice for each experiment, drawn by lot once (2026-12-26) and never changed, so he is right about as often as chance is. A new experiment gets his guess here.
+ */
+export const KAME: Readonly<Record<string, number>> = {
+  'monty-hall': 2, life: 0, 'make-make': 0, tanjobi: 1, bus: 2, senkyo: 0, tomodachi: 1, michi: 0, hako: 3, ari: 2, detarame: 1, gacha: 2, koukan: 1, seki: 3,
+  saikoro: 0, mikan: 2, kasa: 3, soba: 2, osaki: 1, kiru: 3, erebeta: 0, kensa: 2, kiroku: 3, hakushu: 2, ichimoji: 0, shikaru: 1, janken: 3,
+};
+export const kameRight = (e: Experiment): boolean => !!e.ask && KAME[e.slug] === e.ask.answer;
+/** His line under the choices: that he has one, and once the visitor has picked, which. */
+export function kameSays(e: Experiment, all: Guesses): string {
+  const his = e.ask?.choices[KAME[e.slug] ?? -1];
+  if (!his) return '';
+  const pick = all[e.slug]?.pick ?? -1;
+  if (markOf(e, all) !== 'open') return kameRight(e) ? `カメの部長も「${his}」で、当たり。` : `カメの部長の予想は「${his}」。はずれ。`;
+  if (pick < 0) return 'カメの部長は、もう選んでいます。あなたのあとで見せます。';
+  return pick === KAME[e.slug] ? 'カメの部長も、同じ答えです。' : `カメの部長は「${his}」にしました。`;
+}
+/** How many he got of those the visitor has answered. */
+export const kameScore = (list: readonly Experiment[], all: Guesses): number =>
+  list.filter((e) => ['right', 'wrong'].includes(markOf(e, all)) && kameRight(e)).length;
+
 export type Mark = 'right' | 'wrong' | 'seen' | 'open';
 export function markOf(e: Experiment, all: Guesses): Mark {
   const g = all[e.slug];

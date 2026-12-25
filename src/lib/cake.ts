@@ -36,7 +36,7 @@ export const SQUARE_SIZES = [
 ] as const;
 
 export const MIN_N = 2;
-export const MAX_N = 12;
+export const MAX_N = 20;
 export const MIN_CM = 5;
 export const MAX_CM = 60;
 /** 印がずれる長さ（5mm） */
@@ -91,7 +91,7 @@ export interface Mark {
 
 export const CORNERS = ['左上', '右上', '右下', '左下'] as const;
 export const GOING = ['右', '下', '左', '上'] as const;
-export const MARK_NAMES = 'アイウエオカキクケコサシ';
+export const MARK_NAMES = 'アイウエオカキクケコサシスセソタチツテト';
 
 const corners = (a: number, b: number): Pt[] => [
   [0, 0],

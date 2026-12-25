@@ -287,6 +287,14 @@ export function startOtoshidama(signal: AbortSignal): void {
     state.kids[open] = { name, level: Number((e.target as HTMLSelectElement).value) };
     changed();
   });
+  // The three of the sample are nobody's children: one press, and the first envelope waits for a name.
+  q('[data-own]').addEventListener('click', () => {
+    state.kids = [{ name: '', level: 1 }];
+    shown.clear();
+    save();
+    openBag(0);
+    root.querySelector<HTMLInputElement>('[data-name]')!.focus({ preventScroll: true });
+  });
   q('[data-remove]').addEventListener('click', () => {
     if (open === null) return;
     gone = { kid: state.kids.splice(open, 1)[0]!, index: open };

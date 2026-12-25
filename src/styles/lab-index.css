@@ -125,6 +125,30 @@
 .lq-choices button.is-right[aria-pressed='true'] {
   outline-color: var(--on-hi);
 }
+/* The tortoise has guessed before; once something is picked he puts out his neck and says what. */
+.lq-kame {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 2.8em;
+  margin: 6px 0 0;
+  font-weight: 700;
+  line-height: 1.4;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+.lq-kame svg {
+  flex: none;
+  width: 52px;
+  height: 36px;
+}
+.lq-neck {
+  transform: translate(-13px, 9px);
+  transition: transform 0.45s var(--ease);
+}
+.is-told .lq-neck {
+  transform: none;
+}
 .lq-after {
   max-width: 32em;
   margin: 14px 0 0;

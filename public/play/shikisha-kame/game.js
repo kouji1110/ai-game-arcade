@@ -131,6 +131,7 @@ function strike({ size, col, sec }) {
   const ending = run.k === run.last;
   // 最後の音は、のばすところ。いきおいで振った1回は、数えない
   if (ending && !now.auto && t - now.t0 < 1300) return;
+  if (now.stood === now.t0 && now.stood) tip('');
   const code = { gap: gapCode(sec ?? (now.t0 ? (t - now.t0) / 1000 : run.song.tempo)), size, col };
   now.done.push(code);
   const news = beat(run, code);
@@ -310,6 +311,13 @@ function frame() {
     const n = mine.filter((p) => sings(p) && airOf(run, p.i, sec) > 0).length;
     const key = `${part}:${n}`;
     if (now[`n${part}`] !== key) { now[`n${part}`] = key; play('loud', part, n ? (0.25 + (0.75 * n) / 6) * VOL[now.size] : 0); }
+  }
+  // とまったままの人に、つぎにすること。1回とまるたびに1度
+  if (!now.auto && !now.over && !now.holding && now.t0 && sec > now.gap + 3.5 && now.stood !== now.t0) {
+    now.stood = now.t0;
+    const text = run.k < 0 ? 'もう1回振ると、歌がはじまる' : 'みんな待っている。振ると、また歌う';
+    tip(text);
+    say(text);
   }
   if (now.holding && !now.over) {
     const left = run.limit.filter((v, i) => sings(run.who[i]) && v > sec).length;

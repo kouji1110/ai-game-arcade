@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { EXPERIMENTS } from '../../lib/lab/list';
 import Koma from '../../components/Koma.astro';
+import { kameSays } from '../../lib/lab/guess';
 import { joinBase } from '../../lib/paths';
 
 /** 勘で答える10問: the experiments as one sheet of questions. The answers appear here only after an experiment has been watched. */
@@ -34,6 +35,12 @@ const MARKS = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="o" cx=
                     </button>
                   ))}
                 </div>
+              )}
+              {e.ask && (
+                <p class="lq-kame" data-lq-kame role="status">
+                  <svg viewBox="0 0 64 44" aria-hidden="true"><g class="lq-neck"><path d="M44 28q4-15 13-13 7 3 3 11-4 7-14 8z" fill="#8d9d48" /><circle cx="55" cy="20" r="2" fill="#0f1014" /></g><path d="M12 32h10v9H13zM38 32h10v9H39zM10 32 3 37l8 1z" fill="#8d9d48" /><path d="M8 34Q10 6 29 6t21 28z" fill="#7a5530" /><path d="M19 32l5-13h11l5 13M24 19l-6-6M35 19l5-6" stroke="#ffe500" stroke-width="2.5" fill="none" /></svg>
+                  <span>{kameSays(e, {})}</span>
+                </p>
               )}
               <p class="lq-after" data-lq-after hidden />
               <p class="lq-go">
@@ -73,7 +80,7 @@ const MARKS = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="o" cx=
 <script>
   import { onPage } from '../../lib/page-life';
   import { EXPERIMENTS } from '../../lib/lab/list';
-  import { LAB_KEY, guessed, markOf, parseGuesses, score, shareLine } from '../../lib/lab/guess';
+  import { LAB_KEY, guessed, kameSays, kameScore, markOf, parseGuesses, score, shareLine } from '../../lib/lab/guess';
 
   onPage('lab-list', () => {
     const box = document.querySelector<HTMLElement>('[data-lq-score]');
@@ -98,6 +105,13 @@ const MARKS = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="o" cx=
           b.disabled = mark !== 'open';
           b.classList.toggle('is-right', mark !== 'open' && i === e.ask?.answer);
         });
+        const kame = row.querySelector<HTMLElement>('[data-lq-kame]');
+        if (kame) {
+          kame.classList.toggle('is-told', mark !== 'open' || pick >= 0);
+          const says = kame.querySelector('span')!;
+          const now = kameSays(e, mine);
+          if (says.textContent !== now) says.textContent = now;
+        }
         const after = row.querySelector<HTMLElement>('[data-lq-after]')!;
         after.hidden = mark === 'open';
         row.querySelector<HTMLElement>('[data-lq-known]')!.hidden = mark === 'open';
@@ -110,7 +124,7 @@ const MARKS = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="o" cx=
       const { right, wrong, open } = score(EXPERIMENTS, mine);
       q('[data-lq-say]').textContent = right + wrong === 0
         ? '予想を選んで、確かめると、ここに○か×がつきます。'
-        : `${right + wrong}問こたえて、当たりは${right}問。${open ? `のこりは${open}問です。` : wrong > right ? 'たいていの人は半分も当たりません。' : '勘を信じても、だいじょうぶそうです。'}`;
+        : `${right + wrong}問こたえて、当たりは${right}問。カメの部長は${kameScore(EXPERIMENTS, mine)}問。${open ? `のこりは${open}問です。` : wrong > right ? 'たいていの人は半分も当たりません。' : '勘を信じても、だいじょうぶそうです。'}`;
       q('[data-lq-tools]').hidden = right + wrong === 0;
     }
     for (const row of document.querySelectorAll<HTMLElement>('[data-lq]')) {

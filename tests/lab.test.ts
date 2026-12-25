@@ -24,7 +24,7 @@ import { PEOPLE as TOWN, chance as reallyIll, count, town } from '../src/lib/lab
 import { call, chanceUp, floorAt, goesUp, moment, ups } from '../src/lib/lab/erebeta';
 import { around, grow, isLess, report } from '../src/lib/lab/friends';
 import { LAW, SEEDS, World, differ, lawName, spread } from '../src/lib/lab/life';
-import { guessed, markOf, parseGuesses, score, shareLine, watched } from '../src/lib/lab/guess';
+import { KAME, guessed, kameRight, kameSays, kameScore, markOf, parseGuesses, score, shareLine, watched } from '../src/lib/lab/guess';
 import { komaOf } from '../src/lib/lab/koma';
 import { EXPERIMENTS, experimentOf } from '../src/lib/lab/list';
 import { Reader, coin, longestRun, middle, turns } from '../src/lib/lab/mind';
@@ -322,6 +322,22 @@ describe('勘で答える10問', () => {
     expect(markOf(c!, all)).toBe('seen');
     expect(shareLine(EXPERIMENTS, all)).toBe(`勘で答える${EXPERIMENTS.length}問　○×${'・'.repeat(EXPERIMENTS.length - 2)}\n2問こたえて、当たったのは1問でした。`);
     expect(shareLine(EXPERIMENTS, {})).toBeNull();
+  });
+
+  it('has a guess of the tortoise for every question, about as good as chance, and shows it only after one\'s own', () => {
+    expect(Object.keys(KAME).sort()).toEqual(EXPERIMENTS.map((e) => e.slug).sort());
+    for (const e of EXPERIMENTS) expect(e.ask!.choices[KAME[e.slug]!], e.slug).toBeTruthy();
+    const right = EXPERIMENTS.filter(kameRight).length;
+    expect(right).toBeGreaterThan(EXPERIMENTS.length * 0.15);
+    expect(right).toBeLessThan(EXPERIMENTS.length * 0.5);
+    const his = a!.ask!.choices[KAME[a!.slug]!]!;
+    expect(kameSays(a!, {})).not.toContain(his);
+    const picked = guessed({}, a!.slug, a!.ask!.answer);
+    expect(kameSays(a!, picked)).toBe(`カメの部長は「${his}」にしました。`);
+    expect(kameSays(a!, picked)).not.toContain('はずれ');
+    expect(kameSays(a!, watched(picked, a!.slug))).toContain('はずれ');
+    const all = EXPERIMENTS.reduce((m, e) => watched(guessed(m, e.slug, 0), e.slug), {});
+    expect(kameScore(EXPERIMENTS, all)).toBe(right);
   });
 
   it('reads back what it kept, and only that', () => {

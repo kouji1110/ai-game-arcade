@@ -112,11 +112,35 @@ body:has(.alb) .site-header {
 
 /* An empty place: four corners of paper, and in them what is to be seen there. */
 .alb-frames li:not(.is-filled) .alb-pic {
-  place-content: center;
-  padding: 12px 16px;
   background: var(--c, #57504a);
   color: var(--ci, #fff);
-  text-align: center;
+}
+
+/* The sketch of what is wanted, in one line. */
+.alb-pic svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.2;
+}
+
+.alb-pic .p {
+  fill: var(--c, #57504a);
+}
+
+.alb-pic .f {
+  fill: currentColor;
+  stroke: none;
+}
+
+.alb-pic .au {
+  stroke: #e9b93a;
+  stroke-width: 3.6;
 }
 
 .alb-frames li:not(.is-filled) .alb-pic::before {
@@ -131,28 +155,34 @@ body:has(.alb) .site-header {
   content: '';
 }
 
+/* Clear of the corners of paper, which stand a little out of the frame. */
 .alb-say {
+  display: block;
+  margin-top: 14px;
   font-family: var(--display);
   font-size: var(--fs-base);
   font-weight: 800;
   line-height: 1.35;
-  text-wrap: balance;
   word-break: auto-phrase;
   --ph: 1;
 }
 
 .is-big .alb-say {
-  font-size: var(--fs-2xl);
+  font-size: var(--fs-xl);
 }
 
 .alb-from {
   display: block;
-  margin-top: 10px;
+  margin-top: 4px;
   color: var(--soft);
   font-size: var(--fs-xs);
   line-height: 1.45;
   word-break: auto-phrase;
   --ph: 1;
+}
+
+.alb-pic.is-shot + .alb-from {
+  margin-top: 12px;
 }
 
 .is-filled .alb-from {
@@ -326,7 +356,7 @@ li:nth-child(4n + 1) .alb-pic.is-shot {
   }
 
   .alb-frames :is(.is-big, .is-wide) .alb-say {
-    font-size: var(--fs-3xl);
+    font-size: var(--fs-2xl);
   }
 
   .alb-day ul {

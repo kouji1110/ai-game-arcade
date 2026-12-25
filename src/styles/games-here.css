@@ -162,10 +162,23 @@
   }
 }
 
-/* 画面いっぱいで遊んでいるとき（タッチの画面）は、上の帯のすぐ下に出す。 */
+/* 画面いっぱいで遊んでいるとき（タッチの画面）は、上の帯の中、「とじる」の右に出す。帯の下では、ゲームの日付や点にかぶった。 */
 @media (hover: none) and (pointer: coarse) {
   .solved-note {
-    top: calc(env(safe-area-inset-top) + 60px);
+    top: calc(env(safe-area-inset-top) + 7px);
+    right: calc(env(safe-area-inset-right) + 8px);
+    left: auto;
+    max-width: calc(100% - 128px);
+    padding: 6px 14px;
+    font-size: var(--fs-base);
+    transform: none;
+    animation-name: solved-in-bar;
+  }
+}
+
+@keyframes solved-in-bar {
+  from {
+    opacity: 0;
   }
 }
 

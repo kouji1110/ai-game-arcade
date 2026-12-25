@@ -38,6 +38,10 @@
   display: block;
   width: 100%;
   height: auto;
+  /* Twenty-three thousand shapes: only the districts near the window are painted. The ratio is TILE's (src/lib/machi.ts),
+     said here because a picture that is left out has no height of its own. */
+  aspect-ratio: 720 / 548;
+  content-visibility: auto;
 }
 /* From the back: the land, the buildings, the light of the hour, lit windows, names. */
 .machi-ground {
