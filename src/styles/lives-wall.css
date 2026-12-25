@@ -157,6 +157,7 @@
 }
 
 [data-here='unborn'] .lw-age,
+[data-here='quiet'] .lw-age,
 [data-here='done'] .lw-age {
   font-size: var(--fs-xs);
   line-height: 1.95;

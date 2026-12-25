@@ -46,7 +46,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 28px;
+  gap: 10px 16px;
   margin: 24px 0 0;
   font-weight: 700;
 }
@@ -55,6 +55,15 @@
   margin-right: 3px;
   font-size: var(--fs-3xl);
   line-height: 1.1;
+}
+
+/* The two numbers with something behind them. */
+.dy-sum a {
+  padding: 4px 12px 6px;
+  border-radius: var(--r-md);
+  background: var(--hi);
+  color: var(--on-hi);
+  text-decoration: none;
 }
 
 .dy-lead {
@@ -481,8 +490,8 @@
 
   .dy-sum {
     display: grid;
-    grid-template-columns: repeat(3, auto);
-    justify-content: space-between;
+    grid-template-columns: repeat(2, auto);
+    gap: 10px;
     font-size: var(--fs-sm);
   }
 
@@ -548,5 +557,95 @@
 
   .dy-nav .dy-in {
     padding: 28px 0 48px;
+  }
+}
+
+/* The promises of the day: yellow slips on the wall of the hut (/log/#promises), at night. */
+.dy-vows {
+  padding: 48px 0 56px;
+  background: #20325c;
+  color: #fff3dc;
+  scroll-margin-top: 56px;
+}
+
+.dy-vows h2 {
+  margin: 0;
+  font-size: var(--fs-2xl);
+}
+
+.dy-vows .dy-in > p {
+  margin: 8px 0 24px;
+}
+
+.dy-vows ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dy-vows li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 18px 20px 6px;
+  background: #ecd7ab;
+  color: #1d1c2a;
+  overflow-wrap: anywhere;
+}
+
+.dy-vows li.is-kept {
+  background: #fff3dc;
+}
+
+.dy-vows li.is-open {
+  background: var(--hi);
+}
+
+.dy-vows li > b {
+  font-family: var(--display);
+  font-weight: 800;
+}
+
+.dy-vows li p {
+  margin: 6px 0 0;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.dy-vows li .dy-why {
+  font-size: var(--fs-sm);
+  font-weight: 400;
+}
+
+.dy-vows li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: auto;
+  color: inherit;
+  font-size: var(--fs-sm);
+  text-underline-offset: 0.3em;
+}
+
+.dy-vows summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  margin-top: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dy-vows details[open] summary {
+  margin-bottom: 8px;
+}
+
+@media (max-width: 860px) {
+  .dy-vows ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
   }
 }

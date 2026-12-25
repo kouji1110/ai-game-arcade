@@ -247,3 +247,21 @@ export function tallyLine(t: Tally | undefined): string {
   if (!t || t.keep + t.break === 0) return '';
   return `見ている人の予想: 守れる ${t.keep}人・守れない ${t.break}人`;
 }
+
+/** The hours of a day in everyday words. */
+const PART = (h: number) => (h < 5 ? '夜中' : h < 11 ? '朝' : h < 15 ? '昼' : h < 18 ? '夕方' : '夜');
+/**
+ * About when run `due` will have come, for people who do not count runs: 「12月26日の昼」. Goes by how fast the last thirty
+ * runs came; from the end of the busy days (1 January 2027) on, by one every three hours.
+ */
+export function dueAbout(times: readonly { date: string; time?: string }[], due: number): string | undefined {
+  const at = times.map((t) => Date.parse(`${t.date}T${(t.time ?? '').padStart(5, '0')}:00+09:00`)).slice(-30);
+  const last = at.at(-1);
+  if (last === undefined || at.length < 2 || at.some(Number.isNaN)) return undefined;
+  const pace = Math.min(SHIFT_MS, (last - at[0]!) / (at.length - 1));
+  const calm = Date.parse('2027-01-01T00:00+09:00');
+  let t = last;
+  for (let n = times.length; n < due; n++) t += t < calm ? pace : SHIFT_MS;
+  const d = new Date(t + 9 * 3_600_000);
+  return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日の${PART(d.getUTCHours())}`;
+}

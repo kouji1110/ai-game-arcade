@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { CORNER, drawCoat, drawCorner, drawDesk, drawLamp, drawWriting } from '../src/lib/hut/desk';
 import { DRAWER, drawDrawer, heap } from '../src/lib/hut/drawer';
+import { drawMound, moundOf } from '../src/lib/hut/heap';
+import picks from '../src/data/mistake-picks.json';
+import plain from '../src/data/mistakes.json';
 import { BACKS_COUNT, DAY_BOOKS, SHELF, drawDay, drawShelf, standBooks } from '../src/lib/hut/shelf';
 import { WALL, drawSlips, pinSlips, slipDefs, slipId } from '../src/lib/hut/slips';
 import { FRAME, drawLetters, drawTown } from '../src/lib/hut/wall';
@@ -60,6 +63,22 @@ describe('運営の小屋: as much of everything as there is', () => {
       expect(s.x).toBeGreaterThan(-4);
       expect(s.x).toBeLessThan(DRAWER.w + 4);
     }
+  });
+
+  it.each([1, 24, 302, 900])('a mound of %i sheets stays where it is drawn', (n) => {
+    const m = moundOf(n, 500, 112);
+    expect(many(/<use /g, drawMound(m))).toBe(n);
+    for (const s of m.slips) {
+      expect(s.x).toBeGreaterThan(0);
+      expect(s.x).toBeLessThan(500);
+      expect(s.y).toBeGreaterThan(-4);
+      expect(s.y).toBeLessThan(112);
+    }
+  });
+
+  it('the sheets chosen to be pulled first are really there', () => {
+    expect(picks.filter((no) => !(String(no) in plain))).toEqual([]);
+    expect(new Set(picks).size).toBe(picks.length);
   });
 
   it('a day of the log is a piece of the shelf with that many notebooks', () => {

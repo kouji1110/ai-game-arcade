@@ -27,7 +27,9 @@ export function hereAt(p: Pick<WallPerson, 'born' | 'ended' | 'ages'>, year: num
 export function wallCaption(p: Pick<WallPerson, 'born' | 'ended' | 'ages'>, year: number): string {
   const here = hereAt(p, year);
   if (here === 'unborn') return `${p.born}年生まれ`;
-  return here === 'done' ? `${p.ages.at(-1)}歳で完結` : `${year - p.born}歳`;
+  if (here === 'done') return `${p.ages.at(-1)}歳で完結`;
+  // A paler number alone told nobody that this year is not written yet.
+  return `${year - p.born}歳${here === 'quiet' ? ' 未記入' : ''}`;
 }
 
 /** The words beside the wall about one person in one year; `line` is what the life itself says about it. */

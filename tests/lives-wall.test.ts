@@ -20,6 +20,7 @@ describe('the wall of いくつもの一生', () => {
     // A life that is still being written does not end.
     expect(hereAt(b, 2020)).toBe('quiet');
     expect([wallCaption(b, 1950), wallCaption(b, 1965), wallCaption(a, 1990)]).toEqual(['1960年生まれ', '5歳', '40歳で完結']);
+    expect(wallCaption({ born: 1960, ended: false, ages: [0, 1] }, 1970)).toBe('10歳 未記入');
   });
 
   it('never says of a finished life that somebody died', () => {

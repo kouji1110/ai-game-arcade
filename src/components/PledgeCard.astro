@@ -6,9 +6,11 @@ import { slipId } from '../lib/hut/slips';
 interface Props {
   pledge: Pledge & { key: string };
   runCount: number;
+  /** About when it falls due, in words. */
+  by?: string;
   runHref: (run: number) => string;
 }
-const { pledge: pl, runCount, runHref } = Astro.props;
+const { pledge: pl, runCount, by, runHref } = Astro.props;
 ---
 
 <li class="pl-item is-open" data-pledge={pl.key} data-open>
@@ -16,7 +18,7 @@ const { pledge: pl, runCount, runHref } = Astro.props;
   <div class="pl-main">
     <p class="pl-text">{pl.text}</p>
     <p class="pl-fact">
-      AIの見込みは <b class="num">{pl.forecast}%</b>{pl.forecast <= RISKY_FORECAST && '（守れないかも）'}。期限まであと{pl.due - runCount}回。<a href={runHref(pl.made)}>第{pl.made}回</a>の約束。
+      AIの見込みは <b class="num">{pl.forecast}%</b>{pl.forecast <= RISKY_FORECAST && '（守れないかも）'}。期限は{by ? `${by}ごろ` : `あと${pl.due - runCount}回`}。<a href={runHref(pl.made)}>第{pl.made}回</a>の約束。
     </p>
     <div class="pl-vote" data-vote hidden>
       <span class="pl-buttons" role="group" aria-label="この約束は守れると思いますか">

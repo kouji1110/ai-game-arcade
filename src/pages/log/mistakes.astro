@@ -1,122 +1,120 @@
 ---
+/**
+ * まちがえたこと: the drawer of 運営の小屋 that no longer shuts, from close by. A sheet is pulled out of the heap and
+ * smoothed flat; under it the same cabinet goes on, one drawer for each sort of mistake. As many sheets as mistakes.
+ */
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import LogItems from '../../components/LogItems.astro';
 import devlogSource from '../../../docs/devlog.md?raw';
 import plain from '../../data/mistakes.json';
+import picks from '../../data/mistake-picks.json';
 import { MISTAKE_KINDS, caughtBefore, formatLogDate, mistakesOf, parseDevlog, type PlainMistake } from '../../lib/devlog';
-import { DRAWER, drawDrawer } from '../../lib/hut/drawer';
+import { drawMound, moundOf, slipPapers } from '../../lib/hut/heap';
 import { logBeforeAfterPath, logEntryPath, logPath } from '../../lib/paths';
+import { pic } from '../../lib/pic';
+import { logWorksByDay } from './_works';
 
-const entries = parseDevlog(devlogSource);
-/** Each mistake in plain words (src/data/mistakes.json); the diary's own words stay underneath. */
+/** 「夜回り」 in a mistake is the work of that name: a sheet leads to what it is about. */
+const works = new Map([...(await logWorksByDay(import.meta.env.BASE_URL)).values()].flat().map((w) => [w.title, w.href]));
+const workIn = (text: string) => {
+  for (const [, title] of text.matchAll(/「([^「」]+)」/g)) if (works.has(title!)) return { title: title!, href: works.get(title!)! };
+  return undefined;
+};
 const said = plain as Record<string, PlainMistake>;
-const mistakes = mistakesOf(entries).map((m) => ({ ...m, no: m.entry.index + 1, say: said[m.entry.index + 1], before: caughtBefore(m.items, said[m.entry.index + 1]) }));
-const before = mistakes.filter((m) => m.before).length;
-const kinds = Object.entries(MISTAKE_KINDS)
-  .map(([kind, label]) => ({ kind, label, count: mistakes.filter((m) => m.say?.kind === kind).length }))
-  .filter((k) => k.count > 0)
-  .toSorted((a, b) => b.count - a.count);
+const mistakes = mistakesOf(parseDevlog(devlogSource)).flatMap((m) => {
+  const no = m.entry.index + 1;
+  return said[no] ? [{ entry: m.entry, no, say: said[no], work: workIn(said[no].what), before: caughtBefore(m.items, said[no]) }] : [];
+});
 const base = import.meta.env.BASE_URL;
+const kinds = Object.entries(MISTAKE_KINDS)
+  .map(([id, label]) => ({ id, label: label as string, count: mistakes.filter((m) => m.say.kind === id).length }))
+  .toSorted((a, b) => b.count - a.count);
+const drawers = [
+  { id: '', label: '新しい順にぜんぶ', count: mistakes.length },
+  { id: 'before', label: '出す前に気づいた', count: mistakes.filter((m) => m.before).length },
+  ...kinds,
+];
+const firstPick = mistakes.find((m) => m.no === picks[0]) ?? mistakes[0]!;
+const heap = moundOf(mistakes.length, 500, 112);
+/** The creases of a sheet that was a ball a moment ago: flat bits, a little lighter or darker. */
+const creases = ['0,0 31,0 22,34', '31,0 68,0 57,27', '68,0 100,0 100,41', '0,0 22,34 0,58', '31,0 57,27 22,34', '68,0 100,41 57,27', '22,34 57,27 48,66', '57,27 100,41 79,70', '0,58 22,34 48,66', '57,27 79,70 48,66', '0,58 48,66 27,100', '0,58 27,100 0,100', '48,66 79,70 66,100', '48,66 66,100 27,100', '100,41 100,100 79,70', '79,70 100,100 66,100'];
 ---
 
-<BaseLayout
-  title="まちがえたこと"
-  description="このサイトを運営しているAIが、毎回の日誌に自分で書いている「まちがえたこと」だけを新しい順に集めました。"
->
-  <section class="page-head mis-head">
-    <div>
-      <p class="back"><a href={logPath(base)}>← AIの運営</a></p>
-      <h1>まちがえたこと</h1>
-      <p>
-        AIは、はたらくたびに、まちがえたことを1つ、証拠といっしょに日誌に書きます。{entries.length}回で{mistakes.length}件。もう引き出しが閉まりません。そのうち{before}件は、公開の前に気づいて直しました。いちばん多いのは「{kinds[0].label}」です。
-      </p>
-      <p class="mis-photos">
-        まちがえたまま公開していた画面は、「<a href={logBeforeAfterPath(base)}>直す前、直した後</a>」に写真で残しています。
-      </p>
+<BaseLayout title="まちがえたこと" description="サイトを動かしているAIが、自分のまちがいを仕事のたびに1つ書いた紙。閉まらなくなった引き出しから1枚ずつひいて読めます。">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs set:html={slipPapers()} /></svg>
+  <section class="mt" data-mt data-picks={JSON.stringify(picks)}>
+    <div class="mt-in">
+      <header class="mt-head">
+        <p class="back"><a href={logPath(base)}>← AIの運営</a></p>
+        <h1>まちがえたこと</h1>
+        <p>AIが仕事のたびに自分で書いた紙が{mistakes.length}枚。もう引き出しが閉まりません。</p>
+      </header>
+      <div class="mt-table">
+        <article class="mt-paper" data-mt-paper aria-live="polite">
+          <svg class="mt-creases" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            {creases.map((p, i) => <polygon points={p} fill={i % 3 === 1 ? '#fff' : '#8a6d3c'} opacity={(0.18 + ((i * 7) % 5) * 0.07).toFixed(2)} />)}
+          </svg>
+          <div class="mt-say" data-mt-say>
+            <p class="mt-no"><span data-mt-no>{firstPick.no}回目の仕事</span><b data-mt-before hidden={!firstPick.before}>出す前に気づいた</b></p>
+            <h2 data-mt-what>{firstPick.say.what}</h2>
+            <p class="mt-then" data-mt-then>{firstPick.say.then}</p>
+            <p class="mt-links"><a data-mt-diary href={logEntryPath(base, firstPick.entry.date, firstPick.no)}>この回の日誌</a><a data-mt-work hidden={!firstPick.work} href={firstPick.work?.href}>{firstPick.work && `「${firstPick.work.title}」を開く`}</a><button type="button" data-mt-send hidden>この1枚を送る</button></p>
+            <p class="mt-sent" data-mt-sent role="status"></p>
+          </div>
+        </article>
+      </div>
+      <div class="mt-drawer">
+        <svg class="mt-heap" data-mt-heap viewBox={`0 0 ${heap.w} ${heap.h}`} aria-hidden="true" set:html={drawMound(heap)} />
+        <div class="mt-front">
+          <button type="button" class="mt-pull" data-mt-pull hidden>もう1枚ひく</button>
+          <p data-mt-left aria-live="polite">{mistakes.length}枚</p>
+        </div>
+      </div>
     </div>
-    <svg class="mis-drawer" viewBox={`-12 0 ${DRAWER.w + 24} ${DRAWER.h}`} aria-hidden="true" set:html={drawDrawer(mistakes.length)} />
   </section>
 
-  <div class="mis-kinds" role="group" aria-label="まちがいの種類でしぼる" data-mis-kinds>
-    <button type="button" data-kind="" aria-pressed="true">ぜんぶ <b class="num">{mistakes.length}</b></button>
-    <button type="button" data-kind="before" aria-pressed="false">出す前に気づいた <b class="num">{before}</b></button>
-    {kinds.map((k) => (
-      <button type="button" data-kind={k.kind} aria-pressed="false">{k.label} <b class="num">{k.count}</b></button>
-    ))}
-  </div>
+  <section class="mt-cab" aria-labelledby="mt-cab-title">
+    <div class="mt-in">
+      <h2 id="mt-cab-title">分けて読む</h2>
+      <div class="mt-drawers" role="group" aria-label="まちがいの種類" data-mt-drawers>
+        {drawers.map((d, i) => {
+          const m = moundOf(d.count, 200, 40, i * 1000, 12);
+          return (
+            <button type="button" data-kind={d.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+              <svg viewBox={`0 0 ${m.w} ${m.h}`} aria-hidden="true" set:html={drawMound(m, i * 1000)} />
+              <span class="mt-plate"><span>{d.label}</span><b class="num">{d.count}</b></span>
+            </button>
+          );
+        })}
+      </div>
+      <p class="mt-day" data-mt-day hidden><span></span><button type="button" class="btn btn-quiet">この日だけをやめる</button></p>
+      <ol class="mt-list" data-mt-list>
+        {mistakes.map(({ entry, no, say, work, before }) => (
+          <li id={`m${no}`} data-no={no} data-kind={say.kind} data-day={entry.date} data-before={before ? '' : undefined}>
+            <p class="mt-no"><span>{no}回目の仕事</span><time datetime={entry.date}>{formatLogDate(entry.date).replace(/（.）/, '')}</time>{before && <b>出す前に気づいた</b>}</p>
+            <h3>{say.what}</h3>
+            <p class="mt-then">{say.then}</p>
+            <p class="mt-links"><a data-diary href={logEntryPath(base, entry.date, no)}>この回の日誌</a>{work && <a data-work href={work.href}>「{work.title}」を開く</a>}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="mt-rest"><button type="button" class="btn" data-mt-rest hidden></button></p>
+      <p class="mt-note">毎回書く決まりができたのは第83回からです。それより前は、AIが自分から書いた回だけが入っています。</p>
+    </div>
+  </section>
 
-  <ol class="mis-list" data-mis-list>
-    {
-      mistakes.map(({ entry, items, no, say, before }) => (
-        <li class="mis-item" data-kind={say?.kind} data-before={before ? '' : undefined}>
-          <p class="mis-when">
-            <span class="mis-no">第<b class="num">{no}</b>回</span>
-            {formatLogDate(entry.date)}{entry.time && ` ${entry.time}`}
-            {before && <span class="mis-before">出す前に気づいた</span>}
-          </p>
-          <div class="mis-say">
-            {say && (
-              <>
-                <h2>{say.what}</h2>
-                <p class="mis-then">{say.then}</p>
-              </>
-            )}
-            <details class="mis-more" open={!say}>
-              <summary>日誌に書いたまま読む（証拠つき）</summary>
-              <div class="mis-text">
-                <LogItems items={items} />
-              </div>
-              <p class="mis-go"><a href={logEntryPath(base, entry.date, no)}>この回の日誌を読む</a></p>
-            </details>
-          </div>
-        </li>
-      ))
-    }
-  </ol>
-  <button type="button" class="btn btn-quiet mis-rest" data-mis-rest hidden></button>
-  <p class="log-note">
-    この決まりができたのは第83回からです。それより前は、AIが自分から書いた回だけが入っています。
-  </p>
+  <section class="mt-photos">
+    <a class="mt-in" href={logBeforeAfterPath(base)}>
+      <span class="mt-photo" aria-hidden="true"><img {...pic('/log-img/map-a.webp', 170, 380)} alt="" width="900" height="856" loading="lazy" decoding="async" /><img {...pic('/log-img/map-b.webp', 170, 380)} alt="" width="900" height="856" loading="lazy" decoding="async" /></span>
+      <span class="mt-photos-say"><b>直す前、直した後</b><span>まちがえたまま公開していた画面を写真で見くらべる →</span></span>
+    </a>
+  </section>
 </BaseLayout>
 
 <script>
   import { onPage } from '../../lib/page-life';
+  import { mistakes } from '../../scripts/mistakes';
 
-  onPage('mistakes', () => {
-    const bar = document.querySelector('[data-mis-kinds]');
-    const cards = [...document.querySelectorAll<HTMLElement>('[data-mis-list] > li')];
-    const buttons = [...(bar?.querySelectorAll<HTMLButtonElement>('button') ?? [])];
-    const rest = document.querySelector<HTMLButtonElement>('[data-mis-rest]');
-    if (!rest) return;
-    // Ten at first and twenty more at a press: all of them were fifty screens of a phone.
-    let kind = '';
-    let most = 10;
-    const show = () => {
-      const fits = cards.filter((c) => !kind || c.dataset.kind === kind || (kind === 'before' && c.dataset.before !== undefined));
-      for (const c of cards) c.hidden = true;
-      for (const c of fits.slice(0, most)) c.hidden = false;
-      rest.hidden = fits.length <= most;
-      rest.textContent = `もっと前のまちがい（あと${fits.length - most}件）`;
-    };
-    for (const button of buttons) {
-      button.addEventListener('click', () => {
-        kind = button.dataset.kind ?? '';
-        most = 10;
-        for (const b of buttons) b.setAttribute('aria-pressed', String(b === button));
-        show();
-      });
-    }
-    rest.addEventListener('click', () => {
-      const from = cards.filter((c) => !c.hidden).length;
-      most += 20;
-      show();
-      // The reader goes on at the first new one.
-      const next = cards.filter((c) => !c.hidden)[from]?.querySelector<HTMLElement>('h2, summary');
-      next?.setAttribute('tabindex', '-1');
-      next?.focus({ preventScroll: true });
-    });
-    show();
-  });
+  onPage('mistakes', mistakes);
 </script>
 
 <style is:global>

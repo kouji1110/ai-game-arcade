@@ -225,7 +225,10 @@ for (const path of paths) {
       : ['マーダーミステリー', `${how[0].replace('人数', '')}で・${how[2].replace('時間', '')}`, d.hook];
     html = mysteryCard({ kind, how: line, say, pic: jpg(`covers/mysteries/${path.split('/').at(-2)}.jpg`) });
   } else if (path === '/radio/kasa/') html = serialCard(d);
-  else if (path === '/log/mistakes/') html = drawerCard(await phone.evaluate(() => document.querySelector('.mis-drawer').outerHTML));
+  else if (path === '/log/mistakes/') {
+    await phone.goto(`${site}/log/`);
+    html = drawerCard(await phone.evaluate(() => document.querySelector('.hut-drawer svg').outerHTML));
+  }
   else if (path === '/log/') {
     const wide = await browser.newPage({ viewport: { width: 1200, height: 800 }, colorScheme: 'light', reducedMotion: 'reduce' });
     await wide.goto(`${site}/log/?at=2026-12-24T18:30`, { waitUntil: 'networkidle' });

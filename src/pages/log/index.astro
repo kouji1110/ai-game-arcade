@@ -11,6 +11,7 @@ import pledgeBook from '../../data/promises.json';
 import {
   aboutReviews,
   calibrationNote,
+  dueAbout,
   nextShift,
   nextShiftAt,
   pledgeKeys,
@@ -137,7 +138,7 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
     </div>
     {openWorks.length > 0 && (
       <ol class="lg-line" aria-label="結果を待っている約束">
-        {openWorks.map((pl) => <PledgeCard pledge={pl} runCount={runCount} runHref={runHref} />)}
+        {openWorks.map((pl) => <PledgeCard pledge={pl} runCount={runCount} by={dueAbout(entries, pl.due)} runHref={runHref} />)}
       </ol>
     )}
     {done.length > 0 && (

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseDevlog } from '../src/lib/devlog';
-import { calibrationNote, checkPromises, nextShift, nextShiftAt, pledgesForVisitors, promiseStats, turnPromises, untilNext, upcomingShift, pledgeKeys, openPledgeKeys, tallyLine, type Pledge } from '../src/lib/promises';
+import { calibrationNote, checkPromises, dueAbout, nextShift, nextShiftAt, pledgesForVisitors, promiseStats, turnPromises, untilNext, upcomingShift, pledgeKeys, openPledgeKeys, tallyLine, type Pledge } from '../src/lib/promises';
 import book from '../src/data/promises.json';
 
 const p = (over: Partial<Pledge>): Pledge => ({
@@ -192,5 +192,17 @@ describe('upcomingShift', () => {
 
   it('leaves a time it cannot read alone', () => {
     expect(upcomingShift(due, Number.NaN)).toBeNaN();
+  });
+});
+
+describe('dueAbout', () => {
+  const every20 = Array.from({ length: 31 }, (_, i) => ({ date: '2026-12-25', time: `${String(8 + Math.floor(i / 3)).padStart(2, '0')}:${(i % 3) * 2}0` }));
+  it('goes by the pace of the last runs, and slower once the busy days are over', () => {
+    expect(dueAbout(every20, 31 + 30)).toBe('12月26日の夜中');
+    expect(dueAbout(every20, 31 + 54)).toBe('12月26日の昼');
+    expect(dueAbout([{ date: '2026-12-31', time: '20:00' }, { date: '2026-12-31', time: '23:00' }], 2 + 5)).toBe('1月1日の昼');
+  });
+  it('says nothing when a time is missing', () => {
+    expect(dueAbout([{ date: '2026-12-25' }, { date: '2026-12-25', time: '10:00' }], 9)).toBeUndefined();
   });
 });

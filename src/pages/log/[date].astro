@@ -6,6 +6,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LogBody from '../../components/LogBody.astro';
 import dayPicks from '../../data/day-picks.json';
+import pledgeBook from '../../data/promises.json';
 import plainMistakes from '../../data/mistakes.json';
 import devlogSource from '../../../docs/devlog.md?raw';
 import { formatLogDate, groupByDate, headlineOf, inlineHtml, mistakesOf, parseDevlog, type PlainMistake } from '../../lib/devlog';
@@ -13,6 +14,7 @@ import { skyAt, skyInk } from '../../lib/gyakusan-sky';
 import { broughtBy, chiefOf, hoursOf, lampAt } from '../../lib/log-hours';
 import { joinBase, logDayPath, logMistakesPath, logPath } from '../../lib/paths';
 import { pic } from '../../lib/pic';
+import type { Pledge } from '../../lib/promises';
 import { logWorksByDay } from './_works';
 
 export function getStaticPaths() {
@@ -38,6 +40,9 @@ const picks = ((dayPicks as Record<string, { href: string; why: string }[]>)[gro
   const work = works.find((w) => w.href === joinBase(base, p.href));
   return work ? [{ ...work, why: p.why }] : [];
 });
+/** What the AI promised on this day, the ones still open first. */
+const promised = (pledgeBook as Pledge[]).filter((p) => p.made >= first && p.made <= last).toSorted((a, b) => Number(a.result !== null) - Number(b.result !== null) || b.made - a.made);
+const runOf = (no: number) => group.entries.find((e) => e.index + 1 === no);
 const plain = plainMistakes as Record<string, PlainMistake>;
 const { hours, loose } = hoursOf(group.entries, works);
 const paint = (minute: number) => {
@@ -70,7 +75,8 @@ const jumps = [0, 3, 6, 9, 12, 15, 18, 21].flatMap((h) => hours.find((x) => x.ho
         <p class="dy-sum">
           <span><b class="num">{group.entries.length}</b>回、仕事をした</span>
           <span><b class="num">{works.length}</b>作品ふえた</span>
-          {mistakes > 0 && <span><b class="num">{mistakes}</b>件のまちがい</span>}
+          {mistakes > 0 && <a href={`${logMistakesPath(base)}#d${group.date}`}><b class="num">{mistakes}</b>件のまちがい →</a>}
+          {promised.length > 0 && <a href="#promised"><b class="num">{promised.length}</b>件の約束 ↓</a>}
         </p>
         <div class="dy-guide">
           {mistakes > 0 && <p>1回の仕事が終わるたびに、まちがえたことも1つ書く決まりです。第○回はサイトができた日から数えた番号。</p>}
@@ -152,6 +158,26 @@ const jumps = [0, 3, 6, 9, 12, 15, 18, 21].flatMap((h) => hours.find((x) => x.ho
         </section>
       );
     })}
+    {promised.length > 0 && (
+      <section class="dy-vows" id="promised" aria-labelledby="promised-title">
+        <div class="dy-in">
+          <h2 id="promised-title">この日の約束</h2>
+          <p>AIは仕事の終わりに、次の自分へ約束を残します。</p>
+          {[promised.slice(0, 6), promised.slice(6)].map((list, folded) => {
+            const items = list.map((v) => (
+              <li class:list={[v.result === '守った' && 'is-kept', v.result === null && 'is-open']}>
+                <b>{v.result ?? 'まだ途中'}</b>
+                <p>{v.text}</p>
+                {v.reason && <p class="dy-why">{v.reason}</p>}
+                {runOf(v.made) && <a href={`#entry-${v.made}`} data-day-run>第{v.made}回の日誌</a>}
+              </li>
+            ));
+            if (!folded) return <ul>{items}</ul>;
+            return list.length > 0 && <details><summary>のこりの約束も読む（{list.length}件）</summary><ul>{items}</ul></details>;
+          })}
+        </div>
+      </section>
+    )}
     <nav class="dy-nav" style={paint(!later && dusk !== undefined ? dusk * 60 + 59 : 1439)} aria-label="ほかの日">
       <div class="dy-in">
         {!later && <p class="dy-yet">この日の続きはまだ起きていません。</p>}
@@ -188,14 +214,21 @@ const jumps = [0, 3, 6, 9, 12, 15, 18, 21].flatMap((h) => hours.find((x) => x.ho
       });
     }
     // A link to #entry-N opens that entry.
-    const hash = location.hash.slice(1);
-    const target = hash ? document.getElementById(hash) : null;
-    if (target instanceof HTMLDetailsElement) {
+    const openRun = (id: string) => {
+      const target = id ? document.getElementById(id) : null;
+      if (!(target instanceof HTMLDetailsElement)) return;
       target.closest('.is-short')?.classList.remove('is-short');
       target.closest('[data-day-hour]')?.querySelector('[data-day-more]')?.remove();
       target.open = true;
       target.scrollIntoView();
-    }
+    };
+    openRun(location.hash.slice(1));
+    for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-day-run]'))
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        openRun(a.hash.slice(1));
+        document.querySelector<HTMLElement>(`${a.hash} summary`)?.focus({ preventScroll: true });
+      });
   });
 </script>
 
