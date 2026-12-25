@@ -2,10 +2,10 @@
  * The platform where the notebook of あしたの人と、交換日記 changes hands: the first screen of /nikki/, in the light
  * of the hour. Two sheets, wide 1440×640 and upright 390×640 (with 255 more on either side for tablets), both standing on their lower edge; the notebook itself
  * and the board are HTML over it (nikki.css, in the same units). What happened on the pages stays on the platform:
- * the left boots, the reader's own animal, the mark they drew for it.
+ * the left boots, the reader's own animal, the mark they drew for it, and after the last page what the writer promised there.
  */
 import { boot, fitted, naname } from './nikki-draw';
-import { moonAge, type Book, type Stroke } from './nikki';
+import { PAGE_COUNT, moonAge, type Book, type Stroke } from './nikki';
 
 const n = (v: number) => String(Math.round(v * 10) / 10);
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -83,6 +83,13 @@ const bench = (w: number, c: (hex: string) => string) => {
     box(-10, -14, w + 20, 11, light, 4) + box(-10, -4, w + 20, 18, wood, 5);
 };
 
+/** The new notebook, leaning on the back of the bench; its foot at 0,0. */
+const second = (c: (hex: string) => string) =>
+  `<g transform="rotate(4)">${box(-52, -150, 112, 150, 'rgba(15,16,20,.28)', 5)}${box(-60, -154, 112, 152, c('#2f6f9f'), 5)}${box(-60, -154, 15, 152, c('#1f4d72'), 4)}` +
+  `${box(-34, -132, 72, 34, c('#fbf6e8'), 3)}${box(-24, -118, 52, 3, c('#9aa3b2'))}${box(-24, -109, 52, 3, c('#9aa3b2'))}` +
+  `${box(-62, -62, 116, 30, c('#fbf6e8'))}${box(-62, -58, 116, 2, c('#d3122f'))}${box(-62, -38, 116, 2, c('#d3122f'))}<path d="M-6-52q8-7 15 0-2 9-15 0Z" fill="${c('#d3122f')}"/></g>` +
+  at(64, -3, `<path d="M-30-10l14 8-14 9ZM30-10l-14 8 14 9Z" fill="${c('#ffe98a')}" stroke="${c('#b98a1c')}" stroke-width="2" stroke-linejoin="round"/><circle cy="-3" r="17" fill="${c('#ffd21f')}" stroke="${c('#b98a1c')}" stroke-width="2"/><path d="M-9-7q5-7 11-6" stroke="${c('#fff6cf')}" stroke-width="3.500" fill="none" stroke-linecap="round"/>`, 0.8);
+
 export interface Platform {
   tall?: boolean;
   /** Minutes since midnight in Japan. */
@@ -137,6 +144,9 @@ export function platform({ tall = false, min, day, book }: Platform): string {
   const [sx, sw] = tall ? [248, 22] : [532, 34];
   s += [-116, -84, -52].map((y) => box(sx, by + y, sw, 25, 'rgba(15,16,20,.3)')).join('') + box(sx - (tall ? 176 : 240), by - 14, sw + (tall ? 170 : 232), 8, 'rgba(15,16,20,.34)', 4);
   s += `<g style="${wear}">${under}</g>`;
+  // From the day after the fourteenth answer there is a second notebook, still in the band of the shop, one candy on it.
+  const last = book.length >= PAGE_COUNT ? book.at(-1)?.on : undefined;
+  if (last && day > last) s += at(tall ? 282 : 706, by - 13, second(c), tall ? 0.52 : 0.92);
   const animal = lines(book[2]?.a);
   if (book.length > 3 && animal.length) s += `<g style="${wear}">${tall ? naname(animal, 246, 566, 76, 112) : naname(animal, 890, 604, 150, 190)}</g>`;
   const mark = lines(book[8]?.a);

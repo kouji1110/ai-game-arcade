@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EARLY, GIVE_UP, LIMIT, NEED, PEOPLE, SETTLE, below, next, open, over, press, rush, seen, step, versus } from '../public/play/atodashi/logic.js';
+import { EARLY, GIVE_UP, GUESTS, LIMIT, NEED, PEOPLE, SETTLE, below, next, open, over, press, rush, seen, step, versus } from '../public/play/atodashi/logic.js';
 import { SAID } from '../public/play/atodashi/words.js';
 
 type Match = any;
@@ -25,7 +25,7 @@ function match(who: (typeof PEOPLE)[number], seed: number, how: { react?: number
         const settled = th.hands.length && th.keys.length && t >= th.keys.at(-1)!.t + th.open * 0.5;
         if (settled && !plan) plan = { h: best(g, th.hands), t: Math.max(-0.1, t + how.react!) };
         // whoever hears what will be put out can have the hand ready
-        if (who.says && !plan) plan = { h: over(th.hands[0]), t: 0 };
+        if (who.says && !plan) plan = { h: over(th.says), t: 0 };
         if (plan && t >= plan.t) press(g, plan.h, t);
       }
       step(g, t);
@@ -113,9 +113,39 @@ describe('あとだしは、0.2秒まで', () => {
     expect([versus(0, [1, 2]), versus(0, [0, 1]), versus(1, [0, 1]), versus(2, [0, 0])]).toEqual([0, 1, -1, 1]);
   });
 
-  it('gives everybody of the ten a turn in the long one, faster and faster', () => {
-    const ids = Array.from({ length: 10 }, (_, n) => rush(4, n).who.id);
-    expect(new Set(ids).size).toBe(10);
+  it('sends three guests into the long one who are beaten by thinking, not by quick eyes', () => {
+    const [mirror, liar, barber] = GUESTS.map((who, i) => {
+      let wins = 0;
+      let losses = 0;
+      const g: Match = open(who as any, 40 + i, 1, 2);
+      for (let n = 0; n < 200; n++) {
+        const th = g.th;
+        // what somebody knows before 「ぽん」: their own last hand, the word of the mayor, the barber's trade
+        const h = who.mirror ? over(g.mine) : who.liar ? below(th.says) : 0;
+        press(g, h, 0);
+        for (let t = 0; !th.done; t += DT) step(g, t);
+        if (th.done.kind === 'hand') th.done.won ? wins++ : losses++;
+        if (who.liar) expect(th.hands[0]).not.toBe(th.says);
+        next(g, th.done.kind === 'draw');
+      }
+      return { wins, losses };
+    });
+    expect(mirror).toEqual({ wins: 200, losses: 0 });
+    expect(barber).toEqual({ wins: 200, losses: 0 });
+    // the hand that loses to what he says never loses: it wins about half of the time and draws the rest
+    expect(liar.losses).toBe(0);
+    expect(liar.wins).toBeGreaterThan(60);
+    // the hand is out too late for the eye: with 0.4 seconds nobody can wait for it
+    for (const who of GUESTS) expect(0.4 - who.tell).toBeGreaterThan(LIMIT);
+  });
+
+  it('gives everybody of the thirteen a turn in the long one, faster and faster', () => {
+    const all = [...PEOPLE, ...GUESTS];
+    for (let seed = 1; seed < 60; seed++) {
+      const ids = all.map((_, n) => rush(seed, n).who.id);
+      expect(new Set(ids).size).toBe(all.length);
+      expect(ids[0]).not.toBe('kagami');
+    }
     expect(rush(4, 60).speed).toBeCloseTo(0.7);
     for (const p of PEOPLE) expect(SAID[p.id as keyof typeof SAID].win.length).toBeGreaterThan(5);
   });

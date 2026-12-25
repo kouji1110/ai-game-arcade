@@ -34,6 +34,16 @@ export const PEOPLE = [
   { id: 'tomi', name: '大家のトミさん', prize: '町内会長', note: '負けたら、やらなくていい。負けよう', beat: 0.72, tell: 0.7, open: 0.14, lose: true },
   { id: 'bucho', name: '部長', prize: '町でいちばんの称号', note: '部長の「ぽん」が、いつ来るか', beat: 2, tell: 1.1, open: 0.5, slow: true },
 ];
+/*
+ * かちぬきにだけ来る人。目の速さではなく、頭で当てる。くせは、いつも本当。
+ * mirror: こちらが前に出した手（前の相手に出した手でも）を、そのまま出す。liar: 言った手だけは、出さない。only: いつもこの手。
+ */
+export const GUESTS = [
+  { id: 'kagami', name: 'かがみの人', note: 'かがみの人は、あなたの前の手を出す', beat: 0.86, tell: 0.03, open: 0.06, mirror: true },
+  { id: 'chocho', name: 'となり町の町長', note: '', beat: 0.9, tell: 0.08, open: 0.08, liar: true },
+  { id: 'toko', name: '床屋のモリさん', note: '床屋のモリさんは、チョキしか出さない', beat: 0.62, tell: 0.02, open: 0.05, only: 1 },
+];
+const COMERS = [...PEOPLE, ...GUESTS];
 
 export function rng(seed) {
   let a = seed >>> 0;
@@ -46,9 +56,9 @@ export function rng(seed) {
 }
 const other = (r, h) => (h + 1 + Math.floor(r() * 2)) % 3;
 
-/** 1組の勝負。speed が小さいほど速い（かちぬき用）。 */
-export function open(who, seed, speed = 1) {
-  const g = { who, r: rng(seed), speed, me: 0, you: 0, n: 0, early: 0, last: null, th: null, over: false };
+/** 1組の勝負。speed が小さいほど速い（かちぬき用）。mine は、こちらが前に出した手。 */
+export function open(who, seed, speed = 1, mine = 0) {
+  const g = { who, r: rng(seed), speed, mine, me: 0, you: 0, n: 0, early: 0, last: null, th: null, over: false };
   next(g);
   return g;
 }
@@ -58,6 +68,8 @@ export function next(g, draw = false) {
   const s = g.speed * (draw ? 0.9 : 1);
   let hand = Math.floor(r() * 3);
   if (who.never && g.last !== null) hand = other(r, g.last);
+  if (who.mirror) hand = g.mine;
+  if (who.only !== undefined) hand = who.only;
   const th = { hands: [hand], keys: [], beat: who.slow ? 1.5 + r() * 1.7 : who.beat * s, draw, pick: null, at: null, done: null, t0: 0, open: who.open };
   if (who.two) th.hands.push(Math.floor(r() * 3));
   if (who.sees) th.hands = [];
@@ -66,6 +78,8 @@ export function next(g, draw = false) {
     if (who.fake) th.keys.push({ t: -who.fake * g.speed, hands: [other(r, hand)] });
     th.keys.push({ t: -tell, hands: th.hands });
   }
+  if (who.liar) th.says = other(r, hand);
+  else if (who.says) th.says = hand;
   /** はじまりの時刻: じゃん・けん・ぽん（あいこのあとは、あいこで・しょ）。 */
   th.t0 = -th.beat * (draw ? 1 : 2) - 0.45;
   g.th = th;
@@ -98,7 +112,7 @@ export function press(g, h, t) {
   if (th.pick === h) return null;
   // おくれすぎた手は、出し直しではなく「あとだし」。先に出してある手は、そのまま生きる。
   if (th.pick !== null && t > LIMIT) return null;
-  th.pick = h;
+  th.pick = g.mine = h;
   th.at = t;
   return 'ok';
 }
@@ -151,11 +165,13 @@ function point(g, won) {
 export const LIVES = 3;
 /** n 人め（0から）。だんだん速くなり、さいごは7割の時間。 */
 export function rush(seed, n) {
-  const r = rng(seed * 7919 + Math.floor(n / PEOPLE.length) * 104729);
-  const order = PEOPLE.map((_, i) => i);
+  const r = rng(seed * 7919 + Math.floor(n / COMERS.length) * 104729);
+  const order = COMERS.map((_, i) => i);
   for (let i = order.length - 1; i > 0; i--) {
     const j = Math.floor(r() * (i + 1));
     [order[i], order[j]] = [order[j], order[i]];
   }
-  return { who: PEOPLE[order[n % PEOPLE.length]], speed: Math.max(0.7, 1 - n * 0.012), seed: seed * 31 + n * 977 };
+  // かがみの人は、前の手がないと来られない
+  if (COMERS[order[0]].mirror) [order[0], order[1]] = [order[1], order[0]];
+  return { who: COMERS[order[n % COMERS.length]], speed: Math.max(0.7, 1 - n * 0.012), seed: seed * 31 + n * 977 };
 }

@@ -12,6 +12,10 @@ describe('おかえりなさい: what happened to the visitor’s own things', (
     expect(diaryRow('new', 2)?.line).toBe('3日目のページが来ています');
     expect(diaryRow('open', 2)?.more).toBe('2日目のページ');
     for (const s of ['none', 'later', 'done'] as const) expect(diaryRow(s, 2)).toBeUndefined();
+    const since = { last: '2027-01-06', today: '2027-01-07', told: [] as string[] };
+    expect(diaryRow('done', 14, since)?.line).toContain('ベンチ');
+    expect(diaryRow('done', 14, { ...since, today: '2027-01-06' })).toBeUndefined();
+    expect(diaryRow('done', 14, { ...since, told: ['diary:bench'] })).toBeUndefined();
   });
   it('the bear: what was laid yesterday is in its dream, told once a morning', () => {
     const mine = { '2027-01-02': 'mikan', '2027-01-10': 'taiko' } as const;

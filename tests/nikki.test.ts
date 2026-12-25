@@ -85,6 +85,10 @@ describe('あしたの人と、交換日記', () => {
     // The boots after the second page, the animal once the fourth has come, the sign after the ninth.
     expect(seen(2)).toBeGreaterThan(seen(1));
     expect(seen(10)).toBeGreaterThan(seen(9));
+    // The second notebook: not on the evening of the last page, but from the next day on.
+    const on = (d: string, book = full()) => platform({ min: 720, day: d, book }).length;
+    expect(on(day(14))).toBeGreaterThan(on(day(13)) + 500);
+    expect(Math.abs(on(day(14), full().slice(0, 13)) - on(day(13), full().slice(0, 13)))).toBeLessThan(200);
   });
 
   it('tells the truth about the sky', () => {

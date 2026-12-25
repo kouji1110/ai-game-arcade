@@ -79,18 +79,18 @@ function begin(m) {
 /** かちぬき: つぎの相手。 */
 function meet() {
   const q = rush(seed, run.n);
-  g = open(q.who, q.seed, q.speed);
+  g = open(q.who, q.seed, q.speed, g?.mine);
   $('where').textContent = `かちぬき ${run.n + 1}人め`;
   ready(650);
 }
 function ready(wait = 0) {
   const th = g.th;
-  zero = performance.now() + wait - th.t0 * 1000 + (g.who.says ? 700 : 0);
+  zero = performance.now() + wait - th.t0 * 1000 + (th.says === undefined ? 0 : 700);
   beats = 0;
   after = 0;
   stop = !save.knows && !g.who.sees && !run && g.who.id === 'yuu';
   lamps();
-  const text = g.who.says ? `じいちゃん「${NAMES[th.hands[0]]}を出すぞ」` : g.who.note;
+  const text = g.who.says ? `じいちゃん「${NAMES[th.says]}を出すぞ」` : g.who.liar ? `うそつき町長「${NAMES[th.says]}を出します」` : g.who.note;
   $('say').textContent = text;
   FirstHand.hide();
   $('live').textContent = text;

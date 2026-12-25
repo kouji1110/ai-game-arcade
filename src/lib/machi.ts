@@ -290,8 +290,9 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
-    // A whale cut open (machi-kujira.ts). Six of its ten places are free: the next works go here.
+    // A whale cut open (machi-kujira.ts). Five of its ten places are free: the next works go here.
     id: 'kujira', name: 'くじらのおなか', wide: true, sea: true, places: [
+      { ref: 'game:maigo-kakari', spot: '迷子係のテント', x: 362, y: UP },
       { ref: 'page:zukan/umi/', spot: 'くじらを見に来た潜水艦', x: 122, y: 456, label: '深海の図鑑', kind: '見る' },
       { ref: 'page:radio/hako/', spot: '手紙のあふれた箱', x: R, y: UP, label: '3年ぶんのおたより', kind: '見る' },
       { ref: 'page:zukan/musubi/', spot: 'ロープを巻いた家', x: R, y: 456, label: '結び目の図鑑', kind: '見る' },

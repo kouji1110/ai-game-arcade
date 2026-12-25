@@ -162,6 +162,9 @@ export const LOOKS = {
   kacho: { skin: '#efbd95', sleeve: '#4a4f5c', cuff: '#ffffff', ground: '#cfd6dc', hair: '#2a2730', size: 0.98 },
   tomi: { skin: '#f4c7a0', sleeve: '#b5276a', cuff: '#ffd91f', ground: '#a9dd8c', hair: '#5a3524', size: 0.94 },
   bucho: { skin: '#7f9a4c', sleeve: '#64803a', cuff: '#a8c070', ground: '#f3d9a0', hair: '', foot: true, size: 1.08 },
+  kagami: { skin: '#ffffff', sleeve: '#6fa9c4', cuff: '#dff1f8', ground: '#a9cfdf', hair: '#17131a', size: 0.98 },
+  chocho: { skin: '#f0c09a', sleeve: '#2b2f4e', cuff: '#ffffff', ground: '#e6b8e0', hair: '#8b8794', size: 1.04 },
+  toko: { skin: '#f5caa4', sleeve: '#ffffff', cuff: '#e8452c', ground: '#9fdccb', hair: '#2a1c16', size: 1 },
 };
 
 /** 相手の顔。mood: '' ふつう／'go' ぽんの前／'win' 勝った／'lose' 負けた／'see' じっと見る。 */
@@ -193,6 +196,17 @@ export function face(c, id, x, y, s, mood, t = 0, side = 0) {
   if (id === 'kacho') {
     blob(() => (c.moveTo(-0.5, 1.05), c.lineTo(0, 1.9), c.lineTo(0.5, 1.05), c.closePath()), '#ffffff', 0.03);
     blob(() => (c.moveTo(-0.13, 1.25), c.lineTo(0.13, 1.25), c.lineTo(0.18, 2.2), c.lineTo(-0.18, 2.2), c.closePath()), PINK, 0.03);
+  }
+  if (id === 'chocho') {
+    // たすき
+    blob(() => (c.moveTo(-1.35, 1.15), c.lineTo(-0.8, 1.05), c.lineTo(1.3, 3.2), c.lineTo(0.5, 3.4), c.closePath()), PAPER, 0.04);
+    blob(() => (c.moveTo(-0.5, 1.05), c.lineTo(0, 1.6), c.lineTo(0.5, 1.05), c.closePath()), '#ffffff', 0.03);
+  }
+  if (id === 'toko') for (const d of [-0.8, 0.2, 1.1]) line(c, [d - 0.25, 1.3], [d - 0.25, 3], 0.16, d === 0.2 ? '#2f6fe0' : '#e8452c');
+  if (id === 'kagami') {
+    // 鏡のわくの中に、いる
+    blob(() => c.ellipse(0, 0.1, 1.72, 1.9, 0, 0, TAU), '#d9a63a', 0.07);
+    blob(() => c.ellipse(0, 0.1, 1.44, 1.62, 0, 0, TAU), '#dff1f8', 0.05);
   }
   // うしろの髪
   if (id === 'mio') blob(() => c.roundRect(-1.12, -1.05, 2.24, 2.4, 0.9), L.hair);
@@ -231,6 +245,13 @@ export function face(c, id, x, y, s, mood, t = 0, side = 0) {
   if (id === 'futa') cap(() => (c.moveTo(-1.2, -1.3), c.lineTo(-1.2, -0.1), c.quadraticCurveTo(side ? 0.5 : -0.5, -0.9, 1.2, -0.1), c.lineTo(1.2, -1.3)));
   if (id === 'kacho') cap(() => (c.moveTo(-1.2, -1.3), c.lineTo(-1.2, -0.1), c.lineTo(-0.7, -0.62), c.lineTo(1.2, -0.5), c.lineTo(1.2, -1.3)));
   if (id === 'tomi') cap(() => (c.moveTo(-1.2, -1.3), c.lineTo(-1.2, -0.3), c.quadraticCurveTo(0, -0.95, 1.2, -0.3), c.lineTo(1.2, -1.3)));
+  if (id === 'kagami') {
+    cap(() => (c.moveTo(-1.2, -1.3), c.lineTo(-1.2, -0.2), c.quadraticCurveTo(-0.3, -0.35, 0.35, -0.95), c.quadraticCurveTo(0.7, -0.5, 1.2, -0.2), c.lineTo(1.2, -1.3)));
+    line(c, [-1.02, -0.72], [-0.72, -1.12], 0.1, '#ffffff');
+    line(c, [-1.12, -0.42], [-0.62, -1.06], 0.05, '#ffffff');
+  }
+  if (id === 'chocho') cap(() => (c.moveTo(-1.2, -1.3), c.lineTo(-1.2, 0), c.lineTo(-0.78, -0.2), c.quadraticCurveTo(-0.4, -0.98, 0.5, -0.86), c.quadraticCurveTo(0.8, -0.6, 0.84, -0.2), c.lineTo(1.2, 0), c.lineTo(1.2, -1.3)));
+  if (id === 'toko') cap(() => (c.moveTo(-1.2, -1.3), c.lineTo(-1.2, -0.3), c.lineTo(-0.8, -0.62), c.quadraticCurveTo(0.1, -0.5, 0.7, -0.9), c.lineTo(1.2, -0.3), c.lineTo(1.2, -1.3)));
   if (id === 'dai') {
     // ねじりはちまき
     cap(() => (c.moveTo(-1.2, -1.3), c.lineTo(-1.2, -0.5), c.lineTo(1.2, -0.5), c.lineTo(1.2, -1.3)));
@@ -287,6 +308,8 @@ export function face(c, id, x, y, s, mood, t = 0, side = 0) {
   } else if (mood === 'lose') (c.arc(0, my + 0.22, 0.24, 1.15 * Math.PI, 1.85 * Math.PI), c.stroke());
   else if (mood === 'go') (c.ellipse(0, my, 0.17, 0.2, 0, 0, TAU), (c.fillStyle = '#a3123f'), c.fill(), c.stroke());
   else (c.moveTo(-0.18, my), c.quadraticCurveTo(0, my + (id === 'dai' ? 0 : 0.12), 0.18, my), c.stroke());
+  if (id === 'chocho') blob(() => (c.moveTo(0, 0.3), c.quadraticCurveTo(0.3, 0.2, 0.62, 0.42), c.quadraticCurveTo(0.3, 0.5, 0, 0.4), c.quadraticCurveTo(-0.3, 0.5, -0.62, 0.42), c.quadraticCurveTo(-0.3, 0.2, 0, 0.3)), L.hair, 0.03);
+  if (id === 'toko') for (const d of [-1, 1]) line(c, [d * 0.04, 0.33], [d * 0.36, 0.27], 0.09, L.hair);
   if (id === 'jii') blob(() => c.ellipse(0, 0.34, 0.3, 0.1, 0, 0, TAU), '#d8d2cf', 0.03);
   c.restore();
 }

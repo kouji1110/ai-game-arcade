@@ -1,0 +1,315 @@
+/* ポスターの色のまま: からし色の参道、紺の人ごみ、白い子ども、旗の黄色 */
+@font-face {
+  font-family: 'Maigo';
+  src: url('maigo.woff2') format('woff2');
+  font-display: swap;
+}
+:root {
+  --ink: #1b1d3d;
+  --paper: #fff6e2;
+  --flag: #ffe14d;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--ink);
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
+body {
+  word-break: auto-phrase;
+  --ph: 1;
+}
+button {
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+#app,
+#play,
+#title {
+  position: absolute;
+  inset: 0;
+}
+#play {
+  display: none;
+}
+#app[data-screen='play'] #play {
+  display: block;
+}
+#view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+#view:focus-visible {
+  outline: 4px solid var(--flag);
+  outline-offset: -4px;
+}
+#bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  padding: max(3px, env(safe-area-inset-top, 0px)) 6px 3px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--ink);
+  color: var(--paper);
+}
+#bar p {
+  flex: 1;
+  margin: 0;
+  text-align: center;
+  white-space: nowrap;
+  font: 400 15px/1 'Maigo', sans-serif;
+}
+#bar b {
+  font-size: 27px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+#count b {
+  color: var(--flag);
+}
+#count i {
+  color: #fff;
+  font-size: 19px;
+  font-style: normal;
+}
+#count.ok b,
+#count.ok span {
+  color: var(--flag);
+}
+#clock.late b {
+  color: #ff7a6e;
+}
+#bar span {
+  margin-left: 3px;
+}
+.icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.icon svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#sound[aria-pressed='true'] .off,
+#sound[aria-pressed='false'] .on {
+  display: none;
+}
+#say {
+  position: absolute;
+  z-index: 2;
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  margin: 0;
+  padding: 7px 14px 8px;
+  border-radius: 6px;
+  transform: translateX(-50%) rotate(-0.6deg);
+  background: var(--paper);
+  text-align: center;
+  font: 400 clamp(17px, 4.5vmin, 24px)/1.3 'Maigo', sans-serif;
+  text-wrap: balance;
+  pointer-events: none;
+}
+#say:empty {
+  display: none;
+}
+#end {
+  position: absolute;
+  z-index: 4;
+  inset: auto 0 0;
+  max-height: 100%;
+  padding: 18px 16px max(16px, env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: var(--ink);
+  color: var(--paper);
+}
+#endTitle {
+  margin: 0;
+  font: 400 clamp(27px, 8vmin, 50px)/1.15 'Maigo', sans-serif;
+  color: var(--flag);
+}
+#chain {
+  width: 100%;
+  max-width: 720px;
+}
+#endLine {
+  margin: 12px 0 4px;
+  font-size: clamp(16px, 4vmin, 20px);
+  line-height: 1.55;
+  font-weight: 700;
+  text-wrap: balance;
+}
+#endNote {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+.row {
+  width: min(460px, 100%);
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 10px;
+}
+.row .btn:only-child,
+.row .btn.main:has(+ [hidden]) {
+  grid-column: 1 / -1;
+}
+.btn {
+  min-height: 54px;
+  padding: 4px 12px;
+  background: rgba(255, 246, 226, 0.15);
+  color: var(--paper);
+  font-size: 19px;
+  line-height: 1.2;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+#end button:focus-visible,
+#bar button:focus-visible,
+#sheet button:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: 2px;
+}
+#sheet {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  padding: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--paper);
+}
+#card {
+  width: min(500px, 100%);
+}
+#card h2 {
+  margin: 0 0 14px;
+  font: 400 30px/1.2 'Maigo', sans-serif;
+  color: var(--flag);
+}
+#card ul {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  font-size: 17px;
+  line-height: 1.55;
+  font-weight: 700;
+}
+#card .times {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+#card .time {
+  min-height: 60px;
+  padding: 6px 14px;
+  border-radius: 4px;
+  background: rgba(255, 246, 226, 0.13);
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  align-items: center;
+  text-align: left;
+}
+#card .time i {
+  grid-row: 1 / 3;
+  font: 400 22px/1 'Maigo', sans-serif;
+}
+#card .time b {
+  font: 400 19px/1.25 'Maigo', sans-serif;
+}
+#card .time span {
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+#card .time.done {
+  background: var(--flag);
+  color: var(--ink);
+}
+#card .time:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#card > .btn {
+  width: 100%;
+}
+#live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (hover: none) {
+  #card .keys {
+    display: none;
+  }
+}
+@media (max-height: 460px) {
+  #card .times {
+    grid-template-columns: 1fr 1fr;
+  }
+  #end {
+    padding-top: 10px;
+  }
+}
+
+/* はじめの画面のボタン: 係の旗。紙を切ったので、角はまるくない */
+#title.poster,
+.btn {
+  --btn: #ffe14d;
+  --btn-ink: #1b1d3d;
+  --btn-r: 4px;
+  --btn-line: 4px solid #1b1d3d;
+  --btn-font: 'Maigo', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 25px;
+}
+/* ボタンここまで */
+/* 遊んでいるあいだも、遊び終えたあとも、ボタンははじめの画面と同じ物 */
+.btn { border-radius: var(--btn-r, 999px); font-family: var(--btn-font); font-weight: var(--btn-weight); }
+.btn.main:not(:disabled) { background: var(--btn); color: var(--btn-ink); }

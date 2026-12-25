@@ -107,7 +107,7 @@ async function news(data: Data, told: readonly string[], signal: AbortSignal): P
     jobs.push(
       Promise.all([import('../lib/nikki'), import('../lib/nikki-draw')]).then(([{ parseBook, platformDay, waiting }, { doodle }]) => {
         const book = parseBook(diary);
-        const row = diaryRow(waiting(book, platformDay(Date.now())), book.length);
+        const row = diaryRow(waiting(book, platformDay(Date.now())), book.length, { last: book.at(-1)?.on, today: platformDay(Date.now()), told });
         return row && { ...row, href: data.go.diary, paint: (box) => ((box.innerHTML = `<svg viewBox="130 0 360 360" preserveAspectRatio="xMidYMid slice">${doodle([], 0)}</svg>`), box.classList.add('is-hi')) };
       }),
     );

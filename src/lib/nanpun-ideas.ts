@@ -79,6 +79,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:futon-made', min: 4, feel: 'touch', say: { hitori: '息をそろえて寝たふり。前の席の話が聞こえてきます。', kodomo: '押すと、すう。はなすと、はく。いっしょに息をして。', futari: '1人が息の係、もう1人が前の席の声を読みます。' } },
   { ref: 'game:ippo-juunen', min: 7, feel: 'think', say: { hitori: '1歩で10年。家に囲まれる前に、どちらへ歩くか。', kodomo: 'カメが歩くと、町ができます。どこに家が建つかな。', futari: '1歩ずつ交代で。待つか歩くかを、相談して。' } },
   { ref: 'game:uri-nokori', min: 4, feel: 'think', say: { hitori: '売れ残りを、うれしくなる順番に、袋へつめます。', kodomo: '子どもがつめて、大人が福袋をあける係で。', futari: '4つつめて、となりの人にわたして、あけてもらいます。' } },
+  { ref: 'game:maigo-kakari', min: 5, feel: 'action', say: { hitori: '人ごみの中を、まいごの手をつないで、テントまで。', kodomo: '指でなぞるだけ。泣いている子に、さわってあげて。', futari: '1人が歩く係、もう1人が「止まって！」と言う係。' } },
   { ref: 'game:atodashi', min: 4, feel: 'action', say: { hitori: '相手の指がひらくのを見てから、0.2秒のうちに出します。', kodomo: 'じゃんけんを知っていれば、すぐ遊べます。5歳のユウから。', futari: '1人ずつ「かちぬき」で、何人に勝てるか。' } },
   { ref: 'story:maigo-gojuunisai', min: 6, feel: 'read', say: { hitori: '年末のデパートで、五十二歳の自分が迷子として放送されます。', futari: 'たにぐちさんの役を決めて、読みあげると笑えます。' } },
   { ref: 'game:mochi-wo-kaesu', min: 5, feel: 'action', say: { hitori: 'きねが上がっているあいだに、返して、手をぬく。', kodomo: 'つぶつぶの所を、丸の中へ。手は、はやくひっこめて。', futari: '1人が返して、1人が「いま！」と声をかけます。' } },

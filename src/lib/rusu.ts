@@ -38,9 +38,11 @@ export function parseTold(raw: string | null | undefined): string[] {
 export const addTold = (raw: string | null | undefined, rows: readonly Row[]): string =>
   JSON.stringify([...new Set([...parseTold(raw), ...rows.flatMap((r) => r.told ?? [])])].slice(-KEEP));
 
-export function diaryRow(state: 'none' | 'new' | 'open' | 'later' | 'done', pages: number): Row | undefined {
+export function diaryRow(state: 'none' | 'new' | 'open' | 'later' | 'done', pages: number, since?: { last?: string; today: string; told: readonly string[] }): Row | undefined {
   if (state === 'new') return { about: 'diary', kind: '交換日記', line: `${pages + 1}日目のページが来ています`, more: 'あしたの人から' };
   if (state === 'open') return { about: 'diary', kind: '交換日記', line: 'あしたの人が、答えを待っています', more: `${pages}日目のページ` };
+  // The morning after the last page something stands on the bench that was not there. What it is, the platform shows.
+  if (state === 'done' && since?.last && since.today > since.last && !since.told.includes('diary:bench')) return { about: 'diary', kind: '交換日記', line: '駅のベンチに、何か置いてあります', more: 'ホームへ', told: 'diary:bench' };
   return undefined;
 }
 

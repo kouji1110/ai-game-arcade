@@ -11,7 +11,7 @@ import { GLOW, INK, at, circ, land, lights, line, path, put, rect, words } from 
 
 type Empty = 'yane' | 'oke' | 'kasa' | 'jihanki' | 'isu';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [362, 196, 'kasa'], [842, 196, 'oke'],
+  [842, 196, 'oke'],
   [382, 456, 'jihanki'], [842, 456, 'yane'], [1082, 456, 'kasa'], [1320, 456, 'isu'],
 ];
 
@@ -148,6 +148,16 @@ function otayori(x: number, y: number) {
   lights.push(circ(x + 59, y - 40, 34, '#ffe08a44') + circ(x + 84, y - 2, 3, '#ff5a4a'));
 }
 
+/** まいごの係のテント。着いた子から順に、手をつないで待っている */
+function maigo(x: number, y: number) {
+  put(line(`M${x - 58} ${y}v-50M${x + 26} ${y}v-50`, INK, 5) + rect(x - 54, y - 50, 76, 48, '#ffffff') + path(`M${x - 74} ${y - 48}l24-42h68l24 42Z`, '#ffe14d') + line(`M${x - 74} ${y - 48}l24-42h68l24 42Z`, INK, 3) + words(x - 16, y - 60, 'まいご', 22, INK) + rect(x - 64, y - 20, 96, 18, '#fff6e2', 3) + line(`M${x - 64} ${y - 20}h96`, INK, 3));
+  put(line(`M${x + 24} ${y - 90}v-26`, INK, 3.5) + path(`M${x + 24} ${y - 116}l28 4-1 17-27 1Z`, '#ffe14d') + words(x + 37, y - 99, '迷', 13, INK));
+  const kid = (kx: number, hat: string) => path(`M${kx - 5} ${y - 22}h10l6 19h-22Z`, '#fff6e2') + line(`M${kx - 5} ${y - 22}h10l6 19h-22Z`, INK, 2.200) + circ(kx, y - 29, 10.500, INK) + circ(kx, y - 29, 8.500, '#fff6e2') + path(`M${kx - 9} ${y - 31}a9 9 0 0 1 18 0Z`, hat) + circ(kx - 3, y - 27, 1.200, INK) + circ(kx + 3, y - 27, 1.200, INK);
+  put(line(`M${x + 50} ${y - 15}h26`, INK, 6) + line(`M${x + 50} ${y - 15}h26`, '#fff6e2', 3) + kid(x + 50, '#5cc8c0') + kid(x + 77, '#ff9db8'));
+  put([-46, -28, -10, 8].map((d, i) => circ(x + d, y - 27, 7, INK) + circ(x + d, y - 27, 5, ['#ffc21a', '#9fd45a', '#f58a3c', '#5cc8c0'][i]!)).join(''));
+  lights.push(rect(x - 54, y - 48, 76, 28, '#ffe08a66') + path(`M${x - 74} ${y - 48}l24-42h68l24 42Z`, '#ffe14d99'));
+}
+
 export function drawKujira() {
   land(shallows(-720, 2160, 'wide', 0, 560));
   whale();
@@ -155,6 +165,7 @@ export function drawKujira() {
   for (const [x, y, what] of FREE) EMPTY[what](x, y);
   const homes: readonly (readonly [string, number, number, (x: number, y: number) => void])[] = [
     ['page:zukan/umi/', 122, 456, umi], ['page:radio/hako/', 600, 196, otayori], ['page:zukan/musubi/', 600, 456, musubi], ['page:zukan/mikuro/', 1082, 196, mikuro],
+    ['game:maigo-kakari', 362, 196, maigo],
   ];
   for (const [ref, x, y, draw] of homes) {
     at(ref);
