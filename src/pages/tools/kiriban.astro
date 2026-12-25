@@ -11,44 +11,53 @@ const kinds = Object.entries(KINDS);
 ---
 
 <BaseLayout title={tool.title} description={tool.summary}>
-  <header class="tool-head is-lean">
-    <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
-    <h1>{tool.title}</h1>
-  </header>
+  <div class="kb" data-kiriban>
+    <section class="kb-drive" aria-label="キリのいい日まで走る" data-drive>
+      <div class="kb-glass" data-glass>
+        <canvas aria-hidden="true" data-road></canvas>
+        <div class="kb-signs" data-signs></div>
+      </div>
+      <div class="kb-top">
+        <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
+        <h1>{tool.title}</h1>
+      </div>
 
-  <div class="tool kb" data-kiriban>
-    <div class="kb-road">
-      <div class="kb-stop kb-start">
-        <p class="kb-whose" data-whose hidden><span class="tool-sample">見本</span><span data-whose-text></span></p>
-        <div class="kb-inputs">
-          <label class="field">
-            <span class="field-label">あなたの日付</span>
-            <input id="kb-date" type="date" min="1900-01-01" max="2100-12-31" />
-          </label>
-          <label class="field">
-            <span class="field-label">その日は</span>
-            <select id="kb-kind">
-              {kinds.map(([id, k]) => <option value={id}>{k.label}</option>)}
-            </select>
-          </label>
+      <div class="kb-dash">
+        <div class="kb-meter">
+          <p class="kb-above" data-above></p>
+          <p class="kb-reading"><span class="kb-drums" aria-hidden="true" data-drums></span><span class="kb-unit" aria-hidden="true" data-unit></span></p>
+          <p class="kb-under" data-under></p>
         </div>
+        <div class="kb-key">
+          <div class="kb-inputs">
+            <label>
+              <span>あなたの日付<b>を入れる</b></span>
+              <input id="kb-date" type="date" min="1900-01-01" max="2100-12-31" />
+            </label>
+            <label>
+              <span>その日は</span>
+              <select id="kb-kind">
+                {kinds.map(([id, k]) => <option value={id}>{k.label}</option>)}
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="kb-pedal">
+          <button type="button" class="kb-go" data-go>走る</button>
+          <p class="kb-small">
+            <button type="button" data-back hidden>今日にもどる</button>
+            <button type="button" data-ics hidden>カレンダーに入れる</button>
+            <button type="button" data-copy hidden>文にしてコピー</button>
+          </p>
+        </div>
+        <p class="kb-say" aria-live="polite" data-say></p>
       </div>
+    </section>
 
+    <div class="kb-below">
+    <div class="kb-road">
       <ol class="kb-stops is-past" data-past-list aria-label="この1か月に過ぎた日"></ol>
-
       <div class="kb-stop kb-today" data-today hidden><b>今日</b><span data-today-text></span></div>
-
-      <div class="kb-stop kb-next" aria-live="polite" data-next>
-        <p class="kb-next-num" data-next-num></p>
-        <p class="kb-next-date" data-next-date></p>
-        <p class="kb-next-label" data-next-label></p>
-        <p class="kb-next-left" data-next-left></p>
-      </div>
-      <p class="kb-actions" data-actions hidden>
-        <button type="button" class="btn" data-copy>この日を文にしてコピー</button>
-        <button type="button" class="btn btn-quiet" data-ics>カレンダーに入れる</button>
-      </p>
-
       <ol class="kb-stops" data-list aria-label="このあと来る日"></ol>
       <p class="kb-actions"><button type="button" class="btn btn-quiet" data-more hidden>もっと見る</button></p>
     </div>
@@ -76,6 +85,7 @@ const kinds = Object.entries(KINDS);
       </p>
       <p class="tool-note">入れた日付は、この端末の中だけに保存され、どこにも送られません。</p>
     </details>
+    </div>
   </div>
 
   <section class="tool-about">
@@ -95,13 +105,15 @@ const kinds = Object.entries(KINDS);
 
 <style is:global>
   @import '../../styles/tools.css';
+  @import '../../styles/tools-kiriban.css';
 </style>
 
 <style is:global>
   /* Global: the stops are made by the script, which scoped styles cannot reach. Every selector starts with .kb.
      One road of days, from the date at the top: what has passed, today, and what comes, the nearest one largest. */
-  .kb {
+  .kb-below {
     max-width: 880px;
+    margin-top: 32px;
   }
   .kb-road {
     position: relative;
@@ -111,7 +123,7 @@ const kinds = Object.entries(KINDS);
   .kb-road::after {
     content: '';
     position: absolute;
-    top: 14px;
+    top: -8px;
     bottom: 0;
   }
   .kb-road::before {
@@ -143,17 +155,6 @@ const kinds = Object.entries(KINDS);
     background: var(--bg);
   }
 
-  .kb-whose {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 10px;
-    margin: 0 0 10px;
-    font-weight: 800;
-  }
-  .kb-whose[hidden] {
-    display: none;
-  }
   .kb-inputs {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 18rem));
@@ -200,6 +201,17 @@ const kinds = Object.entries(KINDS);
   }
   .kb-num {
     min-width: 6.5em;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: left;
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-decoration-color: var(--hi);
+    text-underline-offset: 5px;
+    cursor: pointer;
     font-family: var(--display);
     font-size: var(--fs-2xl);
     font-weight: 800;
@@ -256,84 +268,15 @@ const kinds = Object.entries(KINDS);
     background: var(--accent);
     color: var(--on-accent);
   }
+  .kb-road > .kb-today {
+    margin-top: 0;
+  }
+  .kb-stops:not(:empty) + .kb-today {
+    margin-top: 26px !important;
+  }
   .kb-today::before {
     top: 6px;
     background: var(--hi);
-  }
-
-  /* The nearest one: a yellow board beside the road. */
-  .kb-next {
-    margin-top: 20px;
-    padding: 18px 24px 22px;
-    border-radius: var(--r-lg);
-    background: var(--hi);
-    color: var(--on-hi);
-  }
-  .kb-next::before {
-    top: 44px;
-    left: -44px;
-    width: 30px;
-    height: 30px;
-    border-width: 7px;
-    background: var(--hi);
-  }
-  .kb-next p {
-    margin: 0;
-    word-break: auto-phrase;
-    --ph: 1;
-    text-wrap: pretty;
-  }
-  .kb-next p:empty {
-    display: none;
-  }
-  .kb-next-num {
-    font-family: var(--display);
-    font-size: clamp(3.25rem, 13vw, 9rem);
-    font-weight: 800;
-    line-height: 1.05;
-    letter-spacing: -0.03em;
-    font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
-  }
-  .kb-next-num small {
-    margin-left: 0.08em;
-    font-size: 0.45em;
-    letter-spacing: 0;
-    white-space: nowrap;
-  }
-  .kb-next-date {
-    font-family: var(--display);
-    font-size: var(--fs-2xl);
-    font-weight: 800;
-    line-height: 1.35;
-  }
-  .kb-next-label {
-    margin-top: 4px !important;
-    font-weight: 700;
-  }
-  .kb-next .kb-next-left {
-    display: inline-block;
-    margin-top: 12px;
-    padding: 6px 18px;
-    border-radius: var(--r-pill);
-    background: var(--ink);
-    color: var(--on-ink);
-    font-size: var(--fs-lg);
-    font-weight: 800;
-  }
-  .kb-next .kb-next-left:empty {
-    display: none;
-  }
-  .kb-next-note {
-    margin-top: 10px !important;
-    font-size: var(--fs-sm);
-  }
-  .kb-next.is-waiting {
-    background: var(--surface);
-    color: var(--muted);
-  }
-  .kb-next.is-waiting .kb-next-date {
-    font-size: var(--fs-xl);
   }
 
   .kb-actions {
@@ -424,12 +367,6 @@ const kinds = Object.entries(KINDS);
     .kb-stops > li::before {
       left: -35px;
     }
-    .kb-next {
-      padding: 14px 16px 18px;
-    }
-    .kb-next::before {
-      left: -41px;
-    }
     .kb-inputs {
       grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
       gap: 8px;
@@ -445,6 +382,7 @@ const kinds = Object.entries(KINDS);
 
 <script>
   import { onPage } from '../../lib/page-life';
+  import { kiribanDrive } from '../../scripts/kiriban-drive';
   import { saveCalendar } from '../../scripts/calendar-file';
   import {
     KINDS,
@@ -475,16 +413,8 @@ const kinds = Object.entries(KINDS);
     const kindEl = q<HTMLSelectElement>('#kb-kind');
     const otherEl = q<HTMLInputElement>('#kb-other');
     const pairBox = q<HTMLDetailsElement>('[data-pair-box]');
-    const next = q('[data-next]');
-    const nextNum = q('[data-next-num]');
-    const whose = q('[data-whose]');
-    const whoseText = q('[data-whose-text]');
     const todayStop = q('[data-today]');
     const todayText = q('[data-today-text]');
-    const nextDate = q('[data-next-date]');
-    const nextLabel = q('[data-next-label]');
-    const nextLeft = q('[data-next-left]');
-    const actions = q('[data-actions]');
     const list = q('[data-list]');
     const more = q<HTMLButtonElement>('[data-more]');
     const pairPane = q('[data-pair-pane]');
@@ -493,7 +423,9 @@ const kinds = Object.entries(KINDS);
     const copyBtn = q<HTMLButtonElement>('[data-copy]');
 
     let shown = 8;
-    let first: { at: number; title: string } | null = null;
+    /** 道に立っている看板（来る順）。 */
+    let coming: Milestone[] = [];
+    const drive = kiribanDrive(root, signal);
 
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null');
@@ -534,20 +466,28 @@ const kinds = Object.entries(KINDS);
       s.textContent = text;
       return s;
     };
-    const row = (num: string, when: string, what: string, left: string, tag?: string, today = false) => {
+    const row = (num: string, when: string, what: string, left: string, tag?: string, today = false, go?: () => void) => {
       const li = document.createElement('li');
       if (today) li.className = 'is-today';
       const t = span('kb-what', what);
       if (tag) t.append(span('tag', tag));
-      if (num) li.append(span('kb-num', num));
+      if (num) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'kb-num';
+        b.textContent = num;
+        if (go) b.addEventListener('click', go);
+        else b.disabled = true;
+        li.append(b);
+      }
       li.append(span('kb-when', when), span('kb-left', left), t);
       return li;
     };
     const TAGS = { round: '', repdigit: 'ゾロ目', run: '順番' } as const;
     const whatOf = (m: Milestone, prefix: string) => `${prefix}${m.label}`;
-    const stop = (m: Milestone, prefix: string, now: number) => {
+    const stop = (m: Milestone, prefix: string, now: number, go?: () => void) => {
       const left = untilText(m.at, now);
-      return row(figure(m).join(''), formatWall(m.at, m.timed), whatOf(m, prefix), left, TAGS[m.shape] || undefined, left === '今日');
+      return row(figure(m).join(''), formatWall(m.at, m.timed), whatOf(m, prefix), left, TAGS[m.shape] || undefined, left === '今日', go);
     };
 
     const render = () => {
@@ -562,48 +502,33 @@ const kinds = Object.entries(KINDS);
       list.replaceChildren();
       pastList.replaceChildren();
       pairList.replaceChildren();
-      first = null;
-      whose.hidden = !example;
-      if (example && start !== null) whoseText.textContent = `${formatWall(start).replace(/（.）$/, '')}${kind === 'birth' ? '生まれの人' : 'から数えると'}`;
-      next.querySelector('.kb-next-note')?.remove();
+      coming = [];
       if (start === null) {
-        next.classList.add('is-waiting');
-        nextNum.textContent = nextLabel.textContent = nextLeft.textContent = '';
-        nextDate.textContent = '日付を入れてください';
-        actions.hidden = more.hidden = todayStop.hidden = pairPane.hidden = true;
+        more.hidden = todayStop.hidden = pairPane.hidden = true;
+        drive.clear();
         return;
       }
       const all = allMilestones(start, { offsetMin });
-      const coming = upcoming(all, now, shown + 1);
-      const head = coming[0];
-      next.classList.toggle('is-waiting', !head);
+      coming = upcoming(all, now, 48);
       const days = Math.round((today - dayStart(start)) / DAY);
       todayStop.hidden = days < 0;
       todayText.textContent = `${prefix}${days.toLocaleString('ja-JP')}日目`;
-      if (head) {
-        const [num, unit] = figure(head, true);
-        const u = document.createElement('small');
-        u.textContent = unit;
-        nextNum.replaceChildren(num, u);
-        nextDate.textContent = formatWall(head.at, head.timed);
-        nextLabel.textContent = whatOf(head, prefix);
-        nextLeft.textContent = untilText(head.at, now);
-        if (head.note) {
-          const p = document.createElement('p');
-          p.className = 'kb-next-note';
-          p.textContent = head.note;
-          next.append(p);
-        }
-        first = { at: head.at, title: whatOf(head, prefix) };
-      } else {
-        nextDate.textContent = 'この先120年には見つかりませんでした';
-        nextNum.textContent = nextLabel.textContent = nextLeft.textContent = '';
-      }
-      actions.hidden = !head || example;
+      drive.set({
+        start,
+        now,
+        offsetMin,
+        prefix,
+        example,
+        sample: `${formatWall(start).replace(/（.）$/, '')}${kind === 'birth' ? '生まれの人' : 'から数えると'}`,
+        stops: coming.map((m) => {
+          const [num, unit] = figure(m, true);
+          return { m, num, unit, name: figure(m).join(''), when: formatWall(m.at, m.timed), what: whatOf(m, prefix), left: untilText(m.at, now) };
+        }),
+      });
 
-      // 見本では「もっと」は出さず、先の4つまで。
-      const rest = coming.slice(1, example ? 5 : shown + 1);
-      for (const m of rest) list.append(stop(m, prefix, now));
+      // 見本では「もっと」は出さず、先の5つまで。
+      const rows = coming.slice(0, example ? 5 : shown);
+      rows.forEach((m, i) => list.append(stop(m, prefix, now, () => drive.goTo(i))));
       more.hidden = example || coming.length <= shown || shown >= 40;
 
       // 道は上から下へ時間の順。見本では、すぐ次の日が見えるように過ぎた日は出さない。
@@ -652,24 +577,27 @@ const kinds = Object.entries(KINDS);
     }
 
     copyBtn.addEventListener('click', async () => {
-      if (!first) return;
-      const text = `${formatWall(first.at)}は、${first.title}。\n${location.origin}${location.pathname}`;
+      const m = drive.aimed();
+      if (!m) return;
+      const text = `${formatWall(m.m.at)}は、${m.what}。\n${location.origin}${location.pathname}`;
       try {
         await navigator.clipboard.writeText(text);
         copyBtn.textContent = 'コピーしました';
       } catch {
         window.prompt('この文をコピーしてください', text);
       }
-      window.setTimeout(() => (copyBtn.textContent = 'この日を文にしてコピー'), 2000);
+      window.setTimeout(() => (copyBtn.textContent = '文にしてコピー'), 2000);
     });
     q('[data-ics]').addEventListener('click', () => {
-      if (!first) return;
-      const ics = icsEvent(first.at, first.title, Date.now(), `kiriban-${first.at}`);
-      saveCalendar(ics, 'kiriban.ics', q('[data-ics]'));
+      const m = drive.aimed();
+      if (!m) return;
+      saveCalendar(icsEvent(m.m.at, m.what, Date.now(), `kiriban-${m.m.at}`), 'kiriban.ics', q('[data-ics]'));
     });
 
     // 日付が変わったら数えなおす
-    const timer = window.setInterval(render, 60_000);
+    const timer = window.setInterval(() => {
+      if (drive.atHome()) render();
+    }, 60_000);
     signal.addEventListener('abort', () => window.clearInterval(timer));
     render();
   });

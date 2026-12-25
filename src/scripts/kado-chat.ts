@@ -4,6 +4,7 @@
  */
 import { esc } from '../lib/html';
 import { LIMITS, type Reader, type Reading } from '../lib/kado';
+import type { Swap } from '../lib/kado-swap';
 import { portraitSvg } from './kado-people';
 
 /** 見本の文（このサイトで書いたもの）と、いちばん合う読み手。1つめが、はじめに出る。 */
@@ -28,7 +29,8 @@ export function bubbleHtml(src: string, r: Reading): string {
     out += `${esc(src.slice(pos, h.start))}<mark data-level="${h.level}">${esc(src.slice(h.start, h.end))}</mark>${no(i + 1)}`;
     pos = h.end;
   });
-  return out + esc(src.slice(pos));
+  // 前置きがない・長いなど、文ぜんたいのことは、終わりに番号だけ
+  return out + esc(src.slice(pos)) + r.whole.map((_, i) => no(r.hits.length + i + 1)).join('');
 }
 
 /** 印ごとのことを、同じもの（同じ心の声、同じ直し方）はまとめて、番号をならべる。 */
@@ -57,3 +59,8 @@ export function fixesHtml(r: Reading): string {
     .map((g) => `<li>${nos(g.nos)}<p class="kd-fix">${esc(g.fix)}</p><p class="kd-why">${esc(g.note)}</p></li>`)
     .join('');
 }
+
+/** 押すと文がその場で書きかわる、言いかえの列。直したあとは、はじめに「もどす」が付く。 */
+export const swapsHtml = (list: readonly Swap[], undo = false): string =>
+  (undo ? '<li><button type="button" class="is-undo" data-undo>もどす</button></li>' : '') +
+  list.map((s, i) => `<li><button type="button" data-swap="${i}">${no(s.no)}<span>${esc(s.label)}</span></button></li>`).join('');

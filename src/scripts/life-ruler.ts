@@ -67,6 +67,8 @@ export function lifeRuler(dock: HTMLElement, { from, to }: { from: number; to: n
     tell(year: number) {
       label.textContent = `${year}年`;
       if (year !== began) hint?.remove();
+      // near the left end the year itself stands where the words begin: they go to the other side
+      else if (hint) hint.dataset.side = year - from < (to - from) / 2 ? 'right' : 'left';
       ruler.setAttribute('aria-valuenow', String(year));
       ruler.setAttribute('aria-valuetext', `${year}年`);
     },

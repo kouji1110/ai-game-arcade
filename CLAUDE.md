@@ -292,6 +292,11 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 ## この返事、冷たく見えない？ (`/tools/tsumetaku-mienai/`)
 
 - The first screen is the person who reads it (`src/scripts/kado-people.ts`: five people, four faces each, by `overall`), and the face changes while one types. The judging is `src/lib/kado*.ts` and knows nothing of the picture.
+- Pressing a wording rewrites that place (`src/lib/kado-swap.ts`): only sentences that can be sent as they stand, no blanks to fill in, and only when they really weigh less. After changing a rule or a wording read what comes out for the whole corpus aloud; the test cannot hear bad Japanese.
+
+## キリのいい日さがし (`/tools/kiriban/`)
+
+- The first screen is a car on a road through the seasons: the meter (`src/lib/kiriban-meter.ts`) counts from the visitor's day and stops, all drums in line, under the sign of the next round day (`src/scripts/kiriban-drive.ts`, `kiriban-road.ts`). Nothing is drawn while it stands, and one drive passes at most two rounds of the seasons, so that nothing flickers.
 
 ## この紙で包める？ (`/tools/tsutsumi/`)
 

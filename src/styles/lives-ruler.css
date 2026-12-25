@@ -129,6 +129,11 @@
   white-space: nowrap;
 }
 
+.lw-hint[data-side='right'] {
+  right: 0;
+  left: auto;
+}
+
 .lw-hint span + span {
   display: none;
 }

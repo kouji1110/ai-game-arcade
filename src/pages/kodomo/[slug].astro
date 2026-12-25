@@ -33,13 +33,13 @@ const fill = game.data.fill === true;
   </head>
   <body class="kp" data-wide={wide ? 'yes' : 'no'} data-fill={fill ? 'yes' : 'no'} style={`--ar:${w}/${h}`}>
     <a class="kp-back" href={kidsPath(base)} data-plan={`${base}nanpun/`}><span aria-hidden="true">←</span> もどる</a>
-    <div class="kp-stage">
+    <main class="kp-stage" aria-label={game.data.title}>
       <iframe
         class="kp-game"
         src={kidsGameSrc(base, game.id)}
         title={game.data.title}
         allow="autoplay; fullscreen"></iframe>
-    </div>
+    </main>
     {/* What was just played is written into the diary on /kodomo/ (src/scripts/enikki/player.ts) */}
     <a class="kp-diary" data-diary href={kidsPath(base)} data-slug={game.id} hidden>
       <span class="kp-pic"><img data-diary-pic alt="" /></span><b data-diary-say></b>
