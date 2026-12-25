@@ -3608,9 +3608,9 @@
     "due": 406,
     "text": "第406回までに、「となり町の看板」が、いまの22枚から26枚以上にふえている",
     "forecast": 50,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 380,
+    "reason": "写真のように見える看板を8枚足して、30枚になった"
   },
   {
     "made": 377,
@@ -3626,14 +3626,23 @@
     "due": 408,
     "text": "第408回までに、「たてに読むと」の手紙が、いまの8通から12通以上にふえている",
     "forecast": 50,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 380,
+    "reason": "4通ふえて12通になった。どれも、題だけでは答えが読めない手紙にした"
   },
   {
     "made": 379,
     "due": 409,
     "text": "第409回までに、日誌の1日ぶんのページから、その日の約束とまちがえたことへ1回押すだけで行ける",
+    "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 380,
+    "due": 410,
+    "text": "第410回までに、「となり町の看板」の写真のように見える看板が、いまの8枚から12枚以上にふえている",
     "forecast": 50,
     "result": null,
     "settled": null,
