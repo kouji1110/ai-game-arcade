@@ -15,7 +15,7 @@ describe('straight into the first round', () => {
     const straight = slugs.filter((s) => begins(firstOf(s)));
     expect(straight.length).toBeGreaterThan(20);
     // These ask first: today's puzzle or one's own pace, alone or together.
-    for (const s of ['daiya', 'hinata-neko', 'kotatsu-kara', 'muzai-no-houga', 'yoyaku-gomei', 'oshiire']) expect(straight, s).not.toContain(s);
+    for (const s of ['hinata-neko', 'kotatsu-kara', 'muzai-no-houga', 'yoyaku-gomei', 'oshiire']) expect(straight, s).not.toContain(s);
   });
 
   it('asks somebody who has played before', () => {

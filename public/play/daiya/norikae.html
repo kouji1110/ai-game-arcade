@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <title>ダイヤ 乗りかえの問題</title>
+    <link rel="preload" href="dia.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="play.css" />
+    <link rel="stylesheet" href="title.css" />
+    <script src="phrase.js" defer></script>
+  </head>
+  <body>
+    <div id="app" data-screen="title">
+      <!-- タイトル -->
+      <section class="screen poster hung" id="title" aria-label="タイトル" style="--sheet: #244dca; --sheet-ink: #ffffff">
+        <div class="poster-head">
+          <h1>乗りかえの問題</h1>
+          <p>線を左右に動かして、<br />乗りかえを全部まにあわせる。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="goDaily"><b>今日の問題</b><span id="dailySub">3問・だれでも同じ問題</span></button>
+          <button class="poster-btn" id="goEndless"><b>どんどん遊ぶ</b><span id="endlessSub">レベルがどんどん上がる</span></button>
+          <div class="poster-row" id="paceRow">
+            <span id="paceLabel">レベルを</span>
+            <div class="poster-seg" role="group" aria-labelledby="paceLabel" id="paceSeg">
+              <button data-pace="up" aria-pressed="true">上げていく</button>
+              <button data-pace="keep" aria-pressed="false">このまま</button>
+            </div>
+          </div>
+          <div class="poster-row" id="fromRow" hidden>
+            <span id="fromLabel">はじめるレベル</span>
+            <div class="poster-seg" role="group" aria-labelledby="fromLabel" id="fromSeg"></div>
+          </div>
+          <div class="poster-row">
+            <button class="poster-link" id="goTutorial">れんしゅう</button>
+            <button class="poster-link" id="goHelp">遊び方</button>
+            <button class="poster-link" id="goBack">もどる</button>
+            <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
+            <span id="streakLine" hidden></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 遊ぶ画面 -->
+      <section class="screen" id="play" aria-label="ダイヤ">
+        <header class="bar">
+          <button class="icon" id="btnHome" aria-label="タイトルへもどる">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg>
+          </button>
+          <div class="bar-mid">
+            <strong id="modeLabel"></strong>
+            <span id="subLabel"></span>
+          </div>
+          <div class="bar-stat">
+            <span class="miss" id="missBox"></span>
+            <span class="time" id="timeBox" aria-label="かかった時間">0:00</span>
+          </div>
+          <button class="icon" id="btnHelp" aria-label="遊び方">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 9.3a2.9 2.9 0 1 1 4.6 2.4c-1 .7-1.8 1.3-1.8 2.6" /><circle class="dot" cx="12" cy="17.6" r="1.1" /></svg>
+          </button>
+          <button class="icon" id="btnSound" aria-label="音" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" /><path class="wave" d="M15 9.2a4 4 0 0 1 0 5.6M17.3 7a7 7 0 0 1 0 10" /><path class="mute" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+          </button>
+        </header>
+
+        <p class="sr" id="live" role="status" aria-live="polite"></p>
+
+        <div class="left">
+          <div class="dia" id="dia">
+            <svg id="svg" role="img" aria-label="ダイヤグラム。横が時刻、縦が駅。"></svg>
+          </div>
+          <div class="lines" id="lines" role="group" aria-label="線の発車時刻"></div>
+        </div>
+
+        <div class="tr-wrap">
+          <div class="tr-head">
+            <strong>乗りかえ</strong>
+            <span id="leftCount"></span>
+          </div>
+          <ol class="tr" id="tr"></ol>
+        </div>
+
+        <footer class="actions" id="actions">
+          <button class="mini" id="btnUndo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5 4.5 9l4 4" /><path d="M5 9h8.5a5 5 0 0 1 0 10H9" /></svg>
+            <span>もどす</span>
+          </button>
+          <button class="mini" id="btnReset">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12a6.5 6.5 0 1 0 2-4.7" /><path d="M5 4.5v3.5h3.5" /></svg>
+            <span>最初から</span>
+          </button>
+          <button class="mini" id="btnHint">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5h6M10 20.5h4" /><path d="M12 3.5a5.5 5.5 0 0 0-3.3 9.9c.5.4.8 1 .8 1.6h5c0-.6.3-1.2.8-1.6A5.5 5.5 0 0 0 12 3.5z" /></svg>
+            <span>教えて</span>
+          </button>
+          <div class="status" id="status" role="status" aria-live="polite"><span id="statusText"></span><small id="statusSub"></small></div>
+        </footer>
+
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- 結果・確認の紙 -->
+      <div class="sheet" id="sheet" hidden>
+        <div class="sheet-card" id="sheetCard" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div>
+      </div>
+    </div>
+
+    <script src="logic.js"></script>
+    <script src="kit.js"></script>
+    <script src="photo.js"></script>
+    <script src="sheets.js"></script>
+    <script src="lead.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>

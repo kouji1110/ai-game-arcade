@@ -6,6 +6,7 @@ const $ = (id) => document.getElementById(id);
 const app = $('app');
 const bed = $('bed');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const touch = matchMedia('(pointer: coarse)').matches;
 const HOUR_NAMES = ['夜11時', '0時', '1時', '2時', '3時', '4時', '朝5時'];
 
 // ---------- what is remembered ----------
@@ -155,7 +156,7 @@ function teach() {
     Object.assign(spot.style, { left: `${b.left + map.ox + 32 * map.k}px`, top: `${b.top + map.oy + (TOP + RH * i) * map.k}px`, width: `${36 * map.k}px`, height: `${RH * map.k}px` });
     return spot;
   };
-  FirstHand.show({ at, text: 'おした所を引く', key: 'pull' });
+  FirstHand.show({ at, text: touch ? '2回おすと引く' : 'おした所を引く', key: 'pull' });
 }
 
 function show(name) {
@@ -514,10 +515,13 @@ function pull() {
   apply(aim.row, night);
 }
 let held = null;
+// 指では、1回めは引いた形を見せるだけ。もう1回おなじ所をおすと引く（マウスは、のせるだけで形が見えるので1回）
+let ready = -1;
 bed.addEventListener('pointerdown', (e) => {
   if (screen !== 'play' || held !== null) return;
   wake();
   held = e.pointerId;
+  ready = e.pointerType !== 'mouse' && aim ? aim.row : -1;
   try {
     bed.setPointerCapture(e.pointerId);
   } catch {
@@ -531,15 +535,21 @@ bed.addEventListener('pointermove', (e) => {
 bed.addEventListener('pointerup', (e) => {
   if (held !== e.pointerId) return;
   held = null;
-  pull();
-  if (e.pointerType !== 'mouse') aim = null;
+  if (e.pointerType === 'mouse') return pull();
+  if (aim && (!aim.ok || aim.row === ready)) {
+    pull();
+    aim = null;
+  } else if (aim) {
+    say(`${PARTS[aim.row]}を引くと、${ifNow(aim.ghost)}。もう1回おすと引く。`);
+    tone(520, 0, 0.06, 0.06);
+  }
 });
 bed.addEventListener('pointercancel', () => {
   held = null;
   aim = null;
 });
-bed.addEventListener('pointerleave', () => {
-  if (held === null) aim = null;
+bed.addEventListener('pointerleave', (e) => {
+  if (held === null && e.pointerType === 'mouse') aim = null;
 });
 bed.addEventListener('contextmenu', (e) => e.preventDefault());
 

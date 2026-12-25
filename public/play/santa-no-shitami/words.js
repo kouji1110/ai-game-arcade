@@ -12,7 +12,7 @@ export const joyOf = (id, noise) => (JOY[id] ?? ['「きてた！」', '「な�
 export const CAUGHT = '「……サンタさん？」\nサンタは ツリーの まねを して、出なおした。';
 export function result(g, par, near, name) {
   if (g.steps <= par) return 'これより 少ない歩数はたぶん ない。';
-  if (near && near.cm < 9) return `${near.n}歩めは${name}まで ${near.cm}cm。`;
+  if (near && near.cm < 9) return `あぶなかった。${near.n}歩めは ${name}まで あと${near.cm}cm。`;
   return `いちばん 少ない人は${par}歩。`;
 }
 export const HELP = `<ul><li>夕方、子どもが おもちゃを 置いていく。場所を おぼえる。</li><li>明かりが 消えたら、押した所へ 1歩ずつ。くつ下まで 行けば、とどけられる。</li><li>なにかを ふむと 音がする。Zが 3つとも 消えると、起きてしまう。</li><li class="keys">キーボードは矢印で ねらって、スペースで 1歩。Mで 音、Escで もどる。</li></ul>`;

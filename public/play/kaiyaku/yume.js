@@ -61,7 +61,7 @@ function yumeBuild(n) {
 }
 const dream = (k) => {
   charge(DREAMS[k][0], YEN[k]);
-  toast('「' + DREAMS[k][0] + '」が、毎晩とどきます（月 +¥' + YEN[k] + '）', true);
+  toast('「' + DREAMS[k][0] + '」が、毎晩とどきます。\n月 +¥' + YEN[k], true);
 };
 const yClock = () => '午前 2:' + String(Y.minute + Math.max(0, idx + 1) * 4).padStart(2, '0');
 const yHead = () =>
@@ -101,7 +101,7 @@ const YUME_SCREENS = {
       yDots() + '<h1 tabindex="-1">確認</h1>' + ySay('同じことを、5回だけ聞きます。<br>だいたい同じことを。') + '<div class="y-q" id="yq" aria-live="polite"></div><div class="y-yn">' + yb('y-btn', 'yYes', 'はい') + yb('y-sub', 'yNo', 'いいえ', 'style="min-height:80px"') + '</div>'
     ),
   many: () => {
-    const sw = (n) => '<button class="y-sw" role="switch" aria-checked="true" data-act="ySwitch"><span>' + n + '</span><i>見せる</i></button>';
+    const sw = (n) => '<button class="y-sw" role="switch" aria-checked="true" data-act="ySwitch"><span>' + n + '</span><i>見せています</i></button>';
     return night(
       yDots() + '<h1 tabindex="-1">あなたの夢を見せる相手</h1>' + ySay('さめる前に決めてください。<br>最後まで見てくださいね。') +
         yb('y-btn', 'yAll', 'ぜんぶに見せる') + MANY.map(sw).join('') + yb('y-sub', 'yMany', 'この内容で進む', 'style="margin-top:16px"') + '<p class="y-fine">見せた相手の数だけ、だれかが夢に出てきます。</p>' + sw('ほか 391社')
@@ -220,7 +220,7 @@ function yumeAct(a, el) {
   switch (a) {
     case 'ySearch':
       fall('y-name');
-      return toast('「解約」は、見つかりませんでした。もしかして：「快眠」');
+      return toast('「解約」は、見つかりませんでした。\nもしかして：「快眠」');
     case 'yLink':
       wrongExit++;
       return toast({ 夢のとどく時間: '夢は午前2時ごろにとどきます', まくらの向き: 'まくらは北に向いています', ねごとの記録: 'きのうのねごと「それはわたしの皿です」', 羊の紹介: '羊は、2027匹います。きょうの担当は1匹です', ふとんの重さ: 'ふとんはすこし重くしてあります' }[el.textContent] || '');
@@ -243,7 +243,7 @@ function yumeAct(a, el) {
     case 'ySwitch': {
       const on = el.getAttribute('aria-checked') !== 'true';
       el.setAttribute('aria-checked', String(on));
-      el.querySelector('i').textContent = on ? '見せる' : '見せない';
+      el.querySelector('i').textContent = on ? '見せています' : '見せない';
       return;
     }
     case 'yAll':

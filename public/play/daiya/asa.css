@@ -1,0 +1,72 @@
+/* ダイヤ「線は、駅でしか交われない」の遊ぶ画面。左のはしが線路、右がその時刻表。青い1枚の紙が、画面のはしまで */
+#play { flex-direction: column; }
+.bar { flex: none; height: 48px; display: flex; align-items: center; gap: 2px; padding: 0 6px; }
+.icon { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 3px; }
+.icon svg, .mini svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: square; stroke-linejoin: miter; }
+.icon:active { background: var(--deep); }
+#btnSound .mute, #btnSound[aria-pressed='false'] .wave { display: none; }
+#btnSound[aria-pressed='false'] .mute { display: inline; }
+.bar-mid { flex: 1; min-width: 0; }
+.bar-mid strong { font-family: var(--moji); font-size: 20px; font-weight: 900; }
+.left-n { flex: none; padding: 5px 12px 6px; border-radius: 3px; background: var(--yel); color: var(--navy); font-family: var(--moji); font-size: 16px; font-weight: 900; line-height: 1.2; }
+.left-n.done { background: none; color: #fff; }
+.left-n:empty { display: none; }
+.paper { flex: 1; min-height: 0; position: relative; }
+.paper svg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.paper svg:focus { outline: none; }
+.paper svg:focus-visible { outline: 3px solid var(--yel); outline-offset: -4px; }
+.paper.drag svg { cursor: grabbing; }
+.paper text { font-family: var(--moji); font-weight: 900; fill: #fff; }
+.g { stroke: var(--grid); stroke-width: 1; stroke-opacity: 0.7; }
+.g.b { stroke-width: 3; stroke-opacity: 1; }
+.row { stroke: var(--grid2); stroke-width: 2; }
+.row.yard { stroke: #2f57d6; stroke-width: 20; }
+.paper .tm { font-size: 14px; fill: var(--sub); text-anchor: middle; }
+.paper .sn { font-size: 15px; text-anchor: end; }
+.paper .one { font-size: 14px; fill: var(--yel); text-anchor: end; }
+.rail { fill: none; stroke: #fff; stroke-width: 3; }
+.sleep { stroke: #fff; stroke-width: 2; stroke-opacity: 0.45; }
+.over { fill: var(--navy); fill-opacity: 0.6; }
+.end { stroke: #fff; stroke-width: 5; }
+.paper .endt { font-size: 15px; }
+.lc { fill: none; stroke: #fff; stroke-width: 9; stroke-linejoin: round; }
+.ln { fill: none; stroke-width: 5; stroke-linejoin: round; }
+.lp { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; }
+.lc.sel { stroke-width: 15; }
+.ln.sel { stroke-width: 9; }
+.halt { stroke-linecap: butt; }
+.tag { stroke: #fff; stroke-width: 2.4; }
+.paper .tagt { font-size: 14px; text-anchor: middle; }
+.bad { fill: var(--yel); stroke: var(--navy); stroke-width: 2.4; }
+.badx { stroke: var(--navy); stroke-width: 4; stroke-linecap: square; }
+.lead { stroke: var(--yel); stroke-width: 2.4; stroke-dasharray: 2 6; stroke-linecap: round; }
+.note { fill: var(--yel); }
+.paper .notet { fill: var(--navy); font-size: 14px; }
+.flag { stroke: #fff; stroke-width: 2.4; }
+.car { stroke: #fff; stroke-width: 2; }
+.win { fill: #fff; }
+.nowl { stroke: var(--yel); stroke-width: 3; }
+.meet { fill: var(--yel); }
+.say rect { fill: #fff; }
+.paper .say text { fill: var(--navy); font-size: 19px; }
+.actions { flex: none; display: flex; justify-content: center; gap: 8px; padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px)); }
+.mini { flex: 0 1 132px; height: 52px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 3px; background: #fff; color: var(--navy); font-family: var(--moji); font-size: 15px; font-weight: 900; line-height: 1.2; transition: transform 0.1s; }
+.mini svg { width: 22px; height: 22px; }
+.mini:active { transform: scale(0.96); }
+.mini.off { background: var(--deep); color: var(--sub); }
+#app.ran .actions { visibility: hidden; }
+
+/* 着いたあと: その日の1手 */
+.sheet.clear .sheet-card { max-width: 480px; }
+.talk { margin: 0; font-family: var(--moji); font-size: 24px; font-weight: 900; line-height: 1.35; }
+.talk i { display: inline-block; margin-right: 8px; padding: 2px 9px 3px; border-radius: 3px; background: var(--c); color: #fff; font-style: normal; font-size: 16px; vertical-align: 3px; }
+.sheet-card .where { margin: 0 0 6px; font-size: 14px; }
+#app.wide .sheet.clear { justify-content: flex-end; padding: 0 16px 12px; }
+
+/* 朝をえらぶ */
+.days { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+.days button { min-height: 58px; border-radius: 3px; background: #dfe7ff; color: var(--navy); font-family: var(--moji); font-size: 22px; font-weight: 900; line-height: 1.1; }
+.days button.new { background: var(--yel); }
+.days button:disabled { background: #eef2ff; color: #6b7bb0; cursor: default; }
+.sheet-card .days button:focus-visible { outline-color: var(--navy); }
+.sr { position: absolute !important; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

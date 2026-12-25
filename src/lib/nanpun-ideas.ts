@@ -40,7 +40,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:otsuri', min: 4, feel: 'think', say: { hitori: '多めに出すと、小銭が減ります。あの払い方です。', futari: '1問ずつ交代。小銭をよけいに残したほうの負け。' } },
   { ref: 'game:hitori-osouji', min: 6, feel: 'think', say: { hitori: '手伝ってくれるのは、さっきの自分だけです。', futari: '1人目の動きは1人目が、2人目の動きは2人目が決めます。' } },
   { ref: 'game:mae-neko-yoko-sakana', min: 5, feel: 'think', say: { hitori: 'カメの部長と、1個ずつ木をぬきます。影に穴をあけたら負け。', futari: '1個ずつ木をぬいて、影に穴をあけたほうの負けです。' } },
-  { ref: 'game:daiya', min: 10, feel: 'think', say: { hitori: '電車の時刻を1分ずつずらします。少し時間がある人へ。' } },
+  { ref: 'game:daiya', min: 10, feel: 'think', say: { hitori: '線路は1本。電車を駅で待たせて、ぶつからない朝にします。' } },
   { ref: 'game:kousui-kakuritsu', min: 5, feel: 'think', say: { hitori: '「50%」は0点です。空を見て、どこまで言い切りますか。', futari: '雨か晴れかで意見が割れたら、あいだの数字にします。', minna: '全員が数字を言ってから、まん中の人の数字にします。' } },
   { ref: 'game:kotei-yukigassen', min: 4, feel: 'action', say: { hitori: 'はずれた雪は相手の壁に。相手が立つのを待って投げます。', futari: '1試合ずつ交代。見ている人は「いま立った！」と教える係です。' } },
   { ref: 'game:sekken-suberi', min: 4, feel: 'action', laugh: true, say: { hitori: '石けん1個で、銭湯の全員をすべらせます。', futari: '1回ずつ交代で。何人すべるか、先に言ってから。', minna: '交代で1回ずつ。いちばん多くすべらせた人の勝ち。' } },

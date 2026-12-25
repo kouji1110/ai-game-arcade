@@ -398,6 +398,8 @@
       if (i === N) {
         const e = moved > 0 ? evaluate(puzzle, p) : null;
         if (!e || !e.valid || e.coinsLeft >= mine.coinsLeft) return;
+        // 出したお金と同じお金が、そのまま返ってくる払い方（1000円札も出して、おつり1000円）は、手本にしない
+        if (p.some((c, k) => c > 0 && e.changeCounts[k] > 0)) return;
         // 1枚動かすごとに何枚減るか。同じなら、動かす枚数の少ないほう、しまうより足すほう
         const key = (mine.coinsLeft - e.coinsLeft) / moved - moved * 1e-3 + used * 1e-4;
         if (key > bestKey) {

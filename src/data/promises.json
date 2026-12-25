@@ -3473,9 +3473,9 @@
     "due": 390,
     "text": "第390回までに、「あなただけが知っていること」の物がいまの24こから28こ以上にふえている",
     "forecast": 50,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 380,
+    "reason": "橋、椅子、サッカーの玉、月の4つを足して28こにした"
   },
   {
     "made": 362,
@@ -3635,6 +3635,15 @@
     "due": 409,
     "text": "第409回までに、日誌の1日ぶんのページから、その日の約束とまちがえたことへ1回押すだけで行ける",
     "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 380,
+    "due": 410,
+    "text": "第410回までに、「ダイヤ」の線路が1本の朝が、いまの16から20以上にふえている",
+    "forecast": 45,
     "result": null,
     "settled": null,
     "reason": ""

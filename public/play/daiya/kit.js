@@ -102,11 +102,28 @@
     if (best > 0) label = 'さいこう レベル' + best + 'クリア';
     else if (today.finished) label = '今日の問題 ' + today.done.map((r) => MARKS[markOf(r)]).join('');
     else if (loadDays().length) label = '今日の問題を' + loadDays().length + '日';
-    if (!label) return;
+    if (!label) return publishMornings();
     const st = currentStreak();
     if (st >= 2) label += '・' + st + '日続けています';
     try {
       localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label: label.slice(0, 40), updatedAt: Date.now() }));
+    } catch (e) {}
+  }
+  // ---------- 線路が1本の朝（asa.js） ----------
+  /** 何日目の朝まで、だれもぶつけずに走らせたか */
+  function loadMornings() {
+    const n = parseInt(lsGet(SLUG + ':asa') || '0', 10);
+    return n > 0 && n < 1000 ? n : 0;
+  }
+  function saveMornings(n) {
+    if (n > loadMornings()) lsSet(SLUG + ':asa', String(n));
+    publishMornings();
+  }
+  function publishMornings() {
+    const n = loadMornings();
+    if (!n) return;
+    try {
+      localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label: n + '日目の朝まで、ぶつけずに走らせた', updatedAt: Date.now() }));
     } catch (e) {}
   }
   /** 1回終わるごとに、ページの「いまの結果を送る」へ知らせる（200字・4行まで）。 */
@@ -171,7 +188,7 @@
   }
 
   root.DaiyaKit = {
-    SLUG, lsGet, lsSet, jstYmd, loadDays, addDay, currentStreak, streakLine, loadDaily, saveDaily, loadBest, saveBest, MARKS, markOf, publishRecord,
+    SLUG, lsGet, lsSet, jstYmd, loadDays, addDay, currentStreak, streakLine, loadDaily, saveDaily, loadBest, saveBest, MARKS, markOf, publishRecord, loadMornings, saveMornings,
     postResult, fmtClock, fmtJa, sfx, setSound, isSoundOn: () => soundOn,
   };
 })(typeof self !== 'undefined' ? self : this);

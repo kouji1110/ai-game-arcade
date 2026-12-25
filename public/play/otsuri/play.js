@@ -376,7 +376,10 @@
   function coins(counts, cls) {
     const box = V.el('span', 'cset' + (cls ? ' ' + cls : ''));
     counts.forEach((c, i) => {
-      for (let k = 0; k < c; k++) box.appendChild(V.piece(i));
+      // お札は重ねると読めないので、1枚と枚数で
+      const bill = i < L.FIRST_COIN;
+      for (let k = 0; k < (bill ? Math.min(c, 1) : c); k++) box.appendChild(V.piece(i));
+      if (bill && c > 1) box.appendChild(V.el('b', 'xn', '×' + c));
     });
     return box;
   }
@@ -398,7 +401,9 @@
       line.append(V.el('span', 'wl', 'おつり'), V.el('b', 'wy', r.change ? yen(r.change) + '円' : 'なし'), coins(r.changeCounts), V.el('b', 'wn', '小銭' + r.coinsLeft + '枚'));
       return line;
     };
+    const more = tip.e.coinsLeft - st.puzzle.best;
     box.append(row(e, false), V.el('p', 'whow', how + '…'), row(tip.e, true));
+    if (more > 0) box.append(V.el('p', 'whow', 'ここから、あと' + more + '枚へらせます。'));
     return how + '、おつりは' + (tip.e.change ? yen(tip.e.change) + '円' : 'なし') + '。小銭は' + tip.e.coinsLeft + '枚になります。';
   }
   // はじめての1問: ふえた・へったを、残った小銭を並べて見せる

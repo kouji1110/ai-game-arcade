@@ -40,6 +40,8 @@ describe('サンタの下見', () => {
   it.each(HOUSES.map((h: { id: string }) => [h.id, h]))('%s: straight on fails, a remembered way arrives', (_, plan) => {
     const house = build(plan);
     expect(fair(measure(house, 60), 0.2)).toBe(true);
+    // Along a wall neither, but for the very first house.
+    if (plan.id !== 'yui') expect(measure(house, 60)!.wall).toBeLessThanOrEqual(0.12);
     // Clean all the way when the feet go where they should.
     const g = open(house);
     for (const q of [...best(house)!, house.goals.at(-1)]) step(g, q.x, q.y);

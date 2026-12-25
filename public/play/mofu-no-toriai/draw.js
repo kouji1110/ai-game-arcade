@@ -487,8 +487,9 @@ export function drawBed(c, box, s) {
     const grow = t < 0.12 ? 0.6 + t * 4.4 : t < 0.24 ? 1.128 - (t - 0.12) * 1.07 : 1;
     s.gains.n.forEach((n, i) => {
       c.save();
-      c.translate(i ? 74 : 26, 73);
-      c.scale(grow, grow);
+      // 顔の所に出す。どの所で何点入ったか（丸）を、かくさない
+      c.translate(i ? 74 : 26, 17);
+      c.scale(grow * 0.86, grow * 0.86);
       c.fillStyle = INK;
       rr(c, -21.8, -18.8, 43.6, 37.6, 9.8);
       c.fill();

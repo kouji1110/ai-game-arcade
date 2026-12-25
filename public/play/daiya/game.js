@@ -706,6 +706,7 @@
   $('goEndless').addEventListener('click', () => begin('endless'));
   $('goTutorial').addEventListener('click', () => startTutorial(null));
   $('goHelp').addEventListener('click', () => S.help());
+  $('goBack').addEventListener('click', () => location.replace('index.html'));
   $('paceSeg').addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -824,5 +825,7 @@
   });
 
   renderTitle();
+  // 「今日の1問」から来た人は、はじめの画面をとばして、その日の問題へ
+  if (location.hash === '#kyou') begin('daily');
   window.__daiya = { get cur() { return cur; }, get game() { return game; }, L };
 })();

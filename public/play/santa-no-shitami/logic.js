@@ -210,16 +210,17 @@ const bed = (x, w = 26, h = 46) => ({ kind: 'futon', x, y: 4, w, h });
 const string = (x, y, x2, y2) => ({ kind: 'string', x, y, x2, y2 });
 /** 6軒の家。tip は、夕方のひとこと。seed は、まっすぐでは無理で、覚えれば行ける部屋。 */
 export const HOUSES = [
-  { id: 'yui', tip: 'おもちゃの 場所を おぼえる', kid: 'ゆい', name: 'ゆいの家', floor: 'wood', toys: { block: 7, bear: 1 }, seed: 26, bed: 'left' },
-  { id: 'kenta', tip: '電車を ふむと、すべる', kid: 'けんた', name: 'けんたの家', floor: 'rug', toys: { block: 5, train: 4, duck: 1 }, seed: 44, bed: 'right' },
-  { id: 'baachan', tip: '鳴る床を おぼえる', kid: 'まご', name: 'おばあちゃんの家', floor: 'boards', toys: { block: 5, duck: 2, bear: 1 }, creaks: 4, seed: 35, bed: 'left' },
-  { id: 'futago', tip: 'くつ下は 2つ ある', kid: 'ふたご', name: 'ふたごの家', floor: 'star', toys: { block: 7, train: 3, drum: 2, duck: 2 }, seed: 47, bed: 'both' },
-  { id: 'neko', tip: 'おとうさんは、そのまま 寝た', kid: 'みお', name: 'こたつの家', floor: 'tatami', toys: { block: 7, train: 2, duck: 2, bear: 1 }, table: true, cat: true, dad: true, bus: 3, seed: 13, bed: 'right' },
-  { id: 'wana', tip: '「こんやは、つかまえる」', kid: 'ソウタ', name: 'わなの家', floor: 'night', toys: { block: 6, train: 2, duck: 2, drum: 2 }, strings: 4, kame: true, bus: 4, seed: 32, bed: 'left' },
+  { id: 'yui', tip: 'おもちゃの 場所を おぼえる', kid: 'ゆい', name: 'ゆいの家', floor: 'wood', toys: { block: 7, bear: 1 }, seed: 26, walls: false, bed: 'left' },
+  { id: 'kenta', tip: '電車を ふむと、すべる', kid: 'けんた', name: 'けんたの家', floor: 'rug', toys: { block: 5, train: 4, duck: 1 }, seed: 533, bed: 'right' },
+  { id: 'baachan', tip: '鳴る床を おぼえる', kid: 'まご', name: 'おばあちゃんの家', floor: 'boards', toys: { block: 5, duck: 2, bear: 1 }, creaks: 4, seed: 23, bed: 'left' },
+  { id: 'futago', tip: 'くつ下は 2つ ある', kid: 'ふたご', name: 'ふたごの家', floor: 'star', toys: { block: 7, train: 3, drum: 2, duck: 2 }, seed: 6, bed: 'both' },
+  { id: 'neko', tip: 'おとうさんは、そのまま 寝た', kid: 'みお', name: 'こたつの家', floor: 'tatami', toys: { block: 7, train: 2, duck: 2, bear: 1 }, table: true, cat: true, dad: true, bus: 3, seed: 4, bed: 'right' },
+  { id: 'wana', tip: '「こんやは、つかまえる」', kid: 'ソウタ', name: 'わなの家', floor: 'night', toys: { block: 6, train: 2, duck: 2, drum: 2 }, strings: 4, kame: true, bus: 4, seed: 14, bed: 'left' },
 ];
 
 /** 部屋を1つ作る。同じ plan なら、いつも同じ部屋。だめな部屋なら null。 */
 export function build(plan, seed = plan.seed) {
+  const walls = plan.walls !== false;
   const r = rng(seed * 7919 + 13);
   const goals = [];
   const things = [];
@@ -273,10 +274,11 @@ export function build(plan, seed = plan.seed) {
     [list[i], list[j]] = [list[j], list[i]];
   }
   for (const [i, kind] of list.entries()) {
-    // 半分は、まっすぐ行く人の通り道の近くに
+    // 半分は、まっすぐ行く人の通り道の近くに。のこりは、壁ぎわ（左、右、とかわりばんこ）
     const t = place(() => {
       const k = r();
       const near = i % 5 < 3;
+      if (walls && !near) return { kind, x: (i % 2 ? 8 : 76) + r() * 16, y: 40 + r() * 80, a: r() * 6.28, c: Math.floor(r() * 5) };
       const x = near ? START.x + (goal.x - START.x) * k + (r() - 0.5) * 34 : 8 + r() * 84;
       const y = near ? 122 + (goal.y + 14 - 122) * k + (r() - 0.5) * 8 : 34 + r() * 90;
       return { kind, x, y, a: r() * 6.28, c: Math.floor(r() * 5) };
@@ -302,16 +304,23 @@ export function measure(house, n = 80) {
   let blind = 0;
   let sure = 0;
   let clean = 0;
+  let wall = 0;
+  // 何も覚えずに、壁づたいに行く人（左の壁と右の壁）
+  const along = [9, W - 9].map((x) => [120, 95, 70, 45, 28].map((y) => ({ x, y })));
   for (let i = 0; i < n; i++) {
     if (wander(house, i + 1, { miss: 4 }).over === 'done') blind++;
     const g = wander(house, i + 1, { miss: 3, path });
     if (g.over === 'done') sure++;
     if (g.over === 'done' && !g.noise) clean++;
+    for (const w of along) {
+      const e = wander(house, i + 1, { miss: 2, path: w });
+      if (e.over === 'done' && e.noise < 2) wall++;
+    }
   }
-  return { par: path.length, blind: blind / n, sure: sure / n, clean: clean / n };
+  return { par: path.length, blind: blind / n, sure: sure / n, clean: clean / n, wall: wall / n / 2 };
 }
-/** まっすぐでは無理で、覚えれば行ける部屋か。 */
-export const fair = (m, blind = 0.3) => !!m && m.blind <= blind && m.sure >= 0.8 && m.par >= 5;
+/** まっすぐでも壁づたいでも無理で、覚えれば行ける部屋か。 */
+export const fair = (m, blind = 0.3, wall = 1) => !!m && m.blind <= blind && m.wall <= wall && m.sure >= 0.8 && m.par >= 5;
 
 const KIDS = ['ハル', 'リク', 'サナ', 'コウ', 'メイ', 'ノゾミ', 'タクミ', 'アヤ', 'ジン', 'ヒナ', 'カイ', 'ユズ'];
 const FLOORS = ['wood', 'rug', 'tatami', 'star', 'night', 'boards'];
@@ -326,6 +335,8 @@ export function houseOf(number) {
     toys: { block: 6 + Math.floor(r() * 3), train: 2 + Math.floor(r() * 2), duck: 1 + Math.floor(r() * 2), drum: 1, bear: 1 },
     ...(extra === 'table' ? { table: true, dad: true } : extra === 'cat' ? { cat: true } : extra === 'strings' ? { strings: 2 } : extra === 'creaks' ? { creaks: 3 } : {}),
     ...(r() < 0.4 ? { bus: 3 } : {}),
+    // 2026-12-26 の家から: 壁づたいに歩くだけでは、着けない（それより前の日の家は、そのまま）
+    walls: number < 20000 || number >= 20813,
   };
   let spare = null;
   for (let s = 1; s < 60; s++) {
@@ -334,7 +345,7 @@ export function houseOf(number) {
     const m = measure(house, 30);
     if (!m) continue;
     spare ??= house;
-    if (fair(m, 0.35)) return house;
+    if (fair(m, 0.35, plan.walls ? 0.15 : 1)) return house;
   }
   return spare ?? houseOf(number + 1000003);
 }

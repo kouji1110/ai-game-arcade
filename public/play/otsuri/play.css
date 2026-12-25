@@ -215,9 +215,10 @@
 }
 .toast {
   position: absolute;
-  left: 50%;
+  /* 左の「トレー 8/8枚」をかくさない */
+  right: 0;
   top: 0.2rem;
-  transform: translate(-50%, -50%);
+  transform: translateY(-50%);
   background: var(--ink);
   color: var(--cream);
   font-size: 1.4rem;
@@ -565,6 +566,10 @@
 }
 .wrow .wn {
   margin-left: auto;
+}
+.cset .xn {
+  margin: 0 0.6rem 0 0.3rem;
+  font-size: 1.5rem;
 }
 .wrow .cset .coin {
   --s: 2.7rem;

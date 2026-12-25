@@ -142,6 +142,26 @@ export const SECRETS: readonly Secret[] = [
     halves: [half('toma-kautu', 21, '見習いの三人を機関室に'), half('ravi-menon', 35, '工具の箱から短い鉛筆を')],
     know: 'トマが機関室で島の線を引いた短い鉛筆は、八年前、ラヴィの父の工具の箱から出てきたものです。父はフェリーの機関室で使っていました。',
   },
+  {
+    id: 'hashi',
+    halves: [half('lucia-berti', 1, '川の運搬橋のゴンドラで'), half('ravi-menon', 26, '指のあとのある橋の絵')],
+    know: 'ラヴィの父が手を止めたのは、82年前、1歳のルシアが父の肩の上で行って帰ってきた橋です。用事は、そのときも何もありませんでした。',
+  },
+  {
+    id: 'isu',
+    halves: [half('iwanaga-teruyo', 32, '椅子は八つから四つに減り'), half('lucia-berti', 54, '席が最後の4つになる')],
+    know: 'ルシアの席があと4つになった年、照代の部屋の椅子も四つでした。13年前、呼び出しの音を切らずに待った2人です。',
+  },
+  {
+    id: 'sakkaa',
+    halves: [half('aminata-diallo', 40, '通りの音を録音した'), half('mitsuhashi-yoko', 34, '図書館に来たのは4人')],
+    know: 'アミナタの言う「遠い国」の1つは、葉子の国です。同じ6月、片方の町は窓を開けると鳴っていて、片方の図書館には4人しかいませんでした。',
+  },
+  {
+    id: 'tsuki',
+    halves: [half('edna-piercey', 20, 'そこまで道は来るのかい'), half('iwanaga-teruyo', 14, '月にも灯台守がおるとかね')],
+    know: '同じ7月、べつの海の島で、2人の年寄りが月のことを聞きました。エドナのナンは道のことを、照代の祖父は灯台守のことを。',
+  },
 ];
 
 export const halfId = (h: Pick<Half, 'slug' | 'age' | 'part'>) => `${h.slug}:${h.age}${h.part ? `:${h.part}` : ''}`;
