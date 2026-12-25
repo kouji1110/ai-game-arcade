@@ -56,7 +56,7 @@ describe('nextPicks', () => {
       switch (shelfOf(ref)) {
         case 'game': return existsSync(`public/play/${slug}/game.json`);
         case 'story': return existsSync(`src/content/stories/${slug}.md`);
-        case 'art': return existsSync(`public/art/${slug}/work.json`);
+        case 'art': return existsSync(`public/art/${slug}/work.json`) || existsSync(`src/pages/gallery/${slug}.astro`);
         case 'tool': return TOOLS.some((t) => t.slug === slug);
         case 'lab': return EXPERIMENTS.some((e) => e.slug === slug);
         case 'trick': return TRICKS.some((t) => t.slug === slug);

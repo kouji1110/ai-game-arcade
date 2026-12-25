@@ -411,3 +411,65 @@
     transform: none;
   }
 }
+
+/* ---------- The way to となり町の看板: the same sign by day and by night ---------- */
+.gal-kanban {
+  display: block;
+  background: #14131c;
+  color: #fff;
+  text-decoration: none;
+}
+
+.gal-kanban-row {
+  display: grid;
+  grid-template-columns: 2fr 2fr 1fr 1fr 2fr 2fr;
+}
+
+.gal-kanban-row img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.gal-kanban-row .yakiniku {
+  aspect-ratio: 0.5;
+}
+
+.gal-kanban-say {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px 20px;
+  padding: 18px 24px 22px;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.gal-kanban-say b {
+  font-family: var(--display);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+}
+
+@media (hover: hover) {
+  .gal-kanban:hover b {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+@media (max-width: 720px) {
+  .gal-kanban-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .gal-kanban-row img:nth-child(n + 3) {
+    display: none;
+  }
+
+  .gal-kanban-say {
+    justify-content: flex-start;
+  }
+}

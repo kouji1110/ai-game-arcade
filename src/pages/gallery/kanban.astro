@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import { SIGNS } from '../../lib/kanban';
+import { galleryPath, joinBase } from '../../lib/paths';
+import { pic, picAt } from '../../lib/pic';
+
+/**
+ * となり町の看板: a wall of signs from edge to edge. It opens by day; one lever makes it night, every lamp comes on, and then
+ * what is broken goes out and other words are left. The pictures: scripts/town-signs.mjs. The turning: scripts/kanban.ts.
+ */
+const base = import.meta.env.BASE_URL;
+const file = (id: string, mode: string) => joinBase(base, `kanban/${id}-${mode}.jpg`);
+/** The two other pictures of a sign are fetched when night comes. */
+const later = (id: string, wide: number) => ({ 'data-lit': picAt(file(id, 'lit'), wide), 'data-night': picAt(file(id, 'night'), wide) });
+---
+
+<BaseLayout
+  title="となり町の看板"
+  description={`架空の町の看板が${SIGNS.length}枚。夜にすると電球が切れていて、残った字が別の言葉になります。焼肉屋は「肉まん」、歯医者は「いたい歯医者」。`}
+  image={joinBase(base, 'og/kanban.jpg')}
+>
+  <div class="kb" data-kanban>
+    <h1 class="kb-title kb-sign" data-sign="title">
+      <span class="sr-only">となり町の看板</span>
+      <picture>
+        <source media="(max-width: 720px)" srcset={picAt(file('title-phone', 'day'), 800)} />
+        <img src={picAt(file('title', 'day'), 1200)} alt="" width="1600" height="800" {...later('title', 1200)} data-lit-phone={picAt(file('title-phone', 'lit'), 800)} data-night-phone={picAt(file('title-phone', 'night'), 800)} />
+      </picture>
+    </h1>
+    <div class="kb-wall">
+      {SIGNS.map((s) => (
+        <button type="button" class="kb-sign" data-sign={s.id} data-w={s.w} data-h={s.h} data-day={s.day} data-dark={s.night} data-say={s.say} data-seen={s.alt} data-go={s.go && joinBase(base, s.go.path)} data-go-label={s.go?.label} aria-label={`看板「${s.day}」。押すと夜になります`}>
+          <img {...pic(file(s.id, 'day'), s.w * 195, s.w * 360)} alt="" width={s.w * 600} height={s.h * 600} loading="lazy" decoding="async" {...later(s.id, s.w === 2 ? 1200 : 600)} />
+        </button>
+      ))}
+    </div>
+    <div class="kb-bar" data-kb-bar>
+      <p data-kb-say role="status">夜になると、字が残ったり消えたりします。</p>
+      <button type="button" class="btn btn-hi" data-kb-turn aria-pressed="false">夜にする</button>
+    </div>
+  </div>
+  <NextPicks current="art:kanban" all={{ href: galleryPath(base), label: 'ギャラリーを見る' }} />
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  onPage('kanban', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-kanban]');
+    if (root) void import('../../scripts/kanban').then(({ hang }) => signal.aborted || hang(root, signal));
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/kanban.css';
+</style>

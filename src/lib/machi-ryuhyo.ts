@@ -12,7 +12,6 @@ import { GLOW, INK, SNOW, at, circ, gable, land, lights, line, path, put, rect, 
 
 type Empty = 'kotatsu' | 'posto' | 'denwa' | 'azarashi' | 'monohoshi' | 'kamakura' | 'teiryu' | 'kaidan' | 'goal';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [1082, 196, 'monohoshi'], [1320, 196, 'posto'],
   [122, 456, 'kamakura'], [362, 456, 'azarashi'], [842, 456, 'teiryu'], [1082, 456, 'kaidan'], [1320, 456, 'goal'],
 ];
 
@@ -253,6 +252,25 @@ function gaitou(x: number, y: number) {
   lights.push(path(`M${x - 12} ${y - 104}h32q0 20-16 20t-16-20Z`, GLOW) + path(`M${x - 14} ${y - 100}L${x - 60} ${y - 40}H${x + 36}L${x + 22} ${y - 100}Z`, 'rgba(255,212,92,.35)'));
 }
 
+/** となり町の看板: 看板屋。屋根に大きな「看板」、「板」だけ電球が切れている。はしごの上はだれもいない。 */
+function kanbanya(x: number, y: number) {
+  put(rect(x - 62, y - 66, 116, 66, '#e58f7b', 2) + rect(x - 68, y - 72, 128, 8, '#b9604f', 2));
+  put(line(`M${x - 44} ${y - 72}v-12M${x + 34} ${y - 72}v-12`, '#5d6470', 5) + rect(x - 60, y - 126, 54, 46, '#ffd21e', 4) + rect(x - 2, y - 126, 54, 46, '#c9ced6', 4) + words(x - 33, y - 91, '看', 34, INK) + words(x + 25, y - 91, '板', 34, '#8b94a0'));
+  put(rect(x - 52, y - 50, 40, 50, '#4a3a3e', 2) + rect(x - 48, y - 46, 32, 46, '#fff1c0', 1) + rect(x + 2, y - 48, 44, 30, '#ffffff', 2) + words(x + 24, y - 27, 'とり', 18, RED));
+  // Letters waiting for a sign, leaning on the wall, and the ladder.
+  put(`<g transform="rotate(-12 ${x + 14} ${y})">${words(x + 14, y + 6, 'ね', 24, '#2f6fde')}</g>` + `<g transform="rotate(14 ${x + 42} ${y})">${words(x + 40, y + 7, 'ん', 22, '#3f8a6f')}</g>`);
+  put(line(`M${x + 62} ${y + 4}L${x + 74} ${y - 112}M${x + 80} ${y + 4}L${x + 90} ${y - 110}M${x + 64} ${y - 14}h17M${x + 66} ${y - 36}h17M${x + 69} ${y - 58}h16M${x + 71} ${y - 80}h16`, WOOD, 4));
+  lights.push(rect(x - 60, y - 126, 54, 46, GLOW, 4) + words(x - 33, y - 91, '看', 34, INK) + rect(x - 48, y - 46, 32, 46, GLOW, 1));
+}
+/** 部長のスタンプ: 大きなゴム印。押したあとが1つ、氷の上に。持ち手がこうらから生えている。 */
+function stamp(x: number, y: number) {
+  put(path(`M${x - 74} ${y - 14}q2-62 60-62t60 62Z`, '#8a5a34') + path(`M${x - 32} ${y - 66}h36l11 18-29 15-29-15Z`, '#c98d4f') + rect(x - 82, y - 20, 136, 12, BOOT, 6) + rect(x - 60, y - 9, 22, 12, '#7f9a4a', 3) + rect(x + 14, y - 9, 22, 12, '#7f9a4a', 3));
+  put(path(`M${x + 46} ${y - 20}q12-2 12-18 4-18 22-16 14 4 12 18-6 18-36 24Z`, '#a9b665') + circ(x + 78, y - 38, 2.8, INK));
+  put(path(`M${x - 26} ${y - 74}q6-16-2-26-8-26 14-26t14 26q-8 10-2 26Z`, RED) + line(`M${x - 22} ${y - 112}q2-8 8-9`, '#ffb3a6', 3.5));
+  put(`<g transform="translate(${x + 56} ${y + 12}) scale(.24)" fill="${RED}"><path d="M-74 0q2-62 60-62t60 62Z"/><path d="M50-6q12-2 12-18 4-18 22-16 14 4 12 18-6 18-36 24ZM-60 4h22v12h-22ZM14 4h22v12H14Z"/></g>`);
+  lights.push(circ(x - 14, y - 104, 8, '#ffd45c88'));
+}
+
 export function drawRyuhyo() {
   land(rect(-720, 0, 2880, 560, SEA) + icewater(-720, 2160, 'wide', 0, 548));
   // Dark water in the cracks: leads that open between the floes.
@@ -279,5 +297,9 @@ export function drawRyuhyo() {
   rouka(600, 196);
   at('story:zenkai-no-gijiroku');
   gaitou(842, 196);
+  at('page:gallery/kanban/');
+  kanbanya(1082, 196);
+  at('page:tools/stamp/');
+  stamp(1320, 196);
   at();
 }

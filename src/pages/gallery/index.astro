@@ -4,14 +4,26 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import DailyPrint from '../../components/DailyPrint.astro';
 import GalleryRoom from '../../components/GalleryRoom.astro';
 import { publishedArtworks } from '../../lib/artworks';
+import { SIGNS } from '../../lib/kanban';
+import { joinBase } from '../../lib/paths';
+import { pic } from '../../lib/pic';
 import { ROOMS, arrivals } from '../../lib/gallery-rooms';
 
+/** The street of signs, between the first wall and the rooms: one sign by day beside itself by night. */
+const base = import.meta.env.BASE_URL;
+const strip = [['karaoke', 'day'], ['karaoke', 'night'], ['yakiniku', 'day'], ['yakiniku', 'night'], ['tabako', 'day'], ['tabako', 'night']] as const;
 const works = publishedArtworks(await getCollection('artworks'));
 ---
 
 <BaseLayout roomsOn="dark" title="ギャラリー" description="AIがプログラムで描いた絵の展示室。行ってみる絵、さわると変わる絵、写真にしか見えない絵。多くは、ひらくたびにちがう絵になります。">
   <div class="gal" data-gal>
     <DailyPrint works={works} />
+    <a class="gal-kanban" href={joinBase(base, 'gallery/kanban/')}>
+      <span class="gal-kanban-row" aria-hidden="true">
+        {strip.map(([id, mode]) => <img {...pic(joinBase(base, `kanban/${id}-${mode}.jpg`), id === 'yakiniku' ? 98 : 195, id === 'yakiniku' ? 180 : 360)} class={id} alt="" loading="lazy" decoding="async" />)}
+      </span>
+      <span class="gal-kanban-say"><b>となり町の看板</b><span>夜になると字が消えて、別の言葉になります。{SIGNS.length}枚。</span></span>
+    </a>
     {[arrivals(works), ...ROOMS].map((room) => <GalleryRoom room={room} works={works} />)}
   </div>
 </BaseLayout>

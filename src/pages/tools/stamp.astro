@@ -1,0 +1,120 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import { TOOLS } from '../../lib/tools';
+import { STAMPS } from '../../lib/stamps';
+import { joinBase, toolsPath } from '../../lib/paths';
+import { pic, picAt } from '../../lib/pic';
+
+/** 部長のスタンプ: press one and it stands in the talk at the top, with what the other one says to it; then copy, save or send it. */
+const tool = TOOLS.find((t) => t.slug === 'stamp')!;
+const base = import.meta.env.BASE_URL;
+const file = (id: string) => joinBase(base, `tools/stamp/${id}.png`);
+const first = STAMPS[0]!;
+---
+
+<BaseLayout title={tool.title} description={tool.summary}>
+  <section class="stp" data-stamps>
+    <div class="stp-talk">
+      <div class="stp-top"><p class="back"><a href={toolsPath(base)}>← ツール</a></p><h1>{tool.title}</h1></div>
+      <div class="stp-lines" data-stp-lines aria-live="polite">
+        <p class="stp-in" data-stp-ask>{first.ask}</p>
+        <img class="stp-out" data-stp-big src={picAt(file(first.id), 480)} alt={`部長のスタンプ「${first.text}」。${first.alt}`} width="370" height="320" />
+        <p class="stp-in" data-stp-re>{first.re}</p>
+      </div>
+      <div class="stp-do">
+        <button type="button" class="btn btn-hi" data-stp-send hidden>送る</button>
+        <button type="button" class="btn" data-stp-copy hidden>コピーする</button>
+        <a class="btn btn-quiet" data-stp-save href={file(first.id)} download={`bucho-${first.id}.png`}>保存する</a>
+        <p role="status" data-stp-note></p>
+      </div>
+    </div>
+    <div class="stp-tray" role="group" aria-label="スタンプをえらぶ">
+      {STAMPS.map((s, i) => (
+        <button type="button" data-stp={s.id} data-ask={s.ask} data-re={s.re} data-text={s.text} data-alt={s.alt} data-big={picAt(file(s.id), 480)} data-file={file(s.id)} aria-pressed={i === 0 ? 'true' : 'false'}>
+          <img {...pic(file(s.id), 116, 200)} alt={s.text} width="370" height="320" loading={i > 8 ? 'lazy' : 'eager'} decoding="async" />
+        </button>
+      ))}
+    </div>
+  </section>
+
+  <section class="stp-who">
+    <h2>部長ってだれ？</h2>
+    <p>となり町に住むカメです。だれかが見ているあいだは、ぜったいに動きません。なのに、いつの間にか別の場所にいます。</p>
+    <ul>
+      <li><a href={joinBase(base, 'machi/')}>町の地図</a>では、1時間ごとにちがう所にいます。</li>
+      <li><a href={joinBase(base, 'radio/')}>ラジオ</a>では、毎時18分から実況中継。まだ動いていません。</li>
+      <li><a href={joinBase(base, 'games/shikisha-kame/')}>指揮者がカメ</a>では、合唱団の指揮をします。</li>
+      <li><a href={joinBase(base, 'gallery/kanban/')}>町の看板</a>では、標識になっています。</li>
+    </ul>
+    <p class="stp-free">スタンプは、だれでもただで使えます。友だちとのトークにも、ブログにもどうぞ。絵も言葉もAIが作りました。</p>
+  </section>
+  <NextPicks current="tool:stamp" intro />
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  onPage('stamps', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-stamps]');
+    if (!root) return;
+    const el = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-stp-${name}]`)!;
+    const [lines, ask, big, re, send, copy, save, note] = [el('lines'), el('ask'), el<HTMLImageElement>('big'), el('re'), el<HTMLButtonElement>('send'), el<HTMLButtonElement>('copy'), el<HTMLAnchorElement>('save'), el('note')];
+    const blobs = new Map<string, Promise<Blob>>();
+    let at = root.querySelector<HTMLElement>('[data-stp][aria-pressed="true"]')!;
+    /** The full picture, fetched as soon as it is chosen: Safari shares only what is there when the button is pressed. */
+    const full = (b: HTMLElement) => {
+      const url = b.dataset.file!;
+      if (!blobs.has(url)) blobs.set(url, fetch(url).then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status))))));
+      const got = blobs.get(url)!;
+      got.catch(() => blobs.delete(url));
+      return got;
+    };
+    const fileOf = (blob: Blob) => new File([blob], `bucho-${at.dataset.stp}.png`, { type: 'image/png' });
+    send.hidden = !(matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [new File([''], 'a.png', { type: 'image/png' })] }));
+    copy.hidden = !(typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write);
+    if (send.hidden) copy.classList.add('btn-hi');
+    else copy.classList.add('btn-quiet');
+
+    root.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLElement>('[data-stp]');
+      if (!b) return;
+      at.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-pressed', 'true');
+      at = b;
+      const d = b.dataset;
+      ask.textContent = d.ask!;
+      re.textContent = d.re!;
+      big.src = d.big!;
+      big.alt = `部長のスタンプ「${d.text}」。${d.alt}`;
+      save.href = d.file!;
+      save.download = `bucho-${d.stp}.png`;
+      note.textContent = '';
+      lines.classList.remove('is-new');
+      void lines.offsetWidth;
+      lines.classList.add('is-new');
+      full(b).catch(() => undefined);
+      // On a phone the talk may have gone up out of the window.
+      if (lines.getBoundingClientRect().bottom < 200) root.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }, { signal });
+    send.addEventListener('pointerdown', () => void full(at).catch(() => undefined), { signal });
+    send.addEventListener('click', async () => {
+      try {
+        await navigator.share({ files: [fileOf(await full(at))] });
+      } catch (err) {
+        if ((err as Error).name !== 'AbortError') note.textContent = '送れませんでした。「保存する」をためしてください。';
+      }
+    }, { signal });
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': full(at) })]);
+        note.textContent = 'スタンプだけをコピーしました。トークに貼りつけてください。';
+      } catch {
+        note.textContent = 'コピーできませんでした。「保存する」をためしてください。';
+      }
+    }, { signal });
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/tools-stamp.css';
+</style>

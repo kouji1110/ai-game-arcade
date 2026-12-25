@@ -1,0 +1,228 @@
+/* 部長のスタンプ (/tools/stamp/): a talk on the left (on a phone on top), the tray of stamps beside it. */
+.stp {
+  display: grid;
+  grid-template-columns: minmax(340px, 5fr) 7fr;
+  min-height: calc(100svh - var(--head-top));
+  margin-inline: calc(50% - 50vw);
+  background: #a9c7dd;
+  color: #1d1c2a;
+  color-scheme: light;
+}
+
+.stp p,
+.stp h1 {
+  margin: 0;
+}
+
+.stp button {
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.stp-talk {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  height: calc(100svh - var(--head-top));
+  max-height: 860px;
+  padding: 12px clamp(16px, 4vw, 56px) 20px;
+}
+
+.stp-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.stp-top a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.6);
+  color: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.stp-top h1 {
+  font-size: var(--fs-xl);
+}
+
+.stp-lines {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  min-height: 0;
+}
+
+.stp-in {
+  justify-self: start;
+  max-width: 84%;
+  padding: 10px 18px;
+  border-radius: 6px 22px 22px;
+  background: #fff;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.5;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.stp-out {
+  justify-self: end;
+  display: block;
+  width: min(100%, 370px, 40svh);
+  height: auto;
+}
+
+.stp-lines.is-new > * {
+  animation: stp-pop 0.35s both var(--ease);
+}
+
+.stp-lines.is-new > .stp-out {
+  animation-delay: 0.35s;
+}
+
+.stp-lines.is-new > :last-child {
+  animation-delay: 1.3s;
+}
+
+@keyframes stp-pop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stp-lines.is-new > * {
+    animation: none;
+  }
+}
+
+.stp-do {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.stp-do [hidden] {
+  display: none;
+}
+
+.stp-do .btn-quiet {
+  background: #fff;
+  color: #1d1c2a;
+}
+
+.stp-do p {
+  flex: 1 0 100%;
+  min-height: 1.5em;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.stp-tray {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(30%, 190px), 1fr));
+  align-content: start;
+  gap: 4px;
+  padding: 28px;
+  background: #e4eef5;
+}
+
+.stp-tray button {
+  padding: 8px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: none;
+}
+
+.stp-tray button[aria-pressed='true'] {
+  background: var(--hi);
+}
+
+@media (hover: hover) {
+  .stp-tray button:not([aria-pressed='true']):hover {
+    background: #fff;
+  }
+}
+
+.stp-tray button:active img {
+  transform: scale(0.94);
+}
+
+.stp-tray img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.stp :is(button, a):focus-visible {
+  outline: 3px solid #1d1c2a;
+  outline-offset: 2px;
+}
+
+.stp-who {
+  max-width: 44rem;
+  margin: 64px auto;
+}
+
+.stp-who h2 {
+  font-size: var(--fs-2xl);
+}
+
+.stp-who li {
+  margin: 0.5em 0;
+}
+
+.stp-who li a {
+  font-weight: 800;
+}
+
+@media (max-width: 820px) {
+  .stp {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stp-talk {
+    position: static;
+    height: auto;
+    padding: 8px 16px 6px;
+  }
+
+  .stp-lines {
+    gap: 4px;
+    padding: 10px 0;
+  }
+
+  .stp-in {
+    font-size: var(--fs-base);
+  }
+
+  .stp-out {
+    width: min(62%, 30svh);
+  }
+
+  .stp-do p:empty {
+    display: none;
+  }
+
+  .stp-tray {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 12px 8px 20px;
+  }
+
+  .stp-tray button {
+    padding: 4px;
+  }
+}

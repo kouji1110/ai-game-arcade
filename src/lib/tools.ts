@@ -198,6 +198,14 @@ export const TOOLS: Tool[] = [
     aiTools: ['Claude Opus 5.6'],
   },
   {
+    slug: 'stamp',
+    title: '部長のスタンプ',
+    summary: '何を言っても1ミリも動かないカメのスタンプ18個。「急いでます」「すぐやります」。コピーか保存をして、友だちとのトークでただで使えます。',
+    publishedAt: '2026-12-25T19:05:00+09:00',
+    draft: false,
+    aiTools: ['Claude Opus 5.6'],
+  },
+  {
     slug: 'atete',
     title: 'わたしが何て答えたか、当てて',
     summary: '最後のからあげが1個、どうする？ 答えをおわんでかくして、リンクを1人に送ります。相手が当てると、2人の答えと、2人でいると起きることが出ます。1分です。',
@@ -228,7 +236,7 @@ export interface ToolGroup {
 const GROUPS: readonly { title: string; slugs: readonly string[]; newYear?: boolean }[] = [
   { title: '年末年始に', slugs: ['aruku-nenga', 'gyouretsu', 'shinseki', 'calendar', 'otoshidama', 'pochibukuro', 'kakizome', 'hatsuhinode', 'nenga', 'futon', 'shugo-shashin'], newYear: true },
   { title: '切る・包む・運ぶ前に', slugs: ['cake', 'tsutsumi', 'kagu', 'katagami'] },
-  { title: 'だれかとのことに', slugs: ['atete', 'warikan', 'kuji', 'tegami', 'tsumetaku-mienai'] },
+  { title: 'だれかとのことに', slugs: ['stamp', 'atete', 'warikan', 'kuji', 'tegami', 'tsumetaku-mienai'] },
   { title: '出かける前と、時間のことに', slugs: ['kagi', 'gyakusan', 'koe-no-jikan', 'kiriban'] },
 ];
 
@@ -261,6 +269,7 @@ const FOR_WHOM: Readonly<Record<string, string>> = {
   hatsuhinode: '初日の出を見る人に',
   otoshidama: 'お年玉を用意する人に',
   tsutsumi: 'プレゼントを包む人に',
+  stamp: '返事がいつもおそい人に',
   atete: '家族や友だちに、1分で送れるものをさがす人に',
   warikan: 'お会計をまとめる人に',
   kuji: '当番を決める人に',
