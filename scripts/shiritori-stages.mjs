@@ -16,14 +16,14 @@ const SIZES = [
 const RULES = {
   awake: [{ tails: 6, words: 11, awake: 5, luck: [0.08, 0.18] }],
   friend: [{ tails: 4, friend: 3, words: 12, luck: [0.008, 0.05] }],
-  smart: [{ tails: 5, smart: true, words: 12, luck: [0.008, 0.05] }],
+  smart: [{ tails: 5, smart: true, words: 13, luck: [0.004, 0.12] }],
   within: [{ tails: 6, within: 4, words: 13, luck: [0.01, 0.05] }],
 };
 const rule = RULES[process.argv[3]];
 for (const size of rule ?? SIZES) {
   console.log(`\n== ${JSON.stringify(size)}`);
   const found = [];
-  for (let tries = 0; tries < 60000 && found.length < 400; tries++) {
+  for (let tries = 0; tries < (size.smart ? 250000 : 60000) && found.length < 400; tries++) {
     const cards = take(TAILS, size.tails + (size.late ?? 0) + (size.friend ?? 0));
     if (new Set(cards.map((c) => tailOf(c.s))).size < cards.length) continue;
     const open = take(OPEN, 1)[0];
@@ -41,7 +41,11 @@ for (const size of rule ?? SIZES) {
     if (size.friend && path.length < 6) continue;
     // the rule has to matter: without it the same words would play otherwise
     if (size.within && (path.length !== size.within || luck({ ...stage, within: 0 }) < 0.12)) continue;
-    if (size.smart) { let st = begin(stage); if (path.length < 5 || path.every((w) => { st = say({ ...stage, smart: false }, st, w); return !st.done || st.done === 'win'; })) continue; }
+    if (size.smart) {
+      // keeping to one kind of word must not be enough (a tester never once felt cornered)
+      if (['t', 'a', 'm'].some((k) => solve({ ...stage, words: stage.words.filter((x) => WORDS.find((y) => y.s === x).k === k) }))) continue;
+    }
+    if (size.smart) { let st = begin(stage); if (path.length < 4 || path.every((w) => { st = say({ ...stage, smart: false }, st, w); return !st.done || st.done === 'win'; })) continue; }
     // every word can be said on some road, and the first choices are real ones
     const seen = new Set();
     let first = 0;

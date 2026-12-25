@@ -413,8 +413,8 @@
       /* ---- 紙: はじめの画面の便せんのつづき。罫線は横だけ、しるしは蛍光ペン ---- */
       @font-face { font-family: 'Tegami'; src: url('tegami.woff2') format('woff2'); font-display: swap; }
       html, body, #stage { background: #f1f0eb; }
-      #stage, #stage .sans, .cell { font-family: 'Tegami', 'Hiragino Mincho ProN', 'Yu Mincho', serif; font-weight: 600; }
-      .head .no { color: #b3261b; letter-spacing: 0.04em; font-weight: 600; }
+      .cell, .head .who, .width b, #end h1 { font-family: 'Tegami', 'Hiragino Mincho ProN', 'Yu Mincho', serif; font-weight: 500; }
+      .head .no { color: #b3261b; letter-spacing: 0.04em; }
       .head .who { font-size: 27px; font-weight: 600; }
       .head .ask, .slim .head .ask { display: inline-block; margin-top: 6px; padding: 1px 8px 2px; margin-left: -8px; font-size: 18px; color: #0f1014; background: #ffe500; }
       .slim .head .who { font-size: 25px; margin-top: 8px; }
@@ -424,10 +424,7 @@
       .cell.found { background: #ffe500; }
       .cell.found::before { display: none; }
       .sound, .step, .hintbtn, .plain { background: transparent; border: 2px solid #0f1014; border-radius: 0; }
-      .msg .next, .big { border-radius: 0; font-weight: 600; }
-      .width b, .step, .hintbtn, .sound, .plain { font-weight: 600; }
-      .msg { font-size: 19px; }
-      .msg em, .list span:last-child { font-weight: 600; }
+      .msg .next, .big { border-radius: 0; }
       .step:disabled, .hintbtn:disabled { opacity: 0.28; cursor: default; }
       #end h1 { font-weight: 600; }
       .list div { border-bottom-color: #c9c6bb; }

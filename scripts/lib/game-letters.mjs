@@ -37,7 +37,7 @@ const AFTER = {
  */
 export const GAME_LETTERS = [
   { slug: 'kitta-hito', file: 'cream', font: 'mochiy-pop-one', weight: 400, from: ['index.html', 'game.js', 'logic.js', 'cakes.js'] },
-  { slug: 'tateyomi', file: 'tegami', font: 'shippori-mincho-b1', weight: 600, from: ['index.html'] },
+  { slug: 'tateyomi', file: 'tegami', font: 'shippori-mincho-b1', weight: 500, more: letterTexts() },
   { slug: 'sekigae', file: 'chalk', font: 'yusei-magic', weight: 400, from: ['index.html', 'game.js', 'sheets.js', 'logic.js', 'kit.js', 'slate.js'] },
   { slug: 'otsuri', file: 'coin', font: 'dela-gothic-one', weight: 400, from: ['index.html', 'main.js', 'play.js', 'first.js', 'photo.js'] },
   { slug: 'hinata-neko', file: 'maru', font: 'zen-maru-gothic', weight: 900, from: ['index.html', 'game.js', 'photo.js'] },
@@ -133,6 +133,11 @@ function title(/** @type {string} */ slug, /** @type {string} */ font, /** @type
   return { slug, file: 'title', font, weight, more: [...new Set(`0123456789はじめるつづきからもう一度${words}${LATER[slug] ?? ''}${AFTER[slug] ? AFTER[slug] + (later.match(/[\u3001-\u30ff\u4e00-\u9fff々！？]/g) ?? []).join('') : ''}`)].sort().join('') };
 }
 /** Only the Japanese letters, marks and figures that these files really say (comments left out). */
+/** たてに読むと: 手紙の本文・だれから、だけを明朝で組む */
+function letterTexts() {
+  const html = readFileSync(join(import.meta.dirname, '../../public/play/tateyomi/index.html'), 'utf8');
+  return [...html.matchAll(/^\s*(?:who|text): '(.*)',$/gm)].map((m) => m[1]).join('') + '8通の本音0123456789';
+}
 function said(/** @type {string} */ slug, /** @type {string[]} */ files) {
   const text = files.map((f) => readFileSync(join('public/play', slug, f), 'utf8').replace(/\/\*[\s\S]*?\*\/|(^|[^:'"])\/\/.*/g, '$1')).join('');
   return [...new Set(`0123456789/ ${(text.match(/[\u3000-\u30ff\u4e00-\u9fff々！？…]/g) ?? []).join('')}`)].sort().join('');

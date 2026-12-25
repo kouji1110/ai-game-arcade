@@ -3620,5 +3620,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 378,
+    "due": 408,
+    "text": "第408回までに、「たてに読むと」の手紙が、いまの8通から12通以上にふえている",
+    "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

@@ -85,6 +85,7 @@ function draw(slap = false) {
   $('typing').hidden = mode.kind !== 'free';
   $('signs').classList.toggle('hers', !!stage.back);
   $('papers').classList.toggle('hers', !!stage.back);
+  $('papers').classList.remove('two', 'many');
   if (stage.back) drawBack(now, slap);
   else if (mode.kind === 'free') drawFree(now, slap);
   else drawStage(now, slap);
@@ -102,6 +103,7 @@ function drawStage(now, slap) {
   const turnOf = friendsTurn(now);
   const row = (name, list, on) => `<div class="hand${on ? ' on' : ''}"><b>${name}</b>${list.map(strip).join('') || '<i>もう紙がない</i>'}</div>`;
   $('papers').classList.toggle('two', !!now.friend);
+  $('papers').classList.toggle('many', !now.friend && now.papers.length + soon.length > 5);
   $('papers').innerHTML = now.friend ? row('うちの子', now.papers, !turnOf) + row('ともだち', now.friend, turnOf) : soon.map((l) => `<div class="paper soon"><b>？</b><small>あと${l.after - now.turn}回</small></div>`).reverse().join('')
     + now.papers.map(strip).join('')
     + (now.papers.length || soon.length ? '' : '<p class="count">もう紙がない</p>');
@@ -121,8 +123,8 @@ function drawStage(now, slap) {
 function ruleLine(now) {
   if (stage.awake) return `ねたら負け。家まであと<b>${stage.awake - now.turn}回</b>、続けさせる<br>`;
   if (stage.within) return `早くねかせたい。<b>あと${stage.within - now.turn}回</b>で終わらせる<br>`;
-  if (stage.friend) return `つぎに足すのは、<b>${friendsTurn(now) ? 'ともだち' : 'うちの子'}</b><br>`;
-  if (stage.smart) return '左からではなく、<b>あなたが困る紙</b>をえらぶ<br>';
+  if (stage.friend) return `つぎに足すのは、<b>${friendsTurn(now) ? 'ともだち' : 'うちの子'}</b>。紙がつかなければ勝ち<br>`;
+  if (stage.smart) return '左からではなく、<b>続く言葉が少ない紙</b><br>';
   return '';
 }
 function sayLine(will, letter, now) {
