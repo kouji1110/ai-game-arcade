@@ -1043,8 +1043,11 @@
         fall(key);
         backs++;
         closeModal();
-        go(home());
-        toast(msg + (svc === 'yume' ? '　（はじめの画面に戻されました）' : '　（マイページに戻されました）'), true);
+        // 眠りのほうは、1つ前へ。最初からでは、同じ5つの確認をまた全部やることになる
+        const back = svc === 'yume' && idx > 0;
+        if (back) idx--;
+        go(back ? deck[idx] : home());
+        toast(msg + (back ? '　（1つ前に戻されました）' : svc === 'yume' ? '　（はじめの画面に戻されました）' : '　（マイページに戻されました）'), true);
       }
 
       function tick() {

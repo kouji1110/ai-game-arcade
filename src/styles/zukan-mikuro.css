@@ -330,6 +330,109 @@ body:is(.zmi-grey, :has(> * .zmi.zmi-grey)) .site-header {
   color: #fff;
 }
 
+/* ---- The walk along the hair: the things stand on it, and their words stay above them while they are here ---- */
+.is-stage .zmi-item > a > .zmi-pic {
+  display: none;
+}
+
+.is-stage .zmi-items {
+  position: relative;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.is-stage .zmi-item,
+.is-stage .zmi-mark {
+  max-width: none;
+  padding: 0;
+  height: var(--way, 132vh);
+}
+
+.is-stage .zmi-item > a,
+.is-stage .zmi-mark > * {
+  position: sticky;
+  top: 130px;
+  display: block;
+  width: auto;
+  margin: 0 !important;
+  opacity: 0;
+}
+
+.is-stage .zmi-item > a {
+  pointer-events: auto;
+}
+
+.is-stage .zmi-item > a.is-off {
+  pointer-events: none;
+}
+
+.is-stage .zmi-item > a:focus-visible {
+  opacity: 1 !important;
+}
+
+.is-stage .zmi-mark > * {
+  top: max(330px, 40svh);
+  max-width: 34em;
+}
+
+.is-stage.is-side .zmi-item > a {
+  top: max(130px, 30svh);
+  width: min(400px, 36vw);
+}
+
+@media (max-width: 760px) {
+  .is-stage .zmi-mark > * {
+    padding-right: 58px;
+  }
+}
+
+/* A phone lying on its side: the waves of light pass under the words */
+@media (max-height: 519px) {
+  .is-stage .zmi-mark > * {
+    top: 118px;
+  }
+
+  .is-stage .zmi-mark h2,
+  .is-stage .zmi-mark b {
+    margin: 0;
+    font-size: var(--fs-xl);
+  }
+}
+
+.is-stage .zmi-pitch {
+  margin-top: 4px;
+}
+
+.zmi-thing {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 480px;
+  height: 480px;
+  transform-origin: 0 0;
+  pointer-events: auto;
+  will-change: transform;
+}
+
+.zmi-thing[hidden] {
+  display: none;
+}
+
+.zmi-thing img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.zmi-thing:has(.zmi-lid:not([hidden])) img {
+  visibility: hidden;
+}
+
+.zmi-hold canvas {
+  position: absolute;
+  inset: 0;
+}
+
 /* ---- One thing ---- */
 .zmi.zmi-day .zk-care,
 .zmi.zmi-grey .zk-care {

@@ -62,7 +62,7 @@ export const MICRO: readonly Micro[] = [
     more: [{ name: 'ロンドン大学「Radiolaria」', url: 'https://www.ucl.ac.uk/GeolSci/micropal/radiolaria.html' }],
   },
   {
-    slug: 'ikada', shiver: 'open', name: 'イカダケイソウ', yomi: 'すべるガラスの棒', pitch: 'たがいにすべって、のびちぢみする。海の南京玉すだれ。', m: 80e-6, of: '棒1本の長さ', span: 171e-6,
+    slug: 'ikada', shiver: 'open', name: 'イカダケイソウ', yomi: 'すべるガラスの棒', pitch: 'たがいにすべって、伸びちぢみする。海の南京玉すだれ。', m: 80e-6, of: '棒1本の長さ', span: 171e-6,
     body: ['珪藻という、ガラスの箱に入った藻です。棒の1本が、1つの細胞。となりとくっついたまま、するすると、すべります。みんなでのびて、みんなでちぢんで、はなればなれにはなりません。', '日本の生物物理学会も、動画の説明で「南京玉すだれ」にたとえています。どうやって動いているのか、何のためなのかは、まだ分かっていません。'],
     facts: [['棒1本の長さ', '0.07〜0.2 mm'], ['1組', '2〜30本'], ['箱の材料', 'ガラス（二酸化ケイ素）'], ['金色の所', '日の光で養分を作る所']], care: 'のばすと、置き場所にこまります。', hair: 'あなたの背と、ちょうど同じです。',
     drawn: '棒の形、中の金色、すべりかたを似せました。動きは見やすい速さに変えています。', source: { name: '日本生物物理学会の動画', url: 'https://biophys.jp/video/detail_en.php?id=472' }, more: [{ name: 'Wikipedia「Bacillaria」', url: 'https://en.wikipedia.org/wiki/Bacillaria' }],
@@ -115,7 +115,7 @@ export const MICRO: readonly Micro[] = [
     drawn: '頭の多面体、しっぽ、6本の足の大きさの比を合わせました。足もとの菌の表面と、ちぢむ速さは想像です。', source: { name: 'アメリカ国立衛生研究所のブログ', url: 'https://directorsblog.nih.gov/tag/t4-bacteriophage/' }, more: [{ name: 'しっぽのちぢみの研究（パデュー大学）', url: 'https://docs.lib.purdue.edu/dissertations/AAI3378681' }, { name: 'BioNumbers（地球にいる数）', url: 'https://bionumbers.hms.harvard.edu/bionumber.aspx?id=112569' }],
   },
   {
-    slug: 'kaze', name: 'ライノウイルス', yomi: 'かぜの正体', pitch: '塩ひとつぶの1辺に、1万3千個ならぶ。', m: 0.03e-6, of: '直径', span: 0.038e-6,
+    slug: 'kaze', name: 'ライノウイルス', yomi: 'かぜの正体', pitch: '塩ひとつぶの1辺に、13,000個ならぶ。', m: 0.03e-6, of: '直径', span: 0.038e-6,
     body: ['かぜを起こす、いちばん多い原因です。直径はおよそ30nm。ミリになおすと、0.00003mm。ウイルスの中でも小さいほうです。', '4種類の部品が、60個ずつ。それがまりのように組み合わさって、同じもようが、どこから見てもくり返します。中には糸が1本。それだけです。', '少しずつちがう型が、165より多く見つかっています。1つの型にかかっても、つぎはちがう型が来ます。効くワクチンはまだありません。'],
     facts: [['直径', '30 nm（0.00003 mm）ほど'], ['部品', '4種類 × 60個'], ['見つかっている型', '165以上']], care: 'まわりの方へおゆずりにならないでください。', hair: '富士山（3,776m）より高いです。',
     drawn: '12か所の小さな山と、そのまわりの溝、くり返しのもようを合わせました。細かい粒は似せたものです。', source: { name: 'アメリカ疾病対策センター「About Rhinoviruses」', url: 'https://www.cdc.gov/Rhinoviruses' }, more: [{ name: '形をはじめて調べた論文（Nature、1985年）', url: 'https://www.nature.com/articles/317145a0' }],

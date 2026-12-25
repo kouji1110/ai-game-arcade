@@ -622,6 +622,12 @@ function hint() {
   const c = hintFor(cur.puzzle, cur.order.slice(0, cur.set));
   if (!c) return say('いまの順でだいじょうぶです。「この順で決まり」を押してください');
   if (game.left === 1) return say('ヒントは1回ぶん使います。\nあと1回なので、もう使えません');
+  // 回数がへることは、へる前に言う
+  if (game.mode === 'endless' && !game.keep && !cur.warned) {
+    cur.warned = true;
+    return say('ヒントは、まちがえていい回数を1回ぶん使います。\nもう1回おすと、出します');
+  }
+  cur.warned = false;
   cur.hints++;
   spend();
   point(c, '');
@@ -737,7 +743,7 @@ function showSolved(r) {
   const more = g.mode === 'daily' ? '次の問題へ' : g.keep ? '次の問題へ' : 'レベル' + (g.level + 1) + 'へ';
   show(
     `<h2 id="sheetTitle">通った順</h2>${logList()}<p class="strong">${scoreLine(r)}</p>` +
-      `<div class="btns"><button class="primary" data-act="next">${more}</button>${g.mode === 'daily' ? '' : '<button data-act="title">やめる</button>'}</div>`,
+      `<div class="btns">${g.mode === 'daily' ? '' : '<button data-act="title">やめる</button>'}<button class="primary" data-act="next">${more}</button></div>`,
     { next, title: goTitle },
   );
   logArt();

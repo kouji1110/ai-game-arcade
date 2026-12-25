@@ -257,8 +257,9 @@
         s.pot[cell] = null;
         return true;
       }
+      const wantsIt = (c, k) => !!c && (c.regular ? needsOf(c).length > 0 && !c.plated.some((p) => p.k === k) : needsOf(c).includes(k));
       function pickSeat(s, k, pref) {
-        const wants = (c) => c && (c.regular ? needsOf(c).length > 0 && !c.plated.some((p) => p.k === k) : needsOf(c).includes(k));
+        const wants = (c) => wantsIt(c, k);
         if (pref != null && wants(s.seats[pref])) return pref;
         let best = -1;
         s.seats.forEach((c, i) => {
@@ -515,6 +516,7 @@
       let rack = []; // 札かけの5か所。何番めの札（S.hand）がかかっているか、-1 なら空き。使ってもほかの札は動かない
       let selCard = -1;
       let selSeat = -1;
+      let asking = null; // だれに出すかを聞いている具 { cell, seats }
       let cursor = 4;
       let kbd = false;
       let modeT = 0;
@@ -557,6 +559,7 @@
         talking = false;
         selCard = -1;
         selSeat = -1;
+        asking = null;
         cursor = 4;
         fx = [];
         flights = [];
@@ -641,7 +644,17 @@
         }
         const piece = { k: p.k, sim: p.sim };
         quiet = 0;
-        const res = serve(S, cell, selSeat);
+        // ほしい人が2人以上いたら、だれに出すかを聞く。同じ具をもう1回おせば、いちばん待っている人へ
+        const want = S.seats.flatMap((c, i) => (wantsIt(c, p.k) ? [i] : []));
+        if (want.length > 1 && !want.includes(selSeat) && asking?.cell !== cell) {
+          asking = { cell, seats: want };
+          sfx.pick();
+          floatText('だれに？', cellX(cell), cellY(cell) - 10, C.snow, 26, 1.4);
+          return;
+        }
+        const to1 = asking?.to ?? selSeat;
+        asking = null;
+        const res = serve(S, cell, to1);
         if (!res) {
           sfx.no();
           floatText('頼まれていない', cellX(cell), cellY(cell) - 10, C.snow, 26, 0.9);
@@ -681,6 +694,7 @@
         }
       }
       function doEndTurn() {
+        asking = null;
         if (mode !== 'play' || talking) return;
         sfx.turn();
         const ev = endTurn(S);
@@ -754,6 +768,11 @@
         sfx.pick();
       }
       function toggleSeat(i) {
+        if (asking?.seats.includes(i)) {
+          asking.to = i;
+          return doServe(asking.cell);
+        }
+        asking = null;
         selSeat = selSeat === i ? -1 : i;
         sfx.pick();
       }
@@ -861,6 +880,7 @@
         if (inRect(p, BTN_DISC)) return doDiscard();
         if (inRect(p, BTN_MUTE)) return toggleMute();
         const c = cellAt(p);
+        if (asking && c !== asking.cell && p.y >= COUNTER_Y + 50) asking = null;
         if (c >= 0) {
           cursor = c;
           if (!S.pot[c]) {
@@ -948,6 +968,7 @@
           case 'Escape':
             selCard = -1;
             selSeat = -1;
+            asking = null;
             break;
           default:
         }
@@ -1061,7 +1082,10 @@
             K.ing(ctx, it.k, pos.x, pos.y, SC.plateR, it.peak ? 0.45 : 0.3);
           });
         }
-        if (selSeat >= 0) K.ring(ctx, seatX(selSeat) - 97, SC.slip - 6, 194, COUNTER_Y + SC.counterH - SC.slip + 4, 10, C.sky, 5);
+        const chosen = asking ? asking.seats : selSeat >= 0 ? [selSeat] : [];
+        const beat = asking && !K.calm ? 6 + Math.sin(tm * 6) * 2.5 : 5;
+        for (const i of chosen) K.ring(ctx, seatX(i) - 97, SC.slip - 6, 194, COUNTER_Y + SC.counterH - SC.slip + 4, 10, C.sky, beat);
+        if (asking) K.ring(ctx, cellX(asking.cell) - CELL / 2 + 1, cellY(asking.cell) - CELL / 2 + 1, CELL - 2, CELL - 2, 9, C.sky, 5);
       }
 
       // ---- 鍋。煮え方は、つゆの紙の色で分かる（こい色: まだ。明るい: 出せる。赤い丸: いちばん） ----
@@ -1169,7 +1193,7 @@
 
       // ---- はじめての夜の1行と、指（first-night.js） ----
       function drawLead(tm) {
-        const g = mode === 'play' && !talking ? first.now(S, selCard, kbd, cursor) : null;
+        const g = mode === 'play' && !talking && !asking ? first.now(S, selCard, kbd, cursor) : null;
         const dpr = window.devicePixelRatio || 1;
         const css = (n) => (n * scale) / dpr;
         if (!g) return first.show(null);

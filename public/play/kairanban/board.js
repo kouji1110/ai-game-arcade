@@ -72,6 +72,7 @@
     if (type === 'slope') return open + '<g class="sign" transform="scale(1.7)">' + SIGN + '</g></svg>';
     if (type === 'chatty') return open + '<g class="badge chatty" transform="scale(1.35)">' + BADGE.chatty + '</g></svg>';
     if (type === 'early') return open + '<g class="badge early" transform="translate(4,2) scale(1.45)">' + BADGE.early + '</g></svg>';
+    if (type === 'tree') return open + '<g class="tree" transform="translate(0,-6) scale(1.2)"><circle r="21"/><path d="M0 4V30M0 14L9 5"/></g></svg>';
     if (type === 'absent') return house('away');
     if (type === 'board') return open + '<g class="headdot" transform="rotate(-8) scale(1.12)">' + BOARD + '</g></svg>';
     return house(type === 'on' ? 'on' : '');

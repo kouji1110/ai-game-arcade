@@ -553,19 +553,33 @@ bed.addEventListener('pointerleave', (e) => {
 });
 bed.addEventListener('contextmenu', (e) => e.preventDefault());
 
+// 1回きりなので、1回めは引いたあとの形を見せるだけ。もう1回おすと引く
+let rollShown = false;
 function roll() {
-  if (mine() && Array.isArray(tryMove(g, ROLL))) apply(ROLL, night);
+  const p = mine() && tryMove(g, ROLL);
+  if (!Array.isArray(p)) return;
+  if (rollShown && aim?.row === ROLL) {
+    aim = null;
+    return apply(ROLL, night);
+  }
+  rollShown = true;
+  aim = { row: ROLL, ok: true, ghost: p };
+  say(`ぜんぶ引くと、${ifNow(p)}。もう1回おすと引く。`);
+  tone(520, 0, 0.06, 0.06);
 }
 $('roll').addEventListener('click', roll);
 // 押しているあいだは、引いたあとの形を見せる
 $('roll').addEventListener('pointerdown', () => {
   const p = mine() && tryMove(g, ROLL);
   if (!Array.isArray(p)) return;
+  if (aim?.row !== ROLL) rollShown = false;
   aim = { row: ROLL, ok: true, ghost: p };
-  say(`ぜんぶ引くと、${ifNow(p)}。`);
+  say(`ぜんぶ引くと、${ifNow(p)}。もう1回おすと引く。`);
 });
 for (const e of ['pointerleave', 'pointercancel'])
-  $('roll').addEventListener(e, () => {
+  $('roll').addEventListener(e, (v) => {
+    // 指ははなすと外へ出たことになる。見せたままにして、もう1回を待つ
+    if (v.type === 'pointerleave' && v.pointerType !== 'mouse') return;
     if (aim?.row !== ROLL) return;
     aim = null;
     if (mine()) ask();

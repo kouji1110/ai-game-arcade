@@ -30,9 +30,11 @@
   }
 
   let best = int(load('best', 0), 0, 0); // 回りきった、いちばん上のレベル
-  let level = Math.min(int(load('level', 1), 1, 1), best + 1); // つぎに遊ぶレベル
   let dailyLog = load('daily', {}); // { 'YYYY-MM-DD': { ms, hints, t: [ms, ms, ms] } }
   if (!dailyLog || typeof dailyLog !== 'object' || Array.isArray(dailyLog)) dailyLog = {};
+  // 遊んでいいレベル。今日の3町内を回った人に、3×3の何もない町は退屈なので、4から始められる
+  const reach = () => Math.max(best + 1, Object.keys(dailyLog).length ? 4 : 1);
+  let level = Math.min(int(load('level', 1), 1, 1), reach()); // つぎに遊ぶレベル
   let pace = load('pace', 'up') === 'keep' ? 'keep' : 'up'; // up = レベルを上げていく / keep = このまま
   let levelChosen = false; // 上げていくとき、自分で選ぶまでは、いちばん上のレベルから始める
   let keepN = 0; // このままのとき、同じレベルの何問目か（0から）
@@ -127,6 +129,7 @@
 
   // ---- 決まりの説明 ----
   const RULES = {
+    tree: { name: '木', chip: '家はない', text: '木の所は空き地。家がないので通れません。' },
     wall: { name: 'へい', chip: '通れない', text: 'へいのある所は通れません。' },
     chatty: { name: '長話の家', chip: 'さいごに', text: '話が長くて帰れなくなります。いちばんさいごに届けます。' },
     slope: { name: '坂', chip: '矢印だけ', text: '矢印の向きにしか通れません。' },
@@ -317,8 +320,8 @@
   function renderLegend() {
     const el = $('legend');
     el.innerHTML = '';
-    for (const type of ORDER) {
-      if (puzzle.tiny || !puzzle.rules.includes(type)) continue;
+    for (const type of ['tree', ...ORDER]) {
+      if (puzzle.tiny || !(type === 'tree' ? puzzle.open.some((o) => !o) : puzzle.rules.includes(type))) continue;
       const li = document.createElement('li');
       const b = document.createElement('button');
       b.type = 'button';
@@ -619,7 +622,8 @@
     setBar();
   }
   function finishDaily(drawing) {
-    const total = run.times.reduce((a, b) => a + b, 0);
+    // 紙に書いてある3つの秒を足した数と、合うように
+    const total = run.times.reduce((a, b) => a + Math.floor(b / 1000) * 1000, 0);
     const prev = dailyLog[run.ymd];
     if (!prev) {
       // 記録は、その日の最初の1回
@@ -722,7 +726,7 @@
     const act = b.dataset.act;
     closeSheet();
     if (act === 'title') showTitle();
-    else if (act === 'endless') startEndless(level);
+    else if (act === 'endless') startEndless(pace === 'up' && !levelChosen ? reach() : level);
   });
 
   // ---- タイトル ----
@@ -759,8 +763,8 @@
       week.setAttribute('aria-label', 'この7日のうち、' + [0, 1, 2, 3, 4, 5, 6].filter((i) => days.includes(shiftYmd(today, -i))).length + '日遊びました');
     }
     week.hidden = !days.length;
-    level = Math.max(1, Math.min(level, best + 1));
-    if (pace === 'up' && !levelChosen) level = best + 1;
+    level = Math.max(1, Math.min(level, reach()));
+    if (pace === 'up' && !levelChosen) level = reach();
     renderLevel();
     renderSound();
     warm(() => {
@@ -773,10 +777,10 @@
     else $('endlessSub').textContent = best > 0 ? 'さいこう Lv.' + best : 'だんだんむずかしく';
     for (const b of $('paceSeg').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.pace === pace));
     $('stepLabel').textContent = pace === 'keep' ? '遊ぶ町' : 'はじめる町';
-    $('stepper').hidden = best < 1;
+    $('stepper').hidden = reach() < 2;
     $('lvNow').textContent = 'Lv.' + level;
     $('lvDown').disabled = level <= 1;
-    $('lvUp').disabled = level >= best + 1;
+    $('lvUp').disabled = level >= reach();
   }
   function goBack() {
     if (screen !== 'play') return;
@@ -797,7 +801,7 @@
     renderLevel();
   });
   $('lvUp').addEventListener('click', () => {
-    if (level < best + 1) level++;
+    if (level < reach()) level++;
     levelChosen = true;
     renderLevel();
   });
@@ -816,7 +820,7 @@
     if (!b) return;
     pace = b.dataset.pace === 'keep' ? 'keep' : 'up';
     save('pace', pace);
-    if (pace === 'up' && !levelChosen) level = best + 1;
+    if (pace === 'up' && !levelChosen) level = reach();
     renderLevel();
   });
 
@@ -849,7 +853,10 @@
       const cell = board.cellAt(ev.clientX, ev.clientY, 13);
       if (cell < 0 || cell === drag.last) continue;
       drag.last = cell;
-      if (!puzzle.open[cell]) continue;
+      if (!puzzle.open[cell]) {
+        flash(WHY.hole, 'warn');
+        continue;
+      }
       goToward(cell, true);
     }
   });

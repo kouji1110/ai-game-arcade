@@ -1,4 +1,5 @@
 ---
+import sharp from 'sharp';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ZukanVols from '../../../components/ZukanVols.astro';
 import { HAIR, MICRO, isBeyond, lengthText, microCode, microPath } from '../../../lib/zukan/mikuro';
@@ -6,8 +7,20 @@ import { spacePath } from '../../../lib/zukan/items';
 import { pic } from '../../../lib/pic';
 
 const base = import.meta.env.BASE_URL;
-/** The way between two things: more to shrink means a longer way. */
-const gap = (i: number) => (i ? Math.round(24 + Math.log2(MICRO[i - 1]!.span / MICRO[i]!.span) * 14) : 62);
+/** The way between two things: more to shrink means a longer way. `--gap` for the plain list, `--way` for the walk on the hair. */
+const more = (i: number) => (i ? Math.log2(MICRO[i - 1]!.span / MICRO[i]!.span) : 0);
+const gap = (i: number) => (i ? Math.round(24 + more(i) * 14) : 62);
+const way = (i: number) => Math.round(104 + Math.min(4, more(i)) * 7);
+/** Where a thing is in its picture (left, top, right, bottom, 0 to 1), so that it can stand on the hair with its feet. */
+async function boxOf(slug: string) {
+  const { data, info } = await sharp(`public/zukan/mikuro/${slug}.webp`).ensureAlpha().extractChannel(3).raw().toBuffer({ resolveWithObject: true });
+  let [l, t, r, b] = [info.width, info.height, 0, 0];
+  for (let y = 0; y < info.height; y++)
+    for (let x = 0; x < info.width; x++)
+      if (data[y * info.width + x]! > 40) [l, t, r, b] = [Math.min(l, x), Math.min(t, y), Math.max(r, x), Math.max(b, y)];
+  return [l / info.width, t / info.height, r / info.width, b / info.height].map((v) => v.toFixed(3)).join(' ');
+}
+const boxes = await Promise.all(MICRO.map((s) => boxOf(s.slug)));
 ---
 
 <BaseLayout title="マニアック図鑑 ミクロ" description="ページを下へ送ると、自分が小さくなっていくカタログ。髪の毛が丸太になり、壁になり、地面になる。塩ひとつぶから、かぜのウイルスまで13点。">
@@ -15,7 +28,7 @@ const gap = (i: number) => (i ? Math.round(24 + Math.log2(MICRO[i - 1]!.span / M
     <header class="zk-head">
       <ZukanVols at="mikuro" />
       <h1><span class="nw">下へ送ると、</span><span class="nw">小さくなります。</span></h1>
-      <p>下に立っているのが、あなたです。足もとの細い線が髪の毛1本。どちらもほぼ実物大です。どこまで小さくなっても髪の毛は、正しい大きさで足もとに見えています。</p>
+      <p>下に立っているのが、あなたです。足もとの細い線が、髪の毛1本。その上の点が、塩ひとつぶ。どれもほぼ実物大です。</p>
       <p><b>ダニなどの小さい生きものが大きく出ます。苦手な人は気をつけてください。</b></p>
       <p class="zmi-lids"><button type="button" class="btn btn-quiet" data-lids aria-pressed="false">虫や菌にふたをする</button></p>
     </header>
@@ -38,16 +51,18 @@ const gap = (i: number) => (i ? Math.round(24 + Math.log2(MICRO[i - 1]!.span / M
                   <p><b>赤がなくなりました。</b>波より小さいものは、波では見分けられません。つぎは、みどりです。</p>
                 </li>
                 <li class="zmi-mark zmi-last-light" style="--gap:62vh" data-tall="0.00000031">
-                  <h2>ここから先は、<br />光では見えません。</h2>
-                  <p>だから、色もありません。ふつうの光の顕微鏡で見分けられるのは、1万分の2ミリくらいまで。この先は光のかわりに電子などを使って、はじめて分かった形です。</p>
+                  <div>
+                    <h2>ここから先は、<br />光では見えません。</h2>
+                    <p>だから、色もありません。ふつうの光の顕微鏡で見分けられるのは、1万分の2ミリくらいまで。この先は光のかわりに電子などを使って、はじめて分かった形です。</p>
+                  </div>
                 </li>
               </>
             )}
-            <li class="zmi-item" style={`--gap:${gap(i)}vh`}>
+            <li class="zmi-item" style={`--gap:${gap(i)}vh;--way:${way(i)}vh`}>
               <a href={microPath(base, s.slug)} data-new-id={`z:${s.slug}`}>
                 <span class="zmi-pic" data-span={s.span}>
                   <img {...pic(`/zukan/mikuro/${s.slug}.webp`, 374, 540, 760)} alt="" width="960" height="960" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
-                  {s.shiver && <span class="zmi-lid" data-lid={s.shiver} hidden={s.shiver === 'open'}><b>ふたをしています</b><span>{s.shiver === 'shut' ? 'ぞわっとする人が多いので。' : '虫や菌のなかまです。'}</span><i>押すと、取れます</i></span>}
+                  {s.shiver && <span class="zmi-lid" data-lid={s.shiver} data-of={s.slug} hidden={s.shiver === 'open'}><b>ふたをしています</b><span>{s.shiver === 'shut' ? 'ぞわっとする人が多いので。' : '虫や菌のなかまです。'}</span><i>押すと、取れます</i></span>}
                 </span>
                 <span class="zmi-text">
                   <span class="zk-code num">{microCode(s)}　{s.of} {lengthText(s.m)}</span>
@@ -66,7 +81,14 @@ const gap = (i: number) => (i ? Math.round(24 + Math.log2(MICRO[i - 1]!.span / M
       <p>足もとに草のように生えているのは髪の毛をおおう、あぶらの分子。1本の高さは、100万分の1〜2ミリです。</p>
       <p class="zmi-go"><button type="button" class="btn btn-hi" data-grow>大きく、もどる</button><a class="btn btn-quiet" href={spacePath(base)}>宇宙へ行く</a></p>
     </div>
-    <div class="zmi-hold" aria-hidden="true"><canvas data-stage></canvas><p class="zmi-hair" data-hair></p></div>
+    <div class="zmi-hold" aria-hidden="true"><canvas data-behind></canvas>{
+        MICRO.map((s, i) => (
+          <a class="zmi-thing" href={microPath(base, s.slug)} tabindex="-1" data-thing data-box={boxes[i]} hidden>
+            <img {...pic(`/zukan/mikuro/${s.slug}.webp`, 480, 700, 960)} alt="" width="960" height="960" loading="lazy" decoding="async" />
+            {s.shiver && <span class="zmi-lid" data-lid={s.shiver} data-of={s.slug} hidden={s.shiver === 'open'}><b>ふたをしています</b><span>{s.shiver === 'shut' ? 'ぞわっとする人が多いので。' : '虫や菌のなかまです。'}</span><i>押すと、取れます</i></span>}
+          </a>
+        ))
+      }<canvas data-stage></canvas><p class="zmi-hair" data-hair></p></div>
   </div>
 </BaseLayout>
 

@@ -89,8 +89,8 @@ button:disabled { opacity: 0.4; cursor: default; }
 .rival em { font-style: normal; font-weight: 800; font-size: 13px; padding: 3px 10px; border-radius: 99px; background: var(--hi); color: var(--on-hi); flex: none; }
 
 #app.morning { color: #2b2320; }
-#app.morning #bar, #app.morning .btn { color: var(--text); }
-#app.morning .btn.main { color: var(--on-hi); }
+#app.morning #bar, #app.morning .btn:not(.main) { color: var(--text); }
+#app.morning .btn.main { color: var(--btn-ink); }
 #app.morning .who img { background: #d2ab6c; }
 #result { flex-direction: column; gap: 6px; padding: 4px 16px 16px; }
 .r-head span { display: inline-block; }

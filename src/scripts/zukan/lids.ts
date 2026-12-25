@@ -36,7 +36,8 @@ export function lids(root: HTMLElement, signal: AbortSignal): void {
     lid.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      lid.hidden = true;
+      // The same thing may be on the page twice: in the list, and standing on the hair
+      for (const other of all) if (other.dataset.of === lid.dataset.of) other.hidden = true;
     }, { signal });
   }
 }

@@ -3,11 +3,15 @@ import { DARK_FROM, HAIR, WAVES, farText, hairFor, length, lightLeft } from '../
 /**
  * 第3巻「ミクロ」: going down the page is getting smaller. One number, how tall you are now, is worked out from the scroll;
  * everything on the screen (the hair you stand on, the things beside you, the waves of light) is drawn at its true size against it.
+ * The things stand on the hair: each comes towards you from the left, a dot at first, stands before you, and is passed.
  */
 export function shrink(root: HTMLElement, signal: AbortSignal) {
   const canvas = root.querySelector<HTMLCanvasElement>('[data-stage]')!;
   const pen = canvas.getContext('2d');
-  if (!pen) return;
+  // What is farther off than the things that stand on the hair is painted on a sheet behind them
+  const back2 = root.querySelector<HTMLCanvasElement>('[data-behind]')!;
+  const behind = back2.getContext('2d');
+  if (!pen || !behind) return;
   const find = (name: string) => root.querySelector<HTMLElement>(`[data-${name}]`)!;
   const [pre, num, unit, hairText] = [find('pre'), find('num'), find('unit'), find('hair')];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -17,8 +21,14 @@ export function shrink(root: HTMLElement, signal: AbortSignal) {
   const yellow = getComputedStyle(root).getPropertyValue('--hi');
 
   const holder = canvas.parentElement!;
-  const pics = [...root.querySelectorAll<HTMLElement>('[data-span]')].map((el) => ({ el, img: el.querySelector('img')!, lid: el.querySelector<HTMLElement>('[data-lid]'), span: Number(el.dataset.span), y: 0, own: 1, near: false }));
-  const marks = [...root.querySelectorAll<HTMLElement>('[data-tall]')].map((el) => ({ el, tall: Number(el.dataset.tall), y: 0 }));
+  const pics = [...root.querySelectorAll<HTMLElement>('[data-span]')].map((el) => ({ el, span: Number(el.dataset.span), y: 0, own: 1 }));
+  /** The same things, standing on the hair. `x`, `foot`: where in its picture the middle and the lowest point are; `bw`, `bh`: how much of the picture it fills. */
+  const things = [...root.querySelectorAll<HTMLElement>('[data-thing]')].map((el, i) => {
+    const [l, t, r, b] = el.dataset.box!.split(' ').map(Number) as [number, number, number, number];
+    const text = pics[i]!.el.closest('a')!;
+    return { el, li: text.parentElement!, text, span: pics[i]!.span, x: (l + r) / 2, foot: b, bw: r - l, bh: b - t, size: 1, own: 1, y: 0, near: false };
+  });
+  const marks = [...root.querySelectorAll<HTMLElement>('[data-tall]')].map((el) => ({ el, text: el.firstElementChild as HTMLElement, tall: Number(el.dataset.tall), y: 0 }));
   /** Sizes on the screen, in CSS pixels. */
   let [w, h, person, ground, eye] = [0, 0, 0, 0, 0];
   let stops: { y: number; tall: number }[] = [];
@@ -33,10 +43,12 @@ export function shrink(root: HTMLElement, signal: AbortSignal) {
     // Setting a size wipes the sheet, so only when it has really changed
     const [cw, ch] = [Math.round(w * k), Math.round(h * k)];
     if (canvas.width !== cw || canvas.height !== ch) Object.assign(canvas, { width: cw, height: ch });
+    if (back2.width !== Math.round(w) || back2.height !== Math.round(h)) Object.assign(back2, { width: Math.round(w), height: Math.round(h) });
     pen.setTransform(k, 0, 0, k, 0, 0);
     person = w < 760 ? 84 : 128;
     ground = w < 760 ? 64 : 84;
     eye = (innerHeight - ground) * 0.47;
+    if (!calm) root.classList.toggle('is-side', w >= 900 || innerHeight < 520);
     const mid = (el: HTMLElement) => {
       const r = el.getBoundingClientRect();
       return r.top + scrollY + r.height / 2;
@@ -45,12 +57,41 @@ export function shrink(root: HTMLElement, signal: AbortSignal) {
       p.y = mid(p.el);
       p.own = p.el.clientWidth / p.span;
     }
-    for (const m of marks) m.y = mid(m.el);
+    for (const m of marks) m.y = calm ? mid(m.el) : rest(m.el, m.text);
+    if (!calm) stand();
     // At the top everything is about as large as it really is: a phone has some 6 pixels to the millimetre, a desk screen 4.4
     const real = matchMedia('(pointer: coarse)').matches ? 6100 : 4400;
-    stops = [{ y: eye, tall: person / real }, ...pics.map((p) => ({ y: p.y, tall: person / p.own })), ...marks].map(({ y, tall: t }) => ({ y, tall: t })).sort((a, b) => a.y - b.y);
+    stops = [{ y: eye, tall: person / real }, ...(calm ? pics : things).map((p) => ({ y: p.y, tall: person / p.own })), ...marks].map(({ y, tall: t }) => ({ y, tall: t })).sort((a, b) => a.y - b.y);
     // Never larger again on the way down
     stops.forEach((s, i) => i && (s.tall = Math.min(s.tall, stops[i - 1]!.tall)));
+  };
+
+  /** Where the page is when the words of `li` have been standing for half of their time. */
+  const rest = (li: HTMLElement, text: HTMLElement) => {
+    const top = parseFloat(getComputedStyle(text).top) || 0;
+    return li.getBoundingClientRect().top + scrollY - top + (li.offsetHeight - text.offsetHeight) / 2 + eye;
+  };
+  const youAt = () => (w < 760 ? w - 42 : Math.min(w - 74, w / 2 + 640));
+  let home = 0;
+  /** How large each thing is when it stands before you: as large as there is room for beside its words, or under them. */
+  const stand = () => {
+    const side = root.classList.contains('is-side');
+    const left = Math.max(16, (w - 1200) / 2);
+    const free = side ? youAt() - 50 - (left + Math.min(400, w * 0.36)) : w * 0.9;
+    for (const t of things) {
+      t.y = rest(t.li, t.text);
+      const top = side ? 130 : parseFloat(getComputedStyle(t.text).top) + t.text.offsetHeight + 18;
+      const tallest = Math.max(120, innerHeight - ground - top);
+      t.size = Math.min(free / t.bw, tallest / t.bh, 760);
+      t.own = t.size / t.span;
+    }
+    // Nothing further down may need a larger you
+    for (let i = things.length - 2; i >= 0; i--) {
+      const t = things[i]!;
+      t.own = Math.min(t.own, things[i + 1]!.own);
+      t.size = t.own * t.span;
+    }
+    home = side ? youAt() - 40 - free / 2 : w * 0.46;
   };
 
   const tallAt = (y: number) => {
@@ -174,6 +215,64 @@ export function shrink(root: HTMLElement, signal: AbortSignal) {
     }
   };
 
+  /** Other hairs, farther off: threads, then trunks, then nothing but a shade. */
+  const FAR = [[0.16, 0.24, 0.8, 0.13], [0.62, -0.32, 1, 0.09], [0.4, 0.5, 0.62, 0.07]] as const;
+  const drawFar = (s: number, dark: number) => {
+    behind.clearRect(0, 0, w, h);
+    if (dark) return;
+    behind.lineCap = 'butt';
+    for (const [at, lean, near, ink] of FAR) {
+      const wide = HAIR * s * near * 0.5;
+      const show = soft(1.2, 9, wide) * (1 - soft(w * 0.18, w * 0.6, wide)) * ink;
+      if (show < 0.004) continue;
+      const [x, y] = [w * at, h - ground];
+      behind.strokeStyle = `rgb(74 45 32 / ${show})`;
+      behind.lineWidth = wide;
+      behind.beginPath();
+      behind.moveTo(x - lean * h * 0.2, y + h * 0.2);
+      behind.lineTo(x + lean * h * 1.4, y - h * 1.4);
+      behind.stroke();
+    }
+  };
+
+  /** Each thing where it stands now, in front of you or on its way there, and the words that belong to it. */
+  const place = (s: number, at: number, x0: number) => {
+    const surface = (x: number) => h - ground - (1 - (((((x - x0) / s - FOOT) / PLATE) % 1) + 1) % 1) * EDGE * s;
+    let speck = x0 - 120;
+    things.forEach((t, i) => {
+      const off = (at - t.y) / innerHeight;
+      const near = Math.abs(off) < 2;
+      if (near !== t.near) t.el.hidden = !(t.near = near);
+      const words = 1 - soft(0.24, 0.38, Math.abs(off));
+      t.text.style.opacity = words.toFixed(3);
+      t.text.classList.toggle('is-off', words < 0.4);
+      const k = s / t.own;
+      const large = t.size * k;
+      let x = home;
+      if (i === 0 && off < 0) {
+        // A grain of salt lies at your feet from the first screen on
+        const start = x0 - (w < 760 ? 120 : 190);
+        x = start + (home - start) * soft(0.05, 1, k);
+        speck = x;
+      } else if (off < 0) x = home - (1 - soft(-0.95, -0.12, off)) * (home + (large * t.bw) / 2 + 30);
+      // Walked past: it goes by behind you
+      if (off > 0) x = home + soft(0.12, 0.95, off) * (w - home + (large * t.bw) / 2 + 30);
+      if (!near) return;
+      const show = i || off > 0 ? 1 : soft(0.006, 0.03, k);
+      t.el.style.opacity = show.toFixed(3);
+      t.el.style.transform = `translate(${(x - t.x * large).toFixed(1)}px, ${(surface(x) + 2 - t.foot * large).toFixed(1)}px) scale(${(large / 480).toFixed(5)})`;
+      // Its shade on the hair
+      const half = large * t.bw * 0.4;
+      if (half < 6 || EDGE * s > 4) return;
+      const shade = pen.createLinearGradient(x - half, 0, x + half, 0);
+      for (const [stop, a] of [[0, 0], [0.3, 0.42], [0.7, 0.42], [1, 0]] as const) shade.addColorStop(stop, `rgb(0 0 0 / ${a})`);
+      pen.fillStyle = shade;
+      pen.fillRect(x - half, h - ground, half * 2, Math.min(9, 2 + half * 0.05));
+    });
+    for (const m of marks) m.text.style.opacity = (1 - soft(0.26, 0.42, Math.abs(at - m.y) / innerHeight)).toFixed(3);
+    return speck;
+  };
+
   /** You, from the side, looking at what stands beside you. */
   const drawYou = (x: number, dark: number) => {
     const y = h - ground + 0.5;
@@ -244,9 +343,12 @@ export function shrink(root: HTMLElement, signal: AbortSignal) {
   ];
   /** Waves of light at their true length. When you are smaller than one, it is gone for you. */
   const drawLight = (s: number) => {
+    // Not over the words of the last thing that light can show
+    const lit = calm ? undefined : things.findLast((t) => t.span > DARK_FROM);
+    const free = lit ? soft(0.4, 0.6, (scrollY + eye - lit.y) / innerHeight) : 1;
     LIGHT.forEach(({ wave, name, rgb }, i) => {
       const long = wave * s;
-      const show = soft(1.04e-6, 0.88e-6, tall) * soft(wave * 0.62, wave * 1.15, tall);
+      const show = soft(1.04e-6, 0.88e-6, tall) * soft(wave * 0.62, wave * 1.15, tall) * free;
       if (show < 0.01) return;
       // High up, clear of what is being read
       const y = h - innerHeight + (w < 760 ? 172 : 196) + i * (w < 760 ? 46 : 60);
@@ -260,6 +362,8 @@ export function shrink(root: HTMLElement, signal: AbortSignal) {
         else pen.lineTo(x, v);
       }
       pen.stroke();
+      // On a phone lying on its side the words stand here
+      if (innerHeight < 520) return;
       const { pre: a, n, unit: b } = length(wave);
       pen.font = `800 ${w < 760 ? 13 : 15}px ${font}`;
       const text = `${name}　波1つが ${a}${n}${b}`;
@@ -276,11 +380,10 @@ export function shrink(root: HTMLElement, signal: AbortSignal) {
   };
 
   /** Beside you on the first screen, as small as they really are. They move away as you shrink. */
-  const drawSpeck = (s: number, x0: number) => {
+  const drawSpeck = (s: number, x: number) => {
     const first = person / stops[0]!.tall;
     const show = 1 - soft(1.15, 2.2, s / first);
     if (show <= 0) return;
-    const x = x0 - (w < 760 ? 120 : 190) * (s / first);
     const y = h - ground;
     const a = 400e-6 * s;
     pen.fillStyle = `rgb(20 24 28 / ${show})`;
@@ -295,6 +398,7 @@ export function shrink(root: HTMLElement, signal: AbortSignal) {
 
   let moving = 0;
   let shown = '';
+  let hairHigh = 20;
   let hung = '';
   const paint = () => {
     const s = person / tall;
@@ -320,34 +424,23 @@ export function shrink(root: HTMLElement, signal: AbortSignal) {
       num.textContent = parts.n;
       unit.textContent = parts.unit;
       const now = scrollY < innerHeight * 0.1;
-      hairText.textContent = now ? '髪の毛 1本。ほぼ実物大' : `髪の毛。いまのあなたには、太さ ${farText(hairFor(tall))}`;
+      hairText.textContent = now ? '髪の毛 1本。ほぼ実物大' : `髪の毛。いまのあなたには、太さ ${farText(hairFor(tall))}${tall < EDGE * 1.6 ? '。うしろの壁は、髪のうろこ1枚の段' : ''}`;
+      hairHigh = hairText.offsetHeight;
     }
     // Written on the hair once there is room for it, before that under it
     const thick = HAIR * s;
     hairText.classList.toggle('is-on', thick >= 40);
-    hairText.style.top = `${h - ground + (thick < 40 ? thick + 7 : Math.min(thick, ground) / 2 - 10)}px`;
+    hairText.style.top = `${h - ground + (thick < 40 ? thick + 7 : Math.min(thick, ground) / 2 - hairHigh / 2)}px`;
     pen.clearRect(0, 0, w, h);
-    const x0 = w < 760 ? w - 42 : Math.min(w - 74, w / 2 + 640);
+    const x0 = youAt();
+    drawFar(s, dark);
     drawLight(s);
     // What comes up the page comes up from behind the hair
     pen.fillStyle = `rgb(${back.join(' ')})`;
     pen.fillRect(0, h - ground, w, ground);
     drawHair(s, x0, dark);
-    drawSpeck(s, x0);
+    drawSpeck(s, calm ? x0 - (w < 760 ? 120 : 190) * ((s * stops[0]!.tall) / person) : place(s, scrollY + eye, x0));
     drawYou(x0 - (w < 760 ? 14 : 20), dark);
-    if (!calm)
-      for (const p of pics) {
-        const k = s / p.own;
-        const near = Math.abs(p.y - scrollY - eye) < innerHeight * 1.3;
-        // A sheet of its own on the graphics chip only for what can be seen
-        if (near !== p.near) p.img.style.willChange = (p.near = near) ? 'transform' : 'auto';
-        if (!near) continue;
-        // Too near to see whole, it goes out of focus and away
-        p.img.style.transform = `scale(${Math.min(k, 3.2).toFixed(4)})`;
-        p.img.style.opacity = String(k > 1 ? 1 - soft(1.35, 3.2, k) : soft(0.004, 0.03, k));
-        // A lid over it is as large as it is, and goes with it
-        if (p.lid) Object.assign(p.lid.style, { transform: p.img.style.transform, opacity: p.img.style.opacity });
-      }
   };
 
   let asked = 0;
@@ -402,5 +495,6 @@ export function shrink(root: HTMLElement, signal: AbortSignal) {
     document.body.style.removeProperty('--zmi-page');
   });
   root.classList.add('is-live');
+  if (!calm) root.classList.add('is-stage');
   again();
 }

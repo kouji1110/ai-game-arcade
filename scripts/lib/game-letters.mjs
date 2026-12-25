@@ -27,6 +27,7 @@ const AFTER = {
   yomawari: '月日大みそか夜',
   'oyasumi-danchi': '月火水木金土日曜',
   'ichiman-nen': 'とじる',
+  'mofu-no-toriai': '次はおとうとおねえちゃんお父さんおばあちゃんカメの部長ほかの人と',
   'sonna-koto': 'とじる',
 };
 /**

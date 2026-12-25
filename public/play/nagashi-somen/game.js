@@ -292,6 +292,13 @@ function buildBoard() {
       refs.edges.push({ id: nd.id, side, a: { x: a.x, y: y1 }, b: { x: b.x, y: y2 }, cx: (a.x + b.x) / 2, cy: (y1 + y2) / 2, tube, bank, bed, white, pink, glint, lbl, rect, text });
     });
   });
+  // 2本が交わる所では、本数もおなじ場所に重なって、どちらのものか読めない。それぞれの出どころのほうへ寄せる
+  const [t, inv] = [0.36, 0.64];
+  const [ax, ay] = [t * t * (3 * inv + t), 1.5 * t * inv + t * t * t];
+  for (const e of refs.edges) {
+    if (!refs.edges.some((o) => o !== e && Math.hypot(o.cx - e.cx, o.cy - e.cy) < 24)) continue;
+    e.lbl.setAttribute('transform', 'translate(' + (e.a.x + (e.b.x - e.a.x) * ax).toFixed(1) + ' ' + (e.a.y + (e.b.y - e.a.y) * ay).toFixed(1) + ')');
+  }
   // 流し口・分かれ目・合流点・お椀
   p.nodes.forEach((nd) => {
     const { x, y } = refs.pos[nd.id];
@@ -669,7 +676,7 @@ function showSolved(result) {
     return put('そろいました', statLine(result), go('次の問題へ', retry));
   }
   if (g.keep) return put(g.cleared + '問目 そろいました', statLine(result), go('次の問題へ', stop));
-  put('レベル' + g.level + ' そろいました', statLine(result) + (g.level > g.prevBest ? '<p>さいこう記録です</p>' : ''), go('レベル' + (g.level + 1) + 'へ', stop));
+  put('レベル' + g.level + ' そろいました', statLine(result) + (g.prevBest > 0 && g.level === g.prevBest + 1 ? '<p>さいこう記録です</p>' : ''), go('レベル' + (g.level + 1) + 'へ', stop));
 }
 /** 今日の3問が終わったとき。流れてくるそうめんが、3問の時間の字になる。 */
 function dailyDone() {
