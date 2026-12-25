@@ -61,3 +61,5 @@ export const DAYS_KEY = 'aga-days';
 export const GYOURETSU_KEY = 'tool:gyouretsu:queue';
 /** What this browser laid beside the bear of /kuma/: {"2027-01-02":"mikan"}. */
 export const KUMA_KEY = 'aga-kuma';
+/** sessionStorage: the half somebody went to read from 「あなただけが知っていること」, and the thing it belongs to. */
+export const KNOWN_ASKED = 'aga-known-asked';

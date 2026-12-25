@@ -35,3 +35,9 @@ export function stateOf(halves: readonly [string, string], read: ReadonlySet<str
   const [a, b] = [read.has(halves[0]), read.has(halves[1])];
   return a && b ? 'both' : a ? 0 : b ? 1 : 'none';
 }
+
+/** Which of `count` secrets can be read on the page itself that day (YYYY-MM-DD in Japan): all in turn, the first on 25 December 2026. */
+export function turnOfDay(day: string, count: number): number {
+  const n = Math.round((Date.parse(`${day}T00:00:00Z`) - Date.UTC(2026, 11, 25)) / 86_400_000);
+  return ((n % count) + count) % count;
+}

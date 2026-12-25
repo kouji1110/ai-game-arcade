@@ -39,8 +39,8 @@ const count = hung.length;
             {c.works.filter((h) => byId.has(h.id)).map((h) => {
               const { title, hook, thumbnail } = byId.get(h.id)!.data;
               return (
-                <a class:list={['gal-work', h.phone && `is-${h.phone}`]} href={artworkPath(base, h.id)} data-new-id={`a:${h.id}`}>
-                  <img {...pic(artFilePath(base, h.id, thumbnail), h.phone === 'wide' ? 350 : 169, c.wide)} alt="" loading="lazy" decoding="async" style={`--r: ${h.ratio.toFixed(4)}; view-transition-name: art-${h.id}`} />
+                <a class:list={['gal-work', h.phone && `is-${h.phone}`]} style={`--r: ${h.ratio.toFixed(4)}`} href={artworkPath(base, h.id)} data-new-id={`a:${h.id}`}>
+                  <img {...pic(artFilePath(base, h.id, thumbnail), h.phone === 'wide' ? 350 : room.id === 'hikari' || room.id === 'sawaru' ? 290 : 169, c.wide)} alt="" loading="lazy" decoding="async" style={`view-transition-name: art-${h.id}`} />
                   <span class="gal-plate">
                     <b>{title}</b>
                     <span>{hook}</span>

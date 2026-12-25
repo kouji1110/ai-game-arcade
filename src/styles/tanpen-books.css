@@ -145,6 +145,8 @@
 
   .tb-door {
     grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    margin: 40px 0 0;
   }
 }
 

@@ -1,17 +1,41 @@
 /* 一生のムービー: the film page, and the links to a film. */
-.film-page h1 {
-  margin: 4px 0 20px;
-  font-size: clamp(2rem, 5vw, 3.4rem);
+/* The hall: dark from edge to edge, the picture as large as the window lets it be, the bar under it. The title comes after. */
+.film-hall {
+  --text: #f3f4f6;
+  --muted: #a2a5b1;
+  --surface: #23262e;
+  --surface-2: #343844;
+  margin: 0 calc(50% - 50vw);
+  padding: 0 0 14px;
+  background: var(--ink);
+  color: var(--text);
+}
+
+.film-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin: 26px 0 0;
+}
+
+.film-name h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 4vw, 3rem);
   line-height: 1.2;
+}
+
+.film-name .back {
+  margin: 0;
 }
 
 .film {
   position: relative;
   aspect-ratio: 16 / 9;
-  /* The heading above and the buttons below stay on the same screen. */
-  max-height: calc(100svh - 300px);
+  /* The buttons below stay on the same screen. */
+  max-height: calc(100svh - var(--head-top) - 84px);
   margin: 0 auto;
-  border-radius: var(--r-lg);
   background: var(--ink);
   overflow: hidden;
   container-type: size;
@@ -173,7 +197,9 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 14px 0 0;
+  max-width: 1240px;
+  margin: 14px auto 0;
+  padding: 0 16px;
 }
 
 .film-bar .btn {
@@ -254,7 +280,7 @@
 @media (max-width: 700px) {
   .film {
     aspect-ratio: 4 / 5;
-    max-height: calc(100svh - 120px);
+    max-height: calc(100svh - var(--head-top) - 128px);
   }
 
   .film-caption {
@@ -265,54 +291,35 @@
 
   .film-bar {
     flex-wrap: wrap;
+    gap: 8px;
   }
 
+  .film-bar .btn {
+    padding-inline: 15px;
+  }
+
+  /* The slider and the clock on one row, the buttons under them: no word on a button may move the page. */
   .film-bar input {
-    order: -1;
-    flex: 1 0 100%;
+    order: -2;
+    flex: 1 1 60%;
   }
 
   .film-clock {
-    flex: 1;
-    text-align: left;
+    order: -1;
+    flex: none;
+  }
+
+  .film-bar .btn {
+    flex: 1 1 0;
+    white-space: nowrap;
   }
 }
 
-/* A phone on its side: the way back and the title share one row, so the whole picture and
-   「再生する」 are on the first screen. The bar is a short scroll below. */
+/* A phone on its side: the whole picture is on the first screen, the bar a short scroll below. */
 @media (max-height: 500px) and (orientation: landscape) {
-  .film-page {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    column-gap: 16px;
-  }
-
-  .film-page > * {
-    grid-column: 1 / -1;
-    min-width: 0;
-  }
-
-  .film-page > .back {
-    grid-column: 1;
-    margin: 0 0 8px;
-  }
-
-  .film-page > h1 {
-    grid-column: 2;
-    margin: 0 0 8px;
-  }
-
-  .film-page > h1 {
-    font-size: var(--fs-xl);
-  }
-
   .film {
     aspect-ratio: 16 / 9;
-    width: min(100%, calc((100svh - 136px) * 16 / 9));
-    max-height: calc(100svh - 136px);
-    justify-self: center;
-    scroll-margin-top: 8px;
+    max-height: calc(100svh - var(--head-top) - 8px);
   }
 }
 
@@ -360,41 +367,69 @@
   color: var(--text);
 }
 
+/* Everybody by their print, the oldest first. */
 .lead-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 14px;
 }
 
 .lead-list button {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  min-height: 44px;
-  padding: 8px 18px;
+  padding: 0;
   border: 0;
-  border-radius: var(--r-pill);
-  background: var(--pc-soft);
-  color: var(--pc-ink);
+  background: none;
+  color: var(--muted);
   font: inherit;
   cursor: pointer;
 }
 
-.lead-list button b {
-  font-weight: 800;
+.lead-list img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-md);
 }
 
-.lead-list button span {
-  font-size: var(--fs-xs);
+.lead-list span {
+  display: block;
+  width: fit-content;
+  margin: 6px auto 0;
+  padding: 1px 10px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-sm);
 }
 
-.lead-list button:hover {
-  background: var(--pc-mid);
+@media (hover: hover) {
+  .lead-list button:hover span {
+    background: var(--pc-soft);
+    color: var(--pc-ink);
+  }
 }
 
-.lead-list button[aria-pressed='true'] {
+.lead-list button[aria-pressed='true'] img {
+  outline: 4px solid var(--text);
+  outline-offset: -1px;
+}
+
+.lead-list button[aria-pressed='true'] span {
   background: var(--hi);
   color: var(--on-hi);
+}
+
+@media (max-width: 700px) {
+  .lead-list {
+    display: flex;
+    gap: 10px;
+    margin: 0 -16px;
+    padding: 4px 16px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  .lead-list button {
+    flex: 0 0 104px;
+  }
 }
 
 .parade-now {

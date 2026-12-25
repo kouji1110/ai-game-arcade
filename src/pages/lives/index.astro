@@ -9,6 +9,7 @@ import { lifeHues, publishedPeople } from '../../lib/lives';
 import { castOf, meetsOf } from '../../lib/lives-cast';
 import { jstDay } from '../../lib/dates';
 import { MOMENTS } from '../../lib/futari/moments';
+import { THINGS } from '../../lib/shitteiru/things';
 import { SECRETS, halfId } from '../../lib/shitteiru/secrets';
 import { futariPath, knownPath, lifePath, lifeTimelinePath } from '../../lib/paths';
 
@@ -30,7 +31,12 @@ const door = MOMENTS.find((m) => m.id === 'shunsetsusen')!;
   <LifeWall people={wall} meets={meetsOf(people)} ymd={ymd} />
 
   <a class="kn-door" href={knownPath(base)}>
-    <span><strong>あなただけが<i>知っていること</i></strong><span>別々の2人の年を、両方読むと、1つ開きます。</span></span>
+    <span class="kn-door-print" aria-hidden="true">
+      {(['0 0 150 400', '150 0 150 400'] as const).map((box, i) => (
+        <span class="kn-half is-read" style={`--hue:${i ? 155 : 60}`}><svg viewBox={box} set:html={THINGS.boushi!.art} /></span>
+      ))}
+    </span>
+    <span><strong>あなただけが<i>知っていること</i></strong><span>おたがいを知らない2人のあいだを、物が行き来しています。1日に1つ、その場で読めます。</span></span>
     <b><span data-kn-door={pairs}>0</span><small>／{SECRETS.length}</small></b>
   </a>
 

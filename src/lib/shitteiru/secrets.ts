@@ -155,3 +155,6 @@ export const halfOf = (slug: string, age: number, text: string): string | undefi
 /** What there is to know at one year of a life, each with its other half. */
 export const secretsAt = (slug: string, age: number) =>
   SECRETS.flatMap((s) => s.halves.flatMap((h, i) => (h.slug === slug && h.age === age ? [{ secret: s, other: s.halves[1 - i]! }] : [])));
+
+/** A line as it stands on that page: without the names of the people it leads to, for who they are is found out by reading. */
+export const bareLine = (text: string): string => text.replace(/（\{\{[a-z-]+\}\}）/g, '').replace(/\{\{([^@}]+)@[^}]+\}\}/g, '$1');

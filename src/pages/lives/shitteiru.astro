@@ -1,108 +1,194 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import LifePicture from '../../components/LifePicture.astro';
 import { lifeHues, publishedPeople } from '../../lib/lives';
-import { SECRETS, halfId, type Half } from '../../lib/shitteiru/secrets';
-import { lifePath, lifeTimelinePath, livesPath } from '../../lib/paths';
+import { SECRETS, bareLine, halfId, type Half } from '../../lib/shitteiru/secrets';
+import { THINGS } from '../../lib/shitteiru/things';
+import { lifePath, livesPath } from '../../lib/paths';
 
-/** 「あなただけが知っていること」: sixteen prints cut down the middle. A half shows once its year was read; two halves tell. */
+/**
+ * 「あなただけが知っていること」: things that went from one life into another, each printed in the colours of its two people and
+ * cut down the middle. One a day can be read here, year by year; the others open while the lives are read. What is pressed
+ * on the wall stands large at the top.
+ */
 const base = import.meta.env.BASE_URL;
 const people = publishedPeople(await getCollection('people'));
 const hues = lifeHues(people);
 const byId = new Map(people.map((p) => [p.id, p.data]));
 const of = (h: Half) => {
   const p = byId.get(h.slug)!;
-  return { ...h, id: halfId(h), short: p.short, year: p.born + h.age, hue: hues.get(h.slug) ?? 0 };
+  const line = p.years.find((y) => y.age === h.age)?.events.find((l) => l.includes(h.line)) ?? '';
+  return {
+    id: halfId(h), who: `${p.short}・${h.age}歳`, short: p.short, from: `${p.country}生まれ`, year: p.born + h.age, hue: hues.get(h.slug) ?? 0, line: bareLine(line), href: lifePath(base, h.slug, h.age),
+  };
 };
-const secrets = SECRETS.map((s) => ({ ...s, halves: [of(s.halves[0]), of(s.halves[1])] as const }));
-/** What stands under a print of which one half was read. The other one stays without a name. */
-const halfSaid = (mine: ReturnType<typeof of>, other: ReturnType<typeof of>) => `${mine.short}の${mine.year}年は、読みました。残りは、${other.year}年を生きた、だれかです。`;
+const secrets = SECRETS.map((s) => ({ id: s.id, thing: THINGS[s.id]!.name, know: s.know, halves: [of(s.halves[0]), of(s.halves[1])] as const }));
+const BOX = ['0 0 150 400', '150 0 150 400'] as const;
+const first = secrets[0]!;
 ---
 
 <BaseLayout
   title="あなただけが知っていること（いくつもの一生）"
-  description="別々に生きている2人の、別々の1年。両方を読んだ人にだけ、分かることがあります。読むと、1つずつ開きます。"
+  description="毛糸の帽子、絵はがき、短い鉛筆。別々に生きている2人のあいだを、物が行き来しています。気づいているのは、両方の年を読んだ人だけです。"
 >
-  <section class="kn" data-kn>
+  <section class="kn" data-kn data-secrets={JSON.stringify(secrets)}>
+    <svg class="kn-defs" aria-hidden="true">
+      {secrets.map((s) => <symbol id={`kn-${s.id}`} viewBox="0 0 300 400" overflow="visible" set:html={THINGS[s.id]!.art} />)}
+    </svg>
     <div class="kn-in">
       <p class="back"><a href={livesPath(base)}>← いくつもの一生</a></p>
-      <header>
-        <h1>あなただけが<span>知っていること</span></h1>
+      <div class="kn-stage" data-kn-stage>
+        <header>
+          <h1>あなただけが<span>知っていること</span></h1>
+          <p class="kn-lead" data-kn-lead>2人は、おたがいを知りません。同じ物が、両方の一生に出てきます。</p>
+        </header>
+        <div class="kn-big">
+          {first.halves.map((h, i) => (
+            <a class="kn-half" href={h.href} style={`--hue:${h.hue}`} data-kn-half>
+              <svg viewBox={BOX[i]} aria-hidden="true"><use href={`#kn-${first.id}`} width="300" height="400" /></svg>
+              <span><b class="num">{h.year}<small>年</small></b><i data-kn-do>{h.short}を読む</i></span>
+            </a>
+          ))}
+        </div>
+        <div class="kn-words" aria-live="polite">
+          {first.halves.map(() => (
+            <p class="kn-line" data-kn-line hidden><a></a><span></span></p>
+          ))}
+          <p class="kn-know" data-kn-know hidden></p>
+          <p class="kn-next" data-kn-next hidden></p>
+        </div>
+      </div>
+
+      <div class="kn-wall-head">
+        <h2>行き来した物</h2>
         <p class="kn-count" data-kn-count hidden><b class="num" data-kn-n>0</b><span>／{secrets.length}</span></p>
-        <p class="kn-lead">どの版画も、2人の、別々の1年からできています。年を押すと、その年が読めます。両方を読むと、当人たちの知らないことが、下に出ます。</p>
-      </header>
+        <p>1日に1つ、ここで読めます。ほかは、「いくつもの一生」でその年を読むと、半分ずつ色がつきます。</p>
+      </div>
       <ol class="kn-list">
         {secrets.map((s) => (
-          <li data-kn-secret>
-            <div class="kn-print">
-              {s.halves.map((h, i) => (
-                <a
-                  class:list={['kn-half', 'hue', i ? 'is-right' : 'is-left']}
-                  style={`--hue:${h.hue}`}
-                  href={lifeTimelinePath(base, h.year)}
-                  data-kn-half={h.id}
-                  data-read-href={lifePath(base, h.slug, h.age)}
-                  data-read-label={`${h.short}の${h.year}年`}
-                  aria-label={`${h.year}年を読む`}
-                >
-                  <span class="kn-year num" aria-hidden="true">{h.year}<small>年</small><i>ここから</i></span>
-                  <LifePicture slug={h.slug} phone={174} wide={270} />
-                </a>
-              ))}
-            </div>
-            <p class="kn-half-said" data-kn-said={halfSaid(s.halves[0], s.halves[1])} data-kn-said-2={halfSaid(s.halves[1], s.halves[0])} hidden></p>
-            <p class="kn-know" data-kn-know hidden>{s.know}</p>
+          <li>
+            <button type="button" data-kn-thing={s.id}>
+              <span class="kn-print">
+                {s.halves.map((h, i) => (
+                  <span class="kn-half" style={`--hue:${h.hue}`} data-kn-piece={h.id}>
+                    <svg viewBox={BOX[i]} aria-hidden="true"><use href={`#kn-${s.id}`} width="300" height="400" /></svg>
+                  </span>
+                ))}
+              </span>
+              <strong>{s.thing}</strong>
+              <small class="num">{s.halves[0].year}<i>と</i>{s.halves[1].year}</small>
+            </button>
           </li>
         ))}
       </ol>
-      <p class="kn-foot">読んだ年は、このブラウザの中にだけ残ります。<button type="button" data-kn-forget hidden>ぜんぶ閉じる</button></p>
+      <p class="kn-foot">読んだ年は、このブラウザの中にだけ残ります。<button type="button" data-kn-forget hidden>ぜんぶ忘れる</button></p>
     </div>
   </section>
-  <noscript><style is:inline>.kn-know[hidden] { display: block !important; } .kn-half img { visibility: visible !important; } .kn-year { display: none !important; }</style></noscript>
 </BaseLayout>
 
 <script>
+  import { jstDayKey } from '../../lib/artworks';
   import { onPage } from '../../lib/page-life';
-  import { readHalves, stateOf } from '../../lib/shitteiru/keep';
-  import { KNOWN_KEY } from '../../lib/storage-keys';
+  import { addHalf, readHalves, stateOf, turnOfDay } from '../../lib/shitteiru/keep';
+  import { KNOWN_ASKED, KNOWN_KEY } from '../../lib/storage-keys';
 
-  onPage('life-secrets', () => {
+  interface Side { id: string; who: string; year: number; hue: number; short: string; from: string; line: string; href: string }
+  interface Row { id: string; thing: string; know: string; halves: [Side, Side] }
+
+  onPage('life-secrets', (signal) => {
     const page = document.querySelector<HTMLElement>('[data-kn]');
     if (!page) return;
-    const read = readHalves();
-    const rows = { both: [] as Element[], one: [] as Element[], none: [] as Element[] };
-    let known = 0;
-    for (const row of page.querySelectorAll<HTMLElement>('[data-kn-secret]')) {
-      const halves = [...row.querySelectorAll<HTMLAnchorElement>('[data-kn-half]')];
-      const state = stateOf([halves[0]!.dataset.knHalf!, halves[1]!.dataset.knHalf!], read);
-      rows[state === 'both' || state === 'none' ? state : 'one'].push(row);
-      halves.forEach((half, i) => {
-        if (state !== 'both' && state !== i) return;
-        half.classList.add('is-read');
-        half.href = half.dataset.readHref!;
-        half.setAttribute('aria-label', half.dataset.readLabel!);
-      });
-      if (state === 'both') {
-        known += 1;
-        row.querySelector<HTMLElement>('[data-kn-know]')!.hidden = false;
-      } else if (state !== 'none') {
-        const said = row.querySelector<HTMLElement>('[data-kn-said]')!;
-        said.textContent = (state === 0 ? said.dataset.knSaid : said.dataset.knSaid2)!;
-        said.hidden = false;
+    const secrets = JSON.parse(page.dataset.secrets!) as Row[];
+    const at = <T extends Element = HTMLElement>(name: string) => page.querySelector<T>(`[data-kn-${name}]`)!;
+    const stage = at('stage');
+    const sides = [...stage.querySelectorAll<HTMLAnchorElement>('[data-kn-half]')];
+    const lines = [...stage.querySelectorAll<HTMLElement>('[data-kn-line]')];
+    const today = secrets[turnOfDay(jstDayKey(new Date()), secrets.length)]!.id;
+    let read = readHalves();
+    let shown = secrets.find((s) => s.id === (location.hash.slice(1) || today)) ?? secrets.find((s) => s.id === today)!;
+    const isKnown = (s: Row) => stateOf([s.halves[0].id, s.halves[1].id], read) === 'both';
+
+    const calm = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' as const : 'smooth' as const);
+
+    const wall = () => {
+      for (const piece of page.querySelectorAll<HTMLElement>('[data-kn-piece]')) piece.classList.toggle('is-read', read.has(piece.dataset.knPiece!));
+      for (const s of secrets) {
+        const button = page.querySelector<HTMLElement>(`[data-kn-thing="${s.id}"]`)!;
+        button.classList.toggle('is-known', isKnown(s));
+        button.classList.toggle('is-today', s.id === today);
+        button.setAttribute('aria-current', String(s === shown));
       }
-    }
-    // What is known stands first, then the halves; one place to begin, or to go on.
-    page.querySelector('.kn-list')!.append(...rows.both, ...rows.one, ...rows.none);
-    page.querySelector('[data-kn-half]:not(.is-read)')?.classList.add('is-next');
-    page.querySelector('[data-kn-n]')!.textContent = String(known);
-    page.querySelector<HTMLElement>('[data-kn-count]')!.hidden = false;
-    const forget = page.querySelector<HTMLButtonElement>('[data-kn-forget]')!;
-    forget.hidden = read.size === 0;
-    forget.onclick = () => {
-      try { localStorage.removeItem(KNOWN_KEY); } catch { /* nothing was kept */ }
-      location.reload();
+      at('n').textContent = String(secrets.filter(isKnown).length);
+      at('count').hidden = false;
+      at('forget').hidden = read.size === 0;
     };
+    const show = () => {
+      const known = isKnown(shown);
+      const here = shown.id === today;
+      const left = shown.halves.find((h) => !read.has(h.id));
+      stage.classList.toggle('is-known', known);
+      at('lead').textContent = known
+        ? `${shown.thing}。両方の年を、読みました。`
+        : here
+          ? `きょうの1つは、${shown.thing}。2人は、おたがいを知りません。左と右を押すと、それぞれの年が読めます。`
+          : `${shown.thing}。2人は、おたがいを知りません。それぞれの年を読むと、ここに出ます。`;
+      shown.halves.forEach((h, i) => {
+        const side = sides[i]!;
+        const seen = read.has(h.id);
+        side.style.setProperty('--hue', String(h.hue));
+        side.classList.toggle('is-read', seen);
+        side.href = h.href;
+        side.querySelector('use')!.setAttribute('href', `#kn-${shown.id}`);
+        side.querySelector('b')!.firstChild!.textContent = String(h.year);
+        side.querySelector('[data-kn-do]')!.textContent = seen ? h.who : here ? '押すと読める' : `${h.short}を読む`;
+        side.classList.toggle('is-here', here && !seen);
+        const line = lines[i]!;
+        line.hidden = !seen;
+        line.style.setProperty('--hue', String(h.hue));
+        const who = line.querySelector('a')!;
+        who.href = h.href;
+        who.textContent = `${h.year}年　${h.who}（${h.from}）`;
+        line.querySelector('span')!.textContent = h.line;
+      });
+      at('know').textContent = shown.know;
+      at('know').hidden = !known;
+      const next = at('next');
+      next.hidden = !known && !left;
+      next.textContent = known ? (here ? 'あしたは、べつの1つが、ここで読めます。' : '') : '2つとも読むと、2人の知らないことが、ここに出ます。';
+      if (!next.textContent) next.hidden = true;
+      wall();
+    };
+    show();
+    sides.forEach((side, i) =>
+      side.addEventListener('click', (e) => {
+        const h = shown.halves[i]!;
+        if (shown.id !== today || read.has(h.id)) {
+          // So that the line itself leads back here (src/scripts/life-known.ts).
+          try { sessionStorage.setItem(KNOWN_ASKED, `${h.id} ${shown.id} ${shown.thing}`); } catch { /* the way back is the browser's */ }
+          return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        addHalf(h.id);
+        read = new Set([...readHalves(), h.id, ...read]);
+        show();
+        // On a phone the words open below the picture: bring them up, and no further than needed.
+        (isKnown(shown) ? at('know') : lines[i]!).scrollIntoView({ block: 'nearest', behavior: calm() });
+      }, { signal }),
+    );
+    for (const button of page.querySelectorAll<HTMLElement>('[data-kn-thing]')) {
+      button.addEventListener('click', () => {
+        shown = secrets.find((s) => s.id === button.dataset.knThing)!;
+        show();
+        stage.scrollIntoView({ block: 'start', behavior: calm() });
+        sides[0]!.focus({ preventScroll: true });
+      }, { signal });
+    }
+    at('forget').addEventListener('click', () => {
+      try { localStorage.removeItem(KNOWN_KEY); } catch { /* nothing was kept */ }
+      read = new Set();
+      show();
+    }, { signal });
   });
 </script>
 

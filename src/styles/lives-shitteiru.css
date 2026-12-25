@@ -1,18 +1,24 @@
-/* ---------- あなただけが知っていること (/lives/shitteiru/): prints of two halves on the dark wall of the lives ---------- */
+/* ---------- あなただけが知っていること (/lives/shitteiru/): things cut in two, on the dark wall of the lives ---------- */
 
 .kn {
   --paper: #f3efe3;
-  --dim: #a2a5b1;
+  --dim: #bcbfca;
   width: 100vw;
-  margin: 14px 0 0 calc(50% - 50vw);
+  margin: 0 0 0 calc(50% - 50vw);
   background: var(--ink);
   color: var(--paper);
+}
+
+.kn-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
 }
 
 .kn-in {
   max-width: 1240px;
   margin: 0 auto;
-  padding: 18px clamp(16px, 4vw, 48px) 72px;
+  padding: 18px clamp(16px, 4vw, 48px) 64px;
 }
 
 .kn .back a {
@@ -20,17 +26,51 @@
   color: var(--paper);
 }
 
-.kn header {
+/* Class names alone: a selector with an ancestor does not reach into a <use>. */
+/* One half of a print. Unread, only its shape can be made out; read, it has the colour of the person. */
+.kn-half {
+  --ground: oklch(0.28 0.03 var(--hue));
+  --thing: oklch(0.56 0.055 var(--hue));
+  --second: oklch(0.44 0.05 var(--hue));
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--ground);
+  transition: background-color 0.5s;
+}
+
+.kn-half.is-read {
+  --ground: oklch(0.52 0.15 var(--hue));
+  --thing: #f3efe3;
+  --second: oklch(0.8 0.11 var(--hue));
+}
+
+.kn-half svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.kn-f { fill: var(--thing); transition: fill 0.5s; }
+.kn-m { fill: var(--second); transition: fill 0.5s; }
+.kn-d { fill: var(--ground); transition: fill 0.5s; }
+.kn-lf, .kn-lm, .kn-ld { fill: none; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.5s; }
+.kn-lf { stroke: var(--thing); }
+.kn-lm { stroke: var(--second); }
+.kn-ld { stroke: var(--ground); }
+
+/* ---------- The one that is looked at ---------- */
+.kn-stage {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 10px 32px;
-  margin: 6px 0 36px;
+  grid-template: auto 1fr / minmax(0, 1fr) auto;
+  gap: 20px clamp(32px, 6vw, 88px);
+  min-height: min(calc(100svh - var(--head-top) - 120px), 660px);
+  scroll-margin-top: 16px;
 }
 
 .kn h1 {
-  margin: 0;
-  font-size: clamp(2rem, 5.4vw, 4.25rem);
+  margin: 12px 0 14px;
+  font-size: clamp(2rem, 4.6vw, 3.9rem);
   line-height: 1.15;
   letter-spacing: -0.03em;
 }
@@ -40,10 +80,152 @@
 }
 
 .kn-lead {
-  grid-column: 1 / -1;
-  max-width: 40em;
+  max-width: 32em;
   margin: 0;
   color: var(--dim);
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.kn-big {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-self: start;
+  width: min(480px, 42vw, calc((100svh - var(--head-top) - 110px) * 0.72));
+  transition: gap 0.7s var(--ease) 0.35s;
+}
+
+.kn-stage.is-known .kn-big {
+  gap: 0;
+}
+
+/* The two halves hang a little apart until both are known. */
+.kn-big .kn-half {
+  color: var(--paper);
+  text-decoration: none;
+  transition: background-color 0.5s, translate 0.7s var(--ease) 0.35s;
+}
+
+.kn-big .kn-half:first-child { translate: 0 -12px; }
+.kn-big .kn-half:last-child { translate: 0 12px; }
+.kn-stage.is-known .kn-half { translate: 0 0; }
+
+.kn-big .kn-half > span {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  justify-items: center;
+  padding: 10px 6px 12px;
+  background: var(--ground);
+  text-align: center;
+  transition: background-color 0.5s;
+}
+
+.kn-big b {
+  font-size: clamp(1.625rem, 3vw, 2.5rem);
+  line-height: 1.1;
+}
+
+.kn-big b small {
+  font-size: 0.5em;
+}
+
+.kn-big i {
+  font-size: var(--fs-sm);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.kn-big .is-here > span {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.kn a:focus-visible,
+.kn button:focus-visible {
+  z-index: 1;
+  outline: 3px solid var(--hi);
+  outline-offset: 3px;
+}
+
+.kn-words {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+}
+
+.kn-words p {
+  margin: 0;
+  max-width: 34em;
+  scroll-margin-bottom: 28px;
+}
+
+.kn-words p[hidden] {
+  display: none;
+}
+
+.kn-line a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: oklch(0.84 0.1 var(--hue));
+  font-weight: 800;
+  text-underline-offset: 4px;
+}
+
+.kn-line span {
+  display: block;
+  font-family: var(--mincho);
+  line-height: 1.85;
+}
+
+.kn-know {
+  padding: 16px 20px;
+  background: var(--hi);
+  color: var(--on-hi);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.7;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.kn-next {
+  color: var(--dim);
+  font-size: var(--fs-sm);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kn-line:not([hidden]) { animation: kn-in 0.5s 0.15s backwards; }
+  .kn-know:not([hidden]) { animation: kn-in 0.6s 0.9s backwards; }
+}
+
+@keyframes kn-in {
+  from { opacity: 0; translate: 0 10px; }
+}
+
+/* ---------- The wall ---------- */
+.kn-wall-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 4px 24px;
+  margin: 72px 0 24px;
+}
+
+.kn-wall-head h2 {
+  margin: 0;
+  font-size: var(--fs-2xl);
+}
+
+.kn-wall-head > p:last-child {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--dim);
+  font-size: var(--fs-sm);
   word-break: auto-phrase;
   --ph: 1;
 }
@@ -52,127 +234,92 @@
   margin: 0;
   color: var(--dim);
   font-family: var(--display);
-  font-size: var(--fs-xl);
+  font-size: var(--fs-lg);
   font-weight: 800;
   white-space: nowrap;
 }
 
 .kn-count b {
   color: var(--hi);
-  font-size: clamp(3rem, 8vw, 6rem);
+  font-size: var(--fs-3xl);
   line-height: 0.9;
 }
 
 .kn-list {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 40px 24px;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 26px 18px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* One print, cut down the middle: each half is the same side of a whole one. */
+.kn-list button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
 .kn-print {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 3px;
-  aspect-ratio: 3 / 4;
+  gap: 5px;
+  margin-bottom: 8px;
 }
 
-.kn-half {
-  position: relative;
-  overflow: hidden;
-  background: #1b1d23;
+.kn-print .kn-half:last-child { translate: 0 5px; }
+.is-known .kn-print { gap: 0; }
+.is-known .kn-print .kn-half:last-child { translate: 0 0; }
+
+.kn-list button[aria-current='true'] .kn-print {
+  outline: 3px solid var(--paper);
+  outline-offset: 5px;
+}
+
+@media (hover: hover) {
+  .kn-list button:hover .kn-half:not(.is-read) {
+    --ground: oklch(0.33 0.05 var(--hue));
+    --thing: oklch(0.68 0.075 var(--hue));
+    --second: oklch(0.54 0.065 var(--hue));
+  }
+}
+
+.kn-list strong {
+  display: block;
+  padding-top: 5px;
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+}
+
+.kn-list .is-today strong::after {
+  content: 'きょう';
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  background: var(--hi);
+  color: var(--on-hi);
+  font-size: var(--fs-2xs);
+  white-space: nowrap;
+}
+
+.kn-list small {
   color: var(--dim);
-  text-decoration: none;
-}
-
-.kn-half img {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: calc(200% + 3px);
-  max-width: none;
-  height: 100%;
-  object-fit: cover;
-  visibility: hidden;
-}
-
-.kn-half.is-right img {
-  right: 0;
-  left: auto;
-}
-
-.kn-half.is-read img {
-  visibility: visible;
-}
-
-.kn-half.is-read .kn-year {
-  display: none;
-}
-
-.kn-year {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  font-size: clamp(1.375rem, 2.3vw, 2rem);
-  line-height: 1.2;
-}
-
-.kn-year small {
   font-size: var(--fs-xs);
 }
 
-.kn-year i {
-  display: none;
-  margin-top: 10px;
-  font-size: var(--fs-xs);
+.kn-list small i {
+  margin: 0 0.25em;
   font-style: normal;
 }
 
-.kn-half.is-next {
-  background: var(--hi);
-  color: var(--on-hi);
-}
-
-.kn-half.is-next .kn-year i {
-  display: block;
-}
-
-.kn-half:not(.is-next):hover {
-  background: #2b2e37;
-  color: var(--paper);
-}
-
-.kn-half:focus-visible {
-  z-index: 1;
-  outline: 3px solid var(--hi);
-  outline-offset: 2px;
-}
-
-.kn-know,
-.kn-half-said {
-  margin: 14px 0 0;
-  word-break: auto-phrase;
-  --ph: 1;
-}
-
-.kn-know {
-  font-family: var(--mincho);
-  font-size: var(--fs-lg);
-  line-height: 1.8;
-}
-
-.kn-half-said {
-  color: var(--dim);
-  font-size: var(--fs-sm);
-}
-
 .kn-foot {
-  margin: 56px 0 0;
+  margin: 48px 0 0;
   color: var(--dim);
   font-size: var(--fs-sm);
 }
@@ -191,20 +338,52 @@
 }
 
 @media (max-width: 1000px) {
+  .kn-stage {
+    min-height: 0;
+  }
+
   .kn-list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 640px) {
-  .kn-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px 14px;
+  .kn-stage {
+    display: block;
+    min-height: 0;
   }
 
-  .kn-know {
-    font-size: var(--fs-md);
-    line-height: 1.75;
+  .kn-big {
+    width: min(74vw, calc((100svh - 330px) * 0.75));
+    margin: 32px auto 30px;
+  }
+
+  .kn-wall-head {
+    margin-top: 52px;
+  }
+
+  .kn-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px 12px;
+  }
+
+  .kn-list strong {
+    font-size: var(--fs-xs);
+  }
+
+  .kn-list small {
+    font-size: var(--fs-2xs);
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+  }
+
+  .kn-list small i {
+    margin: 0 0.1em;
+  }
+
+  .kn-list .is-today strong::after {
+    display: table;
+    margin: 2px 0 0;
   }
 }
 
@@ -219,6 +398,20 @@
   background: var(--hi);
   color: var(--on-hi);
   text-decoration: none;
+}
+
+.kn-door-print {
+  display: flex;
+  flex: none;
+  gap: 5px;
+}
+
+.kn-door-print .kn-half {
+  width: 48px;
+}
+
+.kn-door-print .kn-half:last-child {
+  translate: 0 6px;
 }
 
 .kn-door > span {
@@ -250,4 +443,23 @@
 
 .kn-door b small {
   font-size: 0.45em;
+}
+
+@media (max-width: 640px) {
+  .kn-door {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px 20px;
+    padding: 20px;
+  }
+
+  .kn-door b {
+    grid-column: 2;
+    margin: 0;
+  }
+
+  .kn-door-print {
+    grid-row: 1 / 3;
+    align-self: center;
+  }
 }

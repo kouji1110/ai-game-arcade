@@ -39,7 +39,7 @@ const others = games.filter((g) => !isDaily(g.id));
       </PosterBoard>
     </section>
     <section id="daily" aria-labelledby="games-daily-title">
-      <PosterBoard games={dailies} tone="hi" hash={DAILY_HASH} end={{ href: kidsPath(base), title: 'こどもと', text: '大きな字で、負けないゲーム' }}>
+      <PosterBoard games={dailies} fold tone="hi" hash={DAILY_HASH} end={{ href: kidsPath(base), title: 'こどもと', text: '大きな字で、負けないゲーム' }}>
         <Fragment slot="title">
           <h2 id="games-daily-title">毎日<br />0時に<br />かわる</h2>
           <p><b>{dailies.length}<small>本</small></b></p>

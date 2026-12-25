@@ -12,6 +12,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { printSheets } from './lib/sheets.mjs';
 import { TANPEN, tanpenId } from '../src/lib/tanpen.ts';
+import { THINGS } from '../src/lib/shitteiru/things.ts';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -44,6 +45,7 @@ const all = [
   '/lives/',
   '/lives/futari/',
   '/lives/tanpen/',
+  '/lives/shitteiru/',
   ...TANPEN.map((t) => `/lives/tanpen/${tanpenId(t)}/`),
   '/about/',
   '/sagasu/',
@@ -164,6 +166,16 @@ const bookCard = (d) => `<style>${base}
   .say{position:absolute;inset:auto 0 48px;padding:26px 56px 28px 516px;min-height:196px;display:grid;align-content:center;background:#ffe500;color:#14181a;font-size:36px;font-weight:800;line-height:1.5}
 </style><img src="${d.pic}">${mark}<h1>${esc(d.title)}</h1><div class="say"><p>${words(d.description)}</p></div>`;
 
+/** 「あなただけが知っていること」: one of its things, cut in two, in the colours of two people. */
+const half = (id, side, hue) => `<svg class="h h${side}" style="--g:oklch(.52 .15 ${hue});--m:oklch(.8 .11 ${hue})" viewBox="${side * 150} 0 150 400">${THINGS[id].art}</svg>`;
+const thingCard = () => `<style>${base}
+  body{background:#0f1014;color:#f3efe3} .site{position:absolute;left:64px;top:56px}
+  h1{position:absolute;left:64px;top:158px;font-size:80px;font-weight:900;line-height:1.24;letter-spacing:-.03em}
+  .say{position:absolute;left:64px;bottom:60px;font-size:30px;font-weight:700;line-height:1.6;color:#c9ccd6}
+  .h{position:absolute;width:213px;height:568px;background:var(--g)} .h0{right:292px;top:12px} .h1{right:56px;top:50px}
+  .kn-f{fill:#f3efe3} .kn-m{fill:var(--m)} .kn-d{fill:var(--g)} .kn-lf,.kn-lm,.kn-ld{fill:none;stroke-linecap:round;stroke-linejoin:round} .kn-lf{stroke:#f3efe3} .kn-lm{stroke:var(--m)} .kn-ld{stroke:var(--g)}
+</style>${mark}<h1>あなただけが<br>知っている<br>こと</h1><p class="say">おたがいを知らない2人のあいだを、<br>物が行き来しています。</p>${half('boushi', 0, 60)}${half('boushi', 1, 155)}`;
+
 mkdirSync(outDir, { recursive: true });
 const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
 const phone = await browser.newPage({ viewport: { width: 390, height: 620 }, deviceScaleFactor: 2, colorScheme: 'light' });
@@ -232,6 +244,8 @@ for (const path of paths) {
     const shot = await wide.screenshot({ clip: { x: 0, y: box.y, width: 1200, height: 630 } });
     await wide.close();
     html = townCard(`data:image/png;base64,${shot.toString('base64')}`);
+  } else if (path === '/lives/shitteiru/') {
+    html = thingCard();
   } else if (path === '/lives/futari/') {
     // One moment twice, as it stands on the list of lives.
     const wide = await browser.newPage({ viewport: { width: 1700, height: 1000 }, colorScheme: 'light' });

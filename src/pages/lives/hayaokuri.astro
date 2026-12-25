@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import LifePicture from '../../components/LifePicture.astro';
 import NextPicks from '../../components/NextPicks.astro';
 import { clock } from '../../lib/film/engine';
 import { paradeLength, timeOfYear } from '../../lib/film/parade';
@@ -23,8 +24,7 @@ const first = byId.get(parade.leads[0].id)!;
   image={filmPosterPath(base, 'hayaokuri')}
 >
   <div class="film-page">
-    <p class="back"><a href={livesPath(base)}>&larr; いくつもの一生</a></p>
-    <h1>みんなの一生、早送り</h1>
+    <div class="film-hall">
     <div class="film" data-film data-parade={JSON.stringify(parade)}>
       <canvas data-film-canvas role="img" aria-label={`${walkers.length}人が同じ道を歩きながら年をとっていくアニメーション。文は画面の下に出ます。`}></canvas>
       <div class="film-text" aria-hidden="true">
@@ -46,15 +46,20 @@ const first = byId.get(parade.leads[0].id)!;
       <button type="button" class="btn btn-quiet" data-film-mute aria-pressed="false">音を消す</button>
       <button type="button" class="btn btn-quiet" data-film-full hidden>全画面</button>
     </div>
+    </div>
+    <header class="film-name">
+      <h1>みんなの一生、早送り</h1>
+      <p class="back"><a href={livesPath(base)}>&larr; いくつもの一生</a></p>
+    </header>
 
     <section class="parade-lead" aria-labelledby="parade-lead-title">
       <h2 id="parade-lead-title">だれと歩きますか</h2>
-      <p>いまは<b data-lead-name>{first.short}</b>について歩いています。ほかの人を押すと、その人が生まれるところから始まります。</p>
+      <p>いまは<b data-lead-name>{first.short}</b>について歩いています。版画を押すと、その人が生まれるところから始まります。</p>
       <div class="lead-list">
         {walkers.toSorted((a, b) => a.born - b.born || a.id.localeCompare(b.id)).map((w) => (
           <button type="button" class="hue" style={`--hue:${w.hue}`} data-lead={w.id} aria-pressed={w.id === first.id ? 'true' : 'false'}>
-            <b>{w.short}</b>
-            <span>{w.born}年生まれ</span>
+            <LifePicture slug={w.id} phone={104} wide={140} alt={w.short} />
+            <span class="num">{w.born}年</span>
           </button>
         ))}
       </div>

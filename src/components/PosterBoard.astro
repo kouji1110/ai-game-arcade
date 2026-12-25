@@ -18,10 +18,12 @@ interface Props {
   tone?: 'ink' | 'hi';
   /** A last sheet that fills the open end of the wall and leads somewhere else. */
   end?: { href: string; title: string; text: string };
+  /** On a phone only the first seven small ones hang until the rest is asked for. */
+  fold?: boolean;
   /** Added to every address: the daily wall opens the day's puzzle itself. */
   hash?: string;
 }
-const { games, tone = 'ink', end, hash = '' } = Astro.props;
+const { games, tone = 'ink', end, hash = '', fold = false } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const daily = new Map(DAILY_GAMES.map((d) => [d.slug, d]));
 const big = new Set(bigSpots(games.length));
@@ -29,7 +31,7 @@ const ends = endSpans(games.length + 1 + big.size * 3);
 const few = games.length < 7;
 ---
 
-<ul class:list={['pb', { 'is-few': few }]} data-game-grid>
+<ul class:list={['pb', { 'is-few': few }]} data-game-grid data-fold={fold ? '' : undefined}>
   <li class:list={['pb-title', `is-${tone}`]}><div><slot name="title" /></div></li>
   {
     games.map((game, i) => {
@@ -65,6 +67,13 @@ const few = games.length < 7;
     })
   }
   {
+    fold && (
+      <li class="pb-more" hidden data-pb-more>
+        <button type="button"><strong>毎日かわるゲームを</strong><span>ぜんぶ見る（{games.length}本）</span></button>
+      </li>
+    )
+  }
+  {
     end && (
       <li class="pb-end" style={Object.entries(ends).map(([columns, span]) => `--e${columns}:${span}`).join(';')}>
         <a href={end.href}>
@@ -75,3 +84,21 @@ const few = games.length < 7;
     )
   }
 </ul>
+
+<script>
+  import { onPage } from '../lib/page-life';
+
+  onPage('poster-fold', (signal) => {
+    for (const wall of document.querySelectorAll<HTMLElement>('[data-fold]')) {
+      const more = wall.querySelector<HTMLElement>('[data-pb-more]');
+      if (!more) continue;
+      wall.classList.add('is-short');
+      more.hidden = false;
+      more.addEventListener('click', () => {
+        wall.classList.remove('is-short');
+        more.hidden = true;
+        wall.querySelector<HTMLElement>('li:nth-child(10) a')?.focus({ preventScroll: true });
+      }, { signal });
+    }
+  });
+</script>

@@ -7,7 +7,7 @@ const slugs = ['poi-ichimai', 'sekken-suberi', 'star-catcher'];
 describe('siteStorage', () => {
   it('knows every key the site keeps, so that a visitor can find and delete it', () => {
     // These live in sessionStorage and go with the tab.
-    const session: string[] = [KEYS.PLAN_KEY, KEYS.SEEN_BASE_KEY, KEYS.RUSU_BASE_KEY, KEYS.GAMES_PICKED_KEY];
+    const session: string[] = [KEYS.PLAN_KEY, KEYS.SEEN_BASE_KEY, KEYS.RUSU_BASE_KEY, KEYS.GAMES_PICKED_KEY, KEYS.KNOWN_ASKED];
     const lasting = Object.values(KEYS).filter((k) => !session.includes(k));
     const known = Object.values(siteStorage(lasting, slugs)).flat();
     expect(lasting.filter((k) => !known.includes(k))).toEqual([]);

@@ -2,6 +2,7 @@
  * 「あなただけが知っていること」 on the pages where lives are read: notices which of the lines with a second half were read,
  * and opens what the reader can know at a year whose other half they read before.
  */
+import { KNOWN_ASKED } from '../lib/storage-keys';
 import { addHalf, openedOf, readHalves } from '../lib/shitteiru/keep';
 
 /** Long enough to have read a line, too long for one that is only passed on the way down. */
@@ -13,6 +14,16 @@ export function lifeKnown(signal: AbortSignal): void {
   // Before anything is read, so that nothing opens under the eyes of somebody who is reading.
   const known = readHalves();
   for (const note of document.querySelectorAll<HTMLElement>('[data-known-other]')) note.hidden = !known.has(note.dataset.knownOther!);
+
+  // Somebody came for this very line: under it stands the way back to the thing they were looking at.
+  let asked: string[] = [];
+  try { asked = (sessionStorage.getItem(KNOWN_ASKED) ?? '').split(' '); } catch { /* no way back but the browser's */ }
+  const line = [...lines].find((l) => l.dataset.half === asked[0]);
+  const page = document.querySelector<HTMLAnchorElement>('[data-known-pairs] a')?.href;
+  if (line && page && asked[1] && !line.nextElementSibling?.matches('.kn-back')) {
+    const back = Object.assign(document.createElement('a'), { href: `${page}#${asked[1]}`, textContent: `← 「${asked[2]}」にもどる`, className: 'btn kn-back' });
+    line.append(document.createElement('br'), back);
+  }
 
   const news = document.querySelector<HTMLElement>('[data-known-pairs]');
   const before = news ? openedOf(news.dataset.knownPairs!, known) : 0;

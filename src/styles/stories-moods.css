@@ -195,8 +195,7 @@
 }
 
 @media (min-width: 720px) {
-  .sv-view,
-  .sv-more {
+  .sv-view {
     display: none;
   }
 }
@@ -229,12 +228,12 @@
   }
 
   .sv-in {
-    gap: 16px;
-    padding: 24px 0 28px;
+    gap: 14px;
+    padding: 22px 0 24px;
   }
 
   .sv-front {
-    grid-template-columns: 38.5% minmax(0, 1fr);
+    grid-template-columns: 31% minmax(0, 1fr);
     gap: 16px;
     align-items: center;
   }
@@ -251,15 +250,20 @@
     gap: 6px;
   }
 
-  .sv-more {
-    justify-self: center;
-    background: var(--t);
-    color: var(--g);
+  /* Covers alone, all of them in one row to slide along: the fourth looks in at the edge. */
+  .sv:not(.is-list) .sv-rest {
+    display: flex;
+    gap: 10px;
+    margin-inline: calc(50% - 50vw);
+    padding: 3px 16px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
   }
 
-  .sv-more[hidden],
-  .is-short li:nth-child(n + 4) {
-    display: none;
+  .sv:not(.is-list) .sv-rest li {
+    position: relative;
+    flex: 0 0 27.5%;
   }
 
   .sv:not(.is-list) .sv-side > :is(strong, .sv-hook, .shelf-next) {

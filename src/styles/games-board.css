@@ -316,6 +316,41 @@ html:has(.gf:not([hidden])) {
   --ph: 1;
 }
 
+/* The daily wall of a phone: the heading, today's and the next seven; the last sheet hangs the rest. */
+.pb .pb-more {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .board-in:not(.is-filtered) .is-short > li:nth-child(n + 10):not(.pb-more, .pb-end) {
+    display: none;
+  }
+
+  .board-in:not(.is-filtered) .is-short > .pb-more {
+    display: block;
+    grid-column: 1 / -1;
+    aspect-ratio: auto;
+  }
+}
+
+.pb-more button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 18px;
+  border: 0;
+  background: var(--hi);
+  color: var(--on-hi);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.pb-more strong {
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+}
+
 /* ---------- The bar at the foot of the window: whom one plays with, what one feels like ---------- */
 .gf {
   position: sticky;

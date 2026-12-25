@@ -44,7 +44,7 @@ const shelves = [
         <div class="sv-in">
           <h2 id={`${id}-title`}>{name}</h2>
           <a class="sv-front" href={storyPath(base, front.id)} data-new-id={`s:${front.id}`}>
-            <img {...pic(coverPath(base, front.id), 150, 300)} alt="" width="400" height="600" loading="lazy" decoding="async" />
+            <img {...pic(coverPath(base, front.id), 121, 300)} alt="" width="400" height="600" loading="lazy" decoding="async" />
             <span class="sv-say">
               {front.hook && <b>{front.hook}</b>}
               <strong>{titleParts(front.story.data.title).map((part) => <span class="nw">{part}</span>)}</strong>
@@ -70,7 +70,6 @@ const shelves = [
               ))}
             </ol>
           )}
-          {others.length > 3 && <button type="button" class="btn sv-more" data-shelf-more hidden>ほかの{others.length - 3}冊も見る</button>}
         </div>
       </section>
     ))
@@ -85,21 +84,6 @@ const shelves = [
     const shelves = document.querySelector<HTMLElement>('[data-shelves]');
     const button = document.querySelector<HTMLButtonElement>('[data-shelf-view]');
     if (!shelves || !button) return;
-    // A phone shows the book in front and one row of each shelf until more is asked for.
-    for (const more of shelves.querySelectorAll<HTMLButtonElement>('[data-shelf-more]')) {
-      const shelf = more.closest('section');
-      shelf?.classList.add('is-short');
-      more.hidden = false;
-      more.addEventListener(
-        'click',
-        () => {
-          shelf?.classList.remove('is-short');
-          more.hidden = true;
-          shelf?.querySelector<HTMLElement>('.sv-rest li:nth-child(4) a')?.focus({ preventScroll: true });
-        },
-        { signal },
-      );
-    }
     button.hidden = false;
     button.addEventListener(
       'click',
