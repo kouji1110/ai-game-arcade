@@ -156,3 +156,6 @@ body { word-break: auto-phrase; --ph: 1; }
   --btn-size: 19px;
 }
 /* ボタンここまで */
+
+/* はじめの画面では、下にかくれた「音」にTabで止まらない */
+body:has(#app[data-screen='title']) #mute { visibility: hidden; }

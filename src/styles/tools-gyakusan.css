@@ -42,8 +42,9 @@
 .gy button:focus-visible,
 .gy a:focus-visible,
 .gy select:focus-visible {
-  outline: 3px solid currentColor;
-  box-shadow: 0 0 0 6px var(--hi);
+  outline: 3px solid #0f1014;
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px #fff;
 }
 
 /* ---- the first screen: one column ---- */

@@ -393,3 +393,10 @@ button:focus-visible {
 .btn.main:not(:focus-visible) { clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
 /* 結果の地が影の色なので、主役は日の当たる所の色 */
 .btn.main:not(:disabled) { background: #ffe100; color: #221c4c; }
+
+/* キーボードでいまいる所: 黒と白の二重の枠。地が何色でも、どちらかが見える（scripts/look-focus.mjs で確かめる） */
+#app button:focus-visible {
+  outline: 3px solid #14181a;
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px #fff;
+}

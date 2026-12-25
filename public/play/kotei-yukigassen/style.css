@@ -549,3 +549,10 @@ button:focus-visible {
 .btn.main:not(:disabled) { border: var(--btn-line, 0); background: var(--btn); color: var(--btn-ink); box-shadow: var(--btn-in, none); }
 /* 白い紙の上では雪玉が見えないので、主役は冬の空の色 */
 .btn.main:not(:disabled) { background: #1c3ba6; color: #fff; box-shadow: inset 0 -6px 0 #12276f; }
+
+/* キーボードでいまいる所: 黒と白の二重の枠。地が何色でも、どちらかが見える（scripts/look-focus.mjs で確かめる） */
+#app button:focus-visible {
+  outline: 3px solid #14181a;
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px #fff;
+}

@@ -281,6 +281,10 @@
   outline-offset: 2px;
 }
 
+.cal-year button:focus-visible {
+  outline: 4px solid var(--text);
+}
+
 .cal-year canvas {
   display: block;
   width: 100%;

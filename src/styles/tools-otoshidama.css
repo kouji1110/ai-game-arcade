@@ -641,3 +641,8 @@
     animation: none;
   }
 }
+
+.od .od-yen input:focus-visible {
+  outline: 3px solid #0f1014;
+  outline-offset: 0;
+}

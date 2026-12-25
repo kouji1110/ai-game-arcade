@@ -26,8 +26,9 @@
   display: none;
 }
 .kb-drive :is(a, button, input, select):focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 2px;
+  outline: 3px solid #0f1014;
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px #fff;
 }
 .kb-glass {
   position: relative;

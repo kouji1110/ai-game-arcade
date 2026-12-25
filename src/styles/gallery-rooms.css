@@ -414,12 +414,22 @@
 
 /* ---------- The way to となり町の看板: the same sign by day and by night ---------- */
 .gal-kanban {
+  position: relative;
   display: block;
   background: #14131c;
   color: #fff;
   text-decoration: none;
 }
 
+/* The signs reach the edges of the screen: the line lies on them, not round them. */
+.gal-kanban:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 6px solid var(--hi);
+  outline: 4px solid #0f1014;
+  outline-offset: -10px;
+}
 .gal-kanban-row {
   display: flex;
 }

@@ -331,3 +331,10 @@ button:focus-visible {
 /* 遊んでいるあいだも、遊び終えたあとも、ボタンははじめの画面と同じ物 */
 .btn { border-radius: var(--btn-r, 999px); font-family: var(--btn-font); font-weight: var(--btn-weight); }
 .btn.main:not(:disabled) { border: var(--btn-line, 0); background: var(--btn); color: var(--btn-ink); box-shadow: var(--btn-in, none); }
+
+/* キーボードでいまいる所: 黒と白の二重の枠。地が何色でも、どちらかが見える（scripts/look-focus.mjs で確かめる） */
+#app button:focus-visible {
+  outline: 3px solid #14181a;
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px #fff;
+}

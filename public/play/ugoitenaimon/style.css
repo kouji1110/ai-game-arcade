@@ -380,3 +380,10 @@ button:focus-visible {
 .btn.main:not(:disabled) { border: var(--btn-line, 0); background: var(--btn); color: var(--btn-ink); box-shadow: var(--btn-in, none); }
 /* 結果の地がボタンと同じ夕やみの色なので、主役は西日の色 */
 .btn.main:not(:disabled) { background: #ffdf6b; color: #3b1230; }
+
+/* キーボードでいまいる所: 黒と白の二重の枠。地が何色でも、どちらかが見える（scripts/look-focus.mjs で確かめる） */
+#app button:focus-visible {
+  outline: 3px solid #14181a;
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px #fff;
+}
