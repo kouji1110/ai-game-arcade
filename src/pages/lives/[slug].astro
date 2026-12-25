@@ -91,6 +91,9 @@ const sceneList = entries.filter((e) => e.scene);
                   </span>
                 </a>
               ))}
+              {sceneList.length > 1 && (
+                <button type="button" class="btn btn-quiet" data-scenes-book hidden>{sceneList.length}つの場面だけを続けて読む</button>
+              )}
             </nav>
           )
         }
@@ -266,7 +269,7 @@ const sceneList = entries.filter((e) => e.scene);
     const slug = page.querySelector<HTMLElement>('[data-life-slug]')!.dataset.lifeSlug!;
     const ages = [...page.querySelectorAll<HTMLElement>('li[data-age]')].map((li) => Number(li.dataset.age));
     const coming = () => import('../../scripts/life-book');
-    const open = (at: () => { age: number; scene?: boolean }) => () =>
+    const open = (at: () => { age: number; scene?: boolean; only?: boolean }) => () =>
       void coming().then(({ openLife }) => signal.aborted || openLife(page, at(), signal)).catch(() => location.reload());
     opener.hidden = false;
     for (const name of ['pointerenter', 'focus'] as const) opener.addEventListener(name, () => void coming().catch(() => undefined), { once: true });
@@ -280,6 +283,11 @@ const sceneList = entries.filter((e) => e.scene);
     say();
     opener.addEventListener('click', open(() => ({ age: next() })), { signal });
     document.addEventListener('life-read', say, { signal });
+    const scenes = page.querySelector<HTMLButtonElement>('[data-scenes-book]');
+    if (scenes) {
+      scenes.hidden = false;
+      scenes.addEventListener('click', open(() => ({ age: 0, only: true })), { signal });
+    }
     for (const b of page.querySelectorAll<HTMLButtonElement>('[data-scene-book]')) {
       b.hidden = false;
       b.addEventListener('click', open(() => ({ age: Number(b.dataset.sceneBook), scene: true })), { signal });

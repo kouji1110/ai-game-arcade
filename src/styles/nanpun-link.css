@@ -60,7 +60,36 @@
   color: var(--on-hi);
 }
 
+.npn-hen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 6px 18px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+}
+
+.npn-hen:hover {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+@media (min-width: 721px) {
+  .npn-hen span {
+    display: none;
+  }
+}
+
 @media (max-width: 720px) {
+  .npn-hen {
+    width: 100%;
+  }
+
   .npn-link {
     padding: 18px;
   }

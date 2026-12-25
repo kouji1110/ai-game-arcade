@@ -30,7 +30,7 @@ export function createRoadArt(canvas, { pet = null, day = 0, snow = false, sunri
   const rig = buildRig(who.strokes);
   const walker = createWalker(rig, who.genes);
   // 昼も夜も、同じ所から始まる。家のならぶ所
-  const from = 41200;
+  const from = 44500;
   let prints = [];
   let cam = null;
   let late = 0;
@@ -65,10 +65,15 @@ export function createRoadArt(canvas, { pet = null, day = 0, snow = false, sunri
     c.setTransform(r, 0, 0, r, 0, 0);
     const hour = ((Date.now() / 3600e3 + 9) % 24);
     const dawn = sunrise && hour > 5.8 && hour < 16.5;
-    paintRoad(c, { at: cam, w, h, scale, low, mid, light: dawn ? NEW_YEAR : lightAt(Date.now()), sun: dawn ? { x: wide ? 0.5 : 0.68, y: wide ? 0.72 : 0.5, r: 0.26, color: '#e0432b' } : null, marks: false, prints, t, peaks: wide ? 0.6 : 1, flakes: snow && !calm ? Math.min(1, w / 1100 + 0.15) : 0 });
+    paintRoad(c, { at: cam, w, h, scale, low, mid, light: dawn ? NEW_YEAR : lightAt(Date.now()), sun: dawn ? { x: wide ? 0.5 : 0.68, y: wide ? 0.72 : 0.5, r: 0.26, color: '#e0432b' } : null, marks: false, prints, t, peaks: wide ? 0.95 : 1, flakes: snow && !calm ? Math.min(1, w / 1100 + 0.15) : 0 });
     c.save();
     c.translate(mid, low);
     c.scale(scale, scale);
+    // 足もとのかげ
+    c.beginPath();
+    c.ellipse(x - cam, 6, 92, 11, 0, 0, 7);
+    c.fillStyle = 'rgba(40,50,90,0.16)';
+    c.fill();
     c.translate(from + walker.base - walker.sim.start - cam, 0);
     creature(c, rig, walker.sim, { blink: t % 3.7 < 0.13 });
     parcel(c, rig, walker.sim);

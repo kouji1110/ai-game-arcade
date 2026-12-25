@@ -184,6 +184,10 @@
   white-space: nowrap;
 }
 
+.life-scenes .btn {
+  margin-top: 12px;
+}
+
 .life-walk {
   margin: 18px 0 0;
 }

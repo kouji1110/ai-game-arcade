@@ -35,11 +35,13 @@ function words(from: Element, told: Set<string> | undefined): HTMLElement {
   return p;
 }
 
-function bodyOf(list: HTMLElement, from: number): HTMLElement {
+/** `only`: the years that have a longer scene, each with its own short lines before it, so that the scene is understood. */
+function bodyOf(list: HTMLElement, from: number, only: boolean): HTMLElement {
   const body = document.createElement('div');
   const told = new Set<string>();
   let decade = -1;
   for (const li of list.querySelectorAll<HTMLElement>('li')) {
+    if (only && !li.querySelector('.ly-scene') && !li.matches('.future-line')) continue;
     if (li.matches('.future-line')) body.append(line('p', 'bk-note', li.textContent!.trim()));
     if (li.dataset.age === undefined) continue;
     const age = Number(li.dataset.age);
@@ -51,12 +53,13 @@ function bodyOf(list: HTMLElement, from: number): HTMLElement {
     const head = add(line('h3', 'bk-year', ''));
     if (age === from) told.clear();
     head.append(line('b', '', `${age}歳`), line('small', '', li.querySelector('.ly-when a')!.textContent!.trim()));
-    if (Math.floor(age / 10) > decade) {
+    if (only) head.dataset.bkTab = String(age);
+    else if (Math.floor(age / 10) > decade) {
       decade = Math.floor(age / 10);
       told.clear();
       head.dataset.bkTab = String(decade * 10);
     }
-    for (const p of li.querySelectorAll('.ly-what > p[data-half], .ly-what > p:not([class])')) add(words(p, age >= Math.min(10, from || 10) ? told : undefined));
+    for (const p of li.querySelectorAll('.ly-what > p[data-half], .ly-what > p:not([class])')) add(words(p, only || age >= Math.min(10, from || 10) ? told : undefined));
     const scene = li.querySelector('.ly-scene');
     if (!scene) continue;
     const title = scene.querySelector('summary')!;
@@ -70,16 +73,17 @@ function bodyOf(list: HTMLElement, from: number): HTMLElement {
   return body;
 }
 
-export function openLife(page: HTMLElement, at: { age: number; scene?: boolean }, signal: AbortSignal): void {
+export function openLife(page: HTMLElement, at: { age: number; scene?: boolean; only?: boolean }, signal: AbortSignal): void {
   const list = page.querySelector<HTMLElement>('[data-life-slug]')!;
   const slug = list.dataset.lifeSlug!;
-  const body = bodyOf(list, at.age);
+  const body = bodyOf(list, at.age, !!at.only);
   const age = (e: Element) => Number((e as HTMLElement).dataset.bkAge);
   const ages = (open: Element[]) => open.filter((e) => 'bkAge' in (e as HTMLElement).dataset).map(age);
   const start = body.querySelector(at.scene ? `[data-bk-scene="${at.age}"]` : `.bk-year[data-bk-age="${at.age}"]`) ?? undefined;
   const newest = Math.max(...ages([...body.children]));
   const keep = (read: number | undefined) => {
-    if (read === undefined) return;
+    // The years between the scenes have not been read: the bookmark stays.
+    if (read === undefined || at.only) return;
     try {
       localStorage.setItem(LIFE_SHIORI_KEY, JSON.stringify(markLife(parseLifeShiori(localStorage.getItem(LIFE_SHIORI_KEY)), slug, { read }, Date.now())));
     } catch { /* the book opens all the same */ }
@@ -91,9 +95,9 @@ export function openLife(page: HTMLElement, at: { age: number; scene?: boolean }
   openBook({
     body,
     start: at.age > 0 || at.scene ? start : undefined,
-    title: page.querySelector('h1')!.textContent!.trim(),
+    title: page.querySelector('h1')!.textContent!.trim() + (at.only ? '　長い場面' : ''),
     before: [...page.querySelectorAll('.life-born span')].map((e) => e.textContent!.trim()).join('　'),
-    end: page.querySelector('.life-end')!.textContent!.trim(),
+    end: at.only ? '長い場面は、ここまでです。あいだの年は、ページにあります。' : page.querySelector('.life-end')!.textContent!.trim(),
     ground: `oklch(0.5 0.12 ${getComputedStyle(page).getPropertyValue('--hue')})`,
     position: 0,
     scale: 1,
@@ -116,7 +120,7 @@ export function openLife(page: HTMLElement, at: { age: number; scene?: boolean }
       clearTimeout(timer);
       if (finished) keep(newest);
       document.dispatchEvent(new Event('life-read'));
-      if (finished) return page.querySelector('.life-end')!.scrollIntoView({ block: 'center' });
+      if (finished && !at.only) return page.querySelector('.life-end')!.scrollIntoView({ block: 'center' });
       // The page stands where the book was shut.
       const last = Math.min(...lying);
       if (Number.isFinite(last) && last > 0) page.querySelector(`#age-${last}`)?.scrollIntoView();

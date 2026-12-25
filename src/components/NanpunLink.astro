@@ -1,8 +1,10 @@
 ---
+import { HEN } from '../lib/hen';
 import { MINUTES } from '../lib/nanpun';
 import { joinBase } from '../lib/paths';
 /** The way into 「いま、何分ありますか」: pressing a length opens a plan at once. */
-const page = joinBase(import.meta.env.BASE_URL, 'nanpun/');
+const base = import.meta.env.BASE_URL;
+const page = joinBase(base, 'nanpun/');
 ---
 
 <section class="npn-link" aria-labelledby="npn-link-title">
@@ -19,4 +21,19 @@ const page = joinBase(import.meta.env.BASE_URL, 'nanpun/');
       ))
     }
   </ul>
+  <a class="npn-hen" href={joinBase(base, HEN[0])} data-hen={base}><span>決められないなら、</span>変なのを1つだけ</a>
 </section>
+
+<script>
+  import { henOrder } from '../lib/hen';
+  import { onPage } from '../lib/page-life';
+  import { joinBase } from '../lib/paths';
+
+  // Kept for the whole visit: every return to the home page brings the next one.
+  const order = henOrder();
+  let at = 0;
+  onPage('hen', () => {
+    const link = document.querySelector<HTMLAnchorElement>('[data-hen]');
+    if (link) link.href = joinBase(link.dataset.hen!, order[at++ % order.length]!);
+  });
+</script>

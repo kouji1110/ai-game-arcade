@@ -70,6 +70,9 @@
 .road-go b {
   font-size: var(--fs-md);
 }
+.road-go b::after {
+  content: ' →' / '';
+}
 .road-go:hover {
   background: #1d1b22;
   color: #ffffff;
