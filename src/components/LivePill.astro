@@ -12,7 +12,7 @@ const base = import.meta.env.BASE_URL;
 const entries = parseDevlog(devlogSource);
 const latest = entries.at(-1);
 const run = entries.length;
-const nextAt = latest?.time ? nextShift(latest.time) : undefined;
+const nextAt = latest?.time ? nextShift(latest.time, latest.date) : undefined;
 const nextAtIso = latest?.time ? nextShiftAt(latest.date, latest.time) : undefined;
 ---
 

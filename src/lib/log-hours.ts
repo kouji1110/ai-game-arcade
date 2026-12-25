@@ -24,6 +24,17 @@ export function broughtBy(runs: readonly LogEntry[], words: string): LogEntry | 
   return inTime.find((e) => bare(e.title).includes(name)) ?? inTime.find((e) => didIn(e).includes(name));
 }
 
+/** The works a run speaks of in its heading and its three lines, in that order: the pictures beside it on /log/. */
+export function namedIn<T extends { words: string }>(run: LogEntry, works: readonly T[], most = 3): T[] {
+  const said = bare([...run.gist, run.title].join('\n'));
+  return works
+    .map((work) => ({ work, at: said.indexOf(bare(work.words)) }))
+    .filter(({ work, at }) => at >= 0 && [...bare(work.words)].length > 2)
+    .toSorted((a, b) => a.at - b.at)
+    .slice(0, most)
+    .map(({ work }) => work);
+}
+
 /** `works`: what appeared that day, with the words the log calls each by. What no run names stands in `loose`. */
 export function hoursOf<T extends { words: string }>(runs: readonly LogEntry[], works: readonly T[]): { hours: HourOf<T>[]; loose: T[] } {
   const by = new Map<number | undefined, HourOf<T>>();

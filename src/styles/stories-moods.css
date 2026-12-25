@@ -1,0 +1,296 @@
+/* The short stories by mood (StoryShelves.astro): bands from edge to edge, each in the colour of the book in front. */
+.sv-moods {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  padding: 12px 0 28px;
+}
+
+.sv-moods p {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+}
+
+.sv-moods ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sv {
+  margin: 0 calc(50% - 50vw);
+}
+
+.sv-band {
+  background: var(--g);
+  color: var(--t);
+  scroll-margin-top: 57px;
+}
+
+.sv-light {
+  --t: #fff;
+}
+
+.sv-dark {
+  --t: #14161b;
+}
+
+.sv-band a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.sv-band a:focus-visible {
+  outline: 4px solid var(--t);
+  outline-offset: 6px;
+}
+
+.sv-in {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 28px clamp(32px, 4vw, 72px);
+  align-items: start;
+  width: var(--page);
+  margin: 0 auto;
+  padding: 56px 0 64px;
+}
+
+.sv-in h2 {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: clamp(1.9rem, 3.6vw, 3.2rem);
+  line-height: 1.25;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.sv-front {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: end;
+}
+
+.sv-front img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-md);
+}
+
+.sv-say {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.sv-say b {
+  font-family: var(--display);
+  font-size: clamp(1.25rem, 1.9vw, 1.7rem);
+  font-weight: 800;
+  line-height: 1.5;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.sv-band strong {
+  font-size: var(--fs-base);
+  line-height: 1.45;
+}
+
+.sv-band .nw {
+  display: inline-block;
+}
+
+.sv-min {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sv-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.sv-marks:not(:has(.shelf-mark)):not(.is-new .sv-marks) {
+  display: none;
+}
+
+.is-new .sv-marks .new-chip {
+  display: inline-flex;
+}
+
+.sv-rest {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sv-book {
+  display: grid;
+  gap: 12px;
+}
+
+.sv-side {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  justify-items: start;
+  min-width: 0;
+}
+
+.sv-hook {
+  font-size: var(--fs-sm);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+@media (hover: hover) {
+  .sv-book:hover .book-cover,
+  .sv-front:hover img {
+    transform: translateY(-3px);
+  }
+}
+
+@media (max-width: 1099px) {
+  .sv-in {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 40px 0 48px;
+  }
+
+  .sv-front {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+}
+
+.sv-view {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  cursor: pointer;
+}
+
+.sv-view[hidden] {
+  display: none;
+}
+
+@media (min-width: 720px) {
+  .sv-view,
+  .sv-more {
+    display: none;
+  }
+}
+
+/* Two or three rows: the words stand beside their covers. */
+@media (min-width: 720px) {
+  .is-many .sv-book {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 14px;
+  }
+}
+
+@media (max-width: 719px) {
+  .sv-moods {
+    gap: 8px;
+    padding: 4px 0 20px;
+  }
+
+  .sv-moods p {
+    width: 100%;
+  }
+
+  .sv-moods ul {
+    gap: 6px;
+  }
+
+  .sv-moods .btn {
+    padding: 0 11px;
+    font-size: var(--fs-sm);
+  }
+
+  .sv-in {
+    gap: 16px;
+    padding: 24px 0 28px;
+  }
+
+  .sv-front {
+    grid-template-columns: 38.5% minmax(0, 1fr);
+    gap: 16px;
+    align-items: center;
+  }
+
+  .sv-front img {
+    border-radius: 8px;
+  }
+
+  .sv-rest {
+    gap: 14px 10px;
+  }
+
+  .sv-book {
+    gap: 6px;
+  }
+
+  .sv-more {
+    justify-self: center;
+    background: var(--t);
+    color: var(--g);
+  }
+
+  .sv-more[hidden],
+  .is-short li:nth-child(n + 4) {
+    display: none;
+  }
+
+  .sv:not(.is-list) .sv-side > :is(strong, .sv-hook, .shelf-next) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .sv.is-list .sv-rest {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sv.is-list .sv-book {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+  }
+}
+
+/* What to do for somebody who still cannot choose: one line under the last shelf. */
+.sv-ask {
+  margin: 24px 0 0;
+}
+
+.sv-ask a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text);
+  font-weight: 700;
+  text-underline-offset: 0.3em;
+}

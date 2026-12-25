@@ -1,7 +1,10 @@
 ---
 import LogBody from './LogBody.astro';
 import { LOG_KIND_LABELS, formatLogDate, headlineOf, inlineHtml, mistakesOf, plainTitle, withOwner, type LogEntry, type LogSection } from '../lib/devlog';
+import { namedIn } from '../lib/log-hours';
 import { logDayPath } from '../lib/paths';
+import { pic } from '../lib/pic';
+import type { WorkPicture } from '../pages/log/_works';
 
 interface Props {
   groups: { date: string; entries: LogEntry[] }[];
@@ -9,9 +12,11 @@ interface Props {
   openIndex?: number;
   /** Runs of a day that this page leaves out ("YYYY-MM-DD" → how many): linked to the day's page. */
   rest?: Map<string, number>;
+  /** Every work: those a run speaks of hang beside it. */
+  works?: readonly { title: string; href: string; words: string; picture: WorkPicture }[];
 }
 
-const { groups, openIndex, rest } = Astro.props;
+const { groups, openIndex, rest, works = [] } = Astro.props;
 const base = import.meta.env.BASE_URL;
 
 const says = (s: LogSection | undefined) => !!s && s.items.some((i) => i.text.trim() && !/^なし[。.]?$/.test(i.text.trim()));
@@ -27,6 +32,7 @@ const hasMistake = (e: LogEntry) => mistakesOf([e]).length > 0;
         <section class="log-day" aria-label={formatLogDate(group.date)}>
           <div class="log-entries">
             {group.entries.map((entry) => ({ entry, ...headlineOf(entry) })).map(({ entry, head, rest: gist }) => (
+              <div class="log-row">
               <details class="log-entry" id={`entry-${entry.index + 1}`} open={entry.index === openIndex}>
                 <summary>
                   <span class="log-head">
@@ -60,6 +66,20 @@ const hasMistake = (e: LogEntry) => mistakesOf([e]).length > 0;
                 {head !== plainTitle(entry.title) && <p class="log-all">この回の仕事：{plainTitle(entry.title)}</p>}
                 <LogBody entry={entry} />
               </details>
+              {namedIn(entry, works).length > 0 && (
+                <ul class="log-pics">
+                  {namedIn(entry, works).map(({ title, href, picture }) => (
+                    <li style={`--r:${picture.ratio.toFixed(3)}`}>
+                      <a href={href} aria-label={title}>
+                        {picture.src
+                          ? <img {...pic(picture.src, 96 * picture.ratio, 150 * picture.ratio)} alt="" loading="lazy" decoding="async" />
+                          : <span aria-hidden="true" set:html={picture.svg} />}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              </div>
             ))}
             {left > 0 && (
               <a class="log-rest" href={logDayPath(base, group.date)}>

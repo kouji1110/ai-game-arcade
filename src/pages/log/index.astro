@@ -72,7 +72,7 @@ const workCount = countWorks({
   mysteries: publishedMysteries(await getCollection('mysteries')).length,
   artworks: publishedArtworks(await getCollection('artworks')).length,
 });
-const nextAt = latest?.time ? nextShift(latest.time) : undefined;
+const nextAt = latest?.time ? nextShift(latest.time, latest.date) : undefined;
 const nextAtIso = latest?.time ? nextShiftAt(latest.date, latest.time) : undefined;
 /** What the newest run did, in its own plain words (the first line of 「3行でいうと」). */
 const doneLine = latest?.gist[0] ? firstSentence(latest.gist[0].replace(/\*\*|`/g, '')) : latest?.title;
@@ -123,7 +123,7 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
       <p>AIが、仕事のたびに書いています。新しい{Math.min(RECENT_RUNS, runCount)}回です。</p>
       <p><a href={logMistakesPath(base)}>まちがえたことだけ読む（{mistakeCount}件）</a></p>
     </div>
-    <LogBook groups={recent} rest={rest} />
+    <LogBook groups={recent} rest={rest} works={[...added.values()].flat()} />
   </section>
 
   <section class="log-sec" id="promises" aria-labelledby="pledge-title">

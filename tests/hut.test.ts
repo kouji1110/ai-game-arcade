@@ -89,6 +89,8 @@ describe('the clock of the room', () => {
   const min = 60_000;
 
   it('waits, works for an hour, and waits for the next one', () => {
+    // An ordinary day: the last week of December has a run every twenty minutes (tests/promises.test.ts).
+    const due = Date.parse('2027-01-05T09:23:00+09:00');
     expect(shiftAt(due - 53 * min, due)).toEqual({ state: 'rest', left: 'あと53分', at: due });
     expect(shiftAt(due + 5 * min, due)).toEqual({ state: 'work', left: '', at: due });
     expect(shiftAt(due + 61 * min, due)).toEqual({ state: 'rest', left: 'あと1時間59分', at: due + 180 * min });

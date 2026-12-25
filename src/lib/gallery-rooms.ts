@@ -27,13 +27,14 @@ const PLACES: Room = {
   name: '行ってみる',
   note: '番号を変えると、ちがう場所に着きます。',
   columns: [
-    { wide: 490, works: [{ id: 'shiranai-teiryujo', ratio: 4 / 3, who: 'yakin', says: '夜勤明けです。ここで、待たせてください。', phone: 'wide' }] },
-    { wide: 270, works: [{ id: 'furitsumoru', ratio: 3 / 4, who: 'yukidaruma', says: '雪のことなら、わたしに聞いて。', phone: 'tall' }] },
-    { wide: 270, works: [
+    { wide: 400, works: [{ id: 'shiranai-teiryujo', ratio: 4 / 3, who: 'yakin', says: '夜勤明けです。ここで、待たせてください。', phone: 'wide' }] },
+    { wide: 214, works: [{ id: 'furitsumoru', ratio: 3 / 4, who: 'yukidaruma', says: '雪のことなら、わたしに聞いて。', phone: 'tall' }] },
+    { wide: 214, works: [
       { id: 'mumeito-sokuryozu', ratio: 4 / 3, who: 'sokuryo', says: 'この島、測りに行きたいなあ。' },
       { id: 'toji-no-kage', ratio: 4 / 3, who: 'kansoku', says: '影の長さ、合っています。' },
     ] },
-    { wide: 270, works: [{ id: 'madogawa-no-seki', ratio: 3 / 4, who: 'denwa', says: 'あ、うちの明かりだ。もう切るね。', phone: 'tall' }] },
+    { wide: 214, works: [{ id: 'madogawa-no-seki', ratio: 3 / 4, who: 'denwa', says: 'あ、うちの明かりだ。もう切るね。', phone: 'tall' }] },
+    { wide: 214, works: [{ id: 'nakunatta-kuni', ratio: 3 / 4, who: 'kisha', says: 'この国の人に、話を聞きたかった。', phone: 'tall' }] },
   ],
 };
 const HOMES: Room = {
@@ -54,7 +55,7 @@ const HANDS: Room = {
   name: 'さわると変わる',
   note: '美術館ですが、さわってください。',
   columns: [
-    { wide: 285, works: [{ id: 'hodoite-amu', ratio: 1, who: 'hitsuji', says: 'それ、もとは、わたしです。' }] },
+    { wide: 285, works: [{ id: 'hodoite-amu', ratio: 1, who: 'hitsuji', says: 'それ、もとは、わたしです。' }, { id: 'kaigara-no-nikki', ratio: 4 / 3, who: 'kasa', says: '貝にも、寒い冬があったのね。' }] },
     { wide: 270, works: [
       { id: 'jimen-no-danmen', ratio: 4 / 3, who: 'inu', says: 'うちの犬が、ほりたがっています。' },
       { id: 'suna-no-niwa', ratio: 4 / 3, who: 'kakashi', says: '足あとを付けたのは、わたしではない。' },

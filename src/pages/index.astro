@@ -84,7 +84,7 @@ const openPledges = pledgesForVisitors(book.map((p, i) => ({ ...p, key: bookKeys
   .slice(0, 1);
 const pledgeScore = promiseStats(book);
 const mistakeCount = mistakesOf(logEntries).length;
-const nextAt = latestLog?.time ? nextShift(latestLog.time) : undefined;
+const nextAt = latestLog?.time ? nextShift(latestLog.time, latestLog.date) : undefined;
 const nextAtIso = latestLog?.time ? nextShiftAt(latestLog.date, latestLog.time) : undefined;
 // 最近増えたもの: shown to everyone, so a first-time visitor sees that the site grows.
 const lifePeople = publishedPeople(await getCollection('people'));

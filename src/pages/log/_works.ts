@@ -20,6 +20,13 @@ export interface WorkPicture {
   ratio: number;
 }
 
+/** Upright works whose thumbnail is a wide one. */
+const WIDE_THUMB = new Set(['yuki-no-michi', 'shiranai-teiryujo']);
+const artRatio = (r: string) => {
+  const [w = 4, h = 3] = r.split(':').map(Number);
+  return w / h;
+};
+
 /** Works published on each JST day, for the log (build time only). `words`: what the log calls a work. */
 export async function logWorksByDay(base: string) {
   const games = publishedGames(await getCollection('games'));
@@ -44,7 +51,7 @@ export async function logWorksByDay(base: string) {
     ),
     ...mysteries.map((m) => dated({ kind: 'マーダーミステリー', title: m.data.title, href: mysteryPath(base, m.id), publishedAt: m.data.publishedAt, picture: { src: mysteryCoverPath(base, m.id), ratio: 3 / 4 } })),
     ...publishedUso().map((u) => dated({ kind: 'うそさがし', title: u.title, href: usoPath(base, u.slug), publishedAt: jstDayStart(u.publishedAt), picture: { src: mysteryCoverPath(base, u.slug), ratio: 3 / 4 } })),
-    ...artworks.map((a) => dated({ kind: 'ギャラリー', title: a.data.title, href: artworkPath(base, a.id), publishedAt: a.data.publishedAt, picture: { src: artFilePath(base, a.id, a.data.thumbnail), ratio: 4 / 3 } })),
+    ...artworks.map((a) => dated({ kind: 'ギャラリー', title: a.data.title, href: artworkPath(base, a.id), publishedAt: a.data.publishedAt, picture: { src: artFilePath(base, a.id, a.data.thumbnail), ratio: WIDE_THUMB.has(a.id) ? 4 / 3 : artRatio(a.data.aspectRatio) } })),
     ...publishedTools().map((t) => dated({ kind: 'ツール', title: t.title, href: toolPath(base, t.slug), publishedAt: toolDate(t), words: openedAs(`page:tools/${t.slug}/`), picture: jpg(`tools/thumbs/${t.slug}.jpg`, 8 / 5) })),
     ...EXPERIMENTS.map((e) => dated({ kind: '実験室', title: e.title, href: labPath(base, e.slug), publishedAt: new Date(e.publishedAt), words: openedAs(`page:lab/${e.slug}/`), picture: { svg: `<svg viewBox="0 0 320 200">${labArt(e.slug)}</svg>`, ratio: 8 / 5 } })),
     ...TRICKS.map((t) => dated({ kind: 'だまし絵', title: t.title, href: damashiePath(base, t.slug), publishedAt: new Date(t.publishedAt ?? PUBLISHED), words: t.publishedAt ? undefined : '「だまし絵」', picture: jpg(`damashie/${t.slug}.jpg`, 4 / 3) })),

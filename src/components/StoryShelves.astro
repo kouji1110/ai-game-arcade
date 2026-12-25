@@ -1,0 +1,114 @@
+---
+/** The short stories by mood (src/lib/story-shelves.ts): bands from edge to edge, each in the colour of the book in front. */
+import type { CollectionEntry } from 'astro:content';
+import BookCover from './BookCover.astro';
+import { inkOn } from '../lib/openings';
+import { coverPath, storyPath } from '../lib/paths';
+import { pic } from '../lib/pic';
+import { storyLength } from '../lib/stories';
+import { SHELVES, groundOf, unshelved } from '../lib/story-shelves';
+import { titleParts } from '../lib/title-parts';
+
+interface Props {
+  shorts: readonly CollectionEntry<'stories'>[];
+}
+const { shorts } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const waiting = unshelved(shorts.map((s) => s.id));
+const shelves = [
+  ...(waiting.length ? [{ id: 'todoita', name: '届いたばかり', books: waiting.map((id) => ({ id, hook: '' })) }] : []),
+  ...SHELVES,
+]
+  .map((shelf) => ({
+    ...shelf,
+    books: shelf.books.flatMap((b) => {
+      const story = shorts.find((s) => s.id === b.id);
+      return story ? [{ ...b, story, minutes: storyLength(story).minutes }] : [];
+    }),
+  }))
+  .filter((shelf) => shelf.books.length > 0);
+---
+
+<nav class="sv-moods" aria-label="どんな話かでえらぶ">
+  <p>どんな話を読みたいですか</p>
+  <ul>
+    {shelves.map((s) => <li><a class="btn btn-quiet" href={`#${s.id}`}>{s.name}</a></li>)}
+  </ul>
+  <button type="button" class="sv-view" data-shelf-view aria-pressed="false" hidden>あらすじも見る</button>
+</nav>
+
+<div class="sv" data-shelves>
+  {
+    shelves.map(({ id, name, books: [front, ...others] }) => (
+      <section class={`sv-band sv-${inkOn(groundOf(front.id))}`} style={`--g:${groundOf(front.id)}`} id={id} aria-labelledby={`${id}-title`}>
+        <div class="sv-in">
+          <h2 id={`${id}-title`}>{name}</h2>
+          <a class="sv-front" href={storyPath(base, front.id)} data-new-id={`s:${front.id}`}>
+            <img {...pic(coverPath(base, front.id), 150, 300)} alt="" width="400" height="600" loading="lazy" decoding="async" />
+            <span class="sv-say">
+              {front.hook && <b>{front.hook}</b>}
+              <strong>{titleParts(front.story.data.title).map((part) => <span class="nw">{part}</span>)}</strong>
+              <span class="sv-min">{front.minutes}分</span>
+              <span class="sv-marks" data-mark-for={front.id}><span class="chip new-chip">新着</span></span>
+            </span>
+          </a>
+          {others.length > 0 && (
+            <ol class:list={['sv-rest', others.length > 3 && 'is-many']}>
+              {others.map((b) => (
+                <li>
+                  <a class="sv-book" href={storyPath(base, b.id)} data-new-id={`s:${b.id}`}>
+                    <BookCover id={b.id} />
+                    <span class="sv-side">
+                      <strong>{titleParts(b.story.data.title).map((part) => <span class="nw">{part}</span>)}</strong>
+                      <span class="sv-hook">{b.hook || b.story.data.description}</span>
+                      <span class="sv-min">{b.minutes}分</span>
+                      {b.story.data.hourly && <span class="shelf-next" data-hours-for={b.id} hidden />}
+                      <span class="sv-marks" data-mark-for={b.id}><span class="chip new-chip">新着</span></span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          )}
+          {others.length > 3 && <button type="button" class="btn sv-more" data-shelf-more hidden>ほかの{others.length - 3}冊も見る</button>}
+        </div>
+      </section>
+    ))
+  }
+</div>
+
+<script>
+  import { onPage } from '../lib/page-life';
+
+  /** Phones show covers alone; 「あらすじも見る」 puts one book to a row with its line. */
+  onPage('stories-view', (signal) => {
+    const shelves = document.querySelector<HTMLElement>('[data-shelves]');
+    const button = document.querySelector<HTMLButtonElement>('[data-shelf-view]');
+    if (!shelves || !button) return;
+    // A phone shows the book in front and one row of each shelf until more is asked for.
+    for (const more of shelves.querySelectorAll<HTMLButtonElement>('[data-shelf-more]')) {
+      const shelf = more.closest('section');
+      shelf?.classList.add('is-short');
+      more.hidden = false;
+      more.addEventListener(
+        'click',
+        () => {
+          shelf?.classList.remove('is-short');
+          more.hidden = true;
+          shelf?.querySelector<HTMLElement>('.sv-rest li:nth-child(4) a')?.focus({ preventScroll: true });
+        },
+        { signal },
+      );
+    }
+    button.hidden = false;
+    button.addEventListener(
+      'click',
+      () => {
+        const list = shelves.classList.toggle('is-list');
+        button.setAttribute('aria-pressed', String(list));
+        button.textContent = list ? '表紙だけにする' : 'あらすじも見る';
+      },
+      { signal },
+    );
+  });
+</script>

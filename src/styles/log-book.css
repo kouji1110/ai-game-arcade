@@ -9,8 +9,7 @@
   scroll-margin-top: 84px;
 }
 
-.log-entry + .log-entry,
-.log-day + .log-day .log-entry:first-child {
+.log-day + .log-day .log-row:first-child {
   border-top: 1px solid var(--line);
 }
 
@@ -20,10 +19,6 @@
   padding: 30px 0 20px;
   cursor: pointer;
   list-style: none;
-}
-
-.log-day:first-child .log-entry:first-child > summary {
-  padding-top: 0;
 }
 
 .log-entry summary::-webkit-details-marker {
@@ -228,22 +223,22 @@
   }
 
   /* On a phone the newest run tells its three lines; the others are a number and a title until they are opened. */
-  :is(.log-day + .log-day .log-entry, .log-entry + .log-entry):not([open]) :is(.log-gist, .log-flag, .log-open-closed) {
+  :is(.log-day + .log-day, .log-row + .log-row) .log-entry:not([open]) :is(.log-gist, .log-flag, .log-open-closed) {
     display: none;
   }
 
-  :is(.log-day + .log-day .log-entry, .log-entry + .log-entry):not([open]) > summary {
+  :is(.log-day + .log-day, .log-row + .log-row) .log-entry:not([open]) > summary {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 0 12px;
     padding: 14px 0;
   }
 
-  :is(.log-day + .log-day .log-entry, .log-entry + .log-entry):not([open]) :is(.log-head, .log-title) {
+  :is(.log-day + .log-day, .log-row + .log-row) .log-entry:not([open]) :is(.log-head, .log-title) {
     grid-column: 1;
   }
 
-  :is(.log-day + .log-day .log-entry, .log-entry + .log-entry):not([open]) .log-foot {
+  :is(.log-day + .log-day, .log-row + .log-row) .log-entry:not([open]) .log-foot {
     grid-area: 1 / 2 / 3 / 3;
   }
 }
@@ -253,4 +248,66 @@
   margin: 0 0 16px;
   color: var(--muted);
   font-size: var(--fs-sm);
+}
+
+/* The works a run speaks of, beside its three lines (over the 「くわしく」 of a phone they stand under them). */
+.log-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 140px;
+  gap: 0 40px;
+  align-items: start;
+}
+
+.log-row + .log-row {
+  border-top: 1px solid var(--line);
+}
+
+.log-day:first-child .log-row:first-child .log-entry > summary {
+  padding-top: 0;
+}
+
+.log-entry[open] {
+  grid-column: 1 / -1;
+}
+
+.log-pics {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 30px 0 24px;
+  list-style: none;
+}
+
+.log-day:first-child .log-row:first-child .log-pics {
+  padding-top: 0;
+}
+
+.log-pics :is(img, svg) {
+  display: block;
+  width: 140px;
+  aspect-ratio: var(--r);
+  border-radius: var(--r-sm);
+  object-fit: cover;
+}
+
+.log-entry[open] + .log-pics {
+  grid-column: 1 / -1;
+  flex-direction: row;
+}
+
+@media (max-width: 900px) {
+  .log-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .log-pics,
+  .log-day:first-child .log-row:first-child .log-pics {
+    flex-direction: row;
+    padding: 0 0 22px;
+  }
+
+  .log-pics :is(img, svg) {
+    width: calc(96px * var(--r));
+  }
 }

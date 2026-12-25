@@ -249,13 +249,18 @@ for (const path of paths) {
     html = mapCard(d, `data:image/png;base64,${shot.toString('base64')}`, '登録なしで、すぐ遊べます。毎日かわる問題も');
   } else if (path === '/stories/' || path === '/lives/') {
     // The covers, or the prints of the people, side by side.
-    const [wall, say] = path === '/stories/' ? ['.books', 'AIが書いた短編と連載。3分から読めます'] : ['.life-wall', '架空の人たちの一生を、0歳から1年ずつ'];
+    const [wall, say] = path === '/stories/' ? ['.sv-rest', 'AIが書いた短編と連載。3分から読めます'] : ['.life-wall', '架空の人たちの一生を、0歳から1年ずつ'];
     const wide = await browser.newPage({ viewport: { width: 1240, height: 1200 }, colorScheme: 'light' });
     await wide.goto(site + path);
-    await wide.addStyleTag({ content: `${wall}{gap:8px!important;grid-template-columns:repeat(6,1fr)!important}.book-side,.book-ask,.life-wall a>:not(img),.lw-you,.lw-dock{display:none!important}.life-wall .life-pic{opacity:1!important;outline:0!important}.site-header{display:none!important}` });
-    await wide.locator(wall).scrollIntoViewIfNeeded();
+    // The shelves of the stories as one wall.
+    await wide.evaluate(() => {
+      const [wall, ...others] = document.querySelectorAll('.sv-rest');
+      wall?.append(...others.flatMap((o) => [...o.children]));
+    });
+    await wide.addStyleTag({ content: `${wall}{gap:8px!important;grid-template-columns:repeat(6,1fr)!important}.sv-side,.life-wall a>:not(img),.lw-you,.lw-dock{display:none!important}.sv-book{display:block!important}.life-wall .life-pic{opacity:1!important;outline:0!important}.site-header{display:none!important}` });
+    await wide.locator(wall).first().scrollIntoViewIfNeeded();
     await wide.waitForTimeout(1500);
-    const shot = await wide.locator(wall).screenshot();
+    const shot = await wide.locator(wall).first().screenshot();
     await wide.close();
     html = mapCard(d, `data:image/png;base64,${shot.toString('base64')}`, say);
   } else if (path === '/lives/tanpen/') {

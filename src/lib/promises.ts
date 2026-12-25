@@ -136,8 +136,28 @@ function minutesToNext(time: string): number | undefined {
   return 180 - past;
 }
 
-/** "21:23" -> the next shift's scheduled time ("0:23"). */
-export function nextShift(time: string): string | undefined {
+/** From 24 to 31 December 2026 a run starts every 20 minutes (the owner's request): at 10, 30 and 50 past, every third hour at 23 in place of 30. */
+const BUSY = { from: Date.parse('2026-12-24T00:00:00+09:00'), to: Date.parse('2027-01-01T00:00:00+09:00') };
+const isBusy = (ms: number) => ms >= BUSY.from && ms < BUSY.to;
+const HOUR = 60 * 60_000;
+/** The slots of the busy days round a moment: the last one that has begun and the next one. */
+function busySlots(ms: number): { last: number; next: number } {
+  const slots = [-1, 0, 1].flatMap((d) => {
+    const hour = (Math.floor(ms / HOUR) + d) * HOUR;
+    // Japan is nine whole hours ahead, so the third hours are the same as in UTC.
+    return [10, (hour / HOUR) % 3 === 0 ? 23 : 30, 50].map((m) => hour + m * 60_000);
+  });
+  const next = slots.find((t) => t > ms)!;
+  // After the last of these days the old timetable goes on.
+  return { last: slots.findLast((t) => t <= ms)!, next: next < BUSY.to ? next : BUSY.to + 23 * 60_000 };
+}
+/** How long a run of the busy days is shown at work: after that the next one is counted down to. */
+const BUSY_WORK = 10 * 60_000;
+
+/** "21:23" -> the next shift's scheduled time ("0:23"); with its date, one of the busy days has its own. */
+export function nextShift(time: string, date?: string): string | undefined {
+  const at = date === undefined ? undefined : nextShiftAt(date, time);
+  if (at) return new Date(at).toLocaleTimeString('ja-JP', { timeZone: 'Asia/Tokyo', hour: 'numeric', minute: '2-digit' });
   const wait = minutesToNext(time);
   if (wait === undefined) return undefined;
   const [h, min] = time.split(':').map(Number);
@@ -149,6 +169,7 @@ export function nextShiftAt(date: string, time: string): string | undefined {
   const at = new Date(`${date}T${time.padStart(5, '0')}:00+09:00`);
   const wait = minutesToNext(time);
   if (Number.isNaN(at.getTime()) || wait === undefined) return undefined;
+  if (isBusy(at.getTime())) return new Date(busySlots(at.getTime()).next).toISOString();
   return new Date(at.getTime() + wait * 60_000).toISOString();
 }
 
@@ -184,10 +205,15 @@ const SHIFT_MS = 3 * 60 * 60_000;
 
 /**
  * The run to count down to: the given one until an hour after it was due, then the first
- * later slot of the three-hour schedule. A missed run must not leave the countdown stuck.
+ * later slot of the three-hour schedule (on the busy days: the slot of the moment). A missed run must not leave the countdown stuck.
  */
 export function upcomingShift(nowMs: number, dueMs: number): number {
   if (!Number.isFinite(dueMs)) return dueMs;
+  if (isBusy(nowMs)) {
+    const { last, next } = busySlots(nowMs);
+    return nowMs - last < BUSY_WORK ? last : next;
+  }
+  if (nowMs >= BUSY.to && dueMs < BUSY.to) dueMs = BUSY.to + 23 * 60_000;
   const late = nowMs - dueMs - 60 * 60_000;
   return late < 0 ? dueMs : dueMs + (Math.floor(late / SHIFT_MS) + 1) * SHIFT_MS;
 }

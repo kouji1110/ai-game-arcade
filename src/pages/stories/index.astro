@@ -2,11 +2,11 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TanpenBooks from '../../components/TanpenBooks.astro';
-import { countChars, nextEpisodeNote, publishedStories, readingMinutes, shelfEntries, storyLength } from '../../lib/stories';
+import { countChars, nextEpisodeNote, publishedStories, readingMinutes, shelfEntries } from '../../lib/stories';
 import { joinBase, storyPath, tanpenPath } from '../../lib/paths';
 import { TANPEN_DOOR } from '../../lib/tanpen-shelf';
-import { titleParts } from '../../lib/title-parts';
 import BookCover from '../../components/BookCover.astro';
+import StoryShelves from '../../components/StoryShelves.astro';
 import StoryStand from '../../components/StoryStand.astro';
 import ShelfMarks from '../../components/ShelfMarks.astro';
 
@@ -53,55 +53,12 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
     )
   }
   {stories.length === 0 && <p class="empty">まだ作品はありません。</p>}
-  {/* The newest short ones first: both serials are finished, and stood in front of them for a screen and a half. */}
-  {
-    shorts.length > 0 && (
-      <section class="story-section" id="yomikiri" aria-labelledby="yomikiri-title">
-        <div class="sec-head">
-          <h2 id="yomikiri-title">読み切り</h2>
-          <span class="sec-count">1話で終わる話・{shorts.length}作品</span>
-          <button type="button" class="btn btn-quiet shelf-view" data-shelf-view aria-pressed="false" hidden>
-            あらすじも見る
-          </button>
-        </div>
-        <ol class="books" data-books>
-          {shorts.map(({ story }) => {
-            const { minutes, amount } = storyLength(story);
-            return (
-              <li>
-                <a class="book" href={storyPath(base, story.id)} data-new-id={`s:${story.id}`}>
-                  <BookCover id={story.id} />
-                  <span class="book-side">
-                    <span class="book-title-text">{titleParts(story.data.title).map((part) => <span class="nw">{part}</span>)}</span>
-                    <span class="book-info">
-                      <b>{minutes}分</b>
-                      <span>{story.data.genre}</span>
-                    </span>
-                    {story.data.hourly && <span class="chip chip-hi book-special">時刻で変わる</span>}
-                    <span class="book-desc">{story.data.description}</span>
-                    <span class="book-date">
-                      <time datetime={story.data.publishedAt.toISOString()}>{fmt(story.data.publishedAt)}</time>
-                      ・{amount}
-                    </span>
-                    {story.data.hourly && <span class="shelf-next" data-hours-for={story.id} hidden />}
-                    <span class="book-cap" data-mark-for={story.id}>
-                      <span class="chip new-chip">新着</span>
-                    </span>
-                  </span>
-                </a>
-              </li>
-            );
-          })}
-          <li class:list={['book-ask', { 'is-slim': shorts.length % 3 === 2 }]} style={`--w3: ${3 - (shorts.length % 3)}; --w5: ${5 - (shorts.length % 5)}; --w6: ${6 - (shorts.length % 6)}`}>
-            <a href={joinBase(base, 'nanpun/?min=5')}>
-              <strong>どれにするか迷ったら</strong>
-              <span>5分で読めるものや遊べるものを、代わりにえらびます。</span>
-            </a>
-          </li>
-        </ol>
-      </section>
-    )
-  }
+  {shorts.length > 0 && (
+    <Fragment>
+      <StoryShelves shorts={shorts.map((e) => e.story)} />
+      <p class="sv-ask"><a href={joinBase(base, 'nanpun/?min=5')}>決められないときは、5分で読めるものを代わりにえらびます →</a></p>
+    </Fragment>
+  )}
   {
     serials.length > 0 && (
       <section class="story-section" id="rensai" aria-labelledby="rensai-title">
@@ -211,23 +168,6 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
     bar.hidden = false;
   });
 
-  /** 「あらすじも見る」: the same shelf, one book to a row with what it is about. */
-  onPage('stories-view', (signal) => {
-    const books = document.querySelector<HTMLElement>('[data-books]');
-    const button = document.querySelector<HTMLButtonElement>('[data-shelf-view]');
-    if (!books || !button) return;
-    button.hidden = false;
-    button.addEventListener(
-      'click',
-      () => {
-        const list = books.classList.toggle('is-list');
-        button.setAttribute('aria-pressed', String(list));
-        button.textContent = list ? '表紙だけにする' : 'あらすじも見る';
-      },
-      { signal },
-    );
-  });
-
   /** 「6つのうち2つ読みました（まだ: 夕方・夜）」 under stories that open by the clock. */
   onPage('stories-hours', () => {
     const notes = document.querySelectorAll<HTMLElement>('[data-hours-for]');
@@ -257,4 +197,5 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
   @import '../../styles/books.css';
   @import '../../styles/stories-shelf.css';
   @import '../../styles/stories-stand.css';
+  @import '../../styles/stories-moods.css';
 </style>

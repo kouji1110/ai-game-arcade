@@ -116,6 +116,25 @@ describe('nextShiftAt and calibrationNote', () => {
   });
 });
 
+describe('the busy days of December', () => {
+  const at = (jst: string) => Date.parse(`${jst}:00+09:00`);
+  it('have a run every twenty minutes, at 23 in every third hour', () => {
+    expect(nextShift('10:38', '2026-12-25')).toBe('10:50');
+    expect(nextShift('12:12', '2026-12-25')).toBe('12:23');
+    expect(nextShift('11:12', '2026-12-25')).toBe('11:30');
+    expect(nextShift('23:55', '2026-12-31')).toBe('0:23');
+    expect(nextShift('21:23', '2027-01-02')).toBe('0:23');
+  });
+  it('show a run at work first and then count down to the next, whatever the page was built with', () => {
+    const due = at('2026-12-25T09:23');
+    expect(upcomingShift(at('2026-12-25T11:15'), due)).toBe(at('2026-12-25T11:10'));
+    expect(upcomingShift(at('2026-12-25T11:22'), due)).toBe(at('2026-12-25T11:30'));
+    expect(upcomingShift(at('2026-12-31T23:30') - 1, due)).toBe(at('2026-12-31T23:30'));
+    expect(upcomingShift(at('2027-01-01T00:05'), due)).toBe(at('2027-01-01T00:23'));
+    expect(upcomingShift(at('2027-01-01T02:00'), due)).toBe(at('2027-01-01T03:23'));
+  });
+});
+
 describe('untilNext', () => {
   const due = Date.parse('2026-12-15T09:23:00Z');
   it('counts down, then says it is working, then late', () => {
