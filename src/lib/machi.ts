@@ -321,8 +321,9 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
-    // An arcade under the water (machi-shizunda.ts). Five of its twelve places are free.
+    // An arcade under the water (machi-shizunda.ts). Four of its twelve places are free.
     id: 'shizunda', name: '沈んだ商店街', wide: true, sea: true, places: [
+      { ref: 'game:wazato-maketa', spot: 'うたがう家', x: L, y: UP },
       { ref: 'game:norimaki', spot: '巻きもの屋', x: M, y: UP },
       { ref: 'page:lab/janken/', spot: '決まらないじゃんけん広場', x: M, y: 456, label: '10人でじゃんけん', kind: '見る' },
       { ref: 'story:koko-wa-watashi', spot: '払い合いの喫茶店', x: TILE.w + L, y: 456 },

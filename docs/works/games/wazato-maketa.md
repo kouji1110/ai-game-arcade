@@ -1,0 +1,7 @@
+## 「わざと負けたでしょ」
+
+- 「わざと負けたでしょ」 (`public/play/wazato-maketa/`): a trick-taking game to be lost without being noticed. `logic.js` is all of it: suit must be followed, the highest of the suit laid first wins. A card that could have won and was kept back gets an eye (`eyed`, only when somebody else laid first); laid later it must win, or the other one doubts (`doubt`, two and it is over). The hands of the others lie open and each has one habit (`HABITS`), told in one line under the face: play by the line must never surprise.
+- The deals come from `node scripts/wazato-deals.mjs [seed] [evening]`: `odds` is how often random play gets through (0.44 on the first evening, under 0.01 on the last), none of the four rules of thumb in `NAIVE` may do it (from the second on), and in half of the random games a card must get an eye. After changing a habit or the rule of the eye all deals have to be looked for again; `tests/wazato-maketa.test.ts` says so.
+- The first two evenings begin with a card that can be beaten, so that the first tap shows the eye. Keep that.
+- New evenings go at the end (records hold numbers). The last three are the story: grandmother loses on purpose too, and has for thirty years. No page tells it; the description only says that somebody very good at losing waits at the end.
+- 「つづけて何人に負けられる？」 deals anew in the browser (`find`), without undo; it opens after the third evening.

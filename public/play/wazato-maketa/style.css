@@ -1,0 +1,785 @@
+/* 正月の茶の間: 青緑のふすまと、木のこたつ台。カードは厚紙 */
+@font-face {
+  font-family: 'Potta';
+  src: url('potta.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Potta';
+  src: url('suuji.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+30-39;
+}
+:root {
+  --ink: #2a1a1f;
+  --cream: #fff8ea;
+  --wall: #12807a;
+  --wood: #f0bf7a;
+  --red: #d5301c;
+  --sun: #ffd23c;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--wall);
+  color: var(--ink);
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
+body {
+  word-break: auto-phrase;
+  --ph: 1;
+}
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+#app,
+#play,
+#title {
+  position: absolute;
+  inset: 0;
+}
+#play {
+  display: none;
+}
+#app[data-screen='play'] #play {
+  display: flex;
+  flex-direction: column;
+}
+#bar {
+  flex: none;
+  min-height: 54px;
+  padding: max(3px, env(safe-area-inset-top, 0px)) 4px 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--cream);
+}
+#goal {
+  flex: 1;
+  text-align: center;
+  font: 400 clamp(16px, 4.4vmin, 22px)/1.25 'Potta', sans-serif;
+  text-wrap: balance;
+}
+.icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.icon svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#sound[aria-pressed='true'] .off,
+#sound[aria-pressed='false'] .on {
+  display: none;
+}
+
+/* 相手 */
+#them {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+}
+.who {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+.face {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+.face svg {
+  display: block;
+  height: 100%;
+  max-height: 340px;
+  max-width: 100%;
+}
+.held {
+  position: relative;
+  z-index: 1;
+  margin-top: -22px;
+  min-height: 52px;
+  display: flex;
+  justify-content: center;
+}
+.mini {
+  width: 38px;
+  height: 52px;
+  margin: 0 1.5px;
+  border-radius: 6px;
+  background: var(--cream);
+  box-shadow: 0 0 0 2px var(--ink);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1px;
+}
+.mini b {
+  font: 400 22px/1 'Potta', sans-serif;
+}
+.mini svg {
+  width: 19px;
+  height: 19px;
+}
+.two .mini {
+  width: 24px;
+  height: 42px;
+  margin: 0 1px;
+}
+.two .mini b {
+  font-size: 18px;
+}
+.two .mini svg {
+  width: 16px;
+  height: 16px;
+}
+.habit {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 7px 8px 8px;
+  color: var(--cream);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
+.habit b {
+  margin-right: 8px;
+  padding: 1px 8px 2px;
+  border-radius: 8px;
+  background: var(--who);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.habit u {
+  margin-left: 6px;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.two .habit b {
+  display: table;
+  margin: 0 auto 3px;
+}
+.bubble {
+  position: absolute;
+  z-index: 2;
+  top: 2px;
+  left: 50%;
+  margin: 0;
+  width: max-content;
+  max-width: min(330px, 92%);
+  padding: 7px 14px 9px;
+  border-radius: 16px;
+  background: var(--cream);
+  font: 400 clamp(16px, 4.3vmin, 21px)/1.3 'Potta', sans-serif;
+  text-align: center;
+  transform: translateX(-50%);
+  animation: pop 0.2s;
+}
+/* 2人のときは、ふきだしが2人の上に広がる */
+#them {
+  position: relative;
+}
+.two .who {
+  position: static;
+}
+.two .bubble {
+  max-width: 94%;
+}
+.two .bubble::after {
+  display: none;
+}
+.two .face {
+  padding-top: 30px;
+}
+.bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  border: 10px solid transparent;
+  border-top-color: var(--cream);
+  border-bottom: 0;
+  transform: translateX(-50%);
+}
+@keyframes pop {
+  from {
+    transform: translateX(-50%) scale(0.7);
+  }
+}
+
+/* 台 */
+#board {
+  flex: none;
+  padding: 10px 6px max(8px, env(safe-area-inset-bottom, 0px));
+  background: var(--wood);
+  border-top: 7px solid #b9773a;
+}
+#score {
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+#score li {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px dashed #a3672f;
+  display: grid;
+  place-items: center;
+  color: #8a5422;
+  font-size: 13px;
+  font-weight: 800;
+}
+#score li.on {
+  border: 2px solid var(--ink);
+  background: var(--who);
+  color: var(--ink);
+}
+#score li.on[aria-label*='あなた'] {
+  color: var(--cream);
+}
+#score li.last {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+#table {
+  min-height: 118px;
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+.laid {
+  text-align: center;
+  animation: down 0.2s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.laid.me {
+  animation-name: up;
+}
+.laid small {
+  display: block;
+  margin-top: 5px;
+  font-size: 13px;
+  font-weight: 800;
+}
+@keyframes down {
+  from {
+    transform: translateY(-70px) rotate(-6deg);
+  }
+}
+@keyframes up {
+  from {
+    transform: translateY(80px) rotate(5deg);
+  }
+}
+.big {
+  width: 66px;
+  height: 90px;
+  border-radius: 10px;
+  background: var(--cream);
+  box-shadow: 0 0 0 2.5px var(--ink);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+}
+.big b {
+  font: 400 38px/1 'Potta', sans-serif;
+}
+.big svg {
+  width: 32px;
+  height: 32px;
+}
+.laid .big {
+  margin: 3px auto 0;
+  transition: transform 0.2s;
+}
+.laid.top .big {
+  background: var(--sun);
+  transform: scale(1.08);
+}
+.laid.under .big {
+  transform: translateY(4px) scale(0.92);
+}
+#say {
+  margin: 4px auto 6px;
+  min-height: 42px;
+  max-width: 560px;
+  padding: 0 8px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+#mine {
+  --w: min(72px, calc((100vw - 14px) / var(--n)));
+  height: calc(var(--w) * 1.35 + 34px);
+  display: flex;
+  justify-content: center;
+}
+.card {
+  position: relative;
+  flex: none;
+  width: var(--w);
+  height: 100%;
+  padding: 10px 2px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: transform 0.12s;
+}
+.card .big {
+  width: 100%;
+  height: calc(var(--w) * 1.35);
+}
+.card .big b {
+  font-size: calc(var(--w) * 0.56);
+}
+.card .big svg {
+  width: calc(var(--w) * 0.48);
+  height: calc(var(--w) * 0.48);
+}
+.card em {
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.card em:not(:empty) {
+  color: #6d4015;
+}
+.card em.down:not(:empty) {
+  color: var(--ink);
+}
+.card em.bad:not(:empty) {
+  color: #fff;
+  background: var(--red);
+  border-radius: 6px;
+  padding: 0 4px;
+}
+.off .card {
+  cursor: default;
+}
+.card.no .big {
+  background: #dfae6f;
+  box-shadow: 0 0 0 2px #a3672f;
+}
+.card.no .big > * {
+  opacity: 0.45;
+}
+.card.eyed .eye {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 50%;
+  width: min(44px, 86%);
+  transform: translateX(-50%);
+}
+.card.eyed .big {
+  align-content: end;
+  padding-bottom: 4px;
+  background: #ffd9cf;
+}
+.card.eyed .big svg {
+  width: calc(var(--w) * 0.36);
+  height: calc(var(--w) * 0.36);
+}
+.card.fresh .eye {
+  animation: stare 0.55s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes stare {
+  from {
+    transform: translate(-50%, -110px) scale(2.6);
+    opacity: 0;
+  }
+}
+.card.hinted {
+  transform: translateY(-9px);
+}
+.card.hinted .big {
+  background: var(--sun);
+}
+@media (hover: hover) {
+  #mine:not(.off) .card:not(.no):hover {
+    transform: translateY(-6px);
+  }
+}
+#mine:not(.off) .card:not(.no):active {
+  transform: translateY(-9px);
+}
+#foot {
+  margin-top: 6px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.small {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: #d99a52;
+  font-size: 15px;
+  font-weight: 800;
+}
+.small:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+#hint {
+  background: var(--ink);
+  color: var(--cream);
+}
+
+/* 結果 */
+#end {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  padding: 12px 20px max(20px, env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: var(--sun);
+}
+#end.bad {
+  background: #e98a72;
+}
+#endFace {
+  flex: 0 1 260px;
+  min-height: 90px;
+}
+#endFace svg {
+  height: 100%;
+  display: block;
+}
+#endTitle {
+  margin: 8px 0 0;
+  font: 400 clamp(32px, 9vmin, 58px)/1.2 'Potta', sans-serif;
+  text-wrap: balance;
+}
+#endLines {
+  margin: 12px 0;
+  display: grid;
+  gap: 9px;
+  justify-items: start;
+}
+#endLines p {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  text-align: left;
+  font: 400 clamp(17px, 4.5vmin, 22px)/1.45 'Potta', sans-serif;
+  animation: said 0.3s both;
+}
+#endLines b {
+  flex: none;
+  margin: 1px 10px 0 0;
+  padding: 1px 9px 2px;
+  border-radius: 9px;
+  box-shadow: 0 0 0 2px var(--ink);
+  font-weight: 400;
+  font-size: 0.8em;
+  white-space: nowrap;
+}
+@keyframes said {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+#endNote {
+  max-width: 480px;
+  margin: 2px 0 18px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.55;
+  text-wrap: balance;
+}
+.row {
+  flex: none;
+  width: min(460px, 100%);
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 12px;
+}
+.btn {
+  min-height: 56px;
+  padding: 4px 12px;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 20px;
+  line-height: 1.2;
+}
+.btn:active {
+  transform: translateY(2px);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button:focus-visible {
+  outline: 4px solid var(--red);
+  outline-offset: 2px;
+}
+.card:focus-visible {
+  outline: 0;
+}
+.card:focus-visible .big {
+  box-shadow: 0 0 0 5px var(--red);
+}
+
+/* 紙 */
+#sheet {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  padding: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--wood);
+}
+#card {
+  width: min(480px, 100%);
+  max-height: 100%;
+}
+#card h2 {
+  margin: 0 0 12px;
+  font: 400 30px/1.2 'Potta', sans-serif;
+}
+#card ul {
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 13px;
+  font-size: 16px;
+  line-height: 1.6;
+  font-weight: 700;
+}
+#card dl {
+  margin: 0 0 14px;
+  font-weight: 700;
+  line-height: 1.55;
+}
+#card dt {
+  font-size: 14px;
+  color: #6d4015;
+}
+#card dd {
+  margin: 0 0 12px;
+  font-size: 17px;
+}
+#card .with {
+  display: flex;
+  gap: 10px;
+}
+#card .with .eye {
+  flex: none;
+  width: 46px;
+  margin-top: 4px;
+}
+#card .seats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  gap: 7px;
+  margin-bottom: 12px;
+}
+#card .seat {
+  position: relative;
+  height: 76px;
+  border-radius: 10px;
+  background: var(--cream);
+  overflow: hidden;
+}
+#card .seat i {
+  position: absolute;
+  inset: 8px 0 0 12px;
+}
+#card .seat b {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  font: 400 19px/1 'Potta', sans-serif;
+  -webkit-text-stroke: 4px var(--cream);
+  paint-order: stroke fill;
+}
+#card .seat.best {
+  background: var(--sun);
+}
+#card .seat.best b {
+  -webkit-text-stroke-color: var(--sun);
+}
+#card .seat:disabled {
+  background: #dfae6f;
+  cursor: default;
+}
+#card .seat:disabled b {
+  -webkit-text-stroke: 0;
+  opacity: 0.6;
+}
+#card > .btn {
+  width: 100%;
+}
+.fine {
+  margin: 7px 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+#live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (hover: none) {
+  #card .keys {
+    display: none;
+  }
+}
+/* 小さいスマホ */
+@media (max-height: 690px) {
+  #table {
+    min-height: 98px;
+  }
+  #mine {
+    --w: min(60px, calc((100vw - 14px) / var(--n)));
+  }
+  .laid .big {
+    width: 56px;
+    height: 74px;
+  }
+  .laid .big b {
+    font-size: 30px;
+  }
+  .laid .big svg {
+    width: 26px;
+    height: 26px;
+  }
+  #board {
+    padding-top: 6px;
+  }
+}
+/* 横むきのスマホ: 左に相手、右に台 */
+@media (max-height: 499px) {
+  #app[data-screen='play'] #play {
+    display: grid;
+    grid-template: auto 1fr / 40% 60%;
+  }
+  #bar {
+    grid-column: 1 / 3;
+    min-height: 46px;
+  }
+  #board {
+    border-top: 0;
+    border-left: 7px solid #b9773a;
+  }
+  #mine {
+    --w: min(56px, calc((60vw - 26px) / var(--n)));
+  }
+  #say {
+    min-height: 36px;
+    margin: 0 auto;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+  #score {
+    margin-bottom: 2px;
+  }
+  #foot {
+    margin-top: 2px;
+  }
+  #end {
+    display: grid;
+    grid-template: auto auto auto auto / 30% 1fr;
+    align-content: center;
+    column-gap: 20px;
+  }
+  #endFace {
+    grid-row: 1 / 5;
+    height: 200px;
+  }
+  #endLines {
+    justify-self: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bubble,
+  .laid,
+  .card.fresh .eye,
+  #endLines p {
+    animation: none;
+  }
+}
+
+/* はじめの画面のボタン: 厚紙のカード1枚 */
+#title.poster,
+.btn {
+  --btn: #fff8ea;
+  --btn-ink: #2a1a1f;
+  --btn-r: 12px;
+  --btn-line: 3px solid #2a1a1f;
+  --btn-font: 'Potta', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 24px;
+}
+#title .poster-btn.main { justify-content: center; }
+#title .poster-row { justify-content: center; }
+/* ボタンここまで */
+/* 遊んでいるあいだも、遊び終えたあとも、ボタンははじめの画面と同じ物 */
+.btn { border-radius: var(--btn-r, 999px); font-family: var(--btn-font); font-weight: var(--btn-weight); }
+.btn.main:not(:disabled) { border: var(--btn-line, 0); background: var(--btn); color: var(--btn-ink); box-shadow: var(--btn-in, none); }

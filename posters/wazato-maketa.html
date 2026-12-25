@@ -1,0 +1,23 @@
+<!-- わざと負けたでしょ: うたがう子どもの、ほそい目。ひとみに、かくした「8」のカードがうつっている -->
+<style>body{background:#12807a}svg{position:absolute;inset:0}</style>
+<svg id="s" width="600" height="800" viewBox="0 0 600 800"></svg>
+<script type="module">
+await document.fonts.load('400 100px "Potta One"','わざと負けたでしょ8');
+const s=document.getElementById('s');const INK='#2a1a1f',H='#4a2a2f',SK='#ffcfa3',W='#fffdf6',RED='#e23a22',Y='#ffd23c';
+const mikan=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k}) translate(-12 -13)"><path d="M12 5.2c6.6 0 10 3.7 10 8.300s-4 8.300-10 8.300-10-3.700-10-8.300 3.400-8.300 10-8.300Z" fill="#ee7d12"/><path d="M12 7c.4-3 2.700-4.800 6-4.700C17.600 5.400 15.400 7.100 12 7Z" fill="#2f7d4f"/></g>`;
+const T=(t,x,y,z,q,c=W,e=INK,w=.2)=>`<text font-family="Potta One" text-anchor="middle" x="${x}" y="${y}" font-size="${z}" transform="rotate(${q} ${x} ${y})" fill="${c}" stroke="${e}" stroke-width="${z*w}" stroke-linejoin="round" paint-order="stroke">${t}</text>`;
+const card=(x,y,q,k)=>`<g transform="translate(${x} ${y}) rotate(${q}) scale(${k})"><rect x="-50" y="-68" width="100" height="136" rx="14" fill="#fff8ea" stroke="${INK}" stroke-width="6"/><text font-family="Potta One" text-anchor="middle" y="6" font-size="76" fill="${INK}">8</text>${mikan(0,36,2)}</g>`;
+let o=`<circle cx="62" cy="150" r="104" fill="${H}"/><circle cx="538" cy="150" r="104" fill="${H}"/><circle cx="112" cy="222" r="26" fill="${RED}"/><circle cx="488" cy="222" r="26" fill="${RED}"/>
+<path d="M-10 800Q30 660 300 660T610 800Z" fill="#f2b91d"/>
+<ellipse cx="300" cy="400" rx="296" ry="290" fill="${H}"/><ellipse cx="300" cy="430" rx="268" ry="256" fill="${SK}"/>
+<path d="M22 440C10 60 590 60 578 440 540 330 440 296 300 296 160 296 60 330 22 440Z" fill="${H}"/>
+<ellipse cx="92" cy="540" rx="50" ry="32" fill="#ff9b86"/><ellipse cx="508" cy="540" rx="50" ry="32" fill="#ff9b86"/>`;
+for(const [x,id] of [[168,'a'],[432,'b']]){
+ o+=`<clipPath id="${id}"><path d="M${x-118} 404H${x+118}Q${x+112} 520 ${x} 520T${x-118} 404Z"/></clipPath><g clip-path="url(#${id})"><rect x="${x-130}" y="390" width="260" height="150" fill="${W}"/><circle cx="${x+10}" cy="442" r="84" fill="${INK}"/>${card(x+10,462,-7,.8)}</g>
+ <path d="M${x-112} 402H${x+112}" stroke="${INK}" stroke-width="24" stroke-linecap="round"/><path d="M${x-84} 500Q${x} 540 ${x+84} 500" stroke="${INK}" stroke-width="9" fill="none" stroke-linecap="round"/>`;}
+o+=`<path d="M240 596q32-26 58-6t60-14" stroke="${INK}" stroke-width="16" fill="none" stroke-linecap="round"/>`;
+[['わ',120,146,172,-7],['ざ',306,138,168,3],['と',470,146,164,-4]].forEach(p=>o+=T(...p,Y));
+[['負',182,276,142,-4],['け',314,278,138,3],['た',440,280,138,-3]].forEach(p=>o+=T(...p));
+[['で',150,776,168,-6],['し',300,782,150,3],['ょ',438,776,180,-4]].forEach(p=>o+=T(...p,W,INK,.26));
+s.innerHTML=o;
+</script>

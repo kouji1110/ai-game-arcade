@@ -99,6 +99,74 @@ export const FACES = {
 <div style="position:absolute;left:36px;right:36px;top:506px;border:5px solid #12245c;border-bottom:0">${[['工事名', 'となり橋 塗装工事'], ['いまの色', '右 青　左 緑'], ['投票', '412票 対 412票'], ['工期', '11年目'], ['時間', '9:03 〜 17:03'], ['施工', '坂の下塗装店']].map(([a, b]) => `<div class="r"><b>${a}</b><span>${b}</span></div>`).join('')}</div>
 <div style="position:absolute;left:36px;top:1290px;font-size:52px;white-space:nowrap">まんなかでの待ち合わせは できます</div>`,
   },
+  // 月極駐車場: the name board and the list of spaces under it, on a fence.
+  tsukigime: {
+    px: [1800, 640],
+    html: `<style>body{background:#f4f2ea;color:#14171c;font-family:'Noto Sans JP';font-weight:900}</style>
+<div style="position:absolute;inset:24px;border:14px solid #b8231d;border-radius:30px"></div>
+<div style="position:absolute;left:0;right:0;top:58px;text-align:center;font-size:282px;line-height:1.15;white-space:nowrap;letter-spacing:.02em"><span style="color:#b8231d">月極</span>駐車場</div>
+<div style="position:absolute;left:66px;right:66px;bottom:60px;height:146px;background:#b8231d;color:#fff;text-align:center;font-size:88px;line-height:142px;white-space:nowrap">無断駐車は、雪だるまにします</div>`,
+  },
+  kukaku: {
+    px: [1500, 1000],
+    html: `<style>body{background:#f6f5ef;color:#16263f;font-family:'Noto Sans JP';font-weight:800}.h{position:absolute;left:0;right:0;top:0;height:176px;background:#16263f;color:#fff;text-align:center;font-size:96px;line-height:172px}.r{position:absolute;left:66px;right:66px;height:172px;border-bottom:6px solid #9aa3b0;font-size:90px;line-height:180px;white-space:nowrap}.r b{display:inline-block;width:250px;font-weight:900}.r i{font-style:normal;font-size:70px}</style>
+<div class="h">ご利用の区画</div>${[['1番', '町内会長'], ['2番', '空き<i>（電柱あり）</i>'], ['3番', 'ソリ　<i>12月のみ</i>'], ['4番', 'カメ　<i>入庫中（おとといから）</i>']].map(([a, b], k) => `<div class="r" style="top:${190 + k * 180}px"><b>${a}</b>${b}</div>`).join('')}<div style="position:absolute;left:0;right:0;top:920px;text-align:center;font-size:42px;color:#555">管理　坂の下土地　雪かきは各自でお願いします</div>`,
+  },
+  // 踏切: the plate by the emergency button, and the arrow under the lamps.
+  hijou: {
+    px: [800, 1040],
+    html: `<style>body{background:#f7f5ec;color:#141414;font-family:'Noto Sans JP';font-weight:900;text-align:center}div{white-space:nowrap}</style>
+<div style="position:absolute;left:0;right:0;top:0;height:290px;background:#cf2a1c;color:#fff;font-size:136px;line-height:280px">非常ボタン</div>
+<div style="position:absolute;left:0;right:0;top:362px;font-size:100px;line-height:1.3">止まったら<br>押す</div>
+<div style="position:absolute;left:60px;right:60px;top:672px;height:8px;background:#141414"></div>
+<div style="position:absolute;left:0;right:0;top:724px;font-size:70px;line-height:1.55;color:#cf2a1c">急いでいるだけの<br>ときは押さない</div>
+<div style="position:absolute;left:0;right:0;bottom:30px;font-size:42px;color:#555">となり町踏切　3号</div>`,
+  },
+  yajirushi: {
+    px: [600, 260],
+    html: `<style>body{background:#050505}</style><svg width="600" height="260" viewBox="0 0 600 260"><path d="M70 130l120-84v50h220V46l120 84-120 84v-50H190v50z" fill="#ff3a22"/></svg>`,
+  },
+  // 塾: the papers on the glass.
+  goukaku: {
+    px: [900, 1240],
+    html: `<style>body{background:#fbfaf3;color:#17140f;font-family:'Noto Sans JP';font-weight:900;text-align:center}div{position:absolute;left:0;right:0;white-space:nowrap;line-height:1.15}</style>
+<div style="top:56px;font-size:250px;color:#c4231b;font-family:'Yuji Syuku';font-weight:400">祝</div>
+<div style="top:364px;font-size:136px">合格　12名</div>
+<div style="top:546px;font-size:76px">（受けた人　12名）</div>
+<div style="left:70px;right:70px;top:700px;height:8px;background:#17140f"></div>
+<div style="top:756px;font-size:118px">冬期講習</div>
+<div style="top:924px;font-size:88px">31日も休みません</div>
+<div style="top:1074px;font-size:88px;color:#c4231b">先生は休みます</div>`,
+  },
+  kamiA: {
+    px: [700, 1000],
+    html: `<style>body{background:#f3df5a;color:#111;font-family:'Noto Sans JP';font-weight:900;text-align:center}div{white-space:nowrap}</style><div style="font-size:150px;padding-top:90px;line-height:1.2">自習室</div><div style="font-size:92px;line-height:1.5">夜9時まで</div><div style="font-size:66px;line-height:1.6;padding-top:80px">こたつは<br>ありません</div>`,
+  },
+  kamiB: {
+    px: [700, 1000],
+    html: `<style>body{background:#f7f7f2;color:#123a7a;font-family:'Noto Sans JP';font-weight:900;text-align:center}div{white-space:nowrap}</style><div style="font-size:120px;padding-top:110px;line-height:1.3">入塾<br>受付中</div><div style="font-size:70px;line-height:1.7;padding-top:90px">小学生<br>中学生<br>町内会長</div>`,
+  },
+  kaidan: {
+    px: [500, 700],
+    html: `<style>body{background:#1d3566;color:#fff;font-family:'Noto Sans JP';font-weight:900;text-align:center}div{white-space:nowrap}</style><div style="font-family:Barlow;font-size:200px;line-height:1.2;padding-top:40px">2F</div><div style="font-size:88px;line-height:1.4">となり町<br>ゼミ</div><div style="font-size:130px">↗</div>`,
+  },
+  // クリーニング: the fascia, 440 × 80 cm, and the board on the pavement.
+  cleaning: {
+    px: [2200, 400],
+    html: `<style>body{background:#eef1ee;color:#1d4f9c;font-family:'Zen Maru Gothic';font-weight:900}</style>
+<div style="position:absolute;left:0;top:0;width:470px;height:400px;background:#2b64ae"></div><div style="position:absolute;left:470px;right:0;bottom:0;height:44px;background:#2b64ae"></div>
+<svg style="position:absolute;left:40px;top:26px" width="400" height="348" viewBox="0 0 400 348"><path d="M150 262C96 262 60 236 40 196c26 8 40 8 52 4-24-18-38-44-40-74 26 28 50 38 72 40-12-22-14-46-6-70 24 52 72 78 126 84 34 4 52-4 58-22 8-26-30-46-32-82-2-34 24-56 56-52 22 3 34 16 40 32l36 22-44 2c-6-18-20-30-36-26-18 6-14 24 2 46 20 28 36 52 26 90-14 48-62 72-118 72z" fill="#fff"/><circle cx="326" cy="52" r="6" fill="#2b64ae"/><path d="M362 66l38 20-38 0z" fill="#f2b21c"/><path d="M40 306q30-20 60 0t60 0 60 0 60 0 60 0" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/></svg>
+<div style="position:absolute;left:560px;top:52px;font-size:190px;line-height:1.3;white-space:nowrap;letter-spacing:-.01em">クリーニング</div>
+<div style="position:absolute;left:1740px;top:32px;font-size:216px;line-height:1.3;white-space:nowrap;color:#14315f">白鳥</div>
+${[[520, 26], [1360, 22], [2160, 26], [1680, 372]].map(([x, y], k) => `<div style="position:absolute;left:${x - 9}px;top:${y - 9}px;width:18px;height:18px;border-radius:9px;background:#6b3b1c"></div><div style="position:absolute;left:${x - 8}px;top:${y}px;width:${14 + (k % 2) * 6}px;height:${k === 3 ? 28 : 120 + k * 50}px;background:linear-gradient(#8a4a1ecc,#8a4a1e00)"></div>`).join('')}`,
+  },
+  nedan: {
+    px: [900, 1150],
+    html: `<style>body{background:#fbfaf4;color:#14213d;font-family:'Noto Sans JP';font-weight:900}.r{position:absolute;left:64px;right:64px;height:142px;border-bottom:5px solid #b9c4d6;font-size:82px;line-height:150px;white-space:nowrap}.r span{float:right}</style>
+<div style="position:absolute;left:0;right:0;top:0;height:190px;background:#2b64ae;color:#fff;text-align:center;font-size:104px;line-height:184px">料金表</div>
+${[['ワイシャツ', '180円'], ['コート', '900円'], ['墨', '相談'], ['カレー', '相談']].map(([a, b], k) => `<div class="r" style="top:${214 + k * 156}px">${a}<span>${b}</span></div>`).join('')}
+<div style="position:absolute;left:40px;right:40px;top:878px;height:230px;border:9px solid #c3271f;border-radius:22px;color:#c3271f;text-align:center;white-space:nowrap"><div style="font-size:70px;line-height:1.25;padding-top:14px">評判</div><div style="font-size:92px;line-height:1.25">落とせません</div></div>`,
+  },
 };
 // 雑居ビル: a column of boxes, 90 × 110 cm each, from the top.
 const floor = (bg, ink, no, name, small, font = "'Noto Sans JP'") => ({

@@ -208,12 +208,13 @@ function ruler(c, G, g, i) {
   const size = Math.max(13, Math.min(19, G.U * 0.15));
   const name = WHO[who.id].name;
   const short = g.want[i].ml - cup.ml;
-  // ほしいもの、または、いま何がちがうか
-  const say = st === 'ok' ? 'いいね' : st === 'more' ? '多い' : st === 'less' && short > 0 && short < 28 ? 'もう少し' : st === 'thin' && who.cup !== 'yunomi' ? 'うすい' : st === 'dark' && who.cup !== 'yunomi' ? 'こい' : who.like !== undefined ? '同じに' : wish(g.want[i].s);
-  const red = !['', 'less', 'unlike'].includes(st) && !(who.cup === 'yunomi' && st !== 'ok' && st !== 'more');
+    // 好みは消さずに、いまのようすは湯のみの上に
+  const now = st === 'ok' ? 'いいね' : st === 'more' ? '多い' : st === 'less' && short > 0 && short < 28 ? 'もう少し' : st === 'thin' && who.cup !== 'yunomi' ? 'うすい' : st === 'dark' && who.cup !== 'yunomi' ? 'こい' : '';
+  const red = ['more', 'thin', 'dark'].includes(st);
   const small = name.length > 3 ? Math.max(13, size * 0.82) : size;
   text(c, name, G.xs[i], y + 36 + size * 0.1, small, INK);
-  text(c, say, G.xs[i], y + 38 + size * 1.15, size, red ? '#c22a1a' : INK);
+  text(c, who.like !== undefined ? '同じに' : wish(g.want[i].s), G.xs[i], y + 38 + size * 1.15, size, INK);
+  if (now) text(c, now, G.xs[i], G.base - G.ch * 0.36, size, red ? '#c22a1a' : INK, 'center', CREAM);
 }
 function pot(c, G, x, y, tilt, U) {
   const r = U * 0.27;

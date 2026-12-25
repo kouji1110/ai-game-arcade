@@ -11,7 +11,6 @@ import { INK, at, circ, land, lights, line, path, put, rect, words } from './mac
 
 type Empty = 'shashin' | 'taiyaki' | 'kao' | 'kutsu' | 'kasa' | 'mizu';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-    [122, 196, 'taiyaki'],
     [122, 456, 'kao'], [600, 456, 'mizu'], [1082, 456, 'shashin'], [1320, 456, 'taiyaki'],
 ];
 
@@ -245,6 +244,18 @@ function banebiru(x: number, y: number) {
   lights.push([-52, -30].flatMap((d) => [rect(x + d, y - 28, 14, 16, '#ffd45c', 2), rect(x + d, y - 115, 14, 14, '#ffd45c', 2)]).join('') + rect(x - 3, y - 98, 26, 38, '#ffe9a566', 2));
 }
 
+/** うたがう家: 屋根はおだんごの髪、窓はほそい目。目の中に、かくしたカードがうつっている */
+function utagai(x: number, y: number) {
+  put(circ(x - 58, y - 96, 20, '#4a2a2f') + circ(x + 58, y - 96, 20, '#4a2a2f') + rect(x - 72, y - 78, 144, 78, '#ffcfa3', 4));
+  put(path(`M${x - 80} ${y - 68}q0-48 80-48t80 48q-28-14-80-14t-80 14Z`, '#4a2a2f'));
+  for (const k of [-1, 1]) {
+    const cx = x + k * 36;
+    put(path(`M${cx - 25} ${y - 58}h50q-2 24-25 24t-25-24Z`, '#ffffff') + rect(cx - 9, y - 58, 20, 22, INK) + rect(cx - 4, y - 57, 11, 16, CREAM, 2) + words(cx + 1.5, y - 45, '8', 11, INK) + line(`M${cx - 28} ${y - 58}h56`, INK, 5));
+    lights.push(rect(cx - 4, y - 57, 11, 16, '#ffd45c', 2));
+  }
+  put(rect(x - 14, y - 28, 28, 28, '#12807a', 3) + circ(x + 8, y - 13, 2.2, CREAM));
+}
+
 export function drawShizunda() {
   land(drowned(-720, 2160, 'wide', 0, 560));
   street();
@@ -252,7 +263,7 @@ export function drawShizunda() {
   const homes: readonly (readonly [string, number, number, (x: number, y: number) => void])[] = [
     ['game:norimaki', 362, 196, norimaki], ['page:lab/janken/', 362, 456, hiroba], ['story:koko-wa-watashi', 842, 456, harai],
     ['game:ato-go-miri', 1082, 196, tokoya], ['page:tools/shinnen/', 1320, 196, tokeiya],
-    ['game:yamabiko-denwa', 600, 196, denwakyoku], ['story:nanakai-de', 842, 196, banebiru],
+    ['game:yamabiko-denwa', 600, 196, denwakyoku], ['story:nanakai-de', 842, 196, banebiru], ['game:wazato-maketa', 122, 196, utagai],
   ];
   for (const [ref, x, y, draw] of homes) {
     at(ref);

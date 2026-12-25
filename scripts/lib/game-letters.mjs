@@ -98,6 +98,8 @@ export const GAME_LETTERS = [
   { slug: 'norimaki', file: 'nori', font: 'dela-gothic-one', weight: 400, more: said('norimaki', ['index.html', 'game.js', 'stages.js', 'logic.js', 'draw.js']) + '%。、（）「」：？' },
   { slug: 'ichihaime', file: 'kiwi', font: 'kiwi-maru', weight: 500, more: said('ichihaime', ['index.html', 'game.js', 'stages.js', 'people.js', 'draw.js']) + '。、（）「」：' },
   { slug: 'yamabiko-denwa', file: 'reggae', font: 'reggae-one', weight: 400, more: said('yamabiko-denwa', ['index.html', 'stages.js']) + ALL_KANA.slice(0, 83) + '「」、。？！…※・＿つぎの言葉別で聞くもう一度はじめから戻自分やる見回文字全部伝わった返事' },
+  { slug: 'wazato-maketa', file: 'suuji', licence: 'potta', font: 'potta-one', part: 'latin', weight: 400, more: '0123456789' },
+  { slug: 'wazato-maketa', file: 'potta', font: 'potta-one', weight: 400, more: said('wazato-maketa', ['index.html', 'game.js', 'stages.js', 'faces.js']) + '。、（）「」：' },
   { slug: 'ato-go-miri', file: 'lip', font: 'yusei-magic', weight: 400, more: said('ato-go-miri', ['index.html', 'game.js', 'stages.js']) + '.。、（）「」！' },
   { slug: 'self-timer', file: 'rock', font: 'rocknroll-one', weight: 400, more: said('self-timer', ['index.html', 'game.js', 'stages.js', 'words.js', 'logic.js', 'draw.js']) + '.／、「」（）' },
   { slug: 'kami-no-kaze', file: 'potta', font: 'potta-one', weight: 400, more: said('kami-no-kaze', ['game.js', 'stages.js', 'logic.js', 'scene.js']) + '遊び方風を吹かせる前にもどす早送りお手本見（）：' },
