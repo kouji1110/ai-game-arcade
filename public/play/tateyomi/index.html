@@ -412,8 +412,9 @@
       }
       /* ---- 紙: はじめの画面の便せんのつづき。罫線は横だけ、しるしは蛍光ペン ---- */
       @font-face { font-family: 'Tegami'; src: url('tegami.woff2') format('woff2'); font-display: swap; }
+      @font-face { font-family: 'Tegami B'; src: url('tegami-b.woff2') format('woff2'); font-display: swap; }
       html, body, #stage { background: #f1f0eb; }
-      .cell, .head .who, .width b, #end h1 { font-family: 'Tegami', 'Hiragino Mincho ProN', 'Yu Mincho', serif; font-weight: 500; }
+      .cell, .head .who, .width b, #end h1 { font-family: 'Tegami', 'Tegami B', 'Hiragino Mincho ProN', 'Yu Mincho', serif; font-weight: 500; }
       .head .no { color: #b3261b; letter-spacing: 0.04em; }
       .head .who { font-size: 27px; font-weight: 600; }
       .head .ask, .slim .head .ask { display: inline-block; margin-top: 6px; padding: 1px 8px 2px; margin-left: -8px; font-size: 18px; color: #0f1014; background: #ffe500; }
@@ -448,7 +449,7 @@
         </div>
         <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
         <div class="poster-menu">
-          <button class="poster-btn main" id="goPlay"><b id="goName">はじめる</b><span id="goSub">全8通</span></button>
+          <button class="poster-btn main" id="goPlay"><b id="goName">はじめる</b><span id="goSub">全12通</span></button>
           <div class="poster-row">
             <button class="poster-link" id="goHelp">遊び方</button>
             <button class="poster-link" id="restartBtn" hidden>はじめから</button>
@@ -494,7 +495,7 @@
 
       <section id="end" class="screen sans">
         <div class="no" style="color: #5b5e6a; font-weight: 800">ぜんぶ読みました</div>
-        <h1 id="endH" tabindex="-1">8通の本音</h1>
+        <h1 id="endH" tabindex="-1">12通の本音</h1>
         <p class="lead" id="endLead"></p>
         <div class="list" id="endList"></div>
         <div class="end-buttons">
@@ -572,7 +573,7 @@
           after: 'その夜、壁の向こうから、小さな拍手が聞こえた。',
         },
         {
-          who: '一人暮らしをはじめた子から、母へ',
+          who: '一人暮らしの子から、母へ',
           ask: 'たてに、本音が2つ。ひとつは強がり（3文字と5文字）',
           text: '元気かな。こっちは、えきまで毎朝、ぎりぎり走ってる。たまに転ぶけど、いたくないよ。へやは日当たりがいいし、となりの人もきさくだし、お正月は帰れないけど、心配しないで。',
           words: [
@@ -580,6 +581,34 @@
             { w: 'かえりたい', width: 8 },
           ],
           after: '母は何も言わずに、正月の切符を1枚送った。',
+        },
+        {
+          who: '部下から課長へ、休みの連絡',
+          ask: 'たてに、課長に言えない予定が1つ（6文字）',
+          text: '課長、ゆうべの雪で熱が出てせきもしています。病院まで歩けそうにないので、あたたかくして寝ます。それと、会議の資料は半ぶんできました。',
+          words: [{ w: 'ゆきであそぶ', width: 11 }],
+          after: '昼すぎ、課長から返事がきた。「雪だるま、窓から見えてるよ」',
+        },
+        {
+          who: '友人代表のスピーチ',
+          ask: 'たてに、いま考えていることが1つ（7文字）',
+          text: '新郎は小学校のころ、やせてたのに、よく食べるやつでした。給食の時間、べつの組にも来てたほどです。末長いお幸せを。',
+          words: [{ w: 'はやくたべたい', width: 8 }],
+          after: '乾杯の人は、あいさつを12秒で終わらせた。',
+        },
+        {
+          who: '町内会のお知らせ',
+          ask: 'たてに、書いた人の本音が1つ（7文字）',
+          text: '町内会だよりです。公園のれんげの横で花見をかねて草刈り大会をかいさいします。くわしくは当番表をもって、九時に集合してください。',
+          words: [{ w: 'だれかかわって', width: 9 }],
+          after: '当日はだれも来なかった。れんげはまだ咲いている。',
+        },
+        {
+          who: '占い師の鑑定書',
+          ask: 'たてに、占いの種明かしが1つ（7文字）',
+          text: '今年は、じっとがまんの年。三つ目の星が南に出る月はお金を大切にしまってください。恋人は、きっと近くにいます。となりの町の人でしょう。',
+          words: [{ w: 'じつはてきとう', width: 10 }],
+          after: '料金は3000円。恋人のところだけ、当たった。',
         },
         {
           who: 'さいごの手紙',
@@ -674,7 +703,7 @@
           try {
             localStorage.setItem(SLUG + ':best', String(best));
           } catch (e) {}
-          const label = best >= LETTERS.length ? `手紙 8/8 ぜんぶ（ヒント${hints}回）` : `読みといた手紙 ${best}/8`;
+          const label = best >= LETTERS.length ? `手紙 ${best}/${LETTERS.length} ぜんぶ（ヒント${hints}回）` : `読みといた手紙 ${best}/${LETTERS.length}`;
           try {
             localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label, updatedAt: Date.now() }));
           } catch (e) {}
@@ -779,7 +808,7 @@
         helped = false;
         first = null;
         const no = lesson ? 'はじめの1通' : `${i + 1}通目`;
-        document.getElementById('no').textContent = lesson ? no : `${no} / 8`;
+        document.getElementById('no').textContent = lesson ? no : `${no} / ${LETTERS.length}`;
         document.getElementById('hintBtn').disabled = false;
         document.getElementById('hintBtn').textContent = lesson ? 'とばす' : 'ヒント';
         document.getElementById('who').textContent = L.who;
@@ -1012,7 +1041,7 @@
       const once = () => LETTERS.filter((L, i) => Number.isInteger(turns[i]) && turns[i] <= L.words.length).length;
       function finish() {
         document.getElementById('endLead').textContent =
-          (hints === 0 ? 'ヒントなしで、ぜんぶ読みときました。' : `ヒントを ${hints} 回つかって、ぜんぶ読みときました。`) + (once() ? `1回の並べかえで読めたのは、${once()}通。` : '');
+          (hints === 0 ? 'ヒントなしで、ぜんぶ読みときました。' : `ヒントを ${hints} 回つかって、ぜんぶ読みときました。`) + (once() ? `そのうち${once()}通は、ヒントなしで1回で読めました。` : '');
         const list = document.getElementById('endList');
         list.innerHTML = '';
         LETTERS.forEach((L) => {
@@ -1026,15 +1055,15 @@
         });
         saveRecord();
         try {
-          localStorage.setItem(SLUG + ':progress', JSON.stringify({ stage: 0, hints: 0, done: [], cleared: true }));
+          localStorage.setItem(SLUG + ':progress', JSON.stringify({ stage: 0, hints: 0, done: [], cleared: true, of: LETTERS.length }));
         } catch (e) {}
-        const text = `『たてに読むと』8通の手紙を、${hints === 0 ? 'ヒントなしで' : `ヒント${hints}回で`}ぜんぶ読みといた。\n最後の手紙の本音は、ここには書かないでおく。`;
+        const text = `『たてに読むと』${LETTERS.length}通の手紙を、${hints === 0 ? 'ヒントなしで' : `ヒント${hints}回で`}ぜんぶ読みといた。\n最後の手紙の本音は、ここには書かないでおく。`;
         try {
           if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin);
         } catch (e) {}
         show('end');
         focusEl(document.getElementById('endH'));
-        say(`8通の本音。${document.getElementById('endLead').textContent}`);
+        say(`${LETTERS.length}通の本音。${document.getElementById('endLead').textContent}`);
         tone(523, 0.2, 'sine', 0.1);
         setTimeout(() => tone(784, 0.35, 'sine', 0.1), 160);
       }
@@ -1200,9 +1229,17 @@
       });
 
       // ---- screens ----
+      /** 8通だったころに読み終えた人は、あとから届いた手紙（さいごの1通の前に足した）から始められる。 */
+      const FIRST_NEW = 7;
+      const readEight = (saved) => Boolean(saved && saved.cleared && !saved.of);
       function begin(fresh) {
         const saved = load();
-        if (!fresh && saved && !saved.cleared && saved.stage > 0) {
+        if (!fresh && readEight(saved)) {
+          hints = 0;
+          done = Array.from({ length: FIRST_NEW }, (_, i) => i);
+          turns = [];
+          startLetter(FIRST_NEW);
+        } else if (!fresh && saved && !saved.cleared && saved.stage > 0) {
           hints = saved.hints || 0;
           done = Array.isArray(saved.done) ? saved.done : [];
           turns = Array.isArray(saved.turns) ? saved.turns : [];
@@ -1217,9 +1254,10 @@
       function toTitle(fromUser) {
         const saved = load();
         const resume = saved && !saved.cleared && saved.stage > 0;
-        document.getElementById('goName').textContent = resume ? 'つづきから' : 'はじめる';
-        document.getElementById('goSub').textContent = resume ? `${saved.stage + 1}通目` : '全8通';
-        document.getElementById('restartBtn').hidden = !resume;
+        const fresh = readEight(saved);
+        document.getElementById('goName').textContent = resume || fresh ? 'つづきから' : 'はじめる';
+        document.getElementById('goSub').textContent = resume ? `${saved.stage + 1}通目` : fresh ? `新しい手紙が${LETTERS.length - 1 - FIRST_NEW}通` : `全${LETTERS.length}通`;
+        document.getElementById('restartBtn').hidden = !resume && !fresh;
         show('title');
         if (fromUser === true) focusEl(document.getElementById('goPlay'));
       }

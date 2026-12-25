@@ -37,7 +37,9 @@ const AFTER = {
  */
 export const GAME_LETTERS = [
   { slug: 'kitta-hito', file: 'cream', font: 'mochiy-pop-one', weight: 400, from: ['index.html', 'game.js', 'logic.js', 'cakes.js'] },
-  { slug: 'tateyomi', file: 'tegami', font: 'shippori-mincho-b1', weight: 500, more: letterTexts() },
+  { slug: 'tateyomi', file: 'tegami', font: 'shippori-mincho-b1', weight: 500, more: letterTexts()[0] },
+  // Only what the four later letters need besides: fetched when one of them is opened.
+  { slug: 'tateyomi', file: 'tegami-b', licence: 'tegami', font: 'shippori-mincho-b1', weight: 500, more: letterTexts()[1] },
   { slug: 'sekigae', file: 'chalk', font: 'yusei-magic', weight: 400, from: ['index.html', 'game.js', 'sheets.js', 'logic.js', 'kit.js', 'slate.js'] },
   { slug: 'otsuri', file: 'coin', font: 'dela-gothic-one', weight: 400, from: ['index.html', 'main.js', 'play.js', 'first.js', 'photo.js'] },
   { slug: 'hinata-neko', file: 'maru', font: 'zen-maru-gothic', weight: 900, from: ['index.html', 'game.js', 'photo.js'] },
@@ -136,7 +138,11 @@ function title(/** @type {string} */ slug, /** @type {string} */ font, /** @type
 /** たてに読むと: 手紙の本文・だれから、だけを明朝で組む */
 function letterTexts() {
   const html = readFileSync(join(import.meta.dirname, '../../public/play/tateyomi/index.html'), 'utf8');
-  return [...html.matchAll(/^\s*(?:who|text): '(.*)',$/gm)].map((m) => m[1]).join('') + '8通の本音0123456789';
+  const said = [...html.matchAll(/^\s*(?:who|text): '(.*)',$/gm)].map((m) => m[1]);
+  const at = said.findIndex((t) => t.startsWith('部下から'));
+  const later = said.splice(at, 8);
+  const first = said.join('') + '8通の本音0123456789';
+  return [first, [...new Set(later.join(''))].filter((c) => !first.includes(c)).sort().join('')];
 }
 function said(/** @type {string} */ slug, /** @type {string[]} */ files) {
   const text = files.map((f) => readFileSync(join('public/play', slug, f), 'utf8').replace(/\/\*[\s\S]*?\*\/|(^|[^:'"])\/\/.*/g, '$1')).join('');

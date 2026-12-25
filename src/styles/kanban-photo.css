@@ -1,0 +1,154 @@
+/* となり町の看板, the photographs (/gallery/kanban/): edge to edge on black; one tall and one wide of the same height to a row. */
+.kp {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 calc(50% - 50vw);
+  background: #14131c;
+  color: #fff;
+}
+
+.kp-title {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  margin: 0;
+  padding: 18px 20px;
+  font-family: var(--display);
+  font-size: clamp(1.9rem, 3.4vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.2;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.kp:has(.kp-title + .kp-one [aria-pressed='true']) .kp-title {
+  opacity: 0;
+}
+
+.kp-one {
+  flex: 1 1 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.kp-one button {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: #2a2a36;
+  cursor: zoom-in;
+  touch-action: manipulation;
+}
+
+.kp-one button[aria-pressed='true'] {
+  cursor: zoom-out;
+}
+
+.kp-one.is-tall button {
+  aspect-ratio: 4 / 5;
+}
+
+.kp-one img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: var(--x) var(--y);
+  transition:
+    transform 0.6s cubic-bezier(0.3, 0, 0.2, 1),
+    opacity 0.35s 0.12s;
+}
+
+/* Coming nearer: the far one grows towards the place, the near one takes over on the way. */
+.kp-one button[aria-pressed='true'] img:first-child {
+  transform: scale(1.7);
+}
+
+.kp-one .kp-near {
+  opacity: 0;
+  transform: scale(0.72);
+}
+
+.kp-one button[aria-pressed='true'] .kp-near {
+  opacity: 1;
+  transform: none;
+}
+
+.kp-step {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 7px 16px;
+  border-radius: var(--r-pill);
+  background: #14131c;
+  color: #fff;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.is-coming .kp-step {
+  opacity: 0.6;
+}
+
+.kp-one button:focus-visible {
+  outline: 4px solid var(--hi);
+  outline-offset: -4px;
+}
+
+.kp-one figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+  padding: 14px 20px 30px;
+  line-height: 1.5;
+}
+
+.kp-one b {
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+}
+
+.kp-how {
+  flex: 1 1 100%;
+  max-width: 44rem;
+  margin: 0;
+  padding: 10px 20px 56px;
+  line-height: 1.8;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+@media (min-width: 721px) {
+  /* 3:2 beside 4:5: both as high as each other. */
+  .kp-one {
+    flex: 0 0 calc(150% / 2.3);
+  }
+
+  .kp-one.is-tall {
+    flex-basis: calc(80% / 2.3);
+  }
+}
+
+@media (hover: hover) {
+  .kp-one button:hover .kp-step {
+    background: var(--hi);
+    color: var(--on-hi);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kp-one img {
+    transition: none;
+  }
+}
