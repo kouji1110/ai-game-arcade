@@ -9,9 +9,9 @@
 import type { Shape } from './machi-ground';
 import { GLOW, INK, SNOW, at, circ, land, light, lights, line, pane, path, put, rect, words } from './machi-pen';
 
-type Empty = 'pool' | 'boat' | 'stage' | 'cabin';
+type Empty = 'boat' | 'stage';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [600, 196, 'pool'], [600, 456, 'cabin'], [1320, 196, 'boat'], [1320, 456, 'stage'],
+  [1320, 196, 'boat'], [1320, 456, 'stage'],
 ];
 
 const UP = 196;
@@ -197,13 +197,32 @@ function kitte() {
   lights.push(rect(1019, 164, 26, 20, '#ffd45c', 2) + rect(1089, 164, 36, 20, '#ffd45c', 2) + rect(1023, 87, 100, 68, '#ffd45c33') + circ(1073, 97, 5, GLOW));
 }
 
+/** まくらの船室: まどから、まくらが、はみだしている。ドアの前には、高枝切りばさみが3本 */
+function kojin() {
+  at('story:kojin-no-kansou');
+  put(rect(526, 352, 118, 104, '#8fb7a8', 3) + rect(520, 343, 130, 11, '#2f5a4e', 3) + snowOn('M523 345q2-9 12-9h100q10 0 12 9-24 6-46 1t-44 1-34-1Z'));
+  put(rect(536, 366, 58, 46, '#5d3a2a', 4));
+  // Six pillows in one window.
+  for (const [x, y, c] of [[539, 396, '#ffffff'], [565, 397, '#ffe3ea'], [545, 382, '#dcecff'], [568, 383, '#ffffff'], [540, 369, '#ffe3ea'], [564, 369, '#dcecff']] as const) put(rect(x, y, 30, 15, c, 7));
+  put(path('M534 398q-22 0-24 12 2 10 26 7Z', '#ffffff') + rect(604, 396, 32, 60, '#8a4a2c', 3) + circ(630, 428, 2.2, GLOW));
+  for (const x of [656, 667, 678]) put(line(`M${x} ${LOW}L${x + 4} 366`, '#f08a2c', 4) + path(`M${x + 4} 368q-8-12-2-22l4 12 7-10q4 12-5 20Z`, '#cfd6de'));
+  put(rect(600, 364, 40, 20, '#ffdf1b', 2) + words(620, 380, '※', 17, '#d8322b'));
+  lights.push(rect(536, 366, 58, 46, '#ffd45c66', 4) + rect(600, 364, 40, 20, '#ffe98a', 2) + words(620, 380, '※', 17, '#d8322b'));
+}
+
+/** 銅像: 両手をあげて、ネクタイも上着のすそも上を向いている（町の人が知っている向き。まわしてはいけない）。となりに、料理の人 */
+function yowabi() {
+  at('story:yowabi-de-suenagaku');
+  const [B, D] = ['#a88c58', '#76603a'];
+  put(rect(546, 178, 84, 18, '#c9c4b8', 2) + rect(540, 172, 96, 8, '#dedacf', 2));
+  put(`<g transform="rotate(180 588 112)">${line('M572 168L579 128M604 168L597 128', B, 9) + circ(588, 146, 11, B) + path('M578 151q10 14 20 0l-3 11-4-6-3 8-4-8-4 5Z', D) + path('M573 134h30l-2-38h-26Z', '#8a7145') + path('M573 104q-14 14-16 32l17-6ZM603 104q14 14 16 32l-17-6Z', D) + line('M581 98L576 58M595 98L601 58', '#6f5a35', 9) + line('M570 55h10M597 55h10', D, 7) + path('M585 100h5l3 26-5 10-4-9Z', '#3f7f72')}</g>`);
+  put(person(662, UP, '#ffffff', '#ffffff') + rect(654, 146, 16, 12, '#ffffff', 5) + line('M669 176l14-6', '#ffffff', 5) + `<ellipse cx="690" cy="168" rx="11" ry="4" fill="${INK}"/>`);
+  put(line(`M524 ${UP}v-24`, '#5d6470', 4) + circ(524, 168, 5, '#ffd21e') + snowOn('M568 53q14-7 40 0-20 5-40 0Z'));
+  lights.push(circ(524, 168, 6, GLOW) + path('M524 168L560 60h56l14 112Z', '#ffe9a533'));
+}
+
 const free = (x: number, y: number) => put(line(`M${x} ${y}v-20`, '#8a5a3c', 5) + rect(x - 23, y - 44, 46, 25, '#fffaf0', 3) + words(x, y - 26, '空き', 16, INK));
 const EMPTY: Record<Empty, (x: number, y: number) => void> = {
-  /** プールは、こおっている */
-  pool(x, y) {
-    put(`<ellipse cx="${x - 14}" cy="${y - 12}" rx="66" ry="15" fill="#ffffff"/><ellipse cx="${x - 14}" cy="${y - 13}" rx="57" ry="10" fill="#bfe4ee"/>` + line(`M${x - 48} ${y - 14}l24 5 12-7 18 5`, '#ffffff', 2.5) + line(`M${x - 72} ${y - 12}v-34q0-9 9-9M${x - 58} ${y - 14}v-34M${x - 72} ${y - 28}h14M${x - 72} ${y - 40}h14`, '#8b94a0', 4));
-    free(x + 62, y);
-  },
   /** 出番を待っているボート */
   boat(x, y) {
     put(line(`M${x - 66} ${y}l10-18M${x + 14} ${y}l-8-18`, '#5d6470', 5) + path(`M${x - 88} ${y - 44}H${x + 34}Q${x + 26} ${y - 14} ${x + 2} ${y - 14}H${x - 60}Q${x - 82} ${y - 14} ${x - 88} ${y - 44}Z`, '#f08a2c') + path(`M${x - 88} ${y - 44}Q${x - 28} ${y - 78} ${x + 34} ${y - 44}Z`, '#fffaf0') + line(`M${x - 58} ${y - 44}l8-13M${x - 27} ${y - 44}v-16M${x + 4} ${y - 44}l-8-13`, '#c9bfa8', 3));
@@ -213,11 +232,6 @@ const EMPTY: Record<Empty, (x: number, y: number) => void> = {
   stage(x, y) {
     put(rect(x - 78, y - 10, 112, 10, '#8a5a3c', 2) + rect(x - 72, y - 92, 100, 82, '#4a2130') + path(`M${x - 76} ${y - 96}h108v14q-9 12-18 0-9 12-18 0-9 12-18 0-9 12-18 0-9 12-18 0-9 12-18 0Z`, '#d8322b') + path(`M${x - 72} ${y - 84}h20q2 44-12 74h-8ZM${x + 28} ${y - 84}h-20q-2 44 12 74h8Z`, '#e8553d') + line(`M${x - 22} ${y - 10}v-34M${x - 30} ${y - 10}h16`, '#cfd6de', 3) + circ(x - 22, y - 47, 5, '#cfd6de'));
     lights.push(path(`M${x - 22} ${y - 88}l26 78h-52Z`, '#ffe9a566'));
-    free(x + 62, y);
-  },
-  cabin(x, y) {
-    put(rect(x - 78, y - 88, 104, 88, '#8fb7a8', 3) + rect(x - 83, y - 95, 114, 10, '#2f5a4e', 3) + rect(x - 14, y - 52, 28, 52, '#5d3a2a', 14) + circ(x + 8, y - 24, 2, GLOW) + circ(x - 48, y - 50, 17, '#ffffff') + circ(x - 48, y - 50, 12, '#7f9db0') + `<rect class="yuki" x="${x - 80}" y="${y - 100}" width="108" height="8" rx="4" fill="${SNOW}"/>`);
-    lights.push(circ(x - 48, y - 50, 12, '#ffd45c88'));
     free(x + 62, y);
   },
 };
@@ -236,6 +250,8 @@ export function drawFune() {
   life();
   senkyo();
   kitte();
+  kojin();
+  yowabi();
   at();
   for (const [x, y, what] of FREE) EMPTY[what](x, y);
 }

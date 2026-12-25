@@ -1,0 +1,102 @@
+---
+/** 「※個人の感想です」: seven flyers from edge to edge. The president shouts, the story stands in the small print. */
+import { parseFlyers } from '../lib/flyer';
+
+const { body } = Astro.props as { body: string };
+const flyers = parseFlyers(body);
+
+/** The one customer of this firm, whom the first flyer sells as three. */
+const face = (dress: string, other = false) => other
+  ? `<circle cx="50" cy="54" r="33" fill="#f3cfae"/><path d="M16 56C12 14 88 14 84 56L78 40Q50 44 34 30 28 42 22 42Z" fill="#6a3f2a"/><path d="M36 58v5M64 58v5" stroke="#17141d" stroke-width="5" stroke-linecap="round"/><path d="M38 72q12 9 24 0" fill="none" stroke="#17141d" stroke-width="4" stroke-linecap="round"/>`
+  : `<circle cx="50" cy="54" r="33" fill="#f0c69c"/><path d="M17 50C16 16 84 16 83 50 70 40 34 40 17 50Z" fill="#2b2730"/><path d="M52 24q-2-14 10-17" fill="none" stroke="#2b2730" stroke-width="5" stroke-linecap="round"/><path d="M31 57q5-5 10 0M59 57q5-5 10 0" fill="none" stroke="#17141d" stroke-width="4.500" stroke-linecap="round"/><circle cx="67" cy="69" r="2.600" fill="#6a3f2a"/><path d="M42 73q8 6 16 0" fill="none" stroke="#17141d" stroke-width="4" stroke-linecap="round"/>${dress}`;
+const HAT = '<path d="M12 38h76v7H12Z" fill="#17653f"/><path d="M26 38q2-26 24-26t24 26Z" fill="#23895a"/>';
+const GLASSES = '<g fill="#fff" fill-opacity=".35" stroke="#17141d" stroke-width="4"><circle cx="36" cy="58" r="11"/><circle cx="64" cy="58" r="11"/></g><path d="M47 57h6" stroke="#17141d" stroke-width="4"/>';
+const BEARD = '<path d="M50 66c-8-6-22-3-24 6 8 2 18 2 24-2 6 4 16 4 24 2-2-9-16-12-24-6Z" fill="#6d6a72"/>';
+const DRESS: Record<string, string> = { '112-4': HAT, '112-5': GLASSES, '112-6': BEARD };
+
+/** What is for sale, as large as the flyer. */
+const GOODS: Record<string, string> = {
+  112: '<path d="M40 96C30 150 90 196 170 192S292 140 288 92C256 128 206 134 164 132S78 128 40 96Z" fill="#fff"/><path d="M58 118c20 40 64 54 112 52s86-22 104-54" fill="none" stroke="#bcd3f5" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 17"/><path d="M214 30h34l-34 36h36M264 8h22l-22 24h24" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>',
+  113: '<path d="M96 28h136l-18 160q-50 14-100 0Z" fill="#fff" fill-opacity=".55"/><path d="M102 66q62 18 124 0l-14 120q-48 12-96 0Z" fill="#1d6b2f"/><ellipse cx="164" cy="66" rx="62" ry="11" fill="#3f9a4c"/><path d="M96 28h136" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M250 60c40-30 58 0 34 22 26 12 4 42-22 26-6 24-34 14-30-8Z" fill="#7ccf4f"/><path d="M240 106q20-14 34-30" fill="none" stroke="#1d6b2f" stroke-width="5" stroke-linecap="round"/>',
+  114: '<path d="M26 196L250 60" stroke="#fff" stroke-width="15" stroke-linecap="round"/><path d="M26 196l64-39" stroke="#17141d" stroke-width="17" stroke-linecap="round"/><path d="M244 64c-2-26 16-50 44-56-6 24-14 42-30 60ZM250 62c22-10 44-8 60 10-24 6-42 6-62-2Z" fill="#dfe7ee"/><circle cx="250" cy="62" r="8" fill="#17141d"/><path d="M268 104q22 10 24 40M286 122q16-12 28-2-10 14-26 8" fill="none" stroke="#17141d" stroke-width="6" stroke-linecap="round"/>',
+  115: '<path d="M62 84h200v72q0 36-36 36H98q-36 0-36-36Z" fill="#dfe4ea"/><path d="M50 70h224v20H50Z" fill="#17141d"/><path d="M262 102h52v18h-52ZM62 102H10v18h52Z" fill="#17141d"/><path d="M82 70q6-30 80-30t80 30Z" fill="#eef1f4"/><rect x="150" y="22" width="24" height="22" rx="6" fill="#17141d"/><path d="M196 34q-12-12 0-22t0-20M220 40q-12-12 0-22t0-20" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>',
+  116: '<path d="M202 138l58 47" stroke="#17141d" stroke-width="24" stroke-linecap="round"/><circle cx="142" cy="88" r="78" fill="#fff"/><circle cx="142" cy="88" r="78" fill="none" stroke="#17141d" stroke-width="13"/><path d="M108 54l68 68M176 54l-68 68" stroke="#17141d" stroke-width="10" stroke-linecap="round"/><g fill="#17141d"><circle cx="142" cy="46" r="8"/><circle cx="142" cy="130" r="8"/><circle cx="100" cy="88" r="8"/><circle cx="184" cy="88" r="8"/></g>',
+  117: '<path d="M78 200q4-70 86-70t86 70Z" fill="#2b4a8f"/><path d="M146 132l18 26 18-26Z" fill="#fff"/><path d="M158 150h12l5 40-11 10-11-10Z" fill="#e23b3b"/><g transform="translate(92 -4) scale(1.44)">' + face('', true) + '</g><g transform="rotate(-9 262 150)"><rect x="220" y="128" width="88" height="42" rx="5" fill="#fff"/><text x="264" y="158" text-anchor="middle" font-size="25" font-weight="800" fill="#d8141c">非売品</text></g>',
+  118: '<rect x="20" y="92" width="288" height="96" rx="44" fill="#fff"/><path d="M44 172q120 16 240 0" fill="none" stroke="#bcd3f5" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 17"/><g transform="translate(62 36) rotate(-6 50 50) scale(.96)">' + face('') + '</g><g transform="translate(168 40) rotate(8 50 50) scale(.96)">' + face('', true) + '</g>',
+};
+const numberOf = (issue: string) => /\d+/.exec(issue)![0];
+/** In the flyer for the reading glass, everything after 「あ。」 is seen through it. */
+/** The ！ stand close together and keep the number of their note with them. */
+const partsOf = (text: string) => text.split('　').map((part) => part.split(/(！+？?)(」?)$/).slice(0, 3) as [string, string?, string?]);
+/** The longest piece that must not be cut, in letters: the narrower the window, the smaller the shout. */
+const widest = (text: string) => Math.max(...text.split(/、|　|(?<=！)(?=[^！？」])/).map((p) => p.replace(/！/g, '').length + (p.split('！').length - 1) * 0.6));
+const seen = (no: string, k: number) => no === '116' && k > 1;
+---
+
+<div class="flyers">
+  {flyers.map((f) => {
+    const no = numberOf(f.issue);
+    const [fair, name] = [f.fair.split('　').slice(0, -1).join('　'), f.fair.split('　').at(-1)!];
+    return (
+      <section class={`fly fly-${no}`}>
+        <div class="fly-in">
+          <header>
+            <p class="fly-fair"><b>まごころ堂の通信販売</b><span>{f.issue}</span></p>
+            <h2><small>{fair}</small>{name}</h2>
+            <svg class="fly-goods" viewBox="0 -14 328 220" aria-hidden="true" set:html={GOODS[no]} />
+          </header>
+          {f.claims.map((c, k) => (
+            <div class:list={['fly-item', `is-${k % 3}`, `loud-${c.loud}`, { 'is-voice': c.voice, 'is-seen': seen(no, k), 'is-price': /円/.test(c.text) }]} style={`--len:${(widest(c.text) + (k % 3 === 1 ? 1.7 : 0.8)).toFixed(1)}`}>
+              {c.voice && <svg class="fly-face" viewBox="0 0 100 100" aria-hidden="true" set:html={face(DRESS[`${no}-${c.n}`] ?? '', no === '118' && c.n === 6)} />}
+              <p class="fly-claim"><span>{partsOf(c.text).map(([words, bang, close], i, all) => <>{i > 0 && <br />}{words}<i>{bang}{close && <u>{close}</u>}{i === all.length - 1 && <sup>※{c.n}</sup>}</i></>)}</span></p>
+              <p class="fly-note"><b>※{c.n}</b>{c.note}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    );
+  })}
+  <p class="fly-end">おわり</p>
+</div>
+
+<style is:global>
+  .flyers { margin: 28px calc(50% - 50vw) 0; overflow: clip; color: #17141d; font-size: calc(1.0625rem * var(--story-scale, 1)); }
+  .fly { --ground: #ffdf1b; --shout: #d8141c; --slab: #d8141c; --on-slab: #fff; padding: clamp(36px, 7vw, 72px) 20px clamp(44px, 8vw, 84px); background: var(--ground); }
+  .fly-112 { --ground: #ffdf1b; }
+  .fly-113 { --ground: #b9e36a; --shout: #0f5a27; --slab: #0f5a27; }
+  .fly-114 { --ground: #59c3f0; --shout: #0d2f7a; --slab: #0d2f7a; --on-slab: #ffe81f; }
+  .fly-115 { --ground: #ff9d3c; --shout: #6a1408; --slab: #6a1408; --on-slab: #ffe08a; }
+  .fly-116 { --ground: #ffe9ec; --shout: #d8141c; --slab: #17141d; --on-slab: #ffdf1b; }
+  .fly-117 { --ground: #d8141c; --shout: #ffe81f; --slab: #ffe81f; --on-slab: #d8141c; color: #fff; }
+  .fly-118 { --ground: #ffb3cd; --shout: #b30f4c; --slab: #b30f4c; }
+  .flyers .fly-end { padding: 28px 20px; background: #b30f4c; color: #fff; font-family: var(--display); font-weight: 800; text-align: center; }
+  .fly-in { max-width: 720px; margin-inline: auto; }
+  .flyers :is(p, h2) { margin: 0; }
+  .fly-fair { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 6px; border-bottom: 4px solid var(--shout); font-weight: 800; }
+  .fly-fair span { font-family: var(--display); }
+  .fly h2 { margin-top: 18px; color: var(--shout); font-family: var(--display); font-size: clamp(2.6em, 11vw, 5.4em); font-weight: 800; line-height: 1.05; letter-spacing: -0.04em; word-break: auto-phrase; --ph: 1; }
+  .fly h2 small { display: table; margin-bottom: 14px; padding: 0.25em 0.7em; background: var(--slab); color: var(--on-slab); font-size: clamp(17px, 0.4em, 30px); letter-spacing: 0; line-height: 1.4; transform: rotate(-2deg); }
+  .fly-goods { display: block; width: min(100%, 440px); height: auto; margin: 20px auto 0; }
+  .fly-item { position: relative; margin-top: clamp(40px, 7vw, 60px); }
+  .fly-claim { color: var(--shout); font-family: var(--display); font-weight: 800; font-size: min(calc(1em * var(--shoutness, 2)), max(1.5em, calc((86vw - 1.2em) / var(--len)))); line-height: 1.22; letter-spacing: -0.02em; word-break: auto-phrase; --ph: 1; text-wrap: balance; }
+  .fly-claim sup { margin-left: 0.15em; font-family: var(--sans); font-size: max(13px, 0.36em); font-weight: 700; letter-spacing: 0; vertical-align: super; line-height: 0; }
+  .fly-claim i { font-style: normal; letter-spacing: -0.42em; white-space: nowrap; }
+  .fly-claim i u { margin-left: 0.3em; text-decoration: none; }
+  .fly-claim i sup { margin-left: 0.7em; }
+  .loud-2 { --shoutness: 2.2; } .loud-3 { --shoutness: 2.5; } .loud-4 { --shoutness: 2.9; } .loud-5 { --shoutness: 4.2; }
+  .fly-item.is-1:not(.is-voice, .is-price) .fly-claim span { padding: 0.12em 0.35em; background: var(--slab); color: var(--on-slab); box-decoration-break: clone; -webkit-box-decoration-break: clone; line-height: 1.62; }
+  .fly-item.is-2:not(.is-voice, .is-price) .fly-claim { transform: rotate(-2.5deg); transform-origin: 0 100%; }
+  .is-price .fly-claim { display: grid; place-items: center; width: min(100%, 440px); aspect-ratio: 1.45; margin-inline: auto; padding: 0 17%; background: #d8141c; color: #ffe81f; text-align: center; clip-path: polygon(50% 0, 57% 12%, 68% 3%, 72% 16%, 85% 10%, 84% 24%, 97% 24%, 90% 37%, 100% 46%, 90% 54%, 99% 68%, 86% 69%, 88% 84%, 75% 79%, 71% 94%, 60% 84%, 51% 100%, 42% 85%, 31% 96%, 28% 81%, 14% 88%, 16% 73%, 2% 73%, 10% 60%, 0 50%, 10% 41%, 2% 28%, 15% 28%, 13% 13%, 27% 18%, 31% 4%, 42% 13%); }
+  .fly-item.is-voice { display: grid; grid-template-columns: clamp(62px, 16vw, 112px) minmax(0, 1fr); column-gap: 17px; align-items: center; }
+  .is-voice .fly-face { width: 100%; height: auto; }
+  .is-voice .fly-claim { position: relative; padding: 0.55em 0.5em; border-radius: 22px; background: #fff; color: #17141d; font-size: 1.36em; line-height: 1.4; }
+  .is-voice .fly-claim::before { content: ''; position: absolute; left: -13px; top: calc(50% - 11px); border: solid transparent; border-width: 11px 15px 11px 0; border-right-color: #fff; }
+  .is-voice .fly-note { grid-column: 1 / -1; }
+
+  /* The small print. It is meant to be read all the same: never under 15px, and it grows from flyer to flyer. */
+  .fly-note { padding-top: 12px; font-size: max(15px, calc(1em * var(--fine, 0.9))); font-weight: 500; line-height: 1.75; text-wrap: wrap; }
+  .fly-note b { margin-right: 0.5em; font-weight: 700; }
+  .fly-114, .fly-115 { --fine: 0.98; } .fly-117 { --fine: 1.1; } .fly-118 { --fine: 1.2; }
+  .fly-116 .is-seen { --fine: 1.35; }
+  .fly-116 .is-seen .fly-note { font-weight: 700; }
+</style>

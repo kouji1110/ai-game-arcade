@@ -5,7 +5,7 @@ export const ORDERS: readonly Ballot[] = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2
 const rep = (n: number, b: Ballot): Ballot[] => Array.from({ length: n }, () => b);
 
 export const PRESETS: { id: string; name: string; ballots: Ballot[] }[] = [
-  { id: 'three', name: '3つとも勝つ', ballots: [...rep(4, [0, 2, 1]), ...rep(3, [1, 2, 0]), ...rep(2, [2, 1, 0])] },
+  { id: 'three', name: '見本の9人', ballots: [...rep(4, [0, 2, 1]), ...rep(3, [1, 2, 0]), ...rep(2, [2, 1, 0])] },
   { id: 'ring', name: 'じゃんけんになる', ballots: [...rep(3, [0, 1, 2]), ...rep(3, [1, 2, 0]), ...rep(3, [2, 0, 1])] },
   { id: 'calm', name: 'もめない', ballots: [...rep(5, [2, 0, 1]), ...rep(2, [0, 2, 1]), ...rep(2, [1, 2, 0])] },
 ];

@@ -78,7 +78,7 @@ const KOMA: Record<string, readonly string[]> = {
   life: [
     cells(12, 8, 9, 6, 24),
     `${cells(8, 40, 5, 5, 21)}${cells(130, 40, 5, 5, 21, 7)}${arrow('M92 24Q120 8 146 22', [150, 26], 40, 5)}`,
-    `${cells(8, 40, 5, 5, 21)}${cells(130, 40, 5, 5, 21)}${word(182, 116, 76, '？').replace('<text', `<text stroke="${HI}" stroke-width="12" paint-order="stroke"`)}${word(59, 26, 18, '300回あと')}${word(181, 26, 18, '300回あと')}`,
+    `${[8, 130].map((x) => `${box(x, 40, 102, 102, PALE, 4)}${word(x + 51, 112, 60, '？')}${word(x + 51, 26, 18, '300回あと')}`).join('')}`,
   ],
   'make-make': [
     loses('A', WHITE),
@@ -96,11 +96,12 @@ const KOMA: Record<string, readonly string[]> = {
   ],
   senkyo: [
     `${paper(48, 58)}${paper(120, 50)}${paper(192, 58)}${[24, 48, 72, 96, 120, 144, 168, 192, 216].map((x) => man(x, 164, x === 96 ? HI : WHITE, 0.6)).join('')}`,
-    `${paper(120, 52, 0.95)}${[42, 120, 198].map((x, i) => `${arrow(`M${120 + (i - 1) * 28} 92L${x} 106`, [x, 110], i === 0 ? 120 : i === 1 ? 90 : 60, 5)}${box(x - 36, 122, 72, 32, i === 1 ? HI : WHITE, 8)}${word(x, 144, 14, ['1位が多い', '合計点', '決選'][i]!)}`).join('')}`,
+    `${paper(120, 52, 0.95)}${[42, 120, 198].map((x, i) => `${arrow(`M${120 + (i - 1) * 28} 92L${x} 106`, [x, 110], i === 0 ? 120 : i === 1 ? 90 : 60, 5)}${box(x - 36, 122, 72, 32, i === 1 ? HI : WHITE, 8)}${word(x, 144, 14, ['1位の数', '合計点', '上位2つ'][i]!)}`).join('')}`,
   ],
   tomodachi: [
     `${link([44, 44], [118, 84])}${link([118, 84], [196, 40])}${link([118, 84], [88, 132])}${link([118, 84], [186, 126])}${link([196, 40], [186, 126])}${dot([44, 44], WHITE, 17)}${dot([118, 84], WHITE, 17)}${dot([196, 40], WHITE, 17)}${dot([88, 132], WHITE, 17)}${dot([186, 126], WHITE, 17)}`,
     `${link(ME, PAL)}${theirs.map((p) => link(PAL, p, GREY)).join('')}${theirs.map((p) => dot(p, PALE, 11)).join('')}${dot(ME, HI, 22)}${dot(PAL, WHITE, 22)}${word(66, 87, 18, '1人')}${word(150, 87, 18, '6人')}`,
+    `${([[178, 30, 4], [204, 82, 1], [172, 132, 7]] as const).map(([x, y, n]) => `${link([58, 80], [x, y])}${dot([x, y], WHITE, 22)}${word(x, y + 7, 18, `${n}人`)}`).join('')}${dot([58, 80], HI, 26)}${word(58, 87, 18, '3人')}${word(52, 146, 17, '平均4人')}`,
   ],
   michi: [
     `${roads(false)}<path d="M34 80L120 24M120 136L206 80" stroke="${HI}" stroke-width="14"/>${town}${car(120, 24, 0)}${car(120, 136, 0)}${word(56, 34, 21, '20分')}${word(186, 34, 21, '45分')}${word(56, 143, 21, '45分')}${word(188, 143, 21, '20分')}${word(120, 89, 25, '65分')}`,
@@ -163,7 +164,7 @@ const KOMA: Record<string, readonly string[]> = {
   kiru: [
     ['1', '2', '3', '4', '5'].map((t, i) => card(52 + i * 34, 82 + Math.abs(i - 2) * 5, t, i === 2 ? HI : WHITE, (i - 2) * 9, 44, 66)).join(''),
     `${[0, 1, 2, 3, 4, 5].map((i) => box(28, 124 - i * 9, 74, 11, i > 3 ? HI : WHITE, 3)).join('')}${[0, 1].map((i) => box(142, 124 - i * 9, 74, 11, WHITE, 3)).join('')}${arrow('M66 60Q120 4 172 78', [176, 86], 65)}${word(196, 40, 24, '10回')}`,
-    `${['8', '3', '4', 'K', '6'].map((t, i) => card(30 + i * 45, 58, t, i === 1 || i === 2 ? HI : WHITE, 0, 42, 62)).join('')}<path d="M75 102v14h45v-14" fill="none" ${EDGE}/>${word(98, 142, 20, 'となり')}`,
+    `${['8', '3', '4', '29', '6'].map((t, i) => card(30 + i * 45, 58, t, i === 1 || i === 2 ? HI : WHITE, 0, 42, 62)).join('')}<path d="M75 102v14h45v-14" fill="none" ${EDGE}/>${word(98, 142, 20, 'となり')}`,
   ],
   erebeta: [
     `${lift(5)}${man(154, 34, HI, 0.17)}<circle cx="154" cy="28" r="9" fill="${HI}" stroke="${INK}" stroke-width="4"/>${arrow('M218 28H180', [176, 28], 180, 5)}${word(206, 58, 20, '9階')}${word(40, 148, 18, '1階')}${word(40, 26, 18, '10階')}`,

@@ -75,6 +75,10 @@ export const storySchema = z.object({
   onair: z.boolean().default(false),
   /** A story in a closet that fills up, so that the words have less and less room (`src/lib/crowd.ts`). */
   crowd: z.boolean().default(false),
+  /** A story in the small print of mail-order flyers (`src/lib/flyer.ts`). */
+  flyer: z.boolean().default(false),
+  /** A story with an interpreter between two people (`src/lib/interp.ts`). */
+  interp: z.boolean().default(false),
   draft: z.boolean().default(false),
 });
 

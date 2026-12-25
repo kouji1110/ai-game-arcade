@@ -80,6 +80,8 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:ippo-juunen', min: 7, feel: 'think', say: { hitori: '1歩で10年。家に囲まれる前に、どちらへ歩くか。', kodomo: 'カメが歩くと、町ができます。どこに家が建つかな。', futari: '1歩ずつ交代で。待つか歩くかを、相談して。' } },
   { ref: 'game:uri-nokori', min: 4, feel: 'think', say: { hitori: '売れ残りを、うれしくなる順番に、袋へつめます。', kodomo: '子どもがつめて、大人が福袋をあける係で。', futari: '4つつめて、となりの人にわたして、あけてもらいます。' } },
   { ref: 'game:mochi-wo-kaesu', min: 5, feel: 'action', say: { hitori: 'きねが上がっているあいだに、返して、手をぬく。', kodomo: 'つぶつぶの所を、丸の中へ。手は、はやくひっこめて。', futari: '1人が返して、1人が「いま！」と声をかけます。' } },
+  { ref: 'story:kojin-no-kansou', min: 5, feel: 'read', say: { hitori: '通信販売のチラシ7枚。笑うところは、下の小さい字です。', futari: 'ひとりが大きい字、ひとりが※を、声に出して読みます。' } },
+  { ref: 'story:yowabi-de-suenagaku', min: 5, feel: 'read', say: { hitori: '料理の本で言葉を覚えた人が、市長の通訳をします。', minna: '町長、市長、通訳、地の文。4人で読みあげると、よく笑えます。' } },
   { ref: 'story:oshiire-manin', min: 5, feel: 'read', say: { hitori: 'かくれんぼの押し入れに、大人が一人ずつ入ってきます。', futari: 'ひとりが押し入れの中、ひとりが外のサキの役で、読みあげます。' } },
   { ref: 'story:maiku-haittemasu', min: 8, feel: 'read', say: { hitori: '役場のマイクの切り忘れ。町の人が、切りに走ります。', futari: '役場の二人の声を、1人ずつ受けもって、読みあげます。' } },
   { ref: 'story:chouji-no-naoshi', min: 5, feel: 'read', say: { hitori: '友だちが書いた自分の弔辞を、本人が直す話です。' } },

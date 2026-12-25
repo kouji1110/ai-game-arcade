@@ -1,5 +1,4 @@
 import { crossText } from './cross';
-import { onAirText } from './onair';
 import { getCollection } from 'astro:content';
 import { publishedUso } from '../data/uso';
 import { TRICKS, damashiePath } from './damashie/list';
@@ -18,7 +17,7 @@ import { PIECES } from './radio/town';
 import { scriptOf, whoSays } from './radio/schedule';
 import { toldSoFar } from './radio/serials';
 import { beforeTheEnd, plainLines, type SagasuWork } from './sagasu';
-import { publishedStories } from './stories';
+import { publishedStories, wordsOf } from './stories';
 import { publishedTools } from './tools';
 
 const line = (s: string) => ({ s });
@@ -62,7 +61,7 @@ export async function sagasuWorks(base: string): Promise<SagasuWork[]> {
       l: [
         { s: s.data.description, off: '紹介文' },
         // 「二十四時間営業」 shows only the part for the hour it is opened in.
-        ...beforeTheEnd(plainLines((s.data.cross ? crossText(s.body ?? '') : s.data.onair ? onAirText(s.body ?? '') : s.body ?? '').replace(s.data.relay ? /^## .*$/gm : /$^/, '')).map((t) => (s.data.pad ? t.replace(/^[^\d:]+[0-6]?: /, '') : t))).map((t) => (s.data.hourly ? { s: t, off: '読める時間が決まっている所' } : line(t))),
+        ...beforeTheEnd(plainLines((s.data.cross ? crossText(s.body ?? '') : wordsOf(s.data)(s.body ?? '')).replace(s.data.relay ? /^## .*$/gm : /$^/, '')).map((t) => (s.data.pad ? t.replace(/^[^\d:]+[0-6]?: /, '') : t))).map((t) => (s.data.hourly ? { s: t, off: '読める時間が決まっている所' } : line(t))),
       ],
     })),
     ...people.map((p): SagasuWork => ({

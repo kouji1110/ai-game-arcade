@@ -1,0 +1,23 @@
+<!-- 弱火で末永く: 二つの町の握手が、オーブンのミトン。下で、弱火が燃えている -->
+<style>body{background:#17b0ae}svg{position:absolute;inset:0}</style>
+<svg width="600" height="900" viewBox="0 0 600 900">
+<defs>
+<pattern id="q" width="44" height="44" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H44M0 0V44" stroke="#8f1420" stroke-width="4" stroke-dasharray="8 6"/></pattern>
+<pattern id="g" width="52" height="52" patternUnits="userSpaceOnUse"><path d="M0 0h26v26H0ZM26 26h26v26H26Z" fill="#23408f"/></pattern>
+<filter id="n" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="6"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 .15 0 0 0 0 .18 0 0 0 1.3 -.72"/></filter>
+</defs>
+<rect width="600" height="900" fill="#17b0ae"/>
+<g fill="#fffbe9" font-family="Kaisei Tokumin" font-weight="800"><text x="46" y="150" font-size="138">弱火で</text><text x="180" y="290" font-size="124">末永く</text></g>
+<!-- 左のミトン（赤）: 上から見た握手 -->
+<g transform="translate(0 40)">
+<g transform="rotate(-9 420 480)"><path d="M620 372H470C420 372 392 392 360 402L262 420C214 430 214 520 262 540L372 566C410 578 440 590 480 590H620Z" fill="#fffbe9"/><path d="M620 372H470C420 372 392 392 360 402L262 420C214 430 214 520 262 540L372 566C410 578 440 590 480 590H620Z" fill="url(#g)" opacity=".92"/><path d="M516 352h100v258H516Z" fill="#fffbe9"/><path d="M536 352v258" stroke="#23408f" stroke-width="6" stroke-dasharray="14 9"/></g>
+<g transform="rotate(9 180 480)"><path d="M-20 372H130C180 372 208 384 240 396L346 430C392 446 386 532 336 540L236 566C196 578 160 594 120 594H-20Z" fill="#e2323c"/><path d="M-20 372H130C180 372 208 384 240 396L346 430C392 446 386 532 336 540L236 566C196 578 160 594 120 594H-20Z" fill="url(#q)"/><path d="M-20 350H84V614H-20Z" fill="#fffbe9"/><path d="M64 350v264" stroke="#e2323c" stroke-width="6" stroke-dasharray="14 9"/>
+<path d="M150 470C150 400 196 330 262 318 306 310 330 336 324 364 316 392 270 392 256 420 244 446 240 470 214 486 190 498 154 494 150 470Z" fill="#c82430" stroke="#fffbe9" stroke-width="8"/></g>
+<path d="M452 470C456 404 420 326 366 306 326 292 300 312 306 340 314 366 352 368 362 398 370 424 366 462 392 478 420 492 450 492 452 470Z" fill="#fffbe9"/><path d="M452 470C456 404 420 326 366 306 326 292 300 312 306 340 314 366 352 368 362 398 370 424 366 462 392 478 420 492 450 492 452 470Z" fill="url(#g)" stroke="#fffbe9" stroke-width="8"/>
+</g>
+<!-- 弱火 -->
+<g id="f"></g>
+<path d="M130 826H470L450 862H150Z" fill="#17141d"/><rect x="0" y="862" width="600" height="38" fill="#0d6f70"/>
+<rect width="600" height="900" filter="url(#n)" opacity=".4"/>
+</svg>
+<script>let s='';for(let i=0;i<9;i++){const x=152+i*37,h=i%2?44:58;s+=`<path d="M${x-13} 826C${x-20} ${826-h*.5} ${x-3} ${826-h*.6} ${x} ${826-h}C${x+6} ${826-h*.6} ${x+20} ${826-h*.5} ${x+13} 826Z" fill="#23408f"/><path d="M${x-6} 826q-3-14 6-24 9 10 6 24Z" fill="#bff3ff"/>`}document.getElementById('f').innerHTML=s</script>

@@ -1,0 +1,87 @@
+---
+/** 「弱火で末永く」: two mayors at one table. What was said stands on the speaker's side, what arrived is served on a plate to the other. */
+import { parseInterp } from '../lib/interp';
+
+const { body } = Astro.props as { body: string };
+const turns = parseInterp(body);
+const heard = new Set<string>();
+const isNew = (who: string) => !heard.has(who) && !!heard.add(who);
+/** The bronze man, as the town has always seen him; he is turned over once, near the end. */
+const MAN = '<path d="M120 196l-8 82M160 196l8 82" stroke="#6f5a35" stroke-width="22" stroke-linecap="round"/><path d="M96 278h30M154 278h30" stroke="#4f3f24" stroke-width="17" stroke-linecap="round"/><path d="M110 118h60l-2 86h-56Z" fill="#8a7145"/><path d="M112 200C94 178 84 150 74 116l38 6ZM168 200c18-22 28-50 38-84l-38 6Z" fill="#76603a"/><path d="M114 130L86 20M166 130L194 20" stroke="#8a7145" stroke-width="21" stroke-linecap="round"/><path d="M72 8h26M182 8h26" stroke="#a88c58" stroke-width="15" stroke-linecap="round"/><circle cx="140" cy="86" r="29" fill="#a88c58"/><path d="M114 72q-4-26 8-34l6 16 8-22 8 21 12-19 2 20 10-8q2 18-3 27-24-12-51-1Z" fill="#5d4b2b"/><path d="M129 88v3M151 88v3" stroke="#3c301a" stroke-width="5" stroke-linecap="round"/><path d="M128 100q12 9 24 0" fill="none" stroke="#3c301a" stroke-width="4" stroke-linecap="round"/><path d="M134 158l12 0 5-46q14-22 2-50l-14 40Z" fill="#3f7f72"/>';
+const statue = (label: string) => `<svg viewBox="0 -20 280 380" role="img" aria-label="${label}"><path d="M52 296h176v52H52Z" fill="#c9c4b8"/><path d="M40 288h200v14H40Z" fill="#dedacf"/><path d="M40 348h200v12H40Z" fill="#a8a294"/><g class="ip-man">${MAN}</g></svg>`;
+const landed = turns.findIndex((t) => t.kind === 'told' && t.text.startsWith('風は、やんでいた'));
+const seen = turns.findIndex((t) => t.kind === 'told' && t.text.startsWith('四十年前に'));
+if (landed < 0 || seen < 0) throw new Error('The statue has lost its place in the story');
+const NAMES = { chocho: '町長（日本語）', shicho: 'ベルモラの市長（ベルモラ語）' };
+---
+
+<div class="interp">
+  <div class="ip-table">
+    {turns.map((t, i) =>
+      t.kind === 'scene' ? <h2>{t.text}</h2>
+      : t.kind === 'told' ? (
+        <>
+          {i === landed && <div class="ip-statue is-turning" data-statue set:html={statue('銅像が半回転して、両手で台に立っている')} />}
+          <p class="ip-told">{t.text}</p>
+          {i === seen && <div class="ip-statue" set:html={statue('両手をまっすぐ上にあげた、男の銅像。ネクタイも上着のすそも、上を向いている')} />}
+        </>
+      ) : (
+        <div class={`ip-turn is-${t.who}`}>
+          <p class="ip-said"><b class:list={[{ 'ip-sr': !isNew(t.who) }]}>{NAMES[t.who]}</b><span>{t.text}</span></p>
+          {t.served && <p class="ip-plate"><b class:list={[{ 'ip-sr': !isNew('oba' + t.who) }]}>{t.who === 'chocho' ? '大場さんの訳。市長には、こう聞こえる' : '大場さんの訳。町長には、こう聞こえる'}</b><span>{t.served.split(/(?<=[、。](?!$))/).map((w) => <i>{w}</i>)}</span></p>}
+        </div>
+      ),
+    )}
+    <p class="ip-end">おわり</p>
+  </div>
+</div>
+
+<script>
+  import { onPage } from '../lib/page-life';
+
+  /** The crane turns him when the reader gets there. */
+  onPage('story-interp', (signal) => {
+    const statue = document.querySelector<HTMLElement>('.interp [data-statue]');
+    if (!statue) return;
+    statue.classList.add('is-waiting');
+    const eye = new IntersectionObserver((seen) => {
+      if (!seen.some((s) => s.isIntersecting)) return;
+      statue.classList.remove('is-waiting');
+      eye.disconnect();
+    }, { threshold: 0.75 });
+    eye.observe(statue);
+    signal.addEventListener('abort', () => eye.disconnect());
+  });
+</script>
+
+<style is:global>
+  .interp { --a: #1f5fbf; --b: #15795a; margin: 28px calc(50% - 50vw) 0; overflow: clip; background: #fff repeating-linear-gradient(0deg, #e0433a30 0 28px, transparent 0 56px); color: #17141d; font-size: calc(1.0625rem * var(--story-scale, 1)); }
+  .ip-table { background: repeating-linear-gradient(90deg, #e0433a30 0 28px, transparent 0 56px); padding: clamp(32px, 6vw, 64px) max(14px, calc(50% - 380px)) clamp(48px, 9vw, 96px); }
+  .interp :is(p, h2) { margin: 0; }
+  .ip-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ip-table h2 { margin: clamp(56px, 10vw, 88px) auto 28px; width: fit-content; max-width: 100%; padding: 0.35em 0.9em; border-radius: 10px; background: #17141d; color: #fff; font-family: var(--display); font-size: 1.5em; font-weight: 800; line-height: 1.4; }
+  .ip-told { width: min(100%, 560px); margin-inline: auto !important; padding: 0.85em 1.25em; background: #fffaf0; font-family: var(--mincho); line-height: 1.95; }
+  .ip-told + .ip-told { padding-top: 0; }
+  .ip-turn { display: grid; margin-block: 30px; }
+  .ip-turn b:not(.ip-sr) { display: block; margin-bottom: 5px; font-size: 14px; font-weight: 800; line-height: 1.5; }
+  .ip-said { position: relative; z-index: 1; justify-self: start; max-width: 84%; }
+  .ip-said b:not(.ip-sr) { width: fit-content; padding: 0 0.6em; border-radius: 6px; background: #fff; }
+  .ip-said > span { display: block; padding: 0.6em 1em; border-radius: 20px 20px 20px 4px; background: var(--a); color: #fff; font-weight: 700; line-height: 1.7; }
+  /* A plate, set down before the one who listens. */
+  .ip-plate { justify-self: end; box-sizing: border-box; display: grid; place-content: center; width: min(86%, 470px); min-height: 118px; margin-top: -6px !important; padding: 24px 40px; border: 13px solid #fff; border-radius: 50%; background: #eef2f3; text-align: center; }
+  .ip-plate b:not(.ip-sr) { color: #5a5560; font-size: 13px; }
+  .ip-plate > span { font-family: var(--display); font-size: 1.42em; font-weight: 800; line-height: 1.4; word-break: auto-phrase; --ph: 1; text-wrap: balance; }
+  .ip-plate i { display: inline-block; font-style: normal; }
+  .interp .ip-end { width: fit-content; margin: 48px auto 0; padding: 0.3em 1.2em; border-radius: 999px; background: #17141d; color: #fff; font-family: var(--display); font-weight: 800; }
+  .is-shicho .ip-said { justify-self: end; }
+  .is-shicho .ip-said b:not(.ip-sr) { margin-left: auto; }
+  .is-shicho .ip-said > span { border-radius: 20px 20px 4px 20px; background: var(--b); }
+  .is-shicho .ip-plate { justify-self: start; }
+  .ip-statue { width: min(100%, 560px); box-sizing: border-box; margin-inline: auto; padding: 12px 0 22px; background: #fffaf0; }
+  .ip-statue svg { display: block; width: auto; height: min(52svh, 380px); margin-inline: auto; overflow: visible; }
+  .ip-man { transform-box: view-box; transform-origin: 140px 144px; }
+  .is-turning { margin-top: 24px; background: #bfe3f2; }
+  .is-turning .ip-man { transform: rotate(180deg); transition: transform 2.4s 0.5s cubic-bezier(0.45, 0, 0.3, 1); }
+  .is-turning.is-waiting .ip-man { transform: none; }
+  @media (prefers-reduced-motion: reduce) { .is-turning .ip-man { transition: none; } }
+</style>

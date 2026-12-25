@@ -48,6 +48,8 @@ export const OPENINGS: readonly Opening[] = [
   { id: 'chouji-no-naoshi', ground: '#8fa3a0', lines: ['「まだ死なないだろう」', '「だから頼んでるんだ。死んでからじゃ、直せない」'] },
   { id: 'maiku-haittemasu', ground: '#e23d74', lines: ['はい、おつかれさん。切った？', '切りました。……赤いランプ、ついてますけど。'] },
   { id: 'oshiire-manin', ground: '#ff7a1f', lines: ['ぼくは中に入って、ふすまをしめた。', 'すきまの明かりが、一本。あとは、まっ暗。広い。勝った、と思った。'] },
+  { id: 'kojin-no-kansou', ground: '#dc1428', lines: ['売上ナンバーワン！', '当社のまくらのなかで、1位です。当社のまくらは、1種類です。'] },
+  { id: 'yowabi-de-suenagaku', ground: '#17b0ae', lines: ['大場さんは、ベルモラ語が読める。ベルモラの料理の本を、三十年、読んできたからだ。', 'ほかの本は、読んだことがない。'] },
 ];
 
 /** 2026-12-24 opens on the first; after the last it begins again. */

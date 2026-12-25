@@ -273,12 +273,14 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
-    // A liner with two decks (machi-fune.ts). Four of its twelve places are free: the next works go here.
+    // A liner with two decks (machi-fune.ts). Two of its twelve places are free: the next works go here.
     id: 'fune', name: '動かない客船', wide: true, sea: true, places: [
       { ref: 'page:machi/nigaoe/', spot: 'デッキの似顔絵かき', x: L, y: UP, label: 'あなたの似顔絵', kind: '見る' },
       { ref: 'page:tools/cake/', spot: 'ケーキの食堂', x: M, y: UP, label: 'ケーキを5人で切る', kind: '使う' },
       { ref: 'page:lab/hako/', spot: '100の箱の荷物', x: TILE.w + L, y: UP, label: '100人と100の箱', kind: '見る' },
       { ref: 'art:nakunatta-kuni', spot: 'まるごと切手の切手屋', x: TILE.w + M, y: UP },
+      { ref: 'story:kojin-no-kansou', spot: 'まくらの積まれた船室', x: R, y: 456 },
+      { ref: 'story:yowabi-de-suenagaku', spot: '風の強い日の像', x: R, y: UP },
       { ref: 'page:lives/aminata-diallo/movie/', spot: 'カセットの映写室', x: L, y: 456, label: 'アミナタのムービー', kind: '見る' },
       { ref: 'page:lives/lucia-berti/movie/', spot: '交換台の映写室', x: M, y: 456, label: 'ルシアのムービー', kind: '見る' },
       { ref: 'page:lab/life/', spot: '双子の船室', x: TILE.w + L, y: 456, label: '1マスだけちがう世界', kind: '見る' },
