@@ -177,14 +177,12 @@ function rowOf(row: Found): HTMLLIElement {
 /** The box on the home page for somebody who has been here before (HomeYou.astro). */
 export async function showYou(signal: AbortSignal): Promise<void> {
   const box = document.querySelector<HTMLElement>('[data-you]');
-  const copy = document.querySelector<HTMLElement>('.top-copy');
   const today = jstDayKey(new Date());
-  if (!box || !copy || read(here, YOU_HIDE_KEY) === today) return;
+  if (!box || read(here, YOU_HIDE_KEY) === today) return;
   const data = JSON.parse(box.querySelector('[data-you-data]')?.textContent ?? '{}') as Data;
   const at = <T extends HTMLElement>(name: string) => box.querySelector<T>(`[data-you-${name}]`)!;
   const show = (on: boolean) => {
     box.hidden = !on;
-    copy.hidden = on;
   };
 
   const solved = data.daily.map((slug) => parseDays(read(here, dailyKey(slug))));

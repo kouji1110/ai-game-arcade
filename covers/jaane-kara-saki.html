@@ -1,0 +1,27 @@
+<!-- じゃあね、から先: 受話器のコードが、みかんの皮。むいてもむいても切れない -->
+<style>body{background:#63c7a4}svg{position:absolute;inset:0}</style>
+<svg width="600" height="900" viewBox="0 0 600 900">
+<rect width="600" height="900" fill="#63c7a4"/>
+<g id="cord" fill="none" stroke-linecap="round"></g>
+<!-- みかん -->
+<g transform="translate(300 752)">
+<ellipse cx="0" cy="112" rx="170" ry="16" fill="#3a9477"/>
+<path d="M0-112C96-112 150-60 148 6 146 74 84 114 0 114S-146 74-148 6C-150-60-96-112 0-112Z" fill="#ffc35a"/>
+<g stroke="#fff3d8" stroke-width="9" stroke-linecap="round" fill="none"><path d="M0-108V-20M-22-106C-70-70-88-30-88 20M22-106C70-70 88-30 88 20M-60-96C-116-62-136-26-138 12M60-96C116-62 136-26 138 12"/></g>
+<path d="M-148 6C-146 74-84 114 0 114S146 74 148 6C128 40 66 56 0 56S-128 40-148 6Z" fill="#f47b16"/>
+<path d="M-118 62q30 28 78 36" stroke="#ffb066" stroke-width="9" stroke-linecap="round" fill="none"/>
+</g>
+<!-- 受話器 -->
+<g transform="translate(300 118) rotate(-9)">
+<path d="M-212-8C-214-78-120-96 0-96S214-78 212-8C212 26 196 38 160 38S106 28 104-2C60-16-60-16-104-2-106 28-124 38-160 38S-212 26-212-8Z" fill="#1c1a22"/>
+<path d="M-176-40C-130-66-60-72 0-72" stroke="#5b5668" stroke-width="11" stroke-linecap="round" fill="none"/>
+</g>
+<g font-family="Dela Gothic One" fill="#1c1a22" text-anchor="middle" stroke="#63c7a4" stroke-width="30" stroke-linejoin="round" paint-order="stroke">
+<text x="306" y="420" font-size="116" textLength="540" lengthAdjust="spacingAndGlyphs">じゃあね、</text><text x="300" y="560" font-size="116">から先</text></g>
+</svg>
+<script>
+// a coil from the end of the receiver to the fruit
+const p=[];for(let i=0;i<=900;i++){const t=i/900,a=t*Math.PI*2*9.5;const k=Math.min(1,(1-t)*9,t*14+.2);const x=300+(155+20*t)*Math.cos(t*Math.PI*1.5)+46*k*Math.cos(a),y=128+t*517+26*k*Math.sin(a);p.push([x,y])}
+const d='M'+p.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L');
+document.getElementById('cord').innerHTML=`<path d="${d}" stroke="#a94a08" stroke-width="31"/><path d="${d}" stroke="#f47b16" stroke-width="23"/><path d="${d}" stroke="#ffb066" stroke-width="5" transform="translate(-4 -5)"/>`;
+</script>

@@ -98,3 +98,15 @@ describe('おかえりなさい: what happened to the visitor’s own things', (
     for (const raw of [null, '{', '{}', '3']) expect(parseTold(raw)).toEqual([]);
   });
 });
+
+describe('the box on the home page', () => {
+  it('asks the page for nothing but itself: it was gone for a day because the header it looked for had been rebuilt', async () => {
+    const { readFileSync } = await import('node:fs');
+    const script = readFileSync('src/scripts/home-you.ts', 'utf8');
+    const box = readFileSync('src/components/HomeYou.astro', 'utf8');
+    const asked = [...script.matchAll(/document\.querySelector(?:<[^>]+>)?\('([^']+)'\)/g)].map((m) => m[1]!);
+    expect(asked).toEqual(['[data-you]']);
+    expect(box).toContain('data-you ');
+    expect(readFileSync('src/pages/index.astro', 'utf8')).toContain('<HomeYou ');
+  });
+});

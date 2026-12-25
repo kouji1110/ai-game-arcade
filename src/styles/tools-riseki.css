@@ -1,0 +1,76 @@
+/* ---------- カメが着くころ、戻ります ----------
+ * 画面いっぱいの貼り紙。壁の色は用事で変わり、暗い表示でも同じ。下に机、その上をカメが歩く。
+ */
+.rs-stage {
+  --on-wall: #1d1c2a;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin-inline: calc(50% - 50vw);
+  height: max(540px, calc(100svh - var(--head-top)));
+  overflow: clip;
+  background: var(--wall);
+  color: var(--on-wall);
+}
+.rs-stage[data-ink='light'] { --on-wall: #fff3dc; }
+.rs [hidden] { display: none; }
+.rs-stage button { min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--r-pill); font: inherit; font-size: var(--fs-sm); font-weight: 800; white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+.rs-stage :is(button, a, input):focus-visible { outline: 3px solid var(--on-wall); outline-offset: 2px; }
+
+.rs-head { display: flex; align-items: center; gap: 10px; padding: 8px 14px 0; }
+.rs-head .back { margin: 0; }
+.rs-head .back a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--on-wall) 14%, transparent); color: var(--on-wall); font-size: var(--fs-sm); font-weight: 800; text-decoration: none; white-space: nowrap; }
+.rs-head h1 { margin: 0; font-size: var(--fs-base); line-height: 1.3; }
+
+.rs-sign { flex: 0 1 auto; margin: auto; padding: 0 16px; text-align: center; font-family: var(--display); font-weight: 800; }
+.rs-sign p { margin: 0; line-height: 1.15; white-space: nowrap; }
+.rs-say { font-size: clamp(2.6rem, min(14vw, 17svh), 9rem); letter-spacing: -0.02em; }
+.rs-due { margin-top: 0.2em !important; font-size: clamp(1.25rem, min(6vw, 7svh), 3.6rem); }
+.rs-due b { margin-right: 0.15em; font-size: 1.5em; }
+
+.rs-desk { flex: 0 0 auto; display: block; width: 100%; height: clamp(170px, 32svh, 380px); }
+.rs-news { flex: 0 0 auto; margin: 0; padding: 0 14px 10px; background: #b8813f; color: #1d1c2a; text-align: center; font-weight: 800; }
+
+.rs-came { flex: 0 0 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; padding: 0 12px; list-style: none; }
+.rs-came li { padding: 5px 12px; background: #ffd21f; color: #1d1c2a; font-weight: 800; transform: rotate(1.5deg); }
+.rs-came li:nth-child(even) { transform: rotate(-1.5deg); }
+
+.rs-panel { flex: 0 0 auto; display: grid; justify-content: center; justify-items: center; gap: 8px; padding: 10px 12px max(12px, env(safe-area-inset-bottom)); background: #1d1c2a; color: #fff3dc; color-scheme: dark; }
+.rs-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 100%; }
+.rs-row button { background: #3a3950; color: #fff3dc; }
+.rs-row button[aria-pressed='true'] { background: #fff3dc; color: #1d1c2a; }
+.rs-clock { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); font-weight: 800; white-space: nowrap; }
+.rs-clock input { width: 104px; min-height: 44px; padding: 0 8px; border: 0; border-radius: var(--r-md); background: #3a3950; color: #fff3dc; font: inherit; font-size: var(--fs-base); }
+.rs-stage .rs-go { width: min(100%, 420px); min-height: 60px; background: var(--hi); color: var(--on-hi); font-family: var(--display); font-size: var(--fs-xl); }
+
+.rs-foot { flex: 0 0 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0 12px max(12px, env(safe-area-inset-bottom)); background: #b8813f; }
+.rs-foot button { min-height: 48px; background: #1d1c2a; color: #fff3dc; }
+.rs-foot [data-rs-back] { background: #ecd7ab; color: #1d1c2a; }
+
+/* 席を立っているあいだは、画面ぜんぶが貼り紙 */
+html.rs-away { overflow: hidden; }
+.rs-stage[data-state='away'] { position: fixed; inset: 0; z-index: 1000; height: auto; margin: 0; }
+.rs-stage[data-state='away'] .rs-head { display: none; }
+.rs-stage[data-state='away'] .rs-desk { height: clamp(190px, 40svh, 520px); }
+.rs-stage[data-state='away'] .rs-news { padding: 6px 14px 14px; font-size: clamp(1.25rem, 2.4vw, 2rem); }
+
+.rs-stage[data-state='back'] :is(.rs-sign, .rs-news, .rs-came) { display: none; }
+.rs-report { order: 1; width: min(100% - 32px, 620px); margin: auto; text-align: center; outline: none; }
+.rs-stage[data-state='back'] .rs-desk { order: 2; }
+.rs-report p { margin: 0; font-weight: 800; }
+.rs-report h2 { margin: 6px 0 14px; font-size: clamp(1.75rem, 7vw, 3.4rem); line-height: 1.2; }
+.rs-report li, .rs-news { word-break: auto-phrase; --ph: 1; }
+.rs-report ul { display: grid; gap: 8px; margin: 0 0 20px; padding: 0; list-style: none; font-weight: 700; line-height: 1.6; }
+
+.rs-more { max-width: 640px; margin: 36px auto; }
+.rs-more h2 { margin: 0 0 6px; font-size: var(--fs-lg); }
+
+@media (max-width: 640px) {
+  .rs-row button { padding: 0 12px; }
+  .rs-clock span { display: none; }
+}
+@media (max-height: 700px) and (max-width: 899px) {
+  .rs-stage[data-state='ready'] .rs-desk { height: 140px; }
+  .rs-stage .rs-go { min-height: 52px; }
+}
+@media (max-width: 379px) { .rs-row { gap: 4px; } .rs-row button { padding: 0 8px; } .rs-clock input { width: 96px; padding: 0 4px; } }

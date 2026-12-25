@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import { TOOLS } from '../../lib/tools';
+import { toolsPath } from '../../lib/paths';
+import { MINUTES, REASONS } from '../../lib/riseki';
+
+const tool = TOOLS.find((t) => t.slug === 'riseki')!;
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title={tool.title} description={tool.summary}>
+  <div class="rs" data-riseki>
+    <section class="rs-stage" data-rs-stage data-state="ready" style={`--wall:${REASONS[0].wall}`}>
+      <div class="rs-head">
+        <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
+        <h1>{tool.title}</h1>
+      </div>
+      <div class="rs-sign">
+        <p class="rs-say" data-rs-say>{REASONS[0].say}</p>
+        <p class="rs-due"><b class="num" data-rs-due></b><span data-rs-tail>ごろ戻ります</span></p>
+      </div>
+      <ul class="rs-came" data-rs-came aria-label="来た人の時刻"></ul>
+      <svg class="rs-desk" data-rs-desk role="img" aria-label="机の上をカメが座ぶとんに向かって歩いている絵"></svg>
+      <p class="rs-news" data-rs-news></p>
+
+      <div class="rs-panel" data-rs-panel>
+        <div class="rs-row" role="group" aria-label="用事">
+          {REASONS.map((r, i) => <button type="button" data-rs-reason={r.id} aria-pressed={i === 0 ? 'true' : 'false'}>{r.name}</button>)}
+        </div>
+        <div class="rs-row" role="group" aria-label="何分で戻るか">
+          {MINUTES.map((m) => <button type="button" data-rs-min={m} aria-pressed={m === REASONS[0].usual ? 'true' : 'false'}>{m}分</button>)}
+          <label class="rs-clock"><span>時刻は</span><input type="time" data-rs-clock aria-label="戻る時刻" /></label>
+        </div>
+        <button type="button" class="rs-go" data-rs-go>席を立つ</button>
+      </div>
+
+      <div class="rs-foot" data-rs-foot hidden>
+        <button type="button" data-rs-visit>会いに来た人はこちら</button>
+        <button type="button" data-rs-back>本人が戻りました</button>
+      </div>
+
+      <div class="rs-report" data-rs-report role="status" tabindex="-1" hidden>
+        <p>おかえりなさい</p>
+        <h2 data-rs-report-head></h2>
+        <ul data-rs-report-lines></ul>
+        <button type="button" class="rs-go" data-rs-again>もう一度、席を立つ</button>
+      </div>
+    </section>
+
+    <section class="rs-more">
+      <h2>使い方</h2>
+      <p>席をはなれる前に押すと、画面いっぱいの貼り紙になります。カメの部長が歩きはじめて、言った時刻ちょうどに座ぶとんに着きます。通りかかった人はカメの場所を見れば、あとどのくらいかが分かります。</p>
+      <p>来た人が「会いに来た人はこちら」を押すと、その時刻が画面に残ります。戻ったら、いないあいだに部長が何をしていたかを読めます。机の上のものは毎回かわります。</p>
+      <p>開いているあいだは、画面が暗くならないようにたのみます。機種や電池の残りによっては、暗くなります。パソコンのロックはかかりません。人に見られて困る場所では、いつもどおりロックしてください。</p>
+      <p>入れたことは、どこにも送られず、残りもしません。このツールは{tool.aiTools.join('と')}が作りました。</p>
+    </section>
+  </div>
+
+  <NextPicks current="tool:riseki" intro />
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { initRiseki } from '../../scripts/riseki';
+
+  onPage('tool-riseki', initRiseki);
+</script>
+
+<style is:global>
+  @import '../../styles/tools.css';
+  @import '../../styles/tools-riseki.css';
+</style>

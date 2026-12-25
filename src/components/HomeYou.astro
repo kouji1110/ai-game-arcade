@@ -7,7 +7,7 @@ import { picAt } from '../lib/pic';
 import { parseRelay } from '../lib/relay';
 
 /**
- * 「おかえりなさい」: for somebody who has been here before, in place of the words for a first visit. What happened to
+ * 「おかえりなさい」: for somebody who has been here before, right under 今日の1問. What happened to
  * their own things while they were away (src/lib/rusu.ts), and the last seven days of the daily puzzles.
  * Hidden until src/scripts/home-you.ts finds something in this browser.
  */
@@ -43,13 +43,13 @@ const data = {
 
 <section class="you" data-you hidden aria-labelledby="you-head">
   <div class="you-top">
-    <h1 class="you-head" id="you-head">おかえりなさい</h1>
+    <h2 class="you-head" id="you-head">おかえりなさい</h2>
     <button type="button" class="you-shut" data-you-hide>とじる</button>
   </div>
   <p class="you-say" data-you-say hidden>いない間にあなたのものに起きたこと</p>
   <ul class="you-news" data-you-news hidden></ul>
   <div class="you-last" data-you-last hidden>
-    <h2>さっき開いたもの</h2>
+    <h3>さっき開いたもの</h3>
     <ul></ul>
   </div>
   <a class="you-run" data-you-run hidden href={`${gamesPath(base)}#daily`}>
@@ -73,9 +73,8 @@ const data = {
     display: none;
   }
 
-  /* The rows come one after another: the picture beside them stays where it is. */
-  .top:has(.you:not([hidden])) {
-    align-items: start;
+  .you {
+    margin-block: 28px;
   }
 
   .you-top {
@@ -121,7 +120,7 @@ const data = {
     list-style: none;
   }
 
-  .you-last h2 {
+  .you-last h3 {
     margin: 22px 0 10px;
     font-size: var(--fs-lg);
   }
@@ -321,6 +320,26 @@ const data = {
     grid-column: 1 / -1;
     color: var(--muted);
     font-size: var(--fs-sm);
+  }
+
+  /* A wide screen: what happened on the left, what was open on the right. */
+  @media (min-width: 900px) {
+    .you:has(.you-news:not([hidden])):has(.you-last:not([hidden])) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 32px;
+      align-items: start;
+    }
+
+    .you-top,
+    .you-say,
+    .you-run {
+      grid-column: 1 / -1;
+    }
+
+    .you:has(.you-news:not([hidden])) .you-last h3 {
+      margin-top: 14px;
+    }
   }
 
   @media (max-width: 640px) {

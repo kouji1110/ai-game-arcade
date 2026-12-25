@@ -222,6 +222,14 @@ export const TOOLS: Tool[] = [
     aiTools: ['Claude Opus 5.6'],
   },
   {
+    slug: 'riseki',
+    title: 'カメが着くころ、戻ります',
+    summary: '席をはなれるときに画面に出しておく貼り紙です。カメが机の上を歩いて、戻る時刻ちょうどに座ぶとんに着きます。何分いなくなるかを押すだけです。',
+    publishedAt: '2026-12-26T05:55:00+09:00',
+    draft: false,
+    aiTools: ['Claude Opus 5.6'],
+  },
+  {
     slug: 'shinnen',
     title: 'あけましておめでとうは何時に送る？',
     summary: '送る相手の町で年が明けるのは、日本の何時でしょう。北極の上から見た地球で分かります。その国の言葉のあいさつも出ます。',
@@ -253,7 +261,7 @@ const GROUPS: readonly { title: string; slugs: readonly string[]; newYear?: bool
   { title: '年末年始に', slugs: ['aruku-nenga', 'shinnen', 'gyouretsu', 'shinseki', 'calendar', 'otoshidama', 'pochibukuro', 'kakizome', 'hatsuhinode', 'nenga', 'futon', 'shugo-shashin', 'tenohira'], newYear: true },
   { title: '切る・包む・運ぶ前に', slugs: ['cake', 'tsutsumi', 'kagu', 'katagami'] },
   { title: 'だれかとのことに', slugs: ['stamp', 'atete', 'warikan', 'kuji', 'tegami', 'tsumetaku-mienai'] },
-  { title: '出かける前と、時間のことに', slugs: ['kagi', 'gyakusan', 'koe-no-jikan', 'kiriban'] },
+  { title: '出かける前と、時間のことに', slugs: ['kagi', 'riseki', 'gyakusan', 'koe-no-jikan', 'kiriban'] },
 ];
 
 /** 使うときごとにまとめたツール。年末年始のものは、12月から1月7日までだけ先頭に出す。`day` は日本の日付 YYYY-MM-DD。 */
@@ -301,6 +309,7 @@ const FOR_WHOM: Readonly<Record<string, string>> = {
   pochibukuro: 'お年玉をわたす人に',
   kakizome: '書き初めを書く人に',
   kagi: '鍵をしめたか不安になる人に',
+  riseki: '席をはなれる前の人に',
   shinnen: '海の向こうに知り合いがいる人に',
   gyouretsu: '行列にならんでいる人に',
   shinseki: '親せきが集まる前の人に',

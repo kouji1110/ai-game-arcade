@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+/** Not linked from anywhere and not in the site map: two versions of a piece, for the owner to hear before it is played (docs/owner-requests.md). */
+---
+
+<BaseLayout title="聞きくらべ" description="まだ公開していない曲の、試し聞きのページです。" noindex town={false}>
+  <article class="shichou" data-shichou>
+    <h1>2つ続けて聞いてください</h1>
+    <p>どちらも1分ほどです。音が出ます。</p>
+    <canvas data-sc-canvas role="img" aria-label="道の上に鳴っている音が点で並ぶ絵"></canvas>
+    <p class="shichou-words" data-sc-words aria-live="off">&nbsp;</p>
+    <p class="shichou-keys"><button type="button" class="btn btn-hi" data-sc-play="1">1つめを聞く</button> <button type="button" class="btn btn-hi" data-sc-play="7">2つめを聞く</button> <button type="button" class="btn" data-sc-stop hidden>止める</button></p>
+    <div data-sc-ask hidden>
+      <h2>太鼓の人は上手になりましたか</h2>
+      <p class="shichou-keys"><button type="button" class="btn" data-sc-answer>なった</button> <button type="button" class="btn" data-sc-answer>変わらない</button> <button type="button" class="btn" data-sc-answer>よく分からない</button></p>
+      <p data-sc-told hidden>太鼓は、1つめと2つめで1音も変えていません。まわりの曲のほうを太鼓に合わせて書きかえました。<button type="button" class="btn" data-sc-play="0">2つめの太鼓だけを聞く</button></p>
+    </div>
+  </article>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { initShichou } from '../../scripts/radio/shichou';
+
+  onPage('shichou', initShichou);
+</script>
+
+<style>
+  .shichou { max-width: 900px; margin: 24px auto 64px; }
+  .shichou canvas { display: block; width: 100%; height: clamp(260px, 46svh, 420px); border-radius: var(--r-lg); }
+  .shichou-words { min-height: 1.8em; font-weight: 800; font-size: var(--fs-lg); }
+  .shichou-keys { display: flex; flex-wrap: wrap; gap: 8px; }
+  .shichou [hidden] { display: none; }
+</style>

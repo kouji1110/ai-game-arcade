@@ -15,6 +15,7 @@
 //   small    less than 44px high under a finger (up to 1100 wide; links inside a sentence are left out)
 //   empty    a long stretch of the page with nothing in it
 //   twice    the row of rooms and a way back, one above the other
+//   missing  something a regular has to see is not there (MUST below): 「おかえりなさい」 was gone for a day and nobody saw it
 import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
@@ -56,8 +57,12 @@ const memory = {
   // Something picked up in the street, and one question of 実験室 answered: both once broke a screen nobody looked at.
   'aga-otoshimono': JSON.stringify({ have: 'kutsushita', tried: [], done: {} }),
   'aga-days': JSON.stringify([1, 2, 3].flatMap((n) => [{ date: day(n), game: 'hinata-neko', value: 1284, unit: '秒', hints: 12 }, { date: day(n), game: 'kousui-kakuritsu', value: -1240, unit: '点', hints: 0 }, { date: day(n), game: 'mannaka-no-ji', value: 14, unit: '点', hints: 0 }])),
+  'aga-recent': JSON.stringify(games.slice(0, 3).map((g) => ({ href: `/games/${g.slug}/`, title: g.title, pic: `/play/${g.slug}/poster.jpg` }))),
   'aga-lab': JSON.stringify({ 'monty-hall': { pick: 0, seen: true } }),
 };
+
+/** What has to be on a page for somebody with all this in the browser. */
+const MUST = { '/': ['[data-you]', '[data-you-last]', '[data-you-run]'] };
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
@@ -83,6 +88,7 @@ await Promise.all(Array.from({ length: 6 }, async () => {
       await page.waitForTimeout(400);
       const list = await page.evaluate(look);
       found.push(...list.map((x) => ({ path, ...x })));
+      if (!fresh) for (const s of MUST[path] ?? []) if (!(await page.locator(s).first().isVisible())) found.push({ path, kind: 'missing', name: s, text: '' });
       if (shots && (list.length || args[0]?.startsWith('/'))) await page.screenshot({ timeout: 8000, path: join(shots, `${path.replace(/^\/|\/$/g, '').replaceAll('/', '-') || 'home'}.png`), fullPage: true }).catch(() => {});
     } catch (e) {
       found.push({ path, kind: 'error', name: '', text: String(e.message).split('\n')[0] });

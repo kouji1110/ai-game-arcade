@@ -11,7 +11,7 @@ import { INK, at, circ, land, lights, line, path, put, rect, words } from './mac
 
 type Empty = 'shashin' | 'taiyaki' | 'kao' | 'kutsu' | 'kasa' | 'mizu';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-    [122, 456, 'kao'], [600, 456, 'mizu'], [1320, 456, 'taiyaki'],
+    [1320, 456, 'taiyaki'],
 ];
 
 const SEA = '#5b98b9';
@@ -223,6 +223,22 @@ function tokeiya(x: number, y: number) {
   lights.push(rect(x - 76, y - 74, 152, 68, '#ffd45c44', 3) + rect(x - 60, y - 118, 120, 26, '#ffe9a5aa', 4) + words(x, y - 99, '世界の時計', 17, '#24405f') + circ(x + 52, y - 20, 11, '#ffe14a'));
 }
 
+/** みかんの山: 箱がとどきすぎた家。受話器は、まだ置かれていない */
+function mikanYama(x: number, y: number) {
+  const box = (bx: number, by: number) => rect(bx - 20, by - 22, 40, 22, '#d9a35c', 2) + rect(bx - 20, by - 14, 40, 6, '#c4863e') + circ(bx, by - 11, 7, '#f08a24') + rect(bx - 1.5, by - 20, 3, 4, '#3f8a4f');
+  put([0, 1, 2, 3, 4].flatMap((r) => Array.from({ length: 4 - Math.floor(r * 0.8) }, (_, i, a = 4 - Math.floor(r * 0.8)) => box(x + (i - (a - 1) / 2) * 43, y - r * 23))).join(''));
+  put(circ(x - 62, y - 100, 6, '#f08a24') + circ(x + 74, y - 34, 6, '#f08a24') + path(`M${x - 22} ${y - 122}q0-13 12-13h20q12 0 12 13l-10 3-3-6h-18l-3 6Z`, INK) + line(`M${x + 20} ${y - 120}q26 4 14 16t10 18 8 20`, INK, 3));
+  lights.push([0, 2].flatMap((r) => [-1, 1].map((d) => circ(x + d * 21, y - r * 23 - 11, 7, '#ffc06a'))).join(''));
+}
+
+/** すぐ戻る店: 店の人はいない。カメが台の上を、黄色い座ぶとんに向かって歩いている */
+function sugumodoru(x: number, y: number) {
+  put(rect(x - 80, y - 116, 160, 116, '#8fbcd6', 4) + rect(x - 70, y - 82, 140, 46, '#33415c', 2) + rect(x - 66, y - 108, 132, 22, CREAM, 3) + words(x, y - 91, 'すぐ戻ります', 16, INK));
+  put(rect(x - 86, y - 38, 172, 10, WOOD, 3) + rect(x - 78, y - 28, 156, 28, '#b9824a', 2) + path(`M${x + 34} ${y - 38}q-4-9 4-9h26q8 0 4 9Z`, BOOT));
+  put(path(`M${x - 48} ${y - 38}q0-25 24-25t24 25Z`, '#6b4a2e') + path(`M${x - 34} ${y - 42}l4-13h12l4 13Z`, '#b8813f') + path(`M${x - 2} ${y - 42}q8-2 8-10 0-9 10-8 10 2 7 10-4 8-20 11Z`, '#a9b665') + circ(x + 16, y - 55, 1.8, INK) + rect(x - 42, y - 40, 9, 5, '#a9b665', 2) + rect(x - 15, y - 40, 9, 5, '#a9b665', 2));
+  lights.push(rect(x - 70, y - 82, 140, 46, '#ffd45c55', 2) + rect(x - 66, y - 108, 132, 22, '#ffe9a5aa', 3) + words(x, y - 91, 'すぐ戻ります', 16, INK));
+}
+
 /** やまびこ電話局: 屋根が大きな受話器。両はしの雪の上に、さけぶ子と耳をすます人 */
 function denwakyoku(x: number, y: number) {
   put(rect(x - 74, y - 58, 148, 58, '#ffb08a', 3) + rect(x - 60, y - 44, 38, 44, '#a5472c') + circ(x - 30, y - 22, 2.5, CREAM));
@@ -277,7 +293,7 @@ export function drawShizunda() {
   const homes: readonly (readonly [string, number, number, (x: number, y: number) => void])[] = [
     ['game:norimaki', 362, 196, norimaki], ['page:lab/janken/', 362, 456, hiroba], ['story:koko-wa-watashi', 842, 456, harai],
     ['game:ato-go-miri', 1082, 196, tokoya], ['page:tools/shinnen/', 1320, 196, tokeiya],
-    ['game:yamabiko-denwa', 600, 196, denwakyoku], ['story:nanakai-de', 842, 196, banebiru], ['game:wazato-maketa', 122, 196, utagai], ['art:neko-no-ue', 1082, 456, nekoNoIe],
+    ['game:yamabiko-denwa', 600, 196, denwakyoku], ['story:nanakai-de', 842, 196, banebiru], ['game:wazato-maketa', 122, 196, utagai], ['art:neko-no-ue', 1082, 456, nekoNoIe], ['story:jaane-kara-saki', 600, 456, mikanYama], ['page:tools/riseki/', 122, 456, sugumodoru],
   ];
   for (const [ref, x, y, draw] of homes) {
     at(ref);

@@ -275,8 +275,8 @@
     } else {
       if (!greeted) { greeted = true; nextTalk = t + 4.6; const y = town.indexOf('yagura'); talk(y, T.AFTER[total() % T.AFTER.length], 4.4); }
       else if (!still && t > nextTalk && t - lastTouch > 6) {
-        if (soon) { nextTalk = t + 4; talk(clock.left > 24 ? town.indexOf('yagura') : Math.floor(Math.random() * 16), clock.left > 24 ? 'まもなく寝返りです。火を消してください。' : T.SOON[Math.floor(Math.random() * T.SOON.length)], 3.6); }
-        else { nextTalk = t + 6.5; const near = town.map((_, i) => i).filter((i) => !asked.has(i) && T.talkOf(town, i).length > (T.SLOTS[i].row === 1 ? 2 : 4)); ask(near.length ? near[Math.floor(Math.random() * near.length)] : Math.floor(Math.random() * 16)); }
+        if (soon) { nextTalk = t + 4; talk(clock.left > 24 ? town.indexOf('yagura') : Math.floor(Math.random() * T.SLOTS.length), clock.left > 24 ? 'まもなく寝返りです。火を消してください。' : T.SOON[Math.floor(Math.random() * T.SOON.length)], 3.6); }
+        else { nextTalk = t + 6.5; const near = town.map((_, i) => i).filter((i) => !asked.has(i) && T.talkOf(town, i).length > (T.SLOTS[i].row === 1 ? 2 : 4)); ask(near.length ? near[Math.floor(Math.random() * near.length)] : Math.floor(Math.random() * T.SLOTS.length)); }
       }
     }
     if (pick >= 0 && !turning && document.activeElement === canvas) { const p = homeAt.find((h) => h.id === town[pick]); if (p) { ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 6; ctx.beginPath(); ctx.roundRect(p.x - 54, p.y - 106, 108, 112, 14); ctx.stroke(); } }
@@ -313,7 +313,7 @@
   canvas.addEventListener('pointercancel', () => { down = null; });
   canvas.addEventListener('keydown', (e) => {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-    if (step) { e.preventDefault(); pick = (pick + step + 32) % 16; if (pick < 0) pick = 0; if (!busy()) { lastTouch = now(); ask(pick); } }
+    if (step) { e.preventDefault(); pick = (pick + step + T.SLOTS.length * 2) % T.SLOTS.length; if (pick < 0) pick = 0; if (!busy()) { lastTouch = now(); ask(pick); } }
     else if (e.key === 'Enter' && pick >= 0 && !busy()) { e.preventDefault(); ask(pick); }
     else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); tickle(); }
   });

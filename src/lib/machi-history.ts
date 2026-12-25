@@ -110,6 +110,7 @@ const OPENED: Readonly<Record<string, string>> = {
   'page:lives/lucia-berti/movie/': 'ルシアの85年',
   'page:tools/shinseki/': 'あの人、だれだっけ？',
   'page:lab/janken/': '10人でじゃんけん',
+  'page:tools/riseki/': 'カメが着くころ、戻ります',
   'page:tools/shinnen/': 'あけましておめでとうは何時に送る？',
 };
 
