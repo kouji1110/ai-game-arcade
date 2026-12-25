@@ -1,7 +1,7 @@
 // いくつもの一生: who to write next, and what does not add up. Run with `npm run lives`.
 // Reads src/content/lives/ (public) and docs/lives/ (private notes, never deployed).
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { afterDeath, birthMonth, frontMatter, parseCrossings, plan, yearAges, yearSuspects } from '../src/lib/lives-plan.ts';
+import { afterDeath, birthMonth, frontMatter, parseCrossings, plan, yearAges, yearSuspects, closers } from '../src/lib/lives-plan.ts';
 
 const PUB = 'src/content/lives';
 const NOTES = 'docs/lives';
@@ -13,6 +13,7 @@ const byCountry = new Map();
 const byDecade = new Map();
 const problems = [];
 const gone = [];
+const ends = [];
 for (const file of readdirSync(PUB).filter((f) => f.endsWith('.md'))) {
   const slug = file.replace(/\.md$/, '');
   const pub = frontMatter(readFileSync(`${PUB}/${file}`, 'utf8'));
@@ -31,6 +32,7 @@ for (const file of readdirSync(PUB).filter((f) => f.endsWith('.md'))) {
   for (const s of dead.suspects)
     problems.push(`${pub.short}: ${s.who}は${s.diedAt}歳の年に亡くなったのに、${s.age}歳の行に出てくる（思い出の行なら気にしない）「${s.line.slice(0, 40)}」`);
   for (const s of yearSuspects(pubText, String(pub.country), birthMonth(noteText))) problems.push(`${pub.short}: ${s}`);
+  if (pub.ended !== true) ends.push(`- ${pub.short}（${pub.country}）: ${closers(pubText, 4).join(' ／ ')}`);
   const updated = new Date(String(pub.updatedAt));
   byCountry.set(String(pub.country), (byCountry.get(String(pub.country)) ?? 0) + 1);
   const d = Math.floor(Number(pub.born) / 10) * 10;
@@ -68,6 +70,8 @@ if (gone.length) {
   console.log('\n本文で亡くなった人（このあとの年に生きて出さない）');
   for (const g of gone) console.log(`- ${g}`);
 }
+console.log('\nさいごの4年の、終わり方（レビュー: 「どの年も、小さい物か、気のきいた一言で締める」。つづきは、ちがう終わり方で。docs/lives/README.md の「年の終わり方」）');
+for (const e of ends) console.log(e);
 const all = [...problems, ...p.warnings];
 if (all.length) {
   console.log('\n気をつけること');

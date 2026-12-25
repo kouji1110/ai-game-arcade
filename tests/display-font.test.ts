@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ALWAYS, COMMON, FONT_PLACEHOLDER, displaySelectors, fillPlaceholder, fontChars, fontFace, headingText, shortHash, slices, unicodeRange, visibleText } from '../scripts/lib/display-font.mjs';
+import { ALWAYS, COMMON, FONT_PLACEHOLDER, IN_MINCHO, MINCHO_FAMILY, displaySelectors, fillPlaceholder, fontChars, fontFace, headingText, shortHash, slices, unicodeRange, visibleText } from '../scripts/lib/display-font.mjs';
 
 describe('display font subset', () => {
   it('keeps kana and punctuation even when no page uses them', () => {
@@ -32,6 +33,13 @@ describe('display font subset', () => {
     expect(selectors).toHaveLength(4);
     const own = headingText('<h2 class="x">見<b>出</b>し</h2><p>長い<img src="a">文</p><div class="card"><i><strong>札</strong></i></div><strong>外</strong><a class="btn big">押</a><a class="btn">小</a><script>"裏"</script>', selectors);
     expect(own).toBe('見出し札押');
+  });
+
+  it('finds the long texts too, and asks for their Mincho only after every one a device may have', () => {
+    const selectors = displaySelectors('.paper{font-family:var(--mincho)}h1{font-family:var(--display)}.kz{font:400 1rem/1 "Fude",var(--mincho)}', IN_MINCHO);
+    expect(headingText('<h1>題</h1><div class="paper"><p>山<b>岡</b></p></div><p>外</p><i class="kz">筆</i>', selectors)).toBe('山岡筆');
+    const stack = /--mincho:([^;]+);/.exec(readFileSync('src/styles/tokens.css', 'utf8'))![1]!.split(',').map((s) => s.trim());
+    expect(stack.slice(-2)).toEqual([`'${MINCHO_FAMILY}'`, 'serif']);
   });
 
   it('puts every other character in exactly one slice, the most used first', () => {

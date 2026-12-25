@@ -5,7 +5,10 @@
   ],
   "edna-piercey": [
     {"name": "ナン", "who": "祖母", "from": 0},
-    {"name": "ウィンス", "who": "兄", "from": 3}
+    {"name": "ウィンス", "who": "兄", "from": 3},
+    {"name": "レン", "who": "夫", "from": 21},
+    {"name": "ジューン", "who": "娘", "from": 22},
+    {"name": "カール", "who": "息子", "from": 27}
   ],
   "gilson-amaral": [
     {"name": "ヴァウジール", "who": "いとこ", "from": 9},

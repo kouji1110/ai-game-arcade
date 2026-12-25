@@ -208,3 +208,16 @@ export function birthMonth(note: string): number | undefined {
   const m = /生まれ[:：]\s*\d{4}年(\d{1,2})月/.exec(note);
   return m ? Number(m[1]) : undefined;
 }
+
+/** The last sentence of each of the newest years: read together they show when every year ends the same way. */
+export function closers(text: string, years: number): string[] {
+  const block = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1] ?? '';
+  const last = new Map<number, string>();
+  let age = -1;
+  for (const raw of block.split(/\r?\n/)) {
+    const m = /^\s*- age: (\d+)\s*$/.exec(raw);
+    if (m) age = Number(m[1]);
+    else if (age >= 0 && /^\s*- "/.test(raw)) last.set(age, raw.trim().replace(/^- "|"$/g, ''));
+  }
+  return [...last].slice(-years).map(([a, line]) => `${a}歳「${line.match(/[^。]*。?」?$/)?.[0] || line}」`);
+}

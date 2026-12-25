@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { placesIn } from '../src/lib/lives';
 import { describe, expect, it } from 'vitest';
-import { afterDeath, birthMonth, frontMatter, parseCrossings, plan, yearAges, yearMentions, yearSuspects, type LifeState } from '../src/lib/lives-plan';
+import { afterDeath, birthMonth, closers, frontMatter, parseCrossings, plan, yearAges, yearMentions, yearSuspects, type LifeState } from '../src/lib/lives-plan';
 
 const life = (slug: string, extra: Partial<LifeState> = {}): LifeState => ({
   slug,
@@ -203,5 +203,12 @@ describe('the real notes', () => {
       expect(people).toContain(c.b);
       expect(['予定', '案', '書いた']).toContain(c.status);
     }
+  });
+});
+
+describe('closers', () => {
+  it('gives the last sentence of the newest years', () => {
+    const text = '---\nyears:\n  - age: 1\n    events:\n      - "一。"\n  - age: 2\n    events:\n      - "川へ行く。魚がいた。"\n  - age: 3\n    events:\n      - "母が言う。"\n      - "帰る。「いやだ」"\n---';
+    expect(closers(text, 2)).toEqual(['2歳「魚がいた。」', '3歳「「いやだ」」']);
   });
 });

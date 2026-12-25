@@ -116,13 +116,15 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
     {town !== false && <TownEdge current={town} />}
     <footer class="site-footer">
       <div class="footer-in">
+        {/* On a phone the header has the five doors at hand: here they wait behind one press, and only what is nowhere else stands open. */}
+        <details class="footer-more"><summary>ほかのページを全部見る</summary></details>
         <nav class="footer-doors" aria-label="サイトのすべて">
           {ALL_DOORS.map((d) => (
-            <div>
+            <div data-door={d.id}>
               <p>{d.label}</p>
               <ul>
                 {d.rooms.map((r) => <li><a href={joinBase(base, r.path)}>{r.label}</a></li>)}
-                {d.id === 'ai' && <li><a href={joinBase(base, 'feed.xml')}>RSSで受け取る</a></li>}
+                {d.id === 'ai' && <li><a href={joinBase(base, 'feed.xml')} aria-label="RSSで受け取る">RSS</a></li>}
               </ul>
             </div>
           ))}

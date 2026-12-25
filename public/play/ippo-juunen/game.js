@@ -171,9 +171,13 @@ function walk(to) {
     shake = performance.now();
     sfx.no();
     const why = s.land[to] === 3 ? '岩は、のぼれない' : s.land[to] === 1 ? '森には、入れない' : s.land[to] === 2 ? '橋が、まだない' : isHouse(s, to) ? '家が建っている' : '着くころには、家が建っている';
+    // ここからは、もうどうしても着けないなら、押したときに言う（6つめで、気づかずに歩きつづけた人がいた）
+    if (past.length && plan() === null) return stuck(why, '友だちの所へは、ここからはもう行けない。');
     tellNote(`${why}。`);
+    voice = { text: why, at: s.at, up: 0.5, until: performance.now() + 2000 };
     return;
   }
+  owed = 0;
   const from = s.at;
   if (to !== from) {
     const dx = geo.at(to).x - geo.at(from).x;
@@ -240,7 +244,7 @@ const spoken = (way) => {
   return runs.map((r) => `${r.side}へ${runs.length > 1 ? '' : '、'}${r.n}歩`).join('、');
 };
 const around = () => {
-  const list = choices(p, s).filter((i) => i !== s.at).map(sideOf);
+  const list = choices(p, s).filter((i) => i !== s.at).map((i) => sideOf(i));
   return list.length ? `行けるのは、${list.join('と')}。` : 'いまは、待つだけ。';
 };
 let shown = 0;
@@ -260,8 +264,11 @@ function hud() {
   $('goal').innerHTML = `友だちの所へ<br />いちばん早いと ${p.q.y + p.q.best * 10}年`;
   $('undo').disabled = !past.length;
 }
+let owed = 0; // ヒントで「あと何歩もどす」と言った数
 function undo(n = 1) {
   if (move || !past.length) return;
+  if (owed) owed = Math.max(0, owed - n), tellNote(owed ? `あと${owed}歩もどすと、行ける。` : 'ここからなら、行ける。');
+  else tellNote('');
   for (let i = 0; i < n && past.length; i++) (s = past.pop()), path.pop();
   phase = 'walk';
   after = voice = arrow = wish = null;
@@ -272,11 +279,11 @@ function undo(n = 1) {
   hud();
   fit();
 }
-/** ここから行けるか。近い歩数から順にさがす */
+/** ここから行けるか。近い歩数から順にさがす。null は、もう行けない（45歩先まで見る。12歩では、行けるのに行けないと言うことがあった）、undefined は、分からない */
 function plan(u = s) {
-  for (const more of [0, 3, 7, 12]) {
+  for (const more of [0, 5, 12, 45]) {
     const limit = Math.max(p.q.best, u.t + 1) + more;
-    const way = solve(p, u, limit, 30000);
+    const way = solve(p, u, limit, more > 12 ? 40000 : 20000);
     if (way) return way;
     if (way === undefined) return undefined;
   }
@@ -299,8 +306,9 @@ $('ask').onclick = () => {
     arrow = [];
     for (let from = s.at, i = Math.max(0, rest); i < way.length && arrow.length < 3 && way[i] !== from && way[i] !== s.at && !arrow.includes(way[i]); i++) arrow.push((from = way[i]));
     tellNote(rest > 0 ? `ここで${rest * 10}年待ってから、${spoken(arrow)}。` : `${spoken(arrow)}。`);
-  } else {
-    const n = backTo();
+  } else if (way === undefined) tellNote('ここからだと、だいぶ遠回りになる。もどすなら、いまのうち。');
+  else {
+    const n = (owed = backTo());
     tellNote(`ここからは、もう行けない。${n}歩もどすと、行ける。`);
   }
   dirty = true;
@@ -513,7 +521,7 @@ function start(m) {
   past = [];
   path = [];
   move = wish = arrow = voice = after = null;
-  steps = shown = 0;
+  steps = shown = owed = 0;
   flip = false;
   phase = 'walk';
   geo = null;

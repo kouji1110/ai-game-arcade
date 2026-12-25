@@ -4,6 +4,10 @@ import { createHash } from 'node:crypto';
 /** Left in the head by DisplayFont.astro; the build puts the font there. */
 export const FONT_PLACEHOLDER = '<meta name="display-font">';
 export const FAMILY = 'M PLUS 1 Display';
+/** The last resort of `--mincho`: Android and Linux have no Mincho of their own, iPhones, Macs and Windows never fetch it. */
+export const MINCHO_FAMILY = 'Tonari Mincho';
+const IN_DISPLAY = /font(?:-family)?:[^;]*(?:--display|M PLUS 1 Display)/;
+export const IN_MINCHO = /font(?:-family)?:[^;]*--mincho/;
 
 const range = (from, to) => {
   let s = '';
@@ -36,11 +40,11 @@ export function fontChars(texts) {
   return [...set].sort((a, b) => a.codePointAt(0) - b.codePointAt(0)).join('');
 }
 
-/** The selectors that set the heading font, as lists of compounds: [{ tag, classes }, …], the element itself last. */
-export function displaySelectors(css) {
+/** The selectors that set the heading font (or the one `sets` finds), as lists of compounds: [{ tag, classes }, …], the element itself last. */
+export function displaySelectors(css, sets = IN_DISPLAY) {
   const found = [];
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    if (!/font(?:-family)?:[^;]*(?:--display|M PLUS 1 Display)/.test(m[2])) continue;
+    if (!sets.test(m[2])) continue;
     for (const selector of m[1].split(/,(?![^(]*\))/)) {
       const parts = selector.trim().replace(/:not\([^)]*\)|::?[a-z-]+(?:\([^)]*\))?|\[[^\]]*\]/g, '').split(/[\s>+~]+/).filter(Boolean);
       const compounds = parts.map((p) => ({ tag: /^[a-z][a-z0-9]*/i.exec(p)?.[0].toLowerCase(), classes: [...p.matchAll(/\.([\w-]+)/g)].map((c) => c[1]) }));
@@ -101,7 +105,7 @@ export function unicodeRange(chars) {
   }
   return out.join(',');
 }
-export const fontFace = (url, chars, family = FAMILY) => `@font-face{font-family:'${family}';src:url(${url}) format('woff2');font-weight:100 900;font-display:swap;unicode-range:${unicodeRange(chars)}}`;
+export const fontFace = (url, chars, family = FAMILY, weight = '100 900') => `@font-face{font-family:'${family}';src:url(${url}) format('woff2');font-weight:${weight};font-display:swap;unicode-range:${unicodeRange(chars)}}`;
 
 /** Short content hash for a cache-safe file name. */
 export function shortHash(buf) {
