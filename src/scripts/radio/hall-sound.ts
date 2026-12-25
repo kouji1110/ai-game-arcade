@@ -151,6 +151,9 @@ export class HallSound {
     const hiss = (at: number, len: number, from: number, to: number, gain: number, side: number): Sound => ({ at, run: (when) => noise(desk, { at, len, kind: 'hiss', from, to, gain, rise: 0.02, side, far: 0.4, q: 0.8 }, when) });
     for (const c of part.act?.cues ?? []) if (c.kind === 'spill') list.push(hiss(part.music + c.at, 1.4, 2600, 700, 0.5, -0.2));
     for (const c of part.act?.cues ?? []) if (c.kind === 'refill') list.push(hiss(part.music + c.at + 0.6, 1.8, 900, 1900, 0.12, -0.2));
+    // Paper: a page, the whole sheet in the wind, everything on the floor
+    if (part.id === 'mekuri') for (const c of part.act?.cues ?? []) if (c.kind === 'page' && c.at > 0 && c.n! >= 0) list.push(hiss(part.music + c.at, 0.24, 2400, 4200, 0.16, 0));
+    for (const c of part.act?.cues ?? []) if (c.kind === 'turn' || c.kind === 'drop') list.push(hiss(part.music + c.at, 1.6, 700, 2400, 0.16, 0), ...[0.5, 0.9, 1.2, 1.7].map((d) => hiss(part.music + c.at + d, 0.2, 2600, 1500, 0.12, 0.1)));
     // Coughs, as asked for
     if (part.id === 'phone') [0.7, 0.95, 1.5, 2, 2.2].forEach((d, i) => list.push(hiss(part.lines[1].at + part.lines[1].len + d - 0.4, 0.16, 900 - i * 60, 420, 0.4, i % 2 ? 0.5 : -0.4)));
     list.sort((a, b) => a.at - b.at);

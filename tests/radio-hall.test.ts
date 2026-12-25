@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { actOf, BOOTS, keyOf, waterAt, type ActId } from '../src/lib/radio/hall/acts';
+import { barOf, flightOf, flyY, fromTheOtherSide, marksOf, PAGES, SHEET, whiteKey } from '../src/lib/radio/hall/acts-more';
 import { runner } from '../src/lib/radio/hall/draw';
 import { captionAt, concertOf, momentAt, partAt, programmeOf } from '../src/lib/radio/hall/show';
 import { DOORS, FIRST_NIGHT, LASTS, hallNews, lastStart, nextStart, startsOn } from '../src/lib/radio/hall/times';
@@ -10,7 +11,7 @@ import { shiftYmd } from '../src/lib/daily';
 
 const at = (iso: string) => Date.parse(`${iso}+09:00`) / 1000;
 const days = Array.from({ length: 14 }, (_, i) => shiftYmd('2026-12-25', i));
-const ALL: ActId[] = ['haydn', 'bucho', 'piano', 'boots', 'phone', 'kaeru', 'uta', 'yoru', 'hotaru', 'toshi'];
+const ALL: ActId[] = ['kagami', 'hae', 'mekuri', 'haydn', 'bucho', 'piano', 'boots', 'phone', 'kaeru', 'uta', 'yoru', 'hotaru', 'toshi'];
 
 describe('町の音楽会', () => {
   it('opens at its hours, for the first time on the evening of 25 December', () => {
@@ -40,7 +41,8 @@ describe('町の音楽会', () => {
       if (starts.length > 1) expect(programmeOf(starts[0])).toEqual(programmeOf(starts[1]));
       expect(programmeOf({ ymd, house: 'night' })).not.toEqual(programmeOf({ ymd: shiftYmd(ymd, 1), house: 'night' }));
     }
-    // Nobody who comes on the first two evenings hears a piece twice.
+    // Nobody who comes on the first two evenings hears a piece twice, and three days bring every piece.
+    for (let i = 0; i < 9; i += 3) expect(new Set([0, 1, 2].flatMap((k) => programmeOf({ ymd: shiftYmd('2026-12-25', i + k), house: 'night' }).slice(0, 3))).size).toBe(9);
     expect(new Set([...programmeOf({ ymd: days[0], house: 'night' }), ...programmeOf({ ymd: days[1], house: 'night' })]).size).toBe(8);
   });
 
@@ -98,6 +100,47 @@ describe('町の音楽会', () => {
     expect(mi.find((n) => n.at > pour)!.key).toBeLessThan(keyOf('E5') - 0.5);
     expect(waterAt(spill + 1, act.cues)).toBe(0);
     expect(act.notes.filter((n) => n.inst === 'vibes').every((n) => n.key === keyOf('E5') && n.at > spill)).toBe(true);
+  });
+
+  it('lets the violin read the same sheet from the other side, and nobody has to mind which side is up', () => {
+    expect(fromTheOtherSide(fromTheOtherSide(SHEET))).toBe(SHEET);
+    const act = actOf('kagami');
+    const turned = act.cues.find((c) => c.kind === 'turn')!.at;
+    const [, , both, after] = act.cues.filter((c) => c.kind === 'page').map((c) => c.at);
+    const keys = (inst: string, from: number) => act.notes.filter((n) => n.inst === inst && n.at >= from).slice(0, SHEET.split(' ').length).map((n) => n.key);
+    // After the wind each plays what the other played before, the flute an octave higher.
+    expect(both).toBeLessThan(turned);
+    expect(keys('strings', after)).toEqual(keys('flute', both));
+    expect(keys('flute', after).map((k) => k - 12)).toEqual(keys('strings', both));
+    // The two sing together: on a beat they are seldom a second apart.
+    const voice = (sheet: string) => sheet.split(' ').flatMap((w) => Array<number>(Number(w.split(':')[1])).fill(keyOf(w.split(':')[0])));
+    const [a, b] = [voice(SHEET), voice(fromTheOtherSide(SHEET))];
+    expect(a).toHaveLength(64);
+    expect(a.filter((k, i) => i % 2 === 0 && [1, 2, 10, 11].includes(Math.abs(k - b[i]) % 12)).length).toBeLessThanOrEqual(4);
+  });
+
+  it('plays the fly where it is, whoever stands under it', () => {
+    const act = actOf('hae');
+    const path = flightOf(act);
+    const from = act.cues.find((c) => c.kind === 'fly')!.at;
+    const till = act.cues.find((c) => c.kind === 'land')!.at - 0.6;
+    const points = path.filter((p) => p.at >= from - 0.001 && p.at < till);
+    expect(points).toHaveLength(128);
+    for (const p of points) expect(act.notes.some((n) => Math.abs(n.at - p.at) < 0.001 && (n.key - whiteKey(p.step)) % 12 === 0), `${p.at}`).toBe(true);
+    // It stays below the cloth that hangs from the top, and nobody touches the tortoise.
+    for (const p of path) if (p.x < 930) expect(flyY(p.step)).toBeGreaterThan(50);
+    expect(act.cues.filter((c) => c.kind === 'bang')).toHaveLength(1);
+  });
+
+  it('plays exactly the page that lies open', () => {
+    const act = actOf('mekuri');
+    for (const [n, text] of PAGES.entries()) if (n) expect([0, 1, 2, 3].map((b) => barOf(n, b)).join(' ')).toBe(text);
+    const marks = marksOf(act);
+    expect(marks.length).toBeGreaterThan(80);
+    for (const m of marks) {
+      expect(act.cues.findLast((c) => c.kind === 'page' && c.at <= m.at)!.n).toBe(m.page);
+      if (m.page) expect(act.notes.some((n) => Math.abs(n.at - m.at) < 0.001 && n.key === keyOf(PAGES[m.page].split(' ')[m.word].split(':')[0]) + 12), `${m.at}`).toBe(true);
+    }
   });
 
   it('knows at every moment what is going on', () => {

@@ -127,7 +127,7 @@ const base = import.meta.env.BASE_URL;
         const c = captionAt(part, m.t - part.at);
         const late = m.t - part.at - part.clap;
         const quiet = part.act && !c;
-        say(c?.said ? HOST : part.act && m.t - part.at >= part.music ? part.act.by : '', quiet ? '（拍手）' : c?.text ?? '');
+        say(c?.said ? HOST : part.act && m.t - part.at >= part.music ? part.act.by : '', quiet ? (late > 0 ? '（拍手）' : '（幕があきます）') : c?.text ?? '');
         put($('when'), again ? `${houseName[m.concert.house]}の1曲を、もう一度` : `いま上演中・${houseName[m.concert.house]}`);
         // Whoever claps may do so from the beginning to the end; the hall has its own opinion of it.
         buttons.clap.hidden = !part.act || m.t - part.at < part.music;

@@ -10,17 +10,18 @@ import type { Inst, MusicNote, Player } from '../music';
 import { formsOn, person, still, type Forms, type Look } from '../near';
 import { mulberry } from '../rng';
 import { BOOTS, HIGHEST, HOMEWARD, LOWEST, metresBetween, waterAt, type Act, type Cue } from './acts';
+import { hallFocus, hallScenery, stageMore } from './draw-more';
 import { CLAP, CURTAIN, LEAVING, partAt, type Moment, type Part } from './show';
 import { DOORS } from './times';
 
 const H = 700;
-const FLOOR = 452;
-const STAGE = [70, 930] as const;
-const smooth = (k: number) => clamp01(k) ** 2 * (3 - 2 * clamp01(k));
-const between = (t: number, a: number, b: number) => smooth((t - a) / (b - a));
+export const FLOOR = 452;
+export const STAGE = [70, 930] as const;
+export const smooth = (k: number) => clamp01(k) ** 2 * (3 - 2 * clamp01(k));
+export const between = (t: number, a: number, b: number) => smooth((t - a) / (b - a));
 
 /* ---- who plays ---- */
-const BAND: Record<string, { x: number; look: Look }> = {
+export const BAND: Record<string, { x: number; look: Look }> = {
   piano: { x: 204, look: { coat: '#3a4a78', hair: 'bob', tone: '#33241f' } },
   flute: { x: 354, look: { coat: '#d98a6a', hair: 'bun', tone: '#6b3f28' } },
   clarinet: { x: 446, look: { coat: '#4f7f6b', hair: 'short', tone: '#8d8f96', glasses: true } },
@@ -31,6 +32,7 @@ const BAND: Record<string, { x: number; look: Look }> = {
 const HOST_LOOK: Look = { coat: '#7a6aa0', hair: 'bun', tone: '#2f2622', scarf: '#f0c75a' };
 const KETTLE_LOOK: Look = { coat: '#7fa0b8', hair: 'hat', tone: '#8a6a4a' };
 const GROUND: Record<string, readonly [string, string]> = {
+  kagami: ['#5a6fa8', '#c9d3e6'], hae: ['#cf8796', '#f2d9c6'], mekuri: ['#3f8f8a', '#cfe3cf'],
   haydn: ['#8fc0c4', '#d8e3cf'], bucho: ['#c8503c', '#e9a45c'], toshi: ['#27305e', '#7a5a86'], piano: ['#e4d3a8', '#c79a6a'], boots: ['#4f8a62', '#b5cf8a'],
   phone: ['#3c3f74', '#8d6f9e'], kaeru: ['#dd8a52', '#f0c98a'], uta: ['#7fb0cf', '#f1dcb0'], yoru: ['#1f2a4c', '#3c4a72'], hotaru: ['#35506a', '#a58a7a'],
 };
@@ -49,10 +51,10 @@ function hitOf(act: Act, inst: Inst, t: number): Hit {
   return found;
 }
 /** 1 the moment something is struck, then quickly less. */
-const knock = (h: Hit, fast = 7) => (h ? Math.exp(-h.since * fast) : 0);
+export const knock = (h: Hit, fast = 7) => (h ? Math.exp(-h.since * fast) : 0);
 const sounding = (h: Hit) => !!h && h.since < h.note.len + 0.12;
-const cueBefore = (act: Act, kind: Cue['kind'], t: number, who?: Player) => act.cues.findLast((c) => c.kind === kind && c.at <= t && (!who || c.who === who));
-const cueOf = (act: Act, kind: Cue['kind'], who?: Player) => act.cues.find((c) => c.kind === kind && (!who || c.who === who));
+export const cueBefore = (act: Act, kind: Cue['kind'], t: number, who?: Player) => act.cues.findLast((c) => c.kind === kind && c.at <= t && (!who || c.who === who));
+export const cueOf = (act: Act, kind: Cue['kind'], who?: Player) => act.cues.find((c) => c.kind === kind && (!who || c.who === who));
 
 /* ---- figures ---- */
 interface Pose {
@@ -71,7 +73,7 @@ interface Pose {
   after?: () => void;
 }
 /** From head to shoes, 146 high at `k` 1; `y` is the floor. */
-function folk(pen: Pen, f: Forms, x: number, y: number, k: number, look: Look, pose: Pose = {}): void {
+export function folk(pen: Pen, f: Forms, x: number, y: number, k: number, look: Look, pose: Pose = {}): void {
   const step = pose.walk === undefined ? 0 : Math.sin(pose.walk * 9);
   pen.oval(x, y + 2, 34 * k, 6 * k, 'rgba(30,16,20,0.28)');
   pen.at(x, y - (146 + Math.abs(step) * 3) * k, pose.lean ?? 0, () => {
@@ -107,7 +109,7 @@ function behind(pen: Pen, f: Forms, look: Look): void {
 }
 
 /** The tortoise beside his triangle, looking to the left. `up` 0–1: how far the arm is raised. */
-function tortoise(pen: Pen, f: Forms, x: number, y: number, k: number, up: number, ring: number, stand = true): void {
+export function tortoise(pen: Pen, f: Forms, x: number, y: number, k: number, up: number, ring: number, stand = true): void {
   pen.oval(x - 14 * k, y + 2, 78 * k, 8 * k, 'rgba(30,16,20,0.3)');
   pen.at(x, y, 0, () => {
     // The stand, and the triangle that swings after it was struck
@@ -158,7 +160,7 @@ const WHITE = [0, 2, 4, 5, 7, 9, 11];
 /** Where a key lies on a keyboard from `x` to `x + w` that reaches from `low` to `high`. */
 export const keyX = (key: number, x: number, w: number, low: number, high: number) => x + ((key - low + 0.5) / (high - low + 1)) * w;
 interface Keyboard { x: number; w: number; y: number; low: number; high: number }
-function keyboard(pen: Pen, f: Forms, b: Keyboard, act: Act | undefined, t: number, tall: number): void {
+export function keyboard(pen: Pen, f: Forms, b: Keyboard, act: Act | undefined, t: number, tall: number): void {
   const { x, w, y, low, high } = b;
   pen.oval(x + w / 2, FLOOR + 4, w * 0.55, 9, 'rgba(30,16,20,0.3)');
   for (const lx of [x + 4, x + w - 16]) pen.rect(lx, y + 10, 12, FLOOR - y - 8, '#17131a');
@@ -175,10 +177,10 @@ function keyboard(pen: Pen, f: Forms, b: Keyboard, act: Act | undefined, t: numb
     if (i < whites.length - 1 && !WHITE.includes((k + 1) % 12)) pen.rect(x + (i + 1) * kw - kw * 0.3, y + 3, kw * 0.6, 12, down.has(k + 1) ? '#c39a12' : '#17131a');
   });
 }
-const ORDINARY: Keyboard = { x: 114, w: 180, y: 366, low: 33, high: 96 };
+export const ORDINARY: Keyboard = { x: 114, w: 180, y: 366, low: 33, high: 96 };
 const LONG: Keyboard = { x: 112, w: 730, y: 366, low: LOWEST, high: HIGHEST };
 
-function pianist(pen: Pen, f: Forms, act: Act, t: number, b: Keyboard, x = b.x + b.w / 2, eyes?: number): void {
+export function pianist(pen: Pen, f: Forms, act: Act, t: number, b: Keyboard, x = b.x + b.w / 2, eyes?: number): void {
   const look = BAND.piano.look;
   pen.rect(x - 26, FLOOR - 44, 52, 8, '#6b3a34', 3);
   for (const e of [-20, 16]) pen.rect(x + e, FLOOR - 38, 5, 40, '#4a2a28');
@@ -209,7 +211,7 @@ function pianist(pen: Pen, f: Forms, act: Act, t: number, b: Keyboard, x = b.x +
   void h;
 }
 
-function bandsman(pen: Pen, f: Forms, who: Player, act: Act, t: number, x: number, walk?: number, bow = 0): void {
+export function bandsman(pen: Pen, f: Forms, who: Player, act: Act, t: number, x: number, walk?: number, bow = 0): void {
   const { look } = BAND[who];
   const h = hitOf(act, who, t);
   const on = sounding(h) && walk === undefined;
@@ -331,6 +333,13 @@ function feelOf(s: Seat, part: Part | undefined, m: number, t: number, scold: nu
     // Everybody leans forward to see better.
     if (m > stop && m < ting) o.up -= between(m, stop + 1 + (s.n % 5) * 0.4, stop + 3 + (s.n % 5) * 0.4) * 13;
   }
+  if (act.id === 'hae') {
+    const bang = cueBefore(act, 'bang', m);
+    if (bang) o.up -= Math.exp(-(m - bang.at) * 3.2) * Math.abs(Math.cos((m - bang.at) * 9)) * (12 + (s.n % 4) * 7);
+    // They lean forward while somebody creeps up to it.
+    const sits = cueBefore(act, 'land', m);
+    if (sits && m < sits.at + 6.5 && !(bang && bang.at > sits.at)) o.up -= between(m, sits.at + 1.6 + (s.n % 5) * 0.3, sits.at + 3 + (s.n % 5) * 0.3) * 11;
+  }
   if (act.id === 'uta' && late < 0) o.sway = Math.sin(m * 2.93) * 7;
   if (act.id === 'yoru') {
     o.candle = m > 1 + (s.n % 9) * 0.35;
@@ -450,6 +459,7 @@ function scenery(pen: Pen, id: Act['id']): void {
     for (let i = 0; i < 90; i++) pen.oval(STAGE[0] + rng() * 860, 66 + rng() * 250, 1 + rng() * 1.6, 1 + rng() * 1.6, `rgba(255,246,214,${(0.3 + rng() * 0.6).toFixed(2)})`);
     if (id === 'phone') pen.oval(742, 146, 38, 38, '#f3e6b8');
   }
+  if (id === 'hae') hallScenery(pen);
   if (id === 'kaeru') pen.oval(500, 372, 118, 118, '#f6e2a8');
   // The town, with its bridge in two colours
   if (id === 'uta' || id === 'yoru' || id === 'hotaru' || id === 'kaeru' || id === 'toshi') {
@@ -538,6 +548,7 @@ function stage(pen: Pen, f: Forms, part: Part, act: Act, t: number): void {
   void part;
   if (id === 'piano') return longPiano(pen, f, act, t, bow);
   if (id === 'boots') return bootBand(pen, f, act, t, bow);
+  if (id === 'kagami' || id === 'hae' || id === 'mekuri') return stageMore(pen, f, act, t, bow);
   const alone = id === 'phone';
   const homeward = id === 'kaeru';
   /** Those who have not gone yet, or have come. */
@@ -719,6 +730,7 @@ function focusOf(part: Part | undefined, m: number): number {
   if (!part || !act || m < -1.5) return 500;
   if (act.id === 'piano') return m > cueOf(act, 'ting')!.at - 1.6 ? 760 : lerp(500, runner(act, m).x, 0.8);
   if (act.id === 'boots') return 500;
+  if (act.id === 'kagami' || act.id === 'hae' || act.id === 'mekuri') return hallFocus(act, m);
   const ting = cueOf(act, 'ting')?.at;
   if (ting !== undefined && m > (cueOf(act, 'stop')?.at ?? ting - 6) + 0.6 && m < act.len) return 800;
   if (act.id === 'kaeru') {

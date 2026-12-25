@@ -26,9 +26,11 @@ export const CURTAIN = 2.4;
 /** People need so long to go home. */
 export const LEAVING = 150;
 
-/** Every piece once in two days, each day another three. */
+/** Every piece once in three days, each day another three. 25 December is out: its line stays. */
 const DAYS: readonly (readonly ActId[])[] = [
-  ['haydn', 'boots', 'piano'], ['bucho', 'phone', 'kaeru'], ['boots', 'piano', 'bucho'], ['phone', 'haydn', 'kaeru'], ['piano', 'kaeru', 'bucho'], ['haydn', 'phone', 'boots'],
+  ['haydn', 'boots', 'piano'], ['hae', 'phone', 'mekuri'], ['bucho', 'kagami', 'kaeru'],
+  ['mekuri', 'haydn', 'hae'], ['boots', 'kagami', 'phone'], ['piano', 'kaeru', 'bucho'],
+  ['phone', 'mekuri', 'haydn'], ['kagami', 'hae', 'boots'], ['bucho', 'piano', 'kaeru'],
 ];
 const dayNumber = (ymd: string) => Math.round((Date.parse(`${ymd}T00:00:00Z`) - Date.parse(`${FIRST_YMD}T00:00:00Z`)) / 86_400_000);
 const FIRST_YMD = new Date((FIRST_NIGHT + 9 * 3600) * 1000).toISOString().slice(0, 10);

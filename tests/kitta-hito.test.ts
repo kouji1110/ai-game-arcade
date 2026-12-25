@@ -77,17 +77,19 @@ describe('用意したケーキ', () => {
   });
   it('keeps every stage, and the days already out, where players left them', () => {
     expect(STAGES.map((s: { title: string }) => s.title).slice(0, 20)).toEqual(['まずは2人で', '小さいので、ええ', 'いちごは、こっち', '板のねだん', 'えんりょの、かたまり', 'いちごは、いちれつ', 'とがってるの！', '種が、はさまる', '部長の、となり', 'ハートを、割る', '三日月は、1回で3つ', 'クリスマスの席順', '星の、とがり', '家を、相続する', '雪だるまの、どこ？', 'えんりょが、ふたり', '左の長ぐつ', '大みそかの、8時', '年始の、あいさつ', 'ぜんいん']);
-    expect(STAGES.slice(0, 20).map((s: { best: number }) => s.best)).toEqual([300, 569, 509, 507, 569, 284, 368, 391, 454, 385, 284, 286, 269, 268, 283, 508, 199, 222, 161, 208]);
+    expect(STAGES.slice(0, 20).map((s: { best: number }) => s.best)).toEqual([300, 569, 509, 485, 423, 284, 368, 391, 454, 385, 284, 286, 269, 268, 283, 508, 199, 222, 161, 208]);
     expect((['2026-12-23', '2026-12-24'].map((d) => dailyOf(d, DAILY)) as unknown as Cake[]).map((c) => [c.shape, c.who.join(), c.best])).toEqual([['hoshi', 'ane,ren', 391], ['heart', 'ren,ane,chichi,imouto', 174]]);
   });
   it('does not give away the early stages for a thin slice off the edge and half of the rest', () => {
     // 2026-12-25: 6・7・9 が、どれもこの切り方だけで星3だった
-    for (const cake of [STAGES[5], STAGES[6], STAGES[8]] as unknown as Cake[]) {
+    // 4・5 も同じだったので、あとで取りかえた
+    for (const cake of [STAGES[3], STAGES[4], STAGES[5], STAGES[6], STAGES[8]] as unknown as Cake[]) {
       let top = 0;
       const whole = [look(outline(cake.shape), cake)];
       for (let a = 0; a < 360; a += 15) {
         let d = 150;
         while (d > 60 && !cutAll(whole, { a, d }, cake, 3).pieces) d -= 3;
+        top = Math.max(top, play(cake, [{ a, d }]));
         for (let b = 0; b < 180; b += 15) for (let e = -20; e <= 20; e += 10) top = Math.max(top, play(cake, [{ a, d }, { a: b, d: e }]));
       }
       expect(top / cake.best, cake.who.join()).toBeLessThan(0.85);
@@ -106,6 +108,12 @@ describe('用意したケーキ', () => {
 });
 
 describe('なぜ、それを取ったのか', () => {
+  it('says so when two pieces have the same strawberries and the weight decided', () => {
+    const p = (g: number, berries: number) => ({ g, berries });
+    const [a, b] = [p(388, 2.4), p(180, 2.4)];
+    expect(reason('ane', a, [a, b])).toBe('いちごは同じ2.4個。同じなら重いほうを取ります。');
+    expect(reason('ane', a, [a, p(180, 2)])).toContain('2.4個。つぎに多いのは2個');
+  });
   it('says the numbers the choice was really made by', () => {
     for (const cake of [...STAGES, ...MORE.slice(0, 20)]) {
       let pieces = [look(outline(cake.shape), cake)];

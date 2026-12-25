@@ -252,7 +252,10 @@ export function reason(id, piece, list) {
   const one = (v) => Math.round(v * 10) / 10;
   const berries = (high) => {
     const next = near((p) => p.berries, high);
-    return next === undefined || one(next) === one(piece.berries) ? '' : `いちごが${one(piece.berries)}個。つぎに${high ? '多い' : '少ない'}のは${one(next)}個。`;
+    if (next === undefined) return '';
+    // 同じ数で重いほうを取ったときも、そう言う（いちごが2.4個ずつで大きいのを取られた人が、わけを知らされなかった）
+    if (one(next) === one(piece.berries)) return piece.berries ? `いちごは同じ${one(piece.berries)}個。同じなら重いほうを取ります。` : '';
+    return `いちごが${one(piece.berries)}個。つぎに${high ? '多い' : '少ない'}のは${one(next)}個。`;
   };
   if (id === 'ane') return berries(true);
   if (id === 'baa') return berries(false);

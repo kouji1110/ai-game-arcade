@@ -6,13 +6,16 @@
 import { mulberry } from '../rng';
 import type { Inst, MusicNote, Player } from '../music';
 import { BAR, TUNE, VERSES } from '../song';
+import { hae, kagami, mekuri } from './acts-more';
 
-export type ActId = 'haydn' | 'bucho' | 'piano' | 'boots' | 'phone' | 'kaeru' | 'uta' | 'yoru' | 'hotaru' | 'toshi';
+export type ActId = 'kagami' | 'hae' | 'mekuri' | 'haydn' | 'bucho' | 'piano' | 'boots' | 'phone' | 'kaeru' | 'uta' | 'yoru' | 'hotaru' | 'toshi';
 /** What is seen at a moment: draw.ts knows each name. */
 export interface Cue {
   at: number;
-  kind: 'bang' | 'duck' | 'ting' | 'leave' | 'ring' | 'refill' | 'spill' | 'chair' | 'join' | 'stop';
+  kind: 'bang' | 'duck' | 'ting' | 'leave' | 'ring' | 'refill' | 'spill' | 'chair' | 'join' | 'stop' | 'page' | 'turn' | 'drop' | 'land' | 'fly' | 'gone';
   who?: Player;
+  /** Which page of the music lies open: 0 is no music at all, -1 nothing. */
+  n?: number;
 }
 export interface Act {
   id: ActId;
@@ -53,10 +56,10 @@ export function play(text: string, { at = 0, unit, inst, gain, up = 0, hold = 0.
   });
 }
 const lengthOf = (text: string, unit: number) => text.trim().split(/\s+/).reduce((n, w) => n + Number(w.split(':')[1] ?? 1), 0) * unit;
-const chord = (keys: string, at: number, len: number, inst: Inst, gain: number): MusicNote[] => play(`${keys}:1`, { at, unit: len, inst, gain, hold: 1 });
-const byTime = (notes: MusicNote[]) => notes.sort((a, b) => a.at - b.at);
+export const chord = (keys: string, at: number, len: number, inst: Inst, gain: number): MusicNote[] => play(`${keys}:1`, { at, unit: len, inst, gain, hold: 1 });
+export const byTime = (notes: MusicNote[]) => notes.sort((a, b) => a.at - b.at);
 /** Everybody at once, as loud as they can. */
-const bang = (at: number, minor = false): MusicNote[] => {
+export const bang = (at: number, minor = false): MusicNote[] => {
   const third = minor ? 'Eb' : 'B';
   const root = minor ? 'C' : 'G';
   const fifth = minor ? 'G' : 'D';
@@ -127,7 +130,7 @@ function haydn(): Act {
 const JOY_A = 'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4';
 const JOY = [`${JOY_A} E4:1.5 D4:.5 D4:2`, `${JOY_A} D4:1.5 C4:.5 C4:2`, 'D4 D4 E4 C4 D4 E4:.5 F4:.5 E4 C4 D4 E4:.5 F4:.5 E4 D4 C4 D4 G3:2', `${JOY_A} D4:1.5 C4:.5 C4:2`];
 const JOY_CHORDS = ['C G C G C G C G', 'C G C G C G G C', 'G C G C G C D G', 'C G C G C G G C'];
-const TRIAD: Record<string, readonly [string, string]> = {
+export const TRIAD: Record<string, readonly [string, string]> = {
   C: ['C3', 'E3+G3+C4'], G: ['G2', 'D3+G3+B3'], D: ['D3', 'F#3+A3+D4'], F: ['F2', 'F3+A3+C4'], Am: ['A2', 'E3+A3+C4'], Em: ['E3', 'E3+G3+B3'], Dm: ['D3', 'D3+F3+A3'], E: ['E3', 'E3+G#3+B3'],
 };
 /** What the band says while the tortoise still waits, and how long he lets it wait. */
@@ -442,7 +445,7 @@ function hotaru(): Act {
   return { id: 'hotaru', title: '蛍の光', by: '全員', len: 65 * u + 1.4, notes: byTime(notes), words: [{ at: 0.4, text: '♪ 蛍の光' }], cues: [] };
 }
 
-const MAKE: Record<ActId, () => Act> = { haydn, bucho: () => concerto('bucho'), piano, boots, phone, kaeru, uta: () => songKeys('uta'), yoru, hotaru, toshi: () => concerto('toshi') };
+const MAKE: Record<ActId, () => Act> = { kagami, hae, mekuri, haydn, bucho: () => concerto('bucho'), piano, boots, phone, kaeru, uta: () => songKeys('uta'), yoru, hotaru, toshi: () => concerto('toshi') };
 const made = new Map<ActId, Act>();
 export function actOf(id: ActId): Act {
   const act = made.get(id) ?? MAKE[id]();
