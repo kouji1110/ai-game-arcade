@@ -12,7 +12,7 @@ import { GLOW, INK, SNOW, at, circ, gable, land, lights, line, path, put, rect, 
 
 type Empty = 'kotatsu' | 'posto' | 'denwa' | 'azarashi' | 'monohoshi' | 'kamakura' | 'teiryu' | 'kaidan' | 'goal';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [122, 456, 'kamakura'], [362, 456, 'azarashi'], [842, 456, 'teiryu'], [1082, 456, 'kaidan'], [1320, 456, 'goal'],
+  [842, 456, 'teiryu'], [1082, 456, 'kaidan'], [1320, 456, 'goal'],
 ];
 
 const SEA = '#6fa9c6';
@@ -271,6 +271,24 @@ function stamp(x: number, y: number) {
   lights.push(circ(x - 14, y - 104, 8, '#ffd45c88'));
 }
 
+/** ピントが合うと動く: 三脚に乗った大きなカメラ。レンズの中に月。フラッシュの上でとり1羽が、じっとしている。 */
+function camera(x: number, y: number) {
+  put(line(`M${x - 26} ${y - 46}L${x - 52} ${y}M${x + 26} ${y - 46}L${x + 52} ${y}M${x} ${y - 46}V${y + 4}`, '#4a3a3e', 7) + rect(x - 34, y - 52, 68, 9, '#4a3a3e', 3));
+  put(rect(x - 70, y - 126, 140, 76, '#26282d', 9) + rect(x - 70, y - 126, 140, 17, '#c9ced6', 7) + rect(x - 28, y - 142, 56, 20, '#c9ced6', 5) + rect(x - 60, y - 134, 24, 10, RED, 3) + rect(x + 40, y - 120, 20, 7, BOOT, 2));
+  put(circ(x, y - 82, 35, '#c9ced6') + circ(x, y - 82, 29, '#14161a') + circ(x, y - 82, 22, '#2b3f6b') + circ(x + 6, y - 87, 9, '#fff4d2') + line(`M${x - 14} ${y - 92}q4-8 12-9`, '#8fb1dd', 3));
+  put(rect(x - 64, y - 98, 24, 8, '#ff5a2a', 2) + `<ellipse cx="${x + 2}" cy="${y - 149}" rx="11" ry="8" fill="#ffffff"/>` + circ(x + 11, y - 155, 5.500, '#ffffff') + path(`M${x + 16} ${y - 156}l7 2-7 2Z`, BOOT) + circ(x + 12, y - 156, 1.300, INK));
+  lights.push(circ(x + 6, y - 87, 9, GLOW) + rect(x + 40, y - 120, 20, 7, GLOW, 2));
+}
+/** 手のひらに乗る写真の撮り方: 氷からのびた手に、小さな家が乗っている。 */
+function tenohira(x: number, y: number) {
+  put(path(`M${x - 24} ${y + 4}q-2-34-6-46h52q-6 14-4 46Z`, '#f2c14b') + path(`M${x - 22} ${y - 42}q-4-22-24-34q-12-10-2-15q12-3 30 6h34q20-9 31-6q10 5-2 15q-21 12-25 34Z`, '#f3bf98') + line(`M${x - 40} ${y - 88}q-14-6-20-1M${x + 40} ${y - 88}q15-8 21-3M${x + 32} ${y - 90}q14-12 21-9`, '#f3bf98', 9));
+  put(rect(x - 24, y - 122, 48, 34, '#ffffff', 2));
+  gable(x, y - 122, 62, 20, RED);
+  put(rect(x - 7, y - 108, 14, 20, WOOD, 1) + rect(x - 20, y - 112, 9, 9, '#7f9db0', 1) + rect(x + 11, y - 112, 9, 9, '#7f9db0', 1));
+  put(line(`M${x - 26} ${y - 44}h54`, '#d79a2c', 6));
+  lights.push(rect(x - 20, y - 112, 9, 9, GLOW, 1) + rect(x + 11, y - 112, 9, 9, GLOW, 1));
+}
+
 export function drawRyuhyo() {
   land(rect(-720, 0, 2880, 560, SEA) + icewater(-720, 2160, 'wide', 0, 548));
   // Dark water in the cracks: leads that open between the floes.
@@ -291,6 +309,10 @@ export function drawRyuhyo() {
   yashiro(122, 196);
   at('page:lab/ichimoji/');
   hikidashi(362, 196);
+  at('game:pinto-ga-au-to');
+  camera(122, 456);
+  at('page:tools/tenohira/');
+  tenohira(362, 456);
   at('page:radio/ongakukai/');
   kouminkan(600, 456);
   at('game:sumimasen');

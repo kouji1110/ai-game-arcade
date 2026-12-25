@@ -273,7 +273,7 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
-    // Pack ice below the islets (machi-ryuhyo.ts). Five of its twelve floes are free: the next works go here.
+    // Pack ice below the islets (machi-ryuhyo.ts). Three of its twelve floes are free: the next works go here.
     id: 'ryuhyo', name: '流氷の上', wide: true, sea: true, places: [
       { ref: 'game:kami-no-kaze', spot: '流氷のかたむいた社', x: L, y: UP, label: '風だけの神さま' },
       { ref: 'page:lab/ichimoji/', spot: 'しまらない引き出し', x: M, y: UP, label: '数の1文字め', kind: '見る' },
@@ -281,6 +281,8 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'story:zenkai-no-gijiroku', spot: '角の街灯', x: TILE.w + L, y: UP },
       { ref: 'page:gallery/kanban/', spot: '看板屋', x: TILE.w + M, y: UP, label: 'となり町の看板', kind: '見る' },
       { ref: 'page:tools/stamp/', spot: 'カメのゴム印', x: TILE.w + R, y: UP, label: '部長のスタンプ', kind: '使う' },
+      { ref: 'game:pinto-ga-au-to', spot: '大きなカメラ', x: L, y: 456 },
+      { ref: 'page:tools/tenohira/', spot: '氷の上の手のひら', x: M, y: 456, label: '手のひらに乗る写真', kind: '使う' },
       { ref: 'page:radio/ongakukai/', spot: '公民館', x: R, y: 456, label: '町の音楽会', kind: '見る' },
     ],
   },

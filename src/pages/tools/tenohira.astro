@@ -1,0 +1,69 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import { TOOLS } from '../../lib/tools';
+import { gamePath, toolsPath } from '../../lib/paths';
+import { HAND_FAR, POSES, SUBJECTS, type PoseId, type SubjectId } from '../../lib/tenohira';
+
+const tool = TOOLS.find((t) => t.slug === 'tenohira')!;
+const base = import.meta.env.BASE_URL;
+const subjects = Object.keys(SUBJECTS) as SubjectId[];
+const poses = Object.keys(POSES) as PoseId[];
+---
+
+<BaseLayout title={tool.title} description={tool.summary} roomsOn="light">
+  <div class="tn" data-tenohira>
+    <section class="tn-hall">
+      <div class="tn-photo">
+        <canvas data-photo width="1000" height="1250" role="img" aria-label="その人を手のひらに乗せる写真の見本"></canvas>
+        <p class="tn-now"><b class="num" data-now></b><span data-fit>まだ大きい</span></p>
+      </div>
+      <div class="tn-side">
+        <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
+        <h1>{tool.title}</h1>
+        <label class="tn-range"><span>近くへ</span><input type="range" min="0" max="1000" value="60" data-range aria-label="スマホからその人までの距離" /><span>遠くへ</span></label>
+        <p class="tn-try">動かして、ちょうどの所をさがせます。下の数が答えです。</p>
+        <dl class="tn-facts" aria-live="polite">
+          <div><dt>スマホから手まで</dt><dd><b class="num" data-hand>1.5m</b><span data-hand-note></span></dd></div>
+          <div><dt data-label="gap">手からその人まで</dt><dd><b class="num" data-gap>11m</b><span data-gap-note></span></dd></div>
+          <div><dt data-label="high">スマホの高さ</dt><dd><b class="num" data-high>12cm上</b><span data-high-note></span></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="tn-set" aria-label="撮りたい写真をえらぶ">
+      <div class="tn-pick" role="group" aria-labelledby="tn-1"><h2 id="tn-1">何を？</h2><p>{subjects.map((k) => <button type="button" data-subject-to={k} aria-pressed={k === 'hito' ? 'true' : 'false'}>{SUBJECTS[k].name}</button>)}</p></div>
+      <div class="tn-pick" role="group" aria-labelledby="tn-2"><h2 id="tn-2">どうする？</h2><p>{poses.map((k) => <button type="button" data-pose-to={k} aria-pressed={k === 'tenohira' ? 'true' : 'false'}>{POSES[k].name}</button>)}</p></div>
+      <div class="tn-pick" role="group" aria-labelledby="tn-3" data-hands><h2 id="tn-3">スマホから手まで</h2><p>{HAND_FAR.map((m) => <button type="button" data-far-to={m} aria-pressed={m === 1.5 ? 'true' : 'false'}>{m === 0.6 ? '0.6m（自分で撮る）' : `${m}m`}</button>)}</p></div>
+      <div class="tn-pick" role="group" aria-labelledby="tn-4" data-tall><h2 id="tn-4">遠くの人の身長</h2><p><button type="button" data-cm-by="-5" aria-label="5cm低く">−</button><output class="num" data-cm>170cm</output><button type="button" data-cm-by="5" aria-label="5cm高く">＋</button></p></div>
+      <div class="tn-pick" role="group" aria-labelledby="tn-5" data-small><h2 id="tn-5">手を出す人の身長</h2><p><button type="button" data-child-by="-5" aria-label="5cm低く">−</button><output class="num" data-child>120cm</output><button type="button" data-child-by="5" aria-label="5cm高く">＋</button></p></div>
+    </section>
+
+    <section class="tn-how">
+      <h2>撮るとき</h2>
+      <ol>
+        <li><b>ピント</b><span data-focus></span></li>
+        <li><b>背景をぼかす機能は切る</b><span>「ポートレート」で撮ると、遠くの人がぼけて乗っているように見えません。</span></li>
+        <li><b>動くのはスマホのほう</b><span>遠くの人に「もう少し右」と言うより、スマホを1cm動かすほうが早く合います。</span></li>
+        <li><b>足もとは草や砂の上で</b><span>遠くの人のかげが地面に見えると、手に乗っていないのが分かります。草や砂の上なら目立ちません。</span></li>
+      </ol>
+      <p class="tn-acts"><button type="button" class="btn" data-send>撮り方を送る</button><span role="status" data-sent></span></p>
+      <p class="tool-note">たいらな地面で、いまのスマホのふつうのレンズ（1倍）を使うときの目安です。塔は333m、バスは長さ9m。太陽ではやらないでください。このツールは{tool.aiTools.join('と')}が作りました。</p>
+      <p><a class="btn btn-quiet" href={gamePath(base, 'pinto-ga-au-to')}>同じ計算のゲームで撮ってみる</a></p>
+    </section>
+  </div>
+
+  <NextPicks current="tool:tenohira" first="game:pinto-ga-au-to" intro />
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { initTenohira } from '../../scripts/tenohira-page';
+
+  onPage('tool-tenohira', initTenohira);
+</script>
+
+<style is:global>
+  @import '../../styles/tools.css';
+  @import '../../styles/tools-tenohira.css';
+</style>

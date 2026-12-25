@@ -1,0 +1,501 @@
+/* 古いカメラの世界: 黒い革、銀のシャッター、オレンジの目盛り、白いふちの写真 */
+@font-face {
+  font-family: 'Mado';
+  src: url('mado.woff2') format('woff2');
+  font-weight: 900;
+  font-display: swap;
+}
+:root {
+  --body: #1d1e22;
+  --leather: #26282d;
+  --paper: #fff6e8;
+  --ink: #14181a;
+  --orange: #ff5a2a;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--body);
+  color: var(--paper);
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
+body {
+  word-break: auto-phrase;
+  --ph: 1;
+  font-feature-settings: 'palt';
+}
+button {
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+#app,
+#play,
+#title {
+  position: absolute;
+  inset: 0;
+}
+#title.poster,
+.btn {
+  --world: var(--paper);
+  --world-ink: var(--ink);
+  --btn: #14181a;
+  --btn-ink: #fffdf6;
+  --btn2: #fbdcc4;
+  --btn2-ink: #14181a;
+  --btn-r: 12px;
+  --btn-line: 0;
+  --btn-in: inset 0 -5px 0 #ffdf3a;
+  --btn-font: 'Mado';
+  --btn-weight: 900;
+  --btn-size: 24px;
+}
+#play {
+  display: none;
+}
+#app[data-screen='play'] #play {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+}
+#bar {
+  padding: max(2px, env(safe-area-inset-top, 0px)) 4px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#place {
+  margin: 0;
+  font: 900 17px/1 'Mado', sans-serif;
+}
+.icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.icon svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#sound[aria-pressed='true'] .off,
+#sound[aria-pressed='false'] .on {
+  display: none;
+}
+#finder {
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+#print {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background: #000;
+  transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+#print[data-done='ok'],
+#print[data-done='no'] {
+  transform: scale(0.9) rotate(-1.2deg);
+  box-shadow: 0 0 0 14px #fffdf6;
+}
+#print.snap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #000;
+}
+#view {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+#print[data-done='ok'] #view,
+#print[data-done='no'] #view {
+  cursor: default;
+}
+#view:focus-visible {
+  outline: 3px solid #ffb000;
+  outline-offset: -3px;
+}
+#spot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+/* 押した所の、ピントのわく */
+#mark {
+  position: absolute;
+  width: 74px;
+  height: 74px;
+  margin: -37px;
+  pointer-events: none;
+  border: 2px solid #ffe500;
+  border-radius: 4px;
+  opacity: 0;
+  animation: mark 0.7s;
+}
+#mark[data-on=''] {
+  border-color: #fff;
+}
+@keyframes mark {
+  0% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+  25%,
+  70% {
+    transform: none;
+    opacity: 1;
+  }
+}
+#camera {
+  padding: 6px 0 max(12px, env(safe-area-inset-bottom, 0px));
+  background: radial-gradient(#34373d 1px, transparent 1.4px) 0 0 / 5px 5px var(--leather);
+}
+#line {
+  min-height: 62px;
+  margin: 0;
+  padding: 2px 12px 6px;
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  text-align: center;
+  text-wrap: balance;
+}
+#line b {
+  font: 900 21px/1.3 'Mado', sans-serif;
+}
+#line small {
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 700;
+}
+#line small:empty {
+  display: none;
+}
+#names {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 8px 8px;
+}
+#names button {
+  min-height: 44px;
+  min-width: 56px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--body);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+#names button[aria-pressed='true'] {
+  background: #ffdf3a;
+  color: var(--ink);
+}
+#line .back {
+  justify-self: center;
+  margin-top: 4px;
+  padding: 8px 14px;
+  background: #fffdf6;
+  color: #3b3a44;
+  font-size: 15px;
+}
+#ring {
+  display: block;
+  width: 100%;
+  height: 62px;
+  touch-action: none;
+  cursor: grab;
+}
+#ring:active {
+  cursor: grabbing;
+}
+#ring:focus-visible {
+  outline: 3px solid #ffb000;
+  outline-offset: -3px;
+}
+#row {
+  margin: 10px auto 0;
+  max-width: 420px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  justify-items: center;
+}
+.small {
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--body);
+  font-size: 14px;
+  font-weight: 700;
+}
+#shutter {
+  width: 84px;
+  height: 84px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #8f9196;
+}
+#shutter i {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: #e9e7e1;
+  border: 4px solid #b9bbbe;
+  transition: transform 0.08s;
+}
+#shutter:active i {
+  transform: scale(0.88);
+}
+#after {
+  max-width: 460px;
+  margin: 6px auto 0;
+  padding: 0 16px;
+  display: grid;
+  gap: 10px;
+}
+.btn {
+  min-height: 52px;
+  padding: 6px 14px;
+  border-radius: var(--btn-r);
+  background: var(--btn2);
+  color: var(--btn2-ink);
+  font: 900 17px/1.25 'Mado', sans-serif;
+}
+.btn.main {
+  min-height: 60px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--btn-in);
+  font-size: 21px;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+#play button:focus-visible,
+#sheet button:focus-visible {
+  outline: 3px solid #ffb000;
+  outline-offset: 2px;
+}
+#live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  padding: 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(10, 11, 13, 0.72);
+}
+#card {
+  width: min(100%, 860px);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 20px 16px;
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-overflow-scrolling: touch;
+}
+#card h2 {
+  margin: 0 0 12px;
+  font: 900 26px/1.2 'Mado', sans-serif;
+}
+#card h3 {
+  margin: 16px 0 6px;
+  font-size: 16px;
+}
+#card ul {
+  margin: 0;
+  padding-left: 1.2em;
+  font-size: 15px;
+  line-height: 1.7;
+}
+#card .fine {
+  font-size: 14px;
+}
+#card .btn {
+  width: 100%;
+  margin-top: 14px;
+}
+#card .btn.main {
+  background: var(--ink);
+  color: #fffdf6;
+}
+.album {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 16px 12px;
+}
+.album figure {
+  margin: 0;
+}
+.album button {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  padding: 7px;
+  background: #fffdf6;
+}
+.album canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.album .none {
+  background: #e2dbc9;
+  font: 900 17px/1.4 'Mado', sans-serif;
+  color: var(--ink);
+}
+.album .none:disabled {
+  color: #6f6a5c;
+  cursor: default;
+}
+.album figcaption {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 700;
+}
+.album figcaption small {
+  display: block;
+  font-size: 13px;
+  color: #6a6354;
+}
+/* 横に長い画面: 右にカメラの体 */
+@media (min-aspect-ratio: 1/1) {
+  #app[data-screen='play'] #play {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) clamp(300px, 36vw, 520px);
+  }
+  #bar {
+    grid-area: 1 / 2;
+    background: var(--leather);
+  }
+  #finder {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+  #camera {
+    grid-area: 2 / 2;
+    display: grid;
+    align-content: center;
+    gap: 18px;
+  }
+  #line b {
+    font-size: clamp(22px, 4vh, 34px);
+  }
+  #line small {
+    font-size: 16px;
+  }
+  #line {
+    min-height: 100px;
+  }
+  #names button {
+    font-size: 16px;
+  }
+  #row {
+    margin-top: clamp(10px, 4vh, 34px);
+    width: 100%;
+  }
+  #after {
+    width: 100%;
+  }
+}
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) {
+  #ring {
+    height: 54px;
+  }
+  #shutter {
+    width: 70px;
+    height: 70px;
+  }
+  #shutter i {
+    width: 54px;
+    height: 54px;
+  }
+  #row {
+    margin-top: 6px;
+  }
+  #line {
+    min-height: 52px;
+    padding-bottom: 4px;
+  }
+  #line b {
+    font-size: 19px;
+  }
+}
+@media (max-height: 420px) {
+  #camera {
+    gap: 2px;
+  }
+  #line {
+    min-height: 50px;
+  }
+  #line b {
+    font-size: 18px;
+  }
+  #line small {
+    font-size: 13px;
+  }
+  #names {
+    padding-bottom: 4px;
+  }
+  #ring {
+    height: 48px;
+  }
+  #shutter {
+    width: 60px;
+    height: 60px;
+  }
+  #shutter i {
+    width: 46px;
+    height: 46px;
+  }
+  #row {
+    margin-top: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #print,
+  .btn:active {
+    transition: none;
+    transform: none;
+  }
+}

@@ -1,3 +1,4 @@
+import { kao } from './kao.ts';
 import { kotatsu } from './kotatsu.ts';
 import { ROUND, holeSpans, lead, pickLead, voices, whistleHz } from './oto.ts';
 import { RING, hueAt, turnAt } from './iro.ts';
@@ -654,4 +655,4 @@ const iro: Draw = (c, k, t) => {
   c.fillRect(482, 372, 36, 6);
   c.fillRect(497, 357, 6, 36);
 };
-export const DRAW: Record<string, Draw> = { iro, takoyaki, tama, kage, ashi, mawaru, kabe, uzu, ugoku, kieru, tooku, rouka, ten, agari, kuchibue, korogaru, kotatsu };
+export const DRAW: Record<string, Draw> = { kao, iro, takoyaki, tama, kage, ashi, mawaru, kabe, uzu, ugoku, kieru, tooku, rouka, ten, agari, kuchibue, korogaru, kotatsu };

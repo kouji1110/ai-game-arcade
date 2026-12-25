@@ -22,6 +22,8 @@ export const CURATED: Record<Ref, Ref[]> = {
   'film:hayaokuri': ['film:lucia-berti', 'game:ippo-juunen', 'life:tanpen'],
   'game:uri-nokori': ['game:kitta-hito', 'tool:atete', 'story:nijuuyojikan-eigyou'],
   'game:shikisha-kame': ['game:maigo-kakari', 'lab:hakushu', 'story:saisho-no-hakushu'],
+  'game:pinto-ga-au-to': ['tool:tenohira', 'game:self-timer', 'art:shiranai-teiryujo'],
+  'tool:tenohira': ['game:pinto-ga-au-to', 'tool:shugo-shashin', 'trick:kao'],
   'game:sumimasen': ['game:kami-no-kaze', 'story:zenkai-no-gijiroku', 'game:oriru-eki'],
   'story:zenkai-no-gijiroku': ['story:maiku-haittemasu', 'game:sumimasen', 'story:kojin-no-kansou'],
   'game:kami-no-kaze': ['game:takoage', 'game:self-timer', 'story:teiin-9mei'],

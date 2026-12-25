@@ -142,6 +142,14 @@ export const TOOLS: Tool[] = [
     aiTools: ['Claude Opus 5.6'],
   },
   {
+    slug: 'tenohira',
+    title: '手のひらに乗る写真の撮り方',
+    summary: '遠くの人が手のひらに乗って見える写真。あと何歩はなれて、スマホをどの高さにかまえればいいかが分かります。バスや塔や満月でもできます。',
+    publishedAt: '2026-12-25T21:50:00+09:00',
+    draft: false,
+    aiTools: ['Claude Opus 5.6'],
+  },
+  {
     slug: 'shugo-shashin',
     title: '集合写真の並び方',
     summary: '人数と身長を入れると、だれの顔もかくれない並び方が絵で出ます。スマホを置く場所と高さ、何枚撮ればいいかも分かります。',
@@ -234,7 +242,7 @@ export interface ToolGroup {
 }
 /** どんなときに使うか。新しいツールは、ここにも足す（忘れても「ほかの道具」に出る）。 */
 const GROUPS: readonly { title: string; slugs: readonly string[]; newYear?: boolean }[] = [
-  { title: '年末年始に', slugs: ['aruku-nenga', 'gyouretsu', 'shinseki', 'calendar', 'otoshidama', 'pochibukuro', 'kakizome', 'hatsuhinode', 'nenga', 'futon', 'shugo-shashin'], newYear: true },
+  { title: '年末年始に', slugs: ['aruku-nenga', 'gyouretsu', 'shinseki', 'calendar', 'otoshidama', 'pochibukuro', 'kakizome', 'hatsuhinode', 'nenga', 'futon', 'shugo-shashin', 'tenohira'], newYear: true },
   { title: '切る・包む・運ぶ前に', slugs: ['cake', 'tsutsumi', 'kagu', 'katagami'] },
   { title: 'だれかとのことに', slugs: ['stamp', 'atete', 'warikan', 'kuji', 'tegami', 'tsumetaku-mienai'] },
   { title: '出かける前と、時間のことに', slugs: ['kagi', 'gyakusan', 'koe-no-jikan', 'kiriban'] },
@@ -280,6 +288,7 @@ const FOR_WHOM: Readonly<Record<string, string>> = {
   'koe-no-jikan': '人前で話す人に',
   kiriban: '記念日がある人に',
   'shugo-shashin': 'みんなで写真を撮る人に',
+  tenohira: '広い所へ出かける人に',
   katagami: '窓をかざる人に',
   pochibukuro: 'お年玉をわたす人に',
   kakizome: '書き初めを書く人に',
