@@ -15,6 +15,7 @@ const TAG_LABELS: Readonly<Record<string, string>> = {
   casual: '気軽に',
   puzzle: 'パズル',
   word: 'ことば',
+  reflex: '反射神経',
   shooting: 'シューティング',
   strategy: '作戦',
   rhythm: 'リズム',

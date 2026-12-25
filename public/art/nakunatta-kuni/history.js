@@ -153,7 +153,14 @@
     let end = pick(found.end);
     if (s.wed && rnd() < 0.45) end = 'issho';
     if (end === 'hanbun' && s.zero === 2) end = kind === 'hashi' ? 'kawa' : 'shizumu';
+    // だれも引っこさないで、国だけがなくなる終わり方。前に起きたことが、そのまま終わりになる
+    const quiet = ['wasure', ...(s.flag ? ['chijimu', 'chijimu'] : []), ...(s.snow ? ['yukidoke', 'yukidoke'] : []), ...(s.clock ? ['onaji', 'onaji'] : [])];
+    if (rnd() < (quiet.length > 1 ? 0.5 : 0.22)) end = pick(quiet);
     const ENDS = {
+      wasure: () => add({ title: '忘れる', note: pick(['国だということを、みんなが忘れた。思い出したのは局長だけ。いまさら言えず、これを1枚だけ刷った。', `${neighbour}から来た手紙の、あて先が「村」になっていた。だれも、おかしいと思わなかった。それで、村になった。`]), shape: 'l', pic: { kind: 'letters' } }),
+      chijimu: () => add({ title: '旗を洗う', note: '旗を洗ったら、ちぢんだ。旗に合わせて、国も小さくした。3度めの洗たくで、物干しの下だけになった。', shape: 'l', pic: { kind: 'flag', small: true } }),
+      yukidoke: () => add({ title: '雪どけ', note: `あの大雪から、さかいの杭が出てこない。どこまでが国か分からなくなり、ぜんぶ${neighbour}ということにした。`, shape: 'l', pic: { kind: 'snow', thaw: true } }),
+      onaji: () => add({ title: '同じ時刻', note: `ずらした時計が、毎年少しずつおくれて、${neighbour}と同じ時刻になった。そのまま、同じ国になった。`, pic: { kind: 'clocks', m: 0 } }),
       hakari: () => add({ ...mapStamp, year: s.year, title: '測り直し', note: `測り直したら、はじめから${neighbour}の土地だった。${life}年ぶんの家ちんは、まけてもらった。`, over: [{ kind: 'text', text: '測りまちがい' }] }),
       hitori: () => add({ title: 'さいごの1枚', note: 'みんな町へ引っこし、残ったのは郵便局長だけ。自分でほって、自分あてに1通出して、店じまいした。', pic: { kind: 'lino' }, hand: true }),
       hanbun: () => add({ ...(s.over ?? s.faceStamp), year: s.year, title: '半分', note: 'こんどは両どなりが「うちのだ」と言いだし、国は半分ずつになった。切手も、半分に切って使った。', half: true }),

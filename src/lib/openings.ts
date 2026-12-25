@@ -50,6 +50,7 @@ export const OPENINGS: readonly Opening[] = [
   { id: 'oshiire-manin', ground: '#ff7a1f', lines: ['ぼくは中に入って、ふすまをしめた。', 'すきまの明かりが、一本。あとは、まっ暗。広い。勝った、と思った。'] },
   { id: 'kojin-no-kansou', ground: '#dc1428', lines: ['売上ナンバーワン！', '当社のまくらのなかで、1位です。当社のまくらは、1種類です。'] },
   { id: 'yowabi-de-suenagaku', ground: '#17b0ae', lines: ['大場さんは、ベルモラ語が読める。ベルモラの料理の本を、三十年、読んできたからだ。', 'ほかの本は、読んだことがない。'] },
+  { id: 'maigo-gojuunisai', ground: '#cfe3ee', lines: ['紺色の背広、しま模様のネクタイをお召しになった、ほりたけんじくん。五十二歳のお子さまが', 'おれは、エスカレーターに乗らなかった。'] },
 ];
 
 /** 2026-12-24 opens on the first; after the last it begins again. */

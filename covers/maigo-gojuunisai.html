@@ -1,0 +1,24 @@
+<!-- 迷子、五十二歳: 迷子センターでもらう風船の、ひもが、背広のネクタイ -->
+<style>body{background:#cfe3ee}svg{position:absolute;inset:0}</style>
+<svg width="600" height="900" viewBox="0 0 600 900">
+<defs>
+<filter id="n" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .15 0 0 0 0 .2 0 0 0 0 .3 0 0 0 1.2 -.66"/></filter>
+<radialGradient id="b" cx=".33" cy=".27" r=".85"><stop offset="0" stop-color="#ff8a70"/><stop offset=".35" stop-color="#ee4530"/><stop offset="1" stop-color="#b3201a"/></radialGradient>
+<pattern id="st" width="46" height="46" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><rect width="46" height="46" fill="#1f3260"/><rect width="46" height="13" fill="#f2c230"/><rect y="19" width="46" height="4" fill="#fdf7ea"/></pattern>
+<clipPath id="tie"><path d="M300 548C330 600 262 650 300 712C318 742 352 760 352 806L306 886L252 822C244 772 262 756 252 716C232 650 300 610 270 552Z"/></clipPath>
+</defs>
+<rect width="600" height="900" fill="#cfe3ee"/>
+<!-- デパートの天井の明かり -->
+<g fill="#ffffff" opacity=".75"><path d="M-20 60L150 20 170 44-20 92ZM430 20L620 66V96L412 44ZM-20 190L70 160 84 180-20 220ZM520 160L620 194V222L508 180Z"/></g>
+<!-- 風船 -->
+<path d="M290 66C424 66 512 160 512 284C512 400 402 486 312 520C300 526 280 526 268 520C178 486 68 400 68 284C68 160 156 66 290 66Z" fill="url(#b)"/>
+<path d="M140 236C146 176 184 134 232 122" stroke="#ffd2c4" stroke-width="20" stroke-linecap="round" fill="none" opacity=".85"/>
+<path d="M268 516L252 552Q290 566 326 550L312 516Q290 528 268 516Z" fill="#9c1a16"/>
+<!-- ネクタイ -->
+<path d="M262 540L316 540 326 584 296 606 256 584Z" fill="#16254a"/>
+<g clip-path="url(#tie)"><rect x="200" y="520" width="200" height="390" fill="url(#st)"/><path d="M300 548C330 600 262 650 300 712C318 742 352 760 352 806" stroke="#0d1830" stroke-width="22" opacity=".3" fill="none"/></g>
+<path d="M262 540L316 540 324 580 296 600 258 580Z" fill="#1f3260"/><path d="M262 552l60 20M268 540l54 18" stroke="#f2c230" stroke-width="7"/>
+<!-- 題 -->
+<g font-family="Mochiy Pop One" fill="#fffaf0" text-anchor="middle"><text x="290" y="262" font-size="138">迷子、</text><text x="290" y="392" font-size="92">五十二歳</text></g>
+<rect width="600" height="900" filter="url(#n)" opacity=".35"/>
+</svg>

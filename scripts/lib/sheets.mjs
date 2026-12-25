@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
  * anything else that draws by itself. This turns sheets into pictures.
  *
  * The letters come from open fonts that are not part of this repository. Once per machine:
- *   mkdir -p /tmp/fonts && cd /tmp/fonts && npm init -y && npm i @fontsource/{dela-gothic-one,reggae-one,rampart-one,yusei-magic,zen-antique,shippori-mincho-b1,potta-one,dotgothic16,hachi-maru-pop,stick,rocknroll-one,kaisei-tokumin,zen-maru-gothic,mochiy-pop-one,yuji-syuku,train-one,rubik-mono-one,anton,zen-kaku-gothic-new,noto-serif-jp,m-plus-1,kiwi-maru,new-tegomin}
+ *   mkdir -p /tmp/fonts && cd /tmp/fonts && npm init -y && npm i @fontsource/{dela-gothic-one,reggae-one,rampart-one,yusei-magic,zen-antique,shippori-mincho-b1,potta-one,dotgothic16,hachi-maru-pop,stick,rocknroll-one,kaisei-tokumin,zen-maru-gothic,mochiy-pop-one,yuji-syuku,train-one,rubik-mono-one,anton,zen-kaku-gothic-new,noto-serif-jp,m-plus-1,kiwi-maru,new-tegomin,klee-one}
  * (POSTER_FONTS=/other/place when they live elsewhere).
  */
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');

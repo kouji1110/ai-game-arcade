@@ -85,6 +85,7 @@ export const GAME_LETTERS = [
   { slug: 'ippo-juunen', file: 'kaisei', font: 'kaisei-tokumin', weight: 800, more: said('ippo-juunen', ['index.html', 'game.js', 'words.js']) + '+' },
   { slug: 'mochi-wo-kaesu', file: 'mochi', font: 'mochiy-pop-one', weight: 400, more: said('mochi-wo-kaesu', ['index.html', 'game.js', 'logic.js', 'words.js']) + '+cm：' },
   { slug: 'uri-nokori', file: 'pop', font: 'yusei-magic', weight: 400, more: said('uri-nokori', ['index.html', 'game.js', 'goods.js', 'logic.js', 'draw.js']) + ',+' },
+  { slug: 'atodashi', file: 'janken', font: 'rocknroll-one', weight: 400, more: said('atodashi', ['index.html', 'game.js', 'logic.js', 'words.js']) + '.' },
   // The buttons of the first screen (--btn-font in the game's CSS), for games that carry no other cut of their poster's font.
   title('engawa-ohajiki', 'kaisei-tokumin', 800),
   title('ganjitsu-ichimai', 'dela-gothic-one', 400),

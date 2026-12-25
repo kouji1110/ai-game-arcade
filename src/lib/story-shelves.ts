@@ -42,6 +42,7 @@ export const SHELVES: readonly StoryShelf[] = [
       { id: 'negiri-jizo', hook: 'お地蔵さんを相手に、お賽銭を値切る' },
       { id: 'oshiire-manin', hook: 'かくれんぼの押し入れに、大人が次々と' },
       { id: 'kojin-no-kansou', hook: 'チラシの小さい字だけで、話が進む' },
+      { id: 'maigo-gojuunisai', hook: 'デパートの迷子の放送が、自分の名前を呼ぶ' },
       { id: 'yowabi-de-suenagaku', hook: '料理本で言葉を覚えた、代理の通訳' },
     ],
   },

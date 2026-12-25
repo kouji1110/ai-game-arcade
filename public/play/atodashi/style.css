@@ -1,0 +1,307 @@
+/* ポスターの色のまま: 桃・白・黒・黄。字は、ストップウォッチの文字盤 */
+@font-face {
+  font-family: 'Janken';
+  src: url('janken.woff2') format('woff2');
+  font-display: swap;
+}
+:root {
+  --ink: #17131a;
+  --pink: #f2447c;
+  --sun: #ffd91f;
+  --paper: #fff8ec;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--pink);
+  color: var(--ink);
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
+body {
+  word-break: auto-phrase;
+  --ph: 1;
+}
+button {
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+#app,
+#play,
+#title {
+  position: absolute;
+  inset: 0;
+}
+#play {
+  display: none;
+}
+#app[data-screen='play'] #play {
+  display: block;
+}
+#view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  height: 50px;
+  padding: max(3px, env(safe-area-inset-top, 0px)) 6px 0;
+  display: flex;
+  align-items: center;
+}
+#where {
+  margin: 0 auto;
+  font: 400 clamp(15px, 4.7vw, 20px)/1.1 'Janken', sans-serif;
+  white-space: nowrap;
+}
+.icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.icon svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#sound[aria-pressed='true'] .off,
+#sound[aria-pressed='false'] .on {
+  display: none;
+}
+#say {
+  position: absolute;
+  z-index: 2;
+  inset: calc(max(3px, env(safe-area-inset-top, 0px)) + 48px) 14px auto;
+  margin: 0;
+  text-align: center;
+  font: 400 clamp(17px, 4.7vmin, 26px)/1.35 'Janken', sans-serif;
+  text-wrap: balance;
+  pointer-events: none;
+}
+/* 自分の手3つ。画面のいちばん下で、親指のとどく所 */
+#hands {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  width: min(560px, calc(100% - 20px));
+  height: var(--bh, 120px);
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+#hands button {
+  position: relative;
+  overflow: hidden;
+  border: 4px solid var(--ink);
+  border-radius: 18px;
+  background: var(--pink);
+  touch-action: none;
+}
+#hands canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#hands b {
+  position: absolute;
+  left: 9px;
+  top: 6px;
+  font: 400 clamp(17px, 4.6vmin, 24px)/1 'Janken', sans-serif;
+}
+#hands button.on {
+  background: var(--sun);
+}
+#hands button:active {
+  transform: translateY(2px);
+}
+#end {
+  position: absolute;
+  z-index: 4;
+  inset: auto 0 0;
+  padding: 18px 18px max(18px, env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: var(--ink);
+  color: var(--paper);
+}
+#endTitle {
+  margin: 0;
+  font: 400 clamp(25px, 7.4vmin, 48px)/1.2 'Janken', sans-serif;
+  color: var(--sun);
+  text-wrap: balance;
+}
+#endLine {
+  margin: 8px 0;
+  font-size: clamp(15px, 3.9vmin, 19px);
+  line-height: 1.6;
+  font-weight: 700;
+  white-space: pre-line;
+  text-wrap: balance;
+}
+#endNote {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  opacity: 0.82;
+}
+.row {
+  width: min(460px, 100%);
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 10px;
+}
+.btn {
+  min-height: 52px;
+  padding: 4px 12px;
+  background: rgba(255, 248, 236, 0.16);
+  color: var(--paper);
+  font-size: 18px;
+  line-height: 1.2;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+#end button:focus-visible,
+#sheet button:focus-visible {
+  outline-color: var(--sun);
+}
+#sheet {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  padding: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--paper);
+}
+#card {
+  width: min(480px, 100%);
+}
+#card h2 {
+  margin: 0 0 14px;
+  font: 400 30px/1.2 'Janken', sans-serif;
+  color: var(--sun);
+}
+#card ul {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 13px;
+  font-size: 17px;
+  line-height: 1.55;
+  font-weight: 700;
+}
+#card .men {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+#card .man {
+  min-height: 62px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: rgba(255, 248, 236, 0.13);
+  text-align: left;
+}
+#card .man b {
+  display: block;
+  font: 400 17px/1.25 'Janken', sans-serif;
+}
+#card .man span {
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+#card .man.done {
+  background: var(--sun);
+  color: var(--ink);
+}
+#card .man:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#card > .btn {
+  width: 100%;
+}
+#live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (hover: none) {
+  #card .keys {
+    display: none;
+  }
+}
+@media (max-height: 600px) {
+  #card .man {
+    min-height: 50px;
+  }
+}
+
+/* はじめの画面のボタン: そで口の黄色と、時計の針の黒 */
+#title.poster,
+.btn {
+  --btn: #ffd91f;
+  --btn-ink: #17131a;
+  --btn-r: 16px;
+  --btn-line: 4px solid #17131a;
+  --btn-font: 'Janken', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 23px;
+}
+#title .poster-link {
+  box-shadow: inset 0 0 0 3px #17131a;
+}
+/* ボタンここまで */
+/* 遊んでいるあいだも、遊び終えたあとも、ボタンははじめの画面と同じ物 */
+.btn { border-radius: var(--btn-r, 999px); font-family: var(--btn-font); font-weight: var(--btn-weight); }
+.btn.main:not(:disabled) { background: var(--btn); color: var(--btn-ink); }

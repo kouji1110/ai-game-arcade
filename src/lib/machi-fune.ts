@@ -3,16 +3,14 @@
  * down into the next district). Works live on its two decks. No road and no bus (`sea: true` in machi.ts).
  *
  * The ship is `liner`, called from machi-ground.ts: one long ship on the wide map, two ships of one half each on a phone.
- * To move somebody in: take a place out of `FREE`, draw it after `at(...)` (feet at y, inside x ± 92; upper deck y 196, at most
+ * Full since 2026-12-25. A house here is drawn after `at(...)` (feet at y, inside x ± 92; upper deck y 196, at most
  * 150 high; lower deck y 456, at most 130 high) and add the place in machi.ts.
  */
 import type { Shape } from './machi-ground';
 import { GLOW, INK, SNOW, at, circ, land, light, lights, line, pane, path, put, rect, words } from './machi-pen';
 
-type Empty = 'boat' | 'stage';
-export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [1320, 196, 'boat'], [1320, 456, 'stage'],
-];
+/** Every place has somebody living in it since 2026-12-25. */
+export const FREE: readonly (readonly [number, number])[] = [];
 
 const UP = 196;
 const LOW = 456;
@@ -221,20 +219,33 @@ function yowabi() {
   lights.push(circ(524, 168, 6, GLOW) + path('M524 168L560 60h56l14 112Z', '#ffe9a533'));
 }
 
-const free = (x: number, y: number) => put(line(`M${x} ${y}v-20`, '#8a5a3c', 5) + rect(x - 23, y - 44, 46, 25, '#fffaf0', 3) + words(x, y - 26, '空き', 16, INK));
-const EMPTY: Record<Empty, (x: number, y: number) => void> = {
-  /** 出番を待っているボート */
-  boat(x, y) {
-    put(line(`M${x - 66} ${y}l10-18M${x + 14} ${y}l-8-18`, '#5d6470', 5) + path(`M${x - 88} ${y - 44}H${x + 34}Q${x + 26} ${y - 14} ${x + 2} ${y - 14}H${x - 60}Q${x - 82} ${y - 14} ${x - 88} ${y - 44}Z`, '#f08a2c') + path(`M${x - 88} ${y - 44}Q${x - 28} ${y - 78} ${x + 34} ${y - 44}Z`, '#fffaf0') + line(`M${x - 58} ${y - 44}l8-13M${x - 27} ${y - 44}v-16M${x + 4} ${y - 44}l-8-13`, '#c9bfa8', 3));
-    free(x + 50, y);
-  },
-  /** 客のいない小さな舞台 */
-  stage(x, y) {
-    put(rect(x - 78, y - 10, 112, 10, '#8a5a3c', 2) + rect(x - 72, y - 92, 100, 82, '#4a2130') + path(`M${x - 76} ${y - 96}h108v14q-9 12-18 0-9 12-18 0-9 12-18 0-9 12-18 0-9 12-18 0-9 12-18 0Z`, '#d8322b') + path(`M${x - 72} ${y - 84}h20q2 44-12 74h-8ZM${x + 28} ${y - 84}h-20q-2 44 12 74h8Z`, '#e8553d') + line(`M${x - 22} ${y - 10}v-34M${x - 30} ${y - 10}h16`, '#cfd6de', 3) + circ(x - 22, y - 47, 5, '#cfd6de'));
-    lights.push(path(`M${x - 22} ${y - 88}l26 78h-52Z`, '#ffe9a566'));
-    free(x + 62, y);
-  },
-};
+/** 迷子センター: ボートの中が待合室。五十二歳のネクタイが、ふうせんのひもになっている */
+function maigo() {
+  at('story:maigo-gojuunisai');
+  const [x, y] = [1320, UP];
+  put(line(`M${x - 66} ${y}l10-18M${x + 46} ${y}l-8-18`, '#5d6470', 5) + path(`M${x - 88} ${y - 52}H${x + 74}Q${x + 64} ${y - 14} ${x + 36} ${y - 14}H${x - 56}Q${x - 80} ${y - 14} ${x - 88} ${y - 52}Z`, '#f08a2c') + rect(x - 60, y - 40, 104, 20, '#fffaf0', 4) + words(x - 8, y - 24, 'まいご', 17, INK));
+  // Three wait, two of them small, one with his knees beside his ears.
+  put(circ(x - 60, y - 62, 9, SKIN) + path(`M${x - 69} ${y - 63}q9-13 18 0Z`, INK) + circ(x - 34, y - 62, 9, SKIN) + path(`M${x - 43} ${y - 62}q9-15 18 0Z`, '#8a3f1f'));
+  put(rect(x + 4, y - 72, 32, 20, '#26365e', 7) + circ(x + 20, y - 84, 13, SKIN) + path(`M${x + 7} ${y - 86}q13-17 26 0Z`, '#3a3a40') + circ(x + 2, y - 72, 7, '#26365e') + circ(x + 38, y - 72, 7, '#26365e'));
+  put(line(`M${x + 38} ${y - 74}q10-14 5-26t6-22`, '#26365e', 6) + line(`M${x + 38} ${y - 74}q10-14 5-26t6-22`, '#f2c230', 2, ' stroke-dasharray="3 5"') + `<ellipse cx="${x + 50}" cy="${y - 136}" rx="18" ry="21" fill="#ee4530"/>` + circ(x + 44, y - 143, 4, '#ffb3a4'));
+  put(line(`M${x - 84} ${y - 50}V${y - 120}`, '#8b94a0', 4) + path(`M${x - 84} ${y - 122}l-9-9v18ZM${x - 84} ${y - 122}l9-9v18Z`, '#c9ced6'));
+  lights.push(rect(x - 60, y - 40, 104, 20, '#ffe98a', 4) + words(x - 8, y - 24, 'まいご', 17, INK));
+}
+
+/** じゃんけんの舞台: 大きなストップウォッチの前で、チョキとグー */
+function janken() {
+  at('game:atodashi');
+  const [x, y] = [1320, LOW];
+  put(rect(x - 86, y - 10, 172, 10, '#8a5a3c', 2) + rect(x - 80, y - 104, 160, 94, '#f2447c') + path(`M${x - 84} ${y - 110}h168v14q-12 12-24 0-12 12-24 0-12 12-24 0-12 12-24 0-12 12-24 0-12 12-24 0-12 12-24 0Z`, '#d8322b'));
+  put(circ(x, y - 54, 36, INK) + circ(x, y - 54, 31, '#fffaf0') + path(`M${x} ${y - 54}V${y - 85}A31 31 0 0 1 ${x + 29.5} ${y - 63.6}Z`, '#ffd91f') + line(`M${x} ${y - 54}V${y - 80}M${x} ${y - 54}l24-7`, INK, 5));
+  // The one on the left is a little late.
+  for (const [s, coat, hair] of [[-1, '#2f6fde', '#8a3f1f'], [1, '#3f8a4f', INK]] as const) {
+    const X = x + s * 60;
+    put(rect(X - 11, y - 44, 22, 34, coat, 7) + circ(X, y - 54, 10, SKIN) + path(`M${X - 10} ${y - 55}q10-15 20 0Z`, hair) + line(`M${X - s * 6} ${y - 36}l${-s * 17}-5`, coat, 7) + circ(X - s * 26, y - 42, 6, SKIN));
+  }
+  put(line(`M${x - 31} ${y - 45}l8-9M${x - 32} ${y - 42}l12-3`, SKIN, 4));
+  lights.push(circ(x, y - 54, 31, '#ffe9a5') + path(`M${x} ${y - 54}V${y - 85}A31 31 0 0 1 ${x + 29.5} ${y - 63.6}Z`, '#ffd91f') + line(`M${x} ${y - 54}V${y - 80}M${x} ${y - 54}l24-7`, INK, 5));
+}
 
 export function drawFune() {
   land(rect(-720, 0, 2880, 560, SEA) + liner('wide', 0, 548));
@@ -252,6 +263,7 @@ export function drawFune() {
   kitte();
   kojin();
   yowabi();
+  maigo();
+  janken();
   at();
-  for (const [x, y, what] of FREE) EMPTY[what](x, y);
 }

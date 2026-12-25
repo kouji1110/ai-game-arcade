@@ -412,7 +412,7 @@
   function flag(p, pic) {
     const { w, h } = p, g = h * 0.78; sky(p, g, 2, 23); hills(p, g, 17, 0.26); ground(p, g, 4);
     const pole = w * 0.3, top = h * 0.08; p.fill(box(pole - 5, top, 10, h * 0.8), p.grad(pole - 5, 0, pole + 5, 0, 0.1, 0.9), 0); p.line(box(pole - 5, top, 10, h * 0.8), 1.4); p.fill(disc(pole, top - 5, 9), 0.8);
-    const L = pole + 6, W = w * 0.44, H = h * 0.36, y = top + 8, wave = (v) => [[L, v, 1], [L + W * 0.27, v - 11], [L + W * 0.6, v + 9], [L + W, v - 5, 1]];
+    const L = pole + 6, k = pic.small ? 0.36 : 1, W = w * 0.44 * k, H = h * 0.36 * k, y = top + 8, wave = (v) => [[L, v, 1], [L + W * 0.27, v - 11], [L + W * 0.6, v + 9], [L + W, v - 5, 1]];
     const cloth = through([...wave(y), ...wave(y + H).reverse()]);
     p.fill(cloth, p.grad(L, 0, L + W, 0, 0.32, 0.04, 0.34, 0.06), 80); p.line(cloth, 2.4);
     const cx = L + W * 0.5, cy = y + H * 0.5; p.fill(disc(cx, cy, H * 0.33), 0); p.line(disc(cx, cy, H * 0.33), 2.2);
@@ -456,7 +456,7 @@
       const hand = (t, l, k) => p.line(open([x - Math.sin(t) * R * 0.12, y + Math.cos(t) * R * 0.12], [x + Math.sin(t) * R * l, y - Math.cos(t) * R * l]), k); hand((min / 60) * Math.PI * 2, 0.64, 4.5); hand(((10 + min / 60) / 12) * Math.PI * 2, 0.42, 8); p.fill(disc(x, y, R * 0.07), 1);
     };
     face(w * 0.27, h * 0.27, w * 0.215, 8); face(w * 0.73, h * 0.27, w * 0.215, 8 + pic.m);
-    for (let i = 0; i < 8; i++) p.line(open([w * 0.5, h * (0.06 + i * 0.118)], [w * 0.5, h * (0.12 + i * 0.118)]), 4.5);
+    if (pic.m) for (let i = 0; i < 8; i++) p.line(open([w * 0.5, h * (0.06 + i * 0.118)], [w * 0.5, h * (0.12 + i * 0.118)]), 4.5);
     folk(p, w * 0.39, h * 0.95, h * 0.27, true); folk(p, w * 0.62, h * 0.95, h * 0.27, false);
   }
   /** 黒板と、たくさんの空いた机。生徒は1人か、いない */
@@ -474,10 +474,12 @@
     if (!pic.pupils) { const x = w * 0.5, y = h * 0.745; const c = through([[x - 13, y, 1], [x - 11, y - 25, 1], [x + 11, y - 25, 1], [x + 13, y, 1]]); p.line(curve([x, y - 24], [x - 3, y - 46], [x, y - 56]), 2); for (let i = 0; i < 6; i++) { const t = i * 1.047, q = disc(x + Math.cos(t) * 10, y - 60 + Math.sin(t) * 10, 7); p.fill(q, 0.1); p.line(q, 1.8); } p.fill(disc(x, y - 60, 6), 0.9); p.fill(disc(x + 9, y - 36, 8, 4, -0.5), 0.8); p.fill(c, 0.6, 0); p.line(c, 1.8); }
   }
   /** 雪にうまった、さかいのさく。足あとが、線をこえて家まで */
-  function snow(p) {
+  function snow(p, pic) {
     const { w, h } = p, g = h * 0.46; p.fill(all(p), p.grad(0, 0, 0, g, 0.62, 0.48), 0); hills(p, g, 31, 0.12);
     const land = through([[-w * 0.1, g, 1], [w * 0.3, g + h * 0.02], [w * 0.7, g - h * 0.02], [w * 1.1, g + h * 0.02, 1], [w * 1.1, h * 1.1, 1], [-w * 0.1, h * 1.1, 1]]); p.fill(land, p.grad(0, g, 0, h, 0.02, 0.12), 0); p.line(land, 1.5);
     for (const [x, y, s] of [[0.2, 0.66, 0.2], [0.73, 0.6, 0.15], [0.88, 0.66, 0.19]]) { const X = w * x, Y = h * y, S = w * s; house(p, X, Y, S, true); const c = through([[X - S * 0.68, Y - S * 0.5, 1], [X - S * 0.36, Y - S * 1.06], [X, Y - S * 1.14], [X + S * 0.36, Y - S * 1.06], [X + S * 0.68, Y - S * 0.5, 1], [X, Y - S * 0.62]]); p.fill(c, 0); p.line(c, 1.8); const d = through([[X - S * 0.75, Y + 6, 1], [X - S * 0.3, Y - S * 0.16], [X + S * 0.3, Y - S * 0.12], [X + S * 0.75, Y + 6, 1]]); p.fill(d, 0.01); p.line(d, 1.4); }
+    // 雪どけには、さかいの杭が、どこにもない。さがす人だけ
+    if (pic.thaw) { ground(p, h * 0.7, 21); folk(p, w * 0.42, h * 0.92, h * 0.3, true); folk(p, w * 0.6, h * 0.9, h * 0.28, false); return; }
     for (let i = 0; i < 6; i++) { const t = i / 5, x = w * (0.52 + t * 0.06 - 0.03), y = h * (0.52 + t * 0.42), s = 7 + t * 17; p.fill(box(x - s * 0.28, y - s, s * 0.56, s), 0.85, 90); p.fill(disc(x, y - s, s * 0.5, s * 0.26), 0); p.line(disc(x, y - s, s * 0.5, s * 0.26), 1.2); }
     for (let i = 0; i < 9; i++) p.fill(disc(w * (0.8 - i * 0.063), h * (0.86 - 0.018 * i + (i % 2) * 0.022), 6.500, 3.600, 0.2), 0.8, 0);
     folk(p, w * 0.86, h * 0.95, h * 0.27, false);

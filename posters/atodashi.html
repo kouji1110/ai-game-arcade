@@ -1,0 +1,38 @@
+<!-- あとだしは、0.2秒まで: ストップウォッチの針が、チョキ。指と指のあいだが、ばれない0.2秒 -->
+<style>body{background:#f2447c}svg{position:absolute;inset:0}</style>
+<svg id="s" width="600" height="800" viewBox="0 0 600 800"></svg>
+<script type="module">
+await document.fonts.load('400 100px "RocknRoll One"','あとだしは、0.2秒まで');
+const s=document.getElementById('s');
+const INK='#17131a',PAPER='#fff8ec',SUN='#ffd91f',PINK='#f2447c';
+const cx=292,cy=436,R=258,A0=0,A1=72;
+const P=(a,r)=>[cx+Math.sin(a*Math.PI/180)*r,cy-Math.cos(a*Math.PI/180)*r];
+let o='';
+// 竜頭
+o+=`<g transform="rotate(41 ${cx} ${cy})"><rect x="${cx-34}" y="${cy-R-58}" width="68" height="60" rx="12" fill="${INK}"/></g>`;
+o+=`<circle cx="${cx}" cy="${cy}" r="${R+16}" fill="${INK}"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="${PAPER}"/>`;
+const [ax,ay]=P(A0,R),[bx,by]=P(A1,R);
+o+=`<path d="M${cx} ${cy}L${ax} ${ay}A${R} ${R} 0 0 1 ${bx} ${by}Z" fill="${SUN}"/>`;
+for(let i=0;i<50;i++){const a=i*7.2,b=i%5==0;const p=P(a,R-9),q=P(a,R-(b?44:27));o+=`<path d="M${p}L${q}" stroke="${INK}" stroke-width="${b?9:4}"/>`}
+// 手: 2本の指が、0 と 0.2 をさす
+const f=(a,l)=>{const [x,y]=P(a,l),[u,v]=P(a,34);return [u,v,x,y]};
+const L1=f(A0,208),L2=f(A1,196);
+const seg=(l,w,c)=>`<path d="M${l[0]} ${l[1]}L${l[2]} ${l[3]}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const rot=`rotate(24 ${cx} ${cy})`;
+const palm=(g,c)=>`<g transform="${rot}"><rect x="${cx-88-g}" y="${cy-34-g}" width="${168+2*g}" height="${196+2*g}" rx="${52+g}" fill="${c}"/></g>`;
+const curl=[[-58,6,-58,-2],[-10,20,-10,14]];
+o+=`<g transform="${rot}"><path d="M${cx-84} ${cy+128}L${cx+76} ${cy+128}L${cx+70} ${cy+560}H${cx-124}Z" fill="${INK}"/></g>`;
+o+=seg(L1,82,INK)+seg(L2,82,INK)+palm(13,INK)+seg(L1,56,PAPER)+seg(L2,56,PAPER)+palm(0,PAPER);
+// たたんだ指2本と親指
+const g=(d,w)=>`<g transform="${rot}"><path d="${d}" stroke="${INK}" stroke-width="${w+22}" stroke-linecap="round" fill="none"/><path d="${d}" stroke="${PAPER}" stroke-width="${w}" stroke-linecap="round" fill="none"/></g>`;
+o+=g(`M${cx-62} ${cy+30}V${cy+72}`,48)+g(`M${cx-8} ${cy+38}V${cy+80}`,48)+g(`M${cx+66} ${cy+92}L${cx-16} ${cy+104}`,46);
+o+=`<g transform="${rot}"><rect x="${cx-104}" y="${cy+158}" width="200" height="54" rx="14" fill="${SUN}" stroke="${INK}" stroke-width="13"/></g>`;
+for(const [a,l] of [[A0,214],[A1,202]]){const [x,y]=P(a,l);o+=`<rect x="${x-15}" y="${y-12}" width="30" height="32" rx="12" fill="${PINK}" opacity=".45" transform="rotate(${a} ${x} ${y})"/>`}
+// 題
+const F='font-family="RocknRoll One"';
+const T=(t,x,y,z,c,e,w,an='start',r=0)=>`<text ${F} x="${x}" y="${y}" font-size="${z}" text-anchor="${an}" transform="rotate(${r} ${x} ${y})" fill="${c}" stroke="${e}" stroke-width="${w}" stroke-linejoin="round" paint-order="stroke">${t}</text>`;
+o+=T('あとだしは、',20,126,108,INK,INK,5);
+o+=T('0.2',P(37,176)[0]+4,P(37,176)[1]+36,96,INK,SUN,14,'middle');
+o+=T('秒まで',590,780,106,INK,INK,5,'end');
+s.innerHTML=o;
+</script>

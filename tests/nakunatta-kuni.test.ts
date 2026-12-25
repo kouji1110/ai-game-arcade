@@ -44,7 +44,11 @@ describe('なくなった国の切手帳', () => {
   });
 
   it('ends countries in many ways, always with a postmark', () => {
-    expect(new Set(lands.map((k) => k.end)).size).toBe(9);
+    expect(new Set(lands.map((k) => k.end)).size).toBe(13);
+    // 国がなくなっても、だれも引っこさない終わり方。原因は、かならず前に起きている
+    const cause: Record<string, RegExp> = { chijimu: /^国の旗$/, yukidoke: /^大雪$/, onaji: /^国の時間$/ };
+    for (const k of lands) if (cause[k.end]) expect(at(k, cause[k.end]), `${k.number} ${k.end}`).toBeGreaterThanOrEqual(0);
+    expect(lands.filter((k) => k.end in cause || k.end === 'wasure').length / lands.length).toBeGreaterThan(0.35);
     for (const k of lands) expect(k.stamps[11].mark).toBeTruthy();
   });
 });
