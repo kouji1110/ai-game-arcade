@@ -267,7 +267,7 @@ function list() {
 function help() {
   const rows = [
     [face('soba'), '町の人は、1人に1つ、かならず同じ<b>くせ</b>で、話を変えます。顔を押すと、その人に伝わります。'],
-    [face('kutsu'), '上の「町では」と、同じ文にします。だれにどの順で話すか。顔の下はいま話すとどうなるか。同じ人はつづけて話しません。'],
+    [face('kutsu'), '上の「町のうわさ」と同じ文にします。だれにどの順で話すか。顔の下はいま話すとどうなるか。同じ人はつづけて話しません。'],
     [`<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(6 4) scale(.88)">${tooth('gold')}</g></svg>`, 'いちばん短い人数で同じにすると、<b>金歯</b>になります。'],
   ];
   $('card').innerHTML = `<h2 id="cardTitle">遊び方</h2><ol>${rows.map(([p, t]) => `<li><span>${p}</span><p>${t}</p></li>`).join('')}</ol><button class="btn" id="closeCard">とじる</button>`;

@@ -26,6 +26,14 @@ const seedOf = (test: (w: any) => boolean) => {
 const check = (run: any, ...lines: string[]) => L.checkMemo(run, lines) as { label: string; ok: boolean; old: boolean }[];
 
 describe('引き継ぎメモ: what the memo handed on', () => {
+  it('takes a job said in one word when only one of the four can be meant', () => {
+    const run = day(seedOf((w) => w.jobs.includes('食堂の皿洗い係')));
+    run.facts.job = '食堂の皿洗い係';
+    const said = (line: string) => check(run, line).find((q) => q.label.includes('係') || q.label.includes('部署'))?.ok;
+    expect(said('主人公は皿洗い')).toBe(true);
+    expect(said('主人公は食堂')).toBe(false);
+    expect(said('主人公は調理')).toBe(false);
+  });
   it('understands a colour however it is written', () => {
     const ways = [[], ['赤', 'あか', 'レッド'], ['青', '見出しはブルー'], ['緑に', 'みどり'], ['茶', '茶色'], ['紫', 'むらさき', 'パープル']];
     ways.forEach((list, c) => {

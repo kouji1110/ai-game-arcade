@@ -15,6 +15,32 @@ let c,
   p,
   n = 0,
   frozen = false;
+/** On a phone a real touch (until 2026-12-25 it was a mouse there too, and games that tell the two apart behaved wrongly). */
+let cdp;
+let at = null;
+let held = false;
+const finger = {
+  touch: () => p.viewportSize().width <= 900,
+  send: (type) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: at.x, y: at.y }] }),
+  async move(x, y, o) {
+    if (!finger.touch()) return p.mouse.move(x, y, o);
+    const [from, n] = [at ?? { x, y }, held ? (o?.steps ?? 1) : 1];
+    for (let i = 1; i <= n; i++) {
+      at = { x: from.x + ((x - from.x) * i) / n, y: from.y + ((y - from.y) * i) / n };
+      if (held) await finger.send('touchMove');
+    }
+  },
+  async down() {
+    if (!finger.touch()) return p.mouse.down();
+    held = true;
+    await finger.send('touchStart');
+  },
+  async up() {
+    if (!finger.touch()) return p.mouse.up();
+    if (held) await finger.send('touchEnd');
+    held = false;
+  },
+};
 const shot = async () => {
   const f = `${dir}/${port}-${String(++n).padStart(3, '0')}.png`;
   await p.screenshot({ path: f });
@@ -38,6 +64,8 @@ http
         await c?.close();
         c = await b.newContext({ viewport: { width: +(g('w') ?? 390), height: +(g('h') ?? 844) }, hasTouch: !(g('w') > 900), isMobile: !(g('w') > 900), permissions: ['clipboard-read', 'clipboard-write'] });
         p = await c.newPage();
+        cdp = await c.newCDPSession(p);
+        held = false;
         frozen = g('freeze') == '1';
         if (frozen) await p.clock.install();
         await p.goto(g('url'));
@@ -51,29 +79,29 @@ http
         frozen ? await p.clock.runFor(w) : await p.waitForTimeout(w);
         out = (await shot()) + ' ' + p.url();
       } else if (a == '/drag') {
-        await p.mouse.move(+g('x0'), +g('y0'));
-        await p.mouse.down();
+        await finger.move(+g('x0'), +g('y0'));
+        await finger.down();
         const hold = +(g('hold') || 200);
         const mv = async () => {
           // dur: a finger that takes so many milliseconds for the way (without it the finger is there at once).
           const n = Math.round(+(g('dur') || 0) / 25);
           for (let i = 1; i <= n; i++) {
-            await p.mouse.move(+g('x0') + ((+g('x1') - +g('x0')) * i) / n, +g('y0') + ((+g('y1') - +g('y0')) * i) / n);
+            await finger.move(+g('x0') + ((+g('x1') - +g('x0')) * i) / n, +g('y0') + ((+g('y1') - +g('y0')) * i) / n);
             frozen ? await p.clock.runFor(25) : await p.waitForTimeout(25);
           }
-          if (!n) await p.mouse.move(+g('x1'), +g('y1'), { steps: 4 });
+          if (!n) await finger.move(+g('x1'), +g('y1'), { steps: 4 });
           frozen ? await p.clock.runFor(hold) : await p.waitForTimeout(hold);
         };
         await mv();
         const f = await shot();
-        if (g('keep') != '1') await p.mouse.up();
+        if (g('keep') != '1') await finger.up();
         const w = +(g('ms') || 300);
         if (g('keep') != '1') {
           frozen ? await p.clock.runFor(w) : await p.waitForTimeout(w);
         }
         out = f + ' then ' + (await shot());
       } else if (a == '/move') {
-        await p.mouse.move(+g('x'), +g('y'), { steps: 3 });
+        await finger.move(+g('x'), +g('y'), { steps: 3 });
         const w = +(g('ms') || 300);
         frozen ? await p.clock.runFor(w) : await p.waitForTimeout(w);
         out = await shot();
@@ -81,20 +109,20 @@ http
         // One finger (or the mouse) through many points: s=x,y,ms;x,y,ms;… (ms = how long the way to that point takes; the first is where it goes down)
         const pts = (g('s') ?? '').split(';').filter(Boolean).map((t) => t.split(',').map(Number));
         let [x, y] = pts[0];
-        await p.mouse.move(x, y);
-        await p.mouse.down();
+        await finger.move(x, y);
+        await finger.down();
         for (const [nx, ny, ms = 100] of pts.slice(1)) {
           const n = Math.max(1, Math.round(ms / 25));
           for (let i = 1; i <= n; i++) {
-            await p.mouse.move(x + ((nx - x) * i) / n, y + ((ny - y) * i) / n);
+            await finger.move(x + ((nx - x) * i) / n, y + ((ny - y) * i) / n);
             frozen ? await p.clock.runFor(ms / n) : await p.waitForTimeout(ms / n);
           }
           [x, y] = [nx, ny];
         }
         out = await shot();
-        if (g('keep') != '1') await p.mouse.up();
+        if (g('keep') != '1') await finger.up();
       } else if (a == '/up') {
-        await p.mouse.up();
+        await finger.up();
         const w = +(g('ms') || 300);
         frozen ? await p.clock.runFor(w) : await p.waitForTimeout(w);
         out = await shot();

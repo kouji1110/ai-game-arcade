@@ -47,7 +47,7 @@ function layGoal() {
 export function goal(state, now) {
   target = words(state);
   off = now ? changed(state, now) : null;
-  $('goalHead').textContent = now ? '町では' : 'はじめ';
+  $('goalHead').textContent = now ? '町のうわさ' : 'はじめ';
   $('goalSay').textContent = `${sentence(state)}${off?.length ? `。まだちがうのは、${off.map((f) => target[f] + JOIN[f]).join('と')}` : ''}`;
   layGoal();
 }

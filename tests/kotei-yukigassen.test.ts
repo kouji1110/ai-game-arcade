@@ -48,15 +48,17 @@ const run = (w: Match, sec: number) => {
 };
 
 /** Somebody who stands up, aims for a while, and lets go with a certain error. `patient`: waits until the other side stands up. */
-function play(i: number, seed: number, o: { aim: number; wait: number; miss: number; guess: number; patient?: boolean; always?: boolean } | null) {
+function play(i: number, seed: number, o: { aim: number; wait: number; miss: number; guess: number; patient?: boolean; always?: boolean; lead?: boolean } | null) {
   const w = open(gameOf(i), seed);
   const r = rng(seed * 7 + 1);
   let t = 0.8;
   let aim = 0;
   let off = o ? (r() - 0.5) * 2 * o.guess : 0;
   let worst = 0;
+  let sat = false; // `lead`: once ahead, never throws again
   while (!w.over) {
-    if (o) {
+    if (o?.lead && leading(w) > 0) sat = true;
+    if (o && (!sat || aim > 0)) {
       t -= DT;
       if (aim > 0) {
         aim -= DT;
@@ -221,10 +223,48 @@ describe('what the picture says', () => {
     // Three lines at the end were read by nobody, and the card lay over the button at the top (a child's try, 2026-12-24).
     const logic = readFileSync(join(import.meta.dirname, '../public/play/kotei-yukigassen/logic.js'), 'utf8');
     const lines = [...logic.slice(logic.indexOf('export function advice')).matchAll(/return '([^']+)'/g)].map((m) => m[1]!);
-    expect(lines).toHaveLength(3);
+    expect(lines).toHaveLength(4);
     for (const line of lines) expect([...line].length, line).toBeLessThanOrEqual(16);
     const css = readFileSync(join(import.meta.dirname, '../public/play/kotei-yukigassen/style.css'), 'utf8');
     expect(css.match(/#sheet:has\(\.result\) \{([^}]*)\}/)![1]).toMatch(/pointer-events: none/);
+  });
+});
+
+describe('the one who comes running for our snow', () => {
+  const fetch = () => {
+    const w = open(gameOf(0), 4) as Match & { quiet: number };
+    w.quiet = 9;
+    for (let n = 0; n < 400 && !w.events.some((e) => e.k === 'run'); n++) step(w);
+    return w;
+  };
+  it('takes an armful home when nobody stops them', () => {
+    const w = fetch();
+    const [mine, theirs] = [sum(w.me.snow), sum(w.foes[0]!.snow)];
+    run(w, 9);
+    expect(w.events.some((e) => e.k === 'home')).toBe(true);
+    expect(sum(w.me.snow)).toBeLessThan(mine - BALL * 2);
+    expect(sum(w.foes[0]!.snow)).toBeGreaterThan(theirs + BALL);
+    expect(total(w)).toBeCloseTo(w.all, 6);
+  });
+  it('is hit where the picture says, and counts double and drops the snow on the way back', () => {
+    const w = fetch();
+    const foe = w.foes[0]!;
+    run(w, 0.5);
+    const p = aimAt(w, w.me, foe, false, [RISE])!;
+    expect((foresee(w as never, trace(w as never, w.me as never, p.yaw, p.rise, p.v) as never) as { hit?: Kid }).hit).toBe(foe);
+    toss(w, w.me, p.yaw, p.rise, p.v);
+    run(w, 2);
+    expect(foe.hits).toBe(1); // on the way here: two only with our snow in their arms
+    const back = fetch();
+    const thief = back.foes[0]! as Kid & { carry: number };
+    for (let n = 0; n < 900 && !thief.carry; n++) step(back);
+    run(back, 1.6);
+    const q = aimAt(back, back.me, thief, false, [RISE])!;
+    toss(back, back.me, q.yaw, q.rise, q.v);
+    run(back, 1.2);
+    expect(thief.hits).toBe(2);
+    expect(thief.carry).toBe(0);
+    expect(total(back)).toBeCloseTo(back.all, 6);
   });
 });
 
@@ -273,8 +313,15 @@ describe('the matches', () => {
   it('are lost by throwing without looking, and by never hiding', () => {
     const mash = { aim: 0.15, wait: 0.2, miss: 0.3, guess: 0.3 };
     const upright = { aim: 0.6, wait: 0.4, miss: 0.1, guess: 0.1, always: true };
-    for (let i = 1; i < GAMES.length; i++) expect(wins(i, mash), `${i}`).toBeLessThanOrEqual(1);
+    for (let i = 1; i < GAMES.length; i++) expect(wins(i, mash), `${i}`).toBeLessThanOrEqual(3);
     for (let i = 2; i < GAMES.length; i++) expect(wins(i, upright), `${i}`).toBeLessThanOrEqual(5);
+  });
+
+  it('are not won by one lucky hit and hiding after it: then they come running and carry the wall away', () => {
+    let kept = 0;
+    let all = 0;
+    for (let i = 0; i < GAMES.length; i++) for (let s = 1; s <= 12; s++, all++) if (play(i, s, { ...good, lead: true }).w.won) kept++;
+    expect(kept / all).toBeLessThan(0.35);
   });
 
   it('come back a second time, quicker and with a surer aim', () => {

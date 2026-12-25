@@ -75,7 +75,8 @@ p, h1, h2, h3, ol { margin: 0; padding: 0; list-style: none; }
 .koma.left { background: var(--tooth); color: var(--ink); }
 .koma.ok { background: #57203a; }
 .koma.ok::after { content: ''; position: absolute; left: 9px; top: 50%; width: 11px; height: 6px; margin-top: -5px; border: solid var(--hi); border-width: 0 0 3.5px 3.5px; transform: rotate(-45deg); }
-.koma.ok:is([data-f='day'], [data-f='n'])::after { display: none; }
+.koma.ok:is([data-f='day'], [data-f='n']) { padding-left: 13px; }
+.koma.ok:is([data-f='day'], [data-f='n'])::after { left: 5px; width: 7px; height: 4px; border-width: 0 0 3px 3px; }
 /* 聞く間は、手もとの一言が主役。はじめの一言は、2段で小さく */
 #app[data-mode='hear'] #goal { flex: none; height: clamp(84px, 15vh, 130px); min-height: 0; grid-template: 1fr 1fr / repeat(24, 1fr); }
 #app[data-mode='hear'] #goalHead { display: none; }
@@ -103,9 +104,8 @@ p, h1, h2, h3, ol { margin: 0; padding: 0; list-style: none; }
 .fuda[data-f='what'] { grid-area: 3 / 1 / 4 / 10; }
 .fuda[data-f='n'] { grid-area: 3 / 10 / 4 / 13; }
 .fuda[data-f='verb'] { grid-area: 4 / 1 / 5 / 13; }
-/* ふだ。まん中の細い線で、上と下に分かれている */
+/* ふだ。両はしの切れこみで、上と下に分かれている（線を通すと、字が消してあるように見えた） */
 .plate { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: var(--tooth); overflow: hidden; }
-.plate::before { content: ''; position: absolute; inset: calc(50% - 1px) 0 auto; height: 2px; background: var(--soft); }
 .plate::after { content: ''; position: absolute; inset: calc(50% - 6px) -3px auto; height: 12px; border: solid var(--face); border-width: 0 8px; border-radius: 4px; }
 .plate.hi { background-color: var(--hi); }
 .t { position: relative; display: flex; flex-direction: column; align-items: center; font-family: var(--fuda); font-weight: 900; line-height: 1.02; white-space: nowrap; word-break: normal; --ph: 0; }

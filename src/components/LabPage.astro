@@ -109,6 +109,12 @@ const next = EXPERIMENTS[(at + 1) % EXPERIMENTS.length]!;
         if (shown) return;
         press(i);
         keep(guessed(load(), slug, i));
+        // What there is to try lies under the question, out of sight in most windows: the guess leads there.
+        const front = root.querySelector<HTMLElement>('.lab-front')!;
+        let own = root.querySelector<HTMLElement>('.lab-mine');
+        if (!own) front.after((own = Object.assign(document.createElement('p'), { className: 'lab-mine' })));
+        own.textContent = `あなたの予想「${all[i]!.textContent}」`;
+        if (own.getBoundingClientRect().top > innerHeight * 0.4) own.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       }),
     );
     // A guess made on the list comes along.

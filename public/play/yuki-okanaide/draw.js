@@ -111,7 +111,7 @@ export function homesOf(p, geo) {
       const s = geo.c * 0.3;
       const flat = Math.abs(v.y) > 0.5; // 上か下
       const reach = geo.rw / 2 + (flat ? s * (v.y < 0 ? 0.2 : 1.12) : s * 0.66);
-      list.push({ e: i, own: bit === 4, v, s, x: m.x + v.x * reach, y: m.y + v.y * reach + (flat ? 0 : s * 0.3), door: { x: m.x + v.x * geo.rw * 0.62, y: m.y + v.y * geo.rw * 0.62 }, wall: WALLS[(i * 5 + (bit === 4 ? 3 : 0)) % WALLS.length], seed: i, foot: { x: m.x + v.x * (geo.rw * 0.62 + geo.c * 0.05) - (v.y > 0.5 ? s * 0.72 : 0), y: m.y + v.y * (geo.rw * 0.62 + geo.c * 0.05) } });
+      list.push({ id: `${i}:${bit}`, e: i, own: bit === 4, v, s, x: m.x + v.x * reach, y: m.y + v.y * reach + (flat ? 0 : s * 0.3), door: { x: m.x + v.x * geo.rw * 0.62, y: m.y + v.y * geo.rw * 0.62 }, wall: WALLS[(i * 5 + (bit === 4 ? 3 : 0)) % WALLS.length], seed: i, foot: { x: m.x + v.x * (geo.rw * 0.62 + geo.c * 0.05) - (v.y > 0.5 ? s * 0.72 : 0), y: m.y + v.y * (geo.rw * 0.62 + geo.c * 0.05) } });
     }
   });
   return list.sort((a, b) => a.y - b.y);
@@ -438,6 +438,18 @@ export function light(g, geo, k, view, at, t, still) {
   g.imageSmoothingEnabled = true;
   g.drawImage(dark, 0, 0, geo.W, geo.H);
   g.restore();
+  // 玄関の前: 道のふちに、ひとすじの明かり。夜でも、家がどの道を向いているかが分かる。1度怒られた家は赤
+  for (const h of view.homes) {
+    if (h.own) continue;
+    const r = geo.rw * 0.5 + 1;
+    const [x, y] = [h.door.x - h.v.x * (geo.rw * 0.62 - r), h.door.y - h.v.y * (geo.rw * 0.62 - r)];
+    const l = geo.c * 0.17;
+    g.lineCap = 'round';
+    for (const [color, wide] of [['#23283d', 7], [view.cried.has(h.id) ? '#ff4b33' : '#ffc02e', 4]]) {
+      g.strokeStyle = color;
+      flake(g, { x: x - h.v.y * l, y: y - h.v.x * l }, { x: x + h.v.y * l, y: y + h.v.x * l }, wide);
+    }
+  }
   if (night < 0.05) return;
   for (const h of view.homes) {
     if (!view.lit(h)) continue;

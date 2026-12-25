@@ -453,4 +453,6 @@ export function broke(c, v, q, alpha) {
     c.stroke();
   }
   c.restore();
+  // 赤い丸だけでは、何の印か分からなかった
+  word(c, Math.max(38, Math.min(innerWidth - 38, b[0])), b[1] + q.r * 0.55 + 20, 'あと少し！', 15, 0, '#ffffff', alpha);
 }

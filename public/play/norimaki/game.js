@@ -594,13 +594,13 @@ function frame(ms) {
   } else if (!big && !g.stage.free) {
     const r = G.samp / 2;
     const y = G.head + r;
-    const x = g.last ? G.W * 0.29 : G.W / 2;
+    const x = g.last ? Math.max(G.W * 0.29, 40 + r * 0.95) : G.W / 2;
     const k = samples(x, y, r, modelCuts, 'sample');
-    text('お手本', x - r * 0.9, y - r * 0.7, 14, NIGHT, 'right');
+    text('お手本', Math.max(54, x - r * 0.9), y - r * 0.76, 14, NIGHT, 'right');
     if (k >= 0) dots(x, y + r + 2, k);
     if (g.last) {
       const n = samples(G.W * 0.75, y, r, () => g.last.cuts, 'lastPrint');
-      text('さっき', G.W * 0.75 - r * 0.9, y - r * 0.7, 14, NIGHT, 'right');
+      text('さっき', G.W * 0.75 - r * 0.8, y - r * 0.76, 14, NIGHT, 'right');
       if (n >= 0) dots(G.W * 0.75, y + r + 2, n);
     }
   }
