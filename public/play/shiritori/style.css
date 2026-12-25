@@ -132,7 +132,8 @@ button.paper.gone { visibility: hidden; }
   #signs { grid-area: 2 / 2 / 5 / 3; align-self: center; gap: 9px; }
   #typing { grid-area: 2 / 2 / 5 / 3; align-self: center; }
   .said, .stuck { font-size: clamp(20px, min(var(--fit, 7.6vw), 3vw), 42px); }
-  #end { left: 50%; top: 0; justify-content: center; }
+  /* #play > * の幅100%より強く書く。弱いと、半分から始まった結果が右へはみ出す */
+  #play > #end { left: 50%; top: 0; width: auto; margin: 0; justify-content: center; }
 }
 @media (min-aspect-ratio: 5/4) and (min-height: 620px) {
   .sign { min-height: 76px; font-size: 22px; }
