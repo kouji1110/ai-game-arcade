@@ -290,7 +290,16 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
-    // Under the water, below the islets: the next works go here (machi-kaitei.ts, full since 2026-12-25).
+    // A whale cut open (machi-kujira.ts). Six of its ten places are free: the next works go here.
+    id: 'kujira', name: 'くじらのおなか', wide: true, sea: true, places: [
+      { ref: 'page:zukan/umi/', spot: 'くじらを見に来た潜水艦', x: 122, y: 456, label: '深海の図鑑', kind: '見る' },
+      { ref: 'page:radio/hako/', spot: '手紙のあふれた箱', x: R, y: UP, label: '3年ぶんのおたより', kind: '見る' },
+      { ref: 'page:zukan/musubi/', spot: 'ロープを巻いた家', x: R, y: 456, label: '結び目の図鑑', kind: '見る' },
+      { ref: 'page:zukan/mikuro/', spot: '顕微鏡の家', x: TILE.w + M, y: UP, label: 'ミクロの図鑑', kind: '見る' },
+    ],
+  },
+  {
+    // Under the water, below the whale (machi-kaitei.ts, full since 2026-12-25).
     id: 'kaitei', name: '海の底', wide: true, sea: true, places: [
       { ref: 'page:lab/soba/', spot: '海草のそば屋', x: M, y: UP, label: 'そばの端を結ぶと', kind: '見る' },
       { ref: 'page:tools/kagi/', spot: 'たこが留守番の家', x: R, y: LOW, label: '鍵しめたっけ？', kind: '使う' },

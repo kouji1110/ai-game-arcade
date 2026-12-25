@@ -77,6 +77,11 @@ button {
   outline: none;
   -webkit-tap-highlight-color: transparent;
 }
+/* Whoever plays with the keyboard sees that the arrows are for the picture now. */
+#room:focus-visible {
+  outline: 4px solid var(--red);
+  outline-offset: -4px;
+}
 #room:active {
   cursor: grabbing;
 }

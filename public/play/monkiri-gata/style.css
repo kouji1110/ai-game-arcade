@@ -66,6 +66,11 @@ button {
   outline: none;
   touch-action: none;
 }
+/* Whoever plays with the keyboard sees that the arrows are for the picture now. */
+#view:focus-visible {
+  outline: 4px solid var(--yellow);
+  outline-offset: -4px;
+}
 #bar {
   position: absolute;
   inset: 0 0 auto;

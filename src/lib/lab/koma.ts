@@ -91,9 +91,14 @@ const KOMA: Record<string, readonly string[]> = {
     `${floor(112)}${busOf(2, 108, 0.72)}${busOf(58, 108, 0.72)}${busOf(182, 108, 0.72)}${word(122, 40, 24, 'ばらばら')}<path d="M29 140H209" stroke="${INK}" stroke-width="4"/><path d="M29 130v20M85 130v20M209 130v20" stroke="${INK}" stroke-width="4"/>`,
     `${floor()}<path d="M62 140V40" ${EDGE}/><circle cx="62" cy="36" r="24" fill="${HI}" ${EDGE}/>${word(62, 43, 17, 'バス')}${man(124, 140, WHITE)}<circle cx="190" cy="66" r="30" fill="${WHITE}" ${EDGE}/><path d="M190 48v18l13 9" fill="none" ${EDGE}/>`,
   ],
+  // The real votes of lib/lab/vote.ts (the first example): how many people wrote which order.
   senkyo: [
-    `${paper(48, 58)}${paper(120, 50)}${paper(192, 58)}${[24, 48, 72, 96, 120, 144, 168, 192, 216].map((x) => man(x, 164, x === 96 ? HI : WHITE, 0.6)).join('')}`,
-    `${paper(120, 52, 0.95)}${[42, 120, 198].map((x, i) => `${arrow(`M${120 + (i - 1) * 28} 92L${x} 106`, [x, 110], i === 0 ? 120 : i === 1 ? 90 : 60, 5)}${box(x - 36, 122, 72, 32, WHITE, 8)}${word(x, 144, 14, ['1位の数', '点数', '決勝'][i]!)}`).join('')}`,
+    ([['4人', 'カレー', 'すし', 'ラーメン'], ['3人', 'ラーメン', 'すし', 'カレー'], ['2人', 'すし', 'ラーメン', 'カレー']] as const).map(([n, ...foods], k) => {
+      const x = 42 + k * 78;
+      return `${word(x, 24, 21, n)}${box(x - 36, 34, 72, 110, WHITE, 5)}<rect x="${x - 33.5}" y="36.5" width="67" height="33" rx="3" fill="${k ? PALE : HI}"/>${foods.map((f, i) => word(x, 60 + i * 35, 15, f)).join('')}<path d="M${x - 34} 71h68M${x - 34} 107h68" stroke="${INK}" stroke-width="2"/>`;
+    }).join(''),
+    `${box(52, 12, 136, 132, WHITE, 6)}${(['1位', '2位', '3位'] as const).map((n, i) => `${word(88, 46 + i * 42, 24, n)}${i ? '' : `<rect x="122" y="20" width="58" height="34" rx="6" fill="${HI}"/>`}${word(151, 46 + i * 42, 24, `${2 - i}点`)}`).join('')}<path d="M54 58h132M54 100h132" stroke="${INK}" stroke-width="2"/>`,
+    `${box(8, 30, 92, 46, HI, 8)}${word(54, 60, 21, 'カレー')}${word(120, 60, 20, '対')}${box(140, 30, 92, 46, WHITE, 8)}${word(186, 60, 19, 'ラーメン')}${box(84, 98, 72, 42, PALE, 8)}${word(120, 126, 21, 'すし')}${cross(120, 119, 22, 7)}`,
   ],
   tomodachi: [
     `${([[178, 30], [204, 82], [172, 132]] as const).map(([x, y]) => `${link([58, 80], [x, y])}${dot([x, y], WHITE, 22)}`).join('')}${dot([58, 80], HI, 28)}${word(58, 88, 21, '3人')}`,

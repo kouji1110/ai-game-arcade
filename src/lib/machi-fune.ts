@@ -1,6 +1,6 @@
 /**
- * 動かない客船 on 町の地図, between 沖の小島 and 海の底: a liner so large that nobody has got its anchor up again (the chain goes on
- * down into the next district). Works live on its two decks. No road and no bus (`sea: true` in machi.ts).
+ * 動かない客船 on 町の地図, between 沖の小島 and くじらのおなか: a liner so large that nobody has got its anchor up again (the chain goes on
+ * down behind the whale to 海の底). Works live on its two decks. No road and no bus (`sea: true` in machi.ts).
  *
  * The ship is `liner`, called from machi-ground.ts: one long ship on the wide map, two ships of one half each on a phone.
  * Full since 2026-12-25. A house here is drawn after `at(...)` (feet at y, inside x ± 92; upper deck y 196, at most
@@ -77,7 +77,7 @@ export function liner(shape: Shape, top: number, th: number): string {
   return ship(12, 1428, top, [480, 720, 961], FUNNEL.red) + circ(965, top + 494, 13, '#141f38') + line(links, '#a8583a', 5);
 }
 
-/** What is under the water: the keel and the screw, over the light of 海の底. */
+/** What is under the water: the keel and the screw, over the water of くじらのおなか. */
 export function keel(shape: Shape, top: number): string {
   const [x0, x1] = [40, shape === 'tall' ? 660 : 1380];
   const edge = shape === 'tall' ? 660 : 1380;

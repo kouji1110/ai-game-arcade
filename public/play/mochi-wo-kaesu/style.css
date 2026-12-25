@@ -67,6 +67,11 @@ button {
   outline: none;
   -webkit-tap-highlight-color: transparent;
 }
+/* Whoever plays with the keyboard sees that the arrows are for the picture now. */
+#view:focus-visible {
+  outline: 4px solid #2a1720;
+  outline-offset: -4px;
+}
 #bar {
   position: absolute;
   inset: 0 0 auto;

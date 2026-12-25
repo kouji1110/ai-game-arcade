@@ -40,6 +40,15 @@
   opacity: 1;
 }
 
+/* The whale of くじらのおなか shuts its eye at night; inside it the lamps burn all day. */
+.machi[data-time='night'] [data-lid] {
+  display: inline;
+}
+
+.machi[data-time] [data-district='kujira'] .machi-lights {
+  opacity: 1;
+}
+
 /* The one funa in the town pool, going slowly from end to end. */
 .funa {
   transform-box: fill-box;

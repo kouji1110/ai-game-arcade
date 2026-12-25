@@ -165,6 +165,10 @@
   background: linear-gradient(#f3eddf 62%, #22365a 62%);
 }
 
+.hud-go .is-kujira {
+  background: radial-gradient(120% 90% at 50% 45%, #efb0a2 45%, #2c4a6a 46%);
+}
+
 .hud-go .is-deep {
   background: #4b85a9;
   color: #ffffff;
