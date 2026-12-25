@@ -95,6 +95,12 @@
   font-weight: 700;
 }
 
+/* Near, the small print stands at the foot. */
+[aria-pressed='true'] .kp-step {
+  top: 12px;
+  bottom: auto;
+}
+
 .is-coming .kp-step {
   opacity: 0.6;
 }
@@ -123,10 +129,26 @@
   flex: 1 1 100%;
   max-width: 44rem;
   margin: 0;
-  padding: 10px 20px 56px;
+  padding: 10px 20px 40px;
   line-height: 1.8;
   word-break: auto-phrase;
   --ph: 1;
+}
+
+.kp-next {
+  padding: 8px 20px 26px;
+}
+
+.kp-next h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.9rem, 3.4vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.kp-next p {
+  margin: 4px 0 0;
 }
 
 @media (min-width: 721px) {

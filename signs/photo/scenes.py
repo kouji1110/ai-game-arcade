@@ -84,11 +84,11 @@ def michi():
     group((-0.2, 0.06, 5.75), (math.radians(4), 0, 0), f, b)
     box((40, 60, 0.1), (0, 10, -0.05), asphalt(), 0)
     # The yellow one, on a pole of its own at the roadside.
-    tube([(2.9, -3.4, 0), (2.9, -3.4, 3.25)], 0.038, zinc, False)
+    tube([(2.68, -3.4, 0), (2.68, -3.4, 3.25)], 0.038, zinc, False)
     y = sheet(0.78, 0.78, (0, 0, 0), face('kame', 0.35, 0.35, dots=420), (0, 0, 0), 0.06)
     y2 = box((0.78, 0.02, 0.78), (0, 0.0115, 0), brushed((0.6, 0.6, 0.6), 0.4), 0)
-    group((2.9, -3.46, 2.72), (0, PI / 4, math.radians(-5)), y, y2)
-    group((2.9, -3.46, 1.94), (0, 0, math.radians(-5)), sheet(0.6, 0.28, (0, 0, 0), face('jokou', 0.35, 0.4, dots=420), round_=0.02), box((0.6, 0.015, 0.28), (0, 0.009, 0), brushed((0.6, 0.6, 0.6), 0.4), 0))
+    group((2.68, -3.46, 2.72), (0, PI / 4, math.radians(-5)), y, y2)
+    group((2.68, -3.46, 1.94), (0, 0, math.radians(-5)), sheet(0.6, 0.28, (0, 0, 0), face('jokou', 0.35, 0.4, dots=420), round_=0.02), box((0.6, 0.015, 0.28), (0, 0.009, 0), brushed((0.6, 0.6, 0.6), 0.4), 0))
     # Poles, wires, hills.
     r = random.Random(2)
     grey = concrete((0.4, 0.39, 0.37))
@@ -101,6 +101,14 @@ def michi():
         for a, b in ((-14, 9), (9, 34), (34, 60)):
             pts += [(x, a + (b - a) * k / 6, z - 0.75 * 4 * (k / 6) * (1 - k / 6)) for k in range(6)]
         tube(pts, 0.012 if z > 7 else 0.03, plain((0.02, 0.02, 0.02), 0.6))
+    def trees(col, depth):
+        # Woods from far away: crowns lit from one side, darker folds between them.
+        m = Mat('woods')
+        n = m.cells(0.34 if depth < 300 else 0.24, at=m.at((1, 1, 1.5)))
+        f = m.noise(0.018, at=m.at((1, 1, 0.6)), detail=8)
+        c = m.mix(m.ramp(n, (0.15, 0.0), (0.75, 1.0)), tuple(c * 0.75 for c in col), tuple(c * 0.2 for c in col))
+        c = m.mix(m.ramp(f, (0.4, 0.0), (0.65, 0.55)), c, tuple(c * 0.18 for c in col))
+        return m.out(color=c, rough=1.0, spec=0.0, normal=m.bump(n, 1.0, 1.5))
     for depth, high, col, seed in ((420, 62, (0.12, 0.19, 0.24), 1), (240, 34, (0.055, 0.1, 0.075), 5)):
         q = random.Random(seed)
         ph = [q.uniform(0, 6.3) for _ in range(6)]
@@ -110,10 +118,10 @@ def michi():
             hh = high * (0.55 + 0.26 * math.sin(xx / 95 + ph[0]) + 0.14 * math.sin(xx / 41 + ph[1]) + 0.05 * math.sin(xx / 13 + ph[2])) + q.uniform(0, 1.3)
             v += [(xx, depth, 0), (xx, depth + 30, max(hh, 2))]
         fc = [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(399)]
-        add('hill', v, fc, plain(tuple(c * 0.45 for c in col), 1.0, spec=0.0))
-    leaves(5000, lambda q: (q.gauss(6.6, 0.9), q.gauss(4, 1.6), 1.9 + q.gauss(0, 0.95)), leaf((0.045, 0.1, 0.02)), 0.24, 4)
+        add('hill', v, fc, trees(col, depth))
+    leaves(16000, lambda q: (q.gauss(6.9, 0.75), q.gauss(4, 1.4), 1.8 + min(1.5, q.gauss(0, 0.75))), leaf((0.03, 0.075, 0.015)), 0.15, 4)
     sky((36, 205), 0.085, 0.34)
-    return WIDE, 0.55, camera((0.75, -9.2, 1.5), (0.75, 0, 4.6), 40, 8, focus=(0, 0, 5.7)), camera((2.15, -6.0, 1.75), (2.77, -3.46, 2.42), 52, 4)
+    return WIDE, 0.55, camera((0.75, -9.2, 1.5), (0.75, 0, 4.6), 40, 8, focus=(0, 0, 5.7)), camera((1.93, -6.0, 1.75), (2.55, -3.46, 2.42), 52, 4)
 
 
 def ginko():

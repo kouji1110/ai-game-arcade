@@ -53,7 +53,7 @@ export const FACES = {
   },
   kame: {
     px: [900, 900],
-    html: `<style>body{background:#f6b800}</style><svg viewBox="0 0 900 900" width="900" height="900"><rect x="26" y="26" width="848" height="848" rx="66" fill="none" stroke="#111" stroke-width="26"/><g fill="#111" transform="rotate(-45 450 450) translate(436 440) scale(.92) translate(-450 -470)"><path d="M250 560q14-220 210-220t206 220z"/><path d="M660 530q22-122 112-116 62 10 50 74-18 66-154 72zM292 560h92v74h-92zM548 560h92v74h-92zM254 548l-86 40 88 6z"/></g></svg>`,
+    html: `<style>body{background:#f6b800}</style><svg viewBox="0 0 900 900" width="900" height="900"><rect x="26" y="26" width="848" height="848" rx="66" fill="none" stroke="#111" stroke-width="26"/><g fill="#111" transform="rotate(-45 450 450) translate(436 440) scale(.92) translate(-450 -470)"><path d="M250 560q14-220 210-220t206 220z"/><path d="M660 530q22-122 112-116 62 10 50 74-18 66-154 72zM286 556h102l-8 66q-4 16-22 16h-44q-18 0-18-16zM544 556h102l-10 66q-2 16-20 16h-44q-18 0-20-16zM258 540q-46 14-84 46q46 14 92-4z"/></g></svg>`,
   },
   jokou: {
     px: [900, 420],
@@ -88,7 +88,7 @@ export const FACES = {
   },
   fuda: {
     px: [600, 1000],
-    html: `<style>body{background:#c9a26b;color:#1d120a;font-family:'Yuji Syuku'}</style><div style="position:absolute;left:0;right:0;top:40px;text-align:center;font-size:118px;line-height:1.2">営業中</div><div style="position:absolute;left:56px;right:56px;top:220px;font-size:66px;line-height:1.62">大人<span style="float:right">四五〇円</span><br>小人<span style="float:right">百五〇円</span><br>カメ<span style="float:right">無料</span></div><div style="position:absolute;left:56px;top:600px;font-size:52px;line-height:1.5">体重計は二キロ<br>軽く出ます。<br>直しません。</div><div style="position:absolute;left:56px;top:880px;font-size:50px">午後三時から</div>`,
+    html: `<style>body{background:#c9a26b;color:#1d120a;font-family:'Yuji Syuku'}</style><div style="position:absolute;left:0;right:0;top:40px;text-align:center;font-size:118px;line-height:1.2">営業中</div><div style="position:absolute;left:56px;right:56px;top:220px;font-size:66px;line-height:1.62">大人<span style="float:right">四五〇円</span><br>小人<span style="float:right">百五〇円</span><br>カメ<span style="float:right">無料</span></div><div style="position:absolute;left:56px;top:600px;font-size:52px;line-height:1.5">体重計は 2キロ<br>軽く出ます。<br>直しません。</div><div style="position:absolute;left:56px;top:880px;font-size:50px">午後三時から</div>`,
   },
   // 工事, 110 × 140 cm.
   kouji: {
@@ -109,4 +109,4 @@ FACES.z5 = floor('#1d3f2c', '#f6eccb', '5F', '囲碁', '3年 同じ対局中', "
 FACES.z4 = floor('#fbfcff', '#1f63b5', '4F', '歯科', 'いたくありません', "'Zen Maru Gothic'");
 FACES.z3 = floor('#121212', '#ffd21e', '3F', '探偵', '尾行は ご予約を');
 FACES.z2 = floor('#f3f1ea', '#b9b4a6', '2F', '空室', '10年 空いています');
-FACES.z1 = floor('#c9241c', '#fff6d8', '1F', '中華', '左手のほう 出前可');
+FACES.z1 = floor('#c9241c', '#fff6d8', '1F', '中華', '出前は 3階まで');

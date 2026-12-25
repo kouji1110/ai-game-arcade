@@ -19,7 +19,7 @@ const later = (id: string, wide: number) => ({ 'data-lit': picAt(file(id, 'lit')
 
 <BaseLayout
   title="となり町の看板"
-  description={`どこにもない町の看板の写真。押すと近づいて、小さい字まで読めます。夜に字が消えて別の言葉になる看板も${SIGNS.length}枚。`}
+  description={`どこにもない町の、写真のような看板。押すと近づいて、小さい字まで読めます。夜に字が消えて別の言葉になる看板も${SIGNS.length}枚。`}
   image={joinBase(base, 'og/kanban.jpg')}
 >
   <section class="kp" data-kanban-photos>
@@ -36,13 +36,13 @@ const later = (id: string, wide: number) => ({ 'data-lit': picAt(file(id, 'lit')
     <p class="kp-how">カメラも画像生成も使っていません。AIが看板を1枚ずつ立体で組み立て、さびや雨や明かりの光の進み方を計算しました。</p>
   </section>
   <div class="kb" data-kanban>
-    <h2 class="kb-title kb-sign" data-sign="title">
-      <span class="sr-only">夜に字が消える看板</span>
+    <div class="kp-next"><h2>ここから先は、絵の看板</h2><p>「夜にする」を押すと電球が切れて、残った字が別の言葉になります。</p></div>
+    <div class="kb-title kb-sign" data-sign="title">
       <picture>
         <source media="(max-width: 720px)" srcset={picAt(file('title-phone', 'day'), 800)} />
         <img src={picAt(file('title', 'day'), 1200)} alt="" width="1600" height="800" {...later('title', 1200)} data-lit-phone={picAt(file('title-phone', 'lit'), 800)} data-night-phone={picAt(file('title-phone', 'night'), 800)} />
       </picture>
-    </h2>
+    </div>
     <div class="kb-wall">
       {SIGNS.map((s) => (
         <button type="button" class="kb-sign" data-sign={s.id} data-w={s.w} data-h={s.h} data-day={s.day} data-dark={s.night} data-say={s.say} data-seen={s.alt} data-go={s.go && joinBase(base, s.go.path)} data-go-label={s.go?.label} aria-label={`看板「${s.day}」。押すと夜になります`}>

@@ -23,7 +23,7 @@ const works = publishedArtworks(await getCollection('artworks'));
       <span class="gal-kanban-row" aria-hidden="true">
         {strip.map((p) => <img {...pic(joinBase(base, `kanban/photo/${p.id}.jpg`), 195, p.tall ? 260 : 480)} class:list={[p.tall && 'is-tall']} alt="" loading="lazy" decoding="async" />)}
       </span>
-      <span class="gal-kanban-say"><b>となり町の看板</b><span>写真にしか見えない{PHOTOS.length}枚と、夜に字が消えて別の言葉になる{SIGNS.length}枚。</span></span>
+      <span class="gal-kanban-say"><b>となり町の看板</b><span>写真のような{PHOTOS.length}枚と、夜に字が消えて別の言葉になる{SIGNS.length}枚。</span></span>
     </a>
     {[arrivals(works), ...ROOMS].map((room) => <GalleryRoom room={room} works={works} />)}
   </div>
