@@ -19,6 +19,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: non
 .say p:empty { display: none; }
 .say p i { font-style: normal; display: inline-flex; align-items: center; gap: 6px; padding: 2px 3px 2px 10px; border-radius: 99px; background: #00000047; font-size: max(13px, calc(var(--small, 15px) * 0.94)); font-weight: 800; line-height: 1.5; white-space: nowrap; word-break: normal; --ph: 0; }
 .say p u { text-decoration: none; padding: 0 9px; border-radius: 99px; background: #ffe500; color: #0f1014; font-weight: 900; }
+.say p u.up { animation: raise 0.35s; }
+@keyframes raise { 40% { transform: scale(1.18); background: #fff; } }
+@media (prefers-reduced-motion: reduce) { .say p u.up { animation: none; } }
 .say p u.minus { background: #2f3f6e; color: #fff; }
 .say p s { text-decoration: none; }
 .say p em { display: none; font-style: normal; }

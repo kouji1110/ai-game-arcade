@@ -19,6 +19,18 @@ export function pickCase(ids, used, rnd = Math.random) {
   return { id: pool[Math.floor(rnd() * pool.length)], reset: left.length === 0 };
 }
 
+/**
+ * だれの番が「やっていない」か。1周（全員が1回ずつ被告人になる）に、かならず1件は、やっていない番と、やった番がある。
+ * 前は1件ずつ半々で決めていて、題になっている「無罪」が、5件つづけて出ないことがあった（2026-12-25）。
+ * 3人で、はじめの2件が同じだったときは、3件目が決まってしまう。だから、この決まりは画面のどこにも書かない。
+ */
+export function dealLap(n, rnd = Math.random) {
+  for (;;) {
+    const lap = Array.from({ length: n }, () => rnd() < 0.5);
+    if (lap.includes(true) && lap.includes(false)) return lap;
+  }
+}
+
 /** 番号の順に被告人になる。質問は、被告人のとなりの人から順に。 */
 export const defendantOf = (round, n) => round % n;
 export const askerOf = (round, step, n) => (defendantOf(round, n) + 1 + (step % (n - 1))) % n;

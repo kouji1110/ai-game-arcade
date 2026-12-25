@@ -15,6 +15,17 @@ export const ERRANDS = {
   mado: { say: 'だれか、窓をしめて', ask: '雪が入ってきてる', limit: 6, none: 'みかんの上に、雪がつもりました' },
 };
 
+/**
+ * お駄賃: 1人で行った人の点。だれも行かないでいるほど、上がっていく（0→3）。
+ * 前は、行くと0点・残ると2点で、9回とも座っていれば勝てた（2026-12-25、遊んだ人の声）。
+ * いまは、残って2点をねらうか、上がったところで先に行くかの、読みあい。
+ */
+export const TIP = 3;
+export function tipAt(round, t) {
+  const gift = ERRANDS[round.id]?.gift ?? 0;
+  return Math.min(TIP + gift, gift + Math.floor(Math.max(0, t / round.limit) / 0.24));
+}
+
 const pick = (list, rng) => list[Math.min(list.length - 1, Math.floor(rng() * list.length))];
 const between = (a, b, rng) => a + (b - a) * rng();
 export function shuffle(list, rng) {
@@ -98,23 +109,20 @@ export function settle(round, lifts, people) {
     for (const p of all) if (p !== round.cat || !woke) give(p, -2);
     return { delta, out, how: woke ? 'cat' : 'none' };
   }
-  const gift = ERRANDS[round.id].gift ?? 0;
+  const tip = tipAt(round, Math.min(...order.filter((l) => useful.includes(l.p)).map((l) => l.t)));
   for (const p of all) {
     if (p === round.cat && woke) continue;
     if (!useful.includes(p)) give(p, 2);
-    else give(p, useful.length > 1 ? -1 : gift);
+    else give(p, useful.length > 1 ? -1 : tip);
   }
   return { delta, out, how: woke ? 'cat' : useful.length > 1 ? 'both' : 'one' };
 }
 
 /** その回に、だれが何点になるか。テーブルに出す [ひとこと, 点, せまいときのひとこと]。heard は、チャイムの数や「お年玉」のつづきが分かったあと。 */
-export function stakes(round, heard = false) {
-  if (round.kind === 'need') {
-    const { gift } = ERRANDS[round.id];
-    return [['残る人', 2, '残る'], ['だれも行かない', -2, '0人なら'], ...(gift ? [['行く人', gift, '行く']] : [])];
-  }
-  if (round.kind === 'last') return [['見つかる', -4, '見つかる']];
-  if (heard) return [(round.kind === 'bell' ? round.rings === 2 : round.real) ? ['いちばん早い人', 3, '早い人'] : ['出た人', -2, '出た人']];
+export function stakes(round, heard = false, t = 0) {
+  if (round.kind === 'need') return [['行く人', tipAt(round, t), '行く'], ['残る人', 2, '残る'], ['だれも行かない', -2, '0人なら']];
+  if (round.kind === 'last') return [['いま出ると', stay(t), '今出る'], ['見つかる', -4, '見つかる']];
+  if (heard) return [...(round.kind === 'otoshi' && !round.real ? [['がまんした人', 1, 'がまん']] : []), (round.kind === 'bell' ? round.rings === 2 : round.real) ? ['いちばん早い人', 3, '早い人'] : ['出た人', -2, '出た人']];
   return round.kind === 'bell' ? [['2回なら、早い人', 3, '2回'], ['1回なら、出た人', -2, '1回']] : [['ほんとうなら、早い人', 3, '本当'], ['うそなら、出た人', -2, 'うそ']];
 }
 
@@ -127,7 +135,7 @@ export function stay(t) {
  * 1人用の3人が、この回にどう動くか。go は出る秒（出ないなら null）、moves は「もぞもぞ」の秒。
  * じいちゃん: 早めに行く。行く前に、かならず「どっこい」。うそはない。
  * 父: おそい。もぞもぞしても、半分は行かない。
- * ミオ: 用事ではまず動かない。いいものには、いちばん速い。
+ * ミオ: お駄賃がいちばん高くなるまで、しらんぷり。いいものには、いちばん速い。
  * went はその人が続けて行っていない回数（多いほど、行く気になる）。
  */
 export function plan(who, round, went, rng) {
@@ -159,18 +167,18 @@ export function plan(who, round, went, rng) {
   }
   const tired = went * 0.09;
   if (who === 'jii') {
-    if (rng() >= 0.16 + tired) return { go: null, moves: [] };
-    const go = between(0.34, 0.56, rng) * L;
+    if (rng() >= 0.2 + tired) return { go: null, moves: [] };
+    const go = between(0.3, 0.5, rng) * L;
     return { go, moves: [go - 1.1] };
   }
   if (who === 'chichi') {
-    if (rng() < 0.14 + tired) {
-      const go = between(0.6, 0.86, rng) * L;
+    if (rng() < 0.3 + tired) {
+      const go = between(0.56, 0.8, rng) * L;
       return { go, moves: [go - 0.8] };
     }
     return { go: null, moves: rng() < 0.45 ? [between(0.4, 0.75, rng) * L] : [] };
   }
-  return { go: rng() < 0.05 + tired / 3 ? between(0.93, 0.98, rng) * L : null, moves: [] };
+  return { go: rng() < 0.42 + tired ? between(0.75, 0.9, rng) * L : null, moves: [] };
 }
 
 /** だれかが先に出たのを見て、やめるまでの間。これより近いと、止まれずにぶつかる。 */

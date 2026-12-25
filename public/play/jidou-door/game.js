@@ -257,6 +257,7 @@ const DOOR_Y = 406; // the glass line
 const GAP = 46; // half width of the opening when fully open
 const TEMP_START = 22;
 const TEMP_MIN = 15;
+const WARM = 0.32; // 閉めていると、1秒にこれだけ、もどる
 
 // ---- State ----
 let state = 'title';
@@ -450,7 +451,7 @@ function buildSchedule() {
     else if (h < 0.72) mix = ['enter', 'pass', 'drunk', 'pigeon', 'runner', 'loiter', 'exit'];
     else mix = ['slow', 'enter', 'pass', 'runner', 'pigeon', 'pass', 'slow'];
     s.push([time, pick(mix)]);
-    const busy = h > 0.2 && h < 0.55 ? 1.6 : 2.4;
+    const busy = h > 0.2 && h < 0.55 ? 2.1 : 2.4; // 1.6 では、2時ごろ人が重なって、見分けるより押しつづけるだけになった
     time += rnd(busy * 0.7, busy * 1.4);
   }
   // the 4 a.m. delivery: boxes in, boxes in again
@@ -494,6 +495,9 @@ function say(text, time) {
   bubble = { text, time: time || 2.2 };
 }
 function float(x, y, text, color) {
+  // ドアのわきに出る言葉は、重ねずに、下へならべる
+  const side = (q, h) => Math.abs(q - DOOR_X) < 120 && h > 330 && h < 520;
+  if (side(x, y)) for (const f of floaters) if (side(f.x, f.y) && Math.abs(f.y - y) < 32) y = f.y + 34;
   floaters.push({ x, y, text, color: color || '#fff', life: 1.2 });
 }
 
@@ -522,7 +526,7 @@ function endGame(why) {
   }
   const nextPlace = PLACES[PLACES.indexOf(place) + 1];
   // あとから勤務先が増えたとき、もう最後まで働いていた人にも、1度は辞令を出す
-  if (nextPlace && !career[nextPlace.id] && (firstHere || load('order', '') !== nextPlace.id)) setTimeout(() => state === 'over' && sheet.hidden && openOrder(nextPlace), 2600);
+  if (nextPlace && !career[nextPlace.id] && (firstHere || load('order', '') !== nextPlace.id)) setTimeout(() => state === 'over' && sheet.hidden && openOrder(nextPlace), 5200);
   sfx.end();
   const where = why === 'morning' ? place.until + '勤めた' : clockText() + 'で止められた';
   const text =
@@ -607,12 +611,18 @@ function update(dt) {
     if (!needed) waste += door * dt;
     if (Math.random() < door * dt * 30) wisps.push({ x: DOOR_X + rnd(-GAP, GAP) * door, y: DOOR_Y + 4, vy: rnd(30, 60), vx: rnd(-14, 14), life: 1 });
   } else {
-    temp = Math.min(TEMP_START, temp + 0.1 * dt);
+    temp = Math.min(TEMP_START, temp + (place.warm ?? WARM) * dt);
   }
   if (!needed && door > 0.6 && !bubble && temp < 18.5) say(place.low, 1.6);
 
   // pigeon inside costs a little every second
-  for (const e of entities) if (isBird(e) && e.inside) score -= dt * 1.5;
+  for (const e of entities) if (isBird(e) && e.inside) {
+    score -= dt * 1.5;
+    if ((e.cost = (e.cost ?? 0) + dt) > 2) {
+      e.cost = 0;
+      float(e.x, e.y - 24, '−3', '#ff8a6a');
+    }
+  }
 
   for (const w of wisps) {
     w.y += w.vy * dt;
@@ -1184,6 +1194,7 @@ function drawWorld() {
   ctx.strokeStyle = 'rgba(255,255,255,0.12)';
   ctx.lineWidth = 2;
   ctx.strokeRect(DOOR_X - 60, 414, 120, 40);
+  drawBeam();
 
   // 上: 夜空と看板
   if (OY > 0) {
@@ -1201,36 +1212,14 @@ function drawWorld() {
     drawBench(ctx);
     for (const e of entities) if (e.line) drawLifeLine(ctx, e);
   }
+  // センサー。人の下にかくれてよい（顔の上に出さない）
+  disc(ctx, DOOR_X, 380, 13, 13, '#14181d');
+  disc(ctx, DOOR_X, 380, 7.5, 7.5, holding ? '#ff4b32' : '#7a2f26');
   // pigeons and people (inside first, so the wall covers them nicely)
   const sorted = entities.slice().sort((a, b) => a.y - b.y);
   for (const e of sorted) if (e.y < DOOR_Y) drawEntity(e);
 
-  // wall + glass
-  ctx.fillStyle = '#1e2126';
-  ctx.fillRect(L, 398, VW, 14);
-  ctx.fillStyle = 'rgba(190,220,235,0.55)';
-  ctx.fillRect(L, 402, DOOR_X - 2 * GAP - L, 6);
-  ctx.fillRect(DOOR_X + 2 * GAP, 402, R - DOOR_X - 2 * GAP, 6);
-  // poster on the glass
-  ctx.fillStyle = C.stripe;
-  ctx.fillRect(DOOR_X - 118, 399, 40, 12);
-  ctx.fillRect(DOOR_X + 78, 399, 40, 12);
-  // door frame track
-  ctx.fillStyle = '#0f1114';
-  ctx.fillRect(DOOR_X - 2 * GAP, 398, 4 * GAP, 14);
-  // sliding panels
-  const slide = door * GAP;
-  ctx.fillStyle = 'rgba(200,228,240,0.8)';
-  ctx.fillRect(DOOR_X - GAP - slide, 401, GAP, 8);
-  ctx.fillRect(DOOR_X + slide, 401, GAP, 8);
-  ctx.fillStyle = '#c0c6cc';
-  ctx.fillRect(DOOR_X - GAP - slide, 400, 3, 10);
-  ctx.fillRect(DOOR_X + slide + GAP - 3, 400, 3, 10);
-  // sensor lamp
-  ctx.fillStyle = holding ? '#ff6b3d' : '#4a2a22';
-  ctx.beginPath();
-  ctx.arc(DOOR_X, 394, TALL ? 6 : 4, 0, Math.PI * 2);
-  ctx.fill();
+  drawGlass(L, R);
 
   for (const e of sorted) if (e.y >= DOOR_Y) drawEntity(e);
 
@@ -1244,7 +1233,9 @@ function drawWorld() {
     ctx.font = 'bold 28px sans-serif';
     ctx.lineWidth = 5;
     ctx.strokeStyle = 'rgba(0,0,0,0.6)';
-    const fx = Math.max(80, Math.min(W - 80, f.x));
+    const half = ctx.measureText(f.text).width / 2 + 8;
+    // ドアの上には書かない。右のわきに出す
+    const fx = Math.max(half, Math.min(W - half, Math.abs(f.x - DOOR_X) < 120 && f.y > 330 && f.y < 520 ? DOOR_X + GAP + 24 + half : f.x));
     ctx.strokeText(f.text, fx, f.y);
     ctx.fillStyle = f.color;
     ctx.fillText(f.text, fx, f.y);
@@ -1271,6 +1262,64 @@ function drawWorld() {
   }
 }
 
+/** ポスターとおなじ、黒いわくに水色のガラス。黒いけたのまん中に、赤いセンサー。 */
+function drawGlass(L, R) {
+  const C = place.colors;
+  const pane = (x, w) => {
+    if (w < 1) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, 397, w, 19);
+    ctx.clip();
+    ctx.fillStyle = '#bfe3ec';
+    ctx.fillRect(x, 397, w, 19);
+    ctx.fillStyle = '#e2f4f8';
+    for (let k = Math.floor(x / 74) * 74; k < x + w; k += 74) {
+      ctx.beginPath();
+      ctx.moveTo(k + 18, 416);
+      ctx.lineTo(k + 34, 397);
+      ctx.lineTo(k + 52, 397);
+      ctx.lineTo(k + 36, 416);
+      ctx.fill();
+    }
+    ctx.restore();
+  };
+  ctx.fillStyle = '#14181d';
+  ctx.fillRect(L, 391, VW, 31);
+  pane(L, DOOR_X - 2 * GAP - 6 - L);
+  pane(DOOR_X + 2 * GAP + 6, R - DOOR_X - 2 * GAP - 6);
+  // 戸が開いてかくれる所
+  ctx.fillStyle = '#5f7f8c';
+  ctx.fillRect(DOOR_X - 2 * GAP - 2, 397, GAP, 19);
+  ctx.fillRect(DOOR_X + GAP + 2, 397, GAP, 19);
+  // ガラスのはり紙
+  ctx.fillStyle = C.stripe;
+  ctx.fillRect(DOOR_X - 146, 397, 34, 19);
+  ctx.fillRect(DOOR_X + 112, 397, 34, 19);
+  // 開いたところは、床が見える
+  const slide = door * GAP;
+  if (slide > 0) {
+    ctx.fillStyle = C.night ? '#fff0c0' : C.floor;
+    ctx.fillRect(DOOR_X - slide, 391, slide * 2, 31);
+  }
+  pane(DOOR_X - GAP - slide, GAP - 2);
+  pane(DOOR_X + slide + 2, GAP - 2);
+}
+/** センサーの光。この中に通る人がいるときだけ、開けていても、ほとんど冷えない（update の needed とおなじ広さ） */
+function drawBeam() {
+  const on = state === 'playing' && holding;
+  ctx.save();
+  ctx.globalAlpha = on ? 0.95 : place.colors.night ? 0.3 : 0.38;
+  ctx.fillStyle = '#ffd84a';
+  ctx.beginPath();
+  ctx.moveTo(DOOR_X - 16, 420);
+  ctx.lineTo(DOOR_X + 16, 420);
+  ctx.lineTo(DOOR_X + 66, 488);
+  ctx.quadraticCurveTo(DOOR_X, 516, DOOR_X - 66, 488);
+  ctx.fill();
+  ctx.restore();
+}
+
 function drawCar(c) {
   const dir = Math.sign(c.v);
   ctx.fillStyle = c.color;
@@ -1295,11 +1344,10 @@ function drawEntity(e) {
   ctx.save();
   // 横に広い画面では、店の間口の外から少しずつ現れる
   if (VX < -1 && e.kind !== 'staff') ctx.globalAlpha = Math.max(0, Math.min(1, Math.min(e.x + 30, W + 30 - e.x) / 60));
-  if (TALL) {
-    ctx.translate(e.x, e.y);
-    ctx.scale(1.25, 1.25);
-    ctx.translate(-e.x, -e.y);
-  }
+  const big = TALL ? 1.62 : 1.75;
+  ctx.translate(e.x, e.y);
+  ctx.scale(big, big);
+  ctx.translate(-e.x, -e.y);
   if (e.kind === 'pigeon') drawPigeon(e);
   else if (ABOVE[e.kind]) {
     ctx.translate(e.x, e.y);
@@ -1335,10 +1383,8 @@ function drawHuman(e) {
   ctx.fillRect(-9 * s, -sw - 4, 6 * s, 9);
   ctx.fillRect(3 * s, sw - 4, 6 * s, 9);
   // body
-  ctx.fillStyle = e.coat;
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 18 * s, 11 * s, 0, 0, Math.PI * 2);
-  ctx.fill();
+  disc(ctx, 0, 0, 19.6 * s, 12.6 * s, '#fff6dc'); // うすいふち。重なっても、1人ずつに見える
+  disc(ctx, 0, 0, 18 * s, 11 * s, e.coat);
   if (e.kind === 'boxes') {
     ctx.fillStyle = '#b98a52';
     ctx.fillRect(-16, -34, 32, 26);
@@ -1375,20 +1421,16 @@ function drawHuman(e) {
   if (e.lookAt) ha = Math.atan2(e.lookAt.y - e.y, e.lookAt.x - e.x);
   ctx.save();
   ctx.translate(e.x + shake, e.y);
-  ctx.fillStyle = e.kind === 'drunk' ? '#e9a38e' : '#e9c9a8';
-  ctx.beginPath();
-  ctx.arc(0, 0, 9.5 * s, 0, Math.PI * 2);
-  ctx.fill();
+  // 鼻。かみの毛のない側といっしょに、どっちを見ているかを言う
+  disc(ctx, Math.cos(ha) * 10 * s, Math.sin(ha) * 10 * s, 2.7, 2.7, e.kind === 'drunk' ? '#d9705c' : '#f3cfa8');
+  disc(ctx, 0, 0, 10 * s, 10 * s, e.kind === 'drunk' ? '#e9957e' : '#f3cfa8');
   // hair on the back half, so the bare face shows which way they look
   ctx.fillStyle = e.hair;
   ctx.beginPath();
-  ctx.arc(-Math.cos(ha) * 1.5, -Math.sin(ha) * 1.5, 9.5 * s, ha + Math.PI * 0.62, ha + Math.PI * 1.38);
+  ctx.arc(-Math.cos(ha) * 1.5, -Math.sin(ha) * 1.5, 10 * s, ha + Math.PI * 0.6, ha + Math.PI * 1.4);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = 'rgba(40,30,25,0.8)';
-  ctx.beginPath();
-  ctx.arc(Math.cos(ha) * 8 * s, Math.sin(ha) * 8 * s, 1.8, 0, Math.PI * 2);
-  ctx.fill();
+  for (const k of [-0.52, 0.52]) disc(ctx, Math.cos(ha + k) * 7.2 * s, Math.sin(ha + k) * 7.2 * s, 1.5, 1.5, '#2a1f1a');
   if (e.hat) {
     disc(ctx, 0, 0, 15, 15, '#d9b873');
     disc(ctx, 0, 0, 6, 6, '#b98f45');
@@ -1433,7 +1475,7 @@ function drawHud() {
   // temperature
   const tx = 160;
   const cold = temp < 17.5;
-  write(ctx, place.gauge(temp), tx, 44, 25, cold ? '#ff8a6a' : '#f3efe6', 'left');
+  write(ctx, place.gauge(temp), tx, 44, cold && place.id === 'mart' ? 21 : 25, cold ? '#ff8a6a' : '#f3efe6', 'left');
   box(ctx, tx, 56, 160, 12, 6, '#3a3e4e');
   const tw = (160 * (temp - TEMP_MIN)) / (TEMP_START - TEMP_MIN);
   if (tw > 2) box(ctx, tx, 56, tw, 12, 6, cold ? '#ff6b3d' : '#f0b24a');
@@ -1441,7 +1483,7 @@ function drawHud() {
   write(ctx, bumpWord() + ' ' + bumps + ' / 3', W - 20, 74, 21, bumps > 0 ? '#ff8a6a' : '#c2bdb3', 'right', 500);
 
   // the button
-  box(ctx, 90, VH - 62, W - 180, 50, 25, holding ? '#ffe08a' : 'rgba(243,239,230,0.16)');
+  box(ctx, 90, VH - 62, W - 180, 50, 25, holding ? '#ffd84a' : 'rgba(20,24,29,0.86)');
   write(ctx, holding ? 'ひらいています' : '押しているあいだ ひらく', W / 2, VH - 29, 22, holding ? '#1c1a17' : '#f3efe6');
 }
 
@@ -1997,7 +2039,7 @@ function toTitle() {
   paintTitle();
 }
 function paintSound() {
-  document.getElementById('sound').textContent = soundOn ? '音 入' : '音 切';
+  document.getElementById('sound').textContent = soundOn ? '音 あり' : '音 なし';
   document.getElementById('sound').setAttribute('aria-pressed', String(soundOn));
 }
 function paintTitle() {

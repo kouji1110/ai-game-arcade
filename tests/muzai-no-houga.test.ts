@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CASES, SAMPLE } from '../public/play/muzai-no-houga/cases.js';
-import { askerOf, defendantOf, pickCase, points, ranking, verdict } from '../public/play/muzai-no-houga/logic.js';
+import { askerOf, dealLap, defendantOf, pickCase, points, ranking, verdict } from '../public/play/muzai-no-houga/logic.js';
 import { SCENE_IDS, scene } from '../public/play/muzai-no-houga/scenes.js';
 
 describe('無罪のほうが、はずかしい', () => {
@@ -15,6 +15,15 @@ describe('無罪のほうが、はずかしい', () => {
       expect(shadow, c.id).not.toContain('<text');
       expect(scene(c.id, 'guilty', 1)).not.toBe(scene(c.id, 'innocent', 1));
     }
+  });
+
+  it('has somebody innocent and somebody guilty in every lap, in any place', () => {
+    const first = Array.from({ length: 300 }, () => {
+      const lap = dealLap(3);
+      expect(new Set(lap).size).toBe(2);
+      return lap[0];
+    });
+    expect(new Set(first).size).toBe(2);
   });
 
   it('plays every case once before any comes back', () => {

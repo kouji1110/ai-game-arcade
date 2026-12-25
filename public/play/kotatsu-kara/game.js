@@ -1,4 +1,4 @@
-import { CHORES, ERRANDS, RIVALS, STOP, TELL, TOGETHER, makeNight, plan, ranking, settle, stakes, stay } from './logic.js';
+import { CHORES, ERRANDS, RIVALS, STOP, TELL, TOGETHER, makeNight, plan, ranking, settle, stakes, stay, tipAt } from './logic.js';
 import { LESSONS, hint, planned } from './first.js';
 import { PEOPLE, hand, head, kotatsu, layout, scene } from './draw.js';
 
@@ -83,7 +83,7 @@ function phase(name) {
     else say('全員、指を置いて', '黄色くなったら、こたつの中');
   } else if (name === 'calm') {
     const r = S.rounds[S.idx];
-    S.calm = S.lesson && !S.idx ? 1.4 : 1.5 + rng() * 1.8;
+    S.calm = S.lesson && !S.idx ? 1.4 : 0.9 + rng() * 1.5;
     if (r.cat >= 0) { S.calm += 1.2; S.catK = 0; sfx.meow(); }
     say(S.idx ? 'ぬくぬく' : 'ああ、あったかい', r.cat >= 0 ? `${label(r.cat)}に、ねこが乗った。起こすと−3点` : `${S.idx + 1} / ${S.rounds.length}`);
   } else if (name === 'call') begin();
@@ -96,12 +96,11 @@ function begin() {
   S.lifts = [];
   S.plans = S.who.map((id, i) => (S.solo && i ? (S.lesson ? planned(id, S.idx) : plan(id, r, S.went[i], rng)) : null));
   S.motherHeard = false;
-  // はじめての1つめは、何点かより先に、だれが行くか。点は、終わったときに見える
   const easy = S.lesson && !S.idx;
-  stake(easy ? [] : stakes(r));
+  stake(stakes(r));
   if (r.kind === 'need') {
     const e = ERRANDS[r.id];
-    say(e.say, easy ? '行くのは、1人でいい' : e.ask, true);
+    say(e.say, easy ? '待つほど、行く人の点が上がる' : e.ask, true);
     if (r.id === 'mikan') S.mikans = 0;
     if (r.id === 'denwa') sfx.ring(); else sfx.call();
   } else if (r.kind === 'bell') { say('ピンポーン', '……'); sfx.bell(); }
@@ -138,6 +137,7 @@ function tickCall(dt) {
     if (r.real) { sfx.good(); say('お年玉だよ！', '', true); } else say('お年玉は、まだ先でしょ', '');
   }
   // 1人用の3人
+  if (r.kind === 'need' && first === null) raise(tipAt(r, S.at));
   S.plans.forEach((pl, i) => {
     if (!pl) return;
     for (const m of pl.moves) if (S.at >= m && S.at - dt < m) { S.wiggle[i] = 0.75; S.word[i] = WORDS[S.who[i]]; S.wordFor[i] = 1; }
@@ -155,6 +155,7 @@ function tickCall(dt) {
 
 function tickLast() {
   const r = S.rounds[S.idx], real = r.comes - 1.7;
+  raise(stay(S.at));
   const steps = (from, vols) => vols.forEach((v, k) => {
     const t = from + k * 0.42;
     if (S.at >= t && S.at - S.dt < t) { sfx.step(v); say('トン、'.repeat(k + 1).slice(0, -1), '', v > 0.6); }
@@ -195,7 +196,7 @@ function resolve() {
   (ok ? sfx.good : sfx.bad)();
   if (r.kind === 'need') {
     const e = ERRANDS[r.id], did = names.filter((_, k) => res.out[k] !== r.cat);
-    if (res.how === 'one') say(`行ったのは、${did[0]}`, `${e.back ? `${e.back}。` : ''}残った人に＋2点`);
+    if (res.how === 'one') say(`行ったのは、${did[0]}`, `${e.back ? `${e.back}。` : ''}お駄賃は${res.delta[res.out[0]]}点。残った人は＋2点`);
     else if (res.how === 'both') say(did.length > 2 ? `${did.length}人で行った` : `${did.join('と')}が、いっしょに行った`, '1人でよかった。出た人は−1点');
     else if (res.how === 'none') say('だれも行かなかった', `${e.none}。全員−2点`);
     else say('ねこが起きた', did.length ? `用事は、${did[0]}がすませた` : 'しかも、用事はそのまま');
@@ -236,8 +237,8 @@ function tick(dt) {
   } else if (S.phase === 'call') tickCall(dt);
   else if (S.phase === 'out') {
     if (S.done) { if (S.at > 3.4) finish(); return; }
-    if (S.at > 1.7) S.going.fill(false);
-    if (S.at > 2.9 && S.out.every((o) => !o)) {
+    if (S.at > 1.5) S.going.fill(false);
+    if (S.at > 2.5 && S.out.every((o) => !o)) {
       S.idx++;
       if (S.lesson && S.idx >= LESSONS) { S.lesson = false; write(`${SLUG}:solo`, true); }
       phase('wait');
@@ -292,7 +293,7 @@ function resize() {
     room.height = Math.round(h * d);
     L = layout(w, h, S.who, S.solo);
     const b = L.table, q = L.pic, two = !S.solo;
-    const box = (el, x, y, bw, bh) => { Object.assign(el.style, { left: `${x}px`, top: `${y}px`, width: `${bw}px`, height: `${bh}px` }); const k = Math.min(bw / 9.4, bh / 3.2, 34); el.style.setProperty('--big', `${Math.max(16, k)}px`); el.style.setProperty('--small', `${Math.max(13, k * 0.58)}px`); };
+    const box = (el, x, y, bw, bh) => { Object.assign(el.style, { left: `${x}px`, top: `${y}px`, width: `${bw}px`, height: `${bh}px` }); const k = Math.min(bw / 9.4, bh / 3.2, w > 1000 ? 50 : 34); el.style.setProperty('--big', `${Math.max(16, k)}px`); el.style.setProperty('--small', `${Math.max(13, k * 0.58)}px`); };
     $('sayB').hidden = !two;
     const under = q.y + q.r * 1.16, beside = q.x + q.r * 1.16;
     if (!two && L.wide) box($('sayA'), beside + 4, b.y + 8, b.x + b.w - beside - 12, b.h - 16);
@@ -309,9 +310,16 @@ const TIGHT = ['tight', 'tiny', 'least'];
 function stake(list) {
   for (const id of ['sayA', 'sayB']) {
     const el = $(id);
-    el.querySelector('p').innerHTML = list.map(([word, n, short]) => `<i><s>${word}</s><em>${short}</em><u class="${n < 0 ? 'minus' : ''}">${n > 0 ? `＋${n}` : `−${-n}`}</u></i>`).join('');
+    el.querySelector('p').innerHTML = list.map(([word, n, short]) => `<i><s>${word}</s><em>${short}</em><u class="${n < 0 ? 'minus' : ''}">${n >= 0 ? `＋${n}` : `−${-n}`}</u></i>`).join('');
     el.classList.remove(...TIGHT);
     if (list.length) requestAnimationFrame(() => { for (const k of TIGHT) if (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) el.classList.add(k); });
+  }
+}
+/** 1つめの点（お駄賃・いま出たときの点）が上がったら、そこだけ書きかえる。 */
+function raise(n) {
+  for (const u of document.querySelectorAll('.say p i:first-child u')) if (u.textContent !== `＋${n}`) {
+    if (n) { u.classList.remove('up'); void u.offsetWidth; u.classList.add('up'); if (u.closest('#sayA')) tone(560 + n * 90, 0, 0.09, 0.07, 'triangle'); }
+    u.textContent = `＋${n}`;
   }
 }
 function say(big, small, hot = false) {
@@ -350,13 +358,14 @@ function finish() {
   const mine = rank[0];
   const none = S.hist.filter((h) => h === 'none').length;
   if (S.solo) {
-    $('rHead').textContent = ['いちばん、ぬくぬく', '2番めに、ぬくぬく', 'すこし、足が寒い', 'ほとんど、廊下にいた'][mine - 1];
+    const tied = order.filter((i) => i && S.score[i] === S.score[0]).map(label);
+    $('rHead').textContent = mine === 1 && tied.length ? `${tied.join('と')}と同点で、いちばん` : ['いちばん、ぬくぬく', '2番めに、ぬくぬく', 'すこし、足が寒い', 'ほとんど、廊下にいた'][mine - 1];
     const best = read(`${SLUG}:best`);
     const better = typeof best !== 'number' || S.score[0] > best;
     if (better) write(`${SLUG}:best`, S.score[0]);
     try { localStorage.setItem(`arcade:record:${SLUG}`, JSON.stringify({ label: `こたつの点 さいこう ${better ? S.score[0] : best}点`, updatedAt: Date.now() })); } catch { /* fine */ }
     const wentOut = S.score[0];
-    $('rText').textContent = none > 1 ? `だれも行かなかった用事が、${none}つ。じいちゃんの「どっこい」は、うそをつきません。` : better && typeof best === 'number' ? `これまでの最高、${best}点をこえました。` : `これまでの最高は、${better ? wentOut : best}点。`;
+    $('rText').textContent = none > 1 ? `だれも行かなかった用事が、${none}つ。待つほど、お駄賃は上がります。上がったら、だれかより先に。` : better && typeof best === 'number' ? `これまでの最高、${best}点をこえました。` : `これまでの最高は、${better ? wentOut : best}点。`;
   } else {
     $('rHead').textContent = `${order.filter((i) => rank[i] === 1).map(label).join('と')}が、いちばんぬくぬく`;
     const all = losers.length === n;

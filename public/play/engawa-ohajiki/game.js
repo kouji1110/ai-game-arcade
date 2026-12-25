@@ -162,7 +162,7 @@ function mull() {
 }
 function aimNow() {
   pull = null;
-  status(mode === 'futari' ? `${nameOf(g.turn)}がはじく番` : KIDS ? '' : 'あなたがはじく番', true);
+  status(mode === 'futari' ? `${nameOf(g.turn)}がはじく番` : KIDS ? '' : save.pulled ? 'あなたがはじく番' : 'うしろへ引いて、はなす', true);
   go('aim');
 }
 function kidsNext() {
@@ -230,7 +230,7 @@ function after() {
   if (kind === 'ok') pop(spot.x, spot.y - 26, mine && mode !== 'futari' ? 'もらった' : `${nameOf(to)}のもの`, 25, good ? YELLOW : '#ffffff');
   else {
     const q = kind === 'other' ? { x: s.third.x, y: s.third.y } : kind === 'fall' ? { x: s.fell[0].x, y: H - 22 } : { x: a.x, y: a.y };
-    pop(clamp(q.x, 60, W - 60), q.y - 27, WHY[kind], 24, '#ffb3a0', DARK, 1.7);
+    pop(clamp(q.x, 60, W - 60), q.y - 27, WHY[kind], 29, '#ffffff', DARK, 2.4);
   }
   if (good) sfx.get(g.got[to].length);
   else sfx.lost();
@@ -408,6 +408,12 @@ function flickBy(q) {
   if (phase !== 'aim') return;
   if (KIDS) return kidsFlick(q);
   if (q.len < 0.07) return;
+  // はじめての人が、当てたいほうへなぞったとき。負けにしないで、向きだけ言う
+  const { a, b } = pair;
+  if (!save.pulled && mode === 'vs' && (q.dx * (b.x - a.x) + q.dy * (b.y - a.y)) / dist(a, b) < -0.2) {
+    sfx.tick();
+    return status('反対へ。うしろへ引いて、はなす', true);
+  }
   if (!save.pulled) {
     save.pulled = true;
     keep();

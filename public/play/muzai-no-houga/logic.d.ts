@@ -10,3 +10,4 @@ export function verdict(votes: Votes): { yuzai: number; muzai: number; result: V
 export function points(votes: Votes, defendant: number, did: boolean, n: number): number[];
 export function ending(result: Vote, did: boolean, sentence: string): { head: string; tail: string };
 export function ranking(names: readonly string[], score: readonly number[]): { name: string; score: number; i: number; place: number }[];
+export function dealLap(n: number, rnd?: () => number): boolean[];

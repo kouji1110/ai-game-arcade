@@ -1,5 +1,5 @@
-import { CAKES, PEOPLE, THIN, WHOLE, cutAll, dailyOf, inside, lineOf, look, outline, serve, stars } from './logic.js';
-import { FACES, dish, face, lace, middle, onPlate, path, sizeOf, slice, table, top } from './draw.js';
+import { CAKES, PEOPLE, THIN, WHOLE, cutAll, dailyOf, inside, lineOf, look, outline, reason, serve, split, stars } from './logic.js';
+import { FACES, dish, face, lace, middle, onPlate, path, seam, sizeOf, slice, table, top } from './draw.js';
 import { DAILY, MORE, STAGES } from './cakes.js';
 
 const $ = (id) => document.getElementById(id);
@@ -92,7 +92,9 @@ let run = 0; // 画面を変えたら、前の動きを止めるための番号
 let duel = null;
 const need = () => (duel ? 2 : cake.who.length + 1);
 const gram = (g) => `${Math.round(g)}`;
-const wait = (ms) => new Promise((r) => setTimeout(r, calm.matches ? Math.min(ms, 350) : ms));
+/** 取っていくのを、もう見た人は、ケーキを押すと早送り。 */
+let hurry = false;
+const wait = (ms) => new Promise((r) => setTimeout(r, hurry ? Math.min(ms, 90) : calm.matches ? Math.min(ms, 350) : ms));
 const STAR = 'M12 1.800l3 6.500 7 .9-5.200 4.900 1.400 7-6.200-3.500-6.200 3.500 1.400-7L2 9.200l7-.9z';
 /** 星の形のクリーム。もらえなかった分は、皿に形だけ残る。 */
 const icing = (on) => (on ? [[8, '#3f9fd8'], [6, '#ffcf73'], [5, '#e8273f'], [3.5, '#ffcf73'], [1.5, '#ffffff'], [0, '#ffffff']] : [[3, '#4aa3da']]).map(([y, c]) => `<path d="${STAR}" transform="translate(0 ${y})" fill="${c}" stroke="${c}" stroke-width="1.600" stroke-linejoin="round"/>`).join('');
@@ -128,7 +130,8 @@ function spot(poly) {
   return best;
 }
 const shift = (piece) => {
-  if (pieces.length < 2) return [0, 0];
+  // まだ切るあいだは、はなさない。はなして見せると、つぎの線が、見えているのとちがう所を切る
+  if (pieces.length < 2 || phase === 'cut') return [0, 0];
   const [x, y] = spot(piece.poly);
   const l = Math.hypot(x, y) || 1;
   return [(x / l) * 11, (y / l) * 11];
@@ -136,8 +139,9 @@ const shift = (piece) => {
 /** 重さは、つまようじの旗に書いて、1切れにさす。 */
 const tag = (piece) => {
   const [x, y] = spot(piece.poly);
-  const t = `${gram(piece.g)}g`;
-  const w = t.length * 11.500 + 14;
+  // いもうとがいるときは、角の角度も書く。目で見くらべるのは、むずかしい
+  const t = `${gram(piece.g)}g${cake.who?.includes('imouto') && !duel ? ` ${Math.round(piece.angle)}度` : ''}`;
+  const w = t.length * 11.500 + 14 - (t.includes(' ') ? 6 : 0);
   return `<path d="M${x} ${y + 9}V${y - 34}" stroke="#0b3556" stroke-width="3" stroke-linecap="round"/><rect x="${x - w / 2}" y="${y - 36}" width="${w}" height="28" rx="3" fill="#ffffff" stroke="#0b3556" stroke-width="2.400"/><text class="tag" x="${x}" y="${y - 15}">${t}</text>`;
 };
 /** 手前のものが上になる順に描く。 */
@@ -147,7 +151,7 @@ function draw() {
   board.innerHTML = `${lace()}<g id="dish"></g>${table(cake)}<g id="slices">${order.map((p) => {
     const [x, y] = shift(p);
     const open = duel && phase === 'choose';
-    return `<g class="piece${open ? ' pick' : ''}" data-p="${pieces.indexOf(p)}"${open ? ` tabindex="0" role="button" aria-label="${pieces.indexOf(p) + 1}つめを取る"` : ''} style="transform:translate(${x}px,${y}px)">${slice(p, cake)}${pieces.length > 1 && !hide ? `<g class="label">${tag(p)}</g>` : ''}</g>`;
+    return `<g class="piece${open ? ' pick' : ''}" data-p="${pieces.indexOf(p)}"${open ? ` tabindex="0" role="button" aria-label="${pieces.indexOf(p) + 1}つめを取る"` : ''} style="transform:translate(${x}px,${y}px)">${slice(p, cake)}${phase === 'cut' ? seam(p) : ''}${pieces.length > 1 && !hide ? `<g class="label">${tag(p)}</g>` : ''}</g>`;
   }).join('')}</g><g id="guide"></g>`;
   drawLine();
   board.setAttribute('aria-label', `${CAKES[cake.shape].name}。いま${pieces.length}つ${!hide && pieces.length > 1 ? `（${pieces.map((p) => `${gram(p.g)}g`).join('、')}）` : ''}`);
@@ -232,12 +236,18 @@ const WHY = {
   thin: (r) => `${Math.floor(r.g)}gの切れはしができます。${THIN}gより軽いと、うすくて、たおれます。`,
   many: (r) => `それだと${r.n}切れになります。ほしいのは${need()}切れ。`,
 };
+/** うすすぎる切れはしを、赤くして見せる。 */
+function sliver() {
+  const thin = pieces.flatMap((p) => { const q = split(p.poly, line); return q.length > 1 ? q.filter((s) => look(s, cake).g < THIN) : []; });
+  $('guide').insertAdjacentHTML('beforeend', thin.map((q) => `<path d="${path(q)}" fill="#e8273f" stroke="#e8273f" stroke-width="9" stroke-linejoin="round" opacity=".85"/>`).join(''));
+}
 function cut() {
   if (phase !== 'cut' || !line) return;
   const r = cutAll(pieces, line, cake, need());
   if (r.why) {
     nope();
     say(WHY[r.why](r));
+    if (r.why === 'thin') sliver();
     return;
   }
   knife();
@@ -277,16 +287,18 @@ const TAKES = {
 };
 /** みんなが順番に取って、残りがあなたの分。 */
 async function hand() {
+  hurry = false;
   const me = run;
   $('tools').hidden = true;
   const { taken, mine } = serve(pieces, cake.who);
-  result = { taken, mine };
+  const why = taken.map((p, i) => reason(cake.who[i], p, [...taken.slice(i), mine]));
+  result = { taken, mine, why };
   await wait(500);
   for (let i = 0; i < taken.length; i++) {
     if (run !== me) return;
     const id = cake.who[i];
     drawWho(i, taken.slice(0, i));
-    say(`<span><b>${PEOPLE[id].name}</b>${TAKES[id][(i + tries) % 2]}</span>`);
+    say(`<span><b>${PEOPLE[id].name}</b>${TAKES[id][(i + tries) % 2]}${why[i] ? `<br>${why[i]}` : ''}</span>`);
     await wait(620);
     if (run !== me) return;
     const el = board.querySelector(`[data-p="${pieces.indexOf(taken[i])}"]`);
@@ -318,11 +330,13 @@ function remark(taken, mine, n) {
   const others = taken.map((p) => p.g);
   if (demo) return 'まねして切ってもかまいません。';
   if (n === 3) return mine.g > cake.best + 1 ? `AIが見つけた切り方（${cake.best}g）より多く残りました。` : `AIが見つけた切り方（${cake.best}g）とほとんど同じです。`;
-  if (mine.g < Math.min(...others)) return 'みんなのより小さいのが残りました。';
   if (mine.g > Math.max(...others) * 2) return '「……そっち、大きくない？」';
+  const best = others.indexOf(Math.max(...others));
+  // 大きいのを取られたときは、だれが、なぜ取ったのか
+  if (others[best] > mine.g + 0.5) return `いちばん大きい${gram(others[best])}gは、${PEOPLE[cake.who[best]].name}が取りました。${cake.who[best] === 'chichi' ? '' : result.why[best]}`;
   if (cake.who.includes('jii') && result.taken[cake.who.indexOf('jii')].g > 90) return 'じいちゃんは、もっと小さくてもにこにこしています。';
   if (cake.who.includes('oba') && taken[cake.who.indexOf('oba')].g > 90) return 'おばさんは、前の人が小さければ小さいので喜びます。';
-  return n ? 'もっと大きいのを持っていった人がいます。' : 'みんなは喜んでいます。';
+  return 'みんなのより大きい。でも、まだふやせます。';
 }
 function finish(taken, mine) {
   phase = 'done';
@@ -342,13 +356,13 @@ function finish(taken, mine) {
   }
   [0, 1, 2].slice(0, Math.max(1, n)).forEach((i) => tone([523, 659, 784][i], i * 0.11, 0.3, 'triangle', 0.14));
   const out = mode.kind === 'daily' && save.day.used >= TRIES;
-  const ai = demo || n === 3 ? '' : tries >= 3 || out ? `AIは${cake.best}g。` : '';
+  const ai = demo || n === 3 ? '' : tries >= 2 || out ? `AIは${cake.best}g。` : '';
   app.dataset.done = '';
   say(`<span><span class="won"><small>${demo ? 'AIの分' : 'あなたの分'}</small>${cakeWord(`${g}g`, (demo ? cake.cuts : cuts).at(-1)?.[0])}${demo ? '' : starRow(n)}</span>${ai}${remark(taken, mine, n)}</span>`);
   $('done').hidden = false;
   $('again').textContent = demo ? '切ってみる' : 'もう一度';
   $('again').hidden = mode.kind === 'daily' && out;
-  $('peek').hidden = demo || !(mode.kind === 'daily' ? out : n === 3 || tries >= 3);
+  $('peek').hidden = demo || !(mode.kind === 'daily' ? out : n === 3 || n === 0 || tries >= 2);
   const solved = n > 0 || (mode.kind === 'stage' && score(mode.n) > 0);
   $('next').hidden = mode.kind === 'daily' ? !out : mode.kind === 'stage' && !solved;
   // さいごのケーキでは、ボタンが3つならぶので短く
@@ -357,6 +371,7 @@ function finish(taken, mine) {
   if (!demo) report(taken, mine, n);
 }
 async function peek() {
+  hurry = false;
   fresh();
   demo = true;
   const me = run;
@@ -527,7 +542,7 @@ $('board').addEventListener('pointerdown', (e) => {
   if (phase !== 'cut' || demo || drag) return;
   e.preventDefault();
   const p = at(e);
-  drag = { id: e.pointerId, from: p, old: line, live: false };
+  drag = { id: e.pointerId, from: p, start: p, old: line, live: false };
   if (line) {
     const [a, b] = ends(line);
     const near = (q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 34;
@@ -547,6 +562,8 @@ $('board').addEventListener('pointermove', (e) => {
   const p = at(e);
   if (!drag.live && Math.hypot(p[0] - drag.from[0], p[1] - drag.from[1]) < 22) return;
   drag.live = true;
+  // はしの近くから引きはじめても、長く引いたら、新しい線（はしの直しは、少し動かすだけ）
+  if (Math.hypot(p[0] - drag.start[0], p[1] - drag.start[1]) > 100) drag.from = drag.start;
   const next = lineOf(...drag.from, ...p);
   if (Math.abs(next.d) < 168) line = next;
   drawLine();
@@ -639,7 +656,23 @@ $('home').addEventListener('click', title);
 $('how').addEventListener('click', rules);
 $('line').addEventListener('click', (e) => e.target.closest('[data-folk]') && folk());
 $('cut').addEventListener('click', cut);
-$('reset').addEventListener('click', fresh);
+/** 1本だけもどす。まだ1本も切っていなければ、引きかけの線を消す。 */
+function back() {
+  if (phase === 'cut' && line && cuts.length) {
+    line = null;
+    drawLine();
+    return say(guide());
+  }
+  if (phase !== 'cut' || !cuts.length) return fresh();
+  const kept = cuts.slice(0, -1);
+  fresh();
+  for (const [a, d] of kept) pieces = cutAll(pieces, { a, d }, cake, need()).pieces ?? pieces;
+  cuts = kept;
+  draw();
+  say(guide());
+}
+$('reset').addEventListener('click', back);
+board.addEventListener('pointerdown', () => phase === 'serve' && (hurry = true));
 $('again').addEventListener('click', () => (duel ? open({ kind: 'two' }) : fresh()));
 $('peek').addEventListener('click', peek);
 $('next').addEventListener('click', () => {
@@ -681,6 +714,6 @@ addEventListener('keydown', (e) => {
     else cut();
     e.preventDefault();
   }
-  if (k === 'r' && !duel && phase === 'cut' && !demo && mode.kind !== 'daily') fresh();
+  if (k === 'r' && !duel && phase === 'cut' && !demo && mode.kind !== 'daily') back();
 });
 title();

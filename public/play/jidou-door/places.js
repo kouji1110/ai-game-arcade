@@ -18,7 +18,7 @@ const PLACES = [
     minutes: 480,
     len: 100,
     rate: 0.85,
-    gauge: (temp) => '店内 ' + temp.toFixed(1) + '℃',
+    gauge: (temp) => (temp < 17.5 ? '凍るまで ' + (temp - 15).toFixed(1) + '℃' : '店内 ' + temp.toFixed(1) + '℃'),
     boss: '店長',
     staff: { coat: '#2f6d4e', hair: '#2b2420' },
     intruder: 'pigeon',
@@ -38,7 +38,7 @@ const PLACES = [
       some: 'ハトのことは、見なかったことにする',
       plain: '朝まで、おつかれさま',
     },
-    colors: { sky: '#141a30', night: true, out: '#2a2d33', line: 'rgba(255,255,255,0.04)', mat: '#3d3a36', floor: '#efe8d6', sign: '#f3efe2', stripe: '#f2d34b', signInk: '#23263a', wall: '#343846', edge: '#3a3d44', far: '#17191d' },
+    colors: { sky: '#141a30', night: true, out: '#4d6780', line: 'rgba(255,255,255,0.07)', mat: '#2c3b4a', floor: '#fdf1c6', sign: '#f3efe2', stripe: '#f2d34b', signInk: '#23263a', wall: '#343846', edge: '#8fa3b3', far: '#25303c' },
     rules: [
       { who: 'person', open: true, text: 'お店に入る人・出る人が来たら、押して開ける。' },
       { who: 'person2', open: false, text: '前を通りすぎるだけの人には、開けない。' },
@@ -182,6 +182,7 @@ const PLACES = [
     clock: (p) => Math.min(50, Math.floor(p * 50) + 1) + '年目',
     len: 80,
     rate: 0.9,
+    warm: 0.22, // もっと早くもどすと、だれにでも開ける人が、最後まで行けてしまう
     gauge: pct('のんびり'),
     boss: '受付',
     staff: { coat: '#6b5aa0', hair: '#8c8780' },

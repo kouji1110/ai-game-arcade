@@ -1,5 +1,5 @@
 import { CASES, QUESTIONS, SAMPLE } from './cases.js';
-import { MAX, MIN, askerOf, defendantOf, ending, pickCase, points, ranking, shuffle, verdict } from './logic.js';
+import { MAX, MIN, askerOf, dealLap, defendantOf, ending, pickCase, points, ranking, shuffle, verdict } from './logic.js';
 import { bearer, fit, paintRunner } from './runner.js';
 import { H, W, coatOf, judge, scene, seat } from './scenes.js';
 
@@ -113,7 +113,7 @@ function members() {
 view.addEventListener('input', (e) => { if (e.target.dataset.i) names[Number(e.target.dataset.i)] = e.target.value; });
 function begin() {
   const list = Array.from({ length: people }, (_, i) => names[i].trim().slice(0, 6) || `${i + 1}番さん`);
-  game = { names: list, score: list.map(() => 0), round: 0, solo: false };
+  game = { names: list, score: list.map(() => 0), lap: dealLap(list.length), round: 0, solo: false };
   court();
 }
 
@@ -122,7 +122,7 @@ function court() {
   const used = read('used', []);
   const { id, reset } = pickCase(CASES.map((c) => c.id), used);
   // 名前を入れても、だれの番かは画面の順のまま。事件とやったかどうかだけを、くじで決める。
-  Object.assign(game, { case: CASES.find((c) => c.id === id), did: Math.random() < 0.5, step: 0, votes: {}, over: false, used: reset ? [id] : [...used, id], ask: shuffle(QUESTIONS), who: defendantOf(game.round, game.names.length) });
+  Object.assign(game, { case: CASES.find((c) => c.id === id), did: game.lap[defendantOf(game.round, game.names.length)], step: 0, votes: {}, over: false, used: reset ? [id] : [...used, id], ask: shuffle(QUESTIONS), who: defendantOf(game.round, game.names.length) });
   const p = san(game.who);
   show({
     bar: barText(),

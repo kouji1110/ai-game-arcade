@@ -364,7 +364,7 @@ body { word-break: auto-phrase; --ph: 1; }
   --btn-in: inset 0 0 0 4px #8fa6ad;
   --btn-font: 'Title', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
   --btn-weight: 400;
-  --btn-size: 18px;
+  --btn-size: 21px;
 }
 /* ボタンここまで */
 /* 遊んでいるあいだも、遊び終えたあとも、ボタンははじめの画面と同じ物 */

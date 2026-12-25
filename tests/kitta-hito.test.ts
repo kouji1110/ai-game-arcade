@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DAILY, MORE, STAGES } from '../public/play/kitta-hito/cakes.js';
 import { FACES } from '../public/play/kitta-hito/draw.js';
-import { CAKES, PEOPLE, THIN, WHOLE, area, cutAll, dailyOf, lineOf, look, outline, play, serve, split, stars } from '../public/play/kitta-hito/logic.js';
+import { CAKES, PEOPLE, THIN, WHOLE, area, cutAll, dailyOf, lineOf, look, outline, play, reason, serve, split, stars } from '../public/play/kitta-hito/logic.js';
 
 type Cake = { shape: string; berries: number[][]; plate: number[] | null; seat?: number; who: string[]; best: number; cuts: [number, number][] };
 const ALL = [...STAGES, ...DAILY, ...MORE] as Cake[];
@@ -89,5 +89,22 @@ describe('用意したケーキ', () => {
     const week = ['2026-12-23', '2026-12-24', '2026-12-31', '2027-01-01'].map((d) => dailyOf(d, DAILY));
     expect(week[0]).toBe(DAILY[0]);
     expect(new Set(week).size).toBe(4);
+  });
+});
+
+describe('なぜ、それを取ったのか', () => {
+  it('says the numbers the choice was really made by', () => {
+    for (const cake of [...STAGES, ...MORE.slice(0, 20)]) {
+      let pieces = [look(outline(cake.shape), cake)];
+      for (const [a, d] of cake.cuts) pieces = cutAll(pieces, { a, d }, cake, cake.who.length + 1).pieces!;
+      const { taken, mine } = serve(pieces, cake.who);
+      taken.forEach((p: (typeof taken)[number], i: number) => {
+        const text = reason(cake.who[i], p, [...taken.slice(i), mine]);
+        const [own, next] = (text.match(/[\d.]+(?=[個度]|cm)/g) ?? []).map(Number);
+        if (next === undefined) return;
+        if (['ane', 'itoko'].includes(cake.who[i])) expect(own, text).toBeGreaterThan(next);
+        else expect(own, text).toBeLessThan(next);
+      });
+    }
   });
 });

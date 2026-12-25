@@ -55,7 +55,7 @@ export const GAME_LETTERS = [
   { slug: 'hitori-osouji', file: 'kaku', font: 'zen-kaku-gothic-new', weight: 900, from: ['index.html', 'game.js', 'draw.js', 'rooms.js'] },
   { slug: 'takoage', file: 'fude', font: 'yuji-syuku', weight: 400, from: TAKO, only: /[^一-龥]/, more: '0123456789' },
   { slug: 'takoage', file: 'fude-kanji', font: 'yuji-syuku', weight: 400, licence: 'fude', from: TAKO, only: /[一-龥]/ },
-  { slug: 'muzai-no-houga', file: 'fude', font: 'zen-antique', weight: 400, more: `${ALL_KANA}ー、。「」？！　＋−0123456789無罪有判決裁始見本何人番順自分目証拠一二三位事件被告障子影最後言出指開聞次終点同周遊方話返父母兄姉弟妹先生` },
+  { slug: 'muzai-no-houga', file: 'fude', font: 'zen-antique', weight: 400, more: `${ALL_KANA}ー、。「」？！　＋−0123456789無罪有判決裁始見本何人番順自分目証拠一二三位事件被告障子影最後言出指開聞次終点同周遊方話返数父母兄姉弟妹先生` },
   { slug: 'muzai-no-houga', file: 'jiken', font: 'zen-antique', weight: 400, licence: 'fude', more: muzai() },
   { slug: 'yofuke-oden', file: 'kiri', font: 'potta-one', weight: 400, more: '0123456789:/¥+！？…、 　円分売上夜更けののれんをしまうちょうちんが消えた店じまいひまなまずまずにぎわったの行列のできる屋台お客さんゼロ人品話聞いたさいこう記録もう一晩常連帳まだ固い頼まれていないすくった帰ってしまった捨てる音ありなしいちばん煮くずれおまかせつ大根たまごちくわこんにゃくはんぺん厚揚げすすめる遊び方とじるつづけるそれで回目ヤマおトキ源ミエ子新田くん角の席屋白井町' },
   { slug: 'ganjitsu-ichimai', file: 'te', font: 'yomogi', weight: 400, more: said('ganjitsu-ichimai', ['logic.js', 'game.js']) },

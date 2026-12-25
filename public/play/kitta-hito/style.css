@@ -268,3 +268,25 @@ body { word-break: auto-phrase; --ph: 1; }
   #done .btn { font-size: 13.5px; padding: 0 4px; }
   #done .btn.main { font-size: 14.5px; }
 }
+/* 低めのPC（1536×730 など）は、皿はそのままで、言葉とボタンだけ */
+@media (min-width: 1250px) and (min-height: 600px) and (min-aspect-ratio: 1/1) {
+  #app[data-screen='play'] #play { max-width: min(96vw, 1560px); grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); column-gap: 3vw; }
+  #line { justify-items: start; }
+  #line li { max-width: 220px; }
+  #msg { font-size: 21px; }
+}
+/* 広い画面: ケーキを大きく、みんなの皿と言葉も、ケーキに見あう大きさに */
+@media (min-width: 1250px) and (min-height: 820px) and (min-aspect-ratio: 1/1) {
+  #app[data-screen='play'] #play { max-width: min(96vw, 1560px); grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); column-gap: 3vw; }
+  #line { gap: 18px 14px; }
+  #line li { max-width: 250px; }
+  .who { height: 124px; }
+  .who > svg { width: 88px; height: 88px; }
+  .plate { left: 56px; width: calc(100% - 56px); max-width: 190px; height: 110px; }
+  .plate b { font-size: 23px; }
+  .plate .bit { transform: scale(2); }
+  .who strong { font-size: 24px; left: min(100% - 76px, 172px); }
+  #side { gap: 18px; padding-top: 26px; }
+  #msg { font-size: 24px; min-height: 104px; }
+  #side .btn { min-height: 64px; font-size: 21px; }
+}

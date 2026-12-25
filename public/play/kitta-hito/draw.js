@@ -63,6 +63,11 @@ export function slice(piece, cake) {
   const id = `c${++count}`;
   return `<clipPath id="${id}"><path d="${path(piece.poly)}"/></clipPath>${sides(piece.poly)}<g clip-path="url(#${id})">${top(cake)}</g>`;
 }
+/** 切ったけれど、まだはなしていないあいだの、包丁のあと。 */
+export const seam = (piece) => {
+  const d = piece.poly.map((a, i) => { const b = piece.poly[(i + 1) % piece.poly.length]; return a[2] ? `M${f(a[0])} ${f(a[1])}L${f(b[0])} ${f(b[1])}` : ''; }).join('');
+  return `<path d="${d}" fill="none" stroke="#3f9fd8" stroke-width="3" stroke-linecap="round"/>`;
+};
 export const middle = (poly) => {
   let s = 0;
   let x = 0;

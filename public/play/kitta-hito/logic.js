@@ -234,6 +234,36 @@ export function serve(pieces, who) {
   });
   return { taken, mine: left[0] };
 }
+/**
+ * なぜ、その1切れにしたのか。数で言う（2026-12-25: 280gの切れを妹に取られた人が、わけが分からずにやめかけた）。
+ * list は、その人が選んだときに残っていた全部。
+ */
+export function reason(id, piece, list) {
+  const rest = list.filter((p) => p !== piece);
+  const near = (score, high) => rest.map(score).sort((a, b) => (high ? b - a : a - b))[0];
+  const say = (score, high, text) => {
+    const mine = score(piece);
+    const next = near(score, high);
+    if (next === undefined) return '';
+    // 四捨五入で同じに見えるときは、小数まで言う
+    const n = [mine, next].map((v) => (Math.round(mine) === Math.round(next) ? Math.round(v * 10) / 10 : Math.round(v)));
+    return n[0] === n[1] ? '' : text(n[0], n[1]);
+  };
+  const one = (v) => Math.round(v * 10) / 10;
+  const berries = (high) => {
+    const next = near((p) => p.berries, high);
+    return next === undefined || one(next) === one(piece.berries) ? '' : `いちごが${one(piece.berries)}個。つぎに${high ? '多い' : '少ない'}のは${one(next)}個。`;
+  };
+  if (id === 'ane') return berries(true);
+  if (id === 'baa') return berries(false);
+  if (id === 'imouto') return say((p) => p.angle, false, (a, b) => `角が${a}度。つぎにとがったのは${b}度。`);
+  if (id === 'itoko') return say((p) => p.cream / 12, true, (a, b) => `クリームが${a}cm。つぎに長いのは${b}cm。`);
+  if (id === 'otouto' && piece.plate) return 'チョコの板が、いちばん多くのっていた。';
+  if (id === 'bucho') return 'いちばん近くにあった。';
+  if (id === 'oba') return '前の人のと、いちばん重さが近い。';
+  if (id === 'ren') return '残りの中で、2番めに重い。';
+  return id === 'jii' ? 'いちばん軽い。' : 'いちばん重い。';
+}
 /** 線のならびから、自分の分（g）。人数ぶんに切れていなければ -1。 */
 export function play(cake, cuts, least = THIN) {
   let pieces = [look(outline(cake.shape), cake)];
