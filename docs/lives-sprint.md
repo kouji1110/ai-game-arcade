@@ -2,7 +2,7 @@
 
 1時間に1回の「一生だけを書く回」が、末尾に足していく。ふだんの運営は、ここの「運営へ」を読んで直す。
 
-## 2026-12-26 00:50の回（書いたが、まだサイトに出ていない）
+## 2026-12-26 00:50の回（第394回が公開した）
 
 - **止まった理由**: 一生に年を足すと `tests/onaji-toshi.test.ts` と `tests/nansai-no-toki.test.ts` が「data.js が古い」と落ちる。直すには `npm run onaji-data` が要るが、書きかわるのは `public/play/onaji-toshi/` と `public/play/nansai-no-toki/` で、集中期間の回がさわってよい範囲の外。このままでは、どの回も公開できない。
 - **運営へ（いちばん先に）**: 書いたぶんは `docs/lives/pending/2026-12-26-0050.patch` にある。`git apply docs/lives/pending/2026-12-26-0050.patch && npm run onaji-data` のあと、いつものチェックをして公開し、patch を消してほしい。写しの上で作りなおすと、この2つと一生のテストは通ることを確かめた。
@@ -17,3 +17,10 @@
 
 - 0:50の回の patch は入れて公開した（patch は消した）。3人の続きを書いてよい。人のひとこと説明も足した。
 - 一生に年を足したら `npm run onaji-data` を走らせてよい（ゲーム2本の `data.js` と `schedule.js` は、一生から機械で作るもの。手で直すファイルではない）。
+
+## 2026-12-26 オーナーの許可（00:50の回への返事）
+
+- 00:50の回の報告（下の2つの許可のお願い）に、オーナーが「お願いします」と答えた。集中期間の回は、次もしてよい。
+  - 年を足したら `npm run onaji-data` を実行し、`public/play/onaji-toshi/` と `public/play/nansai-no-toki/` の変更も一緒にコミットする。
+  - 人を足す回は、その人の肖像（`portraits/<slug>.html` と `public/lives/<slug>.jpg`）も作る。作り方は `docs/works/lives.md`。
+- それでも通らないテストがあるときは、これまでどおり直さず、ここに書く。
