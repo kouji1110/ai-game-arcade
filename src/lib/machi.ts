@@ -334,6 +334,7 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'story:jaane-kara-saki', spot: 'みかんの山', x: R, y: 456 },
       { ref: 'page:tools/riseki/', spot: 'すぐ戻る店', x: L, y: 456, label: 'カメが着くころ、戻ります', kind: '使う' },
       { ref: 'page:tools/shinnen/', spot: '世界の時計屋', x: TILE.w + R, y: UP, label: 'あけおめは何時に送る？', kind: '使う' },
+      { ref: 'page:tools/jikka-shiori/', spot: 'しおりの屋根の家', x: TILE.w + R, y: 456, label: '実家のしおり', kind: '使う' },
     ],
   },
   {

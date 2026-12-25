@@ -88,10 +88,14 @@ export function step(st, s, dt) {
 /** 合っていれば ○、もっと合っていれば ◎。写真のピクセル */
 export const FINE = 13;
 
+/** 時計の中の拍子: period 秒ごとの lo〜hi のあいだだけ、その形になる（クジラのしおふき） */
+export const beatOf = (t, period) => (((t / period) % 1) + 1) % 1;
+
 /**
  * シャッターを切ったら。needs は [物, 点, 物, 点, 許すずれ]。
  * gap は、いちばん大きいずれ。miss は、合っていないものの一覧（どこからどこへ動けばよかったか）。
  */
+const off = (v, lo, hi) => (v < lo ? -1 : v > hi ? 1 : 0);
 export function judge(st, s) {
   const get = (id) => st.things.findIndex((th) => th.id === id);
   const miss = [];
@@ -103,7 +107,7 @@ export function judge(st, s) {
     const a = onFilm(st, st.things[i], s.t[i], n.at);
     const b = onFilm(st, st.things[j], s.t[j], n.on);
     const d = Math.hypot(a.x - b.x, a.y - b.y);
-    const soon = n.phase && (a.at.p < n.phase[0] ? -1 : a.at.p > n.phase[1] ? 1 : 0);
+    const soon = n.phase ? (a.at.p < n.phase[0] ? -1 : a.at.p > n.phase[1] ? 1 : 0) : n.beat ? off(beatOf(s.t[i], n.beat[0]), n.beat[1], n.beat[2]) : 0;
     if (d > n.ok || soon) miss.push({ a: n.a, b: n.b, from: [a.x, a.y], to: [b.x, b.y], d, phase: soon || 0 });
     else good += 1;
     gap = Math.max(gap, (d / n.ok) * 34);

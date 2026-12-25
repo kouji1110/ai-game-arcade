@@ -25,8 +25,9 @@ for (const st of STAGES.filter((s) => !only.length || only.includes(s.id))) {
   const movers = st.things.map((_, i) => i).filter((i) => st.things[i].go);
   let best = null;
   // カメを待つ写真では、だれもいない所を見て待つ
-  for (const order of st.id === 'tou' ? [[1, 0, -0.5]] : perms(movers)) {
-    for (let r = 0; r < (st.id === 'tou' ? 24 : 3); r += 1) {
+  const wait = st.id === 'medama';
+  for (const order of st.id === 'tou' ? [[1, 0, -0.5]] : wait ? perms(movers.filter((i) => !st.things[i].shy)).map((p) => [...p, -0.5]) : perms(movers)) {
+    for (let r = 0; r < (st.id === 'tou' || wait ? 24 : 3); r += 1) {
       let way = order.map((i) => [i, 0.3 + R() * (i < 0 ? 11 : 6)]);
       let c = cost(st, way);
       for (let i = 0; i < 220; i += 1) {

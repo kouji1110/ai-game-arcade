@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
 import { TOOLS } from '../../lib/tools';
+import { toolsPath } from '../../lib/paths';
 import { GRADE_GROUPS, MAX_AMOUNT, MAX_NAME, MAX_PER_AGE, TIERS, YEAR, yen } from '../../lib/otoshidama';
 
 const tool = TOOLS.find((t) => t.slug === 'otoshidama')!;
@@ -123,6 +124,7 @@ const steps = [
           <button type="button" class="btn btn-quiet" data-reset>見本にもどす</button>
         </p>
         <p class="od-sent" role="status" data-sent></p>
+        <p class="tool-note">合計とお札の枚数は、<a href={`${toolsPath(import.meta.env.BASE_URL)}jikka-shiori/`}>実家のしおり</a>の「おとなだけの控え」にも出ます。</p>
         <p class="tool-note">銀行の窓口は、年内は12月30日（水）まで。窓口や両替の決まりは銀行ごとにちがいます。</p>
         <p class="tool-note">入れた名前と金額は、このブラウザの中だけに保存します。「このページを送る」で送るのは題名とアドレスだけです。</p>
       </section>

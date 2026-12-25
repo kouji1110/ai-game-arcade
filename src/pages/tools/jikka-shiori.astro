@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import { TOOLS } from '../../lib/tools';
+import { toolsPath } from '../../lib/paths';
+import { sampleState } from '../../lib/jikka-shiori';
+import { H, PAGE_NAMES, W, drawPage, paperOf, toSvg } from '../../lib/jikka-shiori-pages';
+
+const tool = TOOLS.find((t) => t.slug === 'jikka-shiori')!;
+const base = import.meta.env.BASE_URL;
+const first = sampleState();
+---
+
+<BaseLayout title={tool.title} description={tool.summary}>
+  <div class="ks" data-ks data-mode="sample">
+    <section class="ks-stage" aria-label="しおり">
+      <div class="ks-head">
+        <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
+        <h1>{tool.title}</h1>
+      </div>
+
+      <div class="ks-book">
+        <div class="ks-leaf" data-ks-leaf style={`background:${paperOf(first, 0)}`}>
+          <svg data-ks-svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="しおりの表紙" set:html={toSvg(drawPage(first, 0))} />
+        </div>
+        <button type="button" class="ks-turn is-prev" data-ks-turn="-1" aria-label="前のページ">‹</button>
+        <button type="button" class="ks-turn is-next" data-ks-turn="1" aria-label="次のページ">›</button>
+      </div>
+      <div class="ks-tabs" role="group" aria-label="ページ">
+        {PAGE_NAMES.map((name, i) => <button type="button" data-ks-page={i} aria-pressed={i === 0 ? 'true' : 'false'}>{name}</button>)}
+      </div>
+
+      <div class="ks-desk">
+        <div class="ks-start" data-ks-start>
+          <p>年末年始に集まる人の部屋わり・予定・係を、遠足のしおりにして家族に送れます。A4の紙1枚に刷って折ると、8ページの小さな本になります。</p>
+          <button type="button" class="ks-go" data-ks-make>うちのしおりを作る</button>
+          <p class="ks-small">いま見えているのは見本です。めくれます。</p>
+        </div>
+        <div class="ks-read" data-ks-read hidden>
+          <h2>あなたはだれですか？</h2>
+          <div class="ks-names" data-ks-names></div>
+          <div class="ks-mine" data-ks-mine aria-live="polite"></div>
+        </div>
+        <div class="ks-edit" data-ks-edit hidden>
+          <div data-ks-pane></div>
+          <button type="button" class="ks-on" data-ks-on></button>
+        </div>
+        <div class="ks-send" data-ks-send-box hidden>
+          <button type="button" class="ks-go" data-ks-send>リンクで家族に送る</button>
+          <button type="button" class="ks-sub" data-ks-image>画像にする</button>
+          <button type="button" class="ks-sub" data-ks-pdf>A4のPDF</button>
+          <button type="button" class="ks-sub" data-ks-print>印刷する</button>
+          <p role="status" data-ks-said></p>
+        </div>
+        <p class="ks-other" data-ks-other hidden><button type="button" data-ks-copy>このしおりを書きかえて使う</button></p>
+      </div>
+    </section>
+
+    <section class="ks-under" data-ks-under hidden aria-labelledby="ks-adult">
+      <h2 id="ks-adult">おとなだけの控え</h2>
+      <p>送るしおりには入りません。お年玉の額は子どもに見えません。</p>
+      <div data-ks-adult></div>
+    </section>
+
+    <section class="ks-fold" aria-labelledby="ks-fold">
+      <h2 id="ks-fold">A4の紙1枚を8ページの本に折る</h2>
+      <ol>
+        <li>
+          <svg viewBox="0 0 160 120" aria-hidden="true"><path class="ks-p" d="M14 24H146V98H14z" /><path class="ks-f" d="M47 24V98M80 24V98M113 24V98M14 61H146" /></svg>
+          <span>片面に刷って、8つに折り目をつけて開く</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 160 120" aria-hidden="true"><path class="ks-p" d="M14 24H146V98H14z" /><path class="ks-f" d="M47 24V98M80 24V98M113 24V98M14 61H47M113 61H146" /><path class="ks-c" d="M47 61H113" /></svg>
+          <span>まん中の太い線だけを切る</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 160 120" aria-hidden="true"><path class="ks-p" d="M8 44L46 44L80 26L114 44H152V86H114L80 104L46 86H8z" /><path class="ks-f" d="M46 44V86M114 44V86" /><path class="ks-q" d="M46 44L80 62L114 44L80 26z" /><path class="ks-f" d="M80 62V104" /><path class="ks-a" d="M10 100H34M28 94l7 6l-7 6M150 100H126M132 94l-7 6l7 6" /></svg>
+          <span>よこ長に半分に折り、両はしをまん中へ押す</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 160 120" aria-hidden="true"><path class="ks-p" d="M52 14H108V96H52z" /><path class="ks-f" d="M108 18l5 3V101H58l-6 -5" /><path class="ks-t" d="M64 34H96M68 46H92" /><path class="ks-t" d="M66 84v-14l14 -10l14 10v14z" /></svg>
+          <span>表紙が前にくるようにたたむ</span>
+        </li>
+      </ol>
+      <p>紙の色は刷られません。色のついた紙に刷ると、表紙に色がつきます。プリンターがない人は、PDFを保存してコンビニで刷れます。</p>
+      <p>書いたことは、このブラウザの中だけに残ります。送ったリンクには名前が入っていて、リンクを持っている人は読めます。このサイトのサーバーには届きません。このツールは{tool.aiTools.join('と')}が作りました。</p>
+    </section>
+    <img class="ks-paper" data-ks-paper alt="" hidden />
+  </div>
+
+  <NextPicks current="tool:jikka-shiori" intro />
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { initJikkaShiori } from '../../scripts/jikka-shiori';
+
+  onPage('tool-jikka-shiori', initJikkaShiori);
+</script>
+
+<style is:global>
+  @import '../../styles/tools.css';
+  @import '../../styles/tools-jikka-shiori-ji.css';
+  @import '../../styles/tools-jikka-shiori.css';
+</style>

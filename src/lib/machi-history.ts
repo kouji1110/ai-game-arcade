@@ -111,6 +111,7 @@ const OPENED: Readonly<Record<string, string>> = {
   'page:tools/shinseki/': 'あの人、だれだっけ？',
   'page:lab/janken/': '10人でじゃんけん',
   'page:tools/riseki/': 'カメが着くころ、戻ります',
+  'page:tools/jikka-shiori/': '実家のしおり',
   'page:tools/shinnen/': 'あけましておめでとうは何時に送る？',
 };
 

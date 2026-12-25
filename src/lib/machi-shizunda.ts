@@ -11,7 +11,6 @@ import { INK, at, circ, land, lights, line, path, put, rect, words } from './mac
 
 type Empty = 'shashin' | 'taiyaki' | 'kao' | 'kutsu' | 'kasa' | 'mizu';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-    [1320, 456, 'taiyaki'],
 ];
 
 const SEA = '#5b98b9';
@@ -286,6 +285,15 @@ function utagai(x: number, y: number) {
   put(rect(x - 14, y - 28, 28, 28, '#12807a', 3) + circ(x + 8, y - 13, 2.2, CREAM));
 }
 
+/** しおりの屋根の家: ひらいて伏せた黄色い本が屋根。リュックの子が着いたところ */
+function shioriNoIe(x: number, y: number) {
+  put(rect(x - 58, y - 78, 116, 78, '#efe2c4') + path(`M${x} ${y - 128}l84 56-8 12-76-50-76 50-8-12Z`, CREAM) + path(`M${x - 5} ${y - 138}h10l86 58-7 11-84-56-84 56-7-11Z`, '#f1cf52'));
+  put(line(`M${x} ${y - 122}l78 52M${x} ${y - 122}l-78 52`, '#b9ac8c', 2) + path(`M${x + 6} ${y - 116}h10v34l-5-6-5 6Z`, RED));
+  put(rect(x - 14, y - 46, 28, 46, '#2a2a66', 2) + rect(x - 48, y - 58, 26, 24, '#7f98a3', 2) + rect(x + 24, y - 58, 26, 24, '#7f98a3', 2));
+  lights.push(rect(x - 48, y - 58, 26, 24, '#ffd45c', 2) + rect(x + 24, y - 58, 26, 24, '#ffd45c', 2));
+  put(line(`M${x - 72} ${y - 8}v7M${x - 64} ${y - 8}v7`, INK, 5) + rect(x - 80, y - 33, 24, 26, '#33608f', 8) + circ(x - 68, y - 42, 9, INK) + path(`M${x - 78} ${y - 43}a10 10 0 0 1 20 0Z`, RED) + circ(x - 68, y - 55, 3, CREAM) + rect(x - 76, y - 32, 16, 19, '#ffd21e', 4));
+}
+
 export function drawShizunda() {
   land(drowned(-720, 2160, 'wide', 0, 560));
   street();
@@ -293,7 +301,7 @@ export function drawShizunda() {
   const homes: readonly (readonly [string, number, number, (x: number, y: number) => void])[] = [
     ['game:norimaki', 362, 196, norimaki], ['page:lab/janken/', 362, 456, hiroba], ['story:koko-wa-watashi', 842, 456, harai],
     ['game:ato-go-miri', 1082, 196, tokoya], ['page:tools/shinnen/', 1320, 196, tokeiya],
-    ['game:yamabiko-denwa', 600, 196, denwakyoku], ['story:nanakai-de', 842, 196, banebiru], ['game:wazato-maketa', 122, 196, utagai], ['art:neko-no-ue', 1082, 456, nekoNoIe], ['story:jaane-kara-saki', 600, 456, mikanYama], ['page:tools/riseki/', 122, 456, sugumodoru],
+    ['game:yamabiko-denwa', 600, 196, denwakyoku], ['story:nanakai-de', 842, 196, banebiru], ['game:wazato-maketa', 122, 196, utagai], ['art:neko-no-ue', 1082, 456, nekoNoIe], ['story:jaane-kara-saki', 600, 456, mikanYama], ['page:tools/riseki/', 122, 456, sugumodoru], ['page:tools/jikka-shiori/', 1320, 456, shioriNoIe],
   ];
   for (const [ref, x, y, draw] of homes) {
     at(ref);

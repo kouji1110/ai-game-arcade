@@ -199,6 +199,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'tool:hatsuhinode', min: 3, feel: 'touch', say: { hitori: '砂浜で日の出を待って、見えたらすぐ、ねころびます。', futari: '元日の朝、どこの海へ何時に行くかを決めます。', kodomo: '100mの展望台をおりる間に、日の出を何回見られるか。' } },
   { ref: 'tool:tenohira', min: 3, feel: 'talk', say: { hitori: '広い公園や砂浜へ行く前に。何歩はなれるかが出ます。', kodomo: 'お父さんを手のひらに乗せる写真を、外で本当に撮ります。' } },
   { ref: 'tool:shugo-shashin', min: 3, feel: 'talk', say: { hitori: '帰省の前にだれを前に座らせるかを決めておきます。', minna: '人数と背を入れて、出てきた絵のとおりに並びます。' } },
+  { ref: 'tool:jikka-shiori', min: 5, feel: 'talk', say: { hitori: '年末年始に集まる人の部屋と係を決めて、家族に送ります。', kodomo: '刷った紙を折って切るのは子ども。8ページの本になります。', minna: '係は、くじで決めます。文句があるなら、みかん係へ。' } },
   { ref: 'tool:futon', min: 3, feel: 'talk', say: { hitori: '帰省の前に実家の6畳に何人ねられるかを見ます。', minna: 'だれが入口の近くにねるか、絵を見ながら決めます。' } },
   { ref: 'tool:pochibukuro', min: 10, feel: 'think', say: { hitori: 'お年玉の数だけ、動物を選んで刷ります。', kodomo: '大人が切って、のりは子ども。舌を引く役も。', futari: '1人が切って、1人が貼ると、早くできます。', minna: '1人1ぴきずつ作って、口をあけくらべます。' } },
   { ref: 'tool:katagami', min: 10, feel: 'think', say: { hitori: '紙1枚で、窓のかざりを1つ。灰色を切るだけです。', kodomo: '大人が折って切り、子どもが開く係。裏の白が出ます。', futari: '2人でちがう紋を刷って、開くまで見せないで。', minna: '小を4枚ずつ刷って、みんなで窓いっぱいに貼ります。' } },

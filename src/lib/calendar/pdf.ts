@@ -1,4 +1,4 @@
-/** JPEG を1枚1ページにした、いちばん小さな形の PDF（A4 たて）。 */
+/** JPEG を1枚1ページにした、いちばん小さな形の PDF（A4。よこ長の絵は、紙もよこ）。 */
 export interface PdfPage {
   jpeg: Uint8Array;
   width: number;
@@ -36,8 +36,9 @@ export function jpegPdf(pages: readonly PdfPage[], title: string): Uint8Array {
   object(3, `<< /Title <feff${hex}> >>`);
   pages.forEach((p, i) => {
     const n = first(i);
-    object(n, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${A4[0]} ${A4[1]}] /Resources << /XObject << /I ${n + 2} 0 R >> >> /Contents ${n + 1} 0 R >>`);
-    const draw = `q ${A4[0]} 0 0 ${A4[1]} 0 0 cm /I Do Q`;
+    const [w, h] = p.width > p.height ? [A4[1], A4[0]] : A4;
+    object(n, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /XObject << /I ${n + 2} 0 R >> >> /Contents ${n + 1} 0 R >>`);
+    const draw = `q ${w} 0 0 ${h} 0 0 cm /I Do Q`;
     object(n + 1, `<< /Length ${draw.length} >>`, draw);
     object(n + 2, `<< /Type /XObject /Subtype /Image /Width ${p.width} /Height ${p.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpeg.length} >>`, p.jpeg);
   });

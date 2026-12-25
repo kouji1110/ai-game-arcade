@@ -429,7 +429,7 @@ function title() {
   FirstHand.hide();
   $('sheet').hidden = true;
   app.dataset.screen = 'title';
-  $('goNote').textContent = count() === STAGES.length ? '10枚ぜんぶ撮った' : count() ? `${next() + 1}枚めから` : '';
+  $('goNote').textContent = count() === STAGES.length ? `${STAGES.length}枚ぜんぶ撮った` : count() ? `${next() + 1}枚めから` : '';
   labels();
 }
 function labels() {

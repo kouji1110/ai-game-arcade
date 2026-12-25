@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import ways from './fixtures/pinto-ways.json';
 import { follow } from '../public/play/pinto-ga-au-to/follow.js';
-import { DEEP, begin, going, hit, judge, metres, onFilm, place, scaleOf, step } from '../public/play/pinto-ga-au-to/logic.js';
+import { DEEP, beatOf, begin, going, hit, judge, metres, onFilm, place, scaleOf, step } from '../public/play/pinto-ga-au-to/logic.js';
 import { STAGES } from '../public/play/pinto-ga-au-to/stages.js';
 
 const stage = (id: string) => STAGES.find((s) => s.id === id)!;
@@ -72,5 +72,31 @@ describe('ピントが合うと動く', () => {
     const fune = stage('te').things[0]!;
     expect(place(fune, 50).u).toBe(0.965);
     expect(place(fune, 0).u).toBeLessThan(place(fune, 5).u);
+  });
+
+  it('11枚めからは、輪にさわらなくても、1つを見続けても撮れない', () => {
+    expect(STAGES).toHaveLength(14);
+    for (const st of STAGES.slice(10)) {
+      // null は、輪にさわらない
+      for (const i of [null, ...st.things.keys()]) {
+        let s = begin(st);
+        let solved = false;
+        for (let k = 0; k < 40 * 60 && !solved; k += 1) {
+          s = step(st, i === null ? s : { ...s, aim: place(st.things[i]!, s.t[i]!).u }, 1 / 60);
+          solved = k % 3 === 0 && judge(st, s).ok;
+        }
+        expect(solved, `${st.id} ${i}`).toBe(false);
+      }
+    }
+  });
+
+  it('しおは、高くふいている間だけ数える', () => {
+    expect(beatOf(3.1 * 2.5, 3.1)).toBeCloseTo(0.5);
+    const st = stage('shiofuki');
+    const { state } = follow(st, (ways as Record<string, number[][]>).shiofuki!);
+    expect(judge(st, state).ok).toBe(true);
+    // クジラの場所を変えずに拍子だけ見る
+    const early = { ...st, needs: [{ ...st.needs[0]!, beat: [3.1, 2, 3] }] };
+    expect(judge(early, state).miss[0]?.phase).toBe(-1);
   });
 });

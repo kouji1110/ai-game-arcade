@@ -237,6 +237,14 @@ export const TOOLS: Tool[] = [
     draft: false,
     aiTools: ['Claude Opus 5.6', 'Claude Sonnet 5.6'],
   },
+  {
+    slug: 'jikka-shiori',
+    title: '実家のしおり',
+    summary: '年末年始に集まる人の部屋わり・予定・係を、遠足のしおりにして家族に送れます。A4の紙1枚に刷って折ると、8ページの小さな本になります。',
+    publishedAt: '2026-12-26T07:25:00+09:00',
+    draft: false,
+    aiTools: ['Claude Opus 5.6'],
+  },
 ];
 
 /** 下書きをのぞき、新しい順（同じ日はタイトル順）。新しい配列を返す。 */
@@ -258,7 +266,7 @@ export interface ToolGroup {
 }
 /** どんなときに使うか。新しいツールは、ここにも足す（忘れても「ほかの道具」に出る）。 */
 const GROUPS: readonly { title: string; slugs: readonly string[]; newYear?: boolean }[] = [
-  { title: '年末年始に', slugs: ['aruku-nenga', 'shinnen', 'gyouretsu', 'shinseki', 'calendar', 'otoshidama', 'pochibukuro', 'kakizome', 'hatsuhinode', 'nenga', 'futon', 'shugo-shashin', 'tenohira'], newYear: true },
+  { title: '年末年始に', slugs: ['jikka-shiori', 'aruku-nenga', 'shinnen', 'gyouretsu', 'shinseki', 'calendar', 'otoshidama', 'pochibukuro', 'kakizome', 'hatsuhinode', 'nenga', 'futon', 'shugo-shashin', 'tenohira'], newYear: true },
   { title: '切る・包む・運ぶ前に', slugs: ['cake', 'tsutsumi', 'kagu', 'katagami'] },
   { title: 'だれかとのことに', slugs: ['stamp', 'atete', 'warikan', 'kuji', 'tegami', 'tsumetaku-mienai'] },
   { title: '出かける前と、時間のことに', slugs: ['kagi', 'riseki', 'gyakusan', 'koe-no-jikan', 'kiriban'] },
@@ -289,6 +297,7 @@ export interface TodaysTool {
 /** 看板の上に書く、だれのための道具か。 */
 const FOR_WHOM: Readonly<Record<string, string>> = {
   cake: 'ケーキを切る人に',
+  'jikka-shiori': '家族が集まる前に',
   futon: '帰省の人を泊める前に',
   hatsuhinode: '初日の出を見る人に',
   otoshidama: 'お年玉を用意する人に',
@@ -319,7 +328,8 @@ const FOR_WHOM: Readonly<Record<string, string>> = {
 const SEASON: readonly { from: string; to: string; slug: string }[] = [
   { from: '12-01', to: '12-23', slug: 'tsutsumi' },
   { from: '12-24', to: '12-25', slug: 'cake' },
-  { from: '12-26', to: '12-30', slug: 'futon' },
+  { from: '12-26', to: '12-29', slug: 'jikka-shiori' },
+  { from: '12-30', to: '12-30', slug: 'futon' },
   { from: '12-31', to: '12-31', slug: 'hatsuhinode' },
   { from: '01-01', to: '01-01', slug: 'hatsuhinode' },
   { from: '01-02', to: '01-02', slug: 'kakizome' },

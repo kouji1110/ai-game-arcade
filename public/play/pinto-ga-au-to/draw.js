@@ -795,10 +795,166 @@ function te(c) {
   limb(c, [[-0.003, 0.082], [-0.048, 0.081], [-0.083, 0.052]], 0.028, SKIN);
 }
 
+/* ---- 11枚めから ---- */
+/** こいのぼり。口が (0,0)、長さ 3（下へ）。風に尾がゆれる */
+function koi(c, t, body, dark, belly) {
+  const w = Math.sin(t * 5) * 0.12;
+  const p = P(`M0 0C.42 .06 .6 .6 .52 1.3C.46 2 .24 2.3 ${0.2 + w} 2.55L${0.62 + w * 1.6} 3.15L${w * 1.4} 2.86L${-0.6 + w * 1.6} 3.15L${-0.2 + w} 2.55C-.24 2.3 -.46 2 -.52 1.3C-.6 .6 -.42 .06 0 0Z`);
+  face(c, p, body, dark, 0.16, -0.08);
+  c.save();
+  c.clip(p);
+  dot(c, 0, 1.6, 0.27, belly, 0.85);
+  c.strokeStyle = 'rgba(255,255,255,.55)';
+  c.lineWidth = 0.055;
+  for (let row = 0; row < 4; row += 1) {
+    for (let i = -1; i <= 1; i += 1) {
+      c.beginPath();
+      c.arc(i * 0.34 + (row % 2) * 0.17 - 0.08, 0.98 + row * 0.32, 0.17, 0.1 * Math.PI, 0.9 * Math.PI);
+      c.stroke();
+    }
+  }
+  c.restore();
+  // 口の輪と、大きな目
+  c.strokeStyle = '#f2c14b';
+  c.lineWidth = 0.11;
+  c.beginPath();
+  c.ellipse(0, 0.07, 0.19, 0.07, 0, 0, TAU);
+  c.stroke();
+  for (const k of [-1, 1]) {
+    dot(c, k * 0.23, 0.46, 0.19, '#fff8e8');
+    dot(c, k * 0.23, 0.44, 0.1, '#14181a');
+  }
+}
+/** つりざおを持ったお父さん。針は (0.9,-1.8) と (0.5,-1.3) */
+function tsuri(c, t) {
+  for (const k of [-1, 1]) {
+    arm(c, [[k * 0.09, -0.82], [k * 0.14, -0.42], [k * 0.17, -0.03]], 0.15, '#4a5670', '#313a50');
+    dot(c, k * 0.19, -0.02, 0.09, '#2a2024', 0.045);
+  }
+  torso(c, 0.42, -1.38, '#5aa8a0', '#3b7f7c', -0.76);
+  neck(c, 0, -1.47, 0.1);
+  head(c, 0, -1.57, 0.125, { turn: 0.6, up: 0.3, mouth: 'open', t, long: 1.16 });
+  c.strokeStyle = '#2a2024';
+  c.lineWidth = 0.012;
+  for (const x of [-0.005, 0.085]) {
+    c.beginPath();
+    c.ellipse(x, -1.575, 0.036, 0.033, 0, 0, TAU);
+    c.stroke();
+  }
+  face(c, P('M-.13 -1.56C-.15 -1.76 .15 -1.76 .13 -1.62C.08 -1.68 .02 -1.68 -.04 -1.66C-.09 -1.65 -.12 -1.62 -.13 -1.56Z'), HAIR, '#241a1c', 0.02, -0.02);
+  // さおと、2本の糸と針
+  limb(c, [[0.05, -0.9], [0.5, -1.55], [0.96, -2.04]], 0.028, '#8a5a34');
+  for (const [x, y0, y1] of [[0.9, -1.98, -1.8], [0.5, -1.55, -1.3]]) {
+    limb(c, [[x, y0], [x, y1]], 0.008, '#14181a');
+    c.strokeStyle = '#14181a';
+    c.lineWidth = 0.013;
+    c.beginPath();
+    c.arc(x - 0.028, y1, 0.028, 0, Math.PI * 0.95);
+    c.stroke();
+  }
+  arm(c, [[-0.18, -1.28], [-0.26, -1.0], [0.04, -0.9]], 0.1, SKIN, SKIN2);
+  arm(c, [[-0.17, -1.3], [-0.24, -1.12]], 0.14, '#5aa8a0', '#3b7f7c');
+  arm(c, [[0.18, -1.28], [0.34, -1.1], [0.22, -1.13]], 0.1, SKIN, SKIN2);
+  arm(c, [[0.17, -1.3], [0.28, -1.17]], 0.14, '#5aa8a0', '#3b7f7c');
+  dot(c, 0.06, -0.92, 0.055, SKIN);
+  dot(c, 0.22, -1.14, 0.055, SKIN);
+}
+/** 朝の太陽。ちょうど黄身の色 */
+function taiyou(c) {
+  dot(c, 0, 0, 1, '#f39a1e');
+  dot(c, 0.06, -0.08, 0.88, '#ffbc2b');
+  dot(c, 0.34, -0.38, 0.22, 'rgba(255,255,255,.75)', 0.13, 0.7);
+}
+/** 平たい雲。白身の形 */
+function shiromi(c) {
+  c.scale(1.1, 0.6);
+  const shape = 'M-1.7 .08C-1.85 -.3 -1.2 -.34 -1 -.44C-.6 -.66 -.2 -.42 .1 -.52C.6 -.68 .9 -.36 1.25 -.34C1.85 -.3 1.9 .16 1.45 .3C1.1 .62 .5 .46 .1 .56C-.4 .7 -.8 .42 -1.2 .42C-1.6 .42 -1.64 .24 -1.7 .08Z';
+  face(c, P(shape), '#fffdf6', '#e8dfc8', 0.12, -0.1);
+}
+/** フライパンを出すお母さん。フライパンのふちは y = -1.0、まん中が x = 0.52 */
+function pan(c, t) {
+  const y = -1.36;
+  const r = 0.122;
+  dot(c, -0.13, y - 0.02, 0.085, '#2c2126', 0.09);
+  dot(c, -0.02, y - 0.02, r * 1.14, '#2c2126', r * 1.18);
+  neck(c, 0, y + 0.1, 0.07);
+  torso(c, 0.34, -1.17, '#c8503c', '#963226');
+  face(c, P('M-.11 -1.08L.11 -1.08L.12 -.86L.19 -.82L.2 0L-.2 0L-.19 -.82L-.12 -.86Z'), '#fff6e6', '#dccfb8', 0.04, -0.02);
+  head(c, 0, y, r, { turn: 0.75, up: 0, mouth: 'smile', t });
+  const f = new Path2D();
+  f.moveTo(-r * 1.1, y + 0.05);
+  f.bezierCurveTo(-r * 1.25, y - r * 1.3, r * 0.5, y - r * 1.55, r * 1.0, y - r * 0.5);
+  f.bezierCurveTo(r * 0.5, y - r * 0.75, -r * 0.35, y - r * 0.55, -r * 0.55, y + 0.06);
+  f.closePath();
+  face(c, f, '#2c2126', '#1c1418', 0.02, -0.03);
+  limb(c, [[0.13, -0.962], [0.3, -0.968]], 0.055, '#22242b');
+  // 浅いなべを、横から
+  face(c, P('M.27 -1H.77L.72 -.925Q.52 -.9 .32 -.925Z'), '#3a3d46', '#22242b', 0.05, -0.02);
+  limb(c, [[0.272, -1], [0.768, -1]], 0.016, '#8d919c');
+  arm(c, [[0.11, -1.08], [0.14, -0.86], [0.2, -0.955]], 0.07, SKIN, SKIN2);
+  arm(c, [[0.11, -1.09], [0.14, -0.95]], 0.11, '#c8503c', '#963226');
+  dot(c, 0.205, -0.958, 0.045, SKIN);
+}
+/** クジラ。背中の穴の下が (0,0)。3.1秒ごとに、しおをふく（拍子は stages.js の beat） */
+function kujira(c, t) {
+  const q = (((t / 3.1) % 1) + 1) % 1;
+  const up = Math.max(0, Math.min(1, (q - 0.3) / 0.12)) * (q > 0.8 ? Math.max(0, 1 - (q - 0.8) / 0.12) : 1);
+  if (up > 0.02) {
+    const top = -0.3 - 3.5 * up;
+    c.save();
+    limb(c, [[0, -0.25], [0, top]], 0.24, '#e9f7ff');
+    for (const k of [-1, 1]) {
+      limb(c, [[0, top + 0.1], [k * 0.55 * up, top - 0.45 * up], [k * 1.15 * up, top + 0.25]], 0.22, '#ffffff');
+      limb(c, [[0, top + 0.3], [k * 0.45 * up, top + 0.15], [k * 0.7 * up, top + 0.8 * up]], 0.13, '#e9f7ff');
+      for (const [x, y, r] of [[1.35, 0.6, 0.13], [0.95, 1.1, 0.09], [1.5, 0.05, 0.08], [0.45, -0.7, 0.11]]) dot(c, k * x * up, top + y, r, '#ffffff');
+    }
+    c.restore();
+  }
+  const body = P('M-1 .08C-1 -.3 -.45 -.42 .15 -.4C.7 -.36 .95 -.08 1.15 -.16C1.2 -.34 1.34 -.5 1.55 -.52C1.5 -.34 1.5 -.3 1.52 -.24C1.6 -.3 1.74 -.28 1.82 -.2C1.62 -.14 1.46 0 1.3 .14C.9 .44 -.9 .5 -1 .08Z');
+  c.save();
+  c.scale(0.82, 0.9);
+  c.translate(-0.36, 0);
+  face(c, body, '#2f4a6b', '#1f3350', 0.08, -0.08);
+  limb(c, [[-0.72, 0.02], [-0.6, -0.04], [-0.48, 0.02]], 0.05, '#14181a');
+  c.restore();
+  for (const [x, w] of [[-0.55, 0.45], [0.35, 0.6]]) dot(c, x, 0.36 + Math.sin(t * 3 + x) * 0.02, w, '#dff1f6', 0.07);
+}
+/** ふうせんガムをふくらます女の子。口の先は (0.12,-1.025) */
+function imoutoGum(c, t) {
+  arm(c, [[-0.1, -0.83], [-0.22, -0.66], [-0.16, -0.48]], 0.07, SKIN, SKIN2);
+  girl(c, t, { shirt: '#f2c14b', shirt2: '#d79a2c', up: 0.05, turn: 0.9, mouth: 'o', eyes: 'shut' });
+  arm(c, [[0.1, -0.83], [0.2, -0.66], [0.13, -0.5]], 0.07, SKIN, SKIN2);
+  for (const k of [-1, 1]) arm(c, [[k * 0.1, -0.84], [k * 0.17, -0.74]], 0.11, '#f2c14b', '#d79a2c');
+}
+/** ももいろの気球。まん中が (0,0)、半径 0.7 */
+function kikyu(c) {
+  const skin = ball(0, 0, 0.7);
+  face(c, skin, '#f79ab4', '#e2769a', 0.14, -0.12);
+  c.save();
+  c.clip(skin);
+  c.strokeStyle = 'rgba(214,96,135,.4)';
+  c.lineWidth = 0.018;
+  for (const w of [0.24, 0.52]) {
+    c.beginPath();
+    c.ellipse(0, 0.06, w, 0.74, 0, 0, TAU);
+    c.stroke();
+  }
+  c.restore();
+  dot(c, 0.28, -0.36, 0.09, 'rgba(255,255,255,.75)', 0.17, 0.7);
+  dot(c, 0.43, -0.1, 0.035, 'rgba(255,255,255,.75)');
+  face(c, P('M-.13 .68L.13 .68L.09 .78L-.09 .78Z'), '#e2769a');
+  limb(c, [[-0.08, 0.78], [-0.1, 0.98]], 0.012, '#6b4b36');
+  limb(c, [[0.08, 0.78], [0.1, 0.98]], 0.012, '#6b4b36');
+  face(c, P('M-.13 .96H.13L.11 1.14H-.11Z'), '#b9803f', '#8a5a2a', 0.03, -0.02);
+}
+
 /** ツール「手のひらに乗る写真の撮り方」も、この絵を使う */
 export const LOOKS = {
   moon, soft, tsubame, sagi, hanabi, bus, baaba, oji, kasa, haha, kame, jiji, boushi, miokuri, fune, te, fuusen,
   ball: ballGreen, wa, pinch: imoutoPinch, palm: imoutoPalm, dango: imoutoDango,
+  magoi: (c, t) => koi(c, t, '#2b3148', '#161a2a', '#8fa0c4'),
+  higoi: (c, t) => koi(c, t, '#e2452f', '#b02c1c', '#ffd9b0'),
+  tsuri, taiyou, shiromi, pan, kujira, kikyu, gum: imoutoGum,
   chichi: (c, t, at) => father(c, t, at, false),
   banzai: (c, t, at) => father(c, t, at, true),
 };

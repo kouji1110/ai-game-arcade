@@ -1,6 +1,6 @@
 /*
- * 10枚。x と h はメートル、空の物（sky）は写真の 1000×1250 の上のピクセル。絵は draw.js（look）と back.js（back）。
- * say は最初の1行、back は裏に書いてあること（10枚を続けて読むと1つの話になる。何の話かは、どのページにも書かない）。
+ * 14枚。x と h はメートル、空の物（sky）は写真の 1000×1250 の上のピクセル。絵は draw.js（look）と back.js（back）。
+ * say は最初の1行、back は裏に書いてあること（14枚を続けて読むと1つの話になる。何の話かは、どのページにも書かない）。
  */
 export const STAGES = [
   {
@@ -136,5 +136,62 @@ export const STAGES = [
     clear: [{ by: 'miokuri', of: 'te', at: [-0.05, -0.1], mid: [0, -1.4], w: 0.24, r: 60 }],
     miss: { fune: '手がとどいていない。' },
     hide: { miokuri: '見送る人が前にいる。' },
+  },
+  {
+    id: 'tairyou', name: 'こいのぼりが大漁', date: [99, 5, 5], back: 'kawa', hor: 900, eye: 1.1, f: 0.12,
+    goal: 'こいのぼりを2匹釣る', tip: '針は横に、こいは上下に動きます', hint: '2つの針とこいの、横と高さを合わせます。横はお父さん、高さはこいです。',
+    note: '大物だったので、お兄ちゃんにも送った。',
+    things: [
+      { id: 'magoi', name: 'まごい', look: 'magoi', sky: true, u: 1, size: 132, x: 884, go: { how: 'pong', y: [90, 800], soft: false, sec: 5, from: 0.78 }, touch: [[0, 1.4, 1]] },
+      { id: 'higoi', name: 'ひごい', look: 'higoi', sky: true, u: 0.72, size: 92, x: 564, go: { how: 'pong', y: [330, 1010], soft: false, sec: 4.4, from: 0.1 }, touch: [[0, 1.4, 1]] },
+      { id: 'tsuri', name: 'お父さん', look: 'tsuri', u: 0.2, go: { how: 'pong', x: [-0.62, -0.2], sec: 3.6, from: 0.1 }, touch: [[0, -1.57, 0.2], [0, -1.05, 0.34], [0, -0.5, 0.3]] },
+    ],
+    needs: [
+      { a: 'magoi', at: [0, 0], b: 'tsuri', on: [0.9, -1.8], ok: 34 },
+      { a: 'higoi', at: [0, 0], b: 'tsuri', on: [0.5, -1.3], ok: 34 },
+    ],
+    miss: { magoi: 'まごいが針にかかっていない。', higoi: 'ひごいが針にかかっていない。' },
+  },
+  {
+    id: 'medama', name: '朝の目玉焼き', date: [99, 5, 9], back: 'asa', hor: 640, eye: 1.2, f: 0.1,
+    goal: '目玉焼きを作る', tip: '太陽は、見ているあいだ動きません', hint: '太陽は、ほかを見ているあいだに動きます。雲とお母さんを先にそろえて、太陽が来たら太陽を押します。',
+    note: 'お母さんは「半熟がいい」と言った。',
+    things: [
+      { id: 'hi', name: '太陽', look: 'taiyou', sky: true, u: 1, size: 70, x: 630, shy: true, go: { how: 'pong', y: [130, 960], soft: false, sec: 8, from: 0.12 }, touch: [[0, 0, 1.6]] },
+      { id: 'shiromi', name: '雲', look: 'shiromi', sky: true, u: 0.86, size: 100, y: 772, go: { how: 'loop', x: [-200, 1200], sec: 8, from: 0.14 }, touch: [[0, 0, 1.6]] },
+      { id: 'haha', name: 'お母さん', look: 'pan', u: 0.15, go: { how: 'pong', x: [-0.56, -0.1], sec: 3.6, from: 0.05 }, touch: [[0, -1.36, 0.2], [0, -0.9, 0.3]] },
+    ],
+    needs: [
+      { a: 'hi', at: [0, 0], b: 'haha', on: [0.52, -1.114], ok: 36 },
+      { a: 'shiromi', at: [0, 0], b: 'haha', on: [0.52, -1.038], ok: 40 },
+    ],
+    miss: { hi: '黄身がフライパンにない。', shiromi: '白身がフライパンにない。' },
+  },
+  {
+    id: 'shiofuki', name: 'おじさん、しおをふく', date: [99, 7, 20], back: 'oki', hor: 470, eye: 2.05, f: 0.1,
+    goal: '頭からしおをふく', tip: 'クジラは、頭のうしろにかくします', hint: 'クジラがしおを高くふいた所で止めます。それから、おじさんを前に動かしてかくします。',
+    note: 'おじさんは「今日はすずしい」と言った。',
+    things: [
+      { id: 'kujira', name: 'クジラ', look: 'kujira', sky: true, u: 0.93, size: 100, y: 808, go: { how: 'loop', x: [-160, 1160], sec: 9.3, from: 0.295 }, touch: [[0, 0, 1.3]] },
+      { id: 'oji', name: 'おじさん', look: 'oji', u: 0.24, go: { how: 'pong', x: [-0.34, 0.42], sec: 4, from: 0.1 }, touch: [[0, -1.6, 0.26], [0, -1.05, 0.42]] },
+    ],
+    needs: [{ a: 'kujira', at: [0, 0], b: 'oji', on: [0, -1.6], ok: 40, beat: [3.1, 0.42, 0.72] }],
+    miss: { kujira: 'クジラが頭のうしろにかくれていない。' },
+    phase: { '-1': 'まだ高くふいていない。', 1: 'しおはもう止んだ。' },
+  },
+  {
+    id: 'gum', name: '気球のふうせんガム', date: [99, 8, 13], back: 'oka', hor: 620, eye: 1.2, f: 0.12,
+    goal: '気球をガムにする', tip: '気球は、近づくほど大きくなります', hint: '気球は何度も押して追いかけます。大きさが決まったら女の子を口に合わせて、最後に日がさをどかします。',
+    note: 'お兄ちゃんは「腕が落ちた」と言った。',
+    things: [
+      { id: 'kikyu', name: '気球', look: 'kikyu', u: 0.93, x: 0.9, h: 0.57, go: { how: 'pong', u: [0.93, 0.52], soft: false, sec: 7, from: 0.08 }, touch: [[0, 0, 0.7]] },
+      { id: 'kasa', name: '日がさ', look: 'kasa', u: 0.4, go: { how: 'loop', x: [-1.7, 1.7], sec: 4, from: 0.44 }, touch: [[0, -1.5, 0.42], [0, -0.7, 0.3]] },
+      { id: 'imouto', name: '女の子', look: 'gum', u: 0.1, go: { how: 'pong', x: [-0.44, 0.26], sec: 3.8, from: 0.04 }, touch: [[0, -1.08, 0.2], [0, -0.7, 0.25]] },
+    ],
+    needs: [{ a: 'kikyu', at: [-0.7, 0], b: 'imouto', on: [0.12, -1.025], ok: 40, phase: [0.3, 0.6] }],
+    clear: [{ by: 'kasa', of: 'imouto', at: [0.22, -1.02], mid: [0, -1], w: 0.3, r: 150 }],
+    miss: { kikyu: 'ガムが口についていない。' },
+    phase: { '-1': 'ガムがまだ小さい。', 1: 'ガムをふくらませすぎ。' },
+    hide: { kasa: '日がさの人が前にいる。' },
   },
 ];
