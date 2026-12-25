@@ -57,7 +57,7 @@ describe('町の地図', () => {
     for (const shape of ['wide', 'tall'] as const) {
       const { svg, w, h } = drawGround(shape);
       expect(svg).not.toMatch(/NaN|undefined|Infinity/);
-      expect(h / TILE.h).toBe(shape === 'wide' ? 19 : 38);
+      expect(h / TILE.h).toBe(shape === 'wide' ? 20 : 40);
       expect(w).toBe(shape === 'wide' ? 1440 : 720);
       expect(Object.keys(origins(shape).at)).toEqual(DISTRICTS.map((d) => d.id));
       // The boat is the one place that belongs on water.

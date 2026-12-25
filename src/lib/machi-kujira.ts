@@ -1,5 +1,5 @@
 /**
- * くじらのおなか on 町の地図, between 動かない客船 and 海の底: a whale cut open, so large that it fills the whole district. On a phone the
+ * くじらのおなか on 町の地図, between 動かない客船 and 沈んだ商店街: a whale cut open, so large that it fills the whole district. On a phone the
  * picture is cut in two like every wide one: the tail half above, the head half below. No road, no bus and no snow.
  *
  * To move somebody in: take a place out of `FREE`, draw it after `at(...)` and add the place in machi.ts. Feet at y, inside x ± 90.

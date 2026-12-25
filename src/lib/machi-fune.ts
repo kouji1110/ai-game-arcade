@@ -1,6 +1,6 @@
 /**
  * 動かない客船 on 町の地図, between 沖の小島 and くじらのおなか: a liner so large that nobody has got its anchor up again (the chain goes on
- * down behind the whale to 海の底). Works live on its two decks. No road and no bus (`sea: true` in machi.ts).
+ * down behind the whale and the arcade to 海の底). Works live on its two decks. No road and no bus (`sea: true` in machi.ts).
  *
  * The ship is `liner`, called from machi-ground.ts: one long ship on the wide map, two ships of one half each on a phone.
  * Full since 2026-12-25. A house here is drawn after `at(...)` (feet at y, inside x ± 92; upper deck y 196, at most

@@ -3,6 +3,8 @@
  * wrote that the questions were hard to understand: they were one long paragraph each. The words under the
  * pictures are `ask.steps` in list.ts. A picture shows the situation and never how it ends.
  */
+import { SHAPES } from './janken';
+
 const INK = '#0f1014';
 const HI = '#ffe500';
 const GREY = '#8a8d99';
@@ -70,6 +72,8 @@ const strip = (sign: string, f: string) => `${box(-26, -44, 52, 88, WHITE, 10)}<
 const peg = (x: number, y: number, n: number) => `<path d="M${x} ${y}v-58" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>${Array.from({ length: n }, (_, i) => `<ellipse cx="${x}" cy="${y - 5 - i * 7}" rx="19" ry="5" fill="none" stroke="${INK}" stroke-width="7"/><ellipse cx="${x}" cy="${y - 5 - i * 7}" rx="19" ry="5" fill="none" stroke="${HI}" stroke-width="3"/>`).join('')}`;
 const bubble = (x: number, t: string, f: string, ink = INK) => `${box(x - 36, 10, 72, 36, f, 16)}<path d="M${x - 6} 46l6 11 8-11" fill="${f}" ${EDGE}/>${word(x, 36, 20, t, ink)}`;
 
+/** A hand of じゃんけん, its middle at (x, y). */
+const fist = (x: number, y: number, h: number, f: string, k = 1) => `<g transform="translate(${x} ${y}) scale(${k * 1.15})"><g fill="${INK}" stroke="${INK}" stroke-width="8">${SHAPES[h]!.body}</g><g fill="${f}">${SHAPES[h]!.body}</g><g fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${SHAPES[h]!.lines}</g></g>`;
 const KOMA: Record<string, readonly string[]> = {
   'monty-hall': [
     `${floor()}${[22, 92, 162].map((x) => door(x, WHITE, '？')).join('')}`,
@@ -195,6 +199,11 @@ const KOMA: Record<string, readonly string[]> = {
     crowd((i) => i === 27),
     `<g transform="translate(64 66)">${strip('＋', HI)}</g><g transform="translate(176 66)">${strip('−', PALE)}</g>${word(64, 146, 24, '陽性')}${word(176, 146, 24, '陰性')}`,
     `${[36, 78, 120, 162, 204].map((x) => `${man(x, 152, WHITE, 0.95)}<circle cx="${x}" cy="38" r="17" fill="${HI}" ${EDGE}/>${word(x, 48, 27, '＋')}`).join('')}`,
+  ],
+  janken: [
+    `${Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * Math.PI * 2; const [x, y] = [120 + Math.cos(a) * 82, 80 + Math.sin(a) * 58]; return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="14" fill="${i === 3 ? HI : WHITE}" ${EDGE}/>`; }).join('')}${word(120, 90, 26, '10人')}`,
+    `${fist(68, 80, 0, HI)}${fist(172, 80, 1, WHITE)}${word(68, 150, 20, '勝ち')}${word(172, 150, 20, '負け')}`,
+    `${fist(42, 58, 0, WHITE, 0.72)}${fist(120, 58, 1, WHITE, 0.72)}${fist(198, 58, 2, WHITE, 0.72)}${word(120, 140, 36, 'あいこ')}`,
   ],
   shikaru: [
     `${floor()}${man(36, 140, WHITE, 1, [24, -10])}<ellipse cx="112" cy="54" rx="21" ry="8" fill="none" stroke="${INK}" stroke-width="9"/><ellipse cx="112" cy="54" rx="21" ry="8" fill="none" stroke="${HI}" stroke-width="4"/>${peg(190, 137, 0)}${word(120, 30, 22, '10本')}`,

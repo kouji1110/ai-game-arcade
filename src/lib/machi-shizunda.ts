@@ -1,0 +1,227 @@
+/**
+ * 沈んだ商店街 on 町の地図, between くじらのおなか and 海の底: an arcade shopping street that went under the water. Its roof of glass and
+ * iron is still whole and full of air, and most shutters are down. On a phone the street is cut in two like every wide picture.
+ * No road, no bus and no snow. The chain of the ship's anchor goes on down behind it (wide map only).
+ *
+ * To move somebody in: take a place out of `FREE`, draw it after `at(...)` and add the place in machi.ts. Feet at y, inside x ± 90.
+ * Upper floor y 196, at most 122 high; street y 456, at most 150 high.
+ */
+import type { Shape } from './machi-ground';
+import { INK, at, circ, land, lights, line, path, put, rect, words } from './machi-pen';
+
+type Empty = 'shashin' | 'taiyaki' | 'kao' | 'kutsu' | 'kasa' | 'mizu';
+export const FREE: readonly (readonly [number, number, Empty])[] = [
+    [122, 196, 'taiyaki'], [600, 196, 'shashin'], [842, 196, 'kutsu'], [1082, 196, 'kao'], [1320, 196, 'kasa'],
+    [122, 456, 'kao'], [600, 456, 'mizu'], [1082, 456, 'shashin'], [1320, 456, 'taiyaki'],
+];
+
+const SEA = '#5b98b9';
+const AIR = '#eee4cf';
+const GLASS = '#c6e4ea';
+const IRON = '#2f5f5b';
+const PAVING = '#c9b99c';
+const SHUTTER = '#cbc7ba';
+const WOOD = '#8a5a3c';
+const SKIN = '#f6cfa8';
+const RED = '#d8322b';
+const BOOT = '#ffd21e';
+const CREAM = '#fffaf0';
+/** The six columns of the street, and where one bay of the roof ends and the next begins. */
+const COLS = [122, 362, 600, 842, 1082, 1320] as const;
+const POSTS = [12, 242, 482, 722, 962, 1202, 1428] as const;
+
+/** The water round it, as deep as round the whale (no wave at its top: it is all one sea). */
+export function drowned(x0: number, x1: number, shape: Shape, top: number, th: number): string {
+  const rays = Array.from({ length: Math.ceil((x1 - x0) / 520) }, (_, i) => {
+    const x = x0 + 370 + i * 520;
+    return path(`M${x} ${top}h30l-46 190h-52Z`, '#ffffff10');
+  }).join('');
+  let links = '';
+  if (shape === 'wide') for (let y = 0; y < th; y += 22) links += `M965 ${top + y}a7 11 0 1 0 .1 0Z`;
+  return rect(x0, top, x1 - x0, shape === 'wide' ? th : th * 2, SEA) + rays + (links && line(links, '#a8583a', 5));
+}
+
+const fish = (x: number, y: number, f: string, to = 1, s = 1) => `<g transform="translate(${x} ${y}) scale(${to * s} ${s})">${path('M-12 0q10-10 20 0q-10 10-20 0Z', f) + path('M-6 0l-10-7v14Z', f) + circ(4, -1.5, 1.7, INK)}</g>`;
+const bubble = (x: number, y: number, r: number) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#d5eef6" stroke-width="2.5"/>`;
+const weed = (x: number, y: number, h: number) => line(`M${x} ${y}q-12 ${-h / 3} 0 ${-h / 2}t0 ${-h / 2}`, '#3f7f62', 8) + line(`M${x + 12} ${y}q10 ${-h / 4} 0 ${-h / 3}t2 ${-h / 3}`, '#4f9270', 6);
+
+/** A paper lantern: lit after dark. */
+function lantern(x: number, y: number) {
+  put(line(`M${x} ${y - 16}v8`, INK, 2.5) + rect(x - 9, y - 9, 18, 24, '#e8553d', 9) + line(`M${x - 8} ${y - 1}h16M${x - 8} ${y + 7}h16`, '#b83a28', 2) + rect(x - 5, y - 11, 10, 4, INK) + rect(x - 5, y + 13, 10, 4, INK));
+  lights.push(circ(x, y + 3, 30, '#ffd45c3d') + rect(x - 9, y - 9, 18, 24, '#ffb547', 9) + line(`M${x - 8} ${y - 1}h16M${x - 8} ${y + 7}h16`, '#e07a2a', 2));
+}
+
+/** A shutter that is down, with its box and its handle. */
+const shutter = (x: number, y: number, h: number, f = SHUTTER) =>
+  rect(x - 92, y - h, 184, h, f) + rect(x - 96, y - h - 9, 192, 11, '#8b8a82', 3) + line(Array.from({ length: Math.floor((h - 8) / 12) }, (_, i) => `M${x - 92} ${y - h + 10 + i * 12}h184`).join(''), '#00000017', 3) + rect(x - 9, y - 9, 18, 4, '#6f6e68', 2);
+
+function street() {
+  // The air the roof holds in: one long hall, from the first post to the last.
+  let roof = '';
+  for (let i = 0; i < 6; i++) roof += `${i ? '' : 'M12 70'}Q${(POSTS[i]! + POSTS[i + 1]!) / 2} -16 ${POSTS[i + 1]} 70`;
+  put(path(`${roof}V496H12Z`, AIR) + path(`${roof}Z`, GLASS));
+  // Glass in iron frames.
+  for (let i = 0; i < 6; i++) {
+    const [a, b] = [POSTS[i]!, POSTS[i + 1]!];
+    const m = (a + b) / 2;
+    const w = b - a;
+    put(line(`M${m} 28V70M${a + w * 0.25} 38L${a + w * 0.3} 70M${a + w * 0.75} 38L${a + w * 0.7} 70M${a + 34} 49H${b - 34}`, IRON, 3) + line(`M${a + w * 0.3} 40q20-10 40-11`, '#ffffff', 4));
+  }
+  put(line(roof, IRON, 9) + line('M12 70H1428', IRON, 6));
+  put(POSTS.map((x) => rect(x - 6, 68, 12, 428, IRON, 3) + circ(x, 70, 9, IRON) + line(`M${x - 24} 71Q${x - 6} 76 ${x - 6} 98M${x + 24} 71Q${x + 6} 76 ${x + 6} 98`, IRON, 3.5)).join(''));
+  // Shop fronts with their shutters down, on both floors.
+  for (const x of COLS) put(shutter(x, 196, 100) + shutter(x, 456, 150, '#d5cdbb'));
+  // Above the closed ones on the street, a signboard whose letters have come off.
+  put(([[600, '#6b7f4e'], [1082, '#4a6b70'], [1320, '#7a5a9a']] as const).map(([x, f]) => rect(x - 70, 316, 140, 22, f, 4) + line(`M${x - 46} 327h20M${x - 14} 327h28M${x + 26} 327h16`, '#ffffff99', 6)).join(''));
+  // The floor upstairs, with flags for a sale that never ended.
+  put(rect(12, 196, 1416, 16, '#8a7a66') + rect(12, 196, 1416, 5, '#b7a78e'));
+  const flags = ['#d8322b', '#ffd21e', '#2f6fde', '#ffffff', '#3f8a4f'];
+  put(line(`M12 214${'q40 16 80 0'.repeat(17)}q28 8 56 0`, '#6b5a4a', 1.5) + Array.from({ length: 70 }, (_, i) => {
+    const x = 18 + i * 20;
+    const t = ((x - 12) % 80) / 80;
+    const y = 214 + 32 * t * (1 - t);
+    return path(`M${x - 6} ${y}h12l-6 14Z`, flags[i % 5]!);
+  }).join(''));
+  // The street itself, the wall under it, and the sea floor.
+  put(rect(12, 456, 1416, 40, PAVING) + line('M12 457H1428', '#a8977a', 4) + line(Array.from({ length: 31 }, (_, i) => `M${30 + i * 46} 462l-12 30`).join(''), '#b3a284', 2.5));
+  put(rect(8, 496, 1424, 30, '#5d6b6f', 4) + line(Array.from({ length: 24 }, (_, i) => `M${40 + i * 60} 500v22`).join('') + 'M12 511H1428', '#4b595d', 2.5));
+  // It has settled into the sand, post by post.
+  put(POSTS.map((x) => `<ellipse cx="${x === 12 ? 30 : x === 1428 ? 1410 : x}" cy="530" rx="46" ry="9" fill="#c9b98a"/>`).join(''));
+  put([[30, 532, 30], [260, 534, 24], [470, 532, 34], [724, 530, 30], [1190, 532, 26], [1416, 532, 36]].map(([x, y, h]) => weed(x!, y!, h!)).join(''));
+}
+
+/* ---------- empty, waiting for somebody ---------- */
+
+const board = (x: number, y: number) => line(`M${x} ${y}v-20`, WOOD, 5) + rect(x - 23, y - 44, 46, 25, CREAM, 3) + words(x, y - 26, '空き', 16, INK);
+
+const EMPTY: Record<Empty, (x: number, y: number) => void> = {
+  /** A booth for passport photographs. Somebody has been waiting for his since the water came. */
+  shashin(x, y) {
+    put(rect(x - 76, y - 112, 96, 112, '#3d5a80', 6) + rect(x - 70, y - 106, 84, 20, CREAM, 3) + words(x - 28, y - 91, '証明写真', 15, INK));
+    put(path(`M${x - 66} ${y - 80}h54v54q-9 7-18 0t-18 0-18 0Z`, RED) + line(`M${x - 48} ${y - 78}v48M${x - 30} ${y - 78}v52`, '#a8241f', 3) + line(`M${x - 49} ${y - 22}v16M${x - 33} ${y - 22}v16`, '#33415c', 7) + rect(x - 58, y - 8, 13, 8, INK, 3) + rect(x - 36, y - 8, 13, 8, INK, 3));
+    put(rect(x - 4, y - 74, 18, 40, '#2b4263', 3) + rect(x, y - 68, 10, 13, '#fff1c0') + board(x + 54, y));
+    lights.push(rect(x - 70, y - 106, 84, 20, '#ffe9a5aa', 3) + words(x - 28, y - 91, '証明写真', 15, INK));
+  },
+  /** The stand for taiyaki: the one fish in town that stays indoors. */
+  taiyaki(x, y) {
+    put(line(`M${x - 72} ${y - 40}v-48M${x + 24} ${y - 40}v-48`, WOOD, 5) + rect(x - 78, y - 42, 108, 42, '#b9824a', 4) + rect(x - 82, y - 48, 116, 9, '#8f5f30', 3));
+    put(path(`M${x - 84} ${y - 88}l10-24h100l10 24Z`, RED) + path(`M${x - 84} ${y - 88}${'q9.6 12 19.2 0'.repeat(5)}l24 0q-12 12-24 0Z`, CREAM) + rect(x - 66, y - 109, 84, 18, CREAM, 3) + words(x - 24, y - 95, 'たいやき', 15, INK));
+    for (const d of [-52, -14]) put(path(`M${x + d - 16} ${y - 58}q14-14 28 0l9-8v20l-9-5q-14 13-28-7Z`, '#e0a04a') + circ(x + d - 7, y - 60, 2, INK) + line(`M${x + d - 2} ${y - 63}q5 6 0 12`, '#b9752a', 2));
+    put(words(x - 24, y - 14, '焼いてます', 13, CREAM) + board(x + 62, y));
+    lights.push(rect(x - 66, y - 109, 84, 18, '#ffe9a5aa', 3) + words(x - 24, y - 95, 'たいやき', 15, INK) + circ(x - 24, y - 56, 30, '#ffb54755'));
+  },
+  /** A shutter somebody painted a face on. It watches the fish go by. */
+  kao(x, y) {
+    const low = y > 300;
+    const h = low ? 118 : 94;
+    put(shutter(x, y, h, low ? '#8fb7a8' : '#f2b84b'));
+    const ey = y - h * 0.62;
+    put([-34, 34].map((d) => circ(x + d, ey, 17, '#ffffff') + circ(x + d + (low ? -6 : 6), ey + 3, 8, INK) + circ(x + d + (low ? -3 : 9), ey, 2.5, '#ffffff')).join(''));
+    put(low
+      ? line(`M${x - 30} ${y - 34}q30 24 60 0`, INK, 6) + path(`M${x + 2} ${y - 24}q4 22 18 14 8-8 0-20Z`, '#e4616a')
+      : `<ellipse cx="${x}" cy="${y - 27}" rx="12" ry="15" fill="${INK}"/>` + line(`M${x - 52} ${ey - 25}l34 6M${x + 52} ${ey - 25}l-34 6`, INK, 5));
+    put(circ(x - 56, y - 38, 9, '#e4616a88') + circ(x + 56, y - 38, 9, '#e4616a88') + board(x + 70, y));
+  },
+  /** A shoe shop with a fine stock of boots, every one of them for the left foot. */
+  kutsu(x, y) {
+    put(rect(x - 84, y - 100, 122, 20, '#4a6b50', 3) + words(x - 23, y - 85, '左の長ぐつ', 15, CREAM));
+    put(rect(x - 80, y - 80, 114, 80, '#7a5b41', 3) + rect(x - 76, y - 76, 106, 72, '#f6ecd6') + line(`M${x - 76} ${y - 40}h106M${x - 76} ${y - 5}h106`, '#7a5b41', 6));
+    for (const [d, up] of [[-58, 43], [-24, 43], [10, 43], [-58, 8], [-24, 8], [10, 8]] as const)
+      put(`<g transform="translate(${x + d} ${y - up}) scale(-1 1)">${path('M-8-26h13v15q12 0 15 7v4h-28Z', BOOT)}${line('M-8-26h13', '#c79a00', 3)}${line('M-7 0h26', '#7a5b00', 3)}</g>`);
+    put(board(x + 62, y));
+  },
+  /** An umbrella shop. Sales are slow. */
+  kasa(x, y) {
+    put(rect(x - 78, y - 108, 104, 20, '#3d5a80', 3) + words(x - 26, y - 93, 'かさの店', 15, CREAM));
+    put([[-64, RED], [-42, '#2f6fde'], [-20, '#3f8a4f'], [2, '#f08a2c']].map(([d, f]) => line(`M${x + (d as number)} ${y - 70}v54q0 9 8 6`, INK, 3) + path(`M${x + (d as number)} ${y - 74}l10 44q-10 7-20 0Z`, f as string)).join(''));
+    put(rect(x - 76, y - 24, 100, 24, '#b9824a', 4) + words(x - 26, y - 7, '全部半額', 14, CREAM) + board(x + 56, y));
+  },
+  /** The roof leaks in one place only, and a bucket has been put there. */
+  mizu(x, y) {
+    put([[-30, 176], [-30, 130], [-30, 92]].map(([d, up]) => path(`M${x + d!} ${y - up! - 9}q7 10 0 13-7-3 0-13Z`, '#4f9fc6')).join(''));
+    put(path(`M${x - 60} ${y - 52}h60l-8 52h-44Z`, '#8b94a0') + `<ellipse cx="${x - 30}" cy="${y - 52}" rx="30" ry="8" fill="#5b98b9"/>` + line(`M${x - 59} ${y - 52}q29-34 58 0`, '#5d6470', 3) + fish(x - 30, y - 53, '#f7a63c', 1, 0.8));
+    put(rect(x + 8, y - 84, 72, 34, BOOT, 4) + line(`M${x + 44} ${y - 50}v50M${x + 28} ${y}h32`, INK, 4) + words(x + 44, y - 62, '雨もり', 16, INK));
+    put(board(x + 72, y - 0));
+  },
+};
+
+/* ---------- who lives here ---------- */
+
+/** 巻きもの屋: 屋根の太巻きに顔があって、通る人を見ている */
+function norimaki(x: number, y: number) {
+  put(rect(x - 66, y - 56, 132, 56, '#f3e3c0', 3) + rect(x - 74, y - 62, 148, 10, '#2f4f46', 3));
+  put(rect(x - 46, y - 52, 92, 24, '#23506e', 2) + line(`M${x - 23} ${y - 44}v16M${x} ${y - 44}v16M${x + 23} ${y - 44}v16`, AIR, 1.5) + words(x, y - 36, 'のりまき', 16, CREAM));
+  put(rect(x - 54, y - 20, 108, 20, '#b9824a', 2) + [-36, -12, 12, 36].map((d) => circ(x + d, y - 22, 9, INK) + circ(x + d, y - 22, 6.5, CREAM) + circ(x + d, y - 22, 2.8, d % 24 ? '#e8553d' : '#6f9a5a')).join(''));
+  // The roll on the roof, cut through, with its eyes on the street.
+  const cy = y - 92;
+  put(path(`M${x + 8} ${cy - 31}h26a14 31 0 0 1 0 62h-26Z`, '#1f2f27') + circ(x - 6, cy, 32, '#24382d') + circ(x - 6, cy, 26, CREAM));
+  put(circ(x - 16, cy - 7, 7, INK) + circ(x + 6, cy - 7, 7, INK) + circ(x - 14, cy - 9, 2.5, '#ffffff') + circ(x + 8, cy - 9, 2.5, '#ffffff') + rect(x - 14, cy + 4, 18, 13, '#ffcf3a', 5) + line(`M${x - 11} ${cy + 9}q6 6 12 0`, INK, 2.5) + circ(x - 23, cy + 6, 4.5, '#f2929a') + circ(x + 13, cy + 6, 4.5, '#f2929a'));
+  lights.push(rect(x - 46, y - 52, 92, 24, '#ffe9a577', 2) + words(x, y - 36, 'のりまき', 16, CREAM) + circ(x - 16, cy - 7, 4, '#fff3b0') + circ(x + 6, cy - 7, 4, '#fff3b0'));
+}
+
+/** 払い合いの喫茶店: レジの前の2人。どちらもお金を出して、相手の手を押し返している */
+function harai(x: number, y: number) {
+  put(rect(x - 86, y - 134, 172, 134, '#8a4f3d', 5) + rect(x - 78, y - 126, 156, 118, '#f8e7c4', 3));
+  put(path(`M${x - 92} ${y - 134}h184v14${'q-11.5 14-23 0'.repeat(8)}Z`, '#2f6b52') + rect(x - 34, y - 158, 68, 26, CREAM, 4) + words(x, y - 139, '喫茶', 18, '#7a3b22'));
+  // The till and a clock that is as fast as the station's.
+  put(rect(x - 17, y - 36, 34, 36, '#7a5b41') + rect(x - 14, y - 54, 28, 18, '#5d6470', 3) + rect(x - 9, y - 63, 18, 9, '#cfe6f2', 2));
+  put(circ(x, y - 96, 12, '#ffffff') + line(`M${x} ${y - 96}v-8M${x} ${y - 96}l7 3`, INK, 2));
+  for (const [s, coat, hair] of [[-1, '#8a5a9a', '#c9ccd4'], [1, '#d9713f', '#e9e4da']] as const) {
+    const X = x + s * 52;
+    put(path(`M${X - 17} ${y - 8}q2-48 17-48t17 48Z`, coat) + circ(X, y - 64, 12, SKIN) + circ(X + s * 9, y - 76, 7, hair) + path(`M${X - 13} ${y - 64}q1-16 13-15t13 15q-13-9-26 0Z`, hair));
+    put(line(`M${X - 6 * s - 2} ${y - 65}q2-3 5 0M${X - 6 * s + 7 * -s} ${y - 65}q2-3 5 0`, INK, 1.8) + circ(X - s * 7, y - 58, 2.5, '#7d1f2d'));
+  }
+  // One hand holds out the money, the other pushes the other's money away: two levels, crossed.
+  const hand = (x1: number, y1: number, x2: number, y2: number, coat: string) => line(`M${x1} ${y1}L${x2} ${y2}`, coat, 7) + circ(x2, y2, 5.5, SKIN);
+  put(hand(x - 44, y - 46, x - 10, y - 75, '#8a5a9a') + rect(x - 16, y - 88, 22, 12, '#b9dcb0', 1) + circ(x - 5, y - 82, 3, '#6f9a5a'));
+  put(hand(x + 44, y - 46, x + 9, y - 72, '#d9713f') + line(`M${x + 8} ${y - 80}v14`, SKIN, 5));
+  put(hand(x + 44, y - 36, x + 12, y - 27, '#d9713f') + circ(x + 9, y - 31, 7, '#f2c230') + words(x + 9, y - 27, '円', 9, INK));
+  put(hand(x - 44, y - 36, x - 8, y - 29, '#8a5a9a') + line(`M${x - 6} ${y - 37}v15`, SKIN, 5));
+  put(line(`M${x - 24} ${y - 98}l-7-9M${x - 34} ${y - 92}l-10-4M${x + 24} ${y - 98}l7-9M${x + 34} ${y - 92}l10-4`, RED, 3));
+  lights.push(rect(x - 78, y - 126, 156, 118, '#ffd45c3d', 3) + circ(x, y - 96, 12, '#fff6d0') + line(`M${x} ${y - 96}v-8M${x} ${y - 96}l7 3`, INK, 2));
+}
+
+/** 決まらないじゃんけん広場: 10人の輪。何回やっても、あいこ */
+function hiroba(x: number, y: number) {
+  put(`<ellipse cx="${x}" cy="${y - 20}" rx="90" ry="28" fill="#e2a95e"/><ellipse cx="${x}" cy="${y - 20}" rx="68" ry="18" fill="none" stroke="${CREAM}" stroke-width="3"/>`);
+  put(line(`M${x - 76} ${y - 44}v-92M${x + 76} ${y - 44}v-92`, WOOD, 5) + rect(x - 58, y - 140, 116, 28, CREAM, 4) + words(x, y - 119, 'あいこで', 19, RED) + line(`M${x - 76} ${y - 132}h18M${x + 58} ${y - 132}h18`, WOOD, 3));
+  const coats = ['#d8322b', '#2f6fde', '#3f8a4f', '#f2c230', '#8a5a9a', '#f08a2c', '#4fb0a5', '#f2447c', '#5d6470', '#8fb04a'];
+  const ring = Array.from({ length: 10 }, (_, i) => {
+    const a = (i / 10) * Math.PI * 2 + Math.PI / 10;
+    return { i, px: x + Math.round(Math.cos(a) * 74), py: y - 20 + Math.round(Math.sin(a) * 24) };
+  }).sort((a, b) => a.py - b.py);
+  for (const { i, px, py } of ring) {
+    const [hx, hy] = [px + (x - px) * 0.3, py - 15 + (y - 20 - py) * 0.35];
+    const body = path(`M${px - 9} ${py + 6}q0-24 9-24t9 24Z`, coats[i]!) + circ(px, py - 24, 8, SKIN) + path(`M${px - 8.5} ${py - 25}a8.5 8.5 0 0 1 17 0Z`, ['#2b2330', '#6b3f2a', '#8b8791'][i % 3]!) + circ(px - 3, py - 22, 1.3, INK) + circ(px + 3, py - 22, 1.3, INK);
+    // Stone, paper or scissors.
+    const sign = i % 3 === 0 ? circ(hx, hy, 5, SKIN)
+      : i % 3 === 1 ? rect(hx - 5.5, hy - 7, 11, 13, SKIN, 3) + line(`M${hx - 2} ${hy - 7}v6M${hx + 2} ${hy - 7}v6`, '#d9a47c', 1)
+      : circ(hx, hy, 3.8, SKIN) + line(`M${hx - 1} ${hy}l-5-9M${hx + 1} ${hy}l5-9`, SKIN, 3.6);
+    put(body + line(`M${px} ${py - 9}L${hx} ${hy}`, coats[i]!, 5) + sign);
+  }
+  lights.push(rect(x - 58, y - 140, 116, 28, '#ffe9a5aa', 4) + words(x, y - 119, 'あいこで', 19, RED) + `<ellipse cx="${x}" cy="${y - 26}" rx="92" ry="34" fill="#ffd45c33"/>`);
+}
+
+export function drawShizunda() {
+  land(drowned(-720, 2160, 'wide', 0, 560));
+  street();
+  for (const [x, y, what] of FREE) EMPTY[what](x, y);
+  const homes: readonly (readonly [string, number, number, (x: number, y: number) => void])[] = [
+    ['game:norimaki', 362, 196, norimaki], ['page:lab/janken/', 362, 456, hiroba], ['story:koko-wa-watashi', 842, 456, harai],
+  ];
+  for (const [ref, x, y, draw] of homes) {
+    at(ref);
+    draw(x, y);
+  }
+  at();
+  // Lanterns on the posts, a sign that is very sure of itself, and the station's clock: three minutes fast.
+  // None on the middle post: a phone cuts the street there.
+  for (const x of [242, 962, 1202]) for (const y of [112, 250]) lantern(x, y);
+  lantern(482, 250);
+  put(line('M482 70v24', INK, 3) + circ(482, 114, 22, INK) + circ(482, 114, 18, '#ffffff') + line('M482 114v-14M482 114l9 5', INK, 2.8) + circ(482, 114, 2.5, RED));
+  lights.push(circ(482, 114, 18, '#fff6d0') + line('M482 114v-14M482 114l9 5', INK, 2.8));
+  put(line('M560 31v17M640 31v17', IRON, 3) + rect(522, 48, 156, 26, CREAM, 5) + words(600, 67, '雨でもぬれません', 16, IRON));
+  // Outside, somebody looks in.
+  put(fish(182, 30, '#f7a63c') + fish(214, 16, '#f7a63c', 1, 0.7) + fish(446, 26, '#d8ecf4', -1) + fish(1188, 24, '#ffd21e', -1) + fish(1216, 36, '#ffd21e', -1, 0.7) + fish(352, 538, '#d8ecf4') + fish(384, 544, '#d8ecf4', 1, 0.7));
+  put([[470, 12, 5], [484, 28, 3], [952, 22, 4], [1436, 130, 4], [1432, 110, 6], [6, 300, 4], [4, 282, 3]].map(([x, y, r]) => bubble(x!, y!, r!)).join(''));
+}

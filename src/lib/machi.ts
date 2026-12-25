@@ -321,7 +321,15 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
-    // Under the water, below the whale (machi-kaitei.ts, full since 2026-12-25).
+    // An arcade under the water (machi-shizunda.ts). Nine of its twelve places are free.
+    id: 'shizunda', name: '沈んだ商店街', wide: true, sea: true, places: [
+      { ref: 'game:norimaki', spot: '巻きもの屋', x: M, y: UP },
+      { ref: 'page:lab/janken/', spot: '決まらないじゃんけん広場', x: M, y: 456, label: '10人でじゃんけん', kind: '見る' },
+      { ref: 'story:koko-wa-watashi', spot: '払い合いの喫茶店', x: TILE.w + L, y: 456 },
+    ],
+  },
+  {
+    // Under the water, below the arcade (machi-kaitei.ts, full since 2026-12-25).
     id: 'kaitei', name: '海の底', wide: true, sea: true, places: [
       { ref: 'page:lab/soba/', spot: '海草のそば屋', x: M, y: UP, label: 'そばの端を結ぶと', kind: '見る' },
       { ref: 'page:tools/kagi/', spot: 'たこが留守番の家', x: R, y: LOW, label: '鍵しめたっけ？', kind: '使う' },

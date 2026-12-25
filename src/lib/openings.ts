@@ -53,6 +53,7 @@ export const OPENINGS: readonly Opening[] = [
   { id: 'maigo-gojuunisai', ground: '#cfe3ee', lines: ['紺色の背広、しま模様のネクタイをお召しになった、ほりたけんじくん。五十二歳のお子さまが', 'おれはエスカレーターに乗らなかった。'] },
   { id: 'zenkai-no-gijiroku', ground: '#6a2348', lines: ['会長より「まんじゅうの数は議事録に要るのか」との質問。', '書記より「見たので書きました」との答え。'] },
   { id: 'reizouko-no-kokkyou', ground: '#ff8fab', lines: ['2人で使っている冷蔵庫のまん中に、', '黄色いテープが1本。'] },
+  { id: 'koko-wa-watashi', ground: '#3c8f3a', lines: ['会計はかわりばんこに払う。', 'はじめは高木が払う。年上だから。', '小野寺は第2条に文句を言わない。'] },
 ];
 
 /** 2026-12-24 opens on the first; after the last it begins again. */

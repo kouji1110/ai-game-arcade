@@ -1,0 +1,208 @@
+/* 「10人でじゃんけん、1回で決まる？」: the ring of hands, the curve and the three ways. */
+.jk-ring {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
+}
+
+.jk-side {
+  display: grid;
+  gap: 14px;
+  align-content: center;
+}
+
+.jk-side .lab-say {
+  min-height: 3.5em;
+}
+
+.jk-side .lab-note:empty {
+  display: none;
+}
+
+.jk-side .lab-say,
+.jk-side .lab-note,
+.jk-play ~ .lab-stage .lab-say {
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+@media (min-width: 900px) {
+  .lab-stage.jk-play {
+    grid-template-columns: minmax(0, 520px) minmax(0, 1fr);
+    gap: 32px;
+  }
+}
+
+.jk-out {
+  fill: var(--text);
+  stroke: var(--text);
+  stroke-width: 7;
+}
+
+.jk-in {
+  fill: var(--bg);
+}
+
+.jk-line {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.jk-sleeve > rect:first-child {
+  fill: var(--muted);
+  stroke: var(--text);
+  stroke-width: 3.5;
+}
+
+.jk-sleeve.is-dark > rect:first-child {
+  fill: var(--text);
+}
+
+.jk-mark {
+  fill: none;
+  stroke: var(--bg);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+.jk-dot {
+  fill: var(--bg);
+}
+
+.jk-face {
+  fill: var(--muted);
+  stroke: var(--text);
+  stroke-width: 2.5;
+}
+
+.jk-hand.is-win .jk-in {
+  fill: var(--hi);
+}
+
+.jk-hand.is-win .jk-line {
+  stroke: var(--on-hi);
+}
+
+/* by night a yellow hand needs its own dark outline inside the light one */
+.jk-hand.is-lose {
+  opacity: 0.3;
+}
+
+.jk-ring text {
+  fill: var(--text);
+  font-family: var(--display);
+  font-weight: 800;
+  text-anchor: middle;
+}
+
+.jk-big {
+  font-size: 34px;
+}
+
+.jk-big.is-wait {
+  font-size: 22px;
+}
+
+.jk-small {
+  font-size: 18px;
+}
+
+.jk-ring.is-shake .jk-hand {
+  animation: jk-shake 0.27s ease-in-out infinite;
+}
+
+@keyframes jk-shake {
+  50% {
+    transform: translateY(16px);
+  }
+}
+
+.jk-curve {
+  height: clamp(240px, 34vw, 340px);
+}
+
+.lab-key .jk-counted {
+  background: var(--text);
+}
+
+.jk-step {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font: 800 var(--fs-2xl) var(--display);
+}
+
+.jk-step output {
+  min-width: 3.2em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.jk-step button {
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--bg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.jk-step button:disabled {
+  opacity: 0.3;
+}
+
+.jk-ways {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jk-ways li[hidden] {
+  display: none;
+}
+
+.jk-ways p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 16px;
+  margin: 0 0 6px;
+  font-weight: 700;
+}
+
+.jk-ways span {
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.jk-ways b {
+  margin-left: auto;
+  font: 800 var(--fs-xl) var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+.jk-ways i {
+  display: block;
+  min-width: 14px;
+  height: 18px;
+  border-radius: var(--r-pill);
+  background: var(--muted);
+}
+
+.jk-ways [data-way='all'] i {
+  background: var(--text);
+}
+
+.jk-ways [data-way='few'] i {
+  border: 2px solid var(--text);
+  background: var(--hi);
+}

@@ -1,0 +1,283 @@
+---
+import LabPage from '../../components/LabPage.astro';
+import { drawShare } from '../../lib/lab/janken';
+
+const none = `${((2 / 3) ** 10 * 100).toFixed(1)}%`;
+const decided = Math.round(1 / (1 - drawShare(10)));
+---
+
+<LabPage slug="janken">
+  <section class="lab-stage jk-play" data-jk>
+    <svg class="jk-ring" data-ring viewBox="0 0 400 400" role="img" aria-label="輪になって手を出している人たち"></svg>
+    <div class="jk-side">
+      <p class="lab-say" role="status" data-say>10人が手をかまえています。</p>
+      <div class="lab-row">
+        <button type="button" class="btn btn-hi" data-one>1回出す</button>
+        <button type="button" class="btn" data-hundred>100回出す</button>
+      </div>
+      <p class="lab-note" data-tally></p>
+      <div data-result></div>
+      <div class="lab-knob" data-knob hidden>
+        <label for="jk-n">人数を変える　<output data-people>10人</output></label>
+        <input id="jk-n" type="range" min="2" max="20" value="10" data-n />
+      </div>
+    </div>
+  </section>
+
+  <section class="lab-stage" data-jk-after hidden>
+    <h2>人数がふえると、どうなる？</h2>
+    <canvas class="jk-curve" data-curve role="img" aria-label="人数ごとの、あいこになる割合"></canvas>
+    <p class="lab-key"><span><i class="k-hi"></i>計算の答え</span><span><i class="jk-counted"></i>本当に出して数えた割合</span></p>
+    <p class="lab-say" data-at></p>
+    <div class="lab-row"><button type="button" class="btn" data-all>どの人数も1000回ずつ出す</button></div>
+  </section>
+
+  <section class="lab-stage" data-jk-after hidden>
+    <h2>1人が決まるまで何回かかる？</h2>
+    <div class="jk-step">
+      <button type="button" data-step="-1" aria-label="1人へらす">−</button>
+      <output data-people>10人</output>
+      <button type="button" data-step="1" aria-label="1人ふやす">＋</button>
+    </div>
+    <p class="lab-note">勝った人だけが残って、また出します。あいこも1回に数えた平均です。</p>
+    <ul class="jk-ways">
+      <li data-way="all"><p><span>みんなで、ふつうに</span><b></b></p><i></i></li>
+      <li data-way="two"><p><span data-two>2組に分けて順番に。勝った2人で決勝</span><b></b></p><i></i></li>
+      <li data-way="few"><p><span>グーかパーを出して、少ないほうが残る（2人になったらじゃんけん）</span><b></b></p><i></i></li>
+    </ul>
+    <p class="lab-say" data-best></p>
+  </section>
+
+  <Fragment slot="why">
+    <p>あいこにならないのは、出た手がちょうど2種類のときだけです。10人のうちだれもグーを出さない、ということは{none}しか起きません。チョキもパーも同じです。だから、たいていは3種類そろいます。10人で勝ち負けがつくのは、約{decided}回に1回です。</p>
+    <p>決まるまでを短くするには、1回に出る人か、手の種類をへらします。ここでは2組が1組ずつ順番に出す数えかたで、ぜんぶの回を足しています。その数えかただと、6人より少ないときは分けるほうがふえます。</p>
+    <p>この計算は、みんながグー・チョキ・パーを同じ割合ででたらめに出すときのものです。本物の人の手には、くせがあります。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { MOST, NAMES, SHAPES, countDraws, drawShare, fewerWins, inTwoGroups, throwHands, untilOne, winning, type Hand } from '../../lib/lab/janken';
+  import { fresh } from '../../lib/lab/rng';
+  import { done, font, hiLine, loop, onLook, pen, reduced } from '../../scripts/lab/kit';
+
+  /** Every player has a sleeve of their own. */
+  const SLEEVES = [
+    '',
+    '<path class="jk-mark" d="M-18 38H18M-18 49H18"/>',
+    '<circle class="jk-dot" cx="-9" cy="40" r="3.5"/><circle class="jk-dot" cx="8" cy="39" r="3.5"/><circle class="jk-dot" cx="0" cy="50" r="3.5"/>',
+    '<path class="jk-mark" d="M-8 32V56M8 32V56"/>',
+    '<rect class="jk-dot" x="-19" y="31" width="38" height="8"/><circle class="jk-face" cx="0" cy="35" r="7"/>',
+    '<path class="jk-mark" d="M-18 42l9 8 9-8 9 8 9-8"/>',
+  ];
+  const hand = (h: Hand, who: number) => {
+    const s = SHAPES[h]!;
+    const dark = who % 3 === 0;
+    return `<g class="jk-sleeve${dark ? ' is-dark' : ''}"><rect x="-19" y="27" width="38" height="31" rx="7"/>${SLEEVES[who % SLEEVES.length]}</g><g class="jk-out">${s.body}</g><g class="jk-in">${s.body}</g><g class="jk-line">${s.lines}</g>`;
+  };
+
+  onPage('lab-janken', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-jk]');
+    if (!root) return;
+    const ring = root.querySelector<SVGSVGElement>('[data-ring]')!;
+    const say = root.querySelector<HTMLElement>('[data-say]')!;
+    const one = root.querySelector<HTMLButtonElement>('[data-one]')!;
+    const hundred = root.querySelector<HTMLButtonElement>('[data-hundred]')!;
+    const tally = root.querySelector<HTMLElement>('[data-tally]')!;
+    const range = root.querySelector<HTMLInputElement>('[data-n]')!;
+    const after = [...document.querySelectorAll<HTMLElement>('[data-jk-after]')];
+    const rnd = fresh();
+    let n = 10;
+    /** Throws and draws of each number of people, counted since the page was opened. */
+    const seen = Array.from({ length: MOST + 1 }, () => ({ times: 0, draws: 0 }));
+    let hands: Hand[] | null = null; // null = fists held ready
+    const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
+    const count = (v: number) => v.toLocaleString('en-US');
+
+    const paint = () => {
+      const size = Math.min(1.12, 880 / n / 58);
+      const win = hands ? winning(hands) : null;
+      const who = Array.from({ length: n }, (_, i) => {
+        const at = Math.PI / 2 + (i / n) * Math.PI * 2;
+        const [x, y] = [200 + Math.cos(at) * 134, 200 + Math.sin(at) * 134];
+        const h = hands?.[i] ?? 0;
+        const state = hands && win !== null ? (h === win ? ' is-win' : ' is-lose') : '';
+        return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${((i / n) * 360).toFixed(1)}) scale(${size.toFixed(2)})"><g class="jk-hand${state}">${hand(h, i)}</g></g>`;
+      }).join('');
+      let big = 'じゃん、けん…';
+      let small = '';
+      if (hands && win === null) (big = 'あいこ'), (small = new Set(hands).size === 1 ? `全員が${NAMES[hands[0]!]}` : '3種類そろった');
+      else if (hands && win !== null) (big = `${NAMES[win]}の勝ち`), (small = `${hands.filter((h) => h === win).length}人が残った`);
+      ring.innerHTML = `${who}<text class="jk-big${hands ? '' : ' is-wait'}" x="200" y="${small ? 196 : 210}">${big}</text>${small ? `<text class="jk-small" x="200" y="230">${small}</text>` : ''}`;
+    };
+    const told = () => {
+      const s = seen[n]!;
+      tally.textContent = s.times ? `${n}人で出した${count(s.times)}回のうち、あいこは${count(s.draws)}回（${pct(s.draws / s.times)}）` : '';
+    };
+    const throwOnce = () => {
+      hands = throwHands(rnd, n);
+      seen[n]!.times++;
+      if (winning(hands) === null) seen[n]!.draws++;
+    };
+
+    let left = 0;
+    let batchDraws = 0;
+    let wait = 0; // the fists shake before they open
+    const busy = (on: boolean) => {
+      one.disabled = hundred.disabled = range.disabled = on;
+    };
+    const finish = () => {
+      busy(false);
+      told();
+      // the question is about ten: the answer opens once enough of those were seen
+      if (n === 10 && seen[10]!.times >= 100) {
+        for (const el of after) el.hidden = false;
+        root.querySelector<HTMLElement>('[data-knob]')!.hidden = false;
+        done(root);
+      }
+      graph();
+    };
+    const single = loop(signal, (dt) => {
+      wait -= dt;
+      if (wait > 0) return true;
+      ring.classList.remove('is-shake');
+      throwOnce();
+      paint();
+      say.textContent = winning(hands!) === null ? 'あいこです。' : `${NAMES[winning(hands!)!]}を出した人の勝ちです。`;
+      finish();
+      return false;
+    });
+    let due = 0;
+    const batch = loop(signal, (dt) => {
+      due += reduced() ? 100 : dt * 50;
+      let k = Math.min(left, Math.floor(due));
+      due -= k;
+      if (!k) return true;
+      while (k--) {
+        throwOnce();
+        left--;
+        if (winning(hands!) === null) batchDraws++;
+      }
+      paint();
+      told();
+      say.textContent = `${100 - left}回め。この回ではあいこ${batchDraws}回、勝ち負けがついたのは${100 - left - batchDraws}回。`;
+      if (left) return true;
+      say.textContent = `100回出して、あいこが${batchDraws}回。勝ち負けがついたのは${100 - batchDraws}回でした。`;
+      finish();
+      return false;
+    });
+    one.addEventListener('click', () => {
+      busy(true);
+      hands = null;
+      paint();
+      wait = reduced() ? 0 : 0.55;
+      ring.classList.add('is-shake');
+      say.textContent = 'じゃん、けん…';
+      single.start();
+    });
+    hundred.addEventListener('click', () => {
+      busy(true);
+      [left, batchDraws, due] = [100, 0, 0];
+      batch.start();
+    });
+
+    /* how the share of draws grows with the people */
+    const curveBox = document.querySelector<HTMLElement>('[data-curve]')!.parentElement!;
+    const canvas = curveBox.querySelector<HTMLCanvasElement>('[data-curve]')!;
+    const graph = () => {
+      const s = seen[n]!;
+      curveBox.querySelector('[data-at]')!.textContent = `${n}人のあいこは計算で${pct(drawShare(n))}。${s.times ? `出して数えると${pct(s.draws / s.times)}（${count(s.times)}回）。` : 'この人数はまだ出していません。'}`;
+      const { c, w, h, t } = pen(canvas);
+      if (w < 100) return;
+      const x = (p: number) => 46 + ((p - 2) / (MOST - 2)) * (w - 60);
+      const y = (v: number) => h - 30 - v * (h - 46);
+      c.font = font(13, false);
+      c.textBaseline = 'middle';
+      c.lineWidth = 1;
+      for (const v of [0, 0.5, 1]) {
+        c.strokeStyle = t.line;
+        c.beginPath();
+        c.moveTo(46, y(v));
+        c.lineTo(w - 14, y(v));
+        c.stroke();
+        c.fillStyle = t.muted;
+        c.textAlign = 'right';
+        c.fillText(`${v * 100}%`, 40, y(v));
+      }
+      c.textAlign = 'center';
+      for (const p of [2, 5, 10, 15, 20]) c.fillText(`${p}人`, Math.min(w - 16, x(p)), h - 12);
+      c.strokeStyle = t.muted;
+      c.setLineDash([4, 5]);
+      c.beginPath();
+      c.moveTo(x(n), y(0));
+      c.lineTo(x(n), y(1));
+      c.stroke();
+      c.setLineDash([]);
+      hiLine(c, t, 5, () => {
+        for (let p = 2; p <= MOST; p++) c.lineTo(x(p), y(drawShare(p)));
+      });
+      for (let p = 2; p <= MOST; p++) {
+        const d = seen[p]!;
+        if (!d.times) continue;
+        c.fillStyle = t.text;
+        c.beginPath();
+        c.arc(x(p), y(d.draws / d.times), p === n ? 6 : 4, 0, 7);
+        c.fill();
+      }
+    };
+    curveBox.querySelector('[data-all]')!.addEventListener('click', () => {
+      for (let p = 2; p <= MOST; p++) {
+        seen[p]!.draws += countDraws(rnd, p, 1000);
+        seen[p]!.times += 1000;
+      }
+      graph();
+      told();
+    });
+    onLook(canvas, signal, graph);
+
+    /* how long until one is left */
+    const ways = document.querySelector<HTMLElement>('.jk-ways')!;
+    const steps = [...document.querySelectorAll<HTMLButtonElement>('[data-step]')];
+    const times = (v: number) => (v < 100 ? v.toFixed(1) : count(Math.round(v)));
+    const compare = () => {
+      const rows = { all: untilOne(n), two: n >= 4 ? inTwoGroups(n) : null, few: n >= 3 ? fewerWins(n) : null };
+      const most = Math.max(...Object.values(rows).map((v) => v ?? 0));
+      ways.querySelector('[data-two]')!.textContent = n >= 4 ? `${Math.floor(n / 2)}人と${Math.ceil(n / 2)}人に分けて順番に。勝った2人で決勝` : '2組に分ける';
+      for (const [key, v] of Object.entries(rows)) {
+        const li = ways.querySelector<HTMLElement>(`[data-way="${key}"]`)!;
+        li.hidden = v === null;
+        if (v === null) continue;
+        li.querySelector('b')!.textContent = `平均${times(v)}回`;
+        li.querySelector<HTMLElement>('i')!.style.width = `${(v / most) * 100}%`;
+      }
+      const best = document.querySelector('[data-best]')!;
+      if (rows.few === null) best.textContent = `2人なら、そのままじゃんけんで平均${times(rows.all)}回です。`;
+      else {
+        const split = rows.two === null || rows.two > rows.all ? '' : `組に分けるだけでも${times(rows.two)}回になります。`;
+        best.textContent = `${n}人なら、グーかパーで少ないほうが残ると、平均${times(rows.all)}回が${times(rows.few)}回になります。${split}`;
+      }
+      for (const b of steps) b.disabled = Number(b.dataset.step) < 0 ? n <= 2 : n >= MOST;
+    };
+    const people = (next: number) => {
+      n = Math.min(MOST, Math.max(2, next));
+      range.value = String(n);
+      for (const el of document.querySelectorAll('[data-people]')) el.textContent = `${n}人`;
+      hands = null;
+      paint();
+      say.textContent = `${n}人が手をかまえています。`;
+      told();
+      graph();
+      compare();
+    };
+    range.addEventListener('input', () => people(Number(range.value)));
+    // nothing may change the people while hands are being thrown
+    for (const b of steps) b.addEventListener('click', () => range.disabled || people(n + Number(b.dataset.step)));
+    people(10);
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/lab.css';
+  @import '../../styles/lab-why.css';
+  @import '../../styles/lab-janken.css';
+</style>

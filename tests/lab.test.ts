@@ -11,6 +11,7 @@ import { DICE, answerTo, arrows, odds, toss, totals } from '../src/lib/lab/saiko
 import { bestPass, chance as getLargest, rankOf, run as boxes100, take, widths } from '../src/lib/lab/mikan';
 import { EDGE, FAST, SLOW, settle, together } from '../src/lib/lab/hakushu';
 import { draw as tickets, expected as bells, meanRecords, records, TICKETS } from '../src/lib/lab/kiroku';
+import { countDraws, drawShare, fewerWins, inTwoGroups, untilOne, winning } from '../src/lib/lab/janken';
 import { PUPILS, chance as hitsOf, exact as regress, sort as groups, turns as ringTurns } from '../src/lib/lab/shikaru';
 import { evenly, first, firsts, growing, share as benford } from '../src/lib/lab/ichimoji';
 import { needed, share, start, walk, wetWalks } from '../src/lib/lab/kasa';
@@ -815,5 +816,30 @@ describe('叱ると次はのびる？', () => {
     const { scolded, praised } = groups(ringTurns(rnd, PUPILS * 500), ringTurns(rnd, PUPILS * 500));
     expect(scolded.up / scolded.n).toBeCloseTo(regress('scolded').up, 2);
     expect(praised.down / praised.n).toBeCloseTo(regress('praised').down, 2);
+  });
+});
+
+describe('10人でじゃんけん、1回で決まる？', () => {
+  it('knows who wins', () => {
+    expect(winning([0, 1, 1])).toBe(0);
+    expect(winning([1, 2])).toBe(1);
+    expect(winning([2, 0])).toBe(2);
+    expect(winning([0, 1, 2])).toBeNull();
+    expect(winning([2, 2, 2])).toBeNull();
+  });
+  it('draws as often as counted, and takes as long as worked out', () => {
+    expect(drawShare(2)).toBeCloseTo(1 / 3, 12);
+    expect(drawShare(3)).toBeCloseTo(1 / 3, 12);
+    expect(drawShare(10)).toBeCloseTo(0.948, 3);
+    expect(countDraws(random(4), 10, 100_000) / 100_000).toBeCloseTo(drawShare(10), 2);
+    expect(untilOne(2)).toBeCloseTo(1.5, 12);
+    expect(untilOne(3)).toBeCloseTo(2.25, 12);
+    expect(untilOne(10)).toBeCloseTo(24.35, 2);
+    expect(inTwoGroups(10)).toBeCloseTo(2 * untilOne(5) + 1.5, 12);
+    expect(fewerWins(3)).toBeCloseTo(4 / 3, 12);
+    expect(fewerWins(10)).toBeLessThan(inTwoGroups(10));
+    // the page says splitting into groups does not help below six
+    expect(inTwoGroups(5)).toBeGreaterThan(untilOne(5));
+    expect(inTwoGroups(6)).toBeLessThan(untilOne(6));
   });
 });

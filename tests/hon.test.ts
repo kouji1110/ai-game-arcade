@@ -13,7 +13,7 @@ describe('となり町文庫', () => {
     expect(new Set(all).size).toBe(all.length);
     for (const id of all) {
       expect(raw(id), id).toMatch(/^draft: false$/m);
-      expect(raw(id), id).not.toMatch(/^(cross|plans|onair|crowd|flyer|interp|relay|hourly|pad|guide|pillar): true$|^(shrink|stairs|pictures):/m);
+      expect(raw(id), id).not.toMatch(/^(cross|plans|onair|crowd|flyer|interp|treaty|relay|hourly|pad|guide|pillar): true$|^(shrink|stairs|pictures):/m);
     }
   });
 

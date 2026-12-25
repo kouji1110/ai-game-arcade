@@ -44,6 +44,9 @@ export const SHELVES: readonly StoryShelf[] = [
       { id: 'kojin-no-kansou', hook: 'チラシの小さい字だけで、話が進む' },
       { id: 'maigo-gojuunisai', hook: 'デパートの迷子の放送が自分の名前を呼ぶ' },
       { id: 'yowabi-de-suenagaku', hook: '料理本で言葉を覚えた、代理の通訳' },
+      { id: 'koko-wa-watashi', hook: 'レジの前で押しあう2人が条約をむすぶ' },
+      { id: 'zenkai-no-gijiroku', hook: '電球1つのために会議が10回つづく' },
+      { id: 'reizouko-no-kokkyou', hook: '冷蔵庫の中のメモだけで国境争い' },
     ],
   },
   {

@@ -1,0 +1,68 @@
+---
+/** 「ここは私が払う条約」: a treaty on a café table. Every revision is a sheet laid on the one before, sealed twice, with the owner's order slip beside it. */
+import { parseTreaty } from '../lib/treaty';
+
+const { body } = Astro.props as { body: string };
+const sheets = parseTreaty(body);
+/** The two seals: at first side by side, later pushed over each other, each wanting to be on top. */
+const press = [[0, 0, 0], [3, -4, 6], [-3, 8, 10], [5, -10, 18], [-8, 6, 22], [4, 12, 26], [-6, -14, 30], [2, 0, 0], [9, -16, 34], [-12, 14, 38], [7, -20, 44], [0, 0, 0]];
+---
+
+<div class="treaty">
+  {sheets.map((s, i) => {
+    const [a, b, close] = press[i] ?? press[0]!;
+    return (
+      <section class:list={['ty-turn', { 'is-first': i === 0 || i === sheets.length - 1 }]} style={`--lean:${[0, -0.5, 0.6, -0.3, 0.4, -0.7, 0.5, -0.2, 0.7, -0.5, 0.4, 0][i % 12]}deg`}>
+        <div class="ty-sheet">
+          <p class="ty-when">{s.when}</p>
+          <h2>{s.name}</h2>
+          <p class="ty-why"><b>理由</b>{s.why}</p>
+          <ol>
+            {s.articles.map((t) => (
+              <li class:list={[{ 'is-gone': t.gone }]}>
+                <b>第{t.no}条</b>
+                {t.gone ? <del>{t.text}</del> : <span>{t.text}</span>}
+              </li>
+            ))}
+          </ol>
+          <div class="ty-seals" role="img" aria-label="高木と小野寺のはんこ">
+            <svg viewBox="0 0 200 84" aria-hidden="true">
+              <g transform={`translate(${52 + close! * 0.9} 42) rotate(${a})`}><circle r="33" /><text y="-4">高</text><text y="24">木</text></g>
+              <g transform={`translate(${142 - close! * 0.9} 42) rotate(${b})`}><circle r="33" /><text class="is-three" y="-11">小</text><text class="is-three" y="7">野</text><text class="is-three" y="25">寺</text></g>
+            </svg>
+          </div>
+        </div>
+        <div class="ty-note"><b>立会人　店主</b><p>{s.note}</p></div>
+      </section>
+    );
+  })}
+  <p class="ty-end">おわり</p>
+</div>
+
+<style is:global>
+  .treaty { --red: #c4261d; margin: 28px calc(50% - 50vw) 0; overflow: clip; padding: clamp(28px, 6vw, 72px) max(14px, calc(50% - 460px)) clamp(48px, 8vw, 96px); background: #3c8f3a; color: #17191a; font-size: calc(1.0625rem * var(--story-scale, 1)); }
+  .treaty :is(p, h2, ol) { margin: 0; padding: 0; }
+  .ty-turn { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); margin-bottom: clamp(40px, 7vw, 64px); }
+  .ty-sheet { position: relative; padding: clamp(24px, 5vw, 48px) clamp(18px, 5vw, 56px) 22px; background: #fffdf5; transform: rotate(var(--lean)); }
+  .ty-when { font: 800 var(--fs-sm)/1.3 var(--display); }
+  .ty-sheet h2 { margin: 2px 0 18px; padding-bottom: 14px; border-bottom: 5px double #17191a; font: 800 clamp(1.6rem, 6vw, 2.5rem)/1.2 var(--display); }
+  .ty-why { margin-bottom: 20px !important; font-weight: 700; line-height: 1.75; }
+  .ty-why b { display: inline-block; margin-right: 10px; padding: 1px 9px; background: #17191a; color: #fffdf5; font: 800 var(--fs-sm)/1.6 var(--display); }
+  .ty-sheet ol { list-style: none; display: grid; gap: 14px; font-family: var(--mincho); line-height: 1.8; }
+  .ty-sheet li { display: grid; grid-template-columns: 4.1em minmax(0, 1fr); gap: 6px; font-size: 1.12em; }
+  .ty-sheet li b { font-weight: 800; }
+  .ty-sheet .is-gone, .ty-sheet .is-gone del { color: var(--red); text-decoration-thickness: 3px; }
+  .ty-seals { display: flex; justify-content: flex-end; margin-top: 10px; }
+  .ty-seals svg { width: 176px; height: auto; overflow: visible; }
+  .ty-seals circle { fill: none; stroke: var(--red); stroke-width: 4; }
+  .ty-seals text { fill: var(--red); font: 800 27px/1 var(--mincho); text-anchor: middle; }
+  .ty-seals .is-three { font-size: 18px; }
+  .ty-note { position: relative; width: min(100%, 420px); margin: -14px 0 0 auto; padding: 14px 18px 18px; background: #ffe9a8 linear-gradient(#17191a33 0 0) 0 40px / 100% 2px no-repeat; transform: rotate(calc(var(--lean) * -1.6)); line-height: 1.8; }
+  .ty-note b { display: block; margin-bottom: 12px; font: 800 var(--fs-sm)/1.3 var(--display); }
+  .ty-end { text-align: center; color: #fffdf5; font: 800 var(--fs-md)/1 var(--display); }
+  @media (min-width: 900px) {
+    .ty-turn { grid-template-columns: minmax(0, 1fr) 270px; align-items: end; }
+    .ty-note { width: 290px; margin: 0 0 40px -22px; }
+  }
+  .treaty :is(p, span, del, h2) { word-break: auto-phrase; --ph: 1; }
+</style>

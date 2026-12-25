@@ -173,6 +173,10 @@
   background: radial-gradient(120% 90% at 50% 45%, #efb0a2 45%, #2c4a6a 46%);
 }
 
+.hud-go .is-shizunda {
+  background: radial-gradient(90% 130% at 50% 100%, #eee4cf 62%, #2f5f5b 63% 70%, #5b98b9 71%);
+}
+
 .hud-go .is-deep {
   background: #4b85a9;
   color: #ffffff;

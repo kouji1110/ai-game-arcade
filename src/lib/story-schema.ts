@@ -79,6 +79,8 @@ export const storySchema = z.object({
   flyer: z.boolean().default(false),
   /** A story with an interpreter between two people (`src/lib/interp.ts`). */
   interp: z.boolean().default(false),
+  /** A story in the treaty of two people who both want to pay (`src/lib/treaty.ts`). */
+  treaty: z.boolean().default(false),
   draft: z.boolean().default(false),
 });
 

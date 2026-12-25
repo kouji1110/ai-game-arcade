@@ -2,6 +2,7 @@ import { Ant } from './ant';
 import { fill, rings } from './boxes';
 import { SEEDS, World } from './life';
 import { grow, isLess } from './friends';
+import { SHAPES } from './janken';
 import { random } from './rng';
 
 /** The picture on each card, on a dark ground in both themes. Where it can be, it is a real result. */
@@ -226,7 +227,16 @@ function rings10(): string {
   const ring = (y: number) => `<ellipse cx="160" cy="${y}" rx="32" ry="9" fill="none" stroke="${HI}" stroke-width="7"/>`;
   return `${ground(INK)}${bubble(64, '叱る', PALE, INK)}${bubble(256, 'ほめる', HI, INK)}${person(64, GREY)}${person(256, GREY)}<rect x="154" y="84" width="12" height="104" rx="6" fill="${PALE}"/>${ring(52)}${ring(154)}${ring(176)}`;
 }
+/** Three hands of three kinds, meeting in the middle: nothing says how often. */
+function threeHands(): string {
+  const hand = (turn: number, h: number) => {
+    const s = SHAPES[h]!;
+    return `<g transform="translate(160 95) rotate(${turn}) translate(0 54) scale(0.95)"><rect x="-19" y="28" width="38" height="70" rx="8" fill="${GREY}" stroke="${INK}" stroke-width="5"/><g fill="${INK}" stroke="${INK}" stroke-width="9">${s.body}</g><g fill="${HI}">${s.body}</g><g fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${s.lines}</g></g>`;
+  };
+  return `${ground('#1d3c8f')}${hand(0, 0)}${hand(120, 1)}${hand(240, 2)}`;
+}
 const ART: Record<string, () => string> = {
+  janken: threeHands,
   shikaru: rings10,
   ichimoji: drawers,
   hakushu: hands,

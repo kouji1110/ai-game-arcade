@@ -1,0 +1,18 @@
+<!-- のり巻きがこっちを見ている: 箸がのびてきたのに、断面が見つめ返してくる -->
+<style>body{background:#f2b632}canvas,svg{position:absolute;inset:0;width:600px;height:800px}</style>
+<canvas id="c" width="1200" height="1600"></canvas><svg id="s" viewBox="0 0 600 800"></svg>
+<script type="module">
+import { roll } from '../public/play/norimaki/logic.js';
+import { slice } from '../public/play/norimaki/draw.js';
+await document.fonts.load('400 100px "Dela Gothic One"','のり巻きがこっちを見ている');
+const c=document.getElementById('c').getContext('2d');c.scale(2,2);
+const R=roll([{id:'me',s:15.5},{id:'me',s:23.4},{id:'kani',s:19.5}]);
+c.fillStyle='rgba(90,50,0,.2)';c.beginPath();c.ellipse(310,562,246,226,0,0,7);c.fill();
+import('../public/play/norimaki/logic.js').then(L=>{const a=L.uprightOf(L.spots(R));
+slice(c,R,300,546,90,a,{lx:0,ly:-.15});
+const K='#1d2420';let o='';
+for(const [p,w] of [['M566 150L492 366',26],['M578 186L528 372',26]])o+=`<path d="${p}" stroke="${K}" stroke-width="${w+9}" stroke-linecap="round"/><path d="${p}" stroke="#d3301f" stroke-width="${w}" stroke-linecap="round"/>`;
+const T=(t,x,y,z,sp=0)=>`<text x="${x}" y="${y}" font-family="Dela Gothic One" font-size="${z}" fill="${K}" letter-spacing="${sp}">${t}</text>`;
+o+=T('のり巻きが',26,116,106,-2)+T('こっちを',26,222,96,-2)+T('見ている',26,328,96,-2);
+document.getElementById('s').innerHTML=o;});
+</script>
