@@ -32,4 +32,5 @@ export const READINGS: readonly (readonly [RegExp, string])[] = [
   [/1組は/g, 'いちくみは'],
   [/7人め/g, 'ななにんめ'],
   [/(?<!\d)0(?=[時度])/g, 'れい'],
+  [/地面の下/g, '地面のした'],
 ];

@@ -12,6 +12,7 @@ import { BANDS } from './hourly';
 import { icsOf, midnight } from './ics';
 import { FIRST as BEAR_FIRST, LAST as BEAR_LAST, dayAfter } from './kuma/days';
 import { BOX_FROM, BOX_HOURS, BOX_SLOT, BOX_TITLE, PARTS } from './radio/box';
+import { FIRST_NIGHT as FIRST_NIGHT_OF_HALL, LASTS, startsOn } from './radio/hall/times';
 import { LIVE_FROM, LIVE_SLOT, liveAt } from './radio/live';
 import { mulberry } from './radio/rng';
 import { SONG_FROM, SONG_TITLE } from './radio/song';
@@ -157,6 +158,16 @@ export function showsOf(ymd: string, guide: Guide, today = nowIn(Date.now()).ymd
   if (ymd >= BOX_FROM)
     for (const h of BOX_HOURS)
       out.push({ min: at(h, BOX_SLOT * 2), len: PARTS.length * 2, ch: 'radio', title: BOX_TITLE, note: '50通を新しいほうから。答えが先、質問があと', href: `${base}radio/hako/`, pick: true, hourly: true, mark: ymd === BOX_FROM ? '新' : undefined });
+
+  // 「町の音楽会」: its hours are the only time the hall is open.
+  startsOn(ymd).forEach((s, i, all) => {
+    const eve = s.house === 'eve';
+    out.push({
+      min: Math.round((s.at - start) / 60), len: eve ? 12 : LASTS, ch: 'radio', title: eve ? '町の音楽会・年越しの部' : '町の音楽会', href: `${base}radio/ongakukai/`, pick: true,
+      note: eve ? 'カメの1音で年が明ける予定です' : i === 0 && all.length > 1 ? '公民館の幕が開くのは昼と夜の2回だけ' : '10分前に開場。携帯電話の電源はお切りください',
+      mark: s.at === FIRST_NIGHT_OF_HALL ? '新' : '生',
+    });
+  });
 
   if (ymd >= LIVE_FROM)
     for (let h = 0; h < 24; h++) {

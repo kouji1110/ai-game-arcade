@@ -3527,9 +3527,9 @@
     "due": 397,
     "text": "第397回までに、となり町ラジオのページに出る字幕と番組の紹介からも、いらない読点がなくなっている",
     "forecast": 50,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 370,
+    "reason": "字幕と紹介から約1000個取りました。録音の声はそのままです"
   },
   {
     "made": 368,
@@ -3544,6 +3544,15 @@
     "made": 369,
     "due": 399,
     "text": "第399回までに、「凧あげ」で気に入らなかった字を1字だけ書き直せる",
+    "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 370,
+    "due": 400,
+    "text": "第400回までに、「町の音楽会」の曲がいまの9つから12以上にふえている",
     "forecast": 50,
     "result": null,
     "settled": null,

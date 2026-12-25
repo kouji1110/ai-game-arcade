@@ -205,7 +205,7 @@ function blow(desk: Desk, n: MusicNote, when: number, how: Blown) {
 }
 
 /** One note of a tune at audio time `when`. */
-function play(desk: Desk, n: MusicNote, when: number) {
+export function play(desk: Desk, n: MusicNote, when: number) {
   if (n.inst === 'thump') return thump(desk, n, when);
   const how = BLOWN[n.inst as Player];
   if (how) return blow(desk, n, when, how);
@@ -283,7 +283,7 @@ export const knocks = (desk: Desk, lines: readonly Line[]): Cue[] =>
   );
 
 /** One sound of 「町の音」. */
-function noise({ ac, room, music, noise: hiss }: Desk, n: Noise, when: number) {
+export function noise({ ac, room, music, noise: hiss }: Desk, n: Noise, when: number) {
   const env = ac.createGain();
   const rise = Math.min(n.rise, n.len * 0.6);
   env.gain.setValueAtTime(0, when);

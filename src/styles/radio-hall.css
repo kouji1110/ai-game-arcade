@@ -1,0 +1,112 @@
+/* 町の音楽会: the hall, and beside it what is said and what is played today. */
+.hall-bill h2 {
+  margin: 0 0 6px;
+  color: #a2a5b1;
+  font-family: var(--sans);
+  font-size: var(--fs-sm);
+}
+
+.hall-bill ol {
+  margin: 0 -12px;
+  padding: 0;
+  list-style: none;
+}
+
+.hall-bill li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 16px;
+  padding: 7px 12px;
+  border-radius: var(--r-sm);
+}
+
+.hall-bill li strong {
+  font-weight: 800;
+}
+
+.hall-bill li span {
+  color: #a2a5b1;
+  font-size: var(--fs-sm);
+}
+
+.hall-bill li[aria-current] {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.hall-bill li[aria-current] span {
+  color: inherit;
+}
+
+.radio-set.is-full .hall-bill {
+  display: none;
+}
+
+.hall-page .radio-front:not(.is-full) .radio-line {
+  min-height: 6.4em;
+}
+
+.hall-page .radio-keys .btn:not(.btn-hi) {
+  background: #2a2c36;
+  color: #ffffff;
+}
+
+.hall-page .radio-keys .btn:not(.btn-hi):hover {
+  background: #3a3d48;
+}
+
+.hall-notes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 40px;
+  margin: 32px 0 0;
+}
+
+.hall-notes p {
+  margin: 0;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.hall-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 28px 0 12px;
+}
+
+.hall-credit {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+@media (max-width: 820px) {
+  /* The picture is the reason to come: the words need less room than on the radio. */
+  .hall-page .radio-front:not(.is-full) {
+    grid-template-rows: clamp(240px, 100svh - var(--header-h, 100px) - 366px, 600px) auto;
+  }
+
+  .hall-page .radio-front:not(.is-full) .radio-line {
+    flex: none;
+    min-height: 4.8em;
+  }
+
+  /* The name of the hall hangs in the picture: the title stands under it. */
+  .hall-page .radio-front:not(.is-full) h1 {
+    position: static;
+    padding: 0;
+    background: none;
+    font-size: var(--fs-xl);
+  }
+
+  .hall-page .hall-bill {
+    order: 2;
+    margin-top: 8px;
+  }
+
+  .hall-notes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

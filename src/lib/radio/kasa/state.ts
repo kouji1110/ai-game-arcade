@@ -37,14 +37,14 @@ export const tradeOf = (n: number) => {
 /** The lines at which things happen, by their opening words: `desk` and `home` are the trade itself. */
 export const CUES: readonly Readonly<Record<string, string>>[] = [
   { home: 'himari: はい。さっき、3番バスに', desk: 'あ。いま、運転手さんが', train: 'himari: 電車が来たので' },
-  { home: 'himari: もしもし。傘の骨が、とうとう', desk: 'himari: もしもし。傘の骨が、とうとう', page: 'himari: 毎朝、1枚' },
+  { home: 'himari: もしもし。傘の骨がとうとう', desk: 'himari: もしもし。傘の骨がとうとう', page: 'himari: 毎朝、1枚' },
   { home: 'himari: もしもし。いま、骨が、3本', desk: 'himari: もしもし。いま、骨が、3本', record: 'hut: 記録します' },
   { home: 'もしもし。となり町ラジオです。骨が、8本', desk: 'もしもし。となり町ラジオです。骨が、8本' },
-  { home: 'hut: 観測小屋です。駅から、布が', desk: 'いま、ぬいおわりました', sew: 'とどきました。いま、ぬいあわせて', gust: 'himari: もしもし。こちらも、風が', land: 'hut: 橋に、かかりました' },
-  { dry: 'himari: では、傘を、ひらいて' },
+  { home: 'hut: 観測小屋です。駅から布が', desk: 'いま、ぬいおわりました', sew: 'とどきました。いま、ぬいあわせて', gust: 'himari: もしもし。こちらも風が', land: 'hut: 橋にかかりました' },
+  { dry: 'himari: では、傘をひらいて' },
   { home: 'もしもし。となり町ラジオです。けさ、持ち手が', desk: 'もしもし。となり町ラジオです。けさ、持ち手が' },
-  { home: 'いま、つけました。赤いのを', desk: 'いま、つけました。赤いのを', snap: 'himari: 傘を、とめておく' },
-  { home: 'himari: ホームに、ほうきが', desk: 'ほうきですね。では、駅に', crack: 'himari: すみません。傘の、まんなか' },
+  { home: 'いま、つけました。赤いのを', desk: 'いま、つけました。赤いのを', snap: 'himari: 傘をとめておく' },
+  { home: 'himari: ホームにほうきが', desk: 'ほうきですね。では、駅に', crack: 'himari: すみません。傘の、まんなか' },
   { home: 'でも、傘のことなら', desk: 'では、お貸しします。いま、3番バス', bus: 'himari: ……正直な方' },
 ];
 

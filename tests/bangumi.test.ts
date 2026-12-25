@@ -104,7 +104,7 @@ describe('番組表', () => {
     const ms = Date.parse('2026-12-31T23:50:00+09:00');
     const next = nextOf(ms, guide, 6);
     expect(next.map((n) => n.wait)).toEqual(next.map((n) => n.wait).toSorted((a, b) => a - b));
-    expect(next[0]).toMatchObject({ wait: 7, show: { title: 'あしたの人と、交換日記' } });
+    expect(next.slice(0, 2)).toMatchObject([{ wait: 2, show: { title: '町の音楽会・年越しの部' } }, { wait: 7, show: { title: 'あしたの人と、交換日記' } }]);
     expect(next.some((n) => n.wait >= 10)).toBe(true);
     expect(next.every((n) => n.wait > 0 && n.show.len < 1440)).toBe(true);
     const html = airHtml(ms, guide);

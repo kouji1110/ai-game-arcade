@@ -260,8 +260,8 @@ describe('次に流れる時刻', () => {
   it('says when in words', () => {
     const now = at('2026-12-23T23:50:00');
     expect(airingWords(now - 20, now)).toBe('いま、ラジオで流れています');
-    expect(airingWords(at('2026-12-23T23:56:00'), now)).toBe('きょうの23時56分に、ラジオで流れます');
-    expect(airingWords(at('2026-12-24T05:04:00'), now)).toBe('あすの5時04分に、ラジオで流れます');
+    expect(airingWords(at('2026-12-23T23:56:00'), now)).toBe('きょうの23時56分にラジオで流れます');
+    expect(airingWords(at('2026-12-24T05:04:00'), now)).toBe('あすの5時04分にラジオで流れます');
   });
 });
 

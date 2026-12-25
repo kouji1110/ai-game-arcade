@@ -1,0 +1,232 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { bangumiPath, radioPath } from '../../lib/paths';
+
+/** 町の音楽会: a hall that is open only at its hours. The programme is worked out from the clock (src/lib/radio/hall/). */
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout
+  title="町の音楽会（となり町ラジオ）"
+  description="毎日12時10分と20時にだけ開く、町の公民館の音楽会。だれが来ても、同じ時刻に同じ演奏です。きょうも、電話が鳴る人がいます。"
+>
+  <article class="hall-page" data-hall>
+    <noscript><p>音楽会を見るには JavaScript が必要です。</p></noscript>
+    <div class="radio-set radio-front">
+      <div class="radio-view"><canvas data-hall-canvas role="img" aria-label="公民館の客席から見た舞台"></canvas><button type="button" class="btn radio-full-btn" data-radio-full>画面いっぱい</button></div>
+      <div class="radio-say">
+        <h1>町の音楽会</h1>
+        <p class="radio-corner"><span data-hall-when></span></p>
+        <p class="radio-line"><span class="radio-who" data-hall-who></span><span data-hall-words>開演の時刻を見ています。</span></p>
+        <section class="hall-bill" aria-labelledby="hall-bill-title">
+          <h2 id="hall-bill-title"><span data-hall-day></span>の演目</h2>
+          <ol data-hall-list></ol>
+        </section>
+        <div class="radio-keys">
+          <button type="button" class="btn btn-hi" data-hall-sound aria-pressed="false">音を出す</button>
+          <button type="button" class="btn" data-hall-clap hidden>拍手</button>
+          <button type="button" class="btn" data-hall-again hidden>前の回の1曲を見る</button>
+          <button type="button" class="btn" data-hall-ics hidden>カレンダーに入れる</button>
+        </div>
+      </div>
+    </div>
+    <div class="hall-notes">
+      <p><b class="num">12:10</b> と <b class="num">20:00</b> に毎日開演。およそ7分です。同じ日の2回は同じ演目なので、昼に見のがしても夜に間に合います。次の日は演目がかわります。</p>
+      <p>10分前に開場します。だれが見ても同じ時刻に同じ演奏が始まり、途中から来た人は途中からです。</p>
+      <p>大みそかだけ、23時52分から年越しの部があります。</p>
+    </div>
+    <p class="hall-foot"><a class="btn btn-quiet" href={radioPath(base)}>← ラジオ</a> <a class="btn btn-quiet" href={bangumiPath(base)}>番組表</a></p>
+    <p class="hall-credit">演奏は、あなたの端末がその場で鳴らしています。司会の声は VOICEVOX:九州そら。古い曲のほかは、AIが作りました。</p>
+  </article>
+</BaseLayout>
+
+<script>
+  import { setCaption } from '../../lib/film/caption';
+  import { onPage } from '../../lib/page-life';
+  import { jst } from '../../lib/radio/clock';
+  import { TITLES, actOf } from '../../lib/radio/hall/acts';
+  import { drawHall } from '../../lib/radio/hall/draw';
+  import { captionAt, concertOf, houseName, momentAt, partAt, programmeOf, type Concert, type Part } from '../../lib/radio/hall/show';
+  import { DOORS, LASTS, lastStart, nextStart, type Start } from '../../lib/radio/hall/times';
+  import { HOST } from '../../lib/radio/hall/words';
+  import { icsOf } from '../../lib/ics';
+  import { radioNow } from '../../lib/radio/set';
+  import { keepAwake } from '../../scripts/awake';
+  import { fullView } from '../../scripts/radio/full';
+  import { HallSound } from '../../scripts/radio/hall-sound';
+
+  onPage('hall', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-hall]');
+    const canvas = root?.querySelector<HTMLCanvasElement>('[data-hall-canvas]');
+    const ctx = canvas?.getContext('2d');
+    if (!root || !canvas || !ctx) return;
+    const $ = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-hall-${name}]`)!;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    // /radio/ongakukai/?at=2026-12-26T19:59 shows another moment (Japan time).
+    const asked = Date.parse(`${new URLSearchParams(location.search).get('at')}+09:00`);
+    const shift = Number.isFinite(asked) ? asked / 1000 - Date.now() / 1000 : 0;
+    const real = () => Date.now() / 1000 + shift;
+    /** A piece that is seen again: where the clock stands for it, since when. */
+    let again: { from: number; till: number; since: number } | undefined;
+    const clock = () => (again ? again.from + real() - again.since : real());
+    const sound = new HallSound(clock);
+    const buttons = { sound: $<HTMLButtonElement>('sound'), clap: $<HTMLButtonElement>('clap'), again: $<HTMLButtonElement>('again'), ics: $<HTMLButtonElement>('ics') };
+    let clapped = -99;
+    let scolded = -99;
+    /** When somebody pressed the empty stage. */
+    let poked = -99;
+    let shown = '';
+    let billed = '';
+
+    const two = (n: number) => String(n).padStart(2, '0');
+    const timeOf = (sec: number) => `${jst(sec).hour}:${two(jst(sec).minute)}`;
+    const put = (el: HTMLElement, words: string) => el.textContent !== words && (el.textContent = words);
+    const dayName = (s: Start, now: number) => (s.ymd === jst(now).ymd ? 'きょう' : 'あす');
+    const waitWords = (left: number) => (left >= 3600 ? `あと${Math.floor(left / 3600)}時間${Math.floor((left % 3600) / 60)}分` : left >= 60 ? `あと${Math.floor(left / 60)}分${two(left % 60)}秒` : `あと${left}秒`);
+    const say = (who: string, words: string) => {
+      if (shown === who + words) return;
+      shown = who + words;
+      put($('who'), who);
+      setCaption($('words'), words);
+    };
+    /** The piece of the last concert that may be seen again: another one each time. */
+    const oldPiece = (now: number): { concert: Concert; part: Part } | undefined => {
+      const last = lastStart(now);
+      if (!last) return undefined;
+      const concert = concertOf(last);
+      const parts = concert.parts.filter((p) => p.act);
+      return { concert, part: parts[last.house === 'noon' ? 0 : 2] };
+    };
+    const bill = (s: Start, now: number, on?: string) => {
+      const key = `${s.ymd}${s.house}${on}${jst(now).ymd}`;
+      if (key === billed) return;
+      billed = key;
+      put($('day'), `${dayName(s, now)}${s.house === 'eve' ? '・年越しの部' : ''}`);
+      $('list').replaceChildren(...programmeOf(s).map((id) => {
+        const li = document.createElement('li');
+        if (id === on) li.setAttribute('aria-current', 'true');
+        li.append(Object.assign(document.createElement('strong'), { textContent: TITLES(id) }), Object.assign(document.createElement('span'), { textContent: actOf(id).by }));
+        return li;
+      }));
+    };
+
+    const tick = () => {
+      if (again && real() - again.since > again.till - again.from) {
+        again = undefined;
+        sound.jump();
+      }
+      const sec = clock();
+      const now = real();
+      const m = momentAt(sec);
+      const part = m.phase === 'show' ? partAt(m.concert, m.t) : undefined;
+      const next = nextStart(now);
+      const left = Math.ceil(next.at - now);
+      const live = momentAt(now).phase;
+      bill(m.phase === 'show' ? m.concert : next, now, part?.act?.id);
+      if (part) {
+        const c = captionAt(part, m.t - part.at);
+        const late = m.t - part.at - part.clap;
+        const quiet = part.act && !c;
+        say(c?.said ? HOST : part.act && m.t - part.at >= part.music ? part.act.by : '', quiet ? '（拍手）' : c?.text ?? '');
+        put($('when'), again ? `${houseName[m.concert.house]}の1曲を、もう一度` : `いま上演中・${houseName[m.concert.house]}`);
+        // Whoever claps may do so from the beginning to the end; the hall has its own opinion of it.
+        buttons.clap.hidden = !part.act || m.t - part.at < part.music;
+        buttons.clap.classList.toggle('btn-hi', late > 0 && sound.on);
+      } else {
+        buttons.clap.hidden = true;
+        put($('when'), `つぎの開演 ${dayName(next, now)} ${timeOf(next.at)}`);
+        if (live === 'leaving') say('終演', 'みなさん、お帰りです。');
+        else if (left <= DOORS) say(waitWords(left), left <= 60 ? 'まもなく開演です。' : '開場しました。お好きな席にどうぞ。');
+        else say(waitWords(left), now - poked < 5 ? '部長は動きません。出番が来るまで待っています。' : 'お客さんはまだいません。カメだけが出番を待っています。');
+      }
+      const old = live === 'show' || again ? undefined : oldPiece(now);
+      buttons.again.hidden = !old;
+      if (old) put(buttons.again, `前の回から「${old.part.act!.title}」`);
+      buttons.ics.hidden = !!part || left < 300;
+      put(buttons.sound, sound.on ? '音を止める' : '音を出す');
+      buttons.sound.setAttribute('aria-pressed', String(sound.on));
+    };
+
+    const awake = keepAwake(() => sound.on || full.open, signal);
+    const full = fullView(root.querySelector<HTMLElement>('.radio-set')!, signal, () => awake.check());
+    const loud = () => {
+      radioNow()?.stop();
+      sound.start();
+      awake.check();
+    };
+    buttons.sound.addEventListener('click', () => {
+      if (sound.on) sound.stop();
+      else loud();
+      awake.check();
+      tick();
+    });
+    buttons.clap.addEventListener('click', () => {
+      const m = momentAt(clock());
+      const part = partAt(m.concert, m.t);
+      if (!part?.act) return;
+      clapped = performance.now() / 1000;
+      sound.clapOnce();
+      if (m.t - part.at < part.clap - 0.3) {
+        scolded = clapped;
+        sound.hush();
+      }
+    });
+    buttons.again.addEventListener('click', () => {
+      const old = oldPiece(real());
+      if (!old) return;
+      const from = old.concert.at + old.part.at;
+      again = { from, till: from + old.part.len - 0.2, since: real() };
+      if (sound.on) sound.jump();
+      else loud();
+      tick();
+    });
+    buttons.ics.addEventListener('click', () => {
+      const s = nextStart(real());
+      const { hour, minute } = jst(s.at);
+      const file = icsOf(s.ymd, { min: hour * 60 + minute, len: LASTS + 1, ch: 'radio', title: '町の音楽会', note: `${houseName[s.house]}。10分前に開場します`, href: location.pathname }, location.origin, Date.now());
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([file], { type: 'text/calendar' })), download: 'ongakukai.ics' });
+      a.click();
+      window.setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+    });
+
+    canvas.addEventListener('click', () => {
+      poked = real();
+      tick();
+    });
+
+    let frame = 0;
+    let painted = -Infinity;
+    const paint = (at: number) => {
+      frame = requestAnimationFrame(paint);
+      const sec = clock();
+      const moment = momentAt(sec);
+      // An empty hall hardly moves; a phone need not work for it.
+      if (at - painted < (calm.matches ? 1000 : moment.phase === 'ghost' ? 250 : 32) || !canvas.width) return;
+      painted = at;
+      const t = at / 1000;
+      drawHall(ctx, canvas.width, canvas.height, { sec, moment, clap: t - clapped, scold: t - scolded < 2.6 ? t - scolded : 0, still: calm.matches });
+    };
+    const watch = new ResizeObserver(() => {
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      canvas.width = Math.round(canvas.clientWidth * dpr);
+      canvas.height = Math.round(canvas.clientHeight * dpr);
+      painted = -Infinity;
+    });
+    watch.observe(canvas);
+    const timer = window.setInterval(tick, 150);
+    signal.addEventListener('abort', () => {
+      window.clearInterval(timer);
+      cancelAnimationFrame(frame);
+      watch.disconnect();
+      sound.stop();
+    });
+    tick();
+    frame = requestAnimationFrame(paint);
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/radio.css';
+  @import '../../styles/radio-full.css';
+  @import '../../styles/radio-hall.css';
+</style>

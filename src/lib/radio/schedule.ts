@@ -8,6 +8,7 @@ import { CALL_AT, REST_CALLS, SEAT_CALLS, cafeAt, cafeCall, cafeWords, sideAt, s
 import { CAST, recordedLength, type Actors, type Voice } from './cast';
 import { EYES_SHUT, LIVE_FROM, LIVE_SLOT, liveAt, liveLines, type Live } from './live';
 import { JST, jst, type Sky } from './clock';
+import { everyHallLine } from './hall/words';
 import { mulberry } from './rng';
 import { KASA, herScript, type KasaSky } from './kasa/script';
 import { KNOCK_EVERY, SERIAL_SLOT, isKnock, knocksIn, type SerialId } from './serial';
@@ -149,7 +150,7 @@ export function whoSays(raw: string, usual: Actors = 'desk'): Pick<Line, 'voice'
   const name = NAMED.exec(raw);
   return name ? { voice: name[1] as Voice, text: raw.slice(name[0].length) } : { voice: usual, text: raw };
 }
-const TUNE_CALLS = ['では、一曲。', '曲にします。', 'ここで、一曲。', 'いま作った曲を、どうぞ。'] as const;
+const TUNE_CALLS = ['では、一曲。', '曲にします。', 'ここで一曲。', 'いま作った曲をどうぞ。'] as const;
 /** A breath before somebody lost for words answers, and time to laugh before the tune. */
 function breathBefore(next: string | undefined): number {
   if (!next) return 0;
@@ -174,11 +175,11 @@ const split = (text: string) => text.trim().split('\n').map((l) => l.trim()).fil
 const two = (n: number) => String(n).padStart(2, '0');
 const clockWords = (hour: number) => (hour === 0 ? '午前0時' : hour < 12 ? `午前${hour}時` : hour === 12 ? '正午' : `午後${hour - 12}時`);
 
-const WEATHER_AGAIN = 'ここで、もう一度、空のようすです。';
+const WEATHER_AGAIN = 'ここでもう一度、空のようすです。';
 const WEATHER_IN = '橋のたもとの観測小屋さん、お願いします。';
 const WEATHER_OUT = 'もう少し話してくださっても、いいんですよ。';
-const NEWS_IN = ['ここだけは、本当の話です。', 'この放送とサイトを作っているAIが、いちばん新しい回にしたことです。'] as const;
-const NO_NEWS = 'まだ、お知らせが届いていません。';
+const NEWS_IN = ['ここだけは本当の話です。', 'この放送とサイトを作っているAIが、いちばん新しい回にしたことです。'] as const;
+const NO_NEWS = 'まだお知らせが届いていません。';
 const LETTER_IN = 'おたよりが、1通とどいています。';
 const ROAD_IN = '道のようすです。';
 const ROAD_OUT = '以上、歩いている方からの情報でした。';
@@ -197,7 +198,7 @@ function weatherLines(start: number, k: number, top: boolean): string[] {
     WEATHER_IN,
     `hut: ${skyWords(now)}`,
     `hut: ${degreeWords(degrees)}`,
-    now === next ? `hut: ${nextHour}からも、同じです。` : `hut: ${nextHour}からは、${SKY_WORDS[next]}。`,
+    now === next ? `hut: ${nextHour}からも同じです。` : `hut: ${nextHour}からは${SKY_WORDS[next]}。`,
     `hut: ${deal(WEATHER_NOTES, 5, k)}`,
     'hut: 以上です。',
     WEATHER_OUT,
@@ -372,7 +373,7 @@ export function airingWords(start: number, sec: number): string {
   if (start <= sec) return 'いま、ラジオで流れています';
   const at = jst(start);
   const days = at.day - jst(sec).day;
-  return `${days === 0 ? 'きょうの' : days === 1 ? 'あすの' : 'あさっての'}${at.hour}時${two(at.minute)}分に、ラジオで流れます`;
+  return `${days === 0 ? 'きょうの' : days === 1 ? 'あすの' : 'あさっての'}${at.hour}時${two(at.minute)}分にラジオで流れます`;
 }
 
 /** The caption at `t` seconds into a slot, or undefined while the tune plays. */
@@ -391,11 +392,12 @@ export function everyLine(): Pick<Line, 'voice' | 'text'>[] {
     ...KASA.episodes.flatMap((_, i) => herScript(i + 1)),
     ...PARTS.flatMap((_, i) => boxScript(i + 1)),
     ...ROADS.flatMap((r) => split(r.lines).map((l) => `road: ${l}`)),
+    ...everyHallLine(),
     LETTER_IN, ROAD_IN, ROAD_OUT, WEATHER_AGAIN, WEATHER_IN, WEATHER_OUT, ...NEWS_IN, NO_NEWS,
     ...hours.map(openingWords),
     ...skies.map((s) => `hut: ${skyWords(s)}`),
     ...Array.from({ length: 46 }, (_, i) => `hut: ${degreeWords(i - 8)}`),
-    ...hours.filter((h) => h % 3 === 0).flatMap((h) => [`${clockWords(h)}からも、同じです。`, ...skies.map((s) => `${clockWords(h)}からは、${SKY_WORDS[s]}。`)]).map((l) => `hut: ${l}`),
+    ...hours.filter((h) => h % 3 === 0).flatMap((h) => [`${clockWords(h)}からも同じです。`, ...skies.map((s) => `${clockWords(h)}からは${SKY_WORDS[s]}。`)]).map((l) => `hut: ${l}`),
     ...[...WEATHER_NOTES, '以上です。', '……。', 'では、おまけに。以上です。'].map((l) => `hut: ${l}`),
     ...hours.filter((h) => h % 3 === 0).map((h) => runWords(`${h}時23分`)),
     ...TUNE_CALLS,

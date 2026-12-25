@@ -2,7 +2,7 @@
 import devlogSource from '../../docs/devlog.md?raw';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { parseDevlog } from '../lib/devlog';
-import { bangumiPath, hakoPath, joinBase, serialPath, storiesPath } from '../lib/paths';
+import { bangumiPath, hakoPath, hallPath, joinBase, serialPath, storiesPath } from '../lib/paths';
 import { pic } from '../lib/pic';
 import { BOX_TITLE } from '../lib/radio/box';
 import { CREDITS } from '../lib/radio/cast';
@@ -67,6 +67,13 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
           <button type="button" class="btn btn-hi" data-radio-tune="4">喫茶を聞く</button>
         </li>
         <li>
+          <img {...show('ongakukai')} alt="公民館の舞台で、水を入れた長ぐつをたたく2人" />
+          <p class="radio-when"><b class="num">12:10・20:00</b></p>
+          <h3>町の音楽会</h3>
+          <p>1日2回だけ幕が開く、公民館の演奏会。客席から見ます。<span data-radio-hall></span></p>
+          <a class="btn btn-hi" href={hallPath(base)}>公民館へ</a>
+        </li>
+        <li>
           <img data-left {...show('bucho')} alt="土の道に立つカメと、綱のむこうで見守る町の人たち" />
           <p class="radio-when" data-radio-kame-at>毎時<b class="num">18分</b></p>
           <h3>カメの<span class="nw">「部長」の</span>実況中継</h3>
@@ -124,6 +131,7 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
   import { cafeNotes } from '../lib/radio/cafe';
   import { drawCafe } from '../lib/radio/draw-cafe';
   import { drawLive } from '../lib/radio/draw-live';
+  import { hallNews, nextStart } from '../lib/radio/hall/times';
   import { EYES_SHUT, LAP, cmWords, nextLive, walkedBy } from '../lib/radio/live';
   import { playersIn, playersOf } from '../lib/radio/music';
   import { SLOT, cafeLeft, jst, lineAt, onChannel, slotNumber, type Channel, type Slot } from '../lib/radio/schedule';
@@ -280,6 +288,8 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       const cm = walkedBy(now);
       const when = wait <= 0 ? '<b>いま</b>放送中' : `<b class="num">${timeOf(at)}</b>あと${wait}分`;
       const far = `放送で進んだのは合わせて${cmWords(cm)}。町1周まであと${Math.ceil((LAP - (cm % LAP)) / 100)}メートル。`;
+      const hall = hallNews(now)?.words ?? `つぎは${timeOf(nextStart(now).at)}。`;
+      if ($('hall').textContent !== hall) $('hall').textContent = hall;
       if ($('kame-at').innerHTML !== when) $('kame-at').innerHTML = when;
       if ($('kame').textContent !== far) $('kame').textContent = far;
     };

@@ -147,6 +147,7 @@ const ogImage = new URL(image ?? joinBase(base, pageCard), Astro.site).href;
       import { keepStyleOrder } from '../lib/page-styles';
       import { MACHI_KEY, addBeen, parseBeen } from '../lib/machi-been';
       import { untilNext, upcomingShift } from '../lib/promises';
+      import { hallNews } from '../lib/radio/hall/times';
 
       // Lines that turn between phrases, where the browser does not know how to (Safari).
       if (!CSS.supports('word-break', 'auto-phrase') && 'Segmenter' in Intl)
@@ -181,9 +182,20 @@ const ogImage = new URL(image ?? joinBase(base, pageCard), Astro.site).href;
         const el = document.querySelector<HTMLElement>('[data-live-next]');
         if (!el) return;
         const due = Date.parse(el.dataset.liveNext ?? '');
+        const pill = el.closest('a')!;
+        const log = pill.href;
         if (!Number.isFinite(due)) return;
         const tick = () => {
           const now = Date.now();
+          // While the hall is open the mark says so on every page, and leads there.
+          const hall = hallNews(now / 1000);
+          pill.href = hall ? `${import.meta.env.BASE_URL}radio/ongakukai/` : log;
+          pill.title = hall ? '町の音楽会へ' : 'AIの運営のようすを見る';
+          el.hidden = false;
+          if (hall) {
+            el.textContent = hall.words;
+            return;
+          }
           const line = untilNext(now, upcomingShift(now, due));
           if (line.startsWith('次の回まで')) el.textContent = `${line.replace('次の回まで', '')}で次の更新`;
           else if (line.startsWith('いま')) el.textContent = 'いま更新の作業中';

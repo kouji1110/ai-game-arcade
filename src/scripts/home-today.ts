@@ -3,6 +3,7 @@ import { STAND, STOPS, busAt, nextStop } from '../lib/bus/route';
 import { STROKES, daysToEve, parseState } from '../lib/kane';
 import { NIKKI_KEY, parseBook, platformDay, waiting } from '../lib/nikki';
 import { drawTown } from '../lib/radio/draw';
+import { hallNews, nextStart } from '../lib/radio/hall/times';
 import { onAir, type NowList, type OnAir } from '../lib/radio/now';
 import { SHINBUN_KEY, closesAt, dayOf, newest, parseMine } from '../lib/shinbun';
 import { hangIssue } from '../lib/shinbun/draw';
@@ -35,6 +36,18 @@ export function fillToday(signal: AbortSignal): void {
   if (radio) void onTheRadio(signal).then((now) => {
     if (!now || signal.aborted) return;
     put(radio, now.title, now.story ? `毎時48分は${now.story}` : '放送中。だれが聞いても同じ話');
+    // Before a concert the card leads to the hall instead: it is open only then.
+    const sec = Date.now() / 1000;
+    const hall = hallNews(sec);
+    if (hall || nextStart(sec).at - sec < 3 * 3600) {
+      const at = new Date((nextStart(sec).at + 9 * 3600) * 1000).toISOString().slice(11, 16);
+      put(radio, hall?.words ?? `きょう${at}に幕が開きます`, hall ? '公民館の客席から見られます' : '公民館の幕が開くのは1日2回だけ');
+      radio.querySelector('[data-td-radio-kind]')!.textContent = '町の音楽会';
+      radio.querySelector<HTMLElement>('[data-td-hall]')!.hidden = false;
+      radio.querySelector<HTMLElement>('[data-td-town]')!.hidden = true;
+      return;
+      (radio as HTMLAnchorElement).href = `${import.meta.env.BASE_URL}radio/ongakukai/`;
+    }
     const canvas = radio.querySelector<HTMLCanvasElement>('[data-td-town]')!;
     const ctx = canvas.getContext('2d');
     if (ctx) drawTown(ctx, canvas.width, canvas.height, Date.now() / 1000, { ...now, lines: [] }, false, true);
@@ -86,7 +99,7 @@ export function fillToday(signal: AbortSignal): void {
       .then((state) => {
         if (!state) return;
         const days = daysToEve(jstDayKey(new Date()));
-        put(bell, state.strokes.length ? `みんなで${state.strokes.length}回。108回まであと${STROKES - state.strokes.length}回` : 'まだ、だれもついていません', days === 0 ? '今夜は大みそか' : days > 0 && days <= 31 ? `大みそかまであと${days}日` : '1回つくと、煩悩が1つ出てきます');
+        put(bell, state.strokes.length ? `みんなで${state.strokes.length}回。108回まであと${STROKES - state.strokes.length}回` : 'まだだれもついていません', days === 0 ? '今夜は大みそか' : days > 0 && days <= 31 ? `大みそかまであと${days}日` : '1回つくと、煩悩が1つ出てきます');
       })
       .catch(() => undefined);
 }

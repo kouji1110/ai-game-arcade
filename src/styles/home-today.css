@@ -42,6 +42,10 @@
   object-fit: cover;
 }
 
+.td-pic [hidden] {
+  display: none;
+}
+
 .td-pic.is-diary {
   --text: var(--on-hi);
   --bg: var(--hi);

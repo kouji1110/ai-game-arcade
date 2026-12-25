@@ -63,7 +63,7 @@ describe('傘を、お返しします', () => {
   it('closes each day in its own way', () => {
     const last = all.map((n) => KASA.script(n).at(-1));
     expect(last.slice(0, 2)).toEqual(['hall: つづきは、あしたです。', 'hall: つづきは、あしたです。']);
-    expect(new Set(last.slice(2, 9))).toEqual(new Set(['hall: つづきは、あしたです。傘の方には、きのうです。']));
+    expect(new Set(last.slice(2, 9))).toEqual(new Set(['hall: つづきは、あしたです。傘の方にはきのうです。']));
     expect(last[9]).toBe('hall: 「傘を、お返しします」、おしまい。');
   });
 

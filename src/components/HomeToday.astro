@@ -46,8 +46,8 @@ const free = 2 - Number(bell) - Number(paper) - Number(!!story);
     </li>
     <li>
       <a href={radioPath(base)} data-td="radio">
-        <span class="td-pic" aria-hidden="true"><canvas width="640" height="360" data-td-town></canvas></span>
-        <span class="td-kind">となり町ラジオ</span>
+        <span class="td-pic" aria-hidden="true"><canvas width="640" height="360" data-td-town></canvas><img {...pic('/radio/shows/ongakukai.jpg', 176, 270)} alt="" loading="lazy" decoding="async" data-td-hall hidden /></span>
+        <span class="td-kind" data-td-radio-kind>となり町ラジオ</span>
         <strong data-td-line>どこにもない町の、24時間放送</strong>
         <small data-td-more>だれが聞いても同じ放送</small>
       </a>

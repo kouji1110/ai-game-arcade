@@ -284,7 +284,7 @@
 
 .radio-shows ul {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   margin: clamp(18px, 2vw, 28px) 0 0;
   padding: 0;
   list-style: none;
@@ -296,6 +296,15 @@
   flex-direction: column;
   align-items: flex-start;
   padding: 0 clamp(16px, 1.8vw, 28px) 36px;
+}
+
+/* Two large ones above, three below them. */
+.radio-shows li {
+  grid-column: span 2;
+}
+
+.radio-shows li:nth-child(-n + 2) {
+  grid-column: span 3;
 }
 
 .radio-shows li[hidden] {
@@ -310,6 +319,10 @@
   margin: 0 calc(-1 * clamp(16px, 1.8vw, 28px)) 16px;
   aspect-ratio: 4 / 3;
   object-fit: cover;
+}
+
+.radio-shows li:nth-child(-n + 2) img {
+  aspect-ratio: 16 / 9;
 }
 
 .radio-shows li p {
@@ -500,6 +513,18 @@
   .radio-shows ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .radio-shows li:nth-child(n) {
+    grid-column: auto;
+  }
+
+  .radio-shows li:first-child {
+    grid-column: span 2;
+  }
+
+  .radio-shows li:nth-child(2) img {
+    aspect-ratio: 4 / 3;
+  }
 }
 
 /* A phone: the picture at the edge of the screen, its words beside it. */
@@ -509,12 +534,16 @@
     gap: 4px;
   }
 
+  .radio-shows li:nth-child(n) {
+    grid-column: auto;
+  }
+
   .radio-shows li {
     min-height: 200px;
     padding: 14px 16px 18px calc(40vw + 14px);
   }
 
-  .radio-shows img {
+  .radio-shows li:nth-child(n) img {
     position: absolute;
     inset: 0 auto 0 0;
     width: 40vw;

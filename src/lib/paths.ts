@@ -198,6 +198,11 @@ export function serialPath(base: string, page: string): string {
   return joinBase(base, `radio/${page}/`);
 }
 
+/** 町の音楽会, twice a day at its hours. */
+export function hallPath(base: string): string {
+  return joinBase(base, 'radio/ongakukai/');
+}
+
 /** The radio's long programme, fifty letters read from the top of the pile. */
 export function hakoPath(base: string): string {
   return joinBase(base, 'radio/hako/');
