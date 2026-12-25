@@ -8,6 +8,7 @@ import { DISTRICTS, TILE } from './machi';
 import { earth } from './machi-chika';
 import { keel, liner } from './machi-fune';
 import { shallows } from './machi-kujira';
+import { icewater } from './machi-ryuhyo';
 import { underside } from './machi-uragawa';
 import { WALL, steep, stoneWall } from './machi-wall';
 
@@ -193,6 +194,7 @@ export function drawGround(shape: Shape): { svg: string; w: number; h: number } 
   // Beyond the shore there is only water.
   const coast = landEnd(shape);
   out.push(`<rect y="${coast}" width="${w}" height="${h - coast}" fill="${SEA}"/>`);
+  out.push(icewater(-80, w + 80, shape, at.ryuhyo[1], TH));
   out.push(liner(shape, at.fune[1], TH));
   out.push(shallows(-80, w + 80, shape, at.kujira[1], TH), keel(shape, at.kujira[1]));
   out.push(deeps(-80, w + 80, shape, at.kaitei[1], TH));

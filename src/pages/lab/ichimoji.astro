@@ -1,0 +1,190 @@
+---
+import { readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import LabPage from '../../components/LabPage.astro';
+import { evenly } from '../../lib/lab/ichimoji';
+
+/** The files this site really sends, with their sizes as they are at this build. */
+const files: [string, number][] = [];
+const look = (dir: string) => {
+  for (const f of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, f.name);
+    if (f.isDirectory()) look(path);
+    else files.push([f.name, statSync(path).size]);
+  }
+};
+look('public');
+const sizes = evenly(files.filter(([, n]) => n > 0).sort((a, b) => (a[0] < b[0] ? -1 : 1)), 1000);
+const named = evenly(sizes, 90);
+---
+
+<LabPage slug="ichimoji">
+  <section class="lab-stage" data-im>
+    <p class="im-file" data-file><b data-num>？</b><span data-name>まだ、1つも見ていません。</span></p>
+    <canvas class="bd-hist" data-bars role="img" aria-label="1文字めが1から9までのファイルの数の棒グラフ"></canvas>
+    <p class="lab-say" role="status" data-say>下のボタンでファイルを1つずつ取り出します。</p>
+    <div class="lab-row"><button type="button" class="btn" data-one>1つ取り出す</button><button type="button" class="btn btn-hi" data-all>1000個、全部見る</button></div>
+    <script type="application/json" data-sizes set:html={JSON.stringify(sizes.map(([, n]) => n))} />
+    <script type="application/json" data-named set:html={JSON.stringify(named).replaceAll('<', '\\u003c')} />
+  </section>
+  <section class="lab-stage" data-im-more hidden>
+    <h2>数えかたを変えたら、変わる？</h2>
+    <canvas class="bd-hist" data-again role="img" aria-label="かけ算したあとの、1文字めの棒グラフ"></canvas>
+    <label class="lab-knob"><span>大きさをぜんぶ <b data-by></b>倍にする</span><input type="range" min="10" max="99" step="1" value="10" data-times /></label>
+    <p class="lab-say" role="status" data-told></p>
+  </section>
+
+  <Fragment slot="why">
+    <p>毎日1割ずつふえる貯金で考えます。100円が200円になるまでは8日かかります。そのあいだ、1文字めはずっと「1」。ところが800円が900円になるのは、たった1日か2日です。ふえていく数は、「1」でいる時間がいちばん長いのです。</p>
+    <p>小さいものから大きいものまで広くちらばった数では、同じことが起きます。計算では「1」が30%、「2」が18%、「9」は5%。川の長さや町の人口、会社の売り上げでも、だいたいこうなると知られています。何倍しても形が変わらないのも、このためです。</p>
+    <p>人がでたらめに作った数は、こうなりません。どの数も同じくらい使ってしまうからです。だから、帳簿の数字にうそがないかを調べる手がかりにも使われています。ただし身長や電話番号のように、はじめから範囲の決まっている数には当てはまりません。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { first, firsts, share } from '../../lib/lab/ichimoji';
+  import { done, font, loop, onLook, pen, reduced } from '../../scripts/lab/kit';
+
+  onPage('lab-ichimoji', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-im]');
+    if (!root) return;
+    const $ = <T extends Element>(q: string, from: ParentNode = root) => from.querySelector<T>(q)!;
+    const sizes = JSON.parse($('[data-sizes]').textContent!) as number[];
+    const named = JSON.parse($('[data-named]').textContent!) as [string, number][];
+    const bars = $<HTMLCanvasElement>('[data-bars]');
+    const say = $<HTMLElement>('[data-say]');
+
+    /** Nine bars; the dots are what the sum foretells, once it may be shown. */
+    const chart = (canvas: HTMLCanvasElement, bins: readonly number[], now = 0, foretold = false) => {
+      const { c, w, h, t } = pen(canvas);
+      const all = bins.reduce((a, b) => a + b, 0);
+      const low = h - 30;
+      const most = Math.max(foretold ? all * 0.36 : 0, 6, ...bins);
+      const bw = w / 9;
+      c.textAlign = 'center';
+      c.textBaseline = 'alphabetic';
+      bins.forEach((n, i) => {
+        const x = (i + 0.5) * bw;
+        const tall = (n / most) * (low - 26);
+        c.fillStyle = t.text;
+        c.beginPath();
+        c.roundRect(x - bw / 2 + 2, low - tall, bw - 4, tall, [4, 4, 0, 0]);
+        c.fill();
+        if (now === i + 1) {
+          c.fillStyle = t.hi;
+          c.beginPath();
+          c.roundRect(x - 13, h - 25, 26, 25, 6);
+          c.fill();
+        }
+        c.fillStyle = now === i + 1 ? t.onHi : t.text;
+        c.font = font(19);
+        c.fillText(String(i + 1), x, h - 6);
+        if (n) {
+          c.fillStyle = t.text;
+          c.font = font(13);
+          c.fillText(foretold ? `${Math.round((n / all) * 100)}%` : String(n), x, low - Math.max(tall, foretold ? ((share(i + 1) * all) / most) * (low - 26) + 7 : 0) - 7);
+        }
+      });
+      c.fillStyle = t.line;
+      c.fillRect(0, low, w, 1);
+      if (foretold)
+        for (let d = 1; d <= 9; d++) {
+          c.beginPath();
+          c.arc((d - 0.5) * bw, low - ((share(d) * all) / most) * (low - 26), 6, 0, 7);
+          c.fillStyle = t.hi;
+          c.fill();
+          c.lineWidth = 2.5;
+          c.strokeStyle = t.text;
+          c.stroke();
+        }
+    };
+
+    let seen: number[] = [];
+    let now = 0;
+    let whole = false;
+    let at = Math.floor(Math.random() * named.length);
+    const paint = () => chart(bars, firsts(seen), now, whole && seen.length === sizes.length);
+    const show = (name: string, size: number) => {
+      now = first(size);
+      const digits = size.toLocaleString('en-US');
+      const mark = document.createElement('mark');
+      mark.textContent = digits[0]!;
+      $('[data-num]').replaceChildren(mark, digits.slice(1));
+      $('[data-name]').textContent = `バイト　${name}`;
+    };
+    $('[data-one]').addEventListener('click', () => {
+      if (whole) (seen = []), (whole = false);
+      pour.stop();
+      at = (at + 37) % named.length;
+      const [name, size] = named[at]!;
+      show(name, size);
+      seen.push(size);
+      say.textContent = `${seen.length}個め。1文字めは「${now}」`;
+      paint();
+    });
+    let upto = 0;
+    const pour = loop(signal, (dt) => {
+      upto = Math.min(sizes.length, upto + Math.max(1, Math.round(reduced() ? sizes.length : (dt * sizes.length) / 3)));
+      seen = sizes.slice(0, upto);
+      now = 0;
+      paint();
+      say.textContent = `${upto}個`;
+      if (upto < sizes.length) return true;
+      const bins = firsts(sizes);
+      say.textContent = `「1」で始まるファイルが${bins[0]}個。「9」で始まるのは${bins[8]}個。黄色い丸は計算で出した数です。`;
+      done(root);
+      const more = document.querySelector<HTMLElement>('[data-im-more]')!;
+      more.hidden = false;
+      again();
+      return false;
+    });
+    $('[data-all]').addEventListener('click', () => {
+      whole = true;
+      upto = 0;
+      $('[data-num]').textContent = '1000個';
+      $('[data-name]').textContent = 'このサイトのファイル';
+      pour.start();
+    });
+
+    const times = document.querySelector<HTMLInputElement>('[data-times]')!;
+    const next = document.querySelector<HTMLCanvasElement>('[data-again]')!;
+    const again = () => {
+      const by = Number(times.value) / 10;
+      const bins = firsts(sizes.map((n) => Math.round(n * by)));
+      chart(next, bins, 0, true);
+      document.querySelector('[data-by]')!.textContent = by.toFixed(1);
+      document.querySelector('[data-told]')!.textContent = `「1」で始まるのは${bins[0]}個。`;
+    };
+    times.addEventListener('input', again, { signal });
+    onLook(bars, signal, paint);
+    onLook(next, signal, again);
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/lab.css';
+  @import '../../styles/lab-why.css';
+  .im-file {
+    margin: 0 0 var(--space-3, 12px);
+    min-height: 5.2rem;
+  }
+  .im-file b {
+    display: block;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: var(--fs-3xl);
+    line-height: 1.15;
+  }
+  .im-file mark {
+    padding: 0 0.12em;
+    border-radius: 0.14em;
+    background: var(--hi);
+    color: var(--on-hi);
+  }
+  .im-file span {
+    font-size: var(--fs-sm);
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+</style>

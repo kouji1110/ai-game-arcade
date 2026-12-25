@@ -182,6 +182,11 @@ const KOMA: Record<string, readonly string[]> = {
     `${floor()}${[['318', 34], ['95', 100], ['640', 166]].map(([t, x]) => card(x as number, 104, t as string, t === '95' ? WHITE : HI, 0, 58, 58)).join('')}${[34, 166].map((x) => `<path d="M${x - 14} 48q0-28 14-28t14 28l5 7h-38z" fill="${WHITE}" ${EDGE}/><circle cx="${x}" cy="62" r="4.500" fill="${INK}"/>`).join('')}${word(219, 116, 30, '…')}`,
     `${grid(10, 5, (c, r) => `<rect x="${22 + c * 20}" y="${20 + r * 18}" width="15" height="13" rx="2" fill="${WHITE}" stroke="${INK}" stroke-width="3"/>`)}${word(120, 146, 26, '100枚')}`,
   ],
+  ichimoji: [
+    `${[['絵', 30, 26, 44, 56], ['文', 92, 44, 34, 38], ['音', 146, 14, 62, 68]].map(([t, x, y, w, h]) => `${box(x as number, y as number, w as number, h as number, WHITE, 4)}${word((x as number) + (w as number) / 2, (y as number) + (h as number) / 2 + 8, 22, t as string)}`).join('')}${floor(86)}${word(120, 132, 34, '48,213')}`,
+    `<rect x="22" y="52" width="38" height="60" rx="8" fill="${HI}" ${EDGE}/>${word(41, 98, 46, '4')}${word(134, 98, 46, '8,213', GREY)}`,
+    `${floor()}${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n, i) => `${box(12 + i * 24.5, 104, 20, 34, WHITE, 3)}${word(22 + i * 24.5, 128, 19, String(n))}`).join('')}${word(120, 70, 44, '？')}`,
+  ],
   kensa: [
     crowd((i) => i === 27),
     `<g transform="translate(64 66)">${strip('＋', HI)}</g><g transform="translate(176 66)">${strip('−', PALE)}</g>${word(64, 146, 24, '陽性')}${word(176, 146, 24, '陰性')}`,

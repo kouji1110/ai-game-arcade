@@ -1,0 +1,415 @@
+/* ポスターの色のまま: うすい緑の空、雪の白、鳥居の赤、墨、5円玉の黄色 */
+@font-face {
+  font-family: 'Potta';
+  src: url('potta.woff2') format('woff2');
+  font-display: swap;
+}
+:root {
+  --ink: #1f1a24;
+  --sky: #b9e6d8;
+  --red: #d93a24;
+  --gold: #f3b52e;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--sky);
+  color: var(--ink);
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
+body {
+  word-break: auto-phrase;
+  --ph: 1;
+  font-feature-settings: 'palt';
+}
+button {
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+#app,
+#play,
+#title {
+  position: absolute;
+  inset: 0;
+}
+#play {
+  display: none;
+}
+#app[data-screen='play'] #play {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+}
+#hill {
+  position: relative;
+  min-height: 0;
+  background: var(--sky);
+}
+#view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+#view:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: -3px;
+}
+#bar {
+  padding: max(2px, env(safe-area-inset-top, 0px)) 4px 2px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--red);
+  color: #fff;
+}
+#bar p {
+  margin: 0;
+  white-space: nowrap;
+  font: 400 18px/1 'Potta', sans-serif;
+}
+#place {
+  flex: 1;
+}
+#coins {
+  display: flex;
+  gap: 3px;
+}
+#coins i {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 3px solid #a86c08;
+  background: var(--gold);
+  color: var(--ink);
+  font: 400 15px/1 'Potta', sans-serif;
+}
+#coins i.spent {
+  border: 2px dashed #ffffffa0;
+  background: none;
+  color: transparent;
+}
+.icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.icon svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#sound[aria-pressed='true'] .off,
+#sound[aria-pressed='false'] .on {
+  display: none;
+}
+/* 願いは、赤い坂の下の、白い絵馬がけ */
+#panel {
+  padding: 0 12px max(10px, env(safe-area-inset-bottom, 0px));
+  background: #fff;
+}
+#clock {
+  height: 6px;
+  margin: 0 -12px 6px;
+  background: #dcf1ea;
+}
+#clock i {
+  display: block;
+  height: 100%;
+  background: var(--red);
+  transform-origin: 0 0;
+}
+#wishes {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#wishes li {
+  min-height: 42px;
+  display: grid;
+  grid-template-columns: 40px 20px minmax(0, 1fr) 30px;
+  align-items: center;
+  gap: 6px;
+}
+#wishes li:has(b[hidden]) {
+  grid-template-columns: 40px minmax(0, 1fr) 30px;
+}
+#wishes canvas {
+  width: 40px;
+  height: 40px;
+}
+#wishes b {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--red);
+  color: #fff;
+  font: 400 14px/1 'Potta', sans-serif;
+}
+#wishes span {
+  font: 400 clamp(16px, 4.5vw, 19px)/1.2 'Potta', sans-serif;
+  word-break: keep-all;
+  --ph: 0;
+}
+#wishes i {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+#wishes [data-is='ok'] i {
+  border: 5px solid var(--red);
+  animation: stamp 0.25s ease-out;
+}
+#wishes [data-is='no'] i {
+  border-radius: 0;
+  background: linear-gradient(45deg, #0000 43%, var(--ink) 43% 57%, #0000 57%), linear-gradient(-45deg, #0000 43%, var(--ink) 43% 57%, #0000 57%);
+}
+@keyframes stamp {
+  from {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+#line {
+  min-height: 21px;
+  margin: 2px 0 6px;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 700;
+  text-wrap: balance;
+}
+[data-end='ok'] #line {
+  font-size: 15px;
+}
+.row {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 8px;
+}
+.row:has(> [hidden]) {
+  grid-template-columns: 1fr;
+}
+.btn {
+  min-height: 50px;
+  padding: 4px 10px;
+  background: #dcf1ea;
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1.2;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn:disabled {
+  color: #6d817b;
+  cursor: default;
+}
+.btn[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+.link {
+  display: block;
+  min-height: 44px;
+  margin: 0 auto;
+  padding: 0 14px;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#panel button:focus-visible,
+#sheet button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+#bar button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -3px;
+}
+#sheet {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  padding: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--sky);
+}
+#card {
+  width: min(520px, 100%);
+}
+#card h2 {
+  margin: 0 0 10px;
+  font: 400 28px/1.2 'Potta', sans-serif;
+}
+#card ul {
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  font-size: 16px;
+  line-height: 1.6;
+  font-weight: 700;
+}
+.spots {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+.spot {
+  min-height: clamp(44px, 6.6vh, 56px);
+  padding: 3px 12px;
+  display: grid;
+  grid-template-columns: 98px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  text-align: left;
+  font-size: 13.5px;
+  line-height: 1.25;
+  font-weight: 700;
+  word-break: keep-all;
+  --ph: 0;
+}
+.spot b {
+  font: 400 16px/1.2 'Potta', sans-serif;
+}
+.spot em {
+  font: 400 14px/1.2 'Potta', sans-serif;
+  color: #b52a17;
+}
+.spot:disabled {
+  background: #ffffff70;
+  color: #3e5a52;
+  cursor: default;
+}
+#card > .btn {
+  width: 100%;
+}
+#sheet .btn:not(.main) {
+  background: #fff;
+}
+#sheet .btn[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+#live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (hover: none) {
+  #card .keys {
+    display: none;
+  }
+}
+/* 横に長い画面では、坂の右に願い */
+@media (min-aspect-ratio: 1/1) {
+  #app[data-screen='play'] #play {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) clamp(290px, 32vw, 420px);
+  }
+  #bar {
+    grid-column: 1 / -1;
+  }
+  #panel {
+    padding: 0 22px 18px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+  }
+  #clock {
+    position: absolute;
+    inset: 0 0 auto;
+    margin: 0;
+  }
+  #wishes li {
+    margin-bottom: 18px;
+    grid-template-columns: 64px 24px minmax(0, 1fr) 34px;
+  }
+  #wishes li:has(b[hidden]) {
+    grid-template-columns: 64px minmax(0, 1fr) 34px;
+  }
+  #wishes canvas {
+    width: 64px;
+    height: 64px;
+  }
+  #wishes span {
+    font-size: clamp(18px, 1.7vw, 24px);
+    line-height: 1.35;
+  }
+  #line,
+  [data-end='ok'] #line {
+    min-height: 48px;
+    font-size: 16px;
+  }
+}
+
+@media (min-aspect-ratio: 1/1) and (max-height: 460px) {
+  #wishes li {
+    margin-bottom: 0;
+    grid-template-columns: 34px 20px minmax(0, 1fr) 28px;
+  }
+  #wishes canvas {
+    width: 34px;
+    height: 34px;
+  }
+  #wishes span {
+    font-size: 15px;
+  }
+  .spots {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* はじめの画面のボタン: 鳥居の赤に、白い字 */
+#title.poster,
+.btn {
+  --btn: #d93a24;
+  --btn-ink: #ffffff;
+  --btn-r: 14px;
+  --btn-font: 'Potta', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 26px;
+}
+/* ボタンここまで */
+/* 遊んでいるあいだも、遊び終えたあとも、ボタンははじめの画面と同じ物 */
+.btn { border-radius: var(--btn-r, 999px); font-family: var(--btn-font); font-weight: var(--btn-weight); }
+.btn.main:not(:disabled) { background: var(--btn); color: var(--btn-ink); }

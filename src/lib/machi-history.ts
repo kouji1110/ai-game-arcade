@@ -90,6 +90,7 @@ const OPENED: Readonly<Record<string, string>> = {
   'page:zukan/musubi/': '図鑑の第4巻「結び目」',
   'page:radio/hako/': '3年ぶんのおたより、ぜんぶ読みます',
   'page:lab/koukan/': 'プレゼント交換で自分のが戻る',
+  'page:lab/ichimoji/': '数の1文字めは、どれが多い',
   'page:lab/kiroku/': '「いままでで一番」は何回出る',
   'page:lab/kensa/': '99%当たる検査',
   'page:tools/gyouretsu/': 'この行列、あと何分？',

@@ -161,6 +161,10 @@
   background: #8fc0d8;
 }
 
+.hud-go .is-ice {
+  background: linear-gradient(#7db8c1 14%, #f5fafb 14% 76%, #b4d8e6 76% 90%, #7db8c1 90%);
+}
+
 .hud-go .is-fune {
   background: linear-gradient(#f3eddf 62%, #22365a 62%);
 }

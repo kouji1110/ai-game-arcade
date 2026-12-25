@@ -273,6 +273,13 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
+    // Pack ice below the islets (machi-ryuhyo.ts). Ten of its twelve floes are free: the next works go here.
+    id: 'ryuhyo', name: '流氷の上', wide: true, sea: true, places: [
+      { ref: 'game:kami-no-kaze', spot: '流氷のかたむいた社', x: L, y: UP, label: '風だけの神さま' },
+      { ref: 'page:lab/ichimoji/', spot: 'しまらない引き出し', x: M, y: UP, label: '数の1文字め', kind: '見る' },
+    ],
+  },
+  {
     // A liner with two decks (machi-fune.ts), full since 2026-12-25: make new land before the next works.
     id: 'fune', name: '動かない客船', wide: true, sea: true, places: [
       { ref: 'page:machi/nigaoe/', spot: 'デッキの似顔絵かき', x: L, y: UP, label: 'あなたの似顔絵', kind: '見る' },

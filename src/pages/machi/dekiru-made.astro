@@ -100,6 +100,8 @@ const listed = [newest.slice(-12).toReversed(), newest.slice(0, -12).toReversed(
           <path d={streets} fill="none" stroke="#f7f3ea" stroke-width="3" vector-effect="non-scaling-stroke" />
           <path d={stream} fill="none" stroke="#8fc0d8" stroke-width="4" vector-effect="non-scaling-stroke" />
           <rect y={coast} width={world.w} height={world.h - coast} fill="#6fa9c6" />
+          <rect y={at.ryuhyo![1]} width={world.w} height={TILE.h} fill="#7db8c1" />
+          {[196, 456].map((y) => [122, 362, 600, 842, 1082, 1320].map((x) => <rect x={x - 100} y={at.ryuhyo![1] + y - 34} width="200" height="62" rx="14" fill="#f5fafb" />))}
           <rect x="20" y={at.fune![1] + 190} width={world.w - 40} height="260" fill="#f3eddf" />
           <rect x="10" y={at.fune![1] + 450} width={world.w - 20} height="90" fill="#22365a" />
           <rect x="20" y={at.kujira![1] + 20} width={world.w - 40} height={TILE.h - 40} rx="200" fill="#2c4a6a" />

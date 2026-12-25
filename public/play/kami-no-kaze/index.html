@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>神さまは風しか吹かせられない</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="title.css" />
+    <script src="phrase.js" defer></script>
+    <script src="hand.js"></script>
+  </head>
+  <body>
+    <div id="app" data-screen="title">
+      <section class="screen poster hung" id="title" aria-label="はじめの画面" style="--sheet: #bae6d9; --sheet-ink: #0f1014">
+        <div class="poster-head">
+          <h1>神さまは風しか吹かせられない</h1>
+          <p>5円で、風1回。<br />初詣の願いを風だけでかなえる。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="go"><b>風を吹かせる</b><span id="goNote"></span></button>
+          <div class="poster-row">
+            <button class="poster-link" id="goList">願いをえらぶ</button>
+            <button class="poster-link" id="goHelp">遊び方</button>
+            <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
+          </div>
+        </div>
+      </section>
+
+      <main id="play" aria-label="坂の参道">
+        <header id="bar">
+          <button class="icon" id="home" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <p id="place"></p>
+          <p id="coins" role="img"></p>
+          <button class="icon" id="sound" aria-label="音" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" /><path class="on" d="M15 9.2a4 4 0 0 1 0 5.600M17.600 6.800a7.400 7.400 0 0 1 0 10.400" /><path class="off" d="M15.500 9.500l5 5M20.500 9.500l-5 5" /></svg></button>
+        </header>
+        <div id="hill"><canvas id="view" tabindex="0" aria-label="3段の坂の参道。上下左右の矢印で場所をえらび、Zで左へ、Xで右へ風を吹かせる。"></canvas></div>
+        <section id="panel">
+          <div id="clock" aria-hidden="true"><i></i></div>
+          <ul id="wishes"></ul>
+          <p id="line"></p>
+          <div class="row" id="during"><button class="btn" id="undo">風の前にもどす</button><button class="btn" id="fast" aria-pressed="false">早送り</button></div>
+          <div class="row" id="after" hidden><button class="btn main" id="on"></button><button class="btn" id="again"></button></div>
+          <button class="link" id="model" hidden>お手本を見る</button>
+        </section>
+      </main>
+      <p id="live" role="status" aria-live="polite"></p>
+      <div id="sheet" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle"></div></div>
+    </div>
+    <script type="module" src="game.js"></script>
+  </body>
+</html>

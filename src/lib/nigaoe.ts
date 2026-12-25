@@ -65,7 +65,7 @@ export const HELD: Readonly<Record<string, string>> = {
 export const FOOD = ['game:tabeta-no-wa', 'game:yofuke-oden', 'game:kitta-hito', 'game:cake-wa-buji', 'game:nagashi-somen', 'game:jubako-zume', 'game:otsuri', 'story:mikan-ga-hitotsu', 'art:kotatsu-no-mikan', 'page:lab/soba/', 'page:lab/mikan/', 'story:matsutake-no-basho', 'story:kanpai-no-mae-ni-sanpun'];
 /** What the ground of a district is made of. */
 export const GROUND: Readonly<Record<string, 'snow' | 'road' | 'grass' | 'sea' | 'deep'>> = {
-  touge: 'snow', yama: 'snow', jinja: 'grass', gakkou: 'grass', akichi: 'grass', kawa: 'grass', umi: 'sea', kojima: 'sea', fune: 'sea', kujira: 'sea', kaitei: 'deep', chika: 'road', uragawa: 'grass',
+  touge: 'snow', yama: 'snow', jinja: 'grass', gakkou: 'grass', akichi: 'grass', kawa: 'grass', umi: 'sea', kojima: 'sea', ryuhyo: 'sea', fune: 'sea', kujira: 'sea', kaitei: 'deep', chika: 'road', uragawa: 'grass',
 };
 
 export interface Drawn {

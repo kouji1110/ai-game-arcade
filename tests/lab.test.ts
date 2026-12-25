@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { Ant, LAWS } from '../src/lib/lab/ant';
@@ -11,6 +11,7 @@ import { DICE, answerTo, arrows, odds, toss, totals } from '../src/lib/lab/saiko
 import { bestPass, chance as getLargest, rankOf, run as boxes100, take, widths } from '../src/lib/lab/mikan';
 import { EDGE, FAST, SLOW, settle, together } from '../src/lib/lab/hakushu';
 import { draw as tickets, expected as bells, meanRecords, records, TICKETS } from '../src/lib/lab/kiroku';
+import { evenly, first, firsts, growing, share as benford } from '../src/lib/lab/ichimoji';
 import { needed, share, start, walk, wetWalks } from '../src/lib/lab/kasa';
 import { CARDS, PAIRS, PULL, follow, kept, named, namedByLuck, newPack, pulls, riffle, shuffled, tally, type Way } from '../src/lib/lab/kiru';
 import { RUNS, coinsOf, nameOf, odds as penney, play, reply, runOf } from '../src/lib/lab/osaki';
@@ -777,5 +778,27 @@ describe('だれも合図しない拍手', () => {
     }
     expect(EDGE).toBeCloseTo(4 * (FAST - SLOW), 5);
     expect(together(new Float64Array([1, 1, 1])).r).toBeCloseTo(1, 9);
+  });
+});
+
+describe('数の1文字め', () => {
+  it('reads the first digit, and the nine shares make a whole', () => {
+    expect([48213, 1, 90, 1000].map(first)).toEqual([4, 1, 9, 1]);
+    expect(firsts([12, 19, 2, 0])).toEqual([2, 1, 0, 0, 0, 0, 0, 0, 0]);
+    expect([1, 2, 3, 4, 5, 6, 7, 8, 9].reduce((a, d) => a + benford(d), 0)).toBeCloseTo(1, 9);
+  });
+  it('is what money that grows does, and what this site’s own files do, in any unit', () => {
+    expect(firsts(growing(1000))[0]! / 1000).toBeCloseTo(benford(1), 1);
+    const sizes: number[] = [];
+    const look = (dir: string) => readdirSync(dir, { withFileTypes: true }).forEach((f) => (f.isDirectory() ? look(join(dir, f.name)) : sizes.push(statSync(join(dir, f.name)).size)));
+    look('public');
+    for (const by of [1, 1.7, 3, 6.2]) {
+      const bins = firsts(evenly(sizes, 1000).map((n) => n * by));
+      // The question says 「30%くらい」, and that 9 is among the rarest.
+      expect(bins[0]! / 1000, `×${by}`).toBeGreaterThan(0.22);
+      expect(bins[0]! / 1000, `×${by}`).toBeLessThan(0.4);
+      expect(bins[0]).toBe(Math.max(...bins));
+      expect(bins[8]! / 1000).toBeLessThan(0.09);
+    }
   });
 });

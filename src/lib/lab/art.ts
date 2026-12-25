@@ -210,7 +210,18 @@ function hands(): string {
   }
   return `${ground('#17443f')}${far}<g transform="translate(112 112) rotate(16)">${palm}</g><g transform="translate(208 112) scale(-1 1) rotate(16)">${palm}</g>`;
 }
+/** Nine drawers with a figure on each: nothing says which is full. */
+function drawers(): string {
+  let out = `${ground('#5a2a4f')}<rect x="52" y="14" width="216" height="176" rx="10" fill="${INK}"/>`;
+  for (let i = 0; i < 9; i++) {
+    const [x, y] = [62 + (i % 3) * 68, 24 + Math.floor(i / 3) * 54];
+    const on = i === 4;
+    out += `<rect x="${x - (on ? 6 : 0)}" y="${y - (on ? 2 : 0)}" width="${on ? 72 : 60}" height="${on ? 56 : 46}" rx="5" fill="${on ? HI : PALE}"/><text x="${x + 30}" y="${y + 31}" font-size="${on ? 34 : 28}" font-weight="800" text-anchor="middle" fill="${INK}">${i + 1}</text><rect x="${x + 21}" y="${y + 38}" width="18" height="${on ? 6 : 4}" rx="2" fill="${INK}"/>`;
+  }
+  return out;
+}
 const ART: Record<string, () => string> = {
+  ichimoji: drawers,
   hakushu: hands,
   kiroku: bell,
   kensa: crowd,
