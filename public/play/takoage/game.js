@@ -291,6 +291,20 @@ function land() {
   heard = ch ? `${ch}${good ? '！' : '？'}` : KIDS ? 'わあ！' : '…？';
   $('live').textContent = `「${shown(n)}」を書いて、${score}点。下の人は${ch ? `「${ch}」と読んだ` : '読めなかった'}`;
 }
+/** 画面の外へ流された凧: はしに小さく出して、どの風でもどれるかを言う。 */
+function outside(c) {
+  const [x, y] = box(bird.x, bird.y);
+  const z = V.zoom;
+  const left = x < V.left + 12 * z;
+  if (!left && x < V.w - 12 * z) return;
+  const at = left ? V.left + 24 * z : V.w - 24 * z;
+  const h = clamp(y, V.oy, V.land - 60 * z);
+  sheetOf(c, at - 15 * z, h - 18 * z, 30 * z, 36 * z, 2 * V.px);
+  word(c, at, h, '凧', 20 * z);
+  if (KIDS) return;
+  const text = left ? '白い風へ' : '青い風へ';
+  word(c, at + (left ? 1 : -1) * 72 * z, h, text, 22 * z, left ? INKY : '#1c5d86');
+}
 /** 点を、まばらにする。 */
 function thin(list, gap = 1.7) {
   const out = [];
@@ -537,6 +551,7 @@ function paint() {
     drift(c, 1);
   }
   if (phase === 'fly' && (D.i < 2 || KIDS)) drift(c, 0.9);
+  if (phase === 'fly') outside(c);
   if (phase === 'read') {
     if (miss) correct(c);
     verdict(c);
@@ -870,13 +885,17 @@ const unpack = (art) => art.map((f) => Array.from({ length: Math.floor((f?.lengt
 /* ---- 終わったとき ---- */
 /** 次に気をつけること。1つだけ。 */
 function tip() {
+  const pts = paths.flat();
+  const part = (ok) => pts.filter(ok).length / Math.max(1, pts.length);
+  if (part((q) => q[1] < 3) > 0.2) return '下につきっぱなし。ときどき指を上へ';
+  if (part((q) => q[1] > BOX - 3) > 0.2) return '上につきっぱなし。ときどき指を下へ';
   const all = D.work.parts.map((p, i) => shape(p, paths[i]));
   const mean = (k) => all.reduce((a, q) => a + Math.log2(clamp(q[k], 0.1, 8)), 0) / all.length;
   const h = mean('h');
   const w = mean('w');
   if (Math.max(Math.abs(h), Math.abs(w)) < 0.1) return '';
   if (Math.abs(h) > Math.abs(w)) return h > 0 ? '上下に動かしすぎ。曲がる所の、少し前で返す' : '上下が小さめ。もっと大きく動かす';
-  return w > 0 ? '横にのびすぎ。強い風の高さに長くいない' : '横が足りない。風にのる時間をもう少し長く';
+  return w > 0 ? '横にのびすぎ。風の強い高さは早く通りぬける' : '横が足りない。風にのる時間をもう少し長く';
 }
 function finish() {
   if (KIDS) {

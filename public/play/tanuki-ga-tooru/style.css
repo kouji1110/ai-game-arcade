@@ -55,7 +55,7 @@ button.spot { background: var(--card); }
 .tile.gone::after { content: ''; position: absolute; left: 18%; right: 18%; bottom: 3px; height: 4px; border-radius: 4px; background: #d8432f; }
 .word.ghost { height: calc(var(--row) - 14px); border-radius: 12px; }
 .pop { animation: pop 0.34s cubic-bezier(0.2, 1.6, 0.5, 1) backwards; }
-@keyframes pop { from { transform: scale(0.2) rotate(-12deg); } }
+@keyframes pop { from { opacity: 0; transform: scale(0.2) rotate(-12deg); } 30% { opacity: 1; } }
 .hop { animation: hop 0.5s ease backwards; }
 @keyframes hop { 40% { transform: translateY(-14px); } }
 .shake { animation: shake 0.3s; }
@@ -70,6 +70,7 @@ button.spot { background: var(--card); }
 
 #side { display: grid; gap: 8px; grid-row: 4; }
 #msg { font-size: 16px; line-height: 1.4; font-weight: 700; min-height: 45px; display: grid; align-content: center; text-wrap: balance; word-break: auto-phrase; --ph: 1; }
+#msg.wrong { padding: 6px 12px; border-radius: 12px; background: var(--card); color: #b3271b; font-weight: 900; }
 #hand { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 6px; }
 .beast { background: var(--card); border-radius: 16px; padding: 4px 3px 6px; display: grid; align-content: start; justify-items: center; gap: 2px; min-width: 0; }
 .beast svg { width: 100%; height: clamp(38px, 6.9vh, 76px); display: block; }

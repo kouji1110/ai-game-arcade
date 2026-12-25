@@ -398,6 +398,9 @@ button:focus-visible {
 #card .plate .day {
   font-size: 13px;
 }
+#card .keep {
+  white-space: nowrap;
+}
 #card .mine {
   margin: 0;
   font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;

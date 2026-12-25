@@ -2,12 +2,12 @@
 import { FLOCK, ODDS, SHAPES, type Animal, type Flock, type OddId, type ShapeId } from './nenga';
 
 export type ColorId = 'kusa' | 'asa' | 'sora' | 'yoru';
-interface Colors { label: string; ground: string; field: string; fieldEdge: string; wool: string; woolEdge: string; dark: string; darkEdge: string; face: string; text: string }
+interface Colors { label: string; /** What the card lies on. */ hall: string; ground: string; field: string; fieldEdge: string; wool: string; woolEdge: string; dark: string; darkEdge: string; face: string; text: string }
 export const COLORS: Record<ColorId, Colors> = {
-  kusa: { label: '草原', ground: '#7db268', field: '#a5cf8e', fieldEdge: '#5d9150', wool: '#fffdf3', woolEdge: '#8d9c7c', dark: '#4f463f', darkEdge: '#2c2723', face: '#2c2a28', text: '#16210f' },
-  asa: { label: '初日の出', ground: '#f39a72', field: '#f9bf9a', fieldEdge: '#cf6f4b', wool: '#fffaf0', woolEdge: '#c08a70', dark: '#6b3340', darkEdge: '#411b26', face: '#3a1f28', text: '#35121a' },
-  sora: { label: '青空', ground: '#74b0d6', field: '#a9d2ea', fieldEdge: '#4c89b0', wool: '#ffffff', woolEdge: '#7d9cb0', dark: '#2f4660', darkEdge: '#182738', face: '#1e2c3a', text: '#0f2230' },
-  yoru: { label: '夜', ground: '#3a4379', field: '#6771b3', fieldEdge: '#252c57', wool: '#fdf2c4', woolEdge: '#8d8768', dark: '#10122a', darkEdge: '#05060f', face: '#0e1024', text: '#fdf6dc' },
+  kusa: { label: '草原', hall: '#639a52', ground: '#7db268', field: '#a5cf8e', fieldEdge: '#5d9150', wool: '#fffdf3', woolEdge: '#8d9c7c', dark: '#4f463f', darkEdge: '#2c2723', face: '#2c2a28', text: '#16210f' },
+  asa: { label: '初日の出', hall: '#dd7a50', ground: '#f39a72', field: '#f9bf9a', fieldEdge: '#cf6f4b', wool: '#fffaf0', woolEdge: '#c08a70', dark: '#6b3340', darkEdge: '#411b26', face: '#3a1f28', text: '#35121a' },
+  sora: { label: '青空', hall: '#5a9ac2', ground: '#74b0d6', field: '#a9d2ea', fieldEdge: '#4c89b0', wool: '#ffffff', woolEdge: '#7d9cb0', dark: '#2f4660', darkEdge: '#182738', face: '#1e2c3a', text: '#0f2230' },
+  yoru: { label: '夜', hall: '#262c57', ground: '#3a4379', field: '#6771b3', fieldEdge: '#252c57', wool: '#fdf2c4', woolEdge: '#8d8768', dark: '#10122a', darkEdge: '#05060f', face: '#0e1024', text: '#fdf6dc' },
 };
 export const GREETINGS = ['あけましておめでとうございます', '謹賀新年', '今年もよろしくお願いします'] as const;
 
@@ -122,24 +122,31 @@ function fit(g: CanvasRenderingContext2D, text: string, x: number, y: number, si
   g.fillText(text, x, y);
 }
 
+/** One of the flock where it stands (or where `a` says it is just now). */
+export function drawAnimal(g: CanvasRenderingContext2D, color: ColorId, a: Animal, size: number, odd: OddId | null): void {
+  if (odd === 'kame') tortoise(g, COLORS[color], a, size);
+  else sheep(g, COLORS[color], a, size, odd);
+}
+
 /** Paints the card at `scale` pixels to a unit; sizes the canvas itself. */
 export function drawCard(canvas: HTMLCanvasElement, card: Card, scale: number): void {
-  const { w, h, top, bottom } = SHAPES[card.shape];
-  const c = COLORS[card.color];
+  const { w, h } = SHAPES[card.shape];
   canvas.width = Math.round(w * scale);
   canvas.height = Math.round(h * scale);
   const g = canvas.getContext('2d');
   if (!g) return;
   g.setTransform(scale, 0, 0, scale, 0, 0);
-  g.fillStyle = c.ground;
+  g.fillStyle = COLORS[card.color].ground;
   g.fillRect(0, 0, w, h);
-
   const { animals, odd, size } = card.flock;
-  animals.forEach((a, i) => {
-    if (i === odd && card.odd === 'kame') tortoise(g, c, a, size);
-    else sheep(g, c, a, size, i === odd ? card.odd : null);
-  });
+  animals.forEach((a, i) => drawAnimal(g, card.color, a, size, i === odd ? card.odd : null));
+  drawWords(g, card);
+}
 
+/** Everything written on the card, in its own units. */
+export function drawWords(g: CanvasRenderingContext2D, card: Card): void {
+  const { w, h, top, bottom } = SHAPES[card.shape];
+  const c = COLORS[card.color];
   const m = 62;
   const tall = card.shape === 'tate';
   g.fillStyle = c.text;
@@ -167,9 +174,9 @@ export function drawCard(canvas: HTMLCanvasElement, card: Card, scale: number): 
   const base = h - bottom;
   if (tall) {
     fit(g, ask, m, base + 44, 36, w - m * 2, 800, card.sans);
-    fit(g, card.message, m, base + 100, 30, w - m * 2, 600, card.sans);
+    fit(g, card.message, m, base + 100, 40, w - m * 2, 600, card.sans);
     g.textAlign = 'right';
-    if (card.from) fit(g, card.from, w - m, base + 146, 32, w - m * 2, 700, card.sans);
+    if (card.from) fit(g, card.from, w - m, base + 150, 42, w - m * 2, 700, card.sans);
   } else {
     fit(g, ask, m, base + 44, 36, w - m * 2, 800, card.sans);
     const from = card.from ? Math.min(w * 0.4, card.from.length * 34 + 20) : 0;

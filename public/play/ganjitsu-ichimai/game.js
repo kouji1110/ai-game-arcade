@@ -65,6 +65,7 @@ const beep = (hi) => tone(hi ? 1760 : 1175, 0, 0.07, 0.07);
 /* ---------- 10年 ---------- */
 let screen = 'title', seed = 1, i = 0, year = null, t = 0, calls = [], run = null, held = false, going = false, beeped = 0;
 let photos = [], past = {}, view = 9;
+let close = null; // アルバムで近づいて見ている所（0から1）
 let lesson = read(`${SLUG}:rules`) ? 0 : 1; // はじめての年だけ手で教える
 
 function show(name) {
@@ -95,7 +96,7 @@ function open(n) {
   $('play').classList.toggle('last', last);
   app.classList.toggle('run', last);
   caption(year.def.note, n);
-  if (last) label('タイマー', '押したら、走る');
+  if (last) label('タイマー', '押しているあいだ走る');
   paint();
   show('play');
   $(last ? 'hold' : 'shutter').focus({ preventScroll: true });
@@ -110,20 +111,20 @@ function label(a, b) {
 function teach() {
   if (!lesson || screen !== 'play') return window.FirstHand.hide();
   if (lesson === 1) window.FirstHand.show({ at: () => $('call').firstElementChild, text: 'よぶと、みんなが見る', y: 0.9 });
-  else window.FirstHand.show({ at: () => $('shutter'), text: '全員の目があいたら', y: 0.8 });
+  else window.FirstHand.show({ at: () => $('shutter'), text: '全員の目があいたら', y: 0.8, label: () => { const c = $('call').getBoundingClientRect(), s = $('shutter').getBoundingClientRect(); return { x: s.left + s.width / 2, y: Math.max(c.bottom > s.top ? s.top + 20 : c.bottom + 24, s.top) }; } });
 }
 function paint() {
   const all = run ? TIMER : LIMIT;
   const left = Math.max(0, all - t);
   rays($(run ? 'hold' : 'shutter'), left / all);
-  const cold = run ? (going ? `あと${Math.ceil(left)}秒` : '今年はタイマーで撮る') : left < 5 ? `寒い。あと${Math.ceil(left)}秒で、カメラがかってに撮る` : i < 2 && !lesson ? '太陽の光が全部消えるまでに、1枚だけ' : '';
+  const cold = run ? (going ? `あと${Math.ceil(left)}秒` : '青い所は氷。手前で指をはなす') : left < 5 ? `寒い。あと${Math.ceil(left)}秒で、カメラがかってに撮る` : i < 2 && !lesson ? '太陽の光が全部消えるまでに、1枚だけ' : '';
   if ($('cold').textContent !== cold) $('cold').textContent = cold;
   if (!run) {
     const n = VOICE - calls.length;
     $('voice').textContent = n ? `あと${n}回` : '声がかれた';
     $('call').disabled = !n;
   } else if (going) {
-    const [a, b] = run.phase === 'run' ? (ICE.some(([p, q]) => run.p > p - 0.07 && run.p < q) ? ['氷！ 指をはなして歩く', ''] : ['走る', '押しているあいだ']) : run.phase === 'slip' ? ['ころんだ！', ''] : run.phase === 'turn' ? ['ふり向く', ''] : [run.lid ? '目をあけている' : '押すと、目があく', '長くはもたない'];
+    const [a, b] = run.phase === 'run' ? (ICE.some(([p, q]) => run.p > p - 0.1 && run.p < q) ? ['氷！ 指をはなして歩く', ''] : ['走る', '押しているあいだ']) : run.phase === 'slip' ? ['ころんだ！', ''] : run.phase === 'turn' ? ['ふり向く', ''] : [run.lid ? '目をあけている' : '押すと、目があく', '長くはもたない'];
     label(a, b);
   }
   if (run) $('track').lastElementChild.style.left = `calc(13px + ${run.p} * (100% - 26px))`;
@@ -183,7 +184,7 @@ function album() {
   $('total').innerHTML = `10年で、いい顔は<b>${good}/${all.length}</b>`;
   const most = Object.entries(past).filter(([k]) => !k.startsWith('me:') && !/:(見てる|トラック|鳥|犬)$/.test(k)).sort((a, b) => b[1] - a[1])[0];
   const habit = most && most[1] > 1 ? `${NAME[most[0].split(':')[0]]}の「${most[0].split(':')[1]}」が${most[1]}回。` : '';
-  $('sum').textContent = `${habit}ほかの9枚の、ガラス戸も見てみてください。`;
+  $('sum').textContent = `${habit}写真を押すと大きくなります。ほかの9枚のガラス戸も見てみてください。`;
   const grid = $('grid');
   grid.replaceChildren(...photos.map((p, k) => {
     const b = document.createElement('button');
@@ -204,6 +205,8 @@ function album() {
 }
 function look(k) {
   view = Math.max(0, Math.min(YEARS - 1, k));
+  close = null;
+  pic.classList.remove('close');
   [...$('grid').children].forEach((b, n) => b.setAttribute('aria-pressed', String(n === view)));
   caption(photos[view].said, view);
   draw();
@@ -260,13 +263,49 @@ function draw() {
   if (screen === 'play') return scene(ctx, px, year, t, calls, run);
   const p = photos[screen === 'album' ? view : photos.length - 1];
   if (!p) return;
+  if (screen === 'album' && close) {
+    const s = PHOTO / 2.3;
+    const from = (v) => Math.max(0, Math.min(PHOTO - s, v * PHOTO - s / 2));
+    return ctx.drawImage(p.cv, from(close[0]), from(close[1]), s, s, 0, 0, px, px);
+  }
   ctx.drawImage(p.cv, 0, 0, px, px);
   if (screen === 'shot') marks(p, px, (performance.now() - shotAt) / 1000);
+}
+/** Where the words of those who missed it hang: under their chin, and never one over another. */
+function tags(p, px, dpr) {
+  ctx.font = `${17 * dpr}px ${HAND}`;
+  const all = p.result.map((r) => {
+    if (r.ok) return null;
+    const [fx, fy] = faceAt(r.who, p.i);
+    return { x: (fx / 1000) * px, y: (fy / 1000) * px + 30 * dpr, w: ctx.measureText(r.why).width + 14 * dpr, h: 26 * dpr };
+  });
+  const list = all.filter(Boolean);
+  const inside = (q) => {
+    q.x = Math.max(q.w / 2 + 3 * dpr, Math.min(px - q.w / 2 - 3 * dpr, q.x));
+    q.y = Math.max(q.h, Math.min(px - q.h, q.y));
+  };
+  list.forEach(inside);
+  for (let turn = 0; turn < 80; turn++) {
+    for (let a = 0; a < list.length; a++) for (let b = a + 1; b < list.length; b++) {
+      const [q, r] = [list[a], list[b]];
+      const ox = (q.w + r.w) / 2 + 3 * dpr - Math.abs(q.x - r.x);
+      const oy = (q.h + r.h) / 2 + 4 * dpr - Math.abs(q.y - r.y);
+      if (ox <= 0 || oy <= 0) continue;
+      const key = ox < oy * 0.6 ? 'x' : 'y';
+      const by = (Math.min(ox, oy) / 2) * (q[key] < r[key] || (q[key] === r[key] && a % 2) ? -1 : 1);
+      q[key] += by;
+      r[key] -= by;
+      inside(q);
+      inside(r);
+    }
+  }
+  return all;
 }
 function marks(p, px, s) {
   const dpr = Math.max(px / $('frame').clientWidth, px / 390); // 大きな画面ではしるしも大きく
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
+  const spots = tags(p, px, dpr);
   p.result.forEach((r, k) => {
     const a = Math.min(1, Math.max(0, (s - 0.45 - k * 0.09) / 0.15));
     if (!a) return;
@@ -285,9 +324,7 @@ function marks(p, px, s) {
       for (let q = 0; q <= 40 * a; q++) { const [w, v] = [-1.9 + q * 0.18, R * (0.78 + (q > 34 ? 0.16 : 0) + 0.05 * Math.sin(q * 0.7 + k))]; ctx.lineTo(x + Math.cos(w) * v, y + Math.sin(w) * v); }
       ctx.stroke();
     } else {
-      const w = ctx.measureText(r.why).width + 14 * dpr, h = 26 * dpr;
-      const x = Math.max(w / 2 + 3 * dpr, Math.min(px - w / 2 - 3 * dpr, (fx / 1000) * px));
-      const y = Math.min(px - h, (fy / 1000) * px + 26 * dpr);
+      const { x, y, w, h } = spots[k];
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate((k % 2 ? 1 : -1) * 0.035);
@@ -329,6 +366,13 @@ $('goHelp').addEventListener('click', () => help(true));
 $('rulesGo').addEventListener('click', () => help(false));
 $('rules').addEventListener('click', (e) => { if (e.target === $('rules')) help(false); });
 $('again').addEventListener('click', begin);
+pic.addEventListener('click', (e) => {
+  if (screen !== 'album') return;
+  const r = pic.getBoundingClientRect();
+  close = close ? null : [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
+  pic.classList.toggle('close', !!close);
+  draw();
+});
 $('call').addEventListener('click', call);
 $('shutter').addEventListener('pointerdown', (e) => { e.preventDefault(); wake(); shoot(); });
 $('shutter').addEventListener('click', () => shoot());

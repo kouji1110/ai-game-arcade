@@ -67,6 +67,7 @@ let run = 0; // つづけて返せた数
 let cursor = -1;
 let closing = 0;
 let hint = '';
+let told = { text: '', left: 0 }; // まちがいのわけを、足もとに出す
 let beat = 0; // 客が自分で入れたあと、見る間だけ時を止める
 
 const seedNow = () => Math.floor(Math.random() * 1e6) + 1;
@@ -80,6 +81,7 @@ function set(i, seed = seedNow()) {
   dim = 0;
   run = 0;
   closing = beat = 0;
+  told = { text: '', left: 0 };
   cursor = -1;
   hint = '';
   app.dataset.screen = 'play';
@@ -187,13 +189,15 @@ function hear(e) {
       looks[i].shake = 1;
       reveal(i, { mode: 'miss', shoe: e.shoe }, 0.8, 1, true);
       pop(r.x + r.w / 2, r.y + r.h * 0.3, 'ちがう靴', '#ffffff', 20);
+      told = { text: `${NUMS[e.box.n]}番はべつの人の靴。入浴券が1枚へった`, left: 1.9 };
       break;
     case 'late':
       run = 0;
       sfx.miss();
       shake = 1;
       movers.push({ g: e.g, kind: 'late', t: 0, life: 1.1 });
-      reveal(i, { mode: 'miss', shoe: e.g.shoe }, 1.1, 0.7, true);
+      reveal(i, { mode: 'miss', shoe: e.g.shoe }, 1.9, 0.7, true);
+      told = { text: `待たせすぎた。この人の靴は${NUMS[e.box.n]}番だった`, left: 1.9 };
       break;
     case 'over':
       closing = 1.3;
@@ -240,6 +244,7 @@ function frame(now) {
   dim += (dk - dim) * Math.min(1, dt * (dk ? 14 : 5));
   sway = Math.max(0, sway - dt * 1.4);
   shake = Math.max(0, shake - dt * 3);
+  told.left -= dt;
   for (const l of looks) {
     if (l.show) l.show.t += dt;
     if (l.to && (l.hold -= dt) <= 0) l.to = 0;
@@ -275,7 +280,8 @@ function paint() {
     else if (w.arrival && w.log.length < 2) help = '番号の出ている箱を押すと、しまえます';
     if (w.log.length > 1) hint = '';
   }
-  if (beat > 0 && w.log.length) help = `待ちきれずに${NUMS[w.log.at(-1).box.n]}番へ入れた`;
+  if (told.left > 0) help = told.text;
+  if (beat > 0 && w.log.length) help = `「客」の紙＝自分で${NUMS[w.log.at(-1).box.n]}番へ入れた靴`;
   c.save();
   c.beginPath();
   c.rect(0, 0, stage.w, stage.h);
@@ -366,6 +372,7 @@ function summary() {
   const mine = sayHabit(h);
   let why = h.kind === 'rule' || h.kind === 'near' ? h.rules[0].ex : '';
   if (h.kind === 'none') why = w.misses + w.late <= 1 ? 'ぜんぶ、覚えていたんですか。' : '目印を1つ決めると、思い出せなくても当てられます。';
+  if (!w.won && !why) why = '覚えきれないときは、帽子や服の色で段を分けてみてください。';
   let tipLine = '';
   if (look && new Set(w.back.map((b) => b.g.id)).size >= 5) {
     const a = look[0];
@@ -395,7 +402,7 @@ function result() {
   $('card').className = 'result';
   $('card').innerHTML = `<h2 id="cardTitle">${head}</h2>
     <canvas id="map" role="img" aria-label="どの箱にだれの靴をしまったかの絵"></canvas>
-    <div class="plate"><p class="day">今夜のしまい方</p><p class="mine">${s.mine}</p></div>
+    <div class="plate"><p class="day">今夜のしまい方</p><p class="mine">${s.mine.replace(/となりへと?/g, '<span class="keep">$&</span>')}</p></div>
     ${s.why ? `<p class="why">${s.why}</p>` : ''}
     ${s.tipLine ? `<p class="why">${s.tipLine}</p>` : ''}
     <div class="row"><button class="btn ${w.won && next ? '' : 'main'}" data-do="again">もう一度</button>${next ? `<button class="btn ${w.won ? 'main' : ''}" data-do="next">${nightOf(no + 1).name}へ</button>` : ''}</div>`;

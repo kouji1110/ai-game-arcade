@@ -1,44 +1,151 @@
-/* ---------- 羊2027匹の年賀状 ---------- the card first, what to write beside it. */
-.bench.ng {
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-}
-.ng-out {
-  display: grid;
-  gap: 12px;
-  justify-items: center;
-  min-width: 0;
-}
-.ng-card {
+/* ---------- 羊2027匹の年賀状 ----------
+ * The first screen is a meadow from edge to edge with the card lying in it; the flock walks in over it
+ * (src/scripts/nenga-meadow.ts draws card and meadow on one canvas). --hall / --on-hall follow the colour of the card.
+ */
+.ng {
   position: relative;
-  width: min(100%, 460px);
-  border-radius: 6px;
-  overflow: hidden;
-  background: #7db268;
-  aspect-ratio: 1000 / 1480;
+  margin-inline: calc(50% - 50vw);
+  background: var(--hall);
+  color: var(--on-hall);
+  color-scheme: light;
 }
-.ng[data-shape='yoko'] .ng-card,
-.ng[data-shape='mashikaku'] .ng-card {
-  width: 100%;
+.ng p,
+.ng h1 {
+  margin: 0;
 }
-.ng-card canvas {
-  display: block;
+.ng [hidden] {
+  display: none;
+}
+.ng-stage {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  height: calc(100svh - var(--head-top));
+  min-height: 520px;
+  padding: 8px 12px 12px;
+  overflow: clip;
+}
+.ng-stage canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  cursor: crosshair;
+  cursor: zoom-in;
+  touch-action: pan-y;
 }
-.ng-ring {
-  position: absolute;
-  width: 46px;
-  height: 46px;
-  margin: -23px 0 0 -23px;
-  border: 5px solid #d8321f;
-  border-radius: 50%;
-  box-shadow: 0 0 0 3px #fff;
+.ng-stage canvas:focus-visible {
+  outline: 3px solid var(--on-hall);
+  outline-offset: -5px;
+}
+.ng-top,
+.ng-foot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   pointer-events: none;
 }
-.ng-say {
-  margin: 0;
+.ng-top a,
+.ng-foot button {
+  pointer-events: auto;
+}
+.ng-top a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: var(--on-hall);
+  color: var(--hall);
+  font-size: var(--fs-sm);
   font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.ng-top h1 {
+  font-size: var(--fs-md);
+  line-height: 1.3;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+.ng-place {
+  position: relative;
+  min-height: 0;
+  pointer-events: none;
+}
+
+/* ---- Near by: which way to go ---- */
+.ng-pads button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #14161a;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.ng-pads svg {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ng-pads [data-walk='0,-1'] {
+  top: 0;
+  left: calc(50% - 24px);
+}
+.ng-pads [data-walk='0,1'] {
+  bottom: 0;
+  left: calc(50% - 24px);
+}
+.ng-pads [data-walk='-1,0'] {
+  left: 0;
+  top: calc(50% - 24px);
+}
+.ng-pads [data-walk='1,0'] {
+  right: 0;
+  top: calc(50% - 24px);
+}
+.ng-pads .ng-far {
+  right: 0;
+  bottom: 0;
+  width: auto;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+.ng-pads button:focus-visible,
+.ng-foot button:focus-visible,
+.ng-top a:focus-visible {
+  outline: 3px solid #14161a;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/* ---- Under the card ---- */
+.ng-foot {
+  flex-direction: column;
+  gap: 8px;
+  text-align: center;
+}
+.ng-say {
+  min-height: 1.5em;
+  font-weight: 800;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  word-break: auto-phrase;
+  --ph: 1;
+  text-wrap: balance;
 }
 .ng-who {
   display: flex;
@@ -50,6 +157,58 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
+}
+.ng-foot button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.ng-foot button:disabled {
+  opacity: 0.35;
+}
+.ng-foot .ng-main {
+  padding: 0 22px;
+  background: var(--on-hall);
+  color: var(--hall);
+  font-size: var(--fs-base);
+  text-decoration: none;
+}
+.ng-foot .ng-main.is-second {
+  background: #fff;
+  color: #14161a;
+}
+
+.ng-form .tool-seg span {
+  padding-inline: 10px;
+  font-size: var(--fs-sm);
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+/* ---- What to write ---- */
+.ng-form {
+  display: grid;
+  gap: 16px;
+  scroll-margin-top: var(--head-top);
+  padding: 24px 16px 28px;
+  background: var(--surface);
+  color: var(--text);
+  color-scheme: light dark;
+}
+.ng-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 12px;
 }
 .ng-colors {
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -67,8 +226,45 @@
   height: 10px;
   border-radius: 6px;
 }
-@media (max-width: 900px) {
-  .bench.ng {
-    grid-template-columns: minmax(0, 1fr);
+
+@media (min-width: 901px) {
+  .ng-stage {
+    height: max(calc(100svh - var(--head-top)), 700px);
+    padding: 16px 28px 20px;
+  }
+  .ng:not([data-got]) .ng-stage {
+    padding-right: 496px;
+  }
+  .ng-foot [data-write],
+  .ng-look {
+    display: none;
+  }
+  .ng-form {
+    position: absolute;
+    top: 50%;
+    right: 28px;
+    width: 440px;
+    max-height: calc(100% - 32px);
+    gap: 12px;
+    padding: 20px;
+    border-radius: var(--r-lg);
+    transform: translateY(-50%);
+  }
+  .ng-form textarea {
+    height: 52px;
+    padding-block: 10px;
+    line-height: 1.5;
+  }
+}
+@media (max-width: 380px), (max-height: 700px) and (max-width: 900px) {
+  .ng-stage {
+    gap: 4px;
+    padding-bottom: 4px;
+  }
+  .ng-foot {
+    gap: 2px;
+  }
+  .ng-say {
+    font-size: var(--fs-sm);
   }
 }

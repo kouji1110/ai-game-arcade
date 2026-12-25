@@ -5,6 +5,9 @@ export interface Sheet {
   /** column 列目の、上から count 字に黄色を引く。 */
   mark(column: number, count: number): void;
   miss(column: number): void;
+  /** 窓をあけたカード。のせると、窓から column 列目の count 字だけが、はっきり読める。 */
+  card(column: number, count: number): void;
+  cover(on: boolean): void;
   onPick(pick: (column: number) => void, step: (by: number) => void, signal: AbortSignal): void;
 }
 
@@ -22,6 +25,9 @@ export function makeSheet(root: HTMLElement): Sheet {
   grid.className = 'tg-grid';
   const plain = el('sr-only');
   root.replaceChildren(to, plain, grid, from);
+  const film = document.createElement('div');
+  film.className = 'tg-film';
+  film.setAttribute('aria-hidden', 'true');
   let cells: HTMLElement[] = [];
   let width = 12;
   let cursor = -1;
@@ -51,7 +57,7 @@ export function makeSheet(root: HTMLElement): Sheet {
         c.setAttribute('aria-hidden', 'true');
         return c;
       });
-      grid.replaceChildren(...cells);
+      grid.replaceChildren(...cells, film);
       fold(w);
     },
     fold,
@@ -61,6 +67,15 @@ export function makeSheet(root: HTMLElement): Sheet {
         c.style.setProperty('--i', String(i));
         c.classList.add('is-hit');
       });
+    },
+    card(column, count) {
+      grid.style.setProperty('--col', String(column));
+      grid.style.setProperty('--count', String(count));
+      grid.style.setProperty('--up', `${to.offsetHeight}px`);
+      grid.style.setProperty('--down', `${from.offsetHeight}px`);
+    },
+    cover(on) {
+      root.classList.toggle('is-covered', on);
     },
     miss(column) {
       clear();

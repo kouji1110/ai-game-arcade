@@ -12,10 +12,10 @@ export const SHAPES: Record<ShapeId, { label: string; note: string; w: number; h
   mashikaku: { label: '正方形', note: 'トーク用', w: 1240, h: 1240, top: 210, bottom: 170 },
 };
 export type OddId = 'mafura' | 'kame' | 'sakasa';
-export const ODDS: Record<OddId, { label: string; note: string; ask: string }> = {
-  mafura: { label: 'マフラーの羊', note: 'やさしい', ask: '1匹だけ赤いマフラーの羊がいます。' },
-  kame: { label: '羊ではないもの', note: 'ふつう', ask: '1匹だけ羊ではないものがいます。' },
-  sakasa: { label: 'さかさまの羊', note: 'むずかしい', ask: '1匹だけさかさまの羊がいます。' },
+export const ODDS: Record<OddId, { label: string; note: string; ask: string; what: string }> = {
+  mafura: { label: 'マフラーの羊', note: 'やさしい', ask: '1匹だけ赤いマフラーの羊がいます。', what: '赤いマフラーの羊' },
+  kame: { label: '羊ではないもの', note: 'ふつう', ask: '1匹だけ羊ではないものがいます。', what: '羊ではないもの' },
+  sakasa: { label: 'さかさまの羊', note: 'むずかしい', ask: '1匹だけさかさまの羊がいます。', what: 'さかさまの羊' },
 };
 
 /** Part of the big picture an animal belongs to: field, the big sheep's wool, its face and legs. */

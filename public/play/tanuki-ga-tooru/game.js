@@ -132,9 +132,14 @@ const chapterOf = (n) => {
   for (let left = n; left >= CHAPTERS[i].stages.length; i++) left -= CHAPTERS[i].stages.length;
   return i;
 };
-const say = (text) => ($('msg').textContent = text);
+const say = (text, wrong = false) => {
+  $('msg').textContent = text;
+  $('msg').classList.toggle('wrong', wrong);
+  $('undo').classList.toggle('main', wrong);
+};
 
-const tiles = (list) => `<div class="word"${list.length > 5 ? ' data-long' : ''}>${list.map(([c, cls, i]) => `<span class="tile ${cls}" style="animation-delay:${0.16 + (i ?? 0) * 0.05}s">${c}</span>`).join('')}</div>`;
+/** passes: いま動物が右から左へ通っていく段。踏まれた字から変わる。 */
+const tiles = (list, passes = false) => `<div class="word"${list.length > 5 ? ' data-long' : ''}>${list.map(([c, cls, i]) => `<span class="tile ${cls}" style="animation-delay:${passes ? 0.26 + (list.length - 1 - (i ?? 0)) * 0.1 : 0.16 + (i ?? 0) * 0.05}s">${c}</span>`).join('')}</div>`;
 
 function draw(fresh = -1) {
   const all = words();
@@ -149,7 +154,7 @@ function draw(fresh = -1) {
     const made = i ? pass(a, all[i - 1]) : [...all[0]].map((c, k) => [c, k, false]);
     const lost = line[i] ? touched(line[i], all[i]) : [];
     const list = made.map(([c, , isNew], k) => [c, `${isNew ? 'new' : ''} ${isNew && i === fresh ? 'pop' : ''} ${lost.includes(k) ? 'gone' : ''}`, k]);
-    rows.push(`<li>${i ? `<button class="spot${i === fresh ? ' in' : ''}" data-back="${i}" ${over ? 'disabled' : ''} aria-label="${a}。ここから先をもどす">${pic(a)}</button>` : `<span class="spot start">この<br>ことばが</span>`}${tiles(list)}</li>`);
+    rows.push(`<li>${i ? `<button class="spot${i === fresh ? ' in' : ''}" data-back="${i}" ${over ? 'disabled' : ''} aria-label="${a}。ここから先をもどす">${pic(a)}</button>` : `<span class="spot start">この<br>ことばが</span>`}${tiles(list, i > 0 && i === fresh && !calm.matches)}</li>`);
   }
   $('chain').innerHTML = rows.join('');
   if (mode.kind !== 'free') {
@@ -219,7 +224,7 @@ function press(name, from) {
   draw(line.length);
   fly(name, box, spot);
   if (mode.kind !== 'free' && now === game.goal) finish();
-  else if (mode.kind !== 'free' && line.length === game.steps && !first) say(`「${now}」になりました。ほしいのは「${game.goal}」。動物をおしてもどせます`);
+  else if (mode.kind !== 'free' && line.length === game.steps) say(`「${now}」になりました。「${game.goal}」ではありません。もどしてやり直せます`, true);
   $('hand').querySelector('.beast:not(.used)')?.focus({ preventScroll: true });
 }
 function fly(name, from, to) {
@@ -233,7 +238,18 @@ function fly(name, from, to) {
   if (seat) seat.style.opacity = '0';
   const dx = to.left + to.width / 2 - from.left - from.width / 2;
   const dy = to.top + to.height / 2 - from.top - from.height / 2;
-  node.animate([{ transform: 'none' }, { transform: `translate(${dx * 0.6}px, ${dy * 0.75 - 40}px) rotate(-8deg)` }, { transform: `translate(${dx}px, ${dy}px)` }], { duration: 260, easing: 'ease-out' }).finished.finally(() => {
+  // とんで、字の右はしに下り、字の上を左へ歩いて、自分の席へ
+  const row = $('chain').querySelector('.in + .word');
+  const n = row?.children.length || 1;
+  const end = (row?.lastElementChild ?? seat).getBoundingClientRect();
+  const ex = end.right - from.left - from.width / 2;
+  const high = dy - to.height * 0.28;
+  const all = 200 + n * 100 + 140;
+  const steps = Array.from({ length: n * 2 }, (_, k) => {
+    const u = (k + 1) / (n * 2);
+    return { transform: `translate(${ex + (dx - ex) * u}px, ${high - (k % 2 ? 0 : 7)}px) rotate(${k % 2 ? 4 : -4}deg)`, offset: (200 + n * 100 * u) / all };
+  });
+  node.animate([{ transform: 'none' }, { transform: `translate(${ex}px, ${high}px) rotate(-8deg)`, offset: 200 / all }, ...steps, { transform: `translate(${dx}px, ${dy}px)` }], { duration: all }).finished.finally(() => {
     node.remove();
     if (seat) seat.style.opacity = '';
   });
@@ -302,7 +318,7 @@ function finish() {
     $('next').textContent = free || last || (mode.kind === 'daily' && save.solved.length === STAGES.length) ? 'はじめの画面へ' : mode.kind === 'daily' ? 'ほかの問題へ' : 'つぎの問題';
     $('next').focus({ preventScroll: true });
     report(all);
-  }, calm.matches ? 100 : 620);
+  }, calm.matches ? 100 : 700 + [...game.word].length * 100);
 }
 const firstOpen = () => {
   const i = STAGES.findIndex((_, n) => !save.solved.includes(n));
