@@ -16,7 +16,7 @@ export function broken(bag) {
 export const pairOf = (a, b) => PAIRS.find((p) => (p.of[0] === a && p.of[1] === b) || (p.of[0] === b && p.of[1] === a));
 
 /**
- * 上から1つずつ出す。why: first はじめ / up さっきよりいい +1 / down さっきのほうがよかった −1 / same 同じ / pair そろった +2 / broken われていた −1
+ * 上から1つずつ出す。why: first はじめ / up さっきよりいい +1 / down さっきのほうがよかった −1 / same 同じ / pair そろった +2 / broken われていた −1（厄年の人だけは smash +2）
  * われていたもののあとは、何が出ても、さっきよりいい。
  */
 export function open(bag, who) {
@@ -26,14 +26,14 @@ export function open(bag, who) {
   return bag.map((id, i) => {
     const mate = !smashed.has(i) && !p.solo && bag.slice(0, i).find((o, k) => !smashed.has(k) && pairOf(o, id));
     const now = smashed.has(i) ? -Infinity : p.rank(byId[id]);
-    const why = smashed.has(i) ? 'broken' : mate ? 'pair' : last === null ? 'first' : now > last ? 'up' : now < last ? 'down' : 'same';
+    const why = smashed.has(i) ? (p.smash ? 'smash' : 'broken') : mate ? 'pair' : last === null ? 'first' : now > last ? 'up' : now < last ? 'down' : 'same';
     last = now;
-    return { id, why, gain: { broken: -1, pair: 2, first: 0, up: 1, down: -1, same: 0 }[why], pair: mate ? pairOf(mate, id) : undefined };
+    return { id, why, gain: { broken: -1, smash: 2, pair: 2, first: 0, up: 1, down: -1, same: 0 }[why], pair: mate ? pairOf(mate, id) : undefined };
   });
 }
 /** open の合計だけ。何万回も聞かれるので、物を作らずに数える。 */
 export function joy(bag, who) {
-  const { rank, solo } = PEOPLE[who];
+  const { rank, solo, smash } = PEOPLE[who];
   let press = false;
   let last = NaN;
   let n = 0;
@@ -41,7 +41,7 @@ export function joy(bag, who) {
   for (const id of bag) {
     const g = byId[id];
     if (g.soft) press = false;
-    if (g.frail && press) { n--; last = -Infinity; continue; }
+    if (g.frail && press) { n += smash ? 2 : -1; last = -Infinity; continue; }
     if (g.heavy) press = true;
     const now = rank(g);
     n += !solo && MATES[g.n] & whole ? 2 : now > last ? 1 : now < last ? -1 : 0;

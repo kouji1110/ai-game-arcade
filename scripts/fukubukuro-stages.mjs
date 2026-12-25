@@ -2,9 +2,11 @@
 // Usage: node scripts/fukubukuro-stages.mjs      (a minute at most; writes public/play/uri-nokori/stages.js)
 // The rounds of 「売れ残りで、福袋」. The first two teach and are written by hand; the others are searched: a new customer
 // at a time, and only rounds where a small share of the ways to deal out the goods makes everybody smile.
-// Anybody's record counts rounds by number, so keep twelve of them.
+// Anybody's record counts rounds by number, so new ones go at the end: put the plan for one into `later`
+// and run with --add; the rounds that are out stay as they are (the search goes by the clock, it would find others).
 import { writeFileSync } from 'node:fs';
 import { byId } from '../public/play/uri-nokori/goods.js';
+import { STAGES } from '../public/play/uri-nokori/stages.js';
 import { make, solve } from '../public/play/uri-nokori/logic.js';
 
 const hand = [
@@ -23,10 +25,18 @@ const plan = [
   { must: ['ko'], pool: ['ko', 'hito', 'kane', 'engi'], n: 3, size: 4, low: 0.002, high: 0.01, pair: true },
   { must: ['kane'], pool: ['kane', 'baa', 'cat', 'samui', 'engi', 'ko'], n: 3, size: 4, low: 0.0003, high: 0.012, pair: true },
 ];
+/** After the twelve: somebody who wants things broken. */
+const later = [
+  { must: ['yaku'], pool: ['yaku', 'hito', 'baa'], n: 2, size: 3, low: 0.03, high: 0.15 },
+  { must: ['yaku'], pool: ['yaku', 'cat', 'kane', 'ko', 'engi'], n: 3, size: 3, low: 0.002, high: 0.015, pair: true },
+];
 const PAIRS = [['mikan', 'mochi'], ['denchi', 'radio'], ['denchi', 'robot'], ['nagaL', 'nagaR'], ['koma', 'himo'], ['tane', 'hachi'], ['yunomi', 'kyusu'], ['kagi', 'kinko']];
+const adding = process.argv.includes('--add');
+const kept = STAGES.slice(0, hand.length + plan.length);
 const seen = new Map();
-const out = [...hand];
-plan.forEach((p, i) => {
+const out = adding ? [...kept] : [...hand];
+[...plan, ...later].forEach((p, i) => {
+  if (adding && i < plan.length) return kept[i + 2].goods.forEach((g) => seen.set(g, (seen.get(g) ?? 0) + 1));
   const until = performance.now() + 6000;
   let best = null;
   for (let seed = 1000 * (i + 1), tried = 0; tried < 12 && performance.now() < until + (best ? 0 : 20000); seed++) {

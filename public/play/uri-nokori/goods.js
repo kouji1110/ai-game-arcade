@@ -51,7 +51,7 @@ export const PAIRS = [
   { of: ['kagi', 'kinko'], cry: 'かぎが、開いた！ …福袋？', name: '福袋の中に、福袋がある福袋' },
 ];
 
-/** 客。rank: その人にとっての値うち。solo: そろいの2つに、興味がない。 */
+/** 客。rank: その人にとっての値うち。solo: そろいの2つに、興味がない。smash: われていると、うれしい。 */
 export const PEOPLE = {
   hito: { name: '買い物の人', wish: '高いほど、うれしい', rank: (g) => g.yen },
   ko: { name: '子ども', wish: 'おもちゃが、いちばん', like: 'toy' },
@@ -59,6 +59,7 @@ export const PEOPLE = {
   samui: { name: '寒がりの人', wish: '着るものが、いちばん', like: 'wear' },
   engi: { name: 'えんぎをかつぐ人', wish: 'えんぎものが、いちばん', like: 'luck' },
   kane: { name: 'お金持ち', wish: '安いほど、めずらしい', rank: (g) => -g.yen },
+  yaku: { name: '厄年の人', wish: 'われると、厄が落ちる', rank: (g) => g.yen, smash: true },
   cat: { name: 'ねこ', wish: 'やわらかいもの だけ', rank: (g) => (g.soft ? 1 : 0), solo: true },
 };
 for (const p of Object.values(PEOPLE)) p.rank ??= (g) => g.yen + (g.kind === p.like ? 1e5 : 0);

@@ -32,7 +32,7 @@ const cleared = () => save.done.filter(Boolean).length;
 const keep = () => {
   try {
     localStorage.setItem(KEY, JSON.stringify(save));
-    if (cleared()) localStorage.setItem(`arcade:record:${SLUG}`, JSON.stringify({ label: cleared() === STAGES.length ? `12組、ぜんぶ笑顔${save.more ? `・つぎつぎ ${save.more}組` : ''}` : `${cleared()}組めまで、笑顔`, updatedAt: Date.now() }));
+    if (cleared()) localStorage.setItem(`arcade:record:${SLUG}`, JSON.stringify({ label: cleared() === STAGES.length ? `${STAGES.length}組、ぜんぶ笑顔${save.more ? `・つぎつぎ ${save.more}組` : ''}` : `${cleared()}組めまで、笑顔`, updatedAt: Date.now() }));
   } catch { /* 記録なしで遊べる */ }
 };
 sound.on = !save.mute;
@@ -83,6 +83,7 @@ const NEW = {
   baa: 'おばあさんが来ました。<b>食べもの</b>は、どんなに高いものより、うれしい。食べもののあとだと、ほかは、がっかり。',
   kane: 'お金持ちが来ました。高いものは見あきていて、<b>安いほどうれしい</b>。',
   cat: 'ねこが来ました。値段は読めません。<b>やわらかいもの</b>だけ、うれしい。',
+  yaku: '厄年（やくどし）の人が来ました。<b>われもの</b>がわれていると、厄が落ちて、♥が2つ。',
   samui: '寒がりの人が来ました。<b>着るもの</b>が、いちばんうれしい。',
   engi: 'えんぎをかつぐ人が来ました。<b>えんぎもの</b>（まねきねこ、かがみもち、カレンダー、かぎ）が、いちばん。',
 };
@@ -109,6 +110,7 @@ function whatWentWrong() {
   const w = marks.findIndex((m, i) => m.reduce((n, s) => n + s.gain, 0) < stage.who[i].want);
   const who = `<b>${PEOPLE[stage.who[w].id].name}</b>：`;
   const k = marks[w].findIndex((s) => s.gain < 0);
+  if (PEOPLE[stage.who[w].id].smash && !marks[w].some((s) => s.why === 'smash')) return `${who}何も、われていません。<br>重いものの下に、われものを。`;
   if (k < 0) return `${who}♥が、足りません。${stage.who[w].want >= stage.size ? '<br>「そろい」の2つなら、♥が2つ。' : ''}`;
   const now = byId[marks[w][k].id].name;
   return marks[w][k].why === 'broken' ? `${who}${now}が、われていました。` : `${who}${byId[marks[w][k - 1].id].name}のあとに、<br>${now}で、がっかり。`;
@@ -118,6 +120,7 @@ function lineOf(steps, k, id) {
   const s = steps[k];
   const [g, was] = [byId[s.id], k && byId[steps[k - 1].id]];
   if (s.why === 'broken') return SMASH[k % 2];
+  if (s.why === 'smash') return 'われてる！ 厄が、落ちた！';
   if (id === 'cat') return CAT[s.why];
   if (s.why === 'pair') return s.pair.cry;
   if (s.why === 'same') return '同じくらい。';
@@ -128,7 +131,7 @@ function lineOf(steps, k, id) {
   if (s.why === 'down' && g.yen >= was.yen) return `${like}のほうが、 よかった。`;
   return g[s.why];
 }
-const SAID = { first: '', up: '♥', pair: '♥♥', down: '↓', same: '＝', broken: '↓' };
+const SAID = { first: '', up: '♥', pair: '♥♥', down: '↓', same: '＝', broken: '↓', smash: '♥♥' };
 function draw(fell) {
   $('where').textContent = mode.kind === 'stage' ? `${mode.n + 1}組め` : `つぎつぎ ${mode.n + 1}組め`;
   $('hint').hidden = mode.kind === 'stage' && mode.n < 2 && tries < 2;
@@ -146,7 +149,7 @@ function draw(fell) {
       const said = s && SAID[s.why] ? `<span class="said${s.gain < 0 ? ' bad' : ''}">${SAID[s.why]}</span>` : '';
       return `<button class="slot has${sel === id ? ' pick' : ''}${fell === id ? ' drop' : ''}" data-w="${i}" data-id="${id}" aria-label="${PEOPLE[w.id].name}の袋、上から${k - gap + 1}つめ、${label(g)}${bad.has(k - gap) ? '、われている' : ''}"><span class="thing">${good(id, bad.has(k - gap))}<span class="tag">${yen(g)}</span></span>${mark(g)}${said}</button>`;
     }).join('');
-    return `<div class="col"><div class="cust"><i>${face(w.id, was ? (joy >= w.want ? 2 : -1) : 0)}</i><b>${PEOPLE[w.id].wish}</b>${hearts(joy, w.want)}</div><div class="bag${sel ? ' aim' : ''}${stage.size > 3 ? ' four' : ''}" data-bag="${i}"><div class="slots">${slots}</div><div class="face">${rope(bag.length ? (gap ? 0.2 : bad.size ? -0.6 : 1) : 0)}</div></div></div>`;
+    return `<div class="col"><div class="cust"><i>${face(w.id, was ? (joy >= w.want ? 2 : -1) : 0)}</i><b>${PEOPLE[w.id].wish}</b>${hearts(joy, w.want)}</div><div class="bag${sel ? ' aim' : ''}${stage.size > 3 ? ' four' : ''}" data-bag="${i}"><div class="slots">${slots}</div><div class="face">${rope(bag.length ? (gap ? 0.2 : bad.size && !PEOPLE[w.id].smash ? -0.6 : 1) : 0)}</div></div></div>`;
   }).join('');
   const n = stage.goods.length;
   $('shelf').style.setProperty('--n', n <= 5 ? Math.max(n, 3) : Math.ceil(n / 2));
@@ -180,7 +183,7 @@ function moved(id) {
   draw(at ? id : undefined);
   if (at && broken(bags[at.w]).length) {
     play.crack();
-    clue = `<span><b>みしっ。</b> ${broken(bags[at.w]).map((i) => byId[bags[at.w][i]].name).join('と')}が、われました。<br>出せば、もとにもどります。</span>`;
+    clue = `<span><b>みしっ。</b> ${broken(bags[at.w]).map((i) => byId[bags[at.w][i]].name).join('と')}が、われました。<br>${PEOPLE[stage.who[at.w].id].smash ? 'この人は、それを待っていました。' : '出せば、もとにもどります。'}</span>`;
     $('msg').innerHTML = clue;
     clue = '';
     document.querySelectorAll('.bag')[at.w].classList.add('crack');
@@ -313,6 +316,7 @@ const STEP = {
 };
 STEP.broken = STEP.down;
 STEP.pair = STEP.up + STEP.up;
+STEP.smash = STEP.pair;
 STEP.same = '＝';
 const CAT = { first: '（くんくん）', up: '（すりすりすり）', down: '（ぷい）', same: '（見ていない）' };
 const SMASH = ['…われてる。', 'ガシャッて、いった。'];
@@ -329,7 +333,7 @@ async function sell() {
     const paint = (steps, words, mood, jolt) => {
       $('show').innerHTML = `<div class="queue">${stage.who.map((v, k) => `<i class="${k === w ? 'now' : k < w ? 'done' : ''}">${face(v.id, k < w ? (sums[k] >= stage.who[k].want ? 2 : -2) : 0)}</i>`).join('')}</div>
       <div class="stage"><div class="big"><i>${face(id, mood)}</i><p class="word" role="status">${words.split(' ').map((v) => `<span>${v}</span>`).join(' ')}</p></div>${hearts(joy, want)}
-      <div class="pulled">${steps.map((s, k) => `${k ? `<span class="step">${STEP[s.why] ?? ''}</span>` : ''}<span class="one${k === steps.length - 1 && jolt ? ' new' : ''}">${s.pair ? joined(s.pair) : good(s.id, s.why === 'broken')}<span class="tag">${yen(byId[s.id])}</span></span>`).join('')}</div></div>
+      <div class="pulled">${steps.map((s, k) => `${k ? `<span class="step">${STEP[s.why] ?? ''}</span>` : ''}<span class="one${k === steps.length - 1 && jolt ? ' new' : ''}">${s.pair ? joined(s.pair) : good(s.id, s.why === 'broken' || s.why === 'smash')}<span class="tag">${yen(byId[s.id])}</span></span>`).join('')}</div></div>
       <div class="sack${jolt ? ' jolt' : ''}" style="align-self:center">${sack(joy > 0 ? 1 : steps.at(-1)?.gain < 0 ? -0.6 : 0.2)}</div>`;
     };
     paint([], id === 'cat' ? '（福袋を、見ている）' : w ? 'わたしのは、何かな。' : 'あけても、いい？', 0);
@@ -338,7 +342,8 @@ async function sell() {
       const s = shows[w][k];
       joy += s.gain;
       play.bag();
-      if (s.why === 'pair') play.pair();
+      if (s.why === 'smash') { play.crack(); play.pair(); }
+      else if (s.why === 'pair') play.pair();
       else if (s.why === 'up') play.up(joy);
       else if (s.why === 'first') play.first();
       else { play.down(); if (s.why === 'broken') play.crack(); }
@@ -352,7 +357,7 @@ async function sell() {
   finish(shows, sums);
 }
 /** 終わったあとの1行。袋の中身にふれるものは、本当にそうなったときだけ。 */
-const END = ['いいものは底へ。この店の、ひみつです。', '石が売れたのは、開店いらいです。', '', '', '', 'ねこは、お代のかわりに、毛を少し置いていきました。', '', '', '', 'ねこは、常連になりました。', '', '棚は、からっぽ。…と思ったら、奥から、左の長ぐつが、もう1つ。'];
+const END = ['いいものは底へ。この店の、ひみつです。', '石が売れたのは、開店いらいです。', '', '', '', 'ねこは、お代のかわりに、毛を少し置いていきました。', '', '', '', 'ねこは、常連になりました。', '', '棚は、からっぽ。…と思ったら、奥から、左の長ぐつが、もう1つ。', '厄年の人は、われたものを、ていねいに持って帰りました。', 'こわしてほめられたのは、店でも、はじめてです。'];
 const after = () => {
   const of = (id) => bags[stage.who.findIndex((w) => w.id === id)] ?? [];
   if (of('kane').at(-1) === 'koyomi') return 'お金持ちは、カレンダーに、いちばん感動していました。';

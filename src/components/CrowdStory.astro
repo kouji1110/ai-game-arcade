@@ -1,0 +1,180 @@
+---
+/** 「押し入れ、満員」: everybody who comes in takes room from the words. The closet stands still, the words go through what is left of it. */
+import { AGAIN, CLOSET, parseCrowd, type Squeeze, type Who } from '../lib/crowd';
+import { PEOPLE } from '../lib/crowd-people';
+
+const { body } = Astro.props as { body: string };
+const parts = parseCrowd(body);
+const dark = parts.slice(0, CLOSET.length);
+const light = parts.at(-2)!;
+const last = parts.at(-1)!;
+/** How wide each of them would like to stand. */
+const WIDE: Record<Who, number> = { futon: 1.5, boku: 0.85, tosan: 1.3, take: 0.95, baachan: 0.95, kaasan: 1.05, yui: 1.1, saki: 0.8 };
+/** Where somebody stands in a picture: side, and from where to where in it. */
+const placeOf = (s: Squeeze, who: Who) => {
+  for (const side of ['left', 'right'] as const) {
+    const row = s[side];
+    const i = row.indexOf(who);
+    if (i < 0) continue;
+    const sum = row.reduce((n, w) => n + WIDE[w], 0);
+    return { side: side === 'left' ? 0 : 1, at: row.slice(0, i).reduce((n, w) => n + WIDE[w], 0) / sum, wide: WIDE[who] / sum };
+  }
+};
+const everybody = (list: readonly Squeeze[]) => [...new Set(list.flatMap((s) => [...s.left, ...s.right]))];
+/** One rule a person and picture; the picture's number stands on the stage. */
+const rules = (name: string, list: readonly Squeeze[]) =>
+  list.map((s, i) => {
+    const on = `.cr-${name}[data-k="${i}"]`;
+    return `${on}{--gap:${s.gap}}` + everybody(list).map((who) => {
+      const p = placeOf(s, who);
+      return p ? `${on} .is-${who}{--side:${p.side};--at:${p.at.toFixed(4)};--wide:${p.wide.toFixed(4)};opacity:1;translate:0}` : '';
+    }).join('');
+  }).join('') + list.map((s, i) => `.cr-${name} .cr-part:nth-of-type(${i + 1}){--gap:${s.gap}}`).join('');
+const css = rules('in', CLOSET) + rules('again', [AGAIN]);
+/** Everybody in one heap in the corridor: who, where, which way round, how large. */
+const HEAP: readonly [Who, number, number, number, number][] = [
+  ['tosan', 300, 330, 74, 0.62], ['take', 600, 338, -82, 0.6], ['baachan', 430, 300, 14, 0.62], ['kaasan', 520, 286, -38, 0.6], ['boku', 330, 262, 38, 0.6], ['yui', 640, 262, 58, 0.62],
+];
+const big = 'ろくじゅう！';
+const phrases = (count: string) => count.split(/(?<=、)/);
+---
+
+<div class="crowd" data-crowd>
+  <Fragment set:html={`<style>${css}</style>`} />
+  <div class="cr-room cr-in" data-k="0" data-room>
+    <div class="cr-back" aria-hidden="true"><div class="cr-stage">
+      <div class="cr-box">
+        {everybody(CLOSET).map((who, i) => (
+          <svg class:list={['cr-who', `is-${who}`]} style={`--n:${i}`} viewBox="0 0 120 400" preserveAspectRatio="none" set:html={PEOPLE[who]} />
+        ))}
+      </div>
+    </div></div>
+    {dark.map((part, i) => (
+      <section class="cr-part" data-part={i} data-heap={CLOSET[i]!.heap}>
+        <h2>{phrases(part.count).map((c) => <span>{c}</span>)}</h2>
+        {part.lines.map((l) => <p class:list={[{ 'is-all': l === big }]}>{l}</p>)}
+      </section>
+    ))}
+  </div>
+
+  <div class="cr-out">
+    <svg class="cr-heap" viewBox="0 0 900 400" role="img" aria-label="ふすまがたおれて、押し入れから六人がころがり出ている。押し入れの中には、布団がひと山のこっている。">
+      <path class="h-wall" d="M0 0h900v330H0z" /><path class="h-floor" d="M0 330h900v70H0z" />
+      <path class="h-wood" d="M28 0h232v340H28z" /><path class="h-dark" d="M42 0h204v330H42z" />
+      <svg x="50" y="96" width="112" height="236" viewBox="0 140 120 260" preserveAspectRatio="none" class="h-futon" set:html={PEOPLE.futon} />
+      <path class="h-fusuma" d="M196 352l640 -10 50 44 -700 12z" /><path class="h-edge" d="M196 352l640 -10 50 44 -700 12z" />
+      {HEAP.map(([who, x, y, turn, s]) => <g transform={`translate(${x} ${y}) rotate(${turn}) scale(${s}) translate(-60 -250)`} set:html={PEOPLE[who]} />)}
+    </svg>
+    <div class="cr-text">
+      <h2>{light.count}</h2>
+      {light.lines.map((l) => <p>{l}</p>)}
+    </div>
+  </div>
+
+  <div class="cr-room cr-again" data-k="0" data-room>
+    <div class="cr-back" aria-hidden="true"><div class="cr-stage">
+      <div class="cr-box">
+        {everybody([AGAIN]).map((who, i) => (
+          <svg class:list={['cr-who', `is-${who}`]} style={`--n:${i}`} viewBox="0 0 120 400" preserveAspectRatio="none" set:html={PEOPLE[who]} />
+        ))}
+      </div>
+    </div></div>
+    <section class="cr-part">
+      <h2>{phrases(last.count).map((c) => <span>{c}</span>)}</h2>
+      {last.lines.map((l) => <p>{l}</p>)}
+    </section>
+  </div>
+</div>
+
+<script>
+  import { onPage } from '../lib/page-life';
+
+  /** Whoever belongs to the words now on the screen stands in the closet. */
+  onPage('story-crowd', (signal) => {
+    const room = document.querySelector<HTMLElement>('[data-crowd] .cr-in');
+    if (!room) return;
+    const parts = [...room.querySelectorAll<HTMLElement>('[data-part]')];
+    let waiting = 0;
+    const look = () => {
+      waiting = 0;
+      const eye = innerHeight * 0.72;
+      let k = 0;
+      while (k + 1 < parts.length && parts[k + 1]!.getBoundingClientRect().top < eye) k++;
+      if (room.dataset.k === String(k)) return;
+      room.dataset.k = String(k);
+      room.dataset.heap = parts[k]!.dataset.heap ?? '';
+      // Everybody gives way.
+      room.classList.remove('is-pushed');
+      void room.offsetWidth;
+      room.classList.add('is-pushed');
+    };
+    const ask = () => (waiting ||= requestAnimationFrame(look));
+    addEventListener('scroll', ask, { passive: true, signal });
+    addEventListener('resize', ask, { signal });
+    signal.addEventListener('abort', () => cancelAnimationFrame(waiting));
+    look();
+  });
+</script>
+
+<style is:global>
+  .crowd { position: relative; margin: 28px calc(50% - 50vw) 0; overflow: clip; font-family: var(--mincho); font-size: calc(clamp(1.0625rem, 0.98rem + 0.35vw, 1.25rem) * var(--story-scale, 1)); line-height: 1.85; }
+  .cr-room { --night: #17141d; position: relative; background: var(--night); color: #f6f1e6; padding-bottom: 46svh; }
+  .cr-back { position: absolute; inset: 0; }
+  .cr-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: #0c0a10; }
+  /* The posts of the closet, and the light that comes in where the door does not quite shut. */
+  .cr-box { position: relative; box-sizing: border-box; width: min(100%, 940px); height: 100%; margin-inline: auto; background: linear-gradient(90deg, transparent calc(100% - 3px), #ffe08a 0), var(--night); }
+  .cr-who {
+    --half: calc((100% - var(--gap) * 1em - 0.9em) / 2);
+    position: absolute; --tall: min(72svh, 640px); bottom: 0; height: var(--tall); overflow: visible;
+    left: calc(var(--side, 1) * (100% - var(--half)) + var(--at, 1) * var(--half) - 0.2em);
+    width: min(var(--wide, 0.3) * var(--half) + 0.4em, var(--tall) * 0.42);
+    opacity: 0; translate: 60vw 0;
+    transition: left 0.75s cubic-bezier(0.3, 1.3, 0.5, 1), width 0.75s cubic-bezier(0.3, 1.3, 0.5, 1), translate 0.75s cubic-bezier(0.2, 0.9, 0.4, 1), opacity 0.2s;
+  }
+  .cr-who.is-futon { width: calc(var(--wide, 0.3) * var(--half) + 0.4em); }
+  .cr-in.is-pushed .cr-who { animation: cr-push 0.7s calc(var(--n) * 25ms) both; transform-origin: 50% 100%; }
+  @keyframes cr-push { 35% { transform: scale(0.9, 1.035); } 65% { transform: scale(1.04, 0.985); } }
+
+  .cr-part { position: relative; box-sizing: content-box; width: calc(var(--gap) * 1em); margin-inline: auto; padding-top: 44svh; line-break: strict; text-align: left; }
+  .cr-in .cr-part:nth-of-type(1) { padding-top: 12svh; }
+  /* One letter a line: no rule about line ends can hold any more. */
+  .cr-in .cr-part:nth-of-type(7) { line-break: anywhere; word-break: break-all; }
+  .cr-part :is(p, h2) { margin: 0; padding: 0; border: 0; background: none; color: inherit; text-indent: 0; }
+  .cr-part p { margin-top: 1em; }
+  .cr-part h2, .cr-text h2 { font-family: var(--display); font-size: 1em; font-weight: 800; line-height: 1.7; }
+  .cr-part h2 { font-size: 0.85em; color: #ffe08a; margin-bottom: 1.6em; }
+  .cr-part h2 span { display: inline-block; max-width: 100%; }
+  .cr-part .is-all { line-break: anywhere; word-break: break-all; font-family: var(--display); font-weight: 800; font-size: 2.1em; line-height: 1.2; width: 1em; color: #ffe08a; }
+
+  .cr-out { background: var(--bg); color: var(--text); }
+  .cr-heap { display: block; width: 100%; height: auto; min-height: 250px; max-height: 70svh; background: #efe3c8; }
+  .cr-text { box-sizing: border-box; max-width: 680px; margin-inline: auto; padding: 48px 24px 30svh; line-height: 2; }
+  .cr-text h2 { margin: 0 0 1.2em; padding: 0; border: 0; background: none; font-size: 2.4em; line-height: 1.3; }
+  .cr-text p { margin: 0 0 1.1em; }
+
+  /* Colours: what they wear, and what the dark leaves of it. */
+  .crowd { --ink: 100%; }
+  .cr-stage { --ink: 34%; }
+  .crowd :is(.c-skin, .c-hair, .c-grey, .c-leg, .c-a, .c-a2, .c-b, .c-b2, .c-c, .c-d, .c-d2, .c-e, .c-f, .c-f2, .c-tie, .c-paper, .c-egg, .c-futon, .c-futon2, .c-sweat) { fill: color-mix(in oklab, var(--c) var(--ink), #17141d); }
+  .c-skin { --c: #f1c8a2; } .c-hair { --c: #2b2422; } .c-grey { --c: #d9d6d2; } .c-leg { --c: #4a5470; }
+  .c-a { --c: #ffd21e; } .c-a2 { --c: #35508f; } .c-b { --c: #4f8f6a; } .c-b2 { --c: #fff; } .c-c { --c: #5d6fb8; } .c-d { --c: #8a5aa0; } .c-d2 { --c: #f4efe4; }
+  .c-e { --c: #d9694a; } .c-f { --c: #c79a5b; } .c-f2 { --c: #2f8f9f; } .c-tie { --c: #d93a4a; } .c-paper { --c: #fffaf0; } .c-egg { --c: #ffc62e; } .c-futon { --c: #e58a9a; } .c-futon2 { --c: #fff1e4; } .c-sweat { --c: #7cc7ef; }
+  .cr-stage .c-hair { --c: #6a5c64; }
+  .c-white { fill: #fff; } .c-black, .c-dark { fill: #0c0a10; }
+  .crowd :is(.s-line, .s-egg, .s-glass, .s-apron) { fill: none; stroke: #0c0a10; stroke-width: 3; stroke-linecap: round; }
+  .crowd .s-egg { stroke: #b8761a; } .crowd .s-glass { stroke-width: 4; } .crowd .s-apron { stroke: #fffaf0; stroke-width: 5; opacity: 0.5; }
+  .cr-stage .s-line, .cr-stage .s-glass { stroke: #0c0a10aa; }
+  .cr-peek { opacity: 0; transition: opacity 0.3s 0.9s; }
+  [data-heap='awake'] .cr-peek { opacity: 1; }
+  [data-heap='sigh'] .is-futon { animation: cr-sigh 2.6s 0.8s ease-in-out both !important; }
+  @keyframes cr-sigh { 40% { transform: scale(1.06, 1.06); } 70% { transform: scale(0.98, 0.95); } }
+  .cr-stage .eyes { transform-box: fill-box; transform-origin: 50% 50%; animation: cr-blink 4.7s calc(var(--n) * -1.3s) infinite; }
+  @keyframes cr-blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(0.08); } }
+  .cr-stage .is-tosan .chew { transform-box: fill-box; transform-origin: 50% 0; animation: cr-chew 0.7s infinite alternate ease-in-out; }
+  @keyframes cr-chew { to { transform: scale(0.94, 1.1); } }
+  .h-wall { fill: #efe3c8; } .h-floor { fill: #b98a55; } .h-wood { fill: #7d5a34; } .h-dark { fill: #17141d; } .h-fusuma { fill: #fbf6ea; } .h-edge { fill: none; stroke: #2b2422; stroke-width: 7; stroke-linejoin: round; }
+  @media (prefers-reduced-motion: reduce) {
+    .cr-who, .cr-peek { transition: none; }
+    .crowd :is(.cr-who, .eyes, .chew) { animation: none !important; }
+  }
+</style>

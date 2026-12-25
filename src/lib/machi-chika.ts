@@ -1,7 +1,7 @@
 /**
  * 地面の下, between 海の底 and 地球のうらがわ on 町の地図: the earth cut open, with rooms dug into it and lamps that burn day and
  * night. The hole that somebody dug right through the earth passes here on its way to the other side (`earth`, called from
- * machi-ground.ts). No road, no bus and no snow. Twelve places; `FREE` holds the rooms still waiting for a tenant: to move
+ * machi-ground.ts). No road, no bus and no snow. Twelve places, all taken since 2026-12-25. `FREE` holds rooms still waiting for a tenant: to move
  * somebody in, take the entry out of `FREE`, draw the house after `at(...)` (feet at y, inside x ± 88, at most 112 high: the
  * room is already dug) and add the place in machi.ts.
  */
@@ -10,7 +10,6 @@ import { INK, at, circ, land, lights, line, off, pane, path, put, rect, words } 
 
 type Empty = 'tane';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [1320, 456, 'tane'],
 ];
 const ROOMS = [122, 362, 600, 842, 1082, 1320].flatMap((x) => [[x, 196], [x, 456]] as const);
 
@@ -203,6 +202,13 @@ function owan(x: number, y: number) {
   put(cup(x - 27, '#cf3a2a') + cup(x + 29, INK) + oval(x + 1, y - 26, 11, 3, '#fffaf0') + path(`M${x - 6} ${y - 27}q-1-9 7-9t7 9Z`, '#c4702a'));
   put(line(`M${x + 1} ${y - 62}q-7-14 3-17t4 13v5M${x + 3} ${y - 53}v1`, INK, 3.5));
 }
+/** 満員の押し入れ: 閉まりきらないふすまから、目だけがならんで見える。左のすみに、布団 */
+function oshiire(x: number, y: number) {
+  put(rect(x - 74, y - 100, 148, 100, '#7a4a2a', 2) + rect(x - 66, y - 92, 132, 88, INK) + path(`M${x - 64} ${y - 4}q-3-40 14-44t17 44Z`, '#e58a9a') + line(`M${x - 64} ${y - 18}q15 5 30 0`, '#fff1e4', 5));
+  const pair = (cx: number, cy: number, r: number) => circ(cx - r - 1, cy, r, '#ffffff') + circ(cx + r + 1, cy, r, '#ffffff') + circ(cx - r - 1, cy, r * 0.45, INK) + circ(cx + r + 1, cy, r * 0.45, INK);
+  put(pair(x - 40, y - 72, 5) + pair(x - 20, y - 60, 4.5) + pair(x - 2, y - 74, 5) + pair(x + 6, y - 40, 4) + pair(x + 20, y - 66, 5.5) + pair(x - 16, y - 28, 4.5));
+  put(`<g transform="rotate(5 ${x + 60} ${y})">${rect(x + 32, y - 95, 48, 93, '#fbf6ea', 1) + line(`M${x + 32} ${y - 95}h48v93h-48Z`, INK, 4) + circ(x + 39, y - 46, 4, '#c9a24a') + line(`M${x + 44} ${y - 30}q12-10 30 0M${x + 44} ${y - 22}q12-8 30 0`, '#7fa08a', 3)}</g>`);
+}
 export function drawChika() {
   land(rect(-720, 0, 2880, 560, '#6d4d3f'));
   const buried: string[] = [];
@@ -222,7 +228,7 @@ export function drawChika() {
     ['art:kaigara-no-nikki', 122, 196, kaigara], ['page:log/mistakes/', 362, 196, machigai], ['page:zukan/uchuu/', 600, 196, inseki],
     ['page:lab/koukan/', 842, 196, koukan], ['page:lab/tomodachi/', 1082, 196, ito],
     ['game:mochi-wo-kaesu', 1320, 196, mochi], ['page:tools/gyouretsu/', 122, 456, retsu], ['page:lab/kensa/', 362, 456, kensa], ['game:uri-nokori', 842, 456, fukubukuro], ['page:tools/atete/', 600, 456, owan],
-    ['story:maiku-haittemasu', 1082, 456, housou],
+    ['story:maiku-haittemasu', 1082, 456, housou], ['story:oshiire-manin', 1320, 456, oshiire],
   ];
   for (const [ref, x, y, draw] of homes) {
     at(ref);

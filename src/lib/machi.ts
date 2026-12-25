@@ -290,7 +290,7 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
-    // Rooms dug into the earth: the next works go here (`FREE` in machi-chika.ts).
+    // Rooms dug into the earth (machi-chika.ts), full since 2026-12-25: make new land before the next works.
     id: 'chika', name: '地面の下', wide: true, sea: true, places: [
       { ref: 'art:kaigara-no-nikki', spot: 'アンモナイトの家', x: L, y: UP },
       { ref: 'page:log/mistakes/', spot: 'まちがいの倉庫', x: M, y: UP, label: '公開したまちがい', kind: '読む' },
@@ -303,6 +303,7 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'page:lab/kensa/', spot: '全員が手をあげる部屋', x: M, y: 456, label: '99%当たる検査', kind: '見る' },
       { ref: 'game:uri-nokori', spot: 'もぐらの売れ残りの店', x: TILE.w + L, y: 456 },
       { ref: 'story:maiku-haittemasu', spot: '地下の放送室', x: TILE.w + M, y: 456 },
+      { ref: 'story:oshiire-manin', spot: '満員の押し入れ', x: TILE.w + R, y: 456 },
     ],
   },
   {

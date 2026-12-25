@@ -15,6 +15,7 @@ import RelayStory from '../../components/RelayStory.astro';
 import ShrinkStory from '../../components/ShrinkStory.astro';
 import OnAirStory from '../../components/OnAirStory.astro';
 import PlanStory from '../../components/PlanStory.astro';
+import CrowdStory from '../../components/CrowdStory.astro';
 import CrossStory from '../../components/CrossStory.astro';
 import StairStory from '../../components/StairStory.astro';
 import { needsFirstIndent } from '../../lib/story-indent';
@@ -32,7 +33,7 @@ interface Props {
 }
 
 const { story, all } = Astro.props;
-const { title, description, genre, publishedAt, aiTools, series, episode, undecided, decided, afterword, nextAt, hourly, pictures, shrink, stairs, pillar, pad, guide, relay, cross, plans, onair } = story.data;
+const { title, description, genre, publishedAt, aiTools, series, episode, undecided, decided, afterword, nextAt, hourly, pictures, shrink, stairs, pillar, pad, guide, relay, cross, plans, onair, crowd } = story.data;
 const nextNote = nextAt ? nextEpisodeNote(nextAt, new Date(), `第${(episode ?? 1) + 1}話`) : undefined;
 const { Content } = await render(story);
 const base = import.meta.env.BASE_URL;
@@ -50,8 +51,8 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
   <div class="reader-bar">
     <p class="back"><a href={storiesPath(base)}>&larr; 小説</a></p>
     {!pictures && <div class="reader-tools" role="group" aria-label="表示の設定">
-      {!stairs && !relay && <button type="button" data-toggle="night" aria-pressed="false" aria-label="暗い背景（黒っぽい背景に明るい文字）">暗い背景</button>}
-      {!stairs && !pillar && !pad && !guide && !relay && !cross && !plans && !onair && <button type="button" data-toggle="vertical" aria-pressed="false">縦書き</button>}
+      {!stairs && !relay && !crowd && <button type="button" data-toggle="night" aria-pressed="false" aria-label="暗い背景（黒っぽい背景に明るい文字）">暗い背景</button>}
+      {!stairs && !pillar && !pad && !guide && !relay && !cross && !plans && !onair && !crowd && <button type="button" data-toggle="vertical" aria-pressed="false">縦書き</button>}
       <span class="tools-size">
         <span class="tools-label" aria-hidden="true">文字</span>
         <button type="button" data-size="-1" aria-label="文字を小さく">小</button>
@@ -87,7 +88,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
     )
   }
 
-  <article class:list={['paper', { 'is-pictures': pictures, 'is-stairs': stairs, 'is-pillar': pillar || pad || guide || relay || cross || plans || onair }]} id="paper" data-story-id={story.id} data-hourly={hourly ? '' : undefined} data-own-place={shrink || stairs || relay || cross ? '' : undefined}>
+  <article class:list={['paper', { 'is-pictures': pictures, 'is-stairs': stairs, 'is-pillar': pillar || pad || guide || relay || cross || plans || onair || crowd }]} id="paper" data-story-id={story.id} data-hourly={hourly ? '' : undefined} data-own-place={shrink || stairs || relay || cross || crowd ? '' : undefined}>
     <div class="paper-scroll" id="paper-scroll">
       <header class="story-head">
         <img class="story-cover" {...pic(coverPath(base, coverOf), 132, 236, 0)} alt="" width="400" height="600" />
@@ -139,17 +140,18 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
         <div class="story-body"><PlanStory body={story.body ?? ''} /></div>
       ) : onair ? (
         <div class="story-body"><OnAirStory body={story.body ?? ''} /></div>
-      ) : relay ? null : pillar ? (
+      ) : relay || crowd ? null : pillar ? (
         <div class="story-body"><PillarStory body={story.body ?? ''} /></div>
       ) : (
         <div class:list={['story-body', { 'indent-first': needsFirstIndent(story.body ?? '') }]}>
           <Content />
         </div>
       )}
-      {!shrink && !stairs && !relay && <p class="story-end"><span>{endMark(story.data)}</span></p>}
+      {!shrink && !stairs && !relay && !crowd && <p class="story-end"><span>{endMark(story.data)}</span></p>}
     </div>
   </article>
   {relay && <RelayStory body={story.body ?? ''} />}
+  {crowd && <CrowdStory body={story.body ?? ''} />}
   {shrink && <ShrinkStory {...shrink} />}
 
   {
@@ -367,7 +369,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
       paper.classList.toggle('is-vertical', Boolean(prefs.vertical));
       paper.classList.toggle('is-night', Boolean(prefs.night));
       nightBtn?.setAttribute('aria-pressed', String(Boolean(prefs.night)));
-      for (const el of [paper, document.querySelector<HTMLElement>('.relay')]) el?.style.setProperty('--story-scale', String(SIZES[prefs.size]));
+      for (const el of [paper, document.querySelector<HTMLElement>('.relay, .crowd')]) el?.style.setProperty('--story-scale', String(SIZES[prefs.size]));
       verticalBtn?.setAttribute('aria-pressed', String(Boolean(prefs.vertical)));
       verticalBtn && (verticalBtn.textContent = prefs.vertical ? '横書き' : '縦書き');
       // In vertical-rl the story starts at the right edge.

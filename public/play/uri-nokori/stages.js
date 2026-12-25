@@ -12,4 +12,6 @@ export const STAGES = [
   {"goods":["nagaL","sweater","neko","radio","koma","tamago","ishi","nagaR"],"size":4,"who":[{"id":"cat","want":1},{"id":"baa","want":4}]},
   {"goods":["denchi","koma","dumbbell","mochi","robot","ishi","tane","hachi","bou","kyusu","nagaR","yunomi"],"size":4,"who":[{"id":"ko","want":4},{"id":"engi","want":4},{"id":"kane","want":4}]},
   {"goods":["cake","tane","yunomi","manju","mikan","kinko","kagi","koyomi","senpuki","dumbbell","robot","mochi"],"size":4,"who":[{"id":"kane","want":3},{"id":"engi","want":4},{"id":"baa","want":4}]},
+  {"goods":["hachi","kinko","denchi","robot","bou","radio"],"size":3,"who":[{"id":"yaku","want":3},{"id":"hito","want":3}]},
+  {"goods":["denchi","robot","neko","mochi","himo","bou","koma","zabuton","tamago"],"size":3,"who":[{"id":"yaku","want":3},{"id":"engi","want":3},{"id":"ko","want":3}]},
 ];

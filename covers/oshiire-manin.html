@@ -1,0 +1,36 @@
+<!-- 押し入れ、満員: 押し入れが、いわしの缶づめ。ふたはふすまで、巻きあげると、みんなこっちを見る。1ぴきだけ、布団をきている -->
+<style>body{background:#ff7a1f}svg{position:absolute;inset:0}</style>
+<svg width="600" height="900" viewBox="0 0 600 900">
+<defs>
+<filter id="n" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .25 0 0 0 0 .08 0 0 0 0 0 0 0 0 1.3 -.72"/></filter>
+<linearGradient id="tin" x1="0" x2="1"><stop offset="0" stop-color="#8b939b"/><stop offset=".12" stop-color="#f3f6f8"/><stop offset=".3" stop-color="#b4bcc4"/><stop offset=".62" stop-color="#e9eef1"/><stop offset=".85" stop-color="#99a2ab"/><stop offset="1" stop-color="#6d757d"/></linearGradient>
+<linearGradient id="roll" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fffdf4"/><stop offset=".35" stop-color="#f4ead2"/><stop offset=".8" stop-color="#c5b58f"/><stop offset="1" stop-color="#8f805f"/></linearGradient>
+<linearGradient id="fish" x1="0" x2="1"><stop offset="0" stop-color="#23415f"/><stop offset=".3" stop-color="#5f8fb0"/><stop offset=".55" stop-color="#eaf2f4"/><stop offset=".8" stop-color="#a7bcc8"/><stop offset="1" stop-color="#4b6a80"/></linearGradient>
+<g id="f"><path d="M0 26C24 26 36 70 38 130 40 220 30 300 14 348L30 392H-30L-14 348C-30 300-40 220-38 130-36 70-24 26 0 26Z" fill="url(#fish)"/><path d="M-26 118q26 18 52 0M-30 170l12 8M-31 206l12 8M-30 242l12 8M-26 278l12 8" fill="none" stroke="#1d3550" stroke-width="4" stroke-linecap="round" opacity=".7"/></g>
+<g id="e"><circle r="13" fill="#fff"/><circle r="6.5" fill="#17141d"/></g>
+<clipPath id="in"><rect x="84" y="410" width="432" height="386" rx="58"/></clipPath>
+</defs>
+<rect width="600" height="900" fill="#ff7a1f"/>
+<path d="M0 640H600V900H0Z" fill="#e85a10"/>
+<!-- 題 -->
+<g font-family="Dela Gothic One" fill="#1b1210"><text x="36" y="132" font-size="112" textLength="560" lengthAdjust="spacingAndGlyphs">押し入れ、</text><text x="306" y="272" font-size="136" textLength="258" lengthAdjust="spacingAndGlyphs">満員</text></g>
+<!-- 缶 -->
+<rect x="56" y="396" width="508" height="446" rx="86" fill="#7a2c08" opacity=".45"/>
+<rect x="44" y="372" width="512" height="452" rx="86" fill="url(#tin)"/><rect x="66" y="392" width="468" height="416" rx="70" fill="#5b636b"/><rect x="74" y="400" width="452" height="402" rx="64" fill="#17141d"/>
+<g clip-path="url(#in)">
+<rect x="84" y="410" width="432" height="386" fill="#2a1d10"/>
+<g transform="translate(126 418)"><path d="M0 14C40 14 46 80 46 170V386H-46V170C-46 80-40 14 0 14Z" fill="#f08aa0"/><path d="M-46 150q46 22 92 0v42q-46 22-92 0zM-46 250q46 22 92 0v42q-46 22-92 0z" fill="#fff4e6"/></g>
+<g transform="translate(198 414)"><use href="#f"/><g transform="translate(-13 84)"><use href="#e"/></g><g transform="translate(14 84)"><use href="#e"/></g><path d="M-10 128h20l-5 14 8 52-13 16-13-16 8-52z" fill="#d93a4a"/></g>
+<g transform="translate(268 446)"><use href="#f"/><g transform="translate(-13 84)"><use href="#e"/></g><g transform="translate(14 84)"><use href="#e"/></g><path d="M-24 150h48l5 100h-58z" fill="#fffaf0"/><path d="M-20 152q-4-30 4-40M20 152q4-30-4-40" fill="none" stroke="#fffaf0" stroke-width="6"/></g>
+<g transform="translate(338 420)"><use href="#f"/><g transform="translate(-13 84)"><use href="#e"/></g><g transform="translate(14 84)"><use href="#e"/></g><path d="M-31 62Q-30 12 0 12T31 62Q0 48-31 62Z" fill="#d93a4a"/><path d="M-37 116q37 18 74 0v22q-37 18-74 0z" fill="#2f8f9f"/></g>
+<g transform="translate(404 474)"><use href="#f"/><g transform="translate(-13 84)"><use href="#e"/></g><g transform="translate(14 84)"><use href="#e"/></g><path d="M-24 58l-6-26 14 12 4-24 10 20 12-18 0 24 14-10-8 24z" fill="#1b1210"/></g>
+<g transform="translate(474 416) scale(1.12 1)"><use href="#f"/><g fill="none" stroke="#17141d" stroke-width="5"><circle cx="-14" cy="84" r="17"/><circle cx="15" cy="84" r="17"/></g><g transform="translate(-14 84)"><use href="#e"/></g><g transform="translate(15 84)"><use href="#e"/></g><circle cx="4" cy="150" r="22" fill="#ffc62e"/><path d="M4 156q-10-2-8-11t12-6 8 14-14 9" fill="none" stroke="#a8630c" stroke-width="5" stroke-linecap="round"/></g>
+</g>
+<!-- 巻きあげた、ふすま -->
+<path d="M66 392Q66 350 120 350H480Q534 350 534 392V424H66Z" fill="#17141d" opacity=".5"/>
+<rect x="52" y="318" width="496" height="86" rx="43" fill="url(#roll)"/>
+<path d="M88 319v84M512 319v84" stroke="#1b1210" stroke-width="12"/><path d="M150 330q30 18 60 0t60 0 60 0 60 0 60 0M150 372q30 18 60 0t60 0 60 0 60 0 60 0" fill="none" stroke="#7fa08a" stroke-width="5" opacity=".75"/>
+<circle cx="300" cy="360" r="25" fill="#1b1210"/><circle cx="300" cy="360" r="15" fill="#c9a24a"/>
+<path d="M548 352h34q12 0 12-14v-28" fill="none" stroke="#8b939b" stroke-width="13" stroke-linecap="round"/>
+<rect width="600" height="900" filter="url(#n)" opacity=".4"/>
+</svg>

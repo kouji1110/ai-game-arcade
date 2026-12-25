@@ -158,16 +158,34 @@ function one(x, geo, now, from, to, big) {
 }
 
 /* ---- 歩く ---- */
+/** 待てば入れるようになる、となりの所。何歩待てばいいか（待ってもだめなら 0） */
+let aim = null;
+function wait(to) {
+  let u = s;
+  for (let k = 1; k <= 3; k++) {
+    u = step(p, u, u.at);
+    if (!u || lostGift(p, u) >= 0) return 0;
+    if (step(p, u, to)) return k;
+  }
+  return 0;
+}
 const line = (list) => list[(steps + p.start) % list.length];
 function walk(to) {
   if (phase !== 'walk') return;
   if (move) {
+    aim = null;
     wish = to;
     return;
   }
   const then = step(p, s, to);
   window.FirstHand?.hide();
+  if (!then && wait(to)) {
+    // 川や森を押したら、開くまで待って、そのまま入る
+    aim = to;
+    return walk(s.at);
+  }
   if (!then) {
+    aim = null;
     shake = performance.now();
     sfx.no();
     const why = s.land[to] === 3 ? '岩は、のぼれない' : s.land[to] === 1 ? '森には、入れない' : s.land[to] === 2 ? '橋が、まだない' : isHouse(s, to) ? '家が建っている' : '着くころには、家が建っている';
@@ -216,6 +234,10 @@ function land() {
   if (wish !== null) {
     const to = wish;
     wish = null;
+    walk(to);
+  } else if (aim !== null) {
+    const to = aim;
+    aim = null;
     walk(to);
   }
 }
@@ -271,7 +293,7 @@ function undo(n = 1) {
   else tellNote('');
   for (let i = 0; i < n && past.length; i++) (s = past.pop()), path.pop();
   phase = 'walk';
-  after = voice = arrow = wish = null;
+  after = voice = arrow = wish = aim = null;
   sfx.undo();
   $('end').hidden = true;
   $('tools').hidden = $('note').hidden = false;
@@ -444,12 +466,14 @@ function teach() {
   const hand = window.FirstHand;
   if (!geo || phase !== 'walk' || move) return hand?.hide();
   if (mode.kind !== 'stage' || mode.i > 1 || save.won[mode.i] || !(s.t < 2 || (mode.i === 1 && s.t < 5))) return hand?.hide();
-  const to = solve(p, s, p.q.best)?.[0];
-  if (to === undefined || (mode.i === 1 && to !== s.at)) return hand?.hide();
+  const way = solve(p, s, p.q.best);
+  if (!way?.length || (mode.i === 1 && way[0] !== s.at)) return hand?.hide();
+  // 待つときは、その先の川を指す
+  const to = way.find((i) => i !== s.at);
   const b = geo.at(to);
   $('mark').style.left = `${b.x}px`;
   $('mark').style.top = `${b.y}px`;
-  hand?.show({ key: `go${s.t}`, at: () => (to === s.at ? $('wait') : $('mark')), text: to === s.at ? '橋ができるまで、待つ' : s.t ? '1歩で、10年' : '行きたい所を押す', side: 'up' });
+  hand?.show({ key: `go${s.t}`, at: () => $('mark'), text: way[0] === s.at ? '押すと、橋を待って渡る' : s.t ? '1歩で、10年' : '行きたい所を押す', side: 'up' });
 }
 
 /* ---- 指とキー ---- */
@@ -520,7 +544,7 @@ function start(m) {
   s = begin(p);
   past = [];
   path = [];
-  move = wish = arrow = voice = after = null;
+  move = wish = aim = arrow = voice = after = null;
   steps = shown = owed = 0;
   flip = false;
   phase = 'walk';
@@ -562,6 +586,7 @@ $('goHelp').onclick = () =>
 <li>白いまるを押すと、カメが1歩あるいて、10年たちます。</li>
 <li>通った所は道になり、いつでももどれます。</li>
 <li>道のとなりは、杭、骨組み、と進んで、30年で家が建ちます。川なら橋がかかります。数字は、あと何歩でできるか。骨組みができた草地には、もう入れません。</li>
+<li>橋のない川を押すと、橋ができるまで待って、そのまま渡ります。</li>
 <li>家のとなりの森は、つぎの10年で切られて、通れるようになります。</li>
 <li>桃をぜんぶひろって、友だちの所へ。おそくなっても、友だちは待っています。</li>
 </ul><button class="btn" data-close>とじる</button>`);

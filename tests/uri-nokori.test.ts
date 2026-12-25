@@ -23,6 +23,13 @@ describe('売れ残りで、福袋', () => {
     expect(broken(['cake', 'ishi'])).toEqual([]);
     expect(why(['ishi', 'cake', 'tawashi'])).toEqual(['first', 'broken', 'up']);
   });
+  it('only somebody in an unlucky year is glad of a thing that broke', () => {
+    expect(why(['ishi', 'yunomi', 'tawashi'], 'yaku')).toEqual(['first', 'smash', 'up']);
+    expect(joy(['ishi', 'yunomi', 'tawashi'], 'yaku')).toBe(3);
+    expect(joy(['ishi', 'yunomi', 'tawashi'], 'hito')).toBe(0);
+    // Whoever packs with care cannot please them.
+    for (const s of STAGES) for (const w of s.who) if (w.id === 'yaku') expect(w.want).toBeGreaterThan(s.size - 1);
+  });
   it('counts the same with the quick sum as with the one that is shown', () => {
     const r = rng(3);
     const who = Object.keys(PEOPLE);
@@ -34,13 +41,14 @@ describe('売れ残りで、福袋', () => {
     }
   });
   it('every round can be done, later ones in few ways only, and who likes a thing finds one in the shop', () => {
-    expect(STAGES).toHaveLength(12);
+    expect(STAGES).toHaveLength(14);
     STAGES.forEach((s, i) => {
       expect(s.goods).toHaveLength(s.size * s.who.length);
       const { ways, all, one } = solve(s) as { ways: number; all: number; one: string[][] | null };
       expect(one, `${i + 1}`).not.toBeNull();
       one!.forEach((b, w) => expect(joy(b, s.who[w]!.id)).toBeGreaterThanOrEqual(s.who[w]!.want));
-      if (i > 5) expect(ways / all, `${i + 1}`).toBeLessThan(0.12);
+      // The thirteenth is where somebody new is met: easy again.
+      if (i > 5 && i !== 12) expect(ways / all, `${i + 1}`).toBeLessThan(0.12);
       for (const w of s.who) {
         const like = (PEOPLE as Record<string, { like?: string }>)[w.id]!.like;
         if (like) expect(s.goods.some((g) => byId[g]!.kind === like), `${i + 1} ${w.id}`).toBe(true);
