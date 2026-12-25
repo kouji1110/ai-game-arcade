@@ -20,7 +20,10 @@ export const LOOK = {
   mensetsu: { w: 61, chin: 148, hair: '#231d2b', side: 90, top: '#20232e', kind: 'suit', lash: 1, tied: 1 },
   kekkon: { w: 61, chin: 148, hair: '#4a2c26', side: 96, top: '#7a4fa3', kind: 'dress', lash: 1, tied: 1, nose: 1 },
   musume: { w: 67, chin: 130, hair: '#3a2723', side: 112, top: '#23406e', kind: 'smock', cheek: 1, mole: 1 },
+  teiden: { w: 61, chin: 148, hair: '#3a2723', side: 140, top: '#3d6b52', kind: 'knit', lash: 1 },
+  gamen: { w: 62, chin: 148, hair: '#4a383a', side: 118, top: '#20232e', kind: 'suit', lash: 1, line: 1 },
   dosokai: { w: 63, chin: 149, hair: '#5a4a4c', side: 108, top: '#2f6f73', kind: 'knit', lash: 1, line: 1 },
+  kanreki: { w: 63, chin: 149, hair: '#8d8489', side: 100, top: '#c8202f', kind: 'knit', line: 2, glasses: 1 },
   suki: { w: 63, chin: 148, hair: '#d9d4d6', side: 92, top: '#c4577a', kind: 'knit', line: 2, glasses: 1 },
 };
 const SKIN = '#f6c9a4';
@@ -532,6 +535,94 @@ const BACK = {
       c.fillStyle = INK;
       for (let k = 0; k < 4; k++) c.fillRect(w * (0.08 + i * 0.2), h * (0.16 + k * 0.045), w * 0.04, h * 0.022);
     });
+  },
+  class(c, w, h) {
+    c.fillStyle = '#efe2c4';
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = '#a8713f';
+    c.fillRect(0, h * 0.05, w, h * 0.36);
+    c.fillStyle = '#2f5f4b';
+    c.fillRect(w * 0.02, h * 0.07, w * 0.96, h * 0.32);
+    // 黒板の字と、うしろを向いた娘
+    c.strokeStyle = 'rgba(255,255,255,.85)';
+    c.lineWidth = w * 0.009;
+    c.lineCap = 'round';
+    c.beginPath();
+    for (let i = 0; i < 5; i++) {
+      c.moveTo(w * 0.07, h * (0.12 + i * 0.05));
+      c.lineTo(w * (0.16 + 0.03 * wob(i, 2)), h * (0.12 + i * 0.05));
+    }
+    c.stroke();
+    c.fillStyle = '#23406e';
+    c.beginPath();
+    c.ellipse(w * 0.89, h * 0.78, w * 0.13, h * 0.2, 0, 0, TAU);
+    c.fill();
+    c.fillStyle = SKIN;
+    c.beginPath();
+    c.arc(w * 0.88, h * 0.52, w * 0.085, 0, TAU);
+    c.fill();
+    c.fillStyle = '#3a2723';
+    c.beginPath();
+    c.arc(w * 0.89, h * 0.5, w * 0.092, Math.PI * 0.95, Math.PI * 2.1);
+    c.fill();
+    c.fillStyle = INK;
+    c.beginPath();
+    c.arc(w * 0.845, h * 0.525, w * 0.01, 0, TAU);
+    c.arc(w * 0.9, h * 0.525, w * 0.01, 0, TAU);
+    c.fill();
+  },
+  office(c, w, h) {
+    c.fillStyle = '#33405c';
+    c.fillRect(0, 0, w, h);
+    // 本だな
+    ['#c9a35a', '#7fa8a0', '#c4577a', '#e6dcc3', '#5a7fb8'].forEach((col, i, a) => {
+      for (let k = 0; k < 3; k++) {
+        c.fillStyle = a[(i + k * 2) % 5];
+        for (const q of [0, 1]) c.fillRect(w * (q ? 0.79 : 0.01) + i * w * 0.04, h * (0.2 + k * 0.2), w * 0.033, h * (0.15 + 0.015 * wob(i, k)));
+      }
+    });
+    c.fillStyle = '#26304a';
+    for (let k = 0; k < 3; k++) c.fillRect(0, h * (0.35 + k * 0.2), w, h * 0.02);
+    // ほかの人の小さい画面
+    ['#e9b949', '#6fb0a0', '#d98a6a', '#8fa6d8'].forEach((col, i) => {
+      const x = w * (0.03 + i * 0.245);
+      c.fillStyle = col;
+      c.fillRect(x, h * 0.02, w * 0.205, h * 0.13);
+      c.fillStyle = '#26304a';
+      c.beginPath();
+      c.ellipse(x + w * 0.1, h * 0.15, w * 0.07, h * 0.035, 0, Math.PI, TAU);
+      c.fill();
+      c.fillStyle = SKIN;
+      c.beginPath();
+      c.arc(x + w * 0.1, h * 0.085, w * 0.035, 0, TAU);
+      c.fill();
+      c.fillStyle = INK;
+      c.beginPath();
+      c.arc(x + w * 0.1, h * 0.077, w * 0.036, Math.PI, TAU);
+      c.fill();
+    });
+  },
+  gold(c, w, h) {
+    c.fillStyle = '#e2b84c';
+    c.fillRect(0, 0, w, h);
+    c.strokeStyle = '#cda038';
+    c.lineWidth = w * 0.005;
+    c.beginPath();
+    for (let i = 1; i < 6; i++) {
+      c.moveTo((w * i) / 6, 0);
+      c.lineTo((w * i) / 6, h);
+      c.moveTo(0, (h * i) / 6);
+      c.lineTo(w, (h * i) / 6);
+    }
+    c.stroke();
+    c.lineWidth = w * 0.012;
+    c.strokeStyle = '#8a6420';
+    for (const q of [0.18, 0.82]) {
+      c.beginPath();
+      c.moveTo(w * q, 0);
+      c.lineTo(w * q, h);
+      c.stroke();
+    }
   },
   garden(c, w, h) {
     c.fillStyle = '#f4d78c';

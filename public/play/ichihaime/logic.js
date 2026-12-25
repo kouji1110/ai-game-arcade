@@ -63,6 +63,11 @@ export function open(stage) {
     ok: false,
   };
 }
+/** つぐ前の写し。1つもどすときに使う */
+export const keepOf = (g) => ({ cups: g.cups.map((c) => ({ ...c })), v: g.v, spilt: g.spilt, log: g.log.map((l) => ({ ...l })), stem: g.stem });
+export function undo(g, k) {
+  Object.assign(g, { cups: k.cups, v: k.v, spilt: k.spilt, log: k.log, stem: k.stem, flow: 0, held: 0, rest: 0, news: [], over: false, ok: false });
+}
 export const strengthOf = (cup) => (cup.ml > 0.01 ? cup.sum / cup.ml : 0);
 /** いま、この人の湯のみにつげるか */
 export function isOpen(g, i) {
@@ -164,9 +169,10 @@ export function blame(g) {
 export function follow(stage, way = stage.way, dt = 1 / 60) {
   const g = open(stage);
   let goal = 0;
-  for (const [i, ml] of way) {
+  for (const [n, [i, ml]] of way.entries()) {
     goal += ml;
-    for (let k = 0; k < 3000 && !g.over && g.v < g.all && g.v < goal - g.flow * TAIL * 0.5; k += 1) tick(g, dt, true, i);
+    const drain = stage.dry && n === way.length - 1; // さいごの1滴まで
+    for (let k = 0; k < 3000 && !g.over && g.v < g.all && (drain || g.v < goal - g.flow * TAIL * 0.5); k += 1) tick(g, dt, true, i);
     for (let k = 0; k < 14 && !g.over; k += 1) tick(g, dt, false, i);
   }
   for (let k = 0; k < 120 && !g.over; k += 1) tick(g, dt, false, way.at(-1)[0]);

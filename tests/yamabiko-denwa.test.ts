@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { answer, begin, canSay, free, heard, inOrder, own, replay, shout, solve, wait, won } from '../public/play/yamabiko-denwa/logic.js';
+import { answer, begin, canSay, echoes, free, heard, inOrder, own, replay, shout, solve, wait, won } from '../public/play/yamabiko-denwa/logic.js';
 import { LAST, STAGES, reply } from '../public/play/yamabiko-denwa/stages.js';
 
 describe('やまびこ電話', () => {
@@ -27,6 +27,9 @@ describe('やまびこ電話', () => {
     expect(answer({ kind: 'gara' }, 'ま')).toBe('ま');
     expect(answer({ kind: 'saki' }, 'か')).toBe('き');
     expect(answer({}, 'か')).toBe('か');
+    expect(answer({ kind: 'kogoe' }, 'つ')).toBe('っ');
+    expect(echoes({ kind: 'nobi', d: 3 }, 'も').map((e) => [e.in, e.ch])).toEqual([[3, 'も'], [4, 'ー']]);
+    expect(echoes({ kind: 'nido', d: 3 }, 'も').map((e) => [e.in, e.ch])).toEqual([[3, 'も'], [5, 'も']]);
   });
   it('hears gaps and voices that run into each other', () => {
     expect(heard([{ at: 3, ch: 'お' }, { at: 5, ch: 'い' }])).toBe('お…い');
@@ -35,7 +38,9 @@ describe('やまびこ電話', () => {
   });
   it('finds mountains for a word of one\'s own', () => {
     for (const w of ['ありがとう', 'ねむい', 'おなかすいた']) expect(own(w)?.say).toBe(w);
-    expect(canSay('きょう')).toBe(false);
+    for (const w of ['きょう', 'らーめん', 'ばーちゃん', 'いってきます']) expect(own(w)?.say).toBe(w);
+    expect(canSay('っき')).toBe(false);
+    expect(canSay('カニ')).toBe(false);
     expect(canSay('ばなな')).toBe(true);
   });
   it('ends on the same letters in another order', () => {

@@ -36,6 +36,17 @@ describe('1杯めはうすい', () => {
       expect(good).toBeLessThanOrEqual(tried.length > 20 ? 1 : 0);
     });
   });
+  it('takes the last pour back as if it had never been', () => {
+    const g = L.open(all[1]);
+    for (let k = 0; k < 40; k += 1) L.tick(g, 1 / 60, true, 0);
+    for (let k = 0; k < 14; k += 1) L.tick(g, 1 / 60, false, 0);
+    const kept = L.keepOf(g);
+    for (let k = 0; k < 90; k += 1) L.tick(g, 1 / 60, true, 1);
+    expect(g.v).toBeGreaterThan(kept.v);
+    L.undo(g, kept);
+    expect(L.keepOf(g)).toEqual(kept);
+    expect(g.flow).toBe(0);
+  });
   it('says what was wrong, and everybody who talks has a name', () => {
     const g = L.follow(all[1], [[0, 100], [1, 100]]);
     expect(g.ok).toBe(false);

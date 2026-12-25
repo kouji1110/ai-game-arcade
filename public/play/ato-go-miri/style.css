@@ -367,3 +367,12 @@ button:focus-visible {
 .btn { border-radius: var(--btn-r, 999px); font-family: var(--btn-font); font-weight: var(--btn-weight); }
 .btn.main:not(:disabled) { border: var(--btn-line, 0); background: var(--btn); color: var(--btn-ink); padding-right: 20%; }
 #title .poster-btn.main { padding-right: 22%; }
+/* 電球が切れた回: 上の題名としるしは白で */
+#app[data-dark] #bar,
+#app[data-dark] #bar .icon {
+  color: #ffffff;
+}
+#app[data-dark] #say {
+  color: #ffffff;
+  -webkit-text-stroke-color: #18142c;
+}

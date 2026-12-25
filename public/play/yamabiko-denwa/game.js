@@ -1,5 +1,5 @@
-import { AGAIN, answer, begin, canSay, far, flying, free, heard, order, over, own, replay, shout, solve, wait, won } from './logic.js';
-import { LAST, STAGES, reply } from './stages.js';
+import { begin, canSay, echoes, far, flying, free, heard, order, over, own, replay, shout, solve, wait, won } from './logic.js';
+import { LAST, STAGES, ownDone, reply } from './stages.js';
 import { INK, along, ball, other, paint, place, tagOf, text } from './scene.js';
 import { hush, sfx, sound } from './sound.js';
 
@@ -170,9 +170,7 @@ function show(slide = false) {
   if (pick >= 0 && playing) {
     st.yama.forEach((m, i) => {
       if (!free(g, i)) return;
-      const d = far(g, i);
-      const ch = answer(m, tray[pick].ch);
-      for (const z of m.kind === 'nido' ? [d, d + AGAIN] : [d]) cell[z - 1].push({ ch });
+      for (const e of echoes(m, tray[pick].ch, far(g, i))) cell[e.in - 1].push({ ch: e.ch });
     });
   }
   $('cells').replaceChildren(
@@ -273,8 +271,8 @@ function listen() {
     const [a, z] = [hearAt, shown];
     const passed = (t) => a < t && t <= z;
     if (l.s) {
-      const mid = l.twice ? l.at - l.s.d / 2 : l.s.from + l.s.d / 2;
-      if (passed(mid)) sfx.echo(l.ch, l.s.d);
+      const mid = l.at - l.s.d / 2;
+      if (passed(mid)) sfx.echo(l.ch, l.s.d, l.s.said);
     } else if (passed(l.at - 2)) l.by === 'yagi' ? sfx.goat() : sfx.bell();
     if (passed(l.at) && !script) sfx.tick();
   }
@@ -293,8 +291,8 @@ function view() {
       lets.push({ ch: l.ch, x: o.x + 24 + (P.gran.x - 20 - o.x - 24) * k, y: o.y - 14 + (P.gran.y - 38 * P.s - o.y + 14) * k - Math.sin(k * Math.PI) * 22 });
       continue;
     }
-    const s = t - l.s.from - (l.twice ? AGAIN : 0);
-    if (t < l.s.from || (l.twice && s < l.s.d / 2)) continue;
+    const s = t - l.s.from - l.late;
+    if (t < l.s.from || (l.late && s < l.s.d / 2)) continue;
     const p = along(P, l.s.m, l.s.d, s);
     lets.push({ ch: s < l.s.d / 2 ? l.s.ch : l.ch, ...p });
   }
@@ -318,7 +316,7 @@ function view() {
         open,
         want: sel,
         way: sel || g.busy[i] > t,
-        say: sel ? answer(m, tray[pick].ch) : '',
+        say: sel ? echoes(m, tray[pick].ch).map((e) => e.ch).filter((ch, k, a) => !k || ch !== a[0]).join('') : '',
         look: mode === 'end' ? 1 : -1,
         fell: fellAt[i] === undefined ? 0 : Math.max(0, Math.min(1, (now - fellAt[i]) / 0.7)),
       };
@@ -345,7 +343,7 @@ function finish() {
     keep();
   }
   ok ? sfx.win() : sfx.miss();
-  const said = ok ? (st.done ?? `「${st.say}」だね。ちゃんと聞こえたよ。`) : reply(st, h, tried);
+  const said = ok ? (st.done ?? ownDone(st.say)) : reply(st, h, tried);
   after(said, ok ? `さけんだ順「${order(g)}」` : h.includes('※') ? '同じ時に届くと、ぶつかる' : h.includes('…') ? 'すきまなく届くと、言葉になる' : no === 0 ? '遠い山の声は、おくれて届く' : `さけんだ順「${order(g)}」`);
   const last = no === STAGES.length - 1;
   if (ok) {
@@ -533,10 +531,10 @@ function list() {
   $('card').querySelector('.word:not(:disabled)')?.focus({ preventScroll: true });
 }
 function jibun() {
-  sheet('<h2 id="cardTitle">自分の言葉でさけぶ</h2><p>ひらがな2文字から7文字まで。小さい字と「ー」は、山が苦手です。</p><input id="mineWord" maxlength="7" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="さけぶ言葉" placeholder="だいすき" /><p id="mineNote" role="status"></p><div class="row"><button class="btn main" id="mineGo">この言葉でさけぶ</button><button class="btn" data-shut>とじる</button></div>');
+  sheet('<h2 id="cardTitle">自分の言葉でさけぶ</h2><p>ひらがな2文字から7文字まで。「っ」「ゃ」「ゅ」「ょ」「ー」も使えます。</p><input id="mineWord" maxlength="7" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="さけぶ言葉" placeholder="だいすき" /><p id="mineNote" role="status"></p><div class="row"><button class="btn main" id="mineGo">この言葉でさけぶ</button><button class="btn" data-shut>とじる</button></div>');
   const go = () => {
     const w = $('mineWord').value.trim().replace(/[ァ-ヴ]/g, (z) => String.fromCharCode(z.charCodeAt(0) - 0x60)) || 'だいすき';
-    if (!canSay(w)) return void ($('mineNote').textContent = '小さい字や「ー」のない、ひらがな2〜7文字で。');
+    if (!canSay(w)) return void ($('mineNote').textContent = 'ひらがな2〜7文字で。小さい字と「ー」は、先頭には使えません。');
     const st = own(w);
     if (!st) return void ($('mineNote').textContent = 'この言葉は、どの山でもうまく返せません。別の言葉で。');
     open(-1, { ...st, sky: 'hinode', when: '自分の言葉', lead: '4つの山で、すきまなく届ける。' });

@@ -23,6 +23,7 @@ function ready() {
 }
 const MOUTH = { a: [800, 1250], i: [320, 2500], u: [360, 1300], e: [500, 2050], o: [500, 880], n: [260, 1100] };
 const ROWS = { a: 'あかさたなはまやらわがざだばぱ', i: 'いきしちにひみりぎじぢびぴ', u: 'うくすつぬふむゆるぐずづぶぷ', e: 'えけせてねへめれげぜでべぺ', o: 'おこそとのほもよろをごぞどぼぽ' };
+const BIG = { っ: 'つ', ゃ: 'や', ゅ: 'ゆ', ょ: 'よ' };
 const vowel = (ch) => Object.keys(ROWS).find((k) => ROWS[k].includes(ch)) ?? 'n';
 /** 1字を声にする。pitch は高さ、vol は大きさ（山から返る声は小さく、少しこもる） */
 function voice(ch, pitch, vol, dull = 6000) {
@@ -86,7 +87,7 @@ export const sfx = {
   wake: () => ready(),
   pick: () => tone(520, 620, 0.07, 0.1, 'triangle'),
   shout: (ch) => voice(ch, 330, 0.5),
-  echo: (ch, d) => voice(ch, 330 - d * 14, Math.max(0.12, 0.42 - d * 0.04), 3200 - d * 260),
+  echo: (ch, d, of) => voice(ch === 'ー' ? of : (BIG[ch] ?? ch), 330 - d * 14, Math.max(0.12, 0.42 - d * 0.04), 3200 - d * 260),
   gran: (ch) => voice(ch, 235, 0.3, 2400),
   goat: () => [0, 0.09, 0.18, 0.27].forEach((d) => tone(430, 390, 0.1, 0.12, 'sawtooth', d)),
   bell: () => (tone(130, 128, 2.4, 0.4, 'sine'), tone(262, 258, 1.5, 0.14, 'triangle')),

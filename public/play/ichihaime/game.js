@@ -1,5 +1,5 @@
 import { STAGES } from './stages.js';
-import { FAST, blame, isOpen, model, open, pours, stateOf, tick } from './logic.js';
+import { FAST, blame, isOpen, keepOf, model, open, pours, stateOf, tick, undo } from './logic.js';
 import { WHO } from './people.js';
 import { INK, WALL, cupOf, place, pressAt, scene } from './draw.js';
 import { hush, sfx, sound } from './sound.js';
@@ -61,6 +61,7 @@ let hint = false;
 let ended = false;
 let last = [];
 let unlock = 0;
+let backs = []; // つぐ前の写し
 
 function begin(i, again = false) {
   if (!again || i !== no) {
@@ -72,6 +73,8 @@ function begin(i, again = false) {
   hold = false;
   finger = null;
   ended = false;
+  backs = [];
+  $('undo').disabled = true;
   acc = 0;
   to = Math.floor((g.stage.who.length - 1) / 2);
   come = g.stage.who.map((w) => (w.from ? 0 : 1));
@@ -130,6 +133,9 @@ function press(i) {
     hold = false;
     return;
   }
+  // ほとんど出なかった分は、1回に数えない
+  if (g.v < g.all - 0.5 && (!backs.length || g.v - backs.at(-1).v > 1)) backs.push(keepOf(g));
+  $('undo').disabled = false;
   hold = true;
 }
 cv.addEventListener('pointerdown', (e) => {
@@ -167,6 +173,7 @@ addEventListener('keydown', (e) => {
   if (e.target instanceof HTMLButtonElement) return;
   const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
   if (step || e.key === ' ' || e.key.startsWith('Arrow')) e.preventDefault();
+  if (e.key === 'z' || e.key === 'Z') return back();
   if (e.key === 'r' || e.key === 'R') return begin(no, true);
   if (step) {
     hold = false;
@@ -227,8 +234,8 @@ function why() {
   const tips = {
     less: g.stage.who[b.i].until ? `${name}が行く前に、線までつぐ。` : '赤い線が、ほしい量。',
     more: '赤い線が、ほしい量。軽く押すと、少しだけ出る。',
-    thin: '出はじめはうすく、あとになるほどこい。もっとあとの分を足す。',
-    dark: '出はじめはうすく、あとになるほどこい。もっと早いうちの分を入れる。',
+    thin: g.stage.turned ? '下の帯の、色のこい所をもっと足す。' : '出はじめはうすく、あとになるほどこい。もっとあとの分を足す。',
+    dark: g.stage.turned ? '下の帯の、色のうすい所をもっと足す。' : '出はじめはうすく、あとになるほどこい。もっと早いうちの分を入れる。',
   };
   return [`${name}のお茶${LESS[b.why]}`, tips[b.why]];
 }
@@ -249,7 +256,7 @@ function finish() {
     save.knows = true;
     save.won[no] = save.won[no] ? Math.min(save.won[no], n) : n;
     keep();
-    $('endTitle').textContent = no === STAGES.length - 1 && mine ? 'ごちそうさま' : 'ちょうどいい';
+    $('endTitle').textContent = mine || no === STAGES.length - 1 ? 'ごちそうさま' : 'ちょうどいい';
     const talk = own >= 0 && !mine ? g.stage.bare : g.stage.after;
     talk.forEach(([id, s], k) => {
       const p = document.createElement('p');
@@ -276,7 +283,7 @@ function finish() {
     lines.append(p);
     $('endNote').textContent = '';
     $('on').textContent = 'いれなおす';
-    $('again').textContent = lost >= 2 ? '順番を見る' : '席をえらぶ';
+    $('again').textContent = lost >= 2 ? '順番を見る' : '1つもどす';
     sfx.no();
   }
   $('on').disabled = $('again').disabled = true;
@@ -315,9 +322,31 @@ $('on').onclick = () => {
 };
 $('again').onclick = () => {
   if ($('again').textContent === '席をえらぶ') return seats();
+  if ($('again').textContent === '1つもどす') return back();
   if (!g.ok) hint = true;
   begin(no, true);
 };
+/** さいごの1回を、つがなかったことに */
+function back() {
+  const k = backs.pop();
+  if (!g || !k) return;
+  hold = false;
+  undo(g, k);
+  if (ended) {
+    ended = false;
+    lost = Math.max(0, lost - 1);
+    $('end').hidden = true;
+    $('foot').hidden = false;
+    layout();
+    x = G.xs[to];
+  }
+  last = g.stage.who.map((w, i) => stateOf(g, i));
+  $('undo').disabled = !backs.length;
+  tell(g.stage.say);
+  teach();
+  cv.focus({ preventScroll: true });
+}
+$('undo').onclick = back;
 $('redo').onclick = () => {
   if (g && !g.over && g.v > 20) lost += 1;
   begin(no, true);
@@ -407,7 +436,7 @@ function seats() {
 }
 $('goList').onclick = seats;
 $('goHelp').onclick = () =>
-  card('<h2 id="cardTitle">遊び方</h2><ul><li>湯のみを押しているあいだ、お茶が出ます。はなすと止まります。</li><li>出はじめはうすく、さいごはこい。湯のみの中では、まざって平均の濃さになります。</li><li>赤い線がほしい量、下の赤いわくがほしい濃さ。白い丸が、いまの濃さです。</li><li>同じ人に、何回に分けてついでもかまいません。</li><li class="keys">キーボード：左右の矢印で席、スペースでつぐ、R でやりなおし。</li></ul><button class="btn" data-close>とじる</button>');
+  card('<h2 id="cardTitle">遊び方</h2><ul><li>湯のみを押しているあいだ、お茶が出ます。はなすと止まります。</li><li>出はじめはうすく、さいごはこい。湯のみの中では、まざって平均の濃さになります。</li><li>赤い線がほしい量、下の赤いわくがほしい濃さ。白い丸が、いまの濃さです。</li><li>同じ人に、何回に分けてついでもかまいません。</li><li class="keys">キーボード：左右の矢印で席、スペースでつぐ、Z で1つもどす、R でやりなおし。</li></ul><button class="btn" data-close>とじる</button>');
 $('go').onclick = () => {
   sfx.wake();
   begin(nextUp());

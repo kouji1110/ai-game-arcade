@@ -10,6 +10,7 @@ export const WHO = {
   futa1: { name: 'ふたご', col: '#2596c9', skin: '#fbd3b0' },
   futa2: { name: 'ふたご', col: '#2596c9', skin: '#fbd3b0' },
   bucho: { name: '部長', col: '#4c7d33', skin: '#9cc067' },
+  kimi: { name: 'わたし', col: '#c9922b', skin: '#f9cda6' },
   watashi: { name: '', col: '#b9a58d', skin: '#fff' },
 };
 const INK = '#17291f';
@@ -78,7 +79,7 @@ export function person(c, id, x, y, U, base, { mood = 'wait', look = 0, robe = f
   // 首と頭
   path('M-.26 .6H.26V1.06Q0 1.24-.26 1.06Z', p.skin);
   c.translate(look * r * 0.06, nod * r);
-  const HAIR = { chichi: '#20222b', haha: '#5a3220', ani: '#20222b', imo: '#3a2417', jii: '#ffffff', baa: '#f4f1ee', oji: '#3d3a38', futa1: '#5a3220', futa2: '#5a3220' }[id];
+  const HAIR = { chichi: '#20222b', haha: '#5a3220', ani: '#20222b', imo: '#3a2417', jii: '#ffffff', baa: '#f4f1ee', oji: '#3d3a38', futa1: '#5a3220', futa2: '#5a3220', kimi: '#2b2030' }[id];
   if (id === 'haha') path('M-.98 .55C-1.2-.4-.8-1.12 0-1.12S1.2-.4 .98 .55Q.8 .8 .6 .6H-.6Q-.8 .8-.98 .55Z', HAIR);
   if (id === 'imo') {
     path('M-.85-.2C-1.5-.5-1.65 .3-1.3 .75Q-1.05 .3-.8 .1ZM.85-.2C1.5-.5 1.65 .3 1.3 .75Q1.05 .3 .8 .1Z', HAIR);
@@ -91,6 +92,10 @@ export function person(c, id, x, y, U, base, { mood = 'wait', look = 0, robe = f
   path(id === 'chichi' || id === 'jii' ? 'M-.84-.35C-.84-1.1 .84-1.1 .84-.35L.8 .38C.72 .86 .3 .98 0 .98S-.72 .86-.8 .38Z' : id === 'oji' ? 'M-.94-.1C-.94-1.12 .94-1.12 .94-.1C.98 .7 .6 .96 0 .96S-.98 .7-.94-.1Z' : 'M-.86-.2C-.86-1.08 .86-1.08 .86-.2C.88 .6 .5 .96 0 .96S-.88 .6-.86-.2Z', p.skin);
   if (id === 'chichi') path('M-.9-.1C-1-1.2 1-1.2 .9-.1C.82-.42 .7-.55 .5-.58C.1-.5-.3-.55-.62-.62C-.78-.5-.84-.3-.9-.1Z', HAIR);
   if (id === 'haha') path('M-.9 0C-1-1.14 1-1.14 .9 0C.8-.34 .5-.6 .1-.72C-.2-.5-.7-.36-.9 0Z', HAIR);
+  if (id === 'kimi') {
+    path('M-.92 .1C-1.06-1.2 1.06-1.2 .92 .1C.86-.3 .5-.42 .2-.74C0-.4-.6-.4-.92 .1Z', HAIR);
+    el(0.62, -1.02, 0.34, 0.3, HAIR);
+  }
   if (id === 'ani') path('M-.92 0L-1.02-.6L-.78-.62L-.7-1.1L-.36-.92L-.06-1.3L.2-.96L.6-1.14L.68-.72L1-.62L.9 0C.84-.3 .72-.42 .56-.5L.3-.34L.1-.56L-.2-.34L-.42-.56C-.7-.4-.86-.24-.92 0Z', HAIR);
   if (id === 'imo') path('M-.9 0C-1-1.14 1-1.14 .9 0C.86-.3 .74-.42 .6-.46H-.6C-.74-.42-.86-.3-.9 0Z', HAIR);
   if (id === 'futa1' || id === 'futa2') path('M-.96 .16C-1.16-1.24 1.16-1.24 .96 .16C.92-.12 .86-.22 .76-.3H-.76C-.86-.22-.92-.12-.96 .16Z', HAIR);

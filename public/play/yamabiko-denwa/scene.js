@@ -85,6 +85,8 @@ function mountain(c, P, i, m, sky, st) {
   const tops = {
     gara: [[x - 40, y + 26], [x - 36, y + 4], [x - 22, y + 14], [x - 12, y - 8], [x + 2, y + 6], [x + 14, y - 6], [x + 24, y + 12], [x + 37, y + 2], [x + 42, y + 28]],
     nido: [[x - 40, y + 26], [x - 24, y - 6], [x - 3, y + 13], [x + 22, y - 6], [x + 40, y + 26]],
+    kogoe: [[x - 36, y + 26], [x - 14, y + 2], [x - 5, y - 15], [x + 5, y - 15], [x + 14, y + 2], [x + 36, y + 26]],
+    nobi: [[x - 52, y + 26], [x - 46, y + 5], [x - 26, y - 4], [x + 26, y - 4], [x + 46, y + 5], [x + 52, y + 26]],
     saki: [[x - 38, y + 26], [x - 20, y - 3], [x + 36, y - 11], [x + 38, y + 26]],
   };
   const tip = (tops[m.kind] ?? [[x - 36, y + 26], [x - 9, y - 5], [x + 9, y - 5], [x + 36, y + 26]]).map(([a, b]) => [x + (a - x) * s, y + (b - y) * s]);
@@ -129,6 +131,11 @@ function mountain(c, P, i, m, sky, st) {
       c.stroke();
     }
   }
+  if (m.kind === 'nobi' && !st.busy) {
+    // ねむそうな、まぶた
+    c.fillStyle = col;
+    for (const q of [-1, 1]) c.fillRect(x + q * 15 * s - 7 * s, y + 36 * s, 14 * s, 6.4 * s);
+  }
   if (m.kind === 'saki') dot(c, x + 32 * s, y + 38 * s, 4 * s, '#8fd3ff');
   // 夜の近い山でも口が見えるように、うすいふち
   c.strokeStyle = '#ffffff80';
@@ -137,6 +144,8 @@ function mountain(c, P, i, m, sky, st) {
   c.beginPath();
   if (st.open) c.ellipse(x, y + 60 * s, 11 * s, 9 * s, 0, 0, 7);
   else if (st.busy) c.ellipse(x, y + 58 * s, 4 * s, 3 * s, 0, 0, 7);
+  else if (m.kind === 'kogoe') c.ellipse(x, y + 58 * s, 3.2 * s, 3.2 * s, 0, 0, 7);
+  else if (m.kind === 'nobi') c.ellipse(x, y + 59 * s, 15 * s, 3 * s, 0, 0, 7);
   else if (m.kind === 'nido') c.ellipse(x, y + 58 * s, 12 * s, 4 * s, 0, 0, 7);
   else c.ellipse(x, y + 58 * s, 7 * s, 3.4 * s, 0, 0, 7);
   c.stroke();
@@ -144,7 +153,7 @@ function mountain(c, P, i, m, sky, st) {
   if (st.busy && !st.open) for (const q of [-1, 1]) dot(c, x + q * 20 * s, y + 57 * s, 7 * s, '#ff9d92');
 }
 
-const TAG = { gara: '点々を付ける', nido: '2回言う', yuki: '雪が落ちる', saki: '1つ先を言う' };
+const TAG = { gara: '点々を付ける', nido: '2回言う', yuki: '雪が落ちる', saki: '1つ先を言う', kogoe: '小さく言う', nobi: '「ー」を足す' };
 export const tagOf = (m) => (m.kind === 'yuki' ? `雪が落ちると${m.d2}` : (TAG[m.kind] ?? ''));
 
 function people(c, P, st, sky) {
@@ -322,18 +331,19 @@ export function paint(c, v) {
       const z = Math.max(13, 13.5 * s);
       c.font = `700 ${z}px 'Hiragino Sans','Noto Sans JP',sans-serif`;
       const w = c.measureText(tag).width + 14;
-      const side = -sideOf(P, i);
-      const tx = Math.max(w / 2 + 4, Math.min(P.w - w / 2 - 4, x + side * (44 * s + w / 2)));
+      // どの山のことか分かり、となりの山の数字もかくさないように、口の下へ
+      const tx = Math.max(w / 2 + 4, Math.min(P.w - w / 2 - 4, x));
+      const ty = py + 68 * s;
       c.fillStyle = INK;
       c.beginPath();
-      c.roundRect(tx - w / 2, py + 44 * s, w, z + 9, 6);
+      c.roundRect(tx - w / 2, ty, w, z + 9, 6);
       c.fill();
       c.fillStyle = '#ffffff';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.fillText(tag, tx, py + 44 * s + (z + 9) / 2 + 0.5);
+      c.fillText(tag, tx, ty + (z + 9) / 2 + 0.5);
     }
-    if (y.say) ball(c, y.say, x + sideOf(P, i) * 56 * s, py + 44 * s, 17 * s, { fill: '#ffe14a' });
+    [...y.say].forEach((ch, k) => ball(c, ch, x + sideOf(P, i) * (56 + k * 18) * s, py + (44 + k * 36) * s, 17 * s, { fill: '#ffe14a' }));
   });
   bubble(c, v.heard, P.gran.x - 4, P.gran.y - 62 * P.s, P.small ? 19 : 24, P);
   for (const l of v.lets) ball(c, l.ch, l.x, l.y, 17 * P.s);

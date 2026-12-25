@@ -76,6 +76,7 @@ export function cut(g, a, b) {
 export const SNEEZE = { every: 3.7, sign: 1.9, go: 2.85, end: 3.35 };
 export function sway(stage, t) {
   if (stage.twist === 'kid') return { x: 13 * Math.sin(t * 1.15) + 5 * Math.sin(t * 2.7), y: 4 * Math.sin(t * 1.9), sign: false, go: false };
+  if (stage.twist === 'lag') return { x: 5 * Math.sin(t * 0.7), y: 8 * Math.sin(t * 1.25), sign: false, go: false };
   if (stage.twist !== 'sneeze') return { x: 0, y: 0, sign: false, go: false };
   const u = t % SNEEZE.every;
   const go = u >= SNEEZE.go && u < SNEEZE.end;
@@ -83,6 +84,8 @@ export function sway(stage, t) {
   const sign = u >= SNEEZE.sign && u < SNEEZE.go;
   return { x: 0, y: k * 24 - (sign ? ((u - SNEEZE.sign) / (SNEEZE.go - SNEEZE.sign)) * 5 : 0), sign, go };
 }
+/** 画面を鏡にした回で、映るのがおくれる秒 */
+export const LAG = 0.5;
 /** 線（かわいたときに、毛先があってほしい高さ）。線のない席では undefined */
 export const lineAt = (stage, x) => stage.line?.(x);
 

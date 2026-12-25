@@ -325,7 +325,7 @@ function strip(c, G, g, hint) {
     if (p.until) marks.push([p.until, `${WHO[p.id].name}が行く`]);
   });
   if (g.stage.stem) marks.push([g.stage.stem.at, '茶柱']);
-  if (g.stage.pot.length > 1) marks.push([g.stage.pot[0].ml, 'お湯を足す']);
+  if (g.stage.pot.length > 1) marks.push([g.stage.pot[0].ml, g.stage.mark ?? 'お湯を足す']);
   marks.sort((a, b) => a[0] - b[0]);
   let right = -99;
   marks.forEach(([v, s]) => {

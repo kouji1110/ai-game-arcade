@@ -1,5 +1,5 @@
 import { SAID, STAGES, TITLE } from './stages.js';
-import { cut, judge, lineAt, open, rootY, shown, sway, tipOf, wob } from './logic.js';
+import { LAG, cut, judge, lineAt, open, rootY, shown, sway, tipOf, wob } from './logic.js';
 import { INK, RED, TILE, face, fringe, lipstick, photo, scissors, scrap } from './draw.js';
 import { hush, sfx, sound } from './sound.js';
 
@@ -74,6 +74,10 @@ let told = '';
 let keys = new Set();
 let ended = false;
 let start = 0;
+let lamp0 = { x: 0, y: 40 }; // スマホの明かりが照らす所（顔の上の mm）
+let past = []; // 画面を鏡にした回の、少し前の場面
+let fog = 0; // めがねをはずしている度合い
+const tiny = document.createElement('canvas');
 
 const touch = () => !matchMedia('(hover: hover)').matches;
 function begin(i) {
@@ -85,11 +89,15 @@ function begin(i) {
   seen = null;
   hold = armed = ended = false;
   finger = last = null;
+  past = [];
+  fog = 0;
+  lamp0 = { x: 0, y: 40 };
   bits = [];
   stuck = [];
   keys = new Set();
   start = stage.s ? 1.1 : 0;
   app.dataset.screen = 'play';
+  app.toggleAttribute('data-dark', stage.twist === 'dark');
   $('sheet').hidden = $('end').hidden = true;
   $('where').textContent = `${stage.kid ? '娘 ' : ''}${stage.age}歳　${stage.when}の前`;
   if (stage.id === 'suki') $('where').textContent = `${stage.age}歳　${stage.when}`;
@@ -367,7 +375,7 @@ function report(st, r, grade) {
       const q = p.getContext('2d');
       q.fillStyle = TILE;
       q.fillRect(0, 0, 1280, 800);
-      if (all() && no === STAGES.length - 1) STAGES.forEach((s, i) => print(q, s, kept(s), 34 + (i % 5) * 246, 40 + Math.floor(i / 5) * 372, 228, save[s.id].grade));
+      if (all() && no === STAGES.length - 1) STAGES.forEach((s, i) => print(q, s, kept(s), 24 + (i % 7) * 176 + (i > 6 ? 88 : 0), 130 + Math.floor(i / 7) * 280, 164, save[s.id].grade));
       else {
         q.translate(60, 34);
         q.rotate(-0.025);
@@ -454,12 +462,12 @@ function frame(ms) {
   if (app.dataset.screen !== 'play' || !g || document.hidden || ended || !$('sheet').hidden) return;
   const was = sway(g.stage, t);
   t += dt;
-  const o = sway(g.stage, t);
-  if (o.sign && !was.sign) {
+  const moved = sway(g.stage, t);
+  if (moved.sign && !was.sign) {
     sfx.sniff();
     tell('は……　は……');
   }
-  if (o.go && !was.go) {
+  if (moved.go && !was.go) {
     sfx.sneeze();
     tell(hold ? 'くしゅん！　あっ。' : 'くしゅん！');
   }
@@ -488,8 +496,10 @@ function frame(ms) {
   snipping();
   if (no === 1 && !(t % 0.5 > dt)) teach();
 
+  const real = remember();
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   const done = wall();
+  const o = real?.o ?? moved;
   c.save();
   c.translate(V.x + o.x * V.s, V.y + o.y * V.s);
   c.scale(V.s, V.s);
@@ -506,6 +516,7 @@ function frame(ms) {
     look: p,
     shut: o.go || near ? 1 : 0,
     squeeze: o.go,
+    bare: g.stage.twist === 'blur' && hold,
     wide: !!sad,
     brow: sad ? 1 : hold ? 0.5 : 0,
     mouth: o.sign ? 'ha' : o.go ? 'wave' : sad ? 'ah' : r && r.off < 3.2 ? 'happy' : hold ? 'flat' : 'calm',
@@ -542,8 +553,58 @@ function frame(ms) {
   }
   c.restore();
   done();
+  if (g.stage.twist === 'dark') dark(p, dt);
   if (busy > 0) dryer();
   else hands();
+  if (g.stage.twist === 'blur') blurred(dt); // 刃も点線も、いっしょにぼやける
+  if (real) real.back();
+}
+/** 画面を鏡にした回: 半秒前の髪と刃を、いまの場面のかわりに見せる。切れるのは、いまの所 */
+function remember() {
+  if (g.stage.twist !== 'lag') return null;
+  past.push({ t, blade: { ...blade }, hold, armed, wet: g.wet, len: g.locks.map((l) => l.len), cut: g.locks.map((l) => l.cut), o: sway(g.stage, t) });
+  while (past.length > 1 && past[1].t <= t - LAG) past.shift();
+  const old = past[0];
+  const live = past.at(-1);
+  const set = (q) => {
+    blade = { ...q.blade };
+    hold = q.hold;
+    armed = q.armed;
+    g.wet = q.wet;
+    g.locks.forEach((l, i) => ((l.len = q.len[i]), (l.cut = q.cut[i])));
+  };
+  set(old);
+  return { o: old.o, back: () => set(live) };
+}
+/** 電球が切れた回: 明かりは、はさみのまわりだけ。指をはなしているあいだは、自分で左右を照らす */
+function dark(p, dt) {
+  const seek = hold || !touch() ? p : { x: 42 * Math.sin(t * 1.1), y: 46 };
+  const k = calm ? 1 : Math.min(1, dt * 9);
+  lamp0 = { x: lamp0.x + (seek.x - lamp0.x) * k, y: lamp0.y + (seek.y - lamp0.y) * k };
+  const [x, y] = [V.x + lamp0.x * V.s, V.y + lamp0.y * V.s];
+  const r = 52 * V.s;
+  const q = c.createRadialGradient(x, y, r * 0.45, x, y, r);
+  q.addColorStop(0, 'rgba(24,20,44,0)');
+  q.addColorStop(1, 'rgba(24,20,44,.95)');
+  c.fillStyle = q;
+  c.fillRect(0, 0, innerWidth, innerHeight);
+}
+/** めがねをはずしている（切っている）あいだは、ぼやける。小さい写しを引きのばす（Safari には filter がない） */
+function blurred(dt) {
+  fog = clamp(fog + (hold ? dt : -dt) * (calm ? 99 : 5), 0, 1);
+  if (!fog) return;
+  const k = 6.5 * V.s * dpr;
+  tiny.width = Math.max(8, Math.round(cv.width / k));
+  tiny.height = Math.max(8, Math.round(cv.height / k));
+  const q = tiny.getContext('2d');
+  q.imageSmoothingQuality = 'high';
+  q.drawImage(cv, 0, 0, tiny.width, tiny.height);
+  c.save();
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalAlpha = fog;
+  c.imageSmoothingQuality = 'high';
+  c.drawImage(tiny, 0, 0, cv.width, cv.height);
+  c.restore();
 }
 function dryer() {
   const s = V.s;
@@ -608,6 +669,8 @@ function card(html, wide = false) {
 function album() {
   const n = STAGES.length;
   card(`<h2 id="cardTitle">${all() ? 'わたしの前髪' : 'アルバム'}</h2><div class="album">${STAGES.map((s, i) => `<button class="pic" data-i="${i}"${free(i) ? '' : ' disabled'} aria-label="${s.kid ? '娘 ' : ''}${s.age}歳 ${s.when}。${save[s.id] ? 'もう一度切る' : 'まだ'}"><canvas></canvas><span>${s.kid ? '娘 ' : ''}${s.age}歳</span></button>`).join('')}</div><button class="btn" data-close>とじる</button>`, true);
+  // できあがりの画面から来たときは、とじたら、はじめの画面へ
+  if (ended) $('card').querySelector('[data-close]').onclick = title;
   const box = $('card').querySelector('.album');
   // 全部が1画面に入る列の数
   const W = Math.min(1000, innerWidth - 28);
