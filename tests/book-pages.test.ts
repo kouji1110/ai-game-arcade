@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { leafFor, pageAt, positionOf, settle, upright } from '../src/lib/book-pages';
+import { endAlone, leafFor, pageAt, positionOf, settle, upright } from '../src/lib/book-pages';
 
 describe('本をひらく', () => {
   it('spends no empty line at the top of a page', () => {
@@ -7,6 +7,11 @@ describe('本をひらく', () => {
     expect(before).toEqual([0, 0, 2]);
     expect(start).toEqual([0, 10, 15]);
     expect(pages).toBe(2);
+  });
+
+  it('knows when 了 would have a page to itself', () => {
+    expect(endAlone(settle([{ lines: 10 }, { lines: 1 }], 10), 10)).toBe(true);
+    expect(endAlone(settle([{ lines: 8 }, { lines: 1 }], 10), 10)).toBe(false);
   });
 
   it('keeps a heading with the two lines after it', () => {
@@ -37,6 +42,7 @@ describe('本をひらく', () => {
 
   it('stands short numbers side by side and writes long ones down', () => {
     expect(upright('12月3日')).toEqual([{ text: '12', side: true }, { text: '月' }, { text: '3', side: true }, { text: '日' }]);
+    expect(upright('1個380円').map((p) => !!p.side)).toEqual([true, false, true, false]);
     expect(upright('全2170字')).toEqual([{ text: '全２１７０字' }]);
     expect(upright('★1')).toEqual([{ text: '★', side: true }, { text: '1', side: true }]);
     expect(upright('1,140人・Wi-Fi 5GHz').map((p) => p.text).join('')).toBe('1,140人・Wi-Fi 5GHz');

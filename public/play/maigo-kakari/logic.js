@@ -463,7 +463,8 @@ export const hhmm = (min) => `${Math.floor(min / 60) % 24}:${String(Math.floor(m
 /** 0時の鐘まで、たいこまで、など。負けた回に言う、本当のこと。 */
 export function why(g) {
   const out = g.lost.flat().length + g.line.length;
-  if (g.line.length) return `あと少しで、${g.line.length}人が着くところだった。`;
+  // 「あと少し」は、本当にテントのそばまで来ていたときだけ
+  if (g.line.length) return Math.hypot(g.you.x - TENT.x, g.you.y - TENT.y) < TENT.r + 5 ? `あと少しで、${g.line.length}人が着くところだった。` : `手をつないだ${g.line.length}人は、まだ参道にいる。`;
   if (g.broke >= 3) return `手が${g.broke}回、はなれた。赤い手は止まって待つと、もどる。`;
   return out ? `参道にまだ${out}人。` : '';
 }

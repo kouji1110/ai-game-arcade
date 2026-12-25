@@ -73,11 +73,14 @@ describe('わたしは自動ドア: 勤務先', () => {
     const career = Object.fromEntries(['mart', 'vet', 'obake', 'suizoku'].map((id, i) => [id, { best: 100 + i, word: 'あ' }]));
     const g = boot({ career, place: 'suizoku' });
     expect(g.run('place.id + isOpen(PLACES[4]) + bestHere() + careerLabel()')).toBe('suizokutrue103勤務先4か所・合計406点');
-    // もう一度、水族館で働くと、辞令がくる。2度は、こない
+    // とちゅうで止められた日には、辞令はこない（2026-12-26 のレビュー）
     g.run(`(${WORK})('suizoku', 'shut', 0, 0)`);
+    expect(g.waiting).toHaveLength(0);
+    // もう一度、水族館で終わりまで働くと、くる。2度は、こない
+    g.run("state = 'playing'; place = PLACES[3]; endGame('morning')");
     expect(g.waiting).toHaveLength(1);
     g.run('openOrder(PLACES[4])');
-    g.run(`(${WORK})('suizoku', 'shut', 0, 0)`);
+    g.run("state = 'playing'; endGame('morning')");
     expect(g.waiting).toHaveLength(1);
     expect(JSON.parse(g.store.get('jidou-door:career')!).mart).toEqual(career.mart);
   });

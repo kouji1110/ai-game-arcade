@@ -34,6 +34,9 @@ export function settle(blocks: readonly Block[], perPage: number): { before: num
   return { before, start, pages: Math.max(1, Math.ceil(at / perPage)) };
 }
 
+/** The last block (了) would have a page to itself: it is left out, and the book ends with the last words of the story. */
+export const endAlone = (settled: { start: readonly number[] }, perPage: number): boolean => settled.start.length > 1 && settled.start.at(-1)! % perPage === 0;
+
 export interface Leaf {
   /** One page fills the window, or two lie side by side. */
   two: boolean;
@@ -84,11 +87,11 @@ export function positionOf(page: number, pages: number, two: boolean): number {
 /** How thick a pile of pages looks, in pixels; `most` is what a window has room for. */
 export const pile = (pages: number, most: number): number => Math.round(most * (1 - Math.exp(-pages / 30)));
 
-/** Digits and marks for an upright line: one or two digits stand side by side, longer numbers go down one by one; a star gets a square of its own. */
+/** Digits and marks for an upright line: up to three digits stand side by side (as in the printed books), longer numbers go down one by one; a star gets a square of its own. */
 export function upright(text: string): { text: string; side?: boolean }[] {
-  return text.split(/([★☆]|(?<![\dA-Za-z.,:])(?:\d{1,2}|[!?]{1,2})(?![\dA-Za-z.,:]))/).flatMap((part, i) => {
+  return text.split(/([★☆]|(?<![\dA-Za-z.,:])(?:\d{1,3}|[!?]{1,2})(?![\dA-Za-z.,:]))/).flatMap((part, i) => {
     if (!part) return [];
     if (i % 2) return [{ text: part, side: true }];
-    return [{ text: part.replace(/(?<![A-Za-z\d.,:])\d{3,}(?![A-Za-z\d.,:])/g, (n) => String.fromCharCode(...[...n].map((d) => d.charCodeAt(0) + 0xfee0))) }];
+    return [{ text: part.replace(/(?<![A-Za-z\d.,:])\d{4,}(?![A-Za-z\d.,:])/g, (n) => String.fromCharCode(...[...n].map((d) => d.charCodeAt(0) + 0xfee0))) }];
   });
 }

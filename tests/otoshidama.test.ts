@@ -38,8 +38,10 @@ describe('お年玉', () => {
     const two = state({ kids: [{ name: 'a', level: 7 }, { name: 'b', level: 9 }] });
     const own = setOwn(0, 7000, two);
     expect(newYear(own).shares.map((x) => x.amount)).toEqual([7000, 5000]);
-    // 高校生になっても、2,000円の差はそのまま。
-    expect(newYear(own, 3).shares.map((x) => x.amount)).toEqual([12_000, 10_000]);
+    // 7,000円にした子は、高校生の10,000円に追いこされるまで7,000円。差が上乗せされつづけることはない。
+    expect(newYear(own, 1).shares[0]!.amount).toBe(7000);
+    expect(newYear(own, 3).shares.map((x) => x.amount)).toEqual([10_000, 10_000]);
+    expect(newYear(setOwn(0, 4000, two), 3).shares[0]!.amount).toBe(9000);
     expect(readState(JSON.parse(JSON.stringify(own)))).toEqual(own);
     expect(setOwn(0, 5000, own)).toEqual(two);
     expect(newYear(forAll(0, own)).shares.map((x) => x.amount)).toEqual([7000, 7000]);

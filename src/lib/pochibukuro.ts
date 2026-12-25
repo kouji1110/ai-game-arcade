@@ -173,7 +173,7 @@ export function pulled(a: Animal, p: number): { free: boolean; top: number; bott
   const t = tongue(a);
   const clamp = (v: number) => Math.min(1, Math.max(0, v));
   const ease = (v: number) => v * v * (3 - 2 * v);
-  // まず舌の先が起きて（前に折ったのがのびる）、それから上に出て、出きったら下に置く
+  // まず舌の先が起きて（前に折ったのがのびる）、それから上に出て、出きったら、口からたれる長い舌になる
   const lift = ease(clamp(p / 0.2));
   const rise = ease(clamp((p - 0.2) / 0.5));
   const land = ease(clamp((p - 0.7) / 0.3));
@@ -182,6 +182,7 @@ export function pulled(a: Animal, p: number): { free: boolean; top: number; bott
     const tip = t - 2 * t * lift - rise * depth(a);
     return { free: false, top: Math.min(0, tip), bottom: Math.max(0, tip), x: 0, y: 0, turn: 0 };
   }
-  const y = -NOTE_H / 2 + (42 + NOTE_H / 2) * land;
-  return { free: true, top: y - NOTE_H / 2, bottom: y + NOTE_H / 2, x: 14 * land, y, turn: 0.28 * land };
+  // 上のはしは口の中に残る: 離れて置くと、ただの紙に見えた（2026-12-26 のレビュー）
+  const y = -NOTE_H / 2 + (NOTE_H - 2) * land;
+  return { free: true, top: y - NOTE_H / 2, bottom: y + NOTE_H / 2, x: 0, y, turn: 0.05 * land };
 }

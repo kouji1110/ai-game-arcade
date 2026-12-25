@@ -53,7 +53,7 @@ const LAST_LEVEL: Record<Limit, number> = { school: 12, twenty: 14 };
 export interface Kid {
   name: string;
   level: number;
-  /** この子だけ、決め方の金額にいくら足すか（へらすならマイナス）。学年が上がっても、差はそのまま。 */
+  /** この子だけ、決め方の金額にいくら足すか（へらすならマイナス）。 */
   extra?: number;
 }
 
@@ -131,9 +131,16 @@ export function amountFor(level: number, s: State): number {
   return s.tiers[TIERS.findIndex((t) => level <= t.upTo)] ?? 0;
 }
 
-/** その子の金額。決め方の金額に、その子だけの差を足す。 */
-export const amountOf = (kid: Kid, level: number, s: State): number =>
-  Math.min(MAX_AMOUNT, Math.max(0, amountFor(level, s) + (kid.extra ?? 0)));
+/**
+ * その子の金額。多くした子は、上の学年でもその金額のままで、決め方の金額が追いこしたらそちらになる（1万円にした小1が、
+ * 高3で1万9千円にはならない）。少なくした子は、ほかの子との差のまま。
+ */
+export function amountOf(kid: Kid, level: number, s: State): number {
+  const extra = kid.extra ?? 0;
+  const usual = amountFor(level, s);
+  const v = extra > 0 ? Math.max(usual, amountFor(kid.level, s) + extra) : usual + extra;
+  return Math.min(MAX_AMOUNT, Math.max(0, v));
+}
 
 /** この子だけの金額にする。決め方と同じになったら、差は持たない。 */
 export function setOwn(index: number, amount: number, s: State): State {

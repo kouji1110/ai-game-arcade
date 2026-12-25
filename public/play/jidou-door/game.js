@@ -518,7 +518,8 @@ function endGame(why) {
   score = Math.max(0, Math.round(score));
   const firstHere = !career[place.id];
   if (firstHere || score > career[place.id].best) {
-    newBest = score > 0;
+    // はじめての点は、くらべる前の点がないので「さいこう」とは言わない
+    newBest = score > 0 && !firstHere;
     career[place.id] = { best: score, word: managerWord() };
     save('career', career);
     if (place.id === 'mart') save('best', score);
@@ -526,7 +527,8 @@ function endGame(why) {
   }
   const nextPlace = PLACES[PLACES.indexOf(place) + 1];
   // あとから勤務先が増えたとき、もう最後まで働いていた人にも、1度は辞令を出す
-  if (nextPlace && !career[nextPlace.id] && (firstHere || load('order', '') !== nextPlace.id)) setTimeout(() => state === 'over' && sheet.hidden && openOrder(nextPlace), 5200);
+  // とちゅうで止められた回には出さない（はじめの画面の「辞令あり」から見られる）
+  if (why === 'morning' && nextPlace && !career[nextPlace.id] && (firstHere || load('order', '') !== nextPlace.id)) setTimeout(() => state === 'over' && sheet.hidden && openOrder(nextPlace), 5200);
   sfx.end();
   const where = why === 'morning' ? place.until + '勤めた' : clockText() + 'で止められた';
   const text =

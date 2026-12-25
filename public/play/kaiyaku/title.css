@@ -304,6 +304,109 @@
   }
 }
 
+/*
+ * 横長の画面では、ポスターのとなりの壁も、ポスターのつづき（scripts/lib/hangs.mjs で1本ずつ決め、hang-poster.mjs が書く）。
+ *   .walls  ポスターの左右のふちの色が、そのまま壁へのびる（--wall-l / --wall-r）
+ *   .on-right ポスターが右、言葉が左   .in-middle ポスターがまん中、言葉が左、ボタンが右
+ *   --words-top / --menu-up ひとことの始まりと、ボタンの終わり。--words-ink / --row-ink その壁の上の字の色
+ *   .own-letters ひとことも、ポスターの字で組む（その字が、持っている字の形にそろっているときだけ）
+ */
+@media (min-aspect-ratio: 1/1) {
+  #title.poster.hung.on-right {
+    grid-template-columns: minmax(0, 460px) min(75vh, 58vw);
+    padding: 0 0 0 clamp(16px, 4vw, 56px);
+  }
+  .hung.on-right .poster-art {
+    grid-column: 2 / 3;
+  }
+  .hung.on-right :is(.poster-head, .poster-menu) {
+    grid-column: 1;
+  }
+}
+@media (min-aspect-ratio: 27/20) and (min-height: 600px) and (min-width: 1000px) {
+  .hung.walls .poster-art::before,
+  .hung.walls .poster-art::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 100vw;
+  }
+  .hung.walls .poster-art::before {
+    right: calc(100% - 1px);
+    background: var(--wall-l);
+  }
+  .hung.walls .poster-art::after {
+    left: calc(100% - 1px);
+    background: var(--wall-r);
+  }
+}
+@media (min-aspect-ratio: 27/20) and (min-height: 600px) and (min-width: 1000px) {
+  .hung .poster-head p {
+    color: var(--words-ink, var(--sheet-ink));
+  }
+  .hung .poster-row,
+  .hung .poster-link {
+    color: var(--row-ink, var(--sheet-ink));
+  }
+  .hung.walls .poster-link {
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--row-ink, var(--sheet-ink)) 55%, transparent);
+  }
+}
+@media (min-aspect-ratio: 27/20) and (min-height: 600px) and (min-width: 1000px) {
+  #title.poster.hung {
+    grid-template-columns: min(75vh, 58vw) minmax(0, 520px);
+  }
+  #title.poster.hung.on-right {
+    grid-template-columns: minmax(0, 520px) min(75vh, 58vw);
+  }
+  .hung .poster-head {
+    align-self: start;
+    padding-top: var(--words-top, 9vh);
+  }
+  #title.poster.hung .poster-head p {
+    font-size: clamp(26px, 4.9vh, 46px);
+    line-height: 1.42;
+  }
+  .hung .poster-menu {
+    padding-bottom: var(--menu-up, clamp(14px, 5vh, 48px));
+  }
+  .hung.own-letters .poster-head p {
+    font-family: var(--btn-font);
+    font-weight: var(--btn-weight, 900);
+  }
+}
+/* まん中に掛けるだけの幅がない窓では左に掛かる。のびたふちが言葉に重なるので、のばさない */
+@media (max-aspect-ratio: 8/5), (max-width: 1239px) {
+  .hung.in-middle.walls .poster-art::before,
+  .hung.in-middle.walls .poster-art::after {
+    display: none;
+  }
+}
+@media (min-aspect-ratio: 8/5) and (min-height: 600px) and (min-width: 1240px) {
+  #title.poster.hung.in-middle {
+    grid-template: 1fr / minmax(0, 1fr) 75vh minmax(0, 1fr);
+    column-gap: clamp(18px, 2.4vw, 40px);
+    padding: 0 clamp(18px, 2.4vw, 40px);
+  }
+  .hung.in-middle .poster-head {
+    grid-area: 1 / 1;
+  }
+  .hung.in-middle .poster-art {
+    grid-area: 1 / 2;
+  }
+  .hung.in-middle .poster-menu {
+    grid-area: 1 / 3;
+  }
+  #title.poster.hung.in-middle .poster-head p {
+    font-size: clamp(24px, 4.3vh, 40px);
+  }
+  .hung.in-middle .poster-btn {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+}
+
 /* 大きな窓では、ポスターに負けない大きさのボタン */
 @media (min-aspect-ratio: 1/1) and (min-height: 640px) and (min-width: 1000px) {
   .hung .poster-menu {

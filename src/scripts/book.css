@@ -119,6 +119,22 @@
   text-align: center;
 }
 
+/* A small phone with large letters: ends of both buttons were cut off. */
+@media (max-width: 400px) {
+  .bk-foot {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+
+  .bk .bk-foot button {
+    padding-inline: 12px;
+  }
+
+  .bk-count {
+    min-width: 0;
+  }
+}
+
 .bk-open {
   position: relative;
   display: flex;

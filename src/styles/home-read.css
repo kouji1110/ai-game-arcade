@@ -269,6 +269,10 @@
     white-space: nowrap;
   }
 
+  html[data-text='large'] .hr-uso .hr-say {
+    white-space: normal;
+  }
+
   /* The poster says its own title. */
   .hr-uso strong {
     position: absolute;

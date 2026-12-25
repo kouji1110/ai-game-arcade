@@ -3,7 +3,7 @@
  * window. The piles on both sides are the pages read and the pages still to read. Fetched when the button is pressed.
  */
 import css from './book.css?inline';
-import { blocksOn, leafFor, pageAt, pile, positionOf, settle, upright, type Block, type Leaf } from '../lib/book-pages';
+import { blocksOn, leafFor, pageAt, pile, positionOf, endAlone, settle, upright, type Block, type Leaf } from '../lib/book-pages';
 
 export interface BookOptions {
   body: HTMLElement;
@@ -192,7 +192,7 @@ export function openBook(o: BookOptions, signal: AbortSignal): void {
     for (const [k, v] of Object.entries({ '--f': leaf.font, '--l': leaf.line, '--w': leaf.w, '--h': leaf.h })) book.style.setProperty(k, `${v}px`);
     book.classList.toggle('is-two', leaf.two);
     // Measure once, off the screen: paragraphs that do not fill whole lines get the rest as a margin.
-    for (const k of kids) Object.assign(k.style, { margin: '0', paddingLeft: '' });
+    for (const k of kids) Object.assign(k.style, { margin: '0', paddingLeft: '', display: '' });
     const hole = el('div', 'bk-hole is-measure');
     hole.append(text);
     book.append(hole);
@@ -201,10 +201,16 @@ export function openBook(o: BookOptions, signal: AbortSignal): void {
       const heading = /^H\d$/.test(k.tagName);
       return { lines, heading, gap: k.matches('.bk-title, .bk-before') || k.tagName === 'BLOCKQUOTE' || k.tagName === 'UL' ? 1 : k.matches('.bk-year, .bk-note') ? 1 : heading ? 2 : k.tagName === 'HR' ? 0 : k.matches(':has(> strong:first-child)') ? 1 : 0 };
     });
-    const settled = settle(blocks, leaf.lines);
+    let settled = settle(blocks, leaf.lines);
+    const alone = endAlone(settled, leaf.lines);
+    kids.at(-1)!.style.display = alone ? 'none' : '';
+    if (alone) {
+      blocks = blocks.slice(0, -1);
+      settled = settle(blocks, leaf.lines);
+    }
     starts = settled.start;
     befores = settled.before;
-    kids.forEach((k, i) => {
+    kids.slice(0, blocks.length).forEach((k, i) => {
       const own = k.getBoundingClientRect().width;
       const rest = Math.max(0, blocks[i]!.lines * leaf.line - own);
       k.style.margin = `0 ${settled.before[i]! * leaf.line}px 0 0`;

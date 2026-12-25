@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { HANGS } from '../scripts/lib/hangs.mjs';
 
 // The puzzles open on the same kind of poster (review, 2026-12-23: 「はじめの画面に3つの流儀」).
 // Games are self-contained, so each keeps its own copy of the sheet; this keeps the copies the same.
@@ -13,6 +14,26 @@ const contrast = (a: string, b: string) => {
   const [x, y] = [light(a), light(b)].sort((p, q) => q - p);
   return (x + 0.05) / (y + 0.05);
 };
+
+// Where a poster hangs on a wide screen (review, 2026-12-26: 70 of 75 first screens had one and the same floor plan).
+describe('the ways the posters hang', () => {
+  const hung = posters.filter((slug) => /poster hung/.test(readFileSync(join(PLAY, slug, 'index.html'), 'utf8')));
+  const way = (slug: string) => HANGS[slug as keyof typeof HANGS] as { at?: string; walls?: boolean | number } | undefined;
+
+  it('are written down only for games with a poster, and are the ones in their pages', () => {
+    expect(Object.keys(HANGS).filter((slug) => !hung.includes(slug))).toEqual([]);
+    for (const slug of hung) {
+      const section = readFileSync(join(PLAY, slug, 'index.html'), 'utf8').match(/<section[^>]*id="title"[^>]*>/)![0];
+      const at = /on-right/.test(section) ? 'right' : /in-middle/.test(section) ? 'middle' : 'left';
+      expect([slug, at, /--wall-l/.test(section)]).toEqual([slug, way(slug)?.at ?? 'left', !!way(slug)?.walls]);
+    }
+  });
+
+  it('are not all the same', () => {
+    const share = (at: string) => hung.filter((slug) => (way(slug)?.at ?? 'left') === at).length / hung.length;
+    for (const at of ['left', 'right', 'middle']) expect(share(at), at).toBeLessThan(0.6);
+  });
+});
 
 describe.each(posters)('the first screen of %s', (slug) => {
   const html = readFileSync(join(PLAY, slug, 'index.html'), 'utf8');

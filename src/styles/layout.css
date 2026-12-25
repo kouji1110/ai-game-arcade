@@ -570,7 +570,24 @@ html[data-text='large'] .live-next {
 }
 
 @media (max-width: 640px) {
-  .is-inside .logo-word,
+  /* The name of the site under its mark: whoever comes by a sent link sees it nowhere else (review, 2026-12-26). */
+  .is-inside .logo,
+  html[data-text='large'] .is-inside .logo {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .is-inside .logo-mark {
+    width: 28px;
+    height: 26px;
+    border-radius: 8px;
+  }
+
+  .is-inside .logo-word {
+    font-size: 11px;
+  }
+
   .is-inside .find-link span,
   .is-inside .doors small,
   html[data-text='large'] .is-inside .doors small {
@@ -625,7 +642,7 @@ html[data-text='large'] .live-next {
   }
 }
 
-/* As narrow as an old phone: the yellow mark stands for the name. */
+/* As narrow as an old phone. */
 @media (max-width: 379px) {
   .rooms {
     gap: 4px;
@@ -636,13 +653,22 @@ html[data-text='large'] .live-next {
     font-size: var(--fs-xs);
   }
 
+  /* The home page too: the name under the mark. */
+  .logo,
+  html[data-text='large'] .logo {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .logo-mark {
+    width: 28px;
+    height: 26px;
+    border-radius: 8px;
+  }
+
   .logo-word {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
+    font-size: 11px;
   }
 }
 
