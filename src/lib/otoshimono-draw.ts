@@ -111,6 +111,9 @@ const SACK = p('M46 52l10-10 10 9 11-9 11 9 12-9 12 9 11-9 11 9 10-9 10 10v116q0
 const KEY =
   '<circle cx="64" cy="56" r="26" fill="none" stroke="#a87a10" stroke-width="16"/><circle cx="64" cy="56" r="26" fill="none" stroke="#f0c040" stroke-width="9"/>' +
   line('M84 74l66 78', '#a87a10', 15) + line('M83 72l66 78', '#f0c040', 8) + line('M132 132l16-14M148 150l16-14', '#a87a10', 12) + line('M80 80q14 4 26 14', '#e9e2cf', 3);
+/* 切手 */
+const STAMP = p('M46 42h108v116h-108z', '#f4ead4') + Array.from({ length: 10 }, (_, i) => `<circle cx="${50 + i * 11}" cy="42" r="3.500" fill="#2a2c33"/><circle cx="${50 + i * 11}" cy="158" r="3.500" fill="#2a2c33"/><circle cx="46" cy="${50 + i * 11}" r="3.500" fill="#2a2c33"/><circle cx="154" cy="${50 + i * 11}" r="3.500" fill="#2a2c33"/>`).join('');
+
 const SIDES: Readonly<Record<string, readonly [string, string]>> = {
   kutsushita: [
     sock + heel,
@@ -201,6 +204,10 @@ const SIDES: Readonly<Record<string, readonly [string, string]>> = {
   nefuda: [
     turn(-12, KEY + p('M104 92l58 10-7 42-58-10z', '#fffaf0') + `<g transform="rotate(10 128 118)">${t(128, 127, 25, '#1d2028', '40円', HAND)}</g>`),
     turn(8, flip(KEY) + p('M36 84h92v88h-92z', '#fffaf0') + [[104, '300円'], [122, '150円'], [140, '80円']].map(([y, w]) => t(82, y as number, 14, '#1d2028', w as string, HAND) + line(`M58 ${(y as number) - 5}h48`, '#d33a32', 2.500)).join('') + t(82, 155, 8, '#1d2028', 'だれか、開くものを', HAND) + t(82, 166, 8, '#1d2028', '知りませんか', HAND)),
+  ],
+  kitte: [
+    turn(-9, STAMP + p('M56 52h88v84h-88z', '#a3262b') + p('M62 66h76v64h-76z', '#f3d6bd') + p('M84 130q2-26 14-30-12-6-10-22 14-16 28-2l8 14-7 3q2 12-6 14 12 4 15 23z', '#a3262b') + p('M86 74l3-14 8 7 6-10 6 10 8-7 1 14z', '#c9a24a') + t(100, 122, 38, '#1d1a1c', '200') + line('M60 143h80M60 150h80', '#1d1a1c', 4)),
+    turn(7, STAMP + p('M52 60q40-14 92 6l-6 64q-46 12-88-6z', '#d9c9a4', 'opacity=".6"') + t(100, 92, 15, '#4a4038', '使えません', HAND) + t(100, 116, 12, '#4a4038', '国がないので', HAND)),
   ],
 };
 export const LOST_DRAWN = Object.keys(SIDES);

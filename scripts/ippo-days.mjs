@@ -9,13 +9,16 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 import { begin, hasty, mulberry, prep, solve } from '../public/play/ippo-juunen/logic.js';
 
 const FOLDER = new URL('../public/play/ippo-juunen/', import.meta.url);
+/* はじめの4つは、手で選んだ（2026-12-25）。前は、考えずに歩いても着けた。いまは、急ぐ人は1人も着けない:
+   桃と家、橋を待つこと、橋ができるまでに桃を取ること、切られる森、の順に1つずつ */
 const HAND = [
-  { w: 4, h: 4, m: ['..G.', '..#.', '....', '.S..'] },
-  { w: 4, h: 5, m: ['.G..', '....', '~~~~', '....', '..S.'] },
+  { w: 4, h: 4, m: ['..G.', '.#..', '.*..', '.#S.'] },
+  { w: 4, h: 5, m: ['..G.', '..~~', '~~~.', '.#..', '.*S.'] },
+  { w: 4, h: 5, m: ['.G..', '..~~', '#~~.', '....', '*..S'] },
+  { w: 4, h: 5, m: ['.GT.', '..T.', '.T..', '#T..', '.S*.'] },
 ];
+const FIRST_SEED = 103;
 const CHAPTERS = [
-  { w: 4, h: 5, river: 1, wood: 0, gifts: 1, best: [8, 10], ok: 6 },
-  { w: 3, h: 4, river: 0, wood: 4, gifts: 0, best: [5, 6], ok: 5 },
   { w: 5, h: 5, river: 1, wood: 4, gifts: 0, best: [9, 11], ok: 2 },
   { w: 5, h: 5, river: 0, wood: 6, gifts: 2, best: [10, 12], ok: 1 },
   { w: 5, h: 6, river: 1, wood: 5, gifts: 1, best: [11, 13], ok: 1 },
@@ -94,7 +97,7 @@ if (!isMainThread) {
   const add = Number(process.argv.find((a) => a.startsWith('--add='))?.slice(6) ?? 0);
   const old = add ? (await import(new URL('days.js', FOLDER))).DAYS : [];
   const jobs = [];
-  if (!add) CHAPTERS.forEach((o, i) => jobs.push({ o, seed: 77 + i * 13, id: `s${i}` }));
+  if (!add) CHAPTERS.forEach((o, i) => jobs.push({ o, seed: FIRST_SEED + i * 13, id: `s${i}` }));
   for (let i = old.length; i < (add ? old.length + add : 60); i++) jobs.push({ o: daySpec(i), seed: 90000 + i * 7, id: `d${i}` });
   const n = Math.max(1, cpus().length);
   const got = {};

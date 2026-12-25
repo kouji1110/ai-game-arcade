@@ -465,15 +465,13 @@ async function tell() {
 function teach() {
   const hand = window.FirstHand;
   if (!geo || phase !== 'walk' || move) return hand?.hide();
-  if (mode.kind !== 'stage' || mode.i > 1 || save.won[mode.i] || !(s.t < 2 || (mode.i === 1 && s.t < 5))) return hand?.hide();
+  if (mode.kind !== 'stage' || mode.i > 0 || save.won[0] || s.t > 1) return hand?.hide();
   const way = solve(p, s, p.q.best);
-  if (!way?.length || (mode.i === 1 && way[0] !== s.at)) return hand?.hide();
-  // 待つときは、その先の川を指す
-  const to = way.find((i) => i !== s.at);
-  const b = geo.at(to);
+  if (!way?.length) return hand?.hide();
+  const b = geo.at(way[0]);
   $('mark').style.left = `${b.x}px`;
   $('mark').style.top = `${b.y}px`;
-  hand?.show({ key: `go${s.t}`, at: () => $('mark'), text: way[0] === s.at ? '押すと、橋を待って渡る' : s.t ? '1歩で、10年' : '行きたい所を押す', side: 'up' });
+  hand?.show({ key: `go${s.t}`, at: () => $('mark'), text: s.t ? '1歩で、10年' : '行きたい所を押す', side: 'up' });
 }
 
 /* ---- 指とキー ---- */

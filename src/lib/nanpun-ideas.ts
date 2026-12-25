@@ -83,6 +83,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'story:oshiire-manin', min: 5, feel: 'read', say: { hitori: 'かくれんぼの押し入れに、大人が一人ずつ入ってきます。', futari: 'ひとりが押し入れの中、ひとりが外のサキの役で、読みあげます。' } },
   { ref: 'story:maiku-haittemasu', min: 8, feel: 'read', say: { hitori: '役場のマイクの切り忘れ。町の人が、切りに走ります。', futari: '役場の二人の声を、1人ずつ受けもって、読みあげます。' } },
   { ref: 'story:chouji-no-naoshi', min: 5, feel: 'read', say: { hitori: '友だちが書いた自分の弔辞を、本人が直す話です。' } },
+  { ref: 'art:nakunatta-kuni', min: 4, feel: 'watch', say: { hitori: '古い順に1枚ずつ。国が1つ、できてなくなるまで。', futari: '絵だけ見て「何があった？」を言いあってから、押します。' } },
   { ref: 'art:kaigara-no-nikki', min: 3, feel: 'watch', say: { hitori: '貝がらを横になぞると、小さいころまでもどります。' } },
   { ref: 'game:oriru-eki', min: 6, feel: 'think', say: { hitori: '毎朝の電車です。降りる駅を、覚えていって。', kodomo: '持っている物で、降りる駅が分かることも。', futari: 'どの人が次に降りるか、1人ずつ予想して。' } },
   { ref: 'game:kono-ashi', min: 4, feel: 'think', say: { hitori: '何本いっしょにくすぐるかを、よく考えて。', kodomo: 'はじめの2つは、小学生でも。だれが動くか、先に言いあって。', futari: 'どの足にするか、2人で決めます。' } },

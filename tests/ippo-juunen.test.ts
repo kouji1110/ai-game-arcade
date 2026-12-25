@@ -41,13 +41,14 @@ describe('1歩10年', () => {
     STAGES.forEach((q, i) => expect(q.y + q.best * 10).toBe(STAGES[i + 1]?.y ?? 2026));
   });
 
-  it('can be done in exactly the years it says; whoever only looks at the next step comes late from the fourth on', () => {
+  it('can be done in exactly the years it says; whoever only looks at the next step comes late', () => {
     for (const q of [...STAGES, ...DAYS.slice(0, 60)]) {
       const p = prep(q);
       const way = solve(p, begin(p), q.best, 400000)!;
       expect(way, q.m.join('/')).toHaveLength(q.best);
       expect(arrived(p, walk(p, ...way))).toBe(true);
     }
-    for (const q of STAGES.slice(3)) expect(hasty(prep(q))).toBeGreaterThan(q.best);
+    for (const q of STAGES.slice(0, 4)) expect(hasty(prep(q)), q.m.join('/')).toBe(Infinity);
+    for (const q of STAGES) expect(hasty(prep(q))).toBeGreaterThan(q.best);
   });
 });

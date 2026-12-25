@@ -9,9 +9,9 @@
 import type { Shape } from './machi-ground';
 import { GLOW, INK, SNOW, at, circ, land, light, lights, line, pane, path, put, rect, words } from './machi-pen';
 
-type Empty = 'pool' | 'chairs' | 'boat' | 'stage' | 'cabin';
+type Empty = 'pool' | 'boat' | 'stage' | 'cabin';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [600, 196, 'pool'], [1082, 196, 'chairs'], [600, 456, 'cabin'], [1320, 196, 'boat'], [1320, 456, 'stage'],
+  [600, 196, 'pool'], [600, 456, 'cabin'], [1320, 196, 'boat'], [1320, 456, 'stage'],
 ];
 
 const UP = 196;
@@ -183,16 +183,26 @@ function senkyo() {
   lights.push(rect(1012, 352, 140, 64, '#ffd45c44') + circ(1046, 362, 6, GLOW) + circ(1118, 362, 6, GLOW));
 }
 
+/** 切手屋: 建物が、大きな切手。絵の灯台が、かたむいている。店の人は、虫めがねごしに見ている */
+function kitte() {
+  at('art:nakunatta-kuni');
+  let holes = '';
+  for (let i = 0; i < 12; i++) holes += circ(1014 + i * 10.6, 60, 3.4, SEA) + (i < 11 ? circ(1008, 70 + i * 11.6, 3.4, WALL) + circ(1138, 70 + i * 11.6, 3.4, WALL) : '');
+  put(rect(1008, 60, 130, 136, '#fffaf0') + holes.replaceAll(SEA, '#8fb9cc') + rect(1019, 71, 108, 88, '#a3262b') + rect(1023, 87, 100, 68, '#f7dcc4'));
+  put(words(1073, 84, 'きって', 13, '#fffaf0') + path('M1023 140q30-12 52-6t48-3v24h-100Z', '#d98a72'));
+  put(`<g transform="rotate(9 1072 146)">${path('M1062 146l4-42h12l4 42Z', '#ffffff')}${path('M1064.700 118h14.600l1 11h-16.600Z', '#a3262b')}${rect(1063, 100, 18, 5, INK)}${path('M1064 100l8-10 8 10Z', '#a3262b')}</g>`);
+  put(rect(1052, 162, 30, 34, '#5d3a2a', 3) + rect(1019, 164, 26, 20, '#22365a', 2) + rect(1089, 164, 36, 20, '#22365a', 2) + words(1107, 180, '200', 14, '#ffd21e') + circ(1077, 180, 2, GLOW));
+  put(person(1160, UP, '#8a56c2', '#2a2c36') + line('M1154 172l-7-9', '#8a56c2', 5) + circ(1144, 158, 7, INK) + circ(1144, 158, 5, '#d8eef4'));
+  put(snowOn('M1008 60q2-8 12-8h106q10 0 12 8-22 6-44 1t-44 2-42-3Z'));
+  lights.push(rect(1019, 164, 26, 20, '#ffd45c', 2) + rect(1089, 164, 36, 20, '#ffd45c', 2) + rect(1023, 87, 100, 68, '#ffd45c33') + circ(1073, 97, 5, GLOW));
+}
+
 const free = (x: number, y: number) => put(line(`M${x} ${y}v-20`, '#8a5a3c', 5) + rect(x - 23, y - 44, 46, 25, '#fffaf0', 3) + words(x, y - 26, '空き', 16, INK));
 const EMPTY: Record<Empty, (x: number, y: number) => void> = {
   /** プールは、こおっている */
   pool(x, y) {
     put(`<ellipse cx="${x - 14}" cy="${y - 12}" rx="66" ry="15" fill="#ffffff"/><ellipse cx="${x - 14}" cy="${y - 13}" rx="57" ry="10" fill="#bfe4ee"/>` + line(`M${x - 48} ${y - 14}l24 5 12-7 18 5`, '#ffffff', 2.5) + line(`M${x - 72} ${y - 12}v-34q0-9 9-9M${x - 58} ${y - 14}v-34M${x - 72} ${y - 28}h14M${x - 72} ${y - 40}h14`, '#8b94a0', 4));
     free(x + 62, y);
-  },
-  chairs(x, y) {
-    for (const [dx, f] of [[-66, '#2f6fde'], [-14, '#d8322b']] as const) put(line(`M${x + dx - 20} ${y}l14-16h34l8 16M${x + dx - 6} ${y - 16}l-16-28`, '#8a5a3c', 4) + line(`M${x + dx + 26} ${y - 18}h-31l-15-25`, f, 6));
-    free(x + 54, y);
   },
   /** 出番を待っているボート */
   boat(x, y) {
@@ -225,6 +235,7 @@ export function drawFune() {
   lucia();
   life();
   senkyo();
+  kitte();
   at();
   for (const [x, y, what] of FREE) EMPTY[what](x, y);
 }

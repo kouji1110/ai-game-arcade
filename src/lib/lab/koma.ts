@@ -52,7 +52,6 @@ const link = (a: P, b: P, c = INK) => `<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}
 const dot = (p: P, f: string, r = 13) => `<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${f}" ${EDGE}/>`;
 const ME: P = [66, 80];
 const PAL: P = [150, 80];
-const mine: P[] = [[28, 34], [26, 122]];
 const theirs: P[] = [[206, 24], [224, 62], [222, 104], [186, 138], [140, 24]];
 const roads = (cut: boolean) => `<path d="M34 80L120 24L206 80L120 136Z" fill="none" stroke="${INK}" stroke-width="24" stroke-linejoin="round"/><path d="M34 80L120 24L206 80L120 136Z" fill="none" stroke="${PALE}" stroke-width="14" stroke-linejoin="round"/>${cut ? `<path d="M120 30V130" stroke="${INK}" stroke-width="24"/><path d="M120 24V136" stroke="${HI}" stroke-width="14"/>` : ''}`;
 const town = `<path d="M6 100V72l22-20 22 20v28z" fill="${WHITE}" ${EDGE}/><rect x="192" y="48" width="40" height="54" fill="${GREY}" ${EDGE}/><path d="M202 60h7v9h-7zM215 60h7v9h-7zM202 77h7v9h-7zM215 77h7v9h-7z" fill="${WHITE}"/>`;
@@ -97,11 +96,11 @@ const KOMA: Record<string, readonly string[]> = {
   ],
   senkyo: [
     `${paper(48, 58)}${paper(120, 50)}${paper(192, 58)}${[24, 48, 72, 96, 120, 144, 168, 192, 216].map((x) => man(x, 164, x === 96 ? HI : WHITE, 0.6)).join('')}`,
-    `${paper(120, 52, 0.95)}${[42, 120, 198].map((x, i) => `${arrow(`M${120 + (i - 1) * 28} 92L${x} 106`, [x, 110], i === 0 ? 120 : i === 1 ? 90 : 60, 5)}${box(x - 36, 122, 72, 32, i === 1 ? HI : WHITE, 8)}${word(x, 144, 14, ['1位の人数', '点数', '決選'][i]!)}`).join('')}`,
+    `${paper(120, 52, 0.95)}${[42, 120, 198].map((x, i) => `${arrow(`M${120 + (i - 1) * 28} 92L${x} 106`, [x, 110], i === 0 ? 120 : i === 1 ? 90 : 60, 5)}${box(x - 36, 122, 72, 32, i === 1 ? HI : WHITE, 8)}${word(x, 144, 14, ['1位が多い', '合計点', '決選'][i]!)}`).join('')}`,
   ],
   tomodachi: [
     `${link([44, 44], [118, 84])}${link([118, 84], [196, 40])}${link([118, 84], [88, 132])}${link([118, 84], [186, 126])}${link([196, 40], [186, 126])}${dot([44, 44], WHITE, 17)}${dot([118, 84], WHITE, 17)}${dot([196, 40], WHITE, 17)}${dot([88, 132], WHITE, 17)}${dot([186, 126], WHITE, 17)}`,
-    `${link(ME, PAL)}${mine.map((p) => link(ME, p)).join('')}${theirs.map((p) => link(PAL, p, GREY)).join('')}${[...mine, ...theirs].map((p) => dot(p, PALE, 11)).join('')}${dot(ME, HI, 22)}${dot(PAL, WHITE, 22)}${word(66, 87, 18, '3人')}${word(150, 90, 26, '？')}`,
+    `${link(ME, PAL)}${theirs.map((p) => link(PAL, p, GREY)).join('')}${theirs.map((p) => dot(p, PALE, 11)).join('')}${dot(ME, HI, 22)}${dot(PAL, WHITE, 22)}${word(66, 87, 18, '1人')}${word(150, 87, 18, '6人')}`,
   ],
   michi: [
     `${roads(false)}<path d="M34 80L120 24M120 136L206 80" stroke="${HI}" stroke-width="14"/>${town}${car(120, 24, 0)}${car(120, 136, 0)}${word(56, 34, 21, '20分')}${word(186, 34, 21, '45分')}${word(56, 143, 21, '45分')}${word(188, 143, 21, '20分')}${word(120, 89, 25, '65分')}`,

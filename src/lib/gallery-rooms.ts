@@ -18,7 +18,7 @@ export interface Room {
   id: string;
   name: string;
   note: string;
-  /** Side by side on the wall; how wide each column is on a window of 1560. */
+  /** Side by side on the wall; how wide each column is on a window of 1560 (with 56 between them: 1480 in all, or the pictures touch the edges). */
   columns: readonly { wide: number; works: readonly Hung[] }[];
 }
 
@@ -27,12 +27,13 @@ const PLACES: Room = {
   name: '行ってみる',
   note: '番号を変えると、ちがう場所に着きます。',
   columns: [
-    { wide: 580, works: [{ id: 'shiranai-teiryujo', ratio: 4 / 3, who: 'yakin', says: '夜勤明けです。ここで、待たせてください。', phone: 'wide' }] },
-    { wide: 330, works: [{ id: 'furitsumoru', ratio: 3 / 4, who: 'yukidaruma', says: '雪のことなら、わたしに聞いて。', phone: 'tall' }] },
-    { wide: 320, works: [
+    { wide: 490, works: [{ id: 'shiranai-teiryujo', ratio: 4 / 3, who: 'yakin', says: '夜勤明けです。ここで、待たせてください。', phone: 'wide' }] },
+    { wide: 270, works: [{ id: 'furitsumoru', ratio: 3 / 4, who: 'yukidaruma', says: '雪のことなら、わたしに聞いて。', phone: 'tall' }] },
+    { wide: 270, works: [
       { id: 'mumeito-sokuryozu', ratio: 4 / 3, who: 'sokuryo', says: 'この島、測りに行きたいなあ。' },
       { id: 'toji-no-kage', ratio: 4 / 3, who: 'kansoku', says: '影の長さ、合っています。' },
     ] },
+    { wide: 270, works: [{ id: 'madogawa-no-seki', ratio: 3 / 4, who: 'denwa', says: 'あ、うちの明かりだ。もう切るね。', phone: 'tall' }] },
   ],
 };
 const HOMES: Room = {
@@ -53,14 +54,14 @@ const HANDS: Room = {
   name: 'さわると変わる',
   note: '美術館ですが、さわってください。',
   columns: [
-    { wide: 410, works: [{ id: 'hodoite-amu', ratio: 1, who: 'hitsuji', says: 'それ、もとは、わたしです。' }] },
-    { wide: 370, works: [
+    { wide: 285, works: [{ id: 'hodoite-amu', ratio: 1, who: 'hitsuji', says: 'それ、もとは、わたしです。' }] },
+    { wide: 270, works: [
       { id: 'jimen-no-danmen', ratio: 4 / 3, who: 'inu', says: 'うちの犬が、ほりたがっています。' },
       { id: 'suna-no-niwa', ratio: 4 / 3, who: 'kakashi', says: '足あとを付けたのは、わたしではない。' },
     ] },
-    { wide: 300, works: [{ id: 'yuki-no-michi', ratio: 3 / 4, who: 'koori', says: '空の高い所で、生まれたんだって。', phone: 'tall' }] },
-    { wide: 300, works: [{ id: 'rousoku', ratio: 3 / 4, who: 'hoshi', says: '火を見ると、だまってしまうね。', phone: 'tall' }] },
-    { wide: 410, works: [{ id: 'kirikabu', ratio: 1, who: 'daiku', says: 'いい木だ。立っているときに会いたかった。' }] },
+    { wide: 215, works: [{ id: 'yuki-no-michi', ratio: 3 / 4, who: 'koori', says: '空の高い所で、生まれたんだって。', phone: 'tall' }] },
+    { wide: 215, works: [{ id: 'rousoku', ratio: 3 / 4, who: 'hoshi', says: '火を見ると、だまってしまうね。', phone: 'tall' }] },
+    { wide: 285, works: [{ id: 'kirikabu', ratio: 1, who: 'daiku', says: 'いい木だ。立っているときに会いたかった。' }] },
   ],
 };
 const LIGHT: Room = {

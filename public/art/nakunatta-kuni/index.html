@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>なくなった国の切手帳</title>
+<style>
+  @font-face { font-family: KuniMin; src: url(min.woff2) format('woff2'); font-weight: 700; }
+  @font-face { font-family: KuniFat; src: url(fat.woff2) format('woff2'); }
+  @font-face { font-family: KuniPen; src: url(pen.woff2) format('woff2'); }
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body { -webkit-user-select: none; user-select: none; }
+  canvas { display: block; width: 100%; height: 100%; object-fit: contain; outline: none; touch-action: pan-y; cursor: pointer; }
+  canvas:focus-visible { outline: 4px solid #ffe27a; outline-offset: -4px; }
+  button { position: absolute; display: none; height: 48px; padding: 0; border: 0; border-radius: 24px; background: #f4ead4; color: #17181a; font: 700 16px/1 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; cursor: pointer; touch-action: manipulation; }
+  .open button { display: block; }
+  button:disabled { opacity: .28; cursor: default; }
+  button#next:not(:disabled) { background: #ffe27a; }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  #say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+</head>
+<body>
+<canvas id="c" role="img" tabindex="0" aria-label="切手帳の1ページ。もうない国の切手が12枚、古い順に貼ってある。Enterキーで1枚めが大きくなり、左右の矢印で前と次の切手へ"></canvas>
+<button id="prev" type="button">まえ</button>
+<button id="close" type="button">とじる</button>
+<button id="next" type="button">つぎ</button>
+<p id="say" aria-live="polite"></p>
+<script src="history.js"></script>
+<script src="engrave.js"></script>
+<script src="scenes.js"></script>
+<script src="stamp.js"></script>
+<script>
+(async () => {
+  'use strict';
+  const W = 1200, H = 1600, LEAF = '#191a1d', PENCIL = '#e9e2d0', DIM = '#a9a493';
+  const PEN = 'KuniPen, "Hiragino Sans", sans-serif', MIN = 'KuniMin, "Hiragino Mincho ProN", serif';
+  const q = new URLSearchParams(location.search), n = Number(q.get('seed'));
+  const SEED = Number.isInteger(n) && n >= 1 && n <= 9999 ? n : 1 + Math.floor(Math.random() * 9999);
+  const canvas = document.getElementById('c'), say = document.getElementById('say');
+  const [prev, close, next] = ['prev', 'close', 'next'].map((id) => document.getElementById(id));
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  const land = window.KUNI.make(SEED), { print, sizeOf } = window.KITTE;
+  const leaf = document.createElement('canvas'); leaf.width = W; leaf.height = H;
+  const lc = leaf.getContext('2d');
+
+  // ---------- 12枚の場所 ----------
+  const K = 0.505, LEFT = 40, CELL = (W - LEFT * 2) / 3, TOP = 206, ROW = 346;
+  const places = land.stamps.map((st, i) => {
+    const [w, h] = sizeOf(st), col = i % 3, row = Math.floor(i / 3);
+    return { x: LEFT + CELL * (col + 0.5) - (w * K) / 2, y: TOP + ROW * row + (291 - h * K) / 2, w: w * K, h: h * K, cx: LEFT + CELL * (col + 0.5), foot: TOP + ROW * row + 318, turn: (((i * 37 + SEED) % 7) - 3) * 0.0035 };
+  });
+  function page() {
+    lc.fillStyle = LEAF; lc.fillRect(0, 0, W, H);
+    lc.textBaseline = 'alphabetic'; lc.fillStyle = PENCIL; lc.textAlign = 'left';
+    let size = 92; lc.font = `700 ${size}px ${MIN}`; const name = land.name; while (lc.measureText(name).width > 640) lc.font = `700 ${--size}px ${MIN}`;
+    lc.fillText(name, 56, 138);
+    const end = 56 + lc.measureText(name).width;
+    lc.font = `400 45px ${PEN}`; lc.textAlign = 'right'; lc.fillText(`${land.from}年から${land.to}年まで`, W - 56, 92);
+    lc.fillStyle = DIM; lc.font = `400 41px ${PEN}`; lc.fillText('切手を押すと、その年の話', W - 56, 146);
+    lc.strokeStyle = 'rgba(233,226,208,.3)'; lc.lineWidth = 2; lc.beginPath(); lc.moveTo(56, 176); lc.lineTo(W - 56, 176); lc.stroke();
+    // 貼る前のわく
+    lc.setLineDash([5, 9]); for (const p of places) lc.strokeRect(p.x, p.y, p.w, p.h); lc.setLineDash([]);
+    return end;
+  }
+  function stick(i) {
+    const st = land.stamps[i], p = places[i], pic = print(st, 1);
+    lc.save(); lc.translate(p.x + p.w / 2, p.y + p.h / 2); lc.rotate(p.turn);
+    lc.fillStyle = LEAF; if (!st.half) lc.fillRect(-p.w / 2 - 3, -p.h / 2 - 3, p.w + 6, p.h + 6);
+    lc.imageSmoothingQuality = 'high'; lc.drawImage(pic, -p.w / 2, -p.h / 2, p.w, p.h); lc.restore();
+    lc.textAlign = 'center'; lc.textBaseline = 'middle'; lc.fillStyle = PENCIL; lc.font = `400 39px ${PEN}`;
+    lc.fillText(`${st.year} ${st.title}`, p.cx, p.foot, CELL - 8);
+  }
+
+  // ---------- 1枚を大きく ----------
+  let open = -1, large = null, ticket = 0;
+  function lines(text, wide) {
+    const parts = window.Intl?.Segmenter ? [...new Intl.Segmenter('ja', { granularity: 'word' }).segment(text)].map((s) => s.segment) : [...text];
+    const out = [''];
+    for (const w of parts) {
+      const last = out[out.length - 1], hang = /^[、。」！？]/.test(w);
+      if (last && ctx.measureText(last + w).width > wide && !(hang && w.length === 1)) out.push(w); else out[out.length - 1] += w;
+    }
+    return out.filter(Boolean);
+  }
+  function paint() {
+    ctx.drawImage(leaf, 0, 0);
+    document.body.classList.toggle('open', open >= 0);
+    if (open < 0) return;
+    const st = land.stamps[open], [w, h] = sizeOf(st), s = st.shape === 'l' ? 1.72 : 1.52;
+    ctx.fillStyle = 'rgba(12,12,14,.985)'; ctx.fillRect(0, 0, W, H);
+    const y = 66 + (876 - h * s) / 2;
+    if (large) { ctx.imageSmoothingQuality = 'high'; ctx.drawImage(large, (W - w * s) / 2, y, w * s, h * s); }
+    ctx.textBaseline = 'middle'; ctx.fillStyle = PENCIL; ctx.textAlign = 'left';
+    ctx.font = `700 62px ${MIN}`; const head = `${st.year}年　${st.title}`; ctx.fillText(head, 74, 1024);
+    ctx.fillStyle = DIM; ctx.font = `400 42px ${PEN}`; ctx.textAlign = 'right'; ctx.fillText(`${open + 1} / 12`, W - 74, 1026);
+    ctx.fillStyle = PENCIL; ctx.textAlign = 'left'; ctx.font = `400 52px ${PEN}`;
+    lines(st.note, W - 148).forEach((t, i) => ctx.fillText(t, 74, 1122 + i * 78));
+  }
+  function show(i) {
+    const mine = ++ticket;
+    if (i < 0 || i > 11) { open = -1; large = null; say.textContent = '切手帳にもどりました'; paint(); canvas.focus({ preventScroll: true }); return; }
+    open = i; const st = land.stamps[i], k = st.shape === 'l' ? 1.72 : 1.52;
+    prev.disabled = i === 0; next.disabled = i === 11;
+    // まず、ページの絵をそのまま大きくして、すぐあとに細かい絵
+    const p = places[i]; large = document.createElement('canvas'); large.width = p.w; large.height = p.h; large.getContext('2d').drawImage(leaf, p.x, p.y, p.w, p.h, 0, 0, p.w, p.h);
+    say.textContent = `${i + 1}枚め。${st.year}年、${st.title}。${st.note}`;
+    paint();
+    requestAnimationFrame(() => setTimeout(() => { if (mine !== ticket) return; large = print(st, k); paint(); }, 0));
+  }
+
+  // ---------- 手 ----------
+  const spot = (e) => { const b = canvas.getBoundingClientRect(), k = Math.min(b.width / W, b.height / H); return { x: (e.clientX - b.left - (b.width - W * k) / 2) / k, y: (e.clientY - b.top - (b.height - H * k) / 2) / k }; };
+  let from = null;
+  canvas.addEventListener('pointerdown', (e) => { from = spot(e); });
+  canvas.addEventListener('pointerup', (e) => {
+    if (!from) return; const a = from, p = spot(e); from = null;
+    if (open >= 0) { const d = p.x - a.x; if (Math.abs(d) > 90) { const to = open + (d < 0 ? 1 : -1); if (to >= 0 && to < 12) show(to); } else show(p.y > 960 ? open : -1); return; }
+    if (Math.hypot(p.x - a.x, p.y - a.y) > 60) return;
+    const i = places.findIndex((q) => Math.abs(p.x - q.cx) < CELL / 2 && p.y > q.foot - 318 && p.y < q.foot + 28);
+    if (i >= 0) show(i);
+  });
+  canvas.addEventListener('pointercancel', () => { from = null; });
+  prev.addEventListener('click', () => show(open - 1)); next.addEventListener('click', () => show(open + 1)); close.addEventListener('click', () => show(-1));
+  addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const to = open < 0 ? 0 : open + (e.key === 'ArrowRight' ? 1 : -1); if (to >= 0 && to < 12) show(to); }
+    else if (e.key === 'Escape' && open >= 0) show(-1);
+    else if ((e.key === 'Enter' || e.key === ' ') && e.target === canvas) { e.preventDefault(); show(open < 0 ? 0 : open < 11 ? open + 1 : -1); }
+  });
+  function measure() {
+    const b = canvas.getBoundingClientRect(), k = Math.min(b.width / W, b.height / H), left = b.left + (b.width - W * k) / 2, foot = b.top + b.height - (b.height - H * k) / 2;
+    const full = W * k - 24, w = Math.min(150, (full - 16) / 3), start = left + (W * k - (w * 3 + 16)) / 2;
+    [prev, close, next].forEach((el, i) => { el.style.width = `${w}px`; el.style.left = `${start + i * (w + 8)}px`; el.style.top = `${foot - 48 - Math.max(10, 40 * k)}px`; });
+  }
+  addEventListener('resize', measure);
+
+  await Promise.all([`700 40px KuniMin`, '400 40px KuniFat', '400 40px KuniPen'].map((f) => document.fonts.load(f, '国0'))).catch(() => {});
+  measure(); page(); paint();
+  const at = Number(q.get('open')) || 0;
+  if (q.has('still')) { land.stamps.forEach((_, i) => stick(i)); paint(); }
+  else for (let i = 0; i < 12; i++) { await new Promise((done) => (document.hidden ? setTimeout(done, 30) : requestAnimationFrame(() => setTimeout(done, 0)))); stick(i); paint(); }
+  if (at) show(at - 1);
+  window.CHOU = { land, show, ready: true };
+})();
+</script>
+</body>
+</html>
