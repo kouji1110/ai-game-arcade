@@ -45,7 +45,7 @@ function check(r: Room, layout: Layout, overlap = 0) {
 }
 
 describe('布団の置き方', () => {
-  it('6畳・江戸間は、おとな3人まで。4.5畳は2人', () => {
+  it('6畳・江戸間はおとな3人まで。4.5畳は2人', () => {
     expect(roomSize(6, 'edo')).toEqual({ w: 261, h: 352 });
     expect(fits(room(6), counts(3))).toBe(true);
     expect(fits(room(6), counts(4))).toBe(false);
@@ -68,10 +68,10 @@ describe('布団の置き方', () => {
     for (const layout of solved.layouts) check(r, layout);
   });
 
-  it('入らないときは、入る人数と、足りない長さを言う', () => {
+  it('入らないときは入る人数と、足りない長さを言う', () => {
     const r = room(6);
     expect(solve({ room: r, counts: counts(4), overlap: false }).counts).toEqual(counts(3));
-    expect(tips({ room: r, counts: counts(4), overlap: false }).join('')).toContain('部屋の横が、あと39cm広ければ入ります。');
+    expect(tips({ room: r, counts: counts(4), overlap: false }).join('')).toContain('部屋の横があと39cm広ければ入ります。');
     expect(fits({ ...r, w: r.w + 39 }, counts(4))).toBe(true);
     expect(tips({ room: r, counts: counts(3), overlap: false })).toEqual([]);
   });

@@ -83,7 +83,7 @@ const kinds = Object.entries(KINDS);
         <button type="button" class="tool-pick" data-sample="2000-01-01">2000年1月1日に生まれた人</button>
         <button type="button" class="tool-pick" data-sample="today">今日から数える</button>
       </p>
-      <p class="tool-note">入れた日付は、この端末の中だけに保存され、どこにも送られません。</p>
+      <p class="tool-note">入れた日付はこの端末の中だけに保存され、どこにも送られません。</p>
     </details>
     </div>
   </div>
@@ -97,7 +97,7 @@ const kinds = Object.entries(KINDS);
       <p>
         満月は平均の周期（29.53日）で数えた目安で、前後1日ずれることがあります。地球の道のりは、平均の速さ（秒速29.78km）で数えています。ふたりの誕生日では、年下の人が年上の人のちょうど半分の日数を生きた日（年の差と同じ年になる日）、ふたりの年を足した数、生きた日数の合計を数えます。
       </p>
-      <p>入れた日付は、ほかのどこにも送られません。このツールも、このサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。</p>
+      <p>入れた日付は、ほかのどこにも送られません。このツールもこのサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。</p>
     </div>
   </section>
   <NextPicks current="tool:kiriban" intro />
@@ -579,7 +579,7 @@ const kinds = Object.entries(KINDS);
     copyBtn.addEventListener('click', async () => {
       const m = drive.aimed();
       if (!m) return;
-      const text = `${formatWall(m.m.at)}は、${m.what}。\n${location.origin}${location.pathname}`;
+      const text = `${formatWall(m.m.at)}は${m.what}。\n${location.origin}${location.pathname}`;
       try {
         await navigator.clipboard.writeText(text);
         copyBtn.textContent = 'コピーしました';

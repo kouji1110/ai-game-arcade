@@ -36,7 +36,7 @@ function factsOf(posters: readonly Poster[], at: number, random: () => number): 
   const digits = titles.filter(hasDigit).length;
   const off = random() < 0.5 ? 1 : -1;
   const facts: Fact[] = [
-    { kind: 'size', true: `わたしの題名は、${size}文字です。`, lie: `わたしの題名は、${size + off}文字です。` },
+    { kind: 'size', true: `わたしの題名は${size}文字です。`, lie: `わたしの題名は${size + off}文字です。` },
     { kind: 'kanji', true: `わたしの題名に、漢字は${kanji}つです。`, lie: `わたしの題名に、漢字は${Math.max(0, kanji + off) === kanji ? kanji + 1 : Math.max(0, kanji + off)}つです。` },
     { kind: 'digits', true: `数字の入った題名は、${titles.length}枚のうち${digits}枚です。`, lie: `数字の入った題名は、${titles.length}枚のうち${digits === 0 ? 1 : digits + off}枚です。` },
   ];
@@ -44,8 +44,8 @@ function factsOf(posters: readonly Poster[], at: number, random: () => number): 
   const same = titles.filter((t) => letters(t).at(-1) === last).length - 1;
   facts.push({
     kind: 'last',
-    true: same ? `わたしと同じ「${last}」で終わる題名が、ほかに${same}枚あります。` : `「${last}」で終わる題名は、わたしだけです。`,
-    lie: same ? `「${last}」で終わる題名は、わたしだけです。` : `わたしと同じ「${last}」で終わる題名が、ほかにあります。`,
+    true: same ? `わたしと同じ「${last}」で終わる題名がほかに${same}枚あります。` : `「${last}」で終わる題名はわたしだけです。`,
+    lie: same ? `「${last}」で終わる題名はわたしだけです。` : `わたしと同じ「${last}」で終わる題名がほかにあります。`,
   });
   const other = (at + 1 + Math.floor(random() * (titles.length - 1))) % titles.length;
   if (sizes[other] !== size) {

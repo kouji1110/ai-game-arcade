@@ -188,7 +188,7 @@ describe('kousui-kakuritsu look back', () => {
     const r = { mine: 120, calc: 260, luck: 20, read: 0.3, miss: { i: 2, p: 90, calc: 30 } };
     expect(reviewWord([50, 50, 50, 50, 50, 50, 70], r)).toBe('7日のうち6日が50%でした。50%は何も言わないのと同じで、0点です。');
     const ps = [10, 80, 90, 30, 20, 90, 40];
-    expect(reviewWord(ps, r)).toBe('大きく離れた日があって、読めた日の点が消えました。いちばん離れたのは3日目。90%と言った空は、計算すると30%でした。');
+    expect(reviewWord(ps, r)).toBe('大きく離れた日があって、読めた日の点が消えました。いちばん離れたのは3日目。90%と言った空は計算すると30%でした。');
     expect(reviewWord([40, 60, 40, 40, 60, 60, 40], { ...r, miss: { i: 1, p: 60, calc: 91 } })).toContain('もっと言い切れる空');
     expect(reviewWord(ps, { ...r, read: -0.4 })).toContain('空と合わない日が多め');
     expect(reviewWord(ps, { ...r, read: 0.7 })).toContain('よく読めています');

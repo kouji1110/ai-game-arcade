@@ -372,7 +372,7 @@
       function soapRemark(stars, mv) {
         if (stars === 3) return mv <= 3 ? '番頭さん「手品かい？」' : 'お客さん「石けんが自分で歩いたみたいだ」';
         if (stars === 2) return 'おばあちゃん「ええ湯だねえ、ちょっと遠回りしたけど」';
-        return mv > PAR[cur] + 8 ? '石けんが、湯船の景色をひと周りした' : '石けん「たのしかったから、まあいいか」';
+        return mv > PAR[cur] + 8 ? '石けんが湯船の景色をひと周りした' : '石けん「たのしかったから、まあいいか」';
       }
 
       function finishMove() {
@@ -1119,11 +1119,11 @@
         for (const b of BUTTONS) button(b, b.id !== 'undo' || history.length > 0);
 
         if (cur === 0 && moves === 0 && state === 'play') {
-          hint(tall ? 'すべらせたい向きに、指をはらう' : 'スワイプ・矢印キー・タップで石けんをすべらせよう');
+          hint(tall ? 'すべらせたい向きに指をはらう' : 'スワイプ・矢印キー・タップで石けんをすべらせよう');
         } else if (cur === 3 && moves === 0 && state === 'play') {
           hint('排水口（黒い丸）に入ると流れてしまう');
         } else if (cur === 5 && moves === 0 && state === 'play') {
-          hint('緑のマットの上では、すべらずに止まる');
+          hint('緑のマットの上ではすべらずに止まる');
         } else if (cur === 7 && moves === 0 && state === 'play') {
           hint('泡をぜんぶ集めないと石けん置きに入れない');
         }
@@ -1132,7 +1132,7 @@
           if (tall) {
             card(20, H - 236, W - 40, 132);
             say(message, H - 182, 28, C.ink, SERIF);
-            say('タップで、ひとつ前にもどる', H - 138, 19);
+            say('タップでひとつ前にもどる', H - 138, 19);
             return;
           }
           card(220, 420, 360, 112);
@@ -1256,7 +1256,7 @@
           say('ぜんぶの石けんを石けん置きへ。', y + 126, 19);
           say(`あつめた星 ${totalStars()} / ${LEVELS.length * 3}`, y + 162, 20);
           stars(W / 2, y + 200, Math.round((totalStars() / (LEVELS.length * 3)) * 3), 38);
-          say(totalStars() < LEVELS.length * 3 ? '星が足りない問題は、最短をねらおう' : 'すべて最短。おみごと。', y + 252, 17, '#6a6459');
+          say(totalStars() < LEVELS.length * 3 ? '星が足りない問題は最短をねらおう' : 'すべて最短。おみごと。', y + 252, 17, '#6a6459');
           tallButton('一覧にもどる', y + 304);
           return;
         }

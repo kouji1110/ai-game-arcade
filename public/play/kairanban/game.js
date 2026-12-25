@@ -106,7 +106,7 @@
     let image;
     try {
       image = draw && draw();
-    } catch (e) {} // 絵がなくても、文は送れる
+    } catch (e) {} // 絵がなくても文は送れる
     try {
       parent.postMessage({ type: 'arcade:result', slug: SLUG, text, ...(image ? { image } : {}), ...(day ? { day } : {}) }, location.origin);
     } catch (e) {}
@@ -139,8 +139,8 @@
     edge: 'そっちは町の外です',
     hole: 'そこは空き地。家はありません',
     wall: 'へいがあって通れません',
-    slope: '坂は、矢印の向きにしか通れません',
-    visited: 'その家には、もう届けました',
+    slope: '坂は矢印の向きにしか通れません',
+    visited: 'その家にはもう届けました',
     chatty: '長話の家はいちばんさいごに',
     absent: 'まだ留守です。半分と\u2060どけると帰ってきます',
     early: 'もう寝てしまいました。半分までに行く家です',
@@ -220,8 +220,8 @@
   });
 
   // ---- 初めての人に、手で見せる ----
-  const FIRST_LINE = HAND.touch ? 'となりの家へ、指でなぞる' : 'となりの家へ。クリックか矢印キー';
-  let newWall = false; // この町で、初めてへいを見る
+  const FIRST_LINE = HAND.touch ? 'となりの家へ指でなぞる' : 'となりの家へ。クリックか矢印キー';
+  let newWall = false; // この町で初めてへいを見る
   function novice() {
     return !load('rules', 0) && best < 1 && !seen.length && !loadDays().length && !Object.keys(dailyLog).length;
   }
@@ -242,7 +242,7 @@
     const left = puzzle.n - path.length;
     if (puzzle.tiny) {
       if (solved) return ['全部の家にとどけた！', 'good'];
-      if (stuck.size) return ['ふるえている家に、もう行けない', 'warn'];
+      if (stuck.size) return ['ふるえている家にもう行けない', 'warn'];
       if (puzzle.tiny === 'home' && path.length === 1) return [FIRST_LINE, 'teach'];
       if (puzzle.tiny === 'absent' && path.length - 1 >= puzzle.half) return ['半分とどけたら、帰ってきた', 'teach'];
       return [puzzle.line, 'teach'];
@@ -251,14 +251,14 @@
       return [fmtTime(clock.ms) + (hints ? '・ヒント' + hints + '回' : '・ヒントなし'), 'good'];
     }
     if (badFrom > 0) return ['赤い線からは、全部は回れません。赤丸の家をタップして戻します', 'warn'];
-    if (hintCell >= 0) return ['赤丸の家が、つぎの1軒です', ''];
-    if (stuck.size) return ['ふるえている家に、もう行けません。少し戻します', 'warn'];
+    if (hintCell >= 0) return ['赤丸の家がつぎの1軒です', ''];
+    if (stuck.size) return ['ふるえている家にもう行けません。少し戻します', 'warn'];
     if (mode === 'endless' && level === 1) {
       if (novice()) return [path.length === 1 ? FIRST_LINE : '全部の家に、1回ずつ（あと' + left + '軒）', 'teach'];
-      return [path.length === 1 ? 'となりの家へ、指でなぞります' : '全部の家に1回ずつ（あと' + left + '軒）', ''];
+      return [path.length === 1 ? 'となりの家へ指でなぞります' : '全部の家に1回ずつ（あと' + left + '軒）', ''];
     }
     if (path.length === 1 && newWall) return ['へいのある所は通れません', ''];
-    if (path.length === 1) return ['全部の家に1回ずつ、とどけます', ''];
+    if (path.length === 1) return ['全部の家に1回ずつとどけます', ''];
     return ['あと' + left + '軒', ''];
   }
   function showMsg(text, cls) {
@@ -598,7 +598,7 @@
         publishRecord();
         postResult(
           '回覧板 Lv.' + level + '（' + puzzle.cols + '×' + puzzle.rows + 'の町）のまま\n' +
-            (keepN + 1) + '町つづけて、全部の家に届けた',
+            (keepN + 1) + '町つづけて全部の家に届けた',
           () => root.KairanPhoto.ofTown(puzzle, path, ['Lv.' + level, keepN + 1 + '町め', fmtTime(clock.ms)]),
         );
         return setBar();
@@ -692,7 +692,7 @@
   function helpSheet() {
     openSheet(
       '<h2>遊び方</h2><ul class="rules">' +
-        '<li>' + B.icon('board') + '<div><b>となりの家へ、なぞる</b><span>回覧板のある家から、線がのびます。</span></div></li>' +
+        '<li>' + B.icon('board') + '<div><b>となりの家へなぞる</b><span>回覧板のある家から線がのびます。</span></div></li>' +
         '<li>' + B.icon('on') + '<div><b>全部の家に1回ずつ</b><span>同じ家は2回通れません。</span></div></li>' +
         '<li class="plain"><div><b>戻るとき</b><span>線を逆になぞるか、線の上の家をタップ。もう行けない家ができると、ふるえて知らせます。</span></div></li>' +
         '<li class="plain"><div><b>ヒント</b><span>1つの町に3回。1分たつごとに1回ふえます。</span></div></li>' +
@@ -709,7 +709,7 @@
       '<div class="kairan"><i class="kclip" aria-hidden="true"></i><p class="kdate">' + md + '</p><h2>回覧</h2><ol>' +
         run.times.map((t, i) => '<li>' + B.thumb(run.towns[i].p, run.towns[i].path) + '<b>' + (i + 1) + '丁目</b><span class="ktime">' + fmtClock(t) + '</span><i class="hanko" style="--k:' + i + '" aria-label="済">済</i></li>').join('') +
         '</ol><p class="ktotal"><span>ぜんぶで</span><b>' + fmtTime(r.total) + '</b></p></div>' +
-        '<p>' + (run.hints ? 'ヒント' + run.hints + '回' : 'ヒントなし') + (r.cmp ? '。' + r.cmp : '') + '。' + (r.prev ? '今日の記録は、最初の1回（' + fmtTime(r.prev.ms) + '）のままです。' : streakLine(r.st) + '。') + '<br>あしたの町は0時にかわります。</p>' +
+        '<p>' + (run.hints ? 'ヒント' + run.hints + '回' : 'ヒントなし') + (r.cmp ? '。' + r.cmp : '') + '。' + (r.prev ? '今日の記録は最初の1回（' + fmtTime(r.prev.ms) + '）のままです。' : streakLine(r.st) + '。') + '<br>あしたの町は0時にかわります。</p>' +
         '<div class="actions"><button class="btn" type="button" data-act="title">タイトルへ</button>' +
         '<button class="btn primary" type="button" data-act="endless">どんどん遊ぶ</button></div>',
       null,

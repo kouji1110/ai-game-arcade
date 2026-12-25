@@ -16,9 +16,9 @@ const SPECIAL = {
   かえる: { tag: 'さかさま', how: 'ことばが、ひっくりかえる', all: (s) => [...s].reverse().map((c, i) => [c, s.length - 1 - i]) },
   ぞう: { tag: 'さいごが\n2つに', how: 'さいごの字が、1つふえる', all: (s) => [...[...s].map((c, i) => [c, i]), [[...s].pop(), s.length - 1]] },
   まむし: { tag: 'まを むし', how: '「ま」をむしする', map: { ま: '' } },
-  おおかみ: { tag: 'っ→つ', how: '「っ」「ゃ」など、小さい字が大きくなる', each: (c) => LARGE[SMALL.indexOf(c)] ?? c },
-  てん: { tag: '゛がつく', how: 'はじめの字に、点（゛）をつける', each: (c, i) => (!i && /[か-とは-ほ]/.test(c) ? dots(c, '\u3099') : c) },
-  てんとうむし: { tag: 'てんをむし', how: '点（゛や゜）などを、むしする', each: (c) => c.normalize('NFD')[0] },
+  おおかみ: { tag: 'っ→つ', how: '「っ」「ゃ」など小さい字が大きくなる', each: (c) => LARGE[SMALL.indexOf(c)] ?? c },
+  てん: { tag: '゛がつく', how: 'はじめの字に点（゛）をつける', each: (c, i) => (!i && /[か-とは-ほ]/.test(c) ? dots(c, '\u3099') : c) },
+  てんとうむし: { tag: 'てんをむし', how: '点（゛や゜）などをむしする', each: (c) => c.normalize('NFD')[0] },
 };
 /** 字に点をつける。つけられない字は、そのまま。 */
 const dots = (c, mark) => {

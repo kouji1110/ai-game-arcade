@@ -5,7 +5,7 @@ import { PAGE_COUNT } from '../lib/nikki';
 
 <BaseLayout
   title="あしたの人と、交換日記"
-  description="相手は、あなたの今日を、もう使いおわった人です。1日に1ページだけ、夜の11時57分にノートが入れかわります。あなたの答えや絵で、次の日のページが変わります。全部で14日。"
+  description="相手はあなたの今日をもう使いおわった人です。1日に1ページだけ、夜の11時57分にノートが入れかわります。あなたの答えや絵で次の日のページが変わります。全部で14日。"
 >
   <section class="nk" data-nikki>
     <div class="nk-scene" data-nk-scene>
@@ -18,7 +18,7 @@ import { PAGE_COUNT } from '../lib/nikki';
         </button>
       </h1>
       <div class="nk-board">
-        <p class="nk-led" data-nk-led>相手は、あなたの今日を、もう使いおわった人です。</p>
+        <p class="nk-led" data-nk-led>相手はあなたの今日をもう使いおわった人です。</p>
         <p class="nk-led2" data-nk-led2>1日に1ページ、2分ほど。答えると、夜の11時57分にノートが入れかわって、あした返事が来ます。全部で{PAGE_COUNT}日。</p>
         <button type="button" class="btn btn-hi" data-nk-start>1日目をひらく</button>
       </div>
@@ -40,7 +40,7 @@ import { PAGE_COUNT } from '../lib/nikki';
       </article>
       <nav class="nk-pages" aria-label="ノートのページ" data-nk-nav></nav>
       <div class="nk-keep" data-nk-keep>
-        <button type="button" class="btn nk-shut" data-nk-shut>とじて、ベンチに置く</button>
+        <button type="button" class="btn nk-shut" data-nk-shut>とじてベンチに置く</button>
         <p>あなたの答えと絵は、このブラウザの中だけにあります。どこへも送りません。</p>
         <button type="button" class="btn nk-shut" data-nk-again hidden>新しいノートではじめる</button>
       </div>
@@ -120,11 +120,11 @@ import { PAGE_COUNT } from '../lib/nikki';
       if (state === 'none') return;
       const at = book.length;
       const [led, led2, press] = {
-        new: [`${at + 1}日目のページが、来ています`, `「${PAGES[at]?.title}」。きのうの答えに、返事も書いてあります。`],
-        open: [`${at}日目のページが、ひらいたままです`, '答えると、次の日に返事が来ます。'],
-        later: [`${at + 1}日目は、今夜11時57分に来ます`, `${wait()}。ノートは、このベンチに置いてあります。`],
-        done: [`${PAGE_COUNT}日ぶん、ぜんぶ読みました`, '時計は、今夜も3分、進んでいます。'],
-      }[state].concat({ new: `${at + 1}日目をひらく`, open: `${at}日目をひらく`, later: 'もう一度、ひらく', done: 'はじめから読みかえす' }[state]);
+        new: [`${at + 1}日目のページが来ています`, `「${PAGES[at]?.title}」。きのうの答えに返事も書いてあります。`],
+        open: [`${at}日目のページがひらいたままです`, '答えると、次の日に返事が来ます。'],
+        later: [`${at + 1}日目は今夜11時57分に来ます`, `${wait()}。ノートはこのベンチに置いてあります。`],
+        done: [`${PAGE_COUNT}日ぶん、ぜんぶ読みました`, '時計は今夜も3分、進んでいます。'],
+      }[state].concat({ new: `${at + 1}日目をひらく`, open: `${at}日目をひらく`, later: 'もう一度ひらく', done: 'はじめから読みかえす' }[state]);
       const put = (name: string, text: string) => { if ($(name).textContent !== text) $(name).textContent = text; };
       put('led', led!);
       put('led2', led2!);
@@ -164,7 +164,7 @@ import { PAGE_COUNT } from '../lib/nikki';
       const strokes: Stroke[] = [];
       let line: Stroke | null = null;
       const field = el('div', 'nk-field');
-      field.innerHTML = `<svg viewBox="0 0 ${FIELD.w} ${FIELD.h}" role="img" aria-label="絵をかく四角"></svg><p>${matchMedia('(pointer: coarse)').matches ? '「かきはじめる」を押すと、指でかけます' : 'ここに、マウスでかきます'}</p>`;
+      field.innerHTML = `<svg viewBox="0 0 ${FIELD.w} ${FIELD.h}" role="img" aria-label="絵をかく四角"></svg><p>${matchMedia('(pointer: coarse)').matches ? '「かきはじめる」を押すと、指でかけます' : 'ここにマウスでかきます'}</p>`;
       const svg = field.firstElementChild!;
       const row = el('div', 'nk-row');
       const coarse = matchMedia('(pointer: coarse)').matches;
@@ -312,7 +312,7 @@ import { PAGE_COUNT } from '../lib/nikki';
       $('date').textContent = dateWords(book[i].d);
       $('title').textContent = PAGES[i].title;
       $('gap').hidden = gap < 1;
-      $('gap').textContent = `ノートは、${gap}日お休みでした。ベンチは、毎晩ふいておきました。`;
+      $('gap').textContent = `ノートは${gap}日お休みでした。ベンチは毎晩ふいておきました。`;
       const told = book[5]?.on ? KAKUSHI.findIndex(([page]) => page === i) : -1;
       words($('reply'), reply);
       words($('lines'), lines, told < 0 ? undefined : [...PAGES[5].ask.type === 'pick' ? PAGES[5].ask.options[told] : ''].map((_c, k) => KAKUSHI[told][1] + k));
@@ -339,15 +339,15 @@ import { PAGE_COUNT } from '../lib/nikki';
       if (!next) return;
       const state = waiting(book, platformDay(now()));
       if (state === 'done') {
-        next.textContent = 'ノートは、これでいっぱいです。下の番号から、いつでも読みかえせます。';
+        next.textContent = 'ノートはこれでいっぱいです。下の番号からいつでも読みかえせます。';
         return;
       }
       if (state === 'new') {
         if (next.querySelector('button')) return;
-        next.replaceChildren('ノートが、入れかわりました。', button(`${book.length + 1}日目をひらく`, 'btn btn-hi', turn));
+        next.replaceChildren('ノートが入れかわりました。', button(`${book.length + 1}日目をひらく`, 'btn btn-hi', turn));
         return;
       }
-      const text = `返事は、今夜11時57分に来ます。${wait()}。`;
+      const text = `返事は今夜11時57分に来ます。${wait()}。`;
       if (next.textContent !== text) next.textContent = text;
     }
     function turn() {

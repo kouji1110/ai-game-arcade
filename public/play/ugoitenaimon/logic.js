@@ -7,8 +7,8 @@
  */
 export const PHRASE = [...'だるまさんがころんだ'];
 export const LOOK = 3.2; // ふりむいて見ていられる時間
-export const TURN = 0.24; // 「だ」から、目に入るまで
-export const TIP = 0.35; // 片足の子が、足を出す前に ぐらっと している秒
+export const TURN = 0.24; // 「だ」から目に入るまで
+export const TIP = 0.35; // 片足の子が足を出す前に ぐらっと している秒
 export const TOUCH = 1; // ここまで来たら、せなかにタッチ
 export const CREEP = 0.05; // これより速ければ「うごいている」
 export const FASTEST = 0.15; // どんなに早口でも、1文字にかかる時間
@@ -22,11 +22,11 @@ const N = PHRASE.length;
 export const KIDS = {
   gen: { name: 'ゲン', tall: 1.32, top: 1.05, stop: 0.34, react: 0.12, margin: 0.04, mem: 0.15, note: 'いまの 速さだけで、走る' },
   non: { name: 'ノンちゃん', tall: 0.98, top: 0.7, stop: 0.62, react: 0.2, margin: 0.3, mem: 0.4, wobbly: true, note: '小さい。ぴたっと 止まれない' },
-  mio: { name: 'ミオ', tall: 1.36, top: 0.85, stop: 0.26, react: 0.12, margin: 0.2, mem: 1, note: 'まえの リズムを、おぼえている' },
+  mio: { name: 'ミオ', tall: 1.36, top: 0.85, stop: 0.26, react: 0.12, margin: 0.2, mem: 1, note: 'まえの リズムをおぼえている' },
   tama: { name: 'タマキ', tall: 1.24, top: 0.9, stop: 0.2, react: 0.1, margin: 0.12, mem: 0.5, sway: 1.1, note: 'ぴたっと 止まる。でも、風船が' },
   futago: { name: 'ふたご', tall: 1.16, top: 0.8, stop: 0.42, react: 0.18, margin: 0.22, mem: 0.6, two: true, note: 'マフラーが 1本しか ない' },
   haka: { name: 'ハカセ', tall: 1.3, top: 0.8, stop: 0.24, react: 0.12, margin: 0.1, mem: 0.75, count: true, note: 'リズムが ばらばらだと、用心する' },
-  bucho: { name: '部長', tall: 0.34, top: 0.33, stop: 0, react: 0, margin: 0, mem: 0, kame: true, note: 'うごいた ところを、だれも 見ていない' },
+  bucho: { name: '部長', tall: 0.34, top: 0.33, stop: 0, react: 0, margin: 0, mem: 0, kame: true, note: 'うごいた ところをだれも 見ていない' },
 };
 
 /** chants: 日がしずむまでに言える回数。goal: 帰る前につかまえたい人数。from: はじめの遠さ。 */
@@ -76,7 +76,7 @@ export function open(ev) {
     said: 0,
     since: 0,
     began: 0, // 1文字めを言った時
-    beats: [], // この回の、文字と文字のあいだ
+    beats: [], // この回の文字と文字のあいだ
     profile: Array.from({ length: N }, () => ev.usual ?? USUAL),
     spread: 0,
     phase: 'wall', // wall → turn → look → wall … → over
@@ -96,8 +96,8 @@ export function open(ev) {
       moved: false,
       swayAt: 0, // 見られてから、ゆれている秒
       tipAt: 0, // 片足で止まってしまい、たえきれなくなる時刻
-      stopAt: 0, // 何文字めで、止まったか
-      belief: null, // 「だ」の直前に、あと何秒あると思っていたか
+      stopAt: 0, // 何文字めで止まったか
+      belief: null, // 「だ」の直前にあと何秒あると思っていたか
       stirred: '', // この回、何がうごいたか（body / tip / balloon）
       freshAt: -9,
       hops: 0,
@@ -282,10 +282,10 @@ export function thought(g) {
   const all = g.kids.filter((k) => !k.kame);
   const k = all.find((q) => !q.out && q.stirred) ?? all.find((q) => g.log.at(-1)?.caught.includes(q.id));
   if (k) {
-    if (k.stirred === 'tip') return `${k.name}は、片足で 止まって、ぐらっと した`;
+    if (k.stirred === 'tip') return `${k.name}は片足で 止まってぐらっと した`;
     if (k.stirred === 'balloon') return `${k.name}は 止まった。でも、風船は ゆれていた`;
-    if (k.belief?.going) return `${k.name}「まだ ${k.belief.left.toFixed(1)}秒 ある」と 思って、走ってた`;
-    return `${k.name}は、止まりかけて、まにあわなかった`;
+    if (k.belief?.going) return `${k.name}「まだ ${k.belief.left.toFixed(1)}秒 ある」と 思って走ってた`;
+    return `${k.name}は止まりかけて、まにあわなかった`;
   }
   const early = all.filter((q) => !q.out && q.stopAt).sort((a, b) => a.stopAt - b.stopAt)[0];
   return early ? `${early.name}は「${PHRASE[early.stopAt - 1]}」で、もう 止まってた` : '';

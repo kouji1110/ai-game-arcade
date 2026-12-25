@@ -11,7 +11,7 @@ export const MIN_WIDTH = 6;
 export const MAX_WIDTH = 12;
 export const MAX_HONNE = 8;
 export const MAX_NAME = 10;
-const MIN_HIDDEN = 7; // 本音が出る幅は、これ以上
+const MIN_HIDDEN = 7; // 本音が出る幅はこれ以上
 
 interface Part {
   line: number;

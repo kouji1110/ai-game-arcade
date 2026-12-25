@@ -110,7 +110,7 @@ function postResult(text, day) {
   let image;
   try {
     image = photo(S.days, S.ps, S.days.map((d, i) => dayScore(S.ps[i], d.rained)), S.mode === 'daily');
-  } catch (e) {} // 絵がなくても、文は送れる
+  } catch (e) {} // 絵がなくても文は送れる
   try {
     parent.postMessage({ type: 'arcade:result', slug: SLUG, text: text, image: image, day: day }, location.origin);
   } catch (e) {}
@@ -412,7 +412,7 @@ function renderDay() {
   });
   if (S.teach && !S.i) {
     tagSigns();
-    $('scene').insertAdjacentHTML('beforeend', '<p>1日目だけ、しるしの意味が見えます</p>');
+    $('scene').insertAdjacentHTML('beforeend', '<p>1日目だけしるしの意味が見えます</p>');
   }
   const word = !S.teach ? '' : S.i === 0 ? 'あしたは降る？　傘を回して%で言う' : S.i === 1 ? 'ここからはヒントなし。天気に関係ないしるしもまじっています' : '';
   lead(word);
@@ -458,7 +458,7 @@ function send() {
   else if (p <= 40) key = d.rained ? 'wetLow' : 'dryLow';
   $('voice').textContent = VOICES[key][S.i % 2];
   // 点の決まりは、はじめて点が付いたここで言う
-  if (S.teach && !S.i) $('voice').textContent = p === 50 ? '50%は何も言わないのと同じで、0点です。言い切るほど、当たれば増え、外すと大きく減ります。' : (d.rained ? p : 100 - p) > 50 ? '当たり。もっと言い切れば、もっと高い点。外すと、大きく減ります。' : 'はずれ。言い切って外すほど、大きく減ります。迷う日は、50%の近くへ。';
+  if (S.teach && !S.i) $('voice').textContent = p === 50 ? '50%は何も言わないのと同じで、0点です。言い切るほど当たれば増え、外すと大きく減ります。' : (d.rained ? p : 100 - p) > 50 ? '当たり。もっと言い切れば、もっと高い点。外すと、大きく減ります。' : 'はずれ。言い切って外すほど大きく減ります。迷う日は、50%の近くへ。';
   $('next').textContent = S.i + 1 >= S.days.length ? '結果を見る' : '次の夕方へ';
   if (!$('signs').querySelector('em')) tagSigns();
   lead('');
@@ -565,7 +565,7 @@ function finish() {
     <h3>放送した日</h3>
     <ol class="days">${dayRows}</ol>
     <h3>しるしの強さ（今回見たもの）</h3>
-    <p class="note">この町の決まりです。ねこや茶柱には、何の関係もありません。</p>
+    <p class="note">この町の決まりです。ねこや茶柱には何の関係もありません。</p>
     <ul class="effects">${eff}</ul>
     <h3>言った%と、本当に降ったわりあい</h3>
     ${honestHtml()}
@@ -645,7 +645,7 @@ function closeSheet() {
 }
 function helpHtml() {
   return `<h2 id="sheetTitle">点のつき方</h2>
-  <p>1日の点は、あなたの言った%と、本当に降ったかで決まります。</p>
+  <p>1日の点はあなたの言った%と、本当に降ったかで決まります。</p>
   <table class="pts"><thead><tr><th>言った%</th><th>降った日</th><th>降らなかった日</th></tr></thead><tbody>
   ${[0, 20, 50, 80, 100].map((p) => `<tr><td>${icon(p)}${p}%</td><td>${signed(dayScore(p, true))}点</td><td>${signed(dayScore(p, false))}点</td></tr>`).join('')}
   </tbody></table>
@@ -653,7 +653,7 @@ function helpHtml() {
   <p>町の空には決まりがあります。効くしるしと、何の関係もないしるしがまじっています。どちらだったかは、あくる朝、しるしのカードで分かります。</p>
   <p>しるしのとおりに言っても、たまたま外れる日はあります。運で大きく動いたときは、終わりにそう言います。</p>
   ${oldBest() ? '<p>点の決まりが変わりました（前は50%が75点）。前の「さいこう」は、いまの点に直してあります。</p>' : ''}
-  <p class="small">操作: 傘をなぞって回す。＋−のボタンでも。キーボードは ←→ で10%ずつ、数字キーで 0〜90%、Enter で放送。</p>`;
+  <p class="small">操作: 傘をなぞって回す。＋−のボタンでも。キーボードは ←→ で10%ずつ数字キーで 0〜90%、Enter で放送。</p>`;
 }
 
 // ---------- 傘を回して決める ----------

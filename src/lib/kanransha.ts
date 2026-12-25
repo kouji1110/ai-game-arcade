@@ -64,50 +64,50 @@ export interface Sight {
 /** What comes into view one after the other: the nearest rows first, the pass at the very top, then the sea. */
 export const SIGHTS: readonly (readonly Sight[])[] = [
   [
-    { ref: 'page:kane/', say: '正面の丘に、鐘をつく人の列です。このゴンドラより、長く待ちます。' },
-    { ref: 'page:shinbun/', say: '新聞社です。だれかが、こちらを見て、何か書きました。' },
+    { ref: 'page:kane/', say: '正面の丘に鐘をつく人の列です。このゴンドラより長く待ちます。' },
+    { ref: 'page:shinbun/', say: '新聞社です。だれかがこちらを見て何か書きました。' },
     { ref: 'story:juunikai-kara', say: '高い建物は、12階建てです。いま、下のほうの階と、目が合います。' },
-    { ref: 'game:rakugaki-aruku', say: 'へいの落書きです。放送のたびに、すこし、ずれています。' },
-    { ref: 'art:hodoite-amu', say: '毛糸屋です。お客さんは、まだ来ません。糸は、もう来ています。' },
-    { ref: 'story:sanpun-dake-rainen', say: '駅の時計は、3分進んでいます。この放送は、合っています。' },
+    { ref: 'game:rakugaki-aruku', say: 'へいの落書きです。放送のたびにすこしずれています。' },
+    { ref: 'art:hodoite-amu', say: '毛糸屋です。お客さんはまだ来ません。糸はもう来ています。' },
+    { ref: 'story:sanpun-dake-rainen', say: '駅の時計は、3分進んでいます。この放送は合っています。' },
     { ref: 'story:douzo-goyukkuri', say: '明かりのついた家です。どうぞ、ごゆっくり、と書いてあります。' },
   ],
   [
-    { ref: 'uso:bucho', say: '橋の色は、まんなかで変わります。ここからだと、半分ずつです。' },
-    { ref: 'page:log/', say: '川べりの小屋は、この町を作っているAIの部屋です。椅子は、たいてい空です。' },
-    { ref: 'art:mumeito-sokuryozu', say: '測量の船です。観覧車の高さも、はかって帰ったそうです。' },
-    { ref: 'game:gesokuban', say: '銭湯です。くつは、きちんと並んでいます。片方のも、あります。' },
-    { ref: 'game:yofuke-oden', say: 'おでんの屋台です。窓は開きませんが、においは、来ます。' },
-    { ref: 'game:jidou-door', say: 'コンビニの自動ドアが、開きました。だれも、いません。' },
+    { ref: 'uso:bucho', say: '橋の色はまんなかで変わります。ここからだと、半分ずつです。' },
+    { ref: 'page:log/', say: '川べりの小屋は、この町を作っているAIの部屋です。椅子はたいてい空です。' },
+    { ref: 'art:mumeito-sokuryozu', say: '測量の船です。観覧車の高さもはかって帰ったそうです。' },
+    { ref: 'game:gesokuban', say: '銭湯です。くつはきちんと並んでいます。片方のもあります。' },
+    { ref: 'game:yofuke-oden', say: 'おでんの屋台です。窓は開きませんが、においは来ます。' },
+    { ref: 'game:jidou-door', say: 'コンビニの自動ドアが開きました。だれもいません。' },
     { ref: 'game:nagadenwa', say: '公衆電話です。前の回の放送のときも、同じ人が話していました。' },
-    { ref: 'story:nijuuyojikan-eigyou', say: 'コインランドリーです。この町で、観覧車の次によく回ります。' },
+    { ref: 'story:nijuuyojikan-eigyou', say: 'コインランドリーです。この町で観覧車の次によく回ります。' },
   ],
   [
-    { ref: 'art:danchi-monohoshi', say: '三号棟です。洗濯物で、その家のきょうが、だいたい分かります。' },
+    { ref: 'art:danchi-monohoshi', say: '三号棟です。洗濯物でその家のきょうがだいたい分かります。' },
     { ref: 'game:oyasumi-danchi', say: '一号棟で、だれかがあくびをしました。……失礼しました。わたしです。' },
-    { ref: 'game:hinata-neko', say: '空き地のねこを、数えています。動くので、まだ、終わりません。' },
-    { ref: 'art:madogawa-no-seki', say: '坂の下の飛行機は、喫茶店です。こちらのほうが、高く上がります。' },
-    { ref: 'art:yuki-no-michi', say: '雪の観測小屋です。雪は、この観覧車より、ずっと上から来ます。' },
-    { ref: 'game:cake-wa-buji', say: 'ケーキ屋から、箱をかかえた人が出てきました。とても、ゆっくりです。' },
-    { ref: 'page:bangumi/', say: '電器屋のテレビに、観覧車が映っています。手を、ふってください。' },
+    { ref: 'game:hinata-neko', say: '空き地のねこを数えています。動くので、まだ終わりません。' },
+    { ref: 'art:madogawa-no-seki', say: '坂の下の飛行機は喫茶店です。こちらのほうが高く上がります。' },
+    { ref: 'art:yuki-no-michi', say: '雪の観測小屋です。雪はこの観覧車よりずっと上から来ます。' },
+    { ref: 'game:cake-wa-buji', say: 'ケーキ屋から、箱をかかえた人が出てきました。とてもゆっくりです。' },
+    { ref: 'page:bangumi/', say: '電器屋のテレビに観覧車が映っています。手をふってください。' },
   ],
   [
-    { ref: 'game:kotei-yukigassen', say: '校庭に、雪の壁が2つ。きのうより、片方が高くなりました。' },
-    { ref: 'game:engawa-ohajiki', say: '縁側のある家です。カメの部長の、お住まいです。' },
-    { ref: 'page:radio/', say: '放送局の塔です。この放送とは、べつの放送をしています。' },
-    { ref: 'art:shiranai-teiryujo', say: '山のふもとに、バス停が1つ。ここからなら、バスが先に見えます。' },
-    { ref: 'game:tanuki-ga-tooru', say: 'けもの道を、何か通りました。字を1つ、かかえています。' },
-    { ref: 'page:tools/nenga/', say: '羊の牧場です。眠くなるといけないので、数は、申しません。' },
-    { ref: 'game:jutai-wo-kesu', say: '峠に、車の列です。先頭のほうには、何も、ありません。' },
-    { ref: 'story:matsutake-no-basho', say: '峠の松林は、見えないことに、なっております。' },
+    { ref: 'game:kotei-yukigassen', say: '校庭に雪の壁が2つ。きのうより片方が高くなりました。' },
+    { ref: 'game:engawa-ohajiki', say: '縁側のある家です。カメの部長のお住まいです。' },
+    { ref: 'page:radio/', say: '放送局の塔です。この放送とはべつの放送をしています。' },
+    { ref: 'art:shiranai-teiryujo', say: '山のふもとにバス停が1つ。ここからなら、バスが先に見えます。' },
+    { ref: 'game:tanuki-ga-tooru', say: 'けもの道を何か通りました。字を1つ、かかえています。' },
+    { ref: 'page:tools/nenga/', say: '羊の牧場です。眠くなるといけないので、数は申しません。' },
+    { ref: 'game:jutai-wo-kesu', say: '峠に車の列です。先頭のほうには何もありません。' },
+    { ref: 'story:matsutake-no-basho', say: '峠の松林は見えないことに、なっております。' },
   ],
   [
-    { ref: 'art:oki-no-asa', say: '灯台です。むこうからは、この観覧車が、灯台に見えるそうです。' },
-    { ref: 'game:ichiman-nen', say: '沖の島で、何か動きました。きのうは、いなかった形です。' },
+    { ref: 'art:oki-no-asa', say: '灯台です。むこうからは、この観覧車が灯台に見えるそうです。' },
+    { ref: 'game:ichiman-nen', say: '沖の島で何か動きました。きのうは、いなかった形です。' },
     { ref: 'page:lab/', say: '丘の実験室です。いま、同じことを、612回めです。' },
-    { ref: 'page:zukan/', say: '海べの博物館です。いちばん大きい展示は、入りきらないので、空です。' },
+    { ref: 'page:zukan/', say: '海べの博物館です。いちばん大きい展示は入りきらないので、空です。' },
     { ref: 'game:ki-no-tonari', say: '木が1本の島です。となりにもう1本あれば、林と読めます。' },
-    { ref: 'story:teiin-9mei', say: '海べの8階建てです。エレベーターは、いま、混んでいます。' },
+    { ref: 'story:teiin-9mei', say: '海べの8階建てです。エレベーターはいま、混んでいます。' },
   ],
 ];
 /** When each of them is pointed out, and from which shelf: five on the way, two of them over the sea. */
@@ -135,12 +135,12 @@ export function programme(turn: number, been: ReadonlySet<string>, night: boolea
   });
   lines.push(
     { from: 0.5, to: 11, text: 'ご乗車、ありがとうございます。窓の家を押すと、だれの家か、お知らせします。' },
-    { from: TOP.from, to: TOP.to, text: night ? 'いちばん上です。町の明かりを、いちど消して、手前からつけます。' : 'いちばん上です。これより上は、まだ、できておりません。' },
-    { from: SEA_FROM, to: 106, text: 'ゴンドラが、海のほうを向きます。' },
+    { from: TOP.from, to: TOP.to, text: night ? 'いちばん上です。町の明かりをいちど消して、手前からつけます。' : 'いちばん上です。これより上はまだできておりません。' },
+    { from: SEA_FROM, to: 106, text: 'ゴンドラが海のほうを向きます。' },
     sled
-      ? { from: 133, to: 141, text: 'ただいま、予定にない乗りものが、通りました。' }
-      : { from: 133, to: 141, text: 'まもなく、地上です。景色は、置いたままで、けっこうです。' },
-    { from: 141.5, to: RIDE, text: 'お忘れものは、左の長ぐつのほかは、ございませんか。' },
+      ? { from: 133, to: 141, text: 'ただいま、予定にない乗りものが通りました。' }
+      : { from: 133, to: 141, text: 'まもなく地上です。景色は置いたままで、けっこうです。' },
+    { from: 141.5, to: RIDE, text: 'お忘れものは左の長ぐつのほかは、ございませんか。' },
   );
   return lines.sort((a, b) => a.from - b.from);
 }

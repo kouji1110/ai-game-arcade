@@ -222,7 +222,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'wall', age: 0, dur: 7, caption: '川ぞいの長屋で生まれる。\n部屋の壁は、船のペンキの残りで、半分が緑、半分が赤。',
+    id: 'wall', age: 0, dur: 7, caption: '川ぞいの長屋で生まれる。\n部屋の壁は船のペンキの残りで半分が緑、半分が赤。',
     sky: '#b7b2a6', ground: '#a9764c', groundY: 200, ink: CORD, width: 6,
     line: wallLine,
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; twoColours(ctx, v, 200, ramp(t, 0.6, 5.6)); },
@@ -265,7 +265,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'board', age: 18, dur: 7, caption: '電話局の交換手になる。\n最初の給料で、母にミシンの針を1箱買った。',
+    id: 'board', age: 18, dur: 7, caption: '電話局の交換手になる。\n最初の給料で母にミシンの針を1箱買った。',
     sky: '#5d4030', ground: DARKWOOD, groundY: 90, ink: RED, width: 11,
     cam: (t) => ({ x: lerp(-60, 20, ease(t / 8.5)), y: -20, zoom: lerp(1.12, 1.02, ease(t / 8.5)) }),
     glow: { x: 180, y: -260, r: 560, colour: '#ffcf87', a: 0.35 },
@@ -298,7 +298,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'two', age: 19, dur: 8, caption: '毎晩2時すぎ、港の倉庫から病院へ、電話をかける男の人がいた。\n声だけで覚え、顔は一度も見なかった。',
+    id: 'two', age: 19, dur: 8, caption: '毎晩2時すぎ、港の倉庫から病院へ電話をかける男の人がいた。\n声だけで覚え、顔は一度も見なかった。',
     sky: NIGHT, ground: DEEP, groundY: 180, ink: LAMP, width: 6,
     glow: { x: 0, y: 0, r: 520, colour: '#456a96', a: 0.55 },
     line: (t, v) => across(v, (x) => {
@@ -325,7 +325,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'song', age: 20, dur: 9, caption: '兄の結婚式で、父がはじめて人前で歌う。\nジェノヴァの歌で、意味の分かる人はひとりもいなかった。',
+    id: 'song', age: 20, dur: 9, caption: '兄の結婚式で父がはじめて人前で歌う。\nジェノヴァの歌で、意味の分かる人はひとりもいなかった。',
     sky: '#24304f', ground: '#6e4a3a', groundY: 190, ink: CORD, width: 5,
     glow: { x: 0, y: -60, r: 640, colour: '#ffb765', a: 0.6 },
     line: (t, v) => across(v, (x) => -300 + Math.abs(Math.sin(x / 105)) * 62 + Math.sin(t + x / 200) * 4),
@@ -369,7 +369,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'apart', age: 31, dur: 8, caption: '夫が、こわれた電話機を部品まで分解して直す。\n自分が毎晩つないでいた線の中身を、はじめて見た。',
+    id: 'apart', age: 31, dur: 8, caption: '夫がこわれた電話機を部品まで分解して直す。\n自分が毎晩つないでいた線の中身をはじめて見た。',
     sky: PLASTER, ground: WOOD, groundY: 170, ink: CORD, width: 7,
     glow: { x: 0, y: -330, r: 640, colour: '#fff4d2', a: 0.8 },
     line: (t, v) => bench(ramp(t, 1.4, 4.6), v),
@@ -382,7 +382,7 @@ const shots: Shot[] = [
     over: (ctx, t, a) => { ctx.globalAlpha = a; phone(ctx, 0, 176, 1.18, { apart: ramp(t, 1.4, 4.6) }); },
   },
   {
-    id: 'osaka', age: 41, dur: 8.5, caption: '日本の大阪のホテルへ、電話をつなぐ。言葉の通じない\n向こうの交換手と、12回の呼び出しを切らずに待った。',
+    id: 'osaka', age: 41, dur: 8.5, caption: '日本の大阪のホテルへ電話をつなぐ。言葉の通じない\n向こうの交換手と、12回の呼び出しを切らずに待った。',
     sky: '#3f5f86', ground: '#234062', groundY: 520, ink: CREAM, width: 6,
     line: (t, v) => {
       const pts = arc(0, 400, 470, 560, 0.565, 0.935, 120).map(([x, y]) => [x, y + pulse('osaka', t, x, -400, 400, 22)] as Pt);
@@ -412,7 +412,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'boat', age: 42, dur: 7, caption: '息子のダニエルと、友だちのパブロが、\n台所の机で、同じ船を左と右から描く。',
+    id: 'boat', age: 42, dur: 7, caption: '息子のダニエルと、友だちのパブロが、\n台所の机で同じ船を左と右から描く。',
     sky: PLASTER, ground: WOOD, groundY: 130, ink: CORD, width: 6,
     glow: { x: 0, y: -260, r: 620, colour: '#fff4d2', a: 0.8 },
     line: (_, v) => across(v, () => 96),
@@ -432,7 +432,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'twelve', age: 43, dur: 11, caption: 'パブロが、いなくなる。8月の夜勤で、その家へ外国から電話が来た。\n12回鳴らしても出ない。家を知っているとは、言わなかった。',
+    id: 'twelve', age: 43, dur: 11, caption: 'パブロがいなくなる。8月の夜勤でその家へ外国から電話が来た。\n12回鳴らしても出ない。家を知っているとは言わなかった。',
     sky: DEEP, ground: '#070d1a', groundY: 190, ink: '#8fa6bf', width: 6,
     glow: { x: 230, y: 60, r: 420, colour: '#31507a', a: 0.6 },
     cam: (t) => ({ x: lerp(-20, 40, ease(t / 11)), y: -20, zoom: lerp(1, 1.12, ease(t / 11)) }),
@@ -448,7 +448,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'screws', age: 53, dur: 7.5, caption: 'アルベルトが、心臓の病気で亡くなる。\n分解しかけの電話機は、ねじが3本外れたまま残った。',
+    id: 'screws', age: 53, dur: 7.5, caption: 'アルベルトが心臓の病気で亡くなる。\n分解しかけの電話機は、ねじが3本外れたまま残った。',
     sky: '#8f8579', ground: '#5c4334', groundY: 170, ink: CORD, width: 7,
     glow: { x: -380, y: -260, r: 520, colour: '#ffe6b8', a: 0.45 },
     line: (t, v) => [[-wide(v), 236], [-330, 236], ...coil([-330, 236], [-190, 244], 5, 13, 6), [-160, 246], [-140, 240 + Math.sin(t) * 0.6]],
@@ -469,7 +469,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'genoa', age: 55, dur: 8.5, caption: '父の生まれたジェノヴァで、父の歌の、知らなかった3番を\n教わる。紙のテーブルクロスに書いてもらった。',
+    id: 'genoa', age: 55, dur: 8.5, caption: '父の生まれたジェノヴァで父の歌の、知らなかった3番を\n教わる。紙のテーブルクロスに書いてもらった。',
     sky: '#a9d0d6', ground: '#3f7f8f', groundY: -40, ink: '#26407a', width: 4,
     glow: { x: 0, y: -260, r: 600, colour: '#fff4d2', a: 0.6 },
     cam: (t) => ({ x: 0, y: lerp(-30, 50, ease(t / 9)), zoom: lerp(1, 1.16, ease(t / 9)) }),
@@ -540,7 +540,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'eight', age: 69, dur: 8.5, caption: '兄が階段で転び、腰を痛める。ルシアは毎晩8時に電話をかけた。\n兄は、いつも7回目で出る。',
+    id: 'eight', age: 69, dur: 8.5, caption: '兄が階段で転び、腰を痛める。ルシアは毎晩8時に電話をかけた。\n兄はいつも7回目で出る。',
     sky: NIGHT, ground: DEEP, groundY: 180, ink: LAMP, width: 6,
     line: between('eight'),
     under: (ctx, t, a, v) => {
@@ -555,7 +555,7 @@ const shots: Shot[] = [
     over: (ctx, t, a) => { ctx.globalAlpha = a; held(ctx, HOME.x + 91, HOME.y + 126, 1); if (t > answered('eight')) held(ctx, HIS.x + 154, HIS.y + 122, -1); },
   },
   {
-    id: 'build', age: 71, dur: 9, caption: '10歳の孫のマルティナが、電話機を組み立てる。\n足りない4本目のねじは、ルシアが18年、だまって持っていた。',
+    id: 'build', age: 71, dur: 9, caption: '10歳の孫のマルティナが電話機を組み立てる。\n足りない4本目のねじはルシアが18年、だまって持っていた。',
     sky: PLASTER, ground: WOOD, groundY: 170, ink: CORD, width: 7,
     glow: { x: 0, y: -330, r: 640, colour: '#fff4d2', a: 0.8 },
     line: (t, v) => bench(1 - ramp(t, 1.6, 4.6), v),
@@ -590,7 +590,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'known', age: 77, dur: 8.5, caption: '記録を集める役所へ、ひとりで行く。\n「その家を、知っていました」。34年たって、はじめて人に言った。',
+    id: 'known', age: 77, dur: 8.5, caption: '記録を集める役所へひとりで行く。\n「その家を知っていました」。34年たって、はじめて人に言った。',
     sky: '#c3cbc6', ground: '#7c8b86', groundY: 200, ink: CORD, width: 5,
     glow: { x: -60, y: -260, r: 560, colour: '#ffffff', a: 0.5 },
     line: (t, v) => {
@@ -613,7 +613,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'dark', age: 79, dur: 9.5, caption: '兄が亡くなる。夜8時、いつもの番号をまわした。\n7回目で出るはずの兄を、12回まで待って、受話器を置いた。',
+    id: 'dark', age: 79, dur: 9.5, caption: '兄が亡くなる。夜8時、いつもの番号をまわした。\n7回目で出るはずの兄を、12回まで待って受話器を置いた。',
     sky: NIGHT, ground: DEEP, groundY: 180, ink: '#8fa6bf', width: 6,
     line: between('dark'),
     under: (ctx, t, a, v) => {
@@ -645,7 +645,7 @@ const shots: Shot[] = [
     over: (ctx, t, a) => { ctx.globalAlpha = a; held(ctx, HOME.x + 91, HOME.y + 126, 1); if (t > answered('thursday')) held(ctx, HIS.x + 139, HIS.y + 122, -1); },
   },
   {
-    id: 'again', age: 83, dur: 8.5, caption: '運搬橋が、57年ぶりに動きだす。マルティナと乗った。\nまんなかで、父の肩の上で聞いた運賃を、思い出した。',
+    id: 'again', age: 83, dur: 8.5, caption: '運搬橋が、57年ぶりに動きだす。マルティナと乗った。\nまんなかで父の肩の上で聞いた運賃を思い出した。',
     sky: '#bfd9dc', ground: '#567b8c', groundY: 130, ink: CORD, width: 6,
     glow: { x: -160, y: -40, r: 620, colour: '#fffbe6', a: 0.8 },
     cam: (t) => ({ x: 0, y: lerp(-20, 0, ease(t / 5)), zoom: lerp(1.02, 1.42, ease((t - 0.8) / 5)) }),
@@ -696,7 +696,7 @@ const shots: Shot[] = [
     over: (ctx, t, a) => { const b = beat('seven', t); ctx.globalAlpha = a; phone(ctx, 0, 176, 1.18, { shake: b > 0.4 ? Math.sin(t * 85) : 0, lift: ramp(t, 9.3, 10.2) }); },
   },
   {
-    id: 'voice', age: 85, dur: 7.5, caption: 'エミリオの声。「八時に、点検がなくて」\n「おまちください」と、マルティナは言った。',
+    id: 'voice', age: 85, dur: 7.5, caption: 'エミリオの声。「八時に点検がなくて」\n「おまちください」と、マルティナは言った。',
     sky: '#1d3153', ground: DEEP, groundY: 180, ink: LAMP, width: 6,
     line: between(undefined),
     under: (ctx, t, a, v) => twoWindows(ctx, t, a, v, '#e9cf96', '#ffe2a8', () => emilio(ctx, t, true, 15, t > 1.2 && t < 4 ? Math.abs(Math.sin(t * 6)) * 0.6 : 0), EMILIOS, () => {

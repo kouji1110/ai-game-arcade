@@ -24,9 +24,9 @@ const linesOf = (lines: string) =>
     <p class="back"><a href={radioPath(base)}>← ラジオ</a></p>
     <header class="radio-head">
       <h1>{BOX_TITLE}</h1>
-      <p>機械をのせていた箱から、おたよりが50通。新しいほうから読むので、どの話も、うしろから始まります。およそ15分。</p>
+      <p>機械をのせていた箱から、おたよりが50通。新しいほうから読むので、どの話もうしろから始まります。およそ15分。</p>
     </header>
-    <noscript><p>声で聞くには JavaScript が必要です。おたよりは、下で読めます。</p></noscript>
+    <noscript><p>声で聞くには JavaScript が必要です。おたよりは下で読めます。</p></noscript>
     <div class="radio-set">
       <div class="radio-view is-desk"><canvas data-hako-canvas role="img" aria-label="放送局の机。箱の中のおたよりが、1通ずつへっていく"></canvas><button type="button" class="btn radio-full-btn" data-radio-full>画面いっぱい</button></div>
       <div class="radio-say">
@@ -35,7 +35,7 @@ const linesOf = (lines: string) =>
         <div class="radio-keys">
           <button type="button" class="btn btn-hi" data-hako-play>はじめから聞く</button>
         </div>
-        <p class="radio-hint" data-hako-hint>音が出せないときも、文字で進みます。</p>
+        <p class="radio-hint" data-hako-hint>音が出せないときも文字で進みます。</p>
       </div>
     </div>
     <nav class="tsu-days hako-parts" aria-label="どこから聞くか">
@@ -127,9 +127,9 @@ const linesOf = (lines: string) =>
     const full = fullView(root.querySelector<HTMLElement>('.radio-set')!, signal, () => awake.check());
     const keys = () => {
       awake.check();
-      play.textContent = player?.playing ? '止める' : ended ? 'もう一度、はじめから' : player && player.t > 0 ? '続きを聞く' : n > 1 ? `${PARTS[n - 1].letters[0].no}通目から聞く` : 'はじめから聞く';
+      play.textContent = player?.playing ? '止める' : ended ? 'もう一度はじめから' : player && player.t > 0 ? '続きを聞く' : n > 1 ? `${PARTS[n - 1].letters[0].no}通目から聞く` : 'はじめから聞く';
       parts.forEach((b, i) => (i + 1 === n ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
-      $('hint').textContent = ended ? '下の「とどいた順」にならべかえると、話が前から読めます。' : '音が出せないときも、文字で進みます。';
+      $('hint').textContent = ended ? '下の「とどいた順」にならべかえると、話が前から読めます。' : '音が出せないときも文字で進みます。';
     };
     const open = (part: number) => {
       player?.close();

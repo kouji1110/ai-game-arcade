@@ -52,7 +52,7 @@ export function slim(strokes) {
   });
 }
 
-const GENE = [[1000, 0, 10], [1000, 0, 10], [1000, 0.35, 10]]; // 大きさ・ずれ・くせ。千分の1まで、そのまま
+const GENE = [[1000, 0, 10], [1000, 0, 10], [1000, 0.35, 10]]; // 大きさ・ずれ・くせ。千分の1までそのまま
 /**
  * card: { strokes, genes, name, to, from, say, color, depart, due, trips, walked, back }
  * depart と due はミリ秒、walked はこれまでに歩いた長さ（m）、back は返事かどうか。

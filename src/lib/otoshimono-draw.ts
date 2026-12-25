@@ -139,7 +139,7 @@ const SIDES: Readonly<Record<string, readonly [string, string]>> = {
   geta: [key + t(100, 108, 52, '#4a2c10', '七'), flip(key) + line('M52 60q-14-12-2-24t2-24M158 96q14-12 2-24t2-24M34 120q-12-10-2-20', '#cfe0ea', 5, 'opacity=".8"') + `<circle cx="92" cy="96" r="14" fill="#eef7fb" opacity=".9"/><circle cx="110" cy="112" r="9" fill="#eef7fb" opacity=".9"/><circle cx="112" cy="88" r="6" fill="#eef7fb" opacity=".9"/>`],
   coaster: [
     coaster + `<circle cx="112" cy="110" r="46" fill="none" stroke="#7a4a22" stroke-width="6" opacity=".75"/><path d="M66 114a46 46 0 0 0 22 36" fill="none" stroke="#7a4a22" stroke-width="10" stroke-linecap="round" opacity=".6"/><circle cx="52" cy="70" r="5" fill="#7a4a22" opacity=".7"/>` + t(100, 60, 14, '#5b4a2c', '窓側') + t(104, 118, 30, '#5b4a2c', '12A'),
-    coaster + turn(0, `<g transform="translate(100 72) rotate(62) scale(.9)">${p('M0-46q8 8 8 26l44 28v11l-44-13l-3 24l14 11v8l-19-5l-19 5v-8l14-11l-3-24l-44 13v-11l44-28q0-18 8-26z', '#40557c')}</g>`) + t(100, 138, 14, '#5b4a2c', 'もう飛びません') + t(100, 156, 9.5, '#8a7650', 'ベルトは、お好みで'),
+    coaster + turn(0, `<g transform="translate(100 72) rotate(62) scale(.9)">${p('M0-46q8 8 8 26l44 28v11l-44-13l-3 24l14 11v8l-19-5l-19 5v-8l14-11l-3-24l-44 13v-11l44-28q0-18 8-26z', '#40557c')}</g>`) + t(100, 138, 14, '#5b4a2c', 'もう飛びません') + t(100, 156, 9.5, '#8a7650', 'ベルトはお好みで'),
   ],
   hyoshigi: [stick(line('M78 30q-26 10-34 30M80 30q-6 20-24 34', '#c23b32', 5) + `<circle cx="80" cy="30" r="6" fill="#5e3c16"/>`), flip(stick(p('M72 162v18q0 4 4 4h20q-18-4-24-22z', '#22252d') + p('M122 168v7l-12 9h-10q16-4 22-16z', '#22252d') + p('M82 96q14-8 30 0v34q-16 8-30 0z', '#f0cd97') + line('M86 104h20M86 112h22M86 120h20', '#d8a765', 2) + `<circle cx="80" cy="30" r="6" fill="#5e3c16"/>`))],
   nasu: [
@@ -199,7 +199,7 @@ const SIDES: Readonly<Record<string, readonly [string, string]>> = {
   ],
   kamibukuro: [
     turn(-5, SACK + p('M56 96q18-14 34 2t26 24q-10 26-36 18-30-8-24-44z', '#b98a4a', 'opacity=".55"') + `<circle cx="132" cy="84" r="9" fill="#b98a4a" opacity=".5"/>` + `<ellipse cx="112" cy="70" rx="24" ry="15" fill="#c4742a"/><path d="M90 66q8-10 24-10M98 78h22" fill="none" stroke="#e8a45a" stroke-width="3" stroke-linecap="round"/>`),
-    turn(5, flip(SACK) + t(100, 78, 21, '#3a2f22', '2こ', HAND) + t(98, 104, 10, '#3a2f22', 'お代は、いりません', HAND) + t(98, 122, 9.500, '#3a2f22', 'ぜんぶ、聞こえたので', HAND)),
+    turn(5, flip(SACK) + t(100, 78, 21, '#3a2f22', '2こ', HAND) + t(98, 104, 10, '#3a2f22', 'お代はいりません', HAND) + t(98, 122, 9.500, '#3a2f22', 'ぜんぶ、聞こえたので', HAND)),
   ],
   nefuda: [
     turn(-12, KEY + p('M104 92l58 10-7 42-58-10z', '#fffaf0') + `<g transform="rotate(10 128 118)">${t(128, 127, 25, '#1d2028', '40円', HAND)}</g>`),

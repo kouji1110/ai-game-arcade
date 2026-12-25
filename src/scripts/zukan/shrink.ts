@@ -289,7 +289,7 @@ export function shrink(root: HTMLElement, signal: AbortSignal) {
     pen.font = `700 ${w < 760 ? 13 : 14}px ${font}`;
     pen.textAlign = 'center';
     pen.textBaseline = 'alphabetic';
-    pen.fillText('この点が、塩ひとつぶ', x, y - 41);
+    pen.fillText('この点が塩ひとつぶ', x, y - 41);
     pen.textAlign = 'left';
   };
 

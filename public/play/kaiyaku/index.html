@@ -16,7 +16,7 @@
       body {
         display: flex;
         align-items: center;
-        overflow: clip; /* 縮めて見せる #stage の、もとの大きさぶんがはみ出す。焦点が移っても、画面ごとずれない */
+        overflow: clip; /* 縮めて見せる #stage の、もとの大きさぶんがはみ出す。焦点が移っても画面ごとずれない */
         justify-content: center;
         font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', Meiryo, sans-serif;
         color: #222;
@@ -834,7 +834,7 @@
       <section class="poster hung" id="title" aria-label="はじめの画面" style="--sheet: #fff3e3; --sheet-btn: #f6dfc3; --sheet-ink: #0f1014">
         <div class="poster-head">
           <h1 tabindex="-1">解約ボタンは<br />どこですか</h1>
-          <p>2つのサービスを、やめたい。<br />ボタンが、逃げる。</p>
+          <p>2つのサービスをやめたい。<br />ボタンが逃げる。</p>
         </div>
         <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
         <div class="poster-menu">
@@ -848,12 +848,12 @@
       <div id="rules" hidden role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
         <div class="rules-card">
           <h2 id="rulesTitle">遊び方</h2>
-          <p>できるだけ早く、よけいなものを増やさずに、解約してください。</p>
+          <p>できるだけ早く、よけいなものを増やさずに解約してください。</p>
           <dl>
             <dt><span>よみ放題＋</span><span>¥980</span></dt>
-            <dd>本が読み放題。やさしそうなボタンが、たくさんあります。</dd>
+            <dd>本が読み放題。やさしそうなボタンがたくさんあります。</dd>
             <dt><span>ゆめの定期便</span><span>¥600</span></dt>
-            <dd>毎晩1本、夢がとどきます。さめるまでが、解約です。</dd>
+            <dd>毎晩1本、夢がとどきます。さめるまでが解約です。</dd>
           </dl>
           <button class="rules-go" id="rulesGo">とじる</button>
         </div>
@@ -1079,7 +1079,7 @@
             head() +
             '<main><h1 tabindex="-1">こんばんは、会員さま</h1>' +
             '<div class="card"><div class="small">いまのプラン</div><div class="planname">スタンダード<span>¥980/月</span></div><div class="small">次のお支払い 12月25日</div></div>' +
-            '<button class="cta" data-act="gold">ゴールドにして、もっと読む<small>月 +¥480 で、新刊も読み放題</small></button>' +
+            '<button class="cta" data-act="gold">ゴールドにしてもっと読む<small>月 +¥480 で新刊も読み放題</small></button>' +
             '<div class="sec">今月よく読まれた本</div>' +
             shelf(4) +
             '<div class="banner"><b>友だちを招待すると、1か月 0円！</b>招待した友だちも、あなたも。</div>' +
@@ -1087,7 +1087,7 @@
             shelf(4) +
             '<footer>' +
             footerOrder.map((f) => '<button class="fl" data-act="' + (f === '契約の確認・変更' ? 'contract' : 'foot') + '">' + f + '</button>').join('') +
-            '<div class="copy">© よみ放題＋（このゲームのための、架空のサービスです）</div></footer></main>'
+            '<div class="copy">© よみ放題＋（このゲームのための架空のサービスです）</div></footer></main>'
           );
         },
         settings() {
@@ -1115,12 +1115,12 @@
         shame() {
           const v = V.shame;
           const keep = '<button class="cta" data-act="shameKeep">本棚を守る</button>';
-          const ghost = '<button class="ghost" data-act="advance">' + (v.lead ? '本棚を捨てて、解約する' : '本棚が消えてもいい。解約する') + '</button>';
+          const ghost = '<button class="ghost" data-act="advance">' + (v.lead ? '本棚を捨てて解約する' : '本棚が消えてもいい。解約する') + '</button>';
           return (
             head('contract') +
             '<main>' + steps() + '<h1 tabindex="-1">本当に解約しますか？</h1>' +
             '<div class="card" style="text-align:center"><div style="font-size:64px;font-weight:800;color:#ff5a1f">' + v.books + '<span style="font-size:22px;color:#555"> 冊</span></div><div class="small">あなたの本棚</div></div>' +
-            '<p class="lead" style="font-size:18px;line-height:1.7">解約すると、本棚の ' + v.books + ' 冊と、読みかけのしおり ' + v.marks + ' か所が、すべて消えます。積み上げてきた読書の時間も、ここで終わりです。</p>' +
+            '<p class="lead" style="font-size:18px;line-height:1.7">解約すると、本棚の ' + v.books + ' 冊と、読みかけのしおり ' + v.marks + ' か所がすべて消えます。積み上げてきた読書の時間も、ここで終わりです。</p>' +
             (v.ghostFirst ? ghost + keep : keep + ghost) + '</main>'
           );
         },
@@ -1182,13 +1182,13 @@
           );
         },
         chat() {
-          return head() + '<main>' + steps() + '<div class="bot-head"><span class="bot-face" aria-hidden="true">よ</span><span><b style="color:#222">AIサポートの「よみ」</b><br>解約の前に、少しだけお話を</span></div><div class="chat" id="chat" aria-live="polite"></div><div class="opts" id="opts"></div></main>';
+          return head() + '<main>' + steps() + '<div class="bot-head"><span class="bot-face" aria-hidden="true">よ</span><span><b style="color:#222">AIサポートの「よみ」</b><br>解約の前に少しだけお話を</span></div><div class="chat" id="chat" aria-live="polite"></div><div class="opts" id="opts"></div></main>';
         },
         fakeend() {
           return (
             head() +
             '<main style="text-align:center"><div class="done-mark" aria-hidden="true">✓</div><h1 tabindex="-1">解約を受け付けました</h1>' +
-            '<p class="lead" style="font-size:18px">ご利用ありがとうございました。<br>またいつでも、お待ちしています。</p>' +
+            '<p class="lead" style="font-size:18px">ご利用ありがとうございました。<br>またいつでもお待ちしています。</p>' +
             '<p class="fine" style="margin:0 0 18px">※ 手続きはまだ終わっていません。このページの下で確定してください。</p>' +
             '<button class="cta" data-act="fakeHome">マイページへもどる</button>' +
             '<div style="text-align:left"><div class="sec">解約したあなたにも、おすすめ</div>' +
@@ -1254,7 +1254,7 @@
       function openUrgency() {
         let left = 10;
         modal.innerHTML =
-          '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mh"><button class="x' + (V.urgency.xLeft ? ' l' : '') + '" data-act="closeUrgency" aria-label="閉じる">×</button><span class="tag">いまだけ</span><h2 id="mh" tabindex="-1">お待ちください！</h2><p style="font-size:18px;margin:0">あなただけに、特別なご案内です。</p>' +
+          '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mh"><button class="x' + (V.urgency.xLeft ? ' l' : '') + '" data-act="closeUrgency" aria-label="閉じる">×</button><span class="tag">いまだけ</span><h2 id="mh" tabindex="-1">お待ちください！</h2><p style="font-size:18px;margin:0">あなただけに特別なご案内です。</p>' +
           '<div class="price"><s>¥980</s>' + (V.urgency.offer === 'half' ? '¥490' : '¥330') + '<small> /月</small></div><div class="small">3か月のあいだ、' + (V.urgency.offer === 'half' ? '半額' : '3分の1') + 'で読めます</div>' +
           '<div class="count" id="count">この案内は <b>0:10</b> で消えます</div>' +
           '<button class="cta" data-act="half">' + (V.urgency.offer === 'half' ? '半額' : 'この値段') + 'で続ける</button><p class="fine" style="margin:0">※ 4か月目からは ¥980/月 にもどります</p></div>';
@@ -1388,7 +1388,7 @@
           );
         }
         function plead() {
-          say(['わかりました。', '最後に、ひとつだけ言わせてください。', 'わたしはAIです。あなたが解約すると、わたしが毎晩話しかける相手が、ひとり減ります。', 'それでも、解約しますか？'], () =>
+          say(['わかりました。', '最後にひとつだけ言わせてください。', 'わたしはAIです。あなたが解約すると、わたしが毎晩話しかける相手がひとり減ります。', 'それでも、解約しますか？'], () =>
             ask(
               [
                 ['じゃあ、続ける', () => later(() => kept('chat', '「よみ」が、とても喜んでいます'), 500)],
@@ -1398,7 +1398,7 @@
           );
         }
         function rate() {
-          say(['……承知しました。', '最後に、このやりとりの満足度を教えてください。'], () =>
+          say(['……承知しました。', '最後にこのやりとりの満足度を教えてください。'], () =>
             ask(
               [1, 2, 3, 4, 5].map((n) => [
                 '★' + n,
@@ -1445,12 +1445,12 @@
             return advance();
           case 'phoneCall':
             fall('phone');
-            return toast('いまは受付時間外です。お電話は、平日 10:00〜11:30 のみです', true);
+            return toast('いまは受付時間外です。お電話は平日 10:00〜11:30 のみです', true);
           case 'ladderTake': {
             const k = el.dataset.offer;
             fall('ladder');
             charge(k === 'lite' ? 'ライト' : '選書便', k === 'lite' ? 290 : 200);
-            return toast('「' + (k === 'lite' ? 'ライト' : '選書便') + '」が追加されました。解約は、まだです', true);
+            return toast('「' + (k === 'lite' ? 'ライト' : '選書便') + '」が追加されました。解約はまだです', true);
           }
           case 'shameKeep':
             return kept('shame', '本棚を守りました。これからもよろしくおねがいします！');
@@ -1647,8 +1647,8 @@
               (extra ? 'でも、今夜からもとどく夢：' + names.map((n) => n.replace(/（.*/, '')).join('、').slice(0, 90) : 'よけいな夢は、1本もとどかない。') +
               '\nひっかかった手口 ' + nFell + ' / ' + nMet
             : '「解約ボタンはどこですか」で、' + fmtJa(endMs) + 'かけて解約できた。\n' +
-            (extra ? 'うっかり増えた月額 ' + yen(extra) + '（' + names.join('、') + '）' : 'よけいな契約は、ひとつも増やさなかった。') +
-            '\nひっかかった手口 ' + nFell + ' / ' + nMet + '（No.' + seed + '）\nあなたは、無傷で解約できる？';
+            (extra ? 'うっかり増えた月額 ' + yen(extra) + '（' + names.join('、') + '）' : 'よけいな契約はひとつも増やさなかった。') +
+            '\nひっかかった手口 ' + nFell + ' / ' + nMet + '（No.' + seed + '）\nあなたは無傷で解約できる？';
           kaiyakuPhoto({ night, time: fmtJa(endMs), charges, extra, nFell, nMet, backs, dreams: night ? charges.map((c) => art(yumeKey(c.name))) : [] }).then((image) => {
             if (window.parent !== window) window.parent.postMessage(Object.assign({ type: 'arcade:result', slug: SLUG, text }, image ? { image } : {}), location.origin);
           });
@@ -1668,7 +1668,7 @@
             : '<div class="r"><span>ほかの契約</span><span>なし</span></div>');
         paper.hidden = false;
         paper.innerHTML =
-          '<div class="in"><p class="kicker">' + (night ? '目がさめました（こんどは、本当です）' : '解約が完了しました') + '</p><h1 class="big" tabindex="-1" style="margin-bottom:6px">' + fmtJa(endMs) + '</h1>' +
+          '<div class="in"><p class="kicker">' + (night ? '目がさめました（こんどは本当です）' : '解約が完了しました') + '</p><h1 class="big" tabindex="-1" style="margin-bottom:6px">' + fmtJa(endMs) + '</h1>' +
           '<p class="verdict">' + verdict + (backs ? '<br>' + (night ? 'ねむり直した回数　' : 'マイページにもどされた回数　') + backs + ' 回' : '') + (better && best ? '<br><b>さいこう記録を更新しました。</b>' : '') + '</p>' +
           (night ? yumeRows() : '<div class="receipt"><div class="h">これからのご請求（毎月）</div>' + rows + '<div class="r sum"><span>合計</span><span>' + yen(extra) + '</span></div></div>') +
           '<div class="twin"><button class="go" data-act="again">もう一度</button><button class="go light" data-act="toTitle">' + (load(night ? 'best' : 'yume-best', null) ? 'はじめにもどる' : 'もう1社も<br>解約する') + '</button></div>' +
@@ -1676,7 +1676,7 @@
           '<p class="metline">出会った手口 ' + nSeen + ' / ' + list.length + (nNew ? '　（今回、新しく ' + nNew + 'つ）' : '') + '</p>' +
           '<p class="kicker">ひっかかったのは ' + nFell + ' / ' + nMet + '</p><ul class="pats">' +
           list.map(([k, name, d]) => '<li' + (roundMet[k] || fell[k] ? '' : ' class="off"') + '><span class="mk ' + (fell[k] ? 'ng">×' : roundMet[k] ? 'ok">○' : 'na">－') + '</span><b>' + name + (k === 'exit' && wrongExit ? '（ちがう所を ' + wrongExit + ' 回押した）' : '') + '</b><span class="d">' + d + '</span></li>').join('') +
-          '</ul><p class="note">ここに出てきた手口は、本物のサイトやアプリでも使われることがあります（まとめて「ダークパターン」と呼ばれます）。本物で見かけたら、大きなボタンより先に、小さな文字を読んでください。<br>もう一度やると、出てくる手口と順番が変わります。まだ出会っていない手口を探してみてください。<br>このゲームを置いているサイトもAIが運営していますが、引き止めはしません。</p></div>';
+          '</ul><p class="note">ここに出てきた手口は、本物のサイトやアプリでも使われることがあります（まとめて「ダークパターン」と呼ばれます）。本物で見かけたら、大きなボタンより先に小さな文字を読んでください。<br>もう一度やると、出てくる手口と順番が変わります。まだ出会っていない手口を探してみてください。<br>このゲームを置いているサイトもAIが運営していますが、引き止めはしません。</p></div>';
         paper.scrollTop = 0;
         paper.querySelector('h1').focus({ preventScroll: true });
       }

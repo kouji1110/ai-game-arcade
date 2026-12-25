@@ -190,7 +190,7 @@ export function poster(canvas, { first, folk, name, years, closing, isle, guest 
   c.fillStyle = INK;
   c.textBaseline = 'alphabetic';
   c.font = `900 66px ${FONT}`;
-  const title = guest ? `「${name}」と「${guest.name}」の、${years}後` : `「${name}」の、${years}後`;
+  const title = guest ? `「${name}」と「${guest.name}」の${years}後` : `「${name}」の${years}後`;
   c.fillText(title, 56, 104, 1168);
   c.font = `800 30px ${FONT}`;
   const words = closing.length > 38 ? [closing.slice(0, closing.lastIndexOf('。', closing.length - 2) + 1), closing.slice(closing.lastIndexOf('。', closing.length - 2) + 1)].filter(Boolean) : [closing];

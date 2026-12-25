@@ -148,7 +148,7 @@ describe('わたしは自動ドア: はじめての勤務先', () => {
     const g = boot({});
     const day = g.run(`(${DAY})(1, 60)`) as Told;
     const said = [...day.said];
-    for (const text of ['押しているあいだ、開く', '通るまで、そのまま', 'この人は、通りすぎるだけ', '出る人にも、開ける', 'ハト。開けると、入ってくる']) expect(said.filter((s) => s === text), text).toHaveLength(1);
+    for (const text of ['押しているあいだ、開く', '通るまでそのまま', 'この人は通りすぎるだけ', '出る人にも開ける', 'ハト。開けると、入ってくる']) expect(said.filter((s) => s === text), text).toHaveLength(1);
     // もう一度働いても、言わない。しるしは残る
     expect((g.run(`(${DAY})(0, 60)`) as Told).said.filter((s) => !/冷える|終わり/.test(s))).toEqual([]);
     expect(JSON.parse(g.store.get('jidou-door:rules')!)).toEqual(['mart']);

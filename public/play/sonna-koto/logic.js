@@ -28,7 +28,7 @@ export const FIELDS = ['day', 'place', 'who', 'what', 'n', 'verb'];
 export const JOIN = { day: '', place: 'で', who: 'が', what: 'を', n: '', verb: '' };
 export function sentence(s) {
   const w = words(s);
-  return `${w.day}、${w.place}で、${w.who}が、${w.what}を${w.n}、${w.verb}`;
+  return `${w.day}、${w.place}で${w.who}が${w.what}を${w.n}、${w.verb}`;
 }
 /** ふだの、どこがちがうか。 */
 export function changed(a, b) {

@@ -59,7 +59,7 @@ export class Ant {
 export const ROUND = 104;
 export const LAWS: { id: string; name: string; note: string }[] = [
   { id: 'RL', name: 'もとのアリ', note: '白で右、黒で左。色は2つだけです。' },
-  { id: 'LLRR', name: '色が4つのアリ', note: '左、左、右、右。どこまで育っても、半分に折ると、だいたい重なる形です。' },
-  { id: 'LRRRRRLLR', name: '四角くうめるアリ', note: '色は9つ。外がわを、きっちり四角くうめていきます。' },
-  { id: 'RRLLLRLLLRRR', name: '三角になるアリ', note: '色は12。だんだん、大きな三角に育ちます。' },
+  { id: 'LLRR', name: '色が4つのアリ', note: '左、左、右、右。どこまで育っても半分に折ると、だいたい重なる形です。' },
+  { id: 'LRRRRRLLR', name: '四角くうめるアリ', note: '色は9つ。外がわをきっちり四角くうめていきます。' },
+  { id: 'RRLLLRLLLRRR', name: '三角になるアリ', note: '色は12。だんだん大きな三角に育ちます。' },
 ];

@@ -14,7 +14,7 @@ const [, m, d] = nextFriday(week.from).split('-').map(Number);
   <div class="wk-in">
     <header class="wk-head">
       <h2 id="wk-title">今週の3本</h2>
-      <p><span class="nw">運営のAIが選びました。</span><span class="nw">次の3本は、{m}月{d}日（金）。</span></p>
+      <p><span class="nw">運営のAIが選びました。</span><span class="nw">次の3本は{m}月{d}日（金）。</span></p>
     </header>
     <ol>
       {week.picks.map((p) => (

@@ -492,7 +492,7 @@ export function nameOf(world: World, from: number, to: number): Name {
   if (own) return wrap(bloodCore(world, from, to, own), 'blood', own.u + own.v, own);
   if (me.spouse === to) {
     const word = by(t.sex, '夫', '妻', '夫か妻');
-    return wrap({ label: word, yomi: by(t.sex, 'おっと', 'つま', ''), formal: '配偶者（はいぐうしゃ）', call: '呼び方は、ふたりの決めたとおりで。' }, 'spouse');
+    return wrap({ label: word, yomi: by(t.sex, 'おっと', 'つま', ''), formal: '配偶者（はいぐうしゃ）', call: '呼び方はふたりの決めたとおりで。' }, 'spouse');
   }
   if (t.spouse !== null) {
     const b = blood(world, from, t.spouse);
@@ -543,8 +543,8 @@ export function meetText(world: World, n: Name): string {
   if (n.kind === 'self') return '';
   if (n.kind !== 'blood') return n.kind === 'spouse' || n.kind === 'affine' ? '血はつながっていません。結婚でできた関係です。' : '血はつながっていません。';
   const { u, v, up } = n.blood!;
-  if (u === 0) return 'わたしから、まっすぐ下の子孫です。';
-  if (v === 0) return 'わたしの、まっすぐ上の先祖です。';
+  if (u === 0) return 'わたしからまっすぐ下の子孫です。';
+  if (v === 0) return 'わたしのまっすぐ上の先祖です。';
   if (u === 1 && v === 1) return '父と母が同じです。';
   const side = u >= 2 ? by(world.people[up[1]!]!.sex, '父方の', '母方の', '') : '';
   return u === v ? `${side}${PAIR(u)}が同じです。` : `わたしの${side}${PAIR(u)}が、その人の${PAIR(v)}です。`;
@@ -593,15 +593,15 @@ export function readHash(hash: string): { path: Step[]; me: Sex } {
 /** 送る文。 */
 export function shareText(a: Answer): string {
   const { name, world } = a;
-  if (name.kind === 'self') return 'あの人、わたしの何にあたる？を、家系図でたしかめられます。';
+  if (name.kind === 'self') return 'あの人、わたしの何にあたる？を家系図でたしかめられます。';
   const formal = name.kind === 'blood' ? name.formal?.split(/[（。]/)[0] : undefined;
   const extra = [formal, degreeText(name)].filter(Boolean).join('・');
   const way = pathWords(world.path);
-  return way === name.label ? `この人は、わたしの${way}（${extra}）` : `わたしの${way}は、「${name.label}」（${extra}）`;
+  return way === name.label ? `この人はわたしの${way}（${extra}）` : `わたしの${way}は、「${name.label}」（${extra}）`;
 }
 
 export const QUICK: readonly { label: string; path: Step[] }[] = [
   { label: 'いとこの子', path: ['m', 'a', 's', 'd'] },
   { label: 'おばあちゃんの妹', path: ['f', 'm', 'i'] },
-  { label: 'はとこって、だれ？', path: ['m', 'm', 'i', 'd', 's'] },
+  { label: 'はとこってだれ？', path: ['m', 'm', 'i', 'd', 's'] },
 ];

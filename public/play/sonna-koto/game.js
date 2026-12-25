@@ -21,7 +21,7 @@ let q = null; // { kind, n, from, goal, cast, best, back }
 let path = [];
 let state = null;
 let phase = 'play';
-let tries = 0; // この問題で、話した回数（ヒントを出すころあい）
+let tries = 0; // この問題で話した回数（ヒントを出すころあい）
 let hintFor = '';
 
 function open(puzzle) {
@@ -36,7 +36,7 @@ function open(puzzle) {
   $('faces').className = q.cast.length < 3 ? 'few' : q.cast.length > 4 ? 'many' : '';
   begin();
   $('faces').firstChild.focus({ preventScroll: true });
-  live(`${said(q.from.who, sentence(q.from))}。町では、こう言われています。${sentence(q.goal)}`);
+  live(`${said(q.from.who, sentence(q.from))}。町ではこう言われています。${sentence(q.goal)}`);
 }
 function begin() {
   path = [];
@@ -47,7 +47,7 @@ function begin() {
   $('folk').hidden = false;
   $('after').hidden = true;
   board.set(state, { flip: false });
-  teller('', `${q.from.who}の、はじめの一言`);
+  teller('', `${q.from.who}のはじめの一言`);
   paint();
 }
 /** 話せるのは、あと何人か。はじめから見えている。 */
@@ -73,7 +73,7 @@ function paint() {
     // くせが分かった人は、名前の代わりに「いま話すと、こうなる」。まだの人は、話してみるまで分からない
     const next = just ? 'いま話した' : known ? preview(id, state) : (p.nick ?? p.name);
     line.firstChild.textContent = next;
-    b.setAttribute('aria-label', `${p.name}に話す。${just ? 'いま話したので、つづけては話さない' : known ? `くせは、${p.habit}。いま話すと、${next}` : 'くせは、まだ分からない'}`);
+    b.setAttribute('aria-label', `${p.name}に話す。${just ? 'いま話したので、つづけては話さない' : known ? `くせは${p.habit}。いま話すと、${next}` : 'くせはまだ分からない'}`);
     b.setAttribute('aria-disabled', String(just));
     pic.classList.toggle('dim', just);
   }
@@ -94,23 +94,23 @@ function tip(text) {
   first.classList.toggle('point', guide);
   $('undo').classList.remove('point');
   if (text) return ($('tip').innerHTML = text);
-  if (guide) return ($('tip').innerHTML = 'そば屋さんに、話してみる');
+  if (guide) return ($('tip').innerHTML = 'そば屋さんに話してみる');
   if (path.length && lost(state, q.goal, q.from) && !save.told.includes('undo')) {
     $('undo').classList.add('point');
     return ($('tip').innerHTML = 'ちがったら、1人もどせる');
   }
-  if (q.kind === 'stage' && q.n === 1 && !path.length && !save.best[1]) return ($('tip').innerHTML = '顔の下は、話すとどうなるか');
+  if (q.kind === 'stage' && q.n === 1 && !path.length && !save.best[1]) return ($('tip').innerHTML = '顔の下は話すとどうなるか');
   if (path.length >= q.best && !save.told.includes('over')) {
     if (path.length > q.best) once('over');
     return ($('tip').innerHTML = 'まだ話せます。金歯には、ならないだけ');
   }
   if (hintFor) return ($('tip').innerHTML = hintFor);
-  if (tries >= q.best * 2 + 2) return ($('tip').innerHTML = '<button id="hint">つぎは、だれに話す？</button>');
+  if (tries >= q.best * 2 + 2) return ($('tip').innerHTML = '<button id="hint">つぎはだれに話す？</button>');
   return ($('tip').innerHTML = '');
 }
 function hint() {
   const way = lost(state, q.goal, q.from) ? null : shortest(state, q.goal, q.cast, 12, path.at(-1));
-  hintFor = way?.len ? `つぎは、<b>${PEOPLE[way.path[0]].name}</b>` : 'ここからは、着きません。<b>もどす</b>';
+  hintFor = way?.len ? `つぎは<b>${PEOPLE[way.path[0]].name}</b>` : 'ここからは着きません。<b>もどす</b>';
   tip();
 }
 
@@ -124,13 +124,13 @@ async function talk(id) {
     b.classList.remove('shy');
     void b.offsetWidth;
     b.classList.add('shy');
-    tip('同じ人は、つづけて話さない');
-    live('同じ人は、つづけて話しません');
+    tip('同じ人はつづけて話さない');
+    live('同じ人はつづけて話しません');
     return;
   }
   if (path.length >= MOST) {
     play('no');
-    tip(`もう${MOST}人。はじめから、どうぞ`);
+    tip(`もう${MOST}人。はじめからどうぞ`);
     return;
   }
   const before = state;
@@ -150,7 +150,7 @@ async function talk(id) {
   if (isNew) b.lastElementChild.classList.add('new');
   const parts = changed(before, state);
   const w = words(state);
-  live(`${say(PEOPLE[id], state)}　${parts.length ? `変わったのは、${parts.map((f) => w[f] + JOIN[f]).join('と')}` : '何も変わりません'}`);
+  live(`${say(PEOPLE[id], state)}　${parts.length ? `変わったのは${parts.map((f) => w[f] + JOIN[f]).join('と')}` : '何も変わりません'}`);
   const done = same(state, q.goal);
   if (done) phase = 'done';
   const screen = turnNow();
@@ -165,7 +165,7 @@ function back(all) {
   hintFor = '';
   state = walk(q.from, path);
   play('back');
-  teller(path.at(-1) ?? '', `${q.from.who}の、はじめの一言`);
+  teller(path.at(-1) ?? '', `${q.from.who}のはじめの一言`);
   board.set(state);
   paint();
   live(`${all ? 'はじめから' : '1人もどしました'}。${sentence(state)}`);
@@ -216,7 +216,7 @@ async function finish() {
   $('next').onclick = () => (daily ? title() : end ? ending({ more: list, own: openOwn }) : stage(q.n + 1 < STAGES.length && !save.best[q.n + 1] ? q.n + 1 : nextStage()));
   $('next').focus({ preventScroll: true });
   live(`${count}。${said(q.from.who, q.back)}`);
-  if (daily) report(`今日のうわさ ${dateWords()}\nはじめ「${sentence(q.from)}」\n町では「${sentence(q.goal)}」\n${n}人で、こうなりました${gold ? '（いちばん短い人数）' : ''}。だれに、どの順で話した？`, await dailyPhoto(q, n, gold, dateWords()));
+  if (daily) report(`今日のうわさ ${dateWords()}\nはじめ「${sentence(q.from)}」\n町では「${sentence(q.goal)}」\n${n}人で、こうなりました${gold ? '（いちばん短い人数）' : ''}。だれにどの順で話した？`, await dailyPhoto(q, n, gold, dateWords()));
   else report(`「${sentence(q.from)}」が、${n}人で「${sentence(q.goal)}」に。\n${said(q.from.who, q.back)}`, await stagePhoto(q, mine));
 }
 
@@ -238,7 +238,7 @@ function prepare(finishNow) {
   if (!mine.puzzle) setTimeout(prepare, 30);
   return mine.puzzle;
 }
-const BACK = ['そんなふうには、言っていません。', '半分も、合っていません。', '合っているのは、わたしの名前だけです。', 'だれから、聞いたんですか。', 'もう、それでいいです。', '町の人には、二度と話しません。', 'もう一度だけ、言います。ちがいます。'];
+const BACK = ['そんなふうには言っていません。', '半分も合っていません。', '合っているのは、わたしの名前だけです。', 'だれから聞いたんですか。', 'もうそれでいいです。', '町の人には二度と話しません。', 'もう一度だけ言います。ちがいます。'];
 function daily() {
   const p = prepare(true);
   open({ ...p, kind: 'daily', goal: walk(p.from, p.path), back: BACK[weekdayOf(ymd())] });
@@ -249,9 +249,9 @@ function title() {
   go('title');
   const n = nextStage();
   $('playName').textContent = !solved() ? 'はじめる' : n < 0 ? 'もう一度、解く' : 'つづき';
-  $('playNote').textContent = !solved() ? '町の人に、話してみる' : n < 0 ? `金歯 ${golds()}/${STAGES.length}本` : `${n + 1}問め　${SETS[n >> 3]}`;
+  $('playNote').textContent = !solved() ? '町の人に話してみる' : n < 0 ? `金歯 ${golds()}/${STAGES.length}本` : `${n + 1}問め　${SETS[n >> 3]}`;
   const day = '日月火水木金土'[weekdayOf(ymd())];
-  $('dailyNote').textContent = save.day.on === ymd() ? `${save.day.n}人で、同じになった` : `${day}曜は、${WEEK[weekdayOf(ymd())].len}人で`;
+  $('dailyNote').textContent = save.day.on === ymd() ? `${save.day.n}人で、同じになった` : `${day}曜は${WEEK[weekdayOf(ymd())].len}人で`;
   ownTitle();
   setTimeout(prepare, 500);
 }
@@ -267,7 +267,7 @@ function list() {
 function help() {
   const rows = [
     [face('soba'), '町の人は、1人に1つ、かならず同じ<b>くせ</b>で、話を変えます。顔を押すと、その人に伝わります。'],
-    [face('kutsu'), '上の「町では」と、同じ文にします。だれに、どの順で話すか。顔の下は、いま話すとどうなるか。同じ人は、つづけて話しません。'],
+    [face('kutsu'), '上の「町では」と、同じ文にします。だれにどの順で話すか。顔の下はいま話すとどうなるか。同じ人はつづけて話しません。'],
     [`<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(6 4) scale(.88)">${tooth('gold')}</g></svg>`, 'いちばん短い人数で同じにすると、<b>金歯</b>になります。'],
   ];
   $('card').innerHTML = `<h2 id="cardTitle">遊び方</h2><ol>${rows.map(([p, t]) => `<li><span>${p}</span><p>${t}</p></li>`).join('')}</ol><button class="btn" id="closeCard">とじる</button>`;

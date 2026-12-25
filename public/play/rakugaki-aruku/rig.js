@@ -5,9 +5,9 @@
  */
 export const PAPER = { w: 360, h: 300 };
 export const MAX_STROKES = 16;
-const NEAR = 20; // これより近い線は、くっついている
+const NEAR = 20; // これより近い線はくっついている
 const STEP = 6;
-const BONE = 46; // 足は、だいたいこの長さごとに曲がる
+const BONE = 46; // 足はだいたいこの長さごとに曲がる
 const MAX_NODES = 30;
 
 const dist = (a, b) => Math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2);

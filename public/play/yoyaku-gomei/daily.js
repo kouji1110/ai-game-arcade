@@ -50,7 +50,7 @@ export function cardOf(r, line, own, colors) {
   const marks = r.votes.map((hit, k) => `<circle cx="${110 + k * 104}" cy="690" r="42" fill="${hit ? '#ffe500' : '#ffffff'}"/>${hit ? `<circle cx="${110 + k * 104}" cy="690" r="20" fill="none" stroke="#22161f" stroke-width="9"/>` : `<path d="M${93 + k * 104} 673l34 34m0-34l-34 34" stroke="#22161f" stroke-width="9" stroke-linecap="round"/>`}`).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800"><rect width="1280" height="800" fill="${colors[0]}"/>${line.replace('<svg', '<svg x="0" y="0" width="1280" height="450"')}` +
     `<rect y="450" width="1280" height="350" fill="${colors[0]}"/>${t(64, 548, r.people ? '見つけた' : 'だまされた', 76, '#ffffff')}${t(68, 606, `${r.place}・${r.days}`, 30, '#ffffff')}` +
-    `${r.votes.length ? marks : t(68, 700, '票は、入れていません', 28, '#ffffff')}${r.votes.length ? t(68, 772, 'わたしの票（○は、当たり）', 24, '#ffffff') : ''}` +
+    `${r.votes.length ? marks : t(68, 700, '票は入れていません', 28, '#ffffff')}${r.votes.length ? t(68, 772, 'わたしの票（○は、当たり）', 24, '#ffffff') : ''}` +
     `<rect x="670" y="520" width="560" height="236" rx="24" fill="${colors[1]}"/>${t(700, 566, `わたしへのうたがい　最高${r.peak}%`, 28, '#ffffff')}` +
     (own.length > 1 ? `<path d="${own.map((v, k) => `${k ? 'L' : 'M'}${X(k).toFixed(1)} ${Y(v).toFixed(1)}`).join('')}" fill="none" stroke="#ffe500" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>` : '') + '</svg>';
 }

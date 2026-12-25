@@ -250,7 +250,7 @@ export function createGarden({ w, h, rnd = Math.random, had = [], bag = () => []
     const f = make(a.ch + b.ch, q.x, q.y, { size: Math.max(a.size, b.size, 1.1), way: 'fake', fake: flat ? 'L' : 'T', parts: [slim(a), slim(b)], until: 1.15, cool: 9 });
     g.things = g.things.filter((r) => r !== a && r !== b);
     g.things.push(f);
-    say('そんな字は、ない', f.x, f.y - f.size * 0.5 - 0.25, 1.7, 0.36);
+    say('そんな字はない', f.x, f.y - f.size * 0.5 - 0.25, 1.7, 0.36);
     g.onSound('no', f);
     return f;
   }
@@ -374,7 +374,7 @@ export function createGarden({ w, h, rnd = Math.random, had = [], bag = () => []
       o.wish = (o.think = (o.think ?? 0) - dt) > 0 ? o.wish : ((o.think = 0.5), wish(o));
       const want = o.rest > 0 ? null : g.things.includes(o.wish) ? o.wish : liked(o);
       o.rest -= dt;
-      if (o.rest < -6) o.rest = 5 + rnd() * 4; // ときどき、行きたい所をわすれる
+      if (o.rest < -6) o.rest = 5 + rnd() * 4; // ときどき行きたい所をわすれる
       const [tx, ty] = want ? [want.x, want.y - want.size * 0.5] : [o.x + o.dir * 2, g.h * 0.42 + Math.sin(g.t * 0.7 + o.seed) * g.h * 0.16];
       const d = Math.hypot(tx - o.x, ty - o.y) || 1;
       o.vx += ((tx - o.x) / d) * pace * 2.4 * dt;

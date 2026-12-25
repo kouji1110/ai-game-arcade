@@ -147,7 +147,7 @@
 
     function dead(head, len) {
       const d = len - 1;
-      const slots = half - d; // 前半に、あと何軒とどけられるか
+      const slots = half - d; // 前半にあと何軒とどけられるか
       if (left[EARLY] > (slots > 0 ? slots : 0)) return true;
       if (slots > 0 && slots > left[NORMAL] + left[EARLY]) return true;
       const remain = n - len;

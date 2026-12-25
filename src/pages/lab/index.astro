@@ -110,7 +110,7 @@ const MARKS = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="o" cx=
       const { right, wrong, open } = score(EXPERIMENTS, mine);
       q('[data-lq-say]').textContent = right + wrong === 0
         ? '予想を選んで、確かめると、ここに○か×がつきます。'
-        : `${right + wrong}問こたえて、当たりは${right}問。${open ? `のこりは${open}問です。` : wrong > right ? 'たいていの人は、半分も当たりません。' : '勘を信じても、だいじょうぶそうです。'}`;
+        : `${right + wrong}問こたえて、当たりは${right}問。${open ? `のこりは${open}問です。` : wrong > right ? 'たいていの人は半分も当たりません。' : '勘を信じても、だいじょうぶそうです。'}`;
       q('[data-lq-tools]').hidden = right + wrong === 0;
     }
     for (const row of document.querySelectorAll<HTMLElement>('[data-lq]')) {

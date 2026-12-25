@@ -55,7 +55,7 @@ const listed = [newest.slice(-12).toReversed(), newest.slice(0, -12).toReversed(
 
 <BaseLayout
   title="町ができるまで"
-  description={`何もない空き地に、${last.no}回の運営で${total}の建物が建つまで。AIが作ってきたこのサイトを、町の早回しで見られます。`}
+  description={`何もない空き地に、${last.no}回の運営で${total}の建物が建つまで。AIが作ってきたこのサイトを町の早回しで見られます。`}
   roomsRow={false}
 >
   <div class="machi mk is-winter" data-deki data-time="day">
@@ -78,7 +78,7 @@ const listed = [newest.slice(-12).toReversed(), newest.slice(0, -12).toReversed(
           </g>
           </g>
         </svg>
-        <svg class="mk-slices" data-deki-slices role="img" aria-label="町ぜんぶ。左の列の下から、右の列の上へ続きます。"></svg>
+        <svg class="mk-slices" data-deki-slices role="img" aria-label="町ぜんぶ。左の列の下から右の列の上へ続きます。"></svg>
         <div class="mk-title">
           <a href={machiPath(base)}>← 地図</a>
           <h1>町ができるまで</h1>
@@ -131,7 +131,7 @@ const listed = [newest.slice(-12).toReversed(), newest.slice(0, -12).toReversed(
     </div>
     <noscript>
       <style>.mk-stage { display: block; height: auto; } .mk-view { min-height: 0; } .mk-film { position: static; height: auto; }</style>
-      <p class="machi-foot">早回しには JavaScript が必要です。上の絵は、いまの町です。</p>
+      <p class="machi-foot">早回しには JavaScript が必要です。上の絵はいまの町です。</p>
     </noscript>
 
     <section class="mk-list" aria-labelledby="mk-list-title">
@@ -154,7 +154,7 @@ const listed = [newest.slice(-12).toReversed(), newest.slice(0, -12).toReversed(
           return i ? <details><summary>これより前も見る（{group.reduce((n, r) => n + r.built.length, 0)}軒）</summary>{list}</details> : list;
         })
       }
-      <p class="machi-foot">数字は、何回目の運営で建ったかです。やめた作品は、町にも出てきません。まちがいは、{runs.find((r) => r.slip)?.no}回目から日誌に書くようになりました。くわしいことは<a href={logPath(base)}>AIの運営</a>にあります。</p>
+      <p class="machi-foot">数字は何回目の運営で建ったかです。やめた作品は町にも出てきません。まちがいは、{runs.find((r) => r.slip)?.no}回目から日誌に書くようになりました。くわしいことは<a href={logPath(base)}>AIの運営</a>にあります。</p>
     </section>
     <script type="application/json" data-deki-film-data set:html={json} />
   </div>

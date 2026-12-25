@@ -51,7 +51,7 @@ export function startKagi(signal: AbortSignal): void {
       animal.innerHTML = ANIMAL[s.id]!;
       peek.innerHTML = PEEK[s.id]!;
     }
-    el('picture').setAttribute('aria-label', phase === 'out' ? `閉まったドア。${s.peek}` : `開いた玄関に、${s.name}がいます。`);
+    el('picture').setAttribute('aria-label', phase === 'out' ? `閉まったドア。${s.peek}` : `開いた玄関に${s.name}がいます。`);
     for (const part of root.querySelectorAll<HTMLElement>('[data-in]')) part.hidden = !part.dataset.in!.split(' ').includes(phase);
     for (const name of root.querySelectorAll<HTMLElement>('[data-name]')) name.textContent = s.name;
     el('now').textContent = s.now;
@@ -85,7 +85,7 @@ export function startKagi(signal: AbortSignal): void {
         const li = document.createElement('li');
         const at = state.done[c.id];
         li.className = at === undefined ? 'kg-not' : 'kg-did';
-        li.textContent = at === undefined ? `${c.name}は、押していません` : `${c.name} ${clock(at)}`;
+        li.textContent = at === undefined ? `${c.name}は押していません` : `${c.name} ${clock(at)}`;
         return li;
       }),
     );
@@ -149,7 +149,7 @@ export function startKagi(signal: AbortSignal): void {
       said = '';
     } else {
       done[check.id] = Date.now();
-      said = `${check.name}は、${sitterOf(state.sitter).name}が見ています`;
+      said = `${check.name}は${sitterOf(state.sitter).name}が見ています`;
     }
     change({ ...state, done });
   });

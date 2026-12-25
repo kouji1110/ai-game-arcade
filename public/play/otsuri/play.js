@@ -228,12 +228,12 @@
   }
   function undo() {
     if (st.phase !== 'pick') return;
-    if (!st.order.length) return nope($('b-undo'), 'トレーは、からです');
+    if (!st.order.length) return nope($('b-undo'), 'トレーはからです');
     removeAt(st.order.length - 1);
   }
   function clear() {
     if (st.phase !== 'pick') return;
-    if (!st.order.length) return nope($('b-clear'), 'トレーは、からです');
+    if (!st.order.length) return nope($('b-clear'), 'トレーはからです');
     const slots = $('tray').querySelectorAll('.slot');
     const from = {};
     st.order.forEach((i, idx) => {
@@ -256,7 +256,7 @@
   // ---- 払う ----
   function pay() {
     if (st.phase !== 'pick') return;
-    if (!st.order.length) return nope($('b-pay'), '財布のお金を、トレーにのせてください');
+    if (!st.order.length) return nope($('b-pay'), '財布のお金をトレーにのせてください');
     const e = L.evaluate(st.puzzle, st.pay);
     if (!e.valid) {
       V.restart($('r-row'), 'shake');
@@ -462,7 +462,7 @@
     if (st.hintStep >= 2) return toast($('hintline').textContent, '', 2200);
     if (!st.retry) {
       const ok = hooks.useHint();
-      if (!ok) return nope($('b-hint'), 'ヒントは、もうありません');
+      if (!ok) return nope($('b-hint'), 'ヒントはもうありません');
     }
     st.hintStep++;
     hideToast();

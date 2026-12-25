@@ -241,7 +241,7 @@ export function runFilm(root: HTMLElement, { runs, spots, world }: Film, signal:
     const head = $('done');
     head.hidden = !done;
     head.textContent = `いま、${count[n]}軒`;
-    $('say').textContent = run ? run.say : 'まだ何も建っていません。杭とロープの所に、これから建ちます。';
+    $('say').textContent = run ? run.say : 'まだ何も建っていません。杭とロープの所にこれから建ちます。';
     const slip = $('slip');
     slip.hidden = done || !run?.slip;
     slip.textContent = run?.slip ? `まちがい: ${run.slip}` : '';

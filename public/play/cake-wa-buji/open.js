@@ -140,7 +140,7 @@ function body(g, b, z) {
   for (let i = N / 2; i >= 0; i--) { const q = at(i, z + b.h); hull.lineTo(q.x, q.y); }
   hull.closePath();
   c.fillStyle = f; c.fill(hull);
-  if (b.k === 'ice') { // ミントの下は、チョコ
+  if (b.k === 'ice') { // ミントの下はチョコ
     const low = new Path2D(); for (let i = 0; i <= N / 2; i++) { const q = at(i, z, droop * 0.7); i ? low.lineTo(q.x, q.y) : low.moveTo(q.x, q.y); } for (let i = N / 2; i >= 0; i--) { const q = at(i, z + b.h * (0.42 + Math.sin(i * 1.3) * 0.03)); low.lineTo(q.x, q.y); } low.closePath(); c.fillStyle = '#5a3324'; c.fill(low);
   }
   // 上

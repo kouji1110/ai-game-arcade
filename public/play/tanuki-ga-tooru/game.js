@@ -28,7 +28,7 @@ const save = (() => {
     daily: list(d.daily, (x) => typeof x === 'string'),
     // 解いた問題で、何回通ったか。3回通った動物の読みかたは、しずかに出す
     uses: Object.fromEntries(Object.entries(d.uses ?? {}).filter(([a, n]) => ANIMALS.includes(a) && Number.isInteger(n) && n > 0)),
-    rules: d.rules === 3 ? 3 : 0, // 遊び方を変えたら、番号を上げて、もう1回だけ出す
+    rules: d.rules === 3 ? 3 : 0, // 遊び方を変えたら、番号を上げてもう1回だけ出す
     mute: d.mute === true,
   };
 })();
@@ -106,8 +106,8 @@ function open(next) {
 /** 遊び方は、名前の形が新しくなる問題で、1つずつ言う（例に出す動物は、その問題の候補にいて、答えではないもの）。 */
 const LESSONS = {
   0: '「くわがた」が通ると、「くわ」が「た」になる。「うめ」にできるのは？',
-  6: '名前に「が」がなくても、同じ。「わし」は「わ」が「し」に。',
-  7: '動物の下の小さな字が、その動物のすること。',
+  6: '名前に「が」がなくても同じ。「わし」は「わ」が「し」に。',
+  7: '動物の下の小さな字がその動物のすること。',
 };
 function begin() {
   line = [];
@@ -198,7 +198,7 @@ function press(name, from) {
   if (!after(name, word)) {
     tone(140, 0, 0.12, 'square', 0.05);
     const lack = seeks(name).filter((c) => !word.includes(c));
-    say(lack.length && lack.length === seeks(name).length ? `「${word}」には${lack.map((c) => `「${c}」`).join('も')}がないので、${name}は通りすぎました` : `${name}は、通りすぎました。「${word}」には、することがないようです`);
+    say(lack.length && lack.length === seeks(name).length ? `「${word}」には${lack.map((c) => `「${c}」`).join('も')}がないので、${name}は通りすぎました` : `${name}は通りすぎました。「${word}」には、することがないようです`);
     return shake(from);
   }
   const box = from.querySelector('svg').getBoundingClientRect();
@@ -219,7 +219,7 @@ function press(name, from) {
   draw(line.length);
   fly(name, box, spot);
   if (mode.kind !== 'free' && now === game.goal) finish();
-  else if (mode.kind !== 'free' && line.length === game.steps && !first) say(`「${now}」になりました。ほしいのは「${game.goal}」。動物をおして、もどせます`);
+  else if (mode.kind !== 'free' && line.length === game.steps && !first) say(`「${now}」になりました。ほしいのは「${game.goal}」。動物をおしてもどせます`);
   $('hand').querySelector('.beast:not(.used)')?.focus({ preventScroll: true });
 }
 function fly(name, from, to) {
@@ -253,7 +253,7 @@ function back(to) {
 }
 function hint() {
   if (over) return; // the word is there already: nothing comes next
-  if (mode.kind === 'free') return line.length ? finish() : say('まず、動物を1ぴき通してください');
+  if (mode.kind === 'free') return line.length ? finish() : say('まず動物を1ぴき通してください');
   const word = words().at(-1);
   let path = solve(word, game.goal, game.hand.filter((a) => !line.includes(a)), game.steps - line.length);
   if (!path) {
@@ -265,12 +265,12 @@ function hint() {
     }
     line = line.slice(0, k);
     draw();
-    say(k ? `${k}ぴき目までは、合っています。その次を考えましょう` : '1ぴき目から、ちがうようです。はじめにもどしました');
+    say(k ? `${k}ぴき目までは合っています。その次を考えましょう` : '1ぴき目からちがうようです。はじめにもどしました');
     return;
   }
   hinted++;
   $('hand').querySelector(`[data-a="${path[0]}"]`).classList.add('tip');
-  say(`つぎは、${path[0]}`);
+  say(`つぎは${path[0]}`);
 }
 
 function finish() {
@@ -389,7 +389,7 @@ function list(at = chapterOf(firstOpen())) {
   sheet(`<h2 id="cardTitle">${CHAPTERS[at].name}<small>${at + 1} / ${CHAPTERS.length}</small></h2><div class="list">${CHAPTERS[at].stages.map((s, i) => `<button data-stage="${from + i}" class="${save.solved.includes(from + i) ? 'solved' : ''}">${s[0]}<small>${save.solved.includes(from + i) ? `→ ${s[1]}` : `${from + i + 1}`}</small></button>`).join('')}</div>${turn('list', at, CHAPTERS.length)}`);
 }
 function rules() {
-  sheet(`<h2 id="cardTitle">遊び方</h2><div class="rules"><p>動物は、名前のとおりのことをします。</p>${[['たがめ', ['た', 'が', 'め'], '「た」が「め」に変わる。', 'かた → かめ'], ['しか', ['し', '', 'か'], '「が」がなくても、同じ。', 'いし → いか'], ['たぬき', ['た', '', 'ぬき'], '「た」をぬく。', 'わたし → わし']].map(([a, [from, ga, to], does, eg]) => `<div class="row">${pic(a)}<p><b class="cut"><i>${from}</i>${ga}<i>${to}</i></b>${does}<br><strong>${eg}</strong></p></div>`).join('')}<p>順番に通して、黒いことばにすれば、できあがり。</p></div><button class="btn main" data-close>わかった</button>`);
+  sheet(`<h2 id="cardTitle">遊び方</h2><div class="rules"><p>動物は名前のとおりのことをします。</p>${[['たがめ', ['た', 'が', 'め'], '「た」が「め」に変わる。', 'かた → かめ'], ['しか', ['し', '', 'か'], '「が」がなくても同じ。', 'いし → いか'], ['たぬき', ['た', '', 'ぬき'], '「た」をぬく。', 'わたし → わし']].map(([a, [from, ga, to], does, eg]) => `<div class="row">${pic(a)}<p><b class="cut"><i>${from}</i>${ga}<i>${to}</i></b>${does}<br><strong>${eg}</strong></p></div>`).join('')}<p>順番に通して、黒いことばにすれば、できあがり。</p></div><button class="btn main" data-close>わかった</button>`);
 }
 $('sheet').addEventListener('click', (e) => {
   const b = e.target.closest('button');
@@ -411,7 +411,7 @@ function title() {
   const n = save.solved.length;
   $('goName').textContent = n ? 'つづき' : 'はじめる';
   $('goNote').textContent = n === STAGES.length ? 'ぜんぶ できました' : n ? `${firstOpen() + 1}問目「${STAGES[firstOpen()].s[0]}」` : `${STAGES.length}問・1ぴきずつ`;
-  $('dailyNote').textContent = save.daily.includes(ymd()) ? '今日は できた' : `「${DAILY[dailyIndex(ymd(), DAILY.length)][0]}」を、何に？`;
+  $('dailyNote').textContent = save.daily.includes(ymd()) ? '今日は できた' : `「${DAILY[dailyIndex(ymd(), DAILY.length)][0]}」を何に？`;
   $('bookCount').textContent = `${save.met.length}/${ANIMALS.length}`;
 }
 function start(what) {

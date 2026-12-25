@@ -324,7 +324,7 @@ export function chalk(c, v, a, b, u, color = CREAM, bad = false) {
   c.setLineDash(bad ? [2 * v.s, 8 * v.s] : [9 * v.s, 7 * v.s]);
   c.beginPath();
   c.moveTo(x0 + ux * r, y0 + uy * r);
-  const stop = u >= 1 ? Math.max(r, end - 9 * v.s) : end; // 矢じりの分は、あける
+  const stop = u >= 1 ? Math.max(r, end - 9 * v.s) : end; // 矢じりの分はあける
   c.lineTo(x0 + ux * stop, y0 + uy * stop);
   c.stroke();
   c.setLineDash([]);

@@ -11,11 +11,11 @@ import { drawBoard, makeBoard } from './board.js';
 
 const behind = (run) => run.cars.slice(run.me + 1);
 
-const stood = (n) => (n ? `うしろで止まったのは、${n}台` : 'うしろは、1台も止まらない');
+const stood = (n) => (n ? `うしろで止まったのは${n}台` : 'うしろは、1台も止まらない');
 /** The jam behind, all the seconds of all the cars that stood, against an ordinary driver. */
 export function share(q) {
   const tenth = Math.round((10 * q.still) / q.usual.still);
-  return tenth < 1 ? 'うしろの渋滞は、ほとんど消えた' : tenth > 9 ? 'うしろの渋滞は、ふつうと同じくらい' : `うしろの渋滞は、ふつうの${tenth}割`;
+  return tenth < 1 ? 'うしろの渋滞はほとんど消えた' : tenth > 9 ? 'うしろの渋滞はふつうと同じくらい' : `うしろの渋滞はふつうの${tenth}割`;
 }
 
 /**
@@ -27,8 +27,8 @@ export function views(q, stage) {
   const up = `時間切れのとき、${car}`;
   if (q.kind === 'gone') {
     return [
-      { name: 'あなたの運転', hand: q.hand, until: q.home, lines: [`前の${q.ahead}台がつまってきた`, `あなたの前は、${q.room}m${q.room < 30 ? 'しかない' : 'あいている'}`, q.clean ? '前のつまりは、あいた所で消えた' : 'ブレーキはふんだけれど、短くすんだ'], last: share(q), late: up },
-      { name: 'ふつうの運転', hand: q.usual.hand, until: q.home, lines: ['ふつうの人が運転していたら', '前につられてブレーキ', 'うしろが順番に止まる'], last: `うしろの${q.usual.n}台が、つぎつぎ止まる`, late: `同じとき、${car}` },
+      { name: 'あなたの運転', hand: q.hand, until: q.home, lines: [`前の${q.ahead}台がつまってきた`, `あなたの前は${q.room}m${q.room < 30 ? 'しかない' : 'あいている'}`, q.clean ? '前のつまりは、あいた所で消えた' : 'ブレーキはふんだけれど、短くすんだ'], last: share(q), late: up },
+      { name: 'ふつうの運転', hand: q.usual.hand, until: q.home, lines: ['ふつうの人が運転していたら', '前につられてブレーキ', 'うしろが順番に止まる'], last: `うしろの${q.usual.n}台がつぎつぎ止まる`, late: `同じとき、${car}` },
     ];
   }
   const until = q.limit;
@@ -39,7 +39,7 @@ export function views(q, stage) {
   }
   if (q.kind === 'crawl') {
     const list = [{ name: 'あなたの運転', hand: q.hand, until, lines: [`前は${q.room}mあいているのに`, `あなたは時速${q.speed}km`, 'うしろがつまって、順番に止まる'], last: `うしろの${q.n}台が止まった`, late: up }];
-    if (q.sooner) list.push({ name: 'もし早めに押していたら', hand: q.sooner.hand, until, lines: [q.sooner.lead === Infinity ? 'はじめから、押していたら' : `あと${q.sooner.lead}秒早く押していたら`, '50mくらいあけて、ついていく', '50mくらいあけて、ついていく'], last: stood(q.sooner.n), late: up });
+    if (q.sooner) list.push({ name: 'もし早めに押していたら', hand: q.sooner.hand, until, lines: [q.sooner.lead === Infinity ? 'はじめから押していたら' : `あと${q.sooner.lead}秒早く押していたら`, '50mくらいあけて、ついていく', '50mくらいあけて、ついていく'], last: stood(q.sooner.n), late: up });
     return list;
   }
   const list = [

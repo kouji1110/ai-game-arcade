@@ -43,7 +43,7 @@ const first = paperSvg({ w: 366, h: 330, seats: example.names.map((name) => ({ n
         <label>お題<input type="text" data-topic maxlength="80" autocomplete="off" placeholder="例: 大掃除 1番がお風呂" /></label>
         <label>あなたの名前<input type="text" data-name maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="例: たろう" /></label>
         <p class="kj-error" data-join-error role="alert"></p>
-        <div class="kj-row"><button type="button" class="kj-big" data-make>南京錠をかける</button><button type="button" class="kj-quiet" data-watch>入らずに、結果だけ見る</button></div>
+        <div class="kj-row"><button type="button" class="kj-big" data-make>南京錠をかける</button><button type="button" class="kj-quiet" data-watch>入らずに結果だけ見る</button></div>
       </div>
 
       <div class="kj-pane" data-pane="talk" hidden>
@@ -76,12 +76,12 @@ const first = paperSvg({ w: 366, h: 330, seats: example.names.map((name) => ({ n
   </div>
 
   <section class="kj-after">
-    <h2>なぜ、ずるができないのか</h2>
-    <p>鍵は、あなたのスマホが作った合言葉です。南京錠の8文字は、お題と名前と鍵から計算したもので、南京錠を見ても鍵は分かりません。逆に、鍵からはだれでも南京錠を計算できるので、あとで鍵をすりかえると、すぐに分かります。</p>
-    <p>あみだの横線は、全員の鍵をまぜて決めます。1本でも鍵がちがえば、横線はまったく変わります。だから、南京錠がそろった時点で結果は決まっているのに、それを知っている人は、まだいません。だれのスマホであけても、同じあみだになります。</p>
+    <h2>なぜずるができないのか</h2>
+    <p>鍵はあなたのスマホが作った合言葉です。南京錠の8文字は、お題と名前と鍵から計算したもので、南京錠を見ても鍵は分かりません。逆に、鍵からはだれでも南京錠を計算できるので、あとで鍵をすりかえると、すぐに分かります。</p>
+    <p>あみだの横線は、全員の鍵をまぜて決めます。1本でも鍵がちがえば、横線はまったく変わります。だから、南京錠がそろった時点で結果は決まっているのに、それを知っている人はまだいません。だれのスマホであけても、同じあみだになります。</p>
     <h2>気をつけること</h2>
-    <p>さいごに鍵を出す人は、結果を見てから「出さない」ことはできます。「鍵を出さなかった人は1番」のように、先に決めておいてください。南京錠は8文字なので、時間をかければ、同じ南京錠になる別の鍵を探すことも、理屈の上ではできます。当番や順番のような、ふだんの小さなことに使ってください。お金を賭けることには使わないでください。</p>
-    <p>入れた内容は、どこにも送られません。あなたの鍵は、このブラウザの中にだけ残ります。このツールも、このサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。</p>
+    <p>さいごに鍵を出す人は、結果を見てから「出さない」ことはできます。「鍵を出さなかった人は1番」のように先に決めておいてください。南京錠は8文字なので、時間をかければ、同じ南京錠になる別の鍵を探すことも、理屈の上ではできます。当番や順番のような、ふだんの小さなことに使ってください。お金を賭けることには使わないでください。</p>
+    <p>入れた内容はどこにも送られません。あなたの鍵は、このブラウザの中にだけ残ります。このツールもこのサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。</p>
   </section>
   <NextPicks current="tool:kuji" intro />
 </BaseLayout>

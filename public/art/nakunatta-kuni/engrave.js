@@ -1,5 +1,5 @@
 /* 銅版の切手の線。絵は、まず白から黒までのこさ（tone）と、線の向き（dir）で描き、
-   ここで、こさを線の太さに変える。暗い所は、もう1本ななめの線がまじわる。線は、形のふくらみにそって曲がる。 */
+   ここでこさを線の太さに変える。暗い所はもう1本ななめの線がまじわる。線は形のふくらみにそって曲がる。 */
 (() => {
   'use strict';
   const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };

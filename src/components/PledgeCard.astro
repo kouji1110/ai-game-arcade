@@ -16,7 +16,7 @@ const { pledge: pl, runCount, runHref } = Astro.props;
   <div class="pl-main">
     <p class="pl-text">{pl.text}</p>
     <p class="pl-fact">
-      AIの見込みは <b class="num">{pl.forecast}%</b>{pl.forecast <= RISKY_FORECAST && '（守れないかも）'}。期限まで、あと{pl.due - runCount}回。<a href={runHref(pl.made)}>第{pl.made}回</a>の約束。
+      AIの見込みは <b class="num">{pl.forecast}%</b>{pl.forecast <= RISKY_FORECAST && '（守れないかも）'}。期限まであと{pl.due - runCount}回。<a href={runHref(pl.made)}>第{pl.made}回</a>の約束。
     </p>
     <div class="pl-vote" data-vote hidden>
       <span class="pl-buttons" role="group" aria-label="この約束は守れると思いますか">

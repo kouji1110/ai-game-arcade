@@ -47,7 +47,7 @@
       <section class="screen poster hung" id="title" aria-label="タイトル" style="--sheet: #0f1f1b; --sheet-ink: #ffffff">
         <div class="poster-head">
           <h1>夜更けの<br />おでん</h1>
-          <p>鍋を見て、注文を待つ。<br />夕方6時から、夜中の2時まで。</p>
+          <p>鍋を見て注文を待つ。<br />夕方6時から夜中の2時まで。</p>
         </div>
         <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
         <div class="poster-menu">
@@ -66,10 +66,10 @@
             <li>具のカードをおして、鍋のあいている所へ</li>
             <li>「30分すすめる」で煮える。煮えた具をおすと、お客の皿へ</li>
             <li>赤い丸が「いちばん」。このときに出すと、代金が倍</li>
-            <li>「おまかせ」の常連には、好きな具を2つ。「いちばん」なら、話を最後まで聞ける</li>
+            <li>「おまかせ」の常連には好きな具を2つ。「いちばん」なら、話を最後まで聞ける</li>
           </ol>
           <p>待たせすぎると、ちょうちんが1つ消える。3つで店じまい。</p>
-          <p>カードは5枚まで。2回おすと鍋へ、長おしで捨てる。「30分すすめる」をおしつづけると、何か起きるまで進む。</p>
+          <p>カードは5枚まで。2回おすと鍋へ長おしで捨てる。「30分すすめる」をおしつづけると、何か起きるまで進む。</p>
           <button class="rules-go" id="rulesGo">とじる</button>
         </div>
       </div>
@@ -180,7 +180,7 @@
       }
       function supplyWeights(s) {
         const demand = new Set();
-        for (const c of s.seats) if (c) for (const k of c.regular ? c.wish : needsOf(c)) demand.add(k); // 常連は、まだ聞いていない話の具
+        for (const c of s.seats) if (c) for (const k of c.regular ? c.wish : needsOf(c)) demand.add(k); // 常連はまだ聞いていない話の具
         return KINDS.map((k) => {
           const inPot = s.pot.filter((p) => p && p.k === k && !isBroken(p)).length;
           const inHand = s.hand.filter((h) => h === k).length;
@@ -299,7 +299,7 @@
           c.patience--;
           if (c.patience <= 0) {
             s.seats[i] = null;
-            if (!c.regular) s.lanterns--; // 常連は、怒らずに帰る
+            if (!c.regular) s.lanterns--; // 常連は怒らずに帰る
             events.push({ t: 'leave', seat: i, cust: c });
           }
         });
@@ -512,7 +512,7 @@
       // ============================================================
       let mode = 'title'; // title | play | closing | end
       let S = null;
-      let rack = []; // 札かけの5か所。何番めの札（S.hand）がかかっているか、-1 なら空き。使っても、ほかの札は動かない
+      let rack = []; // 札かけの5か所。何番めの札（S.hand）がかかっているか、-1 なら空き。使ってもほかの札は動かない
       let selCard = -1;
       let selSeat = -1;
       let cursor = 4;
@@ -607,9 +607,9 @@
       let endRemark = '';
       function odenRemark() {
         if (S.endReason === 'lanterns') return S.served === 0 ? 'だれも食べないまま、火が落ちた' : 'ちょうちんが消えて、お客さんも帰った';
-        if (S.yen >= 5500) return 'となりの屋台が、行列を見にきた';
+        if (S.yen >= 5500) return 'となりの屋台が行列を見にきた';
         if (S.peaks >= 4) return '常連「このだいこん、味がしみてるねえ」';
-        if (S.yen >= 3800) return 'お客さん「また明日も、やってるかい」';
+        if (S.yen >= 3800) return 'お客さん「また明日もやってるかい」';
         if (S.yen >= 2000) return '大将「まあ、冷めない程度には売れたな」';
         return 'おでんだけが、ずっとあったかかった';
       }
@@ -783,7 +783,7 @@
         return rack.find((hi, i) => p.x >= cardX(i) && p.x <= cardX(i) + CARD_W) ?? -1;
       }
       let longTimer = null;
-      let endPress = ''; // 指をはなしてから動かす（出てきたボタンを、同じ指が押さないように）
+      let endPress = ''; // 指をはなしてから動かす（出てきたボタンを同じ指が押さないように）
       canvas.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         ensureAudio();

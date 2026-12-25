@@ -133,7 +133,7 @@ export function bootPrint(canvas, box, head, rows) {
   const c = canvas.getContext('2d');
   const im = c.createImageData(W, H);
   const q = im.data;
-  const d = Math.max(1, Math.round(s * 2.2)); // かげの長さは、大きさに合わせる
+  const d = Math.max(1, Math.round(s * 2.2)); // かげの長さは大きさに合わせる
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       const i = y * W + x;

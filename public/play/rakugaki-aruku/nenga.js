@@ -146,7 +146,7 @@ function paint(now) {
 }
 let then = 0;
 let late = 0;
-let tick = null; // いまの画面が、コマごとにすること
+let tick = null; // いまの画面がコマごとにすること
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.1, (now - then) / 1000 || 0);
@@ -417,7 +417,7 @@ function train(more = false) {
   $('skip').hidden = false;
   $('skip').textContent = 'とばす';
   $('trainBig').textContent = `${school.base + 1}回目`;
-  $('trainSay').textContent = more ? 'つづきから、練習します。' : 'まだ、歩きかたを知りません。';
+  $('trainSay').textContent = more ? 'つづきから、練習します。' : 'まだ歩きかたを知りません。';
   put([{ rig, sim: standing(rig) }], { marks: true, still: true });
   let shown = 0;
   let clock = 0;
@@ -439,7 +439,7 @@ function train(more = false) {
     put([...next.ghosts.map((g) => ({ rig, sim: createSim(rig, g, courseOf('hiroba')), ghost: true })), { rig, sim: createSim(rig, next.hero.genes, courseOf('hiroba')) }], { marks: true });
     $('trainBig').textContent = `${school.base + shown}回目`;
     if (next.hero.score > best + 0.3 && shown > 1) $('trainSay').textContent = 'いままでで、いちばん！';
-    else if (shown > 1) $('trainSay').textContent = ['ころんで、また立って。', 'いろいろ、ためしています。', '少しずつ、変えています。'][shown % 3];
+    else if (shown > 1) $('trainSay').textContent = ['ころんでまた立って。', 'いろいろ、ためしています。', '少しずつ変えています。'][shown % 3];
     best = Math.max(best, next.hero.score);
   };
 }
@@ -451,7 +451,7 @@ function learned(b) {
   pace = paceOf(rig, b.genes);
   put([walking(rig, b.genes)], { marks: true });
   $('trainBig').textContent = `1分で ${lengthText(pace)}`;
-  $('trainSay').textContent = pace < 8 ? '歩きました。ゆっくりですが、その分だけ早めに出ます。' : `${school.base}回の練習で、歩けるようになりました。だれも教えていません。`;
+  $('trainSay').textContent = pace < 8 ? '歩きました。ゆっくりですが、その分だけ早めに出ます。' : `${school.base}回の練習で歩けるようになりました。だれも教えていません。`;
   $('skip').hidden = true;
   $('trainDone').hidden = false;
   measure();
@@ -461,7 +461,7 @@ $('trainMore').onclick = () => train(true);
 $('trainGo').onclick = () => openWrite(train);
 
 /* ---- 書く ---- */
-const SAY = { nenga: ['今年もよろしくお願いします', 'ことしも、いっしょに遊ぼうね', '会いに行けないので、代わりに歩いてもらいました'], xmas: ['ケーキは、もう食べた？', 'トナカイは休みなので、この子に行ってもらいます', '会いに行けないので、代わりに歩いてもらいました'], letter: ['元気ですか', '近くまで来たので、よりました', '会いに行けないので、代わりに歩いてもらいました'] };
+const SAY = { nenga: ['今年もよろしくお願いします', 'ことしも、いっしょに遊ぼうね', '会いに行けないので、代わりに歩いてもらいました'], xmas: ['ケーキはもう食べた？', 'トナカイは休みなので、この子に行ってもらいます', '会いに行けないので、代わりに歩いてもらいました'], letter: ['元気ですか', '近くまで来たので、よりました', '会いに行けないので、代わりに歩いてもらいました'] };
 COLORS.forEach((q, i) => {
   const b = document.createElement('button');
   b.type = 'button';
@@ -531,8 +531,8 @@ function openSend() {
   showCard({ ...ready }, letter.walked + all, false);
   const who = letter.name || 'この子';
   $('sendPre').textContent = letter.now ? '' : `${kindOf(due) === 'nenga' && newYear(depart) ? '元日の0時' : 'あしたの朝7時'}までに歩くのは`;
-  $('sendBig').textContent = letter.now ? 'すぐに、とどきます' : lengthText(all);
-  $('sendSay').textContent = letter.now ? `リンクをひらくと、${who}が歩いて入ってきます。` : 'もらった人は、いまどこまで来たかを、いつでも見られます。';
+  $('sendBig').textContent = letter.now ? 'すぐにとどきます' : lengthText(all);
+  $('sendSay').textContent = letter.now ? `リンクをひらくと、${who}が歩いて入ってきます。` : 'もらった人はいまどこまで来たかをいつでも見られます。';
   $('cardBox').classList.remove('big');
   $('copied').textContent = '';
   $('look').href = `#${code}`;
@@ -567,7 +567,7 @@ $('copy').onclick = async () => {
     $('linkText').hidden = false;
     $('linkText').value = link();
     $('linkText').select();
-    $('copied').textContent = 'このリンクを、長押しでコピーしてください。';
+    $('copied').textContent = 'このリンクを長押しでコピーしてください。';
   }
 };
 
@@ -609,7 +609,7 @@ function openWalk() {
   $('walkWho').textContent = mine ? `${got.to ? `${got.to}への` : ''}${kind}は、いまここです` : `${got.from ? `${got.from}から、` : ''}${kind}が歩いてきます`;
   const day = new Date(got.due + 9 * 3600e3);
   const h = day.getUTCHours();
-  $('walkWhen').textContent = `${day.getUTCMonth() + 1}月${day.getUTCDate()}日の${h}時に着きます。${mine ? '' : '朝になってからでも、だいじょうぶ。送られてきたリンクを、もう一度押してください。'}`;
+  $('walkWhen').textContent = `${day.getUTCMonth() + 1}月${day.getUTCDate()}日の${h}時に着きます。${mine ? '' : '朝になってからでも、だいじょうぶ。送られてきたリンクをもう一度押してください。'}`;
   $('walkSend').hidden = mine;
   $('walkMine').hidden = !mine;
   let last = 0;
@@ -624,7 +624,7 @@ function openWalk() {
     // 長く閉じていたあとは、いまの場所へ
     if (Math.abs(xOf(a) / 100 - q.m) > 30) begin();
     $('walkBig').textContent = `あと ${leftText(q.left)}`;
-    $('walkAt').textContent = `${got.name}は、出発から ${lengthText(q.m)}。`;
+    $('walkAt').textContent = `${got.name}は出発から ${lengthText(q.m)}。`;
     $('walkTown').textContent = townText(q.m) ? `${townText(q.m)}です。` : '';
   };
   tick(1e9);
@@ -676,8 +676,8 @@ function openCard(all, total) {
   go('card');
   scene.still = false;
   const name = got.name;
-  $('cardSay').textContent = all >= 1 ? `${name}が、${lengthText(all)}歩いてとどけました。${got.trips > 1 ? `これで${got.trips}回目。ここまでに、あわせて ${lengthText(total)}歩いています。` : ''}` : `${name}が、とどけました。`;
-  $('reply').textContent = `${name}に、返事をもたせる`;
+  $('cardSay').textContent = all >= 1 ? `${name}が${lengthText(all)}歩いてとどけました。${got.trips > 1 ? `これで${got.trips}回目。ここまでにあわせて ${lengthText(total)}歩いています。` : ''}` : `${name}がとどけました。`;
+  $('reply').textContent = `${name}に返事をもたせる`;
   measure();
 }
 $('reply').onclick = () => {

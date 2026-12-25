@@ -16,7 +16,7 @@ const gap = (i: number) => Math.round(18 + Math.sqrt(SEA[i]!.m - (SEA[i - 1]?.m 
     <header class="zk-head">
       <ZukanVols at="umi" />
       <h1><span class="nw">下へ送ると、</span><span class="nw">もぐります。</span></h1>
-      <p>どれも、本当にいるもの、あるものです。すぐ上の数字が、いまいる深さです。</p>
+      <p>どれも本当にいるもの、あるものです。すぐ上の数字がいまいる深さです。</p>
     </header>
     <p class="dv-meter" aria-hidden="true"><b class="num" data-m>0</b><span>m</span><span class="dv-press">手のひらに <b class="num" data-t>0.2</b> トン</span></p>
     <ol class="dv-list">
@@ -24,8 +24,8 @@ const gap = (i: number) => Math.round(18 + Math.sqrt(SEA[i]!.m - (SEA[i - 1]?.m 
         SEA.map((s, i) => (
           <li class="dv-item" data-depth={s.m} style={`--gap:${gap(i)}vh`}>
             {i === 0 && <p class="dv-mark"><b>200m</b> ここから下では、植物は育ちません。</p>}
-            {s.m === 1000 && <p class="dv-mark"><b>1,000m</b> 太陽の光は、もうとどきません。</p>}
-            {s.m === 5000 && <p class="dv-mark"><b>3,776m</b> 富士山をさかさまに入れると、てっぺんが、ここ。</p>}
+            {s.m === 1000 && <p class="dv-mark"><b>1,000m</b> 太陽の光はもうとどきません。</p>}
+            {s.m === 5000 && <p class="dv-mark"><b>3,776m</b> 富士山をさかさまに入れると、てっぺんがここ。</p>}
             <a href={seaPath(base, s.slug)} data-new-id={`z:${s.slug}`}>
               <img {...pic(joinBase(base, `zukan/umi/${s.slug}.jpg`), 330, 560)} alt="" width="640" height="640" loading={i < 1 ? 'eager' : 'lazy'} decoding="async" />
               <span class="dv-text">
@@ -39,8 +39,8 @@ const gap = (i: number) => Math.round(18 + Math.sqrt(SEA[i]!.m - (SEA[i - 1]?.m 
         ))
       }
     </ol>
-    <p class="dv-end" data-depth={DEEPEST / 2 + 50}>まだ、半分です。<br />いちばん深い所は、およそ {DEEPEST.toLocaleString('ja-JP')}m。</p>
-    <p class="dv-up"><a class="btn btn-hi" href="#main">海面へもどる</a><a class="btn btn-quiet" href={microPath(base)}>つぎは、小さくなる</a></p>
+    <p class="dv-end" data-depth={DEEPEST / 2 + 50}>まだ半分です。<br />いちばん深い所はおよそ {DEEPEST.toLocaleString('ja-JP')}m。</p>
+    <p class="dv-up"><a class="btn btn-hi" href="#main">海面へもどる</a><a class="btn btn-quiet" href={microPath(base)}>つぎは小さくなる</a></p>
   </div>
 </BaseLayout>
 

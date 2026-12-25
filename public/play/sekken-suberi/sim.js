@@ -7,7 +7,7 @@
 export const W = 300;
 export const L = 450;
 export const DT = 1 / 120;
-export const SOAPS = 3; // ためせる石けんの数。1個ごとに、みんな立って、はじめから
+export const SOAPS = 3; // ためせる石けんの数。1個ごとにみんな立って、はじめから
 export const PULL_MAX = 100;
 
 /** だれが、どれだけ重いか。count: false の人は、数に入らない。 */
@@ -171,7 +171,7 @@ function slow(w, b, a, dry) {
   if (!dry) for (const m of w.bath.awa || []) {
     const dx = b.x - m[0];
     const dy = b.y - m[1];
-    if (dx * dx + dy * dy < m[2] * m[2]) k = -0.9; // シャンプーの上では、かえって速くなる
+    if (dx * dx + dy * dy < m[2] * m[2]) k = -0.9; // シャンプーの上ではかえって速くなる
   }
   const cut = a * k * DT;
   if (v <= cut || v < 6) {

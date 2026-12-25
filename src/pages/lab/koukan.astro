@@ -12,7 +12,7 @@ const ROWS = [2, 3, 4, 5, 10, 100];
       <button type="button" value="100" aria-pressed="false">100人</button>
     </div>
     <canvas class="kk-ring" data-ring role="img" aria-label="輪になって座る人と、それぞれのプレゼント。服と包み紙が同じ柄なら、自分のプレゼント"></canvas>
-    <p class="lab-say" role="status" data-say>服と同じ柄の包みが、自分のプレゼントです。</p>
+    <p class="lab-say" role="status" data-say>服と同じ柄の包みが自分のプレゼントです。</p>
     <p class="lab-tally" data-tally></p>
     <div class="lab-row kk-keys"><button type="button" class="btn btn-hi" data-mix>まぜて配る</button></div>
   </section>
@@ -35,18 +35,18 @@ const ROWS = [2, 3, 4, 5, 10, 100];
   <section class="lab-stage kk" data-kk-ring aria-label="だれにも戻らない配り方">
     <h2>自分のが戻らないようにするには</h2>
     <ol class="kk-steps">
-      <li>立つ順を、くじで決める</li>
-      <li>その順に、輪になる</li>
-      <li>全員いっせいに、右どなりへ渡す</li>
+      <li>立つ順をくじで決める</li>
+      <li>その順に輪になる</li>
+      <li>全員いっせいに右どなりへ渡す</li>
     </ol>
     <canvas class="kk-ring" data-ring role="img" aria-label="10人が輪になり、全員が右どなりへプレゼントを渡す"></canvas>
     <p class="lab-say" role="status" data-say>となりに渡すので、自分のは戻りません。</p>
-    <div class="lab-row kk-keys"><button type="button" class="btn btn-hi" data-pass>順を決めて、渡す</button></div>
+    <div class="lab-row kk-keys"><button type="button" class="btn btn-hi" data-pass>順を決めて渡す</button></div>
     <p class="kk-tell">去年と同じ人にならないように、順は毎回くじで決め直します。</p>
   </section>
 
   <Fragment slot="why">
-    <p>大事なのは、「戻ってくる人は、平均で何人か」です。</p>
+    <p>大事なのは、「戻ってくる人は平均で何人か」です。</p>
     <p>10人の会なら、あなたが自分のを受け取る割合は10分の1。それが10人ぶんあるので、平均で1人です。100人の会なら、割合は100分の1に下がりますが、人が100人います。やっぱり平均で1人。</p>
     <p>平均が1人でも、2人や3人に戻る会があるので、だれにも戻らない会も残ります。その割合は、5人以上なら、何人でも37%くらいです。残りの約63%の会では、だれかに自分のが戻っています。</p>
     <table class="kk-table">
@@ -106,7 +106,7 @@ const ROWS = [2, 3, 4, 5, 10, 100];
       const n = back.length;
       mixed++;
       if (n) withSome++;
-      q(first, '[data-say]').textContent = !n ? 'だれにも、自分のは戻りませんでした。' : back.includes(0) ? (n === 1 ? 'あなたに、あなたのが戻りました。' : `あなたをふくむ${n}人に、自分のが戻りました。`) : `${n}人に、自分のが戻りました。`;
+      q(first, '[data-say]').textContent = !n ? 'だれにも自分のは戻りませんでした。' : back.includes(0) ? (n === 1 ? 'あなたにあなたのが戻りました。' : `あなたをふくむ${n}人に自分のが戻りました。`) : `${n}人に自分のが戻りました。`;
       q(first, '[data-tally]').textContent = `${scene.n}人で${mixed}回まぜて、だれかに戻ったのは${withSome}回`;
       mixKey.disabled = false;
       draw();
@@ -138,8 +138,8 @@ const ROWS = [2, 3, 4, 5, 10, 100];
       mixed = withSome = 0;
       mixKey.disabled = false;
       mixKey.textContent = 'まぜて配る';
-      q(first, '[data-say]').textContent = n > 40 ? '小さい数字が席、箱の数字がだれのプレゼントかです。' : n > 15 ? '服と同じ番号の包みが、自分のプレゼントです。' : '服と同じ柄の包みが、自分のプレゼントです。';
-      q(first, '[data-tally]').textContent = n > 40 ? '太いわくの1番が、あなたです。' : '';
+      q(first, '[data-say]').textContent = n > 40 ? '小さい数字が席、箱の数字がだれのプレゼントかです。' : n > 15 ? '服と同じ番号の包みが自分のプレゼントです。' : '服と同じ柄の包みが自分のプレゼントです。';
+      q(first, '[data-tally]').textContent = n > 40 ? '太いわくの1番があなたです。' : '';
       draw();
     });
 
@@ -261,7 +261,7 @@ const ROWS = [2, 3, 4, 5, 10, 100];
           return a + d * e;
         });
         round = { n: N, seat: to, walk: walking, holds: seq(N), light: false };
-        q(last, '[data-say]').textContent = 'くじの順に、輪になります。';
+        q(last, '[data-say]').textContent = 'くじの順に輪になります。';
       } else {
         const f = Math.min(1, (t0 - WALK - PAUSE) / PASS);
         round = { n: N, seat: to, holds: next.holds, light: false, fly: { from: seq(N), at: new Array<number>(N).fill(f), round: true } };

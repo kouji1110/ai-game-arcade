@@ -94,7 +94,7 @@ const sceneList = entries.filter((e) => e.scene);
           )
         }
         <p class="life-walk">
-          <a href={paradePath(base, person.id)}>{short}といっしょに、早送りの道を歩く</a>
+          <a href={paradePath(base, person.id)}>{short}といっしょに早送りの道を歩く</a>
         </p>
       </div>
     </header>
@@ -155,7 +155,7 @@ const sceneList = entries.filter((e) => e.scene);
                     <aside class="ly-known" data-known-other={halfId(other)} hidden>
                       <a href={knownPath(base)}>あなただけが知っていること</a>
                       <p>{secret.know}</p>
-                      <a href={lifePath(base, other.slug, other.age)}>もう片方は、{who.get(other.slug)!.short}の{who.get(other.slug)!.born + other.age}年</a>
+                      <a href={lifePath(base, other.slug, other.age)}>もう片方は{who.get(other.slug)!.short}の{who.get(other.slug)!.born + other.age}年</a>
                     </aside>
                   ))}
                   {seenBy.map((b) => (
@@ -193,7 +193,7 @@ const sceneList = entries.filter((e) => e.scene);
     <p class="life-end">
       {
         ended
-          ? `${short}の一生は、ここで終わりです。`
+          ? `${short}の一生はここで終わりです。`
           : `ここまで。${short}の${upTo + 1}歳（${born + upTo + 1}年）からは、まだ書かれていません。`
       }
     </p>
@@ -203,9 +203,9 @@ const sceneList = entries.filter((e) => e.scene);
     others.length > 0 && (
       <aside class="life-others" aria-labelledby="others-title">
         <div class="sec-head">
-          <h2 id="others-title">同じ世界の、ほかの人</h2>
+          <h2 id="others-title">同じ世界のほかの人</h2>
           <a class="sec-more" href={lifeTimelinePath(base)}>
-            年表で、同じ年をみんなの目で読む
+            年表で同じ年をみんなの目で読む
           </a>
         </div>
         <ul>
@@ -285,7 +285,7 @@ const sceneList = entries.filter((e) => e.scene);
     const link = document.querySelector<HTMLAnchorElement>('[data-life-note-link]');
     if (age !== undefined && note && text && link && !location.hash) {
       text.textContent = news.added.length
-        ? `前に来たときから、${news.added.length}年ぶん増えました。`
+        ? `前に来たときから${news.added.length}年ぶん増えました。`
         : `前は${mark!.read}歳まで読みました。`;
       link.textContent = `${age}歳から読む →`;
       link.href = `#age-${age}`;

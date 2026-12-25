@@ -12,7 +12,7 @@ const many = (n: number) => n.toLocaleString('ja-JP');
 
 <LabPage slug="kensa">
   <section class="lab-stage ks" data-ks aria-label="町の全員を検査する">
-    <p class="lab-say ks-say" role="status" data-say>{PEOPLE / 10000}万人の町です。だれが病気かは、見ても分かりません。</p>
+    <p class="lab-say ks-say" role="status" data-say>{PEOPLE / 10000}万人の町です。だれが病気かは見ても分かりません。</p>
     <canvas class="ks-town" data-crowd role="img" aria-label="町の人が小さくびっしり並んでいる絵"></canvas>
     <p class="ks-key">
       <span><i class="k-grey"></i>町の人</span>
@@ -21,7 +21,7 @@ const many = (n: number) => n.toLocaleString('ja-JP');
     </p>
     <div class="ks-keys">
       <button type="button" class="btn btn-hi" data-go>全員を検査する</button>
-      <button type="button" class="btn btn-hi" data-twice hidden>陽性の人だけ、もう1回検査する</button>
+      <button type="button" class="btn btn-hi" data-twice hidden>陽性の人だけもう1回検査する</button>
     </div>
     <p class="lab-note ks-note" data-note></p>
     <dl class="ks-bars" data-bars hidden>
@@ -46,7 +46,7 @@ const many = (n: number) => n.toLocaleString('ja-JP');
 
   <Fragment slot="why">
     <p>{many(PEOPLE)}人のうち、病気の人は{ill}人。99%が陽性になるので、約{found}人です。</p>
-    <p>健康な人は{many(well)}人います。外れは1%だけでも、約{wrong}人が陽性になります。<b>健康な人が多すぎて、1%の外れのほうが、病気の人より多い</b>のです。</p>
+    <p>健康な人は{many(well)}人います。外れは1%だけでも、約{wrong}人が陽性になります。<b>健康な人が多すぎて、1%の外れのほうが病気の人より多い</b>のです。</p>
     <p>陽性の人だけをもう1回検査すると、こんどは病気の人がずっと多い集まりを調べることになります。だから、約{twice}割まで上がります。</p>
     <p>ここでは、2回目の外れかたは1回目と関係ないことにしています。本当の検査は、同じ人がくり返し外れることもあるので、別の方法で確かめることがあります。</p>
     <p>また、本当の検査は、症状がある人や心配する理由がある人が受けることが多く、そのときの数字はちがいます。検査を受けない理由にも、陽性を放っておく理由にもなりません。陽性が出たら、再検査や医師への相談を。</p>
@@ -179,12 +179,12 @@ const many = (n: number) => n.toLocaleString('ja-JP');
       const say = q('[data-say]');
       const busy = step === 'sweep' || step === 'gather' || step === 'reveal' || step === 'sort' || step === 'sweep2' || step === 'gather2';
       go.disabled = again.disabled = busy;
-      if (step === 'sweep') say.textContent = `全員を検査しています。陽性の人は、手をあげます。`;
-      else if (step === 'gather') say.textContent = '陰性の人は、帰ります。';
+      if (step === 'sweep') say.textContent = `全員を検査しています。陽性の人は手をあげます。`;
+      else if (step === 'gather') say.textContent = '陰性の人は帰ります。';
       else if (step === 'held') {
         say.textContent = `陽性は${many(n.positive)}人。この中で、本当に病気なのは何人でしょう？`;
         go.textContent = '本当に病気の人を見る';
-      } else if (step === 'reveal') say.textContent = `本当に病気の人は、黒くなります。${many(shownIll())}人`;
+      } else if (step === 'reveal') say.textContent = `本当に病気の人は黒くなります。${many(shownIll())}人`;
       else if (step === 'told') {
         say.textContent = `陽性${many(n.positive)}人のうち、本当に病気なのは${many(n.hit)}人（${share(n.hit, n.positive)}%）。`;
         const missed = n.ill - n.hit;
@@ -194,7 +194,7 @@ const many = (n: number) => n.toLocaleString('ja-JP');
         again.hidden = false;
         q('[data-knobs]').hidden = false;
       } else if (step === 'sweep2') say.textContent = '手をあげた人だけ、もう1回検査します。';
-      else if (step === 'gather2') say.textContent = 'こんどは陰性だった人は、帰ります。';
+      else if (step === 'gather2') say.textContent = 'こんどは陰性だった人は帰ります。';
       else if (step === 'twice') {
         say.textContent = `2回とも陽性${many(n.twice)}人のうち、本当に病気なのは${many(n.twiceHit)}人。何回もやると、平均は${Math.round(chance(every, right, 2) * 100)}%です。`;
         // Often nobody well is left in a run: then 100% is what was counted, and the average has to be said too.
@@ -206,7 +206,7 @@ const many = (n: number) => n.toLocaleString('ja-JP');
         again.hidden = true;
         go.hidden = false;
         go.classList.replace('btn-hi', 'btn-quiet');
-        go.textContent = 'もう一度、はじめから';
+        go.textContent = 'もう一度はじめから';
       }
       canvas.setAttribute(
         'aria-label',

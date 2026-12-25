@@ -65,7 +65,7 @@ export function openKuma(signal: AbortSignal): void {
         text.append(p);
       };
       text.replaceChildren();
-      if (dream.none) line('きのうは、だれも枕元に物を置きませんでした。くまは、寝返りを3回うちました。');
+      if (dream.none) line('きのうは、だれも枕元に物を置きませんでした。くまは寝返りを3回うちました。');
       if (dream.open) line(dream.open);
       const own = shown > FIRST ? mine[dayAfter(shown, -1)] : undefined;
       for (const l of dream.lines) line(l.text, l.thing, l.thing === own ? 'is-mine' : '');

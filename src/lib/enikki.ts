@@ -172,7 +172,7 @@ export function squares(texts: readonly string[], rows: number): string[][] {
 export const PRAISE: readonly string[] = [
   'ゆっくり みました。', 'いい いろですね。', '３かい みました。', 'かめにも わかりました。', 'まるが、はみだしました。',
   'おおきく かけました。', 'くびを のばして みました。', 'わすれない えです。', 'ここまで ２じかん あるきました。', 'あしの うらで おしました。',
-  'こうらに はりたいです。', 'となりの まちまで じまんします。', 'もう いっかい みて、かえります。', 'ずっと めくらずに いたいです。', 'これは たからものです。',
+  'こうらに はりたいです。', 'となりの まちまで じまんします。', 'もう いっかい みてかえります。', 'ずっと めくらずに いたいです。', 'これは たからものです。',
   'みんなに みせてください。', 'つづきも まっています。',
 ];
 export const praiseOf = (ymd: string): string => PRAISE[((dayNumber(ymd) * 7) % PRAISE.length + PRAISE.length) % PRAISE.length];

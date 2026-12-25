@@ -7,7 +7,7 @@ import { PRAISES, geneLength, measure, run, shovesOf } from './sim.js';
 export const KIDS = 18;
 export { random };
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-const PUSH = 0.6; // 足のうらで感じたときに、曲げる大きさの限り
+const PUSH = 0.6; // 足のうらで感じたときに曲げる大きさの限り
 const LEAN = 1.6; // かたむき1ラジアンあたり、曲げる大きさの限り
 /** n は、感じない子の長さ。そこから先は、足のうらの分。 */
 export function tidy(g, n = g.length, most = PUSH) {

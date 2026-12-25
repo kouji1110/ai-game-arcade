@@ -98,7 +98,7 @@ function drawOshiireLead(now) {
     const known = oshiireLead.told[next.kind] && !(next.kind === 'drop' && oshiireLead.next && oshiireLead.next.kind === 'aim');
     Object.assign(oshiireLead, { key, next, at: now + (known ? 2200 : 260) });
     const line = OSHIIRE_WORDS[next.kind][touched];
-    if (!known) document.getElementById('live').textContent = (placed.length ? '' : '荷物3つを、すきまなくしまいます。') + line;
+    if (!known) document.getElementById('live').textContent = (placed.length ? '' : '荷物3つをすきまなくしまいます。') + line;
   }
   if (now < oshiireLead.at) return;
   const { next } = oshiireLead;

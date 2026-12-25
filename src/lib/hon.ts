@@ -21,8 +21,8 @@ const run = (slug: string, n: number): string[] => Array.from({ length: n }, (_,
 
 /** Stories that only work on a screen (crosswords, plans, one line less at every reading …) are in none of them. */
 export const HON: readonly Hon[] = [
-  { id: 'warau-jin', title: '笑って、じんとする', sub: '七つの話', say: '空き巣が、家の人に「おかえり」と言ってしまう。生きているうちに、自分の弔辞を直す。', upright: true, stories: ['douzo-goyukkuri', 'chouji-no-naoshi', 'negiri-jizo', 'tabakoya-no-kado', 'maigo-gojuunisai', 'sanpun-dake-rainen', 'kaitai-mae-no-chouritsu'] },
-  { id: 'ato-atatamaru', title: 'あとをひいて、あたたまる', sub: '九つの話', say: '回覧板に、名前のない紙がはさまる。除夜の鐘の最後の一人に、みかんがない。', upright: true, stories: ['otsuresama', 'mokutekichi', 'matsutake-no-basho', 'fuzaihyou-no-ura', 'goban-wo-tobashite', 'saisho-no-hakushu', 'kanpai-no-mae-ni-sanpun', 'keshita-kadouka', 'mikan-ga-hitotsu'] },
+  { id: 'warau-jin', title: '笑って、じんとする', sub: '七つの話', say: '空き巣が、家の人に「おかえり」と言ってしまう。生きているうちに自分の弔辞を直す。', upright: true, stories: ['douzo-goyukkuri', 'chouji-no-naoshi', 'negiri-jizo', 'tabakoya-no-kado', 'maigo-gojuunisai', 'sanpun-dake-rainen', 'kaitai-mae-no-chouritsu'] },
+  { id: 'ato-atatamaru', title: 'あとをひいて、あたたまる', sub: '九つの話', say: '回覧板に名前のない紙がはさまる。除夜の鐘の最後の一人にみかんがない。', upright: true, stories: ['otsuresama', 'mokutekichi', 'matsutake-no-basho', 'fuzaihyou-no-ura', 'goban-wo-tobashite', 'saisho-no-hakushu', 'kanpai-no-mae-ni-sanpun', 'keshita-kadouka', 'mikan-ga-hitotsu'] },
   { id: 'shorui-dake', title: '書類だけでできた', sub: '五つの話', say: 'レシート、動画の字幕、Wi-Fiの名前、よくあるご質問、★1の口コミ。それだけで、人が見えてくる。', upright: false, stories: ['tantou-fujiwara', 'tonari-no-wifi', 'hoshi-hitotsu', 'jimaku-wa-jidou', 'yoku-aru-goshitsumon'] },
   { id: 'kawari-ni-ayamarimasu', title: '代わりに謝ります', sub: '長い話・全12話', say: '四十五度で三秒。人の代わりに頭を下げる仕事をしている人の、十二の依頼。', upright: true, stories: run('kawari-ni-ayamarimasu', 12) },
   { id: 'shuuten-no-wasuremono', title: '終点の忘れもの', sub: '長い話・全7話', say: '終点の忘れもの係に、だれかの一日がくっついたものが届く。', upright: true, stories: run('shuuten-no-wasuremono', 7) },

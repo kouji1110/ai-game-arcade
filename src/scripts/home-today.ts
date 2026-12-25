@@ -34,7 +34,7 @@ export function fillToday(signal: AbortSignal): void {
   const radio = card('radio');
   if (radio) void onTheRadio(signal).then((now) => {
     if (!now || signal.aborted) return;
-    put(radio, now.title, now.story ? `毎時48分は${now.story}` : '放送中。だれが聞いても、同じ話');
+    put(radio, now.title, now.story ? `毎時48分は${now.story}` : '放送中。だれが聞いても同じ話');
     const canvas = radio.querySelector<HTMLCanvasElement>('[data-td-town]')!;
     const ctx = canvas.getContext('2d');
     if (ctx) drawTown(ctx, canvas.width, canvas.height, Date.now() / 1000, { ...now, lines: [] }, false, true);
@@ -47,8 +47,8 @@ export function fillToday(signal: AbortSignal): void {
       const state = waiting(book, platformDay(Date.now()));
       diary.classList.toggle('is-waiting', state === 'new' || state === 'open');
       if (state === 'new') put(diary, `${book.length + 1}日目のページが来ています`, 'あしたの人から');
-      else if (state === 'open') put(diary, 'あしたの人が、答えを待っています', `${book.length}日目のページ`);
-      else if (state === 'later') put(diary, `${book.length + 1}日目は、今夜11時57分`, '前のページを読みかえせます');
+      else if (state === 'open') put(diary, 'あしたの人が答えを待っています', `${book.length}日目のページ`);
+      else if (state === 'later') put(diary, `${book.length + 1}日目は今夜11時57分`, '前のページを読みかえせます');
       else if (state !== 'none') put(diary, '14日ぶん、読みかえせます', 'おしまいまで書きました');
     } catch {
       /* the plain card stays */
@@ -70,13 +70,13 @@ export function fillToday(signal: AbortSignal): void {
       }
       const d = dayOf(n);
       signal.addEventListener('abort', hangIssue(paper.querySelector<HTMLElement>('[data-td-pic]')!, n, picks));
-      put(paper, lead(picks).head, ask && Date.now() < closesAt(n) ? (mine[n] ? '投票ずみ。続きは、あしたの0時' : `投票できます：${ask.q}`) : `第${n}号・${d.month}月${d.date}日`);
+      put(paper, lead(picks).head, ask && Date.now() < closesAt(n) ? (mine[n] ? '投票ずみ。続きはあしたの0時' : `投票できます：${ask.q}`) : `第${n}号・${d.month}月${d.date}日`);
     });
 
   const bus = card('bus');
   if (bus) {
     const at = busAt(Date.now());
-    put(bus, at.t < STAND ? `いま「${STOPS[at.stop].name}」に、とまっています` : `いま「${STOPS[nextStop(at.stop)].name}」へ、走っています`, 'だれが見ても、同じ所を走っています');
+    put(bus, at.t < STAND ? `いま「${STOPS[at.stop].name}」にとまっています` : `いま「${STOPS[nextStop(at.stop)].name}」へ走っています`, 'だれが見ても同じ所を走っています');
   }
 
   const bell = card('bell');
@@ -86,7 +86,7 @@ export function fillToday(signal: AbortSignal): void {
       .then((state) => {
         if (!state) return;
         const days = daysToEve(jstDayKey(new Date()));
-        put(bell, state.strokes.length ? `みんなで${state.strokes.length}回。108回まで、あと${STROKES - state.strokes.length}回` : 'まだ、だれもついていません', days === 0 ? '今夜は、大みそか' : days > 0 && days <= 31 ? `大みそかまで、あと${days}日` : '1回つくと、煩悩が1つ出てきます');
+        put(bell, state.strokes.length ? `みんなで${state.strokes.length}回。108回まであと${STROKES - state.strokes.length}回` : 'まだ、だれもついていません', days === 0 ? '今夜は大みそか' : days > 0 && days <= 31 ? `大みそかまであと${days}日` : '1回つくと、煩悩が1つ出てきます');
       })
       .catch(() => undefined);
 }

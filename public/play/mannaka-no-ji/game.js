@@ -244,7 +244,7 @@ async function postResult(text, d) {
   try {
     await Promise.race([document.fonts.load('80px Mon', '0点'), new Promise((r) => setTimeout(r, 800))]);
     image = window.mannakaPhoto(d);
-  } catch (e) {} // 絵がなくても、文は送れる
+  } catch (e) {} // 絵がなくても文は送れる
   try {
     const day = { date: d.date, value: d.score, unit: '点' };
     parent.postMessage(image ? { type: 'arcade:result', slug: SLUG, text, image, day } : { type: 'arcade:result', slug: SLUG, text, day }, location.origin);
@@ -488,7 +488,7 @@ function whyNot(ch) {
 }
 
 // ---------- はじめの1問: 矢印の向きに2字ずつ読むことを、手で見せる ----------
-const READS = ['top', 'bottom', 'left', 'right']; // 上 → 下、左 → 右 と、続けて読む順
+const READS = ['top', 'bottom', 'left', 'right']; // 上 → 下、左 → 右 と続けて読む順
 let guideTimer = null;
 let guideAt = 0;
 function readCells(k) {

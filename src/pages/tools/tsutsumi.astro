@@ -30,7 +30,7 @@ const sheets = PAPERS.map((p) => ({ ...p, w: (p.paper.kind === 'roll' ? 9 : p.pa
       <h1>{tool.title}</h1>
     </div>
     <div class="tz-answer" aria-live="polite" data-answer data-v="yoyu">
-      <p class="tz-whose" data-example>見本の、お菓子の箱と38cmの紙</p>
+      <p class="tz-whose" data-example>見本のお菓子の箱と38cmの紙</p>
       <p class="tz-headline" data-headline><span class="nw">ななめなら、</span><span class="nw">包めます</span></p>
       <p class="tz-sub" data-sub>ふつうの包み方では足りない紙でも、箱を45度回せば包めます。</p>
       <div class="tz-ways" role="group" aria-label="包み方" data-ways hidden>
@@ -245,7 +245,7 @@ const sheets = PAPERS.map((p) => ({ ...p, w: (p.paper.kind === 'roll' ? 9 : p.pa
       time = 0;
 
       q('[data-example]').hidden = paperOwn;
-      if (toQuery(state) !== SAMPLE) q('[data-example]').textContent = '紙は、まだ見本の38×38cm';
+      if (toQuery(state) !== SAMPLE) q('[data-example]').textContent = '紙はまだ見本の38×38cm';
       const head = q('[data-headline]');
       const sub = q('[data-sub]');
       const answer = q('[data-answer]');
@@ -257,7 +257,7 @@ const sheets = PAPERS.map((p) => ({ ...p, w: (p.paper.kind === 'roll' ? 9 : p.pa
       } else if (plan.method === 'patch') {
         answer.dataset.v = 'patch';
         chunks(head, '紙を1枚足せば、', '包めます');
-        sub.textContent = `すきまに、別の紙を${plan.strip.across}×${plan.strip.along}cmに切ってかぶせます。`;
+        sub.textContent = `すきまに別の紙を${plan.strip.across}×${plan.strip.along}cmに切ってかぶせます。`;
       } else {
         answer.dataset.v = plan.tier;
         const easy = plan.tier === 'yoyu' ? '包めます' : 'ぎりぎり包めます';
@@ -281,7 +281,7 @@ const sheets = PAPERS.map((p) => ({ ...p, w: (p.paper.kind === 'roll' ? 9 : p.pa
       }
       q('[data-box-name]').textContent = `${state.box.x}×${state.box.y}×${state.box.z}`;
       q('[data-paper-name]').textContent = state.kind === 'roll' ? `ロール ${state.w}` : `${state.p}×${state.q}`;
-      svg.setAttribute('aria-label', `机の上の、${boxName()}の箱と${paperName()}。${head.textContent}`);
+      svg.setAttribute('aria-label', `机の上の${boxName()}の箱と${paperName()}。${head.textContent}`);
       after.querySelector('[data-ribbon]')!.textContent = `約${ribbon(state.box)}cm`;
       paint();
     };
@@ -291,7 +291,7 @@ const sheets = PAPERS.map((p) => ({ ...p, w: (p.paper.kind === 'roll' ? 9 : p.pa
       for (const t of all<HTMLElement>('[data-tray]')) t.hidden = t.dataset.tray !== name;
       for (const b of all<HTMLElement>('[data-open]')) b.setAttribute('aria-expanded', String(b.dataset.open === name));
       root.toggleAttribute('data-picking', !!name);
-      q('[data-tray="box"] [data-close]').textContent = paperOwn ? 'これでよい' : 'つぎは、紙';
+      q('[data-tray="box"] [data-close]').textContent = paperOwn ? 'これでよい' : 'つぎは紙';
       paint();
     };
 
@@ -432,7 +432,7 @@ const sheets = PAPERS.map((p) => ({ ...p, w: (p.paper.kind === 'roll' ? 9 : p.pa
           : shown.method === 'patch'
             ? 'で、紙を少し足せば包めます'
             : 'で包めます';
-      const text = `${boxName()}の箱は、${paperName()}${how}。`;
+      const text = `${boxName()}の箱は${paperName()}${how}。`;
       if (navigator.share && matchMedia('(pointer: coarse)').matches) {
         try {
           await navigator.share({ title: 'この紙で包める？', text, url });

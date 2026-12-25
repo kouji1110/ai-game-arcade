@@ -108,7 +108,7 @@ export function paintWall(l, snow, dim = 0) {
   const H = l.cv.height;
   const im = c.createImageData(b - a, H);
   const D = im.data;
-  const z = Math.max(1, 3 / k); // 粒は、画面の1点より大きくしない
+  const z = Math.max(1, 3 / k); // 粒は画面の1点より大きくしない
   for (let x = a; x < b; x++) {
     const wx = (x + 0.5) / k - SPAN;
     const h = depth(snow, wx);
@@ -231,7 +231,7 @@ export const LOOKS = {
  */
 export function kid(c, x, y, s, k, look, t, { back = false, pull = null } = {}) {
   const big = look.big ?? 1;
-  const step = k.out ? Math.max(0, cover(k) - 12) : Math.max(0, reachOf(k) - TALL) * k.up; // 雪にのった分。雪だるまは、壁の上に
+  const step = k.out ? Math.max(0, cover(k) - 12) : Math.max(0, reachOf(k) - TALL) * k.up; // 雪にのった分。雪だるまは壁の上に
   c.save();
   c.translate(x, y - step * s);
   const u = (s * TALL) / 74;

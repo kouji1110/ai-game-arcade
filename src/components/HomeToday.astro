@@ -31,7 +31,7 @@ const free = 2 - Number(bell) - Number(paper) - Number(!!story);
             <span class="td-pic" data-td-pic aria-hidden="true" />
             <span class="td-kind">となり町日報</span>
             <strong data-td-line>右の長ぐつ、見つかる</strong>
-            <small data-td-more>続きは、読んだ人の投票で</small>
+            <small data-td-more>続きは読んだ人の投票で</small>
           </a>
         </li>
       )
@@ -49,7 +49,7 @@ const free = 2 - Number(bell) - Number(paper) - Number(!!story);
         <span class="td-pic" aria-hidden="true"><canvas width="640" height="360" data-td-town></canvas></span>
         <span class="td-kind">となり町ラジオ</span>
         <strong data-td-line>どこにもない町の、24時間放送</strong>
-        <small data-td-more>だれが聞いても、同じ放送</small>
+        <small data-td-more>だれが聞いても同じ放送</small>
       </a>
     </li>
     {
@@ -95,8 +95,8 @@ const free = 2 - Number(bell) - Number(paper) - Number(!!story);
           <a href={joinBase(base, 'machi/bus/')} data-td="bus">
             <span class="td-pic" aria-hidden="true"><img {...pic('/nanpun/machi-bus.jpg', 176, 270)} alt="" loading="lazy" decoding="async" /></span>
             <span class="td-kind">3番バス</span>
-            <strong data-td-line>町を、ずっと回っています</strong>
-            <small data-td-more>だれが見ても、同じ所を走っています</small>
+            <strong data-td-line>町をずっと回っています</strong>
+            <small data-td-more>だれが見ても同じ所を走っています</small>
           </a>
         </li>
       )
@@ -107,8 +107,8 @@ const free = 2 - Number(bell) - Number(paper) - Number(!!story);
           <a href={artworkPath(base, 'shiranai-teiryujo')} data-td="stop">
             <span class="td-pic" aria-hidden="true"><img {...pic('/art/shiranai-teiryujo/thumbnail.jpg', 176, 270)} alt="" loading="lazy" decoding="async" /></span>
             <span class="td-kind">知らない町のバス停</span>
-            <strong>時刻表どおりに、バスが来る</strong>
-            <small>外の明るさも、いまの時刻のまま</small>
+            <strong>時刻表どおりにバスが来る</strong>
+            <small>外の明るさもいまの時刻のまま</small>
           </a>
         </li>
       )

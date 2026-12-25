@@ -30,7 +30,7 @@ const address = new URL(kidsPath(base), Astro.site).href.replace(/^https?:\/\//,
 
 <BaseLayout
   title="こどもと遊ぶ"
-  description="小さな子どもが遊ぶと、その日の絵日記が1ページできます。1日に3つ、すくった金魚やあげた凧が、絵とひらがなの文になって残り、最後にカメの部長が、はなまるをくれます。"
+  description="小さな子どもが遊ぶと、その日の絵日記が1ページできます。1日に3つ、すくった金魚やあげた凧が、絵とひらがなの文になって残り、最後にカメの部長がはなまるをくれます。"
 >
   <div class="ki" data-ki data-games={JSON.stringify(games)} data-sky-from={from} data-sky={sky} data-foot={`${SITE_NAME}　${address}`}>
     <div class="ki-desk">
@@ -49,7 +49,7 @@ const address = new URL(kidsPath(base), Astro.site).href.replace(/^https?:\/\//,
         <p class="ki-end" data-ki-end role="status" hidden></p>
         <button type="button" class="ki-send" data-ki-send hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5V4M7.5 8 12 3.5 16.5 8M5 12.5V20h14v-7.5" /></svg><span>おくる</span></button>
       </div>
-      <noscript><p>えにっきを書くには、JavaScript が必要です。ゲームは、下から遊べます。</p></noscript>
+      <noscript><p>えにっきを書くには、JavaScript が必要です。ゲームは下から遊べます。</p></noscript>
     </div>
 
     <section class="ki-all" aria-labelledby="ki-all">
@@ -71,7 +71,7 @@ const address = new URL(kidsPath(base), Astro.site).href.replace(/^https?:\/\//,
     <aside class="ki-note">
       <p class="chip chip-ink">おとなの方へ</p>
       <p>
-        ゲームを1回遊ぶと、その回の絵と文が、今日のページに入ります。3つでその日はおしまい。同じゲームをもう一度遊んだときは、絵をとりかえるか、その場で選べます。書かれなかった日は、白いままです。
+        ゲームを1回遊ぶと、その回の絵と文が今日のページに入ります。3つでその日はおしまい。同じゲームをもう一度遊んだときは、絵をとりかえるか、その場で選べます。書かれなかった日は白いままです。
       </p>
       <p>
         「おくる」で、開いているページが1枚の写真になります。えにっきは、このブラウザの中だけにあります。どこにも送っていません。絵が残るのは60枚まで。消すときは<a href={`${base}about/#storage`}>記録の一覧</a>から。

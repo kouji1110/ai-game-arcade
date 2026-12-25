@@ -28,16 +28,16 @@ const windows = Array.from({ length: STROKES }, (_, i) => {
 <BaseLayout
   roomsOn="dark"
   title="みんなでつく除夜の鐘"
-  description="鐘を1回つくと、「最後の1個の唐揚げを、見つめる」のような小さな煩悩が1つ出てきます。手ばなすか、まだ持っておくか。来た人みんなで108回をつき、残った煩悩が一覧になります。"
+  description="鐘を1回つくと、「最後の1個の唐揚げを見つめる」のような小さな煩悩が1つ出てきます。手ばなすか、まだ持っておくか。来た人みんなで108回をつき、残った煩悩が一覧になります。"
 >
   <section class="kn" data-kane data-wants={JSON.stringify(DESIRES)}>
     <header class="kn-head">
       <h1><span class="nw">みんなでつく</span><span class="nw">除夜の鐘</span></h1>
-      <p>1回つくと、だれかの煩悩が1つ出てきます。手ばなせば星に、持っておけば町の明かりになります。</p>
+      <p>1回つくと、だれかの煩悩が1つ出てきます。手ばなせば星に持っておけば町の明かりになります。</p>
     </header>
 
     <div class="kn-stage">
-      <svg class="kn-pic" viewBox="0 0 1200 600" preserveAspectRatio="xMaxYMax slice" role="img" aria-label="雪の夜の山寺。鐘つき堂の下に、大きな鐘と、つるした丸太がある">
+      <svg class="kn-pic" viewBox="0 0 1200 600" preserveAspectRatio="xMaxYMax slice" role="img" aria-label="雪の夜の山寺。鐘つき堂の下に大きな鐘と、つるした丸太がある">
         <rect width="1200" height="600" fill="#141a30"></rect>
         <g data-stars>
           {stars.map((s) => <circle cx={s.x.toFixed(1)} cy={s.y.toFixed(1)} r={s.r.toFixed(1)} />)}
@@ -111,7 +111,7 @@ const windows = Array.from({ length: STROKES }, (_, i) => {
 
   <section class="kn-about">
     <p>鐘は1つだけで、来た人みんなでつきます。前の人がついた続きから始まり、108回になると、残ったものを書きのこして、また1回目にもどります。何回ついてもかまいません。</p>
-    <p>サーバーに残すのは「どの煩悩を、手ばなしたか、持っておいたか」と時刻だけです。</p>
+    <p>サーバーに残すのは「どの煩悩を手ばなしたか、持っておいたか」と時刻だけです。</p>
     <p class="kn-links"><a class="btn btn-quiet" href={storyPath(base, 'mikan-ga-hitotsu')}>この鐘つき堂の話「みかんが一つ足りない」を読む</a></p>
   </section>
 </BaseLayout>
@@ -174,10 +174,10 @@ const windows = Array.from({ length: STROKES }, (_, i) => {
       pull.hidden = full;
       again.hidden = !full;
       letGo.hidden = stay.hidden = true;
-      $('no').textContent = full ? `${STROKES}回` : n ? `${n}回目まで、つきました` : 'まだ、だれもついていません';
-      $('want').textContent = full ? `残ったのは、${keptOf(state).length}個` : '';
+      $('no').textContent = full ? `${STROKES}回` : n ? `${n}回目までつきました` : 'まだ、だれもついていません';
+      $('want').textContent = full ? `残ったのは${keptOf(state).length}個` : '';
       if (line) $('line').textContent = line;
-      if (full) $('line').textContent = '108回つき終わりました。残ったものは、下に書いてあります';
+      if (full) $('line').textContent = '108回つき終わりました。残ったものは下に書いてあります';
       show();
     }
 
@@ -274,7 +274,7 @@ const windows = Array.from({ length: STROKES }, (_, i) => {
       box.classList.remove('in');
       void box.offsetWidth;
       box.classList.add('in');
-      $('line').textContent = 'この煩悩を、どうしますか';
+      $('line').textContent = 'この煩悩をどうしますか';
       pull.hidden = true;
       letGo.hidden = stay.hidden = false;
       letGo.focus({ preventScroll: true });
@@ -316,7 +316,7 @@ const windows = Array.from({ length: STROKES }, (_, i) => {
       const focus = state.strokes.length >= STROKES ? again : pull;
       idle(
         !taken
-          ? 'ちょうど同じときに、ほかの人がつきました。もう一度どうぞ'
+          ? 'ちょうど同じときにほかの人がつきました。もう一度どうぞ'
           : alone
             ? `${go ? '手ばなしました' : '持っておきます'}。いまはサーバーにつながらないので、この画面の中だけの鐘です`
             : go
@@ -342,7 +342,7 @@ const windows = Array.from({ length: STROKES }, (_, i) => {
       ready = true;
       const jst = new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
       const days = daysToEve(jst);
-      idle(`${days === 0 ? '今夜は大みそか。' : days <= 31 ? `大みそかまで、あと${days}日。` : ''}押しつづけると丸太を引き、はなすとつきます`);
+      idle(`${days === 0 ? '今夜は大みそか。' : days <= 31 ? `大みそかまであと${days}日。` : ''}押しつづけると丸太を引き、はなすとつきます`);
     }
 
     pull.addEventListener('pointerdown', (e) => {

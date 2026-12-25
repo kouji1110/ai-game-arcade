@@ -144,7 +144,7 @@ export function poster(canvas, d) {
   c.font = `800 33px ${FONT}`;
   // 2ひきの島では、数は下の札にあるので、どちらが多いかだけ
   const [a, b] = d.heads || [];
-  const say = !d.guest || !d.heads ? d.closing : a === b ? '子孫の数は、同じでした。' : !a || !b ? `いまいるのは、ぜんぶ「${a ? d.name : d.guest.name}」の子孫です。` : `子孫が多いのは「${a > b ? d.name : d.guest.name}」です。`;
+  const say = !d.guest || !d.heads ? d.closing : a === b ? '子孫の数は同じでした。' : !a || !b ? `いまいるのは、ぜんぶ「${a ? d.name : d.guest.name}」の子孫です。` : `子孫が多いのは「${a > b ? d.name : d.guest.name}」です。`;
   const top = 452;
   wrap(c, say, inner).slice(0, Math.floor((top - y - 30) / 45)).forEach((t) => c.fillText(t, 44, (y += 47) + 8));
   c.fillStyle = PAPER;

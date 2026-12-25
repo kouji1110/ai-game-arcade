@@ -336,5 +336,5 @@ export function drawTime(canvas: HTMLCanvasElement, floor: number) {
   c.font = font(12, false);
   c.fillText('呼ぶと', 0, h - 41);
   c.textAlign = 'center';
-  c.fillText('横は時間。帯は、その時に呼ぶと先に来る向き', (w + left) / 2, h - 12);
+  c.fillText('横は時間。帯はその時に呼ぶと先に来る向き', (w + left) / 2, h - 12);
 }

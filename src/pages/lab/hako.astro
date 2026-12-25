@@ -12,17 +12,17 @@ import LabPage from '../../components/LabPage.astro';
       <p class="lab-note" data-note></p>
     </div>
     <canvas class="hk-boxes" data-canvas role="img" aria-label="100の箱。いまの人が開けた箱と、その順番の線"></canvas>
-    <p class="lab-say" role="status" data-say>100人に、1番から100番までの番号があります。箱の中には、番号のカードが1枚ずつ。</p>
+    <p class="lab-say" role="status" data-say>100人に、1番から100番までの番号があります。箱の中には番号のカードが1枚ずつ。</p>
     <div class="lab-row"><button type="button" class="btn btn-hi" data-one>100人、順番にさがす</button><button type="button" class="btn" data-many>これを1000回</button></div>
     <h2 data-many-name hidden>1000回やった結果</h2>
-    <canvas class="hk-hist" data-hist role="img" aria-label="見つけられた人数ごとの、回数のグラフ" hidden></canvas>
+    <canvas class="hk-hist" data-hist role="img" aria-label="見つけられた人数ごとの回数のグラフ" hidden></canvas>
     <div data-result></div>
   </section>
 
   <Fragment slot="why">
     <p>箱の中の番号をたどっていくと、かならず、どこかでぐるりと元の箱に戻ります。100の箱は、いくつかの「輪」に分かれているのです。自分の番号の箱から始めれば、自分のカードは、その輪のいちばんさいごにあります。</p>
-    <p>だから、いちばん長い輪が50箱までなら、100人全員が見つけます。51箱より長い輪があると、その輪の人は、全員そろって失敗します。長い輪ができない見こみが、およそ31%です。</p>
-    <p>1人ずつの見こみは、どちらのやりかたでも、ちょうど半分。何も良くなっていません。変わったのは、当たりと外れの「ならびかた」です。外れるときは、大勢がいっしょに外れる。そのかわり、だれも外れない回が、ちゃんとできます。</p>
+    <p>だから、いちばん長い輪が50箱までなら、100人全員が見つけます。51箱より長い輪があると、その輪の人は全員そろって失敗します。長い輪ができない見こみが、およそ31%です。</p>
+    <p>1人ずつの見こみは、どちらのやりかたでも、ちょうど半分。何も良くなっていません。変わったのは、当たりと外れの「ならびかた」です。外れるときは大勢がいっしょに外れる。そのかわり、だれも外れない回がちゃんとできます。</p>
     <p>でたらめに開けると、100人とも当たる見こみは、コインを100回投げて全部おもてになるのと同じ。1兆回やっても、まず1回も起きません。</p>
   </Fragment>
 </LabPage>
@@ -42,7 +42,7 @@ import LabPage from '../../components/LabPage.astro';
     const rnd = fresh();
     const NOTES: Record<Way, string> = {
       blind: '1人ずつ部屋に入って、すきな箱を50まで開けます。',
-      follow: 'まず、自分の番号の箱を開ける。入っていた番号の箱を、つぎに開ける。それをくり返します。',
+      follow: 'まず自分の番号の箱を開ける。入っていた番号の箱をつぎに開ける。それをくり返します。',
     };
     let way: Way = 'follow';
     let names = fill(rnd);
@@ -130,7 +130,7 @@ import LabPage from '../../components/LabPage.astro';
           ? `見つけたのは、100人のうち${good}人。${good === PEOPLE ? '全員です！' : 'だれか1人でも見つけられなければ、負けです。'}`
           : good === PEOPLE
             ? `100人、全員が見つけました。番号のとおりに並べると、箱は${rings(names).length}つの輪になります。いちばん長い輪でも${longest}箱。50箱で足りました。`
-            : `見つけたのは${good}人。番号のとおりに並べると、箱は輪になります。いちばん長い輪が${longest}箱あって、その輪の${longest}人が、全員失敗しました。`;
+            : `見つけたのは${good}人。番号のとおりに並べると、箱は輪になります。いちばん長い輪が${longest}箱あって、その輪の${longest}人が全員失敗しました。`;
     };
     let wait = 0;
     const walk = loop(signal, (dt) => {

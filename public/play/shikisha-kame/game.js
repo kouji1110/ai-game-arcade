@@ -7,7 +7,7 @@ import { C, ORDER, chart, gloom, hall, kame, layout, person } from './draw.js';
 const SLUG = 'shikisha-kame';
 const $ = (id) => document.getElementById(id);
 const read = (k) => { try { return JSON.parse(localStorage.getItem(`${SLUG}:${k}`)); } catch { return null; } };
-const save = (k, v) => { try { localStorage.setItem(`${SLUG}:${k}`, JSON.stringify(v)); } catch { /* 覚えられなくても、遊べる */ } };
+const save = (k, v) => { try { localStorage.setItem(`${SLUG}:${k}`, JSON.stringify(v)); } catch { /* 覚えられなくても遊べる */ } };
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarse = matchMedia('(pointer: coarse)').matches;
 
@@ -71,7 +71,7 @@ function open(songNo, free = false, strokesToPlay = null, from = '') {
   $('url').hidden = true;
   $('sent').textContent = '';
   lyrics(0);
-  tip(strokesToPlay ? '' : coarse ? '指を、上から下へ。1回で1拍' : 'マウスを、上から下へ。1回で1拍');
+  tip(strokesToPlay ? '' : coarse ? '指を上から下へ。1回で1拍' : 'マウスを上から下へ。1回で1拍');
   resize();
   if (strokesToPlay) follow(0);
   else {
@@ -145,7 +145,7 @@ function strike({ size, col, sec }) {
   if (run.done) return finish();
   if (run.k < 0) {
     play('breath');
-    if (!now.auto && !(run.song.candle && !now.free)) tip('つぎから、歌います');
+    if (!now.auto && !(run.song.candle && !now.free)) tip('つぎから歌います');
     return;
   }
   if (run.k === 0 && !now.auto) tip('');
@@ -162,7 +162,7 @@ function strike({ size, col, sec }) {
   if (!now.auto && !size && run.who.some((p) => p.col === col && (p.is === 'doze' || p.is === 'asleep')) && !now.seen.has('small')) { now.seen.add('small'); tip('もう少し大きく振ると、起きる', 2600); }
   tell(news);
   if (run.k === run.last) hold();
-  else if (run.k === run.last - 4 && !now.auto && !now.free) tip('つぎの長い音で、手をとめる', 2600);
+  else if (run.k === run.last - 4 && !now.auto && !now.free) tip('つぎの長い音で手をとめる', 2600);
 }
 /** 起きたことを、絵と音で。はじめての事は、そのとき1回だけ、すること を教える */
 function tell(news) {
@@ -171,10 +171,10 @@ function tell(news) {
     const who = news.filter((n) => n.kind === kind).map((n) => n.who);
     if (kind === 'doze') play('yawn');
     if (kind === 'woke' || kind === 'back') { play('ah'); who.forEach((w) => now.says.push({ w, t, text: kind === 'woke' ? 'はっ' : 'まだか' })); if (now.point) { now.point = null; FirstHand.hide(); tip(''); } }
-    if (kind === 'me') { play('me'); now.says.push({ w: who[0], t, text: 'わたし？' }); if (!now.auto && !read('me')) { save('me', 1); tip('用のない人を、呼んでしまった。その場で振ればいい', 3500); } }
-    if (kind === 'blow') { play('blow'); if (!now.auto && !read('blow')) { tip('大きすぎて、火が消えた。もっと小さく', 3500); save('blow', 1); } }
+    if (kind === 'me') { play('me'); now.says.push({ w: who[0], t, text: 'わたし？' }); if (!now.auto && !read('me')) { save('me', 1); tip('用のない人を呼んでしまった。その場で振ればいい', 3500); } }
+    if (kind === 'blow') { play('blow'); if (!now.auto && !read('blow')) { tip('大きすぎて火が消えた。もっと小さく', 3500); save('blow', 1); } }
     if (kind === 'asleep' && !now.auto && who.length) say('ねてしまった人がいます');
-    if (kind === 'lost') { who.forEach((w) => now.says.push({ w, t, text: '？' })); if (!now.auto && !now.seen.has('lost')) { now.seen.add('lost'); tip('急に速さが変わって、まよった。同じ速さで振ると、もどる', 4500); } }
+    if (kind === 'lost') { who.forEach((w) => now.says.push({ w, t, text: '？' })); if (!now.auto && !now.seen.has('lost')) { now.seen.add('lost'); tip('急に速さが変わってまよった。同じ速さで振ると、もどる', 4500); } }
     if (now.auto || now.free) continue;
     if ((kind === 'doze' || kind === 'coat') && !read(kind)) {
       save(kind, 1);
@@ -305,7 +305,7 @@ function frame() {
   }
   if (now.holding && !now.over) {
     const left = run.limit.filter((v, i) => sings(run.who[i]) && v > sec).length;
-    $('tip').innerHTML = `<b>${sec.toFixed(1)}秒</b>${sec < 1.3 ? '手をとめて、のばす' : now.auto ? '' : 'もう1回振ると、おわり'}`;
+    $('tip').innerHTML = `<b>${sec.toFixed(1)}秒</b>${sec < 1.3 ? '手をとめてのばす' : now.auto ? '' : 'もう1回振ると、おわり'}`;
     if (!now.auto && (!left || sec > 10.8)) strike({ size: 0, col: now.col });
     if (!now) return;
   }
@@ -399,10 +399,10 @@ function finish() {
   } else now.codes = now.auto;
   const own = !now.auto || now.from === 'own';
   $('endTitle').innerHTML = now.free ? '拍手' : `歌声 ${points}<small>点</small>`;
-  $('endLine').textContent = !own ? `この人は、${seconds(run.time)}で振りました。` : ok ? doneLine() : `${why(run)}${SONGS[now.songNo + 1] ? `${song.pass}点で、つぎの曲へ。` : ''}`;
-  $('endNote').textContent = `横の長さは、1拍にかかった時間。${now.free ? '' : '黒いところは、歌っていない人。'}`;
+  $('endLine').textContent = !own ? `この人は${seconds(run.time)}で振りました。` : ok ? doneLine() : `${why(run)}${SONGS[now.songNo + 1] ? `${song.pass}点で、つぎの曲へ。` : ''}`;
+  $('endNote').textContent = `横の長さは、1拍にかかった時間。${now.free ? '' : '黒いところは歌っていない人。'}`;
   const next = now.songNo + 1;
-  $('on').textContent = !own ? 'あなたも振る' : now.free || !ok ? (now.free ? 'はじめの画面へ' : 'もう一度') : SONGS[next] ? SONGS[next].name : 'もっと、のばす';
+  $('on').textContent = !own ? 'あなたも振る' : now.free || !ok ? (now.free ? 'はじめの画面へ' : 'もう一度') : SONGS[next] ? SONGS[next].name : 'もっとのばす';
   $('on').onclick = () => (!own ? open(now.songNo) : now.free ? screen('title') : ok && SONGS[next] ? open(next) : open(now.songNo));
   $('again').hidden = !own || (!ok && !now.free) || (!SONGS[next] && !now.free);
   $('again').onclick = () => open(now.songNo, now.free);
@@ -418,12 +418,12 @@ function finish() {
 }
 /** うまくいったとき: 数えたことを1つ */
 function doneLine() {
-  const full = `最後の音は、${run.held}人で${run.hold.toFixed(1)}秒。`;
+  const full = `最後の音は${run.held}人で${run.hold.toFixed(1)}秒。`;
   if (now.free) return `${seconds(run.time)}の演奏でした。`;
   if (run.song.record) return `${full}${keep ? `いちばん長くて、${keep.toFixed(1)}秒。` : ''}`;
   if (run.song.candle) return run.out ? `消えたろうそくは、${run.out}本。${full}` : `ろうそくは、1本も消えませんでした。`;
   if (run.back) return `コートを着て、もどった人は${run.back}人。${full}`;
-  return run.woke ? `起こした人は、${run.woke}人。${full}` : full;
+  return run.woke ? `起こした人は${run.woke}人。${full}` : full;
 }
 function drawChart(canvas = $('chart')) {
   const dpr = Math.min(2, devicePixelRatio || 1);
@@ -454,19 +454,19 @@ function report(points, ok, held) {
     kame(q, 1090, 760, 1.75, 1);
     q.fillStyle = '#fff'; q.font = '800 38px sans-serif';
     q.fillText(`横の長さは、1拍にかかった時間`, 60, 610);
-    q.fillText(`最後の音は、${run.held}人で${held}秒`, 60, 672);
+    q.fillText(`最後の音は${run.held}人で${held}秒`, 60, 672);
     image = c.toDataURL('image/jpeg', 0.88);
-  } catch { /* 絵がなくても、言葉は送る */ }
+  } catch { /* 絵がなくても言葉は送る */ }
   try { parent.postMessage({ type: 'arcade:result', slug: SLUG, text, ...(image ? { image } : {}) }, location.origin); } catch { /* サイトの外 */ }
 }
 async function send(songNo, free, codes) {
   const url = `${new URL(`../../games/${SLUG}/`, location.href).href.replace(/[?#].*$/, '')}#${pack(songNo, free, codes)}`;
-  const text = `${SONGS[songNo].name}を、指で振りました。聞いてください。`;
+  const text = `${SONGS[songNo].name}を指で振りました。聞いてください。`;
   $('url').value = url;
   try {
     if (coarse && navigator.share) { await navigator.share({ text, url }); return; }
     await navigator.clipboard.writeText(`${text}\n${url}`);
-    $('sent').textContent = 'コピーしました。開いた人は、この速さのまま聞けます。';
+    $('sent').textContent = 'コピーしました。開いた人はこの速さのまま聞けます。';
   } catch (err) {
     if (err?.name === 'AbortError') return;
     $('url').hidden = false;
@@ -482,7 +482,7 @@ let heard = false;
 function title() {
   const next = SONGS.findIndex((s) => (best[s.id] ?? 0) < s.pass);
   if (came && !heard) {
-    $('lead').innerHTML = 'だれかの振った演奏が、とどいています。';
+    $('lead').innerHTML = 'だれかの振った演奏がとどいています。';
     $('goName').textContent = 'きく';
     $('goNote').textContent = SONGS[came.songNo].name;
     return;
@@ -506,7 +506,7 @@ function card(html) {
 function closeCard() { $('sheet').hidden = true; opener?.focus?.({ preventScroll: true }); }
 $('sheet').onclick = (ev) => { if (ev.target === $('sheet') || ev.target.closest('[data-close]')) closeCard(); };
 const list = (free) => {
-  card(`<h2 id="cardTitle">${free ? '自由に振る' : '曲をえらぶ'}</h2>${free ? '<p>だれも、ねません。帰りません。好きな速さで。</p>' : ''}${SONGS.map((s, i) => {
+  card(`<h2 id="cardTitle">${free ? '自由に振る' : '曲をえらぶ'}</h2>${free ? '<p>だれもねません。帰りません。好きな速さで。</p>' : ''}${SONGS.map((s, i) => {
     const shut = !free && i > 0 && (best[SONGS[i - 1].id] ?? 0) < SONGS[i - 1].pass;
     return `<button class="song" data-i="${i}" ${shut ? 'disabled' : ''}><b>${s.name}</b><span>${free ? '' : shut ? '前の曲で80点から' : best[s.id] ? `${best[s.id]}点` : s.sub}</span></button>`;
   }).join('')}<button class="btn" data-close>とじる</button>`);
@@ -515,12 +515,12 @@ const list = (free) => {
 $('goList').onclick = () => list(false);
 $('goFree').onclick = () => list(true);
 $('goHelp').onclick = () => card(`<h2 id="cardTitle">遊び方</h2><ul>
-  <li>上から下へ振って、止まったところが1拍。歌は、その速さでついてきます。</li>
+  <li>上から下へ振って、止まったところが1拍。歌はその速さでついてきます。</li>
   <li>大きく振ると大きな声、小さく振ると小さな声。</li>
-  <li>あくびをした人、コートを着た人は、その人の下で振ると、もどります。</li>
+  <li>あくびをした人、コートを着た人はその人の下で振ると、もどります。</li>
   <li>用のない人のほうへ急に向くと、「わたし？」と歌がとまります。</li>
   <li>急に速さを変えると、まよって「？」になります。同じ速さで振れば、もどります。おそすぎると、息がつづきません。</li>
-  <li>最後の音は、手をとめているあいだ、のびます。</li>
+  <li>最後の音は手をとめているあいだ、のびます。</li>
   <li>キーボード: スペースで拍、左右で向き、上下で大きさ。</li></ul><button class="btn" data-close>とじる</button>`);
 $('home').onclick = () => screen('title');
 const showSound = () => $('sound').setAttribute('aria-pressed', String(soundOn));

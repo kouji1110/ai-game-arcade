@@ -8,13 +8,13 @@
     // 右へ、右へとのばしていけば、ひと回りできる
     home: { cols: 3, rows: 2, start: 0, solution: [0, 1, 2, 5, 4, 3], label: 'はじめの町', line: '全部の家に1回ずつ' },
     // となりの紫の家へ行きたくなる。先に行こうとすると、ことわられる
-    chatty: { cols: 2, rows: 2, start: 0, solution: [0, 2, 3, 1], kind: { 1: 1 }, label: '長話の家', line: '長話の家は、さいごに' },
+    chatty: { cols: 2, rows: 2, start: 0, solution: [0, 2, 3, 1], kind: { 1: 1 }, label: '長話の家', line: '長話の家はさいごに' },
     // 下へは矢印が逆、右へは矢印のとおり
-    slope: { cols: 2, rows: 2, start: 0, solution: [0, 1, 3, 2], oneR: { 0: 1 }, oneD: { 0: 2 }, label: '坂', line: '坂は、矢印の向きだけ' },
+    slope: { cols: 2, rows: 2, start: 0, solution: [0, 1, 3, 2], oneR: { 0: 1 }, oneD: { 0: 2 }, label: '坂', line: '坂は矢印の向きだけ' },
     // 2軒とどけると、帰ってくる
-    absent: { cols: 2, rows: 2, start: 3, solution: [3, 1, 0, 2], kind: { 2: 2 }, label: '留守の家', line: '留守の家は、半分とどけてから' },
+    absent: { cols: 2, rows: 2, start: 3, solution: [3, 1, 0, 2], kind: { 2: 2 }, label: '留守の家', line: '留守の家は半分とどけてから' },
     // 2軒とどけると、寝てしまう
-    early: { cols: 2, rows: 2, start: 1, solution: [1, 0, 2, 3], kind: { 0: 3 }, label: '早寝の家', line: '早寝の家は、半分までに' },
+    early: { cols: 2, rows: 2, start: 1, solution: [1, 0, 2, 3], kind: { 0: 3 }, label: '早寝の家', line: '早寝の家は半分までに' },
   };
 
   function fill(n, some) {

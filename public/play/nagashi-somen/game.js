@@ -728,7 +728,7 @@ function ways() {
 function help(fromTitle) {
   show(
     '<h2 id="sheetTitle">遊び方</h2><div class="ways">' + ways() + '</div><ul class="words">' +
-      '<li>丸い分かれ目を押すたびに、この3つがかわる。割りきれないときは、左が1本多い。</li>' +
+      '<li>丸い分かれ目を押すたびにこの3つがかわる。割りきれないときは、左が1本多い。</li>' +
       '<li>合わさると足し算。</li>' +
       '<li>どのお椀も「ほしい」本数になれば完成。押す前に頭の中で流して、最少の回数をねらう。</li>' +
       '<li class="keys">キー：←→ 分かれ目をえらぶ、Space 切りかえ、Z もどす、R 最初から、M 音</li>' +

@@ -27,27 +27,27 @@ const PLACES: Room = {
   name: '行ってみる',
   note: '番号を変えると、ちがう場所に着きます。',
   columns: [
-    { wide: 400, works: [{ id: 'shiranai-teiryujo', ratio: 4 / 3, who: 'yakin', says: '夜勤明けです。ここで、待たせてください。', phone: 'wide' }] },
+    { wide: 400, works: [{ id: 'shiranai-teiryujo', ratio: 4 / 3, who: 'yakin', says: '夜勤明けです。ここで待たせてください。', phone: 'wide' }] },
     { wide: 214, works: [{ id: 'furitsumoru', ratio: 3 / 4, who: 'yukidaruma', says: '雪のことなら、わたしに聞いて。', phone: 'tall' }] },
     { wide: 214, works: [
       { id: 'mumeito-sokuryozu', ratio: 4 / 3, who: 'sokuryo', says: 'この島、測りに行きたいなあ。' },
       { id: 'toji-no-kage', ratio: 4 / 3, who: 'kansoku', says: '影の長さ、合っています。' },
     ] },
     { wide: 214, works: [{ id: 'madogawa-no-seki', ratio: 3 / 4, who: 'denwa', says: 'あ、うちの明かりだ。もう切るね。', phone: 'tall' }] },
-    { wide: 214, works: [{ id: 'nakunatta-kuni', ratio: 3 / 4, who: 'kisha', says: 'この国の人に、話を聞きたかった。', phone: 'tall' }] },
+    { wide: 214, works: [{ id: 'nakunatta-kuni', ratio: 3 / 4, who: 'kisha', says: 'この国の人に話を聞きたかった。', phone: 'tall' }] },
   ],
 };
 const HOMES: Room = {
   id: 'kurashi',
   name: 'だれかの暮らし',
-  note: '知らない人のことが、すこし分かります。',
+  note: '知らない人のことがすこし分かります。',
   columns: [
     { wide: 330, works: [
       { id: 'kumori-garasu', ratio: 4 / 3, who: 'shougakusei', says: 'ここ、名前かいてもいい？' },
       { id: 'dareka-no-hikidashi', ratio: 1, who: 'kagiya', says: 'そのかぎ、うちで作ったやつだ。' },
     ] },
     { wide: 570, works: [{ id: 'danchi-monohoshi', ratio: 4 / 3, who: 'okami', says: '洗濯物を見れば、何人家族か分かります。', phone: 'wide' }] },
-    { wide: 330, works: [{ id: 'ekimae-machiawase', ratio: 1, who: 'futari', says: 'わたしたちの影も、何か言ってる？', phone: 'tall' }] },
+    { wide: 330, works: [{ id: 'ekimae-machiawase', ratio: 1, who: 'futari', says: 'わたしたちの影も何か言ってる？', phone: 'tall' }] },
   ],
 };
 const HANDS: Room = {
@@ -55,12 +55,12 @@ const HANDS: Room = {
   name: 'さわると変わる',
   note: '美術館ですが、さわってください。',
   columns: [
-    { wide: 285, works: [{ id: 'hodoite-amu', ratio: 1, who: 'hitsuji', says: 'それ、もとは、わたしです。' }, { id: 'kaigara-no-nikki', ratio: 4 / 3, who: 'kasa', says: '貝にも、寒い冬があったのね。' }] },
+    { wide: 285, works: [{ id: 'hodoite-amu', ratio: 1, who: 'hitsuji', says: 'それ、もとは、わたしです。' }, { id: 'kaigara-no-nikki', ratio: 4 / 3, who: 'kasa', says: '貝にも寒い冬があったのね。' }] },
     { wide: 270, works: [
-      { id: 'jimen-no-danmen', ratio: 4 / 3, who: 'inu', says: 'うちの犬が、ほりたがっています。' },
+      { id: 'jimen-no-danmen', ratio: 4 / 3, who: 'inu', says: 'うちの犬がほりたがっています。' },
       { id: 'suna-no-niwa', ratio: 4 / 3, who: 'kakashi', says: '足あとを付けたのは、わたしではない。' },
     ] },
-    { wide: 215, works: [{ id: 'yuki-no-michi', ratio: 3 / 4, who: 'koori', says: '空の高い所で、生まれたんだって。', phone: 'tall' }] },
+    { wide: 215, works: [{ id: 'yuki-no-michi', ratio: 3 / 4, who: 'koori', says: '空の高い所で生まれたんだって。', phone: 'tall' }] },
     { wide: 215, works: [{ id: 'rousoku', ratio: 3 / 4, who: 'hoshi', says: '火を見ると、だまってしまうね。', phone: 'tall' }] },
     { wide: 285, works: [{ id: 'kirikabu', ratio: 1, who: 'daiku', says: 'いい木だ。立っているときに会いたかった。' }] },
   ],
@@ -94,7 +94,7 @@ export function arrivals(works: readonly { id: string; data: { aspectRatio: stri
     const [a = 4, b = 3] = data.aspectRatio.split(':').map(Number);
     return { wide: Math.min(400, 1200 / fresh.length), works: [{ id, ratio: a / b, who: 'nimotsu', says: 'お届けものです。' }] };
   });
-  return { id: 'todoita', name: '届いたばかり', note: 'まだ、部屋が決まっていません。', columns };
+  return { id: 'todoita', name: '届いたばかり', note: 'まだ部屋が決まっていません。', columns };
 }
 
 export const hungIn = (room: Room): Hung[] => room.columns.flatMap((c) => [...c.works]);

@@ -12,7 +12,7 @@ const EMPTY = 0;
 const MARK = 1;
 const CAT = 2;
 const CELL = 40;
-const HINT_PENALTY = 10; // 今日の問題では、ヒント1回で10秒たす
+const HINT_PENALTY = 10; // 今日の問題ではヒント1回で10秒たす
 
 // ---------- 保存（かならず try/catch の中） ----------
 function lsGet(key) {
@@ -104,7 +104,7 @@ function postResult(text, draw, day) {
   let image;
   try {
     image = draw && draw();
-  } catch (e) {} // 絵がなくても、文は送れる
+  } catch (e) {} // 絵がなくても文は送れる
   try {
     parent.postMessage({ type: 'arcade:result', slug: SLUG, text: text, image: image, day: day }, location.origin);
   } catch (e) {}
@@ -253,7 +253,7 @@ function lead() {
   if (at(1) !== CAT) return { cell: 1, say: at(1) === MARK ? 'もう1回 おすと、ねこ' : 'この色のひなたは、1マスだけ。2回 おすと、ねこ' };
   if (at(7) !== CAT) return { cell: 7, say: at(7) === MARK ? 'もう1回 おすと、ねこ' : 'ねこの列と、となりは × 。横の列に のこった、ここへ' };
   const rest = [8, 14].filter((i) => at(i) !== CAT);
-  return { cell: cur.elapsed - (cur.leadAt || 0) > 9000 ? rest[0] : -1, say: rest.length === 2 ? 'あと2匹。あいている所は、どこ？' : 'あと1匹' };
+  return { cell: cur.elapsed - (cur.leadAt || 0) > 9000 ? rest[0] : -1, say: rest.length === 2 ? 'あと2匹。あいている所はどこ？' : 'あと1匹' };
 }
 function startDaily() {
   wake();
@@ -607,7 +607,7 @@ function hint() {
   const wrongMark = cur.marks.findIndex((m, i) => m === MARK && sol.has(i));
   if (wrongMark >= 0) {
     cur.hint = wrongMark;
-    cur.note = 'この × は、ちがいます。ここには ねこが入ります' + extra;
+    cur.note = 'この × はちがいます。ここには ねこが入ります' + extra;
     return update();
   }
   // 考え方で進める1手を、わけといっしょに出す（2026-12-19: 「なぜそこか」を言えるように）
@@ -767,7 +767,7 @@ function showSolved(result) {
   const g = game;
   if (g.mode === 'first')
     return show(
-      asleep() + '<p class="strong">どの列にもどの色にも1匹ずつ。<br />となりどうしはだめ。きまりは、これで全部です。</p>' +
+      asleep() + '<p class="strong">どの列にもどの色にも1匹ずつ。<br />となりどうしはだめ。きまりはこれで全部です。</p>' +
         '<div class="btns"><button class="btn primary" data-act="go">' + (g.go === startDaily ? '今日の問題へ' : '次の問題へ') + '</button></div>',
       { go: g.go },
       { clear: true },
@@ -810,7 +810,7 @@ function dailyDone() {
   const hs = sum(rec, 'h');
   postResult('ひなたねこ ' + md + ' 今日の問題\n3問解きました・' + fmtClock(sum(rec, 't')) + (hs ? '・ヒント' + hs + '回' : '・ヒントなし') + (streak >= 2 ? '\n' + streak + '日続けています' : ''), g.boards && g.boards.length === shown.length ? () => photoOfDay(g.boards, shown, fmtClock) : null, { date: g.date, value: sum(rec, 't'), unit: '秒', hints: hs });
   show(
-    '<h2 id="sheetTitle">今日のねこは、みんな寝ました</h2>' + longCat(shown) + '<p class="sr">' + shown.map((r, i) => i + 1 + '問目 ' + fmtClock(r.t) + (r.h ? ' ヒント' + r.h + '回' : ' ヒントなし')).join('、') + '</p>' +
+    '<h2 id="sheetTitle">今日のねこはみんな寝ました</h2>' + longCat(shown) + '<p class="sr">' + shown.map((r, i) => i + 1 + '問目 ' + fmtClock(r.t) + (r.h ? ' ヒント' + r.h + '回' : ' ヒントなし')).join('、') + '</p>' +
       '<p class="stat"><span class="num">' + fmtClock(sum(shown, 't')) + '</span>3問の合計</p>' +
       '<p>' + (g.replay ? 'もう一度遊んだ結果です。記録は最初の1回のままです。' : streakLine(streak) + '。') + '<br />あしたの問題は0時にかわります。</p>' +
       '<div class="btns row"><button class="btn" data-act="title">はじめの画面へ</button><button class="btn primary" data-act="endless">どんどん遊ぶ</button></div>',

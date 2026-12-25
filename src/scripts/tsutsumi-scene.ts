@@ -51,23 +51,23 @@ export function phases(j: Job): Phase[] {
   }
   if (j.method === 'diagonal') {
     list.push(
-      { id: 'near', text: '手前の角を、箱の上へ折ります。' },
-      { id: 'left', text: '左の角を折ります。横に余った紙は、内側へたたみます。' },
-      { id: 'right', text: '右の角も、同じように。' },
+      { id: 'near', text: '手前の角を箱の上へ折ります。' },
+      { id: 'left', text: '左の角を折ります。横に余った紙は内側へたたみます。' },
+      { id: 'right', text: '右の角も同じように。' },
       { id: 'far', text: '向こうの角を折って、テープで留めます。' },
     );
   } else {
     const gap = j.method === 'patch' ? j.gap : 0;
     list.push(
-      { id: 'left', text: '左の紙を、箱にかぶせます。' },
-      { id: 'right', text: gap ? `右の紙も。真ん中に${gap}cmのすきまが残ります。` : j.method === 'short' ? '右の紙も、かぶせます。' : '右の紙を重ねて、テープで留めます。' },
-      { id: 'sides', text: '手前と向こうの端で、横の紙を内側へ折ります。' },
-      { id: 'down', text: '上の紙を、下へ倒します。向こうの端も同じように。' },
+      { id: 'left', text: '左の紙を箱にかぶせます。' },
+      { id: 'right', text: gap ? `右の紙も。真ん中に${gap}cmのすきまが残ります。` : j.method === 'short' ? '右の紙もかぶせます。' : '右の紙を重ねて、テープで留めます。' },
+      { id: 'sides', text: '手前と向こうの端で横の紙を内側へ折ります。' },
+      { id: 'down', text: '上の紙を下へ倒します。向こうの端も同じように。' },
       { id: 'up', text: j.method === 'short' ? '下の紙を上げます。箱が見えたままです。' : '下の紙を上げて、テープで留めます。向こうの端も。' },
     );
     if (j.method === 'patch') list.push({ id: 'patch', text: `別の紙を${j.strip.across}×${j.strip.along}cmに切って、すきまにかぶせます。` });
   }
-  if (j.method !== 'short') list.push({ id: 'flip', text: '表に返します。' }, { id: 'ribbon', text: 'リボンをかけて、できあがり。' });
+  if (j.method !== 'short') list.push({ id: 'flip', text: '表に返します。' }, { id: 'ribbon', text: 'リボンをかけてできあがり。' });
   return list;
 }
 
@@ -80,9 +80,9 @@ function edges(j: Job): string {
 
 /** 箱を置くところの説明。 */
 export function placing(j: Job): string {
-  if (j.method === 'short') return '紙の真ん中に、箱を置きました。';
-  if (j.cut !== null || trims(j)) return `まず、${j.cut !== null && !trims(j) ? 'ロールから紙を切ります' : '灰色のところを切り落とします'}。がらを下にして、箱は表を下に。`;
-  return `${j.method === 'diagonal' ? '紙は、がらを下に、角を手前に。' : '紙は、がらを下に。'}箱は表を下にして真ん中へ。${edges(j)}`;
+  if (j.method === 'short') return '紙の真ん中に箱を置きました。';
+  if (j.cut !== null || trims(j)) return `まず${j.cut !== null && !trims(j) ? 'ロールから紙を切ります' : '灰色のところを切り落とします'}。がらを下にして、箱は表を下に。`;
+  return `${j.method === 'diagonal' ? '紙はがらを下に角を手前に。' : '紙はがらを下に。'}箱は表を下にして真ん中へ。${edges(j)}`;
 }
 
 /* ---------- 多角形 ---------- */

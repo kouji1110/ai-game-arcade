@@ -44,7 +44,7 @@ describe('番組表', () => {
     for (const ymd of ['2027-01-02', '2027-01-05', '2027-01-11']) expect(bear(ymd, '2026-12-31')).toBeUndefined();
     expect(bear('2027-01-02', '2027-01-01')).toMatchObject({ title: 'くまの夢', mark: '新', href: undefined });
     expect(bear('2027-01-03', '2027-01-01')).toBeUndefined();
-    expect(bear('2027-01-03', '2027-01-02')).toMatchObject({ href: '/kuma/', note: 'きのう置かれた物が、夢になっています' });
+    expect(bear('2027-01-03', '2027-01-02')).toMatchObject({ href: '/kuma/', note: 'きのう置かれた物が夢になっています' });
     expect(bear('2027-01-11', '2027-01-11')).toMatchObject({ title: 'くま、起きる', mark: '終', pick: true });
     expect(bear('2027-01-12', '2027-01-12')).toBeUndefined();
   });

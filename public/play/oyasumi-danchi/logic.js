@@ -8,28 +8,28 @@
  */
 export const DT = 1 / 30;
 export const HOUR = 8; // 団地の1時間は、8秒
-export const HOURS = 9; // 夜9時から、朝6時まで
+export const HOURS = 9; // 夜9時から朝6時まで
 export const DAWN = HOUR * HOURS;
 export const PASS = 0.6; // あくびをはじめてから、となりに届くまで
 export const LINGER = 0.45; // 届いてから、消えるまで。このあいだにねむくなれば、うつる
 export const YAWN = 1.15; // あくびの長さ。終わると、明かりが消える
-const KIDS_DOZE = 0.4; // こども向けは、そのぶん長くねむい
+const KIDS_DOZE = 0.4; // こども向けはそのぶん長くねむい
 const LATE = 0.18; // だいだいが消えたすぐあとに押した指は、まだ間に合う
-const NAP = HOUR; // 赤ちゃんは、寝て1時間で泣く
+const NAP = HOUR; // 赤ちゃんは寝て1時間で泣く
 const CRY = 1.4;
 
 /** doze: 1時間のうち、ねむそうにしている秒 */
 export const PEOPLE = {
-  kodomo: { name: 'こども', why: 'まだ、あそぶ', doze: 2 },
+  kodomo: { name: 'こども', why: 'まだあそぶ', doze: 2 },
   jii: { name: 'おじいさん', why: 'すもうのビデオ', doze: 3 },
-  baa: { name: 'おばあさん', why: 'あとすこしだけ、あむ', doze: 2.6 },
+  baa: { name: 'おばあさん', why: 'あとすこしだけあむ', doze: 2.6 },
   juken: { name: 'テスト前の人', why: 'あと、1問', doze: 1.3 },
-  haha: { name: 'お母さん', why: 'あしたの、おべんとう', doze: 1.8 },
-  neko: { name: 'ねこ', why: 'いつでも、ねむい', doze: HOUR },
+  haha: { name: 'お母さん', why: 'あしたのおべんとう', doze: 1.8 },
+  neko: { name: 'ねこ', why: 'いつでもねむい', doze: HOUR },
   baby: { name: '赤ちゃん', why: 'ねて1時間で、泣く。となりも起きる', doze: 2.2 },
-  denwa: { name: '長電話のふたり', why: '電話ごしにも、うつる', doze: 2 },
-  yakin: { name: '夜にはたらく人', why: '帰ってくるまで、部屋はからっぽ', doze: 3 },
-  eiga: { name: 'こわいテレビの人', why: '1回めは、がまんする。2回めで、うつる', doze: 3 },
+  denwa: { name: '長電話のふたり', why: '電話ごしにもうつる', doze: 2 },
+  yakin: { name: '夜にはたらく人', why: '帰ってくるまで部屋はからっぽ', doze: 3 },
+  eiga: { name: 'こわいテレビの人', why: '1回めはがまんする。2回めでうつる', doze: 3 },
 };
 const USUAL = ['kodomo', 'jii', 'baa', 'juken', 'haha'];
 
@@ -180,9 +180,9 @@ export function open(night, { kids = false, turn = false } = {}) {
     rows: turn ? night.cols : night.rows,
     t: 0,
     rooms: list.map((q) => ({ ...q, state: q.home > 0 && !kids ? 'away' : 'up', t0: 0, held: false, slept: -1, cry: false, alert: -1 })),
-    puffs: [], // 部屋から部屋へ、うつりに行くあくび { i, by, at, end, root }
+    puffs: [], // 部屋から部屋へうつりに行くあくび { i, by, at, end, root }
     yawns: [], // 押した記録 { t, i, n, last }
-    knocks: 0, // 起きている人や、ねた人を、たたいて起こした回数
+    knocks: 0, // 起きている人や、ねた人をたたいて起こした回数
     order: [], // 眠った順 { i, by, t, root }
     events: [],
     over: false,
@@ -259,7 +259,7 @@ export function press(g, i) {
 }
 function rouse(g, i, why) {
   const q = g.rooms[i];
-  q.state = 'up'; // 調子は変わらない。次の波で、またねむくなる
+  q.state = 'up'; // 調子は変わらない。次の波でまたねむくなる
   q.cry = false;
   q.held = false;
   g.order = g.order.filter((o) => o.i !== i);

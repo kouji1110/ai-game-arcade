@@ -8,8 +8,8 @@ const shade = (card: number) => Math.round(8 + (card / (CARDS - 1)) * 247);
 
 <LabPage slug="kiru">
   <section class="lab-stage kr" data-kr aria-label="トランプを自分できる">
-    <h2>まず、自分できってみる</h2>
-    <p class="kr-lead">{CARDS}枚を横に並べました。色は、新しいときの順番（黒から白へ）。下の黄色い線は、まだとなりどうしのところです。</p>
+    <h2>まず自分できってみる</h2>
+    <p class="kr-lead">{CARDS}枚を横に並べました。色は新しいときの順番（黒から白へ）。下の黄色い線は、まだとなりどうしのところです。</p>
     <div class="kr-board">
       <p class="kr-ends" aria-hidden="true"><span>← いちばん上</span><span>いちばん下 →</span></p>
       <div class="kr-deck" data-deck role="img" aria-label={`${CARDS}枚のトランプの並び`}>
@@ -32,8 +32,8 @@ const shade = (card: number) => Math.round(8 + (card / (CARDS - 1)) * 247);
   </section>
 
   <section class="lab-stage kr" data-kr-many aria-label="1000組でためす">
-    <h2>1000組を、何回もきってみる</h2>
-    <p class="kr-lead">新しいトランプ1000組を、1回ずつきっては数えます。線は、続いたままの所の数の平均です。</p>
+    <h2>1000組を何回もきってみる</h2>
+    <p class="kr-lead">新しいトランプ1000組を、1回ずつきっては数えます。線は続いたままの所の数の平均です。</p>
     <button type="button" class="btn btn-hi kr-go" data-run>1000組きる</button>
     <div class="kr-out" data-out hidden>
       <p class="lab-say" role="status" data-sum></p>
@@ -60,10 +60,10 @@ const shade = (card: number) => Math.round(8 + (card / (CARDS - 1)) * 247);
   </section>
 
   <Fragment slot="why">
-    <p>ヒンズーで離れるのは、<b>取ったかたまりと、かたまりの境目だけ</b>です。かたまりの中のカードは、ずっと手をつないだまま。1回で境目は6か所ほどで、のこりの続きはそのまま次の回へ行きます。</p>
+    <p>ヒンズーで離れるのは<b>取ったかたまりと、かたまりの境目だけ</b>です。かたまりの中のカードは、ずっと手をつないだまま。1回で境目は6か所ほどで、のこりの続きはそのまま次の回へ行きます。</p>
     <p>しかも、かたまりの順番がひっくり返るだけなので、上のほうのカードと下のほうのカードが、1枚ずつ混ざり合うことがありません。</p>
     <p>リフルは、2つの山のカードがほとんど1枚か2枚ずつ、交互に落ちます。<b>1回できるたびに、続いた所はだいたい半分</b>になります。51か所が、25、13、6と減っていきます。</p>
-    <p>52枚のトランプは、リフル7回くらいでよくまざる、という有名な研究があります（ベイヤーとダイアコニス、1992年）。ここの数は、その考え方と同じ形の切り方を、この画面で計算したものです。</p>
+    <p>52枚のトランプは、リフル7回くらいでよくまざる、という有名な研究があります（ベイヤーとダイアコニス、1992年）。ここの数は、その考え方と同じ形の切り方をこの画面で計算したものです。</p>
     <h3>ふだんは、どうする？</h3>
     <p>いちばんかんたんなのは、<b>裏向きでテーブルに広げて、両手でぐちゃぐちゃに混ぜる</b>ことです。それから、そろえます。</p>
     <p>リフルができるなら、7回。途中にヒンズーを足してもかまいませんが、ヒンズーだけですませるのは、おすすめしません。</p>
@@ -255,7 +255,7 @@ const shade = (card: number) => Math.round(8 + (card / (CARDS - 1)) * 247);
     };
     const finish = () => {
       upto = TIMES;
-      q(many, '[data-sum]').textContent = `${PACKS}組ずつ、${TIMES}回まできりました。`;
+      q(many, '[data-sum]').textContent = `${PACKS}組ずつ${TIMES}回まできりました。`;
       for (const way of WAYS) {
         const need = sums[way].kept.findIndex((v) => v / PACKS < 1.25);
         q(many, `[data-need="${way}"]`).textContent = need < 0 ? `${TIMES}回より多く` : `${need}回`;

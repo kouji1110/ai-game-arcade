@@ -4,7 +4,7 @@
  * 頂点は [x, y, cut]。cut が true の点から次の点までは、包丁で切った面（はしのクリームではない）。
  */
 export const WHOLE = 600; // ケーキ1つの重さ（g）
-export const THIN = 30; // これより軽いと、うすくて、たおれる
+export const THIN = 30; // これより軽いと、うすくてたおれる
 
 /* ---- 形 ---- */
 const arc = (cx, cy, r, from, to, n) => Array.from({ length: n + 1 }, (_, i) => {
@@ -84,7 +84,7 @@ export function split(poly, { a, d }) {
   const ux = Math.cos(r);
   const uy = Math.sin(r);
   let side = poly.map(([x, y]) => -uy * x + ux * y - d);
-  if (side.some((s) => Math.abs(s) < 1e-6)) side = side.map((s) => s + 2e-6); // 角のちょうど上は、ほんの少しずらす
+  if (side.some((s) => Math.abs(s) < 1e-6)) side = side.map((s) => s + 2e-6); // 角のちょうど上はほんの少しずらす
   const ring = [];
   const cross = [];
   for (let i = 0; i < poly.length; i++) {
@@ -213,7 +213,7 @@ const most = (score) => (list) => list.reduce((best, p) => (score(p) > score(bes
 export const PEOPLE = {
   chichi: { name: 'おとうさん', wish: 'いちばん<br>大きいの', rule: 'いちばん重い1切れを取ります。', take: most((p) => p.g) },
   jii: { name: 'じいちゃん', wish: '小さいの<br>で、ええ', rule: 'いちばん軽い1切れを取ります。', take: most((p) => -p.g) },
-  ane: { name: 'おねえちゃん', wish: 'いちごが<br>多いの', rule: 'いちごがいちばん多い1切れ。切れたいちごも、切れた分だけ数えます。同じなら重いほう。', take: most((p) => p.berries * 1e4 + p.g) },
+  ane: { name: 'おねえちゃん', wish: 'いちごが<br>多いの', rule: 'いちごがいちばん多い1切れ。切れたいちごも切れた分だけ数えます。同じなら重いほう。', take: most((p) => p.berries * 1e4 + p.g) },
   otouto: { name: 'おとうと', wish: 'チョコの<br>板のとこ', rule: 'チョコの板がいちばん多くのった1切れ。板がもうなければ、重いのを取ります。', take: most((p) => p.plate * 1e4 + p.g) },
   baa: { name: 'ばあちゃん', wish: 'いちごの<br>ないの', rule: 'いちごがいちばん少ない1切れ。種が歯にはさまるので。同じなら重いほう。', take: most((p) => -p.berries * 1e4 + p.g) },
   ren: { name: 'お客さん', wish: 'えんりょ<br>で2番め', rule: '残っている中で、2番めに重い1切れを取ります。', take: (list) => [...list].sort((a, b) => b.g - a.g)[1] ?? list[0] },
@@ -258,7 +258,7 @@ export function reason(id, piece, list) {
   if (id === 'baa') return berries(false);
   if (id === 'imouto') return say((p) => p.angle, false, (a, b) => `角が${a}度。つぎにとがったのは${b}度。`);
   if (id === 'itoko') return say((p) => p.cream / 12, true, (a, b) => `クリームが${a}cm。つぎに長いのは${b}cm。`);
-  if (id === 'otouto' && piece.plate) return 'チョコの板が、いちばん多くのっていた。';
+  if (id === 'otouto' && piece.plate) return 'チョコの板がいちばん多くのっていた。';
   if (id === 'bucho') return 'いちばん近くにあった。';
   if (id === 'oba') return '前の人のと、いちばん重さが近い。';
   if (id === 'ren') return '残りの中で、2番めに重い。';

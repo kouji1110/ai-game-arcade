@@ -19,7 +19,7 @@ const words = explain(first);
 
 <BaseLayout title={tool.title} description={tool.summary}>
   <div class="ct" data-cake>
-    <svg class="ct-table" data-table role="img" aria-label="上から見たテーブル。ケーキのまわりに、人数ぶんのお皿" viewBox="0 0 390 787" preserveAspectRatio="xMidYMid slice" set:html={table} />
+    <svg class="ct-table" data-table role="img" aria-label="上から見たテーブル。ケーキのまわりに人数ぶんのお皿" viewBox="0 0 390 787" preserveAspectRatio="xMidYMid slice" set:html={table} />
     <div class="ct-head">
       <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
       <h1 data-title>{tool.title}</h1>
@@ -44,7 +44,7 @@ const words = explain(first);
         </div>
         <button type="button" class="ct-go" data-go>切ってみる</button>
       </div>
-      <button type="button" class="ct-try" data-guess>先に、勘で切ってみる</button>
+      <button type="button" class="ct-try" data-guess>先に勘で切ってみる</button>
     </div>
 
     <section class="ct-tray" id="ct-tray" aria-label="どんなケーキ" data-tray hidden>
@@ -84,7 +84,7 @@ const words = explain(first);
         <ul>
           <li>包丁はお湯で温めて、1回切るたびにふきます。</li>
           <li>上のいちごは先によけておき、切ったあとで同じ数ずつ乗せます。</li>
-          <li>切る前に、印を全部つけて、数を数えます。</li>
+          <li>切る前に印を全部つけて数を数えます。</li>
         </ul>
       </section>
       <div class="ck-send">
@@ -159,7 +159,7 @@ const words = explain(first);
       text(go, guess ? 'はかって切る' : running ? 'とめる' : time >= STAGES ? 'もう一度' : time > 0 ? 'つづき' : '切ってみる');
       const again = q<HTMLButtonElement>('[data-guess]');
       again.hidden = state.shape !== 'round' || (guess !== null && !guess.length);
-      text(again, guess ? '勘で、もう一度' : '先に、勘で切ってみる');
+      text(again, guess ? '勘でもう一度' : '先に勘で切ってみる');
     };
 
     const stop = () => {

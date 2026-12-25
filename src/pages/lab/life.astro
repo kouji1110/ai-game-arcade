@@ -8,8 +8,8 @@ import { SEEDS } from '../../lib/lab/life';
     <canvas class="lf-world" data-canvas role="img" aria-label="マス目の世界。白が生きているマス、黄色は2つの世界でちがうマス"></canvas>
     <div class="lf-bar">
       <div class="lf-twin">
-        <button type="button" class="btn btn-hi" data-twin>1マスだけ、変えてみる</button>
-        <p data-twin-say role="status">いまの世界の写しを作って、1マスだけ変えます。ちがっている所が、黄色くなります。</p>
+        <button type="button" class="btn btn-hi" data-twin>1マスだけ変えてみる</button>
+        <p data-twin-say role="status">いまの世界の写しを作って、1マスだけ変えます。ちがっている所が黄色くなります。</p>
         <div data-result></div>
       </div>
       <div>
@@ -28,13 +28,13 @@ import { SEEDS } from '../../lib/lab/life';
       <div class="lf-seeds"><span id="lf-seeds">置いてみる</span>
         <div class="lab-seg" role="group" aria-labelledby="lf-seeds" data-seeds>
           {SEEDS.map((s) => <button type="button" value={s.id}>{s.name}</button>)}
-          <button type="button" value="rain">でたらめに、まく</button>
+          <button type="button" value="rain">でたらめにまく</button>
           <button type="button" value="none">ぜんぶ消す</button>
         </div>
         <p data-note>マスを押すと、生きたり消えたりします。</p>
       </div>
       <details class="lf-law">
-        <summary>この世界のきまりを、変える</summary>
+        <summary>この世界のきまりを変える</summary>
         <p>まわり8マスのうち、生きているのが何マスのとき、どうなるか。</p>
         {[['born', '生まれる'], ['stay', '生きのこる']].map(([id, name]) => (
           <div class="lf-nums" role="group" aria-label={name}><span>{name}</span>
@@ -47,10 +47,10 @@ import { SEEDS } from '../../lib/lab/life';
   </section>
 
   <Fragment slot="why">
-    <p>きまりは3つだけです。①生きているマスは、まわりに2つか3つ仲間がいれば生きのこる。②それより少なければさびしくて、多ければこみすぎて、消える。③空のマスは、まわりがちょうど3つなら、生まれる。</p>
-    <p>「歩く形」が歩くとは、どこにも書いてありません。きまりを守っていたら、そうなるだけです。この世界の中に、計算をする機械を組み立てた人もいます。1970年に、数学者のジョン・コンウェイが考えました。</p>
+    <p>きまりは3つだけです。①生きているマスは、まわりに2つか3つ仲間がいれば生きのこる。②それより少なければさびしくて、多ければこみすぎて、消える。③空のマスはまわりがちょうど3つなら、生まれる。</p>
+    <p>「歩く形」が歩くとはどこにも書いてありません。きまりを守っていたら、そうなるだけです。この世界の中に、計算をする機械を組み立てた人もいます。1970年に数学者のジョン・コンウェイが考えました。</p>
     <p>1マスだけ変えると、すぐに元どおりになることもあれば、あちこちが別のものになることもあります。どちらになるかは、マスを見ても分かりません。だから、このページも、いくつかのマスで先に300回ためしてみて、よく広がるマスをえらんでいます。きまりには、でたらめな所が1つもないのに、先のことは、やってみるまで分かりません。</p>
-    <p>画面の外にも、少しだけ世界がつづいています。その端まで行ったものは、出ていきます。</p>
+    <p>画面の外にも、少しだけ世界がつづいています。その端まで行ったものは出ていきます。</p>
   </Fragment>
 </LabPage>
 
@@ -218,7 +218,7 @@ import { SEEDS } from '../../lib/lab/life';
       for (let y = iy; y < H - iy; y++) for (let x = ix; x < W - ix; x++) if (world.get(x + OUT, y + OUT)) living.push([x, y]);
       let best = { x: W >> 1, y: H >> 1, n: 0 };
       for (let k = 0; k < TRIES && living.length; k++) {
-        say.textContent = `広がりそうなマスを、さがしています（${k + 1}つ目）`;
+        say.textContent = `広がりそうなマスをさがしています（${k + 1}つ目）`;
         await new Promise((go) => setTimeout(go));
         if (signal.aborted) return;
         const [x, y] = living[Math.floor(rnd() * living.length)]!;
@@ -228,7 +228,7 @@ import { SEEDS } from '../../lib/lab/life';
       }
       fork.disabled = false;
       if (best.n < 60) {
-        say.textContent = 'この世界は、もう静かすぎて、1マスでは変わりません。「でたらめに、まく」か、ことばを放してから、どうぞ。';
+        say.textContent = 'この世界はもう静かすぎて、1マスでは変わりません。「でたらめにまく」か、ことばを放してから、どうぞ。';
         play(true);
         return;
       }
@@ -259,7 +259,7 @@ import { SEEDS } from '../../lib/lab/life';
         else if (b.value === 'rain') world.scatter(rnd);
       });
       canvas.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      q('[data-note]').textContent = seed ? seed.note : b.value === 'rain' ? 'でたらめな世界も、だんだん落ちついて、島のような形がのこります。' : 'まっさらです。マスを押すと、生きたり消えたりします。';
+      q('[data-note]').textContent = seed ? seed.note : b.value === 'rain' ? 'でたらめな世界もだんだん落ちついて、島のような形がのこります。' : 'まっさらです。マスを押すと、生きたり消えたりします。';
       play(b.value !== 'none');
     });
     // A press changes one cell; swipes go through to the page.

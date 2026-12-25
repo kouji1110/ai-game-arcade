@@ -20,14 +20,14 @@ export const NAME = {
 
 const FAMILY = ['jii', 'chichi', 'haha', 'ani', 'baa', 'imo'];
 export const YEAR = [
-  { who: ['chichi', 'haha', 'ani', 'imo'], note: 'カメラをもらった。撮るのは、年に1枚だけ。', events: [] },
+  { who: ['chichi', 'haha', 'ani', 'imo'], note: 'カメラをもらった。撮るのは年に1枚だけ。', events: [] },
   { who: FAMILY, note: 'じいちゃんは耳が遠い。1回よんでも「え？」と言う。', events: ['bird'] },
-  { who: [...FAMILY, 'inu'], note: '子犬が来た。兄は受験で、ねていない。', events: ['truck'] },
-  { who: [...FAMILY, 'inu', 'tab'], note: 'マスクの年。おじさんは、画面で参加。', events: ['bird'], mask: true },
+  { who: [...FAMILY, 'inu'], note: '子犬が来た。兄は受験でねていない。', events: ['truck'] },
+  { who: [...FAMILY, 'inu', 'tab'], note: 'マスクの年。おじさんは画面で参加。', events: ['bird'], mask: true },
   { who: [...FAMILY, 'inu'], note: '大雪。屋根に気をつけて。', events: ['snow', 'snow'], heavy: true },
-  { who: [...FAMILY, 'inu', 'mio'], note: '兄が、はじめて人をつれてきた。みんな、カメラを見ない。', events: ['bird'], guest: true },
-  { who: [...FAMILY, 'inu', 'oji'], note: 'じいちゃんが走りはじめた。おじさんは、もう飲んでいる。', events: ['truck'] },
-  { who: [...FAMILY, 'inu', 'mio', 'oji'], note: '兄とミオさんが結婚した。おじさんが、まだ泣いている。', events: ['snow'] },
+  { who: [...FAMILY, 'inu', 'mio'], note: '兄がはじめて人をつれてきた。みんな、カメラを見ない。', events: ['bird'], guest: true },
+  { who: [...FAMILY, 'inu', 'oji'], note: 'じいちゃんが走りはじめた。おじさんはもう飲んでいる。', events: ['truck'] },
+  { who: [...FAMILY, 'inu', 'mio', 'oji'], note: '兄とミオさんが結婚した。おじさんがまだ泣いている。', events: ['snow'] },
   { who: [...FAMILY, 'inu', 'mio', 'aka'], note: '赤ちゃんは、大きな声が何度もつづくと泣く。', events: ['bird', 'truck'] },
   { who: [...FAMILY, 'inu', 'mio', 'aka', 'oji'], note: 'まんなかが、ずっとあいていた。', events: [], last: true },
 ];
@@ -267,41 +267,41 @@ export function lastPose(y, who, t, run, from) {
 
 const SAY = {
   'chichi:まばたき': ['父、目をつぶる。', '父、また目をつぶる。本人は「まぶしかった」と言う。', '父、{n}回め。もう、こういう顔の人だと思うことにした。'],
-  'chichi:くもった': ['父のめがねが、まっ白。'],
+  'chichi:くもった': ['父のめがねがまっ白。'],
   'baa:台所': ['ばあちゃんは、なべを見に行った。', 'ばあちゃんは、また台所。なべのほうが大事らしい。'],
   'baa:はーい': ['ばあちゃん、返事がいちばん大きい。', 'ばあちゃん、口があいている。返事のとちゅう。'],
   'jii:え？': ['じいちゃん、「え？」の顔。', 'じいちゃん、今年も「え？」。2回よべばよかった。'],
-  'ani:スマホ': ['兄、スマホ。', '兄、今年もスマホ。あとで「言ってよ」と言われた。', '兄の頭のてっぺんの写真が、{n}枚になった。'],
+  'ani:スマホ': ['兄、スマホ。', '兄、今年もスマホ。あとで「言ってよ」と言われた。', '兄の頭のてっぺんの写真が{n}枚になった。'],
   'imo:べー': ['妹、べー。', '妹、またべー。いちばん楽しそうではある。'],
   'imo:かくした': ['妹、手で顔をかくす。そういう年ごろ。'],
-  'inu:近い': ['犬の鼻が、いちばんよく写った。', 'また鼻。毛なみはいい。'],
+  'inu:近い': ['犬の鼻がいちばんよく写った。', 'また鼻。毛なみはいい。'],
   'imo:犬': ['犬が前に来て、妹が写っていない。'],
   'oji:犬': ['犬が前に来て、おじさんが写っていない。'],
-  'mio:おじぎ': ['ミオさん、おじぎをしている。写真なのに。', 'ミオさん、またおじぎ。家族に、うつりはじめた。'],
+  'mio:おじぎ': ['ミオさん、おじぎをしている。写真なのに。', 'ミオさん、またおじぎ。家族にうつりはじめた。'],
   'mio:くしゃみ': ['ミオさん、くしゃみ。'],
   'oji:乾杯': ['おじさん、乾杯。だれとも合っていない。', 'おじさん、また乾杯。'],
   'aka:泣いた': ['赤ちゃんが泣いた。声が大きかったのは、わたし。'],
   'tab:固まる': ['おじさんの画面が止まった。このあと20分、この顔だった。'],
-  'tab:近い': ['おじさんは、画面に近すぎる。'],
+  'tab:近い': ['おじさんは画面に近すぎる。'],
   'tab:まばたき': ['おじさん、画面の中でも目をつぶる。'],
 };
-const ALL = { トラック: 'トラックの写真になった。灯油屋さんの、いいトラックではある。', 鳥: 'みんなで鳥を見た。鳥は写っていない。', 雪: '{w}に、屋根の雪が落ちた。笑ったので、手がぶれた。' };
+const ALL = { トラック: 'トラックの写真になった。灯油屋さんの、いいトラックではある。', 鳥: 'みんなで鳥を見た。鳥は写っていない。', 雪: '{w}に屋根の雪が落ちた。笑ったので、手がぶれた。' };
 
 /** `past`: how often each `who:why` was seen before this year. */
 export function comment(result, past, auto) {
   const miss = result.filter((r) => !r.ok);
-  if (!miss.length) return result.length > 6 ? `${result.length}人と犬、ぜんぶいい顔。こんな年は、めったにない。`.replace(`${result.length}人と犬`, crowd(result)) : 'ぜんいん、いい顔。来年も、これでいきたい。';
+  if (!miss.length) return result.length > 6 ? `${result.length}人と犬、ぜんぶいい顔。こんな年はめったにない。`.replace(`${result.length}人と犬`, crowd(result)) : 'ぜんいん、いい顔。来年もこれでいきたい。';
   const count = (why) => miss.filter((m) => m.why === why).length;
   if (count('トラック') >= 2) return ALL.トラック;
   if (count('鳥') >= 2) return ALL.鳥;
   const snow = miss.find((m) => m.why === '雪');
   if (snow) return ALL.雪.replace('{w}', NAME[snow.who]);
-  if (auto && miss.length > 1) return 'まよっているうちに、カメラがかってに撮った。';
-  if (count('よそ見') >= 3) return 'みんな、べつのほうを見ている。何があったのかは、思い出せない。';
+  if (auto && miss.length > 1) return 'まよっているうちにカメラがかってに撮った。';
+  if (count('よそ見') >= 3) return 'みんな、べつのほうを見ている。何があったのかは思い出せない。';
   const told = miss.filter((m) => SAY[`${m.who}:${m.why}`]).sort((a, b) => (past[`${b.who}:${b.why}`] ?? 0) - (past[`${a.who}:${a.why}`] ?? 0));
   // Not the same person every year: someone new goes first until a habit is a habit (3 times).
   const pick = told.find((m) => (past[`${m.who}:${m.why}`] ?? 0) >= 2) ?? told.find((m) => !past[`${m.who}:${m.why}`]) ?? told[0];
-  if (!pick) return `${NAME[miss[0].who]}だけ、よそ見。`.replace('だけ', miss.length > 1 ? 'たち' : 'だけ');
+  if (!pick) return `${NAME[miss[0].who]}だけよそ見。`.replace('だけ', miss.length > 1 ? 'たち' : 'だけ');
   const lines = SAY[`${pick.who}:${pick.why}`];
   const n = past[`${pick.who}:${pick.why}`] ?? 0;
   return lines[Math.min(n, lines.length - 1)].replace('{n}', String(n + 1));
@@ -310,8 +310,8 @@ const crowd = (r) => `${r.filter((x) => x.who !== 'inu').length}人${r.some((x) 
 export function lastComment(mine) {
   return {
     ころんだ: 'わたしは、ころんでいる。いちばんいい写真だと、みんなが言う。',
-    間に合わない: 'わたしは、背中だけ。みんな、わたしを見ている。',
-    うしろ: 'わたしは、ふり向くところ。あと少しだった。',
-    まばたき: 'わたしは、目をつぶっている。父にそっくりだと言われた。',
-  }[mine.why] ?? 'わたしも、いる。';
+    間に合わない: 'わたしは背中だけ。みんな、わたしを見ている。',
+    うしろ: 'わたしはふり向くところ。あと少しだった。',
+    まばたき: 'わたしは目をつぶっている。父にそっくりだと言われた。',
+  }[mine.why] ?? 'わたしもいる。';
 }

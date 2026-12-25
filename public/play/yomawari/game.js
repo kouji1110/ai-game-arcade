@@ -113,7 +113,7 @@ function layout() {
   cv.height = Math.round(vh * px);
   const sw = vw > vh * 1.05;
   const side = !KIDS && sw && vw > vh * 1.7; // 横長のスマホ: 左に札、右に町
-  const top = KIDS ? 10 : side ? 4 : 106; // いちばん上の段の火が、時計にかくれないように
+  const top = KIDS ? 10 : side ? 4 : 106; // いちばん上の段の火が時計にかくれないように
   const foot = KIDS ? 10 : side ? 4 : 38;
   const [lw, lh] = sw ? [H, W] : [W, H];
   const left = side ? Math.max(190, vw - ((vh - 8) / lh) * lw - 24) : 0;
@@ -142,7 +142,7 @@ const announce = (text, sec) => {
   say(text, sec);
   $('live').textContent = text;
 };
-const WHO = { hyou: '輪の中に、赤ちゃんがいた', inu: '犬の声で、赤ちゃんが起きた', aka: '泣き声で、となりの赤ちゃんも起きた', tanu: 'たぬきの音で、赤ちゃんが起きた' };
+const WHO = { hyou: '輪の中に赤ちゃんがいた', inu: '犬の声で赤ちゃんが起きた', aka: '泣き声でとなりの赤ちゃんも起きた', tanu: 'たぬきの音で赤ちゃんが起きた' };
 function hurt(text) {
   say(text);
   lampShake = 1;
@@ -181,7 +181,7 @@ function hear(e) {
     case 'wan':
       sfx.wan();
       pop(e.h.x, e.h.y - 26, 'ワン！', 20, WOOD, NAVY);
-      meet('bark', '犬の声も、まわりにとどく', e.h, 3.4);
+      meet('bark', '犬の声もまわりにとどく', e.h, 3.4);
       break;
     case 'naku':
       sfx.naku();
@@ -198,7 +198,7 @@ function hear(e) {
       if (first || (e.root.woke && e.noise < NOISY)) break;
       sfx.hee();
       pop(e.h.x, e.h.y - 34, ['', 'ん？', 'うるさいな', 'こらっ！'][e.noise], [0, 17, 20, 27][e.noise], e.noise < NOISY ? NAVY : RED, PAPER, 1.3);
-      if (e.noise >= NOISY) hurt('むだに打って、しかられた');
+      if (e.noise >= NOISY) hurt('むだに打ってしかられた');
       break;
     case 'munya':
       sfx.munya();
@@ -386,15 +386,15 @@ function intro() {
   if (n.kaze && !save.told.includes('kaze')) {
     save.told.push('kaze');
     keep();
-    announce('今夜は北風。輪が、風に流される', 5);
-  } else if (no >= NIGHTS.length) announce(`今夜は、${['inu', 'mimi', 'doro', 'kaze', 'tanu'].filter((k) => n[k]).map((k) => NOTE[k][0]).join('・')}`, 3.2);
+    announce('今夜は北風。輪が風に流される', 5);
+  } else if (no >= NIGHTS.length) announce(`今夜は${['inu', 'mimi', 'doro', 'kaze', 'tanu'].filter((k) => n[k]).map((k) => NOTE[k][0]).join('・')}`, 3.2);
 }
 /** 2けん、すんだ。ここから25日の夜 */
 function dusk() {
   w = first.night(seedNow());
   first = null;
   hud();
-  announce('ちょうちんが5つ消える前に、朝5時まで', 4.5);
+  announce('ちょうちんが5つ消える前に朝5時まで', 4.5);
 }
 function label(q) {
   const el = $('tag');
@@ -412,7 +412,7 @@ function label(q) {
   const spot = q.at ?? q.house ?? w.pos;
   let x;
   let y;
-  let under = true; // 札が、指すものの下にある
+  let under = true; // 札が指すものの下にある
   if (spot.getBoundingClientRect) {
     const r = spot.getBoundingClientRect();
     x = r.left + r.width / 2;
@@ -574,11 +574,11 @@ function poke(c, hold) {
 const NOTE = {
   hi: ['火の消しわすれ', '輪の中に入れて打つと、起きて消してくれる'],
   aka: ['赤ちゃん', '輪の中に入れて打つと、起きて泣く'],
-  inu: ['犬', '聞こえると、ほえる。その声も、まわりの家にとどく'],
+  inu: ['犬', '聞こえると、ほえる。その声もまわりの家にとどく'],
   mimi: ['耳の遠いじいちゃん', '2回聞かせると、火に気づく'],
   doro: ['どろぼう', '家に着く前に聞かせると、逃げていく'],
-  kaze: ['北風', '音の輪が、風に流される'],
-  tanu: ['たぬき', 'たぬきにとどくと、同じ大きさで、もう1回鳴る'],
+  kaze: ['北風', '音の輪が風に流される'],
+  tanu: ['たぬき', 'たぬきにとどくと、同じ大きさでもう1回鳴る'],
   kane: ['じょやのかね', '鳴ってから5秒、赤ちゃんは起きない'],
 };
 function icon(canvas, k) {
@@ -639,8 +639,8 @@ function sheet(html, cls = '') {
 function help() {
   const seen = ['hi', 'aka', 'inu', 'mimi', 'doro', 'kaze', 'tanu', 'kane'].filter((k, i) => i < 2 || isOpen(i - 1));
   sheet(`<h2 id="cardTitle">遊び方</h2>
-    <p class="note">タップで、ひょうし木を打つ。だまっているほど輪が広がり、輪の中の家ぜんぶにとどきます。おしたままにすると、輪がちぢみます。はなすと打ちます。</p>${notes(seen)}
-    <p class="note">つづけて当てるほど、点が高くなります。むだに3回打つと、しかられます。ちょうちんは5つ。朝5時まで回れば、次の夜へ。点の目安は、計算で200晩ずつ回した、まん中の点です。</p>
+    <p class="note">タップでひょうし木を打つ。だまっているほど輪が広がり、輪の中の家ぜんぶにとどきます。おしたままにすると、輪がちぢみます。はなすと打ちます。</p>${notes(seen)}
+    <p class="note">つづけて当てるほど、点が高くなります。むだに3回打つと、しかられます。ちょうちんは5つ。朝5時まで回れば、次の夜へ。点の目安は計算で200晩ずつ回した、まん中の点です。</p>
     <button class="btn" data-do="ok">とじる</button>`, 'long');
 }
 function list() {
@@ -717,7 +717,7 @@ function result() {
     <h2 id="cardTitle">${head}</h2>
     <p class="pts"><b>${score}</b>点<span>${better ? 'いままででいちばん' : `いちばんは${best}点`}</span></p>
     ${ruler(score)}
-    <p class="why">${h?.top.pts ? `いちばんの1回は、${h.top.quiet.toFixed(1)}秒だまって +${h.top.pts}点` : '点になった1回は、なかった'}</p>
+    <p class="why">${h?.top.pts ? `いちばんの1回は${h.top.quiet.toFixed(1)}秒だまって +${h.top.pts}点` : '点になった1回はなかった'}</p>
     <div class="row">${nextOk ? `<button class="btn ${w.won ? 'main' : ''}" data-do="next">${dateOf(no + 1)}へ</button>` : ''}<button class="btn ${w.won && nextOk ? '' : 'main'}" data-do="again">もう一度</button></div></div>`, 'result');
   // 今夜の音の地図（版画）。下に、打った時のならび
   const base = canvasOf(720, 640);
@@ -732,7 +732,7 @@ function result() {
 }
 const T0 = 30;
 const T1 = 690;
-const TOWN = 470; // 町の絵は、ここまで
+const TOWN = 470; // 町の絵はここまで
 const LINE = 598;
 /** 打った時のならび。棒の高さが輪の大きさ、すきまがだまっていた時間。from〜to 秒だけを、大きく */
 function score2(c, from, to) {
@@ -854,7 +854,7 @@ function reel(dt) {
   c.font = `900 31px ${SANS}`;
   const half = c.measureText(text).width / 2 + 18;
   const x = Math.max(half + 8, Math.min(712 - half, hx));
-  const over = hy > 150; // 札は家の上。いちばん上の列だけ、下
+  const over = hy > 150; // 札は家の上。いちばん上の列だけ下
   let y = over ? hy - 88 : hy + 84;
   if (root) {
     // 打った所にかさなるときは、そのぶんずらす
@@ -953,7 +953,7 @@ function toDiary(kids, paint) {
 function send() {
   if (parent === window) return;
   const { h, score, clean } = ended;
-  const text = `夜回り ${dateOf(no)}の夜 ${score}点${clean ? '（花丸）' : w.won ? '（朝まで回った）' : `（${hourOf(w)}にちょうちんが消えた）`}\n${h ? `いちばん長くだまったのは${h.long.toFixed(1)}秒。間は平均${h.mean.toFixed(1)}秒` : 'ひょうし木は、ほとんど鳴らなかった'}`;
+  const text = `夜回り ${dateOf(no)}の夜 ${score}点${clean ? '（花丸）' : w.won ? '（朝まで回った）' : `（${hourOf(w)}にちょうちんが消えた）`}\n${h ? `いちばん長くだまったのは${h.long.toFixed(1)}秒。間は平均${h.mean.toFixed(1)}秒` : 'ひょうし木はほとんど鳴らなかった'}`;
   let image;
   try {
     image = photo();

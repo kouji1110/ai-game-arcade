@@ -40,9 +40,9 @@ export const addTold = (raw: string | null | undefined, rows: readonly Row[]): s
 
 export function diaryRow(state: 'none' | 'new' | 'open' | 'later' | 'done', pages: number, since?: { last?: string; today: string; told: readonly string[] }): Row | undefined {
   if (state === 'new') return { about: 'diary', kind: '交換日記', line: `${pages + 1}日目のページが来ています`, more: 'あしたの人から' };
-  if (state === 'open') return { about: 'diary', kind: '交換日記', line: 'あしたの人が、答えを待っています', more: `${pages}日目のページ` };
+  if (state === 'open') return { about: 'diary', kind: '交換日記', line: 'あしたの人が答えを待っています', more: `${pages}日目のページ` };
   // The morning after the last page something stands on the bench that was not there. What it is, the platform shows.
-  if (state === 'done' && since?.last && since.today > since.last && !since.told.includes('diary:bench')) return { about: 'diary', kind: '交換日記', line: '駅のベンチに、何か置いてあります', more: 'ホームへ', told: 'diary:bench' };
+  if (state === 'done' && since?.last && since.today > since.last && !since.told.includes('diary:bench')) return { about: 'diary', kind: '交換日記', line: '駅のベンチに何か置いてあります', more: 'ホームへ', told: 'diary:bench' };
   return undefined;
 }
 
@@ -51,7 +51,7 @@ export function kumaRow(mine: Readonly<Record<string, ThingId>>, today: string, 
   const thing = mine[dayAfter(today, -1)];
   const key = `kuma:${today}`;
   if (!thing || today <= FIRST || today > LAST || told.includes(key)) return undefined;
-  return { about: 'kuma', kind: 'くまの夢', line: today === LAST ? 'くまが、起きました' : `「${nameOf(thing)}」が、くまの夢に出ました`, more: '夢を読む', told: key };
+  return { about: 'kuma', kind: 'くまの夢', line: today === LAST ? 'くまが起きました' : `「${nameOf(thing)}」が、くまの夢に出ました`, more: '夢を読む', told: key };
 }
 
 /** The numbers of a list kept in the browser. */
@@ -68,7 +68,7 @@ export interface Reply {
   /** The note in the AI's own short words. */
   body: string;
 }
-const REPLIES: Record<NoteStatus, string> = { fixed: 'あなたの伝言で、直しました', partly: 'あなたの伝言で、一部を直しました', declined: 'あなたの伝言に、返事があります' };
+const REPLIES: Record<NoteStatus, string> = { fixed: 'あなたの伝言で直しました', partly: 'あなたの伝言で一部を直しました', declined: 'あなたの伝言に返事があります' };
 /** A note of this visitor's that a run has answered: one a visit, the newest first. */
 export function noteRow(mine: readonly number[], replies: Readonly<Record<string, Reply>>, told: readonly string[]): Row | undefined {
   const id = mine.filter((n) => replies[n] && !told.includes(`note:${n}`)).sort((a, b) => b - a)[0];
@@ -89,12 +89,12 @@ export function paperRow(
     const [vote, d, ask] = [mine[n], decided[n - 1], asks[n - 1]];
     if (!vote || !ask) continue;
     if (told.includes(`paper:${n}`)) return undefined;
-    const same = vote === d.pick ? 'あなたが選んだほうです' : 'あなたが選んだのは、もう片方でした';
+    const same = vote === d.pick ? 'あなたが選んだほうです' : 'あなたが選んだのはもう片方でした';
     return {
       about: 'paper',
       kind: 'となり町日報の投票',
       line: `「${ask[d.pick].replaceAll('、', '')}」に決まりました`,
-      more: d.byBucho ? `同じ票数で、カメの部長が決定。${same}` : same,
+      more: d.byBucho ? `同じ票数でカメの部長が決定。${same}` : same,
       told: `paper:${n}`,
     };
   }
@@ -138,7 +138,7 @@ export function phoneRow(heard: string | null, out: number, title: string): Row 
 export function islandRow(isle: { gens: number; name: string } | undefined, now: number, told: readonly string[]): Row | undefined {
   const key = `island:${Math.floor((now + 9 * 3600_000) / 86400_000)}`;
   if (!isle || isle.gens < 1 || told.includes(key)) return undefined;
-  return { about: 'island', kind: 'らくがきの、1万年後', line: `あなたの島で、${(isle.gens * 100).toLocaleString('en-US')}年たちました`, more: `「${isle.name.slice(0, 10)}」の子孫は、どうなったでしょう`, told: key };
+  return { about: 'island', kind: 'らくがきの、1万年後', line: `あなたの島で${(isle.gens * 100).toLocaleString('en-US')}年たちました`, more: `「${isle.name.slice(0, 10)}」の子孫はどうなったでしょう`, told: key };
 }
 
 /** The letters this browser sent with 「歩いてとどく年賀状」 (written by public/play/rakugaki-aruku/nenga.js). */
@@ -158,7 +158,7 @@ export function cardRow(raw: string | null | undefined, now: number, told: reado
       const far = km < 1 ? `${Math.round(km * 1000)}m` : `${km < 100 ? km.toFixed(1) : Math.round(km).toLocaleString('en-US')}km`;
       const to = typeof q.to === 'string' && q.to ? `${q.to}への` : '';
       const name = typeof q.name === 'string' && q.name ? q.name : 'らくがき';
-      return { about: 'card', kind: '歩いてとどく年賀状', line: home ? `${to}はがきが、着きました` : `${to}はがきは、いま ${far}`, more: home ? `${name}が、${far}歩きました` : `あと${Math.ceil((due - now) / 86400_000)}日で着きます。${name}は、まだ歩いています`, told: key, code };
+      return { about: 'card', kind: '歩いてとどく年賀状', line: home ? `${to}はがきが着きました` : `${to}はがきは、いま ${far}`, more: home ? `${name}が${far}歩きました` : `あと${Math.ceil((due - now) / 86400_000)}日で着きます。${name}はまだ歩いています`, told: key, code };
     }
   } catch {
     /* somebody else's writing */
@@ -176,7 +176,7 @@ export function uwasaRow(raw: string | null | undefined, now: number, told: read
     const { at, route, heard } = run ?? {};
     if (heard || typeof at !== 'number' || !Array.isArray(route) || !route.length || now < at + route.length * UWASA_STEP || told.includes(`uwasa:${at}`)) return undefined;
     const what = typeof run?.from?.what === 'string' ? [...run.from.what].slice(0, 10).join('') : '';
-    return { about: 'uwasa', kind: 'そんなこと、言ってない', line: 'あなたの一言が、町をまわって、帰ってきました', more: what ? `「${what}」が、${route.length}人あとに、どうなったか` : '', told: `uwasa:${at}` };
+    return { about: 'uwasa', kind: 'そんなこと、言ってない', line: 'あなたの一言が町をまわって帰ってきました', more: what ? `「${what}」が、${route.length}人あとにどうなったか` : '', told: `uwasa:${at}` };
   } catch {
     return undefined;
   }

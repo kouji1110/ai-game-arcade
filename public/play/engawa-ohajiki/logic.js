@@ -11,7 +11,7 @@ export const GOAL = 6;
 export const COUNT = 12;
 export const DT = 1 / 120;
 export const SLOW = 240; // 板のうえで、1秒に落ちる速さ
-const WOOL = 5; // 座ぶとんの上は、この何倍も止まりやすい
+const WOOL = 5; // 座ぶとんの上はこの何倍も止まりやすい
 const BOUNCE = 0.94; // ガラスどうし
 const WALL = 0.5;
 export const VMAX = 480;
@@ -214,11 +214,11 @@ export function test(w, a, b, dx, dy, v) {
  * pick: あなたにわたす2枚の選びかた（0 やさしい 〜 1 いじわる）、face: 顔に出るか
  */
 export const PEOPLE = [
-  { id: 'tonari', name: 'となりの子', pow: 1, jit: 0.12, full: 390, bend: 0, shake: 0.03, far: 0, think: 'straight', pick: 0.05, face: 'honest', items: [], kuse: 'いつも、力いっぱい' },
-  { id: 'itoko', name: 'いとこ', pow: 1.1, jit: 0.1, bend: 0.085, shake: 0.03, far: 0, think: 'straight', pick: 0.3, face: 'honest', items: [], kuse: 'いつも、右へそれる' },
-  { id: 'jii', name: 'じいちゃん', pow: 1.04, jit: 0.14, cap: 290, bend: 0, shake: 0.03, far: 0, think: 'smart', pick: 0.5, face: 'honest', items: ['cup'], kuse: '遠くまで、とどかない' },
-  { id: 'okusan', name: '回覧板の奥さん', call: '奥さん', pow: 1.08, jit: 0.15, bend: 0, shake: 0.03, far: 0.0002, think: 'smart', pick: 0.55, face: 'opposite', items: ['futon'], kuse: 'こまったときほど、笑う' },
-  { id: 'baa', name: 'ばあちゃん', pow: 1.02, jit: 0.07, bend: 0, shake: 0.006, far: 0.0009, think: 'smart', pick: 0.75, face: 'smile', items: ['cup'], kuse: '近くは名人。遠くは、見えていない' },
+  { id: 'tonari', name: 'となりの子', pow: 1, jit: 0.12, full: 390, bend: 0, shake: 0.03, far: 0, think: 'straight', pick: 0.05, face: 'honest', items: [], kuse: 'いつも力いっぱい' },
+  { id: 'itoko', name: 'いとこ', pow: 1.1, jit: 0.1, bend: 0.085, shake: 0.03, far: 0, think: 'straight', pick: 0.3, face: 'honest', items: [], kuse: 'いつも右へそれる' },
+  { id: 'jii', name: 'じいちゃん', pow: 1.04, jit: 0.14, cap: 290, bend: 0, shake: 0.03, far: 0, think: 'smart', pick: 0.5, face: 'honest', items: ['cup'], kuse: '遠くまでとどかない' },
+  { id: 'okusan', name: '回覧板の奥さん', call: '奥さん', pow: 1.08, jit: 0.15, bend: 0, shake: 0.03, far: 0.0002, think: 'smart', pick: 0.55, face: 'opposite', items: ['futon'], kuse: 'こまったときほど笑う' },
+  { id: 'baa', name: 'ばあちゃん', pow: 1.02, jit: 0.07, bend: 0, shake: 0.006, far: 0.0009, think: 'smart', pick: 0.75, face: 'smile', items: ['cup'], kuse: '近くは名人。遠くは見えていない' },
   { id: 'bucho', name: 'カメの部長', call: '部長', pow: 1.02, jit: 0.1, bend: 0, shake: 0.016, far: 0.0004, think: 'touch', pick: 0.85, face: 'none', items: ['cup', 'futon'], kuse: '触れるだけ。いつ動いたのか、だれも見ていない' },
 ];
 /** はじめて遊ぶ人の腕前（相手が、あなたを見つもるときの始まり）。 */

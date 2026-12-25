@@ -37,20 +37,20 @@ export function onRoute(s) {
 
 export const WALK = 46; // 1秒に歩く長さ
 export const NEAR = 30; // 打ってすぐ、また打ったときに届く長さ
-export const GROW = 34; // 1秒だまるごとに、のびる長さ
+export const GROW = 34; // 1秒だまるごとにのびる長さ
 export const FAR = 172; // いちばん遠く
 export const SOFT = 125; // 押しているあいだ、1秒にちぢむ長さ
 const GRACE = 0.16; // これより短い「押す」は、加減しない
 export const LAMPS = 5;
-export const NOISY = 3; // うるさいだけの1回が、これだけたまると、しかられる
+export const NOISY = 3; // うるさいだけの1回がこれだけたまると、しかられる
 export const CHAIN = 5; // つづけて当てたときの点は、100点の5倍まで
 const SOUND = 330; // 音の輪が広がる速さ
 const DOG = 96; // 犬の声が届く長さ
 const CRY = 62; // 赤ちゃんの泣き声が届く長さ
 export const LULL = 4.5; // 鐘が鳴ったあと、赤ちゃんが起きない秒
 const TOLL = [22, 12]; // はじめの鐘と、次の鐘までの秒
-const KIDS_NEAR = 58; // こども向け: つづけて打っても、となりの家には届く
-const BLOW = 58; // 風で、輪の中心が流される長さ
+const KIDS_NEAR = 58; // こども向け: つづけて打ってもとなりの家には届く
+const BLOW = 58; // 風で輪の中心が流される長さ
 
 export function rng(seed) {
   let a = (seed * 2654435761) >>> 0;
@@ -152,7 +152,7 @@ export function open(night, seed, { kids = false } = {}) {
     lit: false, // こども向け: 灯りがついた
     burnt: 0,
   }));
-  const blow = Number(night.kaze); // はじめて吹く夜は弱め。輪のずれに気づかない人が、急に負けないように
+  const blow = Number(night.kaze); // はじめて吹く夜は弱め。輪のずれに気づかない人が急に負けないように
   const [kx, ky] = [[1, 0], [-1, 0], [0, 1], [0, -1]][seed % 4];
   const kaze = { x: kx * blow, y: ky * blow };
   return {
@@ -181,7 +181,7 @@ export function open(night, seed, { kids = false } = {}) {
     losses: [], // 提灯が消えたわけ（blame が読む）
     score: 0,
     chain: 0, // つづけて当てた回数
-    noise: 0, // うるさいだけの1回が、いくつたまっているか
+    noise: 0, // うるさいだけの1回がいくつたまっているか
     roots: [], // 音がまだ鳴っている1回
     put: 0, // 間に合った火
     scared: 0, // 逃げたどろぼう
@@ -395,7 +395,7 @@ export function step(w, dt = DT) {
     // 歩いていくうちに、赤ちゃんを起こさずに届く所がある家だけ
     const fair = list.filter((h) => canReach(w, h, life - 4));
     if (!fair.length) {
-      f.at = w.t + 1; // いまは、どこに出ても間に合わない。少し待つ
+      f.at = w.t + 1; // いまはどこに出ても間に合わない。少し待つ
       w.fires.unshift(f);
       break;
     }
@@ -506,9 +506,9 @@ export function canReach(w, h, sec) {
  * from: 犬や赤ちゃんやたぬきの声が中に入ったときの、その輪。to: そのとき、届かせたかった所
  */
 export function blame(l) {
-  if (l.k === 'muda') return { text: 'むだに打って、しかられた', root: l.root, from: null, to: null };
+  if (l.k === 'muda') return { text: 'むだに打ってしかられた', root: l.root, from: null, to: null };
   if (l.k === 'naku') {
-    const text = { hyou: `${l.root.quiet.toFixed(1)}秒だまって打った輪`, inu: '犬がほえて、起きた', aka: 'となりの泣き声で起きた', tanu: 'たぬきの音で起きた' }[l.by];
+    const text = { hyou: `${l.root.quiet.toFixed(1)}秒だまって打った輪`, inu: '犬がほえて起きた', aka: 'となりの泣き声で起きた', tanu: 'たぬきの音で起きた' }[l.by];
     return { text, root: l.root, from: l.by === 'hyou' ? null : l.from, to: null };
   }
   if (!l.best) return { text: `${Math.round(l.t - l.since)}秒、打たなかった`, root: null, from: null, to: null };

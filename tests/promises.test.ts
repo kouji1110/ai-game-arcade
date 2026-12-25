@@ -138,9 +138,9 @@ describe('the busy days of December', () => {
 describe('untilNext', () => {
   const due = Date.parse('2026-12-15T09:23:00Z');
   it('counts down, then says it is working, then late', () => {
-    expect(untilNext(due - (2 * 60 + 41) * 60_000, due)).toBe('次の回まで、あと2時間41分');
-    expect(untilNext(due - 3 * 3600_000, due)).toBe('次の回まで、あと3時間');
-    expect(untilNext(due - 30_000, due)).toBe('次の回まで、あと1分');
+    expect(untilNext(due - (2 * 60 + 41) * 60_000, due)).toBe('次の回まであと2時間41分');
+    expect(untilNext(due - 3 * 3600_000, due)).toBe('次の回まであと3時間');
+    expect(untilNext(due - 30_000, due)).toBe('次の回まであと1分');
     expect(untilNext(due + 10 * 60_000, due)).toBe('いま、次の回のAIが作業しているころです');
     expect(untilNext(due + 61 * 60_000, due)).toBe('次の回は予定より遅れています');
     expect(untilNext(0, NaN)).toBe('');

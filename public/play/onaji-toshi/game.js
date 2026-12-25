@@ -210,8 +210,8 @@ function render() {
   $('btnCheck').classList.toggle('hi', all);
   let msg;
   if (g.lastRight >= 0 && all && !g.touched) msg = '4つのうち ' + g.lastRight + 'つ合っています（まちがい ' + g.wrong + '回）';
-  else if (g.selE >= 0) msg = (g.selE + 1) + '番は、だれの1年？';
-  else if (g.selP >= 0) msg = LETTERS[g.selP] + ' の人の出来事は、どれ？';
+  else if (g.selE >= 0) msg = (g.selE + 1) + '番はだれの1年？';
+  else if (g.selP >= 0) msg = LETTERS[g.selP] + ' の人の出来事はどれ？';
   else if (left === 4) msg = '出来事と人を、1つずつ組にします';
   else if (left > 0) msg = 'あと ' + left + 'つ';
   else msg = '決まりました。答え合わせへ';
@@ -298,7 +298,7 @@ function showResult(replay) {
   const p = g.puzzle;
   const mistakes = g.wrong;
   const daily = g.mode === 'daily';
-  const title = g.revealed ? '答えはこうでした' : mistakes === 0 ? '4人とも、ひと目で当たり' : '4人とも当たり';
+  const title = g.revealed ? '答えはこうでした' : mistakes === 0 ? '4人ともひと目で当たり' : '4人とも当たり';
   const sub = g.revealed ? '3回まちがえたので、答えを出しました（今日の分は済みです）' : 'まちがい ' + mistakes + '回';
   const items = p.entries
     .map((e) => ({ e, x: p.people[e.answer] }))

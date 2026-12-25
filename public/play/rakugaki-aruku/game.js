@@ -113,7 +113,7 @@ let editing = null; // 直しているときは、その子
 let past = [];
 const TIPS = {
   empty: 'まるをかいて、下に線を2本。それだけで歩けます。',
-  small: '小さすぎて、立てません。もう少し大きく。',
+  small: '小さすぎて立てません。もう少し大きく。',
   stiff: 'かたい体ができました。線をつけると、足になります。',
   full: '線は16本までです。',
 };
@@ -130,7 +130,7 @@ function paintPaper() {
   if (!strokes.length && !pen) {
     c.save();
     c.globalAlpha = 0.16;
-    const low = quest?.roof?.[0].y > -100; // 天井が低いステージの見本は、天井の下に
+    const low = quest?.roof?.[0].y > -100; // 天井が低いステージの見本は天井の下に
     for (const s of low ? [{ pts: ring(180, 210, 72, 17) }, { pts: [[132, 222], [122, 256]] }, { pts: [[228, 222], [238, 256]] }] : [{ pts: ring(180, 120, 66, 48) }, { pts: [[156, 160], [146, 256]] }, { pts: [[204, 160], [214, 256]] }]) {
       c.setLineDash([12, 12]);
       c.lineWidth = 7;
@@ -156,7 +156,7 @@ function paintPaper() {
   if (pen?.rubber) rubber(c, pen.pts[0]);
   const n = rig ? new Set(rig.hinges.map((h) => h[1])).size : 0;
   const ready = n > 0;
-  $('tip').textContent = !strokes.length ? TIPS.empty : !rig ? TIPS.small : !ready ? TIPS.stiff : strokes.length >= MAX_STROKES ? TIPS.full : `曲がる所が ${n}か所。黄色い点が、ひざやつけ根になります。`;
+  $('tip').textContent = !strokes.length ? TIPS.empty : !rig ? TIPS.small : !ready ? TIPS.stiff : strokes.length >= MAX_STROKES ? TIPS.full : `曲がる所が ${n}か所。黄色い点がひざやつけ根になります。`;
   $('toStage').setAttribute('aria-disabled', String(!ready));
   $('undo').setAttribute('aria-disabled', String(!past.length));
   $('flip').setAttribute('aria-disabled', String(!strokes.length || strokes.length >= MAX_STROKES));
@@ -195,7 +195,7 @@ function at(e) {
   return [v(((e.clientX - b.left) / b.width) * PAPER.w, PAPER.w), v(((e.clientY - b.top) / b.height) * PAPER.h, 262)];
 }
 const pens = toolRow($('pens'), (now) => {
-  $('tip').textContent = now.rubber ? 'こすった所が消えて、線はそこで切れます。' : now.w < 1 ? '細い線は、軽い。でも、力は弱い。' : now.w > 1 ? '太い線は、重くて、力が強い。' : 'ふつうの太さです。';
+  $('tip').textContent = now.rubber ? 'こすった所が消えて、線はそこで切れます。' : now.w < 1 ? '細い線は軽い。でも、力は弱い。' : now.w > 1 ? '太い線は重くて、力が強い。' : 'ふつうの太さです。';
 });
 function rubber(c, p) {
   c.beginPath();
@@ -335,7 +335,7 @@ let flagAt = 0;
 let lastStats = null;
 let race = null;
 let quest = null; // いどんでいるステージ
-let ends = []; // 前の回に、だめだった所
+let ends = []; // 前の回にだめだった所
 let blink = 0;
 let way = ''; // 集めた歩きかたを、1つだけ見ているとき
 const inBarn = (p) => save.pets.includes(p);
@@ -391,7 +391,7 @@ function idle() {
   $('big').textContent = '';
   $('small').textContent = '';
   if (quest) return questIdle(known);
-  $('shout').textContent = known ? `「${praise.name}」を、この道で ${known.n}回練習しました。` : praise === STEADY ? '10秒に5回、横からつつきます。いつ、どちらから来るかは、毎回ちがいます。' : sense === 'tilt' ? '体がかたむいたら、関節の曲げかたを変えられます。変えた関節は、黄色く光ります。' : sense ? '足が地面についたら、関節の曲げかたを変えられます。変えた関節は、黄色く光ります。' : praise.two ? '2つとも上手な子を、いちばんほめます。' : Object.keys(pet.learned).length ? 'この組み合わせは、初めてです。何をしたら、ほめますか？' : gift() ? '生まれたてです。親ゆずりの動きを知っています。' : 'まだ、立ちかたしか知りません。何をしたら、ほめますか？';
+  $('shout').textContent = known ? `「${praise.name}」をこの道で ${known.n}回練習しました。` : praise === STEADY ? '10秒に5回、横からつつきます。いつ、どちらから来るかは毎回ちがいます。' : sense === 'tilt' ? '体がかたむいたら、関節の曲げかたを変えられます。変えた関節は黄色く光ります。' : sense ? '足が地面についたら、関節の曲げかたを変えられます。変えた関節は黄色く光ります。' : praise.two ? '2つとも上手な子をいちばんほめます。' : Object.keys(pet.learned).length ? 'この組み合わせは初めてです。何をしたら、ほめますか？' : gift() ? '生まれたてです。親ゆずりの動きを知っています。' : 'まだ立ちかたしか知りません。何をしたら、ほめますか？';
   const chips = (list, now, kind) => `<div class="chips" role="group">${list.map((x) => `<button class="chip" data-${kind}="${x.id}" aria-pressed="${[now].flat().includes(x)}">${x.name}</button>`).join('')}</div>`;
   // ほかのほめかたや道で覚えた動きから、始めることもできる
   const others = Object.entries(pet.learned).filter(([key, v]) => key !== keyOf() && fits(key, v?.g, rig) && (!senseOf(key) || senseOf(key) === sense)).sort((p, q) => q[1].n - p[1].n).slice(0, 3);
@@ -503,8 +503,8 @@ function train(rounds = ROUNDS) {
         flagAt = forward() ? next.hero.m : 0;
       }
       $('small').textContent = `${base + next.round}回目の練習`;
-      if (next.round === 1 && sense) $('shout').textContent = `${sense === 'tilt' ? 'この子は、体のかたむきを感じます' : 'この子は、足のうらで感じます'}。黄色い所が、感じて曲げかたを変えた関節です。`;
-      else if (next.round === 1 && from && !base) $('shout').textContent = from === 'born' ? '親ゆずりの動きから、始めます。' : isWay(from) ? `${skill(from)}から、始めます。` : `${skill(from)}で覚えた動きから、始めます。`;
+      if (next.round === 1 && sense) $('shout').textContent = `${sense === 'tilt' ? 'この子は体のかたむきを感じます' : 'この子は足のうらで感じます'}。黄色い所が感じて曲げかたを変えた関節です。`;
+      else if (next.round === 1 && from && !base) $('shout').textContent = from === 'born' ? '親ゆずりの動きから始めます。' : isWay(from) ? `${skill(from)}から始めます。` : `${skill(from)}で覚えた動きから始めます。`;
       else if (next.round === 1 && !base) $('shout').textContent = 'どうすれば進むのか、まだ何も分かりません。';
       else $('shout').textContent = rec ? 'いままでで、いちばん！' : '';
       if (quest) {
@@ -562,15 +562,15 @@ function remark(r) {
     if (Math.min(p, q) >= 0.6) return '両方、できています。欲ばって、よかったようです。';
     return `「${(p < q ? a : b).short}」のほうは、これからです。`;
   }
-  if (praise.id === 'jump') return r.air < 0.4 ? 'とんだ、と言えばとんでいます。' : r.up < 0.6 ? 'とぶのは上手。着地は、これから。' : pick(['着地のことは、まだほめられていません。', 'とんでいるあいだ、本人もおどろいています。'], r.air);
-  if (praise.id === 'back') return -r.m < 1 ? 'うしろが、どっちか分かっていないようです。' : '前へ行くより、速いかもしれません。行き先は、見えていません。';
-  if (r.m < 0.6) return pick(['足をばたばたしたことは、おぼえました。', '今日は、ここまで。線をもう1本たすと、変わるかも。'], r.m);
-  if (r.up < 0.45) return '「立て」とは、だれも言っていません。頭を下にしたほうが速いと、自分で気づきました。';
+  if (praise.id === 'jump') return r.air < 0.4 ? 'とんだ、と言えばとんでいます。' : r.up < 0.6 ? 'とぶのは上手。着地はこれから。' : pick(['着地のことは、まだほめられていません。', 'とんでいるあいだ、本人もおどろいています。'], r.air);
+  if (praise.id === 'back') return -r.m < 1 ? 'うしろが、どっちか分かっていないようです。' : '前へ行くより速いかもしれません。行き先は見えていません。';
+  if (r.m < 0.6) return pick(['足をばたばたしたことは、おぼえました。', '今日はここまで。線をもう1本たすと、変わるかも。'], r.m);
+  if (r.up < 0.45) return '「立て」とはだれも言っていません。頭を下にしたほうが速いと、自分で気づきました。';
   if (r.up < 0.7) return pick(['歩くというより、ころがり方がうまくなりました。', '立っている時間より、たおれている時間のほうが速い子です。'], r.m);
   if (r.air > 0.9) return '歩くより、とんだほうが早いと気づきました。';
-  return pick(['ちゃんと歩いています。だれにも教わっていません。', 'どこへ行くのかは、本人も知りません。', 'この歩きかたは、世界でこの子だけです。'], r.m);
+  return pick(['ちゃんと歩いています。だれにも教わっていません。', 'どこへ行くのかは本人も知りません。', 'この歩きかたは、世界でこの子だけです。'], r.m);
 }
-const STUCK = 'この子は、もう伸びきったようです。絵を直すか、まっさらからやり直すと、変わるかもしれません。';
+const STUCK = 'この子はもう伸びきったようです。絵を直すか、まっさらからやり直すと、変わるかもしれません。';
 function finish() {
   mode = 'done';
   begin = '';
@@ -624,8 +624,8 @@ function openPoke() {
   for (let i = 0; i < 50; i++) actors[0].sim.step(); // 歩きだしたところから。立ちあがる途中でつつくと、練習とちがいすぎる
   $('where').textContent = pet.name || 'らくがき';
   $('big').textContent = '0回';
-  $('small').textContent = 'つついても、立っていた';
-  $('shout').textContent = praise.shoves ? `練習では、20回つついて、${known.r.kept}回 立っていました。本番は、だんだん強くなります。` : '横から、つついてみてください。だんだん強くなります。';
+  $('small').textContent = 'つついても立っていた';
+  $('shout').textContent = praise.shoves ? `練習では、20回つついて${known.r.kept}回 立っていました。本番はだんだん強くなります。` : '横からつついてみてください。だんだん強くなります。';
   $('panel').innerHTML = '<div class="row two"><button class="btn main big" id="fromL">左から つつく</button><button class="btn main big" id="fromR">右から つつく</button></div>';
   $('fromL').onclick = () => jab(1);
   $('fromR').onclick = () => jab(-1);
@@ -668,13 +668,13 @@ function pokeEnd() {
   tone(180, 0, 0.25, 'sine', 0.16);
   if (count > 4) cheer();
   const trained = praise.shoves;
-  $('small').textContent = 'つついても、立っていた';
-  $('shout').textContent = alone ? '自分で、ころびました。立っていることを、まだほめられていません。' : `${count + 1}回めで、ころびました。${past && count > past ? `いままでは、${past}回でした。` : past > count ? `いちばん続いたのは、${past}回です。` : trained ? '' : 'つつかれる練習は、まだしていません。'}`;
+  $('small').textContent = 'つついても立っていた';
+  $('shout').textContent = alone ? '自分でころびました。立っていることをまだほめられていません。' : `${count + 1}回めで、ころびました。${past && count > past ? `いままでは${past}回でした。` : past > count ? `いちばん続いたのは${past}回です。` : trained ? '' : 'つつかれる練習はまだしていません。'}`;
   // つついていた指が、同じ所に出たボタンを押してしまわないように、少し待ってから出す
   $('panel').innerHTML = '';
   setTimeout(() => mode === 'poked' && pokeMenu(trained), 900);
   if (alone) return;
-  const did = count ? `${count}回つついても、立っていました` : '1回つついたら、ころびました';
+  const did = count ? `${count}回つついても立っていました` : '1回つついたら、ころびました';
   const n = learned().n;
   send(`「${pet.name || 'らくがき'}」は、${did}\n（練習 ${n}回）`, () => photo(did, `練習 ${n}回・${course.name}`));
 }
@@ -698,7 +698,7 @@ function pokeMenu(trained) {
 $('view').addEventListener('pointerdown', (e) => {
   if (mode === 'poke') jab(e.clientX - $('view').getBoundingClientRect().left < heroAt ? 1 : -1);
 });
-let heroAt = 0; // その子が、画面のどこに立っているか
+let heroAt = 0; // その子が画面のどこに立っているか
 /** つつくのは、かいたときのえんぴつ。 */
 function pencil(c, sim, { dir, at }) {
   const t = (sim.frame - at) / 26;
@@ -765,7 +765,7 @@ function questIdle(known) {
   $('shout').textContent = `${quest.task}。`;
   const others = save.pets.slice().reverse();
   $('panel').innerHTML = `<ul class="goals">${conditions(quest).map((t, i) => `<li class="${got[i] ? 'on' : ''}">${STAR}${t}</li>`).join('')}</ul>
-    <div class="pick" role="group" aria-label="いどむ子"><button class="pet new" id="newPet"><b>この道のために、かく</b></button>${others.map((p) => petCard(p, p === pet)).join('')}</div>
+    <div class="pick" role="group" aria-label="いどむ子"><button class="pet new" id="newPet"><b>この道のためにかく</b></button>${others.map((p) => petCard(p, p === pet)).join('')}</div>
     ${known?.r?.state === 'clear' ? '<button class="btn" id="watch">クリアしたところを見る</button>' : ''}
     ${known ? moreButtons() : '<button class="btn main big" id="train">30回、練習する</button>'}`;
   paintCards($('panel'));
@@ -805,7 +805,7 @@ function questDone() {
   if ($('list')) $('list').onclick = () => show('stages');
   if ($('go')) $('go').onclick = () => (next ? openQuest(next, inBarn(pet) ? pet : null) : show('stages'));
   const line = won ? `「${quest.name}」を ${r.time.toFixed(1)}秒でクリア` : `「${quest.name}」の ${Math.round(r.near * 100)}%まで`;
-  send(`${pet.name || 'らくがき'}が、${line}\n（線 ${lines}本・練習 ${n}回）`, () => photo(line, `線 ${lines}本・練習 ${n}回`));
+  send(`${pet.name || 'らくがき'}が${line}\n（線 ${lines}本・練習 ${n}回）`, () => photo(line, `線 ${lines}本・練習 ${n}回`));
 }
 $('goStages').onclick = () => show('stages');
 
@@ -894,7 +894,7 @@ function lineup(able) {
   $('small').textContent = '10秒で、いちばん遠くへ行った子の勝ち';
   $('shout').textContent = '';
   if (!race.runner) {
-    $('panel').innerHTML = '<p id="noRunner"><b>走る子が、まだいません。まず1ぴき、かいてください。</b></p><button class="btn main big" id="first">かく</button>';
+    $('panel').innerHTML = '<p id="noRunner"><b>走る子がまだいません。まず1ぴき、かいてください。</b></p><button class="btn main big" id="first">かく</button>';
     $('first').onclick = () => openPaper();
     return;
   }
@@ -970,13 +970,13 @@ function thumb(canvas, list) {
 }
 const paintCards = (box) => box.querySelectorAll('.pet[data-id]').forEach((b) => thumb(b.querySelector('canvas'), save.pets.find((p) => p.id === Number(b.dataset.id)).strokes));
 function paintBarn() {
-  $('shelf').innerHTML = `<h2>あなたのらくがき${save.pets.length ? `（${save.pets.length}ひき）` : ''}</h2>${save.pets.length ? save.pets.slice().reverse().map((p) => petCard(p)).join('') : '<p>まだ、だれもいません。かいて練習した子が、ここに来ます。</p>'}
+  $('shelf').innerHTML = `<h2>あなたのらくがき${save.pets.length ? `（${save.pets.length}ひき）` : ''}</h2>${save.pets.length ? save.pets.slice().reverse().map((p) => petCard(p)).join('') : '<p>まだ、だれもいません。かいて練習した子がここに来ます。</p>'}
     <h2>先輩たち（かけっこの相手）</h2>${RESIDENTS.map((r) => `<button class="pet" data-old="${r.id}"><canvas></canvas><b>${r.name}</b></button>`).join('')}`;
   paintCards($('shelf'));
   $('shelf').querySelectorAll('[data-old]').forEach((b) => {
     const r = RESIDENTS.find((x) => x.id === b.dataset.old);
     thumb(b.querySelector('canvas'), r.strokes);
-    b.onclick = () => dialog(r.name, [r.say], [['この絵を借りて、かきたす', () => {
+    b.onclick = () => dialog(r.name, [r.say], [['この絵を借りてかきたす', () => {
       openPaper();
       change(r.strokes.map((s) => ({ c: s.c, w: s.w, pts: s.pts.map((p) => p.slice()) })));
     }]]);
@@ -1064,7 +1064,7 @@ $('hatch').onclick = () => {
   const born = (list) => {
     if (mode !== 'egg') return;
     if (!list.length) {
-      $('shout').textContent = 'この2ひきからは、生まれませんでした。';
+      $('shout').textContent = 'この2ひきからは生まれませんでした。';
       $('panel').innerHTML = '<button class="btn main big" id="other2">ほかの親をえらぶ</button>';
       $('other2').onclick = () => show('nest');
       return;
@@ -1196,7 +1196,7 @@ function hunt() {
       if (first) tone(523 * 1.0595 ** (got() * 2 - 2), 0, 0.16);
     }
     if (tried >= TRIES || (aim && n.id === aim)) return waysRest(true);
-    $('waysSay').textContent = aim ? `「${wayName(aim)}」をねらって、${tried}回ためしました。` : `${tried}回ためして、ちがう動きの子を、${got()}ひき見つけました。`;
+    $('waysSay').textContent = aim ? `「${wayName(aim)}」をねらって、${tried}回ためしました。` : `${tried}回ためして、ちがう動きの子を${got()}ひき見つけました。`;
   });
   $('waysSay').textContent = 'でたらめに動かして、ちがう動きの子を1ぴきずつ残します。';
   $('hunt').textContent = 'ここで止める';
@@ -1214,7 +1214,7 @@ function waysRest(ended = false) {
     if (!pet.full) $('waysName').textContent = `歩きかた集め・${pet.name}`;
   }
   layWays();
-  $('hunt').textContent = list.length ? `もう${TRIES}回、ためす` : 'もう一度、ためす';
+  $('hunt').textContent = list.length ? `もう${TRIES}回、ためす` : 'もう一度ためす';
   if (!list.length) return void ($('waysSay').textContent = 'まだ、1ぴきも進めません。足を1本たすと、変わるかもしれません。');
   const [far, v] = list.reduce((a, b) => (Math.abs(b[1].m) > Math.abs(a[1].m) ? b : a));
   const missed = aim && !pet.ways[aim] && close;
@@ -1296,7 +1296,7 @@ function closeDialog() {
   opener?.focus?.();
 }
 $('sheet').onclick = (e) => e.target === $('sheet') && closeDialog();
-$('goHelp').onclick = () => dialog('遊び方', ['まるなど、閉じた形は「かたい体」。線は「曲がる足」になります。', '太い線は重くて力が強く、細い線は軽くて力が弱い足になります。', '練習では、でたらめな動きを毎回18とおり試して、ほめられたものだけを残します。', 'あなたが決めるのは、何をほめるか。言っていないことは、覚えません。2つほめると、両方できる子が残ります。', '「足のうらで感じる」子は、足がついたことを感じて、関節の曲げかたを変えます。13の絵で試したら、石段で平均1割ほど遠くへ行きました。ほかの道や、もう練習した子にあとから足したときは、ほとんど変わりません。', '「つついても、ころばなかったら」は、つつかれる練習です。いつ、どちらから来るかは毎回ちがうので、うごきを丸ごと覚えても通じません。', '「かたむきを感じる」子は、体がかたむくと、関節の曲げかたを変えます。6つの絵で16とおり試すと、つつかれてこらえた回数は、つつく練習をした子が平均4.8回、かたむきも感じる子が5.0回。ほとんど変わりませんでした。つつく練習をしていない子は、1.8回です。', '道が変わると、練習もやり直し。前に覚えた動きから始めることもできます。どちらが早いかは、やってみないと分かりません。', '2ひきの子どもは、足といっしょに、親が覚えた動きをもらいます。先輩どうしの子83ぴきで測ると、練習なしで進む長さは、まん中の子で 2.2m（何も知らない子は 0.2m）。でも28ぴきに30回練習させたら、差はほとんどなくなりました。', '「歩きかたを集める」では、いちばん遠くへ行く子だけでなく、ちがう動きの子も1ぴきずつ残します。頭の高さと、地面をはなれる長さで、15に分けます。', 'ステージは、ゴールに着けばクリア。だめなときは、練習をふやすより、絵を変えるほうが早いこともあります。'], [['かく', () => openPaper()]]);
+$('goHelp').onclick = () => dialog('遊び方', ['まるなど、閉じた形は「かたい体」。線は「曲がる足」になります。', '太い線は重くて力が強く、細い線は軽くて力が弱い足になります。', '練習では、でたらめな動きを毎回18とおり試して、ほめられたものだけを残します。', 'あなたが決めるのは何をほめるか。言っていないことは、覚えません。2つほめると、両方できる子が残ります。', '「足のうらで感じる」子は足がついたことを感じて、関節の曲げかたを変えます。13の絵で試したら、石段で平均1割ほど遠くへ行きました。ほかの道や、もう練習した子にあとから足したときは、ほとんど変わりません。', '「つついても、ころばなかったら」は、つつかれる練習です。いつ、どちらから来るかは毎回ちがうので、うごきを丸ごと覚えても通じません。', '「かたむきを感じる」子は体がかたむくと、関節の曲げかたを変えます。6つの絵で16とおり試すと、つつかれてこらえた回数は、つつく練習をした子が平均4.8回、かたむきも感じる子が5.0回。ほとんど変わりませんでした。つつく練習をしていない子は、1.8回です。', '道が変わると、練習もやり直し。前に覚えた動きから始めることもできます。どちらが早いかは、やってみないと分かりません。', '2ひきの子どもは足といっしょに、親が覚えた動きをもらいます。先輩どうしの子83ぴきで測ると、練習なしで進む長さは、まん中の子で 2.2m（何も知らない子は 0.2m）。でも28ぴきに30回練習させたら、差はほとんどなくなりました。', '「歩きかたを集める」では、いちばん遠くへ行く子だけでなく、ちがう動きの子も1ぴきずつ残します。頭の高さと、地面をはなれる長さで、15に分けます。', 'ステージはゴールに着けばクリア。だめなときは練習をふやすより、絵を変えるほうが早いこともあります。'], [['かく', () => openPaper()]]);
 
 /* ---- もどる・音・キー ---- */
 document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => show(b.dataset.go)));

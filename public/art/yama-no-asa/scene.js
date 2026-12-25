@@ -15,7 +15,7 @@ vec2 depthTo(vec3 p, vec3 d) {
   for (int i = 0; i < 5; i++) { float h = length(p + d * (float(i) + 0.5) * s) - RE; if (h < -200.0) return vec2(1e9); sum += exp(-h / vec2(8000.0, 1200.0)) * s; }
   return sum;
 }
-const vec3 OZONE = vec3(1.3e-6, 3.76e-6, 0.17e-6); // 上のほうの空気が、黄と緑を少し食べる。夕方の空が青いわけ
+const vec3 OZONE = vec3(1.3e-6, 3.76e-6, 0.17e-6); // 上のほうの空気が黄と緑を少し食べる。夕方の空が青いわけ
 vec3 dimmed(vec2 d) { return exp(-((AIR + OZONE) * d.x + DUST * 1.1 * d.y)); }
 /** 太陽の光が、その高さまで来たときの色。 */
 vec3 sunAt(float h) { vec2 d = depthTo(vec3(0.0, RE + h, 0.0), uLight); return SUN * dimmed(d); }
@@ -99,7 +99,7 @@ vec3 hill(vec2 p) {
   float a = hash3(vec3(i, 1.7)), b = hash3(vec3(i + vec2(1, 0), 1.7)), c = hash3(vec3(i + vec2(0, 1), 1.7)), d = hash3(vec3(i + vec2(1, 1), 1.7));
   return vec3(a + (b - a) * u.x + (c - a) * u.y + (a - b - c + d) * u.x * u.y, du * (vec2(b - a, c - a) + (a - b - c + d) * u.yx));
 }
-const vec3 SKY = vec3(2.0, 2.4, 2.95); // 空の光は、何度もちらばってから届く。1回ぶんの計算に、その分を足す。何度もちらばるのは、おもに青い光
+const vec3 SKY = vec3(2.0, 2.4, 2.95); // 空の光は何度もちらばってから届く。1回ぶんの計算にその分を足す。何度もちらばるのは、おもに青い光
 const mat2 TURN = mat2(0.8, -0.6, 0.6, 0.8);
 /** けずられた山: かたむいた所ほど、細かい起伏がつかない。だから尾根はするどく、谷はなめらかになる。 */
 float rough(vec2 p, int many) {

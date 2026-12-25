@@ -39,9 +39,9 @@ function jourenUI(o) {
       if (r.from !== 1) queue.push({ who: head, food: o.icon(k), html: p(half), go: 'それで？' });
       queue.push({ who: head, food: o.icon(k), html: (r.from === 1 ? '<p class="tip">この前の、続き。</p>' : '') + p(rest), go: 'つづける' });
     } else {
-      queue.push({ who: head, food: o.icon(k), html: p(half) + `<p class="tip">ここで、つゆをひと口。続きは、${o.name(k)}を<mark>いちばん</mark>のときに出すと聞けます。</p>`, go: 'つづける' });
+      queue.push({ who: head, food: o.icon(k), html: p(half) + `<p class="tip">ここで、つゆをひと口。続きは${o.name(k)}を<mark>いちばん</mark>のときに出すと聞けます。</p>`, go: 'つづける' });
     }
-    if (r.row) queue.push({ food: o.icon(k), html: p(`${J.FOODS[k].night}。${J.PEOPLE.length}人の話が、そろった。`) + paper(k), go: 'つづける' });
+    if (r.row) queue.push({ food: o.icon(k), html: p(`${J.FOODS[k].night}。${J.PEOPLE.length}人の話がそろった。`) + paper(k), go: 'つづける' });
     talk.hidden = false;
     step();
   }
@@ -51,22 +51,22 @@ function jourenUI(o) {
     if (!pick) {
       const n = J.total(b);
       return n === J.ALL
-        ? p(`${J.ALL}の話を、ぜんぶ聞いた。`) + `<p class="tip">${J.PEOPLE.length}人は、あしたの晩も同じ話をする気でいます。具の絵を押すと、町の記録が読めます。</p>`
-        : p('横は人、たては具。') + `<p class="tip">常連は「おまかせ」で頼みます。出した具で、思い出す話が変わります。同じ具の話は、${J.PEOPLE.length}人とも同じ日のこと。${J.PEOPLE.length}人ぶんそろうと、町の記録が1枚出てきます。</p>`;
+        ? p(`${J.ALL}の話をぜんぶ聞いた。`) + `<p class="tip">${J.PEOPLE.length}人は、あしたの晩も同じ話をする気でいます。具の絵を押すと、町の記録が読めます。</p>`
+        : p('横は人、たては具。') + `<p class="tip">常連は「おまかせ」で頼みます。出した具で思い出す話が変わります。同じ具の話は${J.PEOPLE.length}人とも同じ日のこと。${J.PEOPLE.length}人ぶんそろうと、町の記録が1枚出てきます。</p>`;
     }
     const { id, k } = pick;
     if (!id) {
       const n = J.PEOPLE.filter((x) => b[x.id][k] === 2).length;
       const rest = J.PEOPLE.length - n;
-      if (J.paperOut(b, k)) return paper(k) + (rest ? `<p class="tip more">この日の話は、あと${rest}人から聞けます。</p>` : '');
+      if (J.paperOut(b, k)) return paper(k) + (rest ? `<p class="tip more">この日の話はあと${rest}人から聞けます。</p>` : '');
       return `<h3>${o.name(k)}${n > 1 ? '　' + J.FOODS[k].night : ''}</h3>` + p(`${J.PEOPLE.length}人のうち、${n}人から聞いた。`);
     }
     const who = J.person(b, id);
     if (!k) return `<h3>${who.name}</h3>` + p(who.job) + `<p class="tip">${J.KINDS.length}つのうち、${J.full(b, id)}つ聞いた。</p>`;
     const lv = b[id][k] || 0;
     const t = J.FOODS[k].talks[id];
-    const h = `<h3>${who.name}に、${o.name(k)}</h3>`;
-    if (!lv) return h + '<p class="tip">まだ、出したことがない。</p>';
+    const h = `<h3>${who.name}に${o.name(k)}</h3>`;
+    if (!lv) return h + '<p class="tip">まだ出したことがない。</p>';
     return h + p(t[0]) + (lv === 2 ? p(t[1]) : '<p class="tip">続きは「いちばん」で。</p>');
   }
   function drawBook() {

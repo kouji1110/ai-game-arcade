@@ -29,7 +29,7 @@ const first = secrets[0]!;
 
 <BaseLayout
   title="あなただけが知っていること（いくつもの一生）"
-  description="毛糸の帽子、絵はがき、短い鉛筆。別々に生きている2人のあいだを、物が行き来しています。気づいているのは、両方の年を読んだ人だけです。"
+  description="毛糸の帽子、絵はがき、短い鉛筆。別々に生きている2人のあいだを物が行き来しています。気づいているのは、両方の年を読んだ人だけです。"
 >
   <section class="kn" data-kn data-secrets={JSON.stringify(secrets)}>
     <svg class="kn-defs" aria-hidden="true">
@@ -40,7 +40,7 @@ const first = secrets[0]!;
       <div class="kn-stage" data-kn-stage>
         <header>
           <h1>あなただけが<span>知っていること</span></h1>
-          <p class="kn-lead" data-kn-lead>2人は、おたがいを知りません。同じ物が、両方の一生に出てきます。</p>
+          <p class="kn-lead" data-kn-lead>2人はおたがいを知りません。同じ物が両方の一生に出てきます。</p>
         </header>
         <div class="kn-big">
           {first.halves.map((h, i) => (
@@ -128,10 +128,10 @@ const first = secrets[0]!;
       const left = shown.halves.find((h) => !read.has(h.id));
       stage.classList.toggle('is-known', known);
       at('lead').textContent = known
-        ? `${shown.thing}。両方の年を、読みました。`
+        ? `${shown.thing}。両方の年を読みました。`
         : here
-          ? `きょうの1つは、${shown.thing}。2人は、おたがいを知りません。左と右を押すと、それぞれの年が読めます。`
-          : `${shown.thing}。2人は、おたがいを知りません。それぞれの年を読むと、ここに出ます。`;
+          ? `きょうの1つは${shown.thing}。2人はおたがいを知りません。左と右を押すと、それぞれの年が読めます。`
+          : `${shown.thing}。2人はおたがいを知りません。それぞれの年を読むと、ここに出ます。`;
       shown.halves.forEach((h, i) => {
         const side = sides[i]!;
         const seen = read.has(h.id);
@@ -154,7 +154,7 @@ const first = secrets[0]!;
       at('know').hidden = !known;
       const next = at('next');
       next.hidden = !known && !left;
-      next.textContent = known ? (here ? 'あしたは、べつの1つが、ここで読めます。' : '') : '2つとも読むと、2人の知らないことが、ここに出ます。';
+      next.textContent = known ? (here ? 'あしたはべつの1つが、ここで読めます。' : '') : '2つとも読むと、2人の知らないことがここに出ます。';
       if (!next.textContent) next.hidden = true;
       wall();
     };

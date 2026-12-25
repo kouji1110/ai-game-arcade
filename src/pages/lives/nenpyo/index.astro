@@ -11,7 +11,7 @@ import { openingYear } from '../../../lib/lives-wall';
 const year = openingYear(castOf(await getCollection('people'), await getCollection('chapters')), jstDay(new Date()));
 ---
 
-<BaseLayout title="年表（いくつもの一生）" description="同じ年を、何人もの一生の目で読む年表。ある人が0歳の年に、別の人はまだ生まれていない。">
+<BaseLayout title="年表（いくつもの一生）" description="同じ年を何人もの一生の目で読む年表。ある人が0歳の年に、別の人はまだ生まれていない。">
   <h1 class="sr-only">いくつもの一生の年表</h1>
   <LifeYears decade={decadeOf(year)} year={year} />
 </BaseLayout>

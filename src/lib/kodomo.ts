@@ -15,7 +15,7 @@ export const KIDS_GUIDES: Readonly<Record<string, KidsGuide>> = {
   yomawari: { name: 'よまわり', howto: 'カチ！と たたくと、まどに あかりが ついて、だれかが でてくるよ。' },
   takoage: { name: 'たこあげ', howto: 'ゆびを うえと したに うごかすと、たこが そらに えを かくよ。' },
   'poi-ichimai': { name: 'きんぎょすくい', howto: 'きんぎょを おして、はなすと すくえるよ。かみに きんぎょの あとが つくよ。' },
-  'oyasumi-danchi': { name: 'おやすみだんち', howto: 'まどを トンと おすと、あくびが となりに うつって、ねむるよ。' },
+  'oyasumi-danchi': { name: 'おやすみだんち', howto: 'まどを トンと おすと、あくびが となりに うつってねむるよ。' },
   'engawa-ohajiki': { name: 'おはじき', howto: 'おはじきを うしろへ ひっぱって、はなすと とんでいくよ。' },
 };
 

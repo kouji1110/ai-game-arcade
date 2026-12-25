@@ -65,7 +65,7 @@ export function scriptOf(trips: readonly Trip[], extra: (stop: number) => string
     const on = trips.find((t) => t.rider.from === s);
     if (off) lines.push({ from: 0, text: off.rider.off });
     if (on) lines.push({ from: off ? STAND / 2 : 0, text: on.rider.on });
-    lines.push({ from: STAND, text: `次は、${STOPS[nextStop(s)].name}、${STOPS[nextStop(s)].name}です。`, driver: true });
+    lines.push({ from: STAND, text: `次は${STOPS[nextStop(s)].name}、${STOPS[nextStop(s)].name}です。`, driver: true });
 
     const riders = aboard(trips, s);
     const is = (id: string) => riders.some((t) => t.rider.id === id);

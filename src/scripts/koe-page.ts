@@ -185,7 +185,7 @@ export function startKoe(signal: AbortSignal): void {
     const goal = set.limit;
     const cut = goal > 0 ? cutIndex(line, goal) : undefined;
     const events = markPositions(line).map((m) => ({ index: snapIndex(src, m.index), label: formatDuration(m.seconds), cut: false }));
-    if (cut !== undefined) events.push({ index: cut, label: 'ここから先は、時間切れ', cut: true });
+    if (cut !== undefined) events.push({ index: cut, label: 'ここから先は時間切れ', cut: true });
     events.sort((a, b) => a.index - b.index || Number(a.cut) - Number(b.cut));
     const out: Node[] = [];
     let pos = 0;
@@ -299,7 +299,7 @@ export function startKoe(signal: AbortSignal): void {
         measuring = performance.now();
         measureBtn.textContent = '読み終わった';
         measureBtn.classList.add('is-on');
-        measured.textContent = '上の文を、いつもの声で読んでください。';
+        measured.textContent = '上の文をいつもの声で読んでください。';
         return;
       }
       const seconds = (performance.now() - measuring) / 1000;

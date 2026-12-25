@@ -56,8 +56,8 @@
     const cols = DAYS.map(([id, name]) => ({ id, name, list: stop.here(id) })), hours = [...new Set(cols.flatMap((d) => d.list.map((b) => Math.floor(b.t / 60))))].sort((a, b) => a - b);
     const legend = [];
     if (cols.some((d) => d.list.some((b) => b.mark === 'short'))) legend.push(`○印は ${stop.line.stops[stop.line.shortTurn]} 止まりです。`);
-    if (cols.some((d) => d.list.some((b) => b.mark === 'school'))) legend.push('※印は、学校がある日だけ走ります。');
-    if (stop.line.winterCut > 0 && stop.at >= stop.line.winterCut) legend.push('12月〜3月は、すべて運休します。');
+    if (cols.some((d) => d.list.some((b) => b.mark === 'school'))) legend.push('※印は学校がある日だけ走ります。');
+    if (stop.line.winterCut > 0 && stop.at >= stop.line.winterCut) legend.push('12月〜3月はすべて運休します。');
     legend.push('12月30日〜1月3日は、日曜・祝日と同じです。');
     const foot = 50 + legend.length * 38, most = cols.map((d) => Math.max(2.2, ...hours.map((h) => d.list.filter((b) => Math.floor(b.t / 60) === h).length))), sum = most.reduce((a, b) => a + b, 0);
     const width = W - X * 2 - HOUR, rowH = Math.min(92, (H - TOP - 56 - foot) / Math.max(1, hours.length)); let x = X + HOUR; const cells = [];

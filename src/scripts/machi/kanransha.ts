@@ -176,7 +176,7 @@ export function openWheel(signal: AbortSignal): void {
     for (const b of [turn, off, loud]) b.hidden = true;
     go.hidden = false;
     go.textContent = 'もう1周';
-    say.textContent = '着きました。足もとに、お気をつけください。';
+    say.textContent = '着きました。足もとにお気をつけください。';
     shown = '';
     more.hidden = true;
     noise.bell();
@@ -539,7 +539,7 @@ export function openWheel(signal: AbortSignal): void {
     if (open < 1) { g.globalAlpha = 1 - open; g.fillStyle = LIGHT[hour].sky[1]; g.fillRect(0, 0, wide, high); g.globalAlpha = 1; }
     root.dataset.ready = '';
   };
-  void tint().catch(() => { say.textContent = '町の絵が、とどきませんでした。もう一度、ひらいてみてください。'; });
+  void tint().catch(() => { say.textContent = '町の絵がとどきませんでした。もう一度ひらいてみてください。'; });
   const clock = setInterval(() => void tint().catch(() => undefined), 20_000);
   if (riding) board();
   frame = requestAnimationFrame(loop);

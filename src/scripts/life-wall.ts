@@ -77,7 +77,7 @@ export function lifeWall(signal: AbortSignal): void {
       find('[data-me-age]').textContent = year < born ? `${born}年生まれ` : `${year - born}歳`;
     }
     const all = find<HTMLAnchorElement>('[data-all-year]');
-    all.textContent = `${year}年を、全員ぶん読む`;
+    all.textContent = `${year}年を全員ぶん読む`;
     all.href = all.href.replace(/\/\d+\/#y\d+$/, `/${Math.floor(year / 10) * 10}/#y${year}`);
     say();
   };
@@ -123,12 +123,12 @@ export function lifeWall(signal: AbortSignal): void {
       link.href = `${root}${peer.id}/`;
       link.parentElement!.style.setProperty('--hue', String(peer.hue));
       link.querySelector('[data-peer-who]')!.textContent = `${peer.born}年生まれ・${peer.label}`;
-      link.querySelector('strong')!.textContent = `いちばん年が近いのは、${peer.short}`;
+      link.querySelector('strong')!.textContent = `いちばん年が近いのは${peer.short}`;
     }
     const { sameAge, bornYear, age } = alongside(list, born, thisYear);
     // Somebody who was that old in the year the visitor was born belongs here too.
     const rows = [...bornYear.filter((r) => r.age === age), ...sameAge];
-    out.querySelector('[data-same]')!.textContent = rows.length ? `いまのあなたと同じ、${age}歳のとき` : `${age}歳まで書かれた人は、まだいません。`;
+    out.querySelector('[data-same]')!.textContent = rows.length ? `いまのあなたと同じ、${age}歳のとき` : `${age}歳まで書かれた人はまだいません。`;
     const row = out.querySelector<HTMLTemplateElement>('template')!;
     out.querySelector('[data-same-list]')!.replaceChildren(...rows.map((r) => {
       const li = row.content.firstElementChild!.cloneNode(true) as HTMLElement;

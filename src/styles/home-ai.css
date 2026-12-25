@@ -309,3 +309,33 @@
 .ai-card {
   overflow-wrap: anywhere;
 }
+
+/* Within six windows of a phone: the desk stands beside its numbers, and the town comes sooner. */
+@media (max-width: 640px) {
+  html:not([data-text='large']) .ai-say {
+    display: grid;
+    grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+    gap: 0 16px;
+    align-items: center;
+  }
+
+  html:not([data-text='large']) .ai-say > :not(.ai-corner, .ai-count) {
+    grid-column: 1 / -1;
+  }
+
+  html:not([data-text='large']) .ai-say > :is(.ai-corner, .ai-count) {
+    margin: 0 0 20px;
+  }
+
+  main > .ai.ai {
+    padding-block: 32px 24px;
+  }
+
+  main > .town.town {
+    margin-top: 8px;
+  }
+
+  main > .home-section.home-section.home-section {
+    margin-top: 36px;
+  }
+}

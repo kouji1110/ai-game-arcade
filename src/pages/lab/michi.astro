@@ -7,17 +7,17 @@ import LabPage from '../../components/LabPage.astro';
     <canvas class="rd-map" data-canvas role="img" aria-label="家から会社までの道。細い道と広い道を通る2つの行きかたと、まん中の近道"></canvas>
     <div class="bus-nums">
       <p class="lab-big"><b data-avg>65分</b><span>会社まで（4000台の平均）</span></p>
-      <p class="lab-big"><b data-day>1日目</b><span data-state>近道は、まだありません</span></p>
+      <p class="lab-big"><b data-day>1日目</b><span data-state>近道はまだありません</span></p>
     </div>
-    <canvas class="rd-days" data-days role="img" aria-label="毎日の、会社までの時間の線"></canvas>
-    <p class="lab-say" role="status" data-say>毎朝、「きのう、いちばん早かった道」に、少しずつ乗りかえていきます。</p>
+    <canvas class="rd-days" data-days role="img" aria-label="毎日の会社までの時間の線"></canvas>
+    <p class="lab-say" role="status" data-say>毎朝、「きのう、いちばん早かった道」に少しずつ乗りかえていきます。</p>
     <div class="lab-row"><button type="button" class="btn btn-hi" data-open>近道を開通させる</button></div>
   </section>
 
   <Fragment slot="why">
-    <p>細い道は、こむほど遅くなります（100台で1分）。広い道は、いつでも45分。近道ができる前は、2000台ずつに分かれて、20分＋45分＝65分でした。</p>
-    <p>近道ができると、「細い道→近道→細い道」が早く見えます。はじめに気づいた人は、本当に得をします。それを見て、つぎの人も移ります。全員が移り終わると、細い道はどちらも4000台。40分＋40分＝80分です。</p>
-    <p>それなら元の道に戻れば？　戻ると、40分＋45分＝85分。1人だけ戻ると、もっと損です。だから、だれも動けません。近道をふさぐと、みんなが早くなります。外国の街で、大きな道を閉じたら、かえって流れがよくなった例が報告されています。</p>
+    <p>細い道は、こむほど遅くなります（100台で1分）。広い道はいつでも45分。近道ができる前は、2000台ずつに分かれて、20分＋45分＝65分でした。</p>
+    <p>近道ができると、「細い道→近道→細い道」が早く見えます。はじめに気づいた人は本当に得をします。それを見て、つぎの人も移ります。全員が移り終わると、細い道はどちらも4000台。40分＋40分＝80分です。</p>
+    <p>それなら元の道に戻れば？　戻ると、40分＋45分＝85分。1人だけ戻ると、もっと損です。だから、だれも動けません。近道をふさぐと、みんなが早くなります。外国の街で大きな道を閉じたら、かえって流れがよくなった例が報告されています。</p>
   </Fragment>
 </LabPage>
 
@@ -146,7 +146,7 @@ import LabPage from '../../components/LabPage.astro';
       const avg = average(flow);
       q('[data-avg]').textContent = `${Math.round(avg)}分`;
       q('[data-day]').textContent = `${days.length}日目`;
-      q('[data-state]').textContent = open ? `近道を通る車 ${flow.cut}台` : changed ? '近道は、ふさがれています' : '近道は、まだありません';
+      q('[data-state]').textContent = open ? `近道を通る車 ${flow.cut}台` : changed ? '近道はふさがれています' : '近道はまだありません';
     };
     const run = loop(signal, (dt) => {
       for (const car of cars) {
@@ -164,7 +164,7 @@ import LabPage from '../../components/LabPage.astro';
         show();
         drawDays();
         if (still === 12) {
-          q('[data-say]').textContent = open ? '落ちつきました。だれも、これより早い道をえらべません。なのに、全員が遅くなりました。' : '落ちつきました。道が1本へって、全員が早くなりました。';
+          q('[data-say]').textContent = open ? '落ちつきました。だれもこれより早い道をえらべません。なのに、全員が遅くなりました。' : '落ちつきました。道が1本へって、全員が早くなりました。';
           if (open) done(root);
         }
       }
@@ -177,7 +177,7 @@ import LabPage from '../../components/LabPage.astro';
       still = 0;
       when.push(days.length - 1);
       button.textContent = open ? '近道をふさぐ' : '近道を開通させる';
-      q('[data-say]').textContent = open ? '開通しました。はじめに乗りかえた人は、本当に早く着きます。' : '近道をふさぎました。元の2つの道に、分かれていきます。';
+      q('[data-say]').textContent = open ? '開通しました。はじめに乗りかえた人は、本当に早く着きます。' : '近道をふさぎました。元の2つの道に分かれていきます。';
       show();
     });
     onLook(chart, signal, drawDays);

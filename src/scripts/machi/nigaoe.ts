@@ -194,7 +194,7 @@ export function openSheet(signal: AbortSignal): void {
     const by = parts[1]!.by;
     face.innerHTML = `<svg viewBox="-42 -88 84 90">${drawnOf(by.id)}</svg>`;
     who.textContent = by.name;
-    say.textContent = 'よかった。じつは、だれも顔を見ていないんです。';
+    say.textContent = 'よかった。じつはだれも顔を見ていないんです。';
   }, { signal });
 
   q('send').addEventListener('click', async () => {

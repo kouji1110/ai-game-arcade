@@ -164,7 +164,7 @@ const ideas = IDEAS.filter((i) => items.some((x) => x.ref === i.ref));
         <button type="button" class="btn" data-send>この予定を送る</button>
         <span data-sent role="status"></span>
       </p>
-      <p class="npn-note">時間はだいたいです。途中でやめても、長びいてもかまいません。始めた予定は、このタブをとじると消えます。</p>
+      <p class="npn-note">時間はだいたいです。途中でやめても長びいてもかまいません。始めた予定は、このタブをとじると消えます。</p>
     </div>
 
     <ul class="npn-pool" data-pool hidden>
@@ -186,7 +186,7 @@ const ideas = IDEAS.filter((i) => items.some((x) => x.ref === i.ref));
       }
     </ul>
     <script type="application/json" data-ideas set:html={JSON.stringify(ideas).replace(/</g, '\\u003c')} />
-    <script type="application/json" data-live set:html={JSON.stringify(`毎時${LIVE_AT}分から${LIVE_MIN}分だけ。動かないカメを、力いっぱい実況します。`)} />
+    <script type="application/json" data-live set:html={JSON.stringify(`毎時${LIVE_AT}分から${LIVE_MIN}分だけ。動かないカメを力いっぱい実況します。`)} />
   </section>
 </BaseLayout>
 

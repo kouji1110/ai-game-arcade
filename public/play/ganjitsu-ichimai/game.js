@@ -65,7 +65,7 @@ const beep = (hi) => tone(hi ? 1760 : 1175, 0, 0.07, 0.07);
 /* ---------- 10年 ---------- */
 let screen = 'title', seed = 1, i = 0, year = null, t = 0, calls = [], run = null, held = false, going = false, beeped = 0;
 let photos = [], past = {}, view = 9;
-let lesson = read(`${SLUG}:rules`) ? 0 : 1; // はじめての年だけ、手で教える
+let lesson = read(`${SLUG}:rules`) ? 0 : 1; // はじめての年だけ手で教える
 
 function show(name) {
   screen = name;
@@ -116,14 +116,14 @@ function paint() {
   const all = run ? TIMER : LIMIT;
   const left = Math.max(0, all - t);
   rays($(run ? 'hold' : 'shutter'), left / all);
-  const cold = run ? (going ? `あと${Math.ceil(left)}秒` : '今年は、タイマーで撮る') : left < 5 ? `寒い。あと${Math.ceil(left)}秒で、カメラがかってに撮る` : i < 2 && !lesson ? '太陽の光が全部消えるまでに、1枚だけ' : '';
+  const cold = run ? (going ? `あと${Math.ceil(left)}秒` : '今年はタイマーで撮る') : left < 5 ? `寒い。あと${Math.ceil(left)}秒で、カメラがかってに撮る` : i < 2 && !lesson ? '太陽の光が全部消えるまでに、1枚だけ' : '';
   if ($('cold').textContent !== cold) $('cold').textContent = cold;
   if (!run) {
     const n = VOICE - calls.length;
     $('voice').textContent = n ? `あと${n}回` : '声がかれた';
     $('call').disabled = !n;
   } else if (going) {
-    const [a, b] = run.phase === 'run' ? (ICE.some(([p, q]) => run.p > p - 0.07 && run.p < q) ? ['氷！ 指をはなして歩く', ''] : ['走る', '押しているあいだ']) : run.phase === 'slip' ? ['ころんだ！', ''] : run.phase === 'turn' ? ['ふり向く', ''] : [run.lid ? '目をあけている' : '押すと、目があく', '長くは、もたない'];
+    const [a, b] = run.phase === 'run' ? (ICE.some(([p, q]) => run.p > p - 0.07 && run.p < q) ? ['氷！ 指をはなして歩く', ''] : ['走る', '押しているあいだ']) : run.phase === 'slip' ? ['ころんだ！', ''] : run.phase === 'turn' ? ['ふり向く', ''] : [run.lid ? '目をあけている' : '押すと、目があく', '長くはもたない'];
     label(a, b);
   }
   if (run) $('track').lastElementChild.style.left = `calc(13px + ${run.p} * (100% - 26px))`;
@@ -264,7 +264,7 @@ function draw() {
   if (screen === 'shot') marks(p, px, (performance.now() - shotAt) / 1000);
 }
 function marks(p, px, s) {
-  const dpr = Math.max(px / $('frame').clientWidth, px / 390); // 大きな画面では、しるしも大きく
+  const dpr = Math.max(px / $('frame').clientWidth, px / 390); // 大きな画面ではしるしも大きく
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   p.result.forEach((r, k) => {

@@ -23,9 +23,9 @@ export const CATCH = 0.13;
  * two: ふたりで出す。sees: こちらの手を見てから決める。lose: 負けたほうが得。slow: 拍の長さが毎回ちがう。
  */
 export const PEOPLE = [
-  { id: 'yuu', name: 'いとこのユウ', prize: 'さいごのみかん', note: 'ユウは、早く出しすぎる', beat: 0.8, tell: 1.15, open: 0.16 },
-  { id: 'baa', name: 'ばあちゃん', prize: 'テレビのチャンネル', note: 'ばあちゃんのチョキは、昔のチョキ', beat: 0.82, tell: 0.78, open: 0.34 },
-  { id: 'mio', name: 'ミオ', prize: '窓ぎわの席', note: 'ミオ「同じ手は、続けて出さない」', beat: 0.66, tell: 0.4, open: 0.1, never: true },
+  { id: 'yuu', name: 'いとこのユウ', prize: 'さいごのみかん', note: 'ユウは早く出しすぎる', beat: 0.8, tell: 1.15, open: 0.16 },
+  { id: 'baa', name: 'ばあちゃん', prize: 'テレビのチャンネル', note: 'ばあちゃんのチョキは昔のチョキ', beat: 0.82, tell: 0.78, open: 0.34 },
+  { id: 'mio', name: 'ミオ', prize: '窓ぎわの席', note: 'ミオ「同じ手は続けて出さない」', beat: 0.66, tell: 0.4, open: 0.1, never: true },
   { id: 'jii', name: 'じいちゃん', prize: 'さいごのからあげ', note: '', beat: 0.7, tell: 0.1, open: 0.08, says: true },
   { id: 'kuro', name: '配達のクロダさん', prize: 'あたたかい缶コーヒー', note: '手ぶくろは、とらない主義', beat: 0.68, tell: 0.62, open: 0.14, mitten: true },
   { id: 'futa', name: 'ふたごのアオとソラ', prize: 'ブランコ', note: 'ふたりで来た。勝つほうの手になる', beat: 0.76, tell: 0.9, open: 0.14, two: true },
@@ -39,9 +39,9 @@ export const PEOPLE = [
  * mirror: こちらが前に出した手（前の相手に出した手でも）を、そのまま出す。liar: 言った手だけは、出さない。only: いつもこの手。
  */
 export const GUESTS = [
-  { id: 'kagami', name: 'かがみの人', note: 'かがみの人は、あなたの前の手を出す', beat: 0.86, tell: 0.03, open: 0.06, mirror: true },
+  { id: 'kagami', name: 'かがみの人', note: 'かがみの人はあなたの前の手を出す', beat: 0.86, tell: 0.03, open: 0.06, mirror: true },
   { id: 'chocho', name: 'となり町の町長', note: '', beat: 0.9, tell: 0.08, open: 0.08, liar: true },
-  { id: 'toko', name: '床屋のモリさん', note: '床屋のモリさんは、チョキしか出さない', beat: 0.62, tell: 0.02, open: 0.05, only: 1 },
+  { id: 'toko', name: '床屋のモリさん', note: '床屋のモリさんはチョキしか出さない', beat: 0.62, tell: 0.02, open: 0.05, only: 1 },
 ];
 const COMERS = [...PEOPLE, ...GUESTS];
 

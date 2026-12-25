@@ -382,12 +382,12 @@ export function flow(cracks, from) {
 export const STAGES = [
   { id: 'sakana', name: 'さかなの皿', who: 'ねこの飼い主', why: 'ねこは、さわっていないと言っています。', after: 'ねこが毎晩、この皿を見にきます。', plates: [{ art: 'sakana', hit: [0.16, -0.1], n: 4, seed: 21 }] },
   { id: 'shima', name: 'しまの皿', who: '床屋', why: 'かみなりに、びっくりして。', after: 'しまがずれていないか、何度も見てしまいました。', plates: [{ art: 'shima', hit: [-0.2, 0.15], n: 6, seed: 5 }] },
-  { id: 'tsubaki', name: 'つばきの皿', who: '結婚した2人', why: 'はじめて2人で買った皿です。', after: '割れてからのほうが、好きな皿になりました。', plates: [{ art: 'tsubaki', hit: [0.3, 0.2], n: 8, seed: 12, shape: 'kiku' }] },
-  { id: 'nimai', name: '2枚いっぺん', who: 'あの2人', why: 'けんかです。どちらが先かは、聞かないで。', after: '次のけんかは、この皿を見て、とちゅうで終わりました。', plates: [{ art: 'nami', hit: [0.1, 0.25], n: 6, seed: 33 }, { art: 'karakusa', hit: [-0.25, -0.1], n: 6, seed: 44 }] },
+  { id: 'tsubaki', name: 'つばきの皿', who: '結婚した2人', why: 'はじめて2人で買った皿です。', after: '割れてからのほうが好きな皿になりました。', plates: [{ art: 'tsubaki', hit: [0.3, 0.2], n: 8, seed: 12, shape: 'kiku' }] },
+  { id: 'nimai', name: '2枚いっぺん', who: 'あの2人', why: 'けんかです。どちらが先かは聞かないで。', after: '次のけんかはこの皿を見て、とちゅうで終わりました。', plates: [{ art: 'nami', hit: [0.1, 0.25], n: 6, seed: 33 }, { art: 'karakusa', hit: [-0.25, -0.1], n: 6, seed: 44 }] },
   { id: 'shiro', name: '白い皿', who: '食堂', why: 'もようがないので、見分けがつきません。', after: 'いまは、どれがうちの皿か、すぐ分かります。', plates: [{ art: 'shiro', hit: [-0.15, 0.28], n: 8, seed: 52, shape: 'daen' }] },
-  { id: 'tsuki', name: '月の皿', who: '保育園', why: '1つだけ、どこにもないんです。', after: '子どもたちは、借りた所を「まど」とよんでいます。', plates: [{ art: 'tsuki', hit: [0.25, -0.2], n: 9, seed: 61, lost: true }] },
-  { id: 'yama', name: '山の大皿', who: '旅館', why: '宴会の、いちばんいい所で。', after: 'お客さんが、料理より先に皿を見ます。', plates: [{ art: 'yama', hit: [0.05, 0.12], n: 13, seed: 77, shape: 'kaku' }] },
-  { id: 'mae', name: '前にも割れた皿', who: '古い家の人', why: '50年前にも、一度直した皿です。', after: 'では、また50年後に。', plates: [{ art: 'mae', hit: [-0.3, -0.12], n: 12, seed: 88, lost: true }] },
+  { id: 'tsuki', name: '月の皿', who: '保育園', why: '1つだけどこにもないんです。', after: '子どもたちは、借りた所を「まど」とよんでいます。', plates: [{ art: 'tsuki', hit: [0.25, -0.2], n: 9, seed: 61, lost: true }] },
+  { id: 'yama', name: '山の大皿', who: '旅館', why: '宴会の、いちばんいい所で。', after: 'お客さんが料理より先に皿を見ます。', plates: [{ art: 'yama', hit: [0.05, 0.12], n: 13, seed: 77, shape: 'kaku' }] },
+  { id: 'mae', name: '前にも割れた皿', who: '古い家の人', why: '50年前にも一度直した皿です。', after: 'では、また50年後に。', plates: [{ art: 'mae', hit: [-0.3, -0.12], n: 12, seed: 88, lost: true }] },
 ];
 export const DAILY_ARTS = ['sakana', 'shima', 'tsubaki', 'nami', 'karakusa', 'tsuki', 'yama', 'mizutama', 'ichimatsu', 'shiro'];
 const FORMS = ['maru', 'kiku', 'maru', 'daen', 'kaku'];

@@ -62,7 +62,7 @@ const big = size && Math.max(size.own, size.ref);
           ) : (
             <>
               <p class="zk-num num">{byTrain(item.km)}</p>
-              <p>新幹線（時速320km）で、休まず走った場合。光なら {byLight(item.km)}。いま見えているのは、{byLight(item.km)}前の姿です。</p>
+              <p>新幹線（時速320km）で休まず走った場合。光なら {byLight(item.km)}。いま見えているのは、{byLight(item.km)}前の姿です。</p>
             </>
           )
         }
@@ -84,7 +84,7 @@ const big = size && Math.max(size.own, size.ref);
             <h2 id="zk-fall">とびおりてみる</h2>
             <div class="zk-cliff" aria-hidden="true"><i data-man></i></div>
             <p class="zk-num num" data-left>20,000m</p>
-            <p role="status" data-fall-say>本当の時間で落ちます。着くまで、およそ12分かかります。</p>
+            <p role="status" data-fall-say>本当の時間で落ちます。着くまでおよそ12分かかります。</p>
             <button type="button" class="btn btn-hi" data-jump>とびおりる</button>
           </section>
         )
@@ -151,7 +151,7 @@ const big = size && Math.max(size.own, size.ref);
       real.setAttribute('aria-pressed', String(on));
       const wait = hours < 48 ? `${hours.toFixed(hours < 10 ? 1 : 0)}時間` : `${(hours / 24).toFixed(hours < 240 ? 1 : 0)}日`;
       void view.change((now) => (now.speed = on ? (Math.PI * 2) / (hours * 3600) : calm));
-      view.tell(!on ? '早回しにもどしました。' : slug === 'pulsar' ? 'これが本当の速さです。1秒に716回。画面のほうが、追いつけません。' : `これが本当の速さです。1回まわるのに、${wait}。止まって見えますが、動いています。`);
+      view.tell(!on ? '早回しにもどしました。' : slug === 'pulsar' ? 'これが本当の速さです。1秒に716回。画面のほうが追いつけません。' : `これが本当の速さです。1回まわるのに、${wait}。止まって見えますが、動いています。`);
     });
 
     // オウムアムア: how far it has gone since the page was opened
@@ -167,7 +167,7 @@ const big = size && Math.max(size.own, size.ref);
     if (fall) {
       const [left, line, man, jump] = ['[data-left]', '[data-fall-say]', '[data-man]', '[data-jump]'].map((s) => fall.querySelector<HTMLElement>(s)!) as [HTMLElement, HTMLElement, HTMLElement, HTMLElement];
       const TOTAL = fallTime(CLIFF, G_MIRANDA);
-      const WORDS: [number, string][] = [[0, 'とびおりました。'], [5, 'やっと、1m。'], [14, '歩くくらいの速さになりました。'], [40, 'やっと60mほど。上のふちが、まだ近い。'], [90, 'お茶をいれて、もどってきても、まだ落ちています。'], [180, '3分。カップ麺ができました。'], [300, '5分。まだ、4分の1も落ちていません。'], [357, 'やっと、4分の1をすぎました。'], [420, '7分。だんだん速くなってきました。'], [540, '9分。がけが、流れて見えます。'], [660, '底が見えてきました。'], [700, 'まもなくです。']];
+      const WORDS: [number, string][] = [[0, 'とびおりました。'], [5, 'やっと、1m。'], [14, '歩くくらいの速さになりました。'], [40, 'やっと60mほど。上のふちがまだ近い。'], [90, 'お茶をいれて、もどってきても、まだ落ちています。'], [180, '3分。カップ麺ができました。'], [300, '5分。まだ、4分の1も落ちていません。'], [357, 'やっと、4分の1をすぎました。'], [420, '7分。だんだん速くなってきました。'], [540, '9分。がけが流れて見えます。'], [660, '底が見えてきました。'], [700, 'まもなくです。']];
       let id = 0;
       signal.addEventListener('abort', () => clearInterval(id));
       jump.addEventListener('click', () => {

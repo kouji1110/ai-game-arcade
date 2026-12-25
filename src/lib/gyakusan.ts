@@ -237,7 +237,7 @@ export function observation(list: readonly Actual[]): string {
   if (!counted.length) return '計った時間が短すぎて、くせはまだ分かりません';
   const top = counted.reduce((best, a) => (Math.abs(a.actual - a.planned) > Math.abs(best.actual - best.planned) ? a : best));
   const gap = top.actual - top.planned;
-  if (Math.abs(gap) <= 1) return '見積もりが、ほぼぴったりの人です';
+  if (Math.abs(gap) <= 1) return '見積もりがほぼぴったりの人です';
   const name = top.name.trim() || '名前のないこと';
   return `「${name}」は、思ったより${Math.abs(gap)}分${gap > 0 ? '長い' : '早い'}人です`;
 }

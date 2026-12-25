@@ -18,7 +18,7 @@ export function lids(root: HTMLElement, signal: AbortSignal): void {
   const show = () => {
     for (const lid of all) lid.hidden = !on && lid.dataset.lid !== 'shut';
     button.setAttribute('aria-pressed', String(on));
-    button.textContent = on ? 'ふたを、ぜんぶ取る' : '虫や菌に、ふたをする';
+    button.textContent = on ? 'ふたをぜんぶ取る' : '虫や菌にふたをする';
   };
   show();
   button.addEventListener('click', () => {

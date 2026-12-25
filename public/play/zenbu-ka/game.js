@@ -62,7 +62,7 @@ function unlock() {
 }
 
 // ---------- 読む ----------
-let run = 0; // 読みはじめるたびにふえる。古い読みの続きは、ここで止まる
+let run = 0; // 読みはじめるたびにふえる。古い読みの続きはここで止まる
 let clock = 0;
 const nowT = () => (performance.now() - clock) / 1000;
 /** 1首を読みはじめる。声が鳴りはじめたら（鳴らなければ、すぐ）時計を0にする。 */
@@ -206,7 +206,7 @@ function start(who) {
   $('lower').replaceChildren();
   phase = 'look';
   counts();
-  say(who === 'two' ? '左の人と右の人で、先に押したほうが取ります。' : save.told ? 'カードを押すと、その歌が出ます。' : '読まれた歌の絵を、先に押したほうが取ります。', [['読みはじめる', begin, true]]);
+  say(who === 'two' ? '左の人と右の人で先に押したほうが取ります。' : save.told ? 'カードを押すと、その歌が出ます。' : '読まれた歌の絵を先に押したほうが取ります。', [['読みはじめる', begin, true]]);
   deal();
   if (m.who !== 'two' && !save.told) FirstHand.show({ at: () => kard(m.board[1]), text: '押してみる', side: 'up' });
 }
@@ -228,7 +228,7 @@ async function readNext() {
   // 部長は、みんなが紙を見ているあいだに、もう別の所にいる
   $('board').querySelectorAll('.bucho').forEach((b) => b.remove());
   if (takeSeat(m)) kard(m.seat)?.insertAdjacentHTML('beforeend', `<span class="bucho">${BUCHO}</span>`);
-  say(m.at === 0 && m.who === 'bucho' ? '部長の下のカードは、絵が見えません。場にない歌も、4つまざっています。' : '');
+  say(m.at === 0 && m.who === 'bucho' ? '部長の下のカードは絵が見えません。場にない歌も、4つまざっています。' : '');
   const p = lesson ? null : plan(m);
   const mine = run + 1;
   if (!(await readOut(id)) || mine !== run) return;
@@ -295,7 +295,7 @@ function wrong(id, gave) {
   out = true;
   counts();
   back(gave);
-  say(m.who === 'two' ? 'お手つき。この歌は、おしまい。' : `お手つき。${gave ? `${nameOf()}に1枚わたして、` : ''}この歌は休み。`);
+  say(m.who === 'two' ? 'お手つき。この歌はおしまい。' : `お手つき。${gave ? `${nameOf()}に1枚わたして、` : ''}この歌は休み。`);
   later(nobody, Math.max(1.2, lengthOf(reading(m)) - nowT() + (m.who !== 'two' && m.left.includes(reading(m)) ? 3 : 0.6)));
 }
 /** ふたりで: 機械には、だれの手か分からない。聞く。 */
@@ -377,7 +377,7 @@ function finish() {
   const spare = (x) => x.t - heardAt(x.id, x.needs);
   const near = m.log.filter((x) => x.side === 'theirs' && x.needs > 1).sort((a, b) => spare(b) - spare(a))[0];
   if (!two && d < 0 && near) lines.push(`いちばん取れそうだったのは、「${letters(near.id).slice(0, near.needs).join('')}」まで聞けば決まる歌。`);
-  if (!two && saved && m.who !== 'mio') lines.push(`出た歌を覚えていれば早く取れる歌を、${saved}枚取りました。`);
+  if (!two && saved && m.who !== 'mio') lines.push(`出た歌を覚えていれば早く取れる歌を${saved}枚取りました。`);
   $('endLine').textContent = lines.join('\n');
   const show = (m.mine.length ? m.mine : m.theirs).slice(0, 20);
   const cols = Math.min(show.length, innerWidth > innerHeight ? 10 : show.length > 12 ? 5 : 4);
@@ -387,7 +387,7 @@ function finish() {
   $('fan').innerHTML = show.map((id) => cardSvg(id)).join('');
   const nx = ORDER[ORDER.indexOf(m.who) + 1];
   const go = !two && d > 0 && nx;
-  $('again').textContent = go ? `つぎは、${PEOPLE[nx].name}` : 'もう一度';
+  $('again').textContent = go ? `つぎは${PEOPLE[nx].name}` : 'もう一度';
   $('again').onclick = () => start(go ? nx : m.who);
   app.dataset.screen = 'end';
   if (!two) {
@@ -509,9 +509,9 @@ $('goWho').addEventListener('click', chooseWho);
 $('other').addEventListener('click', chooseWho);
 $('top').addEventListener('click', title);
 $('home').addEventListener('click', title);
-$('goHelp').addEventListener('click', () => sheet('遊び方', `<ul><li>読まれた歌の絵を、相手より先に押すと、そのカードがもらえます。</li><li>歌は、ぜんぶ「か」で始まります。どの字で1枚に決まるかは、歌ごとにちがいます。</li><li>もう読まれた歌は、二度と出ません。似た歌が先に出ていれば、早く決まります。</li><li>ちがうカードを押すと、お手つき。取ったカードを1枚わたして、その歌は休みです（まだ1枚もなければ、休みだけ）。</li><li>だれかが取ったあと、歌の出ている所を押すと、すぐつぎへ進みます。</li></ul><p>声 VOICEVOX:九州そら</p>`));
+$('goHelp').addEventListener('click', () => sheet('遊び方', `<ul><li>読まれた歌の絵を相手より先に押すと、そのカードがもらえます。</li><li>歌は、ぜんぶ「か」で始まります。どの字で1枚に決まるかは、歌ごとにちがいます。</li><li>もう読まれた歌は二度と出ません。似た歌が先に出ていれば、早く決まります。</li><li>ちがうカードを押すと、お手つき。取ったカードを1枚わたして、その歌は休みです（まだ1枚もなければ、休みだけ）。</li><li>だれかが取ったあと、歌の出ている所を押すと、すぐつぎへ進みます。</li></ul><p>声 VOICEVOX:九州そら</p>`));
 $('goPrint').addEventListener('click', () => {
-  sheet('印刷して遊ぶ', `<p>32枚の本物のかるたが、A4の紙4枚で作れます。絵のカードが2枚、読むカードが2枚。厚めの紙に、片面で。読む人がいないときは、このスマホが読みます。</p><a class="btn" href="karuta.pdf" target="_blank" rel="noopener">PDFをひらく</a><button class="btn" id="yomu">スマホに読んでもらう</button><p>声 VOICEVOX:九州そら</p>`);
+  sheet('印刷して遊ぶ', `<p>32枚の本物のかるたが、A4の紙4枚で作れます。絵のカードが2枚、読むカードが2枚。厚めの紙に片面で。読む人がいないときは、このスマホが読みます。</p><a class="btn" href="karuta.pdf" target="_blank" rel="noopener">PDFをひらく</a><button class="btn" id="yomu">スマホに読んでもらう</button><p>声 VOICEVOX:九州そら</p>`);
   $('yomu').addEventListener('click', reader);
 });
 $('shut').addEventListener('click', hideSheet);

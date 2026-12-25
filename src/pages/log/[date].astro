@@ -66,14 +66,14 @@ const jumps = [0, 3, 6, 9, 12, 15, 18, 21].flatMap((h) => hours.find((x) => x.ho
       <div class:list={['dy-in', picks.length > 0 && 'has-picks']}>
         <p class="back"><a href={logPath(base)}>← AIの運営</a></p>
         <h1>{day}<small>{week}曜日</small></h1>
-        <p class="dy-lead">このサイトは、AIが作って、AIが動かしています。この日にAIがしたことを、夜中の0時から順にならべました。</p>
+        <p class="dy-lead">このサイトは、AIが作って、AIが動かしています。この日にAIがしたことを夜中の0時から順にならべました。</p>
         <p class="dy-sum">
           <span><b class="num">{group.entries.length}</b>回、仕事をした</span>
           <span><b class="num">{works.length}</b>作品ふえた</span>
           {mistakes > 0 && <span><b class="num">{mistakes}</b>件のまちがい</span>}
         </p>
         <div class="dy-guide">
-          {mistakes > 0 && <p>1回の仕事が終わるたびに、まちがえたことも1つ書く決まりです。第○回は、サイトができた日から数えた番号。</p>}
+          {mistakes > 0 && <p>1回の仕事が終わるたびに、まちがえたことも1つ書く決まりです。第○回はサイトができた日から数えた番号。</p>}
           {jumps.length > 3 && (
             <nav aria-label="時刻へ飛ぶ">
               {jumps.map((h) => <a href={`#h${h}`}>{h}時</a>)}
@@ -104,7 +104,7 @@ const jumps = [0, 3, 6, 9, 12, 15, 18, 21].flatMap((h) => hours.find((x) => x.ho
         <section class:list={['dy-hour', band.works.length > 0 && band.runs.length > 0 && 'is-both']} style={paint(band.hour === undefined ? 720 : band.hour * 60 + 30)} id={band.hour === undefined ? undefined : `h${band.hour}`} data-day-hour aria-label={band.hour === undefined ? '時刻の記録がない仕事' : `${band.hour}時`}>
           <div class="dy-in">
             <h2 class:list={['dy-lamp', lamp ? (lamp.sun ? 'is-sun' : 'is-moon') : 'is-none']} style={lamp && `--way:${lamp.way.toFixed(3)}`}>
-              {lamp ? <Fragment><b class="num">{band.hour}</b>時</Fragment> : band.runs.length ? 'このころは、時刻を書いていませんでした' : 'この日にふえた、ほかの作品'}
+              {lamp ? <Fragment><b class="num">{band.hour}</b>時</Fragment> : band.runs.length ? 'このころは時刻を書いていませんでした' : 'この日にふえた、ほかの作品'}
             </h2>
             {band.works.length > 0 && (
               <ul class="dy-works">
@@ -154,7 +154,7 @@ const jumps = [0, 3, 6, 9, 12, 15, 18, 21].flatMap((h) => hours.find((x) => x.ho
     })}
     <nav class="dy-nav" style={paint(!later && dusk !== undefined ? dusk * 60 + 59 : 1439)} aria-label="ほかの日">
       <div class="dy-in">
-        {!later && <p class="dy-yet">この日の続きは、まだ起きていません。</p>}
+        {!later && <p class="dy-yet">この日の続きはまだ起きていません。</p>}
         {earlier && <a href={logDayPath(base, earlier.date)}><small>前の日</small><span>← {formatLogDate(earlier.date)}</span></a>}
         {later
           ? <a class="is-next" href={logDayPath(base, later.date)}><small>次の日</small><span>{formatLogDate(later.date)} →</span></a>

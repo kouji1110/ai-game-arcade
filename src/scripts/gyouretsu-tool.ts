@@ -122,7 +122,7 @@ export function initGyouretsu(signal: AbortSignal): void {
       const parts = [waited >= 30_000 ? `${minutesText(waited / 1000)}ならびました。` : 'おつかれさまでした。'];
       if (state.first && n) {
         const off = Math.round((state.presses.at(-1)![0] - state.first) / 60_000);
-        parts.push(off === 0 ? 'はじめの見こみと、ほぼ同じでした。' : `はじめの見こみより、${minutesText(Math.abs(off) * 60)}${off < 0 ? '早く' : 'おそく'}着きました。`);
+        parts.push(off === 0 ? 'はじめの見こみと、ほぼ同じでした。' : `はじめの見こみより${minutesText(Math.abs(off) * 60)}${off < 0 ? '早く' : 'おそく'}着きました。`);
       }
       lines(sub, ...parts);
     } else if (p) {
@@ -134,7 +134,7 @@ export function initGyouretsu(signal: AbortSignal): void {
       lines(sub, 'つぎに列が進んだら、また押してください。');
     } else {
       lines(big, '前に何列', 'いますか');
-      lines(sub, '数を合わせて、列が進んだら黄色いボタン。', '前が見えないときは、自分が進むたびに。');
+      lines(sub, '数を合わせて、列が進んだら黄色いボタン。', '前が見えないときは自分が進むたびに。');
     }
 
     const chance = q('chance');
@@ -166,7 +166,7 @@ export function initGyouretsu(signal: AbortSignal): void {
     q('by').classList.toggle('is-after', state.presses.length > 0 && !!state.until);
     q('small').classList.toggle('is-moving', state.presses.length > 0);
     q<HTMLButtonElement>('many').disabled = done;
-    canvas.setAttribute('aria-label', done ? '夜の参道を歩いて、拝殿の前に着いた絵' : `夜の参道に、前に${state.rows}列の人がならんでいる絵`);
+    canvas.setAttribute('aria-label', done ? '夜の参道を歩いて、拝殿の前に着いた絵' : `夜の参道に前に${state.rows}列の人がならんでいる絵`);
     answer();
   };
 

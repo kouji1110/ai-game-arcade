@@ -109,7 +109,7 @@
     let image;
     try {
       image = root.OtsuriPhoto.draw(picture);
-    } catch (e) {} // 絵がなくても、文は送れる
+    } catch (e) {} // 絵がなくても文は送れる
     try {
       parent.postMessage(image ? { type: 'arcade:result', slug: SLUG, text, image } : { type: 'arcade:result', slug: SLUG, text }, location.origin);
     } catch (e) {}

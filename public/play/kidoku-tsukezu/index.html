@@ -172,8 +172,8 @@
         <div class="rules-card">
           <h2 id="rulesTitle">遊び方</h2>
           <ol>
-            <li><span>グループの通知が届きます。開かずに、通知だけで質問に答えます</span></li>
-            <li><span>見えるのは、最初の20文字と、新しい4件だけ</span></li>
+            <li><span>グループの通知が届きます。開かずに通知だけで質問に答えます</span></li>
+            <li><span>見えるのは最初の20文字と、新しい4件だけ</span></li>
             <li><span>開けばぜんぶ読めます。でも、既読がつきます</span></li>
           </ol>
           <p>全6話。画面を押すと、次の通知がすぐ届きます。</p>
@@ -379,9 +379,9 @@ function beginArrive() {
 }
 // はじめての人の第1話: 決まりは、それが起きたときに1つずつ。札が出ているあいだは、押すまで待つ（長くても HOLD）
 const FIRST = {
-  goal: 'あなたは、ハル。明日のバイトは、何時から？',
-  next: window.matchMedia && matchMedia('(hover: none)').matches ? '画面を押すと、次の通知' : '押すか Space で、次の通知',
-  four: '残るのは、新しい4件だけ',
+  goal: 'あなたはハル。明日のバイトは何時から？',
+  next: window.matchMedia && matchMedia('(hover: none)').matches ? '画面を押すと、次の通知' : '押すか Space で次の通知',
+  four: '残るのは新しい4件だけ',
   cut: '見えるのは、20文字まで',
   open: '開けば分かる。でも、既読がつく',
 };
@@ -415,7 +415,7 @@ function renderBanners(newest) {
     box.appendChild(b);
   });
   const hidden = shown.length - vis.length;
-  if (hidden > 0) box.appendChild(el('div', 'more', '前の ' + hidden + ' 件は、流れて消えました'));
+  if (hidden > 0) box.appendChild(el('div', 'more', '前の ' + hidden + ' 件は流れて消えました'));
 }
 function arrive() {
   const st = STAGES[si];
@@ -553,10 +553,10 @@ function adv() {
 }
 /** 終わりの1文。この6話で、本当にあったこと。 */
 function commentFor(n) {
-  if (n === STAGES.length) return '6話とも、開かずに分かった。';
+  if (n === STAGES.length) return '6話とも開かずに分かった。';
   const opened = results.filter((r) => r === 'op').length;
   const wrong = STAGES.length - n - opened;
-  return opened >= wrong ? opened + '話は、開いて読んだ。' : wrong + '話は、通知だけ見て思いちがい。';
+  return opened >= wrong ? opened + '話は開いて読んだ。' : wrong + '話は通知だけ見て思いちがい。';
 }
 // The picture to send: this round as a stack of notifications. A right answer is never written out,
 // so the friend who receives it can still play; a wrong one shows what this player chose.
@@ -575,7 +575,7 @@ async function photo(n, comment) {
   c.save(); c.beginPath(); if (c.roundRect) c.roundRect(44, 440, 500, 300, [0, 0, 60, 60]); else c.rect(44, 440, 500, 300); c.clip();
   await svg(cave(''), 44, 476, 500, 264);
   const word = (color) => { c.textAlign = 'center'; c.textBaseline = 'alphabetic'; write(n + '/6', 364, 714, 123, color, 900); };
-  word('#9a7350'); // 光の外でも、数は読める
+  word('#9a7350'); // 光の外でも数は読める
   c.beginPath(); c.moveTo(260, 595); c.lineTo(620, 426); c.lineTo(620, 885); c.lineTo(263, 612); c.clip(); word('#ffe3bd');
   c.restore();
   c.textBaseline = 'alphabetic'; c.textAlign = 'left';
@@ -605,7 +605,7 @@ function showResult() {
   }
   try {
     if (window.parent !== window) {
-      const msg = { type: 'arcade:result', slug: SLUG, text: '既読をつけずに分かったのは ' + n + ' / 6。\n' + cm + '\nあなたは、開かずに何通わかる？' };
+      const msg = { type: 'arcade:result', slug: SLUG, text: '既読をつけずに分かったのは ' + n + ' / 6。\n' + cm + '\nあなたは開かずに何通わかる？' };
       window.parent.postMessage(msg, location.origin);
       photo(n, cm).then((image) => window.parent.postMessage({ ...msg, image }, location.origin)).catch(() => {});
     }

@@ -203,7 +203,7 @@ describe('しまい方の決まり', () => {
     const found = [2, 4, 6].flatMap((n) => Array.from({ length: 25 }, (_, i) => choose(NIGHTS[n]!, i + 1, (_g, e) => e)));
     expect(found.filter((h) => h.kind !== 'none').length / found.length).toBeLessThan(0.16);
     // 決まりがない、とは言わない。読みとれなかっただけかもしれない
-    expect(sayHabit({ kind: 'none', rules: [] } as never)).toBe('決まりは、読みとれなかった');
+    expect(sayHabit({ kind: 'none', rules: [] } as never)).toBe('決まりは読みとれなかった');
   }, 60000);
 
   it('says which mark was worth least that night', () => {

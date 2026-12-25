@@ -79,7 +79,7 @@ export function createView(canvas, biggest = 58) {
     } else {
       q = Math.min((w - 3 * m) / 2 / cols, ((h - view.top) * (h - view.top < 470 ? 0.29 : 0.34)) / rows);
       y0 = m + 6 + view.top;
-      area = { x: 0, y: y0 + q * rows + label + 6, w, h: h - (y0 + q * rows + label + 6) - (view.top ? 8 : 34) }; // 遊ぶ画面では、下のひとことが、台の札にかからないように
+      area = { x: 0, y: y0 + q * rows + label + 6, w, h: h - (y0 + q * rows + label + 6) - (view.top ? 8 : 34) }; // 遊ぶ画面では下のひとことが、台の札にかからないように
     }
     const pw = q * cols;
     const ph = q * rows;

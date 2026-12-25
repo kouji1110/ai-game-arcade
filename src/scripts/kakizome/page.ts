@@ -143,7 +143,7 @@ export function startKakizome(signal: AbortSignal): void {
     if (say.textContent !== word && mode === 'watch') say.textContent = word;
     if (p.done && !p.told) {
       p.told = true;
-      if (mode === 'watch') note.textContent = 'おしまい。つぎは、あなたの番です。';
+      if (mode === 'watch') note.textContent = 'おしまい。つぎはあなたの番です。';
       brushPic.hidden = true;
       if (mode === 'done') redMarks(0);
     }
@@ -250,7 +250,7 @@ export function startKakizome(signal: AbortSignal): void {
     for (const bar of desk.querySelectorAll<HTMLElement>('[data-kz-bar]')) bar.hidden = bar.dataset.kzBar !== next;
     guideButton.hidden = next !== 'write' || strokes.length > 0;
     pickWords(false);
-    note.textContent = next === 'done' ? '送ると、相手の画面で、この速さのまま筆が動きます。' : '';
+    note.textContent = next === 'done' ? '送ると、相手の画面でこの速さのまま筆が動きます。' : '';
     for (const t of timers) clearTimeout(t);
     timers = [];
     sheetBox.style.cursor = next === 'write' ? '' : 'default';
@@ -258,7 +258,7 @@ export function startKakizome(signal: AbortSignal): void {
   const started = () => {
     const any = strokes.length > 0 || open !== null;
     guideButton.hidden = any;
-    note.textContent = any ? '' : UNDER[guide]!.strokes === undefined ? '好きな字を、指で。止まると、にじみます。' : '指でなぞって書く。止まると、にじみます。';
+    note.textContent = any ? '' : UNDER[guide]!.strokes === undefined ? '好きな字を指で。止まると、にじみます。' : '指でなぞって書く。止まると、にじみます。';
     askNew(false);
     doneButton.disabled = !any;
     newButton.disabled = !any;
@@ -377,7 +377,7 @@ export function startKakizome(signal: AbortSignal): void {
       img.src = k.pic;
       img.alt = '';
       button.type = 'button';
-      button.setAttribute('aria-label', `${day}に書いた紙を、書いたときの速さで見る`);
+      button.setAttribute('aria-label', `${day}に書いた紙を書いたときの速さで見る`);
       button.append(img, day);
       button.addEventListener('click', () => {
         const w = unpack(k.code);
@@ -480,7 +480,7 @@ export function startKakizome(signal: AbortSignal): void {
   on('clear', (el) => {
     if (el.dataset.sure !== '1') {
       el.dataset.sure = '1';
-      el.textContent = '本当に、全部すてる？';
+      el.textContent = '本当に全部すてる？';
       return;
     }
     try { localStorage.removeItem(KEEP_KEY); } catch { /* nothing to remove */ }

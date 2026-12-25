@@ -40,7 +40,7 @@ const save = (() => {
     met: d.met === true,
   };
 })();
-const before = num(read(`${SLUG}:best`)); // 前の「凧あげ」（高く上げるゲーム）の、いちばんの点。消さない
+const before = num(read(`${SLUG}:best`)); // 前の「凧あげ」（高く上げるゲーム）のいちばんの点。消さない
 const day = (i) => save.days[i] ?? { best: 0, tries: 0, art: null };
 const isOpen = (i) => i === 0 || day(i).tries > 0 || day(i - 1).tries > 0;
 const lastDone = () => save.days.reduce((a, q, i) => (q?.tries ? i : a), -1);
@@ -63,12 +63,12 @@ let pt = 0;
 let clock = 0;
 let acc = 0;
 let L = null; // 書いている字
-let dots = []; // 書いている字の、筆の点
+let dots = []; // 書いている字の筆の点
 let inked = 0;
 let paths = [];
 let strokes = [];
 let marks = []; // { score, c }
-let go = []; // 高さごとに、風が流れた長さ
+let go = []; // 高さごとに風が流れた長さ
 let bandNow = null;
 let calmA = 1; // 風のえの濃さ
 let words = [];
@@ -83,8 +83,8 @@ let ended = null;
 let cue = 0;
 let heard = ''; // 下の人の声
 let tumble = 0;
-let rest = 0; // 書き終わった凧が、地面へもどっていく
-let close = 0; // お手本の線に、どのくらいのっているか。下の人の手が、これであがる
+let rest = 0; // 書き終わった凧が地面へもどっていく
+let close = 0; // お手本の線にどのくらいのっているか。下の人の手がこれであがる
 let miss = null; // いちばんはなれた所（点が低いときだけ、見せる）
 /** 書いた字を読む時間。直す所があるときは、見えるように長く。 */
 const reading = () => (miss ? 2.5 : 1.65);
@@ -171,7 +171,7 @@ function layout() {
   V = { side, px, w: cv.width, h: cv.height, s: s * px, ox: (left + (vw - left - BOX * s) / 2) * px, oy: (top + Math.max(0, free * 0.55)) * px, left: left * px, land: (vh - foot) * px, vw, vh };
   V.man = 1.18 * px * clamp(Math.min(vh / 700, vw / 340), 0.78, 1.6); // 下の人の大きさ
   V.zoom = px * clamp(Math.min(vw, vh) / 430, 0.86, 1.7); // 空に書くことばの大きさ
-  V.hi = Math.ceil(V.oy / V.s / 10) * 10; // 空のはしまで、同じ風
+  V.hi = Math.ceil(V.oy / V.s / 10) * 10; // 空のはしまで同じ風
   V.lo = Math.ceil((V.land - V.oy) / V.s / 10) * 10 - BOX;
   V.sp = (V.land - Math.max(V.oy - 24 * V.s, side ? 40 * px : 118 * px)) / 334;
   V.sp = Math.min(V.sp, (V.w - V.left - 10 * px) / 326);
@@ -197,7 +197,7 @@ const X = (x) => V.ox + x * V.s;
 const Y = (y) => V.oy + (BOX - y) * V.s;
 const box = (x, y) => [X(x), Y(y)];
 /** 絵の点 → 画面 */
-let F = { k: 1, dx: 0, dy: 0 }; // はみ出した絵を、枠に収める
+let F = { k: 1, dx: 0, dy: 0 }; // はみ出した絵を枠に収める
 const pic = (x, y) => [V.px0 + (x * F.k + F.dx) * V.sp, V.py0 - (y * F.k + F.dy) * V.sp];
 const mini = (x, y) => [V.mini.x + V.mini.w * (0.08 + ((x * F.k + F.dx) / 300) * 0.84), V.mini.y + V.mini.h * (0.91 - ((y * F.k + F.dy) / 330) * 0.76)];
 const fat = (k) => Math.pow(k, 0.55);
@@ -481,7 +481,7 @@ function toReady() {
   setPhase('ready');
   if (KIDS) say('さわって、うえと したに');
   else if (n === 1 && !day(D.i).tries && D.i === 0) say('白い風は右へ、青い風は左へ');
-  else if (D.fade && n === 0) say('お手本は、飛びだすと消える');
+  else if (D.fade && n === 0) say('お手本は飛びだすと消える');
 }
 
 function paint() {
@@ -711,8 +711,8 @@ function hint(c, x, y, text, a) {
 /** はじめての日の1字めだけ: 指のことと、風のこと。 */
 function hints(c) {
   if (KIDS || n || D.i !== 0 || day(0).tries) return;
-  if (phase === 'model') hint(c, V.w, Y(238), '指は、上と下だけ', clamp(pt * 3));
-  else if (phase === 'fly') hint(c, X(150), V.oy + 24 * V.zoom, '横は、風まかせ', clamp((pt - 0.5) * 4) * clamp((3.4 - pt) * 3));
+  if (phase === 'model') hint(c, V.w, Y(238), '指は上と下だけ', clamp(pt * 3));
+  else if (phase === 'fly') hint(c, X(150), V.oy + 24 * V.zoom, '横は風まかせ', clamp((pt - 0.5) * 4) * clamp((3.4 - pt) * 3));
 }
 /** 書きはじめの点と、書く向き。 */
 function way(c) {
@@ -876,7 +876,7 @@ function tip() {
   const w = mean('w');
   if (Math.max(Math.abs(h), Math.abs(w)) < 0.1) return '';
   if (Math.abs(h) > Math.abs(w)) return h > 0 ? '上下に動かしすぎ。曲がる所の、少し前で返す' : '上下が小さめ。もっと大きく動かす';
-  return w > 0 ? '横にのびすぎ。強い風の高さに、長くいない' : '横が足りない。風にのる時間を、もう少し長く';
+  return w > 0 ? '横にのびすぎ。強い風の高さに長くいない' : '横が足りない。風にのる時間をもう少し長く';
 }
 function finish() {
   if (KIDS) {
@@ -926,7 +926,7 @@ function stamp(c, x, y, r, score) {
   c.font = `400 ${r * (score < 62 ? 0.82 : score > 99 ? 0.8 : 0.98)}px ${FUDE}`;
   brush(c, score < 62 ? `${score}点` : String(score), x, y - r * 0.02, r, RED);
 }
-let eye = null; // 終わりの、空の寄せかた { k, y, snow }
+let eye = null; // 終わりの空の寄せかた { k, y, snow }
 /** 終わったら、絵を紙の上の空にぜんぶ収める。 */
 function step() {
   eye = null;
@@ -1010,7 +1010,7 @@ function help() {
   sheet(`<h2 id="cardTitle">遊び方</h2>
     <canvas id="how" width="680" height="300" aria-hidden="true"></canvas>
     <p class="note">指を上と下に動かすと、たこも動きます。横には動かせません。<b>白い風は右へ、青い風は左へ</b>。高さをえらんで、風にのせて字を書きます。</p>
-    <p class="note">書いた字が、ぜんぶで1つの絵になります。5つ書くと、風が強くなります。</p>
+    <p class="note">書いた字がぜんぶで1つの絵になります。5つ書くと、風が強くなります。</p>
     <p class="note">キーは ↑ と ↓。M で音。</p>
     <button class="btn" data-do="ok">とじる</button>`, 'paper');
   const c = $('how').getContext('2d');
@@ -1113,7 +1113,7 @@ if (KIDS) {
   const at = Date.parse(`${new URLSearchParams(location.search).get('at')}:00+09:00`);
   open(firstOf(Number.isNaN(at) ? Date.now() : at, WORKS.length));
 } else refresh();
-document.fonts?.load('400 20px Fude', '凧あ').catch(() => {}); // キャンバスの字のために、先に読む
+document.fonts?.load('400 20px Fude', '凧あ').catch(() => {}); // キャンバスの字のために先に読む
 requestAnimationFrame(frame);
 
 // 調べるとき用（画面の検査から使う）

@@ -39,7 +39,7 @@ let at = 0; // 何番め
 let kitten = false;
 let tries = 0;
 let shots = []; // 触る前の部屋の写し。失敗したとき、そこへ戻る
-let backs = 0; // この段で、戻した回数
+let backs = 0; // この段で戻した回数
 let V = null;
 let clock = 0;
 let since = 0;
@@ -54,7 +54,7 @@ let humAt = 0;
 let purrAt = 0;
 let left = 0;
 let stirred = 0;
-let rough = 0; // いまの引き方の、あらさ
+let rough = 0; // いまの引き方のあらさ
 let twitchAt = 0;
 
 function begin(i, small = kitten) {
@@ -101,7 +101,7 @@ function back() {
   app.removeAttribute('data-full');
   $('end').hidden = true;
   $('say').hidden = false;
-  tell(tries >= 2 ? STAGES[at].hint : 'すこし前に、もどした。');
+  tell(tries >= 2 ? STAGES[at].hint : 'すこし前にもどした。');
   if (g.touches === 0) teach();
   cv.focus({ preventScroll: true });
 }
@@ -154,7 +154,7 @@ addEventListener('resize', () => {
 });
 
 /* ---- 出来事 ---- */
-const CRY = { ring: 'ちりん', clang: 'かーん', bump: 'とん', heavy: '重い', fall: 'がしゃん', robobump: 'どん', enough: 'もう、いい', splash: '', 'robo-on': '', 'robo-off': '', turn: '', take: '持った' };
+const CRY = { ring: 'ちりん', clang: 'かーん', bump: 'とん', heavy: '重い', fall: 'がしゃん', robobump: 'どん', enough: 'もういい', splash: '', 'robo-on': '', 'robo-off': '', turn: '', take: '持った' };
 function happen() {
   for (const e of g.events.splice(0)) {
     if (CRY[e.kind]) words.push({ x: e.x, y: e.y - 20, text: CRY[e.kind], t: 0, loud: !['heavy', 'enough', 'take'].includes(e.kind) });
@@ -175,15 +175,15 @@ function happen() {
   }
 }
 const WHY = {
-  lean: '手をのばしすぎて、ひざが、かたむいた。',
-  jolt: '重い物を、急に引いた。',
-  fast: 'ねこを、急に動かした。',
+  lean: '手をのばしすぎて、ひざがかたむいた。',
+  jolt: '重い物を急に引いた。',
+  fast: 'ねこを急に動かした。',
   ring: '鈴が鳴った。',
   clang: 'かんが鳴った。',
-  bump: 'ねこに、物が当たった。',
-  heavy: '重い物を、引っぱりつづけた。',
-  robo: 'そうじ機が、うるさかった。',
-  robobump: 'そうじ機が、ぶつかった。',
+  bump: 'ねこに物が当たった。',
+  heavy: '重い物を引っぱりつづけた。',
+  robo: 'そうじ機がうるさかった。',
+  robobump: 'そうじ機がぶつかった。',
   pet: 'なですぎた。',
 };
 function ended() {
@@ -203,12 +203,12 @@ function ended() {
     write(`arcade:record:${SLUG}`, { label: k ? `子ねこも乗せて ${k}つ取れた` : n === STAGES.length ? '8つとも取れた' : `8つのうち ${n}つ取れた`, updatedAt: Date.now() });
     sfx.got();
     $('endTitle').textContent = s.cat ? '立てた。' : '取れた。';
-    $('endLine').textContent = `${s.got}\nねこは、${sleepOf(g.most)}。${backs ? `\nもどした ${backs}回。` : ''}`;
+    $('endLine').textContent = `${s.got}\nねこは${sleepOf(g.most)}。${backs ? `\nもどした ${backs}回。` : ''}`;
   } else {
     tries++;
     if (g.over === 'awake') sfx.meow();
     $('endTitle').textContent = g.over === 'awake' ? '行ってしまった。' : g.over === 'spilt' ? 'こぼれた。' : 'たおれた。';
-    $('endLine').textContent = (g.over === 'awake' ? WHY[g.why] ?? '' : g.over === 'spilt' ? '急に動かすと、こぼれる。' : 'もっと、さっと引きぬけば、花びんは残る。') + (g.over === 'awake' ? '\nひざが、寒い。' : '');
+    $('endLine').textContent = (g.over === 'awake' ? WHY[g.why] ?? '' : g.over === 'spilt' ? '急に動かすと、こぼれる。' : 'もっとさっと引きぬけば、花びんは残る。') + (g.over === 'awake' ? '\nひざが寒い。' : '');
   }
   const last = at === STAGES.length - 1;
   $('next').textContent = won ? (last ? (kitten ? 'はじめの画面へ' : '子ねこも乗せる') : 'つぎへ') : 'はじめから';
@@ -236,7 +236,7 @@ $('retry').onclick = () => begin(at);
 /* ---- 結果を送る ---- */
 function report(won) {
   const s = g.stage;
-  const text = won ? `「ひざにねこがいるので」\n${s.cat ? 'ねこを起こさずに、立てた。' : `ねこを起こさずに、${s.name}を取った。`}\nねこは、${sleepOf(g.most)}。${backs ? `\n（起きる前などへ ${backs}回もどした）` : ''}` : `「ひざにねこがいるので」\n${s.name}は、取れなかった。${g.over === 'awake' ? '\nねこは、行ってしまった。' : ''}`;
+  const text = won ? `「ひざにねこがいるので」\n${s.cat ? 'ねこを起こさずに立てた。' : `ねこを起こさずに${s.name}を取った。`}\nねこは${sleepOf(g.most)}。${backs ? `\n（起きる前などへ ${backs}回もどした）` : ''}` : `「ひざにねこがいるので」\n${s.name}は取れなかった。${g.over === 'awake' ? '\nねこは行ってしまった。' : ''}`;
   try {
     let image;
     try {
@@ -523,11 +523,11 @@ function wants(small) {
 $('goList').onclick = () => wants(kitten);
 $('goHelp').onclick = () =>
   card(`<h2 id="cardTitle">遊び方</h2><ul>
-    <li>ひざのねこを起こさずに、赤い点線の物を、手もとまで引きよせます。</li>
-    <li>布や紙を引くと、上の物も、いっしょに動きます。さっと引きぬくと、上の物は残ります。</li>
-    <li>重い物を急に引く、音を鳴らす、点線のぎりぎりまで手をのばす。どれも、ねこが起きかけます。</li>
+    <li>ひざのねこを起こさずに赤い点線の物を手もとまで引きよせます。</li>
+    <li>布や紙を引くと、上の物もいっしょに動きます。さっと引きぬくと、上の物は残ります。</li>
+    <li>重い物を急に引く、音を鳴らす、点線のぎりぎりまで手をのばす。どれもねこが起きかけます。</li>
     <li>ねこをなでると、また眠ります。なですぎると、おこります。</li>
-    <li class="keys">キーボードは、矢印で手を動かし、スペースを押しているあいだ、つかみます。Shift でゆっくり、Z でさっと。</li>
+    <li class="keys">キーボードは矢印で手を動かし、スペースを押しているあいだ、つかみます。Shift でゆっくり、Z でさっと。</li>
   </ul><button class="btn" data-close>とじる</button>`);
 $('go').onclick = () => {
   sfx.wake();

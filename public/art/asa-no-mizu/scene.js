@@ -111,7 +111,7 @@ vec3 radiance(vec3 ro, vec3 rd) {
       w *= exp(-h.t * (a > 1.45 ? vec3(0.035, 0.010, 0.018) : a > 1.2 ? vec3(0.006, 0.002, 0.001) : vec3(0.0)));
       vec3 n = h.n;
       if (h.id == 5) { float s = (length(h.p.xz) - RI) / (RO - RI) * 2.0 - 1.0; n = normalize(vec3(h.p.x, 0.0, h.p.z) / length(h.p.xz) * s * 1.3 + vec3(0, 1, 0)); }
-      if (h.id == 4) { // 水のふちは、ガラスにそって少し上がる
+      if (h.id == 4) { // 水のふちはガラスにそって少し上がる
         float e = smoothstep(RI - 0.32, RI, length(h.p.xz)); vec2 rip = vec2(vnoise(h.p * 0.9), vnoise(h.p * 0.9 + 7.0)) - 0.5;
         n = normalize(vec3(-h.p.xz / RI * e * 1.6 + rip * 0.022, 1.0).xzy);
       }

@@ -13,16 +13,16 @@ import { pic } from '../../../lib/pic';
 const base = import.meta.env.BASE_URL;
 ---
 
-<BaseLayout title="マニアック図鑑 結び目" description="ページのいちばん上から、いちばん下まで、1本のひも。蝶結び、インカの数の結び目、自分を結ぶ魚。引くと、しまったり、消えたりする14点。">
+<BaseLayout title="マニアック図鑑 結び目" description="ページのいちばん上からいちばん下まで、1本のひも。蝶結び、インカの数の結び目、自分を結ぶ魚。引くと、しまったり、消えたりする14点。">
   <div class="zk mu" data-himo style={`--g:${HEAD_GROUND}`}>
     <section class="mu-block mu-top" data-ground={HEAD_GROUND}>
       <div class="mu-in">
         <div class="mu-hello">
           <ZukanVols at="musubi" />
           <h1><span class="nw">いちばん下まで、</span><span class="nw">1本です。</span></h1>
-          <p>14点の結び目は、ぜんぶ、この1本のひもに結んであります。黄色いつまみを左へ引くと、しまったり、ほどけたり、裏返ったりします。</p>
+          <p>14点の結び目はぜんぶ、この1本のひもに結んであります。黄色いつまみを左へ引くと、しまったり、ほどけたり、裏返ったりします。</p>
         </div>
-        <div class="mu-left"><div class="mu-sheet" data-long={long.hajime[0]} style={`--high:${HEAD.high}`}><div class="mu-draw"><img {...pic('/zukan/musubi/hajime.webp', 390, 600, 760)} alt="ひもの、はじめの端" width="960" height={Math.round(HEAD.high * 60)} decoding="async" fetchpriority="high" /></div></div><i class="mu-lane is-between is-always" data-lane aria-hidden="true"></i></div>
+        <div class="mu-left"><div class="mu-sheet" data-long={long.hajime[0]} style={`--high:${HEAD.high}`}><div class="mu-draw"><img {...pic('/zukan/musubi/hajime.webp', 390, 600, 760)} alt="ひものはじめの端" width="960" height={Math.round(HEAD.high * 60)} decoding="async" fetchpriority="high" /></div></div><i class="mu-lane is-between is-always" data-lane aria-hidden="true"></i></div>
       </div>
     </section>
     <p class="mu-meter" data-meter hidden aria-hidden="true">たぐったひも<b class="num" data-num>0</b>m</p>
@@ -49,8 +49,8 @@ const base = import.meta.env.BASE_URL;
     <section class="mu-block mu-end" style={`--g:${SCENES.hashi!.ground}`} data-ground={SCENES.hashi!.ground}>
       <div class="mu-in">
         <h2>おしまいです。<br />ここまで、<span class="nw"><b class="num" data-total>10</b>m ありました。</span></h2>
-        <p>太さ8mmのひもとして、このページに見えているぶんを、はかりました。</p>
-        <p class="mu-go"><button type="button" class="btn btn-hi" data-haul>上まで、たぐる</button><a class="btn btn-quiet" href={spacePath(base)}>宇宙へ行く</a></p>
+        <p>太さ8mmのひもとして、このページに見えているぶんをはかりました。</p>
+        <p class="mu-go"><button type="button" class="btn btn-hi" data-haul>上までたぐる</button><a class="btn btn-quiet" href={spacePath(base)}>宇宙へ行く</a></p>
       </div>
     </section>
   </div>

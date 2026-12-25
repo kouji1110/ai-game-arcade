@@ -55,7 +55,7 @@ describe('動物が通ると', () => {
     const short = (a: string) => !a.includes('が') && cut(a) !== null;
     const first = all.findIndex((g) => g.hand.some(short));
     // 「はぶいた」 was not understood by a ten-year-old (2026-12-24).
-    expect(lessons[first]).toMatch(/「が」がなくても、同じ/);
+    expect(lessons[first]).toMatch(/「が」がなくても同じ/);
     const shown = lessons[first]!.match(/「([^」]{2,})」は/)![1]!;
     expect(all[first]!.hand).toContain(shown);
     expect(all[first]!.answer).not.toContain(shown);
@@ -148,7 +148,7 @@ describe('問題', () => {
       expect(rest, s[3]).not.toMatch(/[{}|]/);
     }
     const line = (word: string) => all.find(([s]) => s[0] === word)![0][3];
-    expect(line('さくら')).toBe('花見が、{海鮮丼|かいせんどん}になりました。');
+    expect(line('さくら')).toBe('花見が{海鮮丼|かいせんどん}になりました。');
     expect(line('さわら')).toContain('{八百屋|やおや}');
   });
 

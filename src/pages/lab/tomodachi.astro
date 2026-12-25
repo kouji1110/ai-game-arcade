@@ -4,13 +4,13 @@ import LabPage from '../../components/LabPage.astro';
 
 <LabPage slug="tomodachi">
   <section class="lab-stage" data-tm>
-    <canvas class="tm-net" data-canvas role="img" aria-label="人と人のつながり。黄色は、友だちより友だちが多い人。灰色は、そうでない人"></canvas>
+    <canvas class="tm-net" data-canvas role="img" aria-label="人と人のつながり。黄色は友だちより友だちが多い人。灰色はそうでない人"></canvas>
     <p class="lab-key"><span><i class="k-grey"></i>友だちのほうが、友だちが多い</span><span><i class="k-hi"></i>そうではない</span></p>
     <p class="lab-say" role="status" data-you></p>
     <div class="bus-nums">
       <p class="lab-big"><b data-less>–</b><span>「友だちのほうが多い」と言える人</span></p>
       <p class="lab-big"><b data-mine>–</b><span>自分の友だちの数（平均）</span></p>
-      <p class="lab-big"><b data-theirs>–</b><span>友だちの、友だちの数（平均）</span></p>
+      <p class="lab-big"><b data-theirs>–</b><span>友だちの友だちの数（平均）</span></p>
     </div>
     <div class="lab-knobs">
       <div class="lab-knob"><span id="tm-pull">友だちの作りかた</span>
@@ -21,13 +21,13 @@ import LabPage from '../../components/LabPage.astro';
         </div>
       </div>
     </div>
-    <div class="lab-row"><button type="button" class="btn btn-hi" data-run>町に、人を呼ぶ</button><button type="button" class="btn" data-other hidden>「あなた」を、別の人にする</button></div>
+    <div class="lab-row"><button type="button" class="btn btn-hi" data-run>町に人を呼ぶ</button><button type="button" class="btn" data-other hidden>「あなた」を別の人にする</button></div>
   </section>
 
   <Fragment slot="why">
     <p>友だちが50人いる人は、50人の「友だち」に数えられます。友だちが1人の人は、1人にしか数えられません。だから、だれかの友だちを見わたすと、友だちの多い人ばかりが目に入ります。</p>
     <p>「だれとでも」を選んで、人気者がいない町にしても、なくなりません。友だちの数に少しでもちがいがあれば、町ぜんたいの平均では、かならず「友だちの友だち」のほうが多くなります。</p>
-    <p>写真を見せ合うサービスで、まわりが自分より楽しそうに見えるのも、理由の1つはこれです。よく出かける人ほど、よく目に入ります。はやり病では、逆に役に立ちます。でたらめに選んだ人より、「その人の友だち」に先に注射をするほうが、人をたくさん知っている人に届きます。</p>
+    <p>写真を見せ合うサービスで、まわりが自分より楽しそうに見えるのも、理由の1つはこれです。よく出かける人ほど、よく目に入ります。はやり病では逆に役に立ちます。でたらめに選んだ人より、「その人の友だち」に先に注射をするほうが、人をたくさん知っている人に届きます。</p>
   </Fragment>
 </LabPage>
 
@@ -55,7 +55,7 @@ import LabPage from '../../components/LabPage.astro';
     const pick = (i: number) => {
       you = i;
       const [mine, theirs] = [town.of[i]!.length, around(town, i)];
-      q('[data-you]').textContent = `あなたの友だちは${mine}人。その友だちの友だちは、平均${theirs.toFixed(1)}人。${theirs > mine ? 'あなたは、少ないほうです。' : theirs < mine ? 'あなたは、人気者のほうです。' : 'ちょうど同じです。'}`;
+      q('[data-you]').textContent = `あなたの友だちは${mine}人。その友だちの友だちは平均${theirs.toFixed(1)}人。${theirs > mine ? 'あなたは少ないほうです。' : theirs < mine ? 'あなたは人気者のほうです。' : 'ちょうど同じです。'}`;
     };
     /** The net is laid out in units, then fitted to the box. */
     const spawn = (i: number) => {

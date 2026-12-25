@@ -332,7 +332,7 @@ export function scene(c, v, w, t, o = {}) {
     const [x, y] = at(v, q.x, q.y);
     c.save();
     c.beginPath();
-    const more = v.sw ? v.ox / v.s : 0; // 横長では、湯船が左のはしまである
+    const more = v.sw ? v.ox / v.s : 0; // 横長では湯船が左のはしまである
     c.rect(-more, 0, (v.sw ? L : W) + more, v.sw ? W : L);
     c.clip();
     const a = Math.max(0, 1 - q.r / q.max);

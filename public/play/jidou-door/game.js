@@ -17,7 +17,7 @@ let offsetY = 0;
 let VH = H; // 見えている高さ
 let VX = 0; // 左の端（横に広い画面では負の数）
 let VW = W;
-let OY = 0; // 縦に長い画面で、店から下を下げて、上に看板と夜空を入れる
+let OY = 0; // 縦に長い画面で店から下を下げて、上に看板と夜空を入れる
 let TALL = false;
 
 function resize() {
@@ -145,7 +145,7 @@ let holding = false;
 let keyHeld = new Set();
 let needRelease = false;
 const HOLD_KEYS = ['Space', 'Enter', 'ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'KeyJ', 'KeyF', 'KeyD', 'KeyK'];
-let tryHold = false; // はじめの画面で、ドアを試している
+let tryHold = false; // はじめの画面でドアを試している
 window.addEventListener('keydown', (e) => {
   if (e.code === 'Escape' && !sheet.hidden) {
     closeSheet();
@@ -257,7 +257,7 @@ const DOOR_Y = 406; // the glass line
 const GAP = 46; // half width of the opening when fully open
 const TEMP_START = 22;
 const TEMP_MIN = 15;
-const WARM = 0.32; // 閉めていると、1秒にこれだけ、もどる
+const WARM = 0.32; // 閉めていると、1秒にこれだけもどる
 
 // ---- State ----
 let state = 'title';
@@ -1736,7 +1736,7 @@ function updateTitle(dt) {
     if (tv.p >= 1) tv.phase = 'wait';
   }
 }
-const OOPS = { pigeon: 'ハトは入れないで！', cat: 'うちの、ねこー！', ghost: '本物だよ……', gull: '魚がねらわれる！', early: 'まだ早いですよ！' };
+const OOPS = { pigeon: 'ハトは入れないで！', cat: 'うちのねこー！', ghost: '本物だよ……', gull: '魚がねらわれる！', early: 'まだ早いですよ！' };
 
 function drawFront() {
   const g = fctx;
@@ -1820,7 +1820,7 @@ function drawFront() {
     const come = tv.phase === 'come' ? 1 - Math.min(1, tv.p) : 0;
     guest(-8 - come * come * (wide ? 260 : 340), 26 - inK * 90, 1 - inK * 0.45);
   }
-  const say2 = tv.phase === 'in' ? (oops ? OOPS[who] : place.hello) : tv.tried ? '' : '長押しで、開きます';
+  const say2 = tv.phase === 'in' ? (oops ? OOPS[who] : place.hello) : tv.tried ? '' : '長押しで開きます';
   if (say2) {
     g.font = '800 21px ' + SANS;
     const w = g.measureText(say2).width + 34;
@@ -2108,7 +2108,7 @@ function openOrder(p) {
     <ul class="rules who">${[p.rules.find((r) => r.open).who, p.intruder].map((who, i) => `<li><canvas data-who="${who}" aria-hidden="true"></canvas><p>${p.lead.split('<br />')[i]}</p></li>`).join('')}</ul>
     <p class="why">${place.name}からの申し送り<br />「${why}」</p>
     <button class="btn main" data-act="go">${p.name}へ行く</button>
-    <button class="btn" data-act="stay">まだ、ここで働く</button>`, {
+    <button class="btn" data-act="stay">まだここで働く</button>`, {
     go: () => moveTo(p),
     stay: closeSheet,
   });
@@ -2118,9 +2118,9 @@ function openCareer() {
   const rows = PLACES.map((p, i) => {
     const c = career[p.id];
     if (!isOpen(p)) return `<li class="shut"><div><b>？？？</b><p>${PLACES[i - 1].name}で1回、終わりまで働くと、辞令がくる</p></div></li>`;
-    return `<li><button data-act="go" data-i="${i}"${p === place ? ' aria-current="true"' : ''}><b>${p.name}</b><p>${c ? c.word ? `「${c.word}」` : p.job : 'まだ、行っていない'}</p><strong>${c ? c.best + '点' : ''}</strong></button></li>`;
+    return `<li><button data-act="go" data-i="${i}"${p === place ? ' aria-current="true"' : ''}><b>${p.name}</b><p>${c ? c.word ? `「${c.word}」` : p.job : 'まだ行っていない'}</p><strong>${c ? c.best + '点' : ''}</strong></button></li>`;
   }).join('');
-  openSheet(`<h2 id="cardTitle">履歴書</h2><p class="small">行きたい勤務先を押す。一言は、最高点のときのもの</p><ol class="career">${rows}</ol><button class="btn main" data-act="close">とじる</button>`, {
+  openSheet(`<h2 id="cardTitle">履歴書</h2><p class="small">行きたい勤務先を押す。一言は最高点のときのもの</p><ol class="career">${rows}</ol><button class="btn main" data-act="close">とじる</button>`, {
     go: (b) => moveTo(PLACES[Number(b.dataset.i)]),
     close: closeSheet,
   });

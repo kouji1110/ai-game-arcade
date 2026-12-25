@@ -197,7 +197,7 @@ function weigh(g, i, as, { bare = false } = {}) {
   const evs = [];
   for (const e of g.ev) {
     const hard = HARD.has(e.k);
-    if (!hard && !crowd && e.s === i) continue; // 自分の言ったことは、証拠にならない
+    if (!hard && !crowd && e.s === i) continue; // 自分の言ったことは証拠にならない
     const mine = g.att[i][e.id];
     // 名のりは、話半分に聞く。宿の人の話は、最後まで考えていなければ、ぼやける
     const half = (e.k === 'nose' || e.k === 'watch') && i !== YOU && !firm.has(e.id) && e.s !== i;
@@ -670,7 +670,7 @@ export function voteOf(g, i, among = null) {
   if (lost && ok(pal) && able(pal)) return pal;
   // 言ったことと票がちがうと目立つので、大きな得がなければ、言ったとおりに入れる
   if (said) talk[said.x] += TUNE.keep;
-  for (const e of g.ev) if (e.day === g.day && e.k === 'trust' && e.s === i) talk[e.x] -= TUNE.keep; // 信じると言った人には、入れにくい
+  for (const e of g.ev) if (e.day === g.day && e.k === 'trust' && e.s === i) talk[e.x] -= TUNE.keep; // 信じると言った人には入れにくい
   const x = best(talk.map((v, y) => v - (y === pal ? 99 : 0) - (living(g).length > 5 ? g.rnd() * TUNE.apart : 0)), ok);
   return able(x) ? x : said.x;
 }

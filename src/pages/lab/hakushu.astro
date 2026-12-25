@@ -4,10 +4,10 @@ import LabPage from '../../components/LabPage.astro';
 
 <LabPage slug="hakushu">
   <section class="lab-stage" data-hk>
-    <canvas class="hk-hall" data-hall role="img" aria-label="上から見た200人。手をたたいた人に、黄色い印がつく"></canvas>
-    <canvas class="hk-line" data-line role="img" aria-label="いま何人がたたいたかを、左へ流していくグラフ"></canvas>
+    <canvas class="hk-hall" data-hall role="img" aria-label="上から見た200人。手をたたいた人に黄色い印がつく"></canvas>
+    <canvas class="hk-line" data-line role="img" aria-label="いま何人がたたいたかを左へ流していくグラフ"></canvas>
     <p class="lab-say" role="status" data-say>合わせる強さは、0。みんな、自分の速さでたたいています。</p>
-    <div class="lab-row"><button type="button" class="btn btn-hi" data-go>強さを、上げていく</button><button type="button" class="btn" aria-pressed="false" data-sound>音を出す</button></div>
+    <div class="lab-row"><button type="button" class="btn btn-hi" data-go>強さを上げていく</button><button type="button" class="btn" aria-pressed="false" data-sound>音を出す</button></div>
     <canvas class="hk-chart" data-chart role="img" aria-label="横が合わせる強さ、縦がそろった割合のグラフ"></canvas>
     <label class="lab-knob" hidden data-knob><span>合わせる強さ <b data-k>10</b></span><input type="range" min="0" max="10" step="1" value="10" /></label>
   </section>
@@ -15,7 +15,7 @@ import LabPage from '../../components/LabPage.astro';
   <Fragment slot="why">
     <p>ばらばらのときは、200人の音が、いつも同じくらいのざわざわになります。合わせようにも、合わせる「拍」が聞こえません。だから、少しくらい強く合わせようとしても、何も起きません。</p>
     <p>ところが、たまたま何人かがそろうと、小さな拍が聞こえます。それに合わせる人がふえ、拍が大きくなり、もっと多くの人が合わせます。この雪だるまが、とけるより早く大きくなる強さになった所で、急に全員がそろいます。</p>
-    <p>本当の拍手でも、同じことが起きます。2000年に、ルーマニアとハンガリーの劇場で録音した拍手を調べた研究では、客は、そろう前に、たたく速さをおよそ半分に落としていました。ゆっくりにすると、1人ずつの速さのちがいが小さくなり、そろいやすくなるからです。</p>
+    <p>本当の拍手でも同じことが起きます。2000年に、ルーマニアとハンガリーの劇場で録音した拍手を調べた研究では、客はそろう前に、たたく速さをおよそ半分に落としていました。ゆっくりにすると、1人ずつの速さのちがいが小さくなり、そろいやすくなるからです。</p>
     <p>いっせいに光るホタルや、同じ板にのせたメトロノームも、この仲間です。ここでは、200人の速さを、1秒に1.6回から2.2回まで、まんべんなく散らしました。散らし方を変えると、急ではなく、なだらかにそろいはじめることもあります。</p>
   </Fragment>
 </LabPage>
@@ -167,7 +167,7 @@ import LabPage from '../../components/LabPage.astro';
           else {
             running = false;
             const jump = states.findIndex((s) => s.r > 0.5);
-            say.textContent = `強さ${jump - 1}では${Math.round(states[jump - 1]!.r * 100)}%。強さ${jump}では、${Math.round(states[jump]!.r * 100)}%。`;
+            say.textContent = `強さ${jump - 1}では${Math.round(states[jump - 1]!.r * 100)}%。強さ${jump}では${Math.round(states[jump]!.r * 100)}%。`;
             knob.hidden = false;
             input.value = String(k);
             of<HTMLElement>('k').textContent = String(k);

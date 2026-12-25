@@ -52,11 +52,11 @@ describe('既読をつけずに', () => {
   it('can be solved from what is shown: the lines that decide it are not cut off where it matters', () => {
     const has = (i: number, ...parts: string[]) => parts.forEach((p) => expect(seen(i).join('\n'), STAGES[i]!.title).toContain(p));
     has(0, '朝の10時もひとり足りない', 'ハルさん、朝お願いできる？');
-    has(1, '302教室が工…', 'AとBがある', 'Aは、だれでも使える自習用');
+    has(1, '302教室が工…', 'AとBがある', 'Aはだれでも使える自習用');
     has(2, '駅前の焼き鳥は？', 'あそこ土曜は休み', 'カレー屋、先月で閉めた', '土曜休みは去年まで', '予約した');
     has(3, '寿司屋に着いた。となりの唐揚げ屋', '寿司屋、今日は休み', 'となりに並ぶ');
     has(4, '10時から14時に変更', '会議が1時間うしろ', '飲みは18時');
-    has(5, 'ケーキは、もう頼んである');
+    has(5, 'ケーキはもう頼んである');
     // …and what is cut off is the very word
     expect(seen(1)[0]).not.toContain('図書館');
     expect(seen(4).join('')).not.toContain('15時');

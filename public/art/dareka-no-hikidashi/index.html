@@ -291,7 +291,7 @@
 
   // ---------- the drawer opens ----------
   settle(); fit();
-  const start = () => { shut = 0; busy = false; canvas.dataset.left = String(left); say('', '上から1つずつ、取り出せます。下へ行くほど、昔の物。'); for (let i = Number(query.get('take')) || 0; i > 0; i--) take(); wake(); };
+  const start = () => { shut = 0; busy = false; canvas.dataset.left = String(left); say('', '上から1つずつ取り出せます。下へ行くほど昔の物。'); for (let i = Number(query.get('take')) || 0; i > 0; i--) take(); wake(); };
   if (calm || query.has('take')) start();
   else {
     const t0 = performance.now();

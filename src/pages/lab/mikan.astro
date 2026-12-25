@@ -9,7 +9,7 @@ const percent = (p: number) => `${(p * 100).toFixed(1)}%`;
 <LabPage slug="mikan">
   <section class="lab-stage mk" data-mk aria-label={`${HAND}個でやってみる`}>
     <h2>まず、{HAND}個で1回やってみてください</h2>
-    <p class="mk-lead">いちばん大きいと思ったら「取る」。見送ったみかんは、戻ってきません。</p>
+    <p class="mk-lead">いちばん大きいと思ったら「取る」。見送ったみかんは戻ってきません。</p>
     <canvas class="mk-belt" data-belt role="img" aria-label="流れてきたみかん"></canvas>
     <div class="mk-keys">
       <button type="button" class="btn btn-hi" data-take>取る</button>
@@ -22,7 +22,7 @@ const percent = (p: number) => `${(p * 100).toFixed(1)}%`;
 
   <section class="lab-stage mk" data-mk-many aria-label={`${BOX}個を1000回`}>
     <h2>{BOX}個を、1000回やってみる</h2>
-    <p class="mk-lead">やり方はこうです。はじめの何個かは取らずに、大きさだけ覚える。そのあと、それまでのどれより大きいみかんが来たら取る。来なければ、最後の1個を取ります。</p>
+    <p class="mk-lead">やり方はこうです。はじめの何個かは取らずに大きさだけ覚える。そのあと、それまでのどれより大きいみかんが来たら取る。来なければ、最後の1個を取ります。</p>
     <label class="lab-knob"><span>はじめの何個を見送る？ <output class="num" data-count>10個</output></span><input type="range" min="0" max={BOX - 1} value="10" data-knob /></label>
     <figure class="mk-one">
       <canvas class="mk-box" data-box role="img" aria-label={`${BOX}個が流れてくる順。左上から右へ`}></canvas>
@@ -40,7 +40,7 @@ const percent = (p: number) => `${(p * 100).toFixed(1)}%`;
         <li><b data-stuck></b><span>最後の1個を取るしかなかった<small data-rank></small></span></li>
       </ul>
     </div>
-    <button type="button" class="btn btn-hi mk-sweep" data-sweep>0個から{BOX - 1}個まで、ぜんぶためす</button>
+    <button type="button" class="btn btn-hi mk-sweep" data-sweep>0個から{BOX - 1}個までぜんぶためす</button>
     <p class="lab-say" role="status" data-say></p>
     <canvas class="mk-curve" data-curve role="img" aria-label="見送る数ごとの、いちばん大きいのが取れた割合。点は実験、線は計算"></canvas>
     <div data-result></div>
@@ -49,7 +49,7 @@ const percent = (p: number) => `${(p * 100).toFixed(1)}%`;
   <Fragment slot="why">
     <p>はじめに見送るのは、「大きいみかんとは、どのくらいか」を知るためです。少なすぎると、まだ小さいうちに手を出してしまいます。多すぎると、いちばん大きいのを見送っている間に通してしまいます。その間の、ちょうどいい所が山のてっぺんです。</p>
     <p>出る順を全部の場合で計算すると、{BOX}個なら、{best}個を見送るのがいちばんよく、いちばん大きいのが取れるのは{percent(chance(best))}です。これより当たるやり方は、大きさを見くらべることしかできないかぎり、ありません。個数がもっと多くなっても、見送る割合も当たる割合も、約37%のままです。</p>
-    <p>ただし、いい話ばかりではありません。{percent(best / BOX)}の回は、いちばん大きいのが、見送った{best}個の中にいます。そのときは最後の1個まで手が出せず、大きいか小さいかは運まかせです。「いちばん」だけを狙うやり方なので、「そこそこ大きいのがほしい」なら、もっと早く手を打つほうがいいのです。</p>
+    <p>ただし、いい話ばかりではありません。{percent(best / BOX)}の回はいちばん大きいのが、見送った{best}個の中にいます。そのときは最後の1個まで手が出せず、大きいか小さいかは運まかせです。「いちばん」だけを狙うやり方なので、「そこそこ大きいのがほしい」なら、もっと早く手を打つほうがいいのです。</p>
   </Fragment>
 </LabPage>
 
@@ -88,7 +88,7 @@ const percent = (p: number) => `${(p * 100).toFixed(1)}%`;
     const place = () => {
       const bigger = row.slice(0, at).filter((w) => w > row[at]!).length;
       q(first, '[data-say]').textContent =
-        at === 0 ? '1個め。くらべる相手は、まだありません。' : at === HAND - 1 ? '最後の1個です。これを取ります。' : bigger === 0 ? '今までで、いちばん大きいみかんです。' : `今まで見た中で、大きいほうから${bigger + 1}番めです。`;
+        at === 0 ? '1個め。くらべる相手はまだありません。' : at === HAND - 1 ? '最後の1個です。これを取ります。' : bigger === 0 ? '今までで、いちばん大きいみかんです。' : `今まで見た中で大きいほうから${bigger + 1}番めです。`;
       passKey.hidden = at === HAND - 1;
     };
     const slide = loop(signal, (dt) => {
@@ -129,7 +129,7 @@ const percent = (p: number) => `${(p * 100).toFixed(1)}%`;
       const top = row.indexOf(Math.max(...row));
       q(first, '[data-say]').textContent =
         rank === 1
-          ? `当たり！ ${HAND}個の中で、いちばん大きいみかんでした。`
+          ? `当たり！ ${HAND}個の中でいちばん大きいみかんでした。`
           : `大きいほうから${rank}番め。いちばん大きいのは${top + 1}個め（太いわく）でした。`;
       takeKey.hidden = passKey.hidden = true;
       again.hidden = false;
@@ -164,7 +164,7 @@ const percent = (p: number) => `${(p * 100).toFixed(1)}%`;
       const top = sizes.indexOf(Math.max(...sizes));
       drawBox(box, sizes, pass(), got.at, top);
       const rank = rankOf(sizes, got.at);
-      q(second, '[data-one]').textContent = `この並びでは、${got.at + 1}個めを取って、${rank === 1 ? 'いちばん大きいみかんでした。' : `大きいほうから${rank}番め。いちばん大きいのは${top + 1}個めでした。`}`;
+      q(second, '[data-one]').textContent = `この並びでは${got.at + 1}個めを取って、${rank === 1 ? 'いちばん大きいみかんでした。' : `大きいほうから${rank}番め。いちばん大きいのは${top + 1}個めでした。`}`;
       q(second, '[data-count]').textContent = `${pass()}個`;
     };
     knob.addEventListener('input', () => {
@@ -194,7 +194,7 @@ const percent = (p: number) => `${(p * 100).toFixed(1)}%`;
       const best = bestOf(swept);
       q(second, '[data-say]').textContent = `この実験の1位は、${best}個見送り（1000回のうち${swept[best]!.won}回）。山の上は平らなので、ためすたびに少し動きます。`;
       sweepKey.disabled = false;
-      sweepKey.textContent = 'もう一度、ぜんぶためす';
+      sweepKey.textContent = 'もう一度ぜんぶためす';
       done(second);
     };
     const step = () => {

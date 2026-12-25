@@ -6,12 +6,12 @@ import { NAVY, WHITE, blob, burst, canvasOf, clock as drawClock, kid, LOOKS, lum
 import { CELL, GAP, N, SPAN, depth, heightOf, rng, wallZ } from './logic.js';
 
 const EYE = 100; // 目の高さ
-const BACK = 100; // 目は、自分のうしろ
+const BACK = 100; // 目は自分のうしろ
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
 /** 画面1枚ぶんの、見えかた。w・h は画素、px は1点の画素。 */
 export function lens(w, h, px, foot = 0) {
-  const high = h - foot; // foot: 下に、文を置くすきま
+  const high = h - foot; // foot: 下に文を置くすきま
   const f = Math.min(high * 0.6, w * 1.24);
   const land = Math.max(high * 0.2, Math.min(high * 0.27, high * 0.94 - f));
   const V = { w, h, px, f, land };

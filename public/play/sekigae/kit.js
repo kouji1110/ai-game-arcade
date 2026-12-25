@@ -114,7 +114,7 @@
     let image;
     try {
       image = write && root.SekigaeSlate.photo(write);
-    } catch (e) {} // 絵がなくても、文は送れる
+    } catch (e) {} // 絵がなくても文は送れる
     try {
       parent.postMessage(image ? { type: 'arcade:result', slug: SLUG, text: text, image: image } : { type: 'arcade:result', slug: SLUG, text: text }, location.origin);
     } catch (e) {}

@@ -867,7 +867,7 @@ export function tips(ask: Ask): string[] {
     .map((side) => ({ side, cm: shortfall(room, counts, overlap, side) }))
     .filter((x): x is { side: 'w' | 'h'; cm: number } => x.cm !== null)
     .sort((a, b) => a.cm - b.cm)[0];
-  if (more) out.push(`部屋の${more.side === 'w' ? '横' : 'たて'}が、あと${more.cm}cm広ければ入ります。`);
+  if (more) out.push(`部屋の${more.side === 'w' ? '横' : 'たて'}があと${more.cm}cm広ければ入ります。`);
   if (!out.length) out.push('この部屋だけでは足りません。ほかの部屋にも分けて敷いてください。');
   return out;
 }

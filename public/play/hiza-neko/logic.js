@@ -560,6 +560,6 @@ function drive(g, r) {
 
 /** How well the cat slept, in words, from the most it stirred. */
 export function sleepOf(most) {
-  return most < 0.25 ? 'ぐっすり' : most < 0.5 ? 'すやすや' : most < 0.75 ? '耳だけ、起きた' : '片目だけ、あけた';
+  return most < 0.25 ? 'ぐっすり' : most < 0.5 ? 'すやすや' : most < 0.75 ? '耳だけ起きた' : '片目だけあけた';
 }
 export const stirNow = (g) => (g.stir < 0.25 ? 0 : g.stir < 0.5 ? 1 : g.stir < 0.75 ? 2 : 3);

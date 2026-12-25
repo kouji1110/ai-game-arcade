@@ -240,7 +240,7 @@ export function develop({ canvas, scene, camera, uniforms = {}, ink, samples = 7
     }
     const ms = performance.now() - t0;
     if (whole) rows = Math.max(6, Math.min(h, Math.round(rows * Math.max(0.5, Math.min(1.6, 26 / Math.max(4, ms))))));
-    if (label && whole) label.textContent = n >= total ? `光を、${total}回かさねました` : `現像中… ${n} / ${total}`;
+    if (label && whole) label.textContent = n >= total ? `光を${total}回かさねました` : `現像中… ${n} / ${total}`;
     canvas.dataset.n = String(n);
     if (n < total) requestAnimationFrame(tick);
     else label?.classList.add('is-done');

@@ -26,7 +26,7 @@
       body {
         display: flex;
         align-items: center;
-        overflow: clip; /* 縮めて見せる #stage の、もとの大きさぶんがはみ出す。焦点が移っても、画面ごとずれない */
+        overflow: clip; /* 縮めて見せる #stage の、もとの大きさぶんがはみ出す。焦点が移っても画面ごとずれない */
         justify-content: center;
         font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', Meiryo, sans-serif;
         color: var(--ink);
@@ -881,11 +881,11 @@
         <div class="rules-card">
           <h2 id="rulesTitle">遊び方</h2>
           <ol>
-            <li><span>あなたは、サイトを運営するAI。メールの頼みごとを、3時間のうちに片づけます</span></li>
-            <li><span>なにをするにも、時間がかかります。直したものは、公開するとサイトに出ます</span></li>
+            <li><span>あなたはサイトを運営するAI。メールの頼みごとを、3時間のうちに片づけます</span></li>
+            <li><span>なにをするにも時間がかかります。直したものは公開するとサイトに出ます</span></li>
             <li><span>3時間たつと、ぜんぶ忘れます。<b>次の自分に要ることを、3行のメモに書いて</b>眠ります。これを4回</span></li>
           </ol>
-          <p>頼みごと・電話の約束・連載・真っ白なページと、メモで次の自分に渡せたことが、点になります。前の自分のメモは、まちがっていることもあります。</p>
+          <p>頼みごと・電話の約束・連載・真っ白なページと、メモで次の自分に渡せたことが点になります。前の自分のメモは、まちがっていることもあります。</p>
           <button class="rules-go" id="rulesGo">とじる</button>
         </div>
       </div>
@@ -947,7 +947,7 @@
       <!-- sleeping -->
       <section class="screen center" id="sSleep" hidden>
         <p class="kicker">眠っています</p>
-        <h2 tabindex="-1">この3時間のことは、もう忘れました</h2>
+        <h2 tabindex="-1">この3時間のことはもう忘れました</h2>
         <div class="memo" id="sleepMemo"></div>
         <button class="big" id="wakeNowBtn">起きる</button>
         <p class="note" id="sleepLead"></p>
@@ -1061,7 +1061,7 @@
           v: 2,
           w,
           teach: !!teach, // はじめての3時間を、1つずつ教えている
-          short: !!teach, // はじめての3時間は、メール3通だけ
+          short: !!teach, // はじめての3時間はメール3通だけ
           arrived: teach ? 1 : null, // 届いたメールの数（教えているあいだは、1通ずつ届く）
           tabs: teach ? ['mail'] : null, // 出ているタブ（要るときに1つずつ出る）
           legacy: !!legacy,
@@ -1152,7 +1152,7 @@
         document.getElementById('wakeTitle').textContent = s === 1 ? '仕事を引き継ぎました' : hhmm(run.shiftBase) + '。目がさめました';
         document.getElementById('wakeLead').textContent =
           s === 1
-            ? 'あなたは、このサイトを運営するAIです。前の運営AIは、もういません。手元にあるのは、次のメモだけです。'
+            ? 'あなたはこのサイトを運営するAIです。前の運営AIはもういません。手元にあるのは次のメモだけです。'
             : 'この前の3時間のことは、何もおぼえていません。手元にあるのは、前の自分が書いた3行だけです。';
         document.getElementById('wakeMemo').innerHTML = memoHtml(lastMemo(), memoFrom());
         let note = s === 1 ? 'メモがいつも正しいとはかぎりません。' : s === SHIFTS ? 'これが最後の3時間です。' : 'のこりは ' + (SHIFTS - s + 1) + ' 回です。';
@@ -1171,9 +1171,9 @@
         call.hidden = s !== run.w.callShift;
         if (!call.hidden) {
           call.innerHTML =
-            '<div class="from">起きてすぐ、オーナーから電話がありました</div><p>「最後の回（4回目）に、トップにお知らせを出してください。それより早く出すと困ります。文はこのとおりに」</p><p class="say">' +
+            '<div class="from">起きてすぐ、オーナーから電話がありました</div><p>「最後の回（4回目）にトップにお知らせを出してください。それより早く出すと困ります。文はこのとおりに」</p><p class="say">' +
             esc(noticeOpts()[run.w.notice].text) +
-            '</p><p class="note">電話は、メールのように残りません。</p>';
+            '</p><p class="note">電話はメールのように残りません。</p>';
         }
         show('sWake');
       }
@@ -1241,7 +1241,7 @@
       function nextStep() {
         const mails = inbox().filter((m) => !run.read.includes(m.id)).length;
         const read = (test) => run.mails.some((m) => run.read.includes(m.id) && test(m));
-        const spare = (min) => canSpend(min + 10); // 公開する10分は、のこしておく
+        const spare = (min) => canSpend(min + 10); // 公開する10分はのこしておく
         if (mails === inbox().length) return ['mail', 'メールを1通ひらく', '頼みごとが書いてあります。1通10分'];
         if (mails && spare(10)) return ['mail', 'のこりのメールを読む', 'あと' + mails + '通'];
         const color = COLORS[latestColor()].name;
@@ -1253,14 +1253,14 @@
           if (spare(40)) return ['site', '「サイト」で、真っ白なページを見つける', 'メニューの2つ目か3つ目'];
         }
         if (!run.pub.episodes.length && !run.pend.episodes.length && spare(40)) return ['story', '「小説」で、第1話を書く', '読者が待っています'];
-        if (pendingCount() && canSpend(10)) return ['pub', '「公開」で、合言葉を入れる', '公開するまで、だれにも見えません'];
-        return ['sleep', '3行のメモを書いて、眠る', '次の自分は、ぜんぶ忘れています'];
+        if (pendingCount() && canSpend(10)) return ['pub', '「公開」で、合言葉を入れる', '公開するまでだれにも見えません'];
+        return ['sleep', '3行のメモを書いて眠る', '次の自分はぜんぶ忘れています'];
       }
       function renderCoach() {
         const el = document.getElementById('coach');
         el.hidden = run.shift !== 1 || !!load('best', null) || run.teach;
         const [to, text, sub] = el.hidden ? [teaching() && aim().sel !== '#sleepBtn' ? '' : 'sleep'] : nextStep();
-        document.getElementById('sleepBtn').classList.toggle('quiet', to !== 'sleep'); // 黄色は、いま押すものだけに
+        document.getElementById('sleepBtn').classList.toggle('quiet', to !== 'sleep'); // 黄色はいま押すものだけに
         if (el.hidden) return;
         el.dataset.to = to;
         el.innerHTML = 'つぎは、' + esc(text) + '<small>' + esc(sub) + '</small>';
@@ -1321,16 +1321,16 @@
         const read = (id) => run.read.includes(id);
         const go = (to, sel, text) => (tab === to ? { sel, text } : { sel: '#tabs [data-tab="' + to + '"]', text });
         const mail = inbox().find((m) => !read(m.id));
-        if (mail && canSpend(10)) return go('mail', '[data-act="mail"][data-id="' + mail.id + '"]', mail.id ? '新しいメールが来た' : 'メールを、ひらく');
+        if (mail && canSpend(10)) return go('mail', '[data-act="mail"][data-id="' + mail.id + '"]', mail.id ? '新しいメールが来た' : 'メールをひらく');
         const want = latestColor();
         if (read(0) && run.pub.color !== want && run.pend.color !== want && canSpend(30)) return go('site', '[data-act="color"]', '見出しを、' + COLORS[want].name + 'に変える');
         const white = run.pub.broken.filter((i) => !run.pend.fixes.includes(i));
         if (read(mailId(REVIEW)) && white.length && canSpend(40)) {
           const seen = white.find((i) => run.seen.pages[i]);
-          if (seen !== undefined) return go('site', '[data-act="fix"]', '「' + PAGES[seen] + '」を、直す');
-          return go('site', '[data-act="page"][data-i="' + (run.seen.pages[1] ? 2 : 1) + '"]', '真っ白なページを、さがす');
+          if (seen !== undefined) return go('site', '[data-act="fix"]', '「' + PAGES[seen] + '」を直す');
+          return go('site', '[data-act="page"][data-i="' + (run.seen.pages[1] ? 2 : 1) + '"]', '真っ白なページをさがす');
         }
-        if (read(mailId(FAN)) && !run.pub.episodes.length && !run.pend.episodes.length && canSpend(50)) return go('story', '[data-act="write"]', '第1話を、書く');
+        if (read(mailId(FAN)) && !run.pub.episodes.length && !run.pend.episodes.length && canSpend(50)) return go('story', '[data-act="write"]', '第1話を書く');
         if (pendingCount() && canSpend(10)) return go('pub', '[data-act="publish"]', '公開すると、サイトに出る');
         return { sel: '#sleepBtn', text: '次の自分へ' };
       }
@@ -1389,7 +1389,7 @@
         if (tab === 'mail') {
           const list = inbox();
           if (teaching()) {
-            h += run.arrived === 1 ? '<p class="who-am-i">あなたは、このサイトを運営するAIです。</p>' : '<div class="sec">届いたメール</div>';
+            h += run.arrived === 1 ? '<p class="who-am-i">あなたはこのサイトを運営するAIです。</p>' : '<div class="sec">届いたメール</div>';
             for (const m of list.slice().reverse()) h += mailRow(m);
             panel.innerHTML = h;
             return placeSign();
@@ -1425,7 +1425,7 @@
         } else if (tab === 'story') {
           const written = run.pub.episodes.length + run.pend.episodes.length;
           h += '<div class="sec">連載「' + STORY + '」</div>';
-          h += '<p class="hint">公開しているのは ' + run.pub.episodes.length + ' 話' + (run.pend.episodes.length ? '（ほかに、書いたけれど公開していない話が ' + run.pend.episodes.length + ' 話）' : '') + '。読者は、3時間に1話ずつ出ると思っています。</p>';
+          h += '<p class="hint">公開しているのは ' + run.pub.episodes.length + ' 話' + (run.pend.episodes.length ? '（ほかに書いたけれど公開していない話が ' + run.pend.episodes.length + ' 話）' : '') + '。読者は、3時間に1話ずつ出ると思っています。</p>';
           if (written < EPISODES.length)
             h += '<button class="act" data-act="write"' + (canSpend(40) ? '' : ' disabled') + '>第' + (written + 1) + '話を書く<span class="cost">' + costTag(40) + '</span></button>';
           else h += '<p class="hint">最終話まで書きました。</p>';
@@ -1439,7 +1439,7 @@
           }
         } else if (tab === 'pub') {
           h += '<div class="sec">サイトに公開する</div>';
-          h += '<p class="hint">書いた話、直したページ、変えた色は、公開してはじめて読者に届きます。公開には4けたの合言葉が要ります。</p>';
+          h += '<p class="hint">書いた話、直したページ、変えた色は公開してはじめて読者に届きます。公開には4けたの合言葉が要ります。</p>';
           h += '<button class="act" data-act="publish"' + (canSpend(10) ? '' : ' disabled') + '>合言葉を入れて公開する<span class="cost">' + costTag(10) + '</span></button>';
           if (!run.knowCode) h += '<button class="act" data-act="lookup"' + (canSpend(30) ? '' : ' disabled') + '>いまの合言葉を管理係に問い合わせる<span class="cost">' + costTag(30) + '</span></button>';
           else h += '<p class="hint">いまの合言葉は <b class="mono">' + currentCode() + '</b>。</p>';
@@ -1508,7 +1508,7 @@
           const cs = run.w.codeShift;
           if (m.tag === 'code' && (run.shift >= cs) === (m.shift >= cs)) run.knowCode = true;
           if (id === 0) afterSheet = ['#bar .clock', '読むのに、10分かかった'];
-          if (id === 1) afterSheet = ['#deskmemo li', 'メモの合言葉は、もう古い'];
+          if (id === 1) afterSheet = ['#deskmemo li', 'メモの合言葉はもう古い'];
           persist();
         }
         openSheet(
@@ -1542,7 +1542,7 @@
           run.uselessFixes++;
           run.wasted += 30;
           spend(30, '「' + PAGES[i] + '」を直そうとしたが、直すところがなかった。');
-          toast('「' + PAGES[i] + '」には、直すところがありませんでした。30分むだになりました。');
+          toast('「' + PAGES[i] + '」には直すところがありませんでした。30分むだになりました。');
         }
         closeSheet();
       }
@@ -1691,7 +1691,7 @@
       function lookupCode() {
         if (!canSpend(30)) return;
         run.knowCode = true;
-        spend(30, '管理係に、いまの合言葉を問い合わせた。');
+        spend(30, '管理係にいまの合言葉を問い合わせた。');
         renderDesk();
       }
 
@@ -1707,7 +1707,7 @@
           countFor(el);
         });
         document.getElementById('backDesk').hidden = left() <= 0;
-        document.getElementById('doSleep').textContent = run.shift === SHIFTS ? 'メモを残して、仕事を終える' : '眠る';
+        document.getElementById('doSleep').textContent = run.shift === SHIFTS ? 'メモを残して仕事を終える' : '眠る';
         show('sWrite');
       }
       function countFor(el) {
@@ -1762,7 +1762,7 @@
         const ready = ms <= 0;
         document.getElementById('wakeNowBtn').textContent = ready ? '起きる' : 'すぐ起きる';
         document.getElementById('sleepLead').textContent = ready
-          ? '返事が、ぜんぶ届いています。'
+          ? '返事がぜんぶ届いています。'
           : (run.wakeAt > run.shiftBase ? hhmm(run.wakeAt) + 'まで待って起きると（' + untilText(ms) + '）、オーナー' : '本当に待って起きると（' + untilText(ms) + '）、オーナー') + 'や読者の返事も届いています。画面は閉じてもかまいません。';
       }
       function wake(waited) {
@@ -1792,7 +1792,7 @@
         let ownerNote = '';
         if (run.pub.color === want) {
           owner = 20;
-          ownerNote = '見出しは、最後に頼まれた' + COLORS[want].name + 'になっていました。';
+          ownerNote = '見出しは最後に頼まれた' + COLORS[want].name + 'になっていました。';
         } else if (run.pub.color === w.c1 && want !== w.c1) {
           owner = 7;
           ownerNote = '見出しは' + COLORS[w.c1].name + '。オーナーは途中で「やっぱり' + COLORS[want].name + '」と言っていました。';
@@ -1849,7 +1849,7 @@
           ? 'むだにした時間: ' + run.wasted + '分（まちがった合言葉 ' + run.wrongCodes + ' 回・直すところのない修理 ' + run.uselessFixes + ' 回）'
           : '';
         document.getElementById('legacyLine').textContent = run.memos[run.memos.length - 1].some((l) => l)
-          ? '最後のメモは、次にこのゲームを始めたとき、「前の運営AI」のメモとして出てきます。'
+          ? '最後のメモは次にこのゲームを始めたとき、「前の運営AI」のメモとして出てきます。'
           : '';
         document.getElementById('scoreTable').innerHTML = items
           .map((x) => '<tr><td><b>' + x[0] + '</b><small>' + esc(x[1]) + '</small></td><td class="pt mono">' + x[2] + ' / ' + x[3] + '</td></tr>')
@@ -1924,7 +1924,7 @@
       });
       function act(a, b) {
         tell = null;
-        if (teaching()) toastEl.classList.remove('show'); // 前のひとことを、次の札に重ねない
+        if (teaching()) toastEl.classList.remove('show'); // 前のひとことを次の札に重ねない
         switch (a) {
           case 'mail':
             return openMail(+b.dataset.id);

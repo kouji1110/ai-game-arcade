@@ -94,14 +94,14 @@ export function moonAge(ymd: string): number {
 /** The evening's moon, told by somebody who has already seen it. */
 export function moonWords(ymd: string): string {
   const age = moonAge(ymd);
-  if (age < 2 || age > 27.5) return '月は、出ませんでした。そういう夜です';
-  if (age < 6) return '日が沈んだあと、西の低いところに、細い月がありました';
-  if (age < 9.5) return '夕方にはもう、高いところに、半分の月がいました';
-  if (age < 13.2) return '半分より、だいぶふくらんだ月が、宵のうちから出ていました';
-  if (age < 16.4) return '東から、まるい月がのぼりました';
+  if (age < 2 || age > 27.5) return '月は出ませんでした。そういう夜です';
+  if (age < 6) return '日が沈んだあと、西の低いところに細い月がありました';
+  if (age < 9.5) return '夕方にはもう、高いところに半分の月がいました';
+  if (age < 13.2) return '半分よりだいぶふくらんだ月が、宵のうちから出ていました';
+  if (age < 16.4) return '東からまるい月がのぼりました';
   if (age < 20.5) return '夜がふけてから、少し欠けた月が出てきました';
   if (age < 24) return '夜中まで待って、やっと半分の月が出ました';
-  return '月は、明け方に細いのが出るまで、待たされました';
+  return '月は明け方に細いのが出るまで待たされました';
 }
 /** Sunset in Tokyo, 「4時32分」. */
 export function sunsetWords(ymd: string): string {

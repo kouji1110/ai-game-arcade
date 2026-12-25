@@ -62,7 +62,7 @@ let told = null; // 「向きがちがう」と言った2つ
 let glow = null; // { a, b, t } 合う所
 let flash = []; // つながった所が光る
 let since = 0;
-let late = null; // つなぎ終わったあとの、皿の置き場所
+let late = null; // つなぎ終わったあとの皿の置き場所
 let light = 0.8;
 let hintStep = 9;
 let back = null;
@@ -132,7 +132,7 @@ function start(m) {
   setPhase('look');
   fit();
   sfx.wake();
-  tell(m.kind === 'stage' ? `${spec.who}「${spec.why}」` : m.kind === 'daily' ? `かけらは ${table.plates[0].pieces.length}つ` : '割りたい所を、押す');
+  tell(m.kind === 'stage' ? `${spec.who}「${spec.why}」` : m.kind === 'daily' ? `かけらは ${table.plates[0].pieces.length}つ` : '割りたい所を押す');
 }
 /** 割れて、散らばる */
 function drop() {
@@ -183,9 +183,9 @@ function fitIn(g, turnOnly) {
     // 「向きがちがう」と言われてまわしたら、合ったときに知らせる
     else if (turnOnly && told?.g === g && table.groups.includes(told.mate)) {
       const right = told.mate.r === g.r;
-      return tell(right ? '向きが合った。割れ目へ、重ねる' : '相手は、合っている。向きがちがう');
+      return tell(right ? '向きが合った。割れ目へ重ねる' : '相手は合っている。向きがちがう');
     }
-    if (w && !(turnOnly && w.kind === 'other')) tell({ turn: '相手は、合っている。向きがちがう', near: 'おしい。あと少し、ずれている', other: 'この2つは、となりではない' }[w.kind]);
+    if (w && !(turnOnly && w.kind === 'other')) tell({ turn: '相手は合っている。向きがちがう', near: 'おしい。あと少しずれている', other: 'この2つは、となりではない' }[w.kind]);
     else if (hintStep === 9 && !glow) status();
     return;
   }
@@ -269,7 +269,7 @@ function ready() {
       }),
     );
     $('lendOk').disabled = true;
-    setTimeout(() => phase === 'lend' && tell('1つ足りない。ほかの割れた皿から、借りる'), 500);
+    setTimeout(() => phase === 'lend' && tell('1つ足りない。ほかの割れた皿から借りる'), 500);
   } else goldTime();
 }
 $('lendOk').onclick = () => goldTime();
@@ -425,7 +425,7 @@ $('hint').onclick = () => {
     if (step === 2 && p[0].r !== p[1].r) rotate(p[1], ((p[0].r - p[1].r + 12) % 8) - 4, heart(table, p[1]));
     asked = { a: p[0], b: p[1] };
     glow = { ...asked, t: now(), at: step > 1 };
-    tell(['この2つが、つながる（もう一度で、向き）', '向きが合った。オレンジの線を、重ねる'][step - 1]);
+    tell(['この2つが、つながる（もう一度で、向き）', '向きが合った。オレンジの線を重ねる'][step - 1]);
     top(p[1]);
     sel = p[1];
     if (p[0].r !== p[1].r) $('live').textContent = '向きがちがいます';
@@ -804,9 +804,9 @@ function finish() {
   keep();
   notes();
   const straight = moves <= min && !hints;
-  $('endLine').textContent = mode.kind === 'stage' ? `「${spec.after}」` : straight ? '一度もまちがえずに、直りました' : '直りました';
+  $('endLine').textContent = mode.kind === 'stage' ? `「${spec.after}」` : straight ? '一度もまちがえずに直りました' : '直りました';
   const pieces = table.plates.reduce((s, q) => s + q.pieces.length - (q.lost >= 0 ? 1 : 0), 0);
-  $('endMore').textContent = `${pieces}かけらを、${moves}手で${straight ? '。これより少ない手はありません' : hints ? `（ヒント ${hints}回）` : `（まよわなければ ${min}手）`}`;
+  $('endMore').textContent = `${pieces}かけらを${moves}手で${straight ? '。これより少ない手はありません' : hints ? `（ヒント ${hints}回）` : `（まよわなければ ${min}手）`}`;
   const next = mode.kind === 'stage' && mode.i + 1 < STAGES.length;
   $('on').textContent = next ? '次の皿' : mode.kind === 'free' ? '別の皿を割る' : '食器棚に しまう';
   $('on').onclick = () => (next ? start({ kind: 'stage', i: mode.i + 1 }) : mode.kind === 'free' ? choose() : (title(), shelf()));
@@ -816,7 +816,7 @@ function finish() {
   const image = photo();
   const name = mode.kind === 'daily' ? `今日の皿 ${md(today())}` : mode.kind === 'free' ? spec.name : `「${spec.name}」`;
   try {
-    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `割れてからの皿\n${name} ${pieces}かけらを ${moves}手で\n${straight ? '一度もまちがえずに、直りました' : '金でつないで、直りました'}`, ...(image ? { image } : {}) }, location.origin);
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `割れてからの皿\n${name} ${pieces}かけらを ${moves}手で\n${straight ? '一度もまちがえずに直りました' : '金でつないで直りました'}`, ...(image ? { image } : {}) }, location.origin);
   } catch {
     /* ひとりで開いているとき */
   }
@@ -966,13 +966,13 @@ function help() {
     <li>かけらが足りない皿は、ほかの割れた皿から、もようを選んで借ります。昔からある直し方で、「呼び継ぎ」といいます。</li>
     <li>左下の小さな皿を押すと、割れる前の皿が見られます。</li>
     <li>ぜんぶつながったら、割れ目を押すと、金が流れます。</li>
-    <li>動かした回数が「手」です。まわすのは、数えません。</li>
+    <li>動かした回数が「手」です。まわすのは数えません。</li>
     <li>キーボード: N 次のかけら／矢印 動かす／R まわす／Enter 置く／H ヒント</li>
   </ul><button class="btn main" data-close>とじる</button>`);
 }
 function notes() {
   const i = STAGES.findIndex((_, k) => !cleared(k));
-  $('goNote').textContent = done() ? (i < 0 ? '8枚とも、直りました' : `${i + 1}枚め ${STAGES[i].name}`) : '';
+  $('goNote').textContent = done() ? (i < 0 ? '8枚とも直りました' : `${i + 1}枚め ${STAGES[i].name}`) : '';
   const day = save.day?.date === today() ? save.day : null;
   $('dayNote').textContent = day ? `${day.m}手で直した` : `${md(today())}`;
 }

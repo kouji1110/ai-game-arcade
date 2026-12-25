@@ -17,7 +17,7 @@ describe('線から体を作る', () => {
   it('makes a closed line a body and open lines legs that bend', () => {
     const rig = buildRig(WALKER)!;
     expect(rig.bodies).toHaveLength(1);
-    expect(rig.hinges.length).toBe(4); // つけ根2つと、ひざ2つ
+    expect(rig.hinges.length).toBe(4); // つけ根2つとひざ2つ
     expect(rig.eye).not.toBeNull();
   });
 
@@ -341,7 +341,7 @@ describe('歩きかた集め', () => {
     for (const [id, { g }] of found) expect(awayFrom(watch(rig, g), id)).toBe(0);
     const near = { m: 4, up: 0.9, fly: 0.12, turns: 0.75 };
     expect(awayFrom(near, 'roll-stick')).toBeGreaterThan(awayFrom(near, 'up-stick'));
-    expect(shortOf(near, 'roll-walk')).toBe('いちばん近い子は、0.75回転しました。1回転で入ります。');
+    expect(shortOf(near, 'roll-walk')).toBe('いちばん近い子は0.75回転しました。1回転で入ります。');
     expect(shortOf(near, 'up-stick')).toContain('1.2秒');
     const empty = WAYS.find((w) => !hunt.found[w.id])!.id;
     const aimed = createHunt(rig, 3, hunt.found, [], empty);

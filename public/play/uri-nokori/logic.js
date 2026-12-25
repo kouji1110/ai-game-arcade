@@ -134,11 +134,11 @@ export function nameOf(bag) {
   if (got) return got.pair.name;
   if (broken(bag).length) return 'ちゃんと、つつめばよかった福袋';
   const kinds = new Set(bag.map((id) => byId[id].kind));
-  if (kinds.size === 1) return { food: 'ぜんぶ、食べられる福袋', toy: '宿題が、おわらない福袋', wear: '着て帰れる福袋', tool: '物置が、にぎわう福袋', luck: 'いいことしか、起きない福袋' }[[...kinds][0]];
-  if (bag.every((id) => byId[id].heavy)) return '持って帰るのが、たいへんな福袋';
+  if (kinds.size === 1) return { food: 'ぜんぶ、食べられる福袋', toy: '宿題がおわらない福袋', wear: '着て帰れる福袋', tool: '物置がにぎわう福袋', luck: 'いいことしか起きない福袋' }[[...kinds][0]];
+  if (bag.every((id) => byId[id].heavy)) return '持って帰るのがたいへんな福袋';
   if (bag.every((id) => byId[id].yen <= 200)) return 'ぜんぶで、おつりが来る福袋';
   const ups = open(bag, 'hito').filter((s) => s.why === 'up').length;
-  if (ups === GIFT - 1) return 'だんだん、よくなる福袋';
-  if (open(bag, 'hito').filter((s) => s.why === 'down').length === GIFT - 1) return 'はじめが、いちばんの福袋';
+  if (ups === GIFT - 1) return 'だんだんよくなる福袋';
+  if (open(bag, 'hito').filter((s) => s.why === 'down').length === GIFT - 1) return 'はじめがいちばんの福袋';
   return `けっきょく、${byId[bag.at(-1)].name}の福袋`;
 }

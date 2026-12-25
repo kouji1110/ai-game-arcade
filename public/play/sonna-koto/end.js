@@ -32,10 +32,10 @@ export function ending({ more, own }) {
   $('end').innerHTML =
     `<header class="bar"><button class="icon" data-home aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button></header>` +
     `<div class="fin"><div class="grin">${grin(isGold)}</div><h2>歯が、32本そろいました</h2>` +
-    `<p>32の一言が、のべ${people}人の口を通りました。<br>そのまま伝わったものは、1つもありません。</p>` +
+    `<p>32の一言がのべ${people}人の口を通りました。<br>そのまま伝わったものは、1つもありません。</p>` +
     `<div class="all">${IDS.map((id) => `<span>${face(id)}</span>`).join('')}</div>` +
-    `<p class="word">「聞いたとおりに、話しただけです」</p>` +
-    `<div class="pair"><button class="btn" id="endMore">${left ? `金歯は、あと${left}本` : '32問の一覧'}</button><button class="btn main" id="endOwn">自分の一言を流す</button></div></div>`;
+    `<p class="word">「聞いたとおりに話しただけです」</p>` +
+    `<div class="pair"><button class="btn" id="endMore">${left ? `金歯はあと${left}本` : '32問の一覧'}</button><button class="btn main" id="endOwn">自分の一言を流す</button></div></div>`;
   play('same');
   if (!calm()) {
     [...$('end').querySelectorAll('rect')].forEach((t, i) => t.animate([{ transform: `translateY(${i < 16 ? -30 : 30}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, delay: 200 + (i % 16) * 55, easing: 'ease-out', fill: 'backwards' }));
@@ -44,6 +44,6 @@ export function ending({ more, own }) {
   $('endMore').onclick = more;
   $('endOwn').onclick = own;
   $('endOwn').focus({ preventScroll: true });
-  live(`歯が、32本そろいました。金歯は${g}本。32の一言が、のべ${people}人の口を通りました。`);
-  endPhoto(grin(isGold, ' width="1200" height="540"'), people, g).then((image) => report(`「そんなこと、言ってない」32問、ぜんぶ解きました（金歯${g}本）。\n32の一言が、のべ${people}人の口を通って、そのまま伝わったものは1つもありません。`, image));
+  live(`歯が、32本そろいました。金歯は${g}本。32の一言がのべ${people}人の口を通りました。`);
+  endPhoto(grin(isGold, ' width="1200" height="540"'), people, g).then((image) => report(`「そんなこと、言ってない」32問、ぜんぶ解きました（金歯${g}本）。\n32の一言がのべ${people}人の口を通って、そのまま伝わったものは1つもありません。`, image));
 }

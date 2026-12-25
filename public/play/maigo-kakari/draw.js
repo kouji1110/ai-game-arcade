@@ -281,7 +281,7 @@ function post(c, o, flow, t, drum) {
 /** 画面のどこに、どの大きさで。 */
 export function frameOf(w, h, top, bottom, px) {
   const wide = w > h;
-  const seenW = W - 2.3; // 両がわの屋台は、少し外へはみ出す
+  const seenW = W - 2.3; // 両がわの屋台は少し外へはみ出す
   const s = wide ? Math.min(w / (H + 0.6), (h - top) / (seenW - 0.5)) : Math.min(w / seenW, (h - top - bottom) / (H - 1.2));
   const long = H * s;
   const cross = W * s;

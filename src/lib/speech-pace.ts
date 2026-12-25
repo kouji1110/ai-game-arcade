@@ -38,7 +38,7 @@ export function buildTimeline(text: string, cpm: number): Timeline {
   const per = 60 / cpm;
   const at: number[] = [];
   let t = 0;
-  let lineEmpty = true; // 今の行に、まだ文字がない
+  let lineEmpty = true; // 今の行にまだ文字がない
   for (const c of text) {
     at.push(t);
     if (c === '\n') {

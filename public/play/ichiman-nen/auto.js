@@ -30,7 +30,7 @@ export const lengthOfShot = (text, fast) => {
  */
 export function createDirector(rnd = Math.random) {
   let [cues, now, t, n] = [[], null, 0, 0];
-  const shown = new Map(); // 場所・種類を、さいごに見せたのは何番目か
+  const shown = new Map(); // 場所・種類をさいごに見せたのは何番目か
   const old = (key) => shown.get(key) ?? -1;
   const oldest = (list, key) => {
     const least = Math.min(...list.map((q) => old(key(q))));

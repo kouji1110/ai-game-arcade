@@ -16,7 +16,7 @@ export interface Shift {
 export function shiftAt(now: number, due: number): Shift {
   const at = upcomingShift(now, due);
   const line = untilNext(now, at);
-  return line.startsWith('次の回まで') ? { state: 'rest', left: line.replace('次の回まで、', ''), at } : { state: 'work', left: '', at };
+  return line.startsWith('次の回まで') ? { state: 'rest', left: line.replace('次の回まで', ''), at } : { state: 'work', left: '', at };
 }
 
 /** Degrees of the two hands, Japan time. */

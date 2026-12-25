@@ -31,9 +31,9 @@ export function openTown(signal: AbortSignal): void {
   // カメの部長
   let at: Tortoise | undefined;
   const lines = (t: Tortoise, name: string) =>
-    t.mood === 'asleep' ? 'すう……。朝の7時まで、寝ています。'
-    : t.mood === 'office' ? 'だれかを、待っているようです。'
-    : `${name}の前にいます。見ているあいだは、動きません。`;
+    t.mood === 'asleep' ? 'すう……。朝の7時まで寝ています。'
+    : t.mood === 'office' ? 'だれかを待っているようです。'
+    : `${name}の前にいます。見ているあいだは動きません。`;
   const showBubble = () => {
     if (!at) return;
     bubble.textContent = lines(at, spots[at.ref].spot);

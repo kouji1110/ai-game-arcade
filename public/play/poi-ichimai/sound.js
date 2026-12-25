@@ -57,7 +57,7 @@ function hiss(freq, to, q, dur, vol, type = 'bandpass', delay = 0) {
 }
 /** 水のしずくひとつ。 */
 const drip = (f, vol, delay = 0) => tone(f, f * 1.7, 0.09, vol, 'sine', delay);
-const SCALE = [0, 2, 4, 7, 9]; // お囃子の、ヨナ抜き
+const SCALE = [0, 2, 4, 7, 9]; // お囃子のヨナ抜き
 const note = (n) => 392 * 2 ** ((SCALE[n % 5] + 12 * Math.floor(n / 5)) / 12);
 
 export const sfx = {

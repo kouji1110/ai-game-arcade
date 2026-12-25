@@ -41,8 +41,8 @@ const pic = joinBase(base, `damashie/${trick.slug}.jpg`);
       </div>
     </div>
     <details class="lab-why">
-      <summary>どうして、だまされる？</summary>
-      <div><p>{trick.why}</p><p class="dm-known">名前：{trick.known} ここの絵は、同じしくみで、新しくかいたものです。</p></div>
+      <summary>どうしてだまされる？</summary>
+      <div><p>{trick.why}</p><p class="dm-known">名前：{trick.known} ここの絵は同じしくみで、新しくかいたものです。</p></div>
     </details>
     <NextPicks current={`trick:${trick.slug}`} first={`trick:${next.slug}`} all={{ href: damashiePath(base), label: 'だまし絵をぜんぶ見る' }} />
   </article>

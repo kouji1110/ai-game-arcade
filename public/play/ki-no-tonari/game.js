@@ -314,21 +314,21 @@ function say(what) {
     return;
   }
   if (first && !found.length) {
-    line.innerHTML = g?.things.some((o) => o.ch === '人') ? '<p><b>人が、庭におりた。</b><br />歩いて、木のとなりに着くと？</p>' : '<p><b>木のとなりに、人をおくと？</b><br />下の「人」を押してみる。</p>';
+    line.innerHTML = g?.things.some((o) => o.ch === '人') ? '<p><b>人が庭におりた。</b><br />歩いて木のとなりに着くと？</p>' : '<p><b>木のとなりに、人をおくと？</b><br />下の「人」を押してみる。</p>';
     return;
   }
   if (!hands) {
-    line.innerHTML = '<p><b>つぎは、あなたの手で。</b><br />木を引っぱって、もう1本の木にかさねると？</p>';
+    line.innerHTML = '<p><b>つぎはあなたの手で。</b><br />木を引っぱって、もう1本の木にかさねると？</p>';
     return;
   }
   const can = within();
   if (!can.length) {
-    line.innerHTML = found.length === TOTAL ? `<p><b>${TOTAL}字、ぜんぶ見つけた。</b><br />あとは、ながめるだけの庭。</p>` : '<p>朝を、もう1度見る。日が、地面から出るところ。</p>';
+    line.innerHTML = found.length === TOTAL ? `<p><b>${TOTAL}字、ぜんぶ見つけた。</b><br />あとは、ながめるだけの庭。</p>` : '<p>朝をもう1度見る。日が地面から出るところ。</p>';
     return;
   }
   if (!can.some((r) => r[0] === riddle)) riddle = (can.find((r) => EASY.includes(r[0])) ?? can[Math.floor(Math.random() * can.length)])[0];
   const r = recipeOf(riddle);
-  line.innerHTML = `${sum(r)}<p><b>「${r.yomi}」</b><br />なにを、かさねる？</p>${can.length > 1 ? '<button class="quiet" data-do="other">べつの字</button>' : ''}`;
+  line.innerHTML = `${sum(r)}<p><b>「${r.yomi}」</b><br />なにをかさねる？</p>${can.length > 1 ? '<button class="quiet" data-do="other">べつの字</button>' : ''}`;
 }
 function pick(o) {
   picked = o;
@@ -375,13 +375,13 @@ function showCard(now) {
   card.className = c.ch ? 'card' : 'card wide';
   if (c.ch) {
     const r = recipeOf(c.ch);
-    const from = r.a === '一' || r.b === '一' ? '日が、のぼるとき' : [...r.a, r.b].join(' ＋ ');
+    const from = r.a === '一' || r.b === '一' ? '日がのぼるとき' : [...r.a, r.b].join(' ＋ ');
     card.innerHTML = `<div class="big ${hueOf(c.ch)}">${c.ch}</div><div class="from">${from}<span>${r.yomi}</span></div><p>${r.say}</p>`;
     if (!picked) say();
   } else if (c.more) {
     card.innerHTML = `<p><b>新しい字が来た。</b> ${c.more.join('　')}</p>`;
     play('more');
-  } else card.innerHTML = `<p><b>${TOTAL}字、ぜんぶ見つけた。</b><br />庭は、このまま置いておけます。</p>`;
+  } else card.innerHTML = `<p><b>${TOTAL}字、ぜんぶ見つけた。</b><br />庭はこのまま置いておけます。</p>`;
   card.hidden = false;
   cardEnd = now + (c.ch ? (cards.length ? 2600 : 4600) : 2600);
 }
@@ -402,13 +402,13 @@ function book() {
     opened = ch;
     for (const b of $('grid').children) b.setAttribute('aria-pressed', b.dataset.ch === ch);
     if (!ch) {
-      $('entry').innerHTML = `<div><h3>${found.length ? '字を押すと、読みとひとこと。' : 'まだ、1字もない。'}</h3><p>四角は、まだ見つけていない字。形は、ならびかた。</p></div>`;
+      $('entry').innerHTML = `<div><h3>${found.length ? '字を押すと、読みとひとこと。' : 'まだ、1字もない。'}</h3><p>四角はまだ見つけていない字。形はならびかた。</p></div>`;
       return;
     }
     const r = recipeOf(ch);
     $('entry').innerHTML = known(ch)
       ? `<span class="big ${hueOf(ch)}">${ch}</span><div><h3>${r.yomi}</h3><p>${r.say}</p><button data-put="${ch}">庭に出す</button></div>`
-      : `${shape(r.how)}<div><h3>${can.has(ch) ? `「${r.yomi}」` : HOW[r.how]}</h3><p>${ch === '旦' ? '日がのぼるのを、待つ。' : ch === '炭' && can.has(ch) ? '灰は、木を燃やすとできる。' : can.has(ch) ? 'いまある字で、作れる。' : 'もとになる字が、まだ来ていない。'}</p></div>`;
+      : `${shape(r.how)}<div><h3>${can.has(ch) ? `「${r.yomi}」` : HOW[r.how]}</h3><p>${ch === '旦' ? '日がのぼるのを待つ。' : ch === '炭' && can.has(ch) ? '灰は木を燃やすとできる。' : can.has(ch) ? 'いまある字で作れる。' : 'もとになる字がまだ来ていない。'}</p></div>`;
   };
   show(opened && RECIPES.some((r) => r[0] === opened) ? opened : null);
   $('grid').onclick = (e) => {
@@ -439,7 +439,7 @@ function photo() {
 function snap() {
   pick(null);
   const now = [...new Set(g.things.map((o) => o.ch[0]))].slice(0, 12).join(' ');
-  const text = `字の庭で、漢字を${found.length}字見つけた。${now ? `\nいまの庭: ${now}` : ''}`;
+  const text = `字の庭で漢字を${found.length}字見つけた。${now ? `\nいまの庭: ${now}` : ''}`;
   let image;
   try {
     image = photo();

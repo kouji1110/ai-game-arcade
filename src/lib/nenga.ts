@@ -13,9 +13,9 @@ export const SHAPES: Record<ShapeId, { label: string; note: string; w: number; h
 };
 export type OddId = 'mafura' | 'kame' | 'sakasa';
 export const ODDS: Record<OddId, { label: string; note: string; ask: string }> = {
-  mafura: { label: 'マフラーの羊', note: 'やさしい', ask: '1匹だけ、赤いマフラーの羊がいます。' },
-  kame: { label: '羊ではないもの', note: 'ふつう', ask: '1匹だけ、羊ではないものがいます。' },
-  sakasa: { label: 'さかさまの羊', note: 'むずかしい', ask: '1匹だけ、さかさまの羊がいます。' },
+  mafura: { label: 'マフラーの羊', note: 'やさしい', ask: '1匹だけ赤いマフラーの羊がいます。' },
+  kame: { label: '羊ではないもの', note: 'ふつう', ask: '1匹だけ羊ではないものがいます。' },
+  sakasa: { label: 'さかさまの羊', note: 'むずかしい', ask: '1匹だけさかさまの羊がいます。' },
 };
 
 /** Part of the big picture an animal belongs to: field, the big sheep's wool, its face and legs. */

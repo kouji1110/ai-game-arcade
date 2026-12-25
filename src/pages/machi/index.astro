@@ -54,7 +54,7 @@ const firstLight = `(function (root) {
 })(document.currentScript.parentElement);`;
 ---
 
-<BaseLayout title="町の地図" description="このサイトのゲーム、小説、絵が、ひとつの町の中に建っています。歩いてえらべる地図です。カメの「部長」も、どこかにいます。" roomsRow={false} town={false}>
+<BaseLayout title="町の地図" description="このサイトのゲーム、小説、絵がひとつの町の中に建っています。歩いてえらべる地図です。カメの「部長」もどこかにいます。" roomsRow={false} town={false}>
   <div class="machi machi-wide" data-machi data-time="day">
     <script is:inline set:html={firstLight} />
     <div class="machi-town">
@@ -132,7 +132,7 @@ const firstLight = `(function (root) {
           </section>
         )
       }
-      <p class="machi-foot">夜になると、窓に明かりがつきます（日本時間）。地球のうらがわだけは、昼と夜がさかさまです。黒い名前は、棚やコーナーの入口。入った家の名前は、黄色になります。このブラウザの中だけの記録です。毎晩22時から30分は、町の消灯。入った家だけが光って、星座になります。</p>
+      <p class="machi-foot">夜になると、窓に明かりがつきます（日本時間）。地球のうらがわだけは、昼と夜がさかさまです。黒い名前は棚やコーナーの入口。入った家の名前は黄色になります。このブラウザの中だけの記録です。毎晩22時から30分は町の消灯。入った家だけが光って、星座になります。</p>
     </div>
     <script type="application/json" data-machi-names set:html={JSON.stringify(names).replace(/</g, '\\u003c')} />
     <script type="application/json" data-machi-spots set:html={JSON.stringify(spots).replace(/</g, '\\u003c')} />

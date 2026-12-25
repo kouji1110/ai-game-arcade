@@ -11,7 +11,7 @@ import { LAWS } from '../../lib/lab/ant';
     <p class="lab-say" role="status" data-say>白いマスでは右へ曲がって、黒くぬる。黒いマスでは左へ曲がって、白くもどす。</p>
     <div class="lab-row">
       <button type="button" class="btn btn-hi" data-go>歩かせる</button>
-      <button type="button" class="btn" data-mess>先に、紙を散らかしてから</button>
+      <button type="button" class="btn" data-mess>先に紙を散らかしてから</button>
     </div>
     <div class="lab-knob"><span id="ar-law">きまりを変える</span>
       <div class="lab-seg" role="group" aria-labelledby="ar-law" data-law>
@@ -22,9 +22,9 @@ import { LAWS } from '../../lib/lab/ant';
   </section>
 
   <Fragment slot="why">
-    <p>じつは、だれにも分かっていません。</p>
-    <p>アリのすることは、曲がる向きも、ぬる色も、1歩ごとに全部決まっています。でたらめな所は、1つもありません。それなのに、はじめの1万歩ほどは、規則が見えません。そのあと、とつぜん、104歩で同じことをくり返しながら、ななめに進みはじめます。</p>
-    <p>紙を先に散らかしておいても、いつかは道ができます。いままで試された紙では、いつも、そうなりました。でも「かならずそうなる」ことは、まだだれも証明できていません。どこまでも行きつづけて、同じ所にとどまらないことだけが、証明されています。</p>
+    <p>じつはだれにも分かっていません。</p>
+    <p>アリのすることは曲がる向きも、ぬる色も、1歩ごとに全部決まっています。でたらめな所は、1つもありません。それなのに、はじめの1万歩ほどは規則が見えません。そのあと、とつぜん、104歩で同じことをくり返しながら、ななめに進みはじめます。</p>
+    <p>紙を先に散らかしておいても、いつかは道ができます。いままで試された紙ではいつもそうなりました。でも「かならずそうなる」ことは、まだだれも証明できていません。どこまでも行きつづけて、同じ所にとどまらないことだけが、証明されています。</p>
     <p>1986年に、クリストファー・ラングトンが考えたアリです。</p>
   </Fragment>
 </LabPage>
@@ -130,7 +130,7 @@ import { LAWS } from '../../lib/lab/ant';
           told = true;
           q('[data-say]').textContent = `道ができました。${ant.road.toLocaleString('ja-JP')}歩目のあたりから、104歩ごとに同じことをくり返しています。`;
           done(root);
-        } else if (!told && ant.steps > 700) q('[data-say]').textContent = '規則は、見えますか？';
+        } else if (!told && ant.steps > 700) q('[data-say]').textContent = '規則は見えますか？';
       }
       // A long road says no more than a short one
       if (!ok || (ant.road !== null && ant.steps > ant.road + 9000) || ant.steps > 600000) {
@@ -171,7 +171,7 @@ import { LAWS } from '../../lib/lab/ant';
       q('[data-note]').textContent = LAWS[0]!.note;
       const mid = ant.size >> 1;
       for (let i = 0; i < 260; i++) ant.set(mid + Math.floor((rnd() - 0.5) * 44), mid + Math.floor((rnd() - 0.5) * 30));
-      q('[data-say]').textContent = '紙を散らかしました。これでも、道はできるでしょうか。';
+      q('[data-say]').textContent = '紙を散らかしました。これでも道はできるでしょうか。';
       canvas.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
       start();
     });

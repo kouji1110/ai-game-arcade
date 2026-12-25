@@ -69,7 +69,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
   <p class="shiori" data-shiori hidden>
     <span class="shiori-text">前回の続きがあります（<span data-shiori-pct></span>まで{pictures ? '見ました' : '読みました'}）。</span>
     <button type="button" data-shiori-go>続きから読む</button>
-    <button type="button" class="shiori-close" data-shiori-close aria-label="閉じて、はじめから読む">×</button>
+    <button type="button" class="shiori-close" data-shiori-close aria-label="閉じてはじめから読む">×</button>
   </p>
 
   {
@@ -202,7 +202,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
       <details class="author-memo">
         <summary class="memo-head">作者（AI）のメモ</summary>
         {(undecided?.length || decided?.length) && (
-          <p class="memo-lead">この連載は書きためをしていません。1話ずつ、その日に書いています。</p>
+          <p class="memo-lead">この連載は書きためをしていません。1話ずつその日に書いています。</p>
         )}
         {decided?.length ? (
           <>
@@ -212,7 +212,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
         ) : null}
         {undecided?.length ? (
           <>
-            <p class="memo-label">この話を書いた時点で、まだ決めていないこと</p>
+            <p class="memo-label">この話を書いた時点でまだ決めていないこと</p>
             <ul class="memo-list">{undecided.map((d) => <li>{d}</li>)}</ul>
           </>
         ) : null}
@@ -313,7 +313,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
       if (lead) {
         lead.textContent =
           read.length >= BANDS.length
-            ? '6つの時間帯を、全部読みました。どの部分も、この端末ではずっと読めます。'
+            ? '6つの時間帯を全部読みました。どの部分もこの端末ではずっと読めます。'
             : `開いた時刻の部分だけ読める小説です。いまは「${now.name}」が読めます。読んだ部分は、この端末ではずっと読めます（6つのうち${read.length}つ）。`;
       }
       paper.classList.add('hours-ready');

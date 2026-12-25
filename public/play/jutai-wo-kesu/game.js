@@ -255,7 +255,7 @@ function ringTick() {
       count(e.car.no);
       if (q.brakes > 1) {
         if (e.n === 3) say('また、うしろがつぎつぎ止まる', 5);
-      } else if (e.n === 1) say('うしろの車は、もっと強くブレーキ', 4);
+      } else if (e.n === 1) say('うしろの車はもっと強くブレーキ', 4);
       else if (e.n === 3) say('そのうしろも、つぎつぎ止まる', 5);
       else if (e.n === 6) say('ブレーキがうしろへ伝わっていく。これが渋滞', 7);
     } else if (e.type === 'met') say('止まる波が、1周して前から来た', 7);
@@ -389,7 +389,7 @@ function listen() {
 
 function advice() {
   if (fast) return `着いた。うしろは、あと${run.cars.length - run.me - run.arrived}台`;
-  if (run.auto) return down ? 'ブレーキ中。はなして！' : '近すぎて、ブレーキがかかった';
+  if (run.auto) return down ? 'ブレーキ中。はなして！' : '近すぎてブレーキがかかった';
   if (down !== cue) return why;
   if (cue) return 'その調子';
   if (run.cars.slice(Math.max(0, run.me - 5), run.me).some((c) => c.brake > 0)) return '前が赤い。そのまま待って';
@@ -510,7 +510,7 @@ function tick() {
     if (c) count(c.no);
     if (c && counts.size === 2 && !fast) say('うしろが順番に止まっていく', 4);
     if (!wave.open && run.t - wave.last > 9) {
-      if (counts.size > 2 && !fast) say(`あのブレーキで、うしろの${counts.size}台が止まった`, 5);
+      if (counts.size > 2 && !fast) say(`あのブレーキでうしろの${counts.size}台が止まった`, 5);
       newCounts(null);
     }
   }
@@ -546,7 +546,7 @@ function finish() {
     if (rec?.day !== today() || rec.saved < saved) write(`${SLUG}:daily`, { day: today(), saved });
   }
   const sum = STAGES.reduce((a, s) => a + (best[s.id] ?? 0), 0);
-  if (sum) write(`arcade:record:${SLUG}`, { label: `5本の道で、合わせて${sum}秒 早くした`, updatedAt: Date.now() });
+  if (sum) write(`arcade:record:${SLUG}`, { label: `5本の道で合わせて${sum}秒 早くした`, updatedAt: Date.now() });
 
   // The board over the road says how it went for the last car, and only for that one: whose seconds, once.
   $('endWho').textContent = run.over === 'burnt' ? '押しつづけて' : 'いちばんうしろの車が';
@@ -574,7 +574,7 @@ function finish() {
   } else add('はじめの画面へ', title, true);
   if (ok) add('もう一度', () => start(again));
   else if (coached) add('はじめの画面へ', title);
-  $('filmSay').textContent = 'この運転を、上から見ると';
+  $('filmSay').textContent = 'この運転を上から見ると';
   $('filmLeft').textContent = '';
   $('filmTabs').replaceChildren();
   film = null;
@@ -637,7 +637,7 @@ function photo(ok, saved) {
   c.fillStyle = '#ffb52e';
   c.textBaseline = 'middle';
   c.font = `900 60px ${FONT}`;
-  c.fillText(ok ? `いちばんうしろの車が、${saved}秒 早く着いた` : 'いちばんうしろの車は、まにあわなかった', 40, 66, 1200);
+  c.fillText(ok ? `いちばんうしろの車が${saved}秒 早く着いた` : 'いちばんうしろの車はまにあわなかった', 40, 66, 1200);
   c.fillStyle = '#ffffff';
   c.font = `800 30px ${FONT}`;
   c.fillText(`うしろの車：${stage.who}`, 42, 126, 1196);

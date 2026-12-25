@@ -161,7 +161,7 @@ function jubakoPill(text, x, y, size, back, fore, sc) {
 function drawJubakoRibbons() {
   jubakoRibbons = jubakoRibbons.filter((r) => t < r.off);
   for (const r of jubakoRibbons) {
-    if (t < r.t0) continue; // 2行めは、少しあとから
+    if (t < r.t0) continue; // 2行めは少しあとから
     const sc = easeBack((t - r.t0) / 0.35) * Math.min(1, (r.off - t) / 0.15);
     jubakoPill(r.text, r.x, r.y, tall ? 18 : 24, C.ink, C.onInk, sc);
   }
@@ -235,7 +235,7 @@ function drawJubakoLead() {
     const first = placedN === 13;
     const wait = t - jubakoLead.idle;
     const kanji = NUM[curCard.n];
-    line(first ? (kbActive ? 'Enter で、紅の列に置く' : '紅を、紅の列に置く') : placedN === 14 ? `${kanji}は、どの列に置く？` : `さいごの${kanji}は、残りの1か所`);
+    line(first ? (kbActive ? 'Enter で紅の列に置く' : '紅を紅の列に置く') : placedN === 14 ? `${kanji}はどの列に置く？` : `さいごの${kanji}は残りの1か所`);
     if (kbActive) return;
     if (first || wait > 4) {
       const p = cellXY(jubakoBest());
@@ -248,7 +248,7 @@ function drawJubakoLead() {
     if (!jubakoLead.plate) jubakoLead.plate = placedN;
     if (placedN > jubakoLead.plate + 1) return jubakoLearn.done('plate');
     jubakoHand(HOLD.cx + HOLD.r * 0.35, HOLD.cy + HOLD.r * 0.1);
-    line('いらないカードは、取り皿へ');
+    line('いらないカードは取り皿へ');
   }
 }
 /** 取り皿を初めて使ったとき。 */

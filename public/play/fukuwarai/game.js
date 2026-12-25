@@ -278,7 +278,7 @@ function finish() {
   $('endLine').textContent = `「${text}」`;
   $('endOff').textContent = result.far?.text ?? '';
   $('endOff').classList.remove('on');
-  $('endBook').textContent = !newcomer ? '' : first ? 'へんな顔の ひとことは、ひとこと帳に たまる。' : 'へんな顔には、ひとことが出る。';
+  $('endBook').textContent = !newcomer ? '' : first ? 'へんな顔の ひとことは、ひとこと帳に たまる。' : 'へんな顔にはひとことが出る。';
   $('endMore').textContent = rest.slice(0, 2).map((s) => `「${lineOf(s)}」`).join('\n');
   $('pts').textContent = `${result.score}点`;
   $('cnt').textContent = `${known()}／${SAYINGS.length}`;
@@ -336,7 +336,7 @@ $('goList').onclick = () => {
 $('goBook').onclick = () =>
   card(`<h2 id="cardTitle">ひとこと帳<small>${known()}／${SAYINGS.length}</small></h2><div class="lines">${SAYINGS.map((s) => (save.heard[s.id] ? `<p class="has">${s.line}</p>` : `<p>${s.hint}</p>`)).join('')}</div><button class="btn" data-close>とじる</button>`, true);
 $('goHelp').onclick = () =>
-  card('<h2 id="cardTitle">遊び方</h2><ul><li>目かくしの人が、紙を 持っています。「上」「下」「左」「右」で 手が動き、つぎの声まで 止まりません。</li><li>「そこ！」で、紙を 置きます。置いた紙は 動かせません。</li><li>みんな、自分から見た 右と左で 動きます。</li><li>お手本と そっくりなら、高い点。へんな顔なら、顔が ひとこと 言います。</li><li class="keys">キーボードは、矢印キーで 声、スペースで「そこ！」。</li></ul><button class="btn" data-close>とじる</button>');
+  card('<h2 id="cardTitle">遊び方</h2><ul><li>目かくしの人が紙を 持っています。「上」「下」「左」「右」で 手が動き、つぎの声まで 止まりません。</li><li>「そこ！」で、紙を 置きます。置いた紙は 動かせません。</li><li>みんな、自分から見た 右と左で 動きます。</li><li>お手本と そっくりなら、高い点。へんな顔なら、顔が ひとこと 言います。</li><li class="keys">キーボードは矢印キーで 声、スペースで「そこ！」。</li></ul><button class="btn" data-close>とじる</button>');
 const nextOne = () => {
   const n = save.best.findIndex((b) => b === null);
   return n < 0 ? ROUNDS.length - 1 : n;

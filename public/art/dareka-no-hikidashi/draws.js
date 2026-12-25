@@ -92,7 +92,7 @@
     } },
     bib: { w: 21, h: 15, z: 0.1, draw(b) {
       b.box(21, 15, '#fbfaf6', 0.2); b.rect(-10.5, -7.5, 21, 3, '#2f7f8c'); words(b.g, 'p', 1.5, '市民マラソン 2018', 0, -5.4, WHITE, 'center');
-      words(b.g, 'p', 8.6, '417', 0, 4, INK, 'center'); words(b.g, 'p', 0.9, '番号は、申込書の希望です', 0, 6.4, PENCIL, 'center');
+      words(b.g, 'p', 8.6, '417', 0, 4, INK, 'center'); words(b.g, 'p', 0.9, '番号は申込書の希望です', 0, 6.4, PENCIL, 'center');
       for (const x of [-9.7, 9.7]) for (const y of [-6.7, 6.7]) { b.disc(x, y, 0.32, '#cfcabd'); b.line([[x - 0.5, y + 0.3], [x + 0.6, y - 0.3]], 0.12, '#8d9294'); }
     } },
     board: { w: 13, h: 9, z: 0.1, draw(b) {

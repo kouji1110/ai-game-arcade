@@ -16,9 +16,9 @@ const KASA = 1;
 const YUKATA = 6;
 
 export const EVENTS = {
-  ame: { name: '雨', note: '雨がふる。|全員が、かさを持ってくる。' },
-  dantai: { name: '団体さん', note: '旅館の団体さんが来る。|6人とも、同じ浴衣。' },
-  teiden: { name: '停電', note: 'とちゅうで、停電する。|人が、影だけになる。' },
+  ame: { name: '雨', note: '雨がふる。|全員がかさを持ってくる。' },
+  dantai: { name: '団体さん', note: '旅館の団体さんが来る。|6人とも同じ浴衣。' },
+  teiden: { name: '停電', note: 'とちゅうで、停電する。|人が影だけになる。' },
   bonen: { name: '忘年会', note: '忘年会の5人が来る。|いっぺんに来て、いっぺんに帰る。' },
   yuge: { name: '湯気', note: '湯気がひどい。|帰る人の、頭が見えない。' },
 };
@@ -69,7 +69,7 @@ export function guests(night, seed) {
   const bon = has('bonen') ? Math.floor(night.n * (has('dantai') ? 0.7 : 0.5)) : -1;
   const hide = hiddenIn(night.events);
   const keys = ['coat', 'head', 'item'].filter((k) => !hide.includes(k));
-  const near = 15; // 前後これだけの人とは、かぶらない
+  const near = 15; // 前後これだけの人とはかぶらない
   let last = 0;
   for (let i = 0; i < night.n; i++) {
     const inDant = dant >= 0 && i >= dant && i < dant + 6;
@@ -138,7 +138,7 @@ export function open(night, seed) {
   };
 }
 export const ARRIVE_WAIT = 7;
-export const EYE = 2.9; // 待ちきれない客が、入れる箱を見つめはじめてから、入れるまで
+export const EYE = 2.9; // 待ちきれない客が入れる箱を見つめはじめてから、入れるまで
 export const dark = (w) => w.night.events.includes('teiden') && w.done >= darkSpan(w.night.n)[0] && w.done < darkSpan(w.night.n)[1];
 export const empties = (w) => w.boxes.filter((b) => !b.who);
 export const left = (w) => w.night.n - w.done;
@@ -435,14 +435,14 @@ function only(mine, rows, mixes) {
   if (!best) return null;
   const luck = mixes.filter((m) => tests.some((t) => score(t, m) >= best.z)).length / mixes.length;
   if (luck > 0.04) return null;
-  return { feature: best.mark, axis: best.axis, z: best.z, ex: `${MARKS[best.mark].say(best.v)}は、${placeName(best.axis, best.p, rows)}` };
+  return { feature: best.mark, axis: best.axis, z: best.z, ex: `${MARKS[best.mark].say(best.v)}は${placeName(best.axis, best.p, rows)}` };
 }
 /** 「緑の服の3人は、五・六・十番」のような例を1つ。 */
 function together(mine, q) {
   const by = new Map();
   mine.forEach((l, i) => by.set(q.xs[i], [...(by.get(q.xs[i]) ?? []), l.box]));
   const [v, list] = [...by].filter(([, l]) => l.length > 1).sort((a, b) => near(b[1].map(() => 0), b[1]) * Math.sqrt(b[1].length) - near(a[1].map(() => 0), a[1]) * Math.sqrt(a[1].length))[0];
-  return `${MARKS[q.feature].say(v)}の${list.length}人は、${[...new Set(list.map((b) => b.n))].sort((a, b) => a - b).map((k) => NUMS[k]).join('・')}番`;
+  return `${MARKS[q.feature].say(v)}の${list.length}人は${[...new Set(list.map((b) => b.n))].sort((a, b) => a - b).map((k) => NUMS[k]).join('・')}番`;
 }
 /** 「赤い服は、いちばん上の段（5人のうち4人）」のような例を1つ。 */
 function example(mine, rule, rows) {
@@ -461,7 +461,7 @@ function example(mine, rule, rows) {
     const s = share * Math.sqrt(c);
     if (c >= 2 && (!best || s > best.s)) best = { s, v, p, c, of: total.get(v) };
   }
-  return best ? `${MARKS[rule.feature].say(best.v)}は、${placeName(rule.axis, best.p, rows)}（${best.of}人のうち${best.c}人）` : '';
+  return best ? `${MARKS[rule.feature].say(best.v)}は${placeName(rule.axis, best.p, rows)}（${best.of}人のうち${best.c}人）` : '';
 }
 /** 見つかった決まりを、ひとことで。 */
 export function sayHabit(h) {
@@ -471,23 +471,23 @@ export function sayHabit(h) {
     case 'rule':
       return `${cut(q)}${q2 ? `、${cut(q2)}` : ''}を分けていた`;
     case 'near':
-      return `同じ${{ coat: '色の服', head: 'かぶりもの', item: '持ちもの', shoe: '種類の靴' }[q.feature]}を、近くに集めていた`;
+      return `同じ${{ coat: '色の服', head: 'かぶりもの', item: '持ちもの', shoe: '種類の靴' }[q.feature]}を近くに集めていた`;
     case 'one':
       return `${q.ex}に決めていた`;
     case 'order':
-      return '来た順に、左上から入れていた';
+      return '来た順に左上から入れていた';
     case 'down':
-      return '来た順に、左の列から入れていた';
+      return '来た順に左の列から入れていた';
     case 'back':
-      return '来た順に、右下から入れていた';
+      return '来た順に右下から入れていた';
     case 'next':
       return '前の人のとなりへ、となりへと入れていた';
     case 'empty':
-      return `${q.ex}を、一度も使わなかった`;
+      return `${q.ex}を一度も使わなかった`;
     case 'few':
-      return 'まだ、分からない';
+      return 'まだ分からない';
     default:
-      return '決まりは、読みとれなかった';
+      return '決まりは読みとれなかった';
   }
 }
 

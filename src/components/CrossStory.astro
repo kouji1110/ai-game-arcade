@@ -45,7 +45,7 @@ const note = (t: string) => t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
       </div>
       <details class="cw-answer" data-answer><summary>答え</summary><p>{w.rows.map((r) => r.replaceAll('#', '■')).join('／')}</p></details>
       <div data-after>{w.after.map((t) => <p class="cw-note" set:html={note(t)} />)}</div>
-      {i < weeks.length - 1 && <p class="cw-skip" data-skip hidden><button type="button">解かずに、答えを見て次の日曜へ</button></p>}
+      {i < weeks.length - 1 && <p class="cw-skip" data-skip hidden><button type="button">解かずに答えを見て次の日曜へ</button></p>}
     </section>
   ))}
 </div>
@@ -164,11 +164,11 @@ const note = (t: string) => t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
           const other = only.has('タテ') ? 'ヨコ' : 'タテ';
           const lines = side.map((a) => side.map((b) => right.get(other === 'ヨコ' ? a * width + b : b * width + a) ?? '■').join(''));
           const found = $('found');
-          const read = `<p>${other}に、ならんだ字</p>${lines.filter((l) => other === 'ヨコ' || l !== '■'.repeat(width)).map((l) => `<b>${l}</b>`).join('')}`;
+          const read = `<p>${other}にならんだ字</p>${lines.filter((l) => other === 'ヨコ' || l !== '■'.repeat(width)).map((l) => `<b>${l}</b>`).join('')}`;
           if (quiet) found.innerHTML = read;
           else {
             // Two of three readers would rather have found it themselves.
-            found.innerHTML = '<p>カギのない向きにも、字がならびました。</p><button type="button">たしかめる</button>';
+            found.innerHTML = '<p>カギのない向きにも字がならびました。</p><button type="button">たしかめる</button>';
             found.querySelector('button')!.addEventListener('click', () => (found.innerHTML = read));
           }
           found.hidden = false;

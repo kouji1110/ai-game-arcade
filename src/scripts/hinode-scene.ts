@@ -273,7 +273,7 @@ export function drawSide(canvas: HTMLCanvasElement, run: Run, time: number): voi
     // Clear of the face of somebody lying down.
     let ly = clamp(line - (beach && run.eye < 0.7 ? 62 : 20), 14, h - 40);
     if (Math.abs(ly - ey) < 28) ly = ey > 60 ? ey - 28 : ey + 28;
-    label('日の光は、ここまで', 10, ly, '#ffe500', '#0f1014');
+    label('日の光はここまで', 10, ly, '#ffe500', '#0f1014');
   }
   label(eyeText, 10, ey, '#0f1014', '#ffffff');
   if (inLight(run) && run.count < run.seen.length && !beach) {

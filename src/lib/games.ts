@@ -40,7 +40,7 @@ const TAG_LABELS: Readonly<Record<string, string>> = {
 
 /** One-line notes shown on a tag's page, for tags whose meaning is not obvious from the label. */
 const TAG_NOTES: Readonly<Record<string, string>> = {
-  minna: 'スマホやタブレット1台を囲んで、2人以上で遊べるゲームです。人数は、ポスターの下に書いてあります。',
+  minna: 'スマホやタブレット1台を囲んで、2人以上で遊べるゲームです。人数はポスターの下に書いてあります。',
   'screen-reader':
     '画面を見なくても、キーボードと画面読み上げ（スクリーンリーダー）だけで最後まで遊べるゲームです。文字とボタンだけでできています。',
 };

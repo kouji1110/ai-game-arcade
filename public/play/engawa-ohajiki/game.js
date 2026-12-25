@@ -144,7 +144,7 @@ function next() {
     pick = { a: null, b: null, bad: false };
     const shooter = nameOf(g.turn);
     status(mode === 'futari' ? `${nameOf(1 - g.turn)}が線を引く番` : 'あなたが線を引く番', true);
-    say(mode === 'futari' || !save.faced ? `${shooter}に、はじかせる2枚を選ぶ` : '');
+    say(mode === 'futari' || !save.faced ? `${shooter}にはじかせる2枚を選ぶ` : '');
     go('choose');
   }
 }
@@ -162,7 +162,7 @@ function mull() {
 }
 function aimNow() {
   pull = null;
-  status(mode === 'futari' ? `${nameOf(g.turn)}がはじく番` : KIDS ? '' : save.pulled ? 'あなたがはじく番' : 'うしろへ引いて、はなす', true);
+  status(mode === 'futari' ? `${nameOf(g.turn)}がはじく番` : KIDS ? '' : save.pulled ? 'あなたがはじく番' : 'うしろへ引いてはなす', true);
   go('aim');
 }
 function kidsNext() {
@@ -285,8 +285,8 @@ function preview() {
   mood = pt > BORED && man.id !== 'bucho' ? 4 : faceNow();
   if (pick.bad) say('あいだに、じゃまなものがある');
   else if (mood === 4) say(talk('eat'));
-  else if (man.id === 'bucho') say('（顔が、まったく変わらない）');
-  else if (!save.faced) say(mood >= 2 ? 'こまった顔。これにしようか' : 'へいきな顔。ほかの2枚も、ためしてみよう');
+  else if (man.id === 'bucho') say('（顔がまったく変わらない）');
+  else if (!save.faced) say(mood >= 2 ? 'こまった顔。これにしようか' : 'へいきな顔。ほかの2枚もためしてみよう');
   else say('');
 }
 function giveIt() {
@@ -394,7 +394,7 @@ function lift(e) {
     $('ok').hidden = !(pick.a && pick.b && !pick.bad);
     if (pulled && !$('ok').hidden) {
       // はじくつもりで引いた: 先に、ボタン
-      say('さきに、黄色いボタンを押してね');
+      say('さきに黄色いボタンを押してね');
       $('ok').classList.remove('look');
       void $('ok').offsetWidth;
       $('ok').classList.add('look');
@@ -412,7 +412,7 @@ function flickBy(q) {
   const { a, b } = pair;
   if (!save.pulled && mode === 'vs' && (q.dx * (b.x - a.x) + q.dy * (b.y - a.y)) / dist(a, b) < -0.2) {
     sfx.tick();
-    return status('反対へ。うしろへ引いて、はなす', true);
+    return status('反対へ。うしろへ引いてはなす', true);
   }
   if (!save.pulled) {
     save.pulled = true;
@@ -786,9 +786,9 @@ function rules(f) {
   keep();
   sheet(`<h2 id="cardTitle">遊び方</h2>
     <ol class="how">
-      <li>あいてが引いた線のとおりに、はじく。その1枚だけに当たれば、もらえる</li>
-      <li>はずしたら、その1枚は、線を引いた人のもの</li>
-      <li>次は、こうたい。こんどは自分が線を引いて、あいてがはずしそうな2枚を、はじかせる</li>
+      <li>あいてが引いた線のとおりにはじく。その1枚だけに当たれば、もらえる</li>
+      <li>はずしたら、その1枚は線を引いた人のもの</li>
+      <li>次はこうたい。こんどは自分が線を引いて、あいてがはずしそうな2枚をはじかせる</li>
     </ol>
     <p class="note">さきに${GOAL}枚もらった人の勝ち。</p>
     <button class="btn main" data-do="ok">${then ? 'はじめる' : 'とじる'}</button>`);
@@ -818,16 +818,16 @@ function counted() {
   const h = habit(mine);
   const ok = mine.filter((q) => q.kind === 'ok').length;
   const miss = mine.length - ok;
-  if (!miss) return `${mine.length}回はじいて、ぜんぶ当てた。`;
-  const why = h.strong > h.weak && h.strong > 1 ? `${h.strong}回は、強すぎた。` : h.weak > h.strong && h.weak > 1 ? `${h.weak}回は、とどかなかった。` : '';
-  return `${mine.length}回はじいて、${ok}回当てた。${why}`;
+  if (!miss) return `${mine.length}回はじいてぜんぶ当てた。`;
+  const why = h.strong > h.weak && h.strong > 1 ? `${h.strong}回は強すぎた。` : h.weak > h.strong && h.weak > 1 ? `${h.weak}回はとどかなかった。` : '';
+  return `${mine.length}回はじいて${ok}回当てた。${why}`;
 }
 /** わたした2枚で、相手が何回失敗したか。 */
 function gave() {
   const his = g.shots.filter((q) => q.who === 1);
   const n = his.filter((q) => q.kind !== 'ok').length;
   if (!his.length) return '';
-  return n ? `${call()}には、${his.length}回のうち${n}回はずさせた。` : `${call()}は、${his.length}回ともはずさなかった。`;
+  return n ? `${call()}には${his.length}回のうち${n}回はずさせた。` : `${call()}は${his.length}回ともはずさなかった。`;
 }
 function finish() {
   go('over');
@@ -904,7 +904,7 @@ function photo() {
   const c = cv2.getContext('2d');
   picture(c, 1280, 800);
   const { me, he, won } = ended;
-  word(c, 800, 734, ended.mode === 'vs' ? `${man.name}に、${me}対${he}で${won ? '勝ち' : '負け'}` : `${nameOf(g.winner)}の勝ち`, 56, YELLOW, DARK);
+  word(c, 800, 734, ended.mode === 'vs' ? `${man.name}に${me}対${he}で${won ? '勝ち' : '負け'}` : `${nameOf(g.winner)}の勝ち`, 56, YELLOW, DARK);
   return cv2.toDataURL('image/jpeg', 0.88);
 }
 /** とったおはじきを、ともだちの前に、花の形にならべたところ。 */
@@ -944,7 +944,7 @@ function toDiary(kids, paint) {
 function send() {
   if (parent === window) return;
   const { me, he, won } = ended;
-  const text = ended.mode === 'vs' ? `縁側おはじき\n${man.name}に、${me}対${he}で${won ? '勝ち' : '負け'}\n${man.name}「${ended.line}」` : `縁側おはじき（ふたりで）\n${nameOf(g.winner)}が、${Math.max(me, he)}対${Math.min(me, he)}で勝ち`;
+  const text = ended.mode === 'vs' ? `縁側おはじき\n${man.name}に${me}対${he}で${won ? '勝ち' : '負け'}\n${man.name}「${ended.line}」` : `縁側おはじき（ふたりで）\n${nameOf(g.winner)}が${Math.max(me, he)}対${Math.min(me, he)}で勝ち`;
   let image;
   try {
     image = photo();
@@ -964,7 +964,7 @@ let upNext = 0;
 function refresh() {
   const i = PEOPLE.findIndex((_, k) => isOpen(k) && !save.who[k].won);
   upNext = i < 0 ? anyone() : i;
-  $('goNote').textContent = i < 0 ? (save.run > 1 ? `${save.run}連勝中` : 'だれが来るかな') : `あいては、${PEOPLE[i].name}`;
+  $('goNote').textContent = i < 0 ? (save.run > 1 ? `${save.run}連勝中` : 'だれが来るかな') : `あいては${PEOPLE[i].name}`;
   $('titleSound').textContent = sound.on ? '音 入' : '音 切';
   for (const b of ['titleSound', 'sound']) $(b).setAttribute('aria-pressed', String(sound.on));
 }

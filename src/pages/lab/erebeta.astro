@@ -115,7 +115,7 @@ const pct = (cars: number) => Math.round(chanceUp(HOME, cars) * 100);
       came = null;
       open = veil = 0;
       bars = Array.from({ length: FLOORS - 2 }, (_, i) => (i + 2 === floor ? many.filter(Boolean).length : ups(rnd, i + 2, cars)));
-      button.textContent = `もう一度、${TRIES}回`;
+      button.textContent = `もう一度${TRIES}回`;
       draw();
       result();
     };

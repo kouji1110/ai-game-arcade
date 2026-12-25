@@ -167,7 +167,7 @@ Mat skin(Hit h) {
 }
 vec3 radiance(vec3 ro, vec3 rd) {
   vec3 sum = vec3(0.0), w = vec3(1.0);
-  bool direct = true; // まだ、窓をじかに見てよい
+  bool direct = true; // まだ窓をじかに見てよい
   for (int b = 0; b < 6; b++) {
     Hit h = shootRay(ro, rd);
     if (h.t > 9e5) { sum += w * room(rd); break; }

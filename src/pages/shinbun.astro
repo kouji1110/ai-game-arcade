@@ -89,7 +89,7 @@ const days = Array.from({ length: DAYS }, (_, i) => dayOf(i + 1));
       </div>
     </div>
     <section class="nip-about">
-      <p>投票は、毎晩0時にしめきります。票が同じときは、カメの部長の前に小松菜を2枚ならべ、先に食べたほうに決めます。</p>
+      <p>投票は毎晩0時にしめきります。票が同じときは、カメの部長の前に小松菜を2枚ならべ、先に食べたほうに決めます。</p>
       <p><a class="btn btn-quiet" href={joinBase(base, 'radio/')}>同じ町のラジオを聞く</a> <a class="btn btn-quiet" href={joinBase(base, 'machi/')}>町の地図を見る</a></p>
     </section>
   </article>
@@ -260,8 +260,8 @@ const days = Array.from({ length: DAYS }, (_, i) => dayOf(i + 1));
       const d = dayOf(shown + 1);
       const when = shown === DAYS - 1 ? '今夜' : `${d.month}月${d.date}日の0時`;
       text('say', say ?? (open
-        ? own ? `投票しました。結果は、${when}に出る次の号で。しめきりまでは、変えられます。` : ask.note ?? `次の号は、${when}に出ます。`
-        : `「${optOf(shown, decisions[shown - 1].pick)}」に決まりました。${own ? (own === decisions[shown - 1].pick ? 'あなたの投票と同じです。' : 'あなたは、もう1つのほうでした。') : ''}`));
+        ? own ? `投票しました。結果は${when}に出る次の号で。しめきりまでは変えられます。` : ask.note ?? `次の号は${when}に出ます。`
+        : `「${optOf(shown, decisions[shown - 1].pick)}」に決まりました。${own ? (own === decisions[shown - 1].pick ? 'あなたの投票と同じです。' : 'あなたはもう1つのほうでした。') : ''}`));
       $('goto').hidden = shown >= last;
       $('call').hidden = !open || !!own;
     }

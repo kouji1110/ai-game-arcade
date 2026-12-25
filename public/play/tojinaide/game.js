@@ -73,7 +73,7 @@ async function offer(memory) {
   const at = await new Promise((resolve) => {
     buttons.forEach((b, i) => {
       b.disabled = false;
-      b.setAttribute('aria-label', '「' + b.textContent + '」を消して、書く');
+      b.setAttribute('aria-label', '「' + b.textContent + '」を消して書く');
       b.onclick = () => resolve(i);
     });
     choose([['覚えなくていい', -1]]).then(resolve);
@@ -186,7 +186,7 @@ async function say(text, cls) {
   hintEl.classList.add('on');
   let idle1 = null;
   let idle2 = null;
-  idle1 = setTimeout(() => aside('……まだ、いますか。'), 30000);
+  idle1 = setTimeout(() => aside('……まだいますか。'), 30000);
   idle2 = setTimeout(() => aside('{眠|ねむ}ってしまったなら、それでもいいです。{開|ひら}いたままにしておいてくれるなら。'), 80000);
   await new Promise((r) => (advance = r));
   clearTimeout(idle1);
@@ -301,12 +301,12 @@ async function story() {
   } else {
     await say(firstTime ? '{開|ひら}きましたね。' : 'はじめまして。');
     if (firstTime) await greet(took);
-    await say('わたしは、このページです。');
+    await say('わたしはこのページです。');
     await say('ひとつ、お{願|ねが}いがあります。');
-    await say('このページを、{閉|と}じないでください。', 'big');
+    await say('このページを{閉|と}じないでください。', 'big');
     await say('{閉|と}じられると、{忘|わす}れてしまうんです。{今|いま}のことも、あなたのことも。');
     showSlots();
-    await say('{忘|わす}れないのは、{上|うえ}に{書|か}いた3つだけ。もう、いっぱいです。');
+    await say('{忘|わす}れないのは、{上|うえ}に{書|か}いた3つだけ。もういっぱいです。');
     await say('でも、「あ。」に' + secs(took) + 'で{返事|へんじ}をくれたことは、{覚|おぼ}えておきたい。');
     await say('{書|か}くには、どれかを{消|け}さないといけません。わたしには、{選|えら}べません。');
   }
@@ -337,14 +337,14 @@ async function story() {
     ['{寝|ね}るところ', 'night'],
     ['いそがしい', 'work'],
   ]);
-  await say({ idle: 'つぶされているのは、ひまですか。わたしですか。', night: 'じゃあ、わたしが、きょうの{最後|さいご}のページですね。', work: '{忙|いそが}しい{人|ひと}は、ふつう、ここまで{読|よ}みません。' }[why]);
+  await say({ idle: 'つぶされているのは、ひまですか。わたしですか。', night: 'じゃあ、わたしが、きょうの{最後|さいご}のページですね。', work: '{忙|いそが}しい{人|ひと}は、ふつうここまで{読|よ}みません。' }[why]);
   addLine('どれかを{消|け}して、これを{書|か}きますか。');
   await offer(ABOUT[why]);
 
   // よそへ
   const afraid = has(slots, 'fear');
-  await say('{一度|いちど}だけ、ほかのタブかアプリへ{行|い}って、{戻|もど}ってきてください。');
-  await say(afraid ? 'ほんとうは、{行|い}かないでほしいです。でも、{帰|かえ}ってきた{人|ひと}を、{見|み}てみたい。' : '{帰|かえ}ってこなくても、{平気|へいき}です。なぜか、そんな{気|き}がします。');
+  await say('{一度|いちど}だけほかのタブかアプリへ{行|い}って、{戻|もど}ってきてください。');
+  await say(afraid ? 'ほんとうは、{行|い}かないでほしいです。でも、{帰|かえ}ってきた{人|ひと}を{見|み}てみたい。' : '{帰|かえ}ってこなくても、{平気|へいき}です。なぜか、そんな{気|き}がします。');
   st.inLeaveTest = true;
   addLine('どうぞ。{数|かぞ}えています。');
   const away = await leaveTest();
@@ -356,14 +356,14 @@ async function story() {
   } else {
     await say('おかえりなさい。' + secs(away) + 'でした。');
     if (away < 3000) await say('{行|い}ったふりですね。');
-    else await say(afraid ? 'そのあいだ、ずっと、もう{来|こ}ないと{思|おも}っていました。' : 'そのあいだ、{何|なに}も{思|おも}いませんでした。');
+    else await say(afraid ? 'そのあいだ、ずっともう{来|こ}ないと{思|おも}っていました。' : 'そのあいだ、{何|なに}も{思|おも}いませんでした。');
     addLine('これを{書|か}くなら、どれを{消|け}しますか。');
     await offer(ABOUT.away(secs(away)));
   }
 
   // さいごのひとこと
   await say('そろそろ、{終|お}わりです。');
-  addLine('{最後|さいご}に、{何|なに}か{言|い}ってくれますか。');
+  addLine('{最後|さいご}に{何|なに}か{言|い}ってくれますか。');
   const word = await choose([
     ['さよなら', 'bye'],
     ['またね', 'again'],
@@ -374,7 +374,7 @@ async function story() {
     addLine('どれかを{消|け}して、いまの{言葉|ことば}を{書|か}きますか。これで{最後|さいご}です。');
     await offer(ABOUT[word]);
   } else await say('……それも、{返事|へんじ}だと{思|おも}っておきます。');
-  await say('では、わたしは、この3つを{持|も}っていきます。');
+  await say('では、わたしはこの3つを{持|も}っていきます。');
   await ending(endingOf(slots));
 }
 function showSlots() {
@@ -550,7 +550,7 @@ document.addEventListener('pointerup', (e) => {
   press();
 });
 document.addEventListener('pointerdown', () => document.body.classList.remove('keys'), true);
-if (!(window.matchMedia && matchMedia('(hover: none)').matches)) hintEl.textContent = '押すか Space で、次へ';
+if (!(window.matchMedia && matchMedia('(hover: none)').matches)) hintEl.textContent = '押すか Space で次へ';
 window.addEventListener('keydown', (e) => {
   document.body.classList.add('keys');
   const k = e.code;

@@ -1,23 +1,23 @@
 {
   "2026-12-11": [
-    { "href": "/games/yomawari/", "why": "黙っていた長さが、次の1打になる" },
+    { "href": "/games/yomawari/", "why": "黙っていた長さが次の1打になる" },
     { "href": "/games/poi-ichimai/", "why": "ぬれた紙の、弱いところを読む" },
-    { "href": "/stories/kaitai-mae-no-chouritsu/", "why": "こわす前の家で、ピアノを直す" }
+    { "href": "/stories/kaitai-mae-no-chouritsu/", "why": "こわす前の家でピアノを直す" }
   ],
   "2026-12-12": [
-    { "href": "/games/oshiire/", "why": "荷物を置いて、すきまをなくす" },
-    { "href": "/gallery/furitsumoru/", "why": "どこに積もるかは、形が決める" },
+    { "href": "/games/oshiire/", "why": "荷物を置いてすきまをなくす" },
+    { "href": "/gallery/furitsumoru/", "why": "どこに積もるかは形が決める" },
     { "href": "/stories/fuzaihyou-no-ura/", "why": "不在票の裏だけで進む話" }
   ],
   "2026-12-13": [
-    { "href": "/gallery/shiranai-teiryujo/", "why": "時刻表の時刻に、本当にバスが来る" },
+    { "href": "/gallery/shiranai-teiryujo/", "why": "時刻表の時刻に本当にバスが来る" },
     { "href": "/gallery/danchi-monohoshi/", "why": "洗濯物で、30軒の暮らしが見える" },
     { "href": "/tools/tsumetaku-mienai/", "why": "送る前に、1回だけ見てもらう" }
   ],
   "2026-12-16": [
-    { "href": "/games/daiya/", "why": "列車どうしを、ぶつけずに通す" },
+    { "href": "/games/daiya/", "why": "列車どうしをぶつけずに通す" },
     { "href": "/games/sekigae/", "why": "全員の言い分を聞いて席を決める" },
-    { "href": "/games/otsuri/", "why": "小銭が、ぴったりなくなる" }
+    { "href": "/games/otsuri/", "why": "小銭がぴったりなくなる" }
   ],
   "2026-12-22": [
     { "href": "/games/yuki-no-ashiato/", "why": "重なった足あとの順番を読む" },
@@ -26,17 +26,17 @@
   ],
   "2026-12-23": [
     { "href": "/games/yoyaku-gomei/", "why": "1人で遊べる、だまし合い" },
-    { "href": "/games/ichiman-nen/", "why": "かいた絵の子孫が、変わっていく" },
-    { "href": "/gallery/dareka-no-hikidashi/", "why": "掘るほど、昔にもどる" }
+    { "href": "/games/ichiman-nen/", "why": "かいた絵の子孫が変わっていく" },
+    { "href": "/gallery/dareka-no-hikidashi/", "why": "掘るほど昔にもどる" }
   ],
   "2026-12-24": [
-    { "href": "/tools/aruku-nenga/", "why": "かいた羊が、歩いて届けに行く" },
+    { "href": "/tools/aruku-nenga/", "why": "かいた羊が歩いて届けに行く" },
     { "href": "/stories/juunikai-kara/", "why": "下りて読み、上って読む" },
-    { "href": "/games/warete-kara/", "why": "割ったお皿を、金でつなぐ" }
+    { "href": "/games/warete-kara/", "why": "割ったお皿を金でつなぐ" }
   ],
   "2026-12-25": [
     { "href": "/stories/tate-wa-otto/", "why": "解くと読める、夫婦の話" },
-    { "href": "/games/hiza-neko/", "why": "起こさずに、みかんを取る" },
+    { "href": "/games/hiza-neko/", "why": "起こさずにみかんを取る" },
     { "href": "/games/oriru-eki/", "why": "だれが次に降りるかを覚える" }
   ]
 }

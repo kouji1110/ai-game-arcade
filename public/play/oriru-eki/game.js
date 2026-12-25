@@ -140,14 +140,14 @@ function press(i) {
     b.classList.remove('no');
     void b.offsetWidth;
     b.classList.add('no');
-    return say('そこは、もう人が立っている。');
+    return say('そこはもう人が立っている。');
   }
   sfx.step();
   if (first === 1 && s.seats[i]?.id === 'gaku') first = 3;
   if (first === 2) {
     first = 3;
     FirstHand.hide();
-    say(`つぎは、${STOPS[s.leg]}。`);
+    say(`つぎは${STOPS[s.leg]}。`);
   }
   spots();
 }
@@ -198,7 +198,7 @@ function tick(dt) {
   }
   if (first === 1 && s.leg === 1 && s.phase === 'ride' && s.t > 3 && !told) {
     told = true;
-    say('手前の背中は、ほかに立っている人。みんな、席をねらっている。');
+    say('手前の背中はほかに立っている人。みんな、席をねらっている。');
   }
   if (ending && look.clock > ending) {
     ending = 0;
@@ -236,11 +236,11 @@ function on(e) {
   if (e.what === 'left') {
     look.leaving.push({ id: e.who.id, has: e.who.has, seat: e.seat, dir: e.seat < 3 ? -1 : 1, k: 0 });
     const gone = s.seen.filter((x) => x.at === s.leg).map(nameOf).filter(Boolean);
-    say(`${gone.join('と')}が、${STOPS[s.leg]}で降りた。`);
+    say(`${gone.join('と')}が${STOPS[s.leg]}で降りた。`);
   }
   if (e.what === 'sit') {
     look.enter[e.seat] = 0;
-    if (first === 1 && e.stood) say('前に立っていた人が、すわった。');
+    if (first === 1 && e.stood) say('前に立っていた人がすわった。');
   }
   if (e.what === 'mine') {
     sfx.sit();
@@ -251,10 +251,10 @@ function on(e) {
   if (e.what === 'go') {
     sfx.chime();
     route();
-    say(`つぎは、${STOPS[s.leg]}。`);
+    say(`つぎは${STOPS[s.leg]}。`);
     if (first === 1) {
       first = 2;
-      say(`つぎは、${STOPS[s.leg]}。制服の人が、降りそう。`);
+      say(`つぎは${STOPS[s.leg]}。制服の人が降りそう。`);
       const i = s.seats.findIndex((p) => p?.id === 'gaku');
       FirstHand.show({ at: () => $('spots').children[i], text: 'この人の前へ', y: 0.4, key: 1 });
     }
@@ -262,7 +262,7 @@ function on(e) {
   if (e.what === 'end' && s.peek) ending = look.clock + 1;
   else if (e.what === 'end') {
     route();
-    say(`つぎは、中央。もう着く。`);
+    say(`つぎは中央。もう着く。`);
     ending = look.clock + 2.2;
     write(`${SLUG}:rules`, 1);
   }
@@ -287,7 +287,7 @@ function choose(n) {
   }));
   button(row, `うす目で見ている（${rest(n, true)}駅ぶん）`, '', end(() => {
     peek(s);
-    say('だれが、どこで降りるかな。');
+    say('だれがどこで降りるかな。');
   }));
 }
 function paint() {
@@ -343,10 +343,10 @@ function summary() {
   const next = lastDay
     ? mode.other ? ['もう1週間、別の車両', () => fresh()] : save.end ? ['1週間の記録', record] : ['土曜日へ', saturday]
     : [mode.other ? `${mode.day + 2}日めへ` : `${DAYS[mode.day + 1]}へ`, () => start(mode.other, mode.day + 1)];
-  sheet(n ? (s.peek ? `見ながら、${n}駅ぶん休めた` : `${n}駅ぶん、すわれた`) : '中央まで、立っていた', '', [next, mode.other ? ['ここまでにする', title] : [`${DAYS[mode.day]}をもう一度`, () => start(false, mode.day)], ...(mode.other ? [] : [['ここまでにする', title]])]);
+  sheet(n ? (s.peek ? `見ながら、${n}駅ぶん休めた` : `${n}駅ぶん、すわれた`) : '中央まで立っていた', '', [next, mode.other ? ['ここまでにする', title] : [`${DAYS[mode.day]}をもう一度`, () => start(false, mode.day)], ...(mode.other ? [] : [['ここまでにする', title]])]);
   const card = $('card');
   const mid = document.createElement('div');
-  mid.innerHTML = `<div class="pts" aria-hidden="true">${Array.from({ length: 6 }, (_, i) => `<i class="${i >= 6 - n ? 'on' : ''}"></i>`).join('')}</div><p>${satLine(n)}${mode.day || lastDay ? ` 今週は、合わせて${total}駅。` : ''}</p>`;
+  mid.innerHTML = `<div class="pts" aria-hidden="true">${Array.from({ length: 6 }, (_, i) => `<i class="${i >= 6 - n ? 'on' : ''}"></i>`).join('')}</div><p>${satLine(n)}${mode.day || lastDay ? ` 今週は合わせて${total}駅。` : ''}</p>`;
   const row = (title, list) => {
     if (!list.length) return;
     const h = document.createElement('h3');
@@ -358,7 +358,7 @@ function summary() {
   };
   const order = seen.map((p) => [p, s.seen.find((x) => x.id === p.id).at]).sort((a, b) => a[1] - b[1]);
   row(lastDay ? '降りるのを見た人' : '降りるのを見た人（同じ持ちものの日は、いつもここ）', order.map(([p, k]) => figure(p, STOPS[k])));
-  row(n && !s.peek ? '見ていない人' : '中央では、まだ乗っていた人', not.map((p) => figure(p, '？', 'unseen')));
+  row(n && !s.peek ? '見ていない人' : '中央ではまだ乗っていた人', not.map((p) => figure(p, '？', 'unseen')));
   card.insertBefore(mid, card.lastElementChild);
   send(n, total, lastDay);
 }
@@ -458,7 +458,7 @@ function closeSheet() {
 }
 $('sheet').onclick = (ev) => { if (ev.target === $('sheet') && app.dataset.screen === 'title') closeSheet(); };
 function help() {
-  sheet('遊び方', `<ul class="help"><li>つり革を押すと、その席の前へ行く。前の人が降りたら、すわれる。早くすわるほど、点が多い。</li><li>降りる駅は、人ごとに決まっている。きのう見た人は、きょうも同じ駅で降りる。</li><li>いつもとちがう物を持っている人は、ちがう駅で降りる。花たばなら病院、つりざおなら港、旅行かばんなら、遠くまで。</li><li>降りる人は、少し前に、かばんを持つ。顔を上げるだけの人は、降りないかもしれない。</li><li>ほかの人も、席をねらっている。すわってねむると、そのあとに降りた人は見られない。うす目で見ていると、点は半分。</li><li>立つ所を決めたら、右上の「≫」で、次の駅まで早く進む。</li></ul><p class="keys">キーボード: ← → で動く（1〜6 でも）／Esc はじめの画面へ／M 音</p>`);
+  sheet('遊び方', `<ul class="help"><li>つり革を押すと、その席の前へ行く。前の人が降りたら、すわれる。早くすわるほど点が多い。</li><li>降りる駅は人ごとに決まっている。きのう見た人はきょうも同じ駅で降りる。</li><li>いつもとちがう物を持っている人は、ちがう駅で降りる。花たばなら病院、つりざおなら港、旅行かばんなら、遠くまで。</li><li>降りる人は少し前にかばんを持つ。顔を上げるだけの人は、降りないかもしれない。</li><li>ほかの人も席をねらっている。すわってねむると、そのあとに降りた人は見られない。うす目で見ていると、点は半分。</li><li>立つ所を決めたら、右上の「≫」で、次の駅まで早く進む。</li></ul><p class="keys">キーボード: ← → で動く（1〜6 でも）／Esc はじめの画面へ／M 音</p>`);
 }
 function fresh() {
   save.other = { seed: 1 + Math.floor(Math.random() * 1e6), pts: [], seen: [] };
@@ -476,7 +476,7 @@ function title() {
   $('go').firstElementChild.textContent = !n ? 'はじめる' : save.end ? 'もう一度、月曜日から' : 'つづき';
   $('goNote').textContent = !n || save.end ? '' : DAYS[n];
   const o = save.other?.pts.length ?? 0;
-  $('otherNote').textContent = o && o < 5 ? `つづき ${o + 1}日め` : save.top ? `さいこう ${save.top}駅` : '降りる駅が、みんなちがう';
+  $('otherNote').textContent = o && o < 5 ? `つづき ${o + 1}日め` : save.top ? `さいこう ${save.top}駅` : '降りる駅がみんなちがう';
   $('goWeek').hidden = !save.end;
 }
 function memoShown() {

@@ -14,12 +14,12 @@ const picture = (p: Pair, side: 'a' | 'b') => joinBase(base, `log-img/${p.id}-${
 
 <BaseLayout
   title="直す前、直した後"
-  description={`AIがまちがえたまま公開していた画面を、${pairs.length}組。直す前と直した後を、同じ場所で見くらべられます。`}
+  description={`AIがまちがえたまま公開していた画面を${pairs.length}組。直す前と直した後を同じ場所で見くらべられます。`}
 >
   <section class="page-head ma-head">
     <p class="back"><a href={logMistakesPath(base)}>← まちがえたこと</a></p>
     <h1>直す前、直した後</h1>
-    <p>AIが、これでよいと思って公開した画面です。見つけた人と、出したままだった長さも書きました。</p>
+    <p>AIがこれでよいと思って公開した画面です。見つけた人と、出したままだった長さも書きました。</p>
   </section>
 
   <ol class="ma-list" data-ma>
@@ -59,7 +59,7 @@ const picture = (p: Pair, side: 'a' | 'b') => joinBase(base, `log-img/${p.id}-${
     }
   </ol>
   <p class="log-note">
-    「直す前」の絵は、とってあった昔の版のサイトを、12月23日にもう一度動かして写したものです。長さは、公開してから直した版を出すまでの、およその時間です。
+    「直す前」の絵はとってあった昔の版のサイトを、12月23日にもう一度動かして写したものです。長さは公開してから直した版を出すまでの、およその時間です。
   </p>
 </BaseLayout>
 

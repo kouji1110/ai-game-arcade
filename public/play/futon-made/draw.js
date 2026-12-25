@@ -417,14 +417,14 @@ export function road(c, W, H, w, o = {}) {
   const q = o.why;
   if (q && w.t - q.t < 2.2) {
     const m = q.mark;
-    const text = !m ? (q.why === 'hasty' ? '息が、はやすぎた' : '息が、とまった') : m.flat > m.all / 2 ? '帯の中で、坂がとぎれた' : UPHILL[m.k] ? '黄色い帯は、のぼりで通る' : `${m.k === 'fu' ? '赤い' : '水色の'}帯は、くだりで通る`;
+    const text = !m ? (q.why === 'hasty' ? '息がはやすぎた' : '息がとまった') : m.flat > m.all / 2 ? '帯の中で坂がとぎれた' : UPHILL[m.k] ? '黄色い帯はのぼりで通る' : `${m.k === 'fu' ? '赤い' : '水色の'}帯はくだりで通る`;
     c.font = `18px ${FONT}`;
     const tw = c.measureText(text).width + 26;
     const x = Math.max(tw / 2 + 6, nx);
     const up = y - 78 > 52 ? y - 78 : y + 26;
     box(c, x - tw / 2, up, tw, 32, 16, m ? TINT[m.k] : C.thread);
     word(c, text, x, up + 17, 18, C.night);
-  } else if (w.auto && o.rails) word(c, '体が、かってに息をした', Math.max(112, nx), y - 46, 18, C.lamp);
+  } else if (w.auto && o.rails) word(c, '体がかってに息をした', Math.max(112, nx), y - 46, 18, C.lamp);
 }
 export function car(c) {
   box(c, -19, -17, 37, 13, 5, C.thread);

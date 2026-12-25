@@ -9,7 +9,7 @@ const NET: [number, number][] = [[1, 1], [2, 1], [1, 0], [0, 1], [1, 2], [3, 1]]
 
 <LabPage slug="saikoro">
   <section class="lab-stage sai" data-sai aria-label="ふってみる">
-    <h2>まず、あなたから1つ選んでください</h2>
+    <h2>まずあなたから1つ選んでください</h2>
     <div class="sai-picks" role="group" aria-label="サイコロを選ぶ">
       {
         DICE.map((d, i) => (
@@ -39,7 +39,7 @@ const NET: [number, number][] = [[1, 1], [2, 1], [1, 0], [0, 1], [1, 2], [3, 1]]
         <rect x="12" y="30" width="9" height="9" rx="4" />
         <rect x="36" y="30" width="9" height="9" rx="4" />
       </svg>
-      <span><b>カメの部長</b><span data-kame aria-live="polite">お先に、どうぞ。</span></span>
+      <span><b>カメの部長</b><span data-kame aria-live="polite">お先にどうぞ。</span></span>
     </p>
     <div class="sai-play" data-play hidden>
       <p class="sai-heads"><span data-head="0"></span><span data-head="1"></span></p>
@@ -57,8 +57,8 @@ const NET: [number, number][] = [[1, 1], [2, 1], [1, 0], [0, 1], [1, 2], [3, 1]]
       </div>
     </div>
     <div class="sai-out" data-out hidden>
-      <h3>3つの組を、ぜんぶ数えると</h3>
-      <figure class="sai-ring"><div data-ring1></div><figcaption>矢印の先が、負けやすいほうです。2つのサイコロの出方36とおりを、ひとつずつ数えました。</figcaption></figure>
+      <h3>3つの組をぜんぶ数えると</h3>
+      <figure class="sai-ring"><div data-ring1></div><figcaption>矢印の先が負けやすいほうです。2つのサイコロの出方36とおりをひとつずつ数えました。</figcaption></figure>
       <p class="sai-why">大事なのは目の大きさではなく、相手より上になる回数です。だから、じゃんけんのように、ひと回りすることがあります。</p>
       <div data-result></div>
     </div>
@@ -80,7 +80,7 @@ const NET: [number, number][] = [[1, 1], [2, 1], [1, 0], [0, 1], [1, 2], [3, 1]]
         <figure class="sai-ring"><figcaption>1つずつのとき</figcaption><div data-ring1></div></figure>
         <figure class="sai-ring"><figcaption>2つずつのとき</figcaption><div data-ring2></div></figure>
       </div>
-      <p class="sai-note">%は、1つずつなら36とおり、2つずつなら1296とおりの出方を、ぜんぶ数えたものです。</p>
+      <p class="sai-note">%は、1つずつなら36とおり、2つずつなら1296とおりの出方をぜんぶ数えたものです。</p>
       <p class="sai-why" data-turned></p>
     </div>
   </section>
@@ -289,7 +289,7 @@ const NET: [number, number][] = [[1, 1], [2, 1], [1, 0], [0, 1], [1, 2], [3, 1]]
     let flight = 0;
     const settle = () => {
       const t = wait!;
-      q(second, '[data-say]').textContent = t.x === t.y ? `${t.x}と${t.y}で、引き分けです。` : `${t.x}と${t.y}で、${t.x > t.y ? 'あなた' : '部長'}の勝ちです。`;
+      q(second, '[data-say]').textContent = t.x === t.y ? `${t.x}と${t.y}で引き分けです。` : `${t.x}と${t.y}で、${t.x > t.y ? 'あなた' : '部長'}の勝ちです。`;
       onceKey.disabled = false;
     };
     const fly = loop(signal, (dt) => {
@@ -340,7 +340,7 @@ const NET: [number, number][] = [[1, 1], [2, 1], [1, 0], [0, 1], [1, 2], [3, 1]]
       q(second, '[data-turned]').textContent =
         flipped === exact.length
           ? '矢印が、3本とも反対を向きました。2つ足すと、よく出る数が変わって、どちらが上になりやすいかも変わるからです。'
-          : `矢印の${flipped}本が、反対を向きました。`;
+          : `矢印の${flipped}本が反対を向きました。`;
       const out = q(second, '[data-out]');
       out.hidden = false;
       out.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });

@@ -494,7 +494,7 @@ export function initGyakusan(signal: AbortSignal): void {
     const status = q('[data-status]');
     const text =
       isPractice(run)
-        ? '練習です。ほんとうは何分かかるかを、計っています'
+        ? '練習です。ほんとうは何分かかるかを計っています'
         : p.lateMin > 0
         ? `いま${spanText(p.lateMin)}おくれ。このままだと ${clockAt(p.arriveAt)} に${done}`
         : p.lateMin < 0

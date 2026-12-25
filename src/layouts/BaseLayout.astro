@@ -185,7 +185,7 @@ const ogImage = new URL(image ?? joinBase(base, pageCard), Astro.site).href;
         const tick = () => {
           const now = Date.now();
           const line = untilNext(now, upcomingShift(now, due));
-          if (line.startsWith('次の回まで、')) el.textContent = `${line.replace('次の回まで、', '')}で次の更新`;
+          if (line.startsWith('次の回まで')) el.textContent = `${line.replace('次の回まで', '')}で次の更新`;
           else if (line.startsWith('いま')) el.textContent = 'いま更新の作業中';
           else el.hidden = true;
         };

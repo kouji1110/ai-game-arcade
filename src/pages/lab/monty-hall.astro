@@ -4,7 +4,7 @@ import LabPage from '../../components/LabPage.astro';
 
 <LabPage slug="monty-hall">
   <section class="lab-stage" data-mh aria-label="自分でやってみる">
-    <h2>まず、自分で</h2>
+    <h2>まず自分で</h2>
     <div class="mh-doors">
       {[0, 1, 2].map((i) => (
         <button type="button" class="mh-door" value={i} aria-label={`ドア${i + 1}`}>
@@ -28,7 +28,7 @@ import LabPage from '../../components/LabPage.astro';
       <div class="lab-knob"><span id="mh-host">司会者は</span>
         <div class="lab-seg" role="group" aria-labelledby="mh-host" data-host>
           <button type="button" value="knows" aria-pressed="true">当たりを知っている</button>
-          <button type="button" value="slips" aria-pressed="false">知らずに、うっかり開けた</button>
+          <button type="button" value="slips" aria-pressed="false">知らずにうっかり開けた</button>
           <button type="button" value="mean" aria-pressed="false">いじわる</button>
         </div>
       </div>
@@ -45,8 +45,8 @@ import LabPage from '../../components/LabPage.astro';
   </section>
 
   <Fragment slot="why">
-    <p>最初に選んだドアが当たっているのは、3回に1回です。司会者が何を開けても、この「3回に1回」は変わりません。のこりの3回に2回は、当たりがほかの2つにあります。司会者は、その2つのうちの「はずれ」を、わざわざ消してくれます。だから、のこった1つに、3回に2回ぶんがぜんぶ集まります。</p>
-    <p>ドアを100にしてみてください。あなたが1つ選び、司会者が98のはずれを開けて、1つだけのこします。まだ、最初の1つを信じますか？</p>
+    <p>最初に選んだドアが当たっているのは、3回に1回です。司会者が何を開けても、この「3回に1回」は変わりません。のこりの3回に2回は、当たりがほかの2つにあります。司会者は、その2つのうちの「はずれ」をわざわざ消してくれます。だから、のこった1つに、3回に2回ぶんがぜんぶ集まります。</p>
+    <p>ドアを100にしてみてください。あなたが1つ選び、司会者が98のはずれを開けて、1つだけのこします。まだ最初の1つを信じますか？</p>
     <p><strong>ただし、司会者が当たりの場所を知らずに、たまたまはずれを開けたのなら、替えても替えなくても半々です。</strong>見えている景色はまったく同じなのに、答えがちがいます。司会者が当たりを開けてしまった回が、数えられずに消えているからです。いじわるな司会者は、当たりを選んだ人にだけ「替えますか？」と聞きます。替えたら、かならず負けます。</p>
   </Fragment>
 </LabPage>

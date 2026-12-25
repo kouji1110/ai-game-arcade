@@ -89,7 +89,7 @@ export function openStreet(town: HTMLElement, signal: AbortSignal): void {
     const face = el('span', 'lost-face');
     face.innerHTML = drawLost(item.id);
     const words = el('span', 'lost-what');
-    words.append(el('small', '', 'きょうの落とし物'), el('strong', '', `${item.name}が、落ちています`));
+    words.append(el('small', '', 'きょうの落とし物'), el('strong', '', `${item.name}が落ちています`));
     all.append(face, words, el('span', 'btn btn-hi', 'ひろう'));
     put('is-lying', all);
   };
@@ -115,7 +115,7 @@ export function openStreet(town: HTMLElement, signal: AbortSignal): void {
     const asked = !!ref && pocket.tried.includes(ref);
     if (ref && !asked) go.append(button(fresh ? 'btn btn-quiet' : 'btn btn-hi', `「${spot}」にとどける`, () => void knock(item, pic)));
     // 拾ったばかりのときは、いまいる家ではなく、地図のほうを目立たせる
-    if (!ref) words.append(el('p', 'lost-how', 'この町の、だれの物でしょう。作品のページのいちばん下で、その家にとどけられます。'));
+    if (!ref) words.append(el('p', 'lost-how', 'この町のだれの物でしょう。作品のページのいちばん下でその家にとどけられます。'));
     if (!onMap) go.append(Object.assign(el('a', ref && !asked && !fresh ? 'btn btn-quiet' : 'btn btn-hi', '町の地図でさがす'), { href: map }));
     go.append(button('btn btn-quiet', '道にもどす', () => {
       write({ ...read(), have: undefined, tried: [], said: undefined });
@@ -142,7 +142,7 @@ export function openStreet(town: HTMLElement, signal: AbortSignal): void {
       return;
     }
     const words = el('div', 'lost-words');
-    words.append(el('p', 'lost-name', `とどけました。${item.name}`), el('p', 'lost-said is-new', answer.words), el('p', 'lost-how', 'あしたのトップページに、お礼がとどきます。落とし物は、1日に1つです。'));
+    words.append(el('p', 'lost-name', `とどけました。${item.name}`), el('p', 'lost-said is-new', answer.words), el('p', 'lost-how', 'あしたのトップページにお礼がとどきます。落とし物は、1日に1つです。'));
     words.tabIndex = -1;
     pic.querySelector('.lost-turn')?.remove();
     const given = el('span', 'lost-pic is-given');

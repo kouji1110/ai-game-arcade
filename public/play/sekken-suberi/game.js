@@ -115,7 +115,7 @@ function restart() {
   $('where').textContent = bath.name;
   $('of').textContent = `／${total(w)}人`;
   $('goal').textContent = `目標${goal}人`;
-  say(bath.line || `${total(w)}人が、入っている。`);
+  say(bath.line || `${total(w)}人が入っている。`);
   hud();
 }
 function clearFloor() {
@@ -164,7 +164,7 @@ function layout() {
     s = Math.min((vw - 236) / L, (vh - 26) / W);
     sidew = Math.min(330, vw - L * s - 6);
     ox = Math.max(3, (vw - sidew - L * s) / 2);
-    oy = vh - W * s - 4; // いちばん奥の人の頭が切れないように、上をあける
+    oy = vh - W * s - 4; // いちばん奥の人の頭が切れないように上をあける
   } else if (sw) {
     s = Math.min((vw - 90) / L, (vh - 56 - 92) / W);
     foot = Math.max(92, Math.min(130, (vh - W * s - 56) * 0.6));
@@ -552,10 +552,10 @@ function same(list) {
 }
 function voice(n, all) {
   if (n === all) return '番台「……石けん、1個だよね？」';
-  if (n === 0) return '石けんは、だれにも会わなかった。';
-  if (all - n === 1) return 'その1人は、なにも気づいていない。';
-  if (n >= goal) return all - n <= 3 ? `立っている${all - n}人が、手を貸しています。` : `目標の${goal}人に届いた。`;
-  return same(tries) ? '番台「3個とも、同じ向きだったね」' : `目標まで、あと${goal - n}人。`;
+  if (n === 0) return '石けんはだれにも会わなかった。';
+  if (all - n === 1) return 'その1人はなにも気づいていない。';
+  if (n >= goal) return all - n <= 3 ? `立っている${all - n}人が手を貸しています。` : `目標の${goal}人に届いた。`;
+  return same(tries) ? '番台「3個とも同じ向きだったね」' : `目標まであと${goal - n}人。`;
 }
 function finish() {
   if (replay) {
@@ -563,7 +563,7 @@ function finish() {
     replay = null;
     show();
     if (ai) {
-      $('head').innerHTML = `AIは、石けん1個で<em>${w.fallen}人</em>`;
+      $('head').innerHTML = `AIは石けん1個で<em>${w.fallen}人</em>`;
       $('sub').textContent = `あなたは${ended.n === ended.all ? '全員' : `${ended.n}人`}。`;
     }
     return;
@@ -675,7 +675,7 @@ function pullOf(e) {
 }
 cv.addEventListener('pointerdown', (e) => {
   sfx.wake();
-  if (look > 0) return stand(); // 待たずに、つぎの1個へ
+  if (look > 0) return stand(); // 待たずにつぎの1個へ
   if (!free() || from) return;
   from = { id: e.pointerId, x: e.clientX, y: e.clientY };
   aim = { dx: 0, dy: 0, len: 0 };
@@ -757,9 +757,9 @@ function rules(then) {
   $('card').className = '';
   $('card').innerHTML = `<h2 id="cardTitle">遊び方</h2>
     <ol class="how">
-      <li>画面のどこでも、引いて、はなす。石けんが、逆へすべる</li>
-      <li>ふんだ人は、すべる。すべった人にぶつかった人も、すべる</li>
-      <li>石けんは3個。1個ごとに、みんな立ってやりなおす</li>
+      <li>画面のどこでも引いてはなす。石けんが逆へすべる</li>
+      <li>ふんだ人はすべる。すべった人にぶつかった人もすべる</li>
+      <li>石けんは3個。1個ごとにみんな立ってやりなおす</li>
       <li>数えるのは、1個でいちばん多くすべった人数。1個で全員をめざす</li>
     </ol>
     <p class="note">湯船に人が落ちると、波が立ちます。<br />けがをする人はいません。</p>

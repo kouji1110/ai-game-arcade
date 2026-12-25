@@ -28,7 +28,7 @@
   function vignette(c, st, x, y, w, h, k, ink) {
     const p = new Plate(w, h, k); globalThis.KESHIKI.draw(p, st.pic);
     let pic;
-    if (st.pic.kind === 'child' || st.hand) { // ほらずに、そのまま刷る
+    if (st.pic.kind === 'child' || st.hand) { // ほらずにそのまま刷る
       pic = sheet(p.tone.width, p.tone.height); const g = pic.getContext('2d'), d = p.t.getImageData(0, 0, pic.width, pic.height), n = parseInt(ink.slice(1), 16);
       for (let i = 0; i < d.data.length; i += 4) { const v = d.data[i]; d.data[i] = n >> 16; d.data[i + 1] = (n >> 8) & 255; d.data[i + 2] = n & 255; d.data[i + 3] = 255 - v; }
       g.putImageData(d, 0, 0);
@@ -91,7 +91,7 @@
       c.restore();
     }
     c.restore();
-    if (st.half) { // ななめに切って、使った残り
+    if (st.half) { // ななめに切って使った残り
       c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.moveTo(W + 5, -5); c.lineTo(W * 0.66, H * 0.36); c.lineTo(W * 0.3, H * 0.66); c.lineTo(-5, H + 5); c.lineTo(W + 9, H + 9); c.closePath(); c.fill(); c.globalCompositeOperation = 'source-over';
     }
     return out;

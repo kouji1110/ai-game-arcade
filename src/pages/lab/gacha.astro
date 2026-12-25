@@ -41,7 +41,7 @@ const HEAP = [[34, 84, '#d8432f', -20], [60, 90, '#2f6fd6', 15], [87, 87, '#2f9e
         <div class="gc-pile" data-pile></div>
       </div>
     </div>
-    <p class="lab-say" role="status" data-say>どれも、同じ割合で出ます。</p>
+    <p class="lab-say" role="status" data-say>どれも同じ割合で出ます。</p>
     <dl class="gc-nums">
       <div><dt>まわした回数</dt><dd><b class="num" data-count>0</b>回</dd></div>
       <div><dt>新しいのが出ず</dt><dd><b class="num" data-since>0</b>回</dd></div>
@@ -49,13 +49,13 @@ const HEAP = [[34, 84, '#d8432f', -20], [60, 90, '#2f6fd6', 15], [87, 87, '#2f9e
     </dl>
     <div class="lab-row gc-keys">
       <button type="button" class="btn btn-hi" data-one>1回まわす</button>
-      <button type="button" class="btn" data-all>そろうまで、まわす</button>
-      <button type="button" class="btn btn-hi" data-again hidden>もう一度、はじめから</button>
+      <button type="button" class="btn" data-all>そろうまでまわす</button>
+      <button type="button" class="btn btn-hi" data-again hidden>もう一度はじめから</button>
     </div>
   </section>
 
   <section class="lab-stage" data-gc-many aria-label="1000人でためす">
-    <h2>ほかの人は、何回でそろう？</h2>
+    <h2>ほかの人は何回でそろう？</h2>
     <div class="lab-row"><button type="button" class="btn btn-hi" data-many>1000人でためす</button></div>
     <div class="gc-out" data-out hidden>
       <div class="lab-knob"><span id="gc-kinds">おもちゃの種類</span>
@@ -65,11 +65,11 @@ const HEAP = [[34, 84, '#d8432f', -20], [60, 90, '#2f6fd6', 15], [87, 87, '#2f9e
           <button type="button" value="20" aria-pressed="false">20種類</button>
         </div>
       </div>
-      <canvas class="gc-hist" data-hist role="img" aria-label="1000人が、何回でそろったかのグラフ"></canvas>
+      <canvas class="gc-hist" data-hist role="img" aria-label="1000人が何回でそろったかのグラフ"></canvas>
       <p class="lab-say" role="status" data-many-say></p>
       <div data-result></div>
-      <h2>平均の回数は、何に使った？</h2>
-      <canvas class="gc-parts" data-parts role="img" aria-label="新しい1つが出るまでの回数を、順に並べた帯。黄色が、さいごの1つ"></canvas>
+      <h2>平均の回数は何に使った？</h2>
+      <canvas class="gc-parts" data-parts role="img" aria-label="新しい1つが出るまでの回数を順に並べた帯。黄色がさいごの1つ"></canvas>
       <p class="gc-tell" data-last></p>
       <h2>友だちと、ダブりをゆずりあうと</h2>
       <div class="gc-two">
@@ -81,7 +81,7 @@ const HEAP = [[34, 84, '#d8432f', -20], [60, 90, '#2f6fd6', 15], [87, 87, '#2f9e
   </section>
 
   <Fragment slot="why">
-    <p>はじめは、何が出ても新しいおもちゃです。ところが、そろってくるほど、新しいのは出にくくなります。</p>
+    <p>はじめは何が出ても新しいおもちゃです。ところが、そろってくるほど新しいのは出にくくなります。</p>
     <p>{KINDS - 1}種類持っていたら、残りの1つが出る割合は{KINDS}分の1。だから、平均で{waitFor(KINDS, KINDS - 1)}回まわすことになります。その前の1つは{waitFor(KINDS, KINDS - 2)}回、はじめの1つは{waitFor(KINDS, 0)}回です。</p>
     <p>これを全部たすと、{terms}。合わせて、約{expected(KINDS).toFixed(1)}回です。</p>
     <p>友だちがいると、自分のダブりが、相手の「まだ」を埋めます。いちばん長い「さいごの1つ待ち」が、ぐっと短くなります。</p>
@@ -260,7 +260,7 @@ const HEAP = [[34, 84, '#d8432f', -20], [60, 90, '#2f6fd6', 15], [87, 87, '#2f9e
       one.hidden = all.hidden = false;
       one.disabled = all.disabled = false;
       again.hidden = true;
-      q('[data-say]').textContent = 'どれも、同じ割合で出ます。';
+      q('[data-say]').textContent = 'どれも同じ割合で出ます。';
       nums();
       draw();
     });
@@ -367,7 +367,7 @@ const HEAP = [[34, 84, '#d8432f', -20], [60, 90, '#2f6fd6', 15], [87, 87, '#2f9e
       const sorted = [...sizes].sort((a, b) => a - b);
       const lastWait = waits[waits.length - 1]!;
       q('[data-many-say]', many).textContent = `1000人の平均は${mean.toFixed(1)}回。早い人は${sorted[0]}回、遅い人は${sorted[PEOPLE - 1]}回でした。`;
-      q('[data-last]', many).textContent = `平均${mean.toFixed(1)}回のうち、${lastWait.toFixed(1)}回は、さいごの1つを待っていた回です。1回300円なら、${yen(mean * PRICE)}円のうち${yen(lastWait * PRICE)}円です。`;
+      q('[data-last]', many).textContent = `平均${mean.toFixed(1)}回のうち、${lastWait.toFixed(1)}回はさいごの1つを待っていた回です。1回300円なら、${yen(mean * PRICE)}円のうち${yen(lastWait * PRICE)}円です。`;
       let both = 0;
       for (let i = 0; i < PEOPLE; i++) both += pair(rnd, kinds);
       const each = both / PEOPLE / 2;

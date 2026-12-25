@@ -35,7 +35,7 @@ export const lengthOf = (id) => AT[id].at(-1);
  */
 export const PEOPLE = {
   mio: { name: 'ミオ', cards: 8, empty: 0, hand: [0.4, 2.2], line: true, slip: 0, note: '小学2年生。歌がおわるまで、ちゃんと待つ' },
-  jii: { name: 'じいちゃん', cards: 12, empty: 0, hand: [2.1, 3.1], track: true, slip: 0.3, note: 'せっかち。決まる前に、手が出る' },
+  jii: { name: 'じいちゃん', cards: 12, empty: 0, hand: [2.1, 3.1], track: true, slip: 0.3, note: 'せっかち。決まる前に手が出る' },
   daiku: { name: '大工さん', cards: 16, empty: 0, hand: [1.8, 2.5], slip: 0.04, note: '手が速い。でも、もう出た歌を覚えていない' },
   bucho: { name: 'カメの部長', cards: 20, empty: 4, hand: [1.65, 2.3], track: true, slip: 0, sit: true, note: 'いつも、どれか1枚の上にすわっている' },
 };

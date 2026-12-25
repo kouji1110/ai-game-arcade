@@ -238,7 +238,7 @@ function attempt(rnd, p) {
   const n = p.trails;
   const SNOW = p.snow ? n : -1;
   const MAN = p.man ? n + (p.snow ? 1 : 0) : -1;
-  const total = p.items - (p.glove ? 1 : 0); // 手ぶくろは、並びが決まってから足す
+  const total = p.items - (p.glove ? 1 : 0); // 手ぶくろは並びが決まってから足す
   const linked = (a, b) => {
     if (a === MAN || b === MAN) return (a === MAN ? b : a) <= 1;
     if (a === SNOW || b === SNOW) return true;

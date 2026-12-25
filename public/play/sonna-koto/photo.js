@@ -88,7 +88,7 @@ async function draw({ from, end, head, between, foot }) {
     paragraph(c, foot, x, 746, 34, w);
     return c.canvas.toDataURL('image/jpeg', 0.86);
   } catch {
-    return undefined; // 絵がなくても、文は送る
+    return undefined; // 絵がなくても文は送る
   }
 }
 /** 32問のおわり: その人の歯ならび。 */
@@ -108,7 +108,7 @@ export async function endPhoto(svg, people, gold) {
     return undefined;
   }
 }
-export const stagePhoto = (q, path) => draw({ from: q.from, end: q.goal, head: `${q.from.who}の、はじめの一言`, between: `${path.length}人が話したら`, foot: `「${q.back}」` });
+export const stagePhoto = (q, path) => draw({ from: q.from, end: q.goal, head: `${q.from.who}のはじめの一言`, between: `${path.length}人が話したら`, foot: `「${q.back}」` });
 /** 今日のうわさは、だれが話したかを絵に出さない。 */
-export const dailyPhoto = (q, n, gold, day) => draw({ from: q.from, end: q.goal, head: `今日のうわさ ${day}`, between: `${n}人に話したら、こうなった${gold ? '（いちばん短い）' : ''}`, foot: 'だれに、どの順で話した？' });
+export const dailyPhoto = (q, n, gold, day) => draw({ from: q.from, end: q.goal, head: `今日のうわさ ${day}`, between: `${n}人に話したら、こうなった${gold ? '（いちばん短い）' : ''}`, foot: 'だれにどの順で話した？' });
 export const ownPhoto = (from, end, n) => draw({ from, end, head: 'はじめの一言', between: `町の${n}人をまわって、帰ってきた`, foot: `${from.who}「そんなこと、言ってない！」` });

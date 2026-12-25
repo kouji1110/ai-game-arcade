@@ -53,7 +53,7 @@ export function lifeToRead(shiori: LifeShiori, lives: ReadonlyMap<string, LifeIn
     const news = lifeNews(mark, info.ages);
     const age = nextAge(news);
     if (age === undefined) continue;
-    return { slug, age, line: news.added.length > 0 ? `${info.name}の一生が、${news.added.length}年ぶん進みました` : `${info.name}は、${age}歳から続きがあります` };
+    return { slug, age, line: news.added.length > 0 ? `${info.name}の一生が${news.added.length}年ぶん進みました` : `${info.name}は${age}歳から続きがあります` };
   }
   return undefined;
 }

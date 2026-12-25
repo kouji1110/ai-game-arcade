@@ -48,12 +48,12 @@ let now = 0;
 let acc = 0;
 let show = new Map(); // 目に見えているきょり（3歩のおわびは、とんとんと来る）
 let bubbles = [];
-let gone = []; // つかまって、列へ歩いていく子
+let gone = []; // つかまって列へ歩いていく子
 let ended = false;
 let overAt = 0;
 let keys = false;
 let stirred = new Map(); // ふりむいてから、いつ・何が うごいたか
-let unlock = 0; // 結果のボタンが、押せるようになる時刻
+let unlock = 0; // 結果のボタンが押せるようになる時刻
 let pan = 1; // ふりむく、いきおい
 
 function begin(m) {
@@ -108,7 +108,7 @@ function speak() {
   }
   early = false;
   sfx.say(g.said - 1);
-  if (g.said === 4) tell(''); // 前の回の1行は、すこし残す
+  if (g.said === 4) tell(''); // 前の回の1行はすこし残す
   if (g.said === 2 && !save.said) {
     save.said = true;
     FirstHand.hide();
@@ -233,15 +233,15 @@ function finish() {
 function lesson(ok) {
   if (ok || mode.kind !== 'week' || save.days[mode.i].tries < 2) return '';
   const k = left(g).filter((q) => q.mem >= 0.6).sort((a, b) => b.mem - a.mem)[0];
-  return k ? `${k.name}は、前の回の リズムを おぼえている。\n1回 ゆっくり 言って、つぎの回を 早口に。` : '';
+  return k ? `${k.name}は前の回の リズムを おぼえている。\n1回 ゆっくり 言って、つぎの回を 早口に。` : '';
 }
 function lineOf(n, all, ok) {
   const tip = lesson(ok);
-  if (tip) return `${g.over === 'touch' ? `${g.toucher.name}の 手が、せなかに。` : `あと${g.ev.goal - n}人 つかまえれば 勝ち。`}\n${tip}`;
-  if (g.over === 'touch') return g.toucher.kame ? '部長の 手が、せなかに。\nうごいた ところは、だれも 見ていない。' : `${g.toucher.name}の 手が、せなかに とどいた。`;
+  if (tip) return `${g.over === 'touch' ? `${g.toucher.name}の 手がせなかに。` : `あと${g.ev.goal - n}人 つかまえれば 勝ち。`}\n${tip}`;
+  if (g.over === 'touch') return g.toucher.kame ? '部長の 手がせなかに。\nうごいた ところはだれも 見ていない。' : `${g.toucher.name}の 手がせなかに とどいた。`;
   const rest = left(g).sort((a, b) => a.d - b.d);
   const near = rest[0];
-  const how = near ? (near.kame ? `部長は あと${(near.d - TOUCH).toFixed(1)}m。うごいた ところは、だれも 見ていない。` : `${near.name}が、あと${(near.d - TOUCH).toFixed(1)}mの 所まで 来ていた。`) : 'みんなで 手を つないで、帰る。';
+  const how = near ? (near.kame ? `部長は あと${(near.d - TOUCH).toFixed(1)}m。うごいた ところはだれも 見ていない。` : `${near.name}があと${(near.d - TOUCH).toFixed(1)}mの 所まで 来ていた。`) : 'みんなで 手を つないで帰る。';
   const why = g.over === 'dusk' ? thought(g) : '';
   return `${ok ? how : `5時の チャイム。あと${g.ev.goal - n}人 つかまえれば 勝ち。\n${how}`}${why ? `\n${why}` : ''}`;
 }
@@ -615,7 +615,7 @@ function days() {
 }
 $('goList').onclick = days;
 $('goHelp').onclick = () =>
-  card(`<h2 id="cardTitle">遊び方</h2><ul><li>押すたびに「だるまさんがころんだ」を 1文字 言う。10文字めで ふりむく。</li><li>かべの かげが、うしろの みんな。高く、くっきり してきたら、もう すぐ そこ。</li><li>ふりむいて うごいた子を 押すと、つかまえられる。うごいていない子を 押すと、3歩 近づかれる。</li><li>みんなは あなたの リズムを 聞いて、止まる ときを 決めている。</li><li>日が くれるまでに つかまえる。せなかに タッチされたら 負け。</li><li class="keys">キーボードは、スペースで 1文字。ふりむいたら、数字で 指す。スペースで かべへ。</li></ul><button class="btn" data-close>とじる</button>`);
+  card(`<h2 id="cardTitle">遊び方</h2><ul><li>押すたびに「だるまさんがころんだ」を 1文字 言う。10文字めで ふりむく。</li><li>かべの かげが、うしろの みんな。高く、くっきり してきたら、もう すぐ そこ。</li><li>ふりむいて うごいた子を 押すと、つかまえられる。うごいていない子を 押すと、3歩 近づかれる。</li><li>みんなは あなたの リズムを 聞いて、止まる ときを 決めている。</li><li>日が くれるまでに つかまえる。せなかに タッチされたら 負け。</li><li class="keys">キーボードはスペースで 1文字。ふりむいたら、数字で 指す。スペースで かべへ。</li></ul><button class="btn" data-close>とじる</button>`);
 const nextDay = () => {
   const i = save.days.findIndex((d) => !d.won);
   return i < 0 ? null : isOpen(i) ? i : 0;

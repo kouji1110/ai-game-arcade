@@ -33,7 +33,7 @@ const plan = { starts, marks, length, widths: blocks.map((b) => b.w), spots: blo
       <p>「とまります」を押すと、次でおりられます。</p>
     </header>
 
-    <div class="bus-stage" data-stage data-time="day" role="img" aria-label="町を走る黄色いバスを、横から見た絵">
+    <div class="bus-stage" data-stage data-time="day" role="img" aria-label="町を走る黄色いバスを横から見た絵">
       <div class="bus-hills" data-hills></div>
       <div class="bus-ground"></div>
       <div class="bus-strip">
@@ -71,7 +71,7 @@ const plan = { starts, marks, length, widths: blocks.map((b) => b.w), spots: blo
       <p class="bus-say" data-say></p>
       <div class="bus-do">
         <button type="button" class="btn btn-hi bus-push" data-push>とまります</button>
-        <button type="button" class="btn bus-push" data-run hidden>走って、バスに追いつく</button>
+        <button type="button" class="btn bus-push" data-run hidden>走ってバスに追いつく</button>
       </div>
     </div>
     <noscript><p>バスが動くには、JavaScript が必要です。下の停留所から、作品へは行けます。</p></noscript>
@@ -100,7 +100,7 @@ const plan = { starts, marks, length, widths: blocks.map((b) => b.w), spots: blo
       </section>
     ))}
     <template data-bodies set:html={RIDERS.map((r) => `<svg xmlns="http://www.w3.org/2000/svg"><g data-body="${r.id}">${bodyOf(r.id)}</g></svg>`).join('')} />
-    <p class="machi-foot">バスは時計で動いているので、だれが見ても同じ所を走っています。1周は{LAP_WORDS}。乗ってくる人は、毎回かわります。</p>
+    <p class="machi-foot">バスは時計で動いているので、だれが見ても同じ所を走っています。1周は{LAP_WORDS}。乗ってくる人は毎回かわります。</p>
   </div>
 </BaseLayout>
 

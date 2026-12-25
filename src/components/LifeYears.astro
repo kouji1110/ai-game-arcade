@@ -110,7 +110,7 @@ const said = (entry: Entry) => entry.scene && `場面「${entry.scene.data.title
               </li>
             ))}
           </ul>
-          {moments.map((m) => <p class="ly-eyes"><a href={futariPath(base, m.id)}>「{m.title}」を、ふたりの目で見る</a></p>)}
+          {moments.map((m) => <p class="ly-eyes"><a href={futariPath(base, m.id)}>「{m.title}」をふたりの目で見る</a></p>)}
         </div>
       ))}
 
@@ -126,7 +126,7 @@ const said = (entry: Entry) => entry.scene && `場面「${entry.scene.data.title
 
       <p class="ly-go">
         {year > from ? <a href={lifeTimelinePath(base, year - 1)} data-go={year - 1}>← {year - 1}年</a> : <span />}
-        {next && <a href={lifeTimelinePath(base, next)} data-go={next}>次にだれかが重なるのは、{next}年</a>}
+        {next && <a href={lifeTimelinePath(base, next)} data-go={next}>次にだれかが重なるのは{next}年</a>}
         {year < to ? <a href={lifeTimelinePath(base, year + 1)} data-go={year + 1}>{year + 1}年 →</a> : <span />}
       </p>
     </section>

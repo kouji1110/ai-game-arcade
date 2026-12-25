@@ -134,7 +134,7 @@ function layout() {
     cab = { cw, ch, x: 8, y: vh - ch * rows - Math.max(8, Math.min(14, vh * 0.012)) };
     stage = { w: vw, h: cab.y - 12 };
   }
-  const small = !wide && vh < 660; // 背の低いスマホでは、入浴券を上の段に入れて、人を大きく
+  const small = !wide && vh < 660; // 背の低いスマホでは入浴券を上の段に入れて、人を大きく
   app.classList.toggle('small', small);
   const k = clamp(Math.min((stage.h - 34 - (small ? 64 : 98)) / 204, stage.w / 372), 0.5, wide ? 1.5 : 1.25);
   const floor = stage.h - (wide ? Math.max(34, (stage.h - 215 * k - 110) * 0.35) : 34);
@@ -207,7 +207,7 @@ function tap(i) {
   const r = press(w, w.boxes[i]);
   if (r === 'no') {
     looks[i].shake = 0.5;
-    if (w.arrival && w.boxes[i].who) hint = '番号の出ている箱が、空いている箱';
+    if (w.arrival && w.boxes[i].who) hint = '番号の出ている箱が空いている箱';
     return;
   }
   drain();
@@ -275,7 +275,7 @@ function paint() {
     else if (w.arrival && w.log.length < 2) help = '番号の出ている箱を押すと、しまえます';
     if (w.log.length > 1) hint = '';
   }
-  if (beat > 0 && w.log.length) help = `待ちきれずに、${NUMS[w.log.at(-1).box.n]}番へ入れた`;
+  if (beat > 0 && w.log.length) help = `待ちきれずに${NUMS[w.log.at(-1).box.n]}番へ入れた`;
   c.save();
   c.beginPath();
   c.rect(0, 0, stage.w, stage.h);
@@ -390,11 +390,11 @@ function result() {
   save.nights[no] = row;
   keep();
   last = { ...s, bad, won: w.won };
-  const head = w.won ? (bad ? `${w.night.n}人、みんな帰った。まちがい${bad}回` : `${w.night.n}人に、まちがいなし`) : `店じまい。${w.boxes.filter((b) => b.who).length}人が、裸足のまま`;
+  const head = w.won ? (bad ? `${w.night.n}人、みんな帰った。まちがい${bad}回` : `${w.night.n}人にまちがいなし`) : `店じまい。${w.boxes.filter((b) => b.who).length}人が裸足のまま`;
   const next = isOpen(no + 1);
   $('card').className = 'result';
   $('card').innerHTML = `<h2 id="cardTitle">${head}</h2>
-    <canvas id="map" role="img" aria-label="どの箱に、だれの靴をしまったかの絵"></canvas>
+    <canvas id="map" role="img" aria-label="どの箱にだれの靴をしまったかの絵"></canvas>
     <div class="plate"><p class="day">今夜のしまい方</p><p class="mine">${s.mine}</p></div>
     ${s.why ? `<p class="why">${s.why}</p>` : ''}
     ${s.tipLine ? `<p class="why">${s.tipLine}</p>` : ''}
@@ -441,7 +441,7 @@ function photo() {
   lines.forEach((l, i) => label(c, l, x, 200 + size * 0.6 + i * size * 1.22, size, '#2c1420'));
   c.fillStyle = '#ffe500';
   c.fillRect(824, 640, 424, 110);
-  label(c, last.won ? (last.bad ? `${w.night.n}人・まちがい${last.bad}` : `${w.night.n}人・まちがいなし`) : `${w.done}人めで、店じまい`, x, 698, 40, '#2c1420', { font: SANS });
+  label(c, last.won ? (last.bad ? `${w.night.n}人・まちがい${last.bad}` : `${w.night.n}人・まちがいなし`) : `${w.done}人めで店じまい`, x, 698, 40, '#2c1420', { font: SANS });
   return m.toDataURL('image/jpeg', 0.86);
 }
 function send() {
@@ -519,11 +519,11 @@ function rules(then) {
   $('card').className = '';
   $('card').innerHTML = `<h2 id="cardTitle">遊び方</h2>
     <ol class="how">
-      <li>客が来たら、番号の出ている箱を押して、靴をしまう。どの箱でもいい</li>
+      <li>客が来たら、番号の出ている箱を押して靴をしまう。どの箱でもいい</li>
       <li>風呂から上がった人の、靴を入れた箱を押して返す</li>
       <li>まちがえるか、待たせすぎると、入浴券が1枚へる。5枚でおしまい</li>
     </ol>
-    <p class="note">20人をぜんぶ覚えるのは、むりです。服の色、帽子、持ちもの……何かを目印に、しまう場所を決めておくと、忘れても当てられます。</p>
+    <p class="note">20人をぜんぶ覚えるのは、むりです。服の色、帽子、持ちもの……何かを目印にしまう場所を決めておくと、忘れても当てられます。</p>
     <button class="btn main" data-do="ok">${after ? 'はじめる' : 'とじる'}</button>`;
   $('sheet').hidden = false;
   $('card').querySelector('button').focus({ preventScroll: true });

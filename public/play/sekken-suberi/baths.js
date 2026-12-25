@@ -75,7 +75,7 @@ export const BATHS = [
     ],
   },
   {
-    name: 'こぼれたシャンプー', goal: 8, line: '泡の上では、もっと速くなる。', start: S, tubs: TUB, awa: [[90, 250, 40], [214, 170, 40]],
+    name: 'こぼれたシャンプー', goal: 8, line: '泡の上ではもっと速くなる。', start: S, tubs: TUB, awa: [[90, 250, 40], [214, 170, 40]],
     people: [
       { kind: 'otona', at: [90, 332], look: 6 },
       { kind: 'kodomo', route: [[40, 200], [260, 300]], speed: 84, look: 8 },
@@ -120,7 +120,7 @@ export const BATHS = [
     ],
   },
   {
-    name: '部長が来た日', goal: 8, line: 'カメは、すべらない。目をはなすと、動く。', start: S, tubs: TUB, kame: [[150, 300], [84, 210], [216, 180], [150, 130]], piles: [[56, 330, 6], [244, 330, 6]],
+    name: '部長が来た日', goal: 8, line: 'カメはすべらない。目をはなすと、動く。', start: S, tubs: TUB, kame: [[150, 300], [84, 210], [216, 180], [150, 130]], piles: [[56, 330, 6], [244, 330, 6]],
     people: [
       { kind: 'otona', at: [100, 270], look: 13 },
       { kind: 'otona', at: [200, 270], look: 0 },
@@ -135,7 +135,7 @@ export const BATHS = [
     ],
   },
   {
-    name: '足ふきマット', goal: 7, line: 'マットの上では、すぐ止まる。', start: S, tubs: TUB, mats: [[120, 214, 60, 60]], posts: [[60, 280, 13], [240, 280, 13]],
+    name: '足ふきマット', goal: 7, line: 'マットの上ではすぐ止まる。', start: S, tubs: TUB, mats: [[120, 214, 60, 60]], posts: [[60, 280, 13], [240, 280, 13]],
     people: [
       { kind: 'otona', at: [150, 244], look: 0 },
       { kind: 'otona', at: [100, 330], look: 4 },
@@ -152,7 +152,7 @@ export const BATHS = [
   },
   {
     // 板のしきりが、奥と手前を分ける。すきまは2つ
-    name: '日曜の夕方5時', goal: 13, line: '18人。もう、入れない。', start: S, tubs: TUB, piles: [[150, 228, 7]], shikiri: [[0, 184, 70, 7], [116, 184, 68, 7], [230, 184, 70, 7]],
+    name: '日曜の夕方5時', goal: 13, line: '18人。もう入れない。', start: S, tubs: TUB, piles: [[150, 228, 7]], shikiri: [[0, 184, 70, 7], [116, 184, 68, 7], [230, 184, 70, 7]],
     people: [
       { kind: 'sumo', at: [230, 148], look: 10 },
       { kind: 'otona', at: [40, 340], look: 0 },

@@ -157,7 +157,7 @@ export function startKuji(signal: AbortSignal): void {
     );
     orderEl.hidden = false;
     q('[data-done]').hidden = false;
-    result.textContent = `1番は、${order![0]}。${sample ? 'お風呂そうじです。' : ''}${late.length ? `（${late.join('、')}は、鍵が出たあとに入りました）` : ''}`;
+    result.textContent = `1番は${order![0]}。${sample ? 'お風呂そうじです。' : ''}${late.length ? `（${late.join('、')}は、鍵が出たあとに入りました）` : ''}`;
     trace(order![0]);
   };
 
@@ -232,7 +232,7 @@ export function startKuji(signal: AbortSignal): void {
     q('[data-keep]').hidden = !mine;
     q('[data-topic2-row]').hidden = !!mine;
     if (mine) {
-      q('[data-send-say]').textContent = mine.all ? 'こんどは、鍵を同じように送ります。' : 'かかりました。コピーして、LINEなどのトークに送ってください。';
+      q('[data-send-say]').textContent = mine.all ? 'こんどは鍵を同じように送ります。' : 'かかりました。コピーして、LINEなどのトークに送ってください。';
       q('[data-msg]').textContent = toSend(mine).split('\n')[0] + (mine.host && !mine.all ? '\n＋ みんなをさそうリンク（いっしょにコピーされます）' : '');
     }
     paint();
@@ -245,8 +245,8 @@ export function startKuji(signal: AbortSignal): void {
     releaseBtn.textContent = `これで全員（${n}人）。鍵を送る`;
     if (!mine && !n) say.textContent = '';
     else if (!t) say.textContent = 'お題も入れてください。';
-    else if (wrong.length && wrong.length + waiting.length === n && !mine) say.textContent = '鍵が、どれも合いません。お題が1字でもちがうと、合わなくなります。';
-    else if (wrong.length) say.textContent = `${list(wrong)}の鍵が、さいしょの南京錠と合いません。送りまちがいか、あとから鍵を変えています。`;
+    else if (wrong.length && wrong.length + waiting.length === n && !mine) say.textContent = '鍵がどれも合いません。お題が1字でもちがうと、合わなくなります。';
+    else if (wrong.length) say.textContent = `${list(wrong)}の鍵がさいしょの南京錠と合いません。送りまちがいか、あとから鍵を変えています。`;
     else if (mine && !mine.all) say.textContent = n < 2 ? '返事が来たら、上に入れてください。' : `いま${n}人。まだ来ていない人がいたら、鍵は待ってください。`;
     else if (n < 2) say.textContent = '2人いないと、くじになりません。';
     else say.textContent = `まだの鍵: ${list(waiting)}`;
@@ -260,7 +260,7 @@ export function startKuji(signal: AbortSignal): void {
       return;
     }
     if (mine && found.some((e) => e.name === mine!.name && e.code !== mine!.code)) {
-      say.textContent = `「${mine.name}」が、もう1人います。その人に、別の名前で作り直してもらってください。`;
+      say.textContent = `「${mine.name}」が、もう1人います。その人に別の名前で作り直してもらってください。`;
       return;
     }
     // The first lock of a name is the one that counts: say so instead of leaving a second one out in silence.
@@ -273,7 +273,7 @@ export function startKuji(signal: AbortSignal): void {
     } else watched += `\n${lines}`;
     chat.value = '';
     void check().then(() => {
-      if (twice && !order) say.textContent = `「${twice.name}」の南京錠が、前に入れたものとちがいます。先に来たほうで数えています。`;
+      if (twice && !order) say.textContent = `「${twice.name}」の南京錠が前に入れたものとちがいます。先に来たほうで数えています。`;
     });
   };
 
@@ -317,7 +317,7 @@ export function startKuji(signal: AbortSignal): void {
 
   all('[data-reset]').forEach((b) =>
     b.addEventListener('click', () => {
-      if (mine && !order && !confirm('鍵を捨てて、作り直します。もうトークに送っていたら、そのくじには入れなくなります。')) return;
+      if (mine && !order && !confirm('鍵を捨てて作り直します。もうトークに送っていたら、そのくじには入れなくなります。')) return;
       mine = undefined;
       save(undefined);
       chat.value = topic.value = topic2.value = name.value = watched = '';
@@ -333,7 +333,7 @@ export function startKuji(signal: AbortSignal): void {
       await navigator.clipboard.writeText(text);
       btn.textContent = 'コピーしました';
     } catch {
-      btn.textContent = '上の文を、長押しでコピーしてください';
+      btn.textContent = '上の文を長押しでコピーしてください';
       q('[data-msg]').textContent = text;
     }
     setTimeout(() => (btn.textContent = old), 2400);

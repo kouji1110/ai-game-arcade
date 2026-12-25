@@ -8,7 +8,7 @@ export function play(week, who, seed) {
     const s = begin(plan);
     let acted = 0;
     let time = 0;
-    s.peek = who === 'peek' && d < 1; // はじめの日は、うす目で見て覚える
+    s.peek = who === 'peek' && d < 1; // はじめの日はうす目で見て覚える
     while (!s.over) {
       const dt = 0.05;
       time += dt;

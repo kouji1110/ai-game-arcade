@@ -8,13 +8,13 @@ import { WORKS as DATA } from './letters.js';
 
 export const DT = 1 / 60;
 export const BOX = 300; // 1字を書く空の、たてよこ
-export const LEVELS = 7; // 風は、この数の高さで決まり、あいだはなめらかにつながる
-export const BEAT = 0.3; // お手本の高さは、この秒ごとに1つ
-const VMAX = 170; // 上がる・下がる速さは、ここまで
+export const LEVELS = 7; // 風はこの数の高さで決まり、あいだはなめらかにつながる
+export const BEAT = 0.3; // お手本の高さはこの秒ごとに1つ
+const VMAX = 170; // 上がる・下がる速さはここまで
 const PULL = 7; // 指の高さへ寄っていく強さ
 const TX = 0.16; // 風にのるまでの秒
 const TY = 0.1;
-export const OUT = 46; // 空のはしから、これより外へ流されたら、その字はおしまい
+export const OUT = 46; // 空のはしからこれより外へ流されたら、その字はおしまい
 
 /** 高さ y の風。+ は右へ、− は左へ（1秒に進む長さ）。 */
 export function windAt(w, y) {
@@ -193,7 +193,7 @@ export function letter(part, wind = 1) {
     aim: y,
     path: [[x, y, 0]],
     went: 0, // 書いた長さ
-    near: Infinity, // 終わりの点に、いちばん近づいた長さ
+    near: Infinity, // 終わりの点にいちばん近づいた長さ
     t: 0,
     done: '',
   };

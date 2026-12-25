@@ -27,7 +27,7 @@ export const MARKS: readonly MarkPlan[] = [
   { id: 'sevim-arslan', age: 12, kind: 'strait', label: '海峡のはじめての橋', word: 'ボスポラス海峡' },
   { id: 'aminata-diallo', age: 19, kind: 'mast', label: 'ダカールのラジオ局', word: 'ラジオ局' },
   { id: 'mitsuhashi-yoko', age: 22, kind: 'rocket', label: '高炉の横のロケット', word: 'ロケット' },
-  { id: 'lucia-berti', age: 60, kind: 'gondolaStill', label: '動かなくなった運搬橋', word: '運搬橋のゴンドラは、もう動いていない' },
+  { id: 'lucia-berti', age: 60, kind: 'gondolaStill', label: '動かなくなった運搬橋', word: '運搬橋のゴンドラはもう動いていない' },
   { id: 'lucia-berti', age: 83, kind: 'gondola', label: 'また動きだした運搬橋', word: '運搬橋のゴンドラが、57年ぶりに' },
   { id: 'gilson-amaral', age: 18, kind: 'cars', label: '中古車の店', word: '中古車の店' },
   { id: 'marisol-cruz', age: 16, kind: 'scaffold', label: '作り直す教会の塔', word: '塔の作り直し' },

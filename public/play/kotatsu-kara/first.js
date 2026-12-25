@@ -13,9 +13,9 @@ export function planned(who, idx) {
 }
 
 const SAY = {
-  touch: { put: 'ここに、指を置いたまま', slip: 'はなさないで、置いたまま', lift: '指をはなすと、取りに行く', back: 'また、指を置いたまま' },
-  mouse: { put: 'ここを、押したまま', slip: 'はなさないで、押したまま', lift: 'はなすと、取りに行く', back: 'また、押したまま' },
-  key: { put: 'スペースを、押したまま', slip: 'はなさないで、押したまま', lift: 'はなすと、取りに行く', back: 'また、スペースを押したまま' },
+  touch: { put: 'ここに指を置いたまま', slip: 'はなさないで、置いたまま', lift: '指をはなすと、取りに行く', back: 'また、指を置いたまま' },
+  mouse: { put: 'ここを押したまま', slip: 'はなさないで、押したまま', lift: 'はなすと、取りに行く', back: 'また、押したまま' },
+  key: { put: 'スペースを押したまま', slip: 'はなさないで、押したまま', lift: 'はなすと、取りに行く', back: 'また、スペースを押したまま' },
 };
 
 /** いま言う1行。{ text, seat（だれのそばに出すか）, hand: 'hold' | 'lift' } */
@@ -30,5 +30,5 @@ export function hint(S, by) {
   if (S.phase !== 'call') return null;
   if (S.idx === 0) return S.at > 1 && S.down[0] ? { text: say.lift, seat: 0, hand: hand('lift') } : null;
   const jii = S.who.indexOf('jii');
-  return S.idx === 1 && !S.lifts.length && S.at > S.plans[jii].moves[0] ? { text: 'じいちゃんが、行きそう', seat: jii } : null;
+  return S.idx === 1 && !S.lifts.length && S.at > S.plans[jii].moves[0] ? { text: 'じいちゃんが行きそう', seat: jii } : null;
 }

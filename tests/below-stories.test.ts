@@ -17,9 +17,9 @@ describe('※個人の感想です', () => {
   it('names the right numbers: the same one person at the start, two at the end', () => {
     const range = (issue: number, from: number, to: number) => flyers[issue]!.claims.slice(from - 1, to);
     expect(range(0, 4, 6).every((c) => c.voice && c.note.startsWith('個人の感想です'))).toBe(true);
-    expect(range(0, 6, 6)[0]!.note).toContain('4から6は、同じ個人');
+    expect(range(0, 6, 6)[0]!.note).toContain('4から6は同じ個人');
     expect(range(6, 5, 6).every((c) => c.voice && c.note.startsWith('個人の感想です'))).toBe(true);
-    expect(flyers[6]!.claims.at(-1)!.note).toContain('5と6は、ちがう個人');
+    expect(flyers[6]!.claims.at(-1)!.note).toContain('5と6はちがう個人');
   });
 });
 

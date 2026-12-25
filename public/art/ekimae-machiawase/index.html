@@ -195,25 +195,25 @@
   // Bodies keep up appearances; shadows do what the person really feels.
   // Each entry is [what they say, what the shadow does, the shadow's pose].
   const KINDS = [
-    { w: 4, greet: 'talk', wait: ['「いま来たところ」と言うつもり', '影は、40分前からおどっている', 'dance'], come: ['「そんなに急いでないよ」', '影は、全力で走っている', 'dash'], meet: ['「待った？」「ぜんぜん」', '影は、とびはねている', 'jump', 'jump'] },
-    { w: 2.5, greet: 'talk', a: { prop: 'flowers' }, wait: ['「花？ 安かったから」', '影は、渡す練習をしている', 'offer'], come: ['落ちついて歩いている', '影は、スキップしている', 'skip'], meet: ['「これ、ついでに」「どうも」', '影は、ばんざいしている', 'offer', 'jump'] },
-    { w: 2, greet: 'kid', a: { old: true, prop: 'cane' }, b: { kid: true, run: true, prop: 'pack' }, hands: true, wait: ['「孫なら、そのうち来ますよ」', '影は、背のびして探している', 'search'], come: ['「いたー！」', '子どもの影は、見たまま', null], meet: ['「大きくなったねえ」', '影は、もう泣いている', 'cry', null] },
-    { w: 2, greet: 'kid', a: { kid: true, prop: 'balloon' }, b: { prop: 'bag' }, hands: true, wait: ['「ぜんぜん、さみしくない」', '影は、しゃがみこんでいる', 'crouch'], come: ['「はい、いま向かってます」', '影は、もう手をのばしている', 'reach'], meet: ['「おそい」「ごめんね」', '影は、しがみついている', 'hug', 'hug'] },
-    { w: 2, greet: 'bow', a: { prop: 'bag', dark: true }, b: { prop: 'bag', dark: true }, wait: ['「初対面は、慣れてますから」', '影は、逃げようとしている', 'flee'], come: ['「はじめまして」を練習中', '影は、もうおじぎしている', 'bows'], meet: ['「はじめまして」「こちらこそ」', '影は、もう友だち', 'jump', 'dance'] },
-    { w: 2, greet: 'talk', b: { prop: 'case' }, wait: ['「たまたま近くにいただけ」', '影は、両手をふっている', 'wave2'], come: ['「荷物、重くないよ」', '影は、荷物を捨てて走っている', 'drop'], meet: ['「やせた？」「そっちこそ」', '影は、抱きあっている', 'hug', 'hug'] },
-    { w: 3, greet: 'bow', a: { old: true, prop: 'cane' }, b: { old: true }, wait: ['「40年ぶり。顔も忘れました」', '影は、ランドセルをしょっている', 'child'], come: ['「ひざが痛くてね」', '影は、走ってくる小学生', 'childrun'], meet: ['「お変わりなく」「おたがいに」', '影は、2人とも10歳', 'child', 'child'] },
-    { w: 2, greet: 'talk', b: { dog: true }, wait: ['「犬は、べつに好きでも」', '影は、両手を広げている', 'reach'], come: ['「この子、小さいほうで」', '犬の影は、クマくらいある', null], meet: ['「おとなしいですね」「ええ」', '犬の影は、ちっともおとなしくない', 'jump', 'cry'] },
+    { w: 4, greet: 'talk', wait: ['「いま来たところ」と言うつもり', '影は、40分前からおどっている', 'dance'], come: ['「そんなに急いでないよ」', '影は全力で走っている', 'dash'], meet: ['「待った？」「ぜんぜん」', '影はとびはねている', 'jump', 'jump'] },
+    { w: 2.5, greet: 'talk', a: { prop: 'flowers' }, wait: ['「花？ 安かったから」', '影は渡す練習をしている', 'offer'], come: ['落ちついて歩いている', '影はスキップしている', 'skip'], meet: ['「これ、ついでに」「どうも」', '影はばんざいしている', 'offer', 'jump'] },
+    { w: 2, greet: 'kid', a: { old: true, prop: 'cane' }, b: { kid: true, run: true, prop: 'pack' }, hands: true, wait: ['「孫なら、そのうち来ますよ」', '影は背のびして探している', 'search'], come: ['「いたー！」', '子どもの影は見たまま', null], meet: ['「大きくなったねえ」', '影はもう泣いている', 'cry', null] },
+    { w: 2, greet: 'kid', a: { kid: true, prop: 'balloon' }, b: { prop: 'bag' }, hands: true, wait: ['「ぜんぜん、さみしくない」', '影はしゃがみこんでいる', 'crouch'], come: ['「はい、いま向かってます」', '影はもう手をのばしている', 'reach'], meet: ['「おそい」「ごめんね」', '影はしがみついている', 'hug', 'hug'] },
+    { w: 2, greet: 'bow', a: { prop: 'bag', dark: true }, b: { prop: 'bag', dark: true }, wait: ['「初対面は慣れてますから」', '影は逃げようとしている', 'flee'], come: ['「はじめまして」を練習中', '影はもうおじぎしている', 'bows'], meet: ['「はじめまして」「こちらこそ」', '影はもう友だち', 'jump', 'dance'] },
+    { w: 2, greet: 'talk', b: { prop: 'case' }, wait: ['「たまたま近くにいただけ」', '影は両手をふっている', 'wave2'], come: ['「荷物、重くないよ」', '影は荷物を捨てて走っている', 'drop'], meet: ['「やせた？」「そっちこそ」', '影は抱きあっている', 'hug', 'hug'] },
+    { w: 3, greet: 'bow', a: { old: true, prop: 'cane' }, b: { old: true }, wait: ['「40年ぶり。顔も忘れました」', '影はランドセルをしょっている', 'child'], come: ['「ひざが痛くてね」', '影は走ってくる小学生', 'childrun'], meet: ['「お変わりなく」「おたがいに」', '影は、2人とも10歳', 'child', 'child'] },
+    { w: 2, greet: 'talk', b: { dog: true }, wait: ['「犬はべつに好きでも」', '影は両手を広げている', 'reach'], come: ['「この子、小さいほうで」', '犬の影はクマくらいある', null], meet: ['「おとなしいですね」「ええ」', '犬の影はちっともおとなしくない', 'jump', 'cry'] },
   ];
-  const LATE = ['「もうすぐ着く」と、3回言った', '影は、あやまりながら走っている', 'sorry'];
-  const MISSED = ['「まだ来てないな」', '影は、もう見つけている', 'wave2'];
-  const RING = ['「もう着いてるよ」「え、どこ」', '影は、あきれている', 'crouch'];
-  const TOGETHER = [['「どこ行く？」「どこでも」', '影は、手をつないでいる'], ['「寒いね」「そうだね」', '影は、手をつないでいる'], ['「じゃあ、行こうか」', '影は、手をつないでいる']];
+  const LATE = ['「もうすぐ着く」と、3回言った', '影はあやまりながら走っている', 'sorry'];
+  const MISSED = ['「まだ来てないな」', '影はもう見つけている', 'wave2'];
+  const RING = ['「もう着いてるよ」「え、どこ」', '影はあきれている', 'crouch'];
+  const TOGETHER = [['「どこ行く？」「どこでも」', '影は手をつないでいる'], ['「寒いね」「そうだね」', '影は手をつないでいる'], ['「じゃあ、行こうか」', '影は手をつないでいる']];
   const ALONE = [
-    ['「まっすぐ帰ります」', '影は、来た道をもどりたい', 'flee'], ['「今日も、ふつうの日でした」', '影は、おどって帰る', 'dance'], ['「元気です」', '影は、へたりこんでいる', 'crouch'],
-    ['「遅刻なので、もう歩きます」', '影は、あきらめていない', 'dash'], ['「昇進？ たいしたことでは」', '影は、ばんざいしている', 'jump'], ['「図書館に、本を返すだけ」', '影は、3か月ぶんあやまっている', 'bows'],
-    ['「だれとも約束していません」', '影は、だれかに手をふっている', 'wave2'], ['「夕日？ とくに興味は」', '影は、いちばんいい場所を探している', 'search'], ['「もう大人ですから」', '影は、まだ10歳', 'childrun'],
+    ['「まっすぐ帰ります」', '影は来た道をもどりたい', 'flee'], ['「今日もふつうの日でした」', '影はおどって帰る', 'dance'], ['「元気です」', '影はへたりこんでいる', 'crouch'],
+    ['「遅刻なので、もう歩きます」', '影はあきらめていない', 'dash'], ['「昇進？ たいしたことでは」', '影はばんざいしている', 'jump'], ['「図書館に本を返すだけ」', '影は、3か月ぶんあやまっている', 'bows'],
+    ['「だれとも約束していません」', '影はだれかに手をふっている', 'wave2'], ['「夕日？ とくに興味は」', '影はいちばんいい場所を探している', 'search'], ['「もう大人ですから」', '影はまだ10歳', 'childrun'],
   ];
-  const RETIRED = ['「今日で定年です。では」', '影は、スキップしている', 'skip'];
+  const RETIRED = ['「今日で定年です。では」', '影はスキップしている', 'skip'];
 
   let people = [], groups = [], uid = 0, now = 0;
   function makePerson(o = {}) {
@@ -267,7 +267,7 @@
   function startPasser() {
     const p = makePerson({ kid: live() < 0.1, old: live() < 0.15, dog: live() < 0.12, prop: live() < 0.12 ? 'case' : undefined });
     const g = gate(); place(p, g); const o = otherGate(g);
-    p.tx = o.x; p.ty = o.y; p.state = 'leave'; p.say = p.hair && GREY.includes(p.hair) ? RETIRED : p.kid ? ['「おなか、すいた」', '子どもの影は、見たまま', null] : lp(ALONE);
+    p.tx = o.x; p.ty = o.y; p.state = 'leave'; p.say = p.hair && GREY.includes(p.hair) ? RETIRED : p.kid ? ['「おなか、すいた」', '子どもの影は見たまま', null] : lp(ALONE);
     if (p.kid) p.run = true;
   }
 
@@ -671,7 +671,7 @@
   function drawPick() {
     if (!picked) return;
     if (picked !== tortoise && !people.includes(picked)) { picked = null; return; }
-    const p = picked, g = p.group, [said, truth] = p === tortoise ? ['カメの部長。「あわてません」', '影は、ウサギ'] : feel(p);
+    const p = picked, g = p.group, [said, truth] = p === tortoise ? ['カメの部長。「あわてません」', '影はウサギ'] : feel(p);
     const alpha = Math.min(1, (untilPick - now) * 2);
     ctx.globalAlpha = clamp(alpha, 0, 1);
     if (g) {

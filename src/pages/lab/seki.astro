@@ -13,7 +13,7 @@ import { SIZES } from '../../lib/lab/seki';
       <button type="button" class="btn" data-skip hidden>すぐ最後まで</button>
     </div>
     <p class="lab-say" role="status" data-say>1人めは、きっぷをなくしています。</p>
-    <canvas class="sk-car" data-car role="img" aria-label="上から見た新幹線の車両。まん中が通路で、片側に3席、反対側に2席"></canvas>
+    <canvas class="sk-car" data-car role="img" aria-label="上から見た新幹線の車両。まん中が通路で片側に3席、反対側に2席"></canvas>
     <p class="lab-key">
       <span><i class="sk-own"></i>自分の席にすわった</span>
       <span><i class="sk-other"></i>ちがう席にすわった</span>
@@ -26,7 +26,7 @@ import { SIZES } from '../../lib/lab/seki';
     <h2>10席、50席、100席で1000回ずつ</h2>
     <div class="lab-row"><button type="button" class="btn btn-hi" data-many>1000回まとめて</button></div>
     <div class="sk-out" data-out hidden>
-      <p class="sk-note">さいごの人が、自分の席にすわれた割合</p>
+      <p class="sk-note">さいごの人が自分の席にすわれた割合</p>
       <div class="sk-three">
         {
           SIZES.map((n, i) => (
@@ -89,7 +89,7 @@ import { SIZES } from '../../lib/lab/seki';
       rode++;
       if (r.ok) got++;
       const holder = r.sat.indexOf(n - 1) + 1;
-      tell(r.ok ? `${n}人めは、自分の席にすわれました。` : `${n}人めの席には、${holder}人めがいました。`);
+      tell(r.ok ? `${n}人めは自分の席にすわれました。` : `${n}人めの席には${holder}人めがいました。`);
       q(stage, '[data-tally]').textContent = `${n}席で${rode}回ためして、さいごの人がすわれたのは${got}回`;
       goKey.hidden = false;
       goKey.textContent = 'もう1回';
@@ -105,7 +105,7 @@ import { SIZES } from '../../lib/lab/seki';
       // What is happening now: the latest one who could not sit where their ticket says.
       const late = [...ride!.pushed].reverse().find((who) => time >= plan!.found[who]!);
       const first = time >= plan!.leave[0]!;
-      tell(late !== undefined ? `${late + 1}人めの席は、ふさがっていました。` : first ? (ride!.sat[0] === 0 ? '1人めは、たまたま自分の席でした。' : '1人めが、ちがう席にすわりました。') : '1人めが、てきとうな席へ向かいます。');
+      tell(late !== undefined ? `${late + 1}人めの席はふさがっていました。` : first ? (ride!.sat[0] === 0 ? '1人めはたまたま自分の席でした。' : '1人めがちがう席にすわりました。') : '1人めがてきとうな席へ向かいます。');
       draw();
       return true;
     });

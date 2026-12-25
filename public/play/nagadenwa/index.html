@@ -66,7 +66,7 @@
         <div class="rules-card">
           <h2 id="rulesTitle">遊び方</h2>
           <ol>
-            <li><span>話が「。」や「！」で止まったら、返す。「、」のときは、まだ続く</span></li>
+            <li><span>話が「。」や「！」で止まったら、返す。「、」のときはまだ続く</span></li>
             <li><span>ふつうの話は「うん」、おどろく話は「へえ！」、困った話は「あらまあ」</span></li>
             <li><span>すぐ返すと「ばっちり」。機嫌が0になると、切られる</span></li>
           </ol>
@@ -726,9 +726,9 @@
       function drawButtons() {
         const line = call.line();
         const teach = due() ?? (tutorialLeft > 0 && call.phase === 'window' && line ? line.kind : null);
-        const quiet = call.lesson() && call.phase !== 'window'; // はじめての電話だけ: 話のあいだは、ボタンも休む
+        const quiet = call.lesson() && call.phase !== 'window'; // はじめての電話だけ: 話のあいだはボタンも休む
         for (const b of buttons.slice(0, call.onStage)) {
-          if (now < call.lessonEnd && b.at < 0) continue; // はじめの「もしもし」までは、出しておかない
+          if (now < call.lessonEnd && b.at < 0) continue; // はじめの「もしもし」までは出しておかない
           const pressed = pressedKind === b.kind && now - pressedAt < 0.15;
           const k = 1 + 0.16 * Math.sin(Math.min(1, (now - b.at) / 0.35) * Math.PI) - (pressed ? 0.04 : 0);
           ctx.save();

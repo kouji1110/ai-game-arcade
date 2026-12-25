@@ -95,7 +95,7 @@ function sheet(title, body, buttons) {
   $('sheet').onkeydown = (e) => { if (e.key === 'Escape') close(buttons.at(-1)[1] === home ? null : buttons.at(-1)[1]); };
   all[0].focus({ preventScroll: true });
 }
-const rules = (then) => sheet('遊び方', '<p>1人が被告人。自分がほんとうにやったのかを、スマホでこっそり見ます。</p><p>やった人は、うそで切りぬける。やっていない人は、もっとはずかしい「ほんとうのこと」を話して、信じてもらう。</p><p>証拠を3つ見たら、ほかの人が「せーの」で有罪か無罪かを決めます。当てたら1点。被告人は、無罪の1票ごとに1点。</p>', [[then ? 'わかった' : 'とじる', then]]);
+const rules = (then) => sheet('遊び方', '<p>1人が被告人。自分がほんとうにやったのかをスマホでこっそり見ます。</p><p>やった人はうそで切りぬける。やっていない人は、もっとはずかしい「ほんとうのこと」を話して信じてもらう。</p><p>証拠を3つ見たら、ほかの人が「せーの」で有罪か無罪かを決めます。当てたら1点。被告人は無罪の1票ごとに1点。</p>', [[then ? 'わかった' : 'とじる', then]]);
 const quit = () => (game && (game.round > 0 || game.step > 0) && !game.over ? sheet('裁判をやめますか', '<p>ここまでの点は消えます。</p>', [['つづける', null], ['やめる', home]]) : home());
 
 /* ---------- 名前 ---------- */
@@ -140,7 +140,7 @@ function secret() {
   show({
     bar: `${san(who)}だけが見る画面`,
     stage: picture(c.id, did ? 'guilty' : 'innocent', who, c.say[did ? 0 : 1]),
-    words: `<span class="tag">${esc(c.crime)}</span><h2>${did ? 'あなたは、やった' : 'あなたは、やっていない'}</h2><p>${esc(did ? c.guilty : c.innocent)}</p><ol class="proofs">${c.proof.map((t, i) => `<li>証拠${i + 1} ${esc(t)}</li>`).join('')}</ol><p class="do small">${did ? '証拠3つに合う、べつのわけを作ってください。<b>はずかしい話ほど、信じてもらえます。</b>' : 'はずかしくても、ほんとうのことを話してください。<b>作り話だと思われたら、負けです。</b>'}</p>`,
+    words: `<span class="tag">${esc(c.crime)}</span><h2>${did ? 'あなたはやった' : 'あなたは、やっていない'}</h2><p>${esc(did ? c.guilty : c.innocent)}</p><ol class="proofs">${c.proof.map((t, i) => `<li>証拠${i + 1} ${esc(t)}</li>`).join('')}</ol><p class="do small">${did ? '証拠3つに合う、べつのわけを作ってください。<b>はずかしい話ほど信じてもらえます。</b>' : 'はずかしくても、ほんとうのことを話してください。<b>作り話だと思われたら、負けです。</b>'}</p>`,
     foot: go('ok', 'おぼえた。みんなに返す'),
     on: { ok: () => { game.step = 1; charge(); } },
   });
@@ -151,7 +151,7 @@ function charge() {
   show({
     bar: barText(),
     stage: bearer(c.crime, { seal: '事件' }),
-    words: `<h2 class="sr">${esc(c.crime)}</h2><span class="tag">被告人 ${esc(san(game.who))}</span><p>${esc(c.what)}</p>${solo ? '<p class="talk">「私は、やっていません」</p>' : '<p class="do">画面をまん中に置く。<b>被告人は「やっていません」と言う。</b></p>'}`,
+    words: `<h2 class="sr">${esc(c.crime)}</h2><span class="tag">被告人 ${esc(san(game.who))}</span><p>${esc(c.what)}</p>${solo ? '<p class="talk">「私はやっていません」</p>' : '<p class="do">画面をまん中に置く。<b>被告人は「やっていません」と言う。</b></p>'}`,
     foot: go('next', '1つ目の証拠'),
     on: { next: () => proof(0) },
   });
@@ -208,7 +208,7 @@ function soloVote() {
   show({
     bar: barText(),
     stage: shoji({ shadow: scene(SAMPLE.id, 'shadow', 0), label: SAMPLE.proof[2] }),
-    words: `<h2>${esc(SAMPLE.who)}は、やったのか。<br />決めるのは、あなた</h2>`,
+    words: `<h2>${esc(SAMPLE.who)}は、やったのか。<br />決めるのはあなた</h2>`,
     foot: go('y', '有罪', 'sub') + go('m', '無罪', 'sub'), two: true,
     on: { y: () => { game.votes = { 1: 'yuzai' }; judgement(); }, m: () => { game.votes = { 1: 'muzai' }; judgement(); } },
   });
@@ -220,7 +220,7 @@ function judgement() {
   later(1330, knock);
   later(1900, () => {
     view.querySelector('.stage').outerHTML = bearer(v.result === 'yuzai' ? '有罪' : '無罪', { look: v.result, run: true });
-    view.querySelector('.words').innerHTML = `<h2 role="status">${esc(san(game.who))}は、${v.result === 'yuzai' ? '有罪' : '無罪'}</h2><p>${game.solo ? 'あなたが決めました。' : `有罪${v.yuzai}票、無罪${v.muzai}票${v.yuzai === v.muzai ? '。同じ数なら無罪' : ''}。`}</p>`;
+    view.querySelector('.words').innerHTML = `<h2 role="status">${esc(san(game.who))}は${v.result === 'yuzai' ? '有罪' : '無罪'}</h2><p>${game.solo ? 'あなたが決めました。' : `有罪${v.yuzai}票、無罪${v.muzai}票${v.yuzai === v.muzai ? '。同じ数なら無罪' : ''}。`}</p>`;
     view.querySelector('.foot').innerHTML = go('open', 'ほんとうは？ 障子をあける');
     acts = { open: truth };
     paper();
@@ -241,19 +241,19 @@ function truth() {
   game.over = true;
   const right = v.result === 'yuzai' === did;
   const head = solo ? (right ? 'そのとおり。やっていません。' : 'やっていませんでした。') : e.head;
-  const tail = solo ? 'こんどは、家の人とどうぞ。自分の番が来ると、もっと困ります。' : e.tail;
+  const tail = solo ? 'こんどは家の人とどうぞ。自分の番が来ると、もっと困ります。' : e.tail;
   const more = !solo && game.round + 1 < game.names.length;
   show({
     bar: barText(),
     stage: shoji({ shadow: scene(c.id, 'shadow', who), inside: scene(c.id, did ? 'guilty' : 'innocent', who), extra: `<div class="bubble">${esc(c.say[did ? 0 : 1])}</div>`, label: did ? c.guilty : c.innocent }),
-    words: `<h2>${head}</h2><p>${esc(did ? c.guilty : `${c.innocent}${c.really}`)}</p><p class="do"><b>${esc(tail)}</b></p>${solo ? '' : `<ul class="pts">${got.map((g, i) => (g ? `<li>${esc(game.names[i])} ＋${g}点</li>` : '')).join('') || '<li>だれも、点なし</li>'}</ul>`}`,
-    foot: solo ? go('home', 'おわる') : more ? go('next', `次の被告人は、${esc(game.names[game.round + 1])}`) + go('end', 'ここで終わる', 'sub') : go('end', '点数を見る'),
+    words: `<h2>${head}</h2><p>${esc(did ? c.guilty : `${c.innocent}${c.really}`)}</p><p class="do"><b>${esc(tail)}</b></p>${solo ? '' : `<ul class="pts">${got.map((g, i) => (g ? `<li>${esc(game.names[i])} ＋${g}点</li>` : '')).join('') || '<li>だれも点なし</li>'}</ul>`}`,
+    foot: solo ? go('home', 'おわる') : more ? go('next', `次の被告人は${esc(game.names[game.round + 1])}`) + go('end', 'ここで終わる', 'sub') : go('end', '点数を見る'),
     on: { home, next: () => { game.round += 1; court(); }, end: result },
   });
   slide();
   // 影を見せてから、障子をあける
   requestAnimationFrame(() => later(350, () => view.querySelector('.shoji')?.classList.add('open')));
-  post(solo ? `見本の裁判「${c.crime}」で、${right ? '見ぬいた' : 'だまされた'}。` : `「${c.crime}」の裁判。被告人の${san(who)}は、有罪${v.yuzai}票・無罪${v.muzai}票で、${v.result === 'yuzai' ? '有罪' : '無罪'}。ほんとうにやったかどうかは、本人に聞いてください。`);
+  post(solo ? `見本の裁判「${c.crime}」で、${right ? '見ぬいた' : 'だまされた'}。` : `「${c.crime}」の裁判。被告人の${san(who)}は有罪${v.yuzai}票・無罪${v.muzai}票で${v.result === 'yuzai' ? '有罪' : '無罪'}。ほんとうにやったかどうかは、本人に聞いてください。`);
 }
 function result() {
   const rows = ranking(game.names, game.score);
@@ -261,7 +261,7 @@ function result() {
   show({
     bar: 'おつかれさまでした',
     stage: bearer(top.length > 2 ? 'みんな' : top.join('\n'), { seal: '一位' }),
-    words: `<h2 class="sr">${esc(top.join('と'))}が、いちばん。</h2><ol class="rank">${rows.map((r) => `<li class="${r.place === 1 ? 'top' : ''}"><span>${r.place}位</span><span>${esc(r.name)}</span><span>${r.score}点</span></li>`).join('')}</ol>`,
+    words: `<h2 class="sr">${esc(top.join('と'))}がいちばん。</h2><ol class="rank">${rows.map((r) => `<li class="${r.place === 1 ? 'top' : ''}"><span>${r.place}位</span><span>${esc(r.name)}</span><span>${r.score}点</span></li>`).join('')}</ol>`,
     foot: go('again', 'もう1周') + go('home', 'おわる', 'sub'),
     on: { again: begin, home },
   });
@@ -291,7 +291,7 @@ async function post(text) {
     }
     paintRunner(g, 690, 10, 0.98, guilty ? '有罪' : '無罪', guilty);
     image = cv.toDataURL('image/jpeg', 0.86);
-  } catch { /* 絵がなくても、文は送る */ }
+  } catch { /* 絵がなくても文は送る */ }
   try { parent.postMessage({ type: 'arcade:result', slug: SLUG, text, ...(image ? { image } : {}) }, location.origin); } catch { /* 単独で開いているとき */ }
 }
 

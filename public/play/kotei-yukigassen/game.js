@@ -66,7 +66,7 @@ let stick = null; // キーで: { yaw, power, dir }
 let ended = null;
 let settle = 0;
 let grown = []; // いま高くなったかべ: { who, before, x0, x1, t }
-let seen = { rise: 0, safe: 0, duck: 0, low: 0 }; // はじめの試合で、もう見せた手引き
+let seen = { rise: 0, safe: 0, duck: 0, low: 0 }; // はじめの試合でもう見せた手引き
 let foe = null; // いま、立ってねらっている相手
 
 function start(i, seed = Math.floor(Math.random() * 1e6) + 1) {
@@ -98,7 +98,7 @@ const say = (text, sec = 3) => (tell = { text, t: sec });
 
 /* ---- 画面の大きさ ---- */
 let V = {};
-let walls = new Map(); // 人ごとの、壁の絵
+let walls = new Map(); // 人ごとの壁の絵
 function layout() {
   const px = Math.min(2, devicePixelRatio || 1);
   cv.width = Math.round(innerWidth * px);
@@ -289,7 +289,7 @@ function frame(now) {
   prev = now;
   if (app.dataset.screen === 'play') tick(dt);
 }
-const lately = new Map(); // 1つ前の、壁の高さ
+const lately = new Map(); // 1つ前の壁の高さ
 function tick(dt, quiet = false) {
   clock += dt;
   const stop = !$('sheet').hidden && phase !== 'card';
@@ -301,7 +301,7 @@ function tick(dt, quiet = false) {
       phase = 'play';
       pt = 0;
       sfx.go();
-      if (!save.threw) say('下へ引っぱって、はなす', 60);
+      if (!save.threw) say('下へ引っぱってはなす', 60);
     }
     if (phase === 'play' || phase === 'end') {
       if (stick) aimByKey(dt);
@@ -768,7 +768,7 @@ function photo() {
 }
 function send() {
   if (parent === window) return;
-  const text = `校庭の雪合戦 ${nameOf(no)} ${ended.head}\n${w.thrown}こ投げて、${w.hit}こ当てた。${w.gift ? `はずれた${w.gift}こは、あいてのかべになった` : 'あいてのかべには、1こもあげなかった'}`;
+  const text = `校庭の雪合戦 ${nameOf(no)} ${ended.head}\n${w.thrown}こ投げて${w.hit}こ当てた。${w.gift ? `はずれた${w.gift}こは、あいてのかべになった` : 'あいてのかべには、1こもあげなかった'}`;
   let image;
   try {
     image = photo();
@@ -790,7 +790,7 @@ function help() {
       ['雪玉は、', '前のかべの雪で作る。'],
       ['かべが ひくいと、', 'しゃがんでも 当たる。'],
       ['はずれた雪は、', 'あいてのかべになる。'],
-      ['たくさん雪がつくと、', '雪だるまになって、まけ。'],
+      ['たくさん雪がつくと、', '雪だるまになってまけ。'],
     ].map((q) => `<li>${q.map((t) => `<span>${t}</span>`).join('')}</li>`).join('')}</ul>
     <p class="note keys">キー: Space をおして力をため、はなす。← → で向き。</p>
     <button class="btn" data-do="ok">とじる</button>`);

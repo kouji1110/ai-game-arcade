@@ -200,7 +200,7 @@ onPage('tool-shugo-shashin', (signal) => {
     warn.hidden = !good.short && !good.hidden.length;
     const room = PLACES[state.place].name;
     const next = state.place === 'out' ? '2組に分けて撮ります。' : state.tall ? 'スマホを横向きにするか、庭・外に出ます。' : '広い部屋か庭・外に出るか、2組に分けて撮ります。';
-    warn.textContent = good.short === 'wide' ? `${room}では、横はばがたりません。${next}` : good.short === 'deep' ? `${room}では、スマホを下げる奥行きがたりません。${state.tall ? 'スマホを横向きにします。' : next}` : good.hidden.length ? `この顔ぶれでは、${good.hidden.length}人がかくれます。かくれる人は少し横にずれてもらいます。` : '';
+    warn.textContent = good.short === 'wide' ? `${room}では、横はばがたりません。${next}` : good.short === 'deep' ? `${room}では、スマホを下げる奥行きがたりません。${state.tall ? 'スマホを横向きにします。' : next}` : good.hidden.length ? `この顔ぶれでは${good.hidden.length}人がかくれます。かくれる人は少し横にずれてもらいます。` : '';
     plan(q<HTMLElement>('[data-plan]'), state, good);
     q('[data-far]').textContent = farText(good);
     const like = heightLike(good.height);

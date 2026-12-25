@@ -10,10 +10,10 @@ export const SMALL = TINY.flatMap((front) => TINY.filter((side) => side !== fron
   return !holes(b, b.hull).total && pieces(b, b.hull).length === 1 && safe(b, b.hull).length > 0;
 });
 export const LADDER = [
-  { who: 'ko', name: 'ミオ', turns: 6, small: true, hint: true, hi: 'こわしたほうが、負けだよ', win: 'えー、もう1回！', lose: 'やった。もう1回やろ', slow: 900 },
-  { who: 'jii', name: 'じいちゃん', turns: 8, small: true, hi: 'つながりの切れた木も、落ちるよ', win: 'ありゃ。つながっとったか', lose: '年の功だね', slow: 1300 },
-  { who: 'daiku', name: '大工さん', turns: 8, small: true, hi: '木のことなら、まかせな', win: 'まいった。いい目をしてる', lose: '木は、よく見てから、ぬくもんだ', slow: 1000 },
-  { who: 'bucho', name: '部長', turns: 8, small: true, hi: '……', win: '……（首を、ひっこめた）', lose: '……（うなずいた）', slow: 700 },
+  { who: 'ko', name: 'ミオ', turns: 6, small: true, hint: true, hi: 'こわしたほうが負けだよ', win: 'えー、もう1回！', lose: 'やった。もう1回やろ', slow: 900 },
+  { who: 'jii', name: 'じいちゃん', turns: 8, small: true, hi: 'つながりの切れた木も落ちるよ', win: 'ありゃ。つながっとったか', lose: '年の功だね', slow: 1300 },
+  { who: 'daiku', name: '大工さん', turns: 8, small: true, hi: '木のことなら、まかせな', win: 'まいった。いい目をしてる', lose: '木はよく見てから、ぬくもんだ', slow: 1000 },
+  { who: 'bucho', name: '部長', turns: 8, small: true, hi: '……', win: '……（首をひっこめた）', lose: '……（うなずいた）', slow: 700 },
 ];
 /** 影だけの4人。30×30。 */
 const SHAPES = {
@@ -44,7 +44,7 @@ export function createMatch(room) {
     $('pYou').innerHTML = `<b>${m.two ? '先の人' : 'あなた'}</b>`;
     $('pFoe').innerHTML = m.two ? '<b>後の人</b>' : `${face(foe.who)}<b>${foe.name}</b>`;
     show();
-    say(m.two ? '1個ずつ、かわりばんこ。先の人から' : `${foe.name}「${foe.hi}」`);
+    say(m.two ? '1個ずつかわりばんこ。先の人から' : `${foe.name}「${foe.hi}」`);
   };
   m.stop = () => {
     round++;
@@ -67,7 +67,7 @@ export function createMatch(room) {
     m.fall = fallen.length ? new Set(fallen) : null;
     play('pick');
     if (m.hint) light(f.i);
-    else if (m.fall) say(`赤い${fallen.length}個も、いっしょに落ちる。影は、だいじょうぶ？`, true);
+    else if (m.fall) say(`赤い${fallen.length}個もいっしょに落ちる。影はだいじょうぶ？`, true);
     else say('線の上に、かわりの木はある？ 前と横、両方いる');
     show();
   };
@@ -78,14 +78,14 @@ export function createMatch(room) {
     const k = m.backed;
     const r = k.front && k.side ? pull(m.block, m.solid, i) : null;
     m.risk = r?.open ?? null;
-    const word = r?.open ? `赤い${r.fallen.length}個も落ちて、${holeSides(r.open)}の影に穴` : r?.fallen.length ? `赤い${r.fallen.length}個も落ちる。影は、だいじょうぶ` : r ? 'どちらの影にも、かわりの木がある' : `${!k.front && !k.side ? '前も横も' : !k.front ? '前の影は' : '横の影は'}、この木だけ。ぬくと穴`;
+    const word = r?.open ? `赤い${r.fallen.length}個も落ちて、${holeSides(r.open)}の影に穴` : r?.fallen.length ? `赤い${r.fallen.length}個も落ちる。影はだいじょうぶ` : r ? 'どちらの影にもかわりの木がある' : `${!k.front && !k.side ? '前も横も' : !k.front ? '前の影は' : '横の影は'}、この木だけ。ぬくと穴`;
     say(word, !r || !!r.open);
   }
   /** あかり: 1回の勝負に3回だけ、えらんだ木を調べられる。 */
   const turnNo = () => (m.mine ? 0 : 1);
   m.lamp = () => {
     if (m.over || m.busy || m.backed) return;
-    if (!m.aim) return say('先に、木を1つえらぶ');
+    if (!m.aim) return say('先に木を1つえらぶ');
     if (!m.lights[turnNo()]) return;
     m.lights[turnNo()]--;
     play('turn');
@@ -169,7 +169,7 @@ export function createMatch(room) {
           view.chips = [];
           view.falling = [];
           m.dark = 0;
-          if (!m.over) say(`あかりが消えたあいだに、${was - count(m.solid)}個なくなった`);
+          if (!m.over) say(`あかりが消えたあいだに${was - count(m.solid)}個なくなった`);
           show();
         });
         return;
@@ -196,11 +196,11 @@ export function createMatch(room) {
     m.glow = ways.length ? new Set(ways) : null;
     m.won = !byMe;
     const who = m.two ? (byMe ? '先の人' : '後の人') : byMe ? 'あなた' : m.foe.name;
-    const why = r.fallen.length ? `ぬいた1個につながっていた${r.fallen.length}個が、いっしょに落ちた。` : 'かわりの木が、なかった。';
-    m.why = `${who}がぬいて、${where}に穴があいた。${why}${ways.length ? `\nぬける木は、まだ${ways.length}個あった（黄色）。` : '\nもう、どれをぬいても穴だった。'}`;
+    const why = r.fallen.length ? `ぬいた1個につながっていた${r.fallen.length}個が、いっしょに落ちた。` : 'かわりの木がなかった。';
+    m.why = `${who}がぬいて、${where}に穴があいた。${why}${ways.length ? `\nぬける木はまだ${ways.length}個あった（黄色）。` : '\nもう、どれをぬいても穴だった。'}`;
     m.who = who;
     m.turned = byMe && !m.two && !ways.length ? turningPoint(m.block, m.steps) : null;
-    if (m.turned?.ago) m.why += `\n${m.turned.ago}つ前の番に、勝てる手があった。`;
+    if (m.turned?.ago) m.why += `\n${m.turned.ago}つ前の番に勝てる手があった。`;
     else m.turned = null;
     play('hole');
     show();

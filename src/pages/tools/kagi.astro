@@ -15,7 +15,7 @@ const first = SITTERS[1]!;
 
     <div class="kg-words" aria-live="polite">
       <div data-in="ready">
-        <p class="kg-big"><span class="nw">今日の留守番は、</span><span class="nw"><b data-name>{first.name}</b>。</span></p>
+        <p class="kg-big"><span class="nw">今日の留守番は</span><span class="nw"><b data-name>{first.name}</b>。</span></p>
         <p class="kg-fact" data-now>{first.now}</p>
       </div>
       <div data-in="out" hidden>
@@ -29,7 +29,7 @@ const first = SITTERS[1]!;
     </div>
 
     <div class="kg-stage">
-      <div class="kg-house" role="img" data-picture aria-label={`開いた玄関に、${first.name}がいます。`}>
+      <div class="kg-house" role="img" data-picture aria-label={`開いた玄関に${first.name}がいます。`}>
         <div class="kg-hall"><svg viewBox="0 0 300 440" data-animal data-id={first.id} set:html={ANIMAL[first.id]} /></div>
         <svg class="kg-leaf" viewBox="0 0 300 440" set:html={leaf()} />
         <svg class="kg-peek" viewBox="0 0 300 440" data-peek set:html={PEEK[first.id]} />
@@ -65,11 +65,11 @@ const first = SITTERS[1]!;
   </section>
 
   <section class="kg-why">
-    <h2>なぜ、忘れにくくなるの？</h2>
+    <h2>なぜ忘れにくくなるの？</h2>
     <p>いつもと同じ動きは、覚えていにくいものです。変なことが1つあると、その日のこととして残りやすくなります。</p>
     <p>ただし、このページに分かるのは、ボタンが押されたことだけです。<b>鍵をしめて、ドアを一度引いてから、</b>押してください。</p>
     <p>毎日使うなら、ブラウザの「ホーム画面に追加」で、このページをスマホの画面に置いておけます。</p>
-    <p>記録は、このブラウザの中だけに残ります。どこにも送りません。</p>
+    <p>記録はこのブラウザの中だけに残ります。どこにも送りません。</p>
     <p class="kg-erase"><button type="button" class="btn btn-quiet" data-kg-clear>記録を消す</button><span role="status" data-kg-cleared></span></p>
   </section>
 

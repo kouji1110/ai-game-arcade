@@ -409,7 +409,7 @@ $('goList').onclick = () =>
     () => $('card').querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => begin(Number(b.dataset.i)))),
   );
 $('goHelp').onclick = () =>
-  card(`<h2 id="cardTitle">遊び方</h2><ul><li>あなたは、初詣の まいご係。泣いている子に さわると、手を つなぐ。</li><li>黄色いテントまで つれていくと、とどけた人数になる。時刻ごとの めあてで、つぎが ひらく。3回さがしても ひらく。</li><li>人が 間を 通ると、つないだ手が のびる。赤くなったら、はなれる 少し前。止まって 待つと、もどる。</li><li>人の流れと おなじ向きなら、長い列でも 切れにくい。</li><li>列の いちばん後ろの子も、まいごの手を とれる。</li><li class="keys">キーボードは、矢印キーで 歩く。</li></ul><button class="btn" data-close>とじる</button>`);
+  card(`<h2 id="cardTitle">遊び方</h2><ul><li>あなたは初詣の まいご係。泣いている子に さわると、手を つなぐ。</li><li>黄色いテントまで つれていくと、とどけた人数になる。時刻ごとの めあてでつぎが ひらく。3回さがしても ひらく。</li><li>人が 間を 通ると、つないだ手が のびる。赤くなったら、はなれる 少し前。止まって 待つと、もどる。</li><li>人の流れと おなじ向きなら、長い列でも 切れにくい。</li><li>列の いちばん後ろの子も、まいごの手を とれる。</li><li class="keys">キーボードは矢印キーで 歩く。</li></ul><button class="btn" data-close>とじる</button>`);
 const nextTime = () => {
   const n = STAGES.findIndex((_, k) => !wonAt(k) && isOpen(k));
   return n < 0 ? STAGES.length - 1 : n;

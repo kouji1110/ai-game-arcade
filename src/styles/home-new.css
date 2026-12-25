@@ -79,7 +79,7 @@
 @media (max-width: 640px) {
   .home-new img,
   .home-new svg {
-    height: 48vw;
+    height: 41vw;
   }
 
   .home-new a > span {

@@ -8,7 +8,7 @@ const LINE = '#0f9d63';
 const HEALTHY = ['#5b7fb0', '#a2643a', '#4c6b47', '#8a4f6d', '#2f2f36'];
 const WIFE = { coat: '#c2557d', hair: '#1d1a18' };
 const OTTO = { coat: '#33678f', scarf: true };
-const FINALE = 14; // さいごの何秒かは、新しい人を出さない
+const FINALE = 14; // さいごの何秒かは新しい人を出さない
 let anoyo = null; // この日のこと
 let talk = null; // ベンチの人と、だんなさんのことば
 
@@ -92,7 +92,7 @@ function wakeUp(e) {
   if (e.kind === 'otto') {
     anoyo.ottoSent++;
     speak(anoyo.ottoSent + anoyo.ottoIn > 1 ? 'ゆっくりで、いいからねー' : 'またねー', 2.4, anoyo);
-  } else if (!bubble && Math.random() < 0.5) say(pick(['おはようございます', 'お帰りは、あちらです', 'ずっと先に、また']), 1.8);
+  } else if (!bubble && Math.random() < 0.5) say(pick(['おはようございます', 'お帰りはあちらです', 'ずっと先にまた']), 1.8);
 }
 
 /* true なら、ふつうの人の数え方をしない */
@@ -101,7 +101,7 @@ function crossAnoyo(e) {
     e.inside = true;
     pigeonsIn++;
     score -= 15;
-    temp -= 1; // この世の風も、いっしょに入ってくる
+    temp -= 1; // この世の風もいっしょに入ってくる
     sfx.sad();
     float(DOOR_X, DOOR_Y - 40, 'まだ早い', '#ffd27a');
     if (e.kind === 'otto') {

@@ -124,7 +124,7 @@ function draw() {
   teach();
 }
 /** 夜と夜中だけの、点線のわく。先に押したカードが、ここへ入る */
-const slot = () => (hold >= 0 ? `<button class="card big slot full" data-slot aria-label="あしたへ残す1枚: ${nameOf(S.hand[hold])}。押すと、もどります"><small>あしたへ</small><b>${face(S.hand[hold])}</b></button>` : `<button class="card big slot${arm ? ' arm' : ''}" data-slot aria-pressed="${arm}" aria-label="1枚を、あしたの朝へ残す"><b>${arm ? 'どれを<br />残す？' : '1枚を<br />あしたへ'}</b></button>`);
+const slot = () => (hold >= 0 ? `<button class="card big slot full" data-slot aria-label="あしたへ残す1枚: ${nameOf(S.hand[hold])}。押すと、もどります"><small>あしたへ</small><b>${face(S.hand[hold])}</b></button>` : `<button class="card big slot${arm ? ' arm' : ''}" data-slot aria-pressed="${arm}" aria-label="1枚をあしたの朝へ残す"><b>${arm ? 'どれを<br />残す？' : '1枚を<br />あしたへ'}</b></button>`);
 /** 前の時間から残っているもの */
 const carry = (p) => [p.twice && '押す2倍', p.open && 'ことわれない', p.guard && `守り${p.guard}`, p.add && `＋${p.add}がもどる`].filter(Boolean).join('・');
 function explain(k) {
@@ -153,7 +153,7 @@ function stow() {
   else (arm = true), sfx.put(), ($('say').innerHTML = LINES.keep);
   draw();
   $('hand').querySelector('[data-slot]')?.focus({ preventScroll: true });
-  tell(arm ? LINES.keep : 'あしたへ残すのを、やめました');
+  tell(arm ? LINES.keep : 'あしたへ残すのをやめました');
 }
 function store(i) {
   arm = false;
@@ -161,9 +161,9 @@ function store(i) {
   hold = i;
   sfx.put();
   const foe = S.day + 1 === LAST_DAY ? '' : `あしたの朝、相手が出すのは${S.mine[0].map((k) => `「${nameOf(k)}」`).join('') || '何もなし'}。`;
-  $('say').innerHTML = `<b>${nameOf(S.hand[i])}</b>あしたの朝の手札に、足されます。${foe}`;
+  $('say').innerHTML = `<b>${nameOf(S.hand[i])}</b>あしたの朝の手札に足されます。${foe}`;
   draw();
-  tell(`${nameOf(S.hand[i])}を、あしたへ残します。${foe}`);
+  tell(`${nameOf(S.hand[i])}をあしたへ残します。${foe}`);
 }
 async function finish() {
   if (busy || S.phase !== 'play') return;
@@ -258,8 +258,8 @@ function result() {
   if (S.won && S.day === LAST_DAY) report(`大みそかまで勝った・負け${S.lost}回`);
   const way = S.won ? null : couldWin();
   const words = S.won
-    ? `<p class="diary">${diary(S.day)}</p><p>${S.day === LAST_DAY ? `10日で押しつけた用事は${S.sent}、押しつけられた用事は${S.got}。どちらも自分です。` : S.margin >= 8 ? `差は${n}。勝ちすぎた。いまの出し方が、そっくり、あしたの相手。` : S.margin <= 3 ? `たった${tsu(n)}の差。いまの出し方が、そっくり、あしたの相手。` : 'いま出したカードが、あしたの相手。出す順番も同じ。'}${S.idle ? `出さなかった${S.idle}枚ぶん、あしたの朝に用事が${S.idle * IDLE}。` : ''}${S.kept ? `残した「${nameOf(S.kept)}」は、あしたの朝の手札に。` : ''}</p>`
-    : `<p>${n ? `あと${tsu(n + 1)}少なければ勝てた。` : '同じ数なら、きのうの自分の勝ち。'}相手は、もう一度まったく同じことをする。</p><p>負けられるのは、あと${S.lives - 1 > 0 ? `${S.lives - 1}回` : '0回。次で負けると終わり'}。</p>${way ? `<p class="cap">こう出せば、${way.you.pile}対${way.foe.pile}で勝てた。次は、ちがう手札が来る</p>${strip(way.all)}<p class="tip" id="tip"></p>` : ''}`;
+    ? `<p class="diary">${diary(S.day)}</p><p>${S.day === LAST_DAY ? `10日で押しつけた用事は${S.sent}、押しつけられた用事は${S.got}。どちらも自分です。` : S.margin >= 8 ? `差は${n}。勝ちすぎた。いまの出し方がそっくりあしたの相手。` : S.margin <= 3 ? `たった${tsu(n)}の差。いまの出し方がそっくりあしたの相手。` : 'いま出したカードがあしたの相手。出す順番も同じ。'}${S.idle ? `出さなかった${S.idle}枚ぶん、あしたの朝に用事が${S.idle * IDLE}。` : ''}${S.kept ? `残した「${nameOf(S.kept)}」は、あしたの朝の手札に。` : ''}</p>`
+    : `<p>${n ? `あと${tsu(n + 1)}少なければ勝てた。` : '同じ数なら、きのうの自分の勝ち。'}相手はもう一度まったく同じことをする。</p><p>負けられるのは、あと${S.lives - 1 > 0 ? `${S.lives - 1}回` : '0回。次で負けると終わり'}。</p>${way ? `<p class="cap">こう出せば、${way.you.pile}対${way.foe.pile}で勝てた。次はちがう手札が来る</p>${strip(way.all)}<p class="tip" id="tip"></p>` : ''}`;
   panel(`<h2 tabindex="-1">${S.won ? (S.day === LAST_DAY ? '年が明けた' : 'きょうの勝ち') : 'きのうの勝ち'}</h2>${words}
     ${S.won && S.day < LAST_DAY - 1 && S.day > 1 && S.won9.day === S.day ? '<p>これまでで、いちばん大きい勝ち。大みそかには、この日の自分がもう一度来る。</p>' : ''}<div class="row">${S.won && S.day === LAST_DAY ? '<button class="btn" data-act="new">1日めから</button><button class="btn main" data-act="swap">正月も続ける</button>' : '<button class="btn main" data-act="swap">カードを1枚もらう</button>'}</div>`, !!way);
   tell(S.won ? 'きょうの勝ち' : 'きのうの勝ち');
@@ -280,7 +280,7 @@ const why = (end, idle, add) => {
   const parts = [end && `年末でふえた用事が${end}`, idle && `出さなかった分が${idle}`, add && `「あとでやる」が${add}`].filter(Boolean);
   return parts.length ? `（${parts.join('、')}）` : '';
 };
-const ahd = () => (S.won ? `${S.day + 1 === LAST_DAY ? `大みそかの相手は、差が${S.won9.margin}だった${S.won9.day}日めの自分` : 'あしたの相手'}。あなたは、用事${morning(S.day + 1) + tomorrow()}から始まる${why(morning(S.day + 1), S.idle * IDLE, S.you.add)}` : `もう一度、この相手。あなたは、用事${S.owed + morning(S.day)}から始まる`);
+const ahd = () => (S.won ? `${S.day + 1 === LAST_DAY ? `大みそかの相手は、差が${S.won9.margin}だった${S.won9.day}日めの自分` : 'あしたの相手'}。あなたは用事${morning(S.day + 1) + tomorrow()}から始まる${why(morning(S.day + 1), S.idle * IDLE, S.you.add)}` : `もう一度この相手。あなたは用事${S.owed + morning(S.day)}から始まる`);
 let take = null;
 function drop(k) {
   take = k;
@@ -316,7 +316,7 @@ function over() {
   const days = S.day - 1;
   report(`${days}日つづけて勝った`);
   const wide = S.margins.length ? Math.round(S.margins.reduce((a, b) => a + b, 0) / S.margins.length) : 0;
-  panel(`<h2 tabindex="-1">きのうの自分に、3回負けた</h2><p>勝った日は${days}日。いちばん遠くまで行ったのは${best.day}日め。</p>${wide >= 8 ? `<p>勝った日の差は、平均${wide}。大きく勝つほど、次の日の相手は強くなる。</p>` : ''}<div class="row"><button class="btn main" data-act="new">1日めから</button></div>`);
+  panel(`<h2 tabindex="-1">きのうの自分に、3回負けた</h2><p>勝った日は${days}日。いちばん遠くまで行ったのは${best.day}日め。</p>${wide >= 8 ? `<p>勝った日の差は平均${wide}。大きく勝つほど、次の日の相手は強くなる。</p>` : ''}<div class="row"><button class="btn main" data-act="new">1日めから</button></div>`);
 }
 
 /** 送る絵: 左がきのう、右がきょう。棒は、その日についた差 */
@@ -376,7 +376,7 @@ function teach() {
 }
 function help() {
   $('card').innerHTML = `<h2 id="cardTitle">遊び方</h2>
-    <ul><li>朝から夜中まで、6つの時間。どの時間も、2人いっぺんにカードを2枚まで出します。</li><li>夜中が終わって、<b>用事が少ないほうの勝ち</b>。同じ数なら、きのうの自分の勝ち。</li><li>「押す」は相手の用事をふやし、「ことわる」は、その時間に来る分を止めます。へらすのは、ふえたあとです。</li><li>きのうの自分は、きのう出したカードを、同じ時間に、そのまま出します。だから、先に全部見えます。</li><li>出さなかったカードは手に残り、出した枚数だけ新しく来ます。<b>2枚出さないと、足りない1枚につき、あしたの朝に用事が${IDLE}つ</b>たまります。</li><li>夜か夜中に、1日1枚だけ、出すかわりに<b>あしたへ残せます</b>。あしたの相手は、きょう自分が出したカード。それに勝てる1枚を。</li><li>勝った差が大きいほど、夜にもらうカードを、多くの中からえらべます。</li><li>年末に近づくほど、朝から用事がたまっています。負けた日は、もう一度。3回負けると、終わり。</li><li>大みそかには、<b>いちばん大きく勝った日の自分</b>が、もう一度来ます。</li></ul>
+    <ul><li>朝から夜中まで、6つの時間。どの時間も、2人いっぺんにカードを2枚まで出します。</li><li>夜中が終わって、<b>用事が少ないほうの勝ち</b>。同じ数なら、きのうの自分の勝ち。</li><li>「押す」は相手の用事をふやし、「ことわる」は、その時間に来る分を止めます。へらすのは、ふえたあとです。</li><li>きのうの自分はきのう出したカードを同じ時間にそのまま出します。だから、先に全部見えます。</li><li>出さなかったカードは手に残り、出した枚数だけ新しく来ます。<b>2枚出さないと、足りない1枚につき、あしたの朝に用事が${IDLE}つ</b>たまります。</li><li>夜か夜中に、1日1枚だけ出すかわりに<b>あしたへ残せます</b>。あしたの相手は、きょう自分が出したカード。それに勝てる1枚を。</li><li>勝った差が大きいほど、夜にもらうカードを多くの中からえらべます。</li><li>年末に近づくほど、朝から用事がたまっています。負けた日はもう一度。3回負けると、終わり。</li><li>大みそかには、<b>いちばん大きく勝った日の自分</b>がもう一度来ます。</li></ul>
     <p class="kinds">${Object.entries(KIND).map(([k, v]) => `<span class="card ${k}"><b>${v}</b></span>`).join('')}</p>
     <div class="row"><button class="btn" id="mute">${sound.on ? '音を消す' : '音を出す'}</button><button class="btn main" id="close">とじる</button></div>`;
   $('sheet').hidden = false;
@@ -385,7 +385,7 @@ function help() {
 function rest() {
   const many = {};
   for (const c of S.pile) many[c] = (many[c] ?? 0) + 1;
-  $('card').innerHTML = `<h2 id="cardTitle">これから来るカード</h2><p>来る順番は、分かりません。</p><div class="deck">${Object.keys(CARDS).filter((c) => many[c]).map((c) => `<button class="card ${CARDS[c].kind}" data-k="${c}"><b>${face(c)}</b><i>${num(c)}</i>${many[c] > 1 ? `<small>${many[c]}枚</small>` : ''}</button>`).join('') || 'もうありません。'}</div><p class="tip" id="cardTip"></p><div class="row"><button class="btn main" id="close">とじる</button></div>`;
+  $('card').innerHTML = `<h2 id="cardTitle">これから来るカード</h2><p>来る順番は分かりません。</p><div class="deck">${Object.keys(CARDS).filter((c) => many[c]).map((c) => `<button class="card ${CARDS[c].kind}" data-k="${c}"><b>${face(c)}</b><i>${num(c)}</i>${many[c] > 1 ? `<small>${many[c]}枚</small>` : ''}</button>`).join('') || 'もうありません。'}</div><p class="tip" id="cardTip"></p><div class="row"><button class="btn main" id="close">とじる</button></div>`;
   $('sheet').hidden = false;
   $('close').focus();
 }

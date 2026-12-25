@@ -124,7 +124,7 @@ function people(list) {
   for (const g of [...folk.children]) if (!seen.has(g.dataset.id)) g.remove();
 }
 /** ×のわけ: 食べ物が消えた時刻の部屋、入れものがあった部屋、だれも行っていない部屋 */
-const whyShut = (r) => (r === q.place ? '食べ物が消えた時刻' : q.shut.find(([x]) => x === r)?.[1] === 'kara' ? '入れものが、ここに' : 'だれも来ていない');
+const whyShut = (r) => (r === q.place ? '食べ物が消えた時刻' : q.shut.find(([x]) => x === r)?.[1] === 'kara' ? '入れものがここに' : 'だれも来ていない');
 const cross = (r) => {
   const x = roomX(r) + ROOM_W / 2;
   const y = roomY(r) + ROOM_H / 2 + 6;
@@ -187,7 +187,7 @@ function opening() {
   const has = (t) => names(q).find((w) => q.who[w][t] === q.place);
   const [a, b] = [has(q.had), has(q.gone)];
   const what = `${ROOMS[q.place]}の${word.item}、${clock(q.had)}には`;
-  let s = a === b ? line(a, `${what}あって、${clock(q.gone)}には無かった。`) : line(a, `${what}、あったよ。`) + line(b, `${clock(q.gone)}には、もう無かった。`);
+  let s = a === b ? line(a, `${what}あって、${clock(q.gone)}には無かった。`) : line(a, `${what}、あったよ。`) + line(b, `${clock(q.gone)}にはもう無かった。`);
   for (const [r, why] of q.shut) s += line(q.ask[0].by, why === 'kara' ? KARA(r, word) : CLEAN[r]);
   return s;
 }
@@ -230,7 +230,7 @@ function turn() {
 function teach() {
   if (mode.kind !== 'stage' || mode.i || passed(0)) return window.FirstHand?.hide();
   const r = sure(q, round, said)[0];
-  const text = honest(q, at) ? '本当にいた部屋を押す' : 'だれもいない部屋を、うそで押す';
+  const text = honest(q, at) ? '本当にいた部屋を押す' : 'だれもいない部屋をうそで押す';
   $('mark').style.left = `${((roomX(r) + ROOM_W * 0.5) / 360) * 100}%`;
   $('mark').style.top = `${((roomY(r) + ROOM_H * 0.5) / 372) * 100}%`;
   later(() => window.FirstHand?.show({ key: `r${round}`, at: () => $('mark'), text, side: 'up' }), 900);
@@ -243,15 +243,15 @@ function askCat() {
   if (ok.length) {
     catIn = ok.includes(q.me[at]) ? q.me[at] : ok[0];
     draw();
-    document.querySelector('.note').textContent = `ねこが、${ROOMS[catIn]}へ歩いていった`;
+    document.querySelector('.note').textContent = `ねこが${ROOMS[catIn]}へ歩いていった`;
     return;
   }
   const b = backTo(q, round, said);
   if (b.round < round) {
     ({ round, said } = b);
     turn();
-    document.querySelector('.note').textContent = 'ねこが首をふった。この答えから、やりなおし';
-  } else document.querySelector('.note').textContent = 'ねこにも、分からないらしい';
+    document.querySelector('.note').textContent = 'ねこが首をふった。この答えからやりなおし';
+  } else document.querySelector('.note').textContent = 'ねこにも分からないらしい';
 }
 function answer(r) {
   if (phase !== 'ask') return;
@@ -291,14 +291,14 @@ function found(bad, r) {
   const by = bad.w ?? a.by;
   const T = clock(a.t);
   let text;
-  if (bad.why === 'seen') text = `え？${T}は、${ROOMS[q.me[a.t]]}で、${word.baa ? 'おばあちゃんと' : ''}会ったよね。`;
+  if (bad.why === 'seen') text = `え？${T}は${ROOMS[q.me[a.t]]}で${word.baa ? 'おばあちゃんと' : ''}会ったよね。`;
   else if (bad.why === 'there') text = `${T}の${ROOMS[r]}なら、${bad.w === 'baa' ? 'わたしがいたよ' : bad.w === 'chichi' ? 'お父さんがいたぞ' : bad.w === 'imo' ? 'わたし、いたよ' : 'お母さんがいたわよ'}。会ってない。`;
-  else if (bad.why === 'window') text = `その時間の${ROOMS[r]}？ ${word.verb ?? '食べた'}人に、会ったはずだよね。`;
+  else if (bad.why === 'window') text = `その時間の${ROOMS[r]}？ ${word.verb ?? '食べた'}人に会ったはずだよね。`;
   else if (bad.why === 'shut') text = bad.shut === 'kara' ? KARA(r, word) : CLEAN[r];
   else {
     const [x, y] = [a.t, bad.u].sort((m, n) => m - n);
     const where = (t) => ROOMS[t === a.t ? r : said[t]];
-    text = `${clock(x)}に${where(x)}、${clock(y)}に${where(y)}？ ${(y - x) * 20}分では、行けないよ。`;
+    text = `${clock(x)}に${where(x)}、${clock(y)}に${where(y)}？ ${(y - x) * 20}分では行けないよ。`;
   }
   draw();
   app.classList.remove('shake');
@@ -310,8 +310,8 @@ function found(bad, r) {
   // 前の答えのせいなら、そのせいで何が残らなくなったかを言う
   const early = q.ask[b.round].t;
   const only = same ? [] : reach(q, said, a.t);
-  const blame = only.length && only.length < 3 ? `${clock(early)}に${ROOMS[said[early]]}と言うと、${T}は${only.map((x) => ROOMS[x]).join('か')}しか残らない` : `${clock(early)}の答えが、まずかった`;
-  $('foot').innerHTML = `<p class="note">${same ? 'うそが、ばれた' : blame}</p><div class="row">${btn('tell', '正直に言う')}${btn('redo', same ? '言いなおす' : `${clock(q.ask[b.round].t)}から言いなおす`, true)}</div>`;
+  const blame = only.length && only.length < 3 ? `${clock(early)}に${ROOMS[said[early]]}と言うと、${T}は${only.map((x) => ROOMS[x]).join('か')}しか残らない` : `${clock(early)}の答えがまずかった`;
+  $('foot').innerHTML = `<p class="note">${same ? 'うそがばれた' : blame}</p><div class="row">${btn('tell', '正直に言う')}${btn('redo', same ? '言いなおす' : `${clock(q.ask[b.round].t)}から言いなおす`, true)}</div>`;
   $('redo').onclick = () => {
     ({ round, said } = b);
     turn();
@@ -346,7 +346,7 @@ function memory() {
   minis(none, true);
   const who = word.baa ? 'おばあちゃん' : 'わたし';
   $('talk').innerHTML = `<div class="ask big plate"><span class="food">${food(word.art)}</span><h2>${word.of}。</h2></div>`;
-  $('foot').innerHTML = `<p class="note">家にいたのは、${names(q).map((w) => WHO[w].name).join('と')}${word.tip ? `<br /><b>${word.tip}</b>` : ''}</p><div class="row">${btn('skip', '質問へ', true)}</div>`;
+  $('foot').innerHTML = `<p class="note">家にいたのは${names(q).map((w) => WHO[w].name).join('と')}${word.tip ? `<br /><b>${word.tip}</b>` : ''}</p><div class="row">${btn('skip', '質問へ', true)}</div>`;
   $('skip').onclick = () => (stop(), turn());
   let t = 0;
   const e = eats();
@@ -386,7 +386,7 @@ function finish(won) {
   keep();
   const head = won ? `${word.item}のことは、${word.baa ? '2人だけが知っている' : 'だれも知らない'}` : `「${word.verb ?? '食べた'}のは${word.baa ? 'わたしだよ' : '私です'}」`;
   const more = mode.kind === 'stage' ? (won ? word.won : word.told) : won ? DAY_WON[q.place] : DAY_TOLD[q.place];
-  const how = won ? (clean ? (guesses ? `一度もばれずに終わった。勘で通った答えが${guesses}つ。` : '一度もばれずに終わった。どれも、話から言いきれる部屋だった。') : `言いなおし ${slips}回・ねこ ${cats}回`) : '';
+  const how = won ? (clean ? (guesses ? `一度もばれずに終わった。勘で通った答えが${guesses}つ。` : '一度もばれずに終わった。どれも話から言いきれる部屋だった。') : `言いなおし ${slips}回・ねこ ${cats}回`) : '';
   $('talk').innerHTML = `<div class="ask big"><span class="food">${food(word.art)}</span><h2>${head}</h2></div><p class="more">${more}</p>${how ? `<p class="how">${how}</p>` : ''}`;
   const last = mode.kind !== 'stage' || mode.i === STAGES.length - 1;
   const other = won && mode.kind === 'stage' && !save.told[mode.i];
@@ -405,19 +405,19 @@ function finish(won) {
 }
 const DAY_WON = {
   0: '妹は、チョコを数えるノートを作りはじめた。',
-  1: 'おばあちゃんは、干しいもを、すこし高い所に干した。',
-  2: 'せんべいの缶には、つぎの日から、すずが付いた。',
-  3: 'お母さんは、つぎのプリンに、もっと大きく名前を書いた。',
-  4: 'お父さんは、牛乳のびんを、じっと見ていた。',
+  1: 'おばあちゃんは干しいもをすこし高い所に干した。',
+  2: 'せんべいの缶にはつぎの日からすずが付いた。',
+  3: 'お母さんはつぎのプリンにもっと大きく名前を書いた。',
+  4: 'お父さんは牛乳のびんをじっと見ていた。',
   5: 'おとなりには、みかんを持っていった。',
 };
 const DAY_TOLD = {
   0: '妹は、「ひとつぶ100円」と言った。',
   1: 'おばあちゃんは、「かたい所から食べたね」と笑った。',
-  2: 'お父さんが、新しい袋をあけた。待っていたらしい。',
+  2: 'お父さんが新しい袋をあけた。待っていたらしい。',
   3: 'お母さんは、スプーンをもう1本持ってきた。',
   4: 'お父さんは、「あれはうまいからな」と言った。',
-  5: 'お母さんは、はしの所だけ、はじめから切ってあった。',
+  5: 'お母さんは、はしの所だけはじめから切ってあった。',
 };
 function daily() {
   const key = `arcade:daily:${SLUG}`;
@@ -509,7 +509,7 @@ $('goList').onclick = () => {
 };
 $('goHelp').onclick = () =>
   open(
-    '<h2 id="cardTitle">遊び方</h2><ul><li>つまみ食いをした夜のことを、家族に聞かれます。聞かれた時刻にいた部屋を押して答えます。</li><li>だれかに会った時刻は、本当の部屋を答えます。</li><li>うそをつくときは、だれもいなかった部屋を。家族の話から、だれがどこにいたかを考えます。</li><li>20分で行けるのは、戸口か階段でつながった、となりの部屋まで。前に言った部屋からも、行けないといけません。戸口ですれちがっても、会ったことにはなりません。</li><li>会わなかったことも、手がかりです。あなたが本当にひとりでいた部屋には、その時刻、だれもいませんでした。</li><li>×の部屋にいたと言うと、ばれます。</li><li>下の小さい家は、時刻ごとのようすです。丸が家族、四角が答えた所、点線の丸が本当にいた所。</li><li>家族は、うそを言いません。よく考えれば、どの晩も、勘にたよらずに答えきれます。</li><li>「ねこに聞く」と、ばれない部屋へ、ねこが歩いていきます。</li><li>「正直に言う」と、その晩はそこで終わりです。どうなるかは、言ってみてのお楽しみ。</li></ul><button class="btn" data-close>とじる</button>',
+    '<h2 id="cardTitle">遊び方</h2><ul><li>つまみ食いをした夜のことを家族に聞かれます。聞かれた時刻にいた部屋を押して答えます。</li><li>だれかに会った時刻は、本当の部屋を答えます。</li><li>うそをつくときは、だれもいなかった部屋を。家族の話から、だれがどこにいたかを考えます。</li><li>20分で行けるのは戸口か階段でつながった、となりの部屋まで。前に言った部屋からも、行けないといけません。戸口ですれちがっても、会ったことにはなりません。</li><li>会わなかったことも、手がかりです。あなたが本当にひとりでいた部屋には、その時刻、だれもいませんでした。</li><li>×の部屋にいたと言うと、ばれます。</li><li>下の小さい家は時刻ごとのようすです。丸が家族、四角が答えた所、点線の丸が本当にいた所。</li><li>家族はうそを言いません。よく考えれば、どの晩も勘にたよらずに答えきれます。</li><li>「ねこに聞く」と、ばれない部屋へねこが歩いていきます。</li><li>「正直に言う」と、その晩はそこで終わりです。どうなるかは言ってみてのお楽しみ。</li></ul><button class="btn" data-close>とじる</button>',
   );
 $('home').onclick = title;
 function mute() {

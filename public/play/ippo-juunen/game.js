@@ -188,7 +188,7 @@ function walk(to) {
     aim = null;
     shake = performance.now();
     sfx.no();
-    const why = s.land[to] === 3 ? '岩は、のぼれない' : s.land[to] === 1 ? '森には、入れない' : s.land[to] === 2 ? '橋が、まだない' : isHouse(s, to) ? '家が建っている' : '着くころには、家が建っている';
+    const why = s.land[to] === 3 ? '岩はのぼれない' : s.land[to] === 1 ? '森には入れない' : s.land[to] === 2 ? '橋がまだない' : isHouse(s, to) ? '家が建っている' : '着くころには家が建っている';
     // ここからは、もうどうしても着けないなら、押したときに言う（6つめで、気づかずに歩きつづけた人がいた）
     if (past.length && plan() === null) return stuck(why, '友だちの所へは、ここからはもう行けない。');
     tellNote(`${why}。`);
@@ -215,7 +215,7 @@ function walk(to) {
   if (cut.length) sfx.tree();
   if (got) sfx.gift();
   const era = eraOf(year());
-  const told = got ? 'みやげを、ひろった。' : spans.length ? line(BRIDGE) : cut.length ? line(WOOD) : built.length ? line(HOUSE[era]) : to === from ? line(WAIT) : '';
+  const told = got ? 'みやげをひろった。' : spans.length ? line(BRIDGE) : cut.length ? line(WOOD) : built.length ? line(HOUSE[era]) : to === from ? line(WAIT) : '';
   voice = null;
   if (told) tellNote(told);
   steps++;
@@ -227,9 +227,9 @@ function land() {
   dirty = true;
   if (arrived(p, s)) return win();
   const lost = lostGift(p, s);
-  if (lost >= 0) return stuck('みやげの上に、家が建った', '桃は、30年は待ってくれる。');
-  if (closed()) return stuck('まわりが、ぜんぶ町になった', 'もう、どこへも出られない。');
-  if (s.at === p.goal) voice = { text: 'みやげが、まだある', at: s.at, up: 0.5, until: performance.now() + 2200 };
+  if (lost >= 0) return stuck('みやげの上に家が建った', '桃は、30年は待ってくれる。');
+  if (closed()) return stuck('まわりがぜんぶ町になった', 'もうどこへも出られない。');
+  if (s.at === p.goal) voice = { text: 'みやげがまだある', at: s.at, up: 0.5, until: performance.now() + 2200 };
   teach();
   if (wish !== null) {
     const to = wish;
@@ -267,7 +267,7 @@ const spoken = (way) => {
 };
 const around = () => {
   const list = choices(p, s).filter((i) => i !== s.at).map((i) => sideOf(i));
-  return list.length ? `行けるのは、${list.join('と')}。` : 'いまは、待つだけ。';
+  return list.length ? `行けるのは${list.join('と')}。` : 'いまは待つだけ。';
 };
 let shown = 0;
 let rolling = 0;
@@ -331,7 +331,7 @@ $('ask').onclick = () => {
   } else if (way === undefined) tellNote('ここからだと、だいぶ遠回りになる。もどすなら、いまのうち。');
   else {
     const n = (owed = backTo());
-    tellNote(`ここからは、もう行けない。${n}歩もどすと、行ける。`);
+    tellNote(`ここからはもう行けない。${n}歩もどすと、行ける。`);
   }
   dirty = true;
 };
@@ -376,8 +376,8 @@ function win() {
     daily();
   }
   keep();
-  $('endLine').textContent = `${year()}年に、着いた`;
-  $('endMore').innerHTML = late <= 0 ? 'これより早くは、着けない。' : `いちばん早いと、${year() - late * 10}年。${late * 10}年おそくても、友だちは気にしていない。`;
+  $('endLine').textContent = `${year()}年に着いた`;
+  $('endMore').innerHTML = late <= 0 ? 'これより早くは着けない。' : `いちばん早いと、${year() - late * 10}年。${late * 10}年おそくても、友だちは気にしていない。`;
   $('again').textContent = 'もう一度';
   $('again').onclick = () => start(mode);
   $('on').textContent = end ? 'はじめの画面へ' : 'つぎの土地へ';
@@ -446,7 +446,7 @@ async function tell() {
     x.fillText(`${y}年`, 56, 104);
     const wide = x.measureText(`${y}年`).width;
     x.font = "700 38px 'Hiragino Sans', 'Noto Sans JP', sans-serif";
-    x.fillText(`${n}歩で、友だちに会えた`, 96 + wide, 116);
+    x.fillText(`${n}歩で友だちに会えた`, 96 + wide, 116);
     const a = gg.at(21);
     tortoise(x, a.x, 180 + a.y + 60, 210, { gifts, happy: true });
     tortoise(x, a.x + 340, 180 + a.y + 60, 200, { shell: '#b8674a', rim: '#f0cf7a', flip: true, happy: true });
@@ -583,10 +583,10 @@ $('goHelp').onclick = () =>
   open(`<h2 id="cardTitle">遊び方</h2><ul>
 <li>白いまるを押すと、カメが1歩あるいて、10年たちます。</li>
 <li>通った所は道になり、いつでももどれます。</li>
-<li>道のとなりは、杭、骨組み、と進んで、30年で家が建ちます。川なら橋がかかります。数字は、あと何歩でできるか。骨組みができた草地には、もう入れません。</li>
+<li>道のとなりは杭、骨組み、と進んで、30年で家が建ちます。川なら橋がかかります。数字はあと何歩でできるか。骨組みができた草地にはもう入れません。</li>
 <li>橋のない川を押すと、橋ができるまで待って、そのまま渡ります。</li>
-<li>家のとなりの森は、つぎの10年で切られて、通れるようになります。</li>
-<li>桃をぜんぶひろって、友だちの所へ。おそくなっても、友だちは待っています。</li>
+<li>家のとなりの森はつぎの10年で切られて、通れるようになります。</li>
+<li>桃をぜんぶひろって、友だちの所へ。おそくなっても友だちは待っています。</li>
 </ul><button class="btn" data-close>とじる</button>`);
 function mute() {
   sound.on = !sound.on;

@@ -55,7 +55,7 @@ let worn = []; // 足 → はかせた人の番号、または -1
 let hold = 0; // いま手に持っている靴下の人
 let spots = [];
 let drag = null;
-let lead = 0; // はじめての人に見せる手の、何番目か
+let lead = 0; // はじめての人に見せる手の何番目か
 let hinted = 0;
 
 const dayNo = (ymd) => Math.round(Date.parse(`${ymd}T00:00:00Z`) / 864e5);
@@ -82,7 +82,7 @@ function start(m) {
   play.dataset.phase = 'touch';
   $('where').textContent = m.kind === 'day' ? '今日の家' : `${spec.year}年めの大みそか`;
   drawRoom();
-  say(m.kind === 'day' ? `くすぐるのは、${spec.strokes}回まで。${spec.strokes + 1}回めで、だれか起きる。` : spec.night);
+  say(m.kind === 'day' ? `くすぐるのは、${spec.strokes}回まで。${spec.strokes + 1}回めでだれか起きる。` : spec.night);
   controls();
   layout();
   drawFeet();
@@ -202,7 +202,7 @@ function touched() {
   const go = $('tickle');
   if (go) {
     go.disabled = !chosen.size;
-    go.textContent = chosen.size ? `${chosen.size}本を、くすぐる` : '足をえらぶ';
+    go.textContent = chosen.size ? `${chosen.size}本をくすぐる` : '足をえらぶ';
   }
 }
 
@@ -274,7 +274,7 @@ async function tickle() {
   marks();
   const left = spec.strokes - seen.length;
   const names = spec.people.filter((_, i) => row[i]).map((p) => p.name);
-  const who = names.length ? `${names.join('と')}が、ぴくっ。` : 'だれも動かない。';
+  const who = names.length ? `${names.join('と')}がぴくっ。` : 'だれも動かない。';
   if (left) {
     phase = 'touch';
     say(`${who}あと${left}回。`);
@@ -301,7 +301,7 @@ function take(i, quiet) {
     if (phase === 'sock') el.setAttribute('aria-pressed', String(j === hold));
   });
   if (!quiet) {
-    say(need(i) > 0 ? '' : `${spec.people[i].name}の靴下は、もう履かせた。直すなら、その足を押す。`);
+    say(need(i) > 0 ? '' : `${spec.people[i].name}の靴下はもう履かせた。直すなら、その足を押す。`);
     controls();
     sfx.pick();
     guide();
@@ -314,7 +314,7 @@ function put(f) {
     if (was !== hold && need(hold) > 0) worn[f] = hold;
     else hold = was;
   } else if (need(hold) > 0) worn[f] = hold;
-  else return say(`${spec.people[hold].name}の靴下は、もう履かせた。直すなら、その足を押す。`);
+  else return say(`${spec.people[hold].name}の靴下はもう履かせた。直すなら、その足を押す。`);
   sfx.sock();
   say('');
   if (need(hold) === 0) {
@@ -333,7 +333,7 @@ function why(sure) {
   const bad = owner.flatMap((o, f) => (worn[f] !== o ? [f] : []));
   if (!bad.length) {
     const open_ = spec.people.filter((_, i) => !sure[i]).map((p) => p.name);
-    return open_.length ? `${open_.join('と')}は、くすぐり方だけでは、まだ決まっていなかった。運がよかった。` : '';
+    return open_.length ? `${open_.join('と')}は、くすぐり方だけではまだ決まっていなかった。運がよかった。` : '';
   }
   // はかせ方が、見たことと合っているか
   const hs = spec.people.map((_, i) => felt(feet.filter((_, f) => worn[f] === i)));
@@ -342,16 +342,16 @@ function why(sure) {
     const i = row.findIndex((v, j) => v !== seen[s][j]);
     if (i >= 0) {
       const p = spec.people[i];
-      return `${p.name}は、${s + 1}回めに${seen[s][i] ? '動いた' : '動かなかった'}。この足なら、${seen[s][i] ? '動かない' : '動く'}はず。${p.way === 'futsu' ? '' : `（${wayWords(p, spec.people)}）`}`;
+      return `${p.name}は${s + 1}回めに${seen[s][i] ? '動いた' : '動かなかった'}。この足なら、${seen[s][i] ? '動かない' : '動く'}はず。${p.way === 'futsu' ? '' : `（${wayWords(p, spec.people)}）`}`;
     }
   }
   const twin = bad.find((f) => bad.some((g) => g !== f && feet[g].join() === feet[f].join() && owner[g] !== owner[f]));
   if (twin !== undefined) {
     const other = bad.find((g) => g !== twin && feet[g].join() === feet[twin].join() && owner[g] !== owner[twin]);
     const h = feet[twin];
-    return `${spec.people[owner[twin]].name}の足と${spec.people[owner[other]].name}の足は、${h.every((v) => !v) ? 'どちらも、いちどもくすぐっていない' : h.length === 1 ? 'いっしょにくすぐった' : 'いつも、いっしょだった'}。だから、見分けがつかない。`;
+    return `${spec.people[owner[twin]].name}の足と${spec.people[owner[other]].name}の足は、${h.every((v) => !v) ? 'どちらも、いちどもくすぐっていない' : h.length === 1 ? 'いっしょにくすぐった' : 'いつもいっしょだった'}。だから、見分けがつかない。`;
   }
-  return 'このくすぐり方では、ほかの組み合わせでも、同じ動きになる。';
+  return 'このくすぐり方では、ほかの組み合わせでも同じ動きになる。';
 }
 function morning() {
   if (phase !== 'sock' || worn.some((w) => w < 0)) return;
@@ -381,26 +381,26 @@ function morning() {
   }
   const wrong = owner.filter((o, f) => worn[f] !== o).length;
   const reason = why(sure);
-  const head = all ? (clean ? 'みんな、自分の靴下だ。' : 'あてずっぽうが、当たった。') : `${wrong}本、ちがう人の靴下を履いている。`;
+  const head = all ? (clean ? 'みんな、自分の靴下だ。' : 'あてずっぽうが当たった。') : `${wrong}本、ちがう人の靴下を履いている。`;
   const story = all && mode.kind === 'year' ? spec.morning : '';
   $('say').innerHTML = `<b>${head}</b>${story ? `<span class="tale">${story}</span>` : ''}${reason ? `<span>${reason}</span>` : ''}`;
   const foot = $('foot');
   foot.replaceChildren();
   if (all && mode.kind === 'year' && mode.i + 1 < YEARS.length) button(foot, '次の年へ', 'main', () => start({ kind: 'year', i: mode.i + 1 }));
-  else if (all && mode.kind === 'year') button(foot, '靴下を、はく', 'main', theLast);
+  else if (all && mode.kind === 'year') button(foot, '靴下をはく', 'main', theLast);
   else if (all) button(foot, 'はじめの画面へ', 'main', title);
   button(foot, all ? 'もう一度' : 'もう一度、寝てもらう', all ? '' : 'main', () => start(mode));
   report(all, clean, wrong);
 }
 /** さいごの年のあと。あまった1足 */
 function theLast() {
-  sheet('あまった1足', `<div class="amari">${sockSvg('momo', 'amari', true)}</div><p>かかとの色だけ、ちがう。見おぼえのある毛糸だった。机のいちばん上の引き出しに、いまも入っている靴下と、同じ。</p><p>「おはよう」と、うしろで声がした。「足、つめたいでしょう」</p>`, [['はじめの画面へ', title]]);
+  sheet('あまった1足', `<div class="amari">${sockSvg('momo', 'amari', true)}</div><p>かかとの色だけちがう。見おぼえのある毛糸だった。机のいちばん上の引き出しにいまも入っている靴下と、同じ。</p><p>「おはよう」と、うしろで声がした。「足、つめたいでしょう」</p>`, [['はじめの画面へ', title]]);
 }
 function report(all, clean, wrong) {
   try {
     const name = mode.kind === 'day' ? `今日の家 ${Number(today().slice(5, 7))}/${Number(today().slice(8))}` : `${spec.year}年めの大みそか`;
     const image = photo();
-    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `この足、だれの？\n${name}\n${allPlaces(spec.people)}本の足を、${seen.length}回くすぐって${all ? (clean ? '、ぜんぶ見分けた' : '、のこりは運で当てた') : `、${wrong}本まちがえた`}`, ...(image ? { image } : {}) }, location.origin);
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `この足、だれの？\n${name}\n${allPlaces(spec.people)}本の足を${seen.length}回くすぐって${all ? (clean ? '、ぜんぶ見分けた' : '、のこりは運で当てた') : `、${wrong}本まちがえた`}`, ...(image ? { image } : {}) }, location.origin);
   } catch {
     /* ひとりで開いているとき */
   }
@@ -479,12 +479,12 @@ function controls() {
   if (phase === 'touch' || phase === 'busy') {
     const go = button(foot, '足をえらぶ', 'main', tickle);
     go.id = 'tickle';
-    if (!lead && seen.length) button(foot, 'もう、分かった', 'side', early).disabled = phase === 'busy';
+    if (!lead && seen.length) button(foot, 'もう分かった', 'side', early).disabled = phase === 'busy';
     if (lead !== 1 && lead !== 2) button(foot, 'ヒント', 'side', hint).disabled = phase === 'busy';
     if (phase === 'busy') { go.disabled = true; go.textContent = 'こちょこちょ…'; } else touched();
   } else if (phase === 'sock') {
     const ready = worn.every((w) => w >= 0);
-    const go = button(foot, ready ? '朝にする' : `${spec.people[hold].name}の靴下を、足へ`, 'main', morning);
+    const go = button(foot, ready ? '朝にする' : `${spec.people[hold].name}の靴下を足へ`, 'main', morning);
     go.id = 'asa';
     go.disabled = !ready;
     if (!lead) button(foot, 'ヒント', 'side', hint);
@@ -507,14 +507,14 @@ function hint() {
     let plan = null;
     if (!seen.length) plan = [{ key: '', take: spec.first }];
     else plan = safeStrokes(spec.people, feet, seen, spec.strokes)[0] ?? null;
-    if (!plan) return say(possible(spec.people, feet, seen).length > 1 ? 'のこりの回数では、ぜんぶは見分けられない。やりなおすか、運にまかせる。' : 'もう、ぜんぶ決まっている。どこをくすぐってもいい。');
+    if (!plan) return say(possible(spec.people, feet, seen).length > 1 ? 'のこりの回数では、ぜんぶは見分けられない。やりなおすか、運にまかせる。' : 'もうぜんぶ決まっている。どこをくすぐってもいい。');
     chosen = new Set();
     for (const c of plan) {
       let n = c.take;
       feet.forEach((h, f) => { if (n > 0 && h.join('') === c.key) { chosen.add(f); n--; } });
     }
     touched();
-    return say(chosen.size ? `この${chosen.size}本を、いっしょにくすぐる。` : 'ここは、だれもくすぐらなくていい。');
+    return say(chosen.size ? `この${chosen.size}本をいっしょにくすぐる。` : 'ここは、だれもくすぐらなくていい。');
   }
   if (phase !== 'sock') return;
   const sure = certain(spec.people, feet, seen);
@@ -534,7 +534,7 @@ function hint() {
     return say(`${p.name}は、${at.length ? `${at.join('回めと')}回めに動いた` : 'いちども動かなかった'}${p.way === 'futsu' ? '' : `（${wayWords(p, spec.people)}）`}。だから、ここ。`);
   }
   const rest = spec.people.filter((_, j) => !sure[j]).map((p) => p.name);
-  say(rest.length ? `${rest.join('と')}は、見分けがつかない。あとは運。` : 'ぜんぶ、合っている。');
+  say(rest.length ? `${rest.join('と')}は見分けがつかない。あとは運。` : 'ぜんぶ、合っている。');
 }
 
 /* ---- はじめての人に ---- */
@@ -542,7 +542,7 @@ function guide() {
   if (!lead || app.dataset.screen !== 'play') return FirstHand.hide();
   const foot = (f) => () => $(`f${f}`)?.querySelector('.wig');
   if (phase === 'touch') {
-    if (!chosen.size) return FirstHand.show({ at: foot(0), text: 'どちらかを、えらぶ', key: 1 });
+    if (!chosen.size) return FirstHand.show({ at: foot(0), text: 'どちらかをえらぶ', key: 1 });
     return FirstHand.show({ at: () => $('tickle'), text: '', key: 2 });
   }
   if (phase === 'sock') {
@@ -565,7 +565,7 @@ function sheet(head, html, acts = [['とじる', null]]) {
 const closeSheet = () => { $('sheet').hidden = true; };
 $('sheet').onclick = (ev) => { if (ev.target === $('sheet')) closeSheet(); };
 function help() {
-  sheet('遊び方', `<ul class="help"><li>足をいくつでもえらんで、いっしょにくすぐる。すると、くすぐられた人が、みんな動く。</li><li>くすぐれる回数は、決まっている。こたつの中の足は、ねこもカメも、みんな同じに見える。</li><li>人の下の●は、動いた回。足のそばの●は、くすぐった回。</li><li>「足 2本」の人の足は、べつべつの所にある。どちらをくすぐっても動く。</li></ul><h3>寝方</h3><dl class="ways">${Object.values(WAYS).filter((w) => w[0]).map((w) => `<dt>${w[0]}</dt><dd>${w[1]}</dd>`).join('')}</dl><p class="keys">キーボード: 1〜8 足をえらぶ／Enter くすぐる・朝にする／H ヒント</p>`);
+  sheet('遊び方', `<ul class="help"><li>足をいくつでもえらんで、いっしょにくすぐる。すると、くすぐられた人がみんな動く。</li><li>くすぐれる回数は決まっている。こたつの中の足はねこもカメもみんな同じに見える。</li><li>人の下の●は、動いた回。足のそばの●は、くすぐった回。</li><li>「足 2本」の人の足はべつべつの所にある。どちらをくすぐっても動く。</li></ul><h3>寝方</h3><dl class="ways">${Object.values(WAYS).filter((w) => w[0]).map((w) => `<dt>${w[0]}</dt><dd>${w[1]}</dd>`).join('')}</dl><p class="keys">キーボード: 1〜8 足をえらぶ／Enter くすぐる・朝にする／H ヒント</p>`);
 }
 function choose() {
   const top = open();

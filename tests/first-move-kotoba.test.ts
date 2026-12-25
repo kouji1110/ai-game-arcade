@@ -20,7 +20,7 @@ describe('the first move of the games of words', () => {
     const greet = js.match(/async function greet\(took\) \{[^]*?\n\}/)![0];
     expect(greet.match(/await say\(/g)!.length).toBeLessThanOrEqual(4);
     // The first thing to decide comes after at most 8 more lines
-    const before = js.slice(js.indexOf("await say('わたしは、このページです。')"), js.indexOf('await offer(ABOUT.press'));
+    const before = js.slice(js.indexOf("await say('わたしはこのページです。')"), js.indexOf('await offer(ABOUT.press'));
     expect(before.match(/await say\(/g)!.length).toBeLessThanOrEqual(12);
   });
 

@@ -134,7 +134,7 @@ export function shortOf(r, id) {
   if (step === 'stick' && r.fly >= 0.04) say.push(`${air}秒、地面をはなれました。0.4秒までなら入ります。`);
   if (step === 'walk' && (r.fly < 0.04 || r.fly >= 0.25)) say.push(`${air}秒、地面をはなれました。0.4〜2.5秒で入ります。`);
   if (step === 'hop' && r.fly < 0.25) say.push(`${air}秒、地面をはなれました。2.5秒で入ります。`);
-  return say.length ? `いちばん近い子は、${say[0]}` : '動きは近いのに、前へ進めません。';
+  return say.length ? `いちばん近い子は${say[0]}` : '動きは近いのに、前へ進めません。';
 }
 /** 見たままを、数で1つか2つ言う。 */
 export function factsOf(r) {
@@ -142,7 +142,7 @@ export function factsOf(r) {
   if (r.turns >= 1) say.push(`10秒で、${Math.floor(r.turns)}回転しました。`);
   if (r.fly >= 0.25) say.push(`10秒のうち${(r.fly * 10).toFixed(1)}秒は、どこも地面についていません。`);
   else if (r.fly < 0.04) say.push('10秒のあいだ、ほとんど地面をはなれません。');
-  if (r.turns < 1 && r.up < 0.5) say.push(`頭の高さは、立っているときの${Math.round(r.up * 100)}%。`);
-  if (!say.length) say.push(r.m < 0 ? '行き先は、見えていません。' : '1歩ごとに、少しだけ浮いています。');
+  if (r.turns < 1 && r.up < 0.5) say.push(`頭の高さは立っているときの${Math.round(r.up * 100)}%。`);
+  if (!say.length) say.push(r.m < 0 ? '行き先は見えていません。' : '1歩ごとに少しだけ浮いています。');
   return say.slice(0, 2).join('');
 }

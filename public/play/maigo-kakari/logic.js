@@ -5,7 +5,7 @@
  */
 export const W = 20;
 export const H = 32;
-export const REST = 1.15; // 手と手の、ふつうの間
+export const REST = 1.15; // 手と手のふつうの間
 export const HOLD = 1.7;
 export const SNAP = 2.45;
 const YOU = 4.1; // 係の いちばん速い足
@@ -15,9 +15,9 @@ export const HATS = ['#ffc21a', '#5cc8c0', '#ff9db8', '#9fd45a', '#ffffff', '#f5
 /** 子どもの くせ。どれも、いつも同じ。 */
 export const KINDS = {
   futsu: { r: 0.42, name: 'ふつうの子' },
-  ame: { r: 0.42, name: '屋台で 止まる子' }, // 屋台の前で1回だけ、足が止まる
-  naku: { r: 0.42, name: '泣く子' }, // まわりの人が、よける
-  hashiru: { r: 0.42, name: '走る子' }, // 右へ左へ、ひっぱる
+  ame: { r: 0.42, name: '屋台で 止まる子' }, // 屋台の前で1回だけ足が止まる
+  naku: { r: 0.42, name: '泣く子' }, // まわりの人がよける
+  hashiru: { r: 0.42, name: '走る子' }, // 右へ左へひっぱる
   futago: { r: 0.42, name: 'ふたご' }, // いつも2人で、手をつないで待っている
   nemui: { r: 0.42, name: 'ねむい子' }, // 立ち止まっていると、ねてしまう
   otona: { r: 0.62, name: '大人' }, // 押されない。おそい
@@ -27,7 +27,7 @@ export const KINDS = {
 export const STAGES = [
   { name: '屋台のしたく', time: 75, from: 17 * 60, to: 17 * 60 + 30, crowd: 46, need: 6, flow: 'sparse', kinds: ['futsu'] },
   { name: '行く人、帰る人', time: 80, from: 19 * 60, to: 19 * 60 + 40, crowd: 96, need: 9, flow: 'two', kinds: ['futsu', 'futsu', 'ame'] },
-  { name: '横から、甘酒', time: 80, from: 20 * 60 + 30, to: 21 * 60, crowd: 98, need: 8, flow: 'cross', kinds: ['futsu', 'ame', 'naku'] },
+  { name: '横から甘酒', time: 80, from: 20 * 60 + 30, to: 21 * 60, crowd: 98, need: 8, flow: 'cross', kinds: ['futsu', 'ame', 'naku'] },
   { name: 'たいこが鳴ると', time: 85, from: 21 * 60 + 40, to: 22 * 60 + 10, crowd: 118, need: 9, flow: 'drum', kinds: ['futago', 'naku', 'futsu', 'hashiru', 'ame'] },
   { name: '終電の人たち', time: 85, from: 22 * 60 + 50, to: 23 * 60 + 20, crowd: 128, need: 10, flow: 'rush', kinds: ['otona', 'nemui', 'hashiru', 'futago', 'naku', 'ame'] },
   { name: '0時まで', time: 90, from: 23 * 60 + 45, to: 24 * 60, crowd: 150, need: 11, flow: 'midnight', kinds: ['futsu', 'hashiru', 'futago', 'naku', 'nemui', 'ame', 'otona'] },
@@ -84,7 +84,7 @@ function person(g, anywhere) {
     p.x = p.lane;
     p.y = anywhere ? 1 + q() * (H - 2) : way === 'go' ? H + 0.8 : -0.8;
   } else {
-    p.lane = 13.5 + q() * 6; // 甘酒の行き来は、まんなかを横ぎる
+    p.lane = 13.5 + q() * 6; // 甘酒の行き来はまんなかを横ぎる
     p.y = p.lane;
     p.x = anywhere ? 3 + q() * (W - 6) : way === 'east' ? LEFT : W - LEFT;
   }
@@ -464,6 +464,6 @@ export const hhmm = (min) => `${Math.floor(min / 60) % 24}:${String(Math.floor(m
 export function why(g) {
   const out = g.lost.flat().length + g.line.length;
   if (g.line.length) return `あと少しで、${g.line.length}人が着くところだった。`;
-  if (g.broke >= 3) return `手が${g.broke}回、はなれた。赤い手は、止まって待つと、もどる。`;
-  return out ? `参道に、まだ${out}人。` : '';
+  if (g.broke >= 3) return `手が${g.broke}回、はなれた。赤い手は止まって待つと、もどる。`;
+  return out ? `参道にまだ${out}人。` : '';
 }

@@ -47,7 +47,7 @@ function keep() {
 /* ---- いま ---- */
 let mode = { kind: 'stage', i: 0 };
 let q = null;
-let where = []; // カードごとの、貼ったマス（0 は、まだ）
+let where = []; // カードごとの、貼ったマス（0 はまだ）
 let who = 0; // 見ている人
 let held = -1; // 手に持ったカード
 let phase = 'set';
@@ -176,7 +176,7 @@ function slide(i, from, to, ms, high) {
       ended = true;
       ok();
     };
-    setTimeout(end, dur + 400); // 画面が裏にあるときも、止まらない
+    setTimeout(end, dur + 400); // 画面が裏にあるときも止まらない
     const f = (t) => {
       if (me !== trip || ended) return end();
       const u = Math.max(0, Math.min(1, (t - t0) / dur));
@@ -258,7 +258,7 @@ function grab(i) {
   held = i;
   if (i >= 0) sfx.peel();
   tray();
-  if (q.cards[i] === 'w') tip('まだあがっていない全員が、来る');
+  if (q.cards[i] === 'w') tip('まだあがっていない全員が来る');
   if (q.cards[i] === 'x') tip('いちばん前の人と、入れかわる');
 }
 function stick(i, s) {
@@ -330,7 +330,7 @@ addEventListener('pointermove', (e) => {
     drag.s = s;
   }
 });
-let ate = 0; // 運んだあとの click は、読まない
+let ate = 0; // 運んだあとの click は読まない
 function drop(e, off) {
   if (!drag || e.pointerId !== drag.id) return;
   const d = drag;
@@ -437,7 +437,7 @@ async function roll() {
       void el?.offsetWidth;
       el?.classList.add('hit');
       const k = st.by[0];
-      say(l.i, k === 'x' && st.other < 0 ? 'もう先頭' : k === 'w' && !st.came.length ? 'もう、いるよ' : CRY[w][k]);
+      say(l.i, k === 'x' && st.other < 0 ? 'もう先頭' : k === 'w' && !st.came.length ? 'もういるよ' : CRY[w][k]);
       sfx.card(k);
       await wait(430);
       if (me !== trip) return;
@@ -496,7 +496,7 @@ function finish(r) {
     } else if (mode.kind === 'daily') {
       if (!save.day.won) save.day.won = save.day.rolls;
       daily();
-      more = `${save.day.won}回めで。勝てる貼り方は、${q.ways}とおり`;
+      more = `${save.day.won}回めで。勝てる貼り方は${q.ways}とおり`;
     } else {
       save.year = true;
       head = 'あなたが勝った';
@@ -512,7 +512,7 @@ function finish(r) {
       const t = SAD[w[1]];
       more = w[1] === 'last' ? t : w[0] === 'imo' ? t(r.rank[i]) : t(NAME[w[0]], r.used[i]);
     }
-    if (rolls === 1 && mode.kind === 'stage' && mode.i === 0) more += '。兄に、止まらせよう';
+    if (rolls === 1 && mode.kind === 'stage' && mode.i === 0) more += '。兄に止まらせよう';
   }
   keep();
   $('tray').innerHTML = '';
@@ -744,7 +744,7 @@ $('goList').onclick = () => {
 };
 $('goHelp').onclick = () =>
   open(
-    '<h2 id="cardTitle">遊び方</h2><ul><li>カードをぜんぶマスに貼って、「ふってみる」。妹が1番で、みんなの望みもかなって、全員があがれば勝ち。</li><li>人を押すと、その人の止まるマスが見えます。数字は、何回めの番か。休むと、1つとびます。</li><li>ふる順番は、上の人から。「1回休み」では、サイコロの目はへりません。あがりは、ぴったりでなくてもいい。</li><li>カードで動いた先にカードがあれば、それもはたらきます。「先頭とかわる」は、いちばん前の人と入れかわるだけ。同じマスに2人いれば、上に名前のある人と。</li><li>「みんな、ここへ」は、まだあがっていない全員が、そのマスへ来ます。前にいた人は、もどされます。</li><li>「ビリからの、1番」は、みんなが1回ずつふり終えたとき、いちどでもいちばんうしろにいればいい。</li><li>貼ったカードは、押すとはがれます。引けば、よそへ動かせます。</li><li>「部長に聞く」と、1枚貼ってくれます。1回ふったのと同じに数えます。</li></ul><button class="btn" data-close>とじる</button>',
+    '<h2 id="cardTitle">遊び方</h2><ul><li>カードをぜんぶマスに貼って、「ふってみる」。妹が1番で、みんなの望みもかなって、全員があがれば勝ち。</li><li>人を押すと、その人の止まるマスが見えます。数字は何回めの番か。休むと、1つとびます。</li><li>ふる順番は上の人から。「1回休み」では、サイコロの目はへりません。あがりは、ぴったりでなくてもいい。</li><li>カードで動いた先にカードがあれば、それもはたらきます。「先頭とかわる」は、いちばん前の人と入れかわるだけ。同じマスに2人いれば、上に名前のある人と。</li><li>「みんな、ここへ」は、まだあがっていない全員がそのマスへ来ます。前にいた人はもどされます。</li><li>「ビリからの、1番」は、みんなが1回ずつふり終えたとき、いちどでもいちばんうしろにいればいい。</li><li>貼ったカードは押すとはがれます。引けば、よそへ動かせます。</li><li>「部長に聞く」と、1枚貼ってくれます。1回ふったのと同じに数えます。</li></ul><button class="btn" data-close>とじる</button>',
   );
 $('home').onclick = title;
 $('roll').onclick = roll;

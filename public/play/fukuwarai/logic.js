@@ -132,24 +132,24 @@ export function score(face, put) {
 export const SAYINGS = [
   { id: 'odeko', hint: '口が 目より上', line: 'おでこで、いただきます。', when: (o) => o.mo.y < Math.min(o.el.y, o.er.y) - 14 },
   { id: 'nioi', hint: '口が 鼻より上', line: '食べたあとで、においがする。', when: (o) => o.mo.y < o.no.y - 14 && o.mo.y >= Math.min(o.el.y, o.er.y) - 14 },
-  { id: 'gyaku', hint: '目と目が 入れかわる', line: '右と左が、ぎゃくに見える。', when: (o) => o.el.x > o.er.x + 14 },
-  { id: 'yorime', hint: '目と目が 近すぎる', line: '鼻の先しか、見えません。', when: (o) => Math.hypot(o.el.x - o.er.x, o.el.y - o.er.y) < 58 },
-  { id: 'mayoko', hint: '目と目が 遠すぎる', line: '前だけ、見えません。', when: (o) => o.er.x - o.el.x > (o.at.er[0] - o.at.el[0]) * 1.5 },
+  { id: 'gyaku', hint: '目と目が 入れかわる', line: '右と左がぎゃくに見える。', when: (o) => o.el.x > o.er.x + 14 },
+  { id: 'yorime', hint: '目と目が 近すぎる', line: '鼻の先しか見えません。', when: (o) => Math.hypot(o.el.x - o.er.x, o.el.y - o.er.y) < 58 },
+  { id: 'mayoko', hint: '目と目が 遠すぎる', line: '前だけ見えません。', when: (o) => o.er.x - o.el.x > (o.at.er[0] - o.at.el[0]) * 1.5 },
   { id: 'saka', hint: '目の高さが ちがう', line: 'この家、かたむいてない？', when: (o) => Math.abs(o.el.y - o.er.y) > 34 && Math.abs(o.el.x - o.er.x) > 50 },
-  { id: 'gohan', hint: '目が 口より下', line: 'ごはんが、近くてよく見える。', when: (o) => Math.max(o.el.y, o.er.y) > o.mo.y + 14 },
+  { id: 'gohan', hint: '目が 口より下', line: 'ごはんが近くてよく見える。', when: (o) => Math.max(o.el.y, o.er.y) > o.mo.y + 14 },
   { id: 'kuma', hint: 'まゆが 目の下', line: 'まゆげじゃなくて、クマです。', when: (o) => near(o.bl, o.el) || near(o.br, o.er) || near(o.bl, o.er) || near(o.br, o.el) },
   { id: 'hige', hint: 'まゆが 鼻より下', line: 'ひげ、のばしてみました。', when: (o) => Math.max(o.bl.y, o.br.y) > o.no.y + 12 },
   { id: 'tsunagaru', hint: 'まゆと まゆが つながる', line: 'まゆげは、1本です。', when: (o) => Math.abs(o.bl.x - o.br.x) < 62 && Math.abs(o.bl.y - o.br.y) < 16 },
-  { id: 'ame', hint: '鼻が 目より上', line: '雨の日は、鼻にはいる。', when: (o) => o.no.y < Math.min(o.el.y, o.er.y) - 16 },
-  { id: 'tonari', hint: '鼻が 横のほう', line: 'となりの家は、カレーだね。', when: (o) => Math.abs(o.no.x) > 52 },
+  { id: 'ame', hint: '鼻が 目より上', line: '雨の日は鼻にはいる。', when: (o) => o.no.y < Math.min(o.el.y, o.er.y) - 16 },
+  { id: 'tonari', hint: '鼻が 横のほう', line: 'となりの家はカレーだね。', when: (o) => Math.abs(o.no.x) > 52 },
   { id: 'naisho', hint: '口が 横のほう', line: 'ないしょ話なら、まかせて。', when: (o) => Math.abs(o.mo.x) > 58 },
-  { id: 'iki', hint: '鼻と口が かさなる', line: '息が、できない。', when: (o) => Math.hypot(o.no.x - o.mo.x, o.no.y - o.mo.y) < 28 },
+  { id: 'iki', hint: '鼻と口が かさなる', line: '息ができない。', when: (o) => Math.hypot(o.no.x - o.mo.x, o.no.y - o.mo.y) < 28 },
   { id: 'bikkuri', hint: 'まゆが うんと上', line: 'えっ、もうお正月？', when: (o) => Math.min(o.el.y, o.er.y) - Math.max(o.bl.y, o.br.y) > 84 },
   { id: 'ago', hint: 'ぜんぶ 上のほう', line: 'あごが広くて、さむい。', when: (o) => Math.max(...o.pts.map((p) => p.y)) < 46 && Math.min(...o.pts.map((p) => p.y)) < -60 },
-  { id: 'hiroi', hint: 'ぜんぶ 下のほう', line: 'おでこに、年賀状が書ける。', when: (o) => Math.min(...o.pts.map((p) => p.y)) > -28 && Math.max(...o.pts.map((p) => p.y)) > 80 },
+  { id: 'hiroi', hint: 'ぜんぶ 下のほう', line: 'おでこに年賀状が書ける。', when: (o) => Math.min(...o.pts.map((p) => p.y)) > -28 && Math.max(...o.pts.map((p) => p.y)) > 80 },
   { id: 'chikai', hint: 'ぜんぶ ぎゅっと集まる', line: 'みんな、近い近い。', when: (o) => spread(o.pts) < 70 },
   { id: 'soto', hint: '紙から はみ出す', line: 'だれか、拾ってください。', when: (o) => o.out > 0 },
-  { id: 'futsuu', hint: 'お手本と そっくり', line: 'ふつうの顔で、すみません。', when: (o) => o.score >= 88 },
+  { id: 'futsuu', hint: 'お手本と そっくり', line: 'ふつうの顔ですみません。', when: (o) => o.score >= 88 },
 ];
 /** まゆが、目のすぐ下にある。 */
 const near = (b, e) => b.y > e.y + 10 && b.y < e.y + 70 && Math.abs(b.x - e.x) < 40;
@@ -177,7 +177,7 @@ export function worst(face, put) {
   const big = Math.max(Math.abs(w.dx), Math.abs(w.dy));
   const side = Math.abs(w.dx) >= big / 2 ? (w.dx > 0 ? '右' : '左') : '';
   const high = Math.abs(w.dy) >= big / 2 ? (w.dy > 0 ? '下' : '上') : '';
-  return { id: w.id, far: w.far, text: `${NAMES[w.id]}が、${side}${high}へ 指${Math.round(w.far / FINGER)}本ぶん` };
+  return { id: w.id, far: w.far, text: `${NAMES[w.id]}が${side}${high}へ 指${Math.round(w.far / FINGER)}本ぶん` };
 }
 /** ひとことが 出ない顔の 言葉。点の はばで かわる。紙が すっかり かくれていたら、それを言う。 */
 export function plainLine(put, pts) {
@@ -185,11 +185,11 @@ export function plainLine(put, pts) {
   for (let i = 0; i < PARTS.length; i++) {
     const under = put[PARTS[i]];
     const over = PARTS.slice(i + 1).find((id) => Math.hypot(put[id].x - under.x, put[id].y - under.y) < 18);
-    if (over) return `${NAMES[PARTS[i]]}は、${NAMES[over]}の下で かくれんぼ。`;
+    if (over) return `${NAMES[PARTS[i]]}は${NAMES[over]}の下で かくれんぼ。`;
   }
   if (pts >= 80) return 'おしい顔、と言われます。';
   if (pts >= 60) return 'ちょっと ねむそう、と言われます。';
-  if (pts >= 40) return '見れば見るほど、ふしぎな顔。';
+  if (pts >= 40) return '見れば見るほどふしぎな顔。';
   return 'はじめまして、の顔です。';
 }
 /** はじめて聞くひとことを先に。同じなら、めずらしい順（遊んだ回数ではなく、聞いた数で）。 */

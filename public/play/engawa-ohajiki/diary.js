@@ -3,6 +3,6 @@ const COLORS = ['みずいろ', 'あか', 'きいろ', 'みどり', 'むらさ�
 
 /** got: とったおはじきの色の番号、left: 残ったおはじきの色、best: 1回でいちばん多く当てた数 */
 export function said({ got, left, best }) {
-  const more = best > 2 ? `いっぺんに ${best}こ あたった。` : left.length === 1 ? `さいごに ${COLORS[left[0]]}が のこった。` : 'いたの うえが、からっぽに なった。';
+  const more = best > 2 ? `いっぺんに ${best}こ あたった。` : left.length === 1 ? `さいごに ${COLORS[left[0]]}が のこった。` : 'いたの うえがからっぽに なった。';
   return `おはじきを ${got.length}こ とった。${more}`;
 }

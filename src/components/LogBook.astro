@@ -83,7 +83,7 @@ const hasMistake = (e: LogEntry) => mistakesOf([e]).length > 0;
             ))}
             {left > 0 && (
               <a class="log-rest" href={logDayPath(base, group.date)}>
-                {formatLogDate(group.date)}の、ほかの<b class="num">{left}</b>回を読む
+                {formatLogDate(group.date)}のほかの<b class="num">{left}</b>回を読む
               </a>
             )}
           </div>

@@ -118,7 +118,7 @@ function evalLine(c) {
   else if (m[0] === 3) [name, pts] = ['三つぞろい', 50];
   else if (m[0] === 2 && m[1] === 2) [name, pts] = ['二つぞろい×2', 35];
   else if (m[0] === 2) [name, pts] = ['ひと組', 10];
-  const bonus = four && pts ? 10 : 0; // 四色は、数で役ができた列にだけ
+  const bonus = four && pts ? 10 : 0; // 四色は数で役ができた列にだけ
   return { name, pts, bonus, total: pts + bonus };
 }
 const LINES = [];
@@ -450,7 +450,7 @@ function sub(c, x, y, w, h, r) {
 // ---------- game state ----------
 let state = 'title'; // title | playing | ending | over | taught（はじめての3枚が終わった）
 let t = 0;
-let mode = 'daily'; // daily | free | first（はじめての人の、さいごの3枚だけ）
+let mode = 'daily'; // daily | free | first（はじめての人のさいごの3枚だけ）
 let dayInfo = jstToday();
 let deck = [];
 let di = 0;
@@ -606,7 +606,7 @@ function revealLine(li) {
 function finishGame() {
   if (mode === 'first') {
     state = 'taught';
-    jubakoTell(`8つの列で、${scoreTarget}点。`);
+    jubakoTell(`8つの列で${scoreTarget}点。`);
     return;
   }
   const total = LINES.reduce((s, l) => s + evalLine(l.map((i) => board[i])).total, 0);
@@ -952,7 +952,7 @@ function neraiSay() {
 function drawHeader() {
   if (state === 'over' && board === final.ai.board) {
     kai(`AIの重箱 ${final.ai.total}点`, tall ? 14 : 28, tall ? 32 : 62, tall ? 24 : 44, C.hi, 'left');
-    txt('先のカードは知らずに、同じ順で詰めた', tall ? 14 : 30, tall ? 56 : 98, tall ? 15 : 20, C.sub, 'left', 'bold');
+    txt('先のカードは知らずに同じ順で詰めた', tall ? 14 : 30, tall ? 56 : 98, tall ? 15 : 20, C.sub, 'left', 'bold');
     return;
   }
   if (tall) {
@@ -1162,7 +1162,7 @@ function drawHelp() {
     kai(pts, R, yy + step * 0.7, 32 * k, strong ? '#b3151b' : ink, 'right');
   };
   HANDS.forEach((d, i) => row(i, d.name, d.desc, `${d.pts}`, d.pts >= 150));
-  row(7, '四色', '数の役に、色が4つとも入ると', '+10', false);
+  row(7, '四色', '数の役に色が4つとも入ると', '+10', false);
   txt('順は9から1へつながりません。ななめは数えません。', W / 2, y + h - (tall ? 88 : 96), tall ? 15 : 18, '#4a332b', 'center', 'normal', w - 48);
   btn('closehelp', x + 30, y + h - (tall ? 74 : 78), w - 60, tall ? 54 : 58, 'とじる', { primary: true, size: tall ? 21 : 26 });
 }

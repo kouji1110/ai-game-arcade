@@ -151,9 +151,9 @@ const others = [
       play.textContent = player?.playing ? '止める' : ended ? 'もう一度聞く' : player && player.t > 0 ? '続きを聞く' : round && again ? `${again.day(n)}日目から聞く` : 'この回を聞く';
       next.hidden = round || !(ended && n < out);
       $('hint').textContent = !n
-        ? '1回は1分ほど。出た回は、いつでも聞けます。'
+        ? '1回は1分ほど。出た回はいつでも聞けます。'
         : ended && !round && n === out && n < episodes.length
-          ? `第${n + 1}回は、${dayWords(n + 1)}に出ます。`
+          ? `第${n + 1}回は${dayWords(n + 1)}に出ます。`
           : '音が出せないときは、下の「文字で読む」をどうぞ。';
       if (again) {
         const all = out === episodes.length;
@@ -162,7 +162,7 @@ const others = [
         // Only now: nothing on the page says it before.
         if (all) {
           $('way').textContent = round ? again.back : again.go;
-          $('note').textContent = round || ready ? again.note : `${again.note}さきに、もとの順でどうぞ。`;
+          $('note').textContent = round || ready ? again.note : `${again.note}さきにもとの順でどうぞ。`;
           $('turn').classList.toggle('is-ready', ready && !round);
         }
       }
@@ -175,7 +175,7 @@ const others = [
       buttons.forEach((b) => (Number(b.dataset.tsuDay) === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
       const d = jst(serial.opensAt(i || 1));
       $('no').textContent = !i ? 'まもなく' : round && again ? `${again.day(i)}日目　${d.month}月${d.date}日` : `第${i}回　${episodes[i - 1].name}`;
-      say(i ? '' : 'つづきの電話', !i ? `第1回は、${dayWords(1)}に出ます。` : round ? '' : `「${serial.title}」${i === 1 ? 'のはじまりです。' : 'のつづきです。'}`);
+      say(i ? '' : 'つづきの電話', !i ? `第1回は${dayWords(1)}に出ます。` : round ? '' : `「${serial.title}」${i === 1 ? 'のはじまりです。' : 'のつづきです。'}`);
       root.querySelector<HTMLElement>('[data-tsu-cover]')?.toggleAttribute('hidden', !!i);
       text.hidden = !i;
       if (!round) text.open = false;

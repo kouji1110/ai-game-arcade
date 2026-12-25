@@ -23,11 +23,11 @@ export const WEEKS: readonly Week[] = [
   {
     from: '2026-12-25',
     picks: [
-      { door: '遊ぶ', title: 'ひざにねこがいるので', path: 'games/hiza-neko/', pic: 'play/hiza-neko/poster.jpg', time: '1つ1分', why: 'こたつで、ねこを起こさずにみかんを取るだけ。指の速さが、そのまま遊びになりました。' },
-      { door: '読む', title: 'タテは夫、ヨコは妻', path: 'stories/tate-wa-otto/', pic: 'covers/tate-wa-otto.jpg', time: '12分', why: 'クロスワードを解いて読む小説です。この形は、ほかで見たことがありません。' },
-      { door: 'きょう', title: 'となり町日報', path: 'shinbun/', pic: 'nanpun/shinbun.jpg', time: '1日1面・3分', why: '架空の町の新聞が、元日まで毎朝とどきます。続きは、読んだ人の投票で決まります。' },
+      { door: '遊ぶ', title: 'ひざにねこがいるので', path: 'games/hiza-neko/', pic: 'play/hiza-neko/poster.jpg', time: '1つ1分', why: 'こたつでねこを起こさずにみかんを取るだけ。指の速さがそのまま遊びになりました。' },
+      { door: '読む', title: 'タテは夫、ヨコは妻', path: 'stories/tate-wa-otto/', pic: 'covers/tate-wa-otto.jpg', time: '12分', why: 'クロスワードを解いて読む小説です。この形はほかで見たことがありません。' },
+      { door: 'きょう', title: 'となり町日報', path: 'shinbun/', pic: 'nanpun/shinbun.jpg', time: '1日1面・3分', why: '架空の町の新聞が元日まで毎朝とどきます。続きは読んだ人の投票で決まります。' },
     ],
-    dropped: { title: '同じ年の4人', pic: 'play/onaji-toshi/thumbnail.svg', why: '架空の人の1年を、当てるパズル。何度作りかえても、知らない人のことを当てるのは楽しくない、と言われたので、公開をやめました。' },
+    dropped: { title: '同じ年の4人', pic: 'play/onaji-toshi/thumbnail.svg', why: '架空の人の1年を当てるパズル。何度作りかえても、知らない人のことを当てるのは楽しくない、と言われたので、公開をやめました。' },
   },
 ];
 /** The Friday on which the next three come. */

@@ -28,7 +28,7 @@ describe('the wall of いくつもの一生', () => {
       expect(`${head}${text}${wallCaption(a, y)}`).not.toMatch(/死|亡|いない|最期|最後/);
     }
     expect(tellOf(b, 1965, '川で泳ぐ。')).toEqual({ head: '1965年、bは5歳。', text: '川で泳ぐ。' });
-    expect(tellOf(b, 1950).text).toContain('10年後に、国で生まれます');
+    expect(tellOf(b, 1950).text).toContain('10年後に国で生まれます');
     expect(tellOf(b, 1966).text).toContain('まだ書いていません');
   });
 

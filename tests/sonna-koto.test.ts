@@ -14,16 +14,16 @@ const PLAY = join(import.meta.dirname, '../public/play/sonna-koto');
 
 describe('そんなこと、言ってない: the eight and what each of them always does', () => {
   it('changes one thing, the same way every time', () => {
-    expect(sentence(start)).toBe('きょう、駅前で、わたしが、プリンを1こ、食べた');
+    expect(sentence(start)).toBe('きょう、駅前でわたしがプリンを1こ、食べた');
     const says = (id: string) => sentence(tell(id, start));
-    expect(says('soba')).toBe('きょう、駅前で、わたしが、冷蔵庫を1こ、食べた');
-    expect(says('kutsu')).toBe('きょう、駅前で、プリンが、わたしを1こ、食べた');
-    expect(says('sakana')).toBe('きょう、駅前で、わたしが、プリンを2こ、食べた');
-    expect(says('ekichou')).toBe('きょう、駅前で、わたしが、プリンを4こ、食べた');
-    expect(says('sankai')).toBe('きょう、駅前で、わたしが、プリンを1こ、食べていない');
-    expect(says('shinbun')).toBe('きょう、駅前で、わたしが、プリンを1こ、食べつくした');
-    expect(says('bucho')).toBe('きのう、駅前で、わたしが、プリンを1こ、食べた');
-    expect(says('unten')).toBe('きょう、鐘の下で、わたしが、プリンを1こ、食べた');
+    expect(says('soba')).toBe('きょう、駅前でわたしが冷蔵庫を1こ、食べた');
+    expect(says('kutsu')).toBe('きょう、駅前でプリンがわたしを1こ、食べた');
+    expect(says('sakana')).toBe('きょう、駅前でわたしがプリンを2こ、食べた');
+    expect(says('ekichou')).toBe('きょう、駅前でわたしがプリンを4こ、食べた');
+    expect(says('sankai')).toBe('きょう、駅前でわたしがプリンを1こ、食べていない');
+    expect(says('shinbun')).toBe('きょう、駅前でわたしがプリンを1こ、食べつくした');
+    expect(says('bucho')).toBe('きのう、駅前でわたしがプリンを1こ、食べた');
+    expect(says('unten')).toBe('きょう、鐘の下でわたしがプリンを1こ、食べた');
     for (const id of IDS as Id[]) for (const f of changed(start, tell(id, start))) expect(PEOPLE[id].turns).toContain(f);
   });
   it('goes on to 3日前, stops at the fourth step, and goes round the bus stops', () => {
@@ -112,7 +112,7 @@ describe('the 32 puzzles', () => {
   it('end with everybody, and with the word becoming true', () => {
     const last = STAGES[31];
     expect(new Set(last.path).size).toBe(8);
-    expect(sentence(last.from)).toBe('きょう、駅前で、わたしが、プリンを1こ、食べていない');
+    expect(sentence(last.from)).toBe('きょう、駅前でわたしがプリンを1こ、食べていない');
     expect(sentence(walk(last.from, last.path))).toContain('プリンを14こ、食べつくした');
     for (const q of STAGES.slice(30)) expect(ease(q.from, walk(q.from, q.path), q.cast, q.best)).toBeLessThan(0.03);
   });
@@ -193,7 +193,7 @@ describe('自分の一言', () => {
       expect(legal(route)).toBe(true);
       expect(route).toHaveLength(ROUND);
       const end = walk(from, route);
-      expect(sentence(end)).toMatch(/で、.+が、.+を\d+こ、.+/u);
+      expect(sentence(end)).toMatch(/で、?.+が、?.+を\d+こ、.+/u);
       expect(Object.values(words(end)).every((w) => w.length > 0 && w.length < 60)).toBe(true);
     }
   });
@@ -241,7 +241,7 @@ describe('the screen', () => {
     expect(file('screen.js')).not.toMatch(/async function (shout|openMouth)/);
   });
   it('promises as many people for a word of one’s own as it sends round', () => {
-    expect(html).toContain(`${ROUND}人ぶんを、つづけて`);
+    expect(html).toContain(`${ROUND}人ぶんをつづけて`);
     expect(html).toContain(`${Math.floor((ROUND * STEP) / 3600e3)}時間${((ROUND * STEP) / 60e3) % 60}分で帰ってくる`);
   });
 });

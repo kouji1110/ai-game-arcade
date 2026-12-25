@@ -78,14 +78,14 @@ const people = EXAMPLE.people
   </div>
 
   <section class="wk-after">
-    <h2>トークには、こう出ます</h2>
+    <h2>トークにはこう出ます</h2>
     <p class="wk-msg" data-msg>{chatMessage(res, EXAMPLE.people)}</p>
     <p><button type="button" class="btn btn-quiet" data-reset>はじめからにする</button></p>
     <h2>しくみ</h2>
     <p>
-      お酒の代金は飲んだ人だけで分け、残りは全員で分けます。「多め」は1.3倍、「少なめ」は0.7倍です。100円単位などにそろえても、だれもちょうどの金額から1単位以上はずれません。単位より小さい端数は、幹事が持ちます。幹事がいなければ「多め」の人、それもいなければ先頭の人です。だから、合計は1円もずれません。
+      お酒の代金は飲んだ人だけで分け、残りは全員で分けます。「多め」は1.3倍、「少なめ」は0.7倍です。100円単位などにそろえても、だれもちょうどの金額から1単位以上はずれません。単位より小さい端数は幹事が持ちます。幹事がいなければ「多め」の人、それもいなければ先頭の人です。だから、合計は1円もずれません。
     </p>
-    <p>入れた内容は、どこにも送られません。集金が何日かにわたってもよいように、このブラウザの中にだけ残ります。このツールも、このサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。</p>
+    <p>入れた内容はどこにも送られません。集金が何日かにわたってもよいように、このブラウザの中にだけ残ります。このツールもこのサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。</p>
   </section>
   <NextPicks current="tool:warikan" intro />
 </BaseLayout>
@@ -211,7 +211,7 @@ const people = EXAMPLE.people
       const bad = typeof res === 'string';
       const noTotal = totalEl.value.trim() === '';
       whose.hidden = !noTotal;
-      whose.textContent = guests ? (touched ? '金額と名前は、まだ見本です。合計を入れてください。' : `見本の${rows.length}人です。金額を入れると、自分たちの席になります。`) : '金額は、まだ見本です。合計を入れてください。';
+      whose.textContent = guests ? (touched ? '金額と名前はまだ見本です。合計を入れてください。' : `見本の${rows.length}人です。金額を入れると、自分たちの席になります。`) : '金額はまだ見本です。合計を入れてください。';
       drinksEl.placeholder = noTotal ? EXAMPLE.drinks.toLocaleString('ja-JP') : 'なし';
       // お酒の代金が空なのに「お酒」の人がいる: 計算は止めずに、黙って無視しないで知らせる。
       const unused = !bad && !res.drinkSplit && toInt(drinksEl.value) === 0 && !noTotal && rows.some((r) => r.drank);

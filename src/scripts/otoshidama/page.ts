@@ -147,11 +147,11 @@ export function startOtoshidama(signal: AbortSignal): void {
     q('[data-years]').hidden = open !== null || !n;
     const last = f.last;
     const names = last?.shares.map((x) => x.name).join('と') ?? '';
-    q('[data-last]').textContent = last && after > 0 && after === n - 1 ? `この年で、さいご。${names}へ。` : '';
+    q('[data-last]').textContent = last && after > 0 && after === n - 1 ? `この年でさいご。${names}へ。` : '';
     if (!n || !f.max) return;
     const ahead = q('[data-ahead]');
-    ahead.replaceChildren(el('span', '', n > 1 ? `${last!.year}年まで、ぜんぶで` : '今年でさいご。'), el('b', '', yen(f.total)));
-    if (n > 1 && after === 0) ahead.append(el('small', '', '棒の色は、袋の色。押すと、その年へ。'));
+    ahead.replaceChildren(el('span', '', n > 1 ? `${last!.year}年までぜんぶで` : '今年でさいご。'), el('b', '', yen(f.total)));
+    if (n > 1 && after === 0) ahead.append(el('small', '', '棒の色は袋の色。押すと、その年へ。'));
     q('[data-bars]').replaceChildren(
       ...f.years.map((y, i) => {
         const bar = el('span', i === after ? 'is-now' : '');
@@ -369,7 +369,7 @@ export function startOtoshidama(signal: AbortSignal): void {
     });
   }
   q('[data-reset]').addEventListener('click', () => {
-    if (!window.confirm('入れた子どもと金額を、はじめの見本にもどしますか？')) return;
+    if (!window.confirm('入れた子どもと金額をはじめの見本にもどしますか？')) return;
     state = sampleState();
     gone = null;
     after = 0;

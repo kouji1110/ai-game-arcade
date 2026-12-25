@@ -4,11 +4,11 @@ import LabPage from '../../components/LabPage.astro';
 
 <LabPage slug="tanjobi">
   <section class="lab-stage" data-bd>
-    <canvas class="bd-year" data-year role="img" aria-label="1年ぶんのカレンダー。部屋に入った人の誕生日に、印がつく"></canvas>
-    <h2 data-hist-name hidden>何人目で、かぶったか</h2>
+    <canvas class="bd-year" data-year role="img" aria-label="1年ぶんのカレンダー。部屋に入った人の誕生日に印がつく"></canvas>
+    <h2 data-hist-name hidden>何人目でかぶったか</h2>
     <canvas class="bd-hist" data-hist role="img" aria-label="何人目でかぶったかのグラフ。棒が高いほど、そこで止まった部屋が多い" hidden></canvas>
     <p class="lab-say" role="status" data-say>空っぽの部屋に、1人ずつ入ってもらいます。誕生日がかぶったら、そこで止めます。</p>
-    <div class="lab-row"><button type="button" class="btn btn-hi" data-one>1人ずつ、入ってもらう</button><button type="button" class="btn" data-many>1000部屋でやる</button></div>
+    <div class="lab-row"><button type="button" class="btn btn-hi" data-one>1人ずつ入ってもらう</button><button type="button" class="btn" data-many>1000部屋でやる</button></div>
   </section>
   <section class="lab-stage">
     <h2>あなたの集まりなら</h2>
@@ -18,9 +18,9 @@ import LabPage from '../../components/LabPage.astro';
   </section>
 
   <Fragment slot="why">
-    <p>「自分と同じ誕生日の人」をさがすと、なかなかいません。23人いても、6%ほどです。でも、ここで数えているのは「だれかと、だれか」です。</p>
+    <p>「自分と同じ誕生日の人」をさがすと、なかなかいません。23人いても、6%ほどです。でも、ここで数えているのは「だれかとだれか」です。</p>
     <p>23人からは、253とおりの2人組ができます。1組がかぶる見こみは365分の1でも、それを253回ためせば、半分をこえます。人が2倍になると、2人組は4倍になる。頭の中で数えているのは人の数で、ふえているのは組の数です。</p>
-    <p>本当の誕生日は、少しかたよっています。かたよっているほど、かぶりやすくなるので、実際には、もう少しだけ早くかぶります。</p>
+    <p>本当の誕生日は少しかたよっています。かたよっているほど、かぶりやすくなるので、実際にはもう少しだけ早くかぶります。</p>
   </Fragment>
 </LabPage>
 
@@ -94,7 +94,7 @@ import LabPage from '../../components/LabPage.astro';
         return true;
       }
       const { m, d } = dateOf(days[days.length - 1]!);
-      say.textContent = `${inside}人目で、${m}月${d}日がかぶりました。`;
+      say.textContent = `${inside}人目で${m}月${d}日がかぶりました。`;
       return false;
     });
     const show = (rooms: boolean) => {
@@ -144,7 +144,7 @@ import LabPage from '../../components/LabPage.astro';
       c.fillText('23人', x - bw / 2, h - 12);
       if (upto) {
         c.textAlign = 'left';
-        c.fillText(`23人までに、${Math.round((sizes.slice(0, upto).filter((s) => s <= 23).length / upto) * 100)}%の部屋でかぶった`, Math.min(x + 10, w - 250), 20);
+        c.fillText(`23人までに${Math.round((sizes.slice(0, upto).filter((s) => s <= 23).length / upto) * 100)}%の部屋でかぶった`, Math.min(x + 10, w - 250), 20);
       }
     };
     const pour = loop(signal, (dt) => {
@@ -153,7 +153,7 @@ import LabPage from '../../components/LabPage.astro';
       say.textContent = `${upto}部屋`;
       if (upto < sizes.length) return true;
       const sorted = [...sizes].sort((a, b) => a - b);
-      say.textContent = `1000部屋のまん中は、${sorted[500]}人。いちばん早い部屋は${sorted[0]}人、いちばん遅い部屋は${sorted[999]}人でした。`;
+      say.textContent = `1000部屋のまん中は${sorted[500]}人。いちばん早い部屋は${sorted[0]}人、いちばん遅い部屋は${sorted[999]}人でした。`;
       done(root);
       return false;
     });
@@ -172,7 +172,7 @@ import LabPage from '../../components/LabPage.astro';
       const p = chance(n) * 100;
       document.querySelector('[data-chance]')!.textContent = p > 99.9 ? '99.9%より上' : `${p < 10 ? p.toFixed(1) : Math.round(p)}%`;
       const me = (1 - (1 - 1 / DAYS) ** (n - 1)) * 100;
-      document.querySelector('[data-me]')!.textContent = `「あなたと同じ誕生日の人」がいる見こみは、${me.toFixed(1)}%しかありません。`;
+      document.querySelector('[data-me]')!.textContent = `「あなたと同じ誕生日の人」がいる見こみは${me.toFixed(1)}%しかありません。`;
     };
     size.addEventListener('input', tell);
     tell();

@@ -27,24 +27,24 @@ function roundHow(s: State): string {
   const tool = longest > 20 ? '紙の帯' : 'わりばし';
   const times = clockMinutes(s.n, s.big);
   const rough = times.some((m) => Math.abs(m * 10 - Math.round(m * 10)) > 1e-6);
-  const clockLine = `<p class="ck-sub"><b>時計でいうと</b>　真上を0分として、${times.map((m) => `<span class="nw">${minuteLabel(m)}</span>`).join('・')}のところが印です。${rough ? '半端な分は、だいたいで書いています。' : ''}</p>`;
+  const clockLine = `<p class="ck-sub"><b>時計でいうと</b>　真上を0分として、${times.map((m) => `<span class="nw">${minuteLabel(m)}</span>`).join('・')}のところが印です。${rough ? '半端な分はだいたいで書いています。' : ''}</p>`;
   const centre = `<p class="ck-sub"><b>真ん中の見つけ方</b>　わりばし2本を、いちばん幅の広いところに十字に渡します。重なるところが真ん中です。ケーキと同じ大きさの丸い紙を、4つに折っても分かります。</p>`;
-  const paper = tool === '紙の帯' ? '紙の帯は、ぴんと張ってまっすぐ当てます。' : '';
+  const paper = tool === '紙の帯' ? '紙の帯はぴんと張ってまっすぐ当てます。' : '';
 
   if (s.n === 2 && !s.big) {
     return (
       answer('真ん中を通って、まっすぐ1回', [['いちばん広いところの長さ', cm(s.d)]]) +
-      steps(['わりばし2本を十字に渡して、真ん中を見つけます。', '真ん中を通るように、まっすぐ切ります。']) +
+      steps(['わりばし2本を十字に渡して、真ん中を見つけます。', '真ん中を通るようにまっすぐ切ります。']) +
       clockLine
     );
   }
   if (s.n === 2) {
     return (
-      answer(`${tool}に、この長さの印`, [['印は2つ', cm(small)]]) +
+      answer(`${tool}にこの長さの印`, [['印は2つ', cm(small)]]) +
       steps([
         `${tool}の先から${cm(small)}のところに印をつけます。`,
         `ふちに先と印を当てて、2か所に包丁で小さく印をつけます。${paper}`,
-        '真ん中から2つの印へ切ります。<b>広いほうが、誕生日の人</b>です。',
+        '真ん中から2つの印へ切ります。<b>広いほうが誕生日の人</b>です。',
       ]) +
       centre +
       clockLine
@@ -58,9 +58,9 @@ function roundHow(s: State): string {
     : [['', cm(small)]];
   const walk = s.big
     ? [
-        `${tool}に、先から${cm(first)}と${cm(small)}の2か所、印をつけます。`,
+        `${tool}に先から${cm(first)}と${cm(small)}の2か所、印をつけます。`,
         `ふちのどこかに包丁で印をつけて始めます。まず<b>長いほう（${cm(first)}）を1回</b>。そこから<b>短いほう（${cm(small)}）を${s.n - 1}回</b>、順に印をつけます。${paper}`,
-        `${s.n}回目で、はじめの印にぴったり戻れば合っています。ずれたら、少し直してもう一周します。`,
+        `${s.n}回目ではじめの印にぴったり戻れば合っています。ずれたら、少し直してもう一周します。`,
       ]
     : [
         `${tool}の先から${cm(small)}のところに印をつけます。輪ゴムを巻くと簡単です。`,
@@ -69,8 +69,8 @@ function roundHow(s: State): string {
       ];
   const end = straightAcross(s.n, s.big)
     ? '向かい合う印どうしを結んで、まっすぐ切ります。'
-    : '真ん中から、印の1つ1つへ切ります。';
-  return answer(`${tool}に、この長さの印`, figures) + steps([...walk, end]) + centre + clockLine;
+    : '真ん中から印の1つ1つへ切ります。';
+  return answer(`${tool}にこの長さの印`, figures) + steps([...walk, end]) + centre + clockLine;
 }
 
 function squareHow(s: State): string {
@@ -88,20 +88,20 @@ function squareHow(s: State): string {
   const names = `<ul class="ck-marks">${list}</ul>`;
   // 長方形は、角からの長さの一覧そのものが答え。
   const top = !square
-    ? `<div class="ck-answer"><p class="ck-label">${s.n}つの印を、角からはかってつける</p>${names}</div>`
+    ? `<div class="ck-answer"><p class="ck-label">${s.n}つの印を角からはかってつける</p>${names}</div>`
     : s.big
-      ? answer(`まわり${cm(rim)}を、こう分ける`, [
+      ? answer(`まわり${cm(rim)}をこう分ける`, [
           ['誕生日の人', cm(pieces[0]!.rim)],
           [`ほかの${s.n - 1}人`, `${cm(pieces[1]!.rim)}ずつ`],
         ])
-      : answer(`まわり${cm(rim)}を、${s.n}つに分ける`, [['ふちの長さで', `${cm(rim / s.n)}ずつ`]]);
+      : answer(`まわり${cm(rim)}を${s.n}つに分ける`, [['ふちの長さで', `${cm(rim / s.n)}ずつ`]]);
   return (
     top +
-    `<p class="ck-sub">${set}ア・イ・ウは、絵の印と同じです。</p>${square ? names : ''}` +
+    `<p class="ck-sub">${set}ア・イ・ウは絵の印と同じです。</p>${square ? names : ''}` +
     steps([
       'ものさしで長さをはかって、ふちに包丁で小さく印をつけます。',
-      'わりばし2本を、角から角へ斜めに渡します。重なるところが真ん中です。',
-      '真ん中から、印の1つ1つへ切ります。角をまたぐ切れはしは、そのまま1人ぶんです。',
+      'わりばし2本を角から角へ斜めに渡します。重なるところが真ん中です。',
+      '真ん中から印の1つ1つへ切ります。角をまたぐ切れはしは、そのまま1人ぶんです。',
     ])
   );
 }
@@ -109,7 +109,7 @@ function squareHow(s: State): string {
 function evenWords(s: State): string {
   const slip = Math.max(1, Math.round(slipPercent(s)));
   const careful = `<p class="ck-slip">印が5mmずれても、ちがいは<strong>約${slip}%</strong>です。<small>ふつうの1人ぶんとくらべて。</small></p>`;
-  const weight = s.big ? '誕生日の人は、ほかの人の1.5倍です。' : '';
+  const weight = s.big ? '誕生日の人はほかの人の1.5倍です。' : '';
   if (s.shape === 'round') {
     const same = s.big ? `ほかの${s.n - 1}人は、形も大きさも横のクリームも同じです。${weight}` : `${s.n}切れとも、形も大きさも横のクリームも同じです。`;
     return `<h2>${s.big ? '1人だけ大きく' : 'どれも同じ'}</h2><p>${same}</p>${careful}`;
@@ -132,7 +132,7 @@ function evenWords(s: State): string {
   const bars = pieces
     .map((p, i) => `<li><b>${i + 1}</b><i style="--w:${n2(p.rim / most)}"></i><span>${cm(p.rim)}</span></li>`)
     .join('');
-  return `<h2>${nw('大きさは同じ、', '横は少しちがう')}</h2><p>${area}${side}</p><p class="ck-why">番号ごとの、横のクリームの長さ</p><ul class="ck-bars">${bars}</ul>${careful}`;
+  return `<h2>${nw('大きさは同じ、', '横は少しちがう')}</h2><p>${area}${side}</p><p class="ck-why">番号ごとの横のクリームの長さ</p><ul class="ck-bars">${bars}</ul>${careful}`;
 }
 
 export const explain = (s: State): Words => ({ how: s.shape === 'round' ? roundHow(s) : squareHow(s), even: evenWords(s) });

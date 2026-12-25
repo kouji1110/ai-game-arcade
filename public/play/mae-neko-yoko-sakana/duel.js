@@ -90,7 +90,7 @@ export function wins(b, solid, budget, seen = new Map()) {
 }
 
 /** あいての4人。木を1つ手にとるたびに、だめな木だと気づく割合（1 = かならず）。
-    side は「横の影」、falls は「つながりが切れて落ちる木」。のこりが少ないほど、だめな木を手にとるので、まちがえやすい。 */
+    side は「横の影」、falls は「つながりが切れて落ちる木」。のこりが少ないほどだめな木を手にとるので、まちがえやすい。 */
 export const PEOPLE = {
   ko: { front: 0.95, side: 0.5, falls: 0.5 },
   jii: { front: 0.97, side: 0.95, falls: 0.55 },

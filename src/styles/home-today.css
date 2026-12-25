@@ -90,9 +90,9 @@
 
 @media (max-width: 640px) {
   .td li a {
-    grid-template-columns: 112px minmax(0, 1fr);
+    grid-template-columns: 100px minmax(0, 1fr);
     gap: 0 14px;
-    padding: 10px 0;
+    padding: 7px 0;
   }
 
   .td-kind {

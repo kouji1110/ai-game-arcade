@@ -51,12 +51,12 @@ let ground = null;
 let px = 1;
 let now = 0;
 let acc = 0;
-let ready = false; // うごきだすまで、日はしずまない
+let ready = false; // うごきだすまで日はしずまない
 let ended = false;
 let pops = [];
 let flash = 0;
 let hush1 = 0;
-let still = 0; // ふまれた しゅんかんは、少し止まる
+let still = 0; // ふまれた しゅんかんは少し止まる
 let steps = new Map();
 let beat = 0;
 
@@ -124,11 +124,11 @@ function teach() {
     if (me.count <= 0) once('chase', 'だれかの影を ふみにいく', 3.6);
     return;
   }
-  if (g.t > 0.4) once('mine', '黄色いふちが、あなたの影', 3.4);
-  if (g.t > 4.2) once('flee', '赤い つのの鬼に、影を ふまれないように', 4);
+  if (g.t > 0.4) once('mine', '黄色いふちがあなたの影', 3.4);
+  if (g.t > 4.2) once('flee', '赤い つのの鬼に影を ふまれないように', 4);
   if (me.hidden) once('hide', `日かげに かくせるのは ${HIDE}秒まで`, 4);
   if (g.oni.id === 'kame' && g.t > 1) once('kame', '部長の上に 影を のせると、鬼になる', 4);
-  if (g.day.night && g.t > 1) once('lamp', '街灯の影は、街灯の はんたいへ のびる', 4);
+  if (g.day.night && g.t > 1) once('lamp', '街灯の影は街灯の はんたいへ のびる', 4);
 }
 
 /* ---- できごと ---- */
@@ -352,7 +352,7 @@ function why() {
     return me.was ? '' : 'いちども 鬼に ならなかった。';
   }
   if (last.why === 'hide') return `${hhmm(last.at)}、日かげに ${HIDE}秒より 長く いて、鬼になった。`;
-  if (last.why === 'step') return `${hhmm(last.at)}、${nameOf(last.by)}に ふまれた。足もとから ${far(last.far)}m 先の、影だった。`;
+  if (last.why === 'step') return `${hhmm(last.at)}、${nameOf(last.by)}に ふまれた。足もとから ${far(last.far)}m 先の影だった。`;
   return 'だれの影も ふめないまま、日が くれた。';
 }
 function finish() {
@@ -376,14 +376,14 @@ function finish() {
   save.tail = Math.max(save.tail, tail);
   keep();
   if (ok) sfx.win();
-  const title = ok ? praise(s) : won(g) ? '鬼が 長すぎた' : 'あしたの鬼は、あなた';
+  const title = ok ? praise(s) : won(g) ? '鬼が 長すぎた' : 'あしたの鬼はあなた';
   $('endTitle').textContent = title;
   $('endSec').textContent = s;
   const record = won(g) && old !== null && s < old;
   const best = d.best === null ? '' : record ? `この日の 新記録（前は ${old}秒）` : `この日の いちばんは ${Math.ceil(d.best)}秒`;
   // 鬼で終わった回のほうが みじかいとき、数字が かわらないわけを言う
-  const lost = !won(g) && d.best !== null && s < d.best ? '鬼で 終わった回は、入らない' : '';
-  const goal = ok ? '' : i + 1 < DAYS.length && isOpen(i + 1) ? `めあては、鬼で終わらず ${limit}秒まで` : won(g) ? `${limit}秒までなら、つぎの日へ` : `鬼で終わらず ${limit}秒までなら、つぎの日へ`;
+  const lost = !won(g) && d.best !== null && s < d.best ? '鬼で 終わった回は入らない' : '';
+  const goal = ok ? '' : i + 1 < DAYS.length && isOpen(i + 1) ? `めあては鬼で終わらず ${limit}秒まで` : won(g) ? `${limit}秒までなら、つぎの日へ` : `鬼で終わらず ${limit}秒までなら、つぎの日へ`;
   $('endBest').textContent = [best, lost, goal].filter(Boolean).join('\n');
   $('endLine').textContent = why();
   $('score').innerHTML = ribbon();
@@ -462,7 +462,7 @@ $('goList').onclick = () =>
     () => $('card').querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => begin(Number(b.dataset.i)))),
   );
 $('goHelp').onclick = () =>
-  card(`<h2 id="cardTitle">遊び方</h2><ul><li>影を ふまれた人が、つぎの鬼。日が しずんだとき 鬼だった人の 負け。</li><li>鬼だった時間は、みじかいほど よい。日ごとの 秒数（10〜30秒）までで にげきると、つぎの日が ひらく。3回 あそんでも ひらく。</li><li>鬼になったら、数えたあと、だれかの影を ふみにいく。ふみかえしは なし。</li><li>影は 太陽の はんたいへ のびる。日が ひくくなるほど、長くなる。</li><li>木や 小屋の影に 入ると、自分の影は きえる。でも、${HIDE}秒まで。</li><li>影は、壁に あたると 壁を のぼる。のぼった影は ふめない。</li><li class="keys">キーボードは、矢印キーで 走る。</li></ul><button class="btn" data-close>とじる</button>`);
+  card(`<h2 id="cardTitle">遊び方</h2><ul><li>影を ふまれた人がつぎの鬼。日が しずんだとき 鬼だった人の 負け。</li><li>鬼だった時間はみじかいほど よい。日ごとの 秒数（10〜30秒）までで にげきると、つぎの日が ひらく。3回 あそんでも ひらく。</li><li>鬼になったら、数えたあと、だれかの影を ふみにいく。ふみかえしは なし。</li><li>影は 太陽の はんたいへ のびる。日が ひくくなるほど、長くなる。</li><li>木や 小屋の影に 入ると、自分の影は きえる。でも、${HIDE}秒まで。</li><li>影は壁に あたると 壁を のぼる。のぼった影は ふめない。</li><li class="keys">キーボードは矢印キーで 走る。</li></ul><button class="btn" data-close>とじる</button>`);
 const nextDay = () => Math.max(0, save.days.findIndex((d, n) => !d.won && isOpen(n)));
 $('go').onclick = () => begin(nextDay());
 function title() {

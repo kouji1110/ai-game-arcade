@@ -307,8 +307,8 @@ function drive(way) {
     slip = performance.now();
     face = wayTo(way).f;
     sfx.slip();
-    note = { text: '雪の坂は、のぼれない', until: performance.now() + 1500 };
-    $('live').textContent = '雪の坂は、のぼれない';
+    note = { text: '雪の坂はのぼれない', until: performance.now() + 1500 };
+    $('live').textContent = '雪の坂はのぼれない';
     return;
   }
   const kind = effect(p, s, way);
@@ -351,7 +351,7 @@ const COMPASS = (f) => (Math.abs(f.x) > Math.abs(f.y) ? (f.x > 0 ? '右' : '左'
 const around = () => p.next[s.at].map((w) => `${COMPASS(wayTo(w).f)}は${!canGo(p, s, w) ? 'のぼれない坂' : { clean: 'きれいな道', done: '雪の道', back: '左に玄関' }[effect(p, s, w)]}`).join('、');
 function hud() {
   const left = p.q.T - s.t;
-  $('left').innerHTML = phase === 'drive' ? `始発まで、あと<b>${left}</b>回` : '';
+  $('left').innerHTML = phase === 'drive' ? `始発まであと<b>${left}</b>回` : '';
   $('now').textContent = clock(p.q, s.t);
   const late = new Set(p.edges.filter((e) => e.by).map((e) => e.by));
   $('ticks').innerHTML = Array.from({ length: p.q.T }, (_, i) => `<i class="${i < s.t ? 'gone' : ''}${late.has(i + 1) ? ' late' : ''}"></i>`).join('') + '<span></span>';
@@ -404,7 +404,7 @@ function finish(won, late = -1) {
     sfx.win();
     const n = s.t;
     head = `${clock(p.q, n)}、町じゅうの道があいた`;
-    more = n <= best ? `${n}回。これより少ない回り方は、ない。` : `${n}回。いちばん少ないと、${best}回。`;
+    more = n <= best ? `${n}回。これより少ない回り方はない。` : `${n}回。いちばん少ないと、${best}回。`;
     if (mode.kind === 'stage') {
       const old = save.won[mode.i];
       if (!old || n < old) save.won[mode.i] = n;
@@ -427,8 +427,8 @@ function finish(won, late = -1) {
     head = late >= 0 ? `${clock(p.q, s.t)}、牛乳屋さんが通れない` : '6:46、バスが通れない';
     const rest = p.edges.filter((_, i) => !(s.mask & (1 << i))).length;
     const at = turningPoint(p, path);
-    more = late >= 0 ? '時刻のついた道は、その時刻までに。' : `雪の道が、あと${rest}本。`;
-    more += `<br />${at > 0 ? `${at}回めまでは、間にあう道だった。` : '1歩めから、向きを変えてみて。'}`;
+    more = late >= 0 ? '時刻のついた道はその時刻までに。' : `雪の道があと${rest}本。`;
+    more += `<br />${at > 0 ? `${at}回めまでは間にあう道だった。` : '1歩めから向きを変えてみて。'}`;
     again.hidden = at <= 0;
     again.textContent = 'はじめから';
     again.onclick = () => start(mode);
@@ -501,7 +501,7 @@ function teach() {
     // 家にも道にもかからないように、絵の下のはしで
     const at = { x: geo.W / 2, y: geo.H + geo.rw * 0.75 - 6, flat: true, until: performance.now() + 12000 };
     if (hill && first((e) => e[4])) note = { ...at, text: '青い山形は坂。雪があると、下りだけ' };
-    else if (milk && first((e) => e[5])) note = { ...at, text: '時刻の道は、牛乳屋さんが通る' };
+    else if (milk && first((e) => e[5])) note = { ...at, text: '時刻の道は牛乳屋さんが通る' };
     return;
   }
   const way = solve(p, s)?.[0];
@@ -509,7 +509,7 @@ function teach() {
   const w = dirOf(geo, s.at, way);
   $('mark').style.left = `${(w.p.x + w.q.x) / 2}px`;
   $('mark').style.top = `${(w.p.y + w.q.y) / 2}px`;
-  hand?.show({ key: `go${s.t}`, at: () => $('mark'), text: s.t ? '雪は、いつも車の左へ' : '行きたい道を押す', side: 'up' });
+  hand?.show({ key: `go${s.t}`, at: () => $('mark'), text: s.t ? '雪はいつも車の左へ' : '行きたい道を押す', side: 'up' });
 }
 
 /* ---- 指とキー ---- */
@@ -624,7 +624,7 @@ $('goList').onclick = () => {
 };
 $('goHelp').onclick = () =>
   open(
-    '<h2 id="cardTitle">遊び方</h2><ul><li>始発のバスが来る前に、町じゅうの雪の道を走って、あけます。</li><li>除雪車は、雪をいつも進む向きの左へ置きます。左に玄関があると、家の人が雪を道へ投げ返すので、道はあきません。反対向きに走れば、だいじょうぶ。</li><li>白い点は、雪を置ける所。赤い矢印は、だれかの玄関。通れますが、雪は道へもどされます。</li><li>どの道も、1本走ると2分。あいた道も、何度でも通れます。</li><li>青い山形は坂。雪があるうちは、下りにしか通れません。</li><li>時刻のついた道は、その時刻までにあけます。牛乳屋さんが通ります。</li><li>「部長に聞く」と、つぎの道を教えてくれます。</li></ul><button class="btn" data-close>とじる</button>',
+    '<h2 id="cardTitle">遊び方</h2><ul><li>始発のバスが来る前に、町じゅうの雪の道を走ってあけます。</li><li>除雪車は、雪をいつも進む向きの左へ置きます。左に玄関があると、家の人が雪を道へ投げ返すので、道はあきません。反対向きに走れば、だいじょうぶ。</li><li>白い点は雪を置ける所。赤い矢印はだれかの玄関。通れますが、雪は道へもどされます。</li><li>どの道も、1本走ると2分。あいた道も、何度でも通れます。</li><li>青い山形は坂。雪があるうちは下りにしか通れません。</li><li>時刻のついた道は、その時刻までにあけます。牛乳屋さんが通ります。</li><li>「部長に聞く」と、つぎの道を教えてくれます。</li></ul><button class="btn" data-close>とじる</button>',
   );
 $('home').onclick = title;
 function mute() {

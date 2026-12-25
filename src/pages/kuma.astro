@@ -8,14 +8,14 @@ const open = dayOf(Date.now()) >= FIRST;
 
 <BaseLayout
   title="くまの夢"
-  description="冬眠中のくまの枕元に、物を1つ置くと、つぎの朝の夢に出てきます。1月2日から11日までの、10日間だけ。"
+  description="冬眠中のくまの枕元に物を1つ置くと、つぎの朝の夢に出てきます。1月2日から11日までの、10日間だけ。"
   noindex={!open}
   roomsRow={false}
 >
   <section class="km" data-kuma aria-labelledby="km-h">
     <h1 id="km-h">くまの夢</h1>
     <div class="km-room" data-km-room></div>
-    <p class="km-shut" data-km-shut>ここは、まだ雪の下です。<br />1月2日の朝に、ひらきます。</p>
+    <p class="km-shut" data-km-shut>ここはまだ雪の下です。<br />1月2日の朝にひらきます。</p>
     <article class="km-cloud" data-km-cloud aria-live="polite" hidden>
       <p class="km-day"><b data-km-day></b><span data-km-form></span></p>
       <div data-km-text></div>
@@ -30,8 +30,8 @@ const open = dayOf(Date.now()) >= FIRST;
     <ul data-km-things></ul>
   </section>
   <section class="km-after" data-km-after hidden>
-    <p data-km-rule>枕元に置けるのは、1人、1日に1つ。夜の0時までなら、置きかえられます。だれかが置いた物は、ぜんぶ夢に出ます。</p>
-    <p>サーバーに残すのは、置いた物と日付と、二重に数えないためのランダムな値だけです。</p>
+    <p data-km-rule>枕元に置けるのは、1人、1日に1つ。夜の0時までなら、置きかえられます。だれかが置いた物はぜんぶ夢に出ます。</p>
+    <p>サーバーに残すのは置いた物と日付と、二重に数えないためのランダムな値だけです。</p>
   </section>
   <noscript><p class="km-after">くまの部屋に入るには、JavaScript が必要です。</p></noscript>
 </BaseLayout>

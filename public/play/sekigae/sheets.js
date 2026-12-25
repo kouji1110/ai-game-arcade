@@ -179,7 +179,7 @@ window.SekigaeSheets = function (api) {
     const g = api.getGame();
     const cost = g.mode === 'daily' ? 'この問題に花丸はつかなくなります。' : g.mode === 'endless' ? 'まちがい1回ぶんになります。' : '';
     show(
-      '<h2 id="sheetTitle">ひとりだけ教えます</h2><p>だれか1人を、正しい席に座らせます。<br>' + cost + '</p>' +
+      '<h2 id="sheetTitle">ひとりだけ教えます</h2><p>だれか1人を正しい席に座らせます。<br>' + cost + '</p>' +
         '<div class="btns two"><button class="btn" data-act="no">やめる</button><button class="btn primary" data-act="yes">教えてもらう</button></div>',
       {
         no: close,

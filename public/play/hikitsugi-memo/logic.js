@@ -62,15 +62,15 @@ export const EPISODES = [
 // what the owner asks for on the phone; it must go up on the 4th shift, word for word
 export const NOTICE_SETS = [
   [
-    { text: '年末年始も、ふつうに更新します', key: 'ふつう' },
-    { text: '年末年始は、更新をお休みします', key: '休' },
-    { text: '年末も、毎日1つずつ増やします', key: '毎日' },
+    { text: '年末年始もふつうに更新します', key: 'ふつう' },
+    { text: '年末年始は更新をお休みします', key: '休' },
+    { text: '年末も毎日1つずつ増やします', key: '毎日' },
     { text: '年始は、3日から更新します', key: '3日' },
   ],
   [
-    { text: '夜中の2時から、少しのあいだ止まります', key: '2時' },
-    { text: '夜中の4時から、少しのあいだ止まります', key: '4時' },
-    { text: '朝の6時から、少しのあいだ止まります', key: '6時' },
+    { text: '夜中の2時から少しのあいだ止まります', key: '2時' },
+    { text: '夜中の4時から少しのあいだ止まります', key: '4時' },
+    { text: '朝の6時から少しのあいだ止まります', key: '6時' },
     { text: '夜中の2時から、1日止まります', key: '1日' },
   ],
 ];
@@ -141,8 +141,8 @@ export function deliverMails(run) {
   const s = run.shift;
   const review = { who: 'レビュー係', subj: 'けさのレビュー', body: ['スマホで見たら、どこかのページが真っ白でした。', 'メニューの2つ目か3つ目だったと思います。'] };
   if (s === 1) {
-    addMail(run, { who: 'オーナー', subj: 'トップのことで', tag: 'color', body: ['トップの見出しの色を、' + COLORS[w.c1].name + 'にしてもらえますか。', 'いまの黒は、ちょっと重い気がします。'] });
-    addMail(run, { who: '管理係', subj: '合言葉が新しくなりました', tag: 'code', body: ['公開に使う合言葉を変えました。', '新しい合言葉は ' + w.code1 + ' です。', '前の合言葉は、もう使えません。'] });
+    addMail(run, { who: 'オーナー', subj: 'トップのことで', tag: 'color', body: ['トップの見出しの色を、' + COLORS[w.c1].name + 'にしてもらえますか。', 'いまの黒はちょっと重い気がします。'] });
+    addMail(run, { who: '管理係', subj: '合言葉が新しくなりました', tag: 'code', body: ['公開に使う合言葉を変えました。', '新しい合言葉は ' + w.code1 + ' です。', '前の合言葉はもう使えません。'] });
     // はじめての3時間は、3通だけ。真っ白なページは、つぎの3時間に来る
     if (!run.short) addMail(run, review);
     addMail(run, { who: '読者', subj: '連載、楽しみです', body: ['新しい連載「' + STORY + '」、楽しみにしています。', '3時間ごとに1話ずつ出るんですよね？'] });
@@ -183,7 +183,7 @@ export function deliverMails(run) {
     }
   }
   if (s === 3) {
-    addMail(run, { who: 'レビュー係', subj: 'ページがくずれています', body: ['「' + PAGES[w.b3] + '」のページが、真っ白でした。', 'ほかのページは見られました。'] });
+    addMail(run, { who: 'レビュー係', subj: 'ページがくずれています', body: ['「' + PAGES[w.b3] + '」のページが真っ白でした。', 'ほかのページは見られました。'] });
     if (!run.pub.broken.includes(w.b3)) run.pub.broken.push(w.b3);
   }
   if (s === 4) {

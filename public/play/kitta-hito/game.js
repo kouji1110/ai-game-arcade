@@ -188,12 +188,12 @@ function drawWho(at = -1, taken = [], mine) {
 }
 const guide = () => {
   const left = need() - pieces.length;
-  if (duel) return `<span><b>${duel.cutter ? 'みぎ' : 'ひだり'}の人</b>が、2つに切ってください。先に選ぶのは、${duel.cutter ? 'ひだり' : 'みぎ'}の人です。</span>`;
+  if (duel) return `<span><b>${duel.cutter ? 'みぎ' : 'ひだり'}の人</b>が、2つに切ってください。先に選ぶのは${duel.cutter ? 'ひだり' : 'みぎ'}の人です。</span>`;
   if (pieces.length > 1) return `あと${left}切れ。線を引いてください。`;
   // はじめて来た人の決まりは、顔を押さなくても読めるように、ここで1度だけ言う
   const come = mode.kind === 'stage' && mode.n > 1 && cake.who.find((id) => !STAGES.slice(0, mode.n).some((c) => c.who.includes(id)));
   if (come) return `<span><b>${PEOPLE[come].name}</b>が来ました。${PEOPLE[come].rule}</span>`;
-  if (isFirst()) return '<span>線を引いて、2切れに。大きいほうは、<b>先に取られます</b>。</span>';
+  if (isFirst()) return '<span>線を引いて、2切れに。大きいほうは<b>先に取られます</b>。</span>';
   const first = mode.kind === 'stage' && mode.n < 2 ? '指で線を引いて、「ここで切る」。' : '';
   return `<span>${first}${need()}人ぶん、${need()}切れに切ります。${mode.kind === 'daily' ? `<b>${save.day.used + 1}個め／${TRIES}個</b>` : ''}</span>`;
 };
@@ -232,8 +232,8 @@ function open(what) {
 
 /* ---- 切る ---- */
 const WHY = {
-  miss: () => 'その線は、ケーキに当たっていません。',
-  thin: (r) => `${Math.floor(r.g)}gの切れはしができます。${THIN}gより軽いと、うすくて、たおれます。`,
+  miss: () => 'その線はケーキに当たっていません。',
+  thin: (r) => `${Math.floor(r.g)}gの切れはしができます。${THIN}gより軽いと、うすくてたおれます。`,
   many: (r) => `それだと${r.n}切れになります。ほしいのは${need()}切れ。`,
 };
 /** うすすぎる切れはしを、赤くして見せる。 */
@@ -265,7 +265,7 @@ function cut() {
     const i = 1 - duel.cutter;
     drawWho(i);
     $('tools').hidden = true;
-    say(`<span><b>${i ? 'みぎ' : 'ひだり'}の人</b>、大きいと思うほうを、さわって取ってください。</span>`);
+    say(`<span><b>${i ? 'みぎ' : 'ひだり'}の人</b>、大きいと思うほうをさわって取ってください。</span>`);
     return;
   }
   phase = 'serve';
@@ -275,14 +275,14 @@ function cut() {
 
 const TAKES = {
   chichi: ['「じゃあ、これ」', '「お父さんは、これでいいよ」'],
-  jii: ['「わしは、これでええ」', '「年寄りは、ちょっとで」'],
+  jii: ['「わしは、これでええ」', '「年寄りはちょっとで」'],
   ane: ['「いちご、数えたから」', '「これ。いちごで決めた」'],
   otouto: ['「いた！　いた！」', '「チョコのとこ！」'],
-  baa: ['「種が、はさまるのよ」', '「いちごは、若い人にね」'],
+  baa: ['「種がはさまるのよ」', '「いちごは若い人にね」'],
   ren: ['「いえいえ、わたしはこちらで」', '「では、こちらを……」'],
   imouto: ['「これ、いちばんさんかく！」', '「とんがってるの、もらった！」'],
   bucho: ['「……」（近かった）', '「……」（首をのばした）'],
-  itoko: ['「スポンジは、おまけだから」', '「クリーム、ここが長い」'],
+  itoko: ['「スポンジはおまけだから」', '「クリーム、ここが長い」'],
   oba: ['「あら、いいわね。わたしも同じの」', '「みんなに合わせるわよ」'],
 };
 /** みんなが順番に取って、残りがあなたの分。 */
@@ -376,7 +376,7 @@ async function peek() {
   demo = true;
   const me = run;
   $('tools').hidden = true;
-  say('AIが、時間をかけて見つけた切り方です。');
+  say('AIが時間をかけて見つけた切り方です。');
   for (const [a, d] of cake.cuts) {
     phase = 'cut';
     line = { a, d };
@@ -594,12 +594,12 @@ function close() {
 function rules() {
   const c = { shape: 'maru', berries: [[-60, -70], [60, -70], [-90, 20], [90, 20], [0, 90]], plate: null };
   const [a, b] = cutAll([look(outline('maru'), c)], { a: 12, d: 52 }, c, 2).pieces.sort((p, q) => q.g - p.g);
-  sheet(`<h2 id="cardTitle">${cakeWord('遊び方', 12)}</h2><div class="rules"><svg viewBox="-260 -196 520 410" aria-hidden="true"><g transform="translate(-60 0)">${lace(184, 16)}</g><g transform="translate(-60 -8)">${slice(a, c)}</g><g transform="translate(-40 34)">${slice(b, c)}</g><svg x="146" y="70" width="104" height="104" viewBox="0 0 100 100">${FACES.jii}</svg><svg x="146" y="-120" width="104" height="104" viewBox="0 0 100 100">${FACES.you}</svg></svg><ol><li>ケーキに線を引いて、人数ぶんに切ります。</li><li>みんなが先に、好きなのを取ります。</li><li>残った1切れがあなたの分。大きいほど星がふえます。</li></ol></div><button class="btn main" data-close>わかった</button>`);
+  sheet(`<h2 id="cardTitle">${cakeWord('遊び方', 12)}</h2><div class="rules"><svg viewBox="-260 -196 520 410" aria-hidden="true"><g transform="translate(-60 0)">${lace(184, 16)}</g><g transform="translate(-60 -8)">${slice(a, c)}</g><g transform="translate(-40 34)">${slice(b, c)}</g><svg x="146" y="70" width="104" height="104" viewBox="0 0 100 100">${FACES.jii}</svg><svg x="146" y="-120" width="104" height="104" viewBox="0 0 100 100">${FACES.you}</svg></svg><ol><li>ケーキに線を引いて、人数ぶんに切ります。</li><li>みんなが先に好きなのを取ります。</li><li>残った1切れがあなたの分。大きいほど星がふえます。</li></ol></div><button class="btn main" data-close>わかった</button>`);
 }
 function folk() {
   if (duel) return rules();
   const ids = [...new Set(cake?.who ?? Object.keys(PEOPLE))];
-  sheet(`<h2 id="cardTitle">だれが、どれを取るか</h2><div class="folk">${ids.map((id) => `<div>${face(id)}<p><b>${PEOPLE[id].name}</b>${PEOPLE[id].rule}</p></div>`).join('')}<div>${face('you')}<p><b>あなた</b>${cake?.who.length > 1 ? '上から順に取って、' : ''}さいごに残った1切れです。</p></div></div><button class="btn main" data-close>とじる</button>`);
+  sheet(`<h2 id="cardTitle">だれがどれを取るか</h2><div class="folk">${ids.map((id) => `<div>${face(id)}<p><b>${PEOPLE[id].name}</b>${PEOPLE[id].rule}</p></div>`).join('')}<div>${face('you')}<p><b>あなた</b>${cake?.who.length > 1 ? '上から順に取って、' : ''}さいごに残った1切れです。</p></div></div><button class="btn main" data-close>とじる</button>`);
 }
 const opened = (i) => i === 0 || score(i - 1) > 0 || score(i) > 0;
 function list() {

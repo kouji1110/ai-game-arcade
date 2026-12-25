@@ -4,8 +4,8 @@ import LabPage from '../../components/LabPage.astro';
 
 <LabPage slug="detarame">
   <section class="lab-stage dt" data-dt aria-label="自分で100回押す">
-    <h2>左か右を、でたらめに</h2>
-    <p class="lab-say" role="status" data-say>機械は、もう1手めを決めて、ふせています。押すと、めくれます。</p>
+    <h2>左か右をでたらめに</h2>
+    <p class="lab-say" role="status" data-say>機械はもう1手めを決めて、ふせています。押すと、めくれます。</p>
     <div class="dt-card" data-card aria-hidden="true"><span class="dt-back">?</span><span class="dt-face" data-face></span></div>
     <div class="dt-keys">
       <button type="button" data-side="0">左</button>
@@ -15,7 +15,7 @@ import LabPage from '../../components/LabPage.astro';
       <p><b class="num" data-n>0</b> / 100回</p>
       <p>当てられた <b class="num" data-hits>0</b>回</p>
     </div>
-    <ol class="dt-line" data-line aria-label="押した順。黄色は、当てられた回"></ol>
+    <ol class="dt-line" data-line aria-label="押した順。黄色は当てられた回"></ol>
     <p class="dt-note" data-note></p>
     <div class="lab-row" data-again hidden>
       <button type="button" class="btn btn-hi" data-more>このまま、もう100回</button>
@@ -32,10 +32,10 @@ import LabPage from '../../components/LabPage.astro';
   </section>
 
   <Fragment slot="why">
-    <p>機械がしているのは、数えることだけです。「左・左・右のあと、この人は、前にどちらを押したか」。同じ場面がもう一度来たら、前と同じほうを言います。覚える長さは、0手から5手まで。最近よく当たっている長さを信じます。</p>
-    <p>人は「でたらめらしく」しようとします。同じほうが3回つづくと、そろそろ変えたくなります。それが、くせになります。コインは、前に何が出たかを気にしません。100回投げれば、同じ面が6回か7回つづくのは、ふつうです。</p>
+    <p>機械がしているのは数えることだけです。「左・左・右のあと、この人は前にどちらを押したか」。同じ場面がもう一度来たら、前と同じほうを言います。覚える長さは、0手から5手まで。最近よく当たっている長さを信じます。</p>
+    <p>人は「でたらめらしく」しようとします。同じほうが3回つづくと、そろそろ変えたくなります。それがくせになります。コインは前に何が出たかを気にしません。100回投げれば、同じ面が6回か7回つづくのは、ふつうです。</p>
     <p>この考えで本当に機械を作った人がいます。1953年、アメリカのベル研究所のクロード・シャノンです。題は「心を読む（？）機械」。同じ研究所のハーゲルバーガーの機械を、もっと簡単にしたものでした。</p>
-    <p>勝つ方法は、あります。頭で考えないことです。時計の秒が偶数なら左、奇数なら右、というように、自分の外にあるものに決めてもらうと、機械は半分しか当てられなくなります。</p>
+    <p>勝つ方法はあります。頭で考えないことです。時計の秒が偶数なら左、奇数なら右、というように自分の外にあるものに決めてもらうと、機械は半分しか当てられなくなります。</p>
   </Fragment>
 </LabPage>
 
@@ -58,7 +58,7 @@ import LabPage from '../../components/LabPage.astro';
     const line = $('[data-line]');
     const canvas = $<HTMLCanvasElement>('[data-canvas]', coins);
     let reader = new Reader();
-    let from = 0; // この100回が、何手めから始まったか
+    let from = 0; // この100回が何手めから始まったか
     let hitsBefore = 0;
     let over = false;
     let hill: number[] = [];
@@ -72,9 +72,9 @@ import LabPage from '../../components/LabPage.astro';
     /** Why it says so, in words. */
     const reason = () => {
       const g = reader.guess();
-      if (!g.times) return 'まだ、あなたを知りません。';
+      if (!g.times) return 'まだあなたを知りません。';
       const words = g.after.map((s) => NAME[s]).join('・');
-      return words ? `「${words}」のあと、あなたは${g.times}回のうち${g.same}回、${NAME[g.side]}でした。` : `あなたは、${NAME[g.side]}を多く押します。`;
+      return words ? `「${words}」のあと、あなたは${g.times}回のうち${g.same}回、${NAME[g.side]}でした。` : `あなたは${NAME[g.side]}を多く押します。`;
     };
     function press(side: Side) {
       if (over) return;
@@ -109,8 +109,8 @@ import LabPage from '../../components/LabPage.astro';
       runs = all.map((c) => c.run);
       const own = reader.presses.slice(from);
       const above = hill.filter((h) => h >= n).length;
-      $('[data-coin-say]', coins!).textContent = `同じ機械に、コインの次の面を当てさせました。まん中のコインは${middle(hill)}回。あなたと同じか、もっと当てられたコインは、1000枚のうち${above}枚です。`;
-      $('[data-tell]', coins!).textContent = `あなたが同じほうを続けて押したのは、いちばん長くて${longestRun(own)}回。コインは、まん中のもので${middle(runs)}回です。左右を変えたのは、あなたが99回のうち${turns(own)}回、コインなら50回くらいです。`;
+      $('[data-coin-say]', coins!).textContent = `同じ機械にコインの次の面を当てさせました。まん中のコインは${middle(hill)}回。あなたと同じか、もっと当てられたコインは、1000枚のうち${above}枚です。`;
+      $('[data-tell]', coins!).textContent = `あなたが同じほうを続けて押したのは、いちばん長くて${longestRun(own)}回。コインはまん中のもので${middle(runs)}回です。左右を変えたのは、あなたが99回のうち${turns(own)}回、コインなら50回くらいです。`;
       draw();
       done(box!);
     }
@@ -149,7 +149,7 @@ import LabPage from '../../components/LabPage.astro';
       $('[data-again]').hidden = true;
       coins!.hidden = true;
       $('[data-note]').textContent = '';
-      $('[data-say]').textContent = keep ? '機械は、さっきまでのあなたを覚えています。' : '機械は、もう1手めを決めて、ふせています。押すと、めくれます。';
+      $('[data-say]').textContent = keep ? '機械は、さっきまでのあなたを覚えています。' : '機械はもう1手めを決めて、ふせています。押すと、めくれます。';
       count();
       keys[0]!.focus({ preventScroll: true });
     }

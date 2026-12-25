@@ -32,8 +32,8 @@ describe('runWords', () => {
 
 describe('lifeToRead', () => {
   it('picks up a life where reading stopped, or where years were added', () => {
-    expect(lifeToRead({ lucia: { read: 2, seen: 5, at: 9 } }, lives)).toEqual({ slug: 'lucia', age: 3, line: 'ルシアは、3歳から続きがあります' });
-    expect(lifeToRead({ lucia: { read: 5, seen: 3, at: 9 } }, lives)?.line).toBe('ルシアの一生が、2年ぶん進みました');
+    expect(lifeToRead({ lucia: { read: 2, seen: 5, at: 9 } }, lives)).toEqual({ slug: 'lucia', age: 3, line: 'ルシアは3歳から続きがあります' });
+    expect(lifeToRead({ lucia: { read: 5, seen: 3, at: 9 } }, lives)?.line).toBe('ルシアの一生が2年ぶん進みました');
   });
   it('has nothing to say about a life read to its last year, or about somebody unknown', () => {
     expect(lifeToRead({ lucia: { read: 5, seen: 5, at: 9 }, nobody: { read: 1, seen: 2, at: 10 } }, lives)).toBeUndefined();

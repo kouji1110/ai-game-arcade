@@ -136,7 +136,7 @@ addEventListener('keydown', (e) => {
   if (['ArrowUp', 'ArrowDown', ' '].includes(e.key) && !e.target.closest?.('button, .review, #card')) e.preventDefault();
 });
 const rules = () => sheet(nb(U.rules), [['とじる', null]]);
-const quit = () => (g.over ? home() : ui.today && !ui.today.again ? sheet(`<h2 id="cardTitle">今日の宴会を、やめますか</h2><p>とちゅうの話は消えます。もう一度入ると、はじめからです。記録になるのは、さいごまでいた、さいしょの1回です。</p>`, [['つづける', null], ['やめる', home]]) : sheet(`<h2 id="cardTitle">${U.quit[0]}</h2><p>${U.quit[1]}</p>`, [['つづける', null], ['やめる', home]]));
+const quit = () => (g.over ? home() : ui.today && !ui.today.again ? sheet(`<h2 id="cardTitle">今日の宴会をやめますか</h2><p>とちゅうの話は消えます。もう一度入ると、はじめからです。記録になるのは、さいごまでいた、さいしょの1回です。</p>`, [['つづける', null], ['やめる', home]]) : sheet(`<h2 id="cardTitle">${U.quit[0]}</h2><p>${U.quit[1]}</p>`, [['つづける', null], ['やめる', home]]));
 function clues() {
   const list = g.ev.filter((e) => e.k === 'clue');
   sheet(`<h2 id="cardTitle">${U.hostSan}の話</h2><p>${U.cluesNote}</p><ul class="gists" style="margin-top:12px">${list.map((e) => `<li><b>${W.day(e.day)}</b><span>${e.set.map(san).join('、')}。${factOf(e)}。</span></li>`).join('')}</ul>`, [['とじる', null]]);
@@ -148,9 +148,9 @@ function history(i) {
   const rows = [];
   for (let d = 1; d <= g.day; d++) {
     for (const l of g.log) if (l.s === i && l.day === d && l.gist) rows.push([d, l.gist]);
-    for (const e of g.ev) if (e.k === 'vote' && e.s === i && e.day === d) rows.push([d, `票は、${san(e.x)}に入れた`]);
+    for (const e of g.ev) if (e.k === 'vote' && e.s === i && e.day === d) rows.push([d, `票は${san(e.x)}に入れた`]);
   }
-  return rows.length ? `<ul class="gists">${rows.map(([d, t]) => `<li><b>${W.day(d)}</b><span>${t}</span></li>`).join('')}</ul>` : '<p>まだ、何も言っていません。</p>';
+  return rows.length ? `<ul class="gists">${rows.map(([d, t]) => `<li><b>${W.day(d)}</b><span>${t}</span></li>`).join('')}</ul>` : '<p>まだ何も言っていません。</p>';
 }
 function person(i) {
   const me = i === YOU;
@@ -159,7 +159,7 @@ function person(i) {
   const state = g.alive[i] ? W.WHO[i] : g.how[i] === 'night' ? U.st2.night : g.roles[i] === 'tanuki' ? U.st2.foe : U.st2.out;
   const role = me ? `<p>${U.role[g.roles[YOU]].title}</p>${secrets()}` : '';
   sheet(`<div class="top">${D.chip(i, { out: g.how[i] })}<div><h2 id="cardTitle">${me ? U.you : san(i)}</h2><p>${state}</p></div></div>${role}${me ? '' : `<h3>自分用のしるし</h3><div class="marks">${mark.map((m) => `<button data-m="${m}" aria-pressed="${ui.marks[i] === m}" aria-label="しるし ${m}">${m}</button>`).join('')}</div>`}
-  ${can ? `<h3>口をはさむ（あと${ui.chances}回）</h3><div class="acts"><button data-a="suspect">「${san(i)}が、あやしい」</button><button data-a="trust">「${san(i)}は、人だと思う」</button><button data-a="ask">「だれがあやしいと思いますか」と聞く</button></div>` : ''}
+  ${can ? `<h3>口をはさむ（あと${ui.chances}回）</h3><div class="acts"><button data-a="suspect">「${san(i)}があやしい」</button><button data-a="trust">「${san(i)}は人だと思う」</button><button data-a="ask">「だれがあやしいと思いますか」と聞く</button></div>` : ''}
   <h3>${me ? 'あなたが言ったこと' : '言ったこと、したこと'}</h3>${history(i)}`, [['とじる', null]], (b) => {
     if (b.dataset.m) {
       ui.marks[i] = ui.marks[i] === b.dataset.m ? '' : b.dataset.m;
@@ -178,7 +178,7 @@ function why(x, kind, { free = false } = {}) {
   ui.said ??= new Set();
   const said = (e) => ui.said.has(`${x}:${e.id}`);
   const list = L.reasons(g, YOU, x, sign, { as: 'crowd', max: 4 }).toSorted((a, b) => said(a) - said(b));
-  sheet(`<h2 id="cardTitle">「${san(x)}${sign > 0 ? 'が、あやしい' : 'は、人だと思う'}」<br />どうしてですか。</h2><p>よくきくわけほど、上に出ます。</p><div class="acts">${list.map((e) => `<button data-r="${e.id}" class="${STRONG.has(e.kind) && !said(e) ? 'key' : ''}">${said(e) ? '<small>もう言った</small>' : STRONG.has(e.kind) ? '<small>つじつまが合わない</small>' : e.kind === 'me' && g.roles[YOU] !== 'tanuki' ? '<small>あなただけが知っている</small>' : ''}${reasonText(g, e, x, YOU)}から</button>`).join('')}<button data-r="">なんとなく</button></div>`, [['やめる', free ? afterAsk : null]], (b) => {
+  sheet(`<h2 id="cardTitle">「${san(x)}${sign > 0 ? 'が、あやしい' : 'は、人だと思う'}」<br />どうしてですか。</h2><p>よくきくわけほど上に出ます。</p><div class="acts">${list.map((e) => `<button data-r="${e.id}" class="${STRONG.has(e.kind) && !said(e) ? 'key' : ''}">${said(e) ? '<small>もう言った</small>' : STRONG.has(e.kind) ? '<small>つじつまが合わない</small>' : e.kind === 'me' && g.roles[YOU] !== 'tanuki' ? '<small>あなただけが知っている</small>' : ''}${reasonText(g, e, x, YOU)}から</button>`).join('')}<button data-r="">なんとなく</button></div>`, [['やめる', free ? afterAsk : null]], (b) => {
     const r = b.dataset.r === '' ? null : /^\d+$/.test(b.dataset.r) ? Number(b.dataset.r) : b.dataset.r;
     if (r !== null) ui.said.add(`${x}:${r}`);
     closeSheet(() => { if (!free) ui.chances -= 1; push((sign > 0 ? L.youSuspect : L.youTrust)(g, x, r)); });
@@ -201,7 +201,7 @@ function claim() {
   if (g.roles[YOU] === 'nose') {
     const res = g.sniffed.filter((r) => !said.has(r.x)).map(({ x, t }) => ({ x, t }));
     if (!res.length) return sheet(`<h2 id="cardTitle">${U.noNews[0]}</h2><p>${U.noNews[1]}</p>`, [['とじる', null]]);
-    return sheet(`<h2 id="cardTitle">${U.tellQ}</h2><p>${res.map((r) => `${san(r.x)}は、${r.t ? W.foe : '人'}。`).join('')}</p><p>${U.tellNote}</p>`, [['話す', () => { ui.chances -= 1; push(L.youClaim(g, res)); }], ['やめる', null]]);
+    return sheet(`<h2 id="cardTitle">${U.tellQ}</h2><p>${res.map((r) => `${san(r.x)}は${r.t ? W.foe : '人'}。`).join('')}</p><p>${U.tellNote}</p>`, [['話す', () => { ui.chances -= 1; push(L.youClaim(g, res)); }], ['やめる', null]]);
   }
   let x = null;
   sheet(`<h2 id="cardTitle">${U.fakeQ}</h2>${picks(others().filter((i) => !said.has(i)))}<h3>どちらだったと言いますか</h3><div class="pick" style="grid-template-columns:1fr 1fr"><button data-t="1" disabled>${W.foe}</button><button data-t="0" disabled>人</button></div>`, [['やめる', null]], (b) => {
@@ -346,7 +346,7 @@ function stir(l) {
   const hits = l.push.filter((m) => m.state === 'hit').length;
   const knew = l.push.filter((m) => m.state === 'knew').length;
   const X = l.x === YOU ? 'あなた' : san(l.x);
-  const head = hits > 1 ? `${hits}人の顔色が、変わりました。` : hits === 1 ? `${san(l.push.find((m) => m.state === 'hit').i)}の顔色が、変わりました。` : knew === l.push.length ? `${knew > 1 ? 'みんなが' : `${san(l.push[0].i)}が`}、うなずきました。` : `みんなが、${X}を見ました。`;
+  const head = hits > 1 ? `${hits}人の顔色が変わりました。` : hits === 1 ? `${san(l.push.find((m) => m.state === 'hit').i)}の顔色が変わりました。` : knew === l.push.length ? `${knew > 1 ? 'みんなが' : `${san(l.push[0].i)}が`}、うなずきました。` : `みんなが${X}を見ました。`;
   show({
     stage: D.stir(l.x, l.push), cls: 'stir', live: true, fact: false,
     words: `<h2>${head}</h2><ul class="says">${said.map((m) => `<li><b>${W.NAMES[m.i]}</b><span>「${m.text}」</span></li>`).join('')}</ul>${lesson('stir')}`,
@@ -387,7 +387,7 @@ function askYou() {
     stage: D.hallScene(who, { mood: 'talk' }), live: true,
     words: `<p class="who">${san(who)}</p><p class="line">「${text}」</p>${lesson('ask')}`,
     foot: go('dunno', 'まだ分からない', 'dim') + go('answer', '答える'),
-    on: { dunno: afterAsk, answer: () => sheet(`<h2 id="cardTitle">だれがあやしいですか</h2><p>答えるのは、口をはさむ回数に入りません。</p>${picks(others())}`, [['まだ分からない', afterAsk]], (b) => { if (b.dataset.i) closeSheet(() => why(Number(b.dataset.i), 'suspect', { free: true })); }) },
+    on: { dunno: afterAsk, answer: () => sheet(`<h2 id="cardTitle">だれがあやしいですか</h2><p>答えるのは口をはさむ回数に入りません。</p>${picks(others())}`, [['まだ分からない', afterAsk]], (b) => { if (b.dataset.i) closeSheet(() => why(Number(b.dataset.i), 'suspect', { free: true })); }) },
   });
   blip(who);
 }
@@ -396,7 +396,7 @@ function ready() {
   ui.now = null;
   show({
     stage: D.roomScene(),
-    words: `<h2>${U.readyH}</h2><p>${g.alive[YOU] ? U.readyP : 'みんなが、票を入れます。'}</p>`,
+    words: `<h2>${U.readyH}</h2><p>${g.alive[YOU] ? U.readyP : 'みんなが票を入れます。'}</p>`,
     foot: talkFoot('票を入れる', 'vote'),
     on: { butt, vote: ballot, next },
   });
@@ -482,7 +482,7 @@ function nightPick(first) {
   ui.phase = 'night';
   show({
     stage: D.night(g.alive), fact: false, strip: false,
-    words: `<h2>${U.pickQ[role]}</h2>${power()}${first || role === 'tanuki' ? '' : lesson('night')}${tip !== null ? `<p>${san(pal)}「${san(tip)}が、いいと思う」</p>` : ''}${picks(list)}`,
+    words: `<h2>${U.pickQ[role]}</h2>${power()}${first || role === 'tanuki' ? '' : lesson('night')}${tip !== null ? `<p>${san(pal)}「${san(tip)}がいいと思う」</p>` : ''}${picks(list)}`,
     foot: `<button class="go" data-act="ok" disabled>${U.pickGo[role]}</button>`,
     on: {
       pick: (b) => { ui.pick = Number(b.dataset.i); for (const o of view.querySelectorAll('.pick button')) o.setAttribute('aria-pressed', String(o === b)); view.querySelector('.foot .go').disabled = false; },
@@ -566,7 +566,7 @@ function end() {
   const today = ui.today;
   show({
     stage: D.bill(g.over, Array.from({ length: N }, (_, i) => ({ i, t: ts.includes(i) }))), fact: false, strip: false,
-    words: `<span class="tag">${g.over === 'people' ? U.winP : U.winF}${won ? '・あなたの勝ち' : ''}</span><h2 role="status">${U.were(names)}</h2>${genkan(ts)}<p>${how}</p>${today ? `<p class="mind">${today.again ? '今日の記録は、さいしょの1回のままです。' : `今日の宴会を、記録しました。${streakLine(ui.result.streak)}。`}あしたの宴会は、0時にかわります。</p>` : ''}`,
+    words: `<span class="tag">${g.over === 'people' ? U.winP : U.winF}${won ? '・あなたの勝ち' : ''}</span><h2 role="status">${U.were(names)}</h2>${genkan(ts)}<p>${how}</p>${today ? `<p class="mind">${today.again ? '今日の記録はさいしょの1回のままです。' : `今日の宴会を記録しました。${streakLine(ui.result.streak)}。`}あしたの宴会は、0時にかわります。</p>` : ''}`,
     foot: go('minds', 'みんなの頭の中', 'sub') + (today ? go('home', 'はじめの画面へ') : go('again', U.again)),
     on: { minds: review, again: () => begin(), home, quit: home },
   });
@@ -600,7 +600,7 @@ function review() {
     const role = U.roleName;
     return `<h3>${W.day(d)}</h3><ul class="minds">${lost ? `<li class="note">${U.rev.taken(san(lost.x))}</li>` : ''}${clue ? `<li class="note">${U.hostSan}「${clue.set.map(san).join('、')}。${factOf(clue)}」</li>` : ''}${g.log.filter((l) => l.day === d && l.text).map((l) => (l.act === 'stir' ? `<li class="note">${l.voices.map((m) => `${W.NAMES[m.i]}「${m.text}」`).join('')}</li>` : `${l.act === 'turn' && l === turns(d)[0] ? ballots(d) : ''}<li class="${g.roles[l.s] === 'tanuki' ? 't' : ''}">${D.chip(l.s)}<div><p>${W.NAMES[l.s]}（${role[g.roles[l.s]]}）「${l.text}」</p>${l.mind ? `<p>${l.mind}</p>` : ''}${l.effect ? `<p class="eff">${l.effect}</p>` : ''}</div></li>`)).join('')}${turns(d).length ? '' : ballots(d)}${tub1 ? `<li class="note">${U.rev.tub(san(tub1.x), tub1.t)}</li>` : `<li class="note">${U.rev.no}</li>`}</ul>`;
   };
-  long('みんなの頭の中', `<h2>あのとき、みんなは<br />こう思っていました。</h2><p>相手の6人は、あなたの正体を知らないまま、聞いた話と票だけで考えていました。%は、そのときの本人の見こみ。黄色は、あなたの一言で動いた分です。</p>${graph()}${best ? `<p>${U.rev.best}${reasonText(g, best, L.tanukis(g).find((x) => x !== YOU))}。</p>` : ''}${days.map(part).join('')}`, end);
+  long('みんなの頭の中', `<h2>あのとき、みんなは<br />こう思っていました。</h2><p>相手の6人は、あなたの正体を知らないまま、聞いた話と票だけで考えていました。%は、そのときの本人の見こみ。黄色はあなたの一言で動いた分です。</p>${graph()}${best ? `<p>${U.rev.best}${reasonText(g, best, L.tanukis(g).find((x) => x !== YOU))}。</p>` : ''}${days.map(part).join('')}`, end);
 }
 function long(head, html, back) {
   stop();
@@ -627,7 +627,7 @@ function habits() {
   const all = read(ticsKey(), {});
   const seen = Object.keys(all).length;
   ui = null;
-  long('くせ手帳', `<h2>うそをつくとき、<br />何をしていましたか。</h2><p>${seen ? '終わった回の答えを、ひとりでに書きとめています。3つのしぐさのうち1つは、うそのときに出やすいくせです。' : U.habitsWait}</p>${seen ? `<ul class="tics">${[1, 2, 3, 4, 5, 6].map((i) => { const rows = all[i] ?? [[0, 0], [0, 0], [0, 0]]; return `<li>${D.chip(i).replace('<svg', '<svg class="f"')}<div><b>${san(i)}</b>${W.TICS[i].map((t, k) => { const [lie, n] = rows[k]; return `<p class="${n >= 3 && lie / n > 0.5 ? 'hot' : ''}"><span>${t}</span><b>${n ? `${n}回のうち、うそ${lie}回` : 'まだ'}</b></p>`; }).join('')}</div></li>`; }).join('')}</ul>` : ''}`, home);
+  long('くせ手帳', `<h2>うそをつくとき、<br />何をしていましたか。</h2><p>${seen ? '終わった回の答えをひとりでに書きとめています。3つのしぐさのうち1つは、うそのときに出やすいくせです。' : U.habitsWait}</p>${seen ? `<ul class="tics">${[1, 2, 3, 4, 5, 6].map((i) => { const rows = all[i] ?? [[0, 0], [0, 0], [0, 0]]; return `<li>${D.chip(i).replace('<svg', '<svg class="f"')}<div><b>${san(i)}</b>${W.TICS[i].map((t, k) => { const [lie, n] = rows[k]; return `<p class="${n >= 3 && lie / n > 0.5 ? 'hot' : ''}"><span>${t}</span><b>${n ? `${n}回のうち、うそ${lie}回` : 'まだ'}</b></p>`; }).join('')}</div></li>`; }).join('')}</ul>` : ''}`, home);
 }
 
 /* ---------- 今日の宴会 ---------- */

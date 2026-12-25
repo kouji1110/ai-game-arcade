@@ -72,7 +72,7 @@
     const col = stop.line.city.color, c = ctx; c.globalAlpha = 1; c.fillStyle = col; c.fillRect(0, SCENE, W, H - SCENE); c.fillStyle = dark(col, 0.35); c.fillRect(0, SCENE, W, 6); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
     c.fillStyle = '#fff'; fit(stop.name, 34, 1021, 500, 46); c.fillRect(34, 1040, 56, 36); c.fillStyle = col; c.textAlign = 'center'; fit(String(stop.line.no), 62, 1068, 50, 28); c.textAlign = 'left'; c.fillStyle = '#fff'; fit(stop.last ? '終点' : stop.line.kind === 'city' ? `${stop.line.city.town}循環` : `${stop.line.terminus} 行`, 104, 1068, 430, 30, 700);
     const next = timetable.next(ms - STAND), wait = next ? next.at - ms : 0;
-    if (!next) { fit('もう、バスは来ません', 34, 1160, 520, 44); return; }
+    if (!next) { fit('もうバスは来ません', 34, 1160, 520, 44); return; }
     const d = calendar.date(next.at), sameDay = calendar.dayOf(next.at) === calendar.dayOf(ms), tomorrow = calendar.dayOf(next.at) - calendar.dayOf(ms) === 1;
     const head = sameDay ? '' : tomorrow ? 'あした ' : `${d.getUTCMonth() + 1}月${d.getUTCDate()}日 `;
     const m = Math.floor(wait / MIN), days = calendar.dayOf(next.at) - calendar.dayOf(ms);

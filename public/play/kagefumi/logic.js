@@ -20,7 +20,7 @@ export const LONGEST = 60;
 export const reach = (alt) => Math.min(LONGEST, 1 / Math.tan(Math.max(0.6, alt) * RAD));
 
 export const HIDE = 5; // 影をかくしていられる秒
-export const COUNT = 2.2; // 鬼になった子が、数えるあいだ
+export const COUNT = 2.2; // 鬼になった子が数えるあいだ
 export const FEET = 0.34; // ふんだことになる、影のまん中からのきょり
 const BODY = 0.36;
 export const RUN = 3.7;
@@ -341,7 +341,7 @@ function chase(g, p) {
       let d = way.far;
       if (p.aim === 'long') d -= q.tall * 3;
       if (q.id === p.eye) d -= 1.2; // いちど決めたら、少しは追う
-      if (q.pace) d -= Math.min(4, Math.max(0, q.idle - 1.5) * 2); // じっとしている子は、ねらいやすい
+      if (q.pace) d -= Math.min(4, Math.max(0, q.idle - 1.5) * 2); // じっとしている子はねらいやすい
       if (d < best) {
         best = d;
         const r = Math.hypot(way.x - p.x, way.y - p.y) || 1;

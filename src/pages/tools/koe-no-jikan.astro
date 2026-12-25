@@ -68,7 +68,7 @@ const hall = drawHall({ w: 390, h: 787, fit: { x: 0, y: 190, w: 390, h: 330 }, p
         <button type="button" data-use>見本を直して使う</button>
         <button type="button" data-clear hidden>原稿を消す</button>
       </div>
-      <p class="kj-note">書いた文は、この端末の中だけに残ります。どこにも送りません。</p>
+      <p class="kj-note">書いた文はこの端末の中だけに残ります。どこにも送りません。</p>
     </section>
 
     <section class="kj-tray" id="kj-tray-speed" aria-label="話す速さ" data-tray="speed" hidden>
@@ -89,7 +89,7 @@ const hall = drawHall({ w: 390, h: 787, fit: { x: 0, y: 190, w: 390, h: 330 }, p
         {targets.map(([v, name]) => <button type="button" data-set-limit={v} aria-pressed={v === '0' ? 'true' : 'false'}>{name}</button>)}
       </div>
       <label class="kj-free"><input type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" data-free aria-label="持ち時間（分）" />分</label>
-      <p class="kj-note">うしろの係の人が、あと何秒かを紙で出します。</p>
+      <p class="kj-note">うしろの係の人があと何秒かを紙で出します。</p>
     </section>
   </div>
 

@@ -18,13 +18,13 @@ const flat = (...middle) => [[-FAR, 0], ...middle, [FAR, middle.length ? middle[
 
 /** few と fast は、2つめ・3つめの星（線の本数、秒数）。hint は、できなかったときに言うこと。 */
 const LIST = [
-  { id: 'mizo', name: 'みぞ', task: '2つのみぞを、こえる', land: flat(...pit(260, 330), ...pit(560, 660)), goal: 800, few: 3, fast: 4, hint: '足が長いと、またげます。みぞより長い線を、1本。' },
-  { id: 'tunnel', name: '低いトンネル', task: '高さ80cmの穴を、くぐる', land: flat(), roof: [{ x0: 260, x1: 620, y: -80 }], goal: 720, few: 1, fast: 7, hint: '背の低い絵なら、立ったまま通れます。' },
-  { id: 'suzu', name: '高い鈴', task: '3m上の鈴に、さわる', land: flat(), bell: { x: 230, y: -300, r: 20 }, few: 3, fast: 2.5, hint: 'とんでも、のびてもいい。鈴のほうへ長い線を。' },
-  { id: 'dan', name: '大きな段', task: '45cmの段を、3つのぼる', land: flat([260, 0], [260, -45], [440, -45], [440, -90], [620, -90], [620, -135]), goal: 760, few: 3, fast: 5, hint: '段より上に、ひっかける線を1本。' },
-  { id: 'kaze', name: '向かい風', task: '風にさからって、6m', land: flat(), wind: 260, goal: 600, few: 3, fast: 4, hint: '風は、高い所ほど強くなります。低い絵が有利です。' },
-  { id: 'ita', name: '落ちる板', task: 'のると落ちる板を、わたる', land: flat(...pit(240, 780)), planks: { x0: 240, x1: 780, n: 9, y: 0 }, goal: 880, few: 3, fast: 4, hint: '重い絵ほど、板は早く落ちます。小さく、かるく。' },
-  { id: 'kawa', name: '川', task: '深い川の、向こう岸へ', land: flat([220, 0], [320, 160], [680, 160], [980, 0]), water: { x0: 220, x1: 980, y: 22 }, goal: 1040, few: 3, fast: 10, hint: 'まるは浮き、線は沈みます。線は、水をかく手にもなります。' },
+  { id: 'mizo', name: 'みぞ', task: '2つのみぞをこえる', land: flat(...pit(260, 330), ...pit(560, 660)), goal: 800, few: 3, fast: 4, hint: '足が長いと、またげます。みぞより長い線を、1本。' },
+  { id: 'tunnel', name: '低いトンネル', task: '高さ80cmの穴をくぐる', land: flat(), roof: [{ x0: 260, x1: 620, y: -80 }], goal: 720, few: 1, fast: 7, hint: '背の低い絵なら、立ったまま通れます。' },
+  { id: 'suzu', name: '高い鈴', task: '3m上の鈴にさわる', land: flat(), bell: { x: 230, y: -300, r: 20 }, few: 3, fast: 2.5, hint: 'とんでも、のびてもいい。鈴のほうへ長い線を。' },
+  { id: 'dan', name: '大きな段', task: '45cmの段を、3つのぼる', land: flat([260, 0], [260, -45], [440, -45], [440, -90], [620, -90], [620, -135]), goal: 760, few: 3, fast: 5, hint: '段より上にひっかける線を1本。' },
+  { id: 'kaze', name: '向かい風', task: '風にさからって、6m', land: flat(), wind: 260, goal: 600, few: 3, fast: 4, hint: '風は高い所ほど強くなります。低い絵が有利です。' },
+  { id: 'ita', name: '落ちる板', task: 'のると落ちる板をわたる', land: flat(...pit(240, 780)), planks: { x0: 240, x1: 780, n: 9, y: 0 }, goal: 880, few: 3, fast: 4, hint: '重い絵ほど板は早く落ちます。小さく、かるく。' },
+  { id: 'kawa', name: '川', task: '深い川の、向こう岸へ', land: flat([220, 0], [320, 160], [680, 160], [980, 0]), water: { x0: 220, x1: 980, y: 22 }, goal: 1040, few: 3, fast: 10, hint: 'まるは浮き、線は沈みます。線は水をかく手にもなります。' },
   { id: 'zenbu', name: 'ぜんぶの道', task: 'みぞ、段、トンネル、落ちる板', land: flat(...pit(230, 290), [460, 0], [460, -30], ...pit(1010, 1250, -30)), roof: [{ x0: 620, x1: 860, y: -140 }], planks: { x0: 1010, x1: 1250, n: 4, y: -30 }, goal: 1380, few: 4, fast: 11, hint: '1ぴきで全部をこなします。前のステージでうまくいった子から始めてみてください。' },
 ];
 export const STAGES = LIST.map((s) => ({ mu: 1, ...s, stage: true, y: ground(s.land) }));

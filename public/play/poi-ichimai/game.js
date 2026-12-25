@@ -54,7 +54,7 @@ function shut(v) {
   $('stop').hidden = !v;
   app.classList.toggle('stopping', v);
 }
-let goal = null; // のらない金魚が、のる所 { f, x, y, t }
+let goal = null; // のらない金魚がのる所 { f, x, y, t }
 let want = 0; // はなしたとき、まだ手が空いていなければ、少し待ってすくう
 let flies = [];
 let rings = [];
@@ -171,7 +171,7 @@ function hear(e) {
     if (isBig(e.f.kind) && !save.big) {
       save.big = true;
       keep();
-      say('大きい金魚は、紙をたくさん使う', 2.6, 0.7);
+      say('大きい金魚は紙をたくさん使う', 2.6, 0.7);
     }
   } else if (e.k === 'creak') {
     sfx.creak();
@@ -202,11 +202,11 @@ function hear(e) {
     if (KIDS) sheet.all();
   } else if (e.k === 'over') {
     closing = KIDS ? 1.1 : 1.7;
-    if (!KIDS) say(e.by === 'self' ? 'この紙は、ここまで' : 'もう、かわいた所がない', 3);
+    if (!KIDS) say(e.by === 'self' ? 'この紙はここまで' : 'もうかわいた所がない', 3);
   }
 }
 /** やぶれたわけ。計算で、いちばん多くかかっていたもの。 */
-const WHY = { ato: 'あとの上は、もう弱い', mizu: '水のにじんだ所も、もう弱い', ana: '穴のふちは、ささえがない' };
+const WHY = { ato: 'あとの上はもう弱い', mizu: '水のにじんだ所も、もう弱い', ana: '穴のふちは、ささえがない' };
 /** 枠から切りはなされて落ちる紙を、いまの絵から切りとる。 */
 function cutOut(cells) {
   const c = canvasOf(P, P);
@@ -226,7 +226,7 @@ const drain = () => {
 const ready = () => mode === 'play' && !g.over && $('sheet').hidden;
 let hand = null; // { id, x, y, px, py, moved }
 let dragged = false; // 1回でも、指をすべらせて紙を動かした
-let nudge = null; // 金魚を押しただけの人に、動かし方を絵で見せる { f, t }
+let nudge = null; // 金魚を押しただけの人に動かし方を絵で見せる { f, t }
 const unit = () => V.px / V.s;
 cv.addEventListener('pointerdown', (e) => {
   sfx.wake();
@@ -296,7 +296,7 @@ function pressedOnly(x, y) {
   const f = touched ?? swim.sort((a, b) => gap(a, p.x, p.y) - gap(b, p.x, p.y))[0];
   if (!f) return false;
   nudge = { f, t: 0 };
-  say('指をすべらせると、紙が動く。\n金魚の下へ動かして、はなす', 3.2);
+  say('指をすべらせると、紙が動く。\n金魚の下へ動かしてはなす', 3.2);
   return true;
 }
 addEventListener('pointerup', release);
@@ -410,8 +410,8 @@ function teach() {
   if (KIDS) return;
   let text = tell.t > 0 && tell.t <= tell.sec && mode === 'play' ? tell.text : '';
   if (!text && mode === 'play' && !g.over) {
-    if (!g.scoops.length && save.plays < 3) text = touch ? 'おしたまま、紙を金魚の下へ。\nはなすと、すくう' : '紙を金魚の下へ動かして、\nクリックで、すくう';
-    else if (g.got.length === 1 && !save.wet) text = '金魚の形に、紙がぬれた。\n次は、かわいた所へ';
+    if (!g.scoops.length && save.plays < 3) text = touch ? 'おしたまま、紙を金魚の下へ。\nはなすと、すくう' : '紙を金魚の下へ動かして、\nクリックですくう';
+    else if (g.got.length === 1 && !save.wet) text = '金魚の形に紙がぬれた。\n次はかわいた所へ';
     else if (g.got.length > 1 && !save.wet) {
       save.wet = true;
       keep();
@@ -419,7 +419,7 @@ function teach() {
       save.red++;
       keep();
       say('ぬれた所に、もう1匹はのらない。\nいますくうと、やぶれる', 3);
-    } else if (spot) text = 'まだ、点線の所にのる';
+    } else if (spot) text = 'まだ点線の所にのる';
   }
   const box = $('say');
   const p = g.poi;
@@ -671,8 +671,8 @@ function lead(c) {
   arrow(c, p, f);
   if (touch) {
     finger(c, x, y + 6, down);
-    word(c, inside(x), y + 78, down || u < 0.5 ? 'おしたまま' : 'ここで、はなす', 23, INK, 0);
-  } else if (u > 0.55) word(c, inside(f.x), f.y + 44, 'ここで、クリック', 23, INK, 0);
+    word(c, inside(x), y + 78, down || u < 0.5 ? 'おしたまま' : 'ここではなす', 23, INK, 0);
+  } else if (u > 0.55) word(c, inside(f.x), f.y + 44, 'ここでクリック', 23, INK, 0);
   c.restore();
 }
 /** 紙から金魚への矢印と、紙の下の水の上を、同じ向きにすべる指（はなれた所で動かせる、と分かるように）。 */
@@ -829,7 +829,7 @@ function toDiary(kids, paint) {
 function send() {
   if (parent === window) return;
   const { n, share, told } = ended;
-  const text = `ポイ一枚 紙1枚で、${n}匹${g.lost ? `（やぶいたのは${g.lost}回）` : '（一度もやぶらず）'}\n${n ? `紙の${share}％が、金魚の形にぬれた\n` : ''}おじさん「${told}」`;
+  const text = `ポイ一枚 紙1枚で、${n}匹${g.lost ? `（やぶいたのは${g.lost}回）` : '（一度もやぶらず）'}\n${n ? `紙の${share}％が金魚の形にぬれた\n` : ''}おじさん「${told}」`;
   let image;
   try {
     image = photo();
@@ -888,10 +888,10 @@ function help() {
   const old = num(before.best) ? `<p class="keys">前の「ポイ一枚」（点をあつめるゲーム）の記録: ${num(before.best)}点・${num(before.bestCount)}匹</p>` : '';
   $('card').innerHTML = `<h2 id="cardTitle">遊び方</h2><ul>
     <li><canvas width="148" height="148"></canvas>紙を金魚の下へ動かして、はなすと、すくう</li>
-    <li><canvas width="148" height="148"></canvas>金魚の形に、紙がぬれて、あとがつく。水は、じわじわ広がる</li>
-    <li><canvas width="148" height="148"></canvas>「やぶれる」の文字は、弱い所に金魚がいるしるし。まだ、すくわない</li>
+    <li><canvas width="148" height="148"></canvas>金魚の形に紙がぬれてあとがつく。水はじわじわ広がる</li>
+    <li><canvas width="148" height="148"></canvas>「やぶれる」の文字は弱い所に金魚がいるしるし。まだすくわない</li>
     <li><canvas width="148" height="148"></canvas>しっぽは、わくにかけてもいい。紙がへらない</li></ul>
-    <p class="keys">のせる所がなくなったら、おしまい。キーは、矢印で動かす、Spaceですくう、Mで音。</p>${old}
+    <p class="keys">のせる所がなくなったら、おしまい。キーは矢印で動かす、Spaceですくう、Mで音。</p>${old}
     <button class="btn main" data-do="ok">とじる</button>`;
   $('sheet').hidden = false;
   [...$('card').querySelectorAll('canvas')].forEach((q, i) => {

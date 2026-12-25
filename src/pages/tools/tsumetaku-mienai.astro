@@ -71,7 +71,7 @@ const count = (id: Reader) => all[id].hits.length + all[id].whole.length;
       </div>
 
       <div class="kd-write">
-        <textarea id="kado-text" rows="1" maxlength="3000" placeholder="送る前の文を、ここに" aria-label="送る前のメッセージ" spellcheck="false" data-text></textarea>
+        <textarea id="kado-text" rows="1" maxlength="3000" placeholder="送る前の文をここに" aria-label="送る前のメッセージ" spellcheck="false" data-text></textarea>
         <button type="button" data-another data-example>別の見本</button>
         <button type="button" class="is-dim" data-clear hidden>消す</button>
         <button type="button" data-copy hidden>コピー</button>
@@ -89,7 +89,7 @@ const count = (id: Reader) => all[id].hits.length + all[id].whole.length;
     <div class="tool-about-block">
       <h2>しくみ</h2>
       <p>
-        文字だけだときつく読まれやすい言い方を{RULE_COUNT}の組にまとめた表と、文の長さ・質問の数・頼みごとの前置きがあるかで見ています。気になる度合いは、読む人によって変えています（短い返事の「。」は、友だちには気になっても、上司あてなら自然です）。
+        文字だけだときつく読まれやすい言い方を{RULE_COUNT}の組にまとめた表と、文の長さ・質問の数・頼みごとの前置きがあるかで見ています。気になる度合いは、読む人によって変えています（短い返事の「。」は、友だちには気になっても上司あてなら自然です）。
       </p>
     </div>
     <div class="tool-about-block">
@@ -98,7 +98,7 @@ const count = (id: Reader) => all[id].hits.length + all[id].whole.length;
         ふつうの人が送りそうな{score.total}の文で、直すたびにたしかめています。いまは、きつい文{score.harsh}のうち{score.caught}に印が付き、やさしい文{score.gentle}のうち{score.falseMarks}に印が付きます。拾えないのは「はいはい」「また遅刻？」「私ならこうしますけどね」のような、言葉そのものはふつうで、言い方や流れできつくなる文です。
       </p>
       <p>
-        人の気持ちを読みきれるものではありません。送る前にもう一度読み返すきっかけとして使ってください。入力した文章は、どこにも送られません。このツールも、このサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。
+        人の気持ちを読みきれるものではありません。送る前にもう一度読み返すきっかけとして使ってください。入力した文章はどこにも送られません。このツールもこのサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。
       </p>
     </div>
   </section>

@@ -242,14 +242,14 @@ describe('はじめて1人で遊ぶ人', () => {
     const S = { idx: 0, phase: 'wait', at: 0, done: false, slipped: false, who, down: [false, true, true, true], hist: [] as string[], lifts: [] as Lift[], plans: who.map((id, i) => (i ? planned(id, 1) : null)) };
     const at = (over: object, by = 'touch') => hint({ ...S, ...over } as never, by as never) as { text: string; seat: number; hand?: string } | null;
     const down = [true, true, true, true];
-    expect(at({})).toEqual({ text: 'ここに、指を置いたまま', seat: 0, hand: 'hold' });
+    expect(at({})).toEqual({ text: 'ここに指を置いたまま', seat: 0, hand: 'hold' });
     expect(at({ slipped: true })!.text).toBe('はなさないで、置いたまま');
     expect(at({ phase: 'calm', down })).toBeNull();
     expect(at({ phase: 'call', at: 2, down })).toMatchObject({ text: '指をはなすと、取りに行く', hand: 'lift' });
     expect(at({ phase: 'out', at: 1, hist: ['one'] })).toBeNull();
     expect(at({ phase: 'out', at: 2, hist: ['one'] })!.text).toBe('また、指を置いたまま');
     expect(at({ idx: 1, phase: 'call', at: 1, down })).toBeNull();
-    expect(at({ idx: 1, phase: 'call', at: 2.5, down })).toMatchObject({ text: 'じいちゃんが、行きそう', seat: 2 });
+    expect(at({ idx: 1, phase: 'call', at: 2.5, down })).toMatchObject({ text: 'じいちゃんが行きそう', seat: 2 });
     expect(at({}, 'key')!.hand).toBeUndefined();
     expect(LESSONS).toBe(2);
   });

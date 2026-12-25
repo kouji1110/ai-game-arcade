@@ -58,7 +58,7 @@ let phase = 'idle';
 let pt = 0; // その場面に入ってからの秒
 let now = 0;
 let fast = 1;
-let plan = []; // 夕方に、だれが何をするか
+let plan = []; // 夕方にだれが何をするか
 let cries = []; // 足もとの字
 let moving = null; // 足を出しているところ
 let queue = [];
@@ -677,7 +677,7 @@ function teach() {
     },
     text: '押した所に 足を おく',
   });
-  $('live').textContent = '押した所に、足をおきます。くつ下まで、そっと。';
+  $('live').textContent = '押した所に足をおきます。くつ下までそっと。';
 }
 
 /* ---- 入力 ---- */

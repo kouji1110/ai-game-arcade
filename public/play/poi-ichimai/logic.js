@@ -38,7 +38,7 @@ export const KINDS = {
   kin: { name: '山吹', len: 80, fat: 11.5, tail: 0.4, fan: 19, lobes: 2, speed: 46 },
 };
 export const isBig = (kind) => KINDS[kind].len > 90;
-const PROFILE = [0.3, 0.72, 0.94, 1, 0.97, 0.86, 0.68, 0.47, 0.3, 0.2]; // 口から尾のつけ根まで、胴の幅
+const PROFILE = [0.3, 0.72, 0.94, 1, 0.97, 0.86, 0.68, 0.47, 0.3, 0.2]; // 口から尾のつけ根まで胴の幅
 const FORK = [[0, -0.16], [0.3, -0.42], [0.68, -0.86], [1, -1], [0.84, -0.5], [0.62, 0], [0.84, 0.5], [1, 1], [0.68, 0.86], [0.3, 0.42], [0, 0.16]];
 const VEIL = [[0, -0.16], [0.18, -0.55], [0.5, -0.98], [0.86, -1], [0.72, -0.66], [0.98, -0.56], [0.96, -0.3], [0.68, 0], [0.96, 0.3], [0.98, 0.56], [0.72, 0.66], [0.86, 1], [0.5, 0.98], [0.18, 0.55], [0, 0.16]];
 
@@ -343,7 +343,7 @@ export function room(paper, need = LIMIT + 0.02) {
 
 /* ---- 1枚ぶんの遊び ---- */
 const LIFT = 1.05; // すくってから、また水に入るまで
-const CREAK = 0.62; // みしっ、から、びりっ、まで
+const CREAK = 0.62; // みしっ、からびりっ、まで
 const AFTER = 1.15; // やぶれたあと、穴を見る間
 const LEAP = 0.62; // おわんへ跳ぶまで
 
@@ -362,7 +362,7 @@ function hatch(g, kind, x, y, a) {
 /** 広さ w×h の舟。画面の形で変わる。 */
 export function open(seed, { w = 330, h = 620, kids = false, top = 8 } = {}) {
   const g = {
-    seed, kids, w, h, top, t: 0, ids: 1, // top: 画面の上の、おわんと数の下
+    seed, kids, w, h, top, t: 0, ids: 1, // top: 画面の上のおわんと数の下
     rand: rng(seed),
     paper: newPaper(seed),
     poi: { x: w / 2, y: h * 0.55, tx: w / 2, ty: h * 0.55, lift: 0, busy: 0 },
@@ -601,10 +601,10 @@ export function seenBy(g) {
   const time = got[n - 1].t;
   const mid = got.slice(0, 3).filter((q) => q.x * q.x + q.y * q.y < 38 * 38).length;
   const list = [
-    [n >= 5 && most >= 3 && together >= n * 0.6, `いっぺんに${most}匹とは、よく待ったね`],
-    [rim >= 4 && rim >= n * 0.5, `${rim}匹も、わくに尾をかけていったね`],
+    [n >= 5 && most >= 3 && together >= n * 0.6, `いっぺんに${most}匹とはよく待ったね`],
+    [rim >= 4 && rim >= n * 0.5, `${rim}匹もわくに尾をかけていったね`],
     [g.lost === 0 && n >= 6, `${n}匹で、穴が1つもないとはね`],
-    [packs.length >= 2 && together >= n * 0.5, `2匹そろうのを、${packs.length}回も待ったね`],
+    [packs.length >= 2 && together >= n * 0.5, `2匹そろうのを${packs.length}回も待ったね`],
     [big >= 3 && big >= n * 0.4, `大きいのを${big}匹。紙がよくもった`],
     [n >= 5 && time / n < 3.2, `${Math.round(time)}秒で${n}匹。手が早いね`],
     [n >= 4 && time / n > 9, `1匹に${Math.round(time / n)}秒。よく見ていたね`],
@@ -619,9 +619,9 @@ export function tip(g) {
   if (lost >= 3 && lost >= n * 0.5) return '「やぶれる」の文字が出ているときは、まだすくわない。';
   if (n && got.filter((q) => q.share < 0.86).length < 2) return 'しっぽをわくにかけると、紙をあまり使いません。';
   if (n && !scoops.some((s) => s.n > 1)) return '2匹いっしょにのるまで待つと、にじむ前に使えます。';
-  if (n && got[n - 1].t / n > 7) return '水はにじんで広がります。早いほど、紙が残ります。';
+  if (n && got[n - 1].t / n > 7) return '水はにじんで広がります。早いほど紙が残ります。';
   if (n >= 4) return 'となりのあとと、同じ向きにならべると、すきまがへります。';
-  return '大きい金魚は、紙をたくさん使います。小さいのから。';
+  return '大きい金魚は紙をたくさん使います。小さいのから。';
 }
 /** 店のおじさんが、1枚ですくう数（うまい人のまねをさせたプログラムの、まんなかの数）。 */
 export const UNCLE = 12;
@@ -629,10 +629,10 @@ export const UNCLE = 12;
 export function uncle(n) {
   if (n < 1) return 'ざんねん賞に、1匹あげるよ';
   if (n < 5) return 'はい、おつかれさん';
-  if (n < 8) return 'なかなか、やるね';
+  if (n < 8) return 'なかなかやるね';
   if (n < 11) return '……うまいね';
   if (n < 14) return '水そうが、さみしくなってきた';
-  if (n < 17) return 'もう、そのへんで';
+  if (n < 17) return 'もうそのへんで';
   return 'かんべんしてください';
 }
 const DIGITS = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];

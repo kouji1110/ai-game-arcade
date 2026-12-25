@@ -83,9 +83,9 @@ export interface Drawn {
 }
 
 const HEADS: Readonly<Record<PlaceKind, readonly [shape: string, say: string]>> = {
-  遊ぶ: ['run', 'ゲームの家から、かけ足で出てきました。髪は、そのときの形です。'],
+  遊ぶ: ['run', 'ゲームの家からかけ足で出てきました。髪はそのときの形です。'],
   読む: ['book', '本の家ばかり回っていたので、屋根も本にしておきました。'],
-  見る: ['beret', '絵を見て歩く人だと聞きました。帽子は、わたしからです。'],
+  見る: ['beret', '絵を見て歩く人だと聞きました。帽子はわたしからです。'],
   使う: ['helmet', '道具の家ばかり回っていたので、工事の人だと思いました。'],
 };
 const short = (title: string) => ([...title].length > 14 ? `${[...title].slice(0, 13).join('')}…` : title);
@@ -93,7 +93,7 @@ const short = (title: string) => ([...title].length > 14 ? `${[...title].slice(0
 /** Each of these gives everything that is true, the most telling first: whoever draws it anew goes by the next. */
 type Choice = readonly [shape: string, say: string, held?: string];
 function heads({ opened }: Facts): Choice[] {
-  if (!opened.length) return [['plain', 'まだ、どの家でも見ていません。髪型は、勘です。']];
+  if (!opened.length) return [['plain', 'まだどの家でも見ていません。髪型は勘です。']];
   const count = (k: PlaceKind) => opened.filter((o) => o.kind === k).length;
   const [a, b] = (['遊ぶ', '読む', '見る', '使う'] as const).map((k) => [k, count(k)] as const).sort((x, y) => y[1] - x[1]);
   const both: Choice = ['pile', `${WHO[a![0]]}人にも、${WHO[b![0]]}人にも見えました。帽子が、1つに決まりません。`];
@@ -104,8 +104,8 @@ const WHO: Readonly<Record<PlaceKind, string>> = { 遊ぶ: '遊ぶ', 読む: '�
 
 function eyes({ opened, hour }: Facts): [string, string] {
   const n = opened.length;
-  if (hour >= 23 || hour < 4) return ['sleepy', `いま、夜中の${hour === 0 ? '0' : hour === 23 ? '11' : hour}時です。目は、半分しめておきました。`];
-  if (hour < 7) return ['wink', `いま、朝の${hour}時です。片方の目は、まだ寝ていると思います。`];
+  if (hour >= 23 || hour < 4) return ['sleepy', `いま、夜中の${hour === 0 ? '0' : hour === 23 ? '11' : hour}時です。目は半分しめておきました。`];
+  if (hour < 7) return ['wink', `いま、朝の${hour}時です。片方の目はまだ寝ていると思います。`];
   if (n < 4) return ['dot', n ? `まだ${n}軒でしか見ていないので、遠くて、目は点です。` : '遠くにいるので、目は点に見えます。'];
   if (n < 15) return ['round', `${n}軒回ったあとの目です。きょろきょろしています。`];
   if (n < 40) return ['big', `${n}軒も見て回ったので、目が大きくなりました。`];
@@ -114,25 +114,25 @@ function eyes({ opened, hour }: Facts): [string, string] {
 function mouths({ opened, favs, spoke, solved }: Facts): Choice[] {
   const ate = opened.findLast((o) => FOOD.includes(o.ref));
   const all: Choice[] = [];
-  if (spoke) all.push(['talk', '町に、何か言っていった人です。口は、あけておきました。']);
-  if (ate) all.push(['eat', `『${short(ate.title)}』の帰りです。口に、何か入っていますよね。`]);
+  if (spoke) all.push(['talk', '町に何か言っていった人です。口はあけておきました。']);
+  if (ate) all.push(['eat', `『${short(ate.title)}』の帰りです。口に何か入っていますよね。`]);
   if (favs) all.push(['smile', `お気に入りが${favs}つあるそうです。だから、わらっています。`]);
   if (solved) all.push(['think', '毎日の問題を解く人です。考えると、口がこうなります。']);
   return all.length ? all : [['shut', 'だまって通る人です。口は、1本の線でかけました。']];
 }
 function bodies({ opened, recent }: Facts): Choice[] {
   const things = opened.filter((o) => HELD[o.ref]).reverse().filter((o, i, all) => all.findIndex((x) => HELD[x.ref] === HELD[o.ref]) === i);
-  const cloth = recent > 1 ? `服は、最近開いた${recent}つをぬい合わせました。` : recent ? '服は、さっき開いた作品の布です。' : '服の柄は、これから開くもので決まります。';
+  const cloth = recent > 1 ? `服は、最近開いた${recent}つをぬい合わせました。` : recent ? '服はさっき開いた作品の布です。' : '服の柄はこれから開くもので決まります。';
   const shape = recent ? 'patches' : 'blank';
   return things.length ? things.map((o) => [shape, `${cloth}手のものは『${short(o.title)}』から。`, HELD[o.ref]]) : [[shape, cloth]];
 }
 function grounds({ opened }: Facts): Choice[] {
-  if (!opened.length) return [['road', '町には、まだ足あとがありません。足は、想像です。']];
+  if (!opened.length) return [['road', '町にはまだ足あとがありません。足は想像です。']];
   const areas = new Map<string, { n: number; name: string }>();
   for (const o of opened) areas.set(o.at, { n: (areas.get(o.at)?.n ?? 0) + 1, name: o.area });
   return [...areas].sort((a, b) => b[1].n - a[1].n).slice(0, 4).map(([at, { name, n }]) => {
     const ground = GROUND[at] ?? 'road';
-    const how = { snow: '雪に、足がうまっていました。', road: '歩くのが速くて、風が起きていました。', grass: 'くつに、草がついていました。', sea: 'ズボンが、ぬれていました。', deep: 'どうやって息をしているのでしょう。' }[ground];
+    const how = { snow: '雪に足がうまっていました。', road: '歩くのが速くて、風が起きていました。', grass: 'くつに草がついていました。', sea: 'ズボンがぬれていました。', deep: 'どうやって息をしているのでしょう。' }[ground];
     return [ground, `「${name}」で、${n}回見かけました。${how}`];
   });
 }

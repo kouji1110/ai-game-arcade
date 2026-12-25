@@ -131,7 +131,7 @@ const match = createMatch({
     }
     try {
       const pair = `前は${nameOf(m.work.front)}、横は${nameOf(m.work.side)}`;
-      const text = m.two ? `ふたりで、ぬきっこ。${m.moves}個めで、${m.who}が影に穴をあけた。` : m.won ? `${m.foe.name}と、ぬきっこ。${m.moves}個めで、${m.foe.name}が影に穴をあけた。勝ち！` : `${m.foe.name}と、ぬきっこ。${m.moves}個めで、影に穴をあけた。負け。`;
+      const text = m.two ? `ふたりで、ぬきっこ。${m.moves}個めで${m.who}が影に穴をあけた。` : m.won ? `${m.foe.name}と、ぬきっこ。${m.moves}個めで${m.foe.name}が影に穴をあけた。勝ち！` : `${m.foe.name}と、ぬきっこ。${m.moves}個めで影に穴をあけた。負け。`;
       parent.postMessage({ type: 'arcade:result', slug: SLUG, image, text: `${pair}\n${text}` }, location.origin);
     } catch {
       /* 枠の外でもそのまま遊べる */
@@ -245,7 +245,7 @@ function start(w) {
   $('marks').innerHTML = [1, 2, 3].map((g) => `<li data-g="${g}">${GRADES[g]}<b>${limitFor(g, w.best)}個</b></li>`).join('');
   go('play');
   update();
-  say(count(solid) < count(block.hull) ? 'つづきから始めます' : '押すと、1個けずれます。影の形は、そのままで');
+  say(count(solid) < count(block.hull) ? 'つづきから始めます' : '押すと、1個けずれます。影の形はそのままで');
   write(`${SLUG}:rules`, 1);
 }
 
@@ -300,8 +300,8 @@ function cut(i, group = 0) {
   if (now > was) {
     play('hole');
     say(`${holeSides(open, before)}の影に穴。もどすか、のりで足して直せます`, true);
-  } else if (now) say(`まだ、${holeSides(open)}の影に穴があいています`, true);
-  else if (r.fallen.length) say(`つながりの切れた${r.fallen.length}個が、まとめて落ちました`);
+  } else if (now) say(`まだ${holeSides(open)}の影に穴があいています`, true);
+  else if (r.fallen.length) say(`つながりの切れた${r.fallen.length}個がまとめて落ちました`);
   else say('');
   if (!now && g >= 3 && count(solid) < celebrated) {
     stopDrill();
@@ -325,7 +325,7 @@ function glue(face) {
   change(next, 0);
   play('glue');
   update();
-  say(open ? `まだ、${holeSides(open)}の影に穴があいています` : '', !!open);
+  say(open ? `まだ${holeSides(open)}の影に穴があいています` : '', !!open);
 }
 function glueSpot(face) {
   const c = cellOf(block, face.i);
@@ -344,7 +344,7 @@ function undo() {
   view.falling = [];
   play('undo');
   update();
-  say(open ? `まだ、${holeSides(open)}の影に穴があいています` : '', !!open);
+  say(open ? `まだ${holeSides(open)}の影に穴があいています` : '', !!open);
 }
 
 let drill = null;
@@ -361,7 +361,7 @@ function startDrill(face) {
     if (needed(i)) {
       const after = chip(block, solid, i);
       const side = after ? holeSides(holes(block, after.solid), open) : '';
-      say(drill.cut ? `${side ? `${side}の` : ''}影に要る木の手前で、止まりました` : `この木は、${side ? `${side}の` : ''}影に要ります`, !drill.cut);
+      say(drill.cut ? `${side ? `${side}の` : ''}影に要る木の手前で止まりました` : `この木は、${side ? `${side}の` : ''}影に要ります`, !drill.cut);
       if (!drill.cut) play('no');
       return stopDrill();
     }
@@ -405,7 +405,7 @@ function finish() {
   aim = null;
   showing = 'mine';
   $('rGrade').textContent = g === 4 ? `${n}個。AIより軽い！` : g === 3 ? `${n}個。AIと同じ軽さ` : `${n}個。${GRADES[g]}`;
-  let text = g === 4 ? `AIの${work.best}個を、${work.best - n}個ぬきました。\nこの形は、AIには見つけられませんでした。` : g === 3 ? 'AIが見つけた、いちばん軽い形とならびました。' : `AIは${work.best}個。あと${n - work.best}個、けずれます。`;
+  let text = g === 4 ? `AIの${work.best}個を${work.best - n}個ぬきました。\nこの形は、AIには見つけられませんでした。` : g === 3 ? 'AIが見つけた、いちばん軽い形とならびました。' : `AIは${work.best}個。あと${n - work.best}個、けずれます。`;
   if (work.daily) text += `\n${keepDay(work.daily)}`;
   $('rText').textContent = text;
   $('rAi').hidden = false;
@@ -658,7 +658,7 @@ $('reset').addEventListener('click', () => {
 $('done').addEventListener('click', () => {
   if ($('done').getAttribute('aria-disabled') === 'false') return finish();
   if (open) return say(`${holeSides(open)}の影に穴があいています。「もどす」か「のりで足す」でふさぎましょう`, true);
-  say(`${limitFor(1, work.best)}個まで減らすと「できた」になります。影の形は、そのままで`);
+  say(`${limitFor(1, work.best)}個まで減らすと「できた」になります。影の形はそのままで`);
 });
 $('help').addEventListener('click', () => help(true));
 $('hClose').addEventListener('click', () => help(false));
@@ -669,7 +669,7 @@ $('rMore').addEventListener('click', () => {
     solid = match.turned.solid;
     open = null;
     match.glow = new Set(match.turned.good);
-    $('rText').textContent = `${match.turned.ago}つ前の、あなたの番。\n黄色の木をぬくと、そのあとまちがえなければ、${match.foe.name}の番で、ぬける木がなくなります。`;
+    $('rText').textContent = `${match.turned.ago}つ前のあなたの番。\n黄色の木をぬくと、そのあとまちがえなければ、${match.foe.name}の番でぬける木がなくなります。`;
     $('rMore').hidden = true;
     lookAt(match.turned.good[0]);
     return;

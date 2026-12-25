@@ -78,7 +78,7 @@
     let x;
     let y;
     let show = 1;
-    let low = false; // 画面の下のはしでは、上から指す
+    let low = false; // 画面の下のはしでは上から指す
     if (el) {
       // 押す: 近づいて、トン
       r = el.getBoundingClientRect();

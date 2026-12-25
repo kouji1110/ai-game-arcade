@@ -153,7 +153,7 @@ export function days(c, X, Y, R, list, font, hub = 0.36) {
   c.font = `${size}px ${font}`;
   list.forEach((d, i) => {
     const m = TOP + (i + 0.5) * w;
-    const q = R * (d.torn ? 0.8 : (hub + d.R * 0.95) * 0.5); // まん中の円と、布の先のあいだ。ちぎれた布は、その外
+    const q = R * (d.torn ? 0.8 : (hub + d.R * 0.95) * 0.5); // まん中の円と、布の先のあいだ。ちぎれた布はその外
     const [x, y] = [X + Math.cos(m) * q, Y + Math.sin(m) * q];
     const dark = !d.torn && (d.wet === false || (typeof d.wet === 'number' && d.wet < 0.7));
     c.fillStyle = dark ? NIGHT : '#ffffff';

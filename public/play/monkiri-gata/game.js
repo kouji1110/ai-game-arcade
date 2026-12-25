@@ -155,7 +155,7 @@ function sheet() {
   setPhase('cut');
   sample();
   fit();
-  tell(hint < 9 ? '' : p.off ? '折り目の先が、まん中でない' : mode.kind === 'free' ? '紙に線をかくと、切れます' : mode.kind === 'stage' && mode.i === 1 ? '「わ」は折り目。開くと、つながる所' : '');
+  tell(hint < 9 ? '' : p.off ? '折り目の先がまん中でない' : mode.kind === 'free' ? '紙に線をかくと、切れます' : mode.kind === 'stage' && mode.i === 1 ? '「わ」は折り目。開くと、つながる所' : '');
   if (hint < 9) teach();
 }
 function sample() {
@@ -408,7 +408,7 @@ function finish() {
   const apart = open.whole ? '' : `${open.l && open.z ? '細い所が なくなって' : '折り目を ぜんぶ 切ったので'}、${open.pieces}枚に 分かれました`;
   $('endLine').innerHTML = mode.kind === 'free' ? (open.whole ? 'できあがり' : 'ばらばら') : open.whole ? `${praise(s)}<small>${s}%</small>` : 'ばらばら';
   const few = spec && open.whole && s >= PASS && cuts.length <= spec.cuts.length;
-  $('endMore').textContent = apart || (mode.kind === 'free' ? `${cuts.length}回 切りました` : s >= PASS ? (mode.kind === 'daily' ? `${save.day.sheets}枚めの紙・${cuts.length}回 切りました` : few ? `${cuts.length}回で 切れました` : `${cuts.length}回 切りました。${spec.cuts.length}回でも できます`) : s >= 40 && open.gap ? (open.gap < 0 ? '穴が、お手本より 少ない' : '穴が、お手本より 多い') : '細い線が、お手本の形。70%で できあがり');
+  $('endMore').textContent = apart || (mode.kind === 'free' ? `${cuts.length}回 切りました` : s >= PASS ? (mode.kind === 'daily' ? `${save.day.sheets}枚めの紙・${cuts.length}回 切りました` : few ? `${cuts.length}回で 切れました` : `${cuts.length}回 切りました。${spec.cuts.length}回でも できます`) : s >= 40 && open.gap ? (open.gap < 0 ? '穴がお手本より 少ない' : '穴がお手本より 多い') : '細い線がお手本の形。70%で できあがり');
   const next = mode.kind === 'stage' && s >= PASS;
   const last = next && mode.i === STAGES.length - 1;
   $('on').textContent = next ? (last ? '紋帳を見る' : `つぎは ${STAGES[mode.i + 1].name}`) : mode.kind === 'daily' && s >= PASS ? 'はじめの画面へ' : 'もう1枚';
@@ -421,7 +421,7 @@ function finish() {
   const image = photo();
   const name = mode.kind === 'free' ? '好きに切った紋' : mode.kind === 'daily' ? `今日の紋 ${Number(today().slice(5, 7))}/${Number(today().slice(8))}` : `「${spec.name}」`;
   try {
-    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `紋切り型\n${name} ${$('endLine').textContent.replace(/(\d+%)/, ' $1')}\n${cuts.length}回 切って、開きました`, ...(image ? { image } : {}) }, location.origin);
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `紋切り型\n${name} ${$('endLine').textContent.replace(/(\d+%)/, ' $1')}\n${cuts.length}回 切って開きました`, ...(image ? { image } : {}) }, location.origin);
   } catch {
     /* ひとりで開いているとき */
   }
@@ -864,7 +864,7 @@ function ways() {
 $('goFree').onclick = ways;
 $('goBook').onclick = book;
 $('goHelp').onclick = () =>
-  card('<h2 id="cardTitle">遊び方</h2><ul><li>たたんだ紙に 線をかくと、はさみが その線を 切ります。はしから はしまで 切ると、2つに 分かれます。</li><li>いらないほうを 押すと、落ちます。小さな くずは、ひとりでに 落ちます。</li><li>「わ」は、紙が 折れて つながっている所。両がわの「わ」を ぜんぶ 切りおとすと、開いたとき ばらばらに なります。</li><li>「開く」を 押すと、お手本と くらべます。70%で できあがり。紙は 何枚でも 使えます。</li><li>キーボードは、矢印で 動かして、スペースで 点、Enterで 切る。Zで もどす、Oで 開く。</li></ul><button class="btn" data-close>とじる</button>');
+  card('<h2 id="cardTitle">遊び方</h2><ul><li>たたんだ紙に 線をかくと、はさみが その線を 切ります。はしから はしまで 切ると、2つに 分かれます。</li><li>いらないほうを 押すと、落ちます。小さな くずは、ひとりでに 落ちます。</li><li>「わ」は、紙が 折れて つながっている所。両がわの「わ」を ぜんぶ 切りおとすと、開いたとき ばらばらに なります。</li><li>「開く」を 押すと、お手本と くらべます。70%で できあがり。紙は 何枚でも 使えます。</li><li>キーボードは矢印で 動かして、スペースで 点、Enterで 切る。Zで もどす、Oで 開く。</li></ul><button class="btn" data-close>とじる</button>');
 const nextOne = () => {
   const i = STAGES.findIndex((_, k) => !cleared(k));
   return i < 0 ? STAGES.length - 1 : i;

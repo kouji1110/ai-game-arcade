@@ -277,8 +277,8 @@ class RopeSheet {
     const input = under.querySelector<HTMLInputElement>('[data-n]')!;
     const words = (n: number) => {
       const [tens, ones] = [Math.floor(n / 10), n % 10];
-      if (!n) return '0は、何も結びません。';
-      return `${n} です。${tens ? `ふつうの結び目が${tens}つで ${tens * 10}。` : ''}${ones === 1 ? '8の字が、1。' : ones ? `長い結び目を${ones}回まいて、${ones}。` : '1の位は、あけておきます。'}`;
+      if (!n) return '0は何も結びません。';
+      return `${n} です。${tens ? `ふつうの結び目が${tens}つで ${tens * 10}。` : ''}${ones === 1 ? '8の字が、1。' : ones ? `長い結び目を${ones}回まいて、${ones}。` : '1の位はあけておきます。'}`;
     };
     const put = (n: number, write = true) => {
       this.s.n = Math.max(0, Math.min(99, n));
@@ -353,7 +353,7 @@ class RopeSheet {
       tick = window.setInterval(show, 200);
       run.onfinish = () => {
         stop();
-        this.say(`${knots}つ、通りました。この船は、${knots}ノット。時速 ${Math.round(knots * 1.852)}km です。`);
+        this.say(`${knots}つ、通りました。この船は${knots}ノット。時速 ${Math.round(knots * 1.852)}km です。`);
       };
     });
     this.signal.addEventListener('abort', stop);

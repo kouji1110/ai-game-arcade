@@ -20,7 +20,7 @@ const pick = (n) => Math.floor(Math.random() * n);
 const thing = (s) => { const w = words(s); return `${w.what}を${w.n}、${w.verb}`; };
 
 $('inPlace').innerHTML = ROUTE.map((i) => `<option value="${i}"${i === 6 ? ' selected' : ''}>${PLACES[i]}</option>`).join('');
-$('hear').lastElementChild.textContent = `${ROUND}人ぶんを、つづけて`;
+$('hear').lastElementChild.textContent = `${ROUND}人ぶんをつづけて`;
 $('inVerb').innerHTML = VERB_IDS.map((v) => `<option value="${v}">${VERBS[v][0][0]}</option>`).join('');
 
 /** 書く所は、書いた言葉の幅に合わせる（「が」「を」が、言葉のすぐあとに来るように）。 */
@@ -38,8 +38,8 @@ export function ownTitle() {
   const run = readRun();
   const at = run && !run.heard && progress(run, Date.now());
   $('goOwn').classList.toggle('home', Boolean(at?.home));
-  $('ownName').textContent = at?.home ? '一言が、帰ってきました' : '自分の一言を流す';
-  $('ownNote').textContent = at?.home ? 'いま聞く' : at ? `いま、${at.done}人めまで伝わった` : '町をまわって、帰ってくる';
+  $('ownName').textContent = at?.home ? '一言が帰ってきました' : '自分の一言を流す';
+  $('ownNote').textContent = at?.home ? 'いま聞く' : at ? `いま、${at.done}人めまで伝わった` : '町をまわって帰ってくる';
 }
 export function openOwn() {
   const run = readRun();
@@ -88,9 +88,9 @@ function away(run) {
   const all = Math.max(1, Math.round((run.at + run.route.length * STEP - Date.now()) / 60e3));
   const left = all >= 60 ? `${Math.floor(all / 60)}時間${all % 60 ? `${all % 60}分` : ''}` : `${all}分`;
   $('away').innerHTML =
-    `<div class="big">${face(id)}</div><h2>${at.done ? `いま、${at.done}人めまで伝わりました` : '町に、流しました'}</h2><p class="said">${esc(at.done ? say(PEOPLE[run.route[at.done - 1]], now) : sentence(now))}</p>` +
-    `<p class="small">${min}分後に、つぎの人へ。あと${left}で、帰ってきます。<br>トップページの「おかえりなさい」にも、お知らせが出ます。</p>` +
-    `<button class="btn main" id="rest"><b>つづきを、いま聞く</b></button><button class="btn" id="quit"><b>やめて、書きなおす</b></button>`;
+    `<div class="big">${face(id)}</div><h2>${at.done ? `いま、${at.done}人めまで伝わりました` : '町に流しました'}</h2><p class="said">${esc(at.done ? say(PEOPLE[run.route[at.done - 1]], now) : sentence(now))}</p>` +
+    `<p class="small">${min}分後につぎの人へ。あと${left}で帰ってきます。<br>トップページの「おかえりなさい」にもお知らせが出ます。</p>` +
+    `<button class="btn main" id="rest"><b>つづきをいま聞く</b></button><button class="btn" id="quit"><b>やめて書きなおす</b></button>`;
   $('rest').onclick = () => hear(run);
   $('quit').onclick = () => {
     writeRun(null);
@@ -136,7 +136,7 @@ async function hear(run) {
   const [big, name] = $('hearing').children;
   let state = from;
   board.set(state, { flip: false });
-  teller('', `${from.who}の、はじめの一言`);
+  teller('', `${from.who}のはじめの一言`);
   live(sentence(state));
   await pause(1300);
   for (const [i, id] of route.entries()) {

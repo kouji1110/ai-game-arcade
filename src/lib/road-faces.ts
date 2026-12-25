@@ -20,12 +20,12 @@ export interface Face {
 const CARD = { line: '歩いてとどくクリスマスカードを出す', ask: '?sugu', snow: true } as const;
 const NENGA = '歩いてとどく年賀状を出す';
 export const FACES: readonly Face[] = [
-  { id: 'eve-xmas', from: '2026-12-24', to: '2026-12-24', chip: 'きょうは、クリスマスイブ', ...CARD },
+  { id: 'eve-xmas', from: '2026-12-24', to: '2026-12-24', chip: 'きょうはクリスマスイブ', ...CARD },
   { id: 'xmas', from: '2026-12-25', to: '2026-12-25', chip: 'メリークリスマス', ...CARD },
-  { id: 'nenga', from: '2026-12-26', to: '2026-12-30', chip: '元日まで、あと{days}日', line: NENGA },
-  { id: 'omisoka', from: '2026-12-31', to: '2026-12-31', chip: 'きょうは、大みそか', line: '今夜0時に着く年賀状を出す', more: { to: 'kane', text: '除夜の鐘をつく' } },
+  { id: 'nenga', from: '2026-12-26', to: '2026-12-30', chip: '元日まであと{days}日', line: NENGA },
+  { id: 'omisoka', from: '2026-12-31', to: '2026-12-31', chip: 'きょうは大みそか', line: '今夜0時に着く年賀状を出す', more: { to: 'kane', text: '除夜の鐘をつく' } },
   { id: 'ganjitsu', from: '2027-01-01', to: '2027-01-01', chip: 'あけましておめでとう', line: NENGA, more: { to: 'hatsuhinode', text: '初日の出を2回見る' }, sunrise: true },
-  { id: 'matsunouchi', from: '2027-01-02', to: '2027-01-07', chip: 'まだ、間に合います', line: NENGA, sunrise: true },
+  { id: 'matsunouchi', from: '2027-01-02', to: '2027-01-07', chip: 'まだ間に合います', line: NENGA, sunrise: true },
 ];
 /** The face of a day in Japan (YYYY-MM-DD), if the road is there at all. */
 export const faceOf = (day: string): Face | undefined => FACES.find((f) => day >= f.from && day <= f.to);

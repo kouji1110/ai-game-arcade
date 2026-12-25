@@ -10,23 +10,23 @@ const groups = toolGroups(day);
 const base = import.meta.env.BASE_URL;
 // 看板の下に出す「何の役に立つか」の一行。ここにないツールは summary を出す。
 const uses: Record<string, string> = {
-  kuji: '当番や順番を、グループのトークで公平に決める',
-  'koe-no-jikan': 'スピーチの原稿が、読むと何秒かかるか分かる',
+  kuji: '当番や順番をグループのトークで公平に決める',
+  'koe-no-jikan': 'スピーチの原稿が読むと何秒かかるか分かる',
   'tsumetaku-mienai': '送る前のメッセージが、きつく読まれないか確かめる',
   kiriban: '誕生日や記念日から、次の「1万日」「10億秒」の日を見つける',
   warikan: 'お酒を飲まない人や多めに出す人がいても、合計ぴったりに分ける',
   gyakusan: '着きたい時刻から逆に数えて、何時に起きるか分かる',
   nenga: 'もらった人がさがして遊べる、2027年の年賀状を作る',
   otoshidama: '用意するお札の枚数と、この先のお年玉の合計が分かる',
-  kagu: '買う前に、玄関や曲がり角を通るかを、動く絵で確かめる',
+  kagu: '買う前に玄関や曲がり角を通るかを動く絵で確かめる',
   tegami: 'トークで言いにくいひとことを、さがさないと読めない手紙にして送る',
   hatsuhinode: '元日の日の出の時刻と、もう一度のぼらせる方法が分かる',
-  futon: '帰省の前に、布団が何枚しけるか、夜中にだれをまたぐかを確かめる',
+  futon: '帰省の前に布団が何枚しけるか、夜中にだれをまたぐかを確かめる',
   tsutsumi: '手元の紙でプレゼントが包めるか、折り方といっしょに分かる',
   cake: '5人や7人でも、家にある物でケーキを同じ大きさに切れる',
-  'aruku-nenga': 'かいた羊が、本当に歩いて、元日にはがきをとどける',
+  'aruku-nenga': 'かいた羊が本当に歩いて、元日にはがきをとどける',
   calendar: 'ほかの家の予定がもう書いてある、来年の12か月ぶん',
-  kakizome: '書いた字を、迷ったところのにじみごと、リンクで送れる',
+  kakizome: '書いた字を迷ったところのにじみごと、リンクで送れる',
   kagi: '変わった留守番を決めて鍵をしめると、出先で思い出せる',
   shinseki: '親せきの人が自分の何にあたるか、家系図で分かる',
   atete: '答えをかくしてリンクで送ると、相手が当てて、2人の答えがならぶ',
@@ -49,7 +49,7 @@ const nameParts = (tool: Tool) => tool.title.split(/(?<=、)/);
   <div class="st" data-st>
     <div class="st-shop">
       <h1>ツール</h1>
-      <p>入れた文や数字は、<span class="nw">どこにも送りません。</span></p>
+      <p>入れた文や数字は<span class="nw">どこにも送りません。</span></p>
     </div>
     {
       [{ title: undefined, list: signs.filter((s) => s.tool.slug === today.slug) }, ...groups.map((group, g) => ({ title: group.title, list: signs.filter((s) => s.g === g && s.tool.slug !== today.slug) }))].map(({ title, list }, i) => (

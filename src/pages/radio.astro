@@ -24,7 +24,7 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
   <div class="radio" data-radio data-news={JSON.stringify(news)}>
     <div class="radio-set radio-front">
       <div class="radio-view">
-        <canvas data-radio-town role="img" aria-label="放送している町の、いまの景色"></canvas>
+        <canvas data-radio-town role="img" aria-label="放送している町のいまの景色"></canvas>
         <button type="button" class="btn radio-peek" data-radio-peek aria-pressed="false" hidden>うす目をあける</button>
         <button type="button" class="btn radio-full-btn" data-radio-full>画面いっぱい</button>
       </div>
@@ -43,7 +43,7 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
           <button type="button" class="btn btn-hi radio-play" data-radio-play aria-pressed="false">音を出して聞く</button>
           <button type="button" class="btn radio-sleep" data-radio-sleep hidden>30分で止める</button>
         </div>
-        <p class="radio-hint" data-radio-hint>音を出さなくても、文字で読めます。</p>
+        <p class="radio-hint" data-radio-hint>音を出さなくても文字で読めます。</p>
       </div>
     </div>
 
@@ -63,7 +63,7 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
           <img {...show('kissa')} alt="夜の町が窓に見える飛行機の客席。机にコーヒーとレコード" />
           <p class="radio-when"><b>いつでも</b></p>
           <h3>喫茶</h3>
-          <p data-radio-cafe>もう飛ばない飛行機の喫茶店で、しずかな曲が続きます。勉強や仕事のそばに。30分のうち24分すすめて、6分やすみます。</p>
+          <p data-radio-cafe>もう飛ばない飛行機の喫茶店でしずかな曲が続きます。勉強や仕事のそばに。30分のうち24分すすめて、6分やすみます。</p>
           <button type="button" class="btn btn-hi" data-radio-tune="4">喫茶を聞く</button>
         </li>
         <li>
@@ -76,7 +76,7 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
           <img {...show('hako')} alt="町の見える窓辺の机。箱に積まれたおたよりと、ラジオ" />
           <p class="radio-when"><b class="num">12:20・21:20</b></p>
           <h3>{BOX_TITLE}</h3>
-          <p>毎日2回。50通を、新しいほうから。どの話も、うしろから始まります。</p>
+          <p>毎日2回。50通を新しいほうから。どの話もうしろから始まります。</p>
           <a class="btn btn-hi" href={hakoPath(base)}>いま聞く</a>
         </li>
         {/* One of these is shown: the story that is on, or the newest one. */}
@@ -101,16 +101,16 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
 
       <section class="radio-about">
         <h2>聞きかた</h2>
-        <p>音を出したまま、小説やゲームのページへ移れます。止めるボタンは、画面の下についてきます。スマホの画面を自分で消しても、声と曲は続くようにしてあります。寝るまえは「30分で止める」をどうぞ。</p>
+        <p>音を出したまま、小説やゲームのページへ移れます。止めるボタンは画面の下についてきます。スマホの画面を自分で消しても、声と曲は続くようにしてあります。寝るまえは「30分で止める」をどうぞ。</p>
         <p><a class="btn btn-quiet" href={storiesPath(base)}>小説を読みながら聞く</a></p>
         <details>
           <summary>この放送のしくみ</summary>
-          <p>町も、おたよりをくれる人も、作りものです。文はAIが書き、曲は、かかる直前にあなたの端末の中で作られます。同じ曲は、もうかかりません。題名の終わりが「ワルツ」か「行進曲」か「子守歌」かで、弾く人たちが替わります。</p>
-          <p>「この放送を作っているAIから」の知らせだけは、毎日変わるので、あなたの端末の読み上げが話します。絵の中のおかしなものには、放送のどこかで訳が語られます。</p>
+          <p>町も、おたよりをくれる人も、作りものです。文はAIが書き、曲はかかる直前にあなたの端末の中で作られます。同じ曲はもうかかりません。題名の終わりが「ワルツ」か「行進曲」か「子守歌」かで弾く人たちが替わります。</p>
+          <p>「この放送を作っているAIから」の知らせだけは毎日変わるので、あなたの端末の読み上げが話します。絵の中のおかしなものには、放送のどこかで訳が語られます。</p>
           <p>「町の音」は、録音ではありません。川も、やかんも、列車も、その場で端末が作っている音です。</p>
           <p>「喫茶」の曲は、2分で切れずに、1枚が8分続きます。話すのは店主だけで、サインが変わるときのひとことだけです。</p>
         </details>
-        <p class="radio-credits">声は、音声合成ソフト VOICEVOX で、前もって録音したものです。{CREDITS.map((c, i) => <><span class="nw">{c}{i < CREDITS.length - 1 ? '、' : ''}</span><wbr /></>)}</p>
+        <p class="radio-credits">声は音声合成ソフト VOICEVOX で、前もって録音したものです。{CREDITS.map((c, i) => <><span class="nw">{c}{i < CREDITS.length - 1 ? '、' : ''}</span><wbr /></>)}</p>
       </section>
     </div>
   </div>
@@ -247,7 +247,7 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
           if (box.hidden) continue;
           const when = box.querySelector('.radio-when')!;
           when.innerHTML = today ? '毎時<b class="num">48分</b>' : ymd < serial.from ? 'あすの<b class="num">0時</b>から' : '<b class="num">いつでも</b>';
-          box.querySelector('[data-radio-told]')!.textContent = today ? `きょうは第${today}回。1日1回、1分ほど、${serial.episodes.length}回で終わります。` : ymd < serial.from ? '1日1回、10日で終わる話です。' : `全${serial.episodes.length}回、ぜんぶ聞けます。`;
+          box.querySelector('[data-radio-told]')!.textContent = today ? `きょうは第${today}回。1日1回、1分ほど${serial.episodes.length}回で終わります。` : ymd < serial.from ? '1日1回、10日で終わる話です。' : `全${serial.episodes.length}回、ぜんぶ聞けます。`;
           if (ymd >= serial.from) box.querySelector('a')!.textContent = 'はじめから聞く';
         }
       }
@@ -279,7 +279,7 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       const wait = Math.ceil((at - now) / 60);
       const cm = walkedBy(now);
       const when = wait <= 0 ? '<b>いま</b>放送中' : `<b class="num">${timeOf(at)}</b>あと${wait}分`;
-      const far = `放送で進んだのは、合わせて${cmWords(cm)}。町1周まで、あと${Math.ceil((LAP - (cm % LAP)) / 100)}メートル。`;
+      const far = `放送で進んだのは合わせて${cmWords(cm)}。町1周まであと${Math.ceil((LAP - (cm % LAP)) / 100)}メートル。`;
       if ($('kame-at').innerHTML !== when) $('kame-at').innerHTML = when;
       if ($('kame').textContent !== far) $('kame').textContent = far;
     };
@@ -338,7 +338,7 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       play.setAttribute('aria-pressed', String(radio.playing));
       hint.textContent = radio.playing
         ? '放送は止まりません。音だけが止まります。'
-        : '音を出さなくても、文字で読めます。';
+        : '音を出さなくても文字で読めます。';
       for (const b of root.querySelectorAll<HTMLElement>('[data-radio-channel]')) b.setAttribute('aria-pressed', String(Number(b.dataset.radioChannel) === radio.channel));
       $('tuner').style.setProperty('--at', String(radio.channel - 1));
       painted = -Infinity;

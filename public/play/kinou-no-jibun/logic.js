@@ -57,8 +57,8 @@ export const CARDS = {
   muri: { name: 'むりを|する', kind: 'push', n: '8', say: '8つ押しつける。自分にも3つふえる', go: () => ({ push: 8, add: 3 }) },
   kashi: { name: '貸しを|つくる', kind: 'odd', n: '×2', say: '自分に2つふえる。次の時間、押す数が2倍', go: () => ({ add: 2, next: { twice: true } }) },
 
-  irusu: { name: '居留守', kind: 'guard', n: '12', say: '12までことわる。この時間は、自分も押せない', go: () => ({ guard: 12, mute: true }) },
-  kaesu: { name: 'そのまま|返す', kind: 'guard', n: '4', say: '4つまでことわって、その分を相手に返す。返した分は、ことわれない', go: () => ({ guard: 4, reflect: 4 }) },
+  irusu: { name: '居留守', kind: 'guard', n: '12', say: '12までことわる。この時間は自分も押せない', go: () => ({ guard: 12, mute: true }) },
+  kaesu: { name: 'そのまま|返す', kind: 'guard', n: '4', say: '4つまでことわって、その分を相手に返す。返した分はことわれない', go: () => ({ guard: 4, reflect: 4 }) },
   nidone: { name: '二度寝', kind: 'guard', n: '4＋4', say: '4つまでことわる。次の時間も4つ', go: () => ({ guard: 4, next: { guard: 4 } }) },
   mukae: { name: '待って|ました', kind: 'guard', n: '4', say: '4つまでことわる。相手が押すカードを出していなければ、6つ押しつける', go: (c) => (pushes(c) ? { guard: 4 } : { push: 6 }) },
 
@@ -66,9 +66,9 @@ export const CARDS = {
   oosouji: { name: '大そうじ', kind: 'clear', n: '〜8', say: '自分の用事を半分にする。へらせるのは8つまで', go: (c) => ({ clear: Math.min(8, Math.ceil(c.mine / 2)) }) },
 
   mane: { name: 'まねを|する', kind: 'odd', n: '？', say: '相手の1枚めと、同じことをする', go: () => ({}) },
-  minai: { name: '見なかった|ことに', kind: 'odd', n: '✕', say: '相手が2枚めに出したカードを、なしにする', go: () => ({}) },
+  minai: { name: '見なかった|ことに', kind: 'odd', n: '✕', say: '相手が2枚めに出したカードをなしにする', go: () => ({}) },
 osusowake: { name: 'おすそわけ', kind: 'odd', n: '3→', say: '前の時間から持っている用事を3つ、相手に移す。これは、ことわれない', go: (c) => ({ clear: Math.min(3, c.mine), pierce: Math.min(3, c.mine) }) },
-  memo: { name: 'メモを|残す', kind: 'odd', n: 'あした', say: '今日は何も起きない。あしたは、手札が1枚多い', go: () => ({ memo: true }) },
+  memo: { name: 'メモを|残す', kind: 'odd', n: 'あした', say: '今日は何も起きない。あしたは手札が1枚多い', go: () => ({ memo: true }) },
   wana: { name: 'あしたへの|わな', kind: 'odd', n: 'あした', say: '今日は1つ押しつけるだけ。あした、これを出したきのうの自分に、8つふえる', go: (c) => (c.ghost ? { add: 8 } : { push: 1 }) },
 };
 /** カードの上では | で折る。文の中では、つなげて読む */

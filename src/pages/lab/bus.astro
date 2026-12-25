@@ -4,27 +4,27 @@ import LabPage from '../../components/LabPage.astro';
 
 <LabPage slug="bus">
   <section class="lab-stage" data-bus>
-    <div class="lab-knob"><span id="bus-mess">バスの来かた（どれも、平均10分おき）</span>
+    <div class="lab-knob"><span id="bus-mess">バスの来かた（どれも平均10分おき）</span>
       <div class="lab-seg" role="group" aria-labelledby="bus-mess" data-mess>
         <button type="button" value="0" aria-pressed="false">時計どおり</button>
         <button type="button" value="0.5" aria-pressed="false">すこし乱れる</button>
         <button type="button" value="1" aria-pressed="true">ばらばら</button>
       </div>
     </div>
-    <canvas class="bus-line" data-canvas role="img" aria-label="6時間ぶんのバスと、てきとうな時刻に来た人たち。間が長くあいた所に、人がたまる"></canvas>
+    <canvas class="bus-line" data-canvas role="img" aria-label="6時間ぶんのバスと、てきとうな時刻に来た人たち。間が長くあいた所に人がたまる"></canvas>
     <p class="lab-key"><span><i class="k-bus"></i>バスが来た時刻</span><span><i class="k-grey"></i>待つ人</span><span><i class="k-hi"></i>10分より長く待つ人</span></p>
     <div class="bus-nums">
       <p class="lab-big"><b data-gap>–</b><span>バスの間隔の平均</span></p>
       <p class="lab-big"><b data-wait>–</b><span>人が待った時間の平均</span></p>
     </div>
-    <p class="lab-say" role="status" data-say>バス停に、てきとうな時刻に人が来ます。</p>
+    <p class="lab-say" role="status" data-say>バス停にてきとうな時刻に人が来ます。</p>
     <div class="lab-row"><button type="button" class="btn btn-hi" data-run>人を来させる</button></div>
   </section>
 
   <Fragment slot="why">
     <p>バスの間が20分あいた所と、2分しかあかなかった所があるとします。てきとうな時刻に行くと、どちらに当たりやすいでしょう。20分のほうが、10倍当たりやすい。広いからです。</p>
     <p>つまり、「平均10分おき」はバスから見た平均で、あなたは、いつも長くあいた所に当たりがちです。ばらばらに来るバスなら、人が居合わせる間隔の平均は20分になり、その半分の10分を待ちます。</p>
-    <p>同じことは、あちこちで起きます。「1クラスの平均は30人」という学校で、学生に自分のクラスの人数を聞くと、30人より多い答えになります。大きいクラスには、答える学生もたくさんいるからです。</p>
+    <p>同じことは、あちこちで起きます。「1クラスの平均は30人」という学校で学生に自分のクラスの人数を聞くと、30人より多い答えになります。大きいクラスには、答える学生もたくさんいるからです。</p>
   </Fragment>
 </LabPage>
 

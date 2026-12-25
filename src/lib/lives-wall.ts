@@ -34,9 +34,9 @@ export function wallCaption(p: Pick<WallPerson, 'born' | 'ended' | 'ages'>, year
 export function tellOf(p: WallPerson, year: number, line?: string): { head: string; text: string } {
   const here = hereAt(p, year);
   const read = `${p.ages.length}年ぶんを、0歳から読めます。`;
-  if (here === 'unborn') return { head: `${year}年、${p.short}はまだ生まれていない。`, text: `${p.born - year}年後に、${p.country}で生まれます。${read}` };
-  if (here === 'done') return { head: `${p.short}の一生は、書き終わっています。`, text: read };
-  return { head: `${year}年、${p.short}は${year - p.born}歳。`, text: here === 'told' ? (line ?? '') : `この年のことは、まだ書いていません。${read}` };
+  if (here === 'unborn') return { head: `${year}年、${p.short}はまだ生まれていない。`, text: `${p.born - year}年後に${p.country}で生まれます。${read}` };
+  if (here === 'done') return { head: `${p.short}の一生は書き終わっています。`, text: read };
+  return { head: `${year}年、${p.short}は${year - p.born}歳。`, text: here === 'told' ? (line ?? '') : `この年のことはまだ書いていません。${read}` };
 }
 
 /** From the first birth to the last year anybody has written. */

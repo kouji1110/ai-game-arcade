@@ -17,7 +17,7 @@ const group = publishedMysteries(await getCollection('mysteries'));
   <section class="liar" data-liar={JSON.stringify(wall.map(({ title, nick }) => ({ title, nick })))} aria-labelledby="solo-title">
     <div class="liar-head">
       <h1>ミステリー</h1>
-      <h2 id="solo-title">町の記録に、<span class="nw">うそが1行。</span></h2>
+      <h2 id="solo-title">町の記録に<span class="nw">うそが1行。</span></h2>
     </div>
     <ol class="liar-wall">
       {wall.map((item, i) => (
@@ -32,7 +32,7 @@ const group = publishedMysteries(await getCollection('mysteries'));
               {i === 0 && <span class="liar-begin">はじめての1本に</span>}
               <strong>{item.title}</strong>
               <span class="liar-sum">{item.summary}</span>
-              {i === 0 ? <span class="btn btn-hi">{item.minutes}分で、解いてみる</span> : <small>{item.minutes}分</small>}
+              {i === 0 ? <span class="btn btn-hi">{item.minutes}分で解いてみる</span> : <small>{item.minutes}分</small>}
             </span>
           </a>
         </li>
@@ -40,7 +40,7 @@ const group = publishedMysteries(await getCollection('mysteries'));
     </ol>
     <div class="liar-play" data-liar-play hidden>
       <p role="status" data-liar-say>おまけ。この{wall.length}枚のポスターにも、うそつきが1枚います。</p>
-      <button type="button" class="btn" data-liar-ask>ポスターに、しゃべらせる</button>
+      <button type="button" class="btn" data-liar-ask>ポスターにしゃべらせる</button>
     </div>
   </section>
 
@@ -95,7 +95,7 @@ const group = publishedMysteries(await getCollection('mysteries'));
       for (const b of buttons) b.hidden = false;
       wall.classList.add('is-asking');
       ask.hidden = true;
-      say.textContent = 'どのせりふが、うそ？　題名とくらべて、押してください。「、」は数えません。';
+      say.textContent = 'どのせりふがうそ？　題名とくらべて、押してください。「、」は数えません。';
       wall.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       buttons[0]!.focus({ preventScroll: true });
     });
@@ -116,7 +116,7 @@ const group = publishedMysteries(await getCollection('mysteries'));
         const small = button.querySelector('small')!;
         small.textContent = claim.truth!.startsWith('うそ') ? claim.truth! : `本当は、「${claim.truth}」`;
         small.hidden = false;
-        say.textContent = `${tries === 1 ? '1回で' : `${tries}回めで`}見つけました！　うそつきは「${posters[i]!.nick}」。あしたは、べつの1枚です。`;
+        say.textContent = `${tries === 1 ? '1回で' : `${tries}回めで`}見つけました！　うそつきは「${posters[i]!.nick}」。あしたはべつの1枚です。`;
       });
     });
   });

@@ -11,7 +11,7 @@
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="雪の積もった町かどを、真上から見た絵。日が動き、日なたの雪からとけていく"></canvas>
+<canvas id="c" aria-label="雪の積もった町かどを真上から見た絵。日が動き、日なたの雪からとけていく"></canvas>
 <script src="town.js"></script>
 <script src="lands.js"></script>
 <script>
@@ -28,7 +28,7 @@
   const town = window.LANDS[(SEED - 1) % window.LANDS.length](r, W, H), M = town.M; // a number is a piece of land
   const canvas = document.getElementById('c');
   canvas.width = W; canvas.height = H;
-  canvas.setAttribute('aria-label', `雪の積もった${town.name}を、真上から見た絵。日が動き、日なたの雪からとけていく`);
+  canvas.setAttribute('aria-label', `雪の積もった${town.name}を真上から見た絵。日が動き、日なたの雪からとけていく`);
   const ctx = canvas.getContext('2d');
   const sheet = (w = W, h = H) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: w < W })]; };
   const outline = (c, p) => { p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); };

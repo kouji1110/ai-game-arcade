@@ -19,7 +19,7 @@ export const CELL = 3; // 壁の高さを持つ、1列の幅
 export const N = 34; // 壁の列の数
 export const SPAN = (N * CELL) / 2; // 壁のまんなかから、はしまで
 const HALF = 9; // 体の幅の半分
-const STEEP = 3.5; // となりの列との差が、これより大きいと、くずれる
+const STEEP = 3.5; // となりの列との差がこれより大きいと、くずれる
 const REACH = 24; // 雪をとれるのは、まんなかからここまで
 
 export function rng(seed) {
@@ -112,7 +112,7 @@ export function spill(snow) {
  * roam 立つ所が、左右にどれだけ変わるか、miss ねらいのずれ、lob 山なりで投げる割合、duck 雪玉が来たら、しゃがむうまさ、big 大きい雪玉、tough 何個で雪だるまになるか
  */
 export const GAMES = [
-  { name: 'となりの一組', line: '雪だるまに、しよう', time: 60, mine: 44, see: 1, gap: 2.1, who: [{ name: 'けんた', x: 0, z: 165, wall: 30, wait: 2.4, up: 2, miss: 0.3, lob: 0.15, duck: 0, tough: 5 }] },
+  { name: 'となりの一組', line: '雪だるまにしよう', time: 60, mine: 44, see: 1, gap: 2.1, who: [{ name: 'けんた', x: 0, z: 165, wall: 30, wait: 2.4, up: 2, miss: 0.3, lob: 0.15, duck: 0, tough: 5 }] },
   { name: '二組のふたり', line: 'ふたりが、かわるがわる立つ', time: 70, mine: 45, see: 0.75, gap: 2, who: [{ name: 'みお', x: -40, z: 158, wall: 38, wait: 3.6, up: 1.6, miss: 0.34, lob: 0.2, duck: 0.1, tough: 4, roam: 9 }, { name: 'たく', x: 42, z: 186, wall: 40, wait: 4, up: 1.6, miss: 0.3, lob: 0.5, duck: 0.1, tough: 4, roam: 9 }] },
   { name: 'かべづくりの三組', line: 'かべが高い。立つのを待とう', time: 75, mine: 44, see: 0.62, gap: 1.8, who: [{ name: 'りな', x: 12, z: 182, wall: 49, wait: 2, up: 1.45, miss: 0.27, lob: 0.6, duck: 0.35, tough: 7, roam: 24 }] },
   { name: '五年の三人', line: '3人。だれが立つか、よく見て', time: 85, mine: 47, see: 0.55, gap: 1.6, who: [{ name: 'こう', x: -58, z: 160, wall: 38, wait: 4.2, up: 1.45, miss: 0.34, lob: 0.25, duck: 0.15, tough: 3, roam: 12 }, { name: 'あや', x: 2, z: 208, wall: 40, wait: 4.8, up: 1.4, miss: 0.32, lob: 0.5, duck: 0.2, tough: 3, roam: 16 }, { name: 'しん', x: 60, z: 176, wall: 40, wait: 5.2, up: 1.35, miss: 0.3, lob: 0.7, duck: 0.2, tough: 3, roam: 16 }] },
@@ -430,6 +430,6 @@ function finish(w, won) {
 /** 負けたとき、次にやってみることを1つ。 */
 export function advice(w) {
   if (cover(w.me) < SAFE) return 'かべが ひくいと、当たるよ';
-  if (w.thrown && w.stood / w.thrown > 1.6) return 'すばやく ねらって、かくれよう';
+  if (w.thrown && w.stood / w.thrown > 1.6) return 'すばやく ねらってかくれよう';
   return 'あいてが 立ったら、なげよう';
 }

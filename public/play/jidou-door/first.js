@@ -3,7 +3,7 @@
  * いちばんはじめのお客さんだけは、開くまでドアの前で待っている。その人が入るまで、時計は動かない。
  * 言っていないことは jidou-door:todo に残る。前に決まりを読んだ勤務先（jidou-door:rules）では、何も言わない。 */
 
-let todo = []; // この勤務先で、まだ言っていないこと
+let todo = []; // この勤務先でまだ言っていないこと
 let guide = null; // いま言っている相手 { e, key, left }
 let note = null; // 点や温度のところに出す1行 { text, at, left }
 let byKey = false; // キーボードで遊んでいる
@@ -65,8 +65,8 @@ function tip() {
   const where = { x: e.x, y: e.y + OY + (under ? 1 : -1) * (TALL ? 46 : 38), under };
   if (!e.patient) return { ...where, text: place.hints[key] };
   if (e.idx < 2 || e.y > 545) return { ...where, text: place.hints.enter };
-  if (holding) return { ...where, text: '通るまで、そのまま' };
-  return { ...where, text: byKey ? 'スペースキーを押して、開ける' : '押しているあいだ、開く', hand: !byKey };
+  if (holding) return { ...where, text: '通るまでそのまま' };
+  return { ...where, text: byKey ? 'スペースキーを押して開ける' : '押しているあいだ、開く', hand: !byKey };
 }
 const HAND = 'M-6.5 7a6.5 6.5 0 0 1 13 0v15a5.4 5.4 0 0 1 10.6 1a5.2 5.2 0 0 1 10 2.4a4.8 4.8 0 0 1 8.9 3.2V42c0 11-7.5 17.5-18.5 17.5H9c-8.5 0-13-4-17-10.5L-17.6 35c-3-5.4 3.4-9.8 7.3-5.6l3.8 4z';
 /* ドアを、押したままにする手 */

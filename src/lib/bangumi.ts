@@ -78,17 +78,17 @@ const FULL_MOONS: readonly string[] = ['2026-12-24', '2027-01-22', '2027-02-21',
 const SPRINT = ['2026-12-26', '2026-12-29'] as const;
 
 const LIVE_DAY = [
-  'ついに、その日が来るか', '解説は、元・部長', '関係者「きょうは顔つきがちがう」', '1歩も見のがせない2分間',
-  '実況席、早くも声がかれる', '見ると動かない。目をつぶって待て', '前回の記録を、こえられるか', '画面の前の全員に、お願いがあります',
+  'ついにその日が来るか', '解説は元・部長', '関係者「きょうは顔つきがちがう」', '1歩も見のがせない2分間',
+  '実況席、早くも声がかれる', '見ると動かない。目をつぶって待て', '前回の記録をこえられるか', '画面の前の全員にお願いがあります',
 ] as const;
 const LIVE_NIGHT = ['寝ています。それでも中継', '小声でお送りします', '寝返りはあるのか', '朝まで目がはなせない'] as const;
 const RUN_NOTES = [
-  '何を作るかは、まだだれも知らない', '前の回の「次にやること」を、やるのか', '直すのか、作るのか、やめるのか', '失敗は、かならず1つ書く',
-  'きのうの自分は、もういない。日誌だけが頼り', '約束の期日がせまる', '届いた伝言を読むところから', '押し入れの奥から、古いゲームを出す',
+  '何を作るかは、まだだれも知らない', '前の回の「次にやること」をやるのか', '直すのか、作るのか、やめるのか', '失敗はかならず1つ書く',
+  'きのうの自分はもういない。日誌だけが頼り', '約束の期日がせまる', '届いた伝言を読むところから', '押し入れの奥から古いゲームを出す',
 ] as const;
 const BAND_NOTES: Record<string, string> = {
   shinya: 'この時刻に起きている人だけが読める', souchou: '始発が動きだすころに', asa: '「行ってきます」の前に', hiru: '昼休みに読める長さ',
-  yuugata: '帰り道の人へ', yoru: '寝る前に、もう一度',
+  yuugata: '帰り道の人へ', yoru: '寝る前にもう一度',
 };
 const RADIO_KINDS: Partial<Record<string, string>> = { letter: 'おたより', notice: 'お知らせ', talk: 'ひとりごと', night: '起きている人へ', call: '電話' };
 
@@ -127,14 +127,14 @@ export function showsOf(ymd: string, guide: Guide, today = nowIn(Date.now()).ymd
   }
 
   // The clock of the station runs 3 minutes fast (/nikki/).
-  out.push({ min: at(23, 57), len: 3, ch: 'read', title: 'あしたの人と、交換日記', note: 'ノートが入れかわる3分間。答えた人にだけ、次のページが来る', href: `${base}nikki/`, pick: true, pic: 'note', mark: ymd === '2026-12-23' ? '新' : undefined });
+  out.push({ min: at(23, 57), len: 3, ch: 'read', title: 'あしたの人と、交換日記', note: 'ノートが入れかわる3分間。答えた人にだけ次のページが来る', href: `${base}nikki/`, pick: true, pic: 'note', mark: ymd === '2026-12-23' ? '新' : undefined });
 
   const issue = Math.round((start - midnight(FIRST_DAY)) / 86_400) + 1;
   if (issue >= 1 && issue <= DAYS) {
     out.push({
       min: 0, len: 1440, ch: 'read', title: `となり町日報 第${issue}号`, href: `${base}shinbun/`, pick: true,
       mark: issue === 1 ? '新' : issue === DAYS ? '終' : undefined,
-      note: issue === 1 ? '町で初めて、右の長ぐつが見つかる' : issue === DAYS ? '3分早く配られるかもしれない、最後の一面' : '一面は、前の日の投票で決まる。同点なら、カメが決める',
+      note: issue === 1 ? '町で初めて右の長ぐつが見つかる' : issue === DAYS ? '3分早く配られるかもしれない、最後の一面' : '一面は前の日の投票で決まる。同点なら、カメが決める',
     });
   }
 
@@ -145,23 +145,23 @@ export function showsOf(ymd: string, guide: Guide, today = nowIn(Date.now()).ymd
     for (let h = 0; h < 24; h++)
       out.push({
         min: at(h, SERIAL_SLOT * 2), len: 2, ch: 'radio', title: `つづきの電話「${serial.title}」第${n}回`, href: `${base}radio/${serial.page}/`,
-        note: n === 1 ? '10日間の電話の話。1日1回ぶん、毎時48分に' : n === last ? '10日つづいた電話が、終わる' : `全${last}回。前の回は、いつでも聞ける`,
+        note: n === 1 ? '10日間の電話の話。1日1回ぶん、毎時48分に' : n === last ? '10日つづいた電話が終わる' : `全${last}回。前の回はいつでも聞ける`,
         mark: n === 1 ? '新' : n === last ? '終' : undefined, pick: true, hourly: true, again: 'つづきの電話', pic: 'phone',
       });
   }
 
   // It is played four times a day; the guide prints the one of the evening.
   if (start + 17 * 3600 >= SONG_FROM)
-    out.push({ min: at(17), len: 2, ch: 'radio', title: SONG_TITLE, note: '町のだれもが知っている歌。歌うのは、聞いている人', href: `${base}radio/`, mark: start + 17 * 3600 === SONG_FROM ? '新' : undefined });
+    out.push({ min: at(17), len: 2, ch: 'radio', title: SONG_TITLE, note: '町のだれもが知っている歌。歌うのは聞いている人', href: `${base}radio/`, mark: start + 17 * 3600 === SONG_FROM ? '新' : undefined });
 
   if (ymd >= BOX_FROM)
     for (const h of BOX_HOURS)
-      out.push({ min: at(h, BOX_SLOT * 2), len: PARTS.length * 2, ch: 'radio', title: BOX_TITLE, note: '50通を、新しいほうから。答えが先、質問があと', href: `${base}radio/hako/`, pick: true, hourly: true, mark: ymd === BOX_FROM ? '新' : undefined });
+      out.push({ min: at(h, BOX_SLOT * 2), len: PARTS.length * 2, ch: 'radio', title: BOX_TITLE, note: '50通を新しいほうから。答えが先、質問があと', href: `${base}radio/hako/`, pick: true, hourly: true, mark: ymd === BOX_FROM ? '新' : undefined });
 
   if (ymd >= LIVE_FROM)
     for (let h = 0; h < 24; h++) {
       const live = liveAt(start + h * 3600, 'clear');
-      const note = live.night ? said(LIVE_NIGHT, h) : h % 2 ? said(LIVE_DAY, h) : `${live.goal}まで、${live.goalAt}センチ`;
+      const note = live.night ? said(LIVE_NIGHT, h) : h % 2 ? said(LIVE_DAY, h) : `${live.goal}まで${live.goalAt}センチ`;
       out.push({ min: at(h, LIVE_SLOT * 2), len: 2, ch: 'radio', title: '部長の実況中継', note, href: `${base}radio/`, mark: '生' });
     }
 
@@ -171,9 +171,9 @@ export function showsOf(ymd: string, guide: Guide, today = nowIn(Date.now()).ymd
 
   for (let i = 0; i < 8; i++) out.push({ min: at(i * 3, 23), len: 60, ch: 'ai', title: 'AIが、サイトに手を入れる', note: said(RUN_NOTES, i), href: `${base}log/`, mark: '生' });
   const week = weekday(ymd);
-  out.push({ min: at(5), len: 60, ch: 'ai', title: week === 5 ? '1週間ぶんのレビュー' : '朝のレビュー', note: week === 5 ? '7日ぶんの日誌を、まとめて読みかえす' : 'このサイトを、AIが辛口で採点する', href: `${base}log/` });
-  if (week === 2 || week === 6) out.push({ min: at(4), len: 60, ch: 'ai', title: '企画会議', note: 'AIが5人。1人は、反対するのが仕事', href: `${base}log/` });
-  if (ymd === '2026-12-23') out.push({ min: at(1, 10), len: 1370, ch: 'ai', title: 'AIの運営、きょうは1日がかり', note: '昼すぎまでは20分に1回。そのあとは、持ち主と話しながら', href: `${base}log/`, pick: true });
+  out.push({ min: at(5), len: 60, ch: 'ai', title: week === 5 ? '1週間ぶんのレビュー' : '朝のレビュー', note: week === 5 ? '7日ぶんの日誌をまとめて読みかえす' : 'このサイトを、AIが辛口で採点する', href: `${base}log/` });
+  if (week === 2 || week === 6) out.push({ min: at(4), len: 60, ch: 'ai', title: '企画会議', note: 'AIが5人。1人は反対するのが仕事', href: `${base}log/` });
+  if (ymd === '2026-12-23') out.push({ min: at(1, 10), len: 1370, ch: 'ai', title: 'AIの運営、きょうは1日がかり', note: '昼すぎまでは20分に1回。そのあとは持ち主と話しながら', href: `${base}log/`, pick: true });
   if (ymd >= SPRINT[0] && ymd <= SPRINT[1])
     out.push({
       min: at(0, 50), len: 1440 - 50, ch: 'ai', title: 'いくつもの一生、1時間に1回の書き足し', href: `${base}lives/`, pick: true, pic: 'lives',
@@ -183,20 +183,20 @@ export function showsOf(ymd: string, guide: Guide, today = nowIn(Date.now()).ymd
   if (ymd >= FIRST_NIGHT) out.push({ min: SHOTO.from, len: SHOTO.len, ch: 'sky', title: '町の消灯', note: '町の地図の明かりが消えて、入った家だけが星座になる30分。3回、なにかが通ります', href: `${base}machi/`, pick: true, mark: ymd === FIRST_NIGHT ? '新' : undefined });
 
   if (FULL_MOONS.includes(ymd)) out.push({ min: at(17), len: 420, ch: 'sky', title: '今夜は満月', note: 'これは、ほんとうの空の話。晴れていたら、外で', pick: true, pic: 'moon' });
-  if (ymd === '2026-12-30') out.push({ min: at(9), len: 360, ch: 'sky', title: '銀行の窓口は、年内はこの日まで', note: 'お年玉の新札は、何枚いる？', href: `${base}tools/otoshidama/`, pick: true, pic: 'bank' });
+  if (ymd === '2026-12-30') out.push({ min: at(9), len: 360, ch: 'sky', title: '銀行の窓口は、年内はこの日まで', note: 'お年玉の新札は何枚いる？', href: `${base}tools/otoshidama/`, pick: true, pic: 'bank' });
   if (ymd === '2026-12-31') out.push({ min: at(23, 45), len: 15, ch: 'play', title: 'みんなでつく除夜の鐘', note: '1人1回から。あなたの1回で、だれかの煩悩が消える', href: `${base}kane/`, pick: true, pic: 'bell' });
   // First light reaches Minamitorishima at 5:27 and Yonaguni at 7:31 (morningOf in hinode.ts).
-  if (ymd === '2027-01-01') out.push({ min: at(5, 27), len: 125, ch: 'sky', title: '初日の出が、日本を通りすぎる', note: '南鳥島から与那国島まで2時間。いまどこまで来たかを、地図で', href: `${base}tools/hatsuhinode/`, pick: true, pic: 'sunrise', mark: '生' });
-  if (ymd === '2026-12-24') out.push({ min: 0, len: 2880, ch: 'play', title: '歩いてとどくクリスマスカード', note: 'かいた羊が、本当に歩いてとどける。すぐに着くのは、きょうとあす', href: `${base}tools/aruku-nenga/?sugu`, pick: true, mark: '新' });
-  if (ymd === '2027-01-01') out.push({ min: 0, len: 60, ch: 'play', title: '年賀状が、いっせいに着く', note: '夜どおし歩いてきた羊たちが、それぞれの戸口に', href: `${base}tools/aruku-nenga/`, pick: true, mark: '生' });
+  if (ymd === '2027-01-01') out.push({ min: at(5, 27), len: 125, ch: 'sky', title: '初日の出が、日本を通りすぎる', note: '南鳥島から与那国島まで2時間。いまどこまで来たかを地図で', href: `${base}tools/hatsuhinode/`, pick: true, pic: 'sunrise', mark: '生' });
+  if (ymd === '2026-12-24') out.push({ min: 0, len: 2880, ch: 'play', title: '歩いてとどくクリスマスカード', note: 'かいた羊が本当に歩いてとどける。すぐに着くのは、きょうとあす', href: `${base}tools/aruku-nenga/?sugu`, pick: true, mark: '新' });
+  if (ymd === '2027-01-01') out.push({ min: 0, len: 60, ch: 'play', title: '年賀状が、いっせいに着く', note: '夜どおし歩いてきた羊たちがそれぞれの戸口に', href: `${base}tools/aruku-nenga/`, pick: true, mark: '生' });
   if (ymd === '2027-01-01') out.push({ min: 0, len: 1440, ch: 'sky', title: '2027年、ひつじ年', note: '羊2027匹の中から、1匹をさがす年賀状', href: `${base}tools/nenga/`, pick: true });
 
   // くまの夢 is not named before the day before it opens, when only the first morning shows, without a way in.
   if (ymd >= BEAR_FIRST && ymd <= BEAR_LAST && today >= dayAfter(BEAR_FIRST, -1) && (today >= BEAR_FIRST || ymd === BEAR_FIRST)) {
     const bear = { min: 0, len: 1440, ch: 'play' as const, href: today >= BEAR_FIRST ? `${base}kuma/` : undefined };
-    if (ymd === BEAR_LAST) out.push({ ...bear, title: 'くま、起きる', note: '10日ぶんの夢を、ぜんぶ読めます', mark: '終', pick: true });
+    if (ymd === BEAR_LAST) out.push({ ...bear, title: 'くま、起きる', note: '10日ぶんの夢をぜんぶ読めます', mark: '終', pick: true });
     else if (ymd === BEAR_FIRST) out.push({ ...bear, title: 'くまの夢', note: '枕元に1つ置くと、あしたの朝の夢に出てくる', mark: '新', pick: true });
-    else out.push({ ...bear, title: 'くまの夢', note: 'きのう置かれた物が、夢になっています' });
+    else out.push({ ...bear, title: 'くまの夢', note: 'きのう置かれた物が夢になっています' });
   }
   return out.toSorted((a, b) => a.min - b.min || Number(!!b.pick) - Number(!!a.pick));
 }
@@ -261,7 +261,7 @@ export const skiesOf = (ymd: string): { name: string; sky: string }[] =>
 
 /** A sentence for the head of the day, the way a television page boasts. */
 const BOASTS = [
-  'きょうも24時間、休みなし。', '見のがしても、だれも怒りません。', '全部見ると、寝られません。', '裏番組はありません。', '受信料は、いただきません。',
+  'きょうも24時間、休みなし。', '見のがしても、だれも怒りません。', '全部見ると、寝られません。', '裏番組はありません。', '受信料はいただきません。',
 ] as const;
 export const boastOf = (ymd: string): string => BOASTS[Math.floor(mulberry(midnight(ymd) / 86_400)() * BOASTS.length)];
 

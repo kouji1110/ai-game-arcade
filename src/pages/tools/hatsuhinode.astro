@@ -29,7 +29,7 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
           <p class="hi-say" data-say aria-live="polite">元日の朝、東の海</p>
         </div>
         <div class="hi-side">
-          <canvas data-side role="img" aria-label="同じときを横から見た絵。日の光の下のはしが、だんだん地面へおりてくる"></canvas>
+          <canvas data-side role="img" aria-label="同じときを横から見た絵。日の光の下のはしがだんだん地面へおりてくる"></canvas>
           <span class="hi-tag">横から見ると</span>
         </div>
       </div>
@@ -46,7 +46,7 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
     </section>
 
     <section class="hi-sec" aria-labelledby="hi-here">
-      <h2 id="hi-here">あなたの町では、何時？</h2>
+      <h2 id="hi-here">あなたの町では何時？</h2>
       <div class="pane hi-here">
         <div class="hi-pick">
           <label class="field"><span class="field-label">場所</span>
@@ -73,7 +73,7 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
     </section>
 
     <section class="hi-sec" aria-labelledby="hi-map">
-      <h2 id="hi-map"><span class="nw" data-m-day></span><span class="nw">日の出が、</span><span class="nw">日本を通りすぎる</span></h2>
+      <h2 id="hi-map"><span class="nw" data-m-day></span><span class="nw">日の出が</span><span class="nw">日本を通りすぎる</span></h2>
       <div class="hi-mapbox">
         <svg class="hi-map" viewBox={`0 0 ${MAP.w} ${MAP.h}`} role="img" aria-label="日の出が届いた場所が、東から順に黄色くなる日本の地図">
           <path class="lit" data-lit d={morningPath(first)} />
@@ -100,7 +100,7 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
     </section>
 
     <section class="hi-sec" aria-labelledby="hi-earth">
-      <h2 id="hi-earth"><span class="nw">数えた秒数から、</span><span class="nw">地球の大きさが分かる</span></h2>
+      <h2 id="hi-earth"><span class="nw">数えた秒数から</span><span class="nw">地球の大きさが分かる</span></h2>
       <div class="pane hi-earth">
         <div class="hi-nums">
           <label class="field"><span class="field-label">1回目から2回目まで</span><span class="hi-in"><input type="text" inputmode="decimal" data-e="sec" value="9.0" autocomplete="off" />秒</span></label>
@@ -116,7 +116,7 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
       <h2 id="hi-care">本当にやるときは</h2>
       <ul>
         <li><b>太陽をじっと見つづけない。</b>見るのは、はしが出た一瞬だけ。双眼鏡や望遠鏡、カメラのファインダーでは、ぜったいに見ない。</li>
-        <li>東か南東に、海の水平線が見える砂浜で。波のとどかない所にシートをしいておく。堤防や崖の上ではしない。</li>
+        <li>東か南東に海の水平線が見える砂浜で。波のとどかない所にシートをしいておく。堤防や崖の上ではしない。</li>
         <li>水平線に雲があると、見えません。波が高い日は、ねころぶと水平線が波にかくれます。</li>
         <li>1人が立ち、1人がねころんで待つと、「出た」と言う声が2回聞こえます。</li>
       </ul>
@@ -189,14 +189,14 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
       $('[data-n]').textContent = String(run.count);
       if (state === 'ready') return tell(beach() ? '元日の朝、東の海' : '下へおりるエレベーターの中です。');
       if (state === 'done') return;
-      if (run.t < 0) return tell(`日の出まで、あと${Math.ceil(-run.t)}秒`);
+      if (run.t < 0) return tell(`日の出まであと${Math.ceil(-run.t)}秒`);
       if (beach()) {
         if (run.count >= 2) return tell('2回目の日の出！');
-        if (run.count === 1) return tell(inLight(run) ? (run.down ? '' : '出た！ すぐ、ねころんで') : 'しずんだ。そのまま待つと…');
+        if (run.count === 1) return tell(inLight(run) ? (run.down ? '' : '出た！ すぐねころんで') : 'しずんだ。そのまま待つと…');
         return tell(run.down ? '立って待つと、早く見えます' : '');
       }
-      if (inLight(run)) return tell(run.count < run.seen.length ? '見えた。1秒、止まって' : 'おりて、光を追いこす');
-      return tell(run.down ? '追いこした。はなして、待つ' : '光が来るのを待つ');
+      if (inLight(run)) return tell(run.count < run.seen.length ? '見えた。1秒、止まって' : 'おりて光を追いこす');
+      return tell(run.down ? '追いこした。はなして待つ' : '光が来るのを待つ');
     };
     const buttons = () => {
       main.textContent = state === 'ready' ? (beach() ? '海を見る' : '扉をしめる') : state === 'done' ? 'もう一度' : beach() ? 'ねころぶ' : '押しているあいだ、おりる';
@@ -224,8 +224,8 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
           kept.best = n;
           keep();
         }
-        head.textContent = `100mおりる間に、${n}回見えました`;
-        text.textContent = `${n < 2 ? '光は1秒に2m足らずの速さでおりてきます。エレベーターは、その2倍より速い。見えたらおりて、追いこしたら止まってください。' : n < 12 ? '下へ行くほど、光はゆっくりになります。少しだけおりて、すぐ止まると、回数がふえます。' : 'AIの自動操作は、いちばん多くて31回でした。'}${kept.best && !record ? ` いままでの最高は${kept.best}回。` : ''}`;
+        head.textContent = `100mおりる間に${n}回見えました`;
+        text.textContent = `${n < 2 ? '光は1秒に2m足らずの速さでおりてきます。エレベーターはその2倍より速い。見えたらおりて、追いこしたら止まってください。' : n < 12 ? '下へ行くほど、光はゆっくりになります。少しだけおりて、すぐ止まると、回数がふえます。' : 'AIの自動操作は、いちばん多くて31回でした。'}${kept.best && !record ? ` いままでの最高は${kept.best}回。` : ''}`;
       }
       tell(beach() ? head.textContent.replace('。', '。\n') : `${run.count}回、見えました`);
       $('[data-result]').hidden = false;
@@ -313,7 +313,7 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
     });
     $('[data-send]').addEventListener('click', async () => {
       const n = run.count;
-      const text = `${beach() ? (n > 1 ? '初日の出を、2回見ました。立って見て、すぐねころぶだけ' : '初日の出を2回見ようとして、1回でした') : `100mの展望台をおりる間に、初日の出を${n}回見ました`}`;
+      const text = `${beach() ? (n > 1 ? '初日の出を、2回見ました。立って見てすぐねころぶだけ' : '初日の出を2回見ようとして、1回でした') : `100mの展望台をおりる間に、初日の出を${n}回見ました`}`;
       const url = `${location.origin}${location.pathname}`;
       try {
         if (matchMedia('(pointer: coarse)').matches && navigator.share) await navigator.share({ text, url });
@@ -356,10 +356,10 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
         return `光は${light.toFixed(1)}秒、人は${legs.toFixed(1)}秒`;
       };
       const rows: [string, string, string][] = [
-        ['砂浜で、ねころぶ', `光は${gapOf(rate, STAND, LIE).toFixed(1)}秒でおりてくる`, '間に合う'],
-        [`${floor}階から、階段をかけおりる`, race(floor), 'ぎりぎり間に合う'],
-        [`${floor + 1}階から、階段をかけおりる`, race(floor + 1), '間に合わない'],
-        ['100mの展望台から、エレベーター', `光は${Math.round(lift)}秒、エレベーターは${Math.round((TOWER - STAND) / LIFT_SPEED)}秒`, '楽に間に合う'],
+        ['砂浜でねころぶ', `光は${gapOf(rate, STAND, LIE).toFixed(1)}秒でおりてくる`, '間に合う'],
+        [`${floor}階から階段をかけおりる`, race(floor), 'ぎりぎり間に合う'],
+        [`${floor + 1}階から階段をかけおりる`, race(floor + 1), '間に合わない'],
+        ['100mの展望台からエレベーター', `光は${Math.round(lift)}秒、エレベーターは${Math.round((TOWER - STAND) / LIFT_SPEED)}秒`, '楽に間に合う'],
       ];
       $('[data-race]').innerHTML = rows.map(([a, b, c]) => `<li><strong>${a}</strong><span>${b}</span><b class="chip${c === '間に合わない' ? '' : ' chip-hi'}">${c}</b></li>`).join('');
       earth();
@@ -412,7 +412,7 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
       $('[data-m-time]').textContent = clock(t);
       range.setAttribute('aria-valuetext', clock(t));
       const last = lit.at(-1);
-      $('[data-m-last]').textContent = last ? `${last.place.name}に、日が出ました（${clock(last.at)}）` : 'まだ、どこも夜です';
+      $('[data-m-last]').textContent = last ? `${last.place.name}に日が出ました（${clock(last.at)}）` : 'まだどこも夜です';
       $('[data-live]').hidden = !live;
     };
     const isLive = () => {

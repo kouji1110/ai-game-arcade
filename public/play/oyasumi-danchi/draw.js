@@ -596,7 +596,7 @@ export function pane(c, g, L, i, clock, U = {}) {
   const yawning = q.state === 'yawn';
   let light = LIT;
   if (yawning || d.alert) light = FLASH;
-  else if (d.dozy) light = q.who !== 'neko' && d.left < 0.2 && Math.sin(clock * 24) > 0 ? '#ffc466' : DOZE; // もうすぐ、はっとする
+  else if (d.dozy) light = q.who !== 'neko' && d.left < 0.2 && Math.sin(clock * 24) > 0 ? '#ffc466' : DOZE; // もうすぐはっとする
   c.fillStyle = light;
   c.fillRect(w.x, w.y, w.w, w.h);
   if (!yawning && !d.dozy) {

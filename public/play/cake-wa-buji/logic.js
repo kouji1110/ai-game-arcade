@@ -1,5 +1,5 @@
 /* 帰り道と、箱の中。画面のことは何も知らない。長さは cm、時間は秒。
-   箱の中の物は、箱の動きかただけで動く。くじも、おまけもない。 */
+   箱の中の物は箱の動きかただけで動く。くじも、おまけもない。 */
 export const G = 981;
 export const HALF = 11.5; // 箱の半分
 export const WIDE = 300; // 道のはば
@@ -23,7 +23,7 @@ export function lottery(seed) {
 }
 
 /* ---- ケーキ ---- 1つめが台。on は、のっている相手（-1 は箱の底）。
-   grip は、箱の中の すべりにくさ（1より大きいと、すべりにくい） */
+   grip は箱の中の すべりにくさ（1より大きいと、すべりにくい） */
 const ring = (n, d, make, from = 0) => Array.from({ length: n }, (_, i) => { const a = from + (i / n) * Math.PI * 2; return make(Math.sin(a) * d, Math.cos(a) * d); });
 const berry = (on) => (x, y) => ({ k: 'berry', x, y, on, r: 1.25, h: 2.1, mu: 0.5 });
 const santa = (x, y, on, k = 'santa') => ({ k, x, y, on, r: 1.3, h: 4.4, mu: 0.6, tip: 0.42 });

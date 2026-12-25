@@ -153,7 +153,7 @@ const newYear = !!faceOf(jstDay(new Date()));
   <HomeYou people={lifePeople} chapters={chapters} />
 
   <details class="since-last" data-since-last hidden>
-    <summary>前に来たときから、増えたもの<span class="since-count"><b class="num" data-since-count></b>件</span></summary>
+    <summary>前に来たときから増えたもの<span class="since-count"><b class="num" data-since-count></b>件</span></summary>
     <ul></ul>
   </details>
 
@@ -372,7 +372,7 @@ const newYear = !!faceOf(jstDay(new Date()));
         next.hidden = false;
         card?.classList.add('is-done');
         const go = card?.querySelector<HTMLElement>('[data-daily-go]');
-        if (go) go.textContent = '今日の1問を、もう一度ひらく';
+        if (go) go.textContent = '今日の1問をもう一度ひらく';
       }
     }
     // 毎日かわる問題: この端末で遊んだ日から「今日は済み」「○日続けています」を出す

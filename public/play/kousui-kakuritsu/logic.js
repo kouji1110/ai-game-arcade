@@ -62,8 +62,8 @@ export const SIGNS = [
     id: 'wind',
     name: '風',
     states: [
-      { text: '南から、なまあたたかい', f: 0.55, n: 0.25 },
-      { text: '北から、乾いている', f: 0.45, n: 0.75 },
+      { text: '南からなまあたたかい', f: 0.55, n: 0.25 },
+      { text: '北から乾いている', f: 0.45, n: 0.75 },
     ],
   },
   {
@@ -323,7 +323,7 @@ export function reviewWord(ps, r) {
   if (r.read >= 0.9) word = 'この町の空が読めています。';
   else {
     word = r.read < 0 ? '空と合わない日が多めです。' : r.read >= 0.5 ? 'よく読めています。' : r.miss && Math.abs(r.miss.p - r.miss.calc) >= 40 ? '大きく離れた日があって、読めた日の点が消えました。' : 'もっと言い切れる空でした。';
-    if (r.miss) word += `いちばん離れたのは${r.miss.i + 1}日目。${r.miss.p}%と言った空は、計算すると${r.miss.calc}%でした。`;
+    if (r.miss) word += `いちばん離れたのは${r.miss.i + 1}日目。${r.miss.p}%と言った空は計算すると${r.miss.calc}%でした。`;
   }
   const by = Math.round(Math.abs(r.luck) / 10) * 10;
   if (by >= 150) word += r.luck > 0 ? `運がよくて、${by}点ほど多めです。` : `運が悪く、${by}点ほど減っています。`;

@@ -11,8 +11,8 @@ describe('the road at the top of the home page', () => {
     expect(faceOf('2027-01-08')).toBeUndefined();
   });
   it('counts the days to New Year', () => {
-    expect(chipOf(faceOf('2026-12-26')!, '2026-12-26')).toBe('元日まで、あと6日');
-    expect(chipOf(faceOf('2026-12-30')!, '2026-12-30')).toBe('元日まで、あと2日');
+    expect(chipOf(faceOf('2026-12-26')!, '2026-12-26')).toBe('元日まであと6日');
+    expect(chipOf(faceOf('2026-12-30')!, '2026-12-30')).toBe('元日まであと2日');
     expect(chipOf(faceOf('2027-01-01')!, '2027-01-01')).toBe('あけましておめでとう');
   });
   it('fits a phone in one row', () => {

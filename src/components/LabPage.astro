@@ -35,7 +35,7 @@ const next = EXPERIMENTS[(at + 1) % EXPERIMENTS.length]!;
             ))}
           </div>
           <p class="lab-answer" role="status" data-answer data-right={it.ask.answer} data-after={it.ask.after}>
-            まず、予想してください。
+            まず予想してください。
           </p>
         </section>
       )
@@ -43,7 +43,7 @@ const next = EXPERIMENTS[(at + 1) % EXPERIMENTS.length]!;
     </div>
     <slot />
     <details class="lab-why">
-      <summary>どうして、そうなる？</summary>
+      <summary>どうしてそうなる？</summary>
       <div><slot name="why" /></div>
     </details>
     <NextPicks current={`lab:${slug}`} first={`lab:${next.slug}`} all={{ href: joinBase(base, 'lab/'), label: '問題をぜんぶ見る' }}>
@@ -78,7 +78,7 @@ const next = EXPERIMENTS[(at + 1) % EXPERIMENTS.length]!;
     const press = (i: number) => {
       mine = i;
       all.forEach((o, n) => o.setAttribute('aria-pressed', String(n === i)));
-      line.textContent = '答えは、下で本当にやってみて、確かめてください。';
+      line.textContent = '答えは下で本当にやってみて、確かめてください。';
     };
     /** Told twice: up beside the question, and right under what was just pressed, where the eyes are. */
     const tell = (at: Element) => {

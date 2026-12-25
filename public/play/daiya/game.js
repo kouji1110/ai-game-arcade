@@ -33,7 +33,7 @@
   const VW = 360;
   const PL = 50;
   const PR = 12;
-  const TOP = 44; // 上の2行は、軸の名前と、時刻の数字
+  const TOP = 44; // 上の2行は軸の名前と、時刻の数字
   let RH = 46;
   const ppm = (VW - PL - PR) / L.SPAN;
   const gx = (m) => PL + m * ppm;
@@ -198,7 +198,7 @@
     } else if (p.deadlines.length && learn('late')) {
       cur.focus = p.transfers.length;
       cur.say = p.transfers.length + 1 + 'は、灰色にかかる前に着く';
-    } else if (learn('two')) cur.say = p.transfers.length === 2 ? '2つとも、つなぐ' : p.transfers.length + 'つとも、つなぐ';
+    } else if (learn('two')) cur.say = p.transfers.length === 2 ? '2つとも、つなぐ' : p.transfers.length + 'つともつなぐ';
     if (cur.say) {
       update(true);
       $('live').textContent = cur.say;
@@ -291,7 +291,7 @@
     const p = cur.puzzle;
     const cand = [];
     for (let k = 1; k < p.lines.length; k++) if (!cur.locked[k] && cur.starts[k] !== p.solution[k]) cand.push(k);
-    if (!cand.length) return toast('あとは、もう答えの位置です');
+    if (!cand.length) return toast('あとはもう答えの位置です');
     S.confirmHint(() => {
       // いちばん乗りかえが外れている線から教える
       let best = cand[0];
@@ -373,7 +373,7 @@
     for (let m = -100; m <= 160; m += 2) o += '<line class="gl' + (m % 10 ? ' m' : ' b') + '" x1="' + gx(m) + '" x2="' + gx(m) + '" y1="-400" y2="1400"/>';
     o += labels;
     // 軸の名前: 縦が駅、横が時刻
-    if (game.mode === 'tutorial') o += '<text class="ax" x="' + (PL - 26) + '" y="29" text-anchor="end">駅</text><text class="ax" x="' + (PL - 10) + '" y="13">時刻　右へ行くほど、あと</text><path class="axl" d="M' + (PL + 152) + ' 8.5H' + (VW - 22) + 'm-5 -4 5 4-5 4"/>';
+    if (game.mode === 'tutorial') o += '<text class="ax" x="' + (PL - 26) + '" y="29" text-anchor="end">駅</text><text class="ax" x="' + (PL - 10) + '" y="13">時刻　右へ行くほどあと</text><path class="axl" d="M' + (PL + 152) + ' 8.5H' + (VW - 22) + 'm-5 -4 5 4-5 4"/>';
     for (let i = 0; i < S_; i++) {
       o += '<line class="gl h" x1="-900" x2="1300" y1="' + gy(i) + '" y2="' + gy(i) + '"/>';
       o += '<text class="sn" x="' + (PL - 8) + '" y="' + (gy(i) + 4.8) + '">' + esc(p.stations[i]) + '</text>';

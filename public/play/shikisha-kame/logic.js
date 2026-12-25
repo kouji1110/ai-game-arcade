@@ -155,11 +155,11 @@ export const passed = (s) => s.free || score(s) >= s.song.pass;
 /** うまくいかなかったときの、いちばんのわけ。 */
 export function why(s) {
   const n = (...is) => s.who.filter((p) => is.includes(p.is)).length;
-  if (s.out > 11 && s.out > n('asleep') * 3) return `ろうそくが、${s.out}本消えました。もっと小さく。`;
-  if (n('gone', 'away') > 1) return `${n('gone', 'away')}人が、帰ってしまいました。コートを着たら、すぐ、そっちへ。`;
-  if (n('asleep') > 1) return `${n('asleep')}人が、ねたままです。あくびをしたら、その人の下で振ると起きます。`;
+  if (s.out > 11 && s.out > n('asleep') * 3) return `ろうそくが${s.out}本消えました。もっと小さく。`;
+  if (n('gone', 'away') > 1) return `${n('gone', 'away')}人が帰ってしまいました。コートを着たら、すぐそっちへ。`;
+  if (n('asleep') > 1) return `${n('asleep')}人がねたままです。あくびをしたら、その人の下で振ると起きます。`;
   if (s.time / Math.max(1, s.gaps.length) > 1.05) return '息がつづかない人がいました。もう少し速く。';
-  if (s.asked > 7) return `用のない人を、${s.asked}回呼びました。困っている人がいないときは、その場で。`;
+  if (s.asked > 7) return `用のない人を${s.asked}回呼びました。困っている人がいないときは、その場で。`;
   return '速さが急に変わって、ついて来られない人がいました。';
 }
 export function playAll(songNo, free, strokes) {

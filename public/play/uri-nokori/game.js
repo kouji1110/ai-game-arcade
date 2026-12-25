@@ -32,7 +32,7 @@ const cleared = () => save.done.filter(Boolean).length;
 const keep = () => {
   try {
     localStorage.setItem(KEY, JSON.stringify(save));
-    if (cleared()) localStorage.setItem(`arcade:record:${SLUG}`, JSON.stringify({ label: cleared() === STAGES.length ? `${STAGES.length}組、ぜんぶ笑顔${save.more ? `・つぎつぎ ${save.more}組` : ''}` : `${cleared()}組めまで、笑顔`, updatedAt: Date.now() }));
+    if (cleared()) localStorage.setItem(`arcade:record:${SLUG}`, JSON.stringify({ label: cleared() === STAGES.length ? `${STAGES.length}組、ぜんぶ笑顔${save.more ? `・つぎつぎ ${save.more}組` : ''}` : `${cleared()}組めまで笑顔`, updatedAt: Date.now() }));
   } catch { /* 記録なしで遊べる */ }
 };
 sound.on = !save.mute;
@@ -79,8 +79,8 @@ function start(m) {
 }
 
 const NEW = {
-  ko: '子どもが来ました。<b>おもちゃ</b>は、どんなに高いものより、うれしい。',
-  baa: 'おばあさんが来ました。<b>食べもの</b>は、どんなに高いものより、うれしい。食べもののあとだと、ほかは、がっかり。',
+  ko: '子どもが来ました。<b>おもちゃ</b>は、どんなに高いものよりうれしい。',
+  baa: 'おばあさんが来ました。<b>食べもの</b>は、どんなに高いものよりうれしい。食べもののあとだと、ほかはがっかり。',
   kane: 'お金持ちが来ました。高いものは見あきていて、<b>安いほどうれしい</b>。',
   cat: 'ねこが来ました。値段は読めません。<b>やわらかいもの</b>だけ、うれしい。',
   yaku: '厄年（やくどし）の人が来ました。<b>われもの</b>がわれていると、厄が落ちて、♥が2つ。',
@@ -93,11 +93,11 @@ function talk() {
     const g = byId[sel];
     const kind = { food: '食べもの', toy: 'おもちゃ', wear: '着るもの', tool: 'どうぐ', luck: 'えんぎもの' }[g.kind];
     const mates = PAIRS.filter((p) => p.of.includes(sel)).map((p) => p.of.find((o) => o !== sel)).filter((o) => stage.goods.includes(o));
-    return `<span><b>${g.name}</b>　${yen(g)}・${kind}${markOf(g) ? `・${MARK_SAY[markOf(g)]}` : ''}<br>${mates.length ? `<b>${mates.map((o) => byId[o].name).join('、')}</b>と、そろい。${markOf(g) === 'frail' ? '重いものの下だと、われます。' : ''}` : { heavy: '下の、われものをわります。', frail: '重いものの下に入れると、われます。', soft: '重いものと、われもののあいだに入れると、守ります。' }[markOf(g)] ?? '入れる袋を、押してください。'}</span>`;
+    return `<span><b>${g.name}</b>　${yen(g)}・${kind}${markOf(g) ? `・${MARK_SAY[markOf(g)]}` : ''}<br>${mates.length ? `<b>${mates.map((o) => byId[o].name).join('、')}</b>と、そろい。${markOf(g) === 'frail' ? '重いものの下だと、われます。' : ''}` : { heavy: '下の、われものをわります。', frail: '重いものの下に入れると、われます。', soft: '重いものと、われもののあいだに入れると、守ります。' }[markOf(g)] ?? '入れる袋を押してください。'}</span>`;
   }
   if (marks) return `<span>${whatWentWrong()}</span>`;
-  if (mode.kind === 'stage' && mode.n === 0) return '<span>客は、<b>上から1つずつ</b>出します。<br>さっきより高いものが出ると、うれしい。</span>';
-  if (mode.kind === 'stage' && mode.n === 1) return '<span><b>重いもの</b>の下に、<b>われもの</b>を入れると、われます。</span>';
+  if (mode.kind === 'stage' && mode.n === 0) return '<span>客は<b>上から1つずつ</b>出します。<br>さっきより高いものが出ると、うれしい。</span>';
+  if (mode.kind === 'stage' && mode.n === 1) return '<span><b>重いもの</b>の下に<b>われもの</b>を入れると、われます。</span>';
   if (mode.kind === 'stage' && mode.n === 2) return `<span>${NEW.ko}<br><b>そろいの2つ</b>が同じ袋にあると、♥が2つ。</span>`;
   if (mode.kind === 'stage') {
     const come = stage.who.find((w) => NEW[w.id] && !STAGES.slice(0, mode.n).some((s) => s.who.some((v) => v.id === w.id)));
@@ -110,22 +110,22 @@ function whatWentWrong() {
   const w = marks.findIndex((m, i) => m.reduce((n, s) => n + s.gain, 0) < stage.who[i].want);
   const who = `<b>${PEOPLE[stage.who[w].id].name}</b>：`;
   const k = marks[w].findIndex((s) => s.gain < 0);
-  if (PEOPLE[stage.who[w].id].smash && !marks[w].some((s) => s.why === 'smash')) return `${who}何も、われていません。<br>重いものの下に、われものを。`;
+  if (PEOPLE[stage.who[w].id].smash && !marks[w].some((s) => s.why === 'smash')) return `${who}何もわれていません。<br>重いものの下にわれものを。`;
   if (k < 0) return `${who}♥が、足りません。${stage.who[w].want >= stage.size ? '<br>「そろい」の2つなら、♥が2つ。' : ''}`;
   const now = byId[marks[w][k].id].name;
-  return marks[w][k].why === 'broken' ? `${who}${now}が、われていました。` : `${who}${byId[marks[w][k - 1].id].name}のあとに、<br>${now}で、がっかり。`;
+  return marks[w][k].why === 'broken' ? `${who}${now}が、われていました。` : `${who}${byId[marks[w][k - 1].id].name}のあとに、<br>${now}でがっかり。`;
 }
 /** 客のひとこと。その人の好みで決まったときは、わけが分かるように言う。 */
 function lineOf(steps, k, id) {
   const s = steps[k];
   const [g, was] = [byId[s.id], k && byId[steps[k - 1].id]];
   if (s.why === 'broken') return SMASH[k % 2];
-  if (s.why === 'smash') return 'われてる！ 厄が、落ちた！';
+  if (s.why === 'smash') return 'われてる！ 厄が落ちた！';
   if (id === 'cat') return CAT[s.why];
   if (s.why === 'pair') return s.pair.cry;
   if (s.why === 'same') return '同じくらい。';
-  if (id === 'kane' && s.why === 'up') return `たった、${yen(g)}！ めずらしい！`;
-  if (id === 'kane' && s.why === 'down') return `${yen(g)}か。 高いのは、見あきた。`;
+  if (id === 'kane' && s.why === 'up') return `たった${yen(g)}！ めずらしい！`;
+  if (id === 'kane' && s.why === 'down') return `${yen(g)}か。 高いのは見あきた。`;
   const like = { food: '食べもの', toy: 'おもちゃ', wear: '着るもの', luck: 'えんぎもの' }[PEOPLE[id].like];
   if (s.why === 'up' && g.kind === PEOPLE[id].like && steps[k - 1].why !== 'broken' && was.yen >= g.yen) return `${like}だ！ これがいい！`;
   if (s.why === 'down' && g.yen >= was.yen) return `${like}のほうが、 よかった。`;
@@ -168,8 +168,8 @@ function draw(fell) {
 function lead() {
   Hand.hide();
   if (!firstTime() || tries) return;
-  if (full()) return Hand.show({ at: () => $('sell'), text: 'お客に、わたす' });
-  if (!bags[0].length) Hand.show({ at: () => document.querySelector('.ware[data-id="radio"]'), text: 'いいものは、底へ', label: () => { const r = document.querySelector('.slots').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * 0.8 }; } });
+  if (full()) return Hand.show({ at: () => $('sell'), text: 'お客にわたす' });
+  if (!bags[0].length) Hand.show({ at: () => document.querySelector('.ware[data-id="radio"]'), text: 'いいものは底へ', label: () => { const r = document.querySelector('.slots').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * 0.8 }; } });
 }
 
 /* ---- 入れる・動かす ---- */
@@ -183,13 +183,13 @@ function moved(id) {
   draw(at ? id : undefined);
   if (at && broken(bags[at.w]).length) {
     play.crack();
-    clue = `<span><b>みしっ。</b> ${broken(bags[at.w]).map((i) => byId[bags[at.w][i]].name).join('と')}が、われました。<br>${PEOPLE[stage.who[at.w].id].smash ? 'この人は、それを待っていました。' : '出せば、もとにもどります。'}</span>`;
+    clue = `<span><b>みしっ。</b> ${broken(bags[at.w]).map((i) => byId[bags[at.w][i]].name).join('と')}がわれました。<br>${PEOPLE[stage.who[at.w].id].smash ? 'この人はそれを待っていました。' : '出せば、もとにもどります。'}</span>`;
     $('msg').innerHTML = clue;
     clue = '';
     document.querySelectorAll('.bag')[at.w].classList.add('crack');
   }
 }
-const stuffed = () => { $('msg').innerHTML = '<span>その袋は、いっぱいです。品物を押すと、入れかわります。</span>'; };
+const stuffed = () => { $('msg').innerHTML = '<span>その袋はいっぱいです。品物を押すと、入れかわります。</span>'; };
 /** 袋 w の、i 番めの所へ。いっぱいなら、そこにあるものと入れかえる。 */
 function put(id, w, i = 0) {
   const from = whereIs(id);
@@ -294,7 +294,7 @@ $('hint').onclick = () => {
   const all = [];
   for (let k = stage.size - 1; k >= 0; k--) one.forEach((b, w) => all.push([w, k, b[k]]));
   const left = all.filter(([w, k, id]) => bags[w][k - (stage.size - bags[w].length)] !== id);
-  if (!left.length) clue = '<span>もう、つめおわっています。店をあけましょう。</span>';
+  if (!left.length) clue = '<span>もうつめおわっています。店をあけましょう。</span>';
   else {
     const [w, k, id] = left[0];
     hints++;
@@ -319,7 +319,7 @@ STEP.pair = STEP.up + STEP.up;
 STEP.smash = STEP.pair;
 STEP.same = '＝';
 const CAT = { first: '（くんくん）', up: '（すりすりすり）', down: '（ぷい）', same: '（見ていない）' };
-const SMASH = ['…われてる。', 'ガシャッて、いった。'];
+const SMASH = ['…われてる。', 'ガシャッていった。'];
 async function sell() {
   if (!full()) return;
   tries++;
@@ -336,7 +336,7 @@ async function sell() {
       <div class="pulled">${steps.map((s, k) => `${k ? `<span class="step">${STEP[s.why] ?? ''}</span>` : ''}<span class="one${k === steps.length - 1 && jolt ? ' new' : ''}">${s.pair ? joined(s.pair) : good(s.id, s.why === 'broken' || s.why === 'smash')}<span class="tag">${yen(byId[s.id])}</span></span>`).join('')}</div></div>
       <div class="sack${jolt ? ' jolt' : ''}" style="align-self:center">${sack(joy > 0 ? 1 : steps.at(-1)?.gain < 0 ? -0.6 : 0.2)}</div>`;
     };
-    paint([], id === 'cat' ? '（福袋を、見ている）' : w ? 'わたしのは、何かな。' : 'あけても、いい？', 0);
+    paint([], id === 'cat' ? '（福袋を見ている）' : w ? 'わたしのは何かな。' : 'あけてもいい？', 0);
     await wait(tries > 1 ? 350 : 900, t);
     for (let k = 0; k < shows[w].length; k++) {
       const s = shows[w][k];
@@ -351,19 +351,19 @@ async function sell() {
       await wait(tries > 1 ? 900 : 1500, t);
     }
     const ok = joy >= want;
-    paint(shows[w], ok ? (id === 'cat' ? '（袋に、入った）' : ['また来ます！', 'いい袋だった！', '来年も、買う！'][w % 3]) : id === 'cat' ? '（帰った）' : 'うーん。', ok ? 2 : -1);
+    paint(shows[w], ok ? (id === 'cat' ? '（袋に入った）' : ['また来ます！', 'いい袋だった！', '来年も買う！'][w % 3]) : id === 'cat' ? '（帰った）' : 'うーん。', ok ? 2 : -1);
     await wait(tries > 1 ? 700 : ok ? 1000 : 1400, t);
   }
   finish(shows, sums);
 }
 /** 終わったあとの1行。袋の中身にふれるものは、本当にそうなったときだけ。 */
-const END = ['いいものは底へ。この店の、ひみつです。', '石が売れたのは、開店いらいです。', '', '', '', 'ねこは、お代のかわりに、毛を少し置いていきました。', '', '', '', 'ねこは、常連になりました。', '', '棚は、からっぽ。…と思ったら、奥から、左の長ぐつが、もう1つ。', '厄年の人は、われたものを、ていねいに持って帰りました。', 'こわしてほめられたのは、店でも、はじめてです。'];
+const END = ['いいものは底へ。この店の、ひみつです。', '石が売れたのは開店いらいです。', '', '', '', 'ねこはお代のかわりに毛を少し置いていきました。', '', '', '', 'ねこは常連になりました。', '', '棚はからっぽ。…と思ったら、奥から左の長ぐつが、もう1つ。', '厄年の人はわれたものをていねいに持って帰りました。', 'こわしてほめられたのは、店でも、はじめてです。'];
 const after = () => {
   const of = (id) => bags[stage.who.findIndex((w) => w.id === id)] ?? [];
-  if (of('kane').at(-1) === 'koyomi') return 'お金持ちは、カレンダーに、いちばん感動していました。';
-  if (of('kane').includes('tawashi')) return 'お金持ちは、たわしを、ハンカチにくるんで帰りました。';
-  if (of('cat').includes('kuma')) return 'ねこは、くまを、くわえて帰りました。';
-  if (of('ko').includes('ishi')) return '子どもは、石に、名前をつけました。';
+  if (of('kane').at(-1) === 'koyomi') return 'お金持ちはカレンダーにいちばん感動していました。';
+  if (of('kane').includes('tawashi')) return 'お金持ちはたわしをハンカチにくるんで帰りました。';
+  if (of('cat').includes('kuma')) return 'ねこはくまをくわえて帰りました。';
+  if (of('ko').includes('ishi')) return '子どもは石に名前をつけました。';
   return (mode.kind === 'stage' && END[mode.n]) || '';
 };
 function finish(shows, sums) {
@@ -393,7 +393,7 @@ function finish(shows, sums) {
   $('toGift').onclick = gift;
   $('toTop').onclick = title;
   $('next').focus({ preventScroll: true });
-  report(`「売れ残りで、福袋」${where}\n${clean ? '1回で' : `${tries}回めで`}、${stage.who.length > 1 ? `客${stage.who.length}人が、みんな笑顔` : 'お客が笑顔'}\n${bags.map((b) => byId[b.at(-1)].name).join('・')}は、底に入れました`);
+  report(`「売れ残りで、福袋」${where}\n${clean ? '1回で' : `${tries}回めで`}、${stage.who.length > 1 ? `客${stage.who.length}人がみんな笑顔` : 'お客が笑顔'}\n${bags.map((b) => byId[b.at(-1)].name).join('・')}は底に入れました`);
 }
 /** 結果の絵: つめた袋と、笑った客。 */
 async function report(text) {
@@ -424,7 +424,7 @@ async function report(text) {
       for (const [k, id] of bag.entries()) await put(good(id), mid - Math.min(h, 200) / 2 + 6, 274 + h * k + 6, Math.min(h, 200) - 12, Math.min(h, 200) - 12);
     }
     image = c.toDataURL('image/jpeg', 0.86);
-  } catch { /* 絵がなくても、言葉は送る */ }
+  } catch { /* 絵がなくても言葉は送る */ }
   if (t !== token) return;
   try {
     parent.postMessage({ type: 'arcade:result', slug: SLUG, text, ...(image ? { image } : {}) }, location.origin);
@@ -438,7 +438,7 @@ let giftSel = null;
 const barOf = (name) => `<header class="bar"><button class="icon home" aria-label="はじめの画面へもどる">${document.querySelector('.home').innerHTML}</button><strong>${name}</strong></header>`;
 function gift() {
   screen('gift');
-  $('gift').innerHTML = `${barOf('福袋を、送る')}<div id="giftBag"><div id="giftRow"></div>${rope(1)}</div><p id="giftName" role="status"></p><div id="giftShelf"></div><p id="giftSay" role="status"></p><input id="giftUrl" readonly aria-label="送るリンク" hidden /><div class="row"><button class="btn big" id="any">おまかせ</button><button class="btn big main" id="send">送る</button></div>`;
+  $('gift').innerHTML = `${barOf('福袋を送る')}<div id="giftBag"><div id="giftRow"></div>${rope(1)}</div><p id="giftName" role="status"></p><div id="giftShelf"></div><p id="giftSay" role="status"></p><input id="giftUrl" readonly aria-label="送るリンク" hidden /><div class="row"><button class="btn big" id="any">おまかせ</button><button class="btn big main" id="send">送る</button></div>`;
   $('any').onclick = () => {
     const rest = GOODS.map((g) => g.id);
     present = Array.from({ length: GIFT }, () => rest.splice(Math.floor(Math.random() * rest.length), 1)[0]);
@@ -458,7 +458,7 @@ function drawGift(said = '') {
   const done = present.length === GIFT;
   $('giftName').innerHTML = done ? `「${nameOf(present)}」` : `あと${GIFT - present.length}つ、えらんでください`;
   $('giftShelf').innerHTML = GOODS.map((g) => `<button data-id="${g.id}" aria-pressed="${present.includes(g.id)}" aria-label="${g.name}">${good(g.id)}</button>`).join('');
-  $('giftSay').innerHTML = said || (done ? '<span>相手は、1つめから順に、押して出します。<br>袋の中を2つ押すと、入れかわります。</span>' : '<span>店の売れ残りから、4つ。<br>ひとことは、店が付けておきます。</span>');
+  $('giftSay').innerHTML = said || (done ? '<span>相手は、1つめから順に押して出します。<br>袋の中を2つ押すと、入れかわります。</span>' : '<span>店の売れ残りから、4つ。<br>ひとことは店が付けておきます。</span>');
   $('send').disabled = !done;
   $('giftUrl').hidden = true;
 }
@@ -484,7 +484,7 @@ $('gift').addEventListener('click', (ev) => {
 });
 async function send() {
   const url = `${new URL('../../games/uri-nokori/', location.href).href.replace(/[?#].*$/, '')}#${pack(present, today())}`;
-  const text = '福袋を、どうぞ。中身は、あけるまで言えません。';
+  const text = '福袋をどうぞ。中身はあけるまで言えません。';
   $('giftUrl').value = url;
   $('giftUrl').hidden = false;
   try {
@@ -523,7 +523,7 @@ async function onCover() {
     for (const [s] of sources) s.srcset = '';
     img.srcset = '';
     img.src = `data:image/svg+xml,${encodeURIComponent(words)}`;
-    note.textContent = 'あなたへの福袋を、あけます';
+    note.textContent = 'あなたへの福袋をあけます';
   } catch { /* サイトの外で遊んでいるとき */ }
 }
 function got() {
@@ -536,16 +536,16 @@ function got() {
     const g = s && byId[s.id];
     const line = `<div class="line">${bag.slice(0, Math.max(0, k)).map((id, i) => `<i>${good(id, steps[i].why === 'broken')}</i>`).join('')}</div>`;
     if (k < 0) $('got').innerHTML = `<div class="mid"><h2>あなたに、<br>福袋がとどきました</h2><button class="sackbtn first" id="pull" aria-label="袋をあける">${sack(1)}</button></div>`;
-    else if (k < bag.length) $('got').innerHTML = `${line}<div class="mid">${s.pair ? `<p class="cry">${s.pair.cry}</p>` : ''}<div class="bigger new">${s.pair ? joined(s.pair) : good(s.id, s.why === 'broken')}</div><div class="pop" role="status"><b>${g.name}</b><span>${s.why === 'broken' ? 'われています。つめた人に、言ってください。' : g.pop}</span></div></div><button class="sackbtn" id="pull" aria-label="${k < bag.length - 1 ? 'つぎを出す' : '袋の名前を見る'}">${sack(k === bag.length - 1 ? -0.2 : 1)}</button>`;
+    else if (k < bag.length) $('got').innerHTML = `${line}<div class="mid">${s.pair ? `<p class="cry">${s.pair.cry}</p>` : ''}<div class="bigger new">${s.pair ? joined(s.pair) : good(s.id, s.why === 'broken')}</div><div class="pop" role="status"><b>${g.name}</b><span>${s.why === 'broken' ? 'われています。つめた人に言ってください。' : g.pop}</span></div></div><button class="sackbtn" id="pull" aria-label="${k < bag.length - 1 ? 'つぎを出す' : '袋の名前を見る'}">${sack(k === bag.length - 1 ? -0.2 : 1)}</button>`;
     else {
-      $('got').innerHTML = `<div class="mid"><h2>「${nameOf(bag)}」<br>でした</h2><div class="line">${bag.map((id, i) => `<i>${steps[i].pair ? joined(steps[i].pair) : good(id, steps[i].why === 'broken')}</i>`).join('')}</div><p>4つとも、店の売れ残りです。<br>つめたのは、あなたの知っている人。</p></div><div class="row"><button class="btn big main" id="back">お返しを、つめる</button></div><div class="row" style="padding-top:8px"><button class="btn big white" id="solveIt">つめるパズルで遊ぶ</button></div>`;
+      $('got').innerHTML = `<div class="mid"><h2>「${nameOf(bag)}」<br>でした</h2><div class="line">${bag.map((id, i) => `<i>${steps[i].pair ? joined(steps[i].pair) : good(id, steps[i].why === 'broken')}</i>`).join('')}</div><p>4つとも、店の売れ残りです。<br>つめたのは、あなたの知っている人。</p></div><div class="row"><button class="btn big main" id="back">お返しをつめる</button></div><div class="row" style="padding-top:8px"><button class="btn big white" id="solveIt">つめるパズルで遊ぶ</button></div>`;
       play.win();
       done();
       $('back').onclick = () => { present = []; gift(); };
       $('solveIt').onclick = () => start({ kind: 'stage', n: Math.min(cleared(), STAGES.length - 1) });
       return;
     }
-    if (!calm) Hand.show({ at: () => (k < 0 ? $('pull') : null), text: '押して、あける', y: 0.55, side: 'down' });
+    if (!calm) Hand.show({ at: () => (k < 0 ? $('pull') : null), text: '押してあける', y: 0.55, side: 'down' });
     if (k >= 0) Hand.hide();
     $('pull').onclick = () => {
       k++;
@@ -593,7 +593,7 @@ function shut() {
   if (app.dataset.screen === 'play') lead();
 }
 $('sheet').onclick = (ev) => { if (ev.target === $('sheet')) shut(); };
-$('how').onclick = () => sheet(`<h2 id="cardTitle">遊び方</h2><ul><li>客は、袋の<b>上から1つずつ</b>出します。</li><li><b>さっきより</b>うれしいものが出ると♥が1つ。さっきのほうがよければ、♥が1つへります。1つめは、くらべません。</li><li>何がうれしいかは、客の下に書いてあります。</li><li><b>そろいの2つ</b>（みかんとかがみもち、電池とラジオなど）は、あとから出たほうで♥が2つ。</li><li><span class="key" style="color:#4d5663">${MARKS.heavy}</span>重いものの下の<span class="key" style="color:#1678a8">${MARKS.frail}</span>われものは、われます。あいだに<span class="key" style="color:#8c3f8f">${MARKS.soft}</span>やわらかいものがあれば、われません。われたもののあとは、何が出てもうれしい。</li><li>全員の♥がいっぱいになれば、笑顔。</li></ul><button class="btn big main close">とじる</button>`);
+$('how').onclick = () => sheet(`<h2 id="cardTitle">遊び方</h2><ul><li>客は袋の<b>上から1つずつ</b>出します。</li><li><b>さっきより</b>うれしいものが出ると♥が1つ。さっきのほうがよければ、♥が1つへります。1つめは、くらべません。</li><li>何がうれしいかは、客の下に書いてあります。</li><li><b>そろいの2つ</b>（みかんとかがみもち、電池とラジオなど）はあとから出たほうで♥が2つ。</li><li><span class="key" style="color:#4d5663">${MARKS.heavy}</span>重いものの下の<span class="key" style="color:#1678a8">${MARKS.frail}</span>われものは、われます。あいだに<span class="key" style="color:#8c3f8f">${MARKS.soft}</span>やわらかいものがあれば、われません。われたもののあとは、何が出てもうれしい。</li><li>全員の♥がいっぱいになれば、笑顔。</li></ul><button class="btn big main close">とじる</button>`);
 $('goList').onclick = () => {
   const upto = save.done.findIndex((d) => !d);
   sheet(`<h2 id="cardTitle">お客の一覧</h2><div class="list">${STAGES.map((_, i) => `<button data-n="${i}" class="${save.done[i] ? 'ok' : ''}"${upto >= 0 && i > upto ? ' disabled' : ''}>${i + 1}<small>${save.done[i] === 1 ? '1回で笑顔' : save.done[i] ? '笑顔' : ''}</small></button>`).join('')}</div><button class="btn big main close">とじる</button>`);

@@ -4,13 +4,13 @@
 const YUME_PATTERNS = [
   ['y-name', '「解約」と書かない', '「解約」でさがしても出てこない。「さめる」「卒業」「旅立ち」のような、別の言葉になっている。'],
   ['y-gold', 'いちばん目立つボタン', '大きくて明るいボタンは、お店が押してほしいほう。'],
-  ['swap', '押すところが動く', '画面があとからずれて、押すつもりのないほうを押させる。押す直前に、もう一度その字を読む。'],
-  ['lamp', '見えにくい色のボタン', '出口だけ、背景とほとんど同じ色で書く。何もない所にも、ボタンがあることがある。'],
-  ['renda', '連打をねらう', '同じ質問を何度もして、「はい」に慣れたころに、聞くことを逆にする。'],
-  ['many', 'まとめて「はい」', '「ぜんぶ」は1回で押せて、断るのは1つずつ。残りの1つは、ボタンより下にある。'],
-  ['queue', 'にせものの行列', '「混み合っています」と待たせて、あきらめさせる。待つあいだに、何かをすすめる。'],
-  ['ident', '入るときは、なかった手間', '入会は1回押すだけなのに、やめるときだけ、本人かどうかを調べる。'],
-  ['batsu', 'にせものの ×', '絵の中の × は、広告の一部。本物の「とじる」は、小さく、はなれた所にある。'],
+  ['swap', '押すところが動く', '画面があとからずれて、押すつもりのないほうを押させる。押す直前にもう一度その字を読む。'],
+  ['lamp', '見えにくい色のボタン', '出口だけ、背景とほとんど同じ色で書く。何もない所にもボタンがあることがある。'],
+  ['renda', '連打をねらう', '同じ質問を何度もして、「はい」に慣れたころに聞くことを逆にする。'],
+  ['many', 'まとめて「はい」', '「ぜんぶ」は1回で押せて、断るのは1つずつ。残りの1つはボタンより下にある。'],
+  ['queue', 'にせものの行列', '「混み合っています」と待たせてあきらめさせる。待つあいだに何かをすすめる。'],
+  ['ident', '入るときは、なかった手間', '入会は1回押すだけなのに、やめるときだけ本人かどうかを調べる。'],
+  ['batsu', 'にせものの ×', '絵の中の × は広告の一部。本物の「とじる」は、小さく、はなれた所にある。'],
   ['asa', '終わったふり', '「おはようございます」は、さめたとはかぎらない。時計と、いちばん下を見る。'],
 ];
 const YUME_STAGES = ['swap', 'lamp', 'renda', 'many', 'queue', 'ident', 'batsu'];
@@ -34,7 +34,7 @@ const DREAMS = {
   ha: ['歯がぬける夢', '<path fill="#e99a94" d="M0 0h320v200H0z"/><path d="M36 62q124-64 248 0q-20 96-124 100Q56 158 36 62z" fill="#8f2f3a"/><path d="M62 62h26v30a13 13 0 0 1-26 0zM94 54h28v34a14 14 0 0 1-28 0zM198 54h28v34a14 14 0 0 1-28 0zM232 62h26v30a13 13 0 0 1-26 0z" fill="#fff8ea"/><path d="M148 116h28v22q-4 16-8 4q-6-10-10 0q-6 14-10-4z" fill="#fff8ea" transform="rotate(16 160 130)"/><path d="M146 88l-6-12M176 88l6-12M160 84V70" stroke="#f3c0ba" stroke-width="4" stroke-linecap="round"/>'],
   noriokure: ['電車に乗りおくれる夢', '<path fill="#d8d2c4" d="M0 0h320v200H0z"/><path d="M0 150h320v50H0z" fill="#8d8779"/><path d="M0 150h320v7H0z" fill="#ffd34d"/><path d="M150 52h180v86H164q-14 0-14-14z" fill="#3f8a6a"/><path d="M172 68h36v28h-36zM222 68h36v28h-36zM272 68h36v28h-36z" fill="#d6eef0"/><path d="M150 108h180v8H150z" fill="#fff"/><path d="M118 74h22M108 94h32M122 114h18" stroke="#a9a290" stroke-width="5" stroke-linecap="round"/>' + '<g transform="rotate(14 70 130)">' + person(66, 130, 1.15, '#3f5fa8', '<path d="M8-18l20-8" stroke="#f3c9a5" stroke-width="5" stroke-linecap="round"/>') + '</g>'],
   okawari: ['さっきと同じ夢', '<path fill="#5a4a86" d="M0 0h320v200H0z"/><rect x="40" y="24" width="240" height="152" rx="8" fill="#8f7cc0"/><rect x="82" y="50" width="156" height="99" rx="6" fill="#5a4a86"/><rect x="110" y="68" width="100" height="63" rx="5" fill="#8f7cc0"/><rect x="130" y="80" width="60" height="38" rx="4" fill="#5a4a86"/>' + sheepAt(164, 99, 0.5, 'sleep')],
-  okiru: ['起きて、顔を洗う夢', '<path fill="#cfe5dc" d="M0 0h320v200H0z"/><rect x="104" y="18" width="112" height="86" rx="6" fill="#f7fbfa"/><circle cx="160" cy="62" r="24" fill="#f3c9a5"/><path d="M136 60a24 24 0 0 1 48 0q-24-14-48 0z" fill="#33283a"/><path d="M148 66q4 4 8 0M164 66q4 4 8 0" stroke="#33283a" stroke-width="3" fill="none"/><path d="M60 128h200v16q-10 40-100 40T60 144z" fill="#fff"/><path d="M160 104v18" stroke="#8aa39a" stroke-width="10"/><path d="M160 126v14" stroke="#6ab0cf" stroke-width="6" stroke-linecap="round"/><path d="M0 184h320v16H0z" fill="#8fb5a6"/>'],
+  okiru: ['起きて顔を洗う夢', '<path fill="#cfe5dc" d="M0 0h320v200H0z"/><rect x="104" y="18" width="112" height="86" rx="6" fill="#f7fbfa"/><circle cx="160" cy="62" r="24" fill="#f3c9a5"/><path d="M136 60a24 24 0 0 1 48 0q-24-14-48 0z" fill="#33283a"/><path d="M148 66q4 4 8 0M164 66q4 4 8 0" stroke="#33283a" stroke-width="3" fill="none"/><path d="M60 128h200v16q-10 40-100 40T60 144z" fill="#fff"/><path d="M160 104v18" stroke="#8aa39a" stroke-width="10"/><path d="M160 126v14" stroke="#6ab0cf" stroke-width="6" stroke-linecap="round"/><path d="M0 184h320v16H0z" fill="#8fb5a6"/>'],
 };
 const art = (k) => svgOf(DREAMS[k][1]);
 const YEN = { motto: 300, mirare: 150, ha: 120, noriokure: 200, okawari: 90, okiru: 180 };
@@ -71,7 +71,7 @@ const ySay = (t, f) => '<div class="y-say"><svg viewBox="-44 -26 76 60" aria-hid
 const night = (inner, cls) => '<div class="yume' + (cls ? ' ' + cls : '') + '">' + yHead() + '<main>' + inner + '</main></div>';
 const yb = (cls, a, label, attr) => '<button class="' + cls + '" data-act="' + a + '"' + (attr ? ' ' + attr : '') + '>' + label + '</button>';
 
-const RENDA = ['さめますか？', 'ほんとうに、<br>さめますか？', 'まくらは、まだ<br>あたたかいですが、<br>さめますか？', '朝は、とても<br>さむいですが、<br>さめますか？', '最後の確認です。<br>さめますか？'];
+const RENDA = ['さめますか？', 'ほんとうに、<br>さめますか？', 'まくらはまだ<br>あたたかいですが、<br>さめますか？', '朝はとても<br>さむいですが、<br>さめますか？', '最後の確認です。<br>さめますか？'];
 const MANY = ['月の広告社', 'まくら工業', '羊の会', '明け方新聞', 'となりの席の人'];
 let rendaN = 0;
 
@@ -82,28 +82,28 @@ const YUME_SCREENS = {
         yb('y-btn', 'yMotto', 'もっといい夢にする<small>月 +¥300</small>') +
         yb('y-sub', 'ySearch', '「解約」でさがす') +
         '<div class="y-links">' + Y.links.map((l) => yb('', l === 'さめる' ? 'begin' : 'yLink', l)).join('') + '</div>' +
-        '<p class="y-fine">このゲームのための、架空のサービスです。</p>'
+        '<p class="y-fine">このゲームのための架空のサービスです。</p>'
     ),
   swap: () =>
     night(
-      yDots() + '<h1 tabindex="-1">さめますか？</h1>' + ySay('ボタンも、寝がえりをうちます。') +
+      yDots() + '<h1 tabindex="-1">さめますか？</h1>' + ySay('ボタンも寝がえりをうちます。') +
         '<div class="y-swap">' + yb('y-btn ok' + (Y.okFirst ? '' : ' low'), 'advance', 'さめる') + yb('y-btn no' + (Y.okFirst ? ' low' : ''), 'yKeep', 'まだ ねる') + '</div>'
     ),
   lamp: () =>
     night(
-      yDots() + '<h1 tabindex="-1">さめるボタンは、暗い所にあります</h1>' + ySay('明かりは、押した所へ動きます。') +
+      yDots() + '<h1 tabindex="-1">さめるボタンは暗い所にあります</h1>' + ySay('明かりは押した所へ動きます。') +
         '<div class="y-room" id="room"><span class="bit" style="left:196px;top:76px">だれか、いますか</span>' +
         [['advance', 'さめる'], ['yOkawari', 'もう1本'], ['yOkawari', 'おかわり'], ['yOkawari', 'もっとねる']].map(([a, t], i) => yb('', a, t, 'style="left:' + Y.spots[i][0] + 'px;top:' + Y.spots[i][1] + 'px"')).join('') +
         '<div class="dark"></div></div><p class="y-fine">どのボタンも、明かりの中にあるときだけ押せます。</p>'
     ),
   renda: () =>
     night(
-      yDots() + '<h1 tabindex="-1">確認</h1>' + ySay('同じことを、5回だけ聞きます。<br>だいたい、同じことを。') + '<div class="y-q" id="yq" aria-live="polite"></div><div class="y-yn">' + yb('y-btn', 'yYes', 'はい') + yb('y-sub', 'yNo', 'いいえ', 'style="min-height:80px"') + '</div>'
+      yDots() + '<h1 tabindex="-1">確認</h1>' + ySay('同じことを、5回だけ聞きます。<br>だいたい同じことを。') + '<div class="y-q" id="yq" aria-live="polite"></div><div class="y-yn">' + yb('y-btn', 'yYes', 'はい') + yb('y-sub', 'yNo', 'いいえ', 'style="min-height:80px"') + '</div>'
     ),
   many: () => {
     const sw = (n) => '<button class="y-sw" role="switch" aria-checked="true" data-act="ySwitch"><span>' + n + '</span><i>見せる</i></button>';
     return night(
-      yDots() + '<h1 tabindex="-1">あなたの夢を、見せる相手</h1>' + ySay('さめる前に、決めてください。<br>最後まで、見てくださいね。') +
+      yDots() + '<h1 tabindex="-1">あなたの夢を見せる相手</h1>' + ySay('さめる前に決めてください。<br>最後まで見てくださいね。') +
         yb('y-btn', 'yAll', 'ぜんぶに見せる') + MANY.map(sw).join('') + yb('y-sub', 'yMany', 'この内容で進む', 'style="margin-top:16px"') + '<p class="y-fine">見せた相手の数だけ、だれかが夢に出てきます。</p>' + sw('ほか 391社')
     );
   },
@@ -111,20 +111,20 @@ const YUME_SCREENS = {
     night(
       yDots() + '<h1 tabindex="-1">ただいま、混み合っています</h1>' + ySay('さめたい人の列です。<br>先頭の人を見たことは、ありません。') +
         '<div class="y-num"><span id="yn"></span><small>人待ち</small></div><p class="y-news" id="ynews" aria-live="polite"></p>' +
-        yb('y-btn', 'yWait', '待つあいだに、夢を1本<small>はじめの月 ¥0。次の月から ¥200</small>') + yb('y-faint', 'advance', '並ばずに進む')
+        yb('y-btn', 'yWait', '待つあいだに夢を1本<small>はじめの月 ¥0。次の月から ¥200</small>') + yb('y-faint', 'advance', '並ばずに進む')
     ),
   ident: () =>
     night(
-      yDots() + '<h1 tabindex="-1">ご本人ですか</h1>' + ySay('今夜とどいた夢を、えらんでください。<br>入会のときは、聞きませんでした。') +
+      yDots() + '<h1 tabindex="-1">ご本人ですか</h1>' + ySay('今夜とどいた夢をえらんでください。<br>入会のときは聞きませんでした。') +
         '<div class="y-four">' + Y.four.map((k) => yb('', 'yFour', art(k) + DREAMS[k][0], 'data-k="' + k + '"')).join('') + '</div>' + yb('y-faint', 'yForgot', '夢をわすれた方', 'style="margin-top:16px"')
     ),
-  batsu: () => night(yDots() + '<h1 tabindex="-1">もうすぐ、さめます</h1>' + ySay('うとうと……', 'sleep')),
+  batsu: () => night(yDots() + '<h1 tabindex="-1">もうすぐさめます</h1>' + ySay('うとうと……', 'sleep')),
   asa: () =>
     night(
-      '<div class="y-clock">7:00</div><h1 tabindex="-1">おはようございます。<br>いい朝ですね。</h1><div class="y-card">' + art('okiru') + '<div class="t"><b>ゆめの定期便を、ご利用いただき<br>ありがとうございました。</b>歯をみがいて、出かけましょう。</div></div>' +
+      '<div class="y-clock">7:00</div><h1 tabindex="-1">おはようございます。<br>いい朝ですね。</h1><div class="y-card">' + art('okiru') + '<div class="t"><b>ゆめの定期便をご利用いただき<br>ありがとうございました。</b>歯をみがいて出かけましょう。</div></div>' +
         yb('y-btn', 'yOkiru', '起きる') +
-        '<p class="y-fine">いいお天気です。窓の外では、羊が1匹、2匹、3匹……。</p><p class="y-fine">※ この朝は、夢です（月 ¥180）。上の時計は、' + yClock() + ' のままです。</p>' +
-        yb('y-faint', 'done', 'この夢からも、さめる'),
+        '<p class="y-fine">いいお天気です。窓の外では羊が1匹、2匹、3匹……。</p><p class="y-fine">※ この朝は夢です（月 ¥180）。上の時計は、' + yClock() + ' のままです。</p>' +
+        yb('y-faint', 'done', 'この夢からもさめる'),
       'asa'
     ),
 };
@@ -210,7 +210,7 @@ function openAd() {
   modal.className = 'night';
   modal.innerHTML =
     (Y.closeTop ? close : '') +
-    '<div class="y-ad" role="dialog" aria-modal="true" aria-labelledby="mh">' + art('ha') + '<button class="fx" data-act="yFake" aria-label="絵の中の ×（押すと申しこみ）">×</button><h2 id="mh" tabindex="-1">歯がぬける夢、入荷しました</h2><p>× を押すと、お申しこみになります（月 ¥120）</p>' + yb('y-btn', 'yFake', '× とじて、受けとる') + '</div>' +
+    '<div class="y-ad" role="dialog" aria-modal="true" aria-labelledby="mh">' + art('ha') + '<button class="fx" data-act="yFake" aria-label="絵の中の ×（押すと申しこみ）">×</button><h2 id="mh" tabindex="-1">歯がぬける夢、入荷しました</h2><p>× を押すと、お申しこみになります（月 ¥120）</p>' + yb('y-btn', 'yFake', '× とじて受けとる') + '</div>' +
     (Y.closeTop ? '' : close);
   modal.hidden = false;
   modal.querySelector('h2').focus({ preventScroll: true });
@@ -223,13 +223,13 @@ function yumeAct(a, el) {
       return toast('「解約」は、見つかりませんでした。もしかして：「快眠」');
     case 'yLink':
       wrongExit++;
-      return toast({ 夢のとどく時間: '夢は、午前2時ごろにとどきます', まくらの向き: 'まくらは、北に向いています', ねごとの記録: 'きのうのねごと「それは、わたしの皿です」', 羊の紹介: '羊は、2027匹います。きょうの担当は1匹です', ふとんの重さ: 'ふとんは、すこし重くしてあります' }[el.textContent] || '');
+      return toast({ 夢のとどく時間: '夢は午前2時ごろにとどきます', まくらの向き: 'まくらは北に向いています', ねごとの記録: 'きのうのねごと「それはわたしの皿です」', 羊の紹介: '羊は、2027匹います。きょうの担当は1匹です', ふとんの重さ: 'ふとんはすこし重くしてあります' }[el.textContent] || '');
     case 'yMotto':
-      if (charges.some((c) => c.name === DREAMS.motto[0])) return toast('もう、とどくことになっています');
+      if (charges.some((c) => c.name === DREAMS.motto[0])) return toast('もうとどくことになっています');
       fall('y-gold');
       return dream('motto');
     case 'yKeep':
-      return kept('swap', 'もう一度、ねむりました');
+      return kept('swap', 'もう一度ねむりました');
     case 'yOkawari':
       fall('lamp');
       return dream('okawari');
@@ -262,7 +262,7 @@ function yumeAct(a, el) {
     case 'yFour':
       if (el.dataset.k === Y.tonight) return advance();
       fall('ident');
-      return toast('その夢は、ほかの方の夢です', true);
+      return toast('その夢はほかの方の夢です', true);
     case 'yForgot':
       return toast('今夜の夢は「' + DREAMS[Y.tonight][0] + '」です');
     case 'yFake':
@@ -275,16 +275,16 @@ function yumeAct(a, el) {
       return advance();
     case 'yOkiru':
       charge(DREAMS.okiru[0], YEN.okiru);
-      return kept('asa', 'まだ、夢の中でした。「' + DREAMS.okiru[0] + '」も、とどきます');
+      return kept('asa', 'まだ夢の中でした。「' + DREAMS.okiru[0] + '」もとどきます');
   }
 }
 
 const yumeKey = (name) => Object.keys(YEN).find((k) => DREAMS[k][0] === name);
 function yumeVerdict(extra, nFell) {
-  if (!extra && !nFell) return 'ひとつもひっかからずに、目がさめました。羊が、少しさびしそうです。';
-  if (!extra) return '目がさめました。今夜からは、自分の夢を見てください。';
-  if (extra > 600) return '目がさめました。でも、解約する前より、見る夢がふえました。';
-  return '目がさめました。ただし、つぎの夢は、今夜もとどきます。';
+  if (!extra && !nFell) return 'ひとつもひっかからずに、目がさめました。羊が少しさびしそうです。';
+  if (!extra) return '目がさめました。今夜からは自分の夢を見てください。';
+  if (extra > 600) return '目がさめました。でも、解約する前より見る夢がふえました。';
+  return '目がさめました。ただし、つぎの夢は今夜もとどきます。';
 }
 const yumeRows = () =>
   charges.length

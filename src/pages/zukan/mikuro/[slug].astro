@@ -50,12 +50,12 @@ const inHair = HAIR / item.m;
 
     <div class="zk-cols">
       <section class="zk-box" aria-labelledby="zmi-as">
-        <h2 id="zmi-as">あなたが、これと同じ背になったら</h2>
+        <h2 id="zmi-as">あなたがこれと同じ背になったら</h2>
         <p class="zk-num num">{farText(hairFor(item.m))}</p>
-        <p>髪の毛1本が、この太さに見えます。{item.hair}（身長170cmの人として、くらべました）</p>
+        <p>髪の毛1本がこの太さに見えます。{item.hair}（身長170cmの人として、くらべました）</p>
       </section>
       <section class="zk-box" aria-labelledby="zmi-row">
-        <h2 id="zmi-row">1ミリの中に、ならべると</h2>
+        <h2 id="zmi-row">1ミリの中にならべると</h2>
         <p class="zk-num num">{row.toLocaleString('ja-JP')}<small>個</small></p>
         <p>{inHair >= 1.5 ? `髪の毛1本の太さの上にも、${inHair >= 100 ? (Math.round(inHair / 10) * 10).toLocaleString('ja-JP') : Math.round(inHair)}個ならびます。` : inHair >= 0.95 ? '髪の毛1本の太さと、同じ長さです。' : `髪の毛の太さなら、${Math.round(1 / inHair)}本分です。`}</p>
       </section>
@@ -113,7 +113,7 @@ const inHair = HAIR / item.m;
       });
     };
     if (act) press(act, [act.dataset.on!, act.dataset.off!], act.dataset.sayOn!);
-    if (paint) press(paint, ['うその色をぬる', '色をとる'], 'これは、うその色です。本やニュースのウイルスに色がついているのは、あとから人がぬったものです。');
+    if (paint) press(paint, ['うその色をぬる', '色をとる'], 'これはうその色です。本やニュースのウイルスに色がついているのは、あとから人がぬったものです。');
   });
 </script>
 

@@ -11,7 +11,7 @@
 </style>
 </head>
 <body>
-<canvas id="c" role="img" aria-label="夜の町に、雪が降りつもっていく絵"></canvas>
+<canvas id="c" role="img" aria-label="夜の町に雪が降りつもっていく絵"></canvas>
 <script src="things.js"></script>
 <script src="snow.js"></script>
 <script src="places.js"></script>
@@ -35,7 +35,7 @@
 
   // ---------- a number is a place in the town ----------
   const place = window.PLACES[(SEED - 1) % window.PLACES.length];
-  canvas.setAttribute('aria-label', `${place.name}。夜の雪が、少しずつ降りつもっていく絵`);
+  canvas.setAttribute('aria-label', `${place.name}。夜の雪が少しずつ降りつもっていく絵`);
   const flip = Boolean(place.flips) && r() < 0.5; // seen from the other side: left is right
   const turn = (c) => { if (flip) { c.translate(W, 0); c.scale(-1, 1); } };
   const X = (x, w = 0) => (flip ? W - x - w : x);

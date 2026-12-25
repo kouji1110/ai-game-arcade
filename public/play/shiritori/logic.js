@@ -88,8 +88,8 @@ export function luckBack(stage, st = beginBack(stage)) {
 export function wrong(text, letter, used) {
   const s = kanaOnly(text);
   if (!s) return 'ひらがなか、カタカナで。';
-  if (s.length < 2) return 'もうすこし、長い言葉で。';
-  if (headOf(s) !== letter) return `「${letter}」から、はじめてね。`;
+  if (s.length < 2) return 'もうすこし長い言葉で。';
+  if (headOf(s) !== letter) return `「${letter}」からはじめてね。`;
   if (!/ん$/.test(s)) return '「ん」で、おわらせて。';
   if (/(.)\1\1/.test(s)) return 'そんな言葉、ある？';
   if (used.includes(s)) return 'それ、さっき言ったよ。';

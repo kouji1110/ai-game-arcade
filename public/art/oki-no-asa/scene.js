@@ -14,7 +14,7 @@ vec2 depthTo(vec3 p, vec3 d) {
   for (int i = 0; i < 5; i++) { float h = length(p + d * (float(i) + 0.5) * s) - RE; if (h < -200.0) return vec2(1e9); sum += exp(-h / vec2(8000.0, 1200.0)) * s; }
   return sum;
 }
-const vec3 OZONE = vec3(1.3e-6, 3.76e-6, 0.17e-6); // 上のほうの空気が、黄と緑を少し食べる。夕方の空が青いわけ
+const vec3 OZONE = vec3(1.3e-6, 3.76e-6, 0.17e-6); // 上のほうの空気が黄と緑を少し食べる。夕方の空が青いわけ
 vec3 dimmed(vec2 d) { return exp(-((AIR + OZONE) * d.x + DUST * 1.1 * d.y)); }
 /** 太陽の光が、その高さまで来たときの色。 */
 vec3 sunAt(float h) { vec2 d = depthTo(vec3(0.0, RE + h, 0.0), uLight); return SUN * dimmed(d); }

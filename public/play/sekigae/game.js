@@ -419,7 +419,7 @@
       update();
     } else {
       kick(trayEl, 'shake');
-      nope(seatEl(seat), '先に、座らせる生徒をえらびます');
+      nope(seatEl(seat), '先に座らせる生徒をえらびます');
     }
   }
   function tapTray(target) {
@@ -578,7 +578,7 @@
       staleBad();
       K.sfx('put');
       update([sol[s]]);
-      toast(cur.roster[s].name + 'の席は、ここで決まりです');
+      toast(cur.roster[s].name + 'の席はここで決まりです');
       spendMiss();
     });
   }
@@ -602,7 +602,7 @@
     K.postResult(
       top >= game.from
         ? '席替え どんどん遊ぶ レベル' + top + 'までクリア（' + seatsOfTier(tierOfLevel(top)) + '席）\n' + game.cleared + '問つづけて、みんなの席を決めました'
-        : '席替え どんどん遊ぶ レベル' + game.level + '（' + cur.puzzle.N + '席）で、席が決まりませんでした',
+        : '席替え どんどん遊ぶ レベル' + game.level + '（' + cur.puzzle.N + '席）で席が決まりませんでした',
       drawRun(top >= game.from ? 'レベル' + top + 'まで' : 'レベル' + game.level, n),
     );
     return top;
@@ -745,7 +745,7 @@
     const short = H <= (wide ? 460 : 720); // 背の低いスマホ（横にしたときも）
     app.classList.toggle('short', short);
     // 生徒の札の段は、全員がならんでいる高さを取っておく（座るたびにヒントが動かないように）
-    const trayRows = Math.ceil(cur.puzzle.N / (big ? Math.max(1, Math.floor((colW + 4) / 88)) : 6)); // 電話の札は、いつも1段に6人
+    const trayRows = Math.ceil(cur.puzzle.N / (big ? Math.max(1, Math.floor((colW + 4) / 88)) : 6)); // 電話の札はいつも1段に6人
     const trayH = trayRows * (big ? 84 : short ? 44 : 54) + (trayRows - 1) * 4;
     const st = document.documentElement.style;
     st.setProperty('--tray', trayH + 'px');

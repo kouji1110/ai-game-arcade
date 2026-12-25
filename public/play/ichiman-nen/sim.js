@@ -8,7 +8,7 @@ const SUB = 4;
 const H = 1 / (FPS * SUB);
 const G = 1000;
 const PI = Math.PI;
-export const PER = 4; // 関節1つに、数字4つ
+export const PER = 4; // 関節1つに数字4つ
 export const gaitLength = (rig) => 1 + rig.hinges.length * PER;
 
 /**

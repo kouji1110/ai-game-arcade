@@ -90,6 +90,6 @@ describe('うそさがし: the reader', () => {
   });
 
   it('sends a result that gives nothing away', () => {
-    expect(usoResult('題', { tries: 2, hints: 0, done: 'found' })).toBe('うそさがし「題」\n2回目で、うそを見つけた（ヒントなし）');
+    expect(usoResult('題', { tries: 2, hints: 0, done: 'found' })).toBe('うそさがし「題」\n2回目でうそを見つけた（ヒントなし）');
   });
 });

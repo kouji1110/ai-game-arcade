@@ -104,7 +104,7 @@ let speed = Array(ROWS).fill(0);
 let lag = Array(ROWS).fill(0);
 let catAt = -1;
 let hop = 0;
-let gains = null; // 鐘が鳴って、いま入った点: { n: [左, 右], t }
+let gains = null; // 鐘が鳴っていま入った点: { n: [左, 右], t }
 let aim = null; // { row, ok, ghost }
 let busy = false;
 let night = 0; // counts games, so that old timers stop
@@ -120,9 +120,9 @@ const ifNow = (pos) => pointsOf(pos).join('対');
 /** はじめての夜だけ、その番に見えているものを1つずつ言う。 */
 const LESSONS = {
   0: 'さむい。<ruby>毛布<rt>もうふ</rt></ruby>を引こう。',
-  2: '青い丸は、あなたの点。時計が鳴ると、もらえる。',
-  5: 'ねこの所は、動かない。',
-  8: '1回だけの、大わざ。',
+  2: '青い丸はあなたの点。時計が鳴ると、もらえる。',
+  5: 'ねこの所は動かない。',
+  8: '1回だけの大わざ。',
 };
 let first = false;
 /** 引く人の番の、ひとこと。 */
@@ -155,7 +155,7 @@ function teach() {
     Object.assign(spot.style, { left: `${b.left + map.ox + 32 * map.k}px`, top: `${b.top + map.oy + (TOP + RH * i) * map.k}px`, width: `${36 * map.k}px`, height: `${RH * map.k}px` });
     return spot;
   };
-  FirstHand.show({ at, text: 'おした所を、引く', key: 'pull' });
+  FirstHand.show({ at, text: 'おした所を引く', key: 'pull' });
 }
 
 function show(name) {
@@ -187,7 +187,7 @@ function start(r) {
   $('who1').querySelector('span').textContent = b;
   $('who0').querySelector('img').src = faces.me;
   $('who1').querySelector('img').src = r ? faces[r.id] : faces.other;
-  [0, 1].forEach((i) => $(`who${i}`).style.setProperty('--own', looks[i].wear)); // 点の色は、その人の寝まきの色
+  [0, 1].forEach((i) => $(`who${i}`).style.setProperty('--own', looks[i].wear)); // 点の色はその人の寝まきの色
   show('play');
   panel();
   next();
@@ -227,7 +227,7 @@ async function next() {
   if (rival && who === 1) {
     busy = true;
     panel();
-    say(rival.id === 'bucho' ? '部長は、ねている。' : `${rival.name}の番。`);
+    say(rival.id === 'bucho' ? '部長はねている。' : `${rival.name}の番。`);
     const m = choose(g, rival, rand);
     await wait(rival.id === 'bucho' ? 650 : 800);
     if (id !== night) return;
@@ -273,7 +273,7 @@ async function apply(m, id, silent = false) {
     lag = lag.map((_, i) => (m === ROLL ? 0 : Math.abs(i - m) * 0.045));
     rustle(m === ROLL ? 0.5 : 0.26, m === ROLL ? 0.45 : 0.3, who ? 760 : 980);
   }
-  if (m !== null) say(silent ? '毛布が、動いている。' : m === ROLL ? `ごろん！ ${names()[who]}が、ぜんぶ引いた。` : `${names()[who]}が${PARTS[m]}を引いた。`);
+  if (m !== null) say(silent ? '毛布が動いている。' : m === ROLL ? `ごろん！ ${names()[who]}がぜんぶ引いた。` : `${names()[who]}が${PARTS[m]}を引いた。`);
   panel();
   if (g.t % PULLS === 0) {
     await wait(620);
@@ -329,11 +329,11 @@ function finish() {
   let text;
   let then = null; // だれと、次の夜を
   if (d === 0) {
-    head = '朝。2人とも、くしゃみ。';
-    text = '毛布は、ちょうどまんなかにあった。';
+    head = '朝。2人ともくしゃみ。';
+    text = '毛布はちょうどまんなかにあった。';
   } else {
     const loser = d > 0 ? n1 : n0;
-    head = `「ハクション！」${loser}が、かぜをひいた。`;
+    head = `「ハクション！」${loser}がかぜをひいた。`;
     // なぜ、その勝ち負けか: いちばん差がついた所
     const { row, times, points } = because(g.bells, d > 0 ? 0 : 1);
     text = rival && d < 0 ? `${PARTS[row]}を ${times}回も取られて、${points}点。` : `${rival ? '' : `${d > 0 ? n0 : n1}は、`}${PARTS[row]}を ${times}回 取って、${points}点。`;
@@ -341,7 +341,7 @@ function finish() {
       if (d > 0) {
         save.won[rival.id] = (save.won[rival.id] || 0) + 1;
         const i = RIVALS.indexOf(rival);
-        if (rival.id === 'bucho') text = '部長に毛布で勝った人は、あまりいない。';
+        if (rival.id === 'bucho') text = '部長に毛布で勝った人はあまりいない。';
         else if (!save.won[RIVALS[i + 1].id]) then = RIVALS[i + 1];
         write(`${SLUG}:save`, save);
         const k = Object.keys(save.won).length;
@@ -358,7 +358,7 @@ function finish() {
   );
   $('rHome').textContent = then ? 'もう1回' : 'ほかの人と';
   $('rHome').onclick = then ? () => start(rival) : pick;
-  $('rAgain').textContent = then ? `次は、${then.name}` : 'もう1回';
+  $('rAgain').textContent = then ? `次は${then.name}` : 'もう1回';
   $('rAgain').onclick = () => start(then ?? rival);
   $('rText').textContent = text;
   $('rText').hidden = !text;
@@ -485,7 +485,7 @@ function frame(now) {
 }
 
 // ---------- hands ----------
-const WHY = { cat: 'ねこが いるので、動かない。', grip: 'あいての手がある。ほかの所を引こう。', end: 'もう、いっぱいまで来ている。' };
+const WHY = { cat: 'ねこが いるので、動かない。', grip: 'あいての手がある。ほかの所を引こう。', end: 'もういっぱいまで来ている。' };
 function rowAt(e) {
   const b = bed.getBoundingClientRect();
   const x = (e.clientX - b.left - map.ox) / map.k;
@@ -618,7 +618,7 @@ function home() {
 }
 function title() {
   const r = RIVALS.find((q) => !save.won[q.id]) ?? RIVALS.at(-1);
-  $('goNote').textContent = `今夜は、${r.name}と`;
+  $('goNote').textContent = `今夜は${r.name}と`;
   $('go').onclick = () => start(r);
 }
 function pick() {

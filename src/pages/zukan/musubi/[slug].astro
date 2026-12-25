@@ -50,8 +50,8 @@ const uses = long[item.slug as keyof typeof long][1]!;
         写真は使わず、ひもの形を計算してかいています。調べた先：{[item.source, ...(item.more ?? [])].map((s, i) => <>{i > 0 && '、'}<a href={s.url} rel="noopener" target="_blank">{s.name}</a></>)}
       </p>
       <nav class="zk-turn" aria-label="前と次の品">
-        {up ? <a href={knotPath(base, up.slug)}><small>ひもの、上のほう</small>{up.yomi}</a> : <a href={knotPath(base)}><small>ひもの、上のほう</small>はじめの端</a>}
-        {down ? <a href={knotPath(base, down.slug)}><small>ひもの、下のほう</small>{down.yomi}</a> : <a href={joinBase(base, 'zukan/')}><small>第1巻</small>宇宙へ行く</a>}
+        {up ? <a href={knotPath(base, up.slug)}><small>ひもの上のほう</small>{up.yomi}</a> : <a href={knotPath(base)}><small>ひもの上のほう</small>はじめの端</a>}
+        {down ? <a href={knotPath(base, down.slug)}><small>ひもの下のほう</small>{down.yomi}</a> : <a href={joinBase(base, 'zukan/')}><small>第1巻</small>宇宙へ行く</a>}
       </nav>
       <NextPicks current="zukan:musubi" all={{ href: knotPath(base), label: 'この巻をぜんぶ見る' }} />
     </div>

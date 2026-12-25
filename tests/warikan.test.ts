@@ -68,7 +68,7 @@ describe('absorber', () => {
   it('says so in the reason and the message', () => {
     const r = ok(make({ total: 10050, organizer: 1 }));
     expect(r.lines[1]!.reason).toContain('幹事として端数の50円');
-    expect(chatMessage(r, make({}).people)).toContain('端数の50円は、幹事のbが持ちます');
+    expect(chatMessage(r, make({}).people)).toContain('端数の50円は幹事のbが持ちます');
   });
 });
 
@@ -211,14 +211,14 @@ describe('chatMessage', () => {
     expect(msg).toContain('お酒なし');
     expect(msg).toContain('多め');
     expect(msg).toContain('少なめ');
-    expect(msg).toContain('は、幹事のたろうが持ちます');
+    expect(msg).toContain('は幹事のたろうが持ちます');
     expect(msg.length).toBeLessThan(400);
   });
   it('omits the leftover line when there is none and uses plain names otherwise', () => {
     const r = ok(make({ total: 9000 }));
     expect(chatMessage(r, make({}).people)).not.toContain('端数');
     const r2 = ok(make({ people: [P('a'), P('b', false, 'more')], total: 1001, unit: 100 }));
-    expect(chatMessage(r2, [P('a'), P('b', false, 'more')])).toContain('は、bが持ちます');
+    expect(chatMessage(r2, [P('a'), P('b', false, 'more')])).toContain('はbが持ちます');
   });
 });
 

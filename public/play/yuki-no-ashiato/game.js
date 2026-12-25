@@ -109,7 +109,7 @@ function postResult(text, day) {
   let image;
   try {
     image = photo();
-  } catch (e) {} // 絵がなくても、文は送れる
+  } catch (e) {} // 絵がなくても文は送れる
   try {
     parent.postMessage({ type: 'arcade:result', slug: SLUG, text, image, day }, location.origin);
   } catch (e) {}
@@ -238,14 +238,14 @@ function replayOf(puzzle, scale, pace) {
 
 // ---------- 状態 ----------
 let pace = lsGet(SLUG + ':pace') === 'keep' ? 'keep' : 'up';
-let startLv = 0; // 0 は、まだ自分で選んでいない
+let startLv = 0; // 0 はまだ自分で選んでいない
 let game = null;
 let cur = null;
 let loupe = null; // { x, y, lift: 指でさわっている }
 let anim = 0;
 const yard = $('yard');
 const yctx = yard.getContext('2d');
-let yscale = 1; // 庭の1が、画面の何 px か
+let yscale = 1; // 庭の1が画面の何 px か
 const dpr = () => Math.min(3, window.devicePixelRatio || 1);
 
 // ---------- はじめの画面 ----------
@@ -328,7 +328,7 @@ function begin(puzzle) {
   }
   const p = params(lv);
   say(
-    p.back ? '同じ足あとが2本、行きと帰りです。\nつま先が縁側を向くほうが、帰り' : p.glove ? (p.snow ? '手ぶくろが落ちて、雪もふりました。\n手ぶくろの下と上の足あとを、見てみてください' : '手ぶくろが落ちています。下になった足あとと、\n上からふんだ足あとを、さがしてください') : p.snow && p.man ? 'とちゅうで雪だるまができて、雪もふりました' : p.snow ? 'とちゅうで、雪がもう一度ふりました。前の足あとは、うすくなっています' : p.man ? '雪だるまは、いつできたのでしょう。足あとと同じように、順番に入れます' : '庭にさわると、大きく見える。\nカードは、通った順に押す',
+    p.back ? '同じ足あとが2本、行きと帰りです。\nつま先が縁側を向くほうが帰り' : p.glove ? (p.snow ? '手ぶくろが落ちて、雪もふりました。\n手ぶくろの下と上の足あとを見てみてください' : '手ぶくろが落ちています。下になった足あとと、\n上からふんだ足あとをさがしてください') : p.snow && p.man ? 'とちゅうで雪だるまができて、雪もふりました' : p.snow ? 'とちゅうで、雪がもう一度ふりました。前の足あとは、うすくなっています' : p.man ? '雪だるまは、いつできたのでしょう。足あとと同じように順番に入れます' : '庭にさわると、大きく見える。\nカードは通った順に押す',
   );
   app.dataset.screen = 'play';
   buildCards();
@@ -572,12 +572,12 @@ cardsBox.addEventListener('click', (e) => {
 // ---------- 答え合わせ ----------
 const LOOK = {
   cross: '丸のところで、どちらの足あとが上にあるか、見てみてください',
-  under: '雪だるまの下に、入りこんでいる足あとがあります',
-  round: '雪だるまを、よけて歩いた足あとがあります',
-  faint: 'ここには、上から雪がつもっています',
-  clear: 'ここには、雪がつもっていません',
+  under: '雪だるまの下に入りこんでいる足あとがあります',
+  round: '雪だるまをよけて歩いた足あとがあります',
+  faint: 'ここには上から雪がつもっています',
+  clear: 'ここには雪がつもっていません',
   on: '手ぶくろは、この足あとの上に落ちています',
-  stepped: '手ぶくろを、上からふんだ足あとがあります',
+  stepped: '手ぶくろを上からふんだ足あとがあります',
 };
 function point(c, lead) {
   cur.ring = { x: c.x, y: c.y };
@@ -610,7 +610,7 @@ function spend() {
   const g = game;
   if (g.cleared) postResult(`だれが先に通った？ レベル${g.level}まで\n${g.cleared}問、順番を当てました`);
   show(
-    `<h2 id="sheetTitle">レベル${g.level}で、おしまい</h2><p>3回を使いきりました。ほんとうは、この順。</p>${logList()}<p class="strong">${g.cleared ? g.cleared + '問、順番を当てました' : 'はじめの1問でした'}</p>` +
+    `<h2 id="sheetTitle">レベル${g.level}でおしまい</h2><p>3回を使いきりました。ほんとうはこの順。</p>${logList()}<p class="strong">${g.cleared ? g.cleared + '問、順番を当てました' : 'はじめの1問でした'}</p>` +
       `<div class="btns"><button class="primary" data-act="again">もう一度</button><button data-act="title">タイトルへ</button></div>`,
     { again: startEndless, title: goTitle },
   );
@@ -620,7 +620,7 @@ function spend() {
 function hint() {
   if (!cur || cur.done) return;
   const c = hintFor(cur.puzzle, cur.order.slice(0, cur.set));
-  if (!c) return say('いまの順で、だいじょうぶです。「この順で決まり」を押してください');
+  if (!c) return say('いまの順でだいじょうぶです。「この順で決まり」を押してください');
   if (game.left === 1) return say('ヒントは1回ぶん使います。\nあと1回なので、もう使えません');
   cur.hints++;
   spend();
@@ -753,7 +753,7 @@ function dailyDone() {
   const line = g.results.map((r, i) => `${i + 1}問目 ${fmtClock(r.t)} ${r.m || r.h ? '○' : '◎'}`).join('、');
   show(
     `<canvas role="img" aria-label="${line}"></canvas><h2 id="sheetTitle">今日の3問、解けました</h2><div class="boot"></div>` +
-      `<p class="strong">${g.replay ? '記録は、最初に解いたときのまま' : streakLine(st)}</p><p>◎ 一度で正解　○ まちがいかヒントあり</p>` +
+      `<p class="strong">${g.replay ? '記録は最初に解いたときのまま' : streakLine(st)}</p><p>◎ 一度で正解　○ まちがいかヒントあり</p>` +
       `<div class="btns"><button data-act="title">はじめの画面へ</button><button class="primary" data-act="endless">どんどん遊ぶ</button></div>`,
     { endless: startEndless, title: goTitle },
     true,
@@ -773,12 +773,12 @@ function stamp() {
 function help() {
   show(
     '<h2 id="sheetTitle">遊び方</h2><ul class="words">' +
-      '<li>足あとが重なったら、<b>上にあるほうが、あと</b>。庭にさわると、大きく見える。</li>' +
+      '<li>足あとが重なったら、<b>上にあるほうがあと</b>。庭にさわると、大きく見える。</li>' +
       '<li>カードを<b>通った順</b>に押す。もう一度押すとはずれ、横に動かすと入れかわる。</li>' +
-      '<li><b>雪がふった</b>　うすい足あとは、ふる前。はっきりしていれば、ふったあと。</li>' +
-      '<li><b>雪だるま</b>　下にもぐった足あとは、できる前。よけていれば、できたあと。</li>' +
-      '<li><b>手ぶくろ</b>　下になった足あとは、落ちる前。ふんでいれば、落ちたあと。</li>' +
-      '<li><b>行きと帰り</b>　つま先が縁側を向くほうが、帰り。</li>' +
+      '<li><b>雪がふった</b>　うすい足あとはふる前。はっきりしていれば、ふったあと。</li>' +
+      '<li><b>雪だるま</b>　下にもぐった足あとはできる前。よけていれば、できたあと。</li>' +
+      '<li><b>手ぶくろ</b>　下になった足あとは落ちる前。ふんでいれば、落ちたあと。</li>' +
+      '<li><b>行きと帰り</b>　つま先が縁側を向くほうが帰り。</li>' +
       '<li class="keys">キー: 矢印 むしめがね、Tab と Enter カード、[ ] 前後へ、H ヒント、M 音</li>' +
       '</ul><div class="btns"><button class="primary" data-act="ok">とじる</button></div>',
     { ok: closeSheet },

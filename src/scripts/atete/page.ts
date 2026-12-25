@@ -74,7 +74,7 @@ export function initAtete(signal: AbortSignal): void {
       main!.textContent = 'リンクを送る';
     }
     if (next === 'guess') {
-      say(handed ? 'スマホをわたしてください。出した人の答えは、どれだと思う？' : '送った人の答えが、かくれています。どれだと思う？', one.ask);
+      say(handed ? 'スマホをわたしてください。出した人の答えはどれだと思う？' : '送った人の答えがかくれています。どれだと思う？', one.ask);
       seat('a', handed ? '出した人の答え' : '送った人の答え', null);
       other!.hidden = true;
     }
@@ -108,7 +108,7 @@ export function initAtete(signal: AbortSignal): void {
     later(quick ? 0 : 1700, () => {
       say(
         one.ask,
-        back ? (hit ? '相手は、当てました！' : '相手は、はずれ！') : hit ? '当たり！' : 'はずれ！',
+        back ? (hit ? '相手は当てました！' : '相手は、はずれ！') : hit ? '当たり！' : 'はずれ！',
         hit ? '' : back ? `相手の予想は「${one.answers[thought]}」でした。` : `${handed ? '出した人' : '送った人'}は「${one.answers[got.a]}」。あなたの予想は「${one.answers[thought]}」でした。`,
       );
     });
@@ -118,7 +118,7 @@ export function initAtete(signal: AbortSignal): void {
       $('say').textContent = end.say;
       happen!.hidden = false;
       main!.hidden = false;
-      main!.textContent = back ? 'こんどは、ほかの問いを送る' : handed ? 'つぎの問いへ' : 'わたしの答えも、相手に見せる';
+      main!.textContent = back ? 'こんどはほかの問いを送る' : handed ? 'つぎの問いへ' : 'わたしの答えも相手に見せる';
       other!.hidden = back || handed;
       other!.textContent = 'こんどは、わたしが出す';
     });
@@ -129,7 +129,7 @@ export function initAtete(signal: AbortSignal): void {
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
       try {
         await navigator.share({ text, url });
-        note!.textContent = '返事は、待たなくて大丈夫です。';
+        note!.textContent = '返事は待たなくて大丈夫です。';
         return;
       } catch (error) {
         if ((error as Error).name === 'AbortError') return;
@@ -201,7 +201,7 @@ export function initAtete(signal: AbortSignal): void {
     if (!letter) {
       show('ask');
       // What stood behind the # is never written out.
-      note!.textContent = 'このリンクは、ひらけませんでした。とちゅうで切れているかもしれません。';
+      note!.textContent = 'このリンクはひらけませんでした。とちゅうで切れているかもしれません。';
       return;
     }
     q = letter.q;

@@ -176,7 +176,7 @@ export function chatMessage(result: Result, people: readonly Person[], paid: rea
     const name = result.lines[result.absorber]!.name;
     const who =
       result.absorberRole === 'organizer' ? `幹事の${name}` : name;
-    out.push(`端数の${yen(result.leftover)}は、${who}が持ちます`);
+    out.push(`端数の${yen(result.leftover)}は${who}が持ちます`);
   }
   const left = result.lines.filter((_, i) => !paid[i]);
   if (paid.some(Boolean)) out.push(left.length ? `まだの人: ${left.map((l) => l.name).join('、')}` : '全員ぶん、受けとりました');

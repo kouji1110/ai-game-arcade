@@ -61,14 +61,14 @@ export function later(id, a, b, gens = LATER) {
     const name = LAND[place].name;
     if (!a.here[place] && !b.here[place]) return `${head}${name}には、まだだれもいません。`;
     if (!b.here[place]) return `${head}${name}には、だれもいなくなりました。`;
-    const count = `${name}の子は、${shift(a.here[place], b.here[place])}。`;
+    const count = `${name}の子は${shift(a.here[place], b.here[place])}。`;
     if (!a.here[place]) return head + count;
-    if (place === 'iwa') return `${head}${count}のぼる速さは、${shift(a.climb, b.climb, speed)}。`;
-    if (place === 'tani') return `${head}${count}浮いていられる子は、${shift(a.fly, b.fly)}。`;
-    return `${head}${count}背の平均は、${shift(a.tall[place], b.tall[place], m)}。`;
+    if (place === 'iwa') return `${head}${count}のぼる速さは${shift(a.climb, b.climb, speed)}。`;
+    if (place === 'tani') return `${head}${count}浮いていられる子は${shift(a.fly, b.fly)}。`;
+    return `${head}${count}背の平均は${shift(a.tall[place], b.tall[place], m)}。`;
   }
-  if (id === 'samuku' || id === 'atataka') return `${head}島の子は、${shift(a.n, b.n)}。重さの平均は、${shift(a.mass, b.mass, (v) => `${Math.round(v)}kg`)}。`;
-  if (id === 'kiba') return `${head}きばのある子は、${shift(a.fang, b.fang)}。この間に食べられた子は、${heads(b.kills - a.kills)}。`;
+  if (id === 'samuku' || id === 'atataka') return `${head}島の子は${shift(a.n, b.n)}。重さの平均は、${shift(a.mass, b.mass, (v) => `${Math.round(v)}kg`)}。`;
+  if (id === 'kiba') return `${head}きばのある子は${shift(a.fang, b.fang)}。この間に食べられた子は${heads(b.kills - a.kills)}。`;
   if (id === 'hashi') return `${head}だれかが暮らす場所は、6つのうち${a.places === b.places ? `${b.places}つのまま` : `${a.places}つから${b.places}つに`}。`;
-  return `${head}島の子は、${shift(a.n, b.n)}。`;
+  return `${head}島の子は${shift(a.n, b.n)}。`;
 }

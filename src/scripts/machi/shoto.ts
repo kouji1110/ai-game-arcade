@@ -51,7 +51,7 @@ export function openShoto(root: HTMLElement, { refs, titles, now, clock, fixed, 
     const gone = on && on.since > EVENTS[on.kind].gone ? on : past;
     const lines = on && gone !== on ? ['はじまりました。', '町を見ていてください']
       : left && left <= 90 ? [`あと${left}秒。`, EVENTS[coming!.kind].soon]
-      : [...(gone && (!coming || gone.since < 150) ? [`${EVENTS[gone.kind].after}。`] : []), ...(coming ? [`${coming.time}（あと${Math.ceil(left / 60)}分）。`, EVENTS[coming.kind].soon] : ['あしたの22時は、また別のものが'])];
+      : [...(gone && (!coming || gone.since < 150) ? [`${EVENTS[gone.kind].after}。`] : []), ...(coming ? [`${coming.time}（あと${Math.ceil(left / 60)}分）。`, EVENTS[coming.kind].soon] : ['あしたの22時はまた別のものが'])];
     // Nobody should miss it behind their own constellation.
     if (on && on.since < 2 && dialog.open) dialog.close();
     // While something passes, the button makes room for the town.
@@ -182,9 +182,9 @@ export function openShoto(root: HTMLElement, { refs, titles, now, clock, fixed, 
   button.addEventListener('click', () => {
     canvas.hidden = save.hidden = !homes.length;
     words.textContent =
-      homes.length > 1 ? `入った家が、星になりました。名前は、はじめに入った作品から。もう1軒入ると、星が1つふえます。`
+      homes.length > 1 ? `入った家が星になりました。名前は、はじめに入った作品から。もう1軒入ると、星が1つふえます。`
       : homes.length ? '星が1つ。もう1軒入ると、線でつながります。'
-      : 'まだ、星がありません。どこか1軒に入ると、その家が星になります。22時30分に、町の明かりがもどります。';
+      : 'まだ星がありません。どこか1軒に入ると、その家が星になります。22時30分に町の明かりがもどります。';
     dialog.showModal();
     if (homes.length) void document.fonts.load("800 60px 'M PLUS Rounded 1c'", name).catch(() => []).then(paint);
   }, { signal });

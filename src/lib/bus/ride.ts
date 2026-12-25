@@ -112,7 +112,7 @@ export function startBus(signal: AbortSignal): void {
   /** What the driver adds before stop `s`. */
   const note = (s: number): string | undefined => {
     if (stopOf(tortoise.ref) === s)
-      return tortoise.mood === 'asleep' ? '右側の庭で、カメの部長が寝ています。静かに通ります。' : '右側に、カメの部長が見えます。手をふっても、ふり返しません。';
+      return tortoise.mood === 'asleep' ? '右側の庭でカメの部長が寝ています。静かに通ります。' : '右側にカメの部長が見えます。手をふってもふり返しません。';
     if (s === 2 && radio) return `放送局は、いま「${radio.CORNERS[radio.slotOf(radio.slotNumber(now() / 1000)).kind]}」の時間です。`;
     return undefined;
   };
@@ -145,7 +145,7 @@ export function startBus(signal: AbortSignal): void {
   push.addEventListener('click', () => {
     wants = !wants;
     push.setAttribute('aria-pressed', String(wants));
-    push.textContent = wants ? '次で、とまります' : 'とまります';
+    push.textContent = wants ? '次でとまります' : 'とまります';
     lamp.classList.toggle('is-on', wants);
     if (!wants) return;
     try {

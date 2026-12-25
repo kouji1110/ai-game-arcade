@@ -63,7 +63,7 @@ describe('落とし物', () => {
     const row = lostRow(kept, at('2026-12-25T00:01:00'), [])!;
     expect(row).toMatchObject({ about: 'lost', told: 'lost:nasu', ref: 'story:tantou-fujiwara' });
     expect(lostRow(kept, at('2026-12-26T09:00:00'), [row.told!])).toBeUndefined();
-    expect(lostRow(JSON.stringify({ have: 'keito' }), 0, [])).toMatchObject({ item: 'keito', line: '毛糸の玉の持ち主を、さがしています' });
+    expect(lostRow(JSON.stringify({ have: 'keito' }), 0, [])).toMatchObject({ item: 'keito', line: '毛糸の玉の持ち主をさがしています' });
   });
   it('where the first house one thinks of is the wrong one, that house says why', () => {
     const first = { teruteru: 'game:kousui-kakuritsu', poi: 'game:poi-ichimai', mokuhen: 'game:mae-neko-yoko-sakana', hyoshigi: 'game:yomawari' };

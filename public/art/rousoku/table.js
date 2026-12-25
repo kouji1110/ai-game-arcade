@@ -49,7 +49,7 @@ window.TABLE = function (room, { W, H, CX, BASE, R }) {
   const [near, ng] = sheet();
   thing(ng);
   const DISH = ['#dcd8cb', '#7d8f9a', '#c08a4a', '#40586e'][room.dish];
-  const [still, sg] = sheet(); // 光をかける前の、机の上。ゆっくりしか変わらないので、ときどきだけかく
+  const [still, sg] = sheet(); // 光をかける前の机の上。ゆっくりしか変わらないので、ときどきだけかく
   let turn = 0;
   function desk(g, fire, WAX, s, M) {
       g.globalCompositeOperation = 'source-over'; g.drawImage(far, 0, 0);

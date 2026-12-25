@@ -45,21 +45,21 @@ function firstReply(o) {
     if (!v.on || !v.R.req) return null;
     const t = v.words.join('');
     const first = left('word');
-    if (left('del') && v.words.length && leaky(v.R, t)) return { k: 'del', msg: '前の持ち主の言葉は、消せる', sr: '前の持ち主の言葉が入りました。「1つ消す」ボタンで消せます。', at: '#del' };
+    if (left('del') && v.words.length && leaky(v.R, t)) return { k: 'del', msg: '前の持ち主の言葉は消せる', sr: '前の持ち主の言葉が入りました。「1つ消す」ボタンで消せます。', at: '#del' };
     if (first && v.words.length && fits(v.R, t)) return { msg: 'これで伝わる', sr: 'これで伝わります。送信ボタンで送ります。', at: '#send' };
     const next = way(v.R, v.words)[0];
     const here = (v.page ? v.list : v.list.slice(0, 3)).indexOf(next);
-    if (left('more') && next && here < 0 && (!v.words.length || waited)) return { k: 'more', msg: 'ほかの言葉は、ここ', sr: '「ほかの候補を見る」ボタンで、続きの候補が出ます。', at: '#more' };
+    if (left('more') && next && here < 0 && (!v.words.length || waited)) return { k: 'more', msg: 'ほかの言葉はここ', sr: '「ほかの候補を見る」ボタンで続きの候補が出ます。', at: '#more' };
     if (!first) return null;
     const chip = here < 0 ? '' : '.chip[data-i="' + here + '"]';
     if (!v.words.length) return { msg: '上の言葉をおすと、入る', sr: '候補を選ぶと、言葉が入ります。番号のキーでも選べます。まずは、' + (here + 1) + '番の「' + next + '」。', at: chip };
     if (waited && chip) return { msg: 'つぎは「' + next + '」', sr: 'つぎは、' + (here + 1) + '番の「' + next + '」。', at: chip };
-    return { msg: 'つづきは、前の持ち主のくせ', sr: '続きの候補は、前の持ち主がよく打っていた言葉です。', at: '' };
+    return { msg: 'つづきは前の持ち主のくせ', sr: '続きの候補は、前の持ち主がよく打っていた言葉です。', at: '' };
   }
 
   function show(waited) {
     const l = todo.length ? line(o.view(), waited) : null;
-    lead.hidden = !l || !!o.view().page; // ひらいた候補の上には、重ねない
+    lead.hidden = !l || !!o.view().page; // ひらいた候補の上には重ねない
     hand.toggleAttribute('hidden', !l || !l.at);
     chat.classList.toggle('teach', !!l);
     if (!l) return void (last = '');

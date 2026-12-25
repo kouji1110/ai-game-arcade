@@ -55,7 +55,7 @@ const nextCase = cases[(cases.findIndex((c) => c.slug === item.slug) + 1) % case
           <UsoPaper doc={doc} n={i} />
           {i === 0 && (
             <section class="uso-memo" id="uso-memo" aria-labelledby="uso-memo-title">
-              <h2 id="uso-memo-title">この町で、知っておくこと</h2>
+              <h2 id="uso-memo-title">この町で知っておくこと</h2>
               <ul>{item.quirks.map((q) => <li>{q}</li>)}</ul>
             </section>
           )}
@@ -80,7 +80,7 @@ const nextCase = cases[(cases.findIndex((c) => c.slug === item.slug) + 1) % case
 
     <section class="uso-open" data-uso-open hidden tabindex="-1" aria-labelledby="uso-open-title">
       <p class="uso-kind"><span class="chip chip-hi" data-uso-how></span></p>
-      <h2 id="uso-open-title">うそは、この1行</h2>
+      <h2 id="uso-open-title">うそはこの1行</h2>
       <blockquote data-uso-lie></blockquote>
       <div data-uso-truth></div>
       <p class="uso-go">

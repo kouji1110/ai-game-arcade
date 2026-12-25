@@ -32,7 +32,7 @@ function kaiyakuPhoto(r) {
       g.fillRect(0, 0, 1280, 800);
       t(r.time + 'で、目がさめた', 60, 112, 64, '#ffd873');
       const n = r.dreams.length;
-      t(n ? 'でも、今夜からもとどく夢' : 'もう、夢はとどかない。羊が1匹、見おくっている', 60, 176, 36, '#eceafc');
+      t(n ? 'でも、今夜からもとどく夢' : 'もう夢はとどかない。羊が1匹、見おくっている', 60, 176, 36, '#eceafc');
       const pics = await Promise.all((n ? r.dreams : [svgOf('<path fill="#8fb5d6" d="M0 0h320v200H0z"/><circle cx="250" cy="60" r="26" fill="#fff1b8"/><path d="M0 146q80-34 160-14t160-6v74H0z" fill="#7a9a5b"/>' + sheepAt(130, 124, 1.3))]).map(load));
       const cols = n <= 1 ? 1 : n <= 4 ? 2 : 3;
       const rows = Math.max(1, Math.ceil(n / cols));

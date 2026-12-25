@@ -7,12 +7,12 @@ export const RIVALS = ['chichi', 'jii', 'mio'];
 
 /** だれか1人が行けばすむ用事。limit は待ってもらえる秒数。 */
 export const ERRANDS = {
-  mikan: { say: 'みかんが、もうない', ask: '箱から取ってくるのは？', limit: 8, none: 'みかんは、来ませんでした', gift: 1, back: 'みかんを1つ、先に食べた' },
+  mikan: { say: 'みかんがもうない', ask: '箱から取ってくるのは？', limit: 8, none: 'みかんは来ませんでした', gift: 1, back: 'みかんを1つ、先に食べた' },
   yakan: { say: 'やかんが鳴ってる！', ask: '火をとめるのは？', limit: 5, none: 'ふきこぼれて、全員でふきそうじ' },
-  denwa: { say: '電話が鳴ってる', ask: '廊下の、寒いところ', limit: 7, none: 'おばさんからの電話でした。あとで怒られます' },
-  touyu: { say: 'ストーブの灯油が切れた', ask: '外まで、くみに行くのは？', limit: 9, none: '部屋が、どんどん冷えていく' },
-  furo: { say: 'おふろが、わいたよ', ask: 'いちばんに入るのは？', limit: 8, none: 'おふろが、ぬるくなりました', gift: 1, back: 'いちばんぶろだった' },
-  mado: { say: 'だれか、窓をしめて', ask: '雪が入ってきてる', limit: 6, none: 'みかんの上に、雪がつもりました' },
+  denwa: { say: '電話が鳴ってる', ask: '廊下の寒いところ', limit: 7, none: 'おばさんからの電話でした。あとで怒られます' },
+  touyu: { say: 'ストーブの灯油が切れた', ask: '外までくみに行くのは？', limit: 9, none: '部屋がどんどん冷えていく' },
+  furo: { say: 'おふろがわいたよ', ask: 'いちばんに入るのは？', limit: 8, none: 'おふろが、ぬるくなりました', gift: 1, back: 'いちばんぶろだった' },
+  mado: { say: 'だれか、窓をしめて', ask: '雪が入ってきてる', limit: 6, none: 'みかんの上に雪がつもりました' },
 };
 
 /**
@@ -20,8 +20,8 @@ export const ERRANDS = {
  * 来なければ待った人が−2点。だれも行かなければ全員−1点。3人め（2人めから TOGETHER 秒のうち）は−1点。
  */
 export const PAIRS = {
-  kadomatsu: { say: '門松が、雪でたおれた', ask: '2人いないと、起こせない', limit: 6, done: '門松を起こした' },
-  monooki: { say: '物置の屋根が、雪だらけ', ask: '雪おろしは、2人いないと', limit: 6, done: '雪をおろした' },
+  kadomatsu: { say: '門松が雪でたおれた', ask: '2人いないと、起こせない', limit: 6, done: '門松を起こした' },
+  monooki: { say: '物置の屋根が雪だらけ', ask: '雪おろしは、2人いないと', limit: 6, done: '雪をおろした' },
 };
 export const WAIT = 3;
 
@@ -190,7 +190,7 @@ export function plan(who, round, went, rng) {
     }
     if (who === 'mio' && round.lead === 'mio') return { go: null, moves: [speaks], say: 'あにきが行くなら', follow: { ani: between(0.7, 1.1, rng) } };
     // だれも行かない回も、だまっていない（合図がないと、何にかければいいか分からない、という声）
-    if (who === 'chichi' && round.lead === 'none') return { go: null, moves: [speaks], say: '今日は、出ないぞ' };
+    if (who === 'chichi' && round.lead === 'none') return { go: null, moves: [speaks], say: '今日は出ないぞ' };
     return { go: null, moves: [] };
   }
   if (round.kind === 'last') {

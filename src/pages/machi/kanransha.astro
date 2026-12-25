@@ -21,15 +21,15 @@ const data = { houses, land: LAND, colours: GONDOLAS, base: joinBase(base, 'mach
 const count = houses.length;
 ---
 
-<BaseLayout title="観覧車に乗る" description="となり町を、空から見る2分半。上がるほど、ゲームや小説の家が、遠くまで見えてきます。家を押すと、そこへ行けます。" town="page:machi/kanransha/">
+<BaseLayout title="観覧車に乗る" description="となり町を空から見る2分半。上がるほどゲームや小説の家が、遠くまで見えてきます。家を押すと、そこへ行けます。" town="page:machi/kanransha/">
   <div class="kan" data-kan>
     <div class="kan-window">
-      <canvas role="img" aria-label="観覧車の窓から見た、となり町。家が、手前から山のほうまで並んでいる"></canvas>
+      <canvas role="img" aria-label="観覧車の窓から見た、となり町。家が手前から山のほうまで並んでいる"></canvas>
       <p class="back kan-back"><a href={machiPath(base)}>← 町の地図</a></p>
     </div>
     <div class="kan-desk">
       <h1>観覧車に乗る</h1>
-      <p class="kan-say" data-say aria-live="polite">1周、2分半。町の{count}軒が、上から見えます。</p>
+      <p class="kan-say" data-say aria-live="polite">1周、2分半。町の{count}軒が上から見えます。</p>
       <div class="kan-do">
         <button type="button" class="btn btn-hi" data-go>乗る</button>
         <a class="btn btn-hi" data-more hidden></a>

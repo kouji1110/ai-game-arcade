@@ -69,11 +69,11 @@ export function makeFinale(c) {
       }
       if (part === 'out' && t > 1.8 && wake === 2) {
         wake = 3;
-        say('どうして、知っているんだろう。');
+        say('どうして知っているんだろう。');
       }
       if (part === 'out' && t > 7.2 && wake === 3) {
         wake = 4;
-        c.ask('あの人の降りる駅は、まだ知らない。', 'おわり', () => c.done());
+        c.ask('あの人の降りる駅はまだ知らない。', 'おわり', () => c.done());
       }
     },
     paint() {

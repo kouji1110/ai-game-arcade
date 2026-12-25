@@ -34,7 +34,7 @@ const kinds: Kind[] = ['a', 'k', 'b'];
         <div class="ft-bar" role="group" aria-label="置き方を変える">
           <button type="button" class="ft-act" data-alt><span>別の<br />置き方</span><small data-alt-n></small></button>
           <button type="button" class="ft-act" data-head><span>頭の<br />向き</span><small data-head-n>おまかせ</small></button>
-          <button type="button" class="ft-act" data-overlap aria-pressed="false"><span>少し<br />重ねる</span><small>いまは、なし</small></button>
+          <button type="button" class="ft-act" data-overlap aria-pressed="false"><span>少し<br />重ねる</span><small>いまはなし</small></button>
         </div>
       </div>
 
@@ -45,7 +45,7 @@ const kinds: Kind[] = ['a', 'k', 'b'];
             <button type="button" class="ft-mine" data-open="room">自分の部屋に直す</button>
           </div>
           <p class="ft-headline" data-headline><span class="nw">4人</span><span class="nw">ねられます</span></p>
-          <p class="ft-sub" data-sub><span class="nw">6畳に、</span><span class="nw">おとな2・子ども2</span></p>
+          <p class="ft-sub" data-sub><span class="nw">6畳に</span><span class="nw">おとな2・子ども2</span></p>
           <ul class="ft-tips" data-tips></ul>
         </div>
 
@@ -89,9 +89,9 @@ const kinds: Kind[] = ['a', 'k', 'b'];
         </section>
 
         <section class="ft-pane" data-pane="door" aria-label="入口と家具" hidden>
-          <p class="ft-label">入口（ふすま）は、絵のどの辺？</p>
+          <p class="ft-label">入口（ふすま）は絵のどの辺？</p>
           <div class="ft-seg ft-four" role="group" aria-label="入口の辺" data-door-side></div>
-          <p class="ft-label">その辺の、どこ？</p>
+          <p class="ft-label">その辺のどこ？</p>
           <div class="ft-seg" role="group" aria-label="入口の位置" data-door-spot></div>
           <p class="ft-label">よけるもの（たんす、テレビ台など）</p>
           <div data-furniture></div>
@@ -244,9 +244,9 @@ const kinds: Kind[] = ['a', 'k', 'b'];
         bubble(
           note ||
             (!way
-              ? `${person.name}は、出られません`
+              ? `${person.name}は出られません`
               : names.length
-                ? `${person.name}は、トイレまでに${names.length}人またぎます`
+                ? `${person.name}はトイレまでに${names.length}人またぎます`
                 : `${person.name}は、だれもまたぎません`),
         );
         if (!way) chunks(say, `${person.name}は、`, '家具にふさがれて', '出られません。');
@@ -257,7 +257,7 @@ const kinds: Kind[] = ['a', 'k', 'b'];
         }
         const on = state.restless === person.id;
         restless.setAttribute('aria-pressed', String(on));
-        restless.textContent = on ? `${person.name}は、よく起きる人 ✓` : `${person.name}を「よく起きる人」にする`;
+        restless.textContent = on ? `${person.name}はよく起きる人 ✓` : `${person.name}を「よく起きる人」にする`;
       } else {
         chunks(say, 'だれも', 'ねていません。');
         bubble('');
@@ -267,7 +267,7 @@ const kinds: Kind[] = ['a', 'k', 'b'];
       button.disabled = done && !fewer;
       button.textContent = done ? (fewer ? 'ふつうの並べ方にもどす' : 'これがいちばん少ない置き方') : 'またぐ人をへらす';
       if (l) {
-        const sum = el('span', 'ft-total', l.total ? `全員で、のべ${l.total}人またぎます。` : '全員、だれもまたぎません。');
+        const sum = el('span', 'ft-total', l.total ? `全員でのべ${l.total}人またぎます。` : '全員、だれもまたぎません。');
         say.append(sum);
       }
       if (note) say.append(el('strong', 'ft-note', note));
@@ -300,7 +300,7 @@ const kinds: Kind[] = ['a', 'k', 'b'];
       q<HTMLButtonElement>('[data-alt]').disabled = solved.layouts.length < 2;
       q('[data-head-n]').textContent = ['おまかせ', 'ぎゃく向き', '左・上へ', '右・下へ'][state.head]!;
       q('[data-overlap]').setAttribute('aria-pressed', String(state.overlap));
-      q('[data-overlap] small').textContent = state.overlap ? '10cmまで' : 'いまは、なし';
+      q('[data-overlap] small').textContent = state.overlap ? '10cmまで' : 'いまはなし';
       night();
       if (!l) q('[data-who]').replaceChildren();
 
@@ -540,7 +540,7 @@ const kinds: Kind[] = ['a', 'k', 'b'];
       store();
       compute();
       if (state.restless) {
-        note = 'この人を、入口へ出やすい布団にしました。';
+        note = 'この人を入口へ出やすい布団にしました。';
         night();
       }
     });

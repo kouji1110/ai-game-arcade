@@ -30,7 +30,7 @@ const base = import.meta.env.BASE_URL;
       box.hidden = !radio.playing;
       const sec = Date.now() / 1000;
       const slot = onChannel(radio.channel, slotNumber(sec));
-      now.textContent = slot.cafe ? `${slot.cafe.seated ? '休みまで、あと' : '休み、あと'}${cafeLeft(slot, sec)}分　曲「${slot.title}」` : slot.spot ? `町の音　${slot.spot.name}` : sec - slot.start >= slot.tune.at ? `曲「${slot.tune.title}」` : slot.corner;
+      now.textContent = slot.cafe ? `${slot.cafe.seated ? '休みまであと' : '休み、あと'}${cafeLeft(slot, sec)}分　曲「${slot.title}」` : slot.spot ? `町の音　${slot.spot.name}` : sec - slot.start >= slot.tune.at ? `曲「${slot.tune.title}」` : slot.corner;
     };
     box.querySelector('[data-radio-mini-stop]')?.addEventListener('click', () => radio.stop());
     radio.onChange(show, signal);

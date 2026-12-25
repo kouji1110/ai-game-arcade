@@ -10,7 +10,7 @@ const base = import.meta.env.BASE_URL;
 const nearest = Math.min(...ITEMS.filter((i) => i.act !== 'chase').map((i) => i.km));
 // The shelf: one spine to a volume. No living creature stands for ミクロ.
 const BOOKS = [
-  { id: 'uchuu', title: '宇宙', href: spacePath(base), pic: '/zukan/pulsar.jpg', count: ITEMS.length, line: `お届けは、最短で${byTrain(nearest)}` },
+  { id: 'uchuu', title: '宇宙', href: spacePath(base), pic: '/zukan/pulsar.jpg', count: ITEMS.length, line: `お届けは最短で${byTrain(nearest)}` },
   { id: 'umi', title: '深海', href: seaPath(base), pic: '/zukan/umi/kairoudouketsu.jpg', count: SEA.length, line: '下へ送ると、もぐります' },
   { id: 'mikuro', title: 'ミクロ', href: microPath(base), pic: '/zukan/mikuro/shio.jpg', count: MICRO.length, line: '下へ送ると、小さくなります' },
   { id: 'musubi', title: '結び目', href: knotPath(base), pic: '/zukan/musubi/chou.jpg', count: KNOTS.length, line: '下まで、1本のひもです' },

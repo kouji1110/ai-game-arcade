@@ -100,7 +100,7 @@ function drawStage(now, slap) {
   const soon = (stage.late ?? []).filter((l) => l.after > now.turn);
   $('papers').innerHTML = soon.map((l) => `<div class="paper soon"><b>？</b><small>あと${l.after - now.turn}回</small></div>`).reverse().join('')
     + now.papers.map((p, i) => `<div class="paper${will === p ? ' will' : ''}" style="--r:${[-2, 1.5, -1, 2, -1.5, 1][i % 6]}deg"><span>${cut(p)}</span>${icons(tailBy[p].of)}</div>`).join('')
-    + (now.papers.length || soon.length ? '' : '<p class="count">もう、紙がない</p>');
+    + (now.papers.length || soon.length ? '' : '<p class="count">もう紙がない</p>');
   $('papers').setAttribute('aria-label', '子どもが足す言葉。左から順に使う');
   if (sel) $('board').innerHTML = said(esc(sel), will ?? null, 'may');
   else boardNow(slap);
@@ -110,14 +110,14 @@ function drawStage(now, slap) {
     const on = can.includes(s);
     return `<button class="sign${gone ? ' gone' : ''}${sel === s ? ' on' : ''}${nextLetter && s !== sel && headOf(s) === nextLetter ? ' next' : ''}${tell === s ? ' tell' : ''}" data-s="${s}" ${on ? '' : 'disabled'} aria-label="${s}、${KIND[wordOf[s].k]}">${ICON[wordOf[s].k]}${cut(s)}</button>`;
   }).join('');
-  $('msg').innerHTML = busy ? '' : note || (sel ? sayLine(will, nextLetter, now) : now.letter ? `<b>「${now.letter}」</b>から始まる言葉を、えらぶ` : '');
+  $('msg').innerHTML = busy ? '' : note || (sel ? sayLine(will, nextLetter, now) : now.letter ? `<b>「${now.letter}」</b>から始まる言葉をえらぶ` : '');
   $('msg').hidden = !$('msg').innerHTML;
 }
 function sayLine(will, letter, now) {
   const rest = will && stage.words.some((s) => s !== sel && !now.used.includes(s) && headOf(s) === letter);
   // はじめの3つでは、どの紙がつくのかも言う
   const how = will && mode.n < 3 ? `${ICON[wordOf[sel].k]}のついた、いちばん左の紙がつく<br>` : '';
-  const come = !will ? '足せる紙が、ない！' : rest ? `つぎは「${letter}」から` : `「${letter}」から始まる言葉が、ない`;
+  const come = !will ? '足せる紙がない！' : rest ? `つぎは「${letter}」から` : `「${letter}」から始まる言葉がない`;
   return `${how}${come}<br><button class="btn main" data-say>言う</button>`;
 }
 function drawBack(now, slap) {
@@ -131,7 +131,7 @@ function drawBack(now, slap) {
   const all = stage.tails;
   $('signs').innerHTML = all.map((p, i) => `<button class="paper${now.papers.includes(p) ? '' : ' gone'}${sel === p ? ' will' : ''}${tell === p ? ' tell' : ''}" data-s="${p}" style="--r:${[-1.5, 1, -0.5, 1.5, -1][i % 5]}deg" ${can.includes(p) ? '' : 'disabled'} aria-label="${p}"><span>${cut(p)}</span>${icons(tailBy[p].of)}</button>`).join('');
   const left = stage.goal - now.turn;
-  $('msg').innerHTML = busy ? '' : note || (sel ? `${left === 1 ? '駅に、着きます' : next ? `つぎは、たぶん「${next}」` : `「${tailOf(sel)}」は、言う言葉がなさそう`}<br><button class="btn main" data-say>足す</button>` : `<b>${ICONWORD(now.word)}</b>に足せる紙を、えらぶ<br>駅まで、あと${left}回`);
+  $('msg').innerHTML = busy ? '' : note || (sel ? `${left === 1 ? '駅に着きます' : next ? `つぎは、たぶん「${next}」` : `「${tailOf(sel)}」は、言う言葉がなさそう`}<br><button class="btn main" data-say>足す</button>` : `<b>${ICONWORD(now.word)}</b>に足せる紙をえらぶ<br>駅まであと${left}回`);
   $('msg').hidden = !$('msg').innerHTML;
 }
 const ICONWORD = (w) => `「${w}」`;
@@ -224,17 +224,17 @@ function finish(won) {
     if (won) {
       const l = tailOf(chain.at(-1)[1]);
       mood = 'smug'; shout = `「${l}」かあ。`;
-      title = '駅に、着きました';
-      text = `「つぎ帰ってくるまでに、考えとく」<br>みかんの箱は、まだうしろの席にあります。ベルトをして。`;
-    } else { mood = 'idle'; title = 'しりとりが、おわってしまった'; text = now.done === 'mute' ? '言葉の出てこない字で、わたしてしまいました。' : `「${now.word}」に足せる紙が、もうありません。`; }
+      title = '駅に着きました';
+      text = `「つぎ帰ってくるまでに考えとく」<br>みかんの箱はまだうしろの席にあります。ベルトをして。`;
+    } else { mood = 'idle'; title = 'しりとりが、おわってしまった'; text = now.done === 'mute' ? '言葉の出てこない字でわたしてしまいました。' : `「${now.word}」に足せる紙がもうありません。`; }
   } else if (won) {
     mood = 'sleep'; shout = stage.age >= 14 ? '……。' : '……すう。';
-    title = free ? `${now.turn}回めで、おわった` : 'しりとりが、おわった';
+    title = free ? `${now.turn}回めでおわった` : 'しりとりが、おわった';
     text = free ? '10枚ぜんぶ、使わせました。' : stage.after;
   } else {
     mood = 'smug'; shout = stage.age >= 14 ? 'はい、勝ち。' : 'かった！ もういっかい！';
     title = free ? `${now.turn}回、つづいた` : '負けました';
-    text = free ? `「${now.letter}」のつく「ん」の言葉は、むずかしい。` : `「${now.letter}」から始まる言葉が、もうありません。`;
+    text = free ? `「${now.letter}」のつく「ん」の言葉はむずかしい。` : `「${now.letter}」から始まる言葉がもうありません。`;
   }
   if (won) play.win(); else play.lose();
   if (free) save.free = Math.max(save.free, now.turn);
@@ -316,7 +316,7 @@ $('typing').addEventListener('submit', (ev) => {
   const text = $('word').value;
   const bad = wrong(text, now.letter, now.used);
   if (bad) { mood = 'think'; shout = bad; note = ''; draw(); $('word').focus({ preventScroll: true }); return $('word').select(); }
-  const word = kanaOnly(text); // 見せるのも、ひらがなで（字の形を、ぜんぶは持っていない）
+  const word = kanaOnly(text); // 見せるのも、ひらがなで（字の形をぜんぶは持っていない）
   const tail = now.papers[0];
   const next = { letter: tail ? tailOf(tail) : null, used: [...now.used, kanaOnly(word)], papers: now.papers.slice(1), turn: now.turn + 1, done: tail ? null : 'win', help: now.help };
   $('word').value = '';
@@ -331,7 +331,7 @@ $('help3').onclick = () => {
   if (!list.length) return;
   now.help--;
   $('word').value = list[Math.floor(Math.random() * list.length)].s;
-  note = 'これは、どう？ 「言う」で、言えます';
+  note = 'これはどう？ 「言う」で、言えます';
   draw();
 };
 $('giveUp').onclick = () => { if (!busy) finish(false); };
@@ -362,8 +362,8 @@ function card(html) { from = document.activeElement; $('card').innerHTML = html;
 const shut = () => { $('sheet').hidden = true; from?.focus?.({ preventScroll: true }); };
 $('goHelp').onclick = () => card(`<h2 id="cardTitle">遊び方</h2><ul>
 <li>「ん」で終わる言葉を言って、しりとりを終わらせます。</li>
-<li>うしろの席の子は、紙に書いた言葉を足して、続けてきます。足した言葉のさいごの字から、つぎを言います。</li>
-<li>紙がつくのは、同じしるしの言葉だけ。${ICON.t}食べもの、${ICON.a}生きもの、${ICON.m}もの。</li>
+<li>うしろの席の子は、紙に書いた言葉を足して続けてきます。足した言葉のさいごの字から、つぎを言います。</li>
+<li>紙がつくのは同じしるしの言葉だけ。${ICON.t}食べもの、${ICON.a}生きもの、${ICON.m}もの。</li>
 <li>つく紙が何枚もあるときは、いちばん左の紙。1枚は1回だけ。</li>
 <li>足せる紙がなくなれば、あなたの勝ち。言える言葉がなくなったら、負け。</li></ul><button class="btn main" data-shut>とじる</button>`);
 $('goList').onclick = () => card(`<h2 id="cardTitle">帰り道</h2><div class="list">${STAGES.map((s, i) => `<button data-n="${i}" ${i && !save.done[i - 1] && !save.done[i] ? 'disabled' : ''}>${s.age}さい<small>${i && !save.done[i - 1] && !save.done[i] ? 'まだ' : s.where}</small></button>`).join('')}</div><button class="btn" data-shut>とじる</button>`);

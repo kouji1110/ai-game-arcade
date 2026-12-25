@@ -27,7 +27,7 @@ const lift = byLift(item.m);
     <div class="zk-one">
       <SpecimenCase picture={`/zukan/umi/${item.slug}.jpg`} label={`${item.name}の標本`} />
       <div class="zk-say">
-        <p class="back"><a href={seaPath(base)}>← 海面から、もぐりなおす</a></p>
+        <p class="back"><a href={seaPath(base)}>← 海面からもぐりなおす</a></p>
         <p class="zk-code num">{seaCode(item)}　{item.m.toLocaleString('ja-JP')}m</p>
         <h1>{item.yomi}</h1>
         <p class="zk-name">{item.name}</p>
@@ -97,7 +97,7 @@ const lift = byLift(item.m);
     const cup = () => {
       const m = Number(press!.value);
       root.querySelector('[data-press-m]')!.textContent = `${m.toLocaleString('ja-JP')}m`;
-      view.tell(`右のカップは、高さ ${(13.5 - (7 * m) / 5000).toFixed(1)}cm。${m === 5000 ? 'つまみを左へ動かすと、海面へもどります。' : ''}`);
+      view.tell(`右のカップは高さ ${(13.5 - (7 * m) / 5000).toFixed(1)}cm。${m === 5000 ? 'つまみを左へ動かすと、海面へもどります。' : ''}`);
       return m / 5000;
     };
     const view = viewer(root, {

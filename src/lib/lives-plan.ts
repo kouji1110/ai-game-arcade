@@ -89,7 +89,7 @@ export function plan(lives: readonly LifeState[], crossings: readonly Crossing[]
   }));
   const warnings: string[] = [];
   for (const r of rows) {
-    if (r.upTo > r.diesAt) warnings.push(`${r.short}: ${r.diesAt}歳で亡くなるはずが、${r.upTo}歳まで書いている`);
+    if (r.upTo > r.diesAt) warnings.push(`${r.short}: ${r.diesAt}歳で亡くなるはずが${r.upTo}歳まで書いている`);
     if (r.ended && r.upTo !== r.diesAt) warnings.push(`${r.short}: 完結にしているが、最後の章が${r.diesAt}歳ではない`);
     if (!r.ended && r.upTo === r.diesAt) warnings.push(`${r.short}: 最後の章を書いたので ended: true にする`);
     if (!r.ended && r.nextAge === r.diesAt) warnings.push(`${r.short}: 次の章（${r.nextAge}歳）が最後の章`);

@@ -4,17 +4,17 @@
  */
 export const scene = `
 uniform vec3 uSun, uSunCol, uSky;
-uniform vec4 uKoi[3];    // 鼻先の x, y, z と、向き
+uniform vec4 uKoi[3];    // 鼻先の x, y, z と向き
 uniform vec4 uBend[3];   // 体の曲がり 2つ, ずれ, 長さ
 uniform vec4 uCoat[3];   // 色の種類, もようの番号, ひれの開き, 尾のかたむき
 uniform vec4 uTwigA[150]; // 枝の1ふし: はじまりと太さ
 uniform vec4 uTwigB[150];
 uniform vec4 uFlower[90]; // うつった枝にだけ咲く花
 uniform vec4 uTwigBox;
-uniform vec2 uWood;      // どこまでが枝で、どこまでが雪か。そのあとは、つぼみ
+uniform vec2 uWood;      // どこまでが枝でどこまでが雪か。そのあとは、つぼみ
 uniform vec4 uCrack[6];  // 通る点 x, z、向き、強さ
-uniform vec3 uGlow;      // 日のさす所 x, z と、広さ
-uniform vec4 uOpen;      // 氷の見える所: まん中 x, z と、半径
+uniform vec3 uGlow;      // 日のさす所 x, z と広さ
+uniform vec4 uOpen;      // 氷の見える所: まん中 x, z と半径
 uniform vec4 uLeaf[4];   // 氷にとじこめられた枯れ葉: x, z, 向き, 長さ
 uniform vec4 uSnow;      // 雪もようの場所 x, z、多さ、番号
 const float ICE = 5.0, NI = 1.31, NW = 1.333;
@@ -228,7 +228,7 @@ vec3 through(vec3 p, vec3 up, float n) {
 }
 const vec3 ABS = vec3(0.0135, 0.0070, 0.0105);
 const vec3 MURK = vec3(0.012, 0.023, 0.018);
-vec3 gScale; // いま見ている所の、うろこ: 中心からの遠さ、1まいごとの数、うろこのある所か
+vec3 gScale; // いま見ている所のうろこ: 中心からの遠さ、1まいごとの数、うろこのある所か
 vec3 coat(Hit h) {
   int i = h.id; vec4 c = uCoat[i], b = uBend[i]; float L = b.w; vec3 p = h.q;
   bool fin = h.m == 2; float s = clamp(p.x / L, 0.0, 1.25), sc = min(s, 0.99);
@@ -244,7 +244,7 @@ vec3 coat(Hit h) {
     }
   }
   gScale = vec3(edge, tone, on);
-  at += 0.045 * (vec2(vnoise(vec3(at.x * 13.0, at.y * 2.2, 5.0)), 2.4 * vnoise(vec3(at.x * 13.0, at.y * 2.2, 15.0))) - vec2(0.5, 1.2)); // まっすぐなふちを、くずす
+  at += 0.045 * (vec2(vnoise(vec3(at.x * 13.0, at.y * 2.2, 5.0)), 2.4 * vnoise(vec3(at.x * 13.0, at.y * 2.2, 15.0))) - vec2(0.5, 1.2)); // まっすぐなふちをくずす
   float m = vnoise(vec3(at.x * 5.6, at.y * 0.8 + 4.0, c.y)) + 0.10 * vnoise(vec3(at.x * 17.0, at.y * 3.0, c.y)) - 0.17 * smoothstep(0.8, 1.7, abs(a)) - 0.12 * smoothstep(0.06, 0.0, s) - 0.25 * smoothstep(0.86, 0.95, s);
   float hi = smoothstep(0.476, 0.502, m + 0.012 * (tone - 0.5) * on);
   vec2 ink = at + vec2(0.13, 0.62) * (vec2(vnoise(vec3(at.x * 8.0 + 3.0, at.y * 1.6 + at.x * 7.0, 25.0)), vnoise(vec3(at.x * 8.0 - at.y, at.y * 1.6, 35.0))) - 0.5);

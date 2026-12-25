@@ -143,7 +143,7 @@ function settle(d) {
 function verdict(d) {
   const lose = g.who.lose;
   const s = d.late === undefined ? '' : d.late > 0.004 ? `${d.late.toFixed(2)}秒 おくれ` : d.late < -0.004 ? `${(-d.late).toFixed(2)}秒 早い` : 'ぴったり';
-  if (d.kind === 'early') return ['はやい！', d.lost ? '2回めは、負け' : 'ぽんまで待つ。やりなおし'];
+  if (d.kind === 'early') return ['はやい！', d.lost ? '2回めは負け' : 'ぽんまで待つ。やりなおし'];
   if (d.kind === 'none') return ['出しそこね', 'ぽんで、出す'];
   if (d.kind === 'late') return ['あとだし！', `${s}。ばれた`];
   if (d.kind === 'draw') return ['あいこ', s];
@@ -172,7 +172,7 @@ function finish() {
   $('say').textContent = '';
   const fair = marks.filter((m) => !m.bad);
   const slow = fair.length ? Math.max(...fair.map((m) => m.t)) : 0;
-  const near = !fair.length ? '1回も、出せなかった' : slow > 0.004 ? `ばれなかった中で、いちばんおそい手 ${slow.toFixed(2)}秒` : '1回も、おくれなかった';
+  const near = !fair.length ? '1回も出せなかった' : slow > 0.004 ? `ばれなかった中でいちばんおそい手 ${slow.toFixed(2)}秒` : '1回もおくれなかった';
   let title;
   let line;
   let ok = true;
@@ -189,7 +189,7 @@ function finish() {
     d.tries++;
     d.won ||= ok;
     const p = g.who.prize;
-    title = g.who.lose ? (ok ? '町内会長を、のがれた' : '町内会長に、なった') : ok ? `${p}、もらった` : `${p}、とられた`;
+    title = g.who.lose ? (ok ? '町内会長をのがれた' : '町内会長になった') : ok ? `${p}、もらった` : `${p}、とられた`;
     line = SAID[g.who.id][ok ? 'win' : 'lose'];
     const n = PEOPLE[mode.i + 1];
     $('on').textContent = !ok ? 'もう一度' : n ? `つぎは ${n.name}` : 'かちぬきへ';
@@ -460,7 +460,7 @@ function men() {
 }
 $('goList').onclick = men;
 $('goHelp').onclick = () =>
-  card(`<h2 id="cardTitle">遊び方</h2><ul><li>相手の手は、「ぽん」の少し前にひらきはじめる。見て、勝つ手を押す。</li><li>「ぽん」から0.2秒までは、おくれてもばれない。時計の黄色い所が、その0.2秒。</li><li>0.2秒より前なら、押し直して、手を変えてもいい。</li><li>早すぎると、やりなおし。2回めは負け。</li><li>先に3回勝てば、勝ち。</li><li class="keys">キーボードは、← グー、↓ チョキ、→ パー。</li></ul><button class="btn" data-close>とじる</button>`);
+  card(`<h2 id="cardTitle">遊び方</h2><ul><li>相手の手は、「ぽん」の少し前にひらきはじめる。見て勝つ手を押す。</li><li>「ぽん」から0.2秒までは、おくれてもばれない。時計の黄色い所がその0.2秒。</li><li>0.2秒より前なら、押し直して手を変えてもいい。</li><li>早すぎると、やりなおし。2回めは負け。</li><li>先に3回勝てば、勝ち。</li><li class="keys">キーボードは、← グー、↓ チョキ、→ パー。</li></ul><button class="btn" data-close>とじる</button>`);
 const upNext = () => {
   const i = PEOPLE.findIndex((p) => !save.men[p.id].won);
   return i < 0 ? null : isOpen(i) ? i : 0;

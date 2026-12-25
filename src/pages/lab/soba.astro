@@ -8,9 +8,9 @@ const first = STRANDS * 2 - 1;
 ---
 
 <LabPage slug="soba">
-  <section class="lab-stage sb" data-sb aria-label={`そば${HAND}本を、自分の手で結ぶ`}>
-    <h2>まず、{HAND}本で結んでみる</h2>
-    <p class="sb-lead">まん中はふたの下で、見えません。どの端とどの端が同じそばかは、わからないまま、ぱっと2つ押してください。</p>
+  <section class="lab-stage sb" data-sb aria-label={`そば${HAND}本を自分の手で結ぶ`}>
+    <h2>まず{HAND}本で結んでみる</h2>
+    <p class="sb-lead">まん中はふたの下で見えません。どの端とどの端が同じそばかは、わからないまま、ぱっと2つ押してください。</p>
     <div class="sb-bowl" data-hand>
       <canvas data-scene role="img" aria-label="上から見たどんぶり。ふたのまわりに、そばの端が出ています"></canvas>
       {Array.from({ length: HAND * 2 }, (_, i) => <button type="button" class="sb-end" data-end={i} aria-pressed="false" aria-label={`そばの端 ${i + 1}`} />)}
@@ -24,37 +24,37 @@ const first = STRANDS * 2 - 1;
   </section>
 
   <section class="lab-stage sb" data-sb-many aria-label={`そば${STRANDS}本を結ぶ`}>
-    <h2>{STRANDS}本を、でたらめに結ぶ</h2>
-    <p class="sb-lead">端は{STRANDS * 2}こ。2つずつ{STRANDS}回結びます。輪になったそばは、黄色くなります。</p>
+    <h2>{STRANDS}本をでたらめに結ぶ</h2>
+    <p class="sb-lead">端は{STRANDS * 2}こ。2つずつ{STRANDS}回結びます。輪になったそばは黄色くなります。</p>
     <canvas class="sb-pot" data-pot role="img" aria-label="100本のそばが入ったどんぶり。輪になった分が黄色くなる"></canvas>
     <canvas class="sb-when" data-when role="img" aria-label="何回めの結びで輪ができたかを示す帯"></canvas>
     <p class="sb-count" role="status"><span data-tied>0回結びました</span>　輪 <b class="num" data-many-loops>0</b>こ</p>
     <button type="button" class="btn btn-hi sb-go" data-go>{STRANDS}本を結ぶ</button>
     <div class="sb-rings" data-rings hidden>
-      <h3>できた輪を、長い順に</h3>
+      <h3>できた輪を長い順に</h3>
       <ul role="list" data-ring-list></ul>
       <p class="lab-note">輪の大きさは、つながったそばの本数のとおりです（小さい輪は、見えるように少し大きくしています）。</p>
     </div>
   </section>
 
   <section class="lab-stage sb" data-sb-bowls aria-label={`どんぶり${BOWLS}杯ぶん`}>
-    <h2>どんぶり{BOWLS}杯で、ためす</h2>
-    <p class="sb-lead">{STRANDS}本入りを{BOWLS}杯。1杯ずつ、できた輪を数えます。</p>
+    <h2>どんぶり{BOWLS}杯でためす</h2>
+    <p class="sb-lead">{STRANDS}本入りを{BOWLS}杯。1杯ずつできた輪を数えます。</p>
     <button type="button" class="btn btn-hi sb-go" data-run>{BOWLS}杯ぶん結ぶ</button>
-    <p class="lab-big sb-big" data-tally hidden><span>輪は、平均</span><b data-mean></b><span>こ</span></p>
+    <p class="lab-big sb-big" data-tally hidden><span>輪は平均</span><b data-mean></b><span>こ</span></p>
     <p class="lab-say" role="status" data-sum></p>
-    <canvas class="sb-chart" data-chart role="img" aria-label="輪の数ごとの、どんぶりの数の棒グラフ"></canvas>
+    <canvas class="sb-chart" data-chart role="img" aria-label="輪の数ごとのどんぶりの数の棒グラフ"></canvas>
     <div data-result></div>
   </section>
 
   <Fragment slot="why">
-    <p>端を1つ持って、相手をえらぶところを考えます。結んでいない端がたくさんあるとき、<b>自分のそばの反対の端は、そのうちのたった1つ</b>です。それを引いたときだけ、輪になります。ほかを引けば、そばが長くなるだけです。</p>
-    <p>はじめは、相手が{first}こあるので、輪になるのは{first}回に1回。結ぶたびに端は2つずつへって、{first - 2}回に1回、{first - 4}回に1回……。のこりが少なくなると、3回に1回。さいごの1回は、相手が1つしかないので、かならず輪になります。</p>
-    <p>できる輪の数は、平均すると、この「見こみ」を全部足したものです。</p>
+    <p>端を1つ持って、相手をえらぶところを考えます。結んでいない端がたくさんあるとき、<b>自分のそばの反対の端は、そのうちのたった1つ</b>です。それを引いたときだけ輪になります。ほかを引けば、そばが長くなるだけです。</p>
+    <p>はじめは相手が{first}こあるので、輪になるのは{first}回に1回。結ぶたびに端は2つずつへって、{first - 2}回に1回、{first - 4}回に1回……。のこりが少なくなると、3回に1回。さいごの1回は相手が1つしかないので、かならず輪になります。</p>
+    <p>できる輪の数は平均すると、この「見こみ」を全部足したものです。</p>
     <p class="sb-sum">1 ＋ 1/3 ＋ 1/5 ＋ …… ＋ 1/{first} ＝ {mean.toFixed(2)}こ</p>
     <p>足し算の中身を見ると、さいごの10回ぶんだけで{last.toFixed(2)}こあります。<b>輪の半分より多くは、さいごの10回で生まれます。</b>はじめの90回で生まれる輪は、平均{(mean - last).toFixed(1)}こほどです。</p>
-    <p>本数をふやしても、足されるのは小さな数ばかり。{MANY / 10000}万本にしても、平均は{expected(MANY).toFixed(2)}こです。そばを100倍にして、ふえる輪は{(expected(MANY) - mean).toFixed(1)}こほど。</p>
-    <p class="sb-try"><button type="button" class="btn" data-huge>{MANY / 10000}万本を、いま結ぶ</button><span role="status" data-huge-say></span></p>
+    <p>本数をふやしても、足されるのは小さな数ばかり。{MANY / 10000}万本にしても平均は{expected(MANY).toFixed(2)}こです。そばを100倍にして、ふえる輪は{(expected(MANY) - mean).toFixed(1)}こほど。</p>
+    <p class="sb-try"><button type="button" class="btn" data-huge>{MANY / 10000}万本をいま結ぶ</button><span role="status" data-huge-say></span></p>
   </Fragment>
 </LabPage>
 
@@ -257,9 +257,9 @@ const first = STRANDS * 2 - 1;
       for (let n = 1; n <= 5; n++) usual += tally[n] ?? 0;
       let most = tally.length - 1;
       while (most && !tally[most]) most--;
-      q(third, '[data-sum]').textContent = `${BOWLS}杯のうち${usual}杯は、輪が5こ以下。いちばん多い杯でも${most}こでした。`;
+      q(third, '[data-sum]').textContent = `${BOWLS}杯のうち${usual}杯は輪が5こ以下。いちばん多い杯でも${most}こでした。`;
       key.disabled = false;
-      key.textContent = 'もう一度、ためす';
+      key.textContent = 'もう一度ためす';
       if (!told) done(third);
       told = true;
     };

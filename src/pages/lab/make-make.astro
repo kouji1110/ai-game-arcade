@@ -5,17 +5,17 @@ import LabPage from '../../components/LabPage.astro';
 <LabPage slug="make-make">
   <section class="lab-stage" data-mm>
     <div class="mm-rules">
-      <div><h2>遊びA</h2><p class="mm-coin"><b>49.5<small>%</small></b><span>で勝つ</span></p><p>いつも、ほんの少しだけ負けやすい。</p></div>
+      <div><h2>遊びA</h2><p class="mm-coin"><b>49.5<small>%</small></b><span>で勝つ</span></p><p>いつもほんの少しだけ負けやすい。</p></div>
       <div><h2>遊びB</h2><p class="mm-coin"><b>74.5<small>%</small></b><span>で勝つ</span></p><p>ただし、手持ちが3で割り切れるときは <strong>9.5%</strong>。</p></div>
     </div>
     <p class="lab-note">勝てば1枚もらえて、負ければ1枚はらいます。</p>
-    <canvas class="mm-chart" data-canvas role="img" aria-label="遊びかたごとに、手持ちの平均がどう変わったかの線。まぜた人だけが上がっていく"></canvas>
+    <canvas class="mm-chart" data-canvas role="img" aria-label="遊びかたごとに手持ちの平均がどう変わったかの線。まぜた人だけが上がっていく"></canvas>
     <p class="lab-say" role="status" data-say>3つのグループ、それぞれ4000人。300枚から始めて、500回ずつ遊びます。</p>
     <div class="lab-row"><button type="button" class="btn btn-hi" data-run>遊ばせる</button></div>
     <div data-result></div>
     <div class="mm-own" data-own hidden>
-      <h2>いちばんもうかる順番を、さがす</h2>
-      <p class="lab-note">でたらめでなくても、かまいません。AとBを6つまで並べると、それをくり返して遊びます。並べかたで、損にも得にもなります。</p>
+      <h2>いちばんもうかる順番をさがす</h2>
+      <p class="lab-note">でたらめでなくても、かまいません。AとBを6つまで並べると、それをくり返して遊びます。並べかたで損にも得にもなります。</p>
       <p class="mm-order" data-order role="status"></p>
       <div class="lab-row">
         <button type="button" class="btn" data-add="A">Aを足す</button>
@@ -28,10 +28,10 @@ import LabPage from '../../components/LabPage.astro';
   </section>
 
   <Fragment slot="why">
-    <p>Bには、わながあります。手持ちが3で割り切れるときだけ、ほとんど負けます。Bばかりやっていると、勝っては負けて、その「3で割り切れる所」に、思ったよりしょっちゅう戻ってしまいます。だから、ほかの2つで勝ちやすくても、全体では負けます。</p>
-    <p>Aは、それだけなら少し損です。でも、間にはさむと、わなの手前で足をずらしてくれます。わなをふむ回数がへって、Bの勝ちやすい所にいる時間がふえます。Aで損をする分より、そのほうが大きいのです。</p>
+    <p>Bには、わながあります。手持ちが3で割り切れるときだけ、ほとんど負けます。Bばかりやっていると、勝っては負けて、その「3で割り切れる所」に思ったよりしょっちゅう戻ってしまいます。だから、ほかの2つで勝ちやすくても全体では負けます。</p>
+    <p>Aはそれだけなら少し損です。でも、間にはさむと、わなの手前で足をずらしてくれます。わなをふむ回数がへって、Bの勝ちやすい所にいる時間がふえます。Aで損をする分より、そのほうが大きいのです。</p>
     <p>だから、まぜれば何でもいいわけではありません。ABABと1つおきにすると損のまま。足をずらす順番になっているかどうかで、決まります。</p>
-    <p>本物の賭けごとでは使えません。Bのように「自分の手持ちの数で、勝ちやすさが変わる遊び」が、売っていないからです。</p>
+    <p>本物の賭けごとでは使えません。Bのように「自分の手持ちの数で勝ちやすさが変わる遊び」が、売っていないからです。</p>
   </Fragment>
 </LabPage>
 
@@ -80,7 +80,7 @@ import LabPage from '../../components/LabPage.astro';
         c.fillText(v > 0 ? `+${v}` : v ? `−${-v}` : '±0', left - 8, y(v));
       }
       c.textAlign = 'left';
-      c.fillText('手持ちが、平均で何枚ふえたか', left, h - 10);
+      c.fillText('手持ちが平均で何枚ふえたか', left, h - 10);
       const ends: { name: string; at: number; y: number }[] = [];
       for (const r of list) {
         const trace = () => r.line.forEach((v, i) => (i ? c.lineTo(x(i), y(v)) : c.moveTo(x(i), y(v))));
@@ -159,7 +159,7 @@ import LabPage from '../../components/LabPage.astro';
       const sure = gain(own.way, TURNS);
       tried.set(own.way, now);
       const near = top - sure;
-      say.textContent = `${own.name}は、${signed(now)}。${near < 0.01 ? '6つまでの並べかたの中で、これがいちばんです。' : near < 2 ? 'いちばんの並べかたと、はじめる場所がちがうだけ。あと一歩。' : sure > 20 ? 'でたらめより、ずっといい。もっと上があります。' : sure > 0 ? '得をしました。もっと上があります。' : 'まぜても、これは損。順番が大事です。'}`;
+      say.textContent = `${own.name}は${signed(now)}。${near < 0.01 ? '6つまでの並べかたの中でこれがいちばんです。' : near < 2 ? 'いちばんの並べかたと、はじめる場所がちがうだけ。あと一歩。' : sure > 20 ? 'でたらめより、ずっといい。もっと上があります。' : sure > 0 ? '得をしました。もっと上があります。' : 'まぜてもこれは損。順番が大事です。'}`;
       board.replaceChildren(
         ...[...tried].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([way, v]) => {
           const li = document.createElement('li');

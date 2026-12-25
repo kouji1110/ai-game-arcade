@@ -132,7 +132,7 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
   <section class="tb-door" aria-labelledby="tanpen-title">
     <div>
       <h2 id="tanpen-title">1編だけ読むなら</h2>
-      <p>「いくつもの一生」から、短編として読める場面を10編。1編、2分から5分です。</p>
+      <p>「いくつもの一生」から短編として読める場面を10編。1編、2分から5分です。</p>
       <a class="btn" href={tanpenPath(base)}>ほかの7編も見る</a>
     </div>
     <TanpenBooks only={TANPEN_DOOR} />
@@ -187,7 +187,7 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
       const left = BANDS.filter((b) => !read.includes(b.id)).map((b) => b.name);
       note.textContent = left.length
         ? `6つのうち${read.length}つ読みました（まだ: ${left.join('・')}）`
-        : '6つの時間帯を、全部読みました';
+        : '6つの時間帯を全部読みました';
       note.hidden = false;
     }
   });

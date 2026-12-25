@@ -55,13 +55,13 @@ let on = false;
 let clock = 0;
 let acc = 0;
 let mode = 'title'; // title | play | end
-let U = []; // 部屋ごとの、画面だけの動き
+let U = []; // 部屋ごとの画面だけの動き
 let links = []; // うつった道 { from, to, t, phone }
 let words = [];
 let closing = 0;
 let endU = 0;
 let ended = null;
-let demo = null; // 1回で寝かせる手本を、終わりの画面で見せているところ
+let demo = null; // 1回で寝かせる手本を終わりの画面で見せているところ
 let tell = { text: '', t: 0 };
 let mark = null;
 let finger = null; // こども向けの、手本の指をあてる窓
@@ -182,7 +182,7 @@ function hear(e) {
     sfx.cry();
     pop(e.i, 'おぎゃあ', { size: 21, color: '#ffd98a', life: 1.4 });
     quake = 0.8;
-    say('赤ちゃんが、泣いた。となりも起きる', 3);
+    say('赤ちゃんが泣いた。となりも起きる', 3);
   } else if (e.k === 'wake') {
     U[e.i].off = 1;
     links = links.filter((l) => l.to !== e.i && (e.why !== 'knock' || l.from !== e.i));
@@ -190,7 +190,7 @@ function hear(e) {
     else sfx.up();
     if (e.why === 'again') {
       hud();
-      say(g.tries < 3 ? 'となりは、まだ起きていた。\n1回のあくびで、3人とも寝かせる' : 'となりも、だいだいになるまで待つと？', 6);
+      say(g.tries < 3 ? 'となりはまだ起きていた。\n1回のあくびで、3人とも寝かせる' : 'となりも、だいだいになるまで待つと？', 6);
     }
     if (e.why === 'cry') pop(e.i, 'はっ', { size: 15 });
   } else if (e.k === 'over') {
@@ -204,11 +204,11 @@ function knocked(i) {
   U[i].shake = 1;
   sfx.knock();
   pop(i, 'はっ！', { size: 22, color: '#ffd98a', life: 0.9 });
-  if (g.knocks % 12 === 0) return say('たたくほど、みんなの目がさめる。\nだいだいになるまで待つ', 4);
+  if (g.knocks % 12 === 0) return say('たたくほどみんなの目がさめる。\nだいだいになるまで待つ', 4);
   if (save.knock && !tiny) return;
   if (!tiny) save.knock = true;
   keep();
-  say('起きている人をたたくと、目がさめる。\nつぎの1時間は、ねむくならない', 4.5);
+  say('起きている人をたたくと、目がさめる。\nつぎの1時間はねむくならない', 4.5);
 }
 const drain = () => {
   for (const e of g.events.splice(0)) hear(e);
@@ -311,19 +311,19 @@ function teach() {
   let text = tell.t > 0 ? tell.text : '';
   if (!text && on && !g.over) {
     const none = !g.yawns.length;
-    if (tiny) text = none ? 'だいだいの窓は、ねむい人。\n押すと、あくびがとなりへうつる' : '';
+    if (tiny) text = none ? 'だいだいの窓はねむい人。\n押すと、あくびがとなりへうつる' : '';
     // 3時間たっても1回も押していない人へ。窓も時刻も、言わない
-    else if (none && !g.knocks && g.t >= HOUR * 3) text = '待つだけだと朝になる。\nだいだいの窓は、何回押してもいい';
+    else if (none && !g.knocks && g.t >= HOUR * 3) text = '待つだけだと朝になる。\nだいだいの窓は何回押してもいい';
     else if (mark !== null && none) text = `長い針が${minuteOf(g.at)}分のころ、1回でできる。\nどの窓から？`;
-    else if (none && no === 0 && night(0).tries === 0) text = g.t < HOUR ? 'つぎは9部屋。\n1回でぜんぶねむる窓をさがす' : '1時間ごとに、同じ順でねむくなる';
-    else if (none && night(no).tries === 1 && night(no).best !== 1) text = '1回でぜんぶねむる窓が、かならずある。\n1時間見て、ねむくなる順をおぼえる';
-    else if (none && quiet > 5) text = '1時間ごとに、同じ順でねむくなる';
+    else if (none && no === 0 && night(0).tries === 0) text = g.t < HOUR ? 'つぎは9部屋。\n1回でぜんぶねむる窓をさがす' : '1時間ごとに同じ順でねむくなる';
+    else if (none && night(no).tries === 1 && night(no).best !== 1) text = '1回でぜんぶねむる窓がかならずある。\n1時間見て、ねむくなる順をおぼえる';
+    else if (none && quiet > 5) text = '1時間ごとに同じ順でねむくなる';
     else if (g.yawns.length && !g.rooms.some((q) => q.state === 'yawn')) {
       text = `あと${g.rooms.length - asleep(g)}部屋`;
       if (!save.miss) {
         save.miss = true;
         keep();
-        say('起きている人には、うつらない。\nねむくなる時間は、人ごとに決まっている', 5);
+        say('起きている人にはうつらない。\nねむくなる時間は、人ごとに決まっている', 5);
       }
     }
   }
@@ -539,7 +539,7 @@ function finish() {
     ended = { won: g.won, n, awake, better, best: r.best, th: threads(g) };
     const head = !g.won ? '朝になった' : n === 1 ? 'ひとあくびで全部' : n * 3 < g.rooms.length ? `あくび${n}回でねむった` : `あくび${n}回もかかった`;
     const lone = g.rooms.filter((q) => q.root?.n === 1).length;
-    const sub = !g.won ? `まだ起きていたのは${awake}部屋` : n === 1 ? `${ended.th[0].at}に${ended.th[0].room}号室から、${g.rooms.length}部屋ぜんぶ` : better ? 'いままででいちばん少ない' : r.best < n ? `いちばん少なかったのは${r.best}回` : lone ? `${lone}人は、まだ目がさえている` : '少ないほど、いい夜';
+    const sub = !g.won ? `まだ起きていたのは${awake}部屋` : n === 1 ? `${ended.th[0].at}に${ended.th[0].room}号室から${g.rooms.length}部屋ぜんぶ` : better ? 'いままででいちばん少ない' : r.best < n ? `いちばん少なかったのは${r.best}回` : lone ? `${lone}人はまだ目がさえている` : '少ないほどいい夜';
     const longest = Math.max(0, ...ended.th.map((y) => y.n));
     // だれかが起きてしまうと、その人のところで糸が切れて見える
     const cut = g.order.some((o) => o.by >= 0 && !g.order.some((x) => x.i === o.by));
@@ -661,7 +661,7 @@ function send() {
   const { won, n, awake, th } = ended;
   // 糸の形も送る。★が押した窓、●がうつった人
   const line = th.length < 9 ? th.map((y) => `★${'●'.repeat(y.n - 1)}`).join(' ') : '';
-  const text = `おやすみ団地 ${dayOf(no)}の夜\n${won ? (n === 1 ? `ひとあくびで${g.rooms.length}部屋ぜんぶ` : `${g.rooms.length}部屋を、あくび${n}回で寝かせた`) : `朝まで起きていたのは${awake}部屋`}${line ? `\n${line}` : ''}`;
+  const text = `おやすみ団地 ${dayOf(no)}の夜\n${won ? (n === 1 ? `ひとあくびで${g.rooms.length}部屋ぜんぶ` : `${g.rooms.length}部屋をあくび${n}回で寝かせた`) : `朝まで起きていたのは${awake}部屋`}${line ? `\n${line}` : ''}`;
   let image;
   try {
     image = photo();
@@ -687,11 +687,11 @@ function icon(canvas, who) {
   pane(c, { rooms: [q], t: state === 'doze' ? 1.5 : 3.6, kids: false, cols: 1, rows: 1 }, l, 0, 1.2, { yawn: 0.5, off: 1 });
 }
 const FRESH = {
-  neko: ['ねこ', 'いつでも、ねむい。いつでも、うつる'],
-  baby: ['赤ちゃん', 'ねて1時間たつと、泣いて、となりを起こす'],
+  neko: ['ねこ', 'いつでもねむい。いつでもうつる'],
+  baby: ['赤ちゃん', 'ねて1時間たつと、泣いてとなりを起こす'],
   denwa: ['長電話のふたり', '電話の線を通って、あくびがうつる'],
-  yakin: ['夜にはたらく人', '帰ってくるまで、部屋はからっぽ'],
-  eiga: ['こわいテレビの人', '1回めは、がまんする。2回めで、うつる'],
+  yakin: ['夜にはたらく人', '帰ってくるまで部屋はからっぽ'],
+  eiga: ['こわいテレビの人', '1回めはがまんする。2回めでうつる'],
 };
 let after = null;
 function sheet(html, cls = '') {

@@ -117,7 +117,7 @@ export function raise(town: HTMLElement, signal: AbortSignal): void {
   const night = town.querySelector<HTMLElement>('[data-town-shoto]')!;
   const out = isOut(Date.now());
   night.hidden = !out && !isSoon(Date.now());
-  night.textContent = out ? 'いま町は消灯中。地図に、あなたの星座' : '22時から30分、町の明かりが消えます';
+  night.textContent = out ? 'いま町は消灯中。地図にあなたの星座' : '22時から30分、町の明かりが消えます';
 
   const count = lit.size;
   town.querySelector('[data-town-been]')!.textContent = String(count);

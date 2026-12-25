@@ -22,7 +22,7 @@
       const pick = (a, b) => a + rnd() * (b - a);
       const pad = (list, n) => ({ size: 4, data: [...list, ...Array.from({ length: n - list.length }, () => [0, -999, 0, 0])].flat() });
       const eye = [0, 78, 86];
-      const near = seed % 3 === 1; // 3枚に1枚は、近よって撮る
+      const near = seed % 3 === 1; // 3枚に1枚は近よって撮る
       const m = rnd() < 0.62 ? 1 : -1; // 左右をひっくり返す
       // 日の向き: 手前の横から、低く。4回に1回は、夕方の近い赤い日
       const late = rnd() < 0.25;

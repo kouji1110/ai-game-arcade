@@ -29,7 +29,7 @@ describe('だれかの引き出し', () => {
   });
 
   it('has the same notice on top, and the number that is missing on the board', () => {
-    expect(homes.filter((h) => words(h.things[0]!).includes('ひので荘は、来年の'))).toHaveLength(3);
+    expect(homes.filter((h) => words(h.things[0]!).includes('ひので荘は来年の'))).toHaveLength(3);
     const board = String((drawer.DRAWS.board as { draw: unknown }).draw);
     expect(board).toContain("'416', '418'");
     expect(board).not.toContain('417');

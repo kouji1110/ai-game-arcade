@@ -9,10 +9,10 @@ const rainy = Math.round(RAIN * 10);
 
 <LabPage slug="kasa">
   <section class="lab-stage ks" data-ks aria-label="傘2本で歩いてみる">
-    <h2>まず、傘2本で歩いてみる</h2>
-    <p class="ks-lead">朝は家から会社へ、夕方は会社から家へ。出るときに雨で、そこに傘があれば持っていきます。雨は10回に{rainy}回です。</p>
+    <h2>まず傘2本で歩いてみる</h2>
+    <p class="ks-lead">朝は家から会社へ、夕方は会社から家へ。出るときに雨でそこに傘があれば持っていきます。雨は10回に{rainy}回です。</p>
     <canvas class="ks-scene" data-scene role="img" aria-label="左に家、右に会社。それぞれの傘立てに残っている傘と、歩いている人"></canvas>
-    <p class="lab-say" role="status" data-say>はじめは、家に1本、会社に1本。</p>
+    <p class="lab-say" role="status" data-say>はじめは家に1本、会社に1本。</p>
     <div class="ks-keys">
       <button type="button" class="btn btn-hi" data-one>1回歩く</button>
       <button type="button" class="btn" data-many>30日ぶん早送り</button>
@@ -25,7 +25,7 @@ const rainy = Math.round(RAIN * 10);
   </section>
 
   <section class="lab-stage ks" data-ks-many aria-label="傘の本数を変えて1万回">
-    <h2>傘をふやして、{WALKS / 10000}万回歩く</h2>
+    <h2>傘をふやして{WALKS / 10000}万回歩く</h2>
     <p class="ks-lead">傘は、はじめに家と会社へ半分ずつ置きます。</p>
     <label class="lab-knob"><span>傘の本数 <output class="num" data-count>2本</output></span><input type="range" min="1" max={MOST} value="2" data-knob /></label>
     <div class="lab-row">
@@ -34,18 +34,18 @@ const rainy = Math.round(RAIN * 10);
       <button type="button" class="btn" data-run>この本数で1万回</button>
     </div>
     <p class="lab-big ks-big" data-tally hidden><b data-pct></b><span data-num></span></p>
-    <button type="button" class="btn btn-hi ks-sweep" data-sweep>1本から{MOST}本まで、ぜんぶためす</button>
+    <button type="button" class="btn btn-hi ks-sweep" data-sweep>1本から{MOST}本までぜんぶためす</button>
     <p class="lab-say" role="status" data-say></p>
     <canvas class="ks-chart" data-chart role="img" aria-label="傘の本数ごとの、ぬれた割合。1%の線が引いてある"></canvas>
     <div data-result></div>
   </section>
 
   <Fragment slot="why">
-    <p>晴れた日は、傘を持たずに出ます。行きが雨で帰りが晴れなら、傘は会社に置いたまま。そうして傘は片方にかたより、雨の日に、いる側の傘立てが空になります。</p>
+    <p>晴れた日は傘を持たずに出ます。行きが雨で帰りが晴れなら、傘は会社に置いたまま。そうして傘は片方にかたより、雨の日にいる側の傘立てが空になります。</p>
     <p>長く続けると、出かけるときにその場にある傘が1本の場合、2本の場合……全部ある場合は、どれも同じくらい起こります。0本の場合だけは少なくて、その0.7倍（晴れの割合のぶん）です。0本で、そのうえ雨（0.3）だと、ぬれます。</p>
     <p class="ks-sum">ぬれる割合 ＝ 0.3 × 0.7 ÷（傘の本数 ＋ 0.7）</p>
-    <p>1本なら{percent(share(1))}、2本で{percent(share(2))}、5本で{percent(share(5))}。分母に本数があるだけなので、ふやすほど、1本ぶんの効き目は小さくなります。{enough - 1}本でもまだ{(share(enough - 1) * 100).toFixed(3)}%で、{enough}本でやっと{(share(enough) * 100).toFixed(3)}%と、1%を下回ります。</p>
-    <p>じつは、もっと簡単な手があります。折りたたみ傘を1本、かばんに入れっぱなしにすることです。これなら1本で、ぬれません。</p>
+    <p>1本なら{percent(share(1))}、2本で{percent(share(2))}、5本で{percent(share(5))}。分母に本数があるだけなので、ふやすほど、1本ぶんの効き目は小さくなります。{enough - 1}本でもまだ{(share(enough - 1) * 100).toFixed(3)}%で{enough}本でやっと{(share(enough) * 100).toFixed(3)}%と、1%を下回ります。</p>
+    <p>じつはもっと簡単な手があります。折りたたみ傘を1本、かばんに入れっぱなしにすることです。これなら1本で、ぬれません。</p>
   </Fragment>
 </LabPage>
 
@@ -96,9 +96,9 @@ const rainy = Math.round(RAIN * 10);
     const words = (w: Walk) => {
       const from = day.here ? '家' : '会社';
       const to = day.here ? '会社' : '家';
-      return w.took ? `雨。傘を持って、${to}へ。` : w.wet ? `雨なのに、${from}に傘がない！ ぬれました。` : `晴れ。傘は持たずに、${to}へ。`;
+      return w.took ? `雨。傘を持って、${to}へ。` : w.wet ? `雨なのに、${from}に傘がない！ ぬれました。` : `晴れ。傘は持たずに${to}へ。`;
     };
-    const pile = () => (day.at[day.here] === 0 ? `傘は2本とも、${day.here ? '家' : '会社'}にあります。` : '');
+    const pile = () => (day.at[day.here] === 0 ? `傘は2本とも${day.here ? '家' : '会社'}にあります。` : '');
     const arrive = () => {
       last = now!.w;
       now = undefined;
@@ -154,7 +154,7 @@ const rainy = Math.round(RAIN * 10);
       left = 0;
       idle();
       counts();
-      say.textContent = 'はじめは、家に1本、会社に1本。';
+      say.textContent = 'はじめは家に1本、会社に1本。';
       draw();
     });
     onLook(scene, signal, draw);
@@ -196,9 +196,9 @@ const rainy = Math.round(RAIN * 10);
       full = true;
       paint();
       const under = dots.findIndex((p) => p !== undefined && p < 0.01);
-      q(second, '[data-say]').textContent = `${under < 0 ? 'この実験では、1%を下回る点はありませんでした。' : `この実験の点が、はじめて1%を下回ったのは${under}本。`}1%の近くは点がゆれます。計算（黄色い線）では${needed()}本です。`;
+      q(second, '[data-say]').textContent = `${under < 0 ? 'この実験では、1%を下回る点はありませんでした。' : `この実験の点がはじめて1%を下回ったのは${under}本。`}1%の近くは点がゆれます。計算（黄色い線）では${needed()}本です。`;
       sweepKey.disabled = false;
-      sweepKey.textContent = 'もう一度、ぜんぶためす';
+      sweepKey.textContent = 'もう一度ぜんぶためす';
       done(second);
     };
     const step = () => {

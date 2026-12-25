@@ -106,7 +106,7 @@ export function judge(answer: UsoAnswer, a: string, b: string): Verdict {
   if (hasLie && proof > 0) return { solved: true, right: 2, say: [] };
   const own = answer.pairs[pairKey(a, b)];
   const right = hasLie || proof > 0 ? 1 : 0;
-  const head = right ? '2行のうち、1行は当たっています。' : 'この2行は、どちらも、うそではありません。';
+  const head = right ? '2行のうち、1行は当たっています。' : 'この2行はどちらも、うそではありません。';
   if (own) return { solved: false, right, say: [own] };
   // Say why the other line does not count, never which line was right.
   const notes = picked.map((id) => answer.notes[id]).filter((n): n is string => Boolean(n));
@@ -139,7 +139,7 @@ export function parseUso(raw: string | null): Record<string, UsoState> {
 /** The line to send to a friend; it gives nothing away. */
 export function usoResult(title: string, { tries, hints }: UsoState): string {
   const how = hints ? `ヒント${hints}つ` : 'ヒントなし';
-  return `うそさがし「${title}」\n${tries}回目で、うそを見つけた（${how}）`;
+  return `うそさがし「${title}」\n${tries}回目でうそを見つけた（${how}）`;
 }
 
 /** The handwritings of one case, cut to its letters: public/uso/<slug>-<hand>.woff2 (scripts/uso-fonts.mts). */

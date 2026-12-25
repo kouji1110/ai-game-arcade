@@ -17,7 +17,7 @@ const slug = 'ichiman-nen';
   <span class="big-text">
     <span class="chip chip-ink" data-big-chip>いちばん大きい新作</span>
     <strong><span>らくがきの、</span><span>1万年後</span></strong>
-    <span class="big-say" data-big-say><span class="nw">かいた生きものを、島に放します。</span><span class="nw">1万年たつと、子孫はどんな姿に？</span></span>
+    <span class="big-say" data-big-say><span class="nw">かいた生きものを島に放します。</span><span class="nw">1万年たつと、子孫はどんな姿に？</span></span>
     <span class="btn" data-big-go>かいてみる</span>
   </span>
   <span class="big-art" aria-hidden="true">
@@ -55,7 +55,7 @@ const slug = 'ichiman-nen';
           const parts = words.map((text) => Object.assign(document.createElement('span'), { className: 'nw', textContent: text }));
           box.querySelector(`[data-big-${key}]`)?.replaceChildren(...parts);
         };
-        put('chip', `あなたの島で、${(isle.gens * 100).toLocaleString('ja-JP')}年たちました`);
+        put('chip', `あなたの島で${(isle.gens * 100).toLocaleString('ja-JP')}年たちました`);
         put('say', `「${String(isle.p.name).slice(0, 10)}」の子孫は、`, 'どうなったでしょう。');
         put('go', '見に行く');
       } catch {

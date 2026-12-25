@@ -56,7 +56,7 @@ export function kiribanDrive(root: HTMLElement, signal: AbortSignal) {
     num.style.setProperty('--len', String([...s.num].length * 0.62 + [...s.unit].length * 0.53));
     num.append(Object.assign(document.createElement('small'), { textContent: s.unit }));
     part('kb-sign-when', s.when);
-    part('kb-sign-left', i < 0 ? (/^(?:今日|あした)$/.test(s.left) ? `この先は、${s.left}` : `この先 ${s.left.replace(/^あと/, '')}`) : s.m.note ? `${s.what}（目安）` : s.what);
+    part('kb-sign-left', i < 0 ? (/^(?:今日|あした)$/.test(s.left) ? `この先は${s.left}` : `この先 ${s.left.replace(/^あと/, '')}`) : s.m.note ? `${s.what}（目安）` : s.what);
     signs.append(el);
     return el;
   };
@@ -104,7 +104,7 @@ export function kiribanDrive(root: HTMLElement, signal: AbortSignal) {
     const here = t.stops[at];
     root.classList.toggle('is-kiri', at >= 0);
     if (at < 0) {
-      above.textContent = t.example ? `見本: ${t.sample}` : `今日は、${t.prefix}`;
+      above.textContent = t.example ? `見本: ${t.sample}` : `今日は${t.prefix}`;
       unit.textContent = next ? (next.m.unit === 'moon' ? '回の満月' : next.unit) : '日';
     } else {
       above.textContent = here!.when;
@@ -128,7 +128,7 @@ export function kiribanDrive(root: HTMLElement, signal: AbortSignal) {
     const next = trip.stops[0];
     // 下の小さい数は、メーターとちがう数え方で
     const other = next?.m.unit === 'second' ? (['day', '日目'] as const) : (['second', '秒'] as const);
-    under.textContent = now < trip.start ? 'この日は、まだ来ていません' : `${meterAt(other[0], trip.start, now).toLocaleString('ja-JP')}${other[1]}`;
+    under.textContent = now < trip.start ? 'この日はまだ来ていません' : `${meterAt(other[0], trip.start, now).toLocaleString('ja-JP')}${other[1]}`;
     turn(meterAt(next?.m.unit ?? 'day', trip.start, now, trip.offsetMin), next ? meterGoal(next.m) : 9999);
   };
   let since = 0;

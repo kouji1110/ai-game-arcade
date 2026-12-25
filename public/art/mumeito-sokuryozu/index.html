@@ -383,7 +383,7 @@
   function words(v, got) {
     const m = metres(v.x, v.y), d = Math.hypot(peakAt[0] - v.x, peakAt[1] - v.y) * 6.25, away = d > 950 ? `${(d / 1000).toFixed(1)}キロ` : `${Math.round(d / 10) * 10}米`;
     const at = { tower: '頂上のやぐらから', tent: '天幕の前から', pine: '松の下から' }[v.by] ?? (got.sea ? '船の上から' : m < 9 ? '浜から' : `標高${Math.round(m)}米から`);
-    return [`${at}、${toward(v.dir)}`, v.by === 'tower' ? 'ここが、いちばん高い' : `頂上まで ${away}`];
+    return [`${at}、${toward(v.dir)}`, v.by === 'tower' ? 'ここがいちばん高い' : `頂上まで ${away}`];
   }
   /** On the small map nobody can read the heights: while a question is open they stand there large, those in the view first. */
   function heights(seen) {
@@ -437,7 +437,7 @@
     }
   }
   function asked(got) {
-    if (game.said === null) return [game.sent ? '友だちが立ったのは、どこ？' : 'ここは、どこから？', score[1] ? `${score[1]}問のうち ${score[0]}問 正解` : 'A〜Dから、えらぶ'];
+    if (game.said === null) return [game.sent ? '友だちが立ったのはどこ？' : 'ここはどこから？', score[1] ? `${score[1]}問のうち ${score[0]}問 正解` : 'A〜Dからえらぶ'];
     return [game.said === game.right ? 'あたり' : `ざんねん。${'ABCD'[game.right]}でした`, words(view, got).join('　')];
   }
   function answer(i) { if (!game || game.said !== null) return; game.said = i; score[1]++; if (i === game.right) score[0]++; show(true); }

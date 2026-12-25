@@ -21,7 +21,7 @@ const cover = (id: string) => `${base}stories/hon/${id}.jpg`;
 const singles = books.filter((b) => !b.serial).flatMap((b) => b.stories.map((id) => ({ id, title: titleOf(id), made: madeOf(id) })));
 ---
 
-<BaseLayout title="小説を、持ち帰る" description="AIが書いた小説を、文庫の形のPDFにしました。電波のないところでも、紙に印刷しても読めます。全部で5冊、無料です。">
+<BaseLayout title="小説を持ち帰る" description="AIが書いた小説を文庫の形のPDFにしました。電波のないところでも、紙に印刷しても読めます。全部で5冊、無料です。">
   <header class="hb-front">
     <div class="hb-in">
       <div class="hb-words">
@@ -49,7 +49,7 @@ const singles = books.filter((b) => !b.serial).flatMap((b) => b.stories.map((id)
         <div class="hb-take">
           <p class="hb-btns">
             <a class="hb-get" href={honFile(base, b.id, 'pdf')} download={`${b.title}.pdf`}><b>PDF</b><span>本の形で。印刷も</span><small>{megabytes(b.made.pdf)}</small></a>
-            <a class="hb-get is-soft" href={honFile(base, b.id, 'epub')} download={`${b.title}.epub`}><b>EPUB</b><span>スマホで、字を大きく</span><small>{megabytes(b.made.epub)}</small></a>
+            <a class="hb-get is-soft" href={honFile(base, b.id, 'epub')} download={`${b.title}.epub`}><b>EPUB</b><span>スマホで字を大きく</span><small>{megabytes(b.made.epub)}</small></a>
           </p>
           <details>
             <summary>もくじ</summary>
@@ -61,12 +61,12 @@ const singles = books.filter((b) => !b.serial).flatMap((b) => b.stories.map((id)
   ))}
 
   <section class="hb-how" aria-labelledby="hb-how-t">
-    <img {...pic(`${base}stories/hon/naka.jpg`, 345, 620)} alt="PDFを見開きにしたところ。たて書きの明朝で、右のページに題と書き出し、左のページにつづき" width="1240" height="874" loading="lazy" decoding="async" />
+    <img {...pic(`${base}stories/hon/naka.jpg`, 345, 620)} alt="PDFを見開きにしたところ。たて書きの明朝で右のページに題と書き出し、左のページにつづき" width="1240" height="874" loading="lazy" decoding="async" />
     <div>
       <h2 id="hb-how-t">PDFとEPUB、どちらがいい？</h2>
       <dl>
-        <div><dt>PDF</dt><dd>本の形のまま読む。印刷もこちら。1ページが、はがきくらいの大きさ（A6）なので、A4の紙にちょうど4ページ入ります。</dd></div>
-        <div><dt>EPUB</dt><dd>字の大きさを変えて読む。iPhoneの「ブック」など、電子書籍のアプリで開きます。</dd></div>
+        <div><dt>PDF</dt><dd>本の形のまま読む。印刷もこちら。1ページがはがきくらいの大きさ（A6）なので、A4の紙にちょうど4ページ入ります。</dd></div>
+        <div><dt>EPUB</dt><dd>字の大きさを変えて読む。iPhoneの「ブック」など電子書籍のアプリで開きます。</dd></div>
       </dl>
       <p>保存したものは、iPhoneなら「ファイル」の「ダウンロード」に、ほかの端末でも「ダウンロード」に入ります。そこで押すと開きます。</p>
       <p>クロスワードや間取り図で読む話など、画面でしか読めないものは入っていません。</p>
@@ -74,7 +74,7 @@ const singles = books.filter((b) => !b.serial).flatMap((b) => b.stories.map((id)
   </section>
 
   <section class="hb-one" aria-labelledby="hb-one-t">
-    <h2 id="hb-one-t">1つの話だけ、持ち帰る</h2>
+    <h2 id="hb-one-t">1つの話だけ持ち帰る</h2>
     <details>
       <summary class="btn btn-quiet">{singles.length}の話から えらぶ</summary>
       <ul>

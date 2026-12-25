@@ -197,7 +197,7 @@ export function untilNext(nowMs: number, dueMs: number): string {
   const min = Math.ceil(left / 60_000);
   const h = Math.floor(min / 60);
   const m = min % 60;
-  return `次の回まで、あと${h > 0 ? `${h}時間` : ''}${m > 0 || h === 0 ? `${m}分` : ''}`;
+  return `次の回まであと${h > 0 ? `${h}時間` : ''}${m > 0 || h === 0 ? `${m}分` : ''}`;
 }
 
 /** Runs start every three hours. */

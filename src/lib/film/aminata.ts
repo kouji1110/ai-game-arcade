@@ -209,7 +209,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'snow', age: 5, dur: 8, caption: '宛先の分からない絵はがきを、父が持ち帰る。\n家の壁に、知らない国の雪がはられた。',
+    id: 'snow', age: 5, dur: 8, caption: '宛先の分からない絵はがきを父が持ち帰る。\n家の壁に知らない国の雪がはられた。',
     sky: CLAY, ground: RUST, groundY: 200, ink: BROWN, width: 8,
     glow: { x: 0, y: -130, r: 620, colour: '#ffd9a0', a: 0.4 },
     line: (_, v) => through(v, 70, card(CARD.x, CARD.y, CARD.w, CARD.h)),
@@ -239,7 +239,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'moon', age: 7, dur: 8.5, caption: '人が月に着いたと、ラジオが言った。\nアミナタは、月からの声も聞こえるのかと思った。',
+    id: 'moon', age: 7, dur: 8.5, caption: '人が月に着いたとラジオが言った。\nアミナタは、月からの声も聞こえるのかと思った。',
     sky: NIGHT, ground: DEEP, groundY: 170, ink: CREAM, width: 7,
     glow: { x: 130, y: -190, r: 480, colour: '#b9c6ff', a: 0.4 },
     line: (_, v) => through(v, 170, [[-250, 170], [-60, -30], ...arc(130, -190, 150, 150, 0.4, 1.4, 70), [190, 170]]),
@@ -326,7 +326,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'cassette', age: 18, dur: 8.5, caption: 'ダカールの市場で、カセットを売る。\n客の鼻歌を聞いて、どの曲か当てるのが仕事になった。',
+    id: 'cassette', age: 18, dur: 8.5, caption: 'ダカールの市場でカセットを売る。\n客の鼻歌を聞いて、どの曲か当てるのが仕事になった。',
     sky: SUN, ground: CLAY, groundY: 230, ink: BROWN, width: 9,
     line: (_, v) => through(v, 130, card(-330, -330, 660, 460)),
     under: (ctx, t, a) => {
@@ -352,7 +352,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'boxes', age: 19, dur: 9, caption: '店に来るラジオ局の技師が、試しに一日来いと言う。\n仕事は、重いテープの箱を運ぶことだった。',
+    id: 'boxes', age: 19, dur: 9, caption: '店に来るラジオ局の技師が試しに一日来いと言う。\n仕事は、重いテープの箱を運ぶことだった。',
     sky: '#c7b08a', ground: '#7a5138', groundY: 250, ink: BROWN, width: 9,
     glow: { x: 260, y: -60, r: 520, colour: '#fff3cf', a: 0.6 },
     line: (_, v) => through(v, 250, [[150, 250], [150, -310], [410, -310], [410, 250]]),
@@ -405,7 +405,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'hum', age: 21, dur: 9, caption: '録音室のマイクが、切れていなかった。\nアミナタの鼻歌が、十二秒流れる。',
+    id: 'hum', age: 21, dur: 9, caption: '録音室のマイクが切れていなかった。\nアミナタの鼻歌が十二秒流れる。',
     sky: DEEP, ground: NIGHT, groundY: 230, ink: SUN, width: 7,
     glow: { x: 0, y: -330, r: 520, colour: '#ff5a3c', a: 0.22 },
     line: (t, v) => across(v, (x) => -90 + voice(x, t, 95 * ramp(t, HUM_AT - 0.4, HUM_AT + 0.8) * (1 - ramp(t, 7.8, 8.8))) * Math.exp(-(((x - 190) / 330) ** 2))),
@@ -446,7 +446,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'sea', age: 23, dur: 8.5, caption: '番組が、夜のあいだ短波でも流れる。\nマルセイユで聞いた、という船乗りの手紙が来た。',
+    id: 'sea', age: 23, dur: 8.5, caption: '番組が夜のあいだ短波でも流れる。\nマルセイユで聞いた、という船乗りの手紙が来た。',
     sky: NIGHT, ground: INDIGO, groundY: 120, ink: CREAM, width: 6,
     glow: { x: -330, y: -250, r: 560, colour: '#ffb52e', a: 0.22 },
     // The camera goes the way of the wave: from the mast, over the dark water, to one ship.
@@ -480,7 +480,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'letters', age: 24, dur: 10, caption: '父の机の引き出しから、番組あての手紙の下書きが七通見つかる。\n名前も字の形も、一通ずつちがっていた。',
+    id: 'letters', age: 24, dur: 10, caption: '父の机の引き出しから、番組あての手紙の下書きが七通見つかる。\n名前も字の形も一通ずつちがっていた。',
     sky: '#c9d3cf', ground: '#8d6b4a', groundY: 190, ink: BROWN, width: 7,
     glow: { x: 0, y: -60, r: 600, colour: '#fff3d0', a: 0.6 },
     line: (_, v) => through(v, 190, [[-460, 190], [-430, 120], [430, 120], [460, 190]]),
@@ -508,7 +508,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'reply', age: 24, dur: 9, caption: 'アミナタは、父に何も聞かなかった。\n次の日曜、最初の曲を、父の好きな古い歌にした。',
+    id: 'reply', age: 24, dur: 9, caption: 'アミナタは父に何も聞かなかった。\n次の日曜、最初の曲を父の好きな古い歌にした。',
     sky: '#1d2a4a', ground: '#141c33', groundY: 240, ink: SUN, width: 6,
     glow: { x: -190, y: 40, r: 560, colour: '#ffb52e', a: 0.4 },
     line: (t, v) => across(v, (x) => -210 + voice(x, t, 66 * ramp(t, 2.2, 3.4)) * Math.exp(-(((x + 40) / 420) ** 2))),
@@ -553,7 +553,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'shelf', age: 38, dur: 9, caption: '路地を回り、おばあさんたちが台所でうたう歌を録る。\n集めたテープは、二百十四本になった。',
+    id: 'shelf', age: 38, dur: 9, caption: '路地を回り、おばあさんたちが台所でうたう歌を録る。\n集めたテープは二百十四本になった。',
     sky: '#7d3b26', ground: BROWN, groundY: 215, ink: CREAM, width: 9,
     line: (_, v) => through(v, 215, [[-300, 215], [300, 215]]),
     under: (ctx, t, a, v) => {
@@ -576,7 +576,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'window', age: 40, dur: 9, caption: '遠い国のサッカーの大会で、国の代表が勝ちすすむ。\nアミナタは窓を開けて、通りの音を録音した。',
+    id: 'window', age: 40, dur: 9, caption: '遠い国のサッカーの大会で国の代表が勝ちすすむ。\nアミナタは窓を開けて、通りの音を録音した。',
     sky: DEEP, ground: NIGHT, groundY: 200, ink: CREAM, width: 10,
     line: (_, v) => through(v, 100, card(-260, -390, 520, 490)),
     under: (ctx, t, a) => {
@@ -618,7 +618,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'hands', age: 41, dur: 10, caption: '夏の終わり。ファトゥに、テープのつなぎ方を教える。\n「どっちが前で、どっちが後ろか、まちがえないこと」',
+    id: 'hands', age: 41, dur: 10, caption: '夏の終わり。ファトゥにテープのつなぎ方を教える。\n「どっちが前でどっちが後ろか、まちがえないこと」',
     sky: '#2a1c33', ground: '#1c1224', groundY: 140, ink: '#c78a55', width: 46,
     line: (t, v) => across(v, (x) => -60 + Math.sin(x / 300 + t * 0.4) * 5),
     gap: (t) => [0.5, 0.16 * (1 - ramp(t, 2.6, 5.4))],
@@ -640,7 +640,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'night', age: 41, dur: 11, caption: '9月、ダカールで亡くなる。\n日曜の夜、二十年分のテープから、つなぎ目の多い一本が流れた。',
+    id: 'night', age: 41, dur: 11, caption: '9月、ダカールで亡くなる。\n日曜の夜、二十年分のテープからつなぎ目の多い一本が流れた。',
     sky: NIGHT, ground: '#080c22', groundY: 170, ink: SUN, width: 6,
     glow: { x: 0, y: 170, r: 900, colour: '#5a3f8f', a: 0.5 },
     line: (t, v) => across(v, (x) => -200 + voice(x, t, 70 * ramp(t, 1.5, 3))),

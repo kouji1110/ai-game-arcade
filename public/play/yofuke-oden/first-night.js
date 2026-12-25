@@ -27,7 +27,7 @@ function firstNight(o) {
   function serve(S, sel, key, cursor) {
     const seatOf = (k) => S.seats.findIndex((c) => c && !c.regular && needsOf(c).includes(k));
     const cells = S.pot.flatMap((p, i) => (p && !isBroken(p) && seatOf(p.k) >= 0 ? [i] : []));
-    const eat = (msg, cell) => ({ msg: msg + (!key ? 'おして、お皿へ' : cursor === cell ? 'Enter で、お皿へ' : '矢印で合わせて、Enter'), cell });
+    const eat = (msg, cell) => ({ msg: msg + (!key ? 'おしてお皿へ' : cursor === cell ? 'Enter でお皿へ' : '矢印で合わせて、Enter'), cell });
     const wait = (msg) => ({ msg: msg + (key ? '（Space）' : ''), btn: true });
     const best = cells.find((i) => isPeak(S.pot[i]));
     if (best !== undefined) return eat('いちばん！　', best);
@@ -39,10 +39,10 @@ function firstNight(o) {
       return more > 0 && S.seats[seatOf(p.k)].patience > more ? wait('煮えた。あと' + span(more) + 'で「いちばん」') : eat('煮えた。', ready);
     }
     if (cells.length) return wait('30分すすめると、煮える');
-    if (sel >= 0) return { msg: key ? 'Enter で、鍋に入れる' : '鍋の、あいている所へ', cell: [4, 1, 7, 3, 5, 0, 2, 6, 8].find((i) => !S.pot[i]) };
+    if (sel >= 0) return { msg: key ? 'Enter で鍋に入れる' : '鍋の、あいている所へ', cell: [4, 1, 7, 3, 5, 0, 2, 6, 8].find((i) => !S.pot[i]) };
     const card = S.hand.findIndex((k) => seatOf(k) >= 0);
-    if (card >= 0) return { msg: '注文は「' + ING[S.hand[card]].name + '」。' + (key ? o.slot(card) + ' のキーで、えらぶ' : '具をおす'), card, slip: seatOf(S.hand[card]) };
-    return wait('30分すすめて、次の具を待つ');
+    if (card >= 0) return { msg: '注文は「' + ING[S.hand[card]].name + '」。' + (key ? o.slot(card) + ' のキーでえらぶ' : '具をおす'), card, slip: seatOf(S.hand[card]) };
+    return wait('30分すすめて次の具を待つ');
   }
   /** 1品めのあと: 先に煮ておける、と気づくまで */
   function ahead(S) {
@@ -74,7 +74,7 @@ function firstNight(o) {
       if (peak) tell('peak', { msg: '「いちばん」は、代金が倍' }, 3.5);
     },
     regular(seat) {
-      tell('omakase', { msg: '「おまかせ」には、好きな具を2つ', seat }, 8);
+      tell('omakase', { msg: '「おまかせ」には好きな具を2つ', seat }, 8);
     },
     /** 30分たった。ev は endTurn のできごと */
     turned(S, ev) {

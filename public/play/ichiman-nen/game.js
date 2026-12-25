@@ -170,7 +170,7 @@ function refreshTitle() {
   $('findCount').textContent = ` ${foundCount()} / ${FINDS.length}`;
   $('goDrawWord').textContent = egg ? 'たまごをかえす' : '生きものをかく';
   $('goDrawNote').textContent = egg ? '友だちの島から' : `線は${MAX_STROKES}本まで`;
-  $('lead').innerHTML = egg ? `「${esc(egg.name)}」のたまごが、<br />友だちの島から届きました。` : 'かいた生きものを、島に放します。<br />1万年たつと、子孫はどんな姿に？';
+  $('lead').innerHTML = egg ? `「${esc(egg.name)}」のたまごが、<br />友だちの島から届きました。` : 'かいた生きものを島に放します。<br />1万年たつと、子孫はどんな姿に？';
   if (artEgg !== egg) {
     artEgg = egg;
     art.only(egg, egg && `「${egg.name}」`);
@@ -193,7 +193,7 @@ let color = 1;
 let pen = null;
 let past = [];
 const TIPS = {
-  empty: '島に放す1ぴきをかきます。まると線2本でも、へびでも、いすでも。',
+  empty: '島に放す1ぴきをかきます。まると線2本でもへびでも、いすでも。',
   small: '小さすぎて立てません。もう少し大きくかいてください。',
   stiff: 'まだ動かせる所がありません。線をつけると、手足になります。',
   full: `線は${MAX_STROKES}本までです。`,
@@ -253,7 +253,7 @@ function at(e) {
   return [v(((e.clientX - b.left) / b.width) * PAPER.w, PAPER.w), v(((e.clientY - b.top) / b.height) * PAPER.h, 268)];
 }
 const pens = toolRow($('pens'), (now) => {
-  $('tip').textContent = now.rubber ? 'こすった所が消えて、線はそこで切れます。' : now.w < 1 ? '細い線は、軽い。力は弱い。風には、よくのります。' : now.w > 1 ? '太い線は、重くて、力が強い。腹もへります。' : 'ふつうの太さです。';
+  $('tip').textContent = now.rubber ? 'こすった所が消えて、線はそこで切れます。' : now.w < 1 ? '細い線は軽い。力は弱い。風には、よくのります。' : now.w > 1 ? '太い線は重くて、力が強い。腹もへります。' : 'ふつうの太さです。';
 });
 function rubber(c, p) {
   c.beginPath();
@@ -379,7 +379,7 @@ function ready(first) {
     <label class="field">なまえ<input id="nm" maxlength="10" autocomplete="off" enterkeyhint="done" placeholder="はじめのこ" value="${esc(first.name || '')}" /></label>
     <div class="field">もう1ぴき、いっしょに放しますか？<div class="rivals" role="group" aria-label="いっしょに放す子"><button data-r="-1">なし</button>${others.map((q, i) => `<button data-r="${i}"><canvas></canvas>${esc(q.name)}</button>`).join('')}</div></div>
     <p id="guestNote" role="status"></p>
-    ${read('run') ? '<p>とちゅうの島は、なくなります。</p>' : ''}
+    ${read('run') ? '<p>とちゅうの島はなくなります。</p>' : ''}
     <button class="btn main big" id="release">島に放す</button><button class="btn" data-close>まだ</button>`);
   walker($('portrait'), { ...first, gait: null }, 'hara');
   const mark = () => {
@@ -756,8 +756,8 @@ function arrival() {
   isl.lot = null;
   const n = [...isl.folk.values()].filter((o) => isl.kinds[o.kind].root === 0).length;
   const [a, b] = [0, 1].map((k) => esc(isl.kinds[k].name));
-  sheet(`<h2 id="cardTitle">「${b}」のたまごが、流れつきました</h2><canvas id="portrait"></canvas>
-    <p>草原で8ぴきかえりました。いま島にいる「${a}」の子孫は、${heads(n)}です。ここからは、同じ食べものを分けあいます。</p>
+  sheet(`<h2 id="cardTitle">「${b}」のたまごが流れつきました</h2><canvas id="portrait"></canvas>
+    <p>草原で8ぴきかえりました。いま島にいる「${a}」の子孫は${heads(n)}です。ここからは同じ食べものを分けあいます。</p>
     <button class="btn main big" id="goSee">見に行く</button>`, false);
   walker($('portrait'), q, 'hara');
   $('goSee').onclick = () => {
@@ -813,7 +813,7 @@ function words(shot) {
   if (shot.type === 'wide') {
     const here = [...isl.folk.values()].filter((q) => q.home === shot.home);
     const top = isl.kinds.filter((k) => k.name).map((k) => [k, here.filter((q) => q.kind === k.id).length]).sort((a, b) => b[1] - a[1])[0];
-    return { small: LAND[shot.home].name, text: `いま、${heads(here.length)}が暮らしています。${top?.[1] ? `いちばん多いのは、${top[0].name}。` : ''}` };
+    return { small: LAND[shot.home].name, text: `いま、${heads(here.length)}が暮らしています。${top?.[1] ? `いちばん多いのは${top[0].name}。` : ''}` };
   }
   const q = isl.folk.get(shot.id);
   const kind = isl.kinds[q.kind];
@@ -1186,7 +1186,7 @@ function kindCard(k) {
   const live = [...isl.folk.values()].filter((q) => q.kind === k.id).sort((a, b) => b.age - a.age);
   const pick = live.find((q) => q.home === k.home) || live[0] || k.type;
   sheet(`<h2 id="cardTitle">${esc(k.name)}</h2><canvas id="portrait"></canvas>
-    <p>${k.alive ? `${LAND[k.home].name}で見つかった種類です。いま${heads(k.alive)}います。` : `${yearOf(k.born)}から${yearOf(k.died)}までいました。いちばん多いときで${heads(k.peak)}。いなくなったわけで、いちばん多いのは「${whyOf(k)}」です。`}${k.from === null ? '' : `もとは、${esc(nearName(isl.kinds[k.from], isl.kinds))}です。`}</p>
+    <p>${k.alive ? `${LAND[k.home].name}で見つかった種類です。いま${heads(k.alive)}います。` : `${yearOf(k.born)}から${yearOf(k.died)}までいました。いちばん多いときで${heads(k.peak)}。いなくなったわけで、いちばん多いのは「${whyOf(k)}」です。`}${k.from === null ? '' : `もとは${esc(nearName(isl.kinds[k.from], isl.kinds))}です。`}</p>
     <button class="btn main big" id="back">先祖をたどる</button>
     <div class="grid2">${live.length ? '<button class="btn" id="egg">たまごを送る</button>' : ''}<button class="btn" data-close>とじる</button></div>`);
   walker($('portrait'), pick, pick.home || k.home);
@@ -1509,7 +1509,7 @@ function paintEnd({ news = [], note = '' } = {}) {
   $('poster').setAttribute('aria-label', `「${p.name}」の${years}後の絵。${p.words}`);
   $('endWords').innerHTML = `<h2>${esc(p.words)}</h2>
     ${news.length ? `<p class="new"><b>図鑑が${news.length}ますうまりました。</b>${news.slice(0, 5).map((id) => `「${FINDS.find((f) => f.id === id).name}」`).join('')}${news.length > 5 ? 'など' : ''}</p>` : ''}
-    ${p.id && isl.gen < LAST ? '<p class="going">この島は、閉じているあいだも、1時間で100年ずつ進みます。</p>' : ''}
+    ${p.id && isl.gen < LAST ? '<p class="going">この島は閉じているあいだも、1時間で100年ずつ進みます。</p>' : ''}
     ${way ? `<button class="btn main big" id="eTrace">「${esc(way.from)}」からの${span4(isl.gen - way.line[0].gen)}を見る</button>` : ''}
     <div class="grid2"><button class="btn" id="eTree">家系図</button><button class="btn" id="eIsle">島を見る</button><button class="btn" id="eMore">もう1万年</button><button class="btn" id="eEgg">たまごを送る</button></div>
     <h3>いま島にいる${alive.length}種類</h3>
@@ -1589,7 +1589,7 @@ async function goOnward(sure = false) {
   const mine = isl;
   const other = read('run');
   if (other && sure !== true) {
-    sheet(`<h2 id="cardTitle">とちゅうの島があります</h2><p>「${esc(other.name)}」の島（${yearOf(other.gen)}）は、なくなります。「${esc(isl.name)}」の島をすすめますか？</p><button class="btn main big" data-close>やめる</button><button class="btn big" id="sure">すすめる</button>`);
+    sheet(`<h2 id="cardTitle">とちゅうの島があります</h2><p>「${esc(other.name)}」の島（${yearOf(other.gen)}）はなくなります。「${esc(isl.name)}」の島をすすめますか？</p><button class="btn main big" data-close>やめる</button><button class="btn big" id="sure">すすめる</button>`);
     $('sure').onclick = () => {
       closeSheet();
       write('run', null);
@@ -1700,7 +1700,7 @@ async function catchUp(p, u, time) {
     const kept = shelf.renew(p, entry, pack(isl));
     isl.entry = entry;
     if (!kept) {
-      delete entry.id; // しまえなかった。棚には、前のままの島が残っている
+      delete entry.id; // しまえなかった。棚には前のままの島が残っている
       isl.shelved = p;
     }
     if (kept && [undefined, isl.id].includes(read('mine')?.id)) keepMine();
@@ -1718,11 +1718,11 @@ function tellAway(s, { full, rest, kept, wish, after }) {
   const { most } = s;
   const now = yearOf(isl.gen);
   $('whileYear').textContent = yearOf(s.years);
-  $('whileNote').innerHTML = `たちました。${esc(`「${isl.name}」`)}の島は、<span class="nw">いま${now}です。</span>${full ? '<br />これより先は、進まずに待っていました。' : rest ? `<br />のこりの${yearOf(rest)}は、次にひらいたときに。` : ''}`;
+  $('whileNote').innerHTML = `たちました。${esc(`「${isl.name}」`)}の島は<span class="nw">いま${now}です。</span>${full ? '<br />これより先は進まずに待っていました。' : rest ? `<br />のこりの${yearOf(rest)}は次にひらいたときに。` : ''}`;
   const lived = (k) => `${yearOf(k.died - k.born)}いた`;
   const part = (title, list, words, lost, note = '') => (list.length ? `<h3>${title} <i>${list.length}</i></h3>${note && `<p>${note}</p>`}<div class="kinds">${list.map((k) => kindButton(k, words(k), lost)).join('')}</div>` : '');
   $('report').innerHTML = `${most ? '<canvas id="turn"></canvas>' : ''}<div id="reportWords">
-    <h2>${most ? `いちばん変わったのは、<span>${esc(most.kind.from === null ? `「${most.kind.name}」` : most.kind.name)}の</span><span>1ぴき。</span>` : '姿の変わった子は、まだいません。'}</h2>
+    <h2>${most ? `いちばん変わったのは、<span>${esc(most.kind.from === null ? `「${most.kind.name}」` : most.kind.name)}の</span><span>1ぴき。</span>` : '姿の変わった子はまだいません。'}</h2>
     ${most ? (most.rows.length ? `<div class="turned">${most.rows.map(([what, a, b]) => `<div>${what}<b${/\d/.test(b) || b.length < 4 ? '' : ' class="long"'}><s>${a}</s>${b}</b></div>`).join('')}</div>` : '<p>それでも、見た目はほとんど同じです。</p>') : ''}
     <div class="grid2" id="reportGo"><button class="btn main" id="rIsle">島を見に行く</button><button class="btn" id="rEnd">${now}の記録</button></div>
     ${after ? `<div class="came">${icon(wish.id)}<p>${esc(after)}</p></div>` : ''}
@@ -1771,8 +1771,8 @@ $('whileBack').onclick = () => {
 /** 次に来るまでに、島に起こしておくこと。 */
 function wishBox() {
   if (!isl.entry?.id) return '';
-  if (isl.gen >= LAST) return '<h3>この島は、もう待っているだけです</h3><p>10万年をこえた島は、見ていないあいだは進みません。</p>';
-  return `<h3>次に来るまでに、起こしておくこと</h3><p>島は、閉じているあいだに、1時間で100年ずつ進みます。1つえらんでおくと、まず、それが起きます。</p>
+  if (isl.gen >= LAST) return '<h3>この島はもう待っているだけです</h3><p>10万年をこえた島は、見ていないあいだは進みません。</p>';
+  return `<h3>次に来るまでに起こしておくこと</h3><p>島は閉じているあいだに、1時間で100年ずつ進みます。1つえらんでおくと、まずそれが起きます。</p>
     <div class="wish">${offers().list.map(choiceOf).join('')}</div><p class="wished" role="status"></p>`;
 }
 function wishReady(box) {
@@ -1781,7 +1781,7 @@ function wishReady(box) {
   const p = isl.entry;
   const mark = () => {
     list.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.e === p.wish)));
-    box.querySelector('.wished').textContent = p.wish ? `「${EVENTS.find((e) => e.id === p.wish).name}」にしました。どうなったかは、次に来たときに。もう一度押すと、やめられます。` : '';
+    box.querySelector('.wished').textContent = p.wish ? `「${EVENTS.find((e) => e.id === p.wish).name}」にしました。どうなったかは次に来たときに。もう一度押すと、やめられます。` : '';
   };
   list.forEach((b) => (b.onclick = () => {
     if (p.wish === b.dataset.e) delete p.wish;
@@ -1882,7 +1882,7 @@ function paintWhole(time) {
 
 /** 前の版の島と、空きが足りなかった島は、絵だけ。 */
 function openPicture(p) {
-  sheet(`<h2 id="cardTitle">「${esc(p.name)}」の${span4(p.years)}後</h2><canvas id="picture"></canvas><p>${esc(p.words || '')}</p><p>この島は、絵だけが残っています。</p>
+  sheet(`<h2 id="cardTitle">「${esc(p.name)}」の${span4(p.years)}後</h2><canvas id="picture"></canvas><p>${esc(p.words || '')}</p><p>この島は絵だけが残っています。</p>
     <div class="grid2"><button class="btn" id="drop">この絵を消す</button><button class="btn" data-close>とじる</button></div>`);
   $('card').className = 'wide-card';
   drawEntry($('picture'), p);
@@ -1906,7 +1906,7 @@ function sendEgg(q, name) {
   })();
   const url = `${page || location.origin + location.pathname}#tamago=${packEgg(q, name)}`;
   sheet(`<h2 id="cardTitle">「${esc(name)}」のたまご</h2><canvas id="portrait"></canvas>
-    <p>このリンクを開いた人の島で、かえります。その人がかいた子と、いっしょに暮らせます。</p>
+    <p>このリンクを開いた人の島でかえります。その人がかいた子と、いっしょに暮らせます。</p>
     <label class="field">リンク<input id="eggUrl" readonly value="${esc(url)}" /></label>
     <button class="btn main big" id="eggSend">リンクを送る</button><p id="eggSaid" role="status"></p><button class="btn" data-close>とじる</button>`);
   walker($('portrait'), q, 'hara');
@@ -1978,7 +1978,7 @@ function hatch() {
   isl = null;
   sheet(`<h2 id="cardTitle">「${esc(first.name)}」のたまご</h2><canvas id="portrait"></canvas>
     <p>友だちの島で進化した子です。どうしますか？</p>
-    <button class="btn main big" id="both">自分もかいて、いっしょに放す</button>
+    <button class="btn main big" id="both">自分もかいていっしょに放す</button>
     <button class="btn" id="alone">この子だけ放す</button><button class="btn" data-close>あとで</button>`);
   walker($('portrait'), first, 'hara');
   $('both').onclick = () => {
@@ -2004,9 +2004,9 @@ $('goHelp').onclick = () => sheet(`<h2 id="cardTitle">遊び方</h2><ul>
   <li>食べものを取れた子だけが、次の子どもをのこします。どんな形が生きのこるかは、作ったAIも知りません。</li>
   <li>1000年に1度、島に起こすことを1つえらべます。</li>
   <li>「自動で進む」にすると、えらぶ所はくじで決まり、見ているだけで1万年まで進みます。いつでも、やめられます。</li>
-  <li>生きものを押すと、その子の先祖を、かいた1ぴきまでたどれます。</li>
-  <li>太い線は重くて力が強く、細い線は軽くて風にのります。太さも、子どもに伝わります。</li>
-  <li>1万年たった島は、${KEEP}つまでこの端末に残ります。閉じているあいだも、1時間で100年ずつ進みます（いちどに2,400年まで）。とちゅうの島は、閉じると止まります。</li></ul><button class="btn main big" data-close>とじる</button>`);
+  <li>生きものを押すと、その子の先祖をかいた1ぴきまでたどれます。</li>
+  <li>太い線は重くて力が強く、細い線は軽くて風にのります。太さも子どもに伝わります。</li>
+  <li>1万年たった島は、${KEEP}つまでこの端末に残ります。閉じているあいだも、1時間で100年ずつ進みます（いちどに2,400年まで）。とちゅうの島は閉じると止まります。</li></ul><button class="btn main big" data-close>とじる</button>`);
 document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => show(b.dataset.go)));
 const sound = () => $('sound').setAttribute('aria-pressed', String(!save.mute));
 $('sound').onclick = () => {

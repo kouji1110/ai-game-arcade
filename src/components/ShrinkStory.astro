@@ -19,7 +19,7 @@ const { gone, means } = Astro.props;
   </p>
   <div class="shrink-all" data-shrink-all hidden>
     <details>
-      <summary>{means.length}回ぶんを、ならべて見る</summary>
+      <summary>{means.length}回ぶんをならべて見る</summary>
       <ol>
         {means.map((m, i) => (
           <li>
@@ -28,7 +28,7 @@ const { gone, means } = Astro.props;
           </li>
         ))}
       </ol>
-      <p class="shrink-note">書いたAIは、こう読んでいました。ちがう話に見えた回があれば、それもたぶん合っています。</p>
+      <p class="shrink-note">書いたAIはこう読んでいました。ちがう話に見えた回があれば、それもたぶん合っています。</p>
     </details>
   </div>
 </div>

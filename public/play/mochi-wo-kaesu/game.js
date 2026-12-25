@@ -96,7 +96,7 @@ function teach() {
     if (save.struck) return;
     const box = spotBox();
     FirstHand.show({ at: () => (app.dataset.screen === 'play' && !g?.over && !auntIn(g) && g.t > 1 ? box : null), text: '手が 引っこんだら 押す' });
-    $('live').textContent = 'おばあちゃんの手が もちの上にないときに、押すと、つきます。';
+    $('live').textContent = 'おばあちゃんの手が もちの上にないときに押すと、つきます。';
   } else if (!save.folded) {
     let from = null;
     FirstHand.show({
@@ -108,9 +108,9 @@ function teach() {
         const b = px(G, u[0] * 0.3, u[1] * 0.3);
         return [{ x: a[0], y: a[1] }, { x: b[0], y: b[1] }];
       },
-      text: g.folds ? 'つぶの所を おくまで' : 'もちの はしを、まん中へ',
+      text: g.folds ? 'つぶの所を おくまで' : 'もちの はしをまん中へ',
     });
-    $('live').textContent = 'もちのはしを、まん中へ なぞって返します。';
+    $('live').textContent = 'もちのはしをまん中へ なぞって返します。';
   }
 }
 function spotBox() {
@@ -190,7 +190,7 @@ function news() {
       finger = auto = null;
       bump = 1;
       pops.push({ text: 'いたっ！', x, y: y - G.R * 0.55, t: 0, col: RED, s: 1.7 });
-      tell(g.who.swap ? '手が あるうちは、つかない' : g.who.unseen ? '点が 3つ たまる前に、手をぬく' : 'きねが 落ちてくる前に、手をはなす');
+      tell(g.who.swap ? '手が あるうちは、つかない' : g.who.unseen ? '点が 3つ たまる前に手をぬく' : 'きねが 落ちてくる前に手をはなす');
     }
     cried = false;
     board();
@@ -223,7 +223,7 @@ function finish() {
   const why = ok ? null : blame(g);
   $('endWhy').hidden = !why;
   $('endNote').hidden = !!why;
-  if (why) $('endWhy').textContent = (g.who.swap ? (n) => `手が あるうちに、${n}回 ついた。` : WHY[why.why])(why.n);
+  if (why) $('endWhy').textContent = (g.who.swap ? (n) => `手が あるうちに${n}回 ついた。` : WHY[why.why])(why.n);
   const more = !mode.no && mode.i + 1 < PEOPLE.length;
   $('on').textContent = !ok ? 'もう一度' : more ? `つぎは ${PEOPLE[mode.i + 1].name}` : 'もう1うす';
   $('again').textContent = ok ? 'もう一度' : 'えらぶ';
@@ -527,7 +527,7 @@ function men() {
     `<h2 id="cardTitle">つく人を えらぶ</h2><div class="men">${PEOPLE.map((p, i) => {
       const d = save.men[i];
       return `<button class="man${d.won ? ' done' : ''}" data-i="${i}"${isOpen(i) ? '' : ' disabled'}><b>${p.name}</b><span>${d.best ? `${d.best}cm／${p.need}cm` : isOpen(i) ? p.note : '前の人の あとで'}</span></button>`;
-    }).join('')}<button class="man" data-any style="grid-column:1/-1"><b>おまかせ</b><span>つく人も 速さも、毎回ちがう${save.any ? `。さいこう ${save.any}cm` : ''}</span></button></div><button class="btn" data-close>とじる</button>`,
+    }).join('')}<button class="man" data-any style="grid-column:1/-1"><b>おまかせ</b><span>つく人も 速さも毎回ちがう${save.any ? `。さいこう ${save.any}cm` : ''}</span></button></div><button class="btn" data-close>とじる</button>`,
     () => {
       $('card').querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => begin({ i: Number(b.dataset.i) })));
       $('card').querySelector('[data-any]').onclick = () => begin(any());
@@ -536,7 +536,7 @@ function men() {
 }
 $('goList').onclick = men;
 $('goHelp').onclick = () =>
-  card(`<h2 id="cardTitle">遊び方</h2><ul><li>もちの はしを つまんで、反対がわへ なぞると、折り返せる。</li><li>きねが 当たるのは、点線の丸の 中だけ。まだ つぶつぶの 所を、丸の 中へ はこぶ。</li><li>きねが 落ちてくるときに 手があると「いたっ」。その1回は、むだになる。</li><li>つぶが へるほど、もちは 長く のびる。</li><li class="keys">キーボードは、矢印の 向きに 返す。つく番のときは スペース。</li></ul><button class="btn" data-close>とじる</button>`);
+  card(`<h2 id="cardTitle">遊び方</h2><ul><li>もちの はしを つまんで、反対がわへ なぞると、折り返せる。</li><li>きねが 当たるのは点線の丸の 中だけ。まだ つぶつぶの 所を丸の 中へ はこぶ。</li><li>きねが 落ちてくるときに 手があると「いたっ」。その1回はむだになる。</li><li>つぶが へるほどもちは 長く のびる。</li><li class="keys">キーボードは矢印の 向きに 返す。つく番のときは スペース。</li></ul><button class="btn" data-close>とじる</button>`);
 const nextMan = () => {
   const i = save.men.findIndex((d) => !d.won);
   return i < 0 ? null : isOpen(i) ? i : 0;

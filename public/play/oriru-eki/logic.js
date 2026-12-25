@@ -10,8 +10,8 @@ export const LEG = 7.4; // 駅から駅まで（秒）
 export const HALT = 3.8; // 止まっている時間
 const RISE = 0.3; // ドアがあいてから、立つまで
 const FREE = 0.65; // 席があくまで
-const BOARD = 2.5; // 乗ってきた人が、席を見つけるまで
-const WALK = 2.6; // 1秒に、つり革いくつぶん
+const BOARD = 2.5; // 乗ってきた人が席を見つけるまで
+const WALK = 2.6; // 1秒につり革いくつぶん
 const THEIRS = 3.2;
 
 /** 自分の駅の何秒前に、したくを始めるか。sleep はしない。fidget は、駅のたびに（本当の時は、かばんも持つ） */

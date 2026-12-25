@@ -103,7 +103,7 @@ function load(n) {
   start();
   screen('play');
   $('roomName').textContent = R.name;
-  say(R.hint || `${R.need}人の自分で、きれいになる。`);
+  say(R.hint || `${R.need}人の自分できれいになる。`);
 }
 
 /** The device was turned round in the middle of a room: the same steps, in the room as it lies now. */
@@ -216,7 +216,7 @@ function choice() {
   say(
     more
       ? takes.length === 0 && roomNo === 0
-        ? `時間切れ。ほこりがあと${n}つ。いまの動きは残るので、もう1人の自分が、はじめからいっしょに動ける。`
+        ? `時間切れ。ほこりがあと${n}つ。いまの動きは残るので、もう1人の自分がはじめからいっしょに動ける。`
         : `時間切れ。ほこりがあと${n}つ。`
       : `時間切れ。ほこりがあと${n}つ。この部屋は${maxTakes()}人まで。だれかの動きを変えよう。`,
   );
@@ -241,7 +241,7 @@ function nextSelf() {
   start();
   say(
     takes.length === 1 && roomNo === 0
-      ? 'いまは2人目。1人目は、さっきと同じように動く。'
+      ? 'いまは2人目。1人目はさっきと同じように動く。'
       : roomNo > 2 || !ahead(parsed, sim, takes, 0).some((x) => x.push)
         ? `${takes.length + 1}人目。`
         : `${takes.length + 1}人目。丸い数字は、${takes.length}人目がそこを押すまでの歩数。`,
@@ -250,7 +250,7 @@ function nextSelf() {
 function redo() {
   cur = '';
   start();
-  say(`${takes.length + 1}人目を、もう一度。`);
+  say(`${takes.length + 1}人目をもう一度。`);
 }
 function undo() {
   if (mode === 'won' || mode === 'auto') return;
@@ -299,7 +299,7 @@ function won() {
     /* the words alone will do */
   }
   try {
-    parent.postMessage({ type: 'arcade:result', slug: 'hitori-osouji', image, text: `「${R.name}」を、${used}人の自分で大そうじ（${ticks}歩）\nきれいにした部屋 ${doneCount()}/${ROOMS.length}・のべ${helpers()}人の自分` }, location.origin);
+    parent.postMessage({ type: 'arcade:result', slug: 'hitori-osouji', image, text: `「${R.name}」を${used}人の自分で大そうじ（${ticks}歩）\nきれいにした部屋 ${doneCount()}/${ROOMS.length}・のべ${helpers()}人の自分` }, location.origin);
   } catch {
     /* opened on its own */
   }
@@ -378,7 +378,7 @@ let ending = false;
 function tea(end = false) {
   ending = end;
   const all = doneCount() === ROOMS.length;
-  $('teaSay').textContent = all ? `年が明けました。\nのべ${helpers()}人の自分、おつかれさま。` : `のべ${helpers()}人の自分が、大の字。`;
+  $('teaSay').textContent = all ? `年が明けました。\nのべ${helpers()}人の自分、おつかれさま。` : `のべ${helpers()}人の自分が大の字。`;
   if (end) [0, 1, 2].forEach((i) => tone(98, 2.4, 'sine', 0.35, i * 2.2));
   screen('tea');
 }

@@ -40,7 +40,7 @@ const ways = [
     id: 'room',
     name: '部屋のドア',
     short: '部屋',
-    note: '廊下の横にあるドアです。開く幅は、枠の内がわで測ります。',
+    note: '廊下の横にあるドアです。開く幅は枠の内がわで測ります。',
     fields: [
       { key: 'corridor', label: '廊下の幅', value: r.room.corridor },
       { key: 'width', label: 'ドアの開く幅', value: r.room.width },
@@ -52,7 +52,7 @@ const ways = [
 
 <BaseLayout title={tool.title} description={tool.summary}>
   <div class="kg" data-kagu>
-    <svg class="kg-plan" data-svg role="img" aria-label="家を上から見た間取り図。家具が、玄関から部屋まで運ばれていきます"></svg>
+    <svg class="kg-plan" data-svg role="img" aria-label="家を上から見た間取り図。家具が玄関から部屋まで運ばれていきます"></svg>
     <div class="kg-pills" data-pills></div>
     <p class="kg-say" data-say hidden></p>
 
@@ -92,7 +92,7 @@ const ways = [
           <input type="checkbox" data-upright />
           <span>立てたまま運ぶ<small>（冷蔵庫など、ねかせられない物）</small></span>
         </label>
-        <button type="button" class="kg-next" data-next="size">つぎは、家の寸法（玄関のドア）</button>
+        <button type="button" class="kg-next" data-next="size">つぎは家の寸法（玄関のドア）</button>
       </div>
       {ways.map((w, i) => (
         <div class="kg-pane" data-pane={w.id} hidden>
@@ -130,13 +130,13 @@ const ways = [
   <section class="tool-about">
     <div class="tool-about-block">
       <h2>数えていないこと</h2>
-      <p>階段、エレベーター、ななめに かたむけて運ぶこと、いすや机の足を外すこと、たわむ・曲がることは、計算に入れていません。</p>
+      <p>階段、エレベーター、ななめに かたむけて運ぶこと、いすや机の足を外すこと、たわむ・曲がることは計算に入れていません。</p>
       <p>手が入るすきまが要るので、余りが{HAND}cmより小さいときは「ぎりぎり」と出します。結果は目安です。大きな家具は、買う前にお店にも聞いてください。買う前なら、家具ではなく、梱包の箱の大きさを入れてください。</p>
     </div>
     <div class="tool-about-block">
       <h2>しくみ</h2>
-      <p>家具を上から見た四角にして、位置と向きを少しずつ変えながら、壁にぶつからない道をさがします。見つかった道が、そのまま動く絵になります。</p>
-      <p>このツールも、このサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。入れた数字は、どこにも送りません。</p>
+      <p>家具を上から見た四角にして、位置と向きを少しずつ変えながら、壁にぶつからない道をさがします。見つかった道がそのまま動く絵になります。</p>
+      <p>このツールもこのサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。入れた数字はどこにも送りません。</p>
     </div>
   </section>
   <NextPicks current="tool:kagu" intro />
@@ -274,7 +274,7 @@ const ways = [
       }
       const least = Math.min(...p.steps.map((s) => spare[s.id] ?? Infinity));
       if (!Number.isFinite(least)) return 'この道を通れます。';
-      return least >= 60 ? 'どこも60cm以上の余裕があります。' : `いちばんせまい所で、あと${least}cm大きくても通れます。`;
+      return least >= 60 ? 'どこも60cm以上の余裕があります。' : `いちばんせまい所であと${least}cm大きくても通れます。`;
     };
     /** The places whose numbers are still the ones the page brought along: said until each has been measured or agreed to. */
     const agreed = new Set<StepId>();
@@ -282,7 +282,7 @@ const ways = [
     const samples = () => (['door', 'corner', 'room'] as const).filter(isSample);
     const sampleNote = () => {
       const left = samples().length;
-      return left === 3 ? '家の寸法は、まだ見本です。' : left ? `見本の寸法が、あと${left}か所。` : '';
+      return left === 3 ? '家の寸法はまだ見本です。' : left ? `見本の寸法があと${left}か所。` : '';
     };
 
     const renderAnswer = () => {

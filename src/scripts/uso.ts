@@ -208,7 +208,7 @@ export function usoPage(signal: AbortSignal): void {
     state = { ...state, tries: state.tries + 1, done: verdict.solved ? 'found' : '' };
     save();
     if (verdict.solved) reveal(true);
-    else tell('まだ、くずせません', verdict.say);
+    else tell('まだくずせません', verdict.say);
   });
   hint.addEventListener('click', () => {
     if (state.hints >= answer.hints.length) {

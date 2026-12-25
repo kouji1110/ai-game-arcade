@@ -5,7 +5,7 @@
 export const ROOMS = [
   {
     name: '玄関', need: 2, steps: 5, floor: 'tile',
-    hint: '5歩で時間切れ。1人では、両方まで行けない。',
+    hint: '5歩で時間切れ。1人では両方まで行けない。',
     map: [
       '#########',
       '#*..S..*#',

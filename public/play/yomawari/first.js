@@ -6,9 +6,9 @@
  */
 import { DT, FAR, GROW, LAMPS, SLOTS, WALK, hears, onRoute, open, ringOf, step } from './logic.js';
 
-const FIRE = 6; // 1けんめ。歩きだして2秒半で、輪が届く
+const FIRE = 6; // 1けんめ。歩きだして2秒半で輪が届く
 const LIFE = 17;
-const OVER = 7; // 輪に、これだけはっきり入ったら、立ち止まって待つ
+const OVER = 7; // 輪にこれだけはっきり入ったら、立ち止まって待つ
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const alight = () => ({ left: LIFE, life: LIFE, mimi: false, heard: false });
 

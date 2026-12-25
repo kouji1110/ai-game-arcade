@@ -11,7 +11,7 @@ let ctx = canvas.getContext('2d'); // 画像を作るときだけ、一時的に
 let scale = 1;
 let offsetX = 0;
 let offsetY = 0;
-let cs = 1; // 論理の1が、画面の何CSSピクセルか
+let cs = 1; // 論理の1が画面の何CSSピクセルか
 let TALL = false; // スマホの縦持ち: 画面いっぱいを使う別の並べ方
 function resize() {
   const dpr = window.devicePixelRatio || 1;
@@ -131,7 +131,7 @@ function postResult(text, day) {
   let image;
   try {
     image = photo();
-  } catch (e) {} // 絵がなくても、文は送れる
+  } catch (e) {} // 絵がなくても文は送れる
   try {
     parent.postMessage({ type: 'arcade:result', slug: SLUG, text, image, day }, location.origin);
   } catch (e) {}
@@ -168,7 +168,7 @@ const sfx = {
 
 // ---- 状態 ----
 let screen = 'title'; // title | play | clear | dailyDone
-let mode = 'endless'; // daily | endless | code | first（はじめての人の、小さな押し入れ）
+let mode = 'endless'; // daily | endless | code | first（はじめての人の小さな押し入れ）
 let firstThen = null; // first のあとに始めるもの
 let touched = window.matchMedia && matchMedia('(hover: none)').matches ? 'touch' : 'mouse'; // さいごにさわったもの（手びきの言葉を変える）
 let P = null; // いまの押し入れ
@@ -443,7 +443,7 @@ function undo() {
 }
 // ヒント: いまの置き方のまま全部しまえるかを実際に調べて、しまえるなら次の1手を、
 // しまえないなら「もどす」をすすめる（作ったときの答えとだけ比べると、別の正しい置き方を「ちがう」と言ってしまう）
-const HINT_PENALTY = 10000; // 今日の5問では、ヒント1回で10秒たす
+const HINT_PENALTY = 10000; // 今日の5問ではヒント1回で10秒たす
 function giveHint() {
   if (screen !== 'play') return;
   hints++;
@@ -508,7 +508,7 @@ function afterClear() {
       if (c.hard) {
         const all = c.good + c.traps;
         const how = TALL ? '置ける ' + all + ' か所のうち、正解は ' + c.good + ' か所' : '最初に置ける ' + all + ' か所のうち、最後までしまえるのは ' + c.good + ' か所';
-        say('最後は、むずかしい押し入れ。\n' + how, 6);
+        say('最後はむずかしい押し入れ。\n' + how, 6);
       }
     } else finishDaily();
   } else if (mode === 'endless') startEndless();
@@ -563,7 +563,7 @@ document.getElementById('codeform').addEventListener('submit', (e) => {
   e.preventDefault();
   const c = G.parseCode(codeinput.value);
   if (!c) {
-    codeerr.textContent = '「7-3021」のように、数字-数字 で入れてください';
+    codeerr.textContent = '「7-3021」のように数字-数字 で入れてください';
     return;
   }
   closeCode();
@@ -1102,7 +1102,7 @@ function drawClear(now) {
   if (mode === 'daily') {
     const left = dailyCodes.length - 1 - dailyIndex;
     const nextHard = left === 1 && dailyCodes[dailyIndex + 1].hard;
-    text('5問の合計 ' + fmtTime(dailyMs) + '　' + (nextHard ? 'つぎは最後の、むずかしい押し入れ' : 'のこり ' + left + ' 問'), W / 2, y0 + 142, 18, '#3b4a86', 'center');
+    text('5問の合計 ' + fmtTime(dailyMs) + '　' + (nextHard ? 'つぎは最後のむずかしい押し入れ' : 'のこり ' + left + ' 問'), W / 2, y0 + 142, 18, '#3b4a86', 'center');
     button(dailyIndex < dailyCodes.length - 1 ? 'つぎの押し入れ' : '結果を見る', 140, y0 + 196, 320, 64, afterClear, { primary: true, size: 22 });
   } else if (mode === 'endless') {
     if (pace === 'keep') {
@@ -1134,7 +1134,7 @@ function drawClearTall() {
   } else if (mode === 'daily') {
     const left = dailyCodes.length - 1 - dailyIndex;
     const nextHard = left === 1 && dailyCodes[dailyIndex + 1].hard;
-    notes = ['5問の合計 ' + fmtTime(dailyMs), nextHard ? 'つぎは最後の、むずかしい押し入れ' : left ? 'のこり ' + left + ' 問' : 'これで5問おわりです'];
+    notes = ['5問の合計 ' + fmtTime(dailyMs), nextHard ? 'つぎは最後のむずかしい押し入れ' : left ? 'のこり ' + left + ' 問' : 'これで5問おわりです'];
     main = dailyIndex < dailyCodes.length - 1 ? 'つぎの押し入れ' : '結果を見る';
   } else if (mode === 'endless') {
     const keep = pace === 'keep';

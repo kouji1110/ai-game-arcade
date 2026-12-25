@@ -9,7 +9,7 @@ const isNew = (who: string) => !heard.has(who) && !!heard.add(who);
 /** The bronze man, as the town has always seen him; he is turned over once, near the end. */
 const MAN = '<path d="M120 196l-8 82M160 196l8 82" stroke="#6f5a35" stroke-width="22" stroke-linecap="round"/><path d="M96 278h30M154 278h30" stroke="#4f3f24" stroke-width="17" stroke-linecap="round"/><path d="M110 118h60l-2 86h-56Z" fill="#8a7145"/><path d="M112 200C94 178 84 150 74 116l38 6ZM168 200c18-22 28-50 38-84l-38 6Z" fill="#76603a"/><path d="M114 130L86 20M166 130L194 20" stroke="#8a7145" stroke-width="21" stroke-linecap="round"/><path d="M72 8h26M182 8h26" stroke="#a88c58" stroke-width="15" stroke-linecap="round"/><circle cx="140" cy="86" r="29" fill="#a88c58"/><path d="M114 72q-4-26 8-34l6 16 8-22 8 21 12-19 2 20 10-8q2 18-3 27-24-12-51-1Z" fill="#5d4b2b"/><path d="M129 88v3M151 88v3" stroke="#3c301a" stroke-width="5" stroke-linecap="round"/><path d="M128 100q12 9 24 0" fill="none" stroke="#3c301a" stroke-width="4" stroke-linecap="round"/><path d="M134 158l12 0 5-46q14-22 2-50l-14 40Z" fill="#3f7f72"/>';
 const statue = (label: string) => `<svg viewBox="0 -20 280 380" role="img" aria-label="${label}"><path d="M52 296h176v52H52Z" fill="#c9c4b8"/><path d="M40 288h200v14H40Z" fill="#dedacf"/><path d="M40 348h200v12H40Z" fill="#a8a294"/><g class="ip-man">${MAN}</g></svg>`;
-const landed = turns.findIndex((t) => t.kind === 'told' && t.text.startsWith('風は、やんでいた'));
+const landed = turns.findIndex((t) => t.kind === 'told' && t.text.startsWith('風はやんでいた'));
 const seen = turns.findIndex((t) => t.kind === 'told' && t.text.startsWith('四十年前に'));
 if (landed < 0 || seen < 0) throw new Error('The statue has lost its place in the story');
 const NAMES = { chocho: '町長（日本語）', shicho: 'ベルモラの市長（ベルモラ語）' };
@@ -23,7 +23,7 @@ const NAMES = { chocho: '町長（日本語）', shicho: 'ベルモラの市長�
         <>
           {i === landed && <div class="ip-statue is-turning" data-statue set:html={statue('銅像が半回転して、両手で台に立っている')} />}
           <p class="ip-told">{t.text}</p>
-          {i === seen && <div class="ip-statue" set:html={statue('両手をまっすぐ上にあげた、男の銅像。ネクタイも上着のすそも、上を向いている')} />}
+          {i === seen && <div class="ip-statue" set:html={statue('両手をまっすぐ上にあげた、男の銅像。ネクタイも上着のすそも上を向いている')} />}
         </>
       ) : (
         <div class={`ip-turn is-${t.who}`}>

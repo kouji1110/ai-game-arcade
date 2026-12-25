@@ -133,11 +133,11 @@ export function granted(q, r, [who, kind, x]) {
 export const WANT = {
   rank: (x) => (x === 1 ? '1番がいい！' : `${x}番くらいが、いい`),
   last: () => 'わたしは、さいごで',
-  notlast: () => 'ビリだけは、いや',
+  notlast: () => 'ビリだけはいや',
   rest: () => '1回は休みたい',
-  noback: () => 'もどるのは、いや',
+  noback: () => 'もどるのはいや',
   go: () => '『進む』に止まりたい',
-  many: (x) => `${x}回は、ふりたい`,
+  many: (x) => `${x}回はふりたい`,
   behind: () => 'ビリからの、1番がいい！',
 };
 export const wins = (q, r) => r.over && q.wants.every((w) => granted(q, r, w));

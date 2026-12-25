@@ -477,7 +477,7 @@ export const STEADY = { id: 'steady', name: 'つついても、ころばなか�
  * どちらも 0 の子にも差がつくように、少しだけ下駄をはかせる。
  */
 function both(a, b) {
-  const main = a.id === 'far' || b.id === 'jump' ? a : b; // 数字に出すのは、進んだ長さ
+  const main = a.id === 'far' || b.id === 'jump' ? a : b; // 数字に出すのは進んだ長さ
   return { id: `${a.id}+${b.id}`, name: `${a.and}、${b.name}`, short: `${a.short}＋${b.short}`, two: [a, b], show: main.show, unit: main.unit, of: (r) => 10 * (0.1 + Math.max(0, a.part(r))) * (0.1 + Math.max(0, b.part(r))) };
 }
 /** 前とうしろは、いっしょにはほめられない。 */

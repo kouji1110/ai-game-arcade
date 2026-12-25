@@ -90,7 +90,7 @@ window.DaiyaSheets = function (api) {
     show(
       '<h2 id="sheetTitle">今日の3問 完成</h2><div class="run"></div><canvas role="img" aria-label="' + shown.map((r, i) => i + 1 + '問目 ' + K.fmtJa(r.t) + ' ' + K.MARKS[K.markOf(r)]).join('、') + '"></canvas>' +
         '<p class="strong">' + line(shown) + '</p><p class="leg"><span>◎ ヒントなしで早い</span> <span>○ ヒントなし</span> <span>△ ヒントあり</span></p>' +
-        '<p>' + (g.replay ? '記録は、最初の1回のままです。' : K.streakLine(streak)) + '</p>' +
+        '<p>' + (g.replay ? '記録は最初の1回のままです。' : K.streakLine(streak)) + '</p>' +
         '<div class="btns row"><button class="btn plain" data-act="title">タイトルへ</button><button class="btn primary" data-act="endless">どんどん遊ぶ</button></div>',
       { endless: api.startEndless, title: api.goTitle },
       { page: true },
@@ -144,7 +144,7 @@ window.DaiyaSheets = function (api) {
         '<li>斜めの線は電車1本。横が時刻、縦が駅。</li>' +
         '<li>線を左右に引くと、1分ずつ動く。「−」「＋」でも同じ。</li>' +
         '<li>黄色い帯の中で次の電車が出れば、乗りかえ成功。全部つながれば完成。</li>' +
-        '<li>鍵の線は動かせない。灰色のある線は、そこにかかる前に着く。</li>' +
+        '<li>鍵の線は動かせない。灰色のある線はそこにかかる前に着く。</li>' +
         '<li class="keys">キー: ↑↓ 線をえらぶ、←→ 1分、Shift＋←→ 5分、Z もどす、R 最初から、H 教えて、M 音</li>' +
         '</ul><div class="btns"><button class="btn primary" data-act="ok">とじる</button></div>',
       { ok: close },

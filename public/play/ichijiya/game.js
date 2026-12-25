@@ -108,7 +108,7 @@ function begin() {
         ? '「ぬ」を押すと、赤い「す」と入れかわる'
         : mode.n === 1
           ? '2回かけて変える'
-          : 'ほしい字は、となりの品物の中にある。1手に、足を1本つかう';
+          : 'ほしい字はとなりの品物の中にある。1手に足を1本つかう';
   draw();
   shelf().querySelector('button')?.focus({ preventScroll: true });
 }
@@ -130,7 +130,7 @@ function drawGuest() {
     if (!over) say.append(line);
   }
   const tail = document.createElement('small');
-  tail.textContent = game.wants.length > 1 ? 'この2つを、いっしょにください' : 'これを、ください';
+  tail.textContent = game.wants.length > 1 ? 'この2つをいっしょにください' : 'これをください';
   if (over) {
     const line = document.createElement('span');
     line.textContent = `そう、${game.wants.map((w) => `「${w}」`).join('と')}！`;
@@ -175,7 +175,7 @@ function draw(changed = -1) {
         b.textContent = c;
         b.dataset.at = `${i}${p}`;
         b.disabled = over || stuck();
-        b.setAttribute('aria-label', fits ? `${word}の「${c}」を、手の「${state.hand}」と入れかえる` : `${word}の「${c}」。手の「${state.hand}」では、言葉にならない`);
+        b.setAttribute('aria-label', fits ? `${word}の「${c}」を手の「${state.hand}」と入れかえる` : `${word}の「${c}」。手の「${state.hand}」では、言葉にならない`);
         b.addEventListener('click', () => press(i, p));
         item.querySelector('.kana').append(b);
       });
@@ -244,7 +244,7 @@ function press(i, p) {
   else if (stuck()) {
     badSound();
     cheer('legs', 'shake');
-    $('msg').textContent = '足が8本とも、からまった';
+    $('msg').textContent = '足が8本ともからまった';
     $('undo').focus({ preventScroll: true });
   }
 }
@@ -267,7 +267,7 @@ function hint() {
   const path = solve(state, game.wants);
   if (!path || path.length > LEGS - past.length) {
     draw();
-    $('msg').textContent = 'のこりの足では、とどかない。もどしてください';
+    $('msg').textContent = 'のこりの足ではとどかない。もどしてください';
     return;
   }
   const [i, p] = path[0];

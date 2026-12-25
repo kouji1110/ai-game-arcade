@@ -109,7 +109,7 @@ function layout() {
   const flat = vh < 460;
   // 上から: 帯48、声、車の中、道
   const roadH = Math.round(flat ? vh * 0.44 : Math.min(vh * 0.38, 330));
-  const talkH = flat ? 0 : Math.round(Math.min(96, vh * 0.115)); // 声は、道のすぐ上。目を大きく動かさずに読める
+  const talkH = flat ? 0 : Math.round(Math.min(96, vh * 0.115)); // 声は道のすぐ上。目を大きく動かさずに読める
   const top = flat ? 0 : 48;
   const carH = vh - roadH - top - talkH;
   // 車の中は、高さに合わせる。幅が足りないときは、幅に合わせる
@@ -172,23 +172,23 @@ function teachStep() {
   };
   const send = (k, l) => w.marks.push({ t: w.t + 4.4, k, l, w: 0.5, good: 0, all: 0, r: 0 });
   if (T.at === 0 && w.b > 0.8) go(1, 'はなすと、息をはく');
-  else if (T.at === 1 && w.b < 0.2 && !w.hold) go(2, 'そう。ゆっくり、もう1回');
+  else if (T.at === 1 && w.b < 0.2 && !w.hold) go(2, 'そう。ゆっくりもう1回');
   else if (T.at === 2 && w.b > 0.75) T.at = 3;
   else if (T.at === 3 && w.b < 0.3) {
-    go(4, '声は、はくときに出る。すって、のみこむ');
+    go(4, '声は、はくときに出る。すってのみこむ');
     send('un', 'うん！');
   } else if (T.at === 4 && w.marks.at(-1).r) {
     if (w.marks.at(-1).r > 0) {
-      go(5, '笑いは、はく息にまぜて、にがす');
+      go(5, '笑いは、はく息にまぜてにがす');
       send('fu', 'ふふっ');
     } else {
-      go(4, 'おしい。のぼり坂で、帯を通る');
+      go(4, 'おしい。のぼり坂で帯を通る');
       send('un', 'うん！');
     }
   } else if (T.at === 5 && w.marks.at(-1).r) {
-    if (w.marks.at(-1).r > 0) go(6, 'うまい。もう、寝ているようにしか見えない');
+    if (w.marks.at(-1).r > 0) go(6, 'うまい。もう寝ているようにしか見えない');
     else {
-      go(5, 'おしい。くだり坂で、帯を通る');
+      go(5, 'おしい。くだり坂で帯を通る');
       send('fu', 'ふふっ');
     }
   } else if (T.at === 6 && T.t > 2.6) {
@@ -270,14 +270,14 @@ function endStep(dt) {
     sfx.door();
     if (S.ok) {
       sfx.home();
-      if (!N.walk) talk('', '（ふわっと、持ちあがった）');
+      if (!N.walk) talk('', '（ふわっと持ちあがった）');
       else talk('f', '着いたぞ。起きろー');
-    } else talk('', '（自分の足で、ふとんまで歩いた）');
+    } else talk('', '（自分の足でふとんまで歩いた）');
   }
   if (mode !== 'home') return;
   if (S.ok && !S.said && S.t > 2.4) {
     S.said = 1;
-    if (N.walk) talk('', '（自分で、歩いた）');
+    if (N.walk) talk('', '（自分で歩いた）');
     else {
       talk(...N.home);
       sfx.talk('f');
@@ -397,7 +397,7 @@ function arrive(kind) {
   sfx.door();
   sfx.home();
   script = { t: 0, kind, said: 0 };
-  talk('', kind === 'carry' ? '（うしろのドアを、そっとあけた）' : '着いたよ。起きてー');
+  talk('', kind === 'carry' ? '（うしろのドアをそっとあけた）' : '着いたよ。起きてー');
 }
 function arriveStep(dt) {
   const S = script;
@@ -573,8 +573,8 @@ function lost() {
   const why = w.why?.mark;
   const flat = why && why.flat > why.all / 2;
   const skip = save.nights[no].tries >= 4 && !save.nights[no].home;
-  const tip = !why ? (w.why?.why === 'hasty' ? '息が、はやすぎた。寝ている人は、ゆっくり。' : (w.b > 0.5 ? '息が、とまった。いっぱいになる前に、はなす。' : '息が、とまった。からっぽになる前に、押す。')) : flat ? `「${why.l}」のところで、道が平らだった。先に息の向きを変えて、坂を残しておく。` : why.k === 'un' ? `「${why.l}」が、声に出た。返事は、のぼり坂で通ると、のみこめる。` : `「${why.l}」が、もれた。くだり坂で通ると、寝息にまぎれる。`;
-  sheet(`<h2 id="cardTitle">起きているのが、ばれた</h2><p>${tip}</p>
+  const tip = !why ? (w.why?.why === 'hasty' ? '息がはやすぎた。寝ている人はゆっくり。' : (w.b > 0.5 ? '息がとまった。いっぱいになる前にはなす。' : '息がとまった。からっぽになる前に押す。')) : flat ? `「${why.l}」のところで道が平らだった。先に息の向きを変えて、坂を残しておく。` : why.k === 'un' ? `「${why.l}」が、声に出た。返事はのぼり坂で通ると、のみこめる。` : `「${why.l}」が、もれた。くだり坂で通ると、寝息にまぎれる。`;
+  sheet(`<h2 id="cardTitle">起きているのがばれた</h2><p>${tip}</p>
     <canvas id="map" style="height:130px" role="img" aria-label="今夜の息でできた道"></canvas>
     <div><p class="cap">寝たふりで聞けた、黄色い字の話</p>${heardList(no)}</div>
     <div class="foot"><button class="btn main" id="again">もう1回、寝たふり</button>
@@ -588,7 +588,7 @@ function theEnd() {
   const mine = save.keep.un && save.keep.fu;
   sheet(`<h2 id="cardTitle">おやすみなさい</h2>
     <canvas id="map" style="height:150px" role="img" aria-label="うしろの席の息でできた道"></canvas>
-    <p>${mine ? 'うしろの席の子が、返事をのみこんだときの息は、あなたが5さいの夜にした息です。' : 'うしろの席の子も、寝息がじょうずでした。'}</p>
+    <p>${mine ? 'うしろの席の子が返事をのみこんだときの息は、あなたが5さいの夜にした息です。' : 'うしろの席の子も寝息がじょうずでした。'}</p>
     <p>寝ているあいだに聞いた話 ${heardAll()}/${SECRETS}</p>
     <div class="foot"><button class="btn main" id="menu">夜をえらぶ</button><button class="btn quiet" id="top">はじめの画面へ</button></div>`);
   // うしろの席の子が、返事と笑いをがまんした、2つの息だけ
@@ -611,11 +611,11 @@ function help() {
   const slope = (a, b, color) => `<svg viewBox="0 0 84 50" aria-hidden="true"><rect x="28" y="0" width="28" height="50" rx="8" fill="${color}" opacity=".35"/><path d="M4 ${a}L80 ${b}" stroke="#f7ecd2" stroke-width="4" stroke-linecap="round"/></svg>`;
   sheet(`<h2 id="cardTitle">遊び方</h2><div class="how">
     <p>押しているあいだ、息をすう。はなすと、はく。ゆっくりくりかえすと、寝息に聞こえます。いっぱいか、からっぽのままだと、息がとまります。</p>
-    <div>${slope(42, 8, C.lamp)}<p>返事は、すいながら通る。声は、はくときにしか出ません。</p></div>
+    <div>${slope(42, 8, C.lamp)}<p>返事はすいながら通る。声は、はくときにしか出ません。</p></div>
     <div>${slope(8, 42, C.coral)}<p>笑いとなみだは、はきながら通る。寝息にまぎれます。</p></div>
     <p>目が3つあくと、ばれます（5さいの夜は4つ）。4つつづけてうまくいくと、うたがいが1つ消えます。</p>
     <p>寝ていると思われているときだけ、聞ける話があります。黄色い字で出ます。</p></div>
-    <div class="foot"><button class="btn main" id="top">とじる</button>${save.taught ? '<button class="btn quiet" id="re">息のしかたを、もう1回ためす</button>' : ''}</div>`);
+    <div class="foot"><button class="btn main" id="top">とじる</button>${save.taught ? '<button class="btn quiet" id="re">息のしかたをもう1回ためす</button>' : ''}</div>`);
   on('top', goHome);
   on('re', () => {
     save.taught = false;

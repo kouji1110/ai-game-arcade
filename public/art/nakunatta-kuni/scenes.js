@@ -20,7 +20,7 @@
   function head(p, pic) {
     const f = pic.face, age = pic.age, young = Math.max(0, Math.min(1, (20 - age) / 14)), old = Math.max(0, Math.min(1, (age - 42) / 34));
     const N = mix(0.05 + f.nose * 0.13, 0.035, young) + old * 0.02, C = f.chin, beard = f.beard && age > 24 ? f.beard : 0;
-    const low = young * 0.07; // 子どもは、目も鼻も下にある
+    const low = young * 0.07; // 子どもは目も鼻も下にある
     const face = [
       [0.52, 0], [0.27, 0.07], [0.15, 0.22], [0.135 - young * 0.02, 0.33 + low], [0.12 - f.brow * 0.025 * (1 - young), 0.385 + low], [0.165, 0.45 + low],
       [0.135 - N * 0.45, 0.545 + low * 0.7], [0.125 - N, 0.615 + low * 0.6 + old * 0.012], [0.118 - N * 0.75, 0.65 + low * 0.55 + old * 0.012], [0.155, 0.672 + low * 0.5, 1],

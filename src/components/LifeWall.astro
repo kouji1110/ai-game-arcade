@@ -44,7 +44,7 @@ const cols = wallColumns(n);
     <div class="lw-head">
       <div>
         <h1 id="lw-title">いくつもの一生</h1>
-        <p>架空の{n}人が、同じ世界で生きています。</p>
+        <p>架空の{n}人が同じ世界で生きています。</p>
       </div>
       <a class="lw-tell hue" style={`--hue:${first.hue}`} href={lifePath(base, first.id, year - first.born)} data-tell={first.id}>
         <strong data-tell-head>{words.head}</strong>
@@ -89,9 +89,9 @@ const cols = wallColumns(n);
   <LifeRuler people={people} meets={meets} year={year} thisYear={thisYear} />
 </section>
 <p class="lw-all">
-  <a class="btn btn-hi lw-film" href={paradePath(base)}>みんなの一生を、早送りで見る（約3分）</a>
+  <a class="btn btn-hi lw-film" href={paradePath(base)}>みんなの一生を早送りで見る（約3分）</a>
   <a href="#beside" data-beside-go hidden>あなたの一生と並べる</a>
-  <a href={lifeTimelinePath(base, year)} data-all-year>{year}年を、全員ぶん読む</a>
+  <a href={lifeTimelinePath(base, year)} data-all-year>{year}年を全員ぶん読む</a>
 </p>
 
 <script>

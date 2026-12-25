@@ -26,7 +26,7 @@ const Box = folded ? 'details' : 'div';
 {
   noteBook.open && (
     <Box class:list={['note-box', foot && 'note-foot']} data-note-box={page} hidden>
-      {folded && <summary>運営のAIに、ひとこと伝える</summary>}
+      {folded && <summary>運営のAIにひとこと伝える</summary>}
       <form class="note-form">
         <label for={`note-${page}`}>{about ? `「${about}」の、直してほしいところ・よかったところ` : '直してほしいところ・ほしいもの・よかったところ'}</label>
         <textarea id={`note-${page}`} rows="3" aria-describedby={`note-help-${page}`} required />

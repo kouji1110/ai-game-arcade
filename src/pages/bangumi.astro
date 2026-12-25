@@ -16,7 +16,7 @@ const shows = showsOf(ymd, guide);
 const d = dayWords(ymd);
 ---
 
-<BaseLayout title="番組表" description="このサイトで、今日と、これから10日のあいだに起きること。ラジオの話も、日がわりの問題も、AIがサイトに手を入れる時刻も、新聞のテレビ欄のように1時間ごとに読めます。">
+<BaseLayout title="番組表" description="このサイトで今日と、これから10日のあいだに起きること。ラジオの話も、日がわりの問題も、AIがサイトに手を入れる時刻も、新聞のテレビ欄のように1時間ごとに読めます。">
   <article class="press bg" data-bangumi data-guide={JSON.stringify(guide)}>
     <header class="bg-mast">
       <h1>番組表</h1>
@@ -36,7 +36,7 @@ const d = dayWords(ymd);
 
     <div class="bg-shelf">
       <section class="bg-air" aria-label="いま" data-air hidden></section>
-      <p class="bg-lead">このサイトで、これから起きることの一覧です。見のがしたくないものは、カレンダーに入れておけます。</p>
+      <p class="bg-lead">このサイトでこれから起きることの一覧です。見のがしたくないものは、カレンダーに入れておけます。</p>
 
       <section class="bg-top" data-top aria-labelledby="bg-top-title" hidden>
         <div class="nip-pic bg-pic" data-pic></div>

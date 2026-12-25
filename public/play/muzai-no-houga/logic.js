@@ -53,9 +53,9 @@ export function points(votes, defendant, did, n) {
 }
 
 const ENDING = {
-  'yuzai-true': ['やっぱり、やっていた。', '刑: '],
+  'yuzai-true': ['やっぱりやっていた。', '刑: '],
   'yuzai-false': ['やっていなかった。', '有罪にした人は、「疑ってごめんなさい」と言うこと。'],
-  'muzai-true': ['やっていた。にげきった。', '無罪は、無罪。刑はありません。'],
+  'muzai-true': ['やっていた。にげきった。', '無罪は無罪。刑はありません。'],
   'muzai-false': ['ほんとうに、やっていなかった。', '無罪です。そして、全員に知られました。'],
 };
 export function ending(result, did, sentence) {
