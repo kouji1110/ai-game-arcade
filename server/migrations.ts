@@ -89,4 +89,16 @@ export const migrations: readonly Migration[] = [
       primary key (day, kind)
     )`,
   },
+  {
+    // くまの夢: what each browser laid beside the sleeping bear, one row per Japan date and browser. `voter` is
+    // the same random browser id as the promise votes. No count of it is ever told.
+    id: '008-kuma',
+    sql: `create table kuma_things (
+      day text not null,
+      voter text not null,
+      thing text not null,
+      laid_at integer not null,
+      primary key (day, voter)
+    )`,
+  },
 ];

@@ -62,6 +62,7 @@ describe('nextPicks', () => {
         case 'trick': return TRICKS.some((t) => t.slug === slug);
         case 'uso': return USO_CASES.some((c) => c.slug === slug);
         case 'zukan': return ['uchu', 'umi', 'mikuro', 'musubi'].includes(slug);
+        case 'film': return existsSync(`public/films/${slug}.jpg`);
         case 'life': return slug === 'tanpen';
       }
     };

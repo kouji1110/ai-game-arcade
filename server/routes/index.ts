@@ -2,6 +2,7 @@ import type { ApiRoute } from '../api.ts';
 import { ateteRoute } from './atete.ts';
 import { gameSlugsFromFile, hereRoute } from './here.ts';
 import { kaneRoute } from './kane.ts';
+import { kumaRoute } from './kuma.ts';
 import { notesRoute } from './notes.ts';
 import { openKeysFromFile, predictionsRoute } from './predictions.ts';
 import { shinbunRoute } from './shinbun.ts';
@@ -23,5 +24,6 @@ export const routes: readonly ApiRoute[] = [
   ateteRoute(),
   kaneRoute(),
   shinbunRoute(),
+  kumaRoute(),
   notesRoute(notePages(gameSlugsFromFile(staticRoot))),
 ];

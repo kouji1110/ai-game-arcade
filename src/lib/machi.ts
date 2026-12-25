@@ -273,6 +273,18 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
+    // A liner with two decks (machi-fune.ts). Five of its twelve places are free: the next works go here.
+    id: 'fune', name: '動かない客船', wide: true, sea: true, places: [
+      { ref: 'page:machi/nigaoe/', spot: 'デッキの似顔絵かき', x: L, y: UP, label: 'あなたの似顔絵', kind: '見る' },
+      { ref: 'page:tools/cake/', spot: 'ケーキの食堂', x: M, y: UP, label: 'ケーキを5人で切る', kind: '使う' },
+      { ref: 'page:lab/hako/', spot: '100の箱の荷物', x: TILE.w + L, y: UP, label: '100人と100の箱', kind: '見る' },
+      { ref: 'page:lives/aminata-diallo/movie/', spot: 'カセットの映写室', x: L, y: 456, label: 'アミナタのムービー', kind: '見る' },
+      { ref: 'page:lives/lucia-berti/movie/', spot: '交換台の映写室', x: M, y: 456, label: 'ルシアのムービー', kind: '見る' },
+      { ref: 'page:lab/life/', spot: '双子の船室', x: TILE.w + L, y: 456, label: '1マスだけちがう世界', kind: '見る' },
+      { ref: 'page:lab/senkyo/', spot: '9人のお昼の厨房', x: TILE.w + M, y: 456, label: '同じ票で勝つのは？', kind: '見る' },
+    ],
+  },
+  {
     // Under the water, below the islets: the next works go here (machi-kaitei.ts, full since 2026-12-25).
     id: 'kaitei', name: '海の底', wide: true, sea: true, places: [
       { ref: 'page:lab/soba/', spot: '海草のそば屋', x: M, y: UP, label: 'そばの端を結ぶと', kind: '見る' },

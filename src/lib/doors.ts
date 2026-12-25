@@ -1,3 +1,4 @@
+import { FIRST, LAST, dayOf } from './kuma/days';
 import { joinBase } from './paths';
 
 /**
@@ -21,6 +22,16 @@ export interface Door {
   also?: readonly string[];
 }
 
+const PAPER: Room = { path: 'shinbun/', label: 'となり町日報' };
+const BEAR: Room = { path: 'kuma/', label: 'くまの夢' };
+/** The rooms of 「きょう」 on a Japan date: while the bear sleeps, and the morning it wakes, it has the newspaper's seat. */
+export function todayRooms(day: string): readonly Room[] {
+  const seat = day >= FIRST && day <= LAST ? BEAR : PAPER;
+  return [{ path: 'bangumi/', label: '番組表' }, { path: 'radio/', label: 'ラジオ' }, seat, { path: 'kane/', label: '除夜の鐘' }];
+}
+/** Worked out when the site is built (several times a day). */
+const KYOU = todayRooms(dayOf(Date.now()));
+
 export const DOORS: readonly Door[] = [
   { id: 'asobu', label: '遊ぶ', hint: 'ゲーム', rooms: [{ path: 'games/', label: 'ゲーム' }, { path: 'kodomo/', label: 'こどもと遊ぶ' }], also: ['tags/'] },
   {
@@ -34,11 +45,8 @@ export const DOORS: readonly Door[] = [
     ],
   },
   { id: 'tsukau', label: '使う', hint: 'ツール', rooms: [{ path: 'tools/', label: 'ツール' }] },
-  {
-    id: 'kyou', label: 'きょう', hint: 'ラジオ・新聞', rooms: [
-      { path: 'bangumi/', label: '番組表' }, { path: 'radio/', label: 'ラジオ' }, { path: 'shinbun/', label: 'となり町日報' }, { path: 'kane/', label: '除夜の鐘' },
-    ],
-  },
+  // The one of the two that has no seat today still belongs to this door.
+  { id: 'kyou', label: 'きょう', hint: 'ラジオ・新聞', rooms: KYOU, also: [PAPER, BEAR].filter((r) => !KYOU.includes(r)).map((r) => r.path) },
 ];
 /** Behind the magnifier: three ways to choose without knowing the name. */
 export const FIND: Door = {

@@ -1,6 +1,6 @@
 /** 「次はこれ」: どの作品を見終わっても、同じ形で3つ、棚をまたいですすめる（注文29）。 */
 
-export type Shelf = 'game' | 'story' | 'art' | 'tool' | 'lab' | 'trick' | 'uso' | 'zukan' | 'life';
+export type Shelf = 'game' | 'story' | 'art' | 'tool' | 'lab' | 'trick' | 'uso' | 'zukan' | 'life' | 'film';
 export type Ref = `${Shelf}:${string}`;
 
 /** 人が選んだ「これの次はこれ」。ここにない作品は、下の順で自動で埋める。 */
@@ -16,7 +16,10 @@ export const CURATED: Record<Ref, Ref[]> = {
   'game:kinou-no-jibun': ['game:jubako-zume', 'art:danchi-monohoshi', 'story:sanpun-dake-rainen'],
   'game:futon-made': ['game:nagadenwa', 'story:mokutekichi', 'art:madogawa-no-seki'],
   'game:kono-ashi': ['game:hiza-neko', 'story:tate-wa-otto', 'tool:shinseki'],
-  'game:ippo-juunen': ['game:yuki-okanaide', 'game:ichiman-nen', 'art:kaigara-no-nikki'],
+  'game:ippo-juunen': ['game:yuki-okanaide', 'game:ichiman-nen', 'film:hayaokuri'],
+  'film:aminata-diallo': ['film:lucia-berti', 'story:kikoeru-eiga', 'life:tanpen'],
+  'film:lucia-berti': ['film:aminata-diallo', 'game:nagadenwa', 'life:tanpen'],
+  'film:hayaokuri': ['film:lucia-berti', 'game:ippo-juunen', 'life:tanpen'],
   'game:uri-nokori': ['game:kitta-hito', 'tool:atete', 'story:nijuuyojikan-eigyou'],
   'game:mochi-wo-kaesu': ['game:futon-made', 'game:fukuwarai', 'tool:gyouretsu'],
   'story:oshiire-manin': ['story:maiku-haittemasu', 'game:oshiire', 'game:ugoitenaimon'],
@@ -37,7 +40,7 @@ export const CURATED: Record<Ref, Ref[]> = {
   'lab:kensa': ['lab:monty-hall', 'lab:gacha', 'game:kousui-kakuritsu'],
   'lab:soba': ['lab:koukan', 'lab:hako', 'story:sanpun-dake-rainen'],
   'lab:mikan': ['lab:gacha', 'art:kotatsu-no-mikan', 'story:mikan-ga-hitotsu'],
-  'story:kikoeru-eiga': ['story:jimaku-wa-jidou', 'game:nagadenwa', 'art:kumori-garasu'],
+  'story:kikoeru-eiga': ['story:jimaku-wa-jidou', 'film:aminata-diallo', 'art:kumori-garasu'],
   'story:tameshigaki': ['story:tantou-fujiwara', 'tool:tegami', 'game:tateyomi'],
   'story:mokutekichi': ['story:keshita-kadouka', 'art:shiranai-teiryujo', 'game:jutai-wo-kesu'],
   'story:saisho-no-hakushu': ['story:kaitai-mae-no-chouritsu', 'game:nagadenwa', 'art:madogawa-no-seki'],
@@ -62,7 +65,7 @@ export const CURATED: Record<Ref, Ref[]> = {
   'game:takoage': ['game:kotei-yukigassen', 'game:ki-no-tonari', 'art:mumeito-sokuryozu'],
   'game:ki-no-tonari': ['game:tanuki-ga-tooru', 'game:ichijiya', 'art:mumeito-sokuryozu'],
   'game:yofuke-oden': ['game:gesokuban', 'game:nagadenwa', 'story:mikan-ga-hitotsu'],
-  'game:nagadenwa': ['game:kidoku-tsukezu', 'game:yofuke-oden', 'story:jimaku-wa-jidou'],
+  'game:nagadenwa': ['game:kidoku-tsukezu', 'film:lucia-berti', 'story:jimaku-wa-jidou'],
   'game:daiya': ['game:jutai-wo-kesu', 'game:sekigae', 'art:shiranai-teiryujo'],
   'game:kousui-kakuritsu': ['game:yuki-no-ashiato', 'game:daiya', 'lab:monty-hall'],
   'game:nagashi-somen': ['game:kairanban', 'game:otsuri', 'lab:senkyo'],
@@ -131,7 +134,7 @@ export const FIRST_TIMERS: Ref[] = [
   'game:jidou-door', 'trick:tama', 'story:yomu-tabi-ni-ichigyou',
   'game:yuki-no-ashiato', 'lab:monty-hall', 'zukan:umi',
   'game:kaiyaku', 'story:teiin-9mei', 'uso:bucho',
-  'game:hitori-osouji', 'life:tanpen', 'lab:senkyo',
+  'game:hitori-osouji', 'life:tanpen', 'lab:senkyo', 'film:hayaokuri',
   'game:ichiman-nen', 'zukan:musubi', 'story:yoku-aru-goshitsumon', 'art:kotatsu-no-mikan',
   'game:tanuki-ga-tooru', 'zukan:mikuro', 'story:hoshi-hitotsu',
 ];

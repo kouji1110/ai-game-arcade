@@ -166,7 +166,7 @@ const d = dayWords(ymd);
       }
     };
     const drawDay = () => {
-      shows = showsOf(day, guide);
+      shows = showsOf(day, guide, today);
       const d = dayWords(day);
       q('[data-date]').innerHTML = `<span class="num">${d.month}<small>月</small></span><b class="num">${d.date}</b><span>${d.week}<small>曜日</small></span>`;
       q('[data-boast]').textContent = boastOf(day);

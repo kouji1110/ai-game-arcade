@@ -161,6 +161,10 @@
   background: #8fc0d8;
 }
 
+.hud-go .is-fune {
+  background: linear-gradient(#f3eddf 62%, #22365a 62%);
+}
+
 .hud-go .is-deep {
   background: #4b85a9;
   color: #ffffff;

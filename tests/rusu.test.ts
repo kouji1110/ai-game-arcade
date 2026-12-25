@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { STEP } from '../public/play/sonna-koto/nagasu.js';
 import pledgeBook from '../src/data/promises.json';
 import { pledgeKeys, type Pledge } from '../src/lib/promises';
-import { cardRow, islandRow, addTold, diaryRow, noteRow, paperRow, parseIds, parseTold, type Reply, phoneRow, promiseRow, promiseWords, UWASA_STEP, uwasaRow, type Settled } from '../src/lib/rusu';
+import { cardRow, islandRow, kumaRow, addTold, diaryRow, noteRow, paperRow, parseIds, parseTold, type Reply, phoneRow, promiseRow, promiseWords, UWASA_STEP, uwasaRow, type Settled } from '../src/lib/rusu';
 
 const asks = [{ a: '役場の玄関に、かざる', b: '見つかった橋に、もどす' }, { a: 'あ', b: 'い' }, undefined];
 const decided = [{ pick: 'b' as const, byBucho: false }, { pick: 'a' as const, byBucho: true }];
@@ -12,6 +12,13 @@ describe('おかえりなさい: what happened to the visitor’s own things', (
     expect(diaryRow('new', 2)?.line).toBe('3日目のページが来ています');
     expect(diaryRow('open', 2)?.more).toBe('2日目のページ');
     for (const s of ['none', 'later', 'done'] as const) expect(diaryRow(s, 2)).toBeUndefined();
+  });
+  it('the bear: what was laid yesterday is in its dream, told once a morning', () => {
+    const mine = { '2027-01-02': 'mikan', '2027-01-10': 'taiko' } as const;
+    expect(kumaRow(mine, '2027-01-03', [])).toMatchObject({ line: '「みかん」が、くまの夢に出ました', more: '夢を読む', told: 'kuma:2027-01-03' });
+    expect(kumaRow(mine, '2027-01-11', [])?.line).toBe('くまが、起きました');
+    expect(kumaRow(mine, '2027-01-03', ['kuma:2027-01-03'])).toBeUndefined();
+    for (const day of ['2027-01-02', '2027-01-04', '2027-01-12']) expect(kumaRow(mine, day, [])).toBeUndefined();
   });
   it('the paper: only a vote that has been decided, the newest one, and once', () => {
     expect(paperRow({ 1: 'a' }, decided, 1, asks, [])).toBeUndefined();

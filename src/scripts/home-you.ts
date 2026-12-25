@@ -1,16 +1,18 @@
 import { jstDayKey } from '../lib/artworks';
 import { currentStreak, dailyKey, parseDays } from '../lib/daily';
+import { dayOf, parseMine } from '../lib/kuma/days';
 import { LIFE_SHIORI_KEY, parseLifeShiori } from '../lib/life-shiori';
 import { VOTES_KEY, parseVotes } from '../lib/predictions';
-import { CARDS_KEY, MOST, RUSU_BASE_KEY, RUSU_KEY, UWASA_KEY, addTold, cardRow, diaryRow, islandRow, noteRow, paperRow, parseIds, parseTold, phoneRow, promiseRow, relayRow, uwasaRow, type Reply, type Row, type Settled } from '../lib/rusu';
+import { CARDS_KEY, MOST, RUSU_BASE_KEY, RUSU_KEY, UWASA_KEY, addTold, cardRow, diaryRow, islandRow, noteRow, kumaRow, paperRow, parseIds, parseTold, phoneRow, promiseRow, relayRow, uwasaRow, type Reply, type Row, type Settled } from '../lib/rusu';
 import { RECENT_KEY, SHOW, parseLast } from '../lib/last-seen';
-import { HEARD_KEY, KASA_KEY, NIKKI_KEY, NOTES_KEY, OTOSHI_KEY, RELAY_KEY, SHINBUN_KEY, VOTER_KEY } from '../lib/storage-keys';
+import { joinBase } from '../lib/paths';
+import { HEARD_KEY, KASA_KEY, KUMA_KEY, NIKKI_KEY, NOTES_KEY, OTOSHI_KEY, RELAY_KEY, SHINBUN_KEY, VOTER_KEY } from '../lib/storage-keys';
 import { YOU_HIDE_KEY, anyDays, lastWeek, lifeToRead, runWords, type LifeInfo } from '../lib/streak';
 
 interface Data {
   daily: string[];
   lives: (LifeInfo & { slug: string; hue: number; href: string; face: string })[];
-  go: Record<Exclude<Row['about'], 'life'>, string>;
+  go: Record<Exclude<Row['about'], 'life' | 'kuma'>, string>;
   promises: string;
   replies: string;
   /** The poster of the game a word is sent round the town in, and a sheep on its way with a card. */
@@ -26,6 +28,9 @@ interface Data {
 /** A row, where it leads, and its picture. */
 type Found = Row & { href: string; paint: (box: HTMLElement) => void };
 
+/** A bear asleep, seen from the front: ears, closed eyes, muzzle. */
+const BEAR =
+  '<svg viewBox="0 0 72 72"><g fill="var(--text)"><circle cx="19" cy="23" r="9"/><circle cx="53" cy="23" r="9"/><circle cx="36" cy="40" r="23"/><ellipse cx="36" cy="49" rx="11" ry="9" fill="var(--bg)"/><ellipse cx="36" cy="45" rx="4.5" ry="3"/></g><path d="M23 37q4 4 8 0M41 37q4 4 8 0" fill="none" stroke="var(--bg)" stroke-width="2.5" stroke-linecap="round"/></svg>';
 const picture = (src: string) => (box: HTMLElement) => box.replaceChildren(Object.assign(new Image(), { src, alt: '', decoding: 'async' }));
 const read = (store: () => Storage, key: string): string | null => {
   try {
@@ -75,6 +80,9 @@ async function news(data: Data, told: readonly string[], signal: AbortSignal): P
   if (uwasa) jobs.push(Promise.resolve({ ...uwasa, href: data.go.uwasa, paint: picture(data.uwasa) }));
   const card = cardRow(read(here, CARDS_KEY), Date.now(), told);
   if (card) jobs.push(Promise.resolve({ ...card, href: `${data.go.card}?dashita#${card.code}`, paint: picture(data.card) }));
+  // Its address is put together here: the home page's own text never names a page that is not open yet.
+  const bear = kumaRow(parseMine(read(here, KUMA_KEY)), dayOf(Date.now()), told);
+  if (bear) jobs.push(Promise.resolve({ ...bear, href: joinBase(import.meta.env.BASE_URL, 'kuma/'), paint: (box) => ((box.innerHTML = BEAR), box.classList.add('is-hi')) }));
   const walk = relayRow(read(here, RELAY_KEY), data.relay);
   if (walk) jobs.push(Promise.resolve({ ...walk, href: `${data.go.relay}#r${data.relay - (walk.fresh - 1)}`, paint: picture(data.walker) }));
   const isles = read(here, 'ichiman-nen:save');

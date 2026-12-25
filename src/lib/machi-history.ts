@@ -90,6 +90,13 @@ const OPENED: Readonly<Record<string, string>> = {
   'page:tools/gyouretsu/': 'この行列、あと何分？',
   'page:tools/atete/': 'わたしが何て答えたか、当てて',
   'page:lab/tomodachi/': '友だちが多い',
+  'page:machi/nigaoe/': '町の人がかいた、あなたの似顔絵',
+  'page:tools/cake/': 'ケーキを、5人で同じに切る',
+  'page:lab/hako/': '100人と、100の箱',
+  'page:lab/life/': '新しいコーナー「実験室」',
+  'page:lab/senkyo/': '新しいコーナー「実験室」',
+  'page:lives/aminata-diallo/movie/': 'アミナタの41年',
+  'page:lives/lucia-berti/movie/': 'ルシアの85年',
   'page:tools/shinseki/': 'あの人、だれだっけ？',
 };
 

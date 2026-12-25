@@ -273,12 +273,6 @@ function honke() {
 
 /* ---------- the floor, and what lies on it ---------- */
 
-/** The bottom of a ferry, up where the light is: one only sees it from here. */
-function ferry() {
-  put(path('M420 0H566Q552 30 512 33H466Q436 27 420 0Z', '#2c4a66') + path('M430 13H558Q544 31 512 33H466Q444 29 430 13Z', '#b3493f') + path('M486 33h26l-6 9h-16Z', '#8f342d'));
-  put(line('M546 24h17', '#8a929c', 4) + oval(566, 15, 4.500, 9, '#e0b34a') + oval(566, 34, 4.500, 9, '#e0b34a') + circ(566, 24.500, 4, '#a8802c'));
-  bubbles([[582, 22, 4], [594, 31, 5.5], [609, 24, 3.5], [622, 36, 3]]);
-}
 function anchor() {
   const links = Array.from({ length: 24 }, (_, i) => {
     const [cx, cy] = [962 + n(17 * (i / 23) ** 2), i * 15.7];
@@ -341,7 +335,6 @@ export function drawKaitei() {
   const wavy = (y: number, step: number, up: number) => `M-720 ${y}q${step / 2} ${-up} ${step} 0${`t${step} 0`.repeat(2880 / step - 1)}`;
   put(path(`${wavy(506, 160, 8)}V522${Array.from({ length: 24 }, (_, i) => `L${2160 - (i + 1) * 120} ${522 + [0, 9, -5, 6][i % 4]!}`).join('')}Z`, ROCK) + path(`${wavy(457, 240, 10)}V507H-720Z`, SAND));
   put(line([[30, 486], [176, 494], [318, 480], [420, 498], [548, 488], [700, 478], [784, 496], [1010, 490], [1140, 482], [1262, 496], [1396, 484]].map(([x, y]) => `M${x} ${y}h${12 + (x! % 3) * 5}`).join(''), SAND_DARK, 4));
-  ferry();
   anchor();
   for (const [x, y, h] of [[20, 194, 116], [236, 192, 78], [478, 196, 62], [716, 196, 138], [962, 198, 54], [1420, 192, 104]] as const) weed(x, y, h);
   for (const [x, y, h] of [[26, 470, 96], [178, 466, 50], [716, 472, 128], [1198, 470, 46], [1420, 466, 108]] as const) weed(x, y, h);

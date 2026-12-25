@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { FIRST, dayOf } from '../lib/kuma/days';
+
+/** 2 to 11 January 2027. Until then nothing links here, and the page is a hill of snow (docs/kuma-no-yume.md). */
+const open = dayOf(Date.now()) >= FIRST;
+---
+
+<BaseLayout
+  title="くまの夢"
+  description="冬眠中のくまの枕元に、物を1つ置くと、つぎの朝の夢に出てきます。1月2日から11日までの、10日間だけ。"
+  noindex={!open}
+  roomsRow={false}
+>
+  <section class="km" data-kuma aria-labelledby="km-h">
+    <h1 id="km-h">くまの夢</h1>
+    <div class="km-room" data-km-room></div>
+    <p class="km-shut" data-km-shut>ここは、まだ雪の下です。<br />1月2日の朝に、ひらきます。</p>
+    <article class="km-cloud" data-km-cloud aria-live="polite" hidden>
+      <p class="km-day"><b data-km-day></b><span data-km-form></span></p>
+      <div data-km-text></div>
+      <div class="km-turn">
+        <button type="button" data-km-back>前の朝</button>
+        <button type="button" data-km-on>つぎの朝</button>
+      </div>
+    </article>
+  </section>
+  <section class="km-tray" data-km-tray aria-labelledby="km-say" hidden>
+    <p id="km-say" data-km-say role="status"></p>
+    <ul data-km-things></ul>
+  </section>
+  <section class="km-after" data-km-after hidden>
+    <p data-km-rule>枕元に置けるのは、1人、1日に1つ。夜の0時までなら、置きかえられます。だれかが置いた物は、ぜんぶ夢に出ます。</p>
+    <p>サーバーに残すのは、置いた物と日付と、二重に数えないためのランダムな値だけです。</p>
+  </section>
+  <noscript><p class="km-after">くまの部屋に入るには、JavaScript が必要です。</p></noscript>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../lib/page-life';
+  import { openKuma } from '../scripts/kuma';
+  onPage('kuma', openKuma);
+</script>
+
+<style is:global>
+  @import '../styles/kuma.css';
+</style>

@@ -10,6 +10,7 @@
 import { DAILY_GAMES, dailyPick, shiftYmd } from './daily';
 import { BANDS } from './hourly';
 import { icsOf, midnight } from './ics';
+import { FIRST as BEAR_FIRST, LAST as BEAR_LAST, dayAfter } from './kuma/days';
 import { BOX_FROM, BOX_HOURS, BOX_SLOT, BOX_TITLE, PARTS } from './radio/box';
 import { LIVE_FROM, LIVE_SLOT, liveAt } from './radio/live';
 import { mulberry } from './radio/rng';
@@ -111,8 +112,8 @@ function talksOf(ymd: string): Show[] {
   return out;
 }
 
-/** Everything on `ymd`, in order of time. */
-export function showsOf(ymd: string, guide: Guide): Show[] {
+/** Everything on `ymd`, in order of time, as it can be printed on `today` (some things are not told beforehand). */
+export function showsOf(ymd: string, guide: Guide, today = nowIn(Date.now()).ymd): Show[] {
   const { base } = guide;
   const start = midnight(ymd);
   const day = Math.round(start / 86_400);
@@ -190,6 +191,13 @@ export function showsOf(ymd: string, guide: Guide): Show[] {
   if (ymd === '2027-01-01') out.push({ min: 0, len: 60, ch: 'play', title: '年賀状が、いっせいに着く', note: '夜どおし歩いてきた羊たちが、それぞれの戸口に', href: `${base}tools/aruku-nenga/`, pick: true, mark: '生' });
   if (ymd === '2027-01-01') out.push({ min: 0, len: 1440, ch: 'sky', title: '2027年、ひつじ年', note: '羊2027匹の中から、1匹をさがす年賀状', href: `${base}tools/nenga/`, pick: true });
 
+  // くまの夢 is not named before the day before it opens, when only the first morning shows, without a way in.
+  if (ymd >= BEAR_FIRST && ymd <= BEAR_LAST && today >= dayAfter(BEAR_FIRST, -1) && (today >= BEAR_FIRST || ymd === BEAR_FIRST)) {
+    const bear = { min: 0, len: 1440, ch: 'play' as const, href: today >= BEAR_FIRST ? `${base}kuma/` : undefined };
+    if (ymd === BEAR_LAST) out.push({ ...bear, title: 'くま、起きる', note: '10日ぶんの夢を、ぜんぶ読めます', mark: '終', pick: true });
+    else if (ymd === BEAR_FIRST) out.push({ ...bear, title: 'くまの夢', note: '枕元に1つ置くと、あしたの朝の夢に出てくる', mark: '新', pick: true });
+    else out.push({ ...bear, title: 'くまの夢', note: 'きのう置かれた物が、夢になっています' });
+  }
   return out.toSorted((a, b) => a.min - b.min || Number(!!b.pick) - Number(!!a.pick));
 }
 
@@ -220,7 +228,7 @@ export function nextOf(ms: number, guide: Guide, count: number): { show: Show; w
   const out: { show: Show; wait: number; again: boolean }[] = [];
   for (let i = 0; i < 2 && out.length < count; i++) {
     const said = new Set<string>();
-    for (const show of showsOf(shiftYmd(now.ymd, i), guide)) {
+    for (const show of showsOf(shiftYmd(now.ymd, i), guide, now.ymd)) {
       const wait = i * 1440 + show.min - now.min;
       if (wait <= 0 || show.len >= 1440 || out.length >= count) continue;
       out.push({ show, wait, again: !!show.again && said.has(show.title) });
@@ -237,7 +245,7 @@ export function comingUp(ms: number, guide: Guide, count: number): { ymd: string
   const titles = new Set<string>();
   for (let i = 0; i < 3 && out.length < count; i++) {
     const ymd = shiftYmd(now.ymd, i);
-    for (const show of showsOf(ymd, guide)) {
+    for (const show of showsOf(ymd, guide, now.ymd)) {
       if (!show.pick || titles.has(show.title) || (i === 0 && show.min <= now.min)) continue;
       titles.add(show.title);
       out.push({ ymd, show });

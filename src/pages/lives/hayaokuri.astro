@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
 import { clock } from '../../lib/film/engine';
 import { paradeLength, timeOfYear } from '../../lib/film/parade';
 import { jstYear } from '../../lib/lives';
@@ -91,6 +92,7 @@ const first = byId.get(parade.leads[0].id)!;
       <a class="btn" href={`${livesPath(base)}#people`}>1人を選んで読む</a>
       <a class="btn btn-quiet" href={lifeTimelinePath(base)}>年表で読む</a>
     </p>
+    <NextPicks current="film:hayaokuri" />
     <p class="film-note">絵も音も、AIが書いたプログラムがその場で描いて鳴らしています。道にいる人が1人ずつ音を持っていて、人がふえると曲がにぎやかになります。一生が書き足されると、この映像も長くなります。人物はすべて架空です。</p>
   </div>
 </BaseLayout>

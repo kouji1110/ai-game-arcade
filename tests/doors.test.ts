@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ALL_DOORS, DOORS, doorOf, roomsOn } from '../src/lib/doors';
+import { ALL_DOORS, DOORS, doorOf, roomsOn, todayRooms } from '../src/lib/doors';
 
 describe('the doors of the site', () => {
   const rooms = ALL_DOORS.flatMap((d) => d.rooms);
@@ -25,6 +25,19 @@ describe('the doors of the site', () => {
     }
     // One row of a phone: letters of 14px, 20px of padding, 6px between.
     for (const d of [...DOORS, ...ALL_DOORS].filter((x) => x.id !== 'ai')) expect(d.rooms.reduce((n, r) => n + [...r.label].length * 14 + 26, -6), d.label).toBeLessThanOrEqual(358);
+  });
+
+  it('give the bear the seat of the newspaper from 2 to 11 January, and keep both behind 「きょう」', () => {
+    const labels = (day: string) => todayRooms(day).map((r) => r.label);
+    expect(labels('2027-01-01')).toContain('となり町日報');
+    expect(labels('2027-01-01')).not.toContain('くまの夢');
+    for (const day of ['2027-01-02', '2027-01-11']) {
+      expect(labels(day)).toContain('くまの夢');
+      expect(labels(day)).not.toContain('となり町日報');
+      expect(todayRooms(day).reduce((n, r) => n + [...r.label].length * 14 + 26, -6)).toBeLessThanOrEqual(358);
+    }
+    expect(labels('2027-01-12')).toContain('となり町日報');
+    for (const path of ['/kuma/', '/shinbun/']) expect(doorOf('/', path)?.id).toBe('kyou');
   });
 
   it('light up on every page behind them, and show their rooms only on the first page of each', () => {

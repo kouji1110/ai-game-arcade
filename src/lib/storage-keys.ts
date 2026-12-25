@@ -59,3 +59,5 @@ export const KAGI_KEY = 'aga-kagi';
 export const DAYS_KEY = 'aga-days';
 /** 「この行列、あと何分？」: the rows in front, the times of the presses and the time to arrive by. */
 export const GYOURETSU_KEY = 'tool:gyouretsu:queue';
+/** What this browser laid beside the bear of /kuma/: {"2027-01-02":"mikan"}. */
+export const KUMA_KEY = 'aga-kuma';

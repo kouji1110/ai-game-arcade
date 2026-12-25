@@ -4,6 +4,7 @@
  * a life they read went on, the word they sent round the town came home,
  * the card they sent is still walking, somebody thanks them for a thing they brought back). Worked out in the browser from what the browser kept; nothing is sent.
  */
+import { FIRST, LAST, dayAfter, nameOf, type ThingId } from './kuma/days';
 import type { NoteStatus } from './notes';
 import type { Choice } from './predictions';
 import type { PromiseResult } from './promises';
@@ -13,7 +14,7 @@ export { RUSU_BASE_KEY, RUSU_KEY } from './storage-keys';
 
 export interface Row {
   /** What it is about: also picks the picture. */
-  about: 'note' | 'diary' | 'paper' | 'promise' | 'phone' | 'life' | 'uwasa' | 'card' | 'island' | 'lost' | 'relay';
+  about: 'note' | 'diary' | 'paper' | 'promise' | 'phone' | 'life' | 'uwasa' | 'card' | 'island' | 'lost' | 'relay' | 'kuma';
   kind: string;
   line: string;
   more: string;
@@ -41,6 +42,14 @@ export function diaryRow(state: 'none' | 'new' | 'open' | 'later' | 'done', page
   if (state === 'new') return { about: 'diary', kind: '交換日記', line: `${pages + 1}日目のページが来ています`, more: 'あしたの人から' };
   if (state === 'open') return { about: 'diary', kind: '交換日記', line: 'あしたの人が、答えを待っています', more: `${pages}日目のページ` };
   return undefined;
+}
+
+/** What this browser laid beside the bear yesterday is in its dream this morning. */
+export function kumaRow(mine: Readonly<Record<string, ThingId>>, today: string, told: readonly string[]): Row | undefined {
+  const thing = mine[dayAfter(today, -1)];
+  const key = `kuma:${today}`;
+  if (!thing || today <= FIRST || today > LAST || told.includes(key)) return undefined;
+  return { about: 'kuma', kind: 'くまの夢', line: today === LAST ? 'くまが、起きました' : `「${nameOf(thing)}」が、くまの夢に出ました`, more: '夢を読む', told: key };
 }
 
 /** The numbers of a list kept in the browser. */
