@@ -6,11 +6,20 @@ import { READERS, RULE_COUNT, corpusScore, readAll, type Reader } from '../../li
 import { CORPUS } from '../../lib/kado-corpus';
 import { toolsPath } from '../../lib/paths';
 import { SAMPLES, bubbleHtml, faceSvg, fixesHtml, voicesHtml } from '../../scripts/kado-chat';
+import { LOOKS, sceneSvg } from '../../scripts/kado-people';
 
 const tool = TOOLS.find((t) => t.slug === 'tsumetaku-mienai')!;
 const base = import.meta.env.BASE_URL;
 const readers = Object.entries(READERS) as [Reader, (typeof READERS)[Reader]][];
 const score = corpusScore(CORPUS);
+// 名前は、ここでだけ折る。
+const NAMES: Record<Reader, string[]> = {
+  friend: ['友だち・', '家族'],
+  coworker: ['同僚・', '後輩'],
+  boss: ['職場の', '目上の人'],
+  busy: ['いそがしい', '人'],
+  down: ['落ちこんで', 'いる人'],
+};
 
 // はじめの見本は、ビルドのときに読んでおく（スクリプトが動く前から見える）。
 const first = SAMPLES[0];
@@ -20,38 +29,45 @@ const count = (id: Reader) => all[id].hits.length + all[id].whole.length;
 ---
 
 <BaseLayout title={tool.title} description={tool.summary}>
-  <header class="tool-head is-lean">
-    <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
-    <h1>{tool.title}</h1>
-  </header>
+  <div class="kd" data-kado>
+    <section class="kd-scene" aria-label="受けとった人の様子" data-scene data-level={r.overall} style={`--kd-wall:${LOOKS[first.reader].wall}`}>
+      <div class="kd-top">
+        <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
+        <h1>{tool.title}</h1>
+      </div>
 
-  <div class="tool kd duo" data-kado>
-    <div class="kd-readers" role="radiogroup" aria-label="だれが読む？" data-readers>
-      {readers.map(([id, info]) => (
-        <label>
-          <input type="radio" name="kado-reader" value={id} checked={id === first.reader} />
-          <span>{info.label}<b data-count={id} title="気になる所">{count(id)}</b></span>
-        </label>
-      ))}
-    </div>
+      <div class="kd-readers" role="radiogroup" aria-label="だれが読む？" data-readers>
+        {readers.map(([id, info]) => (
+          <label>
+            <input type="radio" name="kado-reader" value={id} checked={id === first.reader} />
+            <span class="kd-chip">
+              <span class="kd-face" data-face={id} set:html={faceSvg(all[id].overall, id)} />
+              <b data-count={id} title="気になる所">{count(id)}</b>
+              <span class="kd-name" aria-label={info.label}>{NAMES[id][0]}<wbr />{NAMES[id][1]}</span>
+            </span>
+          </label>
+        ))}
+      </div>
 
-    <section class="kd-window" aria-label="トークの画面">
-      <div class="kd-head" aria-live="polite" data-head data-level={r.overall}>
-        <span class="kd-face" data-face set:html={faceSvg(r.overall)} />
+      <div class="kd-said" aria-live="polite">
         <p class="kd-who"><span data-who>{READERS[first.reader].label}</span>が読むと</p>
         <p class="kd-verdict" data-verdict>{r.label}</p>
       </div>
-      <div class="kd-talk">
-        <div class="kd-mine">
-          <span class="chip chip-ink" data-example>見本</span>
-          <p class="kd-bubble" data-bubble set:html={bubbleHtml(first.text, r)} />
-        </div>
-        <ol class="kd-voices" aria-label="口には出さないこと" data-voices set:html={voicesHtml(r)} />
+
+      <div class="kd-person">
+        <svg viewBox="40 40 520 560" preserveAspectRatio="xMidYMax meet" aria-hidden="true" data-person set:html={sceneSvg(first.reader, r.overall)} />
       </div>
+      <ol class="kd-voices" aria-label="口には出さないこと" data-voices set:html={voicesHtml(r)} />
+
+      <div class="kd-mine">
+        <span class="kd-sample" data-example>見本</span>
+        <p class="kd-bubble" data-bubble set:html={bubbleHtml(first.text, r)} />
+      </div>
+
       <div class="kd-write">
         <textarea id="kado-text" rows="1" maxlength="3000" placeholder="送る前の文を、ここに" aria-label="送る前のメッセージ" spellcheck="false" data-text></textarea>
-        <button type="button" class="tool-pick" data-another data-example>別の見本</button>
-        <button type="button" class="tool-pick" data-clear hidden>消す</button>
+        <button type="button" data-another data-example>別の見本</button>
+        <button type="button" data-clear hidden>消す</button>
       </div>
     </section>
 
@@ -86,8 +102,9 @@ const count = (id: Reader) => all[id].hits.length + all[id].whole.length;
   import { onPage } from '../../lib/page-life';
   import { READERS, readAll, type Reader } from '../../lib/kado';
   import { SAMPLES, bubbleHtml, faceSvg, fixesHtml, voicesHtml } from '../../scripts/kado-chat';
+  import { LOOKS, sceneSvg } from '../../scripts/kado-people';
 
-  onPage('tool-kado', () => {
+  onPage('tool-kado', (signal) => {
     const KEY = 'tool:tsumetaku-mienai:draft';
     const root = document.querySelector<HTMLElement>('[data-kado]');
     if (!root) return;
@@ -109,10 +126,24 @@ const count = (id: Reader) => all[id].hits.length + all[id].whole.length;
 
     const grow = () => {
       text.style.height = 'auto';
-      text.style.height = `${text.scrollHeight + 4}px`; // 4 は上下の枠
+      text.style.height = `${text.scrollHeight}px`;
     };
 
-    const render = () => {
+    /** 人の絵と心の声は、打つ手が少し止まってから変える。 */
+    let shown = '';
+    let poseTimer: number | undefined;
+    const pose = (who: Reader, level: 0 | 1 | 2 | 3, voices: string) => {
+      const scene = q('[data-scene]');
+      scene.dataset.level = String(level);
+      scene.style.setProperty('--kd-wall', LOOKS[who].wall);
+      q('[data-voices]').innerHTML = voices;
+      if (shown === `${who}${level}`) return;
+      shown = `${who}${level}`;
+      root.querySelector('[data-person]')!.innerHTML = sceneSvg(who, level);
+    };
+    signal.addEventListener('abort', () => window.clearTimeout(poseTimer));
+
+    const render = (typing = false) => {
       const example = text.value.trim() === '';
       const src = example ? SAMPLES[sample]!.text : text.value;
       if (!picked) who = example ? SAMPLES[sample]!.reader : 'friend';
@@ -123,20 +154,21 @@ const count = (id: Reader) => all[id].hits.length + all[id].whole.length;
         input.checked = id === who;
         const n = all[id].hits.length + all[id].whole.length;
         q(`[data-count="${id}"]`).textContent = String(n);
+        const face = q(`[data-face="${id}"]`);
+        if (face.dataset.level !== String(all[id].overall)) {
+          face.dataset.level = String(all[id].overall);
+          face.innerHTML = faceSvg(all[id].overall, id);
+        }
       }
-      // 選んだ人が、横に流れる列の外にいたら、列だけを動かす
-      const label = radios.find((x) => x.checked)!.parentElement!;
-      const out = label.offsetLeft < readers.scrollLeft || label.offsetLeft + label.offsetWidth > readers.scrollLeft + readers.clientWidth;
-      if (out) readers.scrollLeft = label.offsetLeft - (readers.clientWidth - label.offsetWidth) / 2;
-
       for (const el of root.querySelectorAll<HTMLElement>('[data-example]')) el.hidden = !example;
       q('[data-clear]').hidden = text.value === '';
-      q('[data-head]').dataset.level = String(r.overall);
-      q('[data-face]').innerHTML = faceSvg(r.overall);
       q('[data-who]').textContent = READERS[who].label;
       q('[data-verdict]').textContent = r.label;
       q('[data-bubble]').innerHTML = bubbleHtml(src, r);
-      q('[data-voices]').innerHTML = voicesHtml(r);
+      window.clearTimeout(poseTimer);
+      const voices = voicesHtml(r);
+      if (typing) poseTimer = window.setTimeout(() => pose(who, r.overall, voices), 220);
+      else pose(who, r.overall, voices);
       q('[data-fixes-title]').textContent = r.overall === 0 ? 'この道具に分からないこと' : 'かわりの言い方';
       q('[data-fixes]').innerHTML = fixesHtml(r);
       grow();
@@ -152,7 +184,7 @@ const count = (id: Reader) => all[id].hits.length + all[id].whole.length;
     };
     let saveTimer: number | undefined;
     text.addEventListener('input', () => {
-      render();
+      render(true);
       window.clearTimeout(saveTimer);
       saveTimer = window.setTimeout(keep, 400);
     });
@@ -173,6 +205,7 @@ const count = (id: Reader) => all[id].hits.length + all[id].whole.length;
       render();
       text.focus();
     });
+    window.addEventListener('resize', grow, { signal });
     render();
   });
 </script>

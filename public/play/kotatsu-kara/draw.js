@@ -124,6 +124,8 @@ export function layout(w, h, who, solo) {
     const k = up ? i - bottom : i, of = up ? top : bottom;
     return { id, up, x: x0 + (inner * (k + 0.5)) / of, y: up ? upHead : h - edge, padY: up ? 10 + P : h - 10 - P, pad: !(solo && up) };
   });
+  // こたつのどちら側を通って、廊下へ出るか
+  for (const s of seats) s.side = s.x < w / 2 - 2 || (Math.abs(s.x - w / 2) < 3 && !s.up) ? -1 : 1;
   const y1 = upHead + R * 0.92, y2 = h - edge - R * 0.92;
   const futon = { x: x0 + 8, y: y1, w: inner - 16, h: y2 - y1 };
   const pill = Math.max(26, Math.min(34, R * 0.8));
@@ -132,7 +134,7 @@ export function layout(w, h, who, solo) {
   // 用事の絵の場所。ふだんは、みかんが乗っている
   const b = table;
   const pr = solo ? (wide ? Math.min(b.h * 0.34, 84) : Math.min(b.w * 0.3, b.h * 0.2)) : wide ? Math.min(b.h * 0.3, 74) : Math.min(b.w * 0.2, b.h * 0.13);
-  const pic = solo ? (wide ? { x: b.x + 22 + pr, y: b.y + b.h / 2, r: pr } : { x: b.x + b.w / 2, y: b.y + b.h * 0.3, r: pr }) : { x: b.x + b.w / 2, y: b.y + b.h / 2, r: pr };
+  const pic = solo ? (wide ? { x: b.x + 38 + pr, y: b.y + b.h / 2, r: pr } : { x: b.x + b.w / 2, y: b.y + b.h * 0.3, r: pr }) : { x: b.x + b.w / 2, y: b.y + b.h / 2, r: pr };
   return { w, h, R, P, seats, futon, table, pill, solo, wide, pic };
 }
 
@@ -360,7 +362,7 @@ export function scene(c, L, st) {
   });
   futon(c, L, st);
   table(c, L, st);
-  if (st.pic) picture(c, st.pic, L.pic.x, L.pic.y, L.pic.r, st.t);
+  if (st.pic) picture(c, st.pic, L.pic.x, L.pic.y, L.pic.r, st.t, st);
   else {
     const r = L.pic.r * 0.42, { x: px, y: py } = L.pic;
     if (st.mikans === 1) mikan(c, px, py, r);
@@ -373,16 +375,61 @@ export function scene(c, L, st) {
     const fx = L.w + L.R, fy = L.h / 2;
     cat(c, fx + (tx - fx) * k, fy + (ty - fy) * k, L.R * 0.62, st.t, s.up || L.solo);
   }
+  if (st.door) door(c, L, st.door.side);
   L.seats.forEach((s, i) => {
     const k = st.walk[i];
     if (!st.out[i] || k === null) return;
+    const slot = st.door ? st.door.who.indexOf(i) : -1;
+    if (slot >= 0) return atDoor(c, L, st, s, i, slot, k);
     // こたつの横を通って、廊下へ。帰りは同じ道
-    const side = s.x < L.w / 2 - 2 || (Math.abs(s.x - L.w / 2) < 3 && !s.up) ? -1 : 1;
+    const side = s.side;
     const ex = side < 0 ? -L.R * 1.4 : L.w + L.R * 1.4;
     const x = s.x + (ex - s.x) * k, y = s.y + (s.up ? 1 : -1) * -L.R * 0.15;
     walker(c, s.id, x, y, L.R * 0.86, side < 0 === st.going[i] ? Math.PI : 0, st.t, st.going[i] ? null : st.item[i]);
   });
   if (st.mother > 0) mother(c, L, st.mother, st.t);
+}
+
+/** 戸口の場所。こたつぶとんの横のまんなか。 */
+function doorAt(L, side) {
+  const x = side < 0 ? Math.max(0, L.futon.x - L.R * 0.35) : Math.min(L.w, L.futon.x + L.futon.w + L.R * 0.35);
+  // まんなかには、戻ると音のボタンがある。そのすぐ下
+  return { x, y: L.futon.y + L.futon.h / 2 + 36 + L.R * 1.5 };
+}
+/** あいた戸と、外の雪。 */
+function door(c, L, side) {
+  const at = doorAt(L, side), x = at.x, w = L.R * 0.75, h = L.R * 3.8, y = at.y + L.R * 0.5;
+  round(c, x - w, y - h / 2, w * 2, h, 14, '#5b3a22');
+  round(c, x - w + 5, y - h / 2 + 5, w * 2 - 10, h - 10, 10, '#31416f');
+  for (let k = 0; k < 14; k++) disc(c, x - w * 0.7 + ((k * 0.37) % 1) * w * 1.4, y - h * 0.44 + ((k * 0.618) % 1) * h * 0.88, 2.2, 2.2, '#ffffff');
+}
+/** 2人の用事で、戸口にいる人。1人めは、白い息をはいて待つ。 */
+function atDoor(c, L, st, s, i, slot, k) {
+  const at = doorAt(L, st.door.side), out = -st.door.side;
+  const r = L.R * 0.8;
+  const tx = Math.max(r * 1.1, Math.min(L.w - r * 1.1, at.x + out * r * (slot < 2 ? 0.85 : 2)));
+  const ty = at.y + [0, 1.7, 0.85, 2.55, 3.4][slot] * r;
+  const wait = st.waiting && k >= 1 ? Math.sin(st.t * 31) * 1.6 : 0;
+  const x = s.x + (tx - s.x) * k + wait, y = s.y + (ty - s.y) * k;
+  const toDoor = st.door.side < 0 ? Math.PI : 0;
+  walker(c, s.id, x, y, r, st.going[i] ? toDoor : toDoor + Math.PI, k < 1 ? st.t : 0, null);
+  if (!st.waiting || slot !== 0 || k < 1) return;
+  // 白い息
+  for (const n of [0, 1, 2]) {
+    const p = (st.t * 0.8 + n / 3) % 1;
+    c.globalAlpha = 0.85 * (1 - p);
+    disc(c, x + st.door.side * r * (0.75 + p * 0.9), y - r * p * 0.7, r * (0.14 + p * 0.24), r * (0.12 + p * 0.2), '#ffffff');
+  }
+  c.globalAlpha = 1;
+  const fs = Math.max(15, L.R * 0.42);
+  c.font = `900 ${fs}px "Hiragino Sans","Noto Sans JP",sans-serif`;
+  const w = c.measureText('あと1人！').width + 20, hh = fs * 1.9;
+  const bx = Math.max(w / 2 + 4, Math.min(L.w - w / 2 - 4, x)), by = y - r - hh / 2 - 8;
+  round(c, bx - w / 2, by - hh / 2, w, hh, 99, '#ffe500');
+  c.fillStyle = '#0f1014';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText('あと1人！', bx, by + 1);
 }
 
 /** 母さんの影と、足。右から来る。 */
@@ -419,16 +466,18 @@ export function kotatsu(c, L, out) {
 }
 
 /** 用事の絵。丸い地の上に、1つだけ。 */
-function picture(c, id, x, y, r, t) {
+function picture(c, id, x, y, r, t, st) {
   c.save();
   c.translate(x, y);
   c.scale(r, r);
   c.lineCap = 'round';
   c.lineJoin = 'round';
-  disc(c, 0, 0, 1.16, 1.16, { yakan: '#f7c9b0', denwa: '#cfe0d4', touyu: '#cfd9ea', furo: '#bfe3ea', mado: '#3a4d7d', mikan: '#f6dfae', bell: '#fffaf0', otoshi: '#f3b6b0', last: '#463a4c' }[id] ?? '#fffaf0');
+  disc(c, 0, 0, 1.16, 1.16, { yakan: '#f7c9b0', denwa: '#cfe0d4', touyu: '#cfd9ea', furo: '#bfe3ea', mado: '#3a4d7d', mikan: '#f6dfae', bell: '#fffaf0', otoshi: '#f3b6b0', last: '#463a4c', kadomatsu: '#9fb4da', monooki: '#9fb4da' }[id] ?? '#fffaf0');
   const shake = id === 'yakan' || id === 'denwa' ? Math.sin(t * 40) * 0.03 : 0;
   c.translate(shake, 0);
-  if (id === 'mikan') {
+  if (id === 'kadomatsu' || id === 'monooki') {
+    pairThing(c, id, st?.done ?? 0, st?.helpers);
+  } else if (id === 'mikan') {
     c.fillStyle = '#b98445'; c.fillRect(-0.78, -0.12, 1.56, 0.86);
     c.fillStyle = '#d9a865'; c.fillRect(-0.78, -0.12, 1.56, 0.2);
     blob(c, [-0.78, -0.12, -0.9, -0.2, -1, -0.4, -1, -0.45, -0.8, -0.45, -0.5, -0.45, -0.42, -0.45, -0.38, -0.3, -0.34, -0.2, -0.3, -0.12], '#c9965a');
@@ -469,6 +518,46 @@ function picture(c, id, x, y, r, t) {
     for (const [x, y, a] of [[-0.3, 0.3, 0.12], [0.32, -0.3, 0.12]]) { c.save(); c.translate(x, y); c.rotate(a); disc(c, 0, 0, 0.24, 0.46, '#e2768f'); disc(c, 0, 0.06, 0.16, 0.32, '#f3b3c0'); blob(c, [-0.24, -0.02, -0.26, -0.5, 0.26, -0.5, 0.24, -0.02, 0.1, 0.08, -0.1, 0.08, -0.24, -0.02], '#cf5b78'); c.restore(); }
   }
   c.restore();
+}
+
+/** 2人の用事の絵。k は 0（まだ）から 1（できた）。helpers は、外に出た2人。 */
+function pairThing(c, id, k, helpers) {
+  disc(c, 0, 0.82, 0.86, 0.22, '#ffffff');
+  if (id === 'kadomatsu') {
+    c.save();
+    c.translate(0, 0.62);
+    c.rotate(-1.35 * (1 - k * k));
+    for (const [x, h, w] of [[-0.2, 1.1, 0.19], [0.2, 0.9, 0.19], [0, 1.4, 0.21]]) {
+      c.fillStyle = '#4f8f3e';
+      c.beginPath(); c.moveTo(x - w / 2, 0); c.lineTo(x - w / 2, -h); c.lineTo(x + w / 2, -h + 0.2); c.lineTo(x + w / 2, 0); c.closePath(); c.fill();
+      disc(c, x, -h + 0.1, w * 0.34, 0.07, '#dfe9b0', 0.8);
+    }
+    c.strokeStyle = '#1f5c38'; c.lineWidth = 0.07;
+    for (const s of [-1, 1]) for (const a of [0.2, 0.55, 0.9, 1.25]) { c.beginPath(); c.moveTo(s * 0.2, -0.3); c.lineTo(s * (0.2 + Math.sin(a) * 0.42), -0.3 - Math.cos(a) * 0.42); c.stroke(); }
+    round(c, -0.42, -0.34, 0.84, 0.5, 0.08, '#c9a45c');
+    c.fillStyle = '#8a5828'; c.fillRect(-0.42, -0.2, 0.84, 0.07); c.fillRect(-0.42, -0.02, 0.84, 0.07);
+    c.restore();
+  } else {
+    c.fillStyle = '#8a5a3a'; c.fillRect(-0.52, -0.1, 1.04, 0.86);
+    round(c, -0.18, 0.2, 0.36, 0.56, 0.04, '#4a2f22');
+    blob(c, [-0.76, -0.02, -0.5, -0.22, -0.2, -0.46, 0, -0.6, 0.2, -0.46, 0.5, -0.22, 0.76, -0.02, 0.4, -0.06, -0.4, -0.06, -0.76, -0.02], '#b23a48');
+    // 屋根の雪は、すべって落ちる
+    c.save();
+    c.translate(k * 0.55, k * k * 1.05);
+    c.globalAlpha = 1 - k * 0.3;
+    blob(c, [-0.8, -0.12, -0.96, -0.5, -0.55, -0.68, -0.3, -0.62, -0.2, -1.02, 0.28, -1.02, 0.36, -0.64, 0.66, -0.66, 0.96, -0.42, 0.8, -0.12, 0.44, -0.3, 0.2, -0.56, 0, -0.62, -0.24, -0.54, -0.5, -0.28, -0.8, -0.12], '#ffffff');
+    c.restore();
+  }
+  helpers?.forEach((who, n) => {
+    const s = n ? 1 : -1, bob = Math.sin(k * Math.PI) * 0.08;
+    c.save();
+    c.translate(s * 0.78, 0.36 - bob);
+    disc(c, 0, 0.4, 0.34, 0.28, PEOPLE[who].coat);
+    disc(c, -s * 0.34, 0.3, 0.2, 0.09, PEOPLE[who].coat, s * 0.3);
+    c.scale(0.3, 0.3);
+    head(c, who, { mood: k >= 1 ? 'joy' : 'cold' });
+    c.restore();
+  });
 }
 
 const HAND = 'M-6.5 7a6.5 6.5 0 0 1 13 0v15a5.4 5.4 0 0 1 10.6 1a5.2 5.2 0 0 1 10 2.4a4.8 4.8 0 0 1 8.9 3.2V42c0 11-7.5 17.5-18.5 17.5H9c-8.5 0-13-4-17-10.5L-17.6 35c-3-5.4 3.4-9.8 7.3-5.6l3.8 4z';

@@ -84,6 +84,15 @@ describe('the sample corpus', () => {
   });
 });
 
+describe('what a visitor typed on 2026-12-25', () => {
+  it('hears 「もういい」 as breaking off, and does not offer an agreement instead', () => {
+    const hit = readAs('もういいです。', 'friend').hits[0]!;
+    expect(hit.fix).not.toContain('進めましょう');
+    expect(readAs('普通ひとこと言うよね', 'friend').hits).toHaveLength(1);
+    for (const kind of ['もういいかな？', '普通においしいよね', 'もういいよ、大丈夫！', '普通電車で行くよね？']) expect(readAs(kind, 'friend').hits, kind).toHaveLength(0);
+  });
+});
+
 describe('corpusScore', () => {
   it('counts what the page reports', () => {
     const s = corpusScore(CORPUS);

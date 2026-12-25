@@ -16,6 +16,16 @@ export const ERRANDS = {
 };
 
 /**
+ * 2人いないと、できない用事。先に行った人は、戸口で WAIT 秒待つ。だれかが来れば2人とも＋3点、
+ * 来なければ待った人が−2点。だれも行かなければ全員−1点。3人め（2人めから TOGETHER 秒のうち）は−1点。
+ */
+export const PAIRS = {
+  kadomatsu: { say: '門松が、雪でたおれた', ask: '2人いないと、起こせない', limit: 6, done: '門松を起こした' },
+  monooki: { say: '物置の屋根が、雪だらけ', ask: '雪おろしは、2人いないと', limit: 6, done: '雪をおろした' },
+};
+export const WAIT = 3;
+
+/**
  * お駄賃: 1人で行った人の点。だれも行かないでいるほど、上がっていく（0→3）。
  * 前は、行くと0点・残ると2点で、9回とも座っていれば勝てた（2026-12-25、遊んだ人の声）。
  * いまは、残って2点をねらうか、上がったところで先に行くかの、読みあい。
@@ -48,14 +58,18 @@ export function makeNight(rng, people, self = -1) {
   const laps = Array.from({ length: people }, (_, i) => i).filter((i) => i !== self);
   const twice = rng() < 0.5;
   const real = rng() < 0.6;
+  // 2人の用事で、だれがその気でいるか（1人用の3人。見ている人には、ひとことで分かる）
+  const mood = rng();
+  const lead = mood < 0.25 ? 'jii' : mood < 0.45 ? 'chichi' : mood < 0.65 ? 'mio' : 'none';
+  const id = pick(Object.keys(PAIRS), rng);
   const middle = shuffle(
     [
       { kind: 'bell', rings: twice ? 2 : 1, limit: 4.2, cat: -1 },
       { kind: 'bell', rings: twice ? 1 : 2, limit: 4.2, cat: -1 },
       { kind: 'otoshi', real, limit: 4, cat: -1 },
       need(names[0], pick(laps, rng)),
-      need(names[1]),
-      ...(rng() < 0.5 ? [{ kind: 'otoshi', real: !real, limit: 4, cat: -1 }] : [need(names[2])]),
+      rng() < 0.5 ? { kind: 'otoshi', real: !real, limit: 4, cat: -1 } : need(names[1]),
+      { kind: 'pair', id, lead, limit: PAIRS[id].limit, cat: -1 },
     ],
     rng,
   );
@@ -84,6 +98,20 @@ export function settle(round, lifts, people) {
       give(p, left ? stay(left.t) : -4);
     }
     return { delta, out, how: out.length === people ? 'clean' : 'caught' };
+  }
+  if (round.kind === 'pair') {
+    if (!out.length) {
+      for (const p of all) give(p, -1);
+      return { delta, out, how: 'nopair' };
+    }
+    if (out.length < 2 || order[1].t - order[0].t > WAIT) {
+      give(out[0], -2);
+      // 2人だけで遊ぶときは、行かなかった人も同じだけ引く。引かないと、いつも行かないほうが勝つ
+      if (people === 2) give(1 - out[0], -2);
+      return { delta, out, how: 'alone' };
+    }
+    out.forEach((p, k) => give(p, k < 2 ? 3 : -1));
+    return { delta, out, how: 'pair' };
   }
   if (round.kind === 'bell') {
     if (!out.length) return { delta, out, how: round.rings === 2 ? 'missed' : 'quiet' };
@@ -118,8 +146,12 @@ export function settle(round, lifts, people) {
   return { delta, out, how: woke ? 'cat' : useful.length > 1 ? 'both' : 'one' };
 }
 
-/** その回に、だれが何点になるか。テーブルに出す [ひとこと, 点, せまいときのひとこと]。heard は、チャイムの数や「お年玉」のつづきが分かったあと。 */
-export function stakes(round, heard = false, t = 0) {
+/** その回に、だれが何点になるか。テーブルに出す [ひとこと, 点, せまいときのひとこと]。heard は、チャイムの数や「お年玉」のつづきが分かったあと（2人の用事では、だれかが戸口で待っているあと）。 */
+export function stakes(round, heard = false, t = 0, people = 4) {
+  if (round.kind === 'pair') {
+    if (!heard) return [['2人で行くと', 3, '2人'], ['1人だけだと', -2, '1人'], ['だれも行かない', -1, '0人なら']];
+    return [['いま行けば', 3, '行けば'], people > 2 ? ['来ないと、待つ人', -2, '待つ人'] : ['来ないと、2人とも', -2, '2人とも'], ...(people > 2 ? [['3人め', -1, '3人め']] : [])];
+  }
   if (round.kind === 'need') return [['行く人', tipAt(round, t), '行く'], ['残る人', 2, '残る'], ['だれも行かない', -2, '0人なら']];
   if (round.kind === 'last') return [['いま出ると', stay(t), '今出る'], ['見つかる', -4, '見つかる']];
   if (heard) return [...(round.kind === 'otoshi' && !round.real ? [['がまんした人', 1, 'がまん']] : []), (round.kind === 'bell' ? round.rings === 2 : round.real) ? ['いちばん早い人', 3, '早い人'] : ['出た人', -2, '出た人']];
@@ -136,10 +168,31 @@ export function stay(t) {
  * じいちゃん: 早めに行く。行く前に、かならず「どっこい」。うそはない。
  * 父: おそい。もぞもぞしても、半分は行かない。
  * ミオ: お駄賃がいちばん高くなるまで、しらんぷり。いいものには、いちばん速い。
+ * 2人の用事（kind 'pair'）では、ひとこと（say）にうそがない。follow は「この人が先に行ったら、何秒後に続くか」。
+ *   じいちゃん「どっこい」: 自分から行く（先に行った人がいれば、続く）。父は、じいちゃんには、ゆっくり続く
+ *   父「だれか行けば……」: 自分からは行かないが、だれが行っても続く
+ *   ミオ「あにきが行くなら」: 兄が行ったときだけ、続く
+ *   父「今日は、出ないぞ」: 3人とも、行かない
  * went はその人が続けて行っていない回数（多いほど、行く気になる）。
  */
 export function plan(who, round, went, rng) {
   const L = round.limit;
+  if (round.kind === 'pair') {
+    const speaks = between(0.6, 0.9, rng);
+    if (who === 'jii' && round.lead === 'jii') {
+      const go = between(2.4, 3, rng), after = between(0.7, 1, rng);
+      return { go, moves: [speaks], say: 'どっこい……', follow: { ani: after, chichi: after, mio: after } };
+    }
+    if (who === 'chichi' && round.lead === 'jii') return { go: null, moves: [], follow: { jii: between(1.3, 1.8, rng) } };
+    if (who === 'chichi' && round.lead === 'chichi') {
+      const after = between(0.8, 1.2, rng);
+      return { go: null, moves: [speaks], say: 'だれか行けば……', follow: { ani: after, jii: after, mio: after } };
+    }
+    if (who === 'mio' && round.lead === 'mio') return { go: null, moves: [speaks], say: 'あにきが行くなら', follow: { ani: between(0.7, 1.1, rng) } };
+    // だれも行かない回も、だまっていない（合図がないと、何にかければいいか分からない、という声）
+    if (who === 'chichi' && round.lead === 'none') return { go: null, moves: [speaks], say: '今日は、出ないぞ' };
+    return { go: null, moves: [] };
+  }
   if (round.kind === 'last') {
     const heard = round.comes - 1.7;
     if (who === 'jii') return { go: Math.min(between(3, 6.2, rng), heard + 0.8), moves: [], flee: 0.9 };
@@ -179,6 +232,19 @@ export function plan(who, round, went, rng) {
     return { go: null, moves: rng() < 0.45 ? [between(0.4, 0.75, rng) * L] : [] };
   }
   return { go: rng() < 0.42 + tired ? between(0.75, 0.9, rng) * L : null, moves: [] };
+}
+
+/** 2人の用事で、この人が出る秒（出ないなら null）。lifts は出た順。 */
+export function comes(pl, lifts, who) {
+  const [first, second] = lifts;
+  if (!first) return pl.go;
+  // ほぼ同時に立った
+  if (pl.go !== null && Math.abs(pl.go - first.t) <= STOP) return pl.go;
+  const after = pl.follow?.[who[first.p]];
+  if (after === undefined) return null;
+  const t = first.t + after;
+  // 2人そろったのを見たら、やめる
+  return second && t > second.t + STOP ? null : t;
 }
 
 /** だれかが先に出たのを見て、やめるまでの間。これより近いと、止まれずにぶつかる。 */

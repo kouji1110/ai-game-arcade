@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { LESSONS, hint, planned } from '../public/play/kotatsu-kara/first.js';
-import { ERRANDS, RIVALS, STOP, TELL, TIP, TOGETHER, makeNight, plan, ranking, settle, stakes, stay, tipAt, type Lift, type Round } from '../public/play/kotatsu-kara/logic.js';
+import { ERRANDS, PAIRS, RIVALS, STOP, TELL, TIP, TOGETHER, WAIT, comes, makeNight, plan, ranking, settle, stakes, stay, tipAt, type Lift, type Round } from '../public/play/kotatsu-kara/logic.js';
 
 function seeded(seed: number) {
   let a = seed * 7919 + 13;
@@ -83,6 +83,11 @@ describe('だれがこたつを出る？ の一晩', () => {
     return (mine - theirs) / nights + mine / nights;
   }
 
+  it('makes both lose when only two play and one of them stays', () => {
+    expect(settle({ kind: 'pair', id: 'kadomatsu', limit: 6, cat: -1 }, [{ p: 1, t: 1 }], 2).delta).toEqual([-2, -2]);
+    expect(settle({ kind: 'pair', id: 'kadomatsu', limit: 6, cat: -1 }, [{ p: 1, t: 1 }], 3).delta).toEqual([0, -2, 0]);
+  });
+
   it('is not won by never going, nor by always going: it is won by watching them', () => {
     const never = average(() => null);
     const always = average(() => 0.6);
@@ -102,6 +107,75 @@ describe('だれがこたつを出る？ の一晩', () => {
       for (const who of RIVALS) expect(plan(who, bell, 0, rng).go!).toBeGreaterThan(TELL.bell + 0.48);
     }
     expect(Object.values(ERRANDS).every((e) => e.limit >= 5)).toBe(true);
+  });
+});
+
+describe('2人いないと、できない用事', () => {
+  const pair: Round = { kind: 'pair', id: 'kadomatsu', limit: 6, cat: -1 };
+  const at = (...t: number[]) => t.map((time, p) => ({ p, t: time }));
+
+  it('pays two who go, costs the one left waiting and the one too many', () => {
+    expect(settle(pair, at(1, 3), 4)).toMatchObject({ delta: [3, 3, 0, 0], how: 'pair' });
+    expect(settle(pair, at(1, 2, 2.2), 4).delta).toEqual([3, 3, -1, 0]);
+    expect(settle(pair, at(1), 3)).toMatchObject({ delta: [-2, 0, 0], how: 'alone' });
+    expect(settle(pair, at(1, 1.2 + WAIT), 3)).toMatchObject({ how: 'alone' });
+    expect(settle(pair, [], 3)).toMatchObject({ delta: [-1, -1, -1], how: 'nopair' });
+    expect(settle(pair, at(1, 2), 2).delta).toEqual([3, 3]);
+  });
+
+  it('says on the table what is paid, before and while somebody waits', () => {
+    const before = stakes(pair).map(([, n]) => n);
+    expect(before).toEqual([settle(pair, at(1, 2), 4).delta[0], settle(pair, at(1), 4).delta[0], settle(pair, [], 4).delta[0]]);
+    const waiting = stakes(pair, true).map(([, n]) => n);
+    expect(waiting).toEqual([3, -2, settle(pair, at(1, 2, 2.1), 4).delta[2]]);
+    expect(stakes(pair, true, 0, 2).map(([, n]) => n)).toEqual([3, -2]);
+    expect(Object.keys(PAIRS)).toHaveLength(2);
+  });
+
+  it('comes once every night, in the middle', () => {
+    for (let s = 1; s < 80; s++) {
+      const night = makeNight(seeded(s), 4, 0);
+      expect(night.filter((r) => r.kind === 'pair')).toHaveLength(1);
+      expect(night.findIndex((r) => r.kind === 'pair')).toBeGreaterThan(1);
+    }
+  });
+
+  // Me against the three, by the same steps as the game: what I saw is at least 0.3 s old.
+  type Me = (t: number, said: string[], gone: boolean) => boolean;
+  const who = ['ani', ...RIVALS];
+  function average(me: Me): number {
+    let total = 0, rounds = 0;
+    for (let s = 1; s <= 900; s++) {
+      const rng = seeded(s);
+      const round = makeNight(rng, 4, 0).find((r) => r.kind === 'pair')!;
+      const plans = RIVALS.map((id) => plan(id, round, 0, rng));
+      const lifts: Lift[] = [];
+      for (let t = 0; ; t += 0.05) {
+        const said = plans.flatMap((p) => (p.say && p.moves[0]! <= t - 0.2 ? [p.say] : []));
+        plans.forEach((p, i) => {
+          const go = comes(p, lifts, who);
+          if (go !== null && t >= go && !lifts.some((l) => l.p === i + 1)) lifts.push({ p: i + 1, t });
+        });
+        if (!lifts.some((l) => l.p === 0) && me(t, said, lifts.some((l) => l.t <= t - 0.3))) lifts.push({ p: 0, t });
+        const [first, second] = lifts;
+        if (t > 1.2 && t < 1.25) expect(said).toHaveLength(1); // somebody always says what to reckon with
+        if (second ? t >= second.t + TOGETHER : t >= (first ? first.t + WAIT : round.limit)) break;
+      }
+      const { delta } = settle(round, lifts, 4);
+      total += delta[0]! + delta[0]! - (delta[1]! + delta[2]! + delta[3]!) / 3;
+      rounds++;
+    }
+    return total / rounds;
+  }
+
+  it('is won by hearing them, not by one fixed way', () => {
+    const never = average(() => false);
+    const first = average((t) => t >= 0.6);
+    const follow = average((_, __, gone) => gone);
+    const watching = average((t, said, gone) => gone || (t >= 1.6 && said.some((w) => w === 'だれか行けば……' || w === 'あにきが行くなら')));
+    expect(watching).toBeGreaterThan(never + 1);
+    expect(watching).toBeGreaterThan(first + 0.6);
+    expect(watching).toBeGreaterThan(follow + 1);
   });
 });
 

@@ -1,9 +1,10 @@
 /**
  * 「この返事、冷たく見えない？」のトークの画面（HTML の文字列）。ページを組むとき（見本）と、入力のたびに使う。
- * 右に送る文、左に、読んだ人が口には出さないこと。番号が、文の中の印と、かわりの言い方をつなぐ。
+ * 送る文と、読んだ人が口には出さないこと。番号が、文の中の印と、かわりの言い方をつなぐ。
  */
 import { esc } from '../lib/html';
-import { LIMITS, type Reading } from '../lib/kado';
+import { LIMITS, type Reader, type Reading } from '../lib/kado';
+import { portraitSvg } from './kado-people';
 
 /** 見本の文（このサイトで書いたもの）と、いちばん合う読み手。1つめが、はじめに出る。 */
 export const SAMPLES = [
@@ -13,12 +14,9 @@ export const SAMPLES = [
   { reader: 'coworker', text: '資料まだですか？\n今日中に必要です。ちゃんと確認してから送ってください。' },
 ] as const;
 
-/** 読んだ人の顔。口と眉が、気になる度合いで変わる。 */
-export function faceSvg(level: Reading['overall']): string {
-  const mouth = ['M17 31Q24 38 31 31', 'M18 33H30', 'M18 35Q24 31 30 35', 'M16 37Q24 28 32 37'][level]!;
-  const brows = ['', '', 'M13 15L19 16M35 15L29 16', 'M12 17L19 13M36 17L29 13'][level]!;
-  return `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="${mouth}${brows}"/><path class="kd-eyes" d="M17 22V23M31 22V23"/></svg>`;
-}
+/** 読んだ人の小さな顔。口と眉が、気になる度合いで変わる。 */
+export const faceSvg = (level: Reading['overall'], reader?: Reader | number): string =>
+  portraitSvg(typeof reader === 'string' ? reader : 'friend', level);
 
 const no = (n: number | string) => `<b class="kd-no">${n}</b>`;
 
@@ -45,8 +43,12 @@ function grouped(r: Reading, same: 'voice' | 'fix') {
 }
 const nos = (list: number[]) => `<span class="kd-nos">${list.map(no).join('')}</span>`;
 
+/** 心の声の番号。4つより多いときは、はじめの3つと「ほか○」。 */
+const few = (list: number[]) =>
+  list.length > 4 ? `<span class="kd-nos">${list.slice(0, 3).map(no).join('')}<span>ほか${list.length - 3}</span></span>` : nos(list);
+
 /** 心の声。 */
-export const voicesHtml = (r: Reading): string => grouped(r, 'voice').map((g) => `<li>${nos(g.nos)}${esc(g.voice)}</li>`).join('');
+export const voicesHtml = (r: Reading): string => grouped(r, 'voice').map((g) => `<li>${few(g.nos)}${esc(g.voice)}</li>`).join('');
 
 /** かわりの言い方と、そのわけ。何も見つからなければ、この道具に分からないことを言う。 */
 export function fixesHtml(r: Reading): string {

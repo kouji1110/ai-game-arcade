@@ -17,8 +17,11 @@ import {
   toQuery,
   type State,
 } from '../src/lib/cake';
-import { drawCake, explain } from '../src/scripts/cake-draw';
+import { explain } from '../src/scripts/cake-draw';
+import { berrySpot, drawTable, guessTurns, slices, turnAt } from '../src/scripts/cake-table';
+import { captionOf, guessHeadline, headlineOf, unfair, whoseOf } from '../src/scripts/cake-words';
 
+const room = { w: 390, h: 787, fit: { x: 10, y: 150, w: 370, h: 430 } };
 const people = Array.from({ length: MAX_N - MIN_N + 1 }, (_, i) => MIN_N + i);
 const rects = [
   [15, 15],
@@ -97,9 +100,38 @@ describe('the picture and words', () => {
         for (const big of [false, true])
           for (const [a, b] of rects) {
             const state = { ...defaultState(), shape, a, b, n, big, d: b };
-            const all = drawCake(state).body + drawCake(state, true).body + Object.values(explain(state)).join('');
+            const pictures = [0, 0.6, 1, 1.4, 2, 2.5, 3, 3.5, 4].map((t) => drawTable(state, t, room)).join('');
+            const all = pictures + headlineOf(state) + whoseOf(state) + [0, 1, 2, 3, 4].map((t) => captionOf(state, t)).join('') + Object.values(explain(state)).join('');
             expect(all).not.toMatch(/NaN|undefined|Infinity/);
-            expect(drawCake(state).body.match(/class="ck-badge"/g)).toHaveLength(n);
+            expect(drawTable(state, 0, room).match(/data-plate=/g)).toHaveLength(n);
           }
+  });
+});
+
+describe('the table', () => {
+  const area = (list: { points: [number, number][] }[]) => list.reduce((sum, p) => sum + polygonArea(p.points), 0);
+
+  it('serves the whole cake, in equal pieces, with the strawberry clear of the cuts', () => {
+    for (const n of people) {
+      const list = slices({ ...defaultState(), n });
+      expect(area(list)).toBeCloseTo(Math.PI * 7.5 ** 2, -0.5);
+      expect(new Set(list.map((p) => polygonArea(p.points).toFixed(1))).size).toBeLessThanOrEqual(n > 6 ? 2 : 1);
+      if (n <= 8) for (const p of list) expect(berrySpot(p, 1.27)).not.toBeNull();
+    }
+  });
+
+  it('reads a press on the cake as a place on its rim, and a press on the cloth as nothing', () => {
+    const s = defaultState();
+    const [x, y] = [10 + 185, 150 + 215];
+    expect(turnAt(s, room, x, y - 120)).toBeCloseTo(0, 2);
+    expect(turnAt(s, room, x + 120, y)!).toBeCloseTo(0.25, 1);
+    expect(turnAt(s, room, 12, 160)).toBeNull();
+  });
+
+  it('says how unfair a cake cut by eye is', () => {
+    expect(guessTurns([0.9, 0.1, 0.5]).map((p) => Number(p.f.toFixed(3)))).toEqual([0.4, 0.4, 0.2]);
+    expect(unfair([0.9, 0.1, 0.5])).toBeCloseTo(2);
+    expect(guessHeadline(3, [0.9, 0.1, 0.5], true)).toContain('2倍');
+    expect(guessHeadline(4, [0, 0.25, 0.5, 0.76], true)).toContain('同じ');
   });
 });

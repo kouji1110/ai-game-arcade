@@ -65,7 +65,7 @@
 .tz-fit { margin: 14px 46px 34px 28px; pointer-events: none; }
 
 /* ---- the hand control and the bar ---- */
-.tz-foot { display: grid; background: var(--cream); color: var(--ink); }
+.tz-foot { grid-row: 4; grid-column: 1; display: grid; background: var(--cream); color: var(--ink); }
 .tz-play { display: grid; gap: 2px; padding: 10px 14px 0; }
 .tz-caption { display: grid; align-items: center; min-height: 3em; font-size: var(--fs-sm); font-weight: 700; line-height: 1.5; word-break: auto-phrase; --ph: 1; }
 .tz-steps { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; }

@@ -3,85 +3,81 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
 import { TOOLS } from '../../lib/tools';
 import { toolsPath } from '../../lib/paths';
-import { MAX_CM, MAX_N, MIN_CM, MIN_N, ROUND_SIZES, SQUARE_SIZES, defaultState } from '../../lib/cake';
-import { drawCake, explain } from '../../scripts/cake-draw';
+import { MAX_CM, MIN_CM, ROUND_SIZES, SQUARE_SIZES, defaultState } from '../../lib/cake';
+import { explain } from '../../scripts/cake-draw';
+import { STAGE_NAMES, captionOf, headlineOf, whoseOf } from '../../scripts/cake-words';
+import { drawTable } from '../../scripts/cake-table';
 
 const tool = TOOLS.find((t) => t.slug === 'cake')!;
 const base = import.meta.env.BASE_URL;
 
 // はじめの絵と言葉は、ビルドのときに作っておく（スクリプトが動く前から見える）。
 const first = defaultState();
-const picture = drawCake(first);
+const table = drawTable(first, 0, { w: 390, h: 787, fit: { x: 10, y: 150, w: 370, h: 430 } });
 const words = explain(first);
-const people = Array.from({ length: MAX_N - MIN_N + 1 }, (_, i) => MIN_N + i);
 ---
 
 <BaseLayout title={tool.title} description={tool.summary}>
-  <header class="tool-head ck-head">
-    <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
-    <h1><span class="nw">ケーキを</span><span class="nw">5人で</span><span class="nw">同じに切る</span></h1>
-  </header>
+  <div class="ct" data-cake>
+    <svg class="ct-table" data-table role="img" aria-label="上から見たテーブル。ケーキのまわりに、人数ぶんのお皿" viewBox="0 0 390 787" preserveAspectRatio="xMidYMid slice" set:html={table} />
+    <div class="ct-head">
+      <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
+      <h1 data-title>{tool.title}</h1>
+    </div>
+    <div class="ct-says" aria-live="polite">
+      <p class="ct-whose" data-whose>{whoseOf(first)}</p>
+      <p class="ct-headline" data-headline set:html={headlineOf(first)} />
+    </div>
+    <div class="ct-fit" data-fit aria-hidden="true"></div>
 
-  <div class="tool ck" data-cake>
-    <section class="pane ck-inputs" aria-label="ケーキと人数">
-      <div class="ck-seg" role="group" aria-label="ケーキの形">
-        <button type="button" data-shape="round" aria-pressed="true">丸い</button>
-        <button type="button" data-shape="square" aria-pressed="false">四角い</button>
+    <div class="ct-foot">
+      <p class="ct-caption" data-caption aria-live="polite">{captionOf(first, 0)}</p>
+      <div class="ct-stages" role="group" aria-label="切る順番" data-stages>
+        {STAGE_NAMES.map((name, i) => <button type="button" data-stage={i}>{i + 1} {name}</button>)}
       </div>
+      <div class="ct-bar">
+        <button type="button" class="ct-which" data-open aria-expanded="false" aria-controls="ct-tray"><small>どんなケーキ</small><b data-which>5号・15cm</b></button>
+        <div class="ct-many" role="group" aria-label="何人で分けるか">
+          <button type="button" data-more="-1" aria-label="1人へらす">−</button>
+          <output data-n>5人</output>
+          <button type="button" data-more="1" aria-label="1人ふやす">＋</button>
+        </div>
+        <button type="button" class="ct-go" data-go>切ってみる</button>
+      </div>
+      <button type="button" class="ct-try" data-guess>先に、勘で切ってみる</button>
+    </div>
 
-      <div class="ck-sizes" role="group" aria-label="大きさ" data-sizes="round">
+    <section class="ct-tray" id="ct-tray" aria-label="どんなケーキ" data-tray hidden>
+      <div class="ct-tray-top">
+        <h2>どんなケーキ</h2>
+        <button type="button" data-close>これでよい</button>
+      </div>
+      <div class="ct-sizes" role="group" aria-label="丸いケーキ">
         {ROUND_SIZES.map((s) => (
-          <button type="button" data-d={s.d} aria-pressed={s.d === first.d ? 'true' : 'false'}>
-            {s.name}
-            <small>{s.d}cm</small>
-          </button>
+          <button type="button" data-d={s.d} aria-pressed="false"><i style={`width:${s.d * 2.4}px;height:${s.d * 2.4}px;border-radius:50%`} /><span>{s.name}<small>{s.d}cm</small></span></button>
         ))}
-        <button type="button" data-other="round" aria-pressed="false">ほか<small>cm</small></button>
       </div>
-      <div class="ck-sizes" role="group" aria-label="大きさ" data-sizes="square" hidden>
+      <div class="ct-sizes" role="group" aria-label="四角いケーキ">
         {SQUARE_SIZES.map((s) => (
-          <button type="button" data-ab={`${s.a}x${s.b}`} aria-pressed="false">
-            {s.a}×{s.b}
-            <small>cm</small>
-          </button>
-        ))}
-        <button type="button" data-other="square" aria-pressed="false">ほか<small>cm</small></button>
-      </div>
-      <div class="ck-free" data-free="round" hidden>
-        <label><span>直径（cm）</span><input data-input="d" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" /></label>
-      </div>
-      <div class="ck-free" data-free="square" hidden>
-        <label><span>横（cm）</span><input data-input="a" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" /></label>
-        <label><span>たて（cm）</span><input data-input="b" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" /></label>
-      </div>
-      <p class="ck-error" role="alert" data-error hidden>{MIN_CM}〜{MAX_CM}の数字を入れてください。</p>
-
-      <div class="ck-people" role="group" aria-label="何人で分けるか">
-        {people.map((n) => (
-          <button type="button" data-n={n} aria-pressed={n === first.n ? 'true' : 'false'}>
-            {n}<small>人</small>
-          </button>
+          <button type="button" data-ab={`${s.a}x${s.b}`} aria-pressed="false"><i style={`width:${s.a * 2.4}px;height:${s.b * 2.4}px`} /><span>{s.a}×{s.b}<small>cm</small></span></button>
         ))}
       </div>
-      <button type="button" class="ck-big-toggle" data-big aria-pressed="false">
-        <span class="ck-box" aria-hidden="true"></span>
-        <span><span class="nw">1人だけ大きく</span><span class="nw">（誕生日の人は1.5人ぶん）</span></span>
-      </button>
+      <div class="ct-nums">
+        <label><span>丸の直径 cm</span><input data-input="d" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" /></label>
+        <label><span>四角の横 cm</span><input data-input="a" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" /></label>
+        <label><span>四角のたて cm</span><input data-input="b" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" /></label>
+      </div>
+      <p class="ct-error" role="alert" data-error hidden>{MIN_CM}〜{MAX_CM}の数字を入れてください。</p>
+      <button type="button" class="ct-birthday" data-big aria-pressed="false">誕生日の1人だけ、1.5人ぶん</button>
     </section>
+  </div>
 
-    <figure class="ck-view">
-      <svg data-svg role="img" aria-label="上から見たケーキと、切る線" viewBox={picture.viewBox} set:html={picture.body} />
-      <div class="ck-buttons">
-        <button type="button" class="ck-btn" data-replay>もう一度見る</button>
-        <button type="button" class="ck-btn" data-clock aria-pressed="false">時計の数字を出す</button>
-      </div>
-    </figure>
-
+  <div class="ck" data-cake-words>
+    <section class="ck-side" aria-labelledby="ck-how-title">
+      <h2 id="ck-how-title">切り方</h2>
+      <div class="ck-how" data-how set:html={words.how} />
+    </section>
     <div class="ck-side">
-      <section aria-labelledby="ck-how-title">
-        <h2 id="ck-how-title">切り方</h2>
-        <div class="ck-how" data-how aria-live="polite" set:html={words.how} />
-      </section>
       <section class="ck-even" data-even set:html={words.even} />
       <section class="ck-tips" aria-labelledby="ck-tips-title">
         <h2 id="ck-tips-title">切るときのコツ</h2>
@@ -103,14 +99,17 @@ const people = Array.from({ length: MAX_N - MIN_N + 1 }, (_, i) => MIN_N + i);
 
 <script>
   import { onPage } from '../../lib/page-life';
-  import { STORE_KEY, fromQuery, parseCm, toQuery, type Shape, type State } from '../../lib/cake';
-  import { drawCake, explain, sendText } from '../../scripts/cake-draw';
+  import { MAX_N, MIN_N, ROUND_SIZES, STORE_KEY, fromQuery, parseCm, toQuery, type State } from '../../lib/cake';
+  import { explain, sendText } from '../../scripts/cake-draw';
+  import { captionOf, guessCaption, guessHeadline, headlineOf, whoseOf } from '../../scripts/cake-words';
+  import { STAGES, drawTable, turnAt, type Room } from '../../scripts/cake-table';
 
   onPage('tool-cake', (signal) => {
     const root = document.querySelector<HTMLElement>('[data-cake]');
-    if (!root) return;
-    const q = <T extends Element>(sel: string) => root.querySelector<T>(sel)!;
-    const all = <T extends Element>(sel: string) => [...root.querySelectorAll<T>(sel)];
+    const below = document.querySelector<HTMLElement>('[data-cake-words]');
+    if (!root || !below) return;
+    const q = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const all = <T extends Element = HTMLElement>(sel: string) => [...root.querySelectorAll<T>(sel)];
 
     let saved = '';
     try {
@@ -119,52 +118,106 @@ const people = Array.from({ length: MAX_N - MIN_N + 1 }, (_, i) => MIN_N + i);
       /* 保存できない設定でも使える */
     }
     const state: State = fromQuery(new URLSearchParams(location.search).has('s') ? location.search : saved);
-    const svg = q<SVGSVGElement>('[data-svg]');
-    let clock = false;
-    /** 「ほか」を開いているか。 */
-    let other = false;
+    const svg = q<SVGSVGElement>('[data-table]');
+    const fit = q('[data-fit]');
+    const tray = q('[data-tray]');
+    const go = q<HTMLButtonElement>('[data-go]');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const preset = () =>
-      state.shape === 'round'
-        ? all<HTMLElement>('[data-d]').some((b) => Number(b.dataset.d) === state.d)
-        : all<HTMLElement>('[data-ab]').some((b) => b.dataset.ab === `${state.a}x${state.b}`);
+    /** 何段めまで進んだか（0〜4）。 */
+    let time = 0;
+    let goal = 0;
+    let running = 0;
+    let before = 0;
+    /** 勘で切った場所。勘で切っていないときは null。 */
+    let guess: number[] | null = null;
 
-    const picture = (moving: boolean) => {
-      const pic = drawCake(state, clock);
-      svg.setAttribute('viewBox', pic.viewBox);
-      svg.classList.remove('ck-anim');
-      svg.innerHTML = pic.body;
-      if (!moving) return;
-      void svg.getBoundingClientRect(); // 動きを、はじめからやり直す
-      svg.classList.add('ck-anim');
+    const text = (el: Element, words: string) => {
+      if (el.textContent !== words) el.textContent = words;
+    };
+    const room = (): Room | null => {
+      const [a, b] = [svg.getBoundingClientRect(), fit.getBoundingClientRect()];
+      return a.width && b.height ? { w: a.width, h: a.height, fit: { x: b.left - a.left, y: b.top - a.top, w: b.width, h: b.height } } : null;
     };
 
-    const render = (moving = true) => {
+    const paint = () => {
+      const r = room();
+      if (!r) return;
+      svg.setAttribute('viewBox', `0 0 ${r.w} ${r.h}`);
+      svg.innerHTML = drawTable(state, time, r, { guess });
+      const served = guess ? guess.length === state.n && time >= 3.9 : false;
+      text(q('[data-caption]'), guess ? guessCaption(state.n, guess, served) : captionOf(state, Math.ceil(time - 1e-6)));
+      text(q('[data-whose]'), guess ? '勘で切ると' : whoseOf(state));
+      const head = guess ? guessHeadline(state.n, guess, served) : headlineOf(state);
+      if (q('[data-headline]').dataset.now !== head) {
+        q('[data-headline]').innerHTML = head;
+        q('[data-headline]').dataset.now = head;
+      }
+      for (const b of all<HTMLButtonElement>('[data-stage]')) b.toggleAttribute('data-done', !guess && time > Number(b.dataset.stage) + 1e-6);
+      q('[data-stages]').hidden = guess !== null;
+      root.dataset.mode = guess ? 'guess' : 'measure';
+      text(go, guess ? 'はかって切る' : running ? 'とめる' : time >= STAGES ? 'もう一度' : time > 0 ? 'つづき' : '切ってみる');
+      const again = q<HTMLButtonElement>('[data-guess]');
+      again.hidden = state.shape !== 'round' || (guess !== null && !guess.length);
+      text(again, guess ? '勘で、もう一度' : '先に、勘で切ってみる');
+    };
+
+    const stop = () => {
+      window.cancelAnimationFrame(running);
+      running = 0;
+    };
+    /** 1段にかける秒。印をつけて回る段は、人数が多いほど長い。 */
+    const seconds = () => (time < 1 ? 1.3 : time < 2 ? 0.8 * state.n ** 0.85 : time < 3 ? 0.55 * state.n ** 0.9 : 1.6);
+    const frame = (now: number) => {
+      const passed = Math.min(50, now - before) / 1000;
+      before = now;
+      time = Math.min(goal, time + passed / seconds());
+      running = time < goal ? window.requestAnimationFrame(frame) : 0;
+      paint();
+    };
+    const play = (to: number, from = time) => {
+      stop();
+      time = from;
+      goal = to;
+      if (still || goal <= time) {
+        time = goal;
+        paint();
+        return;
+      }
+      before = performance.now();
+      running = window.requestAnimationFrame(frame);
+      paint();
+    };
+
+    const render = () => {
       const round = state.shape === 'round';
-      const open = other || !preset();
-      for (const b of all<HTMLElement>('[data-shape]')) b.setAttribute('aria-pressed', String(b.dataset.shape === state.shape));
-      for (const box of all<HTMLElement>('[data-sizes]')) box.hidden = box.dataset.sizes !== state.shape;
-      for (const box of all<HTMLElement>('[data-free]')) box.hidden = box.dataset.free !== state.shape || !open;
-      for (const b of all<HTMLElement>('[data-d]')) b.setAttribute('aria-pressed', String(!open && Number(b.dataset.d) === state.d));
-      for (const b of all<HTMLElement>('[data-ab]')) b.setAttribute('aria-pressed', String(!open && b.dataset.ab === `${state.a}x${state.b}`));
-      for (const b of all<HTMLElement>('[data-other]')) b.setAttribute('aria-pressed', String(open));
-      for (const b of all<HTMLElement>('[data-n]')) b.setAttribute('aria-pressed', String(Number(b.dataset.n) === state.n));
+      const name = ROUND_SIZES.find((s) => s.d === state.d)?.name;
+      text(q('[data-which]'), round ? `${name ? `${name}・` : ''}${state.d}cm` : `${state.a}×${state.b}cm`);
+      text(q('[data-n]'), `${state.n}人`);
+      text(q('[data-title]'), state.big ? `ケーキを${state.n}人で切る` : `ケーキを${state.n}人で同じに切る`);
+      q<HTMLButtonElement>('[data-more="-1"]').disabled = state.n <= MIN_N;
+      q<HTMLButtonElement>('[data-more="1"]').disabled = state.n >= MAX_N;
+      for (const b of all('[data-d]')) b.setAttribute('aria-pressed', String(round && Number(b.dataset.d) === state.d));
+      for (const b of all('[data-ab]')) b.setAttribute('aria-pressed', String(!round && b.dataset.ab === `${state.a}x${state.b}`));
       q('[data-big]').setAttribute('aria-pressed', String(state.big));
       for (const input of all<HTMLInputElement>('[data-input]')) {
+        const key = input.dataset.input as 'd' | 'a' | 'b';
         if (input === document.activeElement) continue;
-        input.value = String(state[input.dataset.input as 'd' | 'a' | 'b']);
+        input.value = (key === 'd') === round ? String(state[key]) : '';
         input.removeAttribute('aria-invalid');
       }
-      q<HTMLElement>('[data-error]').hidden = !root.querySelector('[aria-invalid]');
-      q<HTMLElement>('[data-clock]').hidden = !round;
-      picture(moving);
+      q('[data-error]').hidden = !root.querySelector('[aria-invalid]');
       const words = explain(state);
-      q('[data-how]').innerHTML = words.how;
-      q('[data-even]').innerHTML = words.even;
+      below.querySelector('[data-how]')!.innerHTML = words.how;
+      below.querySelector('[data-even]')!.innerHTML = words.even;
+      paint();
     };
 
     const changed = () => {
-      q('[data-sent]').textContent = '';
+      stop();
+      time = 0;
+      guess = null;
+      below.querySelector('[data-sent]')!.textContent = '';
       const query = toQuery(state);
       try {
         localStorage.setItem(STORE_KEY, query);
@@ -175,80 +228,121 @@ const people = Array.from({ length: MAX_N - MIN_N + 1 }, (_, i) => MIN_N + i);
       render();
     };
 
+    const open = (yes: boolean) => {
+      tray.hidden = !yes;
+      root.toggleAttribute('data-picking', yes);
+      q('[data-open]').setAttribute('aria-expanded', String(yes));
+      (yes ? q('[data-close]') : q('[data-open]')).focus({ preventScroll: true });
+    };
+
     root.addEventListener(
       'click',
       (e) => {
-        const b = (e.target as Element).closest<HTMLButtonElement>('button');
-        if (!b) return;
-        const { shape, d, ab, n } = b.dataset;
-        if (shape) {
-          state.shape = shape as Shape;
-          other = false;
-        } else if (d) {
-          state.d = Number(d);
-          other = false;
-        } else if (ab) {
-          [state.a, state.b] = ab.split('x').map(Number) as [number, number];
-          other = false;
-        } else if (b.dataset.other) {
-          other = true;
-          render(false);
-          q<HTMLInputElement>(`[data-free="${state.shape}"] input`).focus();
+        const on = e.target as Element;
+        const b = on.closest<HTMLButtonElement>('button');
+        if (!b) {
+          if (!svg.contains(on) || running) return;
+          const r = room();
+          if (guess) {
+            if (!r || guess.length >= state.n) return;
+            const box = svg.getBoundingClientRect();
+            const turn = turnAt(state, r, e.clientX - box.left, e.clientY - box.top);
+            // 同じ所を2度は切れない
+            if (turn === null || guess.some((g) => Math.min(Math.abs(g - turn), 1 - Math.abs(g - turn)) < 0.006)) return;
+            guess = [...guess, turn];
+            if (guess.length === state.n) play(STAGES, 2.4);
+            else paint();
+            return;
+          }
+          if (time === 0 && on.closest('[data-plate]')) {
+            state.big = !state.big;
+            changed();
+          }
           return;
-        } else if (n) state.n = Number(n);
+        }
+        const { d, ab, more, stage } = b.dataset;
+        if (d) Object.assign(state, { shape: 'round', d: Number(d) });
+        else if (ab) {
+          const [a, c] = ab.split('x').map(Number);
+          Object.assign(state, { shape: 'square', a, b: c });
+        } else if (more) state.n = Math.min(MAX_N, Math.max(MIN_N, state.n + Number(more)));
         else if (b.hasAttribute('data-big')) state.big = !state.big;
-        else if (b.hasAttribute('data-replay')) return picture(true);
-        else if (b.hasAttribute('data-clock')) {
-          clock = !clock;
-          b.setAttribute('aria-pressed', String(clock));
-          b.textContent = clock ? '時計の数字を消す' : '時計の数字を出す';
-          return picture(false);
+        else if (b.hasAttribute('data-open')) return open(!root.hasAttribute('data-picking'));
+        else if (b.hasAttribute('data-close')) return open(false);
+        else if (stage) return play(Number(stage) + 1, Number(stage));
+        else if (b.hasAttribute('data-guess')) {
+          state.big = false;
+          guess = [];
+          play(1, still ? 1 : 0);
+          return;
+        } else if (b.hasAttribute('data-go')) {
+          if (running && !guess) {
+            stop();
+            paint();
+          } else if (guess || time >= STAGES) {
+            guess = null;
+            play(STAGES, 0);
+          } else play(STAGES);
+          return;
         } else return;
         changed();
       },
       { signal },
     );
+    root.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key === 'Escape' && !tray.hidden) open(false);
+      },
+      { signal },
+    );
 
     for (const input of all<HTMLInputElement>('[data-input]')) {
-      const read = () => {
+      input.addEventListener('focus', () => input.select());
+      input.addEventListener('change', () => {
+        if (!input.value.trim()) return render();
         const value = parseCm(input.value);
         if (value === null) {
           input.setAttribute('aria-invalid', 'true');
-          q<HTMLElement>('[data-error]').hidden = false;
+          q('[data-error]').hidden = false;
           return;
         }
         input.removeAttribute('aria-invalid');
-        state[input.dataset.input as 'd' | 'a' | 'b'] = value;
-        other = true;
+        const key = input.dataset.input as 'd' | 'a' | 'b';
+        Object.assign(state, { [key]: value, shape: key === 'd' ? 'round' : 'square' });
         changed();
-      };
-      input.addEventListener('focus', () => input.select());
-      input.addEventListener('change', read);
+      });
       input.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && !e.isComposing) input.blur();
       });
     }
 
-    q('[data-send]').addEventListener('click', async () => {
-      const said = q('[data-sent]');
+    below.querySelector('[data-send]')!.addEventListener('click', async () => {
+      const said = below.querySelector('[data-sent]')!;
       const url = `${location.origin}${location.pathname}?${toQuery(state)}`;
-      const text = sendText(state);
+      const words = sendText(state);
       if (navigator.share && matchMedia('(pointer: coarse)').matches) {
         try {
-          await navigator.share({ title: 'ケーキを5人で同じに切る', text, url });
+          await navigator.share({ title: 'ケーキを同じに切る', text: words, url });
           return;
         } catch (e) {
           if ((e as Error).name === 'AbortError') return;
         }
       }
       try {
-        await navigator.clipboard.writeText(`${text}\n${url}`);
+        await navigator.clipboard.writeText(`${words}\n${url}`);
         said.textContent = '切り方のアドレスをコピーしました。LINEなどに貼れます。';
       } catch {
         window.prompt('このアドレスをコピーしてください', url);
       }
     });
 
+    const seen = new ResizeObserver(() => paint());
+    seen.observe(svg);
+    signal.addEventListener('abort', () => {
+      stop();
+      seen.disconnect();
+    });
     render();
   });
 </script>

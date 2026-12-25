@@ -1,4 +1,4 @@
-import { CHORES, ERRANDS, RIVALS, STOP, TELL, TOGETHER, makeNight, plan, ranking, settle, stakes, stay, tipAt } from './logic.js';
+import { CHORES, ERRANDS, PAIRS, RIVALS, STOP, TELL, TOGETHER, WAIT, comes, makeNight, plan, ranking, settle, stakes, stay, tipAt } from './logic.js';
 import { LESSONS, hint, planned } from './first.js';
 import { PEOPLE, hand, head, kotatsu, layout, scene } from './draw.js';
 
@@ -60,7 +60,7 @@ function newGame(solo, lesson = false) {
     phase: 'wait', at: 0, clock: 0, lifts: [], plans: [], done: false, beat: 0, how: '',
     down: who.map((_, i) => solo && i > 0), out: who.map(() => false), going: who.map(() => false), walk: who.map(() => null),
     item: who.map(() => null), wiggle: zero(), word: who.map(() => ''), wordFor: zero(), pops: who.map(() => null),
-    catK: 0, mikans: 3, mother: 0, hist: [],
+    catK: 0, mikans: 3, mother: 0, hist: [], door: null,
   };
   if (lesson) S.rounds[0].limit = 11; // 読んで、まよう時間
   shot = null;
@@ -78,6 +78,7 @@ function phase(name) {
   S.at = 0;
   S.beat = 0;
   if (name === 'wait') {
+    S.door = null;
     if (S.lesson && !S.idx) say('さむい、さむい', 'こたつに入ろう');
     else if (S.solo) say(hover ? 'スペースキーを押したまま' : 'ここに指を置いたまま', hover ? 'マウスで押したままでも' : '指のあいだは、こたつの中');
     else say('全員、指を置いて', '黄色くなったら、こたつの中');
@@ -97,8 +98,12 @@ function begin() {
   S.plans = S.who.map((id, i) => (S.solo && i ? (S.lesson ? planned(id, S.idx) : plan(id, r, S.went[i], rng)) : null));
   S.motherHeard = false;
   const easy = S.lesson && !S.idx;
-  stake(stakes(r));
-  if (r.kind === 'need') {
+  stake(stakes(r, false, 0, S.n));
+  if (r.kind === 'pair') {
+    const e = PAIRS[r.id];
+    say(e.say, e.ask, true);
+    sfx.call();
+  } else if (r.kind === 'need') {
     const e = ERRANDS[r.id];
     say(e.say, easy ? '待つほど、行く人の点が上がる' : e.ask, true);
     if (r.id === 'mikan') S.mikans = 0;
@@ -116,6 +121,13 @@ function lift(p) {
   S.going[p] = true;
   S.walk[p] = 0;
   sfx.up();
+  if (r.kind === 'pair') {
+    // みんな、先に出た人の戸口へ
+    S.door ??= { side: L.seats[p].side, who: [] };
+    S.door.who.push(p);
+    S.word[p] = '';
+    if (S.door.who.length === 1) { say('あと1人！', `${label(p)}が、戸口で待ってる`, true); stake(stakes(r, true, 0, S.n)); }
+  }
   if (r.kind === 'last') { S.score[p] += stay(S.at); S.pops[p] = { n: stay(S.at), age: 0 }; }
 }
 
@@ -137,6 +149,7 @@ function tickCall(dt) {
     if (r.real) { sfx.good(); say('お年玉だよ！', '', true); } else say('お年玉は、まだ先でしょ', '');
   }
   // 1人用の3人
+  if (r.kind === 'pair') return tickPair(r, dt);
   if (r.kind === 'need' && first === null) raise(tipAt(r, S.at));
   S.plans.forEach((pl, i) => {
     if (!pl) return;
@@ -151,6 +164,18 @@ function tickCall(dt) {
     const t = Math.min(...useful.map((l) => l.t));
     if (S.at >= Math.max(t + TOGETHER, r.kind === 'need' ? 0 : TELL[r.kind] + 0.5)) resolve();
   } else if (S.at >= r.limit) resolve();
+}
+
+function tickPair(r, dt) {
+  S.plans.forEach((pl, i) => {
+    if (!pl) return;
+    for (const m of pl.moves) if (S.at >= m && S.at - dt < m && !S.out[i]) { S.wiggle[i] = 0.75; S.word[i] = pl.say ?? ''; S.wordFor[i] = 6; }
+    if (S.out[i]) return;
+    const t = comes(pl, S.lifts, S.who);
+    if (t !== null && S.at >= t) lift(i);
+  });
+  const [first, second] = S.lifts;
+  if (second ? S.at >= second.t + TOGETHER : S.at >= (first ? first.t + WAIT : r.limit)) resolve();
 }
 
 function tickLast() {
@@ -192,9 +217,19 @@ function resolve() {
   });
   S.who.forEach((_, i) => { S.went[i] = res.out.includes(i) ? 0 : S.went[i] + (r.kind === 'need' ? 1 : 0); });
   const names = res.out.map(label), first = names[0];
-  const ok = { one: 1, parcel: 1, money: 1, calm: 1, clean: 1, quiet: 1 }[res.how];
+  const ok = { pair: 1, one: 1, parcel: 1, money: 1, calm: 1, clean: 1, quiet: 1 }[res.how];
   (ok ? sfx.good : sfx.bad)();
-  if (r.kind === 'need') {
+  if (r.kind === 'pair') {
+    const e = PAIRS[r.id];
+    if (res.how === 'pair') say(e.done, `${names[0]}と${names[1]}が＋\u20603点${names[2] ? `。${names.slice(2).join('と')}は−\u20601点` : ''}`);
+    else if (res.how === 'alone') say(`${first}は、ひとりで戻った`, S.n === 2 ? 'だれも来なかった。2人とも−2点' : 'だれも来なかった。待った人は−2点');
+    else {
+      // 合図が本当だったことを、終わったあとに言う
+      const truth = S.solo ? { chichi: '父は、だれかを待っていた。', mio: 'ミオは、あなたを待っていた。', none: '父の、言ったとおり。' }[r.lead] ?? '' : '';
+      say('だれも行かなかった', `${truth}全員−\u20601点`);
+    }
+    if (S.solo) write(`${SLUG}:pair`, true);
+  } else if (r.kind === 'need') {
     const e = ERRANDS[r.id], did = names.filter((_, k) => res.out[k] !== r.cat);
     if (res.how === 'one') say(`行ったのは、${did[0]}`, `${e.back ? `${e.back}。` : ''}お駄賃は${res.delta[res.out[0]]}点。残った人は＋2点`);
     else if (res.how === 'both') say(did.length > 2 ? `${did.length}人で行った` : `${did.join('と')}が、いっしょに行った`, '1人でよかった。出た人は−1点');
@@ -206,7 +241,7 @@ function resolve() {
   else if (res.how === 'quiet') say('町内会だったらしい', '1回だけ鳴らすのは、町内会。宅配便は2回');
   else if (res.how === 'missed') say(r.kind === 'bell' ? '宅配便、帰っちゃった' : 'だれも、いらないの？', r.kind === 'bell' ? '2回鳴らすのは、宅配便。カニだった' : 'お年玉は、しまわれました');
   else if (res.how === 'money') { say(`${first}が、もらった`, '早い者勝ち'); S.item[res.out[0]] = '#ffffff'; }
-  else if (res.how === 'fooled') say(`${names.join('と')}が、とびだした`, 'まだ12月です');
+  else if (res.how === 'fooled') say(`${names.join('と')}が、飛びだした`, 'まだ12月です');
   else if (res.how === 'calm') say('だれも、だまされない', '全員に＋1点');
   else if (res.how === 'clean') say('こたつは、からっぽ', '母さんは、何も言わずに帰った');
   else say('「まだ入ってるの！」', '全員、かたづけ。残った人は−4点');
@@ -254,11 +289,26 @@ function mood(i) {
   if (S.phase === 'call') return S.wiggle[i] > 0 ? 'shifty' : r.cat === i ? 'joy' : r.kind === 'last' || S.at < 0.9 ? 'alert' : S.who[i] === 'mio' && r.kind === 'need' ? 'doze' : S.at > r.limit * 0.62 ? 'shifty' : 'alert';
   return S.who[i] === 'jii' ? 'doze' : 'warm';
 }
+/** 天板のふちに出る、のこりの時間。2人の用事で待っている人がいれば、その人が待てる間。 */
+function timeLeft() {
+  const r = S.rounds[S.idx];
+  if (S.phase !== 'call' || (r.kind !== 'need' && r.kind !== 'pair')) return null;
+  if (r.kind === 'pair' && S.lifts.length) return Math.max(0, 1 - (S.at - S.lifts[0].t) / WAIT);
+  return Math.max(0, 1 - S.at / r.limit);
+}
+/** はじめて2人の用事で、だれかが待っているときの1行。 */
+function pairHint() {
+  if (!S.solo || S.phase !== 'call' || S.rounds[S.idx].kind !== 'pair' || S.lifts.length !== 1 || !S.down[0] || read(`${SLUG}:pair`)) return null;
+  return { text: by === 'key' ? 'はなすと、2人になる' : '指をはなすと、2人になる', seat: 0, hand: by === 'key' ? undefined : 'lift' };
+}
 const view = () => ({
   t: S.clock, down: S.down, out: S.out, going: S.going, walk: S.walk, item: S.item, wiggle: calmMotion ? S.wiggle.map(() => 0) : S.wiggle, word: S.word, score: S.score, pops: S.pops,
   mood: S.who.map((_, i) => mood(i)), cat: S.rounds[S.idx]?.cat >= 0 ? S.rounds[S.idx].cat : -1, catK: S.catK, mikans: S.mikans, mother: S.mother,
   pic: S.phase === 'call' || S.phase === 'out' ? (S.rounds[S.idx].id ?? S.rounds[S.idx].kind) : null,
-  left: S.phase === 'call' && S.rounds[S.idx].kind === 'need' ? Math.max(0, 1 - S.at / S.rounds[S.idx].limit) : null,
+  left: timeLeft(),
+  door: S.door, waiting: S.phase === 'call' && S.door?.who.length === 1,
+  done: S.phase === 'out' && S.how === 'pair' ? Math.min(1, S.at / 0.9) : 0,
+  helpers: S.phase === 'out' && S.how === 'pair' ? S.door.who.slice(0, 2).map((i) => S.who[i]) : null,
   call: S.phase === 'wait' || (S.phase === 'out' && !S.done && S.at > 1.7),
   labels: S.who.map((_, i) => (hover ? (S.solo ? 'Space' : KEYS[i]) : '')),
 });
@@ -266,7 +316,7 @@ function paint() {
   const d = room.width / L.w;
   ctx.setTransform(d, 0, 0, d, 0, 0);
   scene(ctx, L, view());
-  tell(S.lesson ? hint(S, by) : null);
+  tell(S.lesson ? hint(S, by) : pairHint());
 }
 /** はじめての人への1行と、手。自分の席なら、ふとんのはしに。ほかの人なら、名前の下に。横長のスマホでは、自分の座ぶとんの横に。 */
 function tell(q) {
@@ -359,7 +409,7 @@ function finish() {
   const none = S.hist.filter((h) => h === 'none').length;
   if (S.solo) {
     const tied = order.filter((i) => i && S.score[i] === S.score[0]).map(label);
-    $('rHead').textContent = mine === 1 && tied.length ? `${tied.join('と')}と同点で、いちばん` : ['いちばん、ぬくぬく', '2番めに、ぬくぬく', 'すこし、足が寒い', 'ほとんど、廊下にいた'][mine - 1];
+    $('rHead').textContent = mine === 1 && tied.length ? `${tied.join('と')}と同点で、いちばん` : ['いちばん、ぬくぬく', '2番めに、ぬくぬく', 'すこし、足が寒い', 'いちばん、寒い席'][mine - 1];
     const best = read(`${SLUG}:best`);
     const better = typeof best !== 'number' || S.score[0] > best;
     if (better) write(`${SLUG}:best`, S.score[0]);
