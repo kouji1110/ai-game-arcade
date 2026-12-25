@@ -10,6 +10,7 @@ const site = process.env.OG_SITE ?? 'http://localhost:3000';
 const SHOWS = {
   ongakukai: ['/radio/ongakukai/?at=2026-12-25T20:02:40', 3],
   kissa: ['/radio/?kissa&at=2026-12-26T19:06', 2],
+  kaden: ['/radio/?kaden&at=2026-12-26T19:00', 10],
   bucho: ['/radio/?at=2026-12-26T15:18', 6],
   hako: ['/radio/?at=2026-12-26T21:20', 9],
   ue: ['/radio/?at=2026-12-24T21:48', 9],

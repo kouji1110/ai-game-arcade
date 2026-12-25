@@ -4,6 +4,7 @@
  */
 import { BELL_AT, cafeNoises, cafeNotes } from './cafe';
 import { lineKey, recordedLength } from './cast';
+import { applianceTune, isSound, soundBits } from './kaden/sound';
 import { BLOWN, RATE, drumOf, isSampled, roomOf, sampleOf, type Blown } from './instruments';
 import { writeTune, type Drum, type Inst, type MusicNote, type Player } from './music';
 import { SLOT, SLOTS_PER_HOUR, onChannel, slotNumber, type Channel, type Line, type Slot } from './schedule';
@@ -345,6 +346,13 @@ export function cuesOf(desk: Desk, slot: Slot): Cue[] {
       ...sign,
     ].sort((a, b) => a.at - b.at);
   }
+  if (slot.kaden) {
+    const heard = [
+      ...slot.lines.flatMap((l) => soundBits(l.text).map((x) => ({ ...x, at: l.at + x.at }))),
+      ...applianceTune(slot.tune.title, slot.tune.len, slot.n).map((x) => ({ ...x, at: slot.tune.at + x.at })),
+    ];
+    return heard.map((x): Cue => ({ at: x.at, run: (when) => noise(desk, x, when) })).sort((a, b) => a.at - b.at);
+  }
   return [...tuneCues(desk, slot.tune), ...knocks(desk, slot.lines), ...pips(desk, slot)].sort((a, b) => a.at - b.at);
 }
 
@@ -561,7 +569,7 @@ export class Radio {
   }
 
   private byDevice(line: Line): boolean {
-    if (line.sung || isKnock(line.text)) return false;
+    if (line.sung || isKnock(line.text) || isSound(line.text)) return false;
     return recordedLength(line.voice, line.text) === undefined || this.clips.get(lineKey(line.voice, line.text)) === 'missing';
   }
 

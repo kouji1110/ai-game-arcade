@@ -11,7 +11,7 @@ import { SERIALS } from '../lib/radio/serials';
 
 /** となり町ラジオ: a station that is always on the air. src/lib/radio/ works the programme out from the clock. */
 const base = import.meta.env.BASE_URL;
-const STATIONS = [{ at: '76.3', name: '話と曲' }, { at: '82.0', name: '曲だけ' }, { at: '88.8', name: '町の音' }, { at: '92.4', name: '喫茶' }];
+const STATIONS = [{ at: '76.3', name: '話と曲' }, { at: '82.0', name: '曲だけ' }, { at: '88.8', name: '町の音' }, { at: '92.4', name: '喫茶' }, { at: '100.0', name: '家電' }];
 /** A programme's own picture, taken by scripts/radio-shows.mjs. */
 const show = (id: string) => ({ ...pic(joinBase(base, `radio/shows/${id}.jpg`), 390, 400, 640), width: 960, height: 720, loading: 'lazy' as const, decoding: 'async' as const });
 const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace(/\*\*|`/g, ''));
@@ -67,6 +67,13 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
           <button type="button" class="btn btn-hi" data-radio-tune="4">喫茶を聞く</button>
         </li>
         <li>
+          <img {...show('kaden')} alt="だれもいない部屋。中が見える冷蔵庫と、赤い電子レンジと、洗濯機" />
+          <p class="radio-when"><b>いつでも</b></p>
+          <h3>家電の局</h3>
+          <p>テレビがつかなくなった家で、冷蔵庫や洗濯機がかわりに始めた放送です。天気も、交通情報も、スポーツ中継もあります。</p>
+          <button type="button" class="btn btn-hi" data-radio-tune="5">家電の局を聞く</button>
+        </li>
+        <li>
           <img {...show('ongakukai')} alt="公民館の舞台で、水を入れた長ぐつをたたく2人" />
           <p class="radio-when"><b class="num">12:10・20:00</b></p>
           <h3>町の音楽会</h3>
@@ -116,6 +123,7 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
           <p>「この放送を作っているAIから」の知らせだけは毎日変わるので、あなたの端末の読み上げが話します。絵の中のおかしなものには、放送のどこかで訳が語られます。</p>
           <p>「町の音」は、録音ではありません。川も、やかんも、列車も、その場で端末が作っている音です。</p>
           <p>「喫茶」の曲は、2分で切れずに、1枚が8分続きます。話すのは店主だけで、サインが変わるときのひとことだけです。</p>
+          <p>「家電の局」は、30分や1時間で番組がひとまわりします。出てくる音も曲も、チンやピーのような音を端末がその場で作って鳴らしています。</p>
         </details>
         <p class="radio-credits">声は音声合成ソフト VOICEVOX で、前もって録音したものです。{CREDITS.map((c, i) => <><span class="nw">{c}{i < CREDITS.length - 1 ? '、' : ''}</span><wbr /></>)}</p>
       </section>
@@ -130,6 +138,9 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
   import { boxMoment, drawBox } from '../lib/radio/draw-box';
   import { cafeNotes } from '../lib/radio/cafe';
   import { drawCafe } from '../lib/radio/draw-cafe';
+  import { drawKaden } from '../lib/radio/kaden/draw';
+  import { kadenName, signOf } from '../lib/radio/kaden/plan';
+  import { LULLABY_PLAYERS, PLAYERS, isSound } from '../lib/radio/kaden/sound';
   import { drawLive } from '../lib/radio/draw-live';
   import { hallNews, nextStart } from '../lib/radio/hall/times';
   import { EYES_SHUT, LAP, cmWords, nextLive, walkedBy } from '../lib/radio/live';
@@ -192,6 +203,7 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       return out;
     };
     const cafeSays = (s: Slot) => (s.lines.length ? (s.cafe!.seated ? 'サインがついて、24分すすめる' : 'サインが消えて、6分やすむ') : playersIn(cafeNotes(s.n)));
+    const kadenSays = (s: Slot) => (s.kaden!.show === 'song' ? s.corner : `${s.corner}・曲「${s.tune.title}」`);
     const programme = (s: Slot) => {
       const later = s.cafe && records(s);
       const first = s.spot ? onwards(s) - STAY : 0;
@@ -202,7 +214,7 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
           const at = Object.assign(document.createElement('time'), { className: 'num', textContent: timeOf(next.start) });
           const what = document.createElement('span');
           const name = Object.assign(document.createElement('strong'), { textContent: next.title });
-          const tune = Object.assign(document.createElement('small'), { textContent: next.cafe ? cafeSays(next) : next.spot ? next.note : next.kind === 'music' ? playersOf(next.tune) : `${next.title === next.corner ? '' : `${next.corner}・`}曲「${next.tune.title}」` });
+          const tune = Object.assign(document.createElement('small'), { textContent: next.kaden ? kadenSays(next) : next.cafe ? cafeSays(next) : next.spot ? next.note : next.kind === 'music' ? playersOf(next.tune) : `${next.title === next.corner ? '' : `${next.corner}・`}曲「${next.tune.title}」` });
           what.append(name, tune);
           li.append(at, what);
           return li;
@@ -220,7 +232,7 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       if (!slot || slotNumber(sec) !== slot.n) {
         slot = slotOf(slotNumber(sec));
         programme(slot);
-        band = slot.cafe ? playersIn(cafeNotes(slot.n)) : playersOf(slot.tune);
+        band = slot.kaden ? (slot.kaden.late ? LULLABY_PLAYERS : PLAYERS) : slot.cafe ? playersIn(cafeNotes(slot.n)) : playersOf(slot.tune);
         const next = slotOf(slot.n + 1);
         ahead = slot.spot ? onwards(slot) : 1;
         upNext = slotOf(slot.n + ahead).title;
@@ -237,7 +249,7 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       if (next !== words) {
         words = next;
         setCaption($('words'), next);
-        $('who').textContent = slot.cafe && !line ? `♪ ${slot.title}` : slot.spot ? slot.spot.name : line?.text === EYES_SHUT ? '目をつぶっています' : line && !line.sung ? (isKnock(line.text) ? '電話のむこう' : nameOf(line.voice, slot.kind, slot.serial)) : music ? band : '';
+        $('who').textContent = slot.cafe && !line ? `♪ ${slot.title}` : slot.spot ? slot.spot.name : line?.text === EYES_SHUT ? '目をつぶっています' : line && !line.sung ? (isSound(line.text) ? '' : isKnock(line.text) ? '電話のむこう' : slot.kaden ? kadenName(line.voice, slot.title) : nameOf(line.voice, slot.kind, slot.serial)) : music ? band : '';
       }
       const left = Math.ceil(SLOT * ahead - t);
       const wait = slot.cafe ? `${slot.cafe.seated ? '休みまで' : '次の24分まで'}、あと${cafeLeft(slot, sec)}分` : slot.spot ? `マイクは、あと${Math.ceil(left / 60)}分で「${upNext}」へ` : music ? `あと${left >= 60 ? `${Math.floor(left / 60)}分` : ''}${left % 60 || left < 60 ? `${left % 60}秒` : ''}で「${upNext}」` : '';
@@ -318,7 +330,11 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
         const line = slot.lines[said];
         picture(ctx, canvas.width, canvas.height, clock(), { n: slot.episode, said, since: line ? t - line.at : 9, ...(line && t < line.at + line.len && { voice: line.voice }) }, calm.matches);
       } else if (slot.part && clock() - slot.start < SLOT - 2) drawBox(ctx, canvas.width, canvas.height, clock(), boxMoment(slot.part, slot.lines, clock() - slot.start), calm.matches);
-      else if (slot.cafe) {
+      else if (slot.kaden) {
+        const line = lineAt(slot, clock() - slot.start);
+        drawKaden(ctx, canvas.width, canvas.height, clock(), { ...slot, kaden: slot.kaden }, line && !isSound(line.text) ? signOf(line.voice) : undefined, calm.matches, full.open ? 0.18 : 0);
+        town = true;
+      } else if (slot.cafe) {
         drawCafe(ctx, canvas.width, canvas.height, clock(), { ...slot, cafe: slot.cafe }, radio.playing, calm.matches, full.open ? 0.3 : narrow.matches ? 0.12 : 0, !full.open && narrow.matches);
         town = true;
       } else {
@@ -348,9 +364,13 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       play.setAttribute('aria-pressed', String(radio.playing));
       hint.textContent = radio.playing
         ? '放送は止まりません。音だけが止まります。'
+        : radio.channel === 5
+        ? 'テレビがつかない家で、家電が始めた放送です。'
         : '音を出さなくても文字で読めます。';
       for (const b of root.querySelectorAll<HTMLElement>('[data-radio-channel]')) b.setAttribute('aria-pressed', String(Number(b.dataset.radioChannel) === radio.channel));
       $('tuner').style.setProperty('--at', String(radio.channel - 1));
+      // The tortoise and the telephone are on the first station only.
+      for (const mark of [...$('dial').querySelectorAll('span')].slice(1)) mark.hidden = radio.channel !== 1;
       painted = -Infinity;
     };
     play.addEventListener('click', () => (radio.playing ? radio.stop() : radio.start()));
@@ -371,8 +391,9 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
         set.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' });
       });
     }
-    // /radio/?kissa opens at the café, for somebody who keeps that as a bookmark.
-    if (new URLSearchParams(location.search).has('kissa') && !radio.playing) radio.tuneTo(4);
+    // /radio/?kissa opens at the café and ?kaden at the things of the house, for somebody who keeps that as a bookmark.
+    const opened = new URLSearchParams(location.search);
+    if (!radio.playing && (opened.has('kissa') || opened.has('kaden'))) radio.tuneTo(opened.has('kaden') ? 5 : 4);
     radio.onChange(show, signal);
 
     const timer = window.setInterval(tick, 200);

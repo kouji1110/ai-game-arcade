@@ -9,6 +9,9 @@ import { CAST, recordedLength, type Actors, type Voice } from './cast';
 import { EYES_SHUT, LIVE_FROM, LIVE_SLOT, liveAt, liveLines, type Live } from './live';
 import { JST, jst, type Sky } from './clock';
 import { everyHallLine } from './hall/words';
+import { everyKadenLine, kadenAt, type Kaden } from './kaden/plan';
+import { soundLength } from './kaden/sound';
+import { SHOWS } from './kaden/words';
 import { mulberry } from './rng';
 import { KASA, herScript, type KasaSky } from './kasa/script';
 import { KNOCK_EVERY, SERIAL_SLOT, isKnock, knocksIn, type SerialId } from './serial';
@@ -39,7 +42,7 @@ export interface Tune {
   mood: Mood;
   seed: number;
 }
-export type SlotKind = Corner | 'weather' | 'road' | 'news' | 'live' | 'serial' | 'box' | 'music' | 'sound' | 'cafe';
+export type SlotKind = Corner | 'weather' | 'road' | 'news' | 'live' | 'serial' | 'box' | 'music' | 'sound' | 'cafe' | 'kaden';
 export interface Slot {
   /** Slots since 1970 in Japan time; also the seed of its tune. */
   n: number;
@@ -64,6 +67,8 @@ export interface Slot {
   note?: string;
   /** The seat belt sign of 「喫茶」. */
   cafe?: Cafe;
+  /** What the things of the house broadcast to each other. */
+  kaden?: Kaden;
 }
 
 export { jst, type Sky } from './clock';
@@ -83,6 +88,7 @@ export const CORNERS: Record<SlotKind, string> = {
   music: '曲だけの放送',
   sound: '町の音',
   cafe: '喫茶「飛ばない飛行機」',
+  kaden: '家電の局',
 };
 
 /** What each of the hour's 30 slots holds. */
@@ -162,7 +168,7 @@ export function layLines(texts: readonly string[], from = 1.2): Line[] {
   let at = from;
   return texts.map((raw, i) => {
     const { voice, text } = whoSays(raw);
-    const len = text === EYES_SHUT ? SHUT_FOR : isKnock(text) ? knocksIn(text) * KNOCK_EVERY + 0.3 : recordedLength(voice, text) ?? Math.max(1.9, 0.7 + [...text].length * SECONDS_PER_LETTER);
+    const len = soundLength(text) ?? (text === EYES_SHUT ? SHUT_FOR : isKnock(text) ? knocksIn(text) * KNOCK_EVERY + 0.3 : recordedLength(voice, text) ?? Math.max(1.9, 0.7 + [...text].length * SECONDS_PER_LETTER));
     const line: Line = { at, len, text, voice };
     at += len + (/[。？」]$/.test(text) ? 0.55 : 0.25) + breathBefore(texts[i + 1]);
     return line;
@@ -251,7 +257,7 @@ export function slotOf(n: number, news: readonly string[] = [], pieces: readonly
   const mood = moodAt(hour);
   const plan = planOf(ymd).map((k, at): SlotKind => (k === 'talk' && mood === 'night' && at !== TALK_AT_NIGHT ? 'night' : k));
   const part = boxPartAt(ymd, hour, i);
-  const kind = (part ? 'box' : plan[i]) as Exclude<SlotKind, 'music' | 'sound' | 'cafe'>;
+  const kind = (part ? 'box' : plan[i]) as Exclude<SlotKind, 'music' | 'sound' | 'cafe' | 'kaden'>;
   // How many slots of this kind have gone by, so that a pool is dealt right through.
   const before = (list: readonly SlotKind[]) => list.filter((x) => x === kind).length;
   const k = (day * 24 + hour) * before(plan) + before(plan.slice(0, i)) + day;
@@ -345,12 +351,24 @@ export function cafeSlotOf(n: number): Slot {
     tune: { title, at: 0, len: SLOT, mood: moodAt(jst(start).hour), seed: n }, note: cafeWords(n, sky), cafe: cafeAt(n),
   };
 }
+/** The fifth channel: the things of one house, in every form a programme can have (kaden/). */
+export function kadenSlotOf(n: number): Slot {
+  const start = n * SLOT - JST;
+  const kaden = kadenAt(n);
+  const lines = layLines(kaden.script);
+  const last = lines.at(-1);
+  const at = last ? last.at + last.len + 1 : 0.8;
+  return {
+    n, start, kind: 'kaden', corner: kaden.show === 'right' ? '時報' : SHOWS[kaden.show], title: kaden.title, sky: skyAt(start), lines,
+    tune: { title: kaden.tune, at, len: SLOT - GAP - at, mood: moodAt(jst(start).hour), seed: n }, kaden,
+  };
+}
 const CAFE_OWNER: Actors = 'cul';
 /** Slots until the sign of the café changes, in minutes from `sec`. */
 export const cafeLeft = (slot: Slot, sec: number): number => Math.max(1, Math.ceil(((slot.cafe?.left ?? 0) * SLOT - (sec - slot.start)) / 60));
-/** 1: talk and tunes, 2: tunes only, 3: the sounds of the town, 4: the café. */
-export type Channel = 1 | 2 | 3 | 4;
-export const onChannel = (channel: Channel, n: number, news: readonly string[] = []): Slot => (channel === 4 ? cafeSlotOf(n) : channel === 3 ? soundSlotOf(n) : channel === 2 ? musicSlotOf(n) : slotOf(n, news));
+/** 1: talk and tunes, 2: tunes only, 3: the sounds of the town, 4: the café, 5: the things of the house. */
+export type Channel = 1 | 2 | 3 | 4 | 5;
+export const onChannel = (channel: Channel, n: number, news: readonly string[] = []): Slot => (channel === 5 ? kadenSlotOf(n) : channel === 4 ? cafeSlotOf(n) : channel === 3 ? soundSlotOf(n) : channel === 2 ? musicSlotOf(n) : slotOf(n, news));
 
 export const slotNumber = (sec: number) => Math.floor((sec + JST) / SLOT);
 
@@ -393,6 +411,7 @@ export function everyLine(): Pick<Line, 'voice' | 'text'>[] {
     ...PARTS.flatMap((_, i) => boxScript(i + 1)),
     ...ROADS.flatMap((r) => split(r.lines).map((l) => `road: ${l}`)),
     ...everyHallLine(),
+    ...everyKadenLine(),
     LETTER_IN, ROAD_IN, ROAD_OUT, WEATHER_AGAIN, WEATHER_IN, WEATHER_OUT, ...NEWS_IN, NO_NEWS,
     ...hours.map(openingWords),
     ...skies.map((s) => `hut: ${skyWords(s)}`),

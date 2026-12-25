@@ -232,7 +232,7 @@ function bumpNose() {
   save.washed = true;
   keep();
   layout();
-  post('あっ、すみません\n廊下を15本歩いて、トイレにまにあいました。\n帰りに、もう1人にあやまりました。');
+  post(`あっ、すみません\n廊下を${STAGES.length}本歩いて、トイレにまにあいました。\n帰りに、もう1人にあやまりました。`);
 }
 
 const WHY = {
@@ -359,7 +359,7 @@ function title() {
   $('sheet').hidden = true;
   app.dataset.screen = 'title';
   const all = reached() === STAGES.length;
-  $('goNote').textContent = reached() ? (all ? '15本ぜんぶ歩いた' : `${next() + 1}本目・${STAGES[next()].name}から`) : '';
+  $('goNote').textContent = reached() ? (all ? `${STAGES.length}本ぜんぶ歩いた` : `${next() + 1}本目・${STAGES[next()].name}から`) : '';
   $('titleSound').textContent = sound.on ? '音 入' : '音 切';
   $('titleSound').setAttribute('aria-pressed', String(sound.on));
   $('sound').setAttribute('aria-pressed', String(sound.on));

@@ -34,7 +34,7 @@ export function road(sky, turn = 0) {
   return `<svg viewBox="0 0 400 700" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${s}</svg>`;
 }
 
-const TOP = { 4: '#ffcf3f', 5: '#ff7f9f', 6: '#63c9f2', 7: '#ffffff', 8: '#8bd17c', 9: '#ff5a4a', 10: '#5a78c8', 11: '#ff9a3d', 12: '#9a8bd0', 14: '#e8ecf2', 16: '#2f4a78', 18: '#d9b98a' };
+const TOP = { 4: '#ffcf3f', 5: '#ff7f9f', 6: '#63c9f2', 7: '#ffffff', 8: '#8bd17c', 9: '#ff5a4a', 10: '#5a78c8', 11: '#ff9a3d', 12: '#9a8bd0', 13: '#4fb0a5', 14: '#e8ecf2', 15: '#c9566b', 16: '#2f4a78', 17: '#7b8f4a', 18: '#d9b98a' };
 /** ミラーの中。mood: idle / think（考え中）/ glad（はった）/ stuck（ことばがない）/ sleep / smug */
 export function mirror({ age, sky, mikan, phones, back }, mood = 'idle') {
   const c = SKY[sky];

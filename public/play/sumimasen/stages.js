@@ -18,6 +18,10 @@ export const STAGES = [
   { id: 'a12', look: 'byouin', name: '病院', w: 3, h: 6, goal: 0, me: 0, steps: 11, people: [P('hanashi', 0, 4), P('douzo', 1, 5)], after: '健康診断の列でした。コップをわたされました。' },
   { id: 'a13', look: 'hoteru', name: 'ホテルの12階', w: 3, h: 6, goal: 2, me: 2, steps: 14, people: [P('hanashi', 0, 3), P('yoke', 2, 3)], after: 'カメがいました。案内してくれるそうです。となりの部屋まで3時間。' },
   { id: 'a14', look: 'fune', name: '船の中', w: 3, h: 7, goal: 2, me: 2, steps: 14, people: [P('yoke', 1, 4, -1), P('yoke', 2, 4, -1), P('yoke', 1, 2, 1, true), P('sumaho', 2, 6)], after: 'かんぱんでした。海。水しか見えません。' },
+  { id: 'a16', look: 'kouji', name: '船のいちばん下', w: 3, h: 7, goal: 0, me: 1, steps: 16, people: [P('yoke', 1, 2, -1), P('yoke', 0, 1, -1, true), P('daisha', 1, 6), P('sumaho', 1, 4)], after: '機関室でした。あつい。がまんには向きません。' },
+  { id: 'a17', look: 'chika', name: '海底トンネル', w: 3, h: 7, goal: 0, me: 0, steps: 11, people: [P('hanashi', 2, 3), P('mane', 1, 3), P('ueki', 0, 2)], after: '非常口でした。ガラスのむこうで魚が見ています。' },
+  { id: 'a18', look: 'ura', name: '魚市場のうら', w: 4, h: 7, goal: 3, me: 3, steps: 14, people: [P('mane', 3, 3), P('yoke', 1, 3), P('yoke', 3, 1, -1, true), P('ueki', 3, 5)], after: '生けすでした。水の音。また、水の音です。' },
+  { id: 'a19', look: 'hoteru', name: '空港', w: 4, h: 7, goal: 3, me: 1, steps: 17, people: [P('mane', 0, 6), P('yoke', 1, 4), P('yoke', 3, 1, 1, true), P('ueki', 2, 2)], after: '「機内のトイレをご利用ください」。飛行機には乗りません。' },
   { id: 'a15', look: 'kaisha', name: '会社の3階', w: 4, h: 7, goal: 3, me: 3, steps: 15, people: [P('daisha', 1, 6), P('mane', 3, 3, -1), P('yoke', 1, 5, 1), P('ueki', 0, 4)], after: '清掃、終わっていました。まにあいました。' },
 ];
 /** 用がすんだあと。むこうから来る人が、どうしても同じほうによける */

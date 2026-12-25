@@ -169,6 +169,11 @@ export function showsOf(ymd: string, guide: Guide, today = nowIn(Date.now()).ymd
     });
   });
 
+  // The station of the household things: the two minutes a day in which its clock is right.
+  if (ymd >= '2026-12-26')
+    for (const [i, h] of [10, 22].entries())
+      out.push({ min: at(h, 8), len: 2, ch: 'radio', title: '家電の局「止まった時計が合う1分」', note: i ? '本日2回めの当たり。冷蔵庫と時計がお伝えします' : '10時8分で止まった時計の、本日1回めの当たり', href: `${base}radio/?kaden`, mark: '生' });
+
   if (ymd >= LIVE_FROM)
     for (let h = 0; h < 24; h++) {
       const live = liveAt(start + h * 3600, 'clear');

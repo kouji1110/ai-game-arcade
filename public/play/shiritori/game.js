@@ -16,6 +16,8 @@ const KEY = `${SLUG}:save`;
 const save = (() => {
   let d = {};
   try { d = JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { /* はじめから */ }
+  // 帰り道が12だったころの記録は、いまの番号に直す
+  if (d.done?.length === 12) d.done = STAGES.map((_, i) => d.done[[0, 1, 2, 3, 4, 5, 6, 7, 8, -1, -1, 9, -1, 10, -1, 11][i]] === true);
   return { done: STAGES.map((_, i) => d.done?.[i] === true), free: Number.isInteger(d.free) ? d.free : 0, mute: d.mute === true };
 })();
 const cleared = () => save.done.filter(Boolean).length;
