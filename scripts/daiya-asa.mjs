@@ -1,5 +1,5 @@
 /**
- * 「ダイヤ」の16の朝をえらぶ: node scripts/daiya-asa.mjs（30秒ほど）→ public/play/daiya/mornings.js
+ * 「ダイヤ」の20の朝をえらぶ: node scripts/daiya-asa.mjs（30秒ほど）→ public/play/daiya/mornings.js
  * 形（駅と電車の数）ごとに問題をたくさん作り、次を満たすものだけを残す。
  *  - でたらめに待たせて着ける割合（luck）が、その朝の幅の中にある
  *  - 5日目からは、「短く待つほうを待たせる」「先に来たほうを通す」「先に着くほうを通す」のどれだけでも、間にあわない
@@ -27,6 +27,11 @@ const PLAN = [
   { S: 6, L: 4, one: 2, luck: [0.005, 0.04], none: true },
   { S: 6, L: 5, one: 1, luck: [0.002, 0.03], none: true },
   { S: 6, L: 5, one: 1, by: 1, luck: [0.001, 0.02], none: true },
+  // 17日目から: おそい貨物、しめきりが2本、待てない駅が2つ、その両方
+  { S: 6, L: 5, slow: 1, luck: [0.001, 0.02], none: true },
+  { S: 6, L: 5, by: 2, luck: [0.0005, 0.02], none: true },
+  { S: 6, L: 5, one: 2, luck: [0.0005, 0.02], none: true },
+  { S: 6, L: 5, one: 2, slow: 1, luck: [0.0005, 0.012], none: true },
 ];
 
 export const passAt = (p, tt) => {
@@ -45,7 +50,7 @@ PLAN.forEach((shape, d) => {
   const t0 = Date.now();
   let tries = 0;
   for (;;) {
-    if (Date.now() - t0 > 40000) throw new Error('day ' + (d + 1) + ': nothing found');
+    if (Date.now() - t0 > 60000) throw new Error('day ' + (d + 1) + ': nothing found');
     tries++;
     const p = R.draft(rnd, shape);
     if (!p) continue;
@@ -60,7 +65,7 @@ PLAN.forEach((shape, d) => {
     if (shape.pass && !p.trains.some((a, i) => p.trains.some((b, j) => i !== j && a.from === b.from && a.start < b.start && R.timetable(p, w)[i].done > R.timetable(p, w)[j].done && !b.slow))) continue;
     if (!w || passAt(p, R.timetable(p, w)) < 0) continue;
     if (!R.troubles(p, R.timetable(p, R.plain(p))).some((b) => b.kind === 'x')) continue;
-    const luck = R.luck(p, R.mulberry32(5), 600);
+    const luck = R.luck(p, R.mulberry32(5), d > 15 ? 4000 : 600);
     if (luck < shape.luck[0] || luck > shape.luck[1]) continue;
     p.trains.forEach((t) => {
       if (!t.slow) delete t.slow;

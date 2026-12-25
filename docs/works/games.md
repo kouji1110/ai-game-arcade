@@ -32,3 +32,4 @@
 - 「今日の1問」 and the daily wall open a game with `#kyou`: the page presses the button of its daily puzzle (`DAILY_BUTTONS` in `src/lib/quick-start.ts`; call it `goDaily`).
 - The drawing tools (width, rubber, copy to the other side) are one file, `tools.js`, the same in `ichiman-nen` and `rakugaki-aruku` (`tests/drawing-tools.test.ts`). Colours are saved by number: add new ones at the end only.
 - Vary genres across days (action, puzzle, rhythm, strategy, physics, etc.) so the catalogue stays diverse.
+- After `node scripts/game-letters.mjs <slug>` look at the digits and Latin letters of the game: the `japanese` file of some fonts (M PLUS 1, Yuji Syuku) has none, and a new cut silently lost those the old one had (daiya, 2026-12-26). Then merge only the new letters into the old file with fontTools `merge`.

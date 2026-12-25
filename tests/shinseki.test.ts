@@ -243,3 +243,17 @@ describe('the tree', () => {
     expect(layout(at('a').world).seats.map((s) => s.label)).toEqual(['わたし', '兄', '父と母']);
   });
 });
+
+describe('the pages of single relatives', () => {
+  it('say the same as the family tree does', async () => {
+    const { KIN } = await import('../src/lib/shinseki-kin');
+    for (const kin of KIN)
+      for (const { who, path } of kin.ways) {
+        const { name } = answer(path);
+        const degree = degreeText(name).match(/\d親等/)![0];
+        expect(kin.answer, who).toContain(degree);
+        expect(kin.answer, who).toContain(name.label.replace(/^いとこの(娘|息子)$/, 'いとこの子'));
+      }
+    expect(degreeText(answer(['f', 'f', 'a', 's']).name)).toContain('5親等');
+  });
+});

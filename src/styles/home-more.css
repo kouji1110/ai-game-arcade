@@ -10,7 +10,8 @@
 
 @media (max-width: 640px) {
   .top {
-    padding: 12px 0;
+    row-gap: 0;
+    padding: 12px 0 0;
   }
 
   .top-lead {

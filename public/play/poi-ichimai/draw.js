@@ -200,7 +200,85 @@ function sample(a, x, y) {
   return (a[i] * (1 - fx) + a[i + 1] * fx) * (1 - fy) + (a[i + N] * (1 - fx) + a[i + N + 1] * fx) * fy;
 }
 /** 1枚の紙の絵。ぬれ・穴（計算どおり）と、金魚の跡。 */
+/** 紙ごとの、かわいた色とぬれた色 [赤, 緑, 青]、それと、刷ってあるもの（0〜1 のこさ）。 */
+const LOOK = {
+  washi: { dry: [254, 252, 246], wet: [158, 199, 216] },
+  shinbun: { dry: [238, 233, 220], wet: [146, 176, 184], ink: news },
+  monaka: { dry: [235, 196, 128], wet: [160, 106, 58], ink: wafer },
+  mushi: { dry: [246, 232, 190], wet: [158, 188, 190] },
+};
+const inks = new Map();
+/** 1度だけかいて、こさの表にする。 */
+function inkOf(kind) {
+  const paint = LOOK[kind].ink;
+  if (!paint) return null;
+  if (!inks.has(kind)) {
+    const q = canvasOf(P, P);
+    const c = q.getContext('2d', { willReadFrequently: true });
+    paint(c);
+    const { data } = c.getImageData(0, 0, P, P);
+    inks.set(kind, Uint8Array.from({ length: P * P }, (_, i) => data[i * 4 + 3]));
+  }
+  return inks.get(kind);
+}
+/** となり町日報の、きのうの分。たて書きで。 */
+function news(c) {
+  c.fillStyle = 'rgba(0,0,0,0.72)';
+  const column = (text, x, y, size, bottom) => {
+    c.font = `${size > 20 ? 800 : 500} ${size}px "Hiragino Mincho ProN","Noto Serif JP",serif`;
+    c.textAlign = 'center';
+    for (let i = 0, v = y; v < bottom; i++, v += size * 1.08) c.fillText(text[i % text.length], x, v);
+  };
+  column('右の長ぐつ見つかる', 330, 62, 40, 400);
+  column('左はまだ', 276, 80, 27, 180);
+  const body = '町内をひと回りした右の長ぐつは水たまりのそばで見つかった持ち主は左をはいたまま待っているという';
+  for (let k = 0; k < 24; k++) {
+    const x = 432 - k * 17;
+    if (x > 300 && x < 356) continue;
+    if (x > 258 && x < 294) column(body.slice(k), x, 210, 11, 440);
+    else for (const [a, b] of [[10, 140], [156, 290], [306, 440]]) column(body.slice((k * 7) % 30), x, a + 8, 11, b);
+  }
+  c.fillRect(0, 146, 256, 1.5);
+  c.fillRect(0, 296, 256, 1.5);
+}
+/** もなかの皮。焼き型のます目と、まるい花。 */
+function wafer(c) {
+  c.strokeStyle = 'rgba(0,0,0,0.42)';
+  c.lineWidth = 5;
+  for (let i = -P; i < P * 2; i += 44) {
+    c.beginPath();
+    c.moveTo(i, 0);
+    c.lineTo(i + P, P);
+    c.moveTo(i, P);
+    c.lineTo(i + P, 0);
+    c.stroke();
+  }
+  c.save();
+  c.translate(P / 2, P / 2);
+  c.globalCompositeOperation = 'destination-out';
+  c.beginPath();
+  c.arc(0, 0, 92, 0, 7);
+  c.fill();
+  c.globalCompositeOperation = 'source-over';
+  c.lineWidth = 7;
+  c.beginPath();
+  c.arc(0, 0, 92, 0, 7);
+  c.stroke();
+  for (let i = 0; i < 8; i++) {
+    c.rotate(Math.PI / 4);
+    c.beginPath();
+    c.ellipse(0, -48, 17, 32, 0, 0, 7);
+    c.stroke();
+  }
+  c.restore();
+}
+
 export function newSheet(paper) {
+  const look = LOOK[paper.kind];
+  const ink = inkOf(paper.kind);
+  const [dr, dg, db] = look.dry;
+  const [wr, wg, wb] = look.wet;
+  let soft = 0; // かいたときの、ふやけぐあい
   const base = canvasOf(P, P);
   const bc = base.getContext('2d', { willReadFrequently: true });
   const im = bc.createImageData(P, P);
@@ -230,17 +308,21 @@ export function newSheet(paper) {
         const w = sample(paper.wet, g.wx[i], g.wy[i]);
         const l = g.line[i];
         // かわいた紙。まっ白に近く
-        let r = 254 - l * 58;
-        let gg = 252 - l * 52;
-        let b = 246 - l * 44;
+        // もなかは、ふやけるほど色がこくなる
+        const k0 = 1 - soft * 0.95;
+        const dark = (1 - (ink ? ink[i] / 255 : 0) * (ink && paper.kind === 'monaka' ? 0.42 : 0.62)) * k0;
+        let r = (dr - l * 58) * dark;
+        let gg = (dg - l * 52) * dark;
+        let b = (db - l * 44) * dark;
         let a = 255;
         const m = Math.max(0, Math.min(1, (w - 0.035) * 22));
         if (m > 0) {
           // ぬれた紙は弱い。ひと目でかわいた所と見分けられる、くすんだ水色（穴の水色より灰色）
           const deep = Math.min(1, Math.max(0, w - 0.3) * 1.5);
-          r += (158 - deep * 22 + l * 34 - r) * m;
-          gg += (199 - deep * 14 + l * 20 - gg) * m;
-          b += (216 - deep * 6 + l * 12 - b) * m;
+          const t = ink ? 0.72 + dark * 0.28 : 1;
+          r += ((wr - deep * 22 + l * 34) * t - r) * m;
+          gg += ((wg - deep * 14 + l * 20) * t - gg) * m;
+          b += ((wb - deep * 6 + l * 12) * t - b) * m;
           a -= (34 + deep * 22 - l * 40) * m;
           // 水の先は、輪じみ
           if (w < 0.17) {
@@ -293,6 +375,7 @@ export function newSheet(paper) {
     q.fillRect(0, 0, P, P);
   };
   const all = () => {
+    soft = paper.soft;
     bake(0, P);
     join();
     row = 0;
@@ -305,7 +388,8 @@ export function newSheet(paper) {
     all,
     /** 1コマに少しずつ、かき直す。 */
     tick() {
-      if (!paper.moving) return;
+      if (!paper.moving && !row && paper.soft - soft < 0.012) return;
+      if (!row) soft = paper.soft;
       const to = Math.min(P, row + 56);
       bake(row, to);
       row = to;

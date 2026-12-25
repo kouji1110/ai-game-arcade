@@ -1,0 +1,71 @@
+---
+/** The tatami room of 「あの人、だれだっけ？」. `start`: a way that is drawn from the first moment (the pages of single relatives). */
+import { QUICK, STEPS, STEP_WORD, type Step } from '../lib/shinseki';
+
+interface Props {
+  title: string;
+  start?: readonly Step[];
+}
+const { title, start } = Astro.props;
+---
+
+<section class="sk" data-sk data-start data-sk-from={start?.join(',')}>
+  <div class="sk-first">
+    <div class="sk-answer">
+      <h1 class="sk-title">{title}</h1>
+      <div aria-live="polite" aria-atomic="true">
+        <p class="sk-way" data-sk-way></p>
+        <p class="sk-head"><strong class="sk-name" data-sk-name>わたし</strong><span class="sk-yomi" data-sk-yomi hidden></span></p>
+        <p class="sk-formal" data-sk-formal hidden></p>
+        <p class="sk-facts"><span data-sk-degree hidden></span><span data-sk-dna hidden></span></p>
+        <p class="sk-back" data-sk-back hidden>その人から見ると、わたしは<b data-sk-back-word></b><span data-sk-back-formal></span></p>
+        <p class="sk-note" data-sk-note hidden></p>
+      </div>
+      <div class="sk-quick" data-sk-quick>
+        {QUICK.map((q, i) => <button type="button" data-quick={i}>{q.label}</button>)}
+      </div>
+    </div>
+
+    <div class="sk-tree">
+      <svg data-sk-svg role="group" aria-label="家系図"></svg>
+    </div>
+
+    <div class="sk-pad" role="group" aria-label="つづけて押す言葉">
+      {STEPS.map((s) => <button type="button" data-step-key={s}><small>の</small>{STEP_WORD[s]}</button>)}
+    </div>
+    <div class="sk-tools">
+      <button type="button" data-sk-undo>ひとつ戻る</button>
+      <button type="button" data-sk-reset>はじめから</button>
+      <button type="button" data-sk-send>結果を送る</button>
+    </div>
+    <p class="sk-status" role="status" data-sk-status></p>
+    <p class="sk-status" data-sk-full hidden>ここまでです。これより先は「ひとつ戻る」で。</p>
+  </div>
+
+  <div class="sk-more">
+    <dl data-sk-more-facts hidden>
+      <dt>呼ぶときは</dt>
+      <dd data-sk-call></dd>
+      <dt>血のつながり</dt>
+      <dd data-sk-meet></dd>
+    </dl>
+    <div class="sk-me" role="group" aria-label="わたしは">
+      <span>わたしは</span>
+      <button type="button" data-sex="m" aria-pressed="false">男性</button>
+      <button type="button" data-sex="f" aria-pressed="false">女性</button>
+    </div>
+    <p class="sk-legend"><span><i class="sk-l-blood" aria-hidden="true"></i>赤いひもは、親子</span><span><i class="sk-l-marry" aria-hidden="true"></i>紅白のひもは夫婦</span></p>
+  </div>
+  <noscript><p class="sk-noscript">このページは、JavaScript を使える状態で開いてください。</p></noscript>
+</section>
+
+<script>
+  import { onPage } from '../lib/page-life';
+  import { startShinseki } from '../scripts/shinseki/page';
+
+  onPage('tool-shinseki', startShinseki);
+</script>
+
+<style is:global>
+  @import '../styles/tools-shinseki.css';
+</style>

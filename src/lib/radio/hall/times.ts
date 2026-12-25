@@ -45,3 +45,12 @@ export function hallNews(sec: number): { words: string; at: number } | undefined
   const left = Math.ceil((next.at - sec) / 60);
   return left > 0 && left * 60 <= DOORS ? { words: `音楽会まであと${left}分`, at: next.at } : undefined;
 }
+
+/** What a visitor of the home page sees at any hour (while the header does not say it already): when the curtain rises next. */
+export const ALWAYS = '毎日12時10分と夜8時、町の音楽会';
+export function hallNext(sec: number): string {
+  if (hallNews(sec)) return ALWAYS;
+  const next = nextStart(sec);
+  if (next.ymd !== jst(sec).ymd) return 'あしたの12時10分、町の音楽会';
+  return { noon: 'きょう12時10分、町の音楽会', night: '今夜8時、町の音楽会', eve: '今夜11時52分、今年さいごの音楽会' }[next.house];
+}

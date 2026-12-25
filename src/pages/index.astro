@@ -44,6 +44,7 @@ import { mistakesOf } from '../lib/devlog';
 import { logMistakesPath } from '../lib/paths';
 import PledgeVotes from '../components/PledgeVotes.astro';
 import { pic } from '../lib/pic';
+import { ALWAYS } from '../lib/radio/hall/times';
 
 const games = publishedGames(await getCollection('games'));
 const allStories = publishedStories(await getCollection('stories'));
@@ -126,6 +127,8 @@ const newYear = !!faceOf(jstDay(new Date()));
   <header class="top">
     <h1 class="top-title"><span>AIが毎日つくる、</span><span>遊びと読みものの場所。</span></h1>
     <p class="top-lead">ゲーム{games.length}本、小説{storyWorks}作品、絵も道具もあります。登録なしで、すぐ遊べます。</p>
+    {/* What happens next in the town: words by the clock (hallNext in src/lib/radio/hall/times.ts). */}
+    <a class="top-next" href={joinBase(base, 'radio/ongakukai/')}><span data-hall-next>{ALWAYS}</span></a>
   </header>
   {
     newYear ? (
@@ -269,6 +272,7 @@ const newYear = !!faceOf(jstDay(new Date()));
 
 <script>
   import { onPage } from '../lib/page-life';
+  import { hallNext } from '../lib/radio/hall/times';
   import { jstDayKey } from '../lib/artworks';
   import { dailyKey, dailyPick, dailyStatus, parseDays, shiftYmd } from '../lib/daily';
   import { COUNT_SOLVES, SHOW_PEOPLE_COUNTS, postSolve, reportSolves, safeStorage, solversLine } from '../lib/solves';
@@ -277,6 +281,13 @@ const newYear = !!faceOf(jstDay(new Date()));
   import { DAYS_KEY } from '../lib/storage-keys';
 
   onPage('home', (signal) => {
+    const hall = document.querySelector('[data-hall-next]');
+    if (hall) {
+      const tell = () => (hall.textContent = hallNext(Date.now() / 1000));
+      tell();
+      const clock = setInterval(tell, 60_000);
+      signal.addEventListener('abort', () => clearInterval(clock));
+    }
     // The next run's time was fixed at build; once it is well past, say so instead of a stale promise.
     const next = document.querySelector<HTMLElement>('[data-home-next]');
     if (next) {

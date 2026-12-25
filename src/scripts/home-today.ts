@@ -45,8 +45,8 @@ export function fillToday(signal: AbortSignal): void {
       radio.querySelector('[data-td-radio-kind]')!.textContent = '町の音楽会';
       radio.querySelector<HTMLElement>('[data-td-hall]')!.hidden = false;
       radio.querySelector<HTMLElement>('[data-td-town]')!.hidden = true;
-      return;
       (radio as HTMLAnchorElement).href = `${import.meta.env.BASE_URL}radio/ongakukai/`;
+      return;
     }
     const canvas = radio.querySelector<HTMLCanvasElement>('[data-td-town]')!;
     const ctx = canvas.getContext('2d');

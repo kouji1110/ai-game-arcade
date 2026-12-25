@@ -4,7 +4,7 @@ import { barOf, flightOf, flyY, fromTheOtherSide, marksOf, PAGES, SHEET, whiteKe
 import { lengthFor, longAt, mochiOf, RUN } from '../src/lib/radio/hall/acts-mochi';
 import { runner } from '../src/lib/radio/hall/draw';
 import { captionAt, concertOf, momentAt, partAt, programmeOf } from '../src/lib/radio/hall/show';
-import { DOORS, FIRST_NIGHT, LASTS, hallNews, lastStart, nextStart, startsOn } from '../src/lib/radio/hall/times';
+import { ALWAYS, DOORS, FIRST_NIGHT, LASTS, hallNews, hallNext, lastStart, nextStart, startsOn } from '../src/lib/radio/hall/times';
 import { everyHallLine } from '../src/lib/radio/hall/words';
 import { recordedLength } from '../src/lib/radio/cast';
 import { whoSays } from '../src/lib/radio/schedule';
@@ -25,6 +25,11 @@ describe('町の音楽会', () => {
     expect(hallNews(at('2026-12-26T19:57:30'))?.words).toBe('音楽会まであと3分');
     expect(hallNews(at('2026-12-26T20:02:00'))?.words).toContain('上演中');
     expect(hallNews(at('2026-12-26T20:09:00'))).toBeUndefined();
+  });
+
+  it('tells the home page what comes next, and leaves the minutes before it to the header', () => {
+    const said = ['2026-12-27T00:00', '2026-12-26T04:30', '2026-12-26T13:00', '2026-12-26T19:55', '2026-12-26T21:00', '2026-12-31T21:00'].map((t) => hallNext(at(`${t}:00`)));
+    expect(said).toEqual(['きょう12時10分、町の音楽会', 'きょう12時10分、町の音楽会', '今夜8時、町の音楽会', ALWAYS, 'あしたの12時10分、町の音楽会', '今夜11時52分、今年さいごの音楽会']);
   });
 
   it('lasts as long as the pages say, plays other pieces every day and the same ones twice a day', () => {

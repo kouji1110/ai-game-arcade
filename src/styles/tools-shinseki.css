@@ -513,3 +513,54 @@
   font-family: var(--display);
   font-size: var(--fs-xl);
 }
+
+/* The pages of single relatives, and the list that leads to them */
+.sk-asked {
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.sk-asked a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 8px 18px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+.sk-asked a:hover {
+  background: var(--surface-2);
+}
+.sk-short {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.7;
+}
+.sk-kin dl {
+  margin: 20px 0;
+  display: grid;
+  gap: 6px;
+}
+.sk-kin dl div {
+  display: grid;
+  gap: 2px;
+  padding: 12px 18px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.sk-kin dt {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.sk-kin dd {
+  margin: 0;
+}
+/* Whoever looks up one relative wants the word itself */
+.sk[data-sk-from] .sk-formal {
+  font-size: var(--fs-base);
+  font-weight: 800;
+}

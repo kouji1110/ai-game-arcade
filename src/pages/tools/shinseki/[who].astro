@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import NextPicks from '../../../components/NextPicks.astro';
+import ShinsekiRoom from '../../../components/ShinsekiRoom.astro';
+import { joinBase } from '../../../lib/paths';
+import { answer, degreeText } from '../../../lib/shinseki';
+import { KIN, type Kin } from '../../../lib/shinseki-kin';
+
+export const getStaticPaths = () => KIN.map((kin) => ({ params: { who: kin.slug }, props: { kin } }));
+const { kin } = Astro.props as { kin: Kin };
+const rows = kin.ways.map((w) => ({ who: w.who, a: answer(w.path) }));
+const at = (path: string) => joinBase(import.meta.env.BASE_URL, path);
+---
+
+<BaseLayout title={kin.title} description={kin.answer}>
+  <ShinsekiRoom title={kin.title} start={kin.ways[0]!.path} />
+
+  <section class="sk-why sk-kin">
+    <h2>{kin.who}の呼び方と親等</h2>
+    <p class="sk-short">{kin.answer}</p>
+    <p>{kin.call}</p>
+    <dl>
+      {rows.map(({ who, a }) => (
+        <div>
+          <dt>{who}</dt>
+          <dd><b>{a.name.label}</b>{a.name.yomi && `（${a.name.yomi}）`}</dd>
+          {a.name.formal && <dd>{a.name.formal}</dd>}
+          <dd>{degreeText(a.name)}</dd>
+        </div>
+      ))}
+    </dl>
+    <h2>まちがえやすいところ</h2>
+    <ul>{kin.also.map((t) => <li>{t}</li>)}</ul>
+    <p>呼び方は家や地域によってちがいます。</p>
+    <h2>ほかの人は？</h2>
+    <ul class="sk-asked">
+      {KIN.filter((k) => k !== kin).map((k) => <li><a href={at(`tools/shinseki/${k.slug}/`)}>{k.title}</a></li>)}
+      <li><a href={at('tools/shinseki/')}>はじめから家系図をたどる</a></li>
+    </ul>
+  </section>
+
+  <NextPicks current="tool:shinseki" intro />
+</BaseLayout>

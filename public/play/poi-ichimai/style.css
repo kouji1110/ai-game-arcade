@@ -555,3 +555,51 @@ button:focus-visible {
 /* 遊んでいるあいだも、遊び終えたあとも、ボタンははじめの画面と同じ物 */
 .btn { border-radius: var(--btn-r, 999px); font-family: var(--btn-font); font-weight: var(--btn-weight); }
 .btn.main:not(:disabled) { border: var(--btn-line, 0); background: var(--btn); color: var(--btn-ink); box-shadow: var(--btn-in, none); }
+
+/* 紙をえらぶ: 赤いわくのポイが4本。中の紙だけがちがう */
+#kamis:empty { display: none; }
+.kamis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.kamis button {
+  min-height: 86px;
+  padding: 6px 2px 7px;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 1px;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.kamis button[aria-pressed='true'] { background: var(--paper); color: #0f1014; }
+.kamis i {
+  width: 42px;
+  height: 42px;
+  margin-bottom: 3px;
+  border: 5px solid #e2391f;
+  border-radius: 50%;
+  background: #fcfbf6;
+}
+.kamis b { font-weight: 800; white-space: nowrap; }
+.kamis small { font-size: 12px; font-weight: 700; }
+.kamis .kami-shinbun { background: repeating-linear-gradient(90deg, #ece7da 0 3px, #77736a 3px 4.5px); }
+.kamis .kami-monaka { background: repeating-linear-gradient(45deg, transparent 0 6px, #b98a48 6px 7.5px), repeating-linear-gradient(-45deg, #ebc480 0 6px, #b98a48 6px 7.5px); }
+.kamis .kami-mushi { background: radial-gradient(circle at 30% 34%, #1c6f97 0 4px, transparent 4.6px), radial-gradient(circle at 68% 58%, #1c6f97 0 5px, transparent 5.6px), radial-gradient(circle at 34% 76%, #1c6f97 0 2.5px, transparent 3px), #f6e8be; }
+.kami-say { margin: 2px 0 8px; font-size: 14px; line-height: 1.4; font-weight: 800; text-align: center; }
+#end .pick { padding: 5px 6px 6px; border-radius: 12px; background: var(--paper); color: #0f1014; display: grid; }
+#end .kamis button[aria-pressed='true'] { background: #cfeaf6; }
+#end .kami-say { margin: 3px 0 0; }
+.same { min-height: 44px; justify-self: center; padding: 0 16px; background: none; color: #0f1014; font-size: 14px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
+@media (max-height: 700px) and (max-aspect-ratio: 1/1), (max-height: 460px) {
+  .kamis button { min-height: 60px; padding-block: 4px; }
+  .kamis i { width: 30px; height: 30px; border-width: 4px; }
+  .kamis small { display: none; }
+  .kami-say { margin-bottom: 4px; font-size: 13px; }
+  #end .kami-say { display: none; }
+}
+@media (min-width: 700px) and (min-height: 600px) {
+  .kamis i { width: 56px; height: 56px; border-width: 6px; }
+  .kamis button { font-size: 16px; padding-block: 10px; }
+  .kami-say { font-size: 16px; }
+}

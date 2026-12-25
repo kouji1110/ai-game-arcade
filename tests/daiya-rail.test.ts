@@ -28,8 +28,8 @@ describe('ダイヤ: 線路が1本の朝', () => {
     expect(R.timetable(p, [[3, 12], [2, 8]])[0]).toMatchObject({ arr: [0, 9, 18], dep: [3, 12] });
   });
 
-  it('sixteen mornings: each has a way, and from the fifth on no single habit finds it', () => {
-    expect(DAYS).toHaveLength(16);
+  it('twenty mornings: each has a way, and from the fifth on no single habit finds it', () => {
+    expect(DAYS).toHaveLength(20);
     DAYS.forEach((p: { trains: unknown[] }, d: number) => {
       const w = R.solve(p, null, 9000);
       expect(w, `day ${d + 1}`).not.toBeNull();

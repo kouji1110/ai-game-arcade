@@ -10,6 +10,8 @@ export function startShinseki(signal: AbortSignal): void {
   const picture = drawing(svg);
   const status = el('status');
   let { path, me }: { path: Step[]; me: Sex } = readHash(location.hash);
+  // The page of one relative opens with that way already drawn.
+  if (!location.hash && root.dataset.skFrom) path = readHash(`#p=${root.dataset.skFrom}`).path;
   let timer = 0;
 
   const text = (name: string, value: string) => {

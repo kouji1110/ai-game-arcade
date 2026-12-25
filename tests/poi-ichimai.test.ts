@@ -336,3 +336,59 @@ describe('やぶれたわけ', () => {
     expect(reason(p, cells)).toBe('ana');
   });
 });
+
+describe('紙の種類', () => {
+  const paperOf = logic.newPaper as unknown as (seed: number, kind: string) => Paper & { soft: number };
+  const openWith = logic.open as unknown as (seed: number, o: { kami: string }) => Game & { paper: Paper & { soft: number } };
+  /** その紙の上の、x,y に小赤が来たら、もつか */
+  const holds = (p: Paper, o: Partial<Fish>) => hold(p, lay(koaka({ wag: 0, ...o }), O)).hold >= LIMIT;
+
+  it('water in the newspaper runs up and down, and leaves the place beside the fish dry', () => {
+    const spread = (kind: string) => {
+      const p = paperOf(3, kind);
+      const { cells } = lay(koaka({ a: Math.PI / 2 }), O);
+      soak(p, cells);
+      for (let i = 0; i < 200; i++) seep(p, 0.1);
+      const now = Array.from(p.wet.keys()).filter((i) => p.wet[i] >= 0.05);
+      const span = (pick: (i: number) => number) => {
+        const of = (list: number[]) => Math.max(...list.map(pick)) - Math.min(...list.map(pick));
+        return of(now) - of(cells);
+      };
+      return { wide: span((i) => i % N), tall: span((i) => Math.floor(i / N)) };
+    };
+    const [paper, plain] = [spread('shinbun'), spread('washi')];
+    expect(paper.tall).toBeGreaterThan(paper.wide * 2);
+    expect(paper.wide).toBeLessThan(plain.wide);
+  });
+
+  it('the wafer never lets water spread, but goes soft from the middle, and holds longest at the frame', () => {
+    const g = openWith(2, { kami: 'monaka' });
+    run(g, 20);
+    expect(g.paper.soft).toBe(0); // not before the first one
+    put(g, { y: -40 });
+    scoop(g);
+    const wet = wetCells(g.paper);
+    g.fish = [];
+    run(g, 50);
+    expect(wetCells(g.paper)).toBe(wet);
+    expect(holds(g.paper, { y: 30 })).toBe(false);
+    expect(holds(g.paper, { x: 72, a: Math.PI, y: 40 })).toBe(true);
+    // いつかは、おしまいになる
+    run(g, 90);
+    expect(g.over).toBe(true);
+  });
+
+  it('moths have been at the old sheet: it does not hang slack for that, and water does not cross a hole', () => {
+    const p = paperOf(5, 'mushi');
+    const born = sum(p.hole);
+    expect(born).toBeGreaterThan(500);
+    expect(born).toBeLessThan(sum(INSIDE) * 0.2);
+    expect(paperOf(5, 'mushi').hole).toEqual(p.hole);
+    expect(paperOf(6, 'mushi').hole).not.toEqual(p.hole);
+    expect(p.slack).toBe(0);
+    p.wet.forEach((_, i) => (p.wet[i] = p.hole[i] ? 0 : 1));
+    p.moving = true;
+    for (let i = 0; i < 20; i++) seep(p, 0.1);
+    expect(p.wet.every((w, i) => !p.hole[i] || w === 0)).toBe(true);
+  });
+});

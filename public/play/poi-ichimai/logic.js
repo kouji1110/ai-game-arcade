@@ -16,6 +16,19 @@ const SPLASH = 8; // やぶって逃げる金魚のしぶきが、穴のまわ�
 const SAG = 1; // 穴のぶんだけ、残りの紙もたるんで弱くなる
 export const KIDS_GOAL = 10; // こども向け: これだけすくったら、おしまい
 
+/**
+ * 紙の種類。どれも、1か所だけふつうとちがう。
+ * uncle: 店のおじさんが、1枚ですくう数（うまい人のまねをさせたプログラムの、まんなかの数）
+ * run: 水の進みやすさ [よこ, たて]、stay: 吸ったまま動かない水、rush: 何倍の速さでにじむか、soften: 1秒ごとのふやけ、holes: はじめからある穴の数
+ */
+export const KAMI = {
+  washi: { name: 'ふつう', run: [1.5, 0.75], uncle: 12 },
+  shinbun: { name: '新聞紙', run: [0.22, 5], stay: 0.13, rush: 3, uncle: 9 },
+  monaka: { name: 'もなか', run: [0, 0], soften: 0.0042, uncle: 13 },
+  mushi: { name: '虫食い', run: [1.5, 0.75], holes: 9, uncle: 10 },
+};
+const SOFT = 0.34; // もなかは、これより先はふやけない
+
 export function rng(seed) {
   let a = (seed * 2654435761) >>> 0;
   return () => {
@@ -164,23 +177,42 @@ for (let y = 0; y < N; y++)
   }
 const AREA = INSIDE.reduce((a, b) => a + b, 0);
 
-export function newPaper(seed) {
+export function newPaper(seed, kind = 'washi') {
   const r = rng(seed + 5);
-  // 繊維: 横に長く、すじごとに水の通りやすさがちがう
+  // 繊維: 横に長く、すじごとに水の通りやすさがちがう（新聞紙は、たてに長い）
   const way = new Float32Array(N * N);
+  const down = kind === 'shinbun';
   for (let y = 0; y < N; y++) {
     let v = r();
     for (let x = 0; x < N; x++) {
       if (r() < 0.07) v = r();
-      way[y * N + x] = 0.35 + v * 1.15;
+      way[down ? x * N + y : y * N + x] = 0.35 + v * 1.15;
     }
   }
-  return { wet: new Float32Array(N * N), hole: new Uint8Array(N * N), way, flow: new Float32Array(N * N), moving: false, slack: 0 };
+  const hole = new Uint8Array(N * N);
+  if (KAMI[kind].holes) bite(hole, rng(seed + 77), KAMI[kind].holes);
+  // born: はじめからある穴。紙は、このぶんではたるまない
+  return { kind, wet: new Float32Array(N * N), hole, way, flow: new Float32Array(N * N), moving: false, slack: 0, born: hole.reduce((a, b) => a + b, 0), soft: 0 };
+}
+/** 虫が食った丸い穴。はなれて、大小まぜて。 */
+function bite(hole, r, n) {
+  const list = [];
+  for (let k = 0; k < 400 && list.length < n; k++) {
+    const a = r() * 6.283;
+    const d = Math.sqrt(r()) * (R - 14);
+    const b = { x: R + Math.cos(a) * d, y: R + Math.sin(a) * d, r: list.length < 3 ? 11 + r() * 3 : 5 + r() * 4 };
+    if (list.every((o) => Math.hypot(o.x - b.x, o.y - b.y) > o.r + b.r + 16)) list.push(b);
+  }
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++) {
+      const [u, v] = [(x + 0.5) * CELL, (y + 0.5) * CELL];
+      if (list.some((o) => Math.hypot(o.x - u, o.y - v) < o.r)) hole[y * N + x] = 1;
+    }
 }
 /** 紙の強さ。かわいていれば1、しめると3割、ずぶぬれだと1割。穴は0。 */
 export const strength = (w) => (w < 0.05 ? 1 : 0.1 + Math.max(0, 1 - w) * 0.33);
 /** 穴があくと、紙ぜんたいの張りがなくなる。枠は、たるまない */
-const taut = (paper) => 1 - SAG * paper.slack;
+const taut = (paper) => 1 - SAG * paper.slack - paper.soft;
 
 /** ここに、こうのせると、どれだけ支えられるか。 */
 export function hold(paper, laid) {
@@ -198,6 +230,7 @@ export function hold(paper, laid) {
 /** やぶれたわけ。いちばん多くかかっていたもの: 跡の上、にじんだ所、穴のふち */
 export function reason(paper, cells) {
   const n = { ato: 0, mizu: 0, ana: 0 };
+  if (paper.soft > 0.1) n.fuyake = cells.length * 0.4;
   for (const i of cells) {
     if (paper.hole[i]) n.ana++;
     else if (paper.wet[i] >= 0.55) n.ato++;
@@ -214,6 +247,8 @@ export function soak(paper, cells) {
 export function seep(paper, dt) {
   if (!paper.moving) return;
   const { wet, hole, way, flow } = paper;
+  const { run, stay = STAY } = KAMI[paper.kind];
+  if (!run[0] && !run[1]) return void (paper.moving = false);
   flow.fill(0);
   let moved = 0;
   const give = (i, j, k) => {
@@ -221,7 +256,7 @@ export function seep(paper, dt) {
     const d = wet[i] - wet[j];
     const from = d > 0 ? i : j;
     const to = d > 0 ? j : i;
-    const free = wet[from] - STAY;
+    const free = wet[from] - stay;
     if (free <= 0.004) return;
     const q = Math.min(Math.abs(d) * 0.24, free * 0.24, k * dt * free * way[from] * (0.4 + way[to]));
     flow[from] -= q;
@@ -232,8 +267,8 @@ export function seep(paper, dt) {
     for (let x = 0; x < N; x++) {
       const i = y * N + x;
       if (!INSIDE[i]) continue;
-      if (x + 1 < N) give(i, i + 1, FLOW * 1.5);
-      if (y + 1 < N) give(i, i + N, FLOW * 0.75);
+      if (x + 1 < N) give(i, i + 1, FLOW * run[0]);
+      if (y + 1 < N) give(i, i + N, FLOW * run[1]);
     }
   for (let i = 0; i < wet.length; i++) wet[i] += flow[i];
   paper.moving = moved > 0.02;
@@ -297,7 +332,7 @@ export function tear(paper, cells) {
   const fell = [];
   for (let i = 0; i < hole.length; i++) if (INSIDE[i] && !hole[i] && !joined[i]) fell.push(i);
   for (const i of fell) rip(i);
-  paper.slack = hole.reduce((a, b) => a + b, 0) / AREA;
+  paper.slack = (hole.reduce((a, b) => a + b, 0) - paper.born) / AREA;
   paper.moving = true;
   return { torn, fell };
 }
@@ -360,11 +395,11 @@ function hatch(g, kind, x, y, a) {
   return { id: g.ids++, kind, x, y, a, ta: a, bend: 0, phase: r() * 6, size: 0.95 + r() * 0.1, wag: 0.12, speed: KINDS[kind].speed, dart: 0, wait: 1 + r() * 2, look: Math.floor(r() * 1e6), state: 'swim', t: 0 };
 }
 /** 広さ w×h の舟。画面の形で変わる。 */
-export function open(seed, { w = 330, h = 620, kids = false, top = 8 } = {}) {
+export function open(seed, { w = 330, h = 620, kids = false, top = 8, kami = 'washi' } = {}) {
   const g = {
     seed, kids, w, h, top, t: 0, ids: 1, // top: 画面の上のおわんと数の下
     rand: rng(seed),
-    paper: newPaper(seed),
+    paper: newPaper(seed, kami),
     poi: { x: w / 2, y: h * 0.55, tx: w / 2, ty: h * 0.55, lift: 0, busy: 0 },
     fish: [],
     got: [], // すくった金魚
@@ -449,7 +484,7 @@ export function above(g) {
   return out;
 }
 /** この紙で、もう弱い所か（ぬれているか、穴） */
-export const weak = (paper, i) => paper.hole[i] > 0 || paper.wet[i] >= 0.05;
+export const weak = (paper, i) => paper.hole[i] > 0 || paper.wet[i] >= 0.05 || paper.soft > 1 - LIMIT;
 /** この金魚が、紙のどこに来れば、のるか。いまの所にいちばん近い場所（紙のまん中から） */
 export function fits(g, f) {
   const ox = f.x - g.poi.x;
@@ -565,7 +600,10 @@ export function step(g, dt) {
   if (g.fish.length < stock(g) && !g.over) arrive(g);
   g.damp += dt;
   if (g.damp >= 0.1) {
-    if (!g.kids) seep(g.paper, g.damp);
+    if (!g.kids) for (let k = KAMI[g.paper.kind].rush ?? 1; k > 0; k--) seep(g.paper, g.damp);
+    // もなかは、1匹めをのせてから、水につかっているぶんだけふやける
+    const { soften } = KAMI[g.paper.kind];
+    if (soften && g.scoops.length && !g.over) g.paper.soft = Math.min(SOFT, g.paper.soft + soften * g.damp);
     g.damp = 0;
   }
   if (g.over || poi.busy > 0) return;
@@ -610,7 +648,7 @@ export function fishShare(g) {
 export function seenBy(g) {
   const { got, scoops } = g;
   const n = got.length;
-  if (g.lost >= 3 && g.lost >= n * 0.5) return `穴が${g.lost}つ。紙がたるんで、のらなくなったね`;
+  if (g.lost >= 3 && g.lost >= n * 0.5) return `穴が${g.lost}${g.lost < 10 ? 'つ' : '個'}。紙がたるんで、のらなくなったね`;
   if (!n) return null;
   const rim = got.filter((q) => q.share < 0.86).length;
   const big = got.filter((q) => isBig(q.kind)).length;
@@ -631,10 +669,17 @@ export function seenBy(g) {
   ];
   return list.find(([ok]) => ok)?.[1] ?? null;
 }
+/** 紙ごとのこつ。 */
+const OWN = {
+  shinbun: '水はたてに走るので、金魚のま横は長くかわいたままです。',
+  monaka: 'ふやけると、まん中からのらなくなります。わくにしっぽをかければ、まだのります。',
+  mushi: '水は穴のむこうへはにじみません。小さい穴なら、金魚がまたいでものります。',
+};
 /** つぎに試すこと。まだ使っていない手を1つ。 */
 export function tip(g) {
   const { got, scoops, lost } = g;
   const n = got.length;
+  if (OWN[g.paper?.kind]) return OWN[g.paper.kind];
   if (lost >= 3 && lost >= n * 0.5) return '「やぶれる」の文字が出ているときは、まだすくわない。';
   if (n && got.filter((q) => q.share < 0.86).length < 2) return 'しっぽをわくにかけると、紙をあまり使いません。';
   if (n && !scoops.some((s) => s.n > 1)) return '2匹いっしょにのるまで待つと、にじむ前に使えます。';
@@ -642,8 +687,6 @@ export function tip(g) {
   if (n >= 4) return 'となりのあとと、同じ向きにならべると、すきまがへります。';
   return '大きい金魚は紙をたくさん使います。小さいのから。';
 }
-/** 店のおじさんが、1枚ですくう数（うまい人のまねをさせたプログラムの、まんなかの数）。 */
-export const UNCLE = 12;
 /** 店のおじさんのひとこと。 */
 export function uncle(n) {
   if (n < 1) return 'ざんねん賞に、1匹あげるよ';

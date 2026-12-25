@@ -1,6 +1,6 @@
 import { said } from './diary.js';
 import { BRUSH, INK, P, PAPER, RED, STAMP, SUMI, WATER, arrow, bowl, burst, canvasOf, cracks, fish, newSheet, newWater, outline, poi as drawPoi, poiShade, prepare, tag, water } from './draw.js';
-import { N, R, UNCLE, above, fishShare, fits, hint, isBig, kanji, note, open, scoop, seenBy, skin, step, stop, tip, uncle, weak } from './logic.js';
+import { KAMI, N, R, above, fishShare, fits, hint, isBig, kanji, note, open, scoop, seenBy, skin, step, stop, tip, uncle, weak } from './logic.js';
 import { hush, sfx, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -30,7 +30,7 @@ const write = (k, v) => {
 const num = (v) => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
 const save = (() => {
   const d = read(KEY) ?? {};
-  return { best: num(d.best), plays: num(d.plays), wet: d.wet === true, red: num(d.red), rim: d.rim === true, big: d.big === true };
+  return { best: num(d.best), plays: num(d.plays), wet: d.wet === true, red: num(d.red), rim: d.rim === true, big: d.big === true, kami: KAMI[d.kami] ? d.kami : 'washi', others: Object.fromEntries(Object.keys(KAMI).filter((k) => k !== 'washi').map((k) => [k, num(d.others?.[k])])) };
 })();
 const before = read(`${SLUG}:v1`) ?? {}; // 前の「ポイ一枚」（点をあつめるゲーム）の記録。消さない
 function keep() {
@@ -39,6 +39,21 @@ function keep() {
   if (save.best) write(`arcade:record:${SLUG}`, { label: `紙1枚で ${save.best}匹`, updatedAt: Date.now() });
 }
 sound.on = KIDS || (read(`${SLUG}:muted`) ?? before.muted) !== true;
+
+/* ---- 紙の種類 ---- */
+const ABOUT = { washi: '水はじわじわ広がる', shinbun: '水はたてに走る。次は横どなりへ', monaka: 'にじまないけれど、まん中からふやける', mushi: 'はじめから穴がある' };
+const bestOf = (k) => (k === 'washi' ? save.best : save.others[k]);
+/** 4つの紙。1枚使い終わった人にだけ見せる（はじめての人は、ふつうの紙から） */
+const kamis = () => `<div class="kamis" role="group" aria-label="紙をえらぶ">${Object.entries(KAMI)
+  .map(([k, o]) => `<button data-kami="${k}" aria-pressed="${k === save.kami}"><i class="kami-${k}" aria-hidden="true"></i><b>${o.name}</b><small>${bestOf(k) ? `${bestOf(k)}匹` : 'まだ'}</small></button>`)
+  .join('')}</div><p class="kami-say">${ABOUT[save.kami]}</p>`;
+function choose(k) {
+  save.kami = k;
+  keep();
+  sfx.tick();
+  for (const b of document.querySelectorAll('[data-kami]')) b.setAttribute('aria-pressed', String(b.dataset.kami === k));
+  for (const p of document.querySelectorAll('.kami-say')) p.textContent = ABOUT[k];
+}
 
 /* ---- いまの1枚 ---- */
 let g = open(1, { kids: KIDS });
@@ -90,8 +105,8 @@ function layout() {
   const r = KIDS ? 38 : vh < 480 ? 24 : 30;
   if (box.width) V.bowl = { x: (box.left - 7 - r) / s, y: (box.top + box.height / 2) / s, r: r / s };
 }
-function begin() {
-  const seed = Math.floor(Math.random() * 1e6) + 1;
+function begin(seed = Math.floor(Math.random() * 1e6) + 1) {
+  const kami = KIDS ? 'washi' : save.kami;
   app.dataset.screen = 'play';
   app.classList.remove('done');
   $('end').hidden = true;
@@ -99,7 +114,7 @@ function begin() {
   shown = 0;
   hud();
   layout();
-  g = open(seed, { w: V.w, h: V.h, kids: KIDS, top: KIDS || V.wide ? 8 : 62 / (V.s / V.px) });
+  g = open(seed, { w: V.w, h: V.h, kids: KIDS, kami, top: KIDS || V.wide ? 8 : 62 / (V.s / V.px) });
   if (KIDS) for (const f of g.fish) f.size *= 1.12;
   sheet = newSheet(g.paper);
   flies = [];
@@ -114,6 +129,8 @@ function begin() {
   punch = null;
   ended = null;
   tell = { text: '', t: 0 };
+  fuyake = 0;
+  if (kami !== 'washi' && !bestOf(kami)) say(`${ABOUT[kami]}`, 3.5, 0.4);
   shut(false);
 }
 function hud() {
@@ -166,7 +183,7 @@ function hear(e) {
     if (e.rim && !save.rim) {
       save.rim = true;
       keep();
-      say('わくにかかった金魚は、わくがささえる。\n紙が長もちする', 3, 0.5);
+      say('わくにかかった金魚はわくがささえる。\n紙が長もちする', 3, 0.5);
     } else if (e.tight) pop(e.f.x, e.f.y - 34, 'ぎりぎり', 23, INK, 1);
     if (isBig(e.f.kind) && !save.big) {
       save.big = true;
@@ -207,7 +224,8 @@ function hear(e) {
 }
 /** やぶれたわけ。計算で、いちばん多くかかっていたもの。 */
 let asked = -9; // 「もう1回押すと」を出したとき
-const WHY = { ato: 'あとの上はもう弱い', mizu: '水のにじんだ所も、もう弱い', ana: '穴のふちは、ささえがない' };
+let fuyake = 0; // もなかのふやけをどこまで知らせたか
+const WHY = { fuyake: 'もなかがふやけて、もうささえられない', ato: 'あとの上はもう弱い', mizu: '水のにじんだ所も、もう弱い', ana: '穴のふちは、ささえがない' };
 /** 枠から切りはなされて落ちる紙を、いまの絵から切りとる。 */
 function cutOut(cells) {
   const c = canvasOf(P, P);
@@ -318,7 +336,7 @@ addEventListener('keydown', (e) => {
     touch = false;
   }
   if (e.key !== ' ' && e.key !== 'Enter' && !(KIDS && e.key.length === 1)) return;
-  if (KIDS && mode === 'end') return begin();
+  if (KIDS && mode === 'end') return void begin();
   if (onButton() || mode !== 'play') return;
   e.preventDefault();
   if (!e.repeat && ready()) want = 0.35;
@@ -358,6 +376,7 @@ function run(dt) {
       } else if (KIDS && want <= 0) want = 0.05;
     }
     drain();
+    if (g.paper.soft > [0.08, 0.17, 9][fuyake]) say(['ふやけてきた。\nまん中はもうすぐのらなくなる', 'まん中はもうのらない。\nわくにしっぽをかければ、まだのる'][fuyake++], 3.4);
     on = g.over || g.poi.busy > 0.2 ? [] : above(g);
     note(g, on);
     rest();
@@ -473,7 +492,7 @@ function paint(c) {
     }
     for (const f of swim) fish(c, f, { s: skins.get(f) });
     if (!front && !KIDS) onWet(c);
-    if (on.length && !front) tag(c, p.x, p.y, on.length, on.some((q) => !q.ok), Math.sin(clock * 9));
+    if (on.length && !front) tag(c, Math.max(52, Math.min(V.w - 52, p.x)), p.y - R - 13 < 70 * unit() ? p.y + 2 * R + 40 : p.y, on.length, on.some((q) => !q.ok), Math.sin(clock * 9));
     if (front) drawPoi(c, sheet, p.x, p.y, p.lift, { net, w: V.w, h: V.h });
     for (const q of chunks) {
       const u = q.t / 1.5;
@@ -741,21 +760,25 @@ function finish() {
     toDiary(said(g), kidsPicture);
     $('end').innerHTML = `<button class="btn main" data-do="again">${REDO}もういちど</button>`;
   } else {
-    const first = save.plays === 0;
-    const better = n > save.best;
+    const k = g.paper.kind;
+    const first = !bestOf(k);
+    const better = n > bestOf(k);
     save.plays++;
-    save.best = Math.max(save.best, n);
+    if (k === 'washi') save.best = Math.max(save.best, n);
+    else save.others[k] = Math.max(save.others[k], n);
     keep();
-    ended = { n, better: better && !first, best: save.best, share: fishShare(g), told: seenBy(g) ?? uncle(n) };
+    ended = { n, better: better && !first, best: bestOf(k), share: fishShare(g), told: seenBy(g) ?? uncle(n) };
     const strip = (label, text, cls = '') => `<p class="${cls}">${label ? `<small>${label}</small>` : ''}${text}</p>`;
     // 夜店の短冊: 数、やぶった回数、おじさんの数、いちばん
     $('end').innerHTML = `<div class="strips">
         <h2 id="endTitle">${kanji(n)}匹</h2>
+        ${k === 'washi' ? '' : strip('', KAMI[k].name)}
         ${strip('やぶれ', g.lost ? `${kanji(g.lost)}回` : 'なし', g.lost ? 'red' : '')}
-        ${strip('おじさん', `${kanji(UNCLE)}匹`)}
-        ${first ? '' : ended.better ? strip('', '新記録', 'red') : strip('いちばん', `${kanji(save.best)}匹`)}
+        ${strip('おじさん', `${kanji(KAMI[k].uncle)}匹`)}
+        ${first ? '' : ended.better ? strip('', '新記録', 'red') : strip('いちばん', `${kanji(ended.best)}匹`)}
       </div>
       <div class="told"><b>おじさん「${ended.told}」</b><span>${tip(g)}</span></div>
+      <div class="pick">${kamis()}${k === 'mushi' ? '<button class="same" data-do="same">同じ穴の紙でもう1回</button>' : ''}</div>
       <div class="row"><button class="btn main" data-do="again">もう1枚</button><button class="btn" data-do="home">おわる</button></div>`;
     $('live').textContent = `${n}匹`;
     send();
@@ -834,7 +857,7 @@ function toDiary(kids, paint) {
 function send() {
   if (parent === window) return;
   const { n, share, told } = ended;
-  const text = `ポイ一枚 紙1枚で、${n}匹${g.lost ? `（やぶいたのは${g.lost}回）` : '（一度もやぶらず）'}\n${n ? `紙の${share}％が金魚の形にぬれた\n` : ''}おじさん「${told}」`;
+  const text = `ポイ一枚 ${g.paper.kind === 'washi' ? '紙' : g.paper.kind === 'mushi' ? '虫食いの紙' : KAMI[g.paper.kind].name}1枚で、${n}匹${g.lost ? `（やぶいたのは${g.lost}回）` : '（一度もやぶらず）'}\n${n ? `紙の${share}％が金魚の形にぬれた\n` : ''}おじさん「${told}」`;
   let image;
   try {
     image = photo();
@@ -921,7 +944,8 @@ function goHome() {
   refresh();
 }
 function refresh() {
-  $('goNote').textContent = save.best ? `いちばんは ${save.best}匹` : '';
+  $('kamis').innerHTML = save.plays ? kamis() : '';
+  $('goNote').textContent = save.best && !save.plays ? `いちばんは ${save.best}匹` : '';
   $('titleSound').textContent = sound.on ? '音 入' : '音 切';
   for (const b of ['titleSound', 'sound']) $(b).setAttribute('aria-pressed', String(sound.on));
 }
@@ -936,6 +960,10 @@ $('go').addEventListener('click', () => {
   sfx.wake();
   sfx.tick();
   begin();
+});
+$('kamis').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-kami]');
+  if (b) choose(b.dataset.kami);
 });
 $('goHelp').addEventListener('click', help);
 $('titleSound').addEventListener('click', toggleSound);
@@ -964,7 +992,11 @@ $('sheet').addEventListener('click', (e) => {
 });
 $('end').addEventListener('click', (e) => {
   const b = e.target.closest('button');
-  if (b?.dataset.do === 'again') begin();
+  if (b?.dataset.kami) return choose(b.dataset.kami);
+  if (b?.dataset.do === 'same') {
+    save.kami = 'mushi';
+    begin(g.seed);
+  } else if (b?.dataset.do === 'again') begin();
   else if (b?.dataset.do === 'home') goHome();
 });
 document.addEventListener('visibilitychange', () => {
