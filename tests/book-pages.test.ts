@@ -3,8 +3,9 @@ import { leafFor, pageAt, positionOf, settle, upright } from '../src/lib/book-pa
 
 describe('本をひらく', () => {
   it('spends no empty line at the top of a page', () => {
-    const { before, pages } = settle([{ lines: 10 }, { lines: 3, gap: 2 }, { lines: 1 }], 10);
+    const { before, start, pages } = settle([{ lines: 10 }, { lines: 3, gap: 2 }, { lines: 1 }], 10);
     expect(before).toEqual([0, 0, 2]);
+    expect(start).toEqual([0, 10, 15]);
     expect(pages).toBe(2);
   });
 

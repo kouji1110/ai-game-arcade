@@ -47,7 +47,7 @@ const sceneList = entries.filter((e) => e.scene);
 ---
 
 <BaseLayout title={`${name}（いくつもの一生）`} description={`${born}年、${bornPlace}（${country}）生まれ。${description}`}>
-  <div class="hue" style={`--hue:${hue}`}>
+  <div class="hue" style={`--hue:${hue}`} data-life-page>
     <header class="life-head">
       <div class="life-print">
         <LifePicture slug={person.id} phone={390} wide={620} eager />
@@ -67,6 +67,7 @@ const sceneList = entries.filter((e) => e.scene);
         {
           upTo >= 0 && (
             <p class="life-go">
+              <button type="button" class="btn" data-life-book hidden>本をひらく</button>
               <a class="btn" href="#age-0" data-life-start>0歳から読む</a>
               <span class="life-now">
                 <b>{upTo}</b>歳（{born + upTo}年）{ended ? 'で終わった一生' : 'まで書きました'}
@@ -176,6 +177,7 @@ const sceneList = entries.filter((e) => e.scene);
                       </summary>
                       <div class="scene-box">
                         <p class="scene-where">{e.scene.data.place}</p>
+                        <button type="button" class="btn btn-quiet scene-book" data-scene-book={e.age} hidden>本でめくる</button>
                         <div class="scene-text">
                           <Scene />
                         </div>
@@ -255,6 +257,34 @@ const sceneList = entries.filter((e) => e.scene);
   onPage('life-who', lifeWho);
 
   import { LIFE_SHIORI_KEY, lifeNews, markLife, nextAge, parseLifeShiori } from '../../lib/life-shiori';
+
+  /** The whole life as one book, opened where reading stopped, or at one scene. */
+  onPage('life-book', (signal) => {
+    const page = document.querySelector<HTMLElement>('[data-life-page]');
+    const opener = page?.querySelector<HTMLButtonElement>('[data-life-book]');
+    if (!page || !opener) return;
+    const slug = page.querySelector<HTMLElement>('[data-life-slug]')!.dataset.lifeSlug!;
+    const ages = [...page.querySelectorAll<HTMLElement>('li[data-age]')].map((li) => Number(li.dataset.age));
+    const coming = () => import('../../scripts/life-book');
+    const open = (at: () => { age: number; scene?: boolean }) => () =>
+      void coming().then(({ openLife }) => signal.aborted || openLife(page, at(), signal)).catch(() => location.reload());
+    opener.hidden = false;
+    for (const name of ['pointerenter', 'focus'] as const) opener.addEventListener(name, () => void coming().catch(() => undefined), { once: true });
+    const next = () => {
+      let read = -1;
+      try { read = parseLifeShiori(localStorage.getItem(LIFE_SHIORI_KEY))[slug]?.read ?? -1; } catch { /* from the start */ }
+      return ages.find((a) => a > read) ?? 0;
+    };
+    // The button says where the book will open, also after it was shut.
+    const say = () => { opener.textContent = next() > 0 ? `本を${next()}歳からひらく` : '本をひらく'; };
+    say();
+    opener.addEventListener('click', open(() => ({ age: next() })), { signal });
+    document.addEventListener('life-read', say, { signal });
+    for (const b of page.querySelectorAll<HTMLButtonElement>('[data-scene-book]')) {
+      b.hidden = false;
+      b.addEventListener('click', open(() => ({ age: Number(b.dataset.sceneBook), scene: true })), { signal });
+    }
+  });
 
   /**
    * しおり: marks the years added since the last visit, offers 「続きを読む」, and remembers

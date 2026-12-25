@@ -13,9 +13,10 @@ export interface Block {
   gap?: number;
 }
 
-/** Empty lines before each block, and the number of pages. */
-export function settle(blocks: readonly Block[], perPage: number): { before: number[]; pages: number } {
+/** Empty lines before each block, the line each begins on, and the number of pages. */
+export function settle(blocks: readonly Block[], perPage: number): { before: number[]; start: number[]; pages: number } {
   const before: number[] = [];
+  const start: number[] = [];
   let at = 0;
   let owed = 0;
   for (const block of blocks) {
@@ -26,10 +27,11 @@ export function settle(blocks: readonly Block[], perPage: number): { before: num
     if (block.heading && here !== 0 && left < block.lines + 2 && block.lines + 2 <= perPage) skip = perPage - here;
     if (here !== 0 && here + skip > perPage) skip = perPage - here;
     before.push(skip);
+    start.push(at + skip);
     at += skip + block.lines;
     owed = block.gap ?? 0;
   }
-  return { before, pages: Math.max(1, Math.ceil(at / perPage)) };
+  return { before, start, pages: Math.max(1, Math.ceil(at / perPage)) };
 }
 
 export interface Leaf {
@@ -57,6 +59,14 @@ export function leafFor(width: number, height: number, scale: number): Leaf {
   const room = two ? low ? (width - 60) / 2 - 48 : Math.min((width - 180) / 2 - 104, h * 0.86) : Math.min(width - 60, h * 0.95);
   const lines = Math.max(4, Math.floor(room / line));
   return { two, font, line, lines, w: lines * line, h };
+}
+
+/** The blocks of which something stands on `count` pages from `page` on: first and last, both included. */
+export function blocksOn(blocks: readonly Block[], start: readonly number[], page: number, count: number, perPage: number): [number, number] {
+  const from = page * perPage;
+  const to = from + count * perPage;
+  const first = start.findIndex((s, i) => s + blocks[i]!.lines > from);
+  return [first, start.findLastIndex((s) => s < to)];
 }
 
 /** The first page of the pair (or the page) that lies open when so much has been read. */

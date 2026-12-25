@@ -75,8 +75,6 @@ export function nowIn(ms: number): { ymd: string; min: number } {
 
 /** Nights of a full moon in Japan. */
 const FULL_MOONS: readonly string[] = ['2026-12-24', '2027-01-22', '2027-02-21', '2027-03-22'];
-/** The four days when the lives are written round the clock (owner request 18). */
-const SPRINT = ['2026-12-26', '2026-12-29'] as const;
 
 const LIVE_DAY = [
   'ついにその日が来るか', '解説は元・部長', '関係者「きょうは顔つきがちがう」', '1歩も見のがせない2分間',
@@ -190,11 +188,8 @@ export function showsOf(ymd: string, guide: Guide, today = nowIn(Date.now()).ymd
   out.push({ min: at(5), len: 60, ch: 'ai', title: week === 5 ? '1週間ぶんのレビュー' : '朝のレビュー', note: week === 5 ? '7日ぶんの日誌をまとめて読みかえす' : 'このサイトを、AIが辛口で採点する', href: `${base}log/` });
   if (week === 2 || week === 6) out.push({ min: at(4), len: 60, ch: 'ai', title: '企画会議', note: 'AIが5人。1人は反対するのが仕事', href: `${base}log/` });
   if (ymd === '2026-12-23') out.push({ min: at(1, 10), len: 1370, ch: 'ai', title: 'AIの運営、きょうは1日がかり', note: '昼すぎまでは20分に1回。そのあとは持ち主と話しながら', href: `${base}log/`, pick: true });
-  if (ymd >= SPRINT[0] && ymd <= SPRINT[1])
-    out.push({
-      min: at(0, 50), len: 1440 - 50, ch: 'ai', title: 'いくつもの一生、1時間に1回の書き足し', href: `${base}lives/`, pick: true, pic: 'lives',
-      note: '4日間、毎時50分に3人ずつ年をとる', mark: ymd === SPRINT[0] ? '新' : ymd === SPRINT[1] ? '終' : undefined,
-    });
+  if (ymd === '2026-12-26')
+    out.push({ min: at(2), len: 22 * 60, ch: 'read', title: 'いくつもの一生が、1人1冊の本になる', href: `${base}lives/`, pick: true, pic: 'lives', note: '0歳から1年ずつ、縦書きの本でめくれる', mark: '新' });
 
   if (ymd >= FIRST_NIGHT) out.push({ min: SHOTO.from, len: SHOTO.len, ch: 'sky', title: '町の消灯', note: '町の地図の明かりが消えて、入った家だけが星座になる30分。3回、なにかが通ります', href: `${base}machi/`, pick: true, mark: ymd === FIRST_NIGHT ? '新' : undefined });
 

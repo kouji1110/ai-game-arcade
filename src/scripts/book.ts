@@ -3,7 +3,7 @@
  * window. The piles on both sides are the pages read and the pages still to read. Fetched when the button is pressed.
  */
 import css from './book.css?inline';
-import { leafFor, pageAt, pile, positionOf, settle, upright, type Block, type Leaf } from '../lib/book-pages';
+import { blocksOn, leafFor, pageAt, pile, positionOf, settle, upright, type Block, type Leaf } from '../lib/book-pages';
 
 export interface BookOptions {
   body: HTMLElement;
@@ -23,6 +23,13 @@ export interface BookOptions {
   /** 文字 小・大 or the ground was changed inside the book. */
   onSize?: (by: 1 | -1) => number;
   onNight?: () => boolean;
+  /** Open at this child of `body` instead of `position`. */
+  start?: Element;
+  /** Index tabs at the edge of the book: a child of `body` with `data-bk-tab` gets one, with that on it. */
+  tabs?: string;
+  /** What stands under the book instead of the numbers of the pages: told the children of `body` that lie open. */
+  count?: (open: Element[]) => string;
+  onSee?: (open: Element[]) => void;
   onTurn: (position: number) => void;
   onClose: (position: number, finished: boolean) => void;
 }
@@ -73,6 +80,7 @@ export function openBook(o: BookOptions, signal: AbortSignal): void {
       <i class="bk-pile is-left"></i>
       <div class="bk-spread" tabindex="-1"></div>
       <i class="bk-pile is-right"></i>
+      <nav class="bk-tabs" hidden></nav>
     </div>
     <div class="bk-foot"><button type="button" class="bk-next"></button><p class="bk-count" role="status"></p><button type="button" class="bk-back">もどる →</button></div>`;
   const look = document.createElement('style');
@@ -93,15 +101,51 @@ export function openBook(o: BookOptions, signal: AbortSignal): void {
   let pages = 1;
   let page = 0;
   let position = o.position;
+  let turned = 0;
   let turning: (() => void) | undefined;
+  const kids = [...text.children] as HTMLElement[];
+  const sources = [...o.body.children];
+  /** The title, and what one has to know first, stand before the children of `body`. */
+  const ahead = kids.length - 1 - sources.length;
+  let blocks: Block[] = [];
+  let starts: number[] = [];
+  let befores: number[] = [];
+  let startAt = o.start && sources.indexOf(o.start) + ahead;
+  const across = () => (leaf.two ? 2 : 1);
+  const lying = () => {
+    const [first, last] = blocksOn(blocks, starts, page, across(), leaf.lines);
+    return first < 0 ? [] : sources.slice(Math.max(0, first - ahead), Math.max(0, last - ahead + 1));
+  };
+  const tabs = sources.flatMap((e, i) => {
+    const words = (e as HTMLElement).dataset.bkTab;
+    if (!o.tabs || words === undefined) return [];
+    const b = el('button', 'bk-tab', words) as HTMLButtonElement;
+    b.type = 'button';
+    b.setAttribute('aria-label', `${words}${o.tabs}から`);
+    b.append(el('small', '', o.tabs));
+    return [{ b, kid: i + ahead }];
+  });
+  if (tabs.length > 1) {
+    tabs.forEach(({ b }, i) => b.style.setProperty('--n', String(i)));
+    book.style.setProperty('--of', String(tabs.length));
+    $('.bk-tabs').hidden = false;
+    $('.bk-tabs').setAttribute('aria-label', 'とぶ');
+    $('.bk-tabs').append(...tabs.map((t) => t.b));
+    book.classList.add('has-tabs');
+  }
 
   /** One page of paper with the text behind it moved to the right place. */
   const paper = (n: number, side: 'left' | 'right' | 'only') => {
     const p = el('div', `bk-page is-${side}`);
     if (n < pages) {
       const hole = el('div', 'bk-hole');
-      const t = text.cloneNode(true) as HTMLElement;
-      t.style.transform = `translateX(${n * leaf.w}px)`;
+      // Only what stands on this page: a whole life is a thousand paragraphs.
+      const [first, last] = blocksOn(blocks, starts, n, 1, leaf.lines);
+      const t = text.cloneNode(false) as HTMLElement;
+      if (first >= 0) {
+        t.append(...kids.slice(first, last + 1).map((k) => k.cloneNode(true)));
+        t.style.transform = `translateX(${n * leaf.w - (starts[first]! - befores[first]!) * leaf.line}px)`;
+      }
       hole.append(t);
       p.append(hole);
       const no = el('span', 'bk-no', String(n + 1));
@@ -118,7 +162,16 @@ export function openBook(o: BookOptions, signal: AbortSignal): void {
     const most = leaf.two ? 34 : 9;
     book.style.setProperty('--read', `${pile(page, most)}px`);
     book.style.setProperty('--left', `${pile(Math.max(0, pages - page - (leaf.two ? 2 : 1)), most)}px`);
-    $('.bk-count').textContent = `${leaf.two && page + 1 < pages ? `${page + 1}・${page + 2}` : page + 1}ページ／${pages}`;
+    const open = lying();
+    // Read pages lie on the right: so do the tabs of what is behind the reader.
+    const here = tabs.findLastIndex((t) => starts[t.kid]! < (page + across()) * leaf.lines);
+    tabs.forEach(({ b }, i) => {
+      b.classList.toggle('is-read', i <= here);
+      if (i === here) b.setAttribute('aria-current', 'true');
+      else b.removeAttribute('aria-current');
+    });
+    o.onSee?.(open);
+    $('.bk-count').textContent = o.count?.(open) || `${leaf.two && page + 1 < pages ? `${page + 1}・${page + 2}` : page + 1}ページ／${pages}`;
     $('.bk-next').textContent = last ? '読み終えた' : '← めくる';
     $('.bk-next').classList.toggle('is-last', last);
     $<HTMLButtonElement>('.bk-back').disabled = page === 0;
@@ -133,27 +186,35 @@ export function openBook(o: BookOptions, signal: AbortSignal): void {
   };
 
   const set = () => {
-    leaf = leafFor(innerWidth, innerHeight, o.scale);
+    // On a phone the tabs stand in a row on top of the page.
+    const row = tabs.length > 1 && innerHeight >= 500 && !leafFor(innerWidth, innerHeight, o.scale).two;
+    leaf = leafFor(innerWidth, innerHeight - (row ? 44 : 0), o.scale);
     for (const [k, v] of Object.entries({ '--f': leaf.font, '--l': leaf.line, '--w': leaf.w, '--h': leaf.h })) book.style.setProperty(k, `${v}px`);
     book.classList.toggle('is-two', leaf.two);
     // Measure once, off the screen: paragraphs that do not fill whole lines get the rest as a margin.
-    const kids = [...text.children] as HTMLElement[];
-    for (const k of kids) k.style.margin = '0';
+    for (const k of kids) Object.assign(k.style, { margin: '0', paddingLeft: '' });
     const hole = el('div', 'bk-hole is-measure');
     hole.append(text);
     book.append(hole);
-    const blocks = kids.map((k): Block => {
+    blocks = kids.map((k): Block => {
       const lines = Math.max(1, Math.ceil(k.getBoundingClientRect().width / leaf.line - 0.08));
       const heading = /^H\d$/.test(k.tagName);
-      return { lines, heading, gap: k.matches('.bk-title, .bk-before') || k.tagName === 'BLOCKQUOTE' || k.tagName === 'UL' ? 1 : heading ? 2 : k.tagName === 'HR' ? 0 : k.matches(':has(> strong:first-child)') ? 1 : 0 };
+      return { lines, heading, gap: k.matches('.bk-title, .bk-before') || k.tagName === 'BLOCKQUOTE' || k.tagName === 'UL' ? 1 : k.matches('.bk-year, .bk-note') ? 1 : heading ? 2 : k.tagName === 'HR' ? 0 : k.matches(':has(> strong:first-child)') ? 1 : 0 };
     });
     const settled = settle(blocks, leaf.lines);
+    starts = settled.start;
+    befores = settled.before;
     kids.forEach((k, i) => {
       const own = k.getBoundingClientRect().width;
-      k.style.margin = `0 ${settled.before[i]! * leaf.line}px 0 ${Math.max(0, blocks[i]!.lines * leaf.line - own)}px`;
+      const rest = Math.max(0, blocks[i]!.lines * leaf.line - own);
+      k.style.margin = `0 ${settled.before[i]! * leaf.line}px 0 0`;
+      // Not as a margin: two margins that meet become one.
+      if (rest > 0.5) k.style.paddingLeft = `${rest}px`;
     });
     hole.remove();
     pages = settled.pages;
+    if (startAt !== undefined && startAt >= ahead) position = positionOf(pageOf(startAt), pages, leaf.two);
+    startAt = undefined;
     page = pageAt(position, pages, leaf.two);
     show();
   };
@@ -168,25 +229,33 @@ export function openBook(o: BookOptions, signal: AbortSignal): void {
     o.onClose(position, finished);
   };
 
-  const turn = (by: 1 | -1) => {
+  const pageOf = (kid: number) => {
+    const n = Math.floor(starts[kid]! / leaf.lines);
+    return leaf.two ? n - (n % 2) : n;
+  };
+
+  const turn = (by: 1 | -1, far?: number) => {
     turning?.();
-    const step = leaf.two ? 2 : 1;
-    const to = page + by * step;
-    if (to >= pages) return void (by > 0 && close(true));
+    const step = across();
+    const to = far ?? page + by * step;
+    // 「読み終えた」 stands where 「めくる」 stood: a finger still leafing must not shut the book.
+    if (to >= pages) return void (by > 0 && Date.now() - turned > 700 && close(true));
     if (to < 0) return;
     const old = page;
+    turned = Date.now();
     page = to;
     position = positionOf(page, pages, leaf.two);
     o.onTurn(position);
     if (calm) return show();
     // Under the turning leaf lie the page that comes and the page that stays.
     const low = Math.min(old, to);
-    const under = leaf.two ? [paper(low + 3, 'left'), paper(low, 'right')] : [paper(low + 1, 'only')];
+    const high = Math.max(old, to);
+    const under = leaf.two ? [paper(high + 1, 'left'), paper(low, 'right')] : [paper(high, 'only')];
     const flying = el('div', 'bk-leaf');
     const front = leaf.two ? paper(low + 1, 'left') : paper(low, 'only');
     flying.append(front);
     if (leaf.two) {
-      const back = paper(low + 2, 'right');
+      const back = paper(high, 'right');
       back.classList.add('is-back');
       flying.append(back);
     }
@@ -209,6 +278,11 @@ export function openBook(o: BookOptions, signal: AbortSignal): void {
   $('.bk-close').addEventListener('click', () => close(), on);
   $('.bk-next').addEventListener('click', () => turn(1), on);
   $('.bk-back').addEventListener('click', () => turn(-1), on);
+  for (const { b, kid } of tabs)
+    b.addEventListener('click', () => {
+      const to = pageOf(kid);
+      if (to !== page) turn(to > page ? 1 : -1, to);
+    }, on);
   const again = () => {
     turning?.();
     set();
