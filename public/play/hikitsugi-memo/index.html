@@ -859,6 +859,7 @@
     </style>
     <link rel="stylesheet" href="poster.css" />
     <link rel="stylesheet" href="title.css" />
+    <link rel="stylesheet" href="world.css" />
     <script src="phrase.js" defer></script>
   </head>
   <body>
@@ -941,7 +942,7 @@
         </div>
         <p class="note" id="writeNote" style="margin-top: 12px">1行20字まで。わすれたら、仕事にもどって見なおせます。</p>
         <button class="big" id="doSleep">眠る</button>
-        <button class="line" id="backDesk">まだ仕事にもどる</button>
+        <button class="line" id="backDesk">仕事にもどる</button>
       </section>
 
       <!-- sleeping -->
@@ -1409,7 +1410,7 @@
           if (!only) h += '<div class="sec">公開中のページ　見るのに 10分ずつ</div>';
           (only ? [] : PAGES).forEach((p, i) => {
             const seen = run.seen.pages[i];
-            let st = '<span class="state unk">？</span>';
+            let st = '<span class="state unk">まだ見ていない</span>';
             if (seen) st = seen.ok ? '<span class="state ok">ふつう</span>' : '<span class="state bad">真っ白</span>';
             let extra = '';
             if (seen && i === 0) extra = '<span class="who">見出しの色: ' + COLORS[seen.color].name + '</span>';
@@ -1474,6 +1475,7 @@
       let sheetKeys = null;
       function openSheet(html, onKey) {
         lastFocus = document.activeElement;
+        toastEl.classList.remove('show'); // 前の知らせが、押すところに重ならないように
         sheet.innerHTML = html;
         modal.hidden = false;
         placeSign();

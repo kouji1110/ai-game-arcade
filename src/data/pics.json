@@ -581,6 +581,7 @@
   "zukan/musubi/nagare.webp": {"v":"c2400d32","w":[240,360]},
   "zukan/musubi/nuta.jpg": {"v":"7165e0ba","w":[240,480,800]},
   "zukan/musubi/nuta.webp": {"v":"f11967a5","w":[240,480,960]},
+  "zukan/nagashikaku.jpg": {"v":"24f24290","w":[240,480,960]},
   "zukan/oumuamua.jpg": {"v":"6f094c6e","w":[240,480,960]},
   "zukan/pan.jpg": {"v":"c99aecb3","w":[240,480,960]},
   "zukan/pulsar.jpg": {"v":"9f0a2330","w":[240,480,960]},
@@ -609,5 +610,6 @@
   "zukan/umi/scalyfoot-dark.jpg": {"v":"bd502fff","w":[240,480,960]},
   "zukan/umi/scalyfoot.jpg": {"v":"c4a4bfb7","w":[240,480,960]},
   "zukan/umi/smoker-dark.jpg": {"v":"e4ac1d10","w":[240,480,960]},
-  "zukan/umi/smoker.jpg": {"v":"1ee9a41a","w":[240,480,960]}
+  "zukan/umi/smoker.jpg": {"v":"1ee9a41a","w":[240,480,960]},
+  "zukan/uzumaki.jpg": {"v":"fc1c2950","w":[240,480,960]}
 }

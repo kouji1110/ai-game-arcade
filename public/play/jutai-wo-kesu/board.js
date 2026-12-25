@@ -169,6 +169,7 @@ export function drawBoard(g, board, run, o) {
     g.stroke();
   }
   g.globalAlpha = 1;
+  slopes(g, board, run, d, c);
   // The room in front of the yellow car.
   const end = d[run.me - 1] === undefined ? goal : d[run.me - 1] - car * 0.5;
   if (run.me > 0 && !home) {
@@ -234,6 +235,42 @@ export function drawBoard(g, board, run, o) {
   const p = at(d[last]);
   if (o.tag && !p.out) flag(g, board, p, o.tag, '#ffffff', o.calm ? 0 : Math.sin((o.now ?? 0) / 260) * 1.5);
   g.restore();
+}
+
+/** Where on the board metre x of the road lies, between the cars as they stand; undefined when nobody is near it. */
+function along(run, d, x) {
+  const { cars } = run;
+  for (let i = 1; i < cars.length; i++) {
+    if (d[i] === undefined || d[i - 1] === undefined || cars[i].x > x || cars[i - 1].x < x) continue;
+    return d[i] + ((d[i - 1] - d[i]) * (x - cars[i].x)) / (cars[i - 1].x - cars[i].x || 1);
+  }
+}
+/** A slope on the board: arrow heads that point the way it falls, so that up and down are told apart without a word. */
+function slopes(g, board, run, d, c) {
+  const { car, at } = board;
+  const w = car * 0.3;
+  g.lineCap = g.lineJoin = 'round';
+  g.lineWidth = Math.max(1.5, car * 0.09);
+  g.strokeStyle = '#ffb52e';
+  for (const [from, to, pulls] of run.stage.slopes ?? []) {
+    for (let x = from + 6; x < to; x += 9) {
+      const q = along(run, d, x);
+      if (q === undefined || q < 0 || q > board.total) continue;
+      const p = at(q);
+      const s = pulls > 0 ? 1 : -1;
+      g.save();
+      g.translate(p.x, p.y);
+      g.rotate(p.a);
+      g.beginPath();
+      g.moveTo(-w * 0.35 * s, -w);
+      g.lineTo(w * 0.35 * s, 0);
+      g.lineTo(-w * 0.35 * s, w);
+      g.stroke();
+      g.restore();
+    }
+  }
+  g.lineCap = 'butt';
+  g.lineJoin = 'miter';
 }
 
 function body(g, p, car, c, color, edge, road, lit) {

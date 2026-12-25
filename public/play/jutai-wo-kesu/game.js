@@ -2,7 +2,7 @@ import { DT, GOOD, PUSH, WIDE, coach, createRun, done, gapOf, standing, step } f
 import { STAGES, dailyRoad, dailyStage, plan, record } from './stages.js';
 import { FONT, HI, drawQueue, drawRoad, layout } from './draw.js';
 import { drawBoard, makeBoard } from './board.js';
-import { newWave, trackFront, trackWave } from './wave.js';
+import { STAND, newWave, trackFront, trackWave } from './wave.js';
 import { coachRing, createRing, flows, stepRing } from './ring.js';
 import { drawRing, makeRing } from './ring-draw.js';
 import { OTHER, mistake, note, rescue, rolledOn, wouldStand } from './replay.js';
@@ -178,7 +178,7 @@ function sparing(ahead) {
     spare.saved.set(no, { n, u: 0 });
     spare.at = run.t;
     chime(n + 2);
-    say(`波が消えて、うしろの${n}台が\n止まらずにすんだ`, 3);
+    if (run.t > toldUntil) say(`波が消えて、うしろの${n}台が\n止まらずにすんだ`, 3);
   } else if (!spare.list.length && run.t > spare.at + STAY) spare = null;
 }
 
@@ -458,6 +458,7 @@ function start(s, withCoach = s.id === STAGES[0].id && !best[s.id]) {
   cueAt = -9;
   why = '';
   front = [];
+  told = toldUntil = 0;
   newCounts(null);
   newSpare();
   $('whose').textContent = `「${s.tag}」の車`;
@@ -498,7 +499,9 @@ function hud() {
   // Arrived: there is nothing left to press, but the picture keeps its place.
   $('pedal').style.visibility = fast ? 'hidden' : '';
   if (coached && ready === null) voice(advice());
-  if (ready === null) hush();
+  if (ready !== null) return;
+  hush();
+  if (run.t > sayUntil && $('say').textContent !== slopeNow()) $('say').textContent = slopeNow();
 }
 
 /** Seconds past the limit after which a car still on the road is not waited for. */
@@ -514,6 +517,38 @@ function giveUp(reason) {
   press(false);
 }
 
+/** Slopes that have been announced on this drive. */
+let told = 0;
+/** Until then nothing else may be said: the wave that goes out at the same moment has its yellow numbers. */
+let toldUntil = 0;
+/** A slope is announced while there is still time to think about it. */
+function slopeAhead() {
+  const next = stage.slopes?.[told];
+  if (!next || run.cars[run.me].x < next[0] - 60) return;
+  told++;
+  toldUntil = run.t + 4;
+  say(next[2] < 0 ? 'のぼり坂。はなすと、すぐおそくなる\n押しても、なかなか速くならない' : 'くだり坂。はなしても、なかなか\nおそくならない。いつもより早めに', 4.5);
+  tone(next[2] < 0 ? 330 : 523, 0.16, 0.06);
+  tone(next[2] < 0 ? 523 : 330, 0.22, 0.06, 'sine', 0.15);
+}
+/** On a slope the board over the road says so as long as nothing else has to be said: a tester never noticed the second one. */
+function slopeNow() {
+  const x = run.cars[run.me].x;
+  const on = !fast && stage.slopes?.find(([from, to]) => x > from - 20 && x < to);
+  return on ? (on[2] < 0 ? 'のぼり坂：長めに押す' : 'くだり坂：早めにはなす') : '';
+}
+/** In the last car, once you have arrived: whether it rolls or stands, and when the goal is in sight. */
+let heard = '';
+const lastLeft = () => stage.goal - run.cars.at(-1).x;
+function rideAlong() {
+  const last = run.cars.at(-1);
+  if (last.at) return;
+  const line = stage.ride[lastLeft() < 130 ? 2 : last.v < STAND ? 1 : 0];
+  if (line === heard) return;
+  heard = line;
+  say(`「${stage.tag}」の車で\n「${line}」`, 99);
+}
+
 /** Rolling slowly although there is room and the car in front is faster. */
 function slow() {
   const me = run.cars[run.me];
@@ -521,6 +556,8 @@ function slow() {
 }
 function tick() {
   if (coached && !fast) listen();
+  if (!fast) slopeAhead();
+  else rideAlong();
   // Past the goal the car drives on by itself: a hand off the pedal used to stop it there and block everybody.
   hand.push(fast ? OTHER : Number(down));
   step(run, fast ? null : down);
@@ -528,7 +565,7 @@ function tick() {
   if (!fast) sparing(ahead);
   if (ahead?.gone === false) tickAhead(ahead.i);
   else if (ahead?.gone) {
-    say('波が消えた！', 3);
+    if (run.t > toldUntil) say('波が消えた！', 3);
     tone(660, 0.3, 0.08);
     tone(990, 0.4, 0.08, 'sine', 0.12);
   }
@@ -566,7 +603,8 @@ function tick() {
     newCounts(null);
     newSpare();
     front = [];
-    say(`あなたは着いた。あとは「${stage.tag}」の車`, 40);
+    heard = '';
+    chime(9);
   }
 }
 
@@ -590,7 +628,7 @@ function finish() {
   if (sum) write(`arcade:record:${SLUG}`, { label: `5本の道で合わせて${sum}秒 早くした`, updatedAt: Date.now() });
 
   // The board over the road says how it went for the last car, and only for that one: whose seconds, once.
-  $('endWho').textContent = run.over === 'burnt' ? '押しつづけて' : 'いちばんうしろの車が';
+  $('endWho').textContent = run.over === 'burnt' ? '押しつづけて' : ok ? 'いちばんうしろの車がいつもより' : 'いちばんうしろの車が';
   $('endHead').textContent = ok ? `${saved}秒 早く着いた` : run.over === 'burnt' ? 'ブレーキが焼けた' : 'まにあわなかった';
   $('end').classList.toggle('ng', !ok);
   const short = Math.max(1, Math.ceil(last - usual.limit));
@@ -741,10 +779,10 @@ function draw(now) {
     const words = fright(q) ? 'ブレーキ！' : q.act === 'make' ? 'あなた' : '';
     return drawRing(g, scene, q, now, { calm, counts, fresh, me: words, red: fright(q), room: q.act === 'cure' && !fright(q) && !ring.free });
   }
-  drawRoad(g, scene, stage, run, now, down);
+  drawRoad(g, scene, stage, run, now, down, fast ? run.cars.length - 1 : run.me);
   const intro = ready !== null;
   const lit = intro && ready.t > INTRO.who ? Math.ceil(Math.min(1, (ready.t - INTRO.who) / (INTRO.chain * 0.7)) * 24) : intro ? 1 : undefined;
-  drawBoard(g, scene.board, run, { sky: stage.sky, tag: stage.tag, meTag: intro && ready.t < INTRO.who ? '' : 'あなた', goal: stage.place, front, saved: spare?.saved, now, calm, counts, fresh, glow: lit });
+  drawBoard(g, scene.board, run, { sky: stage.sky, tag: !intro && !fast && run.cars.at(-1).v < STAND ? '止まった…' : stage.tag, meTag: intro && ready.t < INTRO.who ? '' : 'あなた', goal: stage.place, front, saved: spare?.saved, now, calm, counts, fresh, glow: lit });
 }
 
 function frame(now) {
@@ -768,7 +806,8 @@ function frame(now) {
     introduce(dt);
     hud();
   } else {
-    acc += dt * (fast ? 6 : 1);
+    // The last stretch of the last car is what the drive was for: it is not hurried through.
+    acc += dt * (!fast ? 1 : lastLeft() < 130 && run.t < stage.limit + 3 ? 2.5 : 9);
     while (acc >= DT) {
       acc -= DT;
       tick();

@@ -231,6 +231,34 @@ vec3 shot(vec3 ro, vec3 rd, vec3 sun) {
   }
   float b = dot(ro, rd), n2 = dot(ro, ro) - b * b; sum += vec3(1.5, 1.25, 1.0) * exp(-n2 * 260.0) * 0.9 * T; return c * T + sum;
 }`,
+  nagashikaku: `#define FAR 4.6\n#define SUN vec3(0.0, 1.0, 0.2)\n
+vec3 shot(vec3 ro, vec3 rd, vec3 sun) {
+  // Two cones, tip to tip, seen from the side: their walls make the X, and the rims of the rings in them the rungs
+  vec3 c = stars(rd), sum = vec3(0.0); float T = 1.0, t = 3.2, s = 2.8 / 60.0; t += s * hash(vec3(gl_FragCoord.xy, 2.0));
+  for (int i = 0; i < 60; i++) {
+    vec3 p = ro + rd * t; p.xy = rot(-0.42) * p.xy; float h = abs(p.y), r = length(p.xz), l = length(p), w = h * 0.86 + 0.012;
+    float n = 0.62 + 0.75 * fbm(p * 5.0), fade = exp(-l * 1.75) * smoothstep(1.35, 0.8, l), wall = exp(-pow((r - w) / (0.016 + 0.030 * h), 2.0)), rungs = 0.0;
+    for (int k = 0; k < 7; k++) { float at = 0.13 + 0.030 * float(k) + 0.0165 * float(k * k); rungs += exp(-pow((h - at) / 0.0085, 2.0)) * smoothstep(w * 1.04, w * 0.94, r) * (0.25 + 0.75 * smoothstep(0.3 * w, w, r)); }
+    float d = (wall * 5.0 + rungs * 6.5 + 0.09 * smoothstep(w, w * 0.6, r)) * n * fade;
+    float disc = exp(-pow(p.y / 0.030, 2.0)) * smoothstep(0.30, 0.16, r);
+    vec3 col = mix(vec3(1.0, 0.16, 0.07), vec3(1.0, 0.62, 0.34), exp(-l * 6.0)); sum += T * col * d * s * (1.0 + 0.30 / (0.05 + l * l)) * 1.6; T *= exp(-disc * 26.0 * s); t += s;
+  }
+  float b = dot(ro, rd), n2 = dot(ro, ro) - b * b; sum += vec3(1.0, 0.42, 0.22) * exp(-sqrt(n2) * 9.0) * 0.55 * T; return c * T + sum;
+}`,
+  uzumaki: `#define FAR 4.6\n#define SUN vec3(0.0, 1.0, 0.2)\n
+vec3 shot(vec3 ro, vec3 rd, vec3 sun) {
+  // One arm that winds outwards evenly, 4.5 turns; above and below the plane it closes to thin shells
+  vec3 c = stars(rd) * 0.8, sum = vec3(0.0); float T = 1.0, t = 3.35, s = 2.5 / 64.0; t += s * hash(vec3(gl_FragCoord.xy, 2.0));
+  for (int i = 0; i < 64; i++) {
+    vec3 p = ro + rd * t; p.yz = rot(0.38) * p.yz; float l = length(p), a = atan(p.y, p.x) + uTurn, turn = l * 4.1 - a / (2.0 * PI), f = fract(turn), up = p.z / max(l, 0.01);
+    float n = 0.55 + 0.9 * fbm(p * 7.0), arm = smoothstep(0.35, 0.86, f) * smoothstep(1.0, 0.92, f), flat_ = exp(-up * up * 26.0);
+    float d = (arm * 1.7 * flat_ + 0.035) * n * smoothstep(1.22, 0.55, l) * smoothstep(0.05, 0.2, l) / (0.45 + l * 0.9);
+    // Lit from outside, by the stars of our galaxy: one side is a little brighter
+    float lit = 0.75 + 0.35 * dot(normalize(p.xy + 1e-4), vec2(0.6, 0.8));
+    sum += T * mix(vec3(0.42, 0.60, 0.80), vec3(0.85, 0.80, 0.70), smoothstep(0.7, 0.1, l)) * d * lit * s * 3.3; T *= exp(-(d * 0.8 + 5.0 * smoothstep(0.17, 0.05, l)) * s); t += s;
+  }
+  return c * T + sum;
+}`,
   hoag: `#define FAR 4.6\n#define SUN vec3(0.0, 1.0, 0.2)\n
 vec3 shot(vec3 ro, vec3 rd, vec3 sun) {
   vec3 c = stars(rd) * 0.5; vec3 n = normalize(vec3(0.20, 0.35, 0.92)); float t = -dot(ro, n) / dot(rd, n); vec3 p = ro + rd * t, x = normalize(cross(vec3(0, 1, 0), n)), y = cross(n, x); vec2 u = rot(uTurn) * vec2(dot(p, x), dot(p, y));

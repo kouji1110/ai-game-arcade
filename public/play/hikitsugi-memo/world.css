@@ -1,0 +1,254 @@
+/* ポスターの世界のまま中へ: 緑の机、はってある黄色い付せん、その上の紙。端末の設定で色は変わらない。 */
+@font-face {
+  font-family: 'Pen';
+  src: url('pen.woff2') format('woff2');
+  font-display: swap;
+}
+#stage {
+  --desk: #7ac9ac;
+  --desk2: #61b698;
+  --note: #ffd91f;
+  --note2: #e2ae00;
+  --fold: #c79a00;
+  --paper: #fffdf6;
+  --paper2: #ece9dd;
+  --ink: #1c1a17;
+  --mute: #5c574c;
+  --rule: #ddd8c8;
+  --red: #c0261a;
+  --hi-soft: #ffd91f;
+  --ok: #2f6b3a;
+  --hand: 'Pen', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  color-scheme: light;
+  color: var(--ink);
+  background: var(--desk);
+}
+body:has(#stage > .screen:not([hidden])) {
+  background: #7ac9ac;
+}
+#stage h2,
+#stage h3 {
+  font-family: var(--hand);
+  font-weight: 400;
+}
+#stage .kicker,
+#stage .note,
+#stage .best,
+#stage .hint,
+#stage .sec {
+  color: #1f4a3b;
+}
+#stage #sheet .hint {
+  color: var(--mute);
+}
+
+/* 付せん: 右下の角がめくれる */
+#stage .memo,
+#stage .memoin {
+  position: relative;
+  color: #1c1a17;
+  border-radius: 2px;
+  background: linear-gradient(135deg, var(--note) calc(100% - 20px), var(--fold) calc(100% - 19.5px) calc(100% - 17px), transparent calc(100% - 16.5px));
+  transform: rotate(-0.7deg);
+}
+#stage .memo {
+  padding: 12px 18px 16px;
+}
+#stage .memo .from {
+  color: #6b5300;
+}
+#stage .memo li {
+  font-family: var(--hand);
+  border-bottom: 2px solid var(--note2);
+}
+#stage .memo li:last-child {
+  border-bottom: 0;
+}
+#stage .memo li.empty {
+  color: #8a6d00;
+}
+#stage .memo ol {
+  container-type: inline-size;
+}
+/* 書いたときに1行だったものは、起きても1行 */
+#stage .memo.large li {
+  font-size: min(25px, 5cqw);
+  line-height: 2;
+}
+
+/* 書く紙も同じ付せん。20字が、1行に収まる */
+#stage .memoin {
+  padding: 14px 18px 26px;
+  container-type: inline-size;
+}
+#stage .memoin label {
+  color: #6b5300;
+  margin: 10px 0 0;
+}
+#stage .memoin input {
+  font-family: var(--hand);
+  font-size: min(26px, 5cqw);
+  height: 48px;
+  padding: 0;
+  color: #1c1a17;
+  background: transparent;
+  border-radius: 0;
+  border-bottom: 2px solid var(--note2);
+}
+#stage .memoin input:focus {
+  outline: 0;
+  border-bottom: 3px solid #1c1a17;
+  background: #ffe55e;
+}
+
+/* 机の上のもの */
+#stage #bar,
+#stage #foot {
+  background: var(--desk);
+  border: 0;
+}
+#stage #bar .t {
+  font-family: var(--hand);
+  font-weight: 400;
+  font-size: 20px;
+}
+#stage #bar .shift,
+#stage #bar .clock span,
+#stage #foot .pend {
+  color: #1f4a3b;
+}
+#stage #timebar {
+  background: var(--desk2);
+}
+#stage #deskmemo {
+  margin-top: 14px;
+}
+#stage #tabs {
+  border-bottom: 0;
+  gap: 4px;
+}
+#stage #tabs button {
+  background: var(--desk2);
+  color: #123328;
+  border: 0;
+  border-radius: 8px 8px 0 0;
+  margin: 0;
+  padding: 12px 4px;
+  min-height: 48px;
+}
+#stage #tabs button[aria-selected='true'] {
+  background: var(--paper);
+  color: var(--ink);
+}
+#stage #panel {
+  background: var(--paper);
+  margin: 0 16px;
+  border-radius: 0 0 4px 4px;
+}
+#stage #panel .hint,
+#stage #panel .sec {
+  color: var(--mute);
+}
+#stage #coach,
+#stage #sign {
+  background: var(--ink);
+  color: #fffdf6;
+}
+#stage #sign.right::after {
+  border-left-color: var(--ink);
+}
+#stage #sign.left::after {
+  border-right-color: var(--ink);
+}
+#stage #sign.up::after {
+  border-bottom-color: var(--ink);
+}
+#stage #sign.down::after {
+  border-top-color: var(--ink);
+}
+#stage .big,
+#stage #sleepBtn {
+  font-family: var(--hand);
+  font-weight: 400;
+  border-radius: 2px;
+  color: var(--ink);
+  background: linear-gradient(135deg, var(--note) calc(100% - 15px), var(--fold) calc(100% - 14.5px) calc(100% - 13px), transparent calc(100% - 12.5px));
+}
+#stage #sleepBtn {
+  font-size: 20px;
+}
+#stage #sleepBtn.quiet {
+  background: var(--paper);
+}
+#stage .big:disabled {
+  opacity: 0.5;
+}
+#stage .line,
+#stage .act,
+#stage .choices button,
+#stage .keypad button {
+  border-radius: 4px;
+}
+#stage > .center > .line {
+  background: var(--paper);
+}
+#stage .choices button[aria-pressed='true'] {
+  background: var(--note);
+}
+#stage .call {
+  background: var(--paper);
+  border-radius: 4px;
+}
+#stage #sheet {
+  border-radius: 6px 6px 0 0;
+}
+
+/* 結果も紙の上に */
+#stage table.score,
+#stage .diary {
+  background: var(--paper);
+  border: 0;
+  border-radius: 4px;
+}
+#stage table.score td {
+  padding: 10px 14px;
+}
+#stage table.score tr:last-child td {
+  border-bottom: 0;
+}
+#stage .diary {
+  padding: 6px 16px 14px;
+}
+#stage #allMemos .memo {
+  margin-bottom: 12px;
+}
+#stage #allMemos .memo:nth-child(even) {
+  transform: rotate(0.6deg);
+}
+#stage #total {
+  font-family: var(--hand);
+  font-weight: 400;
+}
+
+/* 眠っているあいだは、部屋の明かりが消えて、付せんだけが見える */
+#stage #sSleep {
+  background: #17352c;
+  color: #fffdf6;
+}
+#stage #sSleep .kicker,
+#stage #sSleep .note {
+  color: #a9d9c7;
+}
+
+.wide #stage #tabs,
+#stage.wide #tabs {
+  margin-top: 14px;
+}
+#stage.wide #panel {
+  margin-bottom: 14px;
+}
+
+/* 細い画面では、付せんを広く: 20字が、読める大きさのまま1行に入る */
+#stage:not(.wide) .center {
+  padding: 40px 24px 32px;
+}

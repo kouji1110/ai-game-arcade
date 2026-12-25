@@ -41,6 +41,7 @@ export const GAME_LETTERS = [
   { slug: 'tateyomi', file: 'tegami', font: 'shippori-mincho-b1', weight: 500, more: letterTexts()[0] },
   // Only what the four later letters need besides: fetched when one of them is opened.
   { slug: 'tateyomi', file: 'tegami-b', licence: 'tegami', font: 'shippori-mincho-b1', weight: 500, more: letterTexts()[1] },
+  { slug: 'hikitsugi-memo', file: 'pen', licence: 'title', font: 'yusei-magic', weight: 400, from: ['logic.js'], more: `${ALL_KANA.replace(/[ぁぃぅぇぉゎゐゑヮヰヱヂヅ]/g, '')}0123456789ー、。「」引継次自分書眠仕事始終忘結果起時間合言葉入公開直見閉持` },
   { slug: 'sekigae', file: 'chalk', font: 'yusei-magic', weight: 400, from: ['index.html', 'game.js', 'sheets.js', 'logic.js', 'kit.js', 'slate.js'] },
   { slug: 'otsuri', file: 'coin', font: 'dela-gothic-one', weight: 400, from: ['index.html', 'main.js', 'play.js', 'first.js', 'photo.js'] },
   { slug: 'hinata-neko', file: 'maru', font: 'zen-maru-gothic', weight: 900, from: ['index.html', 'game.js', 'photo.js'] },

@@ -1,4 +1,4 @@
-import { CAR } from './sim.js';
+import { CAR, pull } from './sim.js';
 
 /** Flat colours for each hour: sky, far hills, near ground, road, line on the road, snow on the banks. */
 export const SKY = {
@@ -35,19 +35,42 @@ const BACK = 10.5;
 /** How much the road bends at metre x, 1/m. */
 const bend = (x) => 0.0011 * Math.sin(x / 95) + 0.0007 * Math.sin(x / 41 + 2);
 
-export function drawRoad(g, scene, stage, run, now, down) {
+/** Drawn steeper than it is: from a seat a real slope looks steeper too. */
+const STEEP = 1.8;
+/** Metres of height at every tenth metre of a stage: what the slopes add up to. */
+const lands = new WeakMap();
+function heightOf(stage, x) {
+  if (!stage.slopes?.length) return 0;
+  let land = lands.get(stage);
+  if (!land) {
+    land = [0];
+    for (let m = 0; m < 260; m++) land.push(land[m] - (pull(stage, m * 10 + 5) / 9.8) * 10 * STEEP);
+    lands.set(stage, land);
+  }
+  const q = Math.max(0, Math.min(land.length - 1.001, x / 10));
+  const i = Math.floor(q);
+  return land[i] + (land[i + 1] - land[i]) * (q - i);
+}
+
+/** eye: the car from behind which one looks: yours, and when you have arrived the last one. */
+export function drawRoad(g, scene, stage, run, now, down, eye = run.me) {
   const b = scene.lay.road;
   const c = SKY[stage.sky];
-  const me = run.cars[run.me];
+  const me = run.cars[eye];
   const cx = b.x + b.w * 0.5;
   const see = b.h - b.low;
-  const hy = b.y + see * 0.42;
+  const level = b.y + see * 0.42;
   const f = Math.min(b.w * 1.02, see * 1.25, ((see * 0.54) / EYE) * BACK);
   const k = bend(me.x + 40);
+  // The car leans with the road: on the slope the far hills sink or rise, and the road ahead stands up or falls away.
+  const lean = (-pull(stage, me.x) / 9.8) * STEEP;
+  const own = heightOf(stage, me.x);
+  const rise = (z) => heightOf(stage, me.x + z) - own - lean * z;
+  const hy = level + lean * f;
   const P = (z, side, up = 0) => {
     const d = Math.max(1.6, z + BACK);
     const s = f / d;
-    return { x: cx + (side + k * z * z * 0.5) * s, y: hy + (EYE - up) * s, s };
+    return { x: cx + (side + k * z * z * 0.5) * s, y: level + (EYE - up - rise(z)) * s, s };
   };
   g.save();
   g.beginPath();
@@ -100,6 +123,7 @@ export function drawRoad(g, scene, stage, run, now, down) {
     }
     g.fill();
   };
+  strip(-150, 150, c.ground);
   strip(-2.3, 5.9, c.road);
   strip(-2.05, -1.9, c.line);
   strip(5.5, 5.65, c.line);
@@ -120,9 +144,17 @@ export function drawRoad(g, scene, stage, run, now, down) {
     g.lineTo(d.x, d.y);
     g.fill();
   }
+  // Behind the top of a slope nothing is seen of what stands lower.
+  const hides = [];
+  for (let z = 0, y = Infinity; z < 340; z += 10) hides.push((y = Math.min(y, P(z, 0).y)));
+  const hidden = (z) => z > 20 && P(z, 0).y > hides[Math.floor(z / 10) - 1] + 1.5;
+  for (const [from, , g9] of stage.slopes ?? []) {
+    const z = from - 25 - me.x;
+    if (z > -7 && z < 260 && !hidden(z)) slopeSign(g, P(z, -3.7), g9);
+  }
   for (let m = first + 250; m >= first; m -= 10) {
     const z = m - me.x;
-    if (z < -7.5) continue;
+    if (z < -7.5 || hidden(z)) continue;
     if (hash(m) > 0.35) tree(g, P(z, -5.5 - hash(m + 1) * 14), 4 + hash(m + 2) * 4, c, stage.sky);
     if (hash(m + 3) > 0.35) tree(g, P(z, 9 + hash(m + 4) * 14), 4 + hash(m + 5) * 4, c, stage.sky);
     if (m % 20 === 0) {
@@ -138,12 +170,12 @@ export function drawRoad(g, scene, stage, run, now, down) {
   for (let i = 0; i < run.cars.length; i++) {
     const o = run.cars[i];
     const z = o.x - me.x;
-    if (z < -7 || z > 330) continue;
+    if (z < -7 || z > 330 || hidden(z)) continue;
     // Seen from the back, each car stands a little to one side so that the ones ahead show.
-    const side = i === run.me ? 0 : (hash(o.no + 50) - 0.5) * 0.7;
-    back(g, P(z, side), o, i === run.me, c, stage.sky);
+    const side = i === eye ? 0 : (hash(o.no + 50) - 0.5) * 0.7;
+    back(g, P(z, side), o, i === run.me, c, i === run.cars.length - 1);
   }
-  if (run.auto && down) smoke(g, P(0, 0), run.push, now);
+  if (run.auto && down && eye === run.me) smoke(g, P(0, 0), run.push, now);
   if (stage.sky === 'snow') {
     g.fillStyle = '#ffffff';
     for (let i = 0; i < 70; i++) {
@@ -154,6 +186,43 @@ export function drawRoad(g, scene, stage, run, now, down) {
     }
   }
   g.restore();
+}
+
+/** The yellow warning sign at the foot of a slope: its line goes up or down, and so does the arrow. */
+function slopeSign(g, p, pulls) {
+  const r = 1.05 * p.s;
+  if (r < 3) return;
+  const y = p.y - 2.9 * p.s;
+  g.fillStyle = '#b9bcc2';
+  g.fillRect(p.x - 0.06 * p.s, y, 0.12 * p.s, 2.9 * p.s);
+  const diamond = (q, color) => {
+    g.fillStyle = color;
+    g.beginPath();
+    g.moveTo(p.x, y - q);
+    g.lineTo(p.x + q, y);
+    g.lineTo(p.x, y + q);
+    g.lineTo(p.x - q, y);
+    g.fill();
+  };
+  diamond(r, '#0f1014');
+  diamond(r * 0.9, HI);
+  const up = pulls < 0 ? 1 : -1;
+  g.strokeStyle = g.fillStyle = '#0f1014';
+  g.beginPath();
+  g.moveTo(p.x - r * 0.48, y + r * 0.3);
+  g.lineTo(p.x + r * 0.48, y + r * 0.3);
+  g.lineTo(p.x + r * 0.48 * up, y - r * 0.12);
+  g.fill();
+  g.lineWidth = Math.max(1, r * 0.11);
+  g.beginPath();
+  g.moveTo(p.x - r * 0.4, y - r * (0.12 - 0.2 * up));
+  g.lineTo(p.x + r * 0.22, y - r * (0.12 + 0.12 * up));
+  g.stroke();
+  g.beginPath();
+  g.moveTo(p.x + r * 0.42, y - r * (0.12 + 0.24 * up));
+  g.lineTo(p.x + r * 0.13, y - r * (0.12 + 0.3 * up));
+  g.lineTo(p.x + r * 0.25, y - r * (0.12 - 0.05 * up));
+  g.fill();
 }
 
 /** Pushing the pedal against the brake: the wheels smoke, more and more. */
@@ -189,14 +258,14 @@ function tree(g, p, tall, c, sky) {
 }
 
 /** A car from behind. p is where its back wheels stand. */
-function back(g, p, car, mine, c) {
+function back(g, p, car, mine, c, last) {
   const s = p.s;
   const tall = mine ? 1.45 : 1.35 + hash(car.no + 9) * 0.55;
   const w = 1.72 * s;
   const x = p.x - w / 2;
   const top = p.y - tall * s;
   const r = Math.min(0.22 * s, 10);
-  const body = mine ? HI : paint(car.no || 3);
+  const body = mine ? HI : last ? '#ffffff' : paint(car.no || 3);
   const on = car.brake > 0;
   if (on) {
     g.fillStyle = RED;

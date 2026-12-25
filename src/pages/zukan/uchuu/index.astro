@@ -18,7 +18,7 @@ const near = (item: (typeof ITEMS)[number]) => {
 const FULL = ['hexagon', 'tres-2b', 'pulsar', 'bootes'];
 ---
 
-<BaseLayout title="マニアック図鑑 宇宙" description="新幹線の窓から、取りよせられない物を見てまわる。スポンジの月まで510年、ガラスの雨が横に降る星まで2億年。宇宙の変なものを16か所。">
+<BaseLayout title="マニアック図鑑 宇宙" description={`新幹線の窓から、取りよせられない物を見てまわる。スポンジの月まで510年、ガラスの雨が横に降る星まで2億年。宇宙の変なものを${ITEMS.length}か所。`}>
   <div class="zk band">
     <section class="sk" data-ride aria-label="宇宙行きの新幹線">
       <div class="sk-car" data-car>
@@ -35,7 +35,7 @@ const FULL = ['hexagon', 'tres-2b', 'pulsar', 'bootes'];
             <div class="sk-text">
               <ZukanVols at="uchuu" />
               <h1><span class="nw">新幹線で、</span><span class="nw">宇宙へ。</span></h1>
-              <p>時速320kmで休まず走って、近い順に16か所。どれも本当にあるもので、絵は、分かっている形や色からAIが計算してかきました。</p>
+              <p>時速320kmで休まず走って、近い順に{ITEMS.length}か所。どれも本当にあるもので、絵は、分かっている形や色からAIが計算してかきました。</p>
             </div>
           </li>
           {

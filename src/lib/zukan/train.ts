@@ -11,6 +11,7 @@ const PAST: readonly { to: number; say: string }[] = [
   { to: 2776, say: '古代オリンピックが始まって30年ほど' },
   { to: 2.25e8, say: '恐竜があらわれてまもないころ' },
   { to: 2.7e9, say: '空気にまだ酸素がほとんどないころ' },
+  { to: 7.9e9, say: '太陽も地球も、まだないころ' },
 ];
 /** 「同じだけ昔は…」 */
 export function pastOf(years: number): string {

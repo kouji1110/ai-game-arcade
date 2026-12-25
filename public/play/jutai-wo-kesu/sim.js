@@ -36,7 +36,7 @@ export function follow(v, vl, gap, head, top = VMAX) {
 }
 
 /**
- * stage: { seed, behind, start, goal, gap, v, dips: [[t, seconds, speed], …], join?: [metres, …] }
+ * stage: { seed, behind, start, goal, gap, v, dips: [[t, seconds, speed], …], slopes?: [[from, to, pull], …] }
  * cars[me] is the player; lower numbers are ahead. cars[0] is the pace car.
  */
 export function createRun(stage) {
@@ -61,6 +61,18 @@ export function createRun(stage) {
   }
   return { stage, cars, me: FRONT, t: 0, stops: 0, brakes: 0, joined: 0, wide: 0, push: 0, arrived: 0, events: [] };
 }
+
+/**
+ * What the slope at metre x does to a car, m/s²: below 0 it goes up, above 0 down. 0.5 is a road of 5 in 100.
+ * It comes and goes over 40 m, as a real road bends.
+ */
+export function pull(stage, x) {
+  let sum = 0;
+  for (const [from, to, g] of stage.slopes ?? []) sum += g * Math.max(0, Math.min(1, (x - from) / 40, (to - x) / 40));
+  return sum;
+}
+/** Ordinary drivers feel a slope only when the car is already slower or faster: they make up for this part of it. */
+const NOTICE = 0.6;
 
 /** Speed the pace car is aiming for at time t. */
 function paceAt(stage, t) {
@@ -90,7 +102,7 @@ export function step(run, pedal) {
       else {
         const seen = c.seen[(c.k = (c.k + 1) % REACT)] ?? [gap, lv];
         c.seen[c.k] = [gap, lv];
-        a = follow(v, seen[1], seen[0], c.head);
+        a = follow(v, seen[1], seen[0], c.head) + (v > 1 ? pull(stage, x) * (1 - NOTICE) : 0);
         if (a < -0.8) a *= 1.2;
         if (v < 0.3 && c.stopped) {
           // Slow to start: the gap must open, and the driver must notice.
@@ -155,9 +167,10 @@ function mine(run, c, v, lv, gap, pedal) {
   }
   // The brakes cool down again, but slower than they get hot.
   run.push = Math.max(0, run.push - DT * COOL);
-  if (pedal) return v >= VMAX ? 0 : 2.1 * (1 - (v / (VMAX + 1.5)) ** 3);
+  const hill = pull(run.stage, c.x);
+  if (pedal) return v >= VMAX ? 0 : 2.1 * (1 - (v / (VMAX + 1.5)) ** 3) + hill;
   const roll = Math.max(0, Math.min(ROLL, lv + (gap - 6) * 0.4));
-  return v > roll ? -(0.55 + v * 0.045) : Math.min(0.6, (roll - v) * 2);
+  return v > roll ? -(0.55 + v * 0.045) + hill : Math.min(0.6, (roll - v) * 2);
 }
 
 /** Leave too much room for too long and somebody from the side road takes it. */

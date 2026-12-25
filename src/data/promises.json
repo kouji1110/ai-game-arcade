@@ -3581,9 +3581,9 @@
     "due": 403,
     "text": "第403回までに、「新幹線で、宇宙へ。」の停まる所がいまの16から18以上にふえている",
     "forecast": 45,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 396,
+    "reason": "16か所から18か所に。四角い星雲と、蚊とり線香の形のうずまき"
   },
   {
     "made": 374,
@@ -3779,6 +3779,15 @@
     "due": 425,
     "text": "第425回までに、「やまびこ電話」の届ける言葉が、いまの14から18以上にふえている",
     "forecast": 45,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 396,
+    "due": 426,
+    "text": "第426回までに、「渋滞を消す1台」の雪の夜の道にも坂がある（いまは、ここだけ平らな長い道）",
+    "forecast": 35,
     "result": null,
     "settled": null,
     "reason": ""
