@@ -13,8 +13,8 @@ const at = (text: string, word: string, width: number) => {
 };
 
 describe('たてに読むと', () => {
-  it('has eight letters, and each says its words down a column at one width', () => {
-    expect(LETTERS).toHaveLength(8);
+  it('has twelve letters, and each says its words down a column at one width', () => {
+    expect(LETTERS).toHaveLength(12);
     for (const L of LETTERS)
       for (const { w, width } of L.words) {
         expect(width).toBeGreaterThanOrEqual(MIN);

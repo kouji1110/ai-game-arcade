@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SIGNS } from '../src/lib/kanban';
+import { PHOTOS } from '../src/lib/kanban-photo';
 
 /** What burns at night, read off the drawing: `[…]` goes out. */
 const drawn = (id: string) => {
@@ -44,5 +45,15 @@ describe('the signs of the town', () => {
       }
       expect(taken.size, `${cols} columns`).toBe(rows * cols);
     }
+  });
+});
+
+describe('the photographed signs', () => {
+  it('are there from afar and from near, and hang in rows of one tall and one wide', () => {
+    for (const { id, say } of PHOTOS) {
+      for (const f of [id, `${id}-near`]) expect(existsSync(`public/kanban/photo/${f}.jpg`), f).toBe(true);
+      expect(say.length, id).toBeLessThanOrEqual(30);
+    }
+    for (let i = 0; i < PHOTOS.length; i += 2) expect(PHOTOS[i].tall, PHOTOS[i].id).not.toBe(PHOTOS[i + 1]?.tall);
   });
 });

@@ -421,19 +421,20 @@
 }
 
 .gal-kanban-row {
-  display: grid;
-  grid-template-columns: 2fr 2fr 1fr 1fr 2fr 2fr;
+  display: flex;
 }
 
 .gal-kanban-row img {
   display: block;
-  width: 100%;
-  aspect-ratio: 1;
+  flex: 1.5 1 0;
+  min-width: 0;
+  aspect-ratio: 1.5;
   object-fit: cover;
 }
 
-.gal-kanban-row .yakiniku {
-  aspect-ratio: 0.5;
+.gal-kanban-row .is-tall {
+  flex-grow: 0.8;
+  aspect-ratio: 0.8;
 }
 
 .gal-kanban-say {
@@ -461,10 +462,6 @@
 }
 
 @media (max-width: 720px) {
-  .gal-kanban-row {
-    grid-template-columns: 1fr 1fr;
-  }
-
   .gal-kanban-row img:nth-child(n + 3) {
     display: none;
   }

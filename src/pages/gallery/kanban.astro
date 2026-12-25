@@ -2,11 +2,13 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
 import { SIGNS } from '../../lib/kanban';
+import { PHOTOS } from '../../lib/kanban-photo';
 import { galleryPath, joinBase } from '../../lib/paths';
 import { pic, picAt } from '../../lib/pic';
 
 /**
- * となり町の看板: a wall of signs from edge to edge. It opens by day; one lever makes it night, every lamp comes on, and then
+ * となり町の看板: first eight that look like photographs (src/lib/kanban-photo.ts), one tall and one wide to a row; a press goes
+ * near and the small print can be read. Then a wall of signs from edge to edge. It opens by day; one lever makes it night, every lamp comes on, and then
  * what is broken goes out and other words are left. The pictures: scripts/town-signs.mjs. The turning: scripts/kanban.ts.
  */
 const base = import.meta.env.BASE_URL;
@@ -17,17 +19,30 @@ const later = (id: string, wide: number) => ({ 'data-lit': picAt(file(id, 'lit')
 
 <BaseLayout
   title="となり町の看板"
-  description={`架空の町の看板が${SIGNS.length}枚。夜にすると電球が切れていて、残った字が別の言葉になります。焼肉屋は「肉まん」、歯医者は「いたい歯医者」。`}
+  description={`どこにもない町の、写真のような看板。押すと近づいて、小さい字まで読めます。夜に字が消えて別の言葉になる看板も${SIGNS.length}枚。`}
   image={joinBase(base, 'og/kanban.jpg')}
 >
+  <section class="kp" data-kanban-photos>
+    <h1 class="kp-title">となり町の看板</h1>
+    {PHOTOS.map((p, i) => (
+      <figure class:list={['kp-one', p.tall && 'is-tall']}>
+        <button type="button" data-near={picAt(joinBase(base, `kanban/photo/${p.id}-near.jpg`), 1200)} data-alt={p.near} aria-pressed="false" style={`--x:${p.to[0]}%;--y:${p.to[1]}%`}>
+          <img {...pic(joinBase(base, `kanban/photo/${p.id}.jpg`), 390, p.tall ? 500 : 940)} alt={p.alt} width={p.tall ? 960 : 1320} height={p.tall ? 1200 : 880} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+          <span class="kp-step" aria-hidden="true">近づく</span>
+        </button>
+        <figcaption><b>{p.name}</b><span>{p.say}</span></figcaption>
+      </figure>
+    ))}
+    <p class="kp-how">カメラも画像生成も使っていません。AIが看板を1枚ずつ立体で組み立て、さびや雨や明かりの光の進み方を計算しました。</p>
+  </section>
   <div class="kb" data-kanban>
-    <h1 class="kb-title kb-sign" data-sign="title">
-      <span class="sr-only">となり町の看板</span>
+    <div class="kp-next"><h2>ここから先は、絵の看板</h2><p>「夜にする」を押すと電球が切れて、残った字が別の言葉になります。</p></div>
+    <div class="kb-title kb-sign" data-sign="title">
       <picture>
         <source media="(max-width: 720px)" srcset={picAt(file('title-phone', 'day'), 800)} />
         <img src={picAt(file('title', 'day'), 1200)} alt="" width="1600" height="800" {...later('title', 1200)} data-lit-phone={picAt(file('title-phone', 'lit'), 800)} data-night-phone={picAt(file('title-phone', 'night'), 800)} />
       </picture>
-    </h1>
+    </div>
     <div class="kb-wall">
       {SIGNS.map((s) => (
         <button type="button" class="kb-sign" data-sign={s.id} data-w={s.w} data-h={s.h} data-day={s.day} data-dark={s.night} data-say={s.say} data-seen={s.alt} data-go={s.go && joinBase(base, s.go.path)} data-go-label={s.go?.label} aria-label={`看板「${s.day}」。押すと夜になります`}>
@@ -48,9 +63,12 @@ const later = (id: string, wide: number) => ({ 'data-lit': picAt(file(id, 'lit')
   onPage('kanban', (signal) => {
     const root = document.querySelector<HTMLElement>('[data-kanban]');
     if (root) void import('../../scripts/kanban').then(({ hang }) => signal.aborted || hang(root, signal));
+    const photos = document.querySelector<HTMLElement>('[data-kanban-photos]');
+    if (photos) void import('../../scripts/kanban-photo').then(({ stepUp }) => signal.aborted || stepUp(photos, signal));
   });
 </script>
 
 <style is:global>
   @import '../../styles/kanban.css';
+  @import '../../styles/kanban-photo.css';
 </style>

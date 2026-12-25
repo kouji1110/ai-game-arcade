@@ -14,6 +14,8 @@ export const PIC_KINDS = [
   [/^zukan\/(?:[a-z]+\/)?[a-z0-9-]+\.(jpg|webp)$/, [240, 480, 960]],
   [/^radio\/shows\/[a-z]+\.jpg$/, [480, 800]],
   [/^tools\/stamp\/[a-z]+\.png$/, [240, 480]],
+  [/^kanban\/photo\/[a-z]+-near\.jpg$/, [1200]],
+  [/^kanban\/photo\/[a-z]+\.jpg$/, [480, 800, 1200]],
   [/^kanban\/title-phone-(?:day|lit|night)\.jpg$/, [800]],
   [/^kanban\/(?:title|karaoke|anshin|doubutsu|kuma|tokei|yakata|sora)-(?:day|lit|night)\.jpg$/, [800, 1200]],
   [/^kanban\/[a-z]+-(?:day|lit|night)\.jpg$/, [400, 600]],

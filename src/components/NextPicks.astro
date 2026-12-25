@@ -103,7 +103,7 @@ items.set('zukan:mikuro', volume('マニアック図鑑 ミクロ', MICRO.length
 items.set('zukan:musubi', volume('マニアック図鑑 結び目', KNOTS.length, 'ページの端から端まで、1本のひも。', knotPath(base), 'zukan/musubi/awaji.webp'));
 for (const f of Object.values(FILMS)) items.set(`film:${f.slug}`, { shelf: 'ムービー', title: f.title, summary: f.pitch, href: filmPath(base, f.slug), thumb: filmPosterPath(base, f.slug) });
 items.set('film:hayaokuri', { shelf: 'ムービー', title: 'みんなの一生、早送り', summary: '全員が同じ道を歩きながら、年をとっていきます。', href: paradePath(base), thumb: filmPosterPath(base, 'hayaokuri') });
-items.set('art:kanban', { shelf: 'ギャラリー', title: 'となり町の看板', summary: '夜になると字が消えて、別の言葉になる看板。', href: joinBase(base, 'gallery/kanban/'), thumb: joinBase(base, 'nanpun/gallery-kanban.jpg') });
+items.set('art:kanban', { shelf: 'ギャラリー', title: 'となり町の看板', summary: '写真のような、どこにもない町の看板。', href: joinBase(base, 'gallery/kanban/'), thumb: joinBase(base, 'nanpun/gallery-kanban.jpg') });
 items.set('life:tanpen', { shelf: 'いくつもの一生', title: '1編だけ読むなら', summary: 'だれも知らなくても読める、10の場面。', href: tanpenPath(base), thumb: joinBase(base, 'nanpun/lives-tanpen.jpg') });
 
 /** This very work, for 「さっき開いたもの」 on the home page. */
