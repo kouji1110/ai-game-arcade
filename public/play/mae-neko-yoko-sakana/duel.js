@@ -110,6 +110,8 @@ export function turningPoint(b, steps) {
   }
   return null;
 }
+/** ぬける木が n 個のときの、まちがえやすさ（1 = PEOPLE のとおり）。2個までは、あせる。 */
+const hurry = (n) => (n > 4 ? 0.06 : n > 2 ? 0.35 : 1.6);
 /** どれをぬくか。luck は 0〜1 の数を返す。first: その人のはじめの1手は、だれでも よく見る。 */
 export function think(b, solid, who, luck, first = false) {
   const p = PEOPLE[who];
@@ -128,7 +130,8 @@ export function think(b, solid, who, luck, first = false) {
     if (good.includes(i)) return i;
     const k = backed(b, solid, i);
     const notices = !k.front ? p.front : !k.side ? p.side : p.falls;
-    if (luck() >= notices) return i;
+    // ぬける木が たくさんあるうちは、だれでも よく見る。まちがえるのは、のこりが少なくなってから
+    if (luck() >= 1 - (1 - notices) * hurry(good.length)) return i;
   }
   return good[0];
 }

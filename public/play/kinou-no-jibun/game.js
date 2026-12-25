@@ -108,7 +108,9 @@ function draw() {
   $('hand').innerHTML = live ? S.hand.map((k, i) => `<button class="card big ${CARDS[k].kind}${put.includes(i) ? ' out' : ''}" data-i="${i}" data-k="${k}" aria-pressed="${put.includes(i)}"><b>${face(k)}</b><i>${num(k)}</i>${does(i)}<span>${CARDS[k].say}</span></button>`).join('') : '';
   $('rest').textContent = `これから来る ${S.pile.length}枚`;
   const left = (MOST - put.length) * IDLE;
-  if (live) $('end').innerHTML = `${put.length ? LINES.go(TIMES[S.turn]) : LINES.none}${left ? `<small>次の日の朝に＋${left}</small>` : ''}`;
+  // いま押す分は、あしたの同じ時間に、自分へ来る（あしたの相手が、きょうの自分の日だけ）
+  const back = next && S.day < LAST_DAY - 1 ? next.did.you.push + next.did.you.pierce : 0;
+  if (live) $('end').innerHTML = `${put.length ? LINES.go(TIMES[S.turn]) : LINES.none}${left ? `<small>あしたの朝、自分の用事が＋${left}</small>` : back ? `<small>あしたの${TIMES[S.turn]}、自分に＋${back}で来る</small>` : ''}`;
   teach();
 }
 /** 前の時間から残っているもの */
@@ -234,7 +236,12 @@ function swap() {
 }
 /** 大みそかだけは、きのうではなく、いちばん大きく勝った日の自分が来る */
 const nextFoe = () => (S.day + 1 === LAST_DAY ? S.won9.plan : S.mine);
-const ahd = () => (S.won ? `${S.day + 1 === LAST_DAY ? `大みそかの相手は、差が${S.won9.margin}だった${S.won9.day}日めの自分` : 'あしたの相手'}。あなたは、用事${morning(S.day + 1) + tomorrow()}から始まる` : `もう一度、この相手。あなたは、用事${S.owed + morning(S.day)}から始まる`);
+/** なぜその数から始まるのかを、内わけで言う（勝ちすぎの罰だと思われた）。 */
+const why = (end, idle, add) => {
+  const parts = [end && `年末でふえた用事が${end}`, idle && `出さなかった分が${idle}`, add && `「あとでやる」が${add}`].filter(Boolean);
+  return parts.length ? `（${parts.join('、')}）` : '';
+};
+const ahd = () => (S.won ? `${S.day + 1 === LAST_DAY ? `大みそかの相手は、差が${S.won9.margin}だった${S.won9.day}日めの自分` : 'あしたの相手'}。あなたは、用事${morning(S.day + 1) + tomorrow()}から始まる${why(morning(S.day + 1), S.idle * IDLE, S.you.add)}` : `もう一度、この相手。あなたは、用事${S.owed + morning(S.day)}から始まる`);
 let take = null;
 function drop(k) {
   take = k;

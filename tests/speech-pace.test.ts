@@ -116,10 +116,10 @@ describe('cutIndex', () => {
 
 describe('compareTarget', () => {
   it('says how much more can be written', () => {
-    expect(compareTarget(42, 60)).toEqual({ kind: 'under', message: 'あと18秒ぶん書けます' });
+    expect(compareTarget(42, 60)).toEqual({ kind: 'under', message: 'あと18秒ぶん話せます' });
   });
   it('says how much is over', () => {
-    expect(compareTarget(84, 60)).toEqual({ kind: 'over', message: '目標より24秒長いです' });
+    expect(compareTarget(84, 60)).toEqual({ kind: 'over', message: '持ち時間より24秒長いです' });
   });
   it('says when it matches', () => {
     expect(compareTarget(60.2, 60).kind).toBe('even');

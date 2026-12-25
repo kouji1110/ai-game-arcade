@@ -2,470 +2,113 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
 import { TOOLS } from '../../lib/tools';
-import { SPEEDS } from '../../lib/speech-pace';
+import { SPEEDS, buildTimeline, formatDuration } from '../../lib/speech-pace';
+import { PLACES, atTheEnd, type Place } from '../../lib/koe-hall';
+import { SAMPLES, TRIAL } from '../../lib/koe-samples';
+import { drawHall } from '../../scripts/koe-scene';
 import { toolsPath } from '../../lib/paths';
 
 const tool = TOOLS.find((t) => t.slug === 'koe-no-jikan')!;
 const base = import.meta.env.BASE_URL;
 const speeds = Object.entries(SPEEDS);
-// 貼る前に試せる見本（このサイトで書いたもの）
-const samples = [
-  {
-    label: '開店のあいさつ',
-    text: '本日はお足もとの悪いなか、お越しいただきありがとうございます。この町で小さなパン屋を始めることになりました、店主の〇〇です。朝は七時から、焼きたてをご用意しています。まだ慣れないことばかりですが、毎日少しずつ、よい店にしていきます。どうぞよろしくお願いいたします。',
-  },
-  {
-    label: '結婚式の乾杯',
-    text: 'ただいまご紹介にあずかりました、新郎の大学時代の友人の〇〇です。僭越ではございますが、乾杯の音頭をとらせていただきます。〇〇くんとは四年間、同じ下宿で、壁一枚をはさんで暮らしました。夜中に聞こえてくるのは、いつも誰かを笑わせている声でした。これからは、そのいちばん近くで笑うのが〇〇さんです。お二人の末永いお幸せと、ご両家の皆さまのご健康を祈りまして、乾杯！',
-  },
-  {
-    label: '職場での自己紹介',
-    text: 'はじめまして、今日からこの部署でお世話になる〇〇です。前の職場では六年間、倉庫の在庫を数える仕事をしていました。数を合わせるのは得意ですが、人の名前を覚えるのは少し苦手です。二回目にお名前をうかがってしまったら、すみません。三回目までには必ず覚えます。休みの日は、近所の銭湯をめぐっています。これまでに四十二軒行きました。おすすめを聞かれたら、たぶん十分は話します。仕事では、まず皆さんのやり方を覚えるところから始めます。分からないことはすぐに聞きますので、どうぞよろしくお願いいたします。',
-  },
-];
-// 何も入れていないあいだに出ている見本
-const example = samples[1]!;
+const places = Object.entries(PLACES) as [Place, (typeof PLACES)[Place]][];
 const targets = [
-  { value: '0', label: 'なし' },
-  { value: '30', label: '30秒' },
-  { value: '60', label: '1分' },
-  { value: '180', label: '3分' },
-  { value: '300', label: '5分' },
-  { value: 'free', label: '自由入力' },
-];
+  ['0', 'なし'],
+  ['30', '30秒'],
+  ['60', '1分'],
+  ['180', '3分'],
+  ['300', '5分'],
+] as const;
+// はじめの絵と数字は、ビルドのときに出しておく（スクリプトが動く前から見える）。
+const first = buildTimeline(SAMPLES.enkai.text, SPEEDS.normal.cpm).total;
+const hall = drawHall({ w: 390, h: 787, fit: { x: 0, y: 190, w: 390, h: 330 }, place: 'enkai', t: first });
 ---
 
 <BaseLayout title={tool.title} description={tool.summary}>
-  <header class="tool-head is-lean">
-    <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
-    <h1>{tool.title}</h1>
-  </header>
+  <div class="kj" data-koe data-place="enkai">
+    <svg class="kj-hall" data-hall role="img" aria-label="話す人から見た、宴会場のお客さんたち" viewBox="0 0 390 787" preserveAspectRatio="xMidYMid slice" set:html={hall} />
+    <div class="kj-head">
+      <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
+      <h1>{tool.title}</h1>
+    </div>
+    <div class="kj-answer">
+      <p class="kj-time" aria-live="polite" data-time>{formatDuration(first)}</p>
+      <p class="kj-end" data-end>{atTheEnd('enkai', first)}</p>
+    </div>
+    <div class="kj-fit" data-fit aria-hidden="true"></div>
 
-  <div class="tool koe duo" data-koe>
-    <section class="koe-sheet" aria-label="原稿と時間">
-      <div class="koe-top">
-        <p class="koe-whose" data-whose><span class="tool-sample">見本</span><span data-whose-text>{example.label}</span></p>
-        <div class="koe-clock">
-          <p class="tool-time" data-time aria-live="polite">0秒</p>
-          <button type="button" class="koe-play" data-play aria-label="読むはやさで再生">
-            <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path class="koe-go" d="M7 4l14 8-14 8z" /><path class="koe-halt" d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>
-          </button>
+    <div class="kj-foot">
+      <div class="kj-paper">
+        <div class="kj-paper-top">
+          <p data-whose><b>見本</b><span data-whose-text>{SAMPLES.enkai.label}</span></p>
+          <button type="button" data-open="text" aria-expanded="false" aria-controls="kj-tray-text" data-edit>自分の原稿にする</button>
         </div>
-        <div class="koe-line"><i data-bar></i></div>
-        <p class="tool-meta"><b data-clock>0:00</b><small><span data-chars>0</span>字</small></p>
-        <p class="tool-diff" data-diff></p>
+        <div class="kj-lines" data-lines aria-hidden="true"><div data-text>{SAMPLES.enkai.text}</div></div>
       </div>
-
-      <div class="koe-paste">
-        <textarea id="koe-text" rows="2" maxlength="10000" aria-label="原稿" placeholder="自分の原稿をここに貼る" spellcheck="false"></textarea>
+      <div class="kj-run">
+        <input type="range" min="0" max="1000" value="1000" aria-label="どこまで話したか" data-slider />
+        <span data-clock hidden></span>
+        <a href="#koe-doko" data-down>どこで何秒か ↓</a>
       </div>
+      <div class="kj-bar">
+        <button type="button" class="kj-set" data-open="speed" aria-expanded="false" aria-controls="kj-tray-speed"><small>話す速さ</small><b data-speed-name>ふつう</b></button>
+        <button type="button" class="kj-set" data-open="limit" aria-expanded="false" aria-controls="kj-tray-limit"><small>持ち時間</small><b data-limit-name>なし</b></button>
+        <button type="button" class="kj-go" data-go>練習する</button>
+      </div>
+    </div>
 
-      <div class="tool-text" data-preview></div>
+    <section class="kj-tray" id="kj-tray-text" aria-label="原稿と場所" data-tray="text" hidden>
+      <div class="kj-tray-top"><h2>どこで話す？</h2><button type="button" data-close>これでよい</button></div>
+      <div class="kj-choices" role="group" aria-label="どこで話す？">
+        {places.map(([id, p]) => <button type="button" data-set-place={id} aria-pressed={id === 'enkai' ? 'true' : 'false'}>{p.name}</button>)}
+      </div>
+      <p class="kj-label">原稿</p>
+      <textarea id="koe-text" rows="5" maxlength="10000" aria-label="原稿" placeholder="ここに貼るか、書く" spellcheck="false" data-input></textarea>
+      <div class="kj-row">
+        <button type="button" data-use>見本を直して使う</button>
+        <button type="button" data-clear hidden>原稿を消す</button>
+      </div>
+      <p class="kj-note">書いた文は、この端末の中だけに残ります。どこにも送りません。</p>
     </section>
 
-    <div class="koe-side">
-      <p class="koe-acts">
-        <button type="button" class="btn" data-practice>大きな文字で練習する</button>
-        <button type="button" class="btn btn-quiet" data-use>この見本を直して使う</button>
-        <button type="button" class="btn btn-quiet" data-clear hidden>原稿を消す</button>
-      </p>
-
-      <fieldset class="tool-seg koe-speeds">
-        <legend>読む速さ</legend>
-        {
-          speeds.map(([id, s]) => (
-            <label>
-              <input type="radio" name="koe-speed" value={id} checked={id === 'normal'} />
-              <span>{s.label}<small>{s.cpm}字/分</small></span>
-            </label>
-          ))
-        }
-      </fieldset>
-
-      <div class="tool-target">
-        <label class="field-label" for="koe-target">目標の長さ<small>こえると知らせます</small></label>
-        <select id="koe-target">
-          {targets.map((t) => <option value={t.value}>{t.label}</option>)}
-        </select>
-        <span class="tool-free" data-free hidden>
-          <input id="koe-free" type="number" inputmode="numeric" min="1" max="3600" value="90" aria-label="目標の秒数" /> 秒
-        </span>
+    <section class="kj-tray" id="kj-tray-speed" aria-label="話す速さ" data-tray="speed" hidden>
+      <div class="kj-tray-top"><h2>話す速さ</h2><button type="button" data-close>これでよい</button></div>
+      <div class="kj-choices" role="group" aria-label="話す速さ">
+        {speeds.map(([id, s]) => <button type="button" data-set-speed={id} aria-pressed={id === 'normal' ? 'true' : 'false'}>{s.label}<small>1分に{s.cpm}字</small></button>)}
+        <button type="button" data-set-speed="own" aria-pressed="false" data-own hidden>自分<small data-own-cpm></small></button>
       </div>
+      <p class="kj-label">自分の速さをはかる</p>
+      <p class="kj-trial" data-trial-text>{TRIAL}</p>
+      <button type="button" class="kj-measure" data-measure>声に出して読みはじめる</button>
+      <p class="kj-note" role="status" data-measured>読みはじめるときに押して、読み終わったら、もう一度押します。</p>
+    </section>
 
-      <p class="tool-picks">
-        <span class="tool-picks-label">ほかの見本</span>
-        {
-          samples.map((x) => (
-            <button type="button" class="tool-pick" data-sample={x.text} data-label={x.label}>
-              {x.label}
-            </button>
-          ))
-        }
-      </p>
-
-      <p class="tool-note">書いた文はこの端末の中だけに保存され、どこにも送られません。</p>
-    </div>
-
-    <div class="practice" data-overlay role="dialog" aria-modal="true" aria-label="練習" hidden>
-      <div class="practice-bar">
-        <span class="practice-clock"><b data-pclock>0:00</b> / <span data-ptotal>0:00</span></span>
-        <span class="practice-speed" data-pspeed></span>
-        <button type="button" class="btn btn-hi" data-pplay>はじめる</button>
-        <button type="button" class="btn btn-quiet" data-prestart>最初から</button>
-        <button type="button" class="btn btn-quiet" data-pclose>閉じる</button>
+    <section class="kj-tray" id="kj-tray-limit" aria-label="持ち時間" data-tray="limit" hidden>
+      <div class="kj-tray-top"><h2>持ち時間</h2><button type="button" data-close>これでよい</button></div>
+      <div class="kj-choices" role="group" aria-label="持ち時間">
+        {targets.map(([v, name]) => <button type="button" data-set-limit={v} aria-pressed={v === '0' ? 'true' : 'false'}>{name}</button>)}
       </div>
-      <div class="practice-progress"><i data-pbar></i></div>
-      <div class="practice-text" data-ptext tabindex="0"></div>
-      <p class="practice-hint">「はじめる」を押すと、決めた速さで色が進みます。声を合わせて読んでみてください。</p>
-    </div>
+      <label class="kj-free"><input type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" data-free aria-label="持ち時間（分）" />分</label>
+      <p class="kj-note">うしろの係の人が、あと何秒かを紙で出します。</p>
+    </section>
   </div>
 
-  <section class="tool-about">
-    <div class="tool-about-block">
-      <h2>しくみ</h2>
-      <p>
-        空白と改行をのぞいた文字数を、選んだ速さ（1分に250・300・400・480字）で割ります。そこに間を足します。読点「、」は0.3秒、句点「。」と「！」「？」は0.7秒、改行は0.5秒、空行は1秒です。あくまで目安なので、最後は声に出して計ってください。
-      </p>
-      <p>入力した文章は、ほかのどこにも送られません。このツールも、このサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。</p>
-    </div>
+  <section class="kj-after">
+    <h2 id="koe-doko">どこで何秒か</h2>
+    <p class="kj-diff" data-diff hidden></p>
+    <div class="kj-marked" data-preview>{SAMPLES.enkai.text}</div>
+    <h2>しくみ</h2>
+    <p>空白と改行をのぞいた字数を、えらんだ速さで割り、間を足します。「、」は0.3秒、「。」「！」「？」は0.7秒、改行は0.5秒、空いた行は1秒です。漢字も1字と数えるので、漢字の多い文は、これより少し長くかかります。</p>
+    <p>ビールの泡は、3分20秒で4割弱になる速さで減らしています。聞いている人が何秒で何をするかは、このサイトのAIが考えた場面で、調べた数字ではありません。</p>
   </section>
-<NextPicks current="tool:koe-no-jikan" intro />
+
+  <NextPicks current="tool:koe-no-jikan" intro />
 </BaseLayout>
 
 <script>
+  import { startKoe } from '../../scripts/koe-page';
   import { onPage } from '../../lib/page-life';
-  import {
-    SPEEDS,
-    buildTimeline,
-    charCount,
-    clock,
-    compareTarget,
-    cutIndex,
-    formatDuration,
-    markPositions,
-    snapIndex,
-    readCount,
-    type SpeedId,
-  } from '../../lib/speech-pace';
-
-  onPage('tool-koe', (signal) => {
-    const KEY = 'tool:koe-no-jikan:draft';
-    const root = document.querySelector<HTMLElement>('[data-koe]');
-    if (root) {
-      const q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
-      const text = q<HTMLTextAreaElement>('#koe-text');
-      const targetSel = q<HTMLSelectElement>('#koe-target');
-      const free = q<HTMLInputElement>('#koe-free');
-      const freeBox = q('[data-free]');
-      const timeEl = q('[data-time]');
-      const charsEl = q('[data-chars]');
-      const diffEl = q('[data-diff]');
-      const preview = q('[data-preview]');
-      const practiceBtn = q<HTMLButtonElement>('[data-practice]');
-      const playBtn = q<HTMLButtonElement>('[data-play]');
-      const bar = q('[data-bar]');
-      const clockEl = q('[data-clock]');
-      const whose = q('[data-whose]');
-      const whoseText = q('[data-whose-text]');
-      const useBtn = q<HTMLButtonElement>('[data-use]');
-      const clearBtn = q<HTMLButtonElement>('[data-clear]');
-      // 何も入れていないあいだは見本を出す。
-      const first = root.querySelectorAll<HTMLButtonElement>('[data-sample]')[1]!;
-      let example = { text: first.dataset.sample ?? '', label: first.dataset.label ?? '' };
-      const isExample = () => charCount(text.value) === 0;
-      const source = () => (isExample() ? example.text : text.value);
-      const overlay = q('[data-overlay]');
-      const ptext = q('[data-ptext]');
-      const pclock = q('[data-pclock]');
-      const ptotal = q('[data-ptotal]');
-      const pbar = q('[data-pbar]');
-      const pplay = q<HTMLButtonElement>('[data-pplay]');
-      const pspeed = q('[data-pspeed]');
-
-      const speedId = (): SpeedId =>
-        (root.querySelector<HTMLInputElement>('input[name="koe-speed"]:checked')?.value as SpeedId) ?? 'normal';
-      const target = (): number => {
-        if (targetSel.value === 'free') {
-          const n = Number(free.value);
-          return Number.isFinite(n) && n > 0 ? Math.min(n, 3600) : 0;
-        }
-        return Number(targetSel.value);
-      };
-
-      try {
-        const saved = localStorage.getItem(KEY);
-        if (saved) text.value = saved;
-      } catch {
-        /* storage unavailable: the text just is not remembered */
-      }
-
-      // ---- その場で読む ----
-      let line = buildTimeline('', 300);
-      let letters: HTMLElement[] = [];
-      let at = 0;
-      let from = 0;
-      let frame = 0;
-      let running = false;
-
-      const show = () => {
-        const n = at > 0 ? readCount(line, at) : 0;
-        preview.classList.toggle('is-playing', at > 0);
-        letters.forEach((s, i) => {
-          s.classList.toggle('is-read', i < n - 1);
-          s.classList.toggle('is-now', i === n - 1);
-        });
-        bar.style.width = `${line.total > 0 ? Math.min(100, (at / line.total) * 100) : 0}%`;
-        clockEl.textContent = `${clock(at)} / ${clock(Math.round(line.total))}`;
-      };
-      const halt = () => {
-        running = false;
-        cancelAnimationFrame(frame);
-        playBtn.classList.remove('is-on');
-        playBtn.setAttribute('aria-label', '読むはやさで再生');
-      };
-      const step = (now: number) => {
-        if (!running) return;
-        at = Math.min(line.total, (now - from) / 1000);
-        show();
-        // 読んでいる字が画面の外へ出たら、ついていく
-        const box = preview.querySelector('.is-now')?.getBoundingClientRect();
-        if (box && (box.bottom > window.innerHeight - 24 || box.top < 80)) {
-          window.scrollBy({ top: box.top - window.innerHeight * 0.35, behavior: 'instant' });
-        }
-        if (at >= line.total) halt();
-        else frame = requestAnimationFrame(step);
-      };
-      playBtn.addEventListener('click', () => {
-        if (running) return halt();
-        if (at >= line.total) at = 0;
-        running = true;
-        playBtn.classList.add('is-on');
-        playBtn.setAttribute('aria-label', 'とめる');
-        from = performance.now() - at * 1000;
-        frame = requestAnimationFrame(step);
-      });
-      signal.addEventListener('abort', halt);
-
-      const render = () => {
-        halt();
-        at = 0;
-        const src = source();
-        const chars = [...src];
-        const tl = (line = buildTimeline(src, SPEEDS[speedId()].cpm));
-        const goal = target();
-        const guest = isExample();
-        timeEl.textContent = formatDuration(tl.total);
-        charsEl.textContent = String(charCount(src));
-        whose.hidden = !guest;
-        whoseText.textContent = example.label;
-        useBtn.hidden = !guest;
-        clearBtn.hidden = !text.value;
-        text.rows = guest ? 2 : 7;
-        diffEl.className = 'tool-diff';
-        diffEl.textContent = '';
-        if (goal > 0) {
-          const r = compareTarget(tl.total, goal);
-          diffEl.textContent = `目標 ${formatDuration(goal)}：${r.message}`;
-          diffEl.classList.add(`is-${r.kind}`);
-        }
-
-        preview.replaceChildren();
-        letters = [];
-        const cut = goal > 0 ? cutIndex(tl, goal) : undefined;
-        const events: { index: number; label: string; cut: boolean }[] = markPositions(tl).map((m) => ({
-          index: snapIndex(src, m.index),
-          label: formatDuration(m.seconds),
-          cut: false,
-        }));
-        if (cut !== undefined) events.push({ index: cut, label: 'ここから先は時間切れ', cut: true });
-        events.sort((a, b) => a.index - b.index || Number(a.cut) - Number(b.cut));
-        let over = false;
-        let pos = 0;
-        const addText = (to: number) => {
-          if (to <= pos) return;
-          const span = document.createElement('span');
-          for (const c of chars.slice(pos, to)) {
-            const letter = document.createElement('i');
-            letter.textContent = c;
-            letters.push(letter);
-            span.append(letter);
-          }
-          if (over) span.className = 'is-over';
-          preview.append(span);
-          pos = to;
-        };
-        for (const ev of events) {
-          addText(ev.index);
-          const mark = document.createElement('b');
-          mark.textContent = ev.label;
-          if (ev.cut) {
-            mark.className = 'tp-cut';
-            over = true;
-          } else {
-            mark.className = over ? 'tp-mark is-over' : 'tp-mark';
-          }
-          preview.append(mark);
-        }
-        addText(chars.length);
-        show();
-      };
-
-      let saveTimer: number | undefined;
-      text.addEventListener('input', () => {
-        render();
-        window.clearTimeout(saveTimer);
-        saveTimer = window.setTimeout(() => {
-          try {
-            if (text.value) localStorage.setItem(KEY, text.value);
-            else localStorage.removeItem(KEY);
-          } catch {
-            /* ignore */
-          }
-        }, 400);
-      });
-      root.addEventListener('change', (e) => {
-        if (e.target === targetSel) freeBox.hidden = targetSel.value !== 'free';
-        render();
-      });
-      free.addEventListener('input', render);
-      for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-sample]')) {
-        btn.addEventListener('click', () => {
-          // 見本を見ているあいだは、見本を差しかえるだけ。
-          if (isExample()) {
-            example = { text: btn.dataset.sample ?? '', label: btn.dataset.label ?? '' };
-            render();
-            return;
-          }
-          if (text.value !== btn.dataset.sample && !confirm('いまの原稿を見本に入れかえますか？')) return;
-          text.value = btn.dataset.sample ?? '';
-          text.dispatchEvent(new Event('input'));
-        });
-      }
-      useBtn.addEventListener('click', () => {
-        text.value = example.text;
-        text.dispatchEvent(new Event('input'));
-        text.focus();
-      });
-      clearBtn.addEventListener('click', () => {
-        window.clearTimeout(saveTimer);
-        text.value = '';
-        try {
-          localStorage.removeItem(KEY);
-        } catch {
-          /* ignore */
-        }
-        render();
-        text.focus();
-      });
-
-      // ---- 練習 ----
-      let tl = buildTimeline('', 300);
-      let spans: HTMLElement[] = [];
-      let shown = 0;
-      let elapsed = 0;
-      let startedAt = 0;
-      let raf = 0;
-      let playing = false;
-      let lastTop = -1;
-
-      const paint = () => {
-        const n = readCount(tl, elapsed);
-        // Chars up to n-1 have started; the last of them is the current one.
-        for (let i = shown; i < n; i++) spans[i]?.classList.add('is-read');
-        for (let i = shown - 1; i >= n; i--) spans[i]?.classList.remove('is-read');
-        const cur = spans[n - 1];
-        spans[shown - 1]?.classList.remove('is-now');
-        cur?.classList.add('is-now');
-        if (cur && cur.offsetTop !== lastTop) {
-          lastTop = cur.offsetTop;
-          cur.scrollIntoView({ block: 'center' });
-        }
-        shown = n;
-        pclock.textContent = clock(elapsed);
-        pbar.style.width = `${tl.total > 0 ? Math.min(100, (elapsed / tl.total) * 100) : 0}%`;
-      };
-      const stop = () => {
-        playing = false;
-        cancelAnimationFrame(raf);
-        pplay.textContent = elapsed >= tl.total ? 'もういちど' : 'つづける';
-      };
-      const tick = (now: number) => {
-        if (!playing) return;
-        elapsed = (now - startedAt) / 1000;
-        if (elapsed >= tl.total) {
-          elapsed = tl.total;
-          paint();
-          stop();
-          return;
-        }
-        paint();
-        raf = requestAnimationFrame(tick);
-      };
-      const play = () => {
-        if (elapsed >= tl.total) reset();
-        playing = true;
-        pplay.textContent = 'とめる';
-        startedAt = performance.now() - elapsed * 1000;
-        raf = requestAnimationFrame(tick);
-      };
-      const reset = () => {
-        stop();
-        elapsed = 0;
-        shown = 0;
-        lastTop = -1;
-        spans.forEach((s) => s.classList.remove('is-read', 'is-now'));
-        ptext.scrollTop = 0;
-        pplay.textContent = 'はじめる';
-        paint();
-      };
-      pplay.addEventListener('click', () => (playing ? stop() : play()));
-      q('[data-prestart]').addEventListener('click', () => {
-        reset();
-        play();
-      });
-
-      const close = () => {
-        stop();
-        overlay.hidden = true;
-        document.documentElement.classList.remove('practice-open');
-        practiceBtn.focus();
-      };
-      q('[data-pclose]').addEventListener('click', close);
-      document.addEventListener('keydown', (e) => {
-        if (overlay.hidden) return;
-        if (e.key === 'Escape') close();
-        else if (e.key === ' ' && document.activeElement?.tagName !== 'BUTTON') {
-          e.preventDefault();
-          playing ? stop() : play();
-        }
-      }, { signal });
-      signal.addEventListener('abort', () => {
-        playing = false;
-        cancelAnimationFrame(raf);
-      });
-
-      practiceBtn.addEventListener('click', () => {
-        halt();
-        const speed = SPEEDS[speedId()];
-        tl = buildTimeline(source(), speed.cpm);
-        ptext.replaceChildren();
-        spans = [...source()].map((c) => {
-          const s = document.createElement('span');
-          s.textContent = c;
-          ptext.append(s);
-          return s;
-        });
-        ptotal.textContent = clock(tl.total);
-        pspeed.textContent = `${speed.label} ${speed.cpm}字/分`;
-        overlay.hidden = false;
-        document.documentElement.classList.add('practice-open');
-        reset();
-        pplay.focus();
-      });
-
-      render();
-    }
-  });
+  onPage('tool-koe', startKoe);
 </script>
 
 <style is:global>

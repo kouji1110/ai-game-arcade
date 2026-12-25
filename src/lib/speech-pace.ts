@@ -59,6 +59,13 @@ export function estimateSeconds(text: string, cpm: number): number {
   return buildTimeline(text, cpm).total;
 }
 
+/** 決まった文を読むのにかかった秒数から、その人の速さ（1分あたりの字数）を出す。間のぶんは引く。はかりまちがいは undefined。 */
+export function paceFrom(text: string, seconds: number): number | undefined {
+  const pauses = buildTimeline(text, Infinity).total;
+  const cpm = (charCount(text) / (seconds - pauses)) * 60;
+  return cpm >= 120 && cpm <= 900 ? Math.round(cpm / 5) * 5 : undefined;
+}
+
 /** 90 → 「1分30秒」、45 → 「45秒」、120 → 「2分」。秒は四捨五入。 */
 export function formatDuration(seconds: number): string {
   const s = Math.max(0, Math.round(seconds));
@@ -107,9 +114,9 @@ export interface TargetResult {
 /** 目標との差を、ひとことで。 */
 export function compareTarget(total: number, target: number): TargetResult {
   const diff = Math.round(target) - Math.round(total);
-  if (diff === 0) return { kind: 'even', message: '目標とちょうど同じ長さです' };
-  if (diff > 0) return { kind: 'under', message: `あと${formatDuration(diff)}ぶん書けます` };
-  return { kind: 'over', message: `目標より${formatDuration(-diff)}長いです` };
+  if (diff === 0) return { kind: 'even', message: '持ち時間と、ちょうど同じ長さです' };
+  if (diff > 0) return { kind: 'under', message: `あと${formatDuration(diff)}ぶん話せます` };
+  return { kind: 'over', message: `持ち時間より${formatDuration(-diff)}長いです` };
 }
 
 /** 経過 t 秒のとき、読みはじめている文字の数（先頭から数える）。練習画面の色づけに使う。 */

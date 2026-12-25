@@ -7,6 +7,8 @@ const TONES = {
   mate: { top: '#fffbe6', left: '#fbe9ae', right: '#dfc67c', line: '#7a5f00' },
   /** 横の影の線の上。前の影の線は mate */
   cross: { top: '#e9fbff', left: '#b4e6f3', right: '#83bccb', line: '#1f5563' },
+  /** ぬくと、いっしょに落ちる木 */
+  fall: { top: '#ffb09a', left: '#ec5a35', right: '#b23a1b', line: '#5e1606' },
   glue: { top: '#ffffff', left: '#eee9df', right: '#cfc7b8', line: '#857b6b' },
 };
 const INK = '#1a1714';
@@ -324,7 +326,8 @@ export function createView(canvas, biggest = 58) {
         const p = turn(c.x + 0.5, c.y + 0.5)[axis];
         const x = mid + (p - 0.5) * q;
         const y = base - (c.z + 1) * q;
-        const only = state.backed && !(front ? state.backed.front : state.backed.side);
+        // 自分の かわりの木はあっても、つながった木が落ちて穴があく影は、×
+        const only = state.backed && (!(front ? state.backed.front : state.backed.side) || !!state.holes?.[front ? 'front' : 'side']?.some(Boolean));
         if (state.backed) {
           g.fillStyle = only ? ROOM.holeRim : ROOM.mark;
           g.fillRect(x, y, q, q);
@@ -420,7 +423,7 @@ export function createView(canvas, biggest = 58) {
     view.faces = [];
     g.lineJoin = 'round';
     for (const c of cubes) {
-      const tones = c.i >= 0 && (state.aim?.cell === c.i || state.glow?.has(c.i)) ? TONES.lit : (c.i >= 0 && state.rows && state.aim && inRow(state.aim.cell, c)) || (state.mates?.has(c.i) ? TONES.mate : TONES.wood);
+      const tones = c.i >= 0 && (state.aim?.cell === c.i || state.glow?.has(c.i)) ? TONES.lit : c.i >= 0 && state.fall?.has(c.i) ? TONES.fall : (c.i >= 0 && state.rows && state.aim && inRow(state.aim.cell, c)) || (state.mates?.has(c.i) ? TONES.mate : TONES.wood);
       for (const f of seen) {
         const nx = c.x + f.n[0];
         const ny = c.y + f.n[1];
@@ -447,6 +450,11 @@ export function createView(canvas, biggest = 58) {
         const c = cellOf(block, i);
         for (const f of seen) {
           quad(f.c.map((k) => project(c.x + k[0], c.y + k[1], c.z + k[2])));
+          // 落ちる木は、ほかの木のうしろにあっても、赤くすけて見える
+          if (set === state.fall) {
+            g.fillStyle = 'rgb(226 60 24 / 0.5)';
+            g.fill();
+          }
           g.stroke();
         }
       }

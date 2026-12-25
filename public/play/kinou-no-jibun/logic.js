@@ -64,7 +64,7 @@ export const PRIZES = Object.keys(CARDS).filter((k) => !['tanomu', 'kotowaru', '
 /** 1日めの相手: 何もなかった日の自分 */
 /** 大みそかの相手: いちばん大きく勝った日の自分。days は { day, margin, plan } の列 */
 export const boss = (days) => days.reduce((a, b) => (b.margin > a.margin ? b : a));
-export const FIRST_PLAN = [['tanomu'], ['tanomu', 'kotowaru'], ['tanomu', 'tanomu'], [], ['tanomu', 'kotowaru'], ['tanomu']];
+export const FIRST_PLAN = [['tanomu'], ['tanomu', 'kotowaru'], ['tanomu', 'tanomu'], ['tanomu'], ['tanomu', 'kotowaru'], ['tanomu', 'tanomu']];
 
 export const fresh = (pile = 0) => ({ pile, open: false, twice: false, guard: 0, add: 0 });
 
@@ -124,8 +124,8 @@ export function step(you, foe, a, b, turn) {
 export const wins = (you, foe) => you.pile < foe.pile;
 
 /** 朝から、もう持っている用事。年末へ行くほどふえる */
-export const morning = (day) => Math.floor(RISE.per * (day - 1) ** 2);
-export const RISE = { per: 0.35 };
+export const morning = (day) => Math.floor(RISE.each * (day - 1) + RISE.per * (day - 1) ** 2);
+export const RISE = { each: 1.6, per: 0.17 };
 
 export function dice(seed) {
   let a = seed >>> 0;

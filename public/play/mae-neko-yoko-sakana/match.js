@@ -67,7 +67,8 @@ export function createMatch(room) {
     m.fall = fallen.length ? new Set(fallen) : null;
     play('pick');
     if (m.hint) light(f.i);
-    else say(m.fall ? `点線の${fallen.length}個も、いっしょに落ちる` : '線の上に、かわりの木はある？ 前と横、両方いる');
+    else if (m.fall) say(`赤い${fallen.length}個も、いっしょに落ちる。影は、だいじょうぶ？`, true);
+    else say('線の上に、かわりの木はある？ 前と横、両方いる');
     show();
   };
   /** 同じ影を作る木を光らせて、ぬくとどうなるかを言う。 */
@@ -77,7 +78,7 @@ export function createMatch(room) {
     const k = m.backed;
     const r = k.front && k.side ? pull(m.block, m.solid, i) : null;
     m.risk = r?.open ?? null;
-    const word = r?.open ? 'この木はよくても、つながった木が落ちて穴' : r?.fallen.length ? 'つながった木も落ちる。影は、だいじょうぶ' : r ? 'どちらの影にも、かわりの木がある' : `${!k.front && !k.side ? '前も横も' : !k.front ? '前の影は' : '横の影は'}、この木だけ。ぬくと穴`;
+    const word = r?.open ? `赤い${r.fallen.length}個も落ちて、${holeSides(r.open)}の影に穴` : r?.fallen.length ? `赤い${r.fallen.length}個も落ちる。影は、だいじょうぶ` : r ? 'どちらの影にも、かわりの木がある' : `${!k.front && !k.side ? '前も横も' : !k.front ? '前の影は' : '横の影は'}、この木だけ。ぬくと穴`;
     say(word, !r || !!r.open);
   }
   /** あかり: 1回の勝負に3回だけ、えらんだ木を調べられる。 */
