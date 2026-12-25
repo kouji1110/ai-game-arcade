@@ -6,19 +6,20 @@ export const TOTAL = 10;
 export const SPEED = 2.5; // 1秒に走る長さ
 export const FIX = 0.5; // 声をかけて直るまで
 export const START = { x: 0.92, z: 1.6 };
-/** 写真で「立っている」と言える、着いてからの時間。 */
-export const SETTLE = 0.35;
 const CAM = { x: 0, z: 1.5 };
 
 /*
  * kind: sleep ねる / face 変な顔 / phone 電話を見る（鳴る時刻 pings）/ chat となりと話しこむ（with）
  *       cat 歩いていく（to）/ baby カメラへはってくる / hat 風でぼうしがとぶ（gusts、to）/ dog あなたについてくる / still 動かない
+ *       sun 日の出のほうを向く / yawn あくび。くずれたままだと、LAG 秒で near の人へうつる（at があるのは、もとの人だけ）
  * at: はじめにくずれる時刻  hold: 直してから、もつ秒数
  */
 export { STAGES } from './stages.js';
 import { STAGES } from './stages.js';
 
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+/** あくびが、となりの人へうつるまで */
+export const LAG = 1.2;
 const MOVES = { cat: 0.75, baby: 0.62 };
 
 /** @returns {any} */
@@ -68,7 +69,7 @@ function mend(g, q) {
   q.fixedAt = g.t;
   q.x = q.home.x;
   q.z = q.home.z;
-  if (q.p.hold) q.due = g.t + q.p.hold;
+  if (q.p.hold && (q.kind !== 'yawn' || q.p.at)) q.due = g.t + q.p.hold;
   if (q.kind === 'chat') {
     const w = g.all[q.p.with];
     w.bad = false;
@@ -161,8 +162,12 @@ function folk(g, dt, q) {
     g.events.push({ type: 'bad', i: q.i, kind: q.kind });
   };
   const k = q.kind;
-  if (k === 'sleep' || k === 'face') {
+  if (k === 'sleep' || k === 'face' || k === 'sun') {
     if (g.t >= q.due) spoil();
+  } else if (k === 'yawn') {
+    // 直した人には、もつ秒数のあいだは、うつらない
+    const open = q.fixedAt < 0 || g.t >= q.fixedAt + q.p.hold;
+    if (g.t >= q.due || (open && g.all.some((w) => w.kind === k && w.bad && w.p.near.includes(q.i) && g.t - w.badAt >= LAG))) spoil();
   } else if (k === 'phone') {
     if (q.p.pings.some((p) => p > g.t - dt && p <= g.t)) spoil();
   } else if (k === 'chat') {
@@ -259,7 +264,7 @@ export function judge(g) {
     const by = q.bad ? null : hiddenBy(g, q);
     return { i: q.i, ok: !q.bad && by === null, why: q.bad ? q.kind : by === null ? null : 'hidden', by };
   });
-  const me = g.you.there && g.you.since >= SETTLE - 1e-6;
+  const me = g.you.there; // 着いたときに写れば、もう写っている
   const cam = !g.cam.bad || g.cam.tilt < 0.06;
   const ok = people.filter((p) => p.ok).length + (me ? 1 : 0);
   return { people, me, cam, ok, all: people.length + 1, full: cam && ok === people.length + 1 };
@@ -278,6 +283,8 @@ export const FAILS = [
   { id: 'sleep', name: 'ふたりとも夢の中', is: (g, s) => count(s, 'sleep') >= 2 },
   { id: 'phone', name: 'みんな電話', is: (g, s) => count(s, 'phone') >= 2 },
   { id: 'face', name: '変な顔の夫婦', is: (g, s) => count(s, 'face') >= 2 },
+  { id: 'sun', name: 'うしろ姿の記念写真', is: (g, s) => count(s, 'sun') >= 2 },
+  { id: 'yawn', name: 'あくびの合唱', is: (g, s) => count(s, 'yawn') >= 3 },
   { id: 'dog', name: '犬だけ完ぺき', is: (g, s) => g.all.some((q) => q.kind === 'dog' && !q.bad) && s.me && s.ok <= 3 },
   { id: 'late', name: 'あと一歩', is: (g, s) => !s.me && far(g.you, g.st.me) < 0.8 },
   { id: 'nobody', name: '撮った人がいない', is: (g) => !g.you.job && !g.you.there && g.you.z < 1.7 },

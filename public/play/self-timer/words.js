@@ -3,7 +3,7 @@ import { SPEED, TOTAL } from './logic.js';
 const left = (t) => TOTAL - t;
 
 /** くずれたとき、頭の横に出る声 */
-export const CRY = { sleep: 'ぐう', face: 'べー', phone: 'ブブッ', chat: 'それでね', cat: 'すたすた', baby: 'だあ', hat: 'あっ' };
+export const CRY = { sleep: 'ぐう', face: 'べー', phone: 'ブブッ', chat: 'それでね', cat: 'すたすた', baby: 'だあ', hat: 'あっ', sun: 'わあ', yawn: 'ふわあ' };
 
 /** 1度とったあと、その人の頭の上に出る短い札 */
 export function tagOf(p) {
@@ -23,6 +23,8 @@ export function noteOf(p) {
     case 'cat': return `ねこはつれもどしても${p.hold}秒でまた歩く`;
     case 'baby': return `赤ちゃんはつれもどしても${p.hold}秒でまた来る`;
     case 'hat': return `風がふくのは数字が${p.gusts.map(left).join('と')}のとき`;
+    case 'sun': return `${w}は呼んでも${p.hold}秒でまた日の出を見る`;
+    case 'yawn': return p.at ? `${w}のあくびは近くの人にうつる。止めても${p.hold}秒でまた出る` : `${w}は人のあくびがうつる。止めたら${p.hold}秒はうつらない`;
     case 'dog': return '犬はあなたの足もとへ来る';
     default: return `${w}は、だいじょうぶ`;
   }
@@ -33,7 +35,7 @@ export function reason(g) {
   if (!s.cam) return `カメラがかたむいた。始まるのは数字が${left(g.st.tilt.at)}のとき。カメラを押すと、直しにもどる。`;
   if (!s.me) {
     const d = Math.hypot(g.you.x - g.st.me.x, g.you.z - g.st.me.z);
-    return d > 0.05 ? `わたしが間に合わなかった。あと${(d / SPEED + 0.35).toFixed(1)}秒早く、自分の場所へ。` : 'わたしはいま着いたところ。もう少しだけ早く。';
+    return `わたしが間に合わなかった。あと${Math.max(0.1, d / SPEED).toFixed(1)}秒早く、自分の場所へ。`;
   }
   const bad = s.people.find((p) => !p.ok);
   if (!bad) return '';
@@ -43,7 +45,7 @@ export function reason(g) {
   if (q.kind === 'dog') return `犬はあなたが止まった所へ来る。もう少し早く、自分の場所へ。`;
   return `${noteOf(q.p)}。`;
 }
-const WHAT = { sleep: '寝た', face: '変な顔', phone: '電話を見た', chat: 'しゃべっていた', cat: 'いない', baby: '来てしまった', hat: 'ぼうしをなくした', dog: '間に合わない', hidden: 'かくれた' };
+const WHAT = { sleep: '寝た', face: '変な顔', phone: '電話を見た', chat: 'しゃべっていた', cat: 'いない', baby: '来てしまった', hat: 'ぼうしをなくした', dog: '間に合わない', sun: 'うしろ向き', yawn: 'あくび', hidden: 'かくれた' };
 /** 写真の名前 */
 export function titleOf(g, fail) {
   const s = g.shot;
@@ -56,7 +58,7 @@ export function titleOf(g, fail) {
   if (bad.length > 2) return `ちゃんとしているのは${s.ok}人`;
   return bad.map((p) => { const w = g.all[p.i].p.who; return p.why === 'face' ? `${w}の${WHAT.face}` : `${w}、${WHAT[p.why]}`; })[0];
 }
-/** 次へ行ける写真になったときの1行。8つの場所の、あとの話 */
+/** 次へ行ける写真になったときの1行。10の場所の、あとの話 */
 export const AFTER = {
   genkan: 'じいちゃんは写真を見て「寝ているほうがよく写る」と言う。弟は10秒だまったので、熱をはかられた。',
   engawa: 'ねこの分だけ写真を焼きました。ねこはその上にすわっている。',
@@ -65,5 +67,7 @@ export const AFTER = {
   umi: '犬が砂をはらった。全員、もう1度砂だらけになった。',
   gakkou: '先生が出席をとりはじめた。30年ぶりなのに、社長がまた遅刻あつかいになった。',
   kekkon: '花むこの変な顔のほうが大きく引きのばされて、居間にかけてある。',
+  hinode: '日の出の写真は、1枚もない。全員がカメラを見ているから。',
+  ima: '写真を見た人が、つぎつぎにあくびをした。しんせき11軒までうつったそうだ。',
   hashi: '鐘が鳴って、全員がそっちを見た。撮るのは、いましかなかった。',
 };

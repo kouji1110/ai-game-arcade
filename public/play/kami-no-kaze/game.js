@@ -1,7 +1,7 @@
 import { DT, W, begin, blow, reach, replay, states, tick, who } from './logic.js';
 import { STAGES } from './stages.js';
 import { WAYS } from './ways.js';
-import { GROUND, H, backdrop, paint, word } from './scene.js';
+import { GROUND, H, backdrop, paint, skyOf, word } from './scene.js';
 import { C, LOOKS, head } from './people.js';
 import { HELP } from './help.js';
 import { hush, sfx, sound } from './sound.js';
@@ -75,7 +75,7 @@ function draw() {
   if (!g || !back) return;
   const { k, dpr, x, y } = view;
   c.setTransform(1, 0, 0, 1, 0, 0);
-  c.fillStyle = g.stage.id === 'kami-sama' ? '#f3b98a' : g.stage.id === 'futari' ? '#f7d9a8' : C.sky;
+  c.fillStyle = skyOf(g.stage);
   c.fillRect(0, 0, cv.width, cv.height);
   c.drawImage(back, 0, y * dpr, cv.width, H * k * dpr);
   c.setTransform(k * dpr, 0, 0, k * dpr, x * dpr, y * dpr);

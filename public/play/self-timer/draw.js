@@ -167,6 +167,12 @@ function head(k, mood, look, turn, t) {
     for (const q of [-1, 1]) curve(q * 0.09 + s * 1.3, -0.02, 0.052, true);
     const m = 0.035 + 0.035 * Math.abs(Math.sin(t * 8));
     oval(s * 1.5, 0.125, 0.06, m, '#8c2f3a', 0.02);
+  } else if (mood === 'yawn') {
+    for (const q of [-1, 1]) curve(q * 0.115, -0.05, 0.062, true);
+    const m = 0.09 + 0.012 * Math.sin(t * 3);
+    oval(0, 0.115, 0.075, m, '#8c2f3a', 0.022);
+    oval(0, 0.115 + m * 0.55, 0.045, m * 0.32, '#ff7d86', 0);
+    oval(0.2, 0.0, 0.02, 0.028, '#7fd0ee', 0.012);
   } else if (mood === 'gasp') {
     eye(-0.105, -0.01, 0.072, 0, -0.6);
     eye(0.105, -0.01, 0.072, 0, -0.6);
@@ -263,7 +269,8 @@ function person(k, o, t) {
       arm(-1, -0.27 * w, neck + 0.3, -0.235 * w, hem);
       if (!v) arm(1, 0.27 * w, neck + 0.3, 0.235 * w, hem);
     }
-  } else if (mood === 'gasp') for (const q of [-1, 1]) arm(q, q * 0.42, neck + 0.02, q * 0.31, neck - 0.32);
+  } else if (mood === 'yawn') (arm(-1, -0.42, neck - 0.02, -0.33, neck - 0.42), arm(1, 0.42, neck - 0.02, 0.33, neck - 0.42));
+  else if (mood === 'gasp') for (const q of [-1, 1]) arm(q, q * 0.42, neck + 0.02, q * 0.31, neck - 0.32);
   c.save();
   c.translate(...headAt);
   c.rotate(tilt);
@@ -272,6 +279,8 @@ function person(k, o, t) {
     oval(0.262, 0.03, 0.05, 0.06, SKIN);
     oval(0, 0, R + 0.012, R, SKIN);
     path(() => (c.ellipse(0, -0.02, 0.275, 0.262, 0, Math.PI * 0.94, Math.PI * 2.06), c.lineTo(0.2, 0.15), c.lineTo(0.1, 0.1), c.lineTo(0.02, 0.17), c.lineTo(-0.09, 0.1), c.lineTo(-0.19, 0.15), c.closePath()), k.col);
+    if (['long', 'bob'].includes(k.hair)) box(-0.28, -0.06, 0.56, k.hair === 'long' ? 0.42 : 0.24, 0.1, k.col), box(-0.262, -0.12, 0.524, 0.2, 0.05, k.col, 0);
+    if (k.extra === 'scarf') box(-0.19, 0.24, 0.38, 0.12, 0.055, k.two, 0.02);
     for (const q of [-1, 0, 1]) path(() => (c.moveTo(q * 0.05, -0.2), c.quadraticCurveTo(q * 0.15, -0.12, q * 0.15, 0.02)), null, 0), (c.lineWidth = 0.012), (c.strokeStyle = '#6a6078'), c.stroke();
     path(() => (c.moveTo(0.02, -0.25), c.quadraticCurveTo(0.03, -0.38, 0.14, -0.36)), null, 0.035);
   } else head(k, mood, look, turn, t);
@@ -394,10 +403,10 @@ function hatAlone(col, spin) {
 }
 
 /* ---- うしろの景色 ---- */
-const GROUND = { genkan: '#d9cbb0', engawa: '#b8ad86', eki: '#c5c3cf', kouen: '#c9b27a', umi: '#ead9ad', gakkou: '#c78f52', kekkon: '#a8323e', hashi: '#3b3560' };
-const SKYC = { genkan: '#f4b63f', engawa: '#8ecbd6', eki: '#f7a98b', kouen: '#9fd8e8', umi: '#bfe3ea', gakkou: '#f1dcae', kekkon: '#e9b94c', hashi: '#1d1a3f' };
+const GROUND = { genkan: '#d9cbb0', engawa: '#b8ad86', eki: '#c5c3cf', kouen: '#c9b27a', umi: '#ead9ad', gakkou: '#c78f52', kekkon: '#a8323e', hashi: '#3b3560', hinode: '#c9a184', ima: '#b9b56a' };
+const SKYC = { genkan: '#f4b63f', engawa: '#8ecbd6', eki: '#f7a98b', kouen: '#9fd8e8', umi: '#bfe3ea', gakkou: '#f1dcae', kekkon: '#e9b94c', hashi: '#1d1a3f', hinode: '#ffb48a', ima: '#e7d3a4' };
 /** その場面で、上の大きな数字の色 */
-export const NUMBER = { genkan: '#fff3cf', engawa: '#ffffff', eki: '#fff1e6', kouen: '#ffffff', umi: '#ffffff', gakkou: '#fff8e6', kekkon: '#fff3cf', hashi: '#ffd02e' };
+export const NUMBER = { genkan: '#fff3cf', engawa: '#ffffff', eki: '#fff1e6', kouen: '#ffffff', umi: '#ffffff', gakkou: '#fff8e6', kekkon: '#fff3cf', hashi: '#ffd02e', hinode: '#fff6e0', ima: '#fff8e6' };
 export function scenery(v, bg, pad = 0) {
   const el = document.createElement('canvas');
   el.width = Math.ceil((v.w + pad * 2) * v.px);
@@ -550,6 +559,57 @@ export function scenery(v, bg, pad = 0) {
       box(-0.26, -0.75, 0.52, 0.75, 0.05, PAPER, 0.03);
       for (const [a, b, col] of [[-0.3, -0.95, RED], [0.3, -0.95, '#ff9fb0'], [0, -1.3, '#fff'], [-0.18, -1.12, '#ff9fb0'], [0.2, -1.2, RED], [0, -0.9, '#fff']]) (oval(a, b, 0.17, 0.16, col, 0.025), oval(a, b, 0.06, 0.055, SUN, 0.015));
     });
+  } else if (bg === 'hinode') {
+    for (const [h, col] of [[3.2, '#ffc79a'], [1.9, '#ffd9a8'], [0.9, '#ffe9bf']]) rect(-20, 1.25, 40, h, col, 0);
+    const y = v.hy;
+    c.fillStyle = '#3d6f9c';
+    c.fillRect(-pad, y, v.w + pad * 2, floor - y + 12);
+    c.lineWidth = 2.5;
+    c.strokeStyle = '#ffd9a8';
+    for (let i = 0; i < 30; i++) {
+      const Y = y + 5 + ((i * 37) % 100) / 100 * (floor - y - 8);
+      const X = ((i * 197) % 1000) / 1000 * (W + pad) - pad;
+      c.beginPath();
+      c.moveTo(X, Y);
+      c.lineTo(X + 10 + ((i * 53) % 30), Y);
+      c.stroke();
+    }
+    // 沖の岩と鳥居
+    place(-2.3, 1.2, () => {
+      path(() => (c.moveTo(-0.95, 0.04), c.lineTo(-0.7, -0.3), c.lineTo(-0.3, -0.42), c.lineTo(0.25, -0.36), c.lineTo(0.6, -0.16), c.lineTo(0.95, 0.04), c.closePath()), '#4a4560', 0.02);
+      for (const x of [-0.3, 0.12]) box(x, -1.02, 0.07, 0.64, 0, RED, 0.018);
+      box(-0.36, -0.88, 0.62, 0.06, 0, RED, 0.018);
+      path(() => (c.moveTo(-0.5, -1.12), c.quadraticCurveTo(-0.05, -1.02, 0.4, -1.12), c.lineTo(0.36, -0.99), c.lineTo(-0.46, -0.99), c.closePath()), RED, 0.02);
+    });
+  } else if (bg === 'ima') {
+    // 元日の居間: 障子、床の間のかけじく、鏡もち、こたつは おくに
+    for (let i = -5; i < 5; i++) {
+      if (i === 1) continue;
+      rect(i * 1.3, 0.1, 1.26, 2.3, '#fffaf0');
+      for (const u of [0.31, 0.62, 0.93]) rect(i * 1.3 + u, 0.1, 0.02, 2.3, '#a8713f', 0);
+      for (const u of [0.46, 0.92, 1.38, 1.84]) rect(i * 1.3, 0.1 + u, 1.26, 0.02, '#a8713f', 0);
+    }
+    rect(1.3, 0.1, 1.3, 2.3, '#7f9468');
+    rect(1.62, 0.95, 0.66, 1.3, PAPER);
+    place(1.95, 1.6, () => {
+      c.fillStyle = INK;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.font = "400 0.46px 'Rock', sans-serif";
+      c.fillText('元', 0, -0.3);
+      c.fillText('日', 0, 0.24);
+    });
+    rect(-9, 2.4, 18, 0.18, '#8a5530');
+    rect(-9, 2.58, 18, 0.62, '#d9a766', 0);
+    rect(-9, 3.2, 18, 0.12, '#8a5530');
+    rect(-9, 3.32, 18, 2, '#e7d3a4', 0);
+    place(-2.7, 0, () => {
+      box(-0.42, -0.5, 0.84, 0.5, 0.03, '#a8713f', 0.03);
+      oval(0, -0.62, 0.32, 0.13, PAPER, 0.025);
+      oval(0, -0.82, 0.22, 0.11, PAPER, 0.025);
+      oval(0, -0.99, 0.1, 0.09, '#ff7a22', 0.025);
+      path(() => (c.moveTo(0, -1.08), c.lineTo(0.09, -1.15)), '#4d7a3a', 0.025);
+    });
   } else {
     // 大みそかの橋: 半分が緑、半分が青
     let q = 5;
@@ -581,16 +641,17 @@ export function scenery(v, bg, pad = 0) {
     place(0, 1.45, () => oval(0, -0.13, 0.17, 0.15, SUN, 0.03));
   }
   // 地面
+  const sea = bg === 'umi' || bg === 'hinode';
   c.fillStyle = GROUND[bg];
-  c.fillRect(-pad, floor + (bg === 'umi' ? 8 : 0), v.w + pad * 2, v.h + pad * 2);
-  if (bg !== 'umi') {
+  c.fillRect(-pad, floor + (sea ? 8 : 0), v.w + pad * 2, v.h + pad * 2);
+  if (!sea) {
     c.fillStyle = INK;
     c.fillRect(-pad, floor - 1.5, v.w + pad * 2, 3);
   }
   c.save();
   c.globalAlpha = 0.16;
   c.strokeStyle = INK;
-  if (['engawa', 'kouen', 'umi'].includes(bg)) {
+  if (['engawa', 'kouen', 'umi', 'hinode'].includes(bg)) {
     c.fillStyle = INK;
     for (let i = 0; i < 90; i++) {
       const z = 1.2 + ((i * 61) % 100) / 100 * 5;
@@ -612,6 +673,26 @@ export function scenery(v, bg, pad = 0) {
   return { el, pad };
 }
 
+/** 海から出てくる太陽。みんなの頭の上に、少しだけ見える所まで */
+function sunrise(v, late) {
+  if (late < 0) return;
+  const [X, , s] = at(v, 0.95, 0, 6.4);
+  const r = 0.95 * s;
+  const Y = v.hy + r - (1 - (1 - Math.min(1, late / 6)) ** 1.6) * r * 1.75;
+  c.save();
+  c.beginPath();
+  c.rect(-v.w, -v.h, v.w * 3, v.h + v.hy);
+  c.clip();
+  c.beginPath();
+  c.arc(X, Y, r, 0, 7);
+  c.fillStyle = RED;
+  c.fill();
+  c.lineWidth = 3;
+  c.strokeStyle = INK;
+  c.stroke();
+  c.restore();
+}
+
 /* ---- 1まいの場面 ---- */
 /** o: { eyes: カメラを見る, ghost: 自分の場所を点線で, blur } */
 export function paint(ctx, g, v, sc, t, o = {}) {
@@ -628,6 +709,7 @@ export function paint(ctx, g, v, sc, t, o = {}) {
     c.translate(-v.w / 2, -v.h / 2 + tilt * v.h * 0.05);
   }
   c.drawImage(sc.el, -sc.pad, -sc.pad, sc.el.width / v.px, sc.el.height / v.px);
+  if (g.st.sun !== undefined) sunrise(v, g.t - g.st.sun);
   o.sky?.();
   const y = g.you;
   const eye = [y.x / y.z, (EYE - 1.3) / y.z];
@@ -732,9 +814,9 @@ function one(g, q, t, o, eye) {
   if (q.kind === 'dog') return dog(q.side, q.moving, t);
   if (q.p.who === '部長') return tortoise(-1);
   if (q.kind === 'baby') return baby(k, q.away && !q.held, q.up ? [0, 0.1] : look, t, q.up);
-  const mood = !q.bad ? 'ok' : q.kind === 'hat' ? 'gasp' : q.kind;
+  const mood = !q.bad || q.kind === 'sun' ? 'ok' : q.kind === 'hat' ? 'gasp' : q.kind;
   const turn = q.kind === 'chat' ? Math.sign(g.all[q.p.with].x - q.x) : 0;
-  person(k, { tall: q.p.tall, sit: q.p.sit, mood, look, turn: q.bad ? turn : 0, hat: !!q.hat?.on, v: q.p.who === '弟' && !q.bad }, t + q.i);
+  person(k, { tall: q.p.tall, sit: q.p.sit, mood, view: q.bad && q.kind === 'sun' ? 'back' : 'front', look, turn: q.bad ? turn : 0, hat: !!q.hat?.on, v: q.p.who === '弟' && !q.bad }, t + q.i);
 }
 /** ポスターや見本に、1人だけ描く */
 export function draw1(ctx, who, o, t = 0) {

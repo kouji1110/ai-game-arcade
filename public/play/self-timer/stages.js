@@ -1,4 +1,4 @@
-/* 8つの写真。way は、本当に全員がちゃんと写る順番（scripts/self-timer-ways.mjs が見つけて、テストが確かめる）。 */
+/* 10の写真。way は、本当に全員がちゃんと写る順番（scripts/self-timer-ways.mjs が見つけて、テストが確かめる）。 */
 /** @type {any[]} */
 export const STAGES = [
   {
@@ -87,6 +87,32 @@ export const STAGES = [
       { kind: 'face', who: '弟', x: 0.05, z: 3.5, tall: 1.15, at: 2.4, hold: 3.5 },
       { kind: 'dog', who: '犬', x: 1.25, z: 2.9, off: 0.45 },
       { kind: 'still', who: '部長', x: 1.1, z: 3.4, tall: 0.4 },
+    ],
+  },
+  {
+    id: 'hinode', name: '初日の出の浜', bg: 'hinode', me: { x: -0.35, z: 4.6 }, sun: 3,
+    way: [[2.7, 0], [3.2, 4], [5.1, 3], [6.2, 1], [6.2, 2], [6.3, 'me']],
+    gusts: [5],
+    people: [
+      { kind: 'sun', who: 'いとこ', x: -1.55, z: 4.6, at: 3, hold: 5.5 },
+      { kind: 'hat', who: 'お父さん', x: 0.55, z: 4.6, gusts: [5], to: { x: 0.8, z: 3 } },
+      { kind: 'sun', who: 'お母さん', x: 1.55, z: 4.6, at: 3.4, hold: 5 },
+      { kind: 'sun', who: '弟', x: -0.8, z: 3.6, tall: 1.15, at: 3.2, hold: 4 },
+      { kind: 'sleep', who: 'ばあちゃん', x: 0.05, z: 3.6, sit: true, at: 1.5, hold: 7 },
+      { kind: 'still', who: '部長', x: -0.75, z: 2.7, tall: 0.4 },
+    ],
+  },
+  {
+    id: 'ima', name: '元日の居間', bg: 'ima', me: { x: 0.35, z: 4.5 },
+    way: [[1.1, 5], [1.1, 1], [1.2, 3], [1.2, 0], [1.3, 5], [1.3, 4], [1.4, 'me']],
+    people: [
+      { kind: 'yawn', who: 'お父さん', x: -1.45, z: 4.5, at: 1.5, hold: 5, near: [1, 3] },
+      { kind: 'yawn', who: 'お母さん', x: -0.5, z: 4.5, hold: 4, near: [0, 2] },
+      { kind: 'yawn', who: 'いとこ', x: 1.5, z: 4.5, hold: 3, near: [1] },
+      { kind: 'yawn', who: '弟', x: -0.75, z: 3.5, tall: 1.15, hold: 4, near: [0] },
+      { kind: 'sleep', who: 'じいちゃん', x: 0.75, z: 3.6, sit: true, at: 3, hold: 5 },
+      { kind: 'baby', who: '赤ちゃん', x: 0.05, z: 3.4, at: 3.4, hold: 5 },
+      { kind: 'still', who: '部長', x: -0.55, z: 2.1, tall: 0.4 },
     ],
   },
 ];

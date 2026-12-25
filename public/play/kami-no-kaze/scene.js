@@ -11,7 +11,10 @@ const poly = (c, pts, f) => { c.fillStyle = f; c.beginPath(); pts.forEach(([x, y
 const ln = (c, pts, w, s) => { c.strokeStyle = s; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); };
 const word = (c, s, x, y, px, f, a = 'center') => { c.font = `400 ${px}px ${FONT}`; c.fillStyle = f; c.textAlign = a; c.textBaseline = 'middle'; c.fillText(s, x, y); };
 
-const TIMES = { 'kami-sama': ['#f3b98a', '#e98d62', '#b95a45'], futari: ['#f7d9a8', '#eeb277', '#c47a4e'] };
+const FUTSUKA = ['#cfe0f5', '#9fbfe3', '#5d82b5'];
+const TIMES = { yasumi: FUTSUKA, gomen: FUTSUKA, shinbun: FUTSUKA, 'kami-sama': ['#f3b98a', '#e98d62', '#b95a45'], futari: ['#f7d9a8', '#eeb277', '#c47a4e'] };
+export const skyOf = (stage) => TIMES[stage.id]?.[0] ?? C.sky;
+const warm = (stage) => TIMES[stage.id] && TIMES[stage.id] !== FUTSUKA;
 /** 動かないものは1枚にかいておく */
 export function backdrop(stage, scale, side) {
   const cv = document.createElement('canvas');
@@ -23,7 +26,7 @@ export function backdrop(stage, scale, side) {
   const [l, r] = [-side - 2, W + side + 2];
   const [sky, far, wall] = TIMES[stage.id] ?? [C.sky, '#8fd0bf', C.deep];
   box(c, l, 0, r - l, H, sky);
-  if (TIMES[stage.id]) el(c, 300, 60, 26, 26, C.red);
+  if (warm(stage)) el(c, 300, 60, 26, 26, C.red);
   // 遠い山
   for (let x = Math.floor(l / 260) * 260; x < r; x += 260) {
     poly(c, [[x, 150], [x + 90, 44], [x + 130, 76], [x + 170, 50], [x + 290, 150]], far);
@@ -45,7 +48,7 @@ export function backdrop(stage, scale, side) {
     c.fillStyle = '#fff'; c.beginPath();
     for (let x = Math.floor(l / 30) * 30; x < r; x += 30) c.ellipse(x + 15, y + 15, 17, 6 + ((x / 30) & 3) * 2, 0, 0, 7);
     c.fill();
-    box(c, l, y - 4, r - l, 5, TIMES[stage.id] ? '#ffe9d2' : C.shade);
+    box(c, l, y - 4, r - l, 5, warm(stage) ? '#ffe9d2' : C.shade);
   });
   box(c, l, GROUND[2] + 4, r - l, 60, '#fff');
   box(c, l, GROUND[2] + 14, r - l, 40, '#8a97a0');

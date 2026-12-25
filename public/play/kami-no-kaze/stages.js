@@ -1,8 +1,11 @@
-/** 10の朝。`way` は、本当にかなう吹きかた（scripts/kami-no-kaze-ways.mjs がさがす。手で書かない）。 */
+/** 元日の10の朝と、二日の3つの朝。`way` は、本当にかなう吹きかた（scripts/kami-no-kaze-ways.mjs がさがす。手で書かない）。 */
 import { who, item, thing } from './logic.js';
 
 const met = (g, a, b) => g.met.has([a, b].sort().join('+'));
 const on = (g, it) => item(g, it).on;
+/** このふたりで、先に「すみません」と言ったほう */
+const sorry = (g) => g.log.find((l) => l.kind === 'bump' && [l.a, l.b].sort().join() === 'mina,ryo')?.a;
+const ON_TIME = 22;
 /** ほかの人のにぎわい。何にも関わらない所を歩く */
 const passer = (id, look, tier, x, todo, more = {}) => ({ id, look, tier, x, todo, numb: true, speed: 34, ...more });
 
@@ -177,5 +180,53 @@ export const STAGES = [
           g.log.push({ t: g.t, id: 'pochi', text: 'パクッ', x: d.x, tier: d.tier });
         }
     },
+  },
+  {
+    id: 'yasumi', done: 'きょうは、雪のせいで休むそうです。',
+    name: '二日 8時', winds: 3, long: 27, keep: true,
+    wishes: [
+      { by: 'kaisha', text: 'きょうは|バスに|乗りおくれますように', ok: (g) => !who(g, 'kaisha').boarded && !!thing(g, 'bus').left, no: (g) => who(g, 'kaisha').boarded === true, why: 'きのうとちがって、まにあってしまいました。' },
+      { by: 'unten', text: 'きょうは|時間どおりに|発車できますように', ok: (g) => thing(g, 'bus').left < ON_TIME, no: (g) => g.t >= ON_TIME && !thing(g, 'bus').left, why: 'バスは、またおくれました。' },
+    ],
+    things: [{ kind: 'bus', tier: 2, x: 330 }, { kind: 'pine', tier: 1, x: 214 }],
+    people: [
+      { id: 'kaisha', look: 'kaisha', tier: 0, x: 96, speed: 66, todo: [['say', '行きたくない'], ['go', 2, 312], ['board']] },
+      { id: 'unten', look: 'unten', tier: 2, x: 262, face: -1, item: { kind: 'cap' }, cry: 'またか！', todo: [['until', 20.4], ['say', '発車します'], ['go', 2, 318], ['drive']] },
+      { id: 'mina', look: 'mina', tier: 2, x: 60, speed: 24, item: { kind: 'scarf' }, cry: 'マフラー！', todo: [['go', 2, 190], ['wait', 3], ['go', 2, 60], ['wait', 40]] },
+      { id: 'ko', look: 'ko', tier: 1, x: 330, speed: 26, item: { kind: 'wool' }, cry: 'ぼうし！', todo: [['go', 1, 270], ['wait', 3], ['go', 1, 340], ['wait', 40]] },
+    ],
+  },
+  {
+    id: 'gomen', done: 'そのあとの「ごめん」は、ちゃんと自分で言いました。',
+    name: '二日 10時', winds: 3, long: 28, keep: true,
+    wishes: [
+      { by: 'mina', text: '彼のほうから|「すみません」と|言いますように', ok: (g) => sorry(g) === 'ryo', why: 'まだ言われていません。走ってぶつかれば、言うのに。' },
+      { by: 'jii', text: 'きょうこそ、|だれにも|ぶつかられませんように', ok: (g) => !g.log.some((l) => l.kind === 'bump' && (l.a === 'jii' || l.b === 'jii')), no: (g) => g.log.some((l) => l.kind === 'bump' && (l.a === 'jii' || l.b === 'jii')), why: 'もう、ぶつかられました。' },
+    ],
+    people: [
+      { id: 'mina', look: 'mina', tier: 1, x: 96, speed: 22, todo: [['say', 'もう、いい！'], ['go', 1, 190], ['wait', 1], ['go', 1, 262], ['wait', 5], ['go', 1, 150], ['wait', 2], ['go', 1, 262], ['wait', 40]] },
+      { id: 'ryo', look: 'ryo', tier: 0, x: 268, face: -1, item: { kind: 'hat' }, cry: 'ぼうし！', todo: [['pray', 99]] },
+      { id: 'jii', look: 'jii', tier: 1, x: 300, face: -1, speed: 30, run: 60, item: { kind: 'news' }, cry: 'わしの新聞', todo: [['wait', 3], ['go', 1, 70], ['wait', 3.5], ['go', 1, 300], ['wait', 40]] },
+      passer('a', 'obasan', 2, 330, [['go', 2, 60], ['go', 2, 330]]),
+    ],
+  },
+  {
+    id: 'shinbun', done: 'いちばん大きくのっていたのは「元日にふしぎな風」でした。',
+    name: '二日 正午', winds: 3, long: 44, keep: true,
+    near: (g) => (g.starred ? 1 : 0) + (item(g, 'jii-news').on === 'jii' ? 0.5 : 0),
+    wishes: [
+      { by: 'kane', text: '一度でいいから、|新聞に|のりたい', ok: (g) => g.starred === true, why: '新聞には、のれませんでした。' },
+      { by: 'kamisama', text: '神さまも、|きょうの新聞が|読みたい', ok: (g) => { const i = item(g, 'jii-news'); return on(g, 'jii-news') === 'jii' && who(g, 'jii').tier === 0 && who(g, 'jii').x < 130 && !i.fly; }, no: (g) => item(g, 'jii-news').burnt, why: (g) => (item(g, 'jii-news').burnt ? '新聞は、もえてしまいました。' : '新聞は、まだ来ていません。') },
+    ],
+    each(g) {
+      if (on(g, 'jii-news') === 'kane') g.starred = true;
+    },
+    things: [{ kind: 'fire', tier: 2, x: 48 }],
+    people: [
+      { id: 'jii', look: 'jii', tier: 2, x: 210, speed: 40, run: 60, item: { kind: 'news' }, cry: 'わしの新聞', todo: [['go', 0, 112], ['pray', 99]] },
+      { id: 'kane', look: 'kane', tier: 1, x: 300, speed: 20, read: 'のった！', todo: [['go', 1, 210], ['wait', 3], ['go', 1, 300], ['wait', 3], ['go', 1, 210], ['wait', 3], ['go', 1, 300], ['wait', 40]] },
+      passer('a', 'gakusei', 0, 330, [['go', 0, 200], ['wait', 6], ['go', 0, 330]]),
+      passer('b', 'haha', 2, 330, [['go', 2, 130], ['wait', 5], ['go', 2, 330]]),
+    ],
   },
 ];

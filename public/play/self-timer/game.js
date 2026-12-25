@@ -218,8 +218,8 @@ function teach() {
   const old = g.all[0];
   const kid = g.all[1];
   if (old.bad && !said('wake')) show('wake', 0, old, '押すと、起こしに走る');
-  else if (kid.bad && said('wake') && !said('kid')) show('kid', 1, kid, 'こっちも');
-  else if (g.t > 6.4 && said('kid') && !said('me') && !g.you.there) show('me', 'me', { ...old, x: g.st.me.x, z: g.st.me.z, p: {}, kind: '' }, '自分も写る');
+  else if (kid.bad && said('wake') && !said('kid') && g.t < 7) show('kid', 1, kid, 'こっちも');
+  else if (g.t > 6.4 && (said('kid') || (said('wake') && g.t >= 7)) && !said('me') && !g.you.there) show('me', 'me', { ...old, x: g.st.me.x, z: g.st.me.z, p: {}, kind: '' }, '自分も写る');
 }
 
 /* ---- できごと ---- */
@@ -304,7 +304,7 @@ function over() {
   if ((mode === 'set' || mode === 'run') && save.spots[i].tries && !demo) {
     for (const q of g.all) {
       const text = tagOf(q.p);
-      if (!text || q.bad || q.away || q.held) continue;
+      if (!text || q.bad || q.away || q.held || all.includes(q.i)) continue;
       const b = boxOf(v, q, tallOf(q));
       const front = q.home.z < 4.1;
       if (q.kind === 'chat' && q.i > q.p.with) continue;
@@ -313,7 +313,7 @@ function over() {
   }
   if (!g.you.there && !all.includes('me')) {
     const b = boxOf(v, g.st.me, 1.55);
-    word('わたし', b.x, b.top + b.s * 0.8, 15);
+    word('わたし', b.x, b.top - 10, 15);
   }
   if (pick !== null && pick !== 'cam') {
     const s = spotOf(pick);
@@ -335,6 +335,7 @@ function over() {
       }
       continue;
     }
+    if (all.includes(p.i)) continue;
     const q = g.all[p.i];
     const b = boxOf(v, q, tallOf(q));
     word(CRY[q.kind], b.x + b.half * 0.75, b.top - 6 - Math.min(1, p.t * 6) * 8, Math.max(17, b.s * 0.2) * Math.min(1, 0.5 + p.t * 4));
@@ -611,3 +612,8 @@ $('sound').onclick = $('titleSound').onclick = toggle;
 shown();
 title();
 requestAnimationFrame(frame);
+{
+  // ?basho=9 で、その場所からひらく
+  const a = Number(new URLSearchParams(location.search).get('basho'));
+  if (a >= 1 && a <= STAGES.length) open(a - 1);
+}

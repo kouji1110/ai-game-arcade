@@ -56,4 +56,21 @@ describe('セルフタイマー10秒', () => {
     tick(g, 0.02);
     expect(g.you.job.id).toBe(0);
   });
+  it('lets a yawn go on to those near by, but not to somebody who was just put right', () => {
+    const st = STAGES.find((q) => q.id === 'ima')!;
+    const at = (way: Way, sec: number) => {
+      const g = begin(st);
+      const list = [...way];
+      while (g.t < sec) {
+        while (list.length && list[0]![0] <= g.t) send(g, list.shift()![1]);
+        tick(g, 1 / 60);
+      }
+      return g.all.filter((q: { kind: string; bad: boolean }) => q.kind === 'yawn' && q.bad).map((q: { i: number }) => q.i);
+    };
+    expect(at([], 1.6)).toEqual([0]);
+    expect(at([], 2.8)).toEqual([0, 1, 3]);
+    expect(at([], 4.1)).toEqual([0, 1, 2, 3]);
+    // put right before it comes, the mother keeps it from the cousin for a while
+    expect(at([[0.6, 1]], 4.1)).toEqual([0, 3]);
+  });
 });
