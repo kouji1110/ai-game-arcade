@@ -188,6 +188,41 @@
   line-height: 1.5;
 }
 
+/* On a phone the ear is too narrow for what the hut says (its end was cut off): it lies under the photograph there. */
+.nip-page .nip-hut-flat {
+  margin-bottom: 10px;
+  color: var(--text);
+  font-family: var(--mincho);
+  font-size: var(--fs-base);
+  line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  .nip-hut {
+    display: none;
+  }
+
+  .nip-sky {
+    padding-inline: 8px;
+    font-size: var(--fs-sm);
+  }
+
+  .nip-sky h3 {
+    font-size: var(--fs-sm);
+  }
+
+  /* The longest weather of the ten days (seven letters) and its sign fill the ear. */
+  .nip-sky strong {
+    font-size: calc((var(--h) - 60px) / 8.6);
+  }
+}
+
+@media (min-width: 641px) {
+  .nip-page .nip-hut-flat {
+    display: none;
+  }
+}
+
 .nip-sky .nip-mark {
   margin-block-end: 6px;
 }

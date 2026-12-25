@@ -8,6 +8,12 @@
 //   top     where the line begins, up where the lowest button ends (% of the height), out of the way of what goes on over the wall
 //   ink     the colour of the line, row that of the small buttons, when the wall there is not the colour of the sheet
 //   sheet   [colour of the wall, ink on it], when the one that scripts/hang-poster.mjs works out is not the right one; btn: its other buttons
+//   wide    true: the picture itself goes on to both sides (wide.avif, scripts/game-posters.mjs), for a poster whose edge cut
+//           something in two. Not together with walls or with 'middle'. Keep what lies under the words and the buttons calm:
+//           a wall full of shoe boxes behind them (gesokuban) was tried and lost to the plain one.
+/** How far a wide picture goes on beside its poster, in px of a sheet of 600x800: on the side of the words, and on the other.
+ *  Measured for windows from 1000×600 to 2560×1000; what lies further out has the colour of the sheet. templates/title.css has the same numbers. */
+export const WIDE = [1220, 480];
 export const HANGS = {
   'ato-go-miri': { at: 'middle', letters: true },
   atodashi: { at: 'right', letters: true },
@@ -15,7 +21,7 @@ export const HANGS = {
   daiya: { walls: true },
   'engawa-ohajiki': { at: 'right', walls: true },
   fukuwarai: { at: 'middle', letters: true },
-  'futon-made': { at: 'right', letters: true },
+  'futon-made': { at: 'right', letters: true, wide: true },
   'ganjitsu-ichimai': { walls: true, top: 24 },
   gesokuban: { at: 'right' },
   'hitori-osouji': { at: 'middle' },
@@ -23,6 +29,7 @@ export const HANGS = {
   ichihaime: { at: 'right', letters: true },
   'ippo-juunen': { at: 'right', walls: 88, up: 14, letters: true },
   'jubako-zume': { at: 'middle' },
+  'jutai-wo-kesu': { wide: true },
   kagefumi: { walls: true, letters: true, row: '#ffffff' },
   kairanban: { at: 'right' },
   kaiyaku: { at: 'middle', walls: true, up: 40, sheet: ['#fff3e3', '#0f1014'], btn: '#f6dfc3' },
@@ -31,7 +38,7 @@ export const HANGS = {
   'kinou-no-jibun': { at: 'middle', walls: true, up: 22, ink: '#ffffff' },
   'kono-ashi': { walls: true, letters: true },
   'kotatsu-kara': { walls: true, letters: true },
-  'kotei-yukigassen': { at: 'right', sheet: ['#1b3aa8', '#ffffff'] },
+  'kotei-yukigassen': { at: 'right', wide: true, sheet: ['#1b3aa8', '#ffffff'] },
   'maigo-kakari': { at: 'right', letters: true },
   'mochi-wo-kaesu': { at: 'right', walls: true, letters: true, up: 14 },
   'mofu-no-toriai': { at: 'middle', walls: true, top: 18 },
@@ -51,7 +58,7 @@ export const HANGS = {
   'sonna-koto': { at: 'middle' },
   sumimasen: { at: 'middle', letters: true },
   'tabeta-no-wa': { at: 'right' },
-  takoage: { at: 'right' },
+  takoage: { at: 'right', wide: true },
   'tanuki-ga-tooru': { walls: true, up: 8 },
   tateyomi: { at: 'middle', walls: true },
   tojinaide: { at: 'middle', walls: true, top: 28, up: 16 },

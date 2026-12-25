@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
+import sharp from 'sharp';
 
 /**
  * Printed things drawn in HTML (posters/, covers/, portraits/): one file is one sheet, <style>, SVG, canvas or
@@ -23,8 +24,12 @@ export function wanted(folder) {
   return { names, out };
 }
 
-/** `outs(name)`: the pictures to write for a sheet, as { file, width, height, quality }. */
-export async function printSheets({ folder, names, width, height, outs }) {
+/**
+ * `outs(name)`: the pictures to write for a sheet, as { file, width, height, quality }.
+ * `left` and `right`: how far the paper goes on beside the sheet, in its own px. The sheet keeps its place and its origin;
+ * an <svg> just draws outside its box (x below 0, above 600), a <canvas> asks the numbers L and R how far.
+ */
+export async function printSheets({ folder, names, width, height, left = 0, right = 0, outs }) {
   const fonts = join(process.env.POSTER_FONTS ?? '/tmp/fonts', 'node_modules', '@fontsource');
   if (!existsSync(fonts)) throw new Error(`No fonts in ${fonts}: see the top of scripts/lib/sheets.mjs`);
   /** Every weight a family has. */
@@ -32,14 +37,14 @@ export async function printSheets({ folder, names, width, height, outs }) {
     readdirSync(join(fonts, name)).filter((f) => /^\d{3}\.css$/.test(f)).map((f) => `<link rel="stylesheet" href="${pathToFileURL(join(fonts, name, f)).href}">`),
   ).join('');
   const sheet = (body) => `<!doctype html><html lang="ja"><meta charset="utf-8">${css}<style>
-  *{box-sizing:border-box;margin:0}html,body{width:${width}px;height:${height}px;overflow:hidden}
-  body{position:relative;font-feature-settings:"palt";-webkit-font-smoothing:antialiased}svg,canvas{display:block}
-</style>${body}</html>`;
+  *{box-sizing:border-box;margin:0}html{width:${left + width + right}px;height:${height}px;overflow:hidden}
+  body{position:absolute;left:${left}px;width:${width}px;height:${height}px;font-feature-settings:"palt";-webkit-font-smoothing:antialiased}svg,canvas{display:block;overflow:visible}
+</style><script>const L=${left},R=${right}</script>${body}</html>`;
   const { chromium } = createRequire(import.meta.url)('playwright');
   const browser = await chromium.launch({ args: ['--allow-file-access-from-files'], ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}) });
   const queue = [...names];
   const print = async (name) => {
-    const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1.5 });
+    const page = await browser.newPage({ viewport: { width: left + width + right, height }, deviceScaleFactor: 1.5 });
     page.on('pageerror', (e) => console.error(`${name}: ${e.message}`));
     // A file: page may load the fonts; a blank one may not.
     await page.goto(pathToFileURL(join(root, 'templates', 'title.css')).href);
@@ -59,7 +64,9 @@ export async function printSheets({ folder, names, width, height, outs }) {
         return c.toDataURL('image/jpeg', quality).split(',')[1];
       }, [png, o.width, o.height, o.quality]);
       mkdirSync(dirname(o.file), { recursive: true });
-      writeFileSync(o.file, Buffer.from(jpg, 'base64'));
+      // A name that ends in .avif: a tenth of the size, for a picture with nothing behind it when a browser knows no AVIF.
+      const data = Buffer.from(jpg, 'base64');
+      writeFileSync(o.file, o.file.endsWith('.avif') ? await sharp(data).avif({ quality: 52, effort: 5 }).toBuffer() : data);
     }
     await page.close();
   };

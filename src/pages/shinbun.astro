@@ -41,6 +41,7 @@ const over = jstDay(new Date()) >= '2027-01-01';
       <p class="nip-deck"><span data-np-deck></span></p>
       <div class="nip-pic" data-np-pic></div>
       <div class="nip-top">
+        <p class="nip-hut-flat" data-np-hut-flat></p>
         <p>{over ? '12月23日から元日まで、1日1号。一面は、読んだ人の投票で決まりました。' : '1日1号、元日まで。あしたの一面は、読んだ人の投票で決まります。'}</p>
         <nav class="nip-days" aria-label="号をえらぶ">
           {days.map((d, i) => (
@@ -180,6 +181,7 @@ const over = jstDay(new Date()) >= '2027-01-01';
       set('sky', issue.sky.word);
       $('mark').innerHTML = skySign(issue.sky.word);
       set('hut', `観測小屋「${issue.sky.hut(picks)}」`);
+      text('hut-flat', `観測小屋「${issue.sky.hut(picks)}」`);
       $('ads').replaceChildren(...issue.ads.map((s) => paragraph('li', s)));
       text('ad-text', issue.ad.text);
       $('ad-go').replaceChildren('→ ', ...issue.ad.go.split(/(?<=、)/).map((s) => Object.assign(document.createElement('span'), { textContent: s })));

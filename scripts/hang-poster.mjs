@@ -85,9 +85,9 @@ for (const slug of process.argv.slice(2)) {
     ...(hang.row ? [`--row-ink: ${hang.row}`] : []),
   ];
   const colours = ` style="${styles.join('; ')}">`;
-  const ways = ['hung', hang.at === 'right' && 'on-right', hang.at === 'middle' && 'in-middle', hang.walls && 'walls', hang.letters && 'own-letters'].filter(Boolean).join(' ');
+  const ways = ['hung', hang.at === 'right' && 'on-right', hang.at === 'middle' && 'in-middle', hang.walls && 'walls', hang.letters && 'own-letters', hang.wide && 'wide'].filter(Boolean).join(' ');
   if (/poster hung/.test(open)) {
-    writeFileSync(file, html.replace(open, open.replace(/ style="[^"]*">$/, colours).replace(/\bhung( (on-right|in-middle|walls|own-letters))*/, ways)));
+    writeFileSync(file, html.replace(open, open.replace(/ style="[^"]*">$/, colours).replace(/\bhung( (on-right|in-middle|walls|own-letters|wide))*/, ways)));
     console.log(slug, sheet, ink);
     continue;
   }

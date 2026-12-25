@@ -1,15 +1,16 @@
 <!-- 校庭の雪合戦: 紙にぶつかる寸前の雪玉。題は雪玉の丸みにふくらみ、投げた子は豆つぶ -->
 <style>body{background:#1c3ba6}p{position:absolute;left:36px;bottom:32px;font:400 20px/1.6 "Reggae One";color:#1c3ba6}</style>
-<canvas id="c" width="1200" height="1600" style="width:600px;height:800px"></canvas>
+<canvas id="c"></canvas>
 <p>当たったぶんだけ、雪だるま。</p>
 <script>
+const PL=L,PR=R;
 (async()=>{
 const T=['校庭の','雪合戦'];await document.fonts.load('400 100px "Reggae One"',T.join(''));
-const C=document.getElementById('c'),c=C.getContext('2d');c.scale(2,2);
+const C=document.getElementById('c'),c=C.getContext('2d'),W=600+PL+PR;C.width=W*2;C.height=1600;C.style.cssText=`position:absolute;left:${-PL}px;top:0;width:${W}px;height:800px`;c.scale(2,2);c.translate(PL,0);
 let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;
 // 空と地面
-c.fillStyle='#1c3ba6';c.fillRect(0,0,600,800);
-c.fillStyle='#f4f7ff';c.beginPath();c.moveTo(0,690);c.quadraticCurveTo(300,672,600,694);c.lineTo(600,800);c.lineTo(0,800);c.fill();
+c.fillStyle='#1c3ba6';c.fillRect(-PL,0,W,800);
+c.fillStyle='#f4f7ff';c.beginPath();c.moveTo(-PL,690);c.quadraticCurveTo(-PL/2,712,0,690);c.quadraticCurveTo(300,672,600,694);c.quadraticCurveTo(800,712,600+PR,690);c.lineTo(600+PR,800);c.lineTo(-PL,800);c.fill();
 // 投げおわった子
 c.save();c.translate(70,712);c.scale(.95,.95);c.lineCap='round';c.lineJoin='round';
 const L=(w,col,...p)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.stroke()};
@@ -18,7 +19,16 @@ c.fillStyle='#f1c7a6';c.beginPath();c.arc(6,-60,11,0,7);c.fill();c.beginPath();c
 c.fillStyle='#0d1a4d';c.beginPath();c.arc(5,-63,11,Math.PI,0);c.fill();
 c.strokeStyle='#e8321e';c.lineWidth=5;c.beginPath();c.moveTo(16,-62);c.lineTo(-5,-62);c.quadraticCurveTo(-20,-74,-34,-62);c.moveTo(-5,-62);c.quadraticCurveTo(-18,-60,-30,-50);c.stroke();c.restore();
 // 投げた手から広がる集中線
-c.save();c.beginPath();c.rect(0,0,600,684);c.clip();for(let i=0;i<150;i++){const a=-3.3+r()*3.4,d=60+r()*170,w=.003+r()*r()*.022;c.fillStyle=r()<.3?'#dfe8ff':r()<.6?'#5d80e0':'#122a80';c.beginPath();c.moveTo(104+Math.cos(a)*d,648+Math.sin(a)*d);c.lineTo(104+Math.cos(a-w)*1100,648+Math.sin(a-w)*1100);c.lineTo(104+Math.cos(a+w)*1100,648+Math.sin(a+w)*1100);c.fill()}c.restore();
+c.save();c.beginPath();c.rect(-PL,0,W,684);c.clip();for(let i=0;i<150;i++){const a=-3.3+r()*3.4,d=60+r()*170,w=.003+r()*r()*.022;c.fillStyle=r()<.3?'#dfe8ff':r()<.6?'#5d80e0':'#122a80';c.beginPath();c.moveTo(104+Math.cos(a)*d,648+Math.sin(a)*d);c.lineTo(104+Math.cos(a-w)*2200,648+Math.sin(a-w)*2200);c.lineTo(104+Math.cos(a+w)*2200,648+Math.sin(a+w)*2200);c.fill()}c.restore();
+// 横長の画面で見える、左の校庭（600の外だけ）: 校舎と、つぎの雪玉をかかえて待つ相手の3人
+if(PL){const g=c.createLinearGradient(20,0,-170,0);g.addColorStop(0,'rgba(28,59,166,0)');g.addColorStop(1,'rgba(28,59,166,.86)');c.fillStyle=g;c.fillRect(-PL,0,PL+20,686);
+ c.save();c.translate(150,0);
+ const B='#122a80',Y='#ffd95a';c.fillStyle=B;c.fillRect(-900,452,520,244);c.fillRect(-700,392,120,70);c.beginPath();c.moveTo(-714,392);c.lineTo(-640,340);c.lineTo(-566,392);c.fill();
+ c.fillStyle='#f4f7ff';c.beginPath();c.moveTo(-716,390);c.lineTo(-640,336);c.lineTo(-564,390);c.lineTo(-580,390);c.lineTo(-640,350);c.lineTo(-700,390);c.fill();c.beginPath();c.roundRect(-908,444,536,14,7);c.fill();
+ c.beginPath();c.arc(-640,424,20,0,7);c.fill();c.strokeStyle=B;c.lineWidth=4;c.lineCap='round';c.beginPath();c.moveTo(-640,410);c.lineTo(-640,424);c.lineTo(-630,430);c.stroke();
+ for(let j=0;j<2;j++)for(let i=0;i<10;i++){c.fillStyle=(i*3+j*5)%7===1?Y:'#2f51bd';c.fillRect(-884+i*49,480+j*62,34,36);}
+ c.restore();
+}
 // 手から雪玉までの、こぼれた雪のすじ
 for(let i=0;i<520;i++){const k=Math.pow(r(),.8),a=-1.02+(r()-.5)*.95,d=20+k*230;c.fillStyle=`rgba(255,255,255,${.35+r()*.6})`;c.beginPath();c.ellipse(104+Math.cos(a)*d,648+Math.sin(a)*d,(1+r()*7)*(.4+k),.5+r()*1.6,a,0,7);c.fill();}
 // 題をのせる平らな紙
@@ -27,16 +37,16 @@ const t=document.createElement('canvas');t.width=t.height=1400;const q=t.getCont
 const H=(x,y,z)=>{let n=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return n-Math.floor(n)};
 const N=(x,y,z)=>{const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),f=a=>a*a*(3-2*a),u=f(x-X),v=f(y-Y),w=f(z-Z),m=(a,b,k)=>a+(b-a)*k;return m(m(m(H(X,Y,Z),H(X+1,Y,Z),u),m(H(X,Y+1,Z),H(X+1,Y+1,Z),u),v),m(m(H(X,Y,Z+1),H(X+1,Y,Z+1),u),m(H(X,Y+1,Z+1),H(X+1,Y+1,Z+1),u),v),w)};
 const h=(x,y,z)=>N(x*7,y*7,z*7)*.5+N(x*17,y*17,z*17)*.3+N(x*44,y*44,z*44)*.2+N(x*120,y*120,z*120)*.1;
-const cx=690,cy=540,R=730,im=c.getImageData(0,0,1200,1600),P=im.data;
+const cx=690+PL*2,cy=540,R=730,im=c.getImageData(0,0,W*2,1600),P=im.data;
 const A=[250,252,255],B=[150,172,232],K=[28,59,166];
-for(let y=0;y<1380;y++)for(let x=0;x<1200;x++){const X=(x-cx)/R,Y=(y-cy)/R,d=Math.hypot(X,Y);if(d>1.03)continue;
+for(let y=0;y<1380;y++)for(let x=0;x<W*2;x++){const X=(x-cx)/R,Y=(y-cy)/R,d=Math.hypot(X,Y);if(d>1.03)continue;
  const Z=Math.sqrt(Math.max(0,1-d*d)),n=h(X,Y,Z);if(d>.985+(n-.55)*.12)continue;
  const e=.012,nx=(h(X+e,Y,Z)-n)/e,ny=(h(X,Y+e,Z)-n)/e;
  let l=-(X-nx*.1)*.42-(Y-ny*.1)*.62+Z*.62;l=Math.max(0,Math.min(1,l*1.25+.12));
  // 球のふくらみで字を引く
  const k=d<1e-4?1:Math.asin(Math.min(1,d))/d/1.32,u=Math.round(700+X*k*690+nx*.7),v=Math.round(700+Y*k*690+ny*.7);
  const ink=u>=0&&v>=0&&u<1400&&v<1400?D[(v*1400+u)*4+3]/255:0,g=ink*Math.min(1,.45+Math.max(0,n-.3)*4);
- const i=(y*1200+x)*4;for(let j=0;j<3;j++){const a=B[j]+(A[j]-B[j])*l;P[i+j]=a+(K[j]*(.72+.4*l)-a)*g;}P[i+3]=255;}
+ const i=(y*W*2+x)*4;for(let j=0;j<3;j++){const a=B[j]+(A[j]-B[j])*l;P[i+j]=a+(K[j]*(.72+.4*l)-a)*g;}P[i+3]=255;}
 c.putImageData(im,0,0);
 // くだけて飛ぶ雪
 for(let i=0;i<120;i++){const a=r()*6.283,d=366+Math.pow(r(),2)*300,x=345+Math.cos(a)*d,y=270+Math.sin(a)*d,z=1+r()*r()*7;c.fillStyle='#fff';c.beginPath();c.ellipse(x,y,z*(1+r()),z*.7,a,0,7);c.fill();}

@@ -6,3 +6,5 @@
 - The labels stand under the mouths: beside the peak they hid the neighbours' numbers at 360 wide, and a tester could not tell whose they were.
 - Letters already shouted leave their place empty: when the row closed up, a tester pressed the wrong letter in the round of eight.
 - The end: she shouts 「おとしだま」 without knowing about far and near mountains, and it arrives as 「まだおとし」. No page tells it. Records hold ids.
+- What cannot arrive any more is said before the end: `fillable`, `gaps` and `lost` in `logic.js` (time row 「…」 yellow while it can still be filled, red when not, 「※」 for a clash). `lost` must stay false on every way that arrives; the test walks 200 ways a word. A letter may also land before the first one, so look at both ends.
+- 「だまって待つ」 repeats while held and stops at the voice that arrives; it is off when nothing is in the air. 「1つもどす」 skips the empty beats after an arrival: a tester pressed it many times and saw nothing change.

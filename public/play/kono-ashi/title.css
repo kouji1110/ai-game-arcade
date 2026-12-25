@@ -310,6 +310,7 @@
  *   .on-right ポスターが右、言葉が左   .in-middle ポスターがまん中、言葉が左、ボタンが右
  *   --words-top / --menu-up ひとことの始まりと、ボタンの終わり。--words-ink / --row-ink その壁の上の字の色
  *   .own-letters ひとことも、ポスターの字で組む（その字が、持っている字の形にそろっているときだけ）
+ *   .wide   ポスターの絵そのものが、左右へつづく（wide.avif。600×800の紙の、言葉の側に1220、反対の側に480。scripts/lib/hangs.mjs の WIDE）
  */
 @media (min-aspect-ratio: 1/1) {
   #title.poster.hung.on-right {
@@ -339,6 +340,27 @@
   .hung.walls .poster-art::after {
     left: calc(100% - 1px);
     background: var(--wall-r);
+  }
+}
+@media (min-aspect-ratio: 27/20) and (min-height: 600px) and (min-width: 1000px) {
+  .hung.wide .poster-art::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    bottom: 0;
+    left: calc(-100% * 480 / 600);
+    width: calc(100% * 2300 / 600);
+    background: url('wide.avif') center / 100% 100%;
+  }
+  .hung.wide.on-right .poster-art::before {
+    left: calc(-100% * 1220 / 600);
+  }
+  .hung.wide :is(.poster-head, .poster-menu) {
+    z-index: 2;
+  }
+  .hung.wide .poster-link {
+    background: color-mix(in srgb, var(--sheet) 86%, transparent);
   }
 }
 @media (min-aspect-ratio: 27/20) and (min-height: 600px) and (min-width: 1000px) {

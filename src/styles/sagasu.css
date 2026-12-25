@@ -163,6 +163,10 @@
   line-height: 1.45;
   white-space: nowrap;
 }
+/* The lines fade out at the edge of the window: a letter cut in two looked like a mistake. */
+.sg-rows .sg-row {
+  mask-image: linear-gradient(90deg, transparent, #000 clamp(28px, 7vw, 96px), #000 calc(100% - clamp(28px, 7vw, 96px)), transparent);
+}
 .sg-row i {
   font-style: normal;
 }

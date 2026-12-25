@@ -5,9 +5,9 @@
 <pattern id="dot" width="44" height="44" patternUnits="userSpaceOnUse" patternTransform="rotate(12)"><circle cx="11" cy="11" r="5" fill="#f7ecd2" opacity=".7"/><circle cx="33" cy="33" r="5" fill="#f7ecd2" opacity=".7"/></pattern>
 <pattern id="bar" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><path d="M0 6H26" stroke="#a5d8f7" stroke-width="5" opacity=".4"/></pattern>
 <pattern id="chk" width="52" height="52" patternUnits="userSpaceOnUse" patternTransform="rotate(8)"><path d="M0 0H26V26H0ZM26 26H52V52H26Z" fill="#4a5cae"/></pattern>
-<filter id="cloth" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9 .25" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .5 -.22"/></filter>
+<filter id="cloth" filterUnits="userSpaceOnUse" x="-1240" y="0" width="2340" height="800"><feTurbulence type="fractalNoise" baseFrequency=".9 .25" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .5 -.22"/></filter>
 </defs>
-<rect width="600" height="800" fill="#1c2555"/>
+<rect x="-1240" width="2340" height="800" fill="#1c2555"/>
 <!-- 月 = 寝顔。片目だけ、こちらを見ている -->
 <g transform="translate(408 268) rotate(12)">
 <circle r="146" fill="#f7ecd2"/>
@@ -17,13 +17,15 @@
 <path d="M-6 72q14 -9 24 1" fill="none" stroke="#1c2555" stroke-width="8" stroke-linecap="round"/>
 </g>
 <!-- うしろの山 -->
-<path d="M0 520Q110 380 230 430 330 330 470 372 560 390 600 350V800H0Z" fill="#26337a"/>
-<path d="M0 520Q110 380 230 430 330 330 470 372 560 390 600 350V800H0Z" fill="url(#bar)"/>
-<path d="M0 536Q112 396 232 446 332 346 470 388 556 404 600 368" fill="none" stroke="#f7ecd2" stroke-width="3" stroke-dasharray="12 10" opacity=".6"/>
+<path d="M-1240 600C-1140 560 -1060 680 -960 640 C-800 560 -640 600 -500 560 -330 510 -180 640 0 520Q110 380 230 430 330 330 470 372 560 390 600 350C660 296 760 330 840 380 920 430 1000 400 1100 440V800H-1240Z" fill="#26337a"/>
+<path d="M-1240 600C-1140 560 -1060 680 -960 640 C-800 560 -640 600 -500 560 -330 510 -180 640 0 520Q110 380 230 430 330 330 470 372 560 390 600 350C660 296 760 330 840 380 920 430 1000 400 1100 440V800H-1240Z" fill="url(#bar)"/>
+<path d="M-1240 616C-1140 576 -1060 696 -960 656 C-800 576 -640 616 -500 576 -330 526 -180 656 0 536Q112 396 232 446 332 346 470 388 556 404 600 368C660 314 760 348 840 398 920 448 1000 418 1100 458" fill="none" stroke="#f7ecd2" stroke-width="3" stroke-dasharray="12 10" opacity=".6"/>
 <!-- 前のふとんの山。はぎ合わせ -->
-<clipPath id="front"><path id="hill" d="M0 640C70 520 170 470 262 512 330 544 352 604 430 588 510 570 540 500 600 482V800H0Z"/></clipPath>
+<clipPath id="front"><path id="hill" d="M-1240 660C-1140 620 -1060 690 -960 670 -840 646 -760 700 -700 850 -500 980 -240 980 -90 850 -60 790 -40 710 0 640 70 520 170 470 262 512 330 544 352 604 430 588 510 570 540 500 600 482 680 458 740 520 820 560 920 610 1000 560 1100 540V800H-1240Z"/></clipPath>
 <g clip-path="url(#front)">
-<rect width="600" height="800" fill="#3d4fa0"/>
+<rect x="-1240" width="2340" height="800" fill="#3d4fa0"/>
+<path d="M-1240 400H-700L-716 800H-1240Z" fill="#2f3f8c"/><path d="M-700 400H-430L-420 800H-716Z" fill="#35459a"/><path d="M-430 400H-190L-206 800H-420Z" fill="#2f3f8c"/><path d="M-430 400H-190L-206 800H-420Z" fill="url(#bar)"/><path d="M-190 400H0V800H-206Z" fill="#3a4c98"/><path d="M600 400H790L776 800H600Z" fill="#35459a"/><path d="M790 400H1100V800H776Z" fill="#3a4c98"/><path d="M790 400H1100V800H776Z" fill="url(#chk)"/>
+<path d="M-700 400L-716 800M-430 400L-420 800M-190 400L-206 800M0 400V800M600 400V800M790 400L776 800" stroke="#f7ecd2" stroke-width="3" stroke-dasharray="9 9" opacity=".7"/>
 <path d="M0 400H142L118 800H0Z" fill="#2f3f8c"/><path d="M0 400H142L118 800H0Z" fill="url(#dot)"/>
 <path d="M142 400H318L330 800H118Z" fill="#35459a"/>
 <path d="M318 400H468L482 800H330Z" fill="#3a4c98"/><path d="M318 400H468L482 800H330Z" fill="url(#chk)"/>
@@ -31,8 +33,8 @@
 <path d="M142 400L118 800M318 400L330 800M468 400L482 800" stroke="#f7ecd2" stroke-width="3" stroke-dasharray="9 9" opacity=".7"/>
 </g>
 <!-- 道 = ふとんのふち -->
-<path d="M0 640C70 520 170 470 262 512 330 544 352 604 430 588 510 570 540 500 600 482" fill="none" stroke="#f0705e" stroke-width="44"/>
-<path d="M0 640C70 520 170 470 262 512 330 544 352 604 430 588 510 570 540 500 600 482" fill="none" stroke="#f7ecd2" stroke-width="6" stroke-dasharray="24 18" stroke-linecap="round"/>
+<path d="M-1240 660C-1140 620 -1060 690 -960 670 -840 646 -760 700 -700 850 -500 980 -240 980 -90 850 -60 790 -40 710 0 640 70 520 170 470 262 512 330 544 352 604 430 588 510 570 540 500 600 482 680 458 740 520 820 560 920 610 1000 560 1100 540" fill="none" stroke="#f0705e" stroke-width="44"/>
+<path d="M-1240 660C-1140 620 -1060 690 -960 670 -840 646 -760 700 -700 850 -500 980 -240 980 -90 850 -60 790 -40 710 0 640 70 520 170 470 262 512 330 544 352 604 430 588 510 570 540 500 600 482 680 458 740 520 820 560 920 610 1000 560 1100 540" fill="none" stroke="#f7ecd2" stroke-width="6" stroke-dasharray="24 18" stroke-linecap="round"/>
 <!-- 車 -->
 <g transform="translate(200 470) rotate(6) scale(2.1)">
 <path d="M18 -12L140 -46Q160 -10 144 24Z" fill="#ffcf3a" opacity=".8"/>
@@ -43,5 +45,5 @@
 <!-- 題: 上は大きく、下は布の上 -->
 <g fill="#f7ecd2"><text x="30" y="108" font-size="96" textLength="506">ふとんまで</text>
 <text x="36" y="742" font-size="126" textLength="528" stroke="#1c2555" stroke-width="16" paint-order="stroke" stroke-linejoin="round">寝たふり</text></g>
-<rect width="600" height="800" filter="url(#cloth)" opacity=".28"/>
+<rect x="-1240" width="2340" height="800" filter="url(#cloth)" opacity=".28"/>
 </svg>

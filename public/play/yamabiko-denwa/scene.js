@@ -300,6 +300,27 @@ function bubble(c, t, tx, ty, size, P) {
   text(c, t, x, y, size, INK);
 }
 
+function resting(c, P, x, y, n) {
+  const z = Math.max(12, 12.5 * P.s);
+  c.font = `700 ${z}px 'Hiragino Sans','Noto Sans JP',sans-serif`;
+  const w = c.measureText('返事中').width + 12;
+  const h = z * 2 + 10;
+  const cx = Math.max(w / 2 + 4, Math.min(P.w - w / 2 - 4, x));
+  c.fillStyle = INK;
+  c.beginPath();
+  c.roundRect(cx - w / 2 - 2, y - h / 2 - 2, w + 4, h + 4, 10);
+  c.fill();
+  c.fillStyle = '#ff9d92';
+  c.beginPath();
+  c.roundRect(cx - w / 2, y - h / 2, w, h, 8);
+  c.fill();
+  c.fillStyle = INK;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText('返事中', cx, y - z / 2);
+  c.fillText(`あと${n}`, cx, y + z / 2 + 2);
+}
+
 /** v: { P, sky, yama:[{m, d, busy, open, want, say, fell}], lets:[{ch,x,y}], heard, shout, gran, others:[{by,open}] , t } */
 export function paint(c, v) {
   const { P } = v;
@@ -343,8 +364,11 @@ export function paint(c, v) {
       c.textBaseline = 'middle';
       c.fillText(tag, tx, ty + (z + 9) / 2 + 0.5);
     }
-    [...y.say].forEach((ch, k) => ball(c, ch, x + sideOf(P, i) * (56 + k * 18) * s, py + (44 + k * 36) * s, 17 * s, { fill: '#ffe14a' }));
+    // いまさけぶと、ほかの声とぶつかる山は、字が赤い
+    [...y.say].forEach((ch, k) => ball(c, ch, x + sideOf(P, i) * (56 + k * 18) * s, py + (44 + k * 36) * s, 17 * s, { fill: y.clash ? '#ff9d92' : '#ffe14a' }));
+    // 返事の途中の山は、次の声を聞かない
+    if (y.rest) resting(c, P, x + sideOf(P, i) * 68 * s, py + 42 * s, y.rest);
   });
-  bubble(c, v.heard, P.gran.x - 4, P.gran.y - 62 * P.s, P.small ? 19 : 24, P);
+  bubble(c, v.heard.replace(/…{3,}/g, '……'), P.gran.x - 4, P.gran.y - 62 * P.s, P.small ? 19 : 24, P);
   for (const l of v.lets) ball(c, l.ch, l.x, l.y, 17 * P.s);
 }

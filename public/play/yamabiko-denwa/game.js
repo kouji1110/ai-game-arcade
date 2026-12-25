@@ -1,4 +1,4 @@
-import { begin, canSay, echoes, far, flying, free, heard, order, over, own, replay, shout, solve, wait, won } from './logic.js';
+import { begin, canSay, echoes, far, fillable, flying, free, gaps, heard, lost, order, over, own, replay, shout, solve, wait, won } from './logic.js';
 import { LAST, STAGES, ownDone, reply } from './stages.js';
 import { INK, along, ball, other, paint, place, tagOf, text } from './scene.js';
 import { hush, sfx, sound } from './sound.js';
@@ -86,6 +86,8 @@ function open(i, stage = STAGES[i]) {
   mode = 'play';
   script = null;
   start(stage, []);
+  warned = false;
+  hintAt = 0;
   $('when').textContent = stage.when ?? '自分の言葉';
   lead();
   $('say').textContent = `「${stage.say}」`;
@@ -138,7 +140,12 @@ const step = (mv, tell = true) => {
   }
   if (tell) moves = [...moves, mv];
   pick = -1;
-  if (hintAt) (lead(), (hintAt = 0));
+  if (mode === 'play') {
+    const was = warned;
+    if (hintAt || warned || trouble()) advise();
+    // はじめての人には、1回めの声で、山のきまりを言う
+    if (mv && !was && !warned && !count() && g.shouts.length === 1) lead('さけんだ山は、返し終わるまで|次の声を聞かない。');
+  }
   show(true);
   return true;
 };
@@ -161,6 +168,25 @@ function hint(t) {
   hintAt = now;
 }
 
+/* ---- すきまと、ぶつかり ---- */
+/** このままでは伝わらないと決まったら、そのわけ（やり終える前に言う） */
+function trouble() {
+  if (new Set(g.lands.map((l) => l.at)).size < g.lands.length) return '2つが同じ時に届くと、ぶつかる。「1つもどす」でやり直せる。';
+  if (lost(g)) return 'すきまがあくと、伝わらない。「1つもどす」でやり直せる。';
+  return '';
+}
+let warned = false;
+/** 上の一言を、いまの場面に合わせる */
+function advise() {
+  const t = trouble();
+  warned = !!t;
+  hintAt = 0;
+  if (t) {
+    lead(t);
+    $('live').textContent = t;
+  } else lead();
+}
+
 /* ---- 下の板 ---- */
 function show(slide = false) {
   const st = g.stage;
@@ -173,14 +199,17 @@ function show(slide = false) {
       for (const e of echoes(m, tray[pick].ch, far(g, i))) cell[e.in - 1].push({ ch: e.ch });
     });
   }
+  const hole = new Set(gaps(g));
   $('cells').replaceChildren(
     ...cell.map((q, i) => {
       const b = document.createElement('div');
       b.dataset.n = i + 1;
       const real = q.filter((z) => z.in);
       const may = q.filter((z) => !z.in);
-      b.textContent = real.length > 1 ? '※' : (real[0]?.ch ?? may[0]?.ch ?? '');
-      b.className = real.length > 1 || (real.length && may.length) ? 'bad' : real.length ? 'in' : may.length ? 'may' : '';
+      const clash = real.length > 1 || (real.length > 0 && may.length > 0);
+      const empty = !q.length && hole.has(g.t + i + 1);
+      b.textContent = clash ? '※' : (real[0]?.ch ?? may[0]?.ch ?? (empty ? '…' : ''));
+      b.className = clash ? 'bad' : real.length ? 'in' : may.length ? 'may' : empty ? (fillable(g, g.t + i + 1) ? 'gap' : 'gap lost') : '';
       return b;
     }),
   );
@@ -189,7 +218,7 @@ function show(slide = false) {
     void $('cells').offsetWidth;
     $('cells').classList.add('slide');
   }
-  $('belt').setAttribute('aria-label', `これから届く字: ${cell.flatMap((q, i) => q.filter((z) => z.in).map((z) => `${i + 1}つあとに「${z.ch}」`)).join('、') || 'まだない'}`);
+  $('belt').setAttribute('aria-label', `これから届く字: ${cell.flatMap((q, i) => q.filter((z) => z.in).map((z) => `${i + 1}つあとに「${z.ch}」`)).join('、') || 'まだない'}${hole.size ? '。あいだに、すきまがある' : ''}`);
   $('voices').replaceChildren(
     ...tray.map(({ ch, used }, k) => {
       const b = document.createElement('button');
@@ -205,7 +234,8 @@ function show(slide = false) {
     b.disabled = !playing;
     b.setAttribute('aria-label', `${far(g, i)}つで届く山${tagOf(m) ? `（${tagOf(m)}）` : ''}${free(g, i) ? '' : '。いまは返事の途中'}`);
   });
-  $('wait').disabled = !playing || g.t >= 14;
+  // 何も飛んでいなければ、待っても何も起きない
+  $('wait').disabled = !playing || g.t >= 14 || !flying(g);
   $('undo').disabled = !moves.length;
   $('model').hidden = no < 0 ? !moves.length : (save.tries[st.id] ?? 0) < 3 && !save.won[st.id];
 }
@@ -214,7 +244,7 @@ function choose(k) {
   sfx.wake();
   sfx.pick();
   pick = pick === k ? -1 : k;
-  if (hintAt) (lead(), (hintAt = 0));
+  if (hintAt) advise();
   show();
   $('voices').children[k]?.focus({ preventScroll: true });
   guide();
@@ -231,13 +261,16 @@ function guide() {
 function undo() {
   if (!moves.length || !['play', 'end', 'roll'].includes(mode)) return;
   mode = 'play';
-  start(g.stage, moves.slice(0, -1));
+  // 声が届いたあとの「待つ」は、何もない所を1つずつもどることになるので、まとめてもどす
+  let list = moves.slice(0, -1);
+  while (list.length && list.at(-1) === null && !flying(replay(g.stage, list))) list = list.slice(0, -1);
+  start(g.stage, list);
   back();
 }
 function back() {
   $('after').hidden = true;
   $('during').hidden = false;
-  lead();
+  advise();
   show();
   layout();
 }
@@ -317,6 +350,8 @@ function view() {
         want: sel,
         way: sel || g.busy[i] > t,
         say: sel ? echoes(m, tray[pick].ch).map((e) => e.ch).filter((ch, k, a) => !k || ch !== a[0]).join('') : '',
+        clash: sel && echoes(m, tray[pick].ch, far(g, i)).some((e) => g.lands.some((l) => l.at === g.t + e.in)),
+        rest: mode === 'play' ? Math.max(0, g.busy[i] - g.t) : 0,
         look: mode === 'end' ? 1 : -1,
         fell: fellAt[i] === undefined ? 0 : Math.max(0, Math.min(1, (now - fellAt[i]) / 0.7)),
       };
@@ -344,6 +379,10 @@ function finish() {
   }
   ok ? sfx.win() : sfx.miss();
   const said = ok ? (st.done ?? ownDone(st.say)) : reply(st, h, tried);
+  // わけは下に出るので、上の一言はもとにもどす
+  warned = false;
+  hintAt = 0;
+  lead();
   after(said, ok ? `さけんだ順「${order(g)}」` : h.includes('※') ? '同じ時に届くと、ぶつかる' : h.includes('…') ? 'すきまなく届くと、言葉になる' : no === 0 ? '遠い山の声は、おくれて届く' : `さけんだ順「${order(g)}」`);
   const last = no === STAGES.length - 1;
   if (ok) {
@@ -511,6 +550,7 @@ let from = null;
 function sheet(html) {
   from = document.activeElement;
   FirstHand.hide();
+  release();
   $('card').innerHTML = html;
   $('sheet').hidden = false;
   $('card').querySelector('[data-shut]')?.addEventListener('click', shut);
@@ -519,7 +559,7 @@ function shut() {
   $('sheet').hidden = true;
   from?.focus?.({ preventScroll: true });
 }
-const HELP = `<h2 id="cardTitle">遊び方</h2><ul><li>字を1つ押して、山を1つ押すと、その山へさけびます。声は山にはね返って、ばあちゃんに届きます。</li><li>山の数字は、あと何回で届くか。さけぶか「だまって待つ」を1回押すと、時間が1つ進みます。</li><li>紺色の9つのますは、これから届く字。左から順に聞こえます。黄色は、いまえらんだ字が入る所。赤い所は、ほかの字とぶつかります。すきまなく言葉になれば、伝わります。</li><li>返しおわるまで、その山は次の声を聞きません。</li><li class="keys">キーボード: 左右の矢印で字、1〜4で山（1がいちばん遠い）。スペースで待つ、Zで1つもどす。</li></ul><button class="btn main" data-shut>とじる</button>`;
+const HELP = `<h2 id="cardTitle">遊び方</h2><ul><li>字を1つ押して、山を1つ押すと、その山へさけびます。声は山にはね返って、ばあちゃんに届きます。</li><li>山の数字は、あと何回で届くか。さけぶか「だまって待つ」を1回押すと、時間が1つ進みます。長くおすと、つづけて待てます。</li><li>紺色の9つのますは、これから届く字。左から順に聞こえます。黄色は、いまえらんだ字が入る所。赤い所は、ほかの字とぶつかります。「…」はすきまで、赤い「…」は、もううめられません。すきまなく言葉になれば、伝わります。</li><li>返しおわるまで、その山は次の声を聞きません。</li><li class="keys">キーボード: 左右の矢印で字、1〜4で山（1がいちばん遠い）。スペースで待つ、Zで1つもどす。</li></ul><button class="btn main" data-shut>とじる</button>`;
 function help() {
   sheet(HELP);
   $('card').querySelector('[data-shut]').focus({ preventScroll: true });
@@ -578,15 +618,39 @@ addEventListener('keydown', (e) => {
     pick = -1;
     choose(to);
   } else if (/^[1-4]$/.test(k) && !e.repeat && g.stage.yama[k - 1]) call(k - 1);
-  else if (k === ' ' && !e.repeat && e.target?.tagName !== 'BUTTON') (e.preventDefault(), $('wait').click());
-  else if (k === ' ' && $('voices').contains(e.target)) (e.preventDefault(), $('wait').click());
+  else if (k === ' ' && (e.target?.tagName !== 'BUTTON' || e.target === $('wait') || $('voices').contains(e.target))) keyWait(e);
+  else if (k === 'enter' && e.target === $('wait')) keyWait(e);
 });
 $('go').onclick = () => (sfx.wake(), open(Math.max(0, nextUp())));
 $('goList').onclick = list;
 $('goHelp').onclick = $('help').onclick = help;
 $('home').onclick = title;
 $('sound').onclick = $('titleSound').onclick = mute;
-$('wait').onclick = () => mode === 'play' && step(null);
+/* 「だまって待つ」は、長くおすと、つづけて待つ */
+const waits = () => mode === 'play' && !$('wait').disabled && step(null);
+let holding = 0;
+let waited = 0;
+const release = () => (clearTimeout(holding), (holding = 0));
+function hold(ms) {
+  // 声が1つ届いたら止まる。行きすぎると、もう間に合わない
+  holding = setTimeout(() => (waits() && !g.lands.some((l) => l.at === g.t) ? hold(260) : release()), ms);
+}
+$('wait').addEventListener('pointerdown', (e) => {
+  if (e.button) return;
+  release();
+  if (waits()) hold(420);
+});
+for (const t of ['pointerup', 'pointercancel', 'pointerleave', 'blur']) $('wait').addEventListener(t, release);
+addEventListener('pointerup', release);
+$('wait').addEventListener('contextmenu', (e) => e.preventDefault());
+/* キーボードは、押しっぱなしでも同じ速さ。指とマウスの click は、上で数えてある */
+function keyWait(e) {
+  e.preventDefault();
+  if (e.repeat && performance.now() - waited < 260) return;
+  waited = performance.now();
+  waits();
+}
+$('wait').onclick = (e) => e.detail === 0 && waits();
 $('undo').onclick = undo;
 $('model').onclick = model;
 addEventListener('resize', layout);

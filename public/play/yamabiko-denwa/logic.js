@@ -49,6 +49,23 @@ export function shout(g, k, i) {
 }
 export const wait = (g) => ((g.t += 1), true);
 export const flying = (g) => g.lands.some((l) => l.at > g.t);
+/** t に届く字を、これから作れるか（山が空くのを待てば、間に合う山があるか）。どの字かは見ない */
+export const fillable = (g, t) =>
+  g.rest.length > 0 && g.stage.yama.some((m, i) => echoes(m, 'あ', far(g, i)).some((e) => t - e.in >= Math.max(g.t, g.busy[i])));
+/** はじめに届く字と、さいごに届く字のあいだで、まだ何もない時刻 */
+export function gaps(g) {
+  const at = new Set(g.lands.map((l) => l.at));
+  const out = [];
+  for (let t = Math.min(...at) + 1; t < Math.max(...at); t++) if (!at.has(t)) out.push(t);
+  return out;
+}
+/** もう、切れずには届かない: うまらないすきまがあるか、残りの字が、前にもうしろにもつながらない */
+export function lost(g) {
+  if (gaps(g).some((t) => !fillable(g, t))) return true;
+  if (!g.rest.length || !g.shouts.length || gaps(g).length) return false;
+  const at = g.lands.map((l) => l.at);
+  return !fillable(g, Math.max(...at) + 1) && !fillable(g, Math.min(...at) - 1);
+}
 export const over = (g) => !g.rest.length && !flying(g);
 
 /** ばあちゃんに聞こえたもの。間があくと「…」、2つぶつかると「※」 */

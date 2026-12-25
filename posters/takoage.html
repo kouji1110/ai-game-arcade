@@ -2,9 +2,9 @@
 <style>body{background:#a9d6ea}svg,canvas{position:absolute;inset:0;width:600px;height:800px}</style>
 <svg viewBox="0 0 600 800"><defs>
   <linearGradient id="s" x2="0" y2="1"><stop offset="0" stop-color="#4fa6cf"/><stop offset=".42" stop-color="#a5d5ea"/><stop offset=".9" stop-color="#eaf4f3"/></linearGradient>
-  <filter id="b" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".004 .22" numOctaves="3" seed="8"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.500 -.62"/></filter>
-  </defs><rect width="600" height="800" fill="url(#s)"/><g transform="rotate(-4 300 400)"><rect x="-80" y="-60" width="760" height="920" filter="url(#b)" opacity=".5"/></g></svg>
-<canvas id="c" width="1200" height="1600"></canvas>
+  <filter id="b" filterUnits="userSpaceOnUse" x="-1400" y="-200" width="2700" height="1200"><feTurbulence type="fractalNoise" baseFrequency=".004 .22" numOctaves="3" seed="8"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.500 -.62"/></filter>
+  </defs><rect x="-1240" width="2340" height="800" fill="url(#s)"/><g transform="rotate(-4 300 400)"><rect x="-1400" y="-200" width="2700" height="1200" filter="url(#b)" opacity=".5"/></g></svg>
+<canvas id="c"></canvas>
 <svg viewBox="0 0 600 800">
   <g transform="translate(210 226) rotate(-13)">
     <path d="M-150-196h300v392h-300z" fill="#1c1a1c" opacity=".12" transform="translate(12 16)"/>
@@ -14,7 +14,7 @@
   </g>
 </svg>
 <script>
-const c=document.getElementById('c').getContext('2d');c.scale(2,2);c.fillStyle=c.strokeStyle='#1c1a1c';c.lineCap='round';
+const C=document.getElementById('c'),c=C.getContext('2d'),W=600+L+R;C.width=W*2;C.height=1600;C.style.left=`${-L}px`;C.style.width=`${W}px`;c.scale(2,2);c.translate(L,0);c.fillStyle=c.strokeStyle='#1c1a1c';c.lineCap='round';
 // [太さ, 3次曲線] を1本につなぐ。太い所が字、細い所が糸
 const thin=2.8,pts=[];let P=[250,392];
 const seg=(w,...q)=>{const[a,b,d,e,f,g]=q,[x,y]=P,n=Math.hypot(f-x,g-y)/.5+60|0;for(let i=0;i<n;i++){const t=i/n,u=1-t;pts.push([u*u*u*x+3*u*u*t*a+3*u*t*t*d+t*t*t*f,u*u*u*y+3*u*u*t*b+3*u*t*t*e+t*t*t*g,w]);}P=[f,g];};
@@ -27,8 +27,16 @@ seg(thin,110,764,300,772,434,752);
 c.beginPath();pts.forEach((p,i)=>{let w=0,n=0;for(let j=-32;j<=32;j+=2){const q=pts[i+j];if(q){w+=q[2];n++;}}c.beginPath();c.arc(p[0],p[1],w/n/2,0,7);c.fill();});
 // てんてんは、からす2羽
 c.lineWidth=6;for(const[x,y,k]of[[272,622,1.15],[304,596,1]]){c.beginPath();c.moveTo(x-15*k,y-9*k);c.quadraticCurveTo(x-6*k,y-10*k,x,y);c.quadraticCurveTo(x+9*k,y-9*k,x+18*k,y-5*k);c.stroke();}
+// 横長の画面で見える、遠い山と家と、よその子の凧（600の外）
+if(L){const M=(x,w,h,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(x-w,792);c.quadraticCurveTo(x-w*.35,792-h*.5,x,792-h);c.quadraticCurveTo(x+w*.4,792-h*.45,x+w,792);c.fill();};
+ c.save();c.beginPath();c.rect(-L,0,L,800);c.rect(600,0,R,800);c.clip();
+ M(-1150,300,110,'#cfe6ee');M(-780,330,150,'#c3dfe9');M(-420,300,96,'#cfe6ee');M(-165,150,46,'#d6eaf0');M(790,180,84,'#cfe6ee');M(1010,260,130,'#c3dfe9');c.restore();
+ const K=(x,y,z,a,col,tx,ty)=>{c.save();c.strokeStyle='#1c1a1c';c.lineWidth=1.2;c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x+20,y+150,tx-90,ty-60,tx,ty);c.stroke();c.translate(x,y);c.rotate(a);c.scale(z,z);c.fillStyle='#fbf7ec';c.fillRect(-15,-20,30,40);c.fillStyle=col;c.fillRect(-15,-20,30,9);c.beginPath();c.arc(0,4,8,0,7);c.fill();c.strokeStyle='#1c1a1c';c.lineWidth=2;c.strokeRect(-15,-20,30,40);c.beginPath();c.moveTo(-6,20);c.quadraticCurveTo(-14,40,-4,56);c.moveTo(6,20);c.quadraticCurveTo(0,42,12,58);c.stroke();c.restore();};
+ K(-120,340,1.25,-.2,'#d8321f',-20,776);K(800,250,1.1,.18,'#2f6fa8',700,770);
+ const H=(x,y,col)=>{c.fillStyle=col;c.fillRect(x-5,y-23,10,13);c.fillStyle='#1c1a1c';c.beginPath();c.arc(x,y-27,4.5,0,7);c.fill();c.fillRect(x-5,y-11,4,12);c.fillRect(x+1,y-11,4,12);};
+ H(-14,800,'#2f6fa8');H(694,790,'#d8321f');}
 // 雪の田んぼと、人
-c.fillStyle='#fbfdfb';c.beginPath();c.moveTo(0,786);c.quadraticCurveTo(300,762,600,772);c.lineTo(600,800);c.lineTo(0,800);c.fill();
+c.fillStyle='#fbfdfb';c.beginPath();c.moveTo(-L,770);c.quadraticCurveTo(-L/2,800,0,786);c.quadraticCurveTo(300,762,600,772);c.quadraticCurveTo(820,784,600+R,768);c.lineTo(600+R,800);c.lineTo(-L,800);c.fill();
 c.strokeStyle='#8fbfd4';c.lineWidth=3.500;c.beginPath();c.moveTo(447,776);c.lineTo(486,787);c.stroke();
 c.fillStyle='#d8321f';c.fillRect(442,752,10,13);c.fillStyle='#1c1a1c';c.beginPath();c.arc(447,748,4.500,0,7);c.fill();c.fillRect(442,764,4,12);c.fillRect(448,764,4,12);c.fillRect(434,751,10,3.500);
 </script>

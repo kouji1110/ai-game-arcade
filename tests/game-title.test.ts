@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { HANGS } from '../scripts/lib/hangs.mjs';
+import { HANGS, WIDE } from '../scripts/lib/hangs.mjs';
 
 // The puzzles open on the same kind of poster (review, 2026-12-23: 「はじめの画面に3つの流儀」).
 // Games are self-contained, so each keeps its own copy of the sheet; this keeps the copies the same.
@@ -67,5 +67,20 @@ describe.each(posters)('the first screen of %s', (slug) => {
     expect(html).toMatch(/<div class="poster-art" aria-hidden="true"><img src="poster\.jpg" alt=""/);
     // The title stands in the picture only, so the heading has to stay for people who cannot see it.
     expect(html).toMatch(/<h1[^>]*>[^]+?<\/h1>/);
+  });
+});
+
+// A poster that goes on over the wall (wide.avif): the picture, the class and the numbers in the sheet belong together.
+describe('the wide posters', () => {
+  const wide = posters.filter((slug) => (HANGS as Record<string, { wide?: boolean }>)[slug]?.wide);
+
+  it('have their picture, and only they', () => {
+    expect(posters.filter((slug) => existsSync(join(PLAY, slug, 'wide.avif')))).toEqual(wide);
+    for (const slug of wide) expect(readFileSync(join(PLAY, slug, 'index.html'), 'utf8')).toMatch(/class="[^"]*\bhung\b[^"]*\bwide\b/);
+  });
+
+  it('are as wide as the sheet thinks', () => {
+    const [far, near] = WIDE;
+    for (const part of [`-100% * ${near} / 600`, `-100% * ${far} / 600`, `100% * ${far + 600 + near} / 600`]) expect(sheet).toContain(part);
   });
 });

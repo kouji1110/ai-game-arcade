@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { answer, begin, canSay, echoes, free, heard, inOrder, own, replay, shout, solve, wait, won } from '../public/play/yamabiko-denwa/logic.js';
+import { answer, begin, canSay, echoes, free, heard, inOrder, lost, own, replay, shout, solve, wait, won } from '../public/play/yamabiko-denwa/logic.js';
 import { LAST, STAGES, reply } from '../public/play/yamabiko-denwa/stages.js';
 
 describe('やまびこ電話', () => {
@@ -42,6 +42,16 @@ describe('やまびこ電話', () => {
     expect(canSay('っき')).toBe(false);
     expect(canSay('カニ')).toBe(false);
     expect(canSay('ばなな')).toBe(true);
+  });
+  it('says that it is too late only when it is', () => {
+    // Never on any way that arrives.
+    for (const s of STAGES) for (const w of solve(s, { limit: 200, long: 12 })) for (let n = 0; n <= w.length; n++) expect(lost(replay(s, w.slice(0, n))), `${s.say} ${JSON.stringify(w)} ${n}`).toBe(false);
+    // A tester waited until 「お」 had arrived, with 「い」 still in hand, and nothing told them (2026-12-26).
+    const g = begin(STAGES[0]!);
+    shout(g, 0, 0);
+    expect(lost(g)).toBe(false);
+    while (g.t < g.lands[0]!.at) wait(g);
+    expect(lost(g)).toBe(true);
   });
   it('ends on the same letters in another order', () => {
     expect([...LAST.heard].toSorted()).toEqual([...LAST.say].toSorted());

@@ -245,11 +245,16 @@
   }
 
   .play-bar-title {
+    /* A long title takes two small lines: 「あとだしは、0.2秒…」 did not say which game it was. */
+    display: -webkit-box;
     overflow: hidden;
-    font-size: var(--fs-sm);
+    font-size: var(--fs-xs);
     font-weight: 800;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.35;
+    word-break: auto-phrase;
+    --ph: 1;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
 
   /* The game keeps its own shape, as large as the space under the bar allows. */
