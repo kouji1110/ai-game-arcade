@@ -37,37 +37,35 @@ const others = people
 
 <BaseLayout
   title="ふたりの目で（いくつもの一生）"
-  description={`別々に生きている2人の一生が、重なった${MOMENTS.length}の瞬間。同じ場面をかたほうの目で見てから、もうかたほうの目で見ます。`}
+  description={`別々に生きている2人の一生が、重なった${MOMENTS.length}の瞬間。まばたきすると、同じ場面が相手の目で見えます。`}
 >
-  <div class="fu-page">
-    <header class="page-head">
-      <p class="back"><a href={livesPath(base)}>&larr; いくつもの一生</a></p>
+  <div class="fu-page" data-fu-page>
+    <header class="fu-title">
+      <a href={livesPath(base)}>← いくつもの一生</a>
       <h1>ふたりの目で</h1>
-      <p>別々の一生が、重なった瞬間が{MOMENTS.length}あります。絵を押すと、同じことを相手の目で見られます。</p>
     </header>
 
-    <nav class="fu-years" data-fu-years aria-label="年でえらぶ" hidden>
-      {moments.map((m) => <a class="num" href={`#${m.id}`} aria-label={`${m.year}年 ${m.title}`}>{m.year}</a>)}
-    </nav>
     <ol class="fu-list" data-fu-list>
       {
-        moments.map((m) => (
-          <li class="fu" id={m.id} data-fu style={`--x:${m.at[0]}%;--y:${m.at[1]}%`}>
-            <h2>
-              <b class="num">{m.year}</b>
-              <span>{m.title}</span>
-            </h2>
+        moments.map((m, n) => (
+          <li class:list={['fu', n === 0 && 'is-here']} id={m.id} data-fu style={`--x:${m.at[0] / 100};--ha:${m.eyes[0].hue};--hb:${m.eyes[1].hue}`}>
             <div class="fu-stage" data-fu-stage>
               {m.eyes.map((e, i) => (
                 <div class={`fu-view fu-${i ? 'b' : 'a'}`}>
-                  <FutariArt id={m.id} side={i ? 1 : 0} hue={e.hue} label={`${e.short}の目で見た絵。${e.sees}`} />
+                  <FutariArt id={m.id} side={i ? 1 : 0} hue={e.hue} name={`fu-${m.id}-${i}`} label={`${e.short}の目で見た絵。${e.sees}`} />
                 </div>
               ))}
+              <span class="fu-lid" aria-hidden="true"></span>
+              <span class="fu-lid is-low" aria-hidden="true"></span>
             </div>
             <div class="fu-side">
-              <div class="fu-words">
+              <h2>
+                <b><span class="num">{m.year}</span>年。架空の2人が見た同じ場面</b>
+                <span>{m.title}</span>
+              </h2>
+              <div class="fu-words" aria-live="polite">
                 {m.eyes.map((e, i) => (
-                  <div class={`fu-say hue fu-${i ? 'b' : 'a'}`} style={`--hue:${e.hue}`}>
+                  <div class={`fu-say fu-${i ? 'b' : 'a'}`}>
                     <p class="fu-who">
                       {e.short}の目<small>{e.age}歳</small>
                     </p>
@@ -77,7 +75,7 @@ const others = people
                         <LifeLine text={e.text} year={m.year} people={who} />
                       </blockquote>
                     ) : (
-                      <p class="fu-none">{e.short}の一生には、この日のことは書いてありません。</p>
+                      <p class="fu-none">{e.short}の一生のほうには、この日のことは書いてありません。絵だけです。</p>
                     )}
                     <a class="fu-read" href={lifePath(base, e.slug, e.written ? e.age : undefined)}>
                       {e.written ? `${e.short}の${e.age}歳から読む` : `${e.short}の一生を読む`}
@@ -85,27 +83,39 @@ const others = people
                   </div>
                 ))}
               </div>
-              <button type="button" class="btn btn-hi fu-flip" data-fu-flip data-a={`${m.eyes[1].short}の目で見る`} data-b={`${m.eyes[0].short}の目にもどる`}>
-                {m.eyes[1].short}の目で見る
-              </button>
               <p class="fu-later">
                 <b>2人の知らないこと</b>
                 {m.later}
               </p>
-              <button type="button" class="btn btn-quiet fu-next" data-fu-next>つぎの瞬間へ</button>
+              <div class="fu-do">
+                <button type="button" class="btn btn-hi fu-flip" data-fu-flip data-a={`${m.eyes[1].short}の目で見る`} data-b={`${m.eyes[0].short}の目にもどる`}>
+                  {m.eyes[1].short}の目で見る
+                </button>
+                <button type="button" class="btn fu-next" data-fu-next>つぎの瞬間へ</button>
+              </div>
             </div>
           </li>
         ))
       }
     </ol>
 
+    <nav class="fu-wall" data-fu-wall aria-label="瞬間をえらぶ">
+      {moments.map((m, n) => (
+        <a href={`#${m.id}`} aria-current={n === 0 ? 'true' : undefined} aria-label={`${m.year}年 ${m.title}`}>
+          <svg viewBox="0 0 800 600" aria-hidden="true">
+            {m.eyes.map((e, i) => <g class:list={['fu-ink', i && 'is-half']} style={`--hue:${e.hue}`}><use href={`#fu-${m.id}-${i}`} /></g>)}
+          </svg>
+          <b class="num">{m.year}</b>
+          <small>{m.title}</small>
+        </a>
+      ))}
+    </nav>
+
     {
       others.length > 0 && (
-        <section class="fu-more" aria-labelledby="fu-more-title">
-          <div class="sec-head">
-            <h2 id="fu-more-title">まだ絵のない、重なったところ</h2>
-          </div>
-          <ul class="fu-rest" data-fu-rest>
+        <details class="fu-more">
+          <summary>まだ絵のない、重なったところ（{others.length}か所）</summary>
+          <ul>
             {others.map((l) => (
               <li class="hue" style={`--hue:${hues.get(l.p.id) ?? 0}`}>
                 <a class="who" href={lifePath(base, l.p.id, l.age)}>
@@ -117,62 +127,72 @@ const others = people
               </li>
             ))}
           </ul>
-          <button type="button" class="btn btn-quiet fu-all" data-fu-all>ぜんぶ見る（{others.length}か所）</button>
-        </section>
+        </details>
       )
     }
-    <p class="fu-end">
-      <a class="btn" href={livesPath(base)}>ほかの人の一生も見る</a>
-    </p>
   </div>
 </BaseLayout>
 
 <script>
   import { onPage } from '../../lib/page-life';
 
-  /** One press turns a picture over to the other person's eyes, opening from the thing they share. */
+  /** The picture is what somebody sees. A blink, and it is what the other one sees; the next moment comes after a blink too. */
   onPage('futari', (signal) => {
-    for (const box of document.querySelectorAll<HTMLElement>('[data-fu]')) {
-      const button = box.querySelector<HTMLButtonElement>('[data-fu-flip]');
-      const stage = box.querySelector<HTMLElement>('[data-fu-stage]');
-      if (!button || !stage) continue;
-      const flip = () => {
-        const other = box.classList.toggle('is-b');
-        box.classList.add('seen');
-        button.textContent = (other ? button.dataset.b : button.dataset.a) ?? '';
-      };
-      button.addEventListener('click', flip, { signal });
-      stage.addEventListener('click', flip, { signal });
-    }
+    const page = document.querySelector<HTMLElement>('[data-fu-page]');
+    if (!page) return;
+    const boxes = [...page.querySelectorAll<HTMLElement>('[data-fu]')];
+    const wall = [...page.querySelectorAll<HTMLAnchorElement>('[data-fu-wall] a')];
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    let shut = 0;
+    signal.addEventListener('abort', () => clearTimeout(shut));
 
-    // A phone shows one moment at a time, and the years on top turn to it.
-    const list = document.querySelector<HTMLElement>('[data-fu-list]');
-    const years = document.querySelector<HTMLElement>('[data-fu-years]');
-    if (!list || !years) return;
-    const narrow = matchMedia('(max-width: 800px)');
-    const boxes = [...list.querySelectorAll<HTMLElement>('[data-fu]')];
-    const turnTo = (at: number, look = true) => {
-      boxes.forEach((b, i) => b.classList.toggle('is-here', i === at));
-      [...years.children].forEach((a, i) => a.setAttribute('aria-current', String(i === at)));
-      if (look) years.scrollIntoView({ block: 'start', behavior: 'instant' });
+    /** Closes the eyes, lets something else come before them, and opens them again. */
+    const blink = (change: () => void) => {
+      if (calm.matches) return change();
+      if (page.classList.contains('is-shut')) return;
+      page.classList.add('is-shut');
+      shut = window.setTimeout(() => {
+        change();
+        // The lids of a moment that has only just come into the page have to be drawn shut once.
+        requestAnimationFrame(() => requestAnimationFrame(() => page.classList.remove('is-shut')));
+      }, 260);
     };
+    const turnTo = (at: number) => {
+      boxes.forEach((b, i) => b.classList.toggle('is-here', i === at));
+      wall.forEach((a, i) => (i === at ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    };
+    const top = () => window.scrollTo({ top: 0, behavior: calm.matches ? 'instant' : 'smooth' });
+
+    for (const [i, box] of boxes.entries()) {
+      const button = box.querySelector<HTMLButtonElement>('[data-fu-flip]')!;
+      const flip = () =>
+        blink(() => {
+          const other = box.classList.toggle('is-b');
+          box.classList.add('seen');
+          wall[i]?.classList.add('is-seen');
+          button.textContent = (other ? button.dataset.b : button.dataset.a) ?? '';
+        });
+      button.addEventListener('click', flip, { signal });
+      box.querySelector('[data-fu-stage]')!.addEventListener('click', flip, { signal });
+      box.querySelector('[data-fu-next]')!.addEventListener('click', () => {
+        const next = (i + 1) % boxes.length;
+        blink(() => {
+          turnTo(next);
+          boxes[next]!.querySelector<HTMLElement>('[data-fu-flip]')!.focus({ preventScroll: true });
+        });
+        top();
+      }, { signal });
+    }
+    wall.forEach((a, i) =>
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        blink(() => turnTo(i));
+        top();
+      }, { signal }),
+    );
     const asked = boxes.findIndex((b) => `#${b.id}` === location.hash);
-    turnTo(Math.max(0, asked), asked >= 0 && narrow.matches);
-    years.hidden = false;
-    list.classList.add('is-one');
-    years.addEventListener('click', (e) => {
-      const at = [...years.children].indexOf((e.target as Element).closest('a')!);
-      if (at < 0 || !narrow.matches) return;
-      e.preventDefault();
-      turnTo(at, false);
-    });
-    list.addEventListener('click', (e) => {
-      const from = (e.target as Element).closest('[data-fu-next]')?.closest<HTMLElement>('[data-fu]');
-      if (from) turnTo((boxes.indexOf(from) + 1) % boxes.length);
-    });
-    const rest = document.querySelector('[data-fu-rest]');
-    rest?.classList.add('is-short');
-    document.querySelector('[data-fu-all]')?.addEventListener('click', () => rest?.classList.remove('is-short'));
+    if (asked > 0) turnTo(asked);
+    if (asked >= 0) window.scrollTo({ top: 0, behavior: 'instant' });
   });
 </script>
 

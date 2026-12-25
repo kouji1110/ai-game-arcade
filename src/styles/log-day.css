@@ -515,10 +515,36 @@
     font-size: var(--fs-2xl);
   }
 
+  /* What an hour brought is one row to slide along, not a pile. */
   .dy-works {
     --tall: 108px;
-    gap: 16px 12px;
-    margin-bottom: 14px;
+    flex-wrap: nowrap;
+    gap: 12px;
+    margin: 0 -16px 10px;
+    padding: 0 16px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  .dy-works li {
+    flex: none;
+  }
+
+  /* The rest of the hour is asked for beside its sun, on whichever side there is room. */
+  .dy-hour .dy-in {
+    position: relative;
+  }
+
+  .dy-hour.is-short .dy-more {
+    position: absolute;
+    top: 22px;
+    right: 0;
+  }
+
+  .dy-hour.is-short.is-late .dy-more {
+    right: auto;
+    left: 0;
   }
 
   .dy-works strong {
@@ -526,7 +552,6 @@
   }
 
   .dy-runs {
-    position: relative;
     grid-template-columns: minmax(0, 1fr);
   }
 

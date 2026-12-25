@@ -413,5 +413,13 @@ export function runFilm(root: HTMLElement, { runs, spots, world }: Film, signal:
   for (const el of [$('controls'), town]) el.hidden = false;
   start.hidden = open;
   show(open ? asked : 0);
+  if (!open) {
+    // It begins on empty lots seen from near, where the shopping street will be: the whole town was too small to see anything in.
+    subject = Object.keys(spots).filter((ref) => spots[ref]!.near === '商店街');
+    whole(false);
+    // An upright window has room for a few of them.
+    if (view.clientWidth < view.clientHeight) subject = shotsOf(subject.map(point), { w: 480, h: 500 })[0]!.map((i) => subject[i]!);
+    draw(aim(subject));
+  }
   watch.observe(view);
 }

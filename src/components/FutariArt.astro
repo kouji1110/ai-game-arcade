@@ -8,8 +8,10 @@ interface Props {
   hue: number;
   /** Empty for decoration. */
   label?: string;
+  /** An id for its drawing, so that it can be shown again in small with <use>. */
+  name?: string;
 }
-const { id, side, hue, label } = Astro.props;
+const { id, side, hue, label, name } = Astro.props;
 ---
 
 <svg
@@ -20,5 +22,6 @@ const { id, side, hue, label } = Astro.props;
   aria-label={label}
   aria-hidden={label ? undefined : 'true'}
   focusable="false"
-  set:html={ART[id][side]()}
-/>
+>
+  <g id={name} set:html={ART[id][side]()} />
+</svg>

@@ -1,4 +1,5 @@
 import { dot, group, head, holding, line, path, pointing, rect, rnd, ship, text, times, waves, writing, W, H, type Ink } from './kit';
+import { dentakuArt, kitekiArt, umiArt } from './art-more';
 import { hikariArt, tetsuArt } from './art-rooms';
 
 /** The pictures, by moment, first the left person's eyes and then the right one's. */
@@ -261,10 +262,13 @@ export const ART: Record<string, readonly [() => string, () => string]> = {
   juunikai: [boardOsaka, boardBaires],
   tanpa: [radioHanna, radioAminata],
   teppan: [portTobata, portBaires],
+  dentaku: dentakuArt,
+  umi: umiArt,
   shunsetsusen: [sketchMinjun, sketchRavi],
   ikura: [fishMinjun, fishThu],
   michi: [roadRavi, roadLucia],
   ooshio: [tideMinjun, tideToma],
+  kiteki: kitekiArt,
   tetsu: tetsuArt,
   hikari: hikariArt,
 };

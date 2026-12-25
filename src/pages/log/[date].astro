@@ -107,7 +107,7 @@ const jumps = [0, 3, 6, 9, 12, 15, 18, 21].flatMap((h) => hours.find((x) => x.ho
     {[...bands, ...(loose.length ? [{ runs: [], works: loose, hour: undefined, chief: undefined }] : [])].map((band) => {
       const lamp = band.hour === undefined ? undefined : lampAt(band.hour);
       return (
-        <section class:list={['dy-hour', band.works.length > 0 && band.runs.length > 0 && 'is-both']} style={paint(band.hour === undefined ? 720 : band.hour * 60 + 30)} id={band.hour === undefined ? undefined : `h${band.hour}`} data-day-hour aria-label={band.hour === undefined ? '時刻の記録がない仕事' : `${band.hour}時`}>
+        <section class:list={['dy-hour', band.works.length > 0 && band.runs.length > 0 && 'is-both', lamp && lamp.way > 0.5 && 'is-late']} style={paint(band.hour === undefined ? 720 : band.hour * 60 + 30)} id={band.hour === undefined ? undefined : `h${band.hour}`} data-day-hour aria-label={band.hour === undefined ? '時刻の記録がない仕事' : `${band.hour}時`}>
           <div class="dy-in">
             <h2 class:list={['dy-lamp', lamp ? (lamp.sun ? 'is-sun' : 'is-moon') : 'is-none']} style={lamp && `--way:${lamp.way.toFixed(3)}`}>
               {lamp ? <Fragment><b class="num">{band.hour}</b>時</Fragment> : band.runs.length ? 'このころは時刻を書いていませんでした' : 'この日にふえた、ほかの作品'}
@@ -151,7 +151,7 @@ const jumps = [0, 3, 6, 9, 12, 15, 18, 21].flatMap((h) => hours.find((x) => x.ho
                     </div>
                   </details>
                 ))}
-                {band.runs.length > 1 && <button type="button" class="dy-more" data-day-more hidden>{band.hour === undefined ? 'この日の' : `${band.hour}時台の`}、残り{band.runs.length - 1}件</button>}
+                {band.runs.length > 1 && <button type="button" class="dy-more" data-day-more hidden>{band.hour === undefined ? 'この日の' : `${band.hour}時台の`}残り{band.runs.length - 1}件</button>}
               </div>
             )}
           </div>
@@ -163,7 +163,7 @@ const jumps = [0, 3, 6, 9, 12, 15, 18, 21].flatMap((h) => hours.find((x) => x.ho
         <div class="dy-in">
           <h2 id="promised-title">この日の約束</h2>
           <p>AIは仕事の終わりに、次の自分へ約束を残します。</p>
-          {[promised.slice(0, 6), promised.slice(6)].map((list, folded) => {
+          {[promised.slice(0, 3), promised.slice(3)].map((list, folded) => {
             const items = list.map((v) => (
               <li class:list={[v.result === '守った' && 'is-kept', v.result === null && 'is-open']}>
                 <b>{v.result ?? 'まだ途中'}</b>

@@ -252,10 +252,18 @@ for (const path of paths) {
   } else if (path === '/lives/shitteiru/') {
     html = thingCard();
   } else if (path === '/lives/futari/') {
-    // One moment twice, as it stands on the list of lives.
+    // One moment twice, side by side.
     const wide = await browser.newPage({ viewport: { width: 1700, height: 1000 }, colorScheme: 'light' });
-    await wide.goto(`${site}/lives/`);
-    const shot = await wide.locator('.fu-door-pics').screenshot();
+    await wide.goto(`${site}/lives/futari/`);
+    await wide.evaluate(() => {
+      const box = document.createElement('div');
+      box.id = 'og-two';
+      box.style.cssText = 'position:fixed;inset:0 auto auto 0;z-index:99;display:grid;grid-template-columns:600px 600px;gap:6px;background:#fff';
+      box.append(...document.querySelectorAll('#umi .fu-art'));
+      for (const art of box.children) art.style.cssText += ';width:600px;height:450px;visibility:visible;transform:none';
+      document.body.append(box);
+    });
+    const shot = await wide.locator('#og-two').screenshot();
     await wide.close();
     html = mapCard(d, `data:image/png;base64,${shot.toString('base64')}`, '重なった瞬間を、2人それぞれの目で見る絵');
   } else if (path === '/games/') {
