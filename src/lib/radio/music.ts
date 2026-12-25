@@ -10,7 +10,7 @@ import { BAR, INTRO, RING as SONG_RING, SONG_TITLE, TUNE as SONG, VERSE, versesI
 import type { Tune } from './schedule';
 import type { Mood } from './town';
 
-export type Player = 'piano' | 'guitar' | 'vibes' | 'box' | 'marimba' | 'accordion' | 'clarinet' | 'flute' | 'melodica' | 'strings' | 'bass' | 'epiano';
+export type Player = 'piano' | 'guitar' | 'vibes' | 'box' | 'marimba' | 'accordion' | 'clarinet' | 'flute' | 'melodica' | 'strings' | 'bass' | 'epiano' | 'mochi';
 export type Drum = 'kick' | 'brush' | 'swish' | 'shaker' | 'rim' | 'hat';
 export type Inst = Player | Drum | 'thump';
 export interface MusicNote {
@@ -19,6 +19,8 @@ export interface MusicNote {
   len: number;
   /** MIDI number; the drums ignore it. */
   key: number;
+  /** A blown or pulled note may slide to `key` from here. */
+  from?: number;
   gain: number;
   inst: Inst;
 }
@@ -70,10 +72,11 @@ export const RANGE: Record<Player, Voice> = {
   piano: { low: 67, high: 84 }, guitar: { low: 60, high: 77 }, vibes: { low: 65, high: 82 }, box: { low: 74, high: 91 },
   marimba: { low: 65, high: 82 }, accordion: { low: 65, high: 82 }, clarinet: { low: 60, high: 78 }, flute: { low: 70, high: 87 },
   melodica: { low: 65, high: 81 }, strings: { low: 58, high: 74 }, bass: { low: 31, high: 48 }, epiano: { low: 63, high: 80 },
+  mochi: { low: 36, high: 96 },
 };
 const NAMES: Record<Player, string> = {
   piano: 'ピアノ', guitar: 'ギター', vibes: 'ビブラフォン', box: 'オルゴール', marimba: 'マリンバ', accordion: 'アコーディオン',
-  clarinet: 'クラリネット', flute: 'フルート', melodica: '鍵盤ハーモニカ', strings: '弦', bass: 'ベース', epiano: '電気ピアノ',
+  clarinet: 'クラリネット', flute: 'フルート', melodica: '鍵盤ハーモニカ', strings: '弦', bass: 'ベース', epiano: '電気ピアノ', mochi: 'もち',
 };
 
 const mod = (n: number) => ((n % 12) + 12) % 12;

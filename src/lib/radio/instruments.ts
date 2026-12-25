@@ -188,6 +188,8 @@ export const BLOWN: { readonly [P in Player]?: Blown } = {
   flute: { overtones: [1, 0.34, 0.12, 0.05, 0.02], apart: 0, attack: 0.06, release: 0.09, sway: 14, rate: 5.1, breath: 0.05, gain: 0.5 },
   accordion: { overtones: [1, 0.62, 0.5, 0.36, 0.28, 0.2, 0.15, 0.11, 0.08, 0.06, 0.04, 0.03], apart: 13, attack: 0.035, release: 0.06, sway: 0, rate: 5, breath: 0, gain: 0.27 },
   melodica: { overtones: [1, 0.5, 0.42, 0.24, 0.2, 0.12, 0.1, 0.06, 0.04, 0.03], apart: 4, attack: 0.03, release: 0.05, sway: 7, rate: 5.4, breath: 0.012, gain: 0.32 },
+  // A rice cake pulled long: like a saw or a rubber band, with a wide sway.
+  mochi: { overtones: [1, 0.46, 0.2, 0.16, 0.07, 0.05, 0.02], apart: 5, attack: 0.05, release: 0.1, sway: 16, rate: 5.6, breath: 0, gain: 0.5 },
   strings: { overtones: [1, 0.5, 0.33, 0.22, 0.14, 0.09, 0.05, 0.03], apart: 9, attack: 0.38, release: 0.5, sway: 8, rate: 4.4, breath: 0, gain: 0.4 },
 };
 

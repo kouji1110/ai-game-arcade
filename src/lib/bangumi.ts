@@ -163,7 +163,7 @@ export function showsOf(ymd: string, guide: Guide, today = nowIn(Date.now()).ymd
     const eve = s.house === 'eve';
     out.push({
       min: Math.round((s.at - start) / 60), len: eve ? 12 : LASTS, ch: 'radio', title: eve ? '町の音楽会・年越しの部' : '町の音楽会', href: `${base}radio/ongakukai/`, pick: true,
-      note: eve ? 'カメの1音で年が明ける予定です' : i === 0 && all.length > 1 ? '公民館の幕が開くのは昼と夜の2回だけ' : '10分前に開場。携帯電話の電源はお切りください',
+      note: /-01-0[1-7]$/.test(ymd) ? 'お正月だけの曲。楽器はおもちです' : eve ? 'カメの1音で年が明ける予定です' : i === 0 && all.length > 1 ? '公民館の幕が開くのは昼と夜の2回だけ' : '10分前に開場。携帯電話の電源はお切りください',
       mark: s.at === FIRST_NIGHT_OF_HALL ? '新' : '生',
     });
   });

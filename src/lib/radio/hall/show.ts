@@ -37,8 +37,10 @@ const FIRST_YMD = new Date((FIRST_NIGHT + 9 * 3600) * 1000).toISOString().slice(
 export function programmeOf({ ymd, house }: Pick<Start, 'ymd' | 'house'>): readonly ActId[] {
   if (house === 'eve') return ['phone', 'haydn', 'boots', 'hotaru', 'toshi'];
   const n = DAYS.length;
+  const today = DAYS[((dayNumber(ymd) % n) + n) % n]!;
   const last: ActId = /-12-2[45]$/.test(ymd) ? 'yoru' : /-12-(29|30|31)$/.test(ymd) ? 'hotaru' : 'uta';
-  return [...DAYS[((dayNumber(ymd) % n) + n) % n], last];
+  // The rice cake stands in the middle of the first week of the year.
+  return [...(/-01-0[1-7]$/.test(ymd) ? [today[0]!, 'mochi' as const, today[2]!] : today), last];
 }
 const endOf = (lines: readonly Line[]) => lines[lines.length - 1].at + lines[lines.length - 1].len;
 

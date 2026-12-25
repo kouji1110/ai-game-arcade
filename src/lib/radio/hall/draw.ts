@@ -10,6 +10,7 @@ import type { Inst, MusicNote, Player } from '../music';
 import { formsOn, person, still, type Forms, type Look } from '../near';
 import { mulberry } from '../rng';
 import { BOOTS, HIGHEST, HOMEWARD, LOWEST, metresBetween, waterAt, type Act, type Cue } from './acts';
+import { mochiFocus, mochiPiece, mochiScenery } from './draw-mochi';
 import { hallFocus, hallScenery, stageMore } from './draw-more';
 import { CLAP, CURTAIN, LEAVING, partAt, type Moment, type Part } from './show';
 import { DOORS } from './times';
@@ -32,7 +33,7 @@ export const BAND: Record<string, { x: number; look: Look }> = {
 const HOST_LOOK: Look = { coat: '#7a6aa0', hair: 'bun', tone: '#2f2622', scarf: '#f0c75a' };
 const KETTLE_LOOK: Look = { coat: '#7fa0b8', hair: 'hat', tone: '#8a6a4a' };
 const GROUND: Record<string, readonly [string, string]> = {
-  kagami: ['#5a6fa8', '#c9d3e6'], hae: ['#cf8796', '#f2d9c6'], mekuri: ['#3f8f8a', '#cfe3cf'],
+  mochi: ['#e8c06a', '#f6e2b4'], kagami: ['#5a6fa8', '#c9d3e6'], hae: ['#cf8796', '#f2d9c6'], mekuri: ['#3f8f8a', '#cfe3cf'],
   haydn: ['#8fc0c4', '#d8e3cf'], bucho: ['#c8503c', '#e9a45c'], toshi: ['#27305e', '#7a5a86'], piano: ['#e4d3a8', '#c79a6a'], boots: ['#4f8a62', '#b5cf8a'],
   phone: ['#3c3f74', '#8d6f9e'], kaeru: ['#dd8a52', '#f0c98a'], uta: ['#7fb0cf', '#f1dcb0'], yoru: ['#1f2a4c', '#3c4a72'], hotaru: ['#35506a', '#a58a7a'],
 };
@@ -459,6 +460,7 @@ function scenery(pen: Pen, id: Act['id']): void {
     for (let i = 0; i < 90; i++) pen.oval(STAGE[0] + rng() * 860, 66 + rng() * 250, 1 + rng() * 1.6, 1 + rng() * 1.6, `rgba(255,246,214,${(0.3 + rng() * 0.6).toFixed(2)})`);
     if (id === 'phone') pen.oval(742, 146, 38, 38, '#f3e6b8');
   }
+  if (id === 'mochi') mochiScenery(pen);
   if (id === 'hae') hallScenery(pen);
   if (id === 'kaeru') pen.oval(500, 372, 118, 118, '#f6e2a8');
   // The town, with its bridge in two colours
@@ -548,6 +550,7 @@ function stage(pen: Pen, f: Forms, part: Part, act: Act, t: number): void {
   void part;
   if (id === 'piano') return longPiano(pen, f, act, t, bow);
   if (id === 'boots') return bootBand(pen, f, act, t, bow);
+  if (id === 'mochi') return mochiPiece(pen, f, act, t, bow);
   if (id === 'kagami' || id === 'hae' || id === 'mekuri') return stageMore(pen, f, act, t, bow);
   const alone = id === 'phone';
   const homeward = id === 'kaeru';
@@ -730,6 +733,7 @@ function focusOf(part: Part | undefined, m: number): number {
   if (!part || !act || m < -1.5) return 500;
   if (act.id === 'piano') return m > cueOf(act, 'ting')!.at - 1.6 ? 760 : lerp(500, runner(act, m).x, 0.8);
   if (act.id === 'boots') return 500;
+  if (act.id === 'mochi') return mochiFocus(act, m);
   if (act.id === 'kagami' || act.id === 'hae' || act.id === 'mekuri') return hallFocus(act, m);
   const ting = cueOf(act, 'ting')?.at;
   if (ting !== undefined && m > (cueOf(act, 'stop')?.at ?? ting - 6) + 0.6 && m < act.len) return 800;

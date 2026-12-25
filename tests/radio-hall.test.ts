@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { actOf, BOOTS, keyOf, waterAt, type ActId } from '../src/lib/radio/hall/acts';
 import { barOf, flightOf, flyY, fromTheOtherSide, marksOf, PAGES, SHEET, whiteKey } from '../src/lib/radio/hall/acts-more';
+import { lengthFor, longAt, mochiOf, RUN } from '../src/lib/radio/hall/acts-mochi';
 import { runner } from '../src/lib/radio/hall/draw';
 import { captionAt, concertOf, momentAt, partAt, programmeOf } from '../src/lib/radio/hall/show';
 import { DOORS, FIRST_NIGHT, LASTS, hallNews, lastStart, nextStart, startsOn } from '../src/lib/radio/hall/times';
@@ -11,7 +12,7 @@ import { shiftYmd } from '../src/lib/daily';
 
 const at = (iso: string) => Date.parse(`${iso}+09:00`) / 1000;
 const days = Array.from({ length: 14 }, (_, i) => shiftYmd('2026-12-25', i));
-const ALL: ActId[] = ['kagami', 'hae', 'mekuri', 'haydn', 'bucho', 'piano', 'boots', 'phone', 'kaeru', 'uta', 'yoru', 'hotaru', 'toshi'];
+const ALL: ActId[] = ['mochi', 'kagami', 'hae', 'mekuri', 'haydn', 'bucho', 'piano', 'boots', 'phone', 'kaeru', 'uta', 'yoru', 'hotaru', 'toshi'];
 
 describe('町の音楽会', () => {
   it('opens at its hours, for the first time on the evening of 25 December', () => {
@@ -42,8 +43,29 @@ describe('町の音楽会', () => {
       expect(programmeOf({ ymd, house: 'night' })).not.toEqual(programmeOf({ ymd: shiftYmd(ymd, 1), house: 'night' }));
     }
     // Nobody who comes on the first two evenings hears a piece twice, and three days bring every piece.
-    for (let i = 0; i < 9; i += 3) expect(new Set([0, 1, 2].flatMap((k) => programmeOf({ ymd: shiftYmd('2026-12-25', i + k), house: 'night' }).slice(0, 3))).size).toBe(9);
+    for (let i = 0; i < 6; i += 3) expect(new Set([0, 1, 2].flatMap((k) => programmeOf({ ymd: shiftYmd('2026-12-25', i + k), house: 'night' }).slice(0, 3))).size).toBe(9);
     expect(new Set([...programmeOf({ ymd: days[0], house: 'night' }), ...programmeOf({ ymd: days[1], house: 'night' })]).size).toBe(8);
+  });
+
+  it('has its rice cake in the first week of January only', () => {
+    const has = (ymd: string) => programmeOf({ ymd, house: 'night' }).includes('mochi');
+    expect(['2026-12-31', '2027-01-01', '2027-01-07', '2027-01-08', '2027-06-03', '2028-01-02'].map(has)).toEqual([false, true, true, false, false, true]);
+  });
+
+  it('pulls the rice cake exactly as long as each note asks, and says so in metres', () => {
+    const act = actOf('mochi');
+    const { one, halves } = mochiOf(act);
+    for (const p of [...one, ...halves.flat()]) expect(longAt([p], p.at + RUN), `${p.at}`).toBeCloseTo(lengthFor(p.key), 6);
+    // An octave lower is twice as long.
+    expect(lengthFor(48)).toBeCloseTo(2 * lengthFor(60), 6);
+    const said = act.words.flatMap((w) => { const m = /(\d+)メートル(\d+)センチ/.exec(w.text); return m ? [Number(m[1]) * 100 + Number(m[2])] : []; });
+    expect(said).toEqual([60, 48, 36].map((k) => Math.round(lengthFor(k))));
+    expect(one.at(-1)!.key).toBe(36);
+    // What two arms can hold.
+    for (const p of halves.flat()) expect(lengthFor(p.key)).toBeLessThanOrEqual(160.01);
+    // Nobody plays while they chew.
+    const gone = act.cues.find((c) => c.kind === 'gone')!.at;
+    expect(act.notes.filter((n) => n.at > gone && n.at < gone + 4)).toEqual([]);
   });
 
   it('lets the tortoise strike his one note at 0:00 of the new year', () => {

@@ -15,14 +15,18 @@ import { logWorksByDay } from './_works';
 
 /** 「夜回り」 in a mistake is the work of that name: a sheet leads to what it is about. */
 const works = new Map([...(await logWorksByDay(import.meta.env.BASE_URL)).values()].flat().map((w) => [w.title, w.href]));
-const workIn = (text: string) => {
-  for (const [, title] of text.matchAll(/「([^「」]+)」/g)) if (works.has(title!)) return { title: title!, href: works.get(title!)! };
+const workIn = (say: PlainMistake) => {
+  if (say.work) {
+    if (!works.has(say.work)) throw new Error(`mistakes.json names a work that is not there: ${say.work}`);
+    return { title: say.work, href: works.get(say.work)! };
+  }
+  for (const [, title] of say.what.matchAll(/「([^「」]+)」/g)) if (works.has(title!)) return { title: title!, href: works.get(title!)! };
   return undefined;
 };
 const said = plain as Record<string, PlainMistake>;
 const mistakes = mistakesOf(parseDevlog(devlogSource)).flatMap((m) => {
   const no = m.entry.index + 1;
-  return said[no] ? [{ entry: m.entry, no, say: said[no], work: workIn(said[no].what), before: caughtBefore(m.items, said[no]) }] : [];
+  return said[no] ? [{ entry: m.entry, no, say: said[no], work: workIn(said[no]), before: caughtBefore(m.items, said[no]) }] : [];
 });
 const base = import.meta.env.BASE_URL;
 const kinds = Object.entries(MISTAKE_KINDS)

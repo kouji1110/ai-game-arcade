@@ -11,7 +11,7 @@ import { publishedArtworks } from './artworks';
 import { publishedGames, tagLabel } from './games';
 import { chaptersOf, lifeHues, plainLine, publishedPeople } from './lives';
 import { publishedMysteries } from './mysteries';
-import { artworkPath, gamePath, hakoPath, hallPath, joinBase, lifePath, mysteryPath, radioPath, serialPath, storyPath, toolPath, usoPath } from './paths';
+import { artFilePath, artworkPath, coverPath, gamePath, hakoPath, hallPath, joinBase, lifePath, mysteryCoverPath, mysteryPath, radioPath, serialPath, storyPath, toolPath, usoPath } from './paths';
 import { BOX_TITLE, LETTERS, SENDERS } from './radio/box';
 import { everyHallLine } from './radio/hall/words';
 import { PIECES } from './radio/town';
@@ -20,6 +20,7 @@ import { toldSoFar } from './radio/serials';
 import { beforeTheEnd, plainLines, type SagasuWork } from './sagasu';
 import { publishedStories, wordsOf } from './stories';
 import { publishedTools } from './tools';
+import { picAt } from './pic';
 
 const line = (s: string) => ({ s });
 
@@ -54,13 +55,19 @@ export async function sagasuWorks(base: string): Promise<SagasuWork[]> {
   const names = new Map(people.map((p) => [p.id, p.data.short]));
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Tokyo' });
   const said = PIECES.filter((p) => !p.since || p.since <= today);
+  /** The answer at the box is a hand wide: a small copy will do. */
+  const small = (path: string) => picAt(path, 160);
+  const stories = publishedStories(await getCollection('stories'));
+  // A serial has one cover, under its first episode.
+  const coverOf = (s: (typeof stories)[number]) =>
+    (s.data.series ? stories.filter((x) => x.data.series === s.data.series).toSorted((a, b) => (a.data.episode ?? 0) - (b.data.episode ?? 0))[0]! : s).id;
   return [
     ...publishedGames(await getCollection('games')).map((g): SagasuWork => ({
-      k: 'ゲーム', t: g.data.title, y: g.data.titleKana, h: gamePath(base, g.id),
+      k: 'ゲーム', t: g.data.title, y: g.data.titleKana, h: gamePath(base, g.id), p: small(`play/${g.id}/poster.jpg`),
       l: [line(g.data.description), line(g.data.tags.map(tagLabel).join('・'))],
     })),
-    ...publishedStories(await getCollection('stories')).map((s): SagasuWork => ({
-      k: '小説', t: s.data.series ? `${s.data.series} 第${s.data.episode ?? 1}話「${s.data.title}」` : s.data.title, h: storyPath(base, s.id),
+    ...stories.map((s): SagasuWork => ({
+      k: '小説', t: s.data.series ? `${s.data.series} 第${s.data.episode ?? 1}話「${s.data.title}」` : s.data.title, h: storyPath(base, s.id), p: small(coverPath(base, coverOf(s))),
       l: [
         { s: s.data.description, off: '紹介文' },
         // 「二十四時間営業」 shows only the part for the hour it is opened in.
@@ -85,21 +92,21 @@ export async function sagasuWorks(base: string): Promise<SagasuWork[]> {
     // The first letters of the long programme, not how its stories began.
     { k: 'ラジオ', t: BOX_TITLE, h: hakoPath(base), l: LETTERS.slice(0, 30).flatMap((l) => l.lines.trim().split('\n').map((s) => line(`${s.startsWith('「') ? `${SENDERS[l.from].name}` : ''}${s.replace(/^[a-z]+:\s*/, '')}`))) },
     ...publishedArtworks(await getCollection('artworks')).map((a): SagasuWork => ({
-      k: '絵', t: a.data.title, h: artworkPath(base, a.id), l: [a.data.description, ...a.data.note].map(line),
+      k: '絵', t: a.data.title, h: artworkPath(base, a.id), p: small(artFilePath(base, a.id, a.data.thumbnail)), l: [a.data.description, ...a.data.note].map(line),
     })),
-    ...publishedTools().map((t): SagasuWork => ({ k: 'ツール', t: t.title, h: toolPath(base, t.slug), l: [line(t.summary)] })),
+    ...publishedTools().map((t): SagasuWork => ({ k: 'ツール', t: t.title, h: toolPath(base, t.slug), p: small(`tools/thumbs/${t.slug}.jpg`), l: [line(t.summary)] })),
     // What you seem to see, not the trick.
-    ...TRICKS.map((t): SagasuWork => ({ k: '絵', t: `${t.title}（だまし絵）`, h: damashiePath(base, t.slug), l: [line(t.see)] })),
+    ...TRICKS.map((t): SagasuWork => ({ k: '絵', t: `${t.title}（だまし絵）`, h: damashiePath(base, t.slug), p: small(`damashie/${t.slug}.jpg`), l: [line(t.see)] })),
     ...KNOTS.map((i): SagasuWork => ({ k: '図鑑', t: `${i.yomi}（${i.name}）`, h: knotPath(base, i.slug), l: [i.pitch, ...i.body, i.care].map(line) })),
     ...MICRO.map((i): SagasuWork => ({ k: '図鑑', t: `${i.yomi}（${i.name}）`, h: microPath(base, i.slug), l: [i.pitch, ...i.body, i.care].map(line) })),
     ...SEA.map((i): SagasuWork => ({ k: '図鑑', t: `${i.yomi}（${i.name}）`, h: seaPath(base, i.slug), l: [i.pitch, ...i.body, i.care].map(line) })),
     ...ITEMS.map((i): SagasuWork => ({ k: '図鑑', t: `${i.yomi}（${i.name}）`, h: zukanPath(base, i.slug), l: [i.pitch, ...i.body, i.care].map(line) })),
     // The question only, never the answer.
     ...EXPERIMENTS.map((e): SagasuWork => ({ k: '実験室', t: e.title, h: labPath(base, e.slug), l: [e.known, e.summary, ...(e.ask ? [...e.ask.steps, e.ask.q] : [])].map(line) })),
-    ...publishedUso().map((u): SagasuWork => ({ k: 'ミステリー', t: u.title, h: usoPath(base, u.slug), l: [u.summary, ...u.intro].map(line) })),
+    ...publishedUso().map((u): SagasuWork => ({ k: 'ミステリー', t: u.title, h: usoPath(base, u.slug), p: small(mysteryCoverPath(base, u.slug)), l: [u.summary, ...u.intro].map(line) })),
     ...CORNERS.map(([t, y, path, about]): SagasuWork => ({ k: 'ページ', t, y, h: joinBase(base, path), l: [line(about)] })),
     ...publishedMysteries(await getCollection('mysteries')).map((m): SagasuWork => ({
-      k: 'ミステリー', t: m.data.title, h: mysteryPath(base, m.id), l: [line(m.data.description)],
+      k: 'ミステリー', t: m.data.title, h: mysteryPath(base, m.id), p: small(mysteryCoverPath(base, m.id)), l: [line(m.data.description)],
     })),
   ];
 }

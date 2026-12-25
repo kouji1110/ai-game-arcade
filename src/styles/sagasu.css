@@ -58,6 +58,13 @@
   text-align: center;
   appearance: none;
 }
+.sg-form {
+  container-type: inline-size;
+}
+.sg-form input.is-long {
+  padding-inline: 18px 116px;
+  font-size: clamp(1rem, calc((100cqi - 140px) / var(--n, 1)), 3.4rem);
+}
 .sg-form input:focus-visible {
   outline: 3px solid var(--text);
   outline-offset: 3px;
@@ -93,6 +100,8 @@
 }
 .sg-answer p {
   margin: 0;
+  word-break: auto-phrase;
+  --ph: 1;
   font-weight: 700;
   text-align: center;
   overflow-wrap: anywhere;
@@ -118,6 +127,17 @@
   font-size: var(--fs-lg);
   font-weight: 800;
   line-height: 1.35;
+}
+.sg-answer img {
+  flex: none;
+  width: 56px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: var(--r-sm);
+}
+.sg-answer a:has(img) {
+  justify-content: flex-start;
+  padding: 8px;
 }
 .sg-answer .chip {
   flex: none;
@@ -418,6 +438,10 @@
   }
   .sg-form {
     margin: 8px auto;
+  }
+  /* On a phone the box stays where it is while one types: no lines above it. */
+  .sg-rows li {
+    order: 3;
   }
   .sg-form input {
     min-height: 76px;

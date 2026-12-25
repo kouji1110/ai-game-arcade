@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { beforeTheEnd, dotsOf, fold, plainLines, ranked, search, snippet, termsOf, textFragment, written, type SagasuWork } from '../src/lib/sagasu';
+import { beforeTheEnd, dotsOf, fold, nearTitles, piecesOf, plainLines, ranked, search, snippet, termsOf, textFragment, written, type SagasuWork } from '../src/lib/sagasu';
 
 const works: SagasuWork[] = [
   { k: '小説', t: '傘が二本', h: '/stories/a/', l: [{ s: '雨は降っていない。' }] },
@@ -52,5 +52,32 @@ describe('ことばでさがす', () => {
   it('reads a page as plain lines and stops before the end of a story', () => {
     expect(plainLines('## 4月\n\n**名前**は<ruby>雪<rt>ゆき</rt></ruby>。\n\n---\n\n- 一つ')).toEqual(['4月', '名前は 雪 。', '一つ']);
     expect(beforeTheEnd([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  });
+});
+
+describe('nearTitles', () => {
+  const titled = (t: string, y?: string): SagasuWork => ({ k: 'ゲーム', t, y, h: '/', l: [] });
+  const shelf = [titled('のり巻きがこっちを見ている', 'のりまきがこっちをみている'), titled('ひざにねこがいるので'), titled('1杯めはうすい'), titled('ダイヤ'), titled('弔辞の直し')];
+  const near = (q: string) => nearTitles(shelf, q).map((w) => w.t);
+
+  it('finds a title that is remembered a little wrongly, or typed in kana', () => {
+    expect(near('のり巻きがこちらを見てる')).toEqual(['のり巻きがこっちを見ている']);
+    expect(near('のりまきがこっちみてる')).toEqual(['のり巻きがこっちを見ている']);
+    expect(near('ひざのうえにねこがいる')).toEqual(['ひざにねこがいるので']);
+    expect(near('弔辞なおし')).toEqual(['弔辞の直し']);
+    expect(near('一杯めは、うすい')).toEqual(['1杯めはうすい']);
+  });
+
+  it('takes a phrase apart when it is no title', () => {
+    expect(piecesOf('電話のゲーム')).toEqual({ words: '電話', kind: 'ゲーム' });
+    expect(search(shelf, piecesOf('猫がひざに').words).map((f) => f.work.t)).toEqual(['ひざにねこがいるので']);
+    expect(piecesOf('お茶のうすいやつ').words).toBe('お茶 うすい');
+    expect(piecesOf('のは').words).toBe('');
+  });
+
+  it('says nothing when nothing is near', () => {
+    expect(near('ほげほげ')).toEqual([]);
+    expect(near('や')).toEqual([]);
+    expect(near('宇宙飛行士の昼ごはん')).toEqual([]);
   });
 });

@@ -6,13 +6,14 @@
 import { mulberry } from '../rng';
 import type { Inst, MusicNote, Player } from '../music';
 import { BAR, TUNE, VERSES } from '../song';
+import { mochi } from './acts-mochi';
 import { hae, kagami, mekuri } from './acts-more';
 
-export type ActId = 'kagami' | 'hae' | 'mekuri' | 'haydn' | 'bucho' | 'piano' | 'boots' | 'phone' | 'kaeru' | 'uta' | 'yoru' | 'hotaru' | 'toshi';
+export type ActId = 'mochi' | 'kagami' | 'hae' | 'mekuri' | 'haydn' | 'bucho' | 'piano' | 'boots' | 'phone' | 'kaeru' | 'uta' | 'yoru' | 'hotaru' | 'toshi';
 /** What is seen at a moment: draw.ts knows each name. */
 export interface Cue {
   at: number;
-  kind: 'bang' | 'duck' | 'ting' | 'leave' | 'ring' | 'refill' | 'spill' | 'chair' | 'join' | 'stop' | 'page' | 'turn' | 'drop' | 'land' | 'fly' | 'gone';
+  kind: 'bang' | 'duck' | 'ting' | 'leave' | 'ring' | 'refill' | 'spill' | 'chair' | 'join' | 'stop' | 'page' | 'turn' | 'drop' | 'land' | 'fly' | 'gone' | 'snap' | 'bite';
   who?: Player;
   /** Which page of the music lies open: 0 is no music at all, -1 nothing. */
   n?: number;
@@ -445,7 +446,7 @@ function hotaru(): Act {
   return { id: 'hotaru', title: '蛍の光', by: '全員', len: 65 * u + 1.4, notes: byTime(notes), words: [{ at: 0.4, text: '♪ 蛍の光' }], cues: [] };
 }
 
-const MAKE: Record<ActId, () => Act> = { kagami, hae, mekuri, haydn, bucho: () => concerto('bucho'), piano, boots, phone, kaeru, uta: () => songKeys('uta'), yoru, hotaru, toshi: () => concerto('toshi') };
+const MAKE: Record<ActId, () => Act> = { mochi, kagami, hae, mekuri, haydn, bucho: () => concerto('bucho'), piano, boots, phone, kaeru, uta: () => songKeys('uta'), yoru, hotaru, toshi: () => concerto('toshi') };
 const made = new Map<ActId, Act>();
 export function actOf(id: ActId): Act {
   const act = made.get(id) ?? MAKE[id]();

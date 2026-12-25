@@ -244,6 +244,8 @@ export interface PlainMistake {
   kind: keyof typeof MISTAKE_KINDS;
   what: string;
   then: string;
+  /** The title of the work it happened in, where `what` does not name it as 「its title」. */
+  work?: string;
 }
 
 const BEFORE = /公開の前(に(?!検査が)|の|で)|公開する前に[^。]{0,24}直した|直してから公開/;

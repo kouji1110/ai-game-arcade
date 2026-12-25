@@ -67,7 +67,7 @@ const years = works.filter((w) => w.k === '一生').reduce((n, w) => n + new Set
 
 <script>
   import { onPage } from '../lib/page-life';
-  import { SAGASU_KINDS, dotsOf, ranked, search, snippet, termsOf, written, type Found, type Hit, type SagasuKind, type SagasuWork } from '../lib/sagasu';
+  import { SAGASU_KINDS, dotsOf, nearTitles, piecesOf, ranked, search, snippet, termsOf, written, type Found, type Hit, type SagasuKind, type SagasuWork } from '../lib/sagasu';
   import { linkOf, rowsOf, type Row } from '../lib/sagasu-rows';
 
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -126,13 +126,19 @@ const years = works.filter((w) => w.k === '一生').reduce((n, w) => n + new Set
       return some.length;
     };
     /** What must be seen at the box itself: works whose title was asked for, or that there is nothing. */
-    const answer = (words: string, titled: readonly Found[] = []) => {
+    const answer = (words: string, titled: readonly SagasuWork[] = []) => {
       const box = $('answer');
       box.replaceChildren(
         ...(words ? [el('p', '', words)] : []),
-        ...titled.map(({ work }) => {
+        ...titled.map((work) => {
           const a = el('a');
           a.href = work.h;
+          if (work.p) {
+            const img = el('img');
+            img.src = work.p;
+            img.alt = '';
+            a.append(img);
+          }
           a.append(el('span', 'chip', work.k), el('strong', '', work.t));
           return a;
         }),
@@ -249,6 +255,9 @@ const years = works.filter((w) => w.k === '一生').reduce((n, w) => n + new Set
 
     const run = async (query: string, keepUrl = false) => {
       const q = query.trim();
+      // A long title gets smaller letters: its beginning has to be seen too.
+      input.style.setProperty('--n', String(Math.max(1, q.length)));
+      input.classList.toggle('is-long', q.length > 4);
       const mine = ++turn;
       if (!keepUrl) {
         const url = new URL(location.href);
@@ -297,6 +306,16 @@ const years = works.filter((w) => w.k === '一生').reduce((n, w) => n + new Set
         used = q;
         found = ranked(search(works, used));
       }
+      const near = found.length ? [] : nearTitles(works, q);
+      // 「猫がひざに」: neither a title nor a word, but its words are somewhere together.
+      let taken = '';
+      if (!found.length && !near.length) {
+        const { words, kind: asked } = piecesOf(q);
+        const some = words ? ranked(search(works, words)) : [];
+        const ofKind = some.filter((f) => f.work.k === asked);
+        found = ofKind.length ? ofKind : some;
+        if (found.length) taken = used = words;
+      }
       if (found.some((f) => f.work.k === 'ラジオ')) {
         try {
           radio ??= await import('../lib/radio/schedule');
@@ -311,11 +330,13 @@ const years = works.filter((w) => w.k === '一生').reduce((n, w) => n + new Set
       sum.replaceChildren();
       if (!found.length) sum.textContent = `「${q}」は、0か所`;
       else sum.append(el('span', 'nw', `「${used}」は、`), el('span', 'nw', count ? `${found.length}の作品と話に${count}回` : `${found.length}の題名に`));
-      $('none').hidden = found.length > 0;
+      $('none').hidden = found.length > 0 || near.length > 0;
       const lines = drawRows();
       // A title asked for comes first, right at the box; a common word in many titles has its lines there already.
       const titled = found.filter((f) => f.titled);
-      answer(found.length ? '' : `「${q}」は、見つかりませんでした。`, titled.length <= 3 || !lines ? titled.slice(0, 3) : []);
+      sum.hidden = !found.length;
+      if (near.length) answer(`「${q}」はありません。もしかして`, near);
+      else answer(taken ? `「${taken.replaceAll(' ', '」と「')}」でさがしました。` : found.length ? '' : `「${q}」は、見つかりませんでした。`, (titled.length <= 3 || !lines ? titled.slice(0, 3) : []).map((f) => f.work));
       drawKinds();
       drawYears();
       drawList();

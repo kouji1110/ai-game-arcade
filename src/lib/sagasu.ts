@@ -13,6 +13,8 @@ export interface SagasuWork {
   /** Reading of the title, in hiragana. */
   y?: string;
   h: string;
+  /** The address of a small picture, where the work has one. */
+  p?: string;
   /** Lives: the person's colour and year of birth. */
   u?: number;
   b?: number;
@@ -113,6 +115,40 @@ export function search(works: readonly SagasuWork[], query: string): Found[] {
   if (!terms.length) return [];
   const found = find(works, terms, false);
   return found.length ? found : find(works, terms, true);
+}
+
+/** A title as somebody may remember it: in one kind of kana, without marks and spaces. */
+const bare = (t: string) => [...fold(t)].map(hira).join('').replace(/[\s、。・,.!?「」『』()\-〜~]/g, '');
+const pairs = (t: string) => new Set(Array.from({ length: Math.max(0, t.length - 1) }, (_, i) => t.slice(i, i + 2)));
+/** 「もしかして」: works whose title or its reading is nearly what was typed, the nearest first; none when nothing is near. */
+export function nearTitles(works: readonly SagasuWork[], query: string, most = 3): SagasuWork[] {
+  const q = bare(query);
+  if (q.length < 2) return [];
+  const mine = pairs(q);
+  const likeness = (title: string) => {
+    const t = bare(title);
+    if (t.length > 1 && (t.includes(q) || q.includes(t))) return 1;
+    const own = pairs(t);
+    // Two kanji side by side say as much as three kana.
+    const same = [...mine].filter((p) => own.has(p)).reduce((n, p) => n + (/^[一-龥]{2}$/.test(p) ? 2 : 1), 0);
+    // Half a title counts as well: people type its beginning. One pair of kana alone is chance.
+    return same < 2 ? 0 : Math.max((2 * same) / (mine.size + own.size), (same / mine.size) * 0.8);
+  };
+  return works
+    .map((work) => ({ work, near: Math.max(likeness(work.t), work.y ? likeness(work.y) : 0) }))
+    .filter((x) => x.near >= 0.45)
+    .toSorted((a, b) => b.near - a.near)
+    .slice(0, most)
+    .map((x) => x.work);
+}
+
+/** What is left of 「電話のゲーム」 or 「猫がひざに」 without the little words between, and the kind of work it asks for. */
+export function piecesOf(query: string): { words: string; kind?: SagasuKind } {
+  const kind = (['ゲーム', '小説', 'ラジオ', 'ツール', '図鑑'] as const).find((k) => query.trim().endsWith(k));
+  const words = fold(kind ? query.trim().slice(0, -kind.length) : query)
+    .split(/やつ|みたいな|[のがをにはでとへも、。\s]/)
+    .filter((w) => w.length > 1 || isKanji(w));
+  return { words: words.join(' '), kind };
 }
 
 /** Titles first, then the works where the word comes up most. */

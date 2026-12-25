@@ -77,7 +77,7 @@ const MUSIC = 0.72;
 /** Left to right (-1 to 1), how much of the room is heard, and how near the microphone it stands. */
 const SEATS: Partial<Record<Inst, readonly [number, number, number]>> = {
   piano: [-0.22, 0.2, 1.15], guitar: [0.3, 0.16, 1.25], vibes: [0.24, 0.3, 0.63], box: [-0.1, 0.34, 0.72], marimba: [-0.32, 0.2, 0.9],
-  accordion: [-0.12, 0.2, 1.05], clarinet: [0.08, 0.26, 0.56], flute: [-0.08, 0.3, 0.63], melodica: [0.12, 0.22, 0.95], strings: [0, 0.5, 0.56], epiano: [-0.14, 0.24, 0.8],
+  accordion: [-0.12, 0.2, 1.05], clarinet: [0.08, 0.26, 0.56], flute: [-0.08, 0.3, 0.63], melodica: [0.12, 0.22, 0.95], mochi: [-0.05, 0.24, 0.8], strings: [0, 0.5, 0.56], epiano: [-0.14, 0.24, 0.8],
   bass: [0, 0.05, 0.92], brush: [0.2, 0.16, 2.2], swish: [0.26, 0.14, 1.7], shaker: [-0.4, 0.1, 2.4], hat: [0.38, 0.12, 2], rim: [-0.28, 0.2, 2.2], kick: [0, 0.06, 1.5],
 };
 function seatOf(desk: Desk, inst: Inst): AudioNode {
@@ -168,6 +168,10 @@ function blow(desk: Desk, n: MusicNote, when: number, how: Blown) {
     const o = ac.createOscillator();
     o.setPeriodicWave(wave);
     o.frequency.value = f;
+    if (n.from !== undefined && n.from !== n.key) {
+      o.frequency.setValueAtTime(hz(n.from), when);
+      o.frequency.exponentialRampToValueAtTime(f, when + 0.13);
+    }
     // It comes to its pitch from just below.
     o.detune.setValueAtTime(cents - 22, when);
     o.detune.linearRampToValueAtTime(cents, when + 0.06);
