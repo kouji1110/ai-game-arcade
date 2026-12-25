@@ -12,7 +12,7 @@
   "howTo": "家を押すと、住んでいる人が話します。ねこを横になでると、ゴロゴロいいます。寝返りを待てないときは、鼻を3回押してください。",
   "touch": true,
   "another": "ちがうねこにする",
-  "publishedAt": "2026-12-26T05:00:00+09:00",
+  "publishedAt": "2026-12-26T04:36:00+09:00",
   "aiTools": ["Claude Opus 5.6"],
   "thumbnail": "thumbnail.jpg",
   "aspectRatio": "3:4",
