@@ -11,7 +11,7 @@ import { INK, at, circ, land, lights, line, path, put, rect, words } from './mac
 
 type Empty = 'shashin' | 'taiyaki' | 'kao' | 'kutsu' | 'kasa' | 'mizu';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-    [122, 196, 'taiyaki'], [600, 196, 'shashin'], [842, 196, 'kutsu'], [1082, 196, 'kao'], [1320, 196, 'kasa'],
+    [122, 196, 'taiyaki'], [600, 196, 'shashin'], [842, 196, 'kutsu'],
     [122, 456, 'kao'], [600, 456, 'mizu'], [1082, 456, 'shashin'], [1320, 456, 'taiyaki'],
 ];
 
@@ -202,12 +202,35 @@ function hiroba(x: number, y: number) {
   lights.push(rect(x - 58, y - 140, 116, 28, '#ffe9a5aa', 4) + words(x, y - 119, 'あいこで', 19, RED) + `<ellipse cx="${x}" cy="${y - 26}" rx="92" ry="34" fill="#ffd45c33"/>`);
 }
 
+/** 前髪の床屋: 屋根の上の大きな顔。前髪が短すぎて、おでこが看板になっている */
+function tokoya(x: number, y: number) {
+  put(rect(x - 80, y - 52, 160, 52, '#a9dccf', 3) + rect(x - 60, y - 40, 44, 40, '#e9f6f2') + line(`M${x - 38} ${y - 40}v40`, '#ffffff', 4));
+  // The mirror inside with its red line, and the pole that turns.
+  put(rect(x - 4, y - 42, 36, 26, CREAM, 3) + line(`M${x} ${y - 30}q8-3 14 0t14 0`, RED, 2.5) + rect(x + 52, y - 50, 14, 42, '#ffffff', 5) + line(`M${x + 53} ${y - 40}l12-7M${x + 53} ${y - 28}l12-7M${x + 53} ${y - 16}l12-7`, RED, 4) + line(`M${x + 53} ${y - 34}l12-7M${x + 53} ${y - 22}l12-7`, '#2f6fde', 3));
+  // The face: hair at the very top, then a long way down to the eyes.
+  put(path(`M${x - 50} ${y - 52}v-46q0-22 50-22t50 22v46Z`, INK) + path(`M${x - 40} ${y - 52}v-44q0-14 40-14t40 14v44Z`, SKIN));
+  put(line([-34, -24, -13, -2, 9, 20, 31].map((d, i) => `M${x + d} ${y - 114}v${[13, 9, 15, 8, 11, 7, 12][i]}`).join(''), INK, 9));
+  put(words(x, y - 82, '前髪', 16, RED) + [-17, 17].map((d) => circ(x + d, y - 65, 8, '#ffffff') + circ(x + d + 2, y - 69, 4, INK)).join(''));
+  lights.push(rect(x - 60, y - 40, 44, 40, '#ffd45c66') + rect(x - 4, y - 42, 36, 26, '#fff1c0aa', 3) + rect(x + 52, y - 50, 14, 42, '#ffe9a566', 5));
+}
+
+/** 世界の時計屋: どの時計もちがう時刻。1つだけ、もう年が明けている */
+function tokeiya(x: number, y: number) {
+  put(rect(x - 84, y - 98, 168, 98, '#24405f', 4) + rect(x - 76, y - 74, 152, 68, '#efe0bd', 3) + rect(x - 60, y - 118, 120, 26, CREAM, 4) + words(x, y - 99, '世界の時計', 17, '#24405f'));
+  const clock = (cx: number, cy: number, r: number, h: string, f = '#ffffff') => circ(cx, cy, r + 3, INK) + circ(cx, cy, r, f) + line(h, INK, 2.5);
+  put(clock(x - 52, y - 50, 14, `M${x - 52} ${y - 50}v-10M${x - 52} ${y - 50}l7 4`) + clock(x + 52, y - 50, 14, `M${x + 52} ${y - 50}v-10M${x + 52} ${y - 50}l-8 1`) + clock(x - 52, y - 20, 11, `M${x - 52} ${y - 20}v-8M${x - 52} ${y - 20}l2 6`) + clock(x + 52, y - 20, 11, `M${x + 52} ${y - 20}v-8M${x + 52} ${y - 20}l-2-5`, BOOT));
+  // The largest one is the earth itself, on two feet, with bells.
+  put(line(`M${x - 16} ${y - 14}l-7 13M${x + 16} ${y - 14}l7 13`, INK, 5) + circ(x - 17, y - 66, 9, RED) + circ(x + 17, y - 66, 9, RED) + circ(x, y - 37, 28, CREAM) + circ(x, y - 37, 23, '#3b8f8a') + path(`M${x - 18} ${y - 44}q8-14 20-12l4 8-8 6 2 9-9 3-7-5Z`, '#e8dcb4') + path(`M${x + 6} ${y - 26}l9-6 5 5-6 9-8 0Z`, '#e8dcb4') + line(`M${x} ${y - 37}v-17M${x} ${y - 37}v-11`, INK, 4));
+  lights.push(rect(x - 76, y - 74, 152, 68, '#ffd45c44', 3) + rect(x - 60, y - 118, 120, 26, '#ffe9a5aa', 4) + words(x, y - 99, '世界の時計', 17, '#24405f') + circ(x + 52, y - 20, 11, '#ffe14a'));
+}
+
 export function drawShizunda() {
   land(drowned(-720, 2160, 'wide', 0, 560));
   street();
   for (const [x, y, what] of FREE) EMPTY[what](x, y);
   const homes: readonly (readonly [string, number, number, (x: number, y: number) => void])[] = [
     ['game:norimaki', 362, 196, norimaki], ['page:lab/janken/', 362, 456, hiroba], ['story:koko-wa-watashi', 842, 456, harai],
+    ['game:ato-go-miri', 1082, 196, tokoya], ['page:tools/shinnen/', 1320, 196, tokeiya],
   ];
   for (const [ref, x, y, draw] of homes) {
     at(ref);

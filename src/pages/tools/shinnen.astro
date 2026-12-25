@@ -1,0 +1,347 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import { TOOLS } from '../../lib/tools';
+import { toolsPath } from '../../lib/paths';
+import { LANGS, PLACES, REGIONS, inJapan, orderOf, windowOf, yearFor } from '../../lib/shinnen';
+
+const tool = TOOLS.find((t) => t.slug === 'shinnen')!;
+const base = import.meta.env.BASE_URL;
+const year = yearFor(Date.now());
+const order = orderOf(year);
+const { from, to, japan } = windowOf(year);
+const minutes = (ms: number) => Math.round((ms - from) / 60_000);
+/** One greeting for each language that begins at a step, two at most. */
+const greetings = (places: (typeof order)[number]['places']) => [...new Map(places.map((p) => [LANGS[p.lang].text, LANGS[p.lang]])).values()].slice(0, 2);
+---
+
+<BaseLayout title={tool.title} description={tool.summary}>
+  <div class="sn" data-shinnen>
+    <section class="sn-front" aria-label="北極の真上から見た地球" data-front>
+      <canvas data-disc role="img" aria-label="北極の真上から見た地球。上が昼で下が夜。年が明けた町の点が黄色くなる。町は下の一覧からもえらべる"></canvas>
+      <div class="sn-top" data-top>
+        <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
+        <h1><span class="nw">あけましておめでとうは</span><span class="nw">何時に送る？</span></h1>
+        <p class="sn-status" aria-live="polite"><span data-lead>日本は</span> <b data-main>あと何日</b></p>
+        <p class="sn-sub" data-sub></p>
+      </div>
+
+      <div class="sn-card" data-card hidden role="group" aria-labelledby="sn-card-h">
+        <button type="button" class="sn-close" data-close aria-label="とじる">×</button>
+        <h2 id="sn-card-h"><span data-c-name></span>の人に送るなら</h2>
+        <p class="sn-when">日本時間 <b class="num" data-c-when></b></p>
+        <p class="sn-hello" data-c-hello></p>
+        <p class="sn-read"><span data-c-read></span><span class="sn-lang" data-c-lang></span></p>
+        <p class="sn-note" data-c-note></p>
+        <p class="sn-acts">
+          <button type="button" class="btn btn-hi" data-copy>コピー</button>
+          <button type="button" class="btn sn-ics" data-ics>カレンダーに入れる</button>
+        </p>
+        <p class="sn-said" data-said role="status"></p>
+      </div>
+
+      <div class="sn-bar" data-bar>
+        <div class="sn-row">
+          <p class="sn-time"><span>日本時間</span> <b class="num" data-time>1月1日 0:00</b> <i class="chip chip-hi" data-live hidden>いま</i></p>
+          <select data-pick aria-label="送る相手の町">
+            <option value="">だれに送る？</option>
+            {REGIONS.map((region) => (
+              <optgroup label={region}>
+                {PLACES.filter((p) => p.region === region).map((p) => <option value={p.id}>{p.name}</option>)}
+              </optgroup>
+            ))}
+          </select>
+        </div>
+        <div class="sn-row">
+          <button type="button" class="btn sn-play" data-play aria-label="26時間を動かす">▶</button>
+          <div class="sn-slide">
+            <input type="range" min="0" max={minutes(to)} step="5" value={minutes(japan)} data-range aria-label="日本時間" />
+            <span class="sn-now" data-now hidden aria-hidden="true">いま</span>
+          </div>
+          <button type="button" class="btn sn-back" data-back hidden>いまへ</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="sn-order" aria-labelledby="sn-order-h">
+      <h2 id="sn-order-h"><span class="nw" data-year>{year}年が</span><span class="nw">とどく順</span></h2>
+      <p class="sn-small">時刻は日本時間です。押すと、その町に送る言葉が出ます。</p>
+      <ol>
+        {order.map((step) => {
+          const t = inJapan(step.at);
+          const day = t.date;
+          return (
+            <li data-step={step.at}>
+              <button type="button" data-go={step.places[0]!.id}>
+                <span class="sn-at"><small>{day}</small><b class="num">{t.clock}</b></span>
+                <span class="sn-who">{step.places.map((p) => p.name).join('・')}</span>
+                <span class="sn-say">{greetings(step.places).map((g) => <span lang={g.code} dir={g.rtl ? 'rtl' : undefined}>{g.text}</span>)}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+
+    <section class="sn-facts" aria-labelledby="sn-facts-h">
+      <h2 id="sn-facts-h"><span class="nw">黄色い線より</span><span class="nw">早い町とおそい町</span></h2>
+      <ul>
+        <li><b>中国は全国が北京の時計です。</b>西のはしのカシュガルでは、太陽で見た真夜中より3時間ほど早く年が明けます。</li>
+        <li><b>ホノルルのほぼ真南にキリスィマスィ島があります。</b>それでも年が明けるのは、まる1日ちがいます。</li>
+        <li><b>サモアと米領サモアはとなりの島です。</b>こちらもまる1日ちがいます。</li>
+        <li>いちばん最後は、人の住んでいないベーカー島などで、日本時間の1月1日21時です。</li>
+      </ul>
+      <p class="sn-small">黄色い線は太陽で見た真夜中（平均）です。地図の形は Natural Earth。どこにも送らず、何も保存しません。</p>
+    </section>
+  </div>
+
+  <NextPicks current="tool:shinnen" intro />
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { icsOf } from '../../lib/ics';
+  import { LANGS, PLACES, inJapan, orderOf, placeOf, statusOf, turnsAt, windowOf, yearFor } from '../../lib/shinnen';
+  import { saveCalendar } from '../../scripts/calendar-file';
+  import { createDisc } from '../../scripts/shinnen-disc';
+  import land from '../../data/shinnen-land.json';
+
+  onPage('tool-shinnen', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-shinnen]');
+    if (!root) return;
+    const $ = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    // ?at=2026-12-31T22:00 shows another moment (Japan time).
+    const asked = Date.parse(`${new URLSearchParams(location.search).get('at')}:00+09:00`);
+    const skew = Number.isNaN(asked) ? 0 : asked - Date.now();
+    const now = () => Date.now() + skew;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let year = yearFor(now());
+    let order = orderOf(year);
+    let span = windowOf(year);
+    const turns = new Map<string, number>();
+    const fill = () => {
+      for (const p of PLACES) turns.set(p.id, turnsAt(year, p.tz));
+    };
+    fill();
+
+    const canvas = $<HTMLCanvasElement>('[data-disc]');
+    const range = $<HTMLInputElement>('[data-range]');
+    const card = $('[data-card]');
+    const select = $<HTMLSelectElement>('[data-pick]');
+    const disc = createDisc(canvas, land);
+    const rings = new Map<string, number>();
+    const begun = new Map<string, number>();
+    let picked: string | undefined;
+    /** undefined: follow the clock; before the 26 hours rest at Japan's midnight, after them at their end. */
+    let chosen: number | undefined;
+    let playing = false;
+    let raf = 0;
+    let seen = true;
+    let before: number | undefined;
+
+    const inWindow = () => now() >= span.from && now() <= span.to;
+    const shownAt = () => chosen ?? (inWindow() ? now() : now() > span.to ? span.to : span.japan);
+
+    const box = () => {
+      const front = canvas.getBoundingClientRect();
+      const bar = $('[data-bar]').getBoundingClientRect();
+      const top = $('[data-top]').getBoundingClientRect();
+      const wide = front.width >= 1000;
+      const y = wide ? 8 : top.bottom - front.top;
+      let h = bar.top - front.top - y - 4;
+      // On a narrow screen the card lies over the foot of the disc: the disc moves up as far as it can.
+      if (!wide && !card.hidden) h = Math.max(h - card.offsetHeight * 0.6, 260);
+      return { x: 0, y, w: front.width, h };
+    };
+    const paint = () => disc.draw({ ms: shownAt(), turns, picked, rings, box: box() });
+
+    const text = (sel: string, value: string) => {
+      const el = $(sel);
+      if (el.textContent !== value) el.textContent = value;
+    };
+    const words = () => {
+      const shown = shownAt();
+      const live = chosen === undefined && inWindow();
+      const say = statusOf(order, year, now(), shown, chosen !== undefined);
+      text('[data-lead]', say.lead);
+      text('[data-main]', say.main);
+      text('[data-sub]', say.sub);
+      const t = inJapan(shown);
+      text('[data-time]', `${t.date} ${t.clock}`);
+      $('[data-live]').hidden = !live;
+      $('[data-back]').hidden = chosen === undefined || !inWindow();
+      range.value = String(Math.round((shown - span.from) / 60_000));
+      range.setAttribute('aria-valuetext', `${t.date} ${t.clock}`);
+      const mark = $('[data-now]');
+      mark.hidden = !inWindow();
+      mark.style.setProperty('--k', String((now() - span.from) / (span.to - span.from)));
+      for (const li of root.querySelectorAll<HTMLElement>('[data-step]')) li.classList.toggle('is-done', turns.get(li.querySelector('button')!.dataset.go!)! <= (chosen ?? now()));
+      text('[data-year]', `${year}年が`);
+      $('[data-play]').textContent = playing ? '■' : '▶';
+    };
+
+    /** A ring spreads from every dot that has just turned. */
+    const spread = (time: number) => {
+      const shown = shownAt();
+      if (!calm && before !== undefined && shown > before && shown - before < 2 * 3_600_000)
+        for (const [id, at] of turns) if (at > before && at <= shown) begun.set(id, time);
+      before = shown;
+      rings.clear();
+      for (const [id, start] of begun) {
+        const k = (time - start) / 1400;
+        if (k >= 1) begun.delete(id);
+        else rings.set(id, Math.max(0, k));
+      }
+    };
+
+    let last = 0;
+    let from = 0;
+    let began = 0;
+    const frame = (time: number) => {
+      raf = 0;
+      if (signal.aborted) return;
+      if (playing) {
+        began ||= time;
+        // 26 hours in 40 seconds; with less motion, an hour at a time.
+        const k = Math.min(1, (time - began) / 40_000 + from);
+        const at = span.from + k * (span.to - span.from);
+        chosen = calm ? span.from + Math.floor((at - span.from) / 3_600_000) * 3_600_000 : at;
+        if (k >= 1) {
+          playing = false;
+          chosen = span.to;
+        }
+      }
+      spread(time);
+      if (!playing || !calm || time - last > 500) {
+        words();
+        paint();
+        last = time;
+      }
+      if ((playing || rings.size) && seen && !document.hidden) run();
+    };
+    const run = () => {
+      raf ||= requestAnimationFrame(frame);
+    };
+    const stop = () => {
+      playing = false;
+      began = 0;
+    };
+
+    const show = (id: string | undefined, open = true) => {
+      picked = id && placeOf(id) ? id : undefined;
+      select.value = picked ?? '';
+      card.hidden = !picked || !open;
+      root.toggleAttribute('data-picked', !card.hidden);
+      if (picked) {
+        const place = placeOf(picked)!;
+        const hello = LANGS[place.lang];
+        const t = inJapan(turns.get(picked)!);
+        text('[data-c-name]', place.name);
+        text('[data-c-when]', `${t.date} ${t.clock}`);
+        const el = $('[data-c-hello]');
+        el.textContent = hello.text;
+        el.lang = hello.code;
+        el.dir = hello.rtl ? 'rtl' : 'ltr';
+        text('[data-c-read]', place.lang === 'ja' ? '' : hello.reading);
+        text('[data-c-lang]', hello.name);
+        text('[data-c-note]', place.note ?? '');
+        text('[data-said]', '');
+      }
+      run();
+    };
+
+    range.addEventListener('input', () => {
+      stop();
+      chosen = span.from + Number(range.value) * 60_000;
+      run();
+    });
+    $('[data-play]').addEventListener('click', () => {
+      if (playing) stop();
+      else {
+        const at = chosen !== undefined && chosen < span.to - 60_000 ? chosen : span.from;
+        from = (at - span.from) / (span.to - span.from);
+        began = 0;
+        chosen = at;
+        before = at;
+        playing = true;
+      }
+      run();
+    });
+    $('[data-back]').addEventListener('click', () => {
+      stop();
+      chosen = undefined;
+      before = undefined;
+      run();
+    });
+    canvas.addEventListener('click', (e) => {
+      const at = canvas.getBoundingClientRect();
+      const id = disc.hit(e.clientX - at.left, e.clientY - at.top);
+      if (id) show(id);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const at = canvas.getBoundingClientRect();
+      canvas.style.cursor = disc.hit(e.clientX - at.left, e.clientY - at.top) ? 'pointer' : '';
+    });
+    select.addEventListener('change', () => show(select.value));
+    $('[data-close]').addEventListener('click', () => show(undefined));
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !card.hidden) show(undefined);
+    });
+    for (const b of root.querySelectorAll<HTMLElement>('[data-go]'))
+      b.addEventListener('click', () => {
+        show(b.dataset.go);
+        window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+      });
+    $('[data-copy]').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(LANGS[placeOf(picked!)!.lang].text);
+        text('[data-said]', 'コピーしました。');
+      } catch {
+        text('[data-said]', 'コピーできませんでした。');
+      }
+    });
+    $('[data-ics]').addEventListener('click', () => {
+      const place = placeOf(picked!)!;
+      const t = inJapan(turns.get(place.id)!);
+      const item = { min: t.min, len: 15, ch: 'sky' as const, title: `${place.name}の人に新年のあいさつを送る`, note: LANGS[place.lang].text, href: location.pathname };
+      saveCalendar(icsOf(t.ymd, item, location.origin, Date.now()), `shinnen-${place.id}.ics`, $('[data-ics]'));
+    });
+
+    const sizes = new ResizeObserver(() => run());
+    sizes.observe(canvas);
+    sizes.observe($('[data-top]'));
+    const view = new IntersectionObserver((list) => {
+      seen = list[0]!.isIntersecting;
+      if (seen) run();
+    });
+    view.observe(canvas);
+    document.addEventListener('visibilitychange', () => !document.hidden && run(), { signal });
+    const tick = window.setInterval(() => {
+      if (yearFor(now()) !== year) {
+        year = yearFor(now());
+        order = orderOf(year);
+        span = windowOf(year);
+        chosen = undefined;
+        stop();
+        fill();
+      }
+      if (!playing && seen && !document.hidden) run();
+    }, 1000);
+    signal.addEventListener('abort', () => {
+      clearInterval(tick);
+      cancelAnimationFrame(raf);
+      sizes.disconnect();
+      view.disconnect();
+    });
+
+    words();
+    run();
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/tools.css';
+  @import '../../styles/tools-shinnen.css';
+</style>

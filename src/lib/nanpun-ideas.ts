@@ -83,6 +83,8 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:shiritori', min: 6, feel: 'think', say: { hitori: '「ん」で終わらせても、うしろの席の子が続けてきます。', kodomo: '「自分の言葉で」を。「ん」で終わる言葉をいっしょにさがして。', futari: '「自分の言葉で」を、1回ずつ交代で。10回で終わります。' } },
   { ref: 'game:ichihaime', min: 6, feel: 'think', laugh: true, say: { hitori: '3人とも同じ濃さに。だれから、何回に分けてつぐ？', kodomo: 'うすいのはだれの、こいのはだれの。押して、赤い線ではなします。', futari: '1人が順番を考えて、1人がつぐ係。' } },
   { ref: 'game:norimaki', min: 6, feel: 'think', laugh: true, say: { hitori: '1本めは、だいたい口がおでこに付きます。', kodomo: '「好きな顔」で目をいくつでも。切ってからのおたのしみ。', futari: '1人が具をならべて、1人がどんな顔か予想します。', minna: '「好きな顔」で、だれかの似顔絵を1本ずつ。' } },
+  { ref: 'game:ato-go-miri', min: 7, feel: 'action', laugh: true, say: { hitori: '前髪を切って10枚の写真に。1枚めは5歳の入園式。', kodomo: '指で髪をなぞると切れます。どんな前髪でも写真がとれます。', futari: '1人1回ずつ交代で。あとでアルバムを見くらべます。', minna: '1人1年ずつ切って、だれの前髪がいちばんか。' } },
+  { ref: 'tool:shinnen', min: 3, feel: 'watch', say: { hitori: '世界で最初に年が明けるのは、どこの島でしょう。', kodomo: '地球を回してみて。まだ朝のところは、どこかな。', futari: '遠くにいる友だちに送る時刻をいっしょにさがします。' } },
   { ref: 'story:koko-wa-watashi', min: 4, feel: 'read', laugh: true, say: { hitori: '決まりが1つふえるたび、前に何があったかが分かります。', futari: '1人が条文、1人が店主のメモを読みあげます。' } },
   { ref: 'story:reizouko-no-kokkyou', min: 3, feel: 'read', laugh: true, say: { hitori: '絵は10枚。冷蔵庫の中のメモだけで、2人の話が進みます。', futari: '左の人と右の人に分かれて、メモを読みあげます。' } },
   { ref: 'page:lab/janken', min: 3, feel: 'think', say: { hitori: '輪になった10人に100回じゃんけんをしてもらいます。', kodomo: 'じゃんけんの手がいっせいに出ます。パーが何人か数えて。', futari: '押す前に、何回あいこになるか言いあいます。', minna: '本当にじゃんけんする前に、何回で決まるか当てっこ。' } },

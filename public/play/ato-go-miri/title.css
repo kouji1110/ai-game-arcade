@@ -1,0 +1,341 @@
+/*
+ * はじめの画面（どのパズルも同じ形）。このファイルは templates/title.css の写し。
+ * 直すときは templates/title.css を直して、使っているゲームに写す（tests/game-title.test.ts が同じかを見る）。
+ * ゲームごとに変えるのは、色（--world 地の色、--world-ink 文字の色、--world-soft 控えめなボタンの面）と絵、
+ * それからボタン。ボタンはポスターの中の物で作る（ゲームの CSS の #title.poster に書く）:
+ *   --btn / --btn-ink 主役のボタンの面と字、--btn2 / --btn2-ink 2つめ、--btn-r 角、--btn-line ふち（border）、
+ *   --btn-in 内側のかざり（box-shadow の inset）、--btn-font / --btn-weight / --btn-size ポスターの字。
+ */
+#title.poster {
+  display: none;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  padding: max(26px, env(safe-area-inset-top, 0px)) 22px max(18px, env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+  background: var(--world);
+  color: var(--world-ink);
+  text-align: left;
+}
+#app[data-screen='title'] #title.poster {
+  display: flex;
+}
+.poster-head {
+  flex: none;
+  position: relative;
+  z-index: 1;
+}
+.poster-head h1 {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(44px, 14.5vmin, 88px);
+  line-height: 1.04;
+  font-weight: 900;
+  letter-spacing: 0;
+  text-align: left;
+}
+.poster-head p {
+  margin: 12px 0 0;
+  color: inherit;
+  font-size: 16px;
+  line-height: 1.55;
+  font-weight: 700;
+  text-align: left;
+}
+.poster-art {
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 14px -22px;
+  position: relative;
+}
+.poster-art > svg,
+.poster-art > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  /* 右は画面の外まで描いてよい。左は絵の中で始める（横長の画面で、題名の下に出ないように） */
+  overflow: visible;
+}
+.poster-menu {
+  flex: none;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 10px;
+}
+.poster-btn {
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 22px;
+  border-radius: var(--btn-r, 999px);
+  border: var(--btn2-line, var(--btn-line, 0));
+  background: var(--btn2, #ffffff);
+  color: var(--btn2-ink, #0f1014);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  transition: transform 0.12s;
+}
+.poster-btn.main {
+  border: var(--btn-line, 0);
+  background: var(--btn, #ffe500);
+  color: var(--btn-ink, #0f1014);
+  box-shadow: var(--btn-in, none);
+}
+.poster-btn:active {
+  transform: scale(0.98);
+}
+.poster-btn b {
+  flex: none;
+  font-family: var(--btn-font, inherit);
+  font-size: var(--btn-size, 18px);
+  line-height: 1.25;
+  font-weight: var(--btn-weight, 900);
+}
+.poster-btn span {
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 700;
+  text-align: right;
+}
+.poster-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.poster-row[hidden] {
+  display: none;
+}
+.poster-seg {
+  display: flex;
+  border-radius: var(--btn-r, 999px);
+  background: var(--world-soft);
+}
+.poster-seg button {
+  min-width: 48px;
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: var(--btn-r, 999px);
+  color: var(--world-ink);
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.poster-seg button[aria-pressed='true'] {
+  background: #0f1014;
+  color: #ffffff;
+}
+.poster-link {
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: var(--btn-r, 999px);
+  background: var(--world-soft);
+  color: var(--world-ink);
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.poster button:focus-visible {
+  outline: 3px solid var(--world-ink, currentColor);
+  outline-offset: 3px;
+}
+@media (min-aspect-ratio: 1/1) {
+  #title.poster {
+    display: none;
+    grid-template: auto 1fr / minmax(300px, 46%) 1fr;
+    column-gap: 28px;
+    padding: clamp(14px, 5vh, 48px) clamp(20px, 4vw, 56px);
+  }
+  #app[data-screen='title'] #title.poster {
+    display: grid;
+  }
+  .poster-menu {
+    grid-area: 2 / 1;
+    align-self: end;
+  }
+  .poster-art {
+    grid-area: 1 / 2 / 3 / 3;
+    margin: 0 calc(-1 * clamp(0px, 3vw, 40px)) 0 0;
+  }
+}
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) {
+  .poster-head p {
+    margin-top: 8px;
+    font-size: 15px;
+  }
+  .poster-menu {
+    gap: 8px;
+  }
+  .poster-btn {
+    min-height: 54px;
+  }
+  .poster-art {
+    margin-block: 8px;
+  }
+}
+@media (max-height: 460px) {
+  .poster-head h1 {
+    font-size: 40px;
+  }
+  .poster-head p {
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .poster-menu {
+    gap: 6px;
+  }
+  .poster-btn {
+    min-height: 46px;
+  }
+}
+
+/*
+ * ポスターを掛けた画面（#title.poster.hung）: ゲームのポスター（poster.jpg、posters/<slug>.html から作る）が、そのまま主役。
+ * 題はポスターの中にあるので、h1 は読み上げだけに残す。--sheet はポスターのふちの色、--sheet-ink はその上の文字の色。
+ */
+#title.poster.hung {
+  padding-top: 0;
+  background: var(--sheet);
+  color: var(--sheet-ink);
+}
+/* 縦の画面では、ポスターが端から端まで。残った壁のまん中に、ひとことボタン */
+.hung .poster-art {
+  order: 0;
+  flex: 0 1 auto;
+  aspect-ratio: 3 / 4;
+  margin: 0 -22px 14px;
+}
+.hung .poster-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  object-position: center top;
+}
+.hung .poster-head {
+  order: 1;
+  margin-top: auto;
+}
+.hung .poster-menu {
+  order: 2;
+  margin-bottom: auto;
+}
+.hung .poster-head h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.hung .poster-head p {
+  margin: 0 0 12px;
+}
+.hung .poster-head p,
+.hung .poster-btn span {
+  word-break: auto-phrase;
+  text-wrap: balance;
+}
+.hung .poster-row {
+  color: var(--sheet-ink);
+}
+.hung .poster-btn:not(.main) {
+  background: var(--sheet-btn, var(--btn2, #ffffff));
+}
+.hung .poster-seg {
+  background: color-mix(in srgb, var(--sheet-ink) 15%, var(--sheet));
+}
+/* 灰色にぬると、押せないボタンに見えた（2026-12-25）。壁の色のまま、線でかこむ */
+.hung .poster-link {
+  background: none;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--sheet-ink) 55%, var(--sheet));
+}
+.hung .poster-link,
+.hung .poster-seg button {
+  color: var(--sheet-ink);
+}
+.hung .poster-seg button[aria-pressed='true'] {
+  background: var(--sheet-ink);
+  color: var(--sheet);
+}
+.poster.hung button:focus-visible {
+  outline-color: var(--sheet-ink);
+}
+@media (min-aspect-ratio: 1/1) {
+  #title.poster.hung {
+    grid-template: 1fr auto / min(75vh, 58vw) minmax(0, 460px);
+    justify-content: center;
+    column-gap: clamp(20px, 4vw, 56px);
+    padding: 0 clamp(16px, 4vw, 56px) 0 0;
+  }
+  .hung .poster-art {
+    grid-area: 1 / 1 / 3 / 2;
+    aspect-ratio: auto;
+    margin: 0;
+  }
+  .hung .poster-art img {
+    object-position: center;
+  }
+  .hung .poster-head {
+    margin-top: 0;
+    grid-area: 1 / 2;
+    align-self: end;
+  }
+  .hung .poster-head p {
+    margin-bottom: clamp(12px, 3vh, 28px);
+    font-size: clamp(15px, 2.6vh, 24px);
+  }
+  .hung .poster-menu {
+    margin-bottom: 0;
+    grid-area: 2 / 2;
+    padding-bottom: clamp(14px, 5vh, 48px);
+  }
+}
+
+/* 大きな窓では、ポスターに負けない大きさのボタン */
+@media (min-aspect-ratio: 1/1) and (min-height: 640px) and (min-width: 1000px) {
+  .hung .poster-menu {
+    gap: 12px;
+  }
+  .hung .poster-btn {
+    min-height: 74px;
+    padding-inline: 28px;
+  }
+  .hung .poster-btn b {
+    font-size: calc(var(--btn-size, 18px) * 1.25);
+  }
+  .hung .poster-btn span {
+    font-size: 15px;
+  }
+}
+/* iPad を立てたとき */
+@media (max-aspect-ratio: 1/1) and (min-width: 700px) {
+  .poster-head p {
+    font-size: 22px;
+  }
+  .poster-menu {
+    gap: 14px;
+  }
+  .poster-btn {
+    min-height: 80px;
+    padding-inline: 32px;
+  }
+  .poster-btn b {
+    font-size: calc(var(--btn-size, 18px) * 1.35);
+  }
+  .poster-btn span {
+    font-size: 17px;
+  }
+}

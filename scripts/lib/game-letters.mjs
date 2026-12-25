@@ -95,6 +95,7 @@ export const GAME_LETTERS = [
   { slug: 'pinto-ga-au-to', file: 'mado', font: 'm-plus-1', weight: 900, from: ['index.html', 'game.js', 'stages.js', 'help.js'] },
   { slug: 'norimaki', file: 'nori', font: 'dela-gothic-one', weight: 400, more: said('norimaki', ['index.html', 'game.js', 'stages.js', 'logic.js', 'draw.js']) + '%。、（）「」：？' },
   { slug: 'ichihaime', file: 'kiwi', font: 'kiwi-maru', weight: 500, more: said('ichihaime', ['index.html', 'game.js', 'stages.js', 'people.js', 'draw.js']) + '。、（）「」：' },
+  { slug: 'ato-go-miri', file: 'lip', font: 'yusei-magic', weight: 400, more: said('ato-go-miri', ['index.html', 'game.js', 'stages.js']) + '.。、（）「」！' },
   { slug: 'self-timer', file: 'rock', font: 'rocknroll-one', weight: 400, more: said('self-timer', ['index.html', 'game.js', 'stages.js', 'words.js', 'logic.js', 'draw.js']) + '.／、「」（）' },
   { slug: 'kami-no-kaze', file: 'potta', font: 'potta-one', weight: 400, more: said('kami-no-kaze', ['game.js', 'stages.js', 'logic.js', 'scene.js']) + '遊び方風を吹かせる前にもどす早送りお手本見（）：' },
   { slug: 'sumimasen', file: 'kaku', font: 'zen-kaku-gothic-new', weight: 900, from: ['index.html', 'game.js', 'stages.js'] },

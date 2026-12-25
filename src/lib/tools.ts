@@ -221,6 +221,14 @@ export const TOOLS: Tool[] = [
     draft: false,
     aiTools: ['Claude Opus 5.6'],
   },
+  {
+    slug: 'shinnen',
+    title: 'あけましておめでとうは何時に送る？',
+    summary: '送る相手の町で年が明けるのは、日本の何時でしょう。北極の上から見た地球で分かります。その国の言葉のあいさつも出ます。',
+    publishedAt: '2026-12-26',
+    draft: false,
+    aiTools: ['Claude Opus 5.6', 'Claude Sonnet 5.6'],
+  },
 ];
 
 /** 下書きをのぞき、新しい順（同じ日はタイトル順）。新しい配列を返す。 */
@@ -242,7 +250,7 @@ export interface ToolGroup {
 }
 /** どんなときに使うか。新しいツールは、ここにも足す（忘れても「ほかの道具」に出る）。 */
 const GROUPS: readonly { title: string; slugs: readonly string[]; newYear?: boolean }[] = [
-  { title: '年末年始に', slugs: ['aruku-nenga', 'gyouretsu', 'shinseki', 'calendar', 'otoshidama', 'pochibukuro', 'kakizome', 'hatsuhinode', 'nenga', 'futon', 'shugo-shashin', 'tenohira'], newYear: true },
+  { title: '年末年始に', slugs: ['aruku-nenga', 'shinnen', 'gyouretsu', 'shinseki', 'calendar', 'otoshidama', 'pochibukuro', 'kakizome', 'hatsuhinode', 'nenga', 'futon', 'shugo-shashin', 'tenohira'], newYear: true },
   { title: '切る・包む・運ぶ前に', slugs: ['cake', 'tsutsumi', 'kagu', 'katagami'] },
   { title: 'だれかとのことに', slugs: ['stamp', 'atete', 'warikan', 'kuji', 'tegami', 'tsumetaku-mienai'] },
   { title: '出かける前と、時間のことに', slugs: ['kagi', 'gyakusan', 'koe-no-jikan', 'kiriban'] },
@@ -293,6 +301,7 @@ const FOR_WHOM: Readonly<Record<string, string>> = {
   pochibukuro: 'お年玉をわたす人に',
   kakizome: '書き初めを書く人に',
   kagi: '鍵をしめたか不安になる人に',
+  shinnen: '海の向こうに知り合いがいる人に',
   gyouretsu: '行列にならんでいる人に',
   shinseki: '親せきが集まる前の人に',
 };
