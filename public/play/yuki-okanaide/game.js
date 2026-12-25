@@ -60,6 +60,7 @@ let bits = []; // 雪のつぶ
 let folk = null; // 出てきた人
 let asked = 0;
 let cross = 0; // 投げ返された回数
+const cried = new Set(); // 1度、雪を投げ返した家
 let arrow = null;
 let note = null; // 絵の上の1行
 let slip = 0;
@@ -181,7 +182,7 @@ function frame(now) {
   const lane = phase === 'win' ? { x: at.x, y: at.y } : at;
   if (stuck) drawBus(now);
   const spent = Math.min(1, Math.max(0, (s.t - 1 + k) / p.q.T));
-  light(g, geo, phase === 'win' ? 1 : spent * 0.93, { homes, lit }, at, t, still);
+  light(g, geo, phase === 'win' ? 1 : spent * 0.93, { homes, lit, cried }, at, t, still);
   plow(g, lane.x + shake, lane.y, face, rw * 1.02, t, still);
   if (phase === 'drive' && !move) hints(t);
   marks();
@@ -293,6 +294,7 @@ function answer(m) {
   if (!h) return;
   folk = { h, t0: performance.now(), text: CRY[cross % CRY.length] };
   cross++;
+  cried.add(h.id);
   sfx.back();
 }
 function drive(way) {
@@ -583,6 +585,7 @@ function start(m) {
   bits = [];
   move = wish = folk = arrow = note = stuck = null;
   asked = cross = 0;
+  cried.clear();
   phase = 'drive';
   geo = null;
   lesson = m.kind === 'stage' && m.i === 0 && !save.won[0] ? 0 : 9;

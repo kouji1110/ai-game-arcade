@@ -361,9 +361,20 @@ export function dailyBase(ymd) {
 }
 export const LEGACY_UNTIL = 20261217; // この日までの問題は、答えが複数のこともあった作り方のまま
 export const EFFORT_FROM = 20261220; // この日からの問題は、低いレベルでも1回押すだけでは解けない
+export const BANDS_FROM = 20261227; // この日からは、3問の手数が日によって大きくちがわない（前は3問目が5手の日も15手の日もあった）
+export const BANDS = [[3, 4], [4, 6], [7, 10]];
 export function dailyPuzzle(ymd, i) {
   const d = parseInt(ymd.replace(/-/g, ''), 10);
-  return generate(hash32(dailyBase(ymd) + 7919 * (i + 1)) % 1000003, DAILY_LEVELS[i], { legacy: d <= LEGACY_UNTIL, effort: d >= EFFORT_FROM });
+  const seed = hash32(dailyBase(ymd) + 7919 * (i + 1));
+  const make = (n) => generate(hash32(seed + 15485863 * n) % 1000003, DAILY_LEVELS[i], { effort: true });
+  if (d < BANDS_FROM) return generate(seed % 1000003, DAILY_LEVELS[i], { legacy: d <= LEGACY_UNTIL, effort: d >= EFFORT_FROM });
+  let p = make(1);
+  for (let n = 2; n < 40; n++) {
+    const { presses } = minMoves(p);
+    if (presses >= BANDS[i][0] && presses <= BANDS[i][1]) break;
+    p = make(n);
+  }
+  return p;
 }
 /** どんどん遊ぶ。同じレベルでも、n（何問目か）がちがえば別の問題。 */
 export function endlessPuzzle(base, level, n) {

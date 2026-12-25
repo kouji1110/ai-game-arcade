@@ -51,7 +51,7 @@ const ITEM_SETS = [
   ['ハンバーグ定食', 'ハンバーグカレー', 'メンチカツ定食', '煮込みハンバーグ定食'],
   ['かけうどん', 'きつねうどん', 'かけそば', '月見うどん'],
 ];
-const ENDS = ['幽霊がいなくなる', '幽霊は明日も来る', '幽霊の正体が分かる', '主人公も幽霊と食べる'];
+export const ENDS = ['幽霊がいなくなる', '幽霊は明日も来る', '幽霊の正体が分かる', '主人公も幽霊と食べる'];
 export const STORY = '社員食堂の幽霊';
 export const EPISODES = [
   { qs: [{ key: 'name', free: true }, { key: 'job', free: true }] },
@@ -259,10 +259,17 @@ export function needsNow(run) {
  * メモで渡せたか。old: 同じことについて、もうちがう答えが書いてある。「見出しは青にして公開ずみ」と書いても、
  * オーナーが「やっぱり緑に」と言ったあとなら、忘れたのではなく、古い（2026-12-24 に指摘された）。
  */
+const jobParts = (v) => v.split('の').map((p) => norm(p).replace(/係$/, ''));
+/** 「皿洗い」だけでも、4つのうち1つに決まるなら、伝わっている。短く書くのが、このゲームの芯。 */
+function onlyJob(want, all, text) {
+  const said = new Set(all.flatMap(jobParts).filter((p) => text.includes(p)));
+  const fits = all.filter((v) => [...said].every((p) => jobParts(v).includes(p)));
+  return said.size > 0 && fits.length === 1 && fits[0] === want;
+}
 export function checkMemo(run, lines) {
   const text = norm(lines.join(' '));
   return needsNow(run).map((n) => {
-    const ok = says[n.kind](n.want, text);
+    const ok = says[n.kind](n.want, text) || (n.kind === 'job' && onlyJob(n.want, n.others, text));
     return { label: n.label, ok, old: !ok && n.others.some((v) => v !== n.want && says[n.kind](v, text)) };
   });
 }

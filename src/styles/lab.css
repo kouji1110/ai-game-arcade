@@ -135,6 +135,13 @@
   display: block;
   font-family: var(--display);
 }
+.lab-mine {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--fs-md);
+  font-weight: 800;
+  scroll-margin-top: calc(var(--header-h) + 14px);
+}
 [data-result]:empty {
   display: none;
 }
@@ -369,5 +376,20 @@
   }
   .hk-boxes {
     aspect-ratio: 1;
+  }
+}
+
+/* On a phone some pictures are taller than the window: the first button to press stays in reach at its foot. */
+@media (max-width: 700px) {
+  :is(.lab-front, .lab-mine) + .lab-stage > :is(.lab-row, .ks-keys, .kr-keys, .os-keys):has(.btn-hi) {
+    position: sticky;
+    z-index: 2;
+    bottom: 0;
+    margin-block: -10px;
+    padding-block: 10px calc(10px + env(safe-area-inset-bottom));
+    background: var(--surface);
+  }
+  .lab-result {
+    scroll-margin-bottom: 140px;
   }
 }

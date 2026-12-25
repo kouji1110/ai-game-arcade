@@ -131,7 +131,7 @@ function wall(c, V, k, l, mine) {
  */
 function myWall(c, V, w, l) {
   const k = w.me;
-  const holes = w.foes.filter((q) => !q.out).map((q) => hole(V, q));
+  const holes = w.foes.filter((q) => !q.out).map((q) => hole(V, q.run ? { ...q, run: null, x: q.home, z: q.hz, up: 0 } : q));
   c.save();
   for (const h of holes) {
     c.beginPath();
@@ -201,7 +201,7 @@ export function field(c, V, w, l, t, { air = true, pull = null, after = null } =
     list.push([k.z, () => {
       const p = V.at(k.x, 0, k.z);
       shade(c, V, k.x + 3, k.z, 13);
-      kid(c, p.x, p.y, p.s, k, LOOKS[k.name] ?? LOOKS['けんた'], t);
+      kid(c, p.x, p.y, p.s, k, LOOKS[k.name] ?? LOOKS['けんた'], t, { back: Boolean(k.run?.got && !k.out && !k.dizzy) });
     }]);
     list.push([wallZ(k), () => wall(c, V, k, l.get(k), false)]);
   }

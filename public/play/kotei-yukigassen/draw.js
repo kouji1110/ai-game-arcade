@@ -377,8 +377,10 @@ function body(c, k, look, t, back, pull) {
   const hip = mix(-7, -26, up);
   const neck = hip - mix(4, 20, up);
   const sh = neck + 3;
-  // 足: しゃがむと、ひざがまがる
-  for (const q of [-1, 1]) limb(c, 10, look.pants, q * 5, hip, q * mix(13, 7, up), mix(-9, -13, up), q * mix(9, 7.5, up), -3);
+  // 足: しゃがむと、ひざがまがる。走るときは、かわるがわる上がる
+  const go = k.run && !hurt ? Math.sin(t * 15) : 0;
+  if (go) c.translate(0, -Math.abs(go) * 3);
+  for (const q of [-1, 1]) limb(c, 10, look.pants, q * 5, hip, q * mix(13, 7, up), mix(-9, -13, up), q * mix(9, 7.5, up), -3 - Math.max(0, go * q) * 9);
   limb(c, 24, look.coat, 0, hip - 3, 0, neck + 9);
   if (up > 0.4) {
     // えりの所の、白いマフラー
@@ -424,6 +426,16 @@ function body(c, k, look, t, back, pull) {
     head(c, hx, hy, look, t, 'shout', back);
     arm(19, sh - 9, 13, by + 8 * g);
     blob(c, 11, by, 10.5 * g);
+  } else if (k.carry > 0) {
+    // もってきた雪を、頭の上にかかえて走る
+    head(c, hx, hy, look, t, 'shout', back);
+    arm(-19, sh - 9, -17, hy - 14);
+    arm(19, sh - 9, 17, hy - 14);
+    blob(c, 0, hy - 27, 21);
+  } else if (k.run && !hurt) {
+    arm(-17, sh + 8, -22 - go * 4, sh + 2 - go * 9);
+    head(c, hx, hy, look, t, 'shout', back);
+    arm(17, sh + 8, 22 - go * 4, sh + 2 + go * 9);
   } else if (swing >= 0) {
     arm(-17, sh + 9, -21, sh + 17);
     head(c, hx, hy, look, t, 'shout', back);

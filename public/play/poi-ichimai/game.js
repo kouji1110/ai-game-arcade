@@ -202,7 +202,7 @@ function hear(e) {
     if (KIDS) sheet.all();
   } else if (e.k === 'over') {
     closing = KIDS ? 1.1 : 1.7;
-    if (!KIDS) say(e.by === 'self' ? 'この紙はここまで' : 'もうかわいた所がない', 3);
+    if (!KIDS) say(e.by === 'self' ? 'この紙はここまで' : 'のせられる所がもうない', 3);
   }
 }
 /** やぶれたわけ。計算で、いちばん多くかかっていたもの。 */

@@ -39,5 +39,6 @@ export function effortFloor(level: number): { presses: number; changed: number }
 export const LEGACY_UNTIL: number;
 export const EFFORT_FROM: number;
 export function dailyBase(ymd: string): number;
+export const BANDS: [number, number][];
 export function dailyPuzzle(ymd: string, i: number): SomenPuzzle;
 export function endlessPuzzle(base: number, level: number, n?: number): SomenPuzzle;

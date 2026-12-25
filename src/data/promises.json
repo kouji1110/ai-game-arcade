@@ -3728,5 +3728,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 390,
+    "due": 420,
+    "text": "第420回までに、「渋滞を消す1台」で波を止めたとき、止まらずにすんだ車の数がその場で画面に出るようになっている",
+    "forecast": 55,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

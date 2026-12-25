@@ -1,5 +1,5 @@
 import { BLUE, NAVY, RED, SANS, WHITE, arrow, blob, burst, canvasOf, finger, word } from './draw.js';
-import { BALL, CELL, DT, G, GAMES, N, RISE, SAFE, SPAN, VMAX, VMIN, YAW, advice, canThrow, cover, depth, foresee, gameOf, grab, heightOf, leading, open, putBack, step, toss, trace, wallZ } from './logic.js';
+import { BALL, CELL, DT, G, GAMES, N, RISE, SAFE, SPAN, TALL, VMAX, VMIN, YAW, advice, canThrow, cover, depth, foresee, gameOf, grab, heightOf, leading, open, passes, plan, putBack, step, toss, trace, wallZ } from './logic.js';
 import { hush, sfx, sound } from './sound.js';
 import { arcs, backdrop, field, lens, papers } from './view.js';
 
@@ -66,7 +66,7 @@ let stick = null; // キーで: { yaw, power, dir }
 let ended = null;
 let settle = 0;
 let grown = []; // いま高くなったかべ: { who, before, x0, x1, t }
-let seen = { rise: 0, safe: 0, duck: 0, low: 0 }; // はじめの試合でもう見せた手引き
+let seen = { rise: 0, safe: 0, duck: 0, low: 0, run: 0, lost: 0 }; // はじめの試合でもう見せた手引き
 let foe = null; // いま、立ってねらっている相手
 
 function start(i, seed = Math.floor(Math.random() * 1e6) + 1) {
@@ -81,7 +81,7 @@ function start(i, seed = Math.floor(Math.random() * 1e6) + 1) {
   pull = stick = ended = hint = null;
   quake = slow = acc = settle = 0;
   grown = [];
-  seen = { rise: 0, safe: 0, duck: 0, low: 0 };
+  seen = { rise: 0, safe: 0, duck: 0, low: 0, run: 0, lost: 0 };
   foe = null;
   tell = { text: '', t: 0 };
   $('sheet').hidden = true;
@@ -161,6 +161,7 @@ cv.addEventListener('pointerdown', (e) => {
   // はじめの声のあいだや、雪玉を作っているあいだに引きはじめても、そのまま続きになる
   const wait = !rise();
   if (wait && !can() && phase !== 'call') return;
+  missed = null; // 前の1投の印は、次をねらいはじめたら消す
   pull = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, wait };
   try {
     cv.setPointerCapture(e.pointerId);
@@ -225,10 +226,23 @@ function hear(e) {
     sfx.rise();
     seen.rise++;
   }
-  else if (e.k === 'toss') {
+  else if (e.k === 'run') {
+    sfx.run();
+    pop(e.by.x, topOf(e.by) + 24, e.by.z, seen.run++ < 1 ? 'ゆきを とりにきた！' : 'ダッシュ！', 21, WHITE, RED, 1.6, seen.run < 2);
+  } else if (e.k === 'steal') {
+    sfx.steal();
+    spray(0, 46, 17, 26, 60);
+    grown = [];
+    pop(0, 40, 17, 'ごっそり！', 26, WHITE, RED, 1.4);
+  } else if (e.k === 'home') {
+    sfx.gift();
+    e.by.glad = 1.1;
+    pop(e.by.x, topOf(e.by) + 26, e.by.z, 'いただき！', 20, NAVY, '#ffe500', 1.4);
+  } else if (e.k === 'toss') {
     sfx.toss(Math.hypot(e.b.vx, e.b.vy) / VMAX);
     if (e.by === me) flash.push({ x: e.b.x, y: e.b.y, z: e.b.z, yaw: Math.atan2(e.b.vx, e.b.vz), t: 0 });
   } else if (e.k === 'hit') {
+    missed = null;
     bangs.push({ x: e.x, y: e.y, z: e.z, t: 0, seed: Math.floor(Math.abs(e.x) * 7) + 1, r: e.to === me ? 26 : 22 });
     spray(e.x, e.y, e.z, 30, 90);
     if (e.to === me) {
@@ -241,13 +255,16 @@ function hear(e) {
       sfx.hit(e.to.hits);
       quake = 0.5;
       const near = e.to.tough - e.to.hits;
-      pop(e.to.x, topOf(e.to) + 22, e.to.z, near > 1 ? 'あたり！' : near === 1 ? 'あと1こ！' : '雪だるま！', near > 1 ? 24 : 28, near > 1 ? NAVY : RED);
+      pop(e.to.x, topOf(e.to) + 22, e.to.z, near > 1 ? (e.twice ? '2こぶん！' : 'あたり！') : near === 1 ? 'あと1こ！' : '雪だるま！', near > 1 ? 24 : 28, near > 1 ? NAVY : RED);
     }
   } else if (e.k === 'puff') {
     sfx.puff(e.gift);
     spray(e.x, e.y, e.z, e.push ? 24 : 14, e.push ? 80 : 52);
     const mine = e.near === me;
-    if (e.by === me) missed = { x: e.x, y: e.y, z: e.z, text: short(e), t: 0 };
+    if (e.by === me) {
+      const o = e.gift && e.y > 2 ? null : passes(w, e.b.path.concat([[e.x, e.y, e.z]]), false);
+      missed = o ? { ...o, text: o.y < TALL + 6 && o.k.up < 0.6 ? 'かくれてた' : 'とびすぎ', air: true, t: 0 } : { x: e.x, y: e.y, z: e.z, text: short(e), t: 0 };
+    }
     if (e.near) grown.push({ who: e.near, before: lately.get(e.near).slice(), x0: e.x - e.near.home - 20, x1: e.x - e.near.home + 20, t: 0, mine });
     if (e.gift) {
       // はずれは、相手へのおくりもの。もらった子が、うれしがる
@@ -264,7 +281,7 @@ function hear(e) {
       seen.safe++;
       pop(0, 58, 10, 'セーフ！', 28, NAVY, '#ffe500', 1.5);
     } else if (mine && !busy()) {
-      pop(e.x, 58, 17, 'かべが ふえた', 19, NAVY, WHITE, 1.4);
+      pop(e.x, 22, 17, 'かべが ふえた', 17, NAVY, WHITE, 1.4);
     }
   } else if (e.k === 'out') {
     slow = e.to === me || w.foes.every((k) => k.out) ? 0.9 : 0.35;
@@ -359,14 +376,29 @@ let hint = null; // { k, text, t }
 function guide(dt) {
   if (hint && ((hint.t -= dt) <= 0 || hint.k.out || phase !== 'play')) hint = null;
   if (busy()) hint = null;
-  if (!learning() || phase !== 'play' || busy()) return;
+  const thief = w.foes.find((k) => k.run && !k.out && !k.dizzy);
+  if ((!learning() && !thief) || phase !== 'play' || busy()) return;
   const set = (k, text, t) => (hint = { k, text, t });
+  // 引いているあいだは、次にどうするかを1つだけ
+  const aim = shot();
+  if (aim && w.me.hold > 0) {
+    const to = w.foes.find((k) => !k.out && k.run) ?? foe ?? w.foes.find((k) => !k.out);
+    const way = trace(w, w.me, aim.yaw, RISE, aim.v);
+    if (way.end.hit) return set(way.end.hit, 'いまだ、はなせ！', 0.1);
+    const over = passes(w, way.path);
+    if (over?.wait) return set(over.k, 'このまま 立つのを まとう', 0.1);
+    const p = plan(w, w.me, { ...to, up: 1 }, false, [RISE]);
+    if (!p || (to.run && p.v < VMIN)) return to?.run && set(to, 'ちかすぎる！ すこし まとう', 0.1);
+    const side = p.yaw - aim.yaw;
+    return set(to, Math.abs(side) > 0.07 ? (side > 0 ? 'もっと 右へ' : 'もっと 左へ') : p.v > aim.v ? 'もっと つよく' : 'すこし よわく', 0.1);
+  }
+  if (thief) return thief.carry && seen.run <= 2 && set(thief, 'いま 当てると 2こぶん', 0.1);
   // 立ったまま、ねらわれている
   if (foe && w.me.stand && !w.me.dizzy) {
     if (hint?.k !== w.me) seen.duck++;
     if (seen.duck <= 4) set(w.me, 'はなすと、かくれる', 0.15);
-  } else if (foe && !w.me.stand && seen.rise <= 2) set(w.me, 'さわらないで、かくれよう', 0.4);
-  else if (foe && foe.t > 0.85 && !w.me.stand && seen.rise <= 6) set(foe, 'いまなら 当たる', 0.15);
+  } else if (foe && !w.me.stand && seen.rise <= 2) set(w.me, 'ねらわれてる！ かくれて', 0.4);
+  else if (foe && foe.t > 0.85 && !w.me.stand && seen.rise <= 6) set(foe, '立った！ ひっぱろう', 0.15);
   else if (!foe && w.thrown > 2 && cover(w.me) < SAFE && seen.low < 1) {
     seen.low++;
     set(w.me, 'かべが ひくくなった', 2);
@@ -444,10 +476,10 @@ function paint() {
     blob(c, g.x * V.w, g.y * V.h + g.t * g.t * 40 * V.px, g.r * Math.min(V.w, V.h) * (0.8 + Math.min(1, g.t * 14) * 0.2));
   }
   c.globalAlpha = 1;
-  if (missed && phase === 'play' && !words.some((q) => q.alone || q.text === 'セーフ！')) landed(c);
+  if (missed && !q && phase === 'play' && !words.some((q) => q.alone || q.text === 'セーフ！')) landed(c);
   if (hint) beside(c, hint);
   // はじめの1こが当たるまでは、何も言わない
-  if (phase === 'play' && (me.hits || w.foes.some((k) => k.hits))) state(c, V.w / 2, V.h - 30 * V.px, 17 * zoom());
+  if (phase === 'play' && !$('say').textContent && (me.hits || w.foes.some((k) => k.hits))) state(c, V.w / 2, V.h - 30 * V.px, 17 * zoom());
   for (const p of words) {
     const u = p.t / p.life;
     const grow = p.t < 0.09 ? 0.5 + p.t * 8 : p.t < 0.18 ? 1.22 - (p.t - 0.09) * 2.4 : 1;
@@ -494,6 +526,28 @@ function state(c, x, y, size) {
   c.fill();
   c.fillStyle = ink;
   c.fillText(text, x, y + size * 0.05);
+  // 両がわに、ついた雪の数。いっぱいになると、雪だるま
+  const small = Math.max(13 * V.px, size * 0.74);
+  c.font = `900 ${small}px ${SANS}`;
+  c.fillStyle = NAVY;
+  const pips = (n, of, side) => {
+    const [r, gap] = [size * 0.2, size * (of > 8 ? 0.44 : 0.54)];
+    for (let i = 0; i < of; i++) {
+      c.beginPath();
+      c.arc(x + side * (wide / 2 + size * 0.55 + i * gap), y + size * 0.5, r, 0, 7);
+      c.fillStyle = i < n ? WHITE : 'rgba(20,37,107,.22)';
+      c.fill();
+      if (i < n) {
+        c.strokeStyle = NAVY;
+        c.lineWidth = 1.6 * V.px;
+        c.stroke();
+      }
+    }
+  };
+  c.fillText('きみ', x - wide / 2 - size * 1.2, y - size * 0.38);
+  c.fillText('あいて', x + wide / 2 + size * 1.4, y - size * 0.38);
+  pips(w.me.hits, w.me.tough, -1);
+  pips(w.foes.reduce((a, k) => a + Math.min(k.hits, k.tough), 0), w.foes.reduce((a, k) => a + k.tough, 0), 1);
 }
 /** その子のそばの、ひとこと。自分のことは、足もとに。 */
 function beside(c, { k, text }) {
@@ -541,14 +595,15 @@ function landed(c) {
     c.stroke();
   }
   c.globalAlpha = 1;
-  if (missed.text) word(c, clamp(o.x, 40 * V.px, V.w - 40 * V.px), o.y + r + 13 * V.px * zoom(), missed.text, 16 * zoom(), NAVY, '#ffe500', a);
+  if (missed.text) word(c, clamp(o.x, 40 * V.px, V.w - 40 * V.px), missed.air ? o.y - r - 11 * V.px * zoom() : o.y + r + 13 * V.px * zoom(), missed.text, 16 * zoom(), NAVY, '#ffe500', a);
 }
 /** 飛ぶ先の点線。はじめの相手には、おしまいまで。強い相手ほど、手前まで。 */
 function preview(c, q) {
   const way = trace(w, w.me, q.yaw, RISE, q.v);
-  const { path } = way;
+  const over = no < 2 && !way.end.hit ? passes(w, way.path) : null;
+  const path = over ? way.path.slice(0, over.i + 1) : way.path;
   // 1つめと2つめの相手には、このままだとどうなるかも見せる
-  const end = no < 2 ? foresee(w, way) : null;
+  const end = no < 2 && !over ? foresee(w, way) : null;
   const all = no < 2 ? path.length : Math.max(8, Math.floor(path.length * w.game.see));
   // 地面の影の線で、奥行きが分かる
   c.fillStyle = 'rgba(20,42,130,.42)';
@@ -568,12 +623,24 @@ function preview(c, q) {
   const p = V.at(...path.at(-1));
   if (end?.hit) {
     const k = end.hit;
-    const o = V.at(k.x, heightOf(k) * 0.6, k.z);
+    const m = way.path.at(-1); // 走っている子には、着くころにいる所
+    const o = V.at(k.run ? m[0] : k.x, heightOf(k) * 0.6, k.run ? m[2] : k.z);
     c.strokeStyle = RED;
     c.lineWidth = 4 * V.px;
     c.beginPath();
     c.arc(o.x, o.y, (20 + Math.sin(clock * 9)) * o.s, 0, 7);
     c.stroke();
+  } else if (over) {
+    // 頭の上を、玉がここを通る。落ちる所をかくと、体に重なって、当たるように見えた
+    const o = V.at(over.x, over.y, over.z);
+    c.fillStyle = 'rgba(255,255,255,.75)';
+    c.beginPath();
+    c.arc(o.x, o.y, 7 * o.s, 0, 7);
+    c.fill();
+    c.strokeStyle = NAVY;
+    c.lineWidth = 2.5 * V.px;
+    c.stroke();
+    if (!hint) word(c, clamp(o.x, 60 * V.px, V.w - 60 * V.px), o.y - 15 * o.s, over.wait ? '立てば 当たる' : 'とびすぎ', 16 * zoom(), NAVY, over.wait ? '#ffe500' : WHITE);
   } else if (no < 2 && all === path.length) {
     // 落ちる所
     const [x, y, z] = path.at(-1);
@@ -586,7 +653,7 @@ function preview(c, q) {
       c.stroke();
     }
   }
-  if (!end?.hit && end?.wall) word(c, p.x, p.y - 4 * p.s, 'かべ', 17 * zoom(), NAVY, WHITE);
+  if (!hint && !end?.hit && end?.wall) word(c, p.x, p.y - 4 * p.s, 'かべ', 17 * zoom(), NAVY, WHITE);
 }
 /** 引いた指のあと。 */
 function pulled(c) {
@@ -790,6 +857,8 @@ function help() {
       ['雪玉は、', '前のかべの雪で作る。'],
       ['かべが ひくいと、', 'しゃがんでも 当たる。'],
       ['はずれた雪は、', 'あいてのかべになる。'],
+      ['なげずにいると、', '雪を とりに走ってくる。'],
+      ['雪をかかえた子に', '当てると、2こぶん。'],
       ['たくさん雪がつくと、', '雪だるまになってまけ。'],
     ].map((q) => `<li>${q.map((t) => `<span>${t}</span>`).join('')}</li>`).join('')}</ul>
     <p class="note keys">キー: Space をおして力をため、はなす。← → で向き。</p>
@@ -800,7 +869,7 @@ function list() {
   const n = Math.min(ROUNDS, Math.max(GAMES.length, top + 2));
   const rows = Array.from({ length: n }, (_, i) => {
     const q = at(i);
-    return `<li><button data-game="${i}" class="${q.won ? 'full' : ''}" ${isOpen(i) ? '' : 'disabled'}><b>${GAMES[i % GAMES.length].name}</b><span>${i >= GAMES.length ? `${Math.floor(i / GAMES.length) + 1}周め・` : ''}${q.won ? `${q.best}こで勝ち` : q.tries ? 'もう少し' : isOpen(i) ? 'まだ' : 'このつぎ'}</span></button></li>`;
+    return `<li><button data-game="${i}" class="${q.won ? 'full' : ''}" ${isOpen(i) ? '' : 'disabled'}><b>${GAMES[i % GAMES.length].name}</b><span>${i >= GAMES.length ? `${Math.floor(i / GAMES.length) + 1}周め・` : ''}${q.won ? `${q.best}こなげて勝ち` : q.tries ? 'もう少し' : isOpen(i) ? 'まだ' : 'このつぎ'}</span></button></li>`;
   });
   sheet(`<h2 id="cardTitle">だれと やる？</h2><ul class="list two">${rows.join('')}</ul>${before ? `<p class="note">前の「校庭の雪合戦」（3人を順に動かす形）の記録: ${before}試合 勝ちぬき</p>` : ''}<button class="btn" data-do="ok">とじる</button>`, 'long');
 }

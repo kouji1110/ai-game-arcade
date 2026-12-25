@@ -99,7 +99,8 @@ function hud() {
   if ($('lamps').childElementCount !== LAMPS) $('lamps').innerHTML = LAMP.repeat(LAMPS);
   [...$('lamps').children].forEach((q, i) => q.classList.toggle('out', i >= w.lamps));
   $('lamps').setAttribute('aria-label', `ちょうちん、あと${Math.max(0, w.lamps)}つ`);
-  $('clock').textContent = hourOf(w);
+  // 火の出るものがもう何もないと、夜はそこで朝になる
+  $('clock').textContent = w.won ? hourOf({ ...w, t: w.night.len }) : hourOf(w);
   $('score').textContent = `${w.score}点`;
 }
 

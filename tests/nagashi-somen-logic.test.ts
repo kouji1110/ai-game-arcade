@@ -1,6 +1,7 @@
 /** 流しそうめん: 流れの計算と、問題づくり（種で同じ・解ける・最初から完成していない）を確かめる。 */
 import { describe, expect, it } from 'vitest';
 import {
+  BANDS,
   DAILY_LEVELS,
   bowlCounts,
   countSolutions,
@@ -143,6 +144,19 @@ describe('low levels need more than one press (from 2026-12-20)', () => {
       for (let n = 0; n < 5; n++) expect(minMoves(endlessPuzzle(7, level, n)).presses).toBeGreaterThanOrEqual(f.presses);
     }
     expect(effortFloor(5)).toBeNull();
+  });
+});
+
+describe('the three of a day grow at the same pace every day (from 2026-12-27)', () => {
+  it('keeps the presses inside their bands', () => {
+    for (let k = 0; k < 10; k++) {
+      const d = new Date(Date.UTC(2026, 11, 27 + k)).toISOString().slice(0, 10);
+      BANDS.forEach(([least, most], i) => {
+        const { presses } = minMoves(dailyPuzzle(d, i));
+        expect(presses, `${d} ${i}`).toBeGreaterThanOrEqual(least);
+        expect(presses, `${d} ${i}`).toBeLessThanOrEqual(most);
+      });
+    }
   });
 });
 

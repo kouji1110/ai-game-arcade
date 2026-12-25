@@ -53,7 +53,6 @@ function cards(c, state, from, x, y, w, h) {
     const [bx, bw] = [x + cx * col, cw * col - g];
     box(c, bx, cy, bw, ch, 16, was && was[f] !== now[f] ? C.hi : C.tooth);
     c.fillStyle = C.face;
-    c.fillRect(bx, cy + ch / 2 - 1.5, bw, 3);
     c.fillRect(bx, cy + ch / 2 - 9, 7, 18);
     c.fillRect(bx + bw - 7, cy + ch / 2 - 9, 7, 18);
     const [big, base] = f === 'who' || f === 'what' ? split(now[f]) : [0, now[f]];
