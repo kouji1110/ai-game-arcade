@@ -1,0 +1,159 @@
+/* 車の中: 夜の道、緑の案内板、子どもがクレヨンで書いた紙 */
+@font-face { font-family: 'Crayon'; src: url('crayon.woff2') format('woff2'); font-display: swap; }
+:root { --world: #101b38; --world-ink: #fff6e2; --world-soft: rgba(255, 246, 226, 0.16); --ink: #14202e; --green: #0b7a4b; --green2: #075a37; --paper: #fff6e2; --hi: #ffd93b; --sans: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--world); color: var(--world-ink); font-family: var(--sans); -webkit-text-size-adjust: 100%; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+body { word-break: auto-phrase; --ph: 1; }
+button { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--hi); outline-offset: 2px; }
+[hidden] { display: none !important; }
+p, h2 { margin: 0; }
+#app, #app > section, #play { position: absolute; inset: 0; }
+#play { display: none; }
+#app[data-screen='play'] #play { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: max(2px, env(safe-area-inset-top, 0px)) 10px max(10px, env(safe-area-inset-bottom, 0px)); }
+#road { position: absolute; inset: 0; z-index: 0; }
+#road { overflow: hidden; }
+#road svg { overflow: visible; display: block; width: 100%; height: 100%; }
+#play > *:not(#road) { position: relative; z-index: 1; width: 100%; max-width: 600px; margin-inline: auto; }
+.bar { flex: none; height: 44px; display: flex; align-items: center; gap: 6px; }
+.bar strong { flex: 1; min-width: 0; font: 800 15px/1.25 var(--sans); text-shadow: 0 0 4px var(--world), 0 0 4px var(--world); }
+.bar small { display: block; font-size: 12px; white-space: nowrap; }
+.icon { width: 44px; height: 44px; flex: none; }
+.icon svg { display: block; width: 28px; height: 28px; margin: auto; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 2px var(--world)); }
+#sound[aria-pressed='true'] .off, #sound[aria-pressed='false'] .on { display: none; }
+.tool { flex: none; min-height: 44px; padding: 0 11px; border-radius: 10px; background: rgba(16, 27, 56, 0.72); font-size: 13px; font-weight: 800; }
+.tool:disabled { opacity: 0.45; cursor: default; }
+
+/* バックミラー */
+#mirror { flex: 0 1 auto; height: clamp(104px, 20vh, 200px); min-height: 96px; border: 6px solid #11131c; border-radius: 22px 22px 34px 34px; overflow: hidden; background: #241c2a; box-shadow: 0 5px 0 rgba(0, 0, 0, 0.3); }
+#mirror::before { content: ''; position: absolute; z-index: 2; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.22); pointer-events: none; }
+#face, #face svg { display: block; width: 100%; height: 100%; }
+#shout { position: absolute; z-index: 3; right: 8px; top: 8px; max-width: 37%; padding: 7px 10px 8px; border-radius: 14px 14px 14px 3px; background: var(--paper); color: var(--ink); font: 400 15px/1.25 'Crayon', var(--sans); }
+#shout:empty { display: none; }
+
+/* 子どもの紙。左から順にはる */
+#papers { flex: none; display: flex; justify-content: center; gap: 5px; min-height: 58px; }
+.paper { position: relative; flex: 1 1 0; min-width: 0; max-width: 104px; padding: 4px 3px 3px; border-radius: 3px; background: var(--paper); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 400 14px/1.08 'Crayon', var(--sans); text-align: center; word-break: keep-all; overflow-wrap: anywhere; --ph: 0; transform: rotate(var(--r, 0deg)); }
+.paper .kinds, .sign .kinds { display: flex; gap: 1px; }
+.paper .kinds svg { width: 17px; height: 17px; }
+.paper.will { background: var(--hi); box-shadow: 0 0 0 3px #fff; }
+.paper.soon { background: none; color: var(--paper); box-shadow: inset 0 0 0 2px rgba(255, 246, 226, 0.7); border-radius: 14px; background: rgba(16, 27, 56, 0.72); }
+.paper small { font: 800 12px/1.1 var(--sans); }
+button.paper { min-height: 58px; }
+button.paper:disabled { background: #8b96ab; color: #1d2940; cursor: default; }
+button.paper.gone { visibility: hidden; }
+.paper.soon b { font-weight: 400; font-size: 20px; }
+.count { align-self: center; padding: 9px 16px; border-radius: 10px; background: rgba(16, 27, 56, 0.78); font-size: 15px; font-weight: 800; }
+
+/* 道の上の案内板 */
+#gantry { flex: 1 1 0; min-height: 104px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; text-align: center; }
+#board { max-width: 100%; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.3)); }
+.said { padding: 9px 14px 11px; border-radius: 10px; background: var(--green); box-shadow: inset 0 0 0 3px #fff; border: 2px solid var(--green); font: 400 clamp(20px, var(--fit, 7.6vw), 42px)/1.1 'Crayon', var(--sans); white-space: nowrap; }
+.stuck { position: relative; margin-left: -9px; padding: 8px 9px 10px; border-radius: 3px; background: var(--paper); color: #d3352b; font: 400 clamp(20px, var(--fit, 7.6vw), 42px)/1.1 'Crayon', var(--sans); white-space: nowrap; transform: rotate(-4deg); }
+.stuck.slap { animation: slap 0.32s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.stuck.may { opacity: 0.62; }
+@keyframes slap { from { transform: rotate(14deg) scale(2); opacity: 0; } }
+#board mark { background: var(--hi); color: var(--ink); border-radius: 50%; padding: 0 0.1em; margin: 0 -0.04em; }
+#msg { padding: 5px 12px 6px; border-radius: 12px; background: rgba(16, 27, 56, 0.8); font-size: 15px; line-height: 1.4; font-weight: 700; }
+#msg svg { width: 18px; height: 18px; vertical-align: -3px; }
+#msg b { color: var(--hi); font-weight: 800; }
+#msg button { min-height: 46px; margin: 2px 0 3px; padding: 0 26px; }
+
+/* 言える言葉 */
+#signs { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.sign { position: relative; min-height: clamp(44px, 6.6vh, 58px); padding: 3px 1px 4px 25px; border-radius: 8px; background: var(--green); color: #fff; box-shadow: inset 0 0 0 2px #fff; border: 1px solid var(--green); font: 400 15px/1.12 'Crayon', var(--sans); word-break: keep-all; overflow-wrap: anywhere; --ph: 0; }
+.sign svg { position: absolute; left: 6px; top: 50%; width: 17px; height: 17px; margin-top: -8.5px; }
+.sign:disabled { background: #1d3a3c; color: #dbe7e3; box-shadow: inset 0 0 0 1.5px #5d7a76; border-color: #1d3a3c; cursor: default; }
+.sign.on { background: var(--hi); color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink); }
+.sign.next { box-shadow: inset 0 0 0 2.5px var(--hi); color: #fff; }
+.sign.gone { visibility: hidden; }
+.sign.tell { animation: tell 0.7s 3; }
+@keyframes tell { 50% { background: var(--hi); color: var(--ink); } }
+#signs.hers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#signs .paper { max-width: none; font-size: 16px; }
+#papers.hers { flex-wrap: wrap; gap: 4px; }
+#papers.hers span { padding: 4px 7px 5px; border-radius: 6px; background: rgba(16, 27, 56, 0.8); color: #dfe8e6; font: 400 13px/1.15 'Crayon', var(--sans); display: inline-flex; gap: 3px; align-items: center; }
+#papers.hers span svg { width: 13px; height: 13px; }
+#papers.hers span.next { background: var(--hi); color: var(--ink); }
+
+/* 打つ */
+#typing { flex: none; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+#word { grid-column: 1 / 4; width: 100%; height: 58px; padding: 0 14px; border: 0; border-radius: 10px; background: #fff; color: var(--ink); font: 400 24px/1 'Crayon', var(--sans); user-select: text; -webkit-user-select: text; }
+#word::placeholder { color: #6f7884; }
+#play.keys #mirror { height: 96px; }
+#play.keys { padding-bottom: 0; }
+
+.btn { min-height: 50px; padding: 0 12px; background: var(--paper); color: var(--ink); font-size: 15px; }
+#end { position: absolute !important; z-index: 5 !important; left: 0; right: 0; bottom: 0; max-width: none !important; padding: 18px 16px max(16px, env(safe-area-inset-bottom, 0px)); background: #101b38; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; animation: up 0.35s; }
+@keyframes up { from { transform: translateY(100%); } }
+#end h2 { font: 400 clamp(26px, 7.6vw, 40px)/1.2 'Crayon', var(--sans); }
+#end p { font-size: 17px; line-height: 1.6; font-weight: 600; max-width: 30em; }
+#end .chain { font: 400 15px/1.75 'Crayon', var(--sans); }
+#end .chain i { font-style: normal; color: var(--hi); }
+.row { display: flex; gap: 8px; width: 100%; max-width: 440px; }
+.row .btn { flex: 1; font-size: 18px; min-height: 54px; }
+
+#sheet { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; padding: 12px; background: rgba(8, 12, 26, 0.7); }
+#card { width: 100%; max-width: 470px; max-height: 100%; padding: 18px 16px 16px; border-radius: 6px; background: var(--paper); color: var(--ink); }
+#card h2 { font: 400 24px/1.3 'Crayon', var(--sans); margin-bottom: 10px; }
+#card ul { margin: 0 0 12px; padding-left: 20px; }
+#card li { font-size: 16px; line-height: 1.55; font-weight: 600; margin-bottom: 6px; }
+#card li svg { width: 18px; height: 18px; vertical-align: -3px; }
+#card > .btn { width: 100%; }
+.list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+.list button { min-height: 66px; padding: 4px 3px; border-radius: 8px; background: var(--green); color: #fff; box-shadow: inset 0 0 0 2px #fff; border: 1px solid var(--green); font: 400 18px/1.15 'Crayon', var(--sans); }
+.list button small { display: block; margin-top: 3px; font: 700 12px/1.2 var(--sans); }
+.list button:disabled { background: #cfd3cf; border-color: #cfd3cf; color: #59615f; cursor: default; }
+
+@media (max-height: 700px) {
+  #app[data-screen='play'] #play { gap: 4px; padding-bottom: max(6px, env(safe-area-inset-bottom, 0px)); }
+  #mirror { height: 100px; }
+  .sign { font-size: 14px; }
+  .paper { font-size: 12.5px; padding-inline: 1px; }
+}
+@media (min-width: 620px) and (min-height: 760px) {
+  .sign { font-size: 20px; padding-left: 34px; min-height: 60px; }
+  .sign svg { width: 22px; height: 22px; margin-top: -11px; left: 9px; }
+  .paper { font-size: 18px; min-height: 72px; }
+  .paper .kinds svg { width: 20px; height: 20px; }
+  #msg { font-size: 18px; }
+  #shout { font-size: 21px; }
+  .bar strong { font-size: 19px; }
+  .bar small { font-size: 15px; }
+  .tool { font-size: 15px; }
+}
+@media (min-aspect-ratio: 5/4) {
+  #app[data-screen='play'] #play { display: grid; grid-template: 44px minmax(90px, 34%) auto minmax(0, 1fr) / 1fr 1fr; gap: 6px 18px; padding-inline: max(14px, calc(50vw - 640px)); }
+  #play > *:not(#road) { max-width: none; }
+  .bar { grid-area: 1 / 1 / 2 / 3; }
+  #mirror { grid-area: 2 / 1; height: 100%; min-height: 0; }
+  #papers { grid-area: 3 / 1; }
+  #gantry { grid-area: 4 / 1; min-height: 0; }
+  #signs { grid-area: 2 / 2 / 5 / 3; align-self: center; gap: 9px; }
+  #typing { grid-area: 2 / 2 / 5 / 3; align-self: center; }
+  .said, .stuck { font-size: clamp(20px, min(var(--fit, 7.6vw), 3vw), 42px); }
+  #end { left: 50%; top: 0; justify-content: center; }
+}
+@media (min-aspect-ratio: 5/4) and (min-height: 620px) {
+  .sign { min-height: 76px; font-size: 22px; }
+  #signs .paper { min-height: 88px; font-size: 21px; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+/* はじめの画面のボタン: 道の案内板 */
+#title.poster,
+.btn {
+  --btn: #0b7a4b;
+  --btn-ink: #ffffff;
+  --btn2: #fff6e2;
+  --btn2-ink: #14202e;
+  --btn-r: 10px;
+  --btn-in: inset 0 0 0 3px #ffffff;
+  --btn-line: 2px solid #0b7a4b;
+  --btn-font: 'Crayon', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 22px;
+}
+/* ボタンここまで */
+.btn { border-radius: var(--btn-r, 999px); font-family: var(--btn-font); font-weight: var(--btn-weight); }
+.btn.main:not(:disabled) { border: var(--btn-line, 0); background: var(--btn); color: var(--btn-ink); box-shadow: var(--btn-in, none); }

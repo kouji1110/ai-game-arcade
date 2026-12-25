@@ -18,6 +18,8 @@ export const KINDS = {
   ame: { r: 0.42, name: '屋台で 止まる子' }, // 屋台の前で1回だけ、足が止まる
   naku: { r: 0.42, name: '泣く子' }, // まわりの人が、よける
   hashiru: { r: 0.42, name: '走る子' }, // 右へ左へ、ひっぱる
+  futago: { r: 0.42, name: 'ふたご' }, // いつも2人で、手をつないで待っている
+  nemui: { r: 0.42, name: 'ねむい子' }, // 立ち止まっていると、ねてしまう
   otona: { r: 0.62, name: '大人' }, // 押されない。おそい
 };
 
@@ -26,9 +28,9 @@ export const STAGES = [
   { name: '屋台のしたく', time: 75, from: 17 * 60, to: 17 * 60 + 30, crowd: 46, need: 6, flow: 'sparse', kinds: ['futsu'] },
   { name: '行く人、帰る人', time: 80, from: 19 * 60, to: 19 * 60 + 40, crowd: 96, need: 9, flow: 'two', kinds: ['futsu', 'futsu', 'ame'] },
   { name: '横から、甘酒', time: 80, from: 20 * 60 + 30, to: 21 * 60, crowd: 98, need: 8, flow: 'cross', kinds: ['futsu', 'ame', 'naku'] },
-  { name: 'たいこが鳴ると', time: 85, from: 21 * 60 + 40, to: 22 * 60 + 10, crowd: 118, need: 9, flow: 'drum', kinds: ['futsu', 'naku', 'hashiru', 'ame'] },
-  { name: '終電の人たち', time: 85, from: 22 * 60 + 50, to: 23 * 60 + 20, crowd: 128, need: 10, flow: 'rush', kinds: ['otona', 'futsu', 'hashiru', 'naku', 'ame'] },
-  { name: '0時まで', time: 90, from: 23 * 60 + 45, to: 24 * 60, crowd: 150, need: 11, flow: 'midnight', kinds: ['futsu', 'hashiru', 'naku', 'ame', 'futsu', 'otona'] },
+  { name: 'たいこが鳴ると', time: 85, from: 21 * 60 + 40, to: 22 * 60 + 10, crowd: 118, need: 9, flow: 'drum', kinds: ['futago', 'naku', 'futsu', 'hashiru', 'ame'] },
+  { name: '終電の人たち', time: 85, from: 22 * 60 + 50, to: 23 * 60 + 20, crowd: 128, need: 10, flow: 'rush', kinds: ['otona', 'nemui', 'hashiru', 'futago', 'naku', 'ame'] },
+  { name: '0時まで', time: 90, from: 23 * 60 + 45, to: 24 * 60, crowd: 150, need: 11, flow: 'midnight', kinds: ['futsu', 'hashiru', 'futago', 'naku', 'nemui', 'ame', 'otona'] },
 ];
 /** 0時の鐘のあと、みんなが空を見あげて止まる秒 */
 export const STILL = 12;
@@ -52,7 +54,7 @@ export const lengthOf = (st) => st.time + (st.flow === 'midnight' ? STILL : 0);
 export function begin(n, seed = 1) {
   const st = STAGES[n];
   const g = {
-    n, st, t: 0, over: false, random: rng(seed * 97 + n * 13 + 5), home: 0, most: 0, made: 0, broke: 0, met: false,
+    n, st, t: 0, over: false, random: rng(seed * 97 + n * 13 + 5), home: 0, most: 0, made: 0, came: 0, broke: 0, met: false,
     you: { x: TENT.x, y: TENT.y - 3.4, vx: 0, vy: 0, r: 0.5, step: 0, face: 1 },
     line: [], // 係のすぐ後ろから順に
     lost: [], // 手のはなれた列。[[子, 子], [子]]
@@ -93,14 +95,15 @@ function person(g, anywhere) {
 function arrive(g) {
   const q = g.random;
   const id = g.made++;
-  const kind = g.st.kinds[id % g.st.kinds.length];
+  const kind = g.st.kinds[g.came++ % g.st.kinds.length];
   let spot = { x: 10, y: 8 };
   for (let k = 0; k < 12; k++) {
     spot = { x: 3.6 + q() * (W - 7.2), y: 2.4 + q() * 15 };
     const near = [g.you, ...g.line, ...g.lost.flat(), ...g.posts].some((o) => Math.hypot(o.x - spot.x, o.y - spot.y) < 4);
     if (!near) break;
   }
-  g.lost.push([{ id, kind, hat: id % HATS.length, ...spot, vx: 0, vy: 0, r: KINDS[kind].r, grace: 0, pull: 0, wait: 0, seen: [], step: q() * 6, since: g.t, face: 1, phase: q() * 6 }]);
+  const kid = { id, kind, hat: id % HATS.length, ...spot, vx: 0, vy: 0, r: KINDS[kind].r, grace: 0, pull: 0, wait: 0, seen: [], step: q() * 6, since: g.t, face: 1, phase: q() * 6 };
+  g.lost.push(kind === 'futago' ? [kid, { ...kid, id: g.made++, seen: [], x: spot.x + (spot.x > 10 ? -REST : REST), face: -1 }] : [kid]);
   g.events.push({ type: 'cry', ...spot });
 }
 
@@ -295,6 +298,14 @@ function follow(g, kid, ahead, dt) {
       g.events.push({ type: 'want', x: kid.x, y: kid.y });
     }
     if (kid.wait > 0) (kid.wait -= dt), (top = 0.9);
+  }
+  // ねむい子は、1.6秒 止まっていると ねる。ねたまま、引きずられるように歩く
+  if (kid.kind === 'nemui' && g.line.includes(kid)) {
+    if (kid.nap > 0) (kid.nap -= dt), (top = 1.5);
+    else {
+      kid.still = Math.hypot(kid.vx, kid.vy) < 0.8 ? (kid.still ?? 0) + dt : 0;
+      if (kid.still > 1.6) (kid.still = 0), (kid.nap = 2.8), g.events.push({ type: 'nap', x: kid.x, y: kid.y });
+    }
   }
   const need = Math.max(0, d - REST);
   const v = Math.min(top, need * 7);

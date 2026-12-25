@@ -1,0 +1,36 @@
+<!-- しりとりが、おわらない: 「ん」の字の、さいごのはらいが、夜の高速道路になって、どこまでも続いていく -->
+<style>body{background:#101b38}canvas{position:absolute;inset:0}</style>
+<canvas id="k" width="1200" height="1600" style="width:600px;height:800px"></canvas>
+<script type="module">
+await document.fonts.load('400 100px "Potta One"','しりとりが、おわらない');
+const c=document.getElementById('k').getContext('2d');c.scale(2,2);
+c.fillStyle='#101b38';c.fillRect(0,0,600,800);
+// ん の筆順の線（中心線）と、その先の道。太さは、遠くなるほど細い
+const pts=[];const add=(p0,p1,p2,p3,n,w0,w1)=>{for(let i=0;i<=n;i++){const t=i/n,u=1-t;pts.push([u*u*u*p0[0]+3*u*u*t*p1[0]+3*u*t*t*p2[0]+t*t*t*p3[0],u*u*u*p0[1]+3*u*u*t*p1[1]+3*u*t*t*p2[1]+t*t*t*p3[1],w0+(w1-w0)*t])}};
+add([330,196],[280,330],[190,520],[84,730],120,92,104);
+add([84,730],[170,560],[236,486],[292,500],90,104,98);
+add([292,500],[372,520],[252,716],[356,728],110,98,92);
+add([356,728],[470,738],[520,600],[500,500],90,92,56);
+add([500,500],[484,420],[404,424],[412,356],70,56,30);
+add([412,356],[420,304],[520,318],[522,270],60,30,15);
+add([522,270],[522,240],[470,238],[478,212],40,15,6);
+const line=(w,col,from=0,to=pts.length)=>{c.strokeStyle=col;c.lineCap='round';for(let i=Math.max(1,from);i<to;i++){c.lineWidth=Math.max(.6,w(pts[i][2]));c.beginPath();c.moveTo(pts[i-1][0],pts[i-1][1]);c.lineTo(pts[i][0],pts[i][1]);c.stroke()}};
+// 1画め・折り返しは、道が重なって見えるように、あとの画を上に描く
+let n=0;const seg=[[0,121],[121,pts.length]];
+for(const [a,b] of seg){line(w=>w+w*.13,'#fff6e2',a,b);line(w=>w,'#3a4670',a,b);
+// 白い点線
+{let d=0;for(let i=Math.max(1,a);i<b;i++){const [x0,y0]=pts[i-1],[x,y,w]=pts[i];d+=Math.hypot(x-x0,y-y0)/w;if(i>8&&!(i>108&&i<136)&&d%.52<.26){c.strokeStyle='#fff6e2';c.lineCap='butt';c.lineWidth=Math.max(.6,w*.045);c.beginPath();c.moveTo(x0,y0);c.lineTo(x,y);c.stroke()}}}
+// 車。前へ行くほど小さく、うしろの赤い灯りだけになる
+let acc=0;for(let i=Math.max(1,a);i<b;i++){const [x0,y0]=pts[i-1],[x,y,w]=pts[i];acc+=Math.hypot(x-x0,y-y0);if(i<16||(i>84&&i<150))continue;if(acc<w*.8)continue;acc=0;n++;const dir=Math.atan2(y-y0,x-x0);
+ c.save();c.translate(x,y);c.rotate(dir);const s=w/100;c.translate(0,(n%2?1:-1)*25*s);c.scale(s,s);
+ c.fillStyle='#0b1226';c.beginPath();c.roundRect(-29,-17,58,34,9);c.fill();
+ c.fillStyle=['#d9d4c4','#5f789f','#ffd93b','#8fa3b8','#e4616a','#7fae9a'][n%6];c.beginPath();c.roundRect(-27,-15,54,30,8);c.fill();
+ c.fillStyle='#0f1a33';c.beginPath();c.roundRect(6,-12,10,24,3);c.fill();c.beginPath();c.roundRect(-20,-11,7,22,3);c.fill();
+ c.fillStyle='#ff3b30';for(const k of[-1,1]){c.globalAlpha=.3;c.beginPath();c.arc(-29,k*10,11,0,7);c.fill();c.globalAlpha=1;c.beginPath();c.roundRect(-32,k*10-4.500,7,9,2);c.fill()}
+ c.restore()}}
+// 題: 緑の案内板と、クレヨンの紙
+const board=(x,y,w,h,r=16)=>{c.fillStyle='#0b7a4b';c.beginPath();c.roundRect(x,y,w,h,r);c.fill();c.strokeStyle='#fff';c.lineWidth=5;c.beginPath();c.roundRect(x+8,y+8,w-16,h-16,r-6);c.stroke()};
+c.textBaseline='middle';c.textAlign='center';
+board(24,28,424,122);c.fillStyle='#fff';c.font='400 76px "Potta One"';c.fillText('しりとりが',232,90);
+c.save();c.translate(418,140);c.rotate(-.07);c.fillStyle='#fff6e2';c.fillRect(-168,-46,336,94);c.fillStyle='#d3352b';c.font='400 62px "Potta One"';c.fillText('おわらない',0,4);c.restore();
+</script>

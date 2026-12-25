@@ -69,7 +69,7 @@ export function walker(c, look, step = 0, up = false, mother = false) {
 export function child(c, kid, step = 0, mood = 'calm', face = 1) {
   if (kid.kind === 'otona') return lostMan(c, step, mood);
   const k = Math.sin(step * 5.4);
-  const hat = HATS[kid.hat % HATS.length];
+  const hat = kid.kind === 'futago' ? HATS[0] : HATS[kid.hat % HATS.length];
   for (const s of [-1, 1]) box(c, INK, s * 0.17 - 0.1, -0.3 - Math.max(0, s * k) * 0.13, 0.2, 0.3, 0.07);
   const body = (q) => (q.moveTo(-0.24, -0.92), q.lineTo(0.24, -0.92), q.lineTo(0.5, -0.2), q.lineTo(-0.5, -0.2), q.closePath());
   c.lineJoin = 'round';
@@ -91,7 +91,18 @@ export function child(c, kid, step = 0, mood = 'calm', face = 1) {
   c.strokeStyle = INK;
   c.lineCap = 'round';
   c.lineWidth = 0.065;
-  if (mood === 'cry' || kid.kind === 'naku') {
+  const doze = kid.kind === 'nemui' && mood !== 'cry' && mood !== 'glad';
+  if (doze) {
+    // まぶたが おちてくる。ねたら、とじる
+    for (const s of [-1, 1]) {
+      if (!(kid.nap > 0)) oval(c, INK, s * 0.16 + o, y + 0.05, 0.05, 0.04);
+      c.beginPath();
+      if (kid.nap > 0) c.arc(s * 0.16 + o, y, 0.08, 0.2, Math.PI - 0.2);
+      else (c.moveTo(s * 0.16 + o - 0.09, y + 0.01), c.lineTo(s * 0.16 + o + 0.09, y + 0.01));
+      c.stroke();
+    }
+    oval(c, INK, o, y + 0.2, 0.05, kid.nap > 0 ? 0.07 : 0.035);
+  } else if (mood === 'cry' || kid.kind === 'naku') {
     for (const s of [-1, 1]) {
       c.beginPath();
       c.arc(s * 0.17 + o, y - 0.02, 0.08, 0.2, Math.PI - 0.2);
@@ -124,6 +135,21 @@ export function child(c, kid, step = 0, mood = 'calm', face = 1) {
     // はちまき
     box(c, HOT, -0.48, y - 0.22, 0.96, 0.13, 0.03);
     P(c, HOT, (q) => (q.moveTo(-face * 0.46, y - 0.18), q.lineTo(-face * 0.86, y - 0.32), q.lineTo(-face * 0.78, y - 0.06), q.closePath()));
+  } else if (kid.kind === 'futago') {
+    // おそろいの、耳がふたつの ぼうし
+    for (const s of [-1, 1]) {
+      oval(c, INK, s * 0.32, y - 0.46, 0.2, 0.2);
+      oval(c, HATS[0], s * 0.32, y - 0.46, 0.145, 0.145);
+    }
+  } else if (kid.kind === 'nemui') {
+    // ねるときの、長い ぼうし
+    const cap = (q) => (q.moveTo(-0.4, y - 0.26), q.quadraticCurveTo(0, y - 0.86, 0.5, y - 0.62), q.lineTo(0.72, y - 0.2), q.lineTo(0.44, y - 0.36), q.lineTo(0.4, y - 0.24), q.closePath());
+    c.beginPath();
+    cap(c);
+    c.stroke();
+    P(c, hat, cap);
+    oval(c, INK, 0.73, y - 0.16, 0.14, 0.14);
+    oval(c, PAPER, 0.73, y - 0.16, 0.095, 0.095);
   } else {
     oval(c, PAPER, 0, y - 0.52, 0.13, 0.13);
     c.beginPath();

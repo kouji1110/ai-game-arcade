@@ -70,6 +70,25 @@ describe('まいご、7人つれてます', () => {
     expect(g.you.y).toBeLessThan(12);
   });
 
+  it('keeps twins together, and lets a sleepy child fall asleep only while the line stands still', () => {
+    const g: G = begin(3, 1);
+    expect(g.lost[0].map((k: any) => k.kind)).toEqual(['futago', 'futago']);
+    const naps = (go: (t: number) => { x: number; y: number }) => {
+      const s: G = begin(4, 1);
+      s.folk = s.folk.slice(-1);
+      const kid = s.lost.flat().find((k: any) => k.kind === 'nemui');
+      s.lost = [];
+      s.line = [Object.assign(kid, { x: s.you.x, y: s.you.y - 1 })];
+      s.you.y -= 6;
+      kid.y = s.you.y - 1;
+      let n = 0;
+      for (let i = 0; i < 120; i++) tick(s, 1 / 30, go(i / 30)), (n += s.events.splice(0).filter((e: any) => e.type === 'nap').length);
+      return n;
+    };
+    expect(naps(() => ({ x: 0, y: 0 }))).toBeGreaterThan(0);
+    expect(naps((t) => ({ x: 0, y: t % 2 < 1 ? -1 : 1 }))).toBe(0);
+  });
+
   it('has a word for every habit, every stream and every hour', () => {
     const kinds = new Set(STAGES.flatMap((s) => s.kinds));
     for (const k of kinds) if (k !== 'futsu') expect(KIND_SAY[k as keyof typeof KIND_SAY]).toBeTruthy();

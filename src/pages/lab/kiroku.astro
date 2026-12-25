@@ -1,0 +1,203 @@
+---
+import LabPage from '../../components/LabPage.astro';
+---
+
+<LabPage slug="kiroku">
+  <section class="lab-stage" data-kr>
+    <canvas class="bd-year" data-rows role="img" aria-label="引いたくじを、左から順に棒で並べたグラフ。いままでで一番大きい棒に、黄色い印がつく"></canvas>
+    <p class="lab-say" role="status" data-say>まだ、1枚も引いていません。</p>
+    <div class="lab-row"><button type="button" class="btn btn-hi" data-one>100枚、引く</button><button type="button" class="btn" data-many>それを1000回やる</button></div>
+  </section>
+  <section class="lab-stage" data-kr-long hidden>
+    <h2>もっと、たくさん引いたら</h2>
+    <label class="lab-knob"><span>引く枚数 <b data-n></b>枚</span><input type="range" min="1" max="8" step="1" value="2" data-size /></label>
+    <p class="lab-big"><b data-mean></b><span>回くらい、鐘が鳴ります（平均）</span></p>
+    <p class="lab-note">番号がいくらでも大きくなる袋から、引いたとして。</p>
+  </section>
+  <section class="lab-stage" data-kr-rise hidden>
+    <h2>少しずつ、大きい番号が出やすくなったら</h2>
+    <canvas class="bd-hist" data-rise role="img" aria-label="はじめの1枚から100枚めまでの棒グラフ。右へ行くほど、少しずつ高くなる"></canvas>
+    <label class="lab-knob"><span>かたむき <b data-r></b></span><input type="range" min="0" max="10" step="1" value="0" data-tilt /></label>
+    <p class="lab-say" role="status" data-told></p>
+  </section>
+
+  <Fragment slot="why">
+    <p>2枚めが、1枚めより大きい見こみは2分の1。3枚めが、3枚の中で一番大きい見こみは3分の1。100枚めが、100枚の中で一番になる見こみは、100分の1しかありません。</p>
+    <p>だから、鐘の回数は 1＋1/2＋1/3＋……＋1/100 で、5.2回。100枚を1万枚にふやしても、9.8回にしかなりません。</p>
+    <p>このことは、「いままでで一番」というニュースを読むときにも使えます。毎年の数が、くじのようにでたらめなら、100年で記録が変わるのは5回ほど。それより何回も多く変わっているなら、運だけではなく、くじの袋の中身が変わってきたのかもしれません。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { DRAWS, TICKETS, draw, expected, meanRecords, records, years } from '../../lib/lab/kiroku';
+  import { fresh, random } from '../../lib/lab/rng';
+  import { done, font, loop, onLook, pen, reduced } from '../../scripts/lab/kit';
+
+  onPage('lab-kiroku', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-kr]');
+    if (!root) return;
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-rows]')!;
+    const say = root.querySelector<HTMLElement>('[data-say]')!;
+    const rnd = fresh();
+
+    /** Bars in the order they came; the largest so far is yellow with a dark edge and carries a stair to the next one. */
+    const bars = (target: HTMLCanvasElement, list: readonly number[], shown: number, most: number, numbers: boolean) => {
+      const { c, w, h, t } = pen(target);
+      const [top, low] = [30, h - 26];
+      const bw = w / list.length;
+      const y = (v: number) => low - (v / most) * (low - top);
+      const best = new Set(records(list.slice(0, shown)));
+      c.fillStyle = t.line;
+      c.fillRect(0, low, w, 1);
+      for (let i = 0; i < shown; i++) {
+        c.fillStyle = best.has(i) ? t.text : t.muted;
+        c.globalAlpha = best.has(i) ? 1 : 0.45;
+        c.fillRect(i * bw + 0.5, y(list[i]!), Math.max(1.5, bw - 1.5), low - y(list[i]!));
+      }
+      c.globalAlpha = 1;
+      const at = [...best];
+      c.beginPath();
+      at.forEach((i, k) => {
+        const end = k + 1 < at.length ? at[k + 1]! : shown;
+        c[k ? 'lineTo' : 'moveTo'](i * bw, y(list[i]!));
+        c.lineTo(end * bw, y(list[i]!));
+      });
+      c.strokeStyle = t.text;
+      c.lineWidth = 2;
+      c.stroke();
+      c.font = font(13);
+      c.textAlign = 'center';
+      c.textBaseline = 'alphabetic';
+      for (const i of at) {
+        const x = Math.max(8, Math.min(w - 8, (i + 0.5) * bw));
+        c.beginPath();
+        c.arc(x, y(list[i]!), 7, 0, 7);
+        c.fillStyle = t.hi;
+        c.fill();
+        c.lineWidth = 2.5;
+        c.strokeStyle = t.text;
+        c.stroke();
+      }
+      if (numbers && at.length) {
+        const i = at[at.length - 1]!;
+        c.fillStyle = t.text;
+        c.fillText(String(list[i]), Math.max(20, Math.min(w - 20, (i + 0.5) * bw)), y(list[i]!) - 13);
+      }
+      c.fillStyle = t.muted;
+      c.font = font(13, false);
+      c.textAlign = 'left';
+      c.fillText('1枚め', 0, h - 8);
+      c.textAlign = 'right';
+      c.fillText(`${list.length}枚め`, w, h - 8);
+    };
+
+    let list: number[] = [];
+    let shown = 0;
+    let many: number[] = [];
+    let upto = 0;
+    const drawMany = () => {
+      const { c, w, h, t } = pen(canvas);
+      const MOST = 14;
+      const bins = new Array<number>(MOST + 1).fill(0);
+      for (const n of many.slice(0, upto)) bins[Math.min(MOST, n)]!++;
+      const top = Math.max(120, ...bins);
+      const low = h - 28;
+      const bw = w / MOST;
+      c.textAlign = 'center';
+      c.textBaseline = 'alphabetic';
+      for (let n = 1; n <= MOST; n++) {
+        const tall = (bins[n]! / top) * (low - 28);
+        c.fillStyle = t.text;
+        c.beginPath();
+        c.roundRect((n - 1) * bw + 2, low - tall, bw - 4, tall, [4, 4, 0, 0]);
+        c.fill();
+        c.fillStyle = t.muted;
+        c.font = font(13, false);
+        if (n % 2 || w > 600) c.fillText(`${n}回`, (n - 0.5) * bw, h - 8);
+        if (bins[n]) {
+          c.fillStyle = t.text;
+          c.font = font(13);
+          c.fillText(String(bins[n]), (n - 0.5) * bw, low - tall - 6);
+        }
+      }
+      c.fillStyle = t.line;
+      c.fillRect(0, low, w, 1);
+    };
+    const paint = () => (many.length ? drawMany() : bars(canvas, list.length ? list : new Array<number>(DRAWS).fill(0), shown, TICKETS, true));
+    let wait = 0;
+    const pull = loop(signal, (dt) => {
+      // slowly while the bell rings often, faster once it has gone quiet
+      wait += dt;
+      const each = reduced() ? 0.005 : shown < 12 ? 0.2 : 0.055;
+      while (wait > each && shown < list.length) (wait -= each), shown++;
+      paint();
+      const best = records(list.slice(0, shown));
+      if (shown < list.length) {
+        say.textContent = `${shown}枚め。鐘は${best.length}回`;
+        return true;
+      }
+      say.textContent = `100枚で、鐘は${best.length}回。さいごに鳴ったのは、${best[best.length - 1]! + 1}枚めでした。`;
+      return false;
+    });
+    root.querySelector('[data-one]')!.addEventListener('click', () => {
+      pour.stop();
+      many = [];
+      list = draw(rnd);
+      shown = 0;
+      wait = 0;
+      pull.start();
+    });
+    const pour = loop(signal, (dt) => {
+      upto = Math.min(many.length, upto + Math.max(1, Math.round((dt * many.length) / 2.2)));
+      paint();
+      say.textContent = `${upto}回`;
+      if (upto < many.length) return true;
+      const mean = many.reduce((a, b) => a + b, 0) / many.length;
+      say.textContent = `1000回の平均は、${mean.toFixed(1)}回。いちばん多く鳴ったときでも、${Math.max(...many)}回でした。`;
+      done(root);
+      // these two would tell the answer
+      for (const s of document.querySelectorAll<HTMLElement>('[data-kr-long], [data-kr-rise]')) s.hidden = false;
+      return false;
+    });
+    root.querySelector('[data-many]')!.addEventListener('click', () => {
+      pull.stop();
+      many = Array.from({ length: 1000 }, () => records(draw(rnd)).length);
+      upto = 0;
+      pour.start();
+    });
+
+    // ---- more tickets
+    const size = document.querySelector<HTMLInputElement>('[data-size]')!;
+    const NAMES = ['', '10', '100', '1000', '1万', '10万', '100万', '1000万', '1億'];
+    const more = () => {
+      document.querySelector('[data-n]')!.textContent = NAMES[Number(size.value)]!;
+      document.querySelector('[data-mean]')!.textContent = expected(10 ** Number(size.value)).toFixed(1);
+    };
+    size.addEventListener('input', more, { signal });
+    more();
+
+    // ---- numbers that rise
+    const tilt = document.querySelector<HTMLInputElement>('[data-tilt]')!;
+    const rise = document.querySelector<HTMLCanvasElement>('[data-rise]')!;
+    const slope = () => {
+      const by = Number(tilt.value) / 10;
+      bars(rise, years(random(12), by), DRAWS, 2, false);
+      document.querySelector('[data-r]')!.textContent = by ? `100枚めの平均は、はじめの${(1 + by * 2).toFixed(1)}倍` : 'なし';
+    };
+    const tell = () => {
+      const by = Number(tilt.value) / 10;
+      const mean = meanRecords(random(7), by);
+      document.querySelector('[data-told]')!.textContent = `1000回やった平均で、鐘は${mean.toFixed(1)}回${by ? '' : '（でたらめのまま）'}`;
+    };
+    tilt.addEventListener('input', () => (slope(), tell()), { signal });
+    onLook(canvas, signal, paint);
+    onLook(rise, signal, slope);
+    tell();
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/lab.css';
+  @import '../../styles/lab-why.css';
+</style>

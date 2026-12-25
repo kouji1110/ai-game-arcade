@@ -9,6 +9,7 @@ import { chanceNone, own, parties, ringSwap, shuffle } from '../src/lib/lab/kouk
 import { board, rides } from '../src/lib/lab/seki';
 import { DICE, answerTo, arrows, odds, toss, totals } from '../src/lib/lab/saikoro';
 import { bestPass, chance as getLargest, rankOf, run as boxes100, take, widths } from '../src/lib/lab/mikan';
+import { draw as tickets, expected as bells, meanRecords, records, TICKETS } from '../src/lib/lab/kiroku';
 import { needed, share, start, walk, wetWalks } from '../src/lib/lab/kasa';
 import { CARDS, PAIRS, PULL, follow, kept, named, namedByLuck, newPack, pulls, riffle, shuffled, tally, type Way } from '../src/lib/lab/kiru';
 import { RUNS, coinsOf, nameOf, odds as penney, play, reply, runOf } from '../src/lib/lab/osaki';
@@ -747,5 +748,21 @@ describe('99%当たる検査', () => {
     expect(sum.positive / 100).toBeCloseTo(110, -1);
     expect(sum.hit / sum.positive).toBeCloseTo(0.09, 2);
     expect(sum.twiceHit / sum.twice).toBeCloseTo(0.91, 1);
+  });
+});
+
+describe('いままでで一番', () => {
+  it('draws different tickets, and rings about 5.2 times in a hundred', () => {
+    const rnd = random(3);
+    const list = tickets(rnd);
+    expect(new Set(list).size).toBe(100);
+    expect(Math.min(...list) >= 1 && Math.max(...list) <= TICKETS).toBe(true);
+    expect(records([3, 1, 4, 1, 5, 9, 2, 6])).toEqual([0, 2, 4, 5]);
+    expect(bells(100)).toBeCloseTo(5.187, 2);
+    expect(bells(10 ** 4)).toBeCloseTo(9.79, 1);
+    const mean = Array.from({ length: 4000 }, () => records(tickets(rnd)).length).reduce((a, b) => a + b) / 4000;
+    expect(mean).toBeCloseTo(bells(100), 0);
+    expect(meanRecords(rnd, 0)).toBeCloseTo(5.2, 0);
+    expect(meanRecords(rnd, 1)).toBeGreaterThan(8);
   });
 });

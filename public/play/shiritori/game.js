@@ -1,0 +1,385 @@
+import { STAGES } from './stages.js';
+import { WILD, WORDS, cut, headOf, kana, tailOf } from './words.js';
+import { answer, begin, beginBack, canSay, canStick, fits, kanaOnly, nextWord, say, solve, solveBack, stick, tailBy, wordOf, wrong } from './logic.js';
+import { ICON, KIND, mirror, road } from './draw.js';
+import { play, sound } from './sound.js';
+
+const $ = (id) => document.getElementById(id);
+const SLUG = 'shiritori';
+const app = $('app');
+const Hand = window.FirstHand;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/* ---- 記録 ---- */
+const KEY = `${SLUG}:save`;
+const save = (() => {
+  let d = {};
+  try { d = JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { /* はじめから */ }
+  return { done: STAGES.map((_, i) => d.done?.[i] === true), free: Number.isInteger(d.free) ? d.free : 0, mute: d.mute === true };
+})();
+const cleared = () => save.done.filter(Boolean).length;
+const keep = () => {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(save));
+    const n = cleared();
+    if (n || save.free) localStorage.setItem(`arcade:record:${SLUG}`, JSON.stringify({ label: [n && `帰り道 ${n}/${STAGES.length}`, save.free && `自分の言葉で ${save.free}回`].filter(Boolean).join('・'), updatedAt: Date.now() }));
+  } catch { /* 記録なしで遊べる */ }
+};
+sound.on = !save.mute;
+
+/* ---- いまの1回 ---- */
+let mode = { kind: 'stage', n: 0 };
+let stage = STAGES[0];
+let past = []; // 1つもどす、のための前の様子。最後がいまの様子
+let sel = null;
+let mood = 'idle';
+let shout = '';
+let busy = false;
+let tell = null;
+let note = '';
+let chain = []; // [言葉, 足した言葉]
+let token = 0;
+const st = () => past.at(-1);
+const wait = (ms) => { const t = token; return new Promise((ok) => setTimeout(() => t === token && ok(), calm ? ms * 0.6 : ms)); };
+
+function screen(name) { token++; busy = false; Hand.hide(); app.dataset.screen = name; }
+const FREE = { age: 5, where: '自分の言葉で', sky: 'night', open: 'しりとり' };
+function freeStart() {
+  const pick = (list, n) => { const l = [...list]; return Array.from({ length: n }, () => l.splice(Math.floor(Math.random() * l.length), 1)[0]); };
+  const papers = [...pick(WILD[0], 3), ...pick(WILD[1], 2), ...pick(WILD[2], 2), ...pick(WILD[3], 3)];
+  return { letter: 'り', used: [], papers, turn: 0, done: null, help: 3 };
+}
+function start(m) {
+  mode = m;
+  stage = m.kind === 'stage' ? STAGES[m.n] : FREE;
+  past = [m.kind === 'free' ? freeStart() : stage.back ? beginBack(stage) : begin(stage)];
+  sel = null; tell = null; note = ''; chain = [];
+  mood = stage.age >= 14 ? 'smug' : 'glad';
+  shout = stage.back ? `${stage.open}。おわり。` : m.kind === 'stage' && stage.age >= 14 ? `じゃあ、${stage.open}。` : m.kind === 'free' ? 'しりとり！' : `しりとり！ ${stage.open}！`;
+  screen('play');
+  $('end').hidden = true;
+  $('word').value = '';
+  draw();
+  play.kid(kana(stage.open).length, stage.age);
+}
+
+/* ---- 描く ---- */
+const icons = (of) => `<span class="kinds">${[...of].map((k) => ICON[k]).join('')}</span>`;
+const last = (s) => { const cut = s.replace(/ー+$/, '').length - 1; return `${esc(s.slice(0, cut))}<mark>${esc(s[cut])}</mark>${esc(s.slice(cut + 1))}`; };
+const fitOf = (text) => `style="--fit:${Math.min(8.4, 78 / Math.max(6, text.length)).toFixed(2)}vw"`;
+const said = (word, tail, cls = '') => `<span class="said" ${fitOf(word + (tail ?? ''))}>${tail ? esc(word) : word}</span>${tail ? `<span class="stuck ${cls}" ${fitOf(word + tail)}>${cls === 'may' ? esc(tail) : last(tail)}</span>` : ''}`;
+
+function draw(slap = false) {
+  const now = st();
+  $('play').classList.remove('keys');
+  $('where').innerHTML = mode.kind === 'free' ? '自分の言葉で' : `${stage.age}さい<small>${stage.where}</small>`;
+  $('road').innerHTML = road(stage.sky, now.turn);
+  $('face').innerHTML = mirror(stage, mood);
+  $('shout').textContent = shout;
+  $('back').disabled = busy || past.length < 2;
+  $('hint').hidden = mode.kind === 'free';
+  $('back').hidden = mode.kind === 'free';
+  $('sound').setAttribute('aria-pressed', String(sound.on));
+  $('signs').hidden = mode.kind === 'free';
+  $('typing').hidden = mode.kind !== 'free';
+  $('signs').classList.toggle('hers', !!stage.back);
+  $('papers').classList.toggle('hers', !!stage.back);
+  if (stage.back) drawBack(now, slap);
+  else if (mode.kind === 'free') drawFree(now, slap);
+  else drawStage(now, slap);
+  lead();
+}
+function boardNow(slap) {
+  const end = chain.at(-1);
+  $('board').innerHTML = end ? said(end[0], end[1], slap ? 'slap' : '') : said(last(stage.open));
+}
+function drawStage(now, slap) {
+  const can = busy ? [] : canSay(stage, now);
+  const will = sel && answer(now, sel);
+  const soon = (stage.late ?? []).filter((l) => l.after > now.turn);
+  $('papers').innerHTML = soon.map((l) => `<div class="paper soon"><b>？</b><small>あと${l.after - now.turn}回</small></div>`).reverse().join('')
+    + now.papers.map((p, i) => `<div class="paper${will === p ? ' will' : ''}" style="--r:${[-2, 1.5, -1, 2, -1.5, 1][i % 6]}deg"><span>${cut(p)}</span>${icons(tailBy[p].of)}</div>`).join('')
+    + (now.papers.length || soon.length ? '' : '<p class="count">もう、紙がない</p>');
+  $('papers').setAttribute('aria-label', '子どもが足す言葉。左から順に使う');
+  if (sel) $('board').innerHTML = said(esc(sel), will ?? null, 'may');
+  else boardNow(slap);
+  const nextLetter = will ? tailOf(will) : null;
+  $('signs').innerHTML = stage.words.map((s) => {
+    const gone = now.used.includes(s);
+    const on = can.includes(s);
+    return `<button class="sign${gone ? ' gone' : ''}${sel === s ? ' on' : ''}${nextLetter && s !== sel && headOf(s) === nextLetter ? ' next' : ''}${tell === s ? ' tell' : ''}" data-s="${s}" ${on ? '' : 'disabled'} aria-label="${s}、${KIND[wordOf[s].k]}">${ICON[wordOf[s].k]}${cut(s)}</button>`;
+  }).join('');
+  $('msg').innerHTML = busy ? '' : note || (sel ? sayLine(will, nextLetter, now) : now.letter ? `<b>「${now.letter}」</b>から始まる言葉を、えらぶ` : '');
+  $('msg').hidden = !$('msg').innerHTML;
+}
+function sayLine(will, letter, now) {
+  const rest = will && stage.words.some((s) => s !== sel && !now.used.includes(s) && headOf(s) === letter);
+  // はじめの3つでは、どの紙がつくのかも言う
+  const how = will && mode.n < 3 ? `${ICON[wordOf[sel].k]}のついた、いちばん左の紙がつく<br>` : '';
+  const come = !will ? '足せる紙が、ない！' : rest ? `つぎは「${letter}」から` : `「${letter}」から始まる言葉が、ない`;
+  return `${how}${come}<br><button class="btn main" data-say>言う</button>`;
+}
+function drawBack(now, slap) {
+  const can = busy ? [] : canStick(now);
+  const next = sel && nextWord(stage, now, sel);
+  $('papers').innerHTML = stage.words.filter((s) => !now.used.includes(s)).map((s) => `<span class="${next === s ? 'next' : ''}">${ICON[wordOf[s].k]}${s}</span>`).join('');
+  $('papers').setAttribute('aria-label', 'うしろの席の人が言いそうな言葉');
+  if (sel) $('board').innerHTML = said(esc(now.word), sel, 'may');
+  else if (busy) boardNow(slap);
+  else $('board').innerHTML = said(esc(now.word));
+  const all = stage.tails;
+  $('signs').innerHTML = all.map((p, i) => `<button class="paper${now.papers.includes(p) ? '' : ' gone'}${sel === p ? ' will' : ''}${tell === p ? ' tell' : ''}" data-s="${p}" style="--r:${[-1.5, 1, -0.5, 1.5, -1][i % 5]}deg" ${can.includes(p) ? '' : 'disabled'} aria-label="${p}"><span>${cut(p)}</span>${icons(tailBy[p].of)}</button>`).join('');
+  const left = stage.goal - now.turn;
+  $('msg').innerHTML = busy ? '' : note || (sel ? `${left === 1 ? '駅に、着きます' : next ? `つぎは、たぶん「${next}」` : `「${tailOf(sel)}」は、言う言葉がなさそう`}<br><button class="btn main" data-say>足す</button>` : `<b>${ICONWORD(now.word)}</b>に足せる紙を、えらぶ<br>駅まで、あと${left}回`);
+  $('msg').hidden = !$('msg').innerHTML;
+}
+const ICONWORD = (w) => `「${w}」`;
+function drawFree(now, slap) {
+  $('papers').innerHTML = `<p class="count">この子の持っている紙、あと${now.papers.length}枚</p>`;
+  $('papers').removeAttribute('aria-label');
+  boardNow(slap);
+  $('msg').hidden = busy;
+  $('msg').innerHTML = note || `<b>「${now.letter}」</b>から始まって、「ん」で終わる言葉は？`;
+  $('word').placeholder = `${now.letter}……ん`;
+  $('word').disabled = $('sayIt').disabled = busy;
+  $('help3').disabled = busy || !now.help;
+  $('help3').textContent = `教えて（${now.help}）`;
+  $('giveUp').disabled = busy;
+}
+
+/** はじめての帰り道だけ、指が見せる */
+function lead() {
+  Hand.hide();
+  if (busy || mode.kind !== 'stage' || mode.n || save.done[0] || !$('end').hidden) return;
+  if (sel) Hand.show({ at: () => document.querySelector('[data-say]'), text: '「ん」で終わらせる', label: () => { const r = document.querySelector('[data-say]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.bottom + 90 }; } });
+  else if (st().turn === 0) Hand.show({ at: () => document.querySelector('.sign:not(:disabled)'), text: '「ら」から始める' });
+}
+
+/* ---- 言う ---- */
+const GLAD = [(t) => `${t}！`, (t) => `${t}！ まだまだ！`, (t) => `${t}！ おわらないよ！`, (t) => `${t}！ へへ。`];
+const TEEN = [(t) => `……${t}。`, (t) => `${t}。はい、つぎ。`, (t) => `${t}。`];
+function childLine(tail, n) { const list = stage.age >= 14 ? TEEN : GLAD; return list[n % list.length](tail); }
+
+async function speak(word, next, tail) {
+  busy = true; sel = null; tell = null; note = '';
+  shout = ''; mood = 'think';
+  chain.push([word, null]);
+  draw();
+  play.say(kana(word).length);
+  await wait(850);
+  if (!tail) {
+    mood = 'stuck'; shout = '……えっと。';
+    draw();
+    await wait(1100);
+    past.push(next);
+    return finish(true);
+  }
+  chain[chain.length - 1] = [word, tail];
+  past.push(next);
+  mood = stage.age >= 14 ? 'smug' : 'glad'; shout = childLine(tail, next.turn - 1);
+  draw(true);
+  play.slap();
+  play.kid(kana(tail).length, stage.age);
+  await wait(next.done ? 900 : 380);
+  if (next.done === 'lose') return finish(false);
+  busy = false;
+  draw();
+}
+function sayWord(s) {
+  if (stage.back) return stickIt(s);
+  const now = st();
+  speak(s, say(stage, now, s), answer(now, s));
+}
+async function stickIt(tail) {
+  const now = st();
+  const next = stick(stage, now, tail);
+  busy = true; sel = null; tell = null; note = ''; shout = '';
+  mood = 'idle';
+  chain.push([now.word, tail]);
+  draw(true);
+  play.slap();
+  play.say(kana(tail).length);
+  await wait(1000);
+  past.push(next);
+  if (next.done === 'win') return finish(true);
+  if (next.done === 'mute') { mood = 'stuck'; shout = `「${tailOf(tail)}」……思いつかない。`; draw(); await wait(900); return finish(false); }
+  mood = next.turn > 2 ? 'smug' : 'idle';
+  shout = [`${next.word}。`, `${next.word}。おわり。`, `え。じゃあ、${next.word}。`, `ふふ。${next.word}。`, `${next.word}！`, `まだ？ ${next.word}。`][(next.turn - 1) % 6];
+  play.kid(kana(next.word).length, stage.age);
+  if (next.done === 'lose') { draw(); await wait(1100); return finish(false); }
+  busy = false;
+  draw();
+}
+
+/* ---- 終わり ---- */
+const chainHtml = () => chain.map(([a, b]) => `${esc(a)}${b ? `<i>${esc(b)}</i>` : ''}`).join(' → ');
+function finish(won) {
+  busy = true;
+  Hand.hide();
+  const free = mode.kind === 'free';
+  const now = st();
+  let title; let text; let buttons;
+  if (stage.back) {
+    if (won) {
+      const l = tailOf(chain.at(-1)[1]);
+      mood = 'smug'; shout = `「${l}」かあ。`;
+      title = '駅に、着きました';
+      text = `「つぎ帰ってくるまでに、考えとく」<br>みかんの箱は、まだうしろの席にあります。ベルトをして。`;
+    } else { mood = 'idle'; title = 'しりとりが、おわってしまった'; text = now.done === 'mute' ? '言葉の出てこない字で、わたしてしまいました。' : `「${now.word}」に足せる紙が、もうありません。`; }
+  } else if (won) {
+    mood = 'sleep'; shout = stage.age >= 14 ? '……。' : '……すう。';
+    title = free ? `${now.turn}回めで、おわった` : 'しりとりが、おわった';
+    text = free ? '10枚ぜんぶ、使わせました。' : stage.after;
+  } else {
+    mood = 'smug'; shout = stage.age >= 14 ? 'はい、勝ち。' : 'かった！ もういっかい！';
+    title = free ? `${now.turn}回、つづいた` : '負けました';
+    text = free ? `「${now.letter}」のつく「ん」の言葉は、むずかしい。` : `「${now.letter}」から始まる言葉が、もうありません。`;
+  }
+  if (won) play.win(); else play.lose();
+  if (free) save.free = Math.max(save.free, now.turn);
+  else if (won) save.done[mode.n] = true;
+  keep();
+  draw();
+  const more = !free && won && mode.n < STAGES.length - 1;
+  buttons = won ? `${more ? '<button class="btn main" data-do="next">つぎの帰り道</button>' : free ? '<button class="btn main" data-do="again">もう1回</button>' : '<button class="btn main" data-do="free">自分の言葉で</button>'}<button class="btn" data-do="home">おわる</button>`
+    : `<button class="btn main" data-do="again">はじめから</button>${free ? '<button class="btn" data-do="home">おわる</button>' : '<button class="btn" data-do="undo">1つもどす</button>'}`;
+  $('end').innerHTML = `<h2>${title}</h2><p>${text}</p>${chain.length ? `<p class="chain">${chainHtml()}</p>` : ''}<div class="row">${buttons}</div>`;
+  $('end').hidden = false;
+  $('end').querySelector('button').focus({ preventScroll: true });
+  if (won || free) report(won, now);
+}
+function report(won, now) {
+  const best = chain.filter((c) => c[1]).map((c) => c.join('')).sort((a, b) => b.length - a.length)[0];
+  const head = mode.kind === 'free' ? `自分の言葉で、${now.turn}回「ん」で終わらせた${won ? '。やっと寝た' : ''}` : `${stage.age}さい・${stage.where}`;
+  const text = `しりとりが、おわらない\n${head}${best ? `\nいちばん長かったの:「${best.slice(0, 40)}」` : ''}`;
+  let image;
+  try { image = photo(best ? chain.filter((c) => c[1]).sort((a, b) => b.join('').length - a.join('').length)[0] : ['しりとりん', null]); } catch { /* 文だけ送る */ }
+  try { parent.postMessage({ type: 'arcade:result', slug: SLUG, text, ...(image ? { image } : {}) }, location.origin); } catch { /* 送らなくても遊べる */ }
+}
+function photo([word, tail]) {
+  const c = Object.assign(document.createElement('canvas'), { width: 1280, height: 800 });
+  const g = c.getContext('2d');
+  g.fillStyle = '#101b38'; g.fillRect(0, 0, 1280, 800);
+  g.fillStyle = '#1c2438'; g.beginPath(); g.moveTo(560, 470); g.lineTo(720, 470); g.lineTo(1180, 800); g.lineTo(100, 800); g.fill();
+  for (const [x, y, r] of [[600, 520, 10], [660, 520, 10], [540, 590, 17], [650, 590, 17], [650, 700, 30], [850, 700, 30]]) { g.fillStyle = 'rgba(255,59,48,.25)'; g.beginPath(); g.arc(x, y, r * 2, 0, 7); g.fill(); g.fillStyle = '#ff3b30'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  g.textBaseline = 'middle'; g.textAlign = 'center';
+  let size = 120;
+  const font = (s) => { g.font = `400 ${s}px Crayon, sans-serif`; };
+  const wide = () => { font(size); return g.measureText(word).width + (tail ? g.measureText(tail).width + 60 : 0) + 90; };
+  while (wide() > 1140 && size > 30) size -= 4;
+  const w1 = g.measureText(word).width + 80;
+  const w2 = tail ? g.measureText(tail).width + 60 : 0;
+  const x0 = (1280 - w1 - w2 + 20) / 2;
+  g.fillStyle = '#0b7a4b'; g.beginPath(); g.roundRect(x0, 230, w1, size * 1.7, 22); g.fill();
+  g.strokeStyle = '#fff'; g.lineWidth = 7; g.beginPath(); g.roundRect(x0 + 9, 239, w1 - 18, size * 1.7 - 18, 15); g.stroke();
+  g.fillStyle = '#fff'; g.fillText(word, x0 + w1 / 2, 230 + size * 0.85);
+  if (tail) { g.save(); g.translate(x0 + w1 - 20 + w2 / 2, 230 + size * 0.85); g.rotate(-0.07); g.fillStyle = '#fff6e2'; g.fillRect(-w2 / 2, -size * 0.8, w2, size * 1.6); g.fillStyle = '#d3352b'; g.fillText(tail, 0, 0); g.restore(); }
+  return c.toDataURL('image/jpeg', 0.86);
+}
+
+/* ---- 押す ---- */
+$('signs').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-s]');
+  if (!b || busy || b.disabled) return;
+  if (sel === b.dataset.s) return sayWord(sel);
+  sel = b.dataset.s; tell = null; note = '';
+  play.pick();
+  draw();
+  document.querySelector(`[data-s="${sel}"]`)?.focus({ preventScroll: true });
+});
+$('msg').addEventListener('click', (ev) => { if (ev.target.closest('[data-say]') && sel && !busy) sayWord(sel); });
+function undo() {
+  if (past.length < 2) return;
+  token++; past.pop(); chain.pop();
+  if (st().done) { past.pop(); chain.pop(); }
+  busy = false; sel = null; tell = null; note = ''; mood = 'idle'; shout = stage.back ? `${st().word}。` : '';
+  $('end').hidden = true;
+  draw();
+}
+$('back').onclick = undo;
+$('hint').onclick = () => {
+  if (busy) return;
+  const way = stage.back ? solveBack(stage, st()) : solve(stage, st());
+  sel = null;
+  if (way) { tell = way[0]; note = stage.back ? `<b>「${tell}」</b>なら、駅まで続きます` : `<b>「${tell}」</b>なら、まだ勝てます`; } else {
+    let k = past.length - 1;
+    while (k > 0 && !(stage.back ? solveBack(stage, past[k]) : solve(stage, past[k]))) k--;
+    tell = null; note = `この道だと、${stage.back ? '駅まで続きません' : '勝てません'}。<b>${past.length - 1 - k}つ</b>もどしてください`;
+  }
+  draw();
+};
+$('typing').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  if (busy) return;
+  const now = st();
+  const text = $('word').value;
+  const bad = wrong(text, now.letter, now.used);
+  if (bad) { mood = 'think'; shout = bad; note = ''; draw(); $('word').focus({ preventScroll: true }); return $('word').select(); }
+  const word = kanaOnly(text); // 見せるのも、ひらがなで（字の形を、ぜんぶは持っていない）
+  const tail = now.papers[0];
+  const next = { letter: tail ? tailOf(tail) : null, used: [...now.used, kanaOnly(word)], papers: now.papers.slice(1), turn: now.turn + 1, done: tail ? null : 'win', help: now.help };
+  $('word').value = '';
+  $('word').blur();
+  speak(word, next, tail);
+});
+$('word').addEventListener('focus', () => { if (matchMedia('(pointer: coarse)').matches) $('play').classList.add('keys'); });
+$('word').addEventListener('blur', () => $('play').classList.remove('keys'));
+$('help3').onclick = () => {
+  const now = st();
+  const list = WORDS.filter((w) => headOf(w.s) === now.letter && !now.used.includes(kanaOnly(w.s)));
+  if (!list.length) return;
+  now.help--;
+  $('word').value = list[Math.floor(Math.random() * list.length)].s;
+  note = 'これは、どう？ 「言う」で、言えます';
+  draw();
+};
+$('giveUp').onclick = () => { if (!busy) finish(false); };
+$('end').addEventListener('click', (ev) => {
+  const what = ev.target.closest('[data-do]')?.dataset.do;
+  if (what === 'next') start({ kind: 'stage', n: mode.n + 1 });
+  if (what === 'again') start(mode);
+  if (what === 'free') start({ kind: 'free' });
+  if (what === 'undo') undo();
+  if (what === 'home') title();
+});
+
+/* ---- はじめの画面 ---- */
+const nextStage = () => { const i = save.done.indexOf(false); return i < 0 ? 0 : i; };
+function title() {
+  screen('title');
+  const n = nextStage();
+  $('goName').textContent = cleared() ? (cleared() === STAGES.length ? 'もう一度' : 'つづきから') : 'はじめる';
+  $('goNote').textContent = n || cleared() ? `${STAGES[n].age}さい・${STAGES[n].where}` : '';
+  $('go').focus({ preventScroll: true });
+}
+$('go').onclick = () => start({ kind: 'stage', n: nextStage() });
+$('goFree').onclick = () => start({ kind: 'free' });
+$('home').onclick = title;
+$('sound').onclick = () => { sound.on = !sound.on; save.mute = !sound.on; keep(); $('sound').setAttribute('aria-pressed', String(sound.on)); };
+let from = null;
+function card(html) { from = document.activeElement; $('card').innerHTML = html; $('sheet').hidden = false; $('card').querySelector('button:not(:disabled)')?.focus({ preventScroll: true }); }
+const shut = () => { $('sheet').hidden = true; from?.focus?.({ preventScroll: true }); };
+$('goHelp').onclick = () => card(`<h2 id="cardTitle">遊び方</h2><ul>
+<li>「ん」で終わる言葉を言って、しりとりを終わらせます。</li>
+<li>うしろの席の子は、紙に書いた言葉を足して、続けてきます。足した言葉のさいごの字から、つぎを言います。</li>
+<li>紙がつくのは、同じしるしの言葉だけ。${ICON.t}食べもの、${ICON.a}生きもの、${ICON.m}もの。</li>
+<li>つく紙が何枚もあるときは、いちばん左の紙。1枚は1回だけ。</li>
+<li>足せる紙がなくなれば、あなたの勝ち。言える言葉がなくなったら、負け。</li></ul><button class="btn main" data-shut>とじる</button>`);
+$('goList').onclick = () => card(`<h2 id="cardTitle">帰り道</h2><div class="list">${STAGES.map((s, i) => `<button data-n="${i}" ${i && !save.done[i - 1] && !save.done[i] ? 'disabled' : ''}>${s.age}さい<small>${i && !save.done[i - 1] && !save.done[i] ? 'まだ' : s.where}</small></button>`).join('')}</div><button class="btn" data-shut>とじる</button>`);
+$('sheet').addEventListener('click', (ev) => {
+  const n = ev.target.closest('[data-n]');
+  if (n) { $('sheet').hidden = true; return start({ kind: 'stage', n: Number(n.dataset.n) }); }
+  if (ev.target === $('sheet') || ev.target.closest('[data-shut]')) shut();
+});
+addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape') { if (!$('sheet').hidden) shut(); else if (app.dataset.screen === 'play') title(); return; }
+  if (app.dataset.screen !== 'play' || ev.target === $('word') || !ev.key.startsWith('Arrow') || !$('end').hidden) return;
+  ev.preventDefault();
+  const all = [...document.querySelectorAll('#signs button:not(:disabled):not(.gone)')];
+  if (!all.length) return;
+  const i = all.indexOf(document.activeElement);
+  all[i < 0 ? 0 : (i + (ev.key === 'ArrowRight' || ev.key === 'ArrowDown' ? 1 : all.length - 1)) % all.length].focus({ preventScroll: true });
+});
+title();
+if (new URLSearchParams(location.search).has('at')) start({ kind: 'stage', n: Number(new URLSearchParams(location.search).get('at')) }); // 手元で確かめるとき

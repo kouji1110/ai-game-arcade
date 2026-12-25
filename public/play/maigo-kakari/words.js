@@ -3,6 +3,8 @@ export const KIND_SAY = {
   ame: 'りんごあめの子は、屋台の前で 止まる',
   naku: '泣く子のまわりは、人が よける',
   hashiru: 'はちまきの子は、右へ左へ 走る',
+  futago: 'ふたごは、2人いっしょに ついてくる',
+  nemui: 'ねむい子は、止まっていると ねてしまう',
   otona: '大人も、まいご。足は おそい',
 };
 export const FLOW_SAY = {

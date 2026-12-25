@@ -172,6 +172,11 @@ const KOMA: Record<string, readonly string[]> = {
     `${lift(5)}${arrow('M46 118V44', [46, 38], -90)}${arrow('M196 42V116', [196, 122], 90)}`,
     `${floor()}${box(26, 22, 88, 118, GREY, 2)}<path d="M70 22V140" ${EDGE}/>${box(136, 62, 34, 50, WHITE, 8)}<path d="M145 80l8-10 8 10z" fill="${GREY}"/><path d="M144 92l9 12 9-12z" fill="${HI}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>${man(204, 140, WHITE, 1, [-38, 4])}`,
   ],
+  kiroku: [
+    `<path d="M66 62Q52 146 74 146H166Q188 146 174 62Z" fill="${PALE}" ${EDGE}/><path d="M66 62q54 16 108 0" fill="none" ${EDGE}/>${card(120, 40, '318', WHITE, -8, 62, 48)}${word(120, 122, 21, '1〜1000')}`,
+    `${floor()}${[['318', 34], ['95', 100], ['640', 166]].map(([t, x]) => card(x as number, 104, t as string, t === '95' ? WHITE : HI, 0, 58, 58)).join('')}${[34, 166].map((x) => `<path d="M${x - 14} 48q0-28 14-28t14 28l5 7h-38z" fill="${WHITE}" ${EDGE}/><circle cx="${x}" cy="62" r="4.500" fill="${INK}"/>`).join('')}${word(219, 116, 30, '…')}`,
+    `${grid(10, 5, (c, r) => `<rect x="${22 + c * 20}" y="${20 + r * 18}" width="15" height="13" rx="2" fill="${WHITE}" stroke="${INK}" stroke-width="3"/>`)}${word(120, 146, 26, '100枚')}`,
+  ],
   kensa: [
     crowd((i) => i === 27),
     `<g transform="translate(64 66)">${strip('＋', HI)}</g><g transform="translate(176 66)">${strip('−', PALE)}</g>${word(64, 146, 24, '陽性')}${word(176, 146, 24, '陰性')}`,

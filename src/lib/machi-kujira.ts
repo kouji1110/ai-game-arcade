@@ -11,8 +11,7 @@ import { GLOW, INK, at, circ, land, lights, line, path, put, rect, words } from 
 
 type Empty = 'yane' | 'oke' | 'kasa' | 'jihanki' | 'isu';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [842, 196, 'oke'],
-  [382, 456, 'jihanki'], [842, 456, 'yane'], [1082, 456, 'kasa'], [1320, 456, 'isu'],
+    [842, 456, 'yane'], [1082, 456, 'kasa'], [1320, 456, 'isu'],
 ];
 
 const SKIN = '#2c4a6a';
@@ -158,6 +157,20 @@ function maigo(x: number, y: number) {
   lights.push(rect(x - 54, y - 48, 76, 28, '#ffe08a66') + path(`M${x - 74} ${y - 48}l24-42h68l24 42Z`, '#ffe14d99'));
 }
 
+/** 道の案内板の下で止まった車。うしろの席の子の紙が、窓にはってある */
+function shiritori(x: number, y: number) {
+  put(line(`M${x - 62} ${y}v-104M${x + 62} ${y}v-104`, INK, 5) + rect(x - 72, y - 112, 144, 34, '#0b7a4b', 5) + `<rect x="${x - 68}" y="${y - 108}" width="136" height="26" rx="3" fill="none" stroke="#fff" stroke-width="2.500"/>` + words(x - 18, y - 88, 'しりとり', 18, '#fff') + path(`M${x + 26} ${y - 110}l42-4 2 28-42 4Z`, '#fff6e2') + words(x + 48, y - 89, 'ごっこ', 13, '#d3352b'));
+  put(path(`M${x - 46} ${y - 12}v-20l14-26h52l18 26h10v20Z`, '#e4616a') + line(`M${x - 46} ${y - 12}v-20l14-26h52l18 26h10v20Z`, INK, 3) + path(`M${x - 36} ${y - 34}l10-18h18v18Z`, '#cfe6f2') + path(`M${x - 3} ${y - 34}v-18h20l12 18Z`, '#cfe6f2') + circ(x - 18, y - 38, 7, '#f6cfa8') + path(`M${x - 26} ${y - 39}a8 8 0 0 1 16 0Z`, '#33231f') + circ(x - 28, y - 10, 10, INK) + circ(x - 28, y - 10, 4, '#d9d4c4') + circ(x + 28, y - 10, 10, INK) + circ(x + 28, y - 10, 4, '#d9d4c4'));
+  lights.push(path(`M${x - 36} ${y - 34}l10-18h18v18Z`, '#ffe08a99') + circ(x - 45, y - 25, 4, '#ff5a4a') + circ(x + 47, y - 25, 5, '#fff4c4'));
+}
+
+/** 鐘と、番号のくじの箱。まわりの紙は、鳴らなかったくじ */
+function kiroku(x: number, y: number) {
+  put(line(`M${x - 62} ${y}l12-108h100l12 108`, '#8b5a34', 9) + line(`M${x - 60} ${y - 104}h120`, '#8b5a34', 10) + line(`M${x} ${y - 100}v12`, INK, 4) + path(`M${x - 28} ${y - 42}q4-46 28-46t28 46l6 8h-68Z`, '#ffe14d') + line(`M${x - 28} ${y - 42}q4-46 28-46t28 46l6 8h-68Z`, INK, 3) + circ(x, y - 28, 6, INK));
+  put(rect(x - 30, y - 20, 60, 20, '#d9534a', 3) + words(x, y - 5, 'くじ', 14, '#fff') + rect(x - 60, y - 7, 18, 7, '#fff6e2') + rect(x + 42, y - 6, 16, 6, '#fff6e2') + rect(x + 48, y - 12, 14, 6, '#fff6e2'));
+  lights.push(path(`M${x - 28} ${y - 42}q4-46 28-46t28 46l6 8h-68Z`, '#ffe08a66'));
+}
+
 export function drawKujira() {
   land(shallows(-720, 2160, 'wide', 0, 560));
   whale();
@@ -165,7 +178,8 @@ export function drawKujira() {
   for (const [x, y, what] of FREE) EMPTY[what](x, y);
   const homes: readonly (readonly [string, number, number, (x: number, y: number) => void])[] = [
     ['page:zukan/umi/', 122, 456, umi], ['page:radio/hako/', 600, 196, otayori], ['page:zukan/musubi/', 600, 456, musubi], ['page:zukan/mikuro/', 1082, 196, mikuro],
-    ['game:maigo-kakari', 362, 196, maigo],
+    ['page:lab/kiroku/', 842, 196, kiroku],
+    ['game:maigo-kakari', 362, 196, maigo], ['game:shiritori', 382, 456, shiritori],
   ];
   for (const [ref, x, y, draw] of homes) {
     at(ref);

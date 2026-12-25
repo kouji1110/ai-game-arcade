@@ -195,7 +195,13 @@ function crowd(): string {
   }
   return `${out}<path d="M178 96L200 48" stroke="${HI}" stroke-width="15" stroke-linecap="round"/>${man(160, 106, 3.1, HI)}`;
 }
+/** A bell over a row of tickets, the ones behind it not turned yet. */
+function bell(): string {
+  const tickets = Array.from({ length: 9 }, (_, i) => `<rect x="${-14 + i * 40}" y="150" width="33" height="62" rx="4" fill="${i === 4 ? HI : i < 4 ? PALE : GREY}"/>`).join('');
+  return `${ground('#b3261e')}<path d="M160 14v18" stroke="${INK}" stroke-width="8"/><path d="M106 118q10-14 12-44a42 42 0 0 1 84 0q2 30 12 44z" fill="${HI}"/><path d="M96 118h128" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><circle cx="160" cy="132" r="10" fill="${INK}"/><path d="M84 50q-16 22-10 48M236 50q16 22 10 48M62 40q-22 32-12 70M258 40q22 32 12 70" fill="none" stroke="${PALE}" stroke-width="6" stroke-linecap="round"/>${tickets}`;
+}
 const ART: Record<string, () => string> = {
+  kiroku: bell,
   kensa: crowd,
   erebeta: lift,
   kiru: pack,

@@ -164,6 +164,9 @@ function happened(e) {
   } else if (e.type === 'want') {
     sfx.want();
     pop('たべたい', PAPER, 1);
+  } else if (e.type === 'nap') {
+    sfx.want();
+    pop('すう…', PAPER, 1);
   } else if (e.type === 'cry') sfx.cry();
   else if (e.type === 'drum') sfx.drum();
   else if (e.type === 'ready') sfx.ready();
