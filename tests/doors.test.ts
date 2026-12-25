@@ -22,6 +22,8 @@ describe('the doors of the site', () => {
       const at = r.path.slice(0, -1);
       expect(existsSync(`src/pages/${at}.astro`) || existsSync(`src/pages/${at}/index.astro`), r.path).toBe(true);
       expect([...r.label].length, r.label).toBeLessThanOrEqual(9);
+      // On a phone the hint stands under the name (12px under 14px) and must not make the button wider.
+      if (r.hint) expect([...r.hint].length * 11.6, r.hint).toBeLessThanOrEqual([...r.label].length * 14 + 20);
     }
     // One row of a phone: letters of 14px, 20px of padding, 6px between.
     for (const d of [...DOORS, ...ALL_DOORS].filter((x) => x.id !== 'ai')) expect(d.rooms.reduce((n, r) => n + [...r.label].length * 14 + 26, -6), d.label).toBeLessThanOrEqual(358);

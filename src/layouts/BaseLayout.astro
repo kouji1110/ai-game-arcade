@@ -107,7 +107,7 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
     <main id="main" tabindex="-1">
       {rooms && (
         <nav class="rooms" aria-label={rooms.label}>
-          {rooms.rooms.map((r) => <a href={joinBase(base, r.path)} aria-current={here(r.path)}>{r.label}</a>)}
+          {rooms.rooms.map((r) => <a href={joinBase(base, r.path)} aria-current={here(r.path)}>{r.label}{r.hint && <small>{r.hint}</small>}</a>)}
         </nav>
       )}
       <slot />

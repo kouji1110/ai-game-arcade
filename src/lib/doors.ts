@@ -10,6 +10,8 @@ export interface Room {
   /** Address of its first page. */
   path: string;
   label: string;
+  /** What one finds there, in a few letters under the name: 「いくつもの一生」 or 「交換日記」 alone could not be guessed. */
+  hint?: string;
 }
 export interface Door {
   id: 'asobu' | 'yomu' | 'miru' | 'tsukau' | 'kyou' | 'sagasu' | 'ai';
@@ -22,26 +24,26 @@ export interface Door {
   also?: readonly string[];
 }
 
-const PAPER: Room = { path: 'shinbun/', label: 'となり町日報' };
-const BEAR: Room = { path: 'kuma/', label: 'くまの夢' };
+const PAPER: Room = { path: 'shinbun/', label: 'となり町日報', hint: '毎日の新聞' };
+const BEAR: Room = { path: 'kuma/', label: 'くまの夢', hint: '11日まで' };
 /** The rooms of 「きょう」 on a Japan date: while the bear sleeps, and the morning it wakes, it has the newspaper's seat. */
 export function todayRooms(day: string): readonly Room[] {
   const seat = day >= FIRST && day <= LAST ? BEAR : PAPER;
-  return [{ path: 'bangumi/', label: '番組表' }, { path: 'radio/', label: 'ラジオ' }, seat, { path: 'kane/', label: '除夜の鐘' }];
+  return [{ path: 'bangumi/', label: '番組表', hint: '予定' }, { path: 'radio/', label: 'ラジオ', hint: '曲と話' }, seat, { path: 'kane/', label: '除夜の鐘', hint: 'みんなで' }];
 }
 /** Worked out when the site is built (several times a day). */
 const KYOU = todayRooms(dayOf(Date.now()));
 
 export const DOORS: readonly Door[] = [
-  { id: 'asobu', label: '遊ぶ', hint: 'ゲーム', rooms: [{ path: 'games/', label: 'ゲーム' }, { path: 'kodomo/', label: 'こどもと遊ぶ' }], also: ['tags/'] },
+  { id: 'asobu', label: '遊ぶ', hint: 'ゲーム', rooms: [{ path: 'games/', label: 'ゲーム', hint: 'すぐ遊べる' }, { path: 'kodomo/', label: 'こどもと遊ぶ', hint: '小さい子と' }], also: ['tags/'] },
   {
     id: 'yomu', label: '読む', hint: '小説・謎とき', rooms: [
-      { path: 'stories/', label: '小説' }, { path: 'lives/', label: 'いくつもの一生' }, { path: 'mysteries/', label: 'ミステリー' }, { path: 'nikki/', label: '交換日記' },
+      { path: 'stories/', label: '小説', hint: '短編' }, { path: 'lives/', label: 'いくつもの一生', hint: '架空の人の年表' }, { path: 'mysteries/', label: 'ミステリー', hint: 'うそさがし' }, { path: 'nikki/', label: '交換日記', hint: '14日間' },
     ],
   },
   {
     id: 'miru', label: '見る', hint: '絵・図鑑', rooms: [
-      { path: 'gallery/', label: 'ギャラリー' }, { path: 'zukan/', label: '図鑑' }, { path: 'damashie/', label: 'だまし絵' }, { path: 'lab/', label: '実験室' },
+      { path: 'gallery/', label: 'ギャラリー', hint: '動く絵' }, { path: 'zukan/', label: '図鑑', hint: '宇宙・海' }, { path: 'damashie/', label: 'だまし絵', hint: '目の錯覚' }, { path: 'lab/', label: '実験室', hint: '勘で答える' },
     ],
   },
   { id: 'tsukau', label: '使う', hint: 'ツール', rooms: [{ path: 'tools/', label: 'ツール' }] },

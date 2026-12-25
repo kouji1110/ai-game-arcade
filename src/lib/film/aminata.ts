@@ -1,6 +1,7 @@
 import { MARGIN, clamp01, ease, lerp, ramp, rand, shotStarts, type Film, type Note, type Pt, type Shot, type View } from './engine';
 import { type Face, person } from './figures';
 import { TAU, across, arc, box, disc, poly, through, type Ctx } from './kit';
+import { AMINATA_MOVES, withMoves } from './moves';
 
 /** One face each, so that people are known again from scene to scene. */
 const AMI_CHILD: Face = { wide: 1.03, jaw: 0.3, eyes: 'round', nose: 'round' };
@@ -715,7 +716,7 @@ function score(): Note[] {
   return notes.toSorted((a, b) => a.at - b.at);
 }
 
-export const aminata: Film = { slug: 'aminata-diallo', title: 'アミナタの41年', pitch: '録音テープの線でたどる、ラジオの人の一生。', born: 1962, shots, notes: score(),
+export const aminata: Film = { slug: 'aminata-diallo', title: 'アミナタの41年', pitch: '録音テープの線でたどる、ラジオの人の一生。', born: 1962, shots: withMoves(shots, AMINATA_MOVES), notes: score(),
   // The rooms where she works have a tape running in them; at the end it is all that is left of the room.
   air: {
     bridge: { river: 1 },

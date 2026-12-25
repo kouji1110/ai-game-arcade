@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { PAGE_COUNT, answer, moonAge, openPage, parseBook, platformDay, sunsetWords, turnsAt, waiting, type Answer, type Book } from '../src/lib/nikki';
 import { KAKUSHI, PAGES, THINGS, pageOf } from '../src/lib/nikki-pages';
 import { doodle } from '../src/lib/nikki-draw';
+import { darkness, platform, skyOf } from '../src/lib/nikki-platform';
+import cut from '../scripts/lib/nikki-letters.json';
+import { nikkiLetters } from '../scripts/lib/nikki-letters.mjs';
 
 const at = (s: string) => Date.parse(`${s}+09:00`);
 const drawing = [[300, 100, 320, 200], [200, 150, 380, 160]];
@@ -65,6 +68,23 @@ describe('あしたの人と、交換日記', () => {
         expect(doodle(b, i)).not.toMatch(/undefined|NaN/);
       });
     }
+  });
+
+  it('has every letter of the handwriting (else: node scripts/nikki-font.mjs)', () => {
+    const has = new Set(cut);
+    expect([...nikkiLetters()].filter((ch) => !has.has(ch)).join('')).toBe('');
+  });
+
+  it('draws the platform at every hour, and leaves there what happened on the pages', () => {
+    for (let min = 0; min < 1440; min += 37) {
+      expect(skyOf(min)).toMatch(/^#[0-9a-f]{6}$/);
+      for (const tall of [false, true]) expect(platform({ tall, min, day: day(3), book: full() })).not.toMatch(/undefined|NaN/);
+    }
+    expect([darkness(0), darkness(720), darkness(1300)]).toEqual([1, 0, 1]);
+    const seen = (n: number) => platform({ min: 720, day: day(3), book: full().slice(0, n) }).length;
+    // The boots after the second page, the animal once the fourth has come, the sign after the ninth.
+    expect(seen(2)).toBeGreaterThan(seen(1));
+    expect(seen(10)).toBeGreaterThan(seen(9));
   });
 
   it('tells the truth about the sky', () => {

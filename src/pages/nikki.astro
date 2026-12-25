@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { cover } from '../lib/nikki-draw';
 import { PAGE_COUNT } from '../lib/nikki';
 ---
 
@@ -9,41 +8,43 @@ import { PAGE_COUNT } from '../lib/nikki';
   description="相手は、あなたの今日を、もう使いおわった人です。1日に1ページだけ、夜の11時57分にノートが入れかわります。あなたの答えや絵で、次の日のページが変わります。全部で14日。"
 >
   <section class="nk" data-nikki>
-    <header class="nk-head">
-      <h1><span class="nw">あしたの人と、</span><span class="nw">交換日記</span></h1>
-      <p data-nk-lead>相手は、あなたの今日を、もう使いおわった人です。</p>
-    </header>
-
-    <div class="nk-cover" data-nk-cover>
-      <div class="nk-two" role="img" aria-label="同じ駅のベンチの絵が2つ。昼と、1日先の夜。どちらのベンチにも、同じ黄色いノートがある">
-        <span><svg viewBox="0 0 600 360" preserveAspectRatio="xMidYMax slice" set:html={cover(false)} /><b>あなたの今日</b></span>
-        <span><svg viewBox="0 0 600 360" preserveAspectRatio="xMidYMax slice" set:html={cover(true)} /><b>相手がいるところ</b></span>
-      </div>
-      <div class="nk-cover-say">
-        <p>1日に1ページだけ。あなたが答えると、夜の11時57分にノートが入れかわって、次の日に返事が来ます。全部で{PAGE_COUNT}日、1ページは2分ほど。</p>
+    <div class="nk-scene" data-nk-scene>
+      <svg class="nk-wide" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true" data-nk-wide></svg>
+      <svg class="nk-tall" viewBox="-255 0 900 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true" data-nk-tall></svg>
+      <h1 class="nk-title">
+        <button type="button" class="nk-book" data-nk-book>
+          <span class="nk-label"><span>あしたの人と、</span><span>交換日記</span><small>1冊目</small></span>
+          <b class="nk-tab" data-nk-tab hidden></b>
+        </button>
+      </h1>
+      <div class="nk-board">
+        <p class="nk-led" data-nk-led>相手は、あなたの今日を、もう使いおわった人です。</p>
+        <p class="nk-led2" data-nk-led2>1日に1ページ、2分ほど。答えると、夜の11時57分にノートが入れかわって、あした返事が来ます。全部で{PAGE_COUNT}日。</p>
         <button type="button" class="btn btn-hi" data-nk-start>1日目をひらく</button>
       </div>
-      <noscript><p>このページは、JavaScript を使って動きます。</p></noscript>
+      <noscript><p class="nk-noscript">このページは、JavaScript を使って動きます。</p></noscript>
     </div>
 
-    <article class="nk-page" data-nk-page hidden>
-      <div class="nk-left">
-        <p class="nk-day"><b class="num" data-nk-no></b><span data-nk-date></span></p>
-        <h2 tabindex="-1" data-nk-title></h2>
-        <p class="nk-gap" data-nk-gap hidden></p>
-        <div class="nk-words nk-reply" data-nk-reply></div>
-        <svg class="nk-pic" viewBox="0 0 600 360" aria-hidden="true" data-nk-pic></svg>
-        <div class="nk-words" data-nk-lines></div>
-        <p class="nk-sign">あしたさん</p>
+    <div class="nk-open" data-nk-open hidden>
+      <article class="nk-page" data-nk-page>
+        <div class="nk-left">
+          <p class="nk-day"><b data-nk-no></b><span data-nk-date></span></p>
+          <h2 tabindex="-1" data-nk-title></h2>
+          <p class="nk-gap" data-nk-gap hidden></p>
+          <div class="nk-words nk-reply" data-nk-reply></div>
+          <svg class="nk-pic" viewBox="0 0 600 360" aria-hidden="true" data-nk-pic></svg>
+          <div class="nk-words" data-nk-lines></div>
+          <p class="nk-sign">あしたさん</p>
+        </div>
+        <div class="nk-right"><div class="nk-ask" data-nk-ask></div></div>
+      </article>
+      <nav class="nk-pages" aria-label="ノートのページ" data-nk-nav></nav>
+      <div class="nk-keep" data-nk-keep>
+        <button type="button" class="btn nk-shut" data-nk-shut>とじて、ベンチに置く</button>
+        <p>あなたの答えと絵は、このブラウザの中だけにあります。どこへも送りません。</p>
+        <button type="button" class="btn nk-shut" data-nk-again hidden>新しいノートではじめる</button>
       </div>
-      <div class="nk-right" data-nk-ask></div>
-    </article>
-
-    <nav class="nk-pages" aria-label="ノートのページ" data-nk-nav hidden></nav>
-    <p class="nk-keep" data-nk-keep hidden>
-      <span>あなたの答えと絵は、このブラウザの中だけにあります。どこへも送りません。</span>
-      <button type="button" class="btn btn-quiet" data-nk-again hidden>新しいノートではじめる</button>
-    </p>
+    </div>
   </section>
 </BaseLayout>
 
@@ -52,6 +53,7 @@ import { PAGE_COUNT } from '../lib/nikki';
   import { FIELD, MAX_POINTS, NIKKI_KEY, PAGE_COUNT, answer, dateWords, openPage, parseBook, platformDay, turnsAt, waiting, type Answer, type Book, type Stroke } from '../lib/nikki';
   import { COLORS, KAKUSHI, PAGES, answerWords, pageOf } from '../lib/nikki-pages';
   import { doodle, inkOf } from '../lib/nikki-draw';
+  import { hands, platform } from '../lib/nikki-platform';
 
   onPage('nikki', (signal) => {
     const root = document.querySelector<HTMLElement>('[data-nikki]');
@@ -67,6 +69,8 @@ import { PAGE_COUNT } from '../lib/nikki';
     const save = () => { try { window[store].setItem(NIKKI_KEY, JSON.stringify(book)); } catch { /* fine */ } };
 
     let shown = -1;
+    /** 「とじて、ベンチに置く」 stands right under the answer of the day, on older pages at the foot. */
+    const bench = $<HTMLButtonElement>('shut');
     const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
       const e = document.createElement(tag);
       if (cls) e.className = cls;
@@ -88,6 +92,62 @@ import { PAGE_COUNT } from '../lib/nikki';
           return p;
         }),
       );
+
+    /* ---------- the platform: the shut notebook on its bench ---------- */
+
+    const minute = () => ((now() + 9 * 3_600_000) % 86_400_000) / 60_000;
+    let drawn = -1;
+    function paint() {
+      const min = minute();
+      // The light moves slowly: the whole picture every five minutes, the hands of the clock in between.
+      if (drawn >= 0 && Math.abs(min - drawn) < 5) {
+        root!.querySelectorAll('[data-hands]').forEach((g) => (g.innerHTML = hands(min)));
+        return;
+      }
+      drawn = min;
+      const day = platformDay(now());
+      $('wide').innerHTML = platform({ min, day, book });
+      $('tall').innerHTML = platform({ tall: true, min, day, book });
+      $('scene').classList.add('is-lit');
+    }
+    const wait = () => {
+      const left = Math.max(1, Math.ceil((turnsAt(now()) - now()) / 60_000));
+      return `あと${left >= 60 ? `${Math.floor(left / 60)}時間` : ''}${left % 60 ? `${left % 60}分` : ''}`;
+    };
+    /** What the board over the bench says, and what the button does. */
+    function board() {
+      const state = waiting(book, platformDay(now()));
+      if (state === 'none') return;
+      const at = book.length;
+      const [led, led2, press] = {
+        new: [`${at + 1}日目のページが、来ています`, `「${PAGES[at]?.title}」。きのうの答えに、返事も書いてあります。`],
+        open: [`${at}日目のページが、ひらいたままです`, '答えると、次の日に返事が来ます。'],
+        later: [`${at + 1}日目は、今夜11時57分に来ます`, `${wait()}。ノートは、このベンチに置いてあります。`],
+        done: [`${PAGE_COUNT}日ぶん、ぜんぶ読みました`, '時計は、今夜も3分、進んでいます。'],
+      }[state].concat({ new: `${at + 1}日目をひらく`, open: `${at}日目をひらく`, later: 'もう一度、ひらく', done: 'はじめから読みかえす' }[state]);
+      const put = (name: string, text: string) => { if ($(name).textContent !== text) $(name).textContent = text; };
+      put('led', led!);
+      put('led2', led2!);
+      put('start', press!);
+      $('start').classList.toggle('btn-hi', state !== 'later');
+      // The page that has come looks out of the notebook.
+      $('tab').hidden = state !== 'new' && state !== 'open';
+      put('tab', `${at + (state === 'new' ? 1 : 0)}日目`);
+    }
+    function shut() {
+      shown = -1;
+      drawn = -1;
+      $('open').hidden = true;
+      $('scene').hidden = false;
+      board();
+      paint();
+    }
+    function open() {
+      const state = waiting(book, platformDay(now()));
+      if (state === 'none' || state === 'new') return turn();
+      render(state === 'done' ? 0 : book.length - 1);
+      toTop();
+    }
 
     /* ---------- the right-hand page: the question, then what one answered ---------- */
 
@@ -111,9 +171,10 @@ import { PAGE_COUNT } from '../lib/nikki';
       const undo = button('1つ戻す', 'btn btn-quiet', () => { strokes.pop(); show(); });
       const send = button('これをわたす', 'btn btn-hi', () => give(strokes));
       const pen = button('かきはじめる', 'btn', () => {
-        const on = field.classList.toggle('on');
-        pen.textContent = on ? 'かきおわる' : 'つづきをかく';
-        if (on) field.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        field.classList.add('on');
+        pen.hidden = true;
+        field.querySelector('p')!.textContent = 'どうぞ。指でかけます';
+        field.scrollIntoView({ block: 'center', behavior: 'smooth' });
       });
       pen.hidden = !coarse;
       const show = () => {
@@ -196,15 +257,24 @@ import { PAGE_COUNT } from '../lib/nikki';
         const field = el('div', 'nk-field has');
         field.innerHTML = `<svg viewBox="0 0 ${FIELD.w} ${FIELD.h}" role="img" aria-label="あなたがかいた絵">${inkOf(a)}</svg>`;
         box.append(field);
-      } else {
-        const p = el('p', 'nk-answer', answerWords(i, a));
-        if (i === 4 && typeof a === 'number') {
-          const dot = el('i');
-          dot.style.background = COLORS[a].hex;
-          p.prepend(dot);
-        }
-        box.append(p);
-      }
+      } else if (typeof a === 'number' && PAGES[i].ask.type === 'pick') {
+        const list = el('ul', i === 4 ? 'nk-picks nk-colours nk-told' : 'nk-picks nk-told');
+        PAGES[i].ask.options.forEach((text, k) => {
+          const li = el('li', k === a ? 'is-mine' : '', text);
+          if (i === 4) {
+            const dot = el('i');
+            dot.style.background = COLORS[k].hex;
+            li.prepend(dot);
+          }
+          // Ringed in pencil, as one does in a notebook.
+          if (k === a) {
+            li.append(el('b', 'sr-only', '（あなたの答え）'));
+            li.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M34 12C98 1 226 0 272 13 306 25 296 48 236 54 168 61 70 60 26 49-4 40 2 19 54 9 78 5 100 4 118 4" /></svg>');
+          }
+          list.append(li);
+        });
+        box.append(list);
+      } else box.append(el('p', 'nk-answer', answerWords(i, a)));
       const after = a === undefined ? undefined : PAGES[i].after?.(a);
       if (after) {
         const p = el('p', 'nk-after', after);
@@ -221,21 +291,22 @@ import { PAGE_COUNT } from '../lib/nikki';
       next.tabIndex = -1;
       next.dataset.nkNext = '';
       if (!after) next.dataset.nkDone = '';
-      box.append(next);
+      box.append(next, bench);
       tick();
     };
 
     /* ---------- the page ---------- */
 
     const toTop = () => {
-      $('page').scrollIntoView({ block: 'start' });
+      $('open').scrollIntoView({ block: 'start' });
       $('title').focus({ preventScroll: true });
     };
     function render(i: number) {
+      const opening = shown < 0;
       shown = i;
-      $('cover').hidden = true;
-      for (const name of ['page', 'nav', 'keep']) $(name).hidden = false;
-      $('lead').textContent = `1日に1ページ。全部で${PAGE_COUNT}日です。`;
+      $('scene').hidden = true;
+      $('open').hidden = false;
+      $('page').classList.toggle('is-opening', opening);
       const { reply, lines, gap } = pageOf(book, i);
       $('no').textContent = `${i + 1}日目`;
       $('date').textContent = dateWords(book[i].d);
@@ -248,7 +319,7 @@ import { PAGE_COUNT } from '../lib/nikki';
       $('pic').innerHTML = doodle(book, i);
       const box = $('ask');
       box.replaceChildren();
-      box.classList.toggle('open', !book[i].on);
+      $('keep').prepend(bench);
       if (book[i].on) answered(box, i);
       else question(box, i);
       $('nav').replaceChildren(
@@ -268,7 +339,7 @@ import { PAGE_COUNT } from '../lib/nikki';
       if (!next) return;
       const state = waiting(book, platformDay(now()));
       if (state === 'done') {
-        next.textContent = 'ノートは、これでいっぱいです。下の数字から、いつでも読みかえせます。';
+        next.textContent = 'ノートは、これでいっぱいです。下の番号から、いつでも読みかえせます。';
         return;
       }
       if (state === 'new') {
@@ -276,8 +347,7 @@ import { PAGE_COUNT } from '../lib/nikki';
         next.replaceChildren('ノートが、入れかわりました。', button(`${book.length + 1}日目をひらく`, 'btn btn-hi', turn));
         return;
       }
-      const left = Math.max(1, Math.ceil((turnsAt(now()) - now()) / 60_000));
-      const text = `ノートは、ベンチに置きました。次のページは、今夜11時57分に来ます。あと${left >= 60 ? `${Math.floor(left / 60)}時間` : ''}${left % 60}分。`;
+      const text = `返事は、今夜11時57分に来ます。${wait()}。`;
       if (next.textContent !== text) next.textContent = text;
     }
     function turn() {
@@ -287,7 +357,13 @@ import { PAGE_COUNT } from '../lib/nikki';
       toTop();
     }
 
-    $('start').onclick = turn;
+    $('start').onclick = open;
+    $('book').onclick = open;
+    bench.onclick = () => {
+      shut();
+      scrollTo(0, 0);
+      $('start').focus({ preventScroll: true });
+    };
     let sure = false;
     $('again').onclick = () => {
       if (!sure) {
@@ -300,12 +376,11 @@ import { PAGE_COUNT } from '../lib/nikki';
       book = [];
       turn();
     };
-    if (book.length) {
-      const next = openPage(book, platformDay(now()));
-      if (next !== book) { book = next; save(); }
-      render(book.length - 1);
-    }
-    const timer = setInterval(() => { if (shown === book.length - 1) tick(); }, 5000);
+    shut();
+    const timer = setInterval(() => {
+      if (shown < 0) { board(); paint(); }
+      else if (shown === book.length - 1) tick();
+    }, 5000);
     signal.addEventListener('abort', () => clearInterval(timer));
   });
 </script>

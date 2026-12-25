@@ -31,7 +31,7 @@ const bench = () =>
   path('M-98 0V-44M98 0V-44M-98-44V-92M98-44V-92', 'none', 7) + rect(-116, -56, 232, 14, PAPER, 4) + rect(-112, -98, 224, 13, PAPER, 4) + rect(-112, -78, 224, 13, PAPER, 4);
 const book = (fill = HI) => `<g transform="rotate(-6)">${rect(-25, -9, 50, 9, fill, 2, 3.5)}</g>`;
 /** A left boot; the ankle at 0,0, the toe to the right. */
-const boot = (fill = SOFT) => path('M-11-4V26Q-11 33-4 33H25Q30 33 29 26 27 16 12 15L11-4Z', fill, 4) + path('M-11 3H11', 'none', 3);
+export const boot = (fill = SOFT) => path('M-11-4V26Q-11 33-4 33H25Q30 33 29 26 27 16 12 15L11-4Z', fill, 4) + path('M-11 3H11', 'none', 3);
 const ground = (y = 322) => path(`M24 ${y}H576`, 'none', 4);
 const stars = (list: readonly (readonly [number, number])[]) => list.map(([x, y]) => circ(x, y, 3, INK, 0)).join('');
 /** Somebody small: a head, a coat. Feet at 0,0. */
@@ -76,10 +76,12 @@ function fit(strokes: readonly Stroke[], x: number, y: number, w: number, h: num
   return { svg: move(dx, dy, inkOf(strokes, Math.min(9, 6 / k)), k), left: x0 * k + dx, right: x1 * k + dx, bottom: y + h, feet };
 }
 /** ナナメ: the reader's animal in two left boots, standing on `y`. */
-function naname(strokes: readonly Stroke[], x: number, y: number, w: number, h: number): string {
+export function naname(strokes: readonly Stroke[], x: number, y: number, w: number, h: number): string {
   const f = fit(strokes, x, y - h, w, h - 46);
   return f.svg + f.feet.map(([fx, fy]) => path(`M${n(fx)} ${n(fy)}V${y - 33}`, 'none', 5) + move(fx, y - 35, boot(HI))).join('');
 }
+/** The reader's lines, as large as a box lets them be. */
+export const fitted = (strokes: readonly Stroke[], x: number, y: number, w: number, h: number): string => fit(strokes, x, y, w, h).svg;
 /** Two left feet, one step after another. */
 const steps = (list: readonly (readonly [number, number, number])[]) =>
   list.map(([x, y, t]) => move(x, y, path('M-9-4Q-9-9 0-8 12-7 12-1 12 5 1 5-9 5-9-4Z', INK, 0), 1, t)).join('');
@@ -145,8 +147,3 @@ export function doodle(b: Book, i: number): string {
     }
   }
 }
-
-/** The cover: the same bench on two days, each its own 600×360 picture. */
-export const cover = (night: boolean): string =>
-  `<rect width="600" height="360" fill="${night ? '#1a1f36' : '#e8ebf0'}"/><g style="--text:${night ? '#f3f4f6' : DARK};--bg:${night ? '#1a1f36' : '#ffffff'}">` +
-  ground() + move(400, 322, clock(0, 232)) + move(190, 322, bench()) + move(205, 266, book()) + (night ? stars([[60, 60], [140, 130], [250, 70], [320, 40], [500, 60], [540, 150]]) : '') + '</g>';

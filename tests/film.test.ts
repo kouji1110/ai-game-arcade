@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { MARK_GAP, MARKS, planMarks } from '../src/lib/film/parade-marks';
 import { FILMS } from '../src/lib/film';
+import { AMINATA_MOVES, LUCIA_MOVES, camAt } from '../src/lib/film/moves';
 import { POINTS, ageAt, clock, drawFilm, filmLength, flow, mix, phrases, resample, shotAt, shotStarts, type Pt } from '../src/lib/film/engine';
 import { leadAt, momentAt, paradeLength, paradeNotes, pickLines, planLeads, shortLine, standsAlone, stopAt, timeOfYear, walkEnd, type LineSource, type Parade, type Walker } from '../src/lib/film/parade';
 import { drawParade, oklch } from '../src/lib/film/parade-draw';
@@ -35,6 +36,23 @@ describe('film engine', () => {
   it('mixes colours and writes times', () => {
     expect(mix('#000000', '#ffffff', 0.5)).toBe('rgb(128,128,128)');
     expect(clock(112.9)).toBe('1:52');
+  });
+});
+
+describe('near and far', () => {
+  it('moves the camera in shots that exist, inside their time, never wider than the picture', () => {
+    for (const [slug, moves] of [['aminata-diallo', AMINATA_MOVES], ['lucia-berti', LUCIA_MOVES]] as const)
+      for (const [id, stops] of Object.entries(moves)) {
+        const shot = FILMS[slug]!.shots.find((s) => s.id === id);
+        expect(shot, id).toBeDefined();
+        stops.forEach(([t, , , zoom], i) => {
+          expect(t, id).toBeGreaterThan(i ? stops[i - 1]![0] : 0);
+          expect(t, id).toBeLessThan(shot!.dur);
+          expect(zoom, id).toBeGreaterThanOrEqual(1);
+        });
+        expect(camAt(stops, 0).zoom).toBe(stops[0]![3]);
+        expect(camAt(stops, 99).x).toBe(stops.at(-1)![1]);
+      }
   });
 });
 

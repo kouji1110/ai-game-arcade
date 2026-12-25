@@ -340,6 +340,15 @@ for (const path of paths) {
     html = `<style>${base} img{position:absolute;right:16px;top:0;height:630px} .site{position:absolute;left:64px;top:56px}
       h1{position:absolute;left:64px;top:158px;font-size:84px;font-weight:900;line-height:1.24;letter-spacing:-.03em} .say{position:absolute;left:64px;bottom:64px;font-size:30px;font-weight:700;line-height:1.6}
     </style><img src="data:image/png;base64,${shot.toString('base64')}">${mark}<h1>いま、<br>何分<br>ありますか</h1><p class="say">その時間にちょうど入る、<br>遊ぶものと読むもの</p>`;
+  } else if (path === '/nikki/') {
+    // The notebook on its bench, a little before it changes hands.
+    const wide = await browser.newPage({ viewport: { width: 1200, height: 745 }, colorScheme: 'light', reducedMotion: 'reduce' });
+    await wide.goto(`${site}/nikki/?at=2026-12-24T23:50`, { waitUntil: 'networkidle' });
+    await wide.addStyleTag({ content: '.nk-scene{--h:630px!important}.nk-board .btn{display:none}.nk-led{font-size:34px!important}.nk-led2{font-size:20px;margin-bottom:0!important}' });
+    await wide.waitForTimeout(500);
+    const shot = await wide.locator('[data-nk-scene]').screenshot();
+    await wide.close();
+    html = `<style>${base}</style><img src="data:image/png;base64,${shot.toString('base64')}" style="display:block;width:1200px;height:630px">`;
   } else if (path === '/sagasu/') {
     const wide = await browser.newPage({ viewport: { width: 1200, height: 900 }, colorScheme: 'light', reducedMotion: 'reduce' });
     await wide.goto(`${site}/sagasu/?q=${encodeURIComponent('長ぐつ')}`, { waitUntil: 'networkidle' });

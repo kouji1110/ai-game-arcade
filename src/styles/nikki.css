@@ -1,200 +1,397 @@
-/* ---------- あしたの人と、交換日記 (/nikki/) and its strip on the home page ---------- */
+/* ---------- あしたの人と、交換日記 (/nikki/): a notebook on the bench of a station, and the notebook open ---------- */
+@font-face {
+  font-family: 'Ashita';
+  src: url('/nikki/ji.woff2') format('woff2');
+  font-display: swap;
+}
+
+.nk {
+  --te: 'Ashita', var(--mincho);
+  margin: 14px calc(50% - 50vw) 0;
+  background: #161c33;
+  color: #f3f4f6;
+}
 
 .nk [hidden] {
   display: none;
 }
 
-.nk-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 24px;
-  padding: 32px 0 18px;
-}
-
-.nk-head h1 {
-  margin: 0;
-  font-size: clamp(2rem, 6vw, 3.5rem);
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-}
-
-.nk-head p {
-  margin: 0;
-  color: var(--muted);
-}
-
-.nk-two {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-}
-
-.nk-two span {
+/* The sheets stand on their lower edge and fill the window; `--u` is one of their units, for what is HTML. */
+.nk-scene {
+  --h: clamp(520px, 100svh - var(--head-top) - 58px, 900px);
+  --u: max(100vw / 1440, var(--h) / 640);
   position: relative;
+  height: var(--h);
+  overflow: hidden;
 }
 
-.nk-two svg {
-  display: block;
-  width: 100%;
-  border-radius: var(--r-lg);
-}
-
-.nk-two b {
+.nk-scene > svg {
   position: absolute;
-  top: 16px;
-  left: 16px;
-  padding: 5px 14px;
-  border-radius: var(--r-pill);
-  background: var(--hi);
-  color: var(--on-hi);
-  font-size: var(--fs-sm);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
 }
 
-.nk-cover-say {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px 40px;
-  margin-top: 22px;
+.nk-scene.is-lit > svg {
+  opacity: 1;
+  transition: opacity 0.25s;
 }
 
-.nk-cover-say p {
-  flex: 1 1 320px;
-  max-width: 38em;
+.nk-tall {
+  display: none;
+}
+
+.nk-title {
   margin: 0;
+}
+
+/* Leaning on the back of the bench: black spine, yellow boards, a white label. */
+.nk-book {
+  position: absolute;
+  left: calc(50% + (300 - 720) * var(--u));
+  bottom: calc((640 - 502) * var(--u));
+  width: calc(236 * var(--u));
+  height: calc(306 * var(--u));
+  padding: 0;
+  border: 0;
+  border-left: calc(26 * var(--u)) solid #17191f;
+  border-radius: calc(5 * var(--u)) calc(12 * var(--u)) calc(12 * var(--u)) calc(5 * var(--u));
+  background: var(--hi);
+  color: #0f1014;
+  font: inherit;
+  cursor: pointer;
+  transform: rotate(-3deg);
+  transform-origin: 0 100%;
+  transition: transform 0.3s var(--ease);
+}
+
+.nk-book:hover {
+  transform: rotate(-3deg) translateY(-2%);
+}
+
+.nk-label {
+  position: absolute;
+  inset: 17% 9% auto;
+  display: grid;
+  gap: calc(4 * var(--u));
+  padding: calc(14 * var(--u)) calc(6 * var(--u)) calc(10 * var(--u));
+  border-radius: calc(4 * var(--u));
+  background: #fff;
+  font-family: var(--te);
+  font-size: calc(23 * var(--u));
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.nk-label span + span {
+  font-size: 1.5em;
+}
+
+.nk-label small {
+  margin-top: calc(4 * var(--u));
+  padding-top: calc(6 * var(--u));
+  border-top: 1px solid #b9bcc6;
+  font-size: max(13px, 0.8em);
+}
+
+/* A page has come: its tab looks out of the notebook. */
+.nk-tab {
+  position: absolute;
+  z-index: -1;
+  top: calc(-24 * var(--u));
+  right: 10%;
+  padding: calc(3 * var(--u)) calc(12 * var(--u)) calc(14 * var(--u));
+  border-radius: calc(4 * var(--u));
+  background: #fff;
+  font-family: var(--te);
+  font-size: max(14px, calc(18 * var(--u)));
+  line-height: 1.2;
+}
+
+/* What the station says, on the board that hangs from its roof. */
+.nk-board {
+  position: absolute;
+  top: 26px;
+  left: calc(50% + (590 - 720) * var(--u));
+  width: calc(424 * var(--u));
+  padding: calc(26 * var(--u)) calc(26 * var(--u)) calc(26 * var(--u));
+  border-radius: var(--r-md);
+  background: #0f1118;
+}
+
+.nk-board::before,
+.nk-board::after {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 14%;
+  width: 6px;
+  height: 30px;
+  background: #5b6472;
+}
+
+.nk-board::after {
+  right: 14%;
+  left: auto;
+}
+
+.nk-led,
+.nk-led2 {
+  margin: 0;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.nk-led {
+  color: var(--hi);
+  font-family: var(--display);
+  font-size: clamp(1.375rem, calc(25 * var(--u)), 2.1rem);
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.nk-led2 {
+  margin: 10px 0 18px;
+  line-height: 1.7;
+}
+
+.nk-board .btn {
+  min-height: 56px;
+  font-size: var(--fs-lg);
+}
+
+.nk-board .btn:not(.btn-hi),
+.nk .nk-shut {
+  background: #f3f4f6;
+  color: #0f1014;
+}
+
+.nk-noscript {
+  position: absolute;
+  bottom: 12px;
+  left: 24px;
+}
+
+/* ---------- open ---------- */
+
+.nk-ask .nk-shut {
+  margin-top: 16px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.nk-open {
+  scroll-margin-top: var(--header-h);
+  padding: 36px max(24px, (100% - 1240px) / 2) 40px;
 }
 
 .nk-page {
+  --lh: 2.5rem;
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
-  scroll-margin-top: 84px;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--hi);
+  color: var(--text);
 }
 
+.nk-page.is-opening .nk-left {
+  animation: nk-turn 0.45s var(--ease);
+  transform-origin: 100% 50%;
+}
+
+@keyframes nk-turn {
+  from {
+    transform: perspective(2600px) rotateY(60deg);
+  }
+}
+
+/* Lines as wide apart as the writing on them. */
 .nk-left,
 .nk-right {
-  padding: 32px 36px;
-  border-radius: var(--r-lg);
-  background: var(--surface);
+  padding: 30px 40px 40px;
+  background: repeating-linear-gradient(transparent 0 calc(var(--lh) - 1px), var(--line) calc(var(--lh) - 1px) var(--lh)) 0 30px var(--bg);
+  background-color: var(--bg);
 }
 
-.nk-right.open {
-  background: var(--hi-soft);
+.nk-left {
+  border-radius: 7px 0 0 7px;
+  border-right: 2px solid var(--line-strong);
+}
+
+.nk-right {
+  border-radius: 0 7px 7px 0;
+}
+
+.nk-day,
+.nk-gap,
+.nk-sign,
+.nk-left h2,
+.nk-words,
+.nk-right h3 {
+  font-family: var(--te);
+  font-weight: 600;
+  line-height: var(--lh);
 }
 
 .nk-day {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0 0 6px;
-  font-size: var(--fs-sm);
-  color: var(--muted);
-}
-
-.nk-day b {
-  color: var(--text);
+  justify-content: space-between;
+  margin: 0;
+  font-size: var(--fs-lg);
 }
 
 .nk-left h2 {
-  margin: 0 0 16px;
-  font-size: clamp(1.5rem, 3.4vw, 2.25rem);
-  line-height: 1.25;
+  margin: 0 0 var(--lh);
+  font-size: clamp(1.5rem, 2.6vw, 2.125rem);
+  letter-spacing: 0;
   outline: none;
 }
 
 .nk-gap {
-  margin: 0 0 16px;
-  font-size: var(--fs-sm);
+  margin: 0 0 var(--lh);
   color: var(--muted);
 }
 
 .nk-words {
-  font-family: var(--mincho);
-  font-size: var(--fs-lg);
-  line-height: 1.95;
+  font-size: var(--fs-xl);
 }
 
 .nk-words p {
-  margin: 0 0 0.35em;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.nk-reply:not(:empty) {
+  margin-bottom: var(--lh);
 }
 
 .nk-words mark {
-  padding: 0.1em 0.12em;
+  padding: 0.05em 0.1em;
   border-radius: 4px;
   background: var(--hi);
   color: var(--on-hi);
-  font-weight: 700;
 }
 
+/* The question stays beside the lines while they are read. */
+.nk-ask {
+  position: sticky;
+  top: 88px;
+}
+
+/* Drawn over the lines, on a spot that has none. */
 .nk-pic {
   display: block;
   width: 100%;
-  margin: 14px 0 18px;
-  padding: 10px;
-  border-radius: var(--r-md);
+  height: calc(var(--lh) * 8);
+  margin: 0 0 var(--lh);
   background: var(--bg);
 }
 
 .nk-sign {
-  margin: 18px 0 0;
-  font-family: var(--mincho);
+  margin: 0;
+  font-size: var(--fs-lg);
   text-align: right;
 }
 
 .nk-who {
-  margin: 0 0 6px;
+  margin: 0;
   font-size: var(--fs-sm);
   font-weight: 800;
+  line-height: var(--lh);
 }
 
 .nk-right h3 {
-  margin: 0 0 18px;
+  margin: 0 0 var(--lh);
   font-size: var(--fs-xl);
-  line-height: 1.45;
-}
-
-.nk-right .nk-q {
-  margin-bottom: 12px;
-  font-size: var(--fs-md);
-  font-weight: 600;
-  color: var(--muted);
+  letter-spacing: 0;
 }
 
 .nk-picks {
   display: grid;
-  gap: 10px;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .nk-colours {
   grid-template-columns: 1fr 1fr;
 }
 
-.nk-pick {
+.nk-pick,
+.nk-told li {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 56px;
-  padding: 10px 20px;
-  border: 0;
+  min-height: 62px;
+  padding: 10px 22px;
+  border: 2px solid var(--text);
   border-radius: var(--r-md);
   background: var(--bg);
   color: var(--text);
-  font: inherit;
-  font-weight: 700;
+  font-family: var(--te);
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  line-height: 1.45;
   text-align: left;
+}
+
+.nk-pick {
   cursor: pointer;
 }
 
-.nk-pick:hover {
-  background: var(--hi);
-  color: var(--on-hi);
+@media (hover: hover) {
+  .nk-pick:hover {
+    background: var(--hi);
+    color: var(--on-hi);
+  }
+}
+
+.nk-told li {
+  position: relative;
+  border-color: transparent;
+  background: none;
+  color: var(--muted);
+}
+
+.nk-told .is-mine {
+  justify-self: start;
+  color: var(--text);
+}
+
+.nk-told svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.nk-told path {
+  vector-effect: non-scaling-stroke;
+  animation: nk-ring 0.7s ease-out;
+}
+
+@keyframes nk-ring {
+  from {
+    stroke-dasharray: 0 1;
+  }
+
+  to {
+    stroke-dasharray: 1 0;
+  }
 }
 
 .nk-pick i,
-.nk-answer i {
+.nk-told i {
   flex: none;
   width: 28px;
   height: 28px;
@@ -203,24 +400,25 @@
 
 .nk-note {
   margin: 14px 0 0;
-  font-size: var(--fs-sm);
+  background: var(--bg);
+  font-size: var(--fs-md);
 }
 
 .nk-answer {
-  display: flex;
-  align-items: center;
-  gap: 12px;
   margin: 0;
-  font-family: var(--display);
-  font-size: var(--fs-xl);
-  font-weight: 800;
-  line-height: 1.4;
+  font-family: var(--te);
+  font-size: var(--fs-2xl);
+  font-weight: 600;
+  line-height: var(--lh);
   overflow-wrap: anywhere;
 }
 
 .nk-after {
-  margin: 20px 0 14px;
-  font-weight: 700;
+  margin: var(--lh) 0;
+  font-family: var(--te);
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  line-height: var(--lh);
   outline: none;
 }
 
@@ -228,12 +426,15 @@
   display: grid;
   justify-items: start;
   gap: 12px;
-  margin: 22px 0 0;
+  margin: var(--lh) 0 0;
+  font-weight: 700;
+  line-height: var(--lh);
   outline: none;
 }
 
 .nk-field {
   position: relative;
+  border: 2px solid var(--text);
   border-radius: var(--r-md);
   background: var(--bg);
   cursor: crosshair;
@@ -278,10 +479,6 @@
   padding: 0 18px;
 }
 
-.nk-right .btn-quiet {
-  background: var(--bg);
-}
-
 .nk .btn:disabled {
   opacity: 0.45;
   cursor: default;
@@ -296,7 +493,7 @@
 .nk-write textarea {
   width: 100%;
   padding: 14px 16px;
-  border: 0;
+  border: 2px solid var(--text);
   border-radius: var(--r-md);
   background: var(--bg);
   color: var(--text);
@@ -316,7 +513,7 @@
   min-height: 44px;
   padding: 0 16px;
   border: 0;
-  background: var(--bg);
+  background: var(--surface-2);
   color: var(--text);
   font: inherit;
   font-size: var(--fs-sm);
@@ -324,73 +521,177 @@
   cursor: pointer;
 }
 
+/* Tabs that stick out of the foot of the notebook, one a day. */
 .nk-pages {
   display: grid;
   grid-template-columns: repeat(14, 1fr);
-  gap: 8px;
-  margin-top: 24px;
+  gap: 6px;
+  padding: 0 24px;
 }
 
 .nk-pages button {
   min-height: 48px;
   padding: 0;
   border: 0;
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-  color: var(--text);
+  border-radius: 0 0 10px 10px;
+  background: #f3f4f6;
+  color: #0f1014;
   font-size: var(--fs-base);
   cursor: pointer;
 }
 
 .nk-pages button:disabled {
-  background: var(--surface);
-  color: var(--muted);
-  opacity: 0.6;
+  background: #2b3352;
+  color: #aab1cc;
   cursor: default;
 }
 
 .nk-pages [aria-current] {
+  min-height: 56px;
   background: var(--hi);
-  color: var(--on-hi);
 }
 
 .nk-keep {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 18px 0 0;
-  font-size: var(--fs-sm);
-  color: var(--muted);
+  gap: 12px 24px;
+  margin-top: 28px;
 }
 
-/* The strip on the home page. */
+.nk-keep p {
+  flex: 1 1 240px;
+  margin: 0;
+  color: #c3c8da;
+  font-size: var(--fs-sm);
+}
+
 @media (max-width: 820px) {
   .nk-page {
+    --lh: 2.25rem;
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+  }
+
+  .nk-open {
+    padding: 14px 10px 28px;
   }
 
   .nk-left,
   .nk-right {
-    padding: 22px 18px;
+    padding: 14px 18px 26px;
+    background-position: 0 14px;
   }
 
-  .nk-words {
-    font-size: var(--fs-base);
+  .nk-left {
+    border-right: 0;
+    border-bottom: 2px solid var(--line-strong);
+    border-radius: 7px 7px 0 0;
+  }
+
+  .nk-page.is-opening .nk-left {
+    animation: none;
+  }
+
+  .nk-right {
+    border-radius: 0 0 7px 7px;
+  }
+
+  .nk-words,
+  .nk-pick,
+  .nk-told li,
+  .nk-after {
+    font-size: var(--fs-lg);
+  }
+
+  .nk-left h2 {
+    margin-bottom: 0;
+  }
+
+  .nk-pic {
+    height: calc(var(--lh) * 6);
   }
 
   .nk-pages {
     grid-template-columns: repeat(7, 1fr);
-    gap: 6px;
+    padding: 0 10px;
+  }
+
+  .nk-pages button,
+  .nk-pages [aria-current] {
+    min-height: 46px;
+  }
+
+  .nk-pages button:nth-child(n + 8) {
+    border-radius: 10px;
   }
 }
 
-@media (max-width: 560px) {
-  .nk-two {
-    grid-template-columns: 1fr;
-    gap: 8px;
+/* Upright windows: the board from edge to edge, the notebook in the middle, the button under the bench. */
+@media (max-aspect-ratio: 1 / 1) {
+  .nk-scene {
+    --u: max(100vw / 900, var(--h) / 640);
   }
 
+  .nk-wide {
+    display: none;
+  }
+
+  .nk-tall {
+    display: block;
+  }
+
+  .nk-board::before,
+  .nk-board::after {
+    display: none;
+  }
+
+  .nk-board {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    background: none;
+    pointer-events: none;
+  }
+
+  .nk-led,
+  .nk-led2 {
+    padding: 0 max(18px, 50% - 320px);
+    background: #0f1118;
+  }
+
+  .nk-led {
+    padding-top: 14px;
+    font-size: clamp(1.125rem, 5.2vw, 2rem);
+  }
+
+  .nk-led2 {
+    margin: 0;
+    padding-top: 4px;
+    padding-bottom: 14px;
+    font-size: clamp(0.875rem, 3.6vw, 1.125rem);
+    line-height: 1.6;
+  }
+
+  .nk-board .btn {
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    width: min(340px, 100% - 36px);
+    pointer-events: auto;
+    transform: translateX(-50%);
+  }
+
+  .nk-book {
+    left: calc(50% + (76 - 195) * var(--u));
+    bottom: calc((640 - 466) * var(--u));
+    width: calc(172 * var(--u));
+    height: calc(222 * var(--u));
+    border-left-width: calc(18 * var(--u));
+  }
+
+  .nk-label {
+    font-size: calc(17.5 * var(--u));
+  }
 }

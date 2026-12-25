@@ -39,7 +39,7 @@ const SHOTS = {
   'lab-saikoro': ['/lab/#q-saikoro', '.is-here .lq-pic svg', 0.5, 0.5],
   'lab-life': ['/lab/life/', '[data-canvas]', 0.5, 0.5],
   kane: ['/kane/', '.kn-pic', 0.95, 0.5],
-  nikki: ['/nikki/', '.nk-two svg', 0.5, 0.5],
+  nikki: ['/nikki/?at=2026-12-24T12:00', '.nk-scene', 0.1, 1, 0.76],
   shinbun: ['/shinbun/?at=2026-12-23T09:00', '[data-np-pic]', 0.5, 0.5],
   'live-bucho': ['/radio/?at=2026-12-24T12:18', '[data-radio-town]', 0.5, 0.5],
 };
@@ -51,7 +51,7 @@ await Promise.all(
     .map(async ([name, [address, selector, x, y, part = 1]]) => {
       const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, colorScheme: 'light' });
       await page.goto(site + address);
-      await page.addStyleTag({ content: 'astro-dev-toolbar{display:none}' });
+      await page.addStyleTag({ content: 'astro-dev-toolbar,.nk-board{display:none}' });
       const el = page.locator(selector).first();
       await el.scrollIntoViewIfNeeded();
       await page.waitForTimeout(1500);

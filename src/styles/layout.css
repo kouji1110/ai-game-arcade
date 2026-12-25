@@ -161,6 +161,17 @@
   white-space: nowrap;
 }
 
+.rooms small {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+.rooms [aria-current] small {
+  color: inherit;
+}
+
 .rooms a:hover {
   background: var(--surface-2);
 }
@@ -413,7 +424,16 @@ html[data-text='large'] .live-next {
 
 @media (max-width: 480px) {
   .rooms a {
+    flex-direction: column;
+    justify-content: center;
+    min-height: 48px;
     padding: 0 10px;
+  }
+
+  .rooms small {
+    margin: 2px 0 0;
+    font-size: var(--fs-2xs);
+    line-height: 1.2;
   }
 
   /* The magnifier stands for さがす (still read out). */

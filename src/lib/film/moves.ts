@@ -1,0 +1,55 @@
+/**
+ * Near and far (owner request 19): where the camera stands in the shots that are not one wide picture from
+ * beginning to end. Each stop is [seconds into the shot, x, y, zoom]; between stops it travels, eased. A shot
+ * begins close when the wide picture is what is to be found out (who else beats a pot, how many letters came), and
+ * ends close when it comes down to one face or thing. The line under the pictures keeps the lowest fifth.
+ */
+import { ease, lerp, type Cam, type Shot } from './engine';
+
+type Stop = readonly [t: number, x: number, y: number, zoom: number];
+
+export function camAt(stops: readonly Stop[], t: number): Cam {
+  const i = stops.findIndex((s) => s[0] > t);
+  if (i === 0) return { x: stops[0]![1], y: stops[0]![2], zoom: stops[0]![3] };
+  if (i < 0) { const s = stops.at(-1)!; return { x: s[1], y: s[2], zoom: s[3] }; }
+  const [a, b] = [stops[i - 1]!, stops[i]!];
+  const k = ease((t - a[0]) / (b[0] - a[0]));
+  return { x: lerp(a[1], b[1], k), y: lerp(a[2], b[2], k), zoom: lerp(a[3], b[3], k) };
+}
+
+export const AMINATA_MOVES: Readonly<Record<string, readonly Stop[]>> = {
+  bridge: [[2.2, 95, -90, 1.75], [6.5, 0, 0, 1.03]],
+  vat: [[2, 0, 0, 1.03], [7, 60, 20, 1.3]],
+  snow: [[2.8, 10, -20, 1.4], [6.6, 0, 0, 1.03]],
+  // From the set and the girl beside it, up to where she thinks the voice is.
+  moon: [[2.4, -160, 60, 1.7], [6.8, 80, -110, 1.25]],
+  record: [[1.8, 0, 0, 1.04], [6.4, -110, -10, 1.42]],
+  dress: [[6.2, 0, 0, 1.05], [9.4, 175, -50, 1.5]],
+  hum: [[2.6, -190, 40, 1.9], [6.6, 0, 0, 1.03]],
+  // One letter after another, as each is written, then all seven.
+  letters: [[2.8, -200, -60, 1.6], [6.6, 220, -60, 1.6], [8.6, 0, -10, 1.08]],
+  reply: [[2, 0, 0, 1.04], [8.2, 20, 40, 1.5]],
+  cry: [[2.8, 0, -20, 2], [6.4, 0, 0, 1.03]],
+  shelf: [[2.8, 20, 110, 1.75], [7, 0, 0, 1.03]],
+  window: [[2, 0, 0, 1.04], [8, -20, -110, 1.45]],
+  night: [[3, -190, 130, 1.8], [8.4, 0, 0, 1.03]],
+};
+
+export const LUCIA_MOVES: Readonly<Record<string, readonly Stop[]>> = {
+  two: [[2, 0, 0, 1.04], [7.2, 0, 10, 1.45]],
+  song: [[3.4, 0, -40, 1.8], [7, 0, 0, 1.03]],
+  apart: [[2.6, 0, 40, 1.7], [6.6, 0, 0, 1.03]],
+  // Along the call, from one operator to the other, and then the whole way it has to go.
+  osaka: [[2.2, -360, -20, 1.6], [5.4, 360, -20, 1.6], [7.8, 0, 0, 1.03]],
+  screws: [[2.8, 20, 60, 1.75], [6.4, 0, 0, 1.03]],
+  pot: [[3.4, 0, -40, 1.95], [7.4, 0, 0, 1.03]],
+  build: [[2.8, 0, 50, 1.6], [6.8, 0, 0, 1.03]],
+  known: [[3, 0, 0, 1.04], [7.8, -120, -30, 1.35]],
+  // Ends on the window that stays dark; the next year begins on the same one, and there is a light in it.
+  dark: [[3.5, 0, 0, 1.04], [8.8, 250, -60, 1.6]],
+  check: [[3, 250, -60, 1.6], [6.2, 0, 0, 1.04]],
+  voice: [[2.6, 250, -60, 1.6], [5.6, -250, -60, 1.6]],
+};
+
+export const withMoves = (shots: readonly Shot[], moves: Readonly<Record<string, readonly Stop[]>>): readonly Shot[] =>
+  shots.map((s) => (moves[s.id] ? { ...s, cam: (t: number) => camAt(moves[s.id]!, t) } : s));
