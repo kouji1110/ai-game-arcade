@@ -4,6 +4,13 @@
   src: url('nori.woff2') format('woff2');
   font-display: swap;
 }
+/* 数字だけは、別の組から */
+@font-face {
+  font-family: 'Nori';
+  src: url('suuji.woff2') format('woff2');
+  unicode-range: U+25, U+30-39;
+  font-display: swap;
+}
 :root {
   --ink: #1d2420;
   --cream: #fffdf3;

@@ -53,6 +53,7 @@ export const SHELVES: readonly StoryShelf[] = [
     id: 'jin',
     name: 'じんとしたい',
     books: [
+      { id: 'nanakai-de', hook: '一度降りただけの階で、拍手をされた' },
       { id: 'chouji-no-naoshi', hook: '生きているうちに自分の弔辞を直す' },
       { id: 'tabakoya-no-kado', hook: '119番の道案内がもうない店ばかり' },
       { id: 'tantou-fujiwara', hook: '覆面調査員が残した、12枚のレシート' },

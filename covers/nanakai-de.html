@@ -1,0 +1,35 @@
+<!-- 七階で降りるはずだった: エレベーターの箱を下からささえているのは、ばね。六と七のあいだで止まっている -->
+<style>body{background:#9fb6f2}svg{position:absolute;inset:0}</style>
+<svg width="600" height="900" viewBox="0 0 600 900">
+<rect width="600" height="900" fill="#9fb6f2"/>
+<!-- 昇降路 -->
+<rect x="318" width="222" height="900" fill="#17324d"/>
+<g stroke="#9fb6f2" stroke-width="6"><path d="M318 232H540M318 640H540" /></g>
+<g font-family="Zen Antique" fill="#9fb6f2" font-size="74" text-anchor="middle" opacity=".95"><text x="429" y="92">七</text></g>
+<!-- ばね -->
+<g id="b" fill="none" stroke-linecap="round"></g>
+<!-- 箱 -->
+<g transform="rotate(-4 429 340)">
+<rect x="336" y="170" width="186" height="316" fill="#fff8e6"/>
+<rect x="336" y="170" width="186" height="316" fill="none" stroke="#0c1c2c" stroke-width="10"/>
+<path d="M352 214H506V476H352Z" fill="#e5533d"/>
+<rect x="394" y="180" width="70" height="26" rx="5" fill="#0c1c2c"/><text x="429" y="201" font-family="Zen Antique" font-size="23" fill="#ffd23c" text-anchor="middle">六</text>
+<!-- 二人。胸の名札 -->
+<g><path d="M364 476V372Q364 338 390 338T416 372V476Z" fill="#17324d"/><circle cx="390" cy="308" r="24" fill="#fbd9b8"/><path d="M365 306a25 25 0 0 1 50-4Q392 298 365 306Z" fill="#241a1a"/><path d="M382 338L390 366 398 338Z" fill="#fff"/><rect x="376" y="380" width="30" height="20" rx="3" fill="#fff"/></g>
+<g><path d="M442 476V372Q442 338 468 338T494 372V476Z" fill="#0f5a50"/><circle cx="468" cy="308" r="24" fill="#f3c49c"/><path d="M443 302a25 25 0 0 1 50 4Q470 298 443 302Z" fill="#4a3426"/><path d="M460 338L468 366 476 338Z" fill="#fff"/><rect x="452" y="380" width="30" height="20" rx="3" fill="#fff"/></g>
+<g stroke="#17324d" stroke-width="4" stroke-linecap="round"><path d="M382 390H399M458 390H475"/></g>
+<g fill="#241a1a"><circle cx="396" cy="309" r="3.200"/><circle cx="406" cy="309" r="3"/><circle cx="462" cy="309" r="3.200"/><circle cx="452" cy="309" r="3"/></g>
+</g>
+<!-- 題 -->
+<g font-family="Zen Antique" fill="#17324d" font-size="118" text-anchor="middle" id="t"></g>
+</svg>
+<script>
+const put=(s,x,y,h)=>[...s].forEach((c,i)=>document.getElementById('t').insertAdjacentHTML('beforeend',`<text x="${x}" y="${y+i*h}">${c}</text>`));
+put('七階で',226,146,122);put('降りる',226,532,122);
+document.getElementById('t').insertAdjacentHTML('beforeend','<g font-size="78" id="u"></g>');
+[...'はずだった'].forEach((c,i)=>document.getElementById('u').insertAdjacentHTML('beforeend',`<text x="86" y="${470+i*82}">${c}</text>`));
+let s='';const n=6,y0=508,y1=905,h=(y1-y0)/n;
+for(let i=0;i<n;i++){const y=y0+i*h;s+=`<path d="M372 ${y+h*.5}C372 ${y+h*.95} 496 ${y+h*1.1} 496 ${y+h*.62}" stroke="#7d8fa0" stroke-width="17"/>`}
+for(let i=0;i<n;i++){const y=y0+i*h;s+=`<path d="M496 ${y+h*(i?-.38:0)}C500 ${y+h*.1} 366 ${y-h*.12} 372 ${y+h*.5}" stroke="#eef3f6" stroke-width="20"/>`}
+document.getElementById('b').innerHTML=s;
+</script>

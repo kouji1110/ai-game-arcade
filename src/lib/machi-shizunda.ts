@@ -11,7 +11,7 @@ import { INK, at, circ, land, lights, line, path, put, rect, words } from './mac
 
 type Empty = 'shashin' | 'taiyaki' | 'kao' | 'kutsu' | 'kasa' | 'mizu';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-    [122, 196, 'taiyaki'], [600, 196, 'shashin'], [842, 196, 'kutsu'],
+    [122, 196, 'taiyaki'],
     [122, 456, 'kao'], [600, 456, 'mizu'], [1082, 456, 'shashin'], [1320, 456, 'taiyaki'],
 ];
 
@@ -224,6 +224,27 @@ function tokeiya(x: number, y: number) {
   lights.push(rect(x - 76, y - 74, 152, 68, '#ffd45c44', 3) + rect(x - 60, y - 118, 120, 26, '#ffe9a5aa', 4) + words(x, y - 99, '世界の時計', 17, '#24405f') + circ(x + 52, y - 20, 11, '#ffe14a'));
 }
 
+/** やまびこ電話局: 屋根が大きな受話器。両はしの雪の上に、さけぶ子と耳をすます人 */
+function denwakyoku(x: number, y: number) {
+  put(rect(x - 74, y - 58, 148, 58, '#ffb08a', 3) + rect(x - 60, y - 44, 38, 44, '#a5472c') + circ(x - 30, y - 22, 2.5, CREAM));
+  put([-6, 22, 50].map((d) => rect(x + d, y - 42, 20, 22, '#fff1d6', 2)).join(''));
+  put(path(`M${x - 88} ${y - 52}q-4-34 20-40 14-3 18 12 50-22 100 0 4-15 18-12 24 6 20 40Z`, '#1d2233') + path(`M${x - 82} ${y - 80}q5-10 14-12 14-3 18 12l-10 6-8-8-8 8Z`, '#ffffff') + path(`M${x + 82} ${y - 80}q-5-10-14-12-14-3-18 12l10 6 8-8 8 8Z`, '#ffffff'));
+  put(words(x, y - 62, '電話', 17, CREAM));
+  put(path(`M${x - 72} ${y - 91}l3-13h8l3 13Z`, RED) + circ(x - 65, y - 109, 6, SKIN) + path(`M${x + 58} ${y - 91}l3-13h8l3 13Z`, '#6d4bb0') + circ(x + 65, y - 109, 6, SKIN));
+  put([[-38, -103, 'ち'], [-13, -111, 'も'], [13, -111, 'あ'], [38, -103, 'る']].map(([dx, dy, t]) => circ(x + (dx as number), y + (dy as number), 10, CREAM) + words(x + (dx as number), y + (dy as number) + 5, t as string, 13, INK)).join(''));
+  lights.push([-6, 22, 50].map((d) => rect(x + d, y - 42, 20, 22, '#ffd45c', 2)).join('') + [[-38, -103], [-13, -111], [13, -111], [38, -103]].map(([dx, dy]) => circ(x + dx!, y + dy!, 10, '#ffe9a588')).join(''));
+}
+
+/** ばねのビル: 階と階のあいだに、ばね。エレベーターは六階と七階のあいだ */
+function banebiru(x: number, y: number) {
+  const coil = (cy: number) => line(`M${x - 44} ${cy}l12-9 12 9 12-9 12 9 12-9 12 9 12-9 12 9`, '#7d8fa0', 5);
+  put(rect(x - 62, y - 34, 124, 34, '#9fb6f2', 3) + coil(y - 36) + rect(x - 62, y - 80, 124, 34, '#9fb6f2', 3) + coil(y - 82) + rect(x - 62, y - 120, 124, 28, '#9fb6f2', 3));
+  put([-52, -30].flatMap((d) => [rect(x + d, y - 28, 14, 16, CREAM, 2), rect(x + d, y - 74, 14, 16, CREAM, 2), rect(x + d, y - 115, 14, 14, CREAM, 2)]).join('') + rect(x + 34, y - 28, 16, 28, '#17324d', 2));
+  put(rect(x - 6, y - 116, 32, 112, '#17324d', 2) + rect(x - 3, y - 98, 26, 38, '#e5533d', 2) + circ(x + 4, y - 80, 5, SKIN) + path(`M${x - 1} ${y - 61}v-10q0-4 5-4t5 4v10Z`, INK) + circ(x + 16, y - 80, 5, SKIN) + path(`M${x + 11} ${y - 61}v-10q0-4 5-4t5 4v10Z`, '#0f5a50'));
+  put(words(x + 43, y - 101, '七', 14, '#17324d') + words(x + 43, y - 57, '六', 14, '#17324d'));
+  lights.push([-52, -30].flatMap((d) => [rect(x + d, y - 28, 14, 16, '#ffd45c', 2), rect(x + d, y - 115, 14, 14, '#ffd45c', 2)]).join('') + rect(x - 3, y - 98, 26, 38, '#ffe9a566', 2));
+}
+
 export function drawShizunda() {
   land(drowned(-720, 2160, 'wide', 0, 560));
   street();
@@ -231,6 +252,7 @@ export function drawShizunda() {
   const homes: readonly (readonly [string, number, number, (x: number, y: number) => void])[] = [
     ['game:norimaki', 362, 196, norimaki], ['page:lab/janken/', 362, 456, hiroba], ['story:koko-wa-watashi', 842, 456, harai],
     ['game:ato-go-miri', 1082, 196, tokoya], ['page:tools/shinnen/', 1320, 196, tokeiya],
+    ['game:yamabiko-denwa', 600, 196, denwakyoku], ['story:nanakai-de', 842, 196, banebiru],
   ];
   for (const [ref, x, y, draw] of homes) {
     at(ref);

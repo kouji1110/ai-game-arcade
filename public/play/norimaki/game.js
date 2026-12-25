@@ -421,8 +421,10 @@ function layout() {
   const samp = wide || free ? 0 : clamp(H * 0.2, 96, 180);
   const top = head + samp + 8;
   const k = (H - footH - shelf - top - 8) / (LONG + 1.6);
-  const w = Math.min(half - 74, wide ? 620 : 520, k * 34);
-  const x = (half - w) / 2 + 14;
+  // 両はしを動かせる注文では、右にも「上・右・下・左」が付くので、同じだけ空ける
+  const both = two();
+  const w = Math.min(half - (both ? 88 : 74), wide ? 620 : 520, k * 34);
+  const x = (half - w) / 2 + (both ? 0 : 14);
   const y0 = H - footH - shelf - 6 - k * 0.3;
   G = { W, H, wide, half, k, w, x, y0, head, samp, mat: { x: x - 14, y: y0 - (LONG + 1.4) * k, w: w + 28, h: (LONG + 1.8) * k } };
   g.prints = g.lastPrint = g.sample = null;
@@ -455,9 +457,11 @@ function samples(x, y, r, cutsOf, key) {
   const cuts = cutsOf();
   if (!g[key]) g[key] = cuts.map((q) => print(q.R, r / 2.95, q.a, dpr));
   // さっきの1切れには、いまつまんでいる具が「そこなら、ここに出ていた」という所に丸を付ける
-  const q = key === 'lastPrint' && g.phase === 'put' && g.moved ? g.bars[g.pick] : null;
-  const end = q && g.end === 'b' && cuts.length > 1 ? 7 : 0;
-  const k = q ? end : flip(cuts.length);
+  // そのあいだは、お手本も同じ切れで止まる（動いていると見くらべられない）
+  const held = g.last && g.phase === 'put' && g.moved ? g.bars[g.pick] : null;
+  const q = key === 'lastPrint' ? held : null;
+  const end = held && g.end === 'b' && cuts.length > 1 ? 7 : 0;
+  const k = held ? end : flip(cuts.length);
   show(c, g[key][k], x, y, { ...toward(x, y), shut: blink(key.length) });
   if (q) {
     const T = THINGS[q.id];
@@ -473,7 +477,7 @@ function samples(x, y, r, cutsOf, key) {
     c.lineWidth = 3.5;
     c.strokeStyle = '#d3301f';
     c.stroke();
-    text(`${partOf(q.id)}はここ`, x - r * (G.wide ? 1.1 : 0.88), y + (G.wide ? 28 : -r * 0.7 + 22), G.wide ? 17 : 14, '#d3301f', 'right');
+    text(`${partOf(q.id)}はここ`, G.wide ? x - r * 1.1 : x, y + (G.wide ? 28 : r + 5), G.wide ? 17 : 14, '#d3301f', G.wide ? 'right' : 'center');
     return -1;
   }
   return cuts.length > 1 ? k : -1;

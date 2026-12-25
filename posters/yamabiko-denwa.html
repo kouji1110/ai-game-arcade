@@ -1,0 +1,29 @@
+<!-- やまびこ電話: 山なみが、そのまま黒電話の受話器。片方の山の口へ子どもがさけび、もう片方の山の耳にばあちゃんがすわる -->
+<style>body{background:#ff7a4d}svg{position:absolute;inset:0;width:600px;height:800px}</style>
+<svg viewBox="0 0 600 800">
+<circle cx="300" cy="300" r="150" fill="#ffd36b"/>
+<!-- 題 -->
+<g font-family="Reggae One" fill="#1d2233" text-anchor="middle"><text x="300" y="160" font-size="138" letter-spacing="-6">やまびこ</text></g>
+<!-- 受話器の山なみ -->
+<path d="M-20 800V560Q-10 470 60 440L88 392Q104 372 128 380L170 402Q186 412 190 432Q300 372 410 432Q414 412 430 402L472 380Q496 372 512 392L540 440Q610 470 620 560V800Z" fill="#1d2233"/>
+<!-- 雪の帽子 -->
+<path d="M66 430L88 392Q104 372 128 380L170 402Q184 410 188 426L166 444L150 424L126 452L104 422L84 448Z" fill="#fffaf2"/>
+<path d="M534 430L512 392Q496 372 472 380L430 402Q416 410 412 426L434 444L450 424L474 452L496 422L516 448Z" fill="#fffaf2"/>
+<!-- 送話口と受話口の穴 -->
+<g fill="#ff7a4d"><g id="h"><circle cx="126" cy="520" r="11"/><circle cx="92" cy="520" r="11"/><circle cx="160" cy="520" r="11"/><circle cx="109" cy="490" r="11"/><circle cx="143" cy="490" r="11"/><circle cx="109" cy="550" r="11"/><circle cx="143" cy="550" r="11"/></g><use href="#h" x="348"/></g>
+<g font-family="Reggae One" fill="#fffaf2" text-anchor="middle"><text x="300" y="735" font-size="196" letter-spacing="0">電話</text></g>
+<!-- くるくるのコード: 切れている -->
+<path id="cord" fill="none" stroke="#1d2233" stroke-width="9" stroke-linecap="round"/>
+<!-- 子ども -->
+<g transform="translate(128 378)"><path d="M-17 4L-13-32H13L17 4Z" fill="#c9281f"/><circle cx="2" cy="-46" r="17" fill="#ffd3ac"/><path d="M-16-48a17 17 0 0 1 34-4Z" fill="#2f6fbe"/><circle cx="0" cy="-70" r="6" fill="#fffaf2"/><ellipse cx="13" cy="-38" rx="6" ry="7.500" fill="#8d1f2c"/><path d="M6-24L24-31" stroke="#c9281f" stroke-width="8" stroke-linecap="round"/></g>
+<!-- ばあちゃん -->
+<g transform="translate(472 378)"><path d="M-20 4L-16-30H15L20 4Z" fill="#6d4bb0"/><path d="M-4 4L-3-30H4L5 4Z" fill="#ffe08a"/><circle cx="0" cy="-44" r="17" fill="#ffd3ac"/><path d="M-17-46a18 18 0 0 1 35 6L10-44Z" fill="#e9e9f2"/><circle cx="11" cy="-64" r="8" fill="#e9e9f2"/><path d="M-10-24L-20-42" stroke="#6d4bb0" stroke-width="8" stroke-linecap="round"/><path d="M-12-43q3-4 6 0" stroke="#1d2233" stroke-width="2.500" fill="none"/></g>
+<!-- 声: 行きは順番、帰りはばらばら -->
+<g font-family="Reggae One" text-anchor="middle" fill="#1d2233" font-size="34"><g id="v"></g></g>
+</svg>
+<script>
+const v=document.getElementById('v');
+[['ち',196,318],['も',250,282],['あ',306,262],['る',362,274]].forEach(([t,x,y],i)=>{v.insertAdjacentHTML('beforeend',`<circle cx="${x}" cy="${y}" r="25" fill="#fffaf2" stroke="#1d2233" stroke-width="5"/><text x="${x}" y="${y+12}">${t}</text>`)});
+v.insertAdjacentHTML('beforeend',`<g transform="translate(418 322)"><circle r="25" fill="#c9281f" stroke="#1d2233" stroke-width="5"/><text y="12" fill="#fffaf2">！</text></g>`);
+document.getElementById('cord').remove();
+</script>

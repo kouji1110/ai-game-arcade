@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vitest';
+import { answer, begin, canSay, free, heard, inOrder, own, replay, shout, solve, wait, won } from '../public/play/yamabiko-denwa/logic.js';
+import { LAST, STAGES, reply } from '../public/play/yamabiko-denwa/stages.js';
+
+describe('やまびこ電話', () => {
+  it('can carry every word, and never to somebody who shouts it in order at once', () => {
+    for (const s of STAGES) {
+      const w = solve(s, { long: 12 })[0];
+      expect(w, s.say).toBeTruthy();
+      expect(won(replay(s, w!)) || heard(replay(s, w!).lands) === s.say, s.say).toBe(true);
+      expect(inOrder(s), s.say).toBe(false);
+    }
+  });
+  it('has an answer of its own only for what can really be heard', () => {
+    for (const s of STAGES) for (const h of Object.keys(s.miss)) expect(solve({ ...s, say: h }, { long: 12 }).length, `${s.say}: ${h}`).toBeGreaterThan(0);
+  });
+  it('lets a mountain answer one voice at a time', () => {
+    const g = begin(STAGES[0]!);
+    expect(shout(g, 0, 0)).toBe(true);
+    expect(free(g, 0)).toBe(false);
+    expect(shout(g, 0, 0)).toBe(false);
+    for (let i = 0; i < 3; i++) wait(g);
+    expect(free(g, 0)).toBe(true);
+  });
+  it('changes a letter as its kind says', () => {
+    expect(answer({ kind: 'gara' }, 'か')).toBe('が');
+    expect(answer({ kind: 'gara' }, 'ま')).toBe('ま');
+    expect(answer({ kind: 'saki' }, 'か')).toBe('き');
+    expect(answer({}, 'か')).toBe('か');
+  });
+  it('hears gaps and voices that run into each other', () => {
+    expect(heard([{ at: 3, ch: 'お' }, { at: 5, ch: 'い' }])).toBe('お…い');
+    expect(heard([{ at: 3, ch: 'お' }, { at: 3, ch: 'い' }])).toBe('※');
+    expect(reply(STAGES[0]!, 'お…い')).toContain('「お」');
+  });
+  it('finds mountains for a word of one\'s own', () => {
+    for (const w of ['ありがとう', 'ねむい', 'おなかすいた']) expect(own(w)?.say).toBe(w);
+    expect(canSay('きょう')).toBe(false);
+    expect(canSay('ばなな')).toBe(true);
+  });
+  it('ends on the same letters in another order', () => {
+    expect([...LAST.heard].toSorted()).toEqual([...LAST.say].toSorted());
+  });
+});

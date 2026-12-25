@@ -1,0 +1,465 @@
+/* ポスターの色のまま: 朝やけの橙、夜の紺、雪の白、ハルの赤、返ってくる声の黄色 */
+@font-face {
+  font-family: 'Reggae';
+  src: url('reggae.woff2') format('woff2');
+  font-display: swap;
+}
+:root {
+  --ink: #1d2233;
+  --sun: #ff7a4d;
+  --snow: #fffaf2;
+  --echo: #ffe14a;
+  --red: #c9281f;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--ink);
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
+body {
+  word-break: auto-phrase;
+  --ph: 1;
+  font-feature-settings: 'palt';
+}
+button {
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+#app,
+#play,
+#title {
+  position: absolute;
+  inset: 0;
+}
+#play {
+  display: none;
+}
+#app[data-screen='play'] #play {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+}
+#bar {
+  padding: max(2px, env(safe-area-inset-top, 0px)) 4px 2px;
+  display: flex;
+  align-items: center;
+  background: var(--ink);
+  color: #fff;
+}
+#when {
+  flex: 1;
+  margin: 0;
+  font: 400 18px/1 'Reggae', sans-serif;
+}
+.icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.icon svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#sound[aria-pressed='true'] .off,
+#sound[aria-pressed='false'] .on {
+  display: none;
+}
+#valley {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+#view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#yama button {
+  position: absolute;
+  border-radius: 24px;
+}
+#yama button:focus-visible {
+  outline: 3px solid var(--echo);
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+#panel {
+  padding: 8px 12px max(10px, env(safe-area-inset-bottom, 0px));
+  background: var(--snow);
+}
+#ask {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+#lead {
+  flex: 1;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 700;
+  text-wrap: balance;
+}
+/* 折ってよい所は、句読点と | だけ */
+#lead,
+#line {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  --ph: 0;
+}
+#say {
+  flex: none;
+  margin: 0;
+  font: 400 clamp(22px, 6.6vw, 32px)/1.2 'Reggae', sans-serif;
+  white-space: nowrap;
+}
+[data-long] #say {
+  font-size: clamp(20px, 5.4vw, 28px);
+}
+/* これから届く字。1つ進むたびに、左（ばあちゃんの耳）へ寄る */
+#belt {
+  margin: 7px -12px 8px;
+  padding: 0 12px;
+  background: var(--ink);
+  overflow: hidden;
+}
+#cells {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 3px;
+  padding: 5px 0 4px;
+}
+#cells.slide {
+  animation: slide 0.32s ease-out;
+}
+@keyframes slide {
+  from {
+    transform: translateX(11.1%);
+  }
+}
+#cells div {
+  position: relative;
+  height: 34px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: #38405e;
+  color: #ffffff;
+  padding-left: 7px;
+  font: 400 21px/1 'Reggae', sans-serif;
+}
+#cells div::after {
+  content: attr(data-n);
+  position: absolute;
+  left: 4px;
+  top: 3px;
+  color: #c3cbe8;
+  font: 700 11px/1 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+}
+#cells .in {
+  background: #ffffff;
+  color: var(--ink);
+}
+#cells .in::after {
+  color: #5c6480;
+}
+#cells .may {
+  background: var(--echo);
+  color: #6d5a00;
+}
+#cells .may::after {
+  color: #6d5a00;
+}
+#cells .bad {
+  background: #ff9d92;
+  color: #7a1710;
+}
+#voices {
+  min-height: 56px;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+#voices button {
+  flex: 0 1 60px;
+  min-width: 0;
+  height: 56px;
+  border-radius: 50%/52%;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 3px var(--ink);
+  font: 400 clamp(24px, 7vw, 30px)/1 'Reggae', sans-serif;
+}
+#voices button[aria-pressed='true'] {
+  background: var(--echo);
+  transform: translateY(-3px);
+}
+#voices button:disabled {
+  background: none;
+  box-shadow: inset 0 0 0 2px #1d223338;
+  cursor: default;
+}
+[data-many] #voices {
+  gap: 3px;
+}
+/* 8つの字は、背の高い画面では2段に */
+@media (min-height: 700px) {
+  #ask {
+    min-height: 60px;
+  }
+  [data-many] #voices {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding-inline: 8%;
+  }
+  [data-many] #voices button {
+    flex: 0 0 21%;
+    height: 50px;
+    border-radius: 25px;
+  }
+}
+.row {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.row .btn {
+  flex: 1 1 0;
+}
+.btn {
+  min-height: 48px;
+  padding: 4px 8px;
+  background: #e4e3ea;
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.2;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn:disabled {
+  color: #6b6f80;
+  cursor: default;
+}
+#line {
+  min-height: 48px;
+  margin: 0;
+  display: grid;
+  align-content: center;
+  font-size: 17px;
+  line-height: 1.5;
+  font-weight: 700;
+  text-wrap: balance;
+}
+#line small {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+}
+#panel button:focus-visible,
+#sheet button:focus-visible,
+#sheet input:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 2px;
+}
+#bar button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -3px;
+}
+#sheet {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  padding: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--sun);
+}
+#card {
+  width: min(520px, 100%);
+}
+#card h2 {
+  margin: 0 0 10px;
+  font: 400 28px/1.2 'Reggae', sans-serif;
+}
+#card ul {
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 11px;
+  font-size: 16px;
+  line-height: 1.6;
+  font-weight: 700;
+}
+#card p {
+  margin: 0 0 12px;
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 700;
+}
+.words {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+.word {
+  min-height: clamp(44px, 6.4vh, 54px);
+  padding: 3px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  border-radius: 12px;
+  background: #fff;
+  text-align: left;
+  font: 400 17px/1.15 'Reggae', sans-serif;
+}
+.word em {
+  flex: none;
+  font: 700 13px/1.2 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  color: var(--red);
+}
+.word:disabled {
+  background: #ffffff66;
+  color: #4c2415;
+  cursor: default;
+  font: 700 14px/1.2 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+}
+#card input {
+  width: 100%;
+  height: 60px;
+  margin-bottom: 8px;
+  padding: 0 16px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  font: 400 26px/1 'Reggae', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  -webkit-user-select: text;
+  user-select: text;
+}
+#sheet .btn:not(.main) {
+  background: #fff;
+}
+#sheet > #card > .btn {
+  width: 100%;
+}
+#live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (hover: none) {
+  #card .keys {
+    display: none;
+  }
+}
+/* 横に長い画面では、谷の右に字 */
+@media (min-aspect-ratio: 1/1) {
+  #app[data-screen='play'] #play {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) clamp(300px, 34vw, 460px);
+  }
+  #bar {
+    grid-column: 1 / -1;
+  }
+  #panel {
+    padding: 0 22px 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  #ask {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  #lead {
+    flex: none;
+    font-size: clamp(14px, 1.2vw, 17px);
+  }
+  #say,
+  [data-long] #say {
+    font-size: clamp(24px, 3.2vw, 46px);
+  }
+  #belt {
+    margin: 14px -22px 16px;
+    padding-inline: 22px;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 460px) {
+  #ask {
+    gap: 2px;
+  }
+  #lead {
+    font-size: 13px;
+  }
+  #belt {
+    margin-block: 6px;
+  }
+  #voices,
+  #voices button {
+    min-height: 46px;
+    height: 46px;
+  }
+  #cells div {
+    height: 28px;
+  }
+  .words {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  #voices {
+    gap: 3px;
+  }
+  #voices button {
+    padding: 0;
+    font-size: 22px;
+  }
+}
+
+/* はじめの画面のボタン: 夜の紺に、雪の字 */
+#title.poster,
+.btn {
+  --btn: #1d2233;
+  --btn-ink: #ffffff;
+  --btn-r: 14px;
+  --btn-font: 'Reggae', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 26px;
+}
+/* ボタンここまで */
+/* 遊んでいるあいだも、遊び終えたあとも、ボタンははじめの画面と同じ物 */
+.btn { border-radius: var(--btn-r, 999px); font-family: var(--btn-font); font-weight: var(--btn-weight); }
+.btn.main:not(:disabled) { background: var(--btn); color: var(--btn-ink); }
