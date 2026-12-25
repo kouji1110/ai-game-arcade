@@ -515,3 +515,21 @@ button:focus-visible {
   overflow: hidden;
   clip-path: inset(50%);
 }
+
+/* はじめの画面のボタン: 主役は緑のおはじき、2つめは赤いおはじき。左上に窓の光 */
+@font-face {
+  font-family: 'Title';
+  src: url('title.woff2') format('woff2');
+  font-display: swap;
+}
+#title.poster {
+  --btn: #17695a;
+  --btn-ink: #fff6e0;
+  --btn2: #b3231c;
+  --btn2-ink: #fff6e0;
+  --btn-in: inset 0 4px 0 rgba(255,255,255,.28), inset 0 -7px 12px rgba(0,30,20,.45);
+  --btn-font: 'Title', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 21px;
+}
+/* ボタンここまで */

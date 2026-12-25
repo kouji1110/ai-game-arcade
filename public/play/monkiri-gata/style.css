@@ -410,3 +410,19 @@ button:focus-visible {
     grid-template-columns: 1.4fr 1fr;
   }
 }
+
+/* はじめの画面のボタン: はさみを入れる紙。かどが切ってある */
+#title.poster {
+  --btn: #fffdf8;
+  --btn-ink: #c4122f;
+  --btn2: #8d0b20;
+  --btn2-ink: #fffdf8;
+  --btn-r: 0;
+  --btn-font: 'Mon', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 22px;
+}
+#title .poster-btn { clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px); }
+#title .poster-btn:focus-visible { clip-path: none; }
+#title .poster-link { border-radius: 0; }
+/* ボタンここまで */

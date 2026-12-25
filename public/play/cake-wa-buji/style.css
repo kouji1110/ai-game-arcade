@@ -495,3 +495,15 @@ button:focus-visible {
     animation: none;
   }
 }
+
+/* はじめの画面のボタン: ケーキの箱と同じ紙。ふたの線が1本 */
+#title.poster {
+  --btn: #fff3df;
+  --btn-ink: #8c1c3a;
+  --btn-r: 5px;
+  --btn-in: inset 0 7px 0 #f3d9b8;
+  --btn-font: 'Kiwi', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 21px;
+}
+/* ボタンここまで */

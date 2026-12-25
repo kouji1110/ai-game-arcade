@@ -350,3 +350,17 @@ button {
   margin: -2px;
   pointer-events: none;
 }
+
+/* はじめの画面のボタン: 玄関の前に積もった雪。2つめは黄色い長ぐつ */
+#title.poster {
+  --btn: #ffffff;
+  --btn-ink: #3f5fae;
+  --btn2: #ffc02e;
+  --btn2-ink: #2b1700;
+  --btn-r: 20px 26px 5px 5px / 24px 18px 5px 5px;
+  --btn-in: inset 0 -7px 0 #cfdcf5;
+  --btn-font: 'Dela', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 19px;
+}
+/* ボタンここまで */

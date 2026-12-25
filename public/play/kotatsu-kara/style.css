@@ -93,3 +93,22 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
 /* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
 body { word-break: auto-phrase; --ph: 1; }
+
+/* はじめの画面のボタン: こたつぶとんの、えんじと黄色いふち */
+@font-face {
+  font-family: 'Title';
+  src: url('title.woff2') format('woff2');
+  font-display: swap;
+}
+#title.poster {
+  --btn: #a3223a;
+  --btn-ink: #fff1d6;
+  --btn2: #fff1d6;
+  --btn2-ink: #1b2650;
+  --btn-r: 6px;
+  --btn-in: inset 0 6px 0 #e9a91c;
+  --btn-font: 'Title', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 22px;
+}
+/* ボタンここまで */

@@ -267,3 +267,21 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outli
 .rivals button { flex: none; width: 92px; border-radius: 16px; background: #e6eeea; padding: 6px 4px 9px; font-size: 13px; line-height: 1.25; font-weight: 800; min-height: 96px; }
 .rivals button[aria-pressed='true'] { background: var(--hi); }
 .rivals canvas { width: 100%; height: 56px; display: block; }
+
+/* はじめの画面のボタン: 生きものと同じ赤 */
+@font-face {
+  font-family: 'Title';
+  src: url('title.woff2') format('woff2');
+  font-display: swap;
+}
+#title.poster {
+  --btn: #cb3014;
+  --btn-ink: #ffffff;
+  --btn2: #1b1a2b;
+  --btn2-ink: #ffffff;
+  --btn-r: 26px 20px 28px 18px / 22px 28px 20px 26px;
+  --btn-font: 'Title', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 21px;
+}
+/* ボタンここまで */

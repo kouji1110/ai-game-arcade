@@ -526,3 +526,20 @@ button:focus-visible {
     font-size: clamp(24px, 6vmin, 50px);
   }
 }
+
+/* はじめの画面のボタン: 雪のかたまり */
+@font-face {
+  font-family: 'Title';
+  src: url('title.woff2') format('woff2');
+  font-display: swap;
+}
+#title.poster {
+  --btn: #ffffff;
+  --btn-ink: #1c3ba6;
+  --btn-r: 34px 26px 38px 24px / 30px 36px 26px 34px;
+  --btn-in: inset 0 -7px 0 #cdd9fb;
+  --btn-font: 'Title', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 22px;
+}
+/* ボタンここまで */

@@ -648,3 +648,24 @@ button:focus-visible {
     animation: none;
   }
 }
+
+/* はじめの画面のボタン: ぬれたせっけん */
+@font-face {
+  font-family: 'Title';
+  src: url('title.woff2') format('woff2');
+  font-display: swap;
+}
+#title.poster {
+  --btn: #ff8ba6;
+  --btn-ink: #17202b;
+  --btn2: #ffeed8;
+  --btn2-ink: #17202b;
+  --btn-r: 22px;
+  --btn-line: 3px solid #17202b;
+  --btn-in: inset 0 5px 0 #ffc3d0;
+  --btn-font: 'Title', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 23px;
+}
+#title .poster-btn b { -webkit-text-stroke: 0.03em currentColor; }
+/* ボタンここまで */

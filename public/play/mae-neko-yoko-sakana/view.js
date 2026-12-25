@@ -36,11 +36,12 @@ function paint(tones, t) {
 
 export function createView(canvas, biggest = 58) {
   const g = canvas.getContext('2d');
-  const view = { yaw: 0, pitch: 0.5, w: 0, h: 0, faces: [], falling: [], chips: [], lay: null, top: 0, bottom: 0 };
+  const view = { yaw: 0, pitch: 0.5, w: 0, h: 0, faces: [], falling: [], chips: [], lay: null, cap: Infinity, top: 0, bottom: 0 };
   let block = null;
 
   view.setBlock = (b) => {
     block = b;
+    view.cap = Infinity;
     view.falling = [];
     view.chips = [];
     layout();
@@ -413,8 +414,10 @@ export function createView(canvas, biggest = 58) {
       const toCam = (X - Y) * HALF * Math.cos(view.pitch) + f.n[2] * Math.sin(view.pitch);
       return { ...f, on: toCam > 0.01, tone: f.n[2] ? -1 : ((X + Y) * HALF + 1) / 2 };
     }).filter((f) => f.on);
+    // 上からすかした段（cap から上）は、ふちだけ。うしろや下の木が見えて、押せる
+    const there = (i) => solid[i] && cellOf(block, i).z < view.cap;
     const cubes = [];
-    for (let i = 0; i < block.size; i++) if (solid[i]) {
+    for (let i = 0; i < block.size; i++) if (there(i)) {
       const c = cellOf(block, i);
       cubes.push({ ...c, i, d: depth(c.x, c.y, c.z) });
     }
@@ -428,7 +431,7 @@ export function createView(canvas, biggest = 58) {
         const nx = c.x + f.n[0];
         const ny = c.y + f.n[1];
         const nz = c.z + f.n[2];
-        if (c.i >= 0 && nx >= 0 && ny >= 0 && nz >= 0 && nx < block.w && ny < block.d && nz < block.h && solid[index(block, nx, ny, nz)]) continue;
+        if (c.i >= 0 && nx >= 0 && ny >= 0 && nz >= 0 && nx < block.w && ny < block.d && nz < block.h && there(index(block, nx, ny, nz))) continue;
         const pts = f.c.map((k) => project(c.x + k[0], c.y + k[1], c.z + k[2]));
         quad(pts);
         g.fillStyle = paint(tones, f.tone);
@@ -438,6 +441,22 @@ export function createView(canvas, biggest = 58) {
         g.stroke();
         if (c.i >= 0) view.faces.push({ i: c.i, n: f.n, pts });
       }
+    }
+    if (view.cap < block.h) {
+      g.strokeStyle = 'rgb(251 243 228 / 0.55)';
+      g.lineWidth = 1;
+      g.beginPath();
+      for (let i = 0; i < block.size; i++) {
+        if (!solid[i] || there(i)) continue;
+        const c = cellOf(block, i);
+        for (const f of seen) {
+          const [nx, ny, nz] = [c.x + f.n[0], c.y + f.n[1], c.z + f.n[2]];
+          if (nx >= 0 && ny >= 0 && nz >= 0 && nx < block.w && ny < block.d && nz < block.h && solid[index(block, nx, ny, nz)]) continue;
+          f.c.forEach((k, j) => g[j ? 'lineTo' : 'moveTo'](...project(c.x + k[0], c.y + k[1], c.z + k[2])));
+          g.closePath();
+        }
+      }
+      g.stroke();
     }
     // かくれている木も、ふちだけは見える。gone は、いまぬかれた所。fall は、いっしょに落ちる木
     for (const set of [state.mates, state.glow, state.gone, state.fall]) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CARDS, FIRST_PLAN, HAND, PRIZES, START, TURNS, dice, fresh, offer, step, wins } from '../public/play/kinou-no-jibun/logic.js';
+import { CARDS, FIRST_PLAN, HAND, PRIZES, START, TURNS, canKeep, dealt, dice, fresh, offer, step, wins } from '../public/play/kinou-no-jibun/logic.js';
 import { run } from '../scripts/kinou-sim.mjs';
 
 const at = (pile: number, more = {}) => ({ ...fresh(pile), ...more });
@@ -36,6 +36,13 @@ describe('きのうの自分が強すぎる: one time of the day', () => {
   it('turns the trap against whoever repeats it', () => {
     expect(after(['wana'], [])).toEqual([10, 11]);
     expect(after([], ['wana'])).toEqual([10, 18]);
+  });
+  it('keeps one card for the morning, on top of the usual hand', () => {
+    expect([canKeep(3, 3, null), canKeep(3, 4, null), canKeep(3, 5, 'tanomu'), canKeep(10, 5, null)]).toEqual([false, true, false, false]);
+    const d = dealt(START, HAND, 'suki', dice(4));
+    expect([d.hand[0], d.hand.length, d.hand.length + d.pile.length]).toEqual(['suki', HAND + 1, START.length]);
+    expect(d.pile).not.toContain('suki');
+    expect(dealt(START, HAND, 'dosa', dice(4)).hand).toHaveLength(HAND);
   });
   it('gives a draw to yesterday', () => expect(wins(at(5), at(5))).toBe(false));
 });

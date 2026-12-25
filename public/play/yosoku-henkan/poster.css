@@ -190,3 +190,21 @@
 
 /* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
 body { word-break: auto-phrase; --ph: 1; }
+
+/* はじめの画面のボタン: スマホのキー */
+@font-face {
+  font-family: 'Title';
+  src: url('title.woff2') format('woff2');
+  font-display: swap;
+}
+#title.poster {
+  --btn: #1b1517;
+  --btn-ink: #fffaf3;
+  --btn2: #fffaf3;
+  --btn2-ink: #1b1517;
+  --btn-r: 12px;
+  --btn-font: 'Title', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 20px;
+}
+/* ボタンここまで */

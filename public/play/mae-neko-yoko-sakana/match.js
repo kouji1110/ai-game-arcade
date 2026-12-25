@@ -1,5 +1,5 @@
 // ぬきっこの進行: だれの番か、何と言うか。ルールと あいての頭の中は duel.js、部屋の絵は view.js。
-import { makeBlock, count, holeSides, holes, pieces } from './logic.js';
+import { makeBlock, cellOf, count, holeSides, holes, pieces } from './logic.js';
 import { STAGES } from './forms.js';
 import { deal, lottery, pull, safe, think, backed, mates, turningPoint } from './duel.js';
 
@@ -92,11 +92,23 @@ export function createMatch(room) {
     light(m.aim.cell);
     show();
   };
+  /** 上の段から1段ずつ、すかす。いちばん下まで来たら、もとにもどす */
+  const tallest = () => m.solid.reduce((h, on, i) => (on ? Math.max(h, cellOf(m.block, i).z + 1) : h), 0);
+  m.peel = () => {
+    if (m.over || m.busy) return;
+    const now = Math.min(view.cap, tallest());
+    view.cap = now <= 1 ? Infinity : now - 1;
+    play('turn');
+    // 見えなくなった木は、えらんだままにしない
+    if (m.aim && cellOf(m.block, m.aim.cell).z >= view.cap) (m.aim = m.fall = m.backed = m.mates = m.risk = null), say('木をえらぶと、前と横に線が出る');
+    show();
+  };
   m.take = () => {
     if (m.aim && !m.busy && !m.over) go(m.aim.cell);
   };
 
   function go(i) {
+    view.cap = Infinity;
     const before = m.solid;
     if (m.mine) m.steps.push(before);
     const left = safe(m.block, before);
@@ -210,6 +222,8 @@ export function createMatch(room) {
     $('pFoe').classList.toggle('on', !mine && !m.over);
     $('pull').disabled = !m.aim || m.busy || m.over;
     $('yield').hidden = m.moves > 0 || m.two || m.busy;
+    $('peel').disabled = m.busy || m.over;
+    $('peel').textContent = Math.min(view.cap, tallest()) <= 1 ? '全部の段を見る' : view.cap < Infinity ? 'もう1段すかす' : '上の段をすかす';
     $('lamp').hidden = m.hint;
     $('lamp').disabled = m.busy || m.over || !m.lights[turnNo()] || !!m.backed;
     $('lampLeft').textContent = m.lights[turnNo()];

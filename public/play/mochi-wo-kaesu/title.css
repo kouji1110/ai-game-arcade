@@ -1,7 +1,10 @@
 /*
  * はじめの画面（どのパズルも同じ形）。このファイルは templates/title.css の写し。
  * 直すときは templates/title.css を直して、使っているゲームに写す（tests/game-title.test.ts が同じかを見る）。
- * ゲームごとに変えるのは、色（--world 地の色、--world-ink 文字の色、--world-soft 控えめなボタンの面）と絵だけ。
+ * ゲームごとに変えるのは、色（--world 地の色、--world-ink 文字の色、--world-soft 控えめなボタンの面）と絵、
+ * それからボタン。ボタンはポスターの中の物で作る（ゲームの CSS の #title.poster に書く）:
+ *   --btn / --btn-ink 主役のボタンの面と字、--btn2 / --btn2-ink 2つめ、--btn-r 角、--btn-line ふち（border）、
+ *   --btn-in 内側のかざり（box-shadow の inset）、--btn-font / --btn-weight / --btn-size ポスターの字。
  */
 #title.poster {
   display: none;
@@ -67,10 +70,10 @@
   width: 100%;
   min-height: 60px;
   padding: 8px 22px;
-  border-radius: 999px;
-  border: 0;
-  background: #ffffff;
-  color: #0f1014;
+  border-radius: var(--btn-r, 999px);
+  border: var(--btn2-line, var(--btn-line, 0));
+  background: var(--btn2, #ffffff);
+  color: var(--btn2-ink, #0f1014);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -79,16 +82,20 @@
   transition: transform 0.12s;
 }
 .poster-btn.main {
-  background: #ffe500;
+  border: var(--btn-line, 0);
+  background: var(--btn, #ffe500);
+  color: var(--btn-ink, #0f1014);
+  box-shadow: var(--btn-in, none);
 }
 .poster-btn:active {
   transform: scale(0.98);
 }
 .poster-btn b {
   flex: none;
-  font-size: 18px;
+  font-family: var(--btn-font, inherit);
+  font-size: var(--btn-size, 18px);
   line-height: 1.25;
-  font-weight: 900;
+  font-weight: var(--btn-weight, 900);
 }
 .poster-btn span {
   min-width: 0;
@@ -110,14 +117,14 @@
 }
 .poster-seg {
   display: flex;
-  border-radius: 999px;
+  border-radius: var(--btn-r, 999px);
   background: var(--world-soft);
 }
 .poster-seg button {
   min-width: 48px;
   min-height: 44px;
   padding: 0 15px;
-  border-radius: 999px;
+  border-radius: var(--btn-r, 999px);
   color: var(--world-ink);
   font-size: 14px;
   font-weight: 800;
@@ -130,7 +137,7 @@
 .poster-link {
   min-height: 44px;
   padding: 0 15px;
-  border-radius: 999px;
+  border-radius: var(--btn-r, 999px);
   background: var(--world-soft);
   color: var(--world-ink);
   font-size: 14px;
@@ -201,9 +208,12 @@
   background: var(--sheet);
   color: var(--sheet-ink);
 }
+/* 縦の画面では、ポスターが端から端まで。残った壁のまん中に、ひとことボタン */
 .hung .poster-art {
   order: 0;
-  margin: 14px 0 12px;
+  flex: 0 1 auto;
+  aspect-ratio: 3 / 4;
+  margin: 0 -22px 14px;
 }
 .hung .poster-art img {
   position: absolute;
@@ -216,9 +226,11 @@
 }
 .hung .poster-head {
   order: 1;
+  margin-top: auto;
 }
 .hung .poster-menu {
   order: 2;
+  margin-bottom: auto;
 }
 .hung .poster-head h1 {
   position: absolute;
@@ -240,11 +252,15 @@
   color: var(--sheet-ink);
 }
 .hung .poster-btn:not(.main) {
-  background: var(--sheet-btn, #ffffff);
+  background: var(--sheet-btn, var(--btn2, #ffffff));
 }
-.hung .poster-seg,
-.hung .poster-link {
+.hung .poster-seg {
   background: color-mix(in srgb, var(--sheet-ink) 15%, var(--sheet));
+}
+/* 灰色にぬると、押せないボタンに見えた（2026-12-25）。壁の色のまま、線でかこむ */
+.hung .poster-link {
+  background: none;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--sheet-ink) 55%, var(--sheet));
 }
 .hung .poster-link,
 .hung .poster-seg button {
@@ -266,12 +282,14 @@
   }
   .hung .poster-art {
     grid-area: 1 / 1 / 3 / 2;
+    aspect-ratio: auto;
     margin: 0;
   }
   .hung .poster-art img {
     object-position: center;
   }
   .hung .poster-head {
+    margin-top: 0;
     grid-area: 1 / 2;
     align-self: end;
   }
@@ -280,7 +298,44 @@
     font-size: clamp(15px, 2.6vh, 24px);
   }
   .hung .poster-menu {
+    margin-bottom: 0;
     grid-area: 2 / 2;
     padding-bottom: clamp(14px, 5vh, 48px);
+  }
+}
+
+/* 大きな窓では、ポスターに負けない大きさのボタン */
+@media (min-aspect-ratio: 1/1) and (min-height: 640px) and (min-width: 1000px) {
+  .hung .poster-menu {
+    gap: 12px;
+  }
+  .hung .poster-btn {
+    min-height: 74px;
+    padding-inline: 28px;
+  }
+  .hung .poster-btn b {
+    font-size: calc(var(--btn-size, 18px) * 1.25);
+  }
+  .hung .poster-btn span {
+    font-size: 15px;
+  }
+}
+/* iPad を立てたとき */
+@media (max-aspect-ratio: 1/1) and (min-width: 700px) {
+  .poster-head p {
+    font-size: 22px;
+  }
+  .poster-menu {
+    gap: 14px;
+  }
+  .poster-btn {
+    min-height: 80px;
+    padding-inline: 32px;
+  }
+  .poster-btn b {
+    font-size: calc(var(--btn-size, 18px) * 1.35);
+  }
+  .poster-btn span {
+    font-size: 17px;
   }
 }

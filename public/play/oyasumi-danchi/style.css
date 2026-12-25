@@ -610,3 +610,20 @@ button:focus-visible {
   overflow: hidden;
   clip-path: inset(50%);
 }
+
+/* はじめの画面のボタン: 夜の団地。右はしに、まだ起きている窓が3つ */
+@font-face {
+  font-family: 'Title';
+  src: url('title.woff2') format('woff2');
+  font-display: swap;
+}
+#title.poster {
+  --btn: #14163f;
+  --btn-ink: #fff3df;
+  --btn-r: 3px;
+  --btn-font: 'Title', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 21px;
+}
+#title .poster-btn.main { padding-right: 78px; background: linear-gradient(#ffc62e, #ffc62e) calc(100% - 50px) 50% / 11px 16px no-repeat, linear-gradient(#ffc62e, #ffc62e) calc(100% - 34px) 50% / 11px 16px no-repeat, linear-gradient(#5a63a8, #5a63a8) calc(100% - 18px) 50% / 11px 16px no-repeat, var(--btn); }
+/* ボタンここまで */

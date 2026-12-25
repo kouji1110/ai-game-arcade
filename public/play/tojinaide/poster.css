@@ -165,3 +165,23 @@
 
 /* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
 body { word-break: auto-phrase; --ph: 1; }
+
+/* はじめの画面のボタン: ×印と同じ黒 */
+@font-face {
+  font-family: 'Title';
+  src: url('title.woff2') format('woff2');
+  font-display: swap;
+}
+#title.poster {
+  --btn: #15151a;
+  --btn-ink: #ffffff;
+  --btn-r: 0;
+  --btn-font: 'Title', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 18px;
+}
+#app #title .poster-btn.main { color: var(--btn-ink); background: var(--btn); }
+#title .poster-btn.main { padding-right: 46px; clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 50%, calc(100% - 26px) 100%, 0 100%); }
+#title .poster-btn.main:focus-visible { clip-path: none; }
+#title .poster-link { border-radius: 0; }
+/* ボタンここまで */

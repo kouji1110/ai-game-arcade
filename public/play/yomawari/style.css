@@ -677,3 +677,20 @@ button:focus-visible {
   overflow: hidden;
   clip-path: inset(50%);
 }
+
+/* はじめの画面のボタン: 打ち合わせる拍子木。木目が横に走る */
+@font-face {
+  font-family: 'Title';
+  src: url('title.woff2') format('woff2');
+  font-display: swap;
+}
+#title.poster {
+  --btn: repeating-linear-gradient(1.5deg, transparent 0 9px, rgba(100, 51, 15, 0.38) 9px 10.5px, transparent 10.5px 17px), linear-gradient(90deg, #a9652a 12px, #e0a259 12px);
+  --btn-ink: #17224f;
+  --btn-r: 2px;
+  --btn-font: 'Title', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 24px;
+}
+#title .poster-btn b { -webkit-text-stroke: 0.03em currentColor; }
+/* ボタンここまで */

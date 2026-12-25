@@ -1,8 +1,12 @@
 /** きのうの自分が強すぎる: 何日つづくかを、考え方のちがう5人で測る。 node scripts/kinou-sim.mjs [回数] [だれ] */
-import { CARDS, FIRST_PLAN, HAND, IDLE, LIVES, LAST_DAY, RISE, START, TURNS, boss, choices, dice, fresh, morning, offer, shuffle, step, wins } from '../public/play/kinou-no-jibun/logic.js';
+import { CARDS, FIRST_PLAN, HAND, IDLE, LIVES, LAST_DAY, MOST, RISE, START, TURNS, boss, canKeep, choices, dealt, dice, fresh, morning, offer, shuffle, step, wins } from '../public/play/kinou-no-jibun/logic.js';
 import { look, rest, ways } from '../public/play/kinou-no-jibun/think.js';
 
 let idle = IDLE;
+/** KEEP=0 で、「あしたへ」のなかったころと比べる */
+const KEEPS = process.env.KEEP !== '0';
+const GAPS = [];
+const KEPT = {};
 export function choose(s, plan, size, who, rnd) {
   const all = ways(s.hand);
   if (who === 'でたらめ') return all[Math.floor(rnd() * all.length)];
@@ -27,21 +31,53 @@ export function choose(s, plan, size, who, rnd) {
   const [key] = [...votes].sort((a, b) => b[1] - a[1])[0];
   return key ? key.split(',') : [];
 }
-export function playDay(deck, plan, day, size, owed, who, rnd) {
-  const cards = shuffle(deck, rnd);
-  let s = { turn: 0, you: fresh(morning(day) + owed), foe: fresh(), hand: cards.slice(0, size), pile: cards.slice(size) };
+/** 先を読む3人は、勝ったまま終われるかぎり、夜中の1枚を「あしたへ」。あしたの相手（きょう出したカード）にためして選ぶ */
+function save(s, deck, plan, mine, day, rnd) {
+  const orders = [0, 1, 2, 3].map(() => Math.floor(rnd() * 1e9));
+  let best = null;
+  const worth = new Map();
+  for (const c of ways(s.hand).filter((w) => w.length < MOST)) {
+    const r = step(s.you, s.foe, c, plan[s.turn], s.turn);
+    if (!wins(r.you, r.foe)) continue;
+    for (const k of new Set(rest(s.hand, c))) {
+      const key = `${c}|${k}`;
+      if (worth.has(key)) continue;
+      let v = 0;
+      for (const o of orders) {
+        const d = dealt(deck, HAND, k, dice(o));
+        const e = look({ turn: 0, you: fresh(morning(day + 1) + r.you.add), foe: fresh(), hand: d.hand }, d.pile, [...mine, c], HAND, 6)[0];
+        v += e.foe.pile - e.you.pile;
+      }
+      worth.set(key, v);
+      if (!best || v > best.v) best = { v, c, k };
+    }
+  }
+  // どの1枚を残すかで、あしたの差がどれだけ変わるか（同じ出し方の中で、いちばんよい1枚と、わるい1枚）
+  if (best) {
+    const same = [...worth].filter(([key]) => key.startsWith(`${best.c}|`)).map(([, v]) => v);
+    if (same.length > 1) GAPS.push((best.v - Math.min(...same)) / orders.length);
+    KEPT[best.k] = (KEPT[best.k] ?? 0) + 1;
+  }
+  return best;
+}
+export function playDay(deck, plan, day, size, owed, who, rnd, had = null) {
+  const cards = dealt(deck, size, had, rnd);
+  let s = { turn: 0, you: fresh(morning(day) + owed), foe: fresh(), hand: cards.hand, pile: cards.pile };
+  let kept = null;
   const mine = [];
   let memo = false;
   for (let t = 0; t < TURNS; t++) {
-    const c = choose(s, plan, size, who, rnd);
+    let c = choose(s, plan, size, who, rnd);
+    const put = t === TURNS - 1 && KEEPS && canKeep(day, t, kept) && !['でたらめ', '目の前だけ'].includes(who) ? save(s, deck, plan, mine, day, rnd) : null;
+    if (put) ({ c, k: kept } = put);
     const r = step(s.you, s.foe, c, plan[t], t);
     memo ||= r.memo;
     mine.push(c);
     const h = rest(s.hand, c);
-    const need = size - h.length;
+    const need = Math.max(0, size - h.length);
     s = { turn: t + 1, you: r.you, foe: r.foe, hand: h.concat(s.pile.slice(0, need)), pile: s.pile.slice(need) };
   }
-  return { win: wins(s.you, s.foe), margin: s.foe.pile - s.you.pile, mine, memo, owed: s.you.add + (TURNS * 2 - mine.flat().length) * idle };
+  return { win: wins(s.you, s.foe), margin: s.foe.pile - s.you.pile, mine, memo, kept, owed: s.you.add + (TURNS * 2 - mine.flat().length - (kept ? 1 : 0)) * idle };
 }
 /** もらう1枚と、すてる1枚。考える人は、あしたの相手にためしてから決める */
 function swap(deck, plan, day, who, rnd, cards) {
@@ -71,15 +107,16 @@ export function run(who, seed, most = 14) {
   let lives = LIVES;
   let size = HAND;
   let owed = 0;
+  let kept = null;
   let losses = [];
   const margins = [];
   const won = [];
   for (let day = 1; day <= most; ) {
-    const r = playDay(deck, plan, day, size, owed, who, rnd);
+    const r = playDay(deck, plan, day, size, owed, who, rnd, kept);
     if (r.win) {
       margins.push(r.margin);
       won.push({ day, margin: r.margin, plan: r.mine });
-      plan = day + 1 === LAST_DAY ? boss(won).plan : r.mine; size = HAND + (r.memo ? 1 : 0); owed = r.owed; day++;
+      plan = day + 1 === LAST_DAY ? boss(won).plan : r.mine; size = HAND + (r.memo ? 1 : 0); owed = r.owed; kept = r.kept; day++;
     } else {
       losses.push(day);
       if (--lives <= 0) return { days: day - 1, losses, margins, deck };
@@ -89,6 +126,7 @@ export function run(who, seed, most = 14) {
   return { days: most, losses, margins, deck };
 }
 if (process.argv[1]?.endsWith('kinou-sim.mjs')) {
+  if (process.env.EACH) RISE.each = Number(process.env.EACH);
   if (process.env.PER) RISE.per = Number(process.env.PER);
   if (process.env.IDLE) idle = Number(process.env.IDLE);
   const n = Number(process.argv[2] ?? 20);
@@ -104,4 +142,5 @@ if (process.argv[1]?.endsWith('kinou-sim.mjs')) {
       console.log('  のこったカード', Object.entries(kept).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${CARDS[k].name}${v}`).join(' '));
     }
   }
+  if (GAPS.length) console.log('  あしたへ残す1枚で、あしたの差は', (GAPS.reduce((a, b) => a + b, 0) / GAPS.length).toFixed(1), '変わる。残したカード', Object.entries(KEPT).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${CARDS[k].name}${v}`).join(' '));
 }

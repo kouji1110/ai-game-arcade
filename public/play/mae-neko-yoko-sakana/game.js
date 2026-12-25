@@ -609,6 +609,7 @@ window.addEventListener('keydown', (e) => {
   else if (k === 'e') turnBy(1);
   else if (screen === 'match' && k === 'm') $('sound').click();
   else if (screen === 'match' && k === 'l') match.lamp();
+  else if (screen === 'match' && k === 'u') match.peel();
   else if (screen !== 'play') return;
   else if (k === 'z') undo();
   else if (k === 'g') pickTool(tool === 'chip' ? 'glue' : 'chip');
@@ -638,6 +639,7 @@ $('goWho').addEventListener('click', people);
 $('goHelp').addEventListener('click', () => help(true));
 $('pull').addEventListener('click', () => match.take());
 $('lamp').addEventListener('click', () => match.lamp());
+$('peel').addEventListener('click', () => match.peel());
 $('yield').addEventListener('click', () => match.after());
 $('spinL').addEventListener('click', () => turnBy(-1));
 $('spinR').addEventListener('click', () => turnBy(1));

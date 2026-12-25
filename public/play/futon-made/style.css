@@ -399,3 +399,16 @@ button:focus-visible {
     display: none;
   }
 }
+
+/* はじめの画面のボタン: かけぶとん。ぬい目が見える */
+#title.poster {
+  --btn: #f7ecd2;
+  --btn-ink: #1c2555;
+  --btn-r: 20px;
+  --btn-font: 'Drop', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 20px;
+}
+#title .poster-btn.main { outline: 2px dashed #f0705e; outline-offset: -8px; }
+#title .poster-btn.main:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+/* ボタンここまで */

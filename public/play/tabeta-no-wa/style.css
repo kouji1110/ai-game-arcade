@@ -612,3 +612,20 @@ button {
     animation: none;
   }
 }
+
+/* はじめの画面のボタン: プリン。上にカラメル */
+#title.poster {
+  --btn: #ffc72e;
+  --btn-ink: #5a2408;
+  --btn2: #fff1cf;
+  --btn2-ink: #17404b;
+  --btn-r: 9px 9px 15px 15px;
+  --btn-in: inset 0 10px 0 #8f3f16;
+  --btn-font: 'Tsuki', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 21px;
+}
+#title .poster-btn.main { padding-top: 16px; }
+/* この字は、かなしか持っていない。漢字のある2つめは、そろえてふつうの字で */
+#title .poster-btn:not(.main) b { font: 800 19px/1.25 'Hiragino Maru Gothic ProN', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
+/* ボタンここまで */

@@ -239,9 +239,11 @@ h1 span { display: block; white-space: nowrap; }
 #match .row { width: 100%; }
 #pull { flex: 0 1 230px; font-family: var(--head); font-weight: 400; font-size: 20px; }
 #yield,
+#peel,
 #lamp {
   min-height: 44px;
-  padding: 0 18px;
+  padding: 0 clamp(6px, 2.4vw, 18px);
+  white-space: nowrap;
   background: transparent;
   font-weight: 700;
   font-size: 14px;
@@ -257,10 +259,10 @@ h1 span { display: block; white-space: nowrap; }
 .turns b { white-space: nowrap; }
 .turns svg { width: 26px; height: 26px; fill: currentColor; flex: none; }
 [hidden] { display: none !important; }
-.under { display: flex; justify-content: center; gap: 6px; }
-#lamp:disabled { opacity: 0.42; }
+.under { display: flex; justify-content: center; gap: 4px; }
+#lamp:disabled, #peel:disabled { opacity: 0.42; }
+@media (max-width: 370px) { #yield, #peel, #lamp { padding: 0 5px; font-size: 13px; } .under { gap: 0; } }
 #lamp b { display: inline-block; min-width: 1.5em; margin-left: 4px; border-radius: 6px; background: var(--hi); color: var(--on-hi); }
-#yield[hidden] { display: block !important; visibility: hidden; }
 
 /* 作品の一覧 */
 #list {

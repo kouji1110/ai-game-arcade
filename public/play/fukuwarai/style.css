@@ -467,3 +467,18 @@ button:focus-visible {
     line-height: 1.35;
   }
 }
+
+/* はじめの画面のボタン: お面の口 */
+#title.poster {
+  --btn: #d8322b;
+  --btn-ink: #fffaf0;
+  --btn-r: 50% / 46%;
+  --btn-in: inset 0 0 0 4px #d8322b, inset 0 0 0 6px #fffaf0;
+  --btn-font: 'Fuku', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 22px;
+}
+#title .poster-btn { justify-content: center; }
+#title .poster-row { justify-content: center; gap: 6px; }
+#title .poster-link { padding: 0 11px; border-radius: 22px; }
+/* ボタンここまで */

@@ -105,3 +105,15 @@ a.btn { display: grid; place-items: center; text-align: center; text-decoration:
 @media (min-width: 700px) and (min-height: 700px) { #upper { height: 76px; font-size: 64px; line-height: 76px; } #lower { font-size: 28px; line-height: 38px; } #say { font-size: 20px; } }
 [data-wide] .side { font-size: 13px; gap: 5px; }
 @media (max-width: 1000px) { [data-wide] #theirName, [data-wide] #me span { display: none; } }
+
+/* はじめの画面のボタン: かるたのふだ */
+#title.poster {
+  --btn: #fbf3e0;
+  --btn-ink: #1c1a22;
+  --btn-r: 6px;
+  --btn-in: inset 0 0 0 3px #5d9a57;
+  --btn-font: 'Toku', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 800;
+  --btn-size: 22px;
+}
+/* ボタンここまで */

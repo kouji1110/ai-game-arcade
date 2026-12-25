@@ -367,3 +367,17 @@ button:focus-visible {
     display: none;
   }
 }
+
+/* はじめの画面のボタン: 夕方の影。かたむいてのびる */
+#title.poster {
+  --btn: #2b2356;
+  --btn-ink: #fff6dc;
+  --btn-r: 0;
+  --btn-font: 'Kage', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 22px;
+}
+#title .poster-btn.main { clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); padding-inline: 34px; }
+#title .poster-btn.main:focus-visible { clip-path: none; }
+#title .poster-link { border-radius: 4px; }
+/* ボタンここまで */

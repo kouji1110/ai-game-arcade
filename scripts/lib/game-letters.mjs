@@ -4,6 +4,13 @@ import { runInNewContext } from 'node:vm';
 
 const TAKO = ['index.html', 'game.js', 'alive.js', 'logic.js', 'letters.js'];
 const ALL_KANA = Array.from({ length: 0x30f4 - 0x3041 + 1 }, (_, i) => String.fromCodePoint(0x3041 + i)).filter((c) => /[ぁ-んァ-ヴ]/.test(c)).join('');
+/** What a script writes on a first screen's button in place of the word in the HTML. @type {Record<string, string>} */
+const LATER = {
+  'ichiman-nen': 'たまごをかえす',
+  'ki-no-tonari': '庭に出る',
+  'sonna-koto': '、解く一言が、帰ってきました',
+  'yoyaku-gomei': '宴会場待合室に入る',
+};
 /**
  * Which game carries which poster font inside, and the files whose words are set in it (`more`: letters made elsewhere; `only`: for a heavy
  * brush, just the Japanese letters really used, of this sort).
@@ -60,8 +67,42 @@ export const GAME_LETTERS = [
   { slug: 'ippo-juunen', file: 'kaisei', font: 'kaisei-tokumin', weight: 800, more: said('ippo-juunen', ['index.html', 'game.js', 'words.js']) + '+' },
   { slug: 'mochi-wo-kaesu', file: 'mochi', font: 'mochiy-pop-one', weight: 400, more: said('mochi-wo-kaesu', ['index.html', 'game.js', 'logic.js', 'words.js']) + '+cm：' },
   { slug: 'uri-nokori', file: 'pop', font: 'yusei-magic', weight: 400, more: said('uri-nokori', ['index.html', 'game.js', 'goods.js', 'logic.js', 'draw.js']) + ',+' },
+  // The buttons of the first screen (--btn-font in the game's CSS), for games that carry no other cut of their poster's font.
+  title('engawa-ohajiki', 'kaisei-tokumin', 800),
+  title('ganjitsu-ichimai', 'dela-gothic-one', 400),
+  title('gesokuban', 'yuji-syuku', 400),
+  title('hikitsugi-memo', 'yusei-magic', 400),
+  title('ichiman-nen', 'reggae-one', 400),
+  title('jidou-door', 'dela-gothic-one', 400),
+  title('jutai-wo-kesu', 'dela-gothic-one', 400),
+  title('kaiyaku', 'mochiy-pop-one', 400),
+  title('ki-no-tonari', 'kaisei-tokumin', 800),
+  title('kidoku-tsukezu', 'm-plus-1', 900),
+  title('kinou-no-jibun', 'potta-one', 400),
+  title('kotatsu-kara', 'potta-one', 400),
+  title('kotei-yukigassen', 'reggae-one', 400),
+  title('mofu-no-toriai', 'potta-one', 400),
+  title('nagadenwa', 'dela-gothic-one', 400),
+  title('oyasumi-danchi', 'dotgothic16', 400),
+  title('poi-ichimai', 'yuji-syuku', 400),
+  title('rakugaki-aruku', 'hachi-maru-pop', 400),
+  title('sekken-suberi', 'yuji-syuku', 400),
+  title('sonna-koto', 'dela-gothic-one', 400),
+  title('tanuki-ga-tooru', 'dela-gothic-one', 400),
+  title('tateyomi', 'shippori-mincho-b1', 800),
+  title('tojinaide', 'm-plus-1', 900),
+  title('yofuke-oden', 'yuji-syuku', 400),
+  title('yomawari', 'yuji-syuku', 400),
+  title('yosoku-henkan', 'm-plus-1', 900),
+  title('yoyaku-gomei', 'kaisei-tokumin', 800),
   ...mannaka(),
 ];
+/** The words on the first screen's buttons: those in its HTML, and the ones a script puts there later (a few KB). */
+function title(/** @type {string} */ slug, /** @type {string} */ font, /** @type {number} */ weight) {
+  const html = readFileSync(join('public/play', slug, 'index.html'), 'utf8');
+  const words = [...html.matchAll(/class="poster-btn[^>]*><b[^>]*>(.*?)<\/b>/g)].map((m) => m[1].replace(/<[^>]*>/g, '')).join('');
+  return { slug, file: 'title', font, weight, more: [...new Set(`0123456789はじめるつづきからもう一度${words}${LATER[slug] ?? ''}`)].sort().join('') };
+}
 /** Only the Japanese letters, marks and figures that these files really say (comments left out). */
 function said(/** @type {string} */ slug, /** @type {string[]} */ files) {
   const text = files.map((f) => readFileSync(join('public/play', slug, f), 'utf8').replace(/\/\*[\s\S]*?\*\/|(^|[^:'"])\/\/.*/g, '$1')).join('');

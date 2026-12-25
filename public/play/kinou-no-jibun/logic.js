@@ -14,6 +14,20 @@ export const LIVES = 3;
 export const LAST_DAY = 10;
 /** 出さなかった1枚につき、あしたの朝にたまる用事。これがないと、わざと何もしないのがいちばん強い */
 export const IDLE = 3;
+/**
+ * 「あしたへ」: 夜か夜中に、1日に1枚だけ、出すかわりにとっておける。あしたの朝の手札に、かならず入る。
+ * 昼に勝ちが見えたあとの夜は、余ったカードを捨てるだけだった。あしたの相手（きょう出したカード）はもう見えているので、
+ * どの1枚を残すかで、あしたが変わる。出さなかったことにはならないが、きょうは、その分弱い。
+ */
+export const KEEP_FROM = 4;
+export const canKeep = (day, turn, kept) => turn >= KEEP_FROM && !kept && day !== LAST_DAY;
+/** 朝の手札と、残りの山。とっておいたカードは、いつもの枚数に足される（もうすてたカードは来ない） */
+export function dealt(deck, size, kept, rnd) {
+  const all = shuffle(deck, rnd);
+  if (!kept || !deck.includes(kept)) return { hand: all.slice(0, size), pile: all.slice(size) };
+  all.splice(all.indexOf(kept), 1);
+  return { hand: [kept, ...all.slice(0, size)], pile: all.slice(size) };
+}
 
 /**
  * kind: push 押す / guard ことわる / clear へらす / odd そのほか。数は n。
@@ -125,7 +139,7 @@ export const wins = (you, foe) => you.pile < foe.pile;
 
 /** 朝から、もう持っている用事。年末へ行くほどふえる */
 export const morning = (day) => Math.floor(RISE.each * (day - 1) + RISE.per * (day - 1) ** 2);
-export const RISE = { each: 1.6, per: 0.17 };
+export const RISE = { each: 1.6, per: 0.2 };
 
 export function dice(seed) {
   let a = seed >>> 0;

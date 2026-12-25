@@ -1,4 +1,4 @@
-import { CARDS, FIRST_PLAN, HAND, IDLE, LAST_DAY, LIVES, MOST, START, TIMES, TURNS, boss, choices, dice, fresh, morning, nameOf, offer, shuffle, step, wins } from './logic.js';
+import { CARDS, FIRST_PLAN, HAND, IDLE, LAST_DAY, LIVES, MOST, START, TIMES, TURNS, boss, canKeep, choices, dealt, dice, fresh, morning, nameOf, offer, step, wins } from './logic.js';
 import { look } from './think.js';
 import { LINES, dateOf, diary } from './words.js';
 import { hush, sfx, sound } from './sound.js';
@@ -31,6 +31,10 @@ let best = read(`${SLUG}:best`);
 if (typeof best?.day !== 'number') best = { day: 0, lost: 0 };
 let taught = !!read(`${SLUG}:rules`);
 let put = [];
+/** 「あしたへ」のわくに置いた、手札の番号 */
+let hold = -1;
+/** わくを押したあと、残すカードが押されるのを待っている */
+let arm = false;
 let busy = false;
 
 const keep = () => write(`${SLUG}:save`, S);
@@ -40,9 +44,10 @@ function begin() {
   deal();
 }
 function deal() {
-  const cards = shuffle(S.deck, roll());
-  Object.assign(S, { order: cards, phase: 'play', turn: 0, you: fresh(morning(S.day) + S.owed), foe: fresh(), hand: cards.slice(0, S.size), pile: cards.slice(S.size), mine: [], hist: [], idle: 0, memo: false });
+  const { hand, pile } = dealt(S.deck, S.size, S.had, roll());
+  Object.assign(S, { order: [...hand, ...pile], first: hand.length, kept: null, keptAt: -1, phase: 'play', turn: 0, you: fresh(morning(S.day) + S.owed), foe: fresh(), hand, pile, mine: [], hist: [], idle: 0, memo: false });
   put = [];
+  hold = -1;
   keep();
 }
 
@@ -58,12 +63,15 @@ const face = (k) => CARDS[k].name.replace('|', '<wbr>');
 const KIND = { push: '押す', guard: 'ことわる', clear: 'へらす', odd: 'そのほか' };
 const signed = (n) => (n > 0 ? `＋${n}` : n < 0 ? `−${-n}` : '±0');
 const placed = () => put.map((i) => S.hand[i]);
+const room = () => MOST - (hold >= 0 ? 1 : 0);
+const nightly = () => S.phase === 'play' && S.turn < TURNS && canKeep(S.day, S.turn, S.kept);
 const ahead = () => step(S.you, S.foe, placed(), S.plan[S.turn], S.turn);
 
 /** 手札の1枚で、この時間に用事がどう変わるか（もう出してある分とくらべて。次の時間に効く分は入らない） */
 function does(i) {
+  if (i === hold) return '<small>あしたへ</small>';
   const rest = put.filter((x) => x !== i);
-  const base = rest.length < MOST ? rest : [rest[0]];
+  const base = rest.length < room() ? rest : rest.slice(0, room() - 1);
   const end = (list) => step(S.you, S.foe, list.map((x) => S.hand[x]), S.plan[S.turn], S.turn);
   const [a, b] = [end(base), end(put.includes(i) ? put : [...base, i])];
   const [foe, you] = [b.foe.pile - a.foe.pile, b.you.pile - a.you.pile];
@@ -101,35 +109,61 @@ function draw() {
     return `<li class="${now ? 'now' : i < S.turn ? 'past' : 'yet'}"${now ? ' aria-current="step"' : ''}>
       <div class="cell foe">${S.plan[i].map((k) => card(k, '', 'button')).join('') || '<em>何もしない</em>'}</div>
       <div class="time"><b>${t}</b>${mark}</div>
-      <div class="cell you">${mine.map((k, j) => card(k, now ? 'mine' : '', 'button').replace('data-k', `${now ? `data-out="${j}" ` : ''}data-k`)).join('')}${now ? '<u></u>'.repeat(MOST - mine.length) : h && !mine.length ? '<em>何もしない</em>' : ''}</div></li>`;
+      <div class="cell you">${mine.map((k, j) => card(k, now ? 'mine' : '', 'button').replace('data-k', `${now ? `data-out="${j}" ` : ''}data-k`)).join('')}${now ? '<u></u>'.repeat(room() - mine.length) : ''}${(now && hold >= 0) || S.keptAt === i ? '<s>1枚<br />あしたへ</s>' : ''}${!now && h && S.keptAt !== i && !mine.length ? '<em>何もしない</em>' : ''}</div></li>`;
   }).join('');
-  $('hand').style.setProperty('--many', S.hand.length || 1);
-  $('hand').classList.toggle('five', S.hand.length > 4);
-  $('hand').innerHTML = live ? S.hand.map((k, i) => `<button class="card big ${CARDS[k].kind}${put.includes(i) ? ' out' : ''}" data-i="${i}" data-k="${k}" aria-pressed="${put.includes(i)}"><b>${face(k)}</b><i>${num(k)}</i>${does(i)}<span>${CARDS[k].say}</span></button>`).join('') : '';
+  const night = nightly();
+  const many = S.hand.length + (night ? 1 : 0);
+  $('hand').style.setProperty('--many', many || 1);
+  $('hand').classList.toggle('five', many > 4);
+  $('hand').innerHTML = live ? S.hand.map((k, i) => `<button class="card big ${CARDS[k].kind}${put.includes(i) || hold === i ? ' out' : ''}" data-i="${i}" data-k="${k}" aria-pressed="${put.includes(i) || hold === i}"><b>${face(k)}</b><i>${num(k)}</i>${does(i)}<span>${CARDS[k].say}</span></button>`).join('') + (night ? slot() : '') : '';
   $('rest').textContent = `これから来る ${S.pile.length}枚`;
-  const left = (MOST - put.length) * IDLE;
+  const left = (room() - put.length) * IDLE;
   // いま押す分は、あしたの同じ時間に、自分へ来る（あしたの相手が、きょうの自分の日だけ）
   const back = next && S.day < LAST_DAY - 1 ? next.did.you.push + next.did.you.pierce : 0;
-  if (live) $('end').innerHTML = `${put.length ? LINES.go(TIMES[S.turn]) : LINES.none}${left ? `<small>あしたの朝、自分の用事が＋${left}</small>` : back ? `<small>あしたの${TIMES[S.turn]}、自分に＋${back}で来る</small>` : ''}`;
+  if (live) $('end').innerHTML = `${put.length || hold >= 0 ? LINES.go(TIMES[S.turn]) : LINES.none}${left ? `<small>あしたの朝、用事が＋${left}</small>` : back ? `<small>あしたの${TIMES[S.turn]}、自分に＋${back}で来る</small>` : ''}`;
   teach();
 }
+/** 夜と夜中だけの、点線のわく。先に押したカードが、ここへ入る */
+const slot = () => (hold >= 0 ? `<button class="card big slot full" data-slot aria-label="あしたへ残す1枚: ${nameOf(S.hand[hold])}。押すと、もどります"><small>あしたへ</small><b>${face(S.hand[hold])}</b></button>` : `<button class="card big slot${arm ? ' arm' : ''}" data-slot aria-pressed="${arm}" aria-label="1枚を、あしたの朝へ残す"><b>${arm ? 'どれを<br />残す？' : '1枚を<br />あしたへ'}</b></button>`);
 /** 前の時間から残っているもの */
 const carry = (p) => [p.twice && '押す2倍', p.open && 'ことわれない', p.guard && `守り${p.guard}`, p.add && `＋${p.add}がもどる`].filter(Boolean).join('・');
 function explain(k) {
-  $('say').innerHTML = k ? `<b>${nameOf(k)}</b>${CARDS[k].say}。` : taught || S.turn ? LINES.empty : '';
+  $('say').innerHTML = k ? `<b>${nameOf(k)}</b>${CARDS[k].say}。` : taught || S.turn ? (nightly() && hold < 0 ? LINES.night : LINES.empty) : '';
 }
 const tell = (text) => ($('live').textContent = text);
 
 /* ---- 1つの時間 ---- */
 function toggle(i) {
   if (busy || S.phase !== 'play') return;
+  if (arm) return store(i);
   explain(S.hand[i]);
-  if (put.includes(i)) (put = put.filter((x) => x !== i)), sfx.back();
-  else if (put.length < MOST) put.push(i), sfx.put();
-  else (put = [put[0], i]), sfx.put();
+  if (hold === i) (hold = -1), sfx.back();
+  else if (put.includes(i)) (put = put.filter((x) => x !== i)), sfx.back();
+  else if (put.length < room()) put.push(i), sfx.put();
+  else (put = [...put.slice(0, room() - 1), i]), sfx.put();
   draw();
   const n = ahead();
   tell(`${nameOf(S.hand[i])}。${CARDS[S.hand[i]].say}。いま終えると、きのう${n.foe.pile}、きょう${n.you.pile}`);
+}
+/** 「あしたへ」のわく: 押してから、残すカードを押す（入っていれば、もどす） */
+function stow() {
+  if (busy || !nightly()) return;
+  if (hold >= 0) (hold = -1), sfx.back(), explain();
+  else if (arm) (arm = false), sfx.back(), explain();
+  else (arm = true), sfx.put(), ($('say').innerHTML = LINES.keep);
+  draw();
+  $('hand').querySelector('[data-slot]')?.focus({ preventScroll: true });
+  tell(arm ? LINES.keep : 'あしたへ残すのを、やめました');
+}
+function store(i) {
+  arm = false;
+  put = put.filter((x) => x !== i).slice(0, MOST - 1);
+  hold = i;
+  sfx.put();
+  const foe = S.day + 1 === LAST_DAY ? '' : `あしたの朝、相手が出すのは${S.mine[0].map((k) => `「${nameOf(k)}」`).join('') || '何もなし'}。`;
+  $('say').innerHTML = `<b>${nameOf(S.hand[i])}</b>あしたの朝の手札に、足されます。${foe}`;
+  draw();
+  tell(`${nameOf(S.hand[i])}を、あしたへ残します。${foe}`);
 }
 async function finish() {
   if (busy || S.phase !== 'play') return;
@@ -139,12 +173,14 @@ async function finish() {
   const mine = placed();
   const was = [S.foe.pile, S.you.pile];
   const r = step(S.you, S.foe, mine, S.plan[S.turn], S.turn);
-  const hand = S.hand.filter((_, i) => !put.includes(i));
-  const need = S.size - hand.length;
+  const kept = hold >= 0 ? S.hand[hold] : null;
+  const hand = S.hand.filter((_, i) => !put.includes(i) && i !== hold);
+  const need = Math.max(0, S.size - hand.length);
+  if (kept) (S.kept = kept), (S.keptAt = S.turn);
   S.hand = hand.concat(S.pile.slice(0, need));
   S.pile = S.pile.slice(need);
   S.mine.push(mine);
-  S.idle += MOST - mine.length;
+  S.idle += room() - mine.length;
   S.hist.push({ foe: r.foe.pile - was[0], you: r.you.pile - was[1] });
   S.sent += r.did.foe.got + r.did.foe.back;
   S.got += r.did.you.got + r.did.you.back;
@@ -153,6 +189,8 @@ async function finish() {
   S.foe = r.foe;
   S.turn++;
   put = [];
+  hold = -1;
+  arm = false;
   if (S.turn === TURNS) settle();
   keep();
   const over = S.phase !== 'play';
@@ -171,6 +209,7 @@ async function finish() {
   tell(`${TIMES[S.turn - 1]}が終わった。きのう${S.foe.pile}、きょう${S.you.pile}`);
   await wait(over ? 1100 : 420);
   busy = false;
+  if (!over) explain();
   if (over) (S.won ? sfx.win : sfx.lose)(), result();
 }
 /** 出さなかった分と、「あとでやる」の残りは、あしたの朝にのこる */
@@ -206,7 +245,7 @@ function panel(html, full = false) {
 /** 負けた日の手札と、来る順番のままで、勝てた出し方があったか */
 function couldWin() {
   try {
-    const [end] = look({ turn: 0, you: fresh(morning(S.day) + S.owed), foe: fresh(), hand: S.order.slice(0, S.size) }, S.order.slice(S.size), S.plan, S.size, 60);
+    const [end] = look({ turn: 0, you: fresh(morning(S.day) + S.owed), foe: fresh(), hand: S.order.slice(0, S.first ?? S.size) }, S.order.slice(S.first ?? S.size), S.plan, S.size, 60);
     return wins(end.you, end.foe) ? end : null;
   } catch {
     return null;
@@ -219,7 +258,7 @@ function result() {
   if (S.won && S.day === LAST_DAY) report(`大みそかまで勝った・負け${S.lost}回`);
   const way = S.won ? null : couldWin();
   const words = S.won
-    ? `<p class="diary">${diary(S.day)}</p><p>${S.day === LAST_DAY ? `10日で押しつけた用事は${S.sent}、押しつけられた用事は${S.got}。どちらも自分です。` : S.margin >= 8 ? `差は${n}。勝ちすぎた。いまの出し方が、そっくり、あしたの相手。` : S.margin <= 3 ? `たった${tsu(n)}の差。いまの出し方が、そっくり、あしたの相手。` : 'いま出したカードが、あしたの相手。出す順番も同じ。'}${S.idle ? `出さなかった${S.idle}枚ぶん、あしたの朝に用事が${S.idle * IDLE}。` : ''}</p>`
+    ? `<p class="diary">${diary(S.day)}</p><p>${S.day === LAST_DAY ? `10日で押しつけた用事は${S.sent}、押しつけられた用事は${S.got}。どちらも自分です。` : S.margin >= 8 ? `差は${n}。勝ちすぎた。いまの出し方が、そっくり、あしたの相手。` : S.margin <= 3 ? `たった${tsu(n)}の差。いまの出し方が、そっくり、あしたの相手。` : 'いま出したカードが、あしたの相手。出す順番も同じ。'}${S.idle ? `出さなかった${S.idle}枚ぶん、あしたの朝に用事が${S.idle * IDLE}。` : ''}${S.kept ? `残した「${nameOf(S.kept)}」は、あしたの朝の手札に。` : ''}</p>`
     : `<p>${n ? `あと${tsu(n + 1)}少なければ勝てた。` : '同じ数なら、きのうの自分の勝ち。'}相手は、もう一度まったく同じことをする。</p><p>負けられるのは、あと${S.lives - 1 > 0 ? `${S.lives - 1}回` : '0回。次で負けると終わり'}。</p>${way ? `<p class="cap">こう出せば、${way.you.pile}対${way.foe.pile}で勝てた。次は、ちがう手札が来る</p>${strip(way.all)}<p class="tip" id="tip"></p>` : ''}`;
   panel(`<h2 tabindex="-1">${S.won ? (S.day === LAST_DAY ? '年が明けた' : 'きょうの勝ち') : 'きのうの勝ち'}</h2>${words}
     ${S.won && S.day < LAST_DAY - 1 && S.day > 1 && S.won9.day === S.day ? '<p>これまでで、いちばん大きい勝ち。大みそかには、この日の自分がもう一度来る。</p>' : ''}<div class="row">${S.won && S.day === LAST_DAY ? '<button class="btn" data-act="new">1日めから</button><button class="btn main" data-act="swap">正月も続ける</button>' : '<button class="btn main" data-act="swap">カードを1枚もらう</button>'}</div>`, !!way);
@@ -249,7 +288,7 @@ function drop(k) {
   for (const c of S.deck) many[c] = (many[c] ?? 0) + 1;
   const order = Object.keys(CARDS).filter((c) => many[c]);
   panel(`<h2 tabindex="-1">かわりに1枚すてる</h2><p>もらうのは「${nameOf(k)}」。持てるのは、いつも${S.deck.length}枚。</p>
-    <div class="deck">${order.map((c) => `<button class="card ${CARDS[c].kind}" data-drop="${c}"><b>${face(c)}</b><i>${num(c)}</i>${many[c] > 1 ? `<small>${many[c]}枚</small>` : ''}</button>`).join('')}</div>
+    <div class="deck">${order.map((c) => `<button class="card ${CARDS[c].kind}" data-drop="${c}"><b>${face(c)}</b><i>${num(c)}</i>${S.won && S.kept === c ? '<small>あしたへ残した</small>' : many[c] > 1 ? `<small>${many[c]}枚</small>` : ''}</button>`).join('')}</div>
     <p class="cap">${ahd()}</p>${strip(S.won ? nextFoe() : S.plan)}<p class="tip" id="tip"></p>
     <div class="row"><button class="btn" data-act="swap">えらびなおす</button></div>`, true);
 }
@@ -258,6 +297,7 @@ async function morrow() {
     S.plan = nextFoe();
     S.size = HAND + (S.memo ? 1 : 0);
     S.owed = tomorrow();
+    S.had = S.kept;
     S.day++;
   }
   const moved = S.won;
@@ -336,7 +376,7 @@ function teach() {
 }
 function help() {
   $('card').innerHTML = `<h2 id="cardTitle">遊び方</h2>
-    <ul><li>朝から夜中まで、6つの時間。どの時間も、2人いっぺんにカードを2枚まで出します。</li><li>夜中が終わって、<b>用事が少ないほうの勝ち</b>。同じ数なら、きのうの自分の勝ち。</li><li>「押す」は相手の用事をふやし、「ことわる」は、その時間に来る分を止めます。へらすのは、ふえたあとです。</li><li>きのうの自分は、きのう出したカードを、同じ時間に、そのまま出します。だから、先に全部見えます。</li><li>出さなかったカードは手に残り、出した枚数だけ新しく来ます。<b>2枚出さないと、足りない1枚につき、あしたの朝に用事が${IDLE}つ</b>たまります。</li><li>勝った差が大きいほど、夜にもらうカードを、多くの中からえらべます。</li><li>年末に近づくほど、朝から用事がたまっています。負けた日は、もう一度。3回負けると、終わり。</li><li>大みそかには、<b>いちばん大きく勝った日の自分</b>が、もう一度来ます。</li></ul>
+    <ul><li>朝から夜中まで、6つの時間。どの時間も、2人いっぺんにカードを2枚まで出します。</li><li>夜中が終わって、<b>用事が少ないほうの勝ち</b>。同じ数なら、きのうの自分の勝ち。</li><li>「押す」は相手の用事をふやし、「ことわる」は、その時間に来る分を止めます。へらすのは、ふえたあとです。</li><li>きのうの自分は、きのう出したカードを、同じ時間に、そのまま出します。だから、先に全部見えます。</li><li>出さなかったカードは手に残り、出した枚数だけ新しく来ます。<b>2枚出さないと、足りない1枚につき、あしたの朝に用事が${IDLE}つ</b>たまります。</li><li>夜か夜中に、1日1枚だけ、出すかわりに<b>あしたへ残せます</b>。あしたの相手は、きょう自分が出したカード。それに勝てる1枚を。</li><li>勝った差が大きいほど、夜にもらうカードを、多くの中からえらべます。</li><li>年末に近づくほど、朝から用事がたまっています。負けた日は、もう一度。3回負けると、終わり。</li><li>大みそかには、<b>いちばん大きく勝った日の自分</b>が、もう一度来ます。</li></ul>
     <p class="kinds">${Object.entries(KIND).map(([k, v]) => `<span class="card ${k}"><b>${v}</b></span>`).join('')}</p>
     <div class="row"><button class="btn" id="mute">${sound.on ? '音を消す' : '音を出す'}</button><button class="btn main" id="close">とじる</button></div>`;
   $('sheet').hidden = false;
@@ -389,6 +429,7 @@ $('home').onclick = title;
 $('end').onclick = finish;
 $('rest').onclick = rest;
 $('hand').onclick = (e) => {
+  if (e.target.closest('[data-slot]')) return stow();
   const b = e.target.closest('[data-i]');
   if (b) toggle(Number(b.dataset.i)), $('hand').querySelector(`[data-i="${b.dataset.i}"]`)?.focus({ preventScroll: true });
 };
@@ -431,6 +472,7 @@ document.addEventListener('keydown', (e) => {
   if (S.phase !== 'play') return;
   const n = Number(e.key);
   if (n >= 1 && n <= S.hand.length) toggle(n - 1);
+  if (e.key === '0') stow();
   if (e.key === ' ' || (e.key === 'Enter' && !document.activeElement?.closest('button'))) e.preventDefault(), finish();
 });
 title();

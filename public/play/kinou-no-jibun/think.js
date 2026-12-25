@@ -29,7 +29,7 @@ export function look(s, order, plan, size, wide) {
     for (const n of line) for (const c of ways(n.hand)) {
       const r = step(n.you, n.foe, c, plan[t], t);
       const h = rest(n.hand, c);
-      const need = size - h.length;
+      const need = Math.max(0, size - h.length);
       next.push({ you: r.you, foe: r.foe, hand: h.concat(n.order.slice(0, need)), order: n.order.slice(need), first: n.first ?? c, all: [...n.all, c], v: r.foe.pile - r.you.pile + (r.you.twice ? 4 : 0) + (r.you.guard - r.you.add) * 0.6 });
     }
     next.sort((a, b) => b.v - a.v);

@@ -308,3 +308,17 @@ button:focus-visible {
     display: none;
   }
 }
+
+/* はじめの画面のボタン: つきたてのもち */
+#title.poster {
+  --btn: #fffaf0;
+  --btn-ink: #5a3010;
+  --btn-r: 30px 34px 24px 26px;
+  --btn-in: inset 0 -9px 0 #e2cda8;
+  --btn-font: 'Mochi', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 21px;
+}
+#title .poster-btn.main { justify-content: center; }
+#title .poster-row { justify-content: center; }
+/* ボタンここまで */

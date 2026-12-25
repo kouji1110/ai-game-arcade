@@ -285,3 +285,15 @@ button:focus-visible {
     display: none;
   }
 }
+
+/* はじめの画面のボタン: 黒をけずると出てくる、クレヨンの色 */
+#title.poster {
+  --btn: repeating-linear-gradient(112deg, #ffcb3a 0 22px, #ff9cc0 22px 40px, #ffb40e 40px 66px, #7ed39a 66px 84px, #9fd8ff 84px 104px);
+  --btn-ink: #16120f;
+  --btn-r: 2px;
+  --btn-font: 'Tego', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 23px;
+}
+#title .poster-btn b { -webkit-text-stroke: 0.03em currentColor; }
+/* ボタンここまで */

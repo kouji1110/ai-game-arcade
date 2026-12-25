@@ -187,3 +187,23 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outli
   #stage .panel:has([data-start]) .chips, #stage .sense.chips { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; margin-inline: -12px; padding-inline: 12px; }
   #stage .panel:has([data-start]) .chip, #stage .sense .chip { flex: none; }
 }
+
+/* はじめの画面のボタン: クレヨンの線でかこんだ */
+@font-face {
+  font-family: 'Title';
+  src: url('title.woff2') format('woff2');
+  font-display: swap;
+}
+#title.poster {
+  --btn: #ffc62e;
+  --btn-ink: #1d1a1c;
+  --btn2: #fffdf5;
+  --btn2-ink: #1d1a1c;
+  --btn-r: 22px 28px 18px 30px / 28px 20px 30px 22px;
+  --btn-line: 3px solid #1d1a1c;
+  --btn-font: 'Title', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 20px;
+}
+#title .poster-btn b { -webkit-text-stroke: 0.05em currentColor; }
+/* ボタンここまで */

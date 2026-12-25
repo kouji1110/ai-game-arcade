@@ -184,3 +184,18 @@ button {
   .who b { font-size: 16px; }
   .marks i { width: 16px; height: 16px; }
 }
+
+/* はじめの画面のボタン: 編んだ毛糸。ふちは白い目 */
+#title.poster {
+  --btn: #b5382c;
+  --btn-ink: #fff6e4;
+  --btn2: #f6e9d0;
+  --btn2-ink: #17403a;
+  --btn-r: 4px;
+  --btn-font: 'Ami', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 21px;
+}
+#title .poster-btn.main { background: repeating-linear-gradient(90deg, #f6e9d0 0 5px, transparent 5px 10px) 0 4px / 100% 5px repeat-x, repeating-linear-gradient(90deg, #f6e9d0 0 5px, transparent 5px 10px) 5px calc(100% - 4px) / 100% 5px repeat-x, var(--btn); }
+#title .poster-btn b { -webkit-text-stroke: 0.04em currentColor; }
+/* ボタンここまで */

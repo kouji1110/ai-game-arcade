@@ -618,3 +618,18 @@ button {
     height: 16px;
   }
 }
+
+/* はじめの画面のボタン: さいころの面。赤と青のクレヨン */
+#title.poster {
+  --btn: #fffef4;
+  --btn-ink: #d0301a;
+  --btn2: #fffef4;
+  --btn2-ink: #1d4fbf;
+  --btn-r: 13px;
+  --btn-line: 3px solid #20310f;
+  --btn-font: 'Maru', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 19px;
+}
+#title .poster-btn b { -webkit-text-stroke: 0.05em currentColor; }
+/* ボタンここまで */

@@ -247,3 +247,21 @@ button:focus-visible { outline: 3px solid var(--hi); outline-offset: 3px; }
 
 /* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
 body { word-break: auto-phrase; --ph: 1; }
+
+/* はじめの画面のボタン: 黄色いのが、1台だけちがう自分の車。2つめは、前の車の赤いランプ */
+@font-face {
+  font-family: 'Title';
+  src: url('title.woff2') format('woff2');
+  font-display: swap;
+}
+#title.poster {
+  --btn: #ffe500;
+  --btn-ink: #0c0d14;
+  --btn2: #7d1a12;
+  --btn2-ink: #ffffff;
+  --btn-r: 12px;
+  --btn-font: 'Title', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 20px;
+}
+/* ボタンここまで */

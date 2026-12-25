@@ -355,3 +355,17 @@ button {
   margin: -2px;
   pointer-events: none;
 }
+
+/* はじめの画面のボタン: カメのこうらの緑と、幕の布 */
+#title.poster {
+  --btn: #2a6b4c;
+  --btn-ink: #fff7e4;
+  --btn2: #fff7e4;
+  --btn2-ink: #2b2118;
+  --btn-r: 8px;
+  --btn-line: 2.5px solid #2b2118;
+  --btn-font: 'Kaisei', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 22px;
+}
+/* ボタンここまで */

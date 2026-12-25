@@ -358,3 +358,14 @@ button:focus-visible {
     animation: none;
   }
 }
+
+/* はじめの画面のボタン: 夕方の影の色 */
+#title.poster {
+  --btn: #3b1230;
+  --btn-ink: #fff0cf;
+  --btn-r: 4px;
+  --btn-font: 'Yuhi', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 22px;
+}
+/* ボタンここまで */

@@ -101,3 +101,18 @@ figcaption { font: 400 16px/1.2 Eki, sans-serif; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: 0.01s !important; animation-iteration-count: 1 !important; transition: none !important; }
 }
+
+/* はじめの画面のボタン: 路線図の線と駅 */
+#title.poster {
+  --btn: #c8402f;
+  --btn-ink: #ffffff;
+  --btn2: #fffdf6;
+  --btn2-ink: #1c1a17;
+  --btn-r: 6px;
+  --btn-font: 'Eki', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 19px;
+}
+#title .poster-btn.main b { display: flex; align-items: center; gap: 12px; }
+#title .poster-btn.main b::before { content: ''; width: 24px; height: 24px; border-radius: 50%; background: #ffd91a; border: 4px solid #1c1a17; }
+/* ボタンここまで */

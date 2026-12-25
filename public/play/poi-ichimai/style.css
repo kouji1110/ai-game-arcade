@@ -534,3 +534,20 @@ button:focus-visible {
     animation: none;
   }
 }
+
+/* はじめの画面のボタン: ポイの赤いわくと、白い紙 */
+@font-face {
+  font-family: 'Title';
+  src: url('title.woff2') format('woff2');
+  font-display: swap;
+}
+#title.poster {
+  --btn: #fcfbf6;
+  --btn-ink: #1a1a1c;
+  --btn-line: 6px solid #e2391f;
+  --btn-font: 'Title', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 23px;
+}
+#title .poster-btn b { -webkit-text-stroke: 0.03em currentColor; }
+/* ボタンここまで */

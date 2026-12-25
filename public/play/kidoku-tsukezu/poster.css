@@ -140,3 +140,19 @@
 body { word-break: auto-phrase; --ph: 1; }
 /* 自分で区切っている文は、そのまま */
 .kp { word-break: normal; --ph: 0; }
+
+/* はじめの画面のボタン: スマホの通知 */
+@font-face {
+  font-family: 'Title';
+  src: url('title.woff2') format('woff2');
+  font-display: swap;
+}
+#title.poster {
+  --btn: #17130f;
+  --btn-ink: #fffdf8;
+  --btn-r: 18px;
+  --btn-font: 'Title', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 19px;
+}
+/* ボタンここまで */

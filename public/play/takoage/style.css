@@ -617,3 +617,17 @@ button:focus-visible {
   overflow: hidden;
   clip-path: inset(50%);
 }
+
+/* はじめの画面のボタン: 凧の、赤い帯と白い紙 */
+#title.poster {
+  --btn: linear-gradient(90deg, #d8321f 14px, #fbf7ec 14px calc(100% - 14px), #d8321f calc(100% - 14px));
+  --btn-ink: #1c1a1c;
+  --btn-r: 0;
+  --btn-font: 'Fude', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 25px;
+}
+#title .poster-btn.main { padding-inline: 32px; }
+#title .poster-link { border-radius: 0; }
+#title .poster-btn b { -webkit-text-stroke: 0.03em currentColor; }
+/* ボタンここまで */

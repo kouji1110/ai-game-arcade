@@ -160,3 +160,22 @@
 
 /* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
 body { word-break: auto-phrase; --ph: 1; }
+
+/* はじめの画面のボタン: のれん。4枚に分かれている */
+@font-face {
+  font-family: 'Title';
+  src: url('title.woff2') format('woff2');
+  font-display: swap;
+}
+#title.poster {
+  --btn: linear-gradient(90deg, transparent calc(25% - 1px), #7d4a22 calc(25% - 1px) calc(25% + 1px), transparent calc(25% + 1px) calc(50% - 1px), #7d4a22 calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px) calc(75% - 1px), #7d4a22 calc(75% - 1px) calc(75% + 1px), transparent calc(75% + 1px)) 0 100% / 100% 30% no-repeat, #eda63a;
+  --btn-ink: #17171c;
+  --btn-r: 0;
+  --btn-in: inset 0 6px 0 #7d4a22;
+  --btn-font: 'Title', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 23px;
+}
+#title .poster-btn:not(.main), #title .poster-link { border-radius: 0; }
+#title .poster-btn b { -webkit-text-stroke: 0.03em currentColor; }
+/* ボタンここまで */

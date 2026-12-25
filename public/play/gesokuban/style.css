@@ -493,3 +493,21 @@ button:focus-visible {
   top: 13px;
   transform: translateX(-50%);
 }
+
+/* はじめの画面のボタン: げた箱の木のふだ */
+@font-face {
+  font-family: 'Title';
+  src: url('title.woff2') format('woff2');
+  font-display: swap;
+}
+#title.poster {
+  --btn: #d9a25c;
+  --btn-ink: #2a1022;
+  --btn-r: 4px;
+  --btn-in: inset 0 0 0 3px #a8703a, inset 0 0 0 5px #e9bd7d;
+  --btn-font: 'Title', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 23px;
+}
+#title .poster-btn b { -webkit-text-stroke: 0.03em currentColor; }
+/* ボタンここまで */

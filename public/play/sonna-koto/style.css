@@ -360,3 +360,23 @@ p, h1, h2, h3, ol { margin: 0; padding: 0; list-style: none; }
 @media (prefers-reduced-motion: reduce) {
   .hito em.new, .hito.shy, .hito.point::after, #undo.point, .ha .tooth, #hearing .big { animation: none; }
 }
+
+/* はじめの画面のボタン: 赤いくちびると、白い歯 */
+@font-face {
+  font-family: 'Title';
+  src: url('title.woff2') format('woff2');
+  font-display: swap;
+}
+#title.poster {
+  --btn: #d61f2c;
+  --btn-ink: #fffdf4;
+  --btn2: #fffdf4;
+  --btn2-ink: #33091a;
+  --btn-r: 6px 6px 18px 18px;
+  --btn-font: 'Title', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 18px;
+}
+#title .poster-btn.main { border-radius: 24px 24px 30px 30px; }
+#title .poster-link { border-radius: 6px 6px 14px 14px; }
+/* ボタンここまで */
