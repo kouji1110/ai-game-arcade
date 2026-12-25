@@ -1,4 +1,4 @@
-/** マニアック図鑑 第3巻「ミクロ」. Looked up on 2026-12-23 through a search engine's summaries of the pages in `source` and `more` (the pages themselves could not be opened from here: open them when you can); where sources differ, the text says so. */
+/** マニアック図鑑 第3巻「ミクロ」. Looked up on 2026-12-23 through a search engine's summaries of the pages in `source` and `more` (the pages themselves could not be opened from here: open them when you can; rinpun and gaso the same way on 2026-12-25); where sources differ, the text says so. */
 export interface Micro {
   slug: string;
   name: string;
@@ -54,6 +54,14 @@ export const MICRO: readonly Micro[] = [
     drawn: '長い体と短い足を似せて、髪の毛と同じ縮尺でならべました。毛の上を歩いているところは、想像です。', source: { name: 'レディング大学などの発表（EurekAlert、2022年）', url: 'https://www.eurekalert.org/news-releases/956390' },
   },
   {
+    slug: 'rinpun', name: 'モルフォチョウの鱗粉', yomi: '青い色のない青', pitch: '青い色素はどこにもない。それでも目がさめるほど青い。', m: 200e-6, of: '長さ', span: 236e-6,
+    body: ['チョウの羽の粉は、1つぶずつがうすい板です。短い柄で羽にささって、屋根のかわらのように重なっています。', 'モルフォチョウの青は、絵の具の色ではありません。板の表にたてのすじがならび、すじの1本1本に棚が何段も重なっています。棚の間かくは1万分の2ミリほど。1万分の1.6ミリと測った研究もあります。各段ではね返った光が重なって、青が強くなります。', 'アルコールを1てきたらすと、緑になります。すきまに液が入って、光のはね返りかたが変わるからです。かわくと青にもどります。', '羽を明るい窓にすかすと、茶色に見えます。茶色の色素のほうは、ちゃんとあります。'],
+    facts: [['長さ', '0.2〜0.25 mm'], ['幅', '0.05 mm ほど'], ['棚の間かく', '0.0002 mm ほど'], ['青い色素', 'ありません']], care: 'ぬらすと色が変わります。不良品ではありません。', hair: 'ドラム缶より太いです。',
+    act: { on: 'アルコールをたらす', off: 'かわかす', say: '緑になりました。すきまの空気が液に入れかわったのです。かわくと青にもどります。' },
+    drawn: 'へらの形、短い柄、たてのすじを似せました。すじの数はへらし、幅は見やすいように少し広くしています。棚は細かすぎて、この絵には出ません。緑の広がりかたは想像です。', source: { name: 'KQED「What Gives the Morpho Butterfly Its Magnificent Blue?」', url: 'https://kqed.org/science/24552' },
+    more: [{ name: 'NISE Network「アルコールで色が変わる実験」', url: 'https://www.nisenet.org/sites/default/files/catalog/uploads/9881/diy_nano_print_butterfly_03_21.pdf' }, { name: '棚の間かくを200nmとした論文（カリフォルニア大学アーバイン校）', url: 'https://escholarship.org/content/qt3551v720/qt3551v720.pdf' }, { name: '棚を90nmと70nmと測った研究（ジョージア工科大学）', url: 'https://nanoscience.gatech.edu/zlwang/paper/2009new/09_JAP_02.pdf' }],
+  },
+  {
     slug: 'houshanchu', shiver: 'open', name: '放散虫', yomi: 'ガラスのまり', pitch: 'まりの中にまりがあり、その中にも、もう1つ入っている。', m: 180e-6, of: 'とげの先から先', span: 185e-6,
     body: ['海にただよう、たった1つの細胞でできた生きものです。海の水にとけている材料で、自分の体の中にガラスの骨組みを作ります。まりが何重にもなって、細い柱でつながっているものもいます。', '死ぬと、骨組みだけが海の底へしずみます。それが積もって固まった石が「チャート」です。厚さ数センチの層1枚が、およそ2万年分と見つもった研究があります。日本の山でこの石をひろえます。もとは遠い海の底です。'],
     facts: [['大きさ', '0.02〜0.3 mm（1つで暮らすもの）'], ['材料', 'ガラス（二酸化ケイ素）'], ['いま生きている種類', '800ほど']], care: 'ガラスです。中のまりもガラスです。', hair: 'マンホールのふたより太いです。',
@@ -72,6 +80,14 @@ export const MICRO: readonly Micro[] = [
     body: ['まん中の玉が花粉の本体です。両わきの2つは空気の入ったふくろ。軽くなって遠くまで飛びます。', 'ニュージーランドの研究では、マツの花粉が、風と海の流れで1,500kmより遠くへ運ばれていました。いちばんたくさん見つかったのは、トンガ海溝の底、深さおよそ10,800mの所です。そこの小さな生きものの、食べものになっているようです。'],
     facts: [['長さ', '0.05〜0.1 mm'], ['空気のふくろ', '2つ'], ['見つかった深さ', 'およそ 10,800 m']], care: 'ふくろの中は空気だけです。', hair: '部屋の天井にとどきます。',
     drawn: '本体と2つのふくろ、表面のざらざらとあみ目を似せました。色はあわい黄色を少しこくしています。', source: { name: 'NIWA（ニュージーランドの研究所）', url: 'https://niwa.co.nz/news/pollen-nz-may-be-altering-remote-deep-sea-ecosystems' }, more: [{ name: '花粉の図鑑 PalDat「Pinus sylvestris」', url: 'https://www.paldat.org/pub/Pinus_sylvestris/302844' }],
+  },
+  {
+    slug: 'gaso', name: 'スマホの画面の1つぶ', yomi: '黄色を持たない画面', pitch: 'スマホにうつる黄色いレモンは、黄色く光っていない。', m: 55e-6, of: '1辺', span: 80e-6,
+    body: ['有機ELのスマホの画面を大きく広げて見ると、赤、みどり、青の小さな光がならんでいます。ほかの色はありません。', '黄色を出すときは、赤とみどりだけが光ります。2つは近すぎて目では分けられず、まざって黄色に見えます。白は3色ぜんぶ。黒はぜんぶお休みです。', '青の場所が広いのには、わけがあります。青く光る材料は、いちばん早くくたびれるのです。広くしておけば、弱く光らせるだけですみます。'],
+    facts: [['1辺', '0.055 mm ほど（1インチに460つぶの画面）'], ['光の色', '赤、みどり、青'], ['黄色く光る所', 'ありません'], ['460つぶの例', 'iPhone（アップルの仕様表）']], care: 'ばら売りはしていません。画面から切り出さないでください。', hair: '路線バスの幅くらいです。',
+    act: { on: '黄色を出す', off: '白にもどす', say: '青を消しただけです。黄色く光る所はどこにもありません。' },
+    drawn: '光る場所の形とならびは、会社や機種でちがいます。多くの画面は赤と青をとなりのつぶと分け合い、みどりを2倍の数ならべています。この絵は1つぶに3色をそろえた形に、かんたんにしました。光のにじみは似せたものです。', source: { name: 'アップル「iPhone 16 の仕様」（460ppi）', url: 'https://www.apple.com/si/iphone-16/specs/' },
+    more: [{ name: 'OLED-Info「Pentile OLEDs」（光る場所のならびと大きさ）', url: 'https://www.oled-info.com/pentile' }, { name: 'Maketecheasier「How RGB screens trick human eyes」（黄色の見えかた）', url: 'https://maketecheasier.com/how-rgb-screens-trick-human-eyes/' }],
   },
   {
     slug: 'sekkekkyuu', name: '赤血球', yomi: '赤くない赤血球', pitch: '1つだけ見ると、ほとんど色がない。重なって赤くなる。', m: 7.5e-6, of: '直径', span: 22.7e-6,

@@ -88,6 +88,9 @@ describe('マニアック図鑑', () => {
     expect(hairFor(microOf('tabako')!.m)).toBeGreaterThan(333);
     expect(hairFor(microOf('phage')!.m)).toBeGreaterThan(634);
     expect(hairFor(microOf('kaze')!.m)).toBeGreaterThan(3776);
+    expect(['rinpun', 'gaso'].map((s) => farText(hairFor(microOf(s)!.m)))).toEqual(['68cm', '2.5m']);
+    // 1インチに460つぶ
+    expect(Math.round((0.0254 / 460) * 1e6)).toBe(55);
     expect([perMilli(400e-6), perMilli(7.5e-6), perMilli(30e-9)]).toEqual([2.5, 133, 33300]);
     // 塩ひとつぶの1辺に、1万3千個 / 280京個 (0.282 nm between two neighbours)
     expect(Math.round(microOf('shio')!.m / microOf('kaze')!.m / 1000)).toBe(13);

@@ -56,6 +56,7 @@ export const OPENINGS: readonly Opening[] = [
   { id: 'koko-wa-watashi', ground: '#3c8f3a', lines: ['会計はかわりばんこに払う。', 'はじめは高木が払う。年上だから。', '小野寺は第2条に文句を言わない。'] },
   { id: 'nanakai-de', ground: '#9fb6f2', lines: ['エレベーターには二人しか乗っていなかった。', 'ぼくが扉の前にいて、もう一人が奥にいた。'] },
   { id: 'jaane-kara-saki', ground: '#63c7a4', lines: ['母「じゃあね。体に気をつけてね」', 'まさる「うん、じゃあね」'] },
+  { id: 'ii-soubetsukai', ground: '#c8901c', lines: ['送別会でいちばん大事なのは料理ではありません。', '花束を渡す人です。'] },
 ];
 
 /** 2026-12-24 opens on the first; after the last it begins again. */

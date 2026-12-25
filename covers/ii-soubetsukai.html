@@ -1,0 +1,42 @@
+<!-- いい送別会の作りかた: 花束のリボンが、はさみ。結び目の輪は指を入れる所で、たれた2本は刃。刃のあいだに、くきがある -->
+<style>body{background:#c8901c}svg{position:absolute;inset:0}</style>
+<svg width="600" height="900" viewBox="0 0 600 900">
+  <defs>
+    <filter id="n" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="9"/><feColorMatrix values="0 0 0 0 .2  0 0 0 0 .1  0 0 0 0 0  0 0 0 1.5 -.72"/></filter>
+    <filter id="e" x="-.05" y="-.05" width="1.1" height="1.1"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+  </defs>
+  <rect width="600" height="900" fill="#c8901c"/>
+  <g id="stems" filter="url(#e)"></g>
+  <g filter="url(#e)">
+    <path d="M300 640L58 330 128 300 168 262 236 286 300 250 366 284 430 258 474 302 544 326z" fill="#8a5c0c" transform="translate(9 9)"/>
+    <path d="M300 640L58 330 128 300 168 262 236 286 300 250 366 284 430 258 474 302 544 326z" fill="#e9dcc3"/>
+  </g>
+  <g id="flowers" filter="url(#e)"></g>
+  <g filter="url(#e)">
+    <path d="M300 648L40 356 150 392 232 470 300 640z" fill="#fff8ea"/><path d="M300 648L562 352 452 390 370 468 300 640z" fill="#f6ead2"/>
+    <path d="M300 648L232 470 300 520 370 468z" fill="#fffdf6"/>
+  </g>
+  <!-- はさみ＝リボン -->
+  <g filter="url(#e)">
+    <g id="cut" fill="#1d1a22" transform="translate(6 7)" opacity=".28"></g>
+    <g id="bow"></g>
+  </g>
+  <g font-family="Shippori Mincho B1" font-weight="800" fill="#1d1a22">
+    <text x="300" y="104" text-anchor="middle" font-size="93" textLength="520">いい送別会</text>
+    <text x="300" y="182" text-anchor="middle" font-size="66" textLength="330">の作りかた</text>
+  </g>
+  <rect width="600" height="900" filter="url(#n)" opacity=".4"/>
+</svg>
+<script>
+const RED='#c3122f',D='#8b0a20';
+// 片方の刃と輪: 結び目を中心に、輪は上の横、刃は下の反対がわ
+const half=(s,c,d)=>`<g transform="translate(300 632) scale(${s} 1)">
+<path fill-rule="evenodd" fill="${c}" d="M-6 -26C-40 -70 -104 -112 -152 -96C-200 -78 -196 -14 -150 6C-104 24 -44 14 0 20z M-40 -22C-72 -50 -112 -80 -142 -70C-168 -60 -166 -26 -138 -16C-110 -8 -72 -10 -40 -22z"/>
+<path fill="${c}" d="M-22 -18L18 -22L112 236L92 214z"/><path fill="${d}" d="M18 -22L112 236L58 118z"/></g>`;
+document.getElementById('bow').innerHTML=half(-1,D,'#6d0718')+half(1,RED,'#e2405a')+`<circle cx="300" cy="630" r="21" fill="${RED}"/><circle cx="300" cy="630" r="8" fill="#fff8ea"/>`;
+let s='';for(const [x,b] of [[-34,-30],[-16,-12],[2,4],[18,16],[36,34]])s+=`<path d="M${300+x*.4} 610L${300+b*1.1} 842" stroke="${x%4?'#2f5a34':'#3f7142'}" stroke-width="11" fill="none"/>`;
+document.getElementById('stems').innerHTML=s;
+const F=(x,y,r,c,c2,n)=>{let o='';for(let i=0;i<n;i++){const a=i*360/n;o+=`<ellipse cx="${x}" cy="${y-r*.58}" rx="${r*.36}" ry="${r*.5}" fill="${i%2?c:c2}" transform="rotate(${a} ${x} ${y})"/>`;}return o+`<circle cx="${x}" cy="${y}" r="${r*.27}" fill="#e9b52c"/>`;};
+let leaf='';for(const [x,y,a] of [[92,318,-60],[190,262,-28],[412,262,30],[512,318,62],[248,300,-12],[356,300,14]])leaf+=`<path d="M0 0C-26 -40 -16 -86 0 -108C16 -86 26 -40 0 0z" fill="#2f5a34" transform="translate(${x} ${y+36}) rotate(${a})"/>`;
+document.getElementById('flowers').innerHTML=leaf+F(128,356,56,'#fff','#ece4ef',11)+F(476,352,58,'#fff','#ece4ef',11)+F(212,318,64,'#e88fa6','#d8708c',10)+F(392,316,66,'#e88fa6','#d8708c',10)+F(300,300,74,'#fff','#ece4ef',13)+F(176,408,50,'#5a3a78','#6f4b92',9)+F(424,408,50,'#5a3a78','#6f4b92',9)+F(256,410,60,'#fff','#ece4ef',11)+F(346,414,58,'#e88fa6','#d8708c',10)+F(302,480,48,'#5a3a78','#6f4b92',9);
+</script>

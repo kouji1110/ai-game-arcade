@@ -23,7 +23,7 @@ async function boxOf(slug: string) {
 const boxes = await Promise.all(MICRO.map((s) => boxOf(s.slug)));
 ---
 
-<BaseLayout title="マニアック図鑑 ミクロ" description="ページを下へ送ると、自分が小さくなっていくカタログ。髪の毛が丸太になり、壁になり、地面になる。塩ひとつぶから、かぜのウイルスまで13点。">
+<BaseLayout title="マニアック図鑑 ミクロ" description="ページを下へ送ると、自分が小さくなっていくカタログ。髪の毛が丸太になり、壁になり、地面になる。塩ひとつぶから、かぜのウイルスまで15点。">
   <div class="zk zmi zmi-list band" data-shrink>
     <header class="zk-head">
       <ZukanVols at="mikuro" />

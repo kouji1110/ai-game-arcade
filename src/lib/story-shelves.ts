@@ -71,6 +71,7 @@ export const SHELVES: readonly StoryShelf[] = [
       { id: 'goban-wo-tobashite', hook: '回覧板に名前のない紙がはさまる' },
       { id: 'matsutake-no-basho', hook: '通夜の席で松茸の場所をさぐりあう' },
       { id: 'kanpai-no-mae-ni-sanpun', hook: '送別会で十年前のことを謝りたい' },
+      { id: 'ii-soubetsukai', hook: '店は二か月前におさえる、と幹事は言う' },
     ],
   },
   {

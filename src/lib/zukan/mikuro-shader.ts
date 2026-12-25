@@ -157,6 +157,40 @@ vec4 look(vec3 p, vec3 n) { vec3 q = own(p); float s, h = hair(q, s); if (h < mi
   float l = clamp((0.80 - q.y) / 1.62, 0.0, 1.0); vec3 c = mix(vec3(0.98, 0.84, 0.66), vec3(0.96, 0.78, 0.60), vn(q * 14.0)); c = mix(c, vec3(0.80, 0.52, 0.32), smoothstep(0.36, 0.05, l) * 0.55); return vec4(c * (0.90 + 0.14 * sin(l * 330.0) * smoothstep(0.30, 0.34, l)), 0.9); }
 `),
 
+  rinpun: clear(0.6, `vec3 own(vec3 p) { p.xy = rot(0.13) * p.xy; p.xz = rot(0.95 * sin(uTurn) + 0.05) * p.xz; return p; }
+/** Half its width at height y: narrow at the root, then as wide as it gets. */
+float wide(float y) { return mix(0.085, 0.43, smoothstep(-0.98, 0.20, y)) - 0.035 * smoothstep(0.55, 1.15, y); }
+/** The far end has a few blunt teeth. */
+float top(float x) { return 1.16 - 0.55 * pow(abs(x) / 0.43, 4.0) - 0.085 * pow(abs(sin(x * 11.6)), 0.7); }
+/** Cupped like a spoon, and bent back a little at the end. */
+float bend(vec3 p) { return 0.42 * p.x * p.x + 0.055 * p.y * p.y - 0.05; }
+float ridge(vec3 p) { return pow(0.5 + 0.5 * cos(p.x / wide(p.y) * 12.0 * PI), 2.0); }
+float blade(vec3 p) {
+  float d2 = smax(smax(abs(p.x) - wide(p.y), p.y - top(p.x), 0.06), -0.90 - p.y, 0.16);
+  float z = p.z + bend(p), rib = ridge(p) * 0.022 + 0.004 * step(0.0, z) * pow(0.5 + 0.5 * cos(p.y * 150.0 + 7.0 * vn(vec3(p.x * 30.0, p.y * 6.0, 4.0))), 4.0);
+  return smax(d2, abs(z - rib * 0.5) - 0.013 - rib * 0.5, 0.012) * 0.75;
+}
+float stalk(vec3 p) { return smin(limb(p, vec3(0.0, -0.84, -0.01), vec3(0.0, -1.10, 0.02), 0.046, 0.024), length(p - vec3(0.0, -1.125, 0.02)) - 0.034, 0.03); }
+float map(vec3 p) { p = own(p); return min(blade(p), stalk(p)); }
+${WALK}
+vec4 shot(vec3 ro, vec3 rd, vec3 sun) {
+  float t = walk(ro, rd); if (t < 0.0) return vec4(0.0); vec3 p = ro + rd * t, n = normalAt(p, 0.0009 * t), o = own(p), h = normalize(sun - rd); float v = max(0.0, dot(n, -rd)), key = max(0.0, dot(n, sun));
+  if (stalk(o) < blade(o)) return vec4(vec3(0.16, 0.075, 0.030) * (0.35 + 0.9 * key) + pow(max(0.0, dot(n, h)), 40.0) * 0.25, 1.0);
+  // Alcohol: it runs out from where the drop fell, and the shelves it fills send back green
+  float run = bend5(uKnob) * 2.5, far = length(o.xy - vec2(0.10, 0.52)) + 0.16 * (vn(o * 7.0) - 0.5), wet = smoothstep(run, run - 0.14, far) * step(0.001, uKnob), lip = smoothstep(0.09, 0.0, abs(far - run + 0.07)) * step(0.001, uKnob) * step(uKnob, 0.999);
+  float r = ridge(o), patchy = vn(vec3(o.x * 11.0, o.y * 3.0, 2.0)), turn = clamp(0.5 + 0.9 * dot(n, h) - 0.55 + 0.35 * o.y + 0.5 * (patchy - 0.5), 0.0, 1.0);
+  vec3 blue = mix(vec3(0.004, 0.022, 0.36), vec3(0.008, 0.27, 1.25), turn), green = mix(vec3(0.002, 0.12, 0.085), vec3(0.04, 0.72, 0.16), turn), c = mix(blue, green, wet);
+  c *= mix(0.30, 1.15, r) * (0.55 + 0.60 * key);
+  // A broad band of light lies across it, and moves as it turns
+  float sheen = exp(-pow((o.y - 0.9 * o.x - 0.30 - 1.3 * sin(uTurn)* 0.2 + 0.25 * (patchy - 0.5)) / 0.30, 2.0)); c += mix(vec3(0.004, 0.20, 0.62), vec3(0.10, 0.50, 0.10), wet) * sheen * (0.35 + 0.65 * r);
+  // Where the ridges catch the lamp they flash
+  c += mix(vec3(0.10, 0.62, 1.1), vec3(0.35, 1.0, 0.45), wet) * pow(max(0.0, dot(n, h)), 14.0) * (0.25 + 0.75 * r) * 0.55;
+  c += vec3(1.0) * pow(max(0.0, dot(n, h)), mix(90.0, 260.0, wet)) * mix(0.18, 0.75, wet) + lip * 0.35;
+  // The root has only the brown that is really pigment
+  c = mix(c, vec3(0.085, 0.040, 0.022) * (0.5 + key), smoothstep(-0.52, -0.92, o.y));
+  c += vec3(0.02, 0.10, 0.45) * pow(1.0 - v, 3.0) * (1.0 - wet); return vec4(c, 1.0);
+}`),
+
   houshanchu: lamp(0.62, 0.05, `${OWN}
 /** One ball of glass net: round holes, evenly spread, in a thin shell. */
 float net(vec3 p, float R, float n, float hole, float thick) { float r = length(p); if (abs(r - R) > 0.16) return abs(r - R) - 0.06; float id; vec3 c = spread(p / r, n, id); float gap = hole - length(p / r - c) * R; return smax(abs(r - R) - thick, gap, 0.018); }
@@ -201,6 +235,34 @@ ${WHOLE}
 vec4 look(vec3 p, vec3 n) { p = own(p); vec3 q = p - vec3(-0.12, 0.24, 0.08); q.yz = rot(-0.30) * q.yz; q.xy = rot(0.12) * q.xy; q /= 0.92; float a, b, d = grain(q, a) * 0.92, e = grain(small(p), b) * 0.50; if (e < d) { a = b; q = small(p); }
   if (a > 0.5) { float w = smoothstep(0.34, 0.02, cells(q * 12.0 + 1.3 * vn(q * 6.0))); return vec4(mix(vec3(1.0, 0.86, 0.50), vec3(0.74, 0.47, 0.13), w * (0.30 + 0.35 * vn(q * 5.0))), 1.0); } return vec4(mix(vec3(0.95, 0.68, 0.20), vec3(0.62, 0.36, 0.08), smoothstep(0.25, 0.62, grains(q * 17.0)) * 0.8) * (0.8 + 0.3 * vn(q * 4.0)), 0.35); }
 `),
+
+  gaso: clear(0.6, `vec3 own(vec3 p) { p.xy = rot(-0.008) * p.xy; p.xz = rot(0.62 * sin(uTurn) - 0.02) * p.xz; return p; }
+#define SIDE 0.93
+#define DEEP 0.16
+float slab(vec3 p) { vec3 q = abs(p) - vec3(SIDE, SIDE, DEEP) + 0.07; return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - 0.07; }
+/** A diamond with soft corners, and a small oval set aslant. */
+float gem(vec2 q, float r) { q = abs(q); return (q.x + q.y - r) * 0.7071 - 0.0; }
+float round4(vec2 q, float r) { float d = gem(q, r); return smax(d, max(abs(q.x), abs(q.y)) - r * 0.80, 0.09); }
+float dotR(vec2 p) { return round4(p - vec2(-0.37, -0.27), 0.47); }
+float dotB(vec2 p) { return round4(p - vec2(0.30, 0.19), 0.64); }
+float dotG(vec2 p) { vec2 q = rot(0.7854) * (p - vec2(-0.43, 0.46)); return (length(q / vec2(0.135, 0.235)) - 1.0) * 0.135; }
+float map(vec3 p) { p = own(p); float d = slab(p), k = min(dotR(p.xy), min(dotG(p.xy), dotB(p.xy))); return min(d, max(k - 0.0, abs(p.z - DEEP) - 0.028 + 0.3 * smoothstep(-0.12, 0.0, k) * 0.05)); }
+${WALK}
+vec4 shot(vec3 ro, vec3 rd, vec3 sun) {
+  float t = walk(ro, rd); if (t < 0.0) return vec4(0.0); vec3 p = ro + rd * t, n = normalAt(p, 0.0010 * t), o = own(p), h = normalize(sun - rd); float v = max(0.0, dot(n, -rd)), key = max(0.0, dot(n, sun));
+  float on = 1.0 - bend5(uKnob), r = dotR(o.xy), g = dotG(o.xy), b = dotB(o.xy);
+  vec3 cr = vec3(2.3, 0.012, 0.010), cg = vec3(0.015, 1.25, 0.045), cb = mix(vec3(0.006, 0.011, 0.032), vec3(0.012, 0.085, 2.6), on);
+  // The dark glass, with the fine wiring under it
+  vec3 c = vec3(0.0065, 0.0075, 0.010) * (0.7 + 1.2 * key); vec2 w = abs(fract(o.xy * 4.3 + 0.5) - 0.5); c += vec3(0.008, 0.010, 0.013) * smoothstep(0.05, 0.02, min(w.x, w.y)) * step(0.05, min(r, min(g, b)));
+  c += cr * exp(-max(r, 0.0) * 11.0) * 0.045 + cg * exp(-max(g, 0.0) * 11.0) * 0.045 + cb * exp(-max(b, 0.0) * 11.0) * 0.045 * on;
+  if (o.z > DEEP - 0.03 && min(r, min(g, b)) < 0.012) {
+    float d = min(r, min(g, b)); vec3 e = r <= d ? cr : g <= d ? cg : cb; float lit = 0.55 + 0.45 * smoothstep(0.0, 0.22, -d); c = e * lit * (0.93 + 0.14 * vn(o * 38.0)); c += vec3(0.16) * smoothstep(0.045, 0.0, abs(d + 0.045)) * smoothstep(-0.2, 0.9, dot(normalize(vec2(-0.6, 0.8)), o.xy - (r <= d ? vec2(-0.37, -0.27) : g <= d ? vec2(-0.43, 0.46) : vec2(0.30, 0.19))) * 3.0);
+  }
+  // The edges of the piece of glass, and what it mirrors
+  float edge = smoothstep(0.80, 0.93, max(abs(o.x), abs(o.y))); c += vec3(0.045, 0.062, 0.085) * edge * (0.3 + key); c += vec3(0.55, 0.62, 0.72) * pow(1.0 - v, 4.0) * 0.25 + pow(max(0.0, dot(n, h)), 70.0) * 0.45;
+  c += vec3(0.020, 0.024, 0.032) * smoothstep(0.10, 0.0, abs(o.x + o.y * 0.6 - 0.62)) * step(DEEP - 0.01, o.z) * step(0.03, min(r, min(g, b)));
+  return vec4(c, 1.0);
+}`),
 
   sekkekkyuu: clear(0.5, `${OWN}
 /** A red cell, radius 1: 0.1 to the middle of the hollow, 0.33 at the thickest, as measured. */
