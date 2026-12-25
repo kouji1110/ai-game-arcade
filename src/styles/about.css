@@ -107,9 +107,14 @@
   height: 74px;
 }
 
-.label-code span {
+.label-code > span {
   display: block;
   margin-top: 6px;
+}
+
+.label-code .label-code-new,
+.label-code-few {
+  display: none;
 }
 
 @media (max-width: 640px) {
@@ -138,14 +143,338 @@
   }
 
   .label-code svg {
+    display: none;
     height: 54px;
+  }
+
+  .label-code .label-code-new {
+    display: block;
+  }
+
+  .label-code-few {
+    display: inline;
+  }
+}
+
+/* ---------- 作りかた: the yellow of the packet goes on, printed in black in the dark as well ---------- */
+.how,
+.marks {
+  margin-inline: calc(50% - 50vw);
+  padding: 20px max(24px, calc((100vw - 1180px) / 2)) 84px;
+  color: #0f1014;
+  scroll-margin-top: var(--header-h);
+}
+
+.how {
+  background: var(--hi);
+}
+
+.how h2,
+.marks h2 {
+  margin: 0 0 34px;
+  font-size: clamp(1.9rem, 4.6vw, 3.4rem);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.how ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 40px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.how svg {
+  display: block;
+  width: 100%;
+  max-width: 230px;
+  font-family: var(--display);
+}
+
+.how h3,
+.marks h3 {
+  margin: 0;
+  font-size: var(--fs-lg);
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.how h3 {
+  margin-top: 20px;
+}
+
+.how h3 .num {
+  margin-right: 0.35em;
+  font-size: var(--fs-2xl);
+}
+
+.how li p,
+.marks li p {
+  margin: 6px 0 0;
+  line-height: 1.75;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.how-pace {
+  margin: 44px 0 20px;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.how .btn {
+  background: #0f1014;
+  color: #ffffff;
+}
+
+/* ---------- 変えない決まり: the marks of a washing label, on the white cloth of one ---------- */
+.marks {
+  --paper: #ffffff;
+  padding-block: 72px 12px;
+  background: var(--paper);
+}
+
+.marks ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 48px 40px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.marks svg {
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin-bottom: 16px;
+  font-family: var(--display);
+}
+
+@media (prefers-color-scheme: dark) {
+  .marks {
+    --paper: #e9e9ec;
+    padding-bottom: 72px;
+  }
+}
+
+@media (max-width: 980px) {
+  .how ol,
+  .marks ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .how,
+  .marks {
+    padding: 20px 18px 52px;
+  }
+
+  .marks {
+    padding-block: 48px 0;
+  }
+
+  .how h2,
+  .marks h2 {
+    margin-bottom: 22px;
+  }
+
+  .how ol {
+    gap: 30px 18px;
+  }
+
+  .how h3 {
+    margin-top: 12px;
+    font-size: var(--fs-md);
+  }
+
+  .how h3 .num {
+    font-size: var(--fs-xl);
+  }
+
+  .how li p,
+  .marks li p {
+    font-size: var(--fs-sm);
+    line-height: 1.7;
+  }
+
+  .how-pace {
+    margin-top: 32px;
+    font-size: var(--fs-base);
+  }
+
+  .marks ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+
+  .marks li {
+    display: grid;
+    grid-template-columns: 68px minmax(0, 1fr);
+    gap: 16px;
+    align-items: center;
+  }
+
+  .marks svg {
+    width: 68px;
+    height: 68px;
+    margin: 0;
+  }
+
+  .marks h3 {
+    font-size: var(--fs-md);
+  }
+
+  .marks li p {
+    margin-top: 2px;
+  }
+}
+
+/* ---------- The small print ---------- */
+.kept,
+.fine {
+  width: 100%;
+  margin: 26px 0 28px;
+  border: 2px solid var(--text);
+  border-collapse: collapse;
+  font-size: var(--fs-base);
+  line-height: 1.75;
+}
+
+.kept th,
+.kept td {
+  padding: 12px 16px;
+  border: 2px solid var(--text);
+  text-align: left;
+  vertical-align: top;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.kept thead th {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+}
+
+.kept tbody th {
+  width: 26%;
+  font-weight: 800;
+}
+
+.kept td:last-child {
+  width: 30%;
+}
+
+.plain .kept-mark {
+  margin-left: 0.4em;
+  white-space: nowrap;
+}
+
+#token {
+  scroll-margin-top: calc(var(--header-h) + 20px);
+}
+
+.fine > div {
+  display: grid;
+  grid-template-columns: 6.6em minmax(0, 1fr);
+}
+
+.fine > div + div {
+  border-top: 2px solid var(--text);
+}
+
+.fine dt,
+.fine dd {
+  margin: 0;
+  padding: 12px 16px;
+}
+
+.fine dt {
+  border-right: 2px solid var(--text);
+  font-weight: 800;
+}
+
+@media (min-width: 641px) {
+  .plain .kept-more summary {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .kept,
+  .fine {
+    font-size: var(--fs-sm);
+  }
+
+  .kept thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .kept,
+  .kept tbody,
+  .kept tr,
+  .kept th,
+  .kept td,
+  .kept tbody th,
+  .kept td:last-child {
+    display: block;
+    width: auto;
+    border: 0;
+  }
+
+  .kept {
+    border: 2px solid var(--text);
+  }
+
+  .kept tbody tr + tr {
+    border-top: 2px solid var(--text);
+  }
+
+  .kept tbody th,
+  .kept td {
+    padding: 0 12px;
+  }
+
+  .kept tbody th {
+    padding-top: 10px;
+    font-size: var(--fs-base);
+  }
+
+  .kept td:last-child {
+    padding-bottom: 10px;
+    color: var(--muted);
+  }
+
+  .kept td::before {
+    content: attr(data-l) ': ';
+    font-weight: 700;
+  }
+
+  .fine > div {
+    grid-template-columns: 5em minmax(0, 1fr);
+  }
+
+  .fine dt,
+  .fine dd {
+    padding: 8px 10px;
   }
 }
 
 .plain {
-  max-width: 34em;
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 72px 0 24px;
+  padding: 0 0 24px;
   font-size: var(--fs-lg);
   line-height: 2;
   overflow-wrap: anywhere;
@@ -172,7 +501,9 @@
 }
 
 .plain p {
+  max-width: 40em;
   margin: 0 0 1em;
+  text-wrap: pretty;
 }
 
 .plain ul {
@@ -261,7 +592,6 @@
 
 @media (max-width: 640px) {
   .plain {
-    padding-top: 40px;
     font-size: var(--fs-base);
     line-height: 1.95;
   }

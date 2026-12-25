@@ -54,6 +54,16 @@ export function pageOgFile(base: string, pathname: string): string {
   return `og/pages/${rest.split('/').filter(Boolean).join('-') || 'home'}.png`;
 }
 
+/** The cards that may stand for a page, its own first and then those of the pages above it (a day of the log: the log). */
+export function pageOgFiles(base: string, pathname: string): string[] {
+  const names = pageOgFile(base, pathname).slice('og/pages/'.length, -'.png'.length);
+  const head = base.endsWith('/') ? base : `${base}/`;
+  const parts = (pathname.startsWith(head) ? pathname.slice(head.length) : pathname).split('/').filter(Boolean);
+  const above = parts.slice(0, -1).map((_, i) => parts.slice(0, parts.length - 1 - i).join('-'));
+  // The pages of a tag are the wall of games with fewer posters.
+  return [names, ...above.map((p) => (p === 'tags' ? 'games' : p))].map((n) => `og/pages/${n}.png`);
+}
+
 export function logPath(base: string): string {
   return joinBase(base, 'log/');
 }

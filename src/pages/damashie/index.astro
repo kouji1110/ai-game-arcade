@@ -18,7 +18,7 @@ const most = Math.max(...walls.map(([, , empty]) => empty));
 const at = (i: number) => walls.filter(([, , empty]) => empty > i).map(([c]) => `is-${c}`);
 ---
 
-<BaseLayout title="だまし絵" description="ぜんぶかたむいて見えるのに、定規をあてると、どの額もまっすぐ。玉は何色ある？　こっちを向きつづけるねこなど、「しかけ」のつまみが付いただまし絵と、耳をだます音。">
+<BaseLayout roomsOn="light" title="だまし絵" description="ぜんぶかたむいて見えるのに、定規をあてると、どの額もまっすぐ。玉は何色ある？　こっちを向きつづけるねこなど、「しかけ」のつまみが付いただまし絵と、耳をだます音。">
   <section class="nw-wall" data-nawa style={style}>
     <ol class="nw-grid">
       <li class="nw-title">

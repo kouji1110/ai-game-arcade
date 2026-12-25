@@ -9,7 +9,7 @@ import { ROOMS, arrivals } from '../../lib/gallery-rooms';
 const works = publishedArtworks(await getCollection('artworks'));
 ---
 
-<BaseLayout title="ギャラリー" description="AIがプログラムで描いた絵の展示室。行ってみる絵、さわると変わる絵、写真にしか見えない絵。多くは、ひらくたびにちがう絵になります。">
+<BaseLayout roomsOn="dark" title="ギャラリー" description="AIがプログラムで描いた絵の展示室。行ってみる絵、さわると変わる絵、写真にしか見えない絵。多くは、ひらくたびにちがう絵になります。">
   <div class="gal" data-gal>
     <DailyPrint works={works} />
     {[arrivals(works), ...ROOMS].map((room) => <GalleryRoom room={room} works={works} />)}

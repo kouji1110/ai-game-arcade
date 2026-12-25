@@ -181,6 +181,75 @@
   color: var(--on-accent);
 }
 
+main {
+  --rooms-h: 66px;
+}
+
+/* Large letters on a phone: four rooms take two rows. */
+@media (max-width: 470px) {
+  html[data-text='large'] main:has(> .rooms > :nth-child(4)) {
+    --rooms-h: 126px;
+  }
+}
+
+/* On the first wall of the page itself: the row lies over the top border of what follows, which is of that wall's colour
+   (a background goes on under a transparent border), so a wall that changes by the day needs nothing here. */
+.rooms.is-over {
+  --chip: rgb(255 255 255 / 0.16);
+  --chip-on: #ffffff;
+  --chip-text: #ffffff;
+  --chip-on-text: #0f1014;
+  position: relative;
+  z-index: 3;
+  align-content: center;
+  height: var(--rooms-h);
+  margin: 0;
+}
+
+.rooms.is-over.on-light,
+.rooms.is-over:has(+ .gal > .on-light) {
+  --chip: rgb(255 255 255 / 0.5);
+  --chip-on: #0f1014;
+  --chip-text: #0f1014;
+  --chip-on-text: #ffffff;
+}
+
+@media (prefers-color-scheme: light) {
+  .rooms.is-over.on-theme {
+    --chip: rgb(255 255 255 / 0.6);
+    --chip-on: #0f1014;
+    --chip-text: #0f1014;
+    --chip-on-text: #ffffff;
+  }
+}
+
+.rooms.is-over + * {
+  margin-top: calc(var(--rooms-h) * -1);
+}
+
+.rooms.is-over + :not(.gal),
+.rooms.is-over + .gal > .daily-print {
+  border-top: var(--rooms-h) solid transparent;
+}
+
+.rooms.is-over a {
+  background: var(--chip);
+  color: var(--chip-text);
+}
+
+.rooms.is-over small {
+  color: inherit;
+}
+
+.rooms.is-over a[aria-current] {
+  background: var(--chip-on);
+  color: var(--chip-on-text);
+}
+
+.rooms.is-over a:focus-visible {
+  outline-color: var(--chip-on);
+}
+
 /* いま動いている、のしるし: the run number and the time to the next one. */
 .live {
   position: relative;
@@ -422,7 +491,7 @@ html[data-text='large'] .live-next {
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 860px) {
   .rooms a {
     flex-direction: column;
     justify-content: center;
@@ -435,7 +504,9 @@ html[data-text='large'] .live-next {
     font-size: var(--fs-2xs);
     line-height: 1.2;
   }
+}
 
+@media (max-width: 480px) {
   /* The magnifier stands for さがす (still read out). */
   .find-link span {
     position: absolute;
@@ -493,13 +564,14 @@ html[data-text='large'] .live-next {
     background: var(--hi);
   }
 
-  .is-inside .rooms {
+  .is-inside .rooms:not(.is-over) {
     margin-top: 10px;
   }
 }
 
 @media (max-width: 640px) {
   .is-inside .logo-word,
+  .is-inside .find-link span,
   .is-inside .doors small,
   html[data-text='large'] .is-inside .doors small {
     position: absolute;
@@ -521,7 +593,9 @@ html[data-text='large'] .live-next {
   }
 
   .is-inside .find-link {
+    justify-content: center;
     width: 40px;
+    padding: 0;
     background: none;
   }
 

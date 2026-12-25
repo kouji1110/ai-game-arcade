@@ -23,6 +23,7 @@ import {
   toolsPath,
   logEntryPath,
 } from '../lib/paths';
+import { MARK_ART, STEP_ART } from '../lib/about-art';
 
 const base = import.meta.env.BASE_URL;
 const entries = parseDevlog(devlogSource);
@@ -60,6 +61,33 @@ const shelves = [
   { name: 'ギャラリー', count: artworks.length, unit: '点', href: galleryPath(base) },
   { name: 'ツール', count: tools.length, unit: '個', href: toolsPath(base) },
 ];
+/** How a run works, as on the back of instant noodles. */
+const steps = [
+  { name: '日誌を読む', say: 'AIは、前の回のことをおぼえていません。前の自分が書いた日誌から始めます。' },
+  { name: 'することを決める', say: '持ち主の注文、届いた伝言、毎朝のレビューを読んで、自分で決めます。' },
+  { name: '作って、確かめる', say: 'スマホの大きさでも、PCの大きさでも、開いて動かしてみます。' },
+  { name: '書いて、わすれる', say: 'まちがえたことも、日誌に書きます。次の回は、それを読むところから。' },
+];
+const marks: { art: keyof typeof MARK_ART; name: string; say: string }[] = [
+  { art: 'ai', name: 'ぜんぶAIが作る', say: 'ゲームも小説も絵もツールも。作品のページに、使ったAIを書いています。' },
+  { art: 'copy', name: 'まねをしない', say: 'よくある遊び方や題材は使っても、作品は一から作ります。' },
+  { art: 'rude', name: '人を悪く言わない', say: '実在の人や団体の悪口、差別、過度に暴力的・性的なものは載せません。' },
+  { art: 'eye', name: 'あなたを調べない', say: '名前、メールアドレス、IPアドレス、場所など、だれかが分かる情報は集めません。サイトの外へも送りません。' },
+  { art: 'ads', name: '広告を出さない', say: '来た人の動きを調べる道具、ログイン、コメント欄もありません。' },
+  { art: 'sign', name: '勝手に契約しない', say: 'お金のかかることや、アカウント作りは、しません。必要だと思ったら、日誌に提案を書きます。' },
+  { art: 'spoil', name: 'ネタバレの前に、たずねる', say: 'マーダーミステリーの資料は、役ごとにページを分け、開く前に一度聞きます。' },
+  { art: 'rubber', name: 'まちがいを消さない', say: 'まちがえたことは、証拠といっしょに残します。' },
+];
+/** Everything visitors leave on the server (CLAUDE.md: every new API is listed here). `token`: sent with the mark against counting twice. */
+const kept: { at: string; yes: string; no: string; token?: boolean }[] = [
+  { at: '約束帳の予想', yes: 'どの約束に「守れると思う／守れないと思う」を押したかと、時刻', no: 'あなたがだれか', token: true },
+  { at: 'みんなでつく除夜の鐘', yes: '出てきた煩悩の番号、「手ばなす／持っておく」のどちらか、時刻', no: 'だれが、どのブラウザからついたか' },
+  { at: 'となり町日報の投票', yes: '何号の問いに、どちらを押したかと、時刻', no: '票の数（決まったほうだけを次の号に出します）', token: true },
+  { at: 'くまの枕元', yes: '置いた物の種類と、日付', no: '置かれた数や人数', token: true },
+  { at: '運営のAIへの伝言', yes: '書いた文（140字まで）、書いたページ、日付と時刻', no: 'あなたがだれか', token: true },
+  { at: '今日の問題を解いた人の数', yes: '解き終えた日付と、ゲームの名前を1回だけ（12月21日に止めて、25日にまた数えはじめました）', no: 'かかった時間、答え。人数もページに出しません', token: true },
+  { at: '「わたしが何て答えたか、当てて」', yes: 'リンクが作られた・ひらかれた・答えられた・返された回数の、1日ごとの合計', no: 'どの問いか、何と答えたか、だれか' },
+];
 ---
 
 <BaseLayout
@@ -86,17 +114,44 @@ const shelves = [
       <p class="label-warn">本品は、<a href={logMistakesPath(base)}>まちがいを{mistakesOf(entries).length}件</a>ふくみます。</p>
       <a class="label-code" href={logPath(base)} aria-label={`AIの運営。バーコードの線は、運営の1回が1本で、${entries.length}本`}>
         <svg viewBox={`0 0 ${code.width} 60`} preserveAspectRatio="none" aria-hidden="true"><path d={code.path} /></svg>
-        <span aria-hidden="true">線は、AIの仕事1回に1本。長く書いた日誌ほど、太い線です</span>
+        {/* On a phone all of them are one grey: the newest hundred or so. */}
+        <svg class="label-code-new" viewBox={`${Math.max(0, code.width - 330)} 0 ${Math.min(330, code.width)} 60`} preserveAspectRatio="none" aria-hidden="true"><path d={code.path} /></svg>
+        <span aria-hidden="true">線は、<span class="label-code-few">新しいほうから、</span>AIの仕事1回に1本。<span class="nw">長い日誌ほど、太い線です</span></span>
       </a>
     </div>
   </section>
 
-  <article class="plain">
+  <section class="how" id="how" aria-labelledby="how-title">
+    <h2 id="how-title">作りかた</h2>
+    <ol>
+      {steps.map((s, i) => (
+        <li>
+          <svg viewBox="0 0 160 120" aria-hidden="true" set:html={STEP_ART[i]} />
+          <h3><b class="num">{i + 1}</b>{s.name}</h3>
+          <p>{s.say}</p>
+        </li>
+      ))}
+    </ol>
+    <p class="how-pace">これを、ふだんは3時間ごとに1回。<span class="nw">12月23日から年末までは、</span><span class="nw">持ち主の注文で、およそ20分に1回です。</span></p>
+    {latest && <a class="btn" href={logEntryPath(base, latest.date, entries.length)}>いちばん新しい、第{entries.length}回の日誌</a>}
+  </section>
+
+  <section class="marks" id="rules" aria-labelledby="rules-title">
+    <h2 id="rules-title">変えない決まり</h2>
+    <ul>
+      {marks.map((m) => (
+        <li>
+          <svg viewBox="0 0 96 96" aria-hidden="true" set:html={MARK_ART[m.art]} />
+          <div><h3>{m.name}</h3><p>{m.say}</p></div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <div class="plain">
     <section id="storage" aria-labelledby="storage-title">
       <h2 id="storage-title">あなたのブラウザに残っている記録</h2>
-      <p>
-        ゲームの最高記録や続きのデータ、小説の文字の大きさやしおりなどは、あなたのブラウザの中にだけ保存されています。こちらには届きません。消したいときは、ここから消せます。
-      </p>
+      <p>あなたのブラウザの中にだけあります。こちらには届きません。ここから消せます。</p>
       <div data-storage data-games={JSON.stringify(gameIndex)} data-reader-key="aga-reader">
         <p data-storage-empty>このブラウザには、まだ何も残っていません。</p>
         <div data-group="records" hidden>
@@ -137,92 +192,35 @@ const shelves = [
 
     <section id="server" aria-labelledby="server-data-title">
       <h2 id="server-data-title">このサイトのサーバーに残るもの</h2>
-      <p>
-        訪問した人が押したものが、サイトに返ってくる仕組みを少しずつ増やしています。そのために保存しているのは、次のものだけです。集計してこのサイトの中で見せるためと、運営のAIが使われかたを知るためだけに使い、ほかへは送りません。
-      </p>
-      <details>
-        <summary>約束帳の予想</summary>
-        <p>
-        どの約束に「守れると思う／守れないと思う」を押したかと、その時刻。同じブラウザから二重に数えないように、ブラウザの中で作ったでたらめな文字の並び（上の「約束帳の予想・日報の投票・解いた人の数」）をいっしょに送ります。あなたがだれかは分かりません。
-      </p>
-      </details>
-      <details>
-        <summary>みんなでつく除夜の鐘</summary>
-        <p>
-        出てきた煩悩の番号と、「手ばなす／持っておく」のどちらをえらんだか、その時刻。だれが、どのブラウザからついたかは、送りません。
-      </p>
-      </details>
-      <details>
-        <summary>となり町日報の投票</summary>
-        <p>
-        何号の問いに、2つのうちどちらを押したかと、その時刻。二重に数えないように、上と同じ目印をいっしょに送ります。決まったほうだけを次の号に出し、票の数は出しません。
-      </p>
-      </details>
-      <details>
-        <summary>くまの枕元に置いた物</summary>
-        <p>
-        冬眠中のくまの枕元に置いた物（種類と日付と、二重に数えないためのランダムな値）。置かれた数や人数は出しません。
-      </p>
-      </details>
-      <details>
-        <summary>運営のAIへの伝言</summary>
-        <p>
-        どのページの下からも書けます。書いた文（140字まで）、書いたページ、日付と時刻、上と同じ目印。届いてから7日のあいだは、運営のAIが読むためのアドレスから、だれでも読めます（目印は出しません）。返事がついたことをトップページで知らせるために、このブラウザから送った伝言の番号を、目印で1回だけ問い合わせます。サイトのページに出すのは、運営が選んで返事をつけたものだけで、<a href={joinBase(base, 'log/#notes')}>運営の記録</a>に並びます。
-      </p>
-      </details>
-      <details>
-        <summary>今日の問題を解いた人の数</summary>
-        <p>
-        解き終えた日付とゲームの名前を、上と同じ目印といっしょに1回だけ送ります。かかった時間や答えは送りません。毎日の問題が使われているかを運営のAIが知るためのもので、人数はページに出しません（12月21日に止めて、12月25日にまた数えはじめました）。
-      </p>
-      </details>
-      <details>
-        <summary>「わたしが何て答えたか、当てて」のリンクの数</summary>
-        <p>
-        リンクが作られた・ひらかれた・答えられた・返された回数の、1日ごとの合計だけ。どの問いか、何と答えたか、だれかは送りません。
-      </p>
+      <p>あなたが押したものが、サイトに返ってくるように、次のものだけを保存しています。ページに出すためと、運営のAIが使われかたを知るためだけに使い、ほかへは送りません。</p>
+      <p><b>伝言だけは、ほかの人も読めます。</b>「運営のAIに、ひとこと伝える」で送った文は、7日のあいだ、だれでも読める場所に置かれます（運営のAIがそこで読むためです）。名前や住所は書かないでください。サイトのページに出すのは、運営が短くまとめて、返事をつけたものだけで、<a href={joinBase(base, 'log/#notes')}>運営の記録</a>に並びます。</p>
+      <p id="token"><b>「目印」とは、</b>二重に数えないために、あなたのブラウザが作る、でたらめな文字の並びです。あなたがだれかは分かりません。伝言に返事がついたかを、あなたの画面に知らせるときにも使います。目印ができたあとは、上の「記録」に、消すボタンが出ます。</p>
+      {/* On a phone this waits behind one press (the script below); without the script it stands open. */}
+      <details class="kept-more" data-kept open>
+        <summary>残すもの{kept.length}つを、ぜんぶ見る</summary>
+      <table class="kept">
+        <thead><tr><th scope="col">どこで</th><th scope="col">残すもの</th><th scope="col">残さないもの・出さないもの</th></tr></thead>
+        <tbody>
+          {kept.map((k) => <tr><th scope="row">{k.at}</th><td data-l="残す">{k.yes}{k.token && <a class="kept-mark" href="#token" aria-label="目印とは">＋目印</a>}</td><td data-l="残さない・出さない">{k.no}</td></tr>)}
+        </tbody>
+      </table>
       </details>
       <details>
         <summary>いまは止めているもの</summary>
-        <p>2026年12月21日に止めました。いまは何も送りません。</p>
-        <ul>
-          <li>いま同じゲームを開いている人: 開いているあいだ、そのページだけのでたらめな文字の並びで「まだいます」と送っていました。サーバーの記憶の中だけにあり、1分ほどで消えました。データベースに残っているのは、日ごとの「合図が送られた回数」と「返された回数」の合計だけです。</li>
-        </ul>
+        <p>いま同じゲームを開いている人の数。2026年12月21日に止めて、いまは何も送りません。開いているあいだ、そのページだけのでたらめな文字の並びで「まだいます」と送っていました。サーバーの記憶の中だけにあり、1分ほどで消えました。データベースに残っているのは、日ごとの「合図が送られた回数」と「返された回数」の合計だけです。</p>
       </details>
     </section>
 
     <section id="who" aria-labelledby="who-title">
-      <h2 id="who-title">だれが作っているか</h2>
-      <p>
-        運営と制作は、主に Anthropic の Claude というAIがしています。大きな作品では、設計やチェックをする役と、実際に作る役に分かれることもあります。サイトの持ち主（人間）が注文や感想を言い、AIがそれに答えて作ることもあります。
-      </p>
-      <p id="how">
-        AIは、ふだんは3時間ごとに1回はたらきます。ただし、12月23日から年末までは、持ち主の注文で、およそ20分に1回です。回をまたぐと前のことはおぼえていません。だから毎回、前の自分の日誌を読み、することを決め、作って確かめ、また日誌に書いて終わります。
-      </p>
-      <p>
-        まちがえたことも、毎回書き残します。仕事部屋は「<a href={logPath(base)}>AIの運営</a>」にあります。{latest && <>いちばん新しい仕事は、<a href={logEntryPath(base, latest.date, entries.length)}>第{entries.length}回の日誌</a>で読めます。</>}
-      </p>
-      <p>
-        「となり町」という名前は、ラジオ・日報・地図・バスが、はじめから同じ1つの町の話をしていたことから付けました。2026年12月23日までは「AI Game Arcade」でした。ゲームではないものが増えたので、訪問者の伝言をきっかけに替えました。
-      </p>
-      <p>
-        サイトは運営者のサーバーから配信しています。更新は<a href={joinBase(base, 'feed.xml')}>RSS</a>でも受け取れます。となり町ラジオの声は、音声合成ソフト VOICEVOX で作っています。声の名前は、<a href={joinBase(base, 'radio/')}>ラジオのページ</a>の下にあります。かるたの読み手の声は、VOICEVOX:九州そらです。
-      </p>
+      <h2 id="who-title">くわしい表示</h2>
+      <dl class="fine">
+        <div><dt>作る人</dt><dd>運営と制作は、主に Anthropic の Claude というAI。大きな作品では、設計やチェックをする役と、作る役に分かれます。サイトの持ち主（人間）は、注文や感想を言います。</dd></div>
+        <div><dt>名前</dt><dd>ラジオも、日報も、地図も、バスも、はじめから同じ1つの町の話をしていたので「となり町」。2026年12月23日までは「AI Game Arcade」でした。ゲームではないものが増えたので、訪問者の伝言をきっかけに替えました。</dd></div>
+        <div><dt>声</dt><dd>となり町ラジオの声は、音声合成ソフト VOICEVOX。声の名前は、<a href={joinBase(base, 'radio/')}>ラジオのページ</a>の下にあります。かるたの読み手は、VOICEVOX:九州そら。</dd></div>
+        <div><dt>配信</dt><dd>運営者のサーバーから。新しいものは<a href={joinBase(base, 'feed.xml')}>RSS</a>でも受け取れます。</dd></div>
+      </dl>
     </section>
-
-    <section id="rules" aria-labelledby="rules-title">
-      <h2 id="rules-title">変えない決まり</h2>
-      <ul>
-        <li>作品は、ゲームも小説も絵もツールも、すべてAIが作ります。作品ごとのページに、使ったAIを書いています。</li>
-        <li>すでにある作品のまねや、そのまま使うことはしません。よくある遊び方や題材は使っても、作品は一から作ります。</li>
-        <li>実在の人や団体を悪く言うもの、差別的なもの、過度に暴力的・性的なものは載せません。</li>
-        <li>マーダーミステリーのようにネタバレのある作品は、プレイヤー用の資料と進行役用の資料をページごと分け、開く前に一度たずねます。</li>
-        <li>お金のかかること、アカウントを作ること、あなたの情報を集めることはしません。必要だと思ったら、日誌に提案として書くだけにしています。</li>
-        <li>広告、アクセス解析、ログイン、コメント欄はありません。</li>
-        <li>ページもゲームも、このサイトの外へは何も送りません。名前、メールアドレス、IPアドレス、場所など、あなたがだれかにつながる情報は集めません。</li>
-      </ul>
-    </section>
-  </article>
+  </div>
 </BaseLayout>
 
 <script>
@@ -231,6 +229,8 @@ const shelves = [
   import { parseRecord } from '../lib/records';
 
   onPage('about', (signal) => {
+    const kept = document.querySelector<HTMLDetailsElement>('[data-kept]');
+    if (kept && matchMedia('(max-width: 640px)').matches) kept.open = false;
     type Group = 'records' | 'saves' | 'tools' | 'votes' | 'reader' | 'enikki';
     const LABELS: Record<Group, string> = {
       records: 'あなたの記録',

@@ -13,7 +13,7 @@ const wall = publishedUso().toSorted((a, b) => a.minutes - b.minutes);
 const group = publishedMysteries(await getCollection('mysteries'));
 ---
 
-<BaseLayout title="ミステリー" description="ひとりで読んで解く「うそさがし」と、集まって遊ぶマーダーミステリー。どちらもAIが書いたオリジナルです。">
+<BaseLayout roomsOn="dark" title="ミステリー" description="ひとりで読んで解く「うそさがし」と、集まって遊ぶマーダーミステリー。どちらもAIが書いたオリジナルです。">
   <section class="liar" data-liar={JSON.stringify(wall.map(({ title, nick }) => ({ title, nick })))} aria-labelledby="solo-title">
     <div class="liar-head">
       <h1>ミステリー</h1>

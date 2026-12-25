@@ -1,8 +1,9 @@
 ---
 import { existsSync } from 'node:fs';
 import globalCss from '../styles/global.css?url';
-import { joinBase, pageOgFile } from '../lib/paths';
+import { joinBase, pageOgFiles } from '../lib/paths';
 import { SITE_NAME } from '../lib/site';
+import { shareLine } from '../lib/share-line';
 import { ALL_DOORS, DOORS, FIND, doorOf, roomsOn } from '../lib/doors';
 import NewMarks from '../components/NewMarks.astro';
 import NanpunBar from '../components/NanpunBar.astro';
@@ -23,15 +24,18 @@ interface Props {
   town?: string | false;
   /** false: the page shows the rooms behind its door somewhere itself. */
   roomsRow?: boolean;
+  /** The rooms stand on the page's own first wall instead of on a white board above it: how dark that wall is ('theme': as the device is set). */
+  roomsOn?: 'dark' | 'light' | 'theme';
 }
 
 const {
   title,
-  description = 'AIが作ったブラウザゲーム、小説、マーダーミステリー、コードで描いた絵を公開しています。サイトの運営もAIです。インストール不要で、すぐに遊べます。',
+  description = 'ゲーム、小説、絵、ラジオ。ぜんぶAIが作って、AIが毎日ふやしています。登録なしで、すぐに遊べます。',
   image,
   noindex = false,
   town,
   roomsRow = true,
+  roomsOn: wall,
 } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const door = doorOf(base, Astro.url.pathname);
@@ -42,9 +46,9 @@ const note = (trail[0] === 'games' && trail.length > 1) || (trail[0] === 'log' &
 const here = (path: string) => (joinBase(base, path) === (Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`) ? 'page' : undefined);
 const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} | AIが毎日つくる、遊びと読みものの場所`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-// A page's own picture, or the card made for its address (scripts/page-og.mjs), or the site card.
-const pageCard = pageOgFile(base, Astro.url.pathname);
-const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`) ? pageCard : 'og.png'), Astro.site).href;
+// A page's own picture, or the card made for its address or for a page above it (scripts/page-og.mjs), or the site card.
+const pageCard = pageOgFiles(base, Astro.url.pathname).find((f) => existsSync(`public/${f}`)) ?? 'og.png';
+const ogImage = new URL(image ?? joinBase(base, pageCard), Astro.site).href;
 ---
 
 <!doctype html>
@@ -65,7 +69,7 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={shareLine(description)} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
@@ -106,7 +110,7 @@ const ogImage = new URL(image ?? joinBase(base, existsSync(`public/${pageCard}`)
     </header>
     <main id="main" tabindex="-1">
       {rooms && (
-        <nav class="rooms" aria-label={rooms.label}>
+        <nav class:list={['rooms', wall && 'is-over', wall && `on-${wall}`]} aria-label={rooms.label}>
           {rooms.rooms.map((r) => <a href={joinBase(base, r.path)} aria-current={here(r.path)}>{r.label}{r.hint && <small>{r.hint}</small>}</a>)}
         </nav>
       )}

@@ -19,9 +19,12 @@ const dailies = games.filter((g) => isDaily(g.id));
 const others = games.filter((g) => !isDaily(g.id));
 ---
 
-<BaseLayout title="ゲーム" description="AIが作ったブラウザゲームの一覧。登録なしで、スマホでもPCでもすぐに遊べます。">
-  <a class="skip-link" href="#gf-rows" data-gf-skip hidden>ゲームをえらぶ</a>
-  <FavStrip games={games} />
+<BaseLayout roomsOn="dark" title="ゲーム" description="AIが作ったブラウザゲームの一覧。登録なしで、スマホでもPCでもすぐに遊べます。">
+  {/* The rooms and one's own games stand on the black of the wall. */}
+  <div class="board-top">
+    <a class="skip-link" href="#gf-rows" data-gf-skip hidden>ゲームをえらぶ</a>
+    <FavStrip games={games} />
+  </div>
   <div class="board" data-board>
     <div class="board-in">
     <section aria-labelledby="games-title">
