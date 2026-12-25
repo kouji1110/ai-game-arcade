@@ -11,6 +11,8 @@ export const YOU_HIDE_KEY = 'aga-you-hide';
 export const NIKKI_KEY = 'aga-nikki';
 /** The picture diary of /kodomo/: a sentence and a small picture for each game a child played that day. */
 export const ENIKKI_KEY = 'aga-enikki';
+/** アルバム: what was written with each picture (src/lib/album.ts); the pictures are in IndexedDB under the same name. */
+export const ALBUM_KEY = 'aga-album';
 /** sessionStorage: a plan of 「いま、何分ありますか」 under way. */
 export const PLAN_KEY = 'aga-nanpun';
 export const HEAVY_KEY = 'aga-heavy';

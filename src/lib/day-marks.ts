@@ -56,6 +56,33 @@ export function markText(m: DayMark): string {
   return (m.unit === '秒' ? seconds(m.value) : `${m.value < 0 ? '−' : ''}${Math.abs(m.value)}点`) + (m.hints ? `・ヒント${m.hints}回` : '');
 }
 
+export interface WeekCell {
+  /** The day of the week, 「土」. */
+  day: string;
+  /** 「14」, 「2:40」, or empty on a day without a mark. */
+  text: string;
+  best: boolean;
+  today: boolean;
+}
+/** The seven days up to this one, for somebody who has at least two of them; the best is marked, no other is judged. */
+export function weekCells(list: readonly DayMark[], game: string, today: string): WeekCell[] {
+  const days = Array.from({ length: 7 }, (_, i) => shiftYmd(today, i - 6));
+  const marks = days.map((d) => markOf(list, game, d));
+  const there = marks.filter((m): m is DayMark => !!m);
+  if (there.length < 2) return [];
+  const worth = (m: DayMark) => (m.unit === '秒' ? -m.value - m.hints * 1e6 : m.value);
+  const top = Math.max(...there.map(worth));
+  return days.map((d, i) => {
+    const m = marks[i];
+    return {
+      day: '日月火水木金土'[new Date(`${d}T00:00:00Z`).getUTCDay()]!,
+      text: !m ? '' : m.unit === '秒' ? `${Math.floor(m.value / 60)}:${String(m.value % 60).padStart(2, '0')}` : `${m.value < 0 ? '−' : ''}${Math.abs(m.value)}`,
+      best: !!m && worth(m) === top,
+      today: i === 6,
+    };
+  });
+}
+
 /** きのう / 12月26日, seen from a day. */
 export const dayName = (date: string, today: string): string => (date === shiftYmd(today, -1) ? 'きのう' : `${Number(date.slice(5, 7))}月${Number(date.slice(8))}日`);
 

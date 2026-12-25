@@ -37,6 +37,7 @@ describe('siteStorage', () => {
       'aga-kasa',
       'aga-hako',
       'aga-enikki',
+      'aga-album',
     ];
     expect(siteStorage(keys, slugs)).toEqual({
       records: ['arcade:record:star-catcher'],
@@ -45,6 +46,7 @@ describe('siteStorage', () => {
       votes: ['aga-kuma', 'aga-voter', 'aga-votes'],
       reader: ['aga-film', 'aga-hako', 'aga-hours', 'aga-kasa', 'aga-lives', 'aga-reader', 'aga-seen', 'aga-shiori', 'aga-textsize', 'aga-tsuzuki', 'aga-uso'],
       enikki: ['aga-enikki'],
+      album: ['aga-album'],
     });
   });
 

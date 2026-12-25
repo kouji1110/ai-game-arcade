@@ -631,7 +631,7 @@ function toTitle() {
   const st = currentStreak();
   const sl = $('streakLine');
   sl.hidden = !loadDays().length;
-  sl.textContent = st >= 2 ? st + '日続けています' : '今日の7日を' + loadDays().length + '日';
+  sl.textContent = st >= 2 ? st + '日続けています' : 'いままでに' + loadDays().length + '日';
   $('goHonest').hidden = !histRows(loadHist()).length;
   delete app.dataset.sky;
   show('title');

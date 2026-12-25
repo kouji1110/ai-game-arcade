@@ -37,7 +37,7 @@ export function todayRooms(day: string): readonly Room[] {
 const KYOU = todayRooms(dayOf(Date.now()));
 
 export const DOORS: readonly Door[] = [
-  { id: 'asobu', label: '遊ぶ', hint: 'ゲーム', rooms: [{ path: 'games/', label: 'ゲーム', hint: 'すぐ遊べる' }, { path: 'kodomo/', label: 'こどもと遊ぶ', hint: '小さい子と' }], also: ['tags/'] },
+  { id: 'asobu', label: '遊ぶ', hint: 'ゲーム', rooms: [{ path: 'games/', label: 'ゲーム', hint: 'すぐ遊べる' }, { path: 'kodomo/', label: 'こどもと遊ぶ', hint: '小さい子と' }, { path: 'games/album/', label: 'アルバム', hint: '遊んだ写真' }], also: ['tags/'] },
   {
     id: 'yomu', label: '読む', hint: '小説・謎とき', rooms: [
       { path: 'stories/', label: '小説', hint: '短編' }, { path: 'lives/', label: 'いくつもの一生', hint: '架空の人の年表' }, { path: 'mysteries/', label: 'ミステリー', hint: 'うそさがし' }, { path: 'nikki/', label: '交換日記', hint: '14日間' },

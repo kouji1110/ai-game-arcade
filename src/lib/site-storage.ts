@@ -1,5 +1,6 @@
 import { RECORD_PREFIX } from './records';
 import {
+  ALBUM_KEY,
   BORN_KEY,
   BOX_KEY,
   CROSS_KEY,
@@ -65,12 +66,15 @@ export interface SiteStorage {
   reader: string[];
   /** A child's picture diary (`aga-enikki`): on its own, so that nobody deletes it with the marks. */
   enikki: string[];
+  /** The list of アルバム (`aga-album`). Its pictures are in IndexedDB; the album sweeps out those without a line. */
+  album: string[];
 }
 
 export function siteStorage(keys: readonly string[], slugs: readonly string[]): SiteStorage {
-  const result: SiteStorage = { records: [], saves: [], tools: [], votes: [], reader: [], enikki: [] };
+  const result: SiteStorage = { records: [], saves: [], tools: [], votes: [], reader: [], enikki: [], album: [] };
   for (const key of [...keys].sort()) {
     if (key.startsWith(RECORD_PREFIX)) result.records.push(key);
+    else if (key === ALBUM_KEY) result.album.push(key);
     else if (key === ENIKKI_KEY) result.enikki.push(key);
     else if (key.startsWith(TOOL_PREFIX) || key === KAGI_KEY) result.tools.push(key);
     else if (key === VOTER_KEY || key === VOTES_KEY || key === NOTES_KEY || key === SOLVED_KEY || key === SHINBUN_KEY || key === LAB_KEY || key === KUMA_KEY) result.votes.push(key);

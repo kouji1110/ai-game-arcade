@@ -1,0 +1,341 @@
+/* アルバム: the black paper of an old album, words in white pencil. The same by day and by night. */
+/* The paper goes on down to the houses. */
+body:has(.alb) {
+  background: #2b2724;
+}
+
+body:has(.alb) .site-header {
+  background: var(--bg);
+}
+
+.alb {
+  --paper: #2b2724;
+  --pencil: #f7f1e6;
+  --soft: #cbbfae;
+  margin-inline: calc(50% - 50vw);
+  padding: 20px max(20px, calc(50vw - 620px)) 72px;
+  background: var(--paper);
+  color: var(--pencil);
+}
+
+.alb-head h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(3.2rem, 11vw, 7rem);
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.alb-head p,
+.alb-sec p,
+.alb-none {
+  margin: 0;
+  color: var(--soft);
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.alb-head p {
+  margin-top: 10px;
+}
+
+.alb-sec {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  margin: 40px 0 18px;
+}
+
+.alb-sec h2 {
+  margin: 0;
+  color: inherit;
+  font-family: var(--display);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+}
+
+.alb-sec .alb-how {
+  flex-basis: 100%;
+}
+
+.alb-down {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--pencil);
+  font-weight: 700;
+}
+
+.alb-down[hidden] {
+  display: none;
+}
+
+.alb-frames,
+.alb-day ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Sixteen. On a phone two of them take a whole row. */
+.alb-frames {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: 22px 16px;
+}
+
+.alb-frames .is-big {
+  grid-column: span 2;
+}
+
+.alb :is(li > a, li > button) {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.alb-pic {
+  position: relative;
+  display: grid;
+  aspect-ratio: 16 / 10;
+  transition: transform 0.2s var(--ease);
+}
+
+/* An empty place: four corners of paper, and in them what is to be seen there. */
+.alb-frames li:not(.is-filled) .alb-pic {
+  place-content: center;
+  padding: 12px 16px;
+  background: var(--c, #57504a);
+  color: var(--ci, #fff);
+  text-align: center;
+}
+
+.alb-frames li:not(.is-filled) .alb-pic::before {
+  --w: 24px 24px no-repeat;
+  position: absolute;
+  inset: -6px;
+  background:
+    linear-gradient(135deg, var(--pencil) 17px, transparent 17px) 0 0 / var(--w),
+    linear-gradient(225deg, var(--pencil) 17px, transparent 17px) 100% 0 / var(--w),
+    linear-gradient(45deg, var(--pencil) 17px, transparent 17px) 0 100% / var(--w),
+    linear-gradient(315deg, var(--pencil) 17px, transparent 17px) 100% 100% / var(--w);
+  content: '';
+}
+
+.alb-say {
+  font-family: var(--display);
+  font-size: var(--fs-base);
+  font-weight: 800;
+  line-height: 1.35;
+  text-wrap: balance;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.is-big .alb-say {
+  font-size: var(--fs-2xl);
+}
+
+.alb-from {
+  display: block;
+  margin-top: 10px;
+  color: var(--soft);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.is-filled .alb-from {
+  color: var(--pencil);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+/* A print: white round it, put in by hand and never quite straight. */
+.alb-pic.is-shot {
+  border: 6px solid #fff;
+  background: #fff;
+  rotate: -1.2deg;
+}
+
+li:nth-child(3n) .alb-pic.is-shot {
+  rotate: 1.5deg;
+}
+
+li:nth-child(4n + 1) .alb-pic.is-shot {
+  rotate: 0.5deg;
+}
+
+.alb-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.alb-pic img:not([src]) {
+  visibility: hidden;
+}
+
+.alb-pic.is-gone::after {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  color: #5b5e6a;
+  font-size: var(--fs-xs);
+  content: 'もう残っていません';
+}
+
+@media (hover: hover) {
+  .alb :is(li > a, li > button):hover .alb-pic {
+    transform: scale(1.03);
+  }
+}
+
+.alb :is(a, button):focus-visible {
+  outline: 3px solid var(--hi);
+  outline-offset: 6px;
+}
+
+/* Written by the script: letters the page's cut of the heading font may not have. */
+.alb-day h3 {
+  margin: 0 0 14px;
+  color: inherit;
+  font-family: var(--sans);
+  font-size: var(--fs-lg);
+}
+
+.alb-day + .alb-day {
+  margin-top: 34px;
+}
+
+.alb-day ul {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 16px;
+}
+
+.alb-none .btn {
+  display: flex;
+  width: fit-content;
+  margin-top: 16px;
+}
+
+.alb-more {
+  margin-top: 28px;
+  background: var(--pencil);
+  color: #0f1014;
+}
+
+.alb-one {
+  width: min(920px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  padding: clamp(10px, 2vw, 20px);
+  border: 0;
+  background: #fff;
+  color: #0f1014;
+}
+
+.alb-one::backdrop {
+  background: rgb(20 17 15 / 0.86);
+}
+
+.alb-one img {
+  display: block;
+  width: 100%;
+  max-height: 62dvh;
+  object-fit: contain;
+}
+
+.alb-one-text {
+  padding: 14px 4px;
+}
+
+.alb-one h2 {
+  margin: 0;
+  color: inherit;
+  font-family: var(--sans);
+  font-size: var(--fs-xl);
+}
+
+.alb-one p {
+  margin: 6px 0 0;
+  white-space: pre-line;
+}
+
+.alb-one .alb-one-day {
+  color: #5b5e6a;
+  font-size: var(--fs-sm);
+}
+
+.alb-one-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.alb-one .btn-quiet {
+  background: #e8e9ee;
+  color: #0f1014;
+}
+
+@media (min-width: 700px) {
+  .alb-frames .is-big {
+    grid-column: auto;
+  }
+
+  .alb-frames .is-big .alb-say {
+    font-size: var(--fs-base);
+  }
+
+  .alb-frames {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 34px 26px;
+  }
+
+  .alb-day ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 30px 26px;
+  }
+
+  .alb-pic.is-shot {
+    border-width: 9px;
+  }
+}
+
+/* Thirteen, and three of two by two: five columns, full. */
+@media (min-width: 1000px) {
+  .alb-frames {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .alb-frames :is(.is-big, .is-wide) {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+
+  .alb-frames :is(.is-big, .is-wide) .alb-say {
+    font-size: var(--fs-3xl);
+  }
+
+  .alb-day ul {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alb-pic {
+    transition: none;
+  }
+}

@@ -10,8 +10,9 @@ import NoteForm from '../../components/NoteForm.astro';
 import NextPicks from '../../components/NextPicks.astro';
 import RubyTitle from '../../components/RubyTitle.astro';
 import { DAILY_FACES } from '../../lib/daily';
+import { WISHES } from '../../lib/album';
 import { firstSentence, publishedGames, tagLabel } from '../../lib/games';
-import { gamesPath, playPath, tagPath, thumbnailPath } from '../../lib/paths';
+import { gamesPath, joinBase, playPath, tagPath, thumbnailPath } from '../../lib/paths';
 import { pic } from '../../lib/pic';
 
 export const getStaticPaths = (async () => {
@@ -46,6 +47,8 @@ const first = firstSentence(description);
 // 「夜の団地。」 alone says too little to stand large.
 const lead = first.length < 9 ? first + firstSentence(description.slice(first.length)) : first;
 const more = description.slice(lead.length).trim();
+/** The pictures アルバム waits for from this game. */
+const wishes = WISHES.filter((w) => w.slug === game.id).map(({ id, say }) => ({ id, say }));
 const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
 ---
 
@@ -115,6 +118,10 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
     <RecordBadge slug={game.id} variant="detail" />
     {/* The day's puzzle just done: what was got, beside the last time (src/lib/day-marks.ts). */}
     <p class="day-line" data-day-line data-faces={JSON.stringify(faces)} hidden><b data-day-got></b><span data-day-before></span><span data-day-next></span></p>
+    {/* この1週間: the last seven days of the day's puzzle, for somebody who has two of them. */}
+    <ol class="day-week" data-day-week aria-label="この1週間" hidden></ol>
+    {/* アルバム: the picture this game is asked for, and after a round where its picture went (src/lib/album.ts). */}
+    <p class="album-line" data-album-line data-wishes={JSON.stringify(wishes)} hidden><span data-album-say></span><a href={joinBase(base, 'games/album/')}>アルバムを見る</a></p>
     <div class="player-actions">
       <button type="button" id="share-btn" class="share-btn" data-slug={game.id} data-title={title} hidden aria-describedby="share-preview">結果をコピー</button>
       <button type="button" id="card-btn" class="card-btn" data-img={cardImage} hidden>画像にする</button>
@@ -179,9 +186,10 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
   import { parseResultImage, parseResultMessage, startsNextRound, shareBody, shareLabel, sharePreview, shareText } from '../../lib/share';
   import { CARD_H, CARD_W, cardBody, cardFileName, drawShareCard } from '../../lib/share-card';
   import { DAILY_GAMES, dailyKey, dailyPick, parseDays, shiftYmd } from '../../lib/daily';
-  import { addMark, compareLine, markBefore, markOf, markText, parseDayMark, parseMarks } from '../../lib/day-marks';
+  import { addMark, compareLine, markBefore, markOf, markText, parseDayMark, parseMarks, weekCells } from '../../lib/day-marks';
   import { DAYS_KEY } from '../../lib/storage-keys';
   import { jstDayKey } from '../../lib/artworks';
+  import { keepShot, readShots } from '../../scripts/album-store';
   import { gameZoom } from '../../lib/game-zoom';
   import { DAILY_BUTTONS, DAILY_HASH, begins, isNewTo } from '../../lib/quick-start';
   import { FAV_KEY, parseFavs, toggleFav } from '../../lib/favorites';
@@ -307,6 +315,43 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
     void loop();
     return { send: (kind: HereSignal) => void call(kind) };
   }
+
+  /** What stands under the title about アルバム: the picture still missing from this game, or where the last one went. */
+  const albumLine = (after?: { wish?: { say: string } }) => {
+    const line = document.querySelector<HTMLElement>('[data-album-line]');
+    const said = line?.querySelector<HTMLElement>('[data-album-say]');
+    if (!line || !said) return;
+    const taken = new Set(readShots().map((s) => s.wish));
+    const open = (JSON.parse(line.dataset.wishes ?? '[]') as { id: string; say: string }[]).find((w) => !taken.has(w.id));
+    said.textContent = after?.wish ? `「${after.wish.say}」が撮れました` : after ? `この回の写真をアルバムに入れました${open ? `。まだ撮れていないのは「${open.say}」` : ''}` : open ? `撮りたい写真：${open.say}` : '';
+    line.hidden = !said.textContent;
+  };
+  onPage('game-album', () => albumLine());
+
+  const dayWeek = () => {
+    const row = document.querySelector<HTMLElement>('[data-day-week]');
+    const slug = document.querySelector<HTMLElement>('[data-fav]')?.dataset.fav ?? '';
+    if (!row) return;
+    let cells: ReturnType<typeof weekCells> = [];
+    try {
+      cells = weekCells(parseMarks(localStorage.getItem(DAYS_KEY)), slug, jstDayKey(new Date()));
+    } catch {
+      /* no storage: no row */
+    }
+    row.replaceChildren(...cells.map((c) => {
+      const li = document.createElement('li');
+      li.classList.toggle('is-best', c.best);
+      const day = document.createElement('small');
+      day.textContent = c.today ? 'きょう' : c.day;
+      const got = document.createElement('b');
+      got.textContent = c.text || '・';
+      if (!c.text) got.setAttribute('aria-label', 'なし');
+      li.append(day, got);
+      return li;
+    }));
+    row.hidden = !cells.length;
+  };
+  onPage('game-week', dayWeek);
 
   onPage('game-fav', () => {
     const btn = document.querySelector<HTMLButtonElement>('[data-fav]');
@@ -594,7 +639,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       const picks = document.querySelector('.next-picks');
       const head = document.querySelector('.game-head');
       if (picks && head && head.nextElementSibling !== picks) head.after(picks);
-      document.querySelector('.game-title')?.after(...document.querySelectorAll('[data-day-line]'));
+      document.querySelector('.game-title')?.after(...document.querySelectorAll('[data-day-line], [data-day-week], [data-album-line]'));
     };
     /** きのうの自分とくらべる: kept when the day's puzzle ends; what is better is said over the result. */
     const keepDay = (data: unknown) => {
@@ -612,6 +657,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       } catch {
         return;
       }
+      dayWeek();
       const put = (name: string, text: string) => {
         const el = line.querySelector<HTMLElement>(`[data-day-${name}]`);
         if (el) el.textContent = text;
@@ -813,6 +859,12 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       refreshShare();
       keepDay(event.data);
       played = true;
+      if (lastImage)
+        void keepShot(shareSlug, text, lastImage).then((kept) => {
+          if (!kept || signal.aborted) return;
+          albumLine(kept);
+          if (kept.wish) showSolved(`「${kept.wish.say}」がアルバムに入りました`);
+        });
       // On a computer it moves below the edge of the window, where nobody is looking.
       if (!touchMode.matches) nextUp();
       if (playSend) playSend.hidden = false;

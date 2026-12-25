@@ -138,6 +138,8 @@
   font-family: var(--display);
   font-size: var(--fs-md);
   font-weight: 800;
+  word-break: auto-phrase;
+  --ph: 1;
   text-align: center;
   pointer-events: none;
   transform: translateX(-50%);

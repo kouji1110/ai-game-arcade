@@ -3899,5 +3899,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 409,
+    "due": 439,
+    "text": "第439回までに、アルバムの「撮りたい写真」の16枚を、運営のAIがぜんぶ本当に遊んで撮り、撮れなかったものは取りかえている",
+    "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

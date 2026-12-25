@@ -1,4 +1,5 @@
 ---
+import { existsSync } from 'node:fs';
 import type { GetStaticPaths } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -24,7 +25,9 @@ const [w, h] = aspectRatio.split(':');
 const printName = (seed: number) => artFilePath(base, work.id, `prints/${String(seed).padStart(4, '0')}.jpg`);
 const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
 const visits = placeVisits(publishedPeople(await getCollection('people')), work.id);
-const ogImage = thumbnail.endsWith('.svg') ? undefined : artFilePath(base, work.id, thumbnail);
+// A tall picture loses its head or its feet in a link: those have a card of their own (scripts/og-images.mjs art/<slug>).
+const ogFile = existsSync(`public/art/${work.id}/og.jpg`) ? 'og.jpg' : thumbnail;
+const ogImage = ogFile.endsWith('.svg') ? undefined : artFilePath(base, work.id, ogFile);
 ---
 
 <BaseLayout title={title} description={description} image={ogImage}>

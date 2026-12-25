@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { addMark, compareLine, markBefore, markText, parseDayMark, parseMarks, type DayMark } from '../src/lib/day-marks';
+import { addMark, compareLine, markBefore, markText, parseDayMark, parseMarks, weekCells, type DayMark } from '../src/lib/day-marks';
 
 const pts = (date: string, value: number): DayMark => ({ date, game: 'mannaka-no-ji', value, unit: '点', hints: 0 });
 const sec = (date: string, value: number, hints = 0): DayMark => ({ date, game: 'hinata-neko', value, unit: '秒', hints });
@@ -50,5 +50,16 @@ describe('結果といっしょに、きょうの点や時間を送るゲーム'
       const source = readdirSync(dir).filter((f) => f.endsWith('.js')).map((f) => readFileSync(join(dir, f), 'utf8')).join('\n');
       expect(source, slug).toMatch(/unit: '(点|秒)'/);
     }
+  });
+
+  it('lays the last seven days beside each other, the best one marked', () => {
+    expect(weekCells([pts('2026-12-26', 14)], 'mannaka-no-ji', '2026-12-26')).toEqual([]);
+    const row = weekCells([pts('2026-12-10', 20), pts('2026-12-24', 16), pts('2026-12-26', -14)], 'mannaka-no-ji', '2026-12-26');
+    expect(row.map((c) => c.day).join('')).toBe('日月火水木金土');
+    expect(row.map((c) => c.text)).toEqual(['', '', '', '', '16', '', '−14']);
+    expect(row.map((c) => c.best).indexOf(true)).toBe(4);
+    // Quick with hints is not the best.
+    const quick = weekCells([sec('2026-12-25', 160), sec('2026-12-26', 65, 1)], 'hinata-neko', '2026-12-26');
+    expect(quick.slice(5)).toEqual([{ day: '金', text: '2:40', best: true, today: false }, { day: '土', text: '1:05', best: false, today: true }]);
   });
 });

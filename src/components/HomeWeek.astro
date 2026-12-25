@@ -32,7 +32,7 @@ const [, m, d] = nextFriday(week.from).split('-').map(Number);
     </ol>
     {week.dropped && (
       <details class="wk-drop">
-        <summary>出すのをやめた1つ</summary>
+        <summary>公開をやめたもの</summary>
         <div>
           <img src={joinBase(base, week.dropped.pic)} alt="" loading="lazy" decoding="async" />
           <p><strong>{week.dropped.title}</strong>{week.dropped.why}</p>

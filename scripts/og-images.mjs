@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Usage: node scripts/og-images.mjs [slug ...]
+// Usage: node scripts/og-images.mjs [slug ...]   a tall artwork: art/<slug> (its thumbnail stands where a game has its poster)
 // Renders each game's thumbnail to a 1200x630 og.png (1.91:1, the large link-card size; link previews ignore SVG)
 // and sets "ogImage": "og.png" in its game.json. Needs Playwright with Chromium.
 // The game's poster stands on the left (scripts/game-posters.mjs), its title and first sentence beside it, the same
@@ -19,7 +19,8 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const playDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'play');
 const requested = process.argv.slice(2);
-const slugs = requested.length ? requested : readdirSync(playDir);
+const { arts = [], games: asked = [] } = Object.groupBy(requested, (a) => (a.startsWith('art/') ? 'arts' : 'games'));
+const slugs = requested.length ? asked : readdirSync(playDir);
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const fonts = join(process.env.POSTER_FONTS ?? '/tmp/fonts', 'node_modules', '@fontsource', 'm-plus-1');
@@ -52,7 +53,24 @@ function note(slug, jsonPath, game) {
 // PW_CHANNEL=chrome uses the Chrome already on this machine instead of Playwright's own browser.
 const browser = await chromium.launch({ args: ['--allow-file-access-from-files'], ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}) });
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+/** The picture on the left, title and first sentences beside it. */
+async function tallCard(work, picture, out) {
+  await page.goto(pathToFileURL(join(playDir, '..', '..', 'templates', 'title.css')).href);
+  await page.setContent(withPoster(work, `data:image/jpeg;base64,${readFileSync(picture).toString('base64')}`));
+  await page.evaluate(async () => {
+    await Promise.all([document.fonts.ready, document.images[0].decode()]);
+    const p = document.querySelector('p');
+    while (p.children.length > 1 && p.getBoundingClientRect().bottom > 500) p.lastChild.remove();
+  });
+  await page.screenshot({ path: out, ...(out.endsWith('.jpg') ? { quality: 86 } : {}) });
+}
 try {
+  for (const slug of arts) {
+    const dir = join(playDir, '..', slug);
+    const work = JSON.parse(readFileSync(join(dir, 'work.json'), 'utf8'));
+    await tallCard(work, join(dir, work.thumbnail), join(dir, 'og.jpg'));
+    console.log(`og.png written for ${slug}`);
+  }
   for (const slug of slugs) {
     const jsonPath = join(playDir, slug, 'game.json');
     const game = JSON.parse(readFileSync(jsonPath, 'utf8'));
@@ -60,14 +78,7 @@ try {
     const file = join(playDir, slug, game.thumbnail);
     const poster = join(playDir, slug, 'poster.jpg');
     if (existsSync(poster) && !existsSync(join(playDir, slug, 'band.jpg'))) {
-      await page.goto(pathToFileURL(join(playDir, '..', '..', 'templates', 'title.css')).href);
-      await page.setContent(withPoster(game, `data:image/jpeg;base64,${readFileSync(poster).toString('base64')}`));
-      await page.evaluate(async () => {
-        await Promise.all([document.fonts.ready, document.images[0].decode()]);
-        const p = document.querySelector('p');
-        while (p.children.length > 1 && p.getBoundingClientRect().bottom > 500) p.lastChild.remove();
-      });
-      await page.screenshot({ path: join(playDir, slug, 'og.png') });
+      await tallCard(game, poster, join(playDir, slug, 'og.png'));
       note(slug, jsonPath, game);
       continue;
     }

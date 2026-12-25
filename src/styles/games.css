@@ -273,6 +273,73 @@
   fill: currentColor;
 }
 
+.day-week {
+  display: grid;
+  flex-basis: 100%;
+  grid-template-columns: repeat(7, minmax(0, 72px));
+  gap: 4px;
+  order: 5;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day-week[hidden] {
+  display: none;
+}
+
+.day-week li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 2px;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  text-align: center;
+}
+
+.day-week small {
+  color: var(--muted);
+  font-size: var(--fs-2xs);
+}
+
+.day-week b {
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.day-week .is-best {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.day-week .is-best small {
+  color: inherit;
+}
+
+.album-line {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+  order: 5;
+  margin: 0;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.album-line[hidden] {
+  display: none;
+}
+
+.album-line a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text);
+  font-weight: 700;
+}
+
 /* After the day's puzzle: what was got, beside the last time. */
 .day-line {
   display: flex;
@@ -328,7 +395,7 @@ html .game-head + .next-picks {
     display: none;
   }
 
-  .game-head .day-line {
+  .game-head :is(.day-line, .day-week, .album-line) {
     order: 0;
   }
 }

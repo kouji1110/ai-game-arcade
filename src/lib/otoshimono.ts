@@ -48,7 +48,7 @@ export const LOST: readonly Lost[] = [
     },
   },
   {
-    id: 'poi', name: '紙をはった、まるいわく', owner: 'art:koori-no-shita',
+    id: 'poi', name: '金魚すくいの、やぶれた紙', owner: 'art:koori-no-shita',
     front: 'うすい紙のまん中に穴。わくのふちに氷がついています。',
     back: 'すかして見ると、穴は尾びれのある形です。金魚にしては、ひげがあります。',
     thanks: '「ああ、ゆうべ、これで鯉をすくおうとした人がいたよ。氷をわって、まじめな顔でね」',

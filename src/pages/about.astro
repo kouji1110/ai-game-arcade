@@ -187,6 +187,11 @@ const kept: { at: string; yes: string; no: string; token?: boolean }[] = [
           <p>「こどもと遊ぶ」で遊んだ日の小さな絵と文。絵は60枚までで、古いものから消えます。どこにも送っていません。</p>
           <button type="button" data-clear="enikki">えにっきを消す</button>
         </div>
+        <div data-group="album" hidden>
+          <h3>アルバムの写真</h3>
+          <p>ゲームを遊び終えたときの写真と、その日づけと結果の文。1つのゲームで5枚まで、ぜんぶで160枚までで、古いものから消えます（「撮りたい写真」の枠に入ったものは残ります）。どこにも送っていません。1枚ずつなら<a href={joinBase(base, 'games/album/')}>アルバム</a>で消せます。</p>
+          <button type="button" data-clear="album">アルバムの写真をぜんぶ消す</button>
+        </div>
         <p data-storage-status role="status" aria-live="polite"></p>
       </div>
     </section>
@@ -228,11 +233,12 @@ const kept: { at: string; yes: string; no: string; token?: boolean }[] = [
   import { onPage } from '../lib/page-life';
   import { siteStorage, slugOfKey } from '../lib/site-storage';
   import { parseRecord } from '../lib/records';
+  import { ALBUM_KEY } from '../lib/storage-keys';
 
   onPage('about', (signal) => {
     const kept = document.querySelector<HTMLDetailsElement>('[data-kept]');
     if (kept && matchMedia('(max-width: 640px)').matches) kept.open = false;
-    type Group = 'records' | 'saves' | 'tools' | 'votes' | 'reader' | 'enikki';
+    type Group = 'records' | 'saves' | 'tools' | 'votes' | 'reader' | 'enikki' | 'album';
     const LABELS: Record<Group, string> = {
       records: 'あなたの記録',
       saves: 'ゲームの続きと設定',
@@ -240,6 +246,7 @@ const kept: { at: string; yes: string; no: string; token?: boolean }[] = [
       votes: '約束帳の予想・日報の投票・解いた人の数',
       reader: '表示の設定・しおり・新着マーク・お気に入り',
       enikki: 'こどもの えにっき',
+      album: 'アルバムの写真',
     };
 
     const root = document.querySelector<HTMLElement>('[data-storage]');
@@ -268,7 +275,7 @@ const kept: { at: string; yes: string; no: string; token?: boolean }[] = [
       const render = () => {
         const found = siteStorage(readKeys(), slugs);
         let any = false;
-        for (const group of ['records', 'saves', 'tools', 'votes', 'reader', 'enikki'] as Group[]) {
+        for (const group of ['records', 'saves', 'tools', 'votes', 'reader', 'enikki', 'album'] as Group[]) {
           const box = root.querySelector<HTMLElement>(`[data-group="${group}"]`)!;
           const keys = found[group];
           box.hidden = keys.length === 0;
@@ -289,7 +296,7 @@ const kept: { at: string; yes: string; no: string; token?: boolean }[] = [
               li.append(name, label);
               list.append(li);
             }
-          } else if (group !== 'tools' && group !== 'votes' && group !== 'enikki') {
+          } else if (group !== 'tools' && group !== 'votes' && group !== 'enikki' && group !== 'album') {
             // One line per game, however many keys it keeps.
             const titles = new Set(keys.map((k) => games[slugOfKey(k, slugs) ?? '']?.title ?? k));
             for (const title of titles) {
@@ -315,6 +322,7 @@ const kept: { at: string; yes: string; no: string; token?: boolean }[] = [
             /* storage unavailable: nothing to remove */
           }
         }
+        if (group === 'album') indexedDB.deleteDatabase(ALBUM_KEY);
         render();
         status.textContent = `${LABELS[group]}を消しました。`;
       });

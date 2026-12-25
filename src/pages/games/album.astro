@@ -1,0 +1,82 @@
+---
+import { readFileSync } from 'node:fs';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { WISHES } from '../../lib/album';
+import { OWN_SCREEN, sheetIn } from '../../lib/game-sheet';
+import { publishedGames } from '../../lib/games';
+import { gamePath, gamesPath } from '../../lib/paths';
+
+/** アルバム: the pictures of the visitor's own rounds, kept in their browser, and sixteen frames that wait (src/lib/album.ts). */
+const base = import.meta.env.BASE_URL;
+const games = new Map(publishedGames(await getCollection('games')).map((g) => [g.id, g.data.title]));
+const frames = WISHES.filter((w) => games.has(w.slug)).map((w) => ({
+  ...w,
+  title: games.get(w.slug)!,
+  wall: sheetIn(readFileSync(`public/play/${w.slug}/index.html`, 'utf8')) ?? OWN_SCREEN[w.slug],
+}));
+/** Hung twice as large. */
+const BIG = new Set(['zenin', 'juunen']);
+/** Only where there are five columns. */
+const WIDE = 'sento';
+const about = JSON.stringify(Object.fromEntries([...games].map(([id, title]) => [id, { title, href: gamePath(base, id) }])));
+---
+
+<BaseLayout roomsOn="dark" title="アルバム" description="遊び終えたゲームの写真が、自分で入っていくアルバム。撮りたい写真は16枚あります。">
+  <div class="alb" data-album data-games={about}>
+    <header class="alb-head">
+      <h1>アルバム</h1>
+      <p>遊び終えたゲームの写真がここに入ります。<span class="nw">見られるのは、このブラウザだけです。</span></p>
+    </header>
+    <section aria-labelledby="alb-wish">
+      <div class="alb-sec">
+        <h2 id="alb-wish">撮りたい写真</h2>
+        <p data-album-count>{frames.length}枚</p>
+        <a class="alb-down" href="#alb-days" data-album-down hidden></a>
+        <p class="alb-how">枠を押すとゲームが開きます。わざと失敗しないと撮れない写真もあります。</p>
+      </div>
+      <ol class="alb-frames">
+        {frames.map((f) => (
+          <li class:list={{ 'is-big': BIG.has(f.id), 'is-wide': f.id === WIDE }} data-wish={f.id} style={f.wall && `--c: ${f.wall.sheet}; --ci: ${f.wall.ink}`}>
+            <a href={gamePath(base, f.slug)}>
+              <span class="alb-pic"><span class="alb-say">{f.say}</span></span>
+              <span class="alb-from">{f.title}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+    <section aria-labelledby="alb-days">
+      <div class="alb-sec">
+        <h2 id="alb-days">そのほかの写真</h2>
+        <p data-album-all></p>
+      </div>
+      <div data-album-days>
+        <p class="alb-none">ほとんどのゲームは、終わりまで遊ぶと写真が1枚できます。<a class="btn btn-hi" href={gamesPath(base)}>ゲームをえらぶ</a></p>
+      </div>
+      <button type="button" class="btn alb-more" data-album-more hidden>前の写真も見る</button>
+    </section>
+    <dialog class="alb-one" data-album-one aria-labelledby="alb-one-title">
+      <img alt="" data-one-pic />
+      <div class="alb-one-text">
+        <h2 id="alb-one-title" data-one-title></h2>
+        <p data-one-text></p>
+        <p class="alb-one-day" data-one-day></p>
+      </div>
+      <div class="alb-one-row">
+        <button type="button" class="btn btn-hi" data-one-send>保存する</button>
+        <a class="btn btn-quiet" data-one-play>もう1回遊ぶ</a>
+        <button type="button" class="btn btn-quiet" data-one-drop>アルバムから消す</button>
+        <button type="button" class="btn btn-quiet" data-one-shut>とじる</button>
+      </div>
+    </dialog>
+  </div>
+</BaseLayout>
+
+<script>
+  import '../../scripts/album-page';
+</script>
+
+<style is:global>
+  @import '../../styles/album.css';
+</style>
