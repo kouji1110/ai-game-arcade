@@ -48,6 +48,8 @@ const SAME: readonly (readonly string[])[] = [
   ['カメ', '亀'], ['猫', 'ねこ', 'ネコ'], ['犬', 'いぬ', 'イヌ'], ['長ぐつ', '長靴', 'ながぐつ'], ['みかん', 'ミカン', '蜜柑'], ['羊', 'ひつじ', 'ヒツジ'],
   ['手袋', '手ぶくろ', 'てぶくろ'], ['かぎ', '鍵'], ['布団', 'ふとん'], ['お年玉', 'おとしだま'], ['割り勘', '割りかん', 'わりかん'], ['部長', 'ぶちょう'],
   ['子ども', 'こども', '子供'], ['おばあさん', 'おばあちゃん', '祖母'], ['おじいさん', 'おじいちゃん', '祖父'], ['金魚', 'きんぎょ'], ['卵', '玉子', 'たまご'],
+  ['席替え', '席決め', '席順'], ['決める', 'きめる'], ['食べる', 'たべる'], ['送る', 'おくる'], ['分ける', 'わける'], ['包む', 'つつむ'], ['並べる', 'ならべる'],
+  ['選ぶ', 'えらぶ'], ['探す', 'さがす'], ['数える', 'かぞえる'], ['歩く', 'あるく'], ['走る', 'はしる'], ['眠る', '眠い', 'ねむる', 'ねむい'], ['電車', 'でんしゃ'], ['雪', 'ゆき'],
 ];
 export const sameAs = (term: string): readonly string[] =>
   SAME.find((g) => g.includes(term)) ?? (term === 'かめ' ? sameAs('カメ') : [term]);
@@ -77,6 +79,8 @@ export interface Found {
   work: SagasuWork;
   /** The title itself has the word. */
   titled: boolean;
+  /** How many of the words the title has. */
+  named: number;
   hits: Hit[];
   /** How many times the words come up in the texts. */
   count: number;
@@ -105,7 +109,7 @@ function find(works: readonly SagasuWork[], terms: readonly (readonly string[])[
     const full = lines.filter((l) => terms.every((t) => has(l.f, t)));
     const some = full.length ? full : lines.filter((l) => terms.some((t) => has(l.f, t)));
     const hits = some.map(({ line, f }) => ({ ...line, at: placesOf(f, terms, loose) }));
-    return [{ work, titled: terms.every((t) => has(head, t)), hits, count: hits.reduce((n, h) => n + h.at.length, 0) }];
+    return [{ work, titled: terms.every((t) => has(head, t)), named: terms.filter((t) => has(head, t)).length, hits, count: hits.reduce((n, h) => n + h.at.length, 0) }];
   });
 }
 
@@ -151,9 +155,9 @@ export function piecesOf(query: string): { words: string; kind?: SagasuKind } {
   return { words: words.join(' '), kind };
 }
 
-/** Titles first, then the works where the word comes up most. */
+/** Titles first (「席をきめる」 leads to 「席替え」: one of its words is in the title), then the works where the word comes up most. */
 export const ranked = (found: readonly Found[]): Found[] =>
-  found.toSorted((a, b) => Number(b.titled) - Number(a.titled) || b.count - a.count);
+  found.toSorted((a, b) => Number(b.titled) - Number(a.titled) || b.named - a.named || b.count - a.count);
 
 export interface Piece {
   s: string;

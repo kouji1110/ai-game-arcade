@@ -17,20 +17,17 @@ import { faceOf } from '../lib/road-faces';
 import FavStrip from '../components/FavStrip.astro';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { titleParts } from '../lib/title-parts';
 import PosterWall from '../components/PosterWall.astro';
 import { firstSentence, publishedGames } from '../lib/games';
-import { publishedStories, shelfEntries, storyLength } from '../lib/stories';
+import { publishedStories, shelfEntries } from '../lib/stories';
 import ShelfMarks from '../components/ShelfMarks.astro';
 import { publishedMysteries } from '../lib/mysteries';
 import { publishedArtworks } from '../lib/artworks';
 import HomeToday from '../components/HomeToday.astro';
 import HomeYou from '../components/HomeYou.astro';
 import NanpunLink from '../components/NanpunLink.astro';
-import BookCover from '../components/BookCover.astro';
-import UsoLink from '../components/UsoLink.astro';
 import { publishedUso } from '../data/uso';
-import TodayLife from '../components/TodayLife.astro';
+import HomeRead from '../components/HomeRead.astro';
 import { artworkPath, gamePath, gamesPath, logPath, toolPath, toolsPath, mysteryPath, usoPath, storiesPath, storyPath } from '../lib/paths';
 import devlogSource from '../../docs/devlog.md?raw';
 import { formatLogDate, parseDevlog } from '../lib/devlog';
@@ -56,16 +53,6 @@ const tools = publishedTools();
 // A serial counts as one work, as on the shelf of /stories/, and opens at its first episode.
 const shelf = shelfEntries(allStories);
 const storyWorks = shelf.length;
-/** The newest six on the shelf, each opening at its first episode. */
-const covers = shelf.slice(0, 6).map((entry) => {
-  const first = entry.kind === 'story' ? entry.story : (entry.episodes[0] ?? entry.latest);
-  return {
-    id: first.id,
-    title: entry.kind === 'story' ? first.data.title : entry.series,
-    info: entry.kind === 'story' ? `${storyLength(first).minutes}分` : `全${entry.episodes.length}話`,
-  };
-});
-const newestUso = publishedUso()[0];
 const base = import.meta.env.BASE_URL;
 const logEntries = parseDevlog(devlogSource);
 const latestLog = logEntries.at(-1);
@@ -171,49 +158,24 @@ const newYear = !!faceOf(jstDay(new Date()));
     <PosterWall games={homeGames} row={homeHow} />
   </section>
 
-  {
-    covers.length > 0 && (
-      <section class="home-section home-read" aria-labelledby="home-shelf-title">
-        <div class="sec-head">
-          <h2 id="home-shelf-title">読む</h2>
-          <span class="sec-count">小説、{lifePeople.length}人の一生、ミステリー</span>
-          <a class="sec-more" href={storiesPath(base)}>小説{storyWorks}作品を見る</a>
-        </div>
-        <ol class="books home-books">
-          {covers.map(({ id, title, info }) => (
-            <li>
-              <a class="book" href={storyPath(base, id)} data-new-id={`s:${id}`}>
-                <BookCover id={id} />
-                <span class="book-side">
-                  <span class="book-title-text">{titleParts(title).map((part) => <span class="nw">{part}</span>)}</span>
-                  <span class="book-info"><b>{info}</b></span>
-                  <span class="book-cap" data-mark-for={id}><span class="chip new-chip">新着</span></span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ol>
-        <div class="home-two">
-          <TodayLife />
-          {newestUso && <UsoLink item={newestUso} />}
-        </div>
-      </section>
-    )
-  }
+  {shelf.length > 0 && <HomeRead shelf={shelf} />}
 
   <HomeNew artworks={allArtworks.length} />
 
-  <section class="home-section" aria-labelledby="home-tools-title">
-    <div class="sec-head">
+  {/* 使う: a corner of the street of /tools/, an iron bar with four of its boards. */}
+  <section class="home-section home-street" aria-labelledby="home-tools-title">
+    <div class="hs-bar">
       <h2 id="home-tools-title">使う</h2>
-      <span class="sec-count">{toolGroup.title}使えるもの</span>
+      <span class="hs-when">{toolGroup.title}</span>
       <a class="sec-more" href={toolsPath(base)}>ツール{tools.length}本を見る</a>
     </div>
-    <ul class="home-tools">
+    <ul class="hs-row">
       {toolGroup.tools.slice(0, 4).map((tool) => (
         <li>
           <a href={toolPath(base, tool.slug)} data-new-id={`t:${tool.slug}`}>
-            <img {...pic(joinBase(base, `tools/thumbs/${tool.slug}.jpg`), 172, 260)} alt="" width="640" height="400" loading="lazy" decoding="async" />
+            <span class="st-hang">
+              <img {...pic(joinBase(base, `tools/thumbs/${tool.slug}.jpg`), 112, 280)} alt="" width="640" height="400" loading="lazy" decoding="async" />
+            </span>
             <strong>{tool.title}</strong>
           </a>
         </li>
@@ -430,10 +392,11 @@ const newYear = !!faceOf(jstDay(new Date()));
   @import '../styles/records.css';
   @import '../styles/games-wall.css';
   @import '../styles/games-fav.css';
-  @import '../styles/lives-today.css';
   @import '../styles/marks.css';
   @import '../styles/books.css';
   @import '../styles/nanpun-link.css';
+  @import '../styles/home-read.css';
+  @import '../styles/hang.css';
   @import '../styles/home-shelf.css';
   @import '../styles/home-big.css';
   @import '../styles/home-road.css';

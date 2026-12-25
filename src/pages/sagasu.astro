@@ -333,10 +333,11 @@ const years = works.filter((w) => w.k === '一生').reduce((n, w) => n + new Set
       $('none').hidden = found.length > 0 || near.length > 0;
       const lines = drawRows();
       // A title asked for comes first, right at the box; a common word in many titles has its lines there already.
-      const titled = found.filter((f) => f.titled);
+      // Of a phrase taken apart, one word in the title is enough.
+      const titled = found.filter((f) => f.titled || (taken && f.named));
       sum.hidden = !found.length;
       if (near.length) answer(`「${q}」はありません。もしかして`, near);
-      else answer(taken ? `「${taken.replaceAll(' ', '」と「')}」でさがしました。` : found.length ? '' : `「${q}」は、見つかりませんでした。`, (titled.length <= 3 || !lines ? titled.slice(0, 3) : []).map((f) => f.work));
+      else answer(taken ? `「${taken.replaceAll(' ', '」と「')}」でさがしました。` : found.length ? '' : `「${q}」は、見つかりませんでした。`, (taken || titled.length <= 3 || !lines ? titled.slice(0, 3) : []).map((f) => f.work));
       drawKinds();
       drawYears();
       drawList();

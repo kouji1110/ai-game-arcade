@@ -1,60 +1,141 @@
-/* Home: the newest covers, and the tools as pictures. */
-
-.home-books {
-  margin-bottom: 24px;
+/* 使う on the home page: an iron bar from edge to edge with the name of the door on it, and boards hanging from it (hang.css). */
+.home-street {
+  --edge: var(--ink);
+  --chain: var(--ink);
+  margin-inline: calc(50% - 50vw);
+  background: var(--surface);
 }
 
-.home-tools {
+@media (prefers-color-scheme: dark) {
+  .home-street {
+    --edge: var(--surface-2);
+    --chain: var(--muted);
+  }
+}
+
+.hs-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 80px;
+  padding: 8px max(24px, 50vw - var(--page) / 2);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.hs-bar h2 {
+  margin: 0;
+}
+
+.hs-when {
+  padding: 4px 14px;
+  border-radius: var(--r-sm);
+  background: var(--hi);
+  color: var(--on-hi);
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+}
+
+.hs-row {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  gap: 28px;
   margin: 0;
-  padding: 0;
+  padding: 0 max(24px, 50vw - var(--page) / 2) 48px;
   list-style: none;
 }
 
-.home-tools a {
+.hs-row li {
+  --drop: 26px;
+}
+
+.hs-row li:nth-child(2) {
+  --drop: 58px;
+}
+
+.hs-row li:nth-child(3) {
+  --drop: 38px;
+}
+
+.hs-row li:nth-child(4) {
+  --drop: 70px;
+}
+
+.hs-row a {
   display: grid;
-  gap: 10px;
+  gap: 12px;
   color: var(--text);
+  text-align: center;
   text-decoration: none;
 }
 
-.home-tools img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: var(--r-md);
-  transition: transform 0.2s var(--ease);
-}
-
-.home-tools a:hover img {
-  transform: translateY(-3px);
-}
-
-.home-tools strong {
+.hs-row strong {
   font-family: var(--display);
+  font-size: var(--fs-md);
   font-weight: 800;
   line-height: 1.45;
   word-break: auto-phrase;
   --ph: 1;
 }
 
-@media (max-width: 800px) {
-  .home-tools {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px 10px;
-  }
-
-  .home-tools li:nth-child(5) {
-    display: none;
+@media (prefers-reduced-motion: no-preference) {
+  .hs-row a:is(:hover, :focus-visible) .st-hang {
+    animation: st-swing 1.5s ease-in-out;
   }
 }
 
-@media (min-width: 720px) {
+@media (min-width: 641px) and (max-width: 800px) {
+  .hs-row {
+    gap: 18px;
+  }
 
-  .home-books {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 20px 16px;
+  .hs-row strong {
+    font-size: var(--fs-sm);
+  }
+}
+
+/* A phone: three boards, as three posters and three books stand above them. */
+@media (max-width: 640px) {
+  .hs-bar {
+    min-height: 60px;
+    gap: 10px;
+    padding: 6px 16px;
+  }
+
+  .hs-when {
+    display: none;
+  }
+
+  .hs-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding: 0 12px 20px;
+  }
+
+  .hs-row li:nth-child(n) {
+    --drop: 18px;
+  }
+
+  .hs-row li:nth-child(2) {
+    --drop: 34px;
+  }
+
+  .hs-row li:nth-child(n + 4) {
+    display: none;
+  }
+
+  .hs-row a {
+    gap: 6px;
+  }
+
+  .hs-row .st-hang img {
+    aspect-ratio: 4 / 3;
+    border-width: 3px 3px 8px;
+    object-fit: cover;
+  }
+
+  .hs-row strong {
+    font-size: var(--fs-sm);
   }
 }

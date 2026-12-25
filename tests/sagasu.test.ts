@@ -75,6 +75,15 @@ describe('nearTitles', () => {
     expect(piecesOf('のは').words).toBe('');
   });
 
+  it('puts a work first that has one of the words in its title', () => {
+    const seats: SagasuWork[] = [
+      { k: '小説', t: '朝の会', h: '/', l: [{ s: '席を決める。席を決めるのは先生。' }] },
+      { k: 'ゲーム', t: '席替え', h: '/', l: [{ s: '教室の席替えを決めるパズル。' }] },
+    ];
+    expect(search(seats, '席をきめる')).toEqual([]);
+    expect(ranked(search(seats, piecesOf('席をきめる').words)).map((f) => f.work.t)).toEqual(['席替え', '朝の会']);
+  });
+
   it('says nothing when nothing is near', () => {
     expect(near('ほげほげ')).toEqual([]);
     expect(near('や')).toEqual([]);

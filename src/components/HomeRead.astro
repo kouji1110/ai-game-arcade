@@ -1,0 +1,119 @@
+---
+/**
+ * 読む on the home page: the first words of a book, as large as they are inside it, beside a year of somebody's life and
+ * a case to solve; under them the newest books on a plank. The book and the year change with the day: the site is
+ * rebuilt several times a day, so today and the next two days are in the page and the browser shows its own date.
+ */
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { publishedUso } from '../data/uso';
+import { shiftYmd } from '../lib/daily';
+import { jstDay } from '../lib/dates';
+import { chapterYear, lifeHues, publishedPeople } from '../lib/lives';
+import { todayLife } from '../lib/lives-today';
+import { mysteryWall } from '../lib/mystery-walls';
+import { OPENINGS, inkOn, openingOf } from '../lib/openings';
+import { coverPath, lifePath, storiesPath, storyPath, usoPath } from '../lib/paths';
+import { pic } from '../lib/pic';
+import { storyLength, type ShelfEntry } from '../lib/stories';
+import { titleParts } from '../lib/title-parts';
+import BookCover from './BookCover.astro';
+import LifePicture from './LifePicture.astro';
+import MysteryCover from './MysteryCover.astro';
+
+interface Props {
+  shelf: readonly ShelfEntry<CollectionEntry<'stories'>>[];
+}
+const { shelf } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const works = shelf.map((entry) => {
+  const first = entry.kind === 'story' ? entry.story : (entry.episodes[0] ?? entry.latest);
+  return {
+    id: first.id,
+    title: entry.kind === 'story' ? first.data.title : entry.series,
+    info: entry.kind === 'story' ? `${storyLength(first).minutes}分` : `全${entry.episodes.length}話`,
+  };
+});
+const people = publishedPeople(await getCollection('people'));
+const hues = lifeHues(people);
+const today = jstDay(new Date());
+const days = [0, 1, 2].map((n) => {
+  const ymd = shiftYmd(today, n);
+  const opening = OPENINGS[openingOf(ymd)]!;
+  return { ymd, opening, work: works.find((w) => w.id === opening.id), life: todayLife(people, ymd) };
+});
+const uso = publishedUso()[0];
+---
+
+<section class="home-section hr" aria-labelledby="home-shelf-title">
+  <div class="sec-head">
+    <h2 id="home-shelf-title">読む</h2>
+    <span class="sec-count">小説、{people.length}人の一生、ミステリー</span>
+    <a class="sec-more" href={storiesPath(base)}>小説{works.length}作品を見る</a>
+  </div>
+  <div class="hr-wall">
+    {
+      days.map(({ ymd, opening, work }, i) => work && (
+        <a class:list={['hr-open', `is-${inkOn(opening.ground)}`]} style={`--g:${opening.ground}`} href={storyPath(base, work.id)} data-day-card={ymd} hidden={i > 0}>
+          <span class:list={['hr-words', { 'is-few': opening.lines.join('').length <= 45 && opening.lines.length < 3 }]}>{opening.lines.map((line) => <span>{line.split(/(\d+)/).map((part) => (/^\d+$/.test(part) ? <i>{part}</i> : part))}</span>)}</span>
+          <img {...pic(coverPath(base, work.id), 100, 230)} alt="" width="400" height="600" loading="lazy" decoding="async" />
+          <span class="hr-name">
+            <small>きょうの書き出し・{work.info}</small>
+            <strong>{titleParts(work.title).map((part) => <span class="nw">{part}</span>)}</strong>
+            <span class="btn">つづきを読む</span>
+          </span>
+        </a>
+      ))
+    }
+    {
+      days.map(({ ymd, life }, i) => life && (
+        <a class="hr-side hr-life hue" style={`--hue:${hues.get(life.person.id) ?? 0}`} href={lifePath(base, life.person.id, life.age + 1)} data-day-card={ymd} hidden={i > 0}>
+          <LifePicture slug={life.person.id} phone={150} wide={210} />
+          <strong>{life.person.data.short}、<b class="num">{life.age}</b>歳</strong>
+          <span class="hr-say">{life.person.data.born}年、{life.person.data.bornPlace}生まれ。{chapterYear(life.person.data.born, life.age)}年のこと。</span>
+          <span class="hr-lines">{life.lines[0]}</span>
+          <span class="btn">次の年、{life.age + 1}歳を読む</span>
+        </a>
+      ))
+    }
+    {
+      uso && (
+        <a class="hr-side hr-uso" style={`--g:${mysteryWall(uso.slug)}`} href={usoPath(base, uso.slug)} data-new-id={`u:${uso.slug}`}>
+          <MysteryCover slug={uso.slug} phone={150} wide={210} />
+          <strong>{uso.title}</strong>
+          <span class="hr-say">うそさがし・ひとりで約{uso.minutes}分</span>
+          <span class="hr-lines">{uso.summary}</span>
+          <span class="btn">読んでさがす</span>
+        </a>
+      )
+    }
+  </div>
+  <ol class="hr-plank books">
+    {
+      works.slice(0, 6).map(({ id, title, info }) => (
+        <li>
+          <a class="book" href={storyPath(base, id)} data-new-id={`s:${id}`}>
+            <BookCover id={id} />
+            <span class="book-side">
+              <span class="book-title-text">{titleParts(title).map((part) => <span class="nw">{part}</span>)}</span>
+              <span class="book-info"><b>{info}</b></span>
+              <span class="book-cap" data-mark-for={id}><span class="chip new-chip">新着</span></span>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<script>
+  import { onPage } from '../lib/page-life';
+  import { jstDay } from '../lib/dates';
+
+  onPage('home-read', () => {
+    const cards = [...document.querySelectorAll<HTMLElement>('[data-day-card]')];
+    const today = jstDay(new Date());
+    // A page older than its three days stays as it was built.
+    if (!cards.some((c) => c.dataset.dayCard === today)) return;
+    for (const c of cards) c.hidden = c.dataset.dayCard !== today;
+  });
+</script>

@@ -3617,9 +3617,9 @@
     "due": 407,
     "text": "第407回までに、「家電の局」の番組が、いまの56本から66本以上にふえている",
     "forecast": 50,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 403,
+    "reason": "13本ふえて、69本になった"
   },
   {
     "made": 378,
@@ -3824,9 +3824,9 @@
     "due": 430,
     "text": "第430回までに、「ことばでさがす」に「席をきめる」と打つと、ゲーム「席替え」がすすめに出る（いまは出ない）",
     "forecast": 45,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 403,
+    "reason": "「席をきめる」と打つと「席替え」がいちばん上に出る"
   },
   {
     "made": 401,
@@ -3842,6 +3842,15 @@
     "due": 432,
     "text": "第432回までに、「わざと負けたでしょ」に、いまはいない新しい相手が1人以上ふえている",
     "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 403,
+    "due": 433,
+    "text": "第433回までに、スマホで見たトップページの長さが、6画面以内におさまっている（いまは6.1画面）",
+    "forecast": 55,
     "result": null,
     "settled": null,
     "reason": ""

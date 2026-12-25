@@ -346,6 +346,14 @@
   cursor: pointer;
 }
 
+/* By keyboard: yellow, with a thick line standing off the round. */
+.peek:focus-visible {
+  background: var(--hi);
+  outline: 4px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #ffffff;
+}
+
 /* It glides along the edge, out of the way of the names (scripts/machi/marks.ts). */
 @media (prefers-reduced-motion: no-preference) {
   .peek {

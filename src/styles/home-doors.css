@@ -1,147 +1,26 @@
-/* The home page follows the doors of the header: 遊ぶ・読む・見る・使う・きょう, then the town's map for who is still undecided. */
-.home-two {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.home-two > * {
-  min-width: 0;
-}
-
-.home-two > .tl {
-  margin: 0;
-}
-
-/* 今日の1人 as one of two cards: the portrait, the year, the way on. Who it is stands on their own page. */
-.home-read .tl {
-  display: grid;
-}
-
-.home-read .tl-day {
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  align-items: start;
-}
-
-.home-read .tl-pic {
-  grid-row: 1 / 3;
-  align-self: center;
-  position: static;
-  width: auto;
-  max-width: none;
-  padding: 20px 0 20px 20px;
-}
-
-.home-read .tl-told {
-  padding: 22px 22px 0;
-}
-
-.home-read .tl-name {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: 0.35em;
-  margin-top: 8px;
-}
-
-.home-read .tl-name b {
-  margin-left: 0;
-  font-size: clamp(2.5rem, 4vw, 3.5rem);
-}
-
-.home-read .tl-when {
-  min-height: 0;
-  margin-bottom: 10px;
-}
-
-.home-read .tl-lines p {
-  font-size: var(--fs-md);
-  line-height: 1.85;
-}
-
-.home-read .tl-side {
-  align-self: end;
-  padding: 14px 22px 22px;
-}
-
-.home-read .tl-go {
-  margin: 0;
-}
-
-.home-read :is(.tl-q, .tl-desc, .tl-go .btn-quiet) {
-  display: none;
-}
-
-@media (max-width: 1000px) {
-  .home-two {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
+/* The home page follows the doors of the header: 遊ぶ・読む・見る・使う・きょう. */
 /* Phones: the picture and the name say enough on the way in; the words wait on the page itself. */
 @media (max-width: 640px) {
-  .home-two {
-    gap: 10px;
-  }
-
-  .home-books li:nth-child(n + 4),
-  .home-tools li:nth-child(n + 4),
   .ai-recent,
   .home-new i,
-  .home-read .tl-lines,
   .ai-now {
     display: none;
   }
 
-  .home-read .tl-label,
-  .home-read .tl-name,
-  .home-read .tl-when {
-    max-width: none;
-  }
-
-  .home-read .tl-pic {
-    align-self: start;
-    grid-row: 1;
-    padding: 16px 0 0 16px;
-  }
-
-  .home-read .tl-told {
-    padding: 16px 16px 0;
-  }
-
-  .home-read .tl-side {
-    grid-column: 1 / -1;
-    padding: 14px 16px 16px;
-  }
-
   :is(.big, .road) ~ .home-section {
-    margin-top: 44px;
-  }
-
-  /* Three tools in a row, like the posters and the books above them. */
-  :is(.big, .road) ~ .home-section .home-tools {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  :is(.big, .road) ~ .home-section .home-tools a {
-    gap: 6px;
-  }
-
-  :is(.big, .road) ~ .home-section .home-tools img {
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    border-radius: var(--r-sm);
-  }
-
-  :is(.big, .road) ~ .home-section .home-tools strong {
-    font-size: var(--fs-sm);
+    margin-top: 32px;
   }
 }
 
 /* On the home page the town stands on the black band, which runs on into the black footer. */
 main > .town {
   margin: 72px calc(50% - 50vw) 0;
+}
+
+@media (max-width: 640px) {
+  main > .town {
+    margin-top: 48px;
+  }
 }
 
 main > .town ~ .ai {
@@ -158,7 +37,7 @@ main:has(> .ai) + .site-footer {
 }
 
 /* The names of the doors, large enough to stop a thumb. */
-:is(.big, .road) ~ .home-section .sec-head h2 {
+:is(.big, .road) ~ .home-section :is(.sec-head, .hs-bar) h2 {
   font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.6rem);
 }
 

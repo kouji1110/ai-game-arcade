@@ -56,6 +56,16 @@
   line-height: 1.2;
 }
 
+/* The row cuts off what stands out of it. */
+.nip-days button:focus-visible {
+  outline-offset: -4px;
+  box-shadow: none;
+}
+
+.nip-days button[aria-current]:focus-visible {
+  outline-color: var(--hi);
+}
+
 .nip-days small {
   display: block;
   font-family: var(--sans);
