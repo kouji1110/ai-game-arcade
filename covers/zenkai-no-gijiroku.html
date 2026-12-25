@@ -1,0 +1,29 @@
+<!-- 前回の議事録の確認: 街灯の電球が、まんじゅう。明かりの落ちたところが議事録の紙で、題に訂正の線と印がある -->
+<style>body{background:#6a2348}svg{position:absolute;inset:0}</style>
+<svg width="600" height="900" viewBox="0 0 600 900">
+<defs>
+<radialGradient id="m" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fffdf4"/><stop offset=".6" stop-color="#fbeccb"/><stop offset="1" stop-color="#d9a86a"/></radialGradient>
+<filter id="n" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.2 -.7"/></filter>
+</defs>
+<rect width="600" height="900" fill="#6a2348"/>
+<!-- 明かり = 紙 -->
+<path d="M150 168H450L600 720V900H0V720Z" fill="#fff3c9"/>
+<g stroke="#d8894f" stroke-width="3" opacity=".75" id="r"></g>
+<!-- 街灯 -->
+<path d="M300 -10V52" stroke="#1d1020" stroke-width="26"/>
+<path d="M146 168C150 84 220 44 300 44S450 84 454 168Z" fill="#1d1020"/>
+<path d="M170 160C178 104 226 66 280 62" stroke="#8d4a70" stroke-width="9" fill="none" stroke-linecap="round"/>
+<!-- まんじゅう（さかさ。茶色い頭が下、焼き印つき） -->
+<path d="M206 166C186 250 236 306 300 306S414 250 394 166Z" fill="url(#m)"/>
+<path d="M207 232C222 282 258 306 300 306S378 282 393 232C366 250 334 256 300 256S234 250 207 232Z" fill="#a85f2c"/>
+<path d="M232 262C250 284 274 294 300 294" stroke="#d99a5c" stroke-width="7" fill="none" stroke-linecap="round"/>
+<g fill="none" stroke="#b5532c" stroke-width="7" stroke-linecap="round"><path d="M276 226q-11 -12 0 -24M300 230q-11 -12 0 -26M324 226q-11 -12 0 -24"/></g>
+<g font-family="Kaisei Tokumin" font-weight="800" fill="#1d1020" text-anchor="middle">
+<text x="300" y="468" font-size="120">前回の</text><text x="300" y="622" font-size="146">議事録</text><text x="300" y="768" font-size="124">の確認</text></g>
+<!-- 訂正 -->
+<g stroke="#d9261c" stroke-width="8" stroke-linecap="round"><path d="M118 418L482 410M118 440L486 431"/></g>
+<g transform="rotate(-12 478 836)" fill="none" stroke="#d9261c" stroke-width="7"><circle cx="478" cy="826" r="44"/></g>
+<text x="478" y="846" font-family="Kaisei Tokumin" font-weight="800" font-size="56" fill="#d9261c" text-anchor="middle" transform="rotate(-12 478 836)">訂</text>
+<rect width="600" height="900" filter="url(#n)" opacity=".12"/>
+</svg>
+<script>const g=document.getElementById('r');for(let i=0;i<8;i++){const y=328+i*76;const x=Math.max(16,150-(y-168)*.272+18);g.innerHTML+=`<path d="M${x} ${y+18}H${600-x}"/>`}</script>

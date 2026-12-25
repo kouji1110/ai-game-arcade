@@ -89,6 +89,8 @@ export const TOWNSPEOPLE: readonly Townsman[] = [
   { id: 'janken', name: 'じゃんけんの人', ref: 'game:atodashi', ask: 'じゃんけんで勝つたびに、「いま、おそくなかった？」と聞かれます。', say: '0.2秒だけ待ってから、決めましょう。だれも気づきません。', done: '聞かれる前に、「おそくなかったよ」と言うことにしました。' },
   { id: 'kine', name: 'きねの人', ref: 'game:mochi-wo-kaesu', ask: 'もちをつくと、となりの家の時計が進みます。', say: '相手の手が引っこむまで待つんです。', done: '時計はあきらめました。もちは、できました。' },
   { id: 'uriko', name: '福袋の店のもぐら', ref: 'game:uri-nokori', ask: '左の長ぐつを仕入れたら、左の長ぐつがとどきました。', say: 'いいことは、いちばん底に入っています。たいてい。', done: '左足が2本ある人を、3人見つけました。' },
+  { id: 'rouka', name: '廊下のむかいの人', ref: 'game:sumimasen', ask: '右によけたら、むこうも右へ。もう20分、あいさつが終わりません。', say: 'どうぞ。……いえ、どうぞ。……あっ、すみません。', done: '2人ともとまりました。どちらが先に歩くかを話しています。' },
+  { id: 'shoki', name: '町内会の書記', ref: 'story:zenkai-no-gijiroku', ask: '会長の言ったことを言ったとおりに書いたら、しかられました。', say: 'いまのお話、書いておきました。「あのー」も4回とも。', done: '「会長はしかっていない」と書きたすことに決まりました。' },
 ];
 
 export interface Talk {

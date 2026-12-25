@@ -81,6 +81,8 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:uri-nokori', min: 4, feel: 'think', say: { hitori: '売れ残りをうれしくなる順番に袋へつめます。', kodomo: '子どもがつめて、大人が福袋をあける係で。', futari: '4つつめて、となりの人にわたして、あけてもらいます。' } },
   { ref: 'game:shikisha-kame', min: 5, feel: 'action', say: { hitori: '指を振ると、18人が歌います。第九の、最後の音をのばして。', kodomo: '「自由に振る」なら、速くても、おそくても、ついてきます。', futari: '1人が振って、もう1人はいっしょに歌う係。' } },
   { ref: 'game:shiritori', min: 6, feel: 'think', say: { hitori: '「ん」で終わらせても、うしろの席の子が続けてきます。', kodomo: '「自分の言葉で」を。「ん」で終わる言葉をいっしょにさがして。', futari: '「自分の言葉で」を、1回ずつ交代で。10回で終わります。' } },
+  { ref: 'game:sumimasen', min: 8, feel: 'think', laugh: true, say: { hitori: 'トイレに行きたいだけなのに、みんな同じほうによけます。', futari: '1人が押す係。1人は「あっ」「すみません」と言う係。', kodomo: 'まず会社の3階。同じほうによけられたら、とまってみます。' } },
+  { ref: 'story:zenkai-no-gijiroku', min: 5, feel: 'read', laugh: true, say: { hitori: '電球を1つ替えるだけの会議が10回つづきます。', futari: '1人が会長、1人が書記になって読みあげます。' } },
   { ref: 'game:kami-no-kaze', min: 8, feel: 'think', laugh: true, say: { hitori: '人の願いを、ぼうしを飛ばすだけでかなえます。', kodomo: 'まず「かみの毛がふえますように」。右へなでるだけ。', futari: '1人が風の係。もう1人は「いま！」と言う係。' } },
   { ref: 'game:self-timer', min: 4, feel: 'action', laugh: true, say: { hitori: 'シャッターから10秒。寝るじいちゃんを起こして自分も写ります。', kodomo: 'くずれた人を押すだけ。失敗した写真のほうが笑えます。', futari: '1人が押す係、もう1人が「じいちゃん寝た！」と言う係。' } },
   { ref: 'game:maigo-kakari', min: 5, feel: 'action', say: { hitori: '人ごみの中をまいごの手をつないで、テントまで。', kodomo: '指でなぞるだけ。泣いている子にさわってあげて。', futari: '1人が歩く係、もう1人が「止まって！」と言う係。' } },

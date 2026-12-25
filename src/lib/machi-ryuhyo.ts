@@ -8,11 +8,11 @@
  * 150 high. The wind here blows to the right.
  */
 import type { Shape } from './machi-ground';
-import { GLOW, INK, SNOW, at, circ, gable, land, lights, line, path, put, rect, words } from './machi-pen';
+import { GLOW, INK, SNOW, at, circ, gable, land, lights, line, path, put, rect, shade, words } from './machi-pen';
 
 type Empty = 'kotatsu' | 'posto' | 'denwa' | 'azarashi' | 'monohoshi' | 'kamakura' | 'teiryu' | 'kaidan' | 'goal';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [600, 196, 'denwa'], [842, 196, 'kotatsu'], [1082, 196, 'monohoshi'], [1320, 196, 'posto'],
+  [1082, 196, 'monohoshi'], [1320, 196, 'posto'],
   [122, 456, 'kamakura'], [362, 456, 'azarashi'], [842, 456, 'teiryu'], [1082, 456, 'kaidan'], [1320, 456, 'goal'],
 ];
 
@@ -231,6 +231,28 @@ function fune(x: number, y: number) {
   lights.push([-4, 9].map((d) => rect(x + d, y - 31, 9, 10, GLOW, 2)).join('') + circ(x - 52, y - 12, 4, '#ff5a4a'));
 }
 
+/** 廊下: 両はしにドアのある細長い建物。まん中で、2人がむかいあったまま動かない。 */
+function rouka(x: number, y: number) {
+  shade(x, y, 168);
+  put(rect(x - 84, y - 70, 168, 70, '#f5f4ef') + path(`M${x - 92} ${y - 70}L${x - 82} ${y - 84}H${x + 82}L${x + 92} ${y - 70}Z`, '#0b4fae') + rect(x - 84, y - 8, 168, 8, '#cfdef2'));
+  put([-72, 48].map((d) => rect(x + d, y - 50, 24, 50, '#b7cdec', 1) + circ(x + d + 19, y - 24, 1.8, '#0b4fae')).join(''));
+  const one = (cx: number, lean: number, f: string) => `<g transform="translate(${cx} ${y}) rotate(${lean})">${circ(0, -45, 7, f)}${rect(-7, -36, 14, 21, f, 4)}${line('M-3.500 -14V-3M3.500 -14V-3', f, 5)}${line('M-10 -32v14M10 -32v14', f, 4)}</g>`;
+  put(one(x - 13, 9, '#0b4fae') + one(x + 13, -9, '#e2233b'));
+  put(rect(x - 17, y - 116, 34, 30, '#ffffff', 3) + rect(x - 2, y - 88, 4, 8, INK));
+  put(circ(x - 7, y - 109, 3.400, '#0b4fae') + path(`M${x - 11} ${y - 104}h8l-2 14h-4Z`, '#0b4fae') + circ(x + 7, y - 109, 3.400, '#e2233b') + path(`M${x + 5} ${y - 104}h4l3 14h-10Z`, '#e2233b'));
+  lights.push(rect(x - 44, y - 66, 88, 10, GLOW, 2));
+}
+/** 角の街灯: 電球がまんじゅう。下に折りたたみの机といす4つ、上に紙のたば。 */
+function gaitou(x: number, y: number) {
+  put(line(`M${x + 56} ${y}V${y - 118}q0-10-12-10H${x + 6}`, '#2f4058', 6) + rect(x + 47, y - 5, 18, 7, '#2f4058', 2));
+  put(path(`M${x - 24} ${y - 104}q2-22 28-22t28 22Z`, '#2f4058') + path(`M${x - 14} ${y - 104}h36q0 20-18 20t-18-20Z`, '#fbeccb') + path(`M${x - 12} ${y - 95}q16 6 32 0-3 11-16 11t-16-11Z`, '#a85f2c'));
+  put(line(`M${x - 50} ${y - 34}l14 32M${x + 26} ${y - 34}l-14 32`, '#7a7f8c', 4) + rect(x - 60, y - 38, 96, 7, WOOD, 2) + rect(x - 34, y - 58, 34, 20, '#ffffff', 1) + line(`M${x - 29} ${y - 52}h24M${x - 29} ${y - 46}h16`, '#d9261c', 2) + circ(x + 16, y - 43, 6, '#fbeccb'));
+  put([-84, -28, 4].map((d) => line(`M${x + d} ${y - 18}h16M${x + d + 1} ${y - 18}v17M${x + d + 15} ${y - 18}v17`, '#5b6b80', 3.500)).join('') + line(`M${x - 84} ${y - 18}v-20`, '#5b6b80', 3.500));
+  // 4つめのいすは、こわれている
+  put(line(`M${x + 64} ${y - 6}l18 5M${x + 72} ${y - 5}l4-14`, '#5b6b80', 3.500));
+  lights.push(path(`M${x - 12} ${y - 104}h32q0 20-16 20t-16-20Z`, GLOW) + path(`M${x - 14} ${y - 100}L${x - 60} ${y - 40}H${x + 36}L${x + 22} ${y - 100}Z`, 'rgba(255,212,92,.35)'));
+}
+
 export function drawRyuhyo() {
   land(rect(-720, 0, 2880, 560, SEA) + icewater(-720, 2160, 'wide', 0, 548));
   // Dark water in the cracks: leads that open between the floes.
@@ -253,5 +275,9 @@ export function drawRyuhyo() {
   hikidashi(362, 196);
   at('page:radio/ongakukai/');
   kouminkan(600, 456);
+  at('game:sumimasen');
+  rouka(600, 196);
+  at('story:zenkai-no-gijiroku');
+  gaitou(842, 196);
   at();
 }

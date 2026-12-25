@@ -3584,5 +3584,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 374,
+    "due": 404,
+    "text": "第404回までに、「あっ、すみません」の廊下が、いまの15本から18本以上にふえている",
+    "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]
