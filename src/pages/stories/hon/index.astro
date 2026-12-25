@@ -18,7 +18,11 @@ const books = HON.flatMap((h) => {
   return made ? [{ ...h, made, ground, ink: inkOn(ground), serial: h.stories[0].endsWith('-01') }] : [];
 });
 const cover = (id: string) => `${base}stories/hon/${id}.jpg`;
-const singles = books.filter((b) => !b.serial).flatMap((b) => b.stories.map((id) => ({ id, title: titleOf(id), made: madeOf(id) })));
+const singles = books.filter((b) => !b.serial).flatMap((b) => b.stories.map((id) => ({ id, title: titleOf(id), made: madeOf(id), up: b.upright })));
+/** On the bench at first, so that a book lies there; one of each colour. */
+const FIRST = ['negiri-jizo', 'mikan-ga-hitotsu', 'douzo-goyukkuri'];
+const own = singles.flatMap((s) => (s.made ? [{ ...s, made: s.made, say: stories.find((x) => x.id === s.id)?.data.description ?? '', no: FIRST.indexOf(s.id) + 1 }] : [])).sort((a, b) => (a.no || 9) - (b.no || 9));
+const ai = [...new Set(own.flatMap((s) => stories.find((x) => x.id === s.id)?.data.aiTools ?? []))].join('、');
 ---
 
 <BaseLayout title="小説を持ち帰る" description="AIが書いた小説を文庫の形のPDFにしました。電波のないところでも、紙に印刷しても読めます。全部で5冊、無料です。">
@@ -27,7 +31,8 @@ const singles = books.filter((b) => !b.serial).flatMap((b) => b.stories.map((id)
       <div class="hb-words">
         <p class="hb-back"><a href={storiesPath(base)}>&larr; 小説</a></p>
         <h1>小説を、<br />持ち帰る</h1>
-        <p>文庫の形のPDFです。電波のないところでも、紙に印刷しても読めます。</p>
+        <p>AIが書いた小説を無料で保存できます。文庫の形のPDFなので、電波のないところでも、紙に印刷しても読めます。</p>
+        <p class="hb-jump"><a href="#erabu">好きな話だけの1冊も作れます</a></p>
       </div>
       <ul class="hb-fan" aria-label="5冊の本">
         {books.map((b, i) => (
@@ -60,6 +65,36 @@ const singles = books.filter((b) => !b.serial).flatMap((b) => b.stories.map((id)
     </section>
   ))}
 
+  <section class="hb-own" id="erabu" aria-labelledby="hb-own-t" data-hon-own data-from={`${base}stories/hon/`} data-ai={ai}>
+    <div class="hb-in">
+      <div class="ho-head">
+        <h2 id="hb-own-t">好きな話だけで、1冊</h2>
+        <p>押した順にならびます。表紙は、選んだ話の表紙を切ってつなぎます。</p>
+      </div>
+      <div class="ho-shelf">
+        {own.map((s) => (
+          <button type="button" data-own={s.id} data-title={s.title} data-pages={s.made.pages} data-bytes={s.made.pdf} data-say={s.say} data-up={s.up ? '1' : '0'} data-full={`${base}covers/${s.id}.jpg`} aria-pressed={s.no ? 'true' : 'false'} aria-label={`${s.title}（${s.made.pages}ページ）`}>
+            <img {...pic(`${base}covers/${s.id}.jpg`, 96, 120)} alt="" width="800" height="1200" decoding="async" />
+            <i class="num" aria-hidden="true">{s.no || ''}</i>
+          </button>
+        ))}
+      </div>
+      <p class="ho-about" data-own-about>気になる表紙を押すと、どんな話かが出ます。</p>
+      <div class="ho-book">
+        <canvas width="420" height="592" role="img" aria-label="できあがる本の表紙"></canvas>
+        <div class="ho-make">
+          <label>本の名前<input data-own-name type="text" maxlength="24" placeholder="わたしの1冊" autocomplete="off" enterkeyhint="done" /></label>
+          <label>とびらに入れるひとこと<input data-own-word type="text" maxlength="60" placeholder="なくてもいい" autocomplete="off" enterkeyhint="done" /></label>
+          <p class="ho-sum num" data-own-sum></p>
+          <button type="button" class="ho-go" data-own-go>1冊にする</button>
+          <p class="ho-said" role="status" data-own-said></p>
+          <p class="ho-more"><a data-own-save hidden>もう一度保存する</a><button type="button" data-own-none>全部はずす</button></p>
+        </div>
+      </div>
+      <p class="ho-note">PDFで保存されます。本はこの端末の中で作るので、名前もひとことも送られません。</p>
+    </div>
+  </section>
+
   <section class="hb-how" aria-labelledby="hb-how-t">
     <img {...pic(`${base}stories/hon/naka.jpg`, 345, 620)} alt="PDFを見開きにしたところ。たて書きの明朝で右のページに題と書き出し、左のページにつづき" width="1240" height="874" loading="lazy" decoding="async" />
     <div>
@@ -89,6 +124,10 @@ const singles = books.filter((b) => !b.serial).flatMap((b) => b.stories.map((id)
     </details>
   </section>
 </BaseLayout>
+
+<script>
+  import '../../../scripts/hon-own';
+</script>
 
 <style is:global>
   @import '../../../styles/stories-hon.css';

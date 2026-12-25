@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ZukanVols from '../../../components/ZukanVols.astro';
-import { ITEMS, byTrain, codeOf, zukanPath } from '../../../lib/zukan/items';
+import { ITEMS, byTrain, codeOf, trainYears, zukanPath } from '../../../lib/zukan/items';
+import { LUNCH, pastOf } from '../../../lib/zukan/train';
 import { seaPath } from '../../../lib/zukan/umi';
 import { microPath } from '../../../lib/zukan/mikuro';
 import { knotPath } from '../../../lib/zukan/musubi';
@@ -9,30 +10,60 @@ import { joinBase } from '../../../lib/paths';
 import { pic } from '../../../lib/pic';
 
 const base = import.meta.env.BASE_URL;
+/** These fill their picture to its edges, so they fill the window too. */
+const near = (item: (typeof ITEMS)[number]) => {
+  const same = ITEMS.filter((i) => i.km === item.km);
+  return same.length > 1 ? `土星のまわり ${same.indexOf(item) + 1}/${same.length}` : undefined;
+};
+const FULL = ['hexagon', 'tres-2b', 'pulsar', 'bootes'];
 ---
 
-<BaseLayout title="マニアック図鑑 宇宙" description="取りよせられない物のカタログ。スポンジの月、いちばん黒い惑星、ガラスの雨が横に降る星など、宇宙の変なものを16点。">
+<BaseLayout title="マニアック図鑑 宇宙" description="新幹線の窓から、取りよせられない物を見てまわる。スポンジの月まで510年、ガラスの雨が横に降る星まで2億年。宇宙の変なものを16か所。">
   <div class="zk band">
-    <header class="zk-head">
-      <ZukanVols at="uchuu" />
-      <h1><span class="nw">取りよせられない</span><span class="nw">物のカタログ。</span></h1>
-      <p>どれも本当にあるものです。近い順に16点。「お届け」は、新幹線で休まず走ったときの目安です。</p>
-    </header>
-    <ol class="zk-grid">
-      {
-        ITEMS.map((item, i) => (
-          <li>
-            <a href={zukanPath(base, item.slug)} data-new-id={`z:${item.slug}`}>
-              <img {...pic(joinBase(base, `zukan/${item.slug}.jpg`), 172, 280)} alt="" width="640" height="640" loading={i < 4 ? 'eager' : 'lazy'} decoding="async" />
-              <span class="zk-code num">{codeOf(item)}</span>
-              <b>{item.yomi}</b>
-              <span class="zk-name">{item.name}</span>
-              <span class="zk-ship">お届け <strong class="num">{item.act === 'chase' ? 'できません' : byTrain(item.km)}</strong></span>
-            </a>
+    <section class="sk" data-ride aria-label="宇宙行きの新幹線">
+      <div class="sk-car" data-car>
+        <p class="sk-led" aria-hidden="true"><span data-sign>この電車は</span><b data-name>宇宙行きです</b><i>出発から<strong class="num" data-years>0年</strong></i></p>
+        <div class="sk-window">
+          <div class="sk-sky" data-sky></div>
+          <div class="sk-sky is-close" data-sky></div>
+        </div>
+        <svg class="sk-lunch" viewBox="0 0 210 104" aria-hidden="true">{LUNCH.map((l, i) => <g data-lunch class={i ? undefined : 'is-now'} set:html={l} />)}</svg>
+        <ol class="sk-stops">
+          <li class="sk-stop is-near is-here" data-stop data-name="となり町">
+            <div class="sk-view"><p class="sk-board"><small>つぎは</small><b>となり町</b><span><i>地球</i><i>あひるの形の彗星</i></span></p>
+              <svg class="sk-platform" viewBox="0 0 600 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M-900 74h2400v46H-900z" fill="#8d8a82"/><path d="M-900 74h2400v7H-900z" fill="#c9c5ba"/><path d="M-900 90h2400v7H-900z" fill="#ffe500"/><path d="M430 74q3-46 46-46t46 46z" fill="#4d7a4f"/><path d="M448 66l10-22 18 8 18-8 10 22M476 52v22" stroke="#33573a" stroke-width="4" fill="none"/><path d="M436 74q-2-26-16-40-10-14-24-6-12 10 2 20 14 4 16 26z" fill="#8bab63"/><circle cx="398" cy="36" r="2.6" fill="#1c1b19"/><path d="M440 74h18v8h-18zM496 74h18v8h-18z" fill="#8bab63"/><path d="M118 74V44h26v30zM121 44v-6q10-9 20 0v6" fill="#a3512f"/></svg></div>
+            <div class="sk-text">
+              <ZukanVols at="uchuu" />
+              <h1><span class="nw">新幹線で、</span><span class="nw">宇宙へ。</span></h1>
+              <p>時速320kmで休まず走って、近い順に16か所。どれも本当にあるもので、絵は、分かっている形や色からAIが計算してかきました。</p>
+            </div>
           </li>
-        ))
-      }
-    </ol>
+          {
+            ITEMS.map((item) => (
+              <li class="sk-stop" data-stop data-name={item.yomi} id={item.slug}>
+                <a class:list={['sk-view', FULL.includes(item.slug) && 'is-full']} href={zukanPath(base, item.slug)} data-new-id={`z:${item.slug}`} tabindex="-1" aria-hidden="true">
+                  <img {...pic(joinBase(base, `zukan/${item.slug}.jpg`), 360, 640)} alt="" width="640" height="640" loading="lazy" decoding="async" />
+                </a>
+                <div class="sk-text">
+                  <p class="zk-code num">{codeOf(item)}　{item.name}</p>
+                  <h2><a href={zukanPath(base, item.slug)}>{item.yomi}</a></h2>
+                  <p class="sk-pitch">{item.pitch}</p>
+                  <dl>
+                    <div><dt>{near(item) ?? 'ここまで'}</dt><dd class="num">{byTrain(item.km)}{item.act === 'chase' && <small>（毎秒27kmで逃げていて、追いつけません）</small>}</dd></div>
+                    <div><dt>同じだけ昔は</dt><dd>{pastOf(trainYears(item.km))}</dd></div>
+                  </dl>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="sk-drive"><button type="button" data-back disabled>もどる</button><button type="button" class="is-on" data-on>出発する</button><a class="sk-change" href={seaPath(base)} hidden data-change>深海へのりかえる</a></p>
+      </div>
+    </section>
+    <section class="sk-all" aria-labelledby="sk-all-t">
+      <h2 id="sk-all-t">停まった所、ぜんぶ</h2>
+      <ol>{ITEMS.map((item) => <li><a href={zukanPath(base, item.slug)}><img {...pic(joinBase(base, `zukan/${item.slug}.jpg`), 60, 72)} alt="" width="640" height="640" loading="lazy" decoding="async" /><span><b>{item.yomi}</b><small>{byTrain(item.km)}</small></span></a></li>)}</ol>
+    </section>
     <nav class="zk-doors" aria-label="ほかの巻">
       <a href={seaPath(base)}><img {...pic('/zukan/umi/chouchinankou.jpg', 136, 260)} alt="" width="960" height="960" loading="lazy" decoding="async" /><span><small>第2巻 深海</small><b>下へ送ると、もぐります。</b></span></a>
       <a href={microPath(base)}><img {...pic('/zukan/mikuro/shio.jpg', 136, 260)} alt="" width="960" height="960" loading="lazy" decoding="async" /><span><small>第3巻 ミクロ</small><b>下へ送ると、小さくなります。</b></span></a>
@@ -41,6 +72,11 @@ const base = import.meta.env.BASE_URL;
   </div>
 </BaseLayout>
 
+<script>
+  import '../../../scripts/zukan/ride';
+</script>
+
 <style is:global>
   @import '../../../styles/zukan.css';
+  @import '../../../styles/zukan-uchuu.css';
 </style>

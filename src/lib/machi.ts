@@ -273,10 +273,11 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
-    // Pack ice below the islets (machi-ryuhyo.ts). Ten of its twelve floes are free: the next works go here.
+    // Pack ice below the islets (machi-ryuhyo.ts). Nine of its twelve floes are free: the next works go here.
     id: 'ryuhyo', name: '流氷の上', wide: true, sea: true, places: [
       { ref: 'game:kami-no-kaze', spot: '流氷のかたむいた社', x: L, y: UP, label: '風だけの神さま' },
       { ref: 'page:lab/ichimoji/', spot: 'しまらない引き出し', x: M, y: UP, label: '数の1文字め', kind: '見る' },
+      { ref: 'page:radio/ongakukai/', spot: '公民館', x: R, y: 456, label: '町の音楽会', kind: '見る' },
     ],
   },
   {

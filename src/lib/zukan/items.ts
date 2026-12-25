@@ -158,7 +158,9 @@ export function round(n: number): string {
   }
   return n >= 100 ? (Math.round(n / 10) * 10).toLocaleString('ja-JP') : String(Math.round(n));
 }
-export const byTrain = (km: number) => `${round(km / TRAIN / 8766)}年`;
+/** Years by train without a stop. */
+export const trainYears = (km: number) => km / TRAIN / 8766;
+export const byTrain = (km: number) => `${round(trainYears(km))}年`;
 export function byLight(km: number): string {
   const h = km / LIGHT;
   if (h < 1) return `${Math.round(h * 60)}分`;

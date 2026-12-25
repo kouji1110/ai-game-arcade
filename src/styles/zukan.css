@@ -54,53 +54,6 @@ body:has(.zk) .rooms {
   font-weight: 800;
 }
 
-.zk-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 40px 20px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.zk-grid a {
-  position: relative;
-  display: grid;
-  gap: 2px;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.zk-grid img {
-  width: 100%;
-  height: auto;
-  margin-bottom: 10px;
-  border-radius: var(--r-md);
-  transition: transform 0.35s var(--ease);
-}
-
-.zk-grid a:hover img {
-  transform: scale(1.04);
-}
-
-.zk-grid b {
-  font-family: var(--display);
-  font-size: var(--fs-lg);
-  font-weight: 800;
-  line-height: 1.4;
-  word-break: auto-phrase;
-  --ph: 1;
-}
-
-.zk-grid .zk-code {
-  position: absolute;
-  left: 10px;
-  top: 10px;
-  padding: 1px 9px;
-  border-radius: var(--r-pill);
-  background: #000;
-}
-
 .zk-code {
   margin: 0;
   color: var(--hi);
@@ -111,17 +64,6 @@ body:has(.zk) .rooms {
   margin: 0;
   color: var(--muted);
   font-size: var(--fs-sm);
-}
-
-.zk-ship {
-  margin-top: 6px;
-  color: var(--muted);
-  font-size: var(--fs-sm);
-}
-
-.zk-ship strong {
-  color: var(--text);
-  font-size: var(--fs-lg);
 }
 
 /* ---- One thing ---- */
@@ -359,10 +301,6 @@ body:has(.zk) .rooms {
 }
 
 @media (max-width: 960px) {
-  .zk-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   .zk-one {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -374,11 +312,6 @@ body:has(.zk) .rooms {
 }
 
 @media (max-width: 640px) {
-  .zk-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px 12px;
-  }
-
   .zk-head {
     padding: 36px 0 28px;
   }

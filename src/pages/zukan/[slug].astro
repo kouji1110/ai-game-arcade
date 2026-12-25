@@ -25,7 +25,7 @@ const big = size && Math.max(size.own, size.ref);
     <div class="zk-one">
       <SpecimenCase picture={`/zukan/${item.slug}.jpg`} label={`${item.name}の標本`} />
       <div class="zk-say">
-        <p class="back"><a href={spacePath(base)}>← カタログ</a></p>
+        <p class="back"><a href={`${spacePath(base)}#${item.slug}`}>← 新幹線にもどる</a></p>
         <p class="zk-code num">{codeOf(item)}</p>
         <h1>{item.yomi}</h1>
         <p class="zk-name">{item.name}</p>

@@ -172,7 +172,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'page:zukan/musubi', min: 8, feel: 'watch', say: { hitori: 'つまみを引くと、ひもがしまったり、消えたりします。', kodomo: '歳を入れると、その数の結び目になります。', futari: '結ばれるか、ほどけるか。引く前に言いあいます。' } },
   { ref: 'page:zukan/mikuro', min: 7, feel: 'watch', say: { hitori: '下へ送るだけで、髪の毛が丸太になり、山になります。', kodomo: 'はじめに本物の髪の毛を1本、見せておきます。', futari: '1人が送って、1人がいまの背の高さを読みあげます。' } },
   { ref: 'page:zukan/umi', min: 6, feel: 'watch', say: { hitori: 'ページを下へ送るだけで、5,000mまでもぐります。', kodomo: 'いま何メートル？と聞きながら、下へ送ります。', futari: '1人が送って、1人が「止めて」と言います。' } },
-  { ref: 'page:zukan', min: 6, feel: 'watch', say: { hitori: '宇宙の変なものを通販カタログのようにめくります。', kodomo: '卵の月、スポンジの月、餃子の月。どれが好きか、言いあいます。', futari: '1つずつ「買うならどれ」を決めてわけを言います。' } },
+  { ref: 'page:zukan', min: 6, feel: 'watch', say: { hitori: '新幹線の窓から宇宙の変なものを近い順に見ます。', kodomo: '卵の月、スポンジの月、餃子の月。どれが好きか、言いあいます。', futari: '1つずつ「買うならどれ」を決めてわけを言います。' } },
   // ---- 話の種になる道具
   { ref: 'tool:kiriban', min: 3, feel: 'talk', say: { hitori: '誕生日を入れると、次に来る「1万日目」のような日が出ます。', futari: '2人の誕生日を入れると、「年を足して100歳の日」が出ます。', minna: '次の「キリのいい日」がいちばん近い人をさがします。' } },
   { ref: 'tool:aruku-nenga', min: 5, feel: 'talk', say: { hitori: '羊をかくと、歩きだして、元日までにはがきをとどけます。', kodomo: '子どもがかいた羊が、おじいちゃんの所まで歩いていきます。', futari: 'たがいに1ぴきずつかいて、送りあいます。' } },

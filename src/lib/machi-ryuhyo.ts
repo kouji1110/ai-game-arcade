@@ -8,12 +8,12 @@
  * 150 high. The wind here blows to the right.
  */
 import type { Shape } from './machi-ground';
-import { GLOW, INK, SNOW, at, circ, land, lights, line, path, put, rect, words } from './machi-pen';
+import { GLOW, INK, SNOW, at, circ, gable, land, lights, line, path, put, rect, words } from './machi-pen';
 
-type Empty = 'kotatsu' | 'posto' | 'tsukue' | 'denwa' | 'azarashi' | 'monohoshi' | 'kamakura' | 'teiryu' | 'kaidan' | 'goal';
+type Empty = 'kotatsu' | 'posto' | 'denwa' | 'azarashi' | 'monohoshi' | 'kamakura' | 'teiryu' | 'kaidan' | 'goal';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
   [600, 196, 'denwa'], [842, 196, 'kotatsu'], [1082, 196, 'monohoshi'], [1320, 196, 'posto'],
-  [122, 456, 'kamakura'], [362, 456, 'azarashi'], [600, 456, 'tsukue'], [842, 456, 'teiryu'], [1082, 456, 'kaidan'], [1320, 456, 'goal'],
+  [122, 456, 'kamakura'], [362, 456, 'azarashi'], [842, 456, 'teiryu'], [1082, 456, 'kaidan'], [1320, 456, 'goal'],
 ];
 
 const SEA = '#6fa9c6';
@@ -117,12 +117,6 @@ const EMPTY: Record<Empty, (x: number, y: number) => void> = {
     put(line(`M${x - 62} ${y - 38}q6 5 12 0M${x - 40} ${y - 37}q5 4 10 0`, INK, 2.600) + circ(x - 68, y - 29, 4, INK) + line(`M${x - 66} ${y - 23}l-16 3M${x - 66} ${y - 26}l-17-2M${x - 24} ${y - 15}q4 12 18 9`, '#6f7d8c', 2.200) + words(x - 52, y - 62, 'z', 15, '#ffffff') + words(x - 36, y - 76, 'z', 20, '#ffffff'));
     put(board(x + 60, y));
   },
-  /** A school desk and its chair, pushed back. */
-  tsukue(x, y) {
-    put(line(`M${x - 58} ${y}v-40M${x - 4} ${y}v-40M${x - 58} ${y - 12}h54`, '#8b94a0', 5) + rect(x - 66, y - 50, 70, 10, '#d9a86a', 3) + rect(x - 58, y - 40, 54, 12, '#8b94a0', 2));
-    put(line(`M${x + 14} ${y}v-24h24v24M${x + 38} ${y - 24}v-32`, '#8b94a0', 5) + rect(x + 10, y - 29, 32, 7, '#d9a86a', 3) + rect(x + 32, y - 60, 10, 18, '#d9a86a', 3));
-    put(rect(x - 52, y - 55, 28, 6, '#ffffff', 1) + line(`M${x - 18} ${y - 52}l16-4`, BOOT, 4) + board(x + 66, y));
-  },
   /** A stop for a bus that cannot come: a bench, a lamp still burning, a timetable with nothing on it. */
   teiryu(x, y) {
     put(line(`M${x - 74} ${y}v-106h16`, '#5d6470', 5) + rect(x - 66, y - 109, 18, 8, '#5d6470', 3));
@@ -184,6 +178,35 @@ function hikidashi(x: number, y: number) {
   lights.push(rect(x + 17, y - 101, 26, 29, '#ffd45c88', 2));
 }
 
+/** 町の音楽会の公民館: 右の壁があいていて、赤い幕が見える。屋根のチューバは左の長ぐつ */
+function kouminkan(x: number, y: number) {
+  const [brick, mortar, roof] = ['#a9603f', '#8a4a30', '#57504c'];
+  // 壁の切れ目の中は舞台
+  put(rect(x + 14, y - 82, 66, 82, '#3a2630') + rect(x + 14, y - 14, 70, 14, '#c99a63') + line(`M${x + 24} ${y - 13}l-3 12M${x + 46} ${y - 13}v12M${x + 66} ${y - 13}l3 12`, WOOD, 2));
+  const curtain = `M${x + 14} ${y - 82}h66v66q-7 4-12 0-4-36-20-52-6 40-18 54-8-4-16 0Z`;
+  put(path(curtain, RED) + line(`M${x + 21} ${y - 72}q4 28-2 52M${x + 31} ${y - 72}q1 24-6 44M${x + 68} ${y - 62}q5 20 4 44`, '#a92f22', 3.5));
+  put(line(`M${x + 14} ${y - 76}q11 13 22 0t22 0 22 0`, BOOT, 3.5) + line(`M${x + 80} ${y - 82}V${y - 14}`, brick, 7));
+  // 正面のれんがと戸
+  put(rect(x - 80, y - 84, 96, 84, brick, 2) + line([14, 28, 42, 56, 70].map((d, i) => `M${x - 79} ${y - d}h94` + [0, 1, 2, 3].map((k) => `M${x - 68 + k * 24 + (i % 2) * 11} ${y - d}v14`).join('')).join(''), mortar, 1.4));
+  put(rect(x - 41, y - 52, 36, 52, '#fff1d6', 3) + rect(x - 37, y - 48, 28, 48, '#5f3a20', 2) + line(`M${x - 23} ${y - 48}v48`, '#3f2614', 2) + circ(x - 27, y - 22, 2.4, BOOT) + circ(x - 19, y - 22, 2.4, BOOT) + rect(x - 48, y - 3, 50, 6, '#aab4c0', 2));
+  put(rect(x - 70, y - 78, 74, 21, WOOD, 3) + rect(x - 67, y - 75, 68, 15, '#fff6e2', 2) + words(x - 33, y - 63.5, '公民館', 14, INK));
+  // 呼びりんはトライアングル
+  put(line(`M${x + 4} ${y - 49}h-9M${x + 2} ${y - 49}v7`, INK, 2) + line(`M${x - 1} ${y - 26}h10L${x + 2} ${y - 42} ${x - 5} ${y - 26}`, '#eef3f6', 3) + line(`M${x + 9} ${y - 36}l5-3M${x + 10} ${y - 29}h5`, BOOT, 2));
+  // ポスター板
+  put(line(`M${x - 72} ${y - 6}v8M${x - 52} ${y - 6}v8`, WOOD, 4) + rect(x - 77, y - 48, 31, 42, WOOD, 2) + rect(x - 74, y - 45, 25, 36, '#27305e', 1) + circ(x - 66, y - 22, 3.5, '#fffaf0') + circ(x - 56, y - 27, 3.5, '#fffaf0') + line(`M${x - 63} ${y - 22}v-16l10-5v16`, '#fffaf0', 2) + rect(x - 72, y - 17, 21, 5, BOOT));
+  // 屋根と時計
+  gable(x, y - 82, 160, 32, roof, 7);
+  put(path(`M${x - 58} ${y - 84}L${x - 32} ${y - 122}L${x - 6} ${y - 84}Z`, brick) + line(`M${x - 62} ${y - 84}L${x - 32} ${y - 125}L${x - 2} ${y - 84}`, '#fff1d6', 5));
+  put(circ(x - 32, y - 99, 13, '#fffaf0') + `<circle cx="${x - 32}" cy="${y - 99}" r="13" fill="none" stroke="${INK}" stroke-width="2.5"/>` + line(`M${x - 32} ${y - 108}v9l-6 4`, INK, 2.4));
+  // 左の長ぐつのチューバ。管がぐるりと回って、口は靴の中
+  put(line(`M${x + 44} ${y - 119}q-18-2-18 10t20 7q14-4 13-13`, '#c9932a', 5) + line(`M${x + 27} ${y - 112}l-12-7`, '#c9932a', 3.5) + circ(x + 14, y - 120, 3, '#c9932a'));
+  put(path(`M${x + 66} ${y - 144}h-19v22q-17 1-20 11v7h39Z`, BOOT) + line(`M${x + 68} ${y - 144}h-23`, '#c79a00', 4.5) + line(`M${x + 65} ${y - 105}h-37`, '#7a5b00', 3));
+  put(line(`M${x + 74} ${y - 140}l9-6M${x + 75} ${y - 130}h10`, '#ffffff', 3));
+  // 開場を待つ、たった1人の行列
+  put(line(`M${x + 40} ${y + 12}v-7M${x + 49} ${y + 12}v-7`, INK, 4) + path(`M${x + 34} ${y + 6}q1-26 11-26t11 26Z`, '#3a6ea8') + circ(x + 44, y - 25, 9, '#ecc4a0') + path(`M${x + 34} ${y - 27}q0-12 10-12t10 12Z`, '#2f7a5a') + circ(x + 44, y - 40, 3.5, '#fffaf0') + line(`M${x + 37} ${y - 17}h14l5 10`, BOOT, 5) + circ(x + 39, y - 25, 1.6, INK));
+  lights.push(rect(x - 37, y - 48, 28, 48, '#ffd45c99', 2) + path(curtain, '#ffb84a55') + line(`M${x + 14} ${y - 76}q11 13 22 0t22 0 22 0`, GLOW, 3.5) + circ(x - 32, y - 99, 12, '#ffe9a5') + line(`M${x - 32} ${y - 108}v9l-6 4`, INK, 2.4) + path(`M${x - 41} ${y}h36l12 16h-60Z`, '#ffe08a3d'));
+}
+
 /* ---------- between ---------- */
 
 /** A cub looking down into a hole, its back to the seal. */
@@ -228,5 +251,7 @@ export function drawRyuhyo() {
   yashiro(122, 196);
   at('page:lab/ichimoji/');
   hikidashi(362, 196);
+  at('page:radio/ongakukai/');
+  kouminkan(600, 456);
   at();
 }

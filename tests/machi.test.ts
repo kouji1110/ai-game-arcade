@@ -138,9 +138,10 @@ describe('カメの部長', () => {
     expect(tortoiseAt(jst('2026-12-23T17:10')).mood).toBe('out');
   });
 
+  // 70 days, not 42: with 209 stops (11 × 19) a place met only at 17:00 can fall on a Tuesday or Thursday twice running.
   it('gets to every place in the end', () => {
     const seen = new Set<string>();
-    for (let h = 0; h < 24 * 42; h++) seen.add(tortoiseAt(jst('2026-12-23T00:10') + h * 3_600_000).ref);
+    for (let h = 0; h < 24 * 70; h++) seen.add(tortoiseAt(jst('2026-12-23T00:10') + h * 3_600_000).ref);
     expect(seen.size).toBe(PLACES.length);
   });
 
