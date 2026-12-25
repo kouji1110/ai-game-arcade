@@ -88,6 +88,7 @@ export const GAME_LETTERS = [
   { slug: 'atodashi', file: 'janken', font: 'rocknroll-one', weight: 400, more: said('atodashi', ['index.html', 'game.js', 'logic.js', 'words.js']) + '.' },
   { slug: 'maigo-kakari', file: 'maigo', font: 'reggae-one', weight: 400, more: said('maigo-kakari', ['index.html', 'game.js', 'logic.js', 'words.js', 'draw.js']) + '.:→／！' },
   { slug: 'shikisha-kame', file: 'bou', font: 'stick', weight: 400, more: said('shikisha-kame', ['index.html', 'game.js', 'songs.js']) + '.：？「」、。' },
+  { slug: 'self-timer', file: 'rock', font: 'rocknroll-one', weight: 400, more: said('self-timer', ['index.html', 'game.js', 'stages.js', 'words.js', 'logic.js', 'draw.js']) + '.／、「」（）' },
   { slug: 'shiritori', file: 'crayon', font: 'potta-one', weight: 400, more: ALL_KANA.replace(/[ァ-ヴ]/g, '') + 'ー' + said('shiritori', ['index.html', 'game.js', 'words.js']) + '.／' },
   // The buttons of the first screen (--btn-font in the game's CSS), for games that carry no other cut of their poster's font.
   title('engawa-ohajiki', 'kaisei-tokumin', 800),

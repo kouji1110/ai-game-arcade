@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import { FAILS, STAGES, begin, failsOf, passed, play, send, tick } from '../public/play/self-timer/logic.js';
+import { noteOf, reason, tagOf, titleOf } from '../public/play/self-timer/words.js';
+import { runner } from '../scripts/self-timer-ways.mjs';
+
+type Way = [number, number | string][];
+const leaves = [6.5, 7, 7.5, 8, 8.5, 8.8];
+
+describe('セルフタイマー10秒', () => {
+  it('has a way for every place in which everybody is right, with time to stand still', () => {
+    for (const st of STAGES) {
+      const g = play(st, st.way);
+      expect(g.shot.full, st.name).toBe(true);
+      expect(g.you.since, st.name).toBeGreaterThan(0.4);
+      // … and still when every press comes a little late
+      expect(play(st, st.way.map(([t, id]: [number, number | string]) => [t + 0.05, id]) as Way).shot.full, `${st.name}, late`).toBe(true);
+    }
+  });
+  it('is not won by running to whoever went wrong last, nor by doing nothing', () => {
+    for (const st of STAGES) {
+      for (const at of leaves) expect(runner(st, at).shot.full, `${st.name} ${at}`).toBe(false);
+      expect(passed(play(st, []).shot), st.name).toBe(false);
+      expect(passed(play(st, [[0, 'me']]).shot), st.name).toBe(false);
+    }
+  });
+  it('lets a beginner through the first place', () => {
+    expect(leaves.some((at) => passed(runner(STAGES[0], at, 0.6).shot))).toBe(true);
+  });
+  it('keeps everybody and everything inside an upright picture', () => {
+    for (const st of STAGES)
+      for (const p of [...st.people, st.me, ...st.people.flatMap((q: { to?: { x: number; z: number } }) => (q.to ? [q.to] : []))]) expect(Math.abs(p.x) / p.z, `${st.name} ${p.who ?? ''}`).toBeLessThan(0.45);
+  });
+  it('can really take each of the failed pictures', () => {
+    const seen = new Set<string>();
+    let a = 5;
+    const rnd = () => (a = (a * 16807) % 2147483647) / 2147483647;
+    for (let n = 0; n < 1600 && seen.size < FAILS.length; n++) {
+      const st = STAGES[n % STAGES.length];
+      const ids = [...st.people.map((_: unknown, i: number) => i), 'me', 'cam'];
+      const way = Array.from({ length: Math.floor(rnd() * 5) }, () => [rnd() * 10, ids[Math.floor(rnd() * ids.length)]]).sort((p, q) => Number(p[0]) - Number(q[0])) as Way;
+      const g = play(st, way);
+      for (const id of failsOf(g)) seen.add(id);
+      if (!g.shot.full) expect(reason(g).length + titleOf(g, undefined).length).toBeGreaterThan(8);
+      expect(`${reason(g)}${titleOf(g, undefined)}`).not.toMatch(/undefined|NaN/);
+    }
+    expect(FAILS.map((f: { id: string }) => f.id).filter((id: string) => !seen.has(id))).toEqual([]);
+  });
+  it('says of everybody what they do, in the numbers that stand in the sky', () => {
+    expect(tagOf(STAGES[2].people[0])).toBe('8と4で鳴る');
+    for (const st of STAGES) for (const p of st.people) expect(noteOf(p)).toContain(p.kind === 'hat' ? '風' : p.kind === 'chat' ? 'おしゃべり' : p.who);
+    const g = begin(1);
+    // the own place always comes last
+    send(g, 'me');
+    send(g, 0);
+    expect(g.you.queue).toEqual([0, 'me']);
+    tick(g, 0.02);
+    expect(g.you.job.id).toBe(0);
+  });
+});

@@ -1,0 +1,21 @@
+<!-- セルフタイマー10秒: 白いふちの写真に「10」。1は、気をつけをして写ろうとしているわたし。0は、カメラにくっついてきた赤ちゃんの顔 -->
+<style>body{background:#fffdf7}canvas{position:absolute;inset:0}</style>
+<canvas id="k" width="1200" height="1600" style="width:600px;height:800px"></canvas>
+<script type="module">
+await document.fonts.load('400 100px "RocknRoll One"','セルフタイマー秒10');
+const {draw1}=await import('../public/play/self-timer/draw.js');
+const c=document.getElementById('k').getContext('2d');c.scale(2,2);
+const INK='#211c2b';
+c.fillStyle='#fffdf7';c.fillRect(0,0,600,800);
+c.save();c.beginPath();c.rect(34,34,532,586);c.clip();
+c.fillStyle='#ffb000';c.fillRect(0,0,600,800);
+c.fillStyle='#f58a00';c.fillRect(0,520,600,200);
+// 1: わたし
+c.save();c.translate(138,606);c.scale(262,262);draw1(c,'わたし',{tall:2.12,look:[1,.1]},0);c.restore();
+// 0: 赤ちゃんの顔
+c.save();c.translate(398,1060);c.scale(590,740);draw1(c,'赤ちゃん',{up:true,look:[0,.15]},0);c.restore();
+c.restore();
+c.fillStyle=INK;c.textBaseline='alphabetic';c.textAlign='center';
+c.font='400 80px "RocknRoll One"';c.fillText('セルフタイマー',300,708);
+c.font='400 58px "RocknRoll One"';c.fillText('10秒',300,776);
+</script>

@@ -1,0 +1,436 @@
+/* ポスターの色のまま: 朱色、レンズの黒、写真の紙の白、ランプの黄色 */
+@font-face {
+  font-family: 'Rock';
+  src: url('rock.woff2') format('woff2');
+  font-display: swap;
+}
+:root {
+  --ink: #211c2b;
+  --paper: #fff8ea;
+  --flag: #ffd02e;
+  --red: #f2452f;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--ink);
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
+body {
+  word-break: auto-phrase;
+  --ph: 1;
+}
+button {
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+#app,
+#play,
+#title {
+  position: absolute;
+  inset: 0;
+}
+#play {
+  display: none;
+}
+#app[data-screen='play'] #play {
+  display: block;
+}
+#view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+#view:focus-visible {
+  outline: 4px solid var(--flag);
+  outline-offset: -4px;
+}
+#bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  padding: max(3px, env(safe-area-inset-top, 0px)) 6px 3px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--ink);
+  color: var(--paper);
+}
+#bar p {
+  flex: 1;
+  margin: 0;
+  text-align: center;
+  white-space: nowrap;
+  font: 400 15px/1 'Rock', sans-serif;
+}
+.icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.icon svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#sound[aria-pressed='true'] .off,
+#sound[aria-pressed='false'] .on {
+  display: none;
+}
+#say {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 118px);
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  margin: 0;
+  padding: 7px 14px 8px;
+  transform: translateX(-50%);
+  background: var(--paper);
+  text-align: center;
+  font: 400 clamp(16px, 4.3vmin, 22px)/1.35 'Rock', sans-serif;
+  text-wrap: balance;
+  pointer-events: none;
+}
+#say:empty {
+  display: none;
+}
+/* シャッター: ポスターのレンズのまわりと同じ、黒い輪に朱色 */
+#shutter {
+  position: absolute;
+  z-index: 2;
+  bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  width: 108px;
+  padding: 0;
+  transform: translateX(-50%);
+  text-align: center;
+}
+#shutter i {
+  display: block;
+  width: 78px;
+  height: 78px;
+  margin: 0 auto 5px;
+  border: 7px solid var(--ink);
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: inset 0 0 0 5px var(--paper);
+}
+#shutter:active i {
+  transform: scale(0.92);
+}
+#shutter b {
+  padding: 3px 8px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 400 15px/1.2 'Rock', sans-serif;
+}
+#shutter:focus-visible {
+  outline: none;
+}
+#shutter:focus-visible i {
+  outline: 4px solid var(--flag);
+  outline-offset: 2px;
+}
+#skip {
+  position: absolute;
+  z-index: 2;
+  left: 12px;
+  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  min-width: 84px;
+  min-height: 56px;
+  padding: 0 14px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 400 16px/1.2 'Rock', sans-serif;
+  touch-action: none;
+}
+#skip:active {
+  background: var(--red);
+}
+#flash {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+#end {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  padding: max(12px, env(safe-area-inset-top, 0px)) 16px max(12px, env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2.4vh, 24px);
+  text-align: center;
+  background: var(--ink);
+  color: var(--paper);
+}
+#end figure {
+  width: min(100%, 560px, 62vh);
+  margin: 0;
+  padding: 10px 10px 0;
+  background: #fffdf7;
+  color: var(--ink);
+  transform: rotate(-1.2deg);
+}
+#print {
+  display: block;
+  width: 100%;
+}
+#endTitle {
+  padding: 9px 2px 11px;
+  font: 400 clamp(19px, 5.6vmin, 32px)/1.2 'Rock', sans-serif;
+}
+#end .text {
+  width: min(460px, 100%);
+}
+#endCount {
+  margin: 0;
+  font: 400 clamp(20px, 5.8vmin, 30px)/1.2 'Rock', sans-serif;
+  color: var(--flag);
+}
+#endLine {
+  margin: 6px 0 4px;
+  font-size: clamp(15px, 3.9vmin, 18px);
+  line-height: 1.5;
+  font-weight: 700;
+  text-wrap: balance;
+}
+#endNote {
+  margin: 0;
+  white-space: pre-line;
+  font-size: 14px;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+.row {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 10px;
+}
+.row .btn.main:has(+ [hidden]) {
+  grid-column: 1 / -1;
+}
+.btn {
+  min-height: 54px;
+  padding: 4px 12px;
+  background: rgba(255, 248, 234, 0.16);
+  color: var(--paper);
+  font-size: 19px;
+  line-height: 1.2;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.link {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#end button:focus-visible,
+#bar button:focus-visible,
+#sheet button:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: 2px;
+}
+#sheet {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  padding: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--paper);
+}
+#card {
+  width: min(500px, 100%);
+}
+#card h2 {
+  margin: 0 0 10px;
+  font: 400 30px/1.2 'Rock', sans-serif;
+  color: var(--flag);
+}
+#card ul {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  font-size: 17px;
+  line-height: 1.55;
+  font-weight: 700;
+}
+#card .places,
+#card .album {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+#card .places {
+  grid-template-columns: 1fr 1fr;
+}
+#card .spot {
+  min-height: 66px;
+  padding: 7px 10px;
+  background: rgba(255, 248, 234, 0.14);
+  text-align: left;
+}
+#card .spot b {
+  display: block;
+  font: 400 18px/1.25 'Rock', sans-serif;
+}
+#card .spot span {
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+#card .spot.done {
+  background: var(--red);
+}
+#card .spot:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#card .album {
+  grid-template-columns: repeat(3, 1fr);
+}
+#card .shot {
+  background: #fffdf7;
+  color: var(--ink);
+  padding: 4px 4px 0;
+}
+#card .shot canvas {
+  display: block;
+  width: 100%;
+  background: #cfc8bd;
+}
+#card .shot span {
+  display: grid;
+  place-items: center;
+  min-height: 30px;
+  font: 400 11.5px/1.15 'Rock', sans-serif;
+  text-align: center;
+}
+#card .shot.none {
+  background: rgba(255, 248, 234, 0.14);
+  color: var(--paper);
+}
+#card .shot.none canvas {
+  background: none;
+}
+#card > .btn {
+  width: 100%;
+}
+#live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (hover: none) {
+  #card .keys {
+    display: none;
+  }
+}
+/* 横に長い画面では、写真の右に言葉 */
+@media (min-aspect-ratio: 1/1) {
+  #say {
+    left: 24px;
+    bottom: 24px;
+    max-width: calc(50% - 90px);
+    transform: none;
+  }
+  #end {
+    flex-direction: row;
+    gap: clamp(20px, 5vw, 70px);
+  }
+  #end figure {
+    width: min(56vw, 104vh - 90px, 900px);
+  }
+  #end .text {
+    width: min(38vw, 420px);
+    text-align: left;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (min-width: 700px) {
+  #card {
+    width: min(860px, 100%);
+  }
+  #card .places {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  #card .album {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+@media (max-height: 460px) {
+  #say {
+    bottom: 8px;
+    left: 8px;
+    max-width: 40%;
+    transform: none;
+  }
+  #shutter {
+    left: auto;
+    right: 8px;
+    transform: none;
+  }
+}
+
+/* はじめの画面のボタン: カメラのシャッター。黒い輪に、紙の白 */
+#title.poster,
+.btn {
+  --btn: #fff8ea;
+  --btn-ink: #211c2b;
+  --btn-r: 999px;
+  --btn-line: 6px solid #211c2b;
+  --btn-font: 'Rock', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-weight: 400;
+  --btn-size: 25px;
+}
+/* ボタンここまで */
+/* 遊んでいるあいだも、遊び終えたあとも、ボタンははじめの画面と同じ物 */
+.btn { border-radius: var(--btn-r, 999px); font-family: var(--btn-font); font-weight: var(--btn-weight); }
+.btn.main:not(:disabled) { background: var(--btn); color: var(--btn-ink); }

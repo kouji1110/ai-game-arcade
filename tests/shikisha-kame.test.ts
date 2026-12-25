@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SONGS, beatsOf, countWords, notesOf, partsOf } from '../public/play/shikisha-kame/songs.js';
-import { BLOW, begin, beat, breathOf, gapCode, gapOf, pack, playAll, score, sings, strokesOf, unpack } from '../public/play/shikisha-kame/logic.js';
+import { BLOW, begin, beat, breathOf, gapCode, gapOf, pack, paceOf, playAll, score, sings, strokesOf, unpack } from '../public/play/shikisha-kame/logic.js';
 
 type Stroke = { gap: number; size: number; col: number };
 type Seen = { is: string; col: number }[];
@@ -45,6 +45,19 @@ describe('指揮者がカメ', () => {
       expect(score(play(no, (_, k) => ({ col: Math.abs((k % 10) - 5) }))), `there and back ${no}`).toBeLessThan(80);
       expect(score(play(no, (_, k) => ({ col: Math.floor(k / 2) % 6 }))), `two each ${no}`).toBeLessThan(85);
     }
+  });
+  it('needs a hand that stops in the birthday song, and one that hurries more and more in the galop', () => {
+    const [stops, runs] = [SONGS[4], SONGS[5]];
+    const look = careful(1);
+    // the gap of stroke k is the time spent on beat k - 2 (one stroke of breath comes first)
+    const wait = (sec: number) => (seen: Seen, k: number) => ({ ...look(seen), gap: gapCode(stops.waits!.includes(k - 2) ? sec : stops.tempo) });
+    expect(score(play(4, wait(1.6)))).toBeGreaterThanOrEqual(90);
+    expect(score(play(4, wait(0.6)))).toBeLessThan(80);
+    const starts = runs.lines.map((_: string, n: number) => n * 8);
+    const pace = (k: number) => paceOf(runs, starts, Math.max(0, k - 2));
+    expect(score(play(5, (seen, k) => ({ ...look(seen), gap: gapCode(pace(k)) })))).toBeGreaterThanOrEqual(88);
+    for (const sec of [0.6, 0.45, 0.3]) expect(score(play(5, look, { sec })), `always ${sec}`).toBeLessThan(80);
+    for (const no of [4, 5]) for (const col of [0, 2, 5]) expect(score(play(no, () => ({ size: 1, col }))), `staying ${no} ${col}`).toBeLessThan(80);
   });
   it('blows the candles out when the hand is large', () => {
     expect(score(play(1, careful(BLOW)))).toBeLessThan(75);

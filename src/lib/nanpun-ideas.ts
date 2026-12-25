@@ -81,6 +81,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:uri-nokori', min: 4, feel: 'think', say: { hitori: '売れ残りをうれしくなる順番に袋へつめます。', kodomo: '子どもがつめて、大人が福袋をあける係で。', futari: '4つつめて、となりの人にわたして、あけてもらいます。' } },
   { ref: 'game:shikisha-kame', min: 5, feel: 'action', say: { hitori: '指を振ると、18人が歌います。第九の、最後の音をのばして。', kodomo: '「自由に振る」なら、速くても、おそくても、ついてきます。', futari: '1人が振って、もう1人はいっしょに歌う係。' } },
   { ref: 'game:shiritori', min: 6, feel: 'think', say: { hitori: '「ん」で終わらせても、うしろの席の子が続けてきます。', kodomo: '「自分の言葉で」を。「ん」で終わる言葉をいっしょにさがして。', futari: '「自分の言葉で」を、1回ずつ交代で。10回で終わります。' } },
+  { ref: 'game:self-timer', min: 4, feel: 'action', laugh: true, say: { hitori: 'シャッターから10秒。寝るじいちゃんを起こして自分も写ります。', kodomo: 'くずれた人を押すだけ。失敗した写真のほうが笑えます。', futari: '1人が押す係、もう1人が「じいちゃん寝た！」と言う係。' } },
   { ref: 'game:maigo-kakari', min: 5, feel: 'action', say: { hitori: '人ごみの中をまいごの手をつないで、テントまで。', kodomo: '指でなぞるだけ。泣いている子にさわってあげて。', futari: '1人が歩く係、もう1人が「止まって！」と言う係。' } },
   { ref: 'game:atodashi', min: 4, feel: 'action', say: { hitori: '相手の指がひらくのを見てから、0.2秒のうちに出します。', kodomo: 'じゃんけんを知っていれば、すぐ遊べます。5歳のユウから。', futari: '1人ずつ「かちぬき」で、何人に勝てるか。' } },
   { ref: 'story:maigo-gojuunisai', min: 6, feel: 'read', say: { hitori: '年末のデパートで、五十二歳の自分が迷子として放送されます。', futari: 'たにぐちさんの役を決めて、読みあげると笑えます。' } },

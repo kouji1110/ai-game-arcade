@@ -3509,9 +3509,9 @@
     "due": 395,
     "text": "第395回までに、「指揮者がカメ」で振れる曲が、いまの4つから6つ以上にふえている",
     "forecast": 45,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 368,
+    "reason": "誕生日の歌と天国と地獄を足して6曲になった"
   },
   {
     "made": 366,
@@ -3526,6 +3526,15 @@
     "made": 367,
     "due": 397,
     "text": "第397回までに、となり町ラジオのページに出る字幕と番組の紹介からも、いらない読点がなくなっている",
+    "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 368,
+    "due": 398,
+    "text": "第398回までに、「セルフタイマー10秒」で写真をとる場所が、いまの8つから10以上にふえている",
     "forecast": 50,
     "result": null,
     "settled": null,

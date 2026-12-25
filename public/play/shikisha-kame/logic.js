@@ -7,6 +7,8 @@
  *   ・ろうそくの会では、大きく（2から）振った列と、そのとなりの火が消える。6拍しずかなら、つく。
  *   ・息は1行に1回。ゆっくりすぎると、行のとちゅうで切れる。最後の音は、残った息でのばす。
  *   ・急に速く・急におそくすると、ついて来られない人が出る。
+ *   ・手をとめる拍（waits）では、WAIT 秒より早くつぎを振ると、大勢がつまずく。とめた長さは、速さの変わりように数えない。
+ *   ・だんだん速くする曲（pace）では、2拍つづけておそいと先に行ってしまう人が、2拍つづけて速すぎるとおいて行かれる人が出る。
  */
 import { SONGS, beatsOf, notesOf } from './songs.js';
 
@@ -16,6 +18,9 @@ export const colOf = (who) => who % COLS;
 export const WAKE = 1;
 export const BLOW = 2;
 export const NOD = 5;
+export const WAIT = 1.4;
+export const SLOW = 1.16;
+export const FAST = 0.82;
 const LEAVE = 6;
 const SPREAD = 5;
 const DARK = 6;
@@ -57,7 +62,7 @@ export function begin(song, free = false) {
   return {
     song, free, k: -2, last: lastBeat(song), total: beatsOf(song), starts, prev: null, col: null, air: 0, time: 0, done: false,
     who: Array.from({ length: PEOPLE }, (_, i) => ({ i, col: colOf(i), is: 'sing', n: 0, lost: 0, me: 0 })),
-    rows: [], gaps: [], woke: 0, back: 0, out: 0, asked: 0, hold: 0, held: PEOPLE,
+    rows: [], gaps: [], woke: 0, back: 0, out: 0, asked: 0, hold: 0, held: PEOPLE, slow: 0, fast: 0, slept: 0, rushed: 0,
   };
 }
 export const sings = (p) => !p.lost && !p.me && (p.is === 'sing' || p.is === 'doze' || p.is === 'coat');
@@ -83,6 +88,7 @@ export function beat(s, stroke) {
     }
     s.rows.push(row);
   }
+  const waited = !s.free && s.k >= 0 && s.song.waits?.includes(s.k);
   s.k += 1;
   if (s.starts.includes(s.k)) s.air = 0;
   // 最後の音を、あと何秒のばせるか
@@ -92,7 +98,13 @@ export function beat(s, stroke) {
   s.col = col;
   const calm = !s.free;
   // 速さの変わりよう
-  if (s.k > 1 && calm) {
+  if (waited) {
+    for (const p of s.who) if (p.lost) p.lost -= 1;
+    if (sec < WAIT) {
+      s.rushed += 1;
+      for (const p of s.who) if (p.i % 3) { p.lost = 6; news.push({ kind: 'rush', who: p.i }); }
+    }
+  } else if (s.k > 1 && calm) {
     const ratio = Math.max(sec / s.prev, s.prev / sec);
     for (const p of s.who) {
       if (p.lost) p.lost -= 1;
@@ -102,8 +114,23 @@ export function beat(s, stroke) {
       }
     }
   }
-  s.prev = s.k >= 0 ? sec : null;
+  if (!waited) s.prev = s.k >= 0 ? sec : null;
   if (!calm) return news;
+  if (s.song.pace && s.k > 1) {
+    const want = paceOf(s.song, s.starts, s.k);
+    s.slow = sec > want * SLOW ? s.slow + 1 : 0;
+    s.fast = sec < want * FAST ? s.fast + 1 : 0;
+    const next = (n) => s.who.filter((p) => p.is === 'sing' && !p.lost).sort((a, b) => ((a.i * 7 + s.k) % PEOPLE) - ((b.i * 7 + s.k) % PEOPLE)).slice(0, n);
+    if (s.slow > 1) {
+      s.slow = 0;
+      s.slept += 1;
+      for (const p of next(6)) { p.lost = 3; news.push({ kind: 'slow', who: p.i }); }
+    }
+    if (s.fast > 1) {
+      s.fast = 0;
+      for (const p of next(6)) { p.lost = 3; news.push({ kind: 'fast', who: p.i }); }
+    }
+  }
   // 振った先の人たち
   const there = s.who.filter((q) => q.col === col);
   for (const p of s.who) if (p.me) p.me -= 1;
@@ -139,6 +166,8 @@ export function beat(s, stroke) {
   for (const e of s.song.events) if (e.beat === s.k && s.who[e.who].is === 'sing') start(s, s.who[e.who], e.kind, news);
   return news;
 }
+/** だんだん速くする曲の、いまの行の速さ */
+export const paceOf = (song, starts, k) => song.pace[Math.max(0, starts.findLastIndex((at) => at <= k))];
 const apart = (a, b) => Math.abs(a.col - b.col) * 1.1 + Math.abs(a.i - a.col - b.i + b.col) / COLS;
 function start(s, p, kind, news) {
   if (s.k > s.last - 4) return;
@@ -155,6 +184,8 @@ export const passed = (s) => s.free || score(s) >= s.song.pass;
 /** うまくいかなかったときの、いちばんのわけ。 */
 export function why(s) {
   const n = (...is) => s.who.filter((p) => is.includes(p.is)).length;
+  if (s.rushed > 1) return `手をとめる所が${s.rushed}回早すぎました。輪が閉じるまで待ちます。`;
+  if (s.slept > 3) return 'みんなが走りたい速さにおくれました。1行ごとに少しずつ速く。';
   if (s.out > 11 && s.out > n('asleep') * 3) return `ろうそくが${s.out}本消えました。もっと小さく。`;
   if (n('gone', 'away') > 1) return `${n('gone', 'away')}人が帰ってしまいました。コートを着たら、すぐそっちへ。`;
   if (n('asleep') > 1) return `${n('asleep')}人がねたままです。あくびをしたら、その人の下で振ると起きます。`;

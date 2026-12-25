@@ -11,7 +11,7 @@ import { GLOW, INK, at, circ, land, lights, line, path, put, rect, words } from 
 
 type Empty = 'yane' | 'oke' | 'kasa' | 'jihanki' | 'isu';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-    [1082, 456, 'kasa'], [1320, 456, 'isu'],
+    [1320, 456, 'isu'],
 ];
 
 const SKIN = '#2c4a6a';
@@ -184,6 +184,18 @@ function hall(x: number, y: number) {
   lights.push(path(`M${x - 66} ${y - 10}v-68Q${x} ${y - 132} ${x + 66} ${y - 78}v68Z`, '#ffdf9a55') + circ(x, y - 104, 5, GLOW));
 }
 
+/** 写真館の幕の前: 三脚のカメラ、いすで寝ている人、走ってくる人。写るまで、だれも動かないはずだった */
+function sankyaku(x: number, y: number) {
+  put(line(`M${x + 2} ${y}v-112h82v112`, INK, 4) + path(`M${x - 2} ${y - 114}h90v96q-44 14-90 0Z`, '#ffb000') + path(`M${x - 2} ${y - 114}h90v12h-90Z`, '#f58a00') + line(`M${x + 16} ${y - 100}v82M${x + 43} ${y - 100}v86M${x + 70} ${y - 100}v82`, '#e79a16', 3));
+  const man = (mx: number, coat: string, hair: string, tilt = 0) => path(`M${mx - 9} ${y}v-28q9-9 18 0v28Z`, coat) + line(`M${mx - 9} ${y}v-28q9-9 18 0v28`, INK, 2.200) + `<g transform="rotate(${tilt} ${mx} ${y - 30})">${circ(mx, y - 42, 11, INK) + circ(mx, y - 42, 9, '#ffd2a8') + path(`M${mx - 9.5} ${y - 43}a9.5 9.5 0 0 1 19 0Z`, hair)}${tilt ? line(`M${mx - 5} ${y - 40}h3.500M${mx + 2} ${y - 40}h3.500`, INK, 1.600) : circ(mx - 3, y - 40, 1.300, INK) + circ(mx + 4, y - 40, 1.300, INK)}</g>`;
+  put(man(x + 28, '#5b7f5e', '#e9e4da', 24) + man(x + 62, '#2f9fd0', '#2b2330'));
+  // 走ってくる、赤い服の人
+  put(line(`M${x - 6} ${y - 24}l-13 11-9 10M${x - 6} ${y - 24}l10 12 3 11`, '#2d3560', 6) + line(`M${x - 14} ${y - 44}l-14 9M${x - 1} ${y - 42}l13-7`, '#f2452f', 5.500) + path(`M${x - 15} ${y - 24}l5-26h13l3 26Z`, '#f2452f') + circ(x - 2, y - 59, 10, INK) + circ(x - 2, y - 59, 8, '#ffd2a8') + path(`M${x - 11} ${y - 60}a9 9 0 0 1 18 0Z`, '#2b2330'));
+  // カメラと三脚
+  put(line(`M${x - 62} ${y - 48}l-18 48M${x - 62} ${y - 48}v48M${x - 62} ${y - 48}l18 48`, INK, 4) + rect(x - 82, y - 78, 40, 30, INK, 4) + rect(x - 72, y - 85, 16, 9, INK, 2) + circ(x - 56, y - 63, 10, '#6a6078') + circ(x - 58, y - 66, 3, '#ffffff') + circ(x - 76, y - 71, 3, '#f2452f'));
+  lights.push(circ(x - 76, y - 71, 4, '#ff5a4a') + path(`M${x - 2} ${y - 102}h90v84q-44 14-90 0Z`, '#ffe08a55'));
+}
+
 export function drawKujira() {
   land(shallows(-720, 2160, 'wide', 0, 560));
   whale();
@@ -192,7 +204,7 @@ export function drawKujira() {
   const homes: readonly (readonly [string, number, number, (x: number, y: number) => void])[] = [
     ['page:zukan/umi/', 122, 456, umi], ['page:radio/hako/', 600, 196, otayori], ['page:zukan/musubi/', 600, 456, musubi], ['page:zukan/mikuro/', 1082, 196, mikuro],
     ['page:lab/kiroku/', 842, 196, kiroku],
-    ['game:maigo-kakari', 362, 196, maigo], ['game:shiritori', 382, 456, shiritori], ['game:shikisha-kame', 842, 456, hall],
+    ['game:maigo-kakari', 362, 196, maigo], ['game:shiritori', 382, 456, shiritori], ['game:shikisha-kame', 842, 456, hall], ['game:self-timer', 1082, 456, sankyaku],
   ];
   for (const [ref, x, y, draw] of homes) {
     at(ref);

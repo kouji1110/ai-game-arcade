@@ -1,4 +1,4 @@
-import { BLOW, COLS, airOf, beat, begin, colOf, gapCode, gapOf, pack, passed, playAll, score, sings, unpack, why } from './logic.js';
+import { BLOW, COLS, FAST, SLOW, WAIT, airOf, beat, begin, colOf, gapCode, gapOf, pack, paceOf, passed, playAll, score, sings, unpack, why } from './logic.js';
 import { SONGS, notesOf, partsOf } from './songs.js';
 import { strokes } from './stroke.js';
 import { choir, vowelOf } from './voice.js';
@@ -158,6 +158,11 @@ function strike({ size, col, sec }) {
   if (!now.notes.some((n) => n.at === run.k)) [null, mid, bass].forEach((m, part) => (m ? play('sing', part, m, '', loud(part)) : play('loud', part, loud(part))));
   if (run.k === 0 || run.k % run.song.bar === (run.song.up ?? 0)) play('piano', [bass, bass + 12, mid], 0.5 + VOL[size] * 0.7);
   else play('piano', [mid, mid + 12], 0.35 + VOL[size] * 0.5);
+  if (run.song.waits && !now.free) {
+    if (run.song.waits.includes(run.k + 1)) tip('つぎの拍で、手をとめる', 2600);
+    else if (run.song.waits.includes(run.k)) tip('とめる。輪が閉じたら、つぎ');
+    else if (run.song.waits.includes(run.k - 1)) tip('');
+  }
   // 起こすには、小さすぎた
   if (!now.auto && !size && run.who.some((p) => p.col === col && (p.is === 'doze' || p.is === 'asleep')) && !now.seen.has('small')) { now.seen.add('small'); tip('もう少し大きく振ると、起きる', 2600); }
   tell(news);
@@ -174,6 +179,9 @@ function tell(news) {
     if (kind === 'me') { play('me'); now.says.push({ w: who[0], t, text: 'わたし？' }); if (!now.auto && !read('me')) { save('me', 1); tip('用のない人を呼んでしまった。その場で振ればいい', 3500); } }
     if (kind === 'blow') { play('blow'); if (!now.auto && !read('blow')) { tip('大きすぎて火が消えた。もっと小さく', 3500); save('blow', 1); } }
     if (kind === 'asleep' && !now.auto && who.length) say('ねてしまった人がいます');
+    if (kind === 'rush') { play('me'); who.filter((w) => w % 3 === 1).forEach((w) => now.says.push({ w, t, text: 'えっ' })); if (!now.auto) tip('まだのばしている', 2600); }
+    if (kind === 'slow') { who.forEach((w) => now.says.push({ w, t, text: 'まだ？' })); if (!now.auto) tip('もっと速く！', 1600); }
+    if (kind === 'fast') { who.forEach((w) => now.says.push({ w, t, text: '待って' })); if (!now.auto) tip('速すぎる', 1600); }
     if (kind === 'lost') { who.forEach((w) => now.says.push({ w, t, text: '？' })); if (!now.auto && !now.seen.has('lost')) { now.seen.add('lost'); tip('急に速さが変わってまよった。同じ速さで振ると、もどる', 4500); } }
     if (now.auto || now.free) continue;
     if ((kind === 'doze' || kind === 'coat') && !read(kind)) {
@@ -344,6 +352,29 @@ function frame() {
     g.fillStyle = C.ink; g.strokeStyle = C.ink; g.lineWidth = 0.8; g.fillText(s.text, at, top); g.strokeText(s.text, at, top);
   }
   if (!now.over) baton(t);
+  if (!now.over && !now.free && run.k >= 0) (run.song.pace && meter(), run.song.waits?.includes(run.k) && ring(sec));
+}
+/** だんだん速くする曲: みんなが走りたい速さ（黄色）と、いまの速さ（白い針） */
+function meter() {
+  const want = paceOf(run.song, run.starts, run.k);
+  const w = Math.min(260, L.W * 0.5);
+  const x = L.W / 2 - w / 2;
+  const y = L.tall ? $('words').getBoundingClientRect().bottom + 14 : L.foot + 12;
+  // 左がおそい。0.75秒から0.25秒まで
+  const at = (sec) => x + w * Math.max(0, Math.min(1, Math.log(0.75 / sec) / Math.log(3)));
+  now.want = (now.want ?? want) + (want - (now.want ?? want)) * 0.08;
+  g.fillStyle = C.wall2; g.beginPath(); g.roundRect(x - 6, y, w + 12, 20, 10); g.fill();
+  g.fillStyle = C.part[1]; g.fillRect(at(now.want * SLOW), y + 3, at(now.want * FAST) - at(now.want * SLOW), 14);
+  g.fillStyle = '#fff'; g.fillRect(at(now.gap) - 3, y - 4, 6, 28);
+  g.font = '400 15px Bou, sans-serif'; g.textAlign = 'center'; g.fillStyle = C.cream;
+  g.fillText('おそい', x - 32, y + 15); g.fillText('速い', x + w + 26, y + 15);
+}
+/** 手をとめる拍: 輪が閉じるまで待つ */
+function ring(sec) {
+  const [x, y, r] = [now.x, now.y, 40];
+  g.lineCap = 'round';
+  g.lineWidth = 11; g.strokeStyle = C.dark; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke();
+  g.lineWidth = 7; g.strokeStyle = sec >= WAIT ? '#fff' : C.part[1]; g.beginPath(); g.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, sec / WAIT)); g.stroke();
 }
 /** 指揮棒のあと。拍のところに、大きさの丸 */
 function baton(t) {
@@ -402,7 +433,7 @@ function finish() {
   $('endLine').textContent = !own ? `この人は${seconds(run.time)}で振りました。` : ok ? doneLine() : `${why(run)}${SONGS[now.songNo + 1] ? `${song.pass}点で、つぎの曲へ。` : ''}`;
   $('endNote').textContent = `横の長さは、1拍にかかった時間。${now.free ? '' : '黒いところは歌っていない人。'}`;
   const next = now.songNo + 1;
-  $('on').textContent = !own ? 'あなたも振る' : now.free || !ok ? (now.free ? 'はじめの画面へ' : 'もう一度') : SONGS[next] ? SONGS[next].name : 'もっとのばす';
+  $('on').textContent = !own ? 'あなたも振る' : now.free || !ok ? (now.free ? 'はじめの画面へ' : 'もう一度') : SONGS[next] ? SONGS[next].name : 'もう一度';
   $('on').onclick = () => (!own ? open(now.songNo) : now.free ? screen('title') : ok && SONGS[next] ? open(next) : open(now.songNo));
   $('again').hidden = !own || (!ok && !now.free) || (!SONGS[next] && !now.free);
   $('again').onclick = () => open(now.songNo, now.free);
@@ -420,6 +451,7 @@ function finish() {
 function doneLine() {
   const full = `最後の音は${run.held}人で${run.hold.toFixed(1)}秒。`;
   if (now.free) return `${seconds(run.time)}の演奏でした。`;
+  if (run.song.pace) return `はじめは1拍${run.gaps[1].toFixed(2)}秒、おわりは${run.gaps.at(-2).toFixed(2)}秒。よく走りました。`;
   if (run.song.record) return `${full}${keep ? `いちばん長くて、${keep.toFixed(1)}秒。` : ''}`;
   if (run.song.candle) return run.out ? `消えたろうそくは、${run.out}本。${full}` : `ろうそくは、1本も消えませんでした。`;
   if (run.back) return `コートを着て、もどった人は${run.back}人。${full}`;
@@ -520,7 +552,8 @@ $('goHelp').onclick = () => card(`<h2 id="cardTitle">遊び方</h2><ul>
   <li>あくびをした人、コートを着た人はその人の下で振ると、もどります。</li>
   <li>用のない人のほうへ急に向くと、「わたし？」と歌がとまります。</li>
   <li>急に速さを変えると、まよって「？」になります。同じ速さで振れば、もどります。おそすぎると、息がつづきません。</li>
-  <li>最後の音は手をとめているあいだ、のびます。</li>
+  <li>最後の音は手をとめているあいだ、のびます。「誕生日の歌」には、とちゅうにも手をとめる所があります。</li>
+  <li>「天国と地獄」は、だんだん速く。白い針を黄色の中に。</li>
   <li>キーボード: スペースで拍、左右で向き、上下で大きさ。</li></ul><button class="btn" data-close>とじる</button>`);
 $('home').onclick = () => screen('title');
 const showSound = () => $('sound').setAttribute('aria-pressed', String(soundOn));
