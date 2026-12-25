@@ -24,9 +24,9 @@
 }
 
 @media (max-width: 640px) {
-  .my-group {
-    margin-top: 56px;
-    padding: 28px 18px;
+  .my-group.band-ink {
+    margin-bottom: -48px;
+    padding: 48px 16px;
   }
 
   .my-tables {

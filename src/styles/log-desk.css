@@ -1,0 +1,316 @@
+/* ---------- the desk: notebooks (LogBook.astro) ---------- */
+
+.lb {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 32px;
+}
+
+.lb-book {
+  position: relative;
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  background: var(--paper);
+  /* The back of the notebook, in the colour of its day on the shelf. */
+  border-left: 18px solid var(--back);
+}
+
+.lb-book:nth-child(2) {
+  rotate: -0.7deg;
+}
+
+.lb-book:nth-child(3) {
+  rotate: 0.6deg;
+}
+
+.lb-book:has([open]) {
+  rotate: none;
+}
+
+.lb-book.is-spread {
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  border: 0;
+  /* Its covers look out behind the pages. */
+  outline: 12px solid var(--back);
+}
+
+.lb-left {
+  padding: 22px 0 22px 20px;
+}
+
+.is-spread .lb-left {
+  padding: 40px;
+  background: #f6e4c0;
+  border-right: 2px solid #dcc9a4;
+}
+
+.lb-left p {
+  margin: 0;
+}
+
+.lb-no {
+  font-family: var(--display);
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.lb-no b {
+  margin: 0 2px;
+  font-size: var(--fs-2xl);
+}
+
+.is-spread .lb-no b {
+  font-size: clamp(3.5rem, 7vw, 6rem);
+  letter-spacing: -0.04em;
+}
+
+.lb-when {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+/* Pictures of what was made, stuck into the notebook. */
+.lb-pics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.is-spread .lb-pics {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.is-spread .lb-pics li {
+  flex: 0 1 calc(170px * var(--r));
+  min-width: 0;
+}
+
+.lb-pics li:nth-child(odd) {
+  rotate: -2.5deg;
+}
+
+.lb-pics li:nth-child(even) {
+  rotate: 2deg;
+}
+
+.lb-pics a {
+  display: block;
+  transition: scale 0.2s var(--ease);
+}
+
+.lb-pics a:hover {
+  scale: 1.05;
+}
+
+.lb-pics :is(img, svg) {
+  display: block;
+  width: min(118px, calc(110px * var(--r)));
+  aspect-ratio: var(--r);
+  border: 4px solid #fffaf0;
+  object-fit: cover;
+}
+
+.is-spread .lb-pics :is(img, svg) {
+  width: 100%;
+  border-width: 6px;
+}
+
+.lb-hand {
+  display: block;
+  width: 150px;
+  margin: 14px 0 0 -14px;
+}
+
+.lb-right {
+  min-width: 0;
+}
+
+.lb-right > summary {
+  display: grid;
+  gap: 10px;
+  padding: 22px 24px 12px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.is-spread .lb-right > summary {
+  gap: 18px;
+  padding: 40px 48px 28px;
+}
+
+.lb-title {
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  line-height: 1.5;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.is-spread .lb-title {
+  font-size: clamp(1.375rem, 2.6vw, 2.25rem);
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+
+.lb-gist {
+  display: grid;
+  gap: 10px;
+  max-width: 38em;
+  line-height: 1.9;
+}
+
+.lb-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 20px;
+  font-size: var(--fs-sm);
+}
+
+.lb-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.3em;
+}
+
+.lb-open span:last-child,
+[open] .lb-open span:first-child {
+  display: none;
+}
+
+[open] .lb-open span:last-child {
+  display: inline;
+}
+
+.lb-doubt {
+  color: var(--muted);
+}
+
+.lb-oops::before {
+  content: '× ';
+  font-weight: 800;
+  color: var(--bad);
+}
+
+.lb-right > :not(summary) {
+  margin-inline: 24px;
+}
+
+.is-spread .lb-right > :not(summary) {
+  margin-inline: 48px;
+}
+
+.lb-line,
+.lb-all {
+  margin-block: 0 12px;
+  line-height: 1.85;
+}
+
+.lb-all {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+@media (max-width: 900px) {
+  .lb {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+
+@media (max-width: 760px) {
+  .lb-book.is-spread {
+    grid-template-columns: minmax(0, 1fr);
+    outline-width: 7px;
+  }
+
+  .is-spread .lb-left {
+    padding: 18px 18px 22px;
+    border-right: 0;
+    border-bottom: 2px solid #dcc9a4;
+  }
+
+  .is-spread .lb-pics {
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .is-spread .lb-pics li {
+    flex-basis: calc(120px * var(--r));
+  }
+
+  .is-spread .lb-pics :is(img, svg) {
+    border-width: 4px;
+  }
+
+  .lb-hand {
+    display: none;
+  }
+
+  .is-spread .lb-right > summary {
+    gap: 12px;
+    padding: 20px 18px 10px;
+  }
+
+  .is-spread .lb-right > :not(summary) {
+    margin-inline: 18px;
+  }
+
+  /* On a phone the first of the three lines tells what was done; the rest open with the notebook. */
+  .lb-right:not([open]) .lb-gist > :nth-child(n + 2) {
+    display: none;
+  }
+
+  .lb-book:not(.is-spread) {
+    grid-template-columns: 96px minmax(0, 1fr);
+    border-left-width: 10px;
+  }
+
+  .lb-book:not(.is-spread) .lb-left {
+    padding: 16px 0 16px 12px;
+  }
+
+  .lb-book:not(.is-spread) .lb-no b {
+    font-size: var(--fs-xl);
+  }
+
+  .lb-book:not(.is-spread) :is(.lb-when, .lb-pics li:nth-child(2)) {
+    display: none;
+  }
+
+  .lb-book:not(.is-spread) .lb-pics :is(img, svg) {
+    width: min(76px, calc(84px * var(--r)));
+  }
+
+  .lb-book:not(.is-spread) .lb-right > summary {
+    gap: 2px;
+    padding: 16px 14px 4px;
+  }
+
+  .lb-book:not(.is-spread) .lb-right[open] {
+    grid-column: 1 / -1;
+  }
+
+  .lb-book:not(.is-spread) .lb-title {
+    font-size: var(--fs-base);
+  }
+
+  .lb-right > :not(summary) {
+    margin-inline: 14px;
+  }
+}

@@ -216,7 +216,7 @@
   box-sizing: border-box;
   width: 100%;
   min-height: 44px;
-  padding: 0 10px;
+  padding: 0 6px;
   border: 0;
   border-radius: 4px;
   background: var(--paper);
@@ -226,7 +226,7 @@
 }
 
 .lw-ask input::placeholder {
-  font-size: 0.8em;
+  font-size: 0.74em;
 }
 
 .lw-ask input:focus-visible {
@@ -358,25 +358,6 @@
   font-size: var(--fs-lg);
 }
 
-.lv-three {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 48px 56px;
-  align-items: start;
-}
-
-.lv-three p {
-  margin: 4px 0 0;
-}
-
-.lv-three p a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--text);
-  font-weight: 700;
-}
-
 .lv-rows {
   margin: 0;
   padding: 0;
@@ -502,12 +483,15 @@
     min-height: 0;
   }
 
-  .lv-three {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 @media (max-width: 640px) {
+  /* Over two places of the row it would stand twice as high as a print. */
+  .lw-ask {
+    aspect-ratio: auto;
+    height: 100%;
+  }
+
   .lw-in {
     max-width: none;
     padding-top: 12px;
@@ -549,9 +533,6 @@
     margin-top: 52px;
   }
 
-  .lv-three {
-    gap: 44px;
-  }
 
   .lv-part h2 {
     margin-bottom: 12px;

@@ -63,10 +63,12 @@ describe('運営の小屋: as much of everything as there is', () => {
   });
 
   it('a day of the log is a piece of the shelf with that many notebooks', () => {
-    expect(many(/v?26h-2\.2z/gi, drawDay(3, 73))).toBe(73);
+    expect(many(/h-3\.4z/gi, drawDay(3, 73))).toBe(73);
     expect(DAY_BOOKS.wide(73)).toBeGreaterThan(73 * 3);
     // The same colour as on the shelf, also after the colours have gone round.
-    expect(drawDay(0, 1)).toBe(drawDay(BACKS_COUNT, 1));
+    const back = (day: number) => /fill="(#\w+)"/.exec(drawDay(day, 1))![1];
+    expect(back(0)).toBe(back(BACKS_COUNT));
+    expect(back(0)).not.toBe(back(1));
   });
 
   it('writes a line for a line, as many as a page takes', () => {

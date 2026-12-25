@@ -1,0 +1,21 @@
+---
+import { C } from '../lib/hut/cut';
+import { hands } from '../lib/hut/state';
+
+/** The clock of 運営の小屋, with a yellow mark at every hour in which a run begins (0:23, 3:23, 6:23, 9:23 and so on). Its page turns the hands. */
+interface Props {
+  /** The time it shows before the script runs, ms. */
+  at: number;
+}
+const at = hands(Astro.props.at);
+const marks = [23, 203, 383, 563];
+---
+
+<svg viewBox="0 0 120 120" aria-hidden="true">
+  <path d="M60 4 90 11 112 36 116 64 104 94 78 114 48 116 20 100 5 72 7 42 27 14z" fill={C.red} />
+  <path d="M60 16 84 21 101 40 104 63 95 86 75 101 50 103 29 91 17 69 19 45 34 25z" fill={C.cream} />
+  {marks.map((m) => <path d="M60 19v13" stroke={C.ink} stroke-width="11" transform={`rotate(${m / 2} 60 60)`} />)}
+  {marks.map((m) => <path d="M60 21v9" stroke={C.yellow} stroke-width="7" transform={`rotate(${m / 2} 60 60)`} />)}
+  <path data-hand="hour" d="M60 66V36" stroke={C.ink} stroke-width="7" stroke-linecap="round" transform={`rotate(${at.hour} 60 60)`} />
+  <path data-hand="minute" d="M60 68V25" stroke={C.ink} stroke-width="4" stroke-linecap="round" transform={`rotate(${at.minute} 60 60)`} />
+</svg>

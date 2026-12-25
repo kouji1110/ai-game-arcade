@@ -10,7 +10,7 @@ import { DRAWER, drawDrawer } from '../lib/hut/drawer';
 import { SHELF, drawShelf } from '../lib/hut/shelf';
 import { WALL, drawSlips } from '../lib/hut/slips';
 import { FRAME, POST, drawLetters, drawTown } from '../lib/hut/wall';
-import { hands } from '../lib/hut/state';
+import HutClock from './HutClock.astro';
 import { PLACES, placeId, tortoiseAt } from '../lib/machi';
 import type { Pledge, PromiseStats } from '../lib/promises';
 import { logBeforeAfterPath, logEntryPath, logMistakesPath, machiPath } from '../lib/paths';
@@ -37,7 +37,6 @@ const lines = latest.sections.reduce((n, s) => n + s.items.length, 0);
 const dayOf = (date: string) => Math.round((Date.parse(date) - Date.parse(entries[0]!.date)) / 86_400_000);
 const settled = pledges.filter((p) => p.result !== null).toSorted((a, b) => (a.settled ?? 0) - (b.settled ?? 0)).map((p) => p.result!);
 const open = pledges.length - settled.length;
-const at = hands(nextIso ? Date.parse(nextIso) : 0);
 const map = `${machiPath(base)}#${placeId('page:log/')}`;
 /** The hours in which the map has the tortoise at the hut (src/lib/machi.ts decides, not this page). */
 const hour = Math.floor(Date.now() / 3_600_000);
@@ -72,14 +71,7 @@ const visits = PLACES.length ? Array.from({ length: 24 * 14 }, (_, i) => hour + 
         </li>
         <li>
           <a class="hut-thing hut-clock" href="#when">
-            <svg viewBox="0 0 120 120" aria-hidden="true">
-              <path d="M60 4 90 11 112 36 116 64 104 94 78 114 48 116 20 100 5 72 7 42 27 14z" fill={C.red} />
-              <path d="M60 16 84 21 101 40 104 63 95 86 75 101 50 103 29 91 17 69 19 45 34 25z" fill={C.cream} />
-              {[23, 203, 383, 563].map((m) => <path d="M60 19v13" stroke={C.ink} stroke-width="11" transform={`rotate(${m / 2} 60 60)`} />)}
-              {[23, 203, 383, 563].map((m) => <path d="M60 21v9" stroke={C.yellow} stroke-width="7" transform={`rotate(${m / 2} 60 60)`} />)}
-              <path data-hand="hour" d="M60 66V36" stroke={C.ink} stroke-width="7" stroke-linecap="round" transform={`rotate(${at.hour} 60 60)`} />
-              <path data-hand="minute" d="M60 68V25" stroke={C.ink} stroke-width="4" stroke-linecap="round" transform={`rotate(${at.minute} 60 60)`} />
-            </svg>
+            <HutClock at={nextIso ? Date.parse(nextIso) : 0} />
             <span class="hut-tag"><span class="hut-tag-pre" data-hut-pre>次の回は</span> <b data-hut-left>{nextAt ? `${nextAt}ごろ` : '3時間おき'}</b></span>
           </a>
         </li>

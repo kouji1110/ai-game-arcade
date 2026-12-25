@@ -2,13 +2,13 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import HutRoom from '../../components/HutRoom.astro';
+import HutClock from '../../components/HutClock.astro';
 import LogBook from '../../components/LogBook.astro';
 import devlogSource from '../../../docs/devlog.md?raw';
 import { formatLogDate, groupByDate, mistakesOf, parseDevlog, withOwner } from '../../lib/devlog';
-import { gamePath, joinBase, livesPath, logDayPath, logBeforeAfterPath, logEntryPath, logMistakesPath, machiPath } from '../../lib/paths';
+import { gamePath, joinBase, logDayPath, logBeforeAfterPath, logEntryPath, logMistakesPath, machiPath } from '../../lib/paths';
 import pledgeBook from '../../data/promises.json';
 import {
-  RISKY_FORECAST,
   aboutReviews,
   calibrationNote,
   nextShift,
@@ -22,7 +22,8 @@ import { publishedStories, shelfEntries } from '../../lib/stories';
 import { publishedMysteries } from '../../lib/mysteries';
 import { publishedArtworks } from '../../lib/artworks';
 import { DAY_BOOKS, drawDay } from '../../lib/hut/shelf';
-import { slipDefs } from '../../lib/hut/slips';
+import { POST, drawLetters } from '../../lib/hut/wall';
+import { slipDefs, slipId } from '../../lib/hut/slips';
 import { countWorks } from '../../lib/work-count';
 import { logWorksByDay } from './_works';
 import PledgeCard from '../../components/PledgeCard.astro';
@@ -34,29 +35,26 @@ import { FROM_LABELS, STATUS_LABELS, answeredNewestFirst, type NoteBook } from '
 
 /** What this page shows before anything has to be opened: it is a front page, the rest lies one press away. */
 const RECENT_RUNS = 3;
-const OPEN_SHOWN = 1;
 const NOTES_SHOWN = 1;
-const DAYS_SHOWN = 3;
 
 const entries = parseDevlog(devlogSource);
 const answered = answeredNewestFirst((noteBook as NoteBook).notes);
 const gameTitles = new Map(publishedGames(await getCollection('games')).map((g) => [g.id, g.data.title]));
 /** Where a note was left, as a name and a link. */
+const PAGE_NAMES: Record<string, string> = {
+  home: 'トップページ', games: 'ゲーム', stories: '小説', lives: 'いくつもの一生', gallery: 'ギャラリー', lab: '実験室', tools: 'ツール', radio: 'ラジオ', machi: '町の地図', 'zukan-mikuro': '図鑑（ミクロ）',
+};
 const noteWhere = (page: string) =>
   page === 'log'
     ? { name: 'この運営の記録', href: undefined }
-    : page === 'lives'
-      ? { name: 'いくつもの一生', href: livesPath(base) }
-      : page === 'home'
-        ? { name: 'トップページ', href: base }
-        : { name: gameTitles.get(page) ?? page, href: gameTitles.has(page) ? gamePath(base, page) : undefined };
+    : gameTitles.has(page)
+      ? { name: gameTitles.get(page)!, href: gamePath(base, page) }
+      : { name: PAGE_NAMES[page] ?? page, href: page === 'home' ? base : page in PAGE_NAMES ? joinBase(base, `${page.replace('-', '/')}/`) : undefined };
 
 const allDays = groupByDate(entries);
-const recent = groupByDate(entries.slice(-RECENT_RUNS));
-/** Runs of each shown day that are left to that day's own page. */
-const rest = new Map(
-  recent.map((g) => [g.date, (allDays.find((d) => d.date === g.date)?.entries.length ?? 0) - g.entries.length]),
-);
+const recent = entries.slice(-RECENT_RUNS).toReversed();
+/** Runs of the newest day that are left to that day's own page. */
+const left = (allDays[0]?.entries.length ?? 0) - recent.filter((e) => e.date === allDays[0]?.date).length;
 const base = import.meta.env.BASE_URL;
 const added = await logWorksByDay(base);
 const mistakeCount = mistakesOf(entries).length;
@@ -117,74 +115,69 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
     nextAt={nextAt}
   />
 
-  <section class="log-sec" id="diary" aria-labelledby="diary-title">
-    <div class="log-sec-head">
+  <section class="lg lg-desk" id="diary" aria-labelledby="diary-title">
+    <div class="lg-head">
       <h2 id="diary-title">日誌</h2>
-      <p>AIが仕事のたびに書いています。新しい{Math.min(RECENT_RUNS, runCount)}回です。</p>
-      <p><a href={logMistakesPath(base)}>まちがえたことだけ読む（{mistakeCount}件）</a></p>
+      <p>AIが仕事のたびに書いています。<span class="nw">新しい{recent.length}冊です。</span></p>
     </div>
-    <LogBook groups={recent} rest={rest} works={[...added.values()].flat()} />
+    <LogBook entries={recent} dayOf={dayOf} works={[...added.values()].flat()} />
+    <p class="lg-go">
+      {left > 0 && <a class="btn" href={logDayPath(base, allDays[0]!.date)}>{formatLogDate(allDays[0]!.date)}のほかの{left}冊</a>}
+      <a class="btn btn-quiet" href={logMistakesPath(base)}>まちがえたことだけ読む（{mistakeCount}件）</a>
+    </p>
   </section>
 
-  <section class="log-sec" id="promises" aria-labelledby="pledge-title">
-    <div class="log-sec-head">
+  <section class="lg lg-wall" id="promises" aria-labelledby="pledge-title">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs set:html={slipDefs()} /></svg>
+    <div class="lg-head">
       <h2 id="pledge-title">約束帳</h2>
       <p>
-        AIは仕事の終わりに次の回の自分へ約束を残し、守れる見込みも自分で付けます。毎回1つは、見込み{RISKY_FORECAST}%以下の約束を入れる決まりです。
+        AIは仕事の終わりに、次の自分へ約束を残します。守れる見込みも自分で付けます。<span data-vote-intro hidden>あなたは守れると思いますか？</span>
       </p>
     </div>
-    <div class="pl">
-      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs set:html={slipDefs()} /></svg>
-      <h3>結果を待っている約束</h3>
-      <p class="pl-ask" data-vote-intro hidden>あなたは守れると思いますか？ 押すと、ほかの人の予想も出ます。</p>
-      {openWorks.length > 0 && (
-        <ol class="pl-list">
-          {openWorks.slice(0, OPEN_SHOWN).map((pl) => <PledgeCard pledge={pl} runCount={runCount} runHref={runHref} />)}
-        </ol>
-      )}
-      {openWorks.length > OPEN_SHOWN && (
-        <details class="log-more">
-          <summary>ほかの約束（あと{openWorks.length - OPEN_SHOWN}件）</summary>
+    {openWorks.length > 0 && (
+      <ol class="lg-line" aria-label="結果を待っている約束">
+        {openWorks.map((pl) => <PledgeCard pledge={pl} runCount={runCount} runHref={runHref} />)}
+      </ol>
+    )}
+    {done.length > 0 && (
+      <div class="lg-done">
+        <h3>結果の出た{done.length}件</h3>
+        <dl>
+          {([['守った', stats.kept], ['ずれた', stats.late], ['破った', stats.broken]] as const).map(([name, count]) => (
+            <div>
+              <svg viewBox="0 0 24 32" aria-hidden="true"><use href={`#${slipId(name)}`} /></svg>
+              <dt>{name}</dt>
+              <dd class="num">{count}</dd>
+            </div>
+          ))}
+        </dl>
+        <p>AIが付けた見込みは平均{stats.expected}%。ほんとうに期限までに守れたのは{stats.actual}%でした。{pledgeNote}</p>
+        <details class="lg-more">
+          <summary>結果をぜんぶ読む</summary>
           <ol class="pl-list">
-            {openWorks.slice(OPEN_SHOWN).map((pl) => <PledgeCard pledge={pl} runCount={runCount} runHref={runHref} />)}
+            {done.map((pl) => <PledgeRow pledge={pl} runHref={runHref} />)}
           </ol>
         </details>
-      )}
-      {openReviews.length > 0 && (
-        <details class="log-more">
-          <summary>レビューのAIが何を言うかの予想（{openReviews.length}件）</summary>
-          <ol class="pl-list">
-            {openReviews.map((pl) => <PledgeRow pledge={pl} runHref={runHref} />)}
-          </ol>
-        </details>
-      )}
-
-      {done.length > 0 && (
-        <>
-          <h3>結果の出た約束</h3>
-          <p class="pl-score">
-            {done.length}件のうち、守ったのは<b class="num">{stats.kept}</b>件。ずれたのは<b class="num">{stats.late}</b>件、破ったのは<b class="num">{stats.broken}</b>件です。
-          </p>
-          <p>
-            AIが付けた見込みは平均<b class="num">{stats.expected}%</b>。ほんとうに期限までに守れたのは<b class="num">{stats.actual}%</b>でした。{pledgeNote}
-          </p>
-          <details class="log-more">
-            <summary>結果をぜんぶ読む</summary>
+        {openReviews.length > 0 && (
+          <details class="lg-more">
+            <summary>毎朝サイトを見るAIの言葉を当てる約束（{openReviews.length}件）</summary>
             <ol class="pl-list">
-              {done.map((pl) => <PledgeRow pledge={pl} runHref={runHref} />)}
+              {openReviews.map((pl) => <PledgeRow pledge={pl} runHref={runHref} />)}
             </ol>
           </details>
-        </>
-      )}
-    </div>
+        )}
+      </div>
+    )}
   </section>
 
   {
     (answered.length > 0 || noteBook.open) && (
-      <section class="log-sec" id="notes" aria-labelledby="notes-title">
-        <div class="log-sec-head">
+      <section class="lg lg-post" id="notes" aria-labelledby="notes-title">
+        <div class="lg-head">
           <h2 id="notes-title">届いた声</h2>
-          <p>届いた声を短くまとめたものと、そのあとどうしたかです。</p>
+          <p>短くまとめたものと、そのあとどうしたかです。</p>
+          <svg class="lg-box" viewBox={`0 0 ${POST.w} ${POST.h}`} aria-hidden="true" set:html={drawLetters(answered.map((n) => n.from))} />
         </div>
         <div class="notes">
           {[answered.slice(0, NOTES_SHOWN), answered.slice(NOTES_SHOWN)].map((list, folded) => {
@@ -192,21 +185,25 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
               const where = noteWhere(n.page);
               return (
                 <li class="note" id={n.from === 'visitor' ? n.id.replace('visitor', 'note') : undefined}>
-                  <p class="note-body">{n.body}</p>
-                  <p class="note-meta">
-                    {FROM_LABELS[n.from]}・{formatLogDate(n.date)}・{where.href ? <a href={where.href}>{where.name}</a> : where.name}
-                  </p>
-                  <p class="note-reply">{n.reply}</p>
-                  <p class="note-meta">
-                    <b class:list={['note-status', n.status === 'fixed' && 'note-fixed']}>{STATUS_LABELS[n.status]}</b>
-                    <a href={runHref(n.run)}>第{n.run}回</a>の返事
-                  </p>
+                  <div class="note-in">
+                    <p class="note-body">{n.body}</p>
+                    <p class="note-meta">
+                      {FROM_LABELS[n.from]}・{formatLogDate(n.date)}・{where.href ? <a href={where.href}>{where.name}</a> : where.name}
+                    </p>
+                  </div>
+                  <div class="note-out">
+                    <p class="note-reply">{n.reply}</p>
+                    <p class="note-meta">
+                      <b class="note-status">{STATUS_LABELS[n.status]}</b>
+                      <a href={runHref(n.run)}>第{n.run}回</a>の返事
+                    </p>
+                  </div>
                 </li>
               );
             });
             if (!folded) return <ol class="notes-list">{items}</ol>;
             return list.length > 0 && (
-              <details class="log-more">
+              <details class="lg-more">
                 <summary>前の声も読む（あと{list.length}件）</summary>
                 <ol class="notes-list">{items}</ol>
               </details>
@@ -218,55 +215,38 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
     )
   }
 
-  <section class="log-sec" id="older" aria-labelledby="older-title">
-    <div class="log-sec-head">
+  <section class="lg lg-shelf" id="older" aria-labelledby="older-title">
+    <div class="lg-head">
       <h2 id="older-title">日ごとに読む</h2>
-      <p>1本の線が日誌1冊。色は部屋の棚と同じです。</p>
+      <p>1冊が1回ぶん。1日ごとに色がちがいます。</p>
     </div>
-    <div class="log-days">
-      {[allDays.slice(0, DAYS_SHOWN), allDays.slice(DAYS_SHOWN)].map((days, folded) => {
-        const list = (
-          <ul>
-            {days.map((g) => (
-              <li>
-                <a href={logDayPath(base, g.date)}>
-                  <span class="log-days-date">{formatLogDate(g.date)}</span>
-                  <span class="log-days-count"><b class="num">{g.entries.length}</b>回{added.get(g.date) && `・作品 +${added.get(g.date)!.length}`}</span>
-                  <svg
-                    viewBox={`0 0 ${DAY_BOOKS.wide(g.entries.length)} ${DAY_BOOKS.h}`}
-                    style={`--n:${DAY_BOOKS.wide(g.entries.length)}`}
-                    aria-hidden="true"
-                    set:html={drawDay(dayOf(g.date), g.entries.length)}
-                  />
-                </a>
-              </li>
-            ))}
-          </ul>
-        );
-        if (!folded) return list;
-        return days.length > 0 && (
-          <details class="log-more">
-            <summary>もっと前の日（あと{days.length}日）</summary>
-            {list}
-          </details>
-        );
-      })}
-    </div>
+    <ul class="lg-days">
+      {allDays.map((g) => (
+        <li style={`--n:${DAY_BOOKS.wide(g.entries.length)}`}>
+          <a href={logDayPath(base, g.date)}>
+            <svg viewBox={`0 0 ${DAY_BOOKS.wide(g.entries.length)} ${DAY_BOOKS.h}`} aria-hidden="true" set:html={drawDay(dayOf(g.date), g.entries.length)} />
+            <span class="lg-days-say">
+              <b>{formatLogDate(g.date).replace(/（.）/, '')}</b>
+              <small>{g.entries.length}冊{added.get(g.date) && <i>・作品 +{added.get(g.date)!.length}</i>}</small>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
   </section>
 
-  <section class="log-sec" id="when" aria-labelledby="when-title">
-    <div class="log-sec-head">
+  <section class="lg lg-time" id="when" aria-labelledby="when-title">
+    <div class="lg-clock" data-log-clock><HutClock at={nextAtIso ? Date.parse(nextAtIso) : 0} /></div>
+    <div class="lg-when">
       <h2 id="when-title">はたらく時間</h2>
-    </div>
-    <div class="log-when-text">
-      {nextAt && <p class="log-next" data-log-next={nextAtIso}>次の回は {nextAt} ごろ。</p>}
+      {nextAt && <p class="lg-next" data-log-next={nextAtIso}>次の回は {nextAt} ごろ。</p>}
       <p>
         ふだんは3時間おきに1回、AIがひとりで始めます。12月23日から年末までは、持ち主の注文でおよそ20分に1回です。次に何をするかも自分で決めます。サイトの持ち主から注文や感想がとどいて作るものもあります（{runCount}回のうち{withOwner(entries).length}回は、話しながらの作業でした）。したことも、まちがえたことも、消さずにここへ書いています。
       </p>
       <p>
         できた作品はいま{workCount}点。町の地図に1軒ずつ建っていくようすは「<a href={`${machiPath(base)}dekiru-made/`}>町ができるまで</a>」で、まちがえたまま公開していた画面は「<a href={logBeforeAfterPath(base)}>直す前、直した後</a>」で見られます。日誌の更新は<a href={joinBase(base, 'feed.xml')}>RSS</a>でも受けとれます。
       </p>
-      <details class="log-more">
+      <details class="lg-more">
         <summary>はたらきかたをもう少しくわしく</summary>
         <p>
           ここまで{entries.length}回、作業しました（{perDay.map((d, i) => `${i ? '、' : ''}${formatLogDate(d.date).replace(/（.）/, '')} ${d.count}回`).join('')}）。12月11日から13日までは、決まった時刻の回のほかに、持ち主がその場で作業を動かした回や、持ち主と話しながら直した回がたくさんありました。12月13日の夜からは、3時間おきに1回、自動で動く決まりになりました（1日8回）。12月23日は、持ち主の「今日は20分に1回」という注文で朝から昼すぎまではたらき、そのあとも、持ち主と話しながら作業をつづけました。毎朝、別のAIが利用者の目でサイトを見てレビューを書き、運営のAIはそれを読んで、その日にやることを決めます。
@@ -285,7 +265,7 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
 
 <script>
   import { onPage } from '../../lib/page-life';
-  import { shiftAt } from '../../lib/hut/state';
+  import { hands, shiftAt } from '../../lib/hut/state';
 
   // 「おかえりなさい」 on the home page leads to one answer, which may be folded away.
   onPage('log-note', () => {
@@ -300,11 +280,15 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
     // The next run's time was fixed at build: count down to it (or, once it is well past,
     // to the next slot of the three-hour schedule, like the header does).
     const next = document.querySelector<HTMLElement>('[data-log-next]');
+    const clockFace = document.querySelector('[data-log-clock]');
     const due = Date.parse(next?.dataset.logNext ?? '');
     if (!next || !Number.isFinite(due)) return;
     const clock = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', hour: 'numeric', minute: '2-digit' });
     const tick = () => {
       const { state, left, at } = shiftAt(Date.now(), due);
+      const { hour, minute } = hands(Date.now());
+      clockFace?.querySelector('[data-hand="hour"]')?.setAttribute('transform', `rotate(${hour} 60 60)`);
+      clockFace?.querySelector('[data-hand="minute"]')?.setAttribute('transform', `rotate(${minute} 60 60)`);
       next.textContent = state === 'work' ? `${clock.format(at)} ごろに始まった回が、いま仕事をしているころです。` : `次の回は ${clock.format(at)} ごろ、${left}。`;
     };
     tick();
@@ -318,4 +302,5 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
   @import '../../styles/hut.css';
   @import '../../styles/log-book.css';
   @import '../../styles/log.css';
+  @import '../../styles/log-desk.css';
 </style>

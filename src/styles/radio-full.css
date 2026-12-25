@@ -7,6 +7,36 @@
   color: #ffffff;
 }
 
+/* On a phone the words covered a third of the town: four corners say it (the words are still read aloud). */
+@media (max-width: 760px) {
+  .radio-set:not(.is-full) .radio-full-btn {
+    right: 8px;
+    bottom: 8px;
+    width: 48px;
+    min-width: 0;
+    height: 48px;
+    padding: 0;
+    border-radius: var(--r-md);
+    font-size: 0;
+  }
+
+  .radio-set:not(.is-full) .radio-full-btn::before {
+    width: 20px;
+    height: 20px;
+    background:
+      linear-gradient(currentColor 0 0) 0 0 / 7px 3px,
+      linear-gradient(currentColor 0 0) 0 0 / 3px 7px,
+      linear-gradient(currentColor 0 0) 100% 0 / 7px 3px,
+      linear-gradient(currentColor 0 0) 100% 0 / 3px 7px,
+      linear-gradient(currentColor 0 0) 0 100% / 7px 3px,
+      linear-gradient(currentColor 0 0) 0 100% / 3px 7px,
+      linear-gradient(currentColor 0 0) 100% 100% / 7px 3px,
+      linear-gradient(currentColor 0 0) 100% 100% / 3px 7px;
+    background-repeat: no-repeat;
+    content: '';
+  }
+}
+
 /* What lies on the desk is part of the story: nothing stands on it. */
 .radio-view.is-desk .radio-full-btn {
   top: 14px;

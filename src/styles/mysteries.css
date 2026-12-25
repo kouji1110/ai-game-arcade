@@ -173,17 +173,17 @@
   --ph: 1;
 }
 
-.my-group {
-  margin-top: 72px;
-  padding: clamp(24px, 4vw, 48px);
-  border-radius: var(--r-lg);
+/* The table begins where the wall ends, from edge to edge, down to the town. */
+.my-group.band-ink {
+  margin: 0 calc(50% - 50vw) -96px;
+  padding: clamp(48px, 6vw, 88px) max(clamp(16px, 3vw, 48px), calc(50vw - 750px)) clamp(56px, 6vw, 88px);
+  border-radius: 0;
+  background: #16281f;
 }
 
-/* On a dark page the black sheet steps up from the ground. */
-@media (prefers-color-scheme: dark) {
-  .my-group {
-    background: var(--surface);
-  }
+body:has(.my-group) .town {
+  --far-town: #2b4537;
+  background: #16281f;
 }
 
 .my-tables {

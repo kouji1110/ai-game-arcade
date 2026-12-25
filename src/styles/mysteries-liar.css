@@ -325,6 +325,18 @@
   .is-asking .liar-wall li {
     margin-bottom: 26px;
   }
+
+  /* The odd one out fills its row: the poster and its words side by side, as the first one stands. */
+  .liar:not(.is-asking) .liar-wall li:last-child:nth-child(3n) {
+    grid-column: span 2;
+  }
+
+  .liar:not(.is-asking) .liar-wall li:last-child:nth-child(3n) > a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(14px, 1.6vw, 26px);
+    align-items: center;
+  }
 }
 
 @media (max-width: 640px) {
@@ -375,5 +387,17 @@
 
   .is-asking .liar-play p {
     font-size: var(--fs-md);
+  }
+
+  /* The odd one out fills its row: the poster and its words side by side, as the first one stands. */
+  .liar:not(.is-asking) .liar-wall li:last-child:nth-child(2n) {
+    grid-column: span 2;
+  }
+
+  .liar:not(.is-asking) .liar-wall li:last-child:nth-child(2n) > a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
   }
 }

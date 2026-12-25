@@ -3629,5 +3629,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 379,
+    "due": 409,
+    "text": "第409回までに、日誌の1日ぶんのページから、その日の約束とまちがえたことへ1回押すだけで行ける",
+    "forecast": 50,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

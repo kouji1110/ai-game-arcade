@@ -8,6 +8,8 @@ export interface Book {
 export const SHELF = { w: 420, h: 250 } as const;
 const BACKS = [C.red, C.cream, C.leaf, C.blue, C.clay, C.sand] as const;
 export const BACKS_COUNT = BACKS.length;
+/** The colour of the notebooks of one day. */
+export const backOf = (day: number) => BACKS[day % BACKS.length]!;
 
 /** Where every notebook stands. The newest is not among them: it lies open on the desk. */
 export function standBooks(books: readonly Book[]) {
@@ -33,7 +35,7 @@ export function drawShelf(books: readonly Book[]): string {
   const back = new Map<string, string>();
   const band: string[] = [];
   standing.forEach((b, i) => {
-    const colour = BACKS[b.day % BACKS.length]!;
+    const colour = backOf(b.day);
     const wide = Math.max(w - (w > 2 ? 0.7 : 0.35), 0.6);
     back.set(colour, (back.get(colour) ?? '') + `M${b.x.toFixed(1)} ${b.y.toFixed(1)}h${wide.toFixed(1)}v${b.h.toFixed(1)}h-${wide.toFixed(1)}z`);
     // The first book of a day has a label.
@@ -51,13 +53,13 @@ export function drawShelf(books: readonly Book[]): string {
     + lean + fill(boards, C.wood) + fill(sheet(0, 0, 8, SHELF.h, 1.5, rnd) + sheet(SHELF.w - 8, 0, 8, SHELF.h, 1.5, rnd), C.wood);
 }
 
-/** The notebooks of one day on a piece of the shelf: `day` counts from the first. */
-export const DAY_BOOKS = { h: 30, wide: (runs: number) => runs * 3 + 8 } as const;
+/** The notebooks of one day, standing side by side; the board under them belongs to the page. `day` counts from the first. */
+export const DAY_BOOKS = { h: 34, wide: (runs: number) => runs * 4 + 1 } as const;
 export function drawDay(day: number, runs: number): string {
   const books = Array.from({ length: runs }, (_, i) => {
-    const h = 20 + luck(i + 1)() * 2;
-    return `M${4.4 + i * 3} ${(26 - h).toFixed(1)}h2.2V26h-2.2z`;
+    const h = 27 + luck(day + 7)() * 4 + luck(i + 1)() * 2;
+    return `M${(i * 4 + 0.5).toFixed(1)} ${(DAY_BOOKS.h - h).toFixed(1)}h3.4v${h.toFixed(1)}h-3.4z`;
   }).join('');
-  const w = DAY_BOOKS.wide(runs);
-  return `<path d="M0 0H${w}V28H0z" fill="${C.deep}"/>` + fill(books, BACKS[day % BACKS.length]!) + `<path d="M0 26H${w}V30H0z" fill="${C.wood}"/>`;
+  // The first of the day has a label, as in the room.
+  return fill(books, backOf(day)) + fill('M.5 12h3.4v9H.5z', C.ink);
 }

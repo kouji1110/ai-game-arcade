@@ -286,6 +286,11 @@
     width: calc(340 * 100cqw / 820);
   }
 
+  /* There is no room for them over the shelf; はたらく時間 says the same. */
+  .hut-say span {
+    display: none;
+  }
+
   .hut-tag {
     font-size: var(--fs-xs);
   }
@@ -324,10 +329,6 @@
     position: static;
     width: auto;
     padding: 22px 16px 0;
-  }
-
-  .hut-say span {
-    display: none;
   }
 
   .hut-room {
