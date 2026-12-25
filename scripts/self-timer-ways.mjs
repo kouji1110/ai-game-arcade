@@ -6,14 +6,14 @@ import { TOTAL, begin, judge, passed, play, send, tick } from '../public/play/se
 import { STAGES } from '../public/play/self-timer/stages.js';
 let a = 11;
 const rnd = () => (a = (a * 16807) % 2147483647) / 2147483647;
-const targets = (st) => [...st.people.flatMap((p, i) => (['still', 'dog'].includes(p.kind) ? [] : [i])), ...(st.tilt ? ['cam'] : [])];
+const targets = (st) => [...st.people.flatMap((p, i) => (['still', 'dog', 'warau'].includes(p.kind) ? [] : [i])), ...(st.tilt ? ['cam'] : [])];
 /** Somebody who runs to whatever has just gone wrong (oldest first), with `slow` seconds to notice, and home at `leave`. */
 export function runner(st, leave, slow = 0.35, pick = (l) => l[0]) {
   const g = begin(st);
   while (!g.over) {
     const free = !g.you.job && !g.you.queue.length;
     if (free && !g.you.there) {
-      const bad = [...g.all.filter((q) => q.bad && q.kind !== 'dog' && g.t - q.badAt > slow).sort((p, q) => p.badAt - q.badAt).map((q) => q.i), ...(g.cam.bad ? ['cam'] : [])];
+      const bad = [...g.all.filter((q) => q.bad && !['dog', 'warau'].includes(q.kind) && g.t - q.badAt > slow).sort((p, q) => p.badAt - q.badAt).map((q) => q.i), ...(g.cam.bad ? ['cam'] : [])];
       if (g.t >= leave) send(g, 'me');
       else if (bad.length) send(g, pick(bad, g));
     }

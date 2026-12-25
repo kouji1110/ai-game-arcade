@@ -130,7 +130,7 @@ export function person(c, { color = BLUE, back = false, walk = 0, lean = 0, bow 
   c.restore();
   c.restore();
 }
-function plant(c) {
+export function plant(c) {
   c.fillStyle = 'rgba(16,32,58,.13)';
   c.beginPath();
   c.ellipse(0, 1, 26, 7, 0, 0, 7);
@@ -154,7 +154,7 @@ function plant(c) {
   c.fill();
 }
 /** 便器ののった台車。右の列に人、左の列に荷物…ではなく、2列のまん中を押してくる */
-function cart(c, walk) {
+export function cart(c, walk) {
   c.save();
   c.translate(CW / 2, 0);
   c.save();
@@ -326,7 +326,7 @@ function hall(c, s, side, open, look = 'kaisha') {
 
 const mix = (a, b, t) => a + (b - a) * t;
 /** was から s へ、t（0〜1）だけ動いたところを描く */
-export function paint(c, was, s, t, { side = 0, say: words = [], aim = null, clock = 0, tight = 0, mirror = false, look } = {}) {
+export function paint(c, was, s, t, { side = 0, say: words = [], aim = null, clock = 0, tight = 0, mirror = false, look, arrows = false, cells = [], pick = null, cursor = null, trail = [] } = {}) {
   const { w } = size(s);
   hall(c, s, side, s.end === 'ok', look);
   if (aim) {
@@ -340,6 +340,23 @@ export function paint(c, was, s, t, { side = 0, say: words = [], aim = null, clo
       c.stroke();
       c.setLineDash([]);
     }
+  }
+  // じゃまする側: 置ける所、選んでいる人、キーボードの場所
+  for (const a of cells) {
+    const [x, y] = at(s, a.x, a.y);
+    c.fillStyle = 'rgba(226,35,59,.13)';
+    c.beginPath();
+    c.roundRect(x - CW / 2 + 5, y - CH + 19, CW - 10, CH - 10, 10);
+    c.fill();
+  }
+  for (const [a, col] of [[pick, RED], [cursor, INK]]) {
+    if (!a) continue;
+    const [x, y] = at(s, a.x, a.y);
+    c.strokeStyle = col;
+    c.lineWidth = 5;
+    c.beginPath();
+    c.roundRect(x - CW / 2 + 4, y - CH + 18, CW * (a.wide ?? 1) - 8, CH - 8, 11);
+    c.stroke();
   }
   const held = s.end || mirror ? null : step(s, 's');
   const e = t < 1 ? 1 - (1 - t) ** 2 : 1;
@@ -376,7 +393,7 @@ export function paint(c, was, s, t, { side = 0, say: words = [], aim = null, clo
       const bowing = t >= 1 && (o.p.does === 'same' || o.p.does === 'dance') ? Math.max(0, Math.sin(Math.min(1, clock) * Math.PI)) * 0.45 : 0;
       person(c, { kind: mirror ? 'me' : o.p.kind, color: mirror ? RED : BLUE, back: o.p.up, walk, lean, bow: bowing, small: o.p.kind === 'mane' && !mirror ? 0.78 : 1, shock: hit && s.by === o.p.id && s.end === 'bump' });
       // よける人の足もと: いま自分がとまったら、つぎに動くほう（本当に1歩ためして出す。動かないなら出さない）
-      const d = o.p.kind === 'yoke' && t >= 1 ? Math.sign((held?.people[o.p.id].x ?? o.p.x) - o.p.x) : 0;
+      const d = o.p.kind !== 'yoke' || t < 1 ? 0 : arrows ? o.p.side : Math.sign((held?.people[o.p.id].x ?? o.p.x) - o.p.x);
       if (d) {
         c.fillStyle = RED;
         c.beginPath();
@@ -387,6 +404,25 @@ export function paint(c, was, s, t, { side = 0, say: words = [], aim = null, clo
       }
     }
     c.restore();
+  }
+  // 急ぐ人が、そのマスでつかう歩数。1歩だけの所は点
+  for (const a of trail) {
+    const [x, y] = at(s, a.x, a.y);
+    c.fillStyle = RED;
+    if (a.n < 2) {
+      c.beginPath();
+      c.arc(x + 29, y - CH + 32, 5, 0, 7);
+      c.fill();
+      continue;
+    }
+    c.font = `900 24px ${FONT}`;
+    c.textAlign = 'right';
+    c.textBaseline = 'middle';
+    c.strokeStyle = '#fff';
+    c.lineWidth = 6;
+    c.lineJoin = 'round';
+    c.strokeText(`${a.n}歩`, x + 38, y - CH + 34);
+    c.fillText(`${a.n}歩`, x + 38, y - CH + 34);
   }
   for (const b of words) {
     const o = b.me ? all.find((a) => a.me) : all.find((a) => a.p?.id === b.id);

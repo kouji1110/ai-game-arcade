@@ -73,4 +73,23 @@ describe('セルフタイマー10秒', () => {
     // put right before it comes, the mother keeps it from the cousin for a while
     expect(at([[0.6, 1]], 4.1)).toEqual([0, 3]);
   });
+  it('sets the uncle off by running near him, and lets him stop by himself', () => {
+    const st = {
+      ...STAGES[0],
+      me: { x: -0.9, z: 4.4 },
+      people: [{ kind: 'warau', who: 'おじさん', x: 1.1, z: 3, hold: 2 }],
+    };
+    // at the start the own place is far from him: the way there passes clear
+    const g = begin(st);
+    send(g, 'me');
+    while (!g.over) tick(g, 1 / 60);
+    expect(g.all[0].badAt).toBe(-1);
+    const near = begin({ ...st, me: { x: 1.1, z: 2.5 } });
+    expect(send(near, 0)).toBe(false);
+    send(near, 'me');
+    while (near.t < 0.5) tick(near, 1 / 60);
+    expect(near.all[0].bad).toBe(true);
+    while (near.t < 4) tick(near, 1 / 60);
+    expect(near.all[0].bad).toBe(false);
+  });
 });

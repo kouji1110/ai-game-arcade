@@ -103,7 +103,7 @@ export const GAME_LETTERS = [
   { slug: 'ato-go-miri', file: 'lip', font: 'yusei-magic', weight: 400, more: said('ato-go-miri', ['index.html', 'game.js', 'stages.js']) + '.。、（）「」！' },
   { slug: 'self-timer', file: 'rock', font: 'rocknroll-one', weight: 400, more: said('self-timer', ['index.html', 'game.js', 'stages.js', 'words.js', 'logic.js', 'draw.js']) + '.／、「」（）' },
   { slug: 'kami-no-kaze', file: 'potta', font: 'potta-one', weight: 400, more: said('kami-no-kaze', ['game.js', 'stages.js', 'logic.js', 'scene.js']) + '遊び方風を吹かせる前にもどす早送りお手本見（）：' },
-  { slug: 'sumimasen', file: 'kaku', font: 'zen-kaku-gothic-new', weight: 900, from: ['index.html', 'game.js', 'stages.js'] },
+  { slug: 'sumimasen', file: 'kaku', font: 'zen-kaku-gothic-new', weight: 900, from: ['index.html', 'game.js', 'stages.js', 'make.js'] },
   { slug: 'shiritori', file: 'crayon', font: 'potta-one', weight: 400, more: ALL_KANA.replace(/[ァ-ヴ]/g, '') + 'ー' + said('shiritori', ['index.html', 'game.js', 'words.js']) + '.／' },
   // The buttons of the first screen (--btn-font in the game's CSS), for games that carry no other cut of their poster's font.
   title('engawa-ohajiki', 'kaisei-tokumin', 800),

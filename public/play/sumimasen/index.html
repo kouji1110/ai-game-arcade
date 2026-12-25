@@ -20,7 +20,8 @@
         <div class="poster-menu">
           <button class="poster-btn main" id="go"><b>トイレをさがす</b><span id="goNote"></span></button>
           <div class="poster-row">
-            <button class="poster-link" id="goList">廊下をえらぶ</button>
+            <button class="poster-link" id="goJama" hidden>じゃまする</button>
+            <button class="poster-link" id="goList" aria-label="廊下をえらぶ">一覧</button>
             <button class="poster-link" id="goHelp">遊び方</button>
             <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
           </div>
@@ -48,6 +49,24 @@
           <div id="after" hidden><button class="btn main" id="on"></button><button class="btn" id="other"></button><button class="link" id="model" hidden>お手本を見る</button></div>
         </section>
       </main>
+
+      <section id="make" aria-label="じゃまする側">
+        <header class="bar">
+          <button class="icon" id="makeHome" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <p id="makePlace"></p>
+          <p class="count" id="makeCount"><b id="makeSteps"></b><span>歩</span></p>
+          <button class="barLink" id="makeList">ほかの廊下</button>
+        </header>
+        <div id="floorBox"><canvas id="floor" tabindex="0" aria-label="人を置く廊下。矢印で場所を選び、スペースで置く。"></canvas></div>
+        <div class="panel">
+          <p id="makeLine" role="status"></p>
+          <div id="makePut">
+            <div id="cards"></div>
+            <div class="makeRow"><button class="btn" id="away">どける</button><button class="btn" id="turn">矢印を逆に</button><button class="btn main" id="walk"></button></div>
+          </div>
+          <div id="makeEnd" hidden></div>
+        </div>
+      </section>
       <p id="live" role="status" aria-live="polite"></p>
       <div id="sheet" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle"></div></div>
     </div>

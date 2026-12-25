@@ -8,6 +8,7 @@ export const RED = '#f2452f';
 export const SUN = '#ffd02e';
 const SKIN = '#ffd2a8';
 const EYE = 1.25;
+const still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 export function frameOf(w, h, px = 1, top = 0) {
   const f = Math.min(w * 1.02, (h - top) * 0.98);
@@ -36,6 +37,7 @@ const LOOKS = {
   委員長: { hair: 'plait', col: '#2b2330', top: '#2c3e74', low: '#2c3e74', extra: 'sailor', specs: true },
   花むこ: { hair: 'side', col: '#2b2330', top: '#f5f1ea', low: '#dfd8cc', extra: 'tie', two: '#c9a14a' },
   花よめ: { hair: 'long', col: '#6b3a24', top: '#ffffff', low: '#ffffff', extra: 'dress', veil: true },
+  おじさん: { hair: 'old', col: '#4a3a38', top: '#7a3f8f', low: '#3f3a44', extra: 'vest', brow: 1, wide: 1.25 },
   わたし: { hair: 'me', col: '#2b2330', top: RED, low: '#2d3560', extra: 'strap' },
 };
 
@@ -137,7 +139,7 @@ function hatOn(col) {
   path(() => (c.moveTo(-0.23, -0.18), c.lineTo(-0.2, -0.4), c.quadraticCurveTo(0, -0.34, 0.2, -0.4), c.lineTo(0.23, -0.18), c.closePath()), col);
   path(() => (c.moveTo(-0.225, -0.2), c.lineTo(0.225, -0.2), c.lineTo(0.215, -0.26), c.lineTo(-0.215, -0.26), c.closePath()), PAPER, 0.015);
 }
-/** mood: ok / sleep / face / phone / chat / gasp。look は目のむき（-1〜1） */
+/** mood: ok / sleep / face / phone / chat / warau / gasp。look は目のむき（-1〜1） */
 function head(k, mood, look, turn, t) {
   hairBack(k);
   oval(-0.262, 0.03, 0.05, 0.06, SKIN);
@@ -173,6 +175,12 @@ function head(k, mood, look, turn, t) {
     oval(0, 0.115, 0.075, m, '#8c2f3a', 0.022);
     oval(0, 0.115 + m * 0.55, 0.045, m * 0.32, '#ff7d86', 0);
     oval(0.2, 0.0, 0.02, 0.028, '#7fd0ee', 0.012);
+  } else if (mood === 'warau') {
+    for (const q of [-1, 1]) curve(q * 0.11, -0.03, 0.065, true);
+    path(() => (c.moveTo(-0.14, 0.065), c.lineTo(0.14, 0.065), c.bezierCurveTo(0.13, 0.25, -0.13, 0.25, -0.14, 0.065)), '#8c2f3a', 0.024);
+    path(() => c.rect(-0.105, 0.072, 0.21, 0.032), '#fff', 0);
+    oval(0, 0.178, 0.06, 0.026, '#ff7d86', 0);
+    for (const q of [-1, 1]) oval(q * 0.205, -0.07, 0.018, 0.027, '#7fd0ee', 0.01, -q * 0.6);
   } else if (mood === 'gasp') {
     eye(-0.105, -0.01, 0.072, 0, -0.6);
     eye(0.105, -0.01, 0.072, 0, -0.6);
@@ -253,6 +261,12 @@ function person(k, o, t) {
   let tilt = 0;
   if (mood === 'sleep') (tilt = 0.42 + 0.05 * Math.sin(t * 2.4)), (headAt[0] = 0.09), (headAt[1] += 0.06);
   if (mood === 'chat') (tilt = turn * 0.12), (headAt[0] = turn * 0.05);
+  if (mood === 'warau') {
+    // 肩をゆすって笑う。動きを少なくしている人には、止めた絵
+    const s = still ? 0 : Math.sin(t * 17);
+    tilt = -0.14 + s * 0.05;
+    headAt[1] += s * 0.022 - 0.01;
+  }
   if (mood === 'phone') (tilt = 0.1), (headAt[1] += 0.035);
   // うしろになる腕
   if (walk) {
@@ -269,7 +283,8 @@ function person(k, o, t) {
       arm(-1, -0.27 * w, neck + 0.3, -0.235 * w, hem);
       if (!v) arm(1, 0.27 * w, neck + 0.3, 0.235 * w, hem);
     }
-  } else if (mood === 'yawn') (arm(-1, -0.42, neck - 0.02, -0.33, neck - 0.42), arm(1, 0.42, neck - 0.02, 0.33, neck - 0.42));
+  } else if (mood === 'warau') (arm(-1, -0.36 * w, neck + 0.24, -0.1, neck + 0.34), arm(1, 0.36 * w, neck + 0.24, 0.1, neck + 0.34));
+  else if (mood === 'yawn') (arm(-1, -0.42, neck - 0.02, -0.33, neck - 0.42), arm(1, 0.42, neck - 0.02, 0.33, neck - 0.42));
   else if (mood === 'gasp') for (const q of [-1, 1]) arm(q, q * 0.42, neck + 0.02, q * 0.31, neck - 0.32);
   c.save();
   c.translate(...headAt);
@@ -403,10 +418,10 @@ function hatAlone(col, spin) {
 }
 
 /* ---- うしろの景色 ---- */
-const GROUND = { genkan: '#d9cbb0', engawa: '#b8ad86', eki: '#c5c3cf', kouen: '#c9b27a', umi: '#ead9ad', gakkou: '#c78f52', kekkon: '#a8323e', hashi: '#3b3560', hinode: '#c9a184', ima: '#b9b56a' };
-const SKYC = { genkan: '#f4b63f', engawa: '#8ecbd6', eki: '#f7a98b', kouen: '#9fd8e8', umi: '#bfe3ea', gakkou: '#f1dcae', kekkon: '#e9b94c', hashi: '#1d1a3f', hinode: '#ffb48a', ima: '#e7d3a4' };
+const GROUND = { genkan: '#d9cbb0', engawa: '#b8ad86', eki: '#c5c3cf', kouen: '#c9b27a', umi: '#ead9ad', gakkou: '#c78f52', kekkon: '#a8323e', hashi: '#3b3560', hinode: '#c9a184', ima: '#b9b56a', homu: '#c9c6cf' };
+const SKYC = { genkan: '#f4b63f', engawa: '#8ecbd6', eki: '#f7a98b', kouen: '#9fd8e8', umi: '#bfe3ea', gakkou: '#f1dcae', kekkon: '#e9b94c', hashi: '#1d1a3f', hinode: '#ffb48a', ima: '#e7d3a4', homu: '#a9bdf0' };
 /** その場面で、上の大きな数字の色 */
-export const NUMBER = { genkan: '#fff3cf', engawa: '#ffffff', eki: '#fff1e6', kouen: '#ffffff', umi: '#ffffff', gakkou: '#fff8e6', kekkon: '#fff3cf', hashi: '#ffd02e', hinode: '#fff6e0', ima: '#fff8e6' };
+export const NUMBER = { genkan: '#fff3cf', engawa: '#ffffff', eki: '#fff1e6', kouen: '#ffffff', umi: '#ffffff', gakkou: '#fff8e6', kekkon: '#fff3cf', hashi: '#ffd02e', hinode: '#fff6e0', ima: '#fff8e6', homu: '#ffffff' };
 export function scenery(v, bg, pad = 0) {
   const el = document.createElement('canvas');
   el.width = Math.ceil((v.w + pad * 2) * v.px);
@@ -581,6 +596,36 @@ export function scenery(v, bg, pad = 0) {
       box(-0.36, -0.88, 0.62, 0.06, 0, RED, 0.018);
       path(() => (c.moveTo(-0.5, -1.12), c.quadraticCurveTo(-0.05, -1.02, 0.4, -1.12), c.lineTo(0.36, -0.99), c.lineTo(-0.46, -0.99), c.closePath()), RED, 0.02);
     });
+  } else if (bg === 'homu') {
+    // 帰る日のホーム: とまっている緑の特急（どこの会社でもない）と、屋根と柱
+    const cloud = (x, y) => place(x, y, () => { for (const [dx, r] of [[-0.3, 0.17], [0, 0.26], [0.32, 0.19]]) oval(dx, -r * 0.4, r, r * 0.8, '#eef2ff', 0); });
+    cloud(-1.7, 3.5);
+    cloud(2.1, 3.05);
+    // 車体。左のはしは、丸い鼻
+    place(0, 0, () => {
+      path(() => (c.moveTo(-3.9, -0.3), c.bezierCurveTo(-3.8, -1.25, -3.0, -2.45, -1.9, -2.45), c.lineTo(9, -2.45), c.lineTo(9, -0.3), c.closePath()), '#1f7468', 0.03);
+      path(() => (c.moveTo(-3.3, -1.5), c.quadraticCurveTo(-2.9, -2.1, -2.35, -2.17), c.lineTo(-2.35, -1.5), c.closePath()), '#23324f', 0.025);
+    });
+    rect(-3.72, 0.78, 13, 0.16, '#fff3cf', 0);
+    rect(-3.77, 0.66, 13, 0.07, '#f08a3c', 0);
+    for (let x = -1.95; x < 9; x += 0.78) {
+      if (Math.abs(x - 1.17) < 0.1) continue;
+      const [X, Y] = at(v, x, 2.02, Z);
+      c.fillStyle = '#ffe7a6';
+      c.strokeStyle = INK;
+      c.lineWidth = 2;
+      c.beginPath();
+      c.roundRect(X, Y, 0.56 * s, 0.82 * s, 0.14 * s);
+      c.fill();
+      c.stroke();
+    }
+    rect(1.14, 0.34, 0.66, 1.78, '#175a51');
+    rect(1.3, 1.25, 0.34, 0.62, '#ffe7a6');
+    rect(-9, 0, 18, 0.3, '#4b4658', 0);
+    for (const x of [-2.5, -1.7, 2.4, 3.2]) place(x, 0.2, () => oval(0, 0, 0.19, 0.19, '#2c2838', 0.03));
+    // 屋根の柱と、ぶら下がる札
+    rect(-9, 3.95, 18, 1.4, '#5d5a70');
+    for (const x of [-2.95, 2.95]) rect(x, 0, 0.14, 3.95, '#8d899c');
   } else if (bg === 'ima') {
     // 元日の居間: 障子、床の間のかけじく、鏡もち、こたつは おくに
     for (let i = -5; i < 5; i++) {
@@ -648,6 +693,7 @@ export function scenery(v, bg, pad = 0) {
     c.fillStyle = INK;
     c.fillRect(-pad, floor - 1.5, v.w + pad * 2, 3);
   }
+  if (bg === 'homu') rect(-9, -0.2, 18, 0.13, SUN, 1.5);
   c.save();
   c.globalAlpha = 0.16;
   c.strokeStyle = INK;
@@ -667,7 +713,7 @@ export function scenery(v, bg, pad = 0) {
   }
   c.restore();
   // いつも、どこかにいる
-  const T = { genkan: [2.9, 6, -1], engawa: [-2.5, 5.7, 1], eki: [2.4, 5.6, -1], kouen: [-2.25, 5.4, 1], umi: [2.15, 5.2, -1], gakkou: [-2.05, 5.05, 1], kekkon: [2.1, 4.9, -1] }[bg];
+  const T = { genkan: [2.9, 6, -1], engawa: [-2.5, 5.7, 1], eki: [2.4, 5.6, -1], kouen: [-2.25, 5.4, 1], umi: [2.15, 5.2, -1], gakkou: [-2.05, 5.05, 1], kekkon: [2.1, 4.9, -1], homu: [-2.0, 5.0, 1] }[bg];
   if (T) place(T[0], 0, () => tortoise(T[2]), T[1]);
   c = old;
   return { el, pad };

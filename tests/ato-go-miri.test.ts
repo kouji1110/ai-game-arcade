@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cut, judge, lineAt, open, rootY, shown, sway, SNEEZE } from '../public/play/ato-go-miri/logic.js';
-import { SAID, STAGES } from '../public/play/ato-go-miri/stages.js';
+import { FRIENDS, SAID, STAGES } from '../public/play/ato-go-miri/stages.js';
 
 type Stage = (typeof STAGES)[number];
 const lined = STAGES.filter((s) => s.line);
@@ -38,6 +38,14 @@ describe('あと5ミリだけ切る', () => {
       stroke(g, (x) => lineAt(s, x)!);
       expect(judge(g).grade, `${s.id} ${judge(g).off}`).toBeLessThan(2);
       expect(judge(g).mean).toBeLessThan(0);
+    }
+  });
+  it('lets each of the five customers be pleased only by somebody who looks at it dry', () => {
+    for (const s of FRIENDS as unknown as Stage[]) {
+      const once = wetten(open(s));
+      stroke(once, (x) => lineAt(s, x)!);
+      expect(judge(once).grade, `${s.id} ${judge(once).off}`).toBeLessThan(2);
+      expect(careful(s).grade, `${s.id} ${careful(s).off}`).toBeGreaterThanOrEqual(2);
     }
   });
   it('never gives hair back', () => {

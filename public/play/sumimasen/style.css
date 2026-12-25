@@ -49,6 +49,7 @@ button {
 }
 #app,
 #play,
+#make,
 #title {
   position: absolute;
   inset: 0;
@@ -67,30 +68,36 @@ button {
   --btn-weight: 900;
   --btn-size: 24px;
 }
-#play {
+#play,
+#make {
   display: none;
 }
-#app[data-screen='play'] #play {
+#app[data-screen='play'] #play,
+#app[data-screen='make'] #make {
   display: grid;
   grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
 }
-#hall {
+#hall,
+#floorBox {
   position: relative;
   min-height: 0;
   background: var(--pale);
 }
-#view {
+#view,
+#floor {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   touch-action: none;
 }
+#floor:focus-visible,
 #view:focus-visible {
   outline: 3px solid var(--red);
   outline-offset: -3px;
 }
-#bar {
+#bar,
+.bar {
   padding: max(2px, env(safe-area-inset-top, 0px)) 4px 2px;
   display: flex;
   align-items: center;
@@ -98,14 +105,17 @@ button {
   background: var(--blue);
   color: #fff;
 }
-#bar p {
+#bar p,
+.bar p {
   margin: 0;
   white-space: nowrap;
   font: 900 18px/1 'Hyoshiki', sans-serif;
 }
+#makePlace,
 #place {
   flex: 1;
 }
+.count,
 #left {
   display: flex;
   align-items: baseline;
@@ -116,6 +126,7 @@ button {
   color: var(--ink);
   font-size: 15px !important;
 }
+.count b,
 #left b {
   min-width: 1.2em;
   font-size: 30px;
@@ -152,10 +163,12 @@ button {
 #sound[aria-pressed='false'] .on {
   display: none;
 }
+.panel,
 #panel {
   padding: 8px 12px max(12px, env(safe-area-inset-bottom, 0px));
   background: var(--paper);
 }
+#makeLine,
 #line {
   min-height: 44px;
   margin: 0 0 8px;
@@ -227,12 +240,14 @@ button {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+.panel button:focus-visible,
 #panel button:focus-visible,
 #sheet button:focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
-#bar button:focus-visible {
+#bar button:focus-visible,
+.bar button:focus-visible {
   outline: 3px solid #fff;
   outline-offset: -3px;
 }
@@ -318,14 +333,111 @@ button {
   background: #eceef0;
   color: #66738a;
 }
+/* じゃまする側 */
+.count {
+  padding: 4px 12px 6px;
+}
+.barLink {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#makeLine {
+  display: block;
+  align-content: center;
+}
+#makeLine b {
+  color: var(--blue);
+}
+#makePut {
+  width: 100%;
+}
+#cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  max-width: 520px;
+  margin: 0 auto 8px;
+}
+.card {
+  min-height: 66px;
+  padding: 3px 2px 5px;
+  border-radius: 10px;
+  background: #fff;
+  font: 700 13px/1.2 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+}
+.card canvas {
+  display: block;
+  width: 44px;
+  height: 44px;
+  margin: 0 auto;
+}
+.card[data-on='1'] {
+  background: var(--pale);
+}
+.card[aria-pressed='true'] {
+  outline: 3px solid var(--red);
+  outline-offset: -3px;
+}
+.makeRow {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1.8fr;
+  gap: 8px;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.makeRow .btn.main {
+  min-height: 52px;
+  font-size: 18px;
+}
+#makeEnd {
+  width: 100%;
+  min-height: 204px;
+  align-content: start;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  max-width: 520px;
+  margin: 0 auto;
+}
+#makeEnd .btn {
+  font-size: 15px;
+}
+#makeEnd .btn.main {
+  font-size: 20px;
+}
+#makeEnd .main,
+#makeEnd #skip {
+  grid-column: 1 / -1;
+}
+#card p {
+  margin: 0 0 14px;
+  font-size: 15px;
+  line-height: 1.7;
+}
+#roukaUrl {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 16px;
+}
+.wideHalls {
+  grid-template-columns: 1fr;
+}
 /* 横に長い画面: 廊下の右に、標識の板 */
 @media (min-aspect-ratio: 1/1) {
+  #app[data-screen='make'] #make,
   #app[data-screen='play'] #play {
     grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) clamp(300px, 34vw, 460px);
   }
+  .bar,
   #bar {
     grid-column: 1 / -1;
   }
+  .panel,
   #panel {
     padding: 20px 24px;
     display: flex;
@@ -342,6 +454,16 @@ button {
   }
 }
 @media (max-height: 480px) {
+  #makeEnd {
+    min-height: 0;
+  }
+  .card {
+    min-height: 48px;
+  }
+  .card canvas {
+    width: 30px;
+    height: 30px;
+  }
   #panel {
     padding: 6px 12px;
   }

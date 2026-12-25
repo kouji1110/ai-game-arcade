@@ -49,6 +49,7 @@ export const sfx = {
   hat: () => tone(900, 260, 0.6, 0.09),
   sun: () => chord([659, 988], 0.3, 0.1, 0.12, 'sine'),
   yawn: () => (tone(300, 420, 0.3, 0.1, 'triangle'), tone(420, 190, 0.6, 0.1, 'triangle', 0.3)),
+  warau: () => [330, 392, 440, 392, 349].forEach((f, i) => tone(f, f * 0.8, 0.09, 0.14, 'square', i * 0.12)),
   tilt: () => (tone(240, 110, 0.5, 0.2, 'sawtooth'), tone(90, 60, 0.3, 0.3, 'triangle')),
   place: () => chord([523, 784], 0.13, 0.17, 0.06),
   flash: () => (tone(2400, 300, 0.05, 0.3, 'square'), tone(900, 200, 0.05, 0.25, 'square', 0.08)),

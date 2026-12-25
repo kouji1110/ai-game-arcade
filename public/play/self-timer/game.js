@@ -149,12 +149,13 @@ function hit(X, Y) {
 function choose(id) {
   if (id === null || id === undefined || demo) return;
   if (mode === 'set') {
-    if (typeof id === 'number') tell(save.spots[i].tries ? noteOf(g.all[id].p) : `${g.all[id].p.who}。まずシャッターを押す`, 4);
+    if (typeof id === 'number') tell(save.spots[i].tries || g.all[id].kind === 'warau' ? noteOf(g.all[id].p) : `${g.all[id].p.who}。まずシャッターを押す`, 4);
     return;
   }
   if (mode !== 'run') return;
   // 教えているあいだも、ほかの人を押したら その人が先。時計は動きだす
 
+  if (g.all[id]?.kind === 'warau') return tell(noteOf(g.all[id].p), 3.4);
   if (!send(g, id)) return;
   sfx.pick();
   if (lesson && lesson.id !== id) {
@@ -227,6 +228,10 @@ function happened(e) {
   if (e.type === 'bad') {
     sfx[e.kind]?.();
     if (CRY[e.kind]) pops.push({ i: e.i, text: CRY[e.kind], t: 0 });
+    if (e.kind === 'warau' && !save.told.includes('warau')) {
+      save.told.push('warau');
+      tell('そばを走ると、おじさんが笑う', 3.4);
+    }
   } else if (e.type === 'fix') {
     sfx.fix();
     pops = pops.filter((p) => p.i !== e.i);

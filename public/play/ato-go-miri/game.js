@@ -1,6 +1,6 @@
-import { SAID, STAGES, TITLE } from './stages.js';
+import { FRIENDS, SAID, STAGES, TITLE } from './stages.js';
 import { LAG, cut, judge, lineAt, open, rootY, shown, sway, tipOf, wob } from './logic.js';
-import { INK, RED, TILE, face, fringe, lipstick, photo, scissors, scrap } from './draw.js';
+import { INK, RED, TILE, face, fringe, hat, lipstick, photo, scissors, scrap } from './draw.js';
 import { hush, sfx, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -26,16 +26,21 @@ const write = (k, v) => {
     /* 記録なしで遊べる */
   }
 };
+/** 13回のうしろに、たのまれた5人。記録の場所は別 */
+const ALL = [...STAGES, ...FRIENDS];
 const save = (() => {
-  const d = read(`${SLUG}:album`) ?? {};
+  const d = { ...read(`${SLUG}:friends`), ...read(`${SLUG}:album`) };
   const pics = {};
-  for (const s of STAGES) {
+  for (const s of ALL) {
     const p = d[s.id];
     if (Array.isArray(p?.len) && p.len.length === (s.n ?? 54) && p.len.every((v) => Number.isFinite(v) && v >= 0 && v < 130)) pics[s.id] = { len: p.len, grade: clamp(Math.floor(p.grade) || 0, 0, 3) };
   }
   return pics;
 })();
 sound.on = read(`${SLUG}:muted`) !== true;
+const asked = () => STAGES.filter((s) => save[s.id]).length >= 3;
+const friend = (s) => FRIENDS.includes(s);
+const label = (s) => (friend(s) ? s.who : `${s.kid ? '娘 ' : ''}${s.age}歳　${s.when}`);
 const free = (i) => i === 0 || !!save[STAGES[i].id] || !!save[STAGES[i - 1].id];
 const nextUp = () => Math.max(0, STAGES.findIndex((s) => !save[s.id]));
 const all = () => STAGES.every((s) => save[s.id]);
@@ -82,7 +87,7 @@ const tiny = document.createElement('canvas');
 const touch = () => !matchMedia('(hover: hover)').matches;
 function begin(i) {
   no = i;
-  const stage = STAGES[i];
+  const stage = ALL[i];
   g = open(stage);
   t = busy = react = run = 0;
   aim = g.wet = 0;
@@ -101,6 +106,7 @@ function begin(i) {
   $('sheet').hidden = $('end').hidden = true;
   $('where').textContent = `${stage.kid ? '娘 ' : ''}${stage.age}歳　${stage.when}の前`;
   if (stage.id === 'suki') $('where').textContent = `${stage.age}歳　${stage.when}`;
+  if (friend(stage)) $('where').textContent = `${stage.who}の前髪`;
   tell(stage.say);
   layout();
   rest();
@@ -262,7 +268,7 @@ function dried() {
   if (mean < -5) tell(`……線より${Math.round(-mean)}ミリ短い。`);
   else if (off < 3.2) tell('いいかも。');
   else if (mean > 2) tell(`まだ線より${Math.round(mean)}ミリ長い。`);
-  else tell(shape === 'saw' ? 'そろっていない。' : 'もうちょっと。');
+  else tell(shape === 'saw' && !g.stage.reach ? 'そろっていない。' : 'もうちょっと。');
 }
 $('wetB').onclick = wetten;
 $('dryB').onclick = blow;
@@ -293,7 +299,11 @@ addEventListener('keyup', (e) => {
 });
 
 /* ---- できあがり ---- */
-const saidOf = (r) => [SAID[r.shape]].flat()[no % [SAID[r.shape]].flat().length];
+const saidOf = (r) => {
+  if (friend(g.stage)) return g.stage[r.grade >= 2 ? 'good' : 'bad'];
+  const all = [SAID[r.shape]].flat();
+  return all[no % all.length];
+};
 function finish() {
   if (!g || ended || !g.snips || busy > 0) return;
   ended = true;
@@ -306,14 +316,18 @@ function finish() {
   g.wet = aim = 0;
   const grade = st.line ? r.grade : 3;
   save[st.id] = { len: g.locks.map((l) => Math.round(shown(l, 0) * 10) / 10), grade };
-  write(`${SLUG}:album`, save);
-  write(`arcade:record:${SLUG}`, { label: `前髪の写真 ${STAGES.filter((s) => save[s.id]).length}枚`, updatedAt: Date.now() });
+  const only = (list) => Object.fromEntries(list.filter((s) => save[s.id]).map((s) => [s.id, save[s.id]]));
+  if (friend(st)) write(`${SLUG}:friends`, only(FRIENDS));
+  else {
+    write(`${SLUG}:album`, only(STAGES));
+    write(`arcade:record:${SLUG}`, { label: `前髪の写真 ${STAGES.filter((s) => save[s.id]).length}枚`, updatedAt: Date.now() });
+  }
   $('endTitle').textContent = st.line ? TITLE[grade] : '好きな前髪';
   $('endNote').textContent = st.line ? `線とのずれ 平均${r.off.toFixed(1)}ミリ${r.mean < -3 ? '（短い）' : r.mean > 3 ? '（長い）' : ''}` : `平均${Math.round(g.cutMm / g.locks.length)}ミリ切った`;
   const lines = $('endLines');
   lines.replaceChildren();
   const words = saidOf(r);
-  const talk = st.line ? [[st.who, words], ...(grade >= 2 && st.fine ? st.fine : st.after)] : st.after;
+  const talk = friend(st) ? [[st.who, words]] : st.line ? [[st.who, words], ...(grade >= 2 && st.fine ? st.fine : st.after)] : st.after;
   talk.forEach(([who, s], k) => {
     const p = document.createElement('p');
     const b = document.createElement('b');
@@ -324,7 +338,8 @@ function finish() {
     if (!calm) p.style.animationDelay = `${0.4 + k * 0.8}s`;
     lines.append(p);
   });
-  $('on').textContent = onward() ? `${STAGES[no + 1].kid ? '娘の番' : `${STAGES[no + 1].age}歳へ`}` : 'アルバムへ';
+  const to = onward();
+  $('on').textContent = to === null ? 'アルバムへ' : friend(st) ? '次の人へ' : ALL[to].kid ? '娘の番' : `${ALL[to].age}歳へ`;
   $('on').disabled = $('again').disabled = true;
   setTimeout(() => ($('on').disabled = $('again').disabled = false), 450);
   $('end').hidden = false;
@@ -347,7 +362,7 @@ function print(q, st, h, x, y, w, grade) {
   q.font = `400 ${b * 2}px 'Lip', sans-serif`;
   q.textAlign = 'center';
   q.textBaseline = 'middle';
-  q.fillText(`${st.kid ? '娘 ' : ''}${st.age}歳　${st.when}`, x + w / 2, y + ph + b * 2.75);
+  q.fillText(label(st), x + w / 2, y + ph + b * 2.75);
 }
 const TALL = (1 - 0.09) * 1.12 + 0.045 * 4.4;
 function shoot() {
@@ -368,7 +383,7 @@ function shoot() {
 }
 function report(st, r, grade) {
   try {
-    const text = `あと5ミリだけ切る（${st.kid ? '娘 ' : ''}${st.age}歳 ${st.when}）\n${st.line ? `${TITLE[grade]}。線とのずれ 平均${r.off.toFixed(1)}ミリ\n${st.who}「${saidOf(r)}」` : '好きな前髪'}`;
+    const text = `あと5ミリだけ切る（${friend(st) ? `たのまれた前髪 ${st.who}` : label(st).replace('　', ' ')}）\n${st.line ? `${TITLE[grade]}。線とのずれ 平均${r.off.toFixed(1)}ミリ\n${st.who}「${saidOf(r)}」` : '好きな前髪'}`;
     let image;
     try {
       const p = Object.assign(document.createElement('canvas'), { width: 1280, height: 800 });
@@ -400,9 +415,16 @@ function report(st, r, grade) {
     /* ひとりで開いている */
   }
 }
-/** 次の年へ進む。もう切ったあとの年なら、アルバムへもどる */
-const onward = () => no + 1 < STAGES.length && !save[STAGES[no + 1].id];
-$('on').onclick = () => (onward() ? begin(no + 1) : album());
+/** 次の年か、まだ写真のない次の人。なければ null で、アルバムへもどる */
+const onward = () => {
+  if (no < STAGES.length) return no + 1 < STAGES.length && !save[STAGES[no + 1].id] ? no + 1 : null;
+  for (let k = 1; k < FRIENDS.length; k++) {
+    const i = (no - STAGES.length + k) % FRIENDS.length;
+    if (!save[FRIENDS[i].id]) return STAGES.length + i;
+  }
+  return null;
+};
+$('on').onclick = () => (onward() === null ? album() : begin(onward()));
 $('again').onclick = () => begin(no);
 
 /* ---- 絵 ---- */
@@ -525,6 +547,7 @@ function frame(ms) {
   c.save();
   if (busy > 0 && !calm) c.transform(1, 0, 0.05 * Math.sin(now * 38), 1, 0, 0);
   fringe(c, g, g.stage.id);
+  hat(c, g.stage.id);
   c.restore();
   bits = bits.filter((q) => q.y < 260);
   for (const q of bits) {
@@ -668,23 +691,33 @@ function card(html, wide = false) {
 }
 function album() {
   const n = STAGES.length;
-  card(`<h2 id="cardTitle">${all() ? 'わたしの前髪' : 'アルバム'}</h2><div class="album">${STAGES.map((s, i) => `<button class="pic" data-i="${i}"${free(i) ? '' : ' disabled'} aria-label="${s.kid ? '娘 ' : ''}${s.age}歳 ${s.when}。${save[s.id] ? 'もう一度切る' : 'まだ'}"><canvas></canvas><span>${s.kid ? '娘 ' : ''}${s.age}歳</span></button>`).join('')}</div><button class="btn" data-close>とじる</button>`, true);
+  const frame = (st, i, name, said) => `<button class="pic" data-i="${i}"${i >= n || free(i) ? '' : ' disabled'} aria-label="${said}。${save[st.id] ? 'もう一度切る' : 'まだ'}"><canvas></canvas><span>${name}</span></button>`;
+  const more = asked()
+    ? `<h3>たのまれた前髪</h3><div class="album friends">${FRIENDS.map((s, k) => frame(s, n + k, s.tag, s.who)).join('')}</div>`
+    : '<p class="soon">写真が3枚になると、前髪をたのまれます。</p>';
+  card(`<h2 id="cardTitle">${all() ? 'わたしの前髪' : 'アルバム'}</h2><div class="album">${STAGES.map((s, i) => frame(s, i, `${s.kid ? '娘 ' : ''}${s.age}歳`, label(s))).join('')}</div>${more}<button class="btn" data-close>とじる</button>`, true);
   // できあがりの画面から来たときは、とじたら、はじめの画面へ
   if (ended) $('card').querySelector('[data-close]').onclick = title;
   const box = $('card').querySelector('.album');
-  // 全部が1画面に入る列の数
+  // 全部が1画面に入る列の数。たのまれた5枚は、下に1列
   const W = Math.min(1000, innerWidth - 28);
-  const room = innerHeight - 160;
+  const tall = (cols) => (Math.min(150, (W - 8 * (cols - 1)) / cols) - 10) * 1.12 + 34;
   let cols = 2;
   for (cols = 2; cols < n; cols++) {
-    const w = (W - 8 * (cols - 1)) / cols;
-    if (Math.ceil(n / cols) * ((w - 10) * 1.12 + 34) <= room) break;
+    const under = asked() ? tall(Math.max(5, cols)) + 40 : 30;
+    if (Math.ceil(n / cols) * tall(cols) <= innerHeight - 160 - under) break;
   }
+  const cell = Math.min(150, Math.floor((W - 8 * (cols - 1)) / cols));
+  const five = Math.min(cell, Math.floor((W - 32) / 5));
   box.style.setProperty('--cols', cols);
-  const w = Math.floor((W - 8 * (cols - 1)) / cols - 10);
+  box.style.setProperty('--cell', `${cell}px`);
+  const fbox = $('card').querySelector('.friends');
+  fbox?.style.setProperty('--cols', 5);
+  fbox?.style.setProperty('--cell', `${five}px`);
   $('card').querySelectorAll('[data-i]').forEach((b) => {
     const i = Number(b.dataset.i);
-    const s = STAGES[i];
+    const s = ALL[i];
+    const w = (i < n ? cell : five) - 10;
     const p = b.querySelector('canvas');
     p.width = Math.round(w * dpr);
     p.height = Math.round(w * 1.12 * dpr);
@@ -700,8 +733,8 @@ function album() {
 }
 /** アルバムの1枚を大きく見る */
 function look(i) {
-  const s = STAGES[i];
-  card(`<h2 id="cardTitle">${s.line ? TITLE[save[s.id].grade] : '好きな前髪'}</h2><canvas id="big" role="img" aria-label="${s.kid ? '娘 ' : ''}${s.age}歳 ${s.when}の写真"></canvas><div class="row"><button class="btn main" id="back">アルバムへ</button><button class="btn" id="recut">切りなおす</button></div>`);
+  const s = ALL[i];
+  card(`<h2 id="cardTitle">${s.line ? TITLE[save[s.id].grade] : '好きな前髪'}</h2><canvas id="big" role="img" aria-label="${label(s)}の写真"></canvas><div class="row"><button class="btn main" id="back">アルバムへ</button><button class="btn" id="recut">切りなおす</button></div>`);
   const p = $('big');
   const w = Math.floor(Math.min($('card').clientWidth - 6, (innerHeight - 190) / (TALL + 0.03), 440));
   const h = Math.ceil(w * (TALL + 0.03));

@@ -12,7 +12,8 @@ const CAM = { x: 0, z: 1.5 };
  * kind: sleep ねる / face 変な顔 / phone 電話を見る（鳴る時刻 pings）/ chat となりと話しこむ（with）
  *       cat 歩いていく（to）/ baby カメラへはってくる / hat 風でぼうしがとぶ（gusts、to）/ dog あなたについてくる / still 動かない
  *       sun 日の出のほうを向く / yawn あくび。くずれたままだと、LAG 秒で near の人へうつる（at があるのは、もとの人だけ）
- * at: はじめにくずれる時刻  hold: 直してから、もつ秒数
+ *       warau 笑い上戸（あなたがそばを走るたびに笑う。押しても直らず、はなれて hold 秒で自分でやむ）
+ * at: はじめにくずれる時刻  hold: 直してから、もつ秒数（warau は、笑っている秒数）
  */
 export { STAGES } from './stages.js';
 import { STAGES } from './stages.js';
@@ -20,6 +21,8 @@ import { STAGES } from './stages.js';
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 /** あくびが、となりの人へうつるまで */
 export const LAG = 1.2;
+/** 笑い上戸は、これより近くを走ると笑う */
+export const LAUGH = 0.9;
 const MOVES = { cat: 0.75, baby: 0.62 };
 
 /** @returns {any} */
@@ -40,7 +43,7 @@ export function begin(st) {
 export function send(g, id) {
   if (g.over || g.you.queue.length > 8) return false;
   if (id === 'cam' && !g.st.tilt) return false;
-  if (typeof id === 'number' && ['dog', 'still'].includes(g.all[id].kind)) return false;
+  if (typeof id === 'number' && ['dog', 'still', 'warau'].includes(g.all[id].kind)) return false;
   const last = g.you.queue.at(-1) ?? g.you.job?.id;
   if (last === id) return false;
   if (id === 'me' && (g.you.there || g.you.job?.id === 'me')) return false;
@@ -211,6 +214,11 @@ function folk(g, dt, q) {
       q.hat = { on: false, x: q.home.x, z: q.home.z, fly: 1 };
       spoil();
     }
+  } else if (k === 'warau') {
+    if (g.you.run && far(g.you, q) < LAUGH) {
+      q.until = g.t + q.p.hold;
+      spoil();
+    } else if (q.bad && g.t >= q.until) q.bad = false;
   } else if (k === 'dog') {
     // あなたの足もとへ。追いついたら すわる
     const to = { x: g.you.x + q.p.off, z: Math.max(1.6, g.you.z - 0.35) };
@@ -289,6 +297,7 @@ export const FAILS = [
   { id: 'late', name: 'あと一歩', is: (g, s) => !s.me && far(g.you, g.st.me) < 0.8 },
   { id: 'nobody', name: '撮った人がいない', is: (g) => !g.you.job && !g.you.there && g.you.z < 1.7 },
   { id: 'run', name: '走っているわたし', is: (g) => g.you.run && g.you.z > 1.9 },
+  { id: 'warau', name: '口の中まで写った', is: (g, s) => count(s, 'warau') >= 1 },
 ];
 export const failsOf = (g) => (g.shot.full ? [] : FAILS.filter((f) => f.is(g, g.shot)).map((f) => f.id));
 

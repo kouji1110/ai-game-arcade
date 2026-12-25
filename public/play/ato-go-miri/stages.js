@@ -31,3 +31,18 @@ export const SAID = {
   saw: '山がいくつも見えます。',
 };
 export const TITLE = ['やってしまった', 'まあ、前髪', 'いい前髪', '美容院みたい'];
+
+/**
+ * たのまれた前髪。アルバムに3枚たまると開く5人。good / bad は、できあがりを見て本人が言うこと。
+ * reach は、線とのずれを左右 reach mm の中のいちばん近い所で量る（段のある線のため）。long は、もとの髪を長くする mm。
+ */
+const step = (x) => 34 + 12 * clamp4(Math.floor((x + 60) / 30));
+const clamp4 = (i) => Math.max(0, Math.min(3, i));
+const smooth = (u) => ((u) => u * u * (3 - 2 * u))(Math.max(0, Math.min(1, u)));
+export const FRIENDS = [
+  { id: 'fuji', who: '山岳部の人', tag: '山岳部', say: '「富士山にしてください」', s: 0.19, dries: 3, reach: 2, own: true, back: 'snow', line: (x) => 30 + 46 * Math.max(0, Math.min(1, (Math.abs(x) - 9) / 47)) ** 0.8, good: 'おでこに雪もほしいですね。', bad: 'どこかの丘ですね。登りやすそうです。' },
+  { id: 'kaidan', who: '大工さん', tag: '大工さん', say: '「階段で」', s: 0.2, dries: 3, reach: 2.5, own: true, back: 'wood', line: step, good: '手すりを付けたくなります。', bad: 'これは坂ですね。台車は通れます。' },
+  { id: 'nami', who: '海の家の人', tag: '海の家', say: '「波、2つ」', s: 0.2, wave: 1.4, dries: 3, reach: 2.5, own: true, back: 'sea', line: (x) => 54 + 14 * Math.sin((x * Math.PI) / 30), good: 'いい波です。だれも乗れませんが。', bad: 'きょうは泳ぎやすそうですね。' },
+  { id: 'katame', who: 'かくれて泣きたい人', tag: '泣きたい', say: '「右目だけかくしたい」', s: 0.18, hops: [{ x: -34, w: 14, s: 0.08, lean: -8 }], dries: 3, reach: 2, long: 14, own: true, back: 'rain', line: (x) => 40 + 55 * smooth((x + 18) / 32), good: 'これで半分は、こっそり泣けます。', bad: '泣くときは、うしろを向きます。' },
+  { id: 'gizagiza', who: '恐竜がすきな子', tag: '恐竜の子', say: '「きょうりゅうの歯」', s: 0.24, dries: 3, reach: 2, twist: 'wiggle', own: true, back: 'jungle', line: (x) => 36 + 28 * (1 - Math.abs(2 * (((x + 60) / 30) % 1) - 1)), good: 'がおー。いまのは、ありがとうの「がおー」。', bad: 'これは草を食べるほうの歯だね。' },
+];

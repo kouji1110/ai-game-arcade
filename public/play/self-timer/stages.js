@@ -1,4 +1,4 @@
-/* 10の写真。way は、本当に全員がちゃんと写る順番（scripts/self-timer-ways.mjs が見つけて、テストが確かめる）。 */
+/* 11の写真。way は、本当に全員がちゃんと写る順番（scripts/self-timer-ways.mjs が見つけて、テストが確かめる）。 */
 /** @type {any[]} */
 export const STAGES = [
   {
@@ -113,6 +113,18 @@ export const STAGES = [
       { kind: 'sleep', who: 'じいちゃん', x: 0.75, z: 3.6, sit: true, at: 3, hold: 5 },
       { kind: 'baby', who: '赤ちゃん', x: 0.05, z: 3.4, at: 3.4, hold: 5 },
       { kind: 'still', who: '部長', x: -0.55, z: 2.1, tall: 0.4 },
+    ],
+  },
+  {
+    id: 'homu', name: '帰る日のホーム', bg: 'homu', me: { x: 0.35, z: 4.6 },
+    way: [[1.5, 1], [1.6, 5], [1.7, 4], [1.8, 3], [1.8, 2], [2.6, 'me']],
+    people: [
+      { kind: 'warau', who: 'おじさん', x: 1.15, z: 4.5, hold: 2 },
+      { kind: 'chat', who: '赤いおばさん', x: -1.45, z: 4.5, with: 2, at: 1.2, hold: 5.5 },
+      { kind: 'chat', who: '青いおばさん', x: -0.45, z: 4.5, with: 1, at: 1.2, hold: 5.5 },
+      { kind: 'sleep', who: 'じいちゃん', x: 1.3, z: 3.5, sit: true, at: 2, hold: 4.5 },
+      { kind: 'face', who: '弟', x: -0.75, z: 3.5, tall: 1.15, at: 2.4, hold: 5 },
+      { kind: 'baby', who: '赤ちゃん', x: 0.05, z: 3.4, at: 3.4, hold: 5 },
     ],
   },
 ];

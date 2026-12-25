@@ -25,6 +25,11 @@ export const LOOK = {
   dosokai: { w: 63, chin: 149, hair: '#5a4a4c', side: 108, top: '#2f6f73', kind: 'knit', lash: 1, line: 1 },
   kanreki: { w: 63, chin: 149, hair: '#8d8489', side: 100, top: '#c8202f', kind: 'knit', line: 2, glasses: 1 },
   suki: { w: 63, chin: 148, hair: '#d9d4d6', side: 92, top: '#c4577a', kind: 'knit', line: 2, glasses: 1 },
+  fuji: { w: 63, chin: 146, hair: '#5b3a24', side: 100, top: '#d9661e', kind: 'knit', cheek: 1, hat: 'cap' },
+  kaidan: { w: 65, chin: 150, hair: '#17151b', side: 82, top: '#2f4a6b', kind: 'knit', line: 1, hat: 'towel' },
+  nami: { w: 62, chin: 147, hair: '#8a5326', side: 164, top: '#1f9aa8', kind: 'knit', lash: 1, hat: 'straw' },
+  katame: { w: 61, chin: 148, hair: '#33284f', side: 186, top: '#4d4a5e', kind: 'knit', lash: 1 },
+  gizagiza: { w: 67, chin: 130, hair: '#1d1a22', side: 96, top: '#5c9a3c', kind: 'smock', cheek: 1 },
 };
 const SKIN = '#f6c9a4';
 const SHADE = '#e6a880';
@@ -346,6 +351,44 @@ export function fringe(c, g, id) {
     c.stroke();
   }
 }
+/** 前髪の上にのる物。はえぎわより上だけ */
+export function hat(c, id) {
+  const kind = LOOK[id].hat;
+  if (!kind) return;
+  c.save();
+  c.lineJoin = c.lineCap = 'round';
+  c.strokeStyle = INK;
+  c.lineWidth = 2.5;
+  const shape = (col, path) => {
+    c.fillStyle = col;
+    c.beginPath();
+    path();
+    c.fill();
+    c.stroke();
+  };
+  if (kind === 'cap') {
+    shape('#c8202f', () => {
+      c.moveTo(-58, -26);
+      c.bezierCurveTo(-56, -80, 56, -80, 58, -26);
+      c.closePath();
+    });
+    shape('#f4efe6', () => c.roundRect(-63, -32, 126, 14, 7));
+    shape('#f4efe6', () => c.arc(0, -69, 10, 0, TAU));
+  } else if (kind === 'towel') {
+    shape('#f4efe6', () => c.roundRect(-66, -32, 132, 15, 7));
+    shape('#f4efe6', () => c.ellipse(58, -38, 7, 13, 0.7, 0, TAU));
+    shape('#f4efe6', () => c.ellipse(68, -30, 7, 12, 1.7, 0, TAU));
+  } else {
+    shape('#e8c46a', () => {
+      c.moveTo(-48, -30);
+      c.bezierCurveTo(-46, -76, 46, -76, 48, -30);
+      c.closePath();
+    });
+    shape('#d6203c', () => c.rect(-47, -40, 94, 10));
+    shape('#e8c46a', () => c.ellipse(0, -28, 86, 9, 0, 0, TAU));
+  }
+  c.restore();
+}
 /** 切れて落ちる束 */
 export function scrap(c, id, p) {
   c.save();
@@ -640,6 +683,81 @@ const BACK = {
     c.stroke();
   },
 };
+Object.assign(BACK, {
+  snow(c, w, h) {
+    c.fillStyle = '#8cc4ea';
+    c.fillRect(0, 0, w, h);
+    for (const [x, y, col] of [[0.1, 0.5, '#5d7fa8'], [0.92, 0.42, '#49698f']]) {
+      c.fillStyle = col;
+      c.beginPath();
+      c.moveTo(w * (x - 0.45), h);
+      c.lineTo(w * x, h * y);
+      c.lineTo(w * (x + 0.45), h);
+      c.fill();
+      c.fillStyle = '#ffffff';
+      c.beginPath();
+      c.moveTo(w * (x - 0.1), h * (y + 0.11));
+      c.lineTo(w * x, h * y);
+      c.lineTo(w * (x + 0.1), h * (y + 0.11));
+      c.lineTo(w * x, h * (y + 0.08));
+      c.fill();
+    }
+  },
+  wood(c, w, h) {
+    c.fillStyle = '#d9a969';
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = '#b98749';
+    for (let i = 1; i < 6; i++) c.fillRect((w * i) / 6, 0, w * 0.012, h);
+    for (let i = 0; i < 8; i++) {
+      c.beginPath();
+      c.ellipse(w * (0.5 + 0.48 * wob(i, 1)), h * (0.5 + 0.48 * wob(i, 2)), w * 0.014, h * 0.022, 0, 0, TAU);
+      c.fill();
+    }
+  },
+  sea(c, w, h) {
+    c.fillStyle = '#bfe6f2';
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = '#e2582f';
+    c.beginPath();
+    c.arc(w * 0.84, h * 0.14, w * 0.085, 0, TAU);
+    c.fill();
+    c.fillStyle = '#2b6fb3';
+    c.fillRect(0, h * 0.45, w, h);
+    c.strokeStyle = '#ffffff';
+    c.lineWidth = w * 0.012;
+    c.beginPath();
+    for (let k = 0; k < 4; k++) for (let x = 0; x <= 1.01; x += 0.02) {
+      const y = h * (0.52 + k * 0.13 + 0.018 * Math.sin(x * 38 + k));
+      if (x) c.lineTo(w * x, y);
+      else c.moveTo(0, y);
+    }
+    c.stroke();
+  },
+  rain(c, w, h) {
+    c.fillStyle = '#8f93ad';
+    c.fillRect(0, 0, w, h);
+    c.strokeStyle = 'rgba(255,255,255,.7)';
+    c.lineWidth = w * 0.006;
+    c.beginPath();
+    for (let i = 0; i < 40; i++) {
+      const x = w * (0.5 + 0.56 * wob(i, 1));
+      const y = h * (0.5 + 0.55 * wob(i, 2));
+      c.moveTo(x, y);
+      c.lineTo(x - w * 0.008, y + h * 0.055);
+    }
+    c.stroke();
+  },
+  jungle(c, w, h) {
+    c.fillStyle = '#f2d36b';
+    c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 14; i++) {
+      c.fillStyle = i % 2 ? '#2f7d4a' : '#4c9a55';
+      c.beginPath();
+      c.ellipse(i < 7 ? w * 0.03 : w * 0.97, h * (((i % 7) + 0.5) / 7), w * 0.17, h * 0.045, (i < 7 ? 1 : -1) * (0.3 + 0.5 * wob(i, 3)), 0, TAU);
+      c.fill();
+    }
+  },
+});
 /** 写真1枚。(x, y) から w × h。g は前髪、grade で口の形 */
 export function photo(c, stage, g, x, y, w, h, grade = 2) {
   c.save();
@@ -655,6 +773,7 @@ export function photo(c, stage, g, x, y, w, h, grade = 2) {
   g.wet = 0;
   face(c, stage.id, { mouth: grade >= 2 ? 'happy' : grade === 1 ? 'flat' : 'wave', look: { x: 0, y: 80 }, brow: grade ? 0.2 : 1 });
   fringe(c, g, stage.id);
+  hat(c, stage.id);
   g.wet = was;
   c.restore();
 }

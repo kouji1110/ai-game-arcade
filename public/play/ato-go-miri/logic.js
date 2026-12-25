@@ -16,7 +16,7 @@ export function open(stage) {
     const lean = (stage.hops ?? []).reduce((a, h) => a + (h.lean ?? 0) * Math.exp(-(((x - h.x) / h.w) ** 2)), 0);
     const s = (stage.s ?? 0) + hop;
     const hole = stage.hole && Math.abs(x - stage.hole.x) < stage.hole.w;
-    const dry = hole ? stage.hole.y - rootY(x) : 88 + 5 * wob(i, 1) - rootY(x) * 0.6;
+    const dry = hole ? stage.hole.y - rootY(x) : 88 + (stage.long ?? 0) + 5 * wob(i, 1) - rootY(x) * 0.6;
     return { x, s, lean, wave: stage.wave ?? 0, len: dry / (1 - s), cut: !!hole, no: i };
   });
   return { stage, locks, wet: 0, dries: stage.dries ?? 0, snips: 0, cutMm: 0, t: 0 };
@@ -76,6 +76,7 @@ export function cut(g, a, b) {
 export const SNEEZE = { every: 3.7, sign: 1.9, go: 2.85, end: 3.35 };
 export function sway(stage, t) {
   if (stage.twist === 'kid') return { x: 13 * Math.sin(t * 1.15) + 5 * Math.sin(t * 2.7), y: 4 * Math.sin(t * 1.9), sign: false, go: false };
+  if (stage.twist === 'wiggle') return { x: 5 * Math.sin(t * 0.9) + 1.5 * Math.sin(t * 2.3), y: 1.5 * Math.sin(t * 1.6), sign: false, go: false };
   if (stage.twist === 'lag') return { x: 5 * Math.sin(t * 0.7), y: 8 * Math.sin(t * 1.25), sign: false, go: false };
   if (stage.twist !== 'sneeze') return { x: 0, y: 0, sign: false, go: false };
   const u = t % SNEEZE.every;
@@ -89,11 +90,18 @@ export const LAG = 0.5;
 /** 線（かわいたときに、毛先があってほしい高さ）。線のない席では undefined */
 export const lineAt = (stage, x) => stage.line?.(x);
 
+const clamp60 = (x) => Math.max(-HALF, Math.min(HALF, x));
 /** できあがり。err は線とのずれ（＋は長すぎ、−は切りすぎ） */
 export function judge(g) {
   const tips = g.locks.map((l) => rootY(l.x) + shown(l, 0));
   const flat = [...tips].sort((a, b) => a - b)[Math.floor(tips.length / 2)];
-  const err = g.locks.map((l, i) => tips[i] - (lineAt(g.stage, l.x) ?? flat));
+  const { reach } = g.stage;
+  const err = g.locks.map((l, i) => {
+    if (!reach) return tips[i] - (lineAt(g.stage, l.x) ?? flat);
+    // 段のすぐ横の束は、となりの段に合っていればよい
+    const near = [-1, -0.5, 0, 0.5, 1].map((k) => lineAt(g.stage, clamp60(l.x + k * reach)));
+    return tips[i] - Math.max(Math.min(...near), Math.min(Math.max(...near), tips[i]));
+  });
   const mean = err.reduce((a, b) => a + b, 0) / err.length;
   const off = err.reduce((a, b) => a + Math.abs(b), 0) / err.length;
   // かたむき: 端から端までで何 mm ちがうか
