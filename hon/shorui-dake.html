@@ -1,0 +1,31 @@
+<!-- 書類だけでできた五編: 文庫本のすきまから、レシートのように題が出てくる -->
+<style>body{background:#7fb8a4}svg{position:absolute;inset:0}</style>
+<svg width="630" height="888" viewBox="0 0 630 888">
+<defs>
+<filter id="n" width="1" height="1" x="0" y="0"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" seed="2"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 .15 0 0 0 0 .1 0 0 0 1.2 -.66"/></filter>
+<filter id="b" x="-.2" y="-.2" width="1.4" height="1.4"><feGaussianBlur stdDeviation="10"/></filter>
+<linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7b1a0"/><stop offset=".06" stop-color="#fdfaf1"/><stop offset=".85" stop-color="#fdfaf1"/><stop offset="1" stop-color="#e6dfcd"/></linearGradient>
+</defs>
+<rect width="630" height="888" fill="#7fb8a4"/>
+<path d="M60 206H590V250H60Z" fill="#1f4a3d" opacity=".4" filter="url(#b)"/>
+<!-- 横に寝た文庫 -->
+<path d="M44 74H566A20 20 0 0 1 586 94V204A20 20 0 0 1 566 224H44Z" fill="#c43c2a"/>
+<path d="M44 92H556V206H44Z" fill="#f7efda"/><g id="pg" stroke="#d6c9a8" stroke-width="2.500"></g>
+<path d="M566 74A20 20 0 0 1 586 94V204A20 20 0 0 1 566 224H552V74Z" fill="#a32c1d"/>
+<!-- 出てくる紙 -->
+<path d="M150 170H474V176H150Z" fill="#2a1a12"/>
+<path d="M172 190H470L482 776L156 768Z" fill="#1f4a3d" opacity=".35" filter="url(#b)"/>
+<path id="paper" fill="url(#r)"/>
+<g font-family="DotGothic16" fill="#23272b" text-anchor="middle"><text x="312" y="322" font-size="60">書類だけで</text><text x="312" y="400" font-size="60">できた</text>
+<path d="M176 462H448" stroke="#23272b" stroke-width="3" stroke-dasharray="9 7"/>
+<g font-size="25" text-anchor="start" id="li"></g>
+<path d="M176 660H448" stroke="#23272b" stroke-width="3" stroke-dasharray="9 7"/>
+<text x="176" y="704" text-anchor="start" font-size="34">合計</text><text x="448" y="704" text-anchor="end" font-size="34">5つの話</text></g>
+<text x="312" y="852" text-anchor="middle" font-family="Shippori Mincho B1" font-weight="700" fill="#17372d" font-size="21" letter-spacing="3">となり町文庫</text>
+<rect width="630" height="888" filter="url(#n)" opacity=".45"/>
+</svg>
+<script>
+let s='';for(let y=98;y<206;y+=7)s+=`<path d="M44 ${y}H552"/>`;pg.innerHTML=s;
+let d='M160 172H464L466 740';for(let i=0;i<=14;i++)d+=`L${466-i*22-11} ${i%2?740:752}`;d+='L158 740Z';paper.setAttribute('d',d);
+li.innerHTML=[['レシート','12枚'],['Wi-Fi','9か月'],['★1','19件'],['字幕','6本'],['Q&amp;A','8版']].map(([a,b],i)=>`<text x="176" y="${500+i*35}">${a}</text><text x="448" y="${500+i*35}" text-anchor="end">${b}</text>`).join('');
+</script>

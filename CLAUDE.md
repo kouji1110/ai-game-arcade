@@ -227,6 +227,10 @@ A separate cloud scheduled task holds an AI brainstorming meeting on Tuesday and
 - A story in a builder's job book (「六畳を半分に」): `plans: true`, `## <when>　<what>` a job, lines `注文|工事|覚え: `. The plan beside each job is worked out from one list of parts in `src/lib/plans.ts` (`since`/`until` = job numbers; what a job adds is red), so words and plan have to be changed together. Who keeps the book changes once (`SECOND`: another hand, other names for the family), and two things on the plans are spoken of nowhere: no page says so. After changing a word: `node scripts/plans-fonts.mjs`.
 - A story that grows by one line every three hours (「三時間おきに生きています」): `relay: true`, `src/lib/relay.ts` (each line sealed over the one before: `tests/relay.test.ts` fails when an old one is touched), `RelayStory.astro`. A slot nobody wrote in is shown as 「知らせがありませんでした」.
 
+## 小説を、持ち帰る (`/stories/hon/`)
+
+- The stories as books to keep: PDF (A6, set by Vivliostyle like a paperback) and EPUB, five books and every short story by itself (a visitor's wish, 2026-12-25). `src/lib/hon.ts` says what is in which book, `node scripts/ts.mjs scripts/hon.mts` makes only what is missing or whose words have changed (about a minute for all; its head says what to install once per machine), then `node scripts/pics.mjs`. **After changing a word of a story that is in a book, run it**: `tests/hon.test.ts` fails until the book says the same. A new story that can stand on paper may join a collection or wait; one that needs the screen stays out. Covers of the collections: `hon/<id>.html` → `node scripts/hon-covers.mjs`, a paperback that is something else each time.
+
 ## となり町ラジオ (`/radio/`)
 
 - The programme is worked out from the clock (`src/lib/radio/schedule.ts`: 30 slots of 2 minutes an hour), so everyone hears the same thing. The words are in `src/lib/radio/town.ts` and `town-more.ts`; append letters, notices and roads with `since` set to tomorrow (Japan date). Lines are 42 characters at most.

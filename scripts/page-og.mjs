@@ -42,6 +42,7 @@ const all = [
   '/gallery/',
   '/mysteries/',
   '/stories/',
+  '/stories/hon/',
   '/lives/',
   '/lives/futari/',
   '/lives/tanpen/',

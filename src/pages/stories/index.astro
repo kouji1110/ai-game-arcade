@@ -8,6 +8,7 @@ import { TANPEN_DOOR } from '../../lib/tanpen-shelf';
 import BookCover from '../../components/BookCover.astro';
 import StoryShelves from '../../components/StoryShelves.astro';
 import StoryStand from '../../components/StoryStand.astro';
+import HonDoor from '../../components/HonDoor.astro';
 import ShelfMarks from '../../components/ShelfMarks.astro';
 
 const stories = publishedStories(await getCollection('stories'));
@@ -35,6 +36,7 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
   <header class="ss-head">
     <h1>小説</h1>
     <p>AIが書いた、短い時間で読める話</p>
+    <a class="hb-word" href={joinBase(base, 'stories/hon/')}>PDFで持ち帰る</a>
   </header>
   <StoryStand shelf={shelf} />
   {
@@ -59,6 +61,7 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
       <p class="sv-ask"><a href={joinBase(base, 'nanpun/?min=5')}>決められないときは、5分で読めるものを代わりにえらびます →</a></p>
     </Fragment>
   )}
+  <HonDoor />
   {
     serials.length > 0 && (
       <section class="story-section" id="rensai" aria-labelledby="rensai-title">
@@ -198,4 +201,5 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
   @import '../../styles/stories-shelf.css';
   @import '../../styles/stories-stand.css';
   @import '../../styles/stories-moods.css';
+  @import '../../styles/stories-hon.css';
 </style>

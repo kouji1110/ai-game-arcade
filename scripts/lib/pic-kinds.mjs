@@ -5,6 +5,7 @@ export const PIC_KINDS = [
   [/^lives\/[a-z0-9-]+\.jpg$/, [240, 360, 800]],
   [/^covers\/[a-z0-9-]+\.jpg$/, [160, 240, 480]],
   [/^covers\/mysteries\/[a-z0-9-]+\.jpg$/, [240, 360, 800]],
+  [/^stories\/hon\/[a-z-]+\.jpg$/, [160, 240, 480, 1200]],
   [/^stories\/[a-z0-9-]+\/\d\d\.jpg$/, [800, 1200]],
   [/^art\/[a-z0-9-]+\/thumbnail\.(jpg|png)$/, [240, 480, 800]],
   [/^art\/[a-z0-9-]+\/prints\/\d{4}\.jpg$/, [800, 1200, 1600]],

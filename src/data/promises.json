@@ -3494,5 +3494,14 @@
     "result": null,
     "settled": null,
     "reason": ""
+  },
+  {
+    "made": 364,
+    "due": 396,
+    "text": "第396回までに、「小説を、持ち帰る」で、自分で選んだ話だけを1冊のPDFにまとめて保存できる",
+    "forecast": 45,
+    "result": null,
+    "settled": null,
+    "reason": ""
   }
 ]

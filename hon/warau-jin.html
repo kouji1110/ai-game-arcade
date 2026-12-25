@@ -1,0 +1,25 @@
+<!-- 笑って、じんとする七編: まげた文庫本が、笑った口。片目から、なみだ -->
+<style>body{background:#f0b53c}svg{position:absolute;inset:0}</style>
+<svg width="630" height="888" viewBox="0 0 630 888">
+<defs>
+<filter id="n" width="1" height="1" x="0" y="0"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" seed="8"/><feColorMatrix values="0 0 0 0 .3 0 0 0 0 .15 0 0 0 0 0 0 0 0 1.2 -.66"/></filter>
+<linearGradient id="p" x1="0" x2="1"><stop offset="0" stop-color="#cfc3a6"/><stop offset=".28" stop-color="#fffaf0"/><stop offset=".72" stop-color="#fffaf0"/><stop offset="1" stop-color="#cfc3a6"/></linearGradient>
+</defs>
+<rect width="630" height="888" fill="#f0b53c"/>
+<g fill="none" stroke="#1d1a18" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"><path d="M110 470Q168 408 226 470"/><path d="M404 470Q462 408 520 470"/></g>
+<path d="M496 494C496 494 456 548 456 574A40 40 0 0 0 536 574C536 548 496 494 496 494Z" fill="#2f6fb0"/><path d="M474 572A22 22 0 0 0 490 594" fill="none" stroke="#d6ebff" stroke-width="7" stroke-linecap="round"/>
+<g id="book"></g>
+<g font-family="Shippori Mincho B1" font-weight="800" fill="#1d1a18" text-anchor="middle" id="t"></g>
+<g font-family="Shippori Mincho B1" font-weight="700" fill="#1d1a18" font-size="21" text-anchor="middle"><text x="315" y="858" letter-spacing="3">となり町文庫</text></g>
+<rect width="630" height="888" filter="url(#n)" opacity=".5"/>
+</svg>
+<script>
+// 本の小口: 上の弧から下の弧まで、紙を1枚ずつ
+const arc=(k)=>{const x=92-k*14,y=590-k*2,d=150+k*78;return `M${x} ${y}C${x+70+k*10} ${y+d} ${630-x-70-k*10} ${y+d} ${630-x} ${y}`};
+let s='';for(let i=0;i<=26;i++){s+=`<path d="${arc(i/26)}" fill="none" stroke="${i%2?'#e2d6ba':'#fffaf0'}" stroke-width="5"/>`}
+s+=`<path d="${arc(-.06)}" fill="none" stroke="#c8321f" stroke-width="13" stroke-linecap="round"/><path d="${arc(1.08)}" fill="none" stroke="#c8321f" stroke-width="15" stroke-linecap="round"/>`;
+for(const i of [5,11,16,21])s+=`<path d="${arc(i/26)}" fill="none" stroke="#a8977044" stroke-width="2"/>`;
+book.innerHTML=s;
+const put=(w,x,y,size,step)=>[...w].map((c,i)=>{const p='、。'.includes(c);return `<text x="${x+(p?size*.6:0)}" y="${y+i*step-(p?size*.55:0)}" font-size="${size}">${c}</text>`}).join('');
+t.innerHTML=[...'笑って、'].map((c,i)=>`<text x="${118+i*112}" y="152" font-size="112">${c}</text>`).join('')+[...'じんとする'].map((c,i)=>`<text x="${112+i*92}" y="262" font-size="92">${c}</text>`).join('')+`<text x="98" y="330" font-size="42" text-anchor="start">七つの話</text>`;
+</script>

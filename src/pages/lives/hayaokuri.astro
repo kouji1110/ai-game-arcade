@@ -176,7 +176,7 @@ const first = byId.get(parade.leads[0].id)!;
         caption.hidden = !line;
         if (line) {
           const person = names.get(line.id);
-          who.textContent = `${line.year}年　${person?.short}・${line.age}歳`;
+          who.textContent = `${person?.short}・${line.age}歳のとき`; // the year of now stands in the corner
           who.style.setProperty('--hue', String(person?.hue ?? 0));
           if (words.textContent !== line.text) setCaption(words, line.text);
           caption.style.opacity = String(Math.min(1, m.lineAge / 0.35, Math.max(0, (m.lineFor - m.lineAge) / 0.25)));

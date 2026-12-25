@@ -1,0 +1,46 @@
+---
+/** Beside 「曲をかけて読む」: this story as a small book, or the book its serial is in. */
+import { bookOf, honFile, madeOf } from '../lib/hon';
+import { joinBase } from '../lib/paths';
+interface Props {
+  id: string;
+  title: string;
+}
+const { id, title } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const own = madeOf(id);
+const book = bookOf(id);
+---
+
+{own ? <a class="take-home" href={honFile(base, id, 'pdf')} download={`${title}.pdf`}>PDFで保存<small>{own.pages}ページ</small></a>
+  : book && madeOf(book.id) ? <a class="take-home" href={joinBase(base, `stories/hon/#${book.id}`)}>全話をPDFで保存</a> : null}
+
+<style>
+  .take-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    min-height: 44px;
+    margin-top: 10px;
+    padding: 8px 18px;
+    border-radius: var(--r-pill);
+    background: color-mix(in srgb, currentColor 10%, transparent);
+    color: inherit;
+    font: 700 var(--fs-sm) / 1.4 var(--sans);
+    text-decoration: none;
+  }
+
+  .take-home:hover {
+    background: color-mix(in srgb, currentColor 18%, transparent);
+  }
+
+  small {
+    font-weight: 500;
+  }
+
+  :global(.story-head-row) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 8px;
+  }
+</style>

@@ -298,3 +298,17 @@
   font-weight: 700;
   text-underline-offset: 0.3em;
 }
+
+@media (max-width: 640px) {
+  .sv-ask {
+    margin-top: 8px;
+  }
+
+  .tb-door h2 + p {
+    display: none;
+  }
+
+  .story-section + .tb-door {
+    margin-top: 24px;
+  }
+}

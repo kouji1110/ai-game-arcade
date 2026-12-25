@@ -1,0 +1,95 @@
+---
+/** となり町文庫: the stories as books to keep, for reading away from the net (a visitor's wish of 2026-12-25). Files: scripts/hon.mts. */
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { inkOn } from '../../../lib/openings';
+import { HON, honFile, madeOf, megabytes } from '../../../lib/hon';
+import { storiesPath, storyPath } from '../../../lib/paths';
+import { pic } from '../../../lib/pic';
+
+const base = import.meta.env.BASE_URL;
+const stories = await getCollection('stories');
+const titleOf = (id: string) => stories.find((s) => s.id === id)?.data.title ?? id;
+/** The ground of each cover. */
+const GROUND: Record<string, string> = { 'warau-jin': '#f0b53c', 'ato-atatamaru': '#23355c', 'shorui-dake': '#7fb8a4', 'kawari-ni-ayamarimasu': '#ea4e2a', 'shuuten-no-wasuremono': '#121e4e' };
+const books = HON.flatMap((h) => {
+  const made = madeOf(h.id);
+  const ground = GROUND[h.id] ?? '#14161b';
+  return made ? [{ ...h, made, ground, ink: inkOn(ground), serial: h.stories[0].endsWith('-01') }] : [];
+});
+const cover = (id: string) => `${base}stories/hon/${id}.jpg`;
+const singles = books.filter((b) => !b.serial).flatMap((b) => b.stories.map((id) => ({ id, title: titleOf(id), made: madeOf(id) })));
+---
+
+<BaseLayout title="小説を、持ち帰る" description="AIが書いた小説を、文庫の形のPDFにしました。電波のないところでも、紙に印刷しても読めます。全部で5冊、無料です。">
+  <header class="hb-front">
+    <div class="hb-in">
+      <div class="hb-words">
+        <p class="hb-back"><a href={storiesPath(base)}>&larr; 小説</a></p>
+        <h1>小説を、<br />持ち帰る</h1>
+        <p>文庫の形のPDFです。電波のないところでも、紙に印刷しても読めます。</p>
+      </div>
+      <ul class="hb-fan" aria-label="5冊の本">
+        {books.map((b, i) => (
+          <li style={`--i:${i}`}><a href={`#${b.id}`} aria-label={`${b.title}（${b.sub}）`}><img {...pic(cover(b.id), 150, 260, 0)} alt="" width="630" height="888" /></a></li>
+        ))}
+      </ul>
+    </div>
+  </header>
+
+  {books.map((b) => (
+    <section class={`hb-book sv-${b.ink}`} style={`--g:${b.ground}`} id={b.id} aria-labelledby={`${b.id}-t`}>
+      <div class="hb-in">
+        <img class="hb-cover" {...pic(cover(b.id), 116, 260)} alt="" width="630" height="888" loading="lazy" decoding="async" />
+        <div class="hb-main">
+          <h2 id={`${b.id}-t`}>{b.title}</h2>
+          <p class="hb-sub">{b.sub}　<span class="num">{b.made.pages}</span>ページ</p>
+          <p class="hb-say">{b.say}</p>
+        </div>
+        <div class="hb-take">
+          <p class="hb-btns">
+            <a class="hb-get" href={honFile(base, b.id, 'pdf')} download={`${b.title}.pdf`}><b>PDF</b><span>本の形で。印刷も</span><small>{megabytes(b.made.pdf)}</small></a>
+            <a class="hb-get is-soft" href={honFile(base, b.id, 'epub')} download={`${b.title}.epub`}><b>EPUB</b><span>スマホで、字を大きく</span><small>{megabytes(b.made.epub)}</small></a>
+          </p>
+          <details>
+            <summary>もくじ</summary>
+            <ol>{b.stories.map((id, i) => <li><a href={storyPath(base, id)}>{b.serial && `第${i + 1}話　`}{titleOf(id)}</a></li>)}</ol>
+          </details>
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="hb-how" aria-labelledby="hb-how-t">
+    <img {...pic(`${base}stories/hon/naka.jpg`, 345, 620)} alt="PDFを見開きにしたところ。たて書きの明朝で、右のページに題と書き出し、左のページにつづき" width="1240" height="874" loading="lazy" decoding="async" />
+    <div>
+      <h2 id="hb-how-t">PDFとEPUB、どちらがいい？</h2>
+      <dl>
+        <div><dt>PDF</dt><dd>本の形のまま読む。印刷もこちら。1ページが、はがきくらいの大きさ（A6）なので、A4の紙にちょうど4ページ入ります。</dd></div>
+        <div><dt>EPUB</dt><dd>字の大きさを変えて読む。iPhoneの「ブック」など、電子書籍のアプリで開きます。</dd></div>
+      </dl>
+      <p>保存したものは、iPhoneなら「ファイル」の「ダウンロード」に、ほかの端末でも「ダウンロード」に入ります。そこで押すと開きます。</p>
+      <p>クロスワードや間取り図で読む話など、画面でしか読めないものは入っていません。</p>
+    </div>
+  </section>
+
+  <section class="hb-one" aria-labelledby="hb-one-t">
+    <h2 id="hb-one-t">1つの話だけ、持ち帰る</h2>
+    <details>
+      <summary class="btn btn-quiet">{singles.length}の話から えらぶ</summary>
+      <ul>
+        {singles.map((s) => s.made && (
+          <li>
+            <span><strong>{s.title}</strong><small>{s.made.pages}ページ</small></span>
+            <a href={honFile(base, s.id, 'pdf')} download={`${s.title}.pdf`} aria-label={`${s.title}のPDF`}>PDF</a>
+            <a href={honFile(base, s.id, 'epub')} download={`${s.title}.epub`} aria-label={`${s.title}のEPUB`}>EPUB</a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  </section>
+</BaseLayout>
+
+<style is:global>
+  @import '../../../styles/stories-hon.css';
+</style>

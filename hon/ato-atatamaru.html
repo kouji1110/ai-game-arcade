@@ -1,0 +1,32 @@
+<!-- あとをひいて、あたたまる九編: ふせた文庫本が、こたつ。しおりのひもが、あとをひく -->
+<style>body{background:#23355c}svg{position:absolute;inset:0}</style>
+<svg width="630" height="888" viewBox="0 0 630 888">
+<defs>
+<filter id="n" width="1" height="1" x="0" y="0"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 .1 0 0 0 1.3 -.7"/></filter>
+<radialGradient id="g"><stop offset="0" stop-color="#ffb04a"/><stop offset=".45" stop-color="#f0762c" stop-opacity=".75"/><stop offset="1" stop-color="#f0762c" stop-opacity="0"/></radialGradient>
+<linearGradient id="l" x1="0" x2="1"><stop offset="0" stop-color="#d8492f"/><stop offset="1" stop-color="#b2321f"/></linearGradient>
+<linearGradient id="r" x1="0" x2="1"><stop offset="0" stop-color="#8f2417"/><stop offset="1" stop-color="#6d1a11"/></linearGradient>
+</defs>
+<rect width="630" height="888" fill="#23355c"/>
+<path d="M0 640H630V888H0Z" fill="#1a2746"/>
+<ellipse cx="322" cy="690" rx="330" ry="110" fill="url(#g)"/>
+<!-- なかの明かり -->
+<path d="M120 690L300 470L520 690Z" fill="#ffc163"/>
+<path d="M176 690L304 520L456 690Z" fill="#fff0c4"/>
+<!-- 紙 -->
+<g id="pages"></g>
+<!-- 表紙: 手前の面と、向こうの面 -->
+<path d="M300 446L84 700L104 712L322 462Z" fill="url(#l)"/><path d="M300 446L322 462L548 704L566 690L330 440Z" fill="url(#r)"/>
+<path d="M300 446L330 440L336 452L320 466Z" fill="#e8694e"/>
+<!-- しおりのひも -->
+<path d="M318 470C330 560 270 600 300 672S440 742 420 786S250 800 190 836S110 880 96 900" fill="none" stroke="#f6d67a" stroke-width="9" stroke-linecap="round"/>
+<g font-family="Shippori Mincho B1" font-weight="800" fill="#fdf6e6" text-anchor="middle" id="t"></g>
+<text x="590" y="858" text-anchor="end" font-family="Shippori Mincho B1" font-weight="700" fill="#fdf6e6" font-size="21" letter-spacing="3">となり町文庫</text>
+<rect width="630" height="888" filter="url(#n)" opacity=".5"/>
+</svg>
+<script>
+let s='';for(let i=0;i<9;i++){const k=i*5;s+=`<path d="M${306+k*.1} ${468+k*1.2}L${112+k*1.5} ${704-k*.05}" stroke="${i%2?'#e9d6ac':'#fff6df'}" stroke-width="5"/><path d="M${318-k*.1} ${470+k*1.2}L${540-k*1.5} ${700-k*.05}" stroke="${i%2?'#c79a5c':'#e4bf84'}" stroke-width="5"/>`}
+pages.innerHTML=s;
+const col=(w,x,y,z,st)=>[...w].map((c,i)=>{const p=c==='、';return `<text x="${x+(p?z*.62:0)}" y="${y+i*st-(p?z*.62:0)}" font-size="${z}">${c}</text>`}).join('');
+t.innerHTML=col('あとをひいて、',520,122,68,66)+col('あたたまる',420,150,76,74).replace(/$/,'')+col('九つの話',90,110,34,38);
+</script>
