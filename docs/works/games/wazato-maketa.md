@@ -5,3 +5,4 @@
 - The first two evenings begin with a card that can be beaten, so that the first tap shows the eye. Keep that.
 - New evenings go at the end (records hold numbers). The last three are the story: grandmother loses on purpose too, and has for thirty years. No page tells it; the description only says that somebody very good at losing waits at the end.
 - 「つづけて何人に負けられる？」 deals anew in the browser (`find`), without undo; it opens after the third evening.
+- In 「つづけて」 a doubt travels: who was doubted once meets the next one with `stage.doubt` 1 (`rumor` in game.js, words in `RUMOR`), so the next must be lost without any; a clean loss ends the rumour. 「配達の人」 comes only there, always as the fourth (habit `few`, wish `early`: three of the first four tricks).

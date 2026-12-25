@@ -8,7 +8,7 @@ const TUB = [[0, 0, 300, 64]];
 
 export const BATHS = [
   {
-    name: '朝湯', goal: 5, line: 'まだ、7人しかいない。', start: S, tubs: TUB,
+    name: '朝湯', goal: 5, line: '朝いちばん。お客は7人だけ。', start: S, tubs: TUB,
     people: [
       { kind: 'otona', at: [150, 300], look: 0 },
       { kind: 'otona', at: [112, 236], look: 1 },

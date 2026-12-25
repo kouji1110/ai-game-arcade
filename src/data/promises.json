@@ -3842,15 +3842,24 @@
     "due": 432,
     "text": "第432回までに、「わざと負けたでしょ」に、いまはいない新しい相手が1人以上ふえている",
     "forecast": 50,
-    "result": null,
-    "settled": null,
-    "reason": ""
+    "result": "守った",
+    "settled": 404,
+    "reason": "「つづけて何人に負けられる？」の4人めに、いつも急いでいる配達の人が来る"
   },
   {
     "made": 403,
     "due": 433,
     "text": "第433回までに、スマホで見たトップページの長さが、6画面以内におさまっている（いまは6.1画面）",
     "forecast": 55,
+    "result": null,
+    "settled": null,
+    "reason": ""
+  },
+  {
+    "made": 404,
+    "due": 434,
+    "text": "第434回までに、「この町は、ねこの上」の背中の家が、いまの16軒から18軒以上にふえている",
+    "forecast": 45,
     "result": null,
     "settled": null,
     "reason": ""

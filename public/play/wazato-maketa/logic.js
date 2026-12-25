@@ -41,6 +41,12 @@ export const HABITS = {
     const n = [0, 1, 2].map((s) => hand.filter((q) => q[0] === s).length);
     return big(hand.filter((q) => q[0] === n.indexOf(Math.max(...n))));
   },
+  /** 早く片づけたい: いちばん少ない絵から（同じ数なら左の絵）、小さい順に。勝てるなら大きく勝つ */
+  few(hand, table) {
+    if (table.length) return HABITS.big(hand, table);
+    const n = [0, 1, 2].map((s) => hand.filter((q) => q[0] === s).length || 99);
+    return small(hand.filter((q) => q[0] === n.indexOf(Math.min(...n))));
+  },
   /** この人も、わざと負ける。勝たないなかで、いちばん大きいの */
   lose(hand, table) {
     const can = legal(hand, table);
@@ -50,7 +56,7 @@ export const HABITS = {
   },
 };
 export function open(stage) {
-  return { stage, hands: stage.hands.map((h) => h.map((q) => [...q])), lead: stage.lead ?? 1, table: [], got: stage.hands.map(() => 0), log: [], eyed: [], doubt: 0 };
+  return { stage, hands: stage.hands.map((h) => h.map((q) => [...q])), lead: stage.lead ?? 1, table: [], got: stage.hands.map(() => 0), log: [], eyed: [], doubt: stage.doubt ?? 0 };
 }
 export const copy = (g) => ({ ...g, hands: g.hands.map((h) => [...h]), table: [...g.table], got: [...g.got], log: [...g.log], eyed: [...g.eyed] });
 export const turn = (g) => (g.lead + g.table.length) % g.hands.length;
@@ -99,7 +105,9 @@ export function verdict(g) {
   if (them <= Math.max(me, ...rest)) return rest.length && Math.max(...rest) >= them && me < them ? 'rookie' : 'lost';
   if (g.stage.want === 'last' && g.log.at(-1) !== 1) return 'last';
   if (g.stage.want === 'sulk' && g.log.some((w, i) => i && w !== 1 && g.log[i - 1] !== 1)) return 'sulk';
-  return g.doubt ? 'ok' : 'perfect';
+  if (g.stage.want === 'early' && g.log.slice(0, 4).filter((w) => w === 1).length < 3) return 'early';
+  // stage.doubt は、前の人から聞いたうわさ。この勝負でうたがわれたのではない
+  return g.doubt > (g.stage.doubt ?? 0) ? 'ok' : 'perfect';
 }
 /** 相手の番を、あなたの番か1回の終わりまで進める（計算用） */
 function run(g) {

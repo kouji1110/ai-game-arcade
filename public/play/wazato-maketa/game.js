@@ -1,5 +1,5 @@
 import { CAUGHT, best, copy, done, find, full, isEyed, legal, open, put, same, settle, solve, theirs, turn, verdict } from './logic.js';
-import { DETAIL, DOUBT, GLAD, HABIT, KEPT, SAD, SHORT, STAGES, VISITS, WANT, WHO, make } from './stages.js';
+import { DETAIL, DOUBT, GLAD, HABIT, KEPT, RUMOR, SAD, SHORT, STAGES, VISITS, WANT, WHO, make } from './stages.js';
 import { SUITS, SUIT_NAMES, face } from './faces.js';
 import { hush, sfx, sound } from './sound.js';
 
@@ -45,6 +45,7 @@ function keep() {
 /* ---- いまの勝負 ---- */
 let no = 0; // -1 は「つづけて」
 let streak = 0;
+let rumor = false; // つづけて: 前の人にうたがわれた。次の人は、はじめから1度うたがっている
 let stage = null;
 let g = null;
 let backs = [];
@@ -238,6 +239,7 @@ function guide() {
     warned = true;
     return tell('目のついたカードは、あとで出して勝てば平気。負けると、わざとだとばれる。');
   }
+  if (no < 0 && rumor && !g.log.length && g.hands[0].length === stage.hands[0].length) return tell('うわさを知っていて、うたがっている。1度でばれる。');
   if (no === 0 && !save.won[0]) {
     if (!g.log.length) {
       tell('同じ絵の、大きい数が勝ち。負けてあげよう。');
@@ -315,6 +317,7 @@ const FAIL = {
   lost: ['勝ってしまった', '大きいカードで勝つのは少しだけでいい。先に出すときは相手が勝てる絵で。'],
   easy: ['らくに勝たせすぎた', '「手をぬいたな」と言われました。ちょうど1つ差に。'],
   last: ['さいごに勝ってしまった', 'さいごの1枚に弱いカードを残しておく。'],
+  early: ['配達に行ってしまった', '4回めまでに3回、勝たせる。はじめの4回は、できるだけ負ける。'],
   sulk: ['2回つづけて勝ってしまった', '部屋に帰ってしまいました。1回勝ったら、次は負ける。'],
   rookie: ['新人が勝ってしまった', '新人は部長より大きいカードなら出す。そこはあなたが止める。'],
 };
@@ -345,13 +348,14 @@ function finish() {
       stage.after.forEach(([id, s], k) => talk(id, s, k));
     } else {
       streak += 1;
+      rumor = v === 'ok';
       save.run = Math.max(save.run, streak);
       talk(stage.ids[0], pick(GLAD[f], said), 0);
     }
     keep();
     lost = 0;
     $('endTitle').textContent = no === STAGES.length - 1 ? 'ふたりとも負けた' : v === 'perfect' ? 'ばれなかった' : 'あやしまれた';
-    $('endNote').textContent = `${a.name} ${them}勝、あなた ${me}勝。${v === 'perfect' ? '1度もうたがわれずに負けた' : '1度うたがわれた（2度めでばれる）'}${no < 0 ? `。つづけて${streak}人` : ''}`;
+    $('endNote').textContent = `${a.name} ${them}勝、あなた ${me}勝。${v === 'perfect' ? '1度もうたがわれずに負けた' : '1度うたがわれた（2度めでばれる）'}${no < 0 ? `。つづけて${streak}人${rumor ? '。うわさが次の人へ行く' : ''}` : ''}`;
     $('on').textContent = no < 0 ? '次の人' : no + 1 < STAGES.length ? '次の勝負' : 'つづけて負ける';
     $('again').textContent = no < 0 ? 'やめる' : 'もう一度';
     sfx.win();
@@ -383,23 +387,30 @@ function finish() {
   }
 }
 function visit() {
-  const [ids, want, each] = VISITS[streak < 3 ? streak : Math.floor(Math.random() * VISITS.length)];
+  const [ids, want, each] = VISITS[streak < 4 ? streak : Math.floor(Math.random() * VISITS.length)];
   const who = make(ids, want, []).who;
   const hard = Math.min(1, streak / 12);
-  const s = find({ want, each, who }, Math.floor(Math.random() * 2 ** 31), [0.03, 0.34 - 0.2 * hard]);
-  stage = { ...make(ids, want, s.hands), say: ['もう1回、いい？', 'つぎはわたしの番。', 'こんどは負けないよ。'][streak % 3], after: [] };
+  const doubt = rumor ? 1 : 0;
+  const s = find({ want, each, who, doubt }, Math.floor(Math.random() * 2 ** 31), [0.03, 0.34 - 0.2 * hard]);
+  stage = { ...make(ids, want, s.hands), doubt, say: ['もう1回、いい？', 'つぎはわたしの番。', 'こんどは負けないよ。'][streak % 3], after: [] };
   if (faceOf(ids.split(' ')[0]) === 'bucho') stage.say = '次は、わたしですね。';
+  if (ids === 'haitatsu') stage.say = 'お正月の配達です。急いで1つ、やりましょう。';
+  if (rumor) stage.say = RUMOR[faceOf(ids.split(' ')[0])];
   begin(-1);
 }
 $('on').onclick = () => {
   const ok = $('end').className === 'ok';
   if (no < 0) {
-    if (!ok) streak = 0;
+    if (!ok) {
+      streak = 0;
+      rumor = false;
+    }
     visit();
   } else if (!ok) begin(no, true);
   else if (no + 1 < STAGES.length) begin(no + 1);
   else {
     streak = 0;
+    rumor = false;
     visit();
   }
 };
@@ -418,10 +429,11 @@ function sheet(html) {
 }
 function list() {
   const open18 = save.won.slice(0, 3).every(Boolean);
-  sheet(`<h2 id="cardTitle">相手をえらぶ</h2><div class="seats">${STAGES.map((s, i) => `<button class="seat${save.won[i] === 2 ? ' best' : save.won[i] ? ' done' : ''}" data-i="${i}"${isFree(i) ? '' : ' disabled'} aria-label="${i + 1}回め ${s.ids.map((id) => WHO[id].name).join('と')}${save.won[i] === 2 ? ' ばれなかった' : ''}"><i>${isFree(i) ? face(faceOf(s.ids.at(-1)), save.won[i] ? 'glad' : 'calm') : ''}</i><b>${i + 1}</b></button>`).join('')}</div><button class="btn main" id="goRun"${open18 ? '' : ' disabled'}>つづけて何人に負けられる？</button><p class="fine">${open18 ? (save.run ? `いちばん多くて${save.run}人。もどすボタンはありません。` : '毎回ちがうカード。もどすボタンはありません。') : '3回めまで終わると、ひらきます。'}</p><button class="btn" data-close>とじる</button>`);
+  sheet(`<h2 id="cardTitle">相手をえらぶ</h2><div class="seats">${STAGES.map((s, i) => `<button class="seat${save.won[i] === 2 ? ' best' : save.won[i] ? ' done' : ''}" data-i="${i}"${isFree(i) ? '' : ' disabled'} aria-label="${i + 1}回め ${s.ids.map((id) => WHO[id].name).join('と')}${save.won[i] === 2 ? ' ばれなかった' : ''}"><i>${isFree(i) ? face(faceOf(s.ids.at(-1)), save.won[i] ? 'glad' : 'calm') : ''}</i><b>${i + 1}</b></button>`).join('')}</div><button class="btn main" id="goRun"${open18 ? '' : ' disabled'}>つづけて何人に負けられる？</button><p class="fine">${open18 ? (save.run ? `いちばん多くて${save.run}人。もどすボタンはありません。うたがわれると、うわさが次の人へ行きます。` : '毎回ちがうカード。もどすボタンはありません。') : '3回めまで終わると、ひらきます。'}</p><button class="btn" data-close>とじる</button>`);
   $('card').querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => begin(Number(b.dataset.i))));
   $('goRun').onclick = () => {
     streak = 0;
+    rumor = false;
     visit();
   };
 }
@@ -432,6 +444,7 @@ $('go').onclick = () => {
   sfx.wake();
   if (allDone()) {
     streak = 0;
+    rumor = false;
     visit();
   } else begin(nextUp());
 };

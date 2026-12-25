@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>この町は、ねこの上</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+  canvas { display: block; width: 100%; height: 100%; object-fit: contain; outline: none; cursor: pointer; }
+  canvas:focus-visible { outline: 4px solid #ffe27a; outline-offset: -4px; }
+  #say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+</head>
+<body>
+<canvas id="c" role="img" tabindex="0" aria-label="眠っている大きなねこの背中に、小さな町がある。家を押すと、住んでいる人が話す"></canvas>
+<p id="say" aria-live="polite"></p>
+<script src="town.js"></script>
+<script src="houses.js"></script>
+<script src="cat.js"></script>
+<script src="room.js"></script>
+<script>
+(() => {
+  'use strict';
+  const T = globalThis.NEKO, HS = globalThis.NEKO_HOUSES, K = globalThis.NEKO_CAT, ROOM = globalThis.NEKO_ROOM;
+  const W = 900, H = 1200, CX = 450, BASE = 1000, S = 1.5, LONG = 8.4, BIG = 1.16; // LONG: 寝返りにかかる秒数
+  const q = new URLSearchParams(location.search), n = Number(q.get('seed'));
+  const SEED = Number.isInteger(n) && n >= 1 && n <= 9999 ? n : 1 + Math.floor(Math.random() * 9999);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, still = q.has('still');
+  const canvas = document.getElementById('c'), say = document.getElementById('say');
+  canvas.width = W * S; canvas.height = H * S;
+  const ctx = canvas.getContext('2d'), INK = HS.INK;
+  const r = T.rng(SEED), COAT = T.coatOf(SEED);
+  const cat = K.make(COAT, T.rng(SEED * 13 + 1), S), art = Object.fromEntries(HS.ids.map((id) => [id, HS.make(id, S)]));
+  const at = Date.parse(`${q.get('at') ?? ''}+09:00`), shift = Number.isNaN(at) ? 0 : at - Date.now(), t00 = performance.now();
+  /** 日本時間を秒で */
+  const jst = () => (still && shift ? at : Date.now() + shift) / 1000 + 32400;
+  const now = () => (still ? 0 : (performance.now() - t00) / 1000);
+  const ease = (t) => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };
+  const part = (t, a, b) => ease((t - a) / (b - a)), lerp = (a, b, t) => a + (b - a) * t;
+
+  /* ---------- 町のようす ---------- */
+  let extra = 0, clock = T.clockOf(jst()), begun = -99;
+  if (T.EVERY - clock.left < LONG) begun = now() - (T.EVERY - clock.left);
+  const total = () => clock.turn + extra;
+  let town = T.townAt(SEED, total()), old = T.townAt(SEED, total() - 1);
+  const sideOf = (k) => (k % 2 ? 1 : -1); // 頭が左なら -1
+  const spot = (i, side) => { const s = T.SLOTS[i], u = side < 0 ? s.u : -s.u, p = K.onBack(s.k, u); return { x: CX + p.x, y: BASE + p.y, lean: p.lean, row: s.row }; };
+  function turnOver() {
+    begun = now(); old = town; town = T.townAt(SEED, total()); bubbles.length = 0; asked.clear(); greeted = false; pick = -1; tickles = 0;
+    say.textContent = '寝返りです。家がとびあがって、ちがう場所におります。';
+  }
+
+  /* ---------- 吹き出し ---------- */
+  const bubbles = [], asked = new Map();
+  let nextTalk = 1.2, greeted = true, pick = -1, tickles = 0, tickledAt = -9, purr = 0, flick = [-9, -9], lastTouch = -9;
+  function talk(slot, text, long = 4.2) {
+    for (let i = bubbles.length - 1; i >= 0; i--) if (bubbles[i]) bubbles.splice(i, 1);
+    bubbles.push({ slot, text, from: now(), to: now() + long });
+    say.textContent = `${slot >= 0 ? T.HOMES[town[slot]].name : 'ねこ'}「${text}」`;
+  }
+  function ask(slot) {
+    if (clock.left < 40 && !extra) return talk(slot, T.SOON[(slot + (asked.get(slot) ?? 0)) % T.SOON.length]);
+    const lines = T.talkOf(town, slot), k = asked.get(slot) ?? 0;
+    asked.set(slot, k + 1); talk(slot, lines[k % lines.length]);
+  }
+  const wrap = (s) => {
+    if (s.length <= 13) return [s];
+    const mid = s.length / 2; let cut = 0;
+    for (let i = 4; i <= s.length - 3; i++) if (/[、。！？…]/.test(s[i - 1]) && !/[、。！？…]/.test(s[i]) && Math.abs(i - mid) < Math.abs((cut || 99) - mid) && i <= 14 && s.length - i <= 15) cut = i;
+    if (!cut) for (let i = 4; i <= s.length - 3; i++) if (/[はがをにでとのも]/.test(s[i - 1]) && !/[はがをにでとのもす、。！？]/.test(s[i]) && Math.abs(i - mid) < Math.abs((cut || 99) - mid)) cut = i;
+    cut ||= Math.ceil(mid);
+    return [s.slice(0, cut), s.slice(cut)];
+  };
+  const FONT = '"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif';
+  function balloon(x, y, text, age, left) {
+    const size = 31, rows = wrap(text), k = calm || still ? 1 : Math.min(1, ease(age / 0.18), ease(left / 0.18));
+    ctx.font = `700 ${size}px ${FONT}`;
+    const w = Math.max(...rows.map((s) => ctx.measureText(s).width)) + 40, h = rows.length * 40 + 24;
+    const bx = Math.min(W - w - 12, Math.max(12, x - w / 2)), by = Math.max(170, y - h - 22), tx = Math.min(bx + w - 30, Math.max(bx + 30, x));
+    ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.translate(-x, -y);
+    ctx.beginPath(); ctx.roundRect(bx, by, w, h, 22); ctx.moveTo(tx - 13, by + h - 1); ctx.lineTo(x, y - 2); ctx.lineTo(tx + 13, by + h - 1);
+    ctx.fillStyle = '#fffdf6'; ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.lineJoin = 'round'; ctx.stroke(); ctx.fill();
+    ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; rows.forEach((s, i) => ctx.fillText(s, bx + w / 2, by + 33 + i * 40)); ctx.restore();
+  }
+
+  /* ---------- 動かない所 ---------- */
+  const back = document.createElement('canvas'); back.width = W * S; back.height = H * S;
+  let L = null, painted = -1, moon = null;
+  function paintRoom(hour) {
+    const key = Math.floor(hour * 12); if (key === painted) return; painted = key;
+    L = ROOM.lightAt(hour); const g = back.getContext('2d'); g.setTransform(S, 0, 0, S, 0, 0); moon = ROOM.paint(g, W, H, L, hour, T.rng(SEED * 3 + 2), (jst() - 32400) * 1000);
+  }
+
+  const walkers = Array.from({ length: 6 }, (_, i) => ({ k: [1, 0.77, 0.53, 0.77, 1, 0.53][i], at: r(), v: (0.012 + r() * 0.014) * (i % 2 ? 1 : -1), c: ['#33608f', '#c8452f', '#4d6a5c', '#f3c23f', '#fffdf4', '#5a3a6e'][i] }));
+  const seeds = HS.ids.map(() => [r(), r(), r()]);
+  const homeAt = []; // いま画面のどこに、どの家があるか（押せる場所）
+  let nose = { x: 0, y: 0 }, headAt = { x: 0, y: 0 };
+  const put = (s, x, y, rot = 0, sx = 1, sy = 1) => { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sx, sy); ctx.drawImage(s.pic, -s.ox, -s.oy, s.w, s.h); ctx.restore(); };
+
+  function tailPoint(t, side, len) { // t: 0 つけ根 〜 1 先
+    const s = -side, a = [CX + s * 372, BASE - 96], b = [CX + s * 470, BASE + 60], c = [CX + s * 330, BASE + 92], d = [CX + s * 40, BASE + 58 + Math.sin(now() * 0.7) * (calm ? 0 : 5)];
+    const u = t * len, v = 1 - u, f = (i) => v * v * v * a[i] + 3 * v * v * u * b[i] + 3 * v * u * u * c[i] + u * u * u * d[i];
+    return [f(0), f(1)];
+  }
+  function drawTail(side, len, skip = 0) {
+    if (len < 0.03) return;
+    const R = (t) => 31 - t * 6;
+    for (let i = 0; i <= 70; i++) { const t = i / 70, [x, y] = tailPoint(t, side, len); if (t * len < skip) continue; ctx.beginPath(); ctx.arc(x, y, R(t), 0, 7); ctx.fillStyle = cat.tailColor(t); ctx.fill(); }
+    ctx.lineCap = 'round';
+    for (const [t, o, a, b] of cat.hairs) { if (t * len < skip) continue; const [x, y] = tailPoint(t, side, len), h = R(t); ctx.strokeStyle = a > 0.5 ? 'rgba(255,240,214,.3)' : 'rgba(70,34,22,.24)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, y + o * h); ctx.lineTo(x + side * (8 + b * 8), y + o * h * 1.08 + 2); ctx.stroke(); }
+    // 下がわの影
+    ctx.strokeStyle = 'rgba(90,40,30,.2)'; ctx.lineWidth = 16; ctx.beginPath(); for (let i = 6; i <= 30; i++) { const [x, y] = tailPoint(i / 30, side, len); i > 6 ? ctx.lineTo(x, y + 20) : ctx.moveTo(x, y + 20); } ctx.stroke();
+  }
+  function train(side, stop) {
+    const w = calm || still ? 0.55 : 0.5 + 0.42 * Math.sin(stop ? trainAt : (trainAt = now() * 0.16));
+    ctx.strokeStyle = 'rgba(70,40,30,.75)'; ctx.lineWidth = 3; ctx.beginPath(); for (let i = 10; i <= 40; i++) { const [x, y] = tailPoint(i / 40, side, 1); i > 10 ? ctx.lineTo(x, y - 27 + i * 0.12) : ctx.moveTo(x, y - 27 + i * 0.12); } ctx.stroke();
+    for (const o of [0, 0.115]) {
+      const t = 0.38 + w * 0.44 + o, [x, y] = tailPoint(t, side, 1), [x2, y2] = tailPoint(t + 0.02, side, 1);
+      ctx.save(); ctx.translate(x, y - 27); let a = Math.atan2(y2 - y, x2 - x); if (Math.cos(a) < 0) a += Math.PI; ctx.rotate(a);
+      ctx.fillStyle = '#f3c23f'; ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.roundRect(-32, -31, 64, 27, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#c8452f'; ctx.fillRect(-31, -13, 62, 5);
+      for (let i = 0; i < 4; i++) { ctx.fillStyle = L.night > 0.4 ? '#fff0b0' : '#8fb4c2'; ctx.fillRect(-26 + i * 14, -26, 10, 10); }
+      ctx.fillStyle = INK; for (const d of [-18, 18]) { ctx.beginPath(); ctx.arc(d, -3, 4.5, 0, 7); ctx.fill(); } ctx.restore();
+    }
+    const [sx, sy] = tailPoint(0.27, side, 1); ctx.fillStyle = INK; ctx.fillRect(sx - 2, sy - 84, 4, 60); ctx.fillStyle = '#fffdf4'; ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.rect(sx - 40, sy - 104, 80, 27); ctx.fill(); ctx.stroke(); ctx.fillStyle = INK; ctx.font = `800 17px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('しっぽ駅', sx, sy - 90);
+  }
+  let trainAt = 0, spin = 0;
+  function mills(side) {
+    for (const s of [-1, 1]) for (const [dx, h] of [[402, 92], [352, 70]]) {
+      const x = CX + s * dx, y = 1092 + (dx < 380 ? 12 : 0), on = s === side;
+      ctx.fillStyle = '#f7f5ee'; ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 5, y); ctx.lineTo(x - 2.5, y - h); ctx.lineTo(x + 2.5, y - h); ctx.lineTo(x + 5, y); ctx.fill(); ctx.stroke();
+      for (let i = 0; i < 3; i++) { ctx.save(); ctx.translate(x, y - h); ctx.rotate((on ? spin : 0.4) + dx + (i * Math.PI * 2) / 3); ctx.beginPath(); ctx.moveTo(0, -3); ctx.lineTo(h * 0.42, -1); ctx.lineTo(0, 4); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+      ctx.beginPath(); ctx.arc(x, y - h, 4, 0, 7); ctx.fillStyle = '#c8452f'; ctx.fill();
+    }
+  }
+  function cup(t) {
+    const x = 452, y = 1172, g = ctx;
+    g.fillStyle = 'rgba(60,40,20,.35)'; g.beginPath(); g.ellipse(x + 8, y - 2, 80, 16, 0, 0, 7); g.fill();
+    g.beginPath(); g.moveTo(x - 72, y - 78); g.quadraticCurveTo(x - 66, y, x - 38, y); g.lineTo(x + 38, y); g.quadraticCurveTo(x + 66, y, x + 72, y - 78); g.closePath(); g.fillStyle = '#e8eef0'; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
+    g.strokeStyle = '#33608f'; g.lineWidth = 4; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(x - 45 + i * 30, y - 34, 11, Math.PI, 0); g.stroke(); }
+    g.beginPath(); g.ellipse(x, y - 78, 72, 19, 0, 0, 7); g.fillStyle = '#f8fbfb'; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke(); g.beginPath(); g.ellipse(x, y - 75, 62, 14, 0, 0, 7); g.fillStyle = '#9fae58'; g.fill();
+    for (const [d, c] of [[-26, '#fff'], [4, '#c8452f'], [32, '#33608f']]) { const b = calm ? 0 : Math.sin(t * 1.3 + d) * 1.5; g.fillStyle = '#e7b48c'; g.beginPath(); g.arc(x + d, y - 86 + b, 9, 0, 7); g.fill(); g.fillStyle = '#4a342b'; g.beginPath(); g.arc(x + d, y - 89 + b, 9, Math.PI, 0); g.fill(); g.fillStyle = c; g.fillRect(x + d - 6, y - 102 + b, 12, 5); }
+    g.strokeStyle = '#a8683c'; g.lineWidth = 3; g.beginPath(); g.moveTo(x + 74, y - 88); g.lineTo(x + 90, y); g.moveTo(x + 88, y - 86); g.lineTo(x + 104, y); for (let i = 1; i < 7; i++) { g.moveTo(x + 74 + i * 2.3, y - 88 + i * 12.6); g.lineTo(x + 88 + i * 2.3, y - 86 + i * 12.6); } g.stroke();
+    g.lineCap = 'round'; g.lineWidth = 7; g.strokeStyle = 'rgba(255,255,255,.4)'; for (const d of [-30, 0, 28]) { g.beginPath(); for (let i = 0; i < 9; i++) { const yy = y - 104 - i * 6, xx = x + d + Math.sin(i * 0.8 + t * 1.4 + d) * (2 + i * 0.7); i ? g.lineTo(xx, yy) : g.moveTo(xx, yy); } g.stroke(); }
+  }
+  function drawHead(x, y, tilt, yawn, open, breath, t) {
+    headAt = { x, y };
+    for (const [i, s] of [[0, -1], [1, 1]]) { const f = Math.max(0, 1 - (t - flick[i]) / 0.7); const a = tilt + s * 0.3 + Math.sin(f * 24) * f * 0.3, ex = x + Math.cos(tilt) * s * 88 + Math.sin(tilt) * 98, ey = y + Math.sin(tilt) * s * 88 - Math.cos(tilt) * 98; put(cat.ears[i], ex, ey, a); }
+    ctx.save(); ctx.translate(x, y); ctx.rotate(tilt); ctx.scale(1 + breath * 0.006, 1 - yawn * 0.02 + breath * 0.006);
+    ctx.drawImage(cat.head.pic, -cat.head.ox, -cat.head.oy, cat.head.w, cat.head.h);
+    const darkCoat = COAT === 'kuro' || COAT === 'hachiware', line = darkCoat && COAT === 'kuro' ? '#1c161a' : '#4b2a22', eyeLine = darkCoat ? '#d9cfc4' : line;
+    ctx.lineCap = 'round';
+    for (const s of [-1, 1]) {
+      const ex = s * 70, ey = 8;
+      if (open > 0.05) { ctx.save(); ctx.beginPath(); ctx.ellipse(ex, ey, 28, 19 * open, s * 0.18, 0, 7); ctx.fillStyle = '#e8c04a'; ctx.fill(); ctx.clip(); ctx.fillStyle = '#1d1512'; ctx.beginPath(); ctx.ellipse(ex, ey, 6, 20, 0, 0, 7); ctx.fill(); ctx.restore(); ctx.strokeStyle = eyeLine; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(ex, ey, 28, 19 * open, s * 0.18, Math.PI, 0); ctx.stroke(); }
+      else for (const [c, w] of COAT === 'hachiware' || COAT === 'mike' ? [['rgba(255,250,240,.55)', 11], [line, 6]] : [[eyeLine, 6]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(ex - 28, ey - 3); ctx.quadraticCurveTo(ex, ey + 20, ex + 28, ey - 3); ctx.stroke(); }
+    }
+    const tw = Math.max(0, 1 - (t - tickledAt) / 0.8), ny = 44 - yawn * 12 + Math.sin(tw * 30) * tw * 4;
+    if (yawn > 0.02) {
+      ctx.beginPath(); ctx.ellipse(0, ny + 22 + yawn * 38, 30 + yawn * 16, 8 + yawn * 46, 0, 0, 7); ctx.fillStyle = '#6d2430'; ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle = '#e88a8c'; ctx.beginPath(); ctx.ellipse(0, ny + 34 + yawn * 78, 27, 12 + yawn * 34, 0, 0, 7); ctx.fill(); ctx.restore();
+      ctx.fillStyle = '#fffdf4'; for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * 25, ny + 18); ctx.lineTo(s * 17, ny + 18 + yawn * 24); ctx.lineTo(s * 11, ny + 15); ctx.fill(); }
+      ctx.strokeStyle = line; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(0, ny + 22 + yawn * 38, 30 + yawn * 16, 8 + yawn * 46, 0, 0, 7); ctx.stroke();
+    } else { ctx.strokeStyle = COAT === 'kuro' ? '#bdb0ac' : line; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.moveTo(-27, ny + 21); ctx.quadraticCurveTo(-13, ny + 33, 0, ny + 17); ctx.quadraticCurveTo(13, ny + 33, 27, ny + 21); ctx.moveTo(0, ny + 6); ctx.lineTo(0, ny + 17); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(-16, ny - 6); ctx.quadraticCurveTo(0, ny - 13, 16, ny - 6); ctx.quadraticCurveTo(12, ny + 8, 0, ny + 11); ctx.quadraticCurveTo(-12, ny + 8, -16, ny - 6); ctx.fillStyle = cat.C.nose; ctx.fill(); ctx.strokeStyle = 'rgba(70,30,30,.5)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,253,244,.95)'; ctx.lineWidth = 2.6; for (const s of [-1, 1]) for (const k of [-1, 0, 1]) { ctx.beginPath(); ctx.moveTo(s * 52, ny + 12 + k * 9); ctx.quadraticCurveTo(s * 120, ny + 4 + k * 18 + breath * 3, s * 186, ny + 14 + k * 30 + breath * 7); ctx.stroke(); }
+    ctx.restore();
+    nose = { x: x - Math.sin(tilt) * ny, y: y + Math.cos(tilt) * ny };
+  }
+
+  /* ---------- 1こま ---------- */
+  function house(id, x, y, rot, squash, t, lit) {
+    const B = HS.BOX, a = art[id], i = HS.ids.indexOf(id), shake = purr > 0 && !calm ? Math.sin(t * 70 + i) * 1.6 * Math.min(1, purr) : 0;
+    ctx.save(); ctx.translate(x + shake, y); ctx.rotate(rot); const up = bubbles.some((b) => (b.fly ?? town[b.slot]) === id) ? 1.2 : 1; // 話している家は、すこし大きく
+    ctx.scale(BIG * up * (1 + (1 - squash) * 0.5), BIG * up * squash);
+    ctx.drawImage(a.pic, -B.w / 2, -B.foot, B.w, B.h);
+    ctx.restore();
+    lights.push([a.glow, x + shake, y, rot, squash, lit, up]);
+    homeAt.push({ id, x, y });
+    if (id === 'yu' && !calm) { ctx.fillStyle = 'rgba(255,255,255,.5)'; for (let j = 0; j < 4; j++) { const f = (t * 0.25 + j / 4) % 1; ctx.globalAlpha = (1 - f) * 0.7; ctx.beginPath(); ctx.arc(x + 28 + Math.sin(f * 5 + j) * 5 + f * 14, y - 142 - f * 50, 5 + f * 11, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
+  }
+  let lights = [];
+  const halo = document.createElement('canvas'); halo.width = halo.height = 184;
+  { const h = halo.getContext('2d'), g = h.createRadialGradient(92, 92, 4, 92, 92, 92); g.addColorStop(0, 'rgba(255,170,70,.26)'); g.addColorStop(1, 'rgba(255,150,60,0)'); h.fillStyle = g; h.fillRect(0, 0, 184, 184); }
+  function frame() {
+    const t = now(), sec = jst(), hour = ((sec / 3600) % 24 + 24) % 24, c = T.clockOf(sec);
+    if (c.turn !== clock.turn) { clock = c; turnOver(); } else clock = c;
+    paintRoom(hour);
+    const u = calm ? 99 : t - begun, turning = u < LONG, side = sideOf(total()), from = -side;
+    const soon = clock.left < 30 && !turning;
+    const br = calm ? 0 : Math.sin((t * Math.PI * 2) / 4.8), wind = Math.max(0, -Math.cos((t * Math.PI * 2) / 4.8));
+    spin += still ? 0 : wind * 0.16; if (purr > 0 && purr < 0.5 && !still && t - lastTouch < 6 && !bubbles.length && !turning) { purr = 0; talk(Math.floor(Math.random() * 13), T.PURR[Math.floor(t) % T.PURR.length], 3.4); }
+    purr = Math.max(0, purr - 0.012);
+    ctx.setTransform(S, 0, 0, S, 0, 0); ctx.drawImage(back, 0, 0, W, H);
+    homeAt.length = 0; lights = [];
+
+    // ねこの形
+    let pose = side, swell = 1 + br * 0.011, yawn = 0, open = 0, hx = CX + side * 232, hy = 862 + br * 2.5, tilt = side * 0.13, tail = 1, wide = 1;
+    if (turning) {
+      const up = part(u, 1.3, 2.2), over = part(u, 4, 5), pop = u > 0.9 ? Math.exp(-(u - 0.9) * 3.2) * Math.sin((u - 0.9) * 13) * 0.1 : 0, flop = u > 5 ? Math.exp(-(u - 5) * 4) * Math.sin((u - 5) * 14) : 0;
+      swell += part(u, 0, 0.8) * 0.055 * (1 - part(u, 0.9, 1.1)) + pop - flop * 0.05 + part(u, 1.6, 2.6) * (1 - over) * 0.05; wide = 1 + flop * 0.02 - pop * 0.3;
+      pose = lerp(from, side, over); yawn = part(u, 2.1, 2.7) * (1 - part(u, 3.5, 3.9)); open = part(u, 1.6, 1.9) * (1 - part(u, 2.1, 2.4)) * 0.6 + part(u, 3.7, 4) * (1 - part(u, 4.5, 4.9)) * 0.45;
+      const lift = up * (1 - part(u, 4.4, 5.02)); hx = CX + pose * 232 * (1 - lift * 0.35); hy = 862 - lift * 150 + flop * 14; tilt = lerp(from, side, over) * 0.13 - yawn * 0.08 * from; tail = u < 4.4 ? 1 - part(u, 2.8, 3.8) : part(u, 4.7, 5.6);
+    }
+    // 影
+    ctx.fillStyle = 'rgba(60,0,20,.4)'; ctx.beginPath(); ctx.ellipse(CX, BASE + 26, 418, 50, 0, 0, 7); ctx.fill();
+    const tailSide = turning && u < 4.4 ? from : side;
+    drawTail(tailSide, tail);
+    const bodyAs = (p, a) => { ctx.globalAlpha = a; ctx.save(); ctx.translate(CX, BASE + 22); ctx.scale((p < 0 ? 1 : -1) * wide, swell); ctx.drawImage(cat.body.pic, -cat.body.ox, -cat.body.oy - 22, cat.body.w, cat.body.h); ctx.restore(); ctx.globalAlpha = 1; };
+    if (turning) { bodyAs(from, 1); if (u > 4.1) bodyAs(side, part(u, 4.1, 4.9)); } else bodyAs(side, 1);
+    const ride = (y) => BASE + 22 + (y - BASE - 22) * swell;
+
+    // 歩く人
+    if (!turning) for (const w of walkers) {
+      const top = 0.52 + 0.4 * w.k, a = (((w.at + (calm ? 0 : t * w.v)) % 1) + 1) % 1, z = (a * 2 - 1) * top, p = K.onBack(w.k, z);
+      const x = CX + p.x, y = ride(BASE + p.y) + 9; if (Math.hypot(x - hx, y - hy) < 165) continue;
+      const hop = soon ? Math.abs(Math.sin(t * 16)) * 4 : Math.abs(Math.sin(t * 5 + w.at * 9)) * 1.6;
+      ctx.save(); ctx.translate(x, y - hop); ctx.rotate(p.lean); ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.fillStyle = w.c; ctx.beginPath(); ctx.roundRect(-5, -16, 10, 15, 4); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#f0c49c'; ctx.beginPath(); ctx.arc(0, -21, 5.6, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(0, -22.5, 5.6, Math.PI, 0); ctx.fill(); ctx.restore();
+    }
+
+    // 家
+    const lit = (id) => { const k = seeds[HS.ids.indexOf(id)][0], late = hour > 22 || hour < 5; return L.night * (late && k < 0.55 && id !== 'kouban' && id !== 'yagura' ? 0 : 1); };
+    const list = town.map((id, i) => ({ id, i, to: spot(i, side), k: old.indexOf(id) })).sort((a, b) => a.to.row - b.to.row || a.to.y - b.to.y);
+    const air = [];
+    for (const h of list) {
+      const B = h.to;
+      if (!turning) { house(h.id, B.x, ride(B.y) + 12, B.lean * 0.6, 1, t, lit(h.id)); continue; }
+      const A = spot(h.k, from), s = seeds[HS.ids.indexOf(h.id)], t0 = 0.86 + s[1] * 0.22, t1 = 5.35 + (h.i % 8) * 0.13 + s[2] * 0.3, col = h.i % 4, row = Math.floor(h.i / 4);
+      const ax = 118 + col * 222 + (row % 2 ? 26 : -26), ay = 278 + row * 92, bob = Math.sin(t * 1.7 + s[0] * 9);
+      if (u < t0) { house(h.id, A.x, ride(A.y) + 12, A.lean * 0.6, 1 - part(u, 0.3, 0.86) * 0.06, t, lit(h.id)); continue; }
+      const go = 1 - Math.pow(1 - Math.min(1, (u - t0) / 0.75), 3), down = Math.min(1, Math.max(0, (u - t1) / 1.15)), fall = down * down * (2 - down);
+      let x = lerp(A.x, ax, go), y = lerp(A.y + 12, ay + bob * 9, go), rot = Math.sin((u - t0) * 2.1 + s[0] * 6) * 0.2 * go;
+      x = lerp(x, B.x, ease(down)); y = lerp(y, B.y + 12, fall); rot = lerp(rot, B.lean * 0.6, ease(down));
+      const land = u - t1 - 1.15, sq = land > 0 ? 1 - Math.exp(-land * 7) * Math.cos(land * 22) * 0.24 : 1;
+      if (land > 0) house(h.id, B.x, ride(B.y) + 12, B.lean * 0.6, sq, t, lit(h.id)); else air.push({ h, x, y, rot, s, down, go });
+      if (land > 0 && land < 0.5) { ctx.fillStyle = 'rgba(255,250,236,.7)'; for (const d of [-1, -0.5, 0.5, 1]) { ctx.beginPath(); ctx.arc(B.x + d * (40 + land * 60), B.y + 8 - land * 20, (0.5 - land) * 24, 0, 7); ctx.fill(); } }
+    }
+
+    // しっぽ、頭、前足
+    drawTail(tailSide, tail, 0.2); if (tail > 0.98 && !turning) train(tailSide, soon);
+    const paw = turning ? part(u, 1.3, 1.9) * (1 - part(u, 4.6, 5.02)) : 0;
+    put(cat.paws, CX + pose * 232, BASE - 4 + paw * 10, 0, 1, 1);
+    drawHead(hx, hy, tilt, yawn, open, br, t);
+    mills(side); cup(t);
+    for (const { h, x, y, rot, s, down, go } of air) {
+      if (down > 0 || go >= 1) { // ふろしきで、おりる
+        const o = Math.min(1, down * 4), top = y - 150 - o * 26, wd = 24 + o * 46; if (o > 0) { ctx.strokeStyle = INK; ctx.lineWidth = 1.8; for (const d of [-1, -0.35, 0.35, 1]) { ctx.beginPath(); ctx.moveTo(x + d * wd, top); ctx.lineTo(x + d * 14, y - 76); ctx.stroke(); } ctx.beginPath(); ctx.moveTo(x - wd, top); ctx.quadraticCurveTo(x - wd * 0.8, top - 52 * o, x, top - 52 * o); ctx.quadraticCurveTo(x + wd * 0.8, top - 52 * o, x + wd, top); ctx.quadraticCurveTo(x + wd * 0.5, top - 13, x, top); ctx.quadraticCurveTo(x - wd * 0.5, top - 13, x - wd, top); ctx.fillStyle = ['#3f7d5a', '#c8452f', '#33608f', '#e6b13c', '#f4efe2'][Math.floor(s[1] * 5)]; ctx.fill(); ctx.lineWidth = 2.6; ctx.stroke(); }
+      }
+      house(h.id, x, y, rot, 1, t, lit(h.id));
+    }
+
+    // 窓からの光と、部屋の色
+    if (L.night < 0.5) { const k = 0.24 * (1 - L.night * 2), g = ctx.createLinearGradient(0, 600, 0, 1000); g.addColorStop(0, 'rgba(255,238,190,0)'); g.addColorStop(1, `rgba(255,238,190,${k})`); ctx.fillStyle = g; for (const [a, b] of [[40, 400], [490, 850]]) { ctx.beginPath(); ctx.moveTo(a + 30, 560); ctx.lineTo(b + 30, 560); ctx.lineTo(b - 150, H); ctx.lineTo(a - 210, H); ctx.fill(); } }
+    ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = K.css(L.tint); ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over';
+    if (moon && !air.length) ROOM.drawMoon(ctx, moon, K.mixc(L.top, L.low, moon.y / 620));
+    if (L.night > 0.05) {
+      const B = HS.BOX;
+      for (const [glow, x, y, rot, sq, a, up] of lights) if (a > 0) { ctx.globalAlpha = a * (0.9 + (calm ? 0 : wind * 0.1)); ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(BIG * up, BIG * up * sq); ctx.drawImage(glow, -B.w / 2, -B.foot, B.w, B.h); ctx.restore(); }
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = L.night;
+      for (const [, x, y, , , a] of lights) if (a > 0) ctx.drawImage(halo, x - 92, y - 122, 184, 184);
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    }
+
+    // 掛け札: つぎの寝返りまで
+    const m = Math.floor(clock.left / 60), s0 = Math.floor(clock.left % 60), hot = turning || soon;
+    ctx.strokeStyle = '#2f211c'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(330, 0); ctx.lineTo(330, 44); ctx.moveTo(570, 0); ctx.lineTo(570, 44); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(272, 42, 356, 104, 10); ctx.fillStyle = '#2f211c'; ctx.fill(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#e9dcc6'; ctx.font = `700 29px ${FONT}`; ctx.fillText(turning ? 'ただいま' : 'つぎの寝返りまで', CX, 70); ctx.fillStyle = hot && Math.sin(t * 8) > 0 ? '#ff8a5c' : '#ffd86a'; ctx.font = `800 45px ${FONT}`; ctx.fillText(turning ? '寝返り中' : m ? `${m}分${String(s0).padStart(2, '0')}秒` : `${s0}秒`, CX, 114);
+
+    if (purr > 0.15) { ctx.save(); ctx.globalAlpha = Math.min(1, purr); ctx.fillStyle = '#fffdf6'; ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.lineJoin = 'round'; ctx.font = `800 46px ${FONT}`; const x = CX - side * 90, y = 890 + (calm ? 0 : Math.sin(t * 40) * 2); ctx.rotate(0); ctx.strokeText('ゴロゴロゴロ', x, y); ctx.fillText('ゴロゴロゴロ', x, y); ctx.restore(); }
+
+    // だれかが話す
+    if (turning) {
+      const line = u > 2.3 && u < 5 ? 0 : -1;
+      if (line === 0 && bubbles.length === 0 && air.length) { const a = air[Math.floor(seeds[0][1] * air.length)]; bubbles.push({ fly: a.h.id, text: T.FLY[total() % T.FLY.length], from: t, to: t + 2.6 }); }
+    } else {
+      if (!greeted) { greeted = true; nextTalk = t + 4.6; const y = town.indexOf('yagura'); talk(y, T.AFTER[total() % T.AFTER.length], 4.4); }
+      else if (!still && t > nextTalk && t - lastTouch > 6) {
+        if (soon) { nextTalk = t + 4; talk(clock.left > 24 ? town.indexOf('yagura') : Math.floor(Math.random() * 16), clock.left > 24 ? 'まもなく寝返りです。火を消してください。' : T.SOON[Math.floor(Math.random() * T.SOON.length)], 3.6); }
+        else { nextTalk = t + 6.5; const near = town.map((_, i) => i).filter((i) => !asked.has(i) && T.talkOf(town, i).length > (T.SLOTS[i].row === 1 ? 2 : 4)); ask(near.length ? near[Math.floor(Math.random() * near.length)] : Math.floor(Math.random() * 16)); }
+      }
+    }
+    if (pick >= 0 && !turning && document.activeElement === canvas) { const p = homeAt.find((h) => h.id === town[pick]); if (p) { ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 6; ctx.beginPath(); ctx.roundRect(p.x - 54, p.y - 106, 108, 112, 14); ctx.stroke(); } }
+    for (let i = bubbles.length - 1; i >= 0; i--) {
+      const b = bubbles[i]; if (t > b.to) { bubbles.splice(i, 1); continue; }
+      if (b.slot === -1) { balloon(nose.x - side * 20, nose.y - 36, b.text, t - b.from, b.to - t); continue; }
+      const p = homeAt.find((h) => h.id === (b.fly ?? town[b.slot])); if (p) balloon(p.x, p.y - 112, b.text, t - b.from, b.to - t);
+    }
+  }
+
+  /* ---------- さわる ---------- */
+  function tickle() {
+    const t = now(); if (t - begun < LONG && !calm) return;
+    tickles = t - tickledAt > 5 ? 1 : tickles + 1; tickledAt = t; lastTouch = t;
+    if (tickles >= 3) { tickles = 0; extra++; turnOver(); return; }
+    talk(-1, ['ふ…', 'ふぁ…'][tickles - 1], 2);
+  }
+  const busy = () => !calm && now() - begun < LONG;
+  function press(x, y) {
+    lastTouch = now(); pick = -1; if (busy()) return;
+    if (Math.hypot(x - nose.x, y - nose.y) < 46) return tickle();
+    const dx = x - headAt.x, dy = y - headAt.y;
+    if (Math.abs(dx) > 40 && Math.abs(dx) < 165 && dy < -78 && dy > -210) { flick[dx < 0 ? 0 : 1] = now(); const i = sideOf(total()) < 0 ? 8 : 0; return talk(i, 'わっ。耳が、ぴくっと来た。', 3); }
+    if (Math.hypot(dx, dy) < 150) { purr = 1.4; return; }
+    let hit = -1, best = 66; town.forEach((id, i) => { const h = homeAt.find((o) => o.id === id); if (!h) return; const d = Math.hypot((x - h.x) * 1.05, (y - (h.y - 44)) * 0.9); if (d < best) { best = d; hit = i; } });
+    if (hit >= 0) return ask(hit);
+    if (y > 520 && y < 1020) purr = 1.4;
+  }
+  const point = (e) => { const b = canvas.getBoundingClientRect(), k = Math.min(b.width / W, b.height / H); return [(e.clientX - b.left - (b.width - W * k) / 2) / k, (e.clientY - b.top - (b.height - H * k) / 2) / k]; };
+  let down = null;
+  canvas.addEventListener('pointerdown', (e) => { down = { at: point(e), far: 0 }; });
+  canvas.addEventListener('pointermove', (e) => { if (!down) return; const p = point(e); down.far = Math.max(down.far, Math.hypot(p[0] - down.at[0], p[1] - down.at[1])); if (down.far > 30 && p[1] > 480 && p[1] < 1060) { purr = Math.min(1.6, purr + 0.12); lastTouch = now(); } });
+  canvas.addEventListener('pointerup', () => { if (down && down.far <= 30) press(...down.at); down = null; if (calm) draw(); });
+  canvas.addEventListener('pointercancel', () => { down = null; });
+  canvas.addEventListener('keydown', (e) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (step) { e.preventDefault(); pick = (pick + step + 32) % 16; if (pick < 0) pick = 0; if (!busy()) { lastTouch = now(); ask(pick); } }
+    else if (e.key === 'Enter' && pick >= 0 && !busy()) { e.preventDefault(); ask(pick); }
+    else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); tickle(); }
+  });
+
+  const draw = () => { try { frame(); } catch (err) { console.error(err); } };
+  let last = 0;
+  function loop(ms) { requestAnimationFrame(loop); if (document.hidden || ms - last < (calm ? 400 : 30)) return; last = ms; draw(); }
+  if (q.has('talk')) talk(Number(q.get('talk')) || 0, T.talkOf(town, Number(q.get('talk')) || 0)[0], 99);
+  if (still) draw(); else requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

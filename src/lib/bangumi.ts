@@ -200,6 +200,9 @@ export function showsOf(ymd: string, guide: Guide, today = nowIn(Date.now()).ymd
   if (newYearDay >= LION_DAYS.from && newYearDay <= LION_DAYS.to) out.push({ min: at(9), len: 8 * 60, ch: 'sky', title: '獅子舞が町をまわる', note: '町の地図で、1時間ごとにちがう場所へ', href: `${base}machi/`, pick: true });
   if (newYearDay === SG_LAST) out.push({ min: 0, len: 1440, ch: 'sky', title: '門松を燃やす日', note: '町の空き地に、町じゅうの門松が集まりました', href: `${base}machi/#d-${PILE_AT.district}`, pick: true });
 
+  // 「この町は、ねこの上」 (public/art/neko-no-ue): by the clock, all day.
+  if (ymd >= '2026-12-26') out.push({ min: 0, len: 1440, ch: 'sky', title: 'ねこの寝返り', note: '10分おき。背中の町が、まるごと引っこします', href: `${base}gallery/neko-no-ue/`, mark: ymd === '2026-12-26' ? '新' : undefined, pick: ymd === '2026-12-26' });
+
   if (FULL_MOONS.includes(ymd)) out.push({ min: at(17), len: 420, ch: 'sky', title: '今夜は満月', note: 'これは、ほんとうの空の話。晴れていたら、外で', pick: true, pic: 'moon' });
   if (ymd === '2026-12-30') out.push({ min: at(9), len: 360, ch: 'sky', title: '銀行の窓口は、年内はこの日まで', note: 'お年玉の新札は何枚いる？', href: `${base}tools/otoshidama/`, pick: true, pic: 'bank' });
   if (ymd === '2026-12-31') out.push({ min: at(23, 45), len: 15, ch: 'play', title: 'みんなでつく除夜の鐘', note: '1人1回から。あなたの1回で、だれかの煩悩が消える', href: `${base}kane/`, pick: true, pic: 'bell' });

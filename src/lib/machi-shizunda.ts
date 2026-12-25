@@ -11,7 +11,7 @@ import { INK, at, circ, land, lights, line, path, put, rect, words } from './mac
 
 type Empty = 'shashin' | 'taiyaki' | 'kao' | 'kutsu' | 'kasa' | 'mizu';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-    [122, 456, 'kao'], [600, 456, 'mizu'], [1082, 456, 'shashin'], [1320, 456, 'taiyaki'],
+    [122, 456, 'kao'], [600, 456, 'mizu'], [1320, 456, 'taiyaki'],
 ];
 
 const SEA = '#5b98b9';
@@ -71,7 +71,7 @@ function street() {
   // Shop fronts with their shutters down, on both floors.
   for (const x of COLS) put(shutter(x, 196, 100) + shutter(x, 456, 150, '#d5cdbb'));
   // Above the closed ones on the street, a signboard whose letters have come off.
-  put(([[600, '#6b7f4e'], [1082, '#4a6b70'], [1320, '#7a5a9a']] as const).map(([x, f]) => rect(x - 70, 316, 140, 22, f, 4) + line(`M${x - 46} 327h20M${x - 14} 327h28M${x + 26} 327h16`, '#ffffff99', 6)).join(''));
+  put(([[600, '#6b7f4e'], [1320, '#7a5a9a']] as const).map(([x, f]) => rect(x - 70, 316, 140, 22, f, 4) + line(`M${x - 46} 327h20M${x - 14} 327h28M${x + 26} 327h16`, '#ffffff99', 6)).join(''));
   // The floor upstairs, with flags for a sale that never ended.
   put(rect(12, 196, 1416, 16, '#8a7a66') + rect(12, 196, 1416, 5, '#b7a78e'));
   const flags = ['#d8322b', '#ffd21e', '#2f6fde', '#ffffff', '#3f8a4f'];
@@ -244,6 +244,20 @@ function banebiru(x: number, y: number) {
   lights.push([-52, -30].flatMap((d) => [rect(x + d, y - 28, 14, 16, '#ffd45c', 2), rect(x + d, y - 115, 14, 14, '#ffd45c', 2)]).join('') + rect(x - 3, y - 98, 26, 38, '#ffe9a566', 2));
 }
 
+/** ねこの家: 丸くなって寝ているねこが、建物。背中に、家が3つ */
+function nekoNoIe(x: number, y: number) {
+  const FUR = '#e2924a', STRIPE = '#b55c22';
+  put(`<ellipse cx="${x}" cy="${y - 7}" rx="86" ry="11" fill="#a83a48"/>` + path(`M${x - 76} ${y - 8}C${x - 80} ${y - 112} ${x + 80} ${y - 112} ${x + 76} ${y - 8}Z`, FUR));
+  put(line(`M${x - 34} ${y - 74}q32-14 72 2M${x + 34} ${y - 52}q20 6 30 24M${x + 26} ${y - 34}q16 6 22 18`, STRIPE, 7));
+  for (const [d, h, w, wall, roof] of [[-32, 82, 26, CREAM, RED], [4, 87, 30, '#dfe7e4', '#33608f'], [42, 76, 24, CREAM, '#4d6a5c']] as const) {
+    put(rect(x + d - w / 2, y - h - 20, w, 22, wall) + path(`M${x + d - w / 2 - 4} ${y - h - 19}h${w + 8}l-7-13h${6 - w}Z`, roof) + rect(x + d - 5, y - h - 14, 10, 9, '#7f98a3'));
+    lights.push(rect(x + d - 5, y - h - 14, 10, 9, '#ffd45c'));
+  }
+  put(path(`M${x - 74} ${y - 54}l4-28 20 17h14l20-17 4 28Z`, FUR) + `<ellipse cx="${x - 43}" cy="${y - 40}" rx="35" ry="27" fill="${FUR}"/><ellipse cx="${x - 43}" cy="${y - 29}" rx="17" ry="12" fill="#fae2bc"/>`);
+  put(line(`M${x - 65} ${y - 42}q7 7 14 0M${x - 35} ${y - 42}q7 7 14 0M${x - 50} ${y - 27}q4 4 7 0 3 4 7 0`, INK, 2.6) + circ(x - 43, y - 33, 3, '#d9807a') + line(`M${x - 48} ${y - 63}v10M${x - 38} ${y - 63}v10`, STRIPE, 4));
+  put(line(`M${x + 74} ${y - 20}q14 16-22 14h-52`, STRIPE, 13));
+}
+
 /** うたがう家: 屋根はおだんごの髪、窓はほそい目。目の中に、かくしたカードがうつっている */
 function utagai(x: number, y: number) {
   put(circ(x - 58, y - 96, 20, '#4a2a2f') + circ(x + 58, y - 96, 20, '#4a2a2f') + rect(x - 72, y - 78, 144, 78, '#ffcfa3', 4));
@@ -263,7 +277,7 @@ export function drawShizunda() {
   const homes: readonly (readonly [string, number, number, (x: number, y: number) => void])[] = [
     ['game:norimaki', 362, 196, norimaki], ['page:lab/janken/', 362, 456, hiroba], ['story:koko-wa-watashi', 842, 456, harai],
     ['game:ato-go-miri', 1082, 196, tokoya], ['page:tools/shinnen/', 1320, 196, tokeiya],
-    ['game:yamabiko-denwa', 600, 196, denwakyoku], ['story:nanakai-de', 842, 196, banebiru], ['game:wazato-maketa', 122, 196, utagai],
+    ['game:yamabiko-denwa', 600, 196, denwakyoku], ['story:nanakai-de', 842, 196, banebiru], ['game:wazato-maketa', 122, 196, utagai], ['art:neko-no-ue', 1082, 456, nekoNoIe],
   ];
   for (const [ref, x, y, draw] of homes) {
     at(ref);

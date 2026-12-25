@@ -62,6 +62,9 @@ describe('わざと負けたでしょ', () => {
     expect(L.verdict(g([1, 0, 0, 1, 1], 'sulk'))).toBe('sulk');
     expect(L.verdict(g([1, 1, 0], 'win', 1))).toBe('ok');
     expect(L.verdict(g([1, 1, 0], 'win', 2))).toBe('caught');
+    expect(L.verdict(g([1, 0, 1, 1, 0, 0], 'early'))).toBe('lost');
+    expect(L.verdict(g([1, 0, 0, 1, 1, 1], 'early'))).toBe('early');
+    expect(L.verdict(g([1, 0, 1, 1, 0, 1], 'early'))).toBe('perfect');
     expect(L.verdict({ stage: { want: 'win' }, log: [], doubt: 0, got: [0, 1, 3] })).toBe('rookie');
   });
   it('finds a fresh deal that can be done for everybody who may come', () => {
@@ -69,6 +72,12 @@ describe('わざと負けたでしょ', () => {
       const s = L.find({ want, each, who: make(ids, want, []).who }, 77, [0.03, 0.34]);
       expect(L.solve(L.open(s)).way, ids).toBeTruthy();
     }
+  });
+  it('after a rumour the next one starts in doubt, and once more is enough', () => {
+    const [ids, want, each] = VISITS[3] as [string, string, number];
+    const s = L.find({ want, each, who: make(ids, want, []).who, doubt: 1 }, 5, [0.03, 0.34]);
+    expect(L.open(s).doubt).toBe(1);
+    expect(L.verdict(L.follow(s, L.solve(L.open(s)).way))).toBe('perfect');
   });
   it('plays exactly as the sheet about a habit says', () => {
     const hand: Card[] = [[0, 2], [0, 5], [0, 8], [1, 1], [2, 8]];
@@ -78,6 +87,7 @@ describe('わざと負けたでしょ', () => {
     expect(does('big')).toEqual([[0, 8], [0, 8], [0, 2], [2, 1]]);
     expect(does('thrifty')).toEqual([[1, 1], [0, 5], [0, 2], [2, 1]]);
     expect(does('many')).toEqual([[0, 8], [0, 5], [0, 2], [2, 1]]);
+    expect(does('few')).toEqual([[1, 1], [0, 8], [0, 2], [2, 1]]);
     expect(does('lose')).toEqual([[1, 1], [0, 2], [0, 5], [2, 7]]);
     expect(H.lose!([[0, 5], [0, 6]], [[0, [0, 1]]])).toEqual([0, 6]);
   });

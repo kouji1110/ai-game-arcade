@@ -564,7 +564,7 @@ function voice(n, all) {
   if (n === all) return '番台「……石けん、1個だよね？」';
   if (n === 0) return '石けんはだれにも会わなかった。';
   if (all - n === 1) return 'その1人はなにも気づいていない。';
-  if (n >= goal) return all - n <= 3 ? `立っている${all - n}人が手を貸しています。` : `目標の${goal}人に届いた。`;
+  if (n >= goal) return all - n <= 3 ? `すべらなかった${all - n}人が、助けおこしています。` : `目標の${goal}人に届いた。`;
   return same(tries) ? '番台「3個とも同じ向きだったね」' : `目標まであと${goal - n}人。`;
 }
 function finish() {
