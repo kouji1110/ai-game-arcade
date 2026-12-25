@@ -6,3 +6,4 @@ coverage/
 .env
 .env.*
 .data/
+__pycache__/

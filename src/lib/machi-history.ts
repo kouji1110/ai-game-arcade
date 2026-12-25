@@ -96,6 +96,7 @@ const OPENED: Readonly<Record<string, string>> = {
   'page:lab/ichimoji/': '数の1文字めは、どれが多い',
   'page:lab/kiroku/': '「いままでで一番」は何回出る',
   'page:lab/kensa/': '99%当たる検査',
+  'page:lab/shikaru/': '叱ると次はのびる？',
   'page:tools/tenohira/': '手のひらに乗る写真の撮り方',
   'page:tools/gyouretsu/': 'この行列、あと何分？',
   'page:tools/atete/': 'わたしが何て答えたか、当てて',

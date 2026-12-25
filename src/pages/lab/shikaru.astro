@@ -1,0 +1,230 @@
+---
+import LabPage from '../../components/LabPage.astro';
+---
+
+<LabPage slug="shikaru">
+  <section class="lab-stage" data-sk>
+    <div class="sk-box"><canvas class="sk-field" data-field role="img" aria-label="100人が並んでいる。数字は輪が入った本数"></canvas></div>
+    <p class="lab-key"><span><i class="sk-scold"></i>叱られた人</span><span><i class="k-hi"></i>ほめられた人</span><span><i class="k-none"></i>何も言われない人</span></p>
+    <p class="lab-say" role="status" data-say>100人が並んでいます。まず10本ずつ投げます。</p>
+    <div class="lab-row"><button type="button" class="btn btn-hi" data-go>10本ずつ投げる</button></div>
+  </section>
+  <section class="lab-stage" data-sk-many hidden>
+    <h2>それを100回、1万人で</h2>
+    <div class="lab-row"><button type="button" class="btn" data-many>1万人にやってもらう</button></div>
+    <div data-out hidden>
+      {(['scolded', 'praised'] as const).map((who) => (
+        <div class="sk-row">
+          <p data-head={who} />
+          <div class="sk-bar" data-bar={who} aria-hidden="true"><i class="sk-up" /><i class="sk-same" /><i class="sk-down" /></div>
+          <p class="sk-told" data-told={who} />
+        </div>
+      ))}
+    </div>
+    <p class="lab-note" data-exact></p>
+  </section>
+
+  <Fragment slot="why">
+    <p>みんなのうでは同じで、10本なら平均5本です。1回めに3本以下だった人は、たまたま運が悪かった人の集まりです。次の回はその運が続かないので、5本の近くにもどりやすくなります。7本以上だった人はたまたま運がよかった人なので、次はへりやすくなります。</p>
+    <p>叱った人とほめた人だけを前とあとでくらべると、叱るのは効いて、ほめるのは逆効果に見えます。実際には、何も言わなくても同じことが起きます。これを「平均への回帰」といいます。言葉に効き目があるかどうかは、同じくらい悪かった人を、叱る組と何も言わない組に分けてくらべないと分かりません。</p>
+    <p>ふだんの暮らしでも似たことがあります。いちばんつらい日に薬を飲んで次の日に楽になったら、薬が効いたのかもしれません。でも、いちばんつらい日のあとは、何もしなくても楽になりやすいものです。野球などの「2年目のジンクス」も、1年目がよすぎた人が注目されるからだと説明できる部分がありそうです。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { PUPILS, exact, saidTo, sort, turns, type Group } from '../../lib/lab/shikaru';
+  import { fresh } from '../../lib/lab/rng';
+  import { done, font, loop, onLook, pen, reduced } from '../../scripts/lab/kit';
+
+  onPage('lab-shikaru', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-sk]');
+    if (!root) return;
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-field]')!;
+    const say = root.querySelector<HTMLElement>('[data-say]')!;
+    const go = root.querySelector<HTMLButtonElement>('[data-go]')!;
+    const rnd = fresh();
+    let first: number[] = [];
+    let second: number[] = [];
+    let shown = 0; // how many have thrown in the turn that is under way
+
+    const paint = () => {
+      const { c, w, h, t } = pen(canvas);
+      if (w < 100) return;
+      const cols = w > 600 ? 20 : 10;
+      const cw = w / cols;
+      const ch = h / (PUPILS / cols);
+      const wide = Math.min(cw - 4, 30);
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      for (let i = 0; i < PUPILS; i++) {
+        const x = (i % cols + 0.5) * cw;
+        const y = Math.floor(i / cols) * ch;
+        const again = second.length > 0 && i < shown;
+        const thrown = second.length > 0 || i < shown;
+        const said = first.length && thrown ? saidTo(first[i]!) : 'none';
+        const fill = said === 'scolded' ? t.text : said === 'praised' ? t.hi : t.soft;
+        const r = wide * 0.24;
+        c.fillStyle = fill;
+        c.strokeStyle = t.text;
+        c.lineWidth = 2;
+        c.beginPath();
+        c.arc(x, y + 3 + r, r, 0, 7);
+        c.fill();
+        if (said === 'praised') c.stroke();
+        c.beginPath();
+        c.roundRect(x - wide / 2, y + 5 + r * 2, wide, 20, 7);
+        c.fill();
+        if (said === 'praised') c.stroke();
+        if (thrown) {
+          c.fillStyle = said === 'scolded' ? t.bg : said === 'praised' ? t.onHi : t.text;
+          c.font = font(13);
+          c.fillText(String(again ? second[i] : first[i]), x, y + 15.5 + r * 2);
+        }
+        if (again && said !== 'none') {
+          // up, down or as before: a solid arrow, or two short lines
+          const d = Math.sign(second[i]! - first[i]!);
+          const at = y + 34 + r * 2;
+          c.fillStyle = t.text;
+          if (d) {
+            c.beginPath();
+            c.moveTo(x, at - 7 * d);
+            c.lineTo(x + 7, at);
+            c.lineTo(x + 2.5, at);
+            c.lineTo(x + 2.5, at + 7 * d);
+            c.lineTo(x - 2.5, at + 7 * d);
+            c.lineTo(x - 2.5, at);
+            c.lineTo(x - 7, at);
+            c.fill();
+          } else {
+            c.fillRect(x - 6, at - 4, 12, 2.5);
+            c.fillRect(x - 6, at + 2, 12, 2.5);
+          }
+        }
+      }
+    };
+
+    const mean = (sum: number, n: number) => (sum / n).toFixed(1);
+    const told = () => {
+      if (!second.length) {
+        const n = (who: 'scolded' | 'praised') => first.filter((v) => saidTo(v) === who).length;
+        say.textContent = `先生は${n('scolded')}人を叱って、${n('praised')}人をほめました。`;
+        go.textContent = 'もう1回、投げる';
+        return;
+      }
+      const { scolded: s, praised: p } = sort(first, second);
+      const line = (g: Group, what: string, n: number, way: string) => (g.n ? `${what}${g.n}人のうち${n}人の本数が${way}（平均${mean(g.before, g.n)}本から${mean(g.after, g.n)}本）。` : `${what}人はいませんでした。`);
+      say.textContent = line(s, '叱られた', s.up, 'ふえました') + line(p, 'ほめられた', p.down, 'へりました');
+      go.textContent = '別の100人で、はじめから';
+      done(root);
+      // it would tell the answer before
+      document.querySelector<HTMLElement>('[data-sk-many]')!.hidden = false;
+    };
+    const throwing = loop(signal, (dt) => {
+      shown = Math.min(PUPILS, shown + Math.max(1, Math.round(reduced() ? PUPILS : (dt * PUPILS) / 1.4)));
+      paint();
+      if (shown < PUPILS) return true;
+      go.disabled = false;
+      told();
+      return false;
+    });
+    go.addEventListener('click', () => {
+      if (second.length || !first.length) (first = turns(rnd)), (second = []);
+      else second = turns(rnd);
+      shown = 0;
+      go.disabled = true;
+      say.textContent = '投げています。';
+      throwing.start();
+    });
+
+    const many = document.querySelector<HTMLElement>('[data-sk-many]')!;
+    many.querySelector('[data-many]')!.addEventListener('click', () => {
+      const all = sort(turns(rnd, PUPILS * 100), turns(rnd, PUPILS * 100));
+      const pc = (v: number) => `${(v * 100).toFixed(1)}%`;
+      for (const who of ['scolded', 'praised'] as const) {
+        const g = all[who];
+        many.querySelector(`[data-head="${who}"]`)!.textContent = `${who === 'scolded' ? '叱られた' : 'ほめられた'}人　${g.n.toLocaleString('en-US')}人`;
+        const parts = [g.up, g.same, g.down].map((v) => v / g.n);
+        many.querySelectorAll<HTMLElement>(`[data-bar="${who}"] i`).forEach((el, i) => (el.style.width = `${parts[i]! * 100}%`));
+        // each share with the shade of its part of the bar
+        many.querySelector(`[data-told="${who}"]`)!.replaceChildren(
+          ...['ふえた', '同じ', 'へった'].map((name, i) => {
+            const one = document.createElement('span');
+            const mark = document.createElement('i');
+            mark.className = ['sk-up', 'sk-same', 'sk-down'][i]!;
+            one.append(mark, `${name} ${pc(parts[i]!)}`);
+            return one;
+          }),
+        );
+      }
+      many.querySelector<HTMLElement>('[data-out]')!.hidden = false;
+      many.querySelector('[data-exact]')!.textContent = `計算で出すと、叱られた人がふえるのは${pc(exact('scolded').up)}。ほめられた人がへるのも${pc(exact('praised').down)}です。`;
+    });
+    onLook(canvas, signal, paint);
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/lab.css';
+  @import '../../styles/lab-why.css';
+  .sk-box {
+    container-type: inline-size;
+  }
+  /* ten in a row on a phone, twenty where there is room */
+  .lab-stage .sk-field {
+    height: 580px;
+  }
+  @container (min-width: 601px) {
+    .lab-stage .sk-field {
+      height: 300px;
+    }
+  }
+  .lab-key .sk-scold {
+    background: var(--text);
+  }
+  .sk-row {
+    margin-top: 12px;
+  }
+  .sk-row p {
+    margin: 0 0 6px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .sk-bar {
+    display: flex;
+    height: 34px;
+    margin-bottom: 6px;
+    overflow: hidden;
+    border: 2px solid var(--text);
+    border-radius: var(--r-pill);
+  }
+  .sk-bar i {
+    display: block;
+  }
+  .sk-up {
+    background: var(--hi);
+  }
+  .sk-same {
+    background: var(--muted);
+  }
+  .sk-down {
+    background: var(--text);
+  }
+  .sk-row .sk-told {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    font-size: var(--fs-sm);
+  }
+  .sk-told span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sk-told i {
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--text);
+    border-radius: 50%;
+  }
+</style>

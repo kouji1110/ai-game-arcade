@@ -220,7 +220,14 @@ function drawers(): string {
   }
   return out;
 }
+function rings10(): string {
+  const person = (x: number, f: string) => `<rect x="${x - 26}" y="128" width="52" height="60" rx="20" fill="${f}"/><circle cx="${x}" cy="108" r="21" fill="${f}"/>`;
+  const bubble = (x: number, t: string, f: string, ink: string) => `<rect x="${x - 48}" y="24" width="96" height="46" rx="23" fill="${f}"/><path d="M${x - 10} 68l10 16 12-16z" fill="${f}"/><text x="${x}" y="56" font-size="26" font-weight="800" text-anchor="middle" fill="${ink}">${t}</text>`;
+  const ring = (y: number) => `<ellipse cx="160" cy="${y}" rx="32" ry="9" fill="none" stroke="${HI}" stroke-width="7"/>`;
+  return `${ground(INK)}${bubble(64, '叱る', PALE, INK)}${bubble(256, 'ほめる', HI, INK)}${person(64, GREY)}${person(256, GREY)}<rect x="154" y="84" width="12" height="104" rx="6" fill="${PALE}"/>${ring(52)}${ring(154)}${ring(176)}`;
+}
 const ART: Record<string, () => string> = {
+  shikaru: rings10,
   ichimoji: drawers,
   hakushu: hands,
   kiroku: bell,

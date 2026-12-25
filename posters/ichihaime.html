@@ -1,0 +1,31 @@
+<!-- 1杯めはうすい: うすすぎるお茶のむこうに、じいちゃんの目が大きく見えている -->
+<style>body{background:#f6b3c0}svg{position:absolute;inset:0}</style>
+<svg id="s" width="600" height="800" viewBox="0 0 600 800"></svg>
+<script type="module">
+await document.fonts.load('500 100px "Kiwi Maru"','1杯めはうすい');
+const s=document.getElementById('s');const INK='#17291f',SK='#eeb183',W='#fffdf6',RED='#d3301f';
+const glass='M116 372H484L452 726Q450 750 424 750H176Q150 750 148 726Z';
+// じいちゃん（そのまま）
+let o=`<path d="M-20 800C-20 640 90 590 210 570H390C510 590 620 640 620 800Z" fill="#6d5aa6"/><path d="M300 560V800" stroke="#cabfe8" stroke-width="16"/>
+<ellipse cx="66" cy="400" rx="40" ry="58" fill="${SK}"/><ellipse cx="534" cy="400" rx="40" ry="58" fill="${SK}"/>
+<path d="M82 300C70 60 530 60 518 300L506 470C480 610 400 640 300 640S120 610 94 470Z" fill="${SK}"/>
+<path d="M88 420C10 400 20 250 92 244ZM512 420C590 400 580 250 508 244Z" fill="${W}"/>
+<path d="M178 118Q300 74 422 118" stroke="#d6925f" stroke-width="7" fill="none" stroke-linecap="round" opacity=".7"/>
+<path d="M150 250Q205 196 268 238" stroke="${W}" stroke-width="40" fill="none" stroke-linecap="round"/><path d="M450 250Q395 196 332 238" stroke="${W}" stroke-width="40" fill="none" stroke-linecap="round"/>
+<ellipse cx="214" cy="308" rx="17" ry="20" fill="${INK}"/><ellipse cx="386" cy="308" rx="17" ry="20" fill="${INK}"/>`;
+// 湯のみと、うすいお茶。むこうの顔が、水のレンズで大きく
+o+=`<clipPath id="g"><path d="${glass}"/></clipPath><clipPath id="t"><path d="M100 432H500V760H100Z"/></clipPath>
+<path d="${glass}" fill="${W}" opacity=".5"/>
+<g clip-path="url(#g)"><rect x="100" y="432" width="400" height="330" fill="#efe9a0"/>
+<path d="M60 432H540V800H60Z" fill="${SK}" opacity=".42"/>
+<ellipse cx="212" cy="540" rx="82" ry="92" fill="#fffef4"/><ellipse cx="388" cy="540" rx="82" ry="92" fill="#fffef4"/>
+<circle cx="228" cy="556" r="46" fill="${INK}"/><circle cx="372" cy="556" r="46" fill="${INK}"/><circle cx="245" cy="538" r="15" fill="${W}"/><circle cx="389" cy="538" r="15" fill="${W}"/>
+<path d="M212 700Q256 650 300 682Q344 650 388 700Q410 740 352 722Q300 706 248 722Q190 740 212 700Z" fill="${W}"/>
+<rect x="100" y="432" width="400" height="330" fill="#e9e68a" opacity=".3"/><path d="M100 432H500" stroke="#fffef0" stroke-width="12"/></g>
+<path d="${glass}" fill="none" stroke="${INK}" stroke-width="13" stroke-linejoin="round"/><path d="M146 396L160 560" stroke="${W}" stroke-width="13" stroke-linecap="round" opacity=".85"/>
+<path d="M112 470C40 480 60 590 134 588M108 540C50 560 70 650 140 640" stroke="${SK}" stroke-width="40" fill="none" stroke-linecap="round"/><path d="M488 470C560 480 540 590 466 588M492 540C550 560 530 650 460 640" stroke="${SK}" stroke-width="40" fill="none" stroke-linecap="round"/>`;
+const T=(t,x,y,z,q,c=INK,e=W)=>{for(const [w,k] of [[z*.2,e],[z*.035,c]])o+=`<text font-family="Kiwi Maru" font-weight="500" text-anchor="middle" x="${x}" y="${y}" font-size="${z}" transform="rotate(${q} ${x} ${y})" fill="${k}" stroke="${k}" stroke-width="${w}" stroke-linejoin="round" paint-order="stroke">${t}</text>`};
+[['1',62,132,142,-6],['杯',182,128,140,3],['め',318,126,126,-4],['は',440,128,120,5]].forEach(p=>T(...p));
+[['う',120,790,150,-5],['す',300,792,150,3],['い',478,790,150,-3]].forEach(p=>T(...p));
+s.innerHTML=o;
+</script>

@@ -12,7 +12,6 @@ import { GLOW, INK, SNOW, at, circ, gable, land, lights, line, path, put, rect, 
 
 type Empty = 'kotatsu' | 'posto' | 'denwa' | 'azarashi' | 'monohoshi' | 'kamakura' | 'teiryu' | 'kaidan' | 'goal';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [842, 456, 'teiryu'], [1082, 456, 'kaidan'], [1320, 456, 'goal'],
 ];
 
 const SEA = '#6fa9c6';
@@ -289,6 +288,33 @@ function tenohira(x: number, y: number) {
   lights.push(rect(x - 20, y - 112, 9, 9, GLOW, 1) + rect(x + 11, y - 112, 9, 9, GLOW, 1));
 }
 
+/** 1杯めはうすい: 急須の形の家。口から、うすいお茶が湯のみへ。横手が、ひさし。 */
+function kyusu(x: number, y: number) {
+  put(line(`M${x - 66} ${y - 62}Q${x - 72} ${y - 44} ${x - 72} ${y - 26}`, '#dfe08a', 6) + path(`M${x - 86} ${y - 28}h28l-4 26q0 4-5 4h-10q-5 0-5-4Z`, '#ffffff') + path(`M${x - 84} ${y - 16}h24l-2 14q0 4-5 4h-10q-5 0-5-4Z`, '#dfe08a'));
+  put(path(`M${x - 34} ${y - 66}Q${x - 58} ${y - 62} ${x - 72} ${y - 76}L${x - 70} ${y - 60}Q${x - 54} ${y - 34} ${x - 34} ${y - 34}Z`, '#c4502d') + rect(x + 46, y - 72, 42, 14, '#8f3418', 7));
+  put(`<ellipse cx="${x + 8}" cy="${y - 48}" rx="54" ry="48" fill="#c4502d"/>` + path(`M${x + 8} ${y - 96}a54 48 0 0 1 0 96q36-44 0-96Z`, '#a53c1e') + `<ellipse cx="${x + 8}" cy="${y - 92}" rx="32" ry="8" fill="#8f3418"/>` + circ(x + 8, y - 104, 7, '#8f3418') + `<ellipse cx="${x + 6}" cy="${y - 97}" rx="22" ry="4" fill="${SNOW}"/>`);
+  put(rect(x - 4, y - 40, 24, 40, '#5e2412', 12) + circ(x + 14, y - 20, 2, BOOT) + circ(x - 22, y - 54, 10, '#5e2412') + circ(x + 38, y - 54, 10, '#5e2412'));
+  lights.push(circ(x - 22, y - 54, 8, GLOW) + circ(x + 38, y - 54, 8, GLOW));
+}
+/** 冷蔵庫の国境線: ドアのあいた冷蔵庫。まん中に黄色いテープ、左はきちんと、右はごちゃごちゃ。 */
+function reizouko(x: number, y: number) {
+  put(rect(x - 40, y - 128, 80, 128, '#dfe6ea', 6) + rect(x - 33, y - 121, 66, 112, '#ffffff', 3) + path(`M${x + 40} ${y - 126}l38 10v112l-38 6Z`, '#c3ced4') + line(`M${x + 48} ${y - 74}l24 4M${x + 48} ${y - 40}l24 2`, '#ffffff', 5));
+  put(rect(x - 33, y - 86, 66, 3, '#9fb4bd') + rect(x - 33, y - 49, 66, 3, '#9fb4bd'));
+  put([0, 1, 2].map((k) => rect(x - 28, y - 58 - k * 9, 22, 8, ['#2f56a6', '#6d8fcf', '#2f56a6'][k]!, 1)).join('') + rect(x - 28, y - 34, 10, 24, '#2f74c8', 1) + rect(x - 16, y - 34, 10, 24, '#2f74c8', 1) + rect(x - 28, y - 98, 22, 12, '#7fa6a0', 1));
+  put(circ(x + 10, y - 91, 5, '#f08a1c') + circ(x + 20, y - 91, 5, '#f08a1c') + circ(x + 15, y - 100, 5, '#f08a1c') + rect(x + 8, y - 28, 8, 18, RED, 2) + rect(x + 18, y - 17, 14, 8, RED, 2) + rect(x + 8, y - 57, 20, 8, '#f2c230', 1));
+  put(rect(x - 2, y - 121, 4, 112, BOOT) + rect(x - 40, y - 131, 80, 5, SNOW, 2));
+  lights.push(rect(x - 33, y - 121, 66, 34, GLOW, 2));
+}
+/** 叱ると次はのびる？: 輪投げの台。1つだけ入って、あとは氷の上。先生の笛がかかっている。 */
+function wanage(x: number, y: number) {
+  put(path(`M${x - 58} ${y}l12-26h92l12 26Z`, WOOD) + path(`M${x - 46} ${y - 26}h92l4 8h-100Z`, '#a9764f'));
+  for (const [a, h] of [[-32, 44], [0, 78], [32, 44]] as const) put(rect(x + a - 4, y - 26 - h, 8, h, a ? '#3b6ea8' : RED, 4));
+  const ring = (a: number, b: number, c: string, rx = 17) => `<ellipse cx="${x + a}" cy="${y - b}" rx="${rx}" ry="${rx * 0.36}" fill="none" stroke="${c}" stroke-width="5"/>`;
+  put(ring(32, 34, BOOT) + ring(-70, 5, BOOT, 15) + ring(68, 10, RED, 15) + ring(-20, 118, RED) + line(`M${x - 48} ${y - 108}q6-14 16-16M${x - 50} ${y - 118}q4-10 12-14`, '#ffffff', 3));
+  put(rect(x + 52, y - 112, 5, 112, '#6b4a35') + rect(x + 34, y - 116, 42, 28, '#ffffff', 3) + words(x + 55, y - 97, '10本', 14, INK));
+  lights.push(rect(x + 34, y - 116, 42, 28, GLOW, 3));
+}
+
 export function drawRyuhyo() {
   land(rect(-720, 0, 2880, 560, SEA) + icewater(-720, 2160, 'wide', 0, 548));
   // Dark water in the cracks: leads that open between the floes.
@@ -315,6 +341,12 @@ export function drawRyuhyo() {
   tenohira(362, 456);
   at('page:radio/ongakukai/');
   kouminkan(600, 456);
+  at('game:ichihaime');
+  kyusu(842, 456);
+  at('story:reizouko-no-kokkyou');
+  reizouko(1082, 456);
+  at('page:lab/shikaru/');
+  wanage(1320, 456);
   at('game:sumimasen');
   rouka(600, 196);
   at('story:zenkai-no-gijiroku');

@@ -1,0 +1,20 @@
+<!-- 冷蔵庫の国境線: 目玉焼きが、2つの国にまたがった島の地図。きみの上に検問所。題は左右で、書いた人の字がちがう -->
+<style>body{background:#8fc4e8}svg{position:absolute;inset:0}</style>
+<svg id="s" width="600" height="900" viewBox="0 0 600 900"></svg>
+<script type="module">
+await Promise.all([document.fonts.load('600 100px "Klee One"','冷蔵庫の'),document.fonts.load('400 100px "Yusei Magic"','国境線')]);
+const NAVY='#12305e',PINK='#ff8fab',Y='#ffc21a';
+const egg='M96 640C40 560 110 500 150 470C190 430 176 380 262 372C330 366 352 410 420 404C520 398 566 470 540 548C526 596 574 640 536 710C500 778 420 744 366 788C312 832 236 838 190 788C160 752 130 700 96 640Z';
+let o=`<rect x="300" width="300" height="900" fill="${PINK}"/>`;
+for(const [w,a] of [[96,.16],[62,.24],[30,.4]])o+=`<path d="${egg}" fill="none" stroke="#fff" stroke-width="${w}" opacity="${a}" stroke-linejoin="round"/>`;
+o+=`<path d="${egg}" fill="#fffdf6"/><clipPath id="e"><path d="${egg}"/></clipPath>
+<g clip-path="url(#e)" fill="none" stroke="#dfe3dc" stroke-width="5"><path d="M130 640C100 570 150 520 186 494C220 460 214 414 268 408" /><path d="M500 700C470 744 410 720 356 760C300 800 240 800 208 764"/></g>
+<path d="M150 520C170 480 200 462 216 436" stroke="#c98a3c" stroke-width="9" fill="none" stroke-linecap="round" opacity=".8"/><path d="M520 640C548 676 520 720 486 730" stroke="#c98a3c" stroke-width="9" fill="none" stroke-linecap="round" opacity=".8"/>
+<circle cx="300" cy="600" r="112" fill="#e89a00"/><circle cx="297" cy="594" r="106" fill="${Y}"/><path d="M222 560Q240 520 282 512" stroke="#fff6cf" stroke-width="15" fill="none" stroke-linecap="round"/>
+<path d="M300 -10V910" stroke="#d3301f" stroke-width="9" stroke-dasharray="34 20"/>
+<g transform="translate(300 604)"><rect x="-8" y="-46" width="16" height="66" fill="${NAVY}"/><g transform="rotate(-24)">${[0,1,2,3,4].map(i=>`<rect x="${i*26}" y="-46" width="26" height="15" fill="${i%2?'#fff':'#d3301f'}"/>`).join('')}</g><rect x="-26" y="18" width="52" height="12" rx="4" fill="${NAVY}"/></g>`;
+const T=(t,x,y,z,f,w,c)=>o+=`<text x="${x}" y="${y}" font-size="${z}" font-family="${f}" font-weight="${w}" text-anchor="middle" fill="${c}" stroke="${c}" stroke-width="${f==='Klee One'?4:0}">${t}</text>`;
+[...'冷蔵庫'].forEach((t,i)=>T(t,150,132+i*122,122,'Klee One',600,NAVY));T('の',238,352,66,'Klee One',600,NAVY);
+[...'国境線'].forEach((t,i)=>T(t,450+[4,-6,5][i],136+i*122,132,'Yusei Magic',400,'#3a0d1c'));
+document.getElementById("s").innerHTML=o;
+</script>

@@ -11,6 +11,7 @@ import { DICE, answerTo, arrows, odds, toss, totals } from '../src/lib/lab/saiko
 import { bestPass, chance as getLargest, rankOf, run as boxes100, take, widths } from '../src/lib/lab/mikan';
 import { EDGE, FAST, SLOW, settle, together } from '../src/lib/lab/hakushu';
 import { draw as tickets, expected as bells, meanRecords, records, TICKETS } from '../src/lib/lab/kiroku';
+import { PUPILS, chance as hitsOf, exact as regress, sort as groups, turns as ringTurns } from '../src/lib/lab/shikaru';
 import { evenly, first, firsts, growing, share as benford } from '../src/lib/lab/ichimoji';
 import { needed, share, start, walk, wetWalks } from '../src/lib/lab/kasa';
 import { CARDS, PAIRS, PULL, follow, kept, named, namedByLuck, newPack, pulls, riffle, shuffled, tally, type Way } from '../src/lib/lab/kiru';
@@ -800,5 +801,19 @@ describe('数の1文字め', () => {
       expect(bins[0]).toBe(Math.max(...bins));
       expect(bins[8]! / 1000).toBeLessThan(0.09);
     }
+  });
+});
+
+describe('叱ると次はのびる？', () => {
+  it('moves most of the worst up and most of the best down, with the same arm', () => {
+    // 176 of 1024 score three or fewer; of their next turns 156473/180224 have more hits.
+    expect([0, 1, 2, 3].reduce((a, k) => a + hitsOf(k), 0)).toBeCloseTo(176 / 1024, 12);
+    expect(regress('scolded').up).toBeCloseTo(156473 / 180224, 12);
+    expect(regress('praised').down).toBeCloseTo(regress('scolded').up, 12);
+    expect(regress('scolded').down).toBeCloseTo(7225 / 180224, 12);
+    const rnd = random(8);
+    const { scolded, praised } = groups(ringTurns(rnd, PUPILS * 500), ringTurns(rnd, PUPILS * 500));
+    expect(scolded.up / scolded.n).toBeCloseTo(regress('scolded').up, 2);
+    expect(praised.down / praised.n).toBeCloseTo(regress('praised').down, 2);
   });
 });

@@ -66,6 +66,10 @@ const lift = (floorNo: number, extra = '') => `${box(70, 8, 100, 144, WHITE, 2)}
 const crowd = (hit: (i: number) => boolean) => grid(11, 5, (c, r, i) => `<g transform="translate(${20 + c * 20} ${20 + r * 30})"><circle r="5.500" cy="-5" fill="${hit(i) ? HI : GREY}"${hit(i) ? ` stroke="${INK}" stroke-width="3"` : ''}/><rect x="-7" y="1" width="14" height="14" rx="5" fill="${hit(i) ? HI : GREY}"${hit(i) ? ` stroke="${INK}" stroke-width="3"` : ''}/></g>`);
 const strip = (sign: string, f: string) => `${box(-26, -44, 52, 88, WHITE, 10)}<rect x="-13" y="-30" width="26" height="34" rx="5" fill="${f}" stroke="${INK}" stroke-width="4"/>${word(0, -4, 27, sign)}`;
 
+/** A peg with the rings that went on it. */
+const peg = (x: number, y: number, n: number) => `<path d="M${x} ${y}v-58" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>${Array.from({ length: n }, (_, i) => `<ellipse cx="${x}" cy="${y - 5 - i * 7}" rx="19" ry="5" fill="none" stroke="${INK}" stroke-width="7"/><ellipse cx="${x}" cy="${y - 5 - i * 7}" rx="19" ry="5" fill="none" stroke="${HI}" stroke-width="3"/>`).join('')}`;
+const bubble = (x: number, t: string, f: string, ink = INK) => `${box(x - 36, 10, 72, 36, f, 16)}<path d="M${x - 6} 46l6 11 8-11" fill="${f}" ${EDGE}/>${word(x, 36, 20, t, ink)}`;
+
 const KOMA: Record<string, readonly string[]> = {
   'monty-hall': [
     `${floor()}${[22, 92, 162].map((x) => door(x, WHITE, '？')).join('')}`,
@@ -191,6 +195,11 @@ const KOMA: Record<string, readonly string[]> = {
     crowd((i) => i === 27),
     `<g transform="translate(64 66)">${strip('＋', HI)}</g><g transform="translate(176 66)">${strip('−', PALE)}</g>${word(64, 146, 24, '陽性')}${word(176, 146, 24, '陰性')}`,
     `${[36, 78, 120, 162, 204].map((x) => `${man(x, 152, WHITE, 0.95)}<circle cx="${x}" cy="38" r="17" fill="${HI}" ${EDGE}/>${word(x, 48, 27, '＋')}`).join('')}`,
+  ],
+  shikaru: [
+    `${floor()}${man(36, 140, WHITE, 1, [24, -10])}<ellipse cx="112" cy="54" rx="21" ry="8" fill="none" stroke="${INK}" stroke-width="9"/><ellipse cx="112" cy="54" rx="21" ry="8" fill="none" stroke="${HI}" stroke-width="4"/>${peg(190, 137, 0)}${word(120, 30, 22, '10本')}`,
+    `${floor(134)}${man(120, 134, GREY, 1.05)}${man(48, 134, WHITE, 0.9)}${man(192, 134, WHITE, 0.9)}${bubble(48, '叱る', INK, WHITE)}${bubble(192, 'ほめる', HI)}${word(48, 154, 16, '3本以下')}${word(192, 154, 16, '7本以上')}`,
+    `${floor()}${man(52, 140, WHITE)}${man(188, 140, WHITE)}${word(52, 56, 40, '？')}${word(188, 56, 40, '？')}${peg(120, 137, 0)}${word(120, 30, 22, 'もう10本')}`,
   ],
 };
 export const komaOf = (slug: string): readonly string[] => KOMA[slug] ?? [];

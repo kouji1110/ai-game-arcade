@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest';
+import * as L from '../public/play/ichihaime/logic.js';
+import { STAGES } from '../public/play/ichihaime/stages.js';
+import { WHO } from '../public/play/ichihaime/people.js';
+
+type Stage = { who: { id: string; mine?: boolean }[]; pot: { ml: number }[]; way: [number, number][]; after: [string, string][]; bare?: [string, string][]; stem?: { at: number; to: number } };
+const all = STAGES as unknown as Stage[];
+const seats = (s: Stage) => s.who.map((_, i) => i).filter((i) => !s.who[i]!.mine);
+const orders = (a: number[]): number[][] => (a.length < 2 ? [a] : a.flatMap((x, i) => orders([...a.slice(0, i), ...a.slice(i + 1)]).map((p) => [x, ...p])));
+
+describe('1杯めはうすい', () => {
+  it('the pot gives thin tea first, and all of it is found again in the cups', () => {
+    const pot = [{ ml: 200, lo: 0.1, hi: 0.9 }];
+    expect(L.strengthAt(pot, 0)).toBeCloseTo(0.1);
+    expect(L.strengthAt(pot, 200)).toBeCloseTo(0.9);
+    expect(L.soak(pot, 0, 60) + L.soak(pot, 60, 200)).toBeCloseTo(100);
+    for (const s of all) {
+      const g = L.follow(s);
+      const cups = g.cups.reduce((a: number, c: { ml: number; over: number }) => a + c.ml + c.over, 0);
+      expect(cups + g.spilt).toBeCloseTo(g.v, 5);
+    }
+  });
+  it('every sitting can be done by hand, and nothing is left over that nobody asked for', () => {
+    for (const s of all) {
+      expect(s.way.reduce((a, w) => a + w[1], 0)).toBe(L.total(s.pot));
+      expect(L.follow(s).ok).toBe(true);
+      // An unsteady hand, 5 ml to one side and then to the other, still gets there.
+      expect(L.follow(s, s.way.map(([i, ml], k) => [i, ml + (k % 2 ? -4 : 4)])).ok).toBe(true);
+    }
+  });
+  it('one cup after the other does not do: from the second sitting on hardly any order works', () => {
+    all.slice(1).forEach((s) => {
+      const tried = orders(seats(s));
+      const want = L.wants(s);
+      const good = tried.filter((o) => L.follow(s, o.map((i) => [i, want[i].ml])).ok).length;
+      expect(good).toBeLessThanOrEqual(tried.length > 20 ? 1 : 0);
+    });
+  });
+  it('says what was wrong, and everybody who talks has a name', () => {
+    const g = L.follow(all[1], [[0, 100], [1, 100]]);
+    expect(g.ok).toBe(false);
+    expect(L.blame(g)).toEqual({ why: 'thin', i: 0 });
+    for (const s of all) for (const [id, line] of [...s.after, ...(s.bare ?? [])]) {
+      expect((WHO as Record<string, { name: string }>)[id]?.name).toBeTruthy();
+      expect(line.length).toBeLessThanOrEqual(40);
+    }
+  });
+});
