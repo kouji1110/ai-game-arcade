@@ -410,6 +410,27 @@
       .wide .head .ask {
         font-size: 19px;
       }
+      /* ---- 紙: はじめの画面の便せんのつづき。罫線は横だけ、しるしは蛍光ペン ---- */
+      @font-face { font-family: 'Tegami'; src: url('tegami.woff2') format('woff2'); font-display: swap; }
+      html, body, #stage { background: #f1f0eb; }
+      #stage, #stage .sans, .cell { font-family: 'Tegami', 'Hiragino Mincho ProN', 'Yu Mincho', serif; font-weight: 600; }
+      .head .no { color: #b3261b; letter-spacing: 0.04em; font-weight: 600; }
+      .head .who { font-size: 27px; font-weight: 600; }
+      .head .ask, .slim .head .ask { display: inline-block; margin-top: 6px; padding: 1px 8px 2px; margin-left: -8px; font-size: 18px; color: #0f1014; background: #ffe500; }
+      .slim .head .who { font-size: 25px; margin-top: 8px; }
+      .wide .head .ask { margin-top: 0; font-size: 16px; }
+      .cell { border-right: 0; border-bottom-color: #c9c6bb; }
+      .gridtop { border-left: 0; border-top-color: #c9c6bb; }
+      .cell.found { background: #ffe500; }
+      .cell.found::before { display: none; }
+      .sound, .step, .hintbtn, .plain { background: transparent; border: 2px solid #0f1014; border-radius: 0; }
+      .msg .next, .big { border-radius: 0; font-weight: 600; }
+      .width b, .step, .hintbtn, .sound, .plain { font-weight: 600; }
+      .msg { font-size: 19px; }
+      .msg em, .list span:last-child { font-weight: 600; }
+      .step:disabled, .hintbtn:disabled { opacity: 0.28; cursor: default; }
+      #end h1 { font-weight: 600; }
+      .list div { border-bottom-color: #c9c6bb; }
       :root {
         --world: #d8362a;
         --world-ink: #ffffff;
@@ -714,6 +735,8 @@
       let sel = null; // { col, r1, r2 }
       let first = null; // 先に押した1字（chars の番号）。つぎの字を押すと、その2つがたてにならぶ
       let folds = 0; // この手紙を並べかえた回数
+      let slips = 0; // この手紙で、ちがう言葉をなぞった回数
+      let helped = false; // この手紙でヒントを見たか
       let turns = []; // 手紙ごとの、読めるまでに並べかえた回数
       let cursor = { col: 0, row: 0 };
       let cellSize = 40;
@@ -755,9 +778,12 @@
         cursor = { col: 0, row: 0 };
         width = mostOf(L);
         folds = 0;
+        slips = 0;
+        helped = false;
         first = null;
         const no = lesson ? 'はじめの1通' : `${i + 1}通目`;
         document.getElementById('no').textContent = lesson ? no : `${no} / 8`;
+        document.getElementById('hintBtn').disabled = false;
         document.getElementById('hintBtn').textContent = lesson ? 'とばす' : 'ヒント';
         document.getElementById('who').textContent = L.who;
         document.getElementById('ask').textContent = L.ask;
@@ -928,15 +954,17 @@
             const lesson = L === LESSON;
             if (!lesson) {
               if (!done.includes(idx)) done.push(idx);
-              turns[idx] = folds;
+              // まちがえた手紙とヒントを見た手紙は、「1回で読めた」に数えない
+              turns[idx] = slips || helped ? Math.max(folds, L.words.length + 1) : folds;
               saveRecord();
               save();
             }
             const last = !lesson && idx === LETTERS.length - 1;
             teach();
             setMsg(
-              `<button class="next" id="nextBtn">${lesson ? '1通目へ →' : last ? 'おわりに →' : '次の手紙 →'}</button>「<em>${hit.w}</em>」。${!lesson && folds <= L.words.length ? (L.words.length > 1 ? '1回ずつで読めた。' : '1回で読めた。') : ''}${L.after}`,
+              `<button class="next" id="nextBtn">${lesson ? '1通目へ →' : last ? 'おわりに →' : '次の手紙 →'}</button>「<em>${hit.w}</em>」。${!lesson && !slips && !helped && folds <= L.words.length ? (L.words.length > 1 ? '1回ずつで読めた。' : '1回で読めた。') : ''}${L.after}`,
             );
+            minus.disabled = plus.disabled = document.getElementById('hintBtn').disabled = true;
             const nb = document.getElementById('nextBtn');
             nb.addEventListener('click', next);
             focusEl(nb);
@@ -951,6 +979,7 @@
           paper.classList.add('shake');
           tone(180, 0.15, 'square', 0.05);
           const already = found.some((f) => f.w === text);
+          if (!already) slips++;
           setMsg(already ? 'それはもう見つけました。' : `「${text}」……ではないようです。`);
         }
         paint();
@@ -968,14 +997,15 @@
         const L = letter;
         const target = L.words.find((x) => !found.some((f) => f.w === x.w));
         if (!target) return;
+        helped = true;
         if (hintLevel === 0) {
           hintLevel = 1;
           hints++;
-          setMsg(`ヒント：1行を <em>${target.width}字</em> にしてみてください。`, true);
+          setMsg(`ヒント：「<em>${target.w[0]}</em>」から始まる言葉です。`, true);
         } else if (hintLevel === 1) {
           hintLevel = 2;
           hints++;
-          setMsg(`ヒント：1行を <em>${target.width}字</em> にすると、はじめの字が青くなります。<span class="sr">はじめの字は「${target.w[0]}」です。</span>`, true);
+          setMsg(`ヒント：1行を <em>${target.width}字</em> にすると、はじめの字が青くなります。`, true);
         }
         save();
         paint();
@@ -1058,6 +1088,8 @@
             sel = { col: c.col, r1: c.row, r2: c.row + 1 };
             cursor = spot(k);
           } else {
+            // 近すぎるか離れすぎていて、どの字数でもたてにならばない2字
+            setMsg(`「${chars[first]}」とその「${chars[k]}」は、たてにならびません。「${chars[k]}」から、えらびなおします。`);
             first = k;
             sel = null;
           }

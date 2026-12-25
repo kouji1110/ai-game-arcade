@@ -18,6 +18,8 @@
 .miss i { position: relative; width: 11px; height: 11px; }
 .miss i::before, .miss i::after { content: ''; position: absolute; left: 0; right: 0; top: 4.5px; height: 2.4px; border-radius: 2px; background: var(--faint); transform: rotate(45deg); }
 .miss i::after { transform: rotate(-45deg); }
+.miss i:not(.on)::before { left: 2px; right: 2px; top: 2px; height: 7px; border: 1.5px solid var(--dust); border-radius: 50%; background: none; transform: none; }
+.miss i:not(.on)::after { display: none; }
 .miss i.on::before, .miss i.on::after { background: var(--pink); }
 .miss.hit { animation: shake 0.4s; }
 .coach { flex: none; margin: 0 4px 10px; min-height: 60px; font-size: 16px; line-height: 1.45; color: var(--white); text-wrap: pretty; }
@@ -97,7 +99,7 @@
 .clue { position: relative; display: flex; min-height: 44px; margin-bottom: 2px; break-inside: avoid; }
 .clue::before { border-bottom: 2px solid var(--faint); opacity: 0.55; }
 .clue-main { position: relative; flex: 1; min-width: 0; text-align: left; padding: 3px 5px; font-size: 16px; line-height: 1.35; display: flex; align-items: center; }
-.clue-main .txt { display: block; min-width: 0; }
+.clue-main .txt { display: block; min-width: 0; text-wrap: balance; }
 .clues[data-cols='2'] .clue-main { font-size: 14px; line-height: 1.25; }
 .clues[data-cols='3'] .clue-main { font-size: 13px; line-height: 1.18; padding: 2px 2px 2px 3px; }
 .clue .n { font-weight: 400; white-space: nowrap; }

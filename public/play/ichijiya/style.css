@@ -148,8 +148,9 @@ button.tile:enabled:active { box-shadow: none; }
 .fly { position: fixed; z-index: 9; pointer-events: none; }
 #done { position: relative; z-index: 4; max-width: 560px; margin: 0 auto; }
 #score { font-size: 24px; text-align: center; }
+#score:has(+ #stamp:not([hidden])) { padding-right: 62px; font-size: 22px; }
 /* いちばん短い手で売ったときの、朱の判 */
-#stamp { position: absolute; right: 2px; top: -52px; width: 62px; height: 62px; display: grid; place-items: center; border: 4px solid var(--leg); border-radius: 6px; background: var(--cream); color: var(--red); font-size: 25px; line-height: 1; transform: rotate(-9deg); animation: stamp 0.3s 0.25s backwards cubic-bezier(0.2, 0.8, 0.3, 1); }
+#stamp { position: absolute; right: -4px; top: -10px; width: 62px; height: 62px; display: grid; place-items: center; border: 4px solid var(--leg); border-radius: 6px; background: var(--cream); color: var(--red); font-size: 25px; line-height: 1; transform: rotate(-9deg); animation: stamp 0.3s 0.25s backwards cubic-bezier(0.2, 0.8, 0.3, 1); }
 @keyframes stamp { from { transform: rotate(-20deg) scale(2.6); opacity: 0; } }
 #toGoods { display: block; margin: 0 auto 10px; background: var(--deep); color: #fff; padding-inline: 16px; }
 #toGoods b { margin-left: 10px; padding: 1px 7px; border-radius: 3px; background: var(--red); font-weight: 400; font-size: 16px; }

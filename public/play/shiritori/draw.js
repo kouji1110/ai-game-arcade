@@ -35,13 +35,24 @@ export function road(sky, turn = 0) {
 }
 
 const TOP = { 4: '#ffcf3f', 5: '#ff7f9f', 6: '#63c9f2', 7: '#ffffff', 8: '#8bd17c', 9: '#ff5a4a', 10: '#5a78c8', 11: '#ff9a3d', 12: '#9a8bd0', 13: '#4fb0a5', 14: '#e8ecf2', 15: '#c9566b', 16: '#2f4a78', 17: '#7b8f4a', 18: '#d9b98a' };
+/** ともだち（ミラーの左）。めがねと、みじかいかみ */
+function buddy(L, says) {
+  const x = 47; const y = 88; const skin = '#e9b98c'; const hair = '#5a3a22';
+  return `<path d="M-14 172Q-12 124 30 122H64Q104 124 106 172Z" fill="#ffd34d" stroke="${L}" stroke-width="3"/><path d="M12 124L92 170" stroke="#1d1a26" stroke-width="8"/>`
+    + `<g transform="rotate(${says ? -5 : 4} ${x} 120)"><circle cx="${x - 34}" cy="${y + 5}" r="7" fill="${skin}" stroke="${L}" stroke-width="2.5"/><circle cx="${x + 34}" cy="${y + 5}" r="7" fill="${skin}" stroke="${L}" stroke-width="2.5"/><ellipse cx="${x}" cy="${y}" rx="34" ry="36" fill="${skin}" stroke="${L}" stroke-width="3"/>`
+    + `<path d="M${x - 35} ${y - 4}Q${x - 34} ${y - 44} ${x} ${y - 43}T${x + 35} ${y - 4}L${x + 27} ${y - 15}L${x + 17} ${y - 9}L${x + 6} ${y - 18}L${x - 6} ${y - 9}L${x - 17} ${y - 18}L${x - 27} ${y - 9}Z" fill="${hair}"/>`
+    + `<circle cx="${x - 13}" cy="${y + 5}" r="3.6" fill="${L}"/><circle cx="${x + 13}" cy="${y + 5}" r="3.6" fill="${L}"/><g fill="none" stroke="${L}" stroke-width="2.4"><circle cx="${x - 13}" cy="${y + 5}" r="9.5"/><circle cx="${x + 13}" cy="${y + 5}" r="9.5"/><path d="M${x - 3.5} ${y + 5}h7"/></g>`
+    + (says ? `<path d="M${x - 10} ${y + 18}h20q-1 13-10 13t-10-13Z" fill="#8f2230" stroke="${L}" stroke-width="2.5"/>` : `<path d="M${x - 6} ${y + 21}q6 5 12 0" stroke="${L}" stroke-width="3" fill="none" stroke-linecap="round"/>`) + '</g>';
+}
 /** ミラーの中。mood: idle / think（考え中）/ glad（はった）/ stuck（ことばがない）/ sleep / smug */
-export function mirror({ age, sky, mikan, phones, back }, mood = 'idle') {
+export function mirror({ age, sky, mikan, phones, back, friend }, mood = 'idle') {
   const c = SKY[sky];
   const grown = (age - 4) / 14; // 0..1
   const L = '#1b1420';
   const skin = '#f6cfa8';
   const hair = '#33231f';
+  const says = mood === 'friend';
+  if (says) mood = 'idle';
   const headY = 92 - grown * 14;
   const r = 40 - grown * 3;
   const body = 46 + grown * 26;
@@ -52,6 +63,7 @@ export function mirror({ age, sky, mikan, phones, back }, mood = 'idle') {
   if (age < 8) s += `<path d="M98 160V64q0-20 20-20h68q20 0 20 20v96Z" fill="#c9414b"/><path d="M110 160V70q0-14 14-14h56q14 0 14 14v90Z" fill="#e4616a"/>`;
   if (mikan) s += '<path d="M274 98h86v62h-86Z" fill="#c98d4e"/><path d="M274 98h86v12h-86Z" fill="#a86c33"/><circle cx="292" cy="96" r="12" fill="#ff9a2e"/><circle cx="316" cy="92" r="13" fill="#ffab45"/><circle cx="341" cy="96" r="12" fill="#ff9a2e"/><rect x="298" y="122" width="38" height="20" rx="3" fill="#fff6e2"/><path d="M272 160L364 92" stroke="#1d1a26" stroke-width="9"/>';
   if (back) s += '<path d="M20 100q34-24 72 0l8 60H12Z" fill="#3f6b8f"/><path d="M40 96q16-18 32 0" fill="none" stroke="#27455e" stroke-width="5"/><rect x="34" y="122" width="44" height="26" rx="5" fill="#557fa3"/>';
+  if (friend) s += buddy(L, says);
   // からだ
   const cx = 152;
   s += `<path d="M${cx - body} 172Q${cx - body} ${headY + r + 6} ${cx - 16} ${headY + r + 2}H${cx + 16}Q${cx + body} ${headY + r + 6} ${cx + body} 172Z" fill="${TOP[age]}" stroke="${L}" stroke-width="3"/><path d="M${cx + 28} ${headY + r + 6}L${cx - body + 6} 170" stroke="#1d1a26" stroke-width="8"/>`;

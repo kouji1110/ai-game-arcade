@@ -293,7 +293,9 @@
       const active = document.activeElement;
       const hadFocus = active && trayEl.contains(active) ? active.dataset.s : null;
       cur.trayKey = tkey;
-      let html = out.map((s) => '<button class="tb" data-s="' + s + '">' + tokHtml(s) + '</button>').join('');
+      // 座った子の所は空けておく。列がつまると、つぎに押す子が指の下で入れかわる
+      const seatAll = out.length ? cur.pos.map((_, s) => s) : [];
+      let html = seatAll.map((s) => (cur.pos[s] < 0 ? '<button class="tb" data-s="' + s + '">' + tokHtml(s) + '</button>' : '<span class="tb gone" aria-hidden="true"></span>')).join('');
       if (back) html += '<button class="tb back" data-back="1">席からはずす</button>';
       if (!html && nBad) html = '<span class="empty ng">ヒント' + count(nBad) + 'に合っていません</span>';
       else if (!html) html = '<span class="empty">' + (cur.solved || cur.review ? '' : '全員、席につきました') + '</span>';

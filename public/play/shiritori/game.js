@@ -1,6 +1,6 @@
 import { STAGES } from './stages.js';
 import { WILD, WORDS, cut, headOf, kana, tailOf } from './words.js';
-import { answer, begin, beginBack, canSay, canStick, fits, kanaOnly, nextWord, say, solve, solveBack, stick, tailBy, wordOf, wrong } from './logic.js';
+import { answer, begin, beginBack, canSay, canStick, carry, fits, friendsTurn, kanaOnly, nextWord, say, solve, solveBack, stick, tailBy, wordOf, wrong } from './logic.js';
 import { ICON, KIND, mirror, road } from './draw.js';
 import { play, sound } from './sound.js';
 
@@ -16,9 +16,7 @@ const KEY = `${SLUG}:save`;
 const save = (() => {
   let d = {};
   try { d = JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { /* はじめから */ }
-  // 帰り道が12だったころの記録は、いまの番号に直す
-  if (d.done?.length === 12) d.done = STAGES.map((_, i) => d.done[[0, 1, 2, 3, 4, 5, 6, 7, 8, -1, -1, 9, -1, 10, -1, 11][i]] === true);
-  return { done: STAGES.map((_, i) => d.done?.[i] === true), free: Number.isInteger(d.free) ? d.free : 0, mute: d.mute === true };
+  return { done: carry(d.done, STAGES.length), free: Number.isInteger(d.free) ? d.free : 0, mute: d.mute === true };
 })();
 const cleared = () => save.done.filter(Boolean).length;
 const keep = () => {
@@ -98,10 +96,14 @@ function boardNow(slap) {
 }
 function drawStage(now, slap) {
   const can = busy ? [] : canSay(stage, now);
-  const will = sel && answer(now, sel);
+  const will = sel && answer(stage, now, sel);
   const soon = (stage.late ?? []).filter((l) => l.after > now.turn);
-  $('papers').innerHTML = soon.map((l) => `<div class="paper soon"><b>？</b><small>あと${l.after - now.turn}回</small></div>`).reverse().join('')
-    + now.papers.map((p, i) => `<div class="paper${will === p ? ' will' : ''}" style="--r:${[-2, 1.5, -1, 2, -1.5, 1][i % 6]}deg"><span>${cut(p)}</span>${icons(tailBy[p].of)}</div>`).join('')
+  const strip = (p, i) => `<div class="paper${will === p ? ' will' : ''}" style="--r:${[-2, 1.5, -1, 2, -1.5, 1][i % 6]}deg"><span>${cut(p)}</span>${icons(tailBy[p].of)}</div>`;
+  const turnOf = friendsTurn(now);
+  const row = (name, list, on) => `<div class="hand${on ? ' on' : ''}"><b>${name}</b>${list.map(strip).join('') || '<i>もう紙がない</i>'}</div>`;
+  $('papers').classList.toggle('two', !!now.friend);
+  $('papers').innerHTML = now.friend ? row('うちの子', now.papers, !turnOf) + row('ともだち', now.friend, turnOf) : soon.map((l) => `<div class="paper soon"><b>？</b><small>あと${l.after - now.turn}回</small></div>`).reverse().join('')
+    + now.papers.map(strip).join('')
     + (now.papers.length || soon.length ? '' : '<p class="count">もう紙がない</p>');
   $('papers').setAttribute('aria-label', '子どもが足す言葉。左から順に使う');
   if (sel) $('board').innerHTML = said(esc(sel), will ?? null, 'may');
@@ -112,14 +114,22 @@ function drawStage(now, slap) {
     const on = can.includes(s);
     return `<button class="sign${gone ? ' gone' : ''}${sel === s ? ' on' : ''}${nextLetter && s !== sel && headOf(s) === nextLetter ? ' next' : ''}${tell === s ? ' tell' : ''}" data-s="${s}" ${on ? '' : 'disabled'} aria-label="${s}、${KIND[wordOf[s].k]}">${ICON[wordOf[s].k]}${cut(s)}</button>`;
   }).join('');
-  $('msg').innerHTML = busy ? '' : note || (sel ? sayLine(will, nextLetter, now) : now.letter ? `<b>「${now.letter}」</b>から始まる言葉をえらぶ` : '');
+  $('msg').innerHTML = busy ? '' : note || (sel ? sayLine(will, nextLetter, now) : now.letter ? `${ruleLine(now)}<b>「${now.letter}」</b>から始まる言葉をえらぶ` : '');
   $('msg').hidden = !$('msg').innerHTML;
+}
+/** その帰り道だけの決まりを、1行で */
+function ruleLine(now) {
+  if (stage.awake) return `ねたら負け。家まであと<b>${stage.awake - now.turn}回</b>、続けさせる<br>`;
+  if (stage.within) return `早くねかせたい。<b>あと${stage.within - now.turn}回</b>で終わらせる<br>`;
+  if (stage.friend) return `つぎに足すのは、<b>${friendsTurn(now) ? 'ともだち' : 'うちの子'}</b><br>`;
+  if (stage.smart) return '左からではなく、<b>あなたが困る紙</b>をえらぶ<br>';
+  return '';
 }
 function sayLine(will, letter, now) {
   const rest = will && stage.words.some((s) => s !== sel && !now.used.includes(s) && headOf(s) === letter);
   // はじめの3つでは、どの紙がつくのかも言う
   const how = will && mode.n < 3 ? `${ICON[wordOf[sel].k]}のついた、いちばん左の紙がつく<br>` : '';
-  const come = !will ? '足せる紙がない！' : rest ? `つぎは「${letter}」から` : `「${letter}」から始まる言葉がない`;
+  const come = !will ? (stage.awake ? '足せる紙がない。ねてしまう！' : '足せる紙がない！') : stage.awake && now.turn + 1 >= stage.awake ? 'これで家に着く！' : stage.within && now.turn + 1 >= stage.within ? 'まだ続いて、家に着いてしまう' : rest ? `つぎは「${letter}」から` : `「${letter}」から始まる言葉がない`;
   return `${how}${come}<br><button class="btn main" data-say>言う</button>`;
 }
 function drawBack(now, slap) {
@@ -175,23 +185,24 @@ async function speak(word, next, tail) {
     draw();
     await wait(1100);
     past.push(next);
-    return finish(true);
+    return finish(next.done === 'win');
   }
+  const friend = friendsTurn(st());
   chain[chain.length - 1] = [word, tail];
   past.push(next);
-  mood = stage.age >= 14 ? 'smug' : 'glad'; shout = childLine(tail, next.turn - 1);
+  mood = friend ? 'friend' : stage.age >= 14 ? 'smug' : 'glad'; shout = friend ? `じゃあ、${tail}！` : childLine(tail, next.turn - 1);
   draw(true);
   play.slap();
-  play.kid(kana(tail).length, stage.age);
+  play.kid(kana(tail).length, friend ? 9 : stage.age);
   await wait(next.done ? 900 : 380);
-  if (next.done === 'lose') return finish(false);
+  if (next.done) return finish(next.done === 'win');
   busy = false;
   draw();
 }
 function sayWord(s) {
   if (stage.back) return stickIt(s);
   const now = st();
-  speak(s, say(stage, now, s), answer(now, s));
+  speak(s, say(stage, now, s), answer(stage, now, s));
 }
 async function stickIt(tail) {
   const now = st();
@@ -229,6 +240,18 @@ function finish(won) {
       title = '駅に着きました';
       text = `「つぎ帰ってくるまでに考えとく」<br>みかんの箱はまだうしろの席にあります。ベルトをして。`;
     } else { mood = 'idle'; title = 'しりとりが、おわってしまった'; text = now.done === 'mute' ? '言葉の出てこない字でわたしてしまいました。' : `「${now.word}」に足せる紙がもうありません。`; }
+  } else if (won && stage.awake) {
+    mood = 'glad'; shout = 'もう着いた？';
+    title = 'おきたまま、着きました';
+    text = stage.after;
+  } else if (now.why === 'asleep') {
+    mood = 'sleep'; shout = '……すう。';
+    title = 'ねてしまいました';
+    text = `家まであと${stage.awake - now.turn + 1}回でした。こういう日は、夜中の2時に、ぱっちり起きます。`;
+  } else if (now.why === 'home') {
+    mood = 'smug'; shout = 'あ、着いた。';
+    title = '家に着いてしまいました';
+    text = `ねる時間がありませんでした。${stage.within}回までに終わらせてください。`;
   } else if (won) {
     mood = 'sleep'; shout = stage.age >= 14 ? '……。' : '……すう。';
     title = free ? `${now.turn}回めでおわった` : 'しりとりが、おわった';
@@ -304,7 +327,7 @@ $('hint').onclick = () => {
   if (busy) return;
   const way = stage.back ? solveBack(stage, st()) : solve(stage, st());
   sel = null;
-  if (way) { tell = way[0]; note = stage.back ? `<b>「${tell}」</b>なら、駅まで続きます` : `<b>「${tell}」</b>なら、まだ勝てます`; } else {
+  if (way) { tell = way[0]; note = stage.back ? `<b>「${tell}」</b>なら、駅まで続きます` : `<b>「${tell}」</b>${stage.awake ? 'なら、家まで続きます' : 'なら、まだ勝てます'}`; } else {
     let k = past.length - 1;
     while (k > 0 && !(stage.back ? solveBack(stage, past[k]) : solve(stage, past[k]))) k--;
     tell = null; note = `この道だと、${stage.back ? '駅まで続きません' : '勝てません'}。<b>${past.length - 1 - k}つ</b>もどしてください`;
@@ -367,6 +390,7 @@ $('goHelp').onclick = () => card(`<h2 id="cardTitle">遊び方</h2><ul>
 <li>うしろの席の子は、紙に書いた言葉を足して続けてきます。足した言葉のさいごの字から、つぎを言います。</li>
 <li>紙がつくのは同じしるしの言葉だけ。${ICON.t}食べもの、${ICON.a}生きもの、${ICON.m}もの。</li>
 <li>つく紙が何枚もあるときは、いちばん左の紙。1枚は1回だけ。</li>
+<li>帰り道によっては、決まりが1つちがいます。そのときは、まん中に出ます。</li>
 <li>足せる紙がなくなれば、あなたの勝ち。言える言葉がなくなったら、負け。</li></ul><button class="btn main" data-shut>とじる</button>`);
 $('goList').onclick = () => card(`<h2 id="cardTitle">帰り道</h2><div class="list">${STAGES.map((s, i) => `<button data-n="${i}" ${i && !save.done[i - 1] && !save.done[i] ? 'disabled' : ''}>${s.age}さい<small>${i && !save.done[i - 1] && !save.done[i] ? 'まだ' : s.where}</small></button>`).join('')}</div><button class="btn" data-shut>とじる</button>`);
 $('sheet').addEventListener('click', (ev) => {

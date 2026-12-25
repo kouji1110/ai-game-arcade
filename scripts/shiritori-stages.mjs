@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Usage: node scripts/shiritori-stages.mjs [seed] — looks for good rounds of しりとりが、おわらない and prints some of each size,
+// Usage: node scripts/shiritori-stages.mjs [seed] [awake | friend | smart | within | back] — looks for good rounds of しりとりが、おわらない and prints some of each size,
 // to be chosen by hand into public/play/shiritori/stages.js (they are read aloud: what sounds funny cannot be measured).
 import { TAILS, WORDS, headOf, tailOf } from '../public/play/shiritori/words.js';
 import { begin, canSay, luck, luckBack, say, solve, solveBack } from '../public/play/shiritori/logic.js';
@@ -12,11 +12,19 @@ const SIZES = [
   { tails: 2, words: 5, luck: [0.4, 0.7] }, { tails: 3, words: 7, luck: [0.25, 0.45] }, { tails: 4, words: 9, luck: [0.1, 0.25] },
   { tails: 5, words: 11, luck: [0.04, 0.12] }, { tails: 6, words: 12, luck: [0.015, 0.06] }, { tails: 5, late: 1, words: 12, luck: [0.02, 0.08] }, { tails: 5, late: 2, words: 12, luck: [0.01, 0.05] },
 ];
-for (const size of SIZES) {
+// the ways home with a rule of their own
+const RULES = {
+  awake: [{ tails: 6, words: 11, awake: 5, luck: [0.08, 0.18] }],
+  friend: [{ tails: 4, friend: 3, words: 12, luck: [0.008, 0.05] }],
+  smart: [{ tails: 5, smart: true, words: 12, luck: [0.008, 0.05] }],
+  within: [{ tails: 6, within: 4, words: 13, luck: [0.01, 0.05] }],
+};
+const rule = RULES[process.argv[3]];
+for (const size of rule ?? SIZES) {
   console.log(`\n== ${JSON.stringify(size)}`);
   const found = [];
   for (let tries = 0; tries < 60000 && found.length < 400; tries++) {
-    const cards = take(TAILS, size.tails + (size.late ?? 0));
+    const cards = take(TAILS, size.tails + (size.late ?? 0) + (size.friend ?? 0));
     if (new Set(cards.map((c) => tailOf(c.s))).size < cards.length) continue;
     const open = take(OPEN, 1)[0];
     const letters = [tailOf(open), ...cards.map((c) => tailOf(c.s))];
@@ -24,10 +32,16 @@ for (const size of SIZES) {
     const words = take(pool, size.words).map((w) => w.s);
     const stage = { open, words, tails: cards.slice(0, size.tails).map((c) => c.s) };
     if (size.late) stage.late = cards.slice(size.tails).map((c, i) => ({ s: c.s, after: 2 + i * 2 }));
+    if (size.friend) stage.friend = cards.slice(size.tails).map((c) => c.s);
+    for (const k of ['awake', 'smart', 'within']) if (size[k]) stage[k] = size[k];
     const l = luck(stage);
     if (l < size.luck[0] || l > size.luck[1]) continue;
     const path = solve(stage);
-    if (path.length < size.tails) continue;
+    if (!path || (!rule && path.length < size.tails)) continue;
+    if (size.friend && path.length < 6) continue;
+    // the rule has to matter: without it the same words would play otherwise
+    if (size.within && (path.length !== size.within || luck({ ...stage, within: 0 }) < 0.12)) continue;
+    if (size.smart) { let st = begin(stage); if (path.length < 5 || path.every((w) => { st = say({ ...stage, smart: false }, st, w); return !st.done || st.done === 'win'; })) continue; }
     // every word can be said on some road, and the first choices are real ones
     const seen = new Set();
     let first = 0;
@@ -37,7 +51,7 @@ for (const size of SIZES) {
     if (seen.size < words.length - 1 || first < 2) continue;
     found.push({ l, stage, path });
   }
-  for (const f of take(found, 7)) {
+  for (const f of take(found, rule ? 14 : 7)) {
     let st = begin(f.stage);
     const told = f.path.map((s) => { st = say(f.stage, st, s); return s + (st.tail ?? '。'); }).join(' → ');
     console.log(`${f.l.toFixed(3)} ${JSON.stringify(f.stage)}\n      ${told}`);

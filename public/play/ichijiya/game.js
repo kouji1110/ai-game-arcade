@@ -225,7 +225,7 @@ function press(i, p) {
   if (!next) {
     badSound();
     cheer(tileAt(i, p), 'shake');
-    $('msg').textContent = word === old ? '同じ字です' : state.items.includes(word) ? `「${word}」は、もうたなにあります` : `「${word}」は、この店にありません`;
+    $('msg').textContent = word === old ? '同じ字です' : state.items.includes(word) ? `「${word}」は、もうたなにあります` : `「${word}」は、この店にない品。うき上がった字なら入れかわります`;
     return;
   }
   const tile = tileAt(i, p).getBoundingClientRect();
@@ -245,6 +245,11 @@ function press(i, p) {
     badSound();
     cheer('legs', 'shake');
     $('msg').textContent = '足が8本ともからまった';
+    $('undo').focus({ preventScroll: true });
+  } else if (!shelf().querySelector('.tile:not(.flat)')) {
+    // 足はのこっていても、手の字の入る所がない
+    badSound();
+    $('msg').textContent = `「${state.hand}」の入る所が、どこにもない。もどしてください`;
     $('undo').focus({ preventScroll: true });
   }
 }
@@ -271,6 +276,15 @@ function hint() {
     return;
   }
   const [i, p] = path[0];
+  // いま入れかえたばかりの字を、また入れかえるのがいちばん近いなら、「もどす」のほうが足を使わない
+  const back = past.at(-1)?.state;
+  const to = swap(state, i, p);
+  if (back && to.hand === back.hand && to.items.join() === back.items.join()) {
+    draw();
+    $('msg').textContent = 'いまの入れかえは、遠まわり。1つもどしてください';
+    $('undo').focus({ preventScroll: true });
+    return;
+  }
   draw();
   tileAt(i, p).classList.add('tip');
   $('msg').textContent = `あと${path.length}手。光っている字を押します`;
@@ -293,7 +307,7 @@ function finish() {
     markDaily(day);
   }
   const isNew = game.wants.some((w) => !save.goods[w]);
-  if (mode.kind !== 'first') for (const w of game.wants) save.goods[w] = Math.max(save.goods[w] ?? 0, clean ? 2 : 1);
+  for (const w of game.wants) save.goods[w] = Math.max(save.goods[w] ?? 0, clean ? 2 : 1);
   keep();
   draw();
   setTimeout(() => {
@@ -302,7 +316,7 @@ function finish() {
     cheer('face', 'glad');
     $('handrow').hidden = $('msg').hidden = $('legs').hidden = true;
     $('done').hidden = false;
-    $('score').textContent = best ? `${n}手。いちばん短い売り方` : `${n}手で売れた（いちばん短くて${game.best}手）`;
+    $('score').textContent = clean ? `${n}手。いちばん短い売り方` : best ? `${n}手。ヒントなしなら「最短」のはんこ` : `${n}手で売れた（いちばん短くて${game.best}手）`;
     $('stamp').hidden = !clean;
     $('toGoods').hidden = mode.kind === 'first';
     $('toGoods').innerHTML = `品書き ${sold()}／${WANTED.length}${isNew ? '<b>新しい品</b>' : ''}`;

@@ -516,7 +516,7 @@
       p.transfers
         .map((t, i) => {
           const g = L.transferGap(p, t, cur.starts);
-          const now = ok[i] ? 'つながった' : g < 0 ? -g + '分前に出た' : g < t.min ? (g ? g + '分では足りない' : '同時で乗れない') : g + '分は待ちすぎ';
+          const now = ok[i] ? 'つながった' : g < 0 ? -g + '分前に出た' : g < t.min ? (g ? 'いま' + g + '分。足りない' : '同時で乗れない') : 'いま' + g + '分。待ちすぎ';
           return '<li data-i="' + i + '" class="' + (ok[i] ? 'ok' : '') + (cur.focus === i ? ' focus' : '') + '"><span class="num">' + (i + 1) + '</span><span class="tx">' +
             esc(p.stations[t.st]) + 'で <em>' + tag(t.a) + '→' + tag(t.b) + '</em><br>待つのは' + (t.min === t.max ? 'ちょうど' + t.min + '分' : t.min + '〜' + t.max + '分') + '</span><span class="now">' + now + '</span></li>';
         })
@@ -603,11 +603,33 @@
     const vb = svg.viewBox.baseVal;
     return 1 / Math.min(r.width / vb.width, r.height / vb.height);
   }
+  /** 指にいちばん近い線。線が交わる所でも、上に描いてあるほうではなく、指の下の線をつかむ */
+  function nearest(e) {
+    const m = svg.getScreenCTM();
+    if (!m) return -1;
+    const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    let best = -1;
+    let least = 17;
+    cur.puzzle.lines.forEach((ln, k) => {
+      let d = Infinity;
+      for (let i = 1; i < ln.stops.length; i++) {
+        const [a, b] = [ln.stops[i - 1], ln.stops[i]];
+        const [ax, ay, bx, by] = [gx(cur.starts[k] + a.off), gy(a.st), gx(cur.starts[k] + b.off), gy(b.st)];
+        const t = Math.max(0, Math.min(1, ((q.x - ax) * (bx - ax) + (q.y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2 || 1)));
+        d = Math.min(d, Math.hypot(q.x - ax - t * (bx - ax), q.y - ay - t * (by - ay)));
+      }
+      // 動かせない線は、すぐそばに動かせる線があれば、ゆずる。ほとんど同じ近さなら、えらんである線
+      d += (canMove(k) ? 0 : 9) - (k === cur.sel ? 2 : 0);
+      if (d < least) [best, least] = [k, d];
+    });
+    return best;
+  }
   svg.addEventListener('pointerdown', (e) => {
     if (!cur || cur.solved || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const hit = e.target.closest ? e.target.closest('.hit') : null;
-    let k = hit ? +hit.dataset.k : cur.sel;
-    if (hit && k !== cur.sel) {
+    const near = nearest(e);
+    const k = near >= 0 ? near : hit ? +hit.dataset.k : cur.sel;
+    if (k >= 0 && k !== cur.sel) {
       cur.sel = k;
       K.sfx('pick');
       update();

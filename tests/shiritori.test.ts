@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { STAGES } from '../public/play/shiritori/stages.js';
 import { TAILS, WILD, WORDS, headOf, tailOf } from '../public/play/shiritori/words.js';
-import { begin, beginBack, canSay, luck, luckBack, nextWord, canStick, say, solve, solveBack, stick, tailBy, wordOf, wrong } from '../public/play/shiritori/logic.js';
+import { begin, beginBack, canSay, carry, luck, luckBack, nextWord, canStick, friendsTurn, say, solve, solveBack, stick, tailBy, wordOf, wrong } from '../public/play/shiritori/logic.js';
 
 const front = STAGES.filter((s: any) => !s.back) as any[];
 const back = STAGES.find((s: any) => s.back) as any;
@@ -30,7 +30,7 @@ describe('しりとりが、おわらない', () => {
   it('the first one cannot be lost; later ones hardly ever fall to somebody who presses anything', () => {
     expect(luck(front[0])).toBe(1);
     for (const s of front.slice(4)) expect(luck(s), s.where).toBeLessThan(0.2);
-    for (const s of front.slice(6)) expect(luck(s), s.where).toBeLessThan(0.07);
+    for (const s of front.filter((x) => x.age > 9)) expect(luck(s), s.where).toBeLessThan(0.07);
     expect(luckBack(back)).toBeLessThan(0.06);
   });
   it('the leftmost paper that fits is used, once; a late one comes in on the left', () => {
@@ -40,6 +40,42 @@ describe('しりとりが、おわらない', () => {
     expect(st.letter).toBe('り');
     expect(st.papers).toEqual(['のくち', 'ごっこ', 'もち']);
     expect(canSay(s, st)).toEqual(['リモコン']);
+  });
+  it('a way home may have one rule of its own, and that rule decides', () => {
+    const words = ['ラーメン', 'ラジコン', 'リモコン', 'チャーハン'];
+    const base = { open: 'さくら', words, tails: ['まつり', 'もち'] } as any;
+    // kept awake: running out of papers is the bad end, being home the good one
+    const awake = { ...base, awake: 2 };
+    let st: any = say(awake, say(awake, begin(awake), 'ラーメン'), 'リモコン');
+    expect([st.done, st.why]).toEqual(['lose', 'asleep']);
+    const none = { ...base, awake: 2, tails: ['のたね'] };
+    expect(say(none, begin(none), 'ラーメン')).toMatchObject({ done: 'lose', why: 'word' });
+    const one = { ...base, awake: 1 };
+    expect(say(one, begin(one), 'ラーメン').done).toBe('win');
+    const within = { ...base, within: 1 };
+    expect(say(within, begin(within), 'ラーメン')).toMatchObject({ done: 'lose', why: 'home' });
+    // two in the back take turns
+    const two = { ...base, friend: ['ごっこ'] };
+    st = say(two, begin(two), 'ラーメン');
+    expect(friendsTurn(st)).toBe(true);
+    expect(st.papers).toEqual(['もち']);
+    expect(say(two, st, 'リモコン').done).toBe('win');
+    // the clever one takes the paper that leaves the fewest words
+    const smart = { ...base, words: [...words, 'りんごパン'], smart: true };
+    expect(say(smart, begin(smart), 'ラーメン').tail).toBe('もち');
+    // and each of the four really plays otherwise than it would without its rule
+    for (const k of ['awake', 'friend', 'smart', 'within']) {
+      const s = front.find((x) => x[k]);
+      expect(luck({ ...s, [k]: undefined }), k).not.toBe(luck(s));
+    }
+  });
+  it('what was saved while there were 12 or 16 ways home stays with the same way home', () => {
+    const where = (n: number, i: number) => STAGES[carry(Array.from({ length: n }, (_, k) => k === i), STAGES.length).indexOf(true)] as any;
+    const age12 = [4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 18];
+    age12.forEach((age, i) => expect(where(12, i).age).toBe(age));
+    const place16 = ['動物園の帰り', 'いちご狩りの帰り', '歯医者の帰り', '海の帰り', 'おばあちゃんの家', '運動会の帰り', 'スケートの帰り', 'キャンプの帰り', '塾の帰り', '卒業式の帰り', 'プールの帰り', '部活の帰り', '入試の帰り', 'おばあちゃんの家', '大学を見た帰り', '駅まで'];
+    place16.forEach((place, i) => expect(where(16, i).where).toBe(place));
+    expect(carry(undefined, 3)).toEqual([false, false, false]);
   });
   it('in the last one she answers with the first word that fits', () => {
     const st: any = beginBack(back);

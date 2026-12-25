@@ -9,22 +9,41 @@ export const wordOf = Object.fromEntries(WORDS.map((w) => [w.s, w]));
 export const tailBy = Object.fromEntries(TAILS.map((t) => [t.s, t]));
 export const fits = (tail, word) => tailBy[tail].of.includes(wordOf[word].k);
 
-/** stage: { open, words, tails, late?: [{ s, after }] }。late は、after 回言ったあとに左へ入ってくる紙 */
+/**
+ * stage: { open, words, tails, late?: [{ s, after }] }。late は、after 回言ったあとに左へ入ってくる紙。
+ * 帰り道によっては、決まりが1つちがう:
+ *   awake: n  n 回続けば家に着く。足せる紙がないと、ねてしまって負け
+ *   friend: [紙]  ともだちも乗っている。1回ごとに、かわりばんこに足す（自分の番の人に、つく紙がなければ勝ち）
+ *   smart: true  つく紙のうち、あなたの言える言葉がいちばん少なくなる紙をえらぶ（同じなら左）
+ *   within: n  n 回までに終わらせないと、家に着いてしまって負け
+ */
 export function begin(stage) {
-  return { letter: tailOf(stage.open), used: [], papers: [...stage.tails], turn: 0, done: null };
+  return { letter: tailOf(stage.open), used: [], papers: [...stage.tails], ...(stage.friend ? { friend: [...stage.friend] } : {}), turn: 0, done: null };
 }
 export const canSay = (stage, st) => (st.done ? [] : stage.words.filter((s) => !st.used.includes(s) && headOf(s) === st.letter));
-/** その言葉を言うと、子どもがはる紙（なければ undefined） */
-export const answer = (st, word) => st.papers.find((p) => fits(p, word));
+/** つぎに足すのは、ともだちか */
+export const friendsTurn = (st) => !!st.friend && st.turn % 2 === 1;
+/** その紙のあと、言える言葉がいくつ残るか */
+export const left = (stage, st, word, tail) => stage.words.filter((s) => s !== word && !st.used.includes(s) && headOf(s) === tailOf(tail)).length;
+/** その言葉を言うと、つぎに足される紙（なければ undefined） */
+export function answer(stage, st, word) {
+  const can = (friendsTurn(st) ? st.friend : st.papers).filter((p) => fits(p, word));
+  if (!stage.smart || can.length < 2) return can[0];
+  return can.reduce((best, p) => (left(stage, st, word, p) < left(stage, st, word, best) ? p : best));
+}
 
+/** done: 'win' か 'lose'。why: 負けたわけ（word 言葉がない・asleep ねてしまった・home 着いてしまった） */
 export function say(stage, st, word) {
-  const tail = answer(st, word);
+  const tail = answer(stage, st, word);
   const used = [...st.used, word];
   const turn = st.turn + 1;
-  if (!tail) return { letter: null, used, papers: st.papers, turn, done: 'win', tail: null };
+  if (!tail) return { ...st, letter: null, used, turn, tail: null, ...(stage.awake ? { done: 'lose', why: 'asleep' } : { done: 'win' }) };
   const come = (stage.late ?? []).filter((l) => l.after === turn).map((l) => l.s);
-  const next = { letter: tailOf(tail), used, papers: [...come, ...st.papers.filter((p) => p !== tail)], turn, done: null, tail };
-  if (!canSay(stage, next).length) next.done = 'lose';
+  const rest = (list) => list.filter((p) => p !== tail);
+  const next = { letter: tailOf(tail), used, papers: [...come, ...rest(st.papers)], ...(st.friend ? { friend: rest(st.friend) } : {}), turn, done: null, tail };
+  if (stage.awake && turn >= stage.awake) next.done = 'win';
+  else if (stage.within && turn >= stage.within) Object.assign(next, { done: 'lose', why: 'home' });
+  else if (!canSay(stage, next).length) Object.assign(next, { done: 'lose', why: 'word' });
   return next;
 }
 
@@ -99,3 +118,15 @@ export const kanaOnly = (text) => {
   const s = text.trim().replace(/[\s　・]/g, '').replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
   return /^[ぁ-んー]{1,16}$/.test(s) ? s : '';
 };
+
+/** 帰り道が少なかったころの記録。はじめの12・16のそれぞれが、いま何番目か（記録は番号で残る。つぎに足すときは、20の行も足す） */
+const WAS = {
+  12: [0, 1, 2, 3, 4, 6, 7, 8, 9, 13, 16, 19],
+  16: [0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 13, 14, 16, 17, 19],
+};
+/** 保存してある「着いた」の列を、いまの帰り道の列に直す */
+export function carry(done, n) {
+  const old = Array.isArray(done) ? done : [];
+  const at = WAS[old.length];
+  return Array.from({ length: n }, (_, i) => old[at ? at.indexOf(i) : i] === true);
+}
