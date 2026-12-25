@@ -6,6 +6,7 @@ import { HOLES, LOUD, OCTAVE, ROUND, holeAt, lead, pickLead, voices, whistle } f
 import { NAWA, nails, ropeFrame, titleSpan } from '../src/lib/damashie/nawa';
 import { copyAt, topOf } from '../src/lib/damashie/kotatsu';
 import { SOLIDS } from '../src/lib/damashie/solid';
+import { RING, turnAt } from '../src/lib/damashie/iro';
 import { BALLS, DEPTH, LAMP, PAN, centre, height, isBall, normal, pixel, profile, seen, stuff } from '../src/lib/damashie/takoyaki';
 import { STRIDE } from '../src/lib/damashie/walk';
 
@@ -55,6 +56,18 @@ describe('だまし絵', () => {
     }
     expect(at['#ffe500']!.length).toBeGreaterThan(50);
     expect(at['#ffe500']).toEqual(at['#10107a']);
+  });
+  it('changes the colours at one speed whether the ring swings or stands', () => {
+    const colours = (k: number) => {
+      const seen: string[] = [];
+      const c = new Proxy({} as Record<string, unknown>, { get: () => () => undefined, set: (_, key, v) => (key === 'fillStyle' && String(v).startsWith('hsl') && seen.push(v), true) });
+      DRAW.iro!(c as unknown as CanvasRenderingContext2D, k, 7.3);
+      return seen;
+    };
+    expect(colours(0)).toEqual(colours(1));
+    expect(RING.length).toBe(119);
+    expect(turnAt(1, 0.4)).toBeCloseTo(turnAt(1, 1), 9);
+    expect(Math.abs(turnAt(0, 0.4) - turnAt(0, 1))).toBeGreaterThan(0.5);
   });
   it('keeps every ball of the rolling wheel on its own straight road, and all of them on one circle', () => {
     for (let t = 0; t < ROAD.lap; t += 0.31) {

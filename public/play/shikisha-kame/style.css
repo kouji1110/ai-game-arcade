@@ -1,0 +1,72 @@
+/* むらさきの会館。字は、棒でできた Stick に、太いふちを付けて使う */
+@font-face { font-family: 'Bou'; src: url('bou.woff2') format('woff2'); font-display: swap; }
+:root { --world: #4a2350; --world-ink: #ffffff; --world-soft: rgba(255, 255, 255, 0.16); --cream: #ffecc2; --ink: #26112b; --hot: #ff8a5c; --sans: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--world); color: var(--world-ink); font-family: var(--sans); -webkit-text-size-adjust: 100%; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+body { word-break: auto-phrase; --ph: 1; }
+button { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+[hidden] { display: none !important; }
+p, h2 { margin: 0; }
+#app, #app > section, #play { position: absolute; inset: 0; }
+#play { display: none; }
+#app[data-screen='play'] #play { display: block; }
+/* ボタンは、指揮棒と同じ白と、カーテンの金 */
+#title.poster, .btn, #card { --btn: #ffecc2; --btn-ink: #26112b; --btn2: #6d3d74; --btn2-ink: #fff; --btn-r: 6px; --btn-font: 'Bou', var(--sans); --btn-weight: 400; --btn-size: 25px; }
+.poster-btn b, .btn { -webkit-text-stroke: 0.045em currentColor; }
+#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: none; outline: none; }
+#play.over #view { cursor: default; touch-action: auto; }
+#view:focus-visible { outline: 4px solid #fff; outline-offset: -5px; }
+#bar { position: absolute; inset: max(2px, env(safe-area-inset-top, 0px)) 6px auto; height: 44px; display: flex; align-items: center; gap: 6px; pointer-events: none; }
+#bar strong { flex: 1; font: 400 18px/1.2 'Bou', var(--sans); -webkit-text-stroke: 0.04em currentColor; }
+.icon { width: 44px; height: 44px; flex: none; pointer-events: auto; }
+.icon svg { display: block; width: 28px; height: 28px; margin: auto; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#sound[aria-pressed='true'] .off, #sound[aria-pressed='false'] .on { display: none; }
+/* 歌の言葉 */
+#words { position: absolute; left: 0; right: 0; top: var(--words, 60%); text-align: center; font: 400 clamp(23px, 6.6vmin, 50px)/1.2 'Bou', var(--sans); white-space: nowrap; color: rgba(255, 255, 255, 0.45); pointer-events: none; -webkit-text-stroke: 0.045em currentColor; }
+#words i { font-style: normal; }
+#words i.on { color: var(--cream); }
+#words i.now { color: var(--hot); }
+#words small { display: block; margin-top: 2px; font-size: 0.56em; color: rgba(255, 255, 255, 0.4); }
+#tip { position: absolute; left: 12px; right: 12px; top: calc(var(--words, 60%) + clamp(58px, 15vmin, 110px)); text-align: center; font-size: 17px; line-height: 1.45; font-weight: 800; pointer-events: none; }
+#tip b { display: block; font: 400 44px/1.1 'Bou', var(--sans); color: var(--cream); -webkit-text-stroke: 0.04em currentColor; }
+/* おわり */
+#end { position: absolute; left: 0; right: 0; bottom: 0; top: var(--foot, 50%); overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; padding: 8px 16px max(12px, env(safe-area-inset-bottom, 0px)); background: #2b1230; text-align: center; }
+#end h2 { font: 400 clamp(30px, 9vmin, 54px)/1.05 'Bou', var(--sans); color: var(--cream); -webkit-text-stroke: 0.045em currentColor; }
+#end h2 small { font-size: 0.55em; }
+#endLine { font-size: 16px; line-height: 1.45; font-weight: 800; }
+#endNote { font-size: 13px; line-height: 1.4; font-weight: 700; color: #d9c4de; }
+#chart { width: 100%; max-width: 760px; height: clamp(54px, 13vh, 130px); border-radius: 4px; }
+.row { display: flex; gap: 10px; width: 100%; max-width: 480px; }
+.btn { flex: 1; min-height: 50px; padding: 6px 12px; border-radius: var(--btn-r); background: var(--btn2); color: var(--btn2-ink); font: 400 20px/1.2 var(--btn-font); }
+.btn.main { background: var(--btn); color: var(--btn-ink); }
+.btn.quiet { min-height: 44px; background: none; box-shadow: inset 0 0 0 2px #8b5c93; font-size: 17px; }
+#url { width: 100%; max-width: 480px; min-height: 40px; padding: 0 10px; border: 0; border-radius: 6px; font-size: 16px; }
+#sent:empty, #endNote:empty { display: none; }
+#sent { font-size: 13px; font-weight: 800; }
+#live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#sheet { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgba(27, 11, 34, 0.86); }
+#card { width: 100%; max-width: 440px; max-height: 100%; padding: 20px 18px 18px; border-radius: 10px; background: #fff6de; color: var(--ink); display: grid; gap: 12px; }
+#card h2 { font: 400 27px/1.15 'Bou', var(--sans); -webkit-text-stroke: 0.045em currentColor; }
+#card li, #card p { font-size: 15px; line-height: 1.5; font-weight: 700; }
+#card ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+#card .song { width: 100%; min-height: 58px; padding: 6px 14px; border-radius: 6px; background: var(--world); color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; }
+#card .song b { font: 400 22px/1.1 'Bou', var(--sans); -webkit-text-stroke: 0.045em currentColor; }
+#card .song span { font-size: 13px; text-align: right; }
+#card .song:disabled { background: #d8c9bb; color: #6c5a63; cursor: default; }
+@media (min-aspect-ratio: 1/1) {
+  #end { top: auto; bottom: 0; min-height: calc(100% - var(--foot, 50%)); display: grid; grid-template: 'h c' auto 'l c' auto 'n c' auto 'r r' auto / minmax(0, 1fr) minmax(0, 1.3fr); gap: 6px 26px; justify-items: center; align-content: center; padding: 14px max(20px, calc(50% - 560px)); }
+  #endTitle { grid-area: h; } #endLine { grid-area: l; } #endNote { grid-area: n; }
+  #chart { grid-area: c; align-self: center; }
+  #end .row { max-width: 400px; }
+  #end .row:nth-of-type(1) { justify-self: end; }
+  #end .row + .row { justify-self: start; }
+}
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) {
+  #end { gap: 6px; padding-block: 6px 8px; }
+  #end h2 { font-size: 27px; }
+  #endLine { text-wrap: balance; font-size: 14px; line-height: 1.35; }
+  #endNote { display: none; }
+  #chart { height: 60px; }
+  .btn { min-height: 46px; }
+}

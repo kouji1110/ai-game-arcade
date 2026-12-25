@@ -1,0 +1,223 @@
+---
+import LabPage from '../../components/LabPage.astro';
+---
+
+<LabPage slug="hakushu">
+  <section class="lab-stage" data-hk>
+    <canvas class="hk-hall" data-hall role="img" aria-label="上から見た200人。手をたたいた人に、黄色い印がつく"></canvas>
+    <canvas class="hk-line" data-line role="img" aria-label="いま何人がたたいたかを、左へ流していくグラフ"></canvas>
+    <p class="lab-say" role="status" data-say>合わせる強さは、0。みんな、自分の速さでたたいています。</p>
+    <div class="lab-row"><button type="button" class="btn btn-hi" data-go>強さを、上げていく</button><button type="button" class="btn" aria-pressed="false" data-sound>音を出す</button></div>
+    <canvas class="hk-chart" data-chart role="img" aria-label="横が合わせる強さ、縦がそろった割合のグラフ"></canvas>
+    <label class="lab-knob" hidden data-knob><span>合わせる強さ <b data-k>10</b></span><input type="range" min="0" max="10" step="1" value="10" /></label>
+  </section>
+
+  <Fragment slot="why">
+    <p>ばらばらのときは、200人の音が、いつも同じくらいのざわざわになります。合わせようにも、合わせる「拍」が聞こえません。だから、少しくらい強く合わせようとしても、何も起きません。</p>
+    <p>ところが、たまたま何人かがそろうと、小さな拍が聞こえます。それに合わせる人がふえ、拍が大きくなり、もっと多くの人が合わせます。この雪だるまが、とけるより早く大きくなる強さになった所で、急に全員がそろいます。</p>
+    <p>本当の拍手でも、同じことが起きます。2000年に、ルーマニアとハンガリーの劇場で録音した拍手を調べた研究では、客は、そろう前に、たたく速さをおよそ半分に落としていました。ゆっくりにすると、1人ずつの速さのちがいが小さくなり、そろいやすくなるからです。</p>
+    <p>いっせいに光るホタルや、同じ板にのせたメトロノームも、この仲間です。ここでは、200人の速さを、1秒に1.6回から2.2回まで、まんべんなく散らしました。散らし方を変えると、急ではなく、なだらかにそろいはじめることもあります。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { PEOPLE, STEPS, crowd, pull, settle, step } from '../../lib/lab/hakushu';
+  import { fresh } from '../../lib/lab/rng';
+  import { done, font, hiLine, loop, onLook, pen, reduced } from '../../scripts/lab/kit';
+
+  onPage('lab-hakushu', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-hk]');
+    if (!root) return;
+    const of = <T extends Element>(name: string) => root.querySelector<T>(`[data-${name}]`)!;
+    const [hall, line, chart] = [of<HTMLCanvasElement>('hall'), of<HTMLCanvasElement>('line'), of<HTMLCanvasElement>('chart')];
+    const say = of<HTMLElement>('say');
+    const knob = of<HTMLElement>('knob');
+    const input = knob.querySelector('input')!;
+    const rnd = fresh();
+    /** The place of a person in the hall has nothing to do with their speed. */
+    const seat = Array.from({ length: PEOPLE }, (_, i) => i);
+    for (let i = PEOPLE - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      [seat[i], seat[j]] = [seat[j]!, seat[i]!];
+    }
+    let people = crowd(rnd);
+    let k = 0;
+    let states: ReturnType<typeof settle>[] = [];
+    let shown = 0;
+    let wait = 0;
+    let running = false;
+    let time = 0;
+    const last = new Float64Array(PEOPLE).fill(-9);
+    const WIDE = 150;
+    const heard: number[] = new Array<number>(WIDE).fill(0);
+    let bin = 0;
+    let count = 0;
+
+    // ---- sound: the claps of one moment are one small rustle, as loud as they are many
+    let ac: AudioContext | null = null;
+    let noise: AudioBuffer | null = null;
+    let on = false;
+    const clap = (n: number) => {
+      if (!on || !ac || !noise || !n) return;
+      const src = ac.createBufferSource();
+      src.buffer = noise;
+      const f = ac.createBiquadFilter();
+      f.type = 'bandpass';
+      f.frequency.value = 1300;
+      f.Q.value = 0.8;
+      const g = ac.createGain();
+      const t = ac.currentTime;
+      g.gain.setValueAtTime(Math.min(0.7, 0.07 * n ** 0.7), t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+      src.connect(f).connect(g).connect(ac.destination);
+      src.start(t, rnd() * 0.5, 0.06);
+    };
+    const button = of<HTMLButtonElement>('sound');
+    button.addEventListener('click', () => {
+      on = !on;
+      button.setAttribute('aria-pressed', String(on));
+      button.textContent = on ? '音をとめる' : '音を出す';
+      if (!on) return;
+      ac ??= new AudioContext();
+      void ac.resume();
+      if (!noise) {
+        noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+        const d = noise.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+    });
+    signal.addEventListener('abort', () => void ac?.close());
+
+    const drawHall = () => {
+      const { c, w, h, t } = pen(hall);
+      const cols = w > 620 ? 25 : 20;
+      const rows = PEOPLE / cols;
+      const s = Math.min(w / cols, h / rows);
+      const [x0, y0] = [(w - s * cols) / 2, (h - s * rows) / 2];
+      for (let i = 0; i < PEOPLE; i++) {
+        const [x, y] = [x0 + s * ((seat[i]! % cols) + 0.5), y0 + s * (Math.floor(seat[i]! / cols) + 0.5)];
+        const lit = Math.max(0, 1 - (time - last[i]!) / 0.16);
+        c.fillStyle = t.muted;
+        c.globalAlpha = 0.32;
+        c.beginPath();
+        c.arc(x, y, s * 0.27, 0, 7);
+        c.fill();
+        c.globalAlpha = 1;
+        if (lit <= 0) continue;
+        c.fillStyle = t.hi;
+        c.strokeStyle = t.text;
+        c.lineWidth = 1.6;
+        c.beginPath();
+        c.arc(x, y, s * (0.2 + 0.19 * lit), 0, 7);
+        c.fill();
+        c.stroke();
+      }
+    };
+    const drawLine = () => {
+      const { c, w, h, t } = pen(line);
+      c.fillStyle = t.line;
+      c.fillRect(0, h - 1, w, 1);
+      c.fillStyle = t.text;
+      const bw = w / WIDE;
+      heard.forEach((n, i) => c.fillRect(i * bw, h - Math.min(1, n / 70) * (h - 4), Math.max(1, bw - 0.5), Math.min(1, n / 70) * (h - 4)));
+    };
+    const drawChart = () => {
+      const { c, w, h, t } = pen(chart);
+      const [left, low, top] = [46, h - 30, 16];
+      const x = (n: number) => left + ((w - left - 20) * n) / STEPS;
+      const y = (r: number) => low - r * (low - top);
+      c.font = font(13, false);
+      c.fillStyle = t.muted;
+      c.textBaseline = 'middle';
+      c.textAlign = 'right';
+      for (const [r, word] of [[0, '0%'], [0.5, '50%'], [1, '100%']] as const) {
+        c.fillText(word, left - 7, y(r));
+        c.globalAlpha = 0.25;
+        c.fillRect(left, y(r), w - left, 1);
+        c.globalAlpha = 1;
+      }
+      c.textAlign = 'center';
+      for (let n = 0; n <= STEPS; n += 1) if (n % 2 === 0 || w > 500) c.fillText(n ? String(n) : '強さ0', x(n), h - 12);
+      if (!shown) return;
+      hiLine(c, t, 5, () => states.slice(0, shown).forEach((s, n) => c[n ? 'lineTo' : 'moveTo'](x(n), y(s.r))));
+      const now = Math.min(shown - 1, k);
+      c.beginPath();
+      c.arc(x(now), y(states[now]!.r), 7, 0, 7);
+      c.fillStyle = t.text;
+      c.fill();
+    };
+    const tell = () => {
+      const r = states[k]!.r;
+      say.textContent = `強さ${k}。そろった割合は${Math.round(r * 100)}%。${r < 0.3 ? 'ばらばらです。' : 'そろっています。'}`;
+    };
+    const take = (n: number) => {
+      k = n;
+      people = { at: states[n]!.crowd.at.slice(), speed: states[n]!.crowd.speed };
+      last.fill(-9);
+      tell();
+      drawChart();
+    };
+    const run = loop(signal, (dt) => {
+      if (running) {
+        wait += dt;
+        if (wait > (reduced() ? 0.1 : 1.25)) {
+          wait = 0;
+          if (shown <= STEPS) take(shown++), drawChart();
+          else {
+            running = false;
+            const jump = states.findIndex((s) => s.r > 0.5);
+            say.textContent = `強さ${jump - 1}では${Math.round(states[jump - 1]!.r * 100)}%。強さ${jump}では、${Math.round(states[jump]!.r * 100)}%。`;
+            knob.hidden = false;
+            input.value = String(k);
+            of<HTMLElement>('k').textContent = String(k);
+            of<HTMLButtonElement>('go').textContent = 'もう一度';
+            done(root);
+          }
+        }
+      }
+      if (document.hidden) return true;
+      time += dt;
+      let n = 0;
+      step(people, pull(k), dt, (i) => { last[i] = time; n++; });
+      clap(n);
+      count += n;
+      bin += dt;
+      if (bin >= 0.05) {
+        heard.push(count);
+        heard.shift();
+        count = bin = 0;
+        drawLine();
+      }
+      if (!reduced()) drawHall();
+      return true;
+    });
+    of('go').addEventListener('click', () => {
+      states = Array.from({ length: STEPS + 1 }, (_, n) => settle(rnd, n));
+      shown = 0;
+      wait = 9;
+      running = true;
+      knob.hidden = true;
+      say.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+    input.addEventListener('input', () => {
+      if (running || !states.length) return;
+      of<HTMLElement>('k').textContent = input.value;
+      take(Number(input.value));
+    });
+    onLook(hall, signal, drawHall);
+    onLook(line, signal, drawLine);
+    onLook(chart, signal, drawChart);
+    run.start();
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/lab.css';
+  @import '../../styles/lab-why.css';
+</style>
+<style>
+  .hk-hall { display: block; width: 100%; height: clamp(170px, 52vw, 250px); }
+  .hk-line { display: block; width: 100%; height: 54px; margin-top: 8px; }
+  .hk-chart { display: block; width: 100%; height: 190px; margin-top: 14px; }
+</style>

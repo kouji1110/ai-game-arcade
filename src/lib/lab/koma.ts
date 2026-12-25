@@ -172,6 +172,11 @@ const KOMA: Record<string, readonly string[]> = {
     `${lift(5)}${arrow('M46 118V44', [46, 38], -90)}${arrow('M196 42V116', [196, 122], 90)}`,
     `${floor()}${box(26, 22, 88, 118, GREY, 2)}<path d="M70 22V140" ${EDGE}/>${box(136, 62, 34, 50, WHITE, 8)}<path d="M145 80l8-10 8 10z" fill="${GREY}"/><path d="M144 92l9 12 9-12z" fill="${HI}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>${man(204, 140, WHITE, 1, [-38, 4])}`,
   ],
+  hakushu: [
+    `${grid(5, 2, (c, r) => { const [x, y] = [34 + c * 43, 40 + r * 66]; const far = [10, 3, 7, 1, 9, 2, 8, 5, 10, 4][c + r * 5]!; return `<path d="M${x - far - 7} ${y + 26}l-3-22M${x + far + 7} ${y + 26}l3-22" ${EDGE} fill="none"/><circle cx="${x}" cy="${y - 4}" r="12" fill="${far < 3 ? HI : WHITE}" ${EDGE}/>`; })}`,
+    `${floor()}${man(48, 140, WHITE, 1.05, [18, -8])}${man(192, 140, WHITE, 1.05, [18, -8])}${man(120, 140, HI, 1.25, [18, -8])}${arrow('M66 40Q84 28 96 44', [97, 45], 60, 5)}${arrow('M174 40Q156 28 144 44', [143, 45], 120, 5)}`,
+    `${floor()}${[0, 1, 2, 3, 4, 5].map((i) => box(16 + i * 36, 128 - i * 18, 26, 12 + i * 18, i ? HI : WHITE, 3)).join('')}${arrow('M20 88L150 22', [152, 21], -27)}`,
+  ],
   kiroku: [
     `<path d="M66 62Q52 146 74 146H166Q188 146 174 62Z" fill="${PALE}" ${EDGE}/><path d="M66 62q54 16 108 0" fill="none" ${EDGE}/>${card(120, 40, '318', WHITE, -8, 62, 48)}${word(120, 122, 21, '1〜1000')}`,
     `${floor()}${[['318', 34], ['95', 100], ['640', 166]].map(([t, x]) => card(x as number, 104, t as string, t === '95' ? WHITE : HI, 0, 58, 58)).join('')}${[34, 166].map((x) => `<path d="M${x - 14} 48q0-28 14-28t14 28l5 7h-38z" fill="${WHITE}" ${EDGE}/><circle cx="${x}" cy="62" r="4.500" fill="${INK}"/>`).join('')}${word(219, 116, 30, '…')}`,

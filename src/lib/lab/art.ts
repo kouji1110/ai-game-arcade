@@ -200,7 +200,18 @@ function bell(): string {
   const tickets = Array.from({ length: 9 }, (_, i) => `<rect x="${-14 + i * 40}" y="150" width="33" height="62" rx="4" fill="${i === 4 ? HI : i < 4 ? PALE : GREY}"/>`).join('');
   return `${ground('#b3261e')}<path d="M160 14v18" stroke="${INK}" stroke-width="8"/><path d="M106 118q10-14 12-44a42 42 0 0 1 84 0q2 30 12 44z" fill="${HI}"/><path d="M96 118h128" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><circle cx="160" cy="132" r="10" fill="${INK}"/><path d="M84 50q-16 22-10 48M236 50q16 22 10 48M62 40q-22 32-12 70M258 40q22 32 12 70" fill="none" stroke="${PALE}" stroke-width="6" stroke-linecap="round"/>${tickets}`;
 }
+/** Two hands, about to meet, before a hall of others: nothing says whether they do it together. */
+function hands(): string {
+  const palm = `<path d="M-13 74V22Q-15 8-9 4l2-44q1-8 7-8t7 8l1 34 3-42q1-8 7-8t7 8l1 44 5-32q2-7 8-6t6 9l-6 54q2 22-8 36v40z" fill="${HI}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+  let far = '';
+  for (let row = 0; row < 5; row++) for (let col = 0; col < 13; col++) {
+    const [x, y, gap] = [14 + col * 25 + (row % 2) * 12, 22 + row * 40, 2 + ((col * 7 + row * 5) % 9)];
+    far += `<path d="M${x - gap} ${y + 9}l-2-18M${x + gap} ${y + 9}l2-18" stroke="#4fb0a5" stroke-width="5" stroke-linecap="round"/>`;
+  }
+  return `${ground('#17443f')}${far}<g transform="translate(112 112) rotate(16)">${palm}</g><g transform="translate(208 112) scale(-1 1) rotate(16)">${palm}</g>`;
+}
 const ART: Record<string, () => string> = {
+  hakushu: hands,
   kiroku: bell,
   kensa: crowd,
   erebeta: lift,

@@ -1,0 +1,52 @@
+<!-- 指揮者がカメ: 「カメ」の字が、ぜんぶ指揮棒。メの長い1本を、カメがにぎって、上げたまま、くもの巣がはっている -->
+<style>body{background:#4a2350}canvas{position:absolute;inset:0;width:600px;height:800px}</style>
+<canvas id="k" width="1200" height="1600"></canvas>
+<script type="module">
+await document.fonts.load('400 100px "Stick"','指揮者が');
+const c=document.getElementById('k').getContext('2d');c.scale(2,2);c.lineCap='round';c.lineJoin='round';
+c.fillStyle='#4a2350';c.fillRect(0,0,600,800);
+// カーテンのひだ
+for(let i=0;i<12;i++){c.fillStyle=i%2?'#552b5c':'#431e49';c.beginPath();c.moveTo(i*50,0);c.quadraticCurveTo(i*50+14,400,i*50-4,800);c.lineTo(i*50+46,800);c.quadraticCurveTo(i*50+64,400,i*50+50,0);c.fill()}
+// 上からのあかり
+c.fillStyle='#ffecc2';c.beginPath();c.moveTo(250,0);c.lineTo(420,0);c.lineTo(640,800);c.lineTo(20,800);c.closePath();c.globalAlpha=.13;c.fill();c.globalAlpha=1;
+c.fillStyle='#ffcf6b';c.beginPath();c.ellipse(236,744,300,60,0,0,7);c.fill();
+// 台
+c.fillStyle='#8a4b2a';c.beginPath();c.roundRect(70,716,330,60,8);c.fill();c.fillStyle='#b9693a';c.beginPath();c.roundRect(58,700,354,24,8);c.fill();
+// 指揮棒: 太い白い棒と、コルクの持ち手。a=持ち手, b=先
+const baton=(ax,ay,bx,by,w=30)=>{const d=Math.atan2(by-ay,bx-ax),l=Math.hypot(bx-ax,by-ay);c.save();c.translate(ax,ay);c.rotate(d);
+ c.fillStyle='rgba(30,10,36,.42)';c.beginPath();c.moveTo(6,-w*.42+9);c.lineTo(l,-w*.2+9);c.lineTo(l,w*.2+9);c.lineTo(6,w*.42+9);c.fill();
+ c.fillStyle='#fffaf0';c.beginPath();c.moveTo(0,-w*.46);c.lineTo(l,-w*.24);c.arc(l,0,w*.24,-1.57,1.57);c.lineTo(0,w*.46);c.fill();
+ c.fillStyle='#e8d9c4';c.beginPath();c.moveTo(0,w*.14);c.lineTo(l,w*.07);c.lineTo(l,w*.24);c.lineTo(0,w*.46);c.fill();
+ c.fillStyle='#e39a4a';c.beginPath();c.ellipse(-4,0,w*1.15,w*.68,0,0,7);c.fill();c.fillStyle='#c57d31';c.beginPath();c.ellipse(-8,w*.26,w*.95,w*.34,0,0,7);c.fill();
+ c.fillStyle='#9c5d20';for(const[p,q]of[[-20,-6],[-4,6],[12,-7],[-14,9]]){c.beginPath();c.arc(p,q,2.6,0,7);c.fill()}c.restore()};
+// カ
+baton(286,262,56,262);baton(56,520,178,170,32);baton(238,424,284,262,28);
+// メ の短い1本
+baton(520,452,378,300,30);
+// カメ（うしろ姿）。甲らは、えんび服
+const G='#86a64c',GD='#6b8a39';
+c.save();c.translate(228,706);c.scale(.93,.93);
+c.fillStyle=GD;for(const k of[-1,1]){c.beginPath();c.ellipse(k*52,-6,33,20,0,0,7);c.fill()}
+// 頭
+c.fillStyle=G;c.beginPath();c.roundRect(-20,-212,40,66,16);c.fill();c.beginPath();c.ellipse(0,-232,37,42,0,0,7);c.fill();
+// 左腕（おろした手）
+c.save();c.translate(-82,-104);c.rotate(.5);c.beginPath();c.ellipse(0,26,20,42,0,0,7);c.fill();c.restore();
+c.fillStyle='#17131c';c.beginPath();c.ellipse(0,-94,96,92,0,0,7);c.fill();
+c.beginPath();c.moveTo(-68,-46);c.lineTo(-54,14);c.lineTo(-5,-16);c.lineTo(5,-16);c.lineTo(54,14);c.lineTo(68,-46);c.fill();
+c.strokeStyle='#5d5169';c.lineWidth=5;c.beginPath();c.moveTo(0,-184);c.lineTo(0,-146);c.moveTo(0,-146);c.lineTo(40,-122);c.lineTo(40,-76);c.lineTo(0,-52);c.lineTo(-40,-76);c.lineTo(-40,-122);c.closePath();c.moveTo(40,-122);c.lineTo(80,-142);c.moveTo(-40,-122);c.lineTo(-80,-142);c.moveTo(40,-76);c.lineTo(84,-54);c.moveTo(-40,-76);c.lineTo(-84,-54);c.moveTo(0,-52);c.lineTo(0,-16);c.stroke();
+c.fillStyle='#fff';c.beginPath();c.roundRect(-28,-192,56,16,8);c.fill();
+c.fillStyle='#c9b9d2';for(const k of[-9,9]){c.beginPath();c.arc(k,-36,4.500,0,7);c.fill()}
+c.restore();
+// 上げた腕 → メの長い1本
+c.strokeStyle=G;c.lineWidth=40;c.beginPath();c.moveTo(300,600);c.quadraticCurveTo(338,560,302,522);c.stroke();
+baton(300,508,540,196,32);
+c.fillStyle=G;c.beginPath();c.ellipse(294,516,30,25,-.9,0,7);c.fill();c.strokeStyle=GD;c.lineWidth=4;for(const k of[-9,3,15]){c.beginPath();c.moveTo(282+k,500+k*.7);c.lineTo(296+k,516+k*.7);c.stroke()}
+// くもの巣: 頭と、棒のあいだ
+c.strokeStyle='rgba(255,255,255,.78)';c.lineWidth=1.8;
+const P=(t)=>[322+(500-322)*t,480+(248-480)*t],Q=(t)=>[370+(432-370)*t,474+(372-474)*t];
+const O=[372,592];for(const t of[.12,.27,.42,.57,.7]){const[x,y]=P(t);c.beginPath();c.moveTo(...O);c.lineTo(x,y);c.stroke()}
+for(const r of[.3,.5,.7,.88]){c.beginPath();[.12,.27,.42,.57,.7].forEach((t,i,a)=>{const[x,y]=P(t),px=O[0]+(x-O[0])*r,py=O[1]+(y-O[1])*r;if(!i)c.moveTo(px,py);else{const[xx,yy]=P((t+a[i-1])/2);c.quadraticCurveTo(O[0]+(xx-O[0])*r*.86,O[1]+(yy-O[1])*r*.86,px,py)}});c.stroke()}
+c.fillStyle='#1c1220';c.beginPath();c.arc(398,468,7,0,7);c.fill();c.beginPath();c.arc(398,457,4.500,0,7);c.fill();c.strokeStyle='#1c1220';c.lineWidth=2;for(const k of[-1,1])for(const d of[-6,0,6]){c.beginPath();c.moveTo(398,466+d*.5);c.quadraticCurveTo(398+k*11,460+d,398+k*15,470+d*1.3);c.stroke()}
+// 題の上
+c.textAlign='center';c.font='400 118px "Stick"';c.fillStyle='#ffecc2';c.strokeStyle='#ffecc2';c.lineWidth=4.500;c.fillText('指揮者が',300,130,540);c.strokeText('指揮者が',300,130,540);
+</script>

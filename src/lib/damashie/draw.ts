@@ -1,5 +1,6 @@
 import { kotatsu } from './kotatsu.ts';
 import { ROUND, holeSpans, lead, pickLead, voices, whistleHz } from './oto.ts';
+import { RING, hueAt, turnAt } from './iro.ts';
 import { dots } from './walk.ts';
 import { joinBase } from '../paths.ts';
 
@@ -639,4 +640,18 @@ const takoyaki: Draw = (c, k) => {
   }
   c.restore();
 };
-export const DRAW: Record<string, Draw> = { takoyaki, tama, kage, ashi, mawaru, kabe, uzu, ugoku, kieru, tooku, rouka, ten, agari, kuchibue, korogaru, kotatsu };
+const iro: Draw = (c, k, t) => {
+  fill(c, '#3b3e46');
+  const turn = turnAt(ease(k), t);
+  const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+  RING.forEach(({ x, y }, i) => {
+    c.fillStyle = `hsl(${hueAt(i, t).toFixed(1)}, 78%, 62%)`;
+    c.beginPath();
+    c.arc(500 + x * cos - y * sin, 375 + x * sin + y * cos, 18, 0, 7);
+    c.fill();
+  });
+  c.fillStyle = '#fff';
+  c.fillRect(482, 372, 36, 6);
+  c.fillRect(497, 357, 6, 36);
+};
+export const DRAW: Record<string, Draw> = { iro, takoyaki, tama, kage, ashi, mawaru, kabe, uzu, ugoku, kieru, tooku, rouka, ten, agari, kuchibue, korogaru, kotatsu };

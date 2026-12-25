@@ -11,7 +11,7 @@ import { GLOW, INK, at, circ, land, lights, line, path, put, rect, words } from 
 
 type Empty = 'yane' | 'oke' | 'kasa' | 'jihanki' | 'isu';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-    [842, 456, 'yane'], [1082, 456, 'kasa'], [1320, 456, 'isu'],
+    [1082, 456, 'kasa'], [1320, 456, 'isu'],
 ];
 
 const SKIN = '#2c4a6a';
@@ -171,6 +171,19 @@ function kiroku(x: number, y: number) {
   lights.push(path(`M${x - 28} ${y - 42}q4-46 28-46t28 46l6 8h-68Z`, '#ffe08a66'));
 }
 
+/** 合唱のホール: 幕のあいた舞台に、3段の人と、手を上げたままのカメ */
+function hall(x: number, y: number) {
+  put(path(`M${x - 84} ${y}v-84Q${x} ${y - 158} ${x + 84} ${y - 84}V${y}Z`, '#4a2350') + line(`M${x - 84} ${y}v-84Q${x} ${y - 158} ${x + 84} ${y - 84}V${y}`, INK, 3) + path(`M${x - 66} ${y - 10}v-68Q${x} ${y - 132} ${x + 66} ${y - 78}v68Z`, '#ffecc2'));
+  const robe = ['#f27d72', '#f6b73c', '#4fb0a5'];
+  for (let row = 2; row >= 0; row--) for (let col = 0; col < 3; col++) for (const d of [-8, 8]) {
+    const [px, py] = [x + (col - 1) * 38 + d, y - 24 - row * 22];
+    put(path(`M${px - 8} ${py + 17}q0-13 8-13t8 13Z`, robe[col]!) + circ(px, py, 6.5, ['#f6c79b', '#ffd9b3', '#e9b083'][(col + row + (d > 0 ? 1 : 0)) % 3]!) + path(`M${px - 6.5} ${py - 1}a6.5 6.5 0 0 1 13 0Z`, ['#2b1a24', '#8b8791', '#6b3f2a'][(col * 2 + row + (d > 0 ? 1 : 0)) % 3]!) + circ(px, py + 3.200, 1.900, '#7d1f2d'));
+  }
+  put(path(`M${x - 66} ${y - 6}v-74q20 0 16 26-3 30-16 48ZM${x + 66} ${y - 6}v-74q-20 0-16 26 3 30 16 48Z`, '#a13a55') + rect(x - 84, y - 9, 168, 9, '#8a4b2a'));
+  put(circ(x + 74, y - 17, 11, INK) + circ(x + 74, y - 32, 6, '#86a64c') + line(`M${x + 80} ${y - 22}l7-10`, '#86a64c', 5) + line(`M${x + 87} ${y - 32}l3-16`, '#ffffff', 2.500));
+  lights.push(path(`M${x - 66} ${y - 10}v-68Q${x} ${y - 132} ${x + 66} ${y - 78}v68Z`, '#ffdf9a55') + circ(x, y - 104, 5, GLOW));
+}
+
 export function drawKujira() {
   land(shallows(-720, 2160, 'wide', 0, 560));
   whale();
@@ -179,7 +192,7 @@ export function drawKujira() {
   const homes: readonly (readonly [string, number, number, (x: number, y: number) => void])[] = [
     ['page:zukan/umi/', 122, 456, umi], ['page:radio/hako/', 600, 196, otayori], ['page:zukan/musubi/', 600, 456, musubi], ['page:zukan/mikuro/', 1082, 196, mikuro],
     ['page:lab/kiroku/', 842, 196, kiroku],
-    ['game:maigo-kakari', 362, 196, maigo], ['game:shiritori', 382, 456, shiritori],
+    ['game:maigo-kakari', 362, 196, maigo], ['game:shiritori', 382, 456, shiritori], ['game:shikisha-kame', 842, 456, hall],
   ];
   for (const [ref, x, y, draw] of homes) {
     at(ref);

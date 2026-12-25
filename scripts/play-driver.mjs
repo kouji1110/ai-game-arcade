@@ -1,6 +1,7 @@
 /**
  * 試遊のための、画面の係: node scripts/play-driver.mjs <port> <写真の置き場所>
  * /open?url=…[&freeze=1][&keep=1][&w=1440&h=900]（900より広いと、マウスのパソコン）  /tap?x=&y=[&ms=]  /drag?x0=&y0=&x1=&y1=[&hold=][&ms=]  /move  /up  /wait?ms=  /scroll?y=
+ * /path?s=x,y,ms;x,y,ms;…[&keep=1]（指をつけたまま、つぎつぎに動かす。ms はその点まで行く時間）
  * /type?text=[&clear=1]（さいごに押した欄に入れる）  /copied（コピーされた文を返す）
  * freeze のときは、求められたぶんだけ時計が進む。keep なら、同じブラウザのまま（記録を残して）別のページをひらく。
  */
@@ -76,6 +77,22 @@ http
         const w = +(g('ms') || 300);
         frozen ? await p.clock.runFor(w) : await p.waitForTimeout(w);
         out = await shot();
+      } else if (a == '/path') {
+        // One finger (or the mouse) through many points: s=x,y,ms;x,y,ms;… (ms = how long the way to that point takes; the first is where it goes down)
+        const pts = (g('s') ?? '').split(';').filter(Boolean).map((t) => t.split(',').map(Number));
+        let [x, y] = pts[0];
+        await p.mouse.move(x, y);
+        await p.mouse.down();
+        for (const [nx, ny, ms = 100] of pts.slice(1)) {
+          const n = Math.max(1, Math.round(ms / 25));
+          for (let i = 1; i <= n; i++) {
+            await p.mouse.move(x + ((nx - x) * i) / n, y + ((ny - y) * i) / n);
+            frozen ? await p.clock.runFor(ms / n) : await p.waitForTimeout(ms / n);
+          }
+          [x, y] = [nx, ny];
+        }
+        out = await shot();
+        if (g('keep') != '1') await p.mouse.up();
       } else if (a == '/up') {
         await p.mouse.up();
         const w = +(g('ms') || 300);

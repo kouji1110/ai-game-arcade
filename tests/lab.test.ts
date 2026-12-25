@@ -9,6 +9,7 @@ import { chanceNone, own, parties, ringSwap, shuffle } from '../src/lib/lab/kouk
 import { board, rides } from '../src/lib/lab/seki';
 import { DICE, answerTo, arrows, odds, toss, totals } from '../src/lib/lab/saikoro';
 import { bestPass, chance as getLargest, rankOf, run as boxes100, take, widths } from '../src/lib/lab/mikan';
+import { EDGE, FAST, SLOW, settle, together } from '../src/lib/lab/hakushu';
 import { draw as tickets, expected as bells, meanRecords, records, TICKETS } from '../src/lib/lab/kiroku';
 import { needed, share, start, walk, wetWalks } from '../src/lib/lab/kasa';
 import { CARDS, PAIRS, PULL, follow, kept, named, namedByLuck, newPack, pulls, riffle, shuffled, tally, type Way } from '../src/lib/lab/kiru';
@@ -764,5 +765,17 @@ describe('いままでで一番', () => {
     expect(mean).toBeCloseTo(bells(100), 0);
     expect(meanRecords(rnd, 0)).toBeCloseTo(5.2, 0);
     expect(meanRecords(rnd, 1)).toBeGreaterThan(8);
+  });
+});
+
+describe('だれも合図しない拍手', () => {
+  it('stays a noise up to 5 and is one clap from 6 on, for any crowd', () => {
+    for (const seed of [3, 71]) for (let knob = 0; knob <= 10; knob++) {
+      const { r } = settle(random(seed + knob), knob);
+      if (knob <= 5) expect(r, `${knob}`).toBeLessThan(0.25);
+      else expect(r, `${knob}`).toBeGreaterThan(0.8);
+    }
+    expect(EDGE).toBeCloseTo(4 * (FAST - SLOW), 5);
+    expect(together(new Float64Array([1, 1, 1])).r).toBeCloseTo(1, 9);
   });
 });
