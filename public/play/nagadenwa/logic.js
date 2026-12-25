@@ -47,8 +47,8 @@ export const TOPICS = [
     '火曜日は卵が安いでしょ。|u',
     'けさ、開店前に並んだら、',
     'わたしが一番乗りだったのよ！|h',
-    'なのに、お財布を家に忘れてて。|a',
-    '取りに帰ったら、もう売り切れ。|a',
+    'なのに、お財布を家に忘れてたの！|a',
+    '取りに帰ったら、もう売り切れよ！|a',
     '早起きは三文の得って、うそよね。|u',
   ],
   [
@@ -57,13 +57,13 @@ export const TOPICS = [
     'お医者さんに行ったら、',
     '年のせいですねって、それだけ。|a',
     'そんなの、言われなくても分かるわよね。|u',
-    'でもその先生、わたしより十も上なのよ！|h',
+    'でもその先生、わたしより十も上なんですって。|h',
   ],
   [
     '町内会の旅行、ことしは温泉でしょ。|u',
     'バスの席を決めるくじでね、',
     '会長さんのとなりを引いちゃったの。|a',
-    'あの人、ずっと演歌を歌うのよ。|a',
+    'あの人、ずっと演歌を歌うのよ！|a',
     'ところが帰りのバスで、',
     '会長さん、声がぴたっと出なくなったの！|h',
     '行きで歌いすぎたのね。|u',
@@ -74,29 +74,29 @@ export const TOPICS = [
     'そしたら、まさかの飼い犬だったの！|h',
     '犬にどうやってできるのって思うでしょ。|u',
     'それなのに最終回、録画しそこねちゃって。|a',
-    'だから、どうやったのか分からないまま。|a',
+    '気になって、夜も眠れないのよ！|a',
   ],
   [
     '年末の宝くじ、ことしも買ったの、',
     '十枚買ったらね、',
-    'なんと、一万円が当たったのよ！|h',
+    '一万円、当たってたの。|h',
     'お祝いに、帰りにおすしを食べたの。|u',
-    'そしたら、ちょうど一万円だったのよ。|a',
+    'そしたら、一万円がぜんぶ消えちゃったのよ！|a',
     'まあ、おいしかったからいいのよね。|u',
   ],
   [
     'おとなりの田中さん、車を買いかえたのよ、',
     'まっ赤なスポーツカー！|h',
     'でも、おうちの車庫が狭くてね、',
-    '入れるたびに、こすってるの。|a',
+    '入れるたびに、こすってるのよ！|a',
     'ああいうのは、買う前に測るものよね。|u',
   ],
   [
     'そうそう、台所の電球が切れちゃって。|a',
     'いすに乗って替えようとしたら、',
     'いすがぐらっとしてね、',
-    'あぶなく落ちるところだったの。|a',
-    'でも見て、ちゃんとついたのよ！|h',
+    'あぶなく落ちるところだったのよ！|a',
+    'でも見て、ちゃんとついたのよ。|u',
     'あら、電話じゃ見えないわね。|u',
   ],
   [
@@ -110,7 +110,7 @@ export const TOPICS = [
   [
     'きょう、知らない人から手紙が来たのよ、',
     '開けてみたら、',
-    '五十年前の同級生だったの！|h',
+    '五十年前の、同級生からだったの。|h',
     'でも、名前を見ても思い出せなくて。|a',
     'ところが手紙の最後に、',
     '「給食のプリン、まだ返してもらってません」って！|h',
@@ -124,7 +124,44 @@ export const TOPICS = [
     'わたしの家だったの！|h',
     '甥っ子だったのよ、十年ぶりで分からなかったの。|u',
   ],
+  [
+    'きのう、歯医者さんに行ったの、',
+    '口を開けてるときに、話しかけてくるのよ。|a',
+    '「あがが」って答えたらね、',
+    'それで、話が通じちゃったの。|h',
+    'あの先生、慣れてるのよね。|u',
+  ],
+  [
+    '町内の、ラジオ体操があるでしょ。|u',
+    'けさは、わたしと会長さんの二人だけでね、',
+    'ラジオを持ってくる人が、お休みだったの。|a',
+    'そしたら会長さん、曲をぜんぶ口で歌ったのよ！|h',
+    'わたし、第二までやらされたのよ！|a',
+  ],
+  [
+    'このあいだ、スマホを買ったの。|u',
+    '孫に電話をかけたらね、',
+    'わたしの顔が、画面いっぱいに映ったのよ！|h',
+    '切りかたが分からなくて、',
+    '一時間、天井を映してたらしいの。|a',
+  ],
+  [
+    '商店街の福引き、やってるでしょ。|u',
+    'わたし、一等を当てたのよ！|h',
+    'お米が、三十キロ。|h',
+    '歩いて来てたから、',
+    '休み休み、二時間かけて帰ったの。|a',
+  ],
 ];
+/** その日のころだけの話。from〜to は月日（年をまたいでもよい）。 */
+export const SEASON = [
+  { from: 1220, to: 1231, lines: ['大そうじ、もう終わった？|u', 'わたし、きょう畳をあげたらね、', '昭和の新聞が出てきたのよ！|h', '読みはじめたら、日が暮れちゃったわよ！|a', '畳は、まだ立ててあるの。|a'] },
+  { from: 1226, to: 1231, lines: ['年賀状、もう書いたでしょ。|u', 'わたしはね、', '自分あてに一枚書いちゃったのよ。|a', 'もったいないから、そのまま出したわ。|u'] },
+  { from: 101, to: 107, lines: ['お正月に、孫が来たでしょ、', 'お年玉を渡そうとしたらね、', '逆に、わたしがもらっちゃったの！|h', 'もう、働いてるんですって。|h', 'わたし、年を数えまちがえてたのよ。|a'] },
+  { from: 101, to: 115, lines: ['お餅、まだ残ってるでしょ。|u', 'うちは、のしたら畳くらいになってね、', '切るのに、三日かかったの。|a', 'でも、まだ半分よ。|a'] },
+];
+/** 今日（月日の数、12月26日なら 1226）に話せる、その日のころの話。 */
+export const seasonal = (day) => SEASON.map((s, i) => ({ ...s, no: 100 + i })).filter((s) => day >= s.from && day <= s.to);
 export const CLOSING = 'あら、もうこんな時間。長々とごめんなさいね。おやすみなさい。';
 export const ANGRY = 'もういいわ。おやすみ。';
 export const TOPICS_PER_CALL = 6;
@@ -154,18 +191,37 @@ function parseLine(raw) {
   return bar < 0 ? { text: raw, kind: null } : { text: raw.slice(0, bar), kind: raw.slice(bar + 1) };
 }
 
-/** o: first（はじめての人の電話）, rnd, on(音や合図の名前, 値) */
-export function createCall({ first = false, rnd = Math.random, on = () => {} } = {}) {
-  const topics = TOPICS.slice();
+/** 返事で変わる話が入る場所（何番めの話のあとか）。 */
+export const TALE_AFTER = 3;
+/** どの相づちでもいい所では、考える時間を長く。 */
+const THINK = 2.2;
+
+/**
+ * o: first（はじめての人の電話）, rnd, on(音や合図の名前, 値)
+ * tale: 返事で変わる話（tales.js）, before: 前の電話の話の続き（行のならび）, recent: このごろ聞いた話の番号, day: 月日の数
+ */
+export function createCall({ first = false, rnd = Math.random, on = () => {}, tale = null, before = null, recent = [], day = 0 } = {}) {
+  const topics = TOPICS.map((lines, no) => ({ lines, no }));
   for (let i = topics.length - 1; i > 0; i--) {
     const j = Math.floor(rnd() * (i + 1));
     [topics[i], topics[j]] = [topics[j], topics[i]];
   }
-  const script = first ? LESSON.map((l) => ({ ...l, topic: 0, lesson: true, no: 0, asked: 0 })) : OPENING.map((raw) => ({ ...parseLine(raw), topic: 0 }));
-  topics.slice(0, TOPICS_PER_CALL).forEach((topic, i) => topic.forEach((raw) => script.push({ ...parseLine(raw), topic: i + 1 })));
+  // このごろ聞いた話は、後ろへ。その日のころの話は、1つだけ前へ
+  topics.sort((a, b) => recent.lastIndexOf(a.no) - recent.lastIndexOf(b.no));
+  const now = seasonal(day).filter((s) => !recent.includes(s.no));
+  if (now.length) topics.splice(1, 0, now[Math.floor(rnd() * now.length)]);
+  const talk = topics.slice(0, TOPICS_PER_CALL);
+  const opening = before ? [OPENING[0], ...before] : OPENING;
+  const script = first ? LESSON.map((l) => ({ ...l, topic: 0, lesson: true, no: 0, asked: 0 })) : opening.map((raw) => ({ ...parseLine(raw), topic: 0 }));
+  if (before && !first) script.at(-1).heard = true;
+  talk.forEach((topic, i) => {
+    topic.lines.forEach((raw) => script.push({ ...parseLine(raw), topic: i + 1 }));
+    if (tale && i + 1 === TALE_AFTER) tale.ask.forEach((raw) => script.push({ ...parseLine(raw), topic: i + 1 }));
+  });
 
   const c = {
-    script, index: 0, phase: 'typing', time: 0, // time: この局面になってからの秒数
+    script, topics: talk.map((t) => t.no), chose: null, // chose: 返事で変わる話で、言った相づち
+    index: 0, phase: 'typing', time: 0, // time: この局面になってからの秒数
     shown: 0, transcript: [], mood: 60, score: 0, combo: 0, maxCombo: 0, good: 0, replies: 0,
     now: 0, talk: 0, // talk: 教えおわってからの通話の秒数
     slack: 0.6, asked: false, hold: 0, lastCut: -9,
@@ -183,6 +239,7 @@ export function createCall({ first = false, rnd = Math.random, on = () => {} } =
     if (line?.lesson) return { cps: 9, window: 4, prompt: 2, breath: 2 };
     const d = line ? line.topic : TOPICS_PER_CALL;
     const window = Math.max(0.95, 1.75 - d * 0.16);
+    if (line?.kind === '*') return { cps: 9, window: window * (1 + 1.2 * c.slack) * THINK, prompt: window * THINK, breath: 0.5 };
     return { cps: (9 + d * 1.6) * (1 - 0.28 * c.slack), window: window * (1 + 1.2 * c.slack), prompt: window * 0.5, breath: Math.max(0.28, 0.5 - d * 0.04) };
   }
   const go = (phase) => {
@@ -225,6 +282,7 @@ export function createCall({ first = false, rnd = Math.random, on = () => {} } =
   }
   function next() {
     const taught = script[c.index].lesson;
+    if (script[c.index].heard) on('heard');
     c.index++;
     if (taught && !script[c.index].lesson) {
       c.lessonEnd = c.now;
@@ -268,6 +326,14 @@ export function createCall({ first = false, rnd = Math.random, on = () => {} } =
     return true;
   }
 
+  /** どの相づちでもいい所: 言ったとおりに、トミさんが動く。 */
+  function choose(kind) {
+    c.chose = kind;
+    const { topic } = script[c.index];
+    script.splice(c.index + 1, 0, ...tale[kind].go.map((raw) => ({ ...parseLine(raw), topic })));
+    on('chose', kind);
+  }
+
   function reply(kind) {
     if (KINDS.indexOf(kind) >= c.onStage || c.ended || c.phase === 'closing' || c.phase === 'after') return;
     const line = script[c.index];
@@ -277,7 +343,7 @@ export function createCall({ first = false, rnd = Math.random, on = () => {} } =
       return;
     }
     c.replies++;
-    const right = kind === line.kind;
+    const right = line.kind === '*' || kind === line.kind;
     const p = pace();
     put({ text: LABEL[kind], who: 'me', bad: !right });
     if (right) {
@@ -305,6 +371,7 @@ export function createCall({ first = false, rnd = Math.random, on = () => {} } =
         c.flash = { text: 'すこし遅い', t: c.now };
         on('ok');
       }
+      if (line.kind === '*') choose(kind);
     } else {
       wrong('word', line.kind, kind);
       aside(WRONG[line.kind + '>' + kind]);
@@ -345,6 +412,12 @@ export function createCall({ first = false, rnd = Math.random, on = () => {} } =
     }
     c.replies++;
     quiet();
+    if (line.kind === '*') {
+      // だまっていれば、「うん」と受けとられる
+      choose('u');
+      feel(-11);
+      return go('after');
+    }
     wrong('late', line.kind, null);
     feel(-11);
     go('after');

@@ -494,6 +494,23 @@ export function breakOf(w) {
 }
 
 /** 石けん1個を、はじいてから止まるまで通して計算する（AIがさがすときと、検査で使う）。 */
+/** いまこの向きにはじくと、はじめの1人がどちらへすべるか。その人の、すべりはじめの道（px で reach まで）。だれにも当たらなければ null。 */
+export function foresee(w, dx, dy, reach = 64) {
+  const { bath, ...rest } = w;
+  const g = { ...structuredClone(rest), bath };
+  if (!shoot(g, dx, dy)) return null;
+  let who = null;
+  const path = [];
+  for (let i = 0; i < 420 && g.busy; i++) {
+    step(g);
+    who ??= g.people.find((p) => p.st === 'slide') ?? null;
+    if (!who) continue;
+    path.push([who.x, who.y]);
+    const [x, y] = path[0];
+    if (who.st !== 'slide' || (who.x - x) ** 2 + (who.y - y) ** 2 > reach * reach) break;
+  }
+  return path.length > 4 ? path : null;
+}
 export function run(bath, shot, limit = 120 * 60, turn = 0) {
   const w = open(bath, turn);
   while (w.t < limit && !over(w)) {

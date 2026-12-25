@@ -1,9 +1,9 @@
 import { BATHS } from './baths.js';
 import { BEST } from './best.js';
 import { DAILY } from './daily.js';
-import { aimLine, at, band, broke, bubble, ghost, room, scene, soapShape, word } from './draw.js';
+import { aimLine, at, band, broke, bubble, ghost, room, scene, slideTo, soapShape, word } from './draw.js';
 import { dailyNo, make } from './make.js';
-import { DT, L, SOAPS, W, breakOf, canShoot, goalOf, open, shoot, step, total } from './sim.js';
+import { DT, L, SOAPS, W, breakOf, canShoot, foresee, goalOf, open, shoot, step, total } from './sim.js';
 import { sfx, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -340,7 +340,7 @@ function settled() {
     return;
   }
   look = 1.5;
-  say(w.fallen ? `いまの1個で${w.fallen}人。立ったら、もう1個` : 'だれもすべらなかった。もう1個');
+  say(w.fallen ? `${w.fallen}人。立ったら、もう1個。いちばん多い1個が記録` : 'だれもすべらなかった。もう1個');
 }
 /** みんな立って、もとの所へもどる。桶もつみなおす。 */
 function stand() {
@@ -475,10 +475,13 @@ function paint(c, v, live) {
     if (aim && aim.len >= 12) wob = Math.sin(clock * 40) * 0.05 * (aim.len / 100);
     soapShape(c, sx, sy, wob, k * 1.15);
   }
+  // はじめの1人が、どちらへすべるか。その先は、読む
+  const first = live && !replay && !ended && !rise && canShoot(w) && aim && aim.len >= 12 && ahead();
   scene(c, v, live && rise ? rising() : w, clock, { frac: live ? Math.min(1, acc) : 0, look: w.busy ? lastSoap : null });
+  if (first) slideTo(c, v, first);
   // どこで切れたか。止まったあとと、終わりの床に
   const cut = live && !replay && (look > 0 ? last?.cut : ended?.top.cut);
-  if (cut) broke(c, v, cut, look > 0 ? 0.8 + 0.2 * Math.sin(clock * 9) : 0.9);
+  if (cut) broke(c, v, cut, look > 0 ? 0.8 + 0.2 * Math.sin(clock * 9) : 0.9, (look > 0 ? w.fallen : ended.top.n) >= goal ? '全員まで、あと少し！' : 'あと少し！');
   c.fillStyle = '#d6f1ff';
   for (const d of drops) {
     const [x, y] = at(v, d.x, d.y);
@@ -496,6 +499,13 @@ function paint(c, v, live) {
       word(c, X, Math.max(16, y - u * 14), q.text, q.size * grow, q.tilt, q.color, u > 0.75 ? (1 - u) * 4 : 1);
     }
   }
+}
+let seen = { key: '', at: -1, path: null };
+/** ねらいが変わったとき（動く人がいるので、止めていても1秒に10回）だけ、計算しなおす。 */
+function ahead() {
+  const key = `${aim.dx.toFixed(1)},${aim.dy.toFixed(1)},${tries.length},${where}`;
+  if (key !== seen.key || clock - seen.at > 0.1 || clock < seen.at) seen = { key, at: clock, path: foresee(w, aim.dx, aim.dy) };
+  return seen.path;
 }
 function water(c, v) {
   c.strokeStyle = 'rgba(255,255,255,0.5)';
@@ -758,6 +768,7 @@ function rules(then) {
   $('card').innerHTML = `<h2 id="cardTitle">遊び方</h2>
     <ol class="how">
       <li>画面のどこでも引いてはなす。石けんが逆へすべる</li>
+      <li>ねらうと出るピンクの矢印は、はじめの1人がすべる向き</li>
       <li>ふんだ人はすべる。すべった人にぶつかった人もすべる</li>
       <li>石けんは3個。1個ごとにみんな立ってやりなおす</li>
       <li>数えるのは、1個でいちばん多くすべった人数。1個で全員をめざす</li>

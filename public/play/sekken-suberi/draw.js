@@ -406,6 +406,25 @@ export function aimLine(c, v, bath, dx, dy, pull, t, people = []) {
   }
 }
 /** 前の1個の道と、止まった所。つぎにねらうとき、床にうすく残っている */
+export function slideTo(c, v, path) {
+  const pts = path.map(([x, y]) => at(v, x, y));
+  const [ex, ey] = pts.at(-1);
+  const [bx, by] = pts[Math.max(0, pts.length - 6)];
+  const d = Math.sqrt((ex - bx) ** 2 + (ey - by) ** 2) || 1;
+  const [ux, uy] = [(ex - bx) / d, (ey - by) / d];
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  for (const [w, color] of [[10, INK], [6, '#ff8fab']]) {
+    c.strokeStyle = color;
+    c.lineWidth = w;
+    c.beginPath();
+    pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+    c.moveTo(ex - ux * 11 - uy * 10, ey - uy * 11 + ux * 10);
+    c.lineTo(ex, ey);
+    c.lineTo(ex - ux * 11 + uy * 10, ey - uy * 11 - ux * 10);
+    c.stroke();
+  }
+}
 export function ghost(c, v, g, alpha) {
   if (g.path.length < 2) return;
   c.save();
@@ -433,7 +452,7 @@ export function ghost(c, v, g, alpha) {
   c.restore();
 }
 /** つながりが切れた所: いちばん近くまで行った人と、立ったままの人のあいだ */
-export function broke(c, v, q, alpha) {
+export function broke(c, v, q, alpha, text) {
   const a = at(v, q.x, q.y);
   const b = at(v, q.tx, q.ty);
   c.save();
@@ -454,5 +473,6 @@ export function broke(c, v, q, alpha) {
   }
   c.restore();
   // 赤い丸だけでは、何の印か分からなかった
-  word(c, Math.max(38, Math.min(innerWidth - 38, b[0])), b[1] + q.r * 0.55 + 20, 'あと少し！', 15, 0, '#ffffff', alpha);
+  const half = text.length * 7.5;
+  word(c, Math.max(half, Math.min(innerWidth - half, b[0])), b[1] + q.r * 0.55 + 20, text, 15, 0, '#ffffff', alpha);
 }

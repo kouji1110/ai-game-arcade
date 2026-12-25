@@ -1,0 +1,66 @@
+/* 近所のできごと: 自分の相づちで起きたことの一覧 */
+#told {
+  width: min(100% - 24px, 460px);
+  max-height: calc(100% - 24px);
+  box-sizing: border-box;
+  padding: 22px 20px 16px;
+  overflow-y: auto;
+  touch-action: pan-y;
+  border: 0;
+  border-radius: 28px;
+  background: #fff;
+  color: #0f1014;
+  font: 500 15px/1.55 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', sans-serif;
+}
+#told::backdrop {
+  background: rgba(15, 16, 20, 0.55);
+}
+#told h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 900;
+}
+#told p {
+  margin: 4px 0 0;
+}
+#told ul {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+#told li {
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: #ffd3e1;
+}
+#told h3 {
+  margin: 0 0 2px;
+  font-size: 16px;
+  font-weight: 900;
+}
+#told li p {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+}
+#told .yet {
+  color: rgba(15, 16, 20, 0.66);
+}
+.told-go {
+  position: sticky;
+  bottom: 0;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #ffe500;
+  color: #0f1014;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 900;
+}
+.told-go:focus-visible {
+  outline: 3px solid #0f1014;
+  outline-offset: -5px;
+}

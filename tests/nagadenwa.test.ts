@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CLOSING, GRACE, LESSON, OPENING, TOPICS, createCall, lastWord } from '../public/play/nagadenwa/logic.js';
+import { CLOSING, GRACE, LESSON, OPENING, SEASON, TOPICS, createCall, lastWord } from '../public/play/nagadenwa/logic.js';
+import { NOTES, TALES, memoryOf, outcome, taleFor } from '../public/play/nagadenwa/tales.js';
 
 type Kind = 'u' | 'h' | 'a';
 const DT = 1 / 30;
@@ -27,9 +28,10 @@ function talk(seed: number, after: number, say: (c: Call) => Kind | null, first 
 }
 const right = (c: Call) => c.line().kind as Kind;
 
+const call = createCall as unknown as (o: object) => Call;
 describe('相づち長電話', () => {
   it('has a reply for every line that stops, and none for a line that runs on', () => {
-    for (const raw of [...OPENING, ...TOPICS.flat()] as string[]) {
+    for (const raw of [...OPENING, ...TOPICS.flat(), ...(SEASON as any[]).flatMap((x) => x.lines), ...(TALES as any[]).flatMap((t) => ['u', 'h', 'a'].flatMap((k) => [...t[k].go, ...t[k].next]))] as string[]) {
       const [text, kind] = raw.split('|');
       expect(Boolean(kind), raw).toBe(!text!.endsWith('、'));
       if (kind) expect('uha', raw).toContain(kind);
@@ -107,5 +109,60 @@ describe('相づち長電話', () => {
     expect(c.ended).toBe('happy');
     expect(c.onStage).toBe(3);
     expect(c.misses).toHaveLength(0);
+  });
+
+  it('has one story in a call that goes the way of the reply, whichever it is, also of none', () => {
+    for (const tale of TALES as any[])
+      for (const kind of ['u', 'h', 'a', null] as const) {
+        const c = call({ rnd: dice(6), tale }) as Call;
+        c.begin();
+        for (let i = 0; i < 30 * 400 && !c.ended; i++) {
+          if (c.phase === 'window' && c.time > 0.3) {
+            const due = c.line().kind;
+            if (due !== '*') c.reply(due);
+            else if (kind) c.reply(kind);
+          }
+          c.step(DT);
+        }
+        expect(c.ended).toBe('happy');
+        expect(c.chose).toBe(kind ?? 'u');
+        expect(c.misses).toHaveLength(0);
+        expect(c.script.map((l: any) => l.text)).toContain(tale[c.chose].go[0].split('|')[0]);
+      }
+  });
+
+  it('begins with what came of the last reply, and has told all of it after as many calls as there are endings', () => {
+    let memory = memoryOf(null) as any;
+    const met: string[] = [];
+    for (let n = 0; n <= NOTES; n++) {
+      const tale = taleFor(memory) as any;
+      if (memory.wait) {
+        const c = call({ tale, before: outcome(memory.wait).next, on: (name: string) => name === 'heard' && memory.heard.push(memory.wait) }) as Call;
+        c.begin();
+        for (let i = 0; i < 30 * 60 && c.line().topic === 0; i++) {
+          if (c.phase === 'window') c.reply(c.line().kind);
+          c.step(DT);
+        }
+        met.push(memory.wait);
+        expect(memory.heard).toContain(memory.wait);
+      }
+      const kind = ['u', 'h', 'a'].find((k) => !met.includes(`${tale.id}:${k}`));
+      expect(tale.id).not.toBe(memory.last);
+      memory = { ...memory, last: tale.id, wait: `${tale.id}:${kind}` };
+    }
+    expect(new Set(memory.heard).size).toBe(NOTES);
+  });
+
+  it('does not tell again what was told in the last call, and has something of the season only then', () => {
+    const one = call({ rnd: dice(8) }) as Call;
+    const two = call({ rnd: dice(9), recent: one.topics }) as Call;
+    expect(two.topics.filter((t: number) => one.topics.includes(t))).toEqual([]);
+    const said = (day: number, recent: number[] = []) => (call({ rnd: dice(8), day, recent }) as Call).script.some((l: any) => (SEASON as any[]).some((x) => x.lines.some((raw: string) => raw.startsWith(l.text))));
+    expect([1228, 103, 611].map((day) => said(day))).toEqual([true, true, false]);
+    expect(said(1228, [100, 101])).toBe(false);
+  });
+
+  it('reads back only a memory it knows', () => {
+    expect(memoryOf({ wait: 'x:u', heard: ['daikon:h', 'daikon:h', 3], topics: ['a', 2], last: 'x' })).toEqual({ wait: null, heard: ['daikon:h'], topics: [2], last: null });
   });
 });

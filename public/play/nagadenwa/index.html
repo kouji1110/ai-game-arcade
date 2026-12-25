@@ -42,6 +42,7 @@
     </style>
     <link rel="stylesheet" href="poster.css" />
     <link rel="stylesheet" href="title.css" />
+    <link rel="stylesheet" href="told.css" />
     <script src="phrase.js" defer></script>
   </head>
   <body>
@@ -58,6 +59,7 @@
           <button class="poster-btn main" id="goPlay"><b>電話に出る</b><span id="goSub"></span></button>
           <div class="poster-row">
             <button class="poster-link" id="goHelp">遊び方</button>
+            <button class="poster-link" id="goTold" hidden>できごと</button>
             <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
           </div>
         </div>
@@ -76,8 +78,15 @@
         </div>
       </div>
     </div>
+    <dialog id="told" aria-labelledby="toldTitle">
+      <h2 id="toldTitle">近所のできごと</h2>
+      <p id="toldLead"></p>
+      <ul id="toldList"></ul>
+      <form method="dialog"><button class="told-go">とじる</button></form>
+    </dialog>
     <script src="poster.js"></script>
     <script type="module">
+      import { NOTES, TALES, memoryOf, outcome, taleFor } from './tales.js';
       import { AGAIN, FOR, KINDS, LABEL, LESSON, createCall, lastWord } from './logic.js';
 
       // ---------------------------------------------------------------
@@ -150,6 +159,9 @@
       }
       let best = load('best', 0);
       let soundOn = load('sound', true);
+      /** 自分の相づちで近所に起きたこと（tales.js）。 */
+      let memory = memoryOf(load('told', null));
+      const remember = () => save('told', memory);
 
       // ---- Sound ----
       let actx = null;
@@ -215,8 +227,39 @@
         played: () => best > 0,
         sound: () => toggleSound(),
         refresh: () => {
-          document.getElementById('goSub').textContent = best > 0 ? 'さいこう ' + best + '点' : '夜の十時です';
+          document.getElementById('goSub').textContent = memory.wait ? outcome(memory.wait).name + 'の続き' : best > 0 ? 'さいこう ' + best + '点' : '夜の十時です';
+          const told = document.getElementById('goTold');
+          told.hidden = !memory.heard.length;
+          told.textContent = 'できごと ' + memory.heard.length;
         },
+      });
+
+      // ---- 近所のできごと ----
+      const told = document.getElementById('told');
+      document.getElementById('goTold').addEventListener('click', () => {
+        document.getElementById('toldLead').textContent = 'あなたの相づちで、こうなりました。' + NOTES + 'のうち' + memory.heard.length + '。';
+        const rows = TALES.filter((t) => memory.heard.some((k) => k.startsWith(t.id + ':'))).map((t) => {
+          const li = document.createElement('li');
+          const h = document.createElement('h3');
+          h.textContent = t.name;
+          li.append(h);
+          for (const kind of KINDS) {
+            const p = document.createElement('p');
+            const b = document.createElement('b');
+            const known = memory.heard.includes(t.id + ':' + kind);
+            b.textContent = LABEL[kind];
+            p.append(b, known ? t[kind].note : 'まだ聞いていません');
+            p.className = known ? '' : 'yet';
+            li.append(p);
+          }
+          return li;
+        });
+        document.getElementById('toldList').replaceChildren(...rows);
+        told.showModal();
+        told.scrollTop = 0;
+      });
+      told.addEventListener('click', (e) => {
+        if (e.target === told) told.close();
       });
 
       // ---- Input ----
@@ -232,6 +275,7 @@
       const TIP = { u: 'ふつうの話は「うん」', h: LESSON[3].tip, a: LESSON[4].tip };
 
       window.addEventListener('keydown', (e) => {
+        if (told.open) return;
         // タイトルのボタンの上では、Space・Enter はそのボタンを押す
         if (state === 'title' && poster.key(e)) return;
         if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Enter'].includes(e.code)) e.preventDefault();
@@ -292,6 +336,8 @@
       function startIfReady() {
         if (state === 'over' && stateTime > 1) startCall();
       }
+      let tale = null;
+      let continued = null; // この電話のはじめに聞いた続き
       function toTitle() {
         state = 'title';
         stateTime = 0;
@@ -300,11 +346,21 @@
       function startCall() {
         audio();
         const first = poster.first();
-        call = createCall({ first, on: hear });
+        tale = taleFor(memory);
+        continued = first ? null : memory.wait;
+        const d = new Date();
+        call = createCall({
+          first, on: hear, tale, recent: memory.topics,
+          before: continued && outcome(continued).next,
+          day: (d.getMonth() + 1) * 100 + d.getDate(),
+        });
+        memory.topics = [...memory.topics, ...call.topics].slice(-12);
         for (const b of buttons) b.at = -9;
         newBest = false;
         tutorialLeft = first ? 0 : 3;
         warned = !first;
+        warnAt = -9;
+        faceDone = false;
         now = 0;
         state = 'ring';
         stateTime = 0;
@@ -336,6 +392,14 @@
         } else if (name === 'learned') {
           live.textContent = '';
           poster.learned();
+        } else if (name === 'heard') {
+          if (!memory.heard.includes(continued)) memory.heard.push(continued);
+          if (memory.wait === continued) memory.wait = null;
+          remember();
+        } else if (name === 'chose') {
+          memory.wait = tale.id + ':' + value;
+          memory.last = tale.id;
+          remember();
         } else if (name === 'end') {
           sfx.hangup();
           finish();
@@ -363,7 +427,8 @@
         const text =
           '相づち長電話 ' + call.score + '点' +
           '（' + (call.ended === 'happy' ? 'おやすみまで聞いた' : 'とちゅうで切られた') + '・通話 ' + clock(call.now).replace(':', '分') + '秒・ばっちり ' + call.good + '回）\n' +
-          lastWord(call);
+          (call.chose ? '「' + LABEL[call.chose] + '」と返したら、' + tale[call.chose].will : lastWord(call));
+        remember();
         try {
           if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin);
         } catch (e) {
@@ -624,6 +689,7 @@
       const barY = () => buttons[0].y - (low ? 20 : 26);
       /** 話の終わりの字の場所（「、」の札が指す）。 */
       let tail = { x: 0, y: 0 };
+      let faceDone = false;
       let faceAt = 0; // 話がまだ短いあいだ、上のあいた所に顔を出す
       function drawTranscript() {
         const rows = layoutTranscript();
@@ -640,7 +706,7 @@
           const h = row.lines.length * row.lh;
           const y0 = y - h;
           if (y0 < top - 4 && !row.latest && r < rows.length - 1) break;
-          ctx.globalAlpha = row.latest ? 1 : Math.max(0.3, 1 - (rows.length - 1 - r) * 0.14);
+          ctx.globalAlpha = row.latest ? 1 : Math.max(0.55, 1 - (rows.length - 1 - r) * 0.1);
           if (row.item.who === 'her') {
             let left = row.item.text.length;
             ctx.textAlign = 'left';
@@ -674,7 +740,8 @@
           if (y < top) break;
         }
         ctx.restore();
-        const want = now < lessonEnd && y > 236 ? 1 : 0;
+        if (now > lessonEnd + 0.5 && y <= 236) faceDone = true; // 一度引っこんだら、もう出さない（出たり消えたりさせない）
+        const want = y > 236 && !faceDone ? 1 : 0;
         faceAt += Math.max(-0.05, Math.min(0.05, want - faceAt));
         if (faceAt > 0.01) {
           ctx.globalAlpha = faceAt;
@@ -700,7 +767,7 @@
             const mark = x + w * (1 - p.prompt / all);
             ctx.fillStyle = PINK;
             ctx.fillRect(mark - 1.5, y, 3, 10);
-            if (!line.lesson) {
+            if (!line.lesson && !free()) {
               ctx.fillStyle = INK;
               ctx.font = font(13, 800);
               ctx.textAlign = 'left';
@@ -722,6 +789,8 @@
       }
 
       /** まちがえたときに押すはずだった字（だまっていたとき、ちがう相づちのとき）。 */
+      /** どの相づちでもいい所で、待っているあいだ。 */
+      const free = () => call.phase === 'window' && call.line().kind === '*';
       const due = () => (call.phase === 'after' && call.miss ? call.miss.due : null);
       function drawButtons() {
         const line = call.line();
@@ -735,7 +804,7 @@
           ctx.globalAlpha = quiet ? 0.45 : 1;
           ctx.translate(b.x + b.w / 2, b.y + b.h / 2);
           ctx.scale(k, k);
-          if (teach === b.kind) {
+          if (teach === b.kind || free()) {
             ctx.beginPath();
             ctx.roundRect(-b.w / 2 - 5, -b.h / 2 - 5, b.w + 10, b.h + 10, 27);
             ctx.fillStyle = YELLOW;
@@ -747,7 +816,7 @@
           ctx.font = font(b.kind === 'a' ? 22 : 25, 900);
           ctx.fillText(LABEL[b.kind], 0, 3);
           ctx.font = font(13, 600);
-          ctx.fillText(FOR[b.kind] + (touch ? '' : ' ' + KEY_HINT[b.kind]), 0, 27);
+          ctx.fillText((!free() ? FOR[b.kind] : memory.heard.includes(tale.id + ':' + b.kind) ? 'まえに言った' : 'まだ言ってない') + (touch ? '' : ' ' + KEY_HINT[b.kind]), 0, 27);
           ctx.restore();
         }
       }
@@ -763,6 +832,7 @@
           const b = buttons[KINDS.indexOf(miss.due)];
           return sign(miss.type === 'late' ? 'おそかった' : TIP[miss.due], b.x + b.w / 2, b.y - 7);
         }
+        if (free()) return sign('どれでもいい。話が変わる', low ? W - 130 : W / 2, buttons[0].y - (low ? 2 : 5));
         const line = call.lesson();
         if (!line || phase === 'typing' || phase === 'after') return;
         if (phase === 'breath') return sign(line.tip, tail.x, tail.y, true);
@@ -786,10 +856,9 @@
         const happy = call.ended === 'happy';
         const stats = [
           ['ばっちり', call.good + '回 ／ ' + call.replies + '回'],
-          ['通話時間', clock(call.now)],
-          ['いちばん続いた', call.maxCombo + '回'],
           ['のこりの機嫌', happy ? call.mood + '（×10点）' : '0'],
         ];
+        const will = call.chose && tale[call.chose].will;
         // 横のスマホでは、左に結果、右に内わけ
         const lx = low ? W * 0.27 : W / 2;
         const lw = low ? W * 0.5 - 30 : W - 48;
@@ -799,7 +868,8 @@
         ctx.fillStyle = INK;
         ctx.font = font(17, 700);
         y += 52;
-        for (const l of wrap(happy ? '「長々とごめんなさいね。おやすみなさい。」' : '「もういいわ。おやすみ。」', lw)) {
+        const tight = !low && H < 620 && will; // 背の低い画面では、あいさつを出さない
+        for (const l of tight ? [] : wrap(happy ? '「長々とごめんなさいね。おやすみなさい。」' : '「もういいわ。おやすみ。」', lw)) {
           ctx.fillText(l, lx, y);
           y += 26;
         }
@@ -821,6 +891,23 @@
         let cy = low ? 40 : y + 20;
         const by = low ? 40 + 146 + 20 : H - 128;
         // 低い画面では、入る行だけ
+        if (will) {
+          // 自分の相づちで、これから起きること
+          ctx.font = font(17, 800);
+          const lines = wrap(will, cw - 40);
+          const h = lines.length * 25 + 66;
+          pill(cx, cy, cw, h, 24, INK);
+          ctx.textAlign = 'left';
+          ctx.fillStyle = PINK;
+          ctx.font = font(14, 800);
+          ctx.fillText(tale.name + 'に「' + LABEL[call.chose] + '」', cx + 20, cy + 26);
+          ctx.fillStyle = WHITE;
+          ctx.font = font(17, 800);
+          lines.forEach((l, k) => ctx.fillText(l, cx + 20, cy + 52 + k * 25));
+          ctx.font = font(14, 600);
+          ctx.fillText('続きは、次の電話で。', cx + 20, cy + 52 + lines.length * 25);
+          cy += h + 10;
+        }
         const rows = Math.min(stats.length, Math.floor((by - 12 - cy - 26) / 30));
         if (rows > 0) pill(cx, cy, cw, rows * 30 + 26, 24, WHITE);
         cy += 34;
@@ -842,7 +929,7 @@
         ctx.textAlign = 'center';
         ctx.fillStyle = INK;
         ctx.font = font(19, 900);
-        ctx.fillText('もう一度、電話に出る', cx + cw / 2, by + 36);
+        ctx.fillText(will ? '次の電話に出る' : 'もう一度、電話に出る', cx + cw / 2, by + 36);
         ctx.font = font(15, 800);
         ctx.fillText('はじめの画面へ', cx + cw / 2, by + 92);
         ctx.globalAlpha = 1;
@@ -877,7 +964,7 @@
       }
       requestAnimationFrame(frame);
       /** 検査のために: 電話の中身と、時間を進める手。 */
-      window.__naga = { get call() { return call; }, step: update, reply };
+      window.__naga = { get call() { return call; }, get memory() { return memory; }, step: update, reply };
     </script>
   </body>
 </html>

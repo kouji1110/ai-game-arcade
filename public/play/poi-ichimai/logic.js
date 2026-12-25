@@ -464,10 +464,29 @@ export function fits(g, f) {
     }
   return null;
 }
+/** 指をはなすまでの遅れ（秒）と、そのあいだに金魚がずれてよい長さ。 */
+const LAG = 0.22;
+const SLIP = 26;
+/** 画面に「もつ」と出ていた金魚の、紙の上での場所を覚えておく。毎コマ呼ぶ。 */
+export function note(g, on) {
+  for (const q of on) if (q.ok) q.f.sure = { t: g.t, x: q.f.x - g.poi.x, y: q.f.y - g.poi.y, a: q.f.a };
+}
+/** 「○匹」と出ているのを見てはなしたのに、はなすまでに泳いで弱い所へ入った金魚は、見えていた場所でのる。 */
+function lenient(g, q) {
+  const s = q.f.sure;
+  if (q.ok || !s || g.t - s.t > LAG) return q;
+  const [x, y] = [g.poi.x + s.x, g.poi.y + s.y];
+  if (Math.hypot(x - q.f.x, y - q.f.y) > SLIP) return q;
+  const laid = lay({ ...q.f, x, y, a: s.a }, g.poi);
+  const seen = hold(g.paper, laid);
+  if (!seen.on || seen.hold < LIMIT) return q;
+  Object.assign(q.f, { x, y, a: s.a });
+  return { f: q.f, laid, ...seen, ok: true };
+}
 /** すくう。いま紙の上にいる金魚が、ぜんぶのってくる。 */
 export function scoop(g) {
   if (g.over || g.poi.busy > 0) return null;
-  let on = above(g);
+  let on = above(g).map((q) => lenient(g, q));
   if (g.kids && !on.length) {
     // こども向け: いちばん近い金魚が、とびのってくる
     const near = g.fish.filter((f) => f.state === 'swim').sort((a, b) => far(a, g.poi) - far(b, g.poi))[0];

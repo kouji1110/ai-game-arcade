@@ -166,4 +166,29 @@ describe('今日の銭湯', () => {
     expect(SOAPS).toBe(3);
     expect(goalOf({ people: Array(12) } as never)).toBe(10);
   });
+
+  it('shows, while aiming, the way the first one will really slide, and changes nothing by looking', () => {
+    const foresee = sim.foresee as unknown as (w: World, dx: number, dy: number) => [number, number][] | null;
+    let shown = 0;
+    for (const bath of BATHS as object[])
+      for (const dx of [-60, -25, 0, 18, 44]) {
+        const w = open(bath);
+        for (let i = 0; i < 90; i++) step(w as never);
+        const was = JSON.stringify(w.people);
+        const path = foresee(w, dx, 85);
+        expect(JSON.stringify(w.people)).toBe(was);
+        if (!path) continue;
+        shown++;
+        shoot(w as never, dx, 85);
+        let who;
+        for (let i = 0; i < 420 && !who; i++) {
+          step(w as never);
+          who = w.people.find((p) => p.st === 'slide');
+        }
+        expect([who!.x, who!.y]).toEqual(path[0]);
+        for (let i = 1; i < path.length; i++) step(w as never);
+        expect([who!.x, who!.y]).toEqual(path.at(-1));
+      }
+    expect(shown).toBeGreaterThan(40);
+  });
 });

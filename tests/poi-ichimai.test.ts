@@ -229,6 +229,30 @@ describe('1枚の遊び', () => {
     expect(above(g)).toHaveLength(0);
   });
 
+  it('keeps the word of the label: who slips onto a wet place while the finger lets go is lifted where it was seen', () => {
+    /** The one on the sheet was safe `gap` seconds ago and has swum `more` past the first place where it is not. */
+    const slip = (gap: number, more: number) => {
+      const g = open(3);
+      put(g, { x: -20, a: 1.57 });
+      scoop(g);
+      run(g, 1.3);
+      let x = 70;
+      const ok = () => (put(g, { x, a: 1.57 }), above(g)[0]!.ok);
+      while (ok()) x--;
+      const bad = x;
+      x++;
+      expect(ok()).toBe(true);
+      (logic.note as unknown as (g: Game, on: unknown) => void)(g, above(g));
+      g.fish[0]!.x = g.poi.x + bad - more;
+      g.t += gap;
+      expect(above(g)[0]!.ok).toBe(false);
+      return scoop(g)!.torn;
+    };
+    expect(slip(0.15, 4)).toBe(0);
+    expect(slip(0.5, 4)).toBe(1); // that was long ago
+    expect(slip(0.15, 32)).toBe(1); // that is another place
+  });
+
   it('ends when no dry place is left', () => {
     const g = open(3);
     put(g, {});

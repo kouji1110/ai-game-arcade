@@ -1,6 +1,6 @@
 import { said } from './diary.js';
 import { BRUSH, INK, P, PAPER, RED, STAMP, SUMI, WATER, arrow, bowl, burst, canvasOf, cracks, fish, newSheet, newWater, outline, poi as drawPoi, poiShade, prepare, tag, water } from './draw.js';
-import { N, R, UNCLE, above, fishShare, fits, hint, isBig, kanji, open, scoop, seenBy, skin, step, stop, tip, uncle, weak } from './logic.js';
+import { N, R, UNCLE, above, fishShare, fits, hint, isBig, kanji, note, open, scoop, seenBy, skin, step, stop, tip, uncle, weak } from './logic.js';
 import { hush, sfx, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -166,7 +166,7 @@ function hear(e) {
     if (e.rim && !save.rim) {
       save.rim = true;
       keep();
-      pop(e.f.x, e.f.y - 36, 'わくが、ささえた', 25, INK, 2);
+      say('わくにかかった金魚は、わくがささえる。\n紙が長もちする', 3, 0.5);
     } else if (e.tight) pop(e.f.x, e.f.y - 34, 'ぎりぎり', 23, INK, 1);
     if (isBig(e.f.kind) && !save.big) {
       save.big = true;
@@ -206,6 +206,7 @@ function hear(e) {
   }
 }
 /** やぶれたわけ。計算で、いちばん多くかかっていたもの。 */
+let asked = -9; // 「もう1回押すと」を出したとき
 const WHY = { ato: 'あとの上はもう弱い', mizu: '水のにじんだ所も、もう弱い', ana: '穴のふちは、ささえがない' };
 /** 枠から切りはなされて落ちる紙を、いまの絵から切りとる。 */
 function cutOut(cells) {
@@ -358,6 +359,7 @@ function run(dt) {
     }
     drain();
     on = g.over || g.poi.busy > 0.2 ? [] : above(g);
+    note(g, on);
     rest();
     spot = hint(g);
     const bad = on.find((q) => !q.ok);
@@ -405,9 +407,12 @@ function run(dt) {
   tell.t -= dt;
   teach();
 }
+const WEAK = 'ぬれた所に、もう1匹はのらない。\nいますくうと、やぶれる';
 /** 下の1行。はじめての人にだけ、いま起きたことを短く。 */
 function teach() {
   if (KIDS) return;
+  // 弱い所から紙をどけたら、「やぶれる」の注意は引っこめる
+  if (tell.text === WEAK && !on.some((q) => !q.ok)) tell.t = Math.min(tell.t, 0.4);
   let text = tell.t > 0 && tell.t <= tell.sec && mode === 'play' ? tell.text : '';
   if (!text && mode === 'play' && !g.over) {
     if (!g.scoops.length && save.plays < 3) text = touch ? 'おしたまま、紙を金魚の下へ。\nはなすと、すくう' : '紙を金魚の下へ動かして、\nクリックですくう';
@@ -418,7 +423,7 @@ function teach() {
     } else if (save.red < 2 && on.some((q) => !q.ok)) {
       save.red++;
       keep();
-      say('ぬれた所に、もう1匹はのらない。\nいますくうと、やぶれる', 3);
+      say(WEAK, 3);
     } else if (spot) text = 'まだ点線の所にのる';
   }
   const box = $('say');
@@ -939,6 +944,12 @@ $('home').addEventListener('click', () => {
   // すくった金魚がいるうちは、だまって捨てない。この紙をおしまいにして、結果を見せる
   if (mode === 'play' && !KIDS && g.got.length && !g.over) {
     g.poi.busy = 0;
+    // まだすくえるうちは、1回で終わらせない（まちがえて押した人の紙を、捨てない）
+    if (!stopping && clock - asked > 3.5) {
+      asked = clock;
+      return void say('もう1回押すと、この紙はおしまい', 3.5);
+    }
+    asked = -9;
     return stop(g);
   }
   if (mode === 'play' && g.over) return;
