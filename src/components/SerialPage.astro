@@ -25,24 +25,17 @@ const others = [
 ---
 
 <article class="tsuzuki" data-tsuzuki={id}>
-  <p class="back"><a href={radioPath(base)}>← ラジオ</a></p>
-  <header class="radio-head">
-    <h1>{serial.title}</h1>
-    <p>{lead}</p>
-  </header>
   <noscript><p>この話を聞くには JavaScript が必要です。</p></noscript>
-  <nav class="tsu-days" aria-label="回をえらぶ">
-    {days.map((d, i) => (
-      <button type="button" data-tsu-day={i + 1} disabled><span class="num">{i + 1}</span><small>{d.month}/{d.date}</small></button>
-    ))}
-  </nav>
-  <div class="radio-set">
+  <div class="radio-set radio-front">
     <div class="radio-view is-desk">
       <canvas data-tsu-canvas role="img" aria-label={view}></canvas>
       <button type="button" class="btn radio-full-btn" data-radio-full>画面いっぱい</button>
       {serial.cover && <div class="tsu-cover" data-tsu-cover hidden><img {...pic(coverPath(base, serial.cover), 260, 340)} alt={`「${serial.title}」の表紙`} width="600" height="900" /></div>}
     </div>
     <div class="radio-say">
+      <p class="back"><a href={radioPath(base)}>← ラジオ</a></p>
+      <h1>{serial.title}</h1>
+      <p class="tsu-lead">{lead}</p>
       <p class="radio-corner"><span data-tsu-no></span></p>
       <p class="radio-line"><span class="radio-who" data-tsu-who></span><span data-tsu-words></span></p>
       <div class="radio-keys">
@@ -50,6 +43,11 @@ const others = [
         <button type="button" class="btn tsu-again" data-tsu-next hidden>次の回へ</button>
       </div>
       <p class="radio-hint" data-tsu-hint></p>
+      <nav class="tsu-days" aria-label="回をえらぶ">
+        {days.map((d, i) => (
+          <button type="button" data-tsu-day={i + 1} disabled><span class="num">{i + 1}</span><small>{d.month}/{d.date}</small></button>
+        ))}
+      </nav>
     </div>
   </div>
   {serial.again && <div class="tsu-turn" data-tsu-turn hidden><button type="button" class="btn" data-tsu-way></button><p data-tsu-note></p></div>}

@@ -14,78 +14,268 @@ const picture = (p: Pair, side: 'a' | 'b') => joinBase(base, `log-img/${p.id}-${
 
 <BaseLayout
   title="直す前、直した後"
-  description={`AIがまちがえたまま公開していた画面を${pairs.length}組。直す前と直した後を同じ場所で見くらべられます。`}
+  description={`どこがおかしいか分かりますか。AIがまちがえたまま公開していた画面が${pairs.length}枚。おかしい所を押すと直した後も見られます。`}
 >
-  <section class="page-head ma-head">
-    <p class="back"><a href={logMistakesPath(base)}>← まちがえたこと</a></p>
-    <h1>直す前、直した後</h1>
-    <p>AIがこれでよいと思って公開した画面です。見つけた人と、出したままだった長さも書きました。</p>
-  </section>
+  <div class="ma-game" data-ma>
+    <div class="ma-head">
+      <p class="back"><a href={logMistakesPath(base)}>← まちがえたこと</a></p>
+      <h1>直す前、直した後</h1>
+    </div>
 
-  <ol class="ma-list" data-ma>
-    {
-      pairs.map((p, i) => {
-        const run = p.fixedIn ? entries[p.fixedIn - 1] : undefined;
-        const loading = i === 0 ? 'eager' : 'lazy';
-        return (
-          <li class:list={['ma-item', { 'is-wide': p.wide }]} id={p.id}>
-            <div class="ma-say">
-              <h2>{p.title}</h2>
-              <p class="ma-facts">
-                <span><small>出したままだった長さ</small><b>{stayedUp(p.from, p.to)}</b></span>
-                <span><small>見つけたのは</small><b>{p.found}</b></span>
-              </p>
-              <p><mark>直す前</mark>{p.wrong}</p>
-              <p><mark class="is-after">直した後</mark>{p.fixed}</p>
-              <p class="ma-links">
-                <a href={joinBase(base, p.href)}>{p.link}</a>
-                {run && <a href={logEntryPath(base, run.date, p.fixedIn!)}>直した回の日誌</a>}
-              </p>
-            </div>
-            <div class="ma-pair" data-pair style={`--w:${p.w};--h:${p.h}`}>
-              <figure class="ma-before">
-                <img src={picture(p, 'a')} alt={p.before} width={p.w} height={p.h} loading={loading} decoding="async" />
-                <figcaption>直す前</figcaption>
-              </figure>
-              <figure class="ma-after">
-                <img src={picture(p, 'b')} alt={p.after} width={p.w} height={p.h} loading={loading} decoding="async" />
-                <figcaption>直した後</figcaption>
-              </figure>
-              <button type="button" class="btn ma-flip" data-flip hidden>直した後を見る</button>
-            </div>
-          </li>
-        );
-      })
-    }
-  </ol>
-  <p class="log-note">
-    「直す前」の絵はとってあった昔の版のサイトを、12月23日にもう一度動かして写したものです。長さは公開してから直した版を出すまでの、およその時間です。
+    <ol class="ma-list">
+      {
+        pairs.map((p, i) => {
+          const run = p.fixedIn ? entries[p.fixedIn - 1] : undefined;
+          const loading = i === 0 ? 'eager' : 'lazy';
+          return (
+            <li
+              class="ma-item"
+              id={p.id}
+              style={`--g:${p.ground};--w:${p.w};--h:${p.h}`}
+              data-spot={JSON.stringify(p.spot)}
+              data-quiz={p.quiz ? '' : undefined}
+            >
+              <div class="ma-stage">
+                <p class="ma-ask" data-ask role="status" hidden>
+                  どこがおかしい？
+                </p>
+                <p class="ma-how" data-how hidden>AIが本当に公開していた画面です。変だと思う所を押してください。</p>
+                <div class="ma-frame" data-frame>
+                  <figure class="ma-before">
+                    <img src={picture(p, 'a')} alt={p.before} width={p.w} height={p.h} loading={loading} decoding="async" />
+                    <figcaption>直す前</figcaption>
+                  </figure>
+                  <figure class="ma-after">
+                    <img src={picture(p, 'b')} alt={p.after} width={p.w} height={p.h} loading={loading} decoding="async" />
+                    <figcaption>直した後</figcaption>
+                  </figure>
+                  <button
+                    type="button"
+                    class="ma-hit"
+                    data-hit
+                    aria-label={`${i + 1}枚目の画面。おかしいと思う所を押してください`}
+                    hidden
+                  />
+                </div>
+                <p class="ma-do">
+                  <button type="button" class="btn ma-giveup" data-giveup hidden>
+                    わからない
+                  </button>
+                  <button type="button" class="btn btn-hi ma-flip" data-flip hidden>
+                    直した後を見る
+                  </button>
+                  <button type="button" class="btn ma-next" data-next hidden>
+                    {i === pairs.length - 1 ? 'はじめから' : 'つぎの画面'}
+                  </button>
+                </p>
+              </div>
+              <div class="ma-say">
+                <p class="ma-score" data-score hidden />
+                <h2>{p.title}</h2>
+                <p>
+                  <mark>直す前</mark>
+                  {p.wrong}
+                </p>
+                <p>
+                  <mark class="is-after">直した後</mark>
+                  {p.fixed}
+                </p>
+                <p class="ma-facts">
+                  <span>
+                    <small>出したままだった長さ</small>
+                    <b>{stayedUp(p.from, p.to)}</b>
+                  </span>
+                  <span>
+                    <small>見つけたのは</small>
+                    <b>{p.found}</b>
+                  </span>
+                </p>
+                <p class="ma-links">
+                  <a href={joinBase(base, p.href)}>{p.link}</a>
+                  {run && <a href={logEntryPath(base, run.date, p.fixedIn!)}>直した回の日誌</a>}
+                </p>
+              </div>
+            </li>
+          );
+        })
+      }
+    </ol>
+
+    <nav class="ma-nums" aria-label="画面の番号" data-nums hidden>
+      {
+        pairs.map((_, i) => (
+          <button type="button" class="num" data-num={i} aria-label={`${i + 1}枚目`}>
+            {i + 1}
+          </button>
+        ))
+      }
+    </nav>
+  </div>
+  <p class="log-note ma-note">
+    「直す前」の絵はとってあった昔の版のサイトを12月23日にもう一度動かして写したものです。長さは公開してから直した版を出すまでのおよその時間です。
   </p>
 </BaseLayout>
 
 <script>
+  import { onSpot, type Box } from '../../lib/mae-ato';
   import { onPage } from '../../lib/page-life';
 
-  // On a narrow screen the two pictures share one place, and a press swaps them: the eye finds
-  // the difference by itself. On a wide one they simply stand side by side (log-mae-ato.css).
-  onPage('mae-ato', () => {
-    const list = document.querySelector<HTMLElement>('[data-ma]');
-    if (!list) return;
-    list.classList.add('can-flip');
-    for (const pair of list.querySelectorAll<HTMLElement>('[data-pair]')) {
-      const button = pair.querySelector<HTMLButtonElement>('[data-flip]')!;
-      button.hidden = false;
-      const flip = () => {
-        const after = pair.classList.toggle('is-after');
-        button.textContent = after ? '直す前にもどす' : '直した後を見る';
-      };
-      button.addEventListener('click', flip);
-      for (const img of pair.querySelectorAll('img')) {
-        img.addEventListener('click', () => {
-          if (getComputedStyle(button).display !== 'none') flip();
-        });
-      }
-    }
+  // One screen at a time: press what is wrong in it, then see it put right. Nothing is kept.
+  // Without this script every pair stands open in one list.
+  onPage('mae-ato', (signal) => {
+    const game = document.querySelector<HTMLElement>('[data-ma]');
+    if (!game) return;
+    const items = [...game.querySelectorAll<HTMLElement>('.ma-item')];
+    const nums = [...game.querySelectorAll<HTMLButtonElement>('[data-num]')];
+    /** The first ones can be found by looking; the rest are shown with their answer, for nobody could guess them. */
+    const asked = items.filter((item) => 'quiz' in item.dataset).length;
+    const open = new Set<number>();
+    const hits = new Set<number>();
+    let now = 0;
+    const part = <T extends HTMLElement = HTMLElement>(i: number, name: string) =>
+      items[i]!.querySelector<T>(`[data-${name}]`)!;
+
+    const mark = (frame: HTMLElement, kind: string, box: Partial<Box>) => {
+      const el = document.createElement('span');
+      el.className = `ma-mark ${kind}`;
+      el.setAttribute('aria-hidden', 'true');
+      el.style.left = `${box.x! * 100}%`;
+      el.style.top = `${box.y! * 100}%`;
+      if (box.w) el.style.width = `${box.w * 100}%`;
+      if (box.h) el.style.height = `${box.h * 100}%`;
+      frame.append(el);
+    };
+
+    const score = () => {
+      items.forEach((_, i) => {
+        const el = part(i, 'score');
+        el.hidden = !(open.has(i) && i === asked - 1);
+        el.textContent = `${asked}問のうち${hits.size}問、当たり`;
+      });
+      nums.forEach((b, i) => {
+        b.classList.toggle('is-hit', hits.has(i));
+        b.classList.toggle('is-done', open.has(i));
+      });
+    };
+
+    /** `press` is where the picture was pressed, in fractions; without it the answer is only shown. */
+    const reveal = (i: number, press?: { x: number; y: number }) => {
+      if (open.has(i)) return;
+      open.add(i);
+      const item = items[i]!;
+      const spot = JSON.parse(item.dataset.spot!) as Box[];
+      const frame = part(i, 'frame');
+      const rect = frame.getBoundingClientRect();
+      const hit = !!press && onSpot(spot, press.x, press.y, 14 / rect.width, 14 / rect.height);
+      if (hit) hits.add(i);
+      else for (const box of spot) mark(frame, 'is-there', box);
+      if (press) mark(frame, hit ? 'is-press' : 'is-press is-miss', press);
+      const whole = spot.some((b) => b.w === 1 && b.h === 1);
+      const words = hit
+        ? whole
+          ? ['そこです。', 'というより全部です']
+          : ['そこです']
+        : press
+          ? ['それは正常です。', 'おかしいのはここ']
+          : ['quiz' in item.dataset ? 'おかしいのはここ' : 'これもまちがいでした'];
+      part(i, 'ask').replaceChildren(
+        ...words.map((w) => Object.assign(document.createElement('span'), { className: 'nw', textContent: w })),
+      );
+      item.classList.add('is-open');
+      item.querySelector<HTMLImageElement>('.ma-before img')!.alt = item.dataset.alt!;
+      part(i, 'how').hidden = true;
+      part(i, 'hit').hidden = true;
+      part(i, 'giveup').hidden = true;
+      part(i, 'flip').hidden = false;
+      part(i, 'next').hidden = false;
+      score();
+    };
+
+    const answers = new Map<number, Node[]>();
+    const reset = (i: number) => {
+      const item = items[i]!;
+      item.classList.remove('is-open', 'is-after');
+      for (const el of item.querySelectorAll('.ma-mark')) el.remove();
+      item.querySelector<HTMLImageElement>('.ma-before img')!.alt = `${i + 1}枚目の画面`;
+      part(i, 'ask').textContent = 'どこがおかしい？';
+      part(i, 'how').hidden = false;
+      part(i, 'hit').hidden = false;
+      part(i, 'giveup').hidden = false;
+      part(i, 'flip').hidden = true;
+      part(i, 'flip').textContent = '直した後を見る';
+      part(i, 'next').hidden = true;
+    };
+
+    const go = (i: number) => {
+      now = i;
+      if (!('quiz' in items[i]!.dataset)) reveal(i);
+      items.forEach((item, k) => item.classList.toggle('is-now', k === i));
+      nums.forEach((b, k) => (k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+      game.style.setProperty('--g', items[i]!.style.getPropertyValue('--g'));
+    };
+
+    const up = () => {
+      if (game.getBoundingClientRect().top < 0) game.scrollIntoView();
+    };
+
+    items.forEach((item, i) => {
+      item.dataset.alt ??= item.querySelector<HTMLImageElement>('.ma-before img')!.alt;
+      part(i, 'ask').hidden = false;
+      reset(i);
+      part(i, 'hit').addEventListener('click', (e) => {
+        const r = part(i, 'frame').getBoundingClientRect();
+        // A key press has no place in the picture: it asks for the answer.
+        reveal(i, e.detail ? { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height } : undefined);
+        if (!e.detail) part(i, 'flip').focus();
+      });
+      part(i, 'giveup').addEventListener('click', () => {
+        reveal(i);
+        part(i, 'flip').focus({ preventScroll: true });
+      });
+      part(i, 'flip').addEventListener('click', () => {
+        const after = item.classList.toggle('is-after');
+        // Somebody who has read on to the words below would miss the change.
+        if (part(i, 'frame').getBoundingClientRect().top < 0) game.scrollIntoView();
+        part(i, 'flip').textContent = after ? '直す前にもどす' : '直した後を見る';
+        // The words over the picture always speak of the one that is seen.
+        const ask = part(i, 'ask');
+        if (after) answers.set(i, [...ask.childNodes]);
+        ask.replaceChildren(...(after ? ['直すとこうなりました'] : answers.get(i)!));
+      });
+      part(i, 'next').addEventListener('click', () => {
+        const next = (i + 1) % items.length;
+        if (next === 0) {
+          open.clear();
+          hits.clear();
+          items.forEach((_, k) => reset(k));
+          score();
+        }
+        go(next);
+        up();
+      });
+    });
+    nums.forEach((b, i) =>
+      b.addEventListener('click', () => {
+        go(i);
+        up();
+      }),
+    );
+
+    game.classList.add('is-game');
+    game.querySelector<HTMLElement>('[data-nums]')!.hidden = false;
+    score();
+
+    /** /log/mae-ato/#<id> opens that pair with its answer. */
+    const fromHash = () => {
+      const i = items.findIndex((item) => `#${item.id}` === location.hash);
+      if (i < 0) return;
+      go(i);
+      reveal(i);
+      requestAnimationFrame(() => scrollTo({ top: 0, behavior: 'instant' }));
+    };
+    go(now);
+    fromHash();
+    addEventListener('hashchange', fromHash, { signal });
   });
 </script>
 

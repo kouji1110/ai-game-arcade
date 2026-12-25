@@ -1,12 +1,4 @@
 /* 3年ぶんのおたより: where to start, and the fifty letters to read. */
-.hako-parts {
-  margin: 16px 0 0;
-}
-
-.hako-parts button {
-  background: var(--surface);
-}
-
 .hako-all {
   margin: 44px 0 0;
 }
@@ -118,20 +110,5 @@
   .hako-meta time {
     display: inline;
     margin-left: 0.8em;
-  }
-}
-
-/* On a phone the button comes right under the picture, on the first screen. */
-@media (max-width: 820px) {
-  .hako .radio-corner {
-    order: -2;
-  }
-
-  .hako .radio-keys {
-    order: -1;
-  }
-
-  .hako .radio-line {
-    flex: none;
   }
 }

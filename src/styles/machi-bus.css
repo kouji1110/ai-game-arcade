@@ -1,30 +1,144 @@
 /* 3番バス (/machi/bus/, and the small one on /machi/). */
-.busp-head {
+
+/* The page is the street: from edge to edge under the header, as tall as the first window. The street itself is a box
+   at its foot (.bus-street, everything in it is sized by its height); the sky goes on above it, and under it the
+   pavement carries the line of stops. The picture keeps its own colours whatever the device's setting. */
+main:has(> .busp) {
   padding-bottom: 0;
 }
-.bus-stage {
+body:has(.busp) .town {
+  background: #cbdcae;
+}
+body:has(.busp.is-winter, .bus-front.is-winter) .town {
+  background: #e3ebdb;
+}
+body:has(.bus-front[data-time='night']) .town {
+  background: #3f4a3e;
+}
+.busp {
+  margin-inline: calc(50% - 50vw);
+}
+.bus-front {
+  --front: calc(100svh - var(--head-top));
+  --foot: 62px;
+  --street: max(260px, min(600px, 108vw, var(--front) - var(--foot) - 90px));
+  --roof: calc(var(--street) * 0.376);
   position: relative;
   isolation: isolate;
   overflow: hidden;
   overflow: clip;
-  height: clamp(360px, 52vh, 500px);
-  margin-top: 20px;
-  border-radius: var(--r-lg);
+  height: var(--front);
+  min-height: 500px;
   background: #bfe0ee;
+  color: #0f1014;
 }
-.bus-stage[data-sky='cloud'],
-.bus-stage[data-sky='snow'],
-.bus-stage[data-sky='rain'],
-.bus-stage[data-sky='fog'] {
+.bus-front[data-sky='cloud'],
+.bus-front[data-sky='snow'],
+.bus-front[data-sky='rain'],
+.bus-front[data-sky='fog'] {
   background: #cfd9de;
 }
-.bus-stage > * {
+.bus-front .is-away {
+  display: none;
+}
+/* No z-index of its own: what is in the street and what lies over the whole front are layered together. */
+.bus-street {
+  position: absolute;
+  right: 0;
+  bottom: var(--foot);
+  left: 0;
+  height: var(--street);
+}
+.bus-street::after {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: var(--foot);
+  background: #dcd6c6;
+  content: '';
+}
+.bus-street > * {
   position: absolute;
   left: 0;
 }
-.bus-stage .is-away {
+
+/* Above the roofs: clouds by day, the moon and stars at night. Over the dusk, so that they stay bright. */
+.bus-heaven {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  right: 0;
+  bottom: calc(var(--foot) + var(--street) - 20px);
+  left: 0;
+  overflow: hidden;
+}
+.bus-heaven i {
+  position: absolute;
+  width: 92px;
+  height: 24px;
+  border-radius: var(--r-pill);
+  background: #ffffff;
+}
+.bus-heaven i::before {
+  position: absolute;
+  bottom: 6px;
+  left: 20px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: inherit;
+  content: '';
+}
+.bus-heaven i:nth-child(1) {
+  top: 52%;
+  left: 7%;
+}
+.bus-heaven i:nth-child(2) {
+  top: 34%;
+  right: 8%;
+  scale: 1.35;
+}
+.bus-heaven i:nth-child(3) {
+  top: 72%;
+  left: 68%;
+  scale: 0.7;
+}
+.bus-front:is([data-sky='cloud'], [data-sky='snow'], [data-sky='rain'], [data-sky='fog']) .bus-heaven i {
+  background: #e4eaed;
+}
+[data-time='evening'] .bus-heaven i {
+  background: #f6d9c4;
+}
+[data-time='night'] .bus-heaven i {
+  width: 4px;
+  height: 4px;
+  background: #e8ecf8;
+  scale: 1;
+}
+[data-time='night'] .bus-heaven i::before {
   display: none;
 }
+[data-time='night'] .bus-heaven i::after {
+  position: absolute;
+  top: 34px;
+  left: 17vw;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: inherit;
+  content: '';
+}
+[data-time='night'] .bus-heaven i:nth-child(2) {
+  top: 70%;
+  width: 38px;
+  height: 38px;
+  background: #fff1b8;
+}
+[data-time='night'] .bus-heaven i:nth-child(2)::after {
+  display: none;
+}
+
 .bus-hills {
   z-index: 0;
   top: 30%;
@@ -37,7 +151,7 @@
   inset: 53% 0 0;
   background: #cbdcae;
 }
-.is-winter > .bus-ground {
+.is-winter .bus-ground {
   background: #e3ebdb;
 }
 .bus-ground::before,
@@ -71,10 +185,10 @@
   max-width: none;
   will-change: transform;
 }
-.bus-stage .yuki {
+.bus-front .yuki {
   display: none;
 }
-.bus-stage.is-winter .yuki {
+.bus-front.is-winter .yuki {
   display: inline;
 }
 .bus-kame {
@@ -82,14 +196,16 @@
 }
 .bus-car {
   z-index: 3;
+  top: calc(var(--street) * 262 / 420);
+  width: calc(var(--street) * 344 / 420);
   height: auto;
 }
 /* Lit by the street at night: above the dusk, with a dusk of its own. */
-[data-time='night'] > .bus-car:not(.bus-in) {
+[data-time='night']  .bus-car:not(.bus-in) {
   z-index: 5;
   filter: brightness(0.74);
 }
-[data-time='evening'] > .bus-car:not(.bus-in) {
+[data-time='evening']  .bus-car:not(.bus-in) {
   z-index: 5;
   filter: brightness(0.94);
 }
@@ -97,6 +213,7 @@
   transform: rotate(var(--turn, 0deg));
 }
 .bus-dusk {
+  position: absolute;
   z-index: 4;
   inset: 0;
   mix-blend-mode: multiply;
@@ -114,10 +231,10 @@
   z-index: 5;
   opacity: 0;
 }
-[data-time='evening'] > .bus-lit {
+[data-time='evening'] .bus-lit {
   opacity: 0.8;
 }
-[data-time='night'] > .bus-lit {
+[data-time='night'] .bus-lit {
   opacity: 1;
 }
 .bus-in {
@@ -142,7 +259,7 @@
 .bus-near {
   z-index: 7;
 }
-[data-time='night'] > .bus-near {
+[data-time='night'] .bus-near {
   filter: brightness(0.62);
 }
 .bus-walk {
@@ -153,159 +270,319 @@
   visibility: visible;
 }
 .bus-sky {
+  position: absolute;
+  top: 0;
+  left: 0;
   z-index: 9;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
 
-.bus-desk {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px 24px;
-  margin-top: 16px;
-}
-.bus-sign {
-  margin: 0;
-  padding: 10px 20px;
+
+/* ---------- over the picture ---------- */
+
+/* The sign of the stop: the way back and the title. */
+.bus-plate {
+  position: absolute;
+  z-index: 11;
+  top: 14px;
+  left: 14px;
+  padding: 2px 18px 10px;
   border-radius: var(--r-md);
-  background: var(--ink);
-  color: var(--on-ink);
+  background: #ffffff;
+}
+.bus-plate .back {
+  margin: 0;
   font-size: var(--fs-sm);
   font-weight: 700;
+}
+.bus-plate .back a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: #0f1014;
+}
+.bus-plate h1 {
+  margin: 0;
+  font-size: var(--fs-xl);
   line-height: 1.3;
 }
-@media (prefers-color-scheme: dark) {
-  .bus-sign {
-    background: var(--surface);
-  }
+
+/* The display over the windscreen. */
+.bus-sign {
+  position: absolute;
+  z-index: 11;
+  top: 14px;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  width: min(340px, 100% - 28px);
+  margin: 0;
+  padding: 8px 12px 10px;
+  border: 4px solid #3a3e49;
+  border-radius: var(--r-md);
+  background: #0f1014;
+  color: #f3f4f6;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1.3;
+  transform: translateX(-50%);
 }
 .bus-sign b {
-  display: block;
-  min-width: 6.2em;
+  min-height: 1.25em;
   color: #ffe500;
   font-family: var(--display);
-  font-size: var(--fs-xl);
+  font-size: clamp(1.75rem, 3.2vw, 2.75rem);
   font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
 }
+
+/* What is said in the bus: it grows upward from just above the roof, so nothing moves when the words change. */
 .bus-say {
-  display: flex;
-  align-items: center;
-  min-height: 3.2em;
+  position: absolute;
+  z-index: 10;
+  bottom: calc(var(--foot) + var(--roof) + 16px);
+  left: 50%;
+  width: max-content;
+  max-width: min(460px, 100% - 28px);
   margin: 0;
+  padding: 10px 18px;
+  border-radius: var(--r-lg);
+  background: #ffffff;
   font-size: var(--fs-lg);
   font-weight: 700;
-  line-height: 1.6;
+  line-height: 1.55;
+  text-wrap: balance;
+  word-break: auto-phrase;
+  --ph: 1;
+  transform: translateX(-50%);
 }
+.bus-say::after {
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 50%;
+  border: 10px solid transparent;
+  border-top: 14px solid #ffffff;
+  border-bottom: 0;
+  content: '';
+}
+.bus-say:empty {
+  display: none;
+}
+/* Got off: the words are no longer somebody's in the bus. */
+.is-off .bus-say::after {
+  display: none;
+}
+
 .bus-do {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  position: absolute;
+  z-index: 11;
+  right: 20px;
+  bottom: calc(var(--foot) + 14px);
 }
-.bus-push {
-  min-width: 11em;
-  min-height: 52px;
+/* The button one presses in a bus: a lit plate in a dark frame. */
+.bus-button {
+  position: relative;
+  min-width: 272px;
+  min-height: 84px;
+  padding: 0 24px;
+  border: 8px solid #262a33;
+  border-radius: var(--r-lg);
+  background: #6d2f86;
+  color: #ffffff;
+  font-family: var(--display);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  line-height: 1.2;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
+.bus-button::after {
+  position: absolute;
+  inset: 5px;
+  border: 2px solid #a873bd;
+  border-radius: var(--r-sm);
+  content: '';
+}
+.bus-button[aria-pressed='true'] {
+  background: #e0291d;
+}
+.bus-button[aria-pressed='true']::after {
+  border: 4px solid #ffc2a8;
+}
+.bus-button:active {
+  transform: scale(0.97);
+}
+.bus-run,
+.bus-run:hover {
+  min-width: 272px;
+  min-height: 84px;
+  border: 8px solid #262a33;
+  background: #ffe500;
+  color: #0f1014;
+  font-size: var(--fs-lg);
+}
+.bus-noscript {
+  position: absolute;
+  z-index: 12;
+  top: 40%;
+  left: 50%;
+  width: min(420px, 100% - 28px);
+  margin: 0;
+  padding: 16px 20px;
+  border-radius: var(--r-md);
+  background: #ffffff;
+  font-weight: 700;
+  transform: translateX(-50%);
+}
+
+/* The route along the bottom edge. */
 .bus-line {
+  position: absolute;
+  z-index: 11;
+  right: 0;
+  bottom: 0;
+  left: 0;
   display: flex;
-  margin: 24px 0 0;
-  padding: 0;
+  height: var(--foot);
+  margin: 0;
+  padding: 0 12px;
+  background: #0f1014;
+  color: #c3c6d0;
   list-style: none;
 }
 .bus-line li {
   position: relative;
   flex: 1;
-  height: 40px;
-  color: var(--muted);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-2xs);
+  line-height: 1.3;
   text-align: center;
 }
 .bus-line li::before,
 .bus-line li + li::after {
   position: absolute;
-  top: 5px;
+  top: 12px;
   right: 50%;
   left: -50%;
-  height: 4px;
-  background: var(--surface-2);
+  height: 2px;
+  background: #5b5e6a;
   content: '';
 }
 .bus-line li::before {
   z-index: 1;
-  top: 0;
+  top: 9px;
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c3c6d0;
+}
+.bus-line li.is-here::before {
+  top: 6px;
   left: calc(50% - 7px);
   width: 14px;
   height: 14px;
-  border-radius: 50%;
-}
-.bus-line li.is-here::before {
-  background: var(--hi);
-  box-shadow: 0 0 0 4px var(--accent);
+  background: #ffe500;
 }
 .bus-line li.is-here {
-  color: var(--text);
+  color: #ffe500;
   font-weight: 700;
 }
 .bus-line span {
   position: absolute;
-  top: 20px;
+  top: 22px;
   left: 50%;
   white-space: nowrap;
   transform: translateX(-50%);
 }
-/* Eighteen names in two rows: in one they ran into each other. */
-.bus-line li {
-  height: 60px;
-}
 .bus-line li:nth-child(even) span {
   top: 40px;
 }
+.bus-line li:first-child span {
+  left: 0;
+  transform: none;
+}
+.bus-line li:last-child span {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+
+/* ---------- after getting off ---------- */
+
+/* The same ground as across the road, with the houses standing on it. */
+.bus-after {
+  padding: 22px max(16px, 50vw - 600px) 26px;
+  background: #cbdcae;
+  color: #0f1014;
+}
+.busp:has(.is-winter) .bus-after {
+  background: #e3ebdb;
+}
+.busp:has([data-time='night']) .bus-after {
+  background: #3f4a3e;
+  color: #f3f4f6;
+}
 .bus-here {
-  margin-top: 28px;
+  margin-bottom: 24px;
   outline: none;
+  scroll-margin-top: calc(var(--header-h) + 14px);
+}
+.bus-here h2 {
+  margin: 0 0 8px;
+  font-size: var(--fs-xl);
+  text-align: center;
 }
 .bus-here ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(188px, 1fr));
-  gap: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 18px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
+.bus-here li {
+  flex: 0 1 260px;
+}
 .bus-here a {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
+  align-items: center;
   height: 100%;
-  padding-bottom: 14px;
-  overflow: hidden;
-  border-radius: var(--r-md);
-  background: var(--surface);
-  color: var(--text);
+  min-height: 44px;
+  color: inherit;
+  text-align: center;
   text-decoration: none;
 }
-.bus-here a > :not(svg, .bus-water) {
-  margin-inline: 14px;
-}
-.bus-here a svg,
-.bus-water {
+.bus-here a svg {
   display: block;
   width: 100%;
-  aspect-ratio: 224 / 150;
-  margin-bottom: 10px;
-  background: #d8e5c1;
+  aspect-ratio: 280 / 244;
+  margin-bottom: 8px;
+  border-bottom: 6px solid #9db77f;
 }
-.bus-water {
-  background: #8fc0d8;
+[data-time='night'] ~ .bus-after a svg {
+  filter: brightness(0.78);
 }
 .bus-here .yuki {
   display: none;
 }
-.bus-spot {
-  color: var(--muted);
-  font-size: var(--fs-sm);
+.busp:has(.is-winter) .bus-here .yuki {
+  display: inline;
+}
+.bus-here a > span,
+.bus-here a > strong {
+  padding-inline: 8px;
+}
+.bus-spot,
+.bus-kind {
+  font-size: var(--fs-xs);
 }
 .bus-here strong {
   font-family: var(--display);
@@ -313,58 +590,104 @@
   font-weight: 800;
   line-height: 1.35;
 }
-.bus-here .chip {
-  background: var(--bg);
-  margin-top: auto;
-}
 .bus-here a:hover strong {
   text-decoration: underline;
 }
-/* Eighteen names need the width; without it the sign says where the bus is. */
-@media (max-width: 1180px) {
-  .bus-line span {
-    display: none;
+.bus-note {
+  max-width: 44em;
+  margin: 0 auto;
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+/* Narrower than the names need: only where the bus is. */
+@media (max-width: 1099px) {
+  .bus-front {
+    --foot: 44px;
   }
-  .bus-line li {
-    height: 14px;
+  .bus-line li span {
+    display: none;
+    top: 20px;
+    font-size: var(--fs-xs);
+  }
+  .bus-line li.is-here span {
+    top: 21px;
+    display: block;
+  }
+  .bus-line li:nth-child(-n + 3) span {
+    left: 0;
+    transform: none;
+  }
+  .bus-line li:nth-last-child(-n + 3) span {
+    right: 0;
+    left: auto;
+    transform: none;
   }
 }
+/* Upright: the button stands in the middle, on the pavement under the bus. */
 @media (max-width: 900px) {
-  /* The button stands beside the sign, so that it is on the first screen of a phone. */
-  .bus-desk {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 10px;
-    margin-top: 10px;
+  .bus-front {
+    --foot: 140px;
+    --street: max(260px, min(640px, 108vw, var(--front) - var(--foot) - 92px));
   }
-  .bus-sign {
-    padding: 8px 14px;
+  .bus-line {
+    height: 44px;
   }
-  .bus-sign b {
-    min-width: 0;
+  .bus-do {
+    right: 0;
+    bottom: 58px;
+    left: 0;
+    display: flex;
+    justify-content: center;
+  }
+  .bus-button,
+  .bus-run {
+    min-width: min(300px, 100vw - 32px);
+    min-height: 72px;
+  }
+  .bus-plate {
+    top: 8px;
+    left: 8px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 16px;
+  }
+  .bus-plate h1 {
     font-size: var(--fs-lg);
   }
-  .bus-do,
-  .bus-push {
-    width: 100%;
-    min-width: 0;
-    height: 100%;
-  }
-  .bus-push {
-    padding-inline: 10px;
+  .bus-sign {
+    top: 62px;
+    padding-block: 4px 6px;
   }
   .bus-say {
-    grid-column: 1 / -1;
-    order: 1;
+    padding: 8px 14px;
+    font-size: var(--fs-base);
   }
-  .bus-here ul {
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
+  .bus-after {
+    padding-inline: 12px;
   }
 }
-@media (max-width: 720px) {
-  .bus-stage {
-    height: min(380px, 46vh);
-    margin-inline: -8px;
+@media (max-width: 640px) {
+  .bus-here li {
+    flex-basis: 50%;
+  }
+}
+@media (min-width: 600px) and (max-width: 900px) and (orientation: portrait) {
+  .bus-front {
+    --street: max(260px, min(720px, 100vw, var(--front) - var(--foot) - 92px));
+  }
+}
+@media (scripting: none) {
+  .bus-street > .bus-car {
+    left: calc(50% - var(--street) * 172 / 420);
+  }
+  .bus-do,
+  .bus-sign {
+    display: none;
+  }
+  .bus-here[hidden] {
+    display: block !important;
   }
 }
 

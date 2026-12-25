@@ -40,6 +40,8 @@ export function startBus(signal: AbortSignal): void {
   const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const all = <T extends Element = HTMLElement>(s: string) => [...root.querySelectorAll<T>(s)];
   const stage = $('[data-stage]');
+  // The street is a box at the foot of the picture: everything in it is sized by its height. The sky goes on above.
+  const street = $('[data-street]');
   const say = $('[data-say]');
   const sign = $('[data-sign]');
   const signWord = $('[data-sign-word]');
@@ -65,8 +67,10 @@ export function startBus(signal: AbortSignal): void {
   let k = 1;
   let wide = 0;
   const measureStage = () => {
-    wide = stage.clientWidth;
-    k = stage.clientHeight / VIEW.h;
+    wide = street.clientWidth;
+    k = street.clientHeight / VIEW.h;
+    // The bubble's tail ends just above the roof.
+    stage.style.setProperty('--roof', `${((VIEW.h - TOP) * k).toFixed(1)}px`);
     for (const strip of strips) strip.forEach((el, i) => { el.style.width = `${plan.widths[i] * k}px`; });
     for (const car of cars) {
       car.style.width = `${BUS.w * k}px`;
@@ -158,6 +162,7 @@ export function startBus(signal: AbortSignal): void {
 
   const getOff = (stop: number) => {
     off = stop;
+    stage.classList.add('is-off');
     wants = false;
     push.setAttribute('aria-pressed', 'false');
     push.textContent = 'とまります';
@@ -165,9 +170,13 @@ export function startBus(signal: AbortSignal): void {
     push.hidden = true;
     run.hidden = false;
     for (const el of all('[data-here]')) el.hidden = Number(el.dataset.here) !== stop;
+    // The houses one got off to come up under the picture.
+    $(`[data-here="${stop}"]`).scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
   };
   run.addEventListener('click', () => {
     off = undefined;
+    stage.classList.remove('is-off');
+    scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
     chase = performance.now();
     run.hidden = true;
     push.hidden = false;

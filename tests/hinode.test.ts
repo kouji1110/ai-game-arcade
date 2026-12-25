@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MAP, mapX, mapY } from '../src/lib/hinode-map';
 import {
-  LIE, PLACES, STAND, climb, defaultDay, earthFrom, gapOf, inLight, lastFloor, lightOf, morningLon, morningOf, placeOf, riseAt, stairs, startRun, step, sunAt, type Run,
+  CROWD, LIE, PLACES, STAND, climb, defaultDay, earthFrom, gapOf, inLight, lastFloor, lightOf, morningLon, morningOf, placeOf, riseAt, seesAt, stairs, startRun, step, sunAt, type Run,
 } from '../src/lib/hinode';
 
 const jst = (ms: number) => new Date(ms + 9 * 3_600_000).toISOString().slice(11, 19);
@@ -88,5 +88,21 @@ describe('the map', () => {
 describe('the day shown first', () => {
   it.each([['2026-12-23T12:00', '2027-01-01'], ['2027-01-01T06:50', '2027-01-01'], ['2027-01-01T13:00', '2027-01-02'], ['2027-02-10T05:00', '2027-02-10'], ['2027-02-10T20:00', '2027-02-11']])('at %s is %s', (now, day) => {
     expect(defaultDay(Date.parse(`${now}:00+09:00`))).toBe(day);
+  });
+});
+
+describe('the others on the beach', () => {
+  it('see it one after the other, from the highest eye to the lowest, and we lying down just before the tortoise', () => {
+    const at = CROWD.map((c) => seesAt(rate, c.eye));
+    expect(at).toEqual(at.toSorted((a, b) => a - b));
+    expect(at[0]).toBeLessThan(0);
+    const lying = seesAt(rate, LIE);
+    expect(lying).toBeGreaterThan(at.at(-2)!);
+    expect(lying).toBeLessThan(at.at(-1)!);
+  });
+  it('are waited for: the scene ends only after the tortoise has seen it', () => {
+    const run = play(startRun('beach', rate), (r) => r.count > 0);
+    expect(run.count).toBe(2);
+    expect(run.t).toBeGreaterThan(seesAt(rate, CROWD.at(-1)!.eye));
   });
 });

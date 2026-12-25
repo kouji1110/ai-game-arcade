@@ -21,29 +21,26 @@ const linesOf = (lines: string) =>
   description="ラジオ局の機械をのせていた箱から、おたよりが50通。上から読むので、クイズは答えが先、けんかは仲なおりが先。15分の、声と絵の番組です。"
 >
   <article class="tsuzuki hako" data-hako>
-    <p class="back"><a href={radioPath(base)}>← ラジオ</a></p>
-    <header class="radio-head">
-      <h1>{BOX_TITLE}</h1>
-      <p>機械をのせていた箱から、おたよりが50通。新しいほうから読むので、どの話もうしろから始まります。およそ15分。</p>
-    </header>
     <noscript><p>声で聞くには JavaScript が必要です。おたよりは下で読めます。</p></noscript>
-    <div class="radio-set">
+    <div class="radio-set radio-front">
       <div class="radio-view is-desk"><canvas data-hako-canvas role="img" aria-label="放送局の机。箱の中のおたよりが、1通ずつへっていく"></canvas><button type="button" class="btn radio-full-btn" data-radio-full>画面いっぱい</button></div>
       <div class="radio-say">
+        <p class="back"><a href={radioPath(base)}>← ラジオ</a></p>
+        <h1>{BOX_TITLE}</h1>
+        <p class="tsu-lead">機械をのせていた箱から、おたよりが50通。新しいほうから読むので、どの話もうしろから始まります。およそ15分。</p>
         <p class="radio-corner"><span data-hako-no></span></p>
         <p class="radio-line"><span class="radio-who" data-hako-who></span><span data-hako-words></span></p>
         <div class="radio-keys">
           <button type="button" class="btn btn-hi" data-hako-play>はじめから聞く</button>
         </div>
         <p class="radio-hint" data-hako-hint>音が出せないときも文字で進みます。</p>
+        <nav class="tsu-days hako-parts" aria-label="どこから聞くか">
+          {PARTS.map((p, i) => (
+            <button type="button" data-hako-part={i + 1}><span class="num">{p.letters[0].no}–{p.letters[4].no}</span><small>通目</small></button>
+          ))}
+        </nav>
       </div>
     </div>
-    <nav class="tsu-days hako-parts" aria-label="どこから聞くか">
-      {PARTS.map((p, i) => (
-        <button type="button" data-hako-part={i + 1}><span class="num">{p.letters[0].no}–{p.letters[4].no}</span><small>通目</small></button>
-      ))}
-    </nav>
-
     <section class="hako-all" aria-labelledby="hako-all-title">
       <div class="sec-head"><h2 id="hako-all-title">おたより、50通</h2></div>
       <p class="hako-lead">答えが書いてあるので、先に聞くのがおすすめです。古い順にならべると、話が前から読めます。</p>

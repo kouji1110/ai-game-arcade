@@ -1,42 +1,113 @@
-/* 「直す前、直した後」 (/log/mae-ato/) */
-.ma-head h1 {
-  margin-top: 20px;
+/*
+ * 「直す前、直した後」 (/log/mae-ato/): one screen at a time on a ground of its own colour. The colours
+ * are fixed: the ground is the same in the dark setting.
+ */
+.ma-game {
+  margin-inline: calc(50% - 50vw);
+  padding: 0 clamp(16px, 4vw, 48px);
+  color: #fff;
 }
 
+.ma-game [hidden] {
+  display: none !important;
+}
+
+.ma-game :focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.ma-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+  padding: 8px 0 4px;
+}
+
+.ma-game:not(.is-game) .ma-head {
+  margin: 0 calc(-1 * clamp(16px, 4vw, 48px));
+  padding: 8px clamp(16px, 4vw, 48px);
+  background: #0f1014;
+}
+
+.ma-head .back {
+  margin: 0;
+}
+
+.ma-head .back a {
+  background: rgba(0, 0, 0, 0.28);
+  color: #fff;
+}
+
+.ma-head .back a:hover {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.ma-head h1 {
+  margin: 0;
+  font-size: var(--fs-base);
+}
+
+/* Without the script: every pair open, one under another. */
 .ma-list {
   display: grid;
-  gap: clamp(72px, 10vw, 128px);
-  margin: 24px 0 40px;
+  gap: 8px;
+  margin: 0 calc(-1 * clamp(16px, 4vw, 48px));
   padding: 0;
   list-style: none;
 }
 
 .ma-item {
+  padding: 32px clamp(16px, 4vw, 48px);
+  background: var(--g);
+  scroll-margin-top: var(--head-top);
+}
+
+.ma-frame {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 24px clamp(32px, 5vw, 72px);
-  align-items: start;
-  scroll-margin-top: 96px;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 16px;
 }
 
-.ma-item.is-wide {
-  grid-template-columns: minmax(0, 1fr);
+.ma-frame figure {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  margin: 0;
 }
 
-.ma-item.is-wide .ma-say {
-  max-width: 44em;
+.ma-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ma-frame figcaption {
+  order: -1;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+
+.ma-do {
+  margin: 0;
+}
+
+.ma-say {
+  max-width: 40em;
 }
 
 .ma-say h2 {
-  margin: 0 0 20px;
-  font-size: clamp(1.6rem, 3vw, 2.25rem);
+  margin: 20px 0 14px;
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
   line-height: 1.35;
   text-wrap: balance;
   word-break: auto-phrase;
   --ph: 1;
 }
 
-.ma-say > p:not(.ma-facts, .ma-links) {
+.ma-say > p {
   margin: 0 0 14px;
   line-height: 1.85;
 }
@@ -45,8 +116,8 @@
   margin-right: 10px;
   padding: 3px 10px;
   border-radius: var(--r-pill);
-  background: var(--surface-2);
-  color: var(--text);
+  background: #fff;
+  color: #0f1014;
   font-size: var(--fs-xs);
   font-weight: 800;
   white-space: nowrap;
@@ -57,34 +128,31 @@
   color: var(--on-hi);
 }
 
-.ma-facts {
+.ma-say > .ma-facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 36px;
-  margin: 0 0 22px;
+  gap: 10px 32px;
 }
 
 .ma-facts span {
   display: grid;
-  gap: 2px;
 }
 
 .ma-facts small {
-  color: var(--muted);
   font-size: var(--fs-xs);
   font-weight: 700;
+  opacity: 0.85;
 }
 
 .ma-facts b {
   font-family: var(--display);
   font-size: var(--fs-lg);
   font-weight: 800;
-  line-height: 1.4;
   word-break: auto-phrase;
   --ph: 1;
 }
 
-.ma-links {
+.ma-say > .ma-links {
   display: flex;
   flex-wrap: wrap;
   gap: 0 24px;
@@ -95,88 +163,270 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font-size: var(--fs-sm);
-  font-weight: 800;
-}
-
-.ma-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.ma-pair figure {
-  display: grid;
-  gap: 10px;
-  align-content: start;
-  margin: 0;
-}
-
-.ma-pair img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: var(--r-md);
-  background: var(--surface);
-  outline: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
-  outline-offset: -1px;
-}
-
-.ma-pair figcaption {
-  order: -1;
-  justify-self: start;
-  padding: 5px 14px;
-  border-radius: var(--r-pill);
-  background: var(--ink);
   color: #fff;
   font-size: var(--fs-sm);
   font-weight: 800;
 }
 
-.ma-after figcaption {
+.ma-say > .ma-score {
+  margin: 20px 0 0;
+  font-family: var(--display);
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.ma-note {
+  margin-top: 24px;
+}
+
+/* ---------- The game ---------- */
+
+.ma-game.is-game {
+  scroll-margin-top: var(--head-top);
+  --chrome: 226px;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - var(--head-top));
+  background: var(--g);
+  padding-bottom: 12px;
+}
+
+.is-game .ma-list {
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  margin: 0;
+}
+
+.is-game .ma-item {
+  display: none;
+  padding: 0;
+  background: none;
+}
+
+.is-game .ma-item.is-now {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px 48px;
+  align-items: center;
+}
+
+.is-game .ma-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 10px;
+}
+
+.ma-how {
+  margin: 0;
+  color: #ffffff;
+  font-weight: 700;
+  text-align: center;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.ma-ask {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.5rem, 6.4vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.is-game .ma-frame {
+  position: relative;
+  display: block;
+  width: min(100%, calc((100svh - var(--head-top) - var(--chrome)) * var(--w) / var(--h)));
+  aspect-ratio: var(--w) / var(--h);
+}
+
+.is-game .ma-frame figure {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.is-game .ma-frame figcaption {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 3px 12px;
+  border-radius: var(--r-pill);
+  background: #0f1014;
+  color: #fff;
+}
+
+.is-game .ma-item:not(.is-open) figcaption {
+  display: none;
+}
+
+/* The picture put right is drawn over the old one, from the left. */
+.is-game .ma-after {
+  z-index: 2;
+  visibility: hidden;
+  clip-path: inset(0 100% 0 0);
+  transition:
+    clip-path 0.6s var(--ease),
+    visibility 0s 0.6s;
+}
+
+.is-game .is-after .ma-after {
+  visibility: visible;
+  clip-path: inset(0);
+  transition: clip-path 0.6s var(--ease);
+}
+
+.is-game .ma-after figcaption {
   background: var(--hi);
   color: var(--on-hi);
 }
 
-.ma-flip {
+.ma-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: crosshair;
+}
+
+.ma-mark {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+/* Where the mistake is: a yellow line with a dark one outside it, so it shows on any picture. */
+.ma-mark.is-there {
+  border: 4px solid var(--hi);
+  border-radius: 18px;
+  outline: 2px solid #0f1014;
+}
+
+.ma-mark.is-press {
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  border: 5px solid var(--hi);
+  border-radius: 50%;
+  outline: 2px solid #0f1014;
+}
+
+.ma-mark.is-miss {
+  border-color: #fff;
+  outline-width: 3px;
+}
+
+.is-game .ma-do {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+}
+
+.ma-game .btn {
+  min-height: 52px;
+  padding: 0 clamp(18px, 3vw, 32px);
+  background: #fff;
+  color: #0f1014;
+  cursor: pointer;
+}
+
+.ma-game .btn-hi {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.ma-game .ma-giveup {
+  background: rgba(0, 0, 0, 0.28);
+  color: #fff;
+}
+
+.is-game .ma-item:not(.is-open) .ma-say {
   display: none;
 }
 
-@media (max-width: 860px) {
-  .ma-item {
-    grid-template-columns: minmax(0, 1fr);
+.is-game .ma-say {
+  justify-self: center;
+}
+
+.ma-nums {
+  display: grid;
+  grid-template-columns: repeat(6, 44px);
+  justify-content: center;
+  gap: 6px;
+  padding-top: 14px;
+}
+
+.ma-nums button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.28);
+  color: #fff;
+  font-size: var(--fs-base);
+  cursor: pointer;
+}
+
+.ma-nums button.is-done {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.ma-nums button.is-hit {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.ma-nums button[aria-current] {
+  background: #fff;
+  color: #0f1014;
+}
+
+@media (min-width: 640px) {
+  .ma-nums {
+    grid-template-columns: repeat(12, 44px);
+  }
+}
+
+/* A wide window: everything on the first screen, what there is to read beside the picture. */
+@media (min-width: 900px) and (orientation: landscape) {
+  .ma-game.is-game {
+    --chrome: 296px;
   }
 
-  .ma-pair {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* Both pictures in one cell; only one is seen. */
-  .can-flip .ma-pair {
-    justify-items: center;
-  }
-
-  .can-flip figure {
-    grid-area: 1 / 1;
+  .is-game .ma-item.is-now.is-open {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
     width: 100%;
-    max-width: calc(68svh * var(--w) / var(--h));
+    max-width: 1500px;
+    margin-inline: auto;
   }
 
-  .can-flip .ma-pair:not(.is-after) .ma-after,
-  .can-flip .ma-pair.is-after .ma-before {
-    visibility: hidden;
+  .is-game .ma-say h2 {
+    margin-top: 0;
   }
 
-  .can-flip figcaption {
-    justify-self: center;
+  .is-game .ma-say > .ma-score {
+    margin: 0 0 14px;
   }
+}
 
-  .can-flip img {
-    cursor: pointer;
+@media (prefers-reduced-motion: reduce) {
+  .is-game .ma-after,
+  .is-game .is-after .ma-after {
+    transition: none;
   }
+}
 
-  .can-flip .ma-flip {
-    display: inline-flex;
-    min-width: 220px;
-  }
+/* The ring belongs to the picture before. */
+.is-game .is-after .ma-mark {
+  visibility: hidden;
 }

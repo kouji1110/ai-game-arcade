@@ -12,21 +12,20 @@ const sizes = Object.entries(SIZES) as [SizeId, (typeof SIZES)[SizeId]][];
 ---
 
 <BaseLayout title={tool.title} description={tool.summary}>
-  <header class="tool-head is-lean kg-head">
-    <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
-    <h1>切り紙の型紙</h1>
-    <p class="kg-lead">A4に刷って、折って、灰色を切ると、窓にはる紋になります。</p>
-  </header>
-
   <div class="tool kg" data-katagami>
-    <noscript><p class="pane">型紙を作るには、JavaScriptを動かしてください。折り方は下にあります。</p></noscript>
+    <noscript><p class="pane">切り紙の型紙を作るには、JavaScriptを動かしてください。折り方は下にあります。</p></noscript>
     <div class="kg-bench" data-bench hidden>
+      <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
       <figure class="kg-window">
         <canvas data-crest role="img" aria-label="紋を開いたところ"></canvas>
         <figcaption><strong data-name></strong><span data-to></span></figcaption>
       </figure>
 
       <div class="kg-pick">
+        <header class="kg-head">
+          <h1>切り紙の型紙</h1>
+          <p>A4に刷って折って灰色を切ると、窓にはる紋になります。</p>
+        </header>
         <div class="kg-mons" role="group" aria-label="紋を選ぶ">
           {CRESTS.map((c) => (
             <button type="button" data-mon={c.id} aria-pressed="false" aria-label={c.name} title={c.name}>

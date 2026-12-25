@@ -20,6 +20,25 @@ export interface Pair {
   after: string;
   href: string;
   link: string;
+  /** The colour of the ground round this picture: dark enough for white letters. */
+  ground: string;
+  /** Where the mistake shows in the picture before (at most three boxes). */
+  /** Can be found by looking at the screen (these come first); the others are shown with their answer. */
+  quiz?: true;
+  spot: Box[];
+}
+
+/** A part of a picture, in fractions of its width and height. */
+export interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** Was that press on the mistake? `px` and `py` widen every box by a finger's width, in the same fractions. */
+export function onSpot(spot: Box[], x: number, y: number, px = 0, py = 0): boolean {
+  return spot.some((b) => x >= b.x - px && x <= b.x + b.w + px && y >= b.y - py && y <= b.y + b.h + py);
 }
 
 /** How long it stayed up, in the words of a visitor: 「6時間」「10日」. */

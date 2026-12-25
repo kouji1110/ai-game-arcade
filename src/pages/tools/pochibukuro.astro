@@ -11,21 +11,20 @@ const base = import.meta.env.BASE_URL;
 ---
 
 <BaseLayout title={tool.title} description={tool.summary}>
-  <header class="tool-head is-lean pb-head">
-    <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
-    <h1>お札が舌になるぽち袋</h1>
-    <p class="pb-lead">舌をひっぱると、お年玉が出てきます。A4に刷って、はさみとのりで。</p>
-  </header>
-
   <div class="tool pb" data-pochibukuro>
-    <noscript><p class="pane">ぽち袋の紙を作るには、JavaScriptを動かしてください。</p></noscript>
+    <noscript><p class="pane">お札が舌になるぽち袋の紙を作るには、JavaScriptを動かしてください。</p></noscript>
     <div class="pb-bench" data-bench hidden>
+      <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
       <div class="pb-window">
         <canvas data-stage role="img" aria-label="ぽち袋"></canvas>
         <button type="button" class="btn btn-hi pb-pull" data-pull>舌をひっぱる</button>
       </div>
 
       <div class="pb-pick">
+        <header class="pb-head">
+          <h1>お札が舌になるぽち袋</h1>
+          <p>舌をひっぱると、お年玉が出てきます。A4に刷って、はさみとのりで作れます。</p>
+        </header>
         <div class="pb-two" role="group" aria-label="作る袋（A4の1枚に2つ）">
           {[0, 1].map((i) => (
             <button type="button" data-env={i} aria-pressed="false">

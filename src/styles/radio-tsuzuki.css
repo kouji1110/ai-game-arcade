@@ -1,18 +1,44 @@
 /* つづきの電話: the day buttons, the words of an episode, and the way in from the radio. */
+/* The set is the first screen, from edge to edge; the way back lies on the picture, title and days beside it. */
+.tsuzuki .radio-front:not(.is-full) {
+  margin-top: 0;
+}
+
+.tsuzuki .radio-front .back {
+  position: absolute;
+  z-index: 1;
+  top: 14px;
+  left: 14px;
+}
+
+.tsuzuki .radio-front .back a {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.tsuzuki .radio-front .tsu-lead {
+  color: #c3c6d2;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.radio-set.is-full :is(.back, .tsu-lead, .tsu-days) {
+  display: none;
+}
+
 .tsu-days {
   display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;
-  margin: 0 0 16px;
 }
 
 .tsu-days button {
-  min-height: 52px;
+  min-height: 48px;
   padding: 4px 0;
   border: 0;
   border-radius: var(--r-md);
-  background: var(--surface-2);
-  color: var(--text);
+  background: #343744;
+  color: #ffffff;
   line-height: 1.25;
   cursor: pointer;
 }
@@ -24,18 +50,21 @@
 
 .tsu-days button:disabled {
   background: none;
-  color: var(--muted);
+  color: #9396a3;
   cursor: default;
 }
 
 .tsu-days button[aria-current] {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: #ffe500;
+  color: #0f1014;
 }
 
 .tsu-days button:not(:disabled, [aria-current]):hover {
-  background: var(--hi);
-  color: var(--on-hi);
+  background: #4a4e5e;
+}
+
+.tsuzuki .radio-front:not(.is-full) .radio-line {
+  min-height: 6.4em;
 }
 
 .tsuzuki [hidden] {
@@ -90,30 +119,42 @@
 }
 
 @media (max-width: 820px) {
-  .tsu-days {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+  /* On a phone: the picture, the title, the button, then the words and the days. */
+  .tsuzuki .radio-front:not(.is-full) {
+    grid-template-rows: clamp(230px, 100svh - var(--header-h, 100px) - 400px, 600px) auto;
   }
 
-  /* On a phone the picture and its button come first, and the days under them. */
-  .tsuzuki[data-tsuzuki] {
-    display: flex;
-    flex-direction: column;
+  .tsuzuki .radio-front:not(.is-full) h1 {
+    position: static;
+    padding: 0;
+    background: none;
+    font-size: var(--fs-xl);
+    word-break: auto-phrase;
+    --ph: 1;
   }
 
-  .tsuzuki[data-tsuzuki] > :is(.tsu-turn, .tsu-text, .tsu-other, .tsu-foot) {
+  .tsuzuki .radio-front:not(.is-full) .tsu-lead {
+    font-size: var(--fs-sm);
+  }
+
+  .tsuzuki .radio-front:not(.is-full) .radio-keys .btn {
+    flex: 1 1 auto;
+  }
+
+  .tsuzuki .radio-front:not(.is-full) :is(.radio-corner, .radio-line) {
+    order: 1;
+  }
+
+  .tsuzuki .radio-front:not(.is-full) .radio-line {
+    flex: none;
+    min-height: 5em;
+  }
+
+  .tsuzuki .radio-front:not(.is-full) .tsu-days {
     order: 2;
   }
 
-  .tsuzuki[data-tsuzuki] > .tsu-days {
-    order: 1;
-    margin: 12px 0 0;
-  }
-
-  .tsuzuki[data-tsuzuki] .radio-keys {
-    order: -1;
-  }
-
-  .tsuzuki[data-tsuzuki] .radio-hint {
+  .tsuzuki .radio-front:not(.is-full) .radio-hint {
     order: 3;
   }
 

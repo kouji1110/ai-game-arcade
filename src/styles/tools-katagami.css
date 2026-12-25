@@ -1,41 +1,101 @@
 /* ---------- 切り紙の型紙 ----------
- * A dark window with the white crest, the twelve crests beside it (below on a phone), the printed sheet under them.
- * The sheet is always white. Every selector starts with .kg.
+ * The first screen is a window at night from edge to edge, the white crest stuck on its glass, the other crests beside it
+ * (below on a phone); the printed sheet under it. The sheet is always white, the night always dark. Every selector starts with .kg.
  */
-
-.kg-head .kg-lead {
-  margin: 6px 0 0;
-  color: var(--muted);
-}
 
 .kg figure {
   margin: 0;
 }
 
 .kg-bench {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: 16px 24px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 16px 56px;
+  align-items: center;
+  min-height: calc(100svh - var(--head-top));
+  margin-inline: calc(50% - 50vw);
+  padding: 24px max(24px, calc(50vw - 600px));
+  overflow: clip;
+  background: #1a2a4f;
+  color: #ffffff;
+}
+
+.kg-bench[hidden] {
+  display: none;
+}
+
+.kg-bench > .back {
+  position: absolute;
+  top: 16px;
+  left: 24px;
+  margin: 0;
+}
+
+.kg-bench > .back a {
+  background: #ffffff;
+  color: #0f1014;
+}
+
+.kg-head h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.4vw, 3rem);
+  line-height: 1.25;
+}
+
+.kg-head p {
+  margin: 8px 0 0;
+  font-weight: 700;
+  word-break: auto-phrase;
+  --ph: 1;
 }
 
 .kg-window {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 24px 16px 14px;
-  border-radius: var(--r-lg);
-  background: var(--ink);
-  color: #fffdf8;
+  gap: 14px;
+}
+
+/* The wood between the panes: the crest is stuck over the crossing. */
+.kg-window::before,
+.kg-window::after {
+  position: absolute;
+  z-index: -1;
+  background: #d9c39a;
+  content: '';
+}
+
+.kg-window::before {
+  top: -100vh;
+  bottom: -100vh;
+  left: calc(50% - 9px);
+  width: 18px;
+}
+
+.kg-window::after {
+  top: calc(min(620px, 100svh - var(--head-top) - 130px) / 2 - 9px);
+  right: -4vw;
+  left: -100vw;
+  height: 18px;
+}
+
+.kg-window {
+  --big: min(100%, 620px, calc(100svh - var(--head-top) - 130px));
 }
 
 .kg-window canvas {
-  width: min(100%, 520px, 62vh);
+  width: var(--big);
   aspect-ratio: 1;
 }
 
 .kg-window figcaption {
+  padding: 6px 20px;
+  border-radius: var(--r-pill);
+  background: #ffffff;
+  color: #0f1014;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -57,15 +117,15 @@
 
 .kg-mons {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;
 }
 
 .kg-mons button,
 .kg-sizes button {
   border: 0;
-  background: var(--surface);
-  color: var(--text);
+  background: #ffffff;
+  color: #0f1014;
   font: inherit;
   cursor: pointer;
 }
@@ -83,15 +143,8 @@
   height: 100%;
 }
 
-/* the crests are drawn in black once; in the dark they are turned over */
-@media (prefers-color-scheme: dark) {
-  .kg-mons button:not([aria-pressed='true']) canvas {
-    filter: invert(1);
-  }
-}
-
 .kg-mons button[aria-pressed='true'] {
-  background: var(--hi);
+  background: #ffe500;
 }
 
 .kg-sizes {
@@ -112,9 +165,28 @@
   font-size: var(--fs-xs);
 }
 
-.kg-sizes button[aria-pressed='true'] {
-  background: var(--accent);
-  color: var(--on-accent);
+.kg-sizes button:not([aria-pressed='true']) {
+  background: #33456f;
+  color: #ffffff;
+}
+
+.kg-go .btn-quiet {
+  background: #ffffff;
+  color: #0f1014;
+}
+
+.kg-pick .tool-note {
+  margin: 0;
+  color: inherit;
+}
+
+.kg-pick .tool-note:empty {
+  display: none;
+}
+
+.kg-bench :is(a, button):focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
 }
 
 .kg-go {
@@ -133,7 +205,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 24px;
   align-items: start;
-  margin-top: 32px;
+  margin-top: 48px;
 }
 
 .kg-bench[hidden] + .kg-under .kg-preview {
@@ -177,12 +249,50 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .kg-window {
-    padding: 14px 12px 8px;
+  .kg-bench {
+    padding: 10px 16px 24px;
   }
 
-  .kg-window canvas {
-    width: min(100%, 28vh);
+  .kg-bench > .back {
+    top: 10px;
+    left: 14px;
+  }
+
+  .kg-pick {
+    display: contents;
+  }
+
+  .kg-head {
+    grid-row: 1;
+    min-height: 44px;
+    padding-left: 104px;
+  }
+
+  .kg-head h1 {
+    font-size: var(--fs-lg);
+    line-height: 44px;
+  }
+
+  .kg-head p {
+    margin: 4px 0 0 -104px;
+    font-size: var(--fs-sm);
+  }
+
+  .kg-window {
+    --big: min(74vw, 36svh);
+  }
+
+  .kg-window::after {
+    top: calc(min(74vw, 36svh) / 2 - 7px);
+    right: -100vw;
+    height: 14px;
+  }
+
+  .kg-window::before {
+    top: 0;
+    bottom: 0;
+    left: calc(50% - 7px);
+    width: 14px;
   }
 
   .kg-mons {

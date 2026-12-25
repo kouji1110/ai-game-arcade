@@ -27,13 +27,8 @@ const plan = { starts, marks, length, widths: blocks.map((b) => b.w), spots: blo
 
 <BaseLayout title="3番バスに乗る" description="町の地図を1周する、小さなバスです。羊や、だれかの荷物が乗ってきます。気になる所で「とまります」を押すと、そこにあるゲームや小説の前でおりられます。">
   <div class="busp" data-bus data-plan={JSON.stringify(plan)}>
-    <header class="page-head busp-head">
-      <p class="back"><a href={machiPath(base)}>← 町の地図</a></p>
-      <h1>3番バスに乗る</h1>
-      <p>「とまります」を押すと、次でおりられます。</p>
-    </header>
-
-    <div class="bus-stage" data-stage data-time="day" role="img" aria-label="町を走る黄色いバスを横から見た絵">
+    <div class="bus-stage bus-front" data-stage data-time="day">
+      <div class="bus-street" data-street role="img" aria-label="町を走る黄色いバスを横から見た絵">
       <div class="bus-hills" data-hills></div>
       <div class="bus-ground"></div>
       <div class="bus-strip">
@@ -45,7 +40,6 @@ const plan = { starts, marks, length, widths: blocks.map((b) => b.w), spots: blo
         <g data-kame-up set:html={tortoise(false)} /><g data-kame-down class="is-away" set:html={tortoise(true)} />
       </svg>
       <svg class="bus-car" data-car viewBox={`0 0 ${BUS.w} ${BUS.h}`} aria-hidden="true" set:html={busBody() + busWheels()} />
-      <div class="bus-dusk"></div>
       <div class="bus-strip bus-lit">
         {blocks.map((b, i) => <svg data-block={i} viewBox={`0 0 ${b.w} ${VIEW.h}`} aria-hidden="true" focusable="false" class={i > 0 ? 'is-away' : undefined} set:html={b.lights} />)}
       </div>
@@ -63,36 +57,42 @@ const plan = { starts, marks, length, widths: blocks.map((b) => b.w), spots: blo
       <div class="bus-strip bus-near">
         {blocks.map((b, i) => <svg data-block={i} viewBox={`0 0 ${b.w} ${VIEW.h}`} aria-hidden="true" focusable="false" class={i > 0 ? 'is-away' : undefined} set:html={b.near} />)}
       </div>
+      </div>
+      <div class="bus-heaven" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="bus-dusk"></div>
       <canvas class="bus-sky" data-weather aria-hidden="true"></canvas>
-    </div>
 
-    <div class="bus-desk">
-      <p class="bus-sign"><span data-sign-word>次は</span> <b data-sign></b></p>
+      <header class="bus-plate">
+        <p class="back"><a href={machiPath(base)}>← 町の地図</a></p>
+        <h1>3番バスに乗る</h1>
+      </header>
+      <p class="bus-sign" data-sign-box><span data-sign-word>次は</span> <b data-sign></b></p>
       <p class="bus-say" data-say></p>
       <div class="bus-do">
-        <button type="button" class="btn btn-hi bus-push" data-push>とまります</button>
-        <button type="button" class="btn bus-push" data-run hidden>走ってバスに追いつく</button>
+        <button type="button" class="bus-button bus-push" data-push aria-pressed="false">とまります</button>
+        <button type="button" class="btn btn-hi bus-run" data-run hidden>走ってバスに追いつく</button>
       </div>
+      <noscript><p class="bus-noscript">バスが動くには、JavaScript が必要です。下の停留所から、作品へは行けます。</p></noscript>
+
+      <ol class="bus-line" aria-label="停留所">
+        {stops.map((s, i) => <li data-dot={i}><span>{s.name}</span></li>)}
+      </ol>
     </div>
-    <noscript><p>バスが動くには、JavaScript が必要です。下の停留所から、作品へは行けます。</p></noscript>
 
-    <ol class="bus-line" aria-label="停留所">
-      {stops.map((s, i) => <li data-dot={i}><span>{s.name}</span></li>)}
-    </ol>
-
+    <div class="bus-after">
     {stops.map((s, i) => (
       <section class="bus-here" data-here={i} tabindex="-1" aria-labelledby={`bus-h-${i}`} hidden>
-        <div class="sec-head"><h2 id={`bus-h-${i}`}>「{s.name}」で、おりました</h2></div>
+        <h2 id={`bus-h-${i}`}>「{s.name}」でおりました</h2>
         <ul>
           {s.places.map((p) => (
             <li>
               <a href={p.href}>
                 {p.x !== undefined ? (
-                  <svg viewBox={`${(p.x - 140).toFixed(0)} ${VIEW.foot - 190} 280 210`} preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><use href={`#bh-${p.id}`} /></svg>
-                ) : <span class="bus-water" aria-hidden="true"></span>}
+                  <svg viewBox={`${(p.x - 140).toFixed(0)} ${VIEW.foot - 240} 280 244`} preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><use href={`#bh-${p.id}`} /></svg>
+                ) : <svg class="bus-water" viewBox="0 -44 280 244" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><path d="M0 130h280v70H0Z" fill="#8fc0d8" /><path d="M24 148h50M130 160h70M60 178h60M200 182h40" stroke="#e4f3fa" stroke-width="5" stroke-linecap="round" /></svg>}
                 <span class="bus-spot">{p.spot}</span>
                 <strong>{p.title}</strong>
-                <span class="chip">{p.kind}</span>
+                <span class="bus-kind">{p.kind}</span>
               </a>
             </li>
           ))}
@@ -100,7 +100,8 @@ const plan = { starts, marks, length, widths: blocks.map((b) => b.w), spots: blo
       </section>
     ))}
     <template data-bodies set:html={RIDERS.map((r) => `<svg xmlns="http://www.w3.org/2000/svg"><g data-body="${r.id}">${bodyOf(r.id)}</g></svg>`).join('')} />
-    <p class="machi-foot">バスは時計で動いているので、だれが見ても同じ所を走っています。1周は{LAP_WORDS}。乗ってくる人は毎回かわります。</p>
+    <p class="bus-note">「とまります」を押すと次でおりられます。バスは時計で動いているので、だれが見ても同じ所を走っています。1周は{LAP_WORDS}。乗ってくる人は毎回かわります。</p>
+    </div>
   </div>
 </BaseLayout>
 

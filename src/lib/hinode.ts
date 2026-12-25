@@ -139,6 +139,21 @@ export function defaultDay(ms: number): string {
 
 /* ---- The two scenes ---- */
 
+/** Who waits on the beach with us, and how high their eyes are (m). The sunrise goes through them from the highest eye to the lowest. */
+export const CROWD = [
+  { id: 'kata', name: 'かたぐるまの子', eye: 2.1 },
+  { id: 'chichi', name: 'お父さん', eye: 1.6 },
+  { id: 'baa', name: 'いすのおばあさん', eye: 1.12 },
+  { id: 'imo', name: '妹', eye: 0.92 },
+  { id: 'inu', name: '犬', eye: 0.45 },
+  { id: 'kame', name: 'カメの部長', eye: 0.08 },
+] as const;
+export type CrowdId = (typeof CROWD)[number]['id'];
+/** Seconds after somebody standing (before: negative) at which an eye on the same beach sees the sun. */
+export const seesAt = (rate: number, eye: number): number => gapOf(rate, STAND, eye);
+/** The tortoise sees it last, and the scene waits for him. */
+const LAST = 1.8;
+
 export type SceneId = 'beach' | 'tower';
 export interface Run {
   scene: SceneId;
@@ -186,6 +201,6 @@ export function step(run: Run, dt: number): void {
     run.lit = 0;
     run.dark += dt;
   }
-  const last = lightOf(run) <= lowOf(run.scene) && run.lit >= WATCH;
+  const last = lightOf(run) <= lowOf(run.scene) && run.lit >= WATCH && (run.scene === 'tower' || run.t > seesAt(run.rate, CROWD.at(-1)!.eye) + LAST);
   if (last) run.over = true;
 }

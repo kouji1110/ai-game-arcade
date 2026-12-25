@@ -309,7 +309,10 @@ for (const path of paths) {
     });
     await wide.goto(site + path);
     await wide.waitForTimeout(3500);
-    const shot = await wide.locator('[data-stage]').screenshot();
+    // The street with the bus, without the sky and the signs over it.
+    const box = await wide.locator('[data-stage]').boundingBox();
+    await wide.addStyleTag({ content: '.bus-do,.bus-say,.bus-sign,.busp-head,.bus-line span{visibility:hidden!important}' });
+    const shot = await wide.screenshot({ clip: { x: 0, y: box.y + box.height - 500, width: 1248, height: 500 } });
     await wide.close();
     html = mapCard(d, `data:image/png;base64,${shot.toString('base64')}`, '羊も、荷物も乗ってきます。気になる所でおりられます');
   } else if (path === '/machi/kanransha/') {

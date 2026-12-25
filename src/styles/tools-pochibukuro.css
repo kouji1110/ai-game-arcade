@@ -1,38 +1,81 @@
 /* ---------- お札が舌になるぽち袋 ----------
- * The envelope on a black window with one button, the choices beside it (below on a phone), the printed sheet and the
- * four steps under them. Paper is always white. Every selector starts with .pb.
+ * The first screen is a sheet of coloured paper from edge to edge, another colour for each animal, with the envelope on
+ * it as large as it gets; what one chooses stands beside it (below on a phone). Paper to be printed is always white.
+ * The colours do not follow the device's dark setting. Every selector starts with .pb.
  */
-
-.pb-head .pb-lead {
-  word-break: auto-phrase;
-  --ph: 1;
-  margin: 6px 0 0;
-  color: var(--muted);
-}
 
 .pb figure {
   margin: 0;
 }
 
 .pb-bench {
+  --ground: #cf3a2b;
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: 16px 24px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 16px 48px;
+  align-items: center;
+  min-height: calc(100svh - var(--head-top));
+  margin-inline: calc(50% - 50vw);
+  padding: 20px max(24px, calc(50vw - 600px));
+  background: var(--ground);
+  color: #ffffff;
+  transition: background-color 0.4s;
+}
+
+.pb-bench[hidden] {
+  display: none;
+}
+
+.pb-bench:has([data-animal='kame'][aria-pressed='true']) {
+  --ground: #1f6b52;
+}
+
+.pb-bench:has([data-animal='neko'][aria-pressed='true']) {
+  --ground: #28498c;
+}
+
+.pb-bench:has([data-animal='kaeru'][aria-pressed='true']) {
+  --ground: #8a3a6b;
+}
+
+.pb-bench > .back {
+  position: absolute;
+  top: 16px;
+  left: 24px;
+  margin: 0;
+}
+
+.pb-bench > .back a {
+  background: #ffffff;
+  color: #0f1014;
+}
+
+.pb-head h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.4vw, 3rem);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.pb-head p {
+  margin: 8px 0 0;
+  font-weight: 700;
+  word-break: auto-phrase;
+  --ph: 1;
 }
 
 .pb-window {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px 14px;
-  border-radius: var(--r-lg);
-  background: var(--ink);
+  gap: 10px;
 }
 
 .pb-window canvas {
-  height: clamp(360px, 100svh - var(--head-top) - 250px, 720px);
+  height: clamp(360px, 100svh - var(--head-top) - 110px, 860px);
   aspect-ratio: 100 / 167;
   max-width: 100%;
   object-fit: contain;
@@ -40,14 +83,15 @@
 }
 
 .pb-pull {
-  min-height: 48px;
-  min-width: 200px;
+  min-height: 56px;
+  min-width: 260px;
+  font-size: var(--fs-lg);
 }
 
 .pb-pick {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 .pb-two,
@@ -67,8 +111,8 @@
 .pb-two button,
 .pb-animals button {
   border: 0;
-  background: var(--surface);
-  color: var(--text);
+  background: rgb(15 16 20 / 0.26);
+  color: #ffffff;
   font: inherit;
   font-weight: 800;
   cursor: pointer;
@@ -105,13 +149,13 @@
 }
 
 .pb-two button[aria-pressed='true'] {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: #ffffff;
+  color: #0f1014;
 }
 
 .pb-animals button[aria-pressed='true'] {
-  background: var(--hi);
-  color: var(--on-hi);
+  background: #ffffff;
+  color: #0f1014;
 }
 
 .pb-name {
@@ -119,14 +163,13 @@
   flex-direction: column;
   gap: 4px;
   font-size: var(--fs-sm);
-  color: var(--muted);
+  font-weight: 700;
 }
 
 .pb-field {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--text);
   font-size: var(--fs-md);
 }
 
@@ -137,8 +180,8 @@
   padding: 0 16px;
   border: 0;
   border-radius: var(--r-pill);
-  background: var(--surface);
-  color: var(--text);
+  background: #ffffff;
+  color: #0f1014;
   font: inherit;
 }
 
@@ -153,12 +196,31 @@
   min-height: 48px;
 }
 
+.pb-go .btn-quiet {
+  background: #ffffff;
+  color: #0f1014;
+}
+
+.pb-pick .tool-note {
+  margin: 0;
+  color: inherit;
+}
+
+.pb-pick .tool-note:empty {
+  display: none;
+}
+
+.pb-bench :is(a, button, input):focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+
 .pb-under {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 24px;
   align-items: start;
-  margin-top: 32px;
+  margin-top: 48px;
 }
 
 .pb-preview {
@@ -217,8 +279,39 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .pb-bench {
+    padding: 10px 16px 24px;
+  }
+
+  .pb-bench > .back {
+    top: 10px;
+    left: 14px;
+  }
+
+  /* The name of the thing stands over it, beside the way back. */
+  .pb-pick {
+    display: contents;
+  }
+
+  .pb-head {
+    grid-row: 1;
+    min-height: 44px;
+    padding-left: 104px;
+  }
+
+  .pb-head h1 {
+    font-size: var(--fs-lg);
+    line-height: 44px;
+    white-space: nowrap;
+  }
+
+  .pb-head p {
+    margin: 4px 0 0 -104px;
+    font-size: var(--fs-sm);
+  }
+
   .pb-window canvas {
-    height: clamp(300px, 100svh - var(--head-top) - 260px, 560px);
+    height: clamp(280px, 100svh - var(--head-top) - 220px, 620px);
   }
 }
 
