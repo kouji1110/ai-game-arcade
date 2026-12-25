@@ -1,0 +1,319 @@
+/* ---------- the book, open ---------- */
+
+.bk {
+  --leaf: color-mix(in oklab, var(--g) 5%, #fff);
+  --edge: color-mix(in oklab, var(--g) 14%, #d3d1cb);
+  --ink-b: #17181c;
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: color-mix(in oklab, var(--g) 42%, #0c0d10);
+  color: #fff;
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+}
+
+.bk.is-night {
+  --leaf: color-mix(in oklab, var(--g) 9%, #131418);
+  --edge: color-mix(in oklab, var(--g) 20%, #34363e);
+  --ink-b: #d9dade;
+  background: color-mix(in oklab, var(--g) 16%, #050506);
+}
+
+.bk-top,
+.bk-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
+}
+
+.bk-foot {
+  justify-content: center;
+  gap: clamp(12px, 3vw, 36px);
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+}
+
+.bk-name {
+  flex: 1;
+  overflow: hidden;
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bk button {
+  flex: none;
+  min-width: 96px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+  font: 700 var(--fs-sm) / 1.4 var(--sans);
+  cursor: pointer;
+}
+
+.bk .bk-tool {
+  min-width: 44px;
+  padding: 0 10px;
+  background: none;
+}
+
+.bk .bk-tool.is-large {
+  font-size: var(--fs-lg);
+}
+
+.bk button[hidden] {
+  display: none;
+}
+
+.bk button:hover {
+  background: rgb(255 255 255 / 0.28);
+}
+
+.bk button:focus-visible {
+  outline: 3px solid var(--hi);
+  outline-offset: 2px;
+}
+
+.bk .bk-next {
+  background: #fff;
+  color: #0f1014;
+}
+
+.bk .bk-next.is-last {
+  background: var(--hi);
+  color: #0f1014;
+}
+
+.bk .bk-back:disabled {
+  visibility: hidden;
+}
+
+.bk-count {
+  min-width: 8.5em;
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.bk-open {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  place-self: center;
+  perspective: 2200px;
+}
+
+.bk-spread {
+  position: relative;
+  display: flex;
+  outline: 0;
+  cursor: pointer;
+}
+
+.bk-pile {
+  background: repeating-linear-gradient(to right, var(--leaf) 0 2px, var(--edge) 2px 3px);
+  transition: width 0.4s;
+}
+
+.bk-pile.is-right {
+  width: var(--read);
+}
+
+.bk-pile.is-left {
+  width: var(--left);
+}
+
+.bk-page {
+  position: relative;
+  box-sizing: content-box;
+  width: var(--w);
+  height: var(--h);
+  padding: 34px 52px 40px;
+  background: var(--leaf);
+  color: var(--ink-b);
+}
+
+.bk-page.is-left {
+  box-shadow: inset -1px 0 0 var(--edge);
+}
+
+.bk-page.is-only {
+  padding: 18px 20px 28px;
+}
+
+.bk-no {
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  right: 0;
+  font: 700 var(--fs-2xs) / 1 var(--sans);
+  text-align: center;
+  opacity: 0.6;
+}
+
+.bk-page.is-only .bk-no {
+  bottom: 9px;
+}
+
+.bk-leaf {
+  position: absolute;
+  inset: 0 50% 0 0;
+  transform-origin: 100% 50%;
+  transform-style: preserve-3d;
+}
+
+.bk:not(.is-two) .bk-leaf {
+  inset: 0;
+}
+
+.bk-leaf > .bk-page {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+
+.bk-leaf > .is-back {
+  transform: rotateY(180deg);
+}
+
+.bk-hole {
+  position: relative;
+  width: var(--w);
+  height: var(--h);
+  overflow: hidden;
+  /* The first line stands at the right edge, and the text runs out to the left. */
+  direction: rtl;
+}
+
+.bk-hole.is-measure {
+  position: absolute;
+  visibility: hidden;
+}
+
+.bk-text {
+  direction: ltr;
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: max-content;
+  height: var(--h);
+  writing-mode: vertical-rl;
+  font-family: var(--mincho);
+  font-size: var(--f);
+  line-height: var(--l);
+  text-align: justify;
+  line-break: strict;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.bk-text * {
+  line-height: inherit;
+}
+
+.bk-text ruby {
+  line-height: 1;
+}
+
+.bk-text :is(small, strong, em, b, i, span) {
+  line-height: 1;
+}
+
+.bk-side {
+  text-combine-upright: all;
+}
+
+.bk-text .bk-title {
+  padding-top: 2em;
+  font-family: var(--mincho);
+  font-size: calc(var(--f) * 1.4);
+  font-weight: 700;
+  line-height: calc(var(--l) * 2);
+  text-align: start;
+}
+
+.bk-text h2,
+.bk-text h3 {
+  font-family: var(--mincho);
+  font-size: 1em;
+  font-weight: 700;
+  padding-top: 2em;
+}
+
+.bk-text blockquote,
+.bk-text ul {
+  padding: 1.5em 0 0;
+  list-style: none;
+}
+
+.bk-text blockquote :is(p, ul),
+.bk-text li {
+  margin: 0;
+  padding: 0;
+}
+
+.bk-text li strong::after {
+  content: '　';
+}
+
+.bk-text p > strong + small {
+  display: block;
+  font-size: 0.8em;
+  line-height: var(--l);
+}
+
+.bk-text hr {
+  width: calc(var(--l) * 3);
+  height: 100%;
+  border: 0;
+  text-align: start;
+  line-height: calc(var(--l) * 3);
+}
+
+.bk-text hr::after {
+  content: '＊';
+  display: block;
+  padding-top: 6em;
+}
+
+.bk-text .is-indent {
+  text-indent: 1em;
+}
+
+.bk-text .bk-before {
+  padding-top: 3em;
+  font-size: 0.86em;
+  opacity: 0.8;
+}
+
+.bk-text .bk-end {
+  text-align: end;
+}
+
+/* A phone on its side. */
+@media (max-height: 499px) {
+  .bk-page.is-left,
+  .bk-page.is-right {
+    padding: 12px 24px 22px;
+  }
+
+  .bk-no {
+    bottom: 6px;
+  }
+
+  .bk-top,
+  .bk-foot {
+    padding-block: 3px;
+  }
+}

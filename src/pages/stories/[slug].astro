@@ -25,6 +25,7 @@ import StairStory from '../../components/StairStory.astro';
 import { needsFirstIndent } from '../../lib/story-indent';
 import { BANDS, bandRange } from '../../lib/hourly';
 import { pic } from '../../lib/pic';
+import { OPENINGS, inkOn } from '../../lib/openings';
 
 export const getStaticPaths = (async () => {
   const stories = publishedStories(await getCollection('stories'));
@@ -50,28 +51,46 @@ const seriesTotal = seriesEpisodes.length;
 const seriesDone = seriesEpisodes.some((s) => s.data.final);
 /** A serial has one cover and one house in the town: those of its first episode. */
 const coverOf = seriesEpisodes.find((s) => (s.data.episode ?? 1) === 1)?.id ?? story.id;
+/** The wall behind the book has the colour of its cover. */
+const ground = OPENINGS.find((o) => o.id === coverOf)?.ground ?? '#d9dbe2';
+/** Plain running text, which can be set upright on pages (src/scripts/book.ts); all others have a form of their own. */
+const own = pictures || shrink || stairs || pillar || pad || guide || cross || plans || onair || below;
+const asBook = !own && !hourly && !/^<(?:div|section|table|dl)/m.test(story.body ?? '');
+const pages = Math.max(4, minutes * 3);
 const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
 ---
 
 <BaseLayout town={`story:${coverOf}`} title={title} description={description} image={storyOgPath(base, story.id)}>
-  <div class="reader-bar">
+  <header class={`bw ss-${inkOn(ground)}`} style={`--g: ${ground}; --p: ${pages}`}>
     <p class="back"><a href={storiesPath(base)}>&larr; 小説</a></p>
-    {!pictures && <div class="reader-tools" role="group" aria-label="表示の設定">
-      {!stairs && !below && <button type="button" data-toggle="night" aria-pressed="false" aria-label="暗い背景（黒っぽい背景に明るい文字）">暗い背景</button>}
-      {!stairs && !pillar && !pad && !guide && !below && !cross && !plans && !onair && <button type="button" data-toggle="vertical" aria-pressed="false">縦書き</button>}
-      <span class="tools-size">
-        <span class="tools-label" aria-hidden="true">文字</span>
-        <button type="button" data-size="-1" aria-label="文字を小さく">小</button>
-        <button type="button" data-size="1" aria-label="文字を大きく">大</button>
-      </span>
-    </div>}
-  </div>
-
-  <p class="shiori" data-shiori hidden>
-    <span class="shiori-text">前回の続きがあります（<span data-shiori-pct></span>まで{pictures ? '見ました' : '読みました'}）。</span>
-    <button type="button" data-shiori-go>続きから読む</button>
-    <button type="button" class="shiori-close" data-shiori-close aria-label="閉じてはじめから読む">×</button>
-  </p>
+    <div class="story-head">
+      <div class="bw-book"><img class="story-cover" {...pic(coverPath(base, coverOf), 210, 400, 0)} alt="" width="400" height="600" /></div>
+      <div class="story-names">
+        <p class="story-genre">
+          {series ? (
+            <>
+              <span class="chip chip-hi">連載</span>
+              <span class="story-series">{series}</span>
+              <span class="story-ep">
+                第{episode ?? 1}話{seriesDone && `／全${seriesTotal}話`}
+              </span>
+            </>
+          ) : (
+            <span>{genre}</span>
+          )}
+        </p>
+        <h1 class="story-title">{titleParts(title).map((part) => <span style="display:inline-block">{part}</span>)}</h1>
+        <p class="story-meta">
+          {relay ? <>いま <span class="num">{amount}</span>・元日の0時まで</> : <><span class="num">{minutes}</span>分で読めます・{amount}</>}
+        </p>
+        {asBook && <button type="button" class="btn btn-hi bw-open" data-book data-end={endMark(story.data)} hidden>本をひらく</button>}
+        <p class="shiori-text" data-shiori hidden>
+          <span data-shiori-pct></span>まで{pictures ? '見ました' : '読みました'}。<button type="button" data-shiori-go>{asBook ? '本をひらかずに続きから' : '続きから読む'}</button>
+        </p>
+        {!pictures && <div class="story-head-row"><ListenWhile /><TakeHome id={story.id} title={title} /></div>}
+      </div>
+    </div>
+  </header>
 
   {
     hourly && (
@@ -94,31 +113,17 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
     )
   }
 
-  <article class:list={['paper', { 'is-pictures': pictures, 'is-stairs': stairs, 'is-pillar': pillar || pad || guide || cross || plans || onair || below }]} id="paper" data-story-id={story.id} data-hourly={hourly ? '' : undefined} data-own-place={shrink || stairs || cross || below ? '' : undefined}>
+  <article class:list={['paper', { 'is-pictures': pictures, 'is-stairs': stairs, 'is-pillar': pillar || pad || guide || cross || plans || onair || below }]} id="paper" data-story-id={story.id} data-hourly={hourly ? '' : undefined} data-own-place={shrink || stairs || cross || below ? '' : undefined} style={`--g: ${ground}`}>
+    {!pictures && <div class="reader-bar"><div class="reader-tools" role="group" aria-label="表示の設定">
+      {!stairs && !below && <button type="button" data-toggle="night" aria-pressed="false" aria-label="暗い背景（黒っぽい背景に明るい文字）">暗い背景</button>}
+      {!asBook && (!own || shrink) && <button type="button" data-toggle="vertical" aria-pressed="false">縦書き</button>}
+      <span class="tools-size">
+        <span class="tools-label" aria-hidden="true">文字</span>
+        <button type="button" data-size="-1" aria-label="文字を小さく">小</button>
+        <button type="button" data-size="1" aria-label="文字を大きく">大</button>
+      </span>
+    </div></div>}
     <div class="paper-scroll" id="paper-scroll">
-      <header class="story-head">
-        <img class="story-cover" {...pic(coverPath(base, coverOf), 132, 236, 0)} alt="" width="400" height="600" />
-        <div class="story-names">
-        <p class="story-genre">
-          {series ? (
-            <>
-              <span class="chip chip-hi">連載</span>
-              <span class="story-series">{series}</span>
-              <span class="story-ep">
-                第{episode ?? 1}話{seriesDone && `／全${seriesTotal}話`}
-              </span>
-            </>
-          ) : (
-            <span class="chip">{genre}</span>
-          )}
-        </p>
-        <h1 class="story-title">{titleParts(title).map((part) => <span style="display:inline-block">{part}</span>)}</h1>
-        <p class="story-meta">
-          {relay ? <>いま <span class="num">{amount}</span>・元日の0時まで</> : <><span class="num">{minutes}</span>分で読めます・{amount}</>}
-        </p>
-        {!pictures && <div class="story-head-row"><ListenWhile /><TakeHome id={story.id} title={title} /></div>}
-        </div>
-      </header>
       {pictures ? (
         <ol class="story-pictures">
           {pictures.map((alt, i) => (
@@ -364,7 +369,9 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
     const verticalElsewhere = prefs.vertical;
     // A pillar stands upright too.
     const pillar = paper.classList.contains('is-pillar');
-    if (pictures || stairs || pillar) prefs.vertical = false;
+    // Nor does a story that opens as a book.
+    const flat = pictures || stairs || pillar || !verticalBtn;
+    if (flat) prefs.vertical = false;
     if (!prefs.nightSet) prefs.night = Boolean(darkQuery?.matches);
     darkQuery?.addEventListener?.('change', (e) => {
       if (prefs.nightSet) return;
@@ -384,7 +391,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
       // In vertical-rl the story starts at the right edge.
       if (prefs.vertical && resetScroll) scroller.scrollLeft = scroller.scrollWidth;
       try {
-        localStorage.setItem(KEY, JSON.stringify(stairs || pillar ? { ...prefs, vertical: verticalElsewhere } : prefs));
+        localStorage.setItem(KEY, JSON.stringify(flat ? { ...prefs, vertical: verticalElsewhere } : prefs));
       } catch {
         // Ignore.
       }
@@ -461,7 +468,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
     };
 
     const bar = document.querySelector<HTMLElement>('[data-shiori]');
-    const resume = storyId ? resumePosition(readShiori()[storyId]) : undefined;
+    let resume = storyId ? resumePosition(readShiori()[storyId]) : undefined;
     const loadedAt = performance.now();
     let started = false;
     let timer = 0;
@@ -489,18 +496,17 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
       if (bar && resume !== undefined) {
         bar.querySelector('[data-shiori-pct]')!.textContent = `${Math.round(resume * 100)}%`;
         bar.hidden = false;
+      }
+      if (bar) {
         bar.querySelector('[data-shiori-go]')?.addEventListener('click', () => {
           bar.hidden = true;
-          goTo(resume);
-        });
-        bar.querySelector('[data-shiori-close]')?.addEventListener('click', () => {
-          bar.hidden = true;
+          goTo(resume ?? 0);
         });
         // Came from 「続きから読む」 on the stories list: go straight to the bookmark.
-        if (location.hash === '#tsuzuki') {
+        if (resume !== undefined && location.hash === '#tsuzuki') {
           bar.hidden = true;
           history.replaceState(history.state, '', location.pathname + location.search);
-          window.setTimeout(() => goTo(resume), 150);
+          window.setTimeout(() => goTo(resume ?? 0), 150);
         }
       }
       window.addEventListener('scroll', onScroll, { passive: true, signal });
@@ -510,12 +516,67 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
       signal.addEventListener('abort', save);
       document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && save(), { signal });
     }
+
+    // ---- 本をひらく: the same words, upright on pages (src/scripts/book.ts) ----
+    const opener = document.querySelector<HTMLButtonElement>('[data-book]');
+    const words = paper.querySelector<HTMLElement>('.story-body');
+    if (opener && words && storyId) {
+      opener.hidden = false;
+      if (resume !== undefined) opener.textContent = '本で続きをひらく';
+      const coming = () => import('../../scripts/book');
+      for (const name of ['pointerenter', 'focus'] as const) opener.addEventListener(name, () => void coming().catch(() => undefined), { once: true });
+      const keep = (p: number) => {
+        try {
+          localStorage.setItem(SHIORI_KEY, JSON.stringify(markPosition(readShiori(), storyId, p, Date.now())));
+        } catch {
+          // Storage may be unavailable; the book still opens.
+        }
+      };
+      opener.addEventListener('click', () => {
+        void coming().then(({ openBook }) => {
+          if (signal.aborted) return;
+          openBook({
+            body: words,
+            title: document.querySelector('.story-title')?.textContent ?? '',
+            end: opener.dataset.end ?? '',
+            ground: paper.style.getPropertyValue('--g').trim(),
+            position: resumePosition(readShiori()[storyId]) ?? 0,
+            scale: SIZES[prefs.size]!,
+            night: prefs.night,
+            indentFirst: words.classList.contains('indent-first'),
+            onSize: (by) => {
+              prefs.size += by;
+              apply();
+              return SIZES[prefs.size]!;
+            },
+            onNight: () => {
+              prefs.night = !prefs.night;
+              prefs.nightSet = true;
+              apply(false);
+              return prefs.night;
+            },
+            onTurn: keep,
+            onClose: (p, finished) => {
+              // Glancing at the cover after that must not move the bookmark back either.
+              resume = resumePosition(readShiori()[storyId]);
+              if (bar) bar.hidden = resume === undefined;
+              if (bar && resume !== undefined) bar.querySelector('[data-shiori-pct]')!.textContent = `${Math.round(resume * 100)}%`;
+              // The page goes on where the book was shut; after the last page comes what stands under the story.
+              if (finished) document.querySelector('.after-read')?.scrollIntoView({ block: 'start' });
+              else if (p > 0) goTo(p);
+              opener.textContent = p > 0 && p < 1 ? '本で続きをひらく' : '本をひらく';
+            },
+          }, signal);
+        }).catch(() => location.reload());
+      }, { signal });
+    }
   });
 </script>
 
 <style is:global>
   @import '../../styles/marks.css';
   @import '../../styles/stories-reader.css';
+  @import '../../styles/stories-book.css';
   @import '../../styles/stories-after.css';
   @import '../../styles/stories-ssid.css';
   @import '../../styles/stories-cap.css';

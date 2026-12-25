@@ -39,36 +39,17 @@
   margin: 0 auto;
 }
 
-.tp-read header {
-  display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  align-items: end;
-  gap: 20px 36px;
-  padding: 16px 0 8px;
+.tp-read {
+  --wall: oklch(0.36 0.09 var(--hue));
 }
 
-.tp-read .back {
-  grid-column: 1 / -1;
-  margin: 0;
+.tp-read .bw {
+  --g: var(--wall);
+  padding-inline: max(16px, calc(50vw - 560px));
 }
 
-.tp-read h1 {
-  margin: 0 0 10px;
-  /* The title stands beside its cover on one line, however long it is. */
-  font-size: clamp(2.25rem, calc(460px / var(--len)), 4rem);
-  line-height: 1.15;
-  letter-spacing: -0.03em;
-  word-break: auto-phrase;
-  --ph: 1;
-}
-
-.tp-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 18px;
-  margin: 0;
-  color: var(--pc-ink);
-  font-weight: 700;
+.tp-read .bw-book {
+  width: min(46vw, 62svh * 3 / 4, 400px);
 }
 
 .tp-before {
@@ -135,18 +116,14 @@
 }
 
 @media (max-width: 640px) {
-  .tp-read header,
+  /* The way back is longer here than the room beside the print. */
+  .tp-read .bw .story-head {
+    margin-top: 8px;
+  }
+
   .tp-next {
     grid-template-columns: 128px minmax(0, 1fr);
     gap: 14px 18px;
-  }
-
-  .tp-read h1 {
-    font-size: clamp(1rem, calc((100vw - 180px) / var(--len)), 2.25rem);
-  }
-
-  .tp-meta {
-    font-size: var(--fs-sm);
   }
 
   .tp-next {

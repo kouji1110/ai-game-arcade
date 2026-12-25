@@ -30,16 +30,17 @@ const next = TANPEN[at + 1];
 
 <BaseLayout title={`${scene.data.title}（1編だけ読むなら）`} description={it.hook}>
   <article class="tp-read hue" style={`--hue:${hues.get(it.slug) ?? 0}`} data-tanpen-read={tanpenId(it)}>
-    <header>
+    <header class="bw ss-light" style={`--p: ${minutes * 3}`}>
       <p class="back"><a href={tanpenPath(base)}>← 1編だけ読むなら</a></p>
-      <LifePicture slug={it.slug} phone={128} wide={200} eager />
-      <div>
-      <h1 style={`--len:${[...scene.data.title].length}`}>{scene.data.title}</h1>
-      <p class="tp-meta">
-        <span>{year}年{isFuture(year, new Date()) && '（これからの話）'}</span>
-        <span>{scene.data.place}</span>
-        <span><span class="num">{minutes}</span>分</span>
-      </p>
+      <div class="story-head">
+        <div class="bw-book"><LifePicture slug={it.slug} phone={210} wide={400} eager /></div>
+        <div class="story-names">
+          <h1 class="story-title">{scene.data.title}</h1>
+          <p class="story-meta">
+            {year}年{isFuture(year, new Date()) && '（これからの話）'}・{scene.data.place}・<span class="num">{minutes}</span>分
+          </p>
+          <button type="button" class="btn btn-hi bw-open" data-tanpen-book hidden>本をひらく</button>
+        </div>
       </div>
     </header>
     {it.before && <p class="tp-before">{it.before}</p>}
@@ -86,6 +87,30 @@ const next = TANPEN[at + 1];
       } catch { /* the story can be read all the same */ }
     });
     seen.observe(end);
+
+    const opener = page.querySelector<HTMLButtonElement>('[data-tanpen-book]');
+    const words = page.querySelector<HTMLElement>('.tp-text');
+    if (!opener || !words) return;
+    opener.hidden = false;
+    opener.addEventListener('click', () => {
+      void import('../../../scripts/book').then(({ openBook }) => signal.aborted || openBook({
+        body: words,
+        before: page.querySelector('.tp-before')?.textContent ?? '',
+        title: page.querySelector('h1')?.textContent ?? '',
+        end: '了',
+        ground: getComputedStyle(page).getPropertyValue('--wall'),
+        position: 0,
+        scale: 1,
+        night: matchMedia('(prefers-color-scheme: dark)').matches,
+        indentAll: true,
+        onTurn: () => undefined,
+        onClose: (p, finished) => {
+          if (finished) return end.scrollIntoView({ block: 'center' });
+          const box = words.getBoundingClientRect();
+          if (p > 0) scrollTo({ top: scrollY + box.top + p * Math.max(0, box.height - innerHeight) });
+        },
+      }, signal)).catch(() => location.reload());
+    }, { signal });
     signal.addEventListener('abort', () => seen.disconnect());
   });
 </script>
@@ -94,4 +119,5 @@ const next = TANPEN[at + 1];
   @import '../../../styles/lives.css';
   @import '../../../styles/tanpen-books.css';
   @import '../../../styles/lives-tanpen.css';
+  @import '../../../styles/stories-book.css';
 </style>
