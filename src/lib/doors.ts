@@ -42,7 +42,7 @@ export const DOORS: readonly Door[] = [
     ],
   },
   {
-    id: 'miru', label: '見る', hint: '絵・図鑑', rooms: [
+    id: 'miru', label: '見る', hint: '絵・実験室', rooms: [
       { path: 'gallery/', label: 'ギャラリー', hint: '動く絵' }, { path: 'zukan/', label: '図鑑', hint: '宇宙・海' }, { path: 'damashie/', label: 'だまし絵', hint: '目の錯覚' }, { path: 'lab/', label: '実験室', hint: '勘で答える' },
     ],
   },

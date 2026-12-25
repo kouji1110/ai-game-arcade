@@ -386,3 +386,8 @@
 a:hover > .slip-go::after {
   transform: translateX(3px);
 }
+
+/* The book is shut after its last page: a little air above what comes. */
+.after-read {
+  scroll-margin-top: 12svh;
+}

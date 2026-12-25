@@ -12,6 +12,8 @@ import SealedContent from '../../../components/SealedContent.astro';
 import UsoPaper from '../../../components/UsoPaper.astro';
 import MysteryCover from '../../../components/MysteryCover.astro';
 import { publishedUso } from '../../../data/uso';
+import { mysteryWall } from '../../../lib/mystery-walls';
+import { inkOn } from '../../../lib/openings';
 import { mysteriesPath } from '../../../lib/paths';
 import { usoFaces, type UsoCase } from '../../../lib/uso';
 
@@ -35,8 +37,9 @@ const nextCase = cases[(cases.findIndex((c) => c.slug === item.slug) + 1) % case
 <BaseLayout title={`うそさがし「${item.title}」`} description={`${item.summary}ひとりで読んで解ける、約${item.minutes}分のミステリー。`}>
   <style is:inline set:html={usoFaces(base, item)}></style>
   <article class="uso" data-uso={item.slug} data-title={item.title}>
+    <header class={`my-wall on-${inkOn(mysteryWall(item.slug))}`} style={`--g: ${mysteryWall(item.slug)}`}>
     <p class="back"><a href={mysteriesPath(base)}>&larr; ミステリー</a></p>
-    <header class="uso-head">
+    <div class="uso-head">
       <MysteryCover slug={item.slug} phone={150} wide={360} eager />
       <div class="uso-name">
         <p class="uso-kind"><span class="chip chip-hi">うそさがし</span>ひとりで・約{item.minutes}分</p>
@@ -46,6 +49,7 @@ const nextCase = cases[(cases.findIndex((c) => c.slug === item.slug) + 1) % case
         {item.intro.map((p) => <p>{p}</p>)}
         <p class="uso-rule"><strong>うそは、1行だけ。</strong>{item.docs.length}つの記録から、<mark>食いちがう2行</mark>を押してください。「うその行」と、「それがうそだと分かる行」です。知らずに言ったまちがいは、うそではありません。</p>
       </div>
+    </div>
     </header>
 
     <div class="uso-desk">
@@ -106,4 +110,5 @@ const nextCase = cases[(cases.findIndex((c) => c.slug === item.slug) + 1) % case
 <style is:global>
   @import '../../../styles/uso.css';
   @import '../../../styles/uso-papers.css';
+  @import '../../../styles/mysteries-wall.css';
 </style>

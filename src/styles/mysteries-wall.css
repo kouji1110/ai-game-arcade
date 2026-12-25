@@ -1,0 +1,55 @@
+/* The page of a mystery begins on a wall in the colour of its poster, from edge to edge. */
+.my-wall {
+  --c: #0f1014;
+  margin-inline: calc(50% - 50vw);
+  padding: 16px calc(50vw - 50%) 28px;
+  background: var(--g);
+  color: var(--c);
+}
+
+.my-wall.on-light {
+  --c: #fff;
+}
+
+.my-wall .back {
+  margin: 0;
+}
+
+.my-wall .back a,
+.my-wall .btn-quiet {
+  background: color-mix(in srgb, var(--c) 12%, transparent);
+  color: inherit;
+}
+
+.my-wall .back a:hover,
+.my-wall .btn-quiet:hover {
+  background: color-mix(in srgb, var(--c) 24%, transparent);
+}
+
+.my-wall .my-cover {
+  border-radius: 0;
+}
+
+.my-wall .uso-head {
+  margin-bottom: 0;
+}
+
+.my-wall .case-hero {
+  margin: 8px 0 0;
+  padding: 0;
+  border-radius: 0;
+}
+
+.my-wall .case-lead,
+.my-wall .case-fact-label {
+  color: color-mix(in srgb, var(--c) 84%, var(--g));
+}
+
+.my-wall .case-fact {
+  background: color-mix(in srgb, var(--c) 11%, transparent);
+}
+
+.my-wall .case-fact-value small,
+.my-wall .content-note {
+  color: inherit;
+}
