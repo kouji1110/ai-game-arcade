@@ -1,0 +1,3 @@
+## この紙で包める？ (`/tools/tsutsumi/`)
+
+- The first screen is a cutting mat (one square 5 cm) with the box on the paper, and the folding is really worked out in cm (`src/scripts/tsutsumi-scene.ts`, no DOM in it): `straightPieces` and `diagonalPieces` give every flat bit of the paper at any moment, and `tests/tsutsumi.test.ts` checks that no bit is stretched or lost. Never draw a fold by hand: too little paper has to leave the box showing by itself (`shortJob`). Bits are painted from the back to the front, which holds only while the camera stands straight before the box. Paper that is at most 2 cm too large is not cut (`KEEP`).

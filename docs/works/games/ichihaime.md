@@ -1,0 +1,3 @@
+## 「1杯めはうすい」
+
+- 「1杯めはうすい」 (`public/play/ichihaime/`): the first tea out of a pot is thin, the last strong, and a cup is the average of what fell into it. `logic.js` is the pot; what everybody wants is worked out from `way` in `stages.js` (who gets how many ml, in order), so every sitting has an answer: after changing a `way` its ml must add up to the pot, and pouring one cup after the other must not do (the test tries every order). New things are marks on the strip of tea still to come (somebody arrives at 130 ml, somebody leaves, the tea stalk), never surprises. New sittings go at the end (records hold numbers). The lines after the fourteen are one story about an uncle, and whose the fifth cup of the last sitting is, no page says beforehand.

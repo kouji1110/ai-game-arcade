@@ -1,0 +1,3 @@
+## 「だれかの引き出し」
+
+- 「だれかの引き出し」 (`public/art/dareka-no-hikidashi/`): six drawers (number − 1, modulo 6), each a story told backwards in a dozen things taken out from the top; the number only scatters them. `homes.js` has the things and words, `draws.js` the papers. What the six have to do with each other is told on no page, notice or summary. `say` (at most 40 letters) never explains, and names only what can be seen in the picture. A fact stands in two or three drawers at once (dates, rooms, ages, what was lent): read all six before changing one. After a new word: `node scripts/hikidashi-fonts.mjs`. `?take=n` opens with n things taken out.

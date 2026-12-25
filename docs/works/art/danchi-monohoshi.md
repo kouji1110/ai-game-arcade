@@ -1,0 +1,3 @@
+## 「三号棟の物干し」
+
+- 「三号棟の物干し」 (`public/art/danchi-monohoshi/`): the number is a day since 1999-04-01; thirty homes have their whole course of life fixed (`world`), and a day only shows what they hang out. Keep the order of the random calls in `world`, `itemsFor` and `unit`: one more call and other people live there. Nothing explains the stories. A press on a home shows sixteen Julys of it (`years`, `?room=1…30`). A day of rain or snow is drawn at five in the afternoon (`ame.js`): who is at home follows from who they are, and what is left to chance has streams of its own (`ways`, `luck`), so add things there and never in `index.html`; `tests/danchi-monohoshi.test.ts` holds sums of the fine and cloudy days, which must not change.

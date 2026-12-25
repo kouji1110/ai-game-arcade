@@ -1,0 +1,5 @@
+## 予定がもう書いてあるカレンダー (`/tools/calendar/`)
+
+- The first screen is the kitchen wall of that family (`src/scripts/calendar/wall.ts`, in mm from the corner of the paper): 「近づいて読む」 goes near to one note after the other, the rest of the sheet fades, and the light is that of the hour. What hangs in the kitchen may change with the month shown (a hook is empty until May): no page says why.
+- Twelve A4 sheets for 2027, drawn on a canvas (`src/scripts/calendar/sheet.ts`, lengths in mm), printed or saved as a PDF (`src/lib/calendar/pdf.ts`). The notes of another family on it are a story told in about 170 calendar notes and one mark a morning (`src/lib/calendar/story.ts`): no page, summary or log may tell what happens. On screen a month's notes open when that month comes (January at once); paper shows all of them.
+- After changing a word there: read the whole year again (dates, weekdays and the counted mornings hang together), then `node scripts/calendar-fonts.mjs` (four handwritings, cut to their letters). The child writes only characters she has learned by then (`tests/calendar.test.ts`). For 2028 the holidays (`year.ts`) come from the 暦要項 of 国立天文台.

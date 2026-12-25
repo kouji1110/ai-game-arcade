@@ -1,0 +1,3 @@
+## 「ダイヤ」
+
+- 「ダイヤ」 (`public/play/daiya/`): since 第380回 a railway with one track (`rail.js`: two lines may cross only at a station, a station holds two trains or one, everybody has to arrive by the line). The old puzzle of changes (今日の3問, どんどん遊ぶ) lives on in `norikae.html`; `goDaily` leads there. No minutes are said anywhere but in the clock: it had become adding up. Mornings come out of `node scripts/daiya-asa.mjs` (15 seconds): from the fifth on none of the three habits (shortest wait, first come, first to arrive) gets there. The two drivers play 横歩取り, one move a morning (`MOVES` in `asa.js`): never change the order. After a new word: `node scripts/game-letters.mjs daiya`.

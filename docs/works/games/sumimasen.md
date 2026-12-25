@@ -1,0 +1,3 @@
+## 「あっ、すみません」
+
+- 「あっ、すみません」 (`public/play/sumimasen/`): `logic.js` is the whole corridor, one step at a time and nothing drawn by lot: whoever dodges goes to the same side as the player, and steps aside only for somebody who stands still; two who meet each other dodge for ever (that is a tool); the others each have one habit (`KINDS`). Never let a corridor have a rule of its own. Corridors come out of `node scripts/sumimasen-stages.mjs <kinds> [w] [h] [seed]` (4 seconds) and are chosen by hand; somebody who only walks on (`hurry`) must be late or bump in every one. The arrow at the feet shows where a dodger will really go. What is behind each door (`after`) is one errand read in order; who comes after the last one (`MIRROR`) is told on no page.

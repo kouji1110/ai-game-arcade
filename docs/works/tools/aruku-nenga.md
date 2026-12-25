@@ -1,0 +1,6 @@
+## 歩いてとどく年賀状 (`/tools/aruku-nenga/`)
+
+- A drawing learns to walk and carries a card; the whole letter (drawing, walk, words, times) is in the link behind the `#` (`public/play/rakugaki-aruku/nenga-code.js`), about 270 letters, and no server sees it. **People hold these links: keep the old readers when the form changes** (`VERSION`), and never change `sim.js`, `rig.js` or `INKS` so that an old creature walks differently (same sums as the game's saved creatures).
+- Where it is, is worked out, not told: `paceOf` walks it for a minute (falls included), the way is that speed times the time since it left (`nenga-walk.js`). It is due at 0:00 on New Year's Day, from 1 to 7 January at 7 the next morning, or at once. The day it arrives makes it a New Year's card, a Christmas card (24 and 25 December) or a letter (`kindOf`).
+- The scene is `nenga-road.js`: light by the real hour, what stands where depends only on the place. The page is one screen like a game, without the site's header; the home page's `HomeRoad.astro` uses the same road (`nenga-home.js`), and shows the visitor's own creature when they have one.
+- The four sheep really trained: after changing the sums or a sheep run `node scripts/nenga-herd.mjs` (45 seconds); pictures with `node scripts/nenga-pictures.mjs`, the site running. `bits.js` is the same file as in `ichiman-nen`.

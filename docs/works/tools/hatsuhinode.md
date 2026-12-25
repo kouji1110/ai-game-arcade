@@ -1,0 +1,3 @@
+## 初日の出を2回見る (`/tools/hatsuhinode/`)
+
+- Sunrise at a sea horizon for any day, place and eye height (`src/lib/hinode.ts`, checked against almanac times in `tests/hinode.test.ts`); the two scenes run in real time on the same numbers. Until noon on 1 January it opens on New Year's Day, after that on tomorrow, and while the sun is coming up over Japan the map is live. Keep the warning about not staring at the sun. `?at=2027-01-01T06:50` shows another moment. The first screen is the beach itself (`src/scripts/hinode-scene.ts`): everybody on it (`CROWD`) sees the sun at the second their own eye height gives, the light really comes down over them, and what stands there is put in by one lens; never move or light a figure by hand. The tortoise is last and does not turn round.

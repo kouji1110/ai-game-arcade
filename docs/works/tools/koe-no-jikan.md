@@ -1,0 +1,3 @@
+## 声に出すと何秒？ (`/tools/koe-no-jikan/`)
+
+- The first screen is what the speaker sees: a banquet hall, an office or the street before a shop, with the people who listen as they are when the speech ends (`src/lib/koe-hall.ts` says who does what at which second, `src/scripts/koe-scene.ts` draws it, no DOM in either). A longer text must therefore show at once: they lower their glasses, look at the clock, leave. The foam is really worked out from the seconds. When these people do something is made up, and the page says so: never call it a figure. A happening goes into `events` in the order of its second and needs a pose the scene can draw. Drafts stay in the browser (`tool:koe-no-jikan:draft`).

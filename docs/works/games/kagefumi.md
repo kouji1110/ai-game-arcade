@@ -1,0 +1,3 @@
+## 「影ふみ」
+
+- 「影ふみ」 (`public/play/kagefumi/`): a shadow is as long as the real sun of 24 December makes it (`sunAt` in `logic.js`), and only what can be seen of it can be stepped on: a larger shadow swallows it, a wall takes the rest up. Upright and wide phones play the same yard folded along its north-east line (`turned`), which the sun allows. After changing `DAYS` or a child run `tests/kagefumi.test.ts`: who watches the shadows is it for a short time, who stands still for a long one, at every spot of the yard (`around` leads whoever is it round the things; without it the pipes held them and standing behind was a perfect day). The night days begin with the first line of 町の歌 (`sound.js`): the same notes as `song.ts`.

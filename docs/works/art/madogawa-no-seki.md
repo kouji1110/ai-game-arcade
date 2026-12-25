@@ -1,0 +1,3 @@
+## 「窓側の席」
+
+- 「窓側の席」 (`public/art/madogawa-no-seki/`): a night flight over a strip of 36 km that joins at its ends (`land.js`, no screen in it; number − 1 modulo 5 is the sort of land). Far lights and the glow are painted once into one row of texture for every two rows of the window, near lights are drawn one by one and can be pressed. `who.js` holds the people (kind of light | hour | where | what, at most 42 letters), `talk.js` who is met: nobody twice, and `PAIRS` are two lights that belong together, joined by a line. No line may be cruel or tell children the truth about Santa. One light answers back: no page says so. A second is a minute, nine in the evening until dawn. `?at=0…1&still` holds a moment.

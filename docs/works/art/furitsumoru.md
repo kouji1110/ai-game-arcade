@@ -1,0 +1,3 @@
+## 「降りつもる」
+
+- 「降りつもる」 (`public/art/furitsumoru/`): nobody draws the snow. `snow.js` finds every edge of a drawing that looks up at the sky and lets it hold snow by its width, slope and cover. A number is one of the nine places in `places.js` (number − 1, modulo 9; a new one at the end moves every number): `S.piece` is anything whose tops hold snow (one sheet each: what stands before something else needs its own), `S.white` ground seen flat, `S.bank` snow that rises and takes the feet of things, `S.glow`/`halo`/`lamp` the light; `things.js` has the things. All of it is drawn in daylight colours and the night is multiplied over it. A left boot lies in every place (the note says so). `?at=0…1` shows a later moment, `&still` holds it.

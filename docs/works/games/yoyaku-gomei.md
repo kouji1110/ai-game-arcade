@@ -1,0 +1,3 @@
+## 「予約は5名様です」
+
+- 「予約は5名様です」 (`public/play/yoyaku-gomei/`): the thinking (`logic.js`) knows no place. A place is a pack of words (`words.js` 旅館, `eki.js` 雪の駅: six voices, `ui`, `mind`, `why`, `minds`) and a set of pictures (`draw.js`, `eki-draw.js`), listed in `PLACES` and `ART`. The test checks that both packs have the same keys and that no word of the inn is left in the other. `knots.js` finds who is provably lying from what everybody has heard. New voice lines go into both places. After changing `TUNE` or the reasoning, run `node scripts/yoyaku-sim.mjs` (how often each side wins), then `node scripts/yoyaku-days.mjs --from=N`, N being the days already out: it re-picks only the 今日の宴会 that have become too easy or too hard.

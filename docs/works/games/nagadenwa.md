@@ -1,0 +1,3 @@
+## 「相づち長電話」
+
+- 「相づち長電話」 (`public/play/nagadenwa/`): `logic.js` is the call. The gap is the game: 「ばっちり」 is the same number of seconds for everybody (old records stay comparable), but トミさん asks once before she takes silence for an answer and slows down for a slow hand (`slack`), so that the right word is enough to hear 「おやすみなさい」 even three seconds late. No call ends in its first minute (`GRACE`); always the same word, anything at random and silence end soon after it (the test plays them all). What was wrong is shown at that moment at the place where it went wrong, never as a pile of nagging lines.

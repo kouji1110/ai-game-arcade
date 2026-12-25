@@ -1,0 +1,3 @@
+## 「この足、だれの？」
+
+- 「この足、だれの？」 (`public/play/kono-ashi/`): tickle any feet at once, see who twitches. A foot's history and a person's twitches are the same kind of row (`logic.js`), and seven ways of sleeping bend the second one. `safeStrokes` (the hint) works out a stroke after which everybody can still be told apart; `first` in `words.js` and `days.js` is its first move, written down because it is slow. A new way of sleeping has to matter where it first appears: both first testers walked past it with the old trick. Choose families with `node scripts/kono-ashi-days.mjs` (2 seconds: how often somebody who only halves is certain), add at the end of `HOUSES`. The lines of the thirteen years are one story read in order, and who is knitting is told on no page.

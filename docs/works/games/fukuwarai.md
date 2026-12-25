@@ -1,0 +1,3 @@
+## 「そこじゃない福笑い」
+
+- 「そこじゃない福笑い」 (`public/play/fukuwarai/`): the visitor only calls 上 下 左 右 そこ！, and whoever holds the paper blindfolded goes by their own right and left (`turn` in `logic.js`: 0 beside us, 1 at the left side, 2 across the table). Nobody ever mistakes a word, and nothing is drawn by lot but where a hand comes in. A face like the sample gives points, a wrong one makes the face say a line (`SAYINGS`, read off the shape: both are good, so no line may scold). A new line must fall out of a real shape: `tests/fukuwarai.test.ts` looks for every one. A new face needs its places in `FACES` and its pictures in `faces.js`; new rounds go at the end (`best` holds them by number).

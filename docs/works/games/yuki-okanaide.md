@@ -1,0 +1,3 @@
+## 「雪、うちの前に置かないで」
+
+- 「雪、うちの前に置かないで」 (`public/play/yuki-okanaide/`): a snow plough always lays the snow to its left; with a front door there, somebody throws it back and the road stays white. `logic.js` is the rule and `solve` (the fewest drives from any moment, so the hint and 「○回めまでは、間にあう道だった」 are worked out, never guessed). `stages.js` and `days.js` are written by `node scripts/josetsu-days.mjs` (15 seconds); it keeps only towns where somebody who just takes the next clean road (`shortSighted`) is late as often as wanted. Once days are out, lengthen them only with `--add=N`. Wide screens turn the whole town by 90 degrees, never mirror it: left must stay left. The lines after the twelve nights are one winter, and what is special about the last town is told nowhere.
