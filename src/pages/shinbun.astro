@@ -1,4 +1,5 @@
 ---
+import { jstDay } from '../lib/dates';
 import { getCollection } from 'astro:content';
 import NippoTitle from '../components/NippoTitle.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -21,6 +22,8 @@ const links = ISSUES.map((i) => hrefOf(i.ad.ref));
 const games = new Set((await getCollection('games')).map((g) => g.id));
 for (const { ad } of ISSUES) if (ad.ref.startsWith('game:') && !games.has(ad.ref.slice(5))) throw new Error(`となり町日報: no game ${ad.ref}`);
 const days = Array.from({ length: DAYS }, (_, i) => dayOf(i + 1));
+/** The last issue is out: nothing is left to vote on. Worked out at build, several times a day. */
+const over = jstDay(new Date()) >= '2027-01-01';
 ---
 
 <BaseLayout
@@ -38,7 +41,7 @@ const days = Array.from({ length: DAYS }, (_, i) => dayOf(i + 1));
       <p class="nip-deck"><span data-np-deck></span></p>
       <div class="nip-pic" data-np-pic></div>
       <div class="nip-top">
-        <p>1日1号、元日まで。あしたの一面は、読んだ人の投票で決まります。</p>
+        <p>{over ? '12月23日から元日まで、1日1号。一面は、読んだ人の投票で決まりました。' : '1日1号、元日まで。あしたの一面は、読んだ人の投票で決まります。'}</p>
         <nav class="nip-days" aria-label="号をえらぶ">
           {days.map((d, i) => (
             <button type="button" data-np-day={i + 1} disabled>

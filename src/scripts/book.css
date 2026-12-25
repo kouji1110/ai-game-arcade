@@ -439,3 +439,10 @@
     padding-block: 3px;
   }
 }
+/* A life as a book: the one whose eyes a scene is seen with, and the mark beside somebody who has a life of their own. */
+.bk-where span {
+  display: inline-block;
+}
+.bk-other rt {
+  font-weight: 400;
+}

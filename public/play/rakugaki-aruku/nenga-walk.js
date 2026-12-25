@@ -37,10 +37,10 @@ export function paceOf(rig, genes) {
   for (let i = 0; i < 60 * FPS; i++) w.step();
   return Math.max(0.5, Math.round(w.at / 10) / 10);
 }
-/** 年賀状になる、つぎの元日の0時（日本時間）。正月の7日までは、もうすぎているので null。 */
+/** 年賀状になる、つぎの元日の0時（日本時間）。12月のあいだだけ。ほかの月は、何か月も歩かせないよう null（あしたの朝に着く）。 */
 export function newYear(now) {
   const d = new Date(now + JST);
-  if (d.getUTCMonth() === 0 && d.getUTCDate() <= 7) return null;
+  if (d.getUTCMonth() !== 11) return null;
   return Date.UTC(d.getUTCFullYear() + 1, 0, 1) - JST;
 }
 /** あしたの朝7時（日本時間）。 */

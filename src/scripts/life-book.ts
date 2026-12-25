@@ -18,7 +18,16 @@ function words(from: Element, told: Set<string> | undefined): HTMLElement {
   const p = from.cloneNode(true) as HTMLElement;
   for (const n of p.querySelectorAll<HTMLElement>('a, .life-who')) {
     const key = `${n.textContent}${n.dataset.who}`;
-    const who = told && n.dataset.who && !told.has(key) && !('said' in n.dataset) ? `（${n.dataset.who}）` : '';
+    const known = told?.has(key);
+    // Somebody whose own life is told on another page: said beside the name, small.
+    if (n.matches('.life-mention')) {
+      told?.add(key);
+      const name = line('ruby', 'bk-other', n.textContent!);
+      if (!known) name.append(line('rt', '', '別の一生'));
+      n.replaceWith(known ? n.textContent! : name);
+      continue;
+    }
+    const who = told && n.dataset.who && !known && !('said' in n.dataset) ? `（${n.dataset.who}）` : '';
     if (n.dataset.who) told?.add(key);
     n.replaceWith(`${n.textContent}${who}`);
   }
@@ -53,7 +62,9 @@ function bodyOf(list: HTMLElement, from: number): HTMLElement {
     const title = scene.querySelector('summary')!;
     const by = title.querySelector('span')?.textContent?.trim();
     add(line('h3', 'bk-scene', title.firstChild!.textContent!.trim().replace(/^「|」$/g, ''))).dataset.bkScene = String(age);
-    add(line('p', 'bk-where', [scene.querySelector('.scene-where')?.textContent?.trim(), by].filter(Boolean).join('　')));
+    const where = add(line('p', 'bk-where', scene.querySelector('.scene-where')?.textContent?.trim() ?? ''));
+    // 「ニコの目で」 never breaks inside the name.
+    if (by) where.append(where.textContent ? '　' : '', line('span', '', by));
     for (const e of scene.querySelector('.scene-text')!.children) add(e.cloneNode(true) as HTMLElement).classList.toggle('is-indent', e.tagName === 'P' && !/^[「『（]/.test(e.textContent!.trim()));
   }
   return body;

@@ -6,6 +6,7 @@ import { DISTRICTS, PLACES, TILE, placeId, timeOfDay } from '../../lib/machi';
 import { otherSide } from '../../lib/machi-time';
 import { drawDistrict } from '../../lib/machi-art';
 import { drawGround } from '../../lib/machi-ground';
+import { MOCHI_AT, SG_DEFS, drawShogatsu, sgDay, sgStyle } from '../../lib/machi-shogatsu';
 import { machiWorks } from '../../lib/machi-works';
 import type { MachiName } from '../../lib/machi-search';
 import { joinBase } from '../../lib/paths';
@@ -16,6 +17,7 @@ const works = await machiWorks(base);
 const districts = DISTRICTS.map((d) => ({
   ...d,
   art: drawDistrict(d.id, false),
+  sg: drawShogatsu(d.id),
   panes: d.wide ? [0, 1] : [0],
   places: d.places.flatMap((p) => {
     const work = works.get(p.ref);
@@ -31,6 +33,7 @@ const districts = DISTRICTS.map((d) => ({
     }];
   }),
 }));
+const sgCss = sgStyle();
 const grounds = (['wide', 'tall'] as const).map((shape) => ({ shape, ...drawGround(shape) }));
 const count = districts.reduce((n, d) => n + d.places.length, 0);
 const housed = new Set(PLACES.map((p) => p.ref));
@@ -50,6 +53,8 @@ const firstLight = `(function (root) {
   root.dataset.time = (${timeOfDay})(hour);
   root.dataset.ura = (${otherSide})(root.dataset.time);
   root.classList.toggle('is-winter', d.getUTCMonth() === 11 || d.getUTCMonth() < 2);
+  root.dataset.sg = (${sgDay})(d.getUTCMonth() + 1, d.getUTCDate());
+  root.dataset.hour = hour;
   root.style.setProperty('--sun', (((hour + 6) % 12) + d.getUTCMinutes() / 60) / 12);
 })(document.currentScript.parentElement);`;
 ---
@@ -57,6 +62,8 @@ const firstLight = `(function (root) {
 <BaseLayout title="町の地図" description="このサイトのゲーム、小説、絵がひとつの町の中に建っています。歩いてえらべる地図です。カメの「部長」もどこかにいます。" roomsRow={false} town={false}>
   <div class="machi machi-wide" data-machi data-time="day">
     <script is:inline set:html={firstLight} />
+    <style is:inline set:html={sgCss} />
+    <svg class="sg-defs" width="0" height="0" aria-hidden="true"><defs set:html={SG_DEFS} /></svg>
     <div class="machi-town">
       <MachiPass count={count} />
       <MachiHud />
@@ -71,8 +78,9 @@ const firstLight = `(function (root) {
                 <div class="machi-pane">
                   <svg viewBox={`${i * TILE.w} 0 ${TILE.w} ${TILE.h}`} aria-hidden="true" focusable="false">
                     <g class="machi-base" set:html={d.art.base} />
+                    <g set:html={d.sg.base} />
                   </svg>
-                  <svg class="machi-lights" viewBox={`${i * TILE.w} 0 ${TILE.w} ${TILE.h}`} aria-hidden="true" focusable="false" set:html={d.art.lights} />
+                  <svg class="machi-lights" viewBox={`${i * TILE.w} 0 ${TILE.w} ${TILE.h}`} aria-hidden="true" focusable="false" set:html={d.art.lights + d.sg.lights} />
                   <ul>
                     {d.places.filter((p) => Math.floor(p.x / TILE.w) === i).map((p) => (
                       <li id={p.id} data-place={p.ref} data-place-kind={p.kind} class:list={{ 'is-main': /^page:[a-z]+\/$/.test(p.ref) }} style={`left:${pct(p.x % TILE.w, TILE.w)};top:${pct(p.y, TILE.h)}`}>
@@ -85,6 +93,12 @@ const firstLight = `(function (root) {
                   </ul>
                 </div>
               ))}
+              {d.id === MOCHI_AT.district && (
+                <div class="sg-usu" data-mochi hidden style={`left:${pct(MOCHI_AT.x, TILE.w)};top:${pct(MOCHI_AT.y, TILE.h)}`}>
+                  <button type="button" aria-label="もちをつく"></button>
+                  <p role="status" data-mochi-say hidden></p>
+                </div>
+              )}
               <h2 id={`d-${d.id}`} tabindex="-1">{d.name}</h2>
             </section>
           ))
@@ -106,6 +120,7 @@ const firstLight = `(function (root) {
             </svg>
           ))}
         </a>
+        <div class="sg-usu is-lion" data-lion hidden><button type="button" aria-label="獅子舞に頭をかんでもらう"></button><p role="status" hidden></p></div>
         <button type="button" class="kame" data-kame hidden aria-label="カメの部長">
           <svg viewBox="0 0 64 44" aria-hidden="true">
             <g id="kame-head" class="kame-head"><path d="M44 28q4-15 13-13 7 3 3 11-4 7-14 8z" fill="#8d9d48" /><circle cx="55" cy="20" r="2" fill="#22222b" /></g>
@@ -153,4 +168,5 @@ const firstLight = `(function (root) {
   @import '../../styles/machi-bus.css';
   @import '../../styles/machi-shoto.css';
   @import '../../styles/machi-ura.css';
+  @import '../../styles/machi-shogatsu.css';
 </style>

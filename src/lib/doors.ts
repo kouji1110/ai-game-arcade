@@ -25,10 +25,12 @@ export interface Door {
 }
 
 const PAPER: Room = { path: 'shinbun/', label: 'となり町日報', hint: '毎日の新聞' };
+/** Its last issue came out on 1 January 2027. */
+const PAPERS: Room = { ...PAPER, hint: '全10号' };
 const BEAR: Room = { path: 'kuma/', label: 'くまの夢', hint: '11日まで' };
 /** The rooms of 「きょう」 on a Japan date: while the bear sleeps, and the morning it wakes, it has the newspaper's seat. */
 export function todayRooms(day: string): readonly Room[] {
-  const seat = day >= FIRST && day <= LAST ? BEAR : PAPER;
+  const seat = day >= FIRST && day <= LAST ? BEAR : day > '2027-01-01' ? PAPERS : PAPER;
   return [{ path: 'bangumi/', label: '番組表', hint: '予定' }, { path: 'radio/', label: 'ラジオ', hint: '曲と話' }, seat, { path: 'kane/', label: '除夜の鐘', hint: 'みんなで' }];
 }
 /** Worked out when the site is built (several times a day). */

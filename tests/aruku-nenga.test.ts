@@ -100,7 +100,10 @@ describe('歩いてとどく年賀状: the way', () => {
     expect(newYear(jst('2026-12-24T05:00:00'))).toBe(jst('2027-01-01T00:00:00'));
     expect(newYear(jst('2026-12-31T23:59:00'))).toBe(jst('2027-01-01T00:00:00'));
     expect(newYear(jst('2027-01-01T00:00:00'))).toBeNull();
-    expect(newYear(jst('2027-01-08T00:00:00'))).toBe(jst('2028-01-01T00:00:00'));
+    // Nobody waits 358 days for a sheep.
+    expect(newYear(jst('2027-01-08T00:00:00'))).toBeNull();
+    expect(newYear(jst('2027-11-30T23:59:00'))).toBeNull();
+    expect(newYear(jst('2027-12-01T00:00:00'))).toBe(jst('2028-01-01T00:00:00'));
     expect(tomorrow(jst('2027-01-02T23:59:00'))).toBe(jst('2027-01-03T07:00:00'));
   });
 

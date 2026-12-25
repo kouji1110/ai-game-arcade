@@ -7,6 +7,7 @@
  * Blurbs must not tell: no hint for the telephone story, no result of the tortoise's broadcast and
  * not where he is, nothing the readers of the newspaper have yet to vote on.
  */
+import { LION_DAYS, MOCHI_AT, MOCHI_DAYS, PILE_AT, SG_LAST, sgDay } from './machi-shogatsu-days';
 import { DAILY_GAMES, dailyPick, shiftYmd } from './daily';
 import { BANDS } from './hourly';
 import { icsOf, midnight } from './ics';
@@ -192,6 +193,12 @@ export function showsOf(ymd: string, guide: Guide, today = nowIn(Date.now()).ymd
     out.push({ min: at(2), len: 22 * 60, ch: 'read', title: 'いくつもの一生が、1人1冊の本になる', href: `${base}lives/`, pick: true, pic: 'lives', note: '0歳から1年ずつ、縦書きの本でめくれる', mark: '新' });
 
   if (ymd >= FIRST_NIGHT) out.push({ min: SHOTO.from, len: SHOTO.len, ch: 'sky', title: '町の消灯', note: '町の地図の明かりが消えて、入った家だけが星座になる30分。3回、なにかが通ります', href: `${base}machi/`, pick: true, mark: ymd === FIRST_NIGHT ? '新' : undefined });
+
+  // 町の正月 on the map (machi-shogatsu-days.ts): pounding only while it is light, the lion from house to house by the hour.
+  const newYearDay = sgDay(Number(ymd.slice(5, 7)), Number(ymd.slice(8)));
+  if ((MOCHI_DAYS as readonly number[]).includes(newYearDay)) out.push({ min: at(9), len: 7 * 60, ch: 'play', title: '町のもちつき', note: '町の地図の神社で、つく係をまかされます', href: `${base}machi/#d-${MOCHI_AT.district}`, pick: true, mark: newYearDay === MOCHI_DAYS[0] ? '新' : undefined });
+  if (newYearDay >= LION_DAYS.from && newYearDay <= LION_DAYS.to) out.push({ min: at(9), len: 8 * 60, ch: 'sky', title: '獅子舞が町をまわる', note: '町の地図で、1時間ごとにちがう場所へ', href: `${base}machi/`, pick: true });
+  if (newYearDay === SG_LAST) out.push({ min: 0, len: 1440, ch: 'sky', title: '門松を燃やす日', note: '町の空き地に、町じゅうの門松が集まりました', href: `${base}machi/#d-${PILE_AT.district}`, pick: true });
 
   if (FULL_MOONS.includes(ymd)) out.push({ min: at(17), len: 420, ch: 'sky', title: '今夜は満月', note: 'これは、ほんとうの空の話。晴れていたら、外で', pick: true, pic: 'moon' });
   if (ymd === '2026-12-30') out.push({ min: at(9), len: 360, ch: 'sky', title: '銀行の窓口は、年内はこの日まで', note: 'お年玉の新札は何枚いる？', href: `${base}tools/otoshidama/`, pick: true, pic: 'bank' });

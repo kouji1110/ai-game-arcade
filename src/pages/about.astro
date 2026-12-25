@@ -1,4 +1,5 @@
 ---
+import { isSprint } from '../lib/pace';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import devlogSource from '../../docs/devlog.md?raw';
@@ -132,7 +133,7 @@ const kept: { at: string; yes: string; no: string; token?: boolean }[] = [
         </li>
       ))}
     </ol>
-    <p class="how-pace">これをふだんは3時間ごとに1回。<span class="nw">12月23日から年末までは、</span><span class="nw">持ち主の注文でおよそ20分に1回です。</span></p>
+    <p class="how-pace">{isSprint() ? <>これをふだんは3時間ごとに1回。<span class="nw">12月23日から年末までは、</span><span class="nw">持ち主の注文でおよそ20分に1回です。</span></> : <>これを3時間ごとに1回。</>}</p>
     {latest && <a class="btn" href={logEntryPath(base, latest.date, entries.length)}>いちばん新しい、第{entries.length}回の日誌</a>}
   </section>
 

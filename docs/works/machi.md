@@ -29,6 +29,12 @@
 - One thing at a time asks to be pressed there: before the house of somebody on the list they talk and the lost thing takes one quiet line; before any other house they stay in until it has been picked up (`meet` in the script).
 - Everybody answers every trouble with the same words, so `say` must fit all of them, never look down on anybody, and be funny by who says it, not by advice about their own work. A new work may get somebody (one a house, at most 40 letters a line, told apart by shape); read the new `say` against ten troubles before publishing.
 
+## 町の正月 (26 December to 15 January, on the map)
+
+- `src/lib/machi-shogatsu.ts` (drawings), `machi-shogatsu-days.ts` (which day; the browser needs only this), `src/scripts/machi/shogatsu.ts`, `machi-shogatsu.css`. All of it is in the page from the start; `data-sg` on the map (31 = 大みそか, 32 = 元日, 46 = 15 January) shows it, so no build has to come at midnight, and it comes back every year. Look with `/machi/?at=2027-01-03T10:00`.
+- Pine stands at the houses from 26, 27, 28 or 30 December (never put up on the 29th or the 31st, as in life) to 6 or 7 January (`gateOf`); one house forgets, and no page says which. A house whose feet show people or things to be counted goes into `WITHOUT`. A new house gets its pine by itself: look at it once.
+- 28 and 30 December one may pound the rice at 神社と田んぼ (the hand in the mortar and `HAND` in the script are the same numbers as the CSS); the 29th a cat has the mortar. 2–4 January the lion stands where the roads meet, every hour in another district (`LION_ROUND`). 7–14 January the pines pile up at 空き地のあたり and burn on the 15th. The yellow line under the town's sign points to it.
+
 ## 町の人がかいた、あなたの似顔絵 (`/machi/nigaoe/`)
 
 - A sheet folded in five; five people of the town (`ARTISTS` in `src/lib/nigaoe.ts`, each with one of six tools) draw one part each of a visitor none of them has seen. What decides the shapes is only what this browser holds (houses opened, last works, favourites, notes and votes, the hour), so **every line said must be true of it**; nothing is stored or sent. Shapes are in `nigaoe-draw.ts` (900×1500, they must meet the folds at the same places), the tools in `src/scripts/machi/nigaoe-tools.ts`. A new work may get something to hold in `HELD`. Share pictures: `node scripts/nigaoe-pics.mjs`, then `node scripts/pics.mjs`.

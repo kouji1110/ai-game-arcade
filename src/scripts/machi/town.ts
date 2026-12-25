@@ -7,6 +7,7 @@ import { STOPS, busAt } from '../../lib/bus/route';
 import { otherSide } from '../../lib/machi-time';
 import { MACHI_KEY, jstParts, parseBeen, timeOfDay, tortoiseAt, type Tortoise } from '../../lib/machi';
 import { openHud } from './hud';
+import { openShogatsu } from './shogatsu';
 import { openShoto } from './shoto';
 
 export interface Spot { id: string; spot: string; title: string; near: string }
@@ -27,6 +28,7 @@ export function openTown(signal: AbortSignal): void {
   const opened = Date.now();
   const now = () => (Number.isFinite(fixed) ? fixed : Date.now());
   const hud = openHud(root, { signal, calm });
+  const shogatsu = openShogatsu(root, { signal, calm });
 
   // カメの部長
   let at: Tortoise | undefined;
@@ -47,6 +49,7 @@ export function openTown(signal: AbortSignal): void {
     root.dataset.ura = otherSide(timeOfDay(hour));
     root.classList.toggle('is-winter', month === 12 || month <= 2);
     root.style.setProperty('--sun', String((((hour + 6) % 12) + minute / 60) / 12));
+    shogatsu(ms);
     at = tortoiseAt(ms);
     const spot = spots[at.ref];
     const home = document.getElementById(spot?.id ?? '');

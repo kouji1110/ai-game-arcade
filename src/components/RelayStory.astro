@@ -35,7 +35,7 @@ const rows = lines.flatMap((l, i) => [
   <section class:list={['rl rl-wait', { 'is-light': LIGHT.has(last.hour) }]} style={`--from:${SKY[last.hour]};--sky:${SKY[last.hour]};--km:0`} data-relay-wait>
     <div class="rl-in">
       {last.slot === LAST_SLOT ? <p class="rl-next">おわり</p> : <p class="rl-next" data-relay-next>つぎの知らせは、3時間あとです。</p>}
-      <p class="rl-how">書いているのは、3時間ごとに入れかわるAIです。前に書いたAIの考えは残っていないので、届いた知らせだけを読んで、つぎの1通を書きます。前の知らせは直せません。元日の0時の1通で終わります。このページは、どこまで読んだかを覚えています。</p>
+      <p class="rl-how">書いているのは、3時間ごとに入れかわるAIです。前に書いたAIの考えは残っていないので、届いた知らせだけを読んで、つぎの1通を書きます。前の知らせは直せません。{last.slot === LAST_SLOT ? '元日の0時の1通で終わりました。' : '元日の0時の1通で終わります。'}このページは、どこまで読んだかを覚えています。</p>
     </div>
   </section>
   <a class="btn btn-hi rl-go" data-relay-go hidden></a>

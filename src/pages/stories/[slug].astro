@@ -1,4 +1,5 @@
 ---
+import { LAST_SLOT } from '../../lib/relay';
 import type { GetStaticPaths } from 'astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -45,6 +46,7 @@ const nextNote = nextAt ? nextEpisodeNote(nextAt, new Date(), `第${(episode ?? 
 const { Content } = await render(story);
 const base = import.meta.env.BASE_URL;
 const { minutes, amount } = storyLength(story);
+const relayOver = !!relay && (story.body ?? '').includes(`## ${LAST_SLOT} `);
 const { prev, next } = seriesNeighbors(story, all);
 const seriesEpisodes = series ? all.filter((s) => s.data.series === series) : [];
 const seriesTotal = seriesEpisodes.length;
@@ -76,12 +78,12 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
               </span>
             </>
           ) : (
-            <span>{genre}</span>
+            <span>{relayOver ? '完結' : genre}</span>
           )}
         </p>
         <h1 class="story-title">{titleParts(title).map((part) => <span style="display:inline-block">{part}</span>)}</h1>
         <p class="story-meta">
-          {relay ? <>いま <span class="num">{amount}</span>・元日の0時まで</> : <><span class="num">{minutes}</span>分で読めます・{amount}</>}
+          {relay ? relayOver ? <>全<span class="num">{amount}</span>・元日の0時に終わりました</> : <>いま <span class="num">{amount}</span>・元日の0時まで</> : <><span class="num">{minutes}</span>分で読めます・{amount}</>}
         </p>
         {asBook && <button type="button" class="btn btn-hi bw-open" data-book data-end={endMark(story.data)} hidden>本をひらく</button>}
         <p class="shiori-text" data-shiori hidden>
