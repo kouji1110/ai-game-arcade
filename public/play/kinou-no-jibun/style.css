@@ -1093,7 +1093,8 @@ h2:focus {
   src: url('title.woff2') format('woff2');
   font-display: swap;
 }
-#title.poster {
+#title.poster,
+.btn {
   --btn: #16262b;
   --btn-ink: #ffe500;
   --btn-r: 0;
@@ -1103,3 +1104,8 @@ h2:focus {
   --btn-size: 23px;
 }
 /* ボタンここまで */
+/* 遊んでいるあいだも、遊び終えたあとも、ボタンははじめの画面と同じ物 */
+.btn { border-radius: var(--btn-r, 999px); font-family: var(--btn-font); font-weight: var(--btn-weight); }
+.btn.main:not(:disabled) { border: var(--btn-line, 0); background: var(--btn); color: var(--btn-ink); box-shadow: var(--btn-in, none); }
+/* 盤の下のボタンは2行になる。内がわのふちに、小さい字をかぶせない */
+#foot .btn.main { box-shadow: inset 0 0 0 3px #ffe500; font-size: 16px; line-height: 1.2; }

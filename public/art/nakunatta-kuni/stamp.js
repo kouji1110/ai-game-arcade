@@ -22,7 +22,7 @@
     c.save(); c.translate(x, y); c.scale(k, 1); c.fillText(text, 0, 0); c.restore();
     return w * k;
   }
-  const frameOf = (st) => (st.hand || st.pic.kind === 'child' ? 'none' : st.year < 1922 ? 'old' : st.year < 1948 ? 'mid' : 'new');
+  const frameOf = (st) => (st.hand || st.pic.kind === 'child' ? 'none' : (st.made ?? st.year) < 1922 ? 'old' : (st.made ?? st.year) < 1948 ? 'mid' : 'new');
 
   /** まん中の絵を、1色の線にして置く。upside なら、さかさまに */
   function vignette(c, st, x, y, w, h, k, ink) {

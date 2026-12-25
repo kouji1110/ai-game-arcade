@@ -469,7 +469,8 @@ button:focus-visible {
 }
 
 /* はじめの画面のボタン: お面の口 */
-#title.poster {
+#title.poster,
+.btn {
   --btn: #d8322b;
   --btn-ink: #fffaf0;
   --btn-r: 50% / 46%;
@@ -482,3 +483,6 @@ button:focus-visible {
 #title .poster-row { justify-content: center; gap: 6px; }
 #title .poster-link { padding: 0 11px; border-radius: 22px; }
 /* ボタンここまで */
+/* 遊んでいるあいだも、遊び終えたあとも、ボタンははじめの画面と同じ物 */
+.btn { border-radius: var(--btn-r, 999px); font-family: var(--btn-font); font-weight: var(--btn-weight); }
+.btn.main:not(:disabled) { border: var(--btn-line, 0); background: var(--btn); color: var(--btn-ink); box-shadow: var(--btn-in, none); }

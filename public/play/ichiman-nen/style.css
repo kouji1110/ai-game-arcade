@@ -274,7 +274,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outli
   src: url('title.woff2') format('woff2');
   font-display: swap;
 }
-#title.poster {
+#title.poster,
+.btn {
   --btn: #cb3014;
   --btn-ink: #ffffff;
   --btn2: #1b1a2b;
@@ -285,3 +286,6 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outli
   --btn-size: 21px;
 }
 /* ボタンここまで */
+/* 遊んでいるあいだも、遊び終えたあとも、ボタンははじめの画面と同じ物 */
+.btn { border-radius: var(--btn-r, 999px); font-family: var(--btn-font); font-weight: var(--btn-weight); }
+.btn.main:not(:disabled) { border: var(--btn-line, 0); background: var(--btn); color: var(--btn-ink); box-shadow: var(--btn-in, none); }

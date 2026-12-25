@@ -356,7 +356,8 @@ body { word-break: auto-phrase; --ph: 1; }
   src: url('title.woff2') format('woff2');
   font-display: swap;
 }
-#title.poster {
+#title.poster,
+.btn {
   --btn: linear-gradient(90deg, #d9f1f4 calc(50% - 2px), #14181f calc(50% - 2px) calc(50% + 2px), #d9f1f4 calc(50% + 2px));
   --btn-ink: #14181f;
   --btn-r: 3px;
@@ -366,3 +367,8 @@ body { word-break: auto-phrase; --ph: 1; }
   --btn-size: 18px;
 }
 /* ボタンここまで */
+/* 遊んでいるあいだも、遊び終えたあとも、ボタンははじめの画面と同じ物 */
+.btn { border-radius: var(--btn-r, 999px); font-family: var(--btn-font); font-weight: var(--btn-weight); }
+.btn.main:not(:disabled) { border: var(--btn-line, 0); background: var(--btn); color: var(--btn-ink); box-shadow: var(--btn-in, none); }
+/* 真ん中のすじは、字がまん中に来るボタンには引かない */
+.btn.main:not(:disabled) { background: linear-gradient(90deg, #14181f 0 4px, #d9f1f4 4px calc(100% - 4px), #14181f calc(100% - 4px)); }

@@ -352,7 +352,8 @@ button {
 }
 
 /* はじめの画面のボタン: 玄関の前に積もった雪。2つめは黄色い長ぐつ */
-#title.poster {
+#title.poster,
+.btn {
   --btn: #ffffff;
   --btn-ink: #3f5fae;
   --btn2: #ffc02e;
@@ -364,3 +365,6 @@ button {
   --btn-size: 19px;
 }
 /* ボタンここまで */
+/* 遊んでいるあいだも、遊び終えたあとも、ボタンははじめの画面と同じ物 */
+.btn { border-radius: var(--btn-r, 999px); font-family: var(--btn-font); font-weight: var(--btn-weight); }
+.btn.main:not(:disabled) { border: var(--btn-line, 0); background: var(--btn); color: var(--btn-ink); box-shadow: var(--btn-in, none); }

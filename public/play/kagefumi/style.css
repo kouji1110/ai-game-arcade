@@ -369,7 +369,8 @@ button:focus-visible {
 }
 
 /* はじめの画面のボタン: 夕方の影。かたむいてのびる */
-#title.poster {
+#title.poster,
+.btn {
   --btn: #2b2356;
   --btn-ink: #fff6dc;
   --btn-r: 0;
@@ -381,3 +382,9 @@ button:focus-visible {
 #title .poster-btn.main:focus-visible { clip-path: none; }
 #title .poster-link { border-radius: 4px; }
 /* ボタンここまで */
+/* 遊んでいるあいだも、遊び終えたあとも、ボタンははじめの画面と同じ物 */
+.btn { border-radius: var(--btn-r, 999px); font-family: var(--btn-font); font-weight: var(--btn-weight); }
+.btn.main:not(:disabled) { border: var(--btn-line, 0); background: var(--btn); color: var(--btn-ink); box-shadow: var(--btn-in, none); }
+.btn.main:not(:focus-visible) { clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
+/* 結果の地が影の色なので、主役は日の当たる所の色 */
+.btn.main:not(:disabled) { background: #ffe100; color: #221c4c; }

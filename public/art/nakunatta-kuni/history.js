@@ -61,7 +61,7 @@
     const age = () => s.year - s.ruler.born;
     const money = (n) => Math.round(n * s.price);
     const add = (o) => {
-      const st = { year: s.year, name: `${name}${regime()}`, unit, value: money(pick([1, 2, 3, 5, 10])), ink: inks[stamps.length % inks.length], shape: 'p', over: [], ...o, price: s.price };
+      const st = { year: s.year, made: s.year, name: `${name}${regime()}`, unit, value: money(pick([1, 2, 3, 5, 10])), ink: inks[stamps.length % inks.length], shape: 'p', over: [], ...o, price: s.price };
       stamps.push(st);
       return st;
     };
@@ -81,20 +81,20 @@
     const since = (y) => s.year - y;
     const EVENTS = {
       nitenai: { w: () => (stamps.length < 5 && s.ruler.face.nose > 0.6 ? 2.2 : 0), go: () => newFace('かき直し', '「前の絵は、鼻が大きすぎる」と本人が言った。切手の鼻だけ、小さくなった。', { value: money(2) }, { face: { ...s.ruler.face, nose: 0.1 } }) },
-      toshi: { again: true, w: () => (since(s.lastFace) >= 13 && age() < 74 && !s.toshi && !s.faceless && !(s.ex && !s.done.has('senkyo')) ? 2.4 : 0), go: () => { s.toshi = true; const same = s.second ? '前の切手と、同じ人。' : 'はじめの切手と、同じ人。'; newFace(age() < 30 ? '大きくなる' : '年をとる', age() < 30 ? `${same}${age()}歳。${s.king ? '冠が、やっと合った。' : 'もう、冠はない。'}` : pick([`${same}「しわは2本まで」と注文がついた。`, `${same}${age()}歳。絵をかいた人も、同じ人。`])); } },
+      toshi: { again: true, w: () => (since(s.lastFace) >= 13 && age() < 74 && !s.toshi && !s.faceless && !(s.ex && !s.done.has('senkyo')) ? 1.4 : 0), go: () => { s.toshi = true; const same = s.second ? '前の切手と、同じ人。' : 'はじめの切手と、同じ人。'; newFace(age() < 30 ? '大きくなる' : '年をとる', age() < 30 ? `${same}${age()}歳。${s.king ? '冠が、やっと合った。' : 'もう、冠はない。'}` : pick([`${same}「しわは2本まで」と注文がついた。`, `${same}${age()}歳。絵をかいた人も、同じ人。`])); } },
       doubutsu: { w: () => 1.5, go: () => { s.animal = true; s.bicolor = add({ title: `国の${ANIMALS[animal].word}`, note: pick(ANIMALS[animal].born), shape: 'l', ink2: '#2a2a2c', pic: { kind: 'animal', animal } }); } },
       fueru: { w: () => (s.animal && animal !== 'tori' && s.pop < 500 ? 1.4 : 0), go: () => add({ title: `${ANIMALS[animal].word}の数`, note: `国の人口は${s.pop}人。${ANIMALS[animal].word}は${s.pop + between(3, 90)}。はじめて、負けた。`, shape: 'l', pic: { kind: 'animal', animal, many: true } }) },
-      tateru: { w: () => 2, go: () => { s.tower = 1; s.towerYear = s.year; add({ title: `${TOWERS[tower]}を建てる`, note: s.rich ? `さかさまの切手が売れたお金で、${TOWERS[tower]}を建てはじめた。` : `${TOWERS[tower]}を建てはじめた。この切手を1枚買うと、れんが1つになる。`, pic: towerPic() }); } },
-      dekita: { w: () => (s.tower === 1 && since(s.towerYear) >= 3 ? 5 : 0), go: () => { s.tower = 2; s.tilt = 0.055 + rnd() * 0.035; const y = since(s.towerYear); s.towerYear = s.year; s.bicolor = add({ title: '完成', note: `${y}年かかって、${TOWERS[tower]}が建った。${pick(['建ててから、かたむきに気づいた。', 'かたむいているのは、絵のせいではない。', '「国のほうが、かたむいている」と大工は言った。'])}`, ink2: '#2a2a2c', pic: towerPic() }); } },
-      naosu: { w: () => (s.tower === 2 && s.tilt > 0 && since(s.towerYear) >= 4 ? 4 : 0), go: () => { s.tilt = -s.tilt * 1.7; s.towerYear = s.year; add({ title: '直す工事', note: pick(['かたむきを直す工事が終わった。こんどは、反対にかたむいた。', '町じゅうの人が、つなで引っぱって直した。引っぱりすぎた。', 'かたむいたほうの足もとに、石をつめた。つめすぎた。']), pic: towerPic() }); } },
-      taoreru: { w: () => (s.tower === 2 && s.tilt < 0 && since(s.towerYear) >= 4 ? 4 : 0), go: () => { s.tower = 3; s.towerYear = s.year; add({ title: '横になる', note: `${TOWERS[tower]}が、たおれた。けが人はなし。${pick(['国でいちばん長い建物になった。', 'なおす話も出たが、入りやすいので、そのままにした。', 'もう、かたむく心配はない。'])}`, shape: 'l', pic: towerPic() }); } },
-      tetsudo: { w: () => (kind === 'hashi' ? 0 : 1.7), go: () => { s.train = s.year; s.bicolor = add({ title: '鉄道', note: pick(['鉄道が通った。駅は2つ。はしの駅から、もう1つの駅が見える。', '鉄道が通った。駅は2つ。歩いたほうが早いので、荷物だけ乗る。']), shape: 'l', ink2: '#2a2a2c', pic: { kind: 'train', cars: 1 } }); } },
+      tateru: { w: () => 1.4, go: () => { s.tower = 1; s.towerYear = s.year; add({ title: `${TOWERS[tower]}を建てる`, note: s.rich ? `さかさまの切手が売れたお金で、${TOWERS[tower]}を建てはじめた。` : `${TOWERS[tower]}を建てはじめた。この切手を1枚買うと、れんが1つになる。`, pic: towerPic() }); } },
+      dekita: { w: () => (s.tower === 1 && since(s.towerYear) >= 3 ? 8 : 0), go: () => { s.tower = 2; s.tilt = 0.055 + rnd() * 0.035; const y = since(s.towerYear); s.towerYear = s.year; s.bicolor = add({ title: '完成', note: `${y}年かかって、${TOWERS[tower]}が建った。${pick(['建ててから、かたむきに気づいた。', 'かたむいているのは、絵のせいではない。', '「国のほうが、かたむいている」と大工は言った。'])}`, ink2: '#2a2a2c', pic: towerPic() }); } },
+      naosu: { w: () => (s.tower === 2 && s.tilt > 0 && since(s.towerYear) >= 4 ? 7 : 0), go: () => { s.tilt = -s.tilt * 1.7; s.towerYear = s.year; add({ title: '直す工事', note: pick(['かたむきを直す工事が終わった。こんどは、反対にかたむいた。', '町じゅうの人が、つなで引っぱって直した。引っぱりすぎた。', 'かたむいたほうの足もとに、石をつめた。つめすぎた。']), pic: towerPic() }); } },
+      taoreru: { w: () => (s.tower === 2 && s.tilt < 0 && since(s.towerYear) >= 4 ? 9 : 0), go: () => { s.tower = 3; s.towerYear = s.year; add({ title: '横になる', note: `${TOWERS[tower]}が、たおれた。けが人はなし。${pick(['国でいちばん長い建物になった。', 'なおす話も出たが、入りやすいので、そのままにした。', 'もう、かたむく心配はない。'])}`, shape: 'l', pic: towerPic() }); } },
+      tetsudo: { w: () => (kind === 'hashi' ? 0 : 1.4), go: () => { s.train = s.year; s.bicolor = add({ title: '鉄道', note: pick(['鉄道が通った。駅は2つ。はしの駅から、もう1つの駅が見える。', '鉄道が通った。駅は2つ。歩いたほうが早いので、荷物だけ乗る。']), shape: 'l', ink2: '#2a2a2c', pic: { kind: 'train', cars: 1 } }); } },
       kinen: { w: () => (s.train && since(s.train) >= 8 ? 2.2 : 0), go: () => add({ title: `鉄道${since(s.train)}年`, note: `鉄道ができて${since(s.train)}年。駅は、2つのまま。${pick(['乗った人は、のべ312人。', '時刻表は、1行。'])}`, shape: 'l', pic: { kind: 'train', cars: 2, garland: true } }) },
-      sakasa: { w: () => (s.bicolor ? 3 : 0), go: () => { const o = s.bicolor; s.rich = s.year; add({ ...o, value: Math.max(1, Math.round((o.value * s.price) / o.price)), year: s.year, name: `${name}${regime()}`, title: 'さかさま', note: pick(['100枚だけ、中の絵がさかさに刷れた。外国の人が、国の予算の3年ぶんで買っていった。', '係の人が、紙を反対に入れた。しかられる前に、外国の人がぜんぶ買った。国の予算の5年ぶんだった。']), upside: true, mark: false }); } },
+      sakasa: { w: () => (s.bicolor ? 1.5 : 0), go: () => { const o = s.bicolor; s.rich = s.year; add({ ...o, value: Math.max(1, Math.round((o.value * s.price) / o.price)), year: s.year, name: `${name}${regime()}`, title: 'さかさま', note: pick(['100枚だけ、中の絵がさかさに刷れた。外国の人が、国の予算の3年ぶんで買っていった。', '係の人が、紙を反対に入れた。しかられる前に、外国の人がぜんぶ買った。国の予算の5年ぶんだった。']), upside: true, mark: false }); } },
       wazato: { w: () => (s.rich && since(s.rich) >= 1 ? 4 : 0), go: () => { const o = s.bicolor; add({ ...o, value: Math.max(1, Math.round((o.value * s.price) / o.price)), year: s.year, name: `${name}${regime()}`, ink: inks[(stamps.length + 3) % inks.length], title: 'もう1度', note: pick(['また売れると思って、わざとさかさに刷った。1枚も売れなかった。', 'こんどは、1万枚、わざとさかさに刷った。みんな、さかさにはって使った。']), upside: true }); } },
-      neage: { w: () => (stamps.length > 2 && !s.zero ? 2 : 0), go: () => { s.zero = 1; const old = s.faceStamp.value; s.price *= 100; s.over = { ...s.faceStamp, over: [{ kind: 'value', value: old * 100 }] }; add({ ...s.over, year: s.year, title: '値上げ', note: `パンの値段が100倍になった。${pick(['新しい切手を刷るお金がなく、古い切手に数字を押した。', '切手の紙が、切手より高い。古い切手に数字を押した。'])}` }); } },
-      mata: { w: () => (s.zero === 1 ? 4 : 0), go: () => { s.zero = 2; const last = s.over.over[0].value; s.price *= 100; s.over = { ...s.over, over: [...s.over.over, { kind: 'value', value: last * 100 }] }; add({ ...s.over, year: s.year, title: 'また値上げ', note: 'また100倍になった。同じ切手の、空いている所に押した。もう、押す所がない。' }); } },
-      zero: { w: () => (s.zero === 2 ? 4 : 0), go: () => { s.zero = 3; s.price = 1; add({ title: '0を消す', note: `お金の0を4つ消した。10000${unit}が、1${unit}。計算が、楽になった。`, pic: { kind: 'number', text: '1', small: '10000' }, value: 1 }); } },
+      neage: { w: () => (stamps.length > 2 && !s.zero ? 0.9 : 0), go: () => { s.zero = 1; const old = s.faceStamp.value; s.price *= 100; s.over = { ...s.faceStamp, over: [{ kind: 'value', value: old * 100 }] }; add({ ...s.over, year: s.year, title: '値上げ', note: pick(['パンの値段が100倍になった。切手の紙が、切手より高い。古い切手に数字を押した。', `お金を刷りすぎて、${GOODS[good]}1つが100${unit}に。切手も、数字を押して100倍にした。`, `となりの${neighbour}が、この国のお金を受けとらなくなった。値段が100倍になり、古い切手に数字を押した。`, '造幣局の人が、0を2つ多く刷った。直すより、値段のほうを合わせた。切手にも、数字を押した。']) }); } },
+      mata: { w: () => (s.zero === 1 ? 3 : 0), go: () => { s.zero = 2; const last = s.over.over[0].value; s.price *= 100; s.over = { ...s.over, over: [...s.over.over, { kind: 'value', value: last * 100 }] }; add({ ...s.over, year: s.year, title: 'また値上げ', note: pick(['また100倍になった。同じ切手の、空いている所に押した。もう、押す所がない。', '朝と夕方で、値段がちがう。同じ切手に、もう1回押した。押す人が、うまくなった。', 'さらに100倍。手紙を出すのに、袋いっぱいのお金がいる。袋のほうが、高い。']) }); } },
+      zero: { w: () => (s.zero === 2 ? 7 : 0), go: () => { s.zero = 3; s.price = 1; add({ title: '0を消す', note: `お金の0を4つ消した。10000${unit}が、1${unit}。計算が、楽になった。`, pic: { kind: 'number', text: '1', small: '10000' }, value: 1 }); } },
       kyowa: { w: () => (s.king && stamps.length > 3 && stamps.length < 10 ? 1.8 : 0), go: () => { s.king = false; s.ex = true; add({ ...s.faceStamp, year: s.year, title: '王をやめる', note: '王国をやめて、共和国になった。古い切手の顔を、四角でかくした。', over: [{ kind: 'cover', text: '共和国' }] }); s.ruler.hat = 'none'; } },
       senkyo: { w: () => (s.ex ? 9 : 0), go: () => newFace('選挙', 'はじめての選挙。大統領に当選したのは、もとの王さまだった。', {}, { suit: true }) },
       naku: { w: () => (age() >= 66 && !(s.ex && !s.done.has('senkyo')) ? 3.5 : 0), go: () => { const note = s.king ? `王さまが${age()}歳で亡くなった。国じゅうの店が休み、パンが買えなかった。` : `大統領が${age()}歳で亡くなった。国じゅうの旗を半分までおろした。旗は、2本。`; add({ title: 'お別れ', note, pic: portrait(), ink: '#26262a', mourning: true }); s.faceless = true; } },
@@ -109,7 +109,7 @@
           s.ruler.hat = child ? 'crown' : 'cook';
         },
       },
-      yoni: { w: () => 1.3, go: () => add({ title: '4位', note: pick(['体操の世界大会で4位。メダルがもらえないので、国で作った。', '水泳の世界大会で4位。出たのは、4人。']), pic: { kind: 'medal' } }) },
+      yoni: { w: () => 1.3, go: () => add({ title: '4位', note: pick(['体操の世界大会で4位。メダルがもらえないので、国で作った。', '水泳の世界大会で4位。出たのは、4人。メダルは、国で作った。']), pic: { kind: 'medal' } }) },
       kazoeru: { w: () => 1.2, go: () => { add({ title: '人口調査', note: `はじめて人口をかぞえた。${s.pop}人。かぞえた人を、かぞえわすれた。`, pic: { kind: 'number', text: `${s.pop}`, small: '人' } }); s.pop += 1; } },
       kodomo: { w: () => 1.2, go: () => add({ title: '子どもの絵', note: pick(['切手の絵を、子どもからぼしゅう。1まいだけ来た。だから、1等。', '切手の絵を、子どもからぼしゅう。題は「うちの国」。大きすぎる、と話題になった。']), shape: 'l', pic: { kind: 'child', animal, tower: s.tower } }) },
       kenka: { w: () => 1.3, go: () => add({ title: 'なかなおり', note: `となりの${neighbour}と、けんか。郵便が止まって困り、3日でなかなおり。`, shape: 'l', pic: { kind: 'letters' } }) },
@@ -124,6 +124,18 @@
         s.renamed = { was, at: i };
         add({ title: '刷りまちがい', note: `「${was}」を「${name}」と刷りまちがえた。直すお金がなく、国の名前のほうを変えた。`, pic: { kind: 'arms', animal, tower }, wrong: i });
       } },
+      // ---- 第354回に足した、暮らしのできごと ----
+      hata: { w: () => 1.5, go: () => { s.flag = s.year; add({ title: '国の旗', note: pick(['国の旗をきめた。白い布に、白い丸。洗たく物と、まちがえられた。', '旗の布が足りず、王宮のシーツで作った。その夜は、寒かった。'].slice(0, s.king ? 2 : 1)), shape: 'l', pic: { kind: 'flag' } }); } },
+      hataji: { w: () => (s.flag && since(s.flag) >= 2 ? 6 : 0), go: () => add({ title: '新しい旗', note: '洗たく物とまちがえないように、旗のまん中に「旗」と書いた。', shape: 'l', pic: { kind: 'flag', text: '旗' } }) },
+      uta: { w: () => 1.3, go: () => { s.song = s.year; const n = between(41, 96); s.verses = n; add({ title: '国の歌', note: `国の歌ができた。${n}番まである。作った人が、やめどきをのがした。`, pic: { kind: 'song', people: 1 } }); } },
+      utau: { w: () => (s.song && since(s.song) >= 3 ? 6 : 0), go: () => add({ title: '歌いおわる', note: `国の歌が、はじめて${s.verses}番まで歌われた。昼に始めて、終わったら朝だった。`, pic: { kind: 'song', people: 4, moon: true } }) },
+      jisa: { w: () => (s.tower >= 1 ? 0 : 1.3), go: () => { s.clock = s.year; const m = between(4, 19); add({ title: '国の時間', note: `となりの${neighbour}と、時計を${m}分ずらした。これで、ちゃんと外国になった。`, pic: { kind: 'clocks', m } }); } },
+      gakko: { w: () => 1.4, go: () => { s.school = s.year; add({ title: '学校', note: pick(['学校ができた。生徒は1人。入った日から、1番。', '学校ができた。先生は1人、生徒も1人。休むと、おたがいに分かる。', '学校ができた。生徒は1人。学級委員も、給食の係も、その子。', '学校ができた。算数の問題に、国の予算が出る。答えは、まだだれも知らない。']), shape: 'l', pic: { kind: 'school', pupils: 1 } }); } },
+      sotsugyo: { w: () => (s.school && since(s.school) >= 5 ? 6 : 0), go: () => add({ title: '卒業', note: pick(['はじめての卒業生。先生になった。いま、生徒はいない。', 'ただ1人の生徒が、卒業した。答辞も、送辞も、同じ人が読んだ。']), shape: 'l', pic: { kind: 'school', pupils: 0 } }) },
+      yuki: { w: () => (kind === 'hashi' || kind === 'yuzuriai' ? 0 : 1.4), go: () => { const n = between(2, 6); s.snow = n; s.pop += n; add({ title: '大雪', note: `大雪で、国のさかいが見えなくなった。春まで、${neighbour}の人が${n}人、まちがえて住んでいた。`, shape: 'l', pic: { kind: 'snow' } }); } },
+      post: { w: () => 1.3, go: () => add({ title: '2つめのポスト', note: pick(['ポストを、もう1つ立てた。1つめとの間は、歩いて30歩。', '2つめのポストを立てた。局長が、2つのあいだで手紙を出しあって、試した。', '2つめのポストを立てた。どちらが早くとどくか、国じゅうが2つに分かれて、もめた。']), pic: { kind: 'posts' } }) },
+      iwai: { w: () => (s.year - from >= 15 ? 2 : 0), go: () => { s.party = s.year; add({ title: `${s.year - from}年のお祝い`, note: pick(['花火を3発、買った。1発あげて、あとの2発は、つぎのお祝いにとっておいた。', '花火は、1発。見のがした人のために、係の人が、口で説明して回った。残りの2発は、つぎに。', `花火を1発あげた。${neighbour}からも、よく見えた。お礼の手紙が来た。残りは、2発。`]), pic: { kind: 'fireworks', n: 1 } }); } },
+      shike: { w: () => (s.party && since(s.party) >= 3 ? 7 : 0), go: () => add({ title: 'つぎのお祝い', note: pick([`とっておいた花火を、2発ともあげた。${since(s.party)}年でしけていて、けむりだけ出た。`, `残りの花火2発は、${since(s.party)}年でしけていた。けむりを見て、みんなで手をたたいた。`]), pic: { kind: 'fireworks', n: 0 } }) },
     };
     for (let k = 0; k < 9; k++) {
       s.year += between(1, 5);
@@ -154,7 +166,7 @@
     };
     ENDS[end]();
     // 消印。さいごの1枚には、かならず
-    const town = pick(['中央', '本町', '峠', '港', '橋のたもと', '1丁目']);
+    const town = pick(['中央', '本町', '1丁目', { tani: '峠', oka: '坂の上', shima: '港', hashi: '橋のたもと', misaki: '港' }[found.land]]);
     stamps.forEach((st, i) => {
       st.no = i + 1;
       const dice = rnd();

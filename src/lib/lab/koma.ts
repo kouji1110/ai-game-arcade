@@ -1,5 +1,5 @@
 /**
- * What a question of 実験室 is about, in two or three small pictures (240×160 each; Koma.astro). A visitor
+ * What a question of 実験室 is about, in two to four small pictures (240×160 each; Koma.astro). A visitor
  * wrote that the questions were hard to understand: they were one long paragraph each. The words under the
  * pictures are `ask.steps` in list.ts. A picture shows the situation and never how it ends.
  */
@@ -50,9 +50,6 @@ const loses = (t: string, f: string) => `${floor()}${box(14, 14, 50, 50, f, 12)}
 const paper = (x: number, y: number, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">${box(-24, -34, 48, 68, WHITE, 4)}${[1, 2, 3].map((n) => `${word(-11, -11 + (n - 1) * 20, 16, String(n))}<path d="M1 ${-17 + (n - 1) * 20}h13" stroke="${n === 1 ? INK : GREY}" stroke-width="6"/>`).join('')}</g>`;
 const link = (a: P, b: P, c = INK) => `<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="${c}" stroke-width="5"/>`;
 const dot = (p: P, f: string, r = 13) => `<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${f}" ${EDGE}/>`;
-const ME: P = [66, 80];
-const PAL: P = [150, 80];
-const theirs: P[] = [[206, 24], [224, 62], [222, 104], [186, 138], [140, 24]];
 const roads = (cut: boolean) => `<path d="M34 80L120 24L206 80L120 136Z" fill="none" stroke="${INK}" stroke-width="24" stroke-linejoin="round"/><path d="M34 80L120 24L206 80L120 136Z" fill="none" stroke="${PALE}" stroke-width="14" stroke-linejoin="round"/>${cut ? `<path d="M120 30V130" stroke="${INK}" stroke-width="24"/><path d="M120 24V136" stroke="${HI}" stroke-width="14"/>` : ''}`;
 const town = `<path d="M6 100V72l22-20 22 20v28z" fill="${WHITE}" ${EDGE}/><rect x="192" y="48" width="40" height="54" fill="${GREY}" ${EDGE}/><path d="M202 60h7v9h-7zM215 60h7v9h-7zM202 77h7v9h-7zM215 77h7v9h-7z" fill="${WHITE}"/>`;
 const car = (x: number, y: number, turn: number) => `<rect x="-9" y="-5" width="18" height="10" rx="4" fill="${INK}" transform="translate(${x} ${y}) rotate(${turn})"/>`;
@@ -61,7 +58,7 @@ const ant = (x: number, y: number, turn: number, k = 1) => `<g transform="transl
 const bend = (from: string, to: string, right: boolean) => `${[0, 1, 2].map((i) => box(21 + i * 66, 47, 66, 66, i === 1 ? from : WHITE, 0)).join('')}${ant(120, 82, 0, 1.25)}${right ? arrow('M120 34Q122 14 160 14H186V30', [186, 36], 90) : arrow('M120 34Q118 14 80 14H54V30', [54, 36], 90)}<g>${box(right ? 24 : 176, 122, 32, 32, from, 0)}${arrow(right ? 'M68 138H98' : 'M170 138H142', right ? [100, 138] : [140, 138], right ? 0 : 180, 5)}${box(right ? 112 : 96, 122, 32, 32, to, 0)}</g>`;
 const ball = (x: number, y: number, f: string, r = 17) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${WHITE}"/><path d="M${x - r} ${y}a${r} ${r} 0 0 1 ${2 * r} 0z" fill="${f}"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" ${EDGE}/><path d="M${x - r} ${y}h${2 * r}" stroke="${INK}" stroke-width="4"/>`;
 const seat = (x: number, y: number, f: string) => box(x, y, 30, 24, f, 6);
-const net = (x: number, faces: string, f: string, ink: string) => grid(2, 3, (c, r, i) => `${box(x + c * 31, 24 + r * 38, 31, 38, f, 3)}${word(x + 15.5 + c * 31, 52 + r * 38, 25, faces[i]!, ink)}`);
+const net = (x: number, faces: string, f: string, ink: string) => grid(2, 3, (c, r, i) => `${box(x + c * 31, 14 + r * 38, 31, 38, f, 3)}${word(x + 15.5 + c * 31, 42 + r * 38, 25, faces[i]!, ink)}`);
 const die = (x: number, y: number, t: string, f: string, turn = 0, s = 50, ink = INK) => `<g transform="translate(${x} ${y}) rotate(${turn})">${box(-s / 2, -s / 2, s, s, f, 10)}${word(0, s * 0.27, s * 0.72, t, ink)}</g>`;
 const noodle = (d: string) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#b5a68f" stroke-width="6" stroke-linecap="round"/>`;
 const bowl = `<path d="M20 74h200q-6 70-64 76H84Q26 144 20 74z" fill="${HI}" ${EDGE}/>`;
@@ -96,17 +93,16 @@ const KOMA: Record<string, readonly string[]> = {
   ],
   senkyo: [
     `${paper(48, 58)}${paper(120, 50)}${paper(192, 58)}${[24, 48, 72, 96, 120, 144, 168, 192, 216].map((x) => man(x, 164, x === 96 ? HI : WHITE, 0.6)).join('')}`,
-    `${paper(120, 52, 0.95)}${[42, 120, 198].map((x, i) => `${arrow(`M${120 + (i - 1) * 28} 92L${x} 106`, [x, 110], i === 0 ? 120 : i === 1 ? 90 : 60, 5)}${box(x - 36, 122, 72, 32, i === 1 ? HI : WHITE, 8)}${word(x, 144, 14, ['1位の数', '合計点', '上位2つ'][i]!)}`).join('')}`,
+    `${paper(120, 52, 0.95)}${[42, 120, 198].map((x, i) => `${arrow(`M${120 + (i - 1) * 28} 92L${x} 106`, [x, 110], i === 0 ? 120 : i === 1 ? 90 : 60, 5)}${box(x - 36, 122, 72, 32, WHITE, 8)}${word(x, 144, 14, ['1位の数', '点数', '決勝'][i]!)}`).join('')}`,
   ],
   tomodachi: [
-    `${link([44, 44], [118, 84])}${link([118, 84], [196, 40])}${link([118, 84], [88, 132])}${link([118, 84], [186, 126])}${link([196, 40], [186, 126])}${dot([44, 44], WHITE, 17)}${dot([118, 84], WHITE, 17)}${dot([196, 40], WHITE, 17)}${dot([88, 132], WHITE, 17)}${dot([186, 126], WHITE, 17)}`,
-    `${link(ME, PAL)}${theirs.map((p) => link(PAL, p, GREY)).join('')}${theirs.map((p) => dot(p, PALE, 11)).join('')}${dot(ME, HI, 22)}${dot(PAL, WHITE, 22)}${word(66, 87, 18, '1人')}${word(150, 87, 18, '6人')}`,
-    `${([[178, 30, 4], [204, 82, 1], [172, 132, 7]] as const).map(([x, y, n]) => `${link([58, 80], [x, y])}${dot([x, y], WHITE, 22)}${word(x, y + 7, 18, `${n}人`)}`).join('')}${dot([58, 80], HI, 26)}${word(58, 87, 18, '3人')}${word(52, 146, 17, '平均4人')}`,
+    `${([[178, 30], [204, 82], [172, 132]] as const).map(([x, y]) => `${link([58, 80], [x, y])}${dot([x, y], WHITE, 22)}`).join('')}${dot([58, 80], HI, 28)}${word(58, 88, 21, '3人')}`,
+    `${([[178, 30, 4], [204, 82, 1], [172, 132, 7]] as const).map(([x, y, n]) => `${link([58, 80], [x, y])}${dot([x, y], WHITE, 22)}${word(x, y + 7, 18, `${n}人`)}`).join('')}${dot([58, 80], HI, 28)}${word(58, 88, 21, '3人')}${word(54, 148, 18, '平均4人')}`,
   ],
   michi: [
-    `${roads(false)}<path d="M34 80L120 24M120 136L206 80" stroke="${HI}" stroke-width="14"/>${town}${car(120, 24, 0)}${car(120, 136, 0)}${word(56, 34, 21, '20分')}${word(186, 34, 21, '45分')}${word(56, 143, 21, '45分')}${word(188, 143, 21, '20分')}${word(120, 89, 25, '65分')}`,
+    `${roads(false)}${town}${word(120, 78, 18, 'どちらも')}${word(120, 102, 24, '65分')}`,
+    `${roads(false)}<path d="M34 80L120 24M120 136L206 80" stroke="${HI}" stroke-width="14"/>${town}${[[60, 63, -33], [78, 51, -33], [96, 39, -33], [146, 119, -33], [164, 107, -33], [182, 95, -33]].map(([x, y, t]) => car(x!, y!, t!)).join('')}${word(48, 34, 20, '渋滞')}${word(194, 142, 20, '渋滞')}`,
     `${roads(true)}${town}${box(84, 62, 72, 36, WHITE, 8)}${word(120, 88, 24, '0分')}`,
-    `${roads(true)}${town}${box(78, 58, 84, 44, HI, 10)}${word(120, 89, 26, '？分')}`,
   ],
   hako: [
     `${grid(7, 4, (c, r, i) => `${box(9 + c * 32.500, 10 + r * 37, 27, 29, i === 9 ? HI : WHITE, 4)}`)}${card(120, 66, '37', HI, -6, 46, 56)}`,
@@ -137,7 +133,7 @@ const KOMA: Record<string, readonly string[]> = {
     `${grid(5, 3, (c, r, i) => seat(24 + c * 42, 14 + r * 30, i === 12 ? WHITE : GREY))}${man(120, 162, INK, 0.85)}${word(178, 140, 23, '100人め')}`,
   ],
   saikoro: [
-    `${net(9, '333336', INK, WHITE).replaceAll(`stroke="${INK}"`, `stroke="${GREY}"`)}${net(89, '222555', WHITE, INK)}${net(169, '144444', HI, INK)}`,
+    `${net(9, '333336', INK, WHITE).replaceAll(`stroke="${INK}"`, `stroke="${GREY}"`)}${net(89, '222555', WHITE, INK)}${net(169, '144444', HI, INK)}${[['黒', 40], ['白', 120], ['黄色', 200]].map(([t, x]) => word(+x!, 157, 17, String(t))).join('')}`,
     `${floor()}${man(52, 140, WHITE, 1, [22, -14])}${man(188, 140, GREY, 1)}${die(96, 74, '？', PALE, 0, 40)}${word(52, 40, 22, '先')}${word(188, 40, 22, 'あと')}`,
     `${die(70, 66, '5', WHITE, -10, 62)}${die(172, 66, '4', HI, 9, 62)}${word(121, 80, 36, '＞')}${word(70, 140, 24, '勝ち')}`,
   ],

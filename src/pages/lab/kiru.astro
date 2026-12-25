@@ -18,7 +18,7 @@ const shade = (card: number) => Math.round(8 + (card / (CARDS - 1)) * 247);
         </div>
       </div>
     </div>
-    <p class="lab-big kr-big"><span>となりどうしのまま</span><b data-kept>{PAIRS}</b><span>組</span></p>
+    <p class="lab-big kr-big"><span>続いたままの所</span><b data-kept>{PAIRS}</b><span>か所</span></p>
     <p class="lab-say" role="status" data-say>新しいトランプです。</p>
     <div class="kr-keys">
       <button type="button" class="btn btn-hi" data-way="hindu">ヒンズーで1回きる</button>
@@ -33,18 +33,18 @@ const shade = (card: number) => Math.round(8 + (card / (CARDS - 1)) * 247);
 
   <section class="lab-stage kr" data-kr-many aria-label="1000組でためす">
     <h2>1000組を、何回もきってみる</h2>
-    <p class="kr-lead">新しいトランプ1000組を、1回ずつきっては数えます。線は、残った組の数の平均です。</p>
+    <p class="kr-lead">新しいトランプ1000組を、1回ずつきっては数えます。線は、続いたままの所の数の平均です。</p>
     <button type="button" class="btn btn-hi kr-go" data-run>1000組きる</button>
     <div class="kr-out" data-out hidden>
       <p class="lab-say" role="status" data-sum></p>
-      <canvas class="kr-chart" data-chart role="img" aria-label="きった回数と、となりどうしのまま残った組の数の折れ線。ヒンズーはゆっくり、リフルは急に減る"></canvas>
+      <canvas class="kr-chart" data-chart role="img" aria-label="きった回数と、となりどうしのまま所の数の折れ線。ヒンズーはゆっくり、リフルは急に減る"></canvas>
       <div class="kr-facts" data-facts hidden>
-        <h3>残りが1組くらいになるまで</h3>
+        <h3>残りが1か所くらいになるまで</h3>
         <div class="kr-two">
           <p><span>ヒンズー</span><b data-need="hindu"></b></p>
           <p><span>リフル</span><b data-need="riffle"></b></p>
         </div>
-        <p class="kr-note">よくまざった並びでも、たまたま平均1組はとなりになります。平均が1.25組より少なくなった回数です。</p>
+        <p class="kr-note">よくまざった並びでも、たまたま平均1か所は続きになります。平均が1.25か所より少なくなった回数です。</p>
         <h3>次の1枚を当てる勝負</h3>
         <p class="kr-note">1枚ずつめくる前に、「さっきのカードの、新しいときに次だったカード」と言いつづけます（もう出ていたら、残りのいちばん上だったカード）。{CARDS}枚で当たる平均は、</p>
         <table class="kr-table">
@@ -60,9 +60,9 @@ const shade = (card: number) => Math.round(8 + (card / (CARDS - 1)) * 247);
   </section>
 
   <Fragment slot="why">
-    <p>ヒンズーで離れるのは、<b>取ったかたまりと、かたまりの境目だけ</b>です。かたまりの中のカードは、ずっと手をつないだまま。1回で境目は6か所ほどで、のこりの組はそのまま次の回へ行きます。</p>
+    <p>ヒンズーで離れるのは、<b>取ったかたまりと、かたまりの境目だけ</b>です。かたまりの中のカードは、ずっと手をつないだまま。1回で境目は6か所ほどで、のこりの続きはそのまま次の回へ行きます。</p>
     <p>しかも、かたまりの順番がひっくり返るだけなので、上のほうのカードと下のほうのカードが、1枚ずつ混ざり合うことがありません。</p>
-    <p>リフルは、2つの山のカードがほとんど1枚か2枚ずつ、交互に落ちます。<b>1回できるたびに、残った組はだいたい半分</b>になります。51組が、25組、13組、6組と減っていきます。</p>
+    <p>リフルは、2つの山のカードがほとんど1枚か2枚ずつ、交互に落ちます。<b>1回できるたびに、続いた所はだいたい半分</b>になります。51か所が、25、13、6と減っていきます。</p>
     <p>52枚のトランプは、リフル7回くらいでよくまざる、という有名な研究があります（ベイヤーとダイアコニス、1992年）。ここの数は、その考え方と同じ形の切り方を、この画面で計算したものです。</p>
     <h3>ふだんは、どうする？</h3>
     <p>いちばんかんたんなのは、<b>裏向きでテーブルに広げて、両手でぐちゃぐちゃに混ぜる</b>ことです。それから、そろえます。</p>
@@ -193,7 +193,7 @@ const shade = (card: number) => Math.round(8 + (card / (CARDS - 1)) * 247);
         c.fillText(String(v), left - 6, y(v));
       }
       c.textAlign = 'left';
-      c.fillText('残った組', 0, 8);
+      c.fillText('続いたままの所', 0, 8);
       c.textBaseline = 'alphabetic';
       for (let k = 0; k <= TIMES; k += 10) {
         c.textAlign = k === TIMES ? 'right' : 'center';
@@ -225,7 +225,7 @@ const shade = (card: number) => Math.round(8 + (card / (CARDS - 1)) * 247);
         c.font = font(14);
         c.fillStyle = t.text;
         const up = way === 'hindu' ? -14 : -13;
-        c.fillText(`${k}回で${v.toFixed(1)}組`, x(k) + 6, y(v) + up);
+        c.fillText(`${k}回で${v.toFixed(1)}か所`, x(k) + 6, y(v) + up);
       }
       // Names at the ends, one over the other where the lines meet.
       if (upto === TIMES) {

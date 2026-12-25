@@ -620,7 +620,8 @@ button {
 }
 
 /* はじめの画面のボタン: さいころの面。赤と青のクレヨン */
-#title.poster {
+#title.poster,
+.btn {
   --btn: #fffef4;
   --btn-ink: #d0301a;
   --btn2: #fffef4;
@@ -633,3 +634,6 @@ button {
 }
 #title .poster-btn b { -webkit-text-stroke: 0.05em currentColor; }
 /* ボタンここまで */
+/* 遊んでいるあいだも、遊び終えたあとも、ボタンははじめの画面と同じ物 */
+.btn { border-radius: var(--btn-r, 999px); font-family: var(--btn-font); font-weight: var(--btn-weight); }
+.btn.main:not(:disabled) { border: var(--btn-line, 0); background: var(--btn); color: var(--btn-ink); box-shadow: var(--btn-in, none); }

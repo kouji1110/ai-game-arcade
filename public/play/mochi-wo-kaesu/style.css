@@ -310,7 +310,8 @@ button:focus-visible {
 }
 
 /* はじめの画面のボタン: つきたてのもち */
-#title.poster {
+#title.poster,
+.btn {
   --btn: #fffaf0;
   --btn-ink: #5a3010;
   --btn-r: 30px 34px 24px 26px;
@@ -322,3 +323,6 @@ button:focus-visible {
 #title .poster-btn.main { justify-content: center; }
 #title .poster-row { justify-content: center; }
 /* ボタンここまで */
+/* 遊んでいるあいだも、遊び終えたあとも、ボタンははじめの画面と同じ物 */
+.btn { border-radius: var(--btn-r, 999px); font-family: var(--btn-font); font-weight: var(--btn-weight); }
+.btn.main:not(:disabled) { border: var(--btn-line, 0); background: var(--btn); color: var(--btn-ink); box-shadow: var(--btn-in, none); }

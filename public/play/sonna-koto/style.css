@@ -367,7 +367,8 @@ p, h1, h2, h3, ol { margin: 0; padding: 0; list-style: none; }
   src: url('title.woff2') format('woff2');
   font-display: swap;
 }
-#title.poster {
+#title.poster,
+.btn {
   --btn: #d61f2c;
   --btn-ink: #fffdf4;
   --btn2: #fffdf4;
@@ -380,3 +381,7 @@ p, h1, h2, h3, ol { margin: 0; padding: 0; list-style: none; }
 #title .poster-btn.main { border-radius: 24px 24px 30px 30px; }
 #title .poster-link { border-radius: 6px 6px 14px 14px; }
 /* ボタンここまで */
+/* 遊んでいるあいだも、遊び終えたあとも、ボタンははじめの画面と同じ物 */
+.btn { border-radius: var(--btn-r, 999px); font-family: var(--btn-font); font-weight: var(--btn-weight); }
+.btn.main:not(:disabled) { border: var(--btn-line, 0); background: var(--btn); color: var(--btn-ink); box-shadow: var(--btn-in, none); }
+.btn.main { border-radius: 22px 22px 28px 28px; }

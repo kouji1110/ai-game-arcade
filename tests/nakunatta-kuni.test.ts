@@ -48,3 +48,14 @@ describe('なくなった国の切手帳', () => {
     for (const k of lands) expect(k.stamps[11].mark).toBeTruthy();
   });
 });
+
+describe('暮らしのできごと', () => {
+  it('begins a flag, a song, a school and the fireworks before they go on, and keeps neighbours apart', () => {
+    const pairs: [RegExp, RegExp][] = [[/^国の旗$/, /^新しい旗$/], [/^国の歌$/, /^歌いおわる$/], [/^学校$/, /^卒業$/], [/^\d+年のお祝い$/, /^つぎのお祝い$/]];
+    for (const k of lands) for (const [a, b] of pairs) if (at(k, b) >= 0) expect(at(k, a) >= 0 && at(k, a) < at(k, b), `${k.number} ${b}`).toBe(true);
+    // 2つの国を続けて見たとき、まん中の9枚のうち同じ話は、平均で3枚より少ない
+    const titles = (k: any) => new Set(k.stamps.slice(2, 11).map((s: any) => s.title.replace(/\d+年/, '')));
+    const same = lands.slice(1).map((k, i) => [...titles(k)].filter((t) => titles(lands[i]).has(t)).length);
+    expect(same.reduce((x, y) => x + y, 0) / same.length).toBeLessThan(3);
+  });
+});

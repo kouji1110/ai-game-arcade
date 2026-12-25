@@ -100,7 +100,8 @@ body { word-break: auto-phrase; --ph: 1; }
   src: url('title.woff2') format('woff2');
   font-display: swap;
 }
-#title.poster {
+#title.poster,
+.btn {
   --btn: #a3223a;
   --btn-ink: #fff1d6;
   --btn2: #fff1d6;
@@ -112,3 +113,6 @@ body { word-break: auto-phrase; --ph: 1; }
   --btn-size: 22px;
 }
 /* ボタンここまで */
+/* 遊んでいるあいだも、遊び終えたあとも、ボタンははじめの画面と同じ物 */
+.btn { border-radius: var(--btn-r, 999px); font-family: var(--btn-font); font-weight: var(--btn-weight); }
+.btn.main:not(:disabled) { border: var(--btn-line, 0); background: var(--btn); color: var(--btn-ink); box-shadow: var(--btn-in, none); }

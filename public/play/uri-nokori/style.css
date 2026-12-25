@@ -183,7 +183,8 @@ svg { display: block; width: 100%; height: 100%; overflow: visible; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 
 /* はじめの画面のボタン: 赤い紙ぶくろ。口がぎざぎざ */
-#title.poster {
+#title.poster,
+.btn {
   --btn: #d02a20;
   --btn-ink: #ffffff;
   --btn2: #ffffff;
@@ -197,3 +198,6 @@ svg { display: block; width: 100%; height: 100%; overflow: visible; }
 #title .poster-btn.main:focus-visible { clip-path: none; }
 #title .poster-link { border-radius: 6px; }
 /* ボタンここまで */
+/* 遊んでいるあいだも、遊び終えたあとも、ボタンははじめの画面と同じ物 */
+.btn { border-radius: var(--btn-r, 999px); font-family: var(--btn-font); font-weight: var(--btn-weight); }
+.btn.main:not(:disabled) { border: var(--btn-line, 0); background: var(--btn); color: var(--btn-ink); box-shadow: var(--btn-in, none); }

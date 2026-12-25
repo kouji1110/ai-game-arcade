@@ -614,7 +614,8 @@ button {
 }
 
 /* はじめの画面のボタン: プリン。上にカラメル */
-#title.poster {
+#title.poster,
+.btn {
   --btn: #ffc72e;
   --btn-ink: #5a2408;
   --btn2: #fff1cf;
@@ -629,3 +630,8 @@ button {
 /* この字は、かなしか持っていない。漢字のある2つめは、そろえてふつうの字で */
 #title .poster-btn:not(.main) b { font: 800 19px/1.25 'Hiragino Maru Gothic ProN', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
 /* ボタンここまで */
+/* 遊んでいるあいだも、遊び終えたあとも、ボタンははじめの画面と同じ物 */
+.btn { border-radius: var(--btn-r, 999px); font-family: var(--btn-font); font-weight: var(--btn-weight); }
+.btn.main:not(:disabled) { border: var(--btn-line, 0); background: var(--btn); color: var(--btn-ink); box-shadow: var(--btn-in, none); }
+.btn.main { padding-top: 14px; }
+#card .btn.main:not(:disabled) { background: var(--btn); }

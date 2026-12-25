@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 
@@ -10,6 +10,24 @@ const LATER = {
   'ki-no-tonari': '庭に出る',
   'sonna-koto': '、解く一言が、帰ってきました',
   'yoyaku-gomei': '宴会場待合室に入る',
+};
+/** Games whose buttons all wear the poster's lettering, and the names a script puts on them. @type {Record<string, string>} */
+const AFTER = {
+  'engawa-ohajiki': 'となりの子いとこじいちゃん奥さんばあちゃん部長',
+  gesokuban: '月火水木金土日曜',
+  'jidou-door': 'よなかマートどうぶつ病院おばけ屋敷みなと水族館あの世・東口',
+  'jutai-wo-kesu': '夕方の峠宵口大みそか夜雪道元日朝今',
+  'kinou-no-jibun': '何も出さないで進むあしたの朝昼前夕方夜中用事が自分に来る＋へ、これから枚終わる',
+  'kotatsu-kara': 'とじる',
+  'kotei-yukigassen': 'とじる',
+  'mofu-no-toriai': 'とじる',
+  'poi-ichimai': 'とじる',
+  'sekken-suberi': 'とじる',
+  'tanuki-ga-tooru': 'とじる',
+  yomawari: '月日大みそか夜',
+  'oyasumi-danchi': '月火水木金土日曜',
+  'ichiman-nen': 'とじる',
+  'sonna-koto': 'とじる',
 };
 /**
  * Which game carries which poster font inside, and the files whose words are set in it (`more`: letters made elsewhere; `only`: for a heavy
@@ -100,8 +118,11 @@ export const GAME_LETTERS = [
 /** The words on the first screen's buttons: those in its HTML, and the ones a script puts there later (a few KB). */
 function title(/** @type {string} */ slug, /** @type {string} */ font, /** @type {number} */ weight) {
   const html = readFileSync(join('public/play', slug, 'index.html'), 'utf8');
+  const files = readdirSync(join('public/play', slug)).filter((f) => f.endsWith('.js')).map((f) => readFileSync(join('public/play', slug, f), 'utf8'));
+  // Every other button of the game wears the same lettering, whatever a script writes on it (AFTER: names put together there).
+  const later = [html, ...files].flatMap((t) => [...t.matchAll(/class="(?:[^"]*\s)?btn[\s"][\s\S]*?<\/button>|<button class="btn[^\n]*|textContent = [^\n]*|(?:add|button)\([^\n]*/g)].map((m) => m[0])).join('');
   const words = [...html.matchAll(/class="poster-btn[^>]*><b[^>]*>(.*?)<\/b>/g)].map((m) => m[1].replace(/<[^>]*>/g, '')).join('');
-  return { slug, file: 'title', font, weight, more: [...new Set(`0123456789はじめるつづきからもう一度${words}${LATER[slug] ?? ''}`)].sort().join('') };
+  return { slug, file: 'title', font, weight, more: [...new Set(`0123456789はじめるつづきからもう一度${words}${LATER[slug] ?? ''}${AFTER[slug] ? AFTER[slug] + (later.match(/[\u3001-\u30ff\u4e00-\u9fff々！？]/g) ?? []).join('') : ''}`)].sort().join('') };
 }
 /** Only the Japanese letters, marks and figures that these files really say (comments left out). */
 function said(/** @type {string} */ slug, /** @type {string[]} */ files) {

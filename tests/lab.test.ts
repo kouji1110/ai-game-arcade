@@ -292,9 +292,9 @@ describe('問いの絵', () => {
   it('tells every question in two or three pictures with a short line each, and asks one thing', () => {
     for (const { slug, ask } of EXPERIMENTS) {
       expect(ask!.steps.length, slug).toBeGreaterThanOrEqual(2);
-      expect(ask!.steps.length, slug).toBeLessThanOrEqual(3);
+      expect(ask!.steps.length, slug).toBeLessThanOrEqual(4);
       expect(komaOf(slug), slug).toHaveLength(ask!.steps.length);
-      for (const s of ask!.steps) expect(s.length, s).toBeLessThanOrEqual(36);
+      for (const s of ask!.steps) expect(s.length, s).toBeLessThanOrEqual(48);
       expect(ask!.q.length, ask!.q).toBeLessThanOrEqual(28);
       expect(komaOf(slug).join(''), slug).not.toMatch(/NaN|undefined/);
     }

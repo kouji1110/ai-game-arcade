@@ -33,7 +33,7 @@
       t.strokeStyle = this.ink(v); t.lineWidth = l.lineWidth = width; t.stroke(path);
       l.globalCompositeOperation = v < 0.3 ? 'destination-out' : 'source-over'; l.strokeStyle = '#000'; l.lineWidth = v < 0.3 ? width : width * (0.55 + 0.45 * v); l.stroke(path); l.globalCompositeOperation = 'source-over';
     }
-    text(s, x, y, font) { for (const c of [this.t, this.l]) { c.fillStyle = '#000'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = font; c.fillText(s, x, y); } }
+    text(s, x, y, font, v = 1) { for (const c of [this.t, this.l]) { c.save(); c.fillStyle = c === this.t ? this.ink(v) : '#000'; if (c === this.l && v < 0.3) c.globalCompositeOperation = 'destination-out'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = font; c.fillText(s, x, y); c.restore(); } }
     /** 形の中だけに描く */
     inside(path, draw) { for (const c of this.all) { c.save(); c.clip(path); } draw(); for (const c of this.all) c.restore(); }
     at(x, y, s, turn, draw) { for (const c of this.all) { c.save(); c.translate(x, y); c.rotate(turn); c.scale(s, Math.abs(s)); } draw(); for (const c of this.all) c.restore(); }

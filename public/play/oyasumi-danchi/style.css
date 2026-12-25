@@ -617,7 +617,8 @@ button:focus-visible {
   src: url('title.woff2') format('woff2');
   font-display: swap;
 }
-#title.poster {
+#title.poster,
+.btn {
   --btn: #14163f;
   --btn-ink: #fff3df;
   --btn-r: 3px;
@@ -627,3 +628,8 @@ button:focus-visible {
 }
 #title .poster-btn.main { padding-right: 78px; background: linear-gradient(#ffc62e, #ffc62e) calc(100% - 50px) 50% / 11px 16px no-repeat, linear-gradient(#ffc62e, #ffc62e) calc(100% - 34px) 50% / 11px 16px no-repeat, linear-gradient(#5a63a8, #5a63a8) calc(100% - 18px) 50% / 11px 16px no-repeat, var(--btn); }
 /* ボタンここまで */
+/* 遊んでいるあいだも、遊び終えたあとも、ボタンははじめの画面と同じ物 */
+.btn { border-radius: var(--btn-r, 999px); font-family: var(--btn-font); font-weight: var(--btn-weight); }
+.btn.main:not(:disabled) { border: var(--btn-line, 0); background: var(--btn); color: var(--btn-ink); box-shadow: var(--btn-in, none); }
+/* 結果は夜の空の上に出るので、主役は明かりのついた窓 */
+.btn.main:not(:disabled) { background: #ffc62e; color: #14163f; }
