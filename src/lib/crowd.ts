@@ -21,10 +21,10 @@ export const CLOSET: readonly Squeeze[] = [
   { gap: 11, left: ['futon'], right: ['boku', 'tosan'] },
   { gap: 9, left: ['futon', 'take'], right: ['boku', 'tosan'] },
   { gap: 7.4, left: ['futon', 'take'], right: ['baachan', 'boku', 'tosan'] },
-  { gap: 6, left: ['futon', 'take', 'kaasan'], right: ['baachan', 'boku', 'tosan'] },
-  { gap: 4.3, left: ['futon', 'take', 'kaasan'], right: ['baachan', 'boku', 'tosan'], heap: 'sigh' },
+  { gap: 6.2, left: ['futon', 'take', 'kaasan'], right: ['baachan', 'boku', 'tosan'] },
+  { gap: 5.2, left: ['futon', 'take', 'kaasan'], right: ['baachan', 'boku', 'tosan'], heap: 'sigh' },
   { gap: 1.05, left: ['futon', 'take', 'kaasan'], right: ['yui', 'baachan', 'boku', 'tosan'], heap: 'awake' },
-  { gap: 3.05, left: ['futon', 'take', 'kaasan'], right: ['yui', 'baachan', 'boku', 'tosan'] },
+  { gap: 5, left: ['futon', 'take', 'kaasan'], right: ['yui', 'baachan', 'boku', 'tosan'] },
 ];
 /** After the light: everybody runs back. */
 export const AGAIN: Squeeze = { gap: 4.1, left: ['take', 'kaasan'], right: ['saki', 'boku', 'tosan'] };

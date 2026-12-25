@@ -47,7 +47,7 @@ export const OPENINGS: readonly Opening[] = [
   { id: 'rokujou-wo-hanbun', ground: '#17594f', lines: ['台所の窓を大きく。', '道が見えるように。'] },
   { id: 'chouji-no-naoshi', ground: '#8fa3a0', lines: ['「まだ死なないだろう」', '「だから頼んでるんだ。死んでからじゃ、直せない」'] },
   { id: 'maiku-haittemasu', ground: '#e23d74', lines: ['はい、おつかれさん。切った？', '切りました。……赤いランプ、ついてますけど。'] },
-  { id: 'oshiire-manin', ground: '#ff7a1f', lines: ['ぼくは中に入って、ふすまをしめた。', 'まっ暗。広い。勝った、と思った。'] },
+  { id: 'oshiire-manin', ground: '#ff7a1f', lines: ['ぼくは中に入って、ふすまをしめた。', 'すきまの明かりが、一本。あとは、まっ暗。広い。勝った、と思った。'] },
 ];
 
 /** 2026-12-24 opens on the first; after the last it begins again. */

@@ -94,12 +94,14 @@ const phrases = (count: string) => count.split(/(?<=、)/);
     const room = document.querySelector<HTMLElement>('[data-crowd] .cr-in');
     if (!room) return;
     const parts = [...room.querySelectorAll<HTMLElement>('[data-part]')];
+    const heads = parts.map((p) => p.querySelector('h2')!);
     let waiting = 0;
     const look = () => {
       waiting = 0;
-      const eye = innerHeight * 0.72;
+      // The last words of the part before have to be over their heads by then.
+      const eye = innerHeight * 0.96;
       let k = 0;
-      while (k + 1 < parts.length && parts[k + 1]!.getBoundingClientRect().top < eye) k++;
+      while (k + 1 < parts.length && heads[k + 1]!.getBoundingClientRect().top < eye) k++;
       if (room.dataset.k === String(k)) return;
       room.dataset.k = String(k);
       room.dataset.heap = parts[k]!.dataset.heap ?? '';
@@ -118,7 +120,7 @@ const phrases = (count: string) => count.split(/(?<=、)/);
 
 <style is:global>
   .crowd { position: relative; margin: 28px calc(50% - 50vw) 0; overflow: clip; font-family: var(--mincho); font-size: calc(clamp(1.0625rem, 0.98rem + 0.35vw, 1.25rem) * var(--story-scale, 1)); line-height: 1.85; }
-  .cr-room { --night: #17141d; position: relative; background: var(--night); color: #f6f1e6; padding-bottom: 46svh; }
+  .cr-room { --night: #17141d; position: relative; background: var(--night); color: #f6f1e6; padding-bottom: 22svh; }
   .cr-back { position: absolute; inset: 0; }
   .cr-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: #0c0a10; }
   /* The posts of the closet, and the light that comes in where the door does not quite shut. */
@@ -135,20 +137,21 @@ const phrases = (count: string) => count.split(/(?<=、)/);
   .cr-in.is-pushed .cr-who { animation: cr-push 0.7s calc(var(--n) * 25ms) both; transform-origin: 50% 100%; }
   @keyframes cr-push { 35% { transform: scale(0.9, 1.035); } 65% { transform: scale(1.04, 0.985); } }
 
-  .cr-part { position: relative; box-sizing: content-box; width: calc(var(--gap) * 1em); margin-inline: auto; padding-top: 44svh; line-break: strict; text-align: left; }
+  .cr-part { position: relative; box-sizing: content-box; width: calc(var(--gap) * 1em); margin-inline: auto; padding-top: 68svh; line-break: strict; word-break: normal; text-wrap: wrap; text-align: left; }
   .cr-in .cr-part:nth-of-type(1) { padding-top: 12svh; }
   /* One letter a line: no rule about line ends can hold any more. */
   .cr-in .cr-part:nth-of-type(7) { line-break: anywhere; word-break: break-all; }
+  .cr-again .cr-part { padding-top: 30svh; }
   .cr-part :is(p, h2) { margin: 0; padding: 0; border: 0; background: none; color: inherit; text-indent: 0; }
   .cr-part p { margin-top: 1em; }
   .cr-part h2, .cr-text h2 { font-family: var(--display); font-size: 1em; font-weight: 800; line-height: 1.7; }
   .cr-part h2 { font-size: 0.85em; color: #ffe08a; margin-bottom: 1.6em; }
   .cr-part h2 span { display: inline-block; max-width: 100%; }
-  .cr-part .is-all { line-break: anywhere; word-break: break-all; font-family: var(--display); font-weight: 800; font-size: 2.1em; line-height: 1.2; width: 1em; color: #ffe08a; }
+  .cr-part .is-all { line-break: anywhere; word-break: break-all; font-family: var(--display); font-weight: 800; font-size: 4.6em; line-height: 1.08; width: 1em; margin-left: calc(50% - 0.5em); color: #ffe08a; }
 
   .cr-out { background: var(--bg); color: var(--text); }
   .cr-heap { display: block; width: 100%; height: auto; min-height: 250px; max-height: 70svh; background: #efe3c8; }
-  .cr-text { box-sizing: border-box; max-width: 680px; margin-inline: auto; padding: 48px 24px 30svh; line-height: 2; }
+  .cr-text { box-sizing: border-box; max-width: 680px; margin-inline: auto; padding: 48px 24px 64px; line-height: 2; }
   .cr-text h2 { margin: 0 0 1.2em; padding: 0; border: 0; background: none; font-size: 2.4em; line-height: 1.3; }
   .cr-text p { margin: 0 0 1.1em; }
 
