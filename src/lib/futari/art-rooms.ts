@@ -6,10 +6,10 @@ const mid = 'text-anchor="middle"';
 const EDGE = { s1: 'a2', s2: 'a1', s3: 'a0' } as const;
 const finger = (d: string, w: number, skin: Arm['skin']) => line(d, EDGE[skin], w + 5) + line(d, skin, w);
 /** The sleeve of somebody across from the viewer, from shoulder to wrist. */
-const sleeve = (d: string, c: Ink, w = 62) => line(d, 'a0', w + 5, 'opacity=".35"') + line(d, c, w);
+export const sleeve = (d: string, c: Ink, w = 62) => line(d, 'a0', w + 5, 'opacity=".35"') + line(d, c, w);
 
 /** The back of an open hand laid on something, a right hand: the thumb is on the left. */
-const flat = (a: Arm) =>
+export const flat = (a: Arm) =>
   place(
     a,
     forearm(a) +

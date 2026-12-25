@@ -1,0 +1,539 @@
+/* ---------- One person, the years (第415回): bands of ten years of age ---------- */
+
+/* Jump by age, on the dark of the print. Stays under the site header while reading. */
+.life-jump {
+  --deep: oklch(0.31 0.075 var(--hue));
+  position: sticky;
+  top: var(--header-h, 60px);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0 calc(50% - 50vw);
+  padding: 6px calc(50vw - 50%);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  background: var(--deep);
+}
+
+.life-jump::-webkit-scrollbar {
+  display: none;
+}
+
+.life-jump a {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  font-family: var(--display);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  color: #f3efe3;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.life-jump a:hover,
+.life-jump a[aria-current] {
+  background: #f3efe3;
+  color: #14181a;
+}
+
+.life-jump .life-jump-tl {
+  margin-left: auto;
+  font-family: var(--sans);
+}
+
+/* The years: bands from edge to edge in the person's own colour, one for every ten years of age, each a little deeper
+   than the one before. Where the future begins it is night. */
+.life-years-list,
+.ld-years,
+.ly-met {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.life-years-list {
+  margin: 0 calc(50% - 50vw);
+}
+
+.ld {
+  --ground: oklch(calc(0.97 - var(--d) * 0.016) calc(0.02 + var(--d) * 0.007) var(--hue));
+  --panel: oklch(0.31 0.075 var(--hue));
+  display: grid;
+  grid-template-columns: minmax(230px, 0.36fr) minmax(0, 1fr);
+  gap: 0 clamp(16px, 3vw, 56px);
+  padding: 56px max(24px, 50vw - 620px) 64px;
+  background: var(--ground);
+  color: var(--text);
+}
+
+.ld.is-future {
+  --num: oklch(0.74 0.17 var(--hue));
+  --ground: oklch(calc(0.27 - var(--d) * 0.008) 0.055 var(--hue));
+  --panel: oklch(0.38 0.08 var(--hue));
+  --text: #f3efe3;
+  --muted: oklch(0.8 0.04 var(--hue));
+  --pc: oklch(0.74 0.17 var(--hue));
+  --pc-soft: oklch(0.34 0.06 var(--hue));
+  --pc-mid: oklch(0.42 0.09 var(--hue));
+  --pc-ink: oklch(0.87 0.09 var(--hue));
+  --surface-2: oklch(0.4 0.06 var(--hue));
+}
+
+@media (prefers-color-scheme: dark) {
+  .ld {
+    --num: oklch(0.74 0.17 var(--hue));
+    --ground: oklch(calc(0.27 - var(--d) * 0.008) 0.03 var(--hue));
+  }
+
+  .ld.is-future {
+    --ground: oklch(0.16 0.045 var(--hue));
+  }
+}
+
+/* The ten years as one number, which stays beside them on a computer. */
+.ld-age {
+  position: sticky;
+  top: calc(var(--header-h, 60px) + 84px);
+  align-self: start;
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--num, oklch(0.5 0.16 var(--hue)));
+}
+
+.ld-age b {
+  display: inline-block;
+  font-size: clamp(8rem, 14vw, 13.5rem);
+  line-height: 0.78;
+  letter-spacing: -0.07em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ld-age span {
+  margin-left: 0.35em;
+  font-size: var(--fs-2xl);
+}
+
+.ld-age small {
+  display: block;
+  margin-top: 20px;
+  color: var(--text);
+  font-size: var(--fs-base);
+}
+
+/* A year: its age, its lines, and at the side the prints of those whose lives touch it. */
+.ly {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) 176px;
+  scroll-margin-top: calc(var(--header-h, 60px) + 76px);
+}
+
+.ly-when {
+  margin: 0;
+  padding: 18px 0 0;
+}
+
+.ly-when b {
+  display: inline-block;
+  font-family: var(--display);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ly-when b small {
+  margin-left: 2px;
+  font-size: 0.5em;
+  letter-spacing: 0;
+}
+
+.ly-when a {
+  display: flex;
+  align-items: center;
+  /* 見た目の行の高さは変えずに、押せる範囲を上下に広げる（高さ44px） */
+  min-height: 44px;
+  margin: -10px 0;
+  font-family: var(--display);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  color: var(--muted);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ly-when a:hover {
+  color: var(--text);
+  text-decoration-color: currentColor;
+}
+
+.ly-new {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--hi);
+  color: var(--on-hi);
+  font-size: var(--fs-2xs);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.ly-new[hidden] {
+  display: none;
+}
+
+.ly-what {
+  max-width: 38em;
+  padding: 18px 0 22px;
+}
+
+.ly:target .ly-when b {
+  background: linear-gradient(transparent 62%, var(--hi) 62%);
+}
+
+.ld.is-future .ly:target .ly-when b {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.ly-what > p {
+  margin: 0;
+  font-family: var(--mincho);
+  font-size: var(--fs-lg);
+  line-height: 2.05;
+}
+
+/* Somebody of another life passes here: their print, beside the year. */
+.ly-met {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 24px 0 22px 28px;
+}
+
+.ly-met a {
+  display: grid;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1.6;
+  text-decoration: none;
+}
+
+.ly-met a:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ly-met .life-pic {
+  width: 96px;
+  height: auto;
+}
+
+/* A longer scene: a wall of the print's dark, with the title and how it begins. */
+.ly-scene {
+  grid-column: 1 / -1;
+  scroll-margin-top: calc(var(--header-h, 60px) + 76px);
+  margin: 10px 0 40px;
+  background: var(--panel);
+  color: #f3efe3;
+}
+
+.ly-scene summary {
+  display: grid;
+  gap: 18px;
+  padding: clamp(28px, 4vw, 56px) clamp(24px, 4vw, 60px);
+  cursor: pointer;
+  list-style: none;
+}
+
+.ly-scene summary::-webkit-details-marker {
+  display: none;
+}
+
+.sc-title {
+  margin-left: -0.5em;
+  font-family: var(--display);
+  font-size: clamp(1.75rem, 4vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.sc-open {
+  max-width: 34em;
+  font-family: var(--mincho);
+  font-size: var(--fs-lg);
+  line-height: 2;
+}
+
+.sc-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.sc-go b {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: var(--r-pill);
+  background: #f3efe3;
+  color: #14181a;
+  font-weight: 800;
+}
+
+.ly-scene summary:hover .sc-go b {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+/* Open: the first line stands in the text itself, so only the title stays. */
+.ly-scene[open] .sc-open {
+  display: none;
+}
+
+.ly-scene[open] .sc-go b {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px currentColor;
+  color: inherit;
+  font-size: 0;
+}
+
+.ly-scene[open] .sc-go b::after {
+  content: '閉じる';
+  font-size: var(--fs-sm);
+}
+
+.scene-box {
+  max-width: calc(38em + 120px);
+  padding: 0 clamp(24px, 4vw, 60px) 48px;
+}
+
+/* Opened, it is read on paper: long white letters on the dark tire the eyes. */
+.ly-scene .scene-box {
+  max-width: none;
+  padding-block: 32px 48px;
+  background: #f6f2e7;
+  color: #14181a;
+}
+
+.ly-scene .scene-text,
+.ly-scene .scene-where {
+  max-width: 36em;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ly-scene .scene-box {
+    background: oklch(0.21 0.03 var(--hue));
+    color: #e9e4d6;
+  }
+}
+
+.scene-where {
+  margin: 0 0 14px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.scene-book:not([hidden]) {
+  display: inline-flex;
+  margin: 0 0 22px;
+}
+
+.ly-scene .scene-book {
+  background: var(--panel);
+  color: #f3efe3;
+}
+
+.future-line span {
+  display: block;
+  max-width: 7.6em;
+  margin: 0 0 34px;
+  font-family: var(--display);
+  font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.4;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+/* Where the future cuts ten years in two, the number is not said again. */
+.ld-age.is-again b,
+.ld-age.is-again span {
+  opacity: 0.6;
+}
+
+@media (max-width: 640px) {
+  .ld {
+    display: block;
+    padding: 34px 18px 40px;
+  }
+
+  .ld-age {
+    position: static;
+    margin-bottom: 18px;
+  }
+
+  .ld-age b {
+    font-size: clamp(6rem, 29vw, 8rem);
+  }
+
+  .ld-age small {
+    display: inline;
+    margin: 0 0 0 12px;
+    font-size: var(--fs-sm);
+  }
+
+  .ly {
+    grid-template-columns: 62px minmax(0, 1fr);
+  }
+
+  /* The first year of ten brings the number above it along. */
+  .ly:first-child {
+    scroll-margin-top: calc(var(--header-h, 60px) + 190px);
+  }
+
+  .ly-when b {
+    font-size: var(--fs-xl);
+  }
+
+  .ly-what > p {
+    font-size: var(--fs-base);
+    line-height: 2;
+  }
+
+  .ly-met {
+    grid-column: 2;
+    padding: 0 0 20px;
+  }
+
+  .ly-met a {
+    grid-template-columns: 48px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+  }
+
+  .ly-met .life-pic {
+    width: 48px;
+  }
+
+  .ly-scene {
+    margin: 6px -18px 28px;
+  }
+
+  .ly-scene summary {
+    padding: 30px 18px;
+  }
+
+  .sc-open {
+    font-size: var(--fs-base);
+  }
+
+  /* 場面を開いているあいだは「とぶ」の列を上に貼りつけない（本文の上を隠さない） */
+  .hue:has(.ly-scene[open]) .life-jump {
+    position: static;
+  }
+
+  .ly-scene .scene-box {
+    padding: 26px 18px 32px;
+  }
+}
+
+/* An iPad: the number above, the years below it. */
+@media (min-width: 641px) and (max-width: 1000px) {
+  .ld {
+    display: block;
+    padding-inline: 32px;
+  }
+
+  .ld-age {
+    position: static;
+    margin-bottom: 24px;
+  }
+
+  .ld-age small {
+    display: inline;
+    margin-left: 14px;
+  }
+}
+
+/* ふたりの目で: the way from a year to its two pictures. */
+.ly-futari a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  background: var(--hi);
+  color: var(--on-hi);
+  font-family: var(--sans);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* What only a reader of two lives can know: opens at a year whose other half was read before. */
+.ly-known {
+  margin: 16px 0 6px;
+  padding: 18px 22px 8px;
+  border-radius: 18px;
+  background: var(--ink);
+  color: var(--on-ink, #fff);
+}
+
+.ly-known[hidden] {
+  display: none;
+}
+
+.ly-known p {
+  margin: 10px 0 2px;
+  font-family: var(--mincho);
+  font-size: var(--fs-lg);
+  line-height: 1.9;
+}
+
+.ly-known a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+.ly-known a:first-child {
+  min-height: 0;
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  background: var(--hi);
+  color: var(--on-hi);
+  text-decoration: none;
+}
+
+[data-life-page] .kn-opened:not([hidden]) {
+  margin: 0 calc(50% - 50vw);
+  padding: 32px 18px 0;
+  background: oklch(0.31 0.075 var(--hue));
+}

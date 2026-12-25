@@ -1,4 +1,5 @@
 import { dot, group, head, holding, line, path, pointing, rect, rnd, ship, text, times, waves, writing, W, H, type Ink } from './kit';
+import { hohabaArt, nekutaiArt, tsukiArt } from './art-far';
 import { dentakuArt, kitekiArt, umiArt } from './art-more';
 import { hikariArt, tetsuArt } from './art-rooms';
 
@@ -258,6 +259,7 @@ const tideToma = () =>
 export const ART: Record<string, readonly [() => string, () => string]> = {
   boushi: [hatSewing, hatWorn],
   ehagaki: [cardWrite, cardWall],
+  tsuki: tsukiArt,
   binsen: [paperShop, asleep],
   juunikai: [boardOsaka, boardBaires],
   tanpa: [radioHanna, radioAminata],
@@ -269,6 +271,8 @@ export const ART: Record<string, readonly [() => string, () => string]> = {
   michi: [roadRavi, roadLucia],
   ooshio: [tideMinjun, tideToma],
   kiteki: kitekiArt,
+  nekutai: nekutaiArt,
   tetsu: tetsuArt,
+  hohaba: hohabaArt,
   hikari: hikariArt,
 };

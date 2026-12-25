@@ -480,3 +480,35 @@
     justify-content: flex-start;
   }
 }
+
+/* On a computer the name of the gallery is written down the wall as tall as the print, so that no corner of it is left over. */
+@media (min-width: 1000px) {
+  .daily-print {
+    --name: min(calc((100svh - var(--header-h) - 176px) / 5.9), 7.6vw, 124px);
+    grid-template: 1fr / auto minmax(0, 270px) auto;
+    gap: 0 calc(44 * var(--u));
+  }
+
+  .daily-print-stage {
+    grid-row: 1;
+    width: min(100vw - 380px - var(--name) - 88 * var(--u), calc(min(100svh - var(--header-h) - 176px, 760px) * var(--ratio, 1.333)));
+  }
+
+  .daily-print-meta {
+    word-break: auto-phrase;
+    --ph: 1;
+  }
+
+  .daily-print h1 {
+    grid-area: 1 / 3;
+    align-self: start;
+    writing-mode: vertical-rl;
+    font-size: var(--name);
+    line-height: 1;
+    letter-spacing: 0;
+  }
+
+  .daily-print figcaption {
+    grid-area: 1 / 2;
+  }
+}

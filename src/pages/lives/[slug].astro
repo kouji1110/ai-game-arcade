@@ -6,7 +6,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import FilmLink from '../../components/FilmLink.astro';
 import KnownOpened from '../../components/KnownOpened.astro';
 import LifeLine from '../../components/LifeLine.astro';
-import { ageStops, backlinks, decadeOf, isFuture, lifeEntries, lifeHues, publishedPeople, writtenUpTo } from '../../lib/lives';
+import { ageStops, backlinks, isFuture, lifeEntries, lifeHues, lifeStretches, mentionsIn, opening, publishedPeople, writtenUpTo } from '../../lib/lives';
 import { halfId, halfOf, secretsAt } from '../../lib/shitteiru/secrets';
 import { castAt } from '../../lib/lives-who';
 import { momentsOf } from '../../lib/futari/moments';
@@ -35,7 +35,7 @@ const scenes = new Map(
     entries.filter((e) => e.scene).map(async (e) => [e.age, (await render(e.scene!)).Content] as const),
   ),
 );
-const firstFuture = entries.find((e) => isFuture(e.year, now));
+const stretches = lifeStretches(entries, (e) => isFuture(e.year, now));
 const hues = lifeHues(people);
 const hue = hues.get(person.id) ?? 0;
 const who = new Map(people.map((p) => [p.id, { short: p.data.short, born: p.data.born, hue: hues.get(p.id) }]));
@@ -44,9 +44,19 @@ const moments = momentsOf(person.id);
 const others = people.filter((p) => p.id !== person.id).toSorted((a, b) => a.data.born - b.data.born);
 const stops = ageStops(entries.map((e) => e.age));
 const sceneList = entries.filter((e) => e.scene);
+/** Whose lives touch this year: those its lines name, and those whose own lines name this person. */
+const passers = (e: (typeof entries)[number]) => {
+  const seen = (links.get(`${person.id}:${e.year}`) ?? []).map((b) => b.from.id);
+  const named = e.events.flatMap(mentionsIn).filter((id) => {
+    const p = people.find((q) => q.id === id);
+    return id !== person.id && p?.data.years.some((y) => p.data.born + y.age === e.year);
+  });
+  return [...new Set([...named, ...seen])].map((id) => ({ id, ...who.get(id)!, both: seen.includes(id), age: e.year - who.get(id)!.born }));
+};
 ---
 
 <BaseLayout title={`${name}（いくつもの一生）`} description={`${born}年、${bornPlace}（${country}）生まれ。${description}`}>
+  <style is:inline set:html={`body{--life-hue:${hue}}`}></style>
   <div class="hue" style={`--hue:${hue}`} data-life-page>
     <header class="life-head">
       <div class="life-print">
@@ -70,7 +80,8 @@ const sceneList = entries.filter((e) => e.scene);
               <button type="button" class="btn" data-life-book hidden>本をひらく</button>
               <a class="btn" href="#age-0" data-life-start>0歳から読む</a>
               <span class="life-now">
-                <b>{upTo}</b>歳（{born + upTo}年）{ended ? 'で終わった一生' : 'まで書きました'}
+                実在しない人の一生を、AIが書いています。
+                <span>{ended ? '' : 'いま'}<b>{upTo}</b>歳（{born + upTo}年）{ended ? 'で終わりました。' : 'まで。'}</span>
               </span>
             </p>
           )
@@ -109,7 +120,7 @@ const sceneList = entries.filter((e) => e.scene);
       stops.length > 1 && (
         <nav class="life-jump" aria-label="年齢でとぶ">
           {stops.map((age) => (
-            <a href={`#age-${age}`}>{age}歳〜</a>
+            <a href={`#age-${age}`} data-jump={Math.floor(age / 10) * 10}>{age}歳〜</a>
           ))}
           <a class="life-jump-tl" href={lifeTimelinePath(base, born)}>
             年表で読む
@@ -120,78 +131,89 @@ const sceneList = entries.filter((e) => e.scene);
 
     <ol class="life-years-list" data-life-slug={person.id}>
       {
-        entries.map((e, i) => {
-          const Scene = scenes.get(e.age);
-          const seenBy = links.get(`${person.id}:${e.year}`) ?? [];
-          const newDecade = i === 0 || decadeOf(e.year) !== decadeOf(entries[i - 1].year);
-          return (
-            <>
-              {firstFuture === e && (
+        stretches.map(({ decade, future, opens, entries: years }) => (
+          <li class:list={['ld', { 'is-future': future }]} style={`--d:${decade / 10}`} data-stretch={decade}>
+            <p class:list={['ld-age', { 'is-again': !opens }]}>
+              <b>{decade}</b>
+              <span>{decade ? '代' : '歳から'}</span>
+              <small>{years[0].year}年{decade > 0 && 'から'}</small>
+            </p>
+            <ol class="ld-years">
+              {future && (years[0] === stretches.find((s) => s.future)!.entries[0]) && (
                 <li class="future-line">
                   <span>ここから先は、AIが考えた未来です</span>
                 </li>
               )}
-              {newDecade && (
-                <li class="decade-mark">
-                  <span>{decadeOf(e.year)}年代</span>
-                </li>
-              )}
-              <li class="ly" id={`age-${e.age}`} data-age={e.age}>
-                <p class="ly-when">
-                  <b>
-                    {e.age}
-                    <small>歳</small>
-                  </b>
-                  <a href={lifeTimelinePath(base, e.year)} title={`${e.year}年の年表へ`}>
-                    {e.year}年
-                  </a>
-                  <span class="ly-new" hidden>
-                    新しい年
-                  </span>
-                </p>
-                <div class="ly-what">
-                  {e.events.map((line) => (
-                    <p data-half={halfOf(person.id, e.age, line)}>
-                      <LifeLine text={line} year={e.year} people={who} cast={castAt(person.id, e.age)} />
+              {years.map((e) => {
+                const Scene = scenes.get(e.age);
+                const met = passers(e);
+                return (
+                  <li class="ly" id={`age-${e.age}`} data-age={e.age}>
+                    <p class="ly-when">
+                      <b>
+                        {e.age}
+                        <small>歳</small>
+                      </b>
+                      <a href={lifeTimelinePath(base, e.year)} title={`${e.year}年の年表へ`}>
+                        {e.year}年
+                      </a>
+                      <span class="ly-new" hidden>
+                        新しい年
+                      </span>
                     </p>
-                  ))}
-                  {secretsAt(person.id, e.age).map(({ secret, other }) => (
-                    <aside class="ly-known" data-known-other={halfId(other)} hidden>
-                      <a href={knownPath(base)}>あなただけが知っていること</a>
-                      <p>{secret.know}</p>
-                      <a href={lifePath(base, other.slug, other.age)}>もう片方は{who.get(other.slug)!.short}の{who.get(other.slug)!.born + other.age}年</a>
-                    </aside>
-                  ))}
-                  {seenBy.map((b) => (
-                    <p class="ly-seen hue" style={`--hue:${hues.get(b.from.id) ?? 0}`}>
-                      <a href={lifePath(base, b.from.id, b.age)}>この年、{b.from.data.short}の一生にも出てきます</a>
-                    </p>
-                  ))}
-                  {moments.filter((m) => m.year === e.year).map((m) => (
-                    <p class="ly-futari">
-                      <a href={futariPath(base, m.id)}>この日の絵を、2人の目で見る</a>
-                    </p>
-                  ))}
-                  {e.scene && Scene && (
-                    <details class="ly-scene" id={`scene-${e.age}`}>
-                      <summary>
-                        「{e.scene.data.title}」
-                        {e.scene.data.told && <span>{e.scene.data.told}</span>}
-                      </summary>
-                      <div class="scene-box">
-                        <p class="scene-where">{e.scene.data.place}</p>
-                        <button type="button" class="btn btn-quiet scene-book" data-scene-book={e.age} hidden>本でめくる</button>
-                        <div class="scene-text">
-                          <Scene />
+                    <div class="ly-what">
+                      {e.events.map((line) => (
+                        <p data-half={halfOf(person.id, e.age, line)}>
+                          <LifeLine text={line} year={e.year} people={who} cast={castAt(person.id, e.age)} />
+                        </p>
+                      ))}
+                      {secretsAt(person.id, e.age).map(({ secret, other }) => (
+                        <aside class="ly-known" data-known-other={halfId(other)} hidden>
+                          <a href={knownPath(base)}>あなただけが知っていること</a>
+                          <p>{secret.know}</p>
+                          <a href={lifePath(base, other.slug, other.age)}>もう片方は{who.get(other.slug)!.short}の{who.get(other.slug)!.born + other.age}年</a>
+                        </aside>
+                      ))}
+                      {moments.filter((m) => m.year === e.year).map((m) => (
+                        <p class="ly-futari">
+                          <a href={futariPath(base, m.id)}>この日の絵を、2人の目で見る</a>
+                        </p>
+                      ))}
+                    </div>
+                    {met.length > 0 && (
+                      <ul class="ly-met">
+                        {met.map((m) => (
+                          <li class="hue" style={`--hue:${m.hue}`}>
+                            <a href={lifePath(base, m.id, m.age)}>
+                              <LifePicture slug={m.id} phone={48} wide={96} />
+                              <span>{m.both ? `この年、${m.short}の一生にも出てきます` : `${m.short}は、この年${m.age}歳`}</span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {e.scene && Scene && (
+                      <details class="ly-scene" id={`scene-${e.age}`}>
+                        <summary>
+                          <strong class="sc-title">「{e.scene.data.title}」</strong>
+                          <span class="sc-open">{opening(e.scene.body ?? '')}</span>
+                          <span class="sc-go"><b>この場面を読む</b>{e.scene.data.told && <span><span class="sc-told">{e.scene.data.told}</span>{e.scene.data.told.endsWith('で') && '書いた場面'}</span>}</span>
+                        </summary>
+                        <div class="scene-box">
+                          <p class="scene-where">{e.scene.data.place}</p>
+                          <button type="button" class="btn btn-quiet scene-book" data-scene-book={e.age} hidden>本でめくる</button>
+                          <div class="scene-text">
+                            <Scene />
+                          </div>
                         </div>
-                      </div>
-                    </details>
-                  )}
-                </div>
-              </li>
-            </>
-          );
-        })
+                      </details>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </li>
+        ))
       }
     </ol>
     <KnownOpened />
@@ -206,7 +228,7 @@ const sceneList = entries.filter((e) => e.scene);
 
   {
     others.length > 0 && (
-      <aside class="life-others" aria-labelledby="others-title">
+      <aside class="life-others" style={`--hue:${hue}`} aria-labelledby="others-title">
         <div class="sec-head">
           <h2 id="others-title">同じ世界のほかの人</h2>
           <a class="sec-more" href={lifeTimelinePath(base)}>
@@ -217,11 +239,8 @@ const sceneList = entries.filter((e) => e.scene);
           {others.map((p) => (
             <li class="hue" style={`--hue:${hues.get(p.id) ?? 0}`}>
               <a href={lifePath(base, p.id)}>
-                <LifePicture slug={p.id} phone={72} wide={90} />
-                <span>
-                  {p.data.born}年・{p.data.country}
-                </span>
-                <strong>{p.data.name}</strong>
+                <LifePicture slug={p.id} phone={84} wide={140} />
+                <span>{p.data.short}<br />{p.data.born}年<br />{p.data.country}</span>
               </a>
             </li>
           ))}
@@ -253,6 +272,26 @@ const sceneList = entries.filter((e) => e.scene);
       { signal },
     );
     window.addEventListener('hashchange', () => open(location.hash), { signal });
+  });
+  /** The row of ages marks the ten years on the screen. */
+  onPage('life-where', (signal) => {
+    const row = document.querySelector<HTMLElement>('.life-jump');
+    if (!row) return;
+    const here = new IntersectionObserver(
+      (seen) => {
+        for (const { target, isIntersecting } of seen) {
+          if (!isIntersecting) continue;
+          for (const a of row.querySelectorAll<HTMLAnchorElement>('[data-jump]')) {
+            const on = a.dataset.jump === (target as HTMLElement).dataset.stretch;
+            a.toggleAttribute('aria-current', on);
+            if (on) row.scrollTo({ left: a.offsetLeft - row.clientWidth / 2 + a.offsetWidth / 2 });
+          }
+        }
+      },
+      { rootMargin: '-40% 0px -59% 0px' },
+    );
+    for (const part of document.querySelectorAll('[data-stretch]')) here.observe(part);
+    signal.addEventListener('abort', () => here.disconnect());
   });
   import { lifeKnown } from '../../scripts/life-known';
   onPage('life-known', lifeKnown);
@@ -366,4 +405,5 @@ const sceneList = entries.filter((e) => e.scene);
 <style is:global>
   @import '../../styles/lives.css';
   @import '../../styles/lives-person.css';
+  @import '../../styles/lives-ages.css';
 </style>

@@ -222,6 +222,18 @@ export function crossingCount(people: readonly PersonLike[]): number {
   return seen.size;
 }
 
+/** The years of a life by tens of age, cut once more where the future begins. `opens`: the first stretch of its ten years. */
+export function lifeStretches<E extends { age: number }>(entries: readonly E[], future: (e: E) => boolean): { decade: number; future: boolean; opens: boolean; entries: E[] }[] {
+  const out: { decade: number; future: boolean; opens: boolean; entries: E[] }[] = [];
+  for (const e of entries) {
+    const decade = Math.floor(e.age / 10) * 10;
+    const last = out.at(-1);
+    if (last?.decade === decade && last.future === future(e)) last.entries.push(e);
+    else out.push({ decade, future: future(e), opens: last?.decade !== decade, entries: [e] });
+  }
+  return out;
+}
+
 /** The first sentence of a scene, cut to `max` characters. */
 export function opening(body: string, max = 70): string {
   const text = body

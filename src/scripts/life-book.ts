@@ -63,8 +63,8 @@ function bodyOf(list: HTMLElement, from: number, only: boolean): HTMLElement {
     const scene = li.querySelector('.ly-scene');
     if (!scene) continue;
     const title = scene.querySelector('summary')!;
-    const by = title.querySelector('span')?.textContent?.trim();
-    add(line('h3', 'bk-scene', title.firstChild!.textContent!.trim().replace(/^「|」$/g, ''))).dataset.bkScene = String(age);
+    const by = title.querySelector('.sc-told')?.textContent?.trim();
+    add(line('h3', 'bk-scene', title.querySelector('.sc-title')!.textContent!.trim().replace(/^「|」$/g, ''))).dataset.bkScene = String(age);
     const where = add(line('p', 'bk-where', scene.querySelector('.scene-where')?.textContent?.trim() ?? ''));
     // 「ニコの目で」 never breaks inside the name.
     if (by) where.append(where.textContent ? '　' : '', line('span', '', by));

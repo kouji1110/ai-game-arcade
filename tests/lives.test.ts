@@ -10,6 +10,7 @@ import {
   jstYear,
   lifeEntries,
   lifeHue,
+  lifeStretches,
   mentionsIn,
   opening,
   peopleInOrder,
@@ -240,5 +241,18 @@ describe('portraits', () => {
       const slug = f.replace(/\.md$/, '');
       for (const file of [`portraits/${slug}.html`, `public/lives/${slug}.jpg`]) expect(existsSync(file), file).toBe(true);
     }
+  });
+});
+
+describe('lifeStretches', () => {
+  it('cuts a life by tens of age, and once more where the future begins', () => {
+    const years = [8, 9, 10, 11, 12, 20].map((age) => ({ age }));
+    const cut = lifeStretches(years, (e) => e.age > 11);
+    expect(cut.map((s) => [s.decade, s.future, s.opens, s.entries.map((e) => e.age)])).toEqual([
+      [0, false, true, [8, 9]],
+      [10, false, true, [10, 11]],
+      [10, true, false, [12]],
+      [20, true, true, [20]],
+    ]);
   });
 });

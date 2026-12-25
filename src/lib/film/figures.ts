@@ -95,6 +95,48 @@ function limb(ctx: Ctx, pts: readonly Pt[], width: number, colour: string) {
   pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
   ctx.stroke();
 }
+/** An arm or a leg: straight, round at the joint, straight again. No corner shows where it bends. */
+function bent(ctx: Ctx, [a, j, b]: readonly [Pt, Pt, Pt], width: number, colour: string) {
+  ctx.strokeStyle = colour;
+  ctx.lineWidth = width;
+  ctx.beginPath();
+  ctx.moveTo(a[0], a[1]);
+  ctx.lineTo(lerp(a[0], j[0], 0.55), lerp(a[1], j[1], 0.55));
+  ctx.quadraticCurveTo(j[0], j[1], lerp(j[0], b[0], 0.45), lerp(j[1], b[1], 0.45));
+  ctx.lineTo(b[0], b[1]);
+  ctx.stroke();
+}
+
+/** What a body does by itself while it stands or sits: each person at a time of their own, never two together. */
+export interface Alive {
+  /** The weight goes from one foot to the other: a lean of the trunk and, a little later, of the head. */
+  lean: number;
+  nod: number;
+  breath: number;
+  /** Where the eyes look, -1–1, and whether they are shut. */
+  look: number;
+  blink: boolean;
+}
+const part = (n: number) => n - Math.floor(n);
+export function alive(who: string, t: number): Alive {
+  let seed = 7;
+  for (let i = 0; i < who.length; i++) seed = (seed * 31 + who.charCodeAt(i)) % 9973;
+  const own = seed / 9973;
+  const slow = t * (0.5 + own * 0.25) + own * TAU;
+  // The eyes rest, then jump: a new place every 1.9 to 2.9 seconds.
+  const every = 1.9 + own;
+  const turn = Math.floor(t / every + own * 5);
+  const place = part(Math.sin((turn + 1) * 12.9898 + seed) * 43758.5453);
+  const wink = 3.1 + own * 1.9;
+  return {
+    lean: Math.sin(slow) * 0.016 + Math.sin(slow * 2.3) * 0.005,
+    nod: Math.sin(slow - 0.9) * 0.032 + (place - 0.5) * 0.03,
+    breath: Math.sin(t * (1.45 + own * 0.4) + own * 9),
+    look: place < 0.4 ? 0 : (place - 0.7) * 3.3,
+    blink: part((t + own * 7) / wink) * wink < 0.13,
+  };
+}
+
 /** The elbow between a shoulder and a hand; too far a reach straightens the arm toward it. */
 export function elbow(s: Pt, h: Pt, upper: number, lower: number, bend: 1 | -1): { elbow: Pt; hand: Pt } {
   const dx = h[0] - s[0];
@@ -122,7 +164,10 @@ export function person(ctx: Ctx, f: Figure): void {
   const trim = col(f.trim);
   const drop = f.sit ? 36 : 0;
   const step = f.walk === undefined ? 0 : Math.sin(f.walk);
-  const bob = f.walk === undefined ? Math.sin(f.t * 1.7) * 0.35 : -Math.abs(Math.cos(f.walk)) * 1.6;
+  const own = alive(f.robe + f.trim + f.head + (f.skin ?? '') + (f.cloth ?? ''), f.t);
+  const idle = f.walk === undefined ? own.lean : Math.sin(f.walk * 2) * 0.012;
+  const lean = (f.lean ?? 0) + idle;
+  const bob = f.walk === undefined ? own.breath * 0.5 : -Math.abs(Math.cos(f.walk)) * 1.6;
   const headR = lerp(12.5, 7.6, grown);
   const shoulder = lerp(-63, -77, grown) + drop + bob;
   const look = f.look ?? {};
@@ -142,7 +187,7 @@ export function person(ctx: Ctx, f: Figure): void {
   const upper = (draw: () => void) => {
     ctx.save();
     ctx.translate(0, -40 + drop);
-    ctx.rotate(f.lean ?? 0);
+    ctx.rotate(lean);
     ctx.translate(0, 40 - drop);
     draw();
     ctx.restore();
@@ -150,18 +195,26 @@ export function person(ctx: Ctx, f: Figure): void {
   const arm = (target: Pt | undefined, side: 1 | -1) => {
     // side 1 is the arm nearer to us.
     const s: Pt = [side * -4.5, shoulder + 4.5];
+    // What a hand holds or touches stays where it is while the body moves behind it.
+    const [px, py] = target ? [target[0], target[1] + 40 - drop] : [0, 0];
+    if (target) target = [px * Math.cos(idle) + py * Math.sin(idle), py * Math.cos(idle) - px * Math.sin(idle) - 40 + drop];
     const swing = f.walk === undefined ? 0 : -side * step * 9;
     const j = f.call && side > 0 && target ? { elbow: [s[0] + 5, s[1] + 15] as Pt, hand: target } : elbow(s, target ?? [side * -5 + swing + 3, shoulder + reach * 1.95], reach, reach, 1);
     const cloth = side > 0 ? robe : robeDark;
-    limb(ctx, [j.elbow, j.hand], lerp(5, 4.4, grown), side > 0 ? skin : skinDark);
+    const tint = side > 0 ? skin : skinDark;
+    limb(ctx, [j.elbow, j.hand], lerp(5, 4.2, grown), tint);
+    // A hand: the palm, three fingers that curl a little, a thumb.
     const a = Math.atan2(j.hand[1] - j.elbow[1], j.hand[0] - j.elbow[0]);
-    ellipse(ctx, j.hand[0] + Math.cos(a) * 1.6, j.hand[1] + Math.sin(a) * 1.6, 3.5, 2.6, side > 0 ? skin : skinDark, a);
-    limb(ctx, [[j.hand[0], j.hand[1]], [j.hand[0] + Math.cos(a - 0.7) * 3.6, j.hand[1] + Math.sin(a - 0.7) * 3.6]], 1.7, side > 0 ? skin : skinDark);
+    const from = (along: number, out: number): Pt => [j.hand[0] + Math.cos(a) * along - Math.sin(a) * out, j.hand[1] + Math.sin(a) * along + Math.cos(a) * out];
+    ellipse(ctx, ...from(1.4, 0), 2.9, 2.5, tint, a);
+    for (const [out, long] of [[-1.35, 5.2], [0.05, 5.9], [1.4, 5.1]] as const) bent(ctx, [from(1.6, out), from(long * 0.75, out * 1.1), from(long, out * 0.8 + 0.7)], 1.45, tint);
+    bent(ctx, [from(0.2, -1.6), from(2.2, -3.5), from(3.9, -3.1)], 1.5, tint);
     if (cut !== 'robe') {
       const k = f.bare ? -0.35 : 0.78;
       const cuff: Pt = k < 0 ? [lerp(j.elbow[0], s[0], -k), lerp(j.elbow[1], s[1], -k)] : [lerp(j.elbow[0], j.hand[0], k), lerp(j.elbow[1], j.hand[1], k)];
-      if (f.bare) limb(ctx, [s, j.elbow, j.hand], 4.6, side > 0 ? skin : skinDark);
-      limb(ctx, f.bare ? [s, cuff] : [s, j.elbow, cuff], lerp(6.4, 6.8, grown), cloth);
+      if (f.bare) bent(ctx, [s, j.elbow, j.hand], 4.6, tint);
+      if (f.bare) limb(ctx, [s, cuff], lerp(6.4, 6.8, grown), cloth);
+      else bent(ctx, [s, j.elbow, cuff], lerp(6.4, 6.8, grown), cloth);
       if (side > 0) limb(ctx, [[s[0] + 2.8, s[1] + 5], [s[0] + 3.4, s[1] + 11]], 0.7, robeDark);
       return;
     }
@@ -190,7 +243,7 @@ export function person(ctx: Ctx, f: Figure): void {
       const lift = f.walk === undefined ? 0 : Math.max(0, side * Math.cos(f.walk)) * 4;
       const knee: Pt = [lerp(side * 3, dx, 0.5) + lift * 1.1, -21 - lift * 0.4];
       const tone2 = side > 0 ? 0 : 0.25;
-      limb(ctx, [[side * 3, -42], knee, [dx, -4 - lift]], cut === 'trousers' ? 8 : 4.6, cut === 'trousers' ? blend(legs, '#0c0810', tone2) : side > 0 ? skin : skinDark);
+      bent(ctx, [[side * 3, -42], knee, [dx, -4 - lift]], cut === 'trousers' ? 8 : 4.6, cut === 'trousers' ? blend(legs, '#0c0810', tone2) : side > 0 ? skin : skinDark);
       ellipse(ctx, dx + 2.4, -2 - lift, 5.6, 2.5, shoe);
     }
   } else if (!f.sit) {
@@ -204,7 +257,7 @@ export function person(ctx: Ctx, f: Figure): void {
 
   const sway = Math.sin(f.t * 1.5) * 0.8 + step * 2.2;
   const hem = lerp(15, 17.5, grown) * lerp(1, look.stout ?? 1, 0.8);
-  const sx = Math.sin(f.lean ?? 0) * (-shoulder - 40 + drop);
+  const sx = Math.sin(lean) * (-shoulder - 40 + drop);
   const body = () => {
     ctx.beginPath();
     ctx.moveTo(sx - 3.6, shoulder - 2.6);
@@ -300,7 +353,7 @@ export function person(ctx: Ctx, f: Figure): void {
 
     ctx.save();
     ctx.translate(0.6, shoulder - 5);
-    ctx.rotate(f.nod ?? 0);
+    ctx.rotate((f.nod ?? 0) + (f.walk === undefined ? own.nod : -idle));
     ctx.scale(look.wide ?? 1, look.long ?? 1);
     const jaw = look.jaw ?? 0.35;
     const cy = -headR * 1.02;
@@ -377,9 +430,9 @@ export function person(ctx: Ctx, f: Figure): void {
     // Ear and earring.
     ellipse(ctx, -r * 0.42, cy + r * 0.16, r * 0.17, r * 0.24, skinDark);
     if (f.head === 'wrap' || f.head === 'puffs' || f.head === 'braids') ellipse(ctx, -r * 0.42, cy + r * 0.52, r * 0.13, r * 0.13, col('#ffb52e'));
-    // Eyes: two, turned a little away from us; they blink by themselves.
-    const blinking = f.t % 3.7 < 0.13 ? 1 : 0;
-    const shut = Math.max(f.shut ?? 0, blinking);
+    // Eyes: two, turned a little away from us; they blink and look about by themselves.
+    const shut = own.blink ? 1 : (f.shut ?? 0);
+    const glance = own.look * r * 0.05;
     for (const [ex, w] of [[r * 0.12, 1], [r * 0.68, 0.8]] as const) {
       const ey = cy + r * 0.12;
       if (shut > 0.5) {
@@ -390,11 +443,11 @@ export function person(ctx: Ctx, f: Figure): void {
         ctx.stroke();
       } else {
         const kind = look.eyes ?? 'round';
-        if (kind === 'dot') ellipse(ctx, ex + r * 0.03, ey, r * 0.1 * w, r * 0.13, brow);
+        if (kind === 'dot') ellipse(ctx, ex + r * 0.03 + glance, ey, r * 0.1 * w, r * 0.13, brow);
         else {
           const tall = kind === 'narrow' ? 0.105 : kind === 'droop' ? 0.15 : 0.19;
           ellipse(ctx, ex, ey, r * 0.17 * w, r * tall, col('#fff6e6'), kind === 'droop' ? 0.25 : 0);
-          ellipse(ctx, ex + r * 0.05, ey, r * 0.1 * w, r * Math.min(0.14, tall), brow);
+          ellipse(ctx, ex + r * 0.05 + glance, ey, r * 0.1 * w, r * Math.min(0.14, tall), brow);
           // The lid, heavier for narrow and drooping eyes.
           if (kind !== 'round') limb(ctx, [[ex - r * 0.2 * w, ey - r * (kind === 'droop' ? 0.13 : 0.07)], [ex, ey - r * tall * 0.95], [ex + r * 0.22 * w, ey + r * (kind === 'droop' ? 0.05 : -0.07)]], r * 0.08, brow);
         }
