@@ -31,8 +31,10 @@ export const PEOPLE = [
   { id: 'bucho', name: '部長', note: 'うごく所はだれも見ていない', hits: 10, need: 122, lumps: 3, gap: () => 2.6, at: () => C, unseen: true },
   { id: 'futa', name: 'ふたご', note: '2人で、かわりばんこ', hits: 18, need: 142, lumps: 5, gap: () => 1.4, at: (k) => [k % 2 ? 0.34 : -0.34, k % 2 ? -0.16 : 0.16] },
   { id: 'tomi', name: 'トミさん', note: '話が終わると、つく', hits: 12, need: 122, lumps: 4, gap: (k) => TALK[k % TALK.length].length * 0.14 + 0.7, at: () => C },
-  { id: 'kotai', name: 'おばあちゃんと 交代', note: 'こんどは、あなたが つく人', hits: 18, need: 130, swap: true, secs: 42, gap: () => 1, at: () => C },
+  { id: 'kotai', name: 'おばあちゃんと かわる', note: 'こんどは、あなたが つく人', hits: 18, need: 130, swap: true, secs: 42, gap: () => 1, at: () => C },
 ];
+/** こども向け: おばあちゃんは待ってくれるので、手を つかれることはない。粒は 早く へる。 */
+export const KIDS = { ...PEOPLE[0], hits: 7, need: 0, power: 4 };
 /** トミさんの話。「。」まで行くと、つく。 */
 export const TALK = ['それでね。', '角の田中さんがね、もう大そうじ終わったって。', 'はい。', 'うちなんてまだ窓も。', 'あら。', 'ことしの白菜は高いわねえ。', 'でしょ。', 'まごが来るのよ、三日に。', 'お年玉、いくらにした。', 'そう。', 'もちはね、返す人で決まるの。', 'ほんと。'];
 

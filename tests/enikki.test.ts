@@ -13,6 +13,10 @@ import * as poiSaid from '../public/play/poi-ichimai/diary.js';
 import * as danchi from '../public/play/oyasumi-danchi/logic.js';
 import * as danchiSaid from '../public/play/oyasumi-danchi/diary.js';
 import * as ohajikiSaid from '../public/play/engawa-ohajiki/diary.js';
+import * as fuku from '../public/play/fukuwarai/logic.js';
+import * as fukuSaid from '../public/play/fukuwarai/diary.js';
+import * as mochi from '../public/play/mochi-wo-kaesu/logic.js';
+import * as mochiSaid from '../public/play/mochi-wo-kaesu/diary.js';
 
 const GAMES = Object.keys(KIDS_GUIDES);
 const pic = (n = 0) => `data:image/webp;base64,AAAA${'B'.repeat(n)}`;
@@ -27,14 +31,14 @@ describe('the day', () => {
 
   it('has three games, two of them not from yesterday, and all of them come equally often', () => {
     const count = new Map<string, number>();
-    for (let i = 0; i < 50; i++) {
+    for (let i = 0; i < 49; i++) {
       const day = addDays('2026-12-24', i);
       const three = threeOf(day, GAMES);
       expect(new Set(three).size).toBe(3);
       expect(three.filter((g) => threeOf(addDays(day, -1), GAMES).includes(g)).length).toBeLessThanOrEqual(1);
       for (const g of three) count.set(g, (count.get(g) ?? 0) + 1);
     }
-    expect([...count.values()]).toEqual(GAMES.map(() => 30));
+    expect([...count.values()]).toEqual(GAMES.map(() => 21));
   });
 
   it('knows the weather it was given, and says fine weather when it was given none', () => {
@@ -187,6 +191,50 @@ describe('what the games say', () => {
     for (const left of [[], [0], [1], [2], [3], [4], [5]]) for (const best of [1, 3]) fits(ohajikiSaid.said({ got: Array(12 - left.length).fill(1), left, best }), 'engawa-ohajiki');
     expect(ohajikiSaid.said({ got: Array(11).fill(1), left: [1], best: 2 })).toContain('さいごに あかが のこった。');
     expect(ohajikiSaid.said({ got: Array(12).fill(1), left: [], best: 2 })).toContain('からっぽ');
+  });
+
+  it('福笑い: what is really wrong with the face, and only a true copy is called one', () => {
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 120; seed++) {
+      const g: any = fuku.begin(fuku.kidsRound(seed) as any, seed);
+      const r = fuku.dice(seed * 7);
+      while (!g.over && g.t < 300) {
+        fuku.say(g, ['up', 'left', 'right', 'down', 'up', 'up', 'soko'][Math.floor(r() * 7)]);
+        for (let i = 0; i < 40; i++) fuku.tick(g, 1 / 60);
+      }
+      expect(g.over).toBe(true);
+      const s = fukuSaid.said({ face: g.face, put: g.put, far: fuku.worst(g.face, g.put)?.id });
+      fits(s, 'fukuwarai');
+      seen.add(s.split('。')[1].trim());
+      if (s.includes('おでこに くち')) expect(g.put.mo.y).toBeLessThan(Math.min(g.put.el.y, g.put.er.y));
+    }
+    expect(seen.size).toBeGreaterThan(5);
+    for (const [face, f] of Object.entries(fuku.FACES as Record<string, any>)) {
+      const put = Object.fromEntries(Object.entries(f.at as Record<string, number[]>).map(([k, [x, y]]) => [k, { x, y }]));
+      const s = fukuSaid.said({ face, put, far: fuku.worst(face, put as any)?.id } as any);
+      fits(s, 'fukuwarai');
+      expect(s).toContain('おてほんと そっくり。');
+    }
+  });
+
+  it('もちつき: nobody is ever hit, every way of folding ends, and looking makes it longer', () => {
+    const play = (seed: number, look: boolean) => {
+      const g: any = mochi.open(mochi.KIDS as any, seed);
+      for (let i = 0; !g.over && i < 6000; i++) {
+        if (i % 45 === 0 && g.next === Infinity) {
+          const [x, y] = look ? mochi.grainy(g) : [0, -1];
+          mochi.touch(g, -x * 0.95, -y * 0.95);
+          mochi.drag(g, x * 0.05, y * 0.05);
+          mochi.release(g);
+        }
+        mochi.tick(g, 1 / 60);
+        g.calls.length = 0;
+      }
+      expect(g.over && g.ouch === 0).toBe(true);
+      fits(mochiSaid.said({ cm: mochi.cm(g), folds: g.folds }), 'mochi-wo-kaesu');
+      return mochi.cm(g);
+    };
+    for (let seed = 1; seed <= 3; seed++) expect(play(seed, true)).toBeGreaterThan(play(seed, false) + 30);
   });
 
   it('is sent by every game of the page, with a picture', () => {

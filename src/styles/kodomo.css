@@ -239,7 +239,7 @@
 }
 .ki-all ul {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 14px;
   margin: 0;
   padding: 0;
@@ -270,17 +270,21 @@
 }
 
 .ki-note {
-  display: grid;
-  gap: 10px;
-  justify-items: start;
   max-width: 52em;
-  margin: 40px 0 0;
-  padding: 24px 28px 26px;
-  border-radius: var(--r-lg);
-  background: var(--surface);
+  margin: 28px 0 0;
+}
+.ki-note summary {
+  width: fit-content;
+  min-height: 44px;
+  padding: 10px 0;
+  font-weight: 700;
+  line-height: 24px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
 }
 .ki-note p {
-  margin: 0;
+  margin: 8px 0 12px;
   line-height: 1.9;
 }
 
@@ -346,6 +350,18 @@
   from { opacity: 0; transform: translateX(20px); }
 }
 
+/* Four, then three: seven beside one another are too small for their names on a tablet. */
+@media (min-width: 701px) and (max-width: 1100px) {
+  .ki-all ul {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .ki-all li {
+    grid-column: span 4;
+  }
+  .ki-all li:nth-child(-n + 4) {
+    grid-column: span 3;
+  }
+}
 @media (max-width: 700px) {
   /* The desk reaches the edges of the phone, so that the sheet is as large as it can be. */
   .ki-desk {
@@ -370,17 +386,20 @@
   .ki-all {
     margin-top: 26px;
   }
+  /* Four large ones, then three: no picture is left alone in a row. */
   .ki-all ul {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 14px 10px;
+  }
+  .ki-all li {
+    grid-column: span 2;
+  }
+  .ki-all li:nth-child(-n + 4) {
+    grid-column: span 3;
   }
   .ki-all b {
     font-size: min(var(--fs-base), 3.8vw);
     white-space: nowrap;
-  }
-  .ki-note {
-    margin-top: 30px;
-    padding: 20px 18px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -390,5 +409,42 @@
   }
   .ki-eyes i {
     transition: none;
+  }
+}
+
+/* The whole diary on paper (src/scripts/enikki/print.ts): nothing of the site around it. */
+.ki-paper {
+  margin-top: 28px;
+}
+.ki-paper[hidden],
+.ki-print {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  html:has(.ki-print),
+  body:has(> .ki-print) {
+    margin: 0;
+    background: #ffffff;
+  }
+  body:has(> .ki-print) > :not(.ki-print) {
+    display: none !important;
+  }
+  .ki-print {
+    display: block;
+  }
+  .ki-print img {
+    display: block;
+    width: 210mm;
+    height: 296mm;
+    padding: 8mm;
+    object-fit: contain;
+    break-after: page;
+  }
+  .ki-print img:last-child {
+    break-after: auto;
   }
 }

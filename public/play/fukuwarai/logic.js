@@ -21,7 +21,7 @@ export const ROUNDS = [
   { face: 'daruma', who: ['jii'], name: 'おじいちゃん', seat: '耳が 遠い' },
   { face: 'neko', who: ['chichi'], name: 'お父さん', seat: 'もう 酔っている' },
   { face: 'hitsuji', who: ['baa'], name: 'おばあちゃん', seat: '左に すわっている' },
-  { face: 'kame', who: ['otouto', 'haha', 'jii', 'chichi', 'baa'], name: 'みんなで', seat: '1枚ずつ 交代する' },
+  { face: 'kame', who: ['otouto', 'haha', 'jii', 'chichi', 'baa'], name: 'みんなで', seat: '1枚ずつ かわる' },
 ];
 
 /* 顔ごとの、正しい場所と、顔の大きさ（だ円の半分） */
@@ -45,10 +45,13 @@ export function toPaper([x, y], turn) {
   return [x + 0, y + 0];
 }
 
+/** こども向け: いつも、となりの弟と、ゆっくり。手は顔から出ず、動かすまえに「ここ！」と言っても置かない。顔だけが かわる。 */
+export const kidsRound = (n) => ({ face: ROUNDS[n % ROUNDS.length].face, who: ['otouto'], slow: 0.55, edge: { x: 118, y: 150 } });
+
 export function begin(round, seed = 1) {
-  const r = ROUNDS[round];
+  const r = typeof round === 'number' ? ROUNDS[round] : round;
   const luck = dice(seed);
-  const g = { round, face: r.face, t: 0, i: -1, who: PEOPLE.otouto, turns: [], put: {}, heard: [], dir: [0, 0], base: [0, 0], x: 0, y: 0, lean: 0, moved: false, over: false, starts: [], events: [] };
+  const g = { round, slow: r.slow ?? 1, edge: r.edge ?? EDGE, face: r.face, t: 0, i: -1, who: PEOPLE.otouto, turns: [], put: {}, heard: [], dir: [0, 0], base: [0, 0], x: 0, y: 0, lean: 0, moved: false, over: false, starts: [], events: [] };
   // みんなで: だれが どの紙を持つかは 毎回かわる。同じ人は なるべく つづかない
   const pool = r.who.length > 1 ? [...r.who, r.who[Math.floor(luck() * r.who.length)]] : null;
   if (pool) {
@@ -81,7 +84,7 @@ function next(g) {
   // 手は、その人のがわの はしから出てくる
   const [x, y] = toPaper([g.starts[g.i], 1], g.who.turn);
   const far = g.who.turn % 2 ? 150 : 196;
-  g.base = g.who.turn % 2 ? [x * far, y] : [x, y * far];
+  g.base = g.who.turn % 2 ? [x * far, y] : [x, y * Math.min(far, g.edge === EDGE ? far : g.edge.y)];
   [g.x, g.y] = g.base;
 }
 
@@ -93,6 +96,7 @@ export function say(g, word) {
 }
 function hear(g, word) {
   if (word === 'soko') {
+    if (g.edge !== EDGE && !g.moved) return void g.events.push({ type: 'wait' });
     const id = PARTS[g.i];
     g.put[id] = { x: g.x, y: g.y, r: g.lean * 0.6 };
     g.events.push({ type: 'put', id, x: g.x, y: g.y });
@@ -109,8 +113,9 @@ export function tick(g, dt) {
   g.t += dt;
   while (!g.over && g.heard.length && g.heard[0].at <= g.t) hear(g, g.heard.shift().word);
   if (g.over) return;
-  const { speed, sway } = g.who;
-  g.base = [clamp(g.base[0] + g.dir[0] * speed * dt, EDGE.x), clamp(g.base[1] + g.dir[1] * speed * dt, EDGE.y)];
+  const { sway } = g.who;
+  const speed = g.who.speed * g.slow;
+  g.base = [clamp(g.base[0] + g.dir[0] * speed * dt, g.edge.x), clamp(g.base[1] + g.dir[1] * speed * dt, g.edge.y)];
   // 酔った手は、進む向きと 直角に ゆれる
   const w = sway && g.moved ? Math.sin(g.t * 2.7) * sway : 0;
   g.x = clamp(g.base[0] + (g.dir[0] ? 0 : w), EDGE.x);

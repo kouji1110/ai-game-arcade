@@ -59,7 +59,7 @@ const address = new URL(kidsPath(base), Astro.site).href.replace(/^https?:\/\//,
           entries.map(({ game, guide }) => (
             <li>
               <a href={kidsPlayPath(base, game.id)} data-ki-link aria-label={`${guide.name}。${guide.howto}`}>
-                <img {...pic(`${base}kodomo/${game.id}.jpg`, 116, 230)} alt="" loading="lazy" />
+                <img {...pic(`${base}kodomo/${game.id}.jpg`, 174, 165)} alt="" loading="lazy" />
                 <b>{guide.name}</b>
               </a>
             </li>
@@ -68,19 +68,20 @@ const address = new URL(kidsPath(base), Astro.site).href.replace(/^https?:\/\//,
       </ul>
     </section>
 
-    <aside class="ki-note">
-      <p class="chip chip-ink">おとなの方へ</p>
+    <button type="button" class="btn btn-quiet ki-paper" data-ki-print hidden><span>えにっきを印刷する</span></button>
+    <details class="ki-note">
+      <summary>おとなの方へ</summary>
       <p>
         ゲームを1回遊ぶと、その回の絵と文が今日のページに入ります。3つでその日はおしまい。同じゲームをもう一度遊んだときは、絵をとりかえるか、その場で選べます。書かれなかった日は白いままです。
       </p>
       <p>
-        「おくる」で、開いているページが1枚の写真になります。えにっきは、このブラウザの中だけにあります。どこにも送っていません。絵が残るのは60枚まで。消すときは<a href={`${base}about/#storage`}>記録の一覧</a>から。
+        「おくる」で、開いているページが1枚の写真になります。「印刷する」では、名前を書ける表紙を付けて1日1枚のA4で出ます。冬休みの宿題や、おじいちゃんおばあちゃんへの手紙にどうぞ。えにっきは、このブラウザの中だけにあります。どこにも送っていません。絵が残るのは60枚まで。消すときは<a href={`${base}about/#storage`}>記録の一覧</a>から。
       </p>
       <p>
         どれも、ひらがなの画面と、失敗しにくい決まりで始まります。音が出ます。おとなも遊ぶなら、
         {entries.map(({ game }, i) => <>{i > 0 && '、'}<a href={gamePath(base, game.id)}>{game.data.title}</a></>)}。
       </p>
-    </aside>
+    </details>
   </div>
   <div class="ki-eyes" data-ki-eyes hidden aria-hidden="true"><i></i><i></i><p data-ki-hear></p></div>
 </BaseLayout>

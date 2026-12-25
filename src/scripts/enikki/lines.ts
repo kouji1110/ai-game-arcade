@@ -39,6 +39,9 @@ const OUTLINES: Record<string, string> = {
   'poi-ichimai': `${ball(150, 122, 86)}${ball(150, 122, 72)}M212 184l72 74 13-12-72-74${fish(300, 92, 1.05)}${fish(148, 126, 0.8, -1)}M318 178a8 8 0 1 0 .1 0M346 196a5 5 0 1 0 .1 0`,
   'oyasumi-danchi': `M92 282V62H292V282M80 62H304L292 46H92Z${[0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => `M${112 + c * 60} ${84 + r * 64}h40v38h-40Z`)).join('')}M322 118h24l-24 28h24M352 64h32l-32 38h32M60 282H330M40 84a30 30 0 1 0 26 44 26 26 0 0 1-26-44`,
   'engawa-ohajiki': `${[[96, 92, 30], [196, 66, 26], [292, 112, 32], [150, 176, 32], [246, 200, 28], [66, 214, 25], [334, 232, 26]].map(([x, y, r]) => `${ball(x, y, r)}M${x - r * 0.5} ${y - r * 0.15}q${r * 0.1} ${-r * 0.4} ${r * 0.45} ${-r * 0.42}`).join('')}M20 268H380M20 30H380`,
+  // A round face with everything a little out of its place, and the hand that puts down the last piece.
+  fukuwarai: `M164 28C88 28 58 84 62 152c4 70 48 118 104 118s100-46 102-116C270 82 240 28 164 28Z${ball(126, 176, 15)}${ball(204, 118, 15)}M98 112q22-20 46-6M178 84q24-10 42 10M146 78q-14 26-2 30 16 4 22-4M138 236q34 20 60-8-28-14-60 8ZM390 206l-60-14q-24-4-40 6l-30 18q-8 8 4 12l38-8q-12 16-34 18-8 8 6 12 36 0 56-22l58 12`,
+  'mochi-wo-kaesu': `M70 176q100-34 200 0l-14 84q-86 30-172 0ZM70 176q100 34 200 0M104 172q8-40 66-38 60-2 68 36-66 22-134 2ZM128 150q40 18 86 0M292 34l44 26-34 58-44-26ZM274 104 206 62l8-13 68 42M326 82l54 32-8 13-54-31M150 112q-10-16 2-28t0-28M196 116q-8-14 2-24`,
 };
 /** The outline of a game, waiting to be coloured in. */
 export function outline(g: G, game: string, color: string): void {

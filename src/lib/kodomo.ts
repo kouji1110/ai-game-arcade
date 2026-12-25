@@ -17,6 +17,8 @@ export const KIDS_GUIDES: Readonly<Record<string, KidsGuide>> = {
   'poi-ichimai': { name: 'きんぎょすくい', howto: 'きんぎょを おして、はなすと すくえるよ。かみに きんぎょの あとが つくよ。' },
   'oyasumi-danchi': { name: 'おやすみだんち', howto: 'まどを トンと おすと、あくびが となりに うつってねむるよ。' },
   'engawa-ohajiki': { name: 'おはじき', howto: 'おはじきを うしろへ ひっぱって、はなすと とんでいくよ。' },
+  fukuwarai: { name: 'ふくわらい', howto: 'やじるしで おとうとの てを うごかして、ここ！で かみを おくよ。' },
+  'mochi-wo-kaesu': { name: 'もちつき', howto: 'もちの はしを まんなかへ ぱたん。おばあちゃんが ぺったんするよ。' },
 };
 
 interface GameLike {

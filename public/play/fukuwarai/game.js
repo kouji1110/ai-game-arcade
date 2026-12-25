@@ -1,10 +1,16 @@
-import { NAMES, PARTS, PEOPLE, ROUNDS, SAYINGS, begin as start, look, order, plainLine, say, tick, worst } from './logic.js';
+import { firstOf, said } from './diary.js';
+import { NAMES, PARTS, PEOPLE, ROUNDS, SAYINGS, begin as start, kidsRound, look, order, plainLine, say, tick, worst } from './logic.js';
 import { cutOf } from './faces.js';
 import { cloth, faceWith, frameOf, headOf, paint, sample, sheet } from './draw.js';
 import { hush, sfx, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
 const SLUG = 'fukuwarai';
+const query = new URLSearchParams(location.search);
+const KIDS = query.get('kodomo') === '1';
+/** こどもの読む、紙の名前と 声。 */
+const EASY = { el: 'め', er: 'め', no: 'はな', mo: 'くち', bl: 'まゆげ', br: 'まゆげ' };
+const nameOf = (id) => (KIDS ? EASY : NAMES)[id];
 const app = $('app');
 const cv = $('view');
 const c = cv.getContext('2d');
@@ -39,10 +45,11 @@ const save = (() => {
   for (const s of SAYINGS) if (num(d.heard?.[s.id])) heard[s.id] = num(d.heard[s.id]);
   return { best: ROUNDS.map((_, i) => (Number.isFinite(d.best?.[i]) ? num(d.best[i]) : null)), heard, told: d.told === true };
 })();
-sound.on = read(`${SLUG}:muted`) !== true;
+sound.on = KIDS || read(`${SLUG}:muted`) !== true;
 const isOpen = (i) => i === 0 || save.best[i - 1] !== null;
 const known = () => Object.keys(save.heard).length;
 function keep() {
+  if (KIDS) return;
   write(`${SLUG}:book`, save);
   const best = Math.max(...save.best.map((b) => b ?? 0));
   if (known() || best) write(`arcade:record:${SLUG}`, { label: `そっくり ${best}点・ひとこと ${known()}こ`, updatedAt: Date.now() });
@@ -84,34 +91,34 @@ function begin(n) {
   $('pad').hidden = false;
   app.dataset.screen = 'play';
   px = Math.min(2, devicePixelRatio || 1);
-  g = start(n, 1 + Math.floor(Math.random() * 99999));
+  g = start(KIDS ? kidsRound(n) : n, 1 + Math.floor(Math.random() * 99999));
   after = 0;
   shown = false;
   result = pop = null;
-  hint = save.told ? 2 : 0;
+  hint = save.told && !KIDS ? 2 : 0;
   sfx.wake();
   fit();
   turn();
-  if (hint === 0) FirstHand.show({ at: () => $('cross').querySelector('[data-w="up"]'), text: '声をかけると 手が動く', side: 'up' });
+  if (hint === 0) FirstHand.show({ at: () => $('cross').querySelector('[data-w="up"]'), text: KIDS ? 'おすと てが うごくよ' : '声をかけると 手が動く', side: 'up' });
 }
 /** つぎの紙。だれが、どれを持っているか */
 function turn() {
   turnNo = g.i;
   mark(null);
   if (g.over) return;
-  const r = ROUNDS[i];
+  const r = KIDS ? ROUNDS[0] : ROUNDS[i];
   const many = r.who.length > 1;
   const solo = ROUNDS.find((q) => q.who.length === 1 && q.who[0] === g.whoId);
   $('who').querySelector('b').textContent = g.who.name;
   $('who').querySelector('span').textContent = (many ? solo : r).seat;
-  $('part').textContent = NAMES[PARTS[g.i]];
-  speak(g.i === 0 || many ? 'はい、どうぞ' : '');
+  $('part').textContent = nameOf(PARTS[g.i]);
+  speak((g.i === 0 && !KIDS) || many ? 'はい、どうぞ' : '');
   const s = $('sample').getContext('2d');
   s.setTransform(1, 0, 0, 1, 0, 0);
   s.clearRect(0, 0, 220, 260);
   s.setTransform(0.54, 0, 0, 0.54, 110, 131);
   sample(s, g.face, PARTS[g.i]);
-  $('live').textContent = `${g.who.name}（${(many ? solo : r).seat}）が、${NAMES[PARTS[g.i]]}を 持っています。`;
+  $('live').textContent = `${g.who.name}（${(many ? solo : r).seat}）が、${nameOf(PARTS[g.i])}を 持っています。`;
 }
 function speak(text) {
   reply = { text, t: 1.5 };
@@ -132,7 +139,7 @@ function call(word) {
   if (hint === 0 && word !== 'soko') {
     hint = 1;
     FirstHand.hide();
-    setTimeout(() => hint === 1 && g && !g.over && FirstHand.show({ at: () => $('cross').querySelector('[data-w="soko"]'), text: '目の所で', side: 'up', label: corner }), 900);
+    setTimeout(() => hint === 1 && g && !g.over && FirstHand.show({ at: () => $('cross').querySelector('[data-w="soko"]'), text: KIDS ? 'めの ところで おす' : '目の所で', side: 'up', label: corner }), 900);
   } else if (word === 'soko' && hint < 2) {
     hint = 2;
     save.told = true;
@@ -151,8 +158,8 @@ for (const b of $('cross').querySelectorAll('button')) {
 const KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right', ' ': 'soko' };
 addEventListener('keydown', (e) => {
   const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-  if (key === 'm' && !e.repeat) return toggle();
-  if (e.key === 'Escape') {
+  if (key === 'm' && !e.repeat && !KIDS) return toggle();
+  if (e.key === 'Escape' && !KIDS) {
     if (!$('sheet').hidden) $('sheet').hidden = true;
     else if (app.dataset.screen === 'play') title();
     return;
@@ -173,6 +180,7 @@ function frame(ms) {
     tick(g, dt);
     for (const e of g.events.splice(0)) {
       if (e.type === 'huh') speak('え？');
+      else if (e.type === 'wait') speak('どっち？');
       else if (e.type === 'go') {
         speak(REPLY[g.whoId][Math.floor(Math.random() * 3)]);
         sfx.reply(g.whoId);
@@ -196,10 +204,10 @@ function frame(ms) {
   if (reply.text && (reply.t -= dt) <= 0) speak('');
   if (reply.text && !g.over) bubble();
   // わらいが おさまってから、お手本の場所を 重ねる
-  const show = g.over ? Math.max(0, Math.min(1, (after - 2.4) * 2)) : 0;
+  const show = g.over && !KIDS ? Math.max(0, Math.min(1, (after - 2.4) * 2)) : 0;
   if (show) $('endOff').classList.add('on');
   const off = g.over && after > 0.55 ? 1 : 0;
-  const funny = result && result.says.some((s) => s !== 'futsuu');
+  const funny = result && (KIDS || result.says.some((s) => s !== 'futsuu'));
   const laugh = off && funny ? Math.max(0, 1 - (after - 0.55) / 2.6) : 0;
   const talking = after > 0.9 && after < 2.9;
   const talk = talking ? Math.max(0, Math.sin(after * 15)) * 0.8 + 0.1 : 0;
@@ -263,12 +271,13 @@ function judge() {
   result = { ...r, says: order(r.says, save.heard), far: worst(g.face, g.put) };
   result.fresh = result.says.filter((s) => !save.heard[s]);
   const funny = result.says.filter((s) => s !== 'futsuu').length;
-  setTimeout(() => (funny ? sfx.laugh([...new Set(g.turns)], Math.min(5, funny)) : sfx.quiet()), 550);
+  setTimeout(() => (funny || KIDS ? sfx.laugh([...new Set(g.turns)], Math.max(1, Math.min(5, funny))) : sfx.quiet()), 550);
 }
 function finish() {
   shown = true;
   FirstHand.hide();
   $('reply').textContent = '';
+  if (KIDS) return kidsEnd();
   const newcomer = i === 0 && known() === 0;
   for (const s of result.says) save.heard[s] = num(save.heard[s]) + 1;
   save.best[i] = Math.max(save.best[i] ?? 0, result.score);
@@ -296,6 +305,40 @@ function finish() {
     parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `そこじゃない福笑い\n${$('endLine').textContent}\n${ROUNDS[i].name}${ROUNDS[i].who.length > 1 ? '' : 'と'}・そっくり ${result.score}点`, ...(image ? { image } : {}) }, location.origin);
   } catch {
     /* ひとりで開いているとき */
+  }
+}
+function kidsEnd() {
+  $('on').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1" /><path d="M17.4 2.8v4.6h-4.6" /></svg>もういちど';
+  $('on').onclick = () => begin((i + 1) % ROUNDS.length);
+  $('pad').hidden = true;
+  $('end').hidden = false;
+  fit();
+  const kids = said({ face: g.face, put: g.put, far: result.far?.id });
+  $('live').textContent = kids;
+  toDiary(kids, (k, w, h) => {
+    k.drawImage(cloth(w, h, 1), 0, 0);
+    k.translate(w / 2, h / 2);
+    k.rotate(-0.03);
+    k.scale(1.56, 1.56);
+    sheet(k);
+    faceWith(k, g.face, g.put, 0.7);
+  });
+}
+/** こどもの えにっき（/kodomo/）へ: この1回の絵と、1文。 */
+function toDiary(kids, paint) {
+  if (parent === window) return;
+  let image;
+  try {
+    const q = Object.assign(document.createElement('canvas'), { width: 960, height: 720 });
+    paint(q.getContext('2d'), 960, 720);
+    image = q.toDataURL('image/jpeg', 0.88);
+  } catch {
+    /* 絵が作れなくても、文は送る */
+  }
+  try {
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: kids, kids, image }, location.origin);
+  } catch {
+    /* サイトの外 */
   }
 }
 /** 送る絵: できた顔と、そのひとこと。 */
@@ -330,7 +373,7 @@ function card(html, book = false) {
   $('card').querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
 }
 $('goList').onclick = () => {
-  card(`<h2 id="cardTitle">相手をえらぶ</h2><div class="people">${ROUNDS.map((r, n) => `<button class="one" data-i="${n}"${isOpen(n) ? '' : ' disabled'}><b>${r.name}</b><span>${isOpen(n) ? r.seat : 'まえの人の あとで'}${save.best[n] !== null ? `<br />そっくり ${save.best[n]}点` : ''}</span></button>`).join('')}</div><button class="btn" data-close>とじる</button>`);
+  card(`<h2 id="cardTitle">だれとやる？</h2><div class="people">${ROUNDS.map((r, n) => `<button class="one" data-i="${n}"${isOpen(n) ? '' : ' disabled'}><b>${r.name}</b><span>${isOpen(n) ? r.seat : 'まえの人の あとで'}${save.best[n] !== null ? `<br />そっくり ${save.best[n]}点` : ''}</span></button>`).join('')}</div><button class="btn" data-close>とじる</button>`);
   $('card').querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => begin(Number(b.dataset.i))));
 };
 $('goBook').onclick = () =>
@@ -362,5 +405,13 @@ function soundShown() {
 }
 $('sound').onclick = $('titleSound').onclick = toggle;
 soundShown();
-title();
+if (KIDS) {
+  app.classList.add('kids');
+  // ひだりと みぎが まだ分からなくても、矢印で おせる
+  const say = { up: ['うえ', 'M12 20V5M5 12l7-7 7 7'], down: ['した', 'M12 4v15M5 12l7 7 7-7'], left: ['ひだり', 'M20 12H5M12 5l-7 7 7 7'], right: ['みぎ', 'M4 12h15M12 5l7 7-7 7'] };
+  for (const [w, [text, d]] of Object.entries(say)) $('cross').querySelector(`[data-w="${w}"]`).innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" /></svg>${text}`;
+  $('cross').querySelector('[data-w="soko"]').textContent = 'ここ！';
+  const at = query.get('at');
+  begin(firstOf((at && Date.parse(`${at}+09:00`)) || Date.now(), ROUNDS.length));
+} else title();
 requestAnimationFrame(frame);

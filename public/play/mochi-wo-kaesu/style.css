@@ -338,3 +338,35 @@ button:focus-visible {
   outline-offset: 0;
   box-shadow: 0 0 0 6px #fff;
 }
+
+/* こども向け: 数も めあても 出さない */
+.kids #bar,
+.kids #say,
+.kids #board,
+.kids #endLine,
+.kids #endWhy,
+.kids #endNote,
+.kids #again {
+  display: none;
+}
+.kids .row {
+  margin-top: 14px;
+  grid-template-columns: 1fr;
+}
+.kids #on {
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 28px;
+}
+.kids #on svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

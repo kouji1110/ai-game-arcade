@@ -3,6 +3,7 @@ import { pagesOf, placesOf, skyOf, threeOf, todayOf, dateWords, addDays, PLACES,
 import { DAY, JI, NIGHT, drawSheet, layout, type Shape, type Sheet, type View } from './sheet';
 import { atQuery, keepBook, nowMs, readBook } from './store';
 import { shutEyes } from './eyes';
+import { dropPrint, printBook } from './print';
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -15,7 +16,7 @@ export function startDiary(signal: AbortSignal): void {
   const canvas = $<HTMLCanvasElement>('[data-ki-paper]');
   const box = $('[data-ki-sheet]');
   const goes = [...root.querySelectorAll<HTMLAnchorElement>('[data-ki-go]')];
-  const [eye, end, hand, back, next, send] = ['eye', 'end', 'hand', 'back', 'next', 'send'].map((n) => $(`[data-ki-${n}]`)) as HTMLButtonElement[];
+  const [eye, end, hand, back, next, send, print] = ['eye', 'end', 'hand', 'back', 'next', 'send', 'print'].map((n) => $(`[data-ki-${n}]`)) as HTMLButtonElement[];
   const eyes = document.querySelector<HTMLElement>('[data-ki-eyes]')!;
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const dark = matchMedia('(prefers-color-scheme: dark)');
@@ -101,6 +102,9 @@ export function startDiary(signal: AbortSignal): void {
     back.classList.toggle('is-none', ymd === pages[0]);
     next.classList.toggle('is-none', ymd === today);
     send.hidden = !view.entries.length;
+    const n = written().length;
+    print.hidden = !n;
+    print.querySelector('span')!.textContent = `えにっきを印刷する（${n}日ぶん）`;
     const full = view.entries.length === PLACES;
     eye.hidden = !(full && !book[ymd]?.h);
     end.hidden = !(book[ymd]?.h && ymd === today);
@@ -183,7 +187,7 @@ export function startDiary(signal: AbortSignal): void {
   /* ---------- one picture of the page ---------- */
   const share = matchMedia('(hover: none)').matches && typeof navigator.canShare === 'function';
   send.querySelector('span')!.textContent = share ? 'おくる' : 'しゃしんに する';
-  async function photo(): Promise<Blob | null> {
+  function sheetOf(day: string): HTMLCanvasElement {
     const W = 1240;
     const s = layout(W, 'stack', 14, 8);
     const foot = 74;
@@ -191,15 +195,34 @@ export function startDiary(signal: AbortSignal): void {
     const g = cv.getContext('2d')!;
     g.fillStyle = DAY.paper;
     g.fillRect(0, 0, cv.width, cv.height);
-    const view = viewOf(ymd);
-    drawSheet(g, s, { ...view, open: false, bucho: view.bucho >= 4 ? 5 : 0 }, DAY);
+    const view = viewOf(day);
+    drawSheet(g, s, { ...view, wet: () => 1, open: false, bucho: view.bucho >= 4 ? 5 : 0 }, DAY);
     g.fillStyle = '#5b5e6a';
     g.font = '700 26px "Hiragino Sans", "Noto Sans JP", sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillText(root!.dataset.foot!, W / 2, s.h + foot * 0.42);
-    return new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.9));
+    return cv;
   }
+  const photo = (): Promise<Blob | null> => new Promise((r) => sheetOf(ymd).toBlob(r, 'image/jpeg', 0.9));
+  /** The days with something on them, oldest first. */
+  function written(): string[] {
+    return Object.keys(book).filter((d) => entries(d).length).sort();
+  }
+  print.addEventListener('click', async () => {
+    print.disabled = true;
+    try {
+      await printBook(written(), async (day) => {
+        await fetchPics(day);
+        return sheetOf(day);
+      });
+    } catch {
+      /* no printer, or no room for the pictures */
+    } finally {
+      print.disabled = false;
+    }
+  });
+  signal.addEventListener('abort', dropPrint);
   send.addEventListener('click', async () => {
     send.disabled = true;
     try {

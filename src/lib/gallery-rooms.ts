@@ -42,12 +42,13 @@ const HOMES: Room = {
   name: 'だれかの暮らし',
   note: '知らない人のことがすこし分かります。',
   columns: [
-    { wide: 330, works: [
+    { wide: 270, works: [
       { id: 'kumori-garasu', ratio: 4 / 3, who: 'shougakusei', says: 'ここ、名前かいてもいい？' },
       { id: 'dareka-no-hikidashi', ratio: 1, who: 'kagiya', says: 'そのかぎ、うちで作ったやつだ。' },
     ] },
-    { wide: 570, works: [{ id: 'danchi-monohoshi', ratio: 4 / 3, who: 'okami', says: '洗濯物を見れば、何人家族か分かります。', phone: 'wide' }] },
-    { wide: 330, works: [{ id: 'ekimae-machiawase', ratio: 1, who: 'futari', says: 'わたしたちの影も何か言ってる？', phone: 'tall' }] },
+    { wide: 480, works: [{ id: 'danchi-monohoshi', ratio: 4 / 3, who: 'okami', says: '洗濯物を見れば、何人家族か分かります。', phone: 'wide' }] },
+    { wide: 285, works: [{ id: 'neko-no-ue', ratio: 3 / 4, who: 'nimotsu', says: 'お届け先が、さっきと ちがう所にあります。', phone: 'tall' }] },
+    { wide: 277, works: [{ id: 'ekimae-machiawase', ratio: 1, who: 'futari', says: 'わたしたちの影も何か言ってる？', phone: 'tall' }] },
   ],
 };
 const HANDS: Room = {

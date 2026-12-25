@@ -1,4 +1,5 @@
-import { PEOPLE, TALK, under, anybody, auntIn, blame, cm, drag, foldOf, grainy, handFold, heightOf, open, release, shareOf, strike, tick, touch, won } from './logic.js';
+import { said } from './diary.js';
+import { KIDS as GRANNY, PEOPLE, TALK, under, anybody, auntIn, blame, cm, drag, foldOf, grainy, handFold, heightOf, open, release, shareOf, strike, tick, touch, won } from './logic.js';
 import { INK, RED, dough, hand, hourOf, mallet, mark, mortar, place, px, swing, un, yard } from './draw.js';
 import { LOOKS, person } from './people.js';
 import { pull } from './pull.js';
@@ -7,6 +8,7 @@ import { SAID, WHY } from './words.js';
 
 const $ = (id) => document.getElementById(id);
 const SLUG = 'mochi-wo-kaesu';
+const KIDS = new URLSearchParams(location.search).get('kodomo') === '1';
 const app = $('app');
 const cv = $('view');
 const c = cv.getContext('2d');
@@ -34,10 +36,11 @@ const save = (() => {
   const list = Array.isArray(d.men) ? d.men : [];
   return { men: PEOPLE.map((_, i) => ({ tries: num(list[i]?.tries), best: num(list[i]?.best), won: list[i]?.won === true })), any: num(d.any), folded: d.folded === true, struck: d.struck === true };
 })();
-sound.on = read(`${SLUG}:muted`) !== true;
+sound.on = KIDS || read(`${SLUG}:muted`) !== true;
 const isOpen = (i) => i === 0 || save.men[i].won || save.men[i - 1].won || save.men[i - 1].tries >= 3;
 const best = () => Math.max(save.any, ...save.men.map((d) => d.best));
 function keep() {
+  if (KIDS) return;
   write(`${SLUG}:usu`, save);
   if (best()) write(`arcade:record:${SLUG}`, { label: `さいこう ${best()}cm のびた`, updatedAt: Date.now() });
 }
@@ -63,8 +66,9 @@ const hourNo = () => (mode.no ? mode.no % 8 : mode.i);
 
 function begin(m) {
   mode = m;
-  const who = m.no ? anybody(m.no) : PEOPLE[m.i];
-  g = open(who, m.no ?? m.i * 7 + 1 + (save.men[m.i].tries % 5));
+  const who = KIDS ? GRANNY : m.no ? anybody(m.no) : PEOPLE[m.i];
+  if (KIDS) save.folded = false;
+  g = open(who, KIDS ? 1 + Math.floor(Math.random() * 999) : (m.no ?? m.i * 7 + 1 + (save.men[m.i].tries % 5)));
   pops = [];
   shown = cm(g);
   over = 0;
@@ -77,7 +81,7 @@ function begin(m) {
   $('where').textContent = m.no ? `おまかせ：${who.name}` : who.name;
   $('goal').innerHTML = `めざすのは<br><b>${who.need}cm</b>`;
   $('restWord').textContent = 'つくのは';
-  tell(who.note);
+  tell(KIDS ? '' : who.note);
   layout();
   board();
   teach();
@@ -108,7 +112,7 @@ function teach() {
         const b = px(G, u[0] * 0.3, u[1] * 0.3);
         return [{ x: a[0], y: a[1] }, { x: b[0], y: b[1] }];
       },
-      text: g.folds ? 'つぶの所を おくまで' : 'もちの はしをまん中へ',
+      text: KIDS ? 'ぱたん' : g.folds ? 'つぶの所を おくまで' : 'もちの はしをまん中へ',
     });
     $('live').textContent = 'もちのはしをまん中へ なぞって返します。';
   }
@@ -183,8 +187,8 @@ function news() {
     if (q.kind === 'hit') {
       sfx.hit(shareOf(g));
       bump = 1;
-      if (q.up > 0) pops.push({ text: `+${q.up}`, x: x + G.R * 0.62, y: y - G.R * 0.3, t: 0, col: INK, s: q.up > 8 ? 1.25 : 1 });
-      else if (g.k > 1) pops.push({ text: 'つるつる', x: x + G.R * 0.62, y: y - G.R * 0.3, t: 0, col: INK, s: 0.8 });
+      if (q.up > 0) pops.push({ text: KIDS ? 'ぺったん' : `+${q.up}`, x: x + G.R * 0.62, y: y - G.R * 0.3, t: 0, col: INK, s: q.up > 8 ? 1.25 : 1 });
+      else if (g.k > 1 && !KIDS) pops.push({ text: 'つるつる', x: x + G.R * 0.62, y: y - G.R * 0.3, t: 0, col: INK, s: 0.8 });
     } else {
       sfx.ouch();
       finger = auto = null;
@@ -205,6 +209,7 @@ function news() {
 function finish() {
   ended = true;
   FirstHand.hide();
+  if (KIDS) return kidsEnd();
   const n = cm(g);
   const ok = won(g);
   if (mode.no) save.any = Math.max(save.any, n);
@@ -234,6 +239,33 @@ function finish() {
   if (ok) sfx.win();
   report(n, ok);
 }
+function kidsEnd() {
+  $('endTitle').textContent = `${cm(g)}cm のびた！`;
+  $('on').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1" /><path d="M17.4 2.8v4.6h-4.6" /></svg>もういちど';
+  $('on').disabled = true;
+  unlock = now + 0.5;
+  $('end').hidden = false;
+  $('live').textContent = $('endTitle').textContent;
+  sfx.win();
+  toDiary(said({ cm: cm(g), folds: g.folds }), (p, w, h) => pull(p, w, 0, h, { ...pulled(), k: 1, t: 1 }));
+}
+/** こどもの えにっき（/kodomo/）へ: この1回の絵と、1文。 */
+function toDiary(kids, paint) {
+  if (parent === window) return;
+  let image;
+  try {
+    const q = Object.assign(document.createElement('canvas'), { width: 960, height: 720 });
+    paint(q.getContext('2d'), 960, 720);
+    image = q.toDataURL('image/jpeg', 0.88);
+  } catch {
+    /* 絵が作れなくても、文は送る */
+  }
+  try {
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: kids, kids, image }, location.origin);
+  } catch {
+    /* サイトの外 */
+  }
+}
 const pulled = () => ({ id: g.who.id, cm: cm(g), need: g.who.need, hour: hourNo(), grit: 1 - shareOf(g) });
 function report(n) {
   try {
@@ -258,7 +290,7 @@ function report(n) {
 }
 const any = () => ({ no: 1 + Math.floor(Math.random() * 9998) });
 $('on').onclick = () => {
-  if (!won(g)) begin(mode);
+  if (KIDS || !won(g)) begin(mode);
   else if (!mode.no && mode.i + 1 < PEOPLE.length) begin({ i: mode.i + 1 });
   else begin(any());
 };
@@ -366,9 +398,10 @@ function scene(dt) {
     const [hx, hy] = px(G, g.hand.x, g.hand.y);
     hand(c, G, [innerWidth / 2 + (hx > innerWidth / 2 ? 1 : -1) * G.R * 0.75, innerHeight + G.R * 0.5], hx, hy, '#eab88f', '#f3efe6');
   }
-  if (g.hand && f) count(f);
+  if (g.hand && f && !KIDS) count(f);
   for (const m of who.mallets ?? []) mallet(c, G, m.M, m.hands, m.u);
   if (g.who.swap) mine(u);
+  if (KIDS) balls();
   steam();
   dots();
   bump = Math.max(0, bump - dt * 5);
@@ -420,6 +453,23 @@ function steam() {
     c.beginPath();
     c.ellipse(G.cx + Math.sin(i * 2.4 + q * 3) * G.R * 0.8, G.cy - G.R * (0.1 + q * 1.5), G.R * (0.16 + q * 0.2), G.R * (0.1 + q * 0.16), 0, 0, 7);
     c.fill();
+  }
+}
+
+/** こども向け: あと何回かは、上にならんだ もちで。1回つくと、1つ白くなる。 */
+function balls() {
+  const r = Math.min(17, innerWidth / 26);
+  for (let i = 0; i < g.who.hits; i++) {
+    const x = innerWidth / 2 + (i - (g.who.hits - 1) / 2) * r * 2.7;
+    const on = i < g.k;
+    c.beginPath();
+    c.ellipse(x, r * 2, r, r * 0.84, 0, 0, 7);
+    c.fillStyle = on ? '#fffaf0' : 'rgba(29,43,51,.13)';
+    c.fill();
+    if (!on) continue;
+    c.lineWidth = 3;
+    c.strokeStyle = INK;
+    c.stroke();
   }
 }
 
@@ -498,8 +548,8 @@ function steer() {
   }
 }
 addEventListener('keydown', (e) => {
-  if (e.key === 'm' || e.key === 'M') return toggle();
-  if (e.key === 'Escape') {
+  if ((e.key === 'm' || e.key === 'M') && !KIDS) return toggle();
+  if (e.key === 'Escape' && !KIDS) {
     if (!$('sheet').hidden) $('sheet').hidden = true;
     else if (app.dataset.screen === 'play') title();
     return;
@@ -567,6 +617,9 @@ function lamp() {
 }
 $('sound').onclick = $('titleSound').onclick = toggle;
 lamp();
-title();
+if (KIDS) {
+  app.classList.add('kids');
+  begin({ i: 0 });
+} else title();
 document.fonts?.load("400 40px 'Mochi'", 'もち').catch(() => {});
 requestAnimationFrame(frame);

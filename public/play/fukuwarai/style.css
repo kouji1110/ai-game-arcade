@@ -486,3 +486,71 @@ button:focus-visible {
 /* 遊んでいるあいだも、遊び終えたあとも、ボタンははじめの画面と同じ物 */
 .btn { border-radius: var(--btn-r, 999px); font-family: var(--btn-font); font-weight: var(--btn-weight); }
 .btn.main:not(:disabled) { border: var(--btn-line, 0); background: var(--btn); color: var(--btn-ink); box-shadow: var(--btn-in, none); }
+/* こども向け: 矢印と ひらがな。点も ひとことも 出さない */
+.kids #bar,
+.kids #endLine,
+.kids #endMore,
+.kids #endOff,
+.kids #endBook,
+.kids #score,
+.kids #again {
+  display: none;
+}
+.kids #cross button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 20px;
+}
+.kids #cross [data-w='soko'] {
+  font-size: 27px;
+}
+.kids #cross [data-w='left'],
+.kids #cross [data-w='right'] {
+  flex-direction: column;
+  gap: 1px;
+}
+.kids #cross svg,
+.kids #on svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.kids #part {
+  font-size: 21px;
+}
+.kids #end {
+  background: none;
+}
+.kids .row {
+  grid-template-columns: 1fr;
+}
+.kids #on {
+  min-height: 72px;
+  border-radius: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 28px;
+}
+.kids #cross {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
+}
+.kids #cross button {
+  min-width: 0;
+  padding: 0;
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  .kids #cross button {
+    font-size: 16px;
+  }
+  .kids #cross [data-w='soko'] {
+    font-size: 21px;
+  }
+}
