@@ -417,6 +417,94 @@ main:has(> .hy) {
   transform: rotate(-4deg);
 }
 
+/* Photographs pinned to a cork board. */
+.hy > .hy-shots {
+  flex: 2 1 560px;
+}
+
+.hy-shots ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px 18px;
+  padding: 26px 22px;
+  border: 12px solid var(--wood-2);
+  background: #c99b66;
+}
+
+.hy-shots li a {
+  position: relative;
+  padding: 8px 8px 10px;
+  background: #ffffff;
+  color: #14161b;
+  transition: transform 0.2s var(--ease);
+}
+
+.hy-shots li:nth-child(odd) a {
+  transform: rotate(-1.5deg);
+}
+
+.hy-shots li:nth-child(3n + 2) a {
+  transform: rotate(1.8deg);
+}
+
+.hy-shots li a::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -7px;
+  left: calc(50% - 8px);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #c8412f;
+}
+
+.hy-shots li img {
+  aspect-ratio: 8 / 5;
+  object-fit: cover;
+}
+
+.hy-shots li small {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #55524b;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* 勘で答えた実験: the score on a slate, against the tortoise. */
+.hy > .hy-board {
+  flex: 1 1 280px;
+  max-width: 420px;
+}
+
+.hy-board a {
+  display: block;
+  padding: 20px 24px 22px;
+  border: 12px solid var(--wood);
+  background: #1d2a28;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.hy-board p {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  margin: 0 0 8px;
+}
+
+.hy-board b {
+  font-family: var(--display);
+  font-size: var(--fs-3xl);
+  line-height: 1.25;
+}
+
+.hy-board small {
+  color: var(--soft);
+  font-size: var(--fs-sm);
+}
+
 /* The calendar. */
 .hy > .hy-days {
   flex: 1 1 280px;
@@ -586,7 +674,7 @@ main:has(> .hy) {
   --soft: #93a59f;
 }
 
-.hy.is-off :is(img, .hy-days, .hy-empty li strong, .hy-empty li small) {
+.hy.is-off :is(section:not(.hy-shots) img, .hy-shots ul, .hy-days, .hy-empty li strong, .hy-empty li small) {
   filter: brightness(0.42);
 }
 
@@ -703,6 +791,17 @@ main:has(> .hy) {
   .hy-shelf ul,
   .hy-solved ul {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .hy-shots ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 12px;
+    padding: 20px 14px;
+    border-width: 9px;
+  }
+
+  .hy > .hy-board {
+    max-width: none;
   }
 
   .hy-frames li {

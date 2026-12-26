@@ -304,6 +304,29 @@ export function scatter(plates, { w, h, seed, turned = true }) {
   }
   return { plates, groups: best.groups };
 }
+/**
+ * かけらの多い皿は、n こつながった所から始める。いちばん大きいかけらに、となりを1つずつ足して、机のまん中に置き、
+ * ほかのかけらをどかす。どかす所がなければ、何もしない。つないだ数を返す
+ */
+export function headStart(table, n, w, h) {
+  const before = table.groups.map((g) => ({ ...g, ids: [...g.ids] }));
+  const area = (g) => g.ids.reduce((s, i) => s + table.plates[g.plate].pieces[i].area, 0);
+  const g = [...table.groups].sort((a, b) => area(b) - area(a))[0];
+  while (g.ids.length < n) {
+    const o = table.groups.filter((q) => q !== g && q.plate === g.plate && near(table, g, q)).sort((a, b) => area(b) - area(a))[0];
+    if (!o) break;
+    g.ids = [...g.ids, ...o.ids];
+    table.groups.splice(table.groups.indexOf(o), 1);
+  }
+  const at = heart(table, g);
+  g.x += w / 2 - at[0];
+  g.y += h / 2 - at[1];
+  if (makeRoom(table, table.groups.filter((o) => o !== g), [g], w, h).stuck) {
+    table.groups = before;
+    return 0;
+  }
+  return g.ids.length - 1;
+}
 function strew(plates, w, h, seed, turned) {
   const luck = mulberry(seed + 31);
   const groups = [];
@@ -386,8 +409,8 @@ export const STAGES = [
   { id: 'nimai', name: '2枚いっぺん', who: 'あの2人', why: 'けんかです。どちらが先かは聞かないで。', after: '次のけんかはこの皿を見て、とちゅうで終わりました。', plates: [{ art: 'nami', hit: [0.1, 0.25], n: 6, seed: 33 }, { art: 'karakusa', hit: [-0.25, -0.1], n: 6, seed: 44 }] },
   { id: 'shiro', name: '白い皿', who: '食堂', why: 'もようがないので、見分けがつきません。', after: 'いまは、どれがうちの皿か、すぐ分かります。', plates: [{ art: 'shiro', hit: [-0.15, 0.28], n: 8, seed: 52, shape: 'daen' }] },
   { id: 'tsuki', name: '月の皿', who: '保育園', why: '1つだけどこにもないんです。', after: '子どもたちは、借りた所を「まど」とよんでいます。', plates: [{ art: 'tsuki', hit: [0.25, -0.2], n: 9, seed: 61, lost: true }] },
-  { id: 'yama', name: '山の大皿', who: '旅館', why: '宴会の、いちばんいい所で。', after: 'お客さんが料理より先に皿を見ます。', plates: [{ art: 'yama', hit: [0.05, 0.12], n: 13, seed: 77, shape: 'kaku' }] },
-  { id: 'mae', name: '前にも割れた皿', who: '古い家の人', why: '50年前にも一度直した皿です。', after: 'では、また50年後に。', plates: [{ art: 'mae', hit: [-0.3, -0.12], n: 12, seed: 88, lost: true }] },
+  { id: 'yama', name: '山の大皿', who: '旅館', why: '宴会の、いちばんいい所で。', after: 'お客さんが料理より先に皿を見ます。', plates: [{ art: 'yama', hit: [0.05, 0.12], n: 13, seed: 77, shape: 'kaku' }], given: 3 },
+  { id: 'mae', name: '前にも割れた皿', who: '古い家の人', why: '50年前にも一度直した皿です。', after: 'では、また50年後に。', plates: [{ art: 'mae', hit: [-0.3, -0.12], n: 12, seed: 88, lost: true }], given: 3 },
 ];
 export const DAILY_ARTS = ['sakana', 'shima', 'tsubaki', 'nami', 'karakusa', 'tsuki', 'yama', 'mizutama', 'ichimatsu', 'shiro'];
 const FORMS = ['maru', 'kiku', 'maru', 'daen', 'kaku'];

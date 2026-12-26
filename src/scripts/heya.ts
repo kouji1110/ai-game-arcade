@@ -1,4 +1,5 @@
 import { jstDayKey } from '../lib/artworks';
+import { captionOf } from '../lib/album';
 import { monthCells, roomOf, thingsIn, type Open, type Room, type Stock, type Thing } from '../lib/heya';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...kids: Node[]): HTMLElementTagNameMap[K] => {
@@ -39,6 +40,30 @@ function lay(list: HTMLElement, more: HTMLButtonElement | null, items: HTMLEleme
   );
 }
 
+/** Ready to be shown, so that no white sheet hangs there first; undefined when the browser has lost it. */
+async function photo(blob: Blob | undefined, signal: AbortSignal): Promise<HTMLImageElement | undefined> {
+  if (!blob) return undefined;
+  const img = el('img', { src: URL.createObjectURL(blob), alt: '' });
+  signal.addEventListener('abort', () => URL.revokeObjectURL(img.src));
+  return img.decode().then(() => img, () => undefined);
+}
+/** Up to six photographs, pinned up as soon as the browser hands them over. */
+async function pin(room: HTMLElement, mine: Room, titles: ReadonlyMap<string, string>, signal: AbortSignal): Promise<void> {
+  const box = room.querySelector<HTMLElement>('[data-hy-box="shots"]')!;
+  const href = box.querySelector<HTMLAnchorElement>('a.btn')!.href;
+  const { pictureOf } = await import('./album-store');
+  const found = (await Promise.all(mine.shots.slice(0, 6).map(async (s) => ({ s, img: await photo(await pictureOf(s.id), signal) })))).filter((x) => x.img);
+  if (signal.aborted || !found.length) return;
+  box.querySelector('[data-hy-n]')!.textContent = String(mine.shots.length);
+  box.querySelector('[data-hy-list]')!.replaceChildren(
+    ...found.map(({ s, img }) => {
+      const title = titles.get(s.slug) ?? '';
+      return el('li', {}, el('a', { href }, img!, el('strong', { textContent: title }), el('small', { textContent: captionOf(s.text, title) })));
+    }),
+  );
+  box.hidden = false;
+}
+
 /** Puts this visitor's things into the room (src/pages/heya.astro). */
 export function furnish(signal: AbortSignal): void {
   const room = document.querySelector<HTMLElement>('[data-heya]');
@@ -66,8 +91,10 @@ export function furnish(signal: AbortSignal): void {
   );
 
   let mine: Room;
+  let stock: Stock;
   try {
-    mine = roomOf(JSON.parse(at('stock')!.textContent!) as Stock, Object.keys(localStorage), (key) => localStorage.getItem(key));
+    stock = JSON.parse(at('stock')!.textContent!) as Stock;
+    mine = roomOf(stock, Object.keys(localStorage), (key) => localStorage.getItem(key));
   } catch {
     return; // no storage: the room stays empty
   }
@@ -95,6 +122,15 @@ export function furnish(signal: AbortSignal): void {
   fill('shelf', mine.shelf.map((b) => thing(b)), wide ? 10 : 8, (n) => `本をあと${n}冊ならべる`);
   fill('solved', mine.solved.map((c) => thing(c)), 9, (n) => `あと${n}件`);
   fill('tools', mine.tools.map((t) => thing(t)), wide ? 8 : 6, (n) => `道具をあと${n}こ出す`);
+
+  if (mine.shots.length) void pin(room, mine, new Map(stock.games.map((g) => [g.id, g.title])), signal);
+  if (mine.lab) {
+    const board = room.querySelector<HTMLElement>('[data-hy-box="lab"]')!;
+    at('right', board)!.textContent = String(mine.lab.right);
+    at('kame', board)!.textContent = String(mine.lab.kame);
+    at('tried', board)!.textContent = `${mine.lab.tried}問ためして当たった数`;
+    board.hidden = false;
+  }
 
   if (mine.days.length) {
     const box = room.querySelector<HTMLElement>('[data-hy-box="days"]')!;

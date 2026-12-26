@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import type { GetStaticPaths } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import KnitDesk from '../../components/KnitDesk.astro';
 import NextPicks from '../../components/NextPicks.astro';
 import { darkMat, printLabel, publishedArtworks } from '../../lib/artworks';
 import { placeVisits, publishedPeople } from '../../lib/lives';
@@ -65,8 +66,9 @@ const ogImage = ogFile.endsWith('.svg') ? undefined : artFilePath(base, work.id,
       <h1>{title}</h1>
       <p class="plate-line"><span class="num" id="print-label" aria-live="polite">{prints ? printLabel(prints[0]!) : '準備中'}</span>{medium}</p>
       {howTo && <p class="art-howto">{howTo}</p>}
+      {work.id === 'hodoite-amu' && <KnitDesk />}
       <div class="art-actions">
-        <button type="button" class="btn btn-hi art-open" id="art-open">{touch ? '画面いっぱいで、さわる' : '画面いっぱいで見る'}</button>
+        <button type="button" class:list={['btn art-open', work.id === 'hodoite-amu' ? 'btn-quiet' : 'btn-hi']} id="art-open">{touch ? '画面いっぱいで、さわる' : '画面いっぱいで見る'}</button>
         {(!prints || prints.length > 1) && (
           <button type="button" class="btn" id="reprint">
             {prints ? `ほかの1枚（ぜんぶで${prints.length}枚）` : (another ?? '別の絵にする')}

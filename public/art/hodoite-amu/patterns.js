@@ -177,5 +177,5 @@
     }
   }
 
-  window.KNIT_PATTERNS = { MOTIFS, PALETTES, write };
+  window.KNIT_PATTERNS = { MOTIFS, BORDERS, PALETTES, write, contrast: (pal, g) => pal.map((_, i) => i).filter((i) => i !== 5 && Math.abs(lum(pal[i]) - lum(pal[g])) > 62).sort((a, b) => Math.abs(lum(pal[b]) - lum(pal[g])) - Math.abs(lum(pal[a]) - lum(pal[g]))) };
 })();

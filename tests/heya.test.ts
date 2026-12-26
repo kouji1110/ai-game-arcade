@@ -9,10 +9,12 @@ const stock: Stock = {
   cases: [t('bucho'), t('funa')],
   tools: [t('cake'), t('kagi'), t('kagu')],
   films: [{ ...t('film'), length: 200 }],
+  diary: t('nikki'),
+  lab: [{ id: 'bus', answer: 2, kame: 2 }, { id: 'ari', answer: 1, kame: 2 }, { id: 'michi', answer: 0, kame: 1 }],
 };
 const room = (store: Record<string, unknown>) => {
   const kept = Object.fromEntries(Object.entries(store).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)]));
-  return roomOf(stock, Object.keys(kept), (k) => kept[k] ?? null);
+  return roomOf(stock, Object.keys(kept), (k) => kept[k] ?? null, Date.parse('2026-12-26T12:00:00+09:00'));
 };
 
 describe('あなたの部屋', () => {
@@ -57,6 +59,22 @@ describe('あなたの部屋', () => {
   it('hangs a game that was only opened, last, and counts a person on the desk and in a frame once', () => {
     const r = room({ 'aga-machi': ['/bus/', '/stories/x/'], 'arcade:record:neko': { label: '10点', updatedAt: 1 }, 'aga-lives': { mulu: { read: 1, seen: 3, at: 7 } } });
     expect(r.posters.map((p) => p.note)).toEqual(['10点', '記録はまだ']);
+    expect(thingsIn(r)).toBe(3);
+  });
+
+  it('keeps the diary on the desk until its last page, and says when the next one comes', () => {
+    const desk = (last: object) => room({ 'aga-nikki': [{ d: '2026-12-24', on: '2026-12-24', a: 1 }, last] }).desk.map((o) => [o.far, o.go]);
+    expect(desk({ d: '2026-12-25' })).toEqual([['14ページのうち2ページめ', '返事を書く']]);
+    expect(desk({ d: '2026-12-25', on: '2026-12-25', a: 1 })).toEqual([['14ページのうち2ページめ', '次のページを開く']]);
+    expect(desk({ d: '2026-12-26', on: '2026-12-26', a: 1 })).toEqual([['14ページのうち2ページめ。次はあした', '読みかえす']]);
+    expect(room({ 'aga-nikki': Array.from({ length: 14 }, () => ({ d: '2026-12-01', on: '2026-12-01', a: 1 })) }).desk).toEqual([]);
+  });
+
+  it('counts guesses that were put to the test, against the tortoise, and pins the newest picture first', () => {
+    expect(room({ 'aga-lab': { bus: { pick: 0, seen: false }, ari: { pick: -1, seen: true } } }).lab).toBeNull();
+    const r = room({ 'aga-lab': { bus: { pick: 0, seen: true }, ari: { pick: 1, seen: true } }, 'aga-album': ['a', 'b'].map((id) => ({ id, slug: 'neko', day: '2026-12-26', text: id })) });
+    expect(r.lab).toEqual({ tried: 2, right: 1, kame: 1 });
+    expect(r.shots.map((s) => s.id)).toEqual(['b', 'a']);
     expect(thingsIn(r)).toBe(3);
   });
 

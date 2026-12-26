@@ -1,4 +1,4 @@
-import { STAGES, broken, daily, donors, fewest, flow, heart, inside, join, makeRoom, pair, place, scatter, turn, unplace, whole, why } from './logic.js';
+import { STAGES, broken, daily, donors, fewest, flow, headStart, heart, inside, join, makeRoom, pair, place, scatter, turn, unplace, whole, why } from './logic.js';
 import { ART_NAMES, EDGE, GOLD, goldSegs, mended, outline, patch, plateArt, rimPath } from './draw.js';
 import { hush, sfx, sound } from './sound.js';
 
@@ -142,9 +142,10 @@ function drop() {
   const s = scatter(table.plates, { w, h, seed, turned: !first });
   if (first) turn(s.groups[s.groups.length - 1], 6, heart(table, s.groups[s.groups.length - 1]));
   table.groups = s.groups;
+  table.given = spec.given ? headStart(table, spec.given, w, h) : 0;
   for (const g of table.groups) {
     const l = late[g.plate];
-    const p = table.plates[g.plate].pieces[g.ids[0]].c;
+    const p = unplace(g, heart(table, g));
     g.fly = { x: (l.x + p[0] * l.R - view.x) / view.S, y: (l.y + p[1] * l.R - view.y) / view.S, s: l.R / view.S };
   }
   $('moto').replaceChildren(before(spec.plates[0], 120));
@@ -159,7 +160,7 @@ const lost = () => table.plates.findIndex((p) => p.lost >= 0);
 
 /* ---- つなぐ ---- */
 // はじめの1枚は、指が少しずれてもつながる
-const tol = () => Math.max((spec.id === 'sakana' ? 28 : 17) / view.S, 0.095);
+const tol = () => Math.max((spec.id === 'sakana' ? 36 : 25) / view.S, 0.095);
 function settle(g, turnOnly) {
   fitIn(g, turnOnly);
   if (phase !== 'mend') return;
@@ -700,7 +701,8 @@ function frame(t) {
       for (const g of table.groups) g.fly = null;
       setPhase('mend');
       if (hintStep === 0) teach();
-      else if (spec.id === 'mae') tell('前の金の線は、となりのかけらへ続いている');
+      else if (spec.id === 'mae') tell('3つはつないであります。前の金の線をたどって、となりへ');
+      else if (table.given) tell('3つはつないであります。そのとなりから');
       else if (mode.kind === 'free') status();
     }
     return;
@@ -791,7 +793,7 @@ function finish() {
   setPhase('done');
   stand();
   sfx.done();
-  const min = fewest(table.plates);
+  const min = fewest(table.plates) - (table.given ?? 0);
   const p = table.plates[Math.max(0, lost())];
   const rec = { m: moves, patch: p.patch ? { ...p.patch } : null };
   const old = mode.kind === 'stage' ? save.best[spec.id] : mode.kind === 'daily' && save.day?.date === today() ? save.day : null;

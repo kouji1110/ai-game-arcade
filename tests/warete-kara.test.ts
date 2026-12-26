@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { STAGES, broken, daily, donors, fewest, flow, heart, inside, join, pair, place, scatter, turn, unplace, whole, why } from '../public/play/warete-kara/logic.js';
+import { STAGES, broken, daily, donors, fewest, flow, headStart, heart, inside, join, pair, place, scatter, turn, unplace, whole, why } from '../public/play/warete-kara/logic.js';
 
 type Piece = { outline: [number, number][]; area: number; next: number[] };
 const days = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2026, 11, 25 + i)).toISOString().slice(0, 10));
@@ -100,5 +100,18 @@ describe('割れてからの皿', () => {
       expect(d).not.toContain(p.art);
     }
     expect(new Set(days.slice(9, 19).map((d) => daily(d).plates[0]!.art)).size).toBe(10);
+  });
+
+  it('starts the two hardest plates with three pieces joined, nothing under them, on every shape of table', () => {
+    for (const q of STAGES.filter((x) => x.given))
+      for (const [w, h] of [[2.5, 4.1], [3, 4], [4.6, 2.7]] as const) {
+        const table = scatter(q.plates.map(broken), { w, h, seed: 9 });
+        const n = table.groups.length;
+        expect(headStart(table, q.given!, w, h), `${q.id} ${w}×${h}`).toBe(2);
+        expect(table.groups).toHaveLength(n - 2);
+        const big = table.groups.find((g) => g.ids.length === 3)!;
+        // They really lie edge to edge: nothing is left to join inside, and each has a neighbour among the others.
+        for (const id of big.ids) expect(table.plates[0]!.pieces[id]!.next.some((j: number) => big.ids.includes(j))).toBe(true);
+      }
   });
 });

@@ -2,14 +2,17 @@
  * あなたの部屋 (/heya/): what this browser holds, as things in a room. Everything that can be gone on with lies on the desk,
  * the newest on top; games hang on the wall, finished books stand on the shelf. Nothing is stored for it and nothing is sent.
  */
+import { parseShots, type Shot } from './album';
 import { DAILY_PREFIX, parseDays } from './daily';
 import { parseFavs } from './favorites';
 import { filmPlace, parseFilmMemory } from './film/memory';
+import { parseGuesses } from './lab/guess';
 import { lifeNews, nextAge, parseLifeShiori } from './life-shiori';
+import { PAGE_COUNT, parseBook, platformDay, waiting } from './nikki';
 import { RECORD_PREFIX, parseRecord } from './records';
 import { parseShiori, resumePosition, shioriState } from './shiori';
 import { parseBeen } from './machi-been';
-import { FAV_KEY, FILM_KEY, LIFE_SHIORI_KEY, MACHI_KEY, SHIORI_KEY, USO_KEY } from './storage-keys';
+import { ALBUM_KEY, FAV_KEY, FILM_KEY, LAB_KEY, LIFE_SHIORI_KEY, MACHI_KEY, NIKKI_KEY, SHIORI_KEY, USO_KEY } from './storage-keys';
 import { parseUso } from './uso';
 
 /** A work as the page hands it over: where it is, what it is called, its picture. */
@@ -29,10 +32,13 @@ export interface Stock {
   tools: readonly Thing[];
   /** `length` in seconds. */
   films: readonly (Thing & { length: number })[];
+  diary: Thing;
+  /** The right choice of each experiment, and the one カメの部長 took. */
+  lab: readonly { id: string; answer: number; kame: number }[];
 }
 /** Something begun and not ended. */
 export interface Open extends Thing {
-  kind: '小説' | 'いくつもの一生' | 'うそさがし' | '映画';
+  kind: '小説' | 'いくつもの一生' | 'うそさがし' | '映画' | '交換日記';
   /** How far: 「42%まで読みました」. */
   far: string;
   go: string;
@@ -46,6 +52,10 @@ export interface Room {
   frames: (Thing & { note: string; hue: number })[];
   solved: Thing[];
   tools: Thing[];
+  /** Pictures out of games, the newest first. */
+  shots: Shot[];
+  /** Guesses in the laboratory that have been put to the test; null before the first. */
+  lab: { tried: number; right: number; kame: number } | null;
   /** Days on which a daily puzzle was solved. */
   days: string[];
 }
@@ -82,8 +92,16 @@ function livesOf(stock: Stock, read: Read): { open: Open[]; frames: Room['frames
   };
 }
 
+function diaryOf(stock: Stock, read: Read, now: number): Open[] {
+  const book = parseBook(read(NIKKI_KEY));
+  const state = waiting(book, platformDay(now));
+  if (state === 'none' || state === 'done') return [];
+  const go = { new: '次のページを開く', open: '返事を書く', later: '読みかえす' }[state];
+  return [{ ...stock.diary, kind: '交換日記', far: `${PAGE_COUNT}ページのうち${book.length}ページめ${state === 'later' ? '。次はあした' : ''}`, go, at: state === 'later' ? 0 : Date.parse(`${book.at(-1)!.d}T00:00:00+09:00`) }];
+}
+
 /** The room as it stands now. `keys` are all the names in the browser's store. */
-export function roomOf(stock: Stock, keys: readonly string[], read: Read): Room {
+export function roomOf(stock: Stock, keys: readonly string[], read: Read, now = Date.now()): Room {
   const books = booksOf(stock, read);
   const lives = livesOf(stock, read);
   const uso = parseUso(read(USO_KEY));
@@ -91,6 +109,9 @@ export function roomOf(stock: Stock, keys: readonly string[], read: Read): Room 
   const favs = parseFavs(read(FAV_KEY));
   const cases = stock.cases.filter((c) => uso[c.id] && uso[c.id].tries + uso[c.id].hints > 0 && !uso[c.id].done);
   const films = stock.films.filter((f) => filmPlace(film[f.id] ?? 0, f.length) > 0);
+
+  const guesses = parseGuesses(read(LAB_KEY));
+  const tried = stock.lab.filter((e) => guesses[e.id]?.seen && guesses[e.id]!.pick >= 0);
 
   const been = parseBeen(read(MACHI_KEY));
   const posters = stock.games
@@ -102,7 +123,7 @@ export function roomOf(stock: Stock, keys: readonly string[], read: Read): Room 
   return {
     // The marks of books and lives know when they were made; a case and a film do not, and lie under them.
     desk: [
-      ...[...books.open, ...lives.open].toSorted((a, b) => b.at - a.at),
+      ...[...books.open, ...lives.open, ...diaryOf(stock, read, now)].toSorted((a, b) => b.at - a.at),
       ...cases.map((c) => ({ ...c, kind: 'うそさがし' as const, far: `${uso[c.id].tries}回答えました`, go: '続きをさがす', at: 0 })),
       ...films.map((f) => ({ ...f, kind: '映画' as const, far: `${Math.floor(film[f.id] / 60)}分${Math.floor(film[f.id] % 60)}秒まで見ました`, go: '続きを見る', at: 0 })),
     ],
@@ -111,12 +132,14 @@ export function roomOf(stock: Stock, keys: readonly string[], read: Read): Room 
     frames: lives.frames,
     solved: stock.cases.filter((c) => uso[c.id]?.done === 'found'),
     tools: stock.tools.filter((t) => keys.some((k) => k === `tool:${t.id}` || k.startsWith(`tool:${t.id}:`) || (t.id === 'kagi' && k === 'aga-kagi'))),
+    shots: parseShots(read(ALBUM_KEY)).toReversed(),
+    lab: tried.length ? { tried: tried.length, right: tried.filter((e) => guesses[e.id]!.pick === e.answer).length, kame: tried.filter((e) => e.kame === e.answer).length } : null,
     days: [...new Set(keys.filter((k) => k.startsWith(DAILY_PREFIX)).flatMap((k) => parseDays(read(k))))].toSorted(),
   };
 }
 
 /** A person half read lies on the desk and stands in a frame, and is one thing all the same. */
-export const thingsIn = (r: Room): number => new Set([r.desk, r.posters, r.shelf, r.frames, r.solved, r.tools].flat().map((t) => t.href.split('#')[0])).size + (r.days.length ? 1 : 0);
+export const thingsIn = (r: Room): number => new Set([r.desk, r.posters, r.shelf, r.frames, r.solved, r.tools].flat().map((t) => t.href.split('#')[0])).size + r.shots.length + (r.lab ? 1 : 0) + (r.days.length ? 1 : 0);
 
 /** The cells of a month, Sunday first: `null` before the 1st. */
 export function monthCells(ymd: string): (string | null)[] {

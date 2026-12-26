@@ -36,7 +36,8 @@
 
 .shelf-mark[data-state='done'],
 .ep-mark[data-state='done'] {
-  background: color-mix(in srgb, var(--ok) 14%, transparent);
+  /* A ground of its own: it hangs on walls of every colour. */
+  background: var(--bg);
   color: var(--ok);
 }
 

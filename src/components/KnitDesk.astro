@@ -1,0 +1,170 @@
+---
+import { CHART, LINE, LINES } from '../lib/knit';
+
+/**
+ * Beside 「ほどいて、編む」: three short lines and a small picture, which the needles then knit into the wool. The link that
+ * comes out carries them behind its #, and whoever opens it sees them knitted stitch by stitch.
+ */
+---
+
+<form class="knit" data-knit>
+  <p class="knit-got" data-knit-got hidden>だれかから編みものがとどきました。</p>
+  <label for="knit-text">好きな言葉を編む</label>
+  <textarea id="knit-text" rows="3" maxlength="24" placeholder={'おかあさん\nありがとう'} aria-describedby="knit-say" autocomplete="off" enterkeyhint="enter"></textarea>
+  <details data-knit-more>
+    <summary>絵も入れる</summary>
+    <canvas width={CHART.cols * 32} height={CHART.rows * 25} tabindex="0" role="img" aria-label="編む絵。矢印キーで動いて、スペースで色をぬります。" data-knit-chart></canvas>
+    <div class="knit-wools" role="group" aria-label="毛糸の色">
+      <button type="button" data-wool="#" aria-pressed="true" aria-label="1つめの色"><i></i></button>
+      <button type="button" data-wool="o" aria-pressed="false" aria-label="2つめの色"><i></i></button>
+      <button type="button" data-wool="." aria-pressed="false">けす</button>
+      <button type="button" data-knit-heart>ハート</button>
+      <button type="button" data-knit-clear>ぜんぶけす</button>
+    </div>
+  </details>
+  <div class="knit-go">
+    <button type="submit" class="btn btn-hi">編む</button>
+    <button type="button" class="btn btn-quiet" data-knit-send hidden>編んで送る</button>
+  </div>
+  <p class="knit-say" id="knit-say" data-knit-say aria-live="polite">{LINE}字ずつ{LINES}行まで。</p>
+</form>
+
+<script>
+  import { onPage } from '../lib/page-life';
+  import { knitDesk } from '../scripts/knit-desk';
+
+  onPage('knit-desk', (signal) => knitDesk(signal));
+</script>
+
+<style>
+  /* The desk grows when the picture is opened: the wool stays where it is, and stays in sight. */
+  @media (min-width: 1000px) {
+    :global(.hall:has(.knit) .art-stage) {
+      position: sticky;
+      top: calc(var(--header-h) + 24px);
+      align-self: start;
+    }
+  }
+
+  .knit {
+    margin-top: 20px;
+  }
+
+  .knit-got {
+    margin: 0 0 14px;
+    font-family: var(--display);
+    font-size: var(--fs-lg);
+    font-weight: 800;
+    line-height: 1.4;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+
+  textarea {
+    display: block;
+    width: 100%;
+    padding: 12px 16px;
+    border: 0;
+    border-radius: var(--r-md);
+    background: #fff;
+    color: #0f1014;
+    font: inherit;
+    font-size: var(--fs-lg);
+    font-weight: 700;
+    line-height: 1.5;
+    resize: none;
+    /* Three lines are all there is: nothing in it scrolls, so a finger on it moves the page. */
+    overflow: hidden;
+  }
+
+  textarea::placeholder {
+    color: #6b6558;
+    font-weight: 400;
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  summary::before {
+    content: '＋';
+    margin-right: 6px;
+  }
+
+  [open] > summary::before {
+    content: '−';
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    max-width: 360px;
+    border-radius: 6px;
+    cursor: crosshair;
+    touch-action: pan-y;
+  }
+
+  .knit-wools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 4px;
+  }
+
+  .knit-wools button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: var(--c-face);
+    color: var(--c);
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .knit-wools button:has(i) {
+    padding: 0 9px;
+  }
+
+  .knit-wools i {
+    display: block;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--wool);
+  }
+
+  .knit-wools [aria-pressed='true'] {
+    outline: 3px solid var(--c);
+    outline-offset: -3px;
+  }
+
+  .knit-go {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .knit-go .btn {
+    min-height: 48px;
+    padding: 0 26px;
+  }
+
+  .knit-say {
+    min-height: 1.7em;
+    margin: 8px 0 0;
+    font-size: var(--fs-sm);
+  }
+</style>

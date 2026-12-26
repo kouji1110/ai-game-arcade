@@ -6,6 +6,8 @@ import { jstDay } from '../lib/dates';
 import { showings } from '../lib/eiga';
 import { publishedGames } from '../lib/games';
 import type { Stock } from '../lib/heya';
+import { KAME } from '../lib/lab/guess';
+import { EXPERIMENTS } from '../lib/lab/list';
 import { lifeEntries, lifeHues, publishedPeople } from '../lib/lives';
 import { coverPath, filmPath, gamePath, joinBase, lifePath, mysteryCoverPath, portraitPath, storyPath, toolPath, usoPath } from '../lib/paths';
 import { pic, picAt } from '../lib/pic';
@@ -22,6 +24,8 @@ const base = import.meta.env.BASE_URL;
 const people = publishedPeople(await getCollection('people'));
 const chapters = await getCollection('chapters');
 const hues = lifeHues(people);
+/** The notebook of the diary: nothing on it but a strip for a name, as the two of them left it. */
+const NOTEBOOK = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 200'><path d='M0 0h150v200H0z' fill='#c9583f'/><path d='M0 0h20v200H0z' fill='#8f3424'/><path d='M42 34h86v46H42z' fill='#fff6e3'/><path d='M54 50h60M54 64h38' stroke='#b9a98c' stroke-width='3'/><path d='M98 0h15v132l-7.5-9-7.5 9z' fill='#f2c14e'/></svg>";
 const stock: Stock = {
   games: publishedGames(await getCollection('games')).map((g) => ({ id: g.id, href: gamePath(base, g.id), title: g.data.title, pic: picAt(`/play/${g.id}/poster.jpg`, 240) })),
   books: shelfEntries(publishedStories(await getCollection('stories'))).flatMap((e) =>
@@ -33,6 +37,8 @@ const stock: Stock = {
   cases: publishedUso().map((u) => ({ id: u.slug, href: usoPath(base, u.slug), title: u.title, pic: picAt(mysteryCoverPath(base, u.slug), 240) })),
   tools: publishedTools().map((t) => ({ id: t.slug, href: toolPath(base, t.slug), title: t.title, pic: picAt(`/tools/thumbs/${t.slug}.jpg`, 240) })),
   films: showings().map((f) => ({ id: f.slug, href: filmPath(base, f.slug), title: f.title, pic: picAt(f.still, 360), length: f.length.split(':').reduce((n, x) => n * 60 + Number(x), 0) })),
+  diary: { id: 'nikki', href: joinBase(base, 'nikki/'), title: 'あしたの人と、交換日記', pic: `data:image/svg+xml,${encodeURIComponent(NOTEBOOK)}` },
+  lab: EXPERIMENTS.flatMap((e) => (e.ask ? [{ id: e.slug, answer: e.ask.answer, kame: KAME[e.slug] ?? -1 }] : [])),
 };
 const week = weekOf(jstDay(new Date()));
 ---
@@ -94,6 +100,20 @@ const week = weekOf(jstDay(new Date()));
       <h2 id="hy-wall-t">遊んだゲーム<span class="num" data-hy-n></span></h2>
       <ul data-hy-list></ul>
       <button class="btn btn-quiet" type="button" data-hy-more="posters" hidden></button>
+    </section>
+
+    <section class="hy-shots" data-hy-box="shots" hidden aria-labelledby="hy-shots-t">
+      <h2 id="hy-shots-t">ゲームで撮れた写真<span class="num" data-hy-n></span></h2>
+      <ul data-hy-list></ul>
+      <a class="btn btn-quiet" href={joinBase(base, 'games/album/')}>アルバムを開く</a>
+    </section>
+
+    <section class="hy-board" data-hy-box="lab" hidden aria-labelledby="hy-board-t">
+      <a href={joinBase(base, 'lab/')}>
+        <h2 id="hy-board-t">勘で答えた実験</h2>
+        <p><span>あなた</span><b class="num" data-hy-right></b><span>カメの部長</span><b class="num" data-hy-kame></b></p>
+        <small data-hy-tried></small>
+      </a>
     </section>
 
     <section class="hy-frames" data-hy-box="frames" hidden aria-labelledby="hy-frames-t">

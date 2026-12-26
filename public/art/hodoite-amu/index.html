@@ -13,6 +13,7 @@
 <body>
 <canvas width="1200" height="1200" role="img" aria-label="毛糸の編みもの。目にさわると、そこまでほどけて、ちがう柄で編みなおされます。"></canvas>
 <script src="patterns.js"></script>
+<script src="words.js"></script>
 <script>
 (() => {
   const { PALETTES, write } = window.KNIT_PATTERNS;
@@ -581,10 +582,41 @@
 
   // ---------- behaviour ----------
   function rest(ms) {
-    nextAuto = calm.matches ? Infinity : performance.now() + ms;
+    nextAuto = calm.matches || said ? Infinity : performance.now() + ms;
+  }
+
+  // Words and a picture of somebody's own, from the page around the work: they come back every time the wool is knitted again.
+  let said = null, saidRows = null, turns = 0;
+  function compose(r) {
+    // The first time in the same wool for everybody: who gets the link sees what was sent.
+    const rn = mulberry(SEED * 7919 + (said ? 5000 + turns++ : gen) * 104729 + r);
+    if (said && !(saidRows && saidRows[1] <= r)) {
+      saidRows = window.KNIT_WORDS.write(grid, kind, COLS, ROWS, r, rn, pal, (g) => window.KNIT_PATTERNS.contrast(pal, g), said);
+      if (saidRows) { api.tell?.('knit', window.KNIT_WORDS.wool); return; }
+    }
+    write(grid, kind, COLS, ROWS, r, rn, pal, pstate, notes);
+  }
+  /** `now`: already knitted when the picture appears. */
+  function say(words, now) {
+    said = words && (words.lines.length || words.chart) ? words : null;
+    saidRows = null;
+    turns = 0;
+    if (now) {
+      count = 5 * COLS; syncRows();
+      pin = null; gen++;
+      compose(5);
+      count = N; syncRows(); resetRope(); rest(22000); wake();
+      api.tell?.('done');
+      return;
+    }
+    if (mode === 'unravel') target = 5 * COLS;
+    else unravelTo(5);
+    wake();
   }
 
   function unravelTo(row) {
+    // Half a word says something else: the wool runs on to the foot of it.
+    if (saidRows && row < saidRows[1] && row > saidRows[0]) row = 5;
     target = Math.max(5, row) * COLS;
     if (target >= count) return;
     if (mode !== 'unravel') { mode = 'unravel'; modeT = 0; acc = 0; }
@@ -597,7 +629,7 @@
     const r = Math.floor(count / COLS);
     if (pin && r <= pin.row) pin = null;
     pstate.ranOut = gen % 3 !== 0;
-    write(grid, kind, COLS, ROWS, r, mulberry(SEED * 7919 + gen * 104729 + r), pal, pstate, notes);
+    compose(r);
     mode = 'knit'; modeT = -0.5; acc = 0;
   }
 
@@ -631,7 +663,7 @@
         if (count % 4 === 0) { hist.unshift(colourAt(count)); hist.length = P; }
       }
       syncRows();
-      if (count >= N) { mode = 'rest'; rest(22000 + Math.random() * 16000); }
+      if (count >= N) { mode = 'rest'; rest(22000 + Math.random() * 16000); if (said) api.tell?.('done'); }
     }
     return true;
   }
@@ -725,8 +757,8 @@
   draw(performance.now());
   rest(8000);
 
-  window.__knit = {
-    SEED, notes, times, pal,
+  const api = window.__knit = {
+    SEED, notes, times, pal, say,
     get pin() { return pin; }, get count() { return count; }, get mode() { return mode; },
     at: (c, r) => { const b = canvas.getBoundingClientRect(), k = Math.min(b.width, b.height) / S; return { x: b.left + (b.width - S * k) / 2 + (sx(r, c) + W / 2) * k, y: b.top + (b.height - S * k) / 2 + (cellY(r, c) + H / 2) * k }; },
   };
