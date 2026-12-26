@@ -69,7 +69,7 @@ function promise(s, who, hand, now, vis, deep) {
   return sum / 1000;
 }
 
-/** コンピューターの一打。{ t, riichi }。mode 'wait': 待ちが悪いうちは、リーチしない */
+/** コンピューターの一打。{ t, riichi }。mode 'wait': 待ちが悪いうちは、リーチしない。'dama': さいごまで、だまっている */
 export function choose(s, who, { deep = false, mode = '' } = {}) {
   const hand = s.hands[who], vis = seen(s, who);
   if (s.riichi[who] >= 0) return { t: s.drawn, riichi: false };
@@ -105,7 +105,7 @@ export function choose(s, who, { deep = false, mode = '' } = {}) {
     const waits = accepts(hand, 0), live = waits.reduce((n, t) => n + Math.max(0, 4 - vis[t]), 0);
     const out = waits.some((t) => t === pick.t || s.rivers[who].some((d) => d.t === t));
     hand[pick.t]++;
-    riichi = live > 0 && (!out || live > 4) && !(mode === 'wait' && live < 5);
+    riichi = live > 0 && (!out || live > 4) && mode !== 'dama' && !(mode === 'wait' && live < 5);
   }
   return { t: pick.t, riichi };
 }

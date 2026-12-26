@@ -25,13 +25,13 @@ await new Promise((done) => server.listen(0, '127.0.0.1', done));
 const browser = await chromium.launch();
 const jobs = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(SPOTS);
 
-async function pictureOf(slug, seed, still) {
+async function pictureOf(slug, { seed, still, meet }) {
   const work = JSON.parse(readFileSync(join(root, 'art', slug, 'work.json'), 'utf8'));
   if (work.prints) return sharp(join(root, 'art', slug, 'prints', `${String(seed).padStart(4, '0')}.jpg`)).toBuffer();
   const [w, h] = work.aspectRatio.split(':').map(Number);
   const width = w >= h ? 1000 : 750;
   const page = await browser.newPage({ viewport: { width, height: Math.round((width * h) / w) }, deviceScaleFactor: 3 });
-  await page.goto(`http://127.0.0.1:${server.address().port}/art/${slug}/?seed=${seed}${still ? '&still' : ''}`);
+  await page.goto(`http://127.0.0.1:${server.address().port}/art/${slug}/?seed=${seed}${still ? '&still' : ''}${meet ? '&meet' : ''}`);
   await page.waitForTimeout(3000);
   const shot = await page.screenshot();
   await page.close();
@@ -41,13 +41,16 @@ await Promise.all([0, 1, 2].map(async () => {
   while (jobs.length) {
     const slug = jobs.shift();
     if (!SPOTS[slug]) throw new Error(`no spot for ${slug}`);
-    const { seed, x, y, side: part, still } = SPOTS[slug];
-    const picture = await pictureOf(slug, seed, still);
-    const { width, height } = await sharp(picture).metadata();
-    const side = Math.round(width * part);
-    const at = (middle, whole) => Math.round(Math.min(whole - side, Math.max(0, middle * whole - side / 2)));
-    await sharp(picture).extract({ left: at(x, width), top: at(y, height), width: side, height: side }).resize(SIDE, SIDE, { kernel: 'lanczos3' })
-      .jpeg({ quality: 86, mozjpeg: true }).toFile(join(root, 'art', slug, 'near.jpg'));
+    // `more`: other numbers, or other corners, hung in a row under it as near-2.jpg, near-3.jpg …
+    for (const [i, spot] of [SPOTS[slug], ...(SPOTS[slug].more ?? [])].entries()) {
+      const { x, y, side: part, flip } = spot, size = i ? 840 : SIDE;
+      const picture = await pictureOf(slug, spot);
+      const { width, height } = await sharp(picture).metadata();
+      const side = Math.round(width * part);
+      const at = (middle, whole) => Math.round(Math.min(whole - side, Math.max(0, middle * whole - side / 2)));
+      await sharp(picture).extract({ left: at(x, width), top: at(y, height), width: side, height: side }).resize(size, size, { kernel: 'lanczos3' }).flip(Boolean(flip))
+        .jpeg({ quality: 86, mozjpeg: true }).toFile(join(root, 'art', slug, i ? `near-${i + 1}.jpg` : 'near.jpg'));
+    }
   }
 }));
 await browser.close();

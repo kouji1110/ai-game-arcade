@@ -200,9 +200,47 @@ globalThis.MIZU = (() => {
   const swims = (who) => who === 'fish';
 
   /** The walker, drawn into a small sheet AW × AH with its feet at the lower edge. */
-  const AW = 260, AH = 240;
-  function actor(ctx, year, t) {
-    const who = AGES[ageAt(year)].who, w = walk(t, year), c = ctx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, AW, AH); c.lineCap = 'round'; c.lineJoin = 'round';
+  const AW = 290, AH = 278;
+  /** What somebody of each age holds up when they find out that they are being looked at (even years, odd years). null: they have no letters yet, or no hands. */
+  const NOTES = {
+    tateana: null, mori: null, shutter: null,
+    ta: ['田', 'かえる'], yashiro: ['どなた', '神さま？'], chaya: ['だんご|いる？', '峠は|あっち'], kura: ['しょうゆ|たりてる？', 'そちらは|雨？'], iin: ['くつ、|ぬれるよ', 'おだいじに'],
+    harappa: ['あそぼ', '下にも|空がある'], eiga: ['となり、|あいてます', 'いま、|デートです'], yu: ['いい湯|でした', '石けん|わすれた'], video: ['返す日、|きのうだった', '巻きもどして|来ました'],
+    parking: ['電波、|あります？', 'とれました'], ki: ['それ、|水たまり？', 'そこは|駐車場？'], tou: ['過去、|見つけた', '足もと|注意'], morifutatabi: ['字、|おぼえた', '人は|どこ？'],
+    umi: ['ここ、|海です', 'もう|ぬれない'], koori: ['すべった', 'そっちは|夏？'], kame: ['ゆっくりで|いいよ', '急いで|来ました'],
+  };
+  /** The words on the paper of that year, or null where it is a thing instead. */
+  const note = (year) => (year === 2026 ? 'あ、|どうも' : year === 9999 ? 'おかえり' : NOTES[AGES[ageAt(year)].id]?.[year % 2] ?? null);
+  const THING = { tateana: '板にかいた顔', mori: '花', shutter: '魚' };
+  /** In words, for whoever cannot see the picture. */
+  const shows = (year) => { const n = note(year); return n ? `「${n.replace('|', '')}」と書いた紙` : THING[AGES[ageAt(year)].id]; };
+  /** `met` (0–1): how far they have come in lifting it. */
+  function actor(ctx, year, t, met = 0) {
+    const who = AGES[ageAt(year)].who, w = walk(t, year), c = ctx, up = clamp(met) * (2 - clamp(met));
+    if (met > 0) { w.step = 0; w.hop = 0; w.look = 0; }
+    figure(c, year, t, who, w);
+    if (met <= 0) return w;
+    c.setTransform(1, 0, 0, 1, AW / 2, AH - 4);
+    const id = AGES[ageAt(year)].id, text = note(year), low = { cat: 66, fish: 128, penguin: 124, turtle: 122, deer: 146 }[who] ?? 158, x = who === 'deer' ? w.dir * 20 : 0;
+    c.globalAlpha = Math.min(1, met * 3);
+    if (!text && id !== 'tateana') { // in the mouth: a flower, a fish
+      const mx = w.dir * (id === 'mori' ? 88 : 46), my = id === 'mori' ? -128 : -42;
+      c.translate(mx, my); c.rotate(-0.5 * w.dir * up); c.scale(w.dir, 1);
+      if (id === 'mori') { c.strokeStyle = '#6fa055'; c.lineWidth = 6; c.beginPath(); c.moveTo(-6, 6); c.lineTo(22, -18); c.stroke(); for (let i = 0; i < 6; i++) { c.fillStyle = '#ffe9f0'; c.beginPath(); c.ellipse(28 + Math.cos(i * 1.047) * 12, -24 + Math.sin(i * 1.047) * 12, 9, 9, 0, 0, 7); c.fill(); } c.fillStyle = '#ffc83a'; c.beginPath(); c.arc(28, -24, 8, 0, 7); c.fill(); }
+      else { c.fillStyle = '#9fd0e6'; c.beginPath(); c.ellipse(16, 0, 30, 13, 0, 0, 7); c.moveTo(40, 0); c.lineTo(62, -16); c.lineTo(60, 14); c.fill(); c.fillStyle = '#17161c'; c.beginPath(); c.arc(-2, -3, 3, 0, 7); c.fill(); }
+      c.globalAlpha = 1; return w;
+    }
+    const lines = text ? text.split('|') : [], size = Math.min(44, 252 / Math.max(3, ...lines.map((l) => l.length))), wide = text ? Math.max(92, Math.max(...lines.map((l) => l.length)) * size + 26) : 104, high = text ? lines.length * size * 1.16 + 18 : 88;
+    const y = -(low + 6) - high + (1 - up) * 54, hand = who === 'fish' ? null : who === 'cat' ? null : { robot: '#9aa7a8', penguin: '#1d2836', turtle: '#8fae62', deer: null }[who] ?? (who === 'deer' ? null : '#e8b992');
+    if (hand) { c.strokeStyle = hand; c.lineWidth = 10; for (const k of [-1, 1]) { c.beginPath(); c.moveTo(k * 15, -low + 52); c.quadraticCurveTo(k * 44, -low + 34, k * 30, y + high - 4); c.stroke(); } }
+    c.fillStyle = text ? '#fffdf2' : '#8a6238'; c.fillRect(x - wide / 2, y, wide, high); c.fillStyle = '#0003'; c.fillRect(x - wide / 2, y + high - 4, wide, 4);
+    if (text) { c.fillStyle = '#17161c'; c.font = `800 ${size}px "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans CJK JP","Noto Sans JP","Yu Gothic",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; lines.forEach((l, i) => c.fillText(l, x, y + 11 + size * 1.16 * (i + 0.5))); }
+    else { c.strokeStyle = '#f2dcae'; c.lineWidth = 6; c.beginPath(); c.arc(0, y + 44, 31, 0, 7); c.moveTo(-11, y + 33); c.lineTo(-11, y + 40); c.moveTo(11, y + 33); c.lineTo(11, y + 40); c.moveTo(14, y + 52); c.arc(0, y + 50, 14, 0.15, 3); c.stroke(); }
+    c.globalAlpha = 1;
+    return w;
+  }
+  function figure(ctx, year, t, who, w) {
+    const c = ctx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, AW, AH); c.lineCap = 'round'; c.lineJoin = 'round';
     c.translate(AW / 2, AH - 4 - w.hop * 26 - (swims(who) ? 90 + Math.sin(t * 1.3) * 10 : 0)); c.scale(w.dir, 1);
     const s = w.step ? Math.sin(t * 7) : 0, INK = '#17161c', P = { hair: '#241c1c', skin: '#e8b992' };
     const L = (col, lw, ...p) => { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); p.forEach(([x, y], i) => (i ? c.lineTo(x, -y) : c.moveTo(x, -y))); c.stroke(); };
@@ -239,5 +277,5 @@ globalThis.MIZU = (() => {
   const STEPS = AGES.map((_, i) => i).sort((a, b) => { const k = (i) => (i <= 12 ? 12 - i : 12 + (AGES.length - i)); return k(a) - k(b); });
   function next(year, luck) { const at = STEPS.indexOf(ageAt(year)), i = STEPS[(at + 1) % STEPS.length]; if (i === 12) return 2026; const a = from(i), b = AGES[i].to; return a + Math.floor(luck * (b - a + 1)); }
 
-  return { W, H, AW, AH, TREE_X, AGES, ageAt, from, paint, lot, actor, walk, next, LOOP };
+  return { W, H, AW, AH, TREE_X, AGES, ageAt, from, paint, lot, actor, walk, note, shows, next, LOOP };
 })();

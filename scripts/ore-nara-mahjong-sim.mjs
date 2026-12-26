@@ -6,14 +6,18 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import { nameOf, spread, write } from '../public/play/ore-nara-mahjong/tiles.js';
-import { copy, dice, discard, finish, moves, redeal, takeTsumo, top } from '../public/play/ore-nara-mahjong/table.js';
-import { STAGES, keyOf, kind, options, table } from '../public/play/ore-nara-mahjong/stages.js';
+import { copy, dice, discard, finish, moves, redeal, takeTsumo, top, tsumo } from '../public/play/ore-nara-mahjong/table.js';
+import { STAGES as FIRST, keyOf, kind, options, table } from '../public/play/ore-nara-mahjong/stages.js';
+import { SECOND, call } from '../public/play/ore-nara-mahjong/second.js';
 
-export function world(w, o) {
+const STAGES = [...FIRST, ...SECOND];
+
+/** `dama`: whoever says nothing keeps quiet to the end (the second day asks just that). */
+export function world(w, o, dama = false) {
   const s = copy(w);
   if (o.win) return takeTsumo(s);
   discard(s, o);
-  return s.end ? s : finish(s, { deep: true, mode: o.riichi ? '' : 'wait' });
+  return s.end ? s : finish(s, { deep: true, mode: o.riichi ? '' : dama && o.n === 0 ? 'dama' : 'wait' });
 }
 /** Is this deal the one everybody would grumble about? */
 const drama = {
@@ -26,17 +30,28 @@ const drama = {
 };
 function run(id, rounds, seed) {
   const stage = STAGES.find((s) => s.id === id), base = table(stage), list = options(base);
-  if (stage.points) list.unshift({ win: true });
+  if (tsumo(base)) list.unshift({ win: true });
   const tally = list.map(() => new Map());
   let done = 0;
   for (let i = 0; done < rounds; i++) {
     const w = redeal(base, dice(seed + i));
     if (!w) continue;
     done++;
-    list.forEach((o, k) => { const s = world(w, o), v = stage.points ? Number(top(s)) : Math.round(moves(s)[0] / 100); tally[k].set(v, (tally[k].get(v) ?? 0) + 1); });
+    list.forEach((o, k) => { const s = world(w, o, Boolean(stage.caller)), v = stage.points ? Number(top(s)) : Math.round(moves(s)[0] / 100); tally[k].set(v, (tally[k].get(v) ?? 0) + 1); });
   }
   const all = Object.fromEntries(list.map((o, k) => [keyOf(o), [...tally[k]].sort((a, b) => a[0] - b[0]).flat()]));
   let day = null;
+  if (stage.caller) {
+    // A day on which the best discard loses and the one of the caller wins: that is when it is hard to stand by it.
+    const mean = (l) => { let n = 0; for (let i = 0; i < l.length; i += 2) n += l[i] * l[i + 1]; return n; };
+    const by = (key) => list.find((o) => keyOf(o) === key), good = list.filter((o) => !o.win).sort((a, b) => mean(all[keyOf(b)]) - mean(all[keyOf(a)]))[0], voice = call(stage, keyOf(good)).key;
+    const well = (w, o) => { const s = world(w, o, true); return stage.points ? top(s) : moves(s)[0] > 0; };
+    for (let i = 0; i < 20000 && !day; i++) {
+      const w = redeal(base, dice(900000 + i));
+      if (w && !well(w, good) && well(w, by(voice))) day = [...w.hands.slice(1).map((h) => write(spread(h))), w.wall.map(nameOf).join(''), nameOf(w.ura)];
+    }
+    return { all, day };
+  }
   const pro = { t: kind(stage.pro.t), riichi: stage.pro.riichi };
   for (let i = 0; i < 20000 && !day; i++) {
     const w = redeal(base, dice(900000 + i));
@@ -57,7 +72,7 @@ else if (process.argv[1]?.endsWith('ore-nara-mahjong-sim.mjs')) {
       const r = await new Promise((ok, no) => { const w = new Worker(new URL(import.meta.url), { workerData: { id: stage.id, rounds, seed } }); w.once('message', ok); w.once('error', no); });
       old[stage.id] = r;
       const mean = (l) => { let n = 0, sum = 0; for (let i = 0; i < l.length; i += 2) { n += l[i + 1]; sum += l[i] * l[i + 1]; } return sum / n; };
-      const p = `${kind(stage.pro.t)}${stage.pro.riichi ? 'r' : ''}`;
+      const p = stage.pro ? keyOf({ t: kind(stage.pro.t), riichi: stage.pro.riichi }) : '';
       console.log(`${stage.id}${r.day ? '' : '  NO DAY FOUND'}\n  ${Object.entries(r.all).map(([k, l]) => [k, mean(l)]).sort((a, b) => b[1] - a[1]).map(([k, m]) => `${k === p ? 'PRO ' : ''}${k === 'win' ? '上がる' : nameOf(parseInt(k, 10)) + (k.endsWith('r') ? 'リーチ' : '')} ${stage.points ? Math.round(m * 1000) : Math.round(m * 100)}`).join('  ')}`);
     }
   }));

@@ -188,9 +188,10 @@ function said(/** @type {string} */ slug, /** @type {string[]} */ files) {
 function mahjong() {
   const text = readFileSync('public/play/ore-nara-mahjong/stages.js', 'utf8');
   const big = [...text.matchAll(/ name: '([^']*)'|grumble: '([^']*)'/g)].map((m) => m[1] ?? m[2]).join('');
+  const second = readFileSync('public/play/ore-nara-mahjong/second.js', 'utf8'), names = [...second.matchAll(/ name: '([^']*)'/g)].map((m) => m[1]).join('');
   const how = /^\$\('goHow'\).*$/m;
-  const own = ['index.html', 'game.js', 'sums.js', 'tiles.js'].map((f) => readFileSync(`public/play/ore-nara-mahjong/${f}`, 'utf8')).join('\n').replace(how, '').replace(/\/\*[\s\S]*?\*\/|(^|[^:'"])\/\/.*/g, '$1');
-  return [...new Set(`0123456789/ +−,、。「」・！${big}${(own.match(/[\u3000-\u30ff\u4e00-\u9fff々！？…]/g) ?? []).join('')}`)].sort().join('');
+  const own = ['index.html', 'game.js', 'sums.js', 'tiles.js'].map((f) => readFileSync(`public/play/ore-nara-mahjong/${f}`, 'utf8')).join('\n').replace(how, '').replace(/<p class="(?:lead|luck)">.*?<\/p>/g, '').replace(/^ *say\((?!.*<q>).*\);$/gm, '').replace(/\/\*[\s\S]*?\*\/|(^|[^:'"])\/\/.*/g, '$1');
+  return [...new Set(`0123456789/ +−,、。「」・！${big}${names}${(own.match(/[\u3000-\u30ff\u4e00-\u9fff々！？…]/g) ?? []).join('')}`)].sort().join('');
 }
 /** The kanji of the cases that stand on the paper and in the headings of 「無罪のほうが、はずかしい」, a file of their own. */
 function muzai() {

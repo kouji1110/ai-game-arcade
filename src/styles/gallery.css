@@ -386,6 +386,64 @@ html.art-layer {
   gap: 6px;
 }
 
+.art-near-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.art-near-row a {
+  position: relative;
+  display: block;
+}
+
+.art-near-row img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.art-near-row span {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: #14161ae0;
+  color: #fff;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  /* The first across the whole phone, the other two side by side; there only the number is written. */
+  .art-near-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .art-near-row li:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .art-near-row li + li span {
+    bottom: 8px;
+    left: 8px;
+    font-size: 0;
+  }
+
+  .art-near-row li + li .num {
+    font-size: var(--fs-sm);
+  }
+}
+
 .art-note {
   align-self: center;
   max-width: 640px;

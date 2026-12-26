@@ -9,6 +9,7 @@ export const PIC_KINDS = [
   [/^stories\/[a-z0-9-]+\/\d\d\.jpg$/, [800, 1200]],
   [/^art\/[a-z0-9-]+\/thumbnail\.(jpg|png)$/, [240, 480, 800]],
   [/^art\/[a-z0-9-]+\/near\.jpg$/, [800, 1080]],
+  [/^art\/[a-z0-9-]+\/near-\d\.jpg$/, [400, 800]],
   [/^art\/[a-z0-9-]+\/prints\/\d{4}\.jpg$/, [800, 1200, 1600]],
   // Not `…-pan.jpg`: a canvas turns that one as it is.
   [/^damashie\/(?![a-z0-9-]*-pan\.)[a-z0-9-]+\.jpg$/, [240, 480, 960]],

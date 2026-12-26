@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { STAGES, broadcast, keyOf, kind, options, table } from '../public/play/ore-nara-mahjong/stages.js';
-import { proKey, ranking, verdict, worthOf } from '../public/play/ore-nara-mahjong/sums.js';
+import { SECOND, call } from '../public/play/ore-nara-mahjong/second.js';
+import { answer, proKey, ranking, temper, verdict, worthOf } from '../public/play/ore-nara-mahjong/sums.js';
 import { choose, copy, deal, dice, discard, finish, moves, redeal, takeTsumo, top } from '../public/play/ore-nara-mahjong/table.js';
 import { THOUSAND } from '../public/play/ore-nara-mahjong/thousand.js';
 import { count, doraOf, read, score, shanten, spread } from '../public/play/ore-nara-mahjong/tiles.js';
@@ -84,5 +85,31 @@ describe('俺ならこうする 麻雀プロ編', () => {
     expect(top(takeTsumo(copy(s)))).toBe(false);
     expect(options(s).some((o) => o.riichi && o.t === s.drawn)).toBe(true);
     expect(choose(s, 0).t).toBe(kind('五萬'));
+  });
+});
+
+describe('俺ならこうする 麻雀プロ編・二日め', () => {
+  it.each(SECOND)('$id: is a table that could be, and the caller always says something else', (stage) => {
+    const s = table(stage), { all, day: shown } = day(stage.id);
+    expect(spread(s.hands[0])).toHaveLength(14);
+    expect(136 - 14 - 53 - s.rivers.flat().length).toBe(s.wall.length);
+    expect(Object.keys(all).sort()).toEqual(options(s).map(keyOf).sort());
+    for (const key of Object.keys(all)) { const said = call(stage, key).key; expect(said).not.toBe(key); expect(all[said]).toBeDefined(); }
+    expect(broadcast(stage, shown).wall).toHaveLength(s.wall.length);
+  });
+  it('has callers who are right and callers who are wrong, whoever they are', () => {
+    // fifty years: wrong. A child: right. The pawnbroker: wrong. A grandmother on her first day: right. The professional on his sofa: wrong.
+    expect(SECOND.map((s) => keyOf({ t: kind(s.caller.first.t), riichi: s.caller.first.riichi }) === ranking(s)[0]!.key)).toEqual([false, true, false, true, false]);
+    // whoever took the first one is told something better or worse by a clear margin
+    for (const s of SECOND) { const first = keyOf({ t: kind(s.caller.first.t), riichi: s.caller.first.riichi }); expect(answer(s, first, true).even).toBe(false); expect(answer(s, ranking(s)[0]!.key, false)).toMatchObject({ win: true, even: false }); }
+    // the numbers in the last memo
+    expect(SECOND[4]!.why).toContain(`${worthOf(SECOND[4]!, keyOf({ t: kind('四筒'), riichi: false }))}回`);
+    expect(SECOND[4]!.why).toContain(`${worthOf(SECOND[4]!, keyOf({ t: kind('六萬'), riichi: false }))}回`);
+  });
+  it('sums up who answered the five calls', () => {
+    const all = (win: boolean, hear: boolean) => temper(SECOND.map(() => ({ win, hear })));
+    expect(all(true, false).name).toBe('もう、だれも電話してこないプロ');
+    expect(all(false, false).name).toBe('電話に出ないほうがいいプロ');
+    expect(all(false, true).name).toBe('電話のとおりに打つプロ');
   });
 });

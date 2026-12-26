@@ -73,6 +73,10 @@ describe.each(dirs)('artwork "%s"', (slug) => {
   it('has a close look at the picture for the words under it (scripts/art-near.mjs)', () => {
     expect(Object.keys(nearSpots)).toContain(slug);
     expect(existsSync(join(dir, 'near.jpg'))).toBe(true);
+    const { more = [] } = (nearSpots as Record<string, { more?: unknown[] }>)[slug]!;
+    more.forEach((_, i) => expect(existsSync(join(dir, `near-${i + 2}.jpg`))).toBe(true));
+    // three in a row; a row with a hole looks broken
+    expect([0, 3]).toContain(more.length);
   });
 
   it('is self-contained and reads its seed from the URL', () => {

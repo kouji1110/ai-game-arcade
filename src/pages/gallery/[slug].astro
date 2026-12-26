@@ -31,7 +31,7 @@ const visits = placeVisits(publishedPeople(await getCollection('people')), work.
 const ogFile = existsSync(`public/art/${work.id}/og.jpg`) ? 'og.jpg' : thumbnail;
 const tone = darkMat(mat) ? 'is-dark' : 'is-light';
 // One steps up to the picture: a square out of one number (scripts/art-near.mjs).
-const near = (nearSpots as Record<string, { seed: number }>)[work.id];
+const near = (nearSpots as Record<string, { seed: number; more?: { seed: number }[] }>)[work.id];
 const ogImage = ogFile.endsWith('.svg') ? undefined : artFilePath(base, work.id, ogFile);
 ---
 
@@ -116,6 +116,20 @@ const ogImage = ogFile.endsWith('.svg') ? undefined : artFilePath(base, work.id,
       {note.map((p) => <p>{p}</p>)}
       <p class="art-facts">作ったAI　{aiTools.join('、')}<br />公開　<time datetime={publishedAt.toISOString()}>{dateLabel}</time></p>
     </div>
+    {
+      near?.more && (
+        <ul class="art-near-row">
+          {near.more.map((spot, i) => (
+            <li>
+              <a href={`?seed=${spot.seed}`} data-seed={spot.seed}>
+                <img {...pic(artFilePath(base, work.id, `near-${i + 2}.jpg`), 195, 480)} alt="" width="840" height="840" loading="lazy" decoding="async" />
+                <span>この絵を見る<b class="num">{printLabel(spot.seed)}</b></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
   </section>
 
   {
@@ -299,7 +313,7 @@ const ogImage = ogFile.endsWith('.svg') ? undefined : artFilePath(base, work.id,
         look();
       });
     }
-    for (const link of document.querySelectorAll<HTMLAnchorElement>('.art-lives-seed')) {
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('.art-lives-seed, .art-near-row a')) {
       link.addEventListener('click', (e) => {
         e.preventDefault();
         show(Number(link.dataset.seed), true);
