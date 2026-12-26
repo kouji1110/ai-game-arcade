@@ -401,6 +401,12 @@ function drawCard(card, x, y, s, o) {
   const kf = Math.max(s * 0.115, tall ? 14 : 13);
   const b = kf * 1.36;
   ctx.fillStyle = '#0d0807';
+  const nb = Math.max(s * 0.36, b * 1.3);
+  ctx.beginPath();
+  ctx.roundRect(1, 1, nb, nb, [s * 0.06, 0, nb * 0.25, 0]);
+  ctx.fill();
+  kai(NUM[card.n], 1 + nb / 2, 1 + nb * 0.82, nb * 0.88, '#ffe7ad', 'center');
+  ctx.fillStyle = '#0d0807';
   ctx.beginPath();
   ctx.roundRect(s - b - 1, 1, b, b, [0, s * 0.06, 0, b * 0.35]);
   ctx.fill();
@@ -1074,14 +1080,14 @@ function drawBottom() {
   const lab = C.ink;
   if (tall) {
     if (state !== 'over') {
-      txt('いまの品', CUR.x + CUR.s / 2, TRAY_Y + 18, 16, C.ink, 'center', 'bold');
-      txt('つぎの品', NXT.x + NXT.s / 2, NXT.y - 9, 15, lab, 'center', 'bold');
-      if (mode !== 'first') txt('取り皿', HOLD.cx, HOLD.cy - HOLD.r - 8, 16, C.ink, 'center', 'bold');
+      txt(curCard ? `いまの品 ${dishOf(curCard)}` : 'いまの品', CUR.x + CUR.s / 2, TRAY_Y + 18, 16, C.ink, 'center', 'bold');
+      txt(nxtCard ? `つぎ ${dishOf(nxtCard)}` : 'つぎの品', NXT.x + NXT.s / 2, NXT.y - 9, 15, lab, 'center', 'bold');
+      if (mode !== 'first') txt('取り皿・1手1回', HOLD.cx, HOLD.cy - HOLD.r - 8, 15, C.ink, 'center', 'bold', HOLD.r * 2 + 6);
     }
   } else {
-    txt('いまの品', CUR.x + CUR.s / 2, 764, 20, lab, 'center', 'bold');
-    txt('つぎの品', NXT.x + NXT.s / 2, 792, 18, lab, 'center', 'bold');
-    if (mode !== 'first') txt('取り皿', HOLD.cx, 792, 18, lab, 'center', 'bold');
+    txt(curCard ? `いまの品 ${dishOf(curCard)}` : 'いまの品', CUR.x + CUR.s / 2, 764, 20, lab, 'center', 'bold');
+    txt(nxtCard ? `つぎ ${dishOf(nxtCard)}` : 'つぎの品', NXT.x + NXT.s / 2, 792, 18, lab, 'center', 'bold');
+    if (mode !== 'first') txt('取り皿・1手1回', HOLD.cx, 792, 18, lab, 'center', 'bold');
   }
   // current
   if (curCard) {
@@ -1115,7 +1121,8 @@ function drawBottom() {
       ctx.beginPath();
       ctx.arc(HOLD.cx, HOLD.cy, HOLD.r, 0, Math.PI * 2);
       ctx.fill();
-      txt('交換ずみ', HOLD.cx, HOLD.cy + 6, tall ? 17 : 18, '#ffffff', 'center', 'bold');
+      txt('置いたら', HOLD.cx, HOLD.cy - 4, 17, '#ffffff', 'center', 'bold');
+      txt('また使える', HOLD.cx, HOLD.cy + 18, 17, '#ffffff', 'center', 'bold');
     }
   }
   drawBottomButtons();

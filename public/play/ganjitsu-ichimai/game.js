@@ -117,14 +117,14 @@ function paint() {
   const all = run ? TIMER : LIMIT;
   const left = Math.max(0, all - t);
   rays($(run ? 'hold' : 'shutter'), left / all);
-  const cold = run ? (going ? `あと${Math.ceil(left)}秒` : '青い所は氷。手前で指をはなす') : left < 5 ? `寒い。あと${Math.ceil(left)}秒で、カメラがかってに撮る` : i < 2 && !lesson ? '太陽の光が全部消えるまでに、1枚だけ' : '';
+  const cold = run ? (going ? `あと${Math.ceil(left)}秒` : '青い所は氷。その前で指をはなす') : left < 5 ? `寒い。あと${Math.ceil(left)}秒で、カメラがかってに撮る` : i < 2 && !lesson ? '太陽の光が全部消えるまでに、1枚だけ' : '';
   if ($('cold').textContent !== cold) $('cold').textContent = cold;
   if (!run) {
     const n = VOICE - calls.length;
     $('voice').textContent = n ? `あと${n}回` : '声がかれた';
     $('call').disabled = !n;
   } else if (going) {
-    const [a, b] = run.phase === 'run' ? (ICE.some(([p, q]) => run.p > p - 0.1 && run.p < q) ? ['氷！ 指をはなして歩く', ''] : ['走る', '押しているあいだ']) : run.phase === 'slip' ? ['ころんだ！', ''] : run.phase === 'turn' ? ['ふり向く', ''] : [run.lid ? '目をあけている' : '押すと、目があく', '長くはもたない'];
+    const [a, b] = run.phase === 'run' ? (ICE.some(([p, q]) => run.p > p - 0.1 && run.p < q) ? ['指をはなす！', '氷は歩いてわたる'] : ['走る', '押しているあいだ']) : run.phase === 'slip' ? ['ころんだ！', ''] : run.phase === 'turn' ? ['ふり向く', ''] : [run.lid ? '目をあけている' : '押すと、目があく', '長くはもたない'];
     label(a, b);
   }
   if (run) $('track').lastElementChild.style.left = `calc(13px + ${run.p} * (100% - 26px))`;

@@ -64,7 +64,7 @@ export const GAME_LETTERS = [
   { slug: 'muzai-no-houga', file: 'jiken', font: 'zen-antique', weight: 400, licence: 'fude', more: muzai() },
   { slug: 'yofuke-oden', file: 'kiri', font: 'potta-one', weight: 400, more: '0123456789:/¥+！？…、 　円分売上夜更けののれんをしまうちょうちんが消えた店じまいひまなまずまずにぎわったの行列のできる屋台お客さんゼロ人品話聞いたさいこう記録もう一晩常連帳まだ固い頼まれていないすくった帰ってしまった捨てる音ありなしいちばん煮くずれおまかせつ大根たまごちくわこんにゃくはんぺん厚揚げすすめる遊び方とじるつづけるそれで回目ヤマおトキ源ミエ子新田くん角の席屋白井町' },
   { slug: 'ganjitsu-ichimai', file: 'te', font: 'yomogi', weight: 400, more: said('ganjitsu-ichimai', ['logic.js', 'game.js']) },
-  { slug: 'ganjitsu-ichimai', file: 'kiri', font: 'stick', weight: 400, more: 'こっち見て！シャッターもう10年2345678へアルバムを遊び方とじるタイマー走ころんだふり向く押すと、目があけいる氷指はなし歩9' },
+  { slug: 'ganjitsu-ichimai', file: 'kiri', font: 'stick', weight: 400, more: 'こっち見て！シャッターもう10年2345678へアルバムを遊び方とじるタイマー走ころんだふり向く押すと、目があけいる氷指はなし歩わた9' },
   { slug: 'ganjitsu-ichimai', file: 'hizuke', font: 'dotgothic16', part: 'latin', weight: 400, more: "0123456789' /" },
   { slug: 'yoyaku-gomei', file: 'yado', font: 'kaisei-tokumin', weight: 800, more: '0123456789、。「」あいうえおかがきぎくぐけこさしじすずせそただちっつづてでとどなにぬのはぱびふぶへぽまみむめもゃやらりるれわをんアウェオキクゲゴサスチッツトナヒフブベマミメユヨリロン・ー中事人今会何係停先入再出分切前勝化匹口合同呂回場夜室宴寝布帳幹座弱当待思息手掌握数新方旅日明朝本来枚止毛泊消湯火用画番目票符答結聞自葉見言計話車転遊運開雪電面音頭風館駅鼻！（）？昼夕役顔色変' },
   { slug: 'kidoku-tsukezu', file: 'futo', font: 'm-plus-1', weight: 900, more: '/0123456789:AB、。「」あいうえおかがきくけげこさしじずせただちっつてとどなにのはびふへほまみむもらるわをんイェカグザシスゼタトハバピフプミルレンー三二人会何分司唐営図土変好学室家寿嵐店待悪揚教文方族既日明時曜書村来果業次母焼父知章第結習葉西話読課議買通遊長開階青館高鳥（）／？' },
@@ -78,6 +78,8 @@ export const GAME_LETTERS = [
   { slug: 'cake-wa-buji', file: 'kiwi', font: 'kiwi-maru', weight: 500, more: said('cake-wa-buji', ['index.html', 'game.js', 'logic.js', 'words.js', 'open.js']) + '.m%' },
   { slug: 'warete-kara', file: 'opti', font: 'kaisei-opti', weight: 700, more: said('warete-kara', ['index.html', 'game.js', 'logic.js', 'draw.js']) },
   { slug: 'tabeta-no-wa', file: 'tsuki', font: 'tsukimi-rounded', weight: 700, more: said('tabeta-no-wa', ['index.html', 'game.js', 'logic.js', 'words.js']) + ':' },
+  // 月見の字には漢字がほとんどないので、「聞く」の「聞」だけ端末の細い字になっていた。漢字は太い丸い字で足す
+  { slug: 'tabeta-no-wa', file: 'kanji', font: 'zen-maru-gothic', weight: 900, from: ['index.html', 'game.js', 'logic.js', 'words.js'], only: /[\u3400-\u9fff]/ },
   { slug: 'futon-made', file: 'drop', font: 'mochiy-pop-one', weight: 400, more: said('futon-made', ['index.html', 'game.js', 'words.js', 'draw.js']) },
   { slug: 'mae-neko-yoko-sakana', file: 'kage', font: 'zen-antique', weight: 400, more: said('mae-neko-yoko-sakana', ['index.html', 'game.js', 'match.js', 'pictures.js']) },
   { slug: 'kinou-no-jibun', file: 'potta', font: 'potta-one', weight: 400, more: '0123456789 ＋−→〜×✕½？半分あしたきょうのにけカードを枚もらがちうかわりすて年明分に、回負遊び方来る強ぎ自分じぶんこれか勝ち終わったすてるでと' },

@@ -387,7 +387,7 @@ function scene(dt) {
     } else held = [0, -0.4];
   }
   dough(c, G, g, f, calm ? 0 : bump);
-  if (!g.over && !g.who.swap) mark(c, G, g.spot, k);
+  if (!g.over && !g.who.swap) mark(c, G, g.spot, k, g.who.unseen || g.next === Infinity ? 0 : clamp((g.t - g.from) / (g.next - g.from)));
   if (g.swing) mark(c, G, [g.swing.x, g.swing.y], k);
   if (who.aunt) {
     // かがんで、手をのばす
@@ -586,7 +586,7 @@ function men() {
 }
 $('goList').onclick = men;
 $('goHelp').onclick = () =>
-  card(`<h2 id="cardTitle">遊び方</h2><ul><li>もちの はしを つまんで、反対がわへ なぞると、折り返せる。</li><li>きねが 当たるのは点線の丸の 中だけ。まだ つぶつぶの 所を丸の 中へ はこぶ。</li><li>きねが 落ちてくるときに 手があると「いたっ」。その1回はむだになる。</li><li>つぶが へるほどもちは 長く のびる。</li><li class="keys">キーボードは矢印の 向きに 返す。つく番のときは スペース。</li></ul><button class="btn" data-close>とじる</button>`);
+  card(`<h2 id="cardTitle">遊び方</h2><ul><li>もちの はしを つまんで、反対がわへ なぞると、折り返せる。</li><li>きねが 当たるのは点線の丸の 中だけ。まだ つぶつぶの 所を丸の 中へ はこぶ。</li><li>丸の 赤い線が ひとまわりすると、きねが 落ちてくる。そのとき 手があると「いたっ」。その1回はむだになる。</li><li>つぶが へるほどもちは 長く のびる。</li><li class="keys">キーボードは矢印の 向きに 返す。つく番のときは スペース。</li></ul><button class="btn" data-close>とじる</button>`);
 const nextMan = () => {
   const i = save.men.findIndex((d) => !d.won);
   return i < 0 ? null : isOpen(i) ? i : 0;

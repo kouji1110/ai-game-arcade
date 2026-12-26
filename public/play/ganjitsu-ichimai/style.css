@@ -89,6 +89,8 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 /* アルバム */
 #app[data-screen='album'] { --side: min(100vw - 110px, 100vh - 440px); }
+/* 長いひとこと（ころんだ年）も、写真の紙の中に収める */
+[data-screen='album'] .foot { height: auto; min-height: var(--foot); padding-top: 6px; }
 #album { padding-top: 20px; }
 #grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px 9px; }
 #grid button { padding: 4px 4px 11px; background: var(--paper); border: 2px solid var(--ink); aspect-ratio: 1 / 1.13; }

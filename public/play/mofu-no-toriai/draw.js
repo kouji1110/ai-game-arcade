@@ -17,7 +17,7 @@ export const LOOKS = {
   papa: { skin: '#e8b78d', hair: '#3a3434', wear: '#a9a08d', line: '#8f8672', style: 'thin' },
   baba: { skin: '#f0cbab', hair: '#d9d5cf', wear: '#b59ac4', line: '#9b80ab', style: 'bun' },
   bucho: { skin: '#9cb071', hair: '#5d6b3c', wear: '#7a8a4c', line: '#5d6b3c', style: 'tortoise' },
-  other: { skin: '#eec39e', hair: '#4a322a', wear: '#e0b070', line: '#c8954f', style: 'spiky' },
+  other: { skin: '#eec39e', hair: '#4a322a', wear: '#e0b070', line: '#c8954f', style: 'cap' },
 };
 
 const rr = (c, x, y, w, h, r) => {
@@ -43,9 +43,9 @@ function lineAt(pos, y) {
 function head(c, x, look, mood, time) {
   const s = look.style;
   if (s === 'tortoise') {
-    oval(c, x, 24, 6.2, 7.4);
-    c.fillStyle = look.skin;
-    c.fill();
+    shape(c, x, look.skin, 'M0 15.6Q6.4 15.6 6.4 23 6 28 2.6 29.6 1 31.4 0 31.6-1 31.4-2.6 29.6-6 28-6.4 23-6.4 15.6 0 15.6Z');
+    shape(c, x, '#c9b56a', 'M-2.6 27.6Q0 26.4 2.6 27.6 1.4 30.8 0 31.6-1.4 30.8-2.6 27.6Z');
+    thread(c, x, look.line, 0.6, 'M-2.6 17.8L0 19.6 2.6 17.8M0 19.6v2');
     c.strokeStyle = INK;
     c.lineWidth = 0.7;
     c.lineCap = 'round';
@@ -54,86 +54,164 @@ function head(c, x, look, mood, time) {
     c.lineTo(x - 1.6, 22.8);
     c.moveTo(x + 4, 22.4);
     c.lineTo(x + 1.6, 22.8);
-    c.moveTo(x - 2, 27.4);
-    c.quadraticCurveTo(x, 28.2, x + 2, 27.4);
+    c.moveTo(x - 2.4, 28.6);
+    c.quadraticCurveTo(x, 27.6, x + 2.4, 28.6);
     c.stroke();
     return;
   }
-  c.fillStyle = look.hair;
-  if (s === 'long') {
-    rr(c, x - 9.6, 9, 19.2, 25, 8);
-    c.fill();
-  }
-  if (s === 'bun') {
-    oval(c, x, 6, 4.4, 4);
-    c.fill();
-  }
-  oval(c, x, 17.5, 9.4, 10);
-  c.fill();
-  if (s === 'spiky') {
-    c.beginPath();
-    for (let i = 0; i < 6; i++) {
-      const a = Math.PI + (i / 5) * Math.PI;
-      c.moveTo(x + Math.cos(a - 0.22) * 8, 16 + Math.sin(a - 0.22) * 8);
-      c.lineTo(x + Math.cos(a) * 12.4, 16 + Math.sin(a) * 12);
-      c.lineTo(x + Math.cos(a + 0.22) * 8, 16 + Math.sin(a + 0.22) * 8);
-    }
-    c.fill();
-  }
-  c.fillStyle = look.skin;
-  oval(c, x - 8.4, 20.6, 1.7, 2.2);
-  c.fill();
-  oval(c, x + 8.4, 20.6, 1.7, 2.2);
-  c.fill();
-  oval(c, x, 20.4, 7.9, 8);
-  c.fill();
-  // fringe
-  c.fillStyle = look.hair;
-  c.beginPath();
-  if (s === 'thin') {
-    c.ellipse(x, 11.4, 6.4, 1.7, 0, 0, Math.PI * 2);
-  } else {
-    c.moveTo(x - 8.4, 18.6);
-    c.quadraticCurveTo(x - 6, 10, x, 10);
-    c.quadraticCurveTo(x + 6, 10, x + 8.4, 18.6);
-    c.quadraticCurveTo(x + 4, 14.4, x + (s === 'bob' ? 1 : -1.5), 15.2);
-    c.quadraticCurveTo(x - 4, 14.6, x - 8.4, 18.6);
-  }
-  c.fill();
-  // face, asleep
-  c.strokeStyle = INK;
-  c.lineWidth = 0.75;
-  c.lineCap = 'round';
-  c.beginPath();
-  const lid = mood < 0 ? -0.9 : 1;
-  for (const e of [-3.4, 3.4]) {
-    c.moveTo(x + e - 1.6, 20.6);
-    c.quadraticCurveTo(x + e, 20.6 + lid * 1.2, x + e + 1.6, 20.6);
-  }
-  if (s === 'thin') {
-    c.moveTo(x - 2.6, 24);
-    c.quadraticCurveTo(x, 22.8, x + 2.6, 24);
-  }
-  c.stroke();
-  c.beginPath();
-  if (mood < 0) {
-    for (let k = 0; k < 4; k++) c.lineTo(x - 2.2 + k * 1.5, 25.4 + (k % 2 ? 0.8 : 0) + Math.sin(time * 40) * 0.12);
-  } else if (mood > 0) {
-    c.moveTo(x - 2.4, 24.8);
-    c.quadraticCurveTo(x, 27.2, x + 2.4, 24.8);
-  } else {
-    c.moveTo(x - 1.3, 25.4);
-    c.lineTo(x + 1.3, 25.4);
-  }
-  c.stroke();
-  if (mood > 0) {
-    c.fillStyle = 'rgba(226,110,90,.4)';
-    oval(c, x - 5.4, 23.6, 1.6, 1.1);
-    c.fill();
-    oval(c, x + 5.4, 23.6, 1.6, 1.1);
-    c.fill();
-  }
+  SLEEPER[s](c, x, look, mood, time);
 }
+
+const fill = (c, color) => {
+  c.fillStyle = color;
+  c.fill();
+};
+/** Points of a closed shape, given for the middle of the head (x = 0). */
+const shape = (c, x, color, d) => {
+  c.save();
+  c.translate(x, 0);
+  c.fillStyle = color;
+  c.fill(new Path2D(d));
+  c.restore();
+};
+const thread = (c, x, color, w, d) => {
+  c.save();
+  c.translate(x, 0);
+  c.strokeStyle = color;
+  c.lineWidth = w;
+  c.lineCap = c.lineJoin = 'round';
+  c.stroke(new Path2D(d));
+  c.restore();
+};
+const RED = '#a8382f';
+/** Cold teeth, the same shiver for everybody, each in their own mouth. */
+const chatter = (c, x, y, w, time) => {
+  const d = Math.sin(time * 40) * 0.15;
+  c.save();
+  c.translate(x + d, y);
+  c.fillStyle = '#fff8e8';
+  rr(c, -w, -1.1, w * 2, 2.2, 0.8);
+  c.fill();
+  c.restore();
+  thread(c, x + d, INK, 0.45, `M${-w} ${y}h${w * 2}M${-w / 2} ${y - 1}v2M0 ${y - 1}v2M${w / 2} ${y - 1}v2`);
+};
+
+/**
+ * How each of them sleeps, seen from above. Nobody shares a head, a nose or a way of sleeping:
+ * the eyes are shut (or hidden), so the person has to be in everything else.
+ */
+const SLEEPER = {
+  // わたし: ほっぺたが、まくらでつぶれている。前髪は寝ぐせで横へ
+  bob(c, x, look, mood, time) {
+    shape(c, x, look.hair, 'M-10.6 27Q-13 8-1 6.6 12 6 10.8 22 10.6 27 7.4 28.4L-7 28.6Q-9.6 29-10.6 27ZM5 7.6Q9 5 11.6 5.4 9.8 7.4 10.4 12Z');
+    shape(c, x, look.skin, 'M-7.8 19Q-7.6 12.4 0 12.4 7.6 12.4 7.6 19 9.8 22.6 7.6 25.4 4.8 28.6.6 28.6-6.6 28.4-7.8 19Z');
+    shape(c, x, look.hair, 'M-8.6 19.4Q-8 9.6 1 9.8 8.6 10 8.4 18.4 5.4 17.4 4.4 14.2 1.6 18.2-3.4 17.4-6.4 17-8.6 19.4Z');
+    thread(c, x, INK, 0.85, mood < 0 ? 'M-5.4 20.4l2.8.9-2.8.9M5.8 20.4l-2.6.9 2.6.9' : 'M-5.6 20.6q1.5 1.5 3 0M2.8 20.8q1.5 1.5 3 0');
+    thread(c, x, '#cf8c6a', 0.7, 'M-.4 22.6q.9.9 1.6 0');
+    if (mood < 0) chatter(c, x + 0.6, 25.4, 2.2, time);
+    else thread(c, x, INK, 0.8, mood > 0 ? 'M-2.2 24.6q2.8 3 5.4-.4' : 'M-.6 25.2q1.4.7 2.6-.2');
+  },
+  // おとうと: 口をあけて、鼻ちょうちん
+  spiky(c, x, look, mood, time) {
+    shape(c, x, look.hair, 'M-11 21-13.4 15.4-10.4 15.6-11.6 9.4-7.4 11-6.4 5 -2.6 8.8 .8 3.6 3.2 8.4 7.6 5.6 7.8 11 12.2 10 10.2 15.4 13 17 10.4 21Z');
+    oval(c, x - 10.2, 21, 2.6, 3);
+    fill(c, look.skin);
+    oval(c, x + 10.2, 21, 2.6, 3);
+    fill(c, look.skin);
+    oval(c, x, 20.6, 10, 7.9);
+    fill(c, look.skin);
+    shape(c, x, look.hair, 'M-9.4 17.6-6.6 11.6H6.8L9.2 17.4 6 15.2 4.4 17.6 1.8 14.8-.8 17.8-3.2 14.8-6 17.8-7 15.4Z');
+    thread(c, x, INK, 0.9, mood < 0 ? 'M-7 19.6h3.6M3.4 19.6H7' : 'M-7.4 19.4q2 1.5 4-.1M3.4 19.3q2 1.6 4 .1');
+    shape(c, x, '#dd9a70', 'M-1.4 21.6q1.4-1.6 2.8 0-1.4 1.1-2.8 0Z');
+    if (mood < 0) chatter(c, x, 25.2, 3, time);
+    else {
+      oval(c, x - 0.6, 25.3, mood > 0 ? 4 : 2.9, 2.3);
+      fill(c, '#7c2a26');
+      oval(c, x - 0.6, 26.5, 1.9, 0.95);
+      fill(c, '#e0806f');
+      shape(c, x, '#fff8e8', 'M-2.6 23.3Q-1.6 23-.7 23l-.1 1.4h-1.6Z');
+      const r = 2.4 + Math.sin(time * 1.7) * 0.7;
+      oval(c, x + 0.8 + r * 0.75, 22.2 + r * 0.45, r, r); // 鼻の穴から、ほっぺたの上へ
+      c.globalAlpha *= 0.8;
+      fill(c, '#d9eef2');
+      c.globalAlpha /= 0.8;
+      thread(c, x, '#6f9dab', 0.35, `M${0.8 + r * 0.6} ${22.2 - r * 0.15}q${r * 0.4} ${-r * 0.2} ${r * 0.65} ${r * 0.2}`);
+    }
+  },
+  // おねえちゃん: 寝ている目のかいてあるアイマスク。髪はまくらいっぱい
+  long(c, x, look, mood, time) {
+    shape(c, x, look.hair, 'M0 5.4Q9.4 5.4 10.4 14 11 20 13.6 23 12.2 24.4 10.8 23.8 11.8 28 13.4 30.6 9.4 32 6.6 29.4L-6.4 29.6Q-8.4 32.6-12.8 31-10.8 28.2-11 24.8-12.6 25.2-13.8 23.8-11 20-10.4 14-9.4 5.4 0 5.4Z');
+    shape(c, x, look.skin, 'M-7 15Q-7 10.4 0 10.4 7 10.4 7 15 7.2 22.6 4 26.4 1.8 29 0 29-1.8 29-4 26.4-7.2 22.6-7 15Z');
+    shape(c, x, look.hair, 'M-7.6 17Q-8 8.6 0 8.6 8 8.6 7.6 17 5 14.8 .4 10.2-4.4 14.8-7.6 17Z');
+    shape(c, x, '#6d4b86', 'M-9 15.8Q0 14.6 9 15.8L8.2 21Q5 23.4 1.6 21.2 0 20-1.6 21.2-5 23.4-8.2 21Z');
+    thread(c, x, '#6d4b86', 1.3, 'M-10.4 17.4L-8 17.8M10.4 17.4L8 17.8');
+    thread(c, x, '#ffd98a', 0.9, 'M-6.6 18q2.2 2.2 4.4 0M2.2 18q2.2 2.2 4.4 0M-6.2 19l-.8 1M-4.4 19.6v1.2M-2.6 19l.8 1M6.2 19l.8 1M4.4 19.6v1.2M2.6 19l-.8 1');
+    thread(c, x, '#cf9076', 0.65, 'M-.8 23.4q.8.6 1.6 0');
+    if (mood < 0) chatter(c, x, 26, 1.7, time);
+    else thread(c, x, RED, 1.1, mood > 0 ? 'M-2 25.6q2 1.7 4 0' : 'M-1.1 26h2.2');
+  },
+  // お父さん: 四角くて長い顔、無精ひげ。いびきで上くちびるがふるえる
+  thin(c, x, look, mood, time) {
+    oval(c, x - 9.2, 20.4, 1.9, 3.2);
+    fill(c, look.skin);
+    oval(c, x + 9.2, 20.4, 1.9, 3.2);
+    fill(c, look.skin);
+    shape(c, x, look.skin, 'M-8.4 11Q-8 5.6 0 5.6 8 5.6 8.4 11L8.8 25Q8.4 30.6 3.6 30.8H-3.6Q-8.4 30.6-8.8 25Z');
+    shape(c, x, look.hair, 'M-9 18.6Q-10.4 11-7.4 8.8L-7 15ZM9 18.6Q10.4 11 7.4 8.8L7 15Z');
+    thread(c, x, look.hair, 0.55, 'M-7 9Q-2 5.4 5 8.2M-7.2 10.4Q-2 7.2 4 9.8M-7 7.6Q-3 4 3.4 6.4');
+    shape(c, x, '#d6aa84', 'M-8.6 23.4Q-4.6 24.6-3.8 22.6H3.8Q4.6 24.6 8.6 23.4L8.5 26Q8 30.6 3.6 30.8H-3.6Q-8 30.6-8.5 26Z');
+    thread(c, x, look.hair, 1.6, mood < 0 ? 'M-6.6 14.8l4 1.3M6.6 14.8l-4 1.3' : 'M-6.8 15.2q2.2-1.5 4.2-.4M6.8 15.2q-2.2-1.5-4.2-.4');
+    thread(c, x, INK, 0.8, 'M-6.4 18.4h3.6M2.8 18.4h3.6M-5.8 20q1.2.6 2.4 0M3.4 20q1.2.6 2.4 0');
+    shape(c, x, '#d3946a', 'M-1.2 16.8H1.2L2.9 21.8Q2.6 23.6 0 23.6-2.6 23.6-2.9 21.8Z');
+    if (mood < 0) chatter(c, x, 27, 2.8, time);
+    else if (mood > 0) thread(c, x, INK, 0.9, 'M-3.4 26q3.4 3 6.8 0');
+    else {
+      oval(c, x, 27, 2.4, 1.3 + Math.sin(time * 2.2) * 0.6);
+      fill(c, '#6e2a26');
+    }
+  },
+  // おばあちゃん: カーラーを3つ。片目は、少しあいている
+  bun(c, x, look, mood, time) {
+    oval(c, x, 16.4, 9.6, 8.6);
+    fill(c, look.hair);
+    shape(c, x, look.skin, 'M-8.6 19Q-8.8 12 0 12 8.8 12 8.6 19 9.4 23.4 6 25.8 3 28.4 0 28.4-3 28.4-6 25.8-9.4 23.4-8.6 19Z');
+    for (const [dx, y, r] of [[-7.6, 11.2, -0.5], [0, 8.2, 0], [7.6, 11.2, 0.5]]) {
+      c.save();
+      c.translate(x + dx, y);
+      c.rotate(r);
+      rr(c, -4, -3, 8, 6, 2.6);
+      fill(c, look.hair);
+      rr(c, -2.7, -3.4, 5.4, 6.8, 1);
+      fill(c, '#d2607a');
+      c.restore();
+      thread(c, x + dx, '#f3c4cd', 0.5, `M-1.6 ${y - 1.2}h3.2M-1.6 ${y + 1.2}h3.2`);
+    }
+    thread(c, x, '#c99b7c', 0.5, 'M-3.6 14.6q3.6-1 7.2 0M-3 16q3-.8 6 0M-7.6 21.8l-1 .8M7.6 21.8l1 .8M-3.4 23.4q-1 1.4-.6 2.6M3.4 23.4q1 1.4.6 2.6');
+    thread(c, x, INK, 0.85, 'M-6 19.4q1.8-1.7 3.6 0');
+    if (mood < 0) thread(c, x, INK, 0.85, 'M2.4 19.4q1.8-1.7 3.6 0');
+    else {
+      shape(c, x, '#fff8e8', 'M2.2 19.6Q4.2 17.6 6.4 19.4 4.4 20.8 2.2 19.6Z');
+      thread(c, x, INK, 0.8, 'M2 19.5Q4.2 17.4 6.6 19.2');
+      oval(c, x + 3.6, 19.3, 0.8, 0.8);
+      fill(c, INK);
+    }
+    shape(c, x, '#dba684', 'M-1.3 22Q0 19.8 1.3 22 0 23.3-1.3 22Z');
+    if (mood < 0) chatter(c, x, 25.6, 1.8, time);
+    else thread(c, x, INK, 0.8, mood > 0 ? 'M-2.4 25q2.4 2 4.8-.6' : 'M-1.9 25.8q1.9-1.1 3.8-.3');
+  },
+  // もう1人（2人で遊ぶとき）: ナイトキャップを、鼻までかぶっている
+  cap(c, x, look, mood, time) {
+    oval(c, x, 21, 8.4, 8);
+    fill(c, look.skin);
+    shape(c, x, '#3f6f74', 'M-9.8 18.6Q-9 7 1 5.6 9 4.8 13.2 11.4 14 13 12 13.6 9.6 11 8.6 12 9.8 15 9.8 18.6Z');
+    shape(c, x, '#f2e4c4', 'M-10.4 16.6Q0 14.6 10.4 16.6L10.2 20.6Q0 18.6-10.2 20.6Z');
+    oval(c, x + 12.2, 14.2, 2.2, 2.2);
+    fill(c, '#f2e4c4');
+    shape(c, x, '#d8976c', 'M-2.4 22.4Q-2 20 0 20 2 20 2.4 22.4 0 24.4-2.4 22.4Z');
+    if (mood < 0) chatter(c, x, 26, 2.2, time);
+    else thread(c, x, INK, 0.85, mood > 0 ? 'M-3 25.4q3 2.6 6 0' : 'M-1.4 26.2q1.4-.8 2.8 0');
+  },
+};
 
 function body(c, x, look) {
   if (look.style === 'tortoise') {
@@ -518,9 +596,13 @@ export function face(look, size = 96) {
   c.scale(size / 28, size / 28);
   c.translate(14, look.style === 'tortoise' ? -10 : -4);
   if (look.style === 'tortoise') {
-    oval(c, 0, 40, 11, 12);
+    oval(c, 0, 22, 12.6, 13);
     c.fillStyle = look.line;
     c.fill();
+    oval(c, 0, 22, 10.8, 11.2);
+    c.fillStyle = look.wear;
+    c.fill();
+    thread(c, 0, look.line, 1.1, 'M-5 13L0 10 5 13M-5 13L-10 17M5 13L10 17M0 10V6');
   }
   head(c, 0, look, 0, 0);
   return cv.toDataURL();

@@ -120,16 +120,17 @@ function drawJubakoMarks() {
       const { x, y } = cellXY(cell);
       const s = CELL - 4;
       const sc = easeBack(p) * Math.min(1, Math.max(0, (long - age) / 0.2));
-      // 数で数えた札は、数の字を金の輪で。色で数えた札は、色の名を大きく
+      // 数で数えたカードは、数の字を白い板に大きく。色で数えたカードは、色の名を大きく
       ctx.save();
       ctx.translate(x + 2 + s / 2, y + 2 + s / 2);
       ctx.scale(sc, sc);
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = tall ? 4 : 5;
       if (by.includes('n')) {
-        ctx.beginPath();
-        ctx.arc(0, 0, s * 0.45, 0, 7);
-        ctx.stroke();
+        const b = s * 0.52;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(-s / 2, -s / 2, b, b);
+        kai(NUM[card.n], -s / 2 + b / 2, -s / 2 + b * 0.84, b * 0.92, '#b3151b', 'center');
       } else {
         rr(-s / 2 + 2, -s / 2 + 2, s - 4, s - 4, s * 0.06);
         ctx.stroke();

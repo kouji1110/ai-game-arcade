@@ -179,7 +179,7 @@ export function dough(c, G, g, f, dent = 0) {
   c.restore();
 }
 /** つぎに、きねの落ちる所。k = 近さ。 */
-export function mark(c, G, spot, k) {
+export function mark(c, G, spot, k, turn = 0) {
   const [x, y] = px(G, ...spot);
   const r = G.R * HIT * (1.25 - 0.25 * k);
   if (k > 0) {
@@ -193,6 +193,14 @@ export function mark(c, G, spot, k) {
   oval(c, x, y, G.R * HIT, G.R * HIT * G.sq);
   c.stroke();
   c.setLineDash([]);
+  // もちを見たまま、きねの来るときが分かる: 線が上からひとまわりして、つながると落ちる
+  if (!turn) return;
+  c.lineCap = 'round';
+  c.lineWidth = Math.max(3.4, G.R * (k > 0 ? 0.05 : 0.032));
+  c.beginPath();
+  c.ellipse(x, y, G.R * HIT, G.R * HIT * G.sq, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, turn));
+  c.stroke();
+  c.lineCap = 'butt';
 }
 
 /* ---- 手 ---- */

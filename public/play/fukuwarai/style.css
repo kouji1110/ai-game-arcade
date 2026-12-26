@@ -216,19 +216,22 @@ button {
 #endMore:empty {
   display: none;
 }
-/* 点線と いっしょに 出る。場所は はじめから あけておく */
+/* 押すまでは、へんな顔だけを見せる。押すと、お手本の場所の点線 */
 #endOff {
-  margin: 8px 0 0;
+  min-height: 44px;
+  margin: 6px 0 0;
+  padding: 4px 18px;
+  border: 2px solid var(--yellow);
+  border-radius: 22px;
+  background: none;
   font: 700 17px/1.35 'Fuku', serif;
   color: var(--yellow);
-  opacity: 0;
-  transition: opacity 0.5s;
 }
-#endOff.on {
-  opacity: 1;
+#endOff[aria-pressed='true'] {
+  border-color: transparent;
 }
 #endBook {
-  margin: -6px 0 12px;
+  margin: 6px 0 8px;
   font-size: 13px;
   line-height: 1.4;
   font-weight: 700;

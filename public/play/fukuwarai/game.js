@@ -64,6 +64,15 @@ let px = 1;
 let now = 0;
 let after = 0; // おわってからの秒
 let shown = false;
+let peek = false; // お手本とくらべているか
+let peekT = 0;
+function compare(on) {
+  peek = on;
+  const b = $('endOff');
+  b.textContent = on ? (result?.far?.text ?? 'お手本どおり') : 'お手本とくらべる';
+  b.setAttribute('aria-pressed', String(on));
+}
+$('endOff').onclick = () => compare(!peek);
 let result = null;
 let pop = null;
 let reply = { text: '', t: 0 };
@@ -93,6 +102,8 @@ function begin(n) {
   px = Math.min(2, devicePixelRatio || 1);
   g = start(KIDS ? kidsRound(n) : n, 1 + Math.floor(Math.random() * 99999));
   after = 0;
+  peek = false;
+  peekT = 0;
   shown = false;
   result = pop = null;
   hint = save.told && !KIDS ? 2 : 0;
@@ -203,9 +214,9 @@ function frame(ms) {
   if (pop) pop.t += dt;
   if (reply.text && (reply.t -= dt) <= 0) speak('');
   if (reply.text && !g.over) bubble();
-  // わらいが おさまってから、お手本の場所を 重ねる
-  const show = g.over && !KIDS ? Math.max(0, Math.min(1, (after - 2.4) * 2)) : 0;
-  if (show) $('endOff').classList.add('on');
+  // お手本の場所は、押したときだけ重ねる（へんな顔が、点線でかくれないように）
+  peekT = Math.max(0, Math.min(1, peekT + (peek ? dt : -dt) * 4));
+  const show = g.over && !KIDS ? peekT : 0;
   const off = g.over && after > 0.55 ? 1 : 0;
   const funny = result && (KIDS || result.says.some((s) => s !== 'futsuu'));
   const laugh = off && funny ? Math.max(0, 1 - (after - 0.55) / 2.6) : 0;
@@ -285,8 +296,7 @@ function finish() {
   const [first, ...rest] = result.says;
   const text = first ? lineOf(first) : plainLine(g.put, result.score);
   $('endLine').textContent = `「${text}」`;
-  $('endOff').textContent = result.far?.text ?? '';
-  $('endOff').classList.remove('on');
+  compare(false);
   $('endBook').textContent = !newcomer ? '' : first ? 'へんな顔の ひとことは、ひとこと帳に たまる。' : 'へんな顔にはひとことが出る。';
   $('endMore').textContent = rest.slice(0, 2).map((s) => `「${lineOf(s)}」`).join('\n');
   $('pts').textContent = `${result.score}点`;

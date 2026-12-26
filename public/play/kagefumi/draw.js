@@ -314,11 +314,22 @@ function thing(c, v, g, b, L) {
     return;
   }
   if (b.kind === 'pipes') {
-    rect(T('#b9b4aa'), x, y - h * 0.58 - d, w, d + h * 0.1);
-    rect(T('#cfcabf'), x + w * 0.2, y - h - d, w * 0.6, d + h * 0.2);
     const r = w / 6;
     for (const [a, e] of [[1, 0], [3, 0], [5, 0], [2, 1], [4, 1]]) {
-      const [px, py] = [x + a * r, y - r * TALL * 1.6 - e * h * 0.46];
+      const [px, py] = [x + a * r, y - h * 0.29 - e * h * 0.44];
+      // 土管の1本ずつの胴。奥へのびて、上に日が当たる
+      c.fillStyle = T('#a59f94');
+      c.beginPath();
+      c.ellipse(px, py - d, r * 0.97, h * 0.29, 0, Math.PI, 0);
+      c.lineTo(px + r * 0.97, py);
+      c.lineTo(px - r * 0.97, py);
+      c.fill();
+      c.fillStyle = T('#d5d0c5');
+      c.beginPath();
+      c.ellipse(px, py - d, r * 0.5, h * 0.27, 0, Math.PI, 0);
+      c.lineTo(px + r * 0.5, py);
+      c.lineTo(px - r * 0.5, py);
+      c.fill();
       c.fillStyle = F('#d9d3c6');
       c.beginPath();
       c.ellipse(px, py, r * 0.97, h * 0.29, 0, 0, TAU);
@@ -511,10 +522,11 @@ export function paint(c, g, v, ground, { t = 0, mark = '#ffe100', px = 1 } = {})
     ...(g.day.lamps ?? []).map(([x, y]) => ({ y, go: () => post(c, v, x, y) })),
   ].sort((a, b) => b.y - a.y);
   for (const q of all) q.go();
-  // 物のうしろに入ると見えなくなるので、自分だけ、すけて見える
-  if (g.day.things.some((b) => b.y < me.y && b.kind !== 'pole' && me.x > b.x - 0.4 && me.x < b.x + b.w + 0.4 && (me.y - b.y - b.d) * FLAT < b.z1 * TALL)) {
-    c.globalAlpha = 0.45;
-    stand(c, v, g, me, L, t);
+  // 物のうしろに入ると見えなくなるので、人だけ、すけて見える
+  for (const p of g.all) {
+    if (!g.day.things.some((b) => b.y < p.y && b.kind !== 'pole' && p.x > b.x - 0.4 && p.x < b.x + b.w + 0.4 && (p.y - b.y - b.d) * FLAT < b.z1 * TALL)) continue;
+    c.globalAlpha = p === me ? 0.6 : 0.5;
+    stand(c, v, g, p, L, t);
     c.globalAlpha = 1;
   }
 }

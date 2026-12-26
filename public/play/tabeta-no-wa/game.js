@@ -181,7 +181,7 @@ const span = (a, b) => (a === 0 && b === q.n - 1 ? '7:00からずっと、' : a 
 /** その人が、前にも同じ部屋にいたか */
 const again = (w, f) => q.who[w].some((r, t) => t < f - 1 && r === q.who[w][f] && q.who[w].slice(t, f).some((x) => x !== r));
 const told = ([w, f, u]) => line(w, `${span(f, u)}${did(w, q.who[w][f], again(w, f))}。`);
-const line = (w, text) => `<div class="line"><i style="background:${COLOR[w]}">${portrait(w)}</i><p><b style="color:${COLOR[w]}">${WHO[w].name}</b>${text}</p></div>`;
+const line = (w, text, mood) => `<div class="line"><i style="background:${COLOR[w]}">${portrait(w, mood)}</i><p><b style="color:${COLOR[w]}">${WHO[w].name}</b>${text}</p></div>`;
 const question = (a) => (word.baa ? ASK_BAA(clock(a.t)) : ASK[a.by](clock(a.t)));
 function opening() {
   const has = (t) => names(q).find((w) => q.who[w][t] === q.place);
@@ -199,7 +199,7 @@ function speech() {
   let s = '';
   if (round === 0) s += opening();
   for (const x of a.say) s += told(x);
-  $('talk').innerHTML = `${s}<div class="ask"><i style="background:${COLOR[a.by]}">${portrait(a.by)}</i><h2>${question(a)}</h2></div>`;
+  $('talk').innerHTML = `${s}<div class="ask"><i style="background:${COLOR[a.by]}">${portrait(a.by, 'ask')}</i><h2>${question(a)}</h2></div>`;
   sfx.talk(a.by);
 }
 const btn = (id, text, main) => `<button class="btn${main ? ' main' : ''}" id="${id}">${text}</button>`;
@@ -273,7 +273,7 @@ function answer(r) {
   const who = w ?? a.by;
   const yes = w ? YES[w][(round + a.t) % YES[w].length] : HMM[(round * 2 + a.t + r) % HMM.length];
   draw();
-  $('talk').innerHTML = line(self(), `${clock(a.t)}は、${ROOMS[r]}に${word.baa ? 'いたよ' : 'いました'}。`) + line(who, yes);
+  $('talk').innerHTML = line(self(), `${clock(a.t)}は、${ROOMS[r]}に${word.baa ? 'いたよ' : 'いました'}。`) + line(who, yes, w ? 'yes' : 'ask');
   $('foot').innerHTML = '';
   w ? sfx.yes() : sfx.hmm();
   later(() => {
@@ -304,7 +304,7 @@ function found(bad, r) {
   app.classList.remove('shake');
   void app.offsetWidth;
   app.classList.add('shake');
-  $('talk').innerHTML = `<div class="ask big"><i style="background:${COLOR[by]}">${portrait(by)}</i><h2>${text}</h2></div>`;
+  $('talk').innerHTML = `<div class="ask big"><i style="background:${COLOR[by]}">${portrait(by, 'doubt')}</i><h2>${text}</h2></div>`;
   const b = backTo(q, round, said);
   const same = b.round === round;
   // 前の答えのせいなら、そのせいで何が残らなくなったかを言う

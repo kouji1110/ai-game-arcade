@@ -4,6 +4,13 @@
   src: url('tsuki.woff2') format('woff2');
   font-display: swap;
 }
+/* 月見の字にない漢字 */
+@font-face {
+  font-family: 'TsukiKanji';
+  src: url('kanji.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
 :root {
   --world: #17404b;
   --deep: #0f2e37;
@@ -72,7 +79,7 @@ button {
 .now,
 #card h2,
 .picks b {
-  font-family: 'Tsuki', 'Hiragino Maru Gothic ProN', 'Hiragino Sans', sans-serif;
+  font-family: 'Tsuki', 'TsukiKanji', 'Hiragino Maru Gothic ProN', 'Hiragino Sans', sans-serif;
   font-weight: 700;
 }
 #bar strong {
@@ -622,7 +629,7 @@ button {
   --btn2-ink: #17404b;
   --btn-r: 9px 9px 15px 15px;
   --btn-in: inset 0 10px 0 #8f3f16;
-  --btn-font: 'Tsuki', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --btn-font: 'Tsuki', 'TsukiKanji', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
   --btn-weight: 400;
   --btn-size: 21px;
 }
