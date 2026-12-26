@@ -93,6 +93,8 @@ export const GAME_LETTERS = [
   { slug: 'mochi-wo-kaesu', file: 'mochi', font: 'mochiy-pop-one', weight: 400, more: said('mochi-wo-kaesu', ['index.html', 'game.js', 'logic.js', 'words.js']) + '+cm：' },
   { slug: 'uri-nokori', file: 'pop', font: 'yusei-magic', weight: 400, more: said('uri-nokori', ['index.html', 'game.js', 'goods.js', 'logic.js', 'draw.js']) + ',+' },
   { slug: 'atodashi', file: 'janken', font: 'rocknroll-one', weight: 400, more: said('atodashi', ['index.html', 'game.js', 'logic.js', 'words.js']) + '.' },
+  { slug: 'ore-nara', file: 'suuji', licence: 'ore', font: 'reggae-one', part: 'latin', weight: 400, more: '0123456789' },
+  { slug: 'ore-nara', file: 'ore', font: 'reggae-one', weight: 400, more: said('ore-nara', ['index.html', 'game.js', 'stages.js']) + '0123456789、。「」・！' },
   { slug: 'maigo-kakari', file: 'maigo', font: 'reggae-one', weight: 400, more: said('maigo-kakari', ['index.html', 'game.js', 'logic.js', 'words.js', 'draw.js']) + '.:→／！' },
   { slug: 'shikisha-kame', file: 'bou', font: 'stick', weight: 400, more: said('shikisha-kame', ['index.html', 'game.js', 'songs.js']) + '.：？「」、。' },
   { slug: 'pinto-ga-au-to', file: 'mado', font: 'm-plus-1', weight: 900, from: ['index.html', 'game.js', 'stages.js', 'help.js'] },

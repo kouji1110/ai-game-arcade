@@ -1,0 +1,223 @@
+import { call, load, open, reasons, run, spare, tick } from './logic.js';
+import { STAGES, WHY } from './stages.js';
+import { H, W, band, makeView } from './draw.js';
+import { play, sound } from './sound.js';
+
+const $ = (id) => document.getElementById(id);
+const SLUG = 'ore-nara';
+const app = $('app');
+const Hand = window.FirstHand;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const GROUND = { amazake: ['#e6ddc8', '#d6cbb0'], sign: ['#d9e4dc', '#c3d3c8'], fes: ['#e8eff3', '#fff'], hanabi: ['#b9c0d8', '#a7afca'], ore: ['#f0d9b4', '#e2c698'] };
+
+/* ---- 記録 ---- */
+const KEY = `${SLUG}:save`;
+const save = (() => {
+  let d = {};
+  try { d = JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { /* はじめから */ }
+  const num = (v) => (Number.isInteger(v) && v > 0 ? v : 0);
+  return { best: Object.fromEntries(STAGES.map((s) => [s.id, num(d.best?.[s.id])])), tries: Object.fromEntries(STAGES.map((s) => [s.id, num(d.tries?.[s.id])])), seen: Array.isArray(d.seen) ? d.seen.filter((v) => typeof v === 'string') : [], mute: d.mute === true };
+})();
+/** 運営がやった日。客は同じ */
+const theirs = STAGES.map((s) => run(s));
+const beat = (i) => save.best[STAGES[i].id] > theirs[i].happy;
+const won = () => STAGES.filter((_, i) => beat(i)).length;
+const opened = (i) => i === 0 || beat(i - 1) || save.tries[STAGES[i - 1].id] >= 3 || save.tries[STAGES[i].id] > 0;
+function keep() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(save));
+    if (Object.values(save.tries).some(Boolean)) localStorage.setItem(`arcade:record:${SLUG}`, JSON.stringify({ label: won() ? `${won()}つの現場で、運営に勝った` : 'まだ、口だけ', updatedAt: Date.now() }));
+  } catch { /* 記録なしで遊べる */ }
+}
+sound.on = !save.mute;
+
+/* ---- いま ---- */
+let n = 0, stage = STAGES[0], day = null, view = null, mine = false, picks = [], fast = false, raf = 0, last = 0, bank = 0, clock = 0, note = '', noteUntil = 0, called = 0, ended = 0;
+const canvas = $('c'), c = canvas.getContext('2d');
+
+function screen(name) { cancelAnimationFrame(raf); Hand.hide(); app.dataset.screen = name; }
+function size() {
+  const box = $('ground').getBoundingClientRect(), r = Math.min(2, devicePixelRatio || 1), k = Math.max(0.1, Math.min(box.width / W, box.height / H));
+  const [w, h] = [Math.max(1, Math.round(W * k * r)), Math.max(1, Math.round(H * k * r))];
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; canvas.style.width = `${w / r}px`; canvas.style.height = `${h / r}px`; }
+  c.setTransform(k * r, 0, 0, k * r, 0, 0);
+}
+function start(asMe) {
+  mine = asMe;
+  day = open(stage, asMe ? picks : []);
+  view = makeView(day, GROUND[stage.id]);
+  bank = 0; note = ''; called = 0; ended = 0; noteUntil = 0;
+  screen('field');
+  $('where').textContent = stage.name;
+  $('ground').style.setProperty('--ground', GROUND[stage.id][0]);
+  buttons();
+  hud();
+  last = performance.now();
+  raf = requestAnimationFrame(frame);
+}
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now; clock += dt;
+  if (!$('sheet').hidden) { raf = requestAnimationFrame(frame); return; }
+  bank += dt * (fast ? 4 : mine ? 1.35 : 2.4);
+  const before = day.gone;
+  while (bank >= 0.1 && !day.over) { bank -= 0.1; tick(day); }
+  if (day.gone > before && day.gone % 3 === 0) play.grumble();
+  size();
+  view(c, clock, calm);
+  hud();
+  // おわったら、最後の人が帰るまで一拍おく
+  if (day.over) { if (!ended) { ended = now; note = '<b>おしまい。</b>'; noteUntil = Infinity; } else if (now - ended > 1700) return mine ? result() : ask(); }
+  raf = requestAnimationFrame(frame);
+}
+let wasHud = '';
+function hud() {
+  const at = Math.max(0, Math.min(theirs[n].line.length, Math.floor(day.t)) - 1), other = day.t < 1 ? 0 : theirs[n].line[at];
+  const html = mine
+    ? `<div class="me${day.happy > other ? ' up' : ''}">よろこんだ人<b>${day.happy}</b></div><div>同じころの運営<b>${other}</b></div>`
+    : `<div>よろこんだ人<b>${day.happy}</b></div><div class="bad">怒って帰った人<b>${day.gone}</b></div>`;
+  if (html !== wasHud) $('score').innerHTML = wasHud = html;
+  const text = day.t < noteUntil && note ? note : mine ? (called ? '混んだ所を押すと、<b>いちばんひまな係</b>が走ります。' : '下の<b>持ち場を押す</b>と、ひまな係が1人、そこへ走ります。') : stage.start;
+  if ($('msg').dataset.t !== text) { $('msg').dataset.t = text; $('msg').innerHTML = `<span>${text}</span>`; }
+  if (!mine) return;
+  for (const s of stage.spots) {
+    const b = document.querySelector(`.post[data-id="${s.id}"]`), v = day.spots[s.id];
+    if (!b) continue;
+    const coming = day.running.filter((m) => m.to === s.id).length;
+    const key = `${v.staff}.${coming}.${v.queue.length}.${load(v) > 5}`;
+    if (b.dataset.k === key) continue;
+    b.dataset.k = key;
+    b.classList.toggle('hot', !s.helps && !s.alone && load(v) > 5);
+    b.innerHTML = `<b>${s.name}</b><span>${'<i></i>'.repeat(v.staff)}${'<i class="on"></i>'.repeat(coming)}</span><small>${s.helps ? `係 ${v.staff}人` : s.alone ? `待ち ${v.queue.length}人` : `待ち ${v.queue.length}人`}</small>`;
+    b.setAttribute('aria-label', `${s.name}へ1人よぶ。係${v.staff}人、待ち${v.queue.length}人`);
+  }
+}
+function buttons() {
+  $('fast').hidden = false;
+  $('fast').setAttribute('aria-pressed', String(fast));
+  document.querySelector('.sound').setAttribute('aria-pressed', String(sound.on));
+  $('hands').innerHTML = mine ? stage.spots.map((s) => `<button class="post" data-id="${s.id}"></button>`).join('') : '<button class="btn main" id="ore">俺ならこうする！</button>';
+  if (!mine) {
+    $('ore').addEventListener('click', () => { play.shout(); ask(); });
+    if (!save.tries[stage.id] && n === 0) setTimeout(() => app.dataset.screen === 'field' && !mine && day.t > 4 && Hand.show({ at: () => $('ore'), text: 'がまんできなくなったら' }), 4500);
+  } else for (const b of document.querySelectorAll('.post')) b.addEventListener('click', () => send(b.dataset.id));
+}
+function send(id) {
+  if (day.over) return;
+  const s = stage.spots.find((v) => v.id === id);
+  const tell = (t) => { note = t; noteUntil = day.t + 3; };
+  if (s.alone) { play.no(); return tell('サインを書けるのは部長だけ。<b>次の人をよぶ係</b>がふえると、すこし速くなります。'); }
+  const from = spare(day, id);
+  if (!from) { play.no(); return tell('いま手のあいている係は、いません。'); }
+  call(day, id);
+  called++;
+  play.run();
+  tell(`<b>${stage.spots.find((v) => v.id === from).name}</b>から1人、走っています。`);
+}
+
+/* ---- 案 ---- */
+function ask() {
+  Hand.hide();
+  picks = picks.filter((id) => stage.plans.some((p) => p.id === id)).slice(0, stage.picks);
+  screen('plan');
+  const first = !save.tries[stage.id];
+  const paint = () => {
+    $('plan').innerHTML = `<div class="top"><div><h2>${first ? 'じゃあ、お願いします' : 'もう一度、お願いします'}</h2><p>客も係の人数も、さっきと同じ。<br>客${stage.guests}人のうち、運営は${theirs[n].happy}人をよろこばせました。<b>${theirs[n].happy + 1}人からが勝ち。</b></p></div>${band}</div>
+      <p style="font-weight:800">${stage.picks === 1 ? '通す案を1つ' : `通す案を${stage.picks}つ`}</p>
+      <div class="says">${stage.plans.map((p) => `<button class="say" data-id="${p.id}" aria-pressed="${picks.includes(p.id)}"><b>${p.say}</b>${save.seen.includes(`${stage.id}.${p.id}`) ? `<small class="back">${p.back}</small>` : `<small>${p.note}</small>`}</button>`).join('')}</div>
+      <div class="row"><button class="btn" id="back">もう一度見る</button><button class="btn main" id="do"${picks.length === stage.picks ? '' : ' disabled'}>この案でやる</button></div>`;
+    for (const b of document.querySelectorAll('.say')) b.addEventListener('click', () => {
+      const id = b.dataset.id;
+      picks = picks.includes(id) ? picks.filter((v) => v !== id) : [...picks, id].slice(-stage.picks);
+      play.pick(); paint();
+      document.querySelector(`.say[data-id="${id}"]`).focus({ preventScroll: true });
+    });
+    $('back').addEventListener('click', () => start(false));
+    $('do').addEventListener('click', () => { play.shout(); start(true); });
+  };
+  paint();
+}
+
+/* ---- 結果 ---- */
+const whyOf = (k) => (k.startsWith('wait:') ? `「${stage.spots.find((s) => s.id === k.slice(5)).name}」で待ちきれなかった` : WHY[k][0]);
+function result() {
+  const [me, them] = [day.happy, theirs[n].happy], win = me > them, id = stage.id;
+  const firstWin = win && !beat(n);
+  save.tries[id]++;
+  save.best[id] = Math.max(save.best[id], me);
+  for (const p of picks) if (!save.seen.includes(`${id}.${p}`)) save.seen.push(`${id}.${p}`);
+  keep();
+  const list = reasons(day).slice(0, 3), more = n + 1 < STAGES.length && opened(n + 1);
+  const head = win ? (me - them >= stage.guests * 0.2 ? '言うだけのことはあった' : '口だけではなかった') : me === them ? '運営と、同じだった' : me < them * 0.6 ? '運営に、腕章を返した' : '運営のほうが、うまかった';
+  // 同じ案で、係を走らせなかった日とくらべる
+  const saved = me - run(stage, picks).happy;
+  const ran = !called ? '係は、1回も走らせませんでした。' : saved > 0 ? `係を${called}回走らせて、<b>${saved}人</b>すくいました。` : saved < 0 ? `係を${called}回走らせました。走らせないほうが、<b>${-saved}人</b>多く残りました。` : `係を${called}回走らせました。人数は変わりませんでした。`;
+  screen('end');
+  $('end').innerHTML = `<h2>${head}</h2>
+    <div class="versus"><div${win ? ' class="won"' : ''}>あなたがやった日<b>${me}<small>人</small></b></div><div${!win && me !== them ? ' class="won"' : ''}>運営がやった日<b>${them}<small>人</small></b></div></div>
+    <div class="backs">${picks.map((p) => `<p>${stage.plans.find((v) => v.id === p).back}</p>`).join('')}</div>
+    <ul class="why" aria-label="怒って帰った人のわけ">${list.map(([k, v]) => `<li><b>${v}人</b><span>${whyOf(k)}</span></li>`).join('')}</ul>
+    <p class="runs">${ran}</p>
+    ${win || save.tries[id] >= 3 ? `<p class="memo"><b>運営のメモ</b>${stage.memo}</p>` : ''}
+    <div class="row"><button class="btn${win && more ? '' : ' main'}" id="again">${win ? '別の案でも' : '俺なら、次はこうする'}</button>${more ? `<button class="btn${win ? ' main' : ''}" id="next">次の現場へ</button>` : win ? '<button class="btn" id="home">おしまい</button>' : ''}</div>`;
+  (win ? play.win : play.lose)();
+  $('again').addEventListener('click', ask);
+  $('next')?.addEventListener('click', () => visit(n + 1));
+  $('home')?.addEventListener('click', title);
+  send2(me, them, head, firstWin);
+}
+function send2(me, them, head) {
+  const text = `俺ならこうする「${stage.name}」\n${picks.map((p) => `「${stage.plans.find((v) => v.id === p).say}」`).join('')}\n運営 ${them}人、俺 ${me}人。${head}`;
+  let image;
+  try { image = photo(me, them, head); } catch { /* 文だけ送る */ }
+  try { parent.postMessage({ type: 'arcade:result', slug: SLUG, text: text.slice(0, 200), ...(image && { image }) }, location.origin); } catch { /* 1人で遊べる */ }
+}
+/** その回だけの写真: その人の言ったことと、2つの日の人数 */
+function photo(me, them, head) {
+  const k = document.createElement('canvas'); k.width = 1280; k.height = 800;
+  const g = k.getContext('2d'), F = (s) => `400 ${s}px OreNum, Ore, sans-serif`;
+  g.fillStyle = '#e2482a'; g.fillRect(0, 0, 1280, 800); g.fillStyle = '#1b2547'; g.fillRect(0, 520, 1280, 280);
+  picks.forEach((p, i) => { const say = stage.plans.find((v) => v.id === p).say, s = Math.min(68, 980 / say.length), y = picks.length > 1 ? 70 + i * 180 : 150; g.font = F(s); const w = g.measureText(say).width; g.fillStyle = '#fffaf0'; g.beginPath(); g.roundRect(70 + i * 90, y, w + 90, 140, 40); g.fill(); g.beginPath(); g.moveTo(150 + i * 90, y + 136); g.lineTo(130 + i * 90, y + 176); g.lineTo(210 + i * 90, y + 136); g.fill(); g.fillStyle = '#1b2547'; g.textBaseline = 'middle'; g.fillText(say, 115 + i * 90, y + 72); });
+  const COL = ['#e2482a', '#2f6fb0', '#2f8f6b', '#f08a24', '#c94f7c'];
+  for (const [row, num, name] of [[0, me, '俺'], [1, them, '運営']]) { const y = 585 + row * 82; g.fillStyle = '#fff'; g.font = F(40); g.fillText(name, 60, y); g.fillText(`${num}人`, 1110, y); const gap = Math.min(18, 900 / stage.guests); for (let i = 0; i < num; i++) { g.fillStyle = COL[i % 5]; g.beginPath(); g.moveTo(180 + i * gap, y + 24); g.lineTo(187 + i * gap, y - 12); g.lineTo(195 + i * gap, y + 24); g.fill(); g.fillStyle = '#f0c49a'; g.beginPath(); g.arc(187.5 + i * gap, y - 16, 7, 0, 7); g.fill(); } }
+  g.fillStyle = '#ffd21e'; g.font = F(44); g.fillText(head, 60, 750);
+  return k.toDataURL('image/jpeg', 0.86);
+}
+
+/* ---- はじめの画面 ---- */
+function visit(i) { n = i; stage = STAGES[i]; picks = []; start(false); }
+function title() {
+  screen('title');
+  const i = STAGES.findIndex((_, k) => opened(k) && !beat(k));
+  $('goName').textContent = won() === STAGES.length ? 'もう一度行く' : '客として行く';
+  $('goNote').textContent = STAGES[i < 0 ? 0 : i].name;
+  $('go').onclick = () => visit(i < 0 ? 0 : i);
+}
+let back = null;
+function sheet(html) { back = document.activeElement; $('card').innerHTML = html; $('sheet').hidden = false; $('card').querySelector('button:not(:disabled)')?.focus({ preventScroll: true }); $('shut').addEventListener('click', shut); }
+function shut() { $('sheet').hidden = true; last = performance.now(); back?.focus?.({ preventScroll: true }); }
+$('sheet').addEventListener('click', (e) => { if (e.target === $('sheet')) shut(); });
+$('goHow').addEventListener('click', () => sheet('<h2 id="cardTitle">遊び方</h2><ol><li>まず、客として会場を見ます。文句を言いたくなったら<b>「俺ならこうする！」</b></li><li>運営の腕章をわたされるので、案をえらびます。どの案にも、いい所と裏目があります。</li><li>本当にやってみます。混んだ持ち場を押すと、いちばんひまな係が走ります。</li><li>よろこんで帰った人が、運営より多ければ勝ち。</li></ol><button class="btn main" id="shut">とじる</button>'));
+$('goList').addEventListener('click', () => {
+  sheet(`<h2 id="cardTitle">現場の一覧</h2><div class="sites">${STAGES.map((s, i) => `<button data-i="${i}" class="${beat(i) ? 'ok' : ''}"${opened(i) ? '' : ' disabled'}>${opened(i) ? s.name : 'まだ行けません'}<span>${save.best[s.id] ? `俺 ${save.best[s.id]}・運営 ${theirs[i].happy}` : ''}</span></button>`).join('')}</div><button class="btn main" id="shut">とじる</button>`);
+  for (const b of document.querySelectorAll('.sites button')) b.addEventListener('click', () => { shut(); visit(Number(b.dataset.i)); });
+});
+document.querySelector('.home').addEventListener('click', title);
+$('fast').addEventListener('click', () => { fast = !fast; $('fast').setAttribute('aria-pressed', String(fast)); });
+document.querySelector('.sound').addEventListener('click', () => { sound.on = !sound.on; save.mute = !sound.on; keep(); buttons(); wasHud = ''; for (const b of document.querySelectorAll('.post')) b.dataset.k = ''; });
+canvas.addEventListener('pointerdown', (e) => {
+  if (!mine || !day || day.over) return;
+  const r = canvas.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * W;
+  const s = [...stage.spots].sort((p, q) => Math.abs(p.x - x) - Math.abs(q.x - x))[0];
+  send(s.id);
+});
+addEventListener('keydown', (e) => {
+  if (!$('sheet').hidden) { if (e.key === 'Escape') shut(); return; }
+  if (e.key === 'Escape' && app.dataset.screen !== 'title') return title();
+  if (e.repeat) return;
+  if (app.dataset.screen === 'field' && mine && /^[1-3]$/.test(e.key) && stage.spots[e.key - 1]) send(stage.spots[e.key - 1].id);
+  if (e.key === 'f' && app.dataset.screen === 'field') $('fast').click();
+  if (e.key === 'm') document.querySelector('.sound').click();
+});
+addEventListener('visibilitychange', () => { last = performance.now(); });
+title();

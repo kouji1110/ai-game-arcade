@@ -1,0 +1,103 @@
+/* 会場の絵。横 400・縦 440 の紙に、上から見おろした人たち。顔はかかない: 気持ちは、体の形と吹き出しで出す。 */
+import { WHY } from './stages.js';
+export const W = 400, H = 440;
+const INK = '#1b2547', PAPER = '#fffaf0', HI = '#ffd21e', RED = '#e2482a';
+const COATS = ['#e2482a', '#2f6fb0', '#2f8f6b', '#8c4fa0', '#f08a24', '#4a5268', '#c94f7c', '#7a5a3c', '#3a9fb5'];
+const FACE = 'system-ui, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif';
+const lerp = (a, b, k) => a + (b - a) * Math.min(1, Math.max(0, k));
+
+/** 列の i 番め。5人ごとに折りかえす。room をこえた人は、となりの道へはみ出す */
+export function place(spot, i, room, to) {
+  if (i < room || !to) { const row = Math.floor(i / 5), c = row % 2 ? 4 - (i % 5) : i % 5; return [spot.x + (c - 2) * 19, spot.y + 66 + row * 25]; }
+  const j = i - room;
+  return [lerp(spot.x + 40, to.x + 30, ((j % 7) + 0.7) / 7), 300 + Math.floor(j / 7) * 24 + ((j * 5) % 3) * 4];
+}
+const near = (g) => ((g.id * 37) % 17) - 8;
+
+/** 1人。arms: 腕組み, hop: とんでいる高さ */
+function person(c, x, y, coat, { arms, hop = 0, band, dark, turn = 0, s = 1 } = {}) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  c.fillStyle = 'rgba(27,37,71,.16)'; c.beginPath(); c.ellipse(2, 1, 9, 3.4, 0, 0, 7); c.fill();
+  c.translate(0, -hop); c.rotate(turn);
+  c.fillStyle = INK; c.fillRect(-4.5, -5, 3.4, 5); c.fillRect(1.2, -5, 3.4, 5);
+  c.fillStyle = coat; c.beginPath(); c.moveTo(-4.5, -19); c.quadraticCurveTo(0, -22, 4.5, -19); c.lineTo(7.5, -4); c.lineTo(-7.5, -4); c.closePath(); c.fill();
+  if (arms) { c.strokeStyle = INK; c.lineWidth = 2.6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-7, -15); c.lineTo(4.5, -10.5); c.moveTo(7, -15); c.lineTo(-4.5, -10.5); c.stroke(); }
+  if (band) { c.fillStyle = HI; c.fillRect(-7, -15.5, 5, 5.4); }
+  c.fillStyle = '#f0c49a'; c.beginPath(); c.arc(0, -24, 5.4, 0, 7); c.fill();
+  c.fillStyle = dark ? INK : ['#2c2230', '#5b3b2a', '#c9b48a', '#8d8f98'][(coat.charCodeAt(1) + coat.charCodeAt(3)) % 4]; c.beginPath(); c.arc(0, -25.2, 5.7, Math.PI * 0.96, Math.PI * 2.04); c.fill();
+  if (band) { c.fillStyle = HI; c.fillRect(-6.4, -28, 12.8, 2.6); }
+  c.restore();
+}
+/** もやもや */
+function scribble(c, x, y, t) { c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); for (let a = 0; a < 9; a += 0.5) c.lineTo(x + Math.cos(a + t * 3) * (2 + a * 0.55), y + Math.sin(a * 1.1 + t * 3) * (1.5 + a * 0.4)); c.stroke(); }
+/** カメの部長。机にすわって、サインを書く */
+function kame(c, x, y, busy, t, other) {
+  c.save(); c.translate(x, y); c.lineWidth = 2.6; c.strokeStyle = INK; c.lineJoin = c.lineCap = 'round';
+  c.fillStyle = '#8a5a34'; c.beginPath(); c.moveTo(-27, 0); c.quadraticCurveTo(-26, -34, 0, -34); c.quadraticCurveTo(26, -34, 27, 0); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = other ? '#d98a3c' : '#b8813f'; c.beginPath(); c.moveTo(-9, -29); c.lineTo(9, -29); c.lineTo(14, -15); c.lineTo(0, -7); c.lineTo(-14, -15); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = '#a9b665'; c.beginPath(); c.ellipse(34, -20, 12, 10, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = INK; c.beginPath(); c.arc(38, -22, 2, 0, 7); c.fill();
+  if (other) { c.fillStyle = INK; c.fillRect(27, -28, 16, 4); }
+  const w = busy ? Math.sin(t * 16) * 3 : 0; c.beginPath(); c.moveTo(20, -6); c.lineTo(32 + w, -1); c.stroke(); c.lineWidth = 3; c.strokeStyle = RED; c.beginPath(); c.moveTo(32 + w, 2); c.lineTo(38 + w, -11); c.stroke();
+  c.restore();
+}
+const TOPS = { kane: '#2f6fb0', ama: '#b8422c', uke: '#2f6fb0', kame: '#2f8f6b', iri: '#4a5268', yaki: '#e2482a', wc: '#3a9fb5', hashi: '#7a5a3c', kippu: '#2f8f6b', kaisatsu: '#4a5268', meshi: '#c98a1c', iken: '#8c4fa0', hagasu: '#8c4fa0' };
+/** 店の屋根と名前 */
+function booth(c, s, name, wide, blocked, t) {
+  const y = s.y - 34, h = wide / 2;
+  c.fillStyle = 'rgba(27,37,71,.13)'; c.fillRect(s.x - h + 5, s.y + 26, wide, 6);
+  c.fillStyle = '#c9935a'; c.fillRect(s.x - h + 4, s.y + 6, wide - 8, 22); c.fillStyle = '#a8743f'; c.fillRect(s.x - h + 4, s.y + 6, wide - 8, 4);
+  c.fillStyle = TOPS[s.id]; c.beginPath(); c.moveTo(s.x - h + 7, y - 32); c.lineTo(s.x + h - 7, y - 32); c.lineTo(s.x + h, y - 6); c.lineTo(s.x - h, y - 6); c.closePath(); c.fill();
+  for (let i = 0; i < wide / 12; i++) { c.fillStyle = i % 2 ? PAPER : TOPS[s.id]; c.beginPath(); c.arc(s.x - h + 6 + i * 12, y - 6, 6, 0, Math.PI); c.fill(); }
+  c.fillStyle = PAPER; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 ${name.length > 6 ? 13 : name.length > 4 ? 15 : 17}px ${FACE}`; c.fillText(name, s.x, y - 18);
+  if (blocked) { c.fillStyle = RED; c.beginPath(); c.roundRect(s.x - 47, y - 62 + Math.sin(t * 8) * 1.5, 94, 22, 6); c.fill(); c.fillStyle = PAPER; c.font = `900 13px ${FACE}`; c.fillText('前がふさがった', s.x, y - 51 + Math.sin(t * 8) * 1.5); }
+}
+function bubble(c, x, y, text, a, warn) {
+  c.save(); c.globalAlpha = a; c.font = `800 13.500px ${FACE}`.replace('13.500', '13.5'); const w = c.measureText(text).width + 18, l = Math.min(W - w - 4, Math.max(4, x - w / 2));
+  c.fillStyle = warn ? INK : PAPER; c.beginPath(); c.roundRect(l, y - 26, w, 25, 10); c.fill(); c.beginPath(); c.moveTo(x - 5, y - 3); c.lineTo(x + 6, y - 3); c.lineTo(x, y + 6); c.fill();
+  c.fillStyle = warn ? PAPER : INK; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(text, l + 9, y - 13); c.restore();
+}
+
+/** 客の置き場所をおぼえておく（画面だけのこと。計算には使わない） */
+export function makeView(day, back) {
+  const at = new Map(), seat = new Map(day.stage.spots.map((s) => [s.id, s]));
+  const talk = []; let heard = 0, lastTalk = -9, lines = 0;
+  return function paint(c, t, calm) {
+    const wide = day.stage.spots.length > 2 ? 118 : 150;
+    c.fillStyle = back[0]; c.fillRect(0, 0, W, H);
+    c.fillStyle = back[1]; for (let i = 0; i < 46; i++) { c.beginPath(); c.ellipse((i * 83) % W, 130 + ((i * 131) % 310), 5 + (i % 4) * 3, 2, 0, 0, 7); c.fill(); }
+    const all = [];
+    for (const s of day.stage.spots) {
+      const v = day.spots[s.id], to = s.blocks && seat.get(s.blocks);
+      if (s.blocks && v.queue.length > v.room - 4) { c.strokeStyle = RED; c.lineWidth = 3; c.setLineDash([7, 6]); c.beginPath(); const y = s.y + 72 + Math.ceil(v.room / 5) * 25; c.moveTo(s.x - 52, Math.min(y, 420)); c.lineTo(s.x + 52, Math.min(y, 420)); c.stroke(); c.setLineDash([]); }
+      if (!s.helps) booth(c, s, s.name, s.kame ? 150 : wide, v.blocked, t);
+      if (s.kame) for (let i = 0; i < v.fixed; i++) kame(c, s.x - 10 + (i ? 46 : v.fixed > 1 ? -36 : 0), s.y + 10, v.at.length > i, t + i, i > 0);
+      const hands = v.staff + (s.kame ? 0 : v.fixed), gap = Math.min(24, (wide - 34) / Math.max(1, hands));
+      for (let i = 0; i < hands; i++) { const x = s.x + (i - (hands - 1) / 2) * gap, y = s.y + (s.helps ? 8 + (i % 2) * 14 : 6); all.push([s.helps ? y : s.y - 40, () => person(c, x, y - (s.helps ? 0 : -1), i < v.staff ? INK : '#8d8f98', { band: i < v.staff, hop: !calm && v.at.length > i ? Math.abs(Math.sin(t * 9 + i)) * 2.5 : 0, dark: true, s: 1.12 })]); }
+      if (s.helps) { c.fillStyle = INK; c.font = `800 12px ${FACE}`; c.textAlign = 'center'; c.fillText('よぶ係', s.x, s.y - 34); }
+      v.queue.forEach((id, i) => { const p = place(s, i, v.room, to); at.set(id, Object.assign(at.get(id) ?? { x: p[0], y: p[1] }, { tx: p[0], ty: p[1] })); });
+      v.at.forEach((id, i) => { const x = s.x + (i - (v.at.length - 1) / 2) * gap, y = s.y + 48; at.set(id, Object.assign(at.get(id) ?? { x, y }, { tx: x, ty: y })); });
+    }
+    for (const m of day.running) { const [a, b] = [seat.get(m.from), seat.get(m.to)], k = (day.t - m.at) / (m.until - m.at); all.push([500, () => person(c, lerp(a.x, b.x, k), 172 - Math.sin(k * Math.PI) * 16, INK, { band: true, dark: true, hop: Math.abs(Math.sin(t * 16)) * 4, turn: Math.sign(b.x - a.x) * 0.2, s: 1.15 })]); }
+    for (const g of day.guests) {
+      if (g.state === 'coming') continue;
+      const coat = COATS[g.id % COATS.length]; let p = at.get(g.id);
+      if (!p) { const s = seat.get(g.spot ?? day.stage.route[0]); p = { x: s.x + near(g) * 6, y: H + 24, tx: s.x + near(g), ty: s.y + 190 }; at.set(g.id, p); }
+      if (g.state === 'walk') { const s = seat.get(g.spot), q = day.spots[g.spot]; const e = place(s, q.queue.length, q.room, s.blocks && seat.get(s.blocks)); p.tx = e[0]; p.ty = e[1]; }
+      const out = g.state === 'happy' || g.state === 'angry';
+      if (out) {
+        const age = day.t - g.until; if (age > 5) continue;
+        p.tx = p.x + (g.state === 'happy' ? 14 : -10); p.ty = H + 60;
+      }
+      const v = out ? 0.045 : g.state === 'walk' ? 0.07 : 0.14; if (!paint.still) { p.x += (p.tx - p.x) * v; p.y += (p.ty - p.y) * v; }
+      const [x, y] = [p.x, p.y], fed = !out && g.left < 5;
+      all.push([y, () => { person(c, x, y, coat, { arms: g.state === 'angry' || fed || day.stage.all, hop: g.state === 'happy' && !calm ? Math.abs(Math.sin(t * 10 + g.id)) * 8 : 0, turn: g.state === 'happy' ? 0 : 0 }); if (g.state === 'angry' || fed) scribble(c, x + 1, y - 38, calm ? 0 : t + g.id); }]);
+    }
+    all.sort((p, q) => p[0] - q[0]).forEach((v) => v[1]());
+    // いちどに1つか2つだけ、声を出す
+    for (; heard < day.cries.length; heard++) { const v = day.cries[heard]; if (day.t - lastTalk < 1.6) continue; lastTalk = day.t; talk.push({ g: v.g, t: day.t, text: v.why.startsWith('wait:') ? [day.stage.cry, '俺ならこうするのに', 'もう帰る', '何分待たせるんだ'][lines++ % 4] : (WHY[v.why]?.[1] ?? '') }); }
+    for (const b of talk) { const age = day.t - b.t, p = at.get(b.g); if (age > 3 || !p || p.y > H + 4) continue; bubble(c, Math.min(W - 20, Math.max(20, p.x)), Math.max(170, Math.min(H - 14, p.y - 44)), b.text, Math.min(1, (3 - age) * 2), b.text.startsWith('俺なら')); }
+    return talk.length;
+  };
+}
+/** 運営の腕章 */
+export const band = `<svg viewBox="0 0 220 92" aria-hidden="true"><path d="M10 22Q110 2 210 22V72Q110 52 10 72Z" fill="${HI}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M22 28Q110 11 198 28M22 63Q110 45 198 63" fill="none" stroke="${RED}" stroke-width="5"/><text x="110" y="54" text-anchor="middle" font-family="Ore, sans-serif" font-size="34" fill="${INK}">運営</text></svg>`;

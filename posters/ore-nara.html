@@ -1,0 +1,37 @@
+<!-- 俺ならこうする: 腕を組んで文句を言う人。その腕は、ほどけない行列でできている。下から腕章がさし出される -->
+<style>body{background:#e2482a}svg{position:absolute;inset:0}</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+<rect width="600" height="800" fill="#e2482a"/>
+<!-- 体 -->
+<path d="M70 800V470Q74 366 190 338L300 326 410 338Q526 366 530 470V800Z" fill="#1b2547"/>
+<path d="M252 330L300 392 348 330 336 296H264Z" fill="#efbd8f"/>
+<path d="M246 326L300 398 354 326 372 338 300 440 228 338Z" fill="#fffaf0"/>
+<!-- 顔の下半分。口だけがある -->
+<path d="M196 -10H404V190Q402 316 300 320 198 316 196 190Z" fill="#f4c89c"/>
+<path d="M196 -10H222V120Q206 128 196 118ZM404 -10H378V120Q394 128 404 118Z" fill="#2a2030"/>
+<path d="M284 40Q276 92 268 104 282 120 312 112" fill="none" stroke="#c98a5c" stroke-width="9" stroke-linecap="round"/>
+<path d="M232 156Q300 128 368 156 378 276 300 284 222 276 232 156Z" fill="#7a1420"/>
+<path d="M240 158Q300 138 360 158L357 184Q300 170 243 184Z" fill="#fffaf0"/>
+<path d="M254 254Q300 214 346 254 330 282 300 284 268 282 254 254Z" fill="#f07a6a"/>
+<!-- 組んだ腕 = 列 -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path id="a" d="M116 486C96 596 176 640 300 596S444 520 424 566" stroke="#fffaf0" stroke-width="104"/>
+<path id="b" d="M484 486C504 596 424 640 300 578S156 500 176 552" stroke="#fffaf0" stroke-width="104"/>
+</g>
+<g id="q"></g>
+<!-- 腕章 -->
+<g transform="translate(300 742) rotate(-4)"><path d="M-150 -40Q0 -66 150 -40V44Q0 18 -150 44Z" fill="#ffd21e" stroke="#1b2547" stroke-width="7" stroke-linejoin="round"/><path d="M-134 -30Q0 -53 134 -30M-134 32Q0 9 134 32" fill="none" stroke="#e2482a" stroke-width="7"/><text x="0" y="19" text-anchor="middle" font-family="Reggae One" font-size="62" fill="#1b2547" letter-spacing="10">運営</text></g>
+<path d="M600 800V726L474 716Q440 712 438 734T470 760L530 800Z" fill="#efbd8f"/><path d="M452 738L500 744" stroke="#c98a5c" stroke-width="6" stroke-linecap="round"/>
+<!-- 題 -->
+<g font-family="Reggae One" fill="#fffaf0" text-anchor="middle"><g id="l" font-size="112"></g><g id="r" font-size="104"></g></g>
+</svg>
+<script>
+const g=(id,s,x,y,h)=>[...s].forEach((c,i)=>document.getElementById(id).insertAdjacentHTML('beforeend',`<text x="${x}" y="${y+i*h}">${c}</text>`));
+g('r','俺なら',508,112,112);g('l','こうする',92,104,96);
+const C=['#e2482a','#2f6fb0','#2f8f6b','#f08a24','#8c4fa0','#c94f7c','#1b2547','#3a9fb5'],q=document.getElementById('q');let k=0,s='';
+for(const [id,seed] of [['a',0],['b',3]]){const p=document.getElementById(id),L=p.getTotalLength();const all=[];
+ for(let lane=0;lane<3;lane++)for(let d=lane*7;d<L;d+=23){const u=p.getPointAtLength(d),v=p.getPointAtLength(Math.min(L,d+1)),w=p.getPointAtLength(Math.max(0,d-1)),n=Math.hypot(v.x-w.x,v.y-w.y)||1,o=(lane-1)*30;all.push([u.x-(v.y-w.y)/n*o,u.y+(v.x-w.x)/n*o]);}
+ if(id==='b')s+=`<use href="#b" fill="none" stroke-linecap="round"/>`;
+ all.sort((m,n)=>m[1]-n[1]).forEach(([x,y])=>{const c=C[(k*5+seed)%8],h=['#2a2030','#6b4630','#caa76a'][k%3];k++;s+=`<g transform="translate(${x.toFixed(1)} ${(y+14).toFixed(1)})"><path d="M-6-15Q0-19 6-15L9 3H-9Z" fill="${c}"/><circle cy="-22" r="7" fill="#f0c49a"/><path d="M-7.5-22a7.5 7.5 0 0 1 15 0q-7-5-15 0Z" fill="${h}"/></g>`});}
+q.innerHTML=s;
+</script>

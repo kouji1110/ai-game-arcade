@@ -10,7 +10,7 @@ import { GLOW, INK, at, circ, land, line, lights, path, put, rect, words } from 
 
 type Empty = 'sakana' | 'tsuru' | 'mogura';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [1082, 456, 'mogura'], [1320, 456, 'sakana'],
+  [1320, 456, 'sakana'],
 ];
 const SPOTS = [122, 362, 600, 842, 1082, 1320].flatMap((x) => [[x, 196], [x, 456]] as const);
 
@@ -177,11 +177,18 @@ function nimono(x: number, y: number) {
   put(path(`M${x - 11} ${y - 25}h22l-3 13h-16Z`, '#ffffff99') + line(`M${x - 11} ${y - 25}h22l-3 13h-16Z`, '#fffdf6', 2) + line(`M${x - 13} ${y - 26}h26`, '#d8472e', 3.5));
   lights.push(rect(x - 34, y - 44, 15, 9, '#ffcf7aaa', 1) + rect(x + 19, y - 44, 15, 9, '#ffcf7aaa', 1));
 }
+/** 俺ならこうする: 腕を組んだ大きな人が、小さな受付のうしろに立っている。腕章は、台の上に置いたまま */
+function orenara(x: number, y: number) {
+  put(path(`M${x - 46} ${y}v-34q2-20 24-24l22-4 22 4q22 4 24 24v34Z`, '#1b2547') + circ(x, y - 74, 15, SKIN[0]) + path(`M${x - 16} ${y - 74}a16 16 0 0 1 32 0q-16-9-32 0Z`, INK) + path(`M${x - 8} ${y - 70}h16q0 9-8 9t-8-9Z`, '#7a1420'));
+  put(line(`M${x - 34} ${y - 38}q0 16 34 10t28 0M${x + 34} ${y - 38}q0 16-34 10t-28 0`, '#fffdf6', 9));
+  put(rect(x - 60, y - 16, 120, 16, '#c9935a') + rect(x - 60, y - 16, 120, 4, '#a8743f') + path(`M${x - 18} ${y - 21}q18-5 36 0v9q-18-5-36 0Z`, '#ffd21e'));
+  put([[-78, '#e2482a'], [-68, '#2f8f6b'], [68, '#2f6fb0'], [79, '#f08a24']].map(([dx, f]) => rect(x + Number(dx) - 4, y - 14, 8, 14, String(f), 3) + circ(x + Number(dx), y - 18, 4.5, SKIN[1])).join(''));
+}
 export function drawShiwa() {
   land(`<g transform="translate(-720)">${folds('wide', 720, 0, 560)}</g><g transform="translate(1440)">${folds('wide', 720, 0, 560)}</g>${folds('wide', 1440, 0, 560)}`);
   at();
   for (const [x, y] of SPOTS) hollow(x, y);
-  for (const [ref, x, y, draw] of [['game:otta-dake', 122, 196, otta], ['page:heya/', 362, 196, heya], ['game:hatsuyume', 600, 196, yume], ['page:tools/hako/', 842, 196, hako], ['story:ashi-ga-ugokanai', 1082, 196, ana], ['page:lab/yukidama/', 1320, 196, yukidama], ['art:mizutamari', 122, 456, mizutamari], ['page:lives/toma-kautu/movie/', 600, 456, toma], ['page:tools/mukai/', 362, 456, mukai], ['story:oishikatta-desu', 842, 456, nimono]] as const) {
+  for (const [ref, x, y, draw] of [['game:otta-dake', 122, 196, otta], ['page:heya/', 362, 196, heya], ['game:hatsuyume', 600, 196, yume], ['page:tools/hako/', 842, 196, hako], ['story:ashi-ga-ugokanai', 1082, 196, ana], ['page:lab/yukidama/', 1320, 196, yukidama], ['art:mizutamari', 122, 456, mizutamari], ['page:lives/toma-kautu/movie/', 600, 456, toma], ['page:tools/mukai/', 362, 456, mukai], ['story:oishikatta-desu', 842, 456, nimono], ['game:ore-nara', 1082, 456, orenara]] as const) {
     at(ref);
     draw(x, y);
   }
