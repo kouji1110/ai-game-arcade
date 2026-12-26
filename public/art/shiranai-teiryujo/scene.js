@@ -53,8 +53,37 @@
     s.c.putImageData(d, 0, 0);
   }
 
-  function build(stop, season, scale, cat) {
-    const zone = zoneOf(stop), sea = /[浦島舟]/.test(stop.name.slice(0, 3)) && zone !== 'forest';
+  /** The same mountains for somebody who rides past them: `u` of the way from one stop to the next. */
+  const TALL = { town: [87, 70, 46], suburb: [130, 104, 66], field: [212, 170, 104], forest: [312, 250, 215], sea: [34, 0, 0] };
+  function ridgesPast(a, b, u) {
+    const { line } = a, m = line.offsets[a.at] + (line.offsets[b.at] - line.offsets[a.at]) * u, of = (s) => (seaAt(s) ? 'sea' : zoneOf(s)), za = of(a), zb = of(b), wet = (za === 'sea' ? 1 - u : 0) + (zb === 'sea' ? u : 0);
+    return [0.12, 0.3, 0.62].map((speed, i) => {
+      const f = noise(line.seed % 100000 + i * 777), jag = noise(line.seed % 9973 + i), k = 1.5 - i * 0.2, shift = m * 46 * speed * 3, h = TALL[za][i] * (1 - u) + TALL[zb][i] * u, pts = [], snow = [];
+      for (let x = -12 - ((shift / k) % 6); x <= W + 12; x += 6) { const q = x * k + shift; pts.push([x, HORIZON + 6 - Math.max(10 * (1 - wet), h * (0.72 + f(q) * 0.75) - h * 0.42 * wet)]); snow.push(jag(q * 9) * 46); }
+      return { pts, snow, depth: [0.12, 0.38, 0.72][i] };
+    });
+  }
+  const seaAt = (stop) => /[浦島舟]/.test(stop.name.slice(0, 3)) && zoneOf(stop) !== 'forest';
+
+  /** What stands along the road where no bus stops. */
+  function roadside(K, T, P, zone, sea, base) {
+    const { r } = K, some = (list) => list[Math.floor(r() * list.length)];
+    if (sea) { for (const x of [330, 520, 690]) T.matsu(x + r() * 40, 640, 150 + r() * 70); for (let i = 0; i < 2; i++) { const x = 230 + i * 330 + r() * 60, y = 592 + i * 9; K.poly('#e9e4d6', x - 34, y - 9, x + 38, y - 9, x + 26, y, x - 26, y); K.box(x - 12, y - 21, 20, 12, some(['#3f6c9a', '#a8402f', '#4f7f5d'])); K.line('#6d675c', 1.5, x + 14, y - 9, x + 14, y - 34); } return; }
+    if (zone === 'town') { let x = 270; while (x < 700) { const q = r(); if (q < 0.6) { const w = 130 + r() * 40; P.shop(x + w / 2, base, w); x += w + 6; } else if (q < 0.85) { P.block(x + 84, base, 160, 170 + r() * 90, some(['#d9d3c5', '#c3cbc9', '#e0cdb0']), { rows: 3, cols: 4, lit: 0.5 }); x += 176; } else { T.wide(x + 50, base, 170, 'icho'); P.bikes(x + 20, base, 4); x += 110; } } return; }
+    if (zone === 'suburb') { for (const x of [300, 500, 700]) if (r() < 0.78) P.house(x, base, 150 + r() * 26); else { T.wide(x, base, 200, some(['sakura', 'evergreen', 'keyaki'])); K.box(x - 70, base - 26, 140, 5, '#8f9496'); K.ribs(x - 70, base - 26, 140, 26, 8, '#8f9496'); } T.hedge(388, base, 54, 24); T.hedge(590, base, 50, 24); return; }
+    if (zone === 'field') { const x = 330 + r() * 160; if (r() < 0.5) for (let i = 0; i < 3; i++) { K.c.fillStyle = 'rgba(232,240,240,0.9)'; K.c.beginPath(); K.c.ellipse(x + i * 92, 622, 44, 40, 0, Math.PI, 0); K.c.fill(); K.c.strokeStyle = '#9fb0b0'; K.c.lineWidth = 1.5; for (const q of [14, 28, 44]) { K.c.beginPath(); K.c.ellipse(x + i * 92, 622, q, 40, 0, Math.PI, 0); K.c.stroke(); } } else { K.c.save(); K.c.translate(x + 60, 612); K.c.scale(0.62, 0.62); P.house(0, 0, 200); T.wide(150, 0, 170, 'evergreen'); K.c.restore(); } if (r() < 0.6) P.jizo(690, 650, 1.1); return; }
+    if (r() < 0.6) { P.jizo(420, 650, 1.2); P.jizo(452, 650, 1); } for (let i = 0; i < 5; i++) K.dot(560 + i * 24, 640 - (i % 2) * 3, 13, 13, '#8a6a4a'); for (let i = 0; i < 4; i++) K.dot(572 + i * 24, 620, 13, 13, '#9a7851'); for (let i = 0; i < 5; i++) K.dot(560 + i * 24, 640 - (i % 2) * 3, 8, 8, '#d8b283');
+  }
+  /** A tall thing 110 wide, its foot at 652, that stands where one sheet of the road ends and the next begins. */
+  function corner(K, T, P, zone, sea, x) {
+    const { r } = K;
+    if (sea) T.matsu(x + 50, 652, 230); else if (zone === 'town') P.block(x + 54, 652, 106, 200 + r() * 60, ['#cdbfa6', '#b9c0bd', '#d8c3b0'][Math.floor(r() * 3)], { rows: 3, cols: 2, lit: 0.6 });
+    else if (zone === 'forest') for (const d of [0, 38, 72, 104]) T.sugi(x + d, 652, 230 + r() * 120); else { T.wide(x + 54, 652, 236, 'evergreen'); T.hedge(x + 4, 654, 104, 34); }
+  }
+
+  /** @param bare the road between two stops: nobody has put up a pole there */
+  function build(stop, season, scale, cat, bare = false) {
+    const zone = zoneOf(stop), sea = seaAt(stop);
     const where = placeOf(stop, zone, sea), r = mulberry32(stop.number * 7907 + 11);
     const snowy = season === 'winter' && stop.line.winterCut > 0 && (zone === 'forest' || zone === 'field');
     const S = { ground: sheet(scale), thing: sheet(scale), stop: sheet(scale), fore: sheet(scale) };
@@ -91,8 +120,8 @@
     for (let i = 0; i < 4; i++) { const x = r() * W, y = ROAD + 14 + r() * 120, w = 60 + r() * 150; G.poly(dark(asphalt, 0.1 + r() * 0.12), x, y, x + w, y, x + w + 12, y + 20 + r() * 20, x - 6, y + 24); } for (const y of [752, 778, 832, 856]) G.box(0, y, W, 9, 'rgba(30,32,38,0.07)');
     for (let i = 0; i < 6; i++) { let x = r() * W, y = ROAD + r() * 150; const p = [x, y]; for (let k = 0; k < 6; k++) { x += 14 + r() * 26; y += (r() - 0.5) * 18; p.push(x, Math.min(NEAR - 6, Math.max(ROAD + 6, y))); } G.line('rgba(34,36,42,0.35)', 1.3, ...p); }
     G.box(0, 718, W, 5, '#e4e1d6'); for (let x = -30; x < W; x += 118) G.poly('#e9e6da', x + 6, 796, x + 70, 796, x + 72, 803, x + 5, 803); G.box(0, 866, W, 5, '#e4e1d6');
-    if (zone === 'town') { G.c.save(); G.c.translate(POLE + 150, 772); G.c.scale(1.9, 0.62); G.text('バス停', 0, 0, 44, 'rgba(226,170,62,0.85)', { weight: 800 }); G.c.restore(); G.c.strokeStyle = 'rgba(226,170,62,0.85)'; G.c.lineWidth = 4; G.c.setLineDash([22, 14]); G.c.strokeRect(POLE - 160, 728, 640, 56); G.c.setLineDash([]); }
-    if (where.place === '橋') G.box(0, 640, W, 14, '#b7b1a2');
+    if (zone === 'town' && !bare) { G.c.save(); G.c.translate(POLE + 150, 772); G.c.scale(1.9, 0.62); G.text('バス停', 0, 0, 44, 'rgba(226,170,62,0.85)', { weight: 800 }); G.c.restore(); G.c.strokeStyle = 'rgba(226,170,62,0.85)'; G.c.lineWidth = 4; G.c.setLineDash([22, 14]); G.c.strokeRect(POLE - 160, 728, 640, 56); G.c.setLineDash([]); }
+    if (where.place === '橋' && !bare) G.box(0, 640, W, 14, '#b7b1a2');
 
     // ---- what stands behind ----
     const m = M.c, depth = town ? 1 : 0.92, base = town ? 652 : 644;
@@ -104,7 +133,7 @@
     if (!town && zone === 'field' && where.place !== '農家') TM.wide(70, 640, 170);
     // In the snow the building gets a sheet of its own: its roof catches as much as the trees behind it.
     if (snowy) { snowOn(S.thing, scale, 9); S.mark = sheet(scale); lamps.mark = lamps.thing; }
-    const B = snowy ? hand('mark') : M, TB = snowy ? trees(B, season) : TM; B.c.save(); B.c.translate(town ? 580 : 590, base); B.c.scale(depth, depth); PLACES[where.place](B, TB, snowy ? parts(B, TB, info) : PM, info); B.at = B.c.getTransform(); B.c.restore();
+    const B = snowy ? hand('mark') : M, TB = snowy ? trees(B, season) : TM; B.c.save(); B.c.translate(town ? 580 : 590, base); B.c.scale(depth, depth); if (bare) { B.c.restore(); B.c.save(); roadside(B, TB, snowy ? parts(B, TB, info) : PM, zone, sea, base); } else PLACES[where.place](B, TB, snowy ? parts(B, TB, info) : PM, info); B.at = B.c.getTransform(); B.c.restore();
     if (snowy) { snowOn(S.mark, scale, 11); m.drawImage(S.mark.el, 0, 0, W, H); delete S.mark; }
     const toView = (q, y) => { const t = B.at, k = scale; return [(t.a * q + t.e) / k, (t.d * y + t.f) / k]; };
     const clocks = B.clocks.map(([x, y, rad]) => [...toView(x, y), rad * depth]);
@@ -117,6 +146,7 @@
     // ---- the stop itself ----
     const c = P.c, col = stop.line.city.color, old = stop.line.revised < 2010, hut = !town && r() < 0.72, roofed = town && !old && r() < 0.62;
     let seat = null;
+    if (!bare) {
     if (hut) {
       const wood = P.pick(['#8c7355', '#7d6a55', '#94806a']); P.box(34, FEET - 168, 186, 164, dark(wood, 0.45)); P.ribs(34, FEET - 168, 186, 164, 13, dark(wood, 0.62)); P.box(46, FEET - 122, 60, 34, '#8fa9ae'); P.box(75, FEET - 122, 3, 34, wood); P.box(46, FEET - 106, 60, 3, wood);
       P.box(120, FEET - 132, 40, 52, '#e9e2cd'); for (let i = 0; i < 6; i++) P.box(125, FEET - 124 + i * 7, 24 + r() * 6, 2, '#8d8677'); P.box(168, FEET - 126, 30, 38, P.pick(['#c9d9dc', '#f0dca0', '#ecc9bd']));
@@ -154,6 +184,8 @@
     }
     if (town && where.place !== '駅' && r() < 0.42) { const x = 700; P.round(x, FEET - 152, 74, 146, 4, P.pick(['#c5372b', '#2f5482', '#e9e6dc'])); P.box(x + 6, FEET - 144, 62, 66, '#dfe6e6'); for (let a = 0; a < 3; a++) for (let b = 0; b < 6; b++) { P.round(x + 9 + b * 10, FEET - 140 + a * 22, 7, 15, 2, P.pick(['#c5372b', '#4f7f5d', '#e0b43a', '#3f6c9a', '#6b4a35', '#f4f1e6'])); } P.box(x + 14, FEET - 38, 46, 15, '#26282b'); P.box(x + 56, FEET - 72, 8, 24, '#26282b'); P.lamp(2, (g) => { g.fillStyle = 'rgba(240,248,255,0.82)'; g.fillRect(x + 6, FEET - 144, 62, 66); for (let a = 0; a < 3; a++) for (let b = 0; b < 6; b++) { g.fillStyle = ['#c5372b', '#4f7f5d', '#e0b43a', '#3f6c9a', '#6b4a35'][(a * 2 + b) % 5]; g.fillRect(x + 9 + b * 10, FEET - 140 + a * 22, 7, 15); } }); pools.push([x + 37, FEET - 60, 130, '#dfeaff', 0.7, 2]); P.glow(x + 37, FEET - 110, 100, '#dfeaff', 2, 0.35); }
 
+    }
+
     // ---- this side of the road ----
     if (town) { F.box(0, 880, W, 10, '#c9c5b9'); F.box(0, 890, W, 70, '#a9a496'); for (let i = 0; i < 12; i++) F.box(i * 84 + 20, 880, 2, 10, '#8f8b7f'); F.c.save(); F.c.globalAlpha = 0.35; for (let i = -4; i < 30; i++) F.line('#7d7869', 1.4, 450 + (i * 36 - 450), 890, 450 + (i * 36 - 450) * 1.12, 960); F.line('#7d7869', 1.4, 0, 918, W, 918); F.c.restore(); for (let x = 30; x < W; x += 174) { F.box(x, 850, 9, 64, '#d9d6cb'); F.box(x, 850, 3, 64, '#f4f2ea'); } F.box(0, 862, W, 7, '#e4e1d6'); F.box(0, 884, W, 6, '#e4e1d6'); }
     else { F.box(0, 884, W, 76, mix(grassy, '#4b4a36', 0.42)); for (let i = 0; i < 40; i++) F.dot(r() * W, 890 + r() * 60, 20 + r() * 40, 5 + r() * 9, mix(grassy, '#3f4230', r() * 0.6)); TF.grass(0, 900, W, 26, 340, mix(grassy, '#5a5a3e', 0.25)); TF.grass(0, 958, W, 54, 300, mix(grassy, '#4b4a36', 0.35)); if (season === 'autumn' || season === 'winter') { TF.susuki(810, 958, 150); TF.susuki(850, 960, 170); TF.susuki(40, 958, 120); } else for (let i = 0; i < 26; i++) F.dot(r() * W, 900 + r() * 40, 3.4, 3.4, F.pick(['#f4f0e0', '#e7c94a', '#d98aa6'])); }
@@ -165,5 +197,5 @@
     return { S, zone, sea, where, snowy, clocks, smoke, pools, ridges: ridgesOf(stop, zone, sea), town, hut, roofed };
   }
 
-  globalThis.TEIRYUJO_SCENE = { build, sheet, zoneOf, W, H, HORIZON, FEET, ROAD, NEAR, POLE };
+  globalThis.TEIRYUJO_SCENE = { build, sheet, ridgesPast, corner, seaAt, snowOn, zoneOf, W, H, HORIZON, FEET, ROAD, NEAR, POLE };
 })();

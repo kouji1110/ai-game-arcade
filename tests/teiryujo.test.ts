@@ -20,13 +20,15 @@ type World = {
   };
   TEIRYUJO_PLACES: { PLACES: Record<string, unknown>; placeOf(stop: Stop, zone: string, sea: boolean): { place: string } };
   TEIRYUJO_SCENE: { zoneOf(stop: Stop): string };
+  TEIRYUJO_WORDS: { ADS: Record<string, string[]>; PLAIN: string[]; adOf(stop: Stop, place: string, base: string): string; fareOf(line: Stop['line'], from: number, to: number): number };
+  TEIRYUJO_RIDE: { sightOf(from: Stop, zone: string, sea: boolean, snowy: boolean, ms: number): { kind: string } };
 };
 const W = globalThis as unknown as World;
 const day = (s: string) => Date.parse(`${s}T00:00Z`) / 86_400_000;
 const jst = (s: string) => Date.parse(`${s}+09:00`);
 
 beforeAll(() => {
-  for (const f of ['lines', 'kit', 'places', 'people', 'scene', 'board']) new Function(readFileSync(join(DIR, `${f}.js`), 'utf8'))();
+  for (const f of ['lines', 'kit', 'places', 'people', 'scene', 'light', 'board', 'ride-words', 'ride']) new Function(readFileSync(join(DIR, `${f}.js`), 'utf8'))();
 });
 
 describe('the network', () => {
@@ -94,5 +96,28 @@ describe('the calendar', () => {
     expect(run.at).toBe(jst('2026-12-26T00:00') + b.t * 60_000);
     // School buses stay in the garage while there is no school.
     expect(p.ofDay(day('2027-01-05')).some((q) => q.mark === 'school')).toBe(false);
+  });
+});
+
+describe('the ride', () => {
+  it('has a sentence of two lines for every place where a bus stops', () => {
+    const { ADS, PLAIN, adOf } = W.TEIRYUJO_WORDS;
+    expect(Object.keys(ADS).sort()).toEqual(Object.keys(W.TEIRYUJO_PLACES.PLACES).sort());
+    for (let n = 1; n <= 9999; n += 7) {
+      const s = W.TEIRYUJO.stopOf(n), where = W.TEIRYUJO_PLACES.placeOf(s, W.TEIRYUJO_SCENE.zoneOf(s), false) as { place: string; base: string };
+      const ad = adOf(s, where.place, where.base);
+      expect([...ad].length, ad).toBeLessThanOrEqual(36);
+      expect(ad).not.toMatch(/[{}]|undefined/);
+    }
+    expect(PLAIN.every((t) => [...t].length <= 36)).toBe(true);
+  });
+
+  it('never costs less to go further, and shows the same thing to everybody at the same hour', () => {
+    const { line } = W.TEIRYUJO.stopOf(17);
+    const fares = Array.from({ length: line.count }, (_, i) => W.TEIRYUJO_WORDS.fareOf(line, 0, i));
+    expect(fares).toEqual([...fares].sort((a, b) => a - b));
+    const { sightOf } = W.TEIRYUJO_RIDE, s = W.TEIRYUJO.stopOf(17), at = jst('2026-12-24T18:10');
+    expect(sightOf(s, 'forest', false, false, at)).toEqual(sightOf(s, 'forest', false, false, at + 20 * 60_000));
+    for (let n = 1; n < 400; n++) expect(['kites', 'scarecrows', 'runner']).not.toContain(sightOf(W.TEIRYUJO.stopOf(n), 'field', false, false, at).kind);
   });
 });

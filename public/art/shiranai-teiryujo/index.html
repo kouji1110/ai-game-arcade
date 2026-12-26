@@ -21,9 +21,10 @@
 </head>
 <body>
 <canvas id="c" role="img" aria-label="知らない町のバス停。道のむこうに停留所が立っている"></canvas>
-<button class="b" id="skip" type="button">早送り</button>
+<button class="b" id="skip" type="button">バスまで早送り</button>
 <button class="b w" id="table" type="button">時刻表</button>
 <button class="b k" id="back" type="button" hidden>いまへもどる</button>
+<button class="b" id="off" type="button" hidden>つぎでおりる</button>
 <button class="b w" id="paper" type="button" hidden>はり紙を読む</button>
 <script src="lines.js"></script>
 <script src="kit.js"></script>
@@ -33,6 +34,8 @@
 <script src="light.js"></script>
 <script src="board.js"></script>
 <script src="street.js"></script>
+<script src="ride-words.js"></script>
+<script src="ride.js"></script>
 <script>
 (() => {
   'use strict';
@@ -42,13 +45,14 @@
   const { smooth } = globalThis.TEIRYUJO_LIGHT;
   const { calendar, drawBoard, drawPapers, hitBoard } = globalThis.TEIRYUJO_BOARD;
   const { street } = globalThis.TEIRYUJO_STREET;
+  const { ride, doors } = globalThis.TEIRYUJO_RIDE;
   const H = 1200, SCENE = 960, MIN = 60000, DAY = 86400000;
 
   const params = new URLSearchParams(location.search);
   const seedRaw = Number(params.get('seed'));
   // The number is a stop. Numbers next to each other are stops next to each other on the same line.
   const SEED = Number.isInteger(seedRaw) && seedRaw >= 1 && seedRaw <= 9999 ? seedRaw : 1 + Math.floor(Math.random() * 9999);
-  const stop = stopOf(SEED), cat = catAt(SEED);
+  let stop = stopOf(SEED);
   const SCALE = Number(params.get('scale')) || (Math.min(innerWidth, innerHeight * 0.75) * (window.devicePixelRatio || 1) > 700 ? 1.4 : 1.15);
 
   const canvas = document.getElementById('c');
@@ -63,7 +67,8 @@
   let offset = Number.isFinite(asked) ? asked - Date.now() : 0, fly = null;
   const now = () => (still && Number.isFinite(asked) ? asked : Date.now() + offset);
 
-  const road = street(stop, cat, SCALE, ctx), { timetable } = road, STAND = 7000;
+  let road = street(stop, catAt(SEED), SCALE, ctx), { timetable } = road;
+  const STAND = 7000;
 
   // ---- the plate under the picture: which stop, and how long still ----
   const two = (n) => String(n).padStart(2, '0'), clock = (ms) => { const d = calendar.date(ms); return `${d.getUTCHours()}:${two(d.getUTCMinutes())}`; };
@@ -78,13 +83,51 @@
     const m = Math.floor(wait / MIN), days = calendar.dayOf(next.at) - calendar.dayOf(ms);
     const left = wait <= 0 ? 'いま、着きました' : wait < MIN ? 'まもなく来ます' : days > 1 ? `あと ${days}日` : m < 60 ? `あと ${m}分${two(Math.floor(wait / 1000) % 60)}秒` : `あと ${Math.floor(m / 60)}時間${m % 60}分`;
     c.fillStyle = '#ffe500'; fit(`${head}${clock(next.at)}`, 34, 1143, 520, sameDay ? 66 : 54); const w = c.measureText(`${head}${clock(next.at)}`).width; c.fillStyle = '#fff'; if (w < 380) fit(stop.last ? '着' : '発', 34 + w + 12, 1143, 60, 30);
-    fit(left, 34, 1183, 520, 31, 700);
+    fit(told2 && performance.now() < told2.until ? told2.text : left, 34, 1183, 520, 31, 700);
   }
 
   /** The day and the hour, small in the corner, like on a photograph. */
   function stamp(ms) {
     const d = calendar.date(ms), s = `${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${'日月火水木金土'[d.getUTCDay()]}） ${clock(ms)}`;
     ctx.font = `700 30px ${SANS}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = road.tone.night > 0.5 ? 'rgba(14,20,42,0.6)' : 'rgba(60,96,140,0.55)'; ctx.strokeText(s, 34, 62); ctx.fillStyle = '#fff'; ctx.fillText(s, 34, 62);
+  }
+
+  // ---- getting on, and getting off somewhere else ----
+  const SHUT = 620, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /** wait (the bus is still coming) → in (doors shut) → ride → out (doors shut) → null. `real` runs only while somebody looks. */
+  let trip = null, told2 = null;
+  const boardable = (ms) => (stop.last || still || fly ? null : timetable.around(ms).find((b) => ms - b.at > -6000 && ms - b.at < STAND - 300));
+  function getOn() { const bus = !trip && !board && boardable(now()); if (!bus) return; trip = { phase: 'wait', bus, t: 0 }; buttons(); wake(); }
+  function moveTo(next, ms) {
+    stop = next; road = street(stop, catAt(stop.number), SCALE, ctx); timetable = road.timetable; offset = ms - Date.now();
+    canvas.setAttribute('aria-label', `知らない町のバス停。道のむこうに「${stop.name}」の停留所が立っている`);
+    // The page round the picture shows the number of the stop.
+    if (parent !== window) parent.postMessage({ artSeed: stop.number }, location.origin);
+  }
+  function travel(dt) {
+    const { bus } = trip, col = stop.line.city.color; trip.t += dt;
+    if (trip.phase === 'back') {
+      // The bus that has come to the end of the line goes back to where it began.
+      if (trip.t >= SHUT && !trip.there) { doors(ctx, col, 1); if (!trip.dark) { trip.dark = true; return; } const { line, name } = stop, m = line.offsets.at(-1); road.free(); moveTo(stopOf(line.start), now() + m * MIN); told2 = { text: `${name}から折り返して${m}分`, until: performance.now() + 12000 }; trip.there = true; trip.t = SHUT; }
+      road.frame(now()); road.forget(); stamp(now()); plate(now()); doors(ctx, col, trip.there ? 1 - (trip.t - SHUT) / SHUT : trip.t / SHUT); if (trip.there && trip.t > SHUT * 2) { trip = null; buttons(); } return;
+    }
+    if (trip.phase === 'in') {
+      if (trip.t < SHUT) { road.frame(now()); road.forget(); doors(ctx, col, trip.t / SHUT); return; }
+      if (!trip.ride) { doors(ctx, col, 1); if (trip.dark) { road.free(); trip.start = now(); trip.real = trip.start; trip.ride = ride(ctx, SCALE, stop.number, bus, trip.start, calm); } trip.dark = true; trip.t = SHUT; return; }
+      trip.real += dt; trip.ride.frame(trip.real); doors(ctx, col, 1 - (trip.t - SHUT) / SHUT); if (trip.t > SHUT * 2) { trip.phase = 'ride'; buttons(); } return;
+    }
+    if (trip.phase === 'ride') { trip.real += dt; if (trip.ride.frame(trip.real) === 'arrived') { trip.phase = 'out'; trip.t = 0; buttons(); } return; }
+    if (trip.t < SHUT) { trip.ride.still(); doors(ctx, col, trip.t / SHUT); return; }
+    if (!trip.there) { const { next, minutes, fare } = trip.ride, from = stop.name; doors(ctx, col, 1); if (!trip.dark2) { trip.dark2 = true; trip.t = SHUT; return; } moveTo(next, trip.ride.arrival + 1900); told2 = { text: `${from}から${minutes}分・${fare}円`, until: performance.now() + 12000 }; trip.there = true; trip.ride.free(); trip.ride = null; trip.t = SHUT; }
+    road.frame(now()); road.forget(); stamp(now()); plate(now()); doors(ctx, col, 1 - (trip.t - SHUT) / SHUT); if (trip.t > SHUT * 2) { trip = null; buttons(); }
+  }
+  const cutter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('ja', { granularity: 'word' }) : null, words = (s) => (cutter ? [...cutter.segment(s)].reduce((l, { segment: q }) => { if (l.length && (/^[ぁ-ゖー、。」]+$/.test(q) || /\d$/.test(l.at(-1)))) l[l.length - 1] += q; else l.push(q); return l; }, []) : [...s]);
+  /** The plate while one rides: the voice, and the sentence it says after the name. */
+  function voice() {
+    const col = stop.line.city.color, c = ctx, { ride: r } = trip; c.globalAlpha = 1; c.fillStyle = col; c.fillRect(0, SCENE, W, H - SCENE); c.fillStyle = dark(col, 0.35); c.fillRect(0, SCENE, W, 6); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; if (!r) return;
+    c.fillStyle = '#ffe500'; fit(r.end ? `終点、${r.next.name}です。` : `つぎは、${r.next.name}です。`, 34, 1022, 510, 36); c.fillStyle = '#fff'; c.font = `700 31px ${SANS}`;
+    let line = '', y = 1072; const rows = []; for (const ch of words(r.ad)) { if (c.measureText(line + ch).width > 500 && !'、。」'.includes(ch)) { rows.push(line); line = ''; } line += ch; } rows.push(line); for (const l of rows) { c.fillText(l, 34, y); y += 42; }
+    c.globalAlpha = 0.8; c.font = `700 28px ${SANS}`; c.fillText(clock(r.clockAt(trip.real)), 570, 1144); c.globalAlpha = 1;
   }
 
   // ---- flying to another bus ----
@@ -108,6 +151,8 @@
   let board = null, timer = 0, raf = 0, seen = true, last = 0, told = 0;
   function tick(t) {
     raf = 0; if (!seen || document.hidden) return;
+    if (trip && trip.phase !== 'wait') { const dt = Math.min(60, t - last); last = t; travel(dt); if (trip && trip.phase !== 'back' && !trip.there) voice(); raf = requestAnimationFrame(tick); return; }
+    if (trip && now() > trip.bus.at + 1300) { trip = { phase: 'in', bus: trip.bus, t: 0 }; last = t; buttons(); raf = requestAnimationFrame(tick); return; }
     if (board) { if (board.papers) drawPapers(ctx, stop); else { drawBoard(ctx, stop, board, now(), timetable); again(1000); } return; }
     if (t - last < 30 && !still) { raf = requestAnimationFrame(tick); return; } last = t;
     if (fly) { if (t - fly.seen > 60 && fly.seen) fly.slow++; fly.seen = t; if (fly.slow === 3) road.coarser(); }
@@ -126,18 +171,25 @@
   function buttons() {
     const s = Math.min(innerWidth / W, innerHeight / H), x = (innerWidth - W * s) / 2, y = (innerHeight - H * s) / 2, ms = now();
     const put = (el, a, b, w, h) => { el.style.left = `${x + a * s}px`; el.style.top = `${y + b * s}px`; el.style.width = `${w * s}px`; el.style.height = `${h * s}px`; el.style.fontSize = `${36 * s}px`; };
+    const riding = !!trip && trip.phase !== 'wait'; put($('off'), 570, 990, 298, 104); $('off').hidden = !(trip?.phase === 'ride' && !trip.ride.end); if (!$('off').hidden) { const w = trip.ride.wants; $('off').textContent = w ? 'おります' : 'つぎでおりる'; $('off').disabled = w; $('off').classList.toggle('w', w); }
+    if (riding) { $('skip').hidden = $('table').hidden = $('back').hidden = $('paper').hidden = true; return; }
     if (board) { put($('table'), 640, 30, 228, 104); $('table').textContent = 'とじる'; $('skip').hidden = $('back').hidden = $('paper').hidden = true; $('table').hidden = false; return; }
     put($('skip'), 570, 976, 298, 104); put($('table'), 570, 1088, 298, 104); put($('back'), 570, 24, 306, 104);
-    $('table').textContent = '時刻表'; $('table').hidden = stop.last; $('skip').hidden = still || !timetable.next(ms + 20000); $('skip').disabled = !!fly; $('back').hidden = still || !!fly || Math.abs(offset) < 2000 || Number.isFinite(asked);
+    $('table').textContent = stop.last ? '折り返しに乗る' : '時刻表'; $('table').hidden = false; $('skip').hidden = still || !timetable.next(ms + 20000); $('skip').disabled = !!fly; $('back').hidden = still || !!fly || Math.abs(offset) < 2000 || Number.isFinite(asked);
     put($('paper'), 34, 88, 270, 104); $('paper').hidden = still || !!fly || !stop.notes.length;
     if (still) $('table').hidden = true;
+    // While the bus is here the yellow button is its door.
+    const bus = !!boardable(ms); $('skip').textContent = trip ? '乗ります' : bus ? 'バスに乗る' : 'バスまで早送り'; if (bus || trip) { $('skip').hidden = false; $('skip').disabled = !!trip; $('back').hidden ||= !!trip; }
   }
-  $('skip').addEventListener('click', () => { const b = timetable.next(now() + 12000); if (b && !fly) flyTo(b.at - 9000); });
+  $('off').addEventListener('click', () => { trip?.ride?.ask(); buttons(); });
+  $('skip').addEventListener('click', () => { if (boardable(now())) { getOn(); return; } const b = timetable.next(now() + 12000); if (b && !fly) flyTo(b.at - 9000); });
   $('back').addEventListener('click', () => { offset = 0; road.forget(); wake(); });
   $('paper').addEventListener('click', () => { board = { papers: true }; road.forget(); wake(); buttons(); });
-  $('table').addEventListener('click', () => { board = board ? null : { pick: null }; road.forget(); wake(); buttons(); });
+  $('table').addEventListener('click', () => { if (stop.last) { if (!trip && !fly) { trip = { phase: 'back', t: 0 }; buttons(); wake(); } return; } board = board ? null : { pick: null }; road.forget(); wake(); buttons(); });
   const point = (e) => { const s = Math.min(innerWidth / W, innerHeight / H); return [(e.clientX - (innerWidth - W * s) / 2) / s, (e.clientY - (innerHeight - H * s) / 2) / s]; };
   const pickAt = (e) => { const hit = hitBoard(stop, ...point(e)); if (hit?.key !== board.pick?.key) { board.pick = hit; wake(); } };
+  // The bus itself is a door too.
+  canvas.addEventListener('click', (e) => { const [, y] = point(e); if (!board && y > 480 && y < 800) getOn(); });
   let down = false;
   canvas.addEventListener('pointerdown', (e) => { if (!board || board.papers) return; down = true; pickAt(e); });
   canvas.addEventListener('pointermove', (e) => { if (board && !board.papers && (down || e.pointerType === 'mouse')) pickAt(e); });

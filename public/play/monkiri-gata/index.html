@@ -37,11 +37,11 @@
           <button class="icon" id="sound" aria-label="音" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" /><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" /><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5" /></svg></button>
         </header>
         <div id="want">
-          <canvas id="sample" width="480" height="480" aria-hidden="true"></canvas>
+          <button id="bigger" aria-label="お手本を大きく見る"><canvas id="sample" width="480" height="480" aria-hidden="true"></canvas><i aria-hidden="true"></i></button>
           <div>
             <b id="wantName"></b>
             <span id="wantTo"></span>
-            <button id="crease" aria-pressed="false">この紙は どこ？</button>
+            <button id="crease" aria-pressed="false">切るのは どこ？</button>
           </div>
         </div>
         <i id="spot" aria-hidden="true"></i>
@@ -53,7 +53,7 @@
         <section id="end" hidden>
           <h2 id="endLine"></h2>
           <p id="endMore"></p>
-          <div class="row"><button class="btn main" id="on"></button><button class="btn" id="again">もう1枚</button></div>
+          <div class="row"><button class="btn main" id="on"></button><button class="btn" id="again">もう1枚</button><button class="btn" id="crest">家紋にする</button></div>
         </section>
       </main>
       <p id="live" role="status" aria-live="polite"></p>

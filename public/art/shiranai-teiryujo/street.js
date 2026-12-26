@@ -14,7 +14,7 @@
 
   /** @param ctx where it is painted, 900 wide @param greet says whether somebody at the stop waves (0 = no) */
   function street(stop, cat, SCALE, ctx, greet = null) {
-    const out = { frame, fresh: true, plain, coarser, forget, timetable: null };
+    const out = { frame, free, fresh: true, plain, coarser, forget, timetable: null };
     // While the sun races, a slow device gets a coarser sheet: five times less to paint.
     const fine = painter(SCALE);
     let scene, season, paint = fine, coarse = null, tone = null, litAt = 0;
@@ -31,6 +31,8 @@
     function plain() { if (paint !== fine) { paint = fine; litAt = 0; } }
     function coarser() { if (paint === fine) paint = coarse ??= painter(0.6); }
     function forget() { drawn = ''; }
+    /** Nobody looks at this street any more. */
+    function free() { fine.free(); coarse?.free(); moving.el.width = 0; for (const q of scene ? Object.values(scene.S).flat() : []) if (q?.el) q.el.width = 0; }
 
     // ---- the buses ----
     const timetable = plan(stop); out.timetable = timetable;
@@ -41,7 +43,7 @@
     }
     const COME = 6500, STAND = 7000, GO = 6000;
     const small = stop.line.kind === 'mountain', size = small ? SIZE.small : SIZE.big, X0 = small ? POLE - 160 : POLE - 285;
-    const sign = stop.last ? '回送' : stop.line.kind === 'city' ? `${stop.line.city.town}循環` : stop.line.terminus;
+    const sign = stop.line.kind === 'city' ? `${stop.line.city.town}循環` : stop.line.terminus;
 
     function people(ms, near) {
       const out = [];
@@ -115,7 +117,9 @@
           const { b, t } = here, c = call(b), rest = Array.from({ length: c.riders }, (_, i) => c.off[i] ?? { kind: ['work', 'granny', 'student', 'parent', 'music'][(b.trip + i * 3) % 5], seed: stop.line.seed + b.trip * 91 + i * 17 });
           if (t < 0) { const q = 1 + t / COME; x = X0 - (X0 + size.w + 70) * (1 - q) * (1 - q); } else if (t < STAND) x = X0; else { const q = (t - STAND) / GO; x = X0 + (W - X0 + 90) * q * q; }
           const inside = rest.filter((p) => !(c.off.includes(p) && t > 2400)); if (t > 2600) c.on.forEach((p, i) => { if (t > 2600 + i * 420) inside.push(p); });
-          bus(m, stop, x, 768, { riders: inside, driver: c.driver, night: tone.night, sign, turn: x / 30, wave: t > STAND - 1800 ? t / 130 : 0 });
+          // At the end of the line everybody gets off, and only then the sign changes.
+          if (stop.last && t > 2400) inside.length = 0;
+          bus(m, stop, x, 768, { riders: inside, driver: c.driver, night: tone.night, sign: stop.last && t > 2400 ? '回送' : sign, turn: x / 30, wave: t > STAND - 1800 ? t / 130 : 0 });
         }
         for (const c of cars) if (c.dir < 0) car(m, c);
         paint.lay(moving, ctx, ...BAND);

@@ -122,9 +122,79 @@ button {
   pointer-events: none;
 }
 #sample {
+  display: block;
   width: 136px;
   height: 136px;
+}
+/* お手本は、押すと大きくなる */
+#bigger {
+  position: relative;
   flex: none;
+  pointer-events: auto;
+}
+#bigger i {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(var(--ink), var(--ink)) center / 16px 3px no-repeat, linear-gradient(var(--ink), var(--ink)) center / 3px 16px no-repeat, var(--paper);
+}
+#play[data-phase='done'] #bigger i {
+  display: none;
+}
+#card .look {
+  display: block;
+  width: min(100%, 62vh);
+  margin: 0 auto 14px;
+  border-radius: 6px;
+  background: var(--world);
+}
+#card .hue {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 0 0 12px;
+}
+#card .hue button {
+  flex: 1;
+  height: 44px;
+  border-radius: 6px;
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px rgba(43, 6, 13, 0.25);
+}
+#card .hue button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 3px var(--ink), inset 0 0 0 6px var(--paper);
+}
+#card label {
+  display: block;
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 700;
+}
+#card input {
+  display: block;
+  width: 100%;
+  height: 48px;
+  margin-top: 4px;
+  padding: 0 12px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: 700 18px/1 inherit;
+  font-size: 18px;
+  -webkit-user-select: text;
+  user-select: text;
+}
+#card .two {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 10px;
+}
+#card .btn.main {
+  background: var(--yellow);
 }
 #want div {
   display: flex;
@@ -208,8 +278,8 @@ button {
 }
 #play[data-phase='open'] #tools,
 #play[data-phase='done'] #tools,
-#play[data-phase='open'] #want button,
-#play[data-phase='done'] #want button,
+#play[data-phase='open'] #crease,
+#play[data-phase='done'] #crease,
 #play[data-kind='free'] #want {
   visibility: hidden;
 }
@@ -238,6 +308,14 @@ button {
   line-height: 1.5;
   font-weight: 700;
   color: #ffdfe0;
+}
+.row #crest {
+  grid-column: 1 / -1;
+  min-height: 44px;
+}
+.row #again[hidden] + #crest {
+  grid-column: auto;
+  min-height: 54px;
 }
 .row {
   width: min(460px, 100%);

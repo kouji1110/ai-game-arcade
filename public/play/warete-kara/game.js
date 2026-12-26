@@ -351,11 +351,13 @@ cv.addEventListener('pointerdown', (e) => {
     const q = toTable(X, Y);
     const g = find(q);
     if (!g) return void (sel = null);
+    // はじめて押したときは、えらぶだけ。えらんであるかけらを押すと、まわる
+    const chosen = sel === g;
     sel = g;
     top(g);
     // ヒントの2つをさわっているあいだは、線を残す
     if (glow && g !== glow.a && g !== glow.b) glow = null;
-    grab({ g, dx: g.x - q[0], dy: g.y - q[1], q });
+    grab({ g, dx: g.x - q[0], dy: g.y - q[1], q, chosen });
     return sfx.pick();
   }
   if (phase === 'lend') {
@@ -398,7 +400,10 @@ const up = (e) => {
   }
   if (phase !== 'mend') return;
   if (h.moved) moves++;
-  else if (e.type === 'pointerup') rotate(h.g, 1, h.q);
+  else if (e.type === 'pointerup') {
+    if (!h.chosen) return void (hintStep >= 9 && tell('もう一度押すと、まわる'));
+    rotate(h.g, 1, h.q);
+  }
   settle(h.g, !h.moved);
 };
 cv.addEventListener('pointerup', up);
@@ -496,6 +501,7 @@ function teach() {
   if (hintStep === 1) {
     const g = table.groups.find((o) => o.r !== table.groups.reduce((m, b) => (b.ids.length > m.ids.length ? b : m)).r);
     if (!g) return FirstHand.hide();
+    sel = g;
     FirstHand.show({
       at: () => {
         const p = toPx(heart(table, g));
@@ -964,7 +970,7 @@ function help() {
     <li>かけらをなぞって動かし、割れ目どうしを合わせて、はなすとつながります。</li>
     <li>「ヒント」は、1回めでどの2つかを見せ、2回めで向きをそろえて、合う所に線を出します。</li>
     <li>つながらないときは、向きがちがうのか、少しずれているのか、となりではないのかが、上に出ます。</li>
-    <li>押すと、右へ45度まわります。左右のボタンでもまわせます。</li>
+    <li>かけらを押すと、えらべます。もう一度押すと、右へ45度まわります。左右のボタンでもまわせます。</li>
     <li>かけらが足りない皿は、ほかの割れた皿から、もようを選んで借ります。昔からある直し方で、「呼び継ぎ」といいます。</li>
     <li>左下の小さな皿を押すと、割れる前の皿が見られます。</li>
     <li>ぜんぶつながったら、割れ目を押すと、金が流れます。</li>

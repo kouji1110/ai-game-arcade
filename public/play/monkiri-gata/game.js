@@ -1,5 +1,5 @@
 import { PASS, STAGES, apex, compare, copy, cut, dailyCrest, falls, fold, hasPaper, hold, keepOnly, lineOf, made, pack, partAt, praise, reach, stays, tidy, unpack } from './logic.js';
-import { INK, RED, opened, rim, stack, wedge } from './draw.js';
+import { INK, PAPER, RED, opened, rim, stack, wedge } from './draw.js';
 import { hush, sfx, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -79,7 +79,7 @@ function fit() {
   const n = p.n;
   const w1 = n === 1 ? 1 : 2 * Math.sin(p.angle / 2);
   const R = Math.min(box.w / w1, box.h / (n === 1 ? 2 : 1), 640);
-  const big = wide() ? { x: side + 24, y: 52, w: W - side - 48, h: H - 76 } : { x: 14, y: free ? 60 : 196, w: W - 28, h: H - (free ? 60 : 196) - 190 };
+  const big = wide() ? { x: side + 24, y: 52, w: W - side - 48, h: H - 76 } : { x: 14, y: free ? 60 : 196, w: W - 28, h: H - (free ? 60 : 196) - 240 };
   view = {
     W,
     H,
@@ -199,6 +199,33 @@ $('crease').onclick = () => {
   $('crease').setAttribute('aria-pressed', String($('crease').getAttribute('aria-pressed') !== 'true'));
   sample();
   repaint();
+};
+
+/** お手本を大きく。切る所（折った紙1つぶん）は黄色 */
+$('bigger').onclick = () => {
+  if (!want) return;
+  card(`<h2 id="cardTitle">${mode.kind === 'daily' ? '今日の紋' : spec.name}</h2><canvas class="look" width="900" height="900"></canvas><button class="btn" data-close>とじる</button>`);
+  const g = $('card').querySelector('canvas').getContext('2d');
+  const [x, y] = apex(want).map((v) => 450 + v * 420);
+  const fan = () => {
+    g.beginPath();
+    g.moveTo(x, y);
+    g.arc(x, y, want.off ? 900 : 420, -Math.PI / 2, -Math.PI / 2 + want.angle);
+  };
+  g.save();
+  g.beginPath();
+  g.arc(450, 450, 420, 0, 7);
+  g.clip();
+  fan();
+  g.fillStyle = 'rgba(255,217,26,.38)';
+  g.fill();
+  g.restore();
+  g.drawImage(opened(want, 840, { crease: 0.1 }), 30, 30);
+  g.save();
+  fan();
+  g.clip();
+  g.drawImage(opened(want, 840, { crease: 0, color: '#ffe46a' }), 30, 30);
+  g.restore();
 };
 
 /* ---- はじめの1枚 ---- */
@@ -416,6 +443,9 @@ function finish() {
   $('again').hidden = !(next || (mode.kind === 'daily' && s >= PASS) || mode.kind === 'free');
   $('again').textContent = mode.kind === 'free' ? 'たたみ方を かえる' : 'もう1枚';
   $('again').onclick = mode.kind === 'free' ? ways : again;
+  // ばらばらの紙は、紋にならない
+  $('crest').hidden = !open.whole;
+  $('crest').onclick = crest;
   $('end').hidden = false;
   $('live').textContent = `${$('endLine').textContent}。${$('endMore').textContent}`;
   const image = photo();
@@ -448,6 +478,77 @@ function photo() {
   } catch {
     return null;
   }
+}
+
+/* ---- 家紋にする: 名前と色をえらんで、1枚の画像に ---- */
+const HUES = [
+  ['紅', RED, PAPER],
+  ['藍', '#1d3a63', PAPER],
+  ['松', '#1f5b46', PAPER],
+  ['墨', '#1d1b1e', PAPER],
+  ['金', '#d9a520', '#2b060d'],
+  ['白', '#f6f1e6', '#2b060d'],
+];
+let look = { hue: 0, name: '' };
+/** 紋のいちばん外が、紙の半径の何割か */
+function reachOf(cv) {
+  const S = cv.width;
+  const d = cv.getContext('2d').getImageData(0, 0, S, S).data;
+  let far = 0.2;
+  for (let y = 0; y < S; y += 3) for (let x = 0; x < S; x += 3) if (d[(y * S + x) * 4 + 3] > 120) far = Math.max(far, Math.hypot(x - S / 2, y - S / 2) / (S / 2));
+  return Math.min(1, far * 1.03);
+}
+function crest() {
+  const art = HUES.map(() => null);
+  const [paper, turn, kind] = [p, open.turn, mode.kind];
+  let far = null;
+  card(`<h2 id="cardTitle">家紋にする</h2><canvas class="look" width="1200" height="1200"></canvas><div class="hue">${HUES.map(([n, col], i) => `<button data-hue="${i}" aria-label="${n}" style="--c:${col}"></button>`).join('')}</div><label>名前（なくてもよい）<input id="family" maxlength="8" autocomplete="off" placeholder="山田家" /></label><div class="two"><button class="btn main" id="takeIt">画像を保存</button><button class="btn" data-close>とじる</button></div>`);
+  const cv1 = $('card').querySelector('canvas');
+  const name = $('family');
+  name.value = look.name;
+  const paint = () => {
+    const [, ground, ink] = HUES[look.hue];
+    const g = cv1.getContext('2d');
+    const text = [...look.name.trim()].slice(0, 8);
+    const S = text.length ? 820 : 960;
+    const y = text.length ? 90 : 120;
+    art[look.hue] ??= opened(paper, 960, { turn, color: ink, crease: 0.05 });
+    far ??= reachOf(art[look.hue]);
+    const own = 960 * far;
+    g.fillStyle = ground;
+    g.fillRect(0, 0, 1200, 1200);
+    // 小さく切った紋も、紙いっぱいに
+    g.drawImage(art[look.hue], 480 - own / 2, 480 - own / 2, own, own, (1200 - S) / 2, y, S, S);
+    if (text.length) {
+      // 1字ずつ、間をあけて置く
+      const step = Math.min(150, 960 / text.length);
+      g.fillStyle = ink;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.font = `700 ${Math.min(108, step * 0.86)}px "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Noto Serif CJK JP", serif`;
+      text.forEach((ch, i) => g.fillText(ch, 600 + (i - (text.length - 1) / 2) * step, 1050));
+    }
+    $('card').querySelectorAll('[data-hue]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.hue) === look.hue)));
+  };
+  $('card').querySelectorAll('[data-hue]').forEach((b) => (b.onclick = () => ((look.hue = Number(b.dataset.hue)), paint())));
+  name.oninput = () => ((look.name = name.value), paint());
+  $('takeIt').onclick = () =>
+    cv1.toBlob(async (blob) => {
+      if (!blob) return;
+      const title = kind === 'stage' ? spec.id : kind === 'daily' ? today() : 'mon';
+      const file = new File([blob], `kamon-${title}.png`, { type: 'image/png' });
+      if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+        try {
+          return await navigator.share({ files: [file] });
+        } catch (e) {
+          if (e.name === 'AbortError') return;
+        }
+      }
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: file.name });
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }, 'image/png');
+  paint();
 }
 
 /* ---- 1こま ---- */
@@ -788,6 +889,8 @@ function shadeLight() {
 addEventListener('keydown', (e) => {
   const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  // 名前を書いているあいだは、はさみの鍵盤ではない
+  if (e.target.tagName === 'INPUT' && key !== 'Escape') return;
   if (key === 'm' && !e.repeat) return toggle();
   if (key === 'Escape') {
     if (!$('sheet').hidden) $('sheet').hidden = true;

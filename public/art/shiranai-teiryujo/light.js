@@ -39,6 +39,16 @@
     return [1, 2, 3, 4].map((k) => mix(a[k], b[k], t));
   }
 
+  /** The mountains, each further one more of the sky's colour. */
+  function hills(c, ridges, season, sea, { top, mid, low, night, grey }) {
+    const green = { winter: '#6f7862', spring: '#7f9a68', summer: '#547a52', autumn: '#a07a4c' }[season];
+    for (const q of ridges) {
+      const near = mix(mix(green, '#5a6f86', 0.3), mix(top, '#141c30', 0.45), night * 0.9), haze = mix(mix(low, mid, 0.55), '#8fa3bd', 0.3 * (1 - night)), col = mix(haze, near, 0.24 + q.depth * 0.68 * (1 - grey * 0.35));
+      const f = c.createLinearGradient(0, HORIZON - 240, 0, HORIZON); f.addColorStop(0, col); f.addColorStop(1, mix(col, haze, 0.35)); c.fillStyle = f; c.beginPath(); c.moveTo(-10, HORIZON + 14); for (const [x, y] of q.pts) c.lineTo(x, y); c.lineTo(W + 10, HORIZON + 14); c.fill();
+      if (season === 'winter' && q.depth < 0.5 && !sea) { c.save(); c.clip(); c.fillStyle = mix('#ffffff', low, 0.25 + night * 0.35); c.globalAlpha = 0.75 * (1 - night * 0.6); c.beginPath(); const line = Math.min(...q.pts.map((p) => p[1])); q.pts.forEach(([x, y], i) => c.lineTo(x, Math.max(y, line + 40 + q.snow[i]))); c.lineTo(W + 10, 0); c.lineTo(-10, 0); c.fill(); c.restore(); c.globalAlpha = 1; }
+    }
+  }
+
   /** A painter that keeps its own sheets: what is laid under the people (`under`) and over them (`over`). */
   function painter(scale) {
     const under = sheet(scale), over = sheet(scale), a = sheet(scale), tint = sheet(0.25), shade = [sheet(0.5), sheet(0.5)];
@@ -49,8 +59,9 @@
       [scene.S.thing, scene.S.stop].forEach((s, i) => { const c = shade[i].c; c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H); c.drawImage(s.el, 0, 0, W, H); c.globalCompositeOperation = 'source-in'; c.fillStyle = '#141a2c'; c.fillRect(0, 0, W, H); });
     }
 
-    function relight(scene, season, ms, luck) {
-      shades(scene);
+    /** `only`: 'sky' stops before the mountains, 'land' leaves them and the sky out (the window of the bus moves the two apart). */
+    function relight(scene, season, ms, luck, only = '') {
+      if (only !== 'sky') shades(scene);
       const sky = heavens(ms), { sun, moon, hour } = sky, day = Math.floor((ms + JST) / DAY), r = mulberry32((luck % 90000) + day * 13);
       const cloud = r(), grey = smooth(0.68, 0.95, cloud), night = 1 - smooth(-7, 3, sun.alt), morning = hour < 12;
       let [top, mid, low, mul] = tone(sun.alt);
@@ -60,10 +71,12 @@
 
       // ---- the sky ----
       const c = under.c; c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+      const at = (o) => [W / 2 + (o.az / 90) * 540, HORIZON - 470 * (o.alt > 0 ? 1 - Math.exp(-o.alt / 38) : o.alt / 38)], air = { top, mid, low, night, grey, mul };
+      if (only === 'land') c.clearRect(0, 0, W, H);
+      else {
       const g = c.createLinearGradient(0, 0, 0, HORIZON + 10); g.addColorStop(0, top); g.addColorStop(0.55, mid); g.addColorStop(1, low); c.fillStyle = g; c.fillRect(0, 0, W, H);
       const dim = smooth(-5, -13, sun.alt) * (1 - grey);
       if (dim > 0.02) { const s = mulberry32(77); for (let i = 0; i < 230; i++) { const x = s() * W, y = Math.pow(s(), 1.3) * 520, m = Math.pow(s(), 3); c.globalAlpha = dim * (0.25 + m * 0.75); c.fillStyle = s() < 0.2 ? '#ffe9c9' : '#eef3ff'; c.beginPath(); c.arc(x, y, 0.7 + m * 1.5, 0, 7); c.fill(); } c.globalAlpha = 1; }
-      const at = (o) => [W / 2 + (o.az / 90) * 540, HORIZON - 470 * (o.alt > 0 ? 1 - Math.exp(-o.alt / 38) : o.alt / 38)];
       if (sun.alt > -6 && Math.abs(sun.az) < 120) {
         const [x, y] = at(sun), low2 = 1 - smooth(4, 30, sun.alt), q = c.createRadialGradient(x, y, 0, x, y, 420), hot = mix('#fff6dc', '#ffb066', low2);
         q.addColorStop(0, hot); q.addColorStop(0.16, hot + '88'); q.addColorStop(1, hot + '00'); c.globalAlpha = (0.35 + low2 * 0.4) * (1 - grey) * smooth(-6, 0, sun.alt); c.fillStyle = q; c.fillRect(0, 0, W, H); c.globalAlpha = 1 - grey * 0.85; c.fillStyle = mix('#fffdf2', '#ffdf9e', low2); c.beginPath(); c.arc(x, y, 23, 0, 7); c.fill(); c.globalAlpha = 1;
@@ -81,13 +94,9 @@
         c.globalAlpha = 0.5 + (y < 260 ? 0.3 : 0.14); for (const [col, dy] of [[belly, 5], [face, -3]]) { c.fillStyle = col; c.save(); c.translate(x, y + dy); c.scale(size, size * 0.62); c.beginPath(); for (const [bx, by, br] of bits) { c.moveTo(bx + br, by); c.arc(bx, by, br, 0, 7); } c.rect((-n / 2) * 27 - 10, -8, n * 27 + 10, 14); c.fill(); c.restore(); }
       }
       c.globalAlpha = 1;
-      // the mountains, each further one more of the sky's colour
-      const green = { winter: '#6f7862', spring: '#7f9a68', summer: '#547a52', autumn: '#a07a4c' }[season];
-      for (const q of scene.ridges) {
-        const near = mix(mix(green, '#5a6f86', 0.3), mix(top, '#141c30', 0.45), night * 0.9), haze = mix(mix(low, mid, 0.55), '#8fa3bd', 0.3 * (1 - night)), col = mix(haze, near, 0.24 + q.depth * 0.68 * (1 - grey * 0.35));
-        const f = c.createLinearGradient(0, HORIZON - 240, 0, HORIZON); f.addColorStop(0, col); f.addColorStop(1, mix(col, haze, 0.35)); c.fillStyle = f; c.beginPath(); c.moveTo(-10, HORIZON + 14); for (const [x, y] of q.pts) c.lineTo(x, y); c.lineTo(W + 10, HORIZON + 14); c.fill();
-        if (season === 'winter' && q.depth < 0.5 && !scene.sea) { c.save(); c.clip(); c.fillStyle = mix('#ffffff', low, 0.25 + night * 0.35); c.globalAlpha = 0.75 * (1 - night * 0.6); c.beginPath(); const line = Math.min(...q.pts.map((p) => p[1])); q.pts.forEach(([x, y], i) => c.lineTo(x, Math.max(y, line + 40 + q.snow[i]))); c.lineTo(W + 10, 0); c.lineTo(-10, 0); c.fill(); c.restore(); c.globalAlpha = 1; }
       }
+      if (only === 'sky') return { night, grey, air };
+      if (!only) hills(c, scene.ridges, season, scene.sea, air);
 
       // ---- the light on the ground ----
       const t = tint.c; t.globalCompositeOperation = 'source-over'; t.globalAlpha = 1; t.fillStyle = mul; t.fillRect(0, 0, W, H);
@@ -108,10 +117,10 @@
       const late = hour > 12 ? smooth(24, 23, hour) : smooth(4.6, 6.2, hour) * 0.7;
       c.globalAlpha = lamp * late; c.drawImage(S.lamp[0].el, 0, 0, W, H); c.globalAlpha = lamp * (1 - late * 0.999); c.drawImage(S.lamp[1].el, 0, 0, W, H); if (late > 0.01) { c.globalAlpha = lamp * late; c.drawImage(S.lamp[1].el, 0, 0, W, H); } c.globalAlpha = 1;
       // air between us and a low sun
-      if (direct > 0 && sun.alt < 16 && Math.abs(sun.az) < 100) { const [x, y] = at(sun), q = c.createRadialGradient(x, y, 0, x, y, 620); q.addColorStop(0, '#ffc27a'); q.addColorStop(1, '#ffc27a00'); c.globalCompositeOperation = 'screen'; c.globalAlpha = 0.34 * smooth(16, 3, sun.alt) * direct; c.fillStyle = q; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; }
+      if (!only && direct > 0 && sun.alt < 16 && Math.abs(sun.az) < 100) { const [x, y] = at(sun), q = c.createRadialGradient(x, y, 0, x, y, 620); q.addColorStop(0, '#ffc27a'); q.addColorStop(1, '#ffc27a00'); c.globalCompositeOperation = 'screen'; c.globalAlpha = 0.34 * smooth(16, 3, sun.alt) * direct; c.fillStyle = q; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; }
 
       over.c.globalCompositeOperation = 'source-over'; over.c.clearRect(0, 0, W, H); w.globalCompositeOperation = 'source-over'; w.clearRect(0, 0, W, H); w.drawImage(S.fore.el, 0, 0, W, H); lay(a, over.c);
-      return { night, lamp, low, mid, direct, kx: Math.max(-2.6, Math.min(2.6, kx)), ky: Math.min(1.5, Math.max(0, ky)), sun, grey };
+      return { night, lamp, low, mid, air, direct, kx: Math.max(-2.6, Math.min(2.6, kx)), ky: Math.min(1.5, Math.max(0, ky)), sun, grey };
     }
 
     const b = sheet(scale);
@@ -122,8 +131,10 @@
       // Outside the strip this rule would wipe the sheet too, and nobody looks there.
       c.save(); c.beginPath(); c.rect(0, y, W, h); c.clip(); part(c, from); c.restore(); part(onto, b);
     }
-    return { under, over, relight, lay };
+    /** Phones count every sheet until somebody makes it empty. */
+    function free() { for (const q of [under, over, a, b, tint, ...shade]) q.el.width = 0; shaded = null; }
+    return { under, over, relight, lay, free };
   }
 
-  globalThis.TEIRYUJO_LIGHT = { painter, heavens, smooth };
+  globalThis.TEIRYUJO_LIGHT = { painter, heavens, hills, smooth };
 })();

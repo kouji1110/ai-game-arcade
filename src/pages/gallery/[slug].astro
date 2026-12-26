@@ -295,6 +295,17 @@ const ogImage = ogFile.endsWith('.svg') ? undefined : artFilePath(base, work.id,
         stage?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       });
     }
+    // A picture that walks on by itself (the bus of 「知らない町のバス停」) says which number it has come to.
+    window.addEventListener('message', (e) => {
+      const next = (e.data as { artSeed?: unknown } | null)?.artSeed;
+      if (e.origin !== location.origin || !frame || e.source !== frame.contentWindow || typeof next !== 'number') return;
+      if (!parseSeed(`?seed=${next}`)) return;
+      seed = next;
+      if (label) label.textContent = printLabel(seed);
+      const url = new URL(location.href);
+      url.searchParams.set('seed', String(seed));
+      history.replaceState(history.state, '', url);
+    }, { signal });
     window.addEventListener('popstate', () => {
       const s = parseSeed(location.search);
       if (s && s !== seed) show(s, false);
