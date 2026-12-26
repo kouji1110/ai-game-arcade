@@ -42,7 +42,14 @@
 
 - A sheet folded in five; five people of the town (`ARTISTS` in `src/lib/nigaoe.ts`, each with one of six tools) draw one part each of a visitor none of them has seen. What decides the shapes is only what this browser holds (houses opened, last works, favourites, notes and votes, the hour), so **every line said must be true of it**; nothing is stored or sent. Shapes are in `nigaoe-draw.ts` (900×1500, they must meet the folds at the same places), the tools in `src/scripts/machi/nigaoe-tools.ts`. A new work may get something to hold in `HELD`. Share pictures: `node scripts/nigaoe-pics.mjs`, then `node scripts/pics.mjs`.
 
+## 町ができるまで (`/machi/dekiru-made/`)
+
+- The page opens on the empty lots of 商店街, and the houses there go up one after another by themselves (`greet` in `src/scripts/machi/dekiru.ts`); then the town stands as today, and the button starts the film.
+- Under the film is one street from edge to edge (`src/lib/machi-street.ts`, 第439回): every house in the order it went up, the newest first, a sign for each day, the sky darker from house to house down to the empty lot. A new house stands there by itself, cut out of its district: 104 to each side of its foot, 186 up; look at it once. One picture a day (`machi/ie-<date>.svg`), shown cell by cell. The fold after 24 cells fills whole rows of 4, 8 and 12: keep it a multiple of 24. No list of words there again.
+
 ## 観覧車に乗る (`/machi/kanransha/`)
+
+- Before a ride the gondola is teal, so that the yellow button is the only yellow thing (第439回).
 
 - One turn of the wheel of 海べの遊園地, two and a half minutes. `src/lib/kanransha.ts` turns a point of the map into a point of the window at any height and holds what the loudspeaker says (`SIGHTS`, by how far one can see; ≤44 letters, never a hint or an ending); `kanransha-sheet.ts` puts every building of the map on one sheet at build time, so a new house stands in the window by itself (one wider than 280 needs a line in `WIDE`). Houses the visitor has not been to are pointed out first. A sled is seen on the evening of 24 December only: no page says so. `?at=2026-12-24T20:30&t=64` shows a moment of a ride.
 

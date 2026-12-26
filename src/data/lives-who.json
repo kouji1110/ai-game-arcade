@@ -17,7 +17,8 @@
   "egbert-fairweather": [
     {"name": "アイリス", "who": "母", "from": 0},
     {"name": "ヴァイオレット", "who": "祖母", "from": 0},
-    {"name": "マイラ", "who": "妹", "from": 8}
+    {"name": "マイラ", "who": "妹", "from": 8},
+    {"name": "バート", "who": "となりの漁師", "from": 16}
   ],
   "gilson-amaral": [
     {"name": "ヴァウジール", "who": "いとこ", "from": 9},
@@ -82,6 +83,10 @@
     {"name": "ドユン", "who": "会社の後輩", "from": 53},
     {"name": "工藤さん", "who": "ハヨンの夫", "from": 67},
     {"name": "ナミ", "who": "孫", "from": 70}
+  ],
+  "mulu-wolde": [
+    {"name": "ゼウディ", "who": "伯母", "from": 0},
+    {"name": "テスファイエ", "who": "弟", "from": 8}
   ],
   "ravi-menon": [
     {"name": "アヌ", "who": "いとこ", "from": 13},

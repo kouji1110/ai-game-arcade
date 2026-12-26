@@ -251,7 +251,7 @@ export function runFilm(root: HTMLElement, { runs, spots, world }: Film, signal:
   };
 
   const label = () => {
-    play.textContent = playing ? '止める' : at >= runs.length ? 'もう一度' : at ? 'つづき' : '見る';
+    play.textContent = playing ? '止める' : !start.hidden ? '見る' : at >= runs.length ? 'もう一度' : at ? 'つづき' : '見る';
   };
 
   /** Stands still on run `n`: on the house pressed, on what the run built, or on the last house before it. */
@@ -380,7 +380,7 @@ export function runFilm(root: HTMLElement, { runs, spots, world }: Film, signal:
     jump(e, ([x, y]) => [box.left + (x / world.w) * box.width, box.top + (y / world.h) * box.height], 48);
   }, { signal });
   view.addEventListener('click', (e) => {
-    if (playing || !stage.classList.contains('is-whole') || (e.target as Element).closest('a, button, .mk-card, .mk-title')) return;
+    if (playing || (!stage.classList.contains('is-whole') && start.hidden) || (e.target as Element).closest('a, button, .mk-card, .mk-title')) return;
     const m = (cut ? sheet : film).getScreenCTM();
     if (!m) return;
     jump(e, ([x, y]) => {
@@ -388,7 +388,7 @@ export function runFilm(root: HTMLElement, { runs, spots, world }: Film, signal:
       const i = cut ? Math.floor(y / cut.h) : 0;
       const [px, py] = cut ? [i * (world.w + cut.gap) + x, y - i * cut.h] : [x, y];
       return [m.a * px + m.e, m.d * py + m.f];
-    }, 32);
+    }, stage.classList.contains('is-whole') ? 32 : 110);
   }, { signal });
   document.addEventListener('visibilitychange', () => { if (document.hidden && playing) stop(); }, { signal });
   const watch = new ResizeObserver(() => {
@@ -406,6 +406,33 @@ export function runFilm(root: HTMLElement, { runs, spots, world }: Film, signal:
     watch.disconnect();
   });
 
+  /** The page opens on empty lots, and the houses there go up one after another; then the town stands as it is today. */
+  const greet = (refs: readonly string[]) => {
+    const mine = turn;
+    const up = new Set<string>();
+    const order = refs.toSorted((a, b) => (since.get(a) ?? 0) - (since.get(b) ?? 0));
+    const today = () => {
+      at = runs.length;
+      build(at, null);
+      tell(at);
+      label();
+      $('hello').hidden = false;
+    };
+    const next = (i: number) => {
+      if (mine !== turn) return;
+      if (i >= order.length) return wait(300, () => mine === turn && today());
+      up.add(order[i]!);
+      for (const p of parts) if (p.ref === order[i]) {
+        p.g.classList.remove('is-off');
+        p.g.classList.add('is-new');
+      }
+      for (const l of lots) if (up.has(l.ref)) l.g.classList.add('is-off');
+      wait(Math.min(450, 3600 / order.length), () => next(i + 1));
+    };
+    if (calm.matches) today();
+    else wait(700, () => next(0));
+  };
+
   // ?kai=120 opens on one run.
   const asked = Number(new URLSearchParams(location.search).get('kai'));
   const open = Number.isInteger(asked) && asked > 0 && asked <= runs.length;
@@ -420,6 +447,7 @@ export function runFilm(root: HTMLElement, { runs, spots, world }: Film, signal:
     // An upright window has room for a few of them.
     if (view.clientWidth < view.clientHeight) subject = shotsOf(subject.map(point), { w: 480, h: 500 })[0]!.map((i) => subject[i]!);
     draw(aim(subject));
+    greet(subject);
   }
   watch.observe(view);
 }

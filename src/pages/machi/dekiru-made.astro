@@ -8,8 +8,9 @@ import { drawDistrict, lotsOf } from '../../lib/machi-art';
 import { drawGround, origins, streamLine } from '../../lib/machi-ground';
 import { historyOf, holdOf } from '../../lib/machi-history';
 import { shotsOf } from '../../lib/machi-camera';
+import { CELL, skyOf, streetOf } from '../../lib/machi-street';
 import { machiWorks } from '../../lib/machi-works';
-import { joinBase, logEntryPath, logPath, machiPath } from '../../lib/paths';
+import { joinBase, logDayPath, logEntryPath, machiPath } from '../../lib/paths';
 
 const base = import.meta.env.BASE_URL;
 const works = await machiWorks(base);
@@ -35,7 +36,12 @@ const spots = Object.fromEntries(PLACES.map((p) => {
 }));
 const film = { runs: runs.map((r) => ({ ...r, href: logEntryPath(base, r.date, r.no) })), spots, world };
 const json = JSON.stringify(film).replace(/</g, '\\u003c');
-const tallest = Math.max(...runs.map((r) => r.built.length));
+// Over the line of time: how many houses each day put up, as wide as the runs of that day.
+const days = [...new Set(runs.map((r) => r.date))].map((date) => {
+  const of = runs.filter((r) => r.date === date);
+  return { from: runs.indexOf(of[0]!), runs: of.length, n: of.reduce((n, r) => n + r.built.length, 0) };
+});
+const tallest = Math.max(...days.map((d) => d.n));
 // About how long the film is: each run's hold, and half a second of camera for each place it goes to.
 const length = runs.reduce((ms, r) => ms + (r.built.length
   ? shotsOf(r.built.map((ref) => [spots[ref]!.x, spots[ref]!.y] as const)).reduce((n, shot) => n + holdOf({ built: shot.map((i) => r.built[i]!) }) + 250, 0)
@@ -49,8 +55,16 @@ const paved = ['saka', 'danchi', 'asaichi', 'shotengai', 'sento', 'eki'];
 const stream = 'M' + streamLine('wide').filter((_, i) => i % 5 === 0).map(([x, y]) => `${Math.round(x)} ${Math.round(y)}`).join('L');
 const streets = [...new Set(DISTRICTS.map((d) => at[d.id]![1]))].filter((y) => y < coast).map((y) => `M0 ${y + 270}H${world.w}`).join('') +
   `M242 0V${coast - 278}M${242 + TILE.w} 0V${coast - 278}`;
-const newest = runs.filter((r) => r.built.length);
-const listed = [newest.slice(-12).toReversed(), newest.slice(0, -12).toReversed()];
+// One long street: a sign for each day, then its houses. The sky darkens a little from cell to cell.
+const cells = streetOf(runs).flatMap(({ date, refs }) => {
+  const src = joinBase(base, `machi/ie-${date}.svg`);
+  return [{ date, of: refs.length, src, ref: null, i: 0 }, ...refs.map((ref, i) => ({ date, of: refs.length, src, ref, i }))];
+}).map((c, i, all) => ({ ...c, ...skyOf(i, all.length) }));
+/** 24 cells fill whole rows of 4, 8 and 12. On a phone the rest is folded away: it is longer than six windows. */
+const NEAR = 24;
+const parts = [cells.slice(0, NEAR), cells.slice(NEAR)];
+const older = parts[1]!.filter((c) => c.ref).length;
+const eve = cells.at(-1)!.sky;
 ---
 
 <BaseLayout
@@ -90,6 +104,7 @@ const listed = [newest.slice(-12).toReversed(), newest.slice(0, -12).toReversed(
           <p class="mk-slip" data-deki-slip hidden></p>
           <a class="mk-more" data-deki-more href={film.runs.at(-1)!.href}>この回の日誌</a>
         </div>
+        <p class="mk-hello" data-deki-hello hidden>{days.length}日で{total}軒になりました</p>
         <button type="button" class="mk-start btn btn-hi" data-deki-start hidden>空き地から見る（{about}）</button>
       </div>
 
@@ -124,10 +139,10 @@ const listed = [newest.slice(-12).toReversed(), newest.slice(0, -12).toReversed(
         <button type="button" class="btn" data-deki-play>見る</button>
         <button type="button" class="btn btn-quiet mk-speed" data-deki-speed aria-pressed="false">2倍速</button>
         <p class="mk-no">第<b class="num" data-deki-no>{last.no}</b>回<small data-deki-date>{last.date.slice(5).replace('-', '月')}日</small></p>
-        <p class="mk-counts">建物 <b class="num" data-deki-built>{total}</b> 軒<br />まちがい <b class="num" data-deki-slips>{slips}</b></p>
+        <p class="mk-counts">建物 <b class="num" data-deki-built>{total}</b> 軒<br /><span>AIの</span>まちがい <b class="num" data-deki-slips>{slips}</b></p>
         <div class="mk-bar">
           <svg viewBox={`0 0 ${runs.length} ${tallest}`} preserveAspectRatio="none" aria-hidden="true">
-            {runs.map((r, i) => r.built.length > 0 && <rect x={i} y={tallest - r.built.length} width="1" height={r.built.length} />)}
+            {days.map((d) => <rect x={d.from + 0.5} y={tallest - d.n} width={d.runs - 1} height={d.n} />)}
           </svg>
           <input type="range" min="0" max={runs.length} value={runs.length} step="1" aria-label="何回目の町を見るか" data-deki-range />
         </div>
@@ -138,27 +153,43 @@ const listed = [newest.slice(-12).toReversed(), newest.slice(0, -12).toReversed(
       <p class="machi-foot">早回しには JavaScript が必要です。上の絵はいまの町です。</p>
     </noscript>
 
-    <section class="mk-list" aria-labelledby="mk-list-title">
-      <h2 id="mk-list-title">建った順</h2>
+    <section class="mk-street" aria-labelledby="mk-street-title">
+      <h2 id="mk-street-title">建った順に歩く<small>新しい家から、最初の空き地まで</small></h2>
       {
-        listed.map((group, i) => {
-          const list = (
-            <ol>
-              {group.map((r) => (
-                <li>
-                  <span class="mk-list-no num">{r.no}</span>
-                  <span>
-                    {r.built.map((ref) => <a href={spots[ref]!.href}>{spots[ref]!.title}<small>{spots[ref]!.spot}</small></a>)}
-                  </span>
+        parts.map((list, part) => {
+          if (!list.length) return null;
+          const row = (
+            <ol class="mk-row">
+              {list.map((c) => c.ref ? (
+                <li class="mk-ie" style={`--sky:${c.sky};--i:${c.i};--n:${c.of}`}>
+                  <a href={spots[c.ref]!.href}>
+                    <span class="mk-ie-pic"><img src={c.src} width={c.of * CELL.w} height={CELL.h} alt="" loading="lazy" decoding="async" /></span>
+                    <span class="mk-ie-name">{spots[c.ref]!.title}</span>
+                  </a>
+                </li>
+              ) : (
+                <li class:list={['mk-day', { 'is-dark': c.dark }]} style={`--sky:${c.sky}`}>
+                  <a href={logDayPath(base, c.date)}>
+                    <b class="num">{Number(c.date.slice(5, 7))}/{Number(c.date.slice(8))}</b>
+                    <span>{c.of}軒</span>
+                  </a>
                 </li>
               ))}
+              {part === 1 && (
+                <li class="mk-lot" style={`--sky:${eve}`}>
+                  <svg viewBox="0 0 208 200" aria-hidden="true">
+                    <path d="M50 142H158L168 184H40Z" fill="none" stroke="#fff" stroke-width="2.5" />
+                    <path d="M50 152v-15M158 152v-15M40 196v-18M168 196v-18" stroke="#b9825f" stroke-width="5" />
+                  </svg>
+                  <span class="mk-ie-name">最初の空き地</span>
+                </li>
+              )}
             </ol>
           );
-          if (!group.length) return null;
-          return i ? <details><summary>これより前も見る（{group.reduce((n, r) => n + r.built.length, 0)}軒）</summary>{list}</details> : list;
+          return part ? <details data-deki-older><summary>空き地まで、もっと歩く（{older}軒）</summary>{row}</details> : row;
         })
       }
-      <p class="machi-foot">数字は何回目の運営で建ったかです。やめた作品は町にも出てきません。まちがいは、{runs.find((r) => r.slip)?.no}回目から日誌に書くようになりました。くわしいことは<a href={logPath(base)}>AIの運営</a>にあります。</p>
+      <p class="machi-foot">日付を押すと、その日の日誌が開きます。やめた作品は町にも出てきません。</p>
     </section>
     <script type="application/json" data-deki-film-data set:html={json} />
   </div>
@@ -171,6 +202,9 @@ const listed = [newest.slice(-12).toReversed(), newest.slice(0, -12).toReversed(
   onPage('machi-dekiru-made', (signal) => {
     const root = document.querySelector<HTMLElement>('[data-deki]');
     const data = root?.querySelector('[data-deki-film-data]')?.textContent;
+    // A wide window has room for the whole way.
+    const older = root?.querySelector<HTMLDetailsElement>('[data-deki-older]');
+    if (older && matchMedia('(min-width: 1000px)').matches) older.open = true;
     if (root && data) runFilm(root, JSON.parse(data) as Film, signal);
   });
 </script>

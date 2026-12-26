@@ -1,6 +1,7 @@
-/* 観覧車に乗る (/machi/kanransha/): the window and the desk under it are one gondola, as large as the screen. */
+/* 観覧車に乗る (/machi/kanransha/): the window and the desk under it are one gondola, as large as the screen.
+   It waits in the teal one: yellow is the button's alone until somebody has got in. */
 .kan {
-  --gondola: #ffd21e;
+  --gondola: #3fa7a0;
   width: 100vw;
   margin-inline: calc(50% - 50vw);
 }
@@ -126,9 +127,9 @@
 }
 
 .kan-do [data-go].btn {
-  min-width: 11rem;
-  background: #15161a;
-  color: #ffffff;
+  min-width: 13rem;
+  min-height: 56px;
+  font-size: var(--fs-lg);
 }
 
 .kan-after {

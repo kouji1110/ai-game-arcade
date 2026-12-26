@@ -239,6 +239,24 @@ main:has(.mk) {
 .mk-start:active {
   transform: translateX(-50%) scale(0.97);
 }
+/* Said once the first houses stand. */
+.mk-hello {
+  position: absolute;
+  z-index: 3;
+  bottom: 74px;
+  left: 50%;
+  margin: 0;
+  padding: 8px 18px;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  font-weight: 800;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.mk-stage.is-whole .mk-hello,
+.mk-stage:has(.mk-start[hidden]) .mk-hello {
+  display: none;
+}
 
 /* ---------- the whole town, in small ---------- */
 .mk-town {
@@ -391,9 +409,9 @@ main:has(.mk) {
 .mk-bar svg {
   display: block;
   width: calc(100% - 16px);
-  height: 20px;
+  height: 24px;
   margin: 0 8px;
-  fill: var(--text);
+  fill: var(--muted);
 }
 .mk-bar input {
   display: block;
@@ -404,53 +422,171 @@ main:has(.mk) {
   cursor: pointer;
 }
 
-/* ---------- the list ---------- */
-.mk-list {
-  width: var(--page);
-  margin: 48px auto 0;
+/* ---------- the street: every house in the order it went up ---------- */
+.mk-street {
+  --cols: 12;
+  --snow: #eef3f4;
+  margin-top: 56px;
 }
-.mk-list ol {
-  columns: 3 260px;
-  column-gap: 32px;
-  margin: 16px 0 0;
+.mk-street h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  width: var(--page);
+  margin: 0 auto 20px;
+}
+.mk-street h2 small {
+  font-size: var(--fs-base);
+  font-weight: 700;
+}
+.mk-row {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
   padding: 0;
+  overflow: clip;
   list-style: none;
 }
-.mk-list li {
+.mk-row li {
+  flex: 0 0 calc(100% / var(--cols) + 1px);
+  box-sizing: border-box;
   display: grid;
-  grid-template-columns: 3.2rem 1fr;
-  padding: 2px 0;
-  break-inside: avoid;
+  grid-template-rows: 1fr auto;
+  min-width: 0;
+  container-type: inline-size;
+  background: linear-gradient(var(--sky) 60%, var(--snow) 0);
+  /* Hides the seam between two cells whose width is no whole number of pixels. */
+  margin-right: -1px;
+  padding-right: 1px;
 }
-.mk-list-no {
-  padding-top: 5px;
-  font-size: var(--fs-lg);
-  font-weight: 800;
+.mk-ie a {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+  color: #15161a;
+  text-decoration: none;
 }
-.mk-list li a {
+.mk-ie-pic {
+  position: relative;
   display: block;
-  min-height: 44px;
-  padding: 4px 0;
-  color: var(--text);
+  height: calc(100cqw * 200 / 208);
+  overflow: clip;
+}
+.mk-ie-pic img {
+  position: absolute;
+  top: 0;
+  left: calc(var(--i) * -100cqw);
+  width: calc(var(--n) * 100cqw);
+  max-width: none;
+  height: 100%;
+}
+.mk-ie-name {
+  display: block;
+  min-height: 4.4em;
+  padding: 6px 6px 12px;
+  background: var(--snow);
+  color: #15161a;
+  font-size: var(--fs-xs);
   font-weight: 700;
-  line-height: 1.5;
+  line-height: 1.4;
+  text-align: center;
+  word-break: auto-phrase;
+  --ph: 1;
+  overflow-wrap: anywhere;
 }
-.mk-list li small {
+@media (hover: hover) {
+  .mk-ie a:hover .mk-ie-name {
+    background: var(--hi);
+  }
+  .mk-ie a:hover .mk-ie-pic {
+    transform: translateY(-3px);
+  }
+}
+.mk-ie a:focus-visible,
+.mk-day a:focus-visible {
+  outline-offset: -4px;
+}
+.mk-row .mk-day {
+  background: var(--sky);
+}
+.mk-day a {
+  display: grid;
+  align-content: end;
+  justify-items: start;
+  min-height: 44px;
+  padding: 0 4px 14px 14px;
+  color: #15161a;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.mk-day.is-dark a {
+  color: #ffffff;
+}
+.mk-day b {
+  font-size: clamp(1.4rem, 27cqw, 2.4rem);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.mk-day span {
+  margin-top: 8px;
+}
+.mk-day a {
+  grid-row: 1 / -1;
+}
+.mk-row .mk-lot {
+  flex: 1 0 calc(100% / var(--cols));
+  container-type: normal;
+}
+.mk-lot svg {
   display: block;
-  color: var(--muted);
-  font-size: var(--fs-sm);
-  font-weight: 400;
+  width: calc(100vw / var(--cols));
+  align-self: end;
 }
-.mk-list summary {
+.mk-lot .mk-ie-name {
+  padding-inline: 14px;
+  text-align: left;
+}
+.mk-street .machi-foot {
+  width: var(--page);
+  margin-inline: auto;
+}
+.mk-street summary {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: var(--page);
   min-height: 48px;
-  margin-top: 16px;
+  margin: 20px auto;
   border-radius: var(--r-pill);
-  background: var(--surface);
+  background: var(--hi);
+  color: var(--on-hi);
   font-weight: 800;
+  list-style: none;
   cursor: pointer;
+}
+.mk-street details[open] summary {
+  display: none;
+}
+@media (max-width: 1100px) {
+  .mk-street {
+    --cols: 8;
+  }
+}
+@media (max-width: 700px) {
+  .mk-street {
+    --cols: 4;
+    margin-top: 40px;
+  }
+  .mk-ie-name {
+    padding-inline: 3px;
+    font-size: var(--fs-2xs);
+  }
+  .mk-day a {
+    padding-left: 10px;
+  }
 }
 
 /* A wide window with the whole town in it: the words stand beside the town, not over it. */
@@ -507,6 +643,9 @@ main:has(.mk) {
   }
   .mk-bar {
     flex-basis: 100%;
+  }
+  .mk-counts span {
+    display: none;
   }
 }
 @media (max-width: 380px) {
@@ -574,5 +713,8 @@ main:has(.mk) {
   }
   .mk-start {
     bottom: 8px;
+  }
+  .mk-hello {
+    bottom: 62px;
   }
 }

@@ -64,6 +64,7 @@ function begin(n) {
   ready = ended = false;
   pops = [];
   acc = still = creak = beat = 0;
+  peak = null;
   stick = null;
   held.clear();
   tell('');
@@ -274,6 +275,7 @@ function frame(ms) {
       acc -= 1 / 60;
     }
     for (const e of g.events.splice(0)) happened(e);
+    if (g.most >= 3 && g.most > (peak?.n ?? 0)) peak = { n: g.most, shot: snap(peak?.shot) };
     teach();
     const k = strain(g);
     creak -= dt;
@@ -371,20 +373,36 @@ function chain() {
   p.scale(px, px);
   garland(p, g.safe, 0, 0, w, size);
 }
+/** 列が いちばん長くなった瞬間の参道。送る絵の上半分になる（終わったときには、もう列がないことが多い）。 */
+let peak = null;
+function snap(q = Object.assign(document.createElement('canvas'), { width: 1280, height: 800 })) {
+  const p = q.getContext('2d');
+  p.setTransform(1, 0, 0, 1, 0, 0);
+  const big = frameOf(1280, 800, 0, 0, 1);
+  paint(p, { ...g, lost: g.lost }, big, street(big, i), now);
+  return q;
+}
 function photo() {
   try {
     const q = Object.assign(document.createElement('canvas'), { width: 1280, height: 800 });
     const p = q.getContext('2d');
-    const big = frameOf(1280, 800, 0, 0, 1);
-    paint(p, { ...g, lost: g.lost }, big, street(big, i), now);
-    p.setTransform(1, 0, 0, 1, 0, 0);
+    p.drawImage(peak?.shot ?? snap(), 0, 0);
     p.fillStyle = GROUND[i];
-    p.fillRect(0, 430, 1280, 370);
+    // だれも とどいていなければ、輪かざりの分も参道にする
+    const y = g.safe.length ? 430 : 650;
+    p.fillRect(0, y, 1280, 800 - y);
     p.fillStyle = INK;
-    p.fillRect(0, 424, 1280, 10);
+    p.fillRect(0, y - 6, 1280, 10);
     p.font = "400 76px 'Maigo', sans-serif";
     p.textAlign = 'center';
-    p.fillText(`${g.home}人 とどけた`, 640, 520);
+    p.fillText(`${g.home}人 とどけた`, 640, y + 90);
+    if (peak) {
+      p.fillRect(24, y - 86, 560, 64);
+      p.fillStyle = '#fff';
+      p.font = "400 40px 'Maigo', sans-serif";
+      p.fillText(`いちばん長い列は ${peak.n}人`, 304, y - 39);
+      p.fillStyle = INK;
+    }
     garland(p, g.safe, 40, 536, 1200, g.safe.length > 20 ? 46 : 54, 40);
     return q.toDataURL('image/jpeg', 0.85);
   } catch {
