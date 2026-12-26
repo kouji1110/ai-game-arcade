@@ -386,6 +386,7 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'page:lives/toma-kautu/movie/', spot: '柱に刻みのある高い家', x: R, y: 456, label: 'トマのムービー', kind: '見る' },
       { ref: 'story:oishikatta-desu', spot: '六〇二と六〇三', x: TILE.w + L, y: 456 },
       { ref: 'game:ore-nara', spot: '腕を組んだ人のいる受付', x: TILE.w + M, y: 456 },
+      { ref: 'game:ore-kantoku', spot: 'ソファを出した土のグラウンド', x: TILE.w + R, y: 456 },
     ],
   },
   {

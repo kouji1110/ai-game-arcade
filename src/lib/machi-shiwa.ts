@@ -10,7 +10,6 @@ import { GLOW, INK, at, circ, land, line, lights, path, put, rect, words } from 
 
 type Empty = 'sakana' | 'tsuru' | 'mogura';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [1320, 456, 'sakana'],
 ];
 const SPOTS = [122, 362, 600, 842, 1082, 1320].flatMap((x) => [[x, 196], [x, 456]] as const);
 
@@ -184,11 +183,19 @@ function orenara(x: number, y: number) {
   put(rect(x - 60, y - 16, 120, 16, '#c9935a') + rect(x - 60, y - 16, 120, 4, '#a8743f') + path(`M${x - 18} ${y - 21}q18-5 36 0v9q-18-5-36 0Z`, '#ffd21e'));
   put([[-78, '#e2482a'], [-68, '#2f8f6b'], [68, '#2f6fb0'], [79, '#f08a24']].map(([dx, f]) => rect(x + Number(dx) - 4, y - 14, 8, 14, String(f), 3) + circ(x + Number(dx), y - 18, 4.5, SKIN[1])).join(''));
 }
+/** 俺ならこうする サッカー監督編: グラウンドに出したソファ。すわった人がリモコンを向けた先で、3人がボールを追っている */
+function kantoku(x: number, y: number) {
+  put(rect(x - 86, y - 8, 172, 8, '#3f8a5c') + line(`M${x + 20} ${y - 4}h62`, '#fffdf6', 2) + line(`M${x + 80} ${y - 8}v-34h-20`, '#fffdf6', 3.5) + line(`M${x + 78} ${y - 34}l-14 26M${x + 70} ${y - 40}l-14 32`, '#fffdf688', 1.5));
+  put(rect(x - 84, y - 46, 16, 42, '#c9694c', 6) + rect(x - 78, y - 24, 60, 16, '#e8956f', 6) + rect(x - 24, y - 32, 12, 26, '#c9694c', 5));
+  put(path(`M${x - 66} ${y - 22}v-20q2-10 12-10t12 10v20Z`, '#2456b8') + rect(x - 54, y - 26, 34, 9, INK, 4) + rect(x - 28, y - 22, 8, 18, INK, 3) + circ(x - 53, y - 60, 9, SKIN[0]) + path(`M${x - 62} ${y - 61}a9 9 0 0 1 18 0q-9-5-18 0Z`, INK));
+  put(line(`M${x - 48} ${y - 44}L${x - 28} ${y - 48}`, SKIN[0], 5) + `<g transform="translate(${x - 20} ${y - 51}) rotate(-12)">${rect(-9, -5, 20, 10, '#14563b', 3) + circ(6, 0, 2, '#e8492f') + circ(-1, 0, 1.6, '#f6efdd') + circ(-6, 0, 1.6, '#f6efdd')}</g>`);
+  put([[14, '#fffdf6', 0], [32, '#e8492f', 1], [48, '#fffdf6', 0]].map(([dx, f, s]) => rect(x + Number(dx) - 4, y - 22, 8, 15, String(f), 3) + circ(x + Number(dx), y - 26, 4.5, SKIN[Number(s) as 0 | 1])).join('') + circ(x + 58, y - 11, 3.6, '#fffdf6') + circ(x + 58, y - 11, 1.4, INK));
+}
 export function drawShiwa() {
   land(`<g transform="translate(-720)">${folds('wide', 720, 0, 560)}</g><g transform="translate(1440)">${folds('wide', 720, 0, 560)}</g>${folds('wide', 1440, 0, 560)}`);
   at();
   for (const [x, y] of SPOTS) hollow(x, y);
-  for (const [ref, x, y, draw] of [['game:otta-dake', 122, 196, otta], ['page:heya/', 362, 196, heya], ['game:hatsuyume', 600, 196, yume], ['page:tools/hako/', 842, 196, hako], ['story:ashi-ga-ugokanai', 1082, 196, ana], ['page:lab/yukidama/', 1320, 196, yukidama], ['art:mizutamari', 122, 456, mizutamari], ['page:lives/toma-kautu/movie/', 600, 456, toma], ['page:tools/mukai/', 362, 456, mukai], ['story:oishikatta-desu', 842, 456, nimono], ['game:ore-nara', 1082, 456, orenara]] as const) {
+  for (const [ref, x, y, draw] of [['game:otta-dake', 122, 196, otta], ['page:heya/', 362, 196, heya], ['game:hatsuyume', 600, 196, yume], ['page:tools/hako/', 842, 196, hako], ['story:ashi-ga-ugokanai', 1082, 196, ana], ['page:lab/yukidama/', 1320, 196, yukidama], ['art:mizutamari', 122, 456, mizutamari], ['page:lives/toma-kautu/movie/', 600, 456, toma], ['page:tools/mukai/', 362, 456, mukai], ['story:oishikatta-desu', 842, 456, nimono], ['game:ore-nara', 1082, 456, orenara], ['game:ore-kantoku', 1320, 456, kantoku]] as const) {
     at(ref);
     draw(x, y);
   }

@@ -37,12 +37,12 @@ const CLUE = {
   mangetsu: '丸い物が空にうかぶ、寒い夜。体が軽くなるのは重い物がどいたとき。',
 };
 const WAKE = {
-  chichi: { musubi: '……なんでおにぎりを持ってるんだ。', surume: '……つまみか。', kutsu: '……それ、おれのくつ下だな？', mikan: '……むいてくれ。' },
-  imouto: { musubi: 'たべる！', surume: 'くさい！', mikan: 'たべる！' },
-  haha: { musubi: '……夜中に食べると太るわよ。', kutsu: '……洗ってないでしょう、それ。', mikan: '……もう朝？', surume: '……お酒は出ないわよ。' },
-  jii: { mikan: '……ばあさんか？' },
-  neko: { mikan: '（いやな顔をして、行ってしまいました）', surume: '（取られました）', shock: '（天井までとびました）' },
-  kame: { mikan: '……いま、起きました。5分前に。', musubi: '……いただきます。' },
+  chichi: { musubi: '……なんでおにぎりを持ってるんだ。', surume: '……つまみか。', kutsu: '……それ、おれのくつ下だな？', mikan: '……むいてくれ。', senko: '……蚊もいないのに焚くな。' },
+  imouto: { musubi: 'たべる！', surume: 'くさい！', mikan: 'たべる！', senko: 'なつの におい！' },
+  haha: { musubi: '……夜中に食べると太るわよ。', kutsu: '……洗ってないでしょう、それ。', mikan: '……もう朝？', surume: '……お酒は出ないわよ。', senko: '……季節を考えなさいよ。' },
+  jii: { mikan: '……ばあさんか？', senko: '……お盆かと思うたわ。' },
+  neko: { mikan: '（いやな顔をして、行ってしまいました）', surume: '（取られました）', shock: '（天井までとびました）', senko: '（くしゃみをして、こちらをにらんでいます）' },
+  kame: { mikan: '……いま、起きました。5分前に。', musubi: '……いただきます。', senko: '……夏は半年後ですよ。' },
 };
 let s;
 let index = 0;
@@ -81,7 +81,7 @@ function open(i, isFree = false, who = 'chichi', asked = null) {
   $('app').classList.toggle('free', isFree);
   $('count').textContent = asked ? 'あなたへのたのみごと' : isFree ? '好きにさわる夜' : `第${i + 1}夜　${PEOPLE[s.night.who].name}`;
   $('bed').innerHTML = room(s.night.who);
-  $('tools').innerHTML = s.night.tools.map((t, k) => `<button class="tool" data-tool="${t}" aria-pressed="false" aria-keyshortcuts="${k + 1}">${icon[t](s.night.who)}<b>${toolName(t)}</b></button>`).join('');
+  $('tools').innerHTML = s.night.tools.map((t, k) => `<button class="tool" data-tool="${t}" aria-pressed="false" aria-keyshortcuts="${k + 1}">${icon[t](s.night.who)}<b>${toolName(t).replace('蚊取り', '蚊取り<wbr>')}</b></button>`).join('');
   $('tools').dataset.n = String(s.night.tools.length);
 asking = isFree ? 'だれにも、たのまれていません。何回さわっても起きません。' : s.night.ask.startsWith('（') ? s.night.ask : `「${s.night.ask}」`;
   $('view').innerHTML = '';
@@ -288,7 +288,7 @@ function nights() {
   );
 }
 function book() {
-  const of = { musubi: 8, surume: 7, kutsu: 7 };
+  const of = { musubi: 8, surume: 7, kutsu: 7, mikan: 9 };
   const ids = Object.keys(DREAMS);
   let at = 0;
   const groups = SMELLS.map((t) => {

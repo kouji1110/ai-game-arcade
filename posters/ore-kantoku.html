@@ -1,0 +1,22 @@
+<!-- 俺ならこうする サッカー監督編: ソファの上の緑のリモコン。11のボタンが 4-4-2 にならび、題を読むと1チームになる -->
+<style>body{background:#f3bfa6}svg{position:absolute;inset:0}text{font-family:"Zen Maru Gothic";font-weight:900;text-anchor:middle}</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+<defs><pattern id="s" width="30" height="800" patternUnits="userSpaceOnUse"><rect width="30" height="800" fill="#f3bfa6"/><rect x="22" width="8" height="800" fill="#eaae92"/></pattern></defs>
+<rect x="-900" width="2400" height="800" fill="url(#s)"/>
+<g transform="rotate(-5 300 400)">
+<rect x="62" y="38" width="500" height="900" rx="78" fill="#c98468" opacity=".55"/>
+<rect x="50" y="14" width="500" height="900" rx="78" fill="#0d3d2a"/><rect x="50" y="10" width="500" height="884" rx="78" fill="#14563b"/>
+<g fill="none" stroke="#5f9a7c" stroke-width="6"><rect x="74" y="34" width="452" height="850" rx="56"/><path d="M178 34V170H422V34M74 440H526"/><circle cx="300" cy="440" r="92"/></g>
+<path d="M240 34H360" stroke="#f6efdd" stroke-width="12"/>
+<g id="k"></g>
+<text x="300" y="764" font-size="58" fill="#f6efdd" letter-spacing="26">監督編</text>
+</g>
+<!-- 親指 -->
+<g id="t"><path d="M640 330Q560 236 470 176 420 146 392 118 366 90 386 66 408 44 446 60 540 104 700 200Z" fill="#c98468" opacity=".0"/></g>
+</svg>
+<script>
+const rows=[['俺',300,104,58,'#e8492f']];
+const add=(s,y,xs)=>[...s].forEach((c,i)=>rows.push([c,xs[i],y,50,'#f6efdd']));
+add('なら',248,[206,394]);add('こうする',402,[132,244,356,468]);add('サッカー',566,[132,244,356,468]);
+document.getElementById('k').innerHTML=rows.map(([c,x,y,r,f])=>`<rect x="${x-r}" y="${y-r+10}" width="${r*2}" height="${r*2}" rx="${r*.62}" fill="${f==='#f6efdd'?'#8f8465':'#7d1f10'}"/><rect x="${x-r}" y="${y-r}" width="${r*2}" height="${r*2}" rx="${r*.62}" fill="${f}"/><text x="${x}" y="${y+r*.46}" font-size="${r*1.34}" fill="${f==='#f6efdd'?'#17211c':'#fff'}" ${c==='ー'?'':''}>${c}</text>`).join('');
+</script>

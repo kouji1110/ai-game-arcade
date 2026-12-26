@@ -15,7 +15,7 @@ describe('初夢は、作れます', () => {
     }
   });
   it('has a picture for every dream, and a way to every one of them', () => {
-    expect(Object.keys(L.DREAMS)).toHaveLength(31);
+    expect(Object.keys(L.DREAMS)).toHaveLength(39);
     for (const d of [...Object.keys(L.DREAMS), ...Object.keys(L.PLAIN)]) expect(PICTURES[d as keyof typeof PICTURES]?.().length, d).toBeGreaterThan(200);
     for (const d of Object.keys(L.DREAMS)) expect(L.solve(L.begin({ ...L.FREE, wants: [d] } as never), 6), d).not.toBeNull();
   });
@@ -25,6 +25,15 @@ describe('初夢は、作れます', () => {
     expect(run(free, 'surume', 'neko', 'neko').dream).toBe('taka');
     expect(run(free, 'surume', 'neko', 'neko', 'mado').dream).toBe('taka');
     expect(run(free, 'surume', 'neko', 'neko', 'mado', 'yutanpo').dream).toBe('surume');
+  });
+  it('lets the mosquito coil make dreams of its own', () => {
+    const free = L.FREE as never;
+    expect(run(free, 'senko').dream).toBe('senko');
+    expect(run(free, 'senko', 'yutanpo').dream).toBe('natsuyasumi');
+    expect(run(free, 'senko', 'mizu').dream).toBe('katatsumuri');
+    expect(run(free, 'senko', 'neko', 'neko', 'mado').dream).toBe('ginga');
+    // 前からある夢の番号（だれにたのむかが決まる）は、ずらさない
+    expect(Object.keys(L.DREAMS).indexOf('kikyuu')).toBe(30);
   });
   it('keeps the habits of its sleepers', () => {
     const [, , , jii, , neko, kame] = L.NIGHTS as [never, never, never, never, never, never, never];

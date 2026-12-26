@@ -54,9 +54,15 @@
   cursor: pointer;
   touch-action: manipulation;
 }
-.ana .ana-close {
+.ana-side {
+  display: flex;
   flex: none;
-  padding: 0 20px;
+  flex-direction: column;
+  gap: 8px;
+}
+.ana .ana-side button {
+  padding: 0 14px;
+  white-space: nowrap;
   background: #fff;
   color: #17211f;
 }
@@ -76,6 +82,9 @@
   font-size: var(--fs-xl);
   font-weight: 800;
 }
+.ana button[hidden] {
+  display: none;
+}
 .ana button:focus-visible {
   outline: 3px solid #17211f;
   outline-offset: 3px;
@@ -90,6 +99,9 @@
   .ana-top {
     grid-column: 1 / -1;
     width: 100%;
+  }
+  .ana-side {
+    flex-direction: row-reverse;
   }
   .ana-say {
     min-height: 3.4em;

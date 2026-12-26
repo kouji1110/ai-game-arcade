@@ -20,6 +20,7 @@ export const HANGS = {
   'cake-wa-buji': { at: 'middle', letters: true },
   daiya: { walls: true },
   'ore-nara': { at: 'right', letters: true, walls: 88 },
+  'ore-kantoku': { at: 'right', letters: true, wide: true },
   'engawa-ohajiki': { at: 'right', walls: true },
   fukuwarai: { at: 'middle', letters: true },
   'futon-made': { at: 'right', letters: true, wide: true },

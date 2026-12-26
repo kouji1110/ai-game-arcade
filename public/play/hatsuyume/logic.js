@@ -1,13 +1,14 @@
 /**
  * 寝ている人の体に起きたことが、夢の中のわけになる。
- * 夢 = におい（何が出るか）× 重さ（1 大きくなる / -1 とぶ）× 温度（-1 雪 / 1 夏）× 水（海や風呂）
+ * 夢 = におい（何が出るか。5つ）× 重さ（1 大きくなる / -1 とぶ）× 温度（-1 雪 / 1 夏）× 水（海や風呂）
  */
-export const SMELLS = ['musubi', 'surume', 'kutsu', 'mikan'];
+export const SMELLS = ['musubi', 'surume', 'kutsu', 'mikan', 'senko'];
 export const TOOLS = {
   musubi: { name: 'おにぎり', on: '鼻の前におにぎり' },
   surume: { name: 'するめ', on: '鼻の前にするめ' },
   kutsu: { name: 'くつ下', on: '鼻の前にくつ下' },
   mikan: { name: 'みかん', on: '鼻の前にみかん' },
+  senko: { name: '蚊取り線香', on: '鼻の前に蚊取り線香' },
   neko: { name: 'ねこ', on: '腹の上にねこ' },
   mado: { name: 'まど', on: 'まどが開いた' },
   yutanpo: { name: 'ゆたんぽ', on: '足もとにゆたんぽ' },
@@ -50,6 +51,15 @@ export const DREAMS = {
   hiyoko: ['ひよこ', 'かえった……。みかんからかえった……'],
   mangetsu: ['満月とうさぎ', 'うさぎが、もちをついてる……。月はすっぱい……'],
   kikyuu: ['気球', '上がる、上がる……。皮がうすくてよかった……'],
+  // 蚊取り線香（うず巻き）
+  meiro: ['雪の大めいろ', 'めいろだ……。出口に火がついてる……'],
+  daija: ['大蛇', '大蛇だ……。しっぽが灰になってる……'],
+  uzushio: ['うず潮', '目が回る……。蚊も回ってる……'],
+  enban: ['空とぶ円盤', '円盤だ……。宇宙人がせきこんでる……'],
+  ginga: ['銀河', '銀河だ……。星がぜんぶ煙たい……'],
+  katatsumuri: ['かたつむり', 'かたつむりさん……。おしりから煙が出てますよ……'],
+  hitsuji: ['ひつじ', 'ひつじが1匹……。角が煙たくて数えられない……'],
+  natsuyasumi: ['夏休み', '夏休みだ……。宿題がひとつも終わってない……'],
 };
 /** そのままの夢（数えない） */
 export const PLAIN = {
@@ -59,6 +69,8 @@ export const PLAIN = {
   surume: ['ただのするめ', 'するめ……'],
   kutsu: ['ただのくつ下', 'くさい……'],
   mikan: ['ただのみかん', 'みかん……'],
+  senko: ['ただの蚊取り線香', '蚊がいるの……？　正月なのに……'],
+  bigsenko: ['大きい蚊取り線香', '大きい……。燃えつきるまで100年……'],
 };
 const pick = (n, cold, mid, hot) => (n < 0 ? cold : n > 0 ? hot : mid);
 /** 体のようすから、いま見ている夢 */
@@ -84,6 +96,11 @@ export function dreamOf({ smell, weight, temp, wet }) {
     if (fly) return temp < 0 ? 'mangetsu' : 'kikyuu';
     if (big) return wet ? 'hinode' : pick(temp, 'kagami', 'oodama', 'taiyou');
     return wet ? 'yuzuyu' : pick(temp, 'yukidaruma', 'mikan', 'hiyoko');
+  }
+  if (smell === 'senko') {
+    if (fly) return temp < 0 ? 'ginga' : 'enban';
+    if (big) return wet ? 'uzushio' : pick(temp, 'meiro', 'bigsenko', 'daija');
+    return wet ? 'katatsumuri' : pick(temp, 'hitsuji', 'senko', 'natsuyasumi');
   }
   return 'none';
 }

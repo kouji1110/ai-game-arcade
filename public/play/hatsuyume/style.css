@@ -50,7 +50,7 @@ svg { display: block; }
 .noses .it { transform: translateX(-60px); }
 .mizu.it { transform: translateY(20px); }
 .feet { opacity: 0; transition: opacity 0.3s; }
-.has-musubi .it.musubi, .has-surume .it.surume, .has-kutsu .it.kutsu, .has-mikan .it.mikan, .has-neko .it.neko, .has-mizu .it.mizu, .has-yutanpo .it.yutanpo { opacity: 1; transform: none; }
+.has-musubi .it.musubi, .has-surume .it.surume, .has-kutsu .it.kutsu, .has-mikan .it.mikan, .has-senko .it.senko, .has-neko .it.neko, .has-mizu .it.mizu, .has-yutanpo .it.yutanpo { opacity: 1; transform: none; }
 .has-yutanpo .feet { opacity: 1; }
 .gale { opacity: 0; transition: opacity 0.4s; }
 .has-mado .gale { opacity: 1; }
@@ -94,9 +94,13 @@ svg { display: block; }
 #tools[data-n='3'] { grid-template-columns: repeat(3, 1fr); }
 #tools[data-n='5'] { grid-template-columns: repeat(5, 1fr); gap: 6px; }
 #tools[data-n='6'] { grid-template-columns: repeat(3, 1fr); }
+/* 好きにさわる夜は9つ: 上ににおいが5つ、下にほかの4つ */
+#tools[data-n='9'] { grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 6px; }
+#tools[data-n='9'] .tool { grid-column: span 5; }
+#tools[data-n='9'] .tool:nth-child(-n+5) { grid-column: span 4; }
 .tool { position: relative; min-height: 74px; padding: 6px 2px 5px; border-radius: 16px; background: #dcd8ff; color: #1a1c3a; transition: transform 0.12s; }
 .tool svg { width: 100%; height: 40px; }
-.tool b { display: block; margin-top: 3px; font: 800 14px/1.2 'Yume', serif; }
+.tool b { display: block; margin-top: 3px; font: 800 14px/1.2 'Yume', serif; word-break: keep-all; --ph: 0; }
 .tool[aria-pressed='true'] { background: #fff; box-shadow: inset 0 0 0 4px var(--red); }
 .tool:active { transform: scale(0.95); }
 .tool.call { background: #ffc7a8; }
@@ -175,6 +179,7 @@ svg { display: block; }
 }
 @media (min-aspect-ratio: 11/10) and (max-height: 520px) {
   #tools, #tools[data-n] { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  #tools[data-n='9'] { grid-template-columns: repeat(20, minmax(0, 1fr)); }
   .tool { min-height: 50px; padding: 3px 2px; }
   .tool svg { height: 24px; }
   .tool b { margin-top: 0; font-size: 13px; }

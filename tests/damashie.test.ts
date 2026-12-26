@@ -5,7 +5,7 @@ import { MARI, mariAt, stripesAt } from '../src/lib/damashie/mari';
 import { TRICKS, damashiePath, trickOf } from '../src/lib/damashie/list';
 import { HOLES, LOUD, OCTAVE, ROUND, holeAt, lead, pickLead, voices, whistle } from '../src/lib/damashie/oto';
 import { NAWA, nails, ropeFrame, titleSpan } from '../src/lib/damashie/nawa';
-import { EYE, FAR, GAP, HOLE, MOON_R, ORDER, RAYS, SPEED, believable, edges, fits, outline, over, place, reach, sizeOf, tooSoon } from '../src/lib/damashie/ana';
+import { EYE, EYES, FAR, GAP, HOLE, MOON_R, ORDER, PLUS, RAYS, SPEED, areaOf, believable, compare, edges, fits, mirror, outline, over, place, reach, sizeOf, tooSoon } from '../src/lib/damashie/ana';
 import { copyAt, topOf } from '../src/lib/damashie/kotatsu';
 import { SOLIDS } from '../src/lib/damashie/solid';
 import { RING, turnAt } from '../src/lib/damashie/iro';
@@ -258,6 +258,17 @@ describe('だまし絵', () => {
       expect([every, believable(real.map(() => reach('out', t)), real.map(() => reach('in', t)))]).toEqual([every, false]);
     }
     expect(new Set([10, 30, 60, 100, 200].map(fits)).size).toBe(5);
+  });
+  it('has the hole of a left eye on the other side of the ＋, and compares the two', () => {
+    expect(mirror('right', HOLE.x)).toBeGreaterThan(mirror('right', PLUS.x));
+    expect(mirror('left', HOLE.x)).toBeLessThan(mirror('left', PLUS.x));
+    expect(mirror('left', PLUS.x) - mirror('left', HOLE.x)).toBe(HOLE.x - PLUS.x);
+    expect([EYES.right.shut, EYES.left.shut, EYES.right.other, EYES.left.other]).toEqual(['左目', '右目', 'left', 'right']);
+    const round = (r: number) => outline(Array(RAYS).fill(r));
+    expect(areaOf(round(100)) / (Math.PI * 100 * 100)).toBeCloseTo(1, 2);
+    expect(compare(round(100), round(104))).toContain('ほとんど同じ');
+    expect(compare(round(130), round(100))).toBe('右目の穴は、左目の穴の約1.7倍の広さに出ました。');
+    expect(compare(round(100), round(130))).toMatch(/^左目の穴は、右目の穴の/);
   });
   it('climbs for ever and is, after one octave, the sound it was', () => {
     const set = (t: number) => voices(t).map((v) => `${v.hz.toFixed(2)} ${v.loud.toFixed(5)}`).toSorted();

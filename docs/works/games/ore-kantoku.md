@@ -1,0 +1,9 @@
+## 「俺ならこうする サッカー監督編」
+
+- `public/play/ore-kantoku/`, second part of the owner's request 31: a grumble at the television sends the manager home; the last 30 minutes are the player's. Fourteen people of the town are the keys of a remote control and are pulled to any place of the pitch; where they stand is where they play. `logic.js` is the whole match: 22 people who run, tire, pass (to feet, into space, or high over heads), steal and shoot. Nothing about a shape is written down: that a high line is run past, or that five at the back score little, comes out of the running.
+- **The point of it: one match proves nothing.** While the match is on, `count.js` (a worker) plays the same half hour 500 times with the player's board; the manager's 500 are printed in `theirs.js`. 30 more (`CLEAR`) counts as better, 30 fewer as worse, between them 「たぶん同じ」: two boards that differ by a hair differed by up to 25 (35 tries, 2026-12-27). The live match is a dice of its own, with the shouts in it; the 500 have none. Won and wrong, lost and right are the two best endings, keep them.
+- After ANY change to `logic.js` or `teams.js`: `node scripts/ore-kantoku-sim.mjs --write` (the test fails otherwise). Read the manager's memos against its numbers: each says why he did it, and the second one admits that he was wrong (220 against 310 with the usual shape). Do not let a memo claim what the numbers do not show.
+- Everybody forward by 12 once won half the matches; what stopped it is the one opponent who stays in front (`lazy`, may wait on the halfway line) and the long ball (`high`). An opponent without such a man falls to it: check `every 12 up` when adding a match.
+- `Math.hypot` is far too slow here (`hyp`). A match costs about 5 ms on a computer.
+- The fifth opponent is the player's own board of the first match, upside down (`mirror`); his 500 are counted too, since they depend on it.
+- Still open: 麻雀プロ編.

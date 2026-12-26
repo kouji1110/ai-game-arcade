@@ -1,5 +1,6 @@
 /**
  * 「カメが消える場所」: 右目だけで＋を見ていると、右へおよそ15.5度の所に、なにも見えない穴（盲点）がある。
+ * 左目の穴は反対側の左にある。ここの座標と計算はみんな右目の形で持ち、左目は描くときに左右を裏返す（`mirror`）。
  * 橋の切れ目に、カメがぴったりはまっている。カメが穴に入ると、目は橋をつないで見せる。
  * 同じ紙の上で、その穴の形をはかる: 点を中から外へ、つぎに外から中へ動かし、見えた所と消えた所の平均を取る
  * （押すまでの遅れは、行きと帰りで逆向きに出るので、消える）。
@@ -69,6 +70,22 @@ export function sizeOf(line: readonly (readonly [number, number])[]): Size {
 }
 /** One full moon on the sheet, at the hole. */
 export const MOON_R = (Math.tan((ANGLE + MOON / 2) * rad) - Math.tan((ANGLE - MOON / 2) * rad)) * EYE / 2;
+
+export type Eye = 'right' | 'left';
+export const EYES = { right: { name: '右目', shut: '左目', other: 'left' }, left: { name: '左目', shut: '右目', other: 'right' } } as const;
+/** A place across the sheet, as the eye in question has it. */
+export const mirror = (eye: Eye, x: number): number => (eye === 'left' ? 1000 - x : x);
+/** The room a closed line takes up on the sheet. */
+export const areaOf = (line: readonly (readonly [number, number])[]): number =>
+  Math.abs(line.reduce((s, [x, y], i) => s + x * line[(i + 1) % line.length]![1] - line[(i + 1) % line.length]![0] * y, 0)) / 2;
+/** What the two measurements say side by side. A finger is no ruler: a small difference is called none. */
+export function compare(right: readonly (readonly [number, number])[], left: readonly (readonly [number, number])[]): string {
+  const [r, l] = [areaOf(right), areaOf(left)];
+  const times = Math.max(r, l) / Math.min(r, l);
+  if (times < 1.15) return '右目の穴と左目の穴は、ほとんど同じ広さに出ました。';
+  const [big, small] = r > l ? ['右目', '左目'] : ['左目', '右目'];
+  return `${big}の穴は、${small}の穴の約${times.toFixed(1)}倍の広さに出ました。`;
+}
 
 /** What fits into it, ten metres away. */
 export const fits = (cm: number): string => (cm >= 170 ? 'ねころんだ大人が1人' : cm >= 95 ? 'ならんだ2人の顔' : cm >= 45 ? '人の顔と肩' : cm >= 22 ? '人の顔が1つ' : 'みかんが2つ');

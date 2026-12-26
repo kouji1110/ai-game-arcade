@@ -38,7 +38,7 @@ const pic = joinBase(base, `damashie/${trick.slug}.jpg`);
           <p class="dm-ends" aria-hidden="true"><span>{trick.ends[0]}</span><span>{trick.ends[1]}</span></p>
           <button type="button" class="btn btn-hi" data-tell>しかけを見る</button>
         </div>
-        {trick.slug === 'ana' && <p class="dm-more"><button type="button" class="btn" data-ana-open>目の穴の形をはかる（約1分）</button></p>}
+        {trick.slug === 'ana' && <p class="dm-more"><button type="button" class="btn" data-ana-open>目の穴の形をはかる（片目で約1分）</button></p>}
       </div>
     </div>
     <details class="lab-why">
@@ -52,7 +52,10 @@ const pic = joinBase(base, `damashie/${trick.slug}.jpg`);
       <div class="ana" data-ana role="dialog" aria-modal="true" aria-label="目の穴の形をはかる" hidden>
         <div class="ana-top">
           <p class="ana-say" data-ana-say role="status" />
-          <button type="button" class="ana-close" data-ana-close>とじる</button>
+          <div class="ana-side">
+            <button type="button" class="ana-close" data-ana-close>とじる</button>
+            <button type="button" class="ana-swap" data-ana-swap>左目にする</button>
+          </div>
         </div>
         <canvas data-ana-sheet aria-hidden="true" />
         <button type="button" class="ana-press" data-ana-press>カメが消えた</button>

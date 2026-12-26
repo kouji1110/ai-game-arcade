@@ -1,4 +1,4 @@
-/** 夢の絵。400×300。どれも、もとのにおい（おにぎり・するめ・くつ下・みかん）の形から描く */
+/** 夢の絵。400×300。どれも、もとのにおい（おにぎり・するめ・くつ下・みかん・蚊取り線香）の形から描く */
 const P = (d, f, x = '') => `<path d="${d}" fill="${f}" ${x}/>`;
 const C = (x, y, r, f, q = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${q}/>`;
 const E = (x, y, a, b, f, q = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${q}/>`;
@@ -31,6 +31,17 @@ const kutsu = (c = PUR, cuff = GRN, tip = '#7b4aa6') =>
   + S('M-22 56l8 8M-16 50l12 12M-8 50l10 10M-22 66l10 10', c, 2.4) + P('M-37-104H37V-70H-37Z', cuff) + S('M-26-98V-76M-13-98V-76M0-98V-76M13-98V-76M26-98V-76', '#2b7741', 3);
 const heta = (s = 1) => G(0, 0, s, P('M0-15L5-5 16-6 9 3 12 14 0 8-12 14-9 3-16-6-5-5Z', '#2f8548') + C(0, 1, 3.4, '#d9e7a4'));
 const mikan = (c = DAI, r = 78) => C(0, 0, r, c) + E(-r * 0.3, -r * 0.42, r * 0.3, r * 0.15, '#fff', 'opacity=".28" transform="rotate(-24)"') + times(16, (i) => C(((h(i + 2) - 0.5) * r * 1.4).toFixed(1), ((h(i * 5 + 1) - 0.3) * r * 1.05).toFixed(1), 1.8, '#d26f0f')) + G(0, -r * 0.72, r / 62, heta());
+
+/** 蚊取り線香のうず。まん中から外へ3周。はしに火 */
+const spiral = (a, b, turns = 3, n = 40) => 'M' + times(Math.round(turns * n) + 1, (i) => {
+  const k = i / (turns * n), t = k * turns * Math.PI * 2, r = a + (b - a) * k;
+  return `${(Math.cos(t) * r).toFixed(1)} ${(Math.sin(t) * r).toFixed(1)} `;
+});
+const KA = '#2f8f55', KA2 = '#1d6b3d';
+const coil = (c = KA, edge = KA2, fire = true) => S(spiral(12, 96), edge, 25) + S(spiral(12, 96), c, 18) + C(12, 0, 13, c)
+  + (fire ? S('M95-13Q96-7 96 0', '#cfcabb', 19) + C(94.6, -16, 9.5, '#ff5a2a') + C(94.6, -16, 4, '#ffd24a') : '');
+/** 立ちのぼる煙 */
+const smoke = (x, y, s = 1, late = 0) => G(x, y, s, M('steam', S('M0 0q-14-16 0-32t0-32', '#fff', 7, 'opacity=".8"'), late));
 
 /* ---- 場所 ---- */
 const sky = (c) => R(-200, -200, 800, 700, c);
@@ -98,8 +109,23 @@ export const PICTURES = {
   mangetsu: () => sky('#101b46') + times(40, (i) => C(-20 + h(i) * 440, h(i * 7) * 300, 1 + h(i * 3) * 1.8, '#fff')) + G(200, 146, 1, C(0, 0, 116, '#ffb83d') + E(-40, -54, 34, 16, '#fff', 'opacity=".25" transform="rotate(-24)"') + times(26, (i) => { const a = h(i) * 6.3, r = h(i * 3) * 104; return C(Math.cos(a) * r, Math.sin(a) * r, 2.6, '#e09520'); }) + G(0, -98, 1.7, heta())
     + G(34, 46, 1, P('M-24 0H24L18-26H-18Z', '#8a4a1c') + E(0, -26, 18, 5, '#fffdf4') + R(-10, 0, 20, 14, '#8a4a1c')) + G(-28, 44, 1, P('M-20 16Q-24-16 0-18Q22-16 18 16Z', '#fff') + C(6, -30, 17, '#fff') + E(-2, -58, 6, 19, '#fff', 'transform="rotate(-10 -2 -58)"') + E(12, -58, 6, 19, '#fff', 'transform="rotate(8 12 -58)"') + E(12, -58, 2.6, 13, '#ff9fb0', 'transform="rotate(8 12 -58)"') + C(13, -32, 2.8, '#d3264a') + C(-20, 6, 6, '#fff') + M('pound', S('M14-6L62-52', '#c98a4b', 6) + G(66, -54, 1, R(-9, -17, 18, 34, '#e0a868', 'rx="3" transform="rotate(-46)"')))) + S('M-60 62Q0 72 70 60', '#c97f14', 4)) + cloud(66, 246, 1.1, '#3a4a8c') + cloud(344, 264, 1.2, '#3a4a8c', 7),
   kikyuu: () => sky('#ffc2d4') + cloud(70, 90, 0.9) + cloud(340, 160, 0.8, '#fff', 6) + P('M-60 292Q80 240 200 276T460 260V420H-60Z', '#7cc087') + G(66, 184, 0.34, M('fly', mikan('#ffce3f', 80) + S('M-40 66L-16 116M40 66L16 116', INK, 4) + R(-20, 114, 40, 28, '#8a5a34'), 2)) + G(206, 116, 1, M('fly', C(0, 0, 88, DAI) + times(3, (i) => E(0, 0, 22 + i * 26, 88, 'none', 'stroke="#ffb35c" stroke-width="3.4"')) + E(-34, -44, 22, 12, '#fff', 'opacity=".35" transform="rotate(-30 -34 -44)"') + G(0, -78, 1.5, heta()) + S('M-46 74L-20 122M46 74L20 122M0 88V122', INK, 3) + me(0, 126, 0.75, up) + P('M-26 120H26L20 152H-20Z', '#a4623a') + S('M-24 130H24M-22 141H22', '#7a4426', 3))),
+  senko: () => sky('#d9d2b8') + ground(248, '#a99a78') + E(200, 262, 108, 12, '#8d7f60') + G(200, 190, 1, `<g transform="scale(1 .68)">${coil()}</g>`) + smoke(295, 172),
+  bigsenko: () => sky('#ffd9a0') + cloud(62, 74, 0.8) + ground(262, '#8ac77a') + G(200, 148, 1.3, coil()) + times(9, (i) => G(-10 + i * 52, 280 + (i % 2) * 6, 0.45, P('M-26 0V-24L0-46L26-24V0Z', i % 2 ? '#e4573f' : '#3d6fc4') + R(-7, -18, 14, 18, '#fff3cf'))) + smoke(322, 108, 1.2) + smoke(342, 116, 0.8, 1.4) + me(56, 270, 0.55, up),
+  meiro: () => sky('#cfe6f7') + P('M-60 62Q120 44 200 56T460 50V420H-60Z', '#fff') + pine(34, 66, 0.7) + pine(372, 62, 0.8) + pine(336, 54, 0.5) + G(200, 184, 1, `<g transform="scale(1.45 .98)">${S(spiral(12, 96), '#1d6b3d', 19, 'transform="translate(0 7)"')}${coil()}${S(spiral(12, 96), '#fff', 7, 'transform="translate(0 -5)"')}${C(94.6, -16, 8, '#ff5a2a')}</g>`) + me(216, 192, 0.55, up) + smoke(337, 162, 0.8) + flakes(28),
+  daija: () => sky('#ffb347') + C(330, 62, 34, '#fff1a8') + palm(46, 250, 1.1) + palm(372, 240, 0.9) + ground(228, '#ffe3a3') + G(200, 228, 1, `<g transform="scale(1.3 .56)">${coil()}</g>`)
+    + M('nod', S('M214 228Q232 186 204 150Q176 112 192 82', KA2, 32) + S('M214 228Q232 186 204 150Q176 112 192 82', KA, 24) + E(196, 74, 34, 25, KA) + C(184, 66, 8, '#fff') + C(208, 66, 8, '#fff') + C(185, 67, 4, INK) + C(207, 67, 4, INK) + S('M196 98v16l-9 11M196 114l9 11', RED, 4) + S('M176 84Q196 96 216 84', KA2, 3)) + smoke(322, 208, 0.9) + me(58, 278, 0.7, up),
+  uzushio: () => sky('#ffd7b8') + C(62, 54, 24, '#fff1c0') + cloud(322, 56, 0.8) + sea(104, 0) + G(200, 204, 1, `<g transform="scale(1.6 .7)">${M('roll', C(0, 0, 112, '#1f6fc4') + coil('#bfeedd', '#2f8f55', false))}</g>`) + G(92, 176, 1, M('bob', P('M-34 0H34L24 18H-24Z', RED) + me(0, -12, 0.7, up))) + G(318, 252, 1, M('bob', C(0, 0, 4, INK) + E(-7, -6, 8, 4, '#fff', 'opacity=".8"') + E(7, -6, 8, 4, '#fff', 'opacity=".8"'))) + smoke(344, 110, 0.7),
+  enban: () => sky('#5a4a9c') + times(16, (i) => C(h(i) * 400, h(i * 7) * 130, 1.8, '#fff')) + times(8, (i) => R(-14 + i * 54, 262 - h(i) * 34, 46, 90, i % 2 ? '#2d2358' : '#3a2d6c') + R(2 + i * 54, 272 - h(i) * 30, 9, 10, '#ffd24a')) + P('M160 128L96 300H304L240 128Z', '#fff4b0', 'opacity=".55"')
+    + G(200, 112, 1, M('fly', E(0, -30, 54, 50, '#bfe6fb') + C(0, -40, 19, '#c9a8ff') + C(-7, -43, 4.5, INK) + C(7, -43, 4.5, INK) + E(0, -31, 4, 5, INK) + S('M-8-57l-8-14M8-57l8-14', '#c9a8ff', 4) + `<g transform="scale(1.5 .44)">${coil()}</g>` + times(5, (i) => C(-80 + i * 40, 46 - Math.abs(2 - i) * 9, 5, i % 2 ? '#ff6b6b' : '#ffd24a')))) + smoke(345, 92, 0.8) + G(200, 224, 1, M('bob', me(0, 0, 0.9, up))),
+  ginga: () => sky('#0b0f33') + times(60, (i) => C(-20 + h(i) * 440, h(i * 7) * 300, 0.8 + h(i * 3) * 1.8, '#fff')) + G(200, 148, 1, `<g transform="rotate(-18) scale(1.62 .94)">${E(0, 0, 116, 116, '#3b2a78', 'opacity=".55"')}${M('spin', C(0, 0, 112, 'none') + coil('#7fe0b0', '#3d9c78') + times(34, (i) => { const k = h(i + 5), t = k * 18.85 + (h(i * 2) - 0.5) * 0.5, r = 12 + 84 * k; return C((Math.cos(t) * r).toFixed(1), (Math.sin(t) * r).toFixed(1), 1.4 + h(i * 8) * 2.2, i % 3 ? '#fff' : '#ffd24a'); }) + C(12, 0, 15, '#fff6c8'))}</g>`) + C(58, 62, 20, '#ff8a5c') + E(58, 62, 34, 8, 'none', 'stroke="#ffd24a" stroke-width="3" transform="rotate(-20 58 62)"') + G(330, 252, 1, M('fly', me(0, 0, 0.8, wide) + C(0, -27, 15, 'none', 'stroke="#bfe6ff" stroke-width="2.4"'))),
+  katatsumuri: () => sky('#aebfe8') + times(22, (i) => G(h(i) * 440 - 20, 0, 1, M('rain', S('M0 0L-7 22', '#e8efff', 3), h(i * 5) * 3))) + ground(268, '#6fae7a') + times(5, (i) => C(34 + (i % 3) * 26, 150 + (i % 2) * 26, 20, i % 2 ? '#7d8fe8' : '#b48be0')) + E(200, 266, 190, 24, '#3f9b57')
+    + G(200, 0, 1, M('sway', P('M-150 262Q-150 240-118 236Q-96 232-92 186Q-84 150-52 160Q-32 172-42 214Q-46 238-20 240H130Q166 250 150 264H-130Q-150 270-150 262Z', '#ffd9a8') + S('M-78 160L-100 108M-58 158L-50 104', '#ffd9a8', 9) + C(-101, 104, 12, '#fff') + C(-49, 100, 12, '#fff') + C(-101, 105, 6, INK) + C(-49, 101, 6, INK) + S('M-82 192q14 10 26 0', INK, 3.4) + G(52, 160, 0.96, coil('#3da566', KA2)))) + smoke(296, 138),
+  hitsuji: () => sky('#8fa6d8') + C(58, 56, 22, '#f4eec6') + pine(40, 232, 1.1) + pine(370, 236, 1.3) + ground(240, '#fff') + R(146, 216, 14, 52, INK) + R(246, 216, 14, 52, INK) + G(200, 166, 1, M('breath', times(12, (i) => C((Math.cos(i * 0.524) * 92).toFixed(1), (Math.sin(i * 0.524) * 54 + 14).toFixed(1), 34, '#fdf8ee')) + E(0, 14, 96, 58, '#fdf8ee')
+      + E(0, 0, 44, 52, '#4a3f55') + S('M-26-6q9 8 18 0M8-6q9 8 18 0', '#fff', 3.4) + E(0, 26, 12, 8, '#ff9fb0') + C(0, -46, 24, '#fdf8ee') + G(-60, -32, 0.44, `<g transform="scale(-1 1)">${coil()}</g>`) + G(60, -32, 0.44, coil()))) + smoke(312, 118, 0.8) + smoke(96, 118, 0.8, 1.5) + me(316, 264, 0.75, up) + flakes(24),
+  natsuyasumi: () => sky('#63c7f0') + P('M20 150Q10 108 54 108Q58 66 104 74Q140 44 164 92Q206 92 196 150Z', '#fff') + ground(184, '#7cc46c') + times(3, (i) => G(262 + i * 52, 196, 1, M('nod', S('M0 0V-58', '#2b7741', 7) + times(10, (k) => E(0, -82, 8, 17, '#ffce3f', `transform="rotate(${k * 36} 0 -62)"`)) + C(0, -62, 12, '#6f4426'), i * 0.6)))
+    + R(-200, 228, 800, 300, '#c98a4b') + S('M-20 252H420M-20 280H420', '#a4623a', 3) + G(198, 222, 1, `<g transform="scale(.82 .4)">${coil()}</g>`) + smoke(280, 204) + G(92, 244, 1.3, me(0, 0, 1, up)) + G(336, 248, 1, R(-30, -6, 60, 40, '#fff', 'transform="rotate(8)"') + S('M-18 6h34M-20 16h34', '#8fa0cc', 2.6, 'transform="rotate(8)"')) + S('M340-10V36', INK, 2) + M('swing', P('M316 68Q316 34 340 34T364 68Z', '#bfe6fb', 'stroke="#fff" stroke-width="3"') + S('M340 60V84', INK, 2) + R(331, 84, 18, 34, RED)),
 };
 export const picture = (id) => `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${PICTURES[id]()}</svg>`;
 export const THINGS = {
-  musubi: () => musubi(), surume: () => surume(), kutsu: () => kutsu(), mikan: () => mikan(),
+  musubi: () => musubi(), surume: () => surume(), kutsu: () => kutsu(), mikan: () => mikan(), senko: () => coil(),
 };
