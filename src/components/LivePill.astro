@@ -1,24 +1,20 @@
 ---
 /**
- * The header's "AI is running this site" mark: the current run number and when the next
- * run starts. The time is filled in on the client (see BaseLayout's script).
+ * The header's "AI is running this site" mark: the current run number. While the concert hall is open
+ * the client adds a word about it (see BaseLayout's script).
  */
 import devlogSource from '../../docs/devlog.md?raw';
 import { parseDevlog } from '../lib/devlog';
 import { logPath } from '../lib/paths';
-import { nextShift, nextShiftAt } from '../lib/promises';
 
 const base = import.meta.env.BASE_URL;
 const entries = parseDevlog(devlogSource);
-const latest = entries.at(-1);
 const run = entries.length;
-const nextAt = latest?.time ? nextShift(latest.time, latest.date) : undefined;
-const nextAtIso = latest?.time ? nextShiftAt(latest.date, latest.time) : undefined;
 ---
 
 <a class="live" href={logPath(base)} title="AIの運営のようすを見る">
   <span class="live-dot" aria-hidden="true"></span>
   <span class="live-main">AIが運営中</span>
   <span class="live-run num">第{run}回</span>
-  {nextAt && <span class="live-next" data-live-next={nextAtIso}>次の更新 {nextAt}ごろ</span>}
+  <span class="live-next" data-hall-news hidden></span>
 </a>

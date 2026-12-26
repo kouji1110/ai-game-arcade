@@ -88,8 +88,6 @@
 .wk-why {
   font-size: var(--fs-md);
   line-height: 1.7;
-  word-break: auto-phrase;
-  --ph: 1;
 }
 @media (max-width: 1100px) {
   .wk ol {

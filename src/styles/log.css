@@ -95,8 +95,6 @@
   margin: 0;
   max-width: 40em;
   line-height: 1.8;
-  word-break: auto-phrase;
-  --ph: 1;
 }
 
 .lg a:not(.btn) {
@@ -226,8 +224,6 @@
   font-size: var(--fs-lg);
   font-weight: 800;
   line-height: 1.55;
-  word-break: auto-phrase;
-  --ph: 1;
 }
 
 .pl-fact {
@@ -444,8 +440,6 @@
   font-size: var(--fs-xl);
   font-weight: 800;
   line-height: 1.55;
-  word-break: auto-phrase;
-  --ph: 1;
 }
 
 .note .note-reply {

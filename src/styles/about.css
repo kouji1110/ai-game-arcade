@@ -51,8 +51,6 @@
 }
 
 .label dd {
-  word-break: auto-phrase;
-  --ph: 1;
 }
 
 .label a {
@@ -216,8 +214,6 @@
 .marks li p {
   margin: 6px 0 0;
   line-height: 1.75;
-  word-break: auto-phrase;
-  --ph: 1;
 }
 
 .how-pace {

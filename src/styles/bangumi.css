@@ -231,7 +231,7 @@
 
 .bg-air li > * {
   display: grid;
-  grid-template-columns: 4.1rem minmax(0, 1fr) auto;
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
   align-items: center;
   gap: 0 8px;
   min-height: 46px;

@@ -130,7 +130,7 @@ div.machi-dusk {
   border-radius: 10px;
   background: #ffffff;
   color: #0f1014;
-  font-size: var(--fs-sm);
+  font-size: var(--fs-xs);
   font-weight: 700;
   line-height: 1.3;
   text-align: center;
@@ -295,7 +295,7 @@ div.machi-dusk {
   .machi-name {
     overflow-wrap: anywhere;
     padding: 3px 5px;
-    font-size: var(--fs-xs);
+    font-size: var(--fs-2xs);
   }
   /* The map is a picture and stays its size: names that grew with 文字を大きく covered their neighbours. */
   html[data-text='large'] .machi-name {
@@ -335,7 +335,7 @@ div.machi-dusk {
     /* Houses stand about 26vw apart: wider names would cover the neighbour's. */
     max-width: min(92px, 26vw);
     padding: 3px 6px;
-    font-size: var(--fs-xs);
+    font-size: var(--fs-2xs);
   }
   .machi-tile li a {
     --w: 100px;

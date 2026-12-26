@@ -71,8 +71,6 @@
   margin: 20px 0 0;
   font-weight: 700;
   line-height: 1.8;
-  word-break: auto-phrase;
-  --ph: 1;
 }
 
 .dy-guide p {
@@ -538,6 +536,7 @@
 
   .dy-hour.is-short .dy-more {
     position: absolute;
+    font-size: var(--fs-2xs);
     top: 22px;
     right: 0;
   }

@@ -174,8 +174,7 @@
   color: var(--muted);
   font-size: var(--fs-sm);
   line-height: 1.6;
-  word-break: auto-phrase;
-  --ph: 1;
+  text-wrap: pretty;
 }
 
 /* Today's board: far larger than the rest. */

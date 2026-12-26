@@ -31,7 +31,7 @@ const group = publishedMysteries(await getCollection('mysteries'));
             <span class="liar-case">
               {i === 0 && <span class="liar-begin">はじめての1本に</span>}
               <strong>{item.title}</strong>
-              <span class="liar-sum">{item.summary}</span>
+              <span class="liar-sum">{item.summary.split(/(\d+(?:時間|[時分日月年匹つ人])[、。」]*)/).map((part, k) => (k % 2 ? <span class="nw">{part}</span> : part))}</span>
               {i === 0 ? <span class="btn btn-hi">{item.minutes}分で解いてみる</span> : <small>{item.minutes}分</small>}
             </span>
           </a>

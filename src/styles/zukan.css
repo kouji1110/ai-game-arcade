@@ -116,8 +116,6 @@ body:has(.zk) .rooms {
   font-size: var(--fs-xl);
   font-weight: 700;
   line-height: 1.7;
-  word-break: auto-phrase;
-  --ph: 1;
 }
 
 .zk-tools {

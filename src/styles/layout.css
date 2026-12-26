@@ -27,7 +27,7 @@
   flex: none;
   font-family: var(--display);
   font-weight: 800;
-  font-size: var(--fs-lg);
+  font-size: var(--fs-xl);
   letter-spacing: -0.02em;
   line-height: 1;
   color: var(--text);
@@ -39,8 +39,8 @@
 .logo-mark {
   display: inline-grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   border-radius: 10px;
   background: var(--hi);
   color: var(--on-hi);
@@ -250,7 +250,8 @@ main {
   outline-color: var(--chip-on);
 }
 
-/* いま動いている、のしるし: the run number and the time to the next one. */
+/* いま動いている、のしるし: a dot, a few words and the run number, quieter than the name of the site (three reviewers in a
+   row named the black pill with its countdown first; the time of the next run is at /log/). */
 .live {
   position: relative;
   display: inline-flex;
@@ -258,10 +259,9 @@ main {
   gap: 8px;
   flex: none;
   min-height: 36px;
-  padding: 0 14px 0 12px;
+  padding: 0 10px;
   border-radius: var(--r-pill);
-  background: var(--ink);
-  color: var(--on-ink);
+  color: var(--text);
   font-size: var(--fs-xs);
   font-weight: 700;
   line-height: 1;
@@ -278,19 +278,7 @@ main {
 }
 
 .live:hover {
-  background: #2a2c34;
-}
-
-/* On the dark page a black pill vanished into the header: lift it onto the lighter surface. */
-@media (prefers-color-scheme: dark) {
-  .live {
-    background: var(--surface-2);
-    color: var(--text);
-  }
-
-  .live:hover {
-    background: #3a3d48;
-  }
+  background: var(--surface);
 }
 
 .live-dot {
@@ -299,6 +287,7 @@ main {
   height: 8px;
   border-radius: 50%;
   background: var(--hi);
+  box-shadow: 0 0 0 1.5px var(--text);
 }
 
 .live-dot::after {
@@ -323,9 +312,14 @@ main {
   }
 }
 
+/* Only while the concert hall is open. */
 .live-next {
-  color: #a2a5b1;
+  color: var(--muted);
   font-weight: 500;
+}
+
+.live-next[hidden] {
+  display: none;
 }
 
 .text-size {
@@ -486,6 +480,10 @@ html[data-text='large'] .live-next {
     background: var(--surface);
   }
 
+  .doors small {
+    letter-spacing: -0.06em;
+  }
+
   .live {
     padding: 0 11px 0 10px;
   }
@@ -497,12 +495,18 @@ html[data-text='large'] .live-next {
     justify-content: center;
     min-height: 48px;
     padding: 0 10px;
+    /* 14px over 12px: four rooms are as wide as a phone (tests/doors.test.ts). */
+    font-size: var(--fs-xs);
   }
 
   .rooms small {
     margin: 2px 0 0;
-    font-size: var(--fs-2xs);
+    font-size: 0.85em;
     line-height: 1.2;
+  }
+
+  html[data-text='large'] .rooms a {
+    font-size: var(--fs-sm);
   }
 }
 

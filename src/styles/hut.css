@@ -32,8 +32,6 @@
   margin: 0;
   max-width: 27em;
   line-height: 1.75;
-  word-break: auto-phrase;
-  --ph: 1;
 }
 
 .hut-room {

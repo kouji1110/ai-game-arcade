@@ -78,7 +78,7 @@ const passers = (e: (typeof entries)[number]) => {
           upTo >= 0 && (
             <p class="life-go">
               <button type="button" class="btn" data-life-book hidden>本をひらく</button>
-              <a class="btn" href="#age-0" data-life-start>0歳から読む</a>
+              <a class="btn" href="#age-0" data-life-start>読みはじめる</a>
               <span class="life-now">
                 実在しない人の一生を、AIが書いています。
                 <span>{ended ? '' : 'いま'}<b>{upTo}</b>歳（{born + upTo}年）{ended ? 'で終わりました。' : 'まで。'}</span>
@@ -103,14 +103,11 @@ const passers = (e: (typeof entries)[number]) => {
                 </a>
               ))}
               {sceneList.length > 1 && (
-                <button type="button" class="btn btn-quiet" data-scenes-book hidden>{sceneList.length}つの場面だけを続けて読む</button>
+                <button type="button" class="life-scenes-book" data-scenes-book hidden>この{sceneList.length}つを続けて読む</button>
               )}
             </nav>
           )
         }
-        <p class="life-walk">
-          <a href={paradePath(base, person.id)}>{short}といっしょに早送りの道を歩く</a>
-        </p>
       </div>
     </header>
 
@@ -234,6 +231,7 @@ const passers = (e: (typeof entries)[number]) => {
           <a class="sec-more" href={lifeTimelinePath(base)}>
             年表で同じ年をみんなの目で読む
           </a>
+          <a class="sec-more life-walk" href={paradePath(base, person.id)}>{short}といっしょに早送りの道を歩く</a>
         </div>
         <ul>
           {others.map((p) => (
@@ -364,7 +362,7 @@ const passers = (e: (typeof entries)[number]) => {
       text.textContent = news.added.length
         ? `前に来たときから${news.added.length}年ぶん増えました。`
         : `前は${mark!.read}歳まで読みました。`;
-      link.textContent = `${age}歳から読む →`;
+      link.textContent = `このページで${age}歳から読む`;
       link.href = `#age-${age}`;
       note.hidden = false;
       document.querySelector('.life-head')?.classList.add('has-note');

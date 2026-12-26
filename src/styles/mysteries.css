@@ -169,8 +169,6 @@
 
 .my-say {
   line-height: 1.75;
-  word-break: auto-phrase;
-  --ph: 1;
 }
 
 /* The table begins where the wall ends, from edge to edge, down to the town. */

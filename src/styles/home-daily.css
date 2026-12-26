@@ -146,7 +146,7 @@
 }
 
 .hd-day small {
-  font-size: var(--fs-xs);
+  font-size: var(--fs-2xs);
   font-weight: 700;
   white-space: nowrap;
 }

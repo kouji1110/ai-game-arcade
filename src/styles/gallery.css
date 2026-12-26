@@ -25,9 +25,10 @@
   --c-face: rgb(15 16 20 / 0.08);
   --c-face-2: rgb(15 16 20 / 0.16);
   --room: calc(100svh - var(--head-top));
+  --plate: 300px;
   position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 300px);
+  grid-template-columns: auto minmax(0, var(--plate));
   gap: clamp(24px, 3vw, 52px);
   align-items: end;
   justify-content: center;
@@ -59,7 +60,7 @@
 .art-stage {
   scroll-margin-top: calc(var(--header-h) + 8px);
   align-self: center;
-  width: min(100vw - 64px - 300px - clamp(24px, 3vw, 52px), calc(max(320px, min(var(--room), 1100px) - 80px) * var(--arw) / var(--arh)));
+  width: min(100vw - 64px - var(--plate) - clamp(24px, 3vw, 52px), calc(max(320px, min(var(--room), 1100px) - 80px) * var(--arw) / var(--arh)));
   aspect-ratio: var(--ar);
   border-radius: 6px;
   background: var(--mat);
@@ -214,9 +215,65 @@ html.art-layer {
 
 .art-howto {
   margin: 16px 0 0;
-  color: var(--c-soft);
-  font-size: var(--fs-sm);
-  line-height: 1.75;
+  color: var(--c);
+  font-size: var(--fs-base);
+  line-height: 1.8;
+}
+
+/* On a computer the label is as tall as the picture: the title begins at its top edge, the buttons end at its foot. */
+@media (min-width: 1000px) {
+  .hall:has(#art-stage) {
+    align-items: stretch;
+    align-content: center;
+  }
+
+  .hall.is-upright {
+    --plate: clamp(300px, 32vw, 460px);
+  }
+
+  .plate {
+    display: flex;
+    flex-direction: column;
+    padding-top: 60px;
+  }
+
+  .hall .back {
+    position: static;
+    grid-area: 1 / 2;
+    justify-self: start;
+    align-self: start;
+  }
+
+  .art-stage,
+  .plate {
+    grid-row: 1;
+  }
+
+  .art-stage {
+    grid-column: 1;
+  }
+
+  .plate {
+    grid-column: 2;
+  }
+
+  .plate h1 {
+    font-size: clamp(1.875rem, 2.7vw, 2.75rem);
+    line-height: 1.2;
+  }
+
+  .is-upright .plate h1 {
+    font-size: clamp(2.25rem, 4.4vw, 4rem);
+  }
+
+  .is-upright .art-howto {
+    font-size: var(--fs-lg);
+  }
+
+  .plate .art-actions {
+    margin-top: auto;
+    padding-top: 24px;
+  }
 }
 
 .art-actions,

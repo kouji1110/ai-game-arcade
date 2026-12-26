@@ -31,7 +31,7 @@ const ogImage = ogFile.endsWith('.svg') ? undefined : artFilePath(base, work.id,
 ---
 
 <BaseLayout title={title} description={description} image={ogImage}>
-  <section class:list={['hall', darkMat(mat) ? 'is-dark' : 'is-light']} style={`--mat: ${mat}; --ar: ${w} / ${h}; --arw: ${w}; --arh: ${h}`}>
+  <section class:list={['hall', darkMat(mat) ? 'is-dark' : 'is-light', Number(w) <= Number(h) && 'is-upright']} style={`--mat: ${mat}; --ar: ${w} / ${h}; --arw: ${w}; --arh: ${h}`}>
     <p class="back"><a href={galleryPath(base)}>&larr; ギャラリー</a></p>
     <div class="art-stage" id="art-stage" style={`view-transition-name: art-${work.id}`}>
       {

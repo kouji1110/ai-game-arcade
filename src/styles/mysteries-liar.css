@@ -239,10 +239,10 @@
 }
 
 .liar-sum {
-  font-size: var(--fs-sm);
-  line-height: 1.7;
-  word-break: auto-phrase;
-  --ph: 1;
+  font-size: var(--fs-base);
+  line-height: 1.75;
+  font-family: var(--mincho);
+  text-wrap: pretty;
 }
 
 .liar-case small {
@@ -268,7 +268,7 @@
 }
 
 .liar-first .liar-sum {
-  font-size: var(--fs-md);
+  font-size: var(--fs-lg);
 }
 
 .liar-begin {
@@ -373,7 +373,7 @@
   }
 
   .liar-first .liar-sum {
-    font-size: var(--fs-sm);
+    font-size: var(--fs-base);
   }
 
   .liar-first .btn {
@@ -399,5 +399,12 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 14px;
     align-items: center;
+  }
+}
+
+/* In one row all the posters hang from one line. */
+@media (min-width: 1241px) {
+  .liar-wall .liar-first > a {
+    align-items: start;
   }
 }
