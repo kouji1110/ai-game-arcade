@@ -118,6 +118,7 @@ const OPENED: Readonly<Record<string, string>> = {
   'page:lab/hakushu/': 'だれも合図しない拍手',
   'page:eiga/': '「映画」のページ',
   'page:games/album/': '遊んだ写真がたまるアルバム',
+  'page:heya/': 'あなたの部屋',
   'page:log/mae-ato/': '「直す前、直した後」',
   'page:lives/ravi-menon/movie/': 'ラヴィの58年',
   'page:lives/park-minjun/movie/': 'ミンジュンの71年',

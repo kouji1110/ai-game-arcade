@@ -87,6 +87,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:wazato-maketa', min: 8, feel: 'think', laugh: true, say: { hitori: '勝てるカードをかくして、5歳に気持ちよく勝ってもらいます。', kodomo: '子どもと2人で、「どれを出せばばれない？」を相談しながら。', futari: '1人がカードを選び、1人が「それ、あとでばれるよ」と止める係。' } },
   { ref: 'game:yamabiko-denwa', min: 7, feel: 'think', laugh: true, say: { hitori: '「もちある？」が「血も！？」と届く前に、さけぶ順を考えます。', kodomo: '「自分の言葉」で名前を。山がどんな順で返すか見てみて。', futari: '1人が字を、1人が山をえらびます。' } },
   { ref: 'story:nanakai-de', min: 5, feel: 'read', laugh: true, say: { hitori: '階をまちがえただけの人が、会社で結婚を祝われます。', futari: '1人が「ぼく」、1人がほかの全員の声で。' } },
+  { ref: 'game:otta-dake', min: 6, feel: 'think', laugh: true, say: { hitori: '「会いたくない」を1回折って「会いたい」にします。', kodomo: '3枚めは、おてつだいを折って消す紙。よめる字をつまんで。', futari: '1人が紙に書いて折り、もう1人が折って読みます。' } },
   { ref: 'game:ato-go-miri', min: 7, feel: 'action', laugh: true, say: { hitori: '前髪を切って13枚の写真に。1枚めは5歳の入園式。', kodomo: '指で髪をなぞると切れます。どんな前髪でも写真がとれます。', futari: '1人1回ずつ交代で。あとでアルバムを見くらべます。', minna: '1人1年ずつ切って、だれの前髪がいちばんか。' } },
   { ref: 'tool:shinnen', min: 3, feel: 'watch', say: { hitori: '世界で最初に年が明けるのは、どこの島でしょう。', kodomo: '地球を回してみて。まだ朝のところは、どこかな。', futari: '遠くにいる友だちに送る時刻をいっしょにさがします。' } },
   { ref: 'story:koko-wa-watashi', min: 4, feel: 'read', laugh: true, say: { hitori: '決まりが1つふえるたび、前に何があったかが分かります。', futari: '1人が条文、1人が店主のメモを読みあげます。' } },

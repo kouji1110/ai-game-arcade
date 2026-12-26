@@ -46,6 +46,7 @@ export const HANGS = {
   'muzai-no-houga': { at: 'right' },
   norimaki: { at: 'right', letters: true },
   'oriru-eki': { letters: true },
+  'otta-dake': { walls: false, letters: true },
   oshiire: { at: 'right', walls: true, top: 24, up: 8, ink: '#1f2a66', sheet: ['#1c2a6b', '#ffffff'] },
   'pinto-ga-au-to': { at: 'right', walls: true, letters: true },
   'poi-ichimai': { walls: true, top: 30, up: 6, sheet: ['#29a4da', '#0f1014'] },

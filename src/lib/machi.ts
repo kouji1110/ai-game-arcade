@@ -373,6 +373,13 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
+    // Beds of rock folded like paper (machi-shiwa.ts): ten hollows wait for a tenant (FREE).
+    id: 'shiwa', name: '折れまがった地層', wide: true, sea: true, places: [
+      { ref: 'game:otta-dake', spot: '手紙を屏風に折った店', x: L, y: UP },
+      { ref: 'page:heya/', spot: '壁の1枚ない部屋', x: M, y: UP, label: 'あなたの部屋', kind: '使う' },
+    ],
+  },
+  {
     // The hollow round the hot core (machi-manaka.ts): feet towards the core on either side of it. One free place.
     id: 'manaka', name: '地球のまん中', wide: true, sea: true, places: [
       { ref: 'page:lab/daikon/', spot: '大根のよくかわく軒下', x: L, y: UP, label: '干した大根は何kg？', kind: '見る' },

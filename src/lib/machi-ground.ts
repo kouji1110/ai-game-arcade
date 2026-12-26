@@ -9,6 +9,7 @@ import { earth } from './machi-chika';
 import { keel, liner } from './machi-fune';
 import { shallows } from './machi-kujira';
 import { core } from './machi-manaka';
+import { folds } from './machi-shiwa';
 import { icewater } from './machi-ryuhyo';
 import { drowned } from './machi-shizunda';
 import { underside } from './machi-uragawa';
@@ -203,6 +204,7 @@ export function drawGround(shape: Shape): { svg: string; w: number; h: number } 
   out.push(deeps(-80, w + 80, shape, at.kaitei[1], TH));
   // And under the bottom of the sea the earth, and the other side of it.
   out.push(earth(shape, w, at.chika[1], TH));
+  out.push(folds(shape, w, at.shiwa[1], TH));
   out.push(core(shape, w, at.manaka[1], TH));
   out.push(underside(shape, w, at.uragawa[1], TH));
 

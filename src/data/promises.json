@@ -4259,5 +4259,14 @@
   "result": null,
   "settled": null,
   "reason": ""
+ },
+ {
+  "made": 449,
+  "due": 479,
+  "text": "第479回までに、町の地図の「折れまがった地層」の空き部屋が、いまの10から6つ以下に減っている",
+  "forecast": 55,
+  "result": null,
+  "settled": null,
+  "reason": ""
  }
 ]

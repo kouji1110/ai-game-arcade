@@ -10,7 +10,7 @@ import { joinBase } from '../lib/paths';
 const base = import.meta.env.BASE_URL;
 const kinds = ['遊ぶ', '読む', '見る', '使う'] as const;
 /** The land of each district, as on the map. */
-const LAND: Readonly<Record<string, string>> = { touge: 'hill', yama: 'hill', jinja: 'hill', danchi: 'town', asaichi: 'town', shotengai: 'town', sento: 'town', eki: 'town', umi: 'sea', kojima: 'sea', ryuhyo: 'ice', fune: 'fune', kujira: 'kujira', shizunda: 'shizunda', kaitei: 'deep', chika: 'chika', manaka: 'manaka', uragawa: 'ura' };
+const LAND: Readonly<Record<string, string>> = { touge: 'hill', yama: 'hill', jinja: 'hill', danchi: 'town', asaichi: 'town', shotengai: 'town', sento: 'town', eki: 'town', umi: 'sea', kojima: 'sea', ryuhyo: 'ice', fune: 'fune', kujira: 'kujira', shizunda: 'shizunda', kaitei: 'deep', chika: 'chika', shiwa: 'shiwa', manaka: 'manaka', uragawa: 'ura' };
 // Two ways to look for something; 「前の続き」 is not one.
 const others = FIND.rooms.filter((r) => r.label.endsWith('で') && r.path !== 'machi/');
 ---
