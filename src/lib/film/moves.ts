@@ -166,6 +166,31 @@ export const WAGIH_MOVES: Readonly<Record<string, readonly Stop[]>> = {
   chair: [[2, -110, 20, 1.3], [6.2, -40, 0, 1.1], [8.8, 0, 0, 1.03]],
 };
 
+export const EDNA_MOVES: Readonly<Record<string, readonly Stop[]>> = {
+  title: [[2, 0, 0, 1.03], [5.8, -40, -10, 1.1]],
+  born: [[2, -250, 20, 1.3], [4.4, 0, 0, 1.03], [7.4, 60, 20, 1.2]],
+  // The foot, when she sees it; then all of him.
+  cloth: [[2, 0, 0, 1.03], [3.4, 70, 130, 1.9], [4.9, 70, 130, 1.9], [6.2, 0, 0, 1.03]],
+  fog: [[2.4, -160, -20, 1.4], [5, -40, 0, 1.1], [6.4, 40, 20, 1.1]],
+  vote: [[2, 0, 0, 1.03], [4.8, 0, 20, 1.3]],
+  // She is close at first; then how far there is to go, with the smoke straight up.
+  tow: [[2.2, -140, -90, 1.35], [5.6, 0, 0, 1.03]],
+  rock: [[2.2, 0, 0, 1.03], [4.6, 70, 0, 1.2], [6.8, 70, 0, 1.2]],
+  wedding: [[2, 0, 0, 1.03], [4.4, 40, 0, 1.12], [6.4, 0, 0, 1.03]],
+  sack: [[2, -60, 40, 1.12], [6.4, 20, 40, 1.12]],
+  weeks: [[2, 0, 0, 1.03], [7.4, 60, -40, 1.12]],
+  boat: [[2.4, 0, 30, 1.25], [4.6, 0, 0, 1.03]],
+  last: [[2.4, -120, 60, 1.3], [5.2, 0, 0, 1.03]],
+  books: [[2.4, 0, 0, 1.03], [5.4, 40, 0, 1.06], [7, 130, 10, 1.25]],
+  stuck: [[2, 0, 30, 1.2], [5, 0, 30, 1.2], [8, 0, 0, 1.05]],
+  far: [[2, -130, 0, 1.2], [4.4, 0, 0, 1.03]],
+  moss: [[2.4, 80, 0, 1.4], [5.4, 0, 0, 1.03]],
+  turn: [[2.4, -20, 10, 1.15], [7, 0, 0, 1.03]],
+  out: [[2.2, 0, 0, 1.03], [6, -60, 0, 1.03], [11.5, 40, 0, 1.03]],
+  // From the boats back to who is at home.
+  end: [[2, -80, 30, 1.2], [7.6, 0, 0, 1.03]],
+};
+
 export const SEVIM_MOVES: Readonly<Record<string, readonly Stop[]>> = {
   title: [[1.8, -120, 80, 1.35], [5.6, 0, 0, 1.03]],
   born: [[2, -110, 40, 1.3], [4.6, 0, 0, 1.03]],
@@ -200,6 +225,8 @@ export const AMINATA_ENTER: Readonly<Record<string, Pt>> = { moon: ABOVE, boxes:
 export const LUCIA_ENTER: Readonly<Record<string, Pt>> = { stairs: BELOW, apart: BELOW, snow: ABOVE, check: STAYS, thursday: STAYS, voice: STAYS };
 export const RAVI_ENTER: Readonly<Record<string, Pt>> = { engine: BELOW, third: BELOW, way: STAYS, bearing: BELOW, ants: BELOW, fifth: BELOW, end: ABOVE };
 export const MINJUN_ENTER: Readonly<Record<string, Pt>> = { born: ABOVE, depths: BELOW, third: BELOW, you: STAYS, waiting: ABOVE, silence: STAYS, parcels: ABOVE, end: STAYS };
+
+export const EDNA_ENTER: Readonly<Record<string, Pt>> = { cloth: BELOW, vote: ABOVE, rock: BELOW, sack: ABOVE, back: ABOVE, last: BELOW, books: ABOVE, moss: BELOW, turn: STAYS, out: STAYS };
 
 export const withMoves = (shots: readonly Shot[], moves: Readonly<Record<string, readonly Stop[]>>, enter: Readonly<Record<string, Pt>> = {}): readonly Shot[] =>
   shots.map((s) => ({ ...s, ...(moves[s.id] ? { cam: (t: number) => camAt(moves[s.id]!, t) } : {}), ...(enter[s.id] ? { enter: enter[s.id]! } : {}) }));

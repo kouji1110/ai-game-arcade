@@ -1,18 +1,24 @@
 ---
 import { labArt } from '../lib/lab/art';
-import { TRICKS, damashiePath } from '../lib/damashie/list';
-import { EXPERIMENTS, labPath } from '../lib/lab/list';
-import { ITEMS, zukanPath } from '../lib/zukan/items';
-import { SEA } from '../lib/zukan/umi';
-import { MICRO } from '../lib/zukan/mikuro';
+import { TRICKS, damashiePath, trickOf } from '../lib/damashie/list';
+import { EXPERIMENTS, experimentOf, labPath } from '../lib/lab/list';
+import { ITEMS, spacePath } from '../lib/zukan/items';
+import { SEA, seaPath } from '../lib/zukan/umi';
+import { MICRO, microPath } from '../lib/zukan/mikuro';
 import { KNOTS } from '../lib/zukan/musubi';
 import { showings } from '../lib/eiga';
-import { cinemaPath, galleryPath, joinBase } from '../lib/paths';
+import { VIEWS } from '../lib/home-view';
+import { artworkPath, cinemaPath, joinBase } from '../lib/paths';
 import { pic, picAt } from '../lib/pic';
 
-/** The cinema, large, and four corners to look at and try, with a picture each: they are not games, so nothing else on the home page shows them. */
+/**
+ * The cinema, large, and four corners to look at and try, with a picture each: they are not games, so nothing else on the
+ * home page shows them. Which work stands in a corner changes by the clock (src/lib/home-view.ts). The page is printed
+ * with no picture in the four, so that none is fetched and then swapped; the script puts one in, and without it the
+ * <noscript> has the first of each list.
+ */
 interface Props {
-  artworks: number;
+  artworks: readonly { id: string; data: { title: string } }[];
 }
 const { artworks } = Astro.props;
 const base = import.meta.env.BASE_URL;
@@ -20,11 +26,31 @@ const films = showings();
 const film = films[0]!;
 /** What the script needs to say which one is on by the clock (src/lib/eiga-now.ts). */
 const onNow = films.map((f) => ({ title: f.title, say: f.say, secs: f.secs, pic: picAt(f.still, 1000) }));
+
+interface View {
+  href: string;
+  say: string;
+  pic?: ReturnType<typeof pic>;
+  svg?: string;
+}
+const small = (path: string) => pic(joinBase(base, path), 110, 290);
+const volumes = { '': { items: ITEMS, path: spacePath }, umi: { items: SEA, path: seaPath }, mikuro: { items: MICRO, path: microPath } };
+const zukan: View[] = VIEWS.zukan.map(([vol, slug]) => {
+  const item = volumes[vol].items.find((i) => i.slug === slug)!;
+  return { href: volumes[vol].path(base, slug), say: `${item.name}。${item.pitch}`, pic: small(`zukan/${vol ? `${vol}/` : ''}${slug}.jpg`) };
+});
+const lab: View[] = VIEWS.lab.map((slug) => ({ href: labPath(base, slug), say: experimentOf(slug)!.title, svg: labArt(slug) }));
+const damashie: View[] = VIEWS.damashie.map((slug) => ({ href: damashiePath(base, slug), say: trickOf(slug)!.title, pic: small(`damashie/${slug}.jpg`) }));
+// (A work that is taken down drops out of the list by itself.)
+const gallery: View[] = VIEWS.art.flatMap(([slug, say]) => {
+  const work = artworks.find((a) => a.id === slug);
+  return work ? [{ href: artworkPath(base, slug), say: `「${work.data.title}」。${say}`, pic: small(`art/${slug}/thumbnail.jpg`) }] : [];
+});
 const corners = [
-  { href: zukanPath(base), title: 'マニアック図鑑', say: '半分だけ黒い月、頭がすけた魚、細菌に着陸するウイルス、人の一生が8秒の庭。どれも取りよせられません。', count: `${ITEMS.length + SEA.length + MICRO.length + KNOTS.length + 1}点`, pic: joinBase(base, 'zukan/umi/kushikurage.jpg') },
-  { href: labPath(base), title: '実験室', say: '同じ票なのに、勝つ人が変わる。信じられないことを千回やってみる。', count: `${EXPERIMENTS.length}問`, svg: labArt('monty-hall') },
-  { href: damashiePath(base), title: 'だまし絵', say: 'この玉、何色に見えますか？　つまみを動かすと、しかけが見えます。', count: `${TRICKS.length}点`, pic: joinBase(base, 'damashie/tama.jpg') },
-  { href: galleryPath(base), title: 'ギャラリー', say: '夜の飛行機の窓で明かりを1つ押すと、そこにいる人が分かる。そんな、さわれる絵が並んでいます。', count: `${artworks}点`, pic: joinBase(base, 'art/madogawa-no-seki/thumbnail.jpg') },
+  { name: '図鑑', long: 'マニアック', count: `${ITEMS.length + SEA.length + MICRO.length + KNOTS.length + 1}点`, views: zukan },
+  { name: '実験室', count: `${EXPERIMENTS.length}問`, views: lab },
+  { name: 'だまし絵', count: `${TRICKS.length}点`, views: damashie },
+  { name: 'ギャラリー', count: `${artworks.length}点`, views: gallery },
 ];
 ---
 
@@ -44,24 +70,62 @@ const corners = [
       </a>
     </li>
     {
-      corners.map((c) => (
-        <li>
-          <a href={c.href}>
-            {c.pic ? <img {...pic(c.pic, 110, 290)} alt="" width="640" height="640" loading="lazy" decoding="async" /> : <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" set:html={c.svg} />}
-            <span>
-              <b><span>{c.title.startsWith('マニアック') ? <><span class="hn-long">マニアック</span>図鑑</> : c.title}</span><small class="num">{c.count}</small></b>
-              <i>{c.say}</i>
-            </span>
-          </a>
-        </li>
-      ))
+      corners.map((c) => {
+        const first = c.views[0]!;
+        // (The drawings of 実験室 are not addresses: each waits in a <template> of its own.)
+        const list = c.views.map(({ href, say, pic }) => ({ href, say, pic }));
+        return (
+          <li data-home-view={JSON.stringify(list)}>
+            <a href={first.href}>
+              {first.svg ? <svg data-view-art viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" /> : <img data-view-art alt="" width="640" height="640" loading="lazy" decoding="async" />}
+              <noscript>
+                {first.svg ? <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" set:html={first.svg} /> : <img {...first.pic} alt="" width="640" height="640" loading="lazy" decoding="async" />}
+              </noscript>
+              <span>
+                <b><span>{c.long && <span class="hn-long">{c.long}</span>}{c.name}</span><small class="num">{c.count}</small></b>
+                <i>{first.say}</i>
+              </span>
+            </a>
+            {first.svg && c.views.map((v) => <template><svg set:html={v.svg} /></template>)}
+          </li>
+        );
+      })
     }
   </ul>
 </section>
+<noscript><style is:inline>.home-new [data-view-art] { display: none !important; }</style></noscript>
 
 <script>
   import { onPage } from '../lib/page-life';
   import { SLOT, onScreen } from '../lib/eiga-now';
+  import { viewAt, viewSlot } from '../lib/home-view';
+
+  // The four small pictures. The hour is taken once for a whole visit (this module stays while pages change), so that
+  // going back shows the same ones.
+  let slot: number | undefined;
+  const hang = () => {
+    slot ??= viewSlot(Date.now());
+    for (const box of document.querySelectorAll<HTMLElement>('[data-home-view]')) {
+      const list = JSON.parse(box.dataset.homeView!) as { href: string; say: string; pic?: { src: string; srcset?: string; sizes?: string } }[];
+      const i = viewAt(slot, list.length);
+      const view = list[i]!;
+      const link = box.querySelector('a')!;
+      link.setAttribute('href', view.href);
+      link.querySelector('i')!.textContent = view.say;
+      const art = link.querySelector('[data-view-art]')!;
+      if (art instanceof HTMLImageElement) {
+        if (view.pic!.sizes) art.sizes = view.pic!.sizes;
+        if (view.pic!.srcset) art.srcset = view.pic!.srcset;
+        art.src = view.pic!.src;
+      } else {
+        const drawn = box.querySelectorAll('template')[i]?.content.firstElementChild;
+        if (drawn) art.replaceChildren(...[...drawn.cloneNode(true).childNodes]);
+      }
+    }
+  };
+  // Before the first paint of a page that is swapped in, and on the first one.
+  document.addEventListener('astro:after-swap', hang);
+  onPage('home-view', hang);
 
   // The cinema never stops: the picture and the words are of the film that is on, or of the next one in the pause.
   onPage('home-film', (signal) => {

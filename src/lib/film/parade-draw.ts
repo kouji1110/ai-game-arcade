@@ -25,7 +25,7 @@ interface Look {
   style: 'short' | 'bob' | 'bun' | 'tail' | 'curly' | 'wrap';
   skirt: boolean;
   /** What they wear or carry once grown up. */
-  prop?: 'headphones' | 'headset' | 'helmet' | 'cap' | 'roll' | 'bag' | 'knit' | 'book' | 'sheet';
+  prop?: 'headphones' | 'headset' | 'helmet' | 'cap' | 'roll' | 'bag' | 'knit' | 'book' | 'sheet' | 'lamp';
 }
 const LOOKS: Readonly<Record<string, Look>> = {
   'lucia-berti': { skin: '#e8b592', hair: '#4a2c1d', style: 'bun', skirt: true, prop: 'knit' },
@@ -45,7 +45,8 @@ const LOOKS: Readonly<Record<string, Look>> = {
   'edna-piercey': { skin: '#f4cdb2', hair: '#8a4b2a', style: 'bob', skirt: true, prop: 'bag' },
   'wendy-tulloch': { skin: '#efc0a0', hair: '#b9793f', style: 'tail', skirt: false, prop: 'headset' },
   'alaba-ogundele': { skin: '#5f3724', hair: '#17100f', style: 'short', skirt: false },
-  'ketevan-maisuradze': { skin: '#ecc0a0', hair: '#231512', style: 'curly', skirt: false, prop: 'bag' },
+  'ketevan-maisuradze': { skin: '#ecc0a0', hair: '#2c1a14', style: 'curly', skirt: false, prop: 'lamp' },
+  'harold-clegg': { skin: '#f0c9ac', hair: '#a4683c', style: 'short', skirt: false },
   'toma-kautu': { skin: '#8a5232', hair: '#17100f', style: 'curly', skirt: false },
 };
 const SKINS = ['#efc39c', '#c98a5e', '#8c5434', '#e8b592', '#6b3d28'];
@@ -247,7 +248,16 @@ function body(ctx: Ctx, b: Body): void {
     const hand = arm(1, tip && [lean + H * 0.14 + (tip.x * H) / 320, -hip - H * 0.02]);
     if (tip) line(ctx, [hand, [H * 0.16 + (tip.x * H) / 100, -1 - (tip.up * H) / 100]], 2.6, shade('#5a4636'));
     if (grownUp && look.prop === 'book' && !sit) box(ctx, hand[0] - 5, hand[1] - 4, 11, 14, 1.5, shade('#ffe500'));
+    if (grownUp && look.prop === 'lamp' && !sit) lamp(ctx, hand[0] + 1, hand[1] + 1, shade);
   }
+}
+
+/** The paraffin lamp of her portrait, hanging from the hand by its wire: a green bowl, the glass, the flame. */
+function lamp(ctx: Ctx, x: number, y: number, shade: (c: string) => string): void {
+  line(ctx, [[x - 5, y + 14], [x, y], [x + 5, y + 14]], 1, shade('#2a2c38'));
+  box(ctx, x - 3.2, y + 4, 6.4, 11, 3, shade('#e8f4ee'));
+  dot(ctx, x, y + 11, 2, '#ffe500');
+  box(ctx, x - 6, y + 14, 12, 7, 3.5, shade('#239c6c'));
 }
 
 /** The first year of a life: a little cart that rolls along by itself. */

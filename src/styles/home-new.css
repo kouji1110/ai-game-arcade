@@ -81,7 +81,16 @@
   font-size: var(--fs-sm);
 }
 
+/* Room for the longest line, so that nothing below moves when another work is hung. */
+.home-new li + li i {
+  min-height: 4.8em;
+}
+
 @media (max-width: 1100px) {
+  .home-new li + li i {
+    min-height: 6.4em;
+  }
+
   .home-new .home-film img {
     height: 48vw;
   }

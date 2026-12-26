@@ -140,7 +140,10 @@
 /* A phone: the large one with the other two beside it, one glance; the reason of the small ones waits on their own pages. */
 @media (max-width: 640px) {
   .wk-head {
-    padding: 24px 0 12px;
+    padding: 18px 0 10px;
+  }
+  .wk + .npn-link {
+    margin-top: 10px;
   }
   .wk-head .nw:first-child {
     display: none;

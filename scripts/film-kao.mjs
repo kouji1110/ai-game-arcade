@@ -9,9 +9,9 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 /** The shot and the second in it. A new film needs a line here (tests/eiga.test.ts). */
-const MOMENTS = { 'wagih-nassar': ['shoes', 6.6], 'sevim-arslan': ['enough', 5.45], 'toma-kautu': ['envelope', 7.1], 'gilson-amaral': ['point', 4.62], 'park-minjun': ['nets', 7.3], 'ravi-menon': ['ears', 7.5], 'lucia-berti': ['osaka', 7.6], 'aminata-diallo': ['hum', 4.6] };
+const MOMENTS = { 'edna-piercey': ['back', 5.4], 'wagih-nassar': ['shoes', 6.6], 'sevim-arslan': ['enough', 5.45], 'toma-kautu': ['envelope', 7.1], 'gilson-amaral': ['point', 4.62], 'park-minjun': ['nets', 7.3], 'ravi-menon': ['ears', 7.5], 'lucia-berti': ['osaka', 7.6], 'aminata-diallo': ['hum', 4.6] };
 /** The second of the film behind 「再生する」: a picture that makes one ask what is going on. */
-const STILL = { 'aminata-diallo': 12.5, 'lucia-berti': 21, 'ravi-menon': 19, 'park-minjun': 12.5, 'gilson-amaral': 12.5, 'toma-kautu': 12.5, 'sevim-arslan': 136.6, 'wagih-nassar': 21 };
+const STILL = { 'aminata-diallo': 12.5, 'lucia-berti': 21, 'ravi-menon': 19, 'park-minjun': 12.5, 'gilson-amaral': 12.5, 'toma-kautu': 12.5, 'sevim-arslan': 136.6, 'wagih-nassar': 21, 'edna-piercey': 45.1 };
 
 const dir = mkdtempSync(join(tmpdir(), 'kao-'));
 const film = resolve('src/lib/film');

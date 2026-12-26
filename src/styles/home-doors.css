@@ -5,21 +5,11 @@
   .ai-now {
     display: none;
   }
-
-  :is(.big, .road) ~ .home-section {
-    margin-top: 32px;
-  }
 }
 
 /* On the home page the town stands on the black band, which runs on into the black footer. */
 main > .town {
-  margin: 72px calc(50% - 50vw) 0;
-}
-
-@media (max-width: 640px) {
-  main > .town {
-    margin-top: 48px;
-  }
+  margin: 48px calc(50% - 50vw) 0;
 }
 
 main > .town ~ .ai {

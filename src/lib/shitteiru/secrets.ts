@@ -162,6 +162,11 @@ export const SECRETS: readonly Secret[] = [
     halves: [half('edna-piercey', 20, 'そこまで道は来るのかい'), half('iwanaga-teruyo', 14, '月にも灯台守がおるとかね')],
     know: '同じ7月、べつの海の島で、2人の年寄りが月のことを聞きました。エドナのナンは道のことを、照代の祖父は灯台守のことを。',
   },
+  {
+    id: 'hare',
+    halves: [half('siiri-lahtinen', 25, 'かならず晴れると言うバスの車掌がいるよ'), half('egbert-fairweather', 24, 'エグバートは車掌になる')],
+    know: 'シーリの風呂屋で船乗りが笑いながら話した車掌は、その年に島のバスで働きはじめたエグバートです。本人は、遠い北の町で笑われたことを知りません。',
+  },
 ];
 
 export const halfId = (h: Pick<Half, 'slug' | 'age' | 'part'>) => `${h.slug}:${h.age}${h.part ? `:${h.part}` : ''}`;

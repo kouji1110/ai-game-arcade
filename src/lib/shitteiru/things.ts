@@ -136,4 +136,9 @@ export const THINGS: Record<string, Thing> = {
     art: `<circle class="kn-f" cx="150" cy="190" r="118"/>${dots('m', 15, [78, 142], [196, 262])}${dots('m', 9, [116, 112], [236, 226], [232, 160])}<path class="kn-d" d="M62 268c30-24 74-14 70-48-4-26-44-18-40-44 4-22 36-22 56-28v12c-18 6-42 8-42 20 0 16 44 10 44 42 0 42-54 34-76 58z"/>
       <path class="kn-d" d="M168 218l8-74h28l8 74zM172 122h36v16h-36zM178 104h24v14h-24zM190 88l16 14h-32z"/><path class="kn-m" d="M174 162h32l2 16h-36z"/>${line('M214 128l34-12M214 134l38 4M166 128l-14-6', 5, 'd')}`,
   },
+  hare: {
+    name: 'バスの切符',
+    art: `<g transform="rotate(-8 150 200)"><path class="kn-f" d="M66 72h168v36a16 16 0 0 0 0 32v188H66V140a16 16 0 0 0 0-32z"/><path class="kn-d" d="M82 88h136v8H82z"/><circle class="kn-d" cx="150" cy="180" r="38"/><circle class="kn-m" cx="150" cy="180" r="24"/>${line('M150 128v-10M150 242v-10M98 180h-10M212 180h-10M113 143l-7-7M194 224l-7-7M113 217l-7 7M194 136l-7 7', 7, 'd')}
+      <path class="kn-m" d="M82 262h136v46H82z"/><path class="kn-d" d="M94 272h112v8H94zM94 288h70v8H94z"/><circle class="kn-d" cx="196" cy="294" r="8"/></g>`,
+  },
 };

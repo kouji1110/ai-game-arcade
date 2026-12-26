@@ -73,6 +73,7 @@ export const INKS: Readonly<Record<string, Inks>> = {
   'toma-kautu': { light: '#0a9e80', dark: '#06503f' },
   'sevim-arslan': { light: '#a88008', dark: '#6a5110' },
   'wagih-nassar': { light: '#cb5a7a', dark: '#6a1f36' },
+  'edna-piercey': { light: '#8580d8', dark: '#36346f' },
 };
 
 export interface Press {

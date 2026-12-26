@@ -55,12 +55,16 @@
   line-height: 1.2;
 }
 
-.npn-link li a:hover {
+.npn-link li a:hover,
+.npn-hen:hover {
   background: var(--hi);
   color: var(--on-hi);
 }
 
 .npn-hen {
+  /* Each half stays whole; on the narrowest phone they stand one under the other. */
+  flex-wrap: wrap;
+  white-space: nowrap;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -72,11 +76,6 @@
   font-weight: 700;
   text-align: center;
   text-decoration: none;
-}
-
-.npn-hen:hover {
-  background: var(--hi);
-  color: var(--on-hi);
 }
 
 @media (min-width: 721px) {

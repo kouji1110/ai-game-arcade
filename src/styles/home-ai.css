@@ -302,14 +302,22 @@
   }
 
   main > .ai.ai {
-    padding-block: 24px 8px;
+    padding-block: 16px 8px;
   }
 
   main > .town.town {
-    margin-top: 8px;
+    margin-top: 0;
   }
 
   main > .home-section.home-section.home-section {
-    margin-top: 24px;
+    margin-top: 14px;
+  }
+
+}
+
+/* On a wider screen a heading is large enough to part two sections without a band of white above it. */
+@media (min-width: 641px) {
+  main > .home-section {
+    margin-top: 60px;
   }
 }

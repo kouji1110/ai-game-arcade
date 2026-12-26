@@ -11,7 +11,7 @@ import { boot } from './machi-shiwa';
 
 type Empty = 'post' | 'kame' | 'jihanki' | 'shingou' | 'oudan' | 'kuruma' | 'basutei' | 'sentaku';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [122, 196, 'post'], [1320, 196, 'kame'],
+  [1320, 196, 'kame'],
   [122, 456, 'jihanki'], [362, 456, 'shingou'], [600, 456, 'oudan'], [842, 456, 'kuruma'], [1082, 456, 'basutei'], [1320, 456, 'sentaku'],
 ];
 const SPOTS = [122, 362, 600, 842, 1082, 1320].flatMap((x) => [[x, 196], [x, 456]] as const);
@@ -196,6 +196,17 @@ function wagih(x: number, y: number) {
   lights.push(rect(x - 74, y - 92, 120, 62, '#ffcf7a55'));
 }
 
+/** エドナの88年: うしろを向いて着いた家。表の戸は岩のほうにある。二階の窓に祖母。煙突から煙。戸と岩の間にバター */
+function edna(x: number, y: number) {
+  put(path(`M${x + 34} ${y}l4-62 10-18 30-8 8 88Z`, '#5b5670') + line(`M${x + 50} ${y - 60}l18-10M${x + 46} ${y - 34}l26-14M${x + 52} ${y - 12}l22-10`, '#a49fbd', 3));
+  put(line(`M${x - 14} ${y - 84}q-9-6 0-11t2-9`, WHITE, 5) + rect(x - 20, y - 86, 12, 22, INK) + path(`M${x - 78} ${y - 48}L${x - 58} ${y - 74}H${x + 4}L${x + 24} ${y - 48}Z`, '#7d76c9') + line(`M${x - 72} ${y - 57}h90M${x - 66} ${y - 66}h78`, INK, 1.6));
+  put(rect(x - 72, y - 48, 90, 48, '#22232e') + line([-40, -31, -22, -13].map((d) => `M${x - 72} ${y + d}h90`).join(''), '#c9c4d2', 1.4));
+  put(rect(x - 40, y - 72, 26, 24, WHITE, 1) + path(`M${x - 36} ${y - 48}q1-11 9-11t9 11Z`, INK) + circ(x - 27, y - 62, 5, INK));
+  put(rect(x - 66, y - 38, 20, 18, WHITE, 1) + rect(x - 63, y - 35, 14, 12, '#7d76c9') + rect(x - 40, y - 38, 20, 18, WHITE, 1) + rect(x - 37, y - 35, 14, 12, '#7d76c9') + rect(x - 12, y - 36, 18, 36, WHITE, 1) + rect(x - 9, y - 33, 12, 33, '#4b4780'));
+  put(rect(x + 20, y - 34, 5, 34, WHITE) + rect(x + 26, y - 7, 9, 6, '#ffd21e', 1) + rect(x - 18, y - 5, 30, 5, '#c9c4d2'));
+  lights.push(rect(x - 63, y - 35, 14, 12, GLOW) + rect(x - 37, y - 35, 14, 12, GLOW) + rect(x - 40, y - 72, 26, 24, '#ffcf7a66'));
+}
+
 /** The people digging, between the two rows. */
 function diggers() {
   const digger = (x: number, y: number, coat: string, skin: string, s = 1) => `<g transform="translate(${x} ${y}) scale(${s} 1)">${line('M-8 0h-10M-6-2l6-12 8 12', '#3a4152', 7) + path('M-10-13l4-22q10-6 18 0l4 14Z', coat) + circ(8, -42, 9, skin) + path('M-4-45q12-20 24 0Z', '#ffd21e') + rect(-6, -46, 28, 4, '#e0a800', 2) + line('M8-28l20 14', coat, 5.5) + line('M28-14l8 6', '#e0c08a', 4) + line('M36-10l5 9M36-10l1 10M36-10l9 7', WHITE, 2)}</g>`;
@@ -214,7 +225,7 @@ export function drawMae() {
   land(`<g transform="translate(-720)">${dig('wide', 720, 0, 560)}</g><g transform="translate(1440)">${dig('wide', 720, 0, 560)}</g>${dig('wide', 1440, 0, 560)}`);
   at();
   for (const [i, [x, y]] of SPOTS.entries()) trench(x, y, i + 1);
-  for (const [ref, x, y, draw] of [['game:ore-nara-mahjong', 362, 196, mahjong], ['story:kido-san-no-seki', 1082, 196, kido], ['page:lives/sevim-arslan/movie/', 600, 196, sevim], ['page:lives/wagih-nassar/movie/', 842, 196, wagih]] as const) {
+  for (const [ref, x, y, draw] of [['game:ore-nara-mahjong', 362, 196, mahjong], ['story:kido-san-no-seki', 1082, 196, kido], ['page:lives/sevim-arslan/movie/', 600, 196, sevim], ['page:lives/wagih-nassar/movie/', 842, 196, wagih], ['page:lives/edna-piercey/movie/', 122, 196, edna]] as const) {
     at(ref);
     draw(x, y);
   }
