@@ -20,10 +20,6 @@
   scroll-margin-top: var(--header-h);
 }
 
-.board.is-only {
-  margin-bottom: 40px;
-}
-
 .pb li[hidden] {
   display: none;
 }
@@ -39,6 +35,16 @@
 
 .pb.is-few {
   --cols: 4;
+}
+
+@media (min-width: 1201px) {
+  .pb.is-some {
+    --cols: 6;
+  }
+
+  .pb.is-some .pb-end.pb-end {
+    --span: var(--e6);
+  }
 }
 
 .pb li {
@@ -443,6 +449,57 @@ html:has(.gf:not([hidden])) {
   margin-top: 56px;
 }
 
+.pb.is-few .pb-end.pb-end {
+  --span: var(--e4);
+}
+
+:is(.is-few, .is-some) .pb-end strong {
+  font-size: clamp(1.375rem, 2.6vw, 2.25rem);
+}
+
+:is(.is-few, .is-some) .pb-end span {
+  font-size: var(--fs-sm);
+}
+
+body:has(.board-kinds) .town {
+  --far-town: #23262e;
+  background: #17181d;
+}
+
+/* Under the wall of one kind stand the other kinds, on the same black. */
+.board-kinds {
+  padding: 28px max(20px, calc(50vw - 50%)) 44px;
+}
+
+.board-kinds p {
+  margin: 0 0 18px;
+  color: #ffffff;
+  font-size: var(--fs-lg);
+  line-height: 1.7;
+}
+
+.board-kinds .tag-list {
+  margin-bottom: 0;
+}
+
+.board-kinds .tag-list a:not([aria-current]) {
+  background: #2b2e37;
+  color: #ffffff;
+}
+
+.board-kinds .tag-list a:not([aria-current]):hover {
+  background: #3b3f4b;
+}
+
+.board-kinds .tag-list a:not([aria-current]) small {
+  color: #c4c7d0;
+}
+
+.board-kinds .tag-list a[aria-current] {
+  background: #ffffff;
+  color: #0f1014;
+}
+
 @media (min-width: 1700px) {
   .board {
     --cols: 10;
@@ -512,6 +569,14 @@ html:has(.gf:not([hidden])) {
 
   .pb.is-few {
     --cols: 2;
+  }
+
+  .pb.is-few .pb-end.pb-end {
+    --span: var(--e2);
+  }
+
+  .board-kinds {
+    padding-top: 22px;
   }
 
   .pb .pb-end {

@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { artworkSchema } from '../src/lib/artwork-schema';
 import { SEED_MAX, dailyPrint, darkMat, jstDayKey, parseSeed, printLabel, publishedArtworks, seedFrom, stepSeed } from '../src/lib/artworks';
+import nearSpots from '../src/data/art-near.json';
 import { isValidSlug } from '../src/lib/game-schema';
 import { kindsOf } from '../src/lib/devlog';
 import { artFilePath, artworkPath, galleryPath } from '../src/lib/paths';
@@ -67,6 +68,11 @@ describe.each(dirs)('artwork "%s"', (slug) => {
     const result = artworkSchema.safeParse(raw);
     expect(result.success, JSON.stringify(result.error?.issues)).toBe(true);
     expect(existsSync(join(dir, raw.thumbnail))).toBe(true);
+  });
+
+  it('has a close look at the picture for the words under it (scripts/art-near.mjs)', () => {
+    expect(Object.keys(nearSpots)).toContain(slug);
+    expect(existsSync(join(dir, 'near.jpg'))).toBe(true);
   });
 
   it('is self-contained and reads its seed from the URL', () => {

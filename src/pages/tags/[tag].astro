@@ -5,6 +5,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PosterBoard from '../../components/PosterBoard.astro';
 import TagList from '../../components/TagList.astro';
 import { collectTags, publishedGames, tagLabel, tagNote } from '../../lib/games';
+import { joinBase } from '../../lib/paths';
 import { kidsPath } from '../../lib/kodomo';
 
 export const getStaticPaths = (async () => {
@@ -15,44 +16,34 @@ export const getStaticPaths = (async () => {
 const { tag } = Astro.params;
 // 「みんなで遊べる」「こどもも遊べる」 already say what they are; the rest are kinds of game.
 const name = /べる$/.test(tagLabel(tag)) ? `${tagLabel(tag)}ゲーム` : `${tagLabel(tag)}のゲーム`;
+// The first line is the kind with 「の」: it has to fit the sheet.
+const first = tagLabel(tag).length + 1;
+const size = !/べる$/.test(tagLabel(tag)) && first > 4 ? Math.min(21, Math.floor(84 / (first * 0.97))) : undefined;
 const all = publishedGames(await getCollection('games'));
 const games = all.filter((g) => g.data.tags.includes(tag));
+const base = import.meta.env.BASE_URL;
+// The open end of the wall leads on.
+const end = tag === 'kodomo'
+  ? { href: kidsPath(base), title: 'こどもと', text: '大きな字のページで見る' }
+  : { href: joinBase(base, 'games/'), title: 'ゲームぜんぶ', text: `${all.length}本の壁へ` };
 ---
 
 <BaseLayout title={name}>
   <div class="board is-only">
-    <PosterBoard games={games}>
+    <PosterBoard games={games} end={end}>
       <Fragment slot="title">
-        <h1 class={name.length > 6 ? 'is-long' : undefined}>{name}</h1>
+        <h1 class={name.length > 6 ? 'is-long' : undefined} style={size ? `font-size:${size}cqi` : undefined}>{name}</h1>
         <p><b>{games.length}<small>本</small></b></p>
       </Fragment>
     </PosterBoard>
+    <div class="board-kinds">
+      {tagNote(tag) && <p>{tagNote(tag)}</p>}
+      <TagList tags={collectTags(all)} current={tag} total={all.length} />
+    </div>
   </div>
-  {tagNote(tag) && <p class="tag-note">{tagNote(tag)}</p>}
-  {
-    tag === 'kodomo' && (
-      <p class="tag-kids">
-        <a class="btn btn-hi" href={kidsPath(import.meta.env.BASE_URL)}>大きな字のページ「こどもと遊ぶ」で見る</a>
-      </p>
-    )
-  }
-  <TagList tags={collectTags(all)} current={tag} total={all.length} />
 </BaseLayout>
 
 <style is:global>
   @import '../../styles/records.css';
   @import '../../styles/games-board.css';
-</style>
-
-<style>
-  .tag-note {
-    margin: 0 0 20px;
-    color: var(--muted);
-  }
-  .tag-kids {
-    margin: 0 0 20px;
-  }
-  .tag-kids .btn::after {
-    content: '→';
-  }
 </style>

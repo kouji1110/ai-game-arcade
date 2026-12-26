@@ -29,9 +29,11 @@ const daily = new Map(DAILY_GAMES.map((d) => [d.slug, d]));
 const big = new Set(bigSpots(games.length));
 const ends = endSpans(games.length + 1 + big.size * 3);
 const few = games.length < 7;
+// Seven to eleven would leave one poster alone in a second row of eight.
+const some = !few && games.length < 12;
 ---
 
-<ul class:list={['pb', { 'is-few': few }]} data-game-grid data-fold={fold ? '' : undefined}>
+<ul class:list={['pb', { 'is-few': few, 'is-some': some }]} data-game-grid data-fold={fold ? '' : undefined}>
   <li class:list={['pb-title', `is-${tone}`]}><div><slot name="title" /></div></li>
   {
     games.map((game, i) => {
@@ -43,7 +45,7 @@ const few = games.length < 7;
           <a href={`${gamePath(base, game.id)}${hash}`} data-new-id={`g:${game.id}`}>
             <span class="pb-sheet" style={`view-transition-name: game-${game.id}`}>
               <img
-                {...pic(joinBase(base, `play/${game.id}/poster.jpg`), large ? 260 : few ? 195 : 130, large ? 480 : few ? 360 : 230)}
+                {...pic(joinBase(base, `play/${game.id}/poster.jpg`), large ? 260 : few ? 195 : 130, large ? 480 : few ? 360 : some ? 280 : 230)}
                 alt=""
                 width="420"
                 height="560"

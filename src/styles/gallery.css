@@ -18,12 +18,15 @@
  * The hall: the whole first view is a wall in the work's own colour, the picture hangs on it as large as the window
  * allows, and its label stands beside it, low, as in a museum. On a narrow screen the label is under the picture.
  */
-.hall {
+:is(.hall, .art-info, .art-lives) {
   --wall: var(--mat);
   --c: #0f1014;
   --c-soft: rgb(15 16 20 / 0.66);
   --c-face: rgb(15 16 20 / 0.08);
   --c-face-2: rgb(15 16 20 / 0.16);
+}
+
+.hall {
   --room: calc(100svh - var(--head-top));
   --plate: 300px;
   position: relative;
@@ -39,7 +42,7 @@
   color: var(--c);
 }
 
-.hall.is-dark {
+:is(.hall, .art-info, .art-lives).is-dark {
   --c: #f3f4f6;
   --c-soft: rgb(243 244 246 / 0.7);
   --c-face: rgb(255 255 255 / 0.12);
@@ -48,7 +51,7 @@
 
 /* At night a pale wall would shine into the eyes: the wall goes dark, the picture keeps its ground. */
 @media (prefers-color-scheme: dark) {
-  .hall.is-light {
+  :is(.hall, .art-info, .art-lives).is-light {
     --wall: #17181d;
     --c: #f3f4f6;
     --c-soft: rgb(243 244 246 / 0.7);
@@ -344,61 +347,81 @@ html.art-layer {
   }
 }
 
-/* 作品ノート and the facts beside it */
+/*
+ * 作品ノート: the same wall goes on. On its left half one stands close to one of the pictures, from edge to edge; the
+ * words are beside it, the first of them large. No white ground with a grey box of facts there again.
+ */
 .art-info {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 24px 56px;
-  align-items: start;
-  margin-top: 56px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  margin-inline: calc(50% - 50vw);
+  background: var(--wall);
+  color: var(--c);
+}
+
+.art-near {
+  position: sticky;
+  top: var(--header-h);
+  align-self: start;
+  height: min(50vw, 100svh - var(--header-h));
+  margin: 0;
+}
+
+.art-near img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.art-near figcaption {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+}
+
+.art-near .art-lives-seed {
+  gap: 6px;
+}
+
+.art-note {
+  align-self: center;
+  max-width: 640px;
+  padding: clamp(44px, 5vw, 80px) 32px clamp(44px, 5vw, 80px) clamp(32px, 4.5vw, 72px);
 }
 
 .art-note h2 {
   margin: 0 0 14px;
-  font-size: var(--fs-2xl);
-  letter-spacing: -0.02em;
+  font-size: var(--fs-base);
+  color: var(--c-soft);
 }
 
 .art-note p {
   margin: 0 0 1em;
-  font-size: var(--fs-lg);
-  line-height: 1.9;
+  font-size: var(--fs-base);
+  line-height: 1.95;
 }
 
-.art-note p:last-child {
-  margin-bottom: 0;
+.art-note h2 + p {
+  font-size: clamp(1.25rem, 1.75vw, 1.625rem);
+  font-weight: 700;
+  line-height: 1.75;
 }
 
-.art-facts {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  margin: 0;
-  padding: 8px 20px;
-  border-radius: 18px;
-  background: var(--surface);
+.art-note .art-facts {
+  margin: 2em 0 0;
+  color: var(--c-soft);
   font-size: var(--fs-sm);
-}
-
-.art-facts dt,
-.art-facts dd {
-  margin: 0;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.art-facts dt {
-  padding-right: 20px;
-  font-weight: 800;
-}
-
-.art-facts dt:last-of-type,
-.art-facts dd:last-of-type {
-  border-bottom: 0;
 }
 
 /* この絵の場所が出てくる一生 */
 .art-lives {
-  margin-top: 64px;
+  margin-inline: calc(50% - 50vw);
+  padding: clamp(40px, 5vw, 72px) max(20px, calc(50vw - 50%));
+  background: color-mix(in srgb, var(--wall) 88%, var(--c));
+  color: var(--c);
 }
 
 .art-lives .sec-head {
@@ -407,7 +430,10 @@ html.art-layer {
 
 .art-lives-lead {
   margin: 0 0 16px;
-  color: var(--muted);
+}
+
+.art-lives a:not(.art-lives-seed) {
+  color: inherit;
 }
 
 .art-lives ul {
@@ -426,12 +452,12 @@ html.art-layer {
   gap: 6px 14px;
   padding: 10px 16px 10px 10px;
   border-radius: var(--r-md);
-  background: var(--surface);
-  font-size: var(--fs-sm);
+  background: var(--c-face);
+  font-size: var(--fs-base);
 }
 
 .art-lives li.is-here {
-  background: var(--hi-soft);
+  background: var(--c-face-2);
 }
 
 .art-lives-seed {
@@ -442,6 +468,7 @@ html.art-layer {
   padding: 0 16px;
   border-radius: var(--r-pill);
   background: var(--bg);
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--text);
   text-decoration: none;
@@ -464,7 +491,22 @@ html.art-layer {
 
 @media (max-width: 960px) {
   .art-info {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .art-near {
+    position: relative;
+    top: 0;
+    align-self: auto;
+    height: auto;
+    aspect-ratio: 1;
+    max-height: 90svh;
+  }
+
+  .art-note {
+    max-width: 680px;
+    margin-inline: auto;
+    padding: 32px 20px 44px;
   }
 }
 
@@ -493,17 +535,5 @@ html.art-layer {
   .art-actions > .btn {
     flex: 1 1 auto;
     min-height: 52px;
-  }
-
-  .art-info {
-    margin-top: 40px;
-  }
-
-  .art-note p {
-    font-size: var(--fs-base);
-  }
-
-  .art-lives {
-    margin-top: 48px;
   }
 }
