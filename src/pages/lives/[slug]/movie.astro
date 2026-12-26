@@ -103,7 +103,7 @@ const last = Math.max(...person.data.years.map((y) => y.age));
     const [age, n, year, caption, card, cardLine] = ['age', 'n', 'year', 'caption', 'card', 'card-line'].map($);
     /** The still behind 「再生する」; ?t= picks another (used for the share image). */
     const asked = Number(new URLSearchParams(location.search).get('t'));
-    const poster = asked > 0 ? asked : 12.5;
+    const poster = asked > 0 ? asked : (film.still ?? 12.5);
     // A tile of paper texture, made once.
     const tile = document.createElement('canvas');
     tile.width = tile.height = 256;

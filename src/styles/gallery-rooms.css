@@ -88,7 +88,8 @@
 }
 
 /* ---------- A room ---------- */
-.gal-room {
+.gal-room,
+.gal-tab {
   --wall: #23433f;
   --floor: #172c2a;
   --on: #f3f4f6;
@@ -100,26 +101,30 @@
 }
 
 .gal-room[data-gal-room='kurashi'],
-.gal-room[data-gal-room='todoita'] {
+.gal-room[data-gal-room='todoita'],
+.gal-tab[data-gal-tab='kurashi'] {
   --wall: #e9e3d5;
   --floor: #c9b28d;
   --on: #0f1014;
   --on-soft: rgb(15 16 20 / 0.74);
 }
 
-.gal-room[data-gal-room='sawaru'] {
+.gal-room[data-gal-room='sawaru'],
+.gal-tab[data-gal-tab='sawaru'] {
   --wall: #9c4429;
   --floor: #6e2d1a;
   --on-soft: rgb(255 255 255 / 0.88);
 }
 
-.gal-room[data-gal-room='hikari'] {
+.gal-room[data-gal-room='hikari'],
+.gal-tab[data-gal-tab='hikari'] {
   --wall: #15161a;
   --floor: #292b32;
 }
 
 /* After ten at night the lights of the rooms are off, and at night a pale wall would shine into the eyes. */
-.gal.is-shut .gal-room {
+.gal.is-shut .gal-room,
+.gal.is-shut .gal-tab {
   --wall: #101317;
   --floor: #1c2026;
   --on: #f3f4f6;
@@ -128,12 +133,19 @@
 
 @media (prefers-color-scheme: dark) {
   .gal-room[data-gal-room='kurashi'],
-  .gal-room[data-gal-room='todoita'] {
+  .gal-room[data-gal-room='todoita'],
+  .gal-tab[data-gal-tab='kurashi'] {
     --wall: #35302a;
     --floor: #4b4132;
     --on: #f3f4f6;
     --on-soft: rgb(243 244 246 / 0.78);
   }
+}
+
+/* The doors of the rooms, and the way on at the foot of one: only where one room is out at a time (a phone). */
+.gal-tabs,
+.gal-next {
+  display: none;
 }
 
 .gal-name {
@@ -329,6 +341,66 @@
   }
 
   /* Two to a row; the first over the whole width, a tall one beside two others. */
+  @media (scripting: enabled) {
+    .gal-room.is-tabbed:not(.is-out) {
+      display: none;
+    }
+
+    .gal-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding: 16px 20px;
+      background: var(--bg);
+      scroll-margin-top: var(--header-h);
+    }
+
+    .gal-next {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0 12px;
+      min-height: 56px;
+      padding: 6px 20px;
+      background: var(--floor);
+      color: var(--on);
+      text-decoration: none;
+    }
+  }
+
+  /* A door has the colour of its wall; the one that is open has a line round it. */
+  .gal-tab {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 56px;
+    padding: 6px 14px;
+    border: 3px solid var(--surface-2);
+    border-radius: var(--r-md);
+    background: var(--wall);
+    color: var(--on);
+    line-height: 1.4;
+    text-decoration: none;
+  }
+
+  .gal-tab.is-out {
+    border-color: var(--text);
+  }
+
+  .gal-tab b,
+  .gal-next b {
+    font-family: var(--display);
+    font-size: var(--fs-base);
+    font-weight: 800;
+  }
+
+  .gal-tab span,
+  .gal-next span {
+    color: var(--on-soft);
+    font-size: var(--fs-xs);
+  }
+
   .gal-hang {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

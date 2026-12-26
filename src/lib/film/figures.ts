@@ -95,6 +95,8 @@ export interface Figure {
   tone?: string;
   dim?: number;
   lit?: 1 | -1;
+  /** Not on their feet: no shadow under them. */
+  lying?: boolean;
   t: number;
 }
 
@@ -219,7 +221,7 @@ export function person(ctx: Ctx, f: Figure): void {
   ctx.lineJoin = 'round';
   ctx.translate(f.x, f.y);
   if (f.chair) ellipse(ctx, f.face * f.h * 0.14, 1 + (f.chair * f.h) / 100, f.h * 0.16, f.h * 0.024, 'rgba(20,8,20,0.28)');
-  else ellipse(ctx, 0, 1, f.h * (f.sit ? 0.34 : 0.22), f.h * 0.028, 'rgba(20,8,20,0.28)');
+  else if (!f.lying) ellipse(ctx, 0, 1, f.h * (f.sit ? 0.34 : 0.22), f.h * 0.028, 'rgba(20,8,20,0.28)');
   ctx.scale((f.h / 100) * f.face * Math.max(0.35, f.turn ?? 1), f.h / 100);
 
   const upper = (draw: () => void) => {

@@ -87,6 +87,8 @@ export interface Film {
   card?: string;
   shots: readonly Shot[];
   notes: readonly Note[];
+  /** The second that stands still behind 「再生する」, when 12.5 is not a good one. */
+  still?: number;
 }
 
 /** Seconds the line takes to flow into a new shape. */

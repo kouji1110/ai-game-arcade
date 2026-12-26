@@ -64,7 +64,8 @@ const slashed = (path: string) => (path.endsWith('/') ? path : `${path}/`);
 
 /** The door a page stands behind. The home page has none. */
 export function doorOf(base: string, pathname: string): Door | undefined {
-  const at = slashed(pathname);
+  // A film is one of 「映画」, though its address is under the person it tells of.
+  const at = /\/lives\/[^/]+\/movie\/$/.test(slashed(pathname)) ? joinBase(base, 'eiga/') : slashed(pathname);
   return ALL_DOORS.find((d) => [...d.rooms.map((r) => r.path), ...(d.also ?? [])].some((p) => at.startsWith(joinBase(base, p))));
 }
 

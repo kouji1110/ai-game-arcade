@@ -9,9 +9,9 @@ import type { Shape } from './machi-ground';
 import { GLOW, INK, at, circ, land, line, lights, path, put, rect, words } from './machi-pen';
 import { boot } from './machi-shiwa';
 
-type Empty = 'post' | 'inu' | 'kame' | 'jihanki' | 'shingou' | 'oudan' | 'kuruma' | 'basutei' | 'sentaku';
+type Empty = 'post' | 'kame' | 'jihanki' | 'shingou' | 'oudan' | 'kuruma' | 'basutei' | 'sentaku';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [122, 196, 'post'], [842, 196, 'inu'], [1320, 196, 'kame'],
+  [122, 196, 'post'], [1320, 196, 'kame'],
   [122, 456, 'jihanki'], [362, 456, 'shingou'], [600, 456, 'oudan'], [842, 456, 'kuruma'], [1082, 456, 'basutei'], [1320, 456, 'sentaku'],
 ];
 const SPOTS = [122, 362, 600, 842, 1082, 1320].flatMap((x) => [[x, 196], [x, 456]] as const);
@@ -77,15 +77,6 @@ const EMPTY: Record<Empty, (x: number, y: number) => void> = {
     put(`<g transform="rotate(-14 ${x} ${y - 62})">${rect(x - 18, y - 70, 20, 15, '#f4c491', 2) + line(`M${x - 14} ${y - 66}h12M${x - 14} ${y - 61}h8`, DARK, 2)}</g>`);
     put(rect(x - 24, y - 38, 32, 4, DARK) + face(x - 8, y - 26, 0.7));
     board(x + 56, y);
-  },
-  /** A clay dog out for its walk. */
-  inu(x, y) {
-    put(doll(x - 62, y, `M${x - 70} ${y - 28}l-5 12M${x - 54} ${y - 28}l14 6`));
-    for (const dx of [-14, 0, 16, 30]) put(rect(x + dx, y - 22, 10, 23, CLAY, 3));
-    put(rect(x - 18, y - 40, 62, 24, CLAY, 11) + line(`M${x + 42} ${y - 36}q18-4 8-20`, CLAY, 9));
-    put(rect(x - 24, y - 60, 24, 34, CLAY, 9) + path(`M${x - 22} ${y - 56}l-2-18 13 13ZM${x - 4} ${y - 59}l9-14 3 18Z`, DARK) + face(x - 12, y - 49, 0.75) + rect(x - 24, y - 31, 24, 5, '#d8472e', 2));
-    put(line(`M${x - 40} ${y - 22}Q${x - 30} ${y - 10} ${x - 23} ${y - 29}`, WHITE, 2.5));
-    board(x + 70, y);
   },
   /** 部長 was here before as well, in the same tie. */
   kame(x, y) {
@@ -195,6 +186,16 @@ function sevim(x: number, y: number) {
   lights.push([-76, -44, -12].map((dx) => rect(x + dx, y - 66, 28, 30, '#ffcf7a66', 3)).join('') + path(`M${x + 22} ${y - 66}h17l14 30h-31Z`, '#ffcf7a66'));
 }
 
+/** ワギーフの79年: 夜の野外の映画館。幕には塀と、下から出た足が二本。本人は幕の横から顔を出している。前にいすが三つ */
+function wagih(x: number, y: number) {
+  put(rect(x - 74, y - 96, 6, 96, '#54392c') + rect(x + 40, y - 96, 6, 96, '#54392c') + rect(x - 80, y - 98, 132, 74, '#33262a', 3) + rect(x - 74, y - 92, 120, 62, '#e9e0cc'));
+  put([0, 1, 2, 3].map((r) => [0, 1, 2, 3].map((i) => rect(x - 22 + i * 17 - (r % 2) * 6, y - 80 + r * 9, 15, 7, r % 2 ? '#a89f8f' : '#b9b09f')).join('')).join('') + rect(x - 74, y - 40, 120, 10, '#8f897e'));
+  put(rect(x + 14, y - 52, 9, 15, INK, 4) + rect(x + 28, y - 52, 9, 15, INK, 4) + circ(x - 52, y - 72, 7, '#6b6468') + path(`M${x - 62} ${y - 40}v-14q10-12 20 0v14Z`, '#4c464c'));
+  put(path(`M${x + 52} ${y}v-44q8-12 20 0v44Z`, '#1d86a8') + circ(x + 60, y - 58, 9, SKIN[0]) + path(`M${x + 51} ${y - 60}q9-16 18 0Z`, INK) + line(`M${x + 55} ${y - 54}h7`, INK, 2.5) + line(`M${x + 54} ${y - 40}l-12-14`, '#1d86a8', 5));
+  for (const dx of [-58, -30, -2]) put(rect(x + dx, y - 14, 18, 4, '#7a4e33') + rect(x + dx + 1, y - 10, 3, 10, '#7a4e33') + rect(x + dx + 14, y - 10, 3, 10, '#7a4e33') + rect(x + dx, y - 26, 3, 14, '#7a4e33'));
+  lights.push(rect(x - 74, y - 92, 120, 62, '#ffcf7a55'));
+}
+
 /** The people digging, between the two rows. */
 function diggers() {
   const digger = (x: number, y: number, coat: string, skin: string, s = 1) => `<g transform="translate(${x} ${y}) scale(${s} 1)">${line('M-8 0h-10M-6-2l6-12 8 12', '#3a4152', 7) + path('M-10-13l4-22q10-6 18 0l4 14Z', coat) + circ(8, -42, 9, skin) + path('M-4-45q12-20 24 0Z', '#ffd21e') + rect(-6, -46, 28, 4, '#e0a800', 2) + line('M8-28l20 14', coat, 5.5) + line('M28-14l8 6', '#e0c08a', 4) + line('M36-10l5 9M36-10l1 10M36-10l9 7', WHITE, 2)}</g>`;
@@ -213,7 +214,7 @@ export function drawMae() {
   land(`<g transform="translate(-720)">${dig('wide', 720, 0, 560)}</g><g transform="translate(1440)">${dig('wide', 720, 0, 560)}</g>${dig('wide', 1440, 0, 560)}`);
   at();
   for (const [i, [x, y]] of SPOTS.entries()) trench(x, y, i + 1);
-  for (const [ref, x, y, draw] of [['game:ore-nara-mahjong', 362, 196, mahjong], ['story:kido-san-no-seki', 1082, 196, kido], ['page:lives/sevim-arslan/movie/', 600, 196, sevim]] as const) {
+  for (const [ref, x, y, draw] of [['game:ore-nara-mahjong', 362, 196, mahjong], ['story:kido-san-no-seki', 1082, 196, kido], ['page:lives/sevim-arslan/movie/', 600, 196, sevim], ['page:lives/wagih-nassar/movie/', 842, 196, wagih]] as const) {
     at(ref);
     draw(x, y);
   }

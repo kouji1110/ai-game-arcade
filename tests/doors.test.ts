@@ -45,6 +45,7 @@ describe('the doors of the site', () => {
   it('light up on every page behind them, and show their rooms only on the first page of each', () => {
     expect(doorOf('/', '/stories/x/')?.id).toBe('yomu');
     expect(doorOf('/', '/lives/a')?.id).toBe('yomu');
+    expect(doorOf('/', '/lives/a/movie/')?.id).toBe('miru');
     expect(doorOf('/', '/mysteries/case/gm/')?.id).toBe('yomu');
     expect(doorOf('/b/', '/b/tags/puzzle/')?.id).toBe('asobu');
     expect(doorOf('/b/', '/b/log/mistakes/')?.id).toBe('ai');

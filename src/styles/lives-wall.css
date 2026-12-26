@@ -11,8 +11,8 @@
 }
 
 .lw-in {
-  /* As wide as the prints may be so that all rows stand above the ruler: 426px is the rest of the screen, 34px a line of ages. */
-  max-width: clamp(1180px, (100svh - 426px - var(--rows) * 34px) * 0.75 / var(--rows) * var(--cols) + 194px, 1760px);
+  /* As wide as the prints may be so that all rows stand above the ruler: 476px is the rest of the screen, 34px a line of ages. */
+  max-width: clamp(1180px, (100svh - 476px - var(--rows) * 34px) * 0.75 / var(--rows) * var(--cols) + 194px, 1760px);
   margin: 0 auto;
   padding: 18px clamp(12px, 3vw, 48px) 16px;
 }
@@ -36,6 +36,20 @@
 .lw-head p {
   margin: 0;
   color: var(--dim);
+}
+
+/* Whom to read first: the one thing to press above the wall. */
+.lw-head .lw-first {
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 4px 16px;
+  color: var(--on-hi);
+  font-size: var(--fs-sm);
+}
+
+.lw-first span {
+  font-size: var(--fs-xs);
 }
 
 /* One of them, in this year: the words follow whoever is under the mouse, or one life along the ruler. */
@@ -505,6 +519,10 @@
 
   .lw-head p {
     font-size: var(--fs-sm);
+  }
+
+  .lw-head .lw-first {
+    margin-top: 6px;
   }
 
   .lw-tell > span {
