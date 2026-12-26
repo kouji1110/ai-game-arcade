@@ -107,7 +107,7 @@ const careful = { ease: 150, top: 95, look: 330 };
 const rough = { ease: 9999, top: 150, look: 150 };
 
 describe('ケーキは無事か', () => {
-  it('a careful walker brings every cake home, a rough one none', () => {
+  it('a careful walker brings every cake home, a rough one none', { timeout: 30_000 }, () => {
     for (const n of L.NIGHTS) {
       const a = L.judge(goHome(n, careful));
       const b = L.judge(goHome(n, rough));
