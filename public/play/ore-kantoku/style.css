@@ -66,6 +66,10 @@ p, h2, ul, ol { margin: 0; padding: 0; }
 #card h2 { font: 900 24px/1.3 var(--face); margin-bottom: 12px; }
 #card li { margin: 0 0 9px 20px; font-size: 16px; line-height: 1.55; font-weight: 600; }
 #card .btn { width: 100%; }
+#card p { margin-bottom: 14px; font-size: 16px; line-height: 1.6; font-weight: 600; }
+#card .btn + .btn { margin-top: 8px; }
+#url { width: 100%; min-height: 48px; margin-bottom: 12px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; font-size: 16px; }
+#asIs, #copy { padding: 0 4px; font-size: 14px; white-space: nowrap; }
 .sites { display: grid; gap: 7px; margin-bottom: 10px; }
 .sites button { display: flex; align-items: center; min-height: 52px; padding: 6px 16px; border-radius: 26px; background: #ecdcc6; text-align: left; font-weight: 800; font-size: 16px; }
 .sites button span { margin-left: auto; font-size: 14px; }

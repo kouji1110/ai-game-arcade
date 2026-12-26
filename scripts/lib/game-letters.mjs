@@ -54,7 +54,7 @@ export const GAME_LETTERS = [
   { slug: 'daiya', file: 'dia', font: 'm-plus-1', weight: 900, from: ['index.html', 'norikae.html', 'asa.js', 'shogi.js', 'game.js', 'sheets.js', 'lead.js', 'logic.js', 'photo.js'] },
   { slug: 'nagashi-somen', file: 'maru', font: 'zen-maru-gothic', weight: 900, from: ['index.html', 'game.js', 'logic.js'] },
   { slug: 'nagashi-somen', file: 'some', font: 'kaisei-tokumin', weight: 800, more: '0123456789:Lv.分秒今日の問ぴったり目そろいましレベル遊び方ここでやめすか？' },
-  { slug: 'oshiire', file: 'rock', font: 'rocknroll-one', weight: 400, from: ['index.html', 'game.js', 'lead.js'] },
+  { slug: 'oshiire', file: 'rock', font: 'rocknroll-one', weight: 400, from: ['index.html', 'game.js', 'lead.js', 'hi.js', 'hi-play.js'] },
   { slug: 'yuki-no-ashiato', file: 'maru', font: 'zen-maru-gothic', weight: 900, from: ['index.html', 'game.js', 'paint.js'] },
   { slug: 'ichijiya', file: 'anti', font: 'zen-antique', weight: 400, more: 'ぁあぃいぅうぇえぉおかがきぎくぐけげこごさざしじすずせぜそぞただちぢっつづてでとどなにぬねのはばぱひびぴふぶぷへべぺほぼぽまみむめもゃやゅゆょよらりるれろわをんー、。「」（）！・／0123456789一字屋今日客売入目人手回赤品物影遠早上同店短方度次光押言葉組ヒントしょう' },
   { slug: 'hitori-osouji', file: 'kaku', font: 'zen-kaku-gothic-new', weight: 900, from: ['index.html', 'game.js', 'draw.js', 'rooms.js'] },
@@ -97,7 +97,7 @@ export const GAME_LETTERS = [
   { slug: 'ore-nara-mahjong', file: 'hai', font: 'kaisei-tokumin', weight: 800, more: mahjong() },
   { slug: 'ore-nara', file: 'ore', font: 'reggae-one', weight: 400, more: said('ore-nara', ['index.html', 'game.js', 'stages.js', 'troubles.js']) + '0123456789、。「」・！' },
   { slug: 'ore-kantoku', file: 'suuji', licence: 'rimo', font: 'zen-maru-gothic', part: 'latin', weight: 900, more: '0123456789' },
-  { slug: 'ore-kantoku', file: 'rimo', font: 'zen-maru-gothic', weight: 900, more: said('ore-kantoku', ['index.html', 'game.js', 'teams.js']) + '0123456789、。「」・！' },
+  { slug: 'ore-kantoku', file: 'rimo', font: 'zen-maru-gothic', weight: 900, more: said('ore-kantoku', ['index.html', 'game.js', 'teams.js', 'tomo.js']) + '0123456789、。「」・！' },
   { slug: 'maigo-kakari', file: 'maigo', font: 'reggae-one', weight: 400, more: said('maigo-kakari', ['index.html', 'game.js', 'logic.js', 'words.js', 'draw.js']) + '.:→／！' },
   { slug: 'shikisha-kame', file: 'bou', font: 'stick', weight: 400, more: said('shikisha-kame', ['index.html', 'game.js', 'songs.js']) + '.：？「」、。' },
   { slug: 'pinto-ga-au-to', file: 'mado', font: 'm-plus-1', weight: 900, from: ['index.html', 'game.js', 'stages.js', 'help.js'] },
@@ -112,7 +112,7 @@ export const GAME_LETTERS = [
   { slug: 'hatsuyume', file: 'yume', font: 'kaisei-tokumin', weight: 800, more: onChips() },
   // The letters on the papers: whoever writes one of their own may use any hiragana.
   { slug: 'otta-dake', file: 'klee', font: 'klee-one', weight: 600, more: ALL_KANA.replace(/[ァ-ヴ]/g, '') + 'ー、。！？０１２３４５６７８９＋−×' + onPapers() + '仕事行食好' },
-  { slug: 'otta-dake', file: 'kaku', font: 'zen-kaku-gothic-new', weight: 900, more: said('otta-dake', ['index.html', 'game.js', 'sheet.js']) + '今日は休みません。、「」：' },
+  { slug: 'otta-dake', file: 'kaku', font: 'zen-kaku-gothic-new', weight: 900, more: said('otta-dake', ['index.html', 'game.js', 'sheet.js']) + '今日は休みません。、「」：今年来もよろしくありがとうまける日入' },
   { slug: 'self-timer', file: 'rock', font: 'rocknroll-one', weight: 400, more: said('self-timer', ['index.html', 'game.js', 'stages.js', 'words.js', 'asks.js', 'logic.js', 'draw.js']) + '.／、「」（）' },
   { slug: 'kami-no-kaze', file: 'potta', font: 'potta-one', weight: 400, more: said('kami-no-kaze', ['game.js', 'stages.js', 'logic.js', 'scene.js']) + '遊び方風を吹かせる前にもどす早送りお手本見（）：' },
   { slug: 'sumimasen', file: 'kaku', font: 'zen-kaku-gothic-new', weight: 900, from: ['index.html', 'game.js', 'stages.js', 'make.js'] },
@@ -177,7 +177,7 @@ function letterTexts() {
 }
 /** What is written on the papers of 「折っただけです」, without what people say about them. */
 function onPapers() {
-  const js = readFileSync('public/play/otta-dake/stages.js', 'utf8');
+  const js = ['stages.js', 'toshi.js'].map((f) => readFileSync(`public/play/otta-dake/${f}`, 'utf8')).join('');
   return [...new Set([...js.matchAll(/lines: \[(.*?)\]/g)].map((m) => m[1]).join('').match(/[\u3005-\u30ff\u4e00-\u9fff]/g))].sort().join('');
 }
 function said(/** @type {string} */ slug, /** @type {string[]} */ files) {

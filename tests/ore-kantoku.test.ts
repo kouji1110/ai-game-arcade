@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { COPIES, ODD, TIP, foeLine } from '../public/play/ore-kantoku/aite.js';
-import { TIMES, VOICE, many, open, run, shout, tick } from '../public/play/ore-kantoku/logic.js';
-import { ALL, GAMES, SQUAD, USUAL, good, mirror, setup } from '../public/play/ore-kantoku/teams.js';
+import { TIMES, VOICE, ebb, many, open, run, shout, tick } from '../public/play/ore-kantoku/logic.js';
+import { ALL, GAMES, SQUAD, USUAL, good, lineup, mirror, setup } from '../public/play/ore-kantoku/teams.js';
+import { HASH, fromHash, toHash } from '../public/play/ore-kantoku/tomo.js';
 import { THEIRS } from '../public/play/ore-kantoku/theirs.js';
 
 type Board = Record<string, [number, number]>;
@@ -83,5 +85,26 @@ describe('俺ならこうする サッカー監督編', () => {
     }
     expect(Object.keys(COPIES).sort()).toEqual(ALL.map((p) => p.id).sort());
     expect(TIP).not.toContain('札');
+  });
+});
+
+describe('友だちと勝負', () => {
+  const some: Board = { 湯: [30, 95], 郵: [3, 68], 米: [26, 78], 畳: [51, 89], 図: [6, 49], 八: [55, 63], 酒: [3, 6], 花: [35, 13], 長: [27, 58], 歯: [42, 56], 犬: [31, 84] };
+  it('carries both elevens in a link and refuses anything that is not a team', () => {
+    expect(fromHash(toHash(some))).toEqual({ from: some, to: null });
+    expect(fromHash(toHash(some, USUAL as unknown as Board))).toEqual({ from: some, to: USUAL });
+    // The page loads the game at once only for a longer hash than 20.
+    expect(toHash(some).length).toBeGreaterThan(20);
+    expect(toHash(some)).toMatch(/^#[\w=-]+$/);
+    const code = toHash(some).slice(HASH.length);
+    for (const bad of ['', code.slice(3), code.slice(0, 3).repeat(11), `${code}A`, code.replace(/^./, '!'), code.slice(3) + 'BAA']) expect(fromHash(HASH + bad), bad).toBeNull();
+  });
+  it('favours neither side, and gives the same numbers in every browser', () => {
+    const r = many({ me: lineup(USUAL), them: mirror(USUAL), score: [0, 0], style: {} }, 5000, 240);
+    expect(Math.abs(r.win - r.lose)).toBeLessThan(45);
+    for (const v of [0, 0.3, 1, 2.75, 7.5, 31.9]) expect(ebb(v)).toBeCloseTo(Math.exp(-v), 6);
+    // Math.exp, pow and the like may differ in the last digit from one browser to the next
+    const code = readFileSync('public/play/ore-kantoku/logic.js', 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '').replace(/^const EXP.*$/m, '');
+    expect(code).not.toMatch(/\*\*|Math\.(exp|pow|sin|cos|hypot|log)/);
   });
 });

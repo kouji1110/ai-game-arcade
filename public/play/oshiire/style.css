@@ -30,6 +30,8 @@ html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; t
 /* ---- はじめの画面（形は title.css）: ボタンは、たたんだふとん。右が折り目 ---- */
 #title .poster-btn { border-radius: 6px 26px 26px 6px; background: var(--cream); color: var(--deep); box-shadow: inset 0 -7px 0 rgba(30, 14, 70, 0.16); }
 #title .poster-btn.main { background: var(--coral); }
+#title .poster-btn.slim { min-height: 48px; background: var(--blue); }
+#title .poster-btn.slim b { font-size: 18px; }
 #title .poster-btn b { font-family: var(--rock); font-weight: 400; font-size: 21px; }
 #title :is(.poster-link, .poster-seg, .poster-seg button) { border-radius: 6px 18px 18px 6px; }
 @media (min-aspect-ratio: 1/1) and (min-height: 461px) {

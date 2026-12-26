@@ -70,7 +70,10 @@ export function walk(grid) {
   };
   return steps('家', '店') + steps('店', '婆');
 }
-/** たのまれたとおりになったか */
+/** 右から読む／横と縦を入れかえる */
+export const mirror = (line) => [...line].reverse().join('');
+export const turn = (grid) => grid[0].map((_, c) => grid.map((r) => r[c]));
+/** たのまれたとおりになったか。then のある紙では、stage に then のほうを重ねてから聞く */
 export function good(stage, s) {
   const cells = stage.cells;
   if (stage.sums) return see(cells, s).every((r) => isTrue(r.join('').replaceAll(BLANK, '')));

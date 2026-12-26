@@ -18,6 +18,9 @@ const LOOK = {
   grid: { paper: '#f7fbf4', font: `600 {s}px ${HAND}`, line: 1.35, mx: 1, my: 0.8, size: 0.84 },
   sea: { paper: '#fffdf6', font: `600 {s}px ${HAND}`, line: 1.5, mx: 0.8, my: 0.45, pic: 5.2, size: 0.86 },
   calendar: { paper: '#ffffff', font: `900 {s}px ${PRINT}`, line: 1.12, mx: 0.35, my: 0.35, size: 0.46 },
+  kuji: { paper: '#fffdf6', font: `600 {s}px ${HAND}`, line: 1.35, mx: 0.95, my: 1 },
+  masu: { paper: '#fffef8', font: `600 {s}px ${HAND}`, line: 1, mx: 0.8, my: 0.8, size: 0.78 },
+  nenga: { paper: '#fffef8', font: `600 {s}px ${HAND}`, line: 1.4, mx: 1, my: 0.9 },
   map: { paper: '#cfe3b4', font: `900 {s}px ${PRINT}`, line: 1, mx: 0.35, my: 0.35 },
 };
 export const looks = Object.keys(LOOK);
@@ -85,6 +88,29 @@ export function print(sheet, k) {
     p.strokeStyle = RED;
     p.lineWidth = 0.12;
     p.strokeRect(0.24, 0.24, sheet.w - 0.48, sheet.h - 0.48);
+  }
+  if (stage.look === 'kuji') {
+    // 上下のふちに、朱の帯と、ひも
+    p.fillStyle = RED;
+    p.fillRect(0, 0, sheet.w, 0.42);
+    p.fillRect(0, sheet.h - 0.42, sheet.w, 0.42);
+    for (const y of [0.56, sheet.h - 0.62]) p.fillRect(0, y, sheet.w, 0.06);
+    for (let i = 1; i <= nx + 1; i += 1) line(xs[i], ys[1], xs[i], ys[ny + 1], '#f3d3c8', 0.025);
+  }
+  if (stage.look === 'masu') {
+    p.fillStyle = INK;
+    p.fillRect(xs[1] - 0.09, ys[1] - 0.09, xs[nx + 1] - xs[1] + 0.18, ys[ny + 1] - ys[1] + 0.18);
+    p.fillStyle = sheet.look.paper;
+    for (let i = 1; i <= nx; i += 1) for (let j = 1; j <= ny; j += 1) p.fillRect(xs[i] + 0.025, ys[j] + 0.025, 0.95, 0.95);
+  }
+  if (stage.look === 'nenga') {
+    // 初日の出。字の下にあるので、折ると日も折れる
+    p.fillStyle = '#f7c4b2';
+    p.beginPath();
+    p.arc(sheet.w * 0.66, sheet.h * 0.6, 2.3, 0, 7);
+    p.fill();
+    p.fillStyle = RED;
+    p.fillRect(0, 0, sheet.w, 0.2);
   }
   if (stage.look === 'sea') sea(p, sheet, xs);
   /* 字 */
@@ -319,9 +345,9 @@ function strips(spots, pull) {
 }
 /**
  * p: 画面のキャンバス（px）。ox, oy: 紙の左上。pull: { axis: 'x' | 'y', n, d }
- * over: 折り目の番号 → 上にかぶさるのが先のほう（-1）か手前（1）か
+ * pull.k: いま放すとかくれる目盛りの数（list の近いほうから）。reach: つまんだだけのときの { x, y }（目盛りの番号）
  */
-export function show(p, sheet, s, { ox, oy, pull = null, grip = null }) {
+export function show(p, sheet, s, { ox, oy, pull = null, grip = null, reach = null }) {
   const k = sheet.k;
   const px = strips(lay(sheet.X, s), pull?.axis === 'x' ? pull : null);
   const py = strips(lay(sheet.Y, s), pull?.axis === 'y' ? pull : null);
@@ -377,6 +403,17 @@ export function show(p, sheet, s, { ox, oy, pull = null, grip = null }) {
     const [a, b] = [box(still), box(moving)];
     return pull.d < 0 ? [Math.max(a[0], b[1]), a[1]] : [a[0], Math.min(a[1], b[0])];
   };
+  /** いま放すとかくれる行（列）に、朱をひく。半分だけ見えている行が、かくれるのか残るのかが分かるように */
+  const doomed = () => {
+    const spots = lay(pull.axis === 'x' ? sheet.X : sheet.Y, s);
+    const o = box(pull.axis === 'x' ? py : px);
+    p.fillStyle = 'rgba(226,84,58,.42)';
+    for (const m of pull.list?.slice(0, pull.k) ?? []) {
+      const q = spots.find((a) => a.n === m.n);
+      if (pull.axis === 'x') p.fillRect(ox + q.dst * k, oy + o[0] * k, q.size * k, (o[1] - o[0]) * k);
+      else p.fillRect(ox + o[0] * k, oy + q.dst * k, (o[1] - o[0]) * k, q.size * k);
+    }
+  };
   if (!pull) slab(px, py);
   else {
     const flat = pull.axis === 'x';
@@ -395,6 +432,7 @@ export function show(p, sheet, s, { ox, oy, pull = null, grip = null }) {
       else p.fillRect(ox + b, oy + a, wide, len);
       p.globalAlpha = 1;
     }
+    if (grip) doomed();
     if (flat) slab(moving(list), py);
     else slab(px, moving(list));
   }
@@ -411,5 +449,27 @@ export function show(p, sheet, s, { ox, oy, pull = null, grip = null }) {
       if (grip.axis === 'x') p.strokeRect(ox + (q.dst + d) * k, oy - 2, q.size * k, len + 4);
       else p.strokeRect(ox - 2, oy + (q.dst + d) * k, len + 4, q.size * k);
     }
+  }
+  if (reach) {
+    const [X, Y] = [lay(sheet.X, s), lay(sheet.Y, s)];
+    const [a, b] = [X.find((q) => q.n === reach.x), Y.find((q) => q.n === reach.y)];
+    const [w, h] = [X.total * k, Y.total * k];
+    if (!a || !b) return;
+    p.fillStyle = 'rgba(224,165,43,.3)';
+    if (reach.up) p.fillRect(ox, oy + b.dst * k, w, b.size * k);
+    if (reach.side) p.fillRect(ox + a.dst * k, oy, a.size * k, h);
+    const t = Math.min(k * 0.2, 9 * sheet.view);
+    // 引ける向きの三角。行のはしに上下、列のはしに左右
+    const tip = (x, y, dx, dy) => {
+      p.beginPath();
+      p.moveTo(x + dx * t * 1.7, y + dy * t * 1.7);
+      p.lineTo(x + dx * t * 0.4 - dy * t, y + dy * t * 0.4 + dx * t);
+      p.lineTo(x + dx * t * 0.4 + dy * t, y + dy * t * 0.4 - dx * t);
+      p.fill();
+    };
+    p.fillStyle = BACK;
+    const [cx, cy] = [ox + (a.dst + a.size / 2) * k, oy + (b.dst + b.size / 2) * k];
+    if (reach.up) for (const x of [ox + t * 1.6, ox + w - t * 1.6]) for (const d of [-1, 1]) tip(x, cy, 0, d);
+    if (reach.side) for (const y of [oy + t * 1.6, oy + h - t * 1.6]) for (const d of [-1, 1]) tip(cx, y, d, 0);
   }
 }

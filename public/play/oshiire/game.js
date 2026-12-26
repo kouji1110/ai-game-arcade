@@ -67,6 +67,8 @@ let soundOn = load('sound', true);
 let pace = load('pace', 'up') === 'keep' ? 'keep' : 'up';
 let keepLevel = Math.max(1, Math.floor(Number(load('keeplv', 1))) || 1);
 let keepN = 0; // このまま遊んでいて、何問しまえたか
+hiLevel = Math.max(1, Math.floor(Number(load('hilevel', 1))) || 1);
+hiBest = load('hibest', 0);
 
 function todayJST(offsetDays) {
   return new Date(Date.now() + 9 * 3600e3 + (offsetDays || 0) * 86400e3).toISOString().slice(0, 10);
@@ -122,6 +124,7 @@ function publishRecord() {
   if (t) parts.push('今日の5問 ' + fmtTime(t.ms));
   const st = streak();
   if (st >= 2) parts.push(st + '日続けています');
+  if (hiBest > 0) parts.push('つかう日の順 Lv.' + hiBest);
   if (!parts.length) return;
   try {
     localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label: parts.join('・').slice(0, 40), updatedAt: Date.now() }));
@@ -167,8 +170,8 @@ const sfx = {
 };
 
 // ---- 状態 ----
-let screen = 'title'; // title | play | clear | dailyDone
-let mode = 'endless'; // daily | endless | code | first（はじめての人の小さな押し入れ）
+let screen = 'title'; // title | play | open（つかう日の順で出している）| clear | dailyDone
+let mode = 'endless'; // daily | endless | code | hi（つかう日の順）| first（はじめての人の小さな押し入れ）
 let firstThen = null; // first のあとに始めるもの
 let touched = window.matchMedia && matchMedia('(hover: none)').matches ? 'touch' : 'mouse'; // さいごにさわったもの（手びきの言葉を変える）
 let P = null; // いまの押し入れ
@@ -274,7 +277,7 @@ function restart() {
   if (!P) return;
   const keepTime = elapsed;
   const keepHints = hints;
-  setPuzzle(mode === 'first' ? oshiireFirst() : G.generate(P.level, P.seed));
+  setPuzzle(mode === 'first' ? oshiireFirst() : mode === 'hi' ? hiRestart() : G.generate(P.level, P.seed));
   elapsed = keepTime; // やりなおしても時計は戻らない
   hints = keepHints;
   say('最初からにしました');
@@ -423,7 +426,8 @@ function drop() {
   hint = null;
   sfx.land();
   if (G.isFull(board)) {
-    finish();
+    if (mode === 'hi') hiOpen();
+    else finish();
     return;
   }
   sel = tray.length ? (tray.find((id) => G.height(shapes[id]) <= P.h) ?? tray[0]) : null;
@@ -446,6 +450,7 @@ function undo() {
 const HINT_PENALTY = 10000; // 今日の5問ではヒント1回で10秒たす
 function giveHint() {
   if (screen !== 'play') return;
+  if (mode === 'hi') return hiHint();
   hints++;
   const extra = mode === 'daily' ? '（今日の5問では +10秒）' : '';
   if (mode === 'daily') elapsed += HINT_PENALTY;
@@ -477,6 +482,8 @@ function finish() {
   const code = P.code;
   if (mode === 'first') {
     document.getElementById('live').textContent = 'すきまなく、全部しまえました。';
+  } else if (mode === 'hi') {
+    hiFinish();
   } else if (mode === 'endless') {
     bestLevel = Math.max(bestLevel, P.level);
     if (pace === 'keep') keepN++;
@@ -512,6 +519,7 @@ function afterClear() {
       }
     } else finishDaily();
   } else if (mode === 'endless') startEndless();
+  else if (mode === 'hi') hiNext();
   else startPuzzle(P.level, P.seed);
 }
 let dailyResult = null;
@@ -596,6 +604,11 @@ window.addEventListener('keydown', (e) => {
       setPace(pace === 'keep' ? 'up' : 'keep');
       renderTitle();
     } else if (k === '3') openCode();
+    else if (k === '4') withRules(startHi);
+    return;
+  }
+  if (screen === 'open') {
+    hiKey(k);
     return;
   }
   if (screen === 'clear') {
@@ -865,6 +878,7 @@ function drawCloset(now, closeT) {
     ctx.rect(left, top - 4 * cell, iw, ih + 4 * cell);
     ctx.clip();
     drawPiece(pl.shape, left + pl.x * cell, bottom - pl.y * cell - fall, cell, PALETTE[pl.pid % PALETTE.length]);
+    hiLabel(pl.pid, pl.shape, left + pl.x * cell, bottom - pl.y * cell - fall, cell);
     ctx.restore();
   }
   // すきま
@@ -939,6 +953,7 @@ function drawTray() {
       const pw = cell * G.width(s);
       const ph = cell * G.height(s);
       drawPiece(s, x + sw / 2 - pw / 2, y + (sh - room) / 2 + ph / 2, cell, PALETTE[pid % PALETTE.length]);
+      hiLabel(pid, s, x + sw / 2 - pw / 2, y + (sh - room) / 2 + ph / 2, cell);
       ui.push({ x, y, w: sw, h: sh, piece: pid });
     } else {
       rrect(x + 10, y + 10, sw - 20, sh - 20, 8, '#16204f');
@@ -952,8 +967,9 @@ function header(now) {
   if (mode === 'first') label = 'まず、3つしまう';
   else if (mode === 'daily') label = '今日の5問　' + (dailyIndex + 1) + ' / 5' + (dailyCodes[dailyIndex].hard ? '　むずかしい' : '');
   else if (mode === 'endless' && pace === 'keep') label = 'どんどん遊ぶ Lv.' + P.level + '・' + (screen === 'clear' ? keepN : keepN + 1) + '問目';
+  else if (mode === 'hi') label = 'つかう日の順 Lv.' + P.level;
   else label = 'Lv.' + P.level;
-  const code = mode !== 'first' ? '番号 ' + P.code : firstNext() ? 'このあと、' + firstNext() : '';
+  const code = mode === 'hi' ? '出す順　' + hiOrder() : mode !== 'first' ? '番号 ' + P.code : firstNext() ? 'このあと、' + firstNext() : '';
   if (TALL) {
     text(label, 24, 21, 25, C.ink, 'left', SANS, '800');
     text(code, 24, 48, 21, C.sub, 'left', SANS, '500');
@@ -981,7 +997,7 @@ function header(now) {
   button(armed('restart') ? 'もう一度押す' : '最初から', bx + (bw + gap) * 2, by, bw, L.hbH || 52, () => askThen('restart', restart), { size: armed('restart') ? afs : fs, warn: armed('restart') });
   button(armed('quit') ? 'もう一度押す' : 'やめる', bx + (bw + gap) * 3, by, bw, L.hbH || 52, () => askThen('quit', quit), { size: armed('quit') ? afs : fs, warn: armed('quit') });
 }
-const firstNext = () => (firstThen === startDaily ? '今日の5問' : firstThen === beginEndless ? 'どんどん遊ぶ' : firstThen === toTitle ? '' : '番号の押し入れ');
+const firstNext = () => (firstThen === startDaily ? '今日の5問' : firstThen === startHi ? 'つかう日の順' : firstThen === beginEndless ? 'どんどん遊ぶ' : firstThen === toTitle ? '' : '番号の押し入れ');
 const toTitle = () => (screen = 'title');
 let confirmAsk = null; // { name, until }
 function askThen(name, act) {
@@ -1026,6 +1042,7 @@ function drawPlay(now) {
       const pressing = dragging() && overCloset(pointer);
       drawPiece(shape, left + cursorX * cell, bottom - y * cell, cell, PALETTE[sel % PALETTE.length], { alpha: pressing ? 0.85 : hint && hint.pid === sel ? 0.9 : 0.6 });
       ghost(shape, left + cursorX * cell, bottom - y * cell, cell, C.ink, false, !!(hint && hint.pid === sel));
+      hiLabel(sel, shape, left + cursorX * cell, bottom - y * cell, cell, 0.85);
     } else {
       if (dragging()) ghost(shape, left + cursorX * cell, top, cell, C.ink, true);
     }
@@ -1045,6 +1062,8 @@ function drawPlay(now) {
       guide(!inCloset(pointer) ? 'ここではなすと、落としません' : willDrop ? 'はなすと、影のところへ落ちます' : 'はなすと、影がここへ動きます', C.ink);
     } else if (dragging()) {
       guide(overCloset(pointer) ? 'はなすと、影のところへ落ちます' : '押し入れの上まで運んではなす', C.ink);
+    } else if (mode === 'hi' && sel !== null) {
+      guide(hiGuide(), C.ink);
     } else if (mode === 'first') {
       guide('3つとも、すきまなくしまう', C.sub);
     } else if (placed.length < 3 && sel !== null) {
@@ -1068,6 +1087,7 @@ function drawPlay(now) {
     const c = L.cell;
     const pw = G.width(shape) * c;
     drawPiece(shape, pointer.x - pw / 2, pointer.y - 36, c, PALETTE[sel % PALETTE.length], { alpha: 0.7 });
+    hiLabel(sel, shape, pointer.x - pw / 2, pointer.y - 36, c);
     // 落ちる場所の影は、引っぱっている荷物に隠れないよう、上からもう一度
     const y = G.dropY(board, shape, cursorX);
     if (y !== null && overCloset(pointer)) {
@@ -1091,7 +1111,7 @@ function drawClear(now) {
   const y0 = Math.max(L.bottom + 18, H - 330);
   rect(-W, y0 - 4, W * 3, H - y0 + 4, C.bg);
   panel(y0, Math.max(290, H - y0 - 8));
-  text('しまえました', W / 2, y0 + 52, 40, C.onHi, 'center', SANS, '800');
+  text(mode === 'hi' ? 'ぜんぶ出せた' : 'しまえました', W / 2, y0 + 52, 40, C.onHi, 'center', SANS, '800');
   const info = clearInfo;
   if (mode === 'first') {
     text('すきまなく全部しまうと、ふすまが閉まる', W / 2, y0 + 118, 22, C.onHi, 'center');
@@ -1104,6 +1124,11 @@ function drawClear(now) {
     const nextHard = left === 1 && dailyCodes[dailyIndex + 1].hard;
     text('5問の合計 ' + fmtTime(dailyMs) + '　' + (nextHard ? 'つぎは最後のむずかしい押し入れ' : 'のこり ' + left + ' 問'), W / 2, y0 + 142, 18, '#3b4a86', 'center');
     button(dailyIndex < dailyCodes.length - 1 ? 'つぎの押し入れ' : '結果を見る', 140, y0 + 196, 320, 64, afterClear, { primary: true, size: 22 });
+  } else if (mode === 'hi') {
+    const keep = pace === 'keep';
+    text(keep ? 'このレベルで ' + hiN + '問目' : 'つぎは Lv.' + (info.level + 1), W / 2, y0 + 142, 18, '#3b4a86', 'center');
+    button(keep ? '次の問題へ（レベル' + info.level + 'のまま）' : 'つぎの押し入れ', 56, y0 + 196, 320, 64, afterClear, { primary: true, size: keep ? 18 : 22 });
+    button('おわる', 388, y0 + 196, 156, 64, () => (screen = 'title'), { size: 20 });
   } else if (mode === 'endless') {
     if (pace === 'keep') {
       text('番号 ' + info.code + '　このレベルで ' + keepN + '問目', W / 2, y0 + 142, 18, '#3b4a86', 'center');
@@ -1136,6 +1161,11 @@ function drawClearTall() {
     const nextHard = left === 1 && dailyCodes[dailyIndex + 1].hard;
     notes = ['5問の合計 ' + fmtTime(dailyMs), nextHard ? 'つぎは最後のむずかしい押し入れ' : left ? 'のこり ' + left + ' 問' : 'これで5問おわりです'];
     main = dailyIndex < dailyCodes.length - 1 ? 'つぎの押し入れ' : '結果を見る';
+  } else if (mode === 'hi') {
+    const keep = pace === 'keep';
+    notes = [keep ? 'このレベルで ' + hiN + '問目' : 'つぎは Lv.' + (info.level + 1)];
+    main = keep ? '次の問題へ（レベル' + info.level + 'のまま）' : 'つぎの押し入れ';
+    sub = 'おわる';
   } else if (mode === 'endless') {
     const keep = pace === 'keep';
     notes = ['番号 ' + info.code, keep ? 'このレベルで ' + keepN + '問目' : 'つぎは Lv.' + (info.level + 1)];
@@ -1150,7 +1180,7 @@ function drawClearTall() {
   const y0 = H - ph - 10;
   rect(-W, y0 - 14, W * 3, H - y0 + 14, C.bg);
   quilt(12, y0, W - 24, ph);
-  text('しまえました', W / 2, y0 + 46, 44, C.onHi, 'center', SANS, '800');
+  text(mode === 'hi' ? 'ぜんぶ出せた' : 'しまえました', W / 2, y0 + 46, 44, C.onHi, 'center', SANS, '800');
   if (mode === 'first') text('すきまなく全部しまうと、ふすまが閉まる', W / 2, y0 + 104, 25, C.onHi, 'center', SANS, '800');
   else text((mode === 'daily' ? 'この問 ' : '') + fmtTime(info.ms) + (info.hints ? '　ヒント' + info.hints + '回' : ''), W / 2, y0 + 100, 28, C.onHi, 'center', SANS, '800');
   notes.forEach((n, i) => text(n, W / 2, y0 + 138 + i * 32, 23, '#3b4a86', 'center'));
@@ -1243,7 +1273,10 @@ function photo() {
     rrPath(x - 23, y - 23, iw + 46, ih + 46, 8);
     ctx.stroke();
     rect(x, y, iw, ih, C.inside);
-    for (const pl of placed) drawPiece(pl.shape, x + pl.x * cell, y + ih - pl.y * cell, cell, PALETTE[pl.pid % PALETTE.length]);
+    for (const pl of placed) {
+      drawPiece(pl.shape, x + pl.x * cell, y + ih - pl.y * cell, cell, PALETTE[pl.pid % PALETTE.length]);
+      hiLabel(pl.pid, pl.shape, x + pl.x * cell, y + ih - pl.y * cell, cell);
+    }
     const words = [
       { t: 'しまえた', cover: FUTON.cream, ink: FUTON.navy },
       { t: fmtTime(elapsed), cover: FUTON.red, ink: FUTON.cream },
@@ -1434,6 +1467,7 @@ let titleAt = -1000; // 出た直後の押し間違い（前の画面のボタ�
 function renderTitle() {
   const t = daily[todayJST()];
   const st = streak();
+  $('hiSub').textContent = hiLevel > 1 ? 'Lv.' + hiLevel + ' から' : '出す日がある荷物';
   $('dailySub').textContent = t ? '今日 ' + fmtTime(t.ms) : '毎日かわる5問';
   const cur = pace === 'keep' ? keepLevel : endlessLevel;
   $('endlessSub').textContent = pace === 'keep' ? 'レベル' + cur + 'のまま' : cur > 1 ? 'Lv.' + cur + ' から' : 'だんだん大きくなる';
@@ -1461,6 +1495,7 @@ $('title').addEventListener('click', (e) => {
   if (!b || performance.now() - titleAt < 300) return;
   if (b.id === 'goDaily') withRules(startDaily);
   else if (b.id === 'goEndless') withRules(beginEndless);
+  else if (b.id === 'goHi') withRules(startHi);
   else if (b.id === 'goCode') openCode();
   else if (b.id === 'goHelp') openHow();
   else if (b.id === 'titleSound') toggleSound();
@@ -1495,6 +1530,7 @@ function loop(now) {
   if (screen === 'title') {
     // はじめの画面は HTML が出す
   } else if (screen === 'dailyDone') drawDailyDone();
+  else if (screen === 'open') hiDrawOpen(now);
   else drawPlay(now);
   requestAnimationFrame(loop);
 }

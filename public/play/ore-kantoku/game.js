@@ -4,6 +4,8 @@ import { THEIRS } from './theirs.js';
 import { MARK, ball, fit, font, key, marks, pitch } from './draw.js';
 import { play, sound } from './sound.js';
 import { ODD, TIP, foeLine } from './aite.js';
+import { HASH, TOMO, even, fromHash, headline, inside, toHash, tomoLine } from './tomo.js';
+import { BROKEN, INVITE, TAKE, words } from './tomo-bun.js';
 
 const $ = (id) => document.getElementById(id);
 const SLUG = 'ore-kantoku', app = $('app'), canvas = $('c'), c = canvas.getContext('2d');
@@ -18,7 +20,7 @@ const save = (() => {
   try { d = JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { /* はじめから */ }
   const by = (k, f) => Object.fromEntries(GAMES.map((g) => [g.id, f(d[k]?.[g.id])]));
   const num = (v) => (Number.isInteger(v) && v > 0 && v < 1e6 ? v : 0);
-  return { best: by('best', num), tries: by('tries', num), ok: by('ok', (v) => v === true), board: by('board', (v) => (okBoard(v) ? v : null)), mute: d.mute === true };
+  return { best: by('best', num), tries: by('tries', num), ok: by('ok', (v) => v === true), board: { ...by('board', (v) => (okBoard(v) ? v : null)), tomo: okBoard(d.board?.tomo) ? d.board.tomo : null }, rival: okBoard(d.rival) ? d.rival : null, mute: d.mute === true };
 })();
 const won = () => GAMES.filter((g) => save.ok[g.id]).length;
 const opened = (i) => i === 0 || save.ok[GAMES[i - 1].id] || save.tries[GAMES[i - 1].id] >= 3 || save.tries[GAMES[i].id] > 0;
@@ -32,7 +34,9 @@ sound.on = !save.mute;
 
 /* ---- いま ---- */
 let n = 0, game = GAMES[0], mode = 'tv', m = null, v = null, board = {}, sel = null, sub = null, fast = false, raf = 0, last = 0, bank = 0, note = '', noteUntil = 0, seen = 0, flash = null, cheer = { until: 0 }, drag = null, count = null, live = null, calls = 0, look = null;
-const foes = () => (game.mirror ? mirror(save.board[game.mirror] ?? USUAL) : game.them);
+/** 友だちと勝負: 相手の11人（null なら、これから送る11人を作っている） */
+let rival = null;
+const foes = () => (game.tomo ? mirror(rival ?? USUAL) : game.mirror ? mirror(save.board[game.mirror] ?? USUAL) : game.them);
 const show = (name) => { app.dataset.screen = name; };
 const aim = (g) => (g.aim === 'win' ? (g.score[0] > g.score[1] ? 'にげきった' : '勝った') : g.score[0] < g.score[1] ? '追いついた' : '負けなかった');
 let said = '';
@@ -48,7 +52,7 @@ function size() {
 }
 function hud() {
   const t = m ? m.t : 0, min = 60 + Math.min(30, Math.floor(t / LENGTH * 30)), s = m ? m.score : game.score;
-  const html = `<span>となり町</span><i class="us"></i><b>${s[0]}対${s[1]}</b><i class="foe"></i><span>${game.name}</span><small>${min}分</small>`;
+  const html = `<span>となり町</span><i class="us"></i><b>${s[0]}対${s[1]}</b><i class="foe"></i><span>${game.tomo && !rival ? 'ふだん' : game.name}</span><small>${min}分</small>`;
   if ($('score').innerHTML !== html) $('score').innerHTML = html;
 }
 
@@ -99,6 +103,7 @@ function hands() {
       addEventListener('pointerup', up); addEventListener('pointercancel', up);
     });
   }
+  if (game.tomo) return tomoHands();
   $('hands').innerHTML = `<button class="btn" id="undo">監督の形</button><button class="btn" id="usual">ふだんの形</button><button class="btn main" id="kick">これでいく</button>`;
   $('undo').addEventListener('click', () => { play.key(); board = structuredClone(game.board); sel = sub = look = null; hands(); paint(); });
   $('usual').addEventListener('click', () => { play.key(); board = structuredClone(USUAL); if (game.men) delete board['茶']; sel = sub = look = null; hands(); paint(); });
@@ -108,14 +113,14 @@ function hands() {
 function told() {
   if (look) return say(foeSays(look));
   const p = who(sub ?? sel ?? '');
+  if (!p && game.tomo) return say(rival ? '赤いのが、友だちの11人。<br /><b>勝てる</b>ように置いてください' : '友だちに送る11人を置いてください。<br />ためす相手は、ふだんの形です');
   if (!p) return say(`${game.now}<br /><b>${aimLine()}</b>ように置いてください`);
   say(`<b>${p.job}</b>。${p.say}${sub ? '<br />だれと交代しますか' : ''}`);
 }
-const foeSays = (id) => { const [name, line] = foeLine(game, id); return `<b>${name}</b>。${line}`; };
+const foeSays = (id) => { const [name, line] = game.tomo ? tomoLine(id, !rival) : foeLine(game, id); return `<b>${name}</b>。${line}`; };
 const odd = (p) => Boolean(ODD[game.id]?.includes(p.id));
 const aimLine = () => (game.aim === 'win' ? (game.score[0] > game.score[1] ? 'にげきれる' : '勝てる') : game.score[0] < game.score[1] ? '追いつける' : '負けない');
 const at = (e) => { const b = canvas.getBoundingClientRect(); return [(e.clientX - b.left - v.x) / v.k, (e.clientY - b.top - v.y) / v.k]; };
-const inside = (id, [x, y]) => (id === '湯' ? [Math.max(24, Math.min(44, x)), Math.max(90, Math.min(97, y))] : [Math.max(3, Math.min(PW - 3, x)), Math.max(6, Math.min(94, y))]);
 let carried = false;
 /** いちばん近い選手。px は、指がはずれてもよい広さ */
 function nearest(x, y, px) {
@@ -175,11 +180,12 @@ function point(x, y) {
   tell(`「${p.job}、そこ！」<br />${m.voice ? `声は、あと${m.voice}回` : '声が、かれました'}`);
 }
 function go() {
+  if (game.tomo) board = even(board);
   save.board[game.id] = structuredClone(board); keep();
   mode = 'live'; sel = sub = look = null; fast = false; flash = null; note = ''; seen = 0; calls = 0;
   const them = foes();
   m = open({ ...setup(game, board, them), seed: 1 + Math.floor(Math.random() * 1e6) });
-  begin(setup(game, board, them), game.mirror ? setup(game, game.board, them) : null);
+  begin(setup(game, board, them), game.mirror && !game.tomo ? setup(game, game.board, them) : null);
   $('bench').innerHTML = '';
   $('hands').innerHTML = '<button class="btn" id="fast" aria-pressed="false">速く</button>';
   $('fast').addEventListener('click', () => { fast = !fast; $('fast').setAttribute('aria-pressed', String(fast)); });
@@ -206,7 +212,7 @@ function begin(me, them) {
   count = { me: null, them: them ? null : { marks: THEIRS[game.id] } };
   worker?.terminate();
   worker = null;
-  const half = onlySubs();
+  const half = game.tomo ? null : onlySubs();
   if (half) count.half = null;
   const jobs = [{ who: 'me', o: me }, ...(half ? [{ who: 'half', o: { ...me, me: lineup(half) } }] : []), ...(them ? [{ who: 'them', o: them }] : [])];
   const slow = () => {
@@ -249,7 +255,7 @@ function frame(now) {
     cancelAnimationFrame(raf);
     play.whistle(3);
     if (mode === 'tv') { const s = m.score; tell(`${s[0]}対${s[1]}で終わりました。<br />${s[0] > s[1] ? '勝ちました。それでも、' : 'ほら、'}言いたくなりませんか`, 1e9); return; }
-    save.tries[game.id]++; live = [...m.score]; keep();
+    if (!game.tomo) save.tries[game.id]++; live = [...m.score]; keep();
     tell('試合終了', 1e9);
     setTimeout(() => { if (mode === 'live' && m?.over && app.dataset.screen === 'field') finish(); }, 1300);
   }
@@ -285,6 +291,7 @@ function paint() {
 const need = () => (game.aim === 'win' ? 2 : 1);
 const total = (r) => (r ? [...r.marks].filter((k) => Number(k) >= need()).length : 0);
 function verdict() {
+  if (game.tomo) return tomoVerdict();
   const ok = game.aim === 'win' ? live[0] > live[1] : live[0] >= live[1];
   const d = total(count.me) - total(count.them), up = d >= CLEAR ? 1 : d <= -CLEAR ? -1 : 0;
   const head = up > 0 ? (ok ? '言ったとおりに、なりました' : 'だめでした。でも、まちがっていません') : up < 0 ? (ok ? 'うまくいきました。でも、たまたまです' : '監督のほうが、正しかった') : ok ? 'うまくいきました。監督のままでも、たぶん同じです' : 'だめでした。監督のままでも、たぶん同じです';
@@ -311,8 +318,9 @@ function hint() {
 }
 function finish() {
   show('end');
-  $('end').innerHTML = `<p class="fin" id="fin"><b>${live[0]}対${live[1]}</b>でも、1回だけなら運かもしれません</p>
-    <div class="pair"><div id="pThem"><p>監督<span><b id="nThem">0</b>回</span></p><canvas aria-hidden="true"></canvas></div><div id="pMe"><p>俺<span><b id="nMe">0</b>回</span></p><canvas aria-hidden="true"></canvas></div></div>
+  const other = game.tomo ? (rival ? '友だち' : 'ふだん') : '監督';
+  $('end').innerHTML = `<p class="fin" id="fin">${live ? `<b>${live[0]}対${live[1]}</b>でも、1回だけなら運かもしれません` : '<b>返事が来ました</b>友だちが、俺の11人に挑みました'}</p>
+    <div class="pair"><div id="pThem"><p>${other}<span><b id="nThem">0</b>回</span></p><canvas aria-hidden="true"></canvas></div><div id="pMe"><p>俺<span><b id="nMe">0</b>回</span></p><canvas aria-hidden="true"></canvas></div></div>
     <p class="key"><span><i style="background:${MARK[2]}"></i>勝ち</span><span><i style="background:${MARK[1]}"></i>引き分け</span><span><i style="background:${MARK[0]}"></i>負け</span></p>
     <p class="hint" id="hint" role="status">同じ30分を、500回やってみます</p><div id="after"></div>`;
   shown = 0; done = false;
@@ -326,18 +334,25 @@ function finish() {
   };
   raf = requestAnimationFrame(step);
 }
+/** 友だちとの勝負は、500回を1つだけ数えて、両側から見る */
+function marksOf(side) {
+  if (!game.tomo) return [...(count[side]?.marks ?? [])];
+  const list = count.me?.marks ?? [];
+  return (side === 'me') !== news ? [...list] : list.map((k) => 2 - k);
+}
 let shown = 0, done = false;
 function tally() {
-  if (app.dataset.screen !== 'end' || done || !live) return;
+  if (app.dataset.screen !== 'end' || done || (!live && !news)) return;
   for (const [who2, box] of [['them', 'pThem'], ['me', 'pMe']]) {
-    const list = [...(count[who2]?.marks ?? [])].slice(0, shown);
+    const list = marksOf(who2).slice(0, shown);
     $(box).querySelector('b').textContent = `${list.filter((k) => Number(k) >= need()).length}`;
     marks($(box).querySelector('canvas'), list, need());
   }
-  if (shown >= TIMES && count.me?.marks.length >= TIMES && count.them?.marks.length >= TIMES && (count.half === undefined || count.half?.marks.length >= TIMES)) settle();
+  if (shown >= TIMES && count.me?.marks.length >= TIMES && (game.tomo || count.them?.marks.length >= TIMES) && (count.half === undefined || count.half?.marks.length >= TIMES)) settle();
 }
 function settle() {
   done = true;
+  if (game.tomo) return tomoSettle();
   const { up, head } = verdict(), a = total(count.me), b = total(count.them);
   if (up > 0) { save.ok[game.id] = true; play.goal(); } else if (up < 0) play.against(); else play.key();
   save.best[game.id] = Math.max(save.best[game.id], a);
@@ -356,7 +371,7 @@ function settle() {
   try { parent.postMessage({ type: 'arcade:result', slug: SLUG, text: text.slice(0, 200), ...(image && { image }) }, location.origin); } catch { /* 1人で遊べる */ }
 }
 /** 自分の置きかたと、500回の数 */
-function photo(a, b, head) {
+function photo(a, b, head, mine = save.board[game.id], other = '監督') {
   const cv = document.createElement('canvas'); cv.width = 1280; cv.height = 800;
   const x = cv.getContext('2d');
   x.fillStyle = '#f3bfa6'; x.fillRect(0, 0, 1280, 800);
@@ -364,19 +379,94 @@ function photo(a, b, head) {
   const f = fit(560, 780); f.x += 20; f.y += 10;
   pitch(x, f);
   foes().forEach((p) => key(x, f, { ...p, side: 1, word: game.mirror ? p.id.slice(1) : '' }, { faint: true, odd: odd(p) }));
-  for (const [id, [px, py]] of Object.entries(save.board[game.id])) key(x, f, { ...who(id), x: px, y: py, side: 0 });
+  for (const [id, [px, py]] of Object.entries(mine)) key(x, f, { ...who(id), x: px, y: py, side: 0 });
   x.fillStyle = '#17211c'; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
   font(x, 44);
   const parts = head.split(/(?<=。)/);
   parts.forEach((t, i) => { let px = 44; font(x, px); while (x.measureText(t).width > 640) font(x, --px); x.fillText(t, 610, 130 + i * 62); });
   font(x, 34); x.fillText(`${game.name}を相手に`, 610, 300); x.fillText(`500回やって、${aim(game)}回数`, 610, 350);
-  for (const [i, [t, k]] of [['監督', b], ['俺', a]].entries()) {
+  for (const [i, [t, k]] of [[other, b], ['俺', a]].entries()) {
     const y = 400 + i * 150;
     x.fillStyle = i ? '#17211c' : '#14563b'; x.beginPath(); x.roundRect(610, y, Math.max(150, 620 * k / 500), 120, 34); x.fill();
     x.fillStyle = '#fff'; font(x, 34); x.fillText(t, 632, y + 74);
     x.fillStyle = '#17211c'; font(x, 74); x.fillText(String(k), Math.min(1120, 630 + Math.max(150, 620 * k / 500)), y + 86);
   }
   return cv.toDataURL('image/jpeg', 0.86);
+}
+
+/* ---- 友だちと勝負（tomo.js） ---- */
+let news = false;
+/** rival をきめてから、置く画面へ */
+function tomo(foe, from = save.board.tomo ?? USUAL) {
+  game = TOMO; rival = foe; news = false; live = null; count = null; note = '';
+  save.board.tomo = structuredClone(from);
+  plan();
+}
+function tomoHands() {
+  $('hands').innerHTML = rival ? '<button class="btn" id="copy">友だちの形</button><button class="btn" id="usual">ふだんの形</button><button class="btn main" id="kick">これでいく</button>' : '<button class="btn" id="usual">ふだんの形</button><button class="btn" id="asIs">このまま送る</button><button class="btn main" id="kick">ためす</button>';
+  const set = (b) => { play.key(); board = structuredClone(b); sel = sub = look = null; hands(); paint(); };
+  $('copy')?.addEventListener('click', () => set(rival));
+  $('usual').addEventListener('click', () => set(USUAL));
+  $('asIs')?.addEventListener('click', (e) => { save.board.tomo = even(board); keep(); send(e.currentTarget); });
+  $('kick').addEventListener('click', go);
+  told();
+}
+const score = () => { const k = [...(count.me?.marks ?? [])], win = k.filter((v) => v === 2).length, lose = k.filter((v) => v === 0).length; return news ? { win: lose, lose: win } : { win, lose }; };
+function tomoVerdict() {
+  const { win, lose } = score(), up = win - lose >= CLEAR ? 1 : lose - win >= CLEAR ? -1 : 0, ok = Boolean(live && live[0] > live[1]);
+  return { ok, up, head: headline({ up: news ? -up : up, ok, draft: !rival, news }) };
+}
+function tomoSettle() {
+  const { up, head } = tomoVerdict(), { win, lose } = score(), other = rival ? '友だち' : 'ふだん';
+  if (up > 0) play.goal(); else if (up < 0) play.against(); else play.key();
+  $('fin').innerHTML = `<h2>${head}</h2>${live ? `この試合は${live[0]}対${live[1]}。<br />` : ''}同じ30分を500回やって、勝ったのは`;
+  if (up) $(up > 0 ? 'pMe' : 'pThem').classList.add('more');
+  $('hint').innerHTML = news ? `引き分けは${TIMES - win - lose}回` : hint().join('<br />');
+  $('after').innerHTML = `<div class="row" style="margin-top:12px">${news ? '<button class="btn main" id="back">仕返しする</button>' : `<button class="btn${up > 0 ? '' : ' main'}" id="again">置きなおす</button><button class="btn${up > 0 ? ' main' : ''}" id="send">${rival ? '送りかえす' : '友だちに送る'}</button>`}</div>`;
+  $('back')?.addEventListener('click', () => tomo(rival));
+  $('again')?.addEventListener('click', plan);
+  $('send')?.addEventListener('click', (e) => send(e.currentTarget, { win, lose }));
+  let image = null;
+  try { image = photo(win, lose, head, save.board.tomo, other); } catch { /* 文だけ送る */ }
+  try { parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `俺ならこうする サッカー監督編（${rival ? '友だちと勝負' : 'ふだんの形と'}）\n${head}\n500回中 ${win}勝${lose}敗`, ...(image && { image }) }, location.origin); } catch { /* 1人で遊べる */ }
+}
+async function send(button, r = null) {
+  play.key();
+  const url = new URL('../../games/ore-kantoku/', location.href).href.replace(/[?#].*$/, '') + toHash(save.board.tomo, rival), text = words(rival ? r : null);
+  try {
+    if (matchMedia('(pointer: coarse)').matches && navigator.share) return void (await navigator.share({ text, url }));
+    await navigator.clipboard.writeText(`${text}\n${url}`);
+    const was = button.textContent;
+    button.textContent = 'リンクをコピーしました';
+    setTimeout(() => { button.textContent = was; }, 2400);
+  } catch (err) {
+    if (err?.name === 'AbortError') return;
+    sheet('<h2 id="cardTitle">このリンクを送ってください</h2><input id="url" readonly aria-label="送るリンク" /><button class="btn main" id="shut">とじる</button>');
+    $('url').value = url; $('url').select();
+  }
+}
+function invite() {
+  play.key();
+  sheet(`<h2 id="cardTitle">友だちと勝負</h2>${INVITE}${save.rival ? '<button class="btn" id="oldFoe">前に届いた11人と、もう一度</button>' : ''}<button class="btn main" id="shut">11人を置く</button>`, () => tomo(null));
+  $('oldFoe')?.addEventListener('click', () => { after = null; $('sheet').hidden = true; tomo(save.rival); });
+}
+/** リンクで来たとき */
+function arrive() {
+  let hash = location.hash;
+  try { if (!hash.startsWith(HASH)) hash = parent.location.hash; } catch { /* 外の枠の中 */ }
+  const got = fromHash(hash);
+  if (!got && hash.startsWith(HASH)) return sheet(`<h2 id="cardTitle">リンクが、とちゅうで切れています</h2>${BROKEN}<button class="btn main" id="shut">わかった</button>`);
+  if (!got) return;
+  save.rival = got.from; keep();
+  if (!got.to) {
+    tomo(got.from);
+    return sheet(`<h2 id="cardTitle">友だちの11人に、勝てますか</h2>${TAKE}<button class="btn main" id="shut">受けて立つ</button>`);
+  }
+  // 返事: 挑んだ友だちを「me」にして、友だちの電話と同じ向きで数える
+  game = TOMO; rival = got.from; news = true; live = null; mode = 'news';
+  save.board.tomo = got.to; keep();
+  begin(setup(TOMO, got.from, mirror(got.to)), null);
+  finish();
 }
 
 /* ---- はじめの画面 ---- */
@@ -399,6 +489,7 @@ $('goList').addEventListener('click', () => {
   sheet(`<h2 id="cardTitle">試合の一覧</h2><div class="sites">${GAMES.map((g, i) => `<button data-i="${i}" class="${save.ok[g.id] ? 'ok' : ''}"${opened(i) ? '' : ' disabled'}>${opened(i) ? g.name : 'まだ行けません'}<span>${save.best[g.id] ? `いちばん多くて${save.best[g.id]}回` : ''}</span></button>`).join('')}</div><button class="btn" id="shut">とじる</button>`);
   for (const b of $('card').querySelectorAll('[data-i]')) b.addEventListener('click', () => { after = null; $('sheet').hidden = true; start(Number(b.dataset.i)); });
 });
+$('goTomo').addEventListener('click', invite);
 document.querySelector('.home').addEventListener('click', title);
 const mute = document.querySelector('.sound');
 const muted = () => { sound.on = !save.mute; mute.setAttribute('aria-pressed', String(sound.on)); };
@@ -431,3 +522,4 @@ new ResizeObserver(() => { if (app.dataset.screen === 'field') { size(); paint()
 document.addEventListener('visibilitychange', () => { last = performance.now(); });
 document.fonts?.load("900 20px 'Rimo'", '俺').then(() => { if (mode === 'board') paint(); }).catch(() => {});
 title();
+arrive();

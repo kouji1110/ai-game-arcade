@@ -1069,6 +1069,12 @@
         ['夜明け前の料理帖', '#b0453a'],
         ['五分で読める宇宙', '#33416b'],
       ];
+      /** 引き落としは毎月25日。過ぎていたら、つぎの月 */
+      function nextPay(now) {
+        var d = now || new Date();
+        return ((d.getMonth() + (d.getDate() > 25 ? 1 : 0)) % 12 + 1) + '月25日';
+      }
+
       function shelf(n) {
         return '<div class="shelf" aria-hidden="true">' + shuffle(BOOKS).slice(0, n).map((b) => '<div class="book" style="background:' + b[1] + '">' + b[0] + '</div>').join('') + '</div>';
       }
@@ -1086,7 +1092,7 @@
           return (
             head() +
             '<main><h1 tabindex="-1">こんばんは、会員さま</h1>' +
-            '<div class="card"><div class="small">いまのプラン</div><div class="planname">スタンダード<span>¥980/月</span></div><div class="small">次のお支払い 12月25日</div></div>' +
+            '<div class="card"><div class="small">いまのプラン</div><div class="planname">スタンダード<span>¥980/月</span></div><div class="small">次のお支払い ' + nextPay() + '</div></div>' +
             '<button class="cta" data-act="gold">ゴールドにしてもっと読む<small>月 +¥480 で新刊も読み放題</small></button>' +
             '<div class="sec">今月よく読まれた本</div>' +
             shelf(4) +

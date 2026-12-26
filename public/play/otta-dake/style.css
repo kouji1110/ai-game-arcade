@@ -170,6 +170,10 @@ button {
 #bubble p span {
   display: block;
 }
+/* 折れた角に、字がかからない */
+#bubble p span:first-child {
+  padding-right: 12px;
+}
 #re + #ask:not(:first-child) {
   margin: 0;
 }
@@ -297,6 +301,10 @@ button {
 }
 #card .btn + .btn {
   margin-top: 10px;
+}
+#card h3 {
+  margin: 0 0 8px;
+  font: 900 16px/1.4 'Kaku', 'Hiragino Sans', sans-serif;
 }
 .papers {
   display: grid;

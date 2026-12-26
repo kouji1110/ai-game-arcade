@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import * as L from '../public/play/otta-dake/logic.js';
 import { STAGES, start, word } from '../public/play/otta-dake/stages.js';
+import { MORE } from '../public/play/otta-dake/toshi.js';
 import { PEOPLE } from '../public/play/otta-dake/people.js';
 import { looks } from '../public/play/otta-dake/sheet.js';
 
-const open = STAGES.filter((s) => !s.opens);
+type Then = { ask: string[]; ok: Record<string, string[]>; way: [string, number, number][]; opens?: boolean; who?: string };
+type Paper = (typeof STAGES)[number] & { mirror?: boolean; square?: boolean; swap?: Record<string, string>; then?: Then };
+const open = [...STAGES.filter((s) => !s.opens), ...MORE] as unknown as Paper[];
 
 describe('折っただけです', () => {
   it('hides the same columns in every line, and opens them again one fold at a time', () => {
@@ -39,6 +42,31 @@ describe('折っただけです', () => {
     expect(word(last, start(last))).toBe('花へ/帰りません/もういやです/さがさないで/父');
     expect(Object.keys(last.ok)).toEqual([word(last, L.unfold(start(last)))]);
   });
+  it('the seven of the end of the year: what is used twice, read from both sides, or across and down', () => {
+    expect(STAGES).toHaveLength(16); // the records of the first pack hold numbers: new papers go into toshi.js
+    expect(MORE).toHaveLength(7);
+    const more = MORE as unknown as Paper[];
+    const twice = more.filter((s) => s.then);
+    expect(twice).toHaveLength(2);
+    for (const s of twice) {
+      const then = s.then!;
+      const end = then.way.reduce((a, w) => L.fold(a, ...w)!, L.flat(s.cells));
+      expect(L.good({ ...s, ...then }, end)).toBe(true);
+      if (then.opens) continue;
+      // What is right on the other day has an answer of its own.
+      const both = [...Object.keys(s.ok), ...Object.keys(then.ok)];
+      expect(Object.keys(s.swap!).sort()).toEqual(both.sort());
+      expect(both.filter((t) => Object.hasOwn(s.also, t))).toEqual([]);
+    }
+    // Everything that is the same from both sides (more than one letter wide), or across and down, counts as right.
+    const same = more.find((s) => s.mirror)!;
+    const lines = (s: Paper, x: ReturnType<typeof L.flat>) => L.see(s.cells, x).map((r: string[]) => r.join(''));
+    const round = L.every(same.cells, same.folds).filter((x) => lines(same, x)[0]!.length > 1 && lines(same, x).every((l: string) => l === L.mirror(l)));
+    expect([...new Set(round.map((x) => word(same, x)))].sort()).toEqual(Object.keys(same.ok).sort());
+    const cross = more.find((s) => s.square)!;
+    const three = L.every(cross.cells, cross.folds).filter((x) => lines(cross, x).length > 2 && L.turn(L.see(cross.cells, x)).map((r: string[]) => r.join('')).join('/') === lines(cross, x).join('/'));
+    expect(three.map((x) => word(cross, x))).toEqual(Object.keys(cross.ok));
+  });
   it('sums and roads are what they say', () => {
     expect(L.isTrue('32−27=5')).toBe(true);
     expect(L.isTrue('32−277=5')).toBe(false);
@@ -48,8 +76,10 @@ describe('折っただけです', () => {
     expect(map.ask.join('')).toContain('25歩');
   });
   it('everybody has a face and a kind of paper', () => {
-    for (const s of STAGES) {
+    for (const s of [...STAGES, ...MORE] as unknown as Paper[]) {
       expect(PEOPLE).toContain(s.who);
+      if (s.then) expect(PEOPLE).toContain(s.then.who ?? s.who);
+      if (s.then) expect(s.then.ask.length).toBe(2);
       expect(looks).toContain(s.look);
       expect(s.ask.length).toBe(2);
     }

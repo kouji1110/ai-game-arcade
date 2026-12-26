@@ -13,6 +13,16 @@ export const TIMES = 500;
 export const rng = (seed) => { let a = (seed * 2654435761) >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 /* Math.hypot は、ここではおそすぎる */
 const hyp = (a, b) => Math.sqrt(a * a + b * b);
+/* Math.exp と ** は、ブラウザによって最後の1けたがちがう。足し算とかけ算だけにして、どの電話でも同じ試合にする（友だちとの勝負で数が合うように） */
+const EXP = Array.from({ length: 33 }, (_, i) => Number(Math.exp(-i).toPrecision(12)));
+/** e の -v 乗。v は0から32まで */
+export function ebb(v) {
+  if (v >= 32) return 0;
+  const i = Math.floor(v), f = i - v;
+  return EXP[i] * (1 + f * (1 + f / 2 * (1 + f / 3 * (1 + f / 4 * (1 + f / 5 * (1 + f / 6 * (1 + f / 7)))))));
+}
+/** 0.72 の n 乗 = e の -0.328504… n 乗 */
+const LN72 = 0.328504066972;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const GOAL_L = 27, GOAL_R = 41;
 /** ボールを持ってから、つぎを決めるまで */
@@ -61,7 +71,7 @@ export function shout(m, x, y) {
 /** 点の入りやすさ。近いほど、まん中ほど、体を寄せる人がいないほど */
 export function chance(m, p) {
   const gy = p.side ? PH : 0, dy = Math.abs(p.y - gy), dx = Math.abs(p.x - 34), d = hyp(dx, dy);
-  let v = 0.8 * Math.exp(-d / 15) * (dy < 5 && dx > 9 ? 0.5 : 1);
+  let v = 0.8 * ebb(d / 15) * (dy < 5 && dx > 9 ? 0.5 : 1);
   let near = 0;
   for (const q of p.side ? m.me : m.them) {
     if (q.gk) continue;
@@ -69,7 +79,7 @@ export function chance(m, p) {
     if (e < 3.2) near += q.guard * 0.75;
     else if (Math.abs(q.y - gy) < dy && Math.abs(q.x - (p.x + (34 - p.x) * 0.45)) < 3.2) near += 0.45;
   }
-  return clamp(v * p.shoot * 1.9 * 0.72 ** near, 0.004, 0.75);
+  return clamp(v * p.shoot * 1.9 * ebb(LN72 * near), 0.004, 0.75);
 }
 const lane = (m, p, tx, ty, over = false) => {
   // 通り道に、相手がどれだけ寄っているか

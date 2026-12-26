@@ -1,5 +1,6 @@
-import { ROOM, flat, fold, good, isTrue, pack, paper, read, see, unfold, unpack, walk } from './logic.js';
-import { HUH, STAGES, start } from './stages.js';
+import { BLANK, ROOM, flat, fold, good, isTrue, mirror, pack, paper, read, see, turn, unfold, unpack, walk } from './logic.js';
+import { HUH, STAGES as FIRST, start } from './stages.js';
+import { MORE } from './toshi.js';
 import { face, nameOf } from './people.js';
 import { lay, print, sheetOf, show } from './sheet.js';
 import { hush, sfx, sound } from './sound.js';
@@ -24,27 +25,53 @@ const write = (k, v) => {
     /* 記録なしで遊べる */
   }
 };
+// 紙は通し番号。はじめの16枚と年の暮れの7枚は、別の名前で覚える（番号で覚えるので、混ぜない）
+const STAGES = [...FIRST, ...MORE];
+const TOSHI = FIRST.length;
+const PACKS = [
+  { key: `${SLUG}:kiroku`, from: 0, to: TOSHI },
+  { key: `${SLUG}:kiroku-toshi`, from: TOSHI, to: STAGES.length },
+];
+const packOf = (i) => PACKS[i < TOSHI ? 0 : 1];
 const save = (() => {
-  const d = load(`${SLUG}:kiroku`);
+  const [a, b] = PACKS.map((p) => load(p.key));
+  const d = {
+    done: STAGES.map((_, i) => (i < TOSHI ? a?.done?.[i] : b?.done?.[i - TOSHI])),
+    found: STAGES.map((_, i) => (i < TOSHI ? a?.found?.[i] : b?.found?.[i - TOSHI])),
+  };
   return {
-    done: STAGES.map((_, i) => d?.done?.[i] === 1),
+    done: d.done.map((v) => v === 1),
     // たのまれたのとはちがうけれど、読めてしまった読みかた
-    found: STAGES.map((s, i) => (Array.isArray(d?.found?.[i]) ? d.found[i].filter((t) => Object.hasOwn(s.also, t)) : [])),
+    found: STAGES.map((s, i) => (Array.isArray(d.found[i]) ? d.found[i].filter((t) => Object.hasOwn(s.also, t)) : [])),
   };
 })();
 sound.on = load(`${SLUG}:muted`) !== true;
-const cleared = () => save.done.filter(Boolean).length;
-const nextUp = () => Math.max(0, save.done.indexOf(false));
-const isFree = (i) => i < 2 || save.done[i] || save.done[i - 1] || save.done[i - 2]; // 1枚はとばせる
+const cleared = (p = { from: 0, to: STAGES.length }) => save.done.slice(p.from, p.to).filter(Boolean).length;
+const isAll = (p) => cleared(p) === p.to - p.from;
+let last = 0; // さいごに開いた紙
+/** つづき。年の暮れの紙を先に選んだ人には、そちらのつづき */
+function nextUp() {
+  const p = isAll(PACKS[0]) || (last >= TOSHI && !isAll(PACKS[1])) ? PACKS[1] : PACKS[0];
+  const i = save.done.indexOf(false, p.from);
+  return i < 0 || i >= p.to ? 0 : i;
+}
+// 1枚はとばせる。年の暮れの紙は、はじめの紙を1枚折ると選べる
+const isFree = (i) => {
+  const { from } = packOf(i);
+  if (save.done[i]) return true;
+  if (from && !cleared(PACKS[0])) return false;
+  return i < from + 2 || save.done[i - 1] || save.done[i - 2];
+};
 const odd = () => save.found.reduce((n, f) => n + f.length, 0);
 function keep() {
-  write(`${SLUG}:kiroku`, { done: save.done.map(Number), found: save.found });
+  for (const p of PACKS) if (cleared(p) || save.found.slice(p.from, p.to).some((f) => f.length)) write(p.key, { done: save.done.slice(p.from, p.to).map(Number), found: save.found.slice(p.from, p.to) });
   if (cleared()) write(`arcade:record:${SLUG}`, { label: `${cleared()}枚折った・別の読みかた${odd()}こ`, updatedAt: Date.now() });
 }
 
 /* ---- いまの紙 ---- */
 let no = 0; // -1 とどいた紙、-2 自分で作る紙
 let stage = null;
+let leg = 0; // then のある紙の、2度め
 let sheet = null;
 let s = null;
 let how = []; // 折ったときの引きかた { axis, n, d }。ひらくときに、逆にたどる
@@ -63,9 +90,13 @@ let move = null; // 動いているあいだの { axis, n, d }
 let anim = 0;
 let cur = null; // キーボードの場所 { x, y, held, axis, d }
 
+/** いま、たのまれていること。2度めなら then のほう */
+const now = () => (leg ? { ...stage, opens: false, ...stage.then } : stage);
 function begin(i, st = STAGES[i]) {
   stop();
   no = i;
+  leg = 0;
+  if (i >= 0) last = i;
   stage = st;
   sheet = sheetOf(stage);
   s = start(stage);
@@ -77,14 +108,26 @@ function begin(i, st = STAGES[i]) {
   move = drag = null;
   app.dataset.screen = 'play';
   $('over').hidden = true;
-  $('count').textContent = i >= 0 ? `${i + 1} / ${STAGES.length}` : i === -1 ? 'とどいた紙' : '自分の紙';
-  mood('calm');
-  react('');
-  $('ask').replaceChildren(...stage.ask.map(row));
-  $('live').textContent = `${nameOf(stage.who)}「${stage.ask.join('')}」紙の字: ${spoken()}`;
+  $('count').textContent = i >= TOSHI ? `年の暮れ ${i - TOSHI + 1} / ${MORE.length}` : i >= 0 ? `${i + 1} / ${TOSHI}` : i === -1 ? 'とどいた紙' : '自分の紙';
+  asks();
   size();
   foot();
   guide();
+}
+function asks() {
+  mood('calm');
+  react('');
+  $('ask').replaceChildren(...now().ask.map(row));
+  $('live').textContent = `${nameOf(now().who)}「${now().ask.join('')}」紙の字: ${spoken()}`;
+}
+/** 同じ紙で、もう1度。紙は折れたまま */
+function second() {
+  leg = 1;
+  won = false;
+  asks();
+  foot();
+  (stage.then.who ? sfx.grab : sfx.open)();
+  $('open').focus({ preventScroll: true });
 }
 function row(t) {
   const e = document.createElement('span');
@@ -93,7 +136,7 @@ function row(t) {
 }
 const spoken = () => (stage.steps ? '地図' : stage.rest ? '予定表' : read(stage.cells, s).replaceAll('/', '、'));
 function mood(m) {
-  $('face').innerHTML = face(stage.who, m);
+  $('face').innerHTML = face(now().who, m);
   $('face').classList.remove('hop');
   if (m !== 'calm') {
     void $('face').offsetWidth;
@@ -106,23 +149,25 @@ function react(text) {
 }
 function foot() {
   const left = stage.folds - s.log.length;
+  const half = won && !leg && !!stage.then;
+  const { opens } = now();
   const total = no >= 0 ? Object.keys(stage.also).length : 0;
   const got = no >= 0 ? save.found[no].length : 0;
   $('left').textContent = won
-    ? total ? `別の読みかた ${got} / ${total}` : ''
+    ? half ? '' : no === TOSHI - 1 ? `つぎは、年の暮れの紙が${MORE.length}枚` : total ? `別の読みかた ${got} / ${total}` : ''
     : no === -2 ? (s.log.length ? `${s.log.length}回折った` : '好きに折ってください')
-    : stage.opens ? 'もう折れない紙' : left ? `あと${left}回 折れる` : 'もう折れない。ひらいてやりなおす';
+    : opens ? (stage.then ? '折られて、とどいた紙' : 'もう折れない紙') : left ? `あと${left}回 折れる` : 'もう折れない。ひらいてやりなおす';
   $('open').disabled = !s.log.length;
   $('open').hidden = won && no !== -2;
-  $('open').textContent = stage.opens ? 'ひらく' : '1つひらく';
-  $('open').classList.toggle('call', !won && s.log.length >= stage.folds && no !== -2);
+  $('open').textContent = opens ? 'ひらく' : '1つひらく';
+  $('open').classList.toggle('call', !won && (opens || s.log.length >= stage.folds) && no !== -2);
   $('hint').hidden = won;
   $('hint').textContent = no === -2 ? '字を直す' : 'ヒント';
-  $('hint').disabled = !!stage.opens;
+  $('hint').disabled = !!opens;
   $('next').hidden = !(won || (no === -2 && s.log.length));
-  $('next').textContent = no === -2 ? '送る' : no === -1 ? 'お返しの紙を作る' : no + 1 < STAGES.length ? '次の人' : '自分の紙を折る';
+  $('next').textContent = no === -2 ? '送る' : no === -1 ? 'お返しの紙を作る' : half ? stage.then.go : no === TOSHI - 1 ? '年の暮れの紙へ' : no + 1 < STAGES.length ? '次の人' : '自分の紙を折る';
   // 勝ったあとは、同じ紙をもう1度
-  $('again').hidden = !won || no === -2;
+  $('again').hidden = !won || half || no === -2;
 }
 const again = Object.assign(document.createElement('button'), { className: 'btn', id: 'again', textContent: 'もう1度', hidden: true });
 $('next').before(again);
@@ -150,8 +195,20 @@ function draw() {
   if (!sheet?.pic) return;
   pen.clearRect(0, 0, cv.width, cv.height);
   const grip = move ? { axis: move.axis, n: move.n } : null;
-  show(pen, sheet, s, { ox: off.x, oy: off.y, pull: move, grip: won || move?.auto ? null : grip });
+  // つまんだだけのときは、その行と列に色をつけて、どちらへ引けるかを見せる
+  const reach = drag && !drag.axis && !full() ? { x: drag.ux, y: drag.uy, side: many('x'), up: many('y') } : null;
+  show(pen, sheet, s, { ox: off.x, oy: off.y, pull: move, grip: won || move?.auto ? null : grip, reach });
+  tell();
   if (cur && document.activeElement === cv && !won) cursor();
+}
+const many = (a) => spots(a).filter((q) => q.u.axis).length > 1;
+/** 引いているあいだ、いま放すとどうなるかを、紙の下に */
+let telling = false;
+function tell() {
+  const on = !!move && !move.auto && !busy && !!move.k && !won;
+  if (on) $('left').textContent = `放すと、${move.k}${move.list[0].u.axis === 'rows' ? '行' : stage.cells.length > 1 ? '列' : '字'}かくれる`;
+  else if (telling && !busy) foot();
+  telling = on;
 }
 function cursor() {
   const [x, y] = [spots('x').find((q) => q.n === cur.x), spots('y').find((q) => q.n === cur.y)];
@@ -244,10 +301,10 @@ function drop() {
   });
 }
 let busy = false;
-const full = () => no !== -2 && s.log.length >= stage.folds;
+const full = () => no !== -2 && (!!now().opens || s.log.length >= stage.folds);
 function refuse() {
   sfx.stuck();
-  react(stage.opens ? 'もう、折ってあります。' : 'もう折れない。1つひらいてください。');
+  react(now().opens ? (stage.then ? '折るんじゃなくて、あけるんです。' : 'もう、折ってあります。') : 'もう折れない。1つひらいてください。');
   $('live').textContent = $('re').textContent;
   $('open').classList.remove('shake');
   if (calm) return;
@@ -280,7 +337,7 @@ function open() {
     off = home();
     if (cur) fix();
     draw();
-    if (stage.opens && good(stage, s)) return win();
+    if (now().opens && good(now(), s)) return win();
   });
   mood('calm');
   react('');
@@ -300,7 +357,7 @@ function judge() {
     foot();
     return;
   }
-  if (good(stage, s)) return win();
+  if (good(now(), s)) return stage.then && !leg ? half() : win();
   mood('huh');
   let tag = '';
   let line;
@@ -315,6 +372,8 @@ function judge() {
     const n = walk(see(stage.cells, s));
     const has = (c) => see(stage.cells, s).flat().includes(c);
     line = !has('家') ? 'うちが、なくなりました。' : !has('店') ? '店が、なくなりました。' : !has('婆') ? 'ばあちゃんの家が、なくなりました。' : n < 99 ? `${n}歩になった。もっと近く。` : full() ? '道が、切れました。' : 'いまは、道が切れてます。あと1回で、つながりますか。';
+  } else if (stage.swap && Object.hasOwn(stage.swap, t)) {
+    line = stage.swap[t];
   } else if (Object.hasOwn(stage.also, t)) {
     line = stage.also[t];
     if (!save.found[no].includes(t)) {
@@ -323,6 +382,8 @@ function judge() {
       sfx.found();
       tag = `別の読みかたを見つけた ${save.found[no].length} / ${Object.keys(stage.also).length}`;
     }
+  } else if (odds(t)) {
+    line = odds(t);
   } else {
     line = t.length > 18 ? 'うーん。声に出して読めません。' : HUH[huh % HUH.length].replace('{t}', t.replaceAll('/', '、'));
     huh += 1;
@@ -332,30 +393,62 @@ function judge() {
   if (tag) $('left').textContent = tag;
   $('live').textContent = `${spoken()}。${line}`;
 }
-function win() {
+/** 左右や縦横で同じにする紙: どこがちがうかを、読んで聞かせる */
+function odds(t) {
+  if (stage.mirror) {
+    const line = t.split('/').find((l) => mirror(l) !== l);
+    return line && `左から『${line}』、右からは『${mirror(line)}』。`;
+  }
+  if (!stage.square) return '';
+  const grid = see(stage.cells, s);
+  if (grid.length < 2 || grid[0].length < 2) return '';
+  if (grid.length !== grid[0].length) return `横が${grid[0].length}文字、縦が${grid.length}文字。同じ数にしたい。`;
+  const down = turn(grid).map((l) => l.join('').replaceAll(BLANK, ''));
+  const i = grid.findIndex((l, n) => l.join('') !== down[n]);
+  return i < 0 ? '' : `横は『${grid[i].join('')}』、縦は『${down[i]}』。`;
+}
+/** then のある紙の、1度めができた。進むのはボタンで */
+function half() {
   won = true;
-  mood(stage.opens ? 'calm' : 'glad');
-  const t = read(stage.cells, s);
-  const said = stage.ok[t] ?? Object.values(stage.ok)[0];
+  mood('glad');
+  const said = stage.ok[read(stage.cells, s)];
   $('ask').replaceChildren();
   react(said);
-  (stage.opens ? sfx.last : sfx.win)();
+  sfx.win();
+  cur = null;
+  foot();
+  waitNext();
+  $('live').textContent = `できました。${spoken()}。${nameOf(stage.who)}「${said.join('')}」`;
+}
+/** 折った指がそのままボタンに当たらないよう、少し待つ */
+function waitNext() {
+  $('next').disabled = true;
+  const from = stage;
+  setTimeout(() => {
+    if (from !== stage) return;
+    $('next').disabled = false;
+    if (document.activeElement === cv || document.activeElement === document.body) $('next').focus({ preventScroll: true });
+  }, 500);
+}
+function win() {
+  won = true;
+  const { opens, ok, who } = now();
+  mood(stage.opens ? 'calm' : 'glad');
+  const t = read(stage.cells, s);
+  const said = ok[t] ?? Object.values(ok)[0];
+  $('ask').replaceChildren();
+  react(said);
+  (opens ? sfx.last : sfx.win)();
   if (no >= 0) {
     save.done[no] = true;
     keep();
   }
   cur = null;
   foot();
-  $('next').disabled = true;
-  const now = stage;
-  setTimeout(() => {
-    if (now !== stage) return;
-    $('next').disabled = false;
-    if (document.activeElement === cv || document.activeElement === document.body) $('next').focus({ preventScroll: true });
-  }, 500);
-  $('live').textContent = `できました。${spoken()}。${nameOf(stage.who)}「${said.join('')}」`;
+  waitNext();
+  $('live').textContent = `できました。${spoken()}。${nameOf(who)}「${said.join('')}」`;
   const own = no < 0;
-  const text = own ? '折っただけです\nとどいた紙を、折って読みました' : `折っただけです\n${no + 1}枚め「${nameOf(stage.who)}」の紙を${stage.opens ? 'ひらいた' : `${s.log.length}回で折れた`}${tries > stage.folds ? `（${tries}回ためした）` : ''}\n別の読みかたは、ぜんぶで${odd()}こ`;
+  const text = own ? '折っただけです\nとどいた紙を、折って読みました' : `折っただけです\n${no < TOSHI ? `${no + 1}枚め` : `年の暮れの${no - TOSHI + 1}枚め`}「${nameOf(stage.who)}」の紙を${stage.then?.did ?? (stage.opens ? 'ひらいた' : `${s.log.length}回で折れた`)}${!stage.then && tries > stage.folds ? `（${tries}回ためした）` : ''}\n別の読みかたは、ぜんぶで${odd()}こ`;
   let image;
   try {
     if (!own) image = photo();
@@ -520,7 +613,7 @@ function guide() {
 }
 $('hint').onclick = () => {
   if (no === -2) return make(stage.lines.join('\n'));
-  if (won || busy || stage.opens) return;
+  if (won || busy || now().opens) return;
   if (no === -1) {
     const [first, end] = [stage.answer[0], stage.answer.at(-1)];
     return react(`残る字は、『${first}』ではじまって『${end}』で終わります。`);
@@ -528,7 +621,7 @@ $('hint').onclick = () => {
   // 折ったあとの紙からではなく、ひらいた紙から、次の1回を見せる
   const key = (w) => w.join();
   const mine = s.log.map((l) => key([l.axis, l.from, l.to]));
-  const fine = mine.every((m) => stage.way.some((w) => key(w) === m));
+  const fine = mine.every((m) => now().way.some((w) => key(w) === m));
   if (!fine) {
     react('ヒント: いったん全部ひらくと、出ます。');
     while (s.log.length) s = unfold(s);
@@ -538,7 +631,7 @@ $('hint').onclick = () => {
     foot();
     draw();
   }
-  const w = stage.way.find((q) => !s.log.some((l) => key([l.axis, l.from, l.to]) === key(q)));
+  const w = now().way.find((q) => !s.log.some((l) => key([l.axis, l.from, l.to]) === key(q)));
   if (!fine) react(stage.folds > 1 ? `ヒント: はじめは、この折りかた。` : 'ヒント: この折りかた。');
   else react(s.log.length ? 'ヒント: 次は、この折りかた。' : stage.folds > 1 ? 'ヒント: はじめは、この折りかた。' : 'ヒント: この折りかた。');
   mood('calm');
@@ -549,6 +642,7 @@ $('open').onclick = open;
 $('next').onclick = () => {
   if (no === -2) return send();
   if (no === -1) return make('');
+  if (won && !leg && stage.then) return second();
   if (no + 1 < STAGES.length) begin(no + 1);
   else make('');
 };
@@ -619,23 +713,28 @@ function shut() {
   backTo?.focus?.({ preventScroll: true });
 }
 function list() {
-  over(`<h2 id="cardTitle">紙をえらぶ</h2><div class="papers">${STAGES.map((q, i) => {
+  const paperOf = (q, i) => {
+    const free = isFree(i);
+    const n = i - packOf(i).from + 1;
     const all = Object.keys(q.also).length;
-    return `<button data-i="${i}" class="${save.done[i] ? 'done' : ''}"${isFree(i) ? '' : ' disabled'} aria-label="${i + 1}枚め ${isFree(i) ? nameOf(q.who) : 'まだ'}${save.done[i] ? ' 折れた' : ''}">${isFree(i) ? face(q.who, save.done[i] ? 'glad' : 'calm') : ''}${i + 1}<small>${save.done[i] && all ? `別 ${save.found[i].length}/${all}` : ''}</small></button>`;
-  }).join('')}</div><p>「別」は、たのまれたのとはちがうけれど、ちゃんと読めてしまう折りかた。</p><button class="btn" data-close>とじる</button>`);
+    return `<button data-i="${i}" class="${save.done[i] ? 'done' : ''}"${free ? '' : ' disabled'} aria-label="${i < TOSHI ? '' : '年の暮れの'}${n}枚め ${free ? nameOf(q.who) : 'まだ'}${save.done[i] ? ' 折れた' : ''}">${free ? face(q.who, save.done[i] ? 'glad' : 'calm') : ''}${n}<small>${save.done[i] && all ? `別 ${save.found[i].length}/${all}` : ''}</small></button>`;
+  };
+  const rows = PACKS.map((p, k) => `<h3>${k ? `年の暮れの${p.to - p.from}枚` : `はじめの${p.to}枚`}</h3>${k && !cleared(PACKS[0]) ? '<p>はじめの紙を1枚折ると、えらべます。</p>' : ''}<div class="papers">${STAGES.slice(p.from, p.to).map((q, i) => paperOf(q, i + p.from)).join('')}</div>`);
+  if (isAll(PACKS[0])) rows.reverse();
+  over(`<h2 id="cardTitle">紙をえらぶ</h2>${rows.join('')}<p>「別」は、たのまれたのとはちがうけれど、ちゃんと読めてしまう折りかた。</p><button class="btn" data-close>とじる</button>`);
   $('card').querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => begin(Number(b.dataset.i))));
 }
 $('goList').onclick = list;
 $('goMake').onclick = () => make('');
 $('goHelp').onclick = () =>
-  over('<h2 id="cardTitle">遊び方</h2><ul><li>紙の字を指でつまんで、横か縦に引く。引いた分だけ、あいだの字が下にかくれて、紙が折れる。</li><li>折れるのは、紙の全部。1行めの字をかくすと、下の行の同じ列もかくれる。</li><li>紙のはしをつまめば、はしの字もかくせる。</li><li>折れる回数は、紙ごとに決まっている。何度でもひらいて、やりなおせる。</li><li>たのまれたのとはちがう読みかたも、見つけると残る。</li></ul><p>キーボード: 矢印で場所、スペースでつまむ、矢印で引く、もう1度スペースで折る。Z で1つひらく。</p><button class="btn" data-close>とじる</button>');
+  over('<h2 id="cardTitle">遊び方</h2><ul><li>紙の字を指でつまんで、横か縦に引く。引いた分だけ、あいだの字が下にかくれて、紙が折れる。放すとかくれる所は、赤くなる。</li><li>折れるのは、紙の全部。1行めの字をかくすと、下の行の同じ列もかくれる。</li><li>紙のはしをつまめば、はしの字もかくせる。</li><li>折れる回数は、紙ごとに決まっている。何度でもひらいて、やりなおせる。</li><li>たのまれたのとはちがう読みかたも、見つけると残る。</li></ul><p>キーボード: 矢印で場所、スペースでつまむ、矢印で引く、もう1度スペースで折る。Z で1つひらく。</p><button class="btn" data-close>とじる</button>');
 $('go').onclick = () => {
   sfx.wake();
   if (came && !came.read) {
     came.read = true;
     return begin(-1, came);
   }
-  begin(cleared() === STAGES.length ? 0 : nextUp());
+  begin(nextUp());
 };
 function title() {
   stop();
@@ -643,7 +742,7 @@ function title() {
   app.dataset.screen = 'title';
   $('over').hidden = true;
   const n = cleared();
-  $('goNote').textContent = came && !came.read ? 'あなたに1枚とどいています' : n === STAGES.length ? `別の読みかた ${odd()}こ` : n ? `${nextUp() + 1}枚め` : '';
+  $('goNote').textContent = came && !came.read ? 'あなたに1枚とどいています' : n === STAGES.length ? `別の読みかた ${odd()}こ` : n ? (nextUp() < TOSHI ? `${nextUp() + 1}枚め` : `年の暮れの${nextUp() - TOSHI + 1}枚め`) : '';
   $('go').focus({ preventScroll: true });
 }
 $('home').onclick = title;
