@@ -386,6 +386,7 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'story:ii-soubetsukai', spot: '「やぐら」の二階', x: R, y: 456 },
       { ref: 'page:zukan/jikan/', spot: '時計の合わない家', x: TILE.w + L, y: 456, label: '時間の図鑑', kind: '見る' },
       { ref: 'page:lives/gilson-amaral/movie/', spot: '値段の上がる競り場', x: TILE.w + M, y: 456, label: 'ジルソンのムービー', kind: '見る' },
+      { ref: 'uso:jitensha', spot: '車輪が2つの自転車屋', x: TILE.w + R, y: 456, label: '川から帰ってきた自転車' },
     ],
   },
   {

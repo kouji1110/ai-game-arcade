@@ -7,7 +7,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const site = process.env.OG_SITE ?? 'http://localhost:3000';
 const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
 
-const ORDER = ['hikari', 'inazuma', 'oto', 'shizuku', 'kaki', 'ima', 'katatsumuri', 'hinata', 'takenoko', 'kisetsu', 'isshou', 'hokkyokusei', 'yama', 'umi'];
+const ORDER = ['hikari', 'inazuma', 'oto', 'shizuku', 'kaki', 'ima', 'katatsumuri', 'hinata', 'takenoko', 'kisetsu', 'isshou', 'mori', 'hokkyokusei', 'yama', 'umi'];
 /** The garden alone at one level, w x h, after `wait` ms. */
 async function garden(id, w, h, wait) {
   const page = await browser.newPage({ viewport: { width: w, height: h } });
@@ -36,6 +36,6 @@ async function strips(w, h, list, path, title = '') {
 }
 await Promise.all([
   strips(960, 960, [['kisetsu', 162, 10200], ['ima', 372, 2000], ['umi', 520, 9000], ['isshou', 800, 6500], ['hikari', 960, 5200]], 'public/zukan/jikan.jpg'),
-  strips(1200, 630, [['kisetsu', 388, 10200], ['ima', 530, 2000], ['umi', 650, 9000], ['isshou', 900, 6500], ['hikari', 1200, 5200]], 'public/og/pages/zukan-jikan.png', '<b>同じ庭を、ちがう1秒で見る。<small>1億分の1秒から1億年まで、14とおりの速さ</small></b>'),
+  strips(1200, 630, [['kisetsu', 388, 10200], ['ima', 530, 2000], ['umi', 650, 9000], ['isshou', 900, 6500], ['hikari', 1200, 5200]], 'public/og/pages/zukan-jikan.png', '<b>同じ庭を、ちがう1秒で見る。<small>1億分の1秒から1億年まで、15とおりの速さ</small></b>'),
 ]);
 await browser.close();

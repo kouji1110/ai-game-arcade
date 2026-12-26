@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LEVELS, YEAR, meanwhile, sayTime, follow, levelAt, whereAt } from '../src/lib/zukan/jikan';
-import { LIFE, catAt, lookAt, mixLook, seasonAt, sitting, skyAt } from '../src/lib/zukan/jikan-scene';
+import { LIFE, catAt, lookAt, mixLook, seasonAt, sitting, skyAt, woodAt } from '../src/lib/zukan/jikan-scene';
 
 describe('図鑑「時間」', () => {
   it('goes from the shortest second to the longest, and the counter says each as its heading does', () => {
@@ -34,6 +34,12 @@ describe('図鑑「時間」', () => {
       expect(now.length).toBeGreaterThanOrEqual(2);
       for (const p of now) expect(p.age).toBeLessThan(LIFE * 10);
     }
+  });
+
+  it('lets the wood have the garden for a thousand years, and a house stands at both ends of them', () => {
+    expect(woodAt(0)).toMatchObject({ stands: 1, wood: 0 });
+    expect(woodAt(5)).toMatchObject({ stands: 0, wood: 1 });
+    expect(woodAt(12.9)).toMatchObject({ stands: 1, wood: 0 });
   });
 
   it('never flickers: no level changes the light of the whole picture more than twice a second', () => {

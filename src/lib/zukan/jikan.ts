@@ -1,5 +1,5 @@
 /**
- * マニアック図鑑 第5巻「時間」 (/zukan/jikan/): one garden, looked at with fourteen different seconds.
+ * マニアック図鑑 第5巻「時間」 (/zukan/jikan/): one garden, looked at with fifteen different seconds.
  * `rate` is how much time passes in the garden during one second of the visitor's. Everything that moves in the
  * picture moves by the numbers here (jikan-scene.ts), so change a number only together with its source.
  */
@@ -34,6 +34,7 @@ export const LEVELS: readonly Level[] = [
   { id: 'takenoko', rate: DAY, time: '1日', see: 'たけのこが、飛び出してきます。', more: '1日に121cmのびた竹の記録があります。昼と夜は混ざり、太陽は白い帯になり、少ししか縁側にいない人は透けて見えます。', source: ['竹の記録の紹介', 'https://blogs.itmedia.co.jp/akinori/2010/04/121cm-4f15.html'], still: 3 },
   { id: 'kisetsu', rate: YEAR / 12, time: '1か月', see: '12秒で、1年です。', more: '月は1秒に1回みちて、欠けます。あなたのつめは、1秒に3mmのびています。', source: ['つめの速さ（Yaemsiri ほか 2010）', 'https://pubmed.ncbi.nlm.nih.gov/19744178/'], still: 7.4 },
   { id: 'isshou', rate: YEAR * 10, time: '10年', see: '人の一生が、8秒です。', more: '縁側にすわっている人を、だれか1人だけ見ていてください。ねこは、1秒半しかいません。', still: 6.4 },
+  { id: 'mori', rate: YEAR * 100, time: '100年', see: '庭が、2秒で森になります。', more: '住む人がいなくなると、草、松、どんぐりの木の順に入れかわっていきます。かかる年数は、場所で大きくちがいます。1300年前の法隆寺は、直す人がずっといたので、13秒たっても立っています。', source: ['文化庁・法隆寺の修理の歴史', 'https://online.bunka.go.jp/suisensyo/horyuji/MAINTEXT/4c1-j.html'], still: 4 },
   { id: 'hokkyokusei', rate: YEAR * 1000, time: '1000年', see: '北極星が、代わります。', more: '家はもうありません。黄色い丸は、星空が回るまん中。2万6000年でひと回りして、12秒後にはベガが北極星です。', source: ['NASA（英語）', 'https://science.nasa.gov/apod/?date=150508'], still: 5 },
   { id: 'yama', rate: YEAR * 1e5, time: '10万年', see: '海の底が、10秒でアルプスになります。', more: '南アルプスは、100万年ほど前には海の底でした。山が白くなるたびに、氷河期が1回すぎています。', source: ['国土交通省', 'https://www.mlit.go.jp/tagengo-db/common/001927666.pdf'], still: 8 },
   { id: 'umi', rate: YEAR * 1e8, time: '1億年', see: '海は、あと10秒ほどです。', more: '太陽は1億年に1%ずつ明るくなり、10億年から15億年で海が干上がると考えられています。宇宙ができてから今日までは、この速さで2分18秒です。', source: ['地球の未来（英語）', 'https://en.wikipedia.org/wiki/Future_of_Earth'], still: 7 },

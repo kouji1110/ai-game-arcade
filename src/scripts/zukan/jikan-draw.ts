@@ -1,5 +1,5 @@
 /** Draws the garden of 図鑑「時間」 on a 2D canvas. The numbers of every level come from lib/zukan/jikan-scene.ts; here is only how things look. */
-import { LIFE, UNIT, ease, mixRgb, sitting, type Look, type Rgb } from '../../lib/zukan/jikan-scene';
+import { LIFE, UNIT, ease, mixRgb, sitting, woodAt, type Look, type Rgb } from '../../lib/zukan/jikan-scene';
 
 type C = CanvasRenderingContext2D;
 export interface Stage { w: number; h: number; soil: number; phone: boolean }
@@ -160,6 +160,46 @@ function cedars(c: C, L: Look, t: number) {
   }
 }
 
+/** One tree of the wood, from its first year (`life` 0) to its last (1): a pine, or one that bears acorns. */
+function woodTree(c: C, x: number, y: number, size: number, life: number, n: number, pine: boolean) {
+  const k = size * ease(life * 2.4 + 0.08);
+  faded(c, ease(life * 9) * ease((1 - life) * 8), () => {
+    c.save(); c.translate(x, y); c.scale(k, k);
+    if (pine) {
+      line(c, '#7a4a38', 13, 'M0 2C-8-50 14-96 2-176');
+      line(c, '#7a4a38', 6, 'M4-104Q30-116 48-132M6-138Q-20-150-40-160');
+      for (const [dx, dy, r] of [[52, -138, 40], [-44, -166, 42], [6, -196, 54], [30, -172, 40], [-14, -124, 30]] as const) { c.fillStyle = n % 2 ? '#3d6549' : '#476f4c'; dot(c, dx, dy, r, r * 0.42); c.fillStyle = 'rgb(140 170 110 / 0.35)'; dot(c, dx - 6, dy - r * 0.16, r * 0.66, r * 0.16); }
+    } else {
+      line(c, '#54443c', 21, 'M0 4C4-40-4-80 0-124'); line(c, '#54443c', 10, 'M0-90Q-28-120-52-140M0-100Q30-126 50-150');
+      const tone = mixRgb([52, 92, 58], [98, 128, 62], rand(n + 0.4));
+      for (let i = 0; i < 9; i++) { const a = i * 2.4; const r = i ? 58 : 0; c.fillStyle = css(mixRgb(tone, i % 3 ? [30, 58, 44] : [168, 184, 96], i % 3 ? 0.16 : 0.2)); dot(c, Math.cos(a) * r, -186 + Math.sin(a) * r * 0.62, 48 + rand(n + i) * 14, 38 + rand(n + i * 2) * 10); }
+    }
+    c.restore();
+  });
+}
+/** Grass within years, pines within fifty, acorn trees over them within two hundred; and then one great tree falls and another stands in its light. */
+function wood(c: C, t: number, front: boolean) {
+  const { p, round, wood: far } = woodAt(t);
+  const cut = 1 - ease((p - 11.5) / 0.7);
+  if (!front) faded(c, ease((p - 0.25) / 0.3) * (1 - ease((p - 1.5) / 0.8)), () => { for (let n = 0; n < 130; n++) { const [x, y] = [-1000 + rand(n) * 2000, 164 + rand(n + 0.3) * 120]; line(c, n % 4 ? '#b9a869' : '#e9e0c2', 2.6, `M${x} ${y}q${4 + rand(n) * 8}-26 ${10 + rand(n + 0.7) * 12}-${34 + rand(n + 0.1) * 26}`); } });
+  const trees = Array.from({ length: 46 }, (_, n) => ({ n, y: 132 + ((n * 29) % 46) * 3.3 })).filter((o) => o.y > 226 === front).sort((a, b) => a.y - b.y);
+  for (const { n, y } of trees) {
+    const size = (0.66 + (y - 132) / 260) * (0.85 + rand(n + 0.6) * 0.35);
+    const x = -1120 + ((n * 487) % 2240) + rand(n) * 30;
+    if (front && Math.abs(x + 62) < 120) continue; // the stone basin stays in sight
+    // The pine that was first here.
+    const first = 0.45 + rand(n + 0.15) * 0.5;
+    if (n % 3 && p > first && p < first + 1.5) faded(c, cut, () => woodTree(c, x + 34, y, size * 0.85, (p - first) / 1.5, n, true));
+    const from = 1.1 + rand(n + 0.25) * 0.9;
+    if (p < from) continue;
+    // Two to four hundred years each, one after the other on the same place.
+    const span = 2 + rand(n + 0.35) * 2;
+    const age = (p - from) / span;
+    faded(c, cut, () => woodTree(c, x + Math.floor(age) * 23, y, size, age % 1, n + round * 7 + Math.floor(age) * 3, false));
+  }
+  if (!front) faded(c, 0.3 * far, () => { c.fillStyle = '#20382f'; c.fillRect(-1600, 120, 3200, 190); });
+}
+
 function tree(c: C, L: Look) {
   if (L.tree < 0.05) return;
   c.save(); c.translate(-235, 172); c.scale(L.tree, L.tree);
@@ -252,14 +292,16 @@ function cat(c: C, x: number, t: number, up: number, tone = 0) {
 }
 
 const BOWL = { x: -62, y: 214 };
-function basin(c: C, L: Look, ring: number) {
-  if (L.house <= 0.01) return;
-  faded(c, L.house, () => {
+function basin(c: C, L: Look, ring: number, moss = 0) {
+  const there = Math.max(L.house, moss > 0 ? 1 : 0);
+  if (there <= 0.01) return;
+  faded(c, there, () => {
     c.fillStyle = 'rgb(40 50 40 / 0.35)'; dot(c, BOWL.x + 6, 266, 66, 10);
     shape(c, '#8f9490', 'M-118 212Q-120 262-92 268H-32Q-4 262-6 212z'); shape(c, '#757c7a', 'M-62 268H-32Q-4 262-6 212H-30Q-26 250-62 268z');
     c.fillStyle = '#aab0aa'; dot(c, BOWL.x, 212, 56, 15); c.fillStyle = '#3d6f7a'; dot(c, BOWL.x, 214, 47, 11); c.fillStyle = 'rgb(214 236 232 / 0.45)'; dot(c, BOWL.x - 16, 211, 20, 3);
-    // The bamboo spout.
-    line(c, '#7f9150', 9, 'M-150 250V146M-154 154L-70 168'); line(c, '#a9b970', 2.5, 'M-152 246V150M-152 152L-72 165'); c.fillStyle = '#39452b'; dot(c, -68, 168.5, 2.4, 4);
+    // The bamboo spout: somebody has to make a new one every few years.
+    faded(c, 1 - moss * 3, () => { line(c, '#7f9150', 9, 'M-150 250V146M-154 154L-70 168'); line(c, '#a9b970', 2.5, 'M-152 246V150M-152 152L-72 165'); c.fillStyle = '#39452b'; dot(c, -68, 168.5, 2.4, 4); });
+    faded(c, moss, () => { c.fillStyle = '#6f8f3f'; dot(c, BOWL.x - 34, 216, 26, 9); dot(c, BOWL.x + 38, 219, 20, 8); dot(c, BOWL.x - 46, 236, 13, 17); dot(c, BOWL.x + 4, 266, 60, 7); c.fillStyle = '#8fae52'; dot(c, BOWL.x - 38, 213, 14, 4); });
     if (ring > 0) { c.strokeStyle = `rgb(230 246 242 / ${0.7 * (1 - ring)})`; c.lineWidth = 1.4; c.beginPath(); c.ellipse(BOWL.x, 214, 44 * ring, 10 * ring, 0, 0, PI2); c.stroke(); }
     faded(c, L.snow, () => { c.fillStyle = '#f4f8f8'; dot(c, BOWL.x, 209, 56, 13); });
   });
@@ -358,7 +400,17 @@ export function paint(c: C, s: Stage, f: Frame) {
   world(0.4); mountains(c, L);
   world(); land(c, L);
   faded(c, L.cedars, () => cedars(c, L, act('hokkyokusei')?.t ?? 0));
-  house(c, L, clockOf(main));
+  const left = act('mori');
+  if (left) {
+    // Nobody mends the roof: the house leans, sinks and is earth again.
+    const { stands, p } = woodAt(left.t);
+    const down = p < 6 ? (1 - stands) * left.a : 0;
+    const rise = p > 6 ? 1 - (1 - stands) * left.a : 1;
+    own('mori', (t) => wood(c, t, false));
+    c.save(); c.translate(400, 156); c.transform(1, 0, -down * 0.7, Math.max(0.02, (1 - down * 0.86) * rise), 0, 0); c.translate(-400, -156);
+    house(c, L, clockOf(main));
+    c.restore();
+  } else house(c, L, clockOf(main));
 
   // Life on the veranda.
   const lives = act('isshou');
@@ -373,7 +425,8 @@ export function paint(c: C, s: Stage, f: Frame) {
   tree(c, L);
   shoot(c, L.bamboo);
   const now = act('ima');
-  basin(c, L, now ? (now.t * 0.5) % 1 : 0);
+  basin(c, L, now ? (now.t * 0.5) % 1 : 0, left ? left.a * woodAt(left.t).wood : 0);
+  own('mori', (t) => wood(c, t, true));
   own('shizuku', (t) => crown(c, t));
   own('oto', (t) => {
     // 34 cm a second, from the water to the ear of the cat: about ten seconds.

@@ -87,6 +87,14 @@ const average: Partial<Look> = { top: [112, 160, 184], low: [232, 222, 186], lig
 /** Rises over `up` seconds, stands for `stay` and sinks back over 1.6. */
 const swell = (t: number, up: number, stay: number) => { const k = t % (up + stay + 1.6); return k < up ? k / up : k < up + stay ? 1 : 1 - ease((k - up - stay) / 1.6); };
 
+/** A hundred years a second: how much of the house stands (1 whole, 0 gone) and how far the wood has come. After twelve hundred years somebody clears it and builds again. */
+export const WOOD = 13;
+export function woodAt(t: number): { p: number; round: number; stands: number; wood: number } {
+  const p = t % WOOD;
+  const cleared = ease((p - 11.7) / 0.5);
+  return { p, round: Math.floor(t / WOOD), stands: Math.max(1 - ease((p - 0.45) / 0.75), ease((p - 12.1) / 0.6)), wood: ease((p - 0.35) / 1.6) * (1 - cleared) };
+}
+
 export function lookAt(i: number, t: number): Look {
   switch (LEVELS[i]!.id) {
     case 'hikari': return { ...BASE, ...skyAt(1), lamp: 0 };
@@ -107,6 +115,10 @@ export function lookAt(i: number, t: number): Look {
     }
     case 'kisetsu': return { ...BASE, ...average, ...seasonAt(t / 12), moon: 1, people: 0.3, cat: 0.5 };
     case 'isshou': return { ...BASE, ...average, leaf: [128, 130, 56], leaves: 0.85, fruit: 0.3, ground: [150, 156, 88], side: 1, tree: 0.8 + 0.35 * clamp(t / 24), people: 0, cat: 0.7 };
+    case 'mori': {
+      const { stands, wood } = woodAt(t);
+      return { ...BASE, ...average, leaf: [128, 130, 56], leaves: 0.85, fruit: 0, ground: mixRgb([150, 160, 92], [84, 108, 62], wood), light: 0.9 - 0.1 * wood, side: 0.35, tree: 1.05 * (1 - ease(wood * 1.4)), house: 0.02 + 0.98 * ease(stands * 4), people: 0, cat: 0 };
+    }
     case 'hokkyokusei': return { ...BASE, ...average, top: [22, 34, 74], low: [104, 112, 140], light: 0.42, band: 0.12, stars: 1, house: 0, people: 0, cat: 0, tree: 0, leaves: 0, fruit: 0, ground: [86, 118, 70], cedars: 1 };
     case 'yama': {
       const up = swell(t, 10, 4);

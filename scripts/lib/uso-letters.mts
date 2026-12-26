@@ -7,7 +7,7 @@ export const HAND_FONTS: Record<UsoHand, [name: string, weight: number]> = {
   child: ['yomogi', 400],
   pen: ['klee-one', 600],
 };
-const TRUTHS: Record<string, string> = { bucho: 'BuchoTruth', funa: 'FunaTruth', yukidaruma: 'YukidarumaTruth', tokei: 'TokeiTruth', tebukuro: 'TebukuroTruth', hachiji: 'HachijiTruth' };
+const TRUTHS: Record<string, string> = { bucho: 'BuchoTruth', funa: 'FunaTruth', yukidaruma: 'YukidarumaTruth', tokei: 'TokeiTruth', tebukuro: 'TebukuroTruth', hachiji: 'HachijiTruth', jitensha: 'JitenshaTruth' };
 const wide = (s: string) => s.replace(/\d/g, (d) => String.fromCharCode(d.charCodeAt(0) + 0xfee0));
 
 /** Every letter each hand writes in a case: titles, lines and times of its records, and the papers after the answer. */

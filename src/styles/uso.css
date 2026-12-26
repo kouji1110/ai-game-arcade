@@ -457,6 +457,11 @@ body:has(.uso-bar:not([hidden])) .radio-mini {
   line-height: 1.15;
 }
 
+/* A word instead of a number: it may not break in the middle. */
+.uso-sum li b.is-word {
+  font-size: clamp(1.35rem, 5.6vw, 2.6rem);
+  white-space: nowrap;
+}
 .uso-sum li small {
   color: var(--muted);
   font-size: var(--fs-sm);

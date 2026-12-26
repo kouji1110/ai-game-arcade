@@ -1,5 +1,6 @@
 /** The page of a mystery begins on a wall in the colour its poster has at the edge (mystery-posters/<slug>.html). */
 export const MYSTERY_WALLS: Record<string, string> = {
+  jitensha: '#cfe6d6',
   hachiji: '#3a2351',
   bucho: '#1b3d7f',
   funa: '#42a2ba',

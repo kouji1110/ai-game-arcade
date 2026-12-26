@@ -12,6 +12,7 @@ const base = import.meta.env.BASE_URL;
 const wall = publishedUso().toSorted((a, b) => a.minutes - b.minutes);
 /** The wall behind each case when it is the large one: the ground of its poster, dark enough for white words. */
 const WALLS: Record<string, string | undefined> = {
+  jitensha: '#2a5f5c',
   hachiji: '#3a2350',
   tebukuro: '#1f4a45',
   tokei: '#1d2b4f',

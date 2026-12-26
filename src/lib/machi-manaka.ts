@@ -9,10 +9,8 @@
 import type { Shape } from './machi-ground';
 import { GLOW, INK, at, circ, hung, land, light, lights, line, pane, path, put, rect, words } from './machi-pen';
 
-type Empty = 'yu' | 'neko' | 'tamago';
-export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [1320, 456, 'tamago'],
-];
+type Empty = 'neko' | 'tamago';
+export const FREE: readonly (readonly [number, number, Empty])[] = [];
 
 /** The two sides of the core: feet stand here. */
 const TOP = 196;
@@ -208,6 +206,17 @@ function gilson(x: number, y: number) {
   lights.push(rect(x - 14, y - 36, 28, 36, '#ffcf7a55', 2));
 }
 
+/** 川から帰ってきた自転車: 店の前が2つの大きな車輪。軒先に、かごのある自転車 */
+function jitensha(x: number, y: number) {
+  put(rect(x - 72, y - 74, 128, 75, '#cfe6d6') + path(`M${x - 84} ${y - 70}l14-24H${x + 54}l14 24Z`, '#17324d') + rect(x - 60, y - 90, 104, 18, '#fffaf0', 3) + words(x - 8, y - 76, '自転車', 14, '#17324d'));
+  for (const dx of [-40, 26]) {
+    put(circ(x + dx, y - 28, 27, '#17324d') + circ(x + dx, y - 28, 21, '#8fc7d6') + line(`M${x + dx - 21} ${y - 28}h42M${x + dx} ${y - 49}v42M${x + dx - 15} ${y - 43}l30 30M${x + dx + 15} ${y - 43}l-30 30`, '#ffffff', 2) + circ(x + dx, y - 28, 5, '#f0502a'));
+    lights.push(circ(x + dx, y - 28, 21, '#ffd45c55'));
+  }
+  put(line(`M${x - 40} ${y - 28}l14-32H${x + 14}l12 32M${x + 14} ${y - 60}L${x - 8} ${y - 28}H${x - 40}M${x - 26} ${y - 60}l18 32M${x + 14} ${y - 60}l-3-9h9`, '#f0502a', 5));
+  person(x + 76, y, '#22365a', SKIN[2], INK, `M${x + 68} ${y - 31}l-10 8M${x + 84} ${y - 31}l4 13`);
+}
+
 export function drawManaka() {
   land(rect(-720, 0, 2880, 560, EARTH));
   land(rect(-720, 40, 2880, 480, AIR_HOT) + rect(-720, TOP, 2880, UNDER - TOP, '#f59a2e'));
@@ -220,7 +229,7 @@ export function drawManaka() {
     at(ref);
     draw(x, y);
   }
-  for (const [ref, x, draw] of [['page:lives/ravi-menon/movie/', 122, ravi], ['page:lives/park-minjun/movie/', 362, minjun], ['story:ii-soubetsukai', 600, soubetsukai], ['page:zukan/jikan/', 842, jikan], ['page:lives/gilson-amaral/movie/', 1082, gilson]] as const) {
+  for (const [ref, x, draw] of [['page:lives/ravi-menon/movie/', 122, ravi], ['page:lives/park-minjun/movie/', 362, minjun], ['story:ii-soubetsukai', 600, soubetsukai], ['page:zukan/jikan/', 842, jikan], ['page:lives/gilson-amaral/movie/', 1082, gilson], ['uso:jitensha', 1320, jitensha]] as const) {
     at(ref);
     hung(x, 456, () => draw(x, 456));
   }

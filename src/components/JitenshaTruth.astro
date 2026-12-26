@@ -1,0 +1,52 @@
+---
+import { radioPath } from '../lib/paths';
+/** What really happened in 「川から帰ってきた自転車」. Rendered into a sealed payload. */
+const base = import.meta.env.BASE_URL;
+const FROST = Array.from({ length: 22 }, (_, i) => 6 + i * 9.6);
+---
+
+<section class="uso-sum" aria-label="霜の答え合わせ">
+  <ol>
+    <li><span>橋の上</span><b class="is-word">霜あり</b><small>空がよく見える</small></li>
+    <li><span>橋の下のタクシー</span><b class="is-word">霜なし</b><small>まどが白くならない</small></li>
+    <li><span>橋の下の自転車</span><b class="is-word">霜なし</b><small>サドルも白くならない</small></li>
+  </ol>
+  <div class="uso-bag">
+    <svg viewBox="0 0 216 112" role="img" aria-label="橋の上には霜、橋の下には霜がない">
+      <rect width="216" height="112" fill="#1d2a44" />
+      <path d="M0 44H216V56H0ZM34 56V112H46V56ZM170 56V112H182V56Z" fill="#8d95a6" />
+      <path d="M0 98H216V112H0Z" fill="#4a4338" />
+      {FROST.map((x) => <path d={`M${x} 44v-7M${x - 3} 40h6`} stroke="#fff" stroke-width="1.6" />)}
+      {FROST.filter((x) => x < 24 || x > 192).map((x) => <path d={`M${x} 98v-7M${x - 3} 94h6`} stroke="#fff" stroke-width="1.6" />)}
+      <g fill="none" stroke="#ffe500" stroke-width="3"><circle cx="86" cy="86" r="11" /><circle cx="126" cy="86" r="11" /><path d="M86 86L98 66H118L126 86H104L98 66M118 66l-3-8h8M94 62h9" /></g>
+    </svg>
+    <p>晴れた夜、地面や車の熱は<strong>空へにげていきます</strong>。にげたぶんだけ冷えて、霜がつきます。橋の下では橋がふとんの代わりになって、熱がにげません。だから、霜がおりません。</p>
+  </div>
+</section>
+
+<section class="uso-truth">
+  <h2>川の自転車のほんとうのこと</h2>
+  <div class="uso-truth-text">
+    <p>直したのはワタルさんでした。</p>
+    <p>大水のあと、ワタルさんは学校の帰りに毎日、川岸を歩きました。11月8日、向こう岸のアシの中にかごの取っ手だけが見えました。自転車屋まで引きずっていくのに、2時間かかりました。</p>
+    <p>沼田さんは、見るなり「もう走らないよ」と言いました。それから、店のすみをひと坪あけました。</p>
+    <p>手はいちども貸しませんでした。やり方だけ、となりでもう1台の古い自転車でやって見せました。部品の代金はワタルさんが貯金箱からはらいました。かごの竹だけは、どうしても1本折れていて、2人で竹やぶへ行きました。</p>
+    <p>「だれが直したかは言わないでください」と、ワタルさんは言いました。「三浦さんは、きっとまた、いいのよ、って言うから」</p>
+    <p>沼田さんは約束しました。役場の人が来たとき、だまっていればよかったのに、心配になってひとこと多く言いました。40年、朝は店の中にいたので、橋の下に霜がおりないことは、知りませんでした。</p>
+    <p>けさは2人で店を出て、沼田さんは角で待っていました。門の前まで押して行ったのは、ワタルさん1人です。</p>
+    <p>ベルが鳴ったのはスタンドを立てるとき、ひじが当たったからです。</p>
+  </div>
+  <div class="uso-after">
+    <div class="uso-doc is-tegami is-pen">
+      <p class="uso-doc-from">12月24日、ワタルさんの家のポストに</p>
+      <div class="uso-sheet"><p class="uso-after-note">ワタルくんへ。<br />自転車が前より軽くなりました。<br />坂の上の図書館まで、行けるかもしれません。<br />でも、ひとりだとこわいので、<br />うしろから来てください。<br />追いつけないと思います。<br />三浦</p></div>
+    </div>
+    <div class="uso-doc is-kansoku">
+      <p class="uso-doc-from">観測小屋の記録・12月24日</p>
+      <div class="uso-sheet"><p class="uso-after-note">15:20 坂。自転車1台、のぼる。人1人、うしろを走る。<br />15:24 自転車、とまって待つ。</p></div>
+    </div>
+  </div>
+  <p class="uso-end">自転車屋のシャッターのはり紙は、「年内でしめます」の「年内」が線で消されていました。</p>
+  <p class="uso-end">川ぞいの道はあけておきます。元日の凧あげも、いつもどおりです。</p>
+  <p class="uso-town">この町の話は、<a href={radioPath(base)}>となり町ラジオ</a>でも毎日流れています。</p>
+</section>

@@ -3,7 +3,7 @@
  * だれも、わざとではない。足あとは砂の絵そのものに押すので、熊手でならすまで残る。
  */
 const TAU = Math.PI * 2;
-export const KINDS = ['cat', 'post', 'mole', 'robot', 'turtle'];
+export const KINDS = ['cat', 'post', 'mole', 'robot', 'turtle', 'golf'];
 /** 3人通ったら、お寺の人が来る。ただし、だれかが筋を引いているあいだは来ない（秒） */
 const QUIET = 25;
 
@@ -178,6 +178,19 @@ export function makeGuests({ W, H, GARDEN, SAND, L, SH, sand, first, smoothFill,
       o.do = 'go';
       o.hide = 0;
       o.shut = 0;
+    },
+    /** ゴルフの人: 砂の庭を、いつもの砂地だと思っている。あとかたづけは、とてもていねい */
+    golf(o) {
+      crossing(o, 90);
+      o.do = 'fly';
+      o.spot = clearSpot(115);
+      o.from = [o.x < 0 ? -60 : W + 60, lr(0, H)];
+      o.aim = Math.atan2(o.exit[1] - o.spot[1], o.exit[0] - o.spot[0]);
+      // 球の横に、球のほうを向いて立つ
+      o.stand = [o.spot[0] - Math.cos(o.aim + Math.PI / 2) * 62, o.spot[1] - Math.sin(o.aim + Math.PI / 2) * 62];
+      o.shots = 0;
+      o.club = -0.25;
+      o.ball = null;
     },
     /** お寺の人: うしろ向きに歩いて引くので、足あとが残らない */
     monk(o) {
@@ -422,6 +435,84 @@ export function makeGuests({ W, H, GARDEN, SAND, L, SH, sand, first, smoothFill,
         dent(...at(o, 20, s * 40), 9, 5, o.a + s * 0.7, 0.8);
         dent(...at(o, -26, s * 36), 7, 5, o.a - s * 0.7, 0.8);
       });
+      return false;
+    },
+    golf(o, dt) {
+      const spike = (s) => {
+        const [x, y] = at(o, 4, s * 15);
+        dent(x, y, 14, 7, o.a, 0.9);
+      };
+      const [bx, by] = o.spot;
+      const next = (what) => {
+        o.do = what;
+        o.t = 0;
+      };
+      if (o.do === 'fly') {
+        const k = Math.min(1, o.t / 1.5);
+        o.ball = [o.from[0] + (bx - o.from[0]) * k, o.from[1] + (by - o.from[1]) * k, 260 * 4 * k * (1 - k)];
+        if (k === 1) {
+          dent(bx, by, 15, 13, 0, 1);
+          for (let a = 0; a < TAU; a += 0.8) puff(bx, by, a, 1);
+          next('come');
+        }
+      } else if (o.do === 'come') {
+        if (o.t < 1) return false;
+        if (walk(o, ...o.stand, 135, dt, 40)) next('look');
+        feet(o, 46, spike);
+      } else if (o.do === 'look') {
+        // 球を見て、行き先を見て、また球を見る
+        o.a = turnTo(o.a, o.aim + Math.PI / 2, dt * 6);
+        o.look = o.t < 0.8 ? 0 : o.t < 1.9 ? -1.25 : 0;
+        o.club = -0.25 + Math.sin(o.t * 9) * 0.09;
+        if (o.t > 2.8) next('swing');
+      } else if (o.do === 'swing') {
+        const was = o.club;
+        o.look = 0;
+        o.club = o.t < 0.9 ? -0.25 - (o.t / 0.9) * 2.1 : Math.min(2.1, -2.35 + (o.t - 0.9) * 19);
+        if (was < 0 && o.club >= 0 && o.t > 0.9) {
+          o.shots += 1;
+          for (let i = 0; i < 16; i++) puff(bx + lr(-8, 8), by + lr(-8, 8), o.aim + lr(-0.5, 0.5), 2);
+          for (let i = -3; i <= 3; i++) scratch(bx, by, o.aim + i * 0.17, i * 3, lr(34, 62));
+          dent(bx, by, 26, 15, o.aim, 1);
+          next(o.shots === 1 ? 'up' : 'away');
+        }
+      } else if (o.do === 'up') {
+        // 1打めは、まっすぐ上がって、まっすぐ落ちてくる
+        o.club = 2.1;
+        o.look = 0;
+        const k = Math.min(1, o.t / 1.7);
+        o.ball = [bx, by, 330 * 4 * k * (1 - k)];
+        if (k === 1) {
+          if (!o.fell) for (let a = 0; a < TAU; a += 1) puff(bx, by, a, 1);
+          o.fell = true;
+          if (o.t > 2.7) next('look');
+        }
+      } else if (o.do === 'away') {
+        o.club = 2.1;
+        const k = o.t / 1.6;
+        o.ball = k < 1 ? [bx + Math.cos(o.aim) * W * k, by + Math.sin(o.aim) * W * k, 300 * 4 * k * (1 - k * 0.7)] : null;
+        o.look = -1.25;
+        if (o.t > 2.2) next('tidy');
+      } else if (o.do === 'tidy') {
+        // 自分のしたことを、ぜんぶ平らにしてから帰る。筋もいっしょに消える
+        o.look = 0;
+        o.pull = Math.min(1, o.t * 2);
+        const here = o.t < 3.2;
+        if (here) {
+          o.a = turnTo(o.a, Math.atan2(by - o.y, bx - o.x) + Math.sin(o.t * 5) * 0.55, dt * 8);
+          onSand(() => smoothFill(() => sand.arc(...at(o, 66 + Math.sin(o.t * 9) * 16, 0), 34, 0, TAU)));
+          return false;
+        }
+        walk(o, ...o.home, 120, dt, 40, true);
+        onSand(() => smoothFill(() => sand.arc(...at(o, 74, 0), 37, 0, TAU)));
+        if (!inside(o.x, o.y, -34)) next('bow');
+      } else {
+        o.bow = Math.sin(Math.min(1, o.t / 1.6) * Math.PI);
+        if (o.t > 2) {
+          o.x += (o.home[0] < 0 ? -1 : 1) * 160 * dt;
+          return o.t > 3;
+        }
+      }
       return false;
     },
     monk(o, dt) {
@@ -703,6 +794,53 @@ export function makeGuests({ W, H, GARDEN, SAND, L, SH, sand, first, smoothFill,
         }
       }
     },
+    golf(c, o) {
+      if (o.do === 'fly') return;
+      const step = o.do === 'come' || (o.do === 'tidy' && o.t > 3.2) ? Math.sin(o.run / 15) : 0;
+      for (const s of [-1, 1]) {
+        el(c, step * s * 22 + 4, s * 15, 17, 8, 0, '#fdfdfa');
+        el(c, step * s * 22 - 1, s * 15, 9, 7, 0, '#c65a3a');
+      }
+      const f = (o.bow ?? 0) * 24;
+      c.save();
+      c.rotate(o.do === 'swing' || o.do === 'up' || o.do === 'away' ? o.club * 0.25 : 0);
+      el(c, 0, 0, 24, 44, 0, '#e58aa0');
+      el(c, -4, 0, 13, 33, 0, '#efa3b5');
+      c.restore();
+      if (o.do === 'tidy') {
+        const r = 40 + Math.sin(o.t * 9) * (o.t < 3.2 ? 14 : 3);
+        c.fillStyle = '#8a8f96';
+        c.fillRect(20, -3, r + 14, 6);
+        c.fillStyle = '#4c5058';
+        c.fillRect(r + 30, -32, 9, 64);
+        for (let y = -30; y <= 30; y += 10) c.fillRect(r + 38, y - 2, 8, 4);
+        for (const s of [-1, 1]) el(c, 26, s * 14, 20, 8, -s * 0.6, '#e5b48f');
+      } else if (o.do !== 'bow') {
+        // くらぶは、体のまわりを回る
+        c.save();
+        c.rotate(-o.club);
+        for (const s of [-1, 1]) el(c, 24, s * 12, 20, 8, -s * 0.55, '#e5b48f');
+        el(c, 38, 0, 8, 8, 0, '#fdfdfa');
+        c.fillStyle = '#5a5f68';
+        c.fillRect(38, -2, 30, 4);
+        c.fillStyle = '#2e3138';
+        c.fillRect(62, -12, 9, 17);
+        c.restore();
+      } else for (const s of [-1, 1]) el(c, 8, s * 40, 9, 16, 0, '#e5b48f');
+      c.save();
+      c.translate(f, 0);
+      o.head = (o.head ?? 0) + ((o.look ?? 0) - (o.head ?? 0)) * 0.14;
+      c.rotate(o.head);
+      el(c, 1, 0, 18, 18, 0, '#4b3a30');
+      el(c, 18, 0, 15, 17, 0, '#ffffff');
+      el(c, 3, 0, 19, 19, 0, '#f6f7f4');
+      c.strokeStyle = '#2f7d5b';
+      c.lineWidth = 4;
+      c.beginPath();
+      c.arc(3, 0, 16, -1.2, 1.2);
+      c.stroke();
+      c.restore();
+    },
     monk(c, o) {
       const w = Math.sin(o.run / 24);
       for (const s of [-1, 1]) el(c, w * s * 22 - 4, s * 15, 16, 8, 0, '#e9e4d8');
@@ -727,14 +865,14 @@ export function makeGuests({ W, H, GARDEN, SAND, L, SH, sand, first, smoothFill,
     },
   };
   /** 影は、同じ形を黒くせず、うすい楕円で足もとに落とす */
-  const SHADE = { cat: [52, 24, 14], post: [34, 54, 34], robot: [52, 52, 9], turtle: [50, 42, 11], monk: [34, 50, 34] };
+  const SHADE = { cat: [52, 24, 14], post: [34, 54, 34], robot: [52, 52, 9], turtle: [50, 42, 11], golf: [30, 46, 34], monk: [34, 50, 34] };
   function paint(c) {
     for (const p of puffs) {
       c.fillStyle = `rgb(${SAND[0] - 26},${SAND[1] - 28},${SAND[2] - 34})`;
       c.fillRect(p.x, p.y, 4, 4);
     }
     if (!g) return;
-    const sh = SHADE[g.kind];
+    const sh = g.do === 'fly' ? null : SHADE[g.kind];
     if (sh) {
       c.save();
       c.translate(g.x + SH.x * sh[2], g.y + SH.y * sh[2]);
@@ -747,6 +885,14 @@ export function makeGuests({ W, H, GARDEN, SAND, L, SH, sand, first, smoothFill,
     c.rotate(g.a);
     draw[g.kind](c, g);
     c.restore();
+    if (g.ball) {
+      const [x, y, up] = g.ball;
+      el(c, x + SH.x * (4 + up * 0.5), y + SH.y * (4 + up * 0.5), 9, 7, 0, 'rgba(30,25,22,0.35)');
+      const r = 9 + up / 26;
+      el(c, x, y - up * 0.25, r, r, 0, '#ffffff');
+      el(c, x + r * 0.2, y - up * 0.25 + r * 0.24, r * 0.66, r * 0.62, 0, '#e6e9ea');
+      el(c, x - r * 0.18, y - up * 0.25 - r * 0.16, r * 0.6, r * 0.58, 0, '#ffffff');
+    }
     if (g.kind === 'post' && g.do === 'oh' && g.t > 0.35) {
       const x = Math.min(W - 130, Math.max(130, g.x + 70)), y = Math.max(76, g.y - 108);
       c.fillStyle = '#fffdf6';
