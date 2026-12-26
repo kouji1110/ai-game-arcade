@@ -1,0 +1,139 @@
+/* 絵で作る・みんなで: 同じ部屋の壁に、紙をはってかく。お題は、書体に入れると重くなるので端末の太い字。 */
+:root { --sans: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.t-menu .pair .btn { padding-inline: 14px; gap: 6px; }
+
+[data-screen='kaku'] #room { display: none; }
+#kaku {
+  grid-area: 2 / 1 / 4 / 2;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  overflow-y: auto;
+  padding: 14px 16px max(14px, env(safe-area-inset-bottom));
+  background: radial-gradient(circle at 50% 34%, #f6efe0, var(--wall) 74%);
+  color: var(--on-hi);
+  text-align: center;
+}
+#kaku > .row { width: min(100%, 460px); margin-top: auto; }
+#kaku .row .btn { flex: 1 1 0; min-height: 54px; font-size: 17px; }
+#kaku .btn:not(.main) { background: #8a7a68; color: var(--text); }
+#kaku button:focus-visible, #ate button:focus-visible { outline: 3px solid #14181a; outline-offset: 0; box-shadow: 0 0 0 6px #fff; }
+#kaku h2 { margin: 0; font: 400 clamp(32px, 9vw, 52px)/1.15 var(--head); }
+#kaku svg { fill: var(--on-hi); }
+#kaku p { margin: 0; }
+.k-ask { font: 400 22px/1.35 var(--head); }
+.k-ask small { font: 700 14px/1.6 var(--sans); }
+.k-note { font-weight: 700; font-size: 14px; }
+
+.k-rule { margin: auto 0; display: grid; gap: 18px; width: min(100%, 460px); }
+.k-rule ol { margin: 0; padding: 0; list-style: none; counter-reset: k; display: grid; gap: 12px; text-align: left; font-weight: 700; }
+.k-rule li { counter-increment: k; display: grid; grid-template-columns: 34px 1fr; }
+.k-rule li::before { content: counter(k); font: 400 28px/1 var(--head); }
+.k-count { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: min(100%, 460px); }
+.k-count .btn { padding: 0; min-height: 58px; border-radius: 12px; }
+#kaku .k-count .btn { background: var(--hi); color: var(--on-hi); font-size: 18px; }
+
+.k-faces { margin: auto 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 18px 10px; width: min(100%, 560px); }
+@media (max-width: 500px) { .k-faces:has(> :nth-child(4):last-child) { grid-template-columns: 1fr 1fr; } }
+.k-faces svg { width: min(100%, 100px); display: block; margin: 0 auto 4px; }
+.k-faces b { font: 400 18px/1.3 var(--head); white-space: nowrap; }
+
+.k-hand { margin: auto 0; display: grid; justify-items: center; gap: 14px; font-weight: 700; }
+.k-hand svg { width: min(46vw, 28vh, 220px); }
+.k-topics { margin: auto 0; display: grid; gap: 12px; width: min(100%, 360px); }
+#kaku .k-topics .btn { min-height: 74px; font: 800 24px/1.2 var(--sans); border-radius: 14px; background: var(--on-hi); color: var(--text); }
+
+.k-head { width: min(100%, 460px); display: grid; gap: 8px; }
+.k-what { font: 400 21px/1.3 var(--head); }
+.k-what b { font: 800 26px/1.2 var(--sans); margin-right: 4px; }
+.k-time { height: 8px; border-radius: 8px; background: rgb(26 23 20 / 0.16); overflow: hidden; }
+.k-time i { display: block; height: 100%; width: 100%; border-radius: 8px; background: var(--on-hi); transition: width 0.2s linear; }
+.k-time i.is-low { background: #d8431a; }
+.k-pad { flex: 1 1 0; min-height: 200px; width: 100%; display: grid; place-items: center; container-type: size; }
+.k-pad canvas { width: min(100cqw, 100cqh, 620px); height: min(100cqw, 100cqh, 620px); background: #fffaf0; border-radius: 4px; touch-action: none; cursor: crosshair; }
+.k-say { font-weight: 700; font-size: 14px; min-height: 1.6em; }
+.k-tools { display: flex; justify-content: center; }
+#kaku .seg { color: var(--text); }
+
+.k-end { width: min(100%, 720px); display: grid; gap: 16px; }
+.k-points { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; }
+.k-points li { display: flex; align-items: center; gap: 6px; font: 400 24px/1 var(--head); }
+.k-points b { font-weight: 400; white-space: nowrap; }
+.k-points svg { width: 44px; }
+.k-shelf { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.k-shelf button { padding: 12px 8px; border-radius: 10px; background: #fffaf0; color: var(--on-hi); }
+.k-shelf span { display: flex; justify-content: center; gap: 8px; }
+.k-shelf svg { width: 44%; max-width: 104px; }
+.k-shelf b { display: block; margin-top: 6px; font: 800 16px/1.3 var(--sans); }
+.k-shelf small { font-size: 13px; font-weight: 700; color: #5d5245; }
+
+/* 当てる所 */
+#ate {
+  position: relative;
+  grid-row: 3;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 150px;
+  padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+  background: var(--panel);
+  text-align: center;
+}
+#ateBody { width: min(100%, 520px); display: grid; gap: 8px; justify-items: center; }
+#ateBody p { margin: 0; }
+#ateBody .row { width: 100%; }
+#ateBody .row .btn { flex: 1 1 0; min-height: 54px; }
+#ateBody .a-got { min-height: 92px; font: 400 32px/1 var(--head); border-radius: 18px; flex: 2 1 0; }
+.a-ask { font-weight: 700; }
+.a-word { font: 800 23px/1.3 var(--sans); }
+.a-faces { display: flex; justify-content: center; gap: 6px; width: 100%; }
+.a-faces button { flex: 1 1 0; max-width: 92px; padding: 6px 2px 4px; border-radius: 12px; background: var(--wall); color: var(--on-hi); }
+.a-faces svg { width: min(100%, 46px); display: block; margin: 0 auto; fill: var(--on-hi); }
+.a-faces b { font-size: 13px; }
+.a-line { min-height: 44px; padding: 0 16px; background: transparent; font-weight: 700; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
+.a-both { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+.a-both b { display: block; font: 800 19px/1.3 var(--sans); }
+.a-both small { font-size: 13px; line-height: 1.4; display: block; color: var(--sub); }
+.a-points { display: flex; justify-content: center; gap: 12px; }
+.a-points span { display: flex; align-items: center; gap: 4px; font: 400 20px/1 var(--head); }
+.a-points svg { width: 24px; fill: var(--text); }
+
+@media (max-height: 700px) and (orientation: portrait) {
+  .t-menu .pair b { font-size: 19px; }
+  .t-menu .pair .btn { padding-inline: 10px; }
+  #kaku { gap: 6px; padding-top: 8px; }
+  .k-rule { gap: 10px; }
+}
+@media (min-width: 760px) and (min-height: 600px) {
+  #kaku { font-size: 18px; }
+  .k-ask { font-size: 27px; }
+  .k-ask small, .k-note, .k-say { font-size: 16px; }
+  .k-rule, .k-count { width: min(100%, 560px); }
+  .a-faces b, .a-both small { font-size: 14px; }
+}
+/* 横に持ったスマホ: 板を左、道具を右に */
+@media (max-height: 560px) and (orientation: landscape) {
+  .t-menu .pair { display: contents; }
+  #kaku h2 { font-size: 28px; }
+  .k-rule { gap: 6px; margin: 0; }
+  .k-rule br { display: none; }
+  .k-rule ol { gap: 4px; }
+  .k-count .btn { min-height: 46px; }
+  .k-hand { gap: 6px; }
+  .k-hand svg { width: 22vh; }
+  .k-topics { grid-template-columns: repeat(3, 1fr); width: min(100%, 640px); }
+  #kaku .k-topics .btn { font-size: 21px; padding-inline: 6px; }
+  #kaku:has(.k-pad) { display: none; }
+  [data-screen='kaku'] #kaku:has(.k-pad) { display: grid; grid-template: auto 1fr auto auto / minmax(0, 1fr) 270px; gap: 6px 16px; }
+  .k-pad { grid-area: 1 / 1 / 5 / 2; min-height: 0; height: 100%; }
+  .k-head, .k-say, .k-tools, #kaku:has(.k-pad) > .row { grid-column: 2; width: 100%; margin: 0; }
+  .k-say { align-self: end; }
+  .seg button { padding-inline: 12px; }
+  #ate { min-height: 0; padding-block: 6px; }
+  #ateBody { gap: 4px; }
+  #ateBody .a-got { min-height: 48px; font-size: 24px; }
+  #ateBody .row .btn { min-height: 44px; }
+  .a-faces svg { width: 30px; }
+}

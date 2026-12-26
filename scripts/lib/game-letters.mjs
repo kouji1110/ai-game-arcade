@@ -81,7 +81,7 @@ export const GAME_LETTERS = [
   // 月見の字には漢字がほとんどないので、「聞く」の「聞」だけ端末の細い字になっていた。漢字は太い丸い字で足す
   { slug: 'tabeta-no-wa', file: 'kanji', font: 'zen-maru-gothic', weight: 900, from: ['index.html', 'game.js', 'logic.js', 'words.js'], only: /[\u3400-\u9fff]/ },
   { slug: 'futon-made', file: 'drop', font: 'mochiy-pop-one', weight: 400, more: said('futon-made', ['index.html', 'game.js', 'words.js', 'draw.js']) },
-  { slug: 'mae-neko-yoko-sakana', file: 'kage', font: 'zen-antique', weight: 400, more: said('mae-neko-yoko-sakana', ['index.html', 'game.js', 'match.js', 'pictures.js']) + 'とどいた木壁影何読む？字作「」' },
+  { slug: 'mae-neko-yoko-sakana', file: 'kage', font: 'zen-antique', weight: 400, more: said('mae-neko-yoko-sakana', ['index.html', 'game.js', 'match.js', 'pictures.js']) + 'とどいた木壁影何読む？字作「」そろいました絵左右にうつす2人が1つの木になる何人で遊びますかだれがどの影か決めますの人へスマホをまん中にどれをかく？わかった！みんな同じ点との勝ちできた木みんなで回め回のうち結果もう1度押すと、やめます0123456789' },
   { slug: 'kinou-no-jibun', file: 'potta', font: 'potta-one', weight: 400, more: '0123456789 ＋−→〜×✕½？半分あしたきょうのにけカードを枚もらがちうかわりすて年明分に、回負遊び方来る強ぎ自分じぶんこれか勝ち終わったすてるでとおい、だれ手伝てもらんなった押しまくことりつづけたかどの去年七草が明ゆ朝' },
   { slug: 'kinou-no-jibun', file: 'dela', font: 'dela-gothic-one', weight: 400, more: '0123456789＋−〜×✕½？半分あした＝→' },
   { slug: 'hiza-neko', file: 'omori', font: 'dela-gothic-one', weight: 400, more: said('hiza-neko', ['index.html', 'game.js', 'logic.js', 'stages.js']) + 'Z' },

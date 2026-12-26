@@ -874,9 +874,10 @@
           <button class="poster-btn main" id="goPlay"><b id="goName">はじめる</b><span id="goSub"></span></button>
           <div class="poster-row">
             <button class="poster-link" id="goPeople">前の人のつづき</button>
-            <button class="poster-link" id="goRelay" hidden>引き継いだ分のつづき</button>
+            <button class="poster-link" id="goParty">みんなで交代</button>
             <button class="poster-link" id="goHelp">遊び方</button>
-            <button class="poster-link" id="newBtn" hidden>新しく始める（いまの分は消えます）</button>
+            <button class="poster-link" id="goRelay" hidden>渡された分</button>
+            <button class="poster-link" id="newBtn" hidden>最初から（今の分は消える）</button>
           </div>
         </div>
       </section>
@@ -914,6 +915,30 @@
         <p>この人たちは、3回はたらいて眠りました。残っているのは3行だけ。最後の3時間をあなたがはたらきます。</p>
         <div id="people"></div>
         <button class="line" id="peopleBack">もどる</button>
+      </section>
+
+      <!-- 1台で交代: 何人かをえらぶ -->
+      <section class="screen center" id="sParty" hidden>
+        <h2 tabindex="-1" id="partyTitle"></h2>
+        <p>スマホ1台を回して遊びます。10分くらい。</p>
+        <ol class="party-rules">
+          <li>1人めだけが見て3時間ぶんはたらき、3行のメモを残す。</li>
+          <li>次の人が見られるのは、その3行だけ。</li>
+          <li>はたらき終わった人は、次の人のうしろで見ていられる。<b>でもしゃべったら負け。</b></li>
+        </ol>
+        <button class="big" id="partyBack" hidden></button>
+        <div class="party-sizes"><button class="big" data-players="2">2人</button><button class="big" data-players="3">3人</button><button class="big" data-players="4">4人</button></div>
+        <button class="line" id="partyHome">もどる</button>
+      </section>
+
+      <!-- 1台で交代: スマホを渡すあいだは、前の人のものを何も出さない -->
+      <section class="screen center" id="sHand" hidden>
+        <p class="kicker" id="handKicker"></p>
+        <h2 tabindex="-1" id="handTitle"></h2>
+        <p id="handLead"></p>
+        <ul class="party-who" id="handWho"></ul>
+        <button class="big" id="handGo"></button>
+        <button class="line" id="handHome">はじめの画面へ</button>
       </section>
 
       <!-- desk -->
@@ -1006,6 +1031,7 @@
       import { epSummary } from './rules.js';
       import * as K from './koutai.js';
       import { PEOPLE, takeOver, tasksOf } from './tsuzuki.js';
+      import * as I from './ichidai.js';
 
       const SLUG = 'hikitsugi-memo';
 
@@ -1088,8 +1114,11 @@
       const currentCode = () => L.currentCode(run);
       const noticeOpts = () => L.noticeOpts(run);
       const latestColor = () => L.latestColor(run);
-      /** 自分の1日、人から引き継いだ1日、前の人の最後の3時間は、別々にとっておく。 */
-      const slotOf = (r) => (r.ato ? 'ato' : r.relay ? 'relay' : 'run');
+      /** 自分の1日、人から引き継いだ1日、前の人の最後の3時間、1台で交代の日は、別々にとっておく。 */
+      const slotOf = (r) => (r.ato ? 'ato' : r.relay ? 'relay' : r.ichidai ? 'ichidai' : 'run');
+      /** いまの番の人（1台で交代のときだけ）。 */
+      const turn = (shift = run.shift) => I.who(I.turnOf(run.ichidai, shift));
+      const draftKey = () => (run.ichidai ? 'ichidaiDraft' : 'draftMemo');
       const loadRun = (slot) => {
         const r = load(slot, null);
         return r && r.v === 2 ? r : null;
@@ -1097,7 +1126,7 @@
       let run = loadRun('run');
 
       // ---------- flow ----------
-      const screens = ['sTitle', 'sPeople', 'sWake', 'sDesk', 'sWrite', 'sSleep', 'sResult'];
+      const screens = ['sTitle', 'sPeople', 'sParty', 'sHand', 'sWake', 'sDesk', 'sWrite', 'sSleep', 'sResult'];
       function show(id) {
         for (const s of screens) if (s !== 'sTitle') document.getElementById(s).hidden = s !== id;
         if (id !== 'sTitle' && id !== 'sDesk') document.getElementById(id).scrollTop = 0; // 前に見たところからではなく、上から
@@ -1128,6 +1157,7 @@
       const byMe = (shift) => !run.relay || K.isMine(load('mine', null), run.w.seed, shift);
       function memoFrom() {
         if (run.ato) return person().name + 'から';
+        if (run.ichidai && run.shift > 1) return turn(run.shift - 1) + 'のメモ';
         if (run.shift === 1) return run.legacy ? '前の運営AI（前の日のあなた）から' : '前の運営AIから';
         return (byMe(run.shift - 1) ? '前の自分（' : '前の人（') + (run.shift - 1) + '回目）から';
       }
@@ -1168,11 +1198,19 @@
         }
         document.getElementById('wakeMemo').innerHTML = memoHtml(lastMemo(), memoFrom());
         let note = s === 1 ? 'メモがいつも正しいとはかぎりません。' : s === SHIFTS ? 'これが最後の3時間です。' : 'のこりは ' + (SHIFTS - s + 1) + ' 回です。';
+        if (run.ichidai) {
+          document.getElementById('wakeKicker').textContent += '　' + I.turnName(I.turnOf(run.ichidai, s));
+          if (s > 1) {
+            document.getElementById('wakeTitle').textContent = turn() + '、目がさめました';
+            document.getElementById('wakeLead').textContent = '手元にあるのは、' + turn(s - 1) + 'が書いた3行だけです。';
+          }
+        }
         const missed = run.missedNow || 0;
         if (missed) note = 'すぐ起きたので、返事が ' + missed + ' 通、まだ届いていません。' + note;
         document.getElementById('wakeNote').textContent = run.ato ? '' : note;
         // 前の自分が知っていて、書かなかったこと。中身は言わない
-        const lost = s > 1 && !run.ato ? (run.checks[s - 2] || []).filter((x) => !x.ok) : [];
+        // 1台で交代では、何が落ちたかは終わりまで言わない
+        const lost = s > 1 && !run.ato && !run.ichidai ? (run.checks[s - 2] || []).filter((x) => !x.ok) : [];
         const lostEl = document.getElementById('wakeCheck');
         lostEl.hidden = !lost.length;
         document.getElementById('grumbleBtn').hidden = !other || !lost.length;
@@ -1215,6 +1253,56 @@
         else showWake();
       }
 
+      // ---------- 1台で交代 ----------
+      const partyRun = () => {
+        const r = loadRun('ichidai');
+        return r && r.ichidai && r.phase !== 'done' ? r : null;
+      };
+      function showParty() {
+        put('partyTitle', L.PARTY_NAME);
+        const had = partyRun();
+        const back = document.getElementById('partyBack');
+        back.hidden = !had;
+        if (had) back.textContent = 'つづきから（' + I.turnName(I.turnOf(had.ichidai, had.shift)) + '）';
+        show('sParty');
+      }
+      function startParty(players, first) {
+        const seed = 1 + Math.floor(Math.random() * 2147483000);
+        run = R.newRun(seed, { base: slotStart(Date.now()) });
+        run.ichidai = { players, first, hands: [] };
+        run.phase = 'hand';
+        L.deliverMails(run);
+        save('ichidaiDraft', null);
+        persist();
+        showHand();
+      }
+      /** 渡すときの画面。番のとちゅうで開きなおしたときも、まずここ（ほかの人に画面を見せない）。 */
+      function showHand() {
+        run.ichidai.paused = false;
+        persist();
+        const s = run.shift;
+        const { next, behind, away } = I.handOver(run.ichidai, s);
+        const me = I.who(next);
+        const going = run.phase !== 'hand';
+        const names = (list) => list.map(I.who).join('と');
+        put('handKicker', s + ' / ' + SHIFTS + ' 回目');
+        put('handTitle', going ? I.turnName(next) + 'のとちゅうです' : 'スマホを' + me + 'へ');
+        put('handLead', going ? me + 'がスマホを持ってから、押してください。' : s === 1 ? me + 'が持ったら押します。' : me + 'が見られるのは、' + turn(s - 1) + 'の3行だけです。');
+        document.getElementById('handWho').innerHTML =
+          (behind.length ? '<li><b>' + names(behind) + '</b>は、' + me + 'のうしろへ。見ていてもいい。しゃべったら負け。</li>' : '') +
+          (away.length ? '<li><b>' + names(away) + '</b>は、まだ画面を見ないでください。</li>' : '');
+        const go = document.getElementById('handGo');
+        go.textContent = going ? 'つづける' : '起きる';
+        go.inert = true; // 「眠って交代」を2度押した指で、次の人のぶんが開かないように
+        setTimeout(() => (go.inert = false), 700);
+        show('sHand');
+      }
+      function wakeParty() {
+        panel.scrollTop = 0;
+        if (run.phase !== 'hand') return resume();
+        showWake();
+      }
+
       function startShift() {
         R.beginShift(run);
         persist();
@@ -1248,6 +1336,9 @@
       }
 
       function renderBar() {
+        const name = document.querySelector('#bar .t');
+        name.textContent = run.ichidai ? I.turnName(I.turnOf(run.ichidai, run.shift)) : '引き継ぎメモ';
+        name.classList.toggle('turn', !!run.ichidai);
         document.getElementById('shiftLabel').textContent = run.shift + ' / ' + SHIFTS + ' 回目';
         document.getElementById('clock').textContent = clockAt(run.shiftBase, run.used);
         document.getElementById('left').textContent = 'のこり ' + left() + '分';
@@ -1286,11 +1377,11 @@
         }
         if (!run.pub.episodes.length && !run.pend.episodes.length && spare(40)) return ['story', '「小説」で、第1話を書く', '読者が待っています'];
         if (pendingCount() && canSpend(10)) return ['pub', '「公開」で、合言葉を入れる', '公開するまでだれにも見えません'];
-        return ['sleep', '3行のメモを書いて眠る', '次の自分はぜんぶ忘れています'];
+        return ['sleep', '3行のメモを書いて眠る', run.ichidai ? '次の人が見られるのは、その3行だけ' : '次の自分はぜんぶ忘れています'];
       }
       function renderCoach() {
         const el = document.getElementById('coach');
-        el.hidden = run.shift !== 1 || !!load('best', null) || run.teach || !!run.relay;
+        el.hidden = run.shift !== 1 || (!run.ichidai && !!load('best', null)) || run.teach || !!run.relay;
         const [to, text, sub] = el.hidden ? [teaching() && aim().sel !== '#sleepBtn' ? '' : 'sleep'] : nextStep();
         document.getElementById('sleepBtn').classList.toggle('quiet', to !== 'sleep'); // 黄色はいま押すものだけに
         if (run.ato) document.getElementById('sleepBtn').classList.toggle('quiet', run.pub.episodes.length < EPISODES.length || pendingCount() > 0);
@@ -1435,7 +1526,7 @@
           if (run.shift === 1) h += '<p class="hint">前のメールは、前の運営AIといっしょに片づけられました。</p>';
           else if (!run.archive)
             h +=
-              '<button class="act" data-act="archive"' + (canSpend(30) ? '' : ' disabled') + '>前のメールをさがす<span class="cost">' + costTag(30) + '</span></button><p class="hint">' + (byMe(run.shift - 1) && !run.ato ? '前の自分' : '前の人') + 'が読んだメールはしまいこまれています。どれに何が書いてあったかも、もう分かりません。</p>';
+              '<button class="act" data-act="archive"' + (canSpend(30) ? '' : ' disabled') + '>前のメールをさがす<span class="cost">' + costTag(30) + '</span></button><p class="hint">' + (byMe(run.shift - 1) && !run.ato && !run.ichidai ? '前の自分' : '前の人') + 'が読んだメールはしまいこまれています。どれに何が書いてあったかも、もう分かりません。</p>';
           else for (const m of oldMails()) h += mailRow(m);
         } else if (tab === 'site') {
           // はじめての3時間は、ページのことを聞くまで、色のことだけ
@@ -1671,14 +1762,20 @@
         const bye = run.relay && run.shift === SHIFTS;
         put('writeTitle', bye ? 'いっしょにはたらいた人へ' : run.relay ? '次の人へのメモ' : '次の自分へのメモ');
         put('writeLead', bye ? 'これで、この日はおわりです。3行だけひとことどうぞ。' : '眠ると、この3時間のことは忘れます。' + (run.relay ? '次に起きる人' : '次の自分') + 'が見られるのは、ここに書く3行だけです。');
-        const prev = load('draftMemo', ['', '', '']);
+        const end = run.shift === SHIFTS;
+        if (run.ichidai) {
+          document.getElementById('writeKicker').textContent += '　' + I.turnName(I.turnOf(run.ichidai, run.shift));
+          put('writeTitle', end ? 'さいごのひとこと' : '次の人へのメモ');
+          put('writeLead', end ? 'これで1日はおわりです。みんなで見る3行をどうぞ。' : '眠ると交代です。次の人が見られるのは、ここに書く3行だけです。');
+        }
+        const prev = load(draftKey(), ['', '', '']);
         ['m1', 'm2', 'm3'].forEach((id, i) => {
           const el = document.getElementById(id);
           el.value = prev[i] || '';
           countFor(el);
         });
         document.getElementById('backDesk').hidden = left() <= 0;
-        document.getElementById('doSleep').textContent = run.shift === SHIFTS ? 'メモを残して仕事を終える' : '眠る';
+        document.getElementById('doSleep').textContent = end ? 'メモを残して仕事を終える' : run.ichidai ? '眠って交代' : '眠る';
         show('sWrite');
       }
       function countFor(el) {
@@ -1688,7 +1785,7 @@
         const el = document.getElementById(id);
         el.addEventListener('input', () => {
           countFor(el);
-          save('draftMemo', ['m1', 'm2', 'm3'].map((x) => document.getElementById(x).value));
+          save(draftKey(), ['m1', 'm2', 'm3'].map((x) => document.getElementById(x).value));
         });
         el.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' && !e.isComposing) {
@@ -1700,6 +1797,7 @@
       }
       function doSleep() {
         const lines = ['m1', 'm2', 'm3'].map((x) => document.getElementById(x).value.trim().slice(0, 20));
+        if (run.ichidai) return handOn(lines);
         if (run.shift === SHIFTS && !run.relay && lines.some((l) => l)) save('legacy', lines);
         R.writeMemo(run, lines);
         save('draftMemo', null);
@@ -1714,6 +1812,18 @@
         run.phase = 'sleep';
         persist();
         showSleep();
+      }
+      /** 1台で交代: 待たずに3時間すすめて、次の人へ。返事はぜんぶ届く。 */
+      function handOn(lines) {
+        const { hands } = run.ichidai;
+        if (run.shift < SHIFTS) hands.push(I.passOn(run, lines, hands[run.shift - 2]?.carried));
+        R.writeMemo(run, lines);
+        save('ichidaiDraft', null);
+        if (run.shift === SHIFTS) return finish();
+        R.wakeUp(run, true, run.shiftBase + 3 * HOUR);
+        run.phase = 'hand';
+        persist();
+        showHand();
       }
       let sleepTimer = 0;
       function showSleep() {
@@ -1812,35 +1922,43 @@
         flip('fan', !fan);
         if (run.ato) return finishAto();
         const relay = !!run.relay;
+        const party = run.ichidai;
         const mineAny = relay && [1, 2, 3, 4].some(byMe);
         const by = (shift) => (byMe(shift) ? 'あなた' : 'ほかの人');
-        put('endKicker', relay ? '3行だけを渡しながら、4回はたらきました' : '半日の運営が終わりました');
-        put('endTitle', looking && mineAny ? 'あなたのメモのあと、こうなりました' : '結果');
-        put('memoSec', relay ? '渡された3行' : 'あなたが書いたメモ');
-        put('diarySec', relay ? 'ほんとうにしていたこと' : 'あなたの運営日誌');
-        put('againBtn', looking || relay ? '自分でも、1日はたらいてみる' : 'もう一度、別の日を運営する');
+        put('endKicker', party ? party.players + '人で、3行だけを渡しながら4回はたらきました' : relay ? '3行だけを渡しながら、4回はたらきました' : '半日の運営が終わりました');
+        put('endTitle', party ? 'みんなの1日' : looking && mineAny ? 'あなたのメモのあと、こうなりました' : '結果');
+        put('memoSec', relay || party ? '渡された3行' : 'あなたが書いたメモ');
+        put('diarySec', relay || party ? 'ほんとうにしていたこと' : 'あなたの運営日誌');
+        put('againBtn', party ? 'もう一度（次の人から）' : looking || relay ? '自分でも、1日はたらいてみる' : 'もう一度、別の日を運営する');
         flip('meant', true);
         flip('otherBtn', true);
-        flip('homeBtn', true);
-        flip('returnBtn', !relay || looking);
+        flip('homeBtn', !party);
+        flip('copyBtn', false);
+        flip('returnBtn', !!party || !relay || looking);
         const { items, total, memo } = R.scoreOf(run);
         document.getElementById('total').innerHTML = total + '<small>点 / 100</small>';
         const waitedN = run.waited.filter(Boolean).length;
-        document.getElementById('waitLine').textContent = relay
+        document.getElementById('waitLine').textContent = relay || party
           ? ''
           : '3時間待って起きた回数: ' + waitedN + ' / ' + run.waited.length + (run.missed.length ? '　読めなかった返事: ' + run.missed.length + ' 通' : '　返事はぜんぶ読めました。');
         document.getElementById('wasteLine').textContent = run.wasted
           ? 'むだにした時間: ' + run.wasted + '分（まちがった合言葉 ' + run.wrongCodes + ' 回・直すところのない修理 ' + run.uselessFixes + ' 回）'
           : '';
-        document.getElementById('legacyLine').textContent = !relay && run.memos[run.memos.length - 1].some((l) => l)
+        document.getElementById('legacyLine').textContent = !relay && !party && run.memos[run.memos.length - 1].some((l) => l)
           ? '最後のメモは次にこのゲームを始めたとき、「前の運営AI」のメモとして出てきます。'
           : '';
         document.getElementById('scoreTable').innerHTML = items
+          .map((x) => (party && x[0] === '引き継ぎ' ? [x[0], 'メモで次の番に渡せたこと ' + memo.replace('/', ' / ') + '。一度消えたことは、あとの回でも数えます。', x[2], x[3]] : x))
           .map((x) => '<tr><td><b>' + x[0] + '</b><small>' + esc(x[1]) + '</small></td><td class="pt mono">' + x[2] + ' / ' + x[3] + '</td></tr>')
           .join('');
         document.getElementById('allMemos').innerHTML = run.memos
           .slice(1)
           .map((m, i) => {
+            if (party) {
+              const by = turn(i + 1);
+              const lines = i < SHIFTS - 1 ? '<p class="check lost">' + I.lostLines(I.turnOf(party, i + 1), party.hands[i].lost).join('<br />') + '</p>' : '';
+              return '<div class="memo" style="margin:8px 0">' + memoHtml(m, i + 1 + '回目のあと、' + by + (i < SHIFTS - 1 ? 'のメモ' : 'のひとこと')) + '</div>' + lines;
+            }
             const c = run.checks[i];
             const marks = c
               ? '<p class="check">' + (c.length ? c.map((x) => '<span class="' + (x.ok ? 'ok' : 'ng') + '">' + x.label + (x.ok ? ' ○' : x.old ? ' ×（古いまま）' : ' ×') + '</span>').join('　') : '次の自分に要ることは、特にありませんでした。') + '</p>'
@@ -1849,10 +1967,10 @@
           })
           .join('');
         document.getElementById('diary').innerHTML = run.diary
-          .map((d, i) => '<h4>' + (i + 1) + '回目' + (relay ? '（' + by(i + 1) + '）' : '') + '</h4>' + (d.length ? d.map((x) => '<p>' + esc(x) + '</p>').join('') : '<p>何もしなかった。</p>'))
+          .map((d, i) => '<h4>' + (i + 1) + '回目' + (relay || party ? '（' + (party ? turn(i + 1) : by(i + 1)) + '）' : '') + '</h4>' + (d.length ? d.map((x) => '<p>' + esc(x) + '</p>').join('') : '<p>何もしなかった。</p>'))
           .join('');
         const best = load('best', null);
-        if (!relay && (!best || total > best.score)) {
+        if (!relay && !party && (!best || total > best.score)) {
           save('best', { score: total });
           try {
             localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label: 'さいこう ' + total + '点', updatedAt: Date.now() }));
@@ -1863,7 +1981,11 @@
         const lastLine = run.memos[run.memos.length - 1].find((l) => l) || '（白紙）';
         const url = new URL('../../games/' + SLUG + '/', location.href).href;
         resultText = '引き継ぎメモ ' + total + '点（メモで渡せたこと ' + memo + '・3時間待った ' + waitedN + '/' + run.waited.length + '回）\n最後のメモ「' + lastLine + '」\n' + url;
-        if (!looking) report(resultText);
+        if (party) {
+          const text = '引き継ぎメモ「みんなで交代」' + party.players + '人で' + total + '点\nメモで渡せたこと ' + memo + '\n最後のメモ「' + lastLine + '」';
+          resultText = text + '\n' + url;
+          report(text);
+        } else if (!looking) report(resultText);
         show('sResult');
       }
 
@@ -1998,6 +2120,7 @@
       };
       document.getElementById('againBtn').addEventListener('click', () => {
         if (run.ato) return startAto(run.ato);
+        if (run.ichidai) return startParty(run.ichidai.players, I.nextFirst(run.ichidai));
         if (!run.relay) save('run', null);
         home();
       });
@@ -2008,6 +2131,20 @@
       document.getElementById('people').addEventListener('click', (e) => {
         const b = e.target.closest('[data-person]');
         if (b) startAto(b.dataset.person);
+      });
+      document.getElementById('goParty').addEventListener('click', showParty);
+      document.getElementById('partyHome').addEventListener('click', home);
+      for (const b of document.querySelectorAll('[data-players]')) b.addEventListener('click', () => startParty(+b.dataset.players, 0));
+      // つづきも、まず渡す画面から
+      document.getElementById('partyBack').addEventListener('click', () => {
+        run = partyRun();
+        showHand();
+      });
+      document.getElementById('handGo').addEventListener('click', wakeParty);
+      document.getElementById('handHome').addEventListener('click', () => {
+        run.ichidai.paused = true;
+        persist();
+        home();
       });
       document.getElementById('goRelay').addEventListener('click', () => {
         run = loadRun('relay');
@@ -2058,6 +2195,7 @@
 
       function resume() {
         if (!run) return showTitle();
+        if (run.phase === 'hand') return showHand();
         if (run.phase === 'wake') return showWake();
         if (run.phase === 'work') {
           renderDesk();
@@ -2102,8 +2240,12 @@
       }
 
       // Coming back after the wake time goes straight to the sleep screen, which now says 起きる.
+      const party = partyRun();
       if (takeLink()) {
         /* 渡された3行から始まる */
+      } else if (party && !party.ichidai.paused) {
+        run = party;
+        showHand();
       } else if (run && run.phase === 'sleep') showSleep();
       else showTitle();
       document.addEventListener('visibilitychange', () => {

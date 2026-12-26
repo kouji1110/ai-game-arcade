@@ -88,6 +88,11 @@ button { margin: 0; padding: 0; border: 0; background: none; color: inherit; fon
 .faces figure, .week td figure { margin: 0; display: grid; justify-items: center; gap: 2px; padding: 3px 0 5px; border-radius: 8px; background: #e6e0d0; overflow: hidden; }
 .faces canvas, .week canvas { width: 100%; max-width: 84px; display: block; }
 figcaption { font: 400 16px/1.2 Eki, sans-serif; white-space: nowrap; }
+.fakes { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
+.fakes li { display: flex; align-items: center; gap: 10px; padding: 3px 10px 3px 4px; border-radius: 8px; background: #e6e0d0; overflow: hidden; }
+.fakes canvas { width: 44px; flex: none; }
+#card .fakes p { margin: 0; line-height: 1.5; }
+.fakes b { display: block; }
 .unseen { opacity: 0.62; }
 .unseen canvas { filter: grayscale(1); }
 .help { margin: 0; padding-left: 1.2em; }

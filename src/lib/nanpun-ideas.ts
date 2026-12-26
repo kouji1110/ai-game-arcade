@@ -39,7 +39,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:kairanban', min: 4, feel: 'think', say: { hitori: '全部の家に1回ずつ。長話の家は最後に。', futari: '行きづまったら、指を交代します。' } },
   { ref: 'game:otsuri', min: 4, feel: 'think', say: { hitori: '多めに出すと、小銭が減ります。あの払い方です。', futari: '1問ずつ交代。小銭をよけいに残したほうの負け。' } },
   { ref: 'game:hitori-osouji', min: 6, feel: 'think', say: { hitori: '手伝ってくれるのは、さっきの自分だけです。', futari: '1人目の動きは1人目が、2人目の動きは2人目が決めます。' } },
-  { ref: 'game:mae-neko-yoko-sakana', min: 5, feel: 'think', say: { hitori: 'カメの部長と、1個ずつ木をぬきます。影に穴をあけたら負け。', futari: '1個ずつ木をぬいて、影に穴をあけたほうの負けです。' } },
+  { ref: 'game:mae-neko-yoko-sakana', min: 10, feel: 'think', laugh: true, say: { hitori: 'カメの部長と、1個ずつ木をぬきます。影に穴をあけたら負け。', futari: '1枚ずつこっそり絵をかいて、相手の絵を影で当てます。', minna: '「みんなで」。2人の絵が1つの木に。影がそろう前に当てます。' } },
   { ref: 'game:daiya', min: 10, feel: 'think', say: { hitori: '線路は1本。電車を駅で待たせて、ぶつからない朝にします。' } },
   { ref: 'game:kousui-kakuritsu', min: 5, feel: 'think', say: { hitori: '「50%」は0点です。空を見て、どこまで言い切りますか。', futari: '雨か晴れかで意見が割れたら、あいだの数字にします。', minna: '全員が数字を言ってから、まん中の人の数字にします。' } },
   { ref: 'game:kotei-yukigassen', min: 4, feel: 'action', say: { hitori: 'はずれた雪は相手の壁に。相手が立つのを待って投げます。', futari: '1試合ずつ交代。見ている人は「いま立った！」と教える係です。' } },
@@ -59,7 +59,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:yosoku-henkan', min: 6, feel: 'word', laugh: true, say: { hitori: '前の持ち主の予測変換だけで、返事をします。', minna: '返事は全員で相談。送る前に、1人が声に出して読みます。' } },
   { ref: 'game:kidoku-tsukezu', min: 8, feel: 'word', say: { hitori: '既読をつけずに集合時間を当てます。' } },
   { ref: 'game:tojinaide', min: 5, feel: 'word', laugh: true, say: { hitori: '3つしか覚えられないページと、話します。' } },
-  { ref: 'game:hikitsugi-memo', min: 8, feel: 'word', say: { hitori: '3時間で記憶が消えるAIになって、次の自分にメモを残します。' } },
+  { ref: 'game:hikitsugi-memo', min: 10, feel: 'word', laugh: true, say: { hitori: '3時間で記憶が消えるAIになって、次の自分にメモを残します。', futari: '「みんなで交代」。3行だけ残して、相手にはたらいてもらいます。', minna: '「みんなで交代」。はたらき終わった人は、だまって見る係です。' } },
   // ---- ミステリー
   { ref: 'uso:hachiji', min: 3, feel: 'solve', say: { hitori: '記録は4つだけ。うそさがしをはじめてやるならここから。', futari: '2人で同じ画面を。先に見つけたほうは、だまって待ちます。' } },
   { ref: 'uso:jitensha', min: 10, feel: 'solve', say: { hitori: '川に流された自転車が、直って帰ってきました。うそは1行だけ。', futari: '1人が人の話、もう1人が残りの記録を読んで。' } },

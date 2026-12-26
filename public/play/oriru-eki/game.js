@@ -4,6 +4,7 @@ import { LOOKS, person } from './people.js';
 import { at, draw, fit, headTop } from './train.js';
 import { NAP_HALT, NEED, beginNap, makeNaps, napPoints, rouse, stepNap } from './nap.js';
 import { run, sfx, sound } from './sound.js';
+import { LESSON, reasonOf } from './netafuri.js';
 import { makeFinale } from './saturday.js';
 
 const $ = (id) => document.getElementById(id);
@@ -142,7 +143,7 @@ function talks() {
         const p = s.seats[i];
         if (!p || p.state === 'zzz' || p.since > when) continue;
         when = p.since;
-        const text = p.state === 'huh' ? (p.id === 'hon' ? 'まだです。おはようございます' : `まだです。${STOPS[Math.min(7, p.to)]}まで`) : p.state === 'oh' ? `えっ、${STOPS[p.to]}は？` : THANKS[(i + s.leg) % THANKS.length];
+        const text = p.pretend ? (p.state === 'huh' ? reasonOf(p.pretend).caught : reasonOf(p.pretend).out) : p.state === 'huh' ? (p.id === 'hon' ? 'まだです。おはようございます' : `まだです。${STOPS[Math.min(7, p.to)]}まで`) : p.state === 'oh' ? `えっ、${STOPS[p.to]}は？` : THANKS[(i + s.leg) % THANKS.length];
         show = { seat: i, text, cls: p.state === 'huh' ? 'sorry' : 'awake' };
       }
     }
@@ -179,9 +180,12 @@ function pressNap(i) {
 function onNap(e) {
   if (e.what === 'arrive') { sfx.door(); say(`${STOPS[e.at]}に着いた。`); }
   if (e.what === 'woke') { sfx.sit(); say(`${nameOf(e.who)}が起きた。`); }
-  if (e.what === 'wrong') { sfx.no(); say('人ちがい。すみません……。'); }
+  if (e.what === 'wrong') { sfx.no(); say(e.who.pretend ? 'ねたふりの人だった。起こして、すみません。' : '人ちがい。すみません……。'); }
+  // 2日めは、はじめの1人。ぼろが出たときに教える
+  if (e.what === 'act' && s.day === 1 && !s.wrong.length) say(LESSON[e.kind]);
   if (e.what === 'oh') say(`${nameOf(e.who)}は寝すごした。`);
   if (e.what === 'left') look.leaving.push({ id: e.who.id, has: e.who.has, seat: e.seat, dir: e.seat < 3 ? -1 : 1, k: 0 });
+  if (e.what === 'self') say(`${nameOf(e.who)}は、自分で起きた。`);
   if (e.what === 'sit') look.enter[e.seat] = 0;
   if (e.what === 'go') {
     sfx.chime();
@@ -218,6 +222,22 @@ function summaryNap() {
   };
   row('寝すごした人（降りる駅）', s.missed.map((p) => figure(p, STOPS[p.at], 'unseen')));
   row('起こせた人（同じ持ちものの日は、いつもここ）', s.good.map((p) => figure(p, STOPS[p.at])));
+  if (s.fakes.length) {
+    const h = document.createElement('h3');
+    h.textContent = 'ねたふりをしていた人';
+    const list = document.createElement('ul');
+    list.className = 'fakes';
+    list.append(...s.fakes.map((p) => {
+      const li = document.createElement('li');
+      const why = document.createElement('p');
+      const who = document.createElement('b');
+      who.textContent = `${nameOf(p)}（${STOPS[p.to]}）`;
+      why.append(who, reasonOf(p.pretend).why);
+      li.append(face(p), why);
+      return li;
+    }));
+    mid.append(h, list);
+  }
   $('card').insertBefore(mid, $('card').lastElementChild);
   try {
     const image = photo();
@@ -598,7 +618,7 @@ function closeSheet() {
 }
 $('sheet').onclick = (ev) => { if (ev.target === $('sheet') && app.dataset.screen === 'title') closeSheet(); };
 function help() {
-  sheet('遊び方', `<ul class="help"><li>つり革を押すと、その席の前へ行く。前の人が降りたら、すわれる。早くすわるほど点が多い。</li><li>降りる駅は人ごとに決まっている。きのう見た人はきょうも同じ駅で降りる。</li><li>いつもとちがう物を持っている人は、ちがう駅で降りる。花たばなら病院、つりざおなら港、旅行かばんなら、遠くまで。</li><li>降りる人は少し前にかばんを持つ。顔を上げるだけの人は、降りないかもしれない。</li><li>ほかの人も席をねらっている。すわってねむると、そのあとに降りた人は見られない。うす目で見ていると、点は半分。</li><li>立つ所を決めたら、右上の「≫」で、次の駅まで早く進む。</li></ul><h3>みんなを起こす</h3><ul class="help"><li>みんなねている。つぎの駅で降りる人を、着く前に押して起こす。</li><li>寝言が、その人の降りる駅の手がかり。いつもとちがう物を持っていたら、その用事の駅。</li><li>人ちがいは1点ひく。どこの人か分からない寝言は、中央まで行く人。</li></ul><p class="keys">キーボード: ← → で動く（1〜6 でも）／Esc はじめの画面へ／M 音</p>`);
+  sheet('遊び方', `<ul class="help"><li>つり革を押すと、その席の前へ行く。前の人が降りたら、すわれる。早くすわるほど点が多い。</li><li>降りる駅は人ごとに決まっている。きのう見た人はきょうも同じ駅で降りる。</li><li>いつもとちがう物を持っている人は、ちがう駅で降りる。花たばなら病院、つりざおなら港、旅行かばんなら、遠くまで。</li><li>降りる人は少し前にかばんを持つ。顔を上げるだけの人は、降りないかもしれない。</li><li>ほかの人も席をねらっている。すわってねむると、そのあとに降りた人は見られない。うす目で見ていると、点は半分。</li><li>立つ所を決めたら、右上の「≫」で、次の駅まで早く進む。</li></ul><h3>みんなを起こす</h3><ul class="help"><li>みんなねている。つぎの駅で降りる人を、着く前に押して起こす。</li><li>寝言が、その人の降りる駅の手がかり。いつもとちがう物を持っていたら、その用事の駅。</li><li>人ちがいは1点ひく。どこの人か分からない寝言は、中央まで行く人。</li><li>2日めからは、ねたふりの人もいる。目をあける、足をよける、返事をする、寝言がきれいすぎる。起こさなくても、自分で降りる。起こすと1点ひく。</li></ul><p class="keys">キーボード: ← → で動く（1〜6 でも）／Esc はじめの画面へ／M 音</p>`);
 }
 function fresh() {
   save.other = { seed: 1 + Math.floor(Math.random() * 1e6), pts: [], seen: [] };

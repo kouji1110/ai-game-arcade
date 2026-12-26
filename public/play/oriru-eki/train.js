@@ -2,6 +2,7 @@
 import { LOOKS, SLEEVES, behind, person, strapHand, tone } from './people.js';
 import { SEATS, STOPS, mulberry, telling } from './logic.js';
 import { need } from './nap.js';
+import { ACT_LONG } from './netafuri.js';
 
 const TAU = Math.PI * 2;
 /** 日ごとの空: 上の色、下の色、日の高さ、雨か雪 */
@@ -285,6 +286,10 @@ export function draw(g, s, look) {
     g.restore();
   });
   if (s.seat >= 0) mine(g, s.seat, look, s.peek);
+  // 旅行かばんが、足もとをころがっていく。ねている人は、よけない（立っている人の、うしろを通る）
+  s.seats.forEach((p, i) => {
+    if (p?.act && p.kind === 'feet') suitcase(g, at(i) - 190 + (p.act.t / ACT_LONG) * 380, seat + 142, p.act.t / ACT_LONG);
+  });
   // 降りていく人
   for (const a of look.leaving ?? []) {
     g.save();
@@ -409,10 +414,16 @@ function posing(s, p, i, look, rise) {
 /** みんなねている電車: となりがいないと、そちらへかたむく */
 function dozing(p, i, look, rise, s, base) {
   const { t } = base;
+  if (p.state === 'zzz' && p.act && p.kind === 'eye') {
+    // 目をあけて、駅の板のほうを見る
+    const k = Math.min(1, p.act.t / 0.2, (ACT_LONG - p.act.t) / 0.2);
+    return { ...base, up: Math.max(0, k), shut: k < 0.5, side: i < 3 ? 1 : -1, tilt: (i < 3 ? 0.06 : -0.06) * k };
+  }
   if (p.state === 'zzz') {
     const empty = i > 0 && !s.seats[i - 1] ? -1 : i < SEATS - 1 && !s.seats[i + 1] ? 1 : 0;
     const side = empty || (i % 2 ? 1 : -1);
-    return { ...base, shut: true, up: 0.1, tilt: side * (empty ? 0.3 : 0.15) + Math.sin(t * (p.deep ? 1.9 : 0.8)) * (p.deep ? 0.1 : 0.06) + look.sway * 0.05 };
+    const tuck = p.act && p.kind === 'feet' ? Math.max(0, Math.min(1, (p.act.t - 0.45) / 0.2, (ACT_LONG - p.act.t) / 0.25)) : 0;
+    return { ...base, tuck, shut: true, up: 0.1, tilt: side * (empty ? 0.3 : 0.15) + Math.sin(t * (p.deep ? 1.9 : 0.8)) * (p.deep ? 0.1 : 0.06) + look.sway * 0.05 };
   }
   const k = Math.min(1, p.since / 0.25);
   if (p.state === 'huh') return { ...base, up: k, side: Math.sin(t * 1.4) * 0.4, tilt: 0.1 };
@@ -434,6 +445,8 @@ function dozers(g, s, look) {
       g.strokeStyle = '#4d83a8';
       g.stroke();
     }
+    if (p.act && p.kind === 'eye' && p.act.t > 0.15) word(g, 'ちら', at(i) + (i < 3 ? 40 : -40), stage.seat - 138 + small, i < 3 ? 0.15 : -0.15);
+    if (p.act && p.kind === 'feet' && p.act.t > 0.55) word(g, 'ひょい', at(i) + 34, stage.seat + 28, -0.15);
     // 起こしに行く人の頭の上に、起きるまでの輪
     if (s.aim && s.me.to === i) {
       const y = stage.seat - 262 + small;
@@ -449,20 +462,48 @@ function dozers(g, s, look) {
     }
     if (s.tap > 0 && s.me.to === i) {
       const n = Math.floor(s.tap / 0.28);
-      g.save();
-      g.translate(at(i) + (n % 2 ? 40 : -40), stage.seat - 100 + small - (s.tap % 0.28) * 40);
-      g.rotate(n % 2 ? 0.2 : -0.2);
-      g.font = '400 30px Eki, sans-serif';
-      g.textAlign = 'center';
-      g.lineWidth = 7;
-      g.lineJoin = 'round';
-      g.strokeStyle = '#1d1b22';
-      g.strokeText('トン', 0, 0);
-      g.fillStyle = '#ffd91a';
-      g.fillText('トン', 0, 0);
-      g.restore();
+      word(g, 'トン', at(i) + (n % 2 ? 40 : -40), stage.seat - 100 + small - (s.tap % 0.28) * 40, n % 2 ? 0.2 : -0.2);
     }
   });
+}
+/** 音や動きの、大きな字 */
+function word(g, text, x, y, turn) {
+  g.save();
+  g.translate(x, y);
+  g.rotate(turn);
+  g.font = '400 30px Eki, sans-serif';
+  g.textAlign = 'center';
+  g.lineWidth = 7;
+  g.lineJoin = 'round';
+  g.strokeStyle = '#1d1b22';
+  g.strokeText(text, 0, 0);
+  g.fillStyle = '#ffd91a';
+  g.fillText(text, 0, 0);
+  g.restore();
+}
+function suitcase(g, x, y, k) {
+  g.save();
+  g.translate(x, y);
+  g.scale(0.82, 0.82);
+  g.rotate(Math.sin(k * 30) * 0.04);
+  g.lineWidth = 3;
+  g.strokeStyle = '#1d1b22';
+  for (const w of [-20, 20]) {
+    g.beginPath();
+    g.arc(w, -3, 6, 0, TAU);
+    g.fillStyle = '#1d1b22';
+    g.fill();
+  }
+  g.beginPath();
+  g.roundRect(-13, -84, 26, 24, 5);
+  g.stroke();
+  g.beginPath();
+  g.roundRect(-29, -66, 58, 60, 9);
+  g.fillStyle = '#2f6f8f';
+  g.fill();
+  g.stroke();
+  for (const w of [-12, 12]) rect(g, w - 3, -66, 6, 60, '#24566f');
+  g.restore();
 }
 /** おぼえ書き: 降りるのを見た人の足もとに、駅の名前 */
 function memo(g, s, look) {

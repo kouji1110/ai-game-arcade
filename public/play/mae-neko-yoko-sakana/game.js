@@ -3,8 +3,10 @@ import { PICTURES } from './pictures.js';
 import { STAGES, DAILY } from './forms.js';
 import { createView } from './view.js';
 import { play, setSound, wake } from './sound.js';
+import { blockOf } from './moji.js';
 import { createMatch, face, LADDER } from './match.js';
 import { createMoji } from './moji-play.js';
+import { createE } from './e-play.js';
 
 const SLUG = 'mae-neko-yoko-sakana';
 const $ = (id) => document.getElementById(id);
@@ -141,15 +143,45 @@ const match = createMatch({
     go('result');
   },
 });
+/** 字や絵の木を、台にのせる。 */
+function setOut(m, yaw) {
+  block = m.block;
+  solid = m.solid;
+  open = aim = null;
+  if (yaw !== undefined) yawTo = yaw;
+  dirty = true;
+}
 const moji = createMoji({
-  $, view, play, go, say, calm: calmNow,
+  $, view, play, go, say, calm: calmNow, show: setOut,
   later: (fn, ms) => setTimeout(fn, ms),
-  show(m, yaw) {
-    block = m.block;
-    solid = m.solid;
-    open = aim = null;
-    if (yaw !== undefined) yawTo = yaw;
-    dirty = true;
+  draw(pads) {
+    moji.leave();
+    drawn.solo(pads);
+  },
+});
+const drawn = createE({
+  $, view, play, go, say, calm: calmNow, show: setOut,
+  look: (pads, name) => moji.openPads(pads, name),
+  home: () => title(),
+  /** みんなでの終わり。いちばん当てられた木を、送る絵にする。 */
+  done(works, n) {
+    const hits = (w) => w.got.filter((x) => x !== null).length;
+    const w = works.reduce((a, b) => (hits(b) > hits(a) ? b : a));
+    let image;
+    try {
+      const m = blockOf(w.rows[0], w.rows[1], 7);
+      const was = [block, solid];
+      [block, solid] = [m.block, m.few];
+      image = photo({ sides: false, threads: true });
+      [block, solid] = was;
+    } catch {
+      /* 絵がなくても、文は送れる */
+    }
+    try {
+      parent.postMessage({ type: 'arcade:result', slug: SLUG, image, text: `${n}人で、影の絵を当てっこ。\n「${w.words[0]}」と「${w.words[1]}」が、1つの木になった。` }, location.origin);
+    } catch {
+      /* 枠の外でもそのまま遊べる */
+    }
   },
 });
 function duel(foe) {
@@ -209,6 +241,7 @@ function setWork(w) {
 function title() {
   match.stop();
   moji.leave();
+  drawn.leave();
   setWork(STAGES.find((s) => s.front === 'neko' && s.side === 'sakana'));
   solid = unpack(work.form, block.size);
   const t = todays();
@@ -265,7 +298,7 @@ function start(w) {
 let sayTimer = 0;
 function say(text, warn = false) {
   clearTimeout(sayTimer);
-  const at = $(screen === 'match' ? 'msg2' : screen === 'moji' ? 'msg3' : 'msg');
+  const at = $(screen === 'match' ? 'msg2' : screen === 'moji' ? 'msg3' : screen === 'ate' ? 'msg4' : 'msg');
   at.textContent = text;
   at.classList.toggle('warn', warn);
 }
@@ -498,7 +531,7 @@ function aimAt(face) {
   dirty = true;
 }
 canvas.addEventListener('pointerdown', (e) => {
-  if (screen === 'list' || screen === 'who' || press) return;
+  if (screen === 'list' || screen === 'who' || screen === 'kaku' || (screen === 'ate' && !drawn.free) || press) return;
   wake();
   const [x, y] = local(e);
   const at = screen === 'play' || screen === 'match' ? view.pick(x, y) : null;
@@ -601,7 +634,7 @@ window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') help(false);
     return;
   }
-  if (screen === 'list' || screen === 'who') return;
+  if (['list', 'who', 'kaku', 'ate'].includes(screen)) return;
   const k = e.key.toLowerCase();
   if (screen === 'match' && (ARROWS[e.key] || (e.key === ' ' && document.activeElement?.tagName !== 'BUTTON'))) {
     e.preventDefault();
@@ -658,6 +691,11 @@ $('goMoji').addEventListener('click', () => {
   wake();
   moji.open();
 });
+$('goMinna').addEventListener('click', () => {
+  wake();
+  match.stop();
+  drawn.party();
+});
 $('mjL').addEventListener('click', () => turnBy(-1));
 $('mjR').addEventListener('click', () => turnBy(1));
 $('goTwo').addEventListener('click', () => duel(null));
@@ -669,7 +707,10 @@ $('peel').addEventListener('click', () => match.peel());
 $('yield').addEventListener('click', () => match.after());
 $('spinL').addEventListener('click', () => turnBy(-1));
 $('spinR').addEventListener('click', () => turnBy(1));
-for (const b of document.querySelectorAll('[data-home]')) b.addEventListener('click', title);
+for (const b of document.querySelectorAll('[data-home]')) b.addEventListener('click', () => {
+  if (screen === 'moji' && drawn.back()) return moji.leave();
+  if (drawn.mayLeave()) title();
+});
 $('turnL').addEventListener('click', () => turnBy(-1));
 $('turnR').addEventListener('click', () => turnBy(1));
 $('toolChip').addEventListener('click', () => pickTool('chip'));
@@ -740,7 +781,7 @@ $('sound').addEventListener('click', () => {
 
 /* ---------- 動かす ---------- */
 function drawNow() {
-  view.draw({ solid, holes: open ?? (duelling() ? match.risk : null), aim, time, still: calm.matches, sides: screen !== 'title' && screen !== 'moji', threads: screen === 'moji', names: nameOf, ...(duelling() ? { rows: !match.over, fall: match.fall, backed: match.backed, mates: match.mates, gone: match.gone, glow: match.glow, dark: match.dark } : null) });
+  view.draw({ solid, holes: open ?? (duelling() ? match.risk : null), aim, time, still: calm.matches, sides: !['title', 'moji', 'ate'].includes(screen), threads: screen === 'moji' || screen === 'ate', names: nameOf, ...(duelling() ? { rows: !match.over, fall: match.fall, backed: match.backed, mates: match.mates, gone: match.gone, glow: match.glow, dark: match.dark } : null) });
 }
 let last = 0;
 let hold = 1.8;
@@ -749,7 +790,11 @@ function frame(t) {
   const dt = Math.min(0.05, (t - last) / 1000 || 0);
   last = t;
   time = t;
-  if (screen === 'list' || screen === 'who' || !block) return;
+  if (screen === 'list' || screen === 'who' || screen === 'kaku' || !block) return;
+  if (screen === 'ate' && drawn.tick(dt)) {
+    yawTo = view.yaw;
+    dirty = true;
+  }
   const showOff = (screen === 'title' || (screen === 'result' && !duelling())) && !press && !calm.matches;
   if (showOff) {
     // Stands square for a moment at every quarter turn, so the pictures can be read.

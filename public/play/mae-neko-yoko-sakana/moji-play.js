@@ -1,13 +1,16 @@
-// 字で作る: the screen. Two letters are cut, what the shadows do not need falls, and the rest is sent without saying the word.
+// 字や絵で作る: the screen. Two letters are cut, what the shadows do not need falls, and the rest is sent without saying the word.
 import { blockOf, fromCode, glyph, toCode, twoOf } from './moji.js';
 import { count, index } from './logic.js';
+import { packPads, rowsOf, unpackPads } from './e.js';
 
 const QUARTER = Math.PI / 2;
 const KEY = '#kage-no-ji-wo-yonde-ne=';
+const KEY_E = '#kage-no-e-wo-ateteme-ne=';
 const WORDS = ['大吉', 'ゆき', '猫犬', '27', '福来', '雪月', '天才', '帰る', '馬羊', 'うそ', '仲間', '最高'];
 
-export function createMoji({ $, view, play, calm, show, go, say, later }) {
-  const m = { on: false, word: '', few: null, full: null, solid: null, block: null, reading: false, read: false, falling: 0 };
+export function createMoji({ $, view, play, calm, show, go, say, later, draw }) {
+  /** pads: the two drawings, when it is not letters. */
+  const m = { on: false, word: '', pads: null, few: null, full: null, solid: null, block: null, reading: false, read: false, falling: 0 };
   let round = 0;
 
   function cut(word) {
@@ -16,7 +19,14 @@ export function createMoji({ $, view, play, calm, show, go, say, later }) {
     const [a, b] = [glyph(two[0]), glyph(two[1] ?? two[0])];
     if (!a || !b) return false;
     const seed = [...two.join('')].reduce((n, c) => (n * 131 + c.codePointAt(0)) % 1000003, 7);
-    Object.assign(m, blockOf(a, b, seed), { word: two.join('') });
+    Object.assign(m, blockOf(a, b, seed), { word: two.join(''), pads: null });
+    return true;
+  }
+  function cutPads(pads) {
+    const [a, b] = pads.map(rowsOf);
+    if (!a || !b) return false;
+    const seed = [...pads[0], ...pads[1]].reduce((n, v, i) => (v ? (n * 131 + i) % 1000003 : n), 7);
+    Object.assign(m, blockOf(a, b, seed), { word: '', pads });
     return true;
   }
   const put = (solid) => {
@@ -34,11 +44,14 @@ export function createMoji({ $, view, play, calm, show, go, say, later }) {
     $('mjMake').hidden = m.reading;
     $('mjRead').hidden = !m.reading;
     if (m.reading) {
-      $('mjWord').textContent = m.read ? `「${m.word}」` : '壁の影は、何と読む？';
+      $('mjWord').textContent = m.pads ? (m.read ? '影が、そろいました' : '壁の影は、何の絵？') : m.read ? `「${m.word}」` : '壁の影は、何と読む？';
+      $('mjReply').textContent = m.pads ? '絵で返事をする' : '2文字で返事を作る';
       $('mjHint').hidden = m.read;
       $('mjReply').hidden = !m.read;
       return;
     }
+    for (const id of ['mjText', 'mjOther', 'mjPen']) $(id).hidden = !!m.pads;
+    for (const id of ['mjAgain', 'mjLetters']) $(id).hidden = !m.pads;
     $('mjCount').textContent = `${n}個`;
     $('mjDrop').textContent = bare() ? '木をもどす' : 'いらない木を落とす';
     $('mjDrop').disabled = !!m.falling;
@@ -100,13 +113,13 @@ export function createMoji({ $, view, play, calm, show, go, say, later }) {
     layer(h - 1);
   }
 
-  const link = () => `${new URL('../../games/mae-neko-yoko-sakana/', location.href).href.replace(/[?#].*$/, '')}${KEY}${toCode(m.word)}`;
+  const link = () => `${new URL('../../games/mae-neko-yoko-sakana/', location.href).href.replace(/[?#].*$/, '')}${m.pads ? KEY_E + packPads(...m.pads) : KEY + toCode(m.word)}`;
   async function send() {
-    const text = 'ばらばらの木を送ります。回すと、壁の影が字になります。';
+    const text = `ばらばらの木を送ります。回すと、壁の影が${m.pads ? '絵' : '字'}になります。`;
     try {
       if (matchMedia('(pointer: coarse)').matches && navigator.share) return void (await navigator.share({ text, url: link() }));
       await navigator.clipboard.writeText(`${text}\n${link()}`);
-      say('リンクをコピーしました。相手には、何の字かは出ません');
+      say('リンクをコピーしました。相手には、答えは出ません');
     } catch (err) {
       if (err?.name === 'AbortError') return;
       $('mjUrl').hidden = false;
@@ -126,12 +139,28 @@ export function createMoji({ $, view, play, calm, show, go, say, later }) {
     make(first, true);
     say(word ? '' : `好きな2文字を入れると、影が変わります`);
   };
+  /** かいた2枚の絵で。 */
+  m.openPads = (pads, name = '絵で作る') => {
+    stop();
+    if (!cutPads(pads)) return false;
+    m.on = true;
+    m.reading = m.read = false;
+    $('mjUrl').hidden = true;
+    $('name').textContent = name;
+    go('moji');
+    put(m.full);
+    show(m, present());
+    play('turn');
+    say('');
+    words();
+    return true;
+  };
   /** だれかから とどいた木。word は、読めるまで言わない。 */
-  m.receive = (word) => {
+  m.receive = (sent) => {
     m.on = true;
     m.reading = true;
     m.read = false;
-    if (!cut(word)) return m.open();
+    if (!(sent.pads ? cutPads(sent.pads) : cut(sent.word))) return m.open();
     $('name').textContent = 'とどいた木';
     go('moji');
     put(m.few);
@@ -147,7 +176,7 @@ export function createMoji({ $, view, play, calm, show, go, say, later }) {
     if (!m.on || !m.reading || m.read) return;
     const turn = yaw / QUARTER;
     if (Math.abs(turn - Math.round(turn)) > 0.02) return say('木をなぞって回してください');
-    if (((Math.round(turn) % 4) + 4) % 4) return say('裏返しか、左右が逆です。もっと回して');
+    if (((Math.round(turn) % 4) + 4) % 4) return say(m.pads ? '絵が裏返しか、左右が逆です。もっと回して' : '裏返しか、左右が逆です。もっと回して');
     m.read = true;
     play('great');
     say('');
@@ -163,11 +192,16 @@ export function createMoji({ $, view, play, calm, show, go, say, later }) {
     stop();
   };
   m.from = () => {
-    const of = (h) => (h?.startsWith(KEY) ? fromCode(h.slice(KEY.length)) : '');
+    const of = (h) => {
+      if (h?.startsWith(KEY)) return { word: fromCode(h.slice(KEY.length)) };
+      if (h?.startsWith(KEY_E)) return { pads: unpackPads(h.slice(KEY_E.length)) };
+      return null;
+    };
+    const good = (got) => (got?.word || got?.pads ? got : null);
     try {
-      return of(location.hash) || of(parent.location.hash);
+      return good(of(location.hash)) ?? good(of(parent.location.hash));
     } catch {
-      return '';
+      return null;
     }
   };
 
@@ -193,6 +227,9 @@ export function createMoji({ $, view, play, calm, show, go, say, later }) {
   });
   $('mjDrop').addEventListener('click', drop);
   $('mjSend').addEventListener('click', send);
-  $('mjReply').addEventListener('click', () => m.open());
+  $('mjReply').addEventListener('click', () => (m.pads ? draw() : m.open()));
+  $('mjPen').addEventListener('click', () => draw());
+  $('mjAgain').addEventListener('click', () => draw(m.pads));
+  $('mjLetters').addEventListener('click', () => m.open());
   return m;
 }

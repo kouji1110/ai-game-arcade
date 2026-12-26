@@ -372,3 +372,84 @@ body:has(#stage > .screen:not([hidden])) {
   background: var(--paper);
   border-radius: 4px;
 }
+
+/* 1台で交代 */
+#stage #bar .t.turn {
+  background: var(--note);
+  padding: 2px 10px;
+  border-radius: 2px;
+}
+#stage .party-rules {
+  margin: 0 0 20px;
+  padding-left: 1.4em;
+  font-size: 18px;
+  line-height: 1.65;
+}
+#stage .party-rules li {
+  margin: 0 0 8px;
+}
+#stage .party-rules li:last-child {
+  background: var(--note);
+  padding: 8px 12px;
+  border-radius: 2px;
+  font-weight: 700;
+}
+#stage .party-rules li:last-child b {
+  display: block;
+  font-size: 24px;
+}
+#stage .party-sizes {
+  display: flex;
+  gap: 10px;
+}
+/* 渡すあいだは、眠っているときと同じ暗い部屋 */
+#stage #sHand {
+  background: #17352c;
+  color: #fffdf6;
+}
+#stage #sHand .kicker {
+  color: #a9d9c7;
+}
+#stage #sHand h2 {
+  font-size: 40px;
+}
+#stage #sHand p {
+  font-size: 20px;
+}
+#stage .party-who {
+  list-style: none;
+  margin: 0 0 26px;
+  padding: 0;
+  font-size: 19px;
+  line-height: 1.7;
+}
+#stage .party-who li {
+  margin: 0 0 10px;
+  padding: 10px 16px;
+  border-radius: 4px;
+  background: #24493d;
+}
+#stage #sHand .big {
+  font-size: 30px;
+  padding: 26px 16px;
+}
+#stage #sHand .line {
+  margin-top: 24px;
+  background: #24493d;
+  color: #fffdf6;
+  font-size: 16px;
+}
+#stage .check.lost {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 18px;
+}
+/* 細い画面でも、はじめの画面の小さなボタンは2行まで */
+@media (max-width: 420px) and (max-aspect-ratio: 1/1) {
+  #title.poster.hung .poster-row {
+    gap: 6px;
+  }
+  #title.poster.hung .poster-link {
+    padding: 0 11px;
+  }
+}

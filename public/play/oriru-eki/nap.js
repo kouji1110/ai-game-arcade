@@ -2,8 +2,10 @@
  * 「みんなを起こす」: 全員ねている電車。画面のことは何も知らない。
  * 自分だけが起きていて、寝言・持ちもの・前の日に見た顔から、だれがどこで降りるかを考えて、着く前に起こす。
  * 起こしそこねた人は、1つ先の駅で気づいて、とび出していく。
+ * 2日めからは、ねたふりの人もいる（netafuri.js）。起こすと人ちがい。ほうっておけば、自分の駅で降りる。
  */
 import { SEATS, STOPS, THINGS, mulberry } from './logic.js';
+import { ACT, ACT_LONG, REPLIES, REPLY_AFTER, SELF, pretenders, reasonOf } from './netafuri.js';
 
 export const LAST = 6; // ここまでに降りる人を起こす。中央の人は、自分で起きる
 export const NAP_HALT = 4;
@@ -59,6 +61,7 @@ export function makeNaps(seed) {
   if (seed) for (const c of cast) if (c.has && THINGS[c.has] !== c.to) c.has = 'none';
   const met = {};
   let odd = '';
+  const fake = pretenders(mulberry(seed * 69069 + 127));
   const days = PLAN.map((plan, d) => {
     const lines = Object.fromEntries(Object.entries(TALK).map(([k, v]) => [k, mix(v)]));
     const vague = mix(VAGUE);
@@ -80,18 +83,57 @@ export function makeNaps(seed) {
     }
     for (const p of mix(riders).slice(0, [0, 2, 2, 3, 4][d])) p.deep = true;
     for (const p of riders) met[p.id] = (met[p.id] ?? 0) + 1;
-    const early = riders.filter((p) => p.to === 1);
-    const later = mix(riders.filter((p) => p.to > 1));
-    // はじめにすわっているのは、市場の人と、2駅めの人から1人は
-    const second = later.find((p) => p.to === 2);
-    const first = [...early, ...(second ? [second] : []), ...later.filter((p) => p !== second)].slice(0, d ? 5 : 4);
-    const wait = later.filter((p) => !first.includes(p)).sort((a, b) => a.to - b.to);
-    const none = Array.from({ length: SEATS - first.length }, (_, i) => ({ id: 'new', to: 8, face: i, talk: [vague[i]] }));
-    // さいごの朝だけ、いつも本を読んでいる人もねている
-    if (!seed && d === 4) none[0] = { id: 'hon', to: 8, talk: ['ここですよね、降りるの'] };
-    return { seats: d ? mix([...first, ...none]) : front(mix([...first, ...none])), wait };
+    // ねたふりの人は、きょう起こす用のない人。2つは駅を見せるので、ぼろを見る時間がある
+    // いつもの電車の金曜は、席が1つふさがっているので1人
+    const saturday = !seed && d === 4;
+    const fakes = fake(d, cast.filter((c) => c.to > 1 && !riders.some((p) => p.id === c.id))).slice(0, saturday ? 1 : 2);
+    for (const p of fakes) p.talk = [lines[p.usual].pop(), lines[p.usual].pop()].filter(Boolean);
+    // ねたふりの人が席をふさいでも、みんな起こせる並びをえらぶ。だめなら、ねたふりは1人
+    let n = fakes.length;
+    for (let k = 0; ; k++) {
+      const plan = seating(d, n);
+      if (!n || fair(plan, d)) return plan;
+      if (k === 11 && n > 1) [n, k] = [1, -1];
+      else if (k === 11) return plan;
+    }
+    function seating(d, count) {
+      const sit = fakes.slice(0, count);
+      const early = riders.filter((p) => p.to === 1);
+      const later = mix(riders.filter((p) => p.to > 1));
+      // はじめにすわっているのは、市場の人と、2駅めの人から1人は
+      const second = later.find((p) => p.to === 2);
+      // ねたふりが1人なら、どこの人か分からない人の席にすわる。2人なら、いちばん遠い1人があとから乗る
+      const room = d ? (saturday ? 4 : Math.min(5, SEATS - sit.length)) : 4;
+      const near = [...later.filter((p) => p !== second)];
+      const spare = near.slice().sort((a, b) => b.to - a.to).slice(0, near.length - (room - early.length - (second ? 1 : 0)));
+      const first = [...early, ...(second ? [second] : []), ...near.filter((p) => !spare.includes(p))];
+      const wait = later.filter((p) => !first.includes(p)).sort((a, b) => a.to - b.to);
+      const none = Array.from({ length: SEATS - first.length - sit.length }, (_, i) => ({ id: 'new', to: 8, face: i, talk: [vague[i]] }));
+      // さいごの朝だけ、いつも本を読んでいる人もねている
+      if (saturday) none[0] = { id: 'hon', to: 8, talk: ['ここですよね、降りるの'] };
+      const seats = d ? mix([...first, ...none]) : front(mix([...first, ...none]));
+      // 2人のときは左と右に分ける（ふきだしがぶつからない）。はじめに自分が立つ前は、あける
+      const at = sit.length > 1 ? [mix([0, 1])[0], mix([4, 5])[0]] : [mix([0, 1, 4, 5])[0]];
+      sit.forEach((p, i) => seats.splice(at[i], 0, p));
+      return { seats, wait };
+    }
   });
   return { cast, days };
+}
+/** 寝言を聞いた（か、いつもの顔の）人を起こしていけば、全員まにあうか */
+function fair(plan, d) {
+  const s = beginNap(plan, d);
+  const all = [...s.seats, ...s.wait].filter((p) => p && !p.pretend && p.to <= LAST).length;
+  const heard = new Set();
+  while (!s.over) {
+    if (!s.aim && s.sorry <= 0) {
+      const i = s.seats.findIndex((p) => p?.state === 'zzz' && !p.pretend && p.to === s.leg && heard.has(p));
+      if (i >= 0) rouse(s, i);
+    }
+    stepNap(s, 0.05);
+    for (const b of s.talk) if (b && b.t > 1.2) heard.add(b.who); // 読んで分かるまで
+  }
+  return s.good.length === all;
 }
 /** 1日めは、はじめに起こす人を、立っている所のとなりに */
 function front(list) {
@@ -102,7 +144,8 @@ function front(list) {
 
 /** late: きのう寝すごした人の id */
 export function beginNap(plan, day, late = []) {
-  const wake = (p) => (p ? { ...p, way: 'sleep', state: 'zzz', since: 0, said: -1, talk: late.includes(p.id) ? [`きのうは寝すごして${STOPS[Math.min(7, p.usual + 1)]}`, ...p.talk] : p.talk } : null);
+  const wake = (p) => (p ? { ...p, way: 'sleep', state: 'zzz', since: 0, said: -1, talk: late.includes(p.id) && !p.pretend ? [`きのうは寝すごして${STOPS[Math.min(7, p.usual + 1)]}`, ...p.talk] : p.talk } : null);
+  const seats = plan.seats.map(wake);
   return {
     nap: true,
     day,
@@ -110,7 +153,7 @@ export function beginNap(plan, day, late = []) {
     phase: 'ride',
     t: 0,
     long: NAP_LEG[day],
-    seats: plan.seats.map(wake),
+    seats,
     wait: plan.wait.map(wake),
     others: [],
     me: { x: 2, to: 2 },
@@ -122,6 +165,7 @@ export function beginNap(plan, day, late = []) {
     up: Array(SEATS).fill(false),
     talk: [null, null], // 左半分と右半分で、1人ずつ話す
     turn: [0, 0],
+    fakes: seats.filter((p) => p?.pretend),
     good: [],
     missed: [],
     wrong: [],
@@ -159,14 +203,16 @@ export function stepNap(s, dt) {
       if (s.tap >= need(p)) {
         s.tap = 0;
         s.aim = false;
-        if (p.to === s.leg) {
+        if (p.pretend) p.caught = true;
+        if (p.to === s.leg && !p.pretend) {
           set(p, 'up');
-          s.good.push({ id: p.id, has: p.has, at: p.to });
+          s.good.push({ id: p.id, has: p.has, at: p.to, errand: p.errand });
           out.push({ what: 'woke', seat: i, who: p });
         } else {
           set(p, 'huh');
           s.sorry = SORRY;
-          s.wrong.push({ id: p.id, has: p.has, at: Math.min(7, p.to) });
+          p.act = null;
+          s.wrong.push({ id: p.id, has: p.has, at: Math.min(7, p.to), pretend: p.pretend });
           out.push({ what: 'wrong', seat: i, who: p });
         }
       }
@@ -181,6 +227,7 @@ export function stepNap(s, dt) {
     }
   });
   mumble(s, dt);
+  s.seats.forEach((q, k) => q?.pretend && sneak(s, q, k, dt, passed, out));
 
   if (s.phase === 'ride') {
     if (s.leg > LAST && s.t > (s.seats.some((q) => q && q.to < s.leg) ? 5.4 : 2.6)) {
@@ -223,6 +270,47 @@ export function stepNap(s, dt) {
   }
   return out;
 }
+/** ねたふりの人: 決まった時間にぼろを出し、自分の駅では自分で起きる */
+function sneak(s, p, seat, dt, passed, out) {
+  if (p.state !== 'zzz' && p.state !== 'huh') return;
+  if (s.phase === 'halt') {
+    if (p.to !== s.leg || s.t < SELF) return;
+    p.act = null;
+    set(p, 'up');
+    out.push({ what: 'self', seat, who: p });
+    return;
+  }
+  if (p.state !== 'zzz') return;
+  const half = seat < 3 ? 0 : 1;
+  if (p.to >= s.leg && ACT[p.slot].some(passed)) {
+    p.act = { t: 0 };
+    p.shown++;
+    out.push({ what: 'act', seat, who: p, kind: p.kind });
+    if (p.kind === 'formal') {
+      const { lines } = reasonOf(p.pretend);
+      speak(s, half, seat, p, lines[p.shown % lines.length]);
+    }
+    // 返事をする相手がいなければ、となりの半分のだれかが、先に寝言を言う
+    if (p.kind === 'reply' && !s.talk[1 - half]) {
+      const other = [0, 1, 2].map((n) => n + (1 - half) * 3).find((n) => s.seats[n]?.state === 'zzz' && !s.seats[n].pretend);
+      if (other !== undefined) {
+        const q = s.seats[other];
+        q.said++;
+        speak(s, 1 - half, other, q, q.talk[q.said % q.talk.length]);
+      }
+    }
+    return;
+  }
+  if (!p.act) return;
+  const was = p.act.t;
+  p.act.t += dt;
+  if (p.kind === 'reply' && was < REPLY_AFTER && p.act.t >= REPLY_AFTER) speak(s, half, seat, p, REPLIES[(p.shown + seat) % REPLIES.length]);
+  if (p.act.t > ACT_LONG) p.act = null;
+}
+function speak(s, half, seat, who, text) {
+  who.heard = s.count = (s.count ?? 0) + 1;
+  s.talk[half] = { seat, who, t: 0, text };
+}
 function set(p, state) {
   p.state = state;
   p.since = 0;
@@ -256,21 +344,22 @@ function mumble(s, dt) {
 export const napPoints = (s) => Math.max(0, s.good.length - s.wrong.length);
 
 /* ---- 計算の上で遊ぶ人（scripts/oriru-sim.mjs とテスト） ----
- * talk: 寝言を読む／things: 物も見る／memory: 前の日の顔も覚えている／all: かたはしから起こす */
+ * talk: 寝言を読む／things: 物も見る／memory: 前の日の顔も覚えている／watch: ぼろも見る／all: かたはしから起こす */
 export function playNap(week, who) {
   const know = {};
   let late = [];
   return week.days.map((plan, d) => {
     const s = beginNap(plan, d, late);
     const heard = new Map();
+    const eyes = who === 'memory' || who === 'watch';
     while (!s.over) {
       if (s.sorry <= 0 && !s.aim) {
         const guess = (p) => {
-          if (who === 'things' || who === 'memory') if (p.has && ERRANDS.includes(p.has)) return THINGS[p.has];
+          if (who === 'things' || eyes) if (p.has && ERRANDS.includes(p.has)) return THINGS[p.has];
           if (heard.has(p)) return heard.get(p);
-          return who === 'memory' ? know[p.id] : undefined;
+          return eyes ? know[p.id] : undefined;
         };
-        const t = s.seats.findIndex((p) => p?.state === 'zzz' && (who === 'all' ? !heard.has(p) || heard.get(p) === s.leg : guess(p) === s.leg));
+        const t = s.seats.findIndex((p) => p?.state === 'zzz' && !p.caught && !(who === 'watch' && p.shown) && (who === 'all' ? !heard.has(p) || heard.get(p) === s.leg : guess(p) === s.leg));
         if (t >= 0) rouse(s, t);
       }
       stepNap(s, 0.05);
@@ -283,7 +372,7 @@ export function playNap(week, who) {
       }
       for (const p of s.seats) if (p?.state === 'huh') heard.set(p, p.to);
     }
-    for (const x of [...s.good, ...s.missed]) if (!x.has || x.has === 'none' || x.has === HELD[x.id]) know[x.id] = x.at;
+    for (const x of [...s.good, ...s.missed]) if (!x.errand) know[x.id] = x.at; // 用事の日の駅は、覚えない
     late = s.missed.filter((x) => !x.errand).map((x) => x.id);
     return { good: s.good.length, wrong: s.wrong.length, missed: s.missed.length, points: napPoints(s) };
   });

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import * as I from '../public/play/hikitsugi-memo/ichidai.js';
 import * as K from '../public/play/hikitsugi-memo/koutai.js';
 import * as L from '../public/play/hikitsugi-memo/logic.js';
 import * as R from '../public/play/hikitsugi-memo/rules.js';
@@ -199,5 +200,77 @@ describe('引き継ぎメモ: 前の人のつづき', () => {
     const blind = fresh();
     expect(JSON.stringify(blind.mails)).not.toContain(L.noticeOpts(blind)[blind.w.notice]!.text);
     if (id !== 'jiman' && id !== 'kame') expect(finish(blind, ['l', 'a', 'r', ...know(blind), 'p' + L.currentCode(blind)])).toBe(false);
+  });
+});
+
+describe('引き継ぎメモ: 1台で交代', () => {
+  const game = (players: number, first = 0) => ({ players, first });
+  it('shares the four shifts in turn, and begins the next day with the next person', () => {
+    const turns = (p: number, first = 0) => [1, 2, 3, 4].map((s) => I.turnOf(game(p, first), s));
+    expect(turns(4)).toEqual([1, 2, 3, 4]);
+    expect(turns(3)).toEqual([1, 2, 3, 1]);
+    expect(turns(2)).toEqual([1, 2, 1, 2]);
+    expect(turns(3, I.nextFirst(game(3)))).toEqual([2, 3, 1, 2]);
+    expect(I.nextFirst(game(2, 1))).toBe(0);
+  });
+  it('says who may look on: those who have worked, never those still to come', () => {
+    expect(I.handOver(game(3), 1)).toEqual({ next: 1, behind: [], away: [2, 3] });
+    expect(I.handOver(game(3), 3)).toEqual({ next: 3, behind: [1, 2], away: [] });
+    expect(I.handOver(game(4), 2)).toEqual({ next: 2, behind: [1], away: [3, 4] });
+    expect(I.handOver(game(2), 3)).toEqual({ next: 1, behind: [2], away: [] });
+  });
+  const seed = seedOf((w) => w.callShift === 1 && w.codeShift === 3 && w.c2Shift === 2 && w.nset === 1);
+  const start = () => {
+    const run: any = R.newRun(seed, { base: 0 });
+    L.deliverMails(run);
+    R.beginShift(run);
+    return run;
+  };
+  const next = (run: any, lines: string[]) => {
+    R.writeMemo(run, lines);
+    R.wakeUp(run, true, run.shiftBase + 3 * R.HOUR);
+    R.beginShift(run);
+  };
+  const labels = (x: { lost: { label: string }[] }) => x.lost.map((l) => l.label);
+
+  it('blames the one who dropped a thing, once, and nobody who never had it', () => {
+    const run = start();
+    // The first hears the telephone and writes nothing of it; the colour mail stays shut.
+    const one = I.passOn(run, ['よろしく', '', '']);
+    expect(labels(one)).toEqual(['電話のお知らせ']);
+    next(run, ['よろしく', '', '']);
+    expect(labels(I.passOn(run, ['', '', ''], one.carried))).toEqual([]);
+  });
+  it('follows a thing handed on by memo, even if the next one does nothing with it', () => {
+    const run = start();
+    const code = run.w.code1;
+    expect(R.act(run, 'm1') && R.act(run, 'm0')).toBeTruthy();
+    const lines = [code, L.COLORS[run.w.c1]!.name, L.noticeOpts(run)[run.w.notice]!.text];
+    const one = I.passOn(run, lines);
+    expect(one.lost).toEqual([]);
+    expect(one.carried.sort()).toEqual(['code', 'color', 'notice']);
+    next(run, lines);
+    // The second shift: the owner changes the colour, the second one does not open that mail.
+    const two = I.passOn(run, ['', '', ''], one.carried);
+    expect(labels(two)).toEqual(['電話のお知らせ']);
+    // Opens it and copies the old colour: that is 古いまま
+    const mail = run.mails.find((m: any) => m.shift === 2 && m.tag === 'color');
+    R.act(run, 'm' + mail.id);
+    expect(I.passOn(run, [L.COLORS[run.w.c1]!.name], one.carried).lost).toContainEqual({ label: '見出しの色', old: true });
+  });
+  it('knows the story facts of whoever wrote the episode', () => {
+    const run = start();
+    expect(R.act(run, 'w00')).toBeTruthy();
+    expect(labels(I.passOn(run, ['', '', '']))).toEqual(expect.arrayContaining(['主人公の名前', '主人公の部署・係']));
+    const lines = [run.facts.name, run.facts.job, L.noticeOpts(run)[run.w.notice]!.text];
+    const one = I.passOn(run, lines);
+    expect(one.lost).toEqual([]);
+    next(run, lines);
+    expect(labels(I.passOn(run, [run.facts.job, lines[2]!], one.carried))).toEqual(['主人公の名前']);
+  });
+  it('tells it in one line a hand-over', () => {
+    expect(I.lostLines(2, [{ label: '電話のお知らせ', old: false }])).toEqual(['電話のお知らせは、2人めのメモで消えました']);
+    expect(I.lostLines(1, [])).toEqual(['1人めのメモでは、何も消えませんでした']);
+    expect(I.lostLines(3, [{ label: '合言葉', old: true }])[0]).toContain('古いまま');
   });
 });

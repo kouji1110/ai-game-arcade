@@ -3,6 +3,9 @@
  */
 export const SHIFTS = 4;
 export const SHIFT_MIN = 180;
+// 1台で交代の見出しの言葉。ペンの字（pen.woff2）はこのファイルの漢字から切るので、ここに置く
+export const PARTY_NAME = 'みんなで交代';
+export const TURN_OF = 'の番';
 
 // ---------- random ----------
 export function rng(seed) {

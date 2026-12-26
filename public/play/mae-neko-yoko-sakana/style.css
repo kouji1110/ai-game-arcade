@@ -65,6 +65,14 @@ body {
 #result,
 #bar,
 #tools { display: none; }
+#kaku,
+#ate { display: none; }
+[data-screen='kaku'] #bar,
+[data-screen='kaku'] #kaku,
+[data-screen='ate'] #bar,
+[data-screen='ate'] #ate { display: flex; }
+[data-screen='kaku'] #help,
+[data-screen='ate'] #help { visibility: hidden; }
 [data-screen='title'] #title { display: flex; }
 [data-screen='list'] #list,
 [data-screen='who'] #who { display: flex; }

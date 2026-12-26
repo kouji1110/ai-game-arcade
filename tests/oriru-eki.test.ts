@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HALT, LEG, MINE, SEATS, STOPS, THINGS, WEEK, begin, earliest, go, makeWeek, points, step, taken, telling } from '../public/play/oriru-eki/logic.js';
 import { LAST, NAP_HALT, NEED, SORRY, TALK, VAGUE, beginNap, makeNaps, napPoints, playNap, rouse, stepNap } from '../public/play/oriru-eki/nap.js';
+import { PRETEND, REASONS } from '../public/play/oriru-eki/netafuri.js';
 import { play } from '../public/play/oriru-eki/players.js';
 
 const weeks = Array.from({ length: 80 }, (_, i) => makeWeek(i + 1));
@@ -110,5 +111,83 @@ describe('降りる駅だけ知っている: みんなを起こす', () => {
     for (let t = 0; t < 10 + NAP_HALT; t += 0.05) seen.push(...stepNap(s, 0.05));
     expect(seen.some((e) => e.what === 'left' && e.who.id === id)).toBe(true);
     expect(beginNap(day, 1, [id]).seats.find((p: { id: string }) => p.id === id)!.talk[0]).toContain('寝すごして学園');
+  });
+});
+
+describe('降りる駅だけ知っている: ねたふり', () => {
+  type P = { id: string; to: number; pretend?: string; kind?: string; shown?: number; state?: string };
+  const trains = Array.from({ length: 300 }, (_, i) => makeNaps(i));
+
+  it('has at least six reasons and each kind of tell', () => {
+    expect(REASONS.length).toBeGreaterThanOrEqual(6);
+    expect(new Set(REASONS.map((x) => x.kind))).toEqual(new Set(['eye', 'feet', 'reply', 'formal']));
+    for (const x of REASONS) for (const name of STOPS) expect([x.why, x.caught, x.out, ...(x.lines ?? [])].join()).not.toContain(name);
+  });
+  it('rides from the second day, one that can be seen first, never the same reason twice', () => {
+    for (const { days } of trains) {
+      const all = days.map((d) => (d.seats as P[]).filter((p) => p.pretend));
+      expect(all.slice(0, 3).map((l) => l.length)).toEqual(PRETEND.slice(0, 3));
+      // 2人の日も、みんな起こせる並びがないときは1人
+      for (const d of [3, 4]) expect([1, PRETEND[d]!]).toContain(all[d]!.length);
+      expect(['eye', 'feet']).toContain(all[1]![0]!.kind);
+      expect(new Set(all.flat().map((p) => p.pretend)).size).toBe(all.flat().length);
+      for (const [d, list] of all.entries()) for (const p of list) {
+        expect(p.to).toBeGreaterThan(1);
+        const day = days[d]!;
+        expect([...day.seats, ...day.wait].filter((q) => (q as P).id === p.id)).toHaveLength(1);
+      }
+    }
+  });
+  it('a pretender shows two tells before the decision, a sleeper none, and gets off alone', () => {
+    for (const { days } of trains.slice(0, 80)) {
+      days.forEach((day, d) => {
+        const s = beginNap(day, d);
+        const acts = new Map<P, number>();
+        const gone: P[] = [];
+        while (!s.over) {
+          for (const e of stepNap(s, 0.05)) {
+            if (e.what === 'act') {
+              expect(e.who.pretend).toBeTruthy();
+              if (s.leg < e.who.to) acts.set(e.who, (acts.get(e.who) ?? 0) + 1);
+            }
+            if (e.what === 'left' && e.who.pretend) {
+              expect(s.leg).toBe(e.who.to);
+              gone.push(e.who);
+            }
+          }
+        }
+        for (const p of s.fakes as P[]) expect(acts.get(p), p.id).toBeGreaterThanOrEqual(2);
+        expect(gone).toHaveLength(s.fakes.length);
+        expect(s.wrong).toHaveLength(0);
+        for (const p of s.missed) expect(p).not.toHaveProperty('pretend');
+      });
+    }
+  });
+  it('who watches wakes everybody else and nobody who pretends; who does not, pays for it', () => {
+    let fooled = 0;
+    for (const train of trains) {
+      const watch = playNap(train, 'watch') as { good: number; wrong: number }[];
+      expect(watch.map((d) => d.good)).toEqual(NEED);
+      expect(watch.map((d) => d.wrong)).toEqual([0, 0, 0, 0, 0]);
+      fooled += (playNap(train, 'memory') as { wrong: number }[]).reduce((a, d) => a + d.wrong, 0);
+    }
+    expect(fooled / trains.length).toBeGreaterThan(2);
+  });
+  it('almost always has two on the last days, and every day can be cleared', () => {
+    const two = trains.flatMap((t) => [t.days[3]!, t.days[4]!]).filter((d) => (d.seats as P[]).filter((p) => p.pretend).length === 2);
+    expect(two.length / 600).toBeGreaterThan(0.95);
+  });
+  it('costs a point to tap one, even at their own station, and they still get off', () => {
+    const day = trains[0]!.days[1]!;
+    const s = beginNap(day, 1);
+    const i = (s.seats as P[]).findIndex((p) => p.pretend);
+    const who = s.seats[i]!;
+    while (s.leg < who.to) stepNap(s, 0.05);
+    while (s.phase !== 'ride') stepNap(s, 0.05);
+    rouse(s, i);
+    while (!s.wrong.length) stepNap(s, 0.05);
+    expect(s.good.some((p: { id: string }) => p.id === who.id)).toBe(false);
+    while (s.leg === who.to) stepNap(s, 0.05);
+    expect(s.seats[i]?.id).not.toBe(who.id);
   });
 });

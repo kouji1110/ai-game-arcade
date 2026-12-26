@@ -78,14 +78,14 @@ export function tone(hex, k) {
 /** pose: { up 顔を上げる 0..1, shut 目をつぶる, tilt 首, side 目の向き -1..1, pack かばんを持つ 0..1, rise 立つ 0..1, t 秒 } */
 export function person(g, id, has, pose) {
   const L = LOOKS[id] ?? LOOKS.new0;
-  const { up = 0, shut = false, tilt = 0, side = 0, pack = 0, rise = 0, t = 0, peek = false } = pose;
+  const { up = 0, shut = false, tilt = 0, side = 0, pack = 0, rise = 0, t = 0, peek = false, tuck = 0 } = pose;
   const w = 41 * L.wide;
   const small = L.small ? 34 : 0;
   g.save();
   // 立つとき: 体が上がって、ひざが伸びる
   const lift = rise * 74;
   const lean = Math.sin(Math.PI * rise) * 10 + pack * 4;
-  legs(g, L, w, small, lift, rise);
+  legs(g, L, w, small, lift, rise, tuck);
   g.translate(0, -lift + lean * 0.4 + Math.sin(t * 1.5 + L.wide * 40) * 0.8);
   const top = -158 + small;
   const suit = has === 'fuutou';
@@ -123,7 +123,7 @@ export function person(g, id, has, pose) {
   g.restore();
 }
 
-function legs(g, L, w, small, lift, rise) {
+function legs(g, L, w, small, lift, rise, tuck) {
   // すわると、ももはこちらを向いて短く見え、すねは席のかげに入る
   const sit = 1 - rise;
   const y = 128 - sit * 22;
@@ -131,9 +131,14 @@ function legs(g, L, w, small, lift, rise) {
   const bare = L.skin === c;
   const lap = bare ? L.coat : c;
   for (const k of [-1, 1]) {
-    const x = k * w * 0.5;
+    let x = k * w * 0.5;
     const knee = 26 - lift * 0.7;
-    path(g, [[x - 13, knee], [x + 13, knee], [x + 10.5, y - 12 - small * 0.5], [x - 10.5, y - 12 - small * 0.5]], tone(c, 0.8 + 0.2 * rise));
+    // 足をよける: ひざから下を、横へ引きあげる
+    const sx = tuck * 24;
+    const sy = tuck * 46;
+    path(g, [[x - 13, knee], [x + 13, knee], [x + 10.5 + sx, y - 12 - small * 0.5 - sy], [x - 10.5 + sx, y - 12 - small * 0.5 - sy]], tone(c, 0.8 + 0.2 * rise));
+    g.save();
+    g.translate(sx, -sy);
     if (L.boots) {
       path(g, [[x - 15, y - 56], [x + 15, y - 56], [x + 14, y - 14], [x + 19, y, x, y], [x - 19, y, x - 14, y - 14]], L.shoe);
       line(g, [[x - 14, y - 49], [x + 14, y - 49]], '#d43c2e', 4);
@@ -142,6 +147,7 @@ function legs(g, L, w, small, lift, rise) {
       path(g, [[x - 12, f - 16], [x + 12, f - 16], [x + 18, f - 2, x + 14, f], [x - 14, f], [x - 18, f - 2, x - 12, f - 16]], L.shoe);
       line(g, [[x - 9, f - 10], [x + 9, f - 10]], L.shoe === '#ffffff' ? '#c9cdd4' : tone(L.shoe, 1.3), 2);
     }
+    g.restore();
     // もも
     const low = knee + 16 * sit;
     path(g, [[k, -8 - lift], [k * w * 1.04, -10 - lift], [k * w * 1.06, low - 8, k * w * 0.86, low], [k * w * 0.5, low + 5 * sit, k * w * 0.13, low], [k * 1.5, low - 8, k, -8 - lift]], tone(lap, 0.94));

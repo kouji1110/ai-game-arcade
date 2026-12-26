@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover" />
     <title>前はねこ、横はさかな</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="e.css" />
     <script src="phrase.js" defer></script>
   </head>
   <body>
@@ -19,7 +20,10 @@
           <p>1個ずつ木をぬく。<br />影に穴をあけたら、負け。</p>
           <button class="btn main" id="go"><b>ぬきっこ</b><span id="goSub"></span></button>
           <button class="btn" id="goDaily"><b>ひとりで</b><span id="dailySub"></span></button>
-          <button class="btn" id="goMoji"><b>字で作る</b><span>回すと読める手紙を送る</span></button>
+          <div class="pair">
+            <button class="btn" id="goMinna"><b>みんなで</b><span>2〜6人</span></button>
+            <button class="btn" id="goMoji"><b>影を作る</b><span>字か絵で</span></button>
+          </div>
           <div class="small">
             <button id="goTwo">ふたりで</button>
             <button id="goWho">あいて</button>
@@ -94,6 +98,9 @@
           <div class="row">
             <input id="mjText" type="text" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="2文字" aria-label="影にする2文字" />
             <button class="btn" id="mjOther">ほかの字</button>
+            <button class="btn" id="mjPen">絵をかく</button>
+            <button class="btn" id="mjAgain" hidden>かきなおす</button>
+            <button class="btn" id="mjLetters" hidden>字で作る</button>
             <b id="mjCount"></b>
           </div>
           <div class="row">
@@ -110,6 +117,13 @@
           </div>
           <div class="row"><button class="btn main" id="mjReply">2文字で返事を作る</button></div>
         </div>
+      </footer>
+
+      <section id="kaku" aria-label="影の絵をかく"></section>
+
+      <footer id="ate" aria-label="影を当てる">
+        <p class="msg" id="msg4" role="status" aria-live="polite"></p>
+        <div id="ateBody"></div>
       </footer>
 
       <section id="result" aria-label="できあがり">
@@ -133,8 +147,12 @@
           <p>影の形をどちらも変えないで、木をできるだけ<b>減らします</b>。押すと1個、長く押すと、奥までつづけてけずります。影に穴があきそうになると、止まります。</p>
           <p>どちらも、<b>なぞる</b>と台が回ります。</p>
           </div>
-          <h3>字で作る</h3>
-          <p>2文字を入れると、1つめが左の壁、2つめが右の壁の影になる木ができます。送ると、相手にはばらばらの木がとどいて、<b>回すと読めます</b>。</p>
+          <h3>影を作る</h3>
+          <p>2文字を入れるか絵を2枚かくと、1つめが左の壁、2つめが右の壁の影になる木ができます。送ると、相手にはばらばらの木がとどいて、<b>回すと分かります</b>。</p>
+          <div class="h-play">
+          <h3>みんなで</h3>
+          <p>2人が1枚ずつ、こっそり絵をかきます。2枚の絵は<b>1つの木</b>になって、ばらばらのまま回りだします。影がそろう前に、何の絵か当ててください。</p>
+          </div>
           <button class="btn main" id="hClose">とじる</button>
         </div>
       </div>
