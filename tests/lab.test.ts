@@ -27,6 +27,7 @@ import { LAW, SEEDS, World, differ, lawName, spread } from '../src/lib/lab/life'
 import { KAME, guessed, kameRight, kameSays, kameScore, markOf, parseGuesses, score, shareLine, watched } from '../src/lib/lab/guess';
 import { komaOf } from '../src/lib/lab/koma';
 import { EXPERIMENTS, experimentOf } from '../src/lib/lab/list';
+import { guessAt, hasQuick, mean, middle as median, quick, told, type Quick } from '../src/lib/lab/quick';
 import { Reader, coin, longestRun, middle, turns } from '../src/lib/lab/mind';
 import { type Host, chance, round, wins } from '../src/lib/lab/monty';
 import { chanceB, crowd, gain } from '../src/lib/lab/parrondo';
@@ -301,8 +302,39 @@ describe('問いの絵', () => {
       expect(komaOf(slug), slug).toHaveLength(ask!.steps.length);
       for (const s of ask!.steps) expect(s.length, s).toBeLessThanOrEqual(48);
       expect(ask!.q.length, ask!.q).toBeLessThanOrEqual(28);
+      expect(ask!.because?.length ?? 0, ask!.because).toBeLessThanOrEqual(70);
       expect(komaOf(slug).join(''), slug).not.toMatch(/NaN|undefined/);
     }
+  });
+});
+
+describe('その場でためす', () => {
+  /** What a run has to show for the answer in the list to be right, whatever the luck. */
+  const holds: Record<string, (q: Quick) => boolean> = {};
+  const share = (q: Quick, bin = 0) => (q.kind === 'split' ? q.falls.filter((f) => f === bin).length / q.falls.length : NaN);
+  const near = (lo: number, hi: number) => (q: Quick) => share(q) > lo && share(q) < hi;
+  const on = (lo: number, hi: number) => (q: Quick) => q.kind === 'spread' && (q.end === 'mean' ? mean(q.falls) : median(q.falls)) > lo && (q.end === 'mean' ? mean(q.falls) : median(q.falls)) < hi;
+  Object.assign(holds, {
+    'monty-hall': near(0.58, 0.75), hako: near(0.25, 0.38), seki: near(0.43, 0.57), mikan: near(0.3, 0.44), osaki: near(0.27, 0.4), erebeta: near(0.84, 0.94), shikaru: near(0.8, 0.93), janken: near(0.91, 0.98), kensa: near(0.02, 0.25), tomodachi: near(0.7, 0.95),
+    tanjobi: on(20, 26), bus: on(8.5, 11.5), gacha: on(26, 33), soba: on(2.9, 3.7), kiru: on(14, 18), kiroku: on(4.7, 5.7),
+    koukan: (q: Quick) => q.kind === 'rows' && Math.abs(mean(q.rows[0]!.hits) - mean(q.rows[1]!.hits)) < 0.05,
+    saikoro: (q: Quick) => q.kind === 'rows' && q.rows.every((r) => mean(r.hits) < 0.5),
+    kasa: (q: Quick) => q.kind === 'rows' && mean(q.rows[1]!.hits) > 0.01 && mean(q.rows[2]!.hits) < 0.0115,
+    'make-make': (q: Quick) => q.kind === 'lines' && q.lines.every((l) => (l.at.at(-1)! > 0) === !!l.main),
+    michi: (q: Quick) => q.kind === 'lines' && q.lines[0]!.at[0] === 65 && Math.round(q.lines[0]!.at.at(-1)!) === 80,
+    hakushu: (q: Quick) => q.kind === 'lines' && q.lines[0]!.at[5]! < 30 && q.lines[0]!.at[6]! > 60,
+    senkyo: (q: Quick) => q.kind === 'votes' && new Set(q.ways.map((w) => w.win)).size === 3,
+    ichimoji: (q: Quick) => q.kind === 'digits',
+    ari: (q: Quick) => { if (q.kind !== 'ant') return false; for (let i = 0; i < q.steps; i++) q.ant.step(); return q.ant.road !== null; },
+    life: (q: Quick) => { if (q.kind !== 'worlds') return false; for (let i = 0; i < q.turns; i++) (q.a.step(), q.b.step()); return differ(q.a, q.b) > 40; },
+  });
+  it('comes out as the answer says, for every question that can run by itself', () => {
+    expect(EXPERIMENTS.filter((e) => !hasQuick(e.slug)).map((e) => e.slug)).toEqual(['detarame']);
+    for (const { slug } of EXPERIMENTS) if (hasQuick(slug)) for (const seed of [1, 2, 3, 4]) expect(holds[slug]!(quick(slug, random(seed), [1, 1, 2, 9])), `${slug} ${seed}: ${told(quick(slug, random(seed), [1, 1, 2, 9]))}`).toBe(true);
+  });
+  it('reads the number out of a choice', () => {
+    expect(guessAt('30回くらい')).toBe(30);
+    expect(guessAt('どちらも同じ')).toBeNull();
   });
 });
 

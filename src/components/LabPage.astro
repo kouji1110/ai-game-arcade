@@ -120,7 +120,9 @@ const next = EXPERIMENTS[(at + 1) % EXPERIMENTS.length]!;
     // A guess made on the list comes along.
     const before = load();
     const had = before[slug];
-    if (had && had.pick >= 0 && !had.seen) press(had.pick);
+    if (had && had.pick >= 0) press(had.pick);
+    // Seen already, here or on the list: nobody is asked to guess a second time.
+    if (had?.seen) line.textContent = had.pick < 0 ? '答えは、もう見ました。下で自分の手でためせます。' : `あなたの予想は「${all[had.pick]?.textContent}」でした。下で自分の手でためせます。`;
     keep(before);
     // The explanation holds the answer too: a tester opened it before guessing. (Without scripts it is there from the start.)
     why.hidden = all.length > 0 && !had?.seen;

@@ -1,20 +1,9 @@
 ---
-import { readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
 import LabPage from '../../components/LabPage.astro';
 import { evenly } from '../../lib/lab/ichimoji';
+import { siteSizes } from '../../lib/lab/site-sizes';
 
-/** The files this site really sends, with their sizes as they are at this build. */
-const files: [string, number][] = [];
-const look = (dir: string) => {
-  for (const f of readdirSync(dir, { withFileTypes: true })) {
-    const path = join(dir, f.name);
-    if (f.isDirectory()) look(path);
-    else files.push([f.name, statSync(path).size]);
-  }
-};
-look('public');
-const sizes = evenly(files.filter(([, n]) => n > 0).sort((a, b) => (a[0] < b[0] ? -1 : 1)), 1000);
+const sizes = evenly(siteSizes(), 1000);
 const named = evenly(sizes, 90);
 ---
 

@@ -76,7 +76,10 @@
   "ravi-menon": [
     {"name": "アヌ", "who": "いとこ", "from": 13},
     {"name": "サンディープ", "who": "商船学校の仲間", "from": 21},
-    {"name": "ニーシャ", "who": "妻", "from": 36}
+    {"name": "ニーシャ", "who": "妻", "from": 36},
+    {"name": "ミーナ", "who": "娘", "from": 39},
+    {"name": "ダニロ", "who": "船の見習い", "from": 41},
+    {"name": "ダニロ", "who": "元の見習い", "from": 54}
   ],
   "sevim-arslan": [
     {"name": "ギュル", "who": "幼なじみ", "from": 5},

@@ -4,27 +4,39 @@ import { EXPERIMENTS } from '../../lib/lab/list';
 import Koma from '../../components/Koma.astro';
 import { kameSays } from '../../lib/lab/guess';
 import { joinBase } from '../../lib/paths';
+import { hasQuick } from '../../lib/lab/quick';
+import { komaOf } from '../../lib/lab/koma';
+import { evenly, first } from '../../lib/lab/ichimoji';
+import { siteSizes } from '../../lib/lab/site-sizes';
 
-/** 勘で答える10問: the experiments as one sheet of questions. The answers appear here only after an experiment has been watched. */
+/**
+ * 勘で答える27問: one question as large as the window. Picking an answer runs the whole experiment where the pictures
+ * were (quick.ts), and the ring or cross follows. The answers appear only after that. Under it, every question by its first picture.
+ */
 const base = import.meta.env.BASE_URL;
-const MARKS = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="o" cx="20" cy="20" r="12.5"/><path class="x" d="M10 10l20 20M30 10L10 30"/></svg>';
+const firsts = evenly(siteSizes(), 1000).map(([, n]) => first(n)).join('');
+/** In words: a cross at the corner of a picture is taken for a button that closes it. */
+const MARKS = '<b class="lq-mark"><i class="o">当たり</i><i class="x">はずれ</i></b>';
 ---
 
-<BaseLayout roomsOn="theme" title={`実験室：勘で答える${EXPERIMENTS.length}問`} description="まず予想して、本当に千回やってみて確かめる実験室。モンティ・ホール問題、誕生日のパラドックス、ライフゲームなど。">
+<BaseLayout roomsOn="theme" title={`実験室：勘で答える${EXPERIMENTS.length}問`} description="先に来るエレベーターは上り？下り？ 答えを押すと、その場で本当に千回ためして確かめます。">
   <section class="lq-stage">
     <header class="lq-head">
       <h1>勘で答える{EXPERIMENTS.length}問</h1>
-      <p>選んだら、その場で本当に何度もためして、確かめます。</p>
+      <p>答えを押すと、その場で本当に千回ためします。</p>
     </header>
     <ol class="lq" role="list" data-lq-list>
       {
         EXPERIMENTS.map((e, i) => (
           <li id={`q-${e.slug}`} data-lq={e.slug}>
             <p class="lq-n">
-              <b class="num">{i + 1}</b>問め<span>{e.title}</span>
-              <Fragment set:html={MARKS.replace('<svg', '<svg class="lq-mark"')} />
+              <i class="lq-no"><b class="num">{i + 1}</b>問め</i><span>{e.title}</span>
+              <Fragment set:html={MARKS} />
             </p>
-            <Koma slug={e.slug} steps={e.ask?.steps ?? []} />
+            <div class="lq-scene">
+              <Koma slug={e.slug} steps={e.ask?.steps ?? []} />
+              {hasQuick(e.slug) && <canvas data-lq-run hidden role="img" aria-label="ためしているところ" />}
+            </div>
             <div class="lq-body">
               <h2>{e.ask?.q ?? e.summary}</h2>
               {e.ask && (
@@ -36,34 +48,45 @@ const MARKS = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="o" cx=
                   ))}
                 </div>
               )}
+              <p class="lq-after" data-lq-after hidden />
+              {e.ask?.because && <p class="lq-after lq-because" data-lq-because hidden><b>なぜ？</b>{e.ask.because}</p>}
               {e.ask && (
                 <p class="lq-kame" data-lq-kame role="status">
                   <svg viewBox="0 0 64 44" aria-hidden="true"><g class="lq-neck"><path d="M44 28q4-15 13-13 7 3 3 11-4 7-14 8z" fill="#8d9d48" /><circle cx="55" cy="20" r="2" fill="#0f1014" /></g><path d="M12 32h10v9H13zM38 32h10v9H39zM10 32 3 37l8 1z" fill="#8d9d48" /><path d="M8 34Q10 6 29 6t21 28z" fill="#7a5530" /><path d="M19 32l5-13h11l5 13M24 19l-6-6M35 19l5-6" stroke="#ffe500" stroke-width="2.5" fill="none" /></svg>
                   <span>{kameSays(e, {})}</span>
                 </p>
               )}
-              <p class="lq-after" data-lq-after hidden />
+              <p class="lq-known" data-lq-known hidden>名前は「{e.known}」</p>
               <p class="lq-go">
-                <a class="btn" href={joinBase(base, `lab/${e.slug}/`)} data-new-id={`x:${e.slug}`} data-lq-go>
-                  やってみて確かめる
-                </a>
-                <button type="button" class="lq-next" data-lq-next>つぎの問題へ</button>
+                {!hasQuick(e.slug) && (
+                  <a class="btn" href={joinBase(base, `lab/${e.slug}/`)} data-new-id={`x:${e.slug}`} data-lq-go>
+                    100回押して確かめる
+                  </a>
+                )}
+                <button type="button" class="btn" data-lq-next>つぎの問題へ</button>
+                {hasQuick(e.slug) && (
+                  <Fragment>
+                    <button type="button" class="lq-link" data-lq-again hidden>もう一度</button>
+                    <a class="lq-link" href={joinBase(base, `lab/${e.slug}/`)} data-new-id={`x:${e.slug}`} data-lq-go>
+                      自分でためす
+                    </a>
+                  </Fragment>
+                )}
               </p>
-              <p class="lq-known" data-lq-known hidden>{e.known}</p>
             </div>
           </li>
         ))
       }
     </ol>
   </section>
-  <div class="lq-score" data-lq-score>
+  <div class="lq-score" data-lq-score data-firsts={firsts}>
     <ol role="list">
       {
         EXPERIMENTS.map((e, i) => (
           <li>
-            <a href={`#q-${e.slug}`} class="lq-tile" data-lq-tile={e.slug} aria-label={`${i + 1}問め`}>
-              <b class="num">{i + 1}</b>
-              <Fragment set:html={MARKS} />
+            <a href={`#q-${e.slug}`} class="lq-tile" data-lq-tile={e.slug} >
+              <span class="lq-pic"><svg viewBox="0 0 240 160" aria-hidden="true" set:html={komaOf(e.slug)[0]} /><Fragment set:html={MARKS} /></span>
+              <span class="lq-name">{e.title}</span>
             </a>
           </li>
         ))
@@ -80,9 +103,9 @@ const MARKS = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="o" cx=
 <script>
   import { onPage } from '../../lib/page-life';
   import { EXPERIMENTS } from '../../lib/lab/list';
-  import { LAB_KEY, guessed, kameSays, kameScore, markOf, parseGuesses, score, shareLine } from '../../lib/lab/guess';
+  import { LAB_KEY, guessed, kameSays, kameScore, markOf, parseGuesses, score, shareLine, watched } from '../../lib/lab/guess';
 
-  onPage('lab-list', () => {
+  onPage('lab-list', (signal) => {
     const box = document.querySelector<HTMLElement>('[data-lq-score]');
     if (!box) return;
     const q = <T extends HTMLElement = HTMLElement>(s: string) => box.querySelector<T>(s)!;
@@ -114,16 +137,19 @@ const MARKS = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="o" cx=
         }
         const after = row.querySelector<HTMLElement>('[data-lq-after]')!;
         after.hidden = mark === 'open';
+        const because = row.querySelector<HTMLElement>('[data-lq-because]');
+        if (because) because.hidden = mark === 'open';
         row.querySelector<HTMLElement>('[data-lq-known]')!.hidden = mark === 'open';
         after.textContent = mark === 'open' ? '' : e.ask?.after ?? '';
-        const go = row.querySelector<HTMLElement>('[data-lq-go]')!;
-        go.textContent = mark === 'open' ? 'やってみて確かめる' : 'もう一度見る';
-        // Until something is picked the choices are what is to be pressed.
-        go.classList.toggle('is-ready', mark === 'open' && pick >= 0);
+        const again = row.querySelector<HTMLElement>('[data-lq-again]');
+        if (again) again.hidden = mark === 'open';
+        // Until it has been tried the choices are what is to be pressed, and going on is only a way round.
+        row.querySelector('[data-lq-next]')!.textContent = mark === 'open' ? 'べつの問題へ' : 'つぎの問題へ';
+        row.classList.toggle('is-out', mark !== 'open');
       }
       const { right, wrong, open } = score(EXPERIMENTS, mine);
       q('[data-lq-say]').textContent = right + wrong === 0
-        ? '予想を選んで、確かめると、ここに○か×がつきます。'
+        ? '答えを押すと、絵に「当たり」か「はずれ」がつきます。'
         : `${right + wrong}問こたえて、当たりは${right}問。カメの部長は${kameScore(EXPERIMENTS, mine)}問。${open ? `のこりは${open}問です。` : wrong > right ? 'たいていの人は半分も当たりません。' : '勘を信じても、だいじょうぶそうです。'}`;
       q('[data-lq-tools]').hidden = right + wrong === 0;
     }
@@ -132,6 +158,36 @@ const MARKS = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="o" cx=
         const b = (e.target as Element).closest('button');
         if (!b) return;
         mine = guessed(mine, row.dataset.lq!, Number(b.value));
+        keep();
+        show();
+        void tryOut(row);
+      });
+      row.querySelector('[data-lq-again]')?.addEventListener('click', () => void tryOut(row));
+    }
+    /** The experiment runs where the pictures stood. The guess counts from the first press on. */
+    let running = new AbortController();
+    signal.addEventListener('abort', () => running.abort());
+    async function tryOut(row: HTMLElement) {
+      const canvas = row.querySelector<HTMLCanvasElement>('[data-lq-run]');
+      const slug = row.dataset.lq!;
+      if (!canvas) return void row.querySelector<HTMLElement>('[data-lq-go]')!.focus();
+      running.abort();
+      running = new AbortController();
+      const mine_ = running.signal;
+      row.querySelectorAll<HTMLButtonElement>('.lq-choices button').forEach((b) => (b.disabled = true));
+      const [{ quick, told, guessAt }, { show: play }, { fresh }] = await Promise.all([import('../../lib/lab/quick'), import('../../scripts/lab/quick-draw'), import('../../lib/lab/rng')]);
+      if (mine_.aborted) return;
+      const scene = canvas.parentElement!;
+      scene.style.minHeight = `${Math.max(264, scene.offsetHeight)}px`;
+      canvas.hidden = false;
+      row.classList.add('is-trying');
+      if (scene.getBoundingClientRect().top < 60) row.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      const q = quick(slug, fresh(), [...(box!.dataset.firsts ?? '')].map(Number));
+      const pick = mine[slug]?.pick ?? -1;
+      const choice = EXPERIMENTS.find((e) => e.slug === slug)!.ask!.choices[pick];
+      play(canvas, q, q.kind === 'spread' && choice ? guessAt(choice) : null, mine_, () => {
+        canvas.setAttribute('aria-label', told(q));
+        mine = watched(mine, slug);
         keep();
         show();
       });
@@ -144,6 +200,13 @@ const MARKS = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="o" cx=
         document.querySelector(`[data-lq="${e.slug}"]`)!.classList.toggle('is-here', i === at);
         q(`[data-lq-tile="${e.slug}"]`).setAttribute('aria-current', String(i === at));
       });
+      // Left before it was over: the guess stands, and a press on it tries again.
+      running.abort();
+      list.querySelectorAll('.is-trying').forEach((el) => {
+        el.classList.remove('is-trying');
+        el.querySelector<HTMLElement>('[data-lq-run]')!.hidden = true;
+      });
+      show();
       if (look && list.getBoundingClientRect().top < 60) list.closest('.lq-stage')!.scrollIntoView({ block: 'start', behavior: 'instant' });
       try { sessionStorage.setItem('aga-lab-at', EXPERIMENTS[at]!.slug); } catch { /* starts from the first one next time */ }
     };

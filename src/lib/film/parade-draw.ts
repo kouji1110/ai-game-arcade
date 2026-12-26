@@ -1,14 +1,14 @@
 /** Draws 「みんなの一生、早送り」 (the plan is in parade.ts). Flat shapes, one colour per person. */
 import { clamp01, clear, ease, lerp, rand, rgb, type Pt } from './engine';
 import { blend } from './figures';
+import { foot } from './gait';
+import { gaitAt, heightAt, march, YEAR_W } from './parade-gait';
 import { drawMark } from './parade-marks';
 import { box, dot, line, TAU, type Ctx } from './shapes';
 import { backEnd, bornAt, leadAt, momentAt, stopAt, walkEnd, type Moment, type Parade, type Walker } from './parade';
 
-/** Road length of one year. */
-export const YEAR_W = 380;
 /** How fast the things standing behind the road pass, next to the road itself. */
-export const MARK_DEPTH = 0.7;
+export const MARK_DEPTH = 0.95;
 
 /** An oklch colour as hex, so scenes can shade it (canvas in older browsers does not know oklch). */
 export function oklch(l: number, c: number, h: number): string {
@@ -53,15 +53,6 @@ export function lookOf(id: string): Look {
   return LOOKS[id] ?? { skin: SKINS[seed % 5], hair: '#1f1715', style: STYLES[Math.floor(seed / 5) % 5], skirt: false };
 }
 
-/** Height at an age, 1 for a grown-up. */
-export function heightAt(age: number): number {
-  const steps: readonly Pt[] = [[0, 0.4], [1, 0.44], [3, 0.55], [6, 0.68], [10, 0.8], [14, 0.93], [17, 1], [60, 1], [90, 0.9]];
-  const i = steps.findIndex(([a]) => a > age);
-  if (i <= 0) return i ? steps[steps.length - 1][1] : steps[0][1];
-  const [a, b] = [steps[i - 1], steps[i]];
-  return lerp(a[1], b[1], (age - a[0]) / (b[0] - a[0]));
-}
-
 interface Body {
   age: number;
   pose: 'walk' | 'sit' | 'wave';
@@ -82,9 +73,13 @@ function body(ctx: Ctx, b: Body): void {
   const sit = b.pose === 'sit';
   const walk = b.pose === 'walk';
   const r = lerp(H * 0.21, H * 0.098, grown);
-  const hip = sit ? H * 0.24 : H * lerp(0.36, 0.46, grown);
+  const g = gaitAt(age);
+  const stand = H * lerp(0.38, 0.47, grown);
+  // Up over the planted leg when walking; up between two steps when trotting.
+  const rise = walk ? Math.cos(2 * (b.phase - Math.PI * g.down)) * H * g.rise : 0;
+  const hip = sit ? H * 0.24 : stand + rise;
   const drop = sit ? H * lerp(0.36, 0.46, grown) - hip : 0;
-  const bob = walk ? Math.abs(Math.cos(b.phase)) * H * 0.02 : Math.sin(b.t * 2) * 0.4;
+  const bob = walk ? rise : Math.sin(b.t * 2) * 0.4;
   const neck = H - r * 2 - drop + bob - old * 5;
   const lean = old * 9 + (walk ? 2 : 0);
   const wide = lerp(H * 0.15, H * 0.12, grown);
@@ -100,7 +95,10 @@ function body(ctx: Ctx, b: Body): void {
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  // Legs.
+  // Legs. A leg is two straight halves; the knee goes forward as much as the foot is near.
+  const half = (stand - 3) * 0.54;
+  const near = walk ? foot(b.phase, g.stride, g.lift, g.down) : undefined;
+  const off = walk ? foot(b.phase + Math.PI, g.stride, g.lift, g.down) : undefined;
   for (const side of [-1, 1] as const) {
     const far = side < 0;
     const tone = far ? blend(legs, '#0b0c18', 0.3) : legs;
@@ -110,18 +108,23 @@ function body(ctx: Ctx, b: Body): void {
       line(ctx, [[knee[0] + 2, -3], [knee[0] + 8, -3]], thick * 0.9, shoes);
       continue;
     }
-    const swing = walk ? Math.sin(b.phase) * side : side * 0.18;
-    const lift = walk ? Math.max(0, Math.cos(b.phase) * side) : 0;
-    const foot: Pt = [swing * H * 0.19, -3 - lift * H * 0.07];
-    const knee: Pt = [foot[0] * 0.45 + lift * H * 0.08 + 1, -hip * 0.52 - lift * 2];
-    line(ctx, [[0, -hip], knee, foot], thick, tone);
-    line(ctx, [foot, [foot[0] + H * 0.055, foot[1] + (lift > 0.4 ? 1.5 : 0)]], thick * 0.9, shoes);
+    const f = far ? off : near;
+    const long = H * 0.085;
+    // The heel comes up over the toes as a step ends, and the toes are up as it lands.
+    const pitch = f?.pitch ?? 0;
+    const sole: Pt = f ? [(f.x * H) / 100, -3 - (f.up * H) / 100 - Math.max(0, Math.sin(pitch)) * long * 0.7] : [side * 0.034 * H, -3];
+    const d = Math.min(half * 2, Math.hypot(sole[0], sole[1] + hip));
+    const bend = Math.sqrt(half * half - (d * d) / 4) / (Math.hypot(sole[0], sole[1] + hip) || 1);
+    const knee: Pt = [sole[0] / 2 + (sole[1] + hip) * bend, (sole[1] - hip) / 2 - sole[0] * bend];
+    line(ctx, [[0, -hip], knee, sole], thick, tone);
+    line(ctx, [sole, [sole[0] + long * Math.cos(pitch), sole[1] + long * Math.sin(pitch)]], thick * 0.9, shoes);
   }
   const top: Pt = [lean, -neck];
   const shoulder = neck - H * 0.03;
   const arm = (side: 1 | -1, to?: Pt) => {
     const from: Pt = [lean - side * 1, -shoulder];
-    const swing = walk ? -Math.sin(b.phase) * side : 0.12;
+    // Against the leg of the same side.
+    const swing = walk ? (-(side > 0 ? near! : off!).x / g.stride) * 0.75 : 0.12;
     const len = H * lerp(0.26, 0.33, grown);
     const hand: Pt = to ?? (sit ? [hip * 0.8, -hip - 5] : [lean * 0.6 + swing * len * 0.75, -shoulder + len * (1 - Math.abs(swing) * 0.2)]);
     const mid: Pt = [(from[0] + hand[0]) / 2 - H * 0.03, (from[1] + hand[1]) / 2 + (to ? H * 0.03 : 2)];
@@ -235,8 +238,11 @@ function body(ctx: Ctx, b: Body): void {
     const w = Math.sin(b.t * 5) * 5;
     arm(1, [lean + H * 0.27 + w, -H * 1.02]);
   } else {
-    const hand = arm(1);
-    if (age > 72 && walk) line(ctx, [hand, [hand[0] + 6, 0]], 2.6, shade('#5a4636'));
+    const stick = age > 72 && walk;
+    // The stick goes with the far leg and, while it is down, stays where it is like a foot.
+    const tip = stick ? foot(b.phase + Math.PI, g.stride, g.lift, g.down) : undefined;
+    const hand = arm(1, tip && [lean + H * 0.14 + (tip.x * H) / 320, -hip - H * 0.02]);
+    if (tip) line(ctx, [hand, [H * 0.16 + (tip.x * H) / 100, -1 - (tip.up * H) / 100]], 2.6, shade('#5a4636'));
     if (grownUp && look.prop === 'book' && !sit) box(ctx, hand[0] - 5, hand[1] - 4, 11, 14, 1.5, shade('#ffe500'));
   }
 }
@@ -259,16 +265,6 @@ function cart(ctx: Ctx, b: Body) {
     dot(ctx, x, -7, 7, shade('#2b2e42'));
     line(ctx, [[x + Math.cos(b.phase) * 4, -7 + Math.sin(b.phase) * 4], [x - Math.cos(b.phase) * 4, -7 - Math.sin(b.phase) * 4]], 1.6, shade('#c9ccd6'));
   }
-}
-
-/**
- * Where someone walks: sideways from the middle (−1…1) and how near (0 far, 1 near). The middle is
- * kept free for the one to follow.
- */
-export function placeOf(index: number, count: number): { side: number; near: number } {
-  const rank = Math.floor(index / 2) + 1;
-  const far = rank / Math.max(1, Math.ceil(count / 2));
-  return { side: (index % 2 ? 1 : -1) * (0.24 + 0.76 * far), near: (((index * 2) % 3) / 2) * 0.7 };
 }
 
 // The whole film is one day: dawn at the first birth, dusk about now, stars over the years to come.
@@ -372,6 +368,14 @@ export function drawParade(ctx: Ctx, p: Parade, t: number, w: number, h: number,
   const roadH = tall ? 210 : 176;
   fill(FIELDS, roadTop, roadH, shade('#f3e4c6'), 0.88);
   fill(FIELDS, roadTop + roadH, hh * 2, shade('#5e9a5a'), 0.72);
+  // Pebbles lie still on the road, so that one sees it pass under the feet.
+  const pebble = shade('#c4a97e');
+  ctx.globalAlpha = 0.75;
+  for (let i = Math.floor((camX - hw) / 76); i <= (camX + hw) / 76 + 1; i++) {
+    const size = 5 + rand(i + 21) * 7;
+    box(ctx, i * 76 + rand(i + 11) * 50 - camX, roadTop + 14 + rand(i + 31) * (roadH - 26), size * 2, size * 0.8, size * 0.4, pebble);
+  }
+  ctx.globalAlpha = 1;
   // Tufts along the near edge, passing faster than the road.
   for (let i = Math.floor((camX * 1.25 - hw) / 90); i <= (camX * 1.25 + hw) / 90 + 1; i++) {
     const x = i * 90 + rand(i) * 60 - camX * 1.25;
@@ -412,7 +416,7 @@ export function drawParade(ctx: Ctx, p: Parade, t: number, w: number, h: number,
       // No trees in front of what stands there.
       if (p.marks.some((mark) => Math.abs(mark.at - at) < 0.5)) continue;
       const x = X(at);
-      const size = 0.8 + rand(y * 4 + i + 77) * 0.5;
+      const size = 0.7 + rand(y * 4 + i + 77) * 0.45;
       const base = ground + 16 + rand(y * 9 + i) * 26;
       line(ctx, [[x, base], [x, base - 62 * size]], 9 * size, shade('#6a4d3c'));
       if (i < 3) for (const [dx, dy, r] of [[-20, -70, 27], [18, -76, 29], [0, -100, 31]] as const) dot(ctx, x + dx * size, base + dy * size, r * size, shade(SEASONS[i]));
@@ -456,35 +460,21 @@ export function drawParade(ctx: Ctx, p: Parade, t: number, w: number, h: number,
   // Everyone, far ones first.
   const back = m.phase === 'back' || m.phase === 'end';
   const lead = leadAt(p.leads, m.time);
-  const cast = p.walkers
-    .map((who, i) => {
-      const { side, near } = placeOf(i, p.walkers.length);
-      const from = p.leads.find((l) => l.id === who.id)?.from;
-      // Whoever takes over the lead walks up to the middle, in front.
-      const k = from === undefined || m.time < from ? 0 : from === bornAt(who) ? 1 : ease((m.time - from) / 1.6);
-      return { who, side: side * (1 - k), near: lerp(near, 1, k) };
-    })
-    .toSorted((a, b) => a.near - b.near);
+  const cast = p.walkers.map((who, i) => ({ who, ...march(who, i, p.walkers.length, p.leads, m.time, hw, tall) })).toSorted((a, b) => a.near - b.near);
   const heads = new Map<string, Pt>();
   const tags: { who: Walker; x: number; y: number; text: string; a: number; led: boolean }[] = [];
-  for (const { who, side, near } of cast) {
+  for (const { who, at, offset, age, near, settle, size, phase } of cast) {
     if (m.time < bornAt(who)) continue;
     const stopped = m.time >= stopAt(who);
     // They come out of their own door, then find their place among the others.
-    const settle = ease((m.time - bornAt(who)) / 2.2);
-    const offset = lerp(-0.18 * YEAR_W, side * hw * 0.74, settle);
-    const at = stopped ? stopAt(who) : m.time;
     const shift = back ? lerp(offset, 0, ease((t - walkEnd(p)) / 0.9)) : offset;
     const x = X(at) + shift;
     if (Math.abs(x) > hw + 160) continue;
     const y = lerp(roadTop + 18, lerp(roadTop + 26, roadTop + roadH - 14, near), settle);
-    const size = lerp(2.1, 2.75, near) * (tall ? 1.05 : 1);
-    const age = Math.min(m.time, stopAt(who)) - who.born;
     const pose = !stopped ? 'walk' : who.ended ? 'wave' : 'sit';
-    const stride = 62 * heightAt(age) * size;
     // Those who are gone stay on the road, waving, in a light of their own.
     const gone = who.ended && stopped ? clamp01((m.time - stopAt(who)) / 1.2) : 0;
-    const b: Body = { age, pose, phase: ((Math.min(m.time, stopAt(who)) * YEAR_W) / stride) * Math.PI + who.hue, t: t + who.hue, coat: colourOf(who), look: lookOf(who.id), shade: gone ? (c) => blend(shade(c), '#fff3b8', gone * 0.5) : shade };
+    const b: Body = { age, pose, phase, t: t + who.hue, coat: colourOf(who), look: lookOf(who.id), shade: gone ? (c) => blend(shade(c), '#fff3b8', gone * 0.5) : shade };
     ctx.save();
     ctx.translate(x, y);
     ctx.fillStyle = 'rgba(15,16,40,0.16)';
@@ -500,7 +490,8 @@ export function drawParade(ctx: Ctx, p: Parade, t: number, w: number, h: number,
     }
     if (pose === 'sit') box(ctx, -15 * size, -22 * size, 30 * size, 22 * size, 5 * size, shade('#a9a39b'));
     ctx.scale(size, size);
-    if (age < 1.15) cart(ctx, b);
+    // The cart's wheels roll by the way gone over the road.
+    if (age < 1.15) cart(ctx, { ...b, phase: (at * YEAR_W + offset) / (7 * size) });
     else body(ctx, b);
     ctx.restore();
     const head = y - heightAt(age) * 100 * size * (pose === 'sit' ? 0.8 : 1);

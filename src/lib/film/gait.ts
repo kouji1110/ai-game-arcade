@@ -19,13 +19,13 @@ export interface Foot {
 const part = (n: number) => n - Math.floor(n);
 
 /** One foot against the hips; `phase` in radians, a whole cycle is two steps. */
-export function foot(phase: number, stride: number, lift = 5): Foot {
+export function foot(phase: number, stride: number, lift = 5, down = DOWN): Foot {
   const p = part(phase / TAU);
-  if (p < DOWN) {
-    const k = p / DOWN;
+  if (p < down) {
+    const k = p / down;
     return { x: lerp(stride, -stride, k), up: 0, pitch: k < 0.14 ? -0.32 * (1 - k / 0.14) : k > 0.72 ? ((k - 0.72) / 0.28) * 0.5 : 0 };
   }
-  const k = (p - DOWN) / (1 - DOWN);
+  const k = (p - down) / (1 - down);
   return { x: lerp(-stride, stride, ease(k)), up: Math.sin(Math.PI * k ** 0.8) * lift, pitch: k < 0.6 ? lerp(0.5, 0, k / 0.6) : lerp(0, -0.32, (k - 0.6) / 0.4) };
 }
 
