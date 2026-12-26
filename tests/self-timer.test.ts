@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { FAILS, STAGES, begin, failsOf, passed, play, send, tick } from '../public/play/self-timer/logic.js';
-import { noteOf, reason, tagOf, titleOf } from '../public/play/self-timer/words.js';
-import { runner } from '../scripts/self-timer-ways.mjs';
+import { ASKS } from '../public/play/self-timer/asks.js';
+import { FAILS, STAGES, begin, failsOf, granted, passed, play, send, tick } from '../public/play/self-timer/logic.js';
+import { LEAVE, askReason, noteOf, reason, tagOf, titleOf } from '../public/play/self-timer/words.js';
+import { asked, runner } from '../scripts/self-timer-ways.mjs';
 
 type Way = [number, number | string][];
 const leaves = [6.5, 7, 7.5, 8, 8.5, 8.8];
@@ -91,5 +92,21 @@ describe('セルフタイマー10秒', () => {
     expect(near.all[0].bad).toBe(true);
     while (near.t < 4) tick(near, 1 / 60);
     expect(near.all[0].bad).toBe(false);
+  });
+  it('is asked for one more picture at every place, and it can be taken, but not by the way of before nor by running after the rest', () => {
+    expect(ASKS.map((k) => k.id)).toEqual(STAGES.map((st) => st.id));
+    for (const ask of ASKS) {
+      const st = STAGES.find((q) => q.id === ask.id)!;
+      for (const late of [0, 0.05, 0.15]) expect(granted(play(st, ask.way.map(([t, id]: [number, number | string]) => [t + late, id]) as Way).shot, ask), `${ask.id} ${late}`).toEqual({ wrong: [], yes: true });
+      expect(granted(play(st, st.way).shot, ask).yes, ask.id).toBe(false);
+      expect(granted(play(st, [[0, 'me']]).shot, ask).yes, ask.id).toBe(false);
+      expect([5.5, 6, 6.5, 7, 7.5, 8].filter((at) => granted(asked(ask, at).shot, ask).yes), ask.id).toEqual([]);
+      for (const i of ask.bad) expect(LEAVE[st.people[i].kind as keyof typeof LEAVE], ask.id).toBeTruthy();
+      for (const way of [[], [[0, 'me']], [[5, 'me']], st.way] as Way[]) {
+        const g = play(st, way);
+        const { wrong } = granted(g.shot, ask);
+        expect(askReason(g, ask, wrong), ask.id).toMatch(/^(?!.*(undefined|NaN)).{8,}$/);
+      }
+    }
   });
 });

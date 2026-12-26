@@ -280,6 +280,16 @@ export function judge(g) {
 /** つぎの場所へ行けるか: 1人までは、くずれていてもいい。 */
 export const passed = (shot) => shot.cam && shot.me && shot.ok >= shot.all - 1;
 
+/** たのまれた1枚とくらべる。wrong: ちがっている人（番号、'me'、'cam'） */
+export function granted(shot, ask) {
+  const wrong = [
+    ...(shot.cam === !ask.tilt ? [] : ['cam']),
+    ...(shot.me ? [] : ['me']),
+    ...shot.people.filter((p) => (ask.bad.includes(p.i) ? p.ok || p.why === 'hidden' : !p.ok)).map((p) => p.i),
+  ];
+  return { wrong, yes: !wrong.length };
+}
+
 /* ---- 失敗アルバム。名前と、そう写ったかどうか ---- */
 const count = (s, why) => s.people.filter((p) => p.why === why).length;
 export const FAILS = [

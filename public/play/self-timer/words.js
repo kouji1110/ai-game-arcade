@@ -44,9 +44,22 @@ export function reason(g) {
   const q = g.all[bad.i];
   if (bad.why === 'hidden') return `${q.p.who}が${bad.by === 'me' ? 'わたし' : g.all[bad.by].p.who}にかくれた。`;
   if (bad.why === 'warau') return `${noteOf(q.p)}。早めに通りすぎるか、はなれて走る。`;
-  if (q.fixedAt >= 0 && q.p.hold) return `${noteOf(q.p)}。直すのをあと${(q.badAt >= 0 && q.badAt < TOTAL ? TOTAL - q.badAt : 0).toFixed(1)}秒おそく。`;
+  if (q.fixedAt >= 0 && q.p.hold) return `${noteOf(q.p)}。${q.p.who}を直すのを、あと${(q.badAt >= 0 && q.badAt < TOTAL ? TOTAL - q.badAt : 0).toFixed(1)}秒おそく。`;
   if (q.kind === 'dog') return `犬はあなたが止まった所へ来る。もう少し早く、自分の場所へ。`;
   return `${noteOf(q.p)}。`;
+}
+/** たのまれた1枚で、くずれたままにしておく人の頭の上 */
+export const LEAVE = { sleep: '寝顔で', face: '変な顔で', phone: '電話を見て', cat: '歩いて', hat: 'ぼうしなしで', sun: 'うしろ向きで', yawn: 'あくびで', warau: '笑って' };
+/** たのまれた1枚とちがったわけ。先に、たのまれた人のこと */
+export function askReason(g, ask, wrong) {
+  if (wrong.includes('me')) return reason(ask.tilt ? { ...g, shot: { ...g.shot, cam: true } } : g);
+  if (wrong.includes('cam')) return ask.tilt ? 'カメラがまっすぐになっていた。かたむきはじめたら、もうさわらない。' : reason(g);
+  const i = wrong.find((id) => ask.bad.includes(id));
+  if (i === undefined) return reason({ ...g, shot: { ...g.shot, cam: true, people: g.shot.people.filter((p) => wrong.includes(p.i)) } });
+  const p = g.all[i].p;
+  if (g.shot.people[i].why === 'hidden') return `${p.who}がかくれて見えない。`;
+  if (p.kind === 'warau') return `${p.who}が笑っていない。笑うのは、そばを走ってから${p.hold}秒だけ。`;
+  return `${p.who}までちゃんと写った。${g.all[i].fixedAt >= 0 ? '数字が小さくなったら、もう押さない。' : noteOf(p) + '。'}`;
 }
 const WHAT = { sleep: '寝た', face: '変な顔', phone: '電話を見た', chat: 'しゃべっていた', cat: 'いない', baby: '来てしまった', hat: 'ぼうしをなくした', dog: '間に合わない', sun: 'うしろ向き', yawn: 'あくび', warau: '大笑い', hidden: 'かくれた' };
 /** 写真の名前 */

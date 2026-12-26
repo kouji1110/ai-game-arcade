@@ -1,7 +1,8 @@
-import { FAILS, STAGES, TOTAL, begin, failsOf, passed, send, tallOf, tick } from './logic.js';
+import { ASKS } from './asks.js';
+import { FAILS, STAGES, TOTAL, begin, failsOf, granted, passed, send, tallOf, tick } from './logic.js';
 import { INK, NUMBER, PAPER, at, boxOf, frameOf, paint, scenery } from './draw.js';
 import { hush, sfx, sound } from './sound.js';
-import { AFTER, CRY, noteOf, reason, tagOf, titleOf } from './words.js';
+import { AFTER, CRY, LEAVE, askReason, noteOf, reason, tagOf, titleOf } from './words.js';
 
 const $ = (id) => document.getElementById(id);
 const SLUG = 'self-timer';
@@ -32,15 +33,22 @@ const save = (() => {
     spots: STAGES.map((_, n) => ({ tries: num(d.spots?.[n]?.tries), best: num(d.spots?.[n]?.best), ok: d.spots?.[n]?.ok === true, full: d.spots?.[n]?.full === true })),
     album: d.album && typeof d.album === 'object' ? d.album : {},
     told: Array.isArray(d.told) ? d.told : [],
+    asks: Object.fromEntries(ASKS.map(({ id }) => [id, { tries: num(d.asks?.[id]?.tries), shot: d.asks?.[id]?.shot ?? null }])),
   };
 })();
 sound.on = read(`${SLUG}:muted`) !== true;
 const isOpen = (n) => n === 0 || save.spots[n].tries > 0 || save.spots[n - 1].ok || save.spots[n - 1].tries >= 3;
 const kept = () => FAILS.filter((f) => save.album[f.id]).length;
+/* たのまれた1枚は、その場所を1度通ると とどく */
+const spotIx = (k) => STAGES.findIndex((st) => st.id === k.id);
+const came = (k) => save.spots[spotIx(k)].ok;
+const given = () => ASKS.filter((k) => save.asks[k.id].shot).length;
+const nextAsk = () => ASKS.find((k) => came(k) && !save.asks[k.id].shot);
 function keep() {
   write(`${SLUG}:rolls`, save);
   const n = save.spots.filter((s) => s.full).length;
-  if (save.spots[0].tries) write(`arcade:record:${SLUG}`, { label: `全員写った ${n}枚・失敗アルバム ${kept()}枚`, updatedAt: Date.now() });
+  const m = given();
+  if (save.spots[0].tries) write(`arcade:record:${SLUG}`, { label: `全員写った ${n}枚・${m ? `たのまれた ${m}枚・` : ''}失敗アルバム ${kept()}枚`, updatedAt: Date.now() });
 }
 
 /* ---- いまの場所 ---- */
@@ -59,11 +67,14 @@ let hold = 0;
 let pick = null; // キーボードでえらんでいる相手
 let lesson = null; // はじめての場所で時計を止めて教えていること
 let demo = null;
+let ask = null; // たのまれた1枚
 let after = 0;
 
 const targets = () => [...g.all.filter((q) => !['dog', 'still'].includes(q.kind)).map((q) => q.i), 'me', ...(g.st.tilt ? ['cam'] : [])];
-function open(n, model = false) {
+const order = () => `${ask.from}「${ask.say}」`;
+function open(n, model = false, asked = null) {
   i = n;
+  ask = asked;
   $('sheet').hidden = $('end').hidden = true;
   app.dataset.screen = 'play';
   g = begin(n);
@@ -71,13 +82,14 @@ function open(n, model = false) {
   acc = beat = foot = 0;
   pops = [];
   pick = lesson = null;
-  demo = model ? [...g.st.way] : null;
+  demo = model ? [...(ask ?? g.st).way] : null;
   $('shutter').hidden = false;
-  $('place').textContent = model ? `${g.st.name}（お手本）` : g.st.name;
-  tell(model ? '' : save.spots[n].tries ? '押すと、その人のくせが読める' : n === 0 ? '赤い服が わたし。シャッターを押すと10秒' : '', 9);
+  $('place').textContent = `${ask ? 'たのまれた1枚・' : ''}${g.st.name}${model ? '（お手本）' : ''}`;
+  if (ask && !model) tell(order(), 1e9);
+  else tell(model ? '' : save.spots[n].tries ? '押すと、その人のくせが読める' : n === 0 ? '赤い服が わたし。シャッターを押すと10秒' : '', 9);
   fit();
   $('shutter').focus({ preventScroll: true });
-  $('live').textContent = `${g.st.name}。${g.all.length + 1}人の写真。シャッターを押すと10秒。`;
+  $('live').textContent = `${g.st.name}。${g.all.length + 1}人の写真。${ask ? order() : ''}シャッターを押すと10秒。`;
   if (model) press();
 }
 function fit() {
@@ -203,7 +215,7 @@ addEventListener('keyup', (e) => e.key.toLowerCase() === 'f' && (skip = false));
 
 /* ---- はじめての1枚: くずれたところで時計を止めて、1つずつ ---- */
 function teach() {
-  if (demo || i !== 0 || lesson || g.you.job || g.you.queue.length) return;
+  if (demo || ask || i !== 0 || lesson || g.you.job || g.you.queue.length) return;
   const said = (k) => save.told.includes(k);
   const at0 = (q) => () => {
     const b = boxOf(v, q, tallOf(q));
@@ -227,7 +239,7 @@ function teach() {
 function happened(e) {
   if (e.type === 'bad') {
     sfx[e.kind]?.();
-    if (CRY[e.kind]) pops.push({ i: e.i, text: CRY[e.kind], t: 0 });
+    if (CRY[e.kind] && !ask?.bad.includes(e.i)) pops.push({ i: e.i, text: CRY[e.kind], t: 0 });
     if (e.kind === 'warau' && !save.told.includes('warau')) {
       save.told.push('warau');
       tell('そばを走ると、おじさんが笑う', 3.4);
@@ -241,7 +253,7 @@ function happened(e) {
   else if (e.type === 'gust') pops.push({ wind: true, t: 0 });
   else if (e.type === 'tilt') {
     sfx.tilt();
-    if (!save.told.includes('cam')) {
+    if (!save.told.includes('cam') && !ask) {
       save.told.push('cam');
       tell('カメラがかたむく！ 下のカメラを押す', 3.4);
     }
@@ -313,7 +325,17 @@ function over() {
       const b = boxOf(v, q, tallOf(q));
       const front = q.home.z < 4.1;
       if (q.kind === 'chat' && q.i > q.p.with) continue;
+      if (ask?.bad.includes(q.i) && !front) continue;
       label(text, b.x, front ? b.bottom + 13 : b.top - 13, 13, INK, PAPER);
+    }
+  }
+  // たのまれた人: くずれたら、もうさわらない
+  if (ask && !(mode === 'run' && TOTAL - g.t < 0.8)) {
+    for (const id of ask.bad) {
+      if (all.includes(id)) continue;
+      const q = g.all[id];
+      const b = boxOf(v, q.hat ? q.home : q, tallOf(q));
+      label(LEAVE[q.kind], b.x, b.top - 13, 14, '#ffd02e', INK);
     }
   }
   if (!g.you.there && !all.includes('me')) {
@@ -368,6 +390,7 @@ function camera() {
   c.fill();
   c.restore();
   const n = [...(g.you.job ? [g.you.job.id] : []), ...g.you.queue].indexOf('cam');
+  if (ask?.tilt && n < 0) label('ななめのまま', x, y - 56, 14, '#ffd02e', INK);
   if (n >= 0) word(String(n + 1), x, y - 52, 20, '#ffd02e');
   if (pick === 'cam') (c.lineWidth = 4), (c.strokeStyle = '#ffd02e'), c.strokeRect(x - 56, y - 50, 112, 92);
 }
@@ -377,7 +400,7 @@ function frame(ms) {
   const dt = Math.min(0.05, t - now);
   now = t;
   if (app.dataset.screen !== 'play' || !g || !v || mode === 'end') return;
-  if (hold > 0 && (hold -= dt) <= 0) $('say').textContent = '';
+  if (hold > 0 && (hold -= dt) <= 0) ask && mode === 'set' && !demo ? tell(order(), 1e9) : ($('say').textContent = '');
   $('skip').hidden = mode !== 'run' || !!demo || !save.spots[i].tries || !!g.you.job || g.you.there;
   if (mode === 'run' && !lesson) {
     acc += skip && !$('skip').hidden ? dt * 3 : dt;
@@ -422,7 +445,14 @@ function shoot() {
   const ids = demo ? [] : failsOf(g);
   const fresh = ids.filter((id) => !save.album[id]);
   const d = save.spots[i];
-  if (!demo) {
+  const wish = ask && granted(shot, ask);
+  if (!demo && ask) {
+    const a = save.asks[ask.id];
+    a.tries++;
+    if (wish.yes) a.shot ??= snap(g);
+    for (const id of fresh) save.album[id] = snap(g);
+    keep();
+  } else if (!demo) {
     d.tries++;
     d.best = Math.max(d.best, shot.ok);
     d.ok ||= passed(shot);
@@ -430,10 +460,10 @@ function shoot() {
     for (const id of fresh) save.album[id] = snap(g);
     keep();
   }
-  const name = titleOf(g, FAILS.find((f) => f.id === (fresh[0] ?? ids[0]))?.name);
+  const name = ask ? (wish.yes ? ask.name : 'これじゃない') : titleOf(g, FAILS.find((f) => f.id === (fresh[0] ?? ids[0]))?.name);
   const mine = g;
   setTimeout(() => {
-    if (g === mine && mode === 'shot') finish(name, fresh);
+    if (g === mine && mode === 'shot') ask ? handOver(name, fresh, wish) : finish(name, fresh);
   }, 1250);
 }
 /** アルバムに残すのは、だれがどこにいたかだけ。絵は、見るときにもう1度描く */
@@ -454,16 +484,17 @@ function wake(d) {
   });
   return s;
 }
-function print(el, s, t, marks = false) {
+/** marks: 赤えんぴつでかこむ相手（番号、'me'） */
+function print(el, s, t, marks = []) {
   const p = el.getContext('2d');
   const f = frameOf(el.width, el.height, 1, 0);
   f.f = el.width * 0.97;
   f.hy = el.height * 0.44;
-  paint(p, s, f, scenery(f, s.st.bg, s.cam.tilt ? Math.round(el.width * 0.6) : 0), t, { shot: true, eyes: true, over: marks && !s.shot.full ? () => pencil(p, s, f) : undefined });
+  paint(p, s, f, scenery(f, s.st.bg, s.cam.tilt ? Math.round(el.width * 0.6) : 0), t, { shot: true, eyes: true, over: marks.length ? () => pencil(p, s, f, marks) : undefined });
   p.setTransform(1, 0, 0, 1, 0, 0);
 }
 /** 赤えんぴつの丸: だめだった人を、ひとりずつかこむ。写真を送るときは付けない */
-function pencil(p, s, f) {
+function pencil(p, s, f, marks) {
   const ring = (x, y, r, seed) => {
     p.beginPath();
     for (let k = 0; k <= 44; k++) {
@@ -479,13 +510,12 @@ function pencil(p, s, f) {
     p.strokeStyle = '#e02418';
     p.stroke();
   };
-  for (const w of s.shot.people) {
-    if (w.ok) continue;
-    const q = s.all[w.i];
+  for (const q of s.all) {
+    if (!marks.includes(q.i)) continue;
     const [x, y, k] = at(f, q.x, (q.up ? 1.2 : tallOf(q)) - (['cat', 'dog'].includes(q.kind) ? 0.18 : 0.26), q.z);
-    ring(x, y, (['cat', 'dog'].includes(q.kind) ? 0.32 : 0.36) * k, w.i * 1.7);
+    ring(x, y, (['cat', 'dog'].includes(q.kind) ? 0.32 : 0.36) * k, q.i * 1.7);
   }
-  if (!s.shot.me) {
+  if (marks.includes('me')) {
     const [x, y, k] = at(f, s.st.me.x, 1.3, s.st.me.z);
     ring(x, y, 0.36 * k, 5);
     p.font = `400 ${0.17 * k}px ${FONT}`;
@@ -504,7 +534,7 @@ function finish(name, fresh) {
   const d = save.spots[i];
   const ok = passed(shot);
   shot.full ? sfx.win() : ok ? sfx.ok() : sfx.over();
-  print($('print'), g, after, true);
+  print($('print'), g, after, [...shot.people.filter((p) => !p.ok).map((p) => p.i), ...(shot.me ? [] : ['me'])]);
   $('print').setAttribute('aria-label', `写真。${name}`);
   $('endTitle').textContent = name;
   $('endCount').textContent = demo ? 'お手本' : `${shot.all}人のうち ${shot.ok}人`;
@@ -520,20 +550,53 @@ function finish(name, fresh) {
   $('again').textContent = other;
   $('again').onclick = () => open(go ? i : i + 1);
   $('model').hidden = !!demo || d.full || d.tries < 3;
+  const from = ASKS.find((k) => k.id === g.st.id);
+  $('asked').hidden = !!demo || !d.ok || !!save.asks[from.id].shot;
+  $('asked').textContent = `${from.from}から、1枚たのまれた`;
+  $('asked').onclick = () => open(i, false, from);
+  showEnd(name);
+  if (!demo) post(name, `${shot.all}人のうち ${shot.ok}人、ちゃんと写った`);
+}
+/** たのまれた1枚を、わたす */
+function handOver(name, fresh, wish) {
+  mode = 'end';
+  const a = save.asks[ask.id];
+  wish.yes ? sfx.win() : sfx.over();
+  print($('print'), g, after, wish.wrong);
+  $('print').setAttribute('aria-label', `写真。${name}`);
+  $('endTitle').textContent = name;
+  $('endCount').textContent = demo ? 'お手本' : wish.yes ? `${ask.from}にわたした` : `ちがうところ ${wish.wrong.length}つ`;
+  $('endLine').textContent = wish.yes ? (demo ? '' : ask.after) : askReason(g, ask, wish.wrong);
+  $('endNote').textContent = demo ? '' : [wish.yes ? `たのまれた写真 ${given()}／${ASKS.length}` : `${ask.from}「${ask.say}」`, fresh.length ? `失敗アルバムにも入った（${kept()}／${FAILS.length}）` : ''].filter(Boolean).join('\n');
+  const mine = ask;
+  const next = nextAsk();
+  const go = wish.yes && !demo && next;
+  $('on').textContent = demo ? '自分でとる' : go ? `つぎは${next.from}` : wish.yes ? 'たのまれた1枚をえらぶ' : 'もう一度';
+  $('on').onclick = () => (go ? open(spotIx(next), false, next) : wish.yes && !demo ? (title(), askList()) : open(i, false, mine));
+  $('again').hidden = !!demo || !wish.yes;
+  $('again').textContent = 'もう一度';
+  $('again').onclick = () => open(i, false, mine);
+  $('model').hidden = !!demo || !!a.shot || a.tries < 3;
+  $('asked').hidden = true;
+  showEnd(name);
+  if (!demo) post(name, wish.yes ? `${ask.from}「${ask.say}」\nたのまれたとおりに写った` : `${ask.from}「${ask.say}」\nちがうところ ${wish.wrong.length}つ`);
+}
+function showEnd(name) {
   $('live').textContent = `${name}。${$('endCount').textContent}。${$('endLine').textContent}`;
   $('end').hidden = false;
   $('end').querySelector('figure').animate([{ transform: 'translateY(-60px) rotate(5deg)', opacity: 0 }, { transform: 'rotate(-1.2deg)', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.9,.3,1.2)' });
   $('on').focus({ preventScroll: true });
-  if (demo) return;
+}
+function post(name, line) {
   const image = photo(name);
-  const text = `セルフタイマー10秒（${g.st.name}）\n「${name}」\n${shot.all}人のうち ${shot.ok}人、ちゃんと写った`;
+  const text = `セルフタイマー10秒（${g.st.name}）\n「${name}」\n${line}`;
   try {
     parent.postMessage({ type: 'arcade:result', slug: SLUG, text, ...(image ? { image } : {}) }, location.origin);
   } catch {
     /* ひとりで開いているとき */
   }
 }
-$('model').onclick = () => open(i, true);
+$('model').onclick = () => open(i, true, ask);
 /** 送る絵: 白いふちの写真に、名前。 */
 function photo(name) {
   try {
@@ -575,6 +638,27 @@ $('goList').onclick = () =>
     }).join('')}</div>${CLOSE}`,
     () => $('card').querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => open(Number(b.dataset.i)))),
   );
+function askList() {
+  card(
+    `<h2 id="cardTitle">たのまれた1枚 ${given()}／${ASKS.length}</h2><div class="places asks">${ASKS.map((k) => {
+      const done = save.asks[k.id].shot;
+      return `<button class="spot${done ? ' done' : ''}" data-k="${k.id}"${came(k) ? '' : ' disabled'}>${done ? '<canvas width="240" height="180"></canvas>' : ''}<b>${came(k) ? k.from : STAGES[spotIx(k)].name}</b><span>${done ? k.name : came(k) ? STAGES[spotIx(k)].name : 'ここを通ると、とどく'}</span></button>`;
+    }).join('')}</div>${CLOSE}`,
+    () => {
+      for (const b of $('card').querySelectorAll('[data-k]')) {
+        const k = ASKS.find((w) => w.id === b.dataset.k);
+        const d = save.asks[k.id].shot;
+        b.onclick = () => open(spotIx(k), false, k);
+        try {
+          if (d) print(b.querySelector('canvas'), wake(d), d.t);
+        } catch {
+          /* 読めない写真は、白いまま */
+        }
+      }
+    },
+  );
+}
+$('goAsks').onclick = askList;
 $('goAlbum').onclick = () =>
   card(`<h2 id="cardTitle">失敗アルバム ${kept()}／${FAILS.length}</h2><div class="album">${FAILS.map((f) => `<div class="shot${save.album[f.id] ? '' : ' none'}"><canvas width="240" height="180" data-f="${f.id}"></canvas><span>${f.name}</span></div>`).join('')}</div>${CLOSE}`, () => {
     for (const el of $('card').querySelectorAll('[data-f]')) {
@@ -587,19 +671,26 @@ $('goAlbum').onclick = () =>
     }
   });
 $('goHelp').onclick = () =>
-  card(`<h2 id="cardTitle">遊び方</h2><ul><li>シャッターを押すと、10秒あとに写る。それまでに家族がつぎつぎにくずれる。</li><li>くずれた人を押すと、直しに走る。つづけて押すと、押した順にまわる。</li><li>直しても、またくずれる。何秒もつかは人と場所で決まっている。いちどとると、頭の上に出る。</li><li>さいごに点線の場所を押して、自分も写る。くずれた人が1人までなら、つぎの場所へ行ける。</li><li>失敗した写真もいいのはアルバムに残る。</li><li class="keys">キーボードは左右の矢印でえらんで、スペースで走る。Fで早送り。</li></ul>${CLOSE}`);
+  card(`<h2 id="cardTitle">遊び方</h2><ul><li>シャッターを押すと、10秒あとに写る。それまでに家族がつぎつぎにくずれる。</li><li>くずれた人を押すと、直しに走る。つづけて押すと、押した順にまわる。</li><li>直しても、またくずれる。何秒もつかは人と場所で決まっている。いちどとると、頭の上に出る。</li><li>さいごに点線の場所を押して、自分も写る。くずれた人が1人までなら、つぎの場所へ行ける。</li><li>失敗した写真もいいのはアルバムに残る。</li><li>つぎへ行けた場所では、「じいちゃんは寝たままで」のような1枚をたのまれる。「寝顔で」のように黄色い字が出ている人は、くずれたところを写す。</li><li class="keys">キーボードは左右の矢印でえらんで、スペースで走る。Fで早送り。</li></ul>${CLOSE}`);
 const nextSpot = () => {
   const n = STAGES.findIndex((_, k) => !save.spots[k].ok && isOpen(k));
   const m = STAGES.findIndex((_, k) => !save.spots[k].full);
   return n >= 0 ? n : m >= 0 ? m : 0;
 };
-$('go').onclick = () => open(nextSpot());
+/** 11の場所がぜんぶ写ったら、大きいボタンは たのまれた1枚へ */
+const askNow = () => (save.spots.every((s) => s.full) ? nextAsk() : null);
+$('go').onclick = () => {
+  const k = askNow();
+  k ? open(spotIx(k), false, k) : open(nextSpot());
+};
 function title() {
   app.dataset.screen = 'title';
   g = null;
   FirstHand.hide();
   $('sheet').hidden = $('end').hidden = true;
-  $('goNote').textContent = STAGES[nextSpot()].name;
+  const k = askNow();
+  $('goNote').textContent = k ? `${k.from}にたのまれた` : STAGES[nextSpot()].name;
+  $('goAsks').hidden = !ASKS.some(came);
   $('goAlbum').hidden = !kept();
 }
 $('home').onclick = title;
@@ -620,5 +711,6 @@ requestAnimationFrame(frame);
 {
   // ?basho=9 で、その場所からひらく
   const a = Number(new URLSearchParams(location.search).get('basho'));
-  if (a >= 1 && a <= STAGES.length) open(a - 1);
+  // &tanomu=1 で、その場所のたのまれた1枚
+  if (a >= 1 && a <= STAGES.length) open(a - 1, false, new URLSearchParams(location.search).has('tanomu') ? ASKS.find((k) => spotIx(k) === a - 1) : null);
 }

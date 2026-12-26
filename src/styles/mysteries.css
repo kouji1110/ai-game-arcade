@@ -217,6 +217,11 @@ body:has(.my-group) .town {
   height: 24px;
 }
 
+.my-table .btn {
+  background: #ffffff;
+  color: #16281f;
+}
+
 .my-facts {
   font-weight: 700;
   line-height: 1.7;

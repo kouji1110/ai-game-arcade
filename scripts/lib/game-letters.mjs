@@ -101,7 +101,7 @@ export const GAME_LETTERS = [
   { slug: 'wazato-maketa', file: 'suuji', licence: 'potta', font: 'potta-one', part: 'latin', weight: 400, more: '0123456789' },
   { slug: 'wazato-maketa', file: 'potta', font: 'potta-one', weight: 400, more: said('wazato-maketa', ['index.html', 'game.js', 'stages.js', 'faces.js']) + '。、（）「」：' },
   { slug: 'ato-go-miri', file: 'lip', font: 'yusei-magic', weight: 400, more: said('ato-go-miri', ['index.html', 'game.js', 'stages.js']) + '.。、（）「」！' },
-  { slug: 'self-timer', file: 'rock', font: 'rocknroll-one', weight: 400, more: said('self-timer', ['index.html', 'game.js', 'stages.js', 'words.js', 'logic.js', 'draw.js']) + '.／、「」（）' },
+  { slug: 'self-timer', file: 'rock', font: 'rocknroll-one', weight: 400, more: said('self-timer', ['index.html', 'game.js', 'stages.js', 'words.js', 'asks.js', 'logic.js', 'draw.js']) + '.／、「」（）' },
   { slug: 'kami-no-kaze', file: 'potta', font: 'potta-one', weight: 400, more: said('kami-no-kaze', ['game.js', 'stages.js', 'logic.js', 'scene.js']) + '遊び方風を吹かせる前にもどす早送りお手本見（）：' },
   { slug: 'sumimasen', file: 'kaku', font: 'zen-kaku-gothic-new', weight: 900, from: ['index.html', 'game.js', 'stages.js', 'make.js'] },
   { slug: 'shiritori', file: 'crayon', font: 'potta-one', weight: 400, more: ALL_KANA.replace(/[ァ-ヴ]/g, '') + 'ー' + said('shiritori', ['index.html', 'game.js', 'words.js']) + '.／' },

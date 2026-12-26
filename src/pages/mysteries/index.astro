@@ -10,37 +10,55 @@ import { mysteryPath, usoPath } from '../../lib/paths';
 const base = import.meta.env.BASE_URL;
 /** The shortest one first and large: it is the one to begin with. */
 const wall = publishedUso().toSorted((a, b) => a.minutes - b.minutes);
+/** The wall behind each case when it is the large one: the ground of its poster, dark enough for white words. */
+const WALLS: Record<string, string | undefined> = {
+  hachiji: '#3a2350',
+  tebukuro: '#1f4a45',
+  tokei: '#1d2b4f',
+  yukidaruma: '#4a3566',
+  funa: '#0f4a5c',
+  bucho: '#17375e',
+};
 const group = publishedMysteries(await getCollection('mysteries'));
 ---
 
 <BaseLayout roomsOn="dark" title="ミステリー" description="ひとりで読んで解く「うそさがし」と、集まって遊ぶマーダーミステリー。どちらもAIが書いたオリジナルです。">
-  <section class="liar" data-liar={JSON.stringify(wall.map(({ title, nick }) => ({ title, nick })))} aria-labelledby="solo-title">
+  <section class="liar" data-liar={JSON.stringify(wall.map(({ title, nick }) => ({ title, nick })))} style={`--wall:${WALLS[wall[0]!.slug] ?? '#3a1717'}`} aria-labelledby="solo-title">
     <div class="liar-head">
       <h1>ミステリー</h1>
       <h2 id="solo-title">町の記録に<span class="nw">うそが1行。</span></h2>
     </div>
-    <ol class="liar-wall">
-      {wall.map((item, i) => (
-        <li class:list={[i === 0 && 'liar-first']}>
-          <button type="button" class="liar-says" data-liar-says hidden><span></span><small hidden></small></button>
-          <a href={usoPath(base, item.slug)} data-new-id={`u:${item.slug}`}>
-            <span class="my-hang">
-              <MysteryCover slug={item.slug} phone={170} wide={i ? 230 : 330} eager={i < 3} />
-              <span class="my-marks"><span class="my-new">新着</span><span data-uso-mark={item.slug} hidden></span></span>
-            </span>
-            <span class="liar-case">
-              {i === 0 && <span class="liar-begin">はじめての1本に</span>}
-              <strong>{item.title}</strong>
-              <span class="liar-sum">{item.summary.split(/(\d+(?:時間|[時分日月年匹つ人])[、。」]*)/).map((part, k) => (k % 2 ? <span class="nw">{part}</span> : part))}</span>
-              {i === 0 ? <span class="btn btn-hi">{item.minutes}分で解いてみる</span> : <small>{item.minutes}分</small>}
-            </span>
-          </a>
-        </li>
-      ))}
-    </ol>
-    <div class="liar-play" data-liar-play hidden>
-      <p role="status" data-liar-say>おまけ。この{wall.length}枚のポスターにも、うそつきが1枚います。</p>
-      <button type="button" class="btn" data-liar-ask>ポスターにしゃべらせる</button>
+    {/* One case fills the wall: the shortest, or the next one this visitor has not solved. */}
+    {wall.map((item, i) => (
+      <a class="liar-now" href={usoPath(base, item.slug)} data-uso-now={item.slug} data-wall={WALLS[item.slug] ?? '#3a1717'} hidden={i > 0}>
+        <MysteryCover slug={item.slug} phone={330} wide={420} eager={i === 0} />
+        <span class="liar-case">
+          <span class="liar-begin" data-uso-word>{i === 0 ? 'はじめての1本に' : 'つぎの1本に'}</span>
+          <strong>{item.title}</strong>
+          <span class="liar-sum">{item.summary.split(/(\d+(?:時間|[時分日月年匹つ人])[、。」]*)/).map((part, k) => (k % 2 ? <span class="nw">{part}</span> : part))}</span>
+          <span class="btn btn-hi">{item.minutes}分で解いてみる</span>
+        </span>
+      </a>
+    ))}
+    <div class="liar-rest">
+      <ol class="liar-wall">
+        {wall.map((item, i) => (
+          <li class:list={[i === 0 && 'is-now']}>
+            <button type="button" class="liar-says" data-liar-says hidden><span></span><small hidden></small></button>
+            <a href={usoPath(base, item.slug)} data-new-id={`u:${item.slug}`}>
+              <span class="my-hang">
+                <MysteryCover slug={item.slug} alt={item.title} phone={170} wide={230} />
+                <span class="my-marks"><span class="my-new">新着</span><span data-uso-mark={item.slug} hidden></span></span>
+              </span>
+              <small>{item.minutes}分</small>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <div class="liar-play" data-liar-play hidden>
+        <p role="status" data-liar-say>この{wall.length}枚のポスターにも、うそつきが1枚います。</p>
+        <button type="button" class="btn" data-liar-ask>しゃべらせる</button>
+      </div>
     </div>
   </section>
 
@@ -65,7 +83,7 @@ const group = publishedMysteries(await getCollection('mysteries'));
               <span class="my-facts">{data.gameMaster ? 'と、進行役が1人' : '進行役はいりません'}<br />{data.playTime}</span>
               <span class="my-say">{data.hook}</span>
               {data.contentNote && <span class="content-note">おとな向け・{data.contentNote}</span>}
-              <span class="btn btn-hi">みんなで遊ぶ</span>
+              <span class="btn">みんなで遊ぶ</span>
             </span>
           </a>
         </li>
@@ -132,6 +150,15 @@ const group = publishedMysteries(await getCollection('mysteries'));
         if (!state?.done) continue;
         mark.textContent = state.done === 'found' ? '解きました' : '答えを見ました';
         mark.hidden = false;
+      }
+      // The large one is the next this browser has not solved; all solved, the first one stays.
+      const now = [...document.querySelectorAll<HTMLElement>('[data-uso-now]')];
+      const next = now.findIndex((el) => !all[el.dataset.usoNow!]?.done);
+      if (next < 0 && now[0]) now[0].querySelector('[data-uso-word]')!.textContent = 'ぜんぶ解きました';
+      if (next > 0) {
+        now.forEach((el, i) => (el.hidden = i !== next));
+        now[next]!.closest<HTMLElement>('.liar')!.style.setProperty('--wall', now[next]!.dataset.wall!);
+        document.querySelectorAll('.liar-wall li').forEach((li, i) => li.classList.toggle('is-now', i === next));
       }
     } catch {
       // Private windows: no marks.

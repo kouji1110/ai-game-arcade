@@ -327,6 +327,18 @@ button {
 #card .spot.done {
   background: var(--red);
 }
+#card .spot canvas {
+  display: block;
+  width: 100%;
+  margin-bottom: 6px;
+}
+/* 場所を通ると、だれかから1枚たのまれる */
+#end .asked {
+  width: 100%;
+  margin-top: 10px;
+  background: var(--flag);
+  color: var(--ink);
+}
 #card .spot:disabled {
   opacity: 0.45;
   cursor: default;
