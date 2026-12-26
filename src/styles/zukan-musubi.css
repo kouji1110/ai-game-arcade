@@ -413,8 +413,8 @@ body:has(.mu) .live {
   margin: 0 max(16px, calc(50vw - var(--page) / 2)) -46px auto;
   padding: 0 18px;
   border-radius: var(--r-pill);
-  background: var(--hi);
-  color: var(--on-hi);
+  background: var(--ink);
+  color: var(--on-ink);
   font-size: var(--fs-sm);
   font-weight: 800;
   line-height: 46px;

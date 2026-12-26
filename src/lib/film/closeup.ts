@@ -59,10 +59,12 @@ function brush(ctx: Ctx, a: Pt, c: Pt, b: Pt, w: number, fill: string) {
 export function closeup(ctx: Ctx, f: Closeup): void {
   const look = f.look ?? {};
   const grown = f.grown ?? 1;
+  // Below about four years a face is not a small adult's: round, low, large eyes, hardly a nose, soft shadows.
+  const kid = clamp01(1 - grown / 0.3);
   const col = (c: string) => blend(c, f.tone ?? '#0d1436', f.dim ?? 0);
   const skin = col(f.skin ?? '#6b3d28');
-  const shade = blend(skin, '#1f0d12', 0.3);
-  const deep = blend(skin, '#1a0a10', 0.55);
+  const shade = blend(skin, '#1f0d12', lerp(0.3, 0.15, kid));
+  const deep = blend(skin, '#1a0a10', lerp(0.55, 0.36, kid));
   const light = blend(skin, '#ffc48c', 0.085);
   const hair = col(f.hair ?? '#1d1211');
   const strand = blend(hair, '#ffd9a8', 0.16);
@@ -71,9 +73,9 @@ export function closeup(ctx: Ctx, f: Closeup): void {
   const age = look.lines ?? 0;
   const turn = (f.turn ?? 0) + own.nod * 0.4;
   const lit = f.lit ?? 1;
-  const w = (look.wide ?? 1) * lerp(1.06, 1, grown);
+  const w = (look.wide ?? 1) * lerp(1.06, 1, grown) * lerp(1, 1.07, kid);
   const l = (look.long ?? 1) * lerp(0.86, 1, grown);
-  const jaw = look.jaw ?? 0.35;
+  const jaw = lerp(look.jaw ?? 0.35, 0.9, kid);
   const chinY = 122 * l;
   /** Where something on the face stands when the head has turned: the nose goes furthest. */
   const at = (x: number, out = 1): number => x * w * (1 - Math.abs(turn) * 0.1) + turn * 26 * out;
@@ -85,8 +87,9 @@ export function closeup(ctx: Ctx, f: Closeup): void {
   ctx.scale(f.s, f.s);
 
   // Shoulders and neck stay where they are; the head moves on them.
+  ctx.save(); ctx.translate(0, -38 * kid);
   const robe = col(f.robe);
-  const neck = lerp(30, 40 * (look.stout ?? 1), grown);
+  const neck = lerp(30, 40 * (look.stout ?? 1), grown) * lerp(1, 0.9, kid);
   const sh = lerp(104, 186 * (look.stout ?? 1), grown);
   const br = own.breath * 1.6;
   if (f.head === 'bob') { oval(ctx, -4, 26, 98 * w, 104, blend(hair, '#000000', 0.25)); }
@@ -101,6 +104,7 @@ export function closeup(ctx: Ctx, f: Closeup): void {
   brush(ctx, [lit * 92, 190 + br], [lit * 70, 260], [lit * 84, 350], 5, blend(robe, '#120a18', 0.24));
   ctx.restore();
   ctx.strokeStyle = col(f.trim); ctx.lineWidth = 9; curve(ctx, [-neck - 13, 159 + br], [[0, 217 + br], [neck + 13, 159 + br]]); ctx.stroke();
+  ctx.restore();
 
   ctx.translate(0, 110); ctx.rotate(f.tilt ?? 0); ctx.translate(0, -110 + tip * 0.6);
 
@@ -176,8 +180,8 @@ export function closeup(ctx: Ctx, f: Closeup): void {
 
   // Eyes.
   const kind = look.eyes ?? 'round';
-  const tall = { round: 13.5, narrow: 7.5, droop: 10.5, dot: 6.5 }[kind] * lerp(1.25, 1, grown);
-  const long = { round: 19, narrow: 20, droop: 19, dot: 13 }[kind];
+  const tall = { round: 13.5, narrow: 7.5, droop: 10.5, dot: 6.5 }[kind] * lerp(1.25, 1, grown) * lerp(1, 1.22, kid);
+  const long = lerp(1, 1.14, kid) * { round: 19, narrow: 20, droop: 19, dot: 13 }[kind];
   const drop = kind === 'droop' ? 4 : kind === 'narrow' ? -2.5 : 0;
   const shut = Math.max(f.shut ?? 0, own.blink ? 1 : 0);
   const [gx, gy] = f.gaze ?? [own.look * 0.5, 0];
@@ -196,7 +200,7 @@ export function closeup(ctx: Ctx, f: Closeup): void {
       ctx.save();
       curve(ctx, [inX, 3], [top, [outX, drop]], [bottom, [inX, 3]]); ctx.fillStyle = col('#f4ead9'); ctx.fill(); ctx.clip();
       const [px, py] = [ex + gx * 9 + turn * 2, gy * 6 - 1];
-      disc(ctx, px, py, 10.5, iris); disc(ctx, px, py, 5.2, '#0d0708');
+      disc(ctx, px, py, lerp(10.5, 14.5, kid), iris); disc(ctx, px, py, lerp(5.2, 7.6, kid), '#0d0708');
       curve(ctx, [inX, 0], [[top[0], top[1] + 7], [outX, drop - 3]]); ctx.lineTo(outX, -30); ctx.lineTo(inX, -30); ctx.fillStyle = 'rgba(30,12,16,0.32)'; ctx.fill();
       disc(ctx, px + lit * 3.6, py - 3.6, 2.5, '#fffaf0');
       ctx.restore();
@@ -209,13 +213,13 @@ export function closeup(ctx: Ctx, f: Closeup): void {
     // The brow: thick at the nose, thin at the temple.
     const worry = f.worry ?? 0; const by = -29 - (kind === 'round' ? 3 : 0) + shut * 1.5;
     const [b0, b1, b2] = [[at(s * 15), by + 2 - worry * 8], [at(s * 38), by - 9 + (kind === 'narrow' ? 4 : 0)], [at(s * 66, 0.8), by + (kind === 'droop' ? 10 : 5) + worry * 2]] as const satisfies readonly Pt[];
-    const th = 4.4 * (look.brow ?? 1);
+    const th = lerp(4.4, 2.5, kid) * (look.brow ?? 1);
     curve(ctx, [b0[0], b0[1] - th * 0.5], [[b1[0], b1[1] - th * 0.75], b2], [[b1[0], b1[1] + th * 0.95], [b0[0], b0[1] + th * 0.9]]); ctx.closePath(); ctx.fillStyle = browC; ctx.fill();
   }
 
   // Nose: a shadow down one side, the wing on each side, the holes.
   const kindN = look.nose ?? 'small';
-  const ny = { small: 40, long: 52, round: 43, hook: 50 }[kindN] * l; const nw = { small: 13, long: 14, round: 21, hook: 14 }[kindN] * lerp(0.85, 1, grown);
+  const ny = { small: 40, long: 52, round: 43, hook: 50 }[kindN] * l * lerp(1, 0.86, kid); const nw = { small: 13, long: 14, round: 21, hook: 14 }[kindN] * lerp(0.85, 1, grown) * lerp(1, 0.78, kid);
   const nx = at(0, 1.55);
   curve(ctx, [at(d * 9, 1.1), -14], [[at(d * 5, 1.3), ny * 0.45], [nx + d * nw * 0.95, ny - 4]], [[nx + d * nw * 0.9, ny + 6], [nx, ny + 4]], [[nx + d * 3, ny * 0.5], [at(d * 1, 1.2), -6]]);
   ctx.fillStyle = blend(skin, shade, 0.85); ctx.fill();
@@ -225,7 +229,7 @@ export function closeup(ctx: Ctx, f: Closeup): void {
   for (const s of [-1, 1]) { brush(ctx, [nx + s * nw, ny - 9], [nx + s * (nw + 5), ny - 2], [nx + s * (nw - 2), ny + 2], 1.8, deep); oval(ctx, nx + s * nw * 0.5, ny + 1.4, nw * 0.24, 2.2, col('#1b0a0c'), s * -0.3); }
 
   // Mouth.
-  const my = lerp(ny + 27, 80 * l, 0.5); const mx = at(0, 1.25); const mw = lerp(18, 26, grown) * w * (1 + Math.max(0, f.smile ?? 0) * 0.16);
+  const my = lerp(ny + 27, 80 * l, 0.5); const mx = at(0, 1.25); const mw = lerp(18, 26, grown) * lerp(1, 0.86, kid) * w * (1 + Math.max(0, f.smile ?? 0) * 0.16);
   const up = (f.smile ?? 0) * 6; const sing = clamp01(f.sing ?? 0); const gapY = sing * 15;
   const lip = blend(skin, col('#8a2f2c'), 0.42); const lipDark = blend(lip, '#200a10', 0.35);
   if (sing > 0.05) { oval(ctx, mx, my + gapY * 0.5, mw * 0.78, gapY + 3, '#38100f'); oval(ctx, mx, my - gapY * 0.35 + 1, mw * 0.5, Math.min(4, gapY * 0.3), col('#f4ead9')); }

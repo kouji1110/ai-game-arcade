@@ -387,8 +387,8 @@ main:has(> .zk) + .town {
 }
 
 .zk-vols a[aria-current] {
-  background: var(--hi);
-  color: var(--on-hi);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 /* The other volumes, at the end of the first */
@@ -505,8 +505,8 @@ main:has(> .zk) + .town {
   margin: 0;
   padding: 8px 18px;
   border-radius: var(--r-pill);
-  background: var(--hi);
-  color: var(--on-hi);
+  background: var(--ink);
+  color: var(--on-ink);
   font-weight: 800;
 }
 

@@ -3,6 +3,7 @@ import { clock, filmLength } from './film/engine';
 
 /** What 「映画」 (/eiga/) says of a film: who it is, in one line that somebody who knows nobody can follow. */
 const SAY: Readonly<Record<string, string>> = {
+  'park-minjun': '何でも数える人が、数えるものをひとつずつ見送っていく。',
   'ravi-menon': '船の機関の音ばかり聞いていた人に、聞こえない音が1つできる。',
   'lucia-berti': '電話局で、だれも出ない電話を12回鳴らしつづけた人の話。',
   'aminata-diallo': '切り忘れたマイクに鼻歌が入って、ラジオの人になる。',

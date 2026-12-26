@@ -99,8 +99,8 @@ body:is(.zmi-grey, :has(> * .zmi.zmi-grey)) .site-header {
   margin: 0;
   padding: 7px 18px;
   border-radius: var(--r-pill);
-  background: var(--hi);
-  color: var(--on-hi);
+  background: var(--ink);
+  color: var(--on-ink);
   font-size: var(--fs-sm);
   font-weight: 800;
 }

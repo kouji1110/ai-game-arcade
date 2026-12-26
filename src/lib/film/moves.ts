@@ -73,5 +73,25 @@ export const RAVI_MOVES: Readonly<Record<string, readonly Stop[]>> = {
   end: [[2, -170, -10, 1.45], [8, 0, 0, 1.03]],
 };
 
+export const MINJUN_MOVES: Readonly<Record<string, readonly Stop[]>> = {
+  born: [[2, 0, -70, 1.4], [6, 0, 0, 1.03]],
+  // Leg by leg with the boy, then how big it is.
+  squid: [[2, -60, -20, 1.4], [6.4, 0, 0, 1.03]],
+  desk: [[2, 0, 0, 1.04], [7.8, 60, 30, 1.25]],
+  cochin: [[2.4, -80, -30, 1.25], [4.6, 0, 0, 1.03], [7.6, 150, 40, 1.25]],
+  four: [[2.4, 0, 0, 1.04], [5.2, 0, -20, 1.1]],
+  pains: [[2, -120, -20, 1.2], [6, 0, 0, 1.03]],
+  one: [[2, 0, 10, 1.04], [7.6, 20, -20, 1.2]],
+  bus: [[2.4, -140, -90, 1.4], [4, 0, 0, 1.03]],
+  third: [[2, -170, -10, 1.35], [6.8, 60, -10, 1.12]],
+  // From the bird that may be an aeroplane, or the other way about, to all of it.
+  waiting: [[2, 0, -90, 1.2], [5, 0, 0, 1.03]],
+  same: [[2.4, 0, -50, 1.3], [6.4, 0, 0, 1.03]],
+  parcels: [[2, 0, -30, 1.12], [4.4, 0, 0, 1.03], [9.2, -110, -70, 1.32]],
+  // The window alone at first; then who sits before it.
+  plough: [[2.4, -60, -40, 1.32], [6.4, 0, 0, 1.03]],
+  end: [[2, 0, -60, 1.45], [7.6, 0, 0, 1.03]],
+};
+
 export const withMoves = (shots: readonly Shot[], moves: Readonly<Record<string, readonly Stop[]>>): readonly Shot[] =>
   shots.map((s) => (moves[s.id] ? { ...s, cam: (t: number) => camAt(moves[s.id]!, t) } : s));

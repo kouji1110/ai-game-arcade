@@ -396,6 +396,58 @@ export function shrink(root: HTMLElement, signal: AbortSignal) {
     pen.textAlign = 'left';
   };
 
+  /** A hand at its true size over the first screen of a computer, where the page was empty. Shapes are in millimetres from the fingertip. */
+  const drawHand = (s: number, x0: number, paper: string) => {
+    if (w < 1100 || innerHeight < 640) return;
+    const k = (s * stops[0]!.tall) / person;
+    // It is lifted away while you go on
+    const lift = soft(1.05, 2.8, k) * innerHeight * 0.9;
+    if (k > 2.8) return;
+    const show = 1 - soft(1.05, 1.3, k);
+    const tip = h - ground - person * 1.42 * k - lift;
+    const mm = (person / stops[0]!.tall) * 0.001 * k;
+    pen.save();
+    pen.translate(x0 - 30 * k, tip);
+    // Beside the title, never over it
+    pen.rotate(w < 1400 ? 0.8 : 0.42);
+    pen.scale(mm, -mm);
+    pen.lineCap = 'round';
+    pen.lineJoin = 'round';
+    const limb = (wide: number, colour: string, ...pts: (readonly [number, number])[]) => {
+      pen.strokeStyle = colour;
+      pen.lineWidth = wide;
+      pen.beginPath();
+      pts.forEach(([a, b], i) => (i ? pen.lineTo(a, b) : pen.moveTo(a, b)));
+      pen.stroke();
+    };
+    const ink = '#14181c';
+    // Arm, back of the hand, and the finger that points; it is thinner at the tip
+    limb(54, ink, [-20, 160], [-18, 420]);
+    limb(46, ink, [-14, 104], [-22, 132], [-20, 160]);
+    limb(46, ink, [-34, 104], [-26, 140]);
+    limb(17.5, ink, [0, 92], [0, 44]);
+    limb(15.4, ink, [0, 48], [0, 7.7]);
+    // Three fingers folded in, each cut out from the next; the thumb lies along the other side
+    for (const [x, y] of [[-54, 86], [-37, 78], [-19, 74]] as const) {
+      limb(19.4, paper, [x, y], [x + 1, y + 18]);
+      limb(17, ink, [x, y], [x + 2, y + 34]);
+    }
+    limb(18.6, paper, [11, 82], [12, 96]);
+    limb(16.4, ink, [10, 81], [15, 104], [4, 132]);
+    // The nail, and the folds over the two joints
+    pen.fillStyle = paper;
+    pen.beginPath();
+    pen.roundRect(-4.9, 2.6, 9.8, 12.4, [4.6, 4.6, 3.4, 3.4]);
+    pen.fill();
+    for (const y of [25, 50]) limb(0.8, paper, [-3.6, y], [3.6, y + 0.5]);
+    pen.restore();
+    pen.fillStyle = `rgb(20 24 28 / ${show})`;
+    pen.font = `700 14px ${font}`;
+    pen.textAlign = 'right';
+    pen.fillText('人の指。ほぼ実物大', x0 - 66 * k, tip - 34 * k);
+    pen.textAlign = 'left';
+  };
+
   let moving = 0;
   let shown = '';
   let hairHigh = 20;
@@ -439,6 +491,7 @@ export function shrink(root: HTMLElement, signal: AbortSignal) {
     pen.fillStyle = `rgb(${back.join(' ')})`;
     pen.fillRect(0, h - ground, w, ground);
     drawHair(s, x0, dark);
+    drawHand(s, x0, colour);
     drawSpeck(s, calm ? x0 - (w < 760 ? 120 : 190) * ((s * stops[0]!.tall) / person) : place(s, scrollY + eye, x0));
     drawYou(x0 - (w < 760 ? 14 : 20), dark);
   };
