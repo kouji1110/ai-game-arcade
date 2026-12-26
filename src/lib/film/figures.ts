@@ -61,6 +61,10 @@ export interface Figure {
   bare?: boolean;
   cloth?: string;
   sit?: boolean;
+  /** Whoever sits in trousers kneels on the ground, or has the lower legs hanging this far (in their units) from a seat at `y`. */
+  chair?: number;
+  /** Getting up from a squat: 0 down on the heels, 1 upright (not with `sit`). */
+  rise?: number;
   /** Walking phase in radians; undefined stands still. `going` 0–1 is how far they are in their stride (`trip` in gait.ts gives both). */
   walk?: number;
   going?: number;
@@ -169,7 +173,7 @@ export function person(ctx: Ctx, f: Figure): void {
   const robeDark = blend(robe, '#120a18', 0.32);
   const robeLit = blend(robe, '#ffdca8', 0.2 * (1 - dim * 0.7));
   const trim = col(f.trim);
-  const drop = f.sit ? 36 : 0;
+  const drop = f.sit ? 36 : 32 * (1 - (f.rise ?? 1));
   // 1 when the near foot is out in front, -1 when it is behind.
   const going = f.walk === undefined || f.sit ? 0 : (f.going ?? 1);
   const phase = f.walk ?? 0;
@@ -199,7 +203,8 @@ export function person(ctx: Ctx, f: Figure): void {
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.translate(f.x, f.y);
-  ellipse(ctx, 0, 1, f.h * (f.sit ? 0.34 : 0.22), f.h * 0.028, 'rgba(20,8,20,0.28)');
+  if (f.chair) ellipse(ctx, f.face * f.h * 0.14, 1 + (f.chair * f.h) / 100, f.h * 0.16, f.h * 0.024, 'rgba(20,8,20,0.28)');
+  else ellipse(ctx, 0, 1, f.h * (f.sit ? 0.34 : 0.22), f.h * 0.028, 'rgba(20,8,20,0.28)');
   ctx.scale((f.h / 100) * f.face * Math.max(0.35, f.turn ?? 1), f.h / 100);
 
   const upper = (draw: () => void) => {
@@ -262,7 +267,7 @@ export function person(ctx: Ctx, f: Figure): void {
       const robed = cut === 'robe';
       const colour = robed ? (side > 0 ? skin : skinDark) : shoe;
       if (!robed) {
-        const hip: Pt = [side * 2.4, -42 + bob * 0.6 + going * 0.7];
+        const hip: Pt = [side * 2.4, -42 + drop + bob * 0.6 + going * 0.7];
         const ankle: Pt = [x - Math.sin(pitch) * 2, -4 - up - Math.max(0, pitch) * 4];
         const knee = elbow(hip, ankle, 19.1, 19.1, -1).elbow;
         bent(ctx, [hip, knee, ankle], cut === 'trousers' ? 8 : 4.6, cut === 'trousers' ? blend(legs, '#0c0810', side > 0 ? 0 : 0.25) : side > 0 ? skin : skinDark);
@@ -274,6 +279,18 @@ export function person(ctx: Ctx, f: Figure): void {
       ellipse(ctx, pitch > 0 ? -3.6 : 3.4, -1.6, 5.5, robed ? 2.2 : 2.5, colour);
       ctx.restore();
     });
+  }
+  if (f.sit && cut === 'trousers') for (const side of [-1, 1] as const) {
+    const colour = blend(legs, '#0c0810', side > 0 ? 0 : 0.25);
+    const hip: Pt = [side * 1.6, -5];
+    if (f.chair) {
+      const knee: Pt = [17.5 + side, -4.5];
+      bent(ctx, [hip, knee, [17 + side * 2.4, f.chair - 4]], 8, colour);
+      ellipse(ctx, 20.4 + side * 2.4, f.chair - 2, 5.5, 2.5, shoe);
+    } else {
+      ellipse(ctx, -9 + side, -2, 5, 2.4, shoe);
+      limb(ctx, [hip, [18 + side * 1.5, -4], [-5 + side, -3]], 7.4, colour);
+    }
   }
   upper(() => arm(f.far, -1));
 
@@ -289,7 +306,7 @@ export function person(ctx: Ctx, f: Figure): void {
     ctx.beginPath();
     ctx.moveTo(sx - 3.6, shoulder - 2.6);
     ctx.quadraticCurveTo(sx - wide, shoulder - 1.5, sx - wide - 0.6, shoulder + 7);
-    if (f.sit) {
+    if (f.sit && cut !== 'trousers') {
       ctx.bezierCurveTo(-wide - 1, -16, -22, -14, -23, -1.5);
       ctx.quadraticCurveTo(0, 2.5, 29, -1.2);
       ctx.bezierCurveTo(34, -9, 24, -17, wide + 3, -18);
@@ -298,8 +315,8 @@ export function person(ctx: Ctx, f: Figure): void {
       ctx.quadraticCurveTo(sway, -22, hem - 1 + sway * 0.7 + kick * 0.6, -25);
       ctx.bezierCurveTo(hem * 0.8, -44, wide - 2 + sx * 0.4, -54, wide + sx * 0.8, shoulder + 14);
     } else if (cut === 'trousers') {
-      ctx.lineTo(-wide - 0.4, -38);
-      ctx.quadraticCurveTo(0, -36, wide + 0.4, -38);
+      ctx.lineTo(-wide - 0.4, -38 + drop);
+      ctx.quadraticCurveTo(0, -36 + drop, wide + 0.4, -38 + drop);
       ctx.lineTo(sx + wide + 0.6, shoulder + 8);
     } else {
       ctx.bezierCurveTo(-wide - 1, -46, -hem + sway * 0.4, -26, -hem + sway - trail, -4.4 - lifted);
@@ -570,3 +587,13 @@ export function person(ctx: Ctx, f: Figure): void {
   });
   ctx.restore();
 }
+
+/** Folk seen from the waist up behind a table whose top is at `edge`. */
+export const behind = (ctx: Ctx, edge: number, f: Figure) => {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(-2000, -2000, 4000, 2000 + edge);
+  ctx.clip();
+  person(ctx, { ...f, y: edge + f.h * 0.44 });
+  ctx.restore();
+};

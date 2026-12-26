@@ -1,5 +1,5 @@
 import { MARGIN, clamp01, ease, lerp, ramp, rand, shotStarts, type Film, type Note, type Pt, type Shot, type View } from './engine';
-import { person, type Figure } from './figures';
+import { behind, person, type Figure } from './figures';
 import { stairFeet, trip } from './gait';
 import { TAU, across, arc, box, coil, disc, poly, through, type Ctx } from './kit';
 import { LUCIA_MOVES, withMoves } from './moves';
@@ -51,16 +51,6 @@ function twoColours(ctx: Ctx, v: View, bottom: number, k = 1, shade = 0.13) {
     ctx.restore();
   }
 }
-/** Folk seen from the waist up behind a table whose top is at `edge`. */
-const behind = (ctx: Ctx, edge: number, f: Figure) => {
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(-2000, -2000, 4000, 2000 + edge);
-  ctx.clip();
-  person(ctx, { ...f, y: edge + f.h * 0.44 });
-  ctx.restore();
-};
-
 /** When the bells and the blows fall, seconds into their scenes. */
 export const RINGS = {
   osaka: { from: 2.1, gap: 0.46, n: 12 },

@@ -137,6 +137,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'story:tantou-fujiwara', min: 4, feel: 'read', say: { hitori: '10年ぶんのレシート12枚。上から順にゆっくりどうぞ。', futari: '1人がレシート、1人が調査票を声に出して読みます。' } },
   // ---- 見るもの
   { ref: 'film:lucia-berti', min: 4, feel: 'watch', say: { hitori: '85年を3分半で。電話のベルの数をおぼえていてください。', futari: 'ならんで見て、最後の電話がだれからかを話します。' } },
+  { ref: 'film:ravi-menon', min: 4, feel: 'watch', say: { hitori: '船の機関士の58年。いちばん高い音をおぼえていてください。', futari: '音を出して見て、高い音がどこで聞こえたかを話します。' } },
   { ref: 'film:aminata-diallo', min: 4, feel: 'watch', say: { hitori: 'ラジオの人になった女の子の、41年。', futari: '画面を横にして、音を出して見ます。' } },
   { ref: 'film:hayaokuri', min: 4, feel: 'watch', say: { hitori: 'みんなが同じ道を歩いて、年をとっていきます。', futari: 'いっしょに歩く1人をそれぞれえらんで見ます。' } },
   { ref: 'page:lives/tanpen', min: 5, feel: 'read', say: { hitori: '10編から、最初の「羊のニュース」を。5分で読めます。', futari: '「先にふんだほう」をかわりばんこに声に出して読みます。' } },

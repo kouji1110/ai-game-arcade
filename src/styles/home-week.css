@@ -1,25 +1,25 @@
 /* ---------- 今週の3本 (HomeWeek.astro) ----------
- * The one yellow ground of the home page: the hand that chooses, louder than the shelves under it.
+ * Three walls side by side from edge to edge, each in the colour of its own picture: three works, not three cards. No yellow:
+ * that is for what can be pressed (reviews of 12-25 and 12-26).
  */
 .wk + .npn-link {
-  margin-top: 28px;
+  margin-top: 20px;
 }
 .wk {
   margin: 0 calc(50% - 50vw);
-  background: var(--hi);
-  color: var(--on-hi);
+  background: var(--bg);
 }
-.wk-in {
+.wk-head,
+.wk-drop {
   width: var(--page);
   margin: 0 auto;
-  padding: 44px 0 48px;
 }
 .wk-head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 20px;
-  margin-bottom: 26px;
+  padding: 40px 0 22px;
 }
 .wk-head h2 {
   margin: 0;
@@ -37,27 +37,36 @@
 .wk ol {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 36px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
+.wk li {
+  background: var(--wall);
+  color: #111216;
+}
+.wk li.is-light {
+  color: #fff;
+}
 .wk a {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  align-items: center;
-  gap: 18px;
+  grid-template-columns: 45% minmax(0, 1fr);
+  height: 100%;
+  min-height: clamp(320px, 25vw, 460px);
   color: inherit;
   text-decoration: none;
 }
+.wk a:focus-visible {
+  outline: 4px solid currentColor;
+  outline-offset: -8px;
+}
 .wk-pic {
-  display: block;
-  aspect-ratio: 3 / 4;
+  position: relative;
   overflow: hidden;
-  border-radius: 6px;
 }
 .wk-pic img {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -68,8 +77,10 @@
 }
 .wk-text {
   display: grid;
-  gap: 8px;
+  align-content: center;
+  gap: 10px;
   min-width: 0;
+  padding: 24px clamp(18px, 1.8vw, 32px);
 }
 .wk small {
   font-size: var(--fs-sm);
@@ -77,7 +88,7 @@
 }
 .wk strong {
   font-family: var(--display);
-  font-size: var(--fs-xl);
+  font-size: clamp(1.3rem, 1.75vw, 2rem);
   font-weight: 800;
   line-height: 1.25;
 }
@@ -92,35 +103,30 @@
 @media (max-width: 1100px) {
   .wk ol {
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
   }
   .wk a {
-    grid-template-columns: 108px minmax(0, 1fr);
-    align-items: center;
-    gap: 16px;
+    grid-template-columns: 25% minmax(0, 1fr);
+    min-height: 280px;
   }
   .wk-text {
     gap: 4px;
+    padding: 16px 24px;
   }
 }
 @media (max-width: 640px) {
-  .wk-in {
-    padding: 28px 0 32px;
+  .wk a {
+    grid-template-columns: 37.5% minmax(0, 1fr);
+    min-height: 188px;
+  }
+  .wk-text {
+    padding: 16px;
   }
   .wk-head {
-    margin-bottom: 18px;
-  }
-  .wk strong {
-    font-size: var(--fs-lg);
+    padding: 28px 0 16px;
   }
 }
 
 /* What was made and taken back: one line until it is pressed. */
-.wk-drop {
-  margin: 20px 0 0;
-  border-top: 2px solid var(--on-hi);
-}
-
 .wk-drop summary {
   display: flex;
   align-items: center;

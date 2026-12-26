@@ -18,9 +18,9 @@ const [, m, d] = nextFriday(week.from).split('-').map(Number);
     </header>
     <ol>
       {week.picks.map((p) => (
-        <li>
+        <li style={`--wall:${p.wall}`} class:list={{ 'is-light': p.light }}>
           <a href={joinBase(base, p.path)}>
-            <span class="wk-pic"><img {...pic(joinBase(base, p.pic), 108, 210)} alt="" loading="lazy" decoding="async" /></span>
+            <span class="wk-pic"><img {...pic(joinBase(base, p.pic), 146, 230)} alt="" loading="lazy" decoding="async" /></span>
             <span class="wk-text">
               <small>{p.door}・{p.time}</small>
               <strong>{titleParts(p.title).map((part) => <span class="nw">{part}</span>)}</strong>

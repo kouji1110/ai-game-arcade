@@ -53,5 +53,25 @@ export const LUCIA_MOVES: Readonly<Record<string, readonly Stop[]>> = {
   voice: [[2.6, 250, -60, 1.6], [5.6, -250, -60, 1.6]],
 };
 
+export const RAVI_MOVES: Readonly<Record<string, readonly Stop[]>> = {
+  born: [[1.8, 0, 0, 1.03], [6.4, 10, -6, 1.2]],
+  // Father and engine first; it ends on who fell asleep.
+  engine: [[2.6, 0, 0, 1.04], [7.6, -190, 30, 1.6]],
+  grandpa: [[2, -60, 40, 1.4], [6.2, 0, 0, 1.03]],
+  file: [[4.2, 0, 0, 1.03], [7.2, -40, -50, 1.16]],
+  third: [[5, 0, 10, 1.12], [7, 0, 0, 1.03]],
+  hair: [[3, 75, 0, 1.35], [6.4, 0, 0, 1.03]],
+  bearing: [[2.2, 60, 20, 1.45], [4.4, 0, 0, 1.03]],
+  shelf: [[3.6, 0, 0, 1.03], [6.6, 10, -10, 1.14]],
+  screw: [[2.2, -90, 0, 1.7], [4.6, 0, 0, 1.04]],
+  phone: [[2, -90, 10, 1.7], [6.2, 0, 0, 1.03]],
+  // From her ears to his: the sound stops on the way.
+  ears: [[3.8, -250, -20, 1.9], [6, 312, -60, 1.85]],
+  heart: [[2.4, 0, 0, 1.03], [6.6, 0, -60, 1.3]],
+  bench: [[3, 60, 0, 1.3], [8, 0, 0, 1.03]],
+  fifth: [[3.4, 0, 20, 1.5], [6.4, 0, 20, 1.5], [9.6, 40, 0, 1.03]],
+  end: [[2, -170, -10, 1.45], [8, 0, 0, 1.03]],
+};
+
 export const withMoves = (shots: readonly Shot[], moves: Readonly<Record<string, readonly Stop[]>>): readonly Shot[] =>
   shots.map((s) => (moves[s.id] ? { ...s, cam: (t: number) => camAt(moves[s.id]!, t) } : s));

@@ -14,6 +14,7 @@ describe('今週の3本', () => {
       }
       for (const p of w.picks) {
         expect(existsSync(`public/${p.pic}`), p.pic).toBe(true);
+        expect(p.wall, p.title).toMatch(/^#[0-9a-f]{6}$/);
         expect([...p.why].length, p.title).toBeLessThanOrEqual(48);
       }
     }
