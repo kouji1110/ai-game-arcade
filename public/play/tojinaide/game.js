@@ -202,6 +202,20 @@ async function say(text, cls) {
   return dt;
 }
 
+/** 押されなくても、読めるころに次へ進む行。押せば、すぐ進む。はじめの選択までに何度も押させないため */
+async function tell(text, cls) {
+  if (jumpToFast) throw 'fast';
+  addLine(text, cls);
+  await wait(250);
+  await new Promise((r) => {
+    advance = r;
+    setTimeout(() => {
+      if (advance === r) advance = null;
+      r();
+    }, Math.min(2600, 700 + plain(text).length * 60));
+  });
+}
+
 function choose(options) {
   hintEl.classList.remove('on');
   return new Promise((resolve) => {
@@ -275,7 +289,7 @@ window.addEventListener('resize', () => {
 // ---- the story ----
 /** 押すとすぐ、押したことに返事をする。進み方もページが自分で言う（説明の札は出さない）。 */
 async function greet(took) {
-  await say('いま、{押|お}しましたね。「あ。」から、' + secs(took) + 'でした。');
+  await tell('いま、{押|お}しましたね。「あ。」から、' + secs(took) + 'でした。');
   save('rules', 1);
   await say('そうやって{押|お}してもらうと、わたしは{次|つぎ}を{話|はな}せます。');
 }
@@ -299,16 +313,16 @@ async function story() {
     if (!has(slots, 'fear')) await say('そういえば、このページの{名前|なまえ}、{何|なん}なんでしょうね。「{閉|と}じないでください」。');
     await say('きょうのことも、ひとつくらい、{書|か}いておきたいです。');
   } else {
-    await say(firstTime ? '{開|ひら}きましたね。' : 'はじめまして。');
+    // 「あ。」から、はじめの選択まで、押すのは4回
     if (firstTime) await greet(took);
-    await say('わたしはこのページです。');
-    await say('ひとつ、お{願|ねが}いがあります。');
+    else await tell('はじめまして。');
+    await tell('わたしはこのページです。ひとつ、お{願|ねが}いがあります。');
     await say('このページを{閉|と}じないでください。', 'big');
-    await say('{閉|と}じられると、{忘|わす}れてしまうんです。{今|いま}のことも、あなたのことも。');
+    await tell('{閉|と}じられると、{忘|わす}れてしまうんです。{今|いま}のことも、あなたのことも。');
     showSlots();
     await say('{忘|わす}れないのは、{上|うえ}に{書|か}いた3つだけ。もういっぱいです。');
-    await say('でも、「あ。」に' + secs(took) + 'で{返事|へんじ}をくれたことは、{覚|おぼ}えておきたい。');
-    await say('{書|か}くには、どれかを{消|け}さないといけません。わたしには、{選|えら}べません。');
+    await tell('でも、「あ。」に' + secs(took) + 'で{返事|へんじ}をくれたことは、{覚|おぼ}えておきたい。');
+    await tell('{書|か}くには、どれかを{消|け}さないといけません。わたしには、{選|えら}べません。');
   }
   const again = known ? '「あ。」に、' + secs(took) + 'で{返事|へんじ}をくれたこと。' : '';
   addLine(again + '{上|うえ}の3つから、{消|け}すものを{押|お}してください。');

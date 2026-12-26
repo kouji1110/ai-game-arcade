@@ -115,6 +115,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'art:nakunatta-kuni', min: 4, feel: 'watch', say: { hitori: '古い順に1枚ずつ。国が1つ、できてなくなるまで。', futari: '絵だけ見て「何があった？」を言いあってから、押します。' } },
   { ref: 'art:kaigara-no-nikki', min: 3, feel: 'watch', say: { hitori: '貝がらを横になぞると、小さいころまでもどります。' } },
   { ref: 'game:oriru-eki', min: 6, feel: 'think', say: { hitori: '毎朝の電車です。降りる駅を覚えていって。', kodomo: '持っている物で、降りる駅が分かることも。', futari: 'どの人が次に降りるか、1人ずつ予想して。' } },
+  { ref: 'game:ore-nara-mahjong', min: 4, feel: 'think', laugh: true, say: { hitori: 'テレビのプロに文句を言ったら、席をかわらされます。1局4分。麻雀を知らなくても大丈夫。', futari: '1人がプロの味方、1人が「俺なら」の人。1000回やって、どっちが正しかったか。' } },
   { ref: 'game:ore-kantoku', min: 5, feel: 'think', laugh: true, say: { hitori: 'テレビの監督に文句を言ったら、残り30分をまかされます。1試合5分。', futari: '1人が選手を置き、1人が文句を言います。500回やって、どっちが正しかったか。' } },
   { ref: 'game:ore-nara', min: 4, feel: 'think', laugh: true, say: { hitori: '文句を言ったら、運営をまかされます。1つの現場が4分。', futari: '1人が案を出し、1人が係を走らせます。負けたら、言った人のせい。' } },
   { ref: 'game:kono-ashi', min: 4, feel: 'think', say: { hitori: '何本いっしょにくすぐるかをよく考えて。', kodomo: 'はじめの2つは小学生でも。だれが動くか、先に言いあって。', futari: 'どの足にするか、2人で決めます。' } },

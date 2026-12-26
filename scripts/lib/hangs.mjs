@@ -19,6 +19,7 @@ export const HANGS = {
   atodashi: { at: 'right', letters: true },
   'cake-wa-buji': { at: 'middle', letters: true },
   daiya: { walls: true },
+  'ore-nara-mahjong': { letters: true, wide: true },
   'ore-nara': { at: 'right', letters: true, walls: 88 },
   'ore-kantoku': { at: 'right', letters: true, wide: true },
   'engawa-ohajiki': { at: 'right', walls: true },

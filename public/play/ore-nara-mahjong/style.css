@@ -1,0 +1,155 @@
+/* 緑の卓、象牙色の牌、どてらの赤。テレビで見ているあいだは、夜の居間 */
+@font-face { font-family: 'Hai'; src: url('hai.woff2') format('woff2'); font-display: swap; font-weight: 800; }
+:root { --felt: #0d6b57; --deep: #06362c; --bone: #fff8e6; --red: #b5321f; --amber: #ffb52e; --ink: #17202e; --night: #1a1d33; --display: 'Hai', 'Hiragino Mincho ProN', 'Yu Mincho', serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--felt); color: var(--bone); font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif; -webkit-text-size-adjust: 100%; user-select: none; -webkit-user-select: none; }
+body { word-break: auto-phrase; --ph: 1; }
+button { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button:focus-visible, summary:focus-visible { outline: 3px solid #14181a; outline-offset: 0; box-shadow: 0 0 0 6px #fff; z-index: 3; }
+[hidden] { display: none !important; }
+p, h2, ol { margin: 0; padding: 0; }
+#app, #app > section, #app > main { position: absolute; inset: 0; }
+#app > section:not(#title), #app > main { display: none; }
+#app[data-screen='room'] #room, #app[data-screen='race'] #race { display: flex; flex-direction: column; }
+#app[data-screen='room'][data-mode='tv'] { background: var(--night); }
+#room, #race { max-width: 560px; margin: 0 auto; padding: max(4px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)); gap: 8px; }
+.bar { flex: none; height: 44px; display: flex; align-items: center; gap: 6px; }
+.bar strong { flex: 1; min-width: 0; font: 800 19px/1.1 var(--display); white-space: nowrap; overflow: hidden; }
+.icon { width: 44px; height: 44px; flex: none; border-radius: 12px; }
+.icon svg { display: block; width: 28px; height: 28px; margin: auto; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.sound[aria-pressed='true'] .off, .sound[aria-pressed='false'] .on { display: none; }
+.btn { min-height: 54px; padding: 0 16px; border-radius: 10px; background: rgba(255, 248, 230, 0.16); font-weight: 800; font-size: 16px; }
+.btn.main { background: var(--amber); color: var(--ink); font: 800 20px/1.2 var(--display); }
+.btn.main.big { background: var(--red); color: var(--bone); font-size: 24px; padding: 0 6px; white-space: nowrap; }
+#hands .btn.main.big { flex: 3; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.btn:active:not(:disabled) { transform: translateY(2px); }
+
+/* 卓。1辺を 14.9 枚分として、牌の大きさを決める */
+#screen { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+[data-mode='tv'] #screen { margin: 0 -4px; padding: 8px 8px 10px; border: 6px solid #07080f; border-bottom-width: 16px; border-radius: 16px; background: var(--felt); }
+#mat { position: relative; flex: none; --m: min(100vw - 28px, 532px, 100dvh - 372px); width: var(--m); height: var(--m); --w: calc(var(--m) / 14.9); --h: calc(var(--w) * 1.34); }
+.side { position: absolute; inset: 0; pointer-events: none; }
+.s1 { transform: rotate(-90deg); } .s2 { transform: rotate(180deg); } .s3 { transform: rotate(90deg); }
+.river { position: absolute; left: calc(var(--w) * 4.3); top: calc(var(--w) * 10.55); width: calc(var(--w) * 6.9); display: flex; flex-wrap: wrap; align-content: flex-start; }
+.t { display: block; flex: none; width: var(--w); height: var(--h); border-radius: 14% / 10%; background: var(--bone); box-shadow: inset 0 0 0 0.5px rgba(6, 54, 44, 0.5), inset 0 -2px 0 #dccfae; overflow: hidden; }
+.t svg, .p svg { display: block; width: 100%; height: 100%; }
+.t svg, .p svg { font: 800 16px var(--display); }
+.t.in { display: inline-block; --w: 21px; --h: 28px; vertical-align: -8px; margin: 0 4px 0 2px; }
+.legend { font-size: 13.5px; } .legend i { display: inline-block; width: 18px; height: 18px; border-radius: 50%; background: #24407a; color: #fff; font: 800 11px/18px sans-serif; vertical-align: 2px; }
+.luck b { color: #ffd98a; }
+.t.turn { transform: rotate(-90deg); margin: 0 calc(var(--w) * 0.17); background: #ffdf9c; }
+.s2 .t svg { transform: rotate(180deg); }
+.t.new { box-shadow: 0 0 0 2px var(--amber); }
+.t.hot { background: #ff9d85; box-shadow: 0 0 0 3px var(--red); }
+.seat { position: absolute; left: calc(var(--w) * 4.45); top: calc(var(--w) * 9.05); width: calc(var(--w) * 6); height: calc(var(--w) * 1.35); display: flex; justify-content: center; align-items: center; gap: 6px; font: 800 calc(var(--w) * 0.86)/1 var(--display); color: #a9cfc3; }
+.seat small { font-size: calc(var(--w) * 0.72); }
+.seat.now { color: var(--amber); }
+.seat.stick::before { content: ''; position: absolute; left: 6%; right: 6%; bottom: -2px; height: 5px; border-radius: 3px; background: radial-gradient(circle at 50% 50%, #d3301c 0 2px, transparent 2.4px) var(--bone); }
+.mid { position: absolute; left: calc(var(--w) * 5.85); top: calc(var(--w) * 5.85); width: calc(var(--w) * 3.2); height: calc(var(--w) * 3.2); display: grid; justify-items: center; align-content: center; gap: 2px; font-size: max(11px, calc(var(--w) * 0.5)); font-weight: 800; line-height: 1.1; }
+.call { position: absolute; padding: 6px 14px; border-radius: 8px; background: var(--red); color: var(--bone); font: 800 25px/1.1 var(--display); animation: call 0.35s both; z-index: 2; }
+.c0 { left: 50%; bottom: 8%; translate: -50% 0; } .c2 { left: 50%; top: 8%; translate: -50% 0; } .c1 { right: 2%; top: 44%; } .c3 { left: 2%; top: 44%; }
+@keyframes call { from { transform: scale(1.7); opacity: 0; } }
+
+#side { flex: 1 1 0; min-height: 0; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; }
+#msg { flex: 1 1 auto; min-height: 66px; display: grid; place-content: center; text-align: center; font-size: 15.5px; line-height: 1.5; font-weight: 600; }
+#msg b { font-weight: 800; color: #ffd98a; }
+#msg q { quotes: '「' '」'; font: 800 17px/1.5 var(--display); }
+#tiles { flex: none; display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px 3px; max-width: 420px; width: 100%; margin: 0 auto; padding-top: 8px; }
+.p { position: relative; aspect-ratio: 30 / 40; border-radius: 6px; background: var(--bone); box-shadow: inset 0 -4px 0 #dccfae, 0 3px 0 #d8952a; cursor: pointer; transition: transform 0.12s; }
+.p:disabled { cursor: default; }
+.p.drawn { box-shadow: inset 0 -4px 0 #dccfae, 0 3px 0 #d8952a, 0 0 0 2.5px var(--amber); }
+.p.up { transform: translateY(-9px); background: #ffe3a6; }
+.p.ok::after { content: '通'; position: absolute; right: -2px; top: -5px; width: 18px; height: 18px; border-radius: 50%; background: #24407a; color: #fff; font-size: 11px; line-height: 18px; font-weight: 800; }
+[data-mode='tv'] #tiles { max-width: 330px; }
+#hands { flex: none; display: flex; gap: 8px; min-height: 58px; }
+#hands .btn { flex: 1; } #hands .btn.main { flex: 2; }
+#hands .idle { background: none; }
+/* どてらの袖。席をかわったら、手前に出る */
+[data-mode='me'] #hands { position: relative; margin: 0 -10px max(-10px, -1 * env(safe-area-inset-bottom)); padding: 10px 10px max(12px, env(safe-area-inset-bottom)); background: repeating-linear-gradient(38deg, #e9a13a 0 2px, transparent 2px 20px), repeating-linear-gradient(-52deg, #8c2114 0 5px, transparent 5px 20px), var(--red); border-top: 7px solid #1d2340; }
+[data-mode='me'] #hands .btn:not(.main) { background: #1d2340; }
+[data-mode='me'] #hands .btn:disabled { opacity: 1; }
+
+/* 局の終わり */
+#show { flex: none; padding: 9px 12px 10px; border-radius: 10px; background: var(--deep); }
+#show h2 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 800 17px/1.3 var(--display); }
+#show h2 b { font-size: 22px; color: var(--amber); white-space: nowrap; }
+.line { display: flex; margin: 6px 0 4px; --w: min((100vw - 74px) / 14.4, 26px); --h: calc(var(--w) * 1.34); }
+.line .last { margin-left: calc(var(--w) * 0.35); box-shadow: 0 0 0 2px var(--amber); }
+.yaku { font-size: 13.5px; line-height: 1.45; font-weight: 700; }
+
+/* 1000回 */
+#race { gap: 10px; overflow: hidden; }
+#race h2 { flex: none; margin-top: 10px; font: 800 clamp(23px, 6.6vw, 38px)/1.3 var(--display); text-align: center; }
+.versus { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.versus div { padding: 8px 10px 9px; border-radius: 10px; background: var(--deep); }
+.versus span { display: block; font-size: 13.5px; font-weight: 800; }
+.versus b { font: 800 clamp(20px, 5.6vw, 28px)/1.25 var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.me b { color: var(--amber); } .pro b { color: #9fd0c0; }
+.versus .won { background: var(--bone); color: var(--ink); } .versus .won b { color: #a52a12; }
+#graph { position: relative; flex: 1 1 0; min-height: 110px; border-radius: 10px; background: var(--deep); overflow: hidden; }
+#c { position: absolute; inset: 0; width: 100%; height: 100%; }
+#count { position: absolute; left: 12px; top: 10px; font: 800 20px/1 var(--display); }
+#after { flex: none; display: grid; gap: 10px; }
+.luck { text-align: center; font-size: 15px; line-height: 1.5; font-weight: 700; }
+.memo { word-break: normal; line-break: strict; padding: 11px 14px; background: var(--bone); color: var(--ink); border-radius: 2px; transform: rotate(-0.6deg); font-size: 15px; line-height: 1.6; font-weight: 600; }
+.memo b { display: block; font-size: 13px; color: #a52a12; }
+.row { display: flex; gap: 8px; } .row .btn { flex: 1; } .row .btn.main { flex: 2; }
+summary { min-height: 44px; display: grid; place-items: center; font-size: 15px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; border-radius: 8px; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+details ol { list-style: none; display: grid; gap: 3px; --w: 21px; --h: 28px; }
+details li { display: grid; grid-template-columns: 21px 1fr 28% 66px; gap: 8px; align-items: center; font-size: 13.5px; font-weight: 700; }
+details li.is-me { color: var(--amber); }
+details em { height: 10px; border-radius: 3px; background: linear-gradient(currentColor, currentColor) 0 / var(--w) 100% no-repeat; }
+details li em { background-size: var(--w) 100%; }
+details li b { text-align: right; font-variant-numeric: tabular-nums; }
+.t.none { visibility: hidden; }
+#race:has(details[open]) { overflow-y: auto; } #race:has(details[open]) #graph { flex: none; height: 110px; }
+
+#sheet { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; padding: 14px; background: rgba(6, 54, 44, 0.7); }
+#card { width: 100%; max-width: 460px; max-height: 100%; padding: 20px 18px 16px; border-radius: 14px; background: var(--bone); color: var(--ink); }
+#card h2 { font: 800 24px/1.3 var(--display); margin-bottom: 12px; }
+#card li { margin: 0 0 8px 20px; font-size: 15.5px; line-height: 1.55; font-weight: 600; }
+#card .btn { width: 100%; }
+.fine { margin: 0 0 12px; font-size: 13.5px; line-height: 1.5; }
+.sites { display: grid; gap: 7px; margin-bottom: 10px; }
+.sites button { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 5px 14px; border-radius: 8px; background: #ece0c4; text-align: left; font-weight: 800; font-size: 16px; }
+.sites button span { margin-left: auto; font-size: 14px; white-space: nowrap; }
+.sites button.ok { background: var(--amber); }
+.sites button:disabled { opacity: 0.45; }
+
+@media (max-height: 700px) {
+  #tiles { max-width: 320px; }
+  [data-mode='tv'] #tiles { max-width: 262px; }
+  #msg { min-height: 60px; font-size: 14px; line-height: 1.45; }
+  #mat { --m: min(100vw - 28px, 100dvh - 344px); }
+  .memo { font-size: 14px; line-height: 1.5; }
+  #room, #race { gap: 6px; }
+}
+/* 低い画面では、局の終わりに、上がった人の手を見せて、自分の手はしまう */
+@media (max-height: 760px) and (max-aspect-ratio: 1/1), (max-height: 520px) { #show:not([hidden]) ~ #tiles { display: none; } }
+/* 横に広い画面: 左に卓、右に手牌 */
+@media (min-aspect-ratio: 1/1) {
+  #room { max-width: 1180px; padding-left: 16px; padding-right: 16px; }
+  #screen { flex-direction: row; gap: 28px; justify-content: center; }
+  #mat { --m: min(54vw, 100dvh - 152px, 640px); }
+  [data-mode='tv'] #mat { --m: min(52vw, 100dvh - 176px, 620px); }
+  #side { max-width: 480px; justify-content: center; gap: 14px; }
+  #msg { flex: 0 1 auto; min-height: 96px; font-size: 17px; }
+  .line { --w: min(26px, (46vw - 80px) / 14.4); }
+  #hands { width: 100%; max-width: 620px; margin-left: auto; margin-right: auto; }
+  [data-mode='me'] #hands { max-width: none; margin: 0 -100vw -10px; padding-left: calc(100vw + max(0px, 50% - 100vw - 310px)); padding-right: calc(100vw + max(0px, 50% - 100vw - 310px)); width: auto; }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 520px) {
+  #tiles, [data-mode='tv'] #tiles { max-width: 300px; }
+  #side { gap: 4px; } #msg { min-height: 40px; font-size: 14px; }
+  #mat { --m: calc(100dvh - 128px); } [data-mode='tv'] #mat { --m: calc(100dvh - 146px); }
+  #app[data-screen='race'] #race { max-width: 860px; display: grid; grid-template: auto auto 1fr / 1fr 1fr; column-gap: 14px; }
+  #race h2 { grid-column: 1 / 3; margin: 0; } #race .versus, #graph { grid-column: 1; } #after { grid-area: 2 / 2 / 4 / 3; align-content: start; gap: 5px; }
+  .memo { font-size: 13px; line-height: 1.45; padding: 6px 10px; }
+}
+@media (min-aspect-ratio: 1/1) and (min-height: 700px) { #msg { font-size: 19px; } #msg q { font-size: 23px; } #show h2 { font-size: 21px; } #show h2 b { font-size: 27px; } .yaku { font-size: 15px; } #race { max-width: 640px; } .versus span, .luck, .memo { font-size: 16px; } }
+@media (prefers-reduced-motion: reduce) { .p { transition: none; } .call { animation: none; } }
+
+#title.poster { --btn: #ffb52e; --btn-ink: #17202e; --btn2: #fff8e6; --btn2-ink: #17202e; --btn-r: 10px; --btn-font: 'Hai', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif; --btn-weight: 800; --btn-size: 23px; }
+#title .poster-link { border-radius: 10px; }

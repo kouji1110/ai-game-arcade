@@ -1,0 +1,10 @@
+## 「俺ならこうする 麻雀プロ編」
+
+- `public/play/ore-nara-mahjong/`, third part of the owner's request 31. One watches a professional's discard on television go wrong, says 「俺ならこうする！」, sits down in his place (same wall, same three hands), plays the hand out, and then the same first discard is played a thousand times. **The point of it: one hand proves nothing.** The professional is right in three places and wrong in three; in one of the wrong ones the television shows it going well (`nige`), so 「俺でもそうする」 is sometimes the best answer and sometimes not.
+- `tiles.js` (how far from done, yaku, fu, points), `table.js` (four players, danger, folding, dealing anew what nobody sees), `stages.js` (the six places), `sums.js` (verdicts). No calls, no red fives, one winner per discard: say so where somebody might miss them (it stands in 遊び方).
+- **`thousand.js` is written by `node scripts/ore-nara-mahjong-sim.mjs [stage]`** (about four minutes for all; `--dry --seed 77000` for a second opinion). Run it after ANY change to the rules, the players or a stage; then read every `why` against the numbers. Two runs with other seeds differ by up to 400 points for a single discard, but the order of the first ones held (2026-12-27); `near` (250 points, 30 wins) is what counts as the same.
+- The numbers hold for these computer players only. Never write that a discard is right "in mahjong": it is what a thousand rounds at this table gave.
+- A new place: find one with a clear difference (over 500 points between the best and what tempts), give `drama` in the script a rule for the day on television, and keep rights and wrongs even.
+- What a tile does is said in ordinary words when it is pressed (`about` in game.js): that is what people who do not know the game choose by. Do not add terms there.
+- After changing words: `game-letters.mjs`, then `game-letters-fill.py` (it touches other games too: put those back). The cut must stay under 42KB, so memos and commentary are not in it.
+- It has no house on the map yet: every district is full (new land is the next work there).

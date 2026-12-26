@@ -94,6 +94,7 @@ export const GAME_LETTERS = [
   { slug: 'uri-nokori', file: 'pop', font: 'yusei-magic', weight: 400, more: said('uri-nokori', ['index.html', 'game.js', 'goods.js', 'logic.js', 'draw.js']) + ',+' },
   { slug: 'atodashi', file: 'janken', font: 'rocknroll-one', weight: 400, more: said('atodashi', ['index.html', 'game.js', 'logic.js', 'words.js']) + '.' },
   { slug: 'ore-nara', file: 'suuji', licence: 'ore', font: 'reggae-one', part: 'latin', weight: 400, more: '0123456789' },
+  { slug: 'ore-nara-mahjong', file: 'hai', font: 'kaisei-tokumin', weight: 800, more: mahjong() },
   { slug: 'ore-nara', file: 'ore', font: 'reggae-one', weight: 400, more: said('ore-nara', ['index.html', 'game.js', 'stages.js']) + '0123456789、。「」・！' },
   { slug: 'ore-kantoku', file: 'suuji', licence: 'rimo', font: 'zen-maru-gothic', part: 'latin', weight: 900, more: '0123456789' },
   { slug: 'ore-kantoku', file: 'rimo', font: 'zen-maru-gothic', weight: 900, more: said('ore-kantoku', ['index.html', 'game.js', 'teams.js']) + '0123456789、。「」・！' },
@@ -182,6 +183,14 @@ function onPapers() {
 function said(/** @type {string} */ slug, /** @type {string[]} */ files) {
   const text = files.map((f) => readFileSync(join('public/play', slug, f), 'utf8').replace(/\/\*[\s\S]*?\*\/|(^|[^:'"])\/\/.*/g, '$1')).join('');
   return [...new Set(`0123456789/ ${(text.match(/[\u3000-\u30ff\u4e00-\u9fff々！？…]/g) ?? []).join('')}`)].sort().join('');
+}
+/** 俺ならこうする 麻雀プロ編: tiles, buttons, headings and what the people at home say; the memos and the commentary are in the ordinary type. */
+function mahjong() {
+  const text = readFileSync('public/play/ore-nara-mahjong/stages.js', 'utf8');
+  const big = [...text.matchAll(/ name: '([^']*)'|grumble: '([^']*)'/g)].map((m) => m[1] ?? m[2]).join('');
+  const how = /^\$\('goHow'\).*$/m;
+  const own = ['index.html', 'game.js', 'sums.js', 'tiles.js'].map((f) => readFileSync(`public/play/ore-nara-mahjong/${f}`, 'utf8')).join('\n').replace(how, '').replace(/\/\*[\s\S]*?\*\/|(^|[^:'"])\/\/.*/g, '$1');
+  return [...new Set(`0123456789/ +−,、。「」・！${big}${(own.match(/[\u3000-\u30ff\u4e00-\u9fff々！？…]/g) ?? []).join('')}`)].sort().join('');
 }
 /** The kanji of the cases that stand on the paper and in the headings of 「無罪のほうが、はずかしい」, a file of their own. */
 function muzai() {

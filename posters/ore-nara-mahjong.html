@@ -1,0 +1,37 @@
+<!-- 俺ならこうする 麻雀プロ編: 題の7字が、7枚の牌。どてらの手が、テレビの中の卓に「俺」をたたきつける -->
+<style>body{background:#0d6b57}svg{position:absolute;inset:0}</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+<defs>
+<pattern id="kasuri" width="58" height="58" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><rect width="58" height="58" fill="#b5321f"/><path d="M0 14H58M0 43H58" stroke="#8c2114" stroke-width="7"/><path d="M14 0V58M43 0V58" stroke="#e9a13a" stroke-width="3"/><path d="M29 22v14M22 29h14" stroke="#fff3da" stroke-width="5"/></pattern>
+<clipPath id="arm"><path d="M210 -20L740 -20 612 142 470 232Q430 246 404 214L286 96Q250 60 210 -20Z"/></clipPath>
+</defs>
+<rect x="-900" width="2400" height="800" fill="#0d6b57"/>
+<g id="weave"></g>
+<!-- たたきつけた線 -->
+<g fill="#ffe9b8"><path d="M20 292L96 330 84 346ZM8 420L88 414 88 432ZM34 536L104 494 112 512ZM584 330L516 356 520 372ZM592 452L520 440 518 458ZM566 556L504 506 494 520Z"/></g>
+<!-- 俺 -->
+<g transform="rotate(-7 300 380)">
+<path d="M142 200H430Q452 200 452 222V572Q452 594 430 594H142Q120 594 120 572V222Q120 200 142 200Z" fill="#06362c" transform="translate(16 26)"/>
+<path d="M120 236H480V578Q480 604 454 604H146Q120 604 120 578Z" fill="#e8a02c"/>
+<path d="M120 226H480V556Q480 578 458 578H142Q120 578 120 556Z" fill="#d9ccad"/>
+<rect x="120" y="186" width="360" height="374" rx="24" fill="#fff8e6"/>
+<text x="300" y="500" text-anchor="middle" font-family="Kaisei Tokumin" font-weight="800" font-size="292" fill="#c22c1a">俺</text>
+</g>
+<!-- どてらの腕と手 -->
+<g clip-path="url(#arm)"><rect x="180" y="-40" width="1200" height="320" fill="url(#kasuri)"/></g>
+<path d="M404 214L286 96 262 122Q256 134 266 146L380 254Q394 264 408 252L432 230Z" fill="#1d2340"/>
+<path d="M286 146L372 232Q356 262 330 262 318 288 290 280 272 300 246 286 222 298 206 276 170 280 172 244 176 206 214 178Z" fill="#f0bd8c"/>
+<path d="M330 262Q300 238 282 216M290 280Q262 258 244 238M246 286Q226 270 212 254" fill="none" stroke="#c47f4e" stroke-width="7" stroke-linecap="round"/>
+<path d="M214 178Q176 170 150 196 126 214 140 232 154 244 176 226L214 212Z" fill="#f0bd8c"/><path d="M214 212L182 224" stroke="#c47f4e" stroke-width="6" stroke-linecap="round"/>
+<!-- のこりの6枚 -->
+<g id="row"></g>
+<text x="44" y="60" font-family="Kaisei Tokumin" font-weight="800" font-size="46" fill="#ffe9b8">麻雀</text><text x="44" y="112" font-family="Kaisei Tokumin" font-weight="800" font-size="46" fill="#ffe9b8">プロ編</text>
+</svg>
+<script>
+let s='';const rnd=(a=>()=>((a=a*16807%2147483647)/2147483647))(7);
+for(let i=0;i<2600;i++){const x=rnd()*2400-900,y=rnd()*800;s+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)}l${(rnd()*9-4).toFixed(1)} ${(rnd()*9-4).toFixed(1)}" stroke="${rnd()<.5?'#0a5c4a':'#127a63'}" stroke-width="2.4"/>`}
+weave.innerHTML=s;s='';
+[...'ならこうする'].forEach((c,i)=>{const w=92,x=12+i*97,y=[640,634,642,636,641,635][i],r=[-1.5,1,-.6,1.4,-1,1.2][i];
+s+=`<g transform="rotate(${r} ${x+w/2} ${y+70})"><rect x="${x+6}" y="${y+12}" width="${w}" height="138" rx="12" fill="#06362c"/><rect x="${x}" y="${y-14}" width="${w}" height="60" rx="12" fill="#e8a02c"/><rect x="${x}" y="${y-5}" width="${w}" height="60" rx="12" fill="#d9ccad"/><rect x="${x}" y="${y+6}" width="${w}" height="126" rx="12" fill="#fff8e6"/><text x="${x+w/2}" y="${y+100}" text-anchor="middle" font-family="Kaisei Tokumin" font-weight="800" font-size="86" fill="#17202e">${c}</text></g>`});
+row.innerHTML=s;
+</script>

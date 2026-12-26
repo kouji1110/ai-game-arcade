@@ -19,9 +19,9 @@ describe('the first move of the games of words', () => {
     expect(js).toMatch(/getElementById\('open'\)\.addEventListener\('click', \(e\) => \{\s*e\.stopPropagation\(\);\s*run\(\);/);
     const greet = js.match(/async function greet\(took\) \{[^]*?\n\}/)![0];
     expect(greet.match(/await say\(/g)!.length).toBeLessThanOrEqual(4);
-    // The first thing to decide comes after at most 8 more lines
-    const before = js.slice(js.indexOf("await say('わたしはこのページです。')"), js.indexOf('await offer(ABOUT.press'));
-    expect(before.match(/await say\(/g)!.length).toBeLessThanOrEqual(12);
+    // The first thing to decide comes after four presses: these three and the one that answers 「あ。」 (it was twelve)
+    const before = js.slice(js.indexOf('async function greet'), js.indexOf('async function story')) + js.slice(js.indexOf("await tell('わたしはこのページです。"), js.indexOf('const again = known'));
+    expect(before.match(/await say\(/g)!.length).toBeLessThanOrEqual(3);
   });
 
   it('what the page has said stays readable, in light and in dark', () => {
