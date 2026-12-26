@@ -29,13 +29,18 @@ const passing = (ctx: Ctx, v: View, y: number, move: number) => { box(ctx, -wide
 const HOME = { sky: '#f3cf7d', ground: '#6a5a55', groundY: 150, glow: { x: -300, y: 40, r: 620, colour: '#fff3cf', a: 0.8 } } as const;
 const homeUnder = (ctx: Ctx, t: number, a: number, v: View) => { ctx.globalAlpha = a; disc(ctx, -300, 10, 46, '#fff6dc'); shore(ctx, v, 70, '#c08a52', 1); sea(ctx, v, 68, 92, STRAIT, t); road(ctx, v, 158, '#6a5a55'); };
 type Pose = Partial<Figure> & { t: number };
+/** A bus stop: a roof, a bench, and the sign with a bus on it. */
+function stop(ctx: Ctx, x: number, y: number) {
+  box(ctx, x + 22, y - 70, 100, 7, 2, '#3f6f78'); for (const q of [28, 112]) box(ctx, x + q, y - 66, 4, 66, 0, '#4a4a50'); box(ctx, x + 32, y - 58, 80, 34, 0, 'rgba(214,236,232,0.55)'); box(ctx, x + 42, y - 18, 60, 5, 1, '#8a5f4a'); for (const q of [48, 92]) box(ctx, x + q, y - 14, 4, 14, 0, '#4a4a50');
+  box(ctx, x - 2, y - 82, 5, 82, 1, '#4a4a50'); box(ctx, x - 17, y - 112, 35, 35, 5, '#2f5f9a'); box(ctx, x - 11, y - 104, 23, 16, 3, CHALK); box(ctx, x - 8, y - 101, 17, 6, 1, '#2f5f9a'); for (const q of [-6, 7]) disc(ctx, x + q, y - 87, 3, CHALK);
+}
 /** Who sits in the bus on the last road: Elif at the wheel, Sevim before Murat, Kemal behind the driver. */
-export function lastRide(ctx: Ctx, t: number, o: { head?: number; talks?: number; elif?: Pose; kemal?: Pose; murat?: Pose } = {}) {
+export function lastRide(ctx: Ctx, t: number, o: { head?: number; talks?: number; points?: number; elif?: Pose; kemal?: Pose; murat?: Pose } = {}) {
   const gone = o.head ?? 0;
   box(ctx, 226, -250, 26, 130, 9, '#5d6f7c'); person(ctx, { ...LOOKS.elif, x: 262, y: -84, h: 292, sit: true, face: 1, near: [21, -30], far: [23, -34], ...o.elif, t });
   ctx.strokeStyle = '#2a2a30'; ctx.lineWidth = 8; ctx.beginPath(); ctx.ellipse(330, -176, 12, 38, 0.3, 0, 7); ctx.stroke();
   person(ctx, { ...LOOKS.kemalOld, x: 72, y: -84, h: 296, sit: true, face: 1, near: [16, -12], ...o.kemal, t }); person(ctx, { ...LOOKS.muratOld, x: -10, y: -80, h: 290, sit: true, face: 1, near: [18, -20], far: [20, -21], nod: 0.16, ...o.murat, t });
-  box(ctx, 120, -238, 22, 120, 9, '#6c808e'); person(ctx, { ...LOOKS.old, x: 172, y: -76, h: 288, sit: true, face: 1, near: [15, -14], far: [18, -14], lean: 0.02 + gone * 0.1, nod: gone * 0.46, shut: gone > 0.5 ? 1 : 0, sing: o.talks ?? 0, t });
+  box(ctx, 120, -238, 22, 120, 9, '#6c808e'); person(ctx, { ...LOOKS.old, x: 172, y: -76, h: 288, sit: true, face: 1, near: [lerp(15, 25, o.points ?? 0), lerp(-14, -47, o.points ?? 0) + Math.sin(t * 9.5) * 2.4 * (o.points ?? 0)], far: [18, -14], lean: 0.02 + gone * 0.1, nod: gone * 0.46, shut: gone > 0.5 ? 1 : 0, sing: o.talks ?? 0, t });
 }
 
 const shots: Shot[] = [
@@ -119,8 +124,8 @@ const shots: Shot[] = [
     },
     over: (ctx, t, a, v) => {
       ctx.globalAlpha = a; const low = { tone: '#2a1c2c', dim: 0.2, lit: 1 } as const; const hear = ramp(t, 4.6, 5);
-      for (let i = 0; i < 12; i++) { const x = -v.hw - 40 + i * 78; if (Math.abs(x + 60) < 190) continue; if (x > v.hw + 50) break; const w = extra(i + 3); person(ctx, { ...w, ...low, x, y: 224, h: 268 + rand(i) * 40, face: 1, nod: hear * -0.05, near: [9, -38], t }); can(ctx, x + 26, 172, ['#6d7f58', '#a8553a', '#50697a'][i % 3]!); }
-      person(ctx, { ...LOOKS.young, ...low, x: -150, y: 262, h: 384, face: 1, near: [10, -38], far: [lerp(12, 24, ramp(t, 1.9, 2.3)), lerp(-40, -60, ramp(t, 1.9, 2.3))], sing: talk(t, 2, 3.2, 8), smile: lerp(-0.2, -0.6, hear), t }); can(ctx, -112, 162, '#7c8a4e', 1.2);
+      for (let i = 0; i < 12; i++) { const x = -v.hw - 40 + i * 78; if (Math.abs(x + 60) < 190) continue; if (x > v.hw + 50) break; const w = extra(i + 3); person(ctx, { hold: () => { can(ctx, x + 26, 172, ['#6d7f58', '#a8553a', '#50697a'][i % 3]!); }, ...w, ...low, x, y: 224, h: 268 + rand(i) * 40, face: 1, nod: hear * -0.05, near: [9, -38], t }); }
+      person(ctx, { hold: () => { can(ctx, -112, 162, '#7c8a4e', 1.2); }, ...LOOKS.young, ...low, x: -150, y: 262, h: 384, face: 1, near: [10, -38], far: [lerp(12, 24, ramp(t, 1.9, 2.3)), lerp(-40, -60, ramp(t, 1.9, 2.3))], sing: talk(t, 2, 3.2, 8), smile: lerp(-0.2, -0.6, hear), t });
       person(ctx, { ...LOOKS.murat, ...low, x: 60, y: 262, h: 396, face: -1, near: [lerp(10, 22, ramp(t, 3.4, 3.8)), lerp(-38, -52, ramp(t, 3.4, 3.8))], nod: 0.03, sing: talk(t, 3.8, 5.6, 6) * 0.7, t }); can(ctx, 92, 168, '#50697a', 1.2);
     },
   },
@@ -196,7 +201,7 @@ const shots: Shot[] = [
     },
     over: (ctx, t, a) => {
       ctx.globalAlpha = a; const on = 1 - ramp(t, 1.5, 1.7); box(ctx, -190, -270, 380, 400, 5, '#4a5878'); box(ctx, -174, -254, 348, 368, 0, on > 0.5 ? LAMP : '#121a2b'); ctx.save(); ctx.beginPath(); ctx.rect(-174, -254, 348, 368); ctx.clip(); const beat = ramp(t, 3, 3.3) * Math.abs(Math.sin(t * 8.4)); const up = ramp(t, 2.6, 3);
-      person(ctx, { ...LOOKS.muratMid, x: 96, y: 296, h: 398, face: -1, near: [10, -44], nod: 0.04, tone: NIGHT, dim: 0.34 * (1 - on), t }); person(ctx, { ...LOOKS.mid, x: -84, y: 290, h: 392, face: 1, far: [lerp(12, 26, up), lerp(-44, -46, up)], near: [lerp(12, 19, up), lerp(-44, -76 + beat * 16, up)], sing: talk(t, 3.2, 8, 8), smile: 0.4, tone: NIGHT, dim: 0.2 * (1 - on), t }); if (up > 0.2) { pot(ctx, 30, 116, 0.96, -0.14 + beat * 0.06); spoon(ctx, -4, lerp(2, 62, beat), 0.9); } ctx.restore(); box(ctx, -200, 112, 400, 20, 2, '#5f6f92');
+      person(ctx, { ...LOOKS.muratMid, x: 96, y: 296, h: 398, face: -1, near: [10, -44], nod: 0.04, tone: NIGHT, dim: 0.34 * (1 - on), t }); person(ctx, { hold: () => { spoon(ctx, -4, lerp(2, 62, beat), 0.9); }, ...LOOKS.mid, x: -84, y: 290, h: 392, face: 1, far: [lerp(12, 26, up), lerp(-44, -46, up)], near: [lerp(12, 19, up), lerp(-44, -76 + beat * 16, up)], sing: talk(t, 3.2, 8, 8), smile: 0.4, tone: NIGHT, dim: 0.2 * (1 - on), t }); if (up > 0.2) { pot(ctx, 30, 116, 0.96, -0.14 + beat * 0.06); } ctx.restore(); box(ctx, -200, 112, 400, 20, 2, '#5f6f92');
     },
   },
   {
@@ -259,7 +264,7 @@ const shots: Shot[] = [
     over: (ctx, t, a) => {
       ctx.globalAlpha = a; yellowBus(ctx, 10, 250, 0.92, { t, dents: true, hang: t > 5.4 ? 'clock' : 'ring', inside: () => { person(ctx, { ...LOOKS.old, x: 180, y: -78, h: 294, sit: true, face: 1, near: [18, -30], far: [16, -28], sing: talk(t, 2, 4, 8), smile: 0.6, t }); } });
       const n = Math.min(16, Math.floor(ramp(t, 1.6, 4) * 16)); for (let i = 0; i < n; i++) { ctx.save(); ctx.translate(156 + (i % 8) * 27, 130 + Math.floor(i / 8) * 40); ctx.rotate((rand(i) - 0.5) * 0.4); box(ctx, -12, -17, 25, 34, 1, PAPER); box(ctx, -8, -11, 17, 4, 0, RED); box(ctx, -8, -3, 13, 3, 0, '#8f8a80'); ctx.restore(); }
-      const go = trip(t, [3.6, 4.9], [-620, -396], 372, 13); person(ctx, { ...LOOKS.muratOld, look: { ...LOOKS.muratOld.look, lines: 0.8 }, x: go.x, walk: go.walk, going: go.going, y: 262, h: 372, face: 1, near: [lerp(18, 30, ramp(t, 5, 5.4)), lerp(-52, -78, ramp(t, 5, 5.4))], far: [16, -50], smile: 0.5, t }); if (t < 5.4) wallClock(ctx, go.x + lerp(66, 112, ramp(t, 5, 5.4)), lerp(56, -30, ramp(t, 5, 5.4)), 0.46, 604, t);
+      const go = trip(t, [3.6, 4.9], [-620, -396], 372, 13); person(ctx, { hold: () => { if (t < 5.4) wallClock(ctx, go.x + lerp(66, 112, ramp(t, 5, 5.4)), lerp(56, -30, ramp(t, 5, 5.4)), 0.46, 604, t); }, ...LOOKS.muratOld, look: { ...LOOKS.muratOld.look, lines: 0.8 }, x: go.x, walk: go.walk, going: go.going, y: 262, h: 372, face: 1, near: [lerp(18, 30, ramp(t, 5, 5.4)), lerp(-52, -78, ramp(t, 5, 5.4))], far: [16, -50], smile: 0.5, t });
     },
   },
   {
@@ -275,8 +280,8 @@ const shots: Shot[] = [
   {
     id: 'drive', age: 71, dur: 9.6, caption: '12月、孫の運転で海ぞいの道を行く。「前の車に近い」\n「右が掘れてる」。言い合いのとちゅうに、助手席で亡くなった。',
     sky: '#dcd9c6', ground: '#66646a', groundY: 190, ink: PENCIL, width: 7, line: (_, v) => row(v, -30),
-    under: (ctx, t, a, v) => { ctx.globalAlpha = a; shore(ctx, v, 40, '#a9b5a4', 1.1); sea(ctx, v, 38, 150, '#4b8788', t); for (const [x, s] of [[-300, 0.11], [60, 0.1], [420, 0.12]] as const) bigShip(ctx, x, 50, s); passing(ctx, v, 190, t * 110); road(ctx, v, 190, '#66646a'); },
-    over: (ctx, t, a) => { ctx.globalAlpha = a; const gone = ramp(t, 6.6, 7.8); yellowBus(ctx, -20, 246, 1.14, { t, go: 1, dents: true, hang: 'clock', inside: () => lastRide(ctx, t, { head: gone, talks: Math.max(talk(t, 1.6, 3, 7), talk(t, 3.9, 6.1, 7)), elif: { sing: Math.max(talk(t, 3, 3.9, 7), talk(t, 7.4, 8.6, 6)), t } }) }); },
+    under: (ctx, t, a, v) => { ctx.globalAlpha = a; shore(ctx, v, 40, '#a9b5a4', 1.1); sea(ctx, v, 38, 150, '#4b8788', t); for (const [x, s] of [[-300, 0.11], [60, 0.1], [690, 0.12]] as const) bigShip(ctx, x, 50, s); passing(ctx, v, 190, t * 110); road(ctx, v, 190, '#66646a'); },
+    over: (ctx, t, a) => { ctx.globalAlpha = a; const gone = ramp(t, 6.6, 7.8); yellowBus(ctx, -20, 246, 1.14, { t, go: 1, dents: true, hang: 'clock', inside: () => lastRide(ctx, t, { head: gone, points: Math.max(ramp(t, 1.5, 1.8) * (1 - ramp(t, 3, 3.3)), ramp(t, 3.8, 4.1) * (1 - ramp(t, 5.9, 6.6))), talks: Math.max(talk(t, 1.6, 3, 7), talk(t, 3.9, 6.1, 7)), elif: { sing: Math.max(talk(t, 3, 3.9, 7), talk(t, 7.4, 8.6, 6)), t } }) }); },
   },
   {
     id: 'knock', age: 71, dur: 9.4, caption: '左からは、何も来ていなかった。兄が、座席を二回たたく。\n「分かってる」と、エリフが言った。', enter: [0, 0],
@@ -287,7 +292,7 @@ const shots: Shot[] = [
   {
     id: 'end', dur: 7.6, caption: '', ...HOME, enter: [0, -420], ink: PENCIL, width: 6, line: (_, v) => row(v, 158),
     under: homeUnder,
-    over: (ctx, t, a) => { ctx.globalAlpha = a; for (const x of [-330, -20, 300]) { box(ctx, x, 96, 5, 66, 1, '#4a4a50'); box(ctx, x - 11, 88, 27, 24, 3, BUS); } yellowBus(ctx, lerp(-460, 300, clamp01((t - 0.6) / 7.4)), 206, 0.36, { t, go: 0.8, dents: true, hang: 'clock', inside: () => { person(ctx, { ...LOOKS.elif, x: 250, y: -84, h: 292, sit: true, face: 1, near: [21, -30], t }); person(ctx, { ...LOOKS.kemalOld, x: 72, y: -84, h: 296, sit: true, face: 1, t }); person(ctx, { ...LOOKS.muratOld, x: -60, y: -84, h: 296, sit: true, face: 1, t }); } }); },
+    over: (ctx, t, a) => { ctx.globalAlpha = a; for (const x of [-330, -20, 300]) { stop(ctx, x, 162); } yellowBus(ctx, lerp(-460, 300, clamp01((t - 0.6) / 7.4)), 206, 0.36, { t, go: 0.8, dents: true, hang: 'clock', inside: () => { person(ctx, { ...LOOKS.elif, x: 250, y: -84, h: 292, sit: true, face: 1, near: [21, -30], t }); person(ctx, { ...LOOKS.kemalOld, x: 72, y: -84, h: 296, sit: true, face: 1, t }); person(ctx, { ...LOOKS.muratOld, x: -60, y: -84, h: 296, sit: true, face: 1, t }); } }); },
   },
 ];
 
@@ -318,7 +323,9 @@ function score(): Note[] {
   for (let i = 0; i < 26; i++) { const s = 3.2 + i * 0.187 * 2; if (s > 8.2) break; hit('pots', [s], 520, 0.05); if (i > 5) hit('pots', [s + 0.09 + (i % 3) * 0.05], 390 + (i % 4) * 60, 0.03); }
   hum('quiet', [[2, -12, 2], [6.2, -12, 1.4]], 0.05); hit('quiet', [5.3], 900, 0.07); round('quiet', 7.5); bells('eleven', 3.5, 14); sing('eleven', [[1.6, 12], [1.9, 16], [2.2, 19]]);
   [4, 4.7, 5.4].forEach((s) => notes.push({ at: at('ship') + s, kind: 'hum', hz: 74, len: 0.6, gain: 0.16 })); argue('ship', 5.9, 3); round('elif', 5.6);
-  hit('twice', [3.6, 4]); sing('twice', [[4.5, 7], [4.75, 5], [5, 4]]); sing('room', [[2, 12], [2.4, 11], [2.8, 8], [3.2, 7], [5.6, 16], [6, 19], [6.4, 24]]); argue('hears', 1.6, 7, 0.07); argue('drive', 1.6, 6, 0.06);
+  hit('twice', [3.6, 4]); sing('twice', [[4.5, 7], [4.75, 5], [5, 4]]); sing('room', [[2, 12], [2.4, 11], [2.8, 8], [3.2, 7], [5.6, 16], [6, 19], [6.4, 24]]); argue('hears', 1.6, 7, 0.07); argue('drive', 1.6, 5, 0.06);
+  // The sixth stops in the middle, with her hand.
+  sing('drive', [[5.6, 0], [5.73, -2]], 0.06, 0.3);
   // The two knocks, and the answer, on the same three notes as five years before.
   hit('knock', [4, 4.4]); sing('knock', [[6.4, 7], [6.65, 5], [6.9, 4]], 0.12, 1.6); sing('end', [[1.4, 12], [2.2, 16], [3, 19], [4.4, 24]], 0.12, 2); hum('end', [[1.4, 0, 2], [4.2, 4, 2]], 0.045);
 

@@ -231,7 +231,7 @@ const shots: Shot[] = [
     },
     over: (ctx, t, a, v) => {
       water(ctx, v, surface(178, t, 6), LAGOON, a, 1, -Infinity, -88); ctx.globalAlpha = a; box(ctx, -wide(v), 150, wide(v) - 180, 22, 2, '#8a6d54'); for (const x of [-420, -230]) box(ctx, x, 172, 22, 500, 0, '#6c5644');
-      const reads = ramp(t, 2.6, 3); person(ctx, { ...LOOKS.young, x: -320, y: 150, h: 380, face: 1, near: [19, -58], far: [18, -54], nod: 0.16, smile: reads * 0.8, t }); box(ctx, -262, -84, 52, 38, 3, '#28323d'); box(ctx, -257, -79, 42, 28, 1, reads > 0.5 ? LAMP : '#7fa7b4');
+      const reads = ramp(t, 2.6, 3); person(ctx, { hold: () => { box(ctx, -262, -84, 52, 38, 3, '#28323d'); box(ctx, -257, -79, 42, 28, 1, reads > 0.5 ? LAMP : '#7fa7b4'); }, ...LOOKS.young, x: -320, y: 150, h: 380, face: 1, near: [19, -58], far: [18, -54], nod: 0.16, smile: reads * 0.8, t });
       person(ctx, { ...GILSON_LOOKS.toribio, hair: '#8d8480', look: { ...GILSON_LOOKS.toribio.look, lines: 0.6 }, x: 330, y: -84, h: 300, face: -1, near: [24, -46], far: [12, -44], nod: 0.1, smile: 0.5, t }); box(ctx, 254, -330, 9, 260, 1, '#f3ead6'); for (let i = 0; i < 9; i++) box(ctx, 254, -318 + i * 26, i % 2 ? 9 : 16, 4, 0, '#b8344a');
       for (const [i, s] of [4, 5.2, 6.4].entries()) { const k = clamp01((t - s) / 1.3); if (k > 0 && k < 1) { const [x, y] = [lerp(230, -230, k), lerp(-230, -96, k) - Math.sin(k * Math.PI) * 120]; ctx.save(); ctx.translate(x, y); ctx.rotate(-0.2 + i * 0.1); box(ctx, -30, -20, 60, 40, 2, PAPER); poly(ctx, [[-30, -20], [0, 5], [30, -20]], '#dccfae'); ctx.restore(); } }
       const k = ramp(t, 4.6, 5.4); ctx.globalAlpha = a * k; number(ctx, '3809 m', 330, 30, 58, '#fff6e2'); ctx.globalAlpha = a;
@@ -259,7 +259,7 @@ const shots: Shot[] = [
     over: (ctx, t, a) => {
       ctx.globalAlpha = a; post(ctx, 60, -500, 244, 64, []); box(ctx, 28, 70, 64, 180, 0, 'rgba(70,48,36,0.42)'); post(ctx, 60, 60, 61, 64, [{ y: 70, k: ramp(t, 4.6, 5.8), bright: 1 }]); for (const [x, y, w] of [[-430, 244, 1], [-350, 250, 0.86], [-392, 196, 0.9], [440, 252, 1]] as const) { ctx.fillStyle = '#cdb68d'; ctx.beginPath(); ctx.ellipse(x, y - 26 * w, 62 * w, 32 * w, 0.06, 0, 7); ctx.fill(); box(ctx, x - 60 * w, y - 22 * w, 120 * w, 26 * w, 10, '#8a7051'); }
       person(ctx, { ...LOOKS.mid, x: -210, y: 262, h: 394, face: 1, near: [9, -44], far: [8, -44], nod: 0.14, t }); const cut = ramp(t, 4.6, 5.8); const hx = 14 + cut * 34; const h = 384;
-      person(ctx, { ...LOOKS.oldFather, x: -62, y: 262, h, rise: 0.12, face: 1, near: [((hx + 62) * 100) / h, ((74 - 262) * 100) / h], far: [14, -30], lean: 0.08, nod: 0.06, t }); poly(ctx, [[hx + 6, 66], [hx + 42, 70], [hx + 6, 76]], '#e8eeea');
+      person(ctx, { hold: () => { poly(ctx, [[hx + 6, 66], [hx + 42, 70], [hx + 6, 76]], '#e8eeea'); }, ...LOOKS.oldFather, x: -62, y: 262, h, rise: 0.12, face: 1, near: [((hx + 62) * 100) / h, ((74 - 262) * 100) / h], far: [14, -30], lean: 0.08, nod: 0.06, t });
     },
   },
   {

@@ -233,9 +233,9 @@ const shots: Shot[] = [
       const pace = t < 3.15 ? out : home;
       person(ctx, { ...LOOKS.rosa, ...pace, stride: 9, turn: Math.abs(Math.cos(clamp01((t - 2.75) / 0.8) * Math.PI)), y: 262, h: 390, face: t < 3.15 ? -1 : 1, baby: 'arms', near: [15, -56], nod: 0.2 + Math.sin(t * 2.1) * 0.03, smile: 0.7, t });
       const up = Math.sin(t * 2.2);
-      person(ctx, { ...LOOKS.meo, x: 175, y: 262, h: 425, face: 1, near: [19, -86 + up * 8], far: [13, -52], nod: -0.12, lean: 0.03, smile: 0.2, t });
       const hx = 175 + 20.2 * 4.25; const hy = 262 + (-86 + up * 8) * 4.25;
-      ctx.save(); ctx.translate(hx + 8, hy - 8); ctx.rotate(0.5); box(ctx, -5, -40, 10, 52, 3, WOOD); box(ctx, -20, -74, 40, 36, 4, RED); ctx.restore();
+      person(ctx, { hold: () => { ctx.save(); ctx.translate(hx + 8, hy - 8); ctx.rotate(0.5); box(ctx, -5, -40, 10, 52, 3, WOOD); box(ctx, -20, -74, 40, 36, 4, RED); ctx.restore(); }, ...LOOKS.meo, x: 175, y: 262, h: 425, face: 1, near: [19, -86 + up * 8], far: [13, -52], nod: -0.12, lean: 0.03, smile: 0.2, t });
+      
     },
   },
   {
@@ -523,16 +523,17 @@ const shots: Shot[] = [
       for (let i = -5; i <= 5; i++) for (let j = 0; j < 4; j++) {
         const x = i * 168 - 52; const y = -470 + j * 190;
         if (Math.abs(i) <= 1 && (j === 1 || j === 2)) continue;
+        const blow = -78 + Math.sin(t * 9 + i * 2 + j) * 14;
         const on = ramp(hits, rand(i * 7 + j) * 9, rand(i * 7 + j) * 9 + 1);
         pane(ctx, x, y, 104, 132, on > 0.4 ? '#ffc56e' : '#2c2440', '#362a42', () => {
-          if (on > 0.4) person(ctx, { ...[LOOKS.meo, LOOKS.rosa, LOOKS.martina, LOOKS.tito][Math.floor(rand(i * 3 + j * 11) * 4)], x: x + 50, y: y + 196, h: 170, face: i > 0 ? -1 : 1, near: [24, -78 + Math.sin(t * 9 + i * 2 + j) * 14], far: [22, -52], sing: 0.5, tone: '#3a1d33', dim: 0.55, t: t + i });
+          if (on > 0.4) person(ctx, { ...[LOOKS.meo, LOOKS.rosa, LOOKS.martina, LOOKS.tito][Math.floor(rand(i * 3 + j * 11) * 4)], x: x + 50, y: y + 196, h: 170, face: i > 0 ? -1 : 1, near: [24, blow], hold: () => { ctx.save(); ctx.translate(x + 50 + (i > 0 ? -1 : 1) * 42, y + 196 + blow * 1.7); ctx.rotate((i > 0 ? -1 : 1) * 0.9); box(ctx, -2, -30, 4, 36, 2, WOOD); disc(ctx, 0, -32, 6, WOOD); ctx.restore(); }, far: [22, -52], sing: 0.5, tone: '#3a1d33', dim: 0.55, t: t + i });
         });
       }
       box(ctx, -196, -264, 392, 392, 4, '#362a42');
       box(ctx, -180, -248, 360, 376, 0, '#ffcb7d');
       const down = beat('pot', t);
       ctx.save(); ctx.beginPath(); ctx.rect(-196, -300, 392, 428); ctx.clip();
-      person(ctx, { ...LOOKS.old, x: -52, y: 330, h: 500, face: 1, near: [29, -72 - (1 - down) * 24 * (down > 0 ? 1 : 0.4)], far: [20, -56], nod: 0.06, smile: -0.3, t });
+      person(ctx, { hold: () => { ctx.save(); ctx.translate(93, -30 - (1 - down) * 120 * (down > 0 ? 1 : 0.4)); ctx.rotate(-0.25 + (1 - down) * -0.5); box(ctx, -8, -12, 70, 13, 5, WOOD); box(ctx, 42, -38, 44, 62, 7, DARKWOOD); ctx.restore(); }, ...LOOKS.old, x: -52, y: 330, h: 500, face: 1, near: [29, -72 - (1 - down) * 24 * (down > 0 ? 1 : 0.4)], far: [20, -56], nod: 0.06, smile: -0.3, t });
       ctx.restore();
       ctx.globalAlpha = a;
       box(ctx, -196, 128, 392, 130, 0, '#4a3b56');
@@ -541,7 +542,7 @@ const shots: Shot[] = [
       box(ctx, 30, -10 + jump, 132, 84, 14, '#b9bcc2'); box(ctx, 22, -16 + jump, 148, 12, 6, '#d5d8dd'); box(ctx, 160, 8 + jump, 40, 12, 6, '#8d9098');
       for (let i = 0; i < Math.floor(hits); i++) { ctx.globalAlpha = a * 0.35; disc(ctx, 52 + rand(i + 3) * 88, 8 + rand(i + 40) * 48 + jump, 7, '#5f626b'); }
       ctx.globalAlpha = a;
-      ctx.save(); ctx.translate(93, -30 - (1 - down) * 120 * (down > 0 ? 1 : 0.4)); ctx.rotate(-0.25 + (1 - down) * -0.5); box(ctx, -8, -12, 70, 13, 5, WOOD); box(ctx, 42, -38, 44, 62, 7, DARKWOOD); ctx.restore();
+      
       rings(ctx, a, -330, 12, hits, BRASS, 'rgba(20,14,30,0.6)');
       for (let x = -wide(v); x < wide(v); x += 28) box(ctx, x, 132, 5, 130, 1, '#221b30');
     },

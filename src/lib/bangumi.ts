@@ -9,6 +9,7 @@
  */
 import { LION_DAYS, MOCHI_AT, MOCHI_DAYS, PILE_AT, SG_LAST, sgDay } from './machi-shogatsu-days';
 import { DAILY_GAMES, dailyPick, shiftYmd } from './daily';
+import { SLOT as FILM_SLOT } from './eiga-now';
 import { BANDS } from './hourly';
 import { icsOf, midnight } from './ics';
 import { FIRST as BEAR_FIRST, LAST as BEAR_LAST, dayAfter } from './kuma/days';
@@ -61,6 +62,8 @@ export interface Show {
 export interface Guide {
   games: Record<string, { title: string; href: string }>;
   hourly?: { title: string; href: string };
+  /** The films of 「映画」, in the order they are shown. */
+  films?: readonly string[];
   base: string;
 }
 
@@ -202,6 +205,10 @@ export function showsOf(ymd: string, guide: Guide, today = nowIn(Date.now()).ymd
 
   // 「この町は、ねこの上」 (public/art/neko-no-ue): by the clock, all day.
   if (ymd >= '2026-12-26') out.push({ min: 0, len: 1440, ch: 'sky', title: 'ねこの寝返り', note: '10分おき。背中の町が、まるごと引っこします', href: `${base}gallery/neko-no-ue/`, mark: ymd === '2026-12-26' ? '新' : undefined, pick: ymd === '2026-12-26' });
+
+  // The cinema of 「映画」 (/eiga/) never stops; what is on at eight in the evening is worked out as the cinema does it.
+  const { films } = guide;
+  if (films?.length) out.push({ min: 0, len: 1440, ch: 'read', title: '町の映画館、終日上映', note: `4分おきに次の1本。夜8時ちょうどは「${films[Math.floor((start + 20 * 3600) / FILM_SLOT) % films.length]}」`, href: `${base}eiga/` });
 
   if (FULL_MOONS.includes(ymd)) out.push({ min: at(17), len: 420, ch: 'sky', title: '今夜は満月', note: 'これは、ほんとうの空の話。晴れていたら、外で', pick: true, pic: 'moon' });
   if (ymd === '2026-12-30') out.push({ min: at(9), len: 360, ch: 'sky', title: '銀行の窓口は、年内はこの日まで', note: 'お年玉の新札は何枚いる？', href: `${base}tools/otoshidama/`, pick: true, pic: 'bank' });

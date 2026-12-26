@@ -21,6 +21,16 @@ function fist(ctx: Ctx, x: number, y: number, skin: string, sleeve: string) {
   for (let i = 0; i < 4; i++) { box(ctx, x - 60, y - 92 + i * 46, 66, 42, 19, skin); box(ctx, x - 58, y - 52 + i * 46, 56, 4, 2, 'rgba(60,20,14,0.35)'); } box(ctx, x - 150, y - 30, 104, 44, 21, '#bd8a6b');
 }
 
+/** Her hand from the seat beside the driver, pointing at the road; `loose` 0–1 lets go of what it was saying. */
+function pointing(ctx: Ctx, x: number, y: number, turn: number, loose: number, skin: string, sleeve: string) {
+  const line = 'rgba(60,20,14,0.35)';
+  ctx.save(); ctx.translate(x, y); ctx.rotate(turn); box(ctx, 150, -84, 1500, 176, 40, sleeve); box(ctx, 150, -84, 34, 176, 14, '#a5301f'); box(ctx, 60, -58, 130, 124, 40, skin); box(ctx, -90, -78, 200, 158, 58, skin);
+  // The pointing finger, from its knuckle; then the three that were folded.
+  ctx.save(); ctx.translate(-66, -52); ctx.rotate(-loose * 0.95); box(ctx, -170, -22, 190, 44, 22, skin); box(ctx, -164, -14, 24, 24, 10, '#e9c4ab'); ctx.restore();
+  for (let i = 2; i >= 0; i--) { ctx.save(); ctx.translate(-52 + i * 4, -8 + i * 38); ctx.rotate(-loose * (0.75 - i * 0.12)); box(ctx, lerp(-52, -126 + i * 12, loose), -19, lerp(74, 150 - i * 12, loose), 40, 19, skin); box(ctx, lerp(-44, -110, loose), 19, lerp(60, 120, loose), 4, 2, line); ctx.restore(); }
+  ctx.save(); ctx.translate(18, 58); ctx.rotate(lerp(0.12, -0.3, loose)); box(ctx, -96, -20, 120, 42, 21, '#bd8a6b'); ctx.restore(); ctx.restore();
+}
+
 /** The faces of Sevim's film, by the id of the shot; and shoes, a page, a fist. */
 export const SEVIM_FACES: Readonly<Record<string, readonly Close[]>> = {
   enough: [{ from: 4, to: 5.9, draw: (ctx, t, k, v) => {
@@ -68,8 +78,16 @@ export const SEVIM_FACES: Readonly<Record<string, readonly Close[]>> = {
     fill(ctx, v, '#cdb58c'); wallClock(ctx, -430, -250, 1.9, 661, t); wallClock(ctx, 440, -270, 1.9, 664, t, '#54392c'); const got = ramp(t, 4, 4.2);
     closeup(ctx, { ...LOOKS.muratOld, x: 0, y: -10, s: near(k, 2.55, 2.75), turn: 0.04, tip: lerp(0.3, -0.05, got), gaze: [t > 5 ? -0.7 : 0, lerp(0.6, 0, got)], shut: t > 4.35 && t < 4.47 ? 1 : t > 4.62 && t < 4.72 ? 1 : 0, worry: lerp(0.1, 0.85, got), smile: lerp(0.1, -0.15, got), sing: 0.08 * got, lit: 1, t: 2 }); disc(ctx, 226, 34, 15, '#e9dcc2'); disc(ctx, 230, 30, 6, '#8f8a80');
   } }],
+  // Out of the front window: the road, and what she has to say about it. The hand stops in the middle of a word.
+  drive: [{ from: 4.6, to: 7, draw: (ctx, t, k, v) => {
+    fill(ctx, v, '#dcd9c6'); const w = wide(v); poly(ctx, [[-w, -70], [-420, -92], [-120, -64], [w, -70], [w, -20], [-w, -20]], '#a9b5a4'); box(ctx, -w, -40, w * 2, 900, 0, '#4b8788'); poly(ctx, [[40, -40], [w, -40], [w, 900], [-w * 0.9, 900]], '#b9a98a'); poly(ctx, [[60, -40], [120, -40], [900, 700], [-820, 700]], '#66646a');
+    for (let i = 0; i < 6; i++) { const q = ((t * 0.9 + i / 6) % 1) ** 2.4; const y = -40 + q * 640; const x = 90 - q * 50; poly(ctx, [[x - 1 - q * 13, y], [x + 1 + q * 13, y], [x + 1 + q * 20, y + 4 + q * 90], [x - 1 - q * 20, y + 4 + q * 90]], '#e9e2cf'); }
+    box(ctx, -w, top(v), w * 2, -top(v) - 300, 0, '#f0b323'); box(ctx, -w, -306, w * 2, 12, 0, '#c98f17'); box(ctx, -w, 236, w * 2, 900, 0, '#3a3538'); box(ctx, -w, 236, w * 2, 16, 0, '#57504f');
+    const says = 1 - ramp(t, 5.86, 5.94); const wag = Math.sin(t * 9.5) * 0.09 * says; const falls = ramp(t, 6.3, 7) ** 1.4; const z = near(k, 1, 1.03);
+    ctx.save(); ctx.scale(z, z); pointing(ctx, 230 + falls * 60, 70 + Math.sin(t * 9.5) * 12 * says + falls * 420, 0.42 + wag - falls * 0.5, ramp(t, 6.05, 6.55), LOOKS.old.skin, RED); ctx.restore();
+  } },
   // He has peeled a chestnut and wants to show it.
-  drive: [{ from: 7, to: 8.9, draw: (ctx, t, k, v) => {
+  { from: 7.0001, to: 8.9, draw: (ctx, t, k, v) => {
     fill(ctx, v, '#7e93a0'); box(ctx, -wide(v), -360, wide(v) * 2, 420, 0, '#dcd9c6'); box(ctx, -wide(v), -60, wide(v) * 2, 120, 0, '#4b8788'); box(ctx, 330, top(v), 60, 3000, 0, '#f0b323'); const up = ramp(t, 7.9, 8.05);
     closeup(ctx, { ...LOOKS.muratOld, x: 0, y: -10, s: near(k, 2.6, 2.8), turn: lerp(0.02, 0.1, up), tip: lerp(0.45, 0, up), gaze: [lerp(0.1, 0.75, up), lerp(0.85, 0, up)], worry: lerp(0.05, 0.7, ramp(t, 8.3, 8.6)), smile: lerp(0.35, -0.2, ramp(t, 8.2, 8.6)), lit: 1, t: 2 });
   } }],

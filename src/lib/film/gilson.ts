@@ -246,8 +246,8 @@ const shots: Shot[] = [
     under: (ctx, _, a, v) => { ctx.globalAlpha = a; hall(ctx, v, 214); saloon(ctx, 60, 184, 0.72, TEAL); },
     over: (ctx, t, a) => {
       ctx.globalAlpha = a; const bang = clamp01((t - 5.9) / 0.14); const look = ramp(t, 3.6, 3.9) * (1 - ramp(t, 5.2, 5.5));
-      person(ctx, { ...LOOKS.young, x: -330, y: 184, h: 400, face: 1, near: [18, lerp(-86, -62, bang)], far: [14, -58], nod: lerp(-0.02, -0.3, look), sing: calls(t, 1.6, 3.4, 10), smile: 0.6, t });
-      stand(ctx, -330, 226, 1); hammer(ctx, -330 + 90, lerp(-196, -8, bang), lerp(0.9, 1.52, bang), 0.8);
+      person(ctx, { hold: () => { hammer(ctx, -330 + 90, lerp(-196, 2, bang), lerp(0.9, 1.52, bang), 0.8); }, ...LOOKS.young, x: -330, y: 184, h: 400, face: 1, near: [lerp(13, 10, bang), lerp(-87, -45, bang)], far: [14, -58], nod: lerp(-0.02, -0.3, look), sing: calls(t, 1.6, 3.4, 10), smile: 0.6, t });
+      stand(ctx, -330, 226, 1); 
       if (bang > 0 && t < 6.4) { ctx.strokeStyle = clear(CREAM, 1 - (t - 5.9) * 2); ctx.lineWidth = 5; for (let i = 0; i < 5; i++) { const g = -0.35 - i * 0.6; ctx.beginPath(); ctx.moveTo(-268 + Math.cos(g) * 66, 24 + Math.sin(g) * 54); ctx.lineTo(-268 + Math.cos(g) * 96, 24 + Math.sin(g) * 80); ctx.stroke(); } }
       const up = ramp(t, 3, 3.4) * (1 - ramp(t, 6.4, 6.9));
       row(ctx, t, [{ x: 430, i: 11, up, does: [['listen', 7.1, 8.8]] }, { x: 300, i: 3, does: [['fan', 0.2, 2.6], ['watch', 6.7, 8.8]] }, { x: 570, i: 6, does: [['count', 0.6, 2.8], ['whisper', 6.9, 8.8]] }], 214, -1, 330);
@@ -298,8 +298,8 @@ const shots: Shot[] = [
     },
     over: (ctx, t, a) => {
       ctx.globalAlpha = a; const bang = during(t, SOLD, 0.1);
-      person(ctx, { ...LOOKS.young, x: -340, y: 184, h: 400, face: 1, near: [18, lerp(-86, -62, bang)], far: [14, -58], nod: 0.02, sing: calls(t, 1.6, 5.2, 10), smile: -0.2, t });
-      stand(ctx, -340, 226, 1); hammer(ctx, -250, lerp(-196, -8, bang), lerp(0.9, 1.52, bang), 0.8);
+      person(ctx, { hold: () => { hammer(ctx, -250, lerp(-196, 2, bang), lerp(0.9, 1.52, bang), 0.8); }, ...LOOKS.young, x: -340, y: 184, h: 400, face: 1, near: [lerp(13, 10, bang), lerp(-87, -45, bang)], far: [14, -58], nod: 0.02, sing: calls(t, 1.6, 5.2, 10), smile: -0.2, t });
+      stand(ctx, -340, 226, 1); 
       row(ctx, t, [{ x: -60, i: 6, up: during(t, [1.9], 0.4), does: [['count', 3, 5.6]] }, { x: 80, i: 9, up: during(t, [3.2], 0.4), does: [['watch', 0.3, 2.4], ['listen', 6.3, 8.2]] }, { x: 220, i: 11, up: during(t, [4.6], 0.4), does: [['read', 0.8, 3.6], ['whisper', 6.1, 8.2]] }], 300, -1, 300);
       person(ctx, { ...LOOKS.claudia, x: 400, y: 262, h: 392, face: -1, near: [15, -96 + Math.sin(t * 5) * 3], far: [10, -48], nod: 0, smile: -0.5, t });
       person(ctx, { ...LOOKS.bia5, x: 330, y: 268, h: 216, face: -1, near: [15, -84 + Math.sin(t * 5 + 1) * 3], nod: -0.1, smile: 0.7, t });
@@ -353,8 +353,8 @@ const shots: Shot[] = [
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; hall(ctx, v, 214, HALL, 0.8); const n = Math.floor((t - 1.6) / 0.8); saloon(ctx, 40 + ((t - 1.6) % 0.8) * 1100, 176, 0.56, ['#f4efe4', TEAL, CORAL, '#d9b04c', '#8aa0a8'][((n % 5) + 5) % 5]!); },
     over: (ctx, t, a) => {
       ctx.globalAlpha = a; const bang = during(t, [2, 2.8, 3.6, 4.4, 5.2, 6, 6.8], 0.08);
-      person(ctx, { ...LOOKS.rival, x: 340, y: 184, h: 408, face: -1, near: [18, lerp(-86, -62, bang)], far: [14, -58], sing: calls(t, 1.6, 7.8, 13), t });
-      stand(ctx, 340, 226, -1); hammer(ctx, 250, lerp(-196, -8, bang), lerp(-0.9, -1.52, bang), 0.8);
+      person(ctx, { hold: () => { hammer(ctx, 250, lerp(-196, 2, bang), lerp(-0.9, -1.52, bang), 0.8); }, ...LOOKS.rival, x: 340, y: 184, h: 408, face: -1, near: [lerp(13, 10, bang), lerp(-87, -45, bang)], far: [14, -58], sing: calls(t, 1.6, 7.8, 13), t });
+      stand(ctx, 340, 226, -1); 
       seat(ctx, -282, 232, '#8f7aa8'); person(ctx, { ...LOOKS.mid, trim: '#d8d2c4', x: -300, y: 236, h: 404, sit: true, chair: 20, face: 1, near: [18, -10], far: [19, -9], nod: 0.05, smile: -0.7, t });
       ctx.save(); ctx.translate(-298, 60); box(ctx, -28, -9, 58, 22, 10, '#e9ded0'); box(ctx, 6, 4, 17, 52, 6, '#d8cbb8'); ctx.restore();
     },
@@ -401,8 +401,8 @@ const shots: Shot[] = [
     under: (ctx, _, a, v) => { ctx.globalAlpha = a; hall(ctx, v, 214); saloon(ctx, 20, 182, 0.7, '#d9b04c'); },
     over: (ctx, t, a) => {
       ctx.globalAlpha = a; const bang = during(t, BANGS, 0.12); const tries = Math.max(0, ...BANGS.map((s) => (t > s - 0.75 && t < s ? 1 : 0)));
-      person(ctx, { ...LOOKS.sister, x: 340, y: 184, h: 392, face: -1, near: [18, lerp(-86, -62, bang)], far: [14, -58], nod: 0.02, smile: bang ? 0.2 : 0, t });
-      stand(ctx, 340, 226, -1); hammer(ctx, 250, lerp(-190, -8, bang), lerp(-0.9, -1.52, bang), 0.8);
+      person(ctx, { hold: () => { hammer(ctx, 250, lerp(-190, 2, bang), lerp(-0.9, -1.52, bang), 0.8); }, ...LOOKS.sister, x: 340, y: 184, h: 392, face: -1, near: [lerp(13, 10, bang), lerp(-87, -45, bang)], far: [14, -58], nod: 0.02, smile: bang ? 0.2 : 0, t });
+      stand(ctx, 340, 226, -1); 
       if (bang > 0.3) { ctx.strokeStyle = clear(CREAM, bang); ctx.lineWidth = 5; for (let i = 0; i < 5; i++) { const g = -0.35 - i * 0.6; ctx.beginPath(); ctx.moveTo(278 + Math.cos(g) * 66, 24 + Math.sin(g) * 54); ctx.lineTo(278 + Math.cos(g) * 96, 24 + Math.sin(g) * 80); ctx.stroke(); } }
       row(ctx, t, [{ x: -80, i: 6, does: [['yawn', 0.3, 1.9], ['count', 3, 5.2]] }, { x: 60, i: 3, does: [['whisper', 6.4, 8.6]] }, { x: 180, i: 8, does: [['fan', 0.4, 2.1], ['listen', 6.6, 8.6]] }], 246, 1, 336);
       person(ctx, { ...LOOKS.late, x: -290, y: 268, h: 406, face: 1, near: [lerp(12, 22, tries), lerp(-46, -84, tries)], far: [10, -44], nod: tries ? -0.12 : 0.06, sing: tries ? 0.25 + 0.5 * Math.abs(Math.sin(t * 11)) : 0, smile: tries ? 1 : -0.6, t });

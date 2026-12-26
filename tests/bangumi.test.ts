@@ -3,6 +3,7 @@ import { CHANNELS, PICS, boastOf, comingUp, icsOf, nextOf, nowIn, picksOf, shows
 import { airHtml, hoursHtml, picksHtml, topHtml } from '../src/lib/bangumi-html';
 import { gridHtml, lanesOf } from '../src/lib/bangumi-grid';
 import { DAILY_GAMES, shiftYmd } from '../src/lib/daily';
+import { onScreen } from '../src/lib/eiga-now';
 import { tvPhoto } from '../src/lib/shinbun/photo/scenes-tv';
 import { moonSign, skySign } from '../src/lib/shinbun/signs';
 
@@ -24,6 +25,14 @@ describe('番組表', () => {
         expect(CHANNELS[s.ch]).toBeTruthy();
         if (s.href) expect(s.href).toMatch(/^\//);
       }
+    }
+  });
+
+  it('names the film that the cinema really shows at eight in the evening', () => {
+    const films = ['一', '二', '三', '四', '五', '六', '七'];
+    for (const ymd of ['2026-12-27', '2027-01-05']) {
+      const show = showsOf(ymd, { ...guide, films }).find((s) => s.href === '/eiga/');
+      expect(show?.note).toContain(`「${films[onScreen(Date.parse(`${ymd}T20:00:00+09:00`) / 1000, films.map(() => 200)).index]}」`);
     }
   });
 

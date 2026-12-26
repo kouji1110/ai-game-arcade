@@ -1,4 +1,5 @@
 import { clamp01, lerp, rgb, type Pt } from './engine';
+import { creases, hand, shoe as foots, sleeve } from './cloth';
 import { STRIDE, foot } from './gait';
 
 /**
@@ -77,6 +78,10 @@ export interface Figure {
   /** Where the hands are, in the figure's units, forward positive. */
   near?: Pt;
   far?: Pt;
+  /** Draws what the near hand has in it, in the scene's own coordinates; it comes after the palm and before the fingers, which close round it. */
+  hold?: () => void;
+  /** How far the fingers are closed, 0–1; whoever holds something closes them. */
+  grip?: number;
   /** The near hand holds something to the ear, elbow down, so the face stays free. */
   call?: boolean;
   /** Mouth open 0–1, eyes shut 0–1, smile -1–1. */
@@ -106,7 +111,7 @@ function limb(ctx: Ctx, pts: readonly Pt[], width: number, colour: string) {
   pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
   ctx.stroke();
 }
-/** An arm or a leg: straight, round at the joint, straight again. No corner shows where it bends. */
+/** An arm or a leg without cloth: straight, round at the joint, straight again. */
 function bent(ctx: Ctx, [a, j, b]: readonly [Pt, Pt, Pt], width: number, colour: string) {
   ctx.strokeStyle = colour;
   ctx.lineWidth = width;
@@ -146,6 +151,13 @@ export function alive(who: string, t: number): Alive {
     look: place < 0.4 ? 0 : (place - 0.7) * 3.3,
     blink: part((t + own * 7) / wink) * wink < 0.13,
   };
+}
+
+/** What somebody wears over trousers, out of what they are called here. */
+export function topOf(who: string): 'knit' | 'buttons' | 'belt' {
+  let seed = 3;
+  for (let i = 0; i < who.length; i++) seed = (seed * 33 + who.charCodeAt(i)) % 7919;
+  return (['knit', 'buttons', 'belt'] as const)[seed % 3]!;
 }
 
 /** The elbow between a shoulder and a hand; too far a reach straightens the arm toward it. */
@@ -197,6 +209,9 @@ export function person(ctx: Ctx, f: Figure): void {
     return { x: s.x + side * lerp(3.4, 1.2, going), up: s.up, pitch: s.pitch * going };
   }) as [ReturnType<typeof foot>, ReturnType<typeof foot>];
   const legs = col(f.legs ?? '#2c2a33');
+  const scene = ctx.getTransform();
+  // A knitted top, a shirt with buttons, or a shirt tucked in under a belt: always the same for the same person in the same clothes.
+  const top = cut === 'trousers' ? topOf(f.robe + f.trim + f.head + (f.cloth ?? '')) : 'knit';
   const shoe = col('#231c1e');
 
   ctx.save();
@@ -215,31 +230,40 @@ export function person(ctx: Ctx, f: Figure): void {
     draw();
     ctx.restore();
   };
-  const arm = (target: Pt | undefined, side: 1 | -1) => {
+  const joints = (target: Pt | undefined, side: 1 | -1) => {
     // side 1 is the arm nearer to us.
     const s: Pt = [side * -4.5, shoulder + 4.5];
     // What a hand holds or touches stays where it is while the body moves behind it.
     const [px, py] = target ? [target[0], target[1] + 40 - drop] : [0, 0];
-    if (target) target = [px * Math.cos(idle) + py * Math.sin(idle), py * Math.cos(idle) - px * Math.sin(idle) - 40 + drop];
+    const held: Pt | undefined = target && [px * Math.cos(idle) + py * Math.sin(idle), py * Math.cos(idle) - px * Math.sin(idle) - 40 + drop];
     // Against the leg on the same side, a little late; the elbow gives as the hand comes forward.
     const swing = -side * Math.cos(phase - 0.35) * going * 10;
-    const j = f.call && side > 0 && target ? { elbow: [s[0] + 5, s[1] + 15] as Pt, hand: target } : elbow(s, target ?? [lerp(side * -5, side * -3, going) + swing + 3, shoulder + reach * 1.95 - Math.max(0, swing) * 0.55 - going * 1.2], reach, reach, 1);
+    const j = f.call && side > 0 && held ? { elbow: [s[0] + 5, s[1] + 15] as Pt, hand: held } : elbow(s, held ?? [lerp(side > 0 ? -5 : 0, side * -3, going) + swing + 3, shoulder + reach * 2.1 - Math.max(0, swing) * 0.55 - going * 1.2], reach, reach, 1);
+    return { s, ...j };
+  };
+  const arm = (target: Pt | undefined, side: 1 | -1) => {
+    const { s, ...j } = joints(target, side);
     const cloth = side > 0 ? robe : robeDark;
     const tint = side > 0 ? skin : skinDark;
-    limb(ctx, [j.elbow, j.hand], lerp(5, 4.2, grown), tint);
-    // A hand: the palm, three fingers that curl a little, a thumb.
     const a = Math.atan2(j.hand[1] - j.elbow[1], j.hand[0] - j.elbow[0]);
-    const from = (along: number, out: number): Pt => [j.hand[0] + Math.cos(a) * along - Math.sin(a) * out, j.hand[1] + Math.sin(a) * along + Math.cos(a) * out];
-    ellipse(ctx, ...from(1.4, 0), 2.9, 2.5, tint, a);
-    for (const [out, long] of [[-1.35, 5.2], [0.05, 5.9], [1.4, 5.1]] as const) bent(ctx, [from(1.6, out), from(long * 0.75, out * 1.1), from(long, out * 0.8 + 0.7)], 1.45, tint);
-    bent(ctx, [from(0.2, -1.6), from(2.2, -3.5), from(3.9, -3.1)], 1.5, tint);
+    if (cut === 'robe') sleeve(ctx, [j.elbow, [(j.elbow[0] + j.hand[0]) / 2, (j.elbow[1] + j.hand[1]) / 2], j.hand], [4.9, 4.5, 3.6], tint);
+    else sleeve(ctx, [s, j.elbow, j.hand], [lerp(5.4, 6, grown), lerp(4.9, 4.9, grown), lerp(3.9, 3.6, grown)], tint);
+    hand(ctx, j.hand, a, tint, f.grip ?? (target ? 0.3 : 0.45), side > 0 && f.hold ? () => { ctx.setTransform(scene); f.hold!(); } : undefined);
+    const w = lerp(0.94, 1, grown);
     if (cut !== 'robe') {
-      const k = f.bare ? -0.35 : 0.78;
-      const cuff: Pt = k < 0 ? [lerp(j.elbow[0], s[0], -k), lerp(j.elbow[1], s[1], -k)] : [lerp(j.elbow[0], j.hand[0], k), lerp(j.elbow[1], j.hand[1], k)];
-      if (f.bare) bent(ctx, [s, j.elbow, j.hand], 4.6, tint);
-      if (f.bare) limb(ctx, [s, cuff], lerp(6.4, 6.8, grown), cloth);
-      else bent(ctx, [s, j.elbow, cuff], lerp(6.4, 6.8, grown), cloth);
-      if (side > 0) limb(ctx, [[s[0] + 2.8, s[1] + 5], [s[0] + 3.4, s[1] + 11]], 0.7, robeDark);
+      const fold = blend(cloth, '#120a18', 0.34);
+      if (f.bare) {
+        const cuff: Pt = [lerp(s[0], j.elbow[0], 0.72), lerp(s[1], j.elbow[1], 0.72)];
+        sleeve(ctx, [s, [lerp(s[0], cuff[0], 0.5), lerp(s[1], cuff[1], 0.5)], cuff], [8 * w, 7.9 * w, 7.7 * w], cloth, true);
+      } else {
+        const cuff: Pt = [lerp(j.elbow[0], j.hand[0], 0.86), lerp(j.elbow[1], j.hand[1], 0.86)];
+        const wrist: Pt = [lerp(j.elbow[0], j.hand[0], 0.76), lerp(j.elbow[1], j.hand[1], 0.76)];
+        sleeve(ctx, [s, j.elbow, cuff], [8 * w, 6.9 * w, 5.3 * w], cloth, true);
+        creases(ctx, [s, j.elbow, cuff], 6.9 * w, fold);
+        // The cuff, a little tighter than the sleeve above it.
+        const [nx, ny] = [-Math.sin(a) * 2.6 * w, Math.cos(a) * 2.6 * w];
+        limb(ctx, [[wrist[0] - nx, wrist[1] - ny], [wrist[0] + nx, wrist[1] + ny]], 0.5, fold);
+      }
       return;
     }
     // A loose sleeve that hangs from the forearm.
@@ -253,30 +277,38 @@ export function person(ctx: Ctx, f: Figure): void {
     ctx.closePath();
     ctx.fill();
     if (side > 0) {
-      ctx.strokeStyle = robeDark;
-      ctx.lineWidth = 0.7;
-      ctx.stroke();
+      ctx.save();
+      ctx.clip();
+      // It is gathered at the shoulder and falls from the bend of the arm.
+      for (const k of [0.25, 0.6]) limb(ctx, [[s[0] + 1, s[1] + 4], [lerp(j.elbow[0], m[0], k) - 1, lerp(j.elbow[1], m[1], k) + 7]], 0.8, blend(cloth, '#120a18', 0.2));
+      ctx.restore();
       limb(ctx, [[j.elbow[0] - 3, j.elbow[1] + 8.4], [m[0] + 1.4, m[1] + 3.6]], 1.5, trim);
     }
   };
 
   // Feet, then the robe.
+  const trouser = (leg: readonly [Pt, Pt, Pt], side: number) => {
+    const colour = blend(legs, '#0c0810', side > 0 ? 0 : 0.25);
+    sleeve(ctx, leg, [9.8, 8, 6.7], colour, true);
+    creases(ctx, leg, 8, blend(colour, '#08060c', 0.42));
+  };
   if (!f.sit) {
     feet.forEach(({ x, up, pitch }, i) => {
       const side = i ? 1 : -1;
       const robed = cut === 'robe';
       const colour = robed ? (side > 0 ? skin : skinDark) : shoe;
       if (!robed) {
-        const hip: Pt = [side * 2.4, -42 + drop + bob * 0.6 + going * 0.7];
+        const hip: Pt = [side * (cut === 'trousers' ? 2 : 2.4), -42 + drop + bob * 0.6 + going * 0.7];
         const ankle: Pt = [x - Math.sin(pitch) * 2, -4 - up - Math.max(0, pitch) * 4];
-        const knee = elbow(hip, ankle, 19.1, 19.1, -1).elbow;
-        bent(ctx, [hip, knee, ankle], cut === 'trousers' ? 8 : 4.6, cut === 'trousers' ? blend(legs, '#0c0810', side > 0 ? 0 : 0.25) : side > 0 ? skin : skinDark);
+        const knee = elbow(hip, ankle, 19.04, 19.04, -1).elbow;
+        if (cut === 'trousers') trouser([hip, knee, ankle], side);
+        else sleeve(ctx, [hip, knee, ankle], [6.4, 5, 3.4], side > 0 ? skin : skinDark);
       }
       // The foot turns at the toes as it leaves, and lands on the heel.
       ctx.save();
       ctx.translate(x + (pitch > 0 ? 6 : -1), -0.4 - up);
       ctx.rotate(pitch);
-      ellipse(ctx, pitch > 0 ? -3.6 : 3.4, -1.6, 5.5, robed ? 2.2 : 2.5, colour);
+      foots(ctx, pitch > 0 ? -3.6 : 3.4, colour, robed);
       ctx.restore();
     });
   }
@@ -284,9 +316,12 @@ export function person(ctx: Ctx, f: Figure): void {
     const colour = blend(legs, '#0c0810', side > 0 ? 0 : 0.25);
     const hip: Pt = [side * 1.6, -5];
     if (f.chair) {
-      const knee: Pt = [17.5 + side, -4.5];
-      bent(ctx, [hip, knee, [17 + side * 2.4, f.chair - 4]], 8, colour);
-      ellipse(ctx, 20.4 + side * 2.4, f.chair - 2, 5.5, 2.5, shoe);
+      const knee: Pt = [19 + side, -5];
+      trouser([hip, knee, [17 + side * 2.4, f.chair - 3]], side);
+      ctx.save();
+      ctx.translate(20.4 + side * 2.4, f.chair - 0.4);
+      foots(ctx, 0, shoe, false);
+      ctx.restore();
     } else {
       ellipse(ctx, -9 + side, -2, 5, 2.4, shoe);
       limb(ctx, [hip, [18 + side * 1.5, -4], [-5 + side, -3]], 7.4, colour);
@@ -304,8 +339,8 @@ export function person(ctx: Ctx, f: Figure): void {
   const sx = Math.sin(lean) * (-shoulder - 40 + drop);
   const body = () => {
     ctx.beginPath();
-    ctx.moveTo(sx - 3.6, shoulder - 2.6);
-    ctx.quadraticCurveTo(sx - wide, shoulder - 1.5, sx - wide - 0.6, shoulder + 7);
+    ctx.moveTo(sx - 3.2, shoulder - 3.6);
+    ctx.bezierCurveTo(sx - wide * 0.62, shoulder - 1.7, sx - wide - 0.4, shoulder - 0.8, sx - wide - 0.4, shoulder + 7.5);
     if (f.sit && cut !== 'trousers') {
       ctx.bezierCurveTo(-wide - 1, -16, -22, -14, -23, -1.5);
       ctx.quadraticCurveTo(0, 2.5, 29, -1.2);
@@ -315,15 +350,23 @@ export function person(ctx: Ctx, f: Figure): void {
       ctx.quadraticCurveTo(sway, -22, hem - 1 + sway * 0.7 + kick * 0.6, -25);
       ctx.bezierCurveTo(hem * 0.8, -44, wide - 2 + sx * 0.4, -54, wide + sx * 0.8, shoulder + 14);
     } else if (cut === 'trousers') {
-      ctx.lineTo(-wide - 0.4, -38 + drop);
-      ctx.quadraticCurveTo(0, -36 + drop, wide + 0.4, -38 + drop);
-      ctx.lineTo(sx + wide + 0.6, shoulder + 8);
+      // The back goes in above the belt, the belly comes forward when there is one; the hem sits on the hips.
+      const waist = shoulder * 0.42 + (-38 + drop) * 0.58;
+      const belly = Math.max(0, (look.stout ?? 1) - 1) * 12;
+      const end = (top === 'belt' ? -40.6 : top === 'buttons' ? -37 : -37.2) + drop;
+      const slim = (top === 'belt' ? 1.5 : 0) + (f.sit ? 0.8 : 0);
+      ctx.bezierCurveTo(sx - wide - 0.2, shoulder + 16, sx * 0.4 - wide + 2.6 + slim * 0.4, waist, -wide + 1.3 + slim, end - 2.3);
+      ctx.quadraticCurveTo(-wide + 0.9 + slim, end - 0.2, -wide + 2.6 + slim, end);
+      // The tail of a shirt hangs lower in the middle.
+      ctx.quadraticCurveTo(0, end + (top === 'buttons' ? 5 : 1.8), wide - 2.4 - slim, end);
+      ctx.quadraticCurveTo(wide - 0.7 - slim, end - 0.2, wide - 1.1 - slim + belly * 0.4, end - 2.3);
+      ctx.bezierCurveTo(sx * 0.4 + wide - 1.4 - slim * 0.4 + belly, waist, sx + wide + 0.4 + belly * 0.4, shoulder + 17, sx + wide + 0.4, shoulder + 8);
     } else {
       ctx.bezierCurveTo(-wide - 1, -46, -hem + sway * 0.4, -26, -hem + sway - trail, -4.4 - lifted);
       ctx.quadraticCurveTo(sway + (kick - trail) / 2, -1.2 - lifted, hem + sway + kick, -4.4 - lifted);
       ctx.bezierCurveTo(hem + sway * 0.4 + kick * 0.7, -26, wide + 1.4, -46, wide + sx * 0.6, shoulder + 16);
     }
-    ctx.quadraticCurveTo(sx + wide + 0.4, shoulder - 1.5, sx + 3.6, shoulder - 2.6);
+    ctx.bezierCurveTo(sx + wide + 0.2, shoulder - 0.8, sx + wide * 0.62, shoulder - 1.7, sx + 3.2, shoulder - 3.6);
     ctx.closePath();
   };
   const g = ctx.createLinearGradient(-hem, 0, hem, 0);
@@ -364,6 +407,52 @@ export function person(ctx: Ctx, f: Figure): void {
     ctx.stroke();
   }
   ctx.restore();
+  // A shirt has no weight of its own: it is pulled by whichever arm is up, and gathers above the hem.
+  const near = joints(f.near, 1);
+  ctx.save();
+  body();
+  ctx.clip();
+  if (cut === 'trousers') {
+    const base = -38 + drop;
+    const pull = clamp01((near.elbow[0] + 6) / 16);
+    const line = (from: Pt, mid: Pt, to: Pt, w: number, k: number) => {
+      ctx.globalAlpha = k;
+      ctx.strokeStyle = robeDark;
+      ctx.lineWidth = w;
+      ctx.beginPath();
+      ctx.moveTo(from[0], from[1]);
+      ctx.quadraticCurveTo(mid[0], mid[1], to[0], to[1]);
+      ctx.stroke();
+    };
+    const keep = ctx.globalAlpha;
+    line([sx - 2, shoulder + 12], [sx - 5, shoulder + 21], [-wide + 2, shoulder + 27 - pull * 4], 1.1, keep * (0.35 + pull * 0.4));
+    line([sx + 0.5, shoulder + 12], [sx + 1 - pull * 3, shoulder + 24], [-wide * 0.45, base - 5], 1, keep * (0.25 + pull * 0.45));
+    // The cloth under the chest, and what gathers over the belt.
+    line([sx + wide + 1, shoulder + 13], [sx + wide * 0.6, shoulder + 17], [sx + wide * 0.25, shoulder + 16.4], 1, keep * 0.55);
+    if (top === 'knit') {
+      for (const [x, long] of [[-0.62, 5], [-0.2, 3.6], [0.7, 4]] as const) line([x * wide, base - 1.8], [x * wide + 1.2, base - 3.4], [x * wide + 0.6 + sx * 0.1, base - 2 - long - (f.sit ? 2 : 0)], 0.9, keep * 0.5);
+      line([-wide, base - 1.6], [0, base + 0.4], [wide, base - 1.6], 0.6, keep * 0.7);
+    } else {
+      // Pulled out a little over the belt, or hanging straight from the last button.
+      if (top === 'belt') for (const [x, to] of [[-0.55, -0.85], [0.1, 0.02], [0.5, 0.78]] as const) line([x * wide, base - 3], [x * wide, base - 7], [to * wide, base - 10], 0.9, keep * 0.5);
+      const front: readonly [Pt, Pt, Pt] = [[sx + wide * 0.42, shoulder - 1], [sx + wide * 0.62, shoulder + 16], [wide * 0.4, base + 3]];
+      line(...front, 0.55, keep * 0.75);
+      ctx.globalAlpha = keep * 0.8;
+      for (let i = 1; i < 6; i++) {
+        const k = i / 6;
+        const at = (n: 0 | 1) => (1 - k) ** 2 * front[0][n] + 2 * k * (1 - k) * front[1][n] + k * k * front[2][n];
+        ellipse(ctx, at(0) + 0.95, at(1), 0.5, 0.5, trim);
+      }
+    }
+    ctx.globalAlpha = keep;
+  }
+  // The arm in front throws its shadow on the body.
+  ctx.globalAlpha *= 0.32;
+  ctx.translate(1.5, 2.2 - 40 + drop);
+  ctx.rotate(lean);
+  ctx.translate(0, 40 - drop);
+  sleeve(ctx, [near.s, near.elbow, near.hand], cut === 'robe' ? [9, 10, 5] : [8, 7, 5], blend(robe, '#120a18', 0.6));
+  ctx.restore();
   if (!f.sit && cut === 'robe') {
     if (going > 0) {
       // The thigh of the leg that comes forward presses into the cloth.
@@ -394,6 +483,10 @@ export function person(ctx: Ctx, f: Figure): void {
     ctx.stroke();
   }
 
+  if (top === 'belt' && cut === 'trousers') {
+    limb(ctx, [[-wide + 3.4, -39.6 + drop], [0, -38.9 + drop], [wide - 4, -39.6 + drop]], 2, blend(legs, '#0c0810', 0.55));
+    ellipse(ctx, wide * 0.42, -39.2 + drop, 1.1, 0.9, col('#c9b27a'));
+  }
   if (cut === 'dress' && !f.sit) limb(ctx, [[sx * 0.4 - wide + 2, -51], [sx * 0.4 + wide - 1.6, -51]], 2, trim);
 
   const infant = (x: number, y: number, cloth: string) => {

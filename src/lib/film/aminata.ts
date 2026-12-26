@@ -573,9 +573,9 @@ const shots: Shot[] = [
     over: (ctx, t, a) => {
       // A grandmother sings in her kitchen; Aminata holds out the microphone.
       person(ctx, { look: SINGER, x: 235, y: 335, h: 440, face: -1, robe: '#2f5a53', trim: SUN, pattern: 'bands', head: 'grey', sit: true, near: [20, -22 + Math.sin(t * 3) * 3], far: [24, -20], sing: 0.45 + 0.45 * Math.sin(t * 5), shut: t % 5 > 2.6 ? 1 : 0, nod: Math.sin(t * 2.5) * 0.06, lit: -1, t: t + 2 });
-      person(ctx, { look: AMI, x: -175, y: 335, h: 440, face: 1, robe: INDIGO, trim: SUN, pattern: 'dots', head: 'wrap', cloth: RUST, headphones: true, sit: true, near: [35, -38], smile: 0.9, nod: Math.sin(t * 2.5) * 0.04, t });
+      person(ctx, { hold: () => { ctx.save(); ctx.translate(-175 + 37 * 4.4, 335 - 39 * 4.4); ctx.rotate(1.2); box(ctx, -7, -26, 14, 44, 5, '#1c1210'); box(ctx, -12, -54, 24, 34, 12, '#a9b3bc'); ctx.restore(); }, look: AMI, x: -175, y: 335, h: 440, face: 1, robe: INDIGO, trim: SUN, pattern: 'dots', head: 'wrap', cloth: RUST, headphones: true, sit: true, near: [35, -38], smile: 0.9, nod: Math.sin(t * 2.5) * 0.04, t });
       ctx.globalAlpha = a;
-      ctx.save(); ctx.translate(-175 + 37 * 4.4, 335 - 39 * 4.4); ctx.rotate(1.2); box(ctx, -7, -26, 14, 44, 5, '#1c1210'); box(ctx, -12, -54, 24, 34, 12, '#a9b3bc'); ctx.restore();
+      
     },
   },
   {
@@ -602,11 +602,8 @@ const shots: Shot[] = [
       const push = ramp(t, 2.9, 3.4) * (1 - out);
       const way = trip(t, [0.6, 3.5], [-660, -215], 470);
       const hand: Pt = [lerp(lerp(13, 22, push), 29, out), lerp(lerp(-50, -72, push), -74, out)];
-      person(ctx, { look: AMI, ...way, y: 330, h: 470, face: 1, robe: RUST, trim: SUN, pattern: 'dots', head: 'wrap', cloth: SUN, headphones: true, near: hand, far: push > 0 ? [lerp(8, 30, push), lerp(-46, -70, push)] : undefined, shut: ramp(t, 5.9, 6.3), smile: 0.9, tone: DEEP, dim: 0.16, t });
-      // The microphone in her hand.
-      ctx.globalAlpha = a;
       const [hx, hy] = [way.x + (hand[0] + 1) * 4.7, 330 + (hand[1] - 1) * 4.7 + (0.9 + Math.cos(way.walk * 2) * 1.3) * way.going];
-      ctx.save(); ctx.translate(hx, hy); ctx.rotate(lerp(0.15, 0.5, out)); box(ctx, -7, -30, 14, 46, 5, BROWN); box(ctx, -12, -58, 24, 34, 12, '#8d99a3'); ctx.restore();
+      person(ctx, { hold: () => { ctx.save(); ctx.translate(hx, hy); ctx.rotate(lerp(0.15, 0.5, out)); box(ctx, -7, -30, 14, 46, 5, BROWN); box(ctx, -12, -58, 24, 34, 12, '#8d99a3'); ctx.restore(); }, look: AMI, ...way, y: 330, h: 470, face: 1, robe: RUST, trim: SUN, pattern: 'dots', head: 'wrap', cloth: SUN, headphones: true, near: hand, far: push > 0 ? [lerp(8, 30, push), lerp(-46, -70, push)] : undefined, shut: ramp(t, 5.9, 6.3), smile: 0.9, tone: DEEP, dim: 0.16, t });
     },
   },
   {
