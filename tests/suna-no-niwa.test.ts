@@ -21,6 +21,7 @@ describe('砂の庭を通る人たち', () => {
         const g = garden(seed * 911 + k, islands);
         const seen: string[] = [];
         let was: unknown = null;
+        let rode = false;
         let stay = 0;
         // expect は遅いので、わるいことだけを集めて、さいごに1回くらべる（公開の機械で時間切れになった）
         const bad = new Set<string>();
@@ -32,11 +33,13 @@ describe('砂の庭を通る人たち', () => {
             if (o) seen.push(o.kind);
           }
           was = o;
+          if (o?.kind === 'robot' && o.cat?.do === 'poo') rode = true;
           stay += 1 / 30;
           if (stay > 80) bad.add(`${o?.kind} が帰らない（${k}・${seed}）`);
           if (o && !['monk', 'mole'].includes(o.kind)) for (const is of islands) if (Math.hypot(o.x - is.x, o.y - is.y) < is.r - 6) bad.add(`${o.kind} が石の上（${k}・${seed}）`);
         }
         expect([...bad]).toEqual([]);
+        expect(rode, `猫が乗れない（${k}・${seed}）`).toBe(true);
         expect(seen[3]).toBe('monk');
         expect(new Set(seen)).toEqual(new Set([...KINDS, 'monk']));
       }

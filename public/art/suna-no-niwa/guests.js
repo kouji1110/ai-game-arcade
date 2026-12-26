@@ -358,6 +358,7 @@ export function makeGuests({ W, H, GARDEN, SAND, L, SH, sand, first, smoothFill,
     },
     robot(o, dt, hand) {
       const from = [o.x, o.y];
+      ride(o, dt);
       if (o.do === 'in') {
         walk(o, o.home[0] < W / 2 ? GARDEN.l + 100 : GARDEN.r - 100, o.y, 150, dt, 56);
         if (inside(o.x, o.y, 80) || o.t > 4) o.do = 'clean';
@@ -458,6 +459,11 @@ export function makeGuests({ W, H, GARDEN, SAND, L, SH, sand, first, smoothFill,
       } else if (o.do === 'come') {
         if (o.t < 1) return false;
         if (walk(o, ...o.stand, 135, dt, 40)) next('look');
+        else if (o.t > 24) next('quit'); // 石と石のあいだに落ちて、どうしても行けない
+        feet(o, 46, spike);
+      } else if (o.do === 'quit') {
+        // 球はあきらめて、来たほうへ帰る
+        if (walk(o, ...o.home, 150, dt, 40)) return true;
         feet(o, 46, spike);
       } else if (o.do === 'look') {
         // 球を見て、行き先を見て、また球を見る
@@ -564,6 +570,40 @@ export function makeGuests({ W, H, GARDEN, SAND, L, SH, sand, first, smoothFill,
       return false;
     },
   };
+  /** さっきの猫が、掃除の機械を見つけてもどってくる。追いかけて、とび乗って、そのまま運ばれていく */
+  function ride(o, dt) {
+    if (!o.cat) {
+      if (o.do !== 'clean' || o.left > 13) return;
+      const left = o.x > W / 2;
+      o.cat = { x: left ? -80 : W + 80, y: Math.max(GARDEN.t + 90, Math.min(GARDEN.b - 90, o.y)), a: left ? 0 : Math.PI, run: 0, foot: 0, side: 1, swat: 0, do: 'go', t: 0, chase: 0 };
+    }
+    const k = o.cat;
+    k.t += dt;
+    if (k.do === 'go') {
+      if (k.chase < 14) o.left = Math.max(o.left, 1); // 乗るまでは、帰らない
+      k.chase += dt;
+      walk(k, o.x, o.y, 380, dt, 34);
+      feet(k, 34, (s) => dent(...at(k, 0, s * 9), 6.5, 5.5, k.a, 0.9));
+      if (Math.hypot(k.x - o.x, k.y - o.y) < 105) {
+        Object.assign(k, { do: 'hop', t: 0, from: [k.x, k.y] });
+        puff(k.x, k.y, k.a + Math.PI, 4);
+      }
+    } else if (k.do === 'hop') {
+      const v = Math.min(1, k.t / 0.38);
+      [k.x, k.y] = [k.from[0] + (o.x - k.from[0]) * v, k.from[1] + (o.y - k.from[1]) * v];
+      k.up = Math.sin(v * Math.PI);
+      if (v === 1) {
+        // すわる。前は見るけれど、行き先はまかせる。draw.cat の、すわった形
+        Object.assign(k, { do: 'poo', t: 1, up: 0, off: turnTo(0, k.a - o.a, 1) });
+        o.left = Math.max(o.left, 9);
+      }
+    } else {
+      // 機械が向きをかえると、すこしおくれて前を向く
+      k.off = turnTo(k.off, 0, dt * 0.9);
+      if (o.do === 'spin') k.off -= Math.sign(o.to - o.a) * dt * 2;
+      [k.x, k.y, k.a] = [o.x - Math.cos(o.a) * 4, o.y - Math.sin(o.a) * 4, o.a + k.off];
+    }
+  }
   function scratch(x, y, a, s, len) {
     onSand(() => {
       const px = x - Math.sin(a) * s, py = y + Math.cos(a) * s;
@@ -796,7 +836,7 @@ export function makeGuests({ W, H, GARDEN, SAND, L, SH, sand, first, smoothFill,
     },
     golf(c, o) {
       if (o.do === 'fly') return;
-      const step = o.do === 'come' || (o.do === 'tidy' && o.t > 3.2) ? Math.sin(o.run / 15) : 0;
+      const step = o.do === 'come' || o.do === 'quit' || (o.do === 'tidy' && o.t > 3.2) ? Math.sin(o.run / 15) : 0;
       for (const s of [-1, 1]) {
         el(c, step * s * 22 + 4, s * 15, 17, 8, 0, '#fdfdfa');
         el(c, step * s * 22 - 1, s * 15, 9, 7, 0, '#c65a3a');
@@ -885,6 +925,20 @@ export function makeGuests({ W, H, GARDEN, SAND, L, SH, sand, first, smoothFill,
     c.rotate(g.a);
     draw[g.kind](c, g);
     c.restore();
+    if (g.cat) {
+      const k = g.cat, up = k.up ?? 0, on = k.do === 'poo';
+      c.save();
+      c.translate(k.x + SH.x * (on ? 7 : 14 + up * 40), k.y + SH.y * (on ? 7 : 14 + up * 40));
+      c.rotate(k.a);
+      el(c, 0, 0, on ? 38 : 52, on ? 29 : 24, 0, 'rgba(30,25,22,0.26)');
+      c.restore();
+      c.save();
+      c.translate(k.x, k.y);
+      c.rotate(k.a);
+      c.scale(1 + up * 0.22, 1 + up * 0.22);
+      draw.cat(c, k);
+      c.restore();
+    }
     if (g.ball) {
       const [x, y, up] = g.ball;
       el(c, x + SH.x * (4 + up * 0.5), y + SH.y * (4 + up * 0.5), 9, 7, 0, 'rgba(30,25,22,0.35)');

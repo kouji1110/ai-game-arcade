@@ -42,19 +42,17 @@ const linesOf = (lines: string) =>
       </div>
     </div>
     <section class="hako-all" aria-labelledby="hako-all-title">
-      <div class="sec-head"><h2 id="hako-all-title">おたより、50通</h2></div>
-      <p class="hako-lead">答えが書いてあるので、先に聞くのがおすすめです。古い順にならべると、話が前から読めます。</p>
+      <h2 id="hako-all-title">おたよりは50通、話は8つ</h2>
+      <p class="hako-lead">答えが書いてあるので、先に聞くのがおすすめです。はがきを押すと、その話だけを文字で読めます。</p>
+      <div class="hako-who" role="group" aria-label="どの話を読むか">
+        {threads.map((w) => <button type="button" data-hako-from={w.id} aria-pressed="false"><small>{w.n}通</small><b>{w.name}</b></button>)}
+        <button type="button" class="hako-every" data-hako-from="" aria-pressed="true"><small>50通</small><b>ぜんぶ</b></button>
+      </div>
       <details class="hako-open" data-hako-open>
-        <summary>文字で読む・ならべかえる</summary>
-        <div class="hako-tools">
-          <div class="hako-order" role="group" aria-label="ならべる順">
-            <button type="button" data-hako-order="top" aria-pressed="true">箱の上から（新しい順）</button>
-            <button type="button" data-hako-order="old" aria-pressed="false">とどいた順（古い順）</button>
-          </div>
-          <div class="hako-who" role="group" aria-label="どの話">
-            <button type="button" data-hako-from="" aria-pressed="true">ぜんぶ</button>
-            {threads.map((w) => <button type="button" data-hako-from={w.id} aria-pressed="false">{w.name}<small>{w.n}</small></button>)}
-          </div>
+        <summary>文字で読む</summary>
+        <div class="hako-order" role="group" aria-label="ならべる順">
+          <button type="button" data-hako-order="top" aria-pressed="true">箱の上から（新しい順）</button>
+          <button type="button" data-hako-order="old" aria-pressed="false">とどいた順（古い順）</button>
         </div>
         <ol class="hako-list" data-hako-list>
           {LETTERS.map((l) => (
@@ -65,8 +63,8 @@ const linesOf = (lines: string) =>
           ))}
         </ol>
       </details>
+      <p class="tsu-foot">ラジオでは、12月24日から、毎日12時20分と21時20分に流しています。話も声も絵もAI製です。声は VOICEVOX（剣崎雌雄・ナースロボ＿タイプＴ・冥鳴ひまり・離途・中部つるぎ・東北イタコ・東北ずん子・白上虎太郎・春日部つむぎ・中国うさぎ・麒ヶ島宗麟・WhiteCUL・雨晴はう・黒沢冴白・東北きりたん・四国めたん・雀松朱司）です。</p>
     </section>
-    <p class="tsu-foot">ラジオでは、12月24日から、毎日12時20分と21時20分に流しています。話も声も絵もAI製です。声は VOICEVOX（剣崎雌雄・ナースロボ＿タイプＴ・冥鳴ひまり・離途・中部つるぎ・東北イタコ・東北ずん子・白上虎太郎・春日部つむぎ・中国うさぎ・麒ヶ島宗麟・WhiteCUL・雨晴はう・黒沢冴白・東北きりたん・四国めたん・雀松朱司）です。</p>
   </article>
 </BaseLayout>
 
@@ -204,6 +202,9 @@ const linesOf = (lines: string) =>
       b.addEventListener('click', () => {
         press(froms, b);
         for (const li of rows) li.hidden = Boolean(b.dataset.hakoFrom) && li.dataset.from !== b.dataset.hakoFrom;
+        const words = $<HTMLDetailsElement>('open');
+        words.open = true;
+        words.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
       }),
     );
 

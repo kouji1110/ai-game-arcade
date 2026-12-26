@@ -50,18 +50,26 @@ const others = [
       </nav>
     </div>
   </div>
-  {serial.again && <div class="tsu-turn" data-tsu-turn hidden><button type="button" class="btn" data-tsu-way></button><p data-tsu-note></p></div>}
-  <details class="tsu-text" data-tsu-text hidden>
-    <summary>この回を文字で読む</summary>
-    <dl data-tsu-lines></dl>
-  </details>
-  {others.map(({ serial: other, kicker }) => (
-    <a class="tsu-other" href={serialPath(base, other.page)} data-tsu-from={other.from} hidden={other.from > serial.from}>
-      {other.cover && <img {...pic(coverPath(base, other.cover), 72, 96)} alt="" loading="lazy" width="600" height="900" />}
-      <span><small>つづきの電話・{kicker}</small><strong>{other.title}</strong></span>
-    </a>
-  ))}
-  <p class="tsu-foot">ラジオでは、その日の回を毎時48分に流しています。声は VOICEVOX（{voices}）です。</p>
+  <div class={`tsu-wall is-${id}`}>
+    {serial.again && <div class="tsu-turn" data-tsu-turn hidden><button type="button" class="btn" data-tsu-way></button><p data-tsu-note></p></div>}
+    <h2>10日ぶんの日めくり</h2>
+    <div class="tsu-sheets">
+      {days.map((d, i) => (
+        <button type="button" data-tsu-sheet={i + 1} disabled><small>{d.month}月</small><b class="num">{d.date}</b><span></span></button>
+      ))}
+    </div>
+    <details class="tsu-text" data-tsu-text hidden>
+      <summary>この回を文字で読む</summary>
+      <dl data-tsu-lines></dl>
+    </details>
+    {others.map(({ serial: other, kicker }) => (
+      <a class="tsu-other" href={serialPath(base, other.page)} data-tsu-from={other.from} hidden={other.from > serial.from}>
+        {other.cover && <img {...pic(coverPath(base, other.cover), 110, 150)} alt="" loading="lazy" width="600" height="900" />}
+        <span><small>つづきの電話・{kicker}</small><strong>{other.title}</strong></span>
+      </a>
+    ))}
+    <p class="tsu-foot">ラジオでは、その日の回を毎時48分に流しています。声は VOICEVOX（{voices}）です。</p>
+  </div>
 </article>
 
 <script>
@@ -97,6 +105,7 @@ const others = [
     const text = $<HTMLDetailsElement>('text');
     const nav = root.querySelector<HTMLElement>('.tsu-days')!;
     const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-tsu-day]')];
+    const sheets = [...root.querySelectorAll<HTMLButtonElement>('[data-tsu-sheet]')];
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
     let out = 0;
     let n = 0;
@@ -171,6 +180,7 @@ const others = [
       player = i ? new EpisodePlayer(scriptOf(i), round ? ac : undefined) : undefined;
       ended = false;
       buttons.forEach((b) => (Number(b.dataset.tsuDay) === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+      sheets.forEach((b) => (Number(b.dataset.tsuSheet) === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
       const d = jst(serial.opensAt(i || 1));
       $('no').textContent = !i ? 'まもなく' : round && again ? `${again.day(i)}日目　${d.month}月${d.date}日` : `第${i}回　${episodes[i - 1].name}`;
       say(i ? '' : 'つづきの電話', !i ? `第1回は${dayWords(1)}に出ます。` : round ? '' : `「${serial.title}」${i === 1 ? 'のはじまりです。' : 'のつづきです。'}`);
@@ -197,6 +207,11 @@ const others = [
       const first = out === 0;
       out = now;
       buttons.forEach((b) => (b.disabled = Number(b.dataset.tsuDay) > out));
+      // A sheet gets its name on its own day; before that it says only which day.
+      sheets.forEach((b, i) => {
+        b.disabled = i >= out;
+        b.querySelector('span')!.textContent = i < out ? episodes[i].name : '';
+      });
       if (first) open(startAt(heard(), out));
       else keys();
     };
@@ -250,6 +265,13 @@ const others = [
         if (busy) return;
         open(Number(b.dataset.tsuDay));
         if (on) void start();
+      }),
+    );
+    sheets.forEach((b) =>
+      b.addEventListener('click', () => {
+        if (busy) return;
+        buttons.find((d) => d.dataset.tsuDay === b.dataset.tsuSheet)?.click();
+        root.querySelector('.radio-set')?.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
       }),
     );
     if (again)

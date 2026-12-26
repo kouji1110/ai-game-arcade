@@ -46,7 +46,6 @@ const first = byId.get(parade.leads[0].id)!;
       <button type="button" class="btn btn-quiet" data-film-mute aria-pressed="false">音を消す</button>
       <button type="button" class="btn btn-quiet" data-film-full hidden>全画面</button>
     </div>
-    </div>
     <header class="film-name">
       <h1>みんなの一生、早送り</h1>
       <p class="back"><a href={livesPath(base)}>&larr; いくつもの一生</a></p>
@@ -64,7 +63,9 @@ const first = byId.get(parade.leads[0].id)!;
         ))}
       </div>
     </section>
+    </div>
 
+    <div class="parade-road">
     <section class="parade-now" data-parade-now data-src={`${base}lives/narabe.json`} aria-labelledby="parade-now-title">
       <h2 id="parade-now-title" data-parade-now-title>止めると、その年が読めます</h2>
       <p data-parade-now-lead>気になったところで止めてください。画面の人たちがその年に何をしていたかが、ここに出ます。</p>
@@ -97,6 +98,7 @@ const first = byId.get(parade.leads[0].id)!;
       <a class="btn" href={`${livesPath(base)}#people`}>1人を選んで読む</a>
       <a class="btn btn-quiet" href={lifeTimelinePath(base)}>年表で読む</a>
     </p>
+    </div>
     <NextPicks current="film:hayaokuri" />
     <p class="film-note">絵も音も、AIが書いたプログラムがその場で描いて鳴らしています。道にいる人が1人ずつ音を持っていて、人がふえると曲がにぎやかになります。一生が書き足されると、この映像も長くなります。人物はすべて架空です。</p>
   </div>

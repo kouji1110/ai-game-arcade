@@ -32,7 +32,7 @@
     b.fill(col, (c) => { c.moveTo(-13, -56); c.lineTo(11, -56); c.lineTo(12, -24); c.bezierCurveTo(16, -18, 34, -18, 36, -6); c.lineTo(36, 0); c.lineTo(-14, 0); c.closePath(); });
     b.box(-15, -61, 28, 9, '#f3ead2', 2, 3); b.box(-16, -5, 53, 6, '#3a404b', 1.4, 2); b.fill('rgba(255,255,255,.35)', (c) => c.rect(-7, -48, 5, 26), 0);
   }
-  const lostBoot = (S, x, y, s = 1) => S.piece(x - 24 * s, y - 72 * s, 72 * s, 80 * s, (b) => { b.c.translate(x, y); b.c.scale(s, s); boot(b, S.pick(['#d2442f', '#e6b422', '#3f6fa3', '#5b8a4a'])); });
+  const lostBoot = (S, x, y, s = 1) => { let col; S.piece(x - 24 * s, y - 72 * s, 72 * s, 80 * s, (b) => { b.c.translate(x, y); b.c.scale(s, s); boot(b, (col ??= S.pick(['#d2442f', '#e6b422', '#3f6fa3', '#5b8a4a']))); }); return col; };
   /** 部長 */
   const tortoise = (S, x, y, s = 1) => S.piece(x - 60 * s, y - 60 * s, 120 * s, 66 * s, (b) => {
     b.c.translate(x, y); b.c.scale(s, s);
@@ -373,12 +373,14 @@
     piece(bx - 220, by - 118, 450, 80, (b) => b.fill(hull[1], (k) => { k.moveTo(bx - 206, by - 78); k.quadraticCurveTo(bx, by - 92, bx + 218, by - 112); k.lineTo(bx + 200, by - 60); k.lineTo(bx - 190, by - 50); k.closePath(); }), { rate: 0.3 });
     S.white([[bx - 190, by - 72], [bx + 190, by - 92], [bx + 176, by - 44], [bx - 180, by - 44]], ['#cfdbe6', '#e6edf2', '#cfdbe6'], 90);
     piece(bx - 150, by - 116, 300, 90, (b) => { for (const [x, y, w] of [[-120, -76, 74], [-10, -80, 80]]) b.box(bx + x, by + y, w, 12, '#c99b6a'); b.tube('#c9a070', 6, (k) => { k.moveTo(bx - 142, by - 62); k.lineTo(bx + 132, by - 104); }); });
-    lostBoot(S, bx + 104, by - 48, 0.86);
+    const lost = lostBoot(S, bx + 104, by - 48, 0.86);
     piece(bx - 226, by - 112, 460, 130, (b) => {
       const h = (k) => { k.moveTo(bx - 214, by - 66); k.quadraticCurveTo(bx, by - 26, bx + 226, by - 104); k.quadraticCurveTo(bx + 206, by - 26, bx + 156, by + 6); k.quadraticCurveTo(bx, by + 18, bx - 164, by + 6); k.quadraticCurveTo(bx - 206, by - 20, bx - 214, by - 66); };
       b.fill(hull[0], h).shade(h, hull[1], (k) => k.rect(bx - 230, by - 14, 470, 40)); b.line(hull[1], 3, (k) => { k.moveTo(bx - 210, by - 42); k.quadraticCurveTo(bx, by - 2, bx + 212, by - 70); }); b.line('#e9d9b8', 5, (k) => { k.moveTo(bx - 212, by - 62); k.quadraticCurveTo(bx, by - 21, bx + 224, by - 99); });
     }, { rate: 0.55 });
     S.wires([left ? [bx + 222, by - 102, stakes[0].x, stakes[0].y - 60, 34] : [bx - 212, by - 64, stakes[5].x, stakes[5].y - 60, 34]], 3);
+    // Whoever clears the boat from end to end is brought what the river has kept: in this one place the left boot gets its right one.
+    S.thanks([-105, 95].map((d) => ({ x: bx + d, w: 105, y: by - 100, h: 60, low: 120 })), window.CALLERS.river(S, { x: bx - 66, y: 1176, rim: by - 62, to: [bx + 60, by - 50], boot: (c, tone) => boot({ fill: (col, d, w = 2.4) => { c.beginPath(); d(c); c.fillStyle = col.startsWith('#') ? tone(col) : col; c.fill(); if (w) { c.strokeStyle = KEY; c.lineWidth = w; c.stroke(); } }, box(x, y, w, h, col, lw = 2.4) { c.beginPath(); c.rect(x, y, w, h); c.fillStyle = tone(col); c.fill(); if (lw) { c.strokeStyle = KEY; c.lineWidth = lw; c.stroke(); } } }, lost) }));
     S.glow(bx + 40, by - 40, 330, '255,206,150', 0.42, 0.7); S.glow(px + 120, 1000, 230, '255,206,150', 0.34);
     // the lamps again, in pieces, on the water: the river takes in all the snow there is and does not change
     S.each((c, t, dawn) => {
@@ -492,6 +494,13 @@
     // whoever came has left the way behind; before long nobody can tell
     let sx = range(180, 420), sy = 1206, k = 0; const ex = hx - 60; while (sy > G + 24) { const t = (1206 - sy) / (1206 - G - 24), x = sx + (ex - sx) * t ** 1.7, size = 1.25 - 0.8 * t; S.steps(x + (k % 2 ? 9 : -9) * size, sy, 0, 150, size); sy -= 17 * size; k++; }
     S.bank({ y: (x) => 1216 - 26 * Math.sin((x + 120) * 0.004), most: 110, tones: ['#f6f7fa', '#e8ebf2', '#cdd3e2'] });
+    // Whoever brushes the branches clear gets a tree that is full again, though not of leaves.
+    const X = (x) => (S.flip ? 900 - x : x), flat = limbs.filter((l) => l[6] < 14 && l[6] > 1.2 && l[2] > 40 && l[2] < 860 && l[3] > 150 && Math.abs(l[5] - l[1]) < 0.8 * Math.abs(l[4] - l[0])), perches = [];
+    for (const l of flat) if (perches.length < 25 && perches.every(([x, y]) => Math.hypot(x - l[2], (y - l[3]) * 1.15) > 62)) perches.push([l[2], l[3] - l[6] / 2]);
+    // the last and largest comes down in the middle, on something thick
+    const mid = limbs.filter((l) => l[6] > 11 && l[6] < 32).sort((p, q) => Math.abs(p[2] - tx) - Math.abs(q[2] - tx))[0], best = [mid[2], mid[3] - mid[6] / 2];
+    const seats = [...perches.filter(([x, y]) => Math.hypot(x - best[0], y - best[1] + 20) > 78), best];
+    S.thanks([-200, -70, 70, 200].map((d) => ({ x: X(tx + d), w: 80, y: 520 - Math.abs(d) * 0.3, h: 190, low: 170 })), window.CALLERS.sparrows(S, seats), 3);
   }
 
   // ---------- 8 公園 ----------
@@ -534,13 +543,18 @@
     }, { rate: 0.62, floor: base + d * dy - 20 });
     // a whale on a spring
     const wx = range(690, 780), wy = 1076;
-    piece(wx - 90, wy - 150, 190, 156, (b) => {
+    const spring = piece(wx - 90, wy - 150, 190, 156, (b) => {
       b.line(KEY, 16, (k) => { k.moveTo(wx, wy - 4); k.lineTo(wx, wy - 52); }); b.line('#c3c8cc', 11, (k) => { k.moveTo(wx, wy - 4); k.lineTo(wx, wy - 52); }); b.line(KEY, 2, (k) => { for (let i = 0; i < 6; i++) { k.moveTo(wx - 8, wy - 8 - i * 8); k.lineTo(wx + 8, wy - 13 - i * 8); } }); b.box(wx - 24, wy - 6, 48, 8, '#8f969b', 2);
+    });
+    const swims = piece(wx - 90, wy - 150, 190, 156, (b) => {
       const w = (k) => { k.moveTo(wx - 74, wy - 88); k.bezierCurveTo(wx - 74, wy - 128, wx + 10, wy - 132, wx + 44, wy - 92); k.quadraticCurveTo(wx + 58, wy - 90, wx + 62, wy - 112); k.quadraticCurveTo(wx + 54, wy - 128, wx + 46, wy - 136); k.quadraticCurveTo(wx + 66, wy - 138, wx + 72, wy - 124); k.quadraticCurveTo(wx + 80, wy - 138, wx + 96, wy - 130); k.quadraticCurveTo(wx + 84, wy - 118, wx + 80, wy - 104); k.bezierCurveTo(wx + 74, wy - 58, wx + 20, wy - 46, wx - 24, wy - 52); k.bezierCurveTo(wx - 60, wy - 56, wx - 74, wy - 68, wx - 74, wy - 88); };
       b.fill('#4a90c8', w).shade(w, '#e8eef0', (k) => { k.moveTo(wx - 80, wy - 78); k.quadraticCurveTo(wx - 10, wy - 62, wx + 60, wy - 74); k.lineTo(wx + 60, wy - 40); k.lineTo(wx - 80, wy - 40); }); b.dot(wx - 48, wy - 90, 4, KEY, 0); b.tube('#d2503c', 6, (k) => { k.moveTo(wx - 18, wy - 92); k.lineTo(wx - 18, wy - 112); }); b.line('#2f6a9a', 2, (k) => { for (let i = 0; i < 4; i++) { k.moveTo(wx - 60 + i * 20, wy - 70); k.lineTo(wx - 56 + i * 20, wy - 58); } });
     });
     lostBoot(S, range(540, 600), 1094, 0.9); if (r() < 0.35) tortoise(S, range(200, 420), 1100, 0.8);
-    S.bank({ y: G + 104, most: 215, near: [{ x: x0 + 220, w: 460 }, { x: wx, w: 170 }] }); S.cat(1140, 1170);
+    const snow = S.bank({ y: G + 104, most: 215, near: [{ x: x0 + 220, w: 460 }, { x: wx, w: 170 }] }); S.cat(1140, 1170);
+    // Whoever clears the whale lets it go for a swim. All this snow must look like a sea to it.
+    const X = (x) => (S.flip ? 900 - x : x), both = (is) => { S.gone(swims, is); S.gone(spring, is); };
+    S.thanks([{ x: X(wx), w: 105, y: wy - 150, h: 70, low: 130 }], window.CALLERS.swimmer(S, { x: wx, y: wy, surf: (x, fall) => snow.base(X(x)) - snow.deep(X(x), fall), leave: () => both(true) }), 1, () => both(false));
   }
 
   // ---------- 9 六地蔵 ----------

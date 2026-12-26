@@ -348,7 +348,35 @@
   border-radius: 0;
 }
 
-/* みんなの一生、早送り. */
+/* みんなの一生、早送り: the title and everybody's print stay in the dark under the picture; then comes the road itself. */
+.film-hall:has(.parade-lead) {
+  padding-bottom: 44px;
+}
+
+.film-hall :is(.film-name, .parade-lead) {
+  max-width: 1240px;
+  margin-right: auto;
+  margin-left: auto;
+  padding: 0 16px;
+}
+
+.parade-road {
+  --bg: #fffaf0;
+  --surface: #f3e4c6;
+  --surface-2: #fffaf0;
+  --text: #2a2018;
+  --muted: #5d4c3a;
+  --accent: #2a2018;
+  --on-accent: #ffffff;
+  margin: 0 calc(50% - 50vw);
+  padding: 40px max(16px, calc(50vw - 604px)) 44px;
+  background: #dcc59b;
+  color: var(--text);
+}
+
+.parade-road > :first-child {
+  margin-top: 0;
+}
 .film-who {
   display: block;
   width: fit-content;
@@ -371,8 +399,10 @@
   margin: 28px 0 0;
 }
 
-.parade-lead h2 {
+:is(.parade-lead, .parade-now) h2 {
   margin: 0 0 4px;
+  font-size: clamp(1.7rem, 3.4vw, 2.75rem);
+  line-height: 1.25;
 }
 
 .parade-lead p {
@@ -388,8 +418,8 @@
 /* Everybody by their print, the oldest first. */
 .lead-list {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 18px 14px;
 }
 
 .lead-list button {
@@ -430,8 +460,8 @@
 }
 
 .lead-list button[aria-pressed='true'] span {
-  background: var(--hi);
-  color: var(--on-hi);
+  background: #ffffff;
+  color: #17151e;
 }
 
 @media (max-width: 700px) {
@@ -452,10 +482,6 @@
 
 .parade-now {
   margin: 28px 0 0;
-}
-
-.parade-now h2 {
-  margin: 0 0 4px;
 }
 
 .parade-now p {

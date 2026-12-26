@@ -82,7 +82,8 @@
 }
 
 .tsu-text {
-  margin: 20px 0 0;
+  max-width: 900px;
+  margin: 34px 0 0;
   border-radius: var(--r-md);
   background: var(--surface);
 }
@@ -112,8 +113,109 @@
   margin: 0;
 }
 
+/* Under the set: the wall of the story, in its own colour, with a sheet for each of its ten days. */
+main:has(> .tsuzuki) {
+  padding-bottom: 0;
+}
+
+.tsu-wall {
+  --bg: #fffdf6;
+  --surface: #fffdf6;
+  --surface-2: #ffffff;
+  --text: #17151e;
+  --muted: #4b4651;
+  --hi-soft: #fff6a8;
+  margin: 0 calc(50% - 50vw);
+  padding: 44px max(16px, calc(50vw - 620px)) 40px;
+  color: var(--text);
+}
+
+.tsu-wall.is-ue {
+  background: #d9b76c;
+}
+
+.tsu-wall.is-kasa {
+  background: #f59bb0;
+}
+
+.tsu-wall h2 {
+  margin: 0 0 24px;
+  font-size: clamp(1.7rem, 3.4vw, 2.75rem);
+  line-height: 1.25;
+}
+
+.tsu-sheets {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 26px 18px;
+}
+
+.tsu-sheets button {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  justify-items: center;
+  gap: 2px;
+  min-height: 178px;
+  padding: 12px 10px 14px;
+  border: 0;
+  border-top: 12px solid #17151e;
+  border-radius: 3px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.tsu-sheets b {
+  font-family: var(--display);
+  font-size: clamp(2.6rem, 5vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.tsu-sheets small {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.tsu-sheets span {
+  align-self: center;
+  font-weight: 800;
+  line-height: 1.4;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.tsu-sheets button:nth-child(3n + 1) {
+  rotate: -1.4deg;
+}
+
+.tsu-sheets button:nth-child(4n + 3) {
+  rotate: 1.2deg;
+}
+
+/* A day that has not come: the sheet still lies under the others, and only its place is there. */
+.tsu-sheets button:disabled {
+  border-color: rgb(23 21 30 / 0.4);
+  background: rgb(255 253 246 / 0.3);
+  cursor: default;
+}
+
+.tsu-sheets button[aria-current] {
+  background: #17151e;
+  color: #ffffff;
+}
+
+@media (hover: hover) {
+  .tsu-sheets button:not(:disabled):hover {
+    translate: 0 -5px;
+  }
+}
+
 .tsu-foot {
-  margin: 24px 0 0;
+  max-width: 62em;
+  margin: 34px 0 0;
   color: var(--muted);
   font-size: var(--fs-sm);
 }
@@ -156,6 +258,34 @@
 
   .tsuzuki .radio-front:not(.is-full) .radio-hint {
     order: 3;
+  }
+
+  .tsu-wall {
+    padding-top: 32px;
+  }
+
+  .tsu-sheets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 12px;
+  }
+
+  .tsu-sheets button {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-items: center;
+    justify-items: start;
+    gap: 0 10px;
+    min-height: 84px;
+    padding: 8px 10px;
+    text-align: left;
+  }
+
+  .tsu-sheets span {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    font-size: var(--fs-sm);
+    word-break: normal;
+    --ph: 0;
   }
 
   .tsu-text dl {
@@ -210,28 +340,22 @@
   --ph: 1;
 }
 
-/* The story before, the story after. */
+/* The story before, the story after: its cover stands against the wall. */
 .tsu-other {
   display: flex;
-  align-items: center;
-  gap: 18px;
-  margin: 20px 0 0;
-  padding: 16px 20px;
-  border-radius: var(--r-md);
-  background: var(--surface);
+  align-items: end;
+  gap: 22px;
+  width: fit-content;
+  margin: 38px 0 0;
   color: var(--text);
   text-decoration: none;
 }
 
-.tsu-other:hover {
-  background: var(--surface-2);
-}
-
 .tsu-other img {
   flex: none;
-  width: 72px;
+  width: clamp(110px, 12vw, 150px);
   height: auto;
-  border-radius: 6px;
+  border-radius: 4px;
 }
 
 .tsu-other small,
@@ -240,14 +364,19 @@
 }
 
 .tsu-other small {
-  color: var(--muted);
-  font-size: var(--fs-sm);
+  font-weight: 700;
 }
 
 .tsu-other strong {
   font-family: var(--display);
-  font-size: var(--fs-lg);
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
   font-weight: 800;
+  line-height: 1.3;
   word-break: auto-phrase;
   --ph: 1;
+}
+
+.tsu-other:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
