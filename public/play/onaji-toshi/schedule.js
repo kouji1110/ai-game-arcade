@@ -28,7 +28,7 @@ window.ONAJI_TOSHI_SCHEDULE = [
   {"day":"2027-01-11","year":2002,"slugs":["dorjiin-enebish","marisol-cruz","gilson-amaral","lucia-berti"]},
   {"day":"2027-01-12","year":1993,"slugs":["dorjiin-enebish","marisol-cruz","toribio-condori","lucia-berti"]},
   {"day":"2027-01-13","year":2006,"slugs":["nguyen-thi-thu","dorjiin-enebish","marisol-cruz","lucia-berti"]},
-  {"day":"2027-01-14","year":2029,"slugs":["toma-kautu","nguyen-thi-thu","ravi-menon","gilson-amaral"]},
+  {"day":"2027-01-14","year":2029,"slugs":["toma-kautu","nguyen-thi-thu","ravi-menon","sevim-arslan"]},
   {"day":"2027-01-15","year":2004,"slugs":["dorjiin-enebish","marisol-cruz","toribio-condori","lucia-berti"]},
   {"day":"2027-01-16","year":2012,"slugs":["nguyen-thi-thu","dorjiin-enebish","marisol-cruz","lucia-berti"]},
   {"day":"2027-01-17","year":2023,"slugs":["toma-kautu","nguyen-thi-thu","ravi-menon","sevim-arslan"]},
