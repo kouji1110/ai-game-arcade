@@ -23,6 +23,13 @@
   list-style: none;
 }
 
+.sv-moods i {
+  display: none;
+  font-size: var(--fs-xs);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
 .sv {
   margin: 0 calc(50% - 50vw);
 }
@@ -189,30 +196,6 @@
   }
 }
 
-.sv-view {
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text);
-  font: inherit;
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
-  cursor: pointer;
-}
-
-.sv-view[hidden] {
-  display: none;
-}
-
-@media (min-width: 720px) {
-  .sv-view {
-    display: none;
-  }
-}
-
 /* Two or three rows: the words stand beside their covers. */
 @media (min-width: 720px) {
   .is-many .sv-book {
@@ -263,38 +246,47 @@
     gap: 6px;
   }
 
-  /* Covers alone, all of them in one row to slide along: the fourth looks in at the edge. */
-  .sv:not(.is-list) .sv-rest {
-    display: flex;
-    gap: 10px;
-    margin-inline: calc(50% - 50vw);
-    padding: 3px 16px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
+  /* One shelf at a time, so every book can stand with its line: seven at once were seven windows of covers nobody could tell apart. */
+  @media (scripting: enabled) {
+    .sv-band:not(.is-out) {
+      display: none;
+    }
   }
 
-  .sv:not(.is-list) .sv-rest li {
-    position: relative;
-    flex: 0 0 27.5%;
+  .sv-moods {
+    padding-bottom: 14px;
   }
 
-  .sv:not(.is-list) .sv-side > :is(strong, .sv-hook, .shelf-next) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+  .sv-moods .btn {
+    gap: 6px;
   }
 
-  .sv.is-list .sv-rest {
+  /* The mood that is out has the colour of its shelf: the button and the wall under it belong together. */
+  .sv-moods .btn.is-out {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .sv-moods i {
+    display: inline;
+  }
+
+  .sv-rest {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .sv.is-list .sv-book {
+  .sv-book {
     grid-template-columns: 72px minmax(0, 1fr);
     gap: 14px;
     align-items: center;
+  }
+
+  .sv-side {
+    gap: 3px;
+  }
+
+  .sv-hook {
+    line-height: 1.5;
   }
 }
 

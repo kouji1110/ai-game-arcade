@@ -29,7 +29,7 @@ export function wallCaption(p: Pick<WallPerson, 'born' | 'ended' | 'ages'>, year
   if (here === 'unborn') return `${p.born}年生まれ`;
   if (here === 'done') return `${p.ages.at(-1)}歳で完結`;
   // A paler number alone told nobody that this year is not written yet.
-  return `${year - p.born}歳${here === 'quiet' ? ' 未記入' : ''}`;
+  return `${year - p.born}歳${here === 'quiet' && !p.ended ? ' 執筆中' : ''}`;
 }
 
 /** The words beside the wall about one person in one year; `line` is what the life itself says about it. */

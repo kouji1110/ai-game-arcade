@@ -77,7 +77,8 @@
   align-items: flex-start;
   justify-content: center;
   gap: 40px 36px;
-  margin: 0;
+  max-width: 1520px;
+  margin: 0 auto;
   padding: 0 24px 56px;
   list-style: none;
 }
@@ -226,6 +227,42 @@
 
   .st-today .st-name {
     justify-content: flex-start;
+  }
+}
+
+/* Never one board alone on a rod: where the last row would hold one, the one before it goes down with it
+   (its margin does not fit in the full row; the last one has the same margin, so the two hang in the middle). */
+@media (min-width: 1320px) {
+  .st-row > li:nth-last-child(2):nth-child(4n) {
+    margin-left: calc(min(100vw, 1520px) - 1248px);
+  }
+
+  .st-row > li:nth-child(4n) + li:last-child {
+    margin-right: calc(min(100vw, 1520px) - 1248px);
+  }
+}
+
+@media (min-width: 1020px) and (max-width: 1319px) {
+  .st-row {
+    max-width: 1240px;
+  }
+
+  .st-row > li:nth-last-child(2):nth-child(3n) {
+    margin-left: calc(min(100vw, 1240px) - 970px);
+  }
+
+  .st-row > li:nth-child(3n) + li:last-child {
+    margin-right: calc(min(100vw, 1240px) - 970px);
+  }
+}
+
+@media (min-width: 760px) and (max-width: 900px) {
+  .st-row > li:nth-last-child(2):nth-child(3n) {
+    margin-left: calc(100vw - 728px);
+  }
+
+  .st-row > li:nth-child(3n) + li:last-child {
+    margin-right: calc(100vw - 728px);
   }
 }
 

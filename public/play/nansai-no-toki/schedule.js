@@ -9,7 +9,7 @@ window.NANSAI_SCHEDULE = [
   {"day":"2026-12-26","slug":"hanna-kowalska","ages":[3,12,23,29,49]},
   {"day":"2026-12-27","slug":"edna-piercey","ages":[2,25,32,45,58]},
   {"day":"2026-12-28","slug":"lucia-berti","ages":[13,23,43,44,62]},
-  {"day":"2026-12-29","slug":"mulu-wolde","ages":[0,11,13,23,25]},
+  {"day":"2026-12-29","slug":"mulu-wolde","ages":[0,13,16,27,29]},
   {"day":"2026-12-30","slug":"olafur-bjarnason","ages":[4,24,36,53,74]},
   {"day":"2026-12-31","slug":"ravi-menon","ages":[8,22,32,44,46]},
   {"day":"2027-01-01","slug":"toma-kautu","ages":[9,18,32,47,62]},
@@ -30,7 +30,7 @@ window.NANSAI_SCHEDULE = [
   {"day":"2027-01-16","slug":"hanna-kowalska","ages":[12,17,36,55,64]},
   {"day":"2027-01-17","slug":"edna-piercey","ages":[9,19,35,60,67]},
   {"day":"2027-01-18","slug":"lucia-berti","ages":[4,17,31,54,68]},
-  {"day":"2027-01-19","slug":"mulu-wolde","ages":[1,8,16,20,26]},
+  {"day":"2027-01-19","slug":"mulu-wolde","ages":[1,10,19,23,31]},
   {"day":"2027-01-20","slug":"olafur-bjarnason","ages":[10,22,49,56,72]},
   {"day":"2027-01-21","slug":"ravi-menon","ages":[10,18,27,41,47]},
   {"day":"2027-01-22","slug":"toma-kautu","ages":[5,15,26,49,63]},
@@ -51,6 +51,6 @@ window.NANSAI_SCHEDULE = [
   {"day":"2027-02-06","slug":"hanna-kowalska","ages":[4,23,43,53,71]},
   {"day":"2027-02-07","slug":"edna-piercey","ages":[0,24,33,46,74]},
   {"day":"2027-02-08","slug":"lucia-berti","ages":[0,27,42,52,76]},
-  {"day":"2027-02-09","slug":"mulu-wolde","ages":[1,8,15,22,29]},
+  {"day":"2027-02-09","slug":"mulu-wolde","ages":[2,9,18,26,34]},
   {"day":"2027-02-10","slug":"olafur-bjarnason","ages":[8,24,37,52,67]}
 ];

@@ -385,6 +385,20 @@ body:has(.lv-films) .site-footer {
   .lv-films .film-row a > :is(strong, .film-row-text) {
     padding-inline: 12px;
   }
+
+  /* On a phone the still and the title say it; what a film is about stands on its own page. */
+  .lv-films .film-row {
+    row-gap: 16px;
+  }
+
+  .lv-films .film-row-text {
+    display: none;
+  }
+
+  /* The newest film across, when the last row would have a hole. */
+  .lv-films .film-row > li:first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 640px) {
