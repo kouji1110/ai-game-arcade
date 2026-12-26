@@ -21,6 +21,7 @@ export function initHarigami(signal: AbortSignal): void {
   let first = lines;
   let sheets: 1 | 2 | 4 = 1;
   let kame = false;
+  let tate = false;
   let eye = 1;
   let sheet: Sheet | undefined;
   let town: Street | undefined;
@@ -28,7 +29,7 @@ export function initHarigami(signal: AbortSignal): void {
   let going = 0;
 
   const far = (l: readonly Line[], k = kame) => {
-    const s = lay(l, sheets, k, split);
+    const s = lay(l, sheets, k, split, tate);
     return s ? metres(s.big, eye) : 0;
   };
   const end = () => (sheet ? metres(sheet.big, eye) : 0);
@@ -83,7 +84,7 @@ export function initHarigami(signal: AbortSignal): void {
   /** `move`: the reader goes to the farthest place from which it can be read. */
   function show(move: number) {
     const before = Number(q('far').dataset.at ?? 0);
-    sheet = lay(lines, sheets, kame, split);
+    sheet = lay(lines, sheets, kame, split, tate);
     const f = end();
     q('far').textContent = sheet ? (f > ROAD[4] ? '50' : say(f)) : '0';
     q('far').dataset.at = String(f);
@@ -187,6 +188,9 @@ export function initHarigami(signal: AbortSignal): void {
     } else if (d.hgSheets) {
       sheets = Number(d.hgSheets) as 1 | 2 | 4;
       press('sheets', b);
+    } else if (d.hgWay) {
+      tate = d.hgWay === 'tate';
+      press('way', b);
     } else if (d.hgEye) {
       eye = EYES.find((x) => x.id === d.hgEye)!.eye;
       press('eye', b);

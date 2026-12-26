@@ -55,6 +55,7 @@ main:has(> .zks) {
 .zks-umi { --g: #060d15; --t: #fff; }
 .zks-mikuro { --g: #ecf0f1; --t: #101114; }
 .zks-musubi { --g: #c33b2d; --t: #fff; }
+.zks-jikan { --g: #2b1f1c; --t: #fff; }
 
 .zks-shelf a {
   position: relative;

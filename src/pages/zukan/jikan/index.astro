@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ZukanVols from '../../../components/ZukanVols.astro';
+import { LEVELS } from '../../../lib/zukan/jikan';
+import { spacePath } from '../../../lib/zukan/items';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title="マニアック図鑑 時間" description="同じ庭を、1億分の1秒から1億年まで、14とおりの速さで見る図鑑。光が歩いて出てきて、人の一生は8秒、海はあと10秒です。">
+  <div class="jk" data-jikan>
+    <div class="jk-stage" data-stage>
+      <canvas aria-hidden="true"></canvas>
+      <header class="jk-head">
+        <ZukanVols at="jikan" />
+        <h1><span class="nw">同じ庭を、</span><span class="nw">ちがう1秒で見る。</span></h1>
+        <p>下へ送るほど、時間が速くなります。</p>
+      </header>
+      <div class="jk-words" data-words>
+        <div class="jk-in">
+          <p class="jk-now" aria-hidden="true">あなたの1秒が、庭の<b data-counter>{LEVELS[0]!.time}</b></p>
+          <ol class="jk-list">
+            {
+              LEVELS.map((l, i) => (
+                <li class:list={[i === 0 && 'is-here']} data-stop>
+                  <span class="jk-time">1秒が{l.time}</span>
+                  <b>{l.see}</b>
+                  <p>{l.more}</p>
+                </li>
+              ))
+            }
+          </ol>
+          <p class="jk-go"><button type="button" class="btn" data-back disabled>もどす</button><button type="button" class="btn btn-hi" data-on>もっと速く</button></p>
+        </div>
+      </div>
+    </div>
+    <div class="jk-way" aria-hidden="true"></div>
+  </div>
+  <section class="jk-end" data-end>
+    <div class="jk-end-in">
+      <h2><span class="nw">ふだんの1秒に、</span><span class="nw">もどりました。</span></h2>
+      <p class="jk-stay">このページに来てから<b class="num" data-stay>0秒</b>。そのあいだに、本当に起きたこと。</p>
+      <ul>
+        <li><b class="num" data-light>0万km</b><span>この部屋を出た光が進んだ</span></li>
+        <li><b class="num" data-snail>0cm</b><span>かたつむりが歩いた</span></li>
+        <li><b class="num" data-nail>ウイルス0個</b><span>あなたのつめがのびた長さ</span></li>
+        <li><b class="num" data-hawaii>ウイルス0個</b><span>ハワイが日本に近づいた長さ</span></li>
+      </ul>
+      <p>ウイルスは、大きさ1万分の1mmで数えました。つめと島は、だいたい同じ速さで動いています。</p>
+      <p class="jk-more"><button type="button" class="btn btn-hi" data-again>1億分の1秒から、もう一度</button><a class="btn" href={spacePath(base)}>第1巻 宇宙へ</a></p>
+      <details>
+        <summary>数字の出どころと、絵のうそ</summary>
+        <p>速さは本物の数字で動かしています。ただし、いなずまのまわりの光、いっしょにうつる3人の家族、1000年ごとの森のようすは想像です。昼と夜が速く入れかわる所は、ちらつかないように混ぜました。本当は光があなたの目に届くまでの時間もかかりますが、ここでは光が届いた所からすぐ明るくしています。</p>
+        <ul>
+          {LEVELS.filter((l) => l.source).map((l) => <li>1秒が{l.time}: <a href={l.source![1]} rel="noopener">{l.source![0]}</a></li>)}
+          <li>ハワイが1年に6cm近づく: <a href="https://www.gsi.go.jp/sokuchikijun/chikakuhendo_background.html" rel="noopener">国土地理院</a></li>
+        </ul>
+      </details>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import '../../../scripts/zukan/jikan';
+</script>
+
+<style is:global>
+  @import '../../../styles/zukan.css';
+  @import '../../../styles/zukan-jikan.css';
+</style>

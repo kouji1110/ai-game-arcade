@@ -5,6 +5,7 @@ import { TRICKS, damashiePath } from './damashie/list';
 import { SEA, seaPath } from './zukan/umi';
 import { MICRO, microPath } from './zukan/mikuro';
 import { KNOTS, knotPath } from './zukan/musubi';
+import { LEVELS, jikanPath } from './zukan/jikan';
 import { ITEMS, zukanPath } from './zukan/items';
 import { EXPERIMENTS, labPath } from './lab/list';
 import { publishedArtworks } from './artworks';
@@ -99,6 +100,7 @@ export async function sagasuWorks(base: string): Promise<SagasuWork[]> {
     ...publishedTools().map((t): SagasuWork => ({ k: 'ツール', t: t.title, h: toolPath(base, t.slug), p: small(`tools/thumbs/${t.slug}.jpg`), l: [line(t.summary)] })),
     // What you seem to see, not the trick.
     ...TRICKS.map((t): SagasuWork => ({ k: '絵', t: `${t.title}（だまし絵）`, h: damashiePath(base, t.slug), p: small(`damashie/${t.slug}.jpg`), l: [line(t.see)] })),
+    { k: '図鑑', t: '同じ庭を、ちがう1秒で見る（時間）', h: jikanPath(base), l: LEVELS.map((l) => line(`${l.see}${l.more}`)) },
     ...KNOTS.map((i): SagasuWork => ({ k: '図鑑', t: `${i.yomi}（${i.name}）`, h: knotPath(base, i.slug), l: [i.pitch, ...i.body, i.care].map(line) })),
     ...MICRO.map((i): SagasuWork => ({ k: '図鑑', t: `${i.yomi}（${i.name}）`, h: microPath(base, i.slug), l: [i.pitch, ...i.body, i.care].map(line) })),
     ...SEA.map((i): SagasuWork => ({ k: '図鑑', t: `${i.yomi}（${i.name}）`, h: seaPath(base, i.slug), l: [i.pitch, ...i.body, i.care].map(line) })),

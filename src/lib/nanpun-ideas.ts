@@ -190,6 +190,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'page:lab/ari', min: 4, feel: 'watch', say: { hitori: 'アリが何か始めるまで、気長に見ています。', kodomo: '紙を散らかして、アリに片づけさせてみます。' } },
   { ref: 'page:lab/life', min: 4, feel: 'watch', say: { hitori: '自分の名前を放して、くずれていくのを見ます。', kodomo: 'お子さんの名前を入れると、字が動きだします。' } },
   { ref: 'page:damashie', min: 5, feel: 'watch', say: { hitori: 'まずだまされて、それから「しかけ」を右へ。', kodomo: '「何色ある？」と聞いてから、線を消してみせます。', futari: '見えたとおりに言いあいます。ちがっていても、けんかしないこと。', minna: '全員が答えてから、たねを見せます。' } },
+  { ref: 'page:zukan/jikan', min: 6, feel: 'watch', say: { hitori: '下へ送るだけで、1秒が1億年になります。', kodomo: '「たけのこ」の所で、のびる速さを見せてください。', futari: '人の一生が8秒の所で、だまって1人を見ています。' } },
   { ref: 'page:zukan/musubi', min: 8, feel: 'watch', say: { hitori: 'つまみを引くと、ひもがしまったり、消えたりします。', kodomo: '歳を入れると、その数の結び目になります。', futari: '結ばれるか、ほどけるか。引く前に言いあいます。' } },
   { ref: 'page:zukan/mikuro', min: 7, feel: 'watch', say: { hitori: '下へ送るだけで、髪の毛が丸太になり、山になります。', kodomo: 'はじめに本物の髪の毛を1本、見せておきます。', futari: '1人が送って、1人がいまの背の高さを読みあげます。' } },
   { ref: 'page:zukan/umi', min: 6, feel: 'watch', say: { hitori: 'ページを下へ送るだけで、5,000mまでもぐります。', kodomo: 'いま何メートル？と聞きながら、下へ送ります。', futari: '1人が送って、1人が「止めて」と言います。' } },

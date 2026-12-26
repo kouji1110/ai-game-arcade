@@ -399,6 +399,12 @@ main:has(> .zk) + .town {
   margin-top: 72px;
 }
 
+@media (min-width: 761px) {
+  .zk-doors:has(> :nth-child(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .zk-doors a {
   position: relative;
   display: grid;

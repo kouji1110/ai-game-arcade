@@ -45,7 +45,7 @@ export const DOORS: readonly Door[] = [
   },
   {
     id: 'miru', label: '見る', hint: '絵・映画', rooms: [
-      { path: 'gallery/', label: 'ギャラリー', hint: '動く絵' }, { path: 'eiga/', label: '映画', hint: '各3分' }, { path: 'zukan/', label: '図鑑', hint: '全4巻' }, { path: 'damashie/', label: 'だまし絵', hint: '目の錯覚' }, { path: 'lab/', label: '実験室', hint: '勘の問題' },
+      { path: 'gallery/', label: 'ギャラリー', hint: '動く絵' }, { path: 'eiga/', label: '映画', hint: '各3分' }, { path: 'zukan/', label: '図鑑', hint: '全5巻' }, { path: 'damashie/', label: 'だまし絵', hint: '目の錯覚' }, { path: 'lab/', label: '実験室', hint: '勘の問題' },
     ],
   },
   { id: 'tsukau', label: '使う', hint: 'ツール', rooms: [{ path: 'tools/', label: 'ツール' }] },

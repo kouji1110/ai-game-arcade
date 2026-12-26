@@ -13,6 +13,7 @@ import { filmPath, filmPosterPath, mysteryCoverPath, paradePath, tanpenPath, uso
 import { ITEMS as SPACE, spacePath } from '../lib/zukan/items';
 import { MICRO, microPath } from '../lib/zukan/mikuro';
 import { KNOTS, knotPath } from '../lib/zukan/musubi';
+import { LEVELS as SPEEDS, jikanPath } from '../lib/zukan/jikan';
 import { SEA, seaPath } from '../lib/zukan/umi';
 import BookCover from './BookCover.astro';
 import { nextPicks, slugOf, type Ref, type Shelf } from '../lib/next-picks';
@@ -100,6 +101,7 @@ const volume = (title: string, n: number, summary: string, href: string, slug: s
 items.set('zukan:uchu', volume('マニアック図鑑 宇宙', SPACE.length, '取りよせられない、本当にある物。', spacePath(base), 'zukan/miranda.jpg'));
 items.set('zukan:umi', volume('マニアック図鑑 深海', SEA.length, '下へ読むと、深くもぐります。', seaPath(base), 'zukan/umi/kushikurage.jpg'));
 items.set('zukan:mikuro', volume('マニアック図鑑 ミクロ', MICRO.length, '下へ読むと、小さくなります。', microPath(base), 'zukan/mikuro/shio.jpg'));
+items.set('zukan:jikan', volume('マニアック図鑑 時間', SPEEDS.length, '同じ庭の、1億分の1秒から1億年まで。', jikanPath(base), 'zukan/jikan.jpg'));
 items.set('zukan:musubi', volume('マニアック図鑑 結び目', KNOTS.length, 'ページの端から端まで、1本のひも。', knotPath(base), 'zukan/musubi/awaji.webp'));
 for (const f of Object.values(FILMS)) items.set(`film:${f.slug}`, { shelf: 'ムービー', title: f.title, summary: f.pitch, href: filmPath(base, f.slug), thumb: filmPosterPath(base, f.slug) });
 items.set('film:hayaokuri', { shelf: 'ムービー', title: 'みんなの一生、早送り', summary: '全員が同じ道を歩きながら、年をとっていきます。', href: paradePath(base), thumb: filmPosterPath(base, 'hayaokuri') });

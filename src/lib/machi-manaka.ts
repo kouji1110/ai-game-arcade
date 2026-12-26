@@ -11,7 +11,7 @@ import { GLOW, INK, at, circ, hung, land, light, lights, line, pane, path, put, 
 
 type Empty = 'yu' | 'neko' | 'tamago';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [842, 456, 'neko'], [1082, 456, 'yu'], [1320, 456, 'tamago'],
+  [1082, 456, 'yu'], [1320, 456, 'tamago'],
 ];
 
 /** The two sides of the core: feet stand here. */
@@ -184,6 +184,18 @@ function soubetsukai(x: number, y: number) {
   lights.push(oval(x - 54, y - 24, 9, 12, '#ff9a5c') + oval(x + 54, y - 24, 9, 12, '#ff9a5c'));
 }
 
+/** 図鑑「時間」: 1軒の家が、朝・夏の昼・雪の夜の3つに分かれていて、時計はどれもちがう時刻 */
+function jikan(x: number, y: number) {
+  const parts = [[-78, '#f2c7a0', '#d06a48', 0.5, -7], [-26, '#8fc7d6', '#3f4a57', -7, 3], [26, '#22305a', '#eef4f6', 6, 5]] as const;
+  for (const [dx, wall, roof, hx, hy] of parts) {
+    put(rect(x + dx, y - 62, 52, 63, wall) + path(`M${x + dx - (dx < -30 ? 8 : 0)} ${y - 60}L${x + dx + (dx < -30 ? 16 : 0)} ${y - 90}h${dx < -30 ? 36 : dx > 0 ? 36 : 52}L${x + dx + (dx > 0 ? 60 : 52)} ${y - 60}Z`, roof));
+    put(circ(x + dx + 26, y - 40, 15, '#fffaf0') + line(`M${x + dx + 26} ${y - 40}l${hx} ${hy}M${x + dx + 26} ${y - 40}v-10`, INK, 3));
+    lights.push(circ(x + dx + 26, y - 40, 15, '#ffe9a066'));
+  }
+  put(rect(x - 84, y - 8, 168, 9, '#8a5a3c', 2) + circ(x + 40, y - 78, 2, '#22305a'));
+  put(oval(x - 52, y - 15, 11, 7, '#57525d') + circ(x - 61, y - 21, 6, '#57525d') + path(`M${x - 66} ${y - 24}v-7l5 4 5-4v7Z`, '#57525d'));
+}
+
 export function drawManaka() {
   land(rect(-720, 0, 2880, 560, EARTH));
   land(rect(-720, 40, 2880, 480, AIR_HOT) + rect(-720, TOP, 2880, UNDER - TOP, '#f59a2e'));
@@ -196,7 +208,7 @@ export function drawManaka() {
     at(ref);
     draw(x, y);
   }
-  for (const [ref, x, draw] of [['page:lives/ravi-menon/movie/', 122, ravi], ['page:lives/park-minjun/movie/', 362, minjun], ['story:ii-soubetsukai', 600, soubetsukai]] as const) {
+  for (const [ref, x, draw] of [['page:lives/ravi-menon/movie/', 122, ravi], ['page:lives/park-minjun/movie/', 362, minjun], ['story:ii-soubetsukai', 600, soubetsukai], ['page:zukan/jikan/', 842, jikan]] as const) {
     at(ref);
     hung(x, 456, () => draw(x, 456));
   }

@@ -373,7 +373,7 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
-    // The hollow round the hot core (machi-manaka.ts): feet towards the core on either side of it. Three free places.
+    // The hollow round the hot core (machi-manaka.ts): feet towards the core on either side of it. Two free places.
     id: 'manaka', name: '地球のまん中', wide: true, sea: true, places: [
       { ref: 'page:lab/daikon/', spot: '大根のよくかわく軒下', x: L, y: UP, label: '干した大根は何kg？', kind: '見る' },
       { ref: 'page:tools/harigami/', spot: '貼り紙のほうが大きい店', x: M, y: UP, label: 'その貼り紙、何m先から読める？', kind: '使う' },
@@ -384,6 +384,7 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'page:lives/ravi-menon/movie/', spot: '機関の映写室', x: L, y: 456, label: 'ラヴィのムービー', kind: '見る' },
       { ref: 'page:lives/park-minjun/movie/', spot: '数えた箱の映写室', x: M, y: 456, label: 'ミンジュンのムービー', kind: '見る' },
       { ref: 'story:ii-soubetsukai', spot: '「やぐら」の二階', x: R, y: 456 },
+      { ref: 'page:zukan/jikan/', spot: '時計の合わない家', x: TILE.w + L, y: 456, label: '時間の図鑑', kind: '見る' },
     ],
   },
   {

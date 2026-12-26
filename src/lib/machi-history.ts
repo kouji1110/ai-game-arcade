@@ -87,6 +87,7 @@ const OPENED: Readonly<Record<string, string>> = {
   'page:zukan/uchuu/': '「マニアック図鑑」',
   'page:zukan/umi/': '「マニアック図鑑」第2巻・深海',
   'page:zukan/mikuro/': '図鑑の第3巻「ミクロ」',
+  'page:zukan/jikan/': '図鑑の第5巻「時間」',
   'page:zukan/musubi/': '図鑑の第4巻「結び目」',
   'page:gallery/kanban/': 'となり町の看板',
   'page:tools/stamp/': '部長のスタンプ',

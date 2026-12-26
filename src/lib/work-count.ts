@@ -9,4 +9,4 @@ import { KNOTS } from './zukan/musubi';
 
 /** Everything on the site that can be opened and enjoyed by itself. The home page, the log and the about page all say this number, so it is added up in one place. */
 export const countWorks = (n: { games: number; stories: number; mysteries: number; artworks: number }): number =>
-  n.games + n.stories + n.mysteries + n.artworks + publishedUso().length + publishedTools().length + EXPERIMENTS.length + ITEMS.length + SEA.length + MICRO.length + KNOTS.length + TRICKS.length;
+  n.games + n.stories + n.mysteries + n.artworks + publishedUso().length + publishedTools().length + EXPERIMENTS.length + ITEMS.length + SEA.length + MICRO.length + KNOTS.length + 1 /* 図鑑「時間」, one garden */ + TRICKS.length;

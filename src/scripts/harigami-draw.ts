@@ -1,5 +1,5 @@
 /** その貼り紙、何m先から読める？: the sheet itself (screen, print and PDF are one drawing, in mm) and the street with its reader. */
-import { MARGIN, type Sheet } from '../lib/harigami';
+import { MARGIN, cellsOf, type Sheet } from '../lib/harigami';
 
 const FONT = '"Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic", sans-serif';
 const INK = '#14131c';
@@ -21,12 +21,33 @@ function bow(g: CanvasRenderingContext2D) {
   g.fill(new Path2D('M9 35.5h4v1.2H9z'));
 }
 
+/** Signs that lie down in upright writing, and those that keep to the upper right of their square. */
+const LYING = /^[ー〜～―…‥（）()「」『』【】［］〈〉《》：；＝=\-−–|]$/;
+/** One column from `y` down, `x` its middle. */
+function column(g: CanvasRenderingContext2D, text: string, size: number, x: number, y: number) {
+  g.font = `800 ${size}px ${FONT}`;
+  for (const cell of cellsOf(text)) {
+    if (/^\s$/.test(cell)) { y += size / 2; continue; }
+    g.save();
+    g.translate(x, y + size / 2);
+    if (/^[、。，．]$/.test(cell)) g.translate(size * 0.6, -size * 0.58);
+    else if (/^[ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ]$/.test(cell)) g.translate(size * 0.1, -size * 0.09);
+    if (LYING.test(cell)) { g.rotate(Math.PI / 2); if (/^[ー〜～]$/.test(cell)) g.scale(1, -1); }
+    // Two figures share one square.
+    if (cell.length > 1) g.scale(Math.min(1, (size * 0.96) / g.measureText(cell).width), 1);
+    g.fillText(cell, 0, size * 0.04);
+    g.restore();
+    y += size;
+  }
+}
+
 /** The whole notice on `g`, whose unit is 1 mm and whose origin is the corner of the first margin. */
 export function drawNotice(g: CanvasRenderingContext2D, s: Sheet, kame: boolean) {
   g.fillStyle = INK;
   g.textBaseline = 'middle';
   g.textAlign = 'center';
   for (const r of s.lines) {
+    if (s.tate) { column(g, r.text, r.size, s.w - r.y - r.size / 2, s.head); continue; }
     g.font = `800 ${r.size}px ${FONT}`;
     const wide = g.measureText(r.text).width;
     g.save();

@@ -16,7 +16,7 @@ interface Props {
 const { artworks } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const corners = [
-  { href: zukanPath(base), title: 'マニアック図鑑', say: '半分だけ黒い月、頭がすけた魚、細菌に着陸するウイルス、引くと消える結び目。どれも取りよせられません。', count: `${ITEMS.length + SEA.length + MICRO.length + KNOTS.length}点`, pic: joinBase(base, 'zukan/umi/kushikurage.jpg') },
+  { href: zukanPath(base), title: 'マニアック図鑑', say: '半分だけ黒い月、頭がすけた魚、細菌に着陸するウイルス、人の一生が8秒の庭。どれも取りよせられません。', count: `${ITEMS.length + SEA.length + MICRO.length + KNOTS.length + 1}点`, pic: joinBase(base, 'zukan/umi/kushikurage.jpg') },
   { href: labPath(base), title: '実験室', say: '同じ票なのに、勝つ人が変わる。信じられないことを千回やってみる。', count: `${EXPERIMENTS.length}問`, svg: labArt('monty-hall') },
   { href: damashiePath(base), title: 'だまし絵', say: 'この玉、何色に見えますか？　つまみを動かすと、しかけが見えます。', count: `${TRICKS.length}点`, pic: joinBase(base, 'damashie/tama.jpg') },
   { href: galleryPath(base), title: 'ギャラリー', say: '夜の飛行機の窓で明かりを1つ押すと、そこにいる人が分かる。そんな、さわれる絵が並んでいます。', count: `${artworks}点`, pic: joinBase(base, 'art/madogawa-no-seki/thumbnail.jpg') },

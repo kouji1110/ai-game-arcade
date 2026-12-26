@@ -7,6 +7,7 @@ import { countWorks } from '../lib/work-count';
 import { PUBLISHED as DAMASHIE_AT, TRICKS, damashiePath } from '../lib/damashie/list';
 import { SEA, SEA_PUBLISHED, seaPath } from '../lib/zukan/umi';
 import { MICRO_PUBLISHED, microPath } from '../lib/zukan/mikuro';
+import { JIKAN_PUBLISHED, jikanPath } from '../lib/zukan/jikan';
 import { KNOTS_PUBLISHED, knotPath } from '../lib/zukan/musubi';
 import { ITEMS as ZUKAN, PUBLISHED, spacePath } from '../lib/zukan/items';
 import HomeBig from '../components/HomeBig.astro';
@@ -103,6 +104,7 @@ const recent = newestWorks(
     { kind: '町の地図', title: '観覧車に乗る', href: joinBase(base, 'machi/kanransha/'), at: new Date('2026-12-24T16:05:00+09:00') },
     { kind: '町の地図', title: '3番バスに乗る', href: joinBase(base, 'machi/bus/'), at: new Date('2026-12-23T08:20:00+09:00') },
     { kind: 'ギャラリー', title: 'だまし絵', href: damashiePath(base), at: new Date(DAMASHIE_AT) },
+    { kind: '図鑑・第5巻', title: 'マニアック図鑑 時間', href: jikanPath(base), at: new Date(JIKAN_PUBLISHED) },
     { kind: '図鑑・第4巻', title: 'マニアック図鑑 結び目', href: knotPath(base), at: new Date(KNOTS_PUBLISHED) },
     { kind: '図鑑・第3巻', title: 'マニアック図鑑 ミクロ', href: microPath(base), at: new Date(MICRO_PUBLISHED) },
     { kind: '図鑑・第2巻', title: 'マニアック図鑑 深海', href: seaPath(base), at: new Date(SEA_PUBLISHED) },

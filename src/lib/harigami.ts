@@ -18,7 +18,8 @@ export const smear = (d: number, eye = 1): number => (d * 0.15) / eye;
 
 export interface Line { text: string; small: boolean }
 export interface Row { text: string; size: number; y: number; line: number }
-export interface Sheet { cols: number; rows: number; wide: boolean; w: number; h: number; lines: Row[]; big: number; least: number }
+/** `tate`: written downwards. `y` of a row is then how far it stands from the right edge, and `head` where its columns begin. */
+export interface Sheet { cols: number; rows: number; wide: boolean; tate: boolean; head: number; w: number; h: number; lines: Row[]; big: number; least: number }
 
 export const MARGIN = 10;
 const A4 = [210, 297] as const;
@@ -30,14 +31,19 @@ const KAME = 0.24;
 /** Width of a text in heights of its letters: figures and Latin letters are about half as wide. */
 export const widthOf = (text: string): number => [...text].reduce((n, c) => n + (/[ -~｡-ﾟ]/.test(c) ? 0.58 : 1), 0);
 
+/** What stands in one square of upright writing: a letter, or a number of one or two figures side by side (12月). */
+export const cellsOf = (text: string): string[] => text.match(/(?<!\d)\d{2}(?!\d)|[\s\S]/gu) ?? [];
+type Long = (text: string) => number;
+export const longOf: Long = (text) => cellsOf(text).reduce((n, c) => n + (/^\s$/.test(c) ? 0.5 : 1), 0);
+
 /** Turns a line between its phrases, or `undefined` when a phrase is wider than the paper. */
-export function turned(parts: readonly string[], room: number): string[] | undefined {
+export function turned(parts: readonly string[], room: number, long: Long = widthOf): string[] | undefined {
   const out: string[] = [];
   for (const part of parts) {
     const p = part.trimEnd();
-    if (widthOf(p) > room) return undefined;
+    if (long(p) > room) return undefined;
     const last = out.at(-1);
-    if (last !== undefined && widthOf(last + p) <= room) out[out.length - 1] = last + part;
+    if (last !== undefined && long(last + p) <= room) out[out.length - 1] = last + part;
     else out.push(part);
   }
   return out.map((t) => t.trim());
@@ -49,7 +55,7 @@ export const keepDates = (parts: readonly string[]): string[] =>
 
 type Split = (text: string) => string[];
 /** The largest letters with which everything stands on a sheet of w × h. */
-function fill(lines: readonly Line[], w: number, h: number, split: Split): { rows: Row[]; big: number } | undefined {
+function fill(lines: readonly Line[], w: number, h: number, split: Split, long: Long): { rows: Row[]; big: number } | undefined {
   const mixed = lines.some((l) => !l.small);
   const parts = lines.map((l) => split(l.text));
   for (let size = Math.floor(h); size >= 3; size -= 0.5) {
@@ -57,7 +63,7 @@ function fill(lines: readonly Line[], w: number, h: number, split: Split): { row
     let y = 0;
     const fits = lines.every((l, i) => {
       const s = l.small && mixed ? size * SMALL : size;
-      const own = turned(parts[i]!, w / s) ?? (size < 14 ? letters(l.text, w / s) : undefined);
+      const own = turned(parts[i]!, w / s, long) ?? (size < 14 ? letters(l.text, w / s, long) : undefined);
       if (!own) return false;
       if (i) y += s * 0.2;
       for (const text of own) {
@@ -73,14 +79,14 @@ function fill(lines: readonly Line[], w: number, h: number, split: Split): { row
   return undefined;
 }
 /** A word without an end (an address, a row of aaaa) is cut anywhere. */
-function letters(text: string, room: number): string[] {
+function letters(text: string, room: number, long: Long): string[] {
   const out = [''];
-  for (const c of text) widthOf(out.at(-1)! + c) > room ? out.push(c) : (out[out.length - 1] += c);
+  for (const c of text) long(out.at(-1)! + c) > room ? out.push(c) : (out[out.length - 1] += c);
   return out;
 }
 
 /** 1, 2 or 4 sheets of A4, upright or on their side: whichever lets the smallest letters be largest. */
-export function lay(lines: readonly Line[], sheets: 1 | 2 | 4, kame: boolean, split: Split): Sheet | undefined {
+export function lay(lines: readonly Line[], sheets: 1 | 2 | 4, kame: boolean, split: Split, tate = false): Sheet | undefined {
   const said = lines.map((l) => ({ ...l, text: l.text.trim() })).filter((l) => l.text);
   if (!said.length) return undefined;
   const grids: [number, number][] = sheets === 1 ? [[1, 1]] : sheets === 2 ? [[1, 2], [2, 1]] : [[2, 2]];
@@ -91,8 +97,9 @@ export function lay(lines: readonly Line[], sheets: 1 | 2 | 4, kame: boolean, sp
       if (sheets === 2 && wide !== (rows === 2)) continue;
       const [pw, ph] = wide ? [A4[1], A4[0]] : A4;
       const [w, h] = [cols * (pw - 2 * MARGIN), rows * (ph - 2 * MARGIN)];
-      const got = fill(said, w, h * (kame ? 1 - KAME : 1), split);
-      if (got && (!best || got.big > best.big)) best = { cols, rows, wide, w, h, lines: got.rows, big: got.big, least: Math.min(...got.rows.map((r) => r.size)) };
+      const tall = h * (kame ? 1 - KAME : 1);
+      const got = tate ? fill(said, tall, w, split, longOf) : fill(said, w, tall, split, widthOf);
+      if (got && (!best || got.big > best.big)) best = { cols, rows, wide, tate, head: tate ? Math.max(0, (tall - Math.max(...got.rows.map((r) => longOf(r.text) * r.size))) / 2) : 0, w, h, lines: got.rows, big: got.big, least: Math.min(...got.rows.map((r) => r.size)) };
     }
   return best;
 }

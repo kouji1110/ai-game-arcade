@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MARGIN, SAMPLES, cuts, keepDates, lay, linesOf, metres, readAt, shortest, turned, widthOf, type Line } from '../src/lib/harigami';
+import { MARGIN, SAMPLES, cellsOf, cuts, longOf, keepDates, lay, linesOf, metres, readAt, shortest, turned, widthOf, type Line } from '../src/lib/harigami';
 import { phrasesOf } from '../src/lib/phrase-break';
 
 const split = (t: string) => keepDates(phrasesOf(t));
@@ -20,6 +20,20 @@ describe('その貼り紙、何m先から読める？', () => {
             expect(r.y + r.size).toBeLessThanOrEqual(sheet.h * (kame ? 0.77 : 1) + 0.01);
           }
           expect(sheet.w / sheet.cols + 2 * MARGIN).toBe(sheet.wide ? 297 : 210);
+        }
+  });
+  it('writes downwards too: every word in its column, every column on the paper, 12月 in one square', () => {
+    expect(cellsOf('12月9日 2027年')).toEqual(['12', '月', '9', '日', ' ', '2', '0', '2', '7', '年']);
+    for (const s of SAMPLES)
+      for (const n of [1, 2, 4] as const)
+        for (const kame of [false, true]) {
+          const sheet = lay(linesOf(s), n, kame, split, true)!;
+          expect(sheet.lines.map((r) => r.text).join('')).toBe(s.lines.join(''));
+          for (const r of sheet.lines) {
+            expect(sheet.head + longOf(r.text) * r.size).toBeLessThanOrEqual(sheet.h * (kame ? 0.77 : 1) + 0.01);
+            expect(r.y).toBeGreaterThanOrEqual(-0.01);
+            expect(r.y + r.size).toBeLessThanOrEqual(sheet.w + 0.01);
+          }
         }
   });
   it('is read from farther with fewer words, with more paper, and with better eyes', () => {
