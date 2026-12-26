@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RUN, STEP, call, careful, open, reasons, run, spare, tick } from '../public/play/ore-nara/logic.js';
+import { RUN, STEP, answer, call, careful, open, posts, reasons, run, spare, tick } from '../public/play/ore-nara/logic.js';
 import { STAGES, WHY } from '../public/play/ore-nara/stages.js';
 
 interface Plan { id: string; say: string; note: string; back: string; does: Record<string, unknown> }
@@ -30,7 +30,7 @@ describe('俺ならこうする', () => {
   });
   it('moves the helper with the least to do, who is away for a while, and never makes one out of nothing', () => {
     const day = open(STAGES[2]);
-    const all = () => Object.values(day.spots as Record<string, { staff: number }>).reduce((n, v) => n + v.staff, 0) + day.running.length;
+    const all = () => Object.values(day.spots as Record<string, { staff: number }>).reduce((n, v) => n + v.staff, 0) + day.running.length + day.away.length;
     const before = all();
     for (let i = 0; i < 200; i++) tick(day);
     const from = spare(day, 'yaki');
@@ -44,5 +44,29 @@ describe('俺ならこうする', () => {
     expect(run(first, ['reji'], careful(3)).happy).toBeLessThan(run(first).happy);
     const best = choices(last).toSorted((p, q) => run(last, q, careful(3)).happy - run(last, p, careful(3)).happy)[0]!;
     expect(best).toContain('wan');
+  });
+  it('stops the clock for a trouble until it is answered, and gives every helper back', () => {
+    for (const s of stages) for (let i = 0; i < 9; i++) {
+      const day = open(s, [], { ask: true });
+      const all = () => (Object.values(day.spots) as { staff: number }[]).reduce((n, v) => n + v.staff, 0) + day.running.length + day.away.length;
+      const [before, picked] = [all(), [i % 3, Math.floor(i / 3)]];
+      let asked = 0;
+      while (!day.over) {
+        tick(day);
+        if (!day.waiting) continue;
+        const t = day.t;
+        tick(day);
+        expect(day.t).toBe(t);
+        answer(day, picked[asked++]!);
+        expect(all()).toBe(before);
+      }
+      expect([asked, all(), day.happy + day.gone]).toEqual([2, before, s.guests]);
+      expect(day.happy).toBe(run(s, [], null, { answers: picked }).happy);
+    }
+  });
+  it('gives the organisers their own way when nobody answers, and the place of the helpers matters', () => {
+    for (const s of stages) expect(run(s, [], null, { place: posts(s) }).happy).toBe(run(s).happy);
+    expect(run(stages[4]!, [], null, { place: { iri: 2, meshi: 1, iken: 3 } }).happy).toBeGreaterThan(run(stages[4]!).happy);
+    expect(run(stages[0]!, stages[0]!.plans.map((p) => p.id)).happy).toBeLessThan(run(stages[0]!).happy);
   });
 });

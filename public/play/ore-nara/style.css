@@ -65,6 +65,20 @@ p, h2, h3, ul, ol { margin: 0; padding: 0; }
 .row .btn { flex: 1; }
 .row .btn.main { flex: 2; }
 
+.trouble { flex: 1; display: grid; gap: 7px; }
+.trouble .btn { min-height: 50px; background: var(--hi); color: var(--ink); font: 400 19px/1.25 'OreNum', 'Ore', sans-serif; text-align: left; }
+.lead { font-size: 15px; line-height: 1.6; font-weight: 600; }
+.lead b { color: var(--hi); }
+.stands { display: grid; gap: 9px; }
+.stands div { display: flex; align-items: center; gap: 8px; min-height: 68px; padding: 8px 10px 8px 14px; border-radius: 10px; background: var(--paper); color: var(--ink); }
+.stands b { flex: 0 1 7.2em; font-size: 16px; line-height: 1.3; }
+.stands b small { display: block; margin-top: 1px; font-size: 13px; font-weight: 600; color: #565d78; }
+.stands strong { width: 26px; text-align: center; font: 400 26px/1 'OreNum', 'Ore', sans-serif; }
+.men { flex: 1; display: flex; flex-wrap: wrap; gap: 3px; }
+.men i { width: 13px; height: 18px; border-radius: 3px; background: var(--ink); border-top: 5px solid var(--hi); }
+.step { flex: none; width: 48px; height: 48px; border-radius: 8px; background: var(--hi); font-size: 26px; font-weight: 800; }
+.step:disabled { opacity: 0.35; cursor: default; }
+
 /* 結果 */
 #end { gap: 12px; justify-content: center; }
 #end h2 { font: 400 clamp(28px, 8.4vw, 44px)/1.25 'OreNum', 'Ore', sans-serif; text-align: center; }
@@ -113,6 +127,12 @@ p, h2, h3, ul, ol { margin: 0; padding: 0; }
   #hands { grid-area: 4 / 2; }
   #plan, #end { max-width: 900px; gap: 6px; }
   .says { grid-template-columns: 1fr 1fr; }
+  #plan .top { grid-template-columns: 1fr 130px; }
+  #app[data-screen='end'] #end { display: grid; grid-template-columns: 1fr 1fr; align-content: center; column-gap: 14px; }
+  #end h2, #end .row { grid-column: 1 / 3; }
+  #end h2 { font-size: 26px; }
+  .versus b { font-size: 38px; }
+  .stands { grid-template-columns: 1fr 1fr; }
 }
 @media (min-width: 620px) and (min-height: 760px) {
   .post { min-height: 92px; }

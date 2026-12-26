@@ -22,12 +22,18 @@ function crowd(stage) {
   }).sort((p, q) => p.at - q.at);
 }
 
-export function open(stage, picks = []) {
+/** 案を通したあとの、持ち場ごとの係の数（運営の置き方） */
+export function posts(stage, picks = []) {
+  const plans = picks.map((id) => stage.plans.find((p) => p.id === id));
+  return Object.fromEntries(stage.spots.map((s) => [s.id, Math.max(0, (s.staff ?? 0) + plans.reduce((n, p) => n + (p.does.staff?.[s.id] ?? 0), 0))]));
+}
+/** place: 係の置き方, answers: 事件での答え。どちらもなければ、運営と同じ */
+export function open(stage, picks = [], { place = null, answers = null, ask = false } = {}) {
   const plans = picks.map((id) => stage.plans.find((p) => p.id === id));
   const all = (key) => plans.flatMap((p) => (p.does[key] ? [p.does[key]] : []));
   const spots = {};
   for (const s of stage.spots) {
-    const staff = (s.staff ?? 0) + all('staff').reduce((n, v) => n + (v[s.id] ?? 0), 0);
+    const staff = (place ?? posts(stage, picks))[s.id];
     spots[s.id] = {
       id: s.id, staff: Math.max(0, staff), fixed: (s.fixed ?? 0) + all('fixed').reduce((n, v) => n + (v[s.id] ?? 0), 0), time: s.time * all('time').reduce((n, v) => n * (v[s.id] ?? 1), 1),
       room: s.room + all('room').reduce((n, v) => n + (v[s.id] ?? 0), 0), blocks: s.blocks, helps: s.helps, queue: [], at: [], worst: 0,
@@ -37,7 +43,7 @@ export function open(stage, picks = []) {
   const later = all('later')[0];
   if (later) for (const g of guests) if (g.luck[5] < later.share) g.at += later.by;
   if (later) guests.sort((p, q) => p.at - q.at);
-  return { stage, plans, picks, spots, guests, t: 0, running: [], done: 0, happy: 0, gone: 0, cries: [], over: false, moves: 0, turned: 0, all };
+  return { stage, plans, picks, spots, guests, t: 0, running: [], done: 0, happy: 0, gone: 0, cries: [], over: false, moves: 0, answers: [...(answers ?? [])], ask, waiting: null, slow: [], away: [], told: 0, turned: 0, all };
 }
 
 const say = (day, g, why) => { day.cries.push({ t: day.t, g: g.id, why, spot: g.spot }); if (day.cries.length > 400) day.cries.shift(); };
@@ -83,11 +89,35 @@ export function call(day, to) {
   return from;
 }
 
+/** 事件への答え。すぐに効く */
+export function answer(day, i) {
+  const trouble = day.stage.troubles[day.told], { does } = trouble.choices[i];
+  day.answers[day.told] = i;
+  day.told++;
+  day.waiting = null;
+  const spot = (id) => day.spots[id];
+  for (const v of does.slow ?? []) day.slow.push({ spot: v.spot, by: v.by, until: day.t + v.for });
+  if (does.away) {
+    // 頼んだ持ち場にいなければ、いちばん多い所から
+    let left = does.away.n;
+    for (const s of [spot(does.away.from), ...Object.values(day.spots).sort((p, q) => q.staff - p.staff)]) while (left > 0 && s?.staff > 0) { s.staff--; left--; day.away.push({ to: s.id, until: day.t + does.away.for }); }
+  }
+  if (does.calm) for (const g of day.guests) if (!['happy', 'angry'].includes(g.state)) g.left += does.calm;
+  if (does.leave) for (const id of spot(does.leave.spot).queue.slice()) { const g = day.guests.find((v) => v.id === id); if (g.luck[3] < does.leave.p) { spot(does.leave.spot).queue.splice(spot(does.leave.spot).queue.indexOf(id), 1); leave(day, g, does.leave.why); } }
+  if (does.sour) for (const g of day.guests) if (!g.sour && !['happy', 'angry'].includes(g.state) && g.luck[2] < does.sour.p) g.sour = does.sour.why;
+}
 export function tick(day) {
-  if (day.over) return;
+  if (day.over || day.waiting) return;
+  const trouble = day.stage.troubles?.[day.told];
+  if (trouble && day.t >= trouble.t) {
+    if (day.ask && day.answers[day.told] === undefined) { day.waiting = trouble; return; }
+    answer(day, day.answers[day.told] ?? trouble.usual);
+  }
   day.t = Math.round((day.t + STEP) * 10) / 10;
   const { spots } = day;
   day.running = day.running.filter((m) => (day.t < m.until ? true : (spots[m.to].staff++, false)));
+  day.away = day.away.filter((m) => (day.t < m.until ? true : (spots[m.to].staff++, false)));
+  day.slow = day.slow.filter((m) => day.t < m.until);
   const blocked = new Set(Object.values(spots).filter((s) => s.blocks && s.queue.length > s.room).map((s) => s.blocks));
   for (const g of day.guests) {
     if (g.state === 'coming') {
@@ -121,7 +151,7 @@ export function tick(day) {
     for (hands -= s.at.length; hands > 0 && s.queue.length; hands--) {
       const g = byId.get(s.queue.shift());
       g.state = 'served';
-      g.until = day.t + s.time * help * g.pace * (s.blocked ? 1.7 : 1);
+      g.until = day.t + s.time * help * day.slow.reduce((n, m) => (m.spot === s.id ? n * m.by : n), 1) * g.pace * (s.blocked ? 1.7 : 1);
       s.at.push(g.id);
     }
     for (const id of [...s.queue]) {
@@ -140,9 +170,9 @@ export function tick(day) {
   }
 }
 /** 何番めの客まで、同じ時刻にどうだったか、をくらべるための記録 */
-/** @param {any} stage @param {string[]} [picks] @param {((day: any) => void) | null} [hand] */
-export function run(stage, picks = [], hand = null) {
-  const day = open(stage, picks);
+/** @param {any} stage @param {string[]} [picks] @param {((day: any) => void) | null} [hand] @param {any} [how] */
+export function run(stage, picks = [], hand = null, how = {}) {
+  const day = open(stage, picks, how);
   const line = [];
   while (!day.over) {
     if (hand) hand(day);

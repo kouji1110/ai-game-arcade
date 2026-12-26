@@ -51,6 +51,43 @@ function booth(c, s, name, wide, blocked, t) {
   c.fillStyle = PAPER; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 ${name.length > 6 ? 13 : name.length > 4 ? 15 : 17}px ${FACE}`; c.fillText(name, s.x, y - 18);
   if (blocked) { c.fillStyle = RED; c.beginPath(); c.roundRect(s.x - 47, y - 62 + Math.sin(t * 8) * 1.5, 94, 22, 6); c.fill(); c.fillStyle = PAPER; c.font = `900 13px ${FACE}`; c.fillText('前がふさがった', s.x, y - 51 + Math.sin(t * 8) * 1.5); }
 }
+/** 屋台ではない所。hands: 開いている数, busy: いま使っている数 */
+function site(c, s, v, wide, t) {
+  const hands = v.staff + v.fixed, h = wide / 2, n = Math.max(1, hands);
+  const board = (y, color) => { c.fillStyle = color; c.beginPath(); c.roundRect(s.x - h + 8, y, wide - 16, 25, 5); c.fill(); c.fillStyle = PAPER; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 ${s.name.length > 4 ? 15 : 17}px ${FACE}`; c.fillText(s.name, s.x, y + 13); };
+  if (s.kind === 'door') {
+    // 個室がならぶ。使っている所は、赤い札
+    const w = Math.min(27, (wide - 6) / Math.max(4, n)), all = Math.max(4, n), l = s.x - (w * all) / 2;
+    board(s.y - 68, TOPS[s.id]);
+    for (let i = 0; i < all; i++) {
+      const x = l + i * w, open = i < hands, used = i < v.at.length;
+      c.fillStyle = '#2b7486'; c.fillRect(x, s.y - 42, w, 66); c.fillStyle = open ? '#d9f0f2' : '#7f9ba4'; c.fillRect(x + 2, s.y - 38, w - 4, 60);
+      c.fillStyle = !open ? '#5e7880' : used ? RED : '#2f8f6b'; c.fillRect(x + w - 9, s.y - 12, 5, 9);
+      if (!open) { c.strokeStyle = '#5e7880'; c.lineWidth = 3; c.beginPath(); c.moveTo(x + 5, s.y - 32); c.lineTo(x + w - 6, s.y - 18); c.moveTo(x + w - 6, s.y - 32); c.lineTo(x + 5, s.y - 18); c.stroke(); }
+      else if (used) { c.fillStyle = INK; c.font = `900 10px ${FACE}`; c.textAlign = 'center'; c.fillText('使用', x + w / 2, s.y - 25); }
+    }
+  } else if (s.kind === 'bridge') {
+    c.fillStyle = '#5f86bd'; c.fillRect(s.x - h - 14, s.y - 30, wide + 28, 44); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2; for (const [x, y] of [[-62, -20], [48, -8], [-60, 2], [50, 6]]) { c.beginPath(); c.moveTo(s.x + x, s.y + y); c.quadraticCurveTo(s.x + x + 6, s.y + y - 4, s.x + x + 12, s.y + y); c.stroke(); }
+    c.fillStyle = '#b98a54'; c.fillRect(s.x - 40, s.y - 42, 80, 74); c.strokeStyle = '#96683a'; c.lineWidth = 2; for (let y = s.y - 34; y < s.y + 30; y += 9) { c.beginPath(); c.moveTo(s.x - 40, y); c.lineTo(s.x + 40, y); c.stroke(); }
+    c.fillStyle = '#7a4a2c'; c.fillRect(s.x - 45, s.y - 44, 6, 78); c.fillRect(s.x + 39, s.y - 44, 6, 78);
+    board(s.y - 70, TOPS[s.id]);
+  } else if (s.kind === 'gate') {
+    c.fillStyle = '#7a4a2c'; c.fillRect(s.x - h + 10, s.y - 62, 8, 92); c.fillRect(s.x + h - 18, s.y - 62, 8, 92);
+    board(s.y - 70, TOPS[s.id]);
+    c.strokeStyle = HI; c.lineWidth = 3; c.setLineDash([6, 5]); c.beginPath(); for (let i = 0; i <= n; i++) { const x = s.x - 34 + (68 * i) / n; c.moveTo(x, s.y - 8); c.lineTo(x, s.y + 30); } c.stroke(); c.setLineDash([]);
+  } else {
+    // 改札機
+    board(s.y - 70, TOPS[s.id]); c.fillStyle = '#d3d8e4'; c.fillRect(s.x - h + 6, s.y - 42, wide - 12, 10);
+    for (let i = 0; i <= n; i++) { const x = s.x - 36 + (72 * i) / n; c.fillStyle = '#6d7690'; c.fillRect(x - 4, s.y - 18, 8, 46); c.fillStyle = i < v.at.length ? RED : '#4fc08a'; c.fillRect(x - 3, s.y + 20, 6, 5); }
+  }
+  if (v.blocked) { c.fillStyle = RED; c.beginPath(); c.roundRect(s.x - 47, s.y - 95 + Math.sin(t * 8) * 1.5, 94, 22, 6); c.fill(); c.fillStyle = PAPER; c.textAlign = 'center'; c.font = `900 13px ${FACE}`; c.fillText('前がふさがった', s.x, s.y - 84 + Math.sin(t * 8) * 1.5); }
+}
+/** 屋台の上の物 */
+function goods(c, s, busy, t) {
+  const y = s.y + 7, puff = (x) => { c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2.5; c.beginPath(); for (let i = 0; i < 9; i++) c.lineTo(x + Math.sin(i * 0.9 + t * 3) * 3, y - 14 - i * 2.4); c.stroke(); };
+  if (s.id === 'ama' || s.id === 'meshi') { const x = s.x + 50 * (s.id === 'ama' ? 1 : 0.88); c.fillStyle = INK; c.beginPath(); c.roundRect(x - 13, y - 13, 26, 15, 4); c.fill(); c.fillStyle = s.id === 'ama' ? '#f6efe0' : '#c98a1c'; c.beginPath(); c.ellipse(x, y - 13, 12, 4, 0, 0, 7); c.fill(); puff(x); }
+  if (s.id === 'yaki') { c.fillStyle = INK; c.fillRect(s.x - 50, y - 4, 100, 5); c.strokeStyle = '#a5632a'; c.lineWidth = 2.5; c.beginPath(); for (let i = 0; i < 34; i++) c.lineTo(s.x - 44 + i * 2.7, y - 7 + Math.sin(i * 2.1) * 2.4); c.stroke(); if (busy) puff(s.x + 40); }
+}
 function bubble(c, x, y, text, a, warn) {
   c.save(); c.globalAlpha = a; c.font = `800 13.500px ${FACE}`.replace('13.500', '13.5'); const w = c.measureText(text).width + 18, l = Math.min(W - w - 4, Math.max(4, x - w / 2));
   c.fillStyle = warn ? INK : PAPER; c.beginPath(); c.roundRect(l, y - 26, w, 25, 10); c.fill(); c.beginPath(); c.moveTo(x - 5, y - 3); c.lineTo(x + 6, y - 3); c.lineTo(x, y + 6); c.fill();
@@ -69,13 +106,15 @@ export function makeView(day, back) {
     for (const s of day.stage.spots) {
       const v = day.spots[s.id], to = s.blocks && seat.get(s.blocks);
       if (s.blocks && v.queue.length > v.room - 4) { c.strokeStyle = RED; c.lineWidth = 3; c.setLineDash([7, 6]); c.beginPath(); const y = s.y + 72 + Math.ceil(v.room / 5) * 25; c.moveTo(s.x - 52, Math.min(y, 420)); c.lineTo(s.x + 52, Math.min(y, 420)); c.stroke(); c.setLineDash([]); }
-      if (!s.helps) booth(c, s, s.name, s.kame ? 150 : wide, v.blocked, t);
+      if (s.kind) site(c, s, v, wide, t); else if (!s.helps) { booth(c, s, s.name, s.kame ? 150 : wide, v.blocked, t); goods(c, s, v.at.length, t); }
       if (s.kame) for (let i = 0; i < v.fixed; i++) kame(c, s.x - 10 + (i ? 46 : v.fixed > 1 ? -36 : 0), s.y + 10, v.at.length > i, t + i, i > 0);
       const hands = v.staff + (s.kame ? 0 : v.fixed), gap = Math.min(24, (wide - 34) / Math.max(1, hands));
-      for (let i = 0; i < hands; i++) { const x = s.x + (i - (hands - 1) / 2) * gap, y = s.y + (s.helps ? 8 + (i % 2) * 14 : 6); all.push([s.helps ? y : s.y - 40, () => person(c, x, y - (s.helps ? 0 : -1), i < v.staff ? INK : '#8d8f98', { band: i < v.staff, hop: !calm && v.at.length > i ? Math.abs(Math.sin(t * 9 + i)) * 2.5 : 0, dark: true, s: 1.12 })]); }
+      // 屋台でない所の係は、中ではなく、わきに立つ
+      if (s.kind) for (let i = 0; i < v.staff; i++) { const side = i % 2 ? 1 : -1, x = s.x + side * (wide / 2 - 5), y = s.y + 26 + Math.floor(i / 2) * 17; all.push([y, () => { if (s.kind === 'door') { c.strokeStyle = '#7a4a2c'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x + side * 7, y - 24); c.lineTo(x + side * 9, y); c.stroke(); c.fillStyle = PAPER; c.fillRect(x + side * 9 - 5, y - 3, 10, 6); } person(c, x, y, INK, { band: true, dark: true, s: 1.12, hop: !calm && v.at.length > i ? Math.abs(Math.sin(t * 6 + i)) * 1.6 : 0 }); }]); }
+      else for (let i = 0; i < hands; i++) { const x = s.x + (i - (hands - 1) / 2) * gap, y = s.y + (s.helps ? 8 + (i % 2) * 14 : 6); all.push([s.helps ? y : s.y - 40, () => person(c, x, y - (s.helps ? 0 : -1), i < v.staff ? INK : '#8d8f98', { band: i < v.staff, hop: !calm && v.at.length > i ? Math.abs(Math.sin(t * 9 + i)) * 2.5 : 0, dark: true, s: 1.12 })]); }
       if (s.helps) { c.fillStyle = INK; c.font = `800 12px ${FACE}`; c.textAlign = 'center'; c.fillText('よぶ係', s.x, s.y - 34); }
       v.queue.forEach((id, i) => { const p = place(s, i, v.room, to); at.set(id, Object.assign(at.get(id) ?? { x: p[0], y: p[1] }, { tx: p[0], ty: p[1] })); });
-      v.at.forEach((id, i) => { const x = s.x + (i - (v.at.length - 1) / 2) * gap, y = s.y + 48; at.set(id, Object.assign(at.get(id) ?? { x, y }, { tx: x, ty: y })); });
+      v.at.forEach((id, i) => { const x = s.x + (i - (v.at.length - 1) / 2) * gap, y = s.kind === 'door' ? s.y + 20 : s.kind ? s.y - 14 : s.y + 48; at.set(id, Object.assign(at.get(id) ?? { x, y }, { tx: x, ty: y })); });
     }
     for (const m of day.running) { const [a, b] = [seat.get(m.from), seat.get(m.to)], k = (day.t - m.at) / (m.until - m.at); all.push([500, () => person(c, lerp(a.x, b.x, k), 172 - Math.sin(k * Math.PI) * 16, INK, { band: true, dark: true, hop: Math.abs(Math.sin(t * 16)) * 4, turn: Math.sign(b.x - a.x) * 0.2, s: 1.15 })]); }
     for (const g of day.guests) {
@@ -88,7 +127,8 @@ export function makeView(day, back) {
         const age = day.t - g.until; if (age > 5) continue;
         p.tx = p.x + (g.state === 'happy' ? 14 : -10); p.ty = H + 60;
       }
-      const v = out ? 0.045 : g.state === 'walk' ? 0.07 : 0.14; if (!paint.still) { p.x += (p.tx - p.x) * v; p.y += (p.ty - p.y) * v; }
+      if (g.state === 'served' && seat.get(g.spot).kind === 'door' && Math.abs(p.y - p.ty) < 9) continue; // 個室の中
+      const v = out ? 0.045 : g.state === 'walk' ? 0.07 : g.state === 'served' && seat.get(g.spot).kind ? 0.07 : 0.14; if (!paint.still) { p.x += (p.tx - p.x) * v; p.y += (p.ty - p.y) * v; }
       const [x, y] = [p.x, p.y], fed = !out && g.left < 5;
       all.push([y, () => { person(c, x, y, coat, { arms: g.state === 'angry' || fed || day.stage.all, hop: g.state === 'happy' && !calm ? Math.abs(Math.sin(t * 10 + g.id)) * 8 : 0, turn: g.state === 'happy' ? 0 : 0 }); if (g.state === 'angry' || fed) scribble(c, x + 1, y - 38, calm ? 0 : t + g.id); }]);
     }
