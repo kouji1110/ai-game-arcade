@@ -52,7 +52,7 @@ describe('町の正月', () => {
 
   it('the drum holds ten balls, and the style shuts the stand at the hours the script does', () => {
     expect(BALLS.reduce((n, b) => n + b.of, 0)).toBe(10);
-    expect([0, 0.49, 0.5, 0.95, 0.9999].map((r) => BALLS.indexOf(ballOf(r) as any))).toEqual([0, 0, 1, 4, 4]);
+    expect([0, 0.39, 0.4, 0.85, 0.95, 0.9999].map((r) => BALLS.indexOf(ballOf(r) as any))).toEqual([0, 0, 1, 4, 5, 5]);
     const shut = /\.machi:is\(([^)]*)\) \.sg\.sg-shop/.exec(readFileSync('src/styles/machi-shogatsu.css', 'utf8'))![1]!;
     for (let h = 0; h < 24; h++) expect(shut.includes(`'${h}'`), `${h}`).toBe(!fukuOn(36, h));
   });

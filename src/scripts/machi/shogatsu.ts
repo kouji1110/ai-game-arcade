@@ -88,10 +88,10 @@ export function openShogatsu(root: HTMLElement, { signal, calm }: { signal: Abor
       told.textContent = '3回までです。うしろに人がならんでいます。';
       return;
     }
-    turns++;
     const ms = calm ? 0 : 900;
     turning = performance.now() + ms;
-    const { color, say: words } = ballOf(Math.random());
+    const { color, say: words, again } = ballOf(Math.random());
+    if (!again) turns++;
     stand.classList.remove('is-out');
     stand.classList.add('is-turning');
     told.textContent = 'ガラガラ……';

@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import { TOOLS } from '../../lib/tools';
+import { toolsPath } from '../../lib/paths';
+import { EYES, SAMPLES } from '../../lib/harigami';
+
+const tool = TOOLS.find((t) => t.slug === 'harigami')!;
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title={tool.title} description={tool.summary}>
+  <div class="hg" data-harigami>
+    <section class="hg-stage">
+      <header class="hg-head">
+        <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
+        <h1><span class="nw">その貼り紙、</span><span class="nw">何m先から読める？</span></h1>
+      </header>
+
+      <div class="hg-see">
+        <div class="hg-wall" data-hg-wall>
+          <canvas data-hg-paper role="img" aria-label="貼り紙"></canvas>
+        </div>
+        <p class="hg-from" data-hg-from></p>
+      </div>
+
+      <div class="hg-say" aria-live="polite">
+        <p class="hg-far"><b class="num" data-hg-far></b><span>m先から読める</span><i data-hg-plus></i></p>
+        <p class="hg-rest" data-hg-rest></p>
+      </div>
+
+      <div class="hg-cut">
+        <h2 data-hg-cut-head>けずると、遠くから読める</h2>
+        <div class="hg-chips" data-hg-cuts></div>
+        <button type="button" class="hg-own" data-hg-own>自分の貼り紙を書く</button>
+      </div>
+
+      <div class="hg-road">
+        <p class="hg-voice" data-hg-voice></p>
+        <svg data-hg-road aria-hidden="true"></svg>
+        <input type="range" min="0" max="1000" value="0" data-hg-walk aria-label="読む人の場所" />
+      </div>
+    </section>
+
+    <section class="hg-desk">
+      <div class="hg-write">
+        <h2><label for="hg-text">貼り紙の言葉</label></h2>
+        <textarea id="hg-text" rows="4" maxlength="200" data-hg-text spellcheck="false"></textarea>
+        <p class="hg-live" data-hg-live></p>
+        <div class="hg-row" data-hg-small role="group" aria-label="小さい字にする行"></div>
+        <h3>例から選ぶ</h3>
+        <div class="hg-row" role="group" aria-label="例から選ぶ">
+          {SAMPLES.map((s) => <button type="button" data-hg-sample={s.id}>{s.name}</button>)}
+        </div>
+      </div>
+      <div class="hg-how">
+        <h3>紙</h3>
+        <div class="hg-row" role="group" aria-label="A4の枚数">
+          {[1, 2, 4].map((n) => <button type="button" data-hg-sheets={n} aria-pressed={n === 1 ? 'true' : 'false'}>A4を{n}枚{n > 1 && 'つなぐ'}</button>)}
+        </div>
+        <div class="hg-row"><button type="button" data-hg-kame aria-pressed="false">下におじぎするカメの絵を入れる<small data-hg-kame-cost></small></button></div>
+        <h3>読む人</h3>
+        <div class="hg-row" role="group" aria-label="読む人の目">
+          {EYES.map((e, i) => <button type="button" data-hg-eye={e.id} aria-pressed={i === 0 ? 'true' : 'false'}>{e.name}</button>)}
+        </div>
+        <div class="hg-go">
+          <button type="button" class="btn btn-hi" data-hg-print>印刷する</button>
+          <button type="button" class="btn btn-quiet" data-hg-pdf>PDFを保存</button>
+        </div>
+        <p role="status" data-hg-told></p>
+      </div>
+    </section>
+
+    <section class="hg-more">
+      <h2>どうやって計算しているの？</h2>
+      <p>字の高さ4mmにつき1m、と見ています。ふつうの視力の人が昼に楽に読める、おおよその目安です。字の形や明るさで変わるので、貼ったら一度はなれて見てください。</p>
+      <p>字の大きさは、言葉ぜんぶがA4に入るいちばん大きい字にしています。言葉がへると、残った字が大きくなり、遠くからでも読めます。</p>
+      <p>ていねいな言葉を残したいときは、その行だけ小さい字にできます。遠くの人には用件が、近くまで来た人にはあいさつが読めます。日にちや場所がのこっているかは、印刷する前に確かめてください。</p>
+      <p>書いた言葉はどこにも送らず、残しもしません。このツールは{tool.aiTools.join('と')}が作りました。</p>
+    </section>
+  </div>
+
+  <NextPicks current="tool:harigami" intro />
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { initHarigami } from '../../scripts/harigami';
+
+  onPage('tool-harigami', initHarigami);
+</script>
+
+<style is:global>
+  @import '../../styles/tools.css';
+  @import '../../styles/tools-harigami.css';
+</style>

@@ -1,0 +1,108 @@
+/* ---------- その貼り紙、何m先から読める？ ----------
+ * 上の画面は冬の夕方の通り。シャッターの貼り紙は、下の道に立つ人の目に見えるとおりにぼける。色は暗い表示でも同じ。
+ */
+.hg [hidden] { display: none; }
+.hg-stage {
+  --ink-on: #1d1c2a;
+  display: grid;
+  grid-template: auto auto minmax(190px, 1fr) auto auto / minmax(0, 1fr);
+  grid-template-areas: 'head' 'say' 'see' 'road' 'cut';
+  min-height: calc(100svh - var(--head-top));
+  margin-inline: calc(50% - 50vw);
+  overflow: clip;
+  background: #f4c9a0;
+  color: var(--ink-on);
+}
+.hg p, .hg h2, .hg h3 { margin: 0; }
+.hg button { font: inherit; font-weight: 800; cursor: pointer; touch-action: manipulation; }
+.hg-stage :is(button, a, input):focus-visible { outline: 3px solid #1d1c2a; outline-offset: 2px; box-shadow: 0 0 0 6px #fff; }
+
+.hg-head { grid-area: head; display: flex; align-items: center; gap: 10px; padding: 8px 14px 0; }
+.hg-head .back a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: var(--r-pill); background: #1d1c2a1f; color: inherit; font-size: var(--fs-sm); font-weight: 800; text-decoration: none; white-space: nowrap; }
+.hg-head h1 { word-break: auto-phrase; --ph: 1; margin: 0; font-size: var(--fs-base); line-height: 1.3; }
+
+.hg-say { grid-area: say; padding: 0 16px 6px; }
+.hg-far { display: flex; align-items: baseline; font-family: var(--display); font-size: var(--fs-xl); font-weight: 800; line-height: 1.1; white-space: nowrap; }
+.hg-far b { font-size: clamp(3.4rem, 17vw, 7.5rem); line-height: 1; letter-spacing: -0.03em; }
+.hg-far span { margin-left: 0.12em; }
+.hg-far i { margin-left: 0.6em; font-style: normal; font-size: var(--fs-xl); }
+
+.hg-rest:not(:empty) { font-weight: 800; }
+.hg-live { min-height: 1.7em; margin-bottom: 10px !important; font-weight: 800; }
+
+.hg-see { grid-area: see; position: relative; min-height: 0; }
+.hg-wall {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-bottom: 28px;
+  overflow: hidden;
+  background: repeating-linear-gradient(#2f6b6e 0 15px, #28595c 15px 17px, #3a7a7d 17px 18px);
+}
+.hg-wall canvas { display: block; height: auto; }
+.hg-from { position: absolute; bottom: 0; left: 0; padding: 4px 12px; background: #1d1c2a; color: #fff3dc; font-size: var(--fs-xs); font-weight: 800; }
+
+.hg-road { grid-area: road; position: relative; background: #f4c9a0; padding-top: 40px; }
+.hg-road svg { display: block; width: 100%; height: clamp(120px, 17svh, 190px); }
+.hg-voice { position: absolute; top: 5px; z-index: 1; max-width: calc(100% - 16px); padding: 4px 12px; overflow: hidden; border-radius: var(--r-md); background: #fff; color: #1d1c2a; font-size: var(--fs-sm); font-weight: 800; text-overflow: ellipsis; white-space: nowrap; transform: translateX(-50%); }
+.hg-road input { --t: 44px; display: block; width: calc(100% - 2 * var(--edge, 26px) + var(--t)); height: 48px; margin: 0 auto; appearance: none; background: none; cursor: grab; }
+.hg-road { background: linear-gradient(#f4c9a0 60%, #3a3950 60%); }
+.hg-road input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: #fff3dc; }
+.hg-road input::-moz-range-track { height: 6px; border-radius: 3px; background: #fff3dc; }
+.hg-road input::-webkit-slider-thumb { width: var(--t); height: 36px; margin-top: -15px; appearance: none; border: 0; border-radius: var(--r-pill); background: var(--hi) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 36'%3E%3Cpath d='M17 12l-6 6 6 6M27 12l6 6-6 6' fill='none' stroke='%231d1c2a' stroke-width='3.500' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 44px 36px; }
+.hg-road input::-moz-range-thumb { width: var(--t); height: 36px; border: 0; border-radius: var(--r-pill); background: var(--hi); }
+.hg-legs { transform-box: fill-box; transform-origin: 50% 0; }
+.is-walking .hg-legs { animation: hg-walk 0.28s linear infinite alternate; }
+@keyframes hg-walk { from { transform: scaleX(1.25); } to { transform: scaleX(-0.8); } }
+
+.hg-cut { grid-area: cut; padding: 12px 14px 16px; background: #1d1c2a; color: #fff3dc; }
+.hg-cut h2 { margin-bottom: 8px; font-size: var(--fs-base); line-height: 1.3; }
+.hg-chips { display: flex; flex-wrap: wrap; gap: 8px; min-height: 48px; }
+.hg-chips:empty { display: none; }
+.hg-chips button { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; max-width: 100%; padding: 0 14px 0 8px; border: 0; border-radius: var(--r-pill); background: var(--hi); color: var(--on-hi); font-size: var(--fs-sm); line-height: 1.25; text-align: left; }
+.hg-chips button:not(.is-back) span:not(:empty) { padding-left: 4px; }
+.hg-chips b { font-family: var(--display); font-size: var(--fs-lg); white-space: nowrap; }
+.hg-chips .is-back { padding: 0 16px; background: #3a3950; color: #fff3dc; }
+.hg-chips .is-back b { display: none; }
+
+.hg-cut .hg-own { min-height: 44px; margin-top: 8px; padding: 0 16px; border: 0; border-radius: var(--r-pill); background: #fff3dc; color: #1d1c2a; font-size: var(--fs-sm); }
+
+.hg-desk { scroll-margin-top: 72px; display: grid; gap: 28px; margin-block: 32px; }
+.hg-desk h2, .hg-desk h3 { margin: 0 0 8px; font-size: var(--fs-base); }
+.hg-desk .hg-row + h3 { margin-top: 18px; }
+.hg-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.hg-row + .hg-row { margin-top: 8px; }
+.hg-row button { min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--r-pill); background: var(--surface-2); color: var(--text); font-size: var(--fs-sm); }
+.hg-row button[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
+.hg-row small { margin-left: 8px; font-size: inherit; opacity: 0.8; }
+.hg-write textarea { display: block; width: 100%; margin-bottom: 8px; padding: 12px 14px; border: 0; border-radius: var(--r-md); background: var(--surface); color: var(--text); font: inherit; font-weight: 700; line-height: 1.7; resize: none; overflow: hidden; }
+.hg-go { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 8px; }
+.hg-more { max-width: 640px; margin: 36px auto; }
+.hg-more h2 { margin: 0 0 6px; font-size: var(--fs-lg); }
+.hg-more p + p { margin-top: 0.8em; }
+.hg-print { display: none; }
+
+@media (min-width: 900px) {
+  .hg-desk { grid-template-columns: 1fr 1fr; gap: 48px; }
+  .hg-stage {
+    grid-template: auto auto 1fr auto / minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-areas: 'see head' 'see say' 'see cut' 'road road';
+    height: max(560px, calc(100svh - var(--head-top)));
+  }
+  .hg-head, .hg-say { padding-inline: 32px; }
+  .hg-head { padding-top: 16px; }
+  .hg-head h1 { font-size: var(--fs-lg); }
+  .hg-far { margin-block: 8px 12px; font-size: var(--fs-2xl); }
+  .hg-far b { font-size: clamp(4.5rem, min(10vw, 17svh), 9rem); }
+  .hg-cut { padding: 18px 32px; }
+  .hg-cut h2 { margin-bottom: 14px; font-size: var(--fs-lg); }
+}
+
+@media print {
+  html.hg-printing body { background: #fff; }
+  html.hg-printing body > :not(.hg-print) { display: none !important; }
+  html.hg-printing .hg-print { display: block; }
+  html.hg-printing .hg-print img { display: block; width: 100vw; height: auto; max-height: 100vh; break-after: page; }
+  html.hg-printing .hg-print img:last-child { break-after: auto; }
+}

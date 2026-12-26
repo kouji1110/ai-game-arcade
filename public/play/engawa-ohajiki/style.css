@@ -437,12 +437,30 @@ button:focus-visible {
     height: 70px;
   }
 }
+/* 7人めは、下の段に1人で横いっぱい */
+@media (max-aspect-ratio: 999/1000) {
+  #card .list li:nth-child(7) {
+    grid-column: 1 / -1;
+  }
+  #card .list li:nth-child(7) button {
+    flex-direction: row;
+    justify-content: center;
+    gap: 12px;
+  }
+  #card .list li:nth-child(7) b {
+    width: auto;
+    padding: 0;
+  }
+  #card .list li:nth-child(7) span {
+    min-height: 0;
+  }
+}
 @media (min-aspect-ratio: 1/1) {
   #card.wide {
-    width: min(820px, 100%);
+    width: min(920px, 100%);
   }
   #card.wide .list {
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(7, 1fr);
   }
 }
 @media (max-height: 460px) {

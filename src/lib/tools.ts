@@ -245,6 +245,14 @@ export const TOOLS: Tool[] = [
     draft: false,
     aiTools: ['Claude Opus 5.6'],
   },
+  {
+    slug: 'harigami',
+    title: 'その貼り紙、何m先から読める？',
+    summary: '「誠に勝手ながら」をけずると、貼り紙は遠くからでも読めます。言葉を1つけずるたびに何メートルのびるかが出て、そのままA4に印刷できます。',
+    publishedAt: '2026-12-26T16:33:00+09:00',
+    draft: false,
+    aiTools: ['Claude Opus 5.6'],
+  },
 ];
 
 /** 下書きをのぞき、新しい順（同じ日はタイトル順）。新しい配列を返す。 */
@@ -269,7 +277,7 @@ const GROUPS: readonly { title: string; slugs: readonly string[]; newYear?: bool
   { title: '年末年始に', slugs: ['jikka-shiori', 'aruku-nenga', 'shinnen', 'gyouretsu', 'shinseki', 'calendar', 'otoshidama', 'pochibukuro', 'kakizome', 'hatsuhinode', 'nenga', 'futon', 'shugo-shashin', 'tenohira'], newYear: true },
   { title: '切る・包む・運ぶ前に', slugs: ['cake', 'tsutsumi', 'kagu', 'katagami'] },
   { title: 'だれかとのことに', slugs: ['stamp', 'atete', 'warikan', 'kuji', 'tegami', 'tsumetaku-mienai'] },
-  { title: '出かける前と、時間のことに', slugs: ['kagi', 'riseki', 'gyakusan', 'koe-no-jikan', 'kiriban'] },
+  { title: '出かける前と、時間のことに', slugs: ['kagi', 'riseki', 'harigami', 'gyakusan', 'koe-no-jikan', 'kiriban'] },
 ];
 
 /** 使うときごとにまとめたツール。年末年始のものは、12月から1月7日までだけ先頭に出す。`day` は日本の日付 YYYY-MM-DD。 */
@@ -319,6 +327,7 @@ const FOR_WHOM: Readonly<Record<string, string>> = {
   kakizome: '書き初めを書く人に',
   kagi: '鍵をしめたか不安になる人に',
   riseki: '席をはなれる前の人に',
+  harigami: '貼り紙を書く人に',
   shinnen: '海の向こうに知り合いがいる人に',
   gyouretsu: '行列にならんでいる人に',
   shinseki: '親せきが集まる前の人に',

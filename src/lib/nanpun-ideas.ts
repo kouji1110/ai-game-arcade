@@ -213,6 +213,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'tool:kagi', min: 2, feel: 'talk', say: { hitori: '出かける前に。今日の留守番の名前を言いながら、鍵をしめます。', kodomo: '「よろしくね」を言う係は子ども。鍵は大人がしめます。' } },
   { ref: 'tool:atete', min: 1, feel: 'talk', say: { hitori: '答えを1つかくして、離れている人に送ります。', futari: '1台を手わたして、相手の答えを当てあいます。', kodomo: '子どもの答えを大人が当てます。外れたら、わけを聞きます。' } },
   { ref: 'tool:riseki', min: 1, feel: 'watch', say: { hitori: '席を立つ前に押すと、カメが戻る時刻まで歩いています。', kodomo: '「カメが着いたらおしまい」と決めて、かたづけやはみがきをします。' } },
+  { ref: 'tool:harigami', min: 3, feel: 'word', say: { hitori: '貼り紙の言葉をけずって、何メートル先まで届くかためします。', minna: '休みの貼り紙を、いちばん短い言葉で書けるのはだれか競います。' } },
   { ref: 'tool:gyouretsu', min: 10, feel: 'talk', say: { hitori: '初詣やお店の行列で。列が進むたびに押すと、あと何分かが出ます。', futari: '1人が前の列を数え、1人がボタンを押します。出た時間を待っている人にも送れます。', kodomo: '列が進んだら、子どもがボタンを押す係です。' } },
   { ref: 'tool:shinseki', min: 3, feel: 'talk', say: { hitori: '親せきの集まりの前に、あの人が何にあたるかを押して確かめます。', futari: '1人が「母の兄の…」と言って、1人が押して呼び名を当てます。', minna: '集まった人を1人ずつ押して、何親等かを読みあげます。' } },
   { ref: 'tool:calendar', min: 5, feel: 'talk', say: { hitori: '来年のカレンダーを好きな絵12枚で作って印刷します。', futari: '1か月ずつ交代で絵をえらびます。', kodomo: 'たんじょう日を書きこんでから、印刷します。' } },

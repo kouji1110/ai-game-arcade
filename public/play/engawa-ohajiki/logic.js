@@ -2,7 +2,7 @@
  * 「縁側おはじき」の計算。画面のことは何も知らない。
  * どの1枚で、どの1枚に当てるかは、相手が線を引いて決める。はじくのは自分。
  * 当てたら、2枚のあいだに指を通す。通れば自分のもの。失敗したら、線を引いた人のもの。先に6枚。
- * 相手の6人にも、同じ板、同じ計算で、はじいてもらう。ちがうのは、くせだけ。
+ * 相手の7人にも、同じ板、同じ計算で、はじいてもらう。ちがうのは、くせだけ。
  */
 export const W = 300;
 export const H = 360;
@@ -259,8 +259,8 @@ export function test(w, a, b, dx, dy, v, finger = FINGER) {
 }
 
 /**
- * 相手の6人。call: 短い呼び名、pow: 強さのくせ（1 がちょうど）、jit: 強さのばらつき、bend: 向きのくせ（＋は右）、shake: 向きのばらつき、
- * finger: 指の太さ（これよりせまいすき間は通せない）、see: あなたがこの人とやるときの、ねらいの点の数、count: まく枚数、far: 遠いほど向きがぶれる量、full: いつもこの速さ、cap: これより速くは、はじけない、think: 考えかた（まっすぐ狙うだけ straight、通り道まで読む smart、触れるだけ touch）、
+ * 相手の7人。call: 短い呼び名、pow: 強さのくせ（1 がちょうど）、jit: 強さのばらつき、bend: 向きのくせ（＋は右）、shake: 向きのばらつき、
+ * finger: 指の太さ（これよりせまいすき間は通せない）、see: あなたがこの人とやるときの、ねらいの点の数、count: まく枚数、far: 遠いほど向きがぶれる量、full: いつもこの速さ、cap: これより速くは、はじけない、think: 考えかた（まっすぐ狙うだけ straight、通り道まで読む smart、触れるだけ touch、あなたのまね mane＝watch を見る）、
  * pick: あなたにわたす2枚の選びかた（0 やさしい 〜 1 いじわる）、face: 顔に出るか
  */
 export const PEOPLE = [
@@ -270,7 +270,15 @@ export const PEOPLE = [
   { id: 'okusan', name: '回覧板の奥さん', call: '奥さん', pow: 1.08, jit: 0.15, bend: 0, shake: 0.03, far: 0.0002, think: 'smart', pick: 0.55, finger: 9, see: 5, count: 16, face: 'opposite', items: ['futon'], kuse: 'こまったときほど笑う' },
   { id: 'baa', name: 'ばあちゃん', pow: 1.02, jit: 0.07, bend: 0, shake: 0.006, far: 0.0009, think: 'smart', pick: 0.97, finger: 8, see: 4, count: 17, face: 'smile', items: ['cup'], kuse: '近くは名人。遠くは見えていない' },
   { id: 'bucho', name: 'カメの部長', call: '部長', pow: 1.02, jit: 0.1, bend: 0, shake: 0.016, far: 0.0004, think: 'touch', pick: 0.85, finger: 0, see: 3, count: 16, face: 'none', items: ['cup', 'futon'], kuse: '触れるだけ。いつ動いたのか、だれも見ていない' },
+  { id: 'otouto', name: 'いとこの弟', call: '弟', pow: 1, jit: 0.03, bend: 0, shake: 0.012, far: 0, think: 'mane', pick: 0.5, finger: 5, see: 5, count: 16, face: 'honest', items: ['cup'], kuse: 'なんでもまねする。強さは、あなたが前にはじいた強さ。わたす2枚は、あなたがわたしたのと同じくらい はなれた2枚' },
 ];
+/** まねをする人には、あなたがいまはじいた強さ（last）と、わたした2枚の遠さ（gave）を見せておく。ほかの人は、そのまま。 */
+export function watch(m, shots) {
+  if (m.think !== 'mane') return m;
+  const mine = shots.findLast((q) => q.who === 0);
+  const his = shots.findLast((q) => q.who === 1);
+  return { ...m, last: mine?.v, gave: his && dist(his.from, his.aim) };
+}
 /** はじめて遊ぶ人の腕前（相手が、あなたを見つもるときの始まり）。 */
 export const YOU = { pow: 1.05, jit: 0.13, bend: 0, shake: 0.016, far: 0, finger: FINGER, think: 'smart' };
 
@@ -289,6 +297,7 @@ export function aimFor(m, w, a, b, r) {
   const gap = Math.max(4, d - 2 * R);
   const straight = { x: dx / d, y: dy / d, v: speedFor(gap + 34) };
   if (m.think === 'straight') return straight;
+  if (m.think === 'mane') return { ...straight, v: m.last ?? straight.v };
   let best = null;
   if (m.think === 'touch') {
     // 触れるだけの強さを、ちょうどさがす
@@ -341,6 +350,14 @@ export function choose(m, w, you, seed) {
 export function* chooser(m, w, you, seed) {
   const r = rng(seed);
   const all = pairs(w);
+  if (m.gave) {
+    // あなたがわたしたのと、同じくらいはなれた2枚。どうやっても当たらないものは、わたさない
+    const off = ([a, b]) => Math.abs(dist(a, b) - m.gave);
+    for (const [a, b] of [...all].sort((x, y) => off(x) - off(y))) {
+      if (chance({ ...you, think: 'smart' }, w, a, b, seed, 8) >= 0.4) return [a, b];
+      yield;
+    }
+  }
   // ぜんぶは読めない。pick の高い人ほど、たくさん考える
   const look = all
     .map((q) => ({ q, k: r() }))

@@ -17,12 +17,13 @@ export const LION_AT = { x: 242, y: 330 } as const;
 export const FUKU_DAYS = { from: 35, to: 38 } as const;
 export const FUKU_AT = { district: 'shotengai', x: 482, y: 338 } as const;
 export const fukuOn = (day: number, hour: number) => day >= FUKU_DAYS.from && day <= FUKU_DAYS.to && hour >= 9 && hour < 18;
-/** What the drum gives: the colour of the ball, what the man at the table says, and how often out of ten. */
-export const BALLS: readonly { color: string; say: string; of: number }[] = [
-  { color: '#ffffff', of: 5, say: '白い玉。ポケットティッシュです。' },
+/** What the drum gives: the colour of the ball, what the man at the table says, and how often out of ten. `again`: it does not count as a turn. */
+export const BALLS: readonly { color: string; say: string; of: number; again?: true }[] = [
+  { color: '#ffffff', of: 4, say: '白い玉。ポケットティッシュです。' },
   { color: '#4a86c5', of: 2, say: '青い玉。ティッシュを2つ、さしあげます。' },
   { color: '#4d9a5a', of: 1, say: '玉が2つ出ました。1つはもどしてください。' },
   { color: '#d9483b', of: 1, say: '赤い玉。みかん1箱です。持って帰るのはご自分で。' },
+  { color: '#1d1c2a', of: 1, again: true, say: '黒い玉……いえ、黒豆でした。だれかの重箱から落ちたようです。もう1回どうぞ。' },
   { color: '#ffd21e', of: 1, say: '黄色い玉。カメの部長と1時間すごせます。部長にはまだ言っていません。' },
 ];
 /** `r` from 0 to 1. */

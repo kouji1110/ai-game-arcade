@@ -1,6 +1,6 @@
 import { said } from './diary.js';
 import { CREAM, DARK, SANS, YELLOW, at, bead, canvasOf, chalk, dirFrom, dirTo, eyelid, fingertip, from, hand as drawHand, ring, room, scratch, shade, sling, tray, trayAt, word } from './draw.js';
-import { COUNT, DT, FINGER, GOAL, H, PEOPLE, R, VMAX, W, aimFor, blocker, chance, chooser, dist, faceFor, flick, gapOf, habit, hand, judge, liftPick, live, newGame, pairs, pressPick, reachPick, readYou, rng, settle, speedFor, step, thread, threadTo } from './logic.js';
+import { COUNT, DT, FINGER, GOAL, H, PEOPLE, R, VMAX, W, aimFor, blocker, chance, chooser, dist, faceFor, flick, gapOf, habit, hand, judge, liftPick, live, newGame, pairs, pressPick, reachPick, readYou, rng, settle, speedFor, step, thread, threadTo, watch } from './logic.js';
 import { SLEEVE, TALK, portrait } from './people.js';
 import { hush, sfx, sound } from './sound.js';
 
@@ -51,7 +51,7 @@ function keep() {
   if (KIDS) return;
   write(KEY, save);
   if (!beaten()) return;
-  const label = beaten() < PEOPLE.length ? `6人のうち ${beaten()}人に勝った` : `6人ぜんぶに勝った・${Math.max(1, save.top)}連勝`;
+  const label = beaten() < PEOPLE.length ? `${PEOPLE.length}人のうち ${beaten()}人に勝った` : `${PEOPLE.length}人ぜんぶに勝った・${Math.max(1, save.top)}連勝`;
   write(`arcade:record:${SLUG}`, { label, updatedAt: Date.now() });
 }
 sound.on = KIDS || read(`${SLUG}:muted`) !== true;
@@ -138,6 +138,7 @@ function next() {
   $('ok').hidden = true;
   if (KIDS) return kidsNext();
   if (g.over) return finish();
+  if (mode === 'vs') man = watch(PEOPLE[no], g.shots);
   if (mode === 'vs' && g.turn === 0) {
     idea = chooser(man, g.w, readYou(g.shots.filter((q) => q.who === 0)), seed + g.shots.length);
     mood = 1;

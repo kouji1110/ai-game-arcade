@@ -1,0 +1,22 @@
+<!-- その貼り紙、何m先から読める？: 貼り紙をまるめたメガホン。遠くまでとどく。黄色はとめてあるテープ -->
+<style>body{background:#2f7a5f}</style>
+<svg width="640" height="400" viewBox="0 0 640 400">
+  <defs>
+    <filter id="r" filterUnits="userSpaceOnUse" x="-20" y="-20" width="680" height="440"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+    <filter id="k" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="2" seed="6"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .85  0 0 0 4 -2.600"/></filter>
+  </defs>
+  <g filter="url(#r)" transform="rotate(-9 320 200)">
+    <!-- the sheet, rolled to a cone: its loose corner stands off below -->
+    <path d="M70 176L418 42V358L70 236z" fill="#fff3dc"/>
+    <path d="M150 264L330 326 262 372z" fill="#ecd7ab"/>
+    <ellipse cx="418" cy="200" rx="62" ry="158" fill="#1d1c2a"/>
+    <ellipse cx="428" cy="200" rx="46" ry="130" fill="#20325c"/>
+    <ellipse cx="70" cy="206" rx="13" ry="30" fill="#ecd7ab"/>
+    <!-- what is written on it -->
+    <g fill="none" stroke="#1d1c2a" stroke-linecap="round"><path d="M336 118Q306 200 336 282" stroke-width="32"/><path d="M264 142Q242 202 264 262" stroke-width="20"/><path d="M212 160Q196 204 212 246" stroke-width="12"/></g>
+    <path d="M120 142L176 120 190 158 134 180z" fill="#ffd21f"/>
+    <!-- and how far it goes -->
+    <g fill="none" stroke="#fff3dc" stroke-linecap="round"><path d="M508 116Q552 200 508 284" stroke-width="20"/><path d="M554 76Q618 200 554 324" stroke-width="20"/></g>
+  </g>
+  <rect width="640" height="400" filter="url(#k)" opacity=".16"/>
+</svg>

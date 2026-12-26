@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { COUNT, FINGER, GOAL, H, PEOPLE, R, VMAX, W, YOU, aimFor, blocker, chance, choose, dist, NONE, faceFor, flick, habit, hand, judge, liftPick, live, newGame, pairs, pressPick, reachPick, readYou, rng, scatter, settle, speedFor, step, test, thread, threadTo } from '../public/play/engawa-ohajiki/logic.js';
+import { COUNT, FINGER, GOAL, H, PEOPLE, R, VMAX, W, YOU, aimFor, blocker, chance, choose, dist, NONE, faceFor, flick, habit, hand, judge, liftPick, live, newGame, pairs, pressPick, reachPick, readYou, rng, scatter, settle, speedFor, step, test, thread, threadTo, watch } from '../public/play/engawa-ohajiki/logic.js';
 import { SLEEVE, TALK } from '../public/play/engawa-ohajiki/people.js';
 
 type Piece = { id: number; x: number; y: number; vx: number; vy: number; color: number; on: boolean };
@@ -17,13 +17,15 @@ const run = (w: Board, a: number, b: number, dx: number, dy: number, v: number) 
 };
 
 /** 1勝負。me: はじく腕前、give: 相手にわたす2枚の選びかた */
-function match(man: Person, seed: number, give: 'any' | 'face', me = { ...YOU, jit: 0.22, shake: 0.03 }) {
+function match(who7: Person, seed: number, give: 'any' | 'face', me = { ...YOU, jit: 0.22, shake: 0.03 }) {
+  let man = who7;
   const g = newGame(seed, man.items as never, man.count);
   const r = rng(seed + 9);
   const w = g.w as unknown as Board;
   let n = 0;
   while (!g.over) {
     const who = g.turn;
+    man = watch(who7 as never, g.shots as never) as unknown as Person;
     let a: Piece;
     let b: Piece;
     if (who === 0) [a, b] = choose(man, g.w, readYou((g.shots as { who: number }[]).filter((q) => q.who === 0) as never), seed + n) as unknown as [Piece, Piece];
@@ -150,7 +152,7 @@ describe('線を引く', () => {
   });
 });
 
-describe('6人のくせ', () => {
+describe('7人のくせ', () => {
   const near = lay([150, 200], [150, 150]);
   const far = lay([150, 340], [150, 60]);
   const p = (id: string, w: Board) => chance(by(id), w as never, w.pieces[0] as never, w.pieces[1] as never, 3, 60);
@@ -172,7 +174,27 @@ describe('6人のくせ', () => {
     expect([0.9, 0.05].map((q) => faceFor(by('bucho'), q))).toEqual([1, 1]);
   });
 
-  it('gives all six something to say', () => {
+  it('the little one flicks as hard as you just did, and hands you two as far apart as those you handed him', () => {
+    const otouto = by('otouto');
+    const at = (x: number, y: number) => ({ x, y });
+    const seen = watch(otouto as never, [
+      { who: 0, v: 111, from: at(0, 0), aim: at(0, 9) }, { who: 1, v: 5, from: at(0, 0), aim: at(0, 170) }, { who: 0, v: 300, from: at(0, 0), aim: at(0, 9) },
+    ] as never) as unknown as Person;
+    expect(aimFor(seen, near as never, near.pieces[0] as never, near.pieces[1] as never, rng(1)).v).toBe(300);
+    for (let seed = 1; seed <= 6; seed++) {
+      const [a, b] = choose(seen, scatter(seed, otouto.items as never, otouto.count), YOU, seed) as unknown as [Piece, Piece];
+      expect(Math.abs(dist(a, b) - 170), `${seed}`).toBeLessThan(45);
+    }
+    // After a hard one of yours, two that lie close together with a third behind are what he cannot do.
+    const hard = watch(otouto as never, [{ who: 0, v: VMAX, from: at(0, 0), aim: at(0, 9) }] as never) as unknown as Person;
+    const soft = watch(otouto as never, [{ who: 0, v: 90, from: at(0, 0), aim: at(0, 9) }] as never) as unknown as Person;
+    const odds = (m: Person, w: Board) => chance(m, w as never, w.pieces[0] as never, w.pieces[1] as never, 3, 40);
+    expect(odds(hard, lay([150, 200], [150, 150], [150, 90]))).toBeLessThan(0.2);
+    expect(odds(soft, far)).toBeLessThan(0.2);
+    expect(watch(by('jii') as never, [])).toBe(by('jii'));
+  });
+
+  it('gives everybody something to say', () => {
     for (const m of PEOPLE) {
       const t = TALK[m.id as keyof typeof TALK];
       expect(SLEEVE[m.id as keyof typeof SLEEVE]).toMatch(/^#/);

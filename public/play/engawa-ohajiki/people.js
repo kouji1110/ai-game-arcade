@@ -1,5 +1,5 @@
 /*
- * 縁側に来る6人の、顔とことば。
+ * 縁側に来る7人の、顔とことば。
  * 顔は 100×100 の中にかく。mood: 0 よゆう、1 ふつう、2 こまった、3 冷や汗、4 みかんを食べている、5 うれしい、6 くやしい
  */
 const NAVY = '#26324f';
@@ -75,9 +75,20 @@ export const TALK = {
     win: '（いつから、そこに6枚あったのか）',
     lose: '（少しうなずいた気がする）',
   },
+  otouto: {
+    hello: 'ぼくも やる。まねっこする。',
+    draw: ['はい、これと、これ！', 'まねっこ。はい、これ！', 'ぼくも、線かけた！'],
+    ok: ['おんなじに できた！', 'できた！ おんなじ！'],
+    bad: { fall: 'おんなじに したのに！', other: 'おんなじなのに、ちがう。', short: 'おんなじなのに……。', wide: 'あれえ？', tight: 'ゆび、いれるとこない。' },
+    yok: ['いまの、やる！ ぼくも！', 'おぼえた！'],
+    ybad: ['ぼくも、いまのやる！', 'おぼえた！'],
+    eat: 'ぼくも みかん。',
+    win: 'おんなじに したら かった！',
+    lose: '……あした、おんなじ服 着る。',
+  },
 };
 /** そで（手をかくときの色）と、はだの色。 */
-export const SLEEVE = { tonari: '#3f8f6b', itoko: '#e0a52e', jii: '#6e5138', okusan: '#8d5a9c', baa: '#f4efe2', bucho: '#7d9a4f' };
+export const SLEEVE = { tonari: '#3f8f6b', itoko: '#e0a52e', jii: '#6e5138', okusan: '#8d5a9c', baa: '#f4efe2', bucho: '#7d9a4f', otouto: '#c9503c' };
 
 function shape(c, fill, path, stroke, w = 1.6) {
   c.beginPath();
@@ -385,6 +396,45 @@ const DRAW = {
       shape(c, '#40522b', oval(50 + q * 3, 62, 0.9, 1.3));
     }
     shape(c, null, curve(37, 69, 50, 73, 63, 69), '#40522b', 2.2);
+  },
+  otouto(c, m, t) {
+    // 3さい。頭が大きく、毛糸のぼうしがずり落ちてくる
+    shape(c, SLEEVE.otouto, (k) => {
+      k.moveTo(18, 104);
+      k.quadraticCurveTo(20, 85, 40, 82);
+      k.lineTo(60, 82);
+      k.quadraticCurveTo(80, 85, 82, 104);
+    });
+    shape(c, null, (k) => {
+      for (const y of [91, 98]) k.moveTo(23, y + 1), k.lineTo(77, y + 1);
+    }, '#fffdf6', 3);
+    shape(c, SKIN, oval(18, 60, 4.5, 5.5));
+    shape(c, SKIN, oval(82, 60, 4.5, 5.5));
+    shape(c, SKIN, (k) => {
+      k.moveTo(19, 50);
+      k.bezierCurveTo(12, 78, 32, 86, 50, 86);
+      k.bezierCurveTo(68, 86, 88, 78, 81, 50);
+      k.bezierCurveTo(76, 22, 24, 22, 19, 50);
+    });
+    look(c, 50, 61, m, t, { gap: 13, brow: '#5b3a22', thick: 2 });
+    if (m === 1 || m === 6) shape(c, null, curve(47, 70, 50, 72, 53, 70), '#d99a6c', 1.6);
+    shape(c, '#5b3a22', (k) => {
+      k.moveTo(30, 44);
+      k.quadraticCurveTo(38, 54, 44, 43);
+      k.quadraticCurveTo(52, 53, 58, 42);
+      k.closePath();
+    });
+    // ぼうし
+    shape(c, '#2f6f8f', (k) => {
+      k.moveTo(17, 46);
+      k.bezierCurveTo(14, 6, 86, 4, 83, 42);
+      k.closePath();
+    });
+    shape(c, null, (k) => {
+      for (const a of [-20, -7, 7, 20]) k.moveTo(50 + a, 38 - Math.abs(a) * 0.1), k.quadraticCurveTo(50 + a * 0.9, 24, 50 + a * 0.4, 17);
+    }, '#255a75', 2);
+    shape(c, '#f4efe2', (k) => k.roundRect(13, 37, 74, 10.5, 5));
+    shape(c, '#f4efe2', oval(50, 12, 8, 7.5));
   },
 };
 /** 顔。(x, y) は左上、s は 100 をかく大きさ。 */

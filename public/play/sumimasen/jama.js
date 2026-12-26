@@ -24,7 +24,7 @@ const F = (kind, x, y, side = 1) => ({ kind, x, y, side });
 export const JAMA = [
   { id: 'j1', look: 'kaisha', name: '会社の3階', w: 3, h: 7, me: 1, goal: 1, off: [], fixed: [], say: '', ai: '00802o04l0' },
   { id: 'j2', look: 'depato', name: '百貨店の6階', w: 3, h: 7, me: 0, goal: 2, off: ['hanashi'], fixed: [], say: '話の長い人はお休みです。', ai: '13c04p15d1' },
-  { id: 'j3', look: 'youchien', name: '幼稚園', w: 3, h: 7, me: 2, goal: 0, off: ['mane'], fixed: [F('mane', 1, 5)], say: 'まねする子は、はじめからいます。', ai: '21604o07e1' },
+  { id: 'j3', look: 'youchien', name: '幼稚園', w: 3, h: 7, me: 2, goal: 0, off: ['mane'], fixed: [F('mane', 1, 5)], say: 'まねする子は、はじめからいます。', ai: '24o16h07c1' },
   { id: 'j4', look: 'kouji', name: '工事中のビル', w: 3, h: 7, me: 0, goal: 0, off: ['ueki', 'yoke'], fixed: [F('ueki', 1, 3)], say: 'まん中のうえ木は動かせません。', ai: '34o15l16q1' },
   { id: 'j5', look: 'fune', name: '船の中', w: 4, h: 7, me: 1, goal: 2, off: [], fixed: [], say: '1列広い廊下です。', ai: '41714a06o1' },
 ];
