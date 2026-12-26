@@ -5,6 +5,8 @@ import { backed, deal, lottery, pull, safe, think, turningPoint, wins } from '..
 import { LADDER, SMALL } from '../public/play/mae-neko-yoko-sakana/match.js';
 import { DAILY, STAGES } from '../public/play/mae-neko-yoko-sakana/forms.js';
 
+import { blockOf, fromCode, toCode, twoOf } from '../public/play/mae-neko-yoko-sakana/moji.js';
+
 interface Work { front: string; side: string; best: number; form: string }
 const works = [...STAGES, ...DAILY] as Work[];
 
@@ -145,5 +147,26 @@ describe('the move that would have won', () => {
       for (const i of t.good) expect(wins(b, pull(b, t.solid, i).solid, { n: 2000 })).toBe(false);
     }
     expect(seen).toBe(4);
+  });
+});
+
+describe('字で作る', () => {
+  const ni = ['.....', '.###.', '.....', '.....', '#####'];
+  const ki = ['..#..', '#####', '..#..', '.###.', '#.#.#'];
+  it('both solids throw both letters, the few with as little wood as each layer allows', () => {
+    const { block, full, few } = blockOf(ni, ki, 5);
+    for (const solid of [full, few]) expect(holes(block, solid).total).toBe(0);
+    expect(few.every((v: number, i: number) => !v || full[i])).toBe(true);
+    // the layers of 二 without ink are boards as thin as a hair: 1 + 1 + 3
+    expect([count(few), block.thin.size]).toEqual([1 + 5 + 1 + 3 + 5, 5]);
+    expect([...block.thin.values()].every((v) => v === 'x')).toBe(true);
+  });
+  it('a layer that neither letter has falls away', () => {
+    expect(blockOf(['#', '.', '#'], ['#', '.', '#']).block.h).toBe(2);
+  });
+  it('the link carries two letters and nothing else', () => {
+    for (const w of ['大吉', 'ゆき', '27', '𠮷❤️', '👨‍👩‍👧x']) expect(fromCode(toCode(w))).toBe(w);
+    expect(twoOf(' 大 吉です').join('')).toBe('大吉');
+    expect([fromCode('***'), fromCode(''), fromCode('_w'), fromCode('a'.repeat(400))]).toEqual(['', '', '', '']);
   });
 });

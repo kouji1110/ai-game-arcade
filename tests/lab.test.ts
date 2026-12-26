@@ -16,6 +16,7 @@ import { countDraws, drawShare, fewerWins, inTwoGroups, untilOne, winning } from
 import { PUPILS, chance as hitsOf, exact as regress, sort as groups, turns as ringTurns } from '../src/lib/lab/shikaru';
 import { hang, weight as dryWeight } from '../src/lib/lab/daikon';
 import { BALLS, FIRST, PEOPLE as THROWERS, expected as hoped } from '../src/lib/lab/yukidama';
+import { DROPS, GAP, LONG, MEASURE, SHAPES as WIRES, bend, crossings, crumpled, drops, expected as onAverage, fall, lengthFrom, lengthOf, places, ring, straight, sum, unbent } from '../src/lib/lab/harigane';
 import { first, firsts, growing, share as benford } from '../src/lib/lab/ichimoji';
 import { siteThousand } from '../src/lib/lab/site-sizes';
 import { needed, share, start, walk, wetWalks } from '../src/lib/lab/kasa';
@@ -334,6 +335,47 @@ describe('うまい妹と、雪玉110球', () => {
   });
 });
 
+describe('まっすぐな針金と、曲げた針金', () => {
+  it('crosses as often on average, straight, round or crumpled', () => {
+    const rnd = random(5);
+    for (const wire of [straight(), ring(), crumpled(rnd), ...WIRES.map((s) => s.make())]) {
+      expect(lengthOf(wire)).toBeCloseTo(LONG, 6);
+      expect(sum(drops(rnd, wire, 100000)) / 100000).toBeCloseTo(onAverage(), 1);
+    }
+  });
+  it('lets a ring as wide as the boards cross exactly twice, every time', () => {
+    const rnd = random(2);
+    const wire = ring(Math.PI * GAP, 3000);
+    expect(new Set(drops(rnd, wire, 5000))).toEqual(new Set([2]));
+  });
+  it('keeps the length however it is bent or opened out, and marks every place it counts', () => {
+    const rnd = random(9);
+    let wire = straight();
+    for (let i = 0; i < 12; i++) {
+      wire = bend(rnd, wire);
+      expect(lengthOf(wire)).toBeCloseTo(LONG, 6);
+    }
+    for (const t of [0, 0.5, 1]) expect(lengthOf(unbent(wire, t))).toBeCloseTo(LONG, 6);
+    const flat = unbent(wire, 1);
+    expect(Math.max(...flat.map((p) => p[0])) - Math.min(...flat.map((p) => p[0]))).toBeCloseTo(LONG, 6);
+    for (let i = 0; i < 50; i++) {
+      const f = fall(rnd);
+      expect(places(wire, f)).toHaveLength(crossings(wire, f));
+    }
+  });
+  it('tells a length it was never told, nearly always within 3 in 100', () => {
+    const rnd = random(11);
+    let near = 0;
+    for (let i = 0; i < 300; i++) {
+      const long = 30 + rnd() * 60;
+      const wire = crumpled(rnd, long);
+      if (Math.abs(lengthFrom(sum(drops(rnd, wire, MEASURE)), MEASURE) / long - 1) < 0.03) near++;
+    }
+    expect(near).toBeGreaterThan(285);
+    expect(DROPS).toBe(1000);
+  });
+});
+
 describe('その場でためす', () => {
   /** What a run has to show for the answer in the list to be right, whatever the luck. */
   const holds: Record<string, (q: Quick) => boolean> = {};
@@ -353,6 +395,7 @@ describe('その場でためす', () => {
     ichimoji: (q: Quick) => q.kind === 'digits',
     daikon: (q: Quick) => q.kind === 'lines' && q.lines[0]!.at[0] === 100 && q.lines[0]!.at.at(-1) === 50,
     yukidama: (q: Quick) => { if (q.kind !== 'rows') return false; const [a, b, c, d, e, f] = q.rows.map((r) => mean(r.hits)); return a! > b! && c! > d! && f! > e! * 2; },
+    harigane: (q: Quick) => { if (q.kind !== 'lines') return false; const [a, b] = q.lines.map((l) => l.at.at(-1)!); return a! > 1800 && a! < 2020 && Math.abs(a! - b!) < a! * 0.08; },
     ari: (q: Quick) => { if (q.kind !== 'ant') return false; for (let i = 0; i < q.steps; i++) q.ant.step(); return q.ant.road !== null; },
     life: (q: Quick) => { if (q.kind !== 'worlds') return false; for (let i = 0; i < q.turns; i++) (q.a.step(), q.b.step()); return differ(q.a, q.b) > 40; },
   });

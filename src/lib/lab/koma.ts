@@ -69,6 +69,8 @@ const seat = (x: number, y: number, f: string) => box(x, y, 30, 24, f, 6);
 const net = (x: number, faces: string, f: string, ink: string) => grid(2, 3, (c, r, i) => `${box(x + c * 31, 14 + r * 38, 31, 38, f, 3)}${word(x + 15.5 + c * 31, 42 + r * 38, 25, faces[i]!, ink)}`);
 const die = (x: number, y: number, t: string, f: string, turn = 0, s = 50, ink = INK) => `<g transform="translate(${x} ${y}) rotate(${turn})">${box(-s / 2, -s / 2, s, s, f, 10)}${word(0, s * 0.27, s * 0.72, t, ink)}</g>`;
 const noodle = (d: string) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#b5a68f" stroke-width="6" stroke-linecap="round"/>`;
+/** Boards seen from above, three lines the same distance apart. */
+const boards = `<rect width="240" height="160" fill="#ecd3ad"/><path d="M0 40H240M0 88H240M0 136H240" stroke="#8a6239" stroke-width="4"/>`;
 const bowl = `<path d="M20 74h200q-6 70-64 76H84Q26 144 20 74z" fill="${HI}" ${EDGE}/>`;
 const lift = (floorNo: number, extra = '') => `${box(70, 8, 100, 144, WHITE, 2)}${Array.from({ length: 9 }, (_, i) => `<path d="M70 ${22.4 + i * 14.4}h100" stroke="${GREY}" stroke-width="2"/>`).join('')}<rect x="106" y="10" width="28" height="140" fill="${GREY}"/><rect x="108" y="${152 - floorNo * 14.4 + 1}" width="24" height="13" rx="3" fill="${HI}" stroke="${INK}" stroke-width="3"/>${extra}`;
 const crowd = (hit: (i: number) => boolean) => grid(11, 5, (c, r, i) => `<g transform="translate(${20 + c * 20} ${20 + r * 30})"><circle r="5.500" cy="-5" fill="${hit(i) ? HI : GREY}"${hit(i) ? ` stroke="${INK}" stroke-width="3"` : ''}/><rect x="-7" y="1" width="14" height="14" rx="5" fill="${hit(i) ? HI : GREY}"${hit(i) ? ` stroke="${INK}" stroke-width="3"` : ''}/></g>`);
@@ -205,6 +207,11 @@ const KOMA: Record<string, readonly string[]> = {
     `${floor()}${aim(188, 78, 42)}${thrower(34, '妹', '9')}${thrower(92, '兄', '8')}`,
     `${floor()}${aim(206, 100, 20)}${thrower(34, '妹', '3')}${thrower(92, '兄', '2')}`,
     `${floor()}${[0, 1].map((k) => `${Array.from({ length: 15 }, (_, i) => { const row = i < 5 ? 0 : i < 9 ? 1 : i < 12 ? 2 : i < 14 ? 3 : 4; const col = i - [0, 5, 9, 12, 14][row]!; return `<circle cx="${26 + k * 122 + row * 8.500 + col * 17}" cy="${130 - row * 15}" r="8.500" fill="${WHITE}" stroke="${INK}" stroke-width="3.500"/>`; }).join('')}${word(60 + k * 122, 40, 25, k ? '兄' : '妹')}`).join('')}`,
+  ],
+  harigane: [
+    `<path d="M30 24H210" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>${noodle('M38 100q14-40 34-16t4 30q-6 8 8 8 30-2 28-30t24-18q16 8 6 28t22 22q28-6 38-30')}${word(120, 54, 22, '30cm')}${word(120, 150, 22, '30cm')}`,
+    `${boards}<path d="M32 66l58 36" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>${noodle('M148 52q34-12 30 16t-30 22q-10 22 20 22t36-18')}<path d="M44 30v20M62 24v26M156 14v20M176 12v24" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>${word(120, 156, 24, '1000回')}`,
+    `${boards}${noodle('M30 104Q60 8 96 58T146 112Q170 122 174 60')}${[[36.3, 88], [115, 88], [173, 88]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="${HI}" stroke="${INK}" stroke-width="4"/>`).join('')}${word(214, 72, 40, '3')}`,
   ],
   ichimoji: [
     `${[['絵', 30, 26, 44, 56], ['文', 92, 44, 34, 38], ['音', 146, 14, 62, 68]].map(([t, x, y, w, h]) => `${box(x as number, y as number, w as number, h as number, WHITE, 4)}${word((x as number) + (w as number) / 2, (y as number) + (h as number) / 2 + 8, 22, t as string)}`).join('')}${floor(86)}${word(120, 132, 34, '48,213')}`,

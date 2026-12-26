@@ -1,5 +1,6 @@
 // The corner of a plastered room, as on the poster: two lamps throw the two shadows of the wooden solid on its two walls.
 import { cellOf, index } from './logic.js';
+import { THIN } from './moji.js';
 
 const TONES = {
   wood: { top: '#f7bd84', left: '#e8954f', right: '#b8672c', line: '#7a3f17' },
@@ -268,18 +269,21 @@ export function createView(canvas, biggest = 58) {
       const wide = Math.abs(Math.cos(view.yaw)) + Math.abs(Math.sin(view.yaw));
       // 影は1まいの形にしてから、ふちをぼかして1回で塗る
       g.beginPath();
-      const shade = (x, y, z) => {
+      const [ax, ay] = axis ? [Math.sin(view.yaw), Math.cos(view.yaw)] : [Math.cos(view.yaw), Math.sin(view.yaw)];
+      const shade = (x, y, z, thin) => {
         const p = turn(x + 0.5, y + 0.5)[axis];
-        g.rect(mid + (p - wide / 2) * q - 0.3, base - (z + 1) * q - 0.3, wide * q + 0.6, q + 0.6);
+        const u = thin ? Math.abs(ax) * (thin === 'x' ? THIN : 1) + Math.abs(ay) * (thin === 'y' ? THIN : 1) : wide;
+        g.rect(mid + (p - u / 2) * q - 0.3, base - (z + 1) * q - 0.3, u * q + 0.6, q + 0.6);
       };
       const done = new Set();
       for (let i = 0; i < block.size; i++)
         if (solid[i]) {
           const c = cellOf(block, i);
-          const spot = Math.round(turn(c.x, c.y)[axis] * 20) * 100 + c.z;
+          const thin = block.thin?.get(i);
+          const spot = Math.round(turn(c.x, c.y)[axis] * 20) * 100 + c.z + (thin === 'x' ? 0.3 : thin ? 0.6 : 0);
           if (done.has(spot)) continue;
           done.add(spot);
-          shade(c.x, c.y, c.z);
+          shade(c.x, c.y, c.z, thin);
         }
       for (const c of view.falling) if (c.z > -1.5) shade(c.x, c.y, c.z);
       g.fillStyle = INK;
@@ -396,6 +400,25 @@ export function createView(canvas, biggest = 58) {
     return c.z !== a.z ? null : c.x === a.x ? TONES.mate : c.y === a.y ? TONES.cross : null;
   }
 
+  /** 字の木は、ばらばらで宙にうく。1本ずつ、上から糸でつる。 */
+  function threads(cubes) {
+    const tops = new Map();
+    for (const c of cubes) if (c.i >= 0 && !(tops.get(c.y * 100 + c.x)?.z > c.z)) tops.set(c.y * 100 + c.x, c);
+    const far = view.lay.s * 7;
+    for (const c of tops.values()) {
+      const [x, y] = project(c.x + 0.5, c.y + 0.5, c.z + 1);
+      const fade = g.createLinearGradient(0, y, 0, y - far);
+      fade.addColorStop(0, 'rgb(26 23 20 / 0.42)');
+      fade.addColorStop(1, 'rgb(26 23 20 / 0)');
+      g.strokeStyle = fade;
+      g.lineWidth = 0.8;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(x, y - far);
+      g.stroke();
+    }
+  }
+
   /** state: { solid, holes, aim, time, still, names, sides, backed, mates, gone, glow, dark } */
   view.draw = (state) => {
     if (!block || !view.lay) return;
@@ -419,10 +442,11 @@ export function createView(canvas, biggest = 58) {
     const cubes = [];
     for (let i = 0; i < block.size; i++) if (there(i)) {
       const c = cellOf(block, i);
-      cubes.push({ ...c, i, d: depth(c.x, c.y, c.z) });
+      cubes.push({ ...c, i, d: depth(c.x, c.y, c.z), thin: block.thin?.get(i) });
     }
     for (const c of view.falling) cubes.push({ ...c, i: -1, d: depth(c.x, c.y, c.z) });
     cubes.sort((a, b) => a.d - b.d);
+    if (state.threads) threads(cubes);
     view.faces = [];
     g.lineJoin = 'round';
     for (const c of cubes) {
@@ -431,8 +455,8 @@ export function createView(canvas, biggest = 58) {
         const nx = c.x + f.n[0];
         const ny = c.y + f.n[1];
         const nz = c.z + f.n[2];
-        if (c.i >= 0 && nx >= 0 && ny >= 0 && nz >= 0 && nx < block.w && ny < block.d && nz < block.h && there(index(block, nx, ny, nz))) continue;
-        const pts = f.c.map((k) => project(c.x + k[0], c.y + k[1], c.z + k[2]));
+        if (c.i >= 0 && nx >= 0 && ny >= 0 && nz >= 0 && nx < block.w && ny < block.d && nz < block.h && !c.thin && there(index(block, nx, ny, nz)) && !block.thin?.has(index(block, nx, ny, nz))) continue;
+        const pts = f.c.map((k) => project(c.x + (c.thin === 'x' ? 0.5 + (k[0] - 0.5) * THIN : k[0]), c.y + (c.thin === 'y' ? 0.5 + (k[1] - 0.5) * THIN : k[1]), c.z + k[2]));
         quad(pts);
         g.fillStyle = paint(tones, f.tone);
         g.fill();

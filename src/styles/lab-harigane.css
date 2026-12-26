@@ -1,0 +1,50 @@
+/* まっすぐな針金と、曲げた針金: a floor, and the two counts under it, each on its own side. */
+.hg canvas {
+  border: 3px solid var(--on-hi);
+  border-radius: 4px;
+}
+.hg-floor {
+  height: clamp(300px, 48svh, 440px);
+}
+.hg-bench {
+  height: clamp(300px, 46svh, 420px);
+}
+.hg-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0;
+  text-align: center;
+}
+.hg-two > div {
+  padding: 10px 6px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+.hg-two dt {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.hg-two dd {
+  margin: 0;
+  font-weight: 700;
+}
+.hg-two b {
+  margin-right: 0.1em;
+  font-family: var(--display);
+  font-size: clamp(2rem, 7vw, 3.5rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+.hg-two small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.hg .lab-note {
+  max-width: 46em;
+}
+.lab-seg .hg-more {
+  border: 3px solid var(--text);
+}

@@ -4,6 +4,7 @@ import { STAGES, DAILY } from './forms.js';
 import { createView } from './view.js';
 import { play, setSound, wake } from './sound.js';
 import { createMatch, face, LADDER } from './match.js';
+import { createMoji } from './moji-play.js';
 
 const SLUG = 'mae-neko-yoko-sakana';
 const $ = (id) => document.getElementById(id);
@@ -140,6 +141,17 @@ const match = createMatch({
     go('result');
   },
 });
+const moji = createMoji({
+  $, view, play, go, say, calm: calmNow,
+  later: (fn, ms) => setTimeout(fn, ms),
+  show(m, yaw) {
+    block = m.block;
+    solid = m.solid;
+    open = aim = null;
+    if (yaw !== undefined) yawTo = yaw;
+    dirty = true;
+  },
+});
 function duel(foe) {
   wake();
   match.stop();
@@ -196,6 +208,7 @@ function setWork(w) {
 
 function title() {
   match.stop();
+  moji.leave();
   setWork(STAGES.find((s) => s.front === 'neko' && s.side === 'sakana'));
   solid = unpack(work.form, block.size);
   const t = todays();
@@ -252,7 +265,7 @@ function start(w) {
 let sayTimer = 0;
 function say(text, warn = false) {
   clearTimeout(sayTimer);
-  const at = $(screen === 'match' ? 'msg2' : 'msg');
+  const at = $(screen === 'match' ? 'msg2' : screen === 'moji' ? 'msg3' : 'msg');
   at.textContent = text;
   at.classList.toggle('warn', warn);
 }
@@ -464,7 +477,10 @@ function record() {
 const QUARTER = Math.PI / 2;
 function turnBy(k) {
   yawTo = (Math.round(yawTo / QUARTER) + k) * QUARTER;
-  if (calm.matches) view.yaw = yawTo;
+  if (calm.matches) {
+    view.yaw = yawTo;
+    moji.settled(yawTo);
+  }
   if (!duelling()) aim = null;
   dirty = true;
   play('turn');
@@ -528,7 +544,10 @@ function release(e, cancelled) {
   press = null;
   clearTimeout(p.hold);
   stopDrill();
-  if (p.moved) yawTo = Math.round(view.yaw / QUARTER) * QUARTER;
+  if (p.moved) {
+    yawTo = screen === 'moji' ? moji.snap(view.yaw) : Math.round(view.yaw / QUARTER) * QUARTER;
+    if (yawTo === view.yaw) moji.settled(yawTo);
+  }
   else if (p.face && !cancelled && screen === 'match') match.choose(p.face);
   else if (p.face && !p.held && !cancelled && screen === 'play') {
     if (tool === 'glue') glue(p.face);
@@ -577,7 +596,7 @@ function moveAim(dx, dy, put = aimAt) {
 }
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 window.addEventListener('keydown', (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement) return;
   if (!$('sheet').hidden) {
     if (e.key === 'Escape') help(false);
     return;
@@ -607,7 +626,8 @@ window.addEventListener('keydown', (e) => {
     }
   } else if (k === 'q') turnBy(-1);
   else if (k === 'e') turnBy(1);
-  else if (screen === 'match' && k === 'm') $('sound').click();
+  else if (screen === 'moji' && /^arrow(left|right)$/.test(k)) turnBy(k === 'arrowleft' ? -1 : 1);
+  else if ((screen === 'match' || screen === 'moji') && k === 'm') $('sound').click();
   else if (screen === 'match' && k === 'l') match.lamp();
   else if (screen === 'match' && k === 'u') match.peel();
   else if (screen !== 'play') return;
@@ -634,6 +654,12 @@ function help(on) {
 $('goDaily').addEventListener('click', () => start(todays()));
 $('goList').addEventListener('click', list);
 $('go').addEventListener('click', () => duel(nextFoe()));
+$('goMoji').addEventListener('click', () => {
+  wake();
+  moji.open();
+});
+$('mjL').addEventListener('click', () => turnBy(-1));
+$('mjR').addEventListener('click', () => turnBy(1));
 $('goTwo').addEventListener('click', () => duel(null));
 $('goWho').addEventListener('click', people);
 $('goHelp').addEventListener('click', () => help(true));
@@ -714,7 +740,7 @@ $('sound').addEventListener('click', () => {
 
 /* ---------- 動かす ---------- */
 function drawNow() {
-  view.draw({ solid, holes: open ?? (duelling() ? match.risk : null), aim, time, still: calm.matches, sides: screen !== 'title', names: nameOf, ...(duelling() ? { rows: !match.over, fall: match.fall, backed: match.backed, mates: match.mates, gone: match.gone, glow: match.glow, dark: match.dark } : null) });
+  view.draw({ solid, holes: open ?? (duelling() ? match.risk : null), aim, time, still: calm.matches, sides: screen !== 'title' && screen !== 'moji', threads: screen === 'moji', names: nameOf, ...(duelling() ? { rows: !match.over, fall: match.fall, backed: match.backed, mates: match.mates, gone: match.gone, glow: match.glow, dark: match.dark } : null) });
 }
 let last = 0;
 let hold = 1.8;
@@ -741,7 +767,10 @@ function frame(t) {
     dirty = true;
   } else if (!press?.moved && Math.abs(yawTo - view.yaw) > 1e-3) {
     view.yaw += (yawTo - view.yaw) * Math.min(1, dt * 11);
-    if (Math.abs(yawTo - view.yaw) < 0.004) view.yaw = yawTo;
+    if (Math.abs(yawTo - view.yaw) < 0.004) {
+      view.yaw = yawTo;
+      moji.settled(yawTo);
+    }
     dirty = true;
   }
   if (view.step(dt)) dirty = true;
@@ -754,5 +783,7 @@ new ResizeObserver(fit).observe(canvas);
 
 canvas.tabIndex = 0;
 title();
+const sent = moji.from();
+if (sent) moji.receive(sent);
 document.fonts?.load('20px kage', '前ねこ').then(() => (dirty = true), () => {});
 requestAnimationFrame(frame);

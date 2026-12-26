@@ -54,12 +54,14 @@ body {
 #room.aim { cursor: pointer; }
 #tools,
 #match,
+#moji,
 #result { grid-row: 3; }
 [data-screen='title'] #room { grid-row: 1 / 4; }
 .over,
 #list,
 #who,
 #match,
+#moji,
 #result,
 #bar,
 #tools { display: none; }
@@ -67,7 +69,9 @@ body {
 [data-screen='list'] #list,
 [data-screen='who'] #who { display: flex; }
 [data-screen='match'] #bar,
-[data-screen='match'] #match { display: flex; }
+[data-screen='match'] #match,
+[data-screen='moji'] #bar,
+[data-screen='moji'] #moji { display: flex; }
 [data-screen='play'] #bar,
 [data-screen='result'] #bar { display: flex; }
 [data-screen='play'] #tools { display: flex; }
@@ -169,7 +173,7 @@ h1 span { display: block; white-space: nowrap; }
 .t-menu {
   display: grid;
   gap: 8px;
-  width: min(100%, 420px);
+  width: min(100%, 460px);
 }
 .t-menu p {
   margin: 0;
@@ -184,6 +188,7 @@ h1 span { display: block; white-space: nowrap; }
   min-height: 54px;
   border-radius: 10px;
 }
+.t-menu .btn:not(.main) { background: #8a7a68; }
 .t-menu b { font-family: var(--head); font-weight: 400; font-size: 21px; white-space: nowrap; }
 .t-menu span { font-size: 13px; font-weight: 700; text-align: right; line-height: 1.35; }
 .small { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -264,6 +269,40 @@ h1 span { display: block; white-space: nowrap; }
 @media (max-width: 370px) { #yield, #peel, #lamp { padding: 0 5px; font-size: 13px; } .under { gap: 0; } }
 #lamp b { display: inline-block; min-width: 1.5em; margin-left: 4px; border-radius: 6px; background: var(--hi); color: var(--on-hi); }
 
+/* 字で作る */
+#moji {
+  position: relative;
+  justify-content: center;
+  padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+  background: var(--panel);
+  text-align: center;
+}
+#mjMake, #mjRead { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: min(100%, 440px); }
+#mjRead { gap: 10px; }
+#mjText {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 52px;
+  border: 0;
+  border-radius: 10px;
+  padding: 0 14px;
+  background: var(--text);
+  color: var(--on-hi);
+  font: 700 24px/1.2 inherit;
+  font-size: 24px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#mjText::placeholder { color: #857b6b; }
+#mjText:focus-visible, #mjUrl:focus-visible { outline: 3px solid var(--hi); outline-offset: 2px; }
+#mjUrl { min-height: 44px; min-width: 0; border: 0; border-radius: 10px; padding: 0 12px; font-size: 16px; user-select: text; -webkit-user-select: text; }
+#mjCount { min-width: 3.6em; font-size: 19px; text-align: right; font-variant-numeric: tabular-nums; }
+#moji .row .btn { flex: 1 1 0; }
+#moji .row #mjOther { flex: none; }
+@media (min-width: 760px) { #mjMake { display: flex; width: auto; gap: 18px; align-items: center; } #mjText { flex: 0 1 200px; } #mjMake .btn { min-width: 170px; } #moji .row #mjOther { min-width: 0; } }
+
+[data-screen='moji'] .h-play { display: none; }
+
 /* 作品の一覧 */
 #list {
   position: absolute;
@@ -328,6 +367,7 @@ h1 span { display: block; white-space: nowrap; }
   background: var(--panel);
 }
 #tools,
+#moji,
 #result { position: relative; }
 .msg {
   position: absolute;
@@ -464,6 +504,15 @@ h1 span { display: block; white-space: nowrap; }
   .weight { gap: 8px; }
   #marks li { padding-inline: 7px; }
 }
+/* 小さいスマホ: 木が見えるだけの高さを、ボタンの段からもらう */
+@media (max-height: 700px) and (orientation: portrait) {
+  .t-menu { gap: 6px; }
+  .t-menu p br { display: none; }
+  .t-menu .btn { min-height: 44px; padding-block: 4px; }
+  .small { flex-wrap: nowrap; }
+  .small button { flex: 1 1 auto; padding: 0 5px; font-size: 13px; white-space: nowrap; }
+  h1 { font-size: 40px; }
+}
 /* 横に広い画面: 道具は1列 */
 @media (min-width: 760px) {
   #tools { display: none; flex-flow: row wrap; justify-content: center; column-gap: 18px; }
@@ -480,7 +529,9 @@ h1 span { display: block; white-space: nowrap; }
   h1 { font-size: 34px; }
   #match { gap: 4px 12px; padding-block: 4px; }
   .over { padding-block: 10px; }
-  .t-menu { width: min(100%, 640px); grid-template-columns: 1fr 1fr; }
+  .t-menu { width: min(100%, 800px); grid-template-columns: 1fr 1fr 1fr; }
+  .t-menu .btn { padding-inline: 14px; }
+  .t-menu span { font-size: 13px; }
   .t-menu p { display: none; }
   .t-menu .btn { min-height: 48px; }
   .t-menu .small { grid-column: 1 / -1; justify-content: center; }

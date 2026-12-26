@@ -8,3 +8,4 @@
 - The list is in the order it is asked: plain questions with a large surprise first, the famous doors not among the first. Under the question stand all of them by their first picture, which may not tell the result.
 - `because` in the list is the reason in a line or two (a tester got all ten wrong, liked it, and was left with 「なぜ？」 every time). The verdict is the words 「当たり」「はずれ」: a cross on the corner of a picture was taken for a button that closes it.
 - Its picture for 「いま、何分ありますか」: `node scripts/ts.mjs scripts/lab-thumb.mts <slug>`, then `node scripts/pics.mjs`. Not everything needs luck: 「干した大根は何kg？」 is worked out kilo by kilo, and its run on `/lab/` steps along the share of water, not along the weight.
+- `harigane` (第478回): a drop counts every crossing, so the shape does not matter on average (2L/πd), only the spread: a bunched-up wire can be 5–9% off in 1000 drops. The page says so above 3% and lets one add another 1000; do not smooth it away.

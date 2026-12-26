@@ -10,6 +10,7 @@ import { buses, nextBus } from './bus';
 import { HOME, call, moment } from './erebeta';
 import { hang } from './daikon';
 import { grow, isLess } from './friends';
+import { DROPS, LONG as WIRE, crumpled, drops, straight } from './harigane';
 import { KINDS, collect } from './gacha';
 import { settle } from './hakushu';
 import { throwHands, winning } from './janken';
@@ -107,6 +108,10 @@ const RUN: Record<string, (rnd: Rnd, firsts: readonly number[]) => Quick> = {
     const row = (name: string, i: 0 | 1, near: number) => ({ name: `${name}　${THROWERS[i].name}`, hits: Uint8Array.from(throwAll(rnd, THROWERS[i], near, n), Number) });
     const mixed = (i: 0 | 1) => { const r = row('合わせて', i, FIRST[i] * 100); /* near and far by turns, or the bar would tell of the near ones first */ return { ...r, hits: Uint8Array.from(r.hits, (_, k) => r.hits[(k * 4007) % n]!) }; };
     return { kind: 'rows', head: '妹は遠い的、兄は近い的ばかり', rows: [row('近い的', 0, n), row('近い的', 1, n), row('遠い的', 0, 0), row('遠い的', 1, 0), mixed(0), mixed(1)], full: 1, line: 0, lineName: '', per: '投げた球のうち、当たった割合' };
+  },
+  harigane: (rnd) => {
+    const running = (w: Parameters<typeof drops>[1]) => { let n = 0; return [0, ...drops(rnd, w, DROPS).map((k) => (n += k))]; };
+    return { kind: 'lines', head: 'またいだ所を足していきます', lines: [{ name: 'まっすぐ', at: running(straight()) }, { name: '曲げた', at: running(crumpled(rnd, WIRE, 9)) }], from: 0, to: 2150, unit: 'か所', left: '1回め', right: '1000回め' };
   },
   tomodachi: (rnd) => {
     const t = grow(rnd, 400, 1);

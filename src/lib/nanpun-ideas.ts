@@ -194,6 +194,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'page:lab/erebeta', min: 4, feel: 'think', say: { hitori: '上りと下り、どちらが先か予想してから呼びます。', kodomo: '次は上りか下りか、当てっこしながら呼びます。', futari: '1人は低い階、1人は高い階に住んでくらべます。', minna: '全員で予想してから、1000回呼んでみます。' } },
   { ref: 'page:lab/hakushu', min: 3, feel: 'think', say: { hitori: '200人の拍手が合図なしでどうなるか。予想してから。', futari: '予想を言いあってから、強さを上げます。', minna: '見たあとで本当にみんなで手をたたいてみてください。' } },
   { ref: 'page:lab/yukidama', min: 3, feel: 'think', say: { hitori: '予想してから、2人の雪玉を的に分けて投げます。', futari: '1人が妹、1人が兄。どちらの的に何球投げるかで勝負します。', minna: '「兄が勝つことはある？」を全員で手をあげてから。' } },
+  { ref: 'page:lab/harigane', min: 3, feel: 'think', say: { hitori: '予想してから、2本の針金を1000回落とします。', futari: 'どちらが多いか言いあってから落とします。', minna: '「まっすぐ」か「曲げた」か手をあげてから落とします。' } },
   { ref: 'page:lab/daikon', min: 3, feel: 'think', say: { hitori: '何kgになるか予想してから、水を1kgずつぬきます。', futari: '何kgか言いあってから、軒下に干します。', minna: '全員の予想を聞いてから、98%まで干します。' } },
   { ref: 'page:lab/ichimoji', min: 3, feel: 'think', say: { hitori: '予想してから、1つずつ取り出して1文字めを見ます。', futari: '何%か言いあってから、1000個いっぺんに見ます。', minna: '全員の予想を聞いてから、1000個のボタンを押します。' } },
   { ref: 'page:lab/kiroku', min: 3, feel: 'think', say: { hitori: '鐘が鳴る回数を予想してから、くじを100枚引きます。', futari: '何回鳴るか言いあって、近いほうの勝ち。', minna: '全員で予想してから、100枚引きます。' } },

@@ -1,0 +1,407 @@
+---
+import LabPage from '../../components/LabPage.astro';
+import { DROPS, GAP, LONG, MEASURE, SHAPES } from '../../lib/lab/harigane';
+---
+
+<LabPage slug="harigane">
+  <section class="lab-stage hg" data-hg>
+    <h2>2本を落とす</h2>
+    <p class="lab-note">針金はどちらも{LONG}cm。床の線は{GAP}cmおきです。黄色い丸が、またいだ所です。</p>
+    <canvas class="hg-floor" data-floor role="img" aria-label="板の床を上から見た図。左にまっすぐな針金、右に曲げた針金が落ちる"></canvas>
+    <dl class="hg-two">
+      <div><dt>まっすぐな針金</dt><dd><b data-sum="0">0</b>か所<small>1回あたり<span data-each="0">−</span></small></dd></div>
+      <div><dt>曲げた針金</dt><dd><b data-sum="1">0</b>か所<small>1回あたり<span data-each="1">−</span></small></dd></div>
+    </dl>
+    <p class="lab-say" role="status" data-say>まだ落としていません。</p>
+    <div class="lab-row">
+      <button type="button" class="btn btn-hi" data-many>{DROPS}回落とす</button>
+      <button type="button" class="btn" data-one>1回落とす</button>
+    </div>
+    <div data-result></div>
+  </section>
+
+  <section class="lab-stage hg" data-mine>
+    <h2>自分で曲げる</h2>
+    <p class="lab-note">どう曲げても、長さは{LONG}cmのままです。</p>
+    <div class="lab-seg" role="group" aria-label="針金の形" data-shapes>
+      {SHAPES.map((s, i) => <button type="button" value={s.id} aria-pressed={i ? 'false' : 'true'}>{s.name}</button>)}
+      <button type="button" class="hg-more" data-bend>もっと曲げる</button>
+    </div>
+    <canvas class="hg-bench" data-bench role="img" aria-label="曲げた針金を上から見た図"></canvas>
+    <dl class="hg-two">
+      <div><dt>この形</dt><dd><b data-sum="0">−</b>か所</dd></div>
+      <div><dt>まっすぐな針金</dt><dd><b data-sum="1">−</b>か所</dd></div>
+    </dl>
+    <p class="lab-say" role="status" data-say>形を選んで、落としてみてください。</p>
+    <div class="lab-row"><button type="button" class="btn btn-hi" data-many>{DROPS}回落とす</button></div>
+    <div data-result></div>
+  </section>
+
+  <section class="lab-stage hg" data-measure>
+    <h2>落とすだけで長さをはかる</h2>
+    <p class="lab-note">くしゃくしゃの針金です。長さは30cmから90cmのどれか。ものさしを当てずに、{MEASURE}回落として、またいだ数だけで当てます。</p>
+    <canvas class="hg-bench" data-lump role="img" aria-label="くしゃくしゃの針金を上から見た図"></canvas>
+    <p class="lab-big"><span>はかった長さ</span><b data-guessed>？</b></p>
+    <p class="lab-say" role="status" data-say>この針金は何cmでしょう。</p>
+    <p class="lab-tally" data-sums></p>
+    <div class="lab-row">
+      <button type="button" class="btn btn-hi" data-many>落としてはかる</button>
+      <button type="button" class="btn" data-open hidden>ほどいてのばす</button>
+      <button type="button" class="btn" data-new hidden>別の針金にする</button>
+    </div>
+    <div data-result></div>
+  </section>
+
+  <Fragment slot="why">
+    <p>針金を、うんと短いかけらに切ったと考えてください。でたらめに落とすので、どのかけらも、いろいろな向きで、床のいろいろな所に来ます。針金のどこにあったかけらでも、線をまたぐ割合は同じです。</p>
+    <p>針金がまたいだ数は、かけらがまたいだ数の足し算です。足し算は、かけらをまっすぐつないでも、曲げてつないでも変わりません。だから、長さが同じなら、平均は同じになります。1回ごとの出かたは、形でちがいます。</p>
+    <p>では1回に平均いくつでしょう。直径が線の間隔と同じ10cmの輪は、どう落ちても、かならず2か所またぎます。この輪の長さは、間隔×円周率です。だから、ほかの形でも、平均は「長さ×2÷（間隔×円周率）」になります。円の話が入ってくるのは、ここです。</p>
+    <p>この話は「ビュフォンの針」といって、250年ほど前からあります。曲げても同じになるほうは「ビュフォンの麺」とも呼ばれます。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { fresh } from '../../lib/lab/rng';
+  import { DROPS, LONG, MEASURE, SHAPES, bend, crumpled, drops, fall, lengthFrom, straight, sum, unbent, crossings as crossingsOf, type Fall, type Wire } from '../../lib/lab/harigane';
+  import { INK, dot, dropped, floor, tag, wireOn } from '../../scripts/lab/harigane-draw';
+  import { done, hiLine, loop, onLook, reduced, tones } from '../../scripts/lab/kit';
+
+  /** Drops watched one at a time, seconds for each, and seconds for all the rest. */
+  const SLOW = 4;
+  const EACH = 0.75;
+  const REST = 3.5;
+
+  /** How many of `n` drops have been made after `t` seconds, and how far the newest of the slow ones has fallen. */
+  function at(t: number, n: number) {
+    if (t < SLOW * EACH) {
+      const k = Math.floor(t / EACH);
+      const air = Math.min(1, (t - k * EACH) / (EACH * 0.45));
+      return { out: k + 1, counted: air < 1 ? k : k + 1, air };
+    }
+    const s = Math.min(1, (t - SLOW * EACH) / REST);
+    const out = Math.min(n, SLOW + Math.round((n - SLOW) * s * s));
+    return { out, counted: out, air: 1 };
+  }
+
+  onPage('lab-harigane', (signal) => {
+    const first = document.querySelector<HTMLElement>('[data-hg]');
+    if (!first) return;
+    const rnd = fresh();
+    const parts = (root: HTMLElement) => ({
+      root,
+      say: root.querySelector<HTMLElement>('[data-say]')!,
+      key: root.querySelector<HTMLButtonElement>('[data-many]')!,
+      sums: [...root.querySelectorAll<HTMLElement>('[data-sum]')],
+    });
+    const each = (total: number, n: number) => (total / n).toFixed(2);
+
+    // ---- 1: the two side by side ----
+    {
+      const { root, say, key, sums } = parts(first);
+      const one = root.querySelector<HTMLButtonElement>('[data-one]')!;
+      const canvas = root.querySelector<HTMLCanvasElement>('[data-floor]')!;
+      const eachs = [...root.querySelectorAll<HTMLElement>('[data-each]')];
+      const wires: Wire[] = [straight(), crumpled(rnd, LONG, 9)];
+      /** Totals before the run that is going on, and drops made. */
+      const had = [0, 0];
+      let made = 0;
+      let falls: Fall[][] = [[], []];
+      let counts: number[][] = [[], []];
+      let running: [number[], number[]] = [[], []];
+      let shown = { out: 0, counted: 0, air: 1 };
+      let t = 0;
+
+      const draw = () => {
+        const scale = Math.min(canvas.clientHeight / 42, canvas.clientWidth / 68);
+        const f = floor(canvas, scale);
+        const { c, w, h } = f;
+        [0, 1].forEach((i) => {
+          const x = w * (i ? 0.75 : 0.25);
+          const fl = falls[i]![shown.out - 1];
+          if (fl) {
+            const n = dropped(c, wires[i]!, fl, x, h / 2, f.first, scale, shown.air);
+            if (shown.air >= 1) tag(c, `この回は${n}か所`, x, h - 14);
+          } else wireOn(c, wires[i]!.map(([px, py]) => [x + px * scale, h / 2 + py * scale]));
+          tag(c, i ? '曲げた' : 'まっすぐ', x, 22);
+        });
+      };
+      const numbers = () => {
+        const n = made + shown.counted;
+        [0, 1].forEach((i) => {
+          const total = had[i]! + (shown.counted ? running[i as 0 | 1][shown.counted - 1]! : 0);
+          sums[i]!.textContent = String(total);
+          eachs[i]!.textContent = n ? each(total, n) : '−';
+        });
+        if (n) say.textContent = `${n}回落としました。`;
+      };
+      const settle = (many: boolean) => {
+        numbers();
+        [0, 1].forEach((i) => (had[i] = had[i]! + sum(counts[i]!)));
+        made += counts[0]!.length;
+        falls = falls.map((l) => l.slice(-1));
+        counts = [[], []];
+        shown = { out: 1, counted: 0, air: 1 };
+        draw();
+        key.disabled = one.disabled = false;
+        if (many) {
+          const [a, b] = had as [number, number];
+          say.textContent = `${made}回で、まっすぐは${a}か所、曲げたほうは${b}か所。ちがいは${((Math.abs(a - b) / Math.max(a, b)) * 100).toFixed(1)}%です。`;
+          done(root);
+        }
+      };
+      let n = 0;
+      const run = loop(signal, (dt) => {
+        t += dt;
+        // One press of 「1回」 is one slow fall.
+        shown = n === 1 ? { out: 1, counted: t < EACH * 0.45 ? 0 : 1, air: Math.min(1, t / (EACH * 0.45)) } : at(t, n);
+        draw();
+        numbers();
+        if (shown.counted < n) return true;
+        settle(n > 1);
+        return false;
+      });
+      const go = (many: number) => {
+        n = many;
+        falls = wires.map(() => Array.from({ length: n }, () => fall(rnd)));
+        counts = [0, 1].map((i) => falls[i]!.map((f) => crossingsOf(wires[i]!, f)));
+        running = counts.map((l) => { let s = 0; return l.map((k) => (s += k)); }) as [number[], number[]];
+        key.disabled = one.disabled = true;
+        t = 0;
+        if (reduced()) {
+          shown = { out: n, counted: n, air: 1 };
+          draw();
+          settle(n > 1);
+        } else run.start();
+      };
+      key.addEventListener('click', () => go(DROPS));
+      one.addEventListener('click', () => go(1));
+      onLook(canvas, signal, draw);
+    }
+
+    // ---- 2: bent by hand ----
+    {
+      const root = document.querySelector<HTMLElement>('[data-mine]')!;
+      const { say, key, sums } = parts(root);
+      const canvas = root.querySelector<HTMLCanvasElement>('[data-bench]')!;
+      const picks = [...root.querySelectorAll<HTMLButtonElement>('[data-shapes] button')];
+      let wire: Wire = SHAPES[0].make();
+      let falls: Fall[] = [];
+      let running: number[] = [];
+      let flat: number[] = [];
+      /** Drops already made with this shape: pressing again adds to them, until the shape is changed. */
+      let had = 0;
+      const before = [0, 0];
+      let shown = { out: 0, counted: 0, air: 1 };
+      let t = 0;
+      const draw = () => {
+        // A wire at rest is shown large; dropped, the floor steps back so that it lands inside the picture.
+        const reach = Math.max(...wire.map((p) => Math.hypot(p[0], p[1])));
+        const scale = Math.min(canvas.clientWidth, canvas.clientHeight) / (2 * reach + 12);
+        const f = floor(canvas, scale);
+        const { c, w, h } = f;
+        const fl = falls[shown.out - 1];
+        if (fl) {
+          const n = dropped(c, wire, fl, w / 2, h / 2, f.first, scale, shown.air);
+          if (shown.air >= 1) tag(c, `この回は${n}か所`, w / 2, h - 14);
+        } else wireOn(c, wire.map(([px, py]) => [w / 2 + px * scale, h / 2 + py * scale]), 7);
+        tag(c, `長さ${LONG}cm`, 0, 22);
+      };
+      const reset = () => {
+        falls = [];
+        running = [];
+        flat = [];
+        had = 0;
+        key.textContent = `${DROPS}回落とす`;
+        shown = { out: 0, counted: 0, air: 1 };
+        sums.forEach((s) => (s.textContent = '−'));
+        say.textContent = 'この形で、落としてみてください。';
+        draw();
+      };
+      const lock = (on: boolean) => [key, ...picks].forEach((b) => (b.disabled = on));
+      for (const b of picks) {
+        b.addEventListener('click', () => {
+          const shape = SHAPES.find((s) => s.id === b.value);
+          wire = shape ? shape.make() : bend(rnd, wire);
+          if (shape) picks.forEach((o) => o.hasAttribute('aria-pressed') && o.setAttribute('aria-pressed', String(o === b)));
+          else picks.forEach((o) => o.hasAttribute('aria-pressed') && o.setAttribute('aria-pressed', 'false'));
+          reset();
+        });
+      }
+      const numbers = () => [running, flat].forEach((l, i) => (sums[i]!.textContent = String((had ? before[i]! : 0) + (shown.counted ? l[shown.counted - 1]! : 0))));
+      const end = () => {
+        const [a, b] = [(had ? before[0]! : 0) + running.at(-1)!, (had ? before[1]! : 0) + flat.at(-1)!];
+        had += DROPS;
+        [before[0], before[1]] = [a, b];
+        running = flat = [];
+        const off = (Math.abs(a - b) / Math.max(a, b)) * 100;
+        say.textContent = `${had}回で、この形は${a}か所、まっすぐは${b}か所。ちがいは${off.toFixed(1)}%です。${off > 3 ? '固まった形は1回ごとのばらつきが大きいので、回数をふやしてみてください。' : ''}`;
+        key.textContent = `もう${DROPS}回落とす`;
+        lock(false);
+        done(root);
+      };
+      const run = loop(signal, (dt) => {
+        t += dt;
+        shown = at(t, DROPS);
+        draw();
+        numbers();
+        if (shown.counted < DROPS) return true;
+        end();
+        return false;
+      });
+      key.addEventListener('click', () => {
+        const total = (l: number[]) => { let s = 0; return l.map((k) => (s += k)); };
+        falls = Array.from({ length: DROPS }, () => fall(rnd));
+        running = total(falls.map((f) => crossingsOf(wire, f)));
+        flat = total(drops(rnd, straight(), DROPS));
+        lock(true);
+        say.textContent = '落としています。';
+        t = 0;
+        if (reduced()) {
+          shown = { out: DROPS, counted: DROPS, air: 1 };
+          draw();
+          numbers();
+          end();
+        } else run.start();
+      });
+      onLook(canvas, signal, draw);
+    }
+
+    // ---- 3: a length from nothing but the count ----
+    {
+      const root = document.querySelector<HTMLElement>('[data-measure]')!;
+      const { say, key } = parts(root);
+      const canvas = root.querySelector<HTMLCanvasElement>('[data-lump]')!;
+      const openKey = root.querySelector<HTMLButtonElement>('[data-open]')!;
+      const newKey = root.querySelector<HTMLButtonElement>('[data-new]')!;
+      const big = root.querySelector<HTMLElement>('[data-guessed]')!;
+      const tally = root.querySelector<HTMLElement>('[data-sums]')!;
+      let long = 0;
+      let wire: Wire = [];
+      let falls: Fall[] = [];
+      let running: number[] = [];
+      let out = 0;
+      /** 0: as it lay. 1: opened out along the ruler. */
+      let open = 0;
+      let t = 0;
+      const guess = () => lengthFrom(running[out - 1]!, out);
+
+      const draw = () => {
+        const reach = Math.max(...wire.map((p) => Math.hypot(p[0], p[1])));
+        const scale = Math.min(canvas.clientWidth, canvas.clientHeight) / (2 * reach + 12);
+        if (!open) {
+          const f = floor(canvas, scale);
+          const { c, w, h } = f;
+          const fl = out && out < MEASURE ? falls[out - 1] : undefined;
+          if (fl) dropped(c, wire, fl, w / 2, h / 2, f.first, scale);
+          else wireOn(c, wire.map(([px, py]) => [w / 2 + px * scale, h / 2 + py * scale]), 7);
+          return;
+        }
+        const f = floor(canvas, scale);
+        const { c, w, h } = f;
+        const rule = (w - 32) / 100;
+        const y = h - 74;
+        c.globalAlpha = Math.min(1, open * 1.4);
+        c.fillStyle = '#fff';
+        c.fillRect(0, y - 4, w, h - y + 4);
+        c.fillStyle = INK;
+        c.textAlign = 'center';
+        for (let cm = 0; cm <= 100; cm += 1) c.fillRect(16 + cm * rule - 0.5, y - 4, 1, cm % 10 ? (cm % 5 ? 5 : 9) : 16);
+        c.font = `700 ${w < 500 ? 11 : 14}px ${getComputedStyle(document.body).fontFamily}`;
+        for (let cm = 0; cm <= 100; cm += 10) c.fillText(String(cm), 16 + cm * rule, y + 28);
+        c.globalAlpha = 1;
+        // The bends open while the whole of it goes down to the ruler and shrinks to the ruler's measure.
+        const e = open * open * (3 - 2 * open);
+        const size = scale + (rule - scale) * e;
+        const [mx, my] = [w / 2 + (16 + (long / 2) * rule - w / 2) * e, h / 2 + (y - 16 - h / 2) * e];
+        wireOn(c, unbent(wire, e).map(([px, py]) => [mx + px * size, my + py * size]), 7);
+        if (open < 1) return;
+        const mine = 16 + guess() * rule;
+        hiLine(c, tones(canvas), 4, () => { c.moveTo(mine, y - 52); c.lineTo(mine, y + 2); });
+        dot(c, 16 + long * rule, y - 16, 5);
+        tag(c, `はかった ${guess().toFixed(1)}cm`, mine, y - 66);
+        tag(c, `本当 ${long.toFixed(1)}cm`, 16 + long * rule, y + 56);
+      };
+      const make = () => {
+        long = Math.round(300 + rnd() * 600) / 10;
+        wire = crumpled(rnd, long);
+        out = open = 0;
+        big.textContent = '？';
+        tally.textContent = '';
+        say.textContent = 'この針金は何cmでしょう。';
+        key.hidden = false;
+        key.disabled = false;
+        openKey.hidden = newKey.hidden = true;
+        draw();
+      };
+      const numbers = () => {
+        big.textContent = `${guess().toFixed(1)}cm`;
+        tally.textContent = `1回あたり${each(running[out - 1]!, out)}か所 × 3.14 × 10cm ÷ 2（${out}回で${running[out - 1]}か所）`;
+      };
+      const end = () => {
+        say.textContent = `${MEASURE}回落として、約${guess().toFixed(1)}cmと出ました。本当でしょうか。`;
+        key.hidden = true;
+        openKey.hidden = false;
+        openKey.disabled = false;
+        done(root);
+      };
+      const told = () => {
+        const off = Math.abs(guess() - long);
+        say.textContent = `本当の長さは${long.toFixed(1)}cm。ずれは${off.toFixed(1)}cm（長さの${((off / long) * 100).toFixed(1)}%）でした。`;
+        openKey.hidden = true;
+        newKey.hidden = false;
+      };
+      const run = loop(signal, (dt) => {
+        t += dt;
+        const s = Math.min(1, t / 4);
+        out = Math.max(1, Math.round(MEASURE * s * s));
+        numbers();
+        draw();
+        if (s < 1) return true;
+        end();
+        return false;
+      });
+      const unroll = loop(signal, (dt) => {
+        open = Math.min(1, open + dt / 2.6);
+        draw();
+        if (open < 1) return true;
+        told();
+        return false;
+      });
+      key.addEventListener('click', () => {
+        falls = Array.from({ length: MEASURE }, () => fall(rnd));
+        let s = 0;
+        running = falls.map((f) => (s += crossingsOf(wire, f)));
+        key.disabled = true;
+        say.textContent = '落としています。';
+        t = 0;
+        if (reduced()) {
+          out = MEASURE;
+          numbers();
+          draw();
+          end();
+        } else run.start();
+      });
+      openKey.addEventListener('click', () => {
+        openKey.disabled = true;
+        if (reduced()) {
+          open = 1;
+          draw();
+          told();
+        } else {
+          open = 0.001;
+          unroll.start();
+        }
+      });
+      newKey.addEventListener('click', make);
+      make();
+      onLook(canvas, signal, draw);
+    }
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/lab.css';
+  @import '../../styles/lab-why.css';
+  @import '../../styles/lab-harigane.css';
+</style>

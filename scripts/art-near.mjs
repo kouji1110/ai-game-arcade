@@ -25,13 +25,14 @@ await new Promise((done) => server.listen(0, '127.0.0.1', done));
 const browser = await chromium.launch();
 const jobs = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(SPOTS);
 
-async function pictureOf(slug, { seed, still, meet }) {
+// `at` holds a moment of a picture that moves or follows the clock; `open` takes one thing out to look at (a stamp).
+async function pictureOf(slug, { seed, still, meet, at, open }) {
   const work = JSON.parse(readFileSync(join(root, 'art', slug, 'work.json'), 'utf8'));
   if (work.prints) return sharp(join(root, 'art', slug, 'prints', `${String(seed).padStart(4, '0')}.jpg`)).toBuffer();
   const [w, h] = work.aspectRatio.split(':').map(Number);
   const width = w >= h ? 1000 : 750;
   const page = await browser.newPage({ viewport: { width, height: Math.round((width * h) / w) }, deviceScaleFactor: 3 });
-  await page.goto(`http://127.0.0.1:${server.address().port}/art/${slug}/?seed=${seed}${still ? '&still' : ''}${meet ? '&meet' : ''}`);
+  await page.goto(`http://127.0.0.1:${server.address().port}/art/${slug}/?seed=${seed}${still ? '&still' : ''}${meet ? '&meet' : ''}${at === undefined ? '' : `&at=${at}`}${open ? `&open=${open}` : ''}`);
   await page.waitForTimeout(3000);
   const shot = await page.screenshot();
   await page.close();

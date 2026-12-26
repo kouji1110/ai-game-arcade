@@ -246,7 +246,13 @@ function targets(): string {
   const ball = (x: number, y: number, r: number) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`;
   return `${ground('#3a74ab')}${target(262, 70, 26)}${target(148, 92, 56)}<path d="M0 168Q90 146 180 164T320 156V200H0Z" fill="#fff"/>${ball(38, 124, 22)}${ball(66, 70, 13)}${ball(176, 76, 15)}${ball(214, 38, 8)}<path d="M176 56l5-15M193 64l13-9M160 62l-11-11" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`;
 }
+/** A straight wire and a coiled one on a wooden floor: nothing says which crosses more. */
+function wires(): string {
+  const wire = (d: string) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${PALE}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `${ground('#c98d4e')}<path d="M0 46H320M0 102H320M0 158H320" stroke="#6b4526" stroke-width="5"/><path d="M70 0V46M236 46V102M118 102V158M270 158V200" stroke="#6b4526" stroke-width="3"/>${wire('M34 168L150 26')}${wire('M196 62q52-34 76 4t-22 46q-52 8-40-28t50-6q34 46-6 72t-72 4q-22-22 4-32t34 12')}`;
+}
 const ART: Record<string, () => string> = {
+  harigane: wires,
   daikon: eaves,
   yukidama: targets,
   janken: threeHands,
