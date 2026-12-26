@@ -1,0 +1,40 @@
+<!-- ウェンディ: 野犬よけの柵の金網が、遠ぼえする野犬の形になっている。腹のところに門が一つあって、少しあいている -->
+<style>
+body{--h:oklch(0.6 0.15 248);--d:oklch(0.36 0.09 248);background:#f3efe3;color:#14181a}
+h1{position:absolute;left:30px;top:30px;font:900 96px/1 "Zen Kaku Gothic New";color:#14181a;margin:0;letter-spacing:-.02em}
+p{position:absolute;right:34px;top:142px;text-align:right;font:900 19px/1.5 "Zen Kaku Gothic New";color:#14181a}
+</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <filter id="cut" x="-.05" y="-.05" width="1.1" height="1.1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="17" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6"/></filter>
+    <filter id="ink" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 1.6 -.92"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <filter id="wood" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".006 .3" numOctaves="2" seed="12"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 4 -2.200"/></filter>
+    <clipPath id="dog"><path id="dogp" d="M96 212L186 262C204 246 226 238 246 240L300 196L302 268C322 296 330 330 338 356C400 392 446 470 452 560C470 640 500 660 560 640C556 700 500 724 440 704L436 716H196L200 676L236 664C240 600 214 560 206 500C196 440 214 400 224 372C206 352 190 340 176 334L92 292L148 274z"/></clipPath>
+    <clipPath id="low"><rect x="-20" y="600" width="640" height="116"/></clipPath>
+  </defs>
+  <g filter="url(#cut)"><g id="all"></g></g>
+  <rect width="600" height="800" filter="url(#wood)" opacity=".12"/>
+  <rect width="600" height="800" fill="#f3efe3" filter="url(#ink)" opacity=".4"/>
+</svg>
+<h1>ウェンディ</h1><p>1972年<br>オーストラリア</p>
+<script>
+const I='#14181a',P='#f3efe3',H='var(--h)',D='var(--d)';
+const dog=document.getElementById('dogp').getAttribute('d');
+// 金網（六角の目）
+const net=(s,w,c,y0)=>{let p='';const k=s*.5,v=s*.87;for(let r=0;r<40;r++)for(let q=0;q<26;q++){const x=q*s*3+(r%2?s*1.5:0)-30,y=y0+r*v;if(y>820)continue;p+=`M${x} ${y}l${k} ${-v}h${s}l${k} ${v}l${-k} ${v}h${-s}z`}return `<path d="${p}" fill="none" stroke="${c}" stroke-width="${w}"/>`};
+let h=`<rect x="-20" y="716" width="640" height="110" fill="${I}"/>`;
+// 月と、鳴き声
+h+=`<circle cx="470" cy="330" r="92" fill="${H}"/>`;
+for(let i=0;i<3;i++)h+=`<path d="M${66-i*24} ${206-i*8}Q${40-i*24} ${252} ${64-i*24} ${300+i*8}" fill="none" stroke="${I}" stroke-width="9" stroke-linecap="round"/>`;
+// 左右へのびる柵
+h+=`<g clip-path="url(#low)">${net(17,4,I,600)}</g><path d="M-20 602H620M-20 660H620" stroke="${I}" stroke-width="6"/>`;
+for(const x of [40,130,570])h+=`<path d="M${x} 580V730" stroke="${I}" stroke-width="15"/>`;
+// 犬
+h+=`<path d="${dog}" fill="${I}" stroke="${P}" stroke-width="16" stroke-linejoin="round"/><g clip-path="url(#dog)">${net(17,4.5,P,196)}</g><path d="${dog}" fill="none" stroke="${I}" stroke-width="13" stroke-linejoin="round"/>`;
+h+=`<path d="M214 276Q232 264 246 280" fill="none" stroke="${I}" stroke-width="22" stroke-linecap="round"/><path d="M212 278Q232 264 248 282" fill="none" stroke="${P}" stroke-width="8" stroke-linecap="round"/>`;
+// 腹の門（少しあいている）
+h+=`<rect x="268" y="500" width="130" height="216" fill="${H}" stroke="${I}" stroke-width="10"/><path d="M268 716L398 716L398 690L268 690z" fill="${D}"/>`;
+h+=`<path d="M398 496L306 526V744L398 718z" fill="${P}" stroke="${I}" stroke-width="11" stroke-linejoin="round"/><path d="M398 570L306 600M398 644L306 672M306 744L398 570" stroke="${I}" stroke-width="8"/><path d="M306 630h-26v18" fill="none" stroke="${I}" stroke-width="8"/>`;
+for(let i=0;i<9;i++)h+=`<path d="M${20+i*70} ${752+(i%3)*14}h${34+(i%2)*20}" stroke="${H}" stroke-width="6" stroke-linecap="round"/>`;
+all.innerHTML=h;
+</script>
