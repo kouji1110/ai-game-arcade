@@ -4439,5 +4439,14 @@
   "result": null,
   "settled": null,
   "reason": ""
+ },
+ {
+  "made": 469,
+  "due": 499,
+  "text": "第499回までに、町の地図の「前の町」の、空いている10の区画のうち3つ以上に家が建っている",
+  "forecast": 55,
+  "result": null,
+  "settled": null,
+  "reason": ""
  }
 ]

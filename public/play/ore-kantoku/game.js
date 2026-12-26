@@ -3,6 +3,7 @@ import { ALL, BENCH, GAMES, USUAL, good, lineup, mirror, setup, who } from './te
 import { THEIRS } from './theirs.js';
 import { MARK, ball, fit, font, key, marks, pitch } from './draw.js';
 import { play, sound } from './sound.js';
+import { ODD, TIP, foeLine } from './aite.js';
 
 const $ = (id) => document.getElementById(id);
 const SLUG = 'ore-kantoku', app = $('app'), canvas = $('c'), c = canvas.getContext('2d');
@@ -30,7 +31,7 @@ function keep() {
 sound.on = !save.mute;
 
 /* ---- いま ---- */
-let n = 0, game = GAMES[0], mode = 'tv', m = null, v = null, board = {}, sel = null, sub = null, fast = false, raf = 0, last = 0, bank = 0, note = '', noteUntil = 0, seen = 0, flash = null, cheer = { until: 0 }, drag = null, count = null, live = null, calls = 0;
+let n = 0, game = GAMES[0], mode = 'tv', m = null, v = null, board = {}, sel = null, sub = null, fast = false, raf = 0, last = 0, bank = 0, note = '', noteUntil = 0, seen = 0, flash = null, cheer = { until: 0 }, drag = null, count = null, live = null, calls = 0, look = null;
 const foes = () => (game.mirror ? mirror(save.board[game.mirror] ?? USUAL) : game.them);
 const show = (name) => { app.dataset.screen = name; };
 const aim = (g) => (g.aim === 'win' ? (g.score[0] > g.score[1] ? 'にげきった' : '勝った') : g.score[0] < g.score[1] ? '追いついた' : '負けなかった');
@@ -54,7 +55,7 @@ function hud() {
 /* ---- テレビで見る ---- */
 function start(i) {
   n = i; game = GAMES[i];
-  mode = 'tv'; sel = sub = null; fast = false; count = null; calls = 0;
+  mode = 'tv'; sel = sub = look = null; fast = false; count = null; calls = 0;
   m = open({ ...setup(game, game.board, foes()), seed: 1000 + 7 * (i + 2) });
   seen = 0; note = '';
   show('field');
@@ -69,14 +70,14 @@ function claim() {
   play.shout();
   // 2回めからは、説明をくりかえさない
   if (Object.values(save.tries).some(Boolean)) { plan(); return tell(`監督が、帰りました。<br /><b>${aimLine()}</b>ように置いてください`, 1e9); }
-  sheet(`<h2 id="cardTitle">監督が、帰りました。</h2><ol><li>選手のボタンを引っぱって、好きな所に置く</li><li>ひかえの3人は、押してから、かわる人を押す</li><li>置いた所が、その人の持ち場。ボタンの下の線は、残っている体力</li></ol><button class="btn main" id="shut">笛をうけとる</button>`, plan);
+  sheet(`<h2 id="cardTitle">監督が、帰りました。</h2><ol><li>選手のボタンを引っぱって、好きな所に置く</li><li>ひかえの3人は、押してから、かわる人を押す</li><li>置いた所が、その人の持ち場。ボタンの下の線は、残っている体力</li><li>${TIP}</li></ol><button class="btn main" id="shut">笛をうけとる</button>`, plan);
 }
 
 /* ---- 置く ---- */
 const start0 = () => (save.board[game.id] ? structuredClone(save.board[game.id]) : structuredClone(game.board));
 function plan() {
   cancelAnimationFrame(raf);
-  mode = 'board'; m = null; sel = sub = null;
+  mode = 'board'; m = null; sel = sub = look = null;
   board = start0();
   show('field'); size(); hands(); hud(); paint();
 }
@@ -85,7 +86,7 @@ function hands() {
   // 10人の試合では、休む人も1人ふえる
   $('bench').innerHTML = rest.map((p) => `<button class="sub" data-id="${p.id}" aria-pressed="${sub === p.id}"><i>${p.id}</i><span>${p.job}</span></button>`).join('');
   for (const b of $('bench').children) {
-    b.addEventListener('click', () => { if (carried) { carried = false; return; } play.key(); sub = sub === b.dataset.id ? null : b.dataset.id; sel = null; hands(); paint(); });
+    b.addEventListener('click', () => { if (carried) { carried = false; return; } play.key(); sub = sub === b.dataset.id ? null : b.dataset.id; sel = look = null; hands(); paint(); });
     // 引っぱって、かわる人の上ではなしてもよい
     b.addEventListener('pointerdown', (e) => {
       carried = false;
@@ -99,16 +100,19 @@ function hands() {
     });
   }
   $('hands').innerHTML = `<button class="btn" id="undo">監督の形</button><button class="btn" id="usual">ふだんの形</button><button class="btn main" id="kick">これでいく</button>`;
-  $('undo').addEventListener('click', () => { play.key(); board = structuredClone(game.board); sel = sub = null; hands(); paint(); });
-  $('usual').addEventListener('click', () => { play.key(); board = structuredClone(USUAL); if (game.men) delete board['茶']; sel = sub = null; hands(); paint(); });
+  $('undo').addEventListener('click', () => { play.key(); board = structuredClone(game.board); sel = sub = look = null; hands(); paint(); });
+  $('usual').addEventListener('click', () => { play.key(); board = structuredClone(USUAL); if (game.men) delete board['茶']; sel = sub = look = null; hands(); paint(); });
   $('kick').addEventListener('click', go);
   told();
 }
 function told() {
+  if (look) return say(foeSays(look));
   const p = who(sub ?? sel ?? '');
   if (!p) return say(`${game.now}<br /><b>${aimLine()}</b>ように置いてください`);
   say(`<b>${p.job}</b>。${p.say}${sub ? '<br />だれと交代しますか' : ''}`);
 }
+const foeSays = (id) => { const [name, line] = foeLine(game, id); return `<b>${name}</b>。${line}`; };
+const odd = (p) => Boolean(ODD[game.id]?.includes(p.id));
 const aimLine = () => (game.aim === 'win' ? (game.score[0] > game.score[1] ? 'にげきれる' : '勝てる') : game.score[0] < game.score[1] ? '追いつける' : '負けない');
 const at = (e) => { const b = canvas.getBoundingClientRect(); return [(e.clientX - b.left - v.x) / v.k, (e.clientY - b.top - v.y) / v.k]; };
 const inside = (id, [x, y]) => (id === '湯' ? [Math.max(24, Math.min(44, x)), Math.max(90, Math.min(97, y))] : [Math.max(3, Math.min(PW - 3, x)), Math.max(6, Math.min(94, y))]);
@@ -119,11 +123,17 @@ function nearest(x, y, px) {
   for (const [id, q] of Object.entries(board)) { const w = Math.hypot(q[0] - x, q[1] - y); if (w < d) { d = w; best = id; } }
   return best;
 }
+/** 指の下の相手（直径44pxぶん） */
+function foeAt(x, y) {
+  let best = null, d = 22 / v.k;
+  for (const p of mode === 'board' ? foes() : m.them) { const w = Math.hypot(p.x - x, p.y - y); if (w < d) { d = w; best = p.id; } }
+  return best;
+}
 function swap(out) {
   if (out === '湯') { play.no(); return tell('湯は、ゴールの番です。かわれません'); }
   play.drop();
   board[sub] = board[out]; delete board[out];
-  sel = sub; sub = null;
+  sel = sub; sub = look = null;
   hands(); paint();
 }
 canvas.addEventListener('pointerdown', (e) => {
@@ -131,10 +141,15 @@ canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   const [x, y] = at(e);
   if (mode === 'live') return point(x, y);
+  // テレビを見ているあいだも、相手は押せる
+  if (mode === 'tv') { const f = foeAt(x, y); if (f) { play.key(); look = f; tell(foeSays(f), 3200); paint(); } return; }
   if (mode !== 'board') return;
   const best = nearest(x, y, sub ? 46 : 28);
-  if (sub) { if (best) swap(best); return; }
-  sel = best;
+  // こちらの選手が近ければ、いつも先
+  const f = best ? null : foeAt(x, y);
+  if (sub) { if (best) swap(best); else if (f) { play.key(); look = f; told(); paint(); } return; }
+  sel = best; look = f;
+  if (f) play.key();
   if (best) { play.key(); drag = { id: best, dx: board[best][0] - x, dy: board[best][1] - y }; try { canvas.setPointerCapture(e.pointerId); } catch { /* なくても動く */ } }
   told(); paint();
 });
@@ -148,15 +163,20 @@ for (const k of ['pointerup', 'pointercancel']) canvas.addEventListener(k, () =>
 
 /* ---- 試合 ---- */
 function point(x, y) {
+  const f = foeAt(x, y);
   const p = shout(m, Math.max(0, Math.min(PW, x)), Math.max(0, Math.min(PH, y)));
+  // 相手の上を押しても、声はいつもどおり届く。ことばは、その人の紹介
+  look = f;
+  if (!p && f) { play.key(); return tell(foeSays(f), 3200); }
   if (!p) { play.no(); return tell(m.voice ? 'だれも行けません' : '声が、もう出ません'); }
   play.shout(); calls++;
   flash = { x, y, until: performance.now() + 700 };
+  if (f) return tell(foeSays(f), 3200);
   tell(`「${p.job}、そこ！」<br />${m.voice ? `声は、あと${m.voice}回` : '声が、かれました'}`);
 }
 function go() {
   save.board[game.id] = structuredClone(board); keep();
-  mode = 'live'; sel = sub = null; fast = false; flash = null; note = ''; seen = 0; calls = 0;
+  mode = 'live'; sel = sub = look = null; fast = false; flash = null; note = ''; seen = 0; calls = 0;
   const them = foes();
   m = open({ ...setup(game, board, them), seed: 1 + Math.floor(Math.random() * 1e6) });
   begin(setup(game, board, them), game.mirror ? setup(game, game.board, them) : null);
@@ -239,11 +259,11 @@ function paint() {
   c.clearRect(0, 0, v.w, v.h);
   pitch(c, v);
   if (mode === 'board') {
-    foes().forEach((p, i) => key(c, v, { ...p, side: 1, word: game.mirror ? p.id.slice(1) : '', i }, { faint: true }));
+    foes().forEach((p) => key(c, v, { ...p, side: 1, word: game.mirror ? p.id.slice(1) : '' }, { faint: p.id !== look, on: p.id === look, odd: odd(p) }));
     for (const [id, [x, y]] of Object.entries(board).sort(([a], [b]) => (a === sel) - (b === sel))) key(c, v, { ...who(id), x, y, side: 0 }, { on: id === sel || Boolean(sub && id !== '湯') });
     return;
   }
-  for (const p of m.them) key(c, v, game.mirror ? { ...p, word: p.id.slice(1) } : p);
+  for (const p of m.them) key(c, v, game.mirror ? { ...p, word: p.id.slice(1) } : p, { on: p.id === look && performance.now() < noteUntil, odd: odd(p) });
   for (const p of m.me) key(c, v, p, { call: p.call > 0 });
   ball(c, v, m.ball, Boolean(m.ball.h));
   const left = cheer.until - performance.now();
@@ -343,7 +363,7 @@ function photo(a, b, head) {
   x.fillStyle = '#ecb196'; for (let i = 0; i < 1280; i += 30) x.fillRect(i, 0, 7, 800);
   const f = fit(560, 780); f.x += 20; f.y += 10;
   pitch(x, f);
-  foes().forEach((p) => key(x, f, { ...p, side: 1, word: game.mirror ? p.id.slice(1) : '' }, { faint: true }));
+  foes().forEach((p) => key(x, f, { ...p, side: 1, word: game.mirror ? p.id.slice(1) : '' }, { faint: true, odd: odd(p) }));
   for (const [id, [px, py]] of Object.entries(save.board[game.id])) key(x, f, { ...who(id), x: px, y: py, side: 0 });
   x.fillStyle = '#17211c'; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
   font(x, 44);
@@ -399,12 +419,15 @@ addEventListener('keydown', (e) => {
   if (e.key === ' ' || e.key === 'Enter') {
     e.preventDefault();
     if (sub && e.key === 'Enter' && sel) return swap(sel);
-    const ids = Object.keys(board);
-    sel = ids[(ids.indexOf(sel) + (e.shiftKey ? ids.length - 1 : 1)) % ids.length];
+    // こちらの選手のつぎに、相手も同じキーで回る
+    const mine = Object.keys(board), ids = [...mine, ...foes().map((p) => p.id)];
+    const at1 = ids.indexOf(look ?? sel), next = ids[at1 < 0 ? 0 : (at1 + (e.shiftKey ? ids.length - 1 : 1)) % ids.length];
+    [sel, look] = mine.includes(next) ? [next, null] : [null, next];
     play.key(); told(); paint();
   } else if (arrow && sel) { board[sel] = inside(sel, [board[sel][0] + arrow[0] * 2, board[sel][1] + arrow[1] * 2]); paint(); }
 });
-addEventListener('resize', () => { if (app.dataset.screen === 'field') { size(); paint(); } });
+// 下のことばやボタンで高さが変わるたびに、絵と指の場所を合わせなおす
+new ResizeObserver(() => { if (app.dataset.screen === 'field') { size(); paint(); } }).observe($('ground'));
 document.addEventListener('visibilitychange', () => { last = performance.now(); });
 document.fonts?.load("900 20px 'Rimo'", '俺').then(() => { if (mode === 'board') paint(); }).catch(() => {});
 title();

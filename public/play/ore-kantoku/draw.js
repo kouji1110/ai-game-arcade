@@ -21,13 +21,21 @@ export function pitch(c, v) {
   c.strokeStyle = '#f6efdd'; c.lineWidth *= 2.2; c.beginPath(); c.moveTo(27, 0); c.lineTo(41, 0); c.moveTo(27, PH); c.lineTo(41, PH); c.stroke();
   c.restore();
 }
-/** o: { on えらんでいる, call 呼ばれて走っている, faint, press へこみ } */
+/** o: { on えらんでいる, call 呼ばれて走っている, faint, press へこみ, odd ほかと大きくちがう相手 } */
 export function key(c, v, p, o = {}) {
   const x = v.x + p.x * v.k, y = v.y + p.y * v.k, r = v.r * (o.on ? 1.14 : 1);
   c.globalAlpha = o.faint ? 0.55 : 1;
   if (p.side) {
     c.fillStyle = '#7d1f10'; c.beginPath(); c.arc(x, y + 2.5, r * 0.84, 0, 7); c.fill();
     c.fillStyle = '#e8492f'; c.beginPath(); c.arc(x, y, r * 0.84, 0, 7); c.fill();
+    if (o.on) { c.strokeStyle = '#ffd21e'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, r * 0.84 + 2.5, 0, 7); c.stroke(); }
+    if (o.odd) {
+      // 小さい「！」。字ではなく、棒と点で描く
+      const bx = x + r * 0.7, by = y - r * 0.7, s = r * 0.48;
+      c.globalAlpha = 1; c.fillStyle = '#fff'; c.beginPath(); c.arc(bx, by, s, 0, 7); c.fill();
+      c.fillStyle = '#17211c'; c.fillRect(bx - s * 0.16, by - s * 0.62, s * 0.32, s * 0.72); c.fillRect(bx - s * 0.16, by + s * 0.3, s * 0.32, s * 0.32);
+      c.globalAlpha = o.faint ? 0.55 : 1;
+    }
     if (p.word) { c.fillStyle = '#fff'; font(c, r * 1.1); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(p.word, x, y + r * 0.06); }
   } else {
     c.fillStyle = '#8f8465'; rr(c, x - r, y - r + 3, r * 2, r * 2, r * 0.62); c.fill();

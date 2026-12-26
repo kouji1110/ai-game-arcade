@@ -390,6 +390,13 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
+    // The town that was here before, being dug out (machi-mae.ts): ten trenches wait for a tenant (FREE).
+    id: 'mae', name: '前の町', wide: true, sea: true, places: [
+      { ref: 'game:ore-nara-mahjong', spot: '牌で建てた家', x: M, y: UP },
+      { ref: 'story:kido-san-no-seki', spot: '小さな式場', x: TILE.w + M, y: UP },
+    ],
+  },
+  {
     // The hollow round the hot core (machi-manaka.ts): feet towards the core on either side of it. One free place.
     id: 'manaka', name: '地球のまん中', wide: true, sea: true, places: [
       { ref: 'page:lab/daikon/', spot: '大根のよくかわく軒下', x: L, y: UP, label: '干した大根は何kg？', kind: '見る' },

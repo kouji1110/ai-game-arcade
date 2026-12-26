@@ -31,6 +31,7 @@ export const CURATED: Record<Ref, Ref[]> = {
   'story:nanakai-de': ['story:yowabi-de-suenagaku', 'game:sumimasen', 'story:douzo-goyukkuri'],
   'story:oishikatta-desu': ['story:ii-soubetsukai', 'story:otsuresama', 'game:tabeta-no-wa'],
   'story:ashi-ga-ugokanai': ['story:nanakai-de', 'uso:jitensha', 'game:tojinaide'],
+  'story:kido-san-no-seki': ['story:ashi-ga-ugokanai', 'story:kanpai-no-mae-ni-sanpun', 'game:otta-dake'],
   'game:hatsuyume': ['game:kono-ashi', 'game:futon-made', 'story:oshiire-manin'],
   'game:otta-dake': ['game:tateyomi', 'story:tate-wa-otto', 'tool:tegami'],
   'game:ato-go-miri': ['game:self-timer', 'story:kojin-no-kansou', 'game:norimaki'],

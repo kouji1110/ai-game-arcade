@@ -6,3 +6,4 @@
 - Everybody forward by 12 once won half the matches; what stopped it is the one opponent who stays in front (`lazy`, may wait on the halfway line) and the long ball (`high`). An opponent without such a man falls to it: check `every 12 up` when adding a match.
 - `Math.hypot` is far too slow here (`hyp`). A match costs about 5 ms on a computer.
 - The fifth opponent is the player's own board of the first match, upside down (`mirror`); his 500 are counted too, since they depend on it.
+- Pressing an opponent says who he is (`aite.js`, not in the font cut): keep every line true to `teams.js`; an own player within reach always wins the press, and in a running match the shout still goes out.

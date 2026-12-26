@@ -72,6 +72,8 @@ export const SHELVES: readonly StoryShelf[] = [
       { id: 'matsutake-no-basho', hook: '通夜の席で松茸の場所をさぐりあう' },
       { id: 'kanpai-no-mae-ni-sanpun', hook: '送別会で十年前のことを謝りたい' },
       { id: 'ii-soubetsukai', hook: '店は二か月前におさえる、と幹事は言う' },
+      { id: 'ashi-ga-ugokanai', hook: '掃除機の地図に、壁の向こうがうつる' },
+      { id: 'oishikatta-desu', hook: '食べていない煮物を毎週ほめている' },
     ],
   },
   {

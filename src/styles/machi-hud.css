@@ -191,6 +191,11 @@
   background: repeating-linear-gradient(115deg, #e8b58a 0 7px, #f1ddb4 7px 13px, #8fae9f 13px 18px);
 }
 
+.hud-go .is-mae {
+  background: linear-gradient(#a9794f 34%, #d6a86f 34% 42%, #8a5c3d 42% 68%, #d6a86f 68% 76%, #7b5038 76%);
+  color: #ffffff;
+}
+
 .hud-go .is-manaka {
   background: linear-gradient(#f7c48b 32%, #f59a2e 32% 42%, #ffe27a 42% 58%, #f59a2e 58% 68%, #f7c48b 68%);
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { COPIES, ODD, TIP, foeLine } from '../public/play/ore-kantoku/aite.js';
 import { TIMES, VOICE, many, open, run, shout, tick } from '../public/play/ore-kantoku/logic.js';
 import { ALL, GAMES, SQUAD, USUAL, good, mirror, setup } from '../public/play/ore-kantoku/teams.js';
 import { THEIRS } from '../public/play/ore-kantoku/theirs.js';
@@ -49,5 +50,38 @@ describe('俺ならこうする サッカー監督編', () => {
     const [m] = mirror({ 湯: [30, 97] });
     expect([m!.x, m!.y, (m as { gk?: boolean }).gk]).toEqual([38, 3, true]);
     expect(foes(all.at(-1)!)).toHaveLength(SQUAD.length);
+  });
+  it('has a short and true line for every opponent', () => {
+    type Foe = { id: string; run: number; stay: number; shoot: number; energy: number; lazy?: boolean; still?: boolean };
+    const fast = Math.max(...ALL.map((p) => p.run));
+    for (const g of all) {
+      const list = (g.mirror ? mirror(Object.fromEntries(ALL.map((p) => [p.id, [30, 50]])) as Board) : g.them) as Foe[];
+      for (const p of list) {
+        const [name, line] = foeLine(g, p.id) as [string, string];
+        const at = `${g.id} ${p.id} ${line}`;
+        expect(line, at).toBeTruthy();
+        // #msg の2行に収まる長さ
+        expect(line.length, at).toBeLessThanOrEqual(16);
+        expect(name.length + 1 + line.length, at).toBeLessThanOrEqual(30);
+        expect(line + name, at).not.toContain('札');
+        if (/速い|速さ/.test(line)) expect(p.run, at).toBeGreaterThanOrEqual(8);
+        if (line.includes('町のだれより速い')) expect(p.run, at).toBeGreaterThan(fast);
+        if (/足のおそ|足はおそ/.test(line)) expect(p.run, at).toBeLessThanOrEqual(6);
+        if (line.includes('足はふつう')) expect(Math.abs(p.run - 7.1), at).toBeLessThanOrEqual(0.3);
+        if (line.includes('ばてない')) expect(p.stay, at).toBeGreaterThanOrEqual(3);
+        if (line.includes('ばてている')) expect(p.energy, at).toBeLessThan(0.5);
+        if (/シュート.*(強|こわ)|打(てば|つと)強め|ねらう。強め/.test(line)) expect(p.shoot, at).toBeGreaterThanOrEqual(0.7);
+        if (/守ら(ない|ず)/.test(line)) expect(p.lazy, at).toBe(true);
+        if (p.lazy) expect(line, at).toMatch(/守ら/);
+        if (line.includes('持ち場')) expect(p.still, at).toBe(true);
+        if (line.includes('取りに来る')) expect((g as { style?: { press?: number } }).style?.press, at).toBeGreaterThan(26);
+      }
+      for (const id of ODD[g.id as keyof typeof ODD] ?? []) {
+        const p = list.find((q) => q.id === id)!;
+        expect(p.lazy || p.run >= 8 || p.shoot >= 0.8, `${g.id} ${id}`).toBe(true);
+      }
+    }
+    expect(Object.keys(COPIES).sort()).toEqual(ALL.map((p) => p.id).sort());
+    expect(TIP).not.toContain('札');
   });
 });

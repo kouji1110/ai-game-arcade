@@ -20,7 +20,7 @@ const HOLE = 242;
 /** Half the distance from crest to crest, and how high a crest stands over its trough: the slope of the roofs too. */
 const [HALF, UP] = [120, 74];
 
-const boot = (x: number, y: number, turn: number) => `<g transform="translate(${x} ${y}) rotate(${turn})">${path('M-7-14H6V2Q6 10-2 10H-15Q-17 3-7 1Z', '#ffd21e') + rect(-8, -15, 15, 5, '#e0a800', 2) + rect(-15, 8, 20, 4, '#b98500', 2)}</g>`;
+export const boot = (x: number, y: number, turn: number) => `<g transform="translate(${x} ${y}) rotate(${turn})">${path('M-7-14H6V2Q6 10-2 10H-15Q-17 3-7 1Z', '#ffd21e') + rect(-8, -15, 15, 5, '#e0a800', 2) + rect(-15, 8, 20, 4, '#b98500', 2)}</g>`;
 
 /** The folded beds, `top` being where the district begins. On a phone the right half lies under the left one. */
 export function folds(shape: Shape, w: number, top: number, th: number): string {

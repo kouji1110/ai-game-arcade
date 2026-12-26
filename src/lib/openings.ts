@@ -59,6 +59,7 @@ export const OPENINGS: readonly Opening[] = [
   { id: 'ii-soubetsukai', ground: '#c8901c', lines: ['送別会でいちばん大事なのは料理ではありません。', '花束を渡す人です。'] },
   { id: 'ashi-ga-ugokanai', ground: '#74442f', lines: ['段ボールのうしろで音がしました。', '段ボールが動かないので、そこは掃除していません。'] },
   { id: 'oishikatta-desu', ground: '#ffcf9f', lines: ['室井さんは金曜の夜に来る。', '七時を少しすぎるとチャイムが鳴る。', '「作りすぎたんで」'] },
+  { id: 'kido-san-no-seki', ground: '#2f4fb8', lines: ['じゃあ1人足します。営業に木戸さんという人がいます。', '仲がいいの？', 'エレベーターで会う。'] },
 ];
 
 /** 2026-12-24 opens on the first; after the last it begins again. */
