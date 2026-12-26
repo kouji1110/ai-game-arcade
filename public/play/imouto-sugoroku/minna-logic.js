@@ -1,7 +1,7 @@
 /*
  * みんなですごろく（画面のことは何も知らない）。
  * ひとりずつ、うらがえしのカードをマスに貼ってから、サイコロを2つふって、どちらかの目を選んで進む。
- * カードのはたらきは、ひとりのとき（logic.js）と同じ。ふんだカードは表になって、だれが貼ったかが分かる。2回はたらいたカードは、はがれる（だから、かならず終わる）。
+ * カードのはたらきは、ひとりのとき（logic.js）と同じ。「ぜんぶめくる」（m）と「貼った人が4つもどる」（q）は、ここだけ。ふんだカードは表になって、だれが貼ったかが分かる。2回はたらいたカードは、はがれる（だから、かならず終わる）。
  *   game = { n, who, at, rest, rank, up, cards: [{ s: マス, c: カード, by: 席, open, uses, gone, hits: [{ i, hurt }] }] }
  */
 export const SEATS = ['imo', 'ani', 'jii', 'haha', 'bucho'];
@@ -20,7 +20,7 @@ const pick = (rnd, list) => list[Math.floor(rnd() * list.length)];
 
 /** 1人ぶんの手札: いいもの、わるいもの、変なものが、かならず1枚ずつ。「ふりだしへ」は1人1枚まで */
 export function hand(count, rnd) {
-  const out = [pick(rnd, ['f3', 'f4', 'f5']), pick(rnd, ['b3', 'b4', 's', 'z']), pick(rnd, ['x', 'w'])];
+  const out = [pick(rnd, ['f3', 'f4', 'f5']), pick(rnd, ['b3', 'b4', 's', 'z', 'q']), pick(rnd, ['x', 'w', 'm'])];
   while (out.length < count) out.push(pick(rnd, out.includes('s') ? ['f3', 'b3', 'b5', 'z'] : ['f3', 'b4', 'z', 's']));
   return out.slice(0, count);
 }
@@ -67,6 +67,20 @@ export function move(g, i, roll) {
       g.rest[i] = true;
       go(from, on);
       break;
+    } else if (k === 'm') {
+      const turned = g.cards.filter((c) => !c.gone && !c.open);
+      for (const c of turned) c.open = true;
+      go(from, { ...on, turned: turned.length });
+      break;
+    } else if (k === 'q') {
+      // ふんだ人ではなく、貼った人がもどる。もうあがっていたら、何も起きない
+      const w = card.by;
+      const to = g.rank[w] ? g.at[w] : Math.max(0, g.at[w] - 4);
+      const back = to < g.at[w];
+      if (back) card.hits.push({ i: w, hurt: true });
+      g.at[w] = to;
+      go(g.at[i], { ...on, sticker: back ? w : -1 });
+      break; // もどった先のカードは、はたらかない
     } else if (k === 'x') {
       let first = -1;
       g.at.forEach((p, j) => j !== i && !g.rank[j] && p > from && (first < 0 || p > g.at[first]) && (first = j));
@@ -113,7 +127,7 @@ export function choose(g, i, dice) {
     // 自分で貼ったものは、おぼえている
     if (!c.open && c.by !== i) return d - 2;
     const n = Number(c.c[1]);
-    return d + { f: n, b: -n, z: -4, s: -landing(g, i, d), x: ahead ? 6 : 0, w: ahead ? 3 : -1 }[c.c[0]];
+    return d + { f: n, b: -n, z: -4, s: -landing(g, i, d), x: ahead ? 6 : 0, w: ahead ? 3 : -1, m: 0, q: c.by === i ? -4 : g.rank[c.by] ? 0 : 3 }[c.c[0]];
   });
   return worth[0] === worth[1] ? big : worth[0] > worth[1] ? 0 : 1;
 }

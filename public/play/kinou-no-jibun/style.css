@@ -736,6 +736,9 @@ h2:focus {
     font-size: 12px;
     line-height: 1.05;
   }
+  .cell .card {
+    padding-block: 0;
+  }
   #say {
     font-size: 13px;
   }
@@ -1087,6 +1090,313 @@ h2:focus {
   }
 }
 
+/* 正月: 右の3つめの列（横長では、いちばん下の段）が、おとといの自分 */
+#mate {
+  display: none;
+}
+[data-year='1'] #mate {
+  display: block;
+  position: absolute;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+}
+.cell .none {
+  border-radius: 7px;
+}
+.cell u {
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+[data-year='1'] .cell.you u:first-of-type:nth-child(1) {
+  opacity: 0.8;
+}
+.strip.one {
+  background: var(--mate);
+}
+.strip.one li {
+  grid-template-rows: auto 44px;
+}
+/* 相手の予定表のすぐ下では、時間の名前はくり返さない */
+.strip + .cap + .strip.one small {
+  display: none;
+}
+.strip + .cap + .strip.one li {
+  grid-template-rows: 44px;
+}
+#after .strip + .cap {
+  margin-top: 5px;
+}
+#play {
+  --mate: #a92a10;
+}
+.mates,
+.years {
+  display: grid;
+  gap: 7px;
+  margin-top: 8px;
+}
+.mates button {
+  display: grid;
+  grid-template-columns: 3.9em repeat(6, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 3px;
+  min-height: 48px;
+  padding: 4px;
+  border-radius: 9px;
+  background: var(--mate);
+  color: #fff;
+}
+.mates button > b {
+  align-self: center;
+  font-size: 13px;
+}
+.mates .card i {
+  display: none;
+}
+.mates .card b {
+  font-size: 12px;
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+  word-break: normal;
+}
+.mates .nil {
+  background: none;
+}
+.years button {
+  display: grid;
+  min-height: 60px;
+  padding: 9px 14px;
+  border-radius: 9px;
+  background: var(--you);
+  color: var(--ink);
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.years b {
+  font: 400 20px/1.3 'Potta', sans-serif;
+}
+#after ul {
+  display: grid;
+  gap: 4px;
+  margin-top: 6px;
+  padding-left: 1.2em;
+}
+@media (max-aspect-ratio: 1/1) {
+  [data-year='1'] {
+    --split: calc(27px + (100% - 58px) * 0.4);
+  }
+  [data-year='1'] #play {
+    background: linear-gradient(90deg, var(--foe) var(--split), var(--you) 0);
+  }
+  [data-year='1'] #score {
+    grid-template-columns: var(--split) minmax(0, 1fr);
+  }
+  [data-year='1'] .heap {
+    display: none;
+  }
+  [data-year='1'] .side {
+    padding-inline: 10px;
+  }
+  [data-year='1'] .side span {
+    white-space: nowrap;
+  }
+  [data-year='1'] #mate {
+    right: 0;
+    bottom: 0;
+    display: grid;
+    place-content: center;
+    width: calc((100% - 31px) / 3 + 6px);
+    height: 100%;
+    padding: 0 2px;
+    background: var(--mate);
+    color: #fff;
+  }
+  [data-year='1'] #board li {
+    grid-template-columns: minmax(0, 2fr) 46px minmax(0, 3fr);
+  }
+  [data-year='1'] .time {
+    margin-inline: 4px;
+  }
+  [data-year='1'] .cell.you {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  [data-year='1'] .cell.you > em {
+    grid-column: 1 / 3;
+  }
+  [data-year='1'] .cell.you > .mate,
+  [data-year='1'] .cell.you > .none {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  [data-year='1'] .cell.you::after {
+    content: '';
+    grid-column: 3;
+    grid-row: 1;
+    z-index: 0;
+    margin: -2px -6px -2px -3px;
+    background: var(--mate);
+  }
+  [data-year='1'] #board {
+    padding-bottom: 0;
+  }
+  [data-year='1'] .time small {
+    grid-column: 1 / -1;
+    font-size: 12px;
+    line-height: 1.1;
+  }
+  [data-year='1'] .side.you::after {
+    right: calc((100% - 31px) / 3 + 10px);
+  }
+  .cell.you > .mate {
+    z-index: 1;
+  }
+  [data-year='1'] .cell .card {
+    padding-inline: 1px;
+  }
+  [data-year='1'] .cell .card b {
+    font-size: 12px;
+    line-height: 1.12;
+    letter-spacing: -0.07em;
+  }
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  .strip.one li {
+    grid-template-rows: auto 32px;
+  }
+  .strip + .cap + .strip.one li {
+    grid-template-rows: 32px;
+  }
+  [data-year='1'] #after .tip {
+    min-height: 0;
+    margin-top: 3px;
+  }
+  [data-year='1'] #after .deck .card {
+    min-height: 44px;
+  }
+  [data-year='1'] #after.full .btn {
+    min-height: 44px;
+  }
+  .mates button {
+    min-height: 44px;
+  }
+}
+@media (min-aspect-ratio: 1/1) {
+  [data-year='1'] #play {
+    --mate: #a92a10;
+  }
+  [data-year='1'] #score {
+    grid-template-rows: 2fr 3fr;
+  }
+  [data-year='1'] #board {
+    background: linear-gradient(var(--foe) calc(23px + (100% - 66px) * 0.4 + 10px), var(--you) 0);
+  }
+  [data-year='1'] #board li {
+    grid-template-rows: minmax(0, 2fr) 46px minmax(0, 3fr);
+  }
+  [data-year='1'] .cell.you {
+    grid-template: repeat(3, minmax(0, 1fr)) / 1fr;
+  }
+  [data-year='1'] .cell.you > .mate,
+  [data-year='1'] .cell.you > .none {
+    grid-row: 3;
+    grid-column: 1;
+  }
+  [data-year='1'] .cell.you::after {
+    content: '';
+    grid-row: 3;
+    grid-column: 1;
+    margin: -2px -5px -10px;
+    background: var(--mate);
+  }
+  .cell.you > .mate {
+    z-index: 1;
+  }
+  [data-year='1'] .side.you {
+    justify-content: flex-end;
+    padding-bottom: calc(33% + 20px);
+  }
+  [data-year='1'] #mate {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    align-content: center;
+    height: calc((100% - 30px) / 3);
+    padding-left: 22px;
+    background: var(--mate);
+    color: #fff;
+    text-align: left;
+  }
+  #score {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .side b {
+    font-size: clamp(34px, 6.4vh, 56px);
+  }
+  .side em {
+    min-width: 0;
+    font-size: 22px;
+  }
+  .strip.one li {
+    grid-template-rows: auto 40px;
+  }
+  .strip + .cap + .strip.one li {
+    grid-template-rows: 40px;
+  }
+  .years {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+/* 横に持ったスマホの正月: 段がひくいので、名前と数を横にならべる */
+@media (min-aspect-ratio: 1/1) and (max-height: 460px) {
+  [data-year='1'] #board li {
+    grid-template-rows: minmax(0, 2fr) 24px minmax(0, 3fr);
+  }
+  [data-year='1'] #board {
+    background: linear-gradient(var(--foe) calc(15px + (100% - 30px) * 0.4), var(--you) 0);
+  }
+  [data-year='1'] .cell.you {
+    gap: 3px;
+  }
+  [data-year='1'] .cell.you .card {
+    flex-direction: row;
+    gap: 5px;
+  }
+  [data-year='1'] .cell.you .card i {
+    font-size: 13px;
+  }
+  [data-year='1'] .cell.you::after {
+    margin: -1px -3px -3px;
+  }
+  .side b {
+    font-size: 28px;
+  }
+  .side em {
+    font-size: 15px;
+  }
+  .side span,
+  [data-year='1'] #mate {
+    font-size: 12px;
+  }
+  [data-year='1'] #mate {
+    padding-left: 12px;
+  }
+  .mates {
+    grid-template-columns: 1fr 1fr;
+  }
+  .mates button {
+    min-height: 44px;
+  }
+}
+
 /* はじめの画面のボタン: ゼッケンの黄色と、下の黒い帯 */
 @font-face {
   font-family: 'Title';
@@ -1105,6 +1415,8 @@ h2:focus {
 }
 /* ボタンここまで */
 /* 遊んでいるあいだも、遊び終えたあとも、ボタンははじめの画面と同じ物 */
+/* 小さい字は、ふつうの字体で（この字の「で」は、小さいと2に見える） */
+.btn small { font-family: system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif; font-weight: 800; letter-spacing: 0; }
 .btn { border-radius: var(--btn-r, 999px); font-family: var(--btn-font); font-weight: var(--btn-weight); }
 .btn.main:not(:disabled) { border: var(--btn-line, 0); background: var(--btn); color: var(--btn-ink); box-shadow: var(--btn-in, none); }
 /* 盤の下のボタンは2行になる。内がわのふちに、小さい字をかぶせない */

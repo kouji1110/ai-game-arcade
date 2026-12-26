@@ -331,11 +331,16 @@ export function minna({ app, still, title, open, read, write }) {
     const whose = st.card.by === i ? '自分' : name(st.card.by);
     foot.innerHTML = `<h2><span class="now">${piece(g.who[i])}</span>${cardWord(st.by)}</h2><p class="hint">${st.fresh ? `貼ったのは${whose}${st.card.by === i ? '。' : '！'}` : `${whose}のカード。2回めなので、はがれる`}</p>`;
     $('live').textContent = `${name(i)}、${cardWord(st.by)}。貼ったのは${whose}`;
-    say(stand(i), k === 'x' && st.other < 0 ? 'もう先頭' : k === 'w' && !st.came.length ? 'もういるよ' : CRY[g.who[i]][k]);
+    say(stand(i), k === 'x' && st.other < 0 ? 'もう先頭' : k === 'w' && !st.came.length ? 'もういるよ' : k === 'm' && !st.turned ? 'もう、ぜんぶ見えてる' : k === 'q' && st.sticker < 0 ? '貼った人は、もどれない' : k === 'q' && st.sticker === i ? 'わたしが貼ったんだった' : CRY[g.who[i]][k]);
     await wait(st.fresh ? 1500 : 1000);
     if (me !== trip) return;
     say(null, '');
-    if (st.came?.length) await hop(st.came.map(([j]) => [j, st.to]), 560, 0.6);
+    if (k === 'm') {
+      paper();
+      await wait(900);
+    } else if (k === 'q') {
+      if (st.sticker >= 0) await hop([[st.sticker, g.at[st.sticker]]], 560, 0.5);
+    } else if (st.came?.length) await hop(st.came.map(([j]) => [j, st.to]), 560, 0.6);
     else if (k === 'x' && st.other >= 0) await hop([[i, st.to], [st.other, st.from]], 560, 0.5);
     else if (st.from !== st.to) await hop([[i, st.to]], 480, k === 'f' ? 0.7 : 0.4);
   }

@@ -139,8 +139,8 @@ describe('妹が勝つすごろく: みんなで', () => {
     for (let seed = 0; seed < 200; seed++) {
       const cards = hand(5, mulberry(seed));
       expect(cards[0][0]).toBe('f');
-      expect('bsz').toContain(cards[1][0]);
-      expect('xw').toContain(cards[2]);
+      expect('bszq').toContain(cards[1][0]);
+      expect('xwm').toContain(cards[2]);
       expect(cards.filter((c: string) => c === 's').length).toBeLessThan(2);
     }
   });
@@ -155,5 +155,20 @@ describe('妹が勝つすごろく: みんなで', () => {
     move(g, 0, 4);
     expect(g.at).toEqual([4, 1, 1]);
     expect(awards(g, (i: number) => ['妹', '兄', 'じいちゃん'][i], cardWord)[0]).toBe('いちばんのいじわるは妹。2回ひっかけた。');
+  });
+  it('turns every card over, and sends back whoever stuck the card, not whoever stepped on it', () => {
+    const g = begin(['imo', 'ani', 'jii']);
+    lay(g, 0, 'm', 4);
+    lay(g, 1, 's', 9);
+    lay(g, 0, 'q', 6);
+    move(g, 0, 5);
+    expect(move(g, 1, 4)[1]).toMatchObject({ by: 'm', turned: 2 });
+    expect(cardOn(g, 9).open).toBe(true);
+    expect(move(g, 2, 6)[1]).toMatchObject({ by: 'q', sticker: 0 });
+    expect(g.at).toEqual([1, 4, 6]);
+    // whoever stuck it steps on it: back they go themselves
+    expect(move(g, 0, 5)[1]).toMatchObject({ by: 'q', sticker: 0, to: 2 });
+    expect(g.at[0]).toBe(2);
+    expect(['m', 'q'].every((k) => Object.keys(CRY).every((w) => w === 'ana' || k in CRY[w as 'imo']))).toBe(true);
   });
 });

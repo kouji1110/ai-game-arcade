@@ -49,7 +49,7 @@ export function reason(g) {
   return `${noteOf(q.p)}。`;
 }
 /** たのまれた1枚で、くずれたままにしておく人の頭の上 */
-export const LEAVE = { sleep: '寝顔で', face: '変な顔で', phone: '電話を見て', cat: '歩いて', hat: 'ぼうしなしで', sun: 'うしろ向きで', yawn: 'あくびで', warau: '笑って' };
+export const LEAVE = { sleep: '寝顔で', face: '変な顔で', phone: '電話を見て', cat: '歩いて', baby: '前に来て', hat: 'ぼうしなしで', sun: 'うしろ向きで', yawn: 'あくびで', warau: '笑って' };
 /** たのまれた1枚とちがったわけ。先に、たのまれた人のこと */
 export function askReason(g, ask, wrong) {
   if (wrong.includes('me')) return reason(ask.tilt ? { ...g, shot: { ...g.shot, cam: true } } : g);

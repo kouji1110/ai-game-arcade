@@ -332,6 +332,38 @@ button {
   width: 100%;
   margin-bottom: 6px;
 }
+/* 写真が14枚たまっても、とじるボタンまで1画面に入る。写真は、名前の左に小さく */
+#card .asks {
+  gap: 6px;
+  margin-bottom: 10px;
+}
+#card .asks .spot {
+  min-height: 64px;
+  padding: 5px 8px;
+}
+#card .asks .done {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+#card .asks .done canvas {
+  margin: 0;
+}
+#card .asks .done b {
+  display: none;
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  #card .asks .spot {
+    min-height: 58px;
+  }
+  #card .asks .spot b {
+    font-size: 16px;
+  }
+  #card .asks .done {
+    grid-template-columns: 60px minmax(0, 1fr);
+  }
+}
 /* 場所を通ると、だれかから1枚たのまれる */
 #end .asked {
   width: 100%;

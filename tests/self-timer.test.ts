@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ASKS } from '../public/play/self-timer/asks.js';
+import { ASKS, placeOf } from '../public/play/self-timer/asks.js';
 import { FAILS, STAGES, begin, failsOf, granted, passed, play, send, tick } from '../public/play/self-timer/logic.js';
 import { LEAVE, askReason, noteOf, reason, tagOf, titleOf } from '../public/play/self-timer/words.js';
 import { asked, runner } from '../scripts/self-timer-ways.mjs';
@@ -94,9 +94,11 @@ describe('セルフタイマー10秒', () => {
     expect(near.all[0].bad).toBe(false);
   });
   it('is asked for one more picture at every place, and it can be taken, but not by the way of before nor by running after the rest', () => {
-    expect(ASKS.map((k) => k.id)).toEqual(STAGES.map((st) => st.id));
+    expect(ASKS.filter((k) => !k.at).map((k) => k.id)).toEqual(STAGES.map((st) => st.id));
+    expect(new Set(ASKS.map((k) => k.id)).size).toBe(ASKS.length);
+    for (const k of ASKS.filter((x) => x.at)) expect(k.bad, k.id).not.toEqual(ASKS.find((x) => x.id === k.at).bad);
     for (const ask of ASKS) {
-      const st = STAGES.find((q) => q.id === ask.id)!;
+      const st = STAGES.find((q) => q.id === placeOf(ask))!;
       for (const late of [0, 0.05, 0.15]) expect(granted(play(st, ask.way.map(([t, id]: [number, number | string]) => [t + late, id]) as Way).shot, ask), `${ask.id} ${late}`).toEqual({ wrong: [], yes: true });
       expect(granted(play(st, st.way).shot, ask).yes, ask.id).toBe(false);
       expect(granted(play(st, [[0, 'me']]).shot, ask).yes, ask.id).toBe(false);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CARDS, FIRST_PLAN, HAND, PRIZES, START, TURNS, canKeep, dealt, dice, fresh, offer, step, wins } from '../public/play/kinou-no-jibun/logic.js';
+import { CARDS, FIRST_PLAN, HAND, PRIZES, START, TURNS, YEAR_DAY, YEAR_END, YEAR_PRIZES, canKeep, dealt, dice, firsts, fresh, offer, step, wins } from '../public/play/kinou-no-jibun/logic.js';
+import { STARTS } from '../public/play/kinou-no-jibun/starts.js';
 import { run } from '../scripts/kinou-sim.mjs';
 
 const at = (pile: number, more = {}) => ({ ...fresh(pile), ...more });
@@ -63,5 +64,53 @@ describe('きのうの自分が強すぎる: ten days', () => {
     expect(mean('目の前だけ', 8)).toBeLessThan(8);
     expect(run('勝ちすぎない', 1000, 10).days).toBeGreaterThan(5);
     expect(run('なまける', 1003, 4).margins.length).toBeGreaterThan(0);
+  }, 60_000);
+});
+
+describe('きのうの自分が強すぎる: New Year, with the self of two days ago as a friend', () => {
+  const helped = (you: string[], foe: string[], help: string | null, turn = 2, a = at(10), b = at(10)) => {
+    const r = step(a, b, you, foe, turn, help);
+    return [r.you.pile, r.foe.pile];
+  };
+  it('counts the card of the friend as a third card of one\'s own', () => {
+    expect(firsts([['tanomu', 'suki'], [], ['kotowaru']])).toEqual(['tanomu', null, 'kotowaru']);
+    expect(helped(['tanomu'], [], 'tanomu')).toEqual([10, 16]);
+    expect(helped([], ['tanomu', 'tanomu'], 'kotowaru')).toEqual([13, 10]);
+    // the foe sees it too, and only the second card of today can be made nothing
+    expect(helped([], ['dosa'], 'kotowaru')).toEqual([10, 19]);
+    expect(helped(['tanomu'], ['minai'], 'tanomu')).toEqual([10, 16]);
+    expect(helped(['tsuide'], [], 'tanomu')).toEqual([10, 20]);
+    expect(helped(['tanomu'], [], null)).toEqual(after(['tanomu'], []));
+  });
+  it('makes a promise worth something two days later, and nothing for the foe who repeats it', () => {
+    expect(helped(['yakusoku'], [], null)).toEqual([10, 11]);
+    expect(helped([], [], 'yakusoku')).toEqual([10, 19]);
+    expect(helped([], ['yakusoku'], null)).toEqual([11, 10]);
+    expect(helped([], [], 'tsukurioki')).toEqual([3, 10]);
+    expect(helped(['soroeru'], [], 'yakusoku')).toEqual([10, 28]);
+    expect(helped(['soroeru'], [], null)).toEqual([10, 10]);
+    expect(helped([], ['soroeru'], 'tanomu')).toEqual([10, 13]);
+    expect(helped([], [], 'soroeru')).toEqual([10, 10]);
+  });
+  it('gives the cards of the New Year only then, one every night', () => {
+    expect(PRIZES.some((k) => YEAR_PRIZES.includes(k))).toBe(false);
+    for (let i = 0; i < 30; i++) {
+      expect(offer(START, dice(i), 4, true).filter((k) => YEAR_PRIZES.includes(k))).toHaveLength(1);
+      expect(new Set(offer(START, dice(i), 4, true)).size).toBe(4);
+    }
+  });
+  it('starts from three years that are whole', () => {
+    for (const s of STARTS) {
+      expect(s.deck).toHaveLength(START.length);
+      expect(s.won.map((w) => w.day)).toEqual([9, 10]);
+      expect(s.won.every((w) => w.plan.length === TURNS)).toBe(true);
+      expect([...s.deck, ...s.won.flatMap((w) => w.plan.flat())].every((k) => CARDS[k as keyof typeof CARDS])).toBe(true);
+    }
+  });
+  it('can be won, and is lost by whoever takes the best of the moment', () => {
+    const go = (who: string, i: number) => run(who, 1000 + i, YEAR_END, { day: YEAR_DAY, ...STARTS[i % 3]! }).days;
+    expect(Math.max(...[0, 1, 2, 3].map((i) => go('考える', i)))).toBe(YEAR_END);
+    const greedy = Array.from({ length: 12 }, (_, i) => go('目の前だけ', i));
+    expect(greedy.filter((d) => d === YEAR_END).length).toBeLessThan(3);
   }, 60_000);
 });

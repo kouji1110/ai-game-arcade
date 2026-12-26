@@ -298,12 +298,16 @@ button {
   font-size: calc(var(--c, 62px) * 0.232);
 }
 .paste[data-k='x'] span,
-.paste[data-k='w'] span {
+.paste[data-k='w'] span,
+.paste[data-k='m'] span,
+.paste[data-k='q'] span {
   font-size: calc(var(--c, 62px) * 0.21);
   text-align: center;
 }
 .paste[data-k='x'] svg,
-.paste[data-k='w'] svg {
+.paste[data-k='w'] svg,
+.paste[data-k='m'] svg,
+.paste[data-k='q'] svg {
   width: calc(var(--c, 62px) * 0.4);
   height: calc(var(--c, 62px) * 0.4);
 }

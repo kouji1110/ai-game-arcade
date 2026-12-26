@@ -1,4 +1,4 @@
-import { ASKS } from './asks.js';
+import { ASKS, placeOf } from './asks.js';
 import { FAILS, STAGES, TOTAL, begin, failsOf, granted, passed, send, tallOf, tick } from './logic.js';
 import { INK, NUMBER, PAPER, at, boxOf, frameOf, paint, scenery } from './draw.js';
 import { hush, sfx, sound } from './sound.js';
@@ -40,8 +40,8 @@ sound.on = read(`${SLUG}:muted`) !== true;
 const isOpen = (n) => n === 0 || save.spots[n].tries > 0 || save.spots[n - 1].ok || save.spots[n - 1].tries >= 3;
 const kept = () => FAILS.filter((f) => save.album[f.id]).length;
 /* たのまれた1枚は、その場所を1度通ると とどく */
-const spotIx = (k) => STAGES.findIndex((st) => st.id === k.id);
-const came = (k) => save.spots[spotIx(k)].ok;
+const spotIx = (k) => STAGES.findIndex((st) => st.id === placeOf(k));
+const came = (k) => save.spots[spotIx(k)].ok && (!k.at || !!save.asks[k.at].shot);
 const given = () => ASKS.filter((k) => save.asks[k.id].shot).length;
 const nextAsk = () => ASKS.find((k) => came(k) && !save.asks[k.id].shot);
 function keep() {
@@ -550,9 +550,9 @@ function finish(name, fresh) {
   $('again').textContent = other;
   $('again').onclick = () => open(go ? i : i + 1);
   $('model').hidden = !!demo || d.full || d.tries < 3;
-  const from = ASKS.find((k) => k.id === g.st.id);
-  $('asked').hidden = !!demo || !d.ok || !!save.asks[from.id].shot;
-  $('asked').textContent = `${from.from}から、1枚たのまれた`;
+  const from = ASKS.find((k) => placeOf(k) === g.st.id && came(k) && !save.asks[k.id].shot);
+  $('asked').hidden = !!demo || !d.ok || !from;
+  if (from) $('asked').textContent = `${from.from}から、1枚たのまれた`;
   $('asked').onclick = () => open(i, false, from);
   showEnd(name);
   if (!demo) post(name, `${shot.all}人のうち ${shot.ok}人、ちゃんと写った`);
@@ -642,7 +642,7 @@ function askList() {
   card(
     `<h2 id="cardTitle">たのまれた1枚 ${given()}／${ASKS.length}</h2><div class="places asks">${ASKS.map((k) => {
       const done = save.asks[k.id].shot;
-      return `<button class="spot${done ? ' done' : ''}" data-k="${k.id}"${came(k) ? '' : ' disabled'}>${done ? '<canvas width="240" height="180"></canvas>' : ''}<b>${came(k) ? k.from : STAGES[spotIx(k)].name}</b><span>${done ? k.name : came(k) ? STAGES[spotIx(k)].name : 'ここを通ると、とどく'}</span></button>`;
+      return `<button class="spot${done ? ' done' : ''}" data-k="${k.id}"${came(k) ? '' : ' disabled'}>${done ? '<canvas width="240" height="180"></canvas>' : ''}<b>${came(k) ? k.from : STAGES[spotIx(k)].name}</b><span>${done ? k.name : came(k) ? STAGES[spotIx(k)].name : k.at ? '1枚めのあとで' : 'ここを通ると、とどく'}</span></button>`;
     }).join('')}</div>${CLOSE}`,
     () => {
       for (const b of $('card').querySelectorAll('[data-k]')) {

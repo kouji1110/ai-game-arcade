@@ -20,7 +20,7 @@ const PIPS = { 1: [[50, 50]], 2: [[29, 29], [71, 71]], 3: [[26, 26], [50, 50], [
 export const die = (n) => svg(`<rect x="4" y="4" width="92" height="92" rx="21" fill="#fff" stroke="${INK}" stroke-width="6"/>${PIPS[n].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${n === 1 ? 19 : 10}" fill="${n === 1 ? '#f27a08' : INK}"/>`).join('')}`, '0 0 100 100', 'die');
 
 /** 貼るカード: 地の色と、印。押す前に、色と向きで分かるように */
-export const CARD = { f: '#7fd3f2', b: '#ff9db0', z: '#d9c4ff', s: '#2b2f38', x: '#ffd24a', w: '#ff9d57' };
+export const CARD = { f: '#7fd3f2', b: '#ff9db0', z: '#d9c4ff', s: '#2b2f38', x: '#ffd24a', w: '#ff9d57', m: '#ffffff', q: '#a9dc6b' };
 export function sign(c) {
   const k = c[0];
   const dark = k === 's' ? '#fff' : INK;
@@ -28,6 +28,10 @@ export function sign(c) {
   if (k === 'f' || k === 'b') return `<b>${c[1]}</b><span>${k === 'f' ? '進む' : 'もどる'}</span>`;
   if (k === 'z') return `${svg(`<path d="M18 40H70V58C70 76 60 84 44 84S18 76 18 58Z" ${line}/><path d="M70 46H76C92 46 92 68 72 68" ${line}/><path d="M34 26C28 18 40 14 34 6M54 26C48 18 60 14 54 6" ${line} stroke-width="7"/>`)}<span>1回休み</span>`;
   if (k === 's') return `${svg(`<path d="M82 78V46C82 26 64 18 48 18H20M38 2L18 18L38 36" ${line}/>`)}<span>ふりだし</span>`;
+  // 1枚の角が、めくれる
+  if (k === 'm') return `${svg(`<path d="M20 12H80V52L56 86H20Z" ${line}/><path d="M80 52H56V86" fill="#ffd24a" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/><path d="M36 32H62" ${line} stroke-width="7"/>`)}<span>ぜんぶ<br>めくる</span>`;
+  // ふんだ人からはね返って、貼った人へ
+  if (k === 'q') return `${svg(`<circle cx="24" cy="26" r="15" fill="#fff" stroke="${INK}" stroke-width="8"/><path d="M86 20V44C86 70 60 74 30 74M46 56L28 74L46 92" ${line}/>`)}<span>貼った人<br>4もどる</span>`;
   // 四方から、まん中のおわんへ
   if (k === 'w') return `${svg(`<path d="M28 50H72C72 68 62 76 50 76S28 68 28 50Z" fill="#fff" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M50 6V34M40 25L50 35L60 25M2 58H18M10 49L19 58L10 67M98 58H82M90 49L81 58L90 67" ${line} stroke-width="7"/>`)}<span>みんな<br>ここへ</span>`;
   return `${svg(`<path d="M14 34H78M60 14L80 34L60 54M86 70H22M40 52L20 70L40 90" ${line}/>`)}<span>先頭と<br>かわる</span>`;

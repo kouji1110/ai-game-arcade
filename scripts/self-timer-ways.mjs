@@ -4,14 +4,14 @@
 // 「セルフタイマー10秒」: looks for ways in which everybody is right at the flash, and says how four kinds of players do.
 // Paste the line `way` into stages.js after changing a time, a place or SPEED.
 import { TOTAL, begin, granted, passed, play, send, tick } from '../public/play/self-timer/logic.js';
-import { ASKS } from '../public/play/self-timer/asks.js';
+import { ASKS, placeOf } from '../public/play/self-timer/asks.js';
 import { STAGES } from '../public/play/self-timer/stages.js';
 let a = 11;
 const rnd = () => (a = (a * 16807) % 2147483647) / 2147483647;
 const targets = (st) => [...st.people.flatMap((p, i) => (['still', 'dog', 'warau'].includes(p.kind) ? [] : [i])), ...(st.tilt ? ['cam'] : [])];
 /** The same runner, who leaves alone what the picture is asked to show. */
 export const asked = (ask, leave) =>
-  runner(STAGES.find((s) => s.id === ask.id), leave, 0.35, (l) => l[0], (id) => ask.bad.includes(id) || (id === 'cam' && ask.tilt));
+  runner(STAGES.find((s) => s.id === placeOf(ask)), leave, 0.35, (l) => l[0], (id) => ask.bad.includes(id) || (id === 'cam' && ask.tilt));
 /** Somebody who runs to whatever has just gone wrong (oldest first), with `slow` seconds to notice, and home at `leave`. */
 export function runner(st, leave, slow = 0.35, pick = (l) => l[0], leaveBe = () => false) {
   const g = begin(st);
@@ -29,7 +29,7 @@ export function runner(st, leave, slow = 0.35, pick = (l) => l[0], leaveBe = () 
 const main = process.argv[1]?.endsWith('self-timer-ways.mjs');
 if (main && process.argv[2] === '--asks')
   for (const ask of ASKS.filter((k) => !process.argv[3] || k.id === process.argv[3])) {
-    const st = STAGES.find((s) => s.id === ask.id);
+    const st = STAGES.find((s) => s.id === placeOf(ask));
     const ids = targets(st);
     let yes = 0, best = null;
     const N = 20000;

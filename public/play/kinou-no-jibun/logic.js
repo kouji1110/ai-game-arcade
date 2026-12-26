@@ -12,6 +12,18 @@ export const HAND = 4;
 export const MOST = 2;
 export const LIVES = 3;
 export const LAST_DAY = 10;
+/**
+ * 正月（11日め〜17日め）: 「おとといの自分」が、味方で来る。
+ * 2日前に自分が出した1枚めを、同じ時間に、3枚めのカードとしていっしょに出してくれる。
+ * だから1枚めに何を出すかは、きょうの勝ち、あしたの相手、あさっての味方の3つを決める。
+ */
+export const YEAR_DAY = LAST_DAY + 1;
+export const YEAR_END = LAST_DAY + 7;
+export const isYear = (day) => day >= YEAR_DAY;
+/** ひと区切りの日。相手は、きのうではなく、いちばん大きく勝った日の自分 */
+export const isLast = (day) => day === LAST_DAY || day === YEAR_END;
+/** その日の出し方のうち、味方になって来る6枚（1枚めだけ） */
+export const firsts = (plan) => plan.map((c) => c[0] ?? null);
 /** 出さなかった1枚につき、あしたの朝にたまる用事。これがないと、わざと何もしないのがいちばん強い */
 export const IDLE = 3;
 /**
@@ -20,7 +32,7 @@ export const IDLE = 3;
  * どの1枚を残すかで、あしたが変わる。出さなかったことにはならないが、きょうは、その分弱い。
  */
 export const KEEP_FROM = 4;
-export const canKeep = (day, turn, kept) => turn >= KEEP_FROM && !kept && day !== LAST_DAY;
+export const canKeep = (day, turn, kept) => turn >= KEEP_FROM && !kept && !isLast(day);
 /** 朝の手札と、残りの山。とっておいたカードは、いつもの枚数に足される（もうすてたカードは来ない） */
 export function dealt(deck, size, kept, rnd) {
   const all = shuffle(deck, rnd);
@@ -33,7 +45,8 @@ export function dealt(deck, size, kept, rnd) {
  * kind: push 押す / guard ことわる / clear へらす / odd そのほか。数は n。
  * go(c) は、その時間のようす c を見て、押す・守る・へらす・ふえる数を返す。
  *   c.turn, c.mine / c.theirs（この時間がはじまったときの用事）, c.other（いっしょに出したもう1枚）,
- *   c.foe（相手のカード。なしになったものは入っていない）, c.ghost（きのうの自分が出しているか）
+ *   c.foe（相手のカード。なしになったものは入っていない）, c.ghost（きのうの自分が出しているか）,
+ *   c.helper（おとといの自分が出しているか）
  */
 const guards = (c) => c.foe.some((k) => CARDS[k].kind === 'guard');
 const pushes = (c) => c.foe.some((k) => CARDS[k].kind === 'push');
@@ -67,33 +80,43 @@ export const CARDS = {
 
   mane: { name: 'まねを|する', kind: 'odd', n: '？', say: '相手の1枚めと、同じことをする', go: () => ({}) },
   minai: { name: '見なかった|ことに', kind: 'odd', n: '✕', say: '相手が2枚めに出したカードをなしにする', go: () => ({}) },
-osusowake: { name: 'おすそわけ', kind: 'odd', n: '3→', say: '前の時間から持っている用事を3つ、相手に移す。これは、ことわれない', go: (c) => ({ clear: Math.min(3, c.mine), pierce: Math.min(3, c.mine) }) },
+  osusowake: { name: 'おすそわけ', kind: 'odd', n: '3→', say: '前の時間から持っている用事を3つ、相手に移す。これは、ことわれない', go: (c) => ({ clear: Math.min(3, c.mine), pierce: Math.min(3, c.mine) }) },
   memo: { name: 'メモを|残す', kind: 'odd', n: 'あした', say: '今日は何も起きない。あしたは手札が1枚多い', go: () => ({ memo: true }) },
   wana: { name: 'あしたへの|わな', kind: 'odd', n: 'あした', say: '今日は1つ押しつけるだけ。あした、これを出したきのうの自分に、8つふえる', go: (c) => (c.ghost ? { add: 8 } : { push: 1 }) },
+
+  // ここから3枚は、正月だけ
+  yakusoku: { name: 'あさっての|約束', kind: 'push', n: '1〜9', say: '1つ押しつけるだけ。おとといの自分が出すと、9つ', go: (c) => ({ push: c.helper ? 9 : 1 }) },
+  tsukurioki: { name: '作り|おき', kind: 'clear', n: '1〜7', say: '自分の用事を1つへらす。おとといの自分が出すと、7つ', go: (c) => ({ clear: c.helper ? 7 : 1 }) },
+  soroeru: { name: '声を|そろえる', kind: 'odd', n: '＝', say: 'おとといの自分のカードと、同じことをする。きのうの自分が出しても、何も起きない', go: () => ({}) },
 };
+export const YEAR_PRIZES = ['yakusoku', 'tsukurioki', 'soroeru'];
 /** カードの上では | で折る。文の中では、つなげて読む */
 export const nameOf = (k) => CARDS[k].name.replace('|', '');
 export const START = ['tanomu', 'tanomu', 'tanomu', 'tanomu', 'tanomu', 'kotowaru', 'kotowaru', 'kotowaru', 'kotowaru', 'kataduke', 'kataduke', 'kataduke', 'suki', 'nidone'];
-export const PRIZES = Object.keys(CARDS).filter((k) => !['tanomu', 'kotowaru', 'kataduke'].includes(k));
-/** 1日めの相手: 何もなかった日の自分 */
+export const PRIZES = Object.keys(CARDS).filter((k) => !['tanomu', 'kotowaru', 'kataduke', ...YEAR_PRIZES].includes(k));
 /** 大みそかの相手: いちばん大きく勝った日の自分。days は { day, margin, plan } の列 */
 export const boss = (days) => days.reduce((a, b) => (b.margin > a.margin ? b : a));
+/** 1日めの相手: 何もなかった日の自分 */
 export const FIRST_PLAN = [['tanomu'], ['tanomu', 'kotowaru'], ['tanomu', 'tanomu'], ['tanomu'], ['tanomu', 'kotowaru'], ['tanomu', 'tanomu']];
 
 export const fresh = (pile = 0) => ({ pile, open: false, twice: false, guard: 0, add: 0 });
 
 /** 1枚めと2枚めの、本当の中身（なしになったもの・まねをしたものを直す） */
 function real(cards, foe) {
-  let mine = cards.slice();
-  if (foe.includes('minai') && mine.length > 1) mine = [mine[0]];
-  return mine;
+  return foe.includes('minai') && cards.length > 1 ? [cards[0]] : cards.slice();
 }
-function effect(cards, foe, me, them, turn, ghost) {
+/** help は、おとといの自分の1枚。自分が3枚めを出したのと同じに数える */
+function effect(own, foe, me, them, turn, ghost, help = null) {
+  const cards = help ? [...own, help] : own;
   const sum = { push: 0, pierce: 0, guard: 0, reflect: 0, clear: 0, add: 0, mute: false, memo: false, next: fresh() };
   cards.forEach((k, i) => {
-    const as = k === 'mane' ? foe[0] : k;
-    if (!as || as === 'mane') return;
-    const r = CARDS[as].go({ turn, mine: me.pile, theirs: them.pile, other: cards[1 - i], foe, ghost });
+    const together = k === 'soroeru' && i < own.length;
+    const same = together ? help : k;
+    const as = same === 'mane' ? foe[0] : same;
+    if (!as || as === 'mane' || as === 'soroeru') return;
+    const others = cards.filter((_, j) => j !== i);
+    const helper = !!help && (together || i === own.length);
+    const r = CARDS[as].go({ turn, mine: me.pile, theirs: them.pile, other: others.find((x) => CARDS[x].kind === 'push') ?? others[0], foe, ghost, helper });
     for (const f of ['push', 'pierce', 'guard', 'reflect', 'clear', 'add']) sum[f] += r[f] ?? 0;
     for (const f of ['mute', 'memo']) sum[f] ||= !!r[f];
     if (r.next) {
@@ -112,13 +135,16 @@ function effect(cards, foe, me, them, turn, ghost) {
 }
 /**
  * 1つの時間。you / foe は fresh() の形、a / b は出したカード。b がきのうの自分。
+ * help は、おとといの自分が出す1枚（正月だけ）。
  * 返すのは、次の時間の2人と、何が起きたか。
+ * @param {any} you @param {any} foe @param {string[]} a @param {string[]} b @param {number} turn @param {string | null} [help]
  */
-export function step(you, foe, a, b, turn) {
+export function step(you, foe, a, b, turn, help = null) {
+  const all = help ? [...a, help] : a;
   const ra = real(a, b);
-  const rb = real(b, a);
-  const ea = effect(ra, rb, you, foe, turn, false);
-  const eb = effect(rb, ra, foe, you, turn, true);
+  const rb = real(b, all);
+  const ea = effect(ra, rb, you, foe, turn, false, help);
+  const eb = effect(rb, help ? [...ra, help] : ra, foe, you, turn, true);
   const hit = (from, to) => {
     const stopped = Math.min(from.push, to.guard);
     return { got: from.push - stopped + from.pierce, stopped, back: Math.min(stopped, to.reflect) };
@@ -138,8 +164,12 @@ export function step(you, foe, a, b, turn) {
 export const wins = (you, foe) => you.pile < foe.pile;
 
 /** 朝から、もう持っている用事。年末へ行くほどふえる */
-export const morning = (day) => Math.floor(RISE.each * (day - 1) + RISE.per * (day - 1) ** 2);
+export const morning = (day) => (isYear(day) ? YEAR_RISE.from + YEAR_RISE.each * (day - YEAR_DAY) : Math.floor(RISE.each * (day - 1) + RISE.per * (day - 1) ** 2));
 export const RISE = { each: 1.6, per: 0.2 };
+/** 正月は味方がいる分だけ、はじめから多い */
+/** 正月に負けた日は、もう一度の朝の用事がこれだけ少ない */
+export const EASE = 5;
+export const YEAR_RISE = { from: 36, each: 5 };
 
 export function dice(seed) {
   let a = seed >>> 0;
@@ -161,4 +191,11 @@ export function shuffle(list, rnd) {
 /** えらべる枚数。大きく勝つほど多い（かわりに、あしたの相手は強い）。負けた日は3枚 */
 export const choices = (margin) => (margin <= 0 ? 3 : margin < 5 ? 2 : margin < 10 ? 3 : 4);
 /** もらえるカード。どれも別のカード */
-export const offer = (deck, rnd, n = 3) => shuffle(PRIZES.filter((k) => deck.filter((d) => d === k).length < 2), rnd).slice(0, n);
+/** @param {string[]} deck @param {() => number} rnd @param {number} [n] @param {boolean} [year] @returns {string[]} */
+export function offer(deck, rnd, n = 3, year = false) {
+  const free = (list) => shuffle(list.filter((k) => deck.filter((d) => d === k).length < 2), rnd);
+  if (!year) return free(PRIZES).slice(0, n);
+  // 正月の夜は、いつも1枚は正月のカード
+  const [one] = free(YEAR_PRIZES);
+  return one ? [one, ...free(PRIZES).slice(0, n - 1)] : free(PRIZES).slice(0, n);
+}
