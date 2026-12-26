@@ -1,0 +1,42 @@
+<!-- アラバ: 土の中で二またに分かれた山芋が、手をつないだ二人の子になっている。右の一人は、ぬけたあとの穴だけ -->
+<style>
+body{--h:oklch(0.6 0.15 26);--d:oklch(0.36 0.09 26);background:#f3efe3;color:#14181a}
+h1{position:absolute;left:30px;top:30px;font:900 112px/1 "Zen Kaku Gothic New";color:#14181a;margin:0;letter-spacing:-.02em}
+p{position:absolute;right:34px;top:44px;text-align:right;font:900 19px/1.5 "Zen Kaku Gothic New";color:#14181a}
+</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <filter id="cut" x="-.05" y="-.05" width="1.1" height="1.1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7"/></filter>
+    <filter id="ink" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 1.6 -.92"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <filter id="wood" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".3 .006" numOctaves="2" seed="21"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 4 -2.200"/></filter>
+    <path id="kid" d="M202 396C160 396 136 424 138 456C140 480 152 494 170 502C140 510 112 540 92 586C84 606 104 620 118 604C130 588 140 574 152 566C146 620 138 680 134 730C132 756 168 760 174 736L196 652L222 738C230 760 262 752 258 728C252 680 248 620 244 566C256 574 270 584 286 590L300 566C280 548 262 512 234 502C254 492 266 476 266 454C266 420 240 396 202 396z"/>
+    <clipPath id="in"><use href="#kid"/></clipPath>
+  </defs>
+  <g filter="url(#cut)"><g id="all"></g></g>
+  <rect width="600" height="800" filter="url(#wood)" opacity=".12"/>
+  <rect width="600" height="800" fill="#f3efe3" filter="url(#ink)" opacity=".4"/>
+</svg>
+<h1>アラバ</h1><p>1958年<br>ナイジェリア</p>
+<script>
+const I='#14181a',P='#f3efe3',H='var(--h)',D='var(--d)';
+// 土
+let h=`<path d="M-20 352Q120 330 220 316Q300 292 380 316Q480 332 620 350V820H-20z" fill="${I}"/>`;
+for(let i=0;i<46;i++){const x=(i*137)%600,y=380+(i*89)%410;h+=`<path d="M${x} ${y}q${10+i%9} ${-5} ${22+i%14} 0" stroke="${i%4?D:P}" stroke-width="5" fill="none" stroke-linecap="round"/>`}
+// つると葉
+const leaf=(x,y,r,s,c)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0C-40 -14 -58 -52 -34 -72C-20 -84 -4 -76 0 -62C4 -76 20 -84 34 -72C58 -52 40 -14 0 0z" transform="translate(0 6) rotate(180)" fill="${c}"/><path d="M0 4V66" stroke="${P}" stroke-width="5"/></g>`;
+h+=`<path d="M300 330C296 280 330 262 318 214C310 184 330 172 350 164" stroke="${I}" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M312 270C270 262 230 268 190 246M322 236C380 240 420 236 470 214" stroke="${I}" stroke-width="9" fill="none"/>`;
+h+=leaf(190,242,20,1,H)+leaf(262,262,-6,.7,I)+leaf(470,210,-20,1.05,H)+leaf(396,236,8,.7,I)+leaf(352,164,-70,.75,H);
+// 芋の首から二またへ
+h+=`<path d="M300 316C296 350 270 372 214 404" stroke="${P}" stroke-width="42" fill="none"/><path d="M300 316C304 350 330 372 386 404" stroke="${P}" stroke-width="42" fill="none"/>`;
+h+=`<path d="M300 312C296 350 270 372 214 406" stroke="${H}" stroke-width="24" fill="none"/><path d="M302 340C310 360 336 376 386 404" stroke="${I}" stroke-width="20" fill="none"/>`;
+// 右: ぬけたあとの穴
+h+=`<g transform="translate(600 0) scale(-1 1)"><use href="#kid" fill="${P}" stroke="${P}" stroke-width="16" stroke-linejoin="round"/><use href="#kid" fill="${I}"/><g clip-path="url(#in)" >`;
+for(let y=404;y<760;y+=17)h+=`<path d="M80 ${y}q110 ${y%2?9:-9} 230 0" stroke="${D}" stroke-width="5" fill="none"/>`;
+h+=`</g></g>`;
+// 左: 芋の子
+h+=`<use href="#kid" fill="${H}" stroke="${P}" stroke-width="16" stroke-linejoin="round"/><use href="#kid" fill="${H}"/><g clip-path="url(#in)">`;
+for(let i=0;i<30;i++){const x=110+(i*67)%170,y=412+(i*53)%330;h+=`<path d="M${x} ${y}h${16+i%10}" stroke="${i%3?D:P}" stroke-width="6" stroke-linecap="round"/>`}
+h+=`</g>`;
+for(const [x,y,a,b] of [[96,600,-26,18],[142,744,-14,26],[246,744,16,24],[140,440,-30,-6]])h+=`<path d="M${x} ${y}q${a/2} ${b} ${a} ${b}" stroke="${P}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+all.innerHTML=h;
+</script>
