@@ -51,7 +51,17 @@ export interface Shot {
   /** What is drawn under and over the line; `a` fades it in and out. */
   under?: (ctx: CanvasRenderingContext2D, t: number, a: number, view: View) => void;
   over?: (ctx: CanvasRenderingContext2D, t: number, a: number, view: View) => void;
+  /** A cut to one face as large as the screen and back again (closeup.ts), inside the shot; its picture fills the view. */
+  close?: readonly Close[];
 }
+
+export interface Close {
+  from: number;
+  to: number;
+  /** `t` is the time in the shot, `k` 0–1 how far the cut has run. */
+  draw: (ctx: CanvasRenderingContext2D, t: number, k: number, view: View) => void;
+}
+
 
 export interface Note {
   /** Film time in seconds. */
@@ -281,6 +291,15 @@ export function drawFilm(ctx: CanvasRenderingContext2D, film: Film, t: number, w
     ctx.restore();
   }
   layer('over');
+  for (const c of shot.close ?? []) {
+    // A plain cut: a face half seen through would show how it is put together.
+    if (local < c.from || local >= c.to) continue;
+    ctx.save();
+    place({ x: 0, y: 0, zoom: 1 }, 0);
+    ctx.globalAlpha = 1;
+    c.draw(ctx, local, clamp01((local - c.from) / (c.to - c.from)), view);
+    ctx.restore();
+  }
 
   // The lens: darker corners and a paper grain that shimmers a few times a second.
   ctx.setTransform(1, 0, 0, 1, 0, 0);

@@ -604,29 +604,3 @@
     font-size: var(--fs-base);
   }
 }
-
-/* On a computer the headings stand in a column of their own; before, everything below the marks leaned to the left. */
-@media (min-width: 981px) {
-  .plain section {
-    display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 11fr);
-    column-gap: 56px;
-    align-items: start;
-    padding-top: 40px;
-    border-top: 3px solid var(--text);
-  }
-
-  .plain section > * {
-    grid-column: 2;
-    min-width: 0;
-  }
-
-  .plain section > h2 {
-    grid-column: 1;
-    grid-row: 1 / span 12;
-  }
-
-  .plain section > h2 + * {
-    margin-top: 0;
-  }
-}

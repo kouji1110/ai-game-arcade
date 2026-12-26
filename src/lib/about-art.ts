@@ -44,3 +44,19 @@ export const MARK_ART = {
   // The mistake, framed and hung up
   rubber: line('M34 22 48 8 62 22', 4) + line('M8 22H88V86H8z', 7, W) + line('M20 34H76V74H20z', 3) + line('M36 42 60 66M60 42 36 66', 8),
 } as const;
+
+/** Where a record is: in the visitor's own window, or on the one shelf of this site. 280×170, drawn in the colour of the text. */
+const own = (d: string, w = 5, fill = 'none') => `<path d="${d}" fill="${fill}" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+export const PLACE_ART = {
+  // A window with a bookmark, a star and a score in it; the way out of it ends at its edge.
+  window: own('M8 14H176V156H8zM8 44H176') + '<path d="M24 29h.1M42 29h.1M60 29h.1" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>'
+    + `<path d="M28 62H58V108L43 95 28 108z" fill="${Y}" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>`
+    + own('M98 60 105 75 121 77 109 88 112 104 98 96 84 104 87 88 75 77 91 75z', 5) + own('M138 72H158M138 88H158M138 104H150', 5) + own('M28 132H156', 5)
+    + own('M192 85H206', 5) + own('M214 66 252 104M252 66 214 104', 8),
+  /** One slip for each kind of thing kept. */
+  shelf: (n: number) => own('M10 150H270M10 26V160M270 26V160M10 86H270', 6)
+    + Array.from({ length: n }, (_, i) => {
+      const top = i < Math.ceil(n / 2); const x = 26 + (top ? i : i - Math.ceil(n / 2)) * 58; const y = top ? 38 : 102;
+      return `<g transform="rotate(${[-3, 2, -1, 4, 1, -4, 2][i % 7]} ${x + 20} ${y + 44})"><path d="M${x} ${y}h40v44h-40z" fill="${i === 4 ? Y : W}" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M${x + 9} ${y + 15}h22M${x + 9} ${y + 27}h${i % 2 ? 12 : 20}" stroke="${K}" stroke-width="4" stroke-linecap="round"/></g>`;
+    }).join(''),
+};

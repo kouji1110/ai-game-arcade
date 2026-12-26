@@ -1,0 +1,178 @@
+/* ---------- /about/ below the marks: whose hands a record is in. The visitor's own window, then our one shelf (black), then the fine print ---------- */
+.plain {
+  padding-bottom: 0;
+}
+
+.plain section {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  gap: 28px 72px;
+  align-items: start;
+  margin: 0 calc(50% - 50vw);
+  padding: 84px max(24px, calc((100vw - 1180px) / 2));
+  scroll-margin-top: var(--header-h);
+}
+
+.plain h2 {
+  margin-bottom: 20px;
+  font-size: clamp(1.9rem, 3.3vw, 2.7rem);
+  line-height: 1.3;
+}
+
+.plain-side svg {
+  display: block;
+  width: min(100%, 300px);
+  margin-top: 28px;
+}
+
+.plain section p {
+  line-height: 1.85;
+}
+
+.plain .hand {
+  background: var(--surface);
+}
+
+/* The things themselves stand in two columns, each with its own way out. */
+.plain-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 44px;
+}
+
+.plain-groups > [data-storage-empty],
+.plain-groups > [data-storage-status],
+.plain-groups > [data-group='records'],
+.plain-groups > [data-group='saves'] {
+  grid-column: 1 / -1;
+}
+
+.plain-groups > [data-storage-empty] {
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+}
+
+.plain-groups > [data-group] {
+  padding: 18px 0 14px;
+  border-top: 3px solid var(--text);
+}
+
+.plain-groups h3 {
+  margin-top: 0;
+}
+
+.plain-groups > [data-group] p {
+  margin-bottom: 0.4em;
+  font-size: var(--fs-base);
+}
+
+.plain-groups .plain-kept {
+  columns: 2;
+  column-gap: 44px;
+}
+
+.plain-groups .plain-kept li {
+  break-inside: avoid;
+}
+
+/* Our shelf: black whatever the device is set to. */
+.plain .ours {
+  --text: #f6f6f7;
+  --muted: #b9bac2;
+  background: var(--ink);
+  color: var(--text);
+}
+
+.ours-say {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 44px;
+}
+
+.ours-say p:first-child {
+  grid-column: 1 / -1;
+  font-weight: 700;
+}
+
+.ours-say p:not(:first-child) {
+  font-size: var(--fs-base);
+}
+
+.ours-say b {
+  display: block;
+  font-size: var(--fs-lg);
+}
+
+.ours-list {
+  grid-column: 1 / -1;
+}
+
+.ours-list .kept thead th {
+  color: var(--ink);
+}
+
+.plain .detail {
+  grid-template-columns: minmax(0, 1fr);
+  padding-bottom: 96px;
+}
+
+@media (min-width: 981px) {
+  .detail .fine {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 40px;
+    border: 0;
+  }
+
+  .detail .fine > div {
+    display: block;
+    padding-top: 16px;
+    border-top: 3px solid var(--text);
+  }
+
+  .detail .fine dt,
+  .detail .fine dd {
+    padding: 0;
+    border: 0;
+  }
+
+  .detail .fine dt {
+    margin-bottom: 6px;
+    font-family: var(--display);
+    font-size: var(--fs-xl);
+  }
+}
+
+@media (max-width: 980px) {
+  .plain section {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 60px;
+  }
+
+  .plain-side svg {
+    max-width: 230px;
+  }
+}
+
+@media (max-width: 640px) {
+  .plain section {
+    gap: 20px;
+    margin-top: 0;
+    padding: 48px 18px;
+  }
+
+  .plain-side svg {
+    max-width: 190px;
+    margin-top: 18px;
+  }
+
+  .plain-groups,
+  .ours-say {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .plain-groups .plain-kept {
+    columns: 1;
+  }
+}

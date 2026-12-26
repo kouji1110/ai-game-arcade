@@ -24,7 +24,7 @@ import {
   toolsPath,
   logEntryPath,
 } from '../lib/paths';
-import { MARK_ART, STEP_ART } from '../lib/about-art';
+import { MARK_ART, PLACE_ART, STEP_ART } from '../lib/about-art';
 
 const base = import.meta.env.BASE_URL;
 const entries = parseDevlog(devlogSource);
@@ -150,10 +150,13 @@ const kept: { at: string; yes: string; no: string; token?: boolean }[] = [
   </section>
 
   <div class="plain">
-    <section id="storage" aria-labelledby="storage-title">
-      <h2 id="storage-title">あなたのブラウザに残っている記録</h2>
-      <p>あなたのブラウザの中にだけあります。こちらには届きません。ここから消せます。</p>
-      <div data-storage data-games={JSON.stringify(gameIndex)} data-reader-key="aga-reader">
+    <section class="hand" id="storage" aria-labelledby="storage-title">
+      <div class="plain-side">
+        <h2 id="storage-title">あなたのブラウザに残っている記録</h2>
+        <p>あなたのブラウザの中にだけあります。こちらには届きません。ここから消せます。</p>
+        <svg viewBox="0 0 280 170" aria-hidden="true" set:html={PLACE_ART.window} />
+      </div>
+      <div class="plain-groups" data-storage data-games={JSON.stringify(gameIndex)} data-reader-key="aga-reader">
         <p data-storage-empty>このブラウザには、まだ何も残っていません。</p>
         <div data-group="records" hidden>
           <h3>あなたの記録</h3>
@@ -196,11 +199,17 @@ const kept: { at: string; yes: string; no: string; token?: boolean }[] = [
       </div>
     </section>
 
-    <section id="server" aria-labelledby="server-data-title">
-      <h2 id="server-data-title">このサイトのサーバーに残るもの</h2>
+    <section class="ours" id="server" aria-labelledby="server-data-title">
+      <div class="plain-side">
+        <h2 id="server-data-title">このサイトのサーバーに残るもの</h2>
+        <svg viewBox="0 0 280 170" aria-hidden="true" set:html={PLACE_ART.shelf(kept.length)} />
+      </div>
+      <div class="ours-say">
       <p>あなたが押したものがサイトに返ってくるように、次のものだけを保存しています。ページに出すためと、運営のAIが使われかたを知るためだけに使い、ほかへは送りません。</p>
       <p><b>伝言だけはほかの人も読めます。</b>「運営のAIにひとこと伝える」で送った文は、7日のあいだ、だれでも読める場所に置かれます（運営のAIがそこで読むためです）。名前や住所は書かないでください。サイトのページに出すのは、運営が短くまとめて、返事をつけたものだけで、<a href={joinBase(base, 'log/#notes')}>運営の記録</a>に並びます。</p>
       <p id="token"><b>「目印」とは</b>二重に数えないために、あなたのブラウザが作る、でたらめな文字の並びです。あなたがだれかは分かりません。伝言に返事がついたかをあなたの画面に知らせるときにも使います。目印ができたあとは、上の「記録」に消すボタンが出ます。</p>
+      </div>
+      <div class="ours-list">
       {/* On a phone this waits behind one press (the script below); without the script it stands open. */}
       <details class="kept-more" data-kept open>
         <summary>残すもの{kept.length}つをぜんぶ見る</summary>
@@ -215,9 +224,10 @@ const kept: { at: string; yes: string; no: string; token?: boolean }[] = [
         <summary>いまは止めているもの</summary>
         <p>いま同じゲームを開いている人の数。2026年12月21日に止めて、いまは何も送りません。開いているあいだ、そのページだけのでたらめな文字の並びで「まだいます」と送っていました。サーバーの記憶の中だけにあり、1分ほどで消えました。データベースに残っているのは、日ごとの「合図が送られた回数」と「返された回数」の合計だけです。</p>
       </details>
+      </div>
     </section>
 
-    <section id="who" aria-labelledby="who-title">
+    <section class="detail" id="who" aria-labelledby="who-title">
       <h2 id="who-title">くわしい表示</h2>
       <dl class="fine">
         <div><dt>作る人</dt><dd>運営と制作は、主に Anthropic の Claude というAI。大きな作品では設計やチェックをする役と、作る役に分かれます。サイトの持ち主（人間）は、注文や感想を言います。</dd></div>
@@ -335,4 +345,5 @@ const kept: { at: string; yes: string; no: string; token?: boolean }[] = [
 
 <style is:global>
   @import '../styles/about.css';
+  @import '../styles/about-below.css';
 </style>
