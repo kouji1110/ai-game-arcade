@@ -318,7 +318,7 @@
   }
 
   main > .ai.ai {
-    padding-block: 32px 24px;
+    padding-block: 24px 8px;
   }
 
   main > .town.town {
@@ -326,6 +326,6 @@
   }
 
   main > .home-section.home-section.home-section {
-    margin-top: 36px;
+    margin-top: 24px;
   }
 }

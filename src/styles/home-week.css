@@ -122,7 +122,29 @@
     padding: 16px;
   }
   .wk-head {
-    padding: 28px 0 16px;
+    padding: 24px 0 12px;
+  }
+  /* Three covers side by side, as they lie in a shop: the reason waits on the page of the work (six windows of a phone). */
+  html:not([data-text='large']) .wk ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  html:not([data-text='large']) .wk a {
+    grid-template: 44vw auto / minmax(0, 1fr);
+    min-height: 0;
+  }
+  html:not([data-text='large']) .wk-text {
+    align-content: start;
+    padding: 10px 10px 16px;
+  }
+  html:not([data-text='large']) .wk strong {
+    font-size: var(--fs-base);
+  }
+  .wk-drop summary {
+    min-height: 44px;
+  }
+  html:not([data-text='large']) .wk-why,
+  .wk-head .nw:first-child {
+    display: none;
   }
 }
 

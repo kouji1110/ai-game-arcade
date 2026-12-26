@@ -101,7 +101,11 @@
 @media (max-width: 640px) {
   .home-new img,
   .home-new svg {
-    height: 36vw;
+    height: 30vw;
+  }
+
+  .home-new .home-film.home-film img {
+    height: 37vw;
   }
 
   .home-new a > span {

@@ -9,9 +9,9 @@ import type { Shape } from './machi-ground';
 import { GLOW, INK, at, circ, land, line, lights, path, put, rect, words } from './machi-pen';
 import { boot } from './machi-shiwa';
 
-type Empty = 'post' | 'tsubo' | 'inu' | 'kame' | 'jihanki' | 'shingou' | 'oudan' | 'kuruma' | 'basutei' | 'sentaku';
+type Empty = 'post' | 'inu' | 'kame' | 'jihanki' | 'shingou' | 'oudan' | 'kuruma' | 'basutei' | 'sentaku';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [122, 196, 'post'], [600, 196, 'tsubo'], [842, 196, 'inu'], [1320, 196, 'kame'],
+  [122, 196, 'post'], [842, 196, 'inu'], [1320, 196, 'kame'],
   [122, 456, 'jihanki'], [362, 456, 'shingou'], [600, 456, 'oudan'], [842, 456, 'kuruma'], [1082, 456, 'basutei'], [1320, 456, 'sentaku'],
 ];
 const SPOTS = [122, 362, 600, 842, 1082, 1320].flatMap((x) => [[x, 196], [x, 456]] as const);
@@ -77,15 +77,6 @@ const EMPTY: Record<Empty, (x: number, y: number) => void> = {
     put(`<g transform="rotate(-14 ${x} ${y - 62})">${rect(x - 18, y - 70, 20, 15, '#f4c491', 2) + line(`M${x - 14} ${y - 66}h12M${x - 14} ${y - 61}h8`, DARK, 2)}</g>`);
     put(rect(x - 24, y - 38, 32, 4, DARK) + face(x - 8, y - 26, 0.7));
     board(x + 56, y);
-  },
-  /** A house that is one pot, with a doorbell. */
-  tsubo(x, y) {
-    put(path(`M${x - 46} ${y}Q${x - 74} ${y - 20} ${x - 62} ${y - 48}Q${x - 52} ${y - 66} ${x - 38} ${y - 70}L${x - 46} ${y - 82}H${x + 20}L${x + 12} ${y - 70}Q${x + 26} ${y - 66} ${x + 36} ${y - 48}Q${x + 48} ${y - 20} ${x + 20} ${y}Z`, CLAY));
-    put(path(`M${x - 48} ${y - 82}q35-28 70 0Z`, DARK) + circ(x - 13, y - 96, 5, CLAY) + line(`M${x - 58} ${y - 54}l9-8 9 8 9-8 9 8 9-8 9 8 9-8 9 8 9-8`, DARK, 3.5));
-    put(path(`M${x - 36} ${y}v-28q14-17 28 0v28Z`, HOLLOW) + circ(x - 13, y - 17, 2.2, CLAY) + circ(x + 14, y - 30, 10, HOLLOW) + line(`M${x + 14} ${y - 40}v20M${x + 4} ${y - 30}h20`, CLAY, 2.5));
-    put(rect(x - 2, y - 34, 9, 14, '#f4c491', 3) + circ(x + 2.5, y - 27, 2.6, '#d8472e'));
-    lights.push(circ(x + 14, y - 30, 8, '#ffcf7acc') + path(`M${x - 36} ${y}v-28q14-17 28 0v28Z`, '#ffcf7a55'));
-    board(x + 66, y);
   },
   /** A clay dog out for its walk. */
   inu(x, y) {
@@ -192,6 +183,18 @@ function kido(x: number, y: number) {
   lights.push(rect(x - 80, y - 71, 114, 64, '#ffcf7a3d') + path(`M${x - 36} ${y - 58}q12-12 24 0Z`, GLOW));
 }
 
+/** セヴィムの71年: 坂に止めて時計を掛け、時計屋の二つめの部屋になった黄色いバス。窓から人さし指。車輪に違反の紙 */
+function sevim(x: number, y: number) {
+  put(path(`M${x - 84} ${y - 12}v-52q0-10 10-10h112q8 0 12 8l16 32q4 4 4 10v12Z`, '#f0b323') + rect(x - 84, y - 30, 154, 5, '#fbf1d9') + rect(x - 84, y - 16, 154, 6, '#b97d12'));
+  put([-76, -44, -12].map((dx) => rect(x + dx, y - 66, 28, 30, '#bfd3cf', 3)).join('') + path(`M${x + 22} ${y - 66}h17l14 30h-31Z`, '#bfd3cf'));
+  put(path(`M${x - 72} ${y - 56}l10-8 10 8Z`, '#54392c') + rect(x - 70, y - 57, 16, 20, '#54392c', 2) + circ(x - 62, y - 50, 6, '#fffaf0') + line(`M${x - 62} ${y - 50}v-4M${x - 62} ${y - 50}l3 2M${x - 62} ${y - 43}l2 5`, INK, 1.5));
+  put(path(`M${x + 24} ${y - 36}q0-10 8-10t9 10Z`, '#c9452f') + circ(x + 32, y - 51, 6.5, SKIN[0]) + path(`M${x + 25} ${y - 51}a7 7 0 0 1 14 0q-6-5-14 0Z`, '#d6cfc6') + line(`M${x + 39} ${y - 41}l11-12`, '#c9452f', 4) + line(`M${x + 50} ${y - 53}l4-9`, SKIN[0], 3));
+  for (const dx of [-54, 38]) put(circ(x + dx, y - 11, 12, INK) + circ(x + dx, y - 11, 5, '#cfc8ba'));
+  put([0, 1, 2, 3].map((i) => rect(x - 32 + i * 13, y - 30 + (i % 2) * 3, 9, 13, '#fffaf0', 1) + rect(x - 30 + i * 13, y - 27 + (i % 2) * 3, 5, 2, '#d8472e')).join(''));
+  put(rect(x - 30, y - 90, 48, 13, '#54392c', 3) + words(x - 6, y - 80, '時計屋', 11, '#fffaf0') + rect(x - 24, y - 78, 3, 6, '#54392c') + rect(x + 9, y - 78, 3, 6, '#54392c'));
+  lights.push([-76, -44, -12].map((dx) => rect(x + dx, y - 66, 28, 30, '#ffcf7a66', 3)).join('') + path(`M${x + 22} ${y - 66}h17l14 30h-31Z`, '#ffcf7a66'));
+}
+
 /** The people digging, between the two rows. */
 function diggers() {
   const digger = (x: number, y: number, coat: string, skin: string, s = 1) => `<g transform="translate(${x} ${y}) scale(${s} 1)">${line('M-8 0h-10M-6-2l6-12 8 12', '#3a4152', 7) + path('M-10-13l4-22q10-6 18 0l4 14Z', coat) + circ(8, -42, 9, skin) + path('M-4-45q12-20 24 0Z', '#ffd21e') + rect(-6, -46, 28, 4, '#e0a800', 2) + line('M8-28l20 14', coat, 5.5) + line('M28-14l8 6', '#e0c08a', 4) + line('M36-10l5 9M36-10l1 10M36-10l9 7', WHITE, 2)}</g>`;
@@ -210,7 +213,7 @@ export function drawMae() {
   land(`<g transform="translate(-720)">${dig('wide', 720, 0, 560)}</g><g transform="translate(1440)">${dig('wide', 720, 0, 560)}</g>${dig('wide', 1440, 0, 560)}`);
   at();
   for (const [i, [x, y]] of SPOTS.entries()) trench(x, y, i + 1);
-  for (const [ref, x, y, draw] of [['game:ore-nara-mahjong', 362, 196, mahjong], ['story:kido-san-no-seki', 1082, 196, kido]] as const) {
+  for (const [ref, x, y, draw] of [['game:ore-nara-mahjong', 362, 196, mahjong], ['story:kido-san-no-seki', 1082, 196, kido], ['page:lives/sevim-arslan/movie/', 600, 196, sevim]] as const) {
     at(ref);
     draw(x, y);
   }

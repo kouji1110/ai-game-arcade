@@ -147,6 +147,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'story:tonari-no-wifi', min: 12, feel: 'read', say: { hitori: '電波の名前しか出てこない小説。飲みものを用意して。' } },
   { ref: 'story:tantou-fujiwara', min: 4, feel: 'read', say: { hitori: '10年ぶんのレシート12枚。上から順にゆっくりどうぞ。', futari: '1人がレシート、1人が調査票を声に出して読みます。' } },
   // ---- 見るもの
+  { ref: 'film:sevim-arslan', min: 4, feel: 'watch', say: { hitori: 'だれとでも言い合う人の71年。座席を2回たたく音を、おぼえていてください。', futari: 'ならんで見て、最後の行に丸はあったかを話します。' } },
   { ref: 'film:toma-kautu', min: 4, feel: 'watch', say: { hitori: '海の高さを測る人の67年。封筒の裏の引き算をおぼえていてください。', futari: 'ならんで見て、柱の刻みがなぜ低いのかを話します。' } },
   { ref: 'film:lucia-berti', min: 4, feel: 'watch', say: { hitori: '85年を3分半で。電話のベルの数をおぼえていてください。', futari: 'ならんで見て、最後の電話がだれからかを話します。' } },
   { ref: 'film:ravi-menon', min: 4, feel: 'watch', say: { hitori: '船の機関士の58年。いちばん高い音をおぼえていてください。', futari: '音を出して見て、高い音がどこで聞こえたかを話します。' } },

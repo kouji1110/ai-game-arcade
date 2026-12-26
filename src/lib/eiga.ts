@@ -3,6 +3,7 @@ import { clock, filmLength } from './film/engine';
 
 /** What 「映画」 (/eiga/) says of a film: who it is, in one line that somebody who knows nobody can follow. */
 const SAY: Readonly<Record<string, string>> = {
+  'sevim-arslan': 'だれとでも言い合い、勝つと帳面に丸をつける人。いちばん手ごわいのは家の中。',
   'toma-kautu': '海の高さを測る人の話。いちばん深い刻みは、わざと低く彫ってあった。',
   'gilson-amaral': 'よくしゃべる競り人の話。値段も、うそも、だんだん上がっていく。',
   'park-minjun': '何でも数える人が、数えるものをひとつずつ見送っていく。',

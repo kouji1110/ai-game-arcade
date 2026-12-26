@@ -137,6 +137,31 @@ export const TOMA_MOVES: Readonly<Record<string, readonly Stop[]>> = {
   end: [[2, -30, 60, 1.5], [7.6, 0, 0, 1.03]],
 };
 
+export const SEVIM_MOVES: Readonly<Record<string, readonly Stop[]>> = {
+  title: [[1.8, -120, 80, 1.35], [5.6, 0, 0, 1.03]],
+  born: [[2, -110, 40, 1.3], [4.6, 0, 0, 1.03]],
+  enough: [[2, -90, 0, 1.3], [3.9, 30, 0, 1.3], [7, 0, 0, 1.03]],
+  // From one row to all of them, and to the one who has none.
+  book: [[2, -190, -120, 1.3], [4.6, 0, 0, 1.03]],
+  bridge: [[2, 0, 0, 1.03], [6.4, 0, -10, 1.3]],
+  white: [[3.8, 0, -10, 1.25], [7, 0, 0, 1.03]],
+  fire: [[2, 0, 0, 1.03], [5.2, -10, 10, 1.2]],
+  about: [[2, 0, -60, 1.15], [5, 0, 0, 1.03]],
+  plate: [[2.2, 150, 0, 1.3], [4.8, 0, 0, 1.03], [6.8, 0, 0, 1.03], [8.6, -90, 60, 1.25]],
+  // Who shouts, first; then what stands in their way.
+  queue: [[2, 250, -10, 1.35], [5, 0, 0, 1.03]],
+  hanna: [[2, 0, 0, 1.08], [5.2, 0, 0, 1.03], [8.2, 120, 40, 1.25]],
+  pots: [[2.4, 0, -40, 1.45], [4.2, 0, -40, 1.45], [7, 0, 0, 1.03]],
+  quiet: [[2, 60, 30, 1.25], [4.4, 0, 0, 1.03]],
+  eleven: [[2, -120, 0, 1.2], [5, 0, 0, 1.03]],
+  ship: [[2.4, 40, 40, 1.25], [5, 0, 0, 1.03]],
+  elif: [[2, 0, 0, 1.03], [7, 20, 10, 1.2]],
+  room: [[2, 60, 30, 1.2], [4, 0, 0, 1.03]],
+  drive: [[2, 60, 0, 1.12], [6.4, 90, 0, 1.3]],
+  knock: [[3.3, 40, 0, 1.3], [7.8, 40, 0, 1.2], [9.2, 0, 0, 1.03]],
+  end: [[2, -160, 70, 1.4], [7.4, 0, 0, 1.03]],
+};
+
 /**
  * How a scene comes in, where it is not from the right (`enter` in engine.ts): the same place at another time stays where it
  * is, what is higher or lower comes from there. Without this every change of scene in a film was the same slide.
