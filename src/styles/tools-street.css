@@ -177,6 +177,11 @@
   text-wrap: pretty;
 }
 
+.st-chain .st-use,
+.st-today .st-ex {
+  display: none;
+}
+
 /* Today's board: far larger than the rest. */
 .st-today .st-row {
   padding-bottom: 48px;
@@ -262,34 +267,30 @@
   }
 
   .st-row {
-    gap: 22px 14px;
-    padding: 0 16px 32px;
+    gap: 0;
+    padding: 0 16px 28px;
   }
 
-  .st-row > li,
-  .st-row > li:nth-child(n) {
-    --drop: 22px;
-    flex: 0 0 calc(50% - 7px);
+  ul.st-chain > li::before {
+    content: none;
   }
 
-  .st-row > li:nth-child(4n + 2) {
-    --drop: 46px;
+  ul.st-chain .st-settle {
+    height: 100%;
   }
 
-  .st-row > li:nth-child(4n + 3) {
-    --drop: 36px;
+  ul.st-chain .st-hang {
+    height: 100%;
   }
 
-  .st-row > li:nth-child(4n + 3) .st-settle {
-    padding-inline: 6px;
+  ul.st-chain .st-words {
+    justify-items: start;
+    padding-top: 10px;
   }
 
-  .st-row > li:nth-child(4n) {
-    --drop: 20px;
-  }
-
-  .st-row > li:nth-child(4n) .st-settle {
-    padding-inline: 3px;
+  ul.st-chain .st-name {
+    justify-content: flex-start;
+    line-height: 1.3;
   }
 
   .st-today .st-row > li:nth-child(n) {

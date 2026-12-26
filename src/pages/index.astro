@@ -32,6 +32,7 @@ import HomeRead from '../components/HomeRead.astro';
 import { artworkPath, gamePath, gamesPath, logPath, toolPath, toolsPath, mysteryPath, usoPath, storiesPath, storyPath } from '../lib/paths';
 import devlogSource from '../../docs/devlog.md?raw';
 import { formatLogDate, parseDevlog } from '../lib/devlog';
+import { TOOL_EXAMPLES } from '../lib/tool-examples';
 import { publishedTools, toolDate, toolGroups } from '../lib/tools';
 import { jstDay } from '../lib/dates';
 import { newestWorks, shortDate } from '../lib/recent';
@@ -174,14 +175,17 @@ const newYear = !!faceOf(jstDay(new Date()));
       <span class="hs-when">{toolGroup.title}</span>
       <a class="sec-more" href={toolsPath(base)}>ツール{tools.length}本を見る</a>
     </div>
-    <ul class="hs-row">
+    <ul class="hs-row st-chain">
       {toolGroup.tools.slice(0, 4).map((tool) => (
         <li>
           <a href={toolPath(base, tool.slug)} data-new-id={`t:${tool.slug}`}>
             <span class="st-hang">
-              <img {...pic(joinBase(base, `tools/thumbs/${tool.slug}.jpg`), 112, 280)} alt="" width="640" height="400" loading="lazy" decoding="async" />
+              <img {...pic(joinBase(base, `tools/thumbs/${tool.slug}.jpg`), 132, 280)} alt="" width="640" height="400" loading="lazy" decoding="async" />
             </span>
-            <strong>{tool.title}</strong>
+            <span class="hs-words">
+              <strong>{tool.title}</strong>
+              {TOOL_EXAMPLES[tool.slug] && <span class="st-ex"><span>{TOOL_EXAMPLES[tool.slug]!.put}</span><b>{TOOL_EXAMPLES[tool.slug]!.get}</b></span>}
+            </span>
           </a>
         </li>
       ))}

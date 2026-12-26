@@ -10,7 +10,7 @@ const PLAIN: Partial<Record<string, Pick<Coming, 'title' | 'note'>>> = {
   部長の実況中継: { title: 'カメの部長を実況中継', note: '毎時18分から、ラジオで2分だけ。川ぞいを歩く町のカメを追います' },
 };
 
-export function kyouList(ms: number, guide: Guide, days = 5): KyouList {
+export function kyouList(ms: number, guide: Guide, days = 7): KyouList {
   const { ymd: today } = nowIn(ms);
   const from = midnight(today);
   const coming: Coming[] = [];

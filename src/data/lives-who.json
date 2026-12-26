@@ -4,6 +4,7 @@
     {"name": "イブライマ", "who": "夫", "from": 26}
   ],
   "edna-piercey": [
+    {"name": "マリー", "who": "孫", "from": 55},
     {"name": "ナン", "who": "祖母", "from": 0},
     {"name": "ウィンス", "who": "兄", "from": 3},
     {"name": "レン", "who": "夫", "from": 21},
@@ -15,6 +16,10 @@
     {"name": "ブレンダ", "who": "カールの恋人", "from": 49}
   ],
   "egbert-fairweather": [
+    {"name": "ジョイ", "who": "娘", "from": 30},
+    {"name": "クライヴ", "who": "バートの息子", "from": 20},
+    {"name": "パール", "who": "妻", "from": 28},
+    {"name": "パール", "who": "卵を売る人", "from": 19},
     {"name": "アイリス", "who": "母", "from": 0},
     {"name": "ヴァイオレット", "who": "祖母", "from": 0},
     {"name": "マイラ", "who": "妹", "from": 8},
@@ -87,7 +92,7 @@
   ],
   "mulu-wolde": [
     {"name": "ゼウディ", "who": "伯母", "from": 0},
-    {"name": "テスファイエ", "who": "弟", "from": 8}
+    {"name": "テスファイエ", "who": "弟", "from": 8}, {"name": "ギルマ", "who": "夫", "from": 23}, {"name": "ヒルト", "who": "娘", "from": 26}
   ],
   "ravi-menon": [
     {"name": "アヌ", "who": "いとこ", "from": 13},

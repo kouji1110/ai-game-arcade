@@ -1,8 +1,8 @@
 import { clockOf, comingNext, goingOn, skyOf, waitOf, type KyouList } from '../lib/kyou';
-import { W, drawTown, outdoors } from '../lib/radio/draw';
+import { sceneOf } from '../lib/kyou-scenes';
+import { W, drawTown, mix, outdoors, penOn } from '../lib/radio/draw';
 import { onAir, type NowList } from '../lib/radio/now';
 import { skyInk } from '../lib/gyakusan-sky';
-
 
 /** `rgb(1, 2, 3)`, as the town mixes its colours, for those who read `#010203`. */
 const hexOf = (color: string) =>
@@ -21,6 +21,7 @@ export async function openHours(root: HTMLElement, signal: AbortSignal): Promise
   if (!list || signal.aborted) return;
   const panes = [...root.querySelectorAll<HTMLAnchorElement>('[data-hr]')];
   const at: number[] = [];
+  const shown: string[] = [];
 
   const put = (pane: HTMLElement, part: string, words: string) => {
     const el = pane.querySelector(`[data-hr-${part}]`);
@@ -35,6 +36,7 @@ export async function openHours(root: HTMLElement, signal: AbortSignal): Promise
       const show = i ? next[i - 1] : on;
       pane.parentElement!.hidden = i > 0 && !show;
       at[i] = i ? (show?.at ?? now) : now;
+      shown[i] = show?.title ?? '';
       put(pane, 'time', clockOf(at[i]!));
       if (show) {
         pane.href = show.href;
@@ -55,7 +57,7 @@ export async function openHours(root: HTMLElement, signal: AbortSignal): Promise
     const box = canvas.getBoundingClientRect();
     if (!box.width) return;
     const sky = skyOf(list!, at[i]!);
-    const { top } = outdoors(at[i]!, sky);
+    const { top, low, wash, light } = outdoors(at[i]!, sky);
     pane.style.setProperty('--sky', top);
     pane.style.setProperty('--on', skyInk(hexOf(top)));
     const dpr = Math.min(2, devicePixelRatio);
@@ -70,10 +72,23 @@ export async function openHours(root: HTMLElement, signal: AbortSignal): Promise
     const left = phone ? CORNERS[i]! - seen.w / 2 : (box.left * dpr) / scale;
     const up = phone ? 370 : 742 - seen.h + 26;
     const ctx = canvas.getContext('2d');
-    if (ctx)
-      drawTown(ctx, wide, high, at[i]!, { title: '', start: at[i]!, sky, lines: [] }, false, true, {
-        x: left + seen.w / 2, y: up + seen.h * 0.46, zoom: scale / Math.max(wide / W, high / tall), bare: true,
-      });
+    if (!ctx) return;
+    drawTown(ctx, wide, high, at[i]!, { title: '', start: at[i]!, sky, lines: [] }, false, true, {
+      x: left + seen.w / 2, y: up + seen.h * 0.46, zoom: scale / Math.max(wide / W, high / tall), bare: true,
+    });
+    // What happens then, on our side of the river: nearer than the town, so it keeps more of its own colours.
+    const scene = sceneOf(shown[i]!);
+    if (!scene) return;
+    const size = Math.min((wide * 0.9) / 200, (high * (phone ? 0.86 : 0.5)) / 165);
+    ctx.setTransform(size, 0, 0, size, wide / 2, high - 8 * size);
+    const pen = penOn(ctx, mix(wash, '#ffffff', 0.7), low);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.fillStyle = pen.c('#3e4a34');
+    ctx.beginPath();
+    ctx.ellipse(0, 12, wide / size, 18, 0, 0, Math.PI * 2);
+    ctx.fill();
+    scene(pen, light.dark > 0.5);
   }
   /** One picture a frame: five at once held the page up. */
   let turn = 0;

@@ -12,6 +12,11 @@
   min-width: 0;
 }
 
+/* Nothing ahead is known (a page built long ago): the town now, from edge to edge. */
+.tdh:not(:has(li:nth-child(2):not([hidden]))) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 /* Two hours of the same daylight must still be two. */
 .tdh li + li a {
   border-left: 2px solid color-mix(in srgb, var(--on, #fff) 28%, transparent);
@@ -267,14 +272,14 @@
   }
 }
 
-/* A phone: the names only; what is new in them stands in 「おかえりなさい」. The day ends one hour sooner. */
+/* A phone: the names only; what is new in them stands in 「おかえりなさい」. The day ends two hours sooner. */
 @media (max-width: 640px) {
   .td ul {
     gap: 10px;
   }
 
   .tdh + ul :is(strong, small),
-  .tdh li:last-child:not(:first-child) {
+  .tdh li:nth-child(n + 4) {
     display: none;
   }
 

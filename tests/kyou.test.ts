@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Guide } from '../src/lib/bangumi';
 import { DAILY_GAMES } from '../src/lib/daily';
 import { clockOf, comingNext, goingOn, nextAt, skyOf, waitOf } from '../src/lib/kyou';
+import { sceneOf } from '../src/lib/kyou-scenes';
 import { kyouList } from '../src/lib/kyou-list';
 import { skyAt } from '../src/lib/radio/schedule';
 
@@ -55,4 +56,9 @@ describe('トップの「きょう」', () => {
     expect(waitOf(sec('2026-12-28T00:10'), sec('2026-12-27T23:50'))).toBe('あと20分');
     expect(JSON.stringify(listAt('2026-12-29T00:00')).length).toBeLessThan(16_000);
   });
+});
+
+it('has a picture for everything that can come next around New Year', () => {
+  const { coming } = listAt('2026-12-29T00:00');
+  expect([...new Set(coming.map((c) => c.title))].filter((title) => !sceneOf(title))).toEqual([]);
 });

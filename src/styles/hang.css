@@ -33,6 +33,64 @@
   background: var(--edge);
 }
 
+/* What one puts in, and what came out (tool-examples.ts). */
+.st-ex {
+  display: block;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+
+.st-ex span,
+.st-ex b {
+  display: block;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.st-ex b::before {
+  content: '→ ';
+}
+
+/* A phone: one chain down the wall, a board on every few links, its words beside it. */
+@media (max-width: 640px) {
+  ul.st-chain {
+    display: block;
+  }
+
+  ul.st-chain > li:nth-child(n) {
+    --drop: 14px;
+  }
+
+  ul.st-chain > li:nth-child(n) > a {
+    grid-template-columns: 132px minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    text-align: left;
+  }
+
+  ul.st-chain .st-hang {
+    align-self: stretch;
+  }
+
+  ul.st-chain .st-hang::before,
+  ul.st-chain .st-hang::after {
+    top: 0;
+    height: 100%;
+  }
+
+  ul.st-chain > li:last-child .st-hang::before,
+  ul.st-chain > li:last-child .st-hang::after {
+    height: calc(var(--drop) + 2px);
+  }
+
+  ul.st-chain .st-hang img {
+    position: relative;
+    z-index: 1;
+    border-width: 3px 3px 8px;
+  }
+}
+
 @keyframes st-swing {
   0%, 100% { transform: rotate(0); }
   18% { transform: rotate(3.2deg); }
