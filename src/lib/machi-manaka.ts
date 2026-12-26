@@ -73,11 +73,6 @@ function person(x: number, y: number, shirt: string, skin: string, hair = INK, a
 const board = (x: number, y: number) => put(line(`M${x} ${y}v-18`, '#5b3a2a', 5) + rect(x - 23, y - 42, 46, 25, '#fffaf0', 3) + words(x, y - 24, '空き', 16, INK));
 const steam = (x: number, y: number) => line(`M${x} ${y}q-7-8 0-16t0-14`, '#ffffff', 4);
 const EMPTY: Record<Empty, (x: number, y: number) => void> = {
-  /** A tub over the heat, ready at any hour. */
-  yu(x, y) {
-    put(rect(x - 62, y - 34, 92, 35, '#b98350', 5) + oval(x - 16, y - 34, 46, 9, '#8fc0d8') + line(`M${x - 62} ${y - 22}h92M${x - 62} ${y - 9}h92`, '#7a4a2a', 4) + steam(x - 34, y - 50) + steam(x - 8, y - 54) + circ(x + 8, y - 39, 7, '#ffd21e') + path(`M${x + 14} ${y - 40}l8-2-7 6Z`, '#f08a2c'));
-    board(x + 60, y);
-  },
   /** Every cat finds the warm place first. */
   neko(x, y) {
     for (const [dx, f, dark] of [[-54, '#2a2c36', '#ffffff'], [-8, '#f0a24a', '#b96a22'], [34, '#ffffff', '#c9a06c']] as const)
