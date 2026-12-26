@@ -50,6 +50,7 @@ button { margin: 0; border: 0; padding: 0; background: none; color: inherit; fon
 .kard .bucho { position: absolute; inset: 6% -4% 4%; }
 .kard .bucho svg { border: 0; background: none; }
 .kard.gone { z-index: 5; }
+.kard.this { z-index: 5; outline: 6px solid #ffe14d; outline-offset: 2px; transform: scale(1.12); transition: transform 0.2s; }
 .kard.no { animation: no 0.32s; }
 @keyframes no { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 .hole { position: absolute; border: 2px dashed rgba(28, 26, 34, 0.22); border-radius: 6px; }

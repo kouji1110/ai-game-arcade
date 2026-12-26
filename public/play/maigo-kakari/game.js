@@ -330,7 +330,7 @@ function finish() {
   $('endTitle').textContent = `${g.home}人 とどけた`;
   const last = i === STAGES.length - 1;
   const next = !last && isOpen(i + 1);
-  $('endLine').textContent = ok ? HOME_SAY[i] : `めあては ${g.st.need}人。${why(g)}`;
+  $('endLine').textContent = ok ? HOME_SAY[i] : `めあては ${g.st.need}人。${why(g)}${!last && !next ? `あと${3 - d.tries}回さがすと、つぎの時刻もひらく。` : ''}`;
   $('endNote').textContent = [old && g.home > old ? `新記録（前は ${old}人）` : old ? `この時刻の さいこうは ${d.best}人` : '', g.most > 1 ? `いちばん長い列は ${g.most}人` : ''].filter(Boolean).join('・');
   $('on').textContent = ok && next ? 'つぎの時刻へ' : ok ? 'さいしょの時刻へ' : 'もう一度';
   $('on').onclick = () => begin(ok ? (next ? i + 1 : 0) : i);

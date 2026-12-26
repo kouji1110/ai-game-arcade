@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { KINDS, PLACES, addPerson, arrange, careless, defaultState, lens, parseState, shotsNeeded, timer, type Kind, type State } from '../src/lib/shugo-shashin';
+import { KINDS, PLACES, addPerson, arrange, careless, defaultState, lens, parseState, shotsNeeded, timer, type Kind, type State, blinks, walkOf } from '../src/lib/shugo-shashin';
 
 /** 決まった順の乱数 */
 function random(seed: number) {
@@ -71,6 +71,25 @@ describe('集合写真の並び方', () => {
     const t = timer(arrange(defaultState()));
     expect(t.cm).toBeGreaterThan(150);
     expect(t.enough).toBe(10);
+  });
+
+  it('walks round the outside of the row, never through somebody, and ends on the own place', () => {
+    const shot = arrange(defaultState());
+    const me = shot.spots.find((s) => s.id === shot.presser)!;
+    expect(walkOf(shot, 1)).toEqual({ x: me.x, z: me.z });
+    for (let t = 0; t <= 1; t += 0.02) {
+      const at = walkOf(shot, t)!;
+      for (const o of shot.spots) if (o.id !== me.id) expect(Math.hypot(at.x - o.x, at.z - o.z)).toBeGreaterThan(25);
+    }
+  });
+
+  it('closes eyes about as often as it says', () => {
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const all = blinks([0, 1, 2, 3, 4, 5, 6, 7], 4000, rnd);
+    const open = all.filter((b) => !b.length).length / 4000;
+    expect(open).toBeGreaterThan(0.58);
+    expect(open).toBeLessThan(0.64);
   });
 
   it('reads back what was kept and falls back to the example', () => {

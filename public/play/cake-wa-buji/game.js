@@ -419,7 +419,7 @@ function draw() {
   if (phase === 'done') {
     const y = Math.max(HALF + 2, ...(g.smears.some((q) => q.c === 'y' && q.s > 0) ? [HALF + 6] : []));
     const low = (y * 0.77 * 78) / (78 - y * 0.64) + 1.5; // 箱の まん中から いちばん下まで（unit の何倍か。open.js の P と同じ見かた）
-    const fit = Math.min(unit, (h - 16) / (low + 24));
+    const fit = Math.min(unit, (h - 16) / (low + (wide ? 24 : 30)));
     size += (fit - unit) * e;
     base += (Math.min(base, h - 16 - low * fit) - base) * e;
   }

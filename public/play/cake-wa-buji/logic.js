@@ -7,6 +7,10 @@ export const TOP = 150; // いちばん速い歩き
 const STEP = 1 / 120;
 /** ぶつかった力が、腕と箱に伝わりきるまでの時間。人も自分も、ぶつかれば すこし たわむ */
 const GIVE = 0.18;
+/** 前に出した箱が じかに ぶつかったとき。腕が たわむ ひまはない */
+const HARD = 0.02;
+/** 箱が人や犬に当たったとき。相手も すこし よろける */
+const BODY = 0.16;
 /** 足が、行きたい速さへ 寄っていく時間 */
 export const FOOT = 0.24;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -42,11 +46,11 @@ export const slips = (id) => Math.min(...bake(id).map((p) => p.muRoll ?? p.mu)) 
 
 /* ---- 帰り道 ---- 5晩。y は、店を出てからの道のり */
 export const NIGHTS = [
-  { id: 'shoten', cake: 'short', where: '駅前の商店街', to: 'home', len: 2100, pack: 60, plan: { walk: 6, sign: 5 } },
-  { id: 'kosaten', cake: 'log', where: '信号が2つの交差点', to: 'oba', len: 2500, pack: 65, plan: { walk: 5, sign: 3, cross: [800, 1720] } },
-  { id: 'yokocho', cake: 'chou', where: '忘年会のよこ丁', to: 'office', len: 2400, pack: 65, plan: { walk: 3, sway: 6, sign: 5, kid: 2 } },
-  { id: 'dote', cake: 'ice', where: '犬のさんぽ道', to: 'cat', len: 2400, pack: 34, plan: { walk: 2, dog: 5, sign: 3, kid: 1 } },
-  { id: 'saka', cake: 'tall', where: 'こおった坂', to: 'kame', len: 2600, pack: 65, plan: { walk: 5, sign: 3, kid: 3, dog: 1, ice: 6, cross: [1500] } },
+  { id: 'shoten', cake: 'short', where: '駅前の商店街', to: 'home', len: 2100, pack: 60, plan: { walk: 6, sign: 5, mid: [1270] } },
+  { id: 'kosaten', cake: 'log', where: '信号が2つの交差点', to: 'oba', len: 2500, pack: 65, plan: { walk: 5, sign: 3, cross: [800, 1720], mid: [1380] } },
+  { id: 'yokocho', cake: 'chou', where: '忘年会のよこ丁', to: 'office', len: 2400, pack: 65, plan: { walk: 3, sway: 6, sign: 5, kid: 2, mid: [830, 1930] } },
+  { id: 'dote', cake: 'ice', where: '犬のさんぽ道', to: 'cat', len: 2400, pack: 34, plan: { walk: 2, dog: 5, sign: 3, kid: 1, mid: [1050] } },
+  { id: 'saka', cake: 'tall', where: 'こおった坂', to: 'kame', len: 2600, pack: 65, plan: { walk: 5, sign: 3, kid: 3, dog: 1, ice: 6, cross: [1500], mid: [1270] } },
 ];
 /** 6つめから先: 番号で決まる道。 */
 export function anyNight(no) {
@@ -75,6 +79,8 @@ function street(ev) {
   spread(plan.sway ?? 0, 380, ev.len - 120, (y) => { const v = 26 + r() * 16; people.push({ k: 'sway', x: 0, mid: (r() * 2 - 1) * 45, wide: 50 + r() * 24, w: 0.9 + r() * 0.4, y: meet(y, v), vx: 0, vy: -v, r: 21, coat: Math.floor(r() * COATS), ph: r() * 6 }); });
   spread(plan.kid ?? 0, 700, ev.len - 200, (y) => people.push({ k: 'kid', x: side() * 190, y, vx: 0, vy: 0, r: 15, coat: Math.floor(r() * COATS), ph: r() * 6, go: false }));
   spread(plan.dog ?? 0, 480, ev.len - 200, (y) => { const v = 34 + r() * 16; const s = side(); people.push({ k: 'owner', x: s * 98, y: meet(y, v), vx: 0, vy: -v, r: 20, coat: Math.floor(r() * COATS), ph: r() * 6 }); const o = people.at(-1); people.push({ k: 'dog', of: o, x: o.x - s * 40, y: o.y - 20, vx: 0, vy: 0, r: 13, coat: Math.floor(r() * 3), ph: r() * 6 }); });
+  // 道の まん中にも、かならず物がある（指を置いたまま まっすぐ歩いて、着けないように）
+  (plan.mid ?? [900, 1500]).forEach((at, i) => { let y = at; while (!free(y) || things.some((o) => Math.abs(o.y - y) < 110)) y += 30; things.push({ k: ['yuki', 'hachi', 'kanban'][(i + ev.len + (ev.no ?? 0)) % 3], x: i % 2 ? -9 : 9, y, r: 24 }); });
   const ice = [];
   spread(plan.ice ?? 0, 380, ev.len - 220, (y) => ice.push({ x: (r() * 2 - 1) * 60, y, rx: 60 + r() * 35, ry: 60 + r() * 40 }));
   return { bands, people, things, ice };
@@ -91,7 +97,7 @@ export function lightOf(b, t) {
 }
 
 export function open(ev) {
-  const g = { ev, t: 0, x: 0, y: 0, vx: 0, vy: 0, ax: 0, ay: 0, acc: 0, ...street(ev), parts: bake(ev.cake), smears: [], log: [], marks: [], bell: 0, over: false, bumps: 0, onIce: false, warm: 0, jx: 0, jy: 0, bvx: 0, bvy: 0, harm: 0, spans: [], kick: null };
+  const g = { ev, t: 0, x: 0, y: 0, vx: 0, vy: 0, ax: 0, ay: 0, acc: 0, ...street(ev), parts: bake(ev.cake), smears: [], log: [], marks: [], bell: 0, over: false, bumps: 0, onIce: false, warm: 0, jx: 0, jy: 0, bvx: 0, bvy: 0, harm: 0, spans: [], kick: null, give: GIVE };
   g.dents = new Float32Array(32);
   return g;
 }
@@ -173,6 +179,7 @@ function one(g, want, dt) {
         // 足は すぐ止まるが、箱に力が届くのは、すこしずつ
         g.jx += into * 1.15 * nx;
         g.jy += into * 1.15 * ny;
+        if (into < -18) g.give = !dy ? GIVE : o.vx === undefined ? HARD : BODY;
         if (into < -18 && g.t - (o.hit ?? -9) > 0.8) {
           o.hit = g.t;
           o.hn = [-nx, -ny];
@@ -188,7 +195,7 @@ function one(g, want, dt) {
   // 箱の速さ: 歩きは そのまま、ぶつかった ぶんだけ おくれて届く
   const bx = g.vx + g.jx;
   const by = g.vy + g.jy;
-  const q = dt / GIVE;
+  const q = dt / g.give;
   g.jx -= g.jx * q;
   g.jy -= g.jy * q;
   g.ax = (bx - g.bvx) / dt;

@@ -351,8 +351,14 @@ function nobody() {
   const id = reading(m);
   const { now } = lineOf(id);
   whole(id, now);
-  say(m.board.includes(id) ? 'だれも取れなかった。' : '場にない歌でした。');
-  later(goOn, 1.9);
+  // どの絵だったのかを見せてから、つぎへ（お手つきのあとも、ここへ来る）
+  const here = m.board.includes(id) && kard(id);
+  if (here) {
+    here.classList.add('this');
+    later(() => here.classList.remove('this'), 2.2);
+  }
+  say(here ? 'だれも取れなかった。この絵でした。' : '場にない歌でした。');
+  later(goOn, here ? 2.6 : 1.9);
 }
 function goOn() {
   if (phase !== 'after') return;
@@ -367,7 +373,7 @@ function finish() {
   run++;
   phase = 'end';
   const d = m.mine.length - m.theirs.length;
-  const best = m.log.filter((x) => x.side === 'mine').sort((a, b) => a.k - b.k || a.t - b.t)[0];
+  const best = m.log.filter((x) => x.side === 'mine' && x.k >= x.needs).sort((a, b) => a.k - b.k || a.t - b.t)[0];
   const two = m.who === 'two';
   $('endTitle').textContent = d === 0 ? 'ひきわけ' : two ? `${d > 0 ? '右' : '左'}の人の勝ち` : d > 0 ? `${d}枚差で勝ち` : `${-d}枚差で負け`;
   const saved = m.log.filter((x) => x.side === 'mine' && x.needs < decides(x.id, m.all)).length;

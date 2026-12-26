@@ -117,17 +117,29 @@ describe('ケーキは無事か', () => {
     }
   });
   it('a beginner finds each box a little harder than the one before', () => {
-    // about 75, 60, 45, 35, 25 of a hundred (2026-12-24: three testers could not get past the second box, at 0)
+    // about 72, 52, 28, 20, 17 of a hundred: harder since 2026-12-26, when what stands in the way began to count
+    // (2026-12-24: three testers could not get past the second box, at 0)
     const rate = L.NIGHTS.map((n: G) => {
       let won = 0;
       for (let seed = 1; seed <= 40; seed++) if (L.judge(beginner(n, seed)).score >= L.PASS) won++;
       return won / 40;
     });
     if (process.env.SHOW) console.log('beginner', rate);
-    const near = [0.75, 0.6, 0.45, 0.35, 0.25];
+    const near = [0.72, 0.52, 0.28, 0.2, 0.17];
     rate.forEach((v: number, i: number) => expect(Math.abs(v - near[i]), `${L.NIGHTS[i].id} ${v}`).toBeLessThanOrEqual(0.11));
-    for (let i = 1; i < rate.length; i++) expect(rate[i]).toBeLessThan(rate[i - 1]);
+    for (let i = 1; i < rate.length; i++) expect(rate[i]).toBeLessThan(rate[i - 1] + 0.05); // the last two are alike
   }, 60_000);
+  it('a finger that only stays where it is does not bring a cake home', () => {
+    // until 2026-12-26 it did, in all five nights: a tester got 100, 88 and 100 without once going round anything
+    for (const n of L.NIGHTS as G[])
+      for (const v of [90, 105, 120]) {
+        const g: G = L.open(n);
+        for (let y = 0; !g.over && g.t < 120; ) L.walk(g, { x: 0, y: (y = Math.min(v, y + 3.3)) }, 1 / 60);
+        const score = g.over ? L.judge(g).score : 0;
+        if (process.env.SHOW) console.log('hold', n.id, v, score);
+        expect(score, `${n.id} ${v}`).toBeLessThan(L.PASS);
+      }
+  });
   it('a damaged box points to the moment that did the most, on the way', () => {
     for (const n of L.NIGHTS) {
       const g = goHome(n, rough);

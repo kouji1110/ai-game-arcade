@@ -22,6 +22,7 @@ html, body {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 body { word-break: auto-phrase; --ph: 1; }
 button {
@@ -123,6 +124,8 @@ button {
 .btn.main { flex: 1 1 auto; max-width: 340px; background: #ffe500; color: #1b100d; font-size: 19px; }
 .btn.side { padding-inline: 12px; font-size: 16px; }
 .btn:disabled { background: #2c5f56; color: #b9cdc2; cursor: default; }
+/* まだ押せない案内は、ボタンの形をしない */
+#asa:disabled { background: none; color: #ffe500; }
 .btn:active:not(:disabled) { transform: scale(0.98); }
 :is(.btn, .icon, .who):focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 

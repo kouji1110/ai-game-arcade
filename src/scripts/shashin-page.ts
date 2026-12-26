@@ -9,9 +9,13 @@ import {
   addPerson,
   arrange,
   careless,
+  frameIn,
   heightLike,
+  isSampleName,
   labelOf,
+  lens,
   parseState,
+  roomNeeded,
   shotsNeeded,
   timer,
   type Kind,
@@ -19,7 +23,9 @@ import {
   type Shot,
   type State,
 } from '../lib/shugo-shashin';
-import { LOOK, paint, type Actor, type Scene } from './shashin-draw';
+import { head, paint, type Actor, type Scene } from './shashin-draw';
+import { plan } from './shashin-plan';
+import { shoot, type Taken } from './shashin-shoot';
 
 const MOVE_MS = 900;
 
@@ -67,36 +73,17 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') 
 function farText(shot: Shot): string {
   return `いちばん前の列から${(shot.front / 100).toFixed(1)}m`;
 }
-function timerText(state: State, shot: Shot): string {
-  const t = timer(shot);
-  if (shot.presser === null) return 'だれかに押してもらいます';
-  const who = labelOf(state.people, shot.presser);
-  const head = t.enough === 3 ? '3秒でたります' : t.enough === 10 ? '10秒にします（3秒ではたりません）' : '10秒でもいそぎます。音声やリモコンで撮れるなら使います';
-  return `押すのは${who}。約${(t.cm / 100).toFixed(1)}m歩いて、列のはしへ。${head}`;
-}
-
-/** 上から見た図。後ろの列が上、スマホが下。 */
-function plan(box: HTMLElement, state: State, shot: Shot) {
-  const names: Record<string, string> = { stand: '後ろ：立つ', chair: 'まん中：いす', floor: '前：床にすわる' };
-  const rows = (['stand', 'chair', 'floor'] as const).flatMap((pose) => {
-    const list = shot.spots.filter((s) => s.pose === pose).sort((a, b) => a.x - b.x);
-    if (!list.length) return [];
-    const row = el('div', 'sg-row');
-    const people = el('ul');
-    for (const s of list) {
-      const li = el('li', s.id === shot.presser ? 'is-presser' : '');
-      const dot = el('i');
-      dot.style.background = LOOK[state.people.find((p) => p.id === s.id)!.look]!.cloth;
-      li.append(dot, el('span', '', labelOf(state.people, s.id)));
-      const held = shot.spots.filter((b) => b.pose === 'held' && Math.abs(b.x - s.x - 9) < 1 && Math.abs(b.z - s.z + 14) < 1);
-      for (const b of held) li.append(el('small', '', `${labelOf(state.people, b.id)}をだっこ`));
-      if (s.id === shot.presser) li.append(el('small', '', '押す人'));
-      people.append(li);
-    }
-    row.append(el('p', '', names[pose]!), people);
-    return [row];
-  });
-  box.replaceChildren(...rows, el('p', 'sg-phone', `スマホ（${farText(shot)}）`));
+/** 押した所にいる、いちばん手前の人。 */
+function whoAt(s: Scene, f: { x: number; y: number; w: number; h: number }, px: number, py: number, tall: boolean): number | null {
+  const { h, v } = lens(tall);
+  const near = [...s.actors].sort((a, b) => a.z - b.z);
+  for (const a of near) {
+    const x = f.x + f.w / 2 + (a.x / a.z / h) * (f.w / 2);
+    const y = f.y + f.h / 2 - ((a.y - s.height) / a.z / v) * (f.h / 2);
+    const k = f.w / 2 / (h * a.z);
+    if (Math.hypot(px - x, py - y) < a.r * 1.3 * k || (Math.abs(px - x) < (a.sw / 2) * k && py > y && py < y + a.y * k)) return a.id;
+  }
+  return null;
 }
 
 onPage('tool-shugo-shashin', (signal) => {
@@ -120,18 +107,49 @@ onPage('tool-shugo-shashin', (signal) => {
   let bad = careless(state);
   let shown: Scene = sceneOf(state, good);
   let frame = 0;
-  signal.addEventListener('abort', () => cancelAnimationFrame(frame));
+  /** 撮っているあいだと、撮った写真を見ているあいだ */
+  let busy: AbortController | null = null;
+  let taken: Taken[] = [];
+  signal.addEventListener('abort', () => {
+    cancelAnimationFrame(frame);
+    busy?.abort();
+  });
 
   const size = () => {
     const ratio = Math.min(2, window.devicePixelRatio || 1);
     const w = Math.round((canvas.clientWidth || 600) * ratio);
-    const h = Math.round(state.tall ? (w * 4) / 3 : (w * 3) / 4);
+    const h = Math.round((canvas.clientHeight || 450) * ratio);
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
       canvas.height = h;
     }
   };
-  const draw = () => paint(canvas.getContext('2d')!, canvas.width, canvas.height, shown);
+  /** 部屋は画面いっぱいにつづき、写真になるのは、わくの中だけ。 */
+  const draw = () => {
+    const c = canvas.getContext('2d')!;
+    const f = frameIn(canvas.width, canvas.height, state.tall);
+    paint(c, f.w, f.h, shown, { l: f.x, r: f.x, t: f.y, b: f.y });
+    c.fillStyle = 'rgba(20,24,26,.5)';
+    c.beginPath();
+    c.rect(0, 0, canvas.width, canvas.height);
+    c.rect(f.x, f.y, f.w, f.h);
+    c.fill('evenodd');
+    const k = f.w / (state.tall ? 24 : 32);
+    const m = k * 0.7;
+    c.strokeStyle = '#fff';
+    c.lineWidth = Math.max(3, k * 0.13);
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.beginPath();
+    for (const [sx, sy] of [[0, 0], [1, 0], [1, 1], [0, 1]] as const) {
+      const x = f.x + (sx ? f.w - m : m);
+      const y = f.y + (sy ? f.h - m : m);
+      c.moveTo(x + (sx ? -k : k) * 1.3, y);
+      c.lineTo(x, y);
+      c.lineTo(x, y + (sy ? -k : k) * 1.3);
+    }
+    c.stroke();
+  };
 
   const walkTo = (target: Scene, moving: boolean) => {
     cancelAnimationFrame(frame);
@@ -160,10 +178,12 @@ onPage('tool-shugo-shashin', (signal) => {
         b.type = 'button';
         b.dataset.person = String(p.id);
         b.setAttribute('aria-pressed', String(p.id === picked));
-        const dot = el('i');
-        dot.style.background = LOOK[p.look]!.cloth;
+        const dot = el('canvas');
+        dot.width = dot.height = 128;
+        head(dot, p.look);
         const words = el('span', '', labelOf(state.people, p.id));
-        words.append(el('small', '', `${p.cm}cm${p.chair ? '・いす' : ''}`));
+        words.append(el('small', '', `${p.cm}cm`));
+        if (p.chair) words.append(el('small', '', 'いす'));
         b.append(dot, words);
         return b;
       }),
@@ -190,7 +210,7 @@ onPage('tool-shugo-shashin', (signal) => {
   const words = () => {
     const shot = view === 'good' ? good : bad;
     const n = shot.hidden.length;
-    q('[data-count]').replaceChildren('顔がかくれる人 ', el('strong', '', `${n}人`));
+    q('[data-count]').textContent = n ? `${n}人の顔がかくれる` : 'だれの顔もかくれない';
     q<HTMLElement>('[data-count]').dataset.bad = String(n > 0);
     for (const b of all<HTMLButtonElement>('[data-view]')) {
       b.setAttribute('aria-pressed', String(b.dataset.view === view));
@@ -202,17 +222,37 @@ onPage('tool-shugo-shashin', (signal) => {
     const next = state.place === 'out' ? '2組に分けて撮ります。' : state.tall ? 'スマホを横向きにするか、庭・外に出ます。' : '広い部屋か庭・外に出るか、2組に分けて撮ります。';
     warn.textContent = good.short === 'wide' ? `${room}では、横はばがたりません。${next}` : good.short === 'deep' ? `${room}では、スマホを下げる奥行きがたりません。${state.tall ? 'スマホを横向きにします。' : next}` : good.hidden.length ? `この顔ぶれでは${good.hidden.length}人がかくれます。かくれる人は少し横にずれてもらいます。` : '';
     plan(q<HTMLElement>('[data-plan]'), state, good);
-    q('[data-far]').textContent = farText(good);
+    q('[data-far]').textContent = `${(good.front / 100).toFixed(1)}m`;
     const like = heightLike(good.height);
-    q('[data-high]').textContent = `床から${good.height}cm${like ? `（${like}）` : ''}`;
-    q('[data-timer]').textContent = timerText(state, good);
-    q('[data-shots]').textContent = `${state.people.length}人なら${shotsNeeded(state.people.length)}枚`;
+    q('[data-high]').textContent = `${good.height}cm`;
+    q('[data-like]').textContent = like ? `床から。${like}` : '床から';
+    const t = timer(good);
+    q('[data-timer]').textContent = good.presser === null ? 'なし' : `${t.enough ?? 10}秒`;
+    q('[data-walk]').textContent = good.presser === null ? 'だれかに押してもらいます' : `押すのは${labelOf(state.people, good.presser)}。${(t.cm / 100).toFixed(1)}m歩いて列のはしへ。${t.enough === 10 ? '3秒ではたりません' : t.enough === 3 ? '3秒でたります' : '10秒でもいそぎます。リモコンか声で撮れるなら、そちらで'}`;
+    const shots = shotsNeeded(state.people.length);
+    q('[data-shots]').textContent = `${shots}枚`;
+    q('[data-many]').textContent = `${state.people.length}人なら、これで全員の目があいた1枚がほぼ入ります`;
+    q('[data-press]').textContent = 'ためし撮りをする';
+    const need = roomNeeded(good);
+    q('[data-room]').textContent = `この人数は、奥行き${(need.deep / 100).toFixed(1)}m・横${(need.wide / 100).toFixed(1)}mあれば撮れます${good.short ? '' : `。${PLACES[state.place].name}に入ります`}。`;
+    q('[data-lead]').textContent = `スマホは前の列から${(good.front / 100).toFixed(1)}m、床から${good.height}cm。${good.presser === null ? '' : `押すのは${labelOf(state.people, good.presser)}。`}`;
+    root.dataset.place = state.place === 'out' ? 'out' : 'room';
     for (const b of all<HTMLElement>('[data-place]')) b.setAttribute('aria-pressed', String(b.dataset.place === state.place));
     for (const b of all<HTMLElement>('[data-tall]')) b.setAttribute('aria-pressed', String((b.dataset.tall === '1') === state.tall));
-    canvas.parentElement!.dataset.tall = String(state.tall);
+    q<HTMLElement>('.sg-cam').dataset.tall = String(state.tall);
   };
 
+  /** 撮った写真をしまって、いまの並びにもどる。 */
+  const putAway = () => {
+    busy?.abort();
+    busy = null;
+    taken = [];
+    q<HTMLElement>('[data-film]').hidden = q<HTMLElement>('[data-result]').hidden = true;
+    q<HTMLElement>('[data-clock]').hidden = true;
+    q<HTMLElement>('.sg-cam').dataset.state = 'live';
+  };
   const show = (moving: boolean) => {
+    putAway();
     words();
     walkTo(sceneOf(state, view === 'good' ? good : bad), moving);
   };
@@ -231,11 +271,99 @@ onPage('tool-shugo-shashin', (signal) => {
     show(true);
   };
 
+  /** n枚めを大きく見る。 */
+  const look = (n: number) => {
+    const shot = taken[n];
+    if (!shot) return;
+    shown = shot.scene;
+    draw();
+    for (const b of all<HTMLElement>('[data-taken]')) b.setAttribute('aria-pressed', String(Number(b.dataset.taken) === n));
+    const names = shot.closed.map((id) => labelOf(state.people, id)).join('・');
+    q('[data-which]').textContent = shot.closed.length ? `${n + 1}枚め：${names}が目をつぶった` : `${n + 1}枚め：全員の目があいた`;
+  };
+  const press = async () => {
+    putAway();
+    const now = view === 'good' ? good : bad;
+    const base = sceneOf(state, now);
+    const stop = new AbortController();
+    busy = stop;
+    cancelAnimationFrame(frame);
+    size();
+    const cam = q<HTMLElement>('.sg-cam');
+    cam.dataset.state = 'busy';
+    q('[data-press]').textContent = 'やめる';
+    const film = q<HTMLElement>('[data-film]');
+    const done = await shoot({
+      shot: { ...now, presser: good.presser },
+      scene: { ...base, actors: base.actors.map((a) => ({ ...a, marked: false })) },
+      shots: shotsNeeded(state.people.length),
+      quick: still,
+      signal: stop.signal,
+      show: (scene) => {
+        shown = scene;
+        draw();
+      },
+      clock: (n) => {
+        const box = q<HTMLElement>('[data-clock]');
+        box.hidden = n === null;
+        box.textContent = String(n ?? '');
+      },
+      flash: (one, n) => {
+        if (n === 0) film.replaceChildren();
+        film.hidden = false;
+        const b = el('button');
+        b.type = 'button';
+        b.dataset.taken = String(n);
+        b.setAttribute('aria-pressed', 'false');
+        b.setAttribute('aria-label', `${n + 1}枚め${one.closed.length ? '。目をつぶった人がいる' : ''}`);
+        const cv = el('canvas');
+        cv.width = state.tall ? 180 : 240;
+        cv.height = state.tall ? 240 : 180;
+        paint(cv.getContext('2d')!, cv.width, cv.height, one.scene);
+        b.append(cv, el('small', '', one.closed.length ? `目 ${one.closed.length}人` : 'よし'));
+        b.dataset.ok = String(!one.closed.length);
+        film.append(b);
+        if (!still) q('[data-flash]').animate([{ opacity: 0.9 }, { opacity: 0 }], { duration: 260 });
+      },
+    });
+    if (!done || stop.signal.aborted) return;
+    busy = null;
+    taken = done;
+    cam.dataset.state = 'done';
+    const ok = done.filter((d) => !d.closed.length).length;
+    const covered = now.hidden.length;
+    q<HTMLElement>('[data-result]').hidden = false;
+    q('[data-count]').textContent = ok === done.length ? `ためし撮りは${ok}枚とも全員の目があいた` : ok ? `ためし撮り${done.length}枚のうち${ok}枚は全員の目があいた` : `ためし撮り${done.length}枚とも、だれかの目がとじた`;
+    if (covered) q('[data-count]').textContent += `。でも${covered}人の顔はかくれたまま`;
+    q('[data-press]').textContent = 'もう1回撮る';
+    look(Math.max(0, done.findIndex((d) => !d.closed.length)));
+  };
+  q('[data-shutter]').addEventListener('click', () => (busy ? show(false) : void press()), { signal });
+
+  /** 写真の中の人を押すと、その人をえらぶ。 */
+  canvas.addEventListener(
+    'click',
+    (e) => {
+      if (busy) return;
+      const box = canvas.getBoundingClientRect();
+      const px = ((e.clientX - box.left) / box.width) * canvas.width;
+      const py = ((e.clientY - box.top) / box.height) * canvas.height;
+      const id = whoAt(shown, frameIn(canvas.width, canvas.height, state.tall), px, py, state.tall);
+      if (id === null) return;
+      picked = id;
+      chips();
+      editor();
+      q('[data-people]').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+    },
+    { signal },
+  );
+
   root.addEventListener(
     'click',
     (e) => {
       const b = (e.target as Element).closest<HTMLButtonElement>('button');
       if (!b) return;
+      if (b.dataset.taken) return look(Number(b.dataset.taken));
       const { view: v, person, kind, cm, add, place, tall } = b.dataset;
       const p = state.people.find((x) => x.id === picked);
       if (v) {
@@ -251,6 +379,7 @@ onPage('tool-shugo-shashin', (signal) => {
         const k = KINDS[kind as Kind];
         if (p.kind === kind) return;
         const fresh = addPerson({ ...state, people: state.people.filter((x) => x !== p) }, kind as Kind)!;
+        if (isSampleName(p.name)) p.name = '';
         Object.assign(p, { kind, cm: k.cm, look: fresh.look, chair: kind === 'baby' ? false : p.chair });
       } else if (cm && p) p.cm = Math.min(KINDS[p.kind].max, Math.max(KINDS[p.kind].min, p.cm + Number(cm)));
       else if (b.hasAttribute('data-chair') && p) p.chair = !p.chair;
@@ -258,8 +387,10 @@ onPage('tool-shugo-shashin', (signal) => {
         state.people = state.people.filter((x) => x !== p);
         picked = null;
       } else if (add) {
-        if (!addPerson(state, add as Kind)) return;
-        picked = null;
+        // 足したら、すぐ呼び名と身長を直せるように
+        const fresh = addPerson(state, add as Kind);
+        if (!fresh) return;
+        picked = fresh.id;
       } else if (place) state.place = place as PlaceId;
       else if (tall) state.tall = tall === '1';
       else return;
@@ -279,7 +410,18 @@ onPage('tool-shugo-shashin', (signal) => {
     if (e.key === 'Enter' && !e.isComposing) name.blur();
   });
 
-  window.addEventListener('resize', () => walkTo(sceneOf(state, view === 'good' ? good : bad), false), { signal });
+  let wide = innerWidth;
+  window.addEventListener(
+    'resize',
+    () => {
+      size();
+      draw();
+      // スマホは、なぞるたびに高さが変わる。図は、幅が変わったときだけ
+      if (wide !== innerWidth) plan(q<HTMLElement>('[data-plan]'), state, good);
+      wide = innerWidth;
+    },
+    { signal },
+  );
 
   q('[data-send]').addEventListener('click', async () => {
     const url = `${location.origin}${location.pathname}`;

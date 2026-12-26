@@ -72,6 +72,13 @@ export const PLACES: Record<PlaceId, { name: string; width: number; length: numb
 /** 横にした26mmほどのレンズ（横69度）と、縦にしたとき（横53度）。tan(画角の半分)。 */
 export const lens = (tall: boolean) => (tall ? { h: 0.5, v: 0.6667 } : { h: 0.6875, v: 0.5156 });
 
+/** 横w・縦hの場所に、写真のわく（4:3か3:4）をいちばん大きく置く。 */
+export function frameIn(w: number, h: number, tall: boolean): { x: number; y: number; w: number; h: number } {
+  const ratio = tall ? 3 / 4 : 4 / 3;
+  const fw = Math.min(w, h * ratio);
+  return { x: (w - fw) / 2, y: (h - fw / ratio) / 2, w: fw, h: fw / ratio };
+}
+
 /** はしの8%には顔を置かない（広いレンズは、はしの顔がのびる）。 */
 const SAFE = 0.84;
 const SEAT = 42;
@@ -333,25 +340,69 @@ export function shotsNeeded(n: number): number {
   return Math.ceil(Math.log(0.01) / Math.log(1 - good));
 }
 
+/** 押した人が、スマホの前から列の外がわを回って自分の場所まで行く道。 */
+export function walkPath(shot: Shot): { x: number; z: number }[] {
+  const s = shot.spots.find((q) => q.id === shot.presser);
+  if (!s) return [];
+  const side = s.x < 0 ? -1 : 1;
+  const out = side * (Math.max(...shot.spots.map((q) => side * q.x + q.sw / 2)) + 22);
+  return [
+    { x: side * 25, z: 62 },
+    { x: out, z: Math.max(62, shot.front - 15) },
+    { x: out, z: s.z },
+    { x: s.x, z: s.z },
+  ];
+}
+const legsOf = (path: readonly { x: number; z: number }[]) => path.slice(1).map((p, i) => Math.hypot(p.x - path[i]!.x, p.z - path[i]!.z));
+
+/** 道の t（0〜1）まで歩いたときの場所。 */
+export function walkOf(shot: Shot, t: number): { x: number; z: number } | null {
+  const path = walkPath(shot);
+  if (!path.length) return null;
+  const legs = legsOf(path);
+  let left = Math.min(1, Math.max(0, t)) * legs.reduce((a, b) => a + b, 0);
+  for (const [i, leg] of legs.entries()) {
+    const a = path[i]!;
+    const b = path[i + 1]!;
+    if (left <= leg && leg > 0) return { x: a.x + ((b.x - a.x) * left) / leg, z: a.z + ((b.z - a.z) * left) / leg };
+    left -= leg;
+  }
+  return path.at(-1)!;
+}
+
 /** 押す人が歩く長さ（列の外がわを回る）と、足りるタイマー。 */
 export function timer(shot: Shot): { cm: number; seconds: number; enough: 3 | 10 | null } {
   const s = shot.spots.find((q) => q.id === shot.presser);
   if (!s) return { cm: 0, seconds: 0, enough: null };
-  const cm = Math.round(Math.hypot(Math.abs(s.x) + 25, s.z) / 10) * 10;
+  const cm = Math.round(legsOf(walkPath(shot)).reduce((a, b) => a + b, 0) / 10) * 10;
   // 1秒に90cm。向きなおって顔を作るのに1.5秒。
   const seconds = cm / 90 + 1.5 + (s.pose === 'floor' ? 1 : 0);
   return { cm, seconds, enough: seconds <= 3 ? 3 : seconds <= 10 ? 10 : null };
+}
+
+/** 1枚ごとに、目をつぶってしまった人。 */
+export function blinks(ids: readonly number[], shots: number, rnd: () => number): number[][] {
+  return Array.from({ length: shots }, () => ids.filter(() => rnd() < BLINK));
 }
 
 /** 高さを、身近なものにたとえる（合うときだけ）。 */
 export function heightLike(cm: number): string {
   if (cm <= 45) return 'ローテーブルの上';
   if (cm >= 70 && cm <= 75) return '食卓ぐらい';
-  if (cm >= 80 && cm <= 90) return 'こしの高さぐらい';
+  if (cm > 75 && cm < 85) return '食卓に箱を1つのせたぐらい';
+  if (cm >= 85 && cm <= 90) return '台所の流しの台ぐらい';
   if (cm >= 100 && cm <= 110) return '大人のおへそから胸の下ぐらい';
   if (cm >= 120 && cm <= 140) return '大人の胸ぐらい';
   return '';
 }
+
+/** スマホから後ろの人までと、横の、要る長さ。 */
+export function roomNeeded(shot: Shot): { deep: number; wide: number } {
+  return { deep: Math.ceil((Math.max(...shot.spots.map((s) => s.z)) + 20) / 10) * 10, wide: Math.ceil(span(shot.spots) / 10) * 10 };
+}
+
+/** 見本の名前のままか（人を取りかえたら、消してよい）。 */
+export const isSampleName = (name: string) => DEF.some(([n]) => n === name);
 
 /** ブラウザに残す名前（呼び名・身長もここだけ）。 */
 export const STORE_KEY = 'tool:shugo-shashin:state';

@@ -152,7 +152,7 @@ export const TOOLS: Tool[] = [
   {
     slug: 'shugo-shashin',
     title: '集合写真の並び方',
-    summary: '人数と身長を入れると、だれの顔もかくれない並び方が絵で出ます。スマホを置く場所と高さ、何枚撮ればいいかも分かります。',
+    summary: '人数と身長を入れると、だれの顔もかくれない並び方が絵で出ます。スマホを置く場所も分かり、目をつぶる人までためし撮りできます。',
     publishedAt: '2026-12-24T15:50:00+09:00',
     draft: false,
     aiTools: ['Claude Sonnet 5.6'],

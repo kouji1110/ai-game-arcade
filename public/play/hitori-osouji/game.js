@@ -82,6 +82,7 @@ let says = [];
 let doorOpen = new Map();
 let time = 0;
 let replayAt = 0;
+let seen = false; // the clean room has been on show for a while
 let turned = false; // on an upright screen a wide room is turned, so that the floor is large enough for a finger
 
 const maxTakes = () => Math.min(5, R.need + 1);
@@ -282,7 +283,8 @@ function won() {
   const before = save.best[roomNo];
   if (first || used < before) save.best[roomNo] = used;
   store();
-  replayAt = -1.1;
+  replayAt = -3;
+  seen = true;
   [0, 4, 7, 12].forEach((n, i) => tone(392 * 2 ** (n / 12), 0.35, 'triangle', 0.1, i * 0.09));
   const last = doneCount() === ROOMS.length;
   say(used <= R.need ? `${used}人で${ticks}歩。いちばん少ない人数です。` : `${used}人で${ticks}歩。${R.need}人でもできます。`, 'ピカピカ');
@@ -437,7 +439,12 @@ function frame(dt) {
   if (mode === 'won' && !anim) {
     replayAt += dt;
     if (replayAt >= 0 && replayAt < 50) {
-      if (shown >= sim.cleanAt) {
+      // the clean room stays: when it went back at once, the dust was what one saw of a room just finished
+      if (shown >= sim.cleanAt && !seen) {
+        replayAt = -4;
+        seen = true;
+      } else if (shown >= sim.cleanAt) {
+        seen = false;
         replayAt = -1.4;
         shown = 0;
         facesAt(0);

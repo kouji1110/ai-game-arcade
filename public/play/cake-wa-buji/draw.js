@@ -95,7 +95,7 @@ export function street(c, g, v, t) {
   }
   if (g.ev.len < top + 60) door(c, g, Y);
   shop(c, Y, low);
-  const seen = (o) => o.y > low && o.y < top;
+  const seen = (o) => o.y > low && o.y < Math.min(top, g.ev.len + 20); // nobody walks behind the door
   c.lineCap = 'round';
   for (const o of g.things) if (seen(o)) recoil(c, o, Y(o.y), g.t, 5, () => thing(c, o, Y(o.y)));
   for (const o of [...g.people].filter(seen).sort((a, b) => b.y - a.y)) recoil(c, o, Y(o.y), g.t, 15, () => (o.k === 'dog' ? dog(c, o, Y(o.y), t) : o.k === 'sway' ? drunk(c, o, Y, g.t) : person(c, o, Y(o.y), t)));

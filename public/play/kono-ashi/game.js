@@ -484,7 +484,7 @@ function controls() {
     if (phase === 'busy') { go.disabled = true; go.textContent = 'こちょこちょ…'; } else touched();
   } else if (phase === 'sock') {
     const ready = worn.every((w) => w >= 0);
-    const go = button(foot, ready ? '朝にする' : `${spec.people[hold].name}の靴下を足へ`, 'main', morning);
+    const go = button(foot, ready ? '朝にする' : `${spec.people[hold].name}の靴下をはく足を押す`, 'main', morning);
     go.id = 'asa';
     go.disabled = !ready;
     if (!lead) button(foot, 'ヒント', 'side', hint);

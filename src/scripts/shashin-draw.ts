@@ -9,7 +9,19 @@ export interface Actor extends Spot {
   /** 歩いているときの上下（cm） */
   bob: number;
   marked: boolean;
+  /** まばたきしている */
+  blink?: boolean;
+  /** 向こうを向いている（スマホを押して、列へ歩くとき） */
+  back?: boolean;
 }
+/** 写真のわくの外に、部屋がつづいて見える幅（px）。 */
+export interface Bleed {
+  l: number;
+  r: number;
+  t: number;
+  b: number;
+}
+const NONE: Bleed = { l: 0, r: 0, t: 0, b: 0 };
 export interface Scene {
   actors: Actor[];
   height: number;
@@ -190,7 +202,7 @@ function frontHair(c: Ctx, l: Look) {
   }
 }
 
-function face(c: Ctx, l: Look) {
+function face(c: Ctx, l: Look, blink = false) {
   piece(c, l.skin, () => {
     oval(c, -0.95, 0.08, 0.17, 0.23);
     oval(c, 0.95, 0.08, 0.17, 0.23);
@@ -219,7 +231,19 @@ function face(c: Ctx, l: Look) {
     c.moveTo(0.17, -0.34);
     c.quadraticCurveTo(0.37, -0.42, 0.55, -0.32);
   });
-  if (l.eyes === 'smile')
+  if (blink)
+    stroke(c, INK, 0.1, () => {
+      // 半分とじた目は、笑った目と反対に、下へたれる
+      for (const x of [-0.36, 0.36]) {
+        c.moveTo(x - 0.19, -0.1);
+        c.quadraticCurveTo(x, 0.08, x + 0.19, -0.1);
+        c.moveTo(x - 0.08, 0);
+        c.lineTo(x - 0.11, 0.1);
+        c.moveTo(x + 0.08, 0);
+        c.lineTo(x + 0.11, 0.1);
+      }
+    });
+  else if (l.eyes === 'smile')
     stroke(c, INK, 0.09, () => {
       for (const x of [-0.36, 0.36]) {
         c.moveTo(x - 0.15, -0.04);
@@ -447,7 +471,7 @@ function body(c: Ctx, l: Look, pose: Pose, ground: number, h: number, r: number)
   hands(c, l, ground - 1.25, h * 0.36);
 }
 
-function background(c: Ctx, W: number, H: number, s: Scene) {
+function background(c: Ctx, W: number, H: number, s: Scene, o: Bleed) {
   const { h, v } = lens(s.tall);
   const X = (x: number, z: number) => W / 2 + ((x / z) / h) * (W / 2);
   const Y = (y: number, z: number) => H / 2 - (((y - s.height) / z) / v) * (H / 2);
@@ -458,10 +482,11 @@ function background(c: Ctx, W: number, H: number, s: Scene) {
     c.fillRect(X(x, wall), Y(y + hh, wall), w * unit + 0.5, hh * unit + 0.5);
   };
   const base = Y(0, wall);
-  const edge = h * wall + 60;
+  const edge = h * wall + 60 + Math.max(o.l, o.r) / unit;
+  const all = (y: number, bottom: number) => c.fillRect(-o.l, y, W + o.l + o.r, bottom - y);
   if (s.outdoor) {
     c.fillStyle = '#a9cfe4';
-    c.fillRect(0, 0, W, H);
+    all(-o.t, H + o.b);
     c.fillStyle = '#fdfaf0';
     c.beginPath();
     for (const [x, y, rr] of [[-0.3, 270, 30], [-0.2, 278, 42], [-0.1, 268, 28], [0.25, 300, 24], [0.33, 305, 34]] as const) oval(c, X(x * edge, wall), Y(y, wall), rr * unit, rr * unit * 0.6);
@@ -475,12 +500,12 @@ function background(c: Ctx, W: number, H: number, s: Scene) {
     for (let x = -edge; x < edge; x += 26) rect(x, 0, 24, 150, Math.round(x / 26) % 2 ? '#a57b52' : '#b58a5e');
     rect(-edge, 138, edge * 2, 9, '#7c5736');
     c.fillStyle = '#d8c9a8';
-    c.fillRect(0, base, W, H - base);
+    all(base, H + o.b);
     c.fillStyle = '#c2b18d';
     c.beginPath();
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 160; i++) {
       const z = s.front - 60 + ((i * 73) % 250);
-      oval(c, X((((i * 191) % 100) / 100 - 0.5) * 2 * h * z, z), Y(0, z), 1.8 * unit, 0.8 * unit);
+      oval(c, X((((i * 191) % 160) / 160 - 0.5) * 3.6 * h * z, z), Y(0, z), 1.8 * unit, 0.8 * unit);
     }
     c.fill();
     // 門松
@@ -499,9 +524,9 @@ function background(c: Ctx, W: number, H: number, s: Scene) {
     return;
   }
   c.fillStyle = '#d9c29a';
-  c.fillRect(0, 0, W, H);
+  all(-o.t, H + o.b);
   // 障子
-  for (let i = -5; i < 5; i++) {
+  for (let i = -14; i < 14; i++) {
     const x = i * 90;
     rect(x, 0, 90, 182, '#8b6440');
     rect(x + 4, 4, 82, 174, '#f6f0df');
@@ -520,13 +545,13 @@ function background(c: Ctx, W: number, H: number, s: Scene) {
   c.textBaseline = 'middle';
   c.fillText('福 寿', X(0, wall), Y(223, wall));
   c.fillStyle = '#b79a68';
-  c.fillRect(0, base, W, H - base);
+  all(base, H + o.b);
   // 畳
   const z0 = s.front - 90;
   for (let row = 0; row < 4; row++) {
     const near = Math.max(60, wall - (row + 1) * 90);
     const far = wall - row * 90;
-    for (let x = -630 + (row % 2) * 90; x < 540; x += 180) {
+    for (let x = -1530 + (row % 2) * 90; x < 1530; x += 180) {
       c.beginPath();
       poly(c, [X(x, far), Y(0, far), X(x + 180, far), Y(0, far), X(x + 180, near), Y(0, near), X(x, near), Y(0, near)]);
       c.fillStyle = (row + Math.round(x / 180)) % 2 ? '#c4c283' : '#bbb878';
@@ -538,10 +563,35 @@ function background(c: Ctx, W: number, H: number, s: Scene) {
   }
 }
 
-export function paint(c: Ctx, W: number, H: number, s: Scene) {
+/** 後ろ頭。 */
+function nape(c: Ctx, l: Look) {
+  if (l.style === 'bald') {
+    piece(c, l.skin, () => oval(c, 0, 0, 0.96, 1));
+    piece(c, l.hair, () => box(c, -0.98, 0, 1.96, 0.62, 0.3));
+  } else {
+    piece(c, l.hair, () => oval(c, 0, -0.08, 1.04, 1.06));
+    backHair(c, l);
+  }
+}
+/** 顔だけ（えらぶボタンに使う）。 */
+export function head(cv: HTMLCanvasElement, look: number) {
+  const c = cv.getContext('2d')!;
+  const l = LOOK[look] ?? LOOK[2]!;
+  c.clearRect(0, 0, cv.width, cv.height);
+  c.save();
+  c.translate(cv.width / 2, cv.height * 0.54);
+  c.scale(cv.width / 3.1, cv.width / 3.1);
+  backHair(c, l);
+  face(c, l);
+  frontHair(c, l);
+  c.restore();
+}
+
+export function paint(c: Ctx, W: number, H: number, s: Scene, o: Bleed = NONE) {
   const { h, v } = lens(s.tall);
-  c.clearRect(0, 0, W, H);
-  background(c, W, H, s);
+  c.save();
+  c.translate(o.l, o.t);
+  background(c, W, H, s, o);
   const at = (a: Actor) => {
     const k = W / 2 / (h * a.z);
     return { x: W / 2 + a.x * k, y: H / 2 - (((a.y + a.bob - s.height) / a.z) / v) * (H / 2), k };
@@ -562,8 +612,11 @@ export function paint(c: Ctx, W: number, H: number, s: Scene) {
     }
     backHair(c, l);
     body(c, l, a.pose, (a.y + a.bob) / a.r, a.sw / 2 / a.r, a.r);
-    face(c, l);
-    frontHair(c, l);
+    if (a.back) nape(c, l);
+    else {
+      face(c, l, a.blink);
+      frontHair(c, l);
+    }
     c.restore();
   }
   for (const a of order) {
@@ -593,4 +646,5 @@ export function paint(c: Ctx, W: number, H: number, s: Scene) {
       c.stroke();
     }
   }
+  c.restore();
 }

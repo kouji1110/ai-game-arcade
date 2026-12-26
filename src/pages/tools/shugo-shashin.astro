@@ -13,85 +13,85 @@ const bad = careless(first);
 const kinds = Object.keys(KINDS) as Kind[];
 ---
 
-<BaseLayout title={tool.title} description={tool.summary}>
-  <header class="tool-head sg-head">
-    <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
-    <h1>集合写真の並び方</h1>
-  </header>
-
-  <div class="tool sg" data-shugo>
-    <div class="sg-photo">
-      <canvas data-canvas width="1200" height="900" role="img" aria-label="並んだ家族をスマホで撮ったときの絵"></canvas>
-    </div>
-    <div class="sg-bar">
-      <p class="sg-count" aria-live="polite" data-count>顔がかくれる人 <strong>0人</strong></p>
-      <div class="sg-switch" role="group" aria-label="並び方をくらべる">
-        <button type="button" data-view="careless" aria-pressed="false">何も考えずに並ぶと<small>{bad.hidden.length}人かくれる</small></button>
-        <button type="button" data-view="good" aria-pressed="true">この並び方だと<small>{good.hidden.length}人かくれる</small></button>
+<BaseLayout title={tool.title} description={tool.summary} roomsOn="dark">
+  <div class="sg" data-shugo data-place="room">
+    <section class="sg-cam" data-state="live" data-tall="false">
+      <div class="sg-room">
+        <canvas data-canvas width="1200" height="900" role="img" aria-label="並んだ家族をスマホで撮ったときの絵"></canvas>
+        <p class="sg-clock num" data-clock hidden></p>
+        <i class="sg-flash" data-flash></i>
       </div>
-    </div>
-    <p class="sg-warn" data-warn hidden></p>
-
-    <div class="sg-cols">
-      <div class="sg-col">
-        <section class="pane sg-pane" aria-labelledby="sg-plan-title">
-          <h2 id="sg-plan-title">上から見た並び方</h2>
-          <div class="sg-plan" data-plan></div>
-        </section>
-        <section class="pane sg-pane" aria-labelledby="sg-how-title">
-          <h2 id="sg-how-title">撮り方</h2>
-          <dl class="sg-facts">
-            <div><dt>スマホを置く所</dt><dd data-far></dd></div>
-            <div><dt>置く高さ</dt><dd data-high></dd></div>
-            <div><dt>タイマー</dt><dd data-timer></dd></div>
-            <div><dt>撮る枚数</dt><dd data-shots>{first.people.length}人なら{shotsNeeded(first.people.length)}枚</dd></div>
-          </dl>
-          <p class="tool-note">レンズはふつうの広さ（1倍）でまっすぐ立てて置きます。枚数は、まばたきが5秒に1回・0.3秒として、全員の目があいた1枚が99%まじる目安です。</p>
-        </section>
-      </div>
-
-      <div class="sg-col">
-        <section class="pane sg-pane" aria-labelledby="sg-people-title">
-          <h2 id="sg-people-title">写る人<small data-total>{first.people.length}人</small></h2>
-          <div class="sg-people" data-people></div>
-          <div class="sg-edit" data-edit hidden>
-            <label class="sg-name">呼び名<input type="text" data-name maxlength="8" autocomplete="off" enterkeyhint="done" /></label>
-            <div class="sg-seg" role="group" aria-label="どんな人">
-              {kinds.map((k) => <button type="button" data-kind={k} aria-pressed="false">{KINDS[k].name}</button>)}
-            </div>
-            <div class="sg-cm">
-              <span>身長</span>
-              <button type="button" data-cm="-5" aria-label="身長を5cm低く">−</button>
-              <output data-height></output>
-              <button type="button" data-cm="5" aria-label="身長を5cm高く">＋</button>
-            </div>
-            <div class="sg-seg">
-              <button type="button" data-chair aria-pressed="false">いすがいい</button>
-              <button type="button" data-remove>この人をはずす</button>
-            </div>
-          </div>
-          <p class="sg-label">人を足す</p>
-          <div class="sg-seg sg-add">
-            {kinds.map((k) => <button type="button" data-add={k}>＋{KINDS[k].name}{k === 'baby' && <small>だっこ</small>}</button>)}
-          </div>
-        </section>
-        <section class="pane sg-pane" aria-labelledby="sg-place-title">
-          <h2 id="sg-place-title">場所とスマホの向き</h2>
-          <div class="sg-seg" role="group" aria-label="場所">
-            {(Object.keys(PLACES) as PlaceId[]).map((id) => <button type="button" data-place={id} aria-pressed={id === first.place}>{PLACES[id].name}</button>)}
-          </div>
-          <div class="sg-seg" role="group" aria-label="スマホの向き">
-            <button type="button" data-tall="0" aria-pressed="true">横向き</button>
-            <button type="button" data-tall="1" aria-pressed="false">縦向き</button>
-          </div>
-        </section>
-        <div class="sg-send">
-          <button type="button" class="btn" data-save>並び方の画像を保存</button>
-          <button type="button" class="btn btn-quiet" data-send>このページを送る</button>
-          <p class="tool-note" role="status" data-sent></p>
-          <p class="tool-note">呼び名と身長は、このブラウザの中にだけ残ります。</p>
+      <div class="sg-panel">
+        <div class="sg-top">
+          <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
+          <h1>集合写真の並び方</h1>
         </div>
+        <p class="sg-count" aria-live="polite" data-count>だれの顔もかくれない</p>
+        <p class="sg-warn" data-warn hidden></p>
+        <div class="sg-switch" role="group" aria-label="並び方をくらべる">
+          <button type="button" data-view="careless" aria-pressed="false">何も考えずに並ぶ<small>{bad.hidden.length}人かくれる</small></button>
+          <button type="button" data-view="good" aria-pressed="true">この並び方<small>{good.hidden.length}人かくれる</small></button>
+        </div>
+        <div class="sg-film" data-film hidden></div>
+        <p class="sg-result" data-result hidden><span data-which></span></p>
+        <p class="sg-lead" data-lead></p>
+        <button type="button" class="sg-shutter" data-shutter><i></i><span data-press>ためし撮りをする</span></button>
       </div>
+    </section>
+
+    <div class="sg-floor">
+      <section class="sg-who" aria-labelledby="sg-people-title">
+        <h2 id="sg-people-title">写る人<small data-total>{first.people.length}人</small></h2>
+        <div class="sg-people" data-people></div>
+        <div class="sg-edit" data-edit hidden>
+          <label class="sg-name">呼び名<input type="text" data-name maxlength="8" autocomplete="off" enterkeyhint="done" /></label>
+          <div class="sg-seg" role="group" aria-label="どんな人">
+            {kinds.map((k) => <button type="button" data-kind={k} aria-pressed="false">{KINDS[k].name}</button>)}
+          </div>
+          <div class="sg-cm">
+            <span>身長</span>
+            <button type="button" data-cm="-5" aria-label="身長を5cm低く">−</button>
+            <output data-height></output>
+            <button type="button" data-cm="5" aria-label="身長を5cm高く">＋</button>
+          </div>
+          <div class="sg-seg">
+            <button type="button" data-chair aria-pressed="false">いすがいい</button>
+            <button type="button" data-remove>この人をはずす</button>
+          </div>
+        </div>
+        <h3>人を足す</h3>
+        <div class="sg-seg">
+          {kinds.map((k) => <button type="button" data-add={k}>＋{KINDS[k].name}</button>)}
+        </div>
+        <h3>場所</h3>
+        <div class="sg-seg" role="group" aria-label="場所">
+          {(Object.keys(PLACES) as PlaceId[]).map((id) => <button type="button" data-place={id} aria-pressed={id === first.place}>{PLACES[id].name}</button>)}
+        </div>
+        <p class="sg-fit" data-room></p>
+        <h3>スマホの向き</h3>
+        <div class="sg-seg" role="group" aria-label="スマホの向き">
+          <button type="button" data-tall="0" aria-pressed="true">横向き</button>
+          <button type="button" data-tall="1" aria-pressed="false">縦向き</button>
+        </div>
+        <p class="sg-note">呼び名と身長は、このブラウザの中にだけ残ります。</p>
+      </section>
+
+      <section class="sg-put" aria-labelledby="sg-plan-title">
+        <h2 id="sg-plan-title">天井から見ると</h2>
+        <div class="sg-plan" data-plan></div>
+        <dl class="sg-facts">
+          <div><dt>前の列から</dt><dd class="num" data-far></dd><dd>スマホまで</dd></div>
+          <div><dt>スマホの高さ</dt><dd class="num" data-high></dd><dd data-like></dd></div>
+          <div><dt>タイマー</dt><dd class="num" data-timer></dd><dd data-walk></dd></div>
+          <div><dt>つづけて撮る</dt><dd class="num" data-shots></dd><dd data-many></dd></div>
+        </dl>
+        <div class="sg-send">
+          <button type="button" class="sg-main" data-save>並び方の画像を保存</button>
+          <button type="button" data-send>このページを送る</button>
+          <span role="status" data-sent></span>
+        </div>
+        <p class="sg-note">スマホはふつうの広さ（1倍）でまっすぐ立てて置きます。まばたきは5秒に1回、0.3秒として数えました。</p>
+      </section>
     </div>
   </div>
 
@@ -103,6 +103,5 @@ const kinds = Object.keys(KINDS) as Kind[];
 </script>
 
 <style is:global>
-  @import '../../styles/tools.css';
   @import '../../styles/tools-shashin.css';
 </style>
