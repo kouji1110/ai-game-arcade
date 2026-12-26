@@ -1,7 +1,7 @@
 ---
 /**
- * 読む on the home page: the first words of a book, as large as they are inside it, beside a year of somebody's life and
- * a case to solve; under them the newest books on a plank. The book and the year change with the day: the site is
+ * 読む on the home page: the first words of a book, as large as they are inside it, from edge to edge; under it a year of
+ * somebody's life and a case to solve, and the newest books on a plank. The book and the year change with the day: the site is
  * rebuilt several times a day, so today and the next two days are in the page and the browser shows its own date.
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
@@ -10,8 +10,7 @@ import { shiftYmd } from '../lib/daily';
 import { jstDay } from '../lib/dates';
 import { chapterYear, lifeHues, publishedPeople } from '../lib/lives';
 import { todayLife } from '../lib/lives-today';
-import { mysteryWall } from '../lib/mystery-walls';
-import { OPENINGS, inkOn, openingOf } from '../lib/openings';
+import { OPENINGS, columnPieces, inkOn, openingOf } from '../lib/openings';
 import { coverPath, lifePath, storiesPath, storyPath, usoPath } from '../lib/paths';
 import { pic } from '../lib/pic';
 import { storyLength, type ShelfEntry } from '../lib/stories';
@@ -54,7 +53,7 @@ const uso = publishedUso()[0];
     {
       days.map(({ ymd, opening, work }, i) => work && (
         <a class:list={['hr-open', `is-${inkOn(opening.ground)}`]} style={`--g:${opening.ground}`} href={storyPath(base, work.id)} data-day-card={ymd} hidden={i > 0}>
-          <span class:list={['hr-words', { 'is-few': opening.lines.join('').length <= 45 && opening.lines.length < 3 }]}>{opening.lines.map((line) => <span>{line.split(/(\d+|[ばじ][あい]ちゃん)/).map((part) => (/^\d+$/.test(part) ? <i>{part}</i> : part.endsWith('ちゃん') && part.length === 5 ? <span class="nw">{part}</span> : part))}</span>)}</span>
+          <span class:list={['hr-words', { 'is-few': opening.lines.join('').length <= 45 && opening.lines.length < 3 }]}>{opening.lines.map((line) => <span>{columnPieces(line).map((piece, n) => <>{n > 0 && <wbr />}{piece.split(/(\d+)/).map((part) => (/^\d+$/.test(part) ? <i>{part}</i> : part))}</>)}</span>)}</span>
           <img {...pic(coverPath(base, work.id), 100, 230)} alt="" width="400" height="600" loading="lazy" decoding="async" />
           <span class="hr-name">
             <small>きょうの書き出し・{work.info}</small>
@@ -64,25 +63,32 @@ const uso = publishedUso()[0];
         </a>
       ))
     }
+  </div>
+  {/* On the ground of the page: only the book is large. */}
+  <div class="hr-two">
     {
       days.map(({ ymd, life }, i) => life && (
         <a class="hr-side hr-life hue" style={`--hue:${hues.get(life.person.id) ?? 0}`} href={lifePath(base, life.person.id, life.age + 1)} data-day-card={ymd} hidden={i > 0}>
-          <LifePicture slug={life.person.id} phone={150} wide={210} />
+          <LifePicture slug={life.person.id} phone={96} wide={170} />
+          <span class="hr-text">
           <strong>{life.person.data.short}、<b class="num">{life.age}</b>歳</strong>
           <span class="hr-say">{life.person.data.born}年、{life.person.data.bornPlace}生まれ。{chapterYear(life.person.data.born, life.age)}年のこと。</span>
           <span class="hr-lines">{life.lines[0]}</span>
-          <span class="btn">次の年、{life.age + 1}歳を読む</span>
+          <span class="hr-go">次の年、{life.age + 1}歳を読む</span>
+          </span>
         </a>
       ))
     }
     {
       uso && (
-        <a class={`hr-side hr-uso is-${inkOn(mysteryWall(uso.slug))}`} style={`--g:${mysteryWall(uso.slug)}`} href={usoPath(base, uso.slug)} data-new-id={`u:${uso.slug}`}>
-          <MysteryCover slug={uso.slug} phone={150} wide={210} />
+        <a class="hr-side hr-uso" href={usoPath(base, uso.slug)} data-new-id={`u:${uso.slug}`}>
+          <MysteryCover slug={uso.slug} phone={96} wide={170} />
+          <span class="hr-text">
           <strong>{uso.title}</strong>
           <span class="hr-say">うそさがし・ひとりで約{uso.minutes}分</span>
           <span class="hr-lines">{uso.summary}</span>
-          <span class="btn">読んでさがす</span>
+          <span class="hr-go">読んでさがす</span>
+          </span>
         </a>
       )
     }

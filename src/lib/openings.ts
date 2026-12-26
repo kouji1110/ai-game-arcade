@@ -3,6 +3,8 @@
  * first pages. The words are the story's own, letter for letter (tests/openings.test.ts finds them near its beginning),
  * short enough for eight upright lines on a phone, and stop where one wants the next sentence.
  */
+import { phrasesOf } from './phrase-break';
+
 export interface Opening {
   /** The story, or the first episode of a serial. */
   id: string;
@@ -77,4 +79,21 @@ export function inkOn(ground: string): 'light' | 'dark' {
   });
   const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
   return 1.05 / (l + 0.05) >= (l + 0.05) / 0.053 ? 'light' : 'dark';
+}
+
+/** Letters that take a place of their own in a column. */
+const weight = (piece: string) => piece.replace(/[\s、。，．！？!?「」『』（）…]/g, '').length;
+/**
+ * A line in the pieces that stay in one column. Upright columns are short, so a piece of one or two letters
+ * (「いる。」「た。」) would stand alone in one: it goes with its neighbour while the two are at most eleven letters.
+ */
+export function columnPieces(line: string): string[] {
+  const out: string[] = [];
+  for (const piece of phrasesOf(line)) {
+    const before = out.at(-1);
+    const small = weight(piece) <= 2 || (before !== undefined && weight(before) <= 2);
+    if (before !== undefined && ((small && before.length + piece.length <= 11) || /-$|[★☆]$/.test(before) && /^[\w★☆]/.test(piece))) out[out.length - 1] = before + piece;
+    else out.push(piece);
+  }
+  return out;
 }

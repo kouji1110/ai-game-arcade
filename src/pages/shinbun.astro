@@ -106,7 +106,7 @@ const over = jstDay(new Date()) >= '2027-01-01';
   import { loadDecisions } from '../lib/shinbun/load';
   import { hangIssue } from '../lib/shinbun/draw';
   import { ISSUES, type Pick } from '../lib/shinbun/issues';
-  import { put, setColumns, setHead } from '../lib/shinbun/set';
+  import { lay, put, setColumns, setHead } from '../lib/shinbun/set';
   import { skySign } from '../lib/shinbun/signs';
   import { INSIDE } from '../lib/shinbun/small';
   import { VOTER_KEY, newVoterId } from '../lib/predictions';
@@ -137,7 +137,7 @@ const over = jstDay(new Date()) >= '2027-01-01';
     let words = { head: '', body: [] as string[] };
     let takeDown: (() => void) | undefined;
 
-    const text = (name: string, s: string) => { $(name).textContent = s; };
+    const text = (name: string, s: string) => { lay($(name), s); };
     /** The same, for lines that may stand upright. */
     const set = (name: string, s: string) => put($(name), s);
     const paragraph = (tag: string, s: string) => {
@@ -259,7 +259,7 @@ const over = jstDay(new Date()) >= '2027-01-01';
       text('q', ask.q);
       for (const b of opts) {
         const pick = b.dataset.npOpt as Pick;
-        b.querySelector('span')!.textContent = ask[pick];
+        lay(b.querySelector('span')!, ask[pick]);
         b.disabled = !open;
         const on = open ? own === pick : decisions[shown - 1].pick === pick;
         b.setAttribute('aria-pressed', String(on));

@@ -10,7 +10,7 @@ import { showings } from '../lib/eiga';
 import { cinemaPath, galleryPath, joinBase } from '../lib/paths';
 import { pic, picAt } from '../lib/pic';
 
-/** The cinema and four corners to look at and try, with a picture each: they are not games, so nothing else on the home page shows them. */
+/** The cinema, large, and four corners to look at and try, with a picture each: they are not games, so nothing else on the home page shows them. */
 interface Props {
   artworks: number;
 }
@@ -36,7 +36,7 @@ const corners = [
   <ul>
     <li class="home-film">
       <a href={cinemaPath(base)} data-home-film={JSON.stringify(onNow)}>
-        <img {...pic(film.still, 390, 720)} alt="" width="1600" height="900" loading="lazy" decoding="async" />
+        <img {...pic(film.still, 390, 1440)} alt="" width="1600" height="900" loading="lazy" decoding="async" />
         <span>
           <b>映画<small class="num">{films.length + 1}本</small></b>
           <i>架空の人の一生を、3分の絵で見る。<span data-home-film-say>「{film.title}」。{film.say}</span></i>
@@ -47,9 +47,9 @@ const corners = [
       corners.map((c) => (
         <li>
           <a href={c.href}>
-            {c.pic ? <img {...pic(c.pic, 174, 280)} alt="" width="640" height="640" loading="lazy" decoding="async" /> : <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" set:html={c.svg} />}
+            {c.pic ? <img {...pic(c.pic, 110, 290)} alt="" width="640" height="640" loading="lazy" decoding="async" /> : <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" set:html={c.svg} />}
             <span>
-              <b>{c.title}<small class="num">{c.count}</small></b>
+              <b><span>{c.title.startsWith('マニアック') ? <><span class="hn-long">マニアック</span>図鑑</> : c.title}</span><small class="num">{c.count}</small></b>
               <i>{c.say}</i>
             </span>
           </a>

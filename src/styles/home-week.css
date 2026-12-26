@@ -1,6 +1,6 @@
 /* ---------- 今週の3本 (HomeWeek.astro) ----------
- * Three walls side by side from edge to edge, each in the colour of its own picture: three works, not three cards. No yellow:
- * that is for what can be pressed (reviews of 12-25 and 12-26).
+ * One large wall in the colour of its own picture, and two on the ground of the page beside it: in every section of the home page
+ * only one thing is large (第486回). No yellow: that is for what can be pressed (reviews of 12-25 and 12-26).
  */
 .wk + .npn-link {
   margin-top: 20px;
@@ -9,8 +9,7 @@
   margin: 0 calc(50% - 50vw);
   background: var(--bg);
 }
-.wk-head,
-.wk-drop {
+.wk-head {
   width: var(--page);
   margin: 0 auto;
 }
@@ -36,25 +35,37 @@
 }
 .wk ol {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.wk li {
+.wk li:first-child {
+  grid-row: 1 / 3;
   background: var(--wall);
   color: #111216;
 }
-.wk li.is-light {
+.wk li:first-child.is-light {
   color: #fff;
 }
 .wk a {
   display: grid;
-  grid-template-columns: 45% minmax(0, 1fr);
+  grid-template-columns: 50% minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(14px, 1.6vw, 26px);
   height: 100%;
-  min-height: clamp(320px, 25vw, 460px);
+  box-sizing: border-box;
+  padding: 14px clamp(20px, 3vw, 48px) 14px clamp(20px, 2.4vw, 40px);
   color: inherit;
   text-decoration: none;
+}
+.wk li:first-child a {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0;
+  min-height: clamp(440px, 36vw, 600px);
+  padding: 0;
 }
 .wk a:focus-visible {
   outline: 4px solid currentColor;
@@ -63,6 +74,12 @@
 .wk-pic {
   position: relative;
   overflow: hidden;
+  aspect-ratio: 6 / 5;
+  border-radius: 6px;
+}
+.wk li:first-child .wk-pic {
+  aspect-ratio: auto;
+  border-radius: 0;
 }
 .wk-pic img {
   position: absolute;
@@ -70,133 +87,131 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.25s var(--ease);
-}
-.wk a:hover img {
-  transform: scale(1.04);
 }
 .wk-text {
   display: grid;
   align-content: center;
-  gap: 10px;
+  gap: 6px;
   min-width: 0;
-  padding: 24px clamp(18px, 1.8vw, 32px);
+}
+.wk li:first-child .wk-text {
+  gap: 14px;
+  padding: 28px clamp(24px, 3.4vw, 60px);
 }
 .wk small {
   font-size: var(--fs-sm);
   font-weight: 700;
 }
 .wk strong {
+  font-family: var(--sans);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.35;
+}
+.wk li:first-child strong {
   font-family: var(--display);
-  font-size: clamp(1.3rem, 1.75vw, 2rem);
+  font-size: clamp(1.7rem, 3.1vw, 3.2rem);
   font-weight: 800;
-  line-height: 1.25;
+  line-height: 1.2;
 }
 .wk a:hover strong {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 .wk-why {
+  font-size: var(--fs-sm);
+  line-height: 1.65;
+}
+.wk li:first-child .wk-why {
   font-size: var(--fs-md);
-  line-height: 1.7;
+  line-height: 1.8;
 }
 @media (max-width: 1100px) {
   .wk ol {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template: auto auto / repeat(2, minmax(0, 1fr));
   }
-  .wk a {
-    grid-template-columns: 25% minmax(0, 1fr);
-    min-height: 280px;
+  .wk li:first-child {
+    grid-area: 1 / 1 / 2 / 3;
   }
-  .wk-text {
-    gap: 4px;
-    padding: 16px 24px;
+  .wk li:first-child a {
+    min-height: 380px;
   }
 }
+/* A phone: the large one with the other two beside it, one glance; the reason of the small ones waits on their own pages. */
 @media (max-width: 640px) {
-  .wk a {
-    grid-template-columns: 37.5% minmax(0, 1fr);
-    min-height: 188px;
-  }
-  .wk-text {
-    padding: 16px;
-  }
   .wk-head {
     padding: 24px 0 12px;
   }
-  /* Three covers side by side, as they lie in a shop: the reason waits on the page of the work (six windows of a phone). */
-  html:not([data-text='large']) .wk ol {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  html:not([data-text='large']) .wk a {
-    grid-template: 44vw auto / minmax(0, 1fr);
-    min-height: 0;
-  }
-  html:not([data-text='large']) .wk-text {
-    align-content: start;
-    padding: 10px 10px 16px;
-  }
-  html:not([data-text='large']) .wk strong {
-    font-size: var(--fs-base);
-  }
-  .wk-drop summary {
-    min-height: 44px;
-  }
-  html:not([data-text='large']) .wk-why,
   .wk-head .nw:first-child {
     display: none;
   }
+  .wk .wk-why {
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+  }
+  .wk li + li .wk-why {
+    display: none;
+  }
+  .wk a,
+  .wk li:first-child a {
+    min-height: 0;
+  }
+  .wk a {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 6px;
+    padding: 12px 16px;
+  }
+  .wk li:first-child .wk-text {
+    gap: 6px;
+    padding: 16px;
+  }
+  .wk li:first-child strong {
+    font-size: var(--fs-xl);
+  }
+  .wk strong {
+    font-size: var(--fs-base);
+  }
+  html:not([data-text='large']) .wk ol {
+    grid-template: auto auto / minmax(0, 1.45fr) minmax(0, 1fr);
+  }
+  html:not([data-text='large']) .wk li:first-child {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+  html:not([data-text='large']) .wk li + li a {
+    padding: 0 16px 14px 14px;
+  }
+  html:not([data-text='large']) .wk li:first-child a {
+    grid-template: minmax(190px, 1fr) auto / minmax(0, 1fr);
+  }
+  .wk li:first-child img {
+    object-position: 50% 40%;
+  }
 }
 
-/* What was made and taken back: one line until it is pressed. */
+/* What was made and taken back: one line in the dark band until it is pressed. */
 .wk-drop summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 52px;
-  font-weight: 700;
-  cursor: pointer;
-  list-style: none;
-}
-
-.wk-drop summary::-webkit-details-marker {
-  display: none;
-}
-
-.wk-drop summary::after {
-  content: '見る';
+  min-height: 44px;
+  font-size: var(--fs-sm);
+  line-height: 44px;
   text-decoration: underline;
   text-underline-offset: 0.3em;
+  cursor: pointer;
 }
-
-.wk-drop[open] summary::after {
-  content: 'とじる';
-}
-
 .wk-drop div {
   display: flex;
   align-items: center;
   gap: 16px 24px;
-  padding: 4px 0 8px;
 }
-
 .wk-drop img {
-  flex: none;
   width: clamp(108px, 18vw, 210px);
   height: auto;
   border-radius: var(--r-md);
   filter: grayscale(1);
 }
-
 .wk-drop p {
   max-width: 34em;
-  margin: 0;
-  line-height: 1.75;
 }
-
 .wk-drop strong {
   display: block;
-  font-family: var(--sans);
-  font-size: var(--fs-lg);
-  font-weight: 700;
 }

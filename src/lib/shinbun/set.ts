@@ -29,11 +29,29 @@ export function upright(text: string): Piece[] {
 /** How many letters long an upright line is. */
 export const lengthOf = (text: string): number => upright(text).reduce((n, p) => n + (typeof p === 'string' ? [...p].length : 1), 0);
 
-export function put(el: Element, text: string): void {
+/** A number and what it counts (「210円」「1.4キロ」), which no line or column may cut in two: every second piece is one. */
+export const wholes = (text: string): string[] =>
+  text.split(/(\d[\d,]*(?:\.\d+)?[万億]?(?:円|人|個|本|枚|日|月|年|歳|度|分|秒|時間|時|回|匹|件|台|通|足|冊|軒|号|票|羽|頭|杯|歩|段|点|割|番地|番|か月|週間|キロ|メートル|センチ|グラム|トン|％|%)?)/);
+
+function keep(el: Element, text: string, nodes: (part: string) => Node[]): void {
   el.replaceChildren(
-    ...upright(text).map((p) => (typeof p === 'string' ? document.createTextNode(p) : Object.assign(document.createElement('span'), { className: 'nip-side2', textContent: p.side }))),
+    ...wholes(text).flatMap((part, i) => {
+      if (!(i % 2)) return part ? nodes(part) : [];
+      const span = document.createElement('span');
+      span.style.whiteSpace = 'nowrap';
+      span.append(...nodes(part));
+      return [span];
+    }),
   );
 }
+
+/** For upright lines. */
+export function put(el: Element, text: string): void {
+  keep(el, text, (part) => upright(part).map((p) => (typeof p === 'string' ? document.createTextNode(p) : Object.assign(document.createElement('span'), { className: 'nip-side2', textContent: p.side }))));
+}
+
+/** For lines that lie down. */
+export const lay = (el: Element, text: string): void => keep(el, text, (part) => [document.createTextNode(part)]);
 
 /**
  * The headline as large as its place allows: `width` × `height` pixels, lines `lead` of the letter apart. Of the ways to turn

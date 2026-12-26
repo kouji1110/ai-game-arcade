@@ -185,8 +185,8 @@ const shots: Shot[] = [
     },
     over: (ctx, t, a, v) => {
       ctx.globalAlpha = a; outside(ctx, v, CELL, ramp(t, 1.9, 2.4) * 0.5); for (let i = 0; i < 4; i++) { const at = 2.9 + i * 1.2; const k = clamp01((t - at) / 1.1); if (k <= 0 || k >= 1) continue; ctx.save(); ctx.translate(82 - i * 6, -210 + k * k * 420); ctx.rotate(k * (i % 2 ? 1.4 : -1.2)); box(ctx, -46, -62, 92, 124, 2, '#1d191f'); box(ctx, -36, -52, 72, 104, 2, '#d8cdb8'); disc(ctx, 0, -18, 20, '#b9ad9c'); disc(ctx, 0, -30, 16, '#2a2224'); box(ctx, -24, 4, 48, 60, 12, '#77828a'); ctx.restore(); }
-      person(ctx, { ...LOOKS.samiha, x: -190, y: 150, h: 380, sit: true, face: 1, near: [24, -36 + Math.sin(t * 8) * 1.6 * (t < 5 ? 1 : 0)], far: [20, -26], sing: Math.max(talk(t, 2.4, 4.2, 7), talk(t, 7.6, 8.3, 7)), smile: 0.2, t }); person(ctx, { ...LOOKS.young, x: 220, y: 150, h: 388, sit: true, face: -1, near: [20, -26], far: [18, -26], lean: 0.12, nod: -0.04, smile: ramp(t, 4, 4.8), t });
-      box(ctx, -110, 92, 250, 16, 4, '#efe2c4'); box(ctx, 8, 104, 16, 130, 3, '#8d7c66'); for (const q of [-70, 70]) { box(ctx, q, 74, 44, 18, 9, LIGHT); box(ctx, q + 6, 70, 32, 8, 4, '#b0603c'); } box(ctx, -240, 150, 96, 14, 4, WOOD); box(ctx, 174, 150, 96, 14, 4, WOOD);
+      chair(ctx, -190, 236, 1); chair(ctx, 220, 236, -1); person(ctx, { ...LOOKS.samiha, x: -190, y: 150, h: 380, sit: true, chair: 22, face: 1, near: [24, -36 + Math.sin(t * 8) * 1.6 * (t < 5 ? 1 : 0)], far: [20, -26], sing: Math.max(talk(t, 2.4, 4.2, 7), talk(t, 7.6, 8.3, 7)), smile: 0.2, t }); person(ctx, { ...LOOKS.young, x: 220, y: 150, h: 388, sit: true, chair: 22, face: -1, near: [20, -26], far: [18, -26], lean: 0.12, nod: -0.04, smile: ramp(t, 4, 4.8), t });
+      box(ctx, -110, 92, 250, 16, 4, '#efe2c4'); box(ctx, 8, 104, 16, 130, 3, '#8d7c66'); for (const q of [-70, 70]) { box(ctx, q, 74, 44, 18, 9, LIGHT); box(ctx, q + 6, 70, 32, 8, 4, '#b0603c'); }
     },
   },
   {
@@ -246,8 +246,8 @@ const shots: Shot[] = [
       });
     },
     over: (ctx, t, a) => {
-      ctx.globalAlpha = a; const low = { tone: '#1c2434', dim: 0.24 } as const; chair(ctx, -390, 246, 1); person(ctx, { ...LOOKS.hamdiMid, ...low, x: -386, y: 164, h: 376, sit: true, face: 1, near: [16, -14], nod: -0.05, sing: talk(t, 7, 8.2, 5), smile: 0.3 * ramp(t, 7, 7.6), t }); person(ctx, { ...LOOKS.mid, ...low, x: -262, y: 176, h: 392, sit: true, face: 1, near: [18, -16], far: [16, -14], lean: 0.1 * ramp(t, 4.4, 4.9), nod: -0.05, sing: talk(t, 4.7, 6.2, 7) * 0.45, t });
-      person(ctx, { ...LOOKS.samihaMid, ...low, x: 330, y: 172, h: 372, sit: true, face: -1, near: [18, -16], far: [16, -14], nod: 0.02, smile: 0.2, t });
+      ctx.globalAlpha = a; const low = { tone: '#1c2434', dim: 0.24 } as const; chair(ctx, -390, 248, 1); chair(ctx, -262, 262, 1); chair(ctx, 330, 258, -1); person(ctx, { ...LOOKS.hamdiMid, ...low, x: -386, y: 162, h: 376, sit: true, chair: 23, face: 1, near: [16, -14], nod: -0.05, sing: talk(t, 7, 8.2, 5), smile: 0.3 * ramp(t, 7, 7.6), t }); person(ctx, { ...LOOKS.mid, ...low, x: -262, y: 176, h: 392, sit: true, chair: 22, face: 1, near: [18, -16], far: [16, -14], lean: 0.1 * ramp(t, 4.4, 4.9), nod: -0.05, sing: talk(t, 4.7, 6.2, 7) * 0.45, t });
+      person(ctx, { ...LOOKS.samihaMid, ...low, x: 330, y: 172, h: 372, sit: true, chair: 23, face: -1, near: [18, -16], far: [16, -14], nod: 0.02, smile: 0.2, t });
     },
   },
   {
@@ -306,8 +306,8 @@ const shots: Shot[] = [
       });
     },
     over: (ctx, t, a) => {
-      ctx.globalAlpha = a; const low = { tone: '#14152a', dim: 0.3, lit: 1 } as const; person(ctx, { ...LOOKS.samihaOld, ...low, x: 300, y: 178, h: 356, sit: true, face: -1, near: [18, -16], far: [16, -14], smile: 0.4, t }); person(ctx, { ...LOOKS.najmaLate, ...low, x: 408, y: 236, h: 372, face: -1, near: [8, -50], smile: 0.5, t }); person(ctx, { ...LOOKS.yusuf, ...low, x: 180, y: 226, h: 392, face: -1, near: reach(t, 7.4, 7.8, [6, -40], [22, -52]), nod: 0.1, smile: 0.4, t });
-      const x = lerp(64, -14, ramp(t, 7.9, 8.6)); chair(ctx, x + 6, 256, -1, 1.02); person(ctx, { ...LOOKS.old, ...low, x, y: 172, h: 384, sit: true, face: -1, near: [16, -16], far: [18, -14], lean: 0.12 * ramp(t, 7.6, 8), nod: -0.06, sing: talk(t, 7.4, 7.9), smile: 0.5, t });
+      ctx.globalAlpha = a; const low = { tone: '#14152a', dim: 0.3, lit: 1 } as const; chair(ctx, 300, 264, -1); person(ctx, { ...LOOKS.samihaOld, ...low, x: 300, y: 178, h: 356, sit: true, chair: 24, face: -1, near: [18, -16], far: [16, -14], smile: 0.4, t }); person(ctx, { ...LOOKS.najmaLate, ...low, x: 408, y: 236, h: 372, face: -1, near: [8, -50], smile: 0.5, t }); person(ctx, { ...LOOKS.yusuf, ...low, x: 180, y: 226, h: 392, face: -1, near: reach(t, 7.4, 7.8, [6, -40], [22, -52]), nod: 0.1, smile: 0.4, t });
+      const x = lerp(64, -14, ramp(t, 7.9, 8.6)); chair(ctx, x + 6, 256, -1, 1.02); person(ctx, { ...LOOKS.old, ...low, x, y: 172, h: 384, sit: true, chair: 22, face: -1, near: [16, -16], far: [18, -14], lean: 0.12 * ramp(t, 7.6, 8), nod: -0.06, sing: talk(t, 7.4, 7.9), smile: 0.5, t });
     },
   },
   {
@@ -315,7 +315,7 @@ const shots: Shot[] = [
     sky: '#e6c492', ground: '#b08a64', groundY: 210, ink: LIGHT, width: 6, glow: { x: -420, y: -260, r: 760, colour: '#fff3cf', a: 0.7 }, line: (_, v) => flat(v, 210),
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; alley(ctx, v, 210, { wall: ['#e2c08e', '#d6a87c', '#e6cea2', '#cd9c74'], shutter: '#6f958c', ground: '#b08a64' }); box(ctx, 120, -150, 380, 360, 4, '#4c3428'); shirts(ctx, 150, -120, 8, 44, 0.9, t * 0.8); footIron(ctx, 330, 226, 300, 0.8); ironHandle(ctx, [280, 60], [300, 160]); },
     over: (ctx, t, a) => {
-      ctx.globalAlpha = a; const rest = ramp(t, 4, 5.4); chair(ctx, -170, 246, 1, 1.02); person(ctx, { ...LOOKS.old, x: -166, y: 162, h: 384, sit: true, face: 1, near: [lerp(14, 13, rest), lerp(-22, -13, rest)], far: [16, -14], lean: -0.05 + rest * 0.04, nod: rest * 0.34, shut: rest > 0.7 ? 1 : 0, smile: 0.35, t: Math.min(t, 5.4) });
+      ctx.globalAlpha = a; const rest = ramp(t, 4, 5.4); chair(ctx, -170, 246, 1, 1.02); person(ctx, { ...LOOKS.old, x: -166, y: 162, h: 384, sit: true, chair: 22, face: 1, near: [lerp(14, 13, rest), lerp(-22, -13, rest)], far: [16, -14], lean: -0.05 + rest * 0.04, nod: rest * 0.34, shut: rest > 0.7 ? 1 : 0, smile: 0.35, t: Math.min(t, 5.4) });
       // He comes the way he always came. The picture stops before he gets there.
       const p = trip(t, [6.3, 9.6], [440, -40], 388, 13.5); if (t > 6.1) person(ctx, { ...LOOKS.yusuf, x: p.x, walk: p.walk, going: p.going, y: 244, h: 388, face: -1, near: [lerp(8, 18, ramp(t, 8.4, 9.2)), lerp(-40, -48, ramp(t, 8.4, 9.2))], smile: 0.3, t });
     },

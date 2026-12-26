@@ -1,71 +1,69 @@
-/* 見る on the home page: the screen of the cinema, half the window wide, and four pictures beside it, edge to edge, each with its name on a card stuck to it, as on the wall of a gallery. */
+/* 見る on the home page: the screen of the cinema from edge to edge, and under it four small pictures with their words on the ground of the page. */
 .home-new ul {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
-  margin: 0 calc(50% - 50vw);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .home-new a {
   position: relative;
-  display: block;
-  overflow: hidden;
-  background: var(--ink);
-  color: #0f1014;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  color: var(--text);
   text-decoration: none;
 }
 
-.home-new img,
-.home-new svg {
+.home-new :is(img, svg) {
   display: block;
   width: 100%;
-  height: clamp(250px, 21vw, 350px);
+  height: auto;
+  aspect-ratio: 3 / 2;
+  border-radius: 6px;
   object-fit: cover;
-  transition: transform 0.4s var(--ease);
 }
 
 .home-new .home-film {
-  grid-row: span 2;
+  grid-column: 1 / -1;
+  margin: 0 calc(50% - 50vw);
 }
 
 .home-new .home-film img {
-  height: calc(clamp(250px, 21vw, 350px) * 2);
-}
-
-.home-new .home-film a > span {
-  right: auto;
-  max-width: min(440px, calc(100% - 28px));
-}
-
-@media (hover: hover) {
-  .home-new a:hover :is(img, svg) {
-    transform: scale(1.04);
-  }
+  height: clamp(360px, 31vw, 560px);
+  aspect-ratio: auto;
+  border-radius: 0;
+  object-position: 50% 30%;
 }
 
 .home-new a > span {
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 14px;
   display: grid;
   gap: 4px;
-  padding: 12px 16px 14px;
-  border-radius: 3px;
-  background: #ffffff;
 }
 
-.home-new a:hover > span {
-  background: #ffe500;
+.home-new .home-film a > span {
+  position: absolute;
+  bottom: 28px;
+  left: max(24px, 50vw - var(--page) / 2);
+  max-width: min(440px, calc(100% - 48px));
+  box-sizing: border-box;
+  padding: 14px 18px 16px;
+  border-radius: 3px;
+  background: #ffffff;
+  color: #0f1014;
+}
+
+.home-new a:hover b {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .home-new i {
   font-style: normal;
   font-size: var(--fs-sm);
   line-height: 1.6;
-  word-break: auto-phrase;
-  --ph: 1;
 }
 
 .home-new b {
@@ -84,42 +82,60 @@
 }
 
 @media (max-width: 1100px) {
-  .home-new ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .home-new .home-film {
-    grid-row: auto;
-    grid-column: 1 / -1;
-  }
-
   .home-new .home-film img {
     height: 48vw;
   }
 }
 
+@media (max-width: 860px) {
+  .home-new i {
+    display: none;
+  }
+}
+
+/* A phone: one screen, and four small ones in a row. */
 @media (max-width: 640px) {
-  .home-new img,
-  .home-new svg {
-    height: 30vw;
+  .home-new ul {
+    gap: 12px 10px;
   }
 
-  .home-new .home-film.home-film img {
-    height: 37vw;
+  .home-new a {
+    gap: 6px;
   }
 
-  .home-new a > span {
-    left: 8px;
-    right: auto;
-    bottom: 8px;
+  .home-new li:not(.home-film) :is(img, svg) {
+    aspect-ratio: 1;
+  }
+
+  .home-new .home-film img {
+    height: 50vw;
+  }
+
+  .home-new .home-film a > span {
+    bottom: 10px;
+    left: 16px;
     padding: 5px 10px;
+  }
+
+  .home-new small {
+    display: none;
   }
 
   .home-new b {
     font-size: var(--fs-base);
   }
 
-  .home-new small {
+  .hn-long {
     display: none;
+  }
+
+  .home-new li:not(.home-film) b {
+    font-size: var(--fs-2xs);
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  html[data-text='large'] .home-new ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

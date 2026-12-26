@@ -145,8 +145,9 @@ const shots: Shot[] = [
     over: (ctx, t, a) => {
       ctx.globalAlpha = a;
       const say = ramp(t, 4, 4.6);
-      person(ctx, { ...LOOKS.father, x: -228, y: 262, h: 420, sit: true, face: 1, lean: lerp(0.24, 0.12, say), nod: lerp(0.42, 0.06, say), near: [24, -30], far: [26, -30], smile: -0.7, sing: t > 5 && t < 6.6 ? Math.abs(Math.sin(t * 8)) * 0.5 : 0, tone: '#1c2733', dim: 0.16, t });
-      person(ctx, { ...LOOKS.boy, grown: 0.45, x: 216, y: 262, h: 338, sit: true, face: -1, nod: 0.05, near: [22, -34], far: [24, -33], smile: -0.3, tone: '#1c2733', dim: 0.12, lit: -1, t });
+      chair(ctx, -228, 178, 0.82, '#6a7480'); ctx.save(); ctx.translate(216, 193); ctx.scale(-1, 1); chair(ctx, 0, 0, 0.66, '#6a7480'); ctx.restore();
+      person(ctx, { ...LOOKS.father, x: -228, y: 178, h: 420, sit: true, chair: 18, face: 1, lean: lerp(0.24, 0.12, say), nod: lerp(0.42, 0.06, say), near: [24, -18], far: [26, -18], smile: -0.7, sing: t > 5 && t < 6.6 ? Math.abs(Math.sin(t * 8)) * 0.5 : 0, tone: '#1c2733', dim: 0.16, t });
+      person(ctx, { ...LOOKS.boy, grown: 0.45, x: 216, y: 193, h: 338, sit: true, chair: 18, face: -1, nod: 0.05, near: [22, -25], far: [24, -24], smile: -0.3, tone: '#1c2733', dim: 0.12, lit: -1, t });
       box(ctx, -170, 114, 340, 18, 6, WOOD); for (const x of [-150, 132]) box(ctx, x, 128, 18, 116, 2, DARKWOOD);
       box(ctx, 40, 100, 92, 14, 2, PAPER); box(ctx, -110, 92, 40, 22, 5, '#dfe4e0');
     },

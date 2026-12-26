@@ -15,6 +15,7 @@ import HomeDaily from '../components/HomeDaily.astro';
 import HomeWeek from '../components/HomeWeek.astro';
 import HomeRoad from '../components/HomeRoad.astro';
 import { faceOf } from '../lib/road-faces';
+import { weekOf } from '../lib/week-picks';
 import FavStrip from '../components/FavStrip.astro';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -124,6 +125,7 @@ const homeGames = HOME_PICKS.flatMap(({ slug }) => games.filter((g) => g.id === 
 const homeHow = Object.fromEntries(HOME_PICKS.map(({ slug, how }) => [slug, how]));
 const toolGroup = toolGroups(jstDay(new Date()))[0]!;
 /** The one large thing at the top: around New Year the road with the cards on it, the rest of the year 1万年後. */
+const { dropped } = weekOf(jstDay(new Date()));
 const newYear = !!faceOf(jstDay(new Date()));
 ---
 
@@ -268,6 +270,15 @@ const newYear = !!faceOf(jstDay(new Date()));
               </li>
             ))}
           </ul>
+          {dropped && (
+            <details class="wk-drop">
+              <summary>最近、公開をやめたもの</summary>
+              <div>
+                <img src={joinBase(base, dropped.pic)} alt="" loading="lazy" decoding="async" />
+                <p><strong>{dropped.title}</strong>{dropped.why}</p>
+              </div>
+            </details>
+          )}
         </div>
       </section>
     )

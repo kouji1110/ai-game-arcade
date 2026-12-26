@@ -2,7 +2,6 @@
 /* Phones: the picture and the name say enough on the way in; the words wait on the page itself. */
 @media (max-width: 640px) {
   .ai-recent,
-  .home-new i,
   .ai-now {
     display: none;
   }

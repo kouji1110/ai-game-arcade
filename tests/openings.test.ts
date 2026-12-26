@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { OPENINGS, inkOn, openingOf } from '../src/lib/openings';
+import { OPENINGS, columnPieces, inkOn, openingOf } from '../src/lib/openings';
 
 const dir = 'src/content/stories/';
 const bodyOf = (id: string) => readFileSync(`${dir}${id}.md`, 'utf8').split('---').slice(2).join('---').replace(/<[^>]+>|\*\*|^Q\. |^A\. /gm, '');
@@ -35,5 +35,16 @@ describe('立ち読み', () => {
   it('chooses the letters that stand out', () => {
     expect(inkOn('#121212')).toBe('light');
     expect(inkOn('#f6d212')).toBe('dark');
+  });
+
+  it('turns no upright line so that a letter or two stands alone', () => {
+    for (const line of OPENINGS.flatMap((o) => o.lines)) {
+      const pieces = columnPieces(line);
+      expect(pieces.join('')).toBe(line);
+      if (pieces.length < 2) continue;
+      // 「はい、」 may: it is a pause of its own.
+      for (const piece of pieces.filter((x) => !x.endsWith('、'))) expect(piece.replace(/[\s、。？！「」]/g, '').length, `${piece} in ${line}`).toBeGreaterThan(2);
+    }
+    expect(columnPieces('うちの寺の除夜の鐘には数える係がいる。').at(-1)).toBe('係がいる。');
   });
 });

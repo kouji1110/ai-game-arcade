@@ -329,6 +329,14 @@ export function person(ctx: Ctx, f: Figure): void {
       limb(ctx, [hip, [18 + side * 1.5, -4], [-5 + side, -3]], 7.4, colour);
     }
   }
+  // In a dress on a chair the shins come down from under the skirt.
+  if (f.sit && f.chair && cut === 'dress') for (const side of [-1, 1] as const) {
+    sleeve(ctx, [[14, -4], [20 + side * 1.6, -1], [19 + side * 2.4, f.chair - 3]], [6.4, 5, 3.4], side > 0 ? skin : skinDark);
+    ctx.save();
+    ctx.translate(21 + side * 2.4, f.chair - 0.4);
+    foots(ctx, 0, shoe, false);
+    ctx.restore();
+  }
   upper(() => arm(f.far, -1));
 
   const sway = Math.sin(f.t * 1.5) * 0.8 * (1 - going * 0.5);
@@ -343,7 +351,16 @@ export function person(ctx: Ctx, f: Figure): void {
     ctx.beginPath();
     ctx.moveTo(sx - 3.2, shoulder - 3.6);
     ctx.bezierCurveTo(sx - wide * 0.62, shoulder - 1.7, sx - wide - 0.4, shoulder - 0.8, sx - wide - 0.4, shoulder + 7.5);
-    if (f.sit && cut !== 'trousers') {
+    if (f.sit && f.chair && cut === 'dress') {
+      // Over the lap to the knees, and down from there.
+      const hang = f.chair * 0.55;
+      ctx.bezierCurveTo(-wide + 2.4, -24, -wide - 1, -14, -wide + 0.5, -2);
+      ctx.quadraticCurveTo(0, 1.8, 14, 0.5);
+      ctx.lineTo(17, hang);
+      ctx.quadraticCurveTo(21, hang + 1.4, 25.5, hang);
+      ctx.bezierCurveTo(24.5, hang * 0.3, 25.5, -9, 19, -10);
+      ctx.bezierCurveTo(12, -11.5, wide, -15, wide + sx * 0.6, shoulder + 14);
+    } else if (f.sit && cut !== 'trousers') {
       ctx.bezierCurveTo(-wide - 1, -16, -22, -14, -23, -1.5);
       ctx.quadraticCurveTo(0, 2.5, 29, -1.2);
       ctx.bezierCurveTo(34, -9, 24, -17, wide + 3, -18);

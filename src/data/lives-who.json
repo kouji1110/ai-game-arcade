@@ -13,7 +13,9 @@
     {"name": "サイラス", "who": "舟を作る人", "from": 28},
     {"name": "ドロシー", "who": "となりの湾の人", "from": 33},
     {"name": "エイブ", "who": "漁師", "from": 45},
-    {"name": "ブレンダ", "who": "カールの恋人", "from": 49}
+    {"name": "ブレンダ", "who": "カールの恋人", "from": 49},
+    {"name": "デクラン", "who": "図書館の車の運転手", "from": 73},
+    {"name": "ノラ", "who": "マリーの娘", "from": 87}
   ],
   "egbert-fairweather": [
     {"name": "ジョイ", "who": "娘", "from": 30},
@@ -23,7 +25,11 @@
     {"name": "アイリス", "who": "母", "from": 0},
     {"name": "ヴァイオレット", "who": "祖母", "from": 0},
     {"name": "マイラ", "who": "妹", "from": 8},
-    {"name": "バート", "who": "となりの漁師", "from": 16}
+    {"name": "バート", "who": "となりの漁師", "from": 16},
+    {"name": "デズモンド", "who": "息子", "from": 33},
+    {"name": "アイヴィ", "who": "パールの妹", "from": 34},
+    {"name": "モイラ", "who": "クライヴの恋人", "from": 33},
+    {"name": "ホッブズ", "who": "窓口の人", "from": 39}
   ],
   "gilson-amaral": [
     {"name": "ヴァウジール", "who": "いとこ", "from": 9},
@@ -66,10 +72,14 @@
   ],
   "marisol-cruz": [
     {"name": "ヒメナ", "who": "姪", "from": 26},
-    {"name": "チュイ", "who": "タマル売り", "from": 31}
+    {"name": "チュイ", "who": "タマル売り", "from": 31},
+    {"name": "ベロニカ", "who": "兄の妻", "from": 25},
+    {"name": "パロマ", "who": "放送局の技師", "from": 61},
+    {"name": "イネス", "who": "エミリオの娘", "from": 65}
   ],
   "mitsuhashi-yoko": [
-    {"name": "ハル", "who": "母方の祖母", "from": 23}
+    {"name": "ハル", "who": "母方の祖母", "from": 23},
+    {"name": "さつき", "who": "弟の娘", "from": 41}
   ],
   "nguyen-thi-thu": [
     {"name": "フォン", "who": "後輩の実習生", "from": 26},
@@ -92,7 +102,9 @@
   ],
   "mulu-wolde": [
     {"name": "ゼウディ", "who": "伯母", "from": 0},
-    {"name": "テスファイエ", "who": "弟", "from": 8}, {"name": "ギルマ", "who": "夫", "from": 23}, {"name": "ヒルト", "who": "娘", "from": 26}
+    {"name": "テスファイエ", "who": "弟", "from": 8},
+    {"name": "ギルマ", "who": "夫", "from": 23},
+    {"name": "ヒルト", "who": "娘", "from": 26}
   ],
   "ravi-menon": [
     {"name": "アヌ", "who": "いとこ", "from": 13},
@@ -120,15 +132,16 @@
     {"name": "ドン・フリオ", "who": "縫い場の社長", "from": 21},
     {"name": "エルサ", "who": "マス売りの人", "from": 28},
     {"name": "エルサ", "who": "妻", "from": 29},
-    {"name": "マリナ", "who": "娘", "from": 32}
+    {"name": "マリナ", "who": "娘", "from": 32},
+    {"name": "ベアトリス", "who": "海を売った人の娘", "from": 73}
   ],
   "wagih-nassar": [
     {"name": "ハムディ", "who": "友だち", "from": 18},
     {"name": "サミーハ", "who": "フィルム係の人", "from": 28},
     {"name": "サミーハ", "who": "妻", "from": 30},
     {"name": "ナジュマ", "who": "娘", "from": 31},
-    { "name": "ナワール", "who": "妹", "from": 4 },
-    { "name": "ユースフ", "who": "孫", "from": 60 }
+    {"name": "ナワール", "who": "妹", "from": 4},
+    {"name": "ユースフ", "who": "孫", "from": 60}
   ],
   "wendy-tulloch": [
     {"name": "レス", "who": "父", "from": 1},
@@ -138,5 +151,24 @@
     {"name": "マッケイさん", "who": "羊の持ち主", "from": 0},
     {"name": "テッサ", "who": "無線の学校の友だち", "from": 7},
     {"name": "レイ", "who": "道をならす運転手", "from": 9}
+  ],
+  "alaba-ogundele": [
+    {"name": "ジョセフ", "who": "父", "from": 0},
+    {"name": "アビケ", "who": "母", "from": 0},
+    {"name": "タイウォ", "who": "双子の姉", "from": 0},
+    {"name": "ケヒンデ", "who": "双子の姉", "from": 0},
+    {"name": "イドウ", "who": "兄", "from": 0}
+  ],
+  "ketevan-maisuradze": [
+    {"name": "ナナ", "who": "母", "from": 0},
+    {"name": "エテル", "who": "祖母", "from": 0},
+    {"name": "ザザ", "who": "父", "from": 0},
+    {"name": "マヤ", "who": "母の妹", "from": 1},
+    {"name": "ダト", "who": "九階の子", "from": 5}
+  ],
+  "dorjiin-enebish": [
+    {"name": "テムジン", "who": "車を船に積む人", "from": 34},
+    {"name": "テムジン", "who": "夫", "from": 45},
+    {"name": "バヤル", "who": "弟", "from": 6}
   ]
 }

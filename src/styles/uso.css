@@ -448,18 +448,20 @@ body:has(.uso-bar:not([hidden])) .radio-mini {
   padding: 22px;
   border-radius: var(--r-lg);
   background: var(--surface);
+  container-type: inline-size;
   font-weight: 700;
   line-height: 1.5;
 }
 
 .uso-sum li b {
-  font-size: clamp(3rem, 6vw, 5rem);
+  /* Never wider than its box: three stand side by side on a phone, and in the narrow column of a tablet. */
+  font-size: min(clamp(3rem, 6vw, 5rem), 44cqi);
   line-height: 1.15;
 }
 
 /* A word instead of a number: it may not break in the middle. */
 .uso-sum li b.is-word {
-  font-size: clamp(1.35rem, 5.6vw, 2.6rem);
+  font-size: min(clamp(1.35rem, 5.6vw, 2.6rem), 24.5cqi);
   white-space: nowrap;
 }
 .uso-sum li small {

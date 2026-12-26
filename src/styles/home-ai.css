@@ -60,9 +60,7 @@
 }
 
 .ai-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
+  line-height: 44px;
   font-size: var(--fs-sm);
   font-weight: 700;
 }
@@ -74,6 +72,7 @@
 
 .ai-card {
   display: block;
+  overflow-wrap: anywhere;
   padding: 22px 24px;
   border-radius: 18px;
   background: var(--surface);
@@ -98,10 +97,6 @@
   color: var(--muted);
 }
 
-.ai-now {
-  transition: background 0.15s;
-}
-
 .ai-now:hover {
   background: var(--surface-2);
 }
@@ -123,16 +118,9 @@
 }
 
 .ai-bet ul {
-  display: grid;
-  gap: 18px;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.ai-bet li + li {
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
 }
 
 .bet-text {
@@ -294,10 +282,6 @@
     display: inline;
     white-space: normal;
   }
-}
-
-.ai-card {
-  overflow-wrap: anywhere;
 }
 
 /* Within six windows of a phone: the desk stands beside its numbers, and the town comes sooner. */

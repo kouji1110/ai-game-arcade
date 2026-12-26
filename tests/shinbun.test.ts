@@ -12,7 +12,7 @@ import { ISSUES, type Pick } from '../src/lib/shinbun/issues';
 import { printPhoto } from '../src/lib/shinbun/photo/hang';
 import { printPlates } from '../src/lib/shinbun/photo/print';
 import { tvPhoto } from '../src/lib/shinbun/photo/scenes-tv';
-import { lengthOf, setColumns, setHead, upright } from '../src/lib/shinbun/set';
+import { lengthOf, setColumns, setHead, upright, wholes } from '../src/lib/shinbun/set';
 import { INSIDE } from '../src/lib/shinbun/small';
 
 /** A canvas that draws nothing, and fails on a number that is none. */
@@ -182,5 +182,11 @@ describe('/api/shinbun', () => {
     expect(await results()).toEqual({ 1: 'b' });
     now = jst('2026-12-25T00:00');
     expect(await results()).toEqual({ 1: 'b', 2: 'tie' });
+  });
+});
+
+describe('a number and its unit', () => {
+  it('are one piece', () => {
+    expect(wholes('右が210円、左が1.4キロ').filter((_, i) => i % 2)).toEqual(['210円', '1.4キロ']);
   });
 });
