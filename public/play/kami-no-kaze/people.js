@@ -1,70 +1,117 @@
 /** 参道の人たち。足もとが (0,0)、おとなは背が 64。色は、ポスターの中の色だけ */
 export const C = { ink: '#1f1a24', sky: '#b9e6d8', deep: '#5fb3a1', dark: '#2b7568', snow: '#ffffff', shade: '#dcf1ea', red: '#e2412b', skin: '#f6bf98', blush: '#ee8a6d', gold: '#f3b52e', wood: '#a4623a' };
 export const LOOKS = {
-  oji: { coat: '#8b5a3c', hair: 'none', brow: true },
-  ko: { coat: C.red, hair: 'short', kid: true },
-  obasan: { coat: '#7d5ba6', hair: 'perm', bag: C.gold },
-  gakusei: { coat: C.ink, hair: 'short', shawl: '#ffffff' },
-  kaisha: { coat: '#34507c', hair: 'side', tie: C.red, bag: C.ink, glasses: true },
-  unten: { coat: '#2b7568', hair: 'short', buttons: true },
-  mina: { coat: '#f08a3c', hair: 'long' },
-  ryo: { coat: '#4f8f4a', hair: 'mop' },
-  mise: { coat: '#ffffff', hair: 'band', apron: C.red },
-  yase: { coat: '#ec7fa0', hair: 'bun', wide: 1.35 },
-  shiori: { coat: C.gold, hair: 'tails', kid: true },
-  jii: { coat: '#6d7d8c', hair: 'white', stick: true, brow: true },
-  taku: { coat: '#3f7fd0', hair: 'bowl', kid: true },
-  haha: { coat: '#b8405e', hair: 'bun', bag: '#ffffff' },
-  neru: { coat: '#5c6b3f', hair: 'white', brow: true },
-  baa: { coat: '#9a78b8', hair: 'whitebun', shawl: '#ffffff' },
-  mago: { coat: '#3aa3b8', hair: 'short', kid: true },
-  yuka: { coat: '#f3a0b4', hair: 'bob', shawl: C.red },
-  kane: { coat: C.gold, hair: 'side', tie: C.ink, moustache: true, wide: 1.2 },
-  kamisama: { coat: '#ffffff', hair: 'god' },
+  oji: { coat: '#8b5a3c', hair: 'none', brow: true, nose: 'dango', skin: '#f0b58c', heno: true },
+  ko: { coat: C.red, hair: 'short', kid: true, nose: 'ko' },
+  obasan: { coat: '#7d5ba6', hair: 'perm', bag: C.gold, nose: 'dango', eye: 'maru', lips: true },
+  gakusei: { coat: C.ink, hair: 'short', shawl: '#ffffff', nose: 'sugu', eye: 'hoso' },
+  kaisha: { coat: '#34507c', hair: 'side', tie: C.red, bag: C.ink, glasses: true, nose: 'naga' },
+  unten: { coat: '#2b7568', hair: 'kari', buttons: true, nose: 'kaku', skin: '#e9b48a', eye: 'hoso', heno: true },
+  mina: { coat: '#f08a3c', hair: 'long', nose: 'tsun', eye: 'matsuge' },
+  ryo: { coat: '#4f8f4a', hair: 'mop', nose: 'sugu', skin: '#e9b48a', eye: 'maru' },
+  mise: { coat: '#ffffff', hair: 'band', apron: C.red, nose: 'kaku' },
+  yase: { coat: '#ec7fa0', hair: 'bun', wide: 1.35, nose: 'dango', eye: 'tare' },
+  shiori: { coat: C.gold, hair: 'tails', kid: true, nose: 'ko' },
+  jii: { coat: '#6d7d8c', hair: 'white', stick: true, brow: true, nose: 'washi', wrinkle: true, eye: 'tare' },
+  taku: { coat: '#3f7fd0', hair: 'bowl', kid: true, nose: 'ko', skin: '#e9b48a', eye: 'maru' },
+  haha: { coat: '#b8405e', hair: 'bun', bag: '#ffffff', nose: 'washi', eye: 'matsuge', lips: true, dye: '#8a4a2b' },
+  neru: { coat: '#5c6b3f', hair: 'white', brow: true, nose: 'naga', wrinkle: true, skin: '#f0b58c', eye: 'hoso', heno: true },
+  baa: { coat: '#9a78b8', hair: 'whitebun', shawl: '#ffffff', nose: 'hekomi', wrinkle: true, eye: 'tare' },
+  mago: { coat: '#3aa3b8', hair: 'kari', kid: true, nose: 'ko' },
+  yuka: { coat: '#f3a0b4', hair: 'bob', shawl: C.red, nose: 'tsun', eye: 'matsuge', lips: true },
+  kane: { coat: C.gold, hair: 'side', tie: C.ink, moustache: true, wide: 1.2, nose: 'washi', skin: '#f0b58c', eye: 'maru' },
+  kamisama: { coat: '#ffffff', hair: 'god', nose: 'dango', wrinkle: true, eye: 'hoso' },
 };
-const HAIR = { white: '#ffffff', whitebun: '#f3eef7', god: '#ffffff' };
 const el = (c, x, y, a, b, f) => { c.fillStyle = f; c.beginPath(); c.ellipse(x, y, a, b, 0, 0, 7); c.fill(); };
 const ln = (c, pts, w, s) => { c.strokeStyle = s; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); };
 const shape = (c, d, f) => { c.fillStyle = f; c.fill(new Path2D(d)); };
 
-/** 顔。まん中が (0,0)、半径 15。look は右向き */
+/*
+ * 横顔。人は、墨の筆でかく: 輪かくは筆の線で、うしろと あごの下が太い。鼻とあごの形が、1人ずつちがう。ほおは赤くしない。
+ * 前（右）の線だけを FRONT に書く。ひたいの上 (3,-15) から始めて、のどもと (2,13) で終わる。
+ */
+const FRONT = {
+  // 子ども: ひたいが出て、鼻は小さく上をむく
+  ko: 'C11-15 15-9 14-4 13.500-2 15 0 16.500 0 18 1 16 4 14 4 15 6 14 8 13 8 13 12 8 14 2 13.500',
+  // まっすぐな鼻
+  sugu: 'C9-15 11-10 11-7L10.500-4Q13 0 16.500 3 16 5.500 12 5.500L13 8 11.500 9Q12 14 7 15 4 15 2 13',
+  // わし鼻、あごがひっこむ
+  washi: 'C8-15 10-11 11-7 15-8 20-1 18.500 6 16 5 13 5 11 6L12 8.500 9.500 9.500Q8 13 2 13',
+  // だんご鼻と、まるいほお
+  dango: 'C9-15 12-9 11-5 13-5 18-4 18.500 0 18 4 14 4.500 12 4L13.500 7Q15 14 8 16 4 16.500 2 14',
+  // 長い顔。あごがしゃくれる
+  naga: 'C8-17 10-12 10-7L10-4 15 4 11 6 12 8.500Q16 11 14 16 10 19 4 17L-3 14',
+  // 四角いあご、低い鼻
+  kaku: 'C10-15 12-12 12-7L11-5 15.500 1 11.500 3 12.500 6.500 12 15Q6 18 0 17L2 13',
+  // つんと上をむいた鼻、ほそいあご
+  tsun: 'C9-15 12-10 11.500-6 12-3 13.500-3 16-2Q16.500 1 13 3.500 13.500 6.500 11 8Q10 13 6 14 3 13.500 2 12.500',
+  // 歯がなくて、口もとがへこむ。鼻がたれる
+  hekomi: 'C8-15 11-11 11-7 12-3 17 1 17 6 15 7 12 5.500 10 5.500L8.500 8.500 13 11Q12 16 6 15.500L2 13',
+};
+const BACK = 'L-6 14Q-15 11-15.500 0-16-15 3-15Z';
+const faces = {};
+const outline = (f) => (faces[f] ??= new Path2D(`M3-15${FRONT[f]}${BACK}`));
+/** かみ。うしろへ流れる筆あと。t は、顔より前にかく分 */
+const TOPS = {
+  short: 'M10-11Q6-19-4-18-17-16-17-2-17 4-13 7L-10 0-7 1-6-6Q0-6 4-11Z',
+  kari: 'M9-12L10-17 6-15 5-20 1-16-2-21-5-17-9-20-10-15-15-16-14-11-18-9-15-5-18-1-14 5-9-1-6-7Q2-7 9-12Z',
+  side: 'M12-9Q12-19 0-19-17-18-17-2L-14 6-10 0-8-6Q4-6 12-9Z',
+  mop: 'M10-9L12-12 16-15 9-15 12-20 4-17 1-22-4-17-11-20-12-14-19-13-16-7-20-2-16 1-18 7-11 6-9 0-6-2-5-5-1-6 2-10 6-8 7-11Z',
+  band: 'M9-15Q4-20-5-18-17-16-17-2-16 5-13 7L-9 1-7-6-2-8Z',
+  bowl: 'M12-7Q13-19-1-19-18-18-17-1L-16 3-6 3-5-5Z',
+  long: 'M11-10Q8-20-4-19-18-17-18 0-18 14-22 21-13 22-8 16-9 8-6 0-5-6Q4-6 11-10Z',
+  bob: 'M12-7Q11-20-3-19-19-18-19 2L-20 11Q-12 15-5 11L-6 0-3-6Q5-5 12-7Z',
+  tails: 'M11-8Q9-19-3-18-17-16-16 0L-9 2-6-5Q3-4 11-8Z',
+  bun: 'M10-11Q7-19-4-18-17-17-16 0L-11 6-8 0-6-6Q3-7 10-11Z',
+};
+const INKED = { ...TOPS, white: 'M-6-13Q-18-14-18-2-20 3-15 9L-10 6-9 0-5-3-6-8Z', whitebun: TOPS.bun };
+
+/** 顔。まん中が (0,0)、右むき。look は目の動き */
 export function head(c, L, { eyes = 'open', mouth = '', look = 0.3, snow = false } = {}) {
-  const hair = HAIR[L.hair] ?? '#3a2a2a';
   const h = L.hair;
-  if (h === 'long') shape(c, 'M-17-4Q-18-19 0-19T17-4V16Q12 20 8 14H-8Q-14 20-17 16Z', hair);
-  if (h === 'bob') shape(c, 'M-18-3Q-18-19 0-19T18-3V10H-18Z', hair);
-  if (h === 'tails') { el(c, -18, 2, 5.5, 9, hair); el(c, 18, 2, 5.5, 9, hair); }
-  if (h === 'bun' || h === 'whitebun') el(c, -4, -19, 7.5, 6.5, hair);
-  if (h === 'god') shape(c, 'M-13 2Q-22 26-2 38 20 26 13 2Z', '#ffffff');
-  if (h === 'perm') for (let i = 0; i < 8; i++) el(c, Math.cos(2.7 + i * 0.52) * 14, Math.sin(2.7 + i * 0.52) * 14 - 1, 7.5, 7.5, '#5d4a7a');
-  el(c, 0, 0, 15, 15, C.skin);
-  el(c, -15 + look * 3, 1, 3, 4, C.skin);
-  if (h === 'none') { el(c, 3, -9, 5, 2.4, '#ffe3cd'); }
-  else if (h === 'perm') shape(c, 'M-15-3Q-13-16 0-16T15-3Q8-9 0-9T-15-3Z', '#5d4a7a');
-  else if (h === 'bowl') shape(c, 'M-16-2Q-16-17 0-17T16-2L-16-4Z', hair);
-  else if (h === 'side') shape(c, 'M-16 0Q-17-17 1-17 16-16 15-3 9-10-6-11-13-8-13 1Z', hair);
-  else if (h === 'mop') shape(c, 'M-16 1L-18-8-13-10-14-18-6-15 0-20 5-15 13-17 12-9 17-7 15-1Q8-8-2-7L-12-5Z', hair);
-  else if (h === 'band') { shape(c, 'M-15-4Q-14-17 0-17T15-4Z', hair); shape(c, 'M-16-9H16V-3H-16Z', '#ffffff'); }
-  else if (h === 'god') shape(c, 'M-8-13Q-12-26 0-32 12-26 8-13Z', C.ink);
-  else shape(c, 'M-15.500 0Q-17-17 0-17T15.500 0Q10-8 0-8T-15.500 0Z', hair);
-  const x = look * 5;
+  const pale = h === 'white' || h === 'whitebun' || h === 'god';
+  const line = outline(L.nose ?? 'sugu');
+  const hair = (d) => { shape(c, d, pale ? '#ffffff' : h === 'perm' ? '#5d4a7a' : L.dye ?? C.ink); if (pale) { c.strokeStyle = C.ink; c.lineWidth = 1.3; c.lineJoin = 'round'; c.stroke(new Path2D(d)); } };
+  if (h === 'tails') { hair('M-13-8Q-26-14-27-2-28 6-22 10-23 0-13-2Z'); ln(c, [[-14, -8], [-13, -2]], 3, C.red); }
+  if (h === 'bun' || h === 'whitebun') hair('M-8-16Q-17-14-18-21-16-28-9-26-3-24-5-17Z');
+  if (h === 'god') hair('M-9-2Q-16 26 2 42 6 32 15 27 18 14 13 5Z');
+  // 筆の輪かく。ずらして2度かくので、うしろの下が太くなる
+  c.fillStyle = C.ink;
+  c.save(); c.translate(-1.300, 1.200); c.fill(line); c.restore();
+  c.strokeStyle = C.ink; c.lineWidth = 1.700; c.lineJoin = 'round'; c.stroke(line);
+  c.fillStyle = L.skin ?? '#fbd9bd'; c.fill(line);
+  // 耳
+  if (!['long', 'bob', 'bowl', 'perm'].includes(h)) { el(c, -4, 2, 3.200, 4.200, C.ink); el(c, -3.600, 1.800, 2.200, 3.200, L.skin ?? '#fbd9bd'); }
+  if (h === 'perm') { for (const [x, y, r] of [[6, -14, 5.500], [-1, -18, 6.500], [-9, -16, 7], [-15, -9, 7], [-17, 0, 7], [-13, 8, 6.500], [-7, 2, 5]]) el(c, x, y, r, r, '#5d4a7a'); c.strokeStyle = '#ffffff'; c.lineWidth = 1.100; for (const [x, y] of [[-1, -18], [-14, -9], [-15, 2]]) { c.beginPath(); c.arc(x, y, 3, 3, 6); c.stroke(); } }
+  else if (h === 'none') { ln(c, [[-14, 3], [-16, 6]], 1.500, C.ink); ln(c, [[-13, 6], [-14, 9]], 1.500, C.ink); ln(c, [[-6, -11], [0, -12]], 2, '#ffffff'); }
+  else if (h === 'god') shape(c, 'M-3-14Q-16-14-16 1L-9 7-8-3ZM-8-14Q-9-29 0-31 7-28 4-15Z', C.ink);
+  else if (INKED[h]) hair(INKED[h]);
+  if (h === 'band') { for (const [q, col] of [[2.200, C.ink], [0, '#ffffff']]) { ln(c, [[-16, -7], [-23, -11]], 3 + q, col); ln(c, [[-16, -6], [-23, -3]], 3 + q, col); ln(c, [[-16, -7], [10, -10]], 4.500 + q, col); } }
+  if (h === 'bob') ln(c, [[-9, -13], [-4, -14]], 2.500, C.gold);
   if (eyes === 'blind') return;
+  const x = 6 + look * 2;
   if (eyes === 'closed' || eyes === 'happy') {
     const k = eyes === 'happy' ? -1 : 1;
-    c.strokeStyle = C.ink; c.lineWidth = 2; c.lineCap = 'round';
-    for (const s of [-5.5, 5.5]) { c.beginPath(); c.arc(x + s, 1 - k * 1.5, 3, k > 0 ? 0.2 : 3.3, k > 0 ? 2.94 : 6.1); c.stroke(); }
-  } else {
-    const r = eyes === 'wide' ? 3 : 2;
-    el(c, x - 5.5, 0, r, r * 1.2, C.ink); el(c, x + 5.5, 0, r, r * 1.2, C.ink);
-  }
-  if (L.brow) { ln(c, [[x - 9, -6], [x - 3, -5]], 2.6, h === 'none' ? C.ink : '#cfd6d6'); ln(c, [[x + 3, -5], [x + 9, -6]], 2.6, h === 'none' ? C.ink : '#cfd6d6'); }
-  if (L.glasses) { c.strokeStyle = C.ink; c.lineWidth = 1.3; for (const s of [-5.5, 5.5]) c.strokeRect(x + s - 4, -4, 8, 7.5); }
-  el(c, x - 9.500, 5.500, 2.700, 1.800, C.blush); el(c, x + 9.500, 5.500, 2.700, 1.800, C.blush);
-  if (L.moustache) shape(c, `M${x} 5q-8-3-9 3 6 1 9-1 3 2 9 1-1-6-9-3Z`, C.ink);
-  if (mouth === 'o') el(c, x, 9, 3, 3.6, '#7a2418');
-  else if (mouth === 'smile') { c.fillStyle = '#7a2418'; c.beginPath(); c.arc(x, 6.5, 4.6, 0, Math.PI); c.fill(); }
-  else if (!L.moustache) ln(c, [[x - 2, 8.5], [x + 2, 8.5]], 1.8, C.ink);
-  if (snow) shape(c, 'M-17-5Q-14-25 0-24T17-5Q12-10 7-6 1-11-5-6-11-10-17-5Z', '#ffffff');
+    c.strokeStyle = C.ink; c.lineWidth = 2.100; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x - 3.500, -2); c.quadraticCurveTo(x, -2 + k * 4, x + 3.500, -2); c.stroke();
+  } else if (eyes === 'wide') { el(c, x, -2, 3.600, 4.200, C.ink); el(c, x, -2, 2.500, 3.100, '#ffffff'); el(c, x + 0.800, -2, 1.300, 1.700, C.ink); }
+  else if (L.eye === 'hoso') ln(c, [[x - 3.500, -2.500], [x + 3, -1.800]], 2.100, C.ink);
+  else if (L.eye === 'tare') { c.strokeStyle = C.ink; c.lineWidth = 2; c.beginPath(); c.moveTo(x - 3.500, -0.500); c.quadraticCurveTo(x, -5, x + 3.500, -2.500); c.stroke(); el(c, x, -1.400, 1.500, 1.700, C.ink); }
+  else if (L.eye === 'matsuge') { el(c, x, -1.800, 1.800, 2.600, C.ink); ln(c, [[x - 1, -4], [x - 4, -5.500]], 1.300, C.ink); ln(c, [[x - 1.500, -2.500], [x - 4.800, -3]], 1.300, C.ink); }
+  else if (L.eye === 'maru') { el(c, x, -2, 3.200, 3.200, C.ink); el(c, x, -2, 2.100, 2.100, '#ffffff'); el(c, x + 0.700, -2, 1.200, 1.200, C.ink); }
+  else el(c, x, -2, 1.700, 2.700, C.ink);
+  if (L.brow) shape(c, 'M1-7Q6-12 13-8 7-6 1-7Z', pale ? '#ffffff' : C.ink);
+  if (L.brow && pale) { c.strokeStyle = C.ink; c.lineWidth = 1; c.stroke(new Path2D('M1-7Q6-12 13-8 7-6 1-7Z')); }
+  else if (!L.brow && !L.kid && h !== 'band') ln(c, [[x - 3, -7.500], [x + 3, eyes === 'wide' ? -9.500 : -7.500]], 1.500, C.ink);
+  if (L.glasses) { c.strokeStyle = C.ink; c.lineWidth = 1.500; c.strokeRect(x - 4, -6, 8.500, 8); ln(c, [[x - 4, -3], [-4, -2]], 1.400, C.ink); }
+  if (L.wrinkle) { ln(c, [[1, 0], [-1, 2]], 0.900, C.ink); ln(c, [[4, 5], [3, 9]], 0.900, C.ink); }
+  const my = L.nose === 'naga' ? 9.500 : 8.500;
+  if (L.moustache) shape(c, 'M14 4Q9 3 4 9 1 9 0 6 2 14 8 11 12 9 14 4Z', C.ink);
+  else if (mouth === 'o') { el(c, 9, my + 0.500, 3, 3.500, C.ink); el(c, 9.300, my + 0.700, 1.700, 2.200, C.red); }
+  else if (mouth === 'smile') { shape(c, `M4 ${my - 2}Q8 ${my + 1} 12.500 ${my - 2} 12 ${my + 5} 7 ${my + 4} 4 ${my + 2} 4 ${my - 2}Z`, C.ink); el(c, 8.500, my + 1.800, 2.300, 1.200, C.red); }
+  else if (L.lips) { shape(c, `M7 ${my}Q10 ${my - 3} 13 ${my - 0.800} 12 ${my + 2.500} 7 ${my}Z`, C.red); }
+  else ln(c, L.heno ? [[6.500, my + 1.800], [9, my - 0.300], [11.500, my + 0.500]] : [[7, my + 0.500], [11.500, my - 0.200]], 1.500, C.ink);
+  if (snow) shape(c, 'M-18-4Q-18-25-1-24 13-24 14-9 9-13 5-8-1-12-6-6-12-9-18-4Z', '#ffffff');
 }
 
 /** 飛ぶ物。x, y は、かぶるときは頭のてっぺん、手に持つときは手 */

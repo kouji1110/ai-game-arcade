@@ -111,10 +111,11 @@ function drawStage(now, slap) {
   if (sel) $('board').innerHTML = said(esc(sel), will ?? null, 'may');
   else boardNow(slap);
   const nextLetter = will ? tailOf(will) : null;
+  const show = mode.n < 2; // はじめの2つだけ、つぎに言える言葉を光らせる。あとは自分でさがす
   $('signs').innerHTML = stage.words.map((s) => {
     const gone = now.used.includes(s);
     const on = can.includes(s);
-    return `<button class="sign${gone ? ' gone' : ''}${sel === s ? ' on' : ''}${nextLetter && s !== sel && headOf(s) === nextLetter ? ' next' : ''}${tell === s ? ' tell' : ''}" data-s="${s}" ${on ? '' : 'disabled'} aria-label="${s}、${KIND[wordOf[s].k]}">${ICON[wordOf[s].k]}${cut(s)}</button>`;
+    return `<button class="sign${gone ? ' gone' : ''}${sel === s ? ' on' : ''}${show && nextLetter && s !== sel && headOf(s) === nextLetter ? ' next' : ''}${tell === s ? ' tell' : ''}" data-s="${s}" ${on ? '' : 'disabled'} aria-label="${s}、${KIND[wordOf[s].k]}">${ICON[wordOf[s].k]}${cut(s)}</button>`;
   }).join('');
   $('msg').innerHTML = busy ? '' : note || (sel ? sayLine(will, nextLetter, now) : now.letter ? `${ruleLine(now)}<b>「${now.letter}」</b>から始まる言葉をえらぶ` : '');
   $('msg').hidden = !$('msg').innerHTML;
@@ -131,7 +132,7 @@ function sayLine(will, letter, now) {
   const rest = will && stage.words.some((s) => s !== sel && !now.used.includes(s) && headOf(s) === letter);
   // はじめの3つでは、どの紙がつくのかも言う
   const how = will && mode.n < 3 ? `${ICON[wordOf[sel].k]}のついた、いちばん左の紙がつく<br>` : '';
-  const come = !will ? (stage.awake ? '足せる紙がない。ねてしまう！' : '足せる紙がない！') : stage.awake && now.turn + 1 >= stage.awake ? 'これで家に着く！' : stage.within && now.turn + 1 >= stage.within ? 'まだ続いて、家に着いてしまう' : rest ? `つぎは「${letter}」から` : `「${letter}」から始まる言葉がない`;
+  const come = !will ? (stage.awake ? '足せる紙がない。ねてしまう！' : '足せる紙がない！') : stage.awake && now.turn + 1 >= stage.awake ? 'これで家に着く！' : stage.within && now.turn + 1 >= stage.within ? 'まだ続いて、家に着いてしまう' : rest || mode.n >= 2 ? `つぎは「${letter}」から` : `「${letter}」から始まる言葉がない`;
   return `${how}${come}<br><button class="btn main" data-say>言う</button>`;
 }
 function drawBack(now, slap) {

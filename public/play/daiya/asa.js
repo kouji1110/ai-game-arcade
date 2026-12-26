@@ -172,7 +172,7 @@
       o += two ? '<path class="row yard" d="M' + (G.x0 - 8) + ' ' + f1(y) + 'H' + G.W + '"/>' : '';
       o += '<path class="row" d="M' + (G.x0 - 8) + ' ' + f1(y) + 'H' + G.W + '"/>';
       o += '<text class="sn" style="font-size:' + 15 * b + 'px" x="' + (G.rail - 18 * b) + '" y="' + f1(y + 5 * b) + '">' + nameOf(s) + '</text>';
-      if (!two) o += '<text class="one" x="' + (G.rail - 18 * b) + '" y="' + f1(y + 22 * b) + '">せまい駅</text>';
+      if (!two) o += '<text class="one" x="' + (G.rail - 14 * b) + '" y="' + f1(y + 22 * b) + '">せまい駅</text>';
     });
     // しめきり
     const ex = X(p.end);
@@ -404,14 +404,14 @@
       const x = R.timetable(p, want)[k];
       const y = r.top + (Y(x.st[i]) + Y(x.st[i + 1])) / 2;
       const from = r.left + X((x.dep[i] + x.arr[i + 1]) / 2);
-      return [{ x: from, y }, { x: from + (till - x.dep[i]) * G.ppm, y }];
+      return till === null ? [{ x: from, y }, { x: from + 26, y }] : [{ x: from, y }, { x: from + (till - x.dep[i]) * G.ppm, y }];
     };
     // 言葉は、ぶつかる所のしるしにかからない側へ
     const x = R.timetable(p, want)[k];
     const mid = (x.st[i] + x.st[i + 1]) / 2;
     const near = R.troubles(p, R.timetable(p, want))[0];
     window.FirstHand.show({ at, text, side: near && near.y < mid && day !== 0 ? 'down' : 'up' });
-    $('live').textContent = TRAINS[k].name + 'を' + nameOf(R.timetable(p, want)[k].st[i]) + 'で、' + clock(till) + 'まで待たせる';
+    $('live').textContent = TRAINS[k].name + 'を' + nameOf(R.timetable(p, want)[k].st[i]) + 'で' + (till === null ? '' : '、' + clock(till) + 'まで') + '待たせる';
   }
   function teach() {
     const tt = R.timetable(p, want);
@@ -430,6 +430,7 @@
     plan = got || plan;
     return got;
   }
+  let told = ''; // 「教えて」の1回めを言ったときの形
   function hint() {
     if (phase !== 'play') return;
     asked++;
@@ -443,7 +444,15 @@
       ok.forEach((row, k) => row.forEach((v, i) => {
         if (v > want[k][i] && t2[k].dep[i] > t2[k].arr[i] && (!best || t2[k].dep[i] < best.v)) best = { k, i, v: t2[k].dep[i] };
       }));
-      if (best) return hand(best.k, best.i, best.v, TRAINS[best.k].name + 'を、ここまで待たせる');
+      if (best) {
+        // 1回めは、どの電車をどの駅で待たせるかだけ。何分までかは、同じ所でもう1回押すと言う
+        const here = JSON.stringify(want);
+        if (told !== here) {
+          told = here;
+          return hand(best.k, best.i, null, TRAINS[best.k].name + 'を' + nameOf(t2[best.k].st[best.i]) + 'で待たせる');
+        }
+        return hand(best.k, best.i, best.v, TRAINS[best.k].name + 'を、ここまで待たせる');
+      }
     }
     // どこかの待ちがよけい。1つもどせば着けるもの
     const base = plainOf();
@@ -483,7 +492,7 @@
       if (hold > 0 && now < 900) hold -= dt;
       else {
         speech = null;
-        now += dt * Math.max(7, last / 4.2);
+        now += dt * Math.max(8, last / 3.4);
         if (m && day >= 0 && !told && now >= m.t && now < 900) {
           told = true;
           now = m.t;
@@ -520,8 +529,8 @@
     }
     const [move, line] = MOVES[day];
     show(
-      '<p class="where">' + (day + 1) + '日目　' + (m ? nameOf(m.s) + 'で、すれちがうとき' : '') + '</p><h2 class="talk" id="sheetTitle"><i style="--c:' + who.color + '">' + who.name + '</i>「' + move + '」</h2><p>' + line + '</p>' +
-        '<div class="btns row">' + back + '<button class="btn primary" data-act="next">' + (more ? day + 2 + '日目へ' : '毎回ちがう朝へ') + '</button></div>',
+      '<p class="where">' + (day + 1) + '日目　' + (m ? nameOf(m.s) + 'で、すれちがうとき' : '') + '</p><h2 class="sr" id="sheetTitle">' + who.name + 'の運転手「' + move + '」</h2>' + window.DaiyaShogi.scene(day, move) + '<p>' + line + '</p>' +
+        '<div class="btns row">' + back + '<button class="btn primary" data-act="next">' + (more ? day + 2 + '日目へ' : 'つぎの朝へ') + '</button></div>',
       { next: () => play(more ? day + 1 : -1), title },
       true,
     );
@@ -645,6 +654,7 @@
     cancelAnimationFrame(raf);
     day = d;
     asked = 0;
+    told = '';
     if (d < 0) {
       seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
       p = null;
@@ -669,6 +679,8 @@
     app.classList.remove('ran');
     app.dataset.screen = 'play';
     $('dayLabel').textContent = d < 0 ? '毎回ちがう朝' : d + 1 + '日目';
+    // せまい駅が、はじめて出る朝
+    $('tip').hidden = d !== 4;
     layout();
     draw();
     window.FirstHand.hide();

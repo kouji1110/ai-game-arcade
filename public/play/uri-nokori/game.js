@@ -1,7 +1,7 @@
 import { GOODS, PAIRS, PEOPLE, byId } from './goods.js';
 import { GIFT, broken, make, nameOf, open, pack, solve, unpack } from './logic.js';
 import { STAGES } from './stages.js';
-import { MARKS, face, good, joined, rope, sack } from './draw.js';
+import { KINDS, MARKS, face, good, joined, rope, sack } from './draw.js';
 import { play, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -16,6 +16,8 @@ const hearts = (n, want) => `<span class="hearts" role="img" aria-label="ハー�
 const markOf = (g) => (g.heavy ? 'heavy' : g.frail ? 'frail' : g.soft ? 'soft' : '');
 const MARK_SAY = { heavy: '重い', frail: 'われもの', soft: 'やわらかい' };
 const mark = (g) => (markOf(g) ? `<span class="mark ${markOf(g)}">${MARKS[markOf(g)]}</span>` : '');
+/** いま来ている客が好きな種類にだけ、品物の右上にしるし。客の言葉の横にも、同じしるし */
+const likeMark = (kind) => (KINDS[kind] && stage.who.some((w) => PEOPLE[w.id].like === kind) ? `<span class="kind k-${kind}">${KINDS[kind]}</span>` : '');
 const label = (g) => `${g.name}、${yen(g)}${markOf(g) ? `、${MARK_SAY[markOf(g)]}` : ''}`;
 
 /* ---- 記録 ---- */
@@ -97,7 +99,7 @@ function talk() {
   }
   if (marks) return `<span>${whatWentWrong()}</span>`;
   if (mode.kind === 'stage' && mode.n === 0) return '<span>客は<b>上から1つずつ</b>出します。<br>さっきより高いものが出ると、うれしい。</span>';
-  if (mode.kind === 'stage' && mode.n === 1) return '<span><b>重いもの</b>の下に<b>われもの</b>を入れると、われます。</span>';
+  if (mode.kind === 'stage' && mode.n === 1) return '<span>品物を押して、つぎに<b>入れる袋</b>を押します。<br><b>重いもの</b>の下の<b>われもの</b>は、われます。</span>';
   if (mode.kind === 'stage' && mode.n === 2) return `<span>${NEW.ko}<br><b>そろいの2つ</b>が同じ袋にあると、♥が2つ。</span>`;
   if (mode.kind === 'stage') {
     const come = stage.who.find((w) => NEW[w.id] && !STAGES.slice(0, mode.n).some((s) => s.who.some((v) => v.id === w.id)));
@@ -147,16 +149,16 @@ function draw(fell) {
       const g = byId[id];
       const s = was?.[k - gap];
       const said = s && SAID[s.why] ? `<span class="said${s.gain < 0 ? ' bad' : ''}">${SAID[s.why]}</span>` : '';
-      return `<button class="slot has${sel === id ? ' pick' : ''}${fell === id ? ' drop' : ''}" data-w="${i}" data-id="${id}" aria-label="${PEOPLE[w.id].name}の袋、上から${k - gap + 1}つめ、${label(g)}${bad.has(k - gap) ? '、われている' : ''}"><span class="thing">${good(id, bad.has(k - gap))}<span class="tag">${yen(g)}</span></span>${mark(g)}${said}</button>`;
+      return `<button class="slot has${sel === id ? ' pick' : ''}${fell === id ? ' drop' : ''}" data-w="${i}" data-id="${id}" aria-label="${PEOPLE[w.id].name}の袋、上から${k - gap + 1}つめ、${label(g)}${bad.has(k - gap) ? '、われている' : ''}"><span class="thing">${good(id, bad.has(k - gap))}<span class="tag">${yen(g)}</span></span>${mark(g)}${likeMark(g.kind)}${said}</button>`;
     }).join('');
-    return `<div class="col"><div class="cust"><i>${face(w.id, was ? (joy >= w.want ? 2 : -1) : 0)}</i><b>${PEOPLE[w.id].wish}</b>${hearts(joy, w.want)}</div><div class="bag${sel ? ' aim' : ''}${stage.size > 3 ? ' four' : ''}" data-bag="${i}"><div class="slots">${slots}</div><div class="face">${rope(bag.length ? (gap ? 0.2 : bad.size && !PEOPLE[w.id].smash ? -0.6 : 1) : 0)}</div></div></div>`;
+    return `<div class="col"><div class="cust"><i>${face(w.id, was ? (joy >= w.want ? 2 : -1) : 0)}</i><b>${PEOPLE[w.id].like ? `<span>${likeMark(PEOPLE[w.id].like)}${PEOPLE[w.id].wish}</span>` : PEOPLE[w.id].wish}</b>${hearts(joy, w.want)}</div><div class="bag${sel ? ' aim' : ''}${stage.size > 3 ? ' four' : ''}" data-bag="${i}"><div class="slots">${slots}</div><div class="face">${rope(bag.length ? (bad.size && !PEOPLE[w.id].smash ? -0.6 : 0.2) : 0)}</div></div></div>`;
   }).join('');
   const n = stage.goods.length;
   $('shelf').style.setProperty('--n', n <= 5 ? Math.max(n, 3) : Math.ceil(n / 2));
   $('shelf').innerHTML = stage.goods.map((id) => {
     if (whereIs(id)) return '<div class="ware gone"></div>';
     const g = byId[id];
-    return `<button class="ware${sel === id ? ' pick' : ''}" data-id="${id}" aria-label="${label(g)}" aria-pressed="${sel === id}">${good(id)}<span class="tag">${yen(g)}</span>${mark(g)}</button>`;
+    return `<button class="ware${sel === id ? ' pick' : ''}" data-id="${id}" aria-label="${label(g)}" aria-pressed="${sel === id}">${good(id)}<span class="tag">${yen(g)}</span>${mark(g)}${likeMark(g.kind)}</button>`;
   }).join('');
   $('msg').innerHTML = talk();
   $('sell').disabled = !full();
@@ -167,6 +169,8 @@ function draw(fell) {
 /** はじめての1組だけ、指が見せる。3つとも、押すと上から落ちる。いちばんいいものは底。 */
 function lead() {
   Hand.hide();
+  // 2組めから袋が2つ。押しただけでは入らないので、つぎは袋だと見せる
+  if (mode.kind === 'stage' && mode.n === 1 && !save.done[1] && !tries && sel && bags.every((b) => !b.length)) return Hand.show({ at: () => document.querySelector('.bag[data-bag="0"]'), text: 'どちらかの袋へ' });
   if (!firstTime() || tries) return;
   if (full()) return Hand.show({ at: () => $('sell'), text: 'お客にわたす' });
   if (!bags[0].length) Hand.show({ at: () => document.querySelector('.ware[data-id="radio"]'), text: 'いいものは底へ', label: () => { const r = document.querySelector('.slots').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * 0.8 }; } });
@@ -319,7 +323,7 @@ STEP.pair = STEP.up + STEP.up;
 STEP.smash = STEP.pair;
 STEP.same = '＝';
 const CAT = { first: '（くんくん）', up: '（すりすりすり）', down: '（ぷい）', same: '（見ていない）' };
-const SMASH = ['…われてる。', 'ガシャッていった。'];
+const SMASH = ['…われてる。', 'ガシャッて いった。'];
 async function sell() {
   if (!full()) return;
   tries++;
@@ -369,7 +373,7 @@ const after = () => {
 function finish(shows, sums) {
   const ok = stage.who.every((w, i) => sums[i] >= w.want);
   screen('show');
-  const crowd = `<div class="crowd">${stage.who.map((w, i) => `<div>${face(w.id, sums[i] >= w.want ? 2 : -2)}<span>${sums[i] >= w.want ? '笑顔！' : `♥が、あと${w.want - sums[i]}つ`}</span></div>`).join('')}</div>`;
+  const crowd = `<div class="crowd">${stage.who.map((w, i) => `<div>${face(w.id, sums[i] >= w.want ? 2 : -2)}<span>${sums[i] >= w.want ? '笑顔！' : sums[i] < 0 ? 'がっかりの ほうが多い' : `♥が、あと${w.want - sums[i]}つ`}</span></div>`).join('')}</div>`;
   if (!ok) {
     marks = shows;
     $('show').innerHTML = `<div class="end"><h2>もう少し！</h2>${crowd}<div class="row"><button class="btn big main" id="again">つめなおす</button></div></div>`;

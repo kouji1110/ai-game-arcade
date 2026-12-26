@@ -17,7 +17,7 @@
       <section class="screen poster hung walls" id="title" aria-label="タイトル" style="--sheet: #244dca; --sheet-ink: #ffffff; --wall-l: linear-gradient(#1e47c6 0% 16.7%, #c5d1eb 16.7% 17.5%, #2f51c2 17.5% 17.9%, #859cda 17.9% 18.8%, #cad6f1 18.8% 20%, #1f48c6 20% 34.6%, #92a4da 34.6% 35%, #f4f9fa 35% 35.4%, #738fd0 35.4% 35.8%, #1e47c6 35.8% 67.9%, #778fda 67.9% 68.3%, #f7f9fb 68.3% 68.8%, #88a0dd 68.8% 69.2%, #1d47c6 69.2% 81.7%, #e2edfc 81.7% 82.5%, #1d47c5 82.5% 87.1%, #90a5df 87.1% 87.5%, #f1fafc 87.5% 87.9%, #1e47c6 87.9% 100%); --wall-r: linear-gradient(#1d46c6 0% 25%, #c0d3ec 25% 25.8%, #1d46c6 25.8% 61.7%, #c1d2ea 61.7% 62.5%, #1d46c6 62.5% 100%)">
         <div class="poster-head">
           <h1>ダイヤ</h1>
-          <p>電車を駅で待たせて、<br />ぶつかる朝をほどく。</p>
+          <p>電車を駅で待たせて、<br />ぶつからない朝にする。</p>
         </div>
         <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
         <div class="poster-menu">
@@ -44,6 +44,7 @@
         </header>
         <p class="sr" id="live" role="status" aria-live="polite"></p>
         <div class="paper" id="paper"><svg id="svg" tabindex="0" role="application" aria-label="時刻表。縦が駅、横が時刻。上下の矢印で待たせる電車と駅をえらび、右の矢印で1分ずつ待たせる"></svg></div>
+        <p class="tip" id="tip" hidden>「せまい駅」では、すれちがえない</p>
         <footer class="actions" id="actions">
           <button class="mini" id="btnUndo">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5 4.5 9l4 4" /><path d="M5 9h8.5a5 5 0 0 1 0 10H9" /></svg>
@@ -69,6 +70,7 @@
     <script src="mornings.js"></script>
     <script src="kit.js"></script>
     <script src="hand.js"></script>
+    <script src="shogi.js"></script>
     <script src="asa.js"></script>
   </body>
 </html>

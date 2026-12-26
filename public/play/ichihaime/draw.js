@@ -209,7 +209,7 @@ function ruler(c, G, g, i) {
   const name = WHO[who.id].name;
   const short = g.want[i].ml - cup.ml;
     // 好みは消さずに、いまのようすは湯のみの上に
-  const now = st === 'ok' ? 'いいね' : st === 'more' ? '多い' : st === 'less' && short > 0 && short < 28 ? 'もう少し' : st === 'thin' && who.cup !== 'yunomi' ? 'うすい' : st === 'dark' && who.cup !== 'yunomi' ? 'こい' : '';
+  const now = st === 'ok' && short > 3 ? 'あと少し' : st === 'ok' ? 'いいね' : st === 'more' ? '多い' : st === 'less' && short > 0 && short < 28 ? 'もう少し' : st === 'thin' && who.cup !== 'yunomi' ? 'うすい' : st === 'dark' && who.cup !== 'yunomi' ? 'こい' : '';
   const red = ['more', 'thin', 'dark'].includes(st);
   const small = name.length > 3 ? Math.max(13, size * 0.82) : size;
   text(c, name, G.xs[i], y + 36 + size * 0.1, small, INK);

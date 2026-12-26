@@ -140,8 +140,9 @@ function bar() {
   const left = free ? Infinity : st.winds - g.winds.length;
   $('coins').replaceChildren(...(free ? [document.createTextNode('吹かせ放題')] : Array.from({ length: st.winds }, (_, i) => Object.assign(document.createElement('i'), { className: i < left ? '' : 'spent', textContent: '5' }))));
   $('coins').setAttribute('aria-label', free ? '風は何回でも' : `風はあと${left}回`);
-  $('undo').disabled = !g.winds.length || !!demo;
   const s = states(g);
+  // 全部かなったら、もう巻きもどせない（「つぎの願い」が出る所にあって、押してしまう）
+  $('undo').disabled = !g.winds.length || !!demo || s.every((v) => v === true);
   [...$('wishes').children].forEach((li, i) => {
     const v = s[i] === true ? 'ok' : s[i] === false ? 'no' : '';
     if (li.dataset.is !== v) li.dataset.is = v;

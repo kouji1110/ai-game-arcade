@@ -112,9 +112,9 @@ function teach() {
         const b = px(G, u[0] * 0.3, u[1] * 0.3);
         return [{ x: a[0], y: a[1] }, { x: b[0], y: b[1] }];
       },
-      text: KIDS ? 'ぱたん' : g.folds ? 'つぶの所を おくまで' : 'もちの はしをまん中へ',
+      text: KIDS ? 'ぱたん' : g.folds ? 'つぶの所を おくまで' : 'もちの はしをむこうまで',
     });
-    $('live').textContent = 'もちのはしをまん中へ なぞって返します。';
+    $('live').textContent = 'もちのはしをむこうがわまで なぞって返します。';
   }
 }
 function spotBox() {
@@ -187,7 +187,7 @@ function news() {
     if (q.kind === 'hit') {
       sfx.hit(shareOf(g));
       bump = 1;
-      if (q.up > 0) pops.push({ text: KIDS ? 'ぺったん' : `+${q.up}`, x: x + G.R * 0.62, y: y - G.R * 0.3, t: 0, col: INK, s: q.up > 8 ? 1.25 : 1 });
+      if (q.up > 0) pops.push({ text: KIDS ? 'ぺったん' : `+${q.up}cm`, x: x + G.R * 0.5, y: y + G.R * 0.62, t: 0, col: INK, s: q.up > 8 ? 1.25 : 1 });
       else if (g.k > 1 && !KIDS) pops.push({ text: 'つるつる', x: x + G.R * 0.62, y: y - G.R * 0.3, t: 0, col: INK, s: 0.8 });
     } else {
       sfx.ouch();
