@@ -22,6 +22,8 @@ describe('砂の庭を通る人たち', () => {
         const seen: string[] = [];
         let was: unknown = null;
         let stay = 0;
+        // expect は遅いので、わるいことだけを集めて、さいごに1回くらべる（公開の機械で時間切れになった）
+        const bad = new Set<string>();
         for (let t = 0; t < 420; t += 1 / 30) {
           g.update(1 / 30, null);
           const o = g.now();
@@ -31,9 +33,10 @@ describe('砂の庭を通る人たち', () => {
           }
           was = o;
           stay += 1 / 30;
-          expect(stay, `${o?.kind} が帰らない（${k}・${seed}）`).toBeLessThan(80);
-          if (o && !['monk', 'mole'].includes(o.kind)) for (const is of islands) expect(Math.hypot(o.x - is.x, o.y - is.y), o.kind).toBeGreaterThan(is.r - 6);
+          if (stay > 80) bad.add(`${o?.kind} が帰らない（${k}・${seed}）`);
+          if (o && !['monk', 'mole'].includes(o.kind)) for (const is of islands) if (Math.hypot(o.x - is.x, o.y - is.y) < is.r - 6) bad.add(`${o.kind} が石の上（${k}・${seed}）`);
         }
+        expect([...bad]).toEqual([]);
         expect(seen[3]).toBe('monk');
         expect(new Set(seen)).toEqual(new Set([...KINDS, 'monk']));
       }
@@ -41,9 +44,11 @@ describe('砂の庭を通る人たち', () => {
   });
   it('筋を引いているあいだは、お寺の人は来ない', () => {
     const g = garden(5, STONES[0]);
+    let monk = false;
     for (let t = 0; t < 300; t += 1 / 30) {
       g.update(1 / 30, { x: 100, y: 800, moving: false });
-      expect(g.now()?.kind).not.toBe('monk');
+      monk ||= g.now()?.kind === 'monk';
     }
+    expect(monk).toBe(false);
   });
 });
