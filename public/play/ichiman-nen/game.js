@@ -7,6 +7,7 @@ import { okStrokes, packEgg, readEgg } from './egg.js';
 import { AGES, LATE, found } from './evolve.js';
 import { FINDS } from './finds.js';
 import { bodyOf, gaitLength, random } from './genome.js';
+import { createHori } from './hori-play.js';
 import { icon } from './icons.js';
 import { needed, pack, toEngine, unpack } from './keep.js';
 import { heads, poster, thumb } from './poster.js';
@@ -1504,6 +1505,7 @@ function paintEnd({ news = [], note = '' } = {}) {
   const alive = livingKinds();
   const top = p.folk[0];
   const way = pickLine();
+  const buried = hori.many(isl);
   $('endTitle').textContent = `「${p.name}」の${years}後`;
   drawEntry($('poster'), p);
   $('poster').setAttribute('aria-label', `「${p.name}」の${years}後の絵。${p.words}`);
@@ -1511,6 +1513,7 @@ function paintEnd({ news = [], note = '' } = {}) {
     ${news.length ? `<p class="new"><b>図鑑が${news.length}ますうまりました。</b>${news.slice(0, 5).map((id) => `「${FINDS.find((f) => f.id === id).name}」`).join('')}${news.length > 5 ? 'など' : ''}</p>` : ''}
     ${p.id && isl.gen < LAST ? '<p class="going">この島は閉じているあいだも、1時間で100年ずつ進みます。</p>' : ''}
     ${way ? `<button class="btn main big" id="eTrace">「${esc(way.from)}」からの${span4(isl.gen - way.line[0].gen)}を見る</button>` : ''}
+    ${buried ? `<button class="btn big" id="eHori">地面を掘る<small>${buried}つ埋まっています</small></button>` : ''}
     <div class="grid2"><button class="btn" id="eTree">家系図</button><button class="btn" id="eIsle">島を見る</button><button class="btn" id="eMore">もう1万年</button><button class="btn" id="eEgg">たまごを送る</button></div>
     <h3>いま島にいる${alive.length}種類</h3>
     <div class="kinds">${alive.map((k) => `<button data-k="${k.id}"><canvas></canvas><b>${esc(k.name)}</b><span>${LAND[sampleOf(k).home].name}</span><span>${heads(k.alive)}</span></button>`).join('')}</div>
@@ -1520,6 +1523,7 @@ function paintEnd({ news = [], note = '' } = {}) {
     <div class="grid2"><button class="btn" id="eNew">新しい島</button><button class="btn" id="eDrop">この島を消す</button></div>`;
   if (way) $('eTrace').onclick = () => trace(way.line[way.line.length - 1].id, way.kind.name);
   $('eTree').onclick = openTree;
+  if (buried) $('eHori').onclick = openHori;
   $('eIsle').onclick = () => {
     isleFrom = 'end';
     show('island');
@@ -1560,6 +1564,22 @@ function paintEnd({ news = [], note = '' } = {}) {
   } catch {
     /* サイトの外で遊んでいるとき */
   }
+}
+/* 地面を掘る（hori-play.js） */
+const hori = createHori({
+  $, fit, esc, tone, chime, calm,
+  leave: () => {
+    show('end');
+    $('eHori').focus({ preventScroll: true });
+  },
+  keep: (dug) => {
+    isl.entry.dug = dug;
+    keep();
+  },
+});
+function openHori() {
+  show('hori');
+  hori.start(isl, isl.entry.dug);
 }
 /** お気に入りの島は、9つめが来ても消えない。 */
 function star() {
@@ -2018,6 +2038,7 @@ addEventListener('keydown', (e) => {
   if (e.target.matches?.('input')) return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === 'Escape' && !$('sheet').hidden && $('sheet').dataset.can === 'true') closeSheet();
+  else if (e.key === 'Escape' && screen === 'hori') hori.back();
   else if (e.key.toLowerCase() === 'z' && screen === 'draw') undo();
   else if (e.key.toLowerCase() === 'm') $('sound').click();
   else if (screen === 'island' && $('sheet').hidden && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) camTo = clamp((camTo ?? cam) + (e.key === 'ArrowLeft' ? -500 : 500), 0, WIDE);
@@ -2079,6 +2100,7 @@ function frame(now) {
     stepActors(dt, steps, viewOf(w, $('view').clientHeight).half);
     if (isl) paintIsland(dt, time);
   } else if (screen === 'march' && trail) paintMarch(steps, dt, time);
+  else if (screen === 'hori') hori.paint(dt, time);
   else if (screen === 'while' && isl && gapNow) {
     if (gapNow.turn) paintTurn(steps, dt, time);
     else if (!gapNow.told) {
@@ -2091,6 +2113,7 @@ function frame(now) {
 addEventListener('resize', () => {
   if (screen === 'draw') paintPaper();
   if (screen === 'march') paintFilm();
+  if (screen === 'hori') hori.resize();
   if (screen === 'tree') openTreeAgain();
   if (screen === 'title') refreshTitle();
 });

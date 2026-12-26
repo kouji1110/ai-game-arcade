@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import * as K from '../public/play/hikitsugi-memo/koutai.js';
 import * as L from '../public/play/hikitsugi-memo/logic.js';
+import * as R from '../public/play/hikitsugi-memo/rules.js';
+import { PEOPLE, takeOver, tasksOf } from '../public/play/hikitsugi-memo/tsuzuki.js';
 
 const page = readFileSync(new URL('../public/play/hikitsugi-memo/index.html', import.meta.url), 'utf8');
 /** A run as the page starts it. */
@@ -121,5 +124,80 @@ describe('引き継ぎメモ: the first day', () => {
     expect(page).not.toContain('placeholder');
     expect(page).toContain("ready ? '起きる' : 'すぐ起きる'");
     expect(page).toMatch(/class="big" id="wakeNowBtn"/);
+  });
+});
+
+describe('引き継ぎメモ: a day handed to somebody else', () => {
+  const BASE = 180_000 * 3 * 3600 * 1000 + 23 * 60 * 1000;
+  /** A day by somebody who does this and that, handed on after `shifts` shifts. */
+  function worked(seed: number, shifts: number, short = false): any {
+    const run: any = R.newRun(seed, { teach: short, base: BASE });
+    run.teach = false;
+    L.deliverMails(run);
+    const r = L.rng(seed);
+    for (let s = 1; s <= shifts; s++) {
+      if (s > 1) R.wakeUp(run, r() < 0.5, run.shiftBase + 3 * R.HOUR);
+      R.beginShift(run);
+      for (let i = 0; i < 40; i++) {
+        const digit = () => Math.floor(r() * 6);
+        R.act(run, [`m${Math.floor(r() * run.mails.length)}`, 'a', `s${digit()}`, `f${digit()}`, `c${digit()}`, `n${digit()}`, `w${digit() % 4}${digit() % 4}`, 'r', `p${L.currentCode(run)}`, 'p1000', 'l'][Math.floor(r() * 11)]!);
+      }
+      R.writeMemo(run, [`見出しは緑、${s}`, '', '𠮷野家の\'"<b>牛']);
+    }
+    return run;
+  }
+  it('is the same day on the other phone, to the last line of the diary', () => {
+    for (let seed = 1; seed <= 80; seed++)
+      for (const shifts of [1, 2, 3, 4]) {
+        const mine = worked(seed * 7919, shifts, seed % 3 === 0);
+        const got: any = K.fromHash(K.toHash(mine));
+        expect(got, `${seed}/${shifts}`).not.toBeNull();
+        for (const key of ['shift', 'did', 'diary', 'pub', 'pend', 'facts', 'contradictions', 'mails', 'read', 'checks', 'missed', 'waited', 'shiftBase', 'wasted']) expect(got[key], key).toEqual(mine[key]);
+        expect(got.memos.slice(1)).toEqual(mine.memos.slice(1));
+        expect(got.phase).toBe(shifts === 4 ? 'done' : 'sleep');
+        expect(R.scoreOf(got)).toEqual(R.scoreOf(mine));
+      }
+  });
+  const takeOverDone = (): any => R.replay({ ...PEOPLE[0]!, waited: [true, true], base: BASE });
+  it('is not taken when the link was cut or changed', () => {
+    const hash = K.toHash(worked(5, 2));
+    expect(K.fromHash(hash.slice(0, -9))).toBeNull();
+    expect(K.fromHash(K.toHash(takeOverDone()).replace('m0', 'm9'))).toBeNull();
+    for (const bad of ['', '#hikitsugi=', '#hikitsugi=1.n.1.-.zz.', '#a=b', null]) expect(K.fromHash(bad)).toBeNull();
+    expect(hash.length).toBeLessThan(900);
+  });
+  it('remembers on the device which hours were its own, and not in the link', () => {
+    let mine: any = K.markMine(null, 12, 1);
+    mine = K.markMine(mine, 12, 3);
+    for (let i = 100; i < 115; i++) mine = K.markMine(mine, i, 2);
+    expect([1, 2, 3].map((s) => K.isMine(mine, 12, s))).toEqual([true, false, true]);
+    expect(K.isMine(null, 12, 1)).toBe(false);
+  });
+});
+
+describe('引き継ぎメモ: 前の人のつづき', () => {
+  const finish = (run: any, tokens: string[]) => tokens.every((t) => R.act(run, t));
+  const index = (run: any, key: string) => R.poolOf(run.w, key).indexOf(run.facts[key]);
+  /** The rest of the story, told as it was. */
+  const stories = (run: any) => L.EPISODES.slice(run.pub.episodes.length).map((e: any) => 'w' + e.qs.map((q: any) => (run.facts[q.key] ? index(run, q.key) : 0)).join(''));
+  it.each(PEOPLE.map((p) => [p.id, p] as const))('%s: with the three lines all five can be done, without them not', (id, p) => {
+    const fresh = () => takeOver(id) as any;
+    expect(p.memos.flat().every((l) => l.length <= 20)).toBe(true);
+    expect(tasksOf(fresh()).filter((t) => t[1]).length).toBeLessThan(3);
+    const know = (run: any) => ['c' + L.latestColor(run), 'n' + run.w.notice, ...stories(run), ...run.pub.broken.map((b: number) => 'f' + b)];
+    const run = fresh();
+    const white = run.pub.broken.length;
+    // Who is white is in a mail; the turtle got no further than one figure of the password.
+    if (white) expect(finish(run, ['m' + run.mails.find((m: any) => m.shift === 4 && m.who === 'レビュー係').id])).toBe(true);
+    if (id !== 'kechi') expect(finish(run, ['r'])).toBe(true); // the name is in none of the other four
+    if (id === 'kame') expect(finish(run, ['l'])).toBe(true);
+    expect(finish(run, [...know(run), 'p' + L.currentCode(run)]), `${R.left(run)} minutes`).toBe(true);
+    expect(tasksOf(run).every((t) => t[1])).toBe(true);
+    expect(R.fanLetter(run)).toContain(run.facts.item);
+    expect(R.fanLetter(fresh())).toBe('');
+    // What was said on the telephone stands in no mail; for the later three, looking the rest up leaves no time either.
+    const blind = fresh();
+    expect(JSON.stringify(blind.mails)).not.toContain(L.noticeOpts(blind)[blind.w.notice]!.text);
+    if (id !== 'jiman' && id !== 'kame') expect(finish(blind, ['l', 'a', 'r', ...know(blind), 'p' + L.currentCode(blind)])).toBe(false);
   });
 });

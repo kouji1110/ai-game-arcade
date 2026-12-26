@@ -6,6 +6,7 @@
     <title>らくがきの、1万年後</title>
     <link rel="stylesheet" href="title.css" />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="hori.css" />
   </head>
   <body>
     <div id="app" data-screen="title">
@@ -107,6 +108,17 @@
           <canvas id="poster" role="img" aria-label="はじめの子と、いまの子たちの絵"></canvas>
           <div id="endWords"></div>
         </div>
+      </main>
+
+      <main id="hori" aria-label="地面を掘る">
+        <canvas id="horiView" aria-hidden="true"></canvas>
+        <header class="bar">
+          <button class="icon back" id="horiBack" aria-label="もどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <strong id="horiTitle"></strong>
+          <span id="horiCount" role="img"></span>
+        </header>
+        <div id="horiSpots" role="group" aria-label="掘る場所"></div>
+        <div id="horiNote"><div id="horiSay" aria-live="polite"></div><div id="horiActs"></div></div>
       </main>
       <div id="sheet" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle"></div></div>
     </div>

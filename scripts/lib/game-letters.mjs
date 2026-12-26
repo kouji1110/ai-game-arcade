@@ -41,7 +41,7 @@ export const GAME_LETTERS = [
   { slug: 'tateyomi', file: 'tegami', font: 'shippori-mincho-b1', weight: 500, more: letterTexts()[0] },
   // Only what the seven later letters need besides: fetched when one of them is opened.
   { slug: 'tateyomi', file: 'tegami-b', licence: 'tegami', font: 'shippori-mincho-b1', weight: 500, more: letterTexts()[1] },
-  { slug: 'hikitsugi-memo', file: 'pen', licence: 'title', font: 'yusei-magic', weight: 400, from: ['logic.js'], more: `${ALL_KANA.replace(/[ぁぃぅぇぉゎゐゑヮヰヱヂヅ]/g, '')}0123456789ー、。「」引継次自分書眠仕事始終忘結果起時間合言葉入公開直見閉持` },
+  { slug: 'hikitsugi-memo', file: 'pen', licence: 'title', font: 'yusei-magic', weight: 400, from: ['logic.js', 'tsuzuki.js'], more: `${ALL_KANA.replace(/[ぁぃぅぇぉゎゐゑヮヰヱヂヅ]/g, '')}0123456789ー、。「」引継次自分書眠仕事始終忘結果起時間合言葉入公開直見閉持前人回残今日次行分足何話選送変更件頼次目覚眠友達運営一緒働別遊係` },
   { slug: 'sekigae', file: 'chalk', font: 'yusei-magic', weight: 400, from: ['index.html', 'game.js', 'sheets.js', 'logic.js', 'kit.js', 'slate.js'] },
   { slug: 'otsuri', file: 'coin', font: 'dela-gothic-one', weight: 400, from: ['index.html', 'main.js', 'play.js', 'first.js', 'photo.js'] },
   { slug: 'hinata-neko', file: 'maru', font: 'zen-maru-gothic', weight: 900, from: ['index.html', 'game.js', 'photo.js', 'mawaru.js'] },
@@ -67,7 +67,7 @@ export const GAME_LETTERS = [
   { slug: 'ganjitsu-ichimai', file: 'kiri', font: 'stick', weight: 400, more: 'こっち見て！シャッターもう10年2345678へアルバムを遊び方とじるタイマー走ころんだふり向く押すと、目があけいる氷指はなし歩わた9' },
   { slug: 'ganjitsu-ichimai', file: 'hizuke', font: 'dotgothic16', part: 'latin', weight: 400, more: "0123456789' /" },
   { slug: 'yoyaku-gomei', file: 'yado', font: 'kaisei-tokumin', weight: 800, more: '0123456789、。「」あいうえおかがきぎくぐけこさしじすずせそただちっつづてでとどなにぬのはぱびふぶへぽまみむめもゃやらりるれわをんアウェオキクゲゴサスチッツトナヒフブベマミメユヨリロン・ー中事人今会何係停先入再出分切前勝化匹口合同呂回場夜室宴寝布帳幹座弱当待思息手掌握数新方旅日明朝本来枚止毛泊消湯火用画番目票符答結聞自葉見言計話車転遊運開雪電面音頭風館駅鼻！（）？昼夕役顔色変' },
-  { slug: 'kidoku-tsukezu', file: 'futo', font: 'm-plus-1', weight: 900, more: '/0123456789:AB、。「」あいうえおかがきくけげこさしじずせただちっつてとどなにのはびふへほまみむもらるわをんイェカグザシスゼタトハバピフプミルレンー三二人会何分司唐営図土変好学室家寿嵐店待悪揚教文方族既日明時曜書村来果業次母焼父知章第結習葉西話読課議買通遊長開階青館高鳥（）／？' },
+  { slug: 'kidoku-tsukezu', file: 'futo', font: 'm-plus-1', weight: 900, more: '/0123456789:AB、。「」あいうえおかがきくけげこさしじずせただちっつてとどなにのはびふへほまみむもらるわをんイェカグザシスゼタトハバピフプミルレンー三二人会何分司唐営図土変好学室家寿嵐店待悪揚教文方族既日明時曜書村来果業次母焼父知章第結習葉西話読課議買通遊長開階青館高鳥でばめれウオケダチテョ一下事信充初前去同器大居年忘手物甘袋親送酒鍵電（）／？' },
   { slug: 'santa-no-shitami', file: 'tego', font: 'new-tegomin', weight: 400, from: ['index.html', 'game.js', 'logic.js'], only: /./, more: '0123456789Z（）？' },
   { slug: 'ugoitenaimon', file: 'yuhi', font: 'reggae-one', weight: 400, more: said('ugoitenaimon', ['index.html', 'game.js', 'logic.js']) + '.m' },
   { slug: 'kagefumi', file: 'kage', font: 'potta-one', weight: 400, more: said('kagefumi', ['index.html', 'game.js', 'logic.js']) + '.m' },

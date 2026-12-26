@@ -252,3 +252,123 @@ body:has(#stage > .screen:not([hidden])) {
 #stage:not(.wide) .center {
   padding: 40px 24px 32px;
 }
+
+/* 前の人のつづき: 5枚の付せんが、そのままえらぶボタン */
+#stage #people {
+  display: grid;
+  gap: 18px;
+  margin: 18px 0 22px;
+}
+#stage.wide #people {
+  grid-template-columns: 1fr 1fr;
+}
+#stage .person {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+#stage .person .memo {
+  display: block;
+  margin: 0;
+}
+#stage .person:nth-child(even) .memo {
+  transform: rotate(0.7deg);
+}
+#stage .person:nth-child(3n) .memo {
+  transform: rotate(-1.1deg);
+}
+#stage .person:hover .memo,
+#stage .person:focus-visible .memo {
+  --note: #ffe55e;
+}
+#stage .person .memo .from {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1c1a17;
+}
+#stage .person .got {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #6b5300;
+}
+#stage .todo {
+  margin: 4px 0 14px;
+  padding-left: 1.3em;
+  font-size: 16px;
+  line-height: 1.8;
+}
+#stage #wakeTodo {
+  margin-top: 14px;
+}
+#stage #hand {
+  margin-top: 26px;
+}
+#stage #hand .line {
+  width: 100%;
+  color: var(--ink);
+  background: #a9d9c7;
+}
+/* 人から引き継いだ日は、また人に渡すほうが主役 */
+#stage .relay #hand .line {
+  background: var(--note);
+}
+#stage .relay #wakeNowBtn {
+  background: #a9d9c7;
+}
+#stage #meant dl {
+  margin: 0 0 12px;
+  padding: 14px 18px;
+  background: var(--paper);
+  border-radius: 4px;
+}
+#stage #meant dt {
+  font-family: var(--hand);
+  font-size: 20px;
+  line-height: 1.5;
+}
+#stage #meant dd {
+  margin: 0 0 14px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--mute);
+}
+#stage #meant dd:last-child {
+  margin-bottom: 0;
+}
+#stage #meant .last {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.7;
+  margin: 0 0 20px;
+}
+#stage textarea.link {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 16px;
+  padding: 12px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--paper2);
+}
+/* 横長の画面では2列。20字が1行に入る幅をとる */
+#stage.wide #sPeople {
+  padding-left: 48px;
+  padding-right: 48px;
+}
+#stage .fan {
+  font-size: 17px;
+  line-height: 1.7;
+  margin: 0 0 20px;
+  padding: 12px 16px;
+  background: var(--paper);
+  border-radius: 4px;
+}

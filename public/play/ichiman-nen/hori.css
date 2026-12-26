@@ -1,0 +1,34 @@
+/* 地面を掘る */
+#app[data-screen='hori'] #hori { display: flex; flex-direction: column; background: #3a2a3b; }
+#horiView { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+#hori[data-mode='dig'] #horiView { cursor: grab; }
+#hori .icon { background: rgb(255 255 255 / 72%); }
+#hori .bar strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 4px; }
+#horiCount { flex: none; min-width: 64px; padding: 4px 14px; border-radius: 99px; background: var(--paper); text-align: center; font-size: 16px; line-height: 1.5; font-weight: 900; font-variant-numeric: tabular-nums; }
+#hori:not([data-mode='all']) .bar strong { visibility: hidden; }
+#horiSpots { position: absolute; inset: 0; pointer-events: none; }
+#horiSpots button { position: absolute; border-radius: 50%; pointer-events: auto; }
+#horiSpots button:focus-visible { outline: 3px solid #14181a; outline-offset: 0; box-shadow: 0 0 0 6px #fff; }
+#hori:not([data-mode='all']) #horiSpots { visibility: hidden; }
+#horiNote { position: relative; z-index: 1; margin: auto -12px calc(-1 * max(12px, env(safe-area-inset-bottom, 0px))); padding: 14px 16px max(14px, env(safe-area-inset-bottom, 0px)); display: grid; gap: 10px; background: var(--paper); border-radius: 24px 24px 0 0; }
+#horiSay { display: grid; gap: 5px; }
+#horiSay h2 { font-size: 21px; line-height: 1.35; font-weight: 900; }
+#horiSay p { font-size: 15px; line-height: 1.6; font-weight: 700; word-break: normal; --ph: 0; }
+#horiActs .btn { width: 100%; }
+.pair { display: flex; gap: 8px; margin: 3px 0; }
+.pair figure { flex: 1; min-width: 0; font-size: 13px; line-height: 1.35; font-weight: 700; }
+.pair canvas, .pair svg { display: block; width: 100%; height: 92px; margin-bottom: 5px; border-radius: 14px; }
+.pair svg { background: #d8d6d3; fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.pair b { display: block; font-weight: 900; overflow-wrap: anywhere; }
+#eHori { display: flex; align-items: center; justify-content: center; gap: 10px; }
+#eHori small { font: 800 13px/1.3 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
+@media (min-aspect-ratio: 1/1) {
+  #horiNote { margin: auto 12px 12px auto; width: clamp(280px, 28vw, 400px); padding: 18px; border-radius: 26px; }
+  .pair canvas, .pair svg { height: clamp(64px, 15vh, 128px); }
+}
+@media (max-height: 460px) {
+  #horiNote { padding: 12px 14px; gap: 7px; margin-bottom: 0; }
+  #horiSay h2 { font-size: 18px; }
+  #horiSay p { font-size: 14px; line-height: 1.45; }
+  .pair canvas, .pair svg { height: 58px; }
+}

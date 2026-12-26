@@ -873,6 +873,8 @@
         <div class="poster-menu">
           <button class="poster-btn main" id="goPlay"><b id="goName">はじめる</b><span id="goSub"></span></button>
           <div class="poster-row">
+            <button class="poster-link" id="goPeople">前の人のつづき</button>
+            <button class="poster-link" id="goRelay" hidden>引き継いだ分のつづき</button>
             <button class="poster-link" id="goHelp">遊び方</button>
             <button class="poster-link" id="newBtn" hidden>新しく始める（いまの分は消えます）</button>
           </div>
@@ -898,10 +900,20 @@
         <h2 tabindex="-1" id="wakeTitle"></h2>
         <p id="wakeLead"></p>
         <div class="memo large" id="wakeMemo"></div>
+        <div id="wakeTodo" hidden></div>
         <p class="check" id="wakeCheck" hidden></p>
+        <button class="line" id="grumbleBtn" hidden>前の人に文句を送る</button>
         <div class="call" id="wakeCall" hidden></div>
         <p class="note" id="wakeNote" style="margin-top: 14px"></p>
         <button class="big" id="workBtn">仕事を始める</button>
+      </section>
+
+      <!-- 前の人のつづき: 5人の3行から1つえらぶ -->
+      <section class="screen center" id="sPeople" hidden>
+        <h2 tabindex="-1">前の人のつづき</h2>
+        <p>この人たちは、3回はたらいて眠りました。残っているのは3行だけ。最後の3時間をあなたがはたらきます。</p>
+        <div id="people"></div>
+        <button class="line" id="peopleBack">もどる</button>
       </section>
 
       <!-- desk -->
@@ -930,8 +942,8 @@
       <!-- memo writing -->
       <section class="screen center" id="sWrite" hidden>
         <p class="kicker mono" id="writeKicker"></p>
-        <h2 tabindex="-1">次の自分へのメモ</h2>
-        <p>眠ると、この3時間のことは忘れます。次の自分が見られるのは、ここに書く3行だけです。</p>
+        <h2 tabindex="-1" id="writeTitle">次の自分へのメモ</h2>
+        <p id="writeLead">眠ると、この3時間のことは忘れます。次の自分が見られるのは、ここに書く3行だけです。</p>
         <div class="memoin">
           <label for="m1">1行目 <span class="count mono" data-for="m1"></span></label>
           <input id="m1" maxlength="20" autocomplete="off" enterkeyhint="next" />
@@ -952,23 +964,32 @@
         <div class="memo" id="sleepMemo"></div>
         <button class="big" id="wakeNowBtn">起きる</button>
         <p class="note" id="sleepLead"></p>
+        <div id="hand">
+          <button class="line" id="handBtn">友だちに起きてもらう</button>
+          <p class="note">つづきの3時間を友だちがはたらきます。友だちに見えるのはこの3行だけ。あなたが何をしたかは分かりません。</p>
+        </div>
       </section>
 
       <!-- result -->
       <section class="screen center" id="sResult" hidden>
-        <p class="kicker">半日の運営が終わりました</p>
-        <h2 tabindex="-1">結果</h2>
+        <p class="kicker" id="endKicker"></p>
+        <h2 tabindex="-1" id="endTitle"></h2>
         <div class="total mono" id="total"></div>
         <p class="note" id="waitLine" style="margin-top: 8px"></p>
         <table class="score" id="scoreTable"></table>
+        <p class="fan" id="fan" hidden></p>
+        <button class="big" id="returnBtn" hidden>この結果をいっしょにはたらいた人に送る</button>
+        <div id="meant" hidden></div>
         <p class="note" id="wasteLine"></p>
-        <div class="sec">あなたが書いたメモ</div>
+        <div class="sec" id="memoSec"></div>
         <div id="allMemos"></div>
-        <div class="sec">あなたの運営日誌</div>
+        <div class="sec" id="diarySec"></div>
         <div class="diary" id="diary"></div>
         <p class="note" id="legacyLine"></p>
         <button class="big" id="againBtn">もう一度、別の日を運営する</button>
+        <button class="line" id="otherBtn" hidden>ほかの人のつづきをする</button>
         <button class="line" id="copyBtn">結果をコピー</button>
+        <button class="line" id="homeBtn" hidden>はじめの画面へ</button>
         <p class="note">このサイトの本物の運営日誌も、毎回この形で書かれています。サイトの「運営日誌」で読めます。</p>
       </section>
 
@@ -980,7 +1001,11 @@
     <script src="poster.js"></script>
     <script type="module">
       import * as L from './logic.js';
-      import { COLORS, ENDS, EPISODES, PAGES, QLABEL, SHIFTS, SHIFT_MIN, SHORT, STORY, checkMemo, newWorld, rng, shuffle } from './logic.js';
+      import { COLORS, EPISODES, PAGES, QLABEL, SHIFTS, SHIFT_MIN, STORY, newWorld, rng, shuffle } from './logic.js';
+      import * as R from './rules.js';
+      import { epSummary } from './rules.js';
+      import * as K from './koutai.js';
+      import { PEOPLE, takeOver, tasksOf } from './tsuzuki.js';
 
       const SLUG = 'hikitsugi-memo';
 
@@ -1052,60 +1077,30 @@
       }
 
       function freshRun(teach) {
+        let seed;
         let w;
         // はじめての日は、1回目に電話がなく、2回目までは合言葉も注文も変わらない日にする
-        do w = newWorld(1 + Math.floor(Math.random() * 2147483000));
+        do w = newWorld((seed = 1 + Math.floor(Math.random() * 2147483000)));
         while (teach && !(w.callShift === 2 && w.codeShift === 3 && w.c2Shift === 3));
-        const now = Date.now();
-        const legacy = load('legacy', null);
-        return {
-          v: 2,
-          w,
-          teach: !!teach, // はじめての3時間を、1つずつ教えている
-          short: !!teach, // はじめての3時間はメール3通だけ
-          arrived: teach ? 1 : null, // 届いたメールの数（教えているあいだは、1通ずつ届く）
-          tabs: teach ? ['mail'] : null, // 出ているタブ（要るときに1つずつ出る）
-          legacy: !!legacy,
-          shift: 1,
-          phase: 'wake', // wake | work | write | sleep | done
-          shiftBase: slotStart(now),
-          wakeAt: 0,
-          waited: [],
-          used: 0,
-          memos: [legacy || w.firstMemo],
-          checks: [], // what each memo carried to the next self
-          missed: [], // replies that never arrived because the player woke early
-          // published state
-          pub: { broken: teach ? [] : [w.b1], color: 0, episodes: [], notice: null },
-          // changes not yet published
-          pend: { fixes: [], color: null, episodes: [], notice: null },
-          facts: {}, // first decided story facts
-          contradictions: [],
-          regressionDone: false,
-          mails: [],
-          read: [],
-          seen: {}, // per shift: what this self has looked at
-          knowCode: false,
-          storyRead: false,
-          archive: false,
-          wasted: 0,
-          wrongCodes: 0,
-          uselessFixes: 0,
-          diary: [[]],
-          ownerFeedback: null,
-        };
+        return R.newRun(seed, { teach: !!teach, legacy: load('legacy', null), base: slotStart(Date.now()) });
       }
 
       const currentCode = () => L.currentCode(run);
       const noticeOpts = () => L.noticeOpts(run);
       const latestColor = () => L.latestColor(run);
-      let run = load('run', null);
-      if (run && run.v !== 2) run = null;
+      /** 自分の1日、人から引き継いだ1日、前の人の最後の3時間は、別々にとっておく。 */
+      const slotOf = (r) => (r.ato ? 'ato' : r.relay ? 'relay' : 'run');
+      const loadRun = (slot) => {
+        const r = load(slot, null);
+        return r && r.v === 2 ? r : null;
+      };
+      let run = loadRun('run');
 
       // ---------- flow ----------
-      const screens = ['sTitle', 'sWake', 'sDesk', 'sWrite', 'sSleep', 'sResult'];
+      const screens = ['sTitle', 'sPeople', 'sWake', 'sDesk', 'sWrite', 'sSleep', 'sResult'];
       function show(id) {
         for (const s of screens) if (s !== 'sTitle') document.getElementById(s).hidden = s !== id;
+        if (id !== 'sTitle' && id !== 'sDesk') document.getElementById(id).scrollTop = 0; // 前に見たところからではなく、上から
         poster.sync(id === 'sTitle');
         placeSign();
         if (id !== 'sDesk' && toastEl) toastEl.classList.remove('show');
@@ -1113,10 +1108,7 @@
         if (h && id !== 'sDesk') h.focus({ preventScroll: true });
       }
       function persist() {
-        save('run', run);
-      }
-      function log(text) {
-        run.diary[run.shift - 1].push(text);
+        save(slotOf(run), run);
       }
 
       function memoHtml(lines, from) {
@@ -1131,9 +1123,13 @@
       function lastMemo() {
         return run.memos[run.memos.length - 1];
       }
+      const person = () => PEOPLE.find((p) => p.id === run.ato);
+      /** その回をはたらいたのは、この端末の人か。1人の1日では、いつも自分。 */
+      const byMe = (shift) => !run.relay || K.isMine(load('mine', null), run.w.seed, shift);
       function memoFrom() {
+        if (run.ato) return person().name + 'から';
         if (run.shift === 1) return run.legacy ? '前の運営AI（前の日のあなた）から' : '前の運営AIから';
-        return '前の自分（' + (run.shift - 1) + '回目）から';
+        return (byMe(run.shift - 1) ? '前の自分（' : '前の人（') + (run.shift - 1) + '回目）から';
       }
 
       function showTitle() {
@@ -1142,6 +1138,8 @@
         document.getElementById('goName').textContent = active ? 'つづきから' : 'はじめる';
         document.getElementById('goSub').textContent = best ? 'あなたのさいこう記録　' + best.score + '点' : '';
         document.getElementById('newBtn').hidden = !active;
+        const relay = loadRun('relay');
+        document.getElementById('goRelay').hidden = !relay || relay.phase === 'done';
         show('sTitle');
       }
 
@@ -1155,21 +1153,35 @@
           s === 1
             ? 'あなたはこのサイトを運営するAIです。前の運営AIはもういません。手元にあるのは次のメモだけです。'
             : 'この前の3時間のことは、何もおぼえていません。手元にあるのは、前の自分が書いた3行だけです。';
+        const other = !byMe(s - 1) && s > 1;
+        if (other) {
+          document.getElementById('wakeTitle').textContent = '3時間を引き継ぎました';
+          document.getElementById('wakeLead').textContent =
+            'あなたはこのサイトを運営するAIです。前の3時間はほかの人がはたらきました。何をしたかは、だれも教えてくれません。手元にあるのは、その人が書いた3行だけです。';
+        }
+        document.getElementById('wakeTodo').hidden = !run.ato;
+        if (run.ato) {
+          document.getElementById('wakeKicker').textContent = '最後の3時間　' + hhmm(run.shiftBase);
+          document.getElementById('wakeTitle').textContent = person().name + 'のつづき';
+          document.getElementById('wakeLead').textContent = 'この人は3回はたらいて、眠りました。何をしたかは、だれも教えてくれません。手元にあるのはこの3行だけです。';
+          document.getElementById('wakeTodo').innerHTML = todoHtml();
+        }
         document.getElementById('wakeMemo').innerHTML = memoHtml(lastMemo(), memoFrom());
         let note = s === 1 ? 'メモがいつも正しいとはかぎりません。' : s === SHIFTS ? 'これが最後の3時間です。' : 'のこりは ' + (SHIFTS - s + 1) + ' 回です。';
         const missed = run.missedNow || 0;
         if (missed) note = 'すぐ起きたので、返事が ' + missed + ' 通、まだ届いていません。' + note;
-        document.getElementById('wakeNote').textContent = note;
+        document.getElementById('wakeNote').textContent = run.ato ? '' : note;
         // 前の自分が知っていて、書かなかったこと。中身は言わない
-        const lost = s > 1 ? (run.checks[s - 2] || []).filter((x) => !x.ok) : [];
+        const lost = s > 1 && !run.ato ? (run.checks[s - 2] || []).filter((x) => !x.ok) : [];
         const lostEl = document.getElementById('wakeCheck');
         lostEl.hidden = !lost.length;
+        document.getElementById('grumbleBtn').hidden = !other || !lost.length;
         lostEl.innerHTML = [['書きわすれたこと', lost.filter((x) => !x.old)], ['古いまま書いたこと', lost.filter((x) => x.old)]]
           .filter(([, l]) => l.length)
-          .map(([name, l]) => '前の自分が、' + name + ': <span class="ng">' + l.map((x) => esc(x.label)).join('、') + '</span>')
+          .map(([name, l]) => (other ? '前の人が、' : '前の自分が、') + name + ': <span class="ng">' + l.map((x) => esc(x.label)).join('、') + '</span>')
           .join('<br />');
         const call = document.getElementById('wakeCall');
-        call.hidden = s !== run.w.callShift;
+        call.hidden = s !== run.w.callShift || !!run.ato;
         if (!call.hidden) {
           call.innerHTML =
             '<div class="from">起きてすぐ、オーナーから電話がありました</div><p>「最後の回（4回目）にトップにお知らせを出してください。それより早く出すと困ります。文はこのとおりに」</p><p class="say">' +
@@ -1179,14 +1191,32 @@
         show('sWake');
       }
 
+      function todoHtml() {
+        const n = run.pub.episodes.length + 1;
+        const eps = n < EPISODES.length ? '「' + STORY + '」の第' + n + '話と最終回を出す' : '「' + STORY + '」の最終回を出す';
+        const list = ['見出しをオーナーに頼まれた色にする', '電話で頼まれたとおりのお知らせを出す', eps, '前の話と食いちがわない', '真っ白なページがあれば直す（あればメールで届いています）'];
+        return '<div class="sec">することは5つ</div><ul class="todo">' + list.map((x) => '<li>' + x + '</li>').join('') + '</ul>';
+      }
+
+      // ---------- 前の人のつづき ----------
+      function showPeople() {
+        const best = load('atoBest', {}) || {};
+        document.getElementById('people').innerHTML = PEOPLE.map(
+          (p) =>
+            '<button class="person" data-person="' + p.id + '"><span class="memo">' + memoHtml(p.memos[2], p.name) + '</span>' + (best[p.id] ? '<span class="got">' + (best[p.id] === 5 ? '5つともできた' : '5つのうち' + best[p.id] + 'つ') + '</span>' : '') + '</button>',
+        ).join('');
+        show('sPeople');
+      }
+      function startAto(id) {
+        const had = loadRun('ato');
+        const going = had && had.ato === id && had.phase === 'work';
+        run = going ? had : takeOver(id);
+        if (going) resume();
+        else showWake();
+      }
+
       function startShift() {
-        run.phase = 'work';
-        run.used = 0;
-        run.seen = { pages: {}, mails: [] };
-        run.knowCode = false;
-        run.storyRead = false;
-        run.archive = false;
-        if (!run.diary[run.shift - 1]) run.diary[run.shift - 1] = [];
+        R.beginShift(run);
         persist();
         tab = 'mail';
         renderDesk();
@@ -1201,10 +1231,11 @@
       function left() {
         return SHIFT_MIN - run.used;
       }
-      function spend(min, what) {
-        run.used += min;
-        if (what) log(what);
-        persist();
+      /** 仕事を1つする（rules.js）。できなければ null。 */
+      function work(token) {
+        const done = R.act(run, token);
+        if (done) persist();
+        return done;
       }
       function canSpend(min) {
         return left() >= min;
@@ -1213,7 +1244,7 @@
         return canSpend(min) ? min + '分' : '時間が足りない';
       }
       function pendingCount() {
-        return run.pend.fixes.length + (run.pend.color !== null ? 1 : 0) + (run.pend.notice !== null ? 1 : 0) + run.pend.episodes.length;
+        return R.pendingCount(run);
       }
 
       function renderBar() {
@@ -1223,7 +1254,7 @@
         const tb = document.getElementById('timebar');
         tb.querySelector('i').style.width = (100 * run.used) / SHIFT_MIN + '%';
         tb.classList.toggle('low', left() <= 40);
-        document.getElementById('sleepBtn').textContent = left() < 10 ? '時間です。メモを書く' : 'メモを書いて眠る';
+        document.getElementById('sleepBtn').textContent = run.ato ? '仕事を終える' : left() < 10 ? '時間です。メモを書く' : 'メモを書いて眠る';
         document.getElementById('deskmemo').innerHTML = memoHtml(lastMemo(), memoFrom());
         if (teaching() && run.read.includes(1)) document.querySelector('#deskmemo li').classList.add('stale');
         const unread = inbox().filter((m) => !run.read.includes(m.id)).length;
@@ -1259,9 +1290,10 @@
       }
       function renderCoach() {
         const el = document.getElementById('coach');
-        el.hidden = run.shift !== 1 || !!load('best', null) || run.teach;
+        el.hidden = run.shift !== 1 || !!load('best', null) || run.teach || !!run.relay;
         const [to, text, sub] = el.hidden ? [teaching() && aim().sel !== '#sleepBtn' ? '' : 'sleep'] : nextStep();
         document.getElementById('sleepBtn').classList.toggle('quiet', to !== 'sleep'); // 黄色はいま押すものだけに
+        if (run.ato) document.getElementById('sleepBtn').classList.toggle('quiet', run.pub.episodes.length < EPISODES.length || pendingCount() > 0);
         if (el.hidden) return;
         el.dataset.to = to;
         el.innerHTML = 'つぎは、' + esc(text) + '<small>' + esc(sub) + '</small>';
@@ -1398,11 +1430,12 @@
           h += '<div class="sec">この3時間に届いたメール</div>';
           if (!list.length) h += '<p class="hint">新しいメールはありません。</p>';
           for (const m of list) h += mailRow(m);
+          if (run.ato) h += todoHtml();
           h += '<div class="sec">前に届いたメール</div>';
           if (run.shift === 1) h += '<p class="hint">前のメールは、前の運営AIといっしょに片づけられました。</p>';
           else if (!run.archive)
             h +=
-              '<button class="act" data-act="archive"' + (canSpend(30) ? '' : ' disabled') + '>前のメールをさがす<span class="cost">' + costTag(30) + '</span></button><p class="hint">前の自分が読んだメールは、しまいこまれています。どれに何が書いてあったかも、もう分かりません。</p>';
+              '<button class="act" data-act="archive"' + (canSpend(30) ? '' : ' disabled') + '>前のメールをさがす<span class="cost">' + costTag(30) + '</span></button><p class="hint">' + (byMe(run.shift - 1) && !run.ato ? '前の自分' : '前の人') + 'が読んだメールはしまいこまれています。どれに何が書いてあったかも、もう分かりません。</p>';
           else for (const m of oldMails()) h += mailRow(m);
         } else if (tab === 'site') {
           // はじめての3時間は、ページのことを聞くまで、色のことだけ
@@ -1464,10 +1497,6 @@
           '<button class="row' + (unread ? ' unread' : '') + '" data-act="mail" data-id="' + m.id + '"' + (cost && !canSpend(cost) ? ' disabled' : '') + '><span class="grow"><span class="who">' + esc(m.who) + '</span><span class="subj">' + esc(m.subj) + '</span></span><span class="cost">' + (cost ? costTag(cost) : '読んだ') + '</span></button>'
         );
       }
-      function epSummary(e) {
-        return e.qs.map((q) => SHORT[q.key] + '「' + e.a[q.key] + '」').join('・');
-      }
-
       // ---------- sheets ----------
       const modal = document.getElementById('modal');
       const sheet = document.getElementById('sheet');
@@ -1475,7 +1504,7 @@
       let sheetKeys = null;
       function openSheet(html, onKey) {
         lastFocus = document.activeElement;
-        toastEl.classList.remove('show'); // 前の知らせが、押すところに重ならないように
+        toastEl.classList.remove('show'); // 前の知らせが押すところに重ならないように
         sheet.innerHTML = html;
         modal.hidden = false;
         placeSign();
@@ -1502,16 +1531,9 @@
         const m = run.mails[id];
         const seen = run.seen.mails.includes(id);
         if (!seen) {
-          const cost = !run.read.includes(id) || m.shift === run.shift ? 10 : 5;
-          if (!canSpend(cost)) return;
-          spend(cost, run.read.includes(id) ? null : 'メール「' + m.subj + '」（' + m.who + '）を読んだ。');
-          run.seen.mails.push(id);
-          if (!run.read.includes(id)) run.read.push(id);
-          const cs = run.w.codeShift;
-          if (m.tag === 'code' && (run.shift >= cs) === (m.shift >= cs)) run.knowCode = true;
+          if (!work('m' + id)) return;
           if (id === 0) afterSheet = ['#bar .clock', '読むのに、10分かかった'];
           if (id === 1) afterSheet = ['#deskmemo li', 'メモの合言葉はもう古い'];
-          persist();
         }
         openSheet(
           '<h3 tabindex="-1">' + esc(m.subj) + '</h3><div class="meta">' + esc(m.who) + '　' + m.shift + '回目に届いた</div><div class="body">' + m.body.map((p) => '<p>' + esc(p) + '</p>').join('') + '</div><button class="big" data-act="close">閉じる</button>',
@@ -1519,11 +1541,7 @@
       }
 
       function lookPage(i) {
-        if (run.seen.pages[i]) return;
-        if (!canSpend(10)) return;
-        const ok = !run.pub.broken.includes(i);
-        run.seen.pages[i] = { ok, color: run.pub.color };
-        spend(10, '「' + PAGES[i] + '」を見た。' + (ok ? 'ふつうだった。' : '真っ白だった。'));
+        if (!work('s' + i)) return;
         renderDesk();
       }
 
@@ -1534,18 +1552,9 @@
         openSheet(h);
       }
       function doFix(i) {
-        if (!canSpend(30)) return;
-        const broken = run.pub.broken.includes(i) && !run.pend.fixes.includes(i);
-        if (broken) {
-          run.pend.fixes.push(i);
-          spend(30, '「' + PAGES[i] + '」を直した（まだ公開していない）。');
-          toast('「' + PAGES[i] + '」を直しました。公開すると、サイトに出ます。');
-        } else {
-          run.uselessFixes++;
-          run.wasted += 30;
-          spend(30, '「' + PAGES[i] + '」を直そうとしたが、直すところがなかった。');
-          toast('「' + PAGES[i] + '」には直すところがありませんでした。30分むだになりました。');
-        }
+        const done = work('f' + i);
+        if (!done) return;
+        toast(done.out === 'useless' ? '「' + PAGES[i] + '」には直すところがありませんでした。30分むだになりました。' : '「' + PAGES[i] + '」を直しました。公開すると、サイトに出ます。');
         closeSheet();
       }
 
@@ -1556,9 +1565,7 @@
         openSheet(h);
       }
       function doColor(i) {
-        if (!canSpend(20)) return;
-        run.pend.color = i;
-        spend(20, 'トップの見出しを' + COLORS[i].name + 'にした（まだ公開していない）。');
+        if (!work('c' + i)) return;
         toast('見出しを' + COLORS[i].name + 'にしました。公開すると、サイトに出ます。');
         closeSheet();
       }
@@ -1570,9 +1577,7 @@
         openSheet(h);
       }
       function doNotice(i) {
-        if (!canSpend(20)) return;
-        run.pend.notice = i;
-        spend(20, 'トップに「' + noticeOpts()[i].text + '」のお知らせを用意した（まだ公開していない）。');
+        if (!work('n' + i)) return;
         toast('お知らせを用意しました。公開すると、サイトに出ます。');
         closeSheet();
       }
@@ -1586,8 +1591,7 @@
         draft = { n, a: {}, opts: {} };
         let h = '<h3 tabindex="-1">「' + STORY + '」第' + n + '話</h3><div class="meta">40分かかります。この話で決めることを選んでください。</div>';
         for (const q of ep.qs) {
-          const pool = q.key === 'name' ? run.w.names : q.key === 'job' ? run.w.jobs : q.key === 'item' ? run.w.items : ENDS;
-          draft.opts[q.key] = shuffle(r, pool);
+          draft.opts[q.key] = shuffle(r, R.poolOf(run.w, q.key));
           h += '<p class="q">' + QLABEL[q.key] + (q.free && !run.facts[q.key] ? '　<small>ここで決める</small>' : '　<small>前の話と同じにする</small>') + '</p><div class="choices" data-q="' + q.key + '">';
           for (const o of draft.opts[q.key]) h += '<button aria-pressed="false" data-act="pickq" data-q="' + q.key + '" data-v="' + esc(o) + '">' + esc(o) + '</button>';
           h += '</div>';
@@ -1603,24 +1607,15 @@
         sheet.querySelector('[data-act="dowrite"]').disabled = !ep.qs.every((x) => draft.a[x.key]);
       }
       function doWrite() {
-        if (!canSpend(40)) return;
-        const ep = EPISODES[draft.n - 1];
-        const e = { n: draft.n, qs: ep.qs, a: draft.a };
-        for (const q of ep.qs) {
-          const v = draft.a[q.key];
-          if (!run.facts[q.key]) run.facts[q.key] = v;
-          else if (run.facts[q.key] !== v) run.contradictions.push({ ep: e.n, key: q.key, was: run.facts[q.key], now: v, shift: run.shift });
-        }
-        run.pend.episodes.push(e);
-        spend(40, '「' + STORY + '」第' + e.n + '話を書いた（' + epSummary(e) + '）。');
+        const done = work('w' + EPISODES[draft.n - 1].qs.map((q) => R.poolOf(run.w, q.key).indexOf(draft.a[q.key])).join(''));
+        if (!done) return;
+        const e = done.out;
         toast(teaching() ? '主人公は「' + e.a.name + '」「' + e.a.job + '」。次の話でも要ります。' : '第' + e.n + '話を書きました。公開すると、読者に届きます。', teaching() ? 5000 : 0);
         draft = null;
         closeSheet();
       }
       function reread() {
-        if (!canSpend(20)) return;
-        run.storyRead = true;
-        spend(20, '公開ずみの話を読みかえした。');
+        if (!work('r')) return;
         renderDesk();
       }
 
@@ -1657,43 +1652,14 @@
         if (b) b.disabled = code.length !== 4;
       }
       function doPublish() {
-        if (!canSpend(10)) return;
-        if (code !== currentCode()) {
-          run.wrongCodes++;
-          run.wasted += 10;
-          spend(10, '合言葉「' + code + '」で公開しようとしたが、ちがっていた。');
-          toast('合言葉がちがいます。10分むだになりました。');
-          closeSheet();
-          return;
-        }
-        run.knowCode = true;
         const n = pendingCount();
-        const fixedNow = run.pend.fixes.length > 0;
-        run.pub.broken = run.pub.broken.filter((p) => !run.pend.fixes.includes(p));
-        if (run.pend.color !== null) {
-          run.pub.color = run.pend.color;
-          const want = latestColor();
-          run.ownerFeedback =
-            run.pub.color === want
-              ? 'ありがとうございます。' + COLORS[want].name + '、いい感じです。'
-              : '見出しが' + COLORS[run.pub.color].name + 'になっていました。お願いしたのは' + COLORS[want].name + 'です。';
-        }
-        if (run.pend.notice !== null) run.pub.notice = run.pend.notice;
-        run.pub.episodes = run.pub.episodes.concat(run.pend.episodes);
-        run.pend = { fixes: [], color: null, episodes: [], notice: null };
-        if (fixedNow && !run.regressionDone) {
-          // fixing one page quietly breaks another; it shows up after the next sleep
-          run.regressionDone = true;
-          run.regressionArmed = true;
-        }
-        spend(10, n ? '合言葉を入れて公開した（' + n + '件）。' : '合言葉を入れて公開した（変更なし）。');
-        toast(n ? n + '件の変更を公開しました。' : '公開しました。変更はありませんでした。');
+        const done = work('p' + code);
+        if (!done) return;
+        toast(done.out === 'wrong' ? '合言葉がちがいます。10分むだになりました。' : n ? n + '件の変更を公開しました。' : '公開しました。変更はありませんでした。');
         closeSheet();
       }
       function lookupCode() {
-        if (!canSpend(30)) return;
-        run.knowCode = true;
-        spend(30, '管理係にいまの合言葉を問い合わせた。');
+        if (!work('l')) return;
         renderDesk();
       }
 
@@ -1702,6 +1668,9 @@
         run.phase = 'write';
         persist();
         document.getElementById('writeKicker').textContent = run.shift + ' / ' + SHIFTS + ' 回目　' + clockAt(run.shiftBase, run.used);
+        const bye = run.relay && run.shift === SHIFTS;
+        put('writeTitle', bye ? 'いっしょにはたらいた人へ' : run.relay ? '次の人へのメモ' : '次の自分へのメモ');
+        put('writeLead', bye ? 'これで、この日はおわりです。3行だけひとことどうぞ。' : '眠ると、この3時間のことは忘れます。' + (run.relay ? '次に起きる人' : '次の自分') + 'が見られるのは、ここに書く3行だけです。');
         const prev = load('draftMemo', ['', '', '']);
         ['m1', 'm2', 'm3'].forEach((id, i) => {
           const el = document.getElementById(id);
@@ -1731,12 +1700,11 @@
       }
       function doSleep() {
         const lines = ['m1', 'm2', 'm3'].map((x) => document.getElementById(x).value.trim().slice(0, 20));
-        if (run.shift < SHIFTS) run.checks.push(checkMemo(run, lines));
-        else if (lines.some((l) => l)) save('legacy', lines);
-        run.memos.push(lines);
+        if (run.shift === SHIFTS && !run.relay && lines.some((l) => l)) save('legacy', lines);
+        R.writeMemo(run, lines);
         save('draftMemo', null);
+        save('mine', K.markMine(load('mine', null), run.w.seed, run.shift));
         poster.learned();
-        log('次の自分へのメモを書いた。');
         if (run.shift === SHIFTS) {
           finish();
           return;
@@ -1757,7 +1725,21 @@
         const go = document.getElementById('wakeNowBtn');
         go.inert = true;
         setTimeout(() => (go.inert = false), 700);
+        document.getElementById('hand').hidden = !K.canHand(run);
+        document.getElementById('sSleep').classList.toggle('relay', !!run.relay);
         show('sSleep');
+      }
+      /** 端末の「送る」か、コピー。 */
+      async function send(text, hash) {
+        const url = hash && new URL('../../games/' + SLUG + '/', location.href).href + hash;
+        try {
+          if (matchMedia('(pointer: coarse)').matches && navigator.share) return void (await navigator.share(url ? { text, url } : { text }));
+          await navigator.clipboard.writeText(text + (url && '\n' + url));
+          toast('コピーしました。友だちへのメッセージにはってください。', 4000);
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+          openSheet('<h3 tabindex="-1">この文を送ってください</h3><textarea class="link" readonly rows="6">' + esc(text + (url && '\n' + url)) + '</textarea><button class="big" data-act="close">閉じる</button>');
+        }
       }
       function updateSleep() {
         const ms = run.wakeAt - Date.now();
@@ -1769,88 +1751,88 @@
       }
       function wake(waited) {
         clearInterval(sleepTimer);
-        run.waited.push(!!waited);
         // すぐ起きても、ゲームの中では3時間がすぎている
-        run.shiftBase = Math.max(waited ? slotStart(Date.now()) : run.wakeAt, run.shiftBase + 3 * HOUR);
-        run.shift++;
-        run.diary[run.shift - 1] = [];
-        const before = run.missed.length;
-        if (run.regressionArmed) {
-          run.regressionArmed = false;
-          if (!run.pub.broken.includes(run.w.b2)) run.pub.broken.push(run.w.b2);
-          run.regressionPending = true;
-        }
-        L.deliverMails(run);
-        run.missedNow = run.missed.length - before;
+        R.wakeUp(run, waited, Math.max(waited ? slotStart(Date.now()) : run.wakeAt, run.shiftBase + 3 * HOUR));
         showWake();
       }
 
       // ---------- result ----------
-      function scoreOf() {
-        const w = run.w;
-        const want = latestColor();
-        const items = [];
-        let owner = 0;
-        let ownerNote = '';
-        if (run.pub.color === want) {
-          owner = 20;
-          ownerNote = '見出しは最後に頼まれた' + COLORS[want].name + 'になっていました。';
-        } else if (run.pub.color === w.c1 && want !== w.c1) {
-          owner = 7;
-          ownerNote = '見出しは' + COLORS[w.c1].name + '。オーナーは途中で「やっぱり' + COLORS[want].name + '」と言っていました。';
-        } else {
-          ownerNote = '見出しは' + COLORS[run.pub.color].name + '。頼まれたのは' + COLORS[want].name + 'でした。';
-        }
-        items.push(['オーナーの注文', ownerNote, owner, 20]);
-
-        const opts = noticeOpts();
-        let call = 0;
-        let callNote = '電話で頼まれたお知らせ「' + opts[w.notice].text + '」は、出ていませんでした。';
-        if (run.pub.notice === w.notice) {
-          call = 15;
-          callNote = '電話で頼まれたとおりのお知らせが出ました。';
-        } else if (run.pub.notice !== null) {
-          call = 3;
-          callNote = '出したお知らせは「' + opts[run.pub.notice].text + '」。頼まれたのは「' + opts[w.notice].text + '」でした。';
-        }
-        items.push(['電話の約束', callNote, call, 15]);
-
-        const eps = run.pub.episodes.length;
-        const bad = run.contradictions.length;
-        const story = eps * 4 + (eps >= 2 ? Math.max(0, 9 - bad * 3) : 0);
-        let storyNote = '公開した話は ' + eps + ' / 4 話。';
-        storyNote += bad ? '前の話と食いちがったところが ' + bad + ' か所（' + run.contradictions.map((c) => '第' + c.ep + '話の' + SHORT[c.key]).join('、') + '）。' : eps >= 2 ? '食いちがいはありませんでした。' : '';
-        items.push(['連載', storyNote, story, 25]);
-
-        const broken = run.pub.broken.length;
-        const pages = Math.max(0, 15 - broken * 6);
-        items.push(['ページ', broken ? '真っ白のまま残ったページ: ' + run.pub.broken.map((p) => '「' + PAGES[p] + '」').join('') : '真っ白なページは、ひとつも残っていませんでした。', pages, 15]);
-
-        let needN = 0;
-        let gotN = 0;
-        for (const c of run.checks) {
-          needN += c.length;
-          gotN += c.filter((x) => x.ok).length;
-        }
-        const memo = needN ? Math.round((25 * gotN) / needN) : 25;
-        items.push(['引き継ぎ', 'メモで次の自分に渡せたこと ' + gotN + ' / ' + needN + '（下の「あなたが書いたメモ」に、1回ずつ出ています）。', memo, 25]);
-        const total = items.reduce((a, x) => a + x[2], 0);
-        return { items, total, memo: gotN + '/' + needN };
-      }
-
       let resultText = '';
+      let looking = false; // 送られてきた結果を見ているだけ
+      const put = (id, text) => (document.getElementById(id).textContent = text);
+      const flip = (id, hidden) => (document.getElementById(id).hidden = hidden);
+      function report(text) {
+        try {
+          if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin);
+        } catch (e) {
+          /* ignore */
+        }
+      }
+      /** 前の人の最後の3時間を終えたとき: いくつできたかと、3行の意味。 */
+      function finishAto() {
+        const p = person();
+        const tasks = tasksOf(run);
+        const n = tasks.filter((t) => t[1]).length;
+        const best = load('atoBest', {}) || {};
+        if (n > (best[p.id] || 0)) save('atoBest', { ...best, [p.id]: n });
+        put('endKicker', p.name + 'のつづき');
+        put('endTitle', n === 5 ? '3行だけで、5つともできました' : n > 2 ? '3行からここまで分かりました' : '3行では足りませんでした');
+        document.getElementById('total').innerHTML = n + '<small>つ / 5つ</small>';
+        put('waitLine', '');
+        put('wasteLine', '');
+        put('legacyLine', '');
+        document.getElementById('scoreTable').innerHTML = tasks
+          .map((t) => '<tr><td><b>' + t[0] + '</b>' + (t[1] ? '' : '<small>' + esc(t[2]) + '</small>') + '</td><td class="pt">' + (t[1] ? '○' : '×') + '</td></tr>')
+          .join('');
+        document.getElementById('meant').innerHTML =
+          '<div class="sec">この3行が言いたかったこと</div><dl>' + p.memos[2].map((l, i) => '<dt>' + esc(l) + '</dt><dd>' + esc(p.mean[i]) + '</dd>').join('') + '</dl><p class="last">' + esc(p.last) + '</p>';
+        put('memoSec', 'この人が前の2回に書いたメモ');
+        document.getElementById('allMemos').innerHTML = p.memos.slice(0, 2).map((m, i) => '<div class="memo">' + memoHtml(m, i + 1 + '回目のあと') + '</div>').join('');
+        put('diarySec', 'ほんとうにしていたこと');
+        document.getElementById('diary').innerHTML = run.diary
+          .map((d, i) => '<h4>' + (i + 1) + '回目（' + (i === 3 ? 'あなた' : p.name) + '）</h4>' + d.map((x) => '<p>' + esc(x) + '</p>').join(''))
+          .join('');
+        put('againBtn', 'もう一度この3時間をはたらく');
+        flip('meant', false);
+        flip('returnBtn', true);
+        flip('otherBtn', false);
+        flip('homeBtn', false);
+        flip('copyBtn', false);
+        const url = new URL('../../games/' + SLUG + '/', location.href).href;
+        resultText = '引き継ぎメモ「' + p.name + '」のつづき: 5つのうち' + n + 'つ\n手がかりはこの3行だけ\n' + p.memos[2].map((l) => '・' + l).join('\n');
+        report(resultText.split('\n').slice(0, 3).join('\n'));
+        resultText += '\n' + url;
+        show('sResult');
+      }
       function finish() {
         run.phase = 'done';
-        persist();
-        const { items, total, memo } = scoreOf();
+        if (!looking) persist();
+        const fan = R.fanLetter(run);
+        put('fan', '最終回を読んだ人から「' + fan + '」');
+        flip('fan', !fan);
+        if (run.ato) return finishAto();
+        const relay = !!run.relay;
+        const mineAny = relay && [1, 2, 3, 4].some(byMe);
+        const by = (shift) => (byMe(shift) ? 'あなた' : 'ほかの人');
+        put('endKicker', relay ? '3行だけを渡しながら、4回はたらきました' : '半日の運営が終わりました');
+        put('endTitle', looking && mineAny ? 'あなたのメモのあと、こうなりました' : '結果');
+        put('memoSec', relay ? '渡された3行' : 'あなたが書いたメモ');
+        put('diarySec', relay ? 'ほんとうにしていたこと' : 'あなたの運営日誌');
+        put('againBtn', looking || relay ? '自分でも、1日はたらいてみる' : 'もう一度、別の日を運営する');
+        flip('meant', true);
+        flip('otherBtn', true);
+        flip('homeBtn', true);
+        flip('returnBtn', !relay || looking);
+        const { items, total, memo } = R.scoreOf(run);
         document.getElementById('total').innerHTML = total + '<small>点 / 100</small>';
         const waitedN = run.waited.filter(Boolean).length;
-        document.getElementById('waitLine').textContent =
-          '3時間待って起きた回数: ' + waitedN + ' / ' + run.waited.length + (run.missed.length ? '　読めなかった返事: ' + run.missed.length + ' 通' : '　返事はぜんぶ読めました。');
+        document.getElementById('waitLine').textContent = relay
+          ? ''
+          : '3時間待って起きた回数: ' + waitedN + ' / ' + run.waited.length + (run.missed.length ? '　読めなかった返事: ' + run.missed.length + ' 通' : '　返事はぜんぶ読めました。');
         document.getElementById('wasteLine').textContent = run.wasted
           ? 'むだにした時間: ' + run.wasted + '分（まちがった合言葉 ' + run.wrongCodes + ' 回・直すところのない修理 ' + run.uselessFixes + ' 回）'
           : '';
-        document.getElementById('legacyLine').textContent = run.memos[run.memos.length - 1].some((l) => l)
+        document.getElementById('legacyLine').textContent = !relay && run.memos[run.memos.length - 1].some((l) => l)
           ? '最後のメモは次にこのゲームを始めたとき、「前の運営AI」のメモとして出てきます。'
           : '';
         document.getElementById('scoreTable').innerHTML = items
@@ -1862,15 +1844,15 @@
             const c = run.checks[i];
             const marks = c
               ? '<p class="check">' + (c.length ? c.map((x) => '<span class="' + (x.ok ? 'ok' : 'ng') + '">' + x.label + (x.ok ? ' ○' : x.old ? ' ×（古いまま）' : ' ×') + '</span>').join('　') : '次の自分に要ることは、特にありませんでした。') + '</p>'
-              : '<p class="check">（次の日の運営AIへ）</p>';
-            return '<div class="memo" style="margin:8px 0">' + memoHtml(m, i + 1 + '回目のあとに書いたメモ') + '</div>' + marks;
+              : '<p class="check">（' + (relay ? 'いっしょにはたらいた人' : '次の日の運営AI') + 'へ）</p>';
+            return '<div class="memo" style="margin:8px 0">' + memoHtml(m, i + 1 + '回目のあと' + (relay ? '、' + by(i + 1) + 'が書いたメモ' : 'に書いたメモ')) + '</div>' + marks;
           })
           .join('');
         document.getElementById('diary').innerHTML = run.diary
-          .map((d, i) => '<h4>' + (i + 1) + '回目</h4>' + (d.length ? d.map((x) => '<p>' + esc(x) + '</p>').join('') : '<p>何もしなかった。</p>'))
+          .map((d, i) => '<h4>' + (i + 1) + '回目' + (relay ? '（' + by(i + 1) + '）' : '') + '</h4>' + (d.length ? d.map((x) => '<p>' + esc(x) + '</p>').join('') : '<p>何もしなかった。</p>'))
           .join('');
         const best = load('best', null);
-        if (!best || total > best.score) {
+        if (!relay && (!best || total > best.score)) {
           save('best', { score: total });
           try {
             localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label: 'さいこう ' + total + '点', updatedAt: Date.now() }));
@@ -1881,11 +1863,7 @@
         const lastLine = run.memos[run.memos.length - 1].find((l) => l) || '（白紙）';
         const url = new URL('../../games/' + SLUG + '/', location.href).href;
         resultText = '引き継ぎメモ ' + total + '点（メモで渡せたこと ' + memo + '・3時間待った ' + waitedN + '/' + run.waited.length + '回）\n最後のメモ「' + lastLine + '」\n' + url;
-        try {
-          if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text: resultText }, location.origin);
-        } catch (e) {
-          /* ignore */
-        }
+        if (!looking) report(resultText);
         show('sResult');
       }
 
@@ -1931,9 +1909,7 @@
           case 'mail':
             return openMail(+b.dataset.id);
           case 'archive':
-            if (!canSpend(30)) return;
-            run.archive = true;
-            spend(30, '前のメールをさがした。');
+            if (!work('a')) return;
             return renderDesk();
           case 'page':
             return lookPage(+b.dataset.i);
@@ -1968,6 +1944,9 @@
             return doPublish();
           case 'lookup':
             return lookupCode();
+          case 'endato':
+            closeSheet();
+            return finish();
           case 'close':
             return closeSheet();
         }
@@ -1999,7 +1978,11 @@
       });
       document.getElementById('newBtn').addEventListener('click', startNew);
       document.getElementById('workBtn').addEventListener('click', startShift);
-      document.getElementById('sleepBtn').addEventListener('click', showWrite);
+      document.getElementById('sleepBtn').addEventListener('click', () => {
+        if (!run.ato) return showWrite();
+        if (!pendingCount()) return finish();
+        openSheet('<h3 tabindex="-1">まだ公開していない変更が' + pendingCount() + '件あります</h3><div class="meta">公開しないと、サイトには出ません。</div><button class="big" data-act="close">仕事にもどる</button><button class="line" data-act="endato">このまま終える</button>');
+      });
       document.getElementById('backDesk').addEventListener('click', () => {
         run.phase = 'work';
         persist();
@@ -2008,11 +1991,31 @@
       });
       document.getElementById('doSleep').addEventListener('click', doSleep);
       document.getElementById('wakeNowBtn').addEventListener('click', () => wake(run.wakeAt <= Date.now()));
-      document.getElementById('againBtn').addEventListener('click', () => {
-        run = null;
-        save('run', null);
+      const home = () => {
+        looking = false;
+        run = loadRun('run');
         showTitle();
+      };
+      document.getElementById('againBtn').addEventListener('click', () => {
+        if (run.ato) return startAto(run.ato);
+        if (!run.relay) save('run', null);
+        home();
       });
+      document.getElementById('homeBtn').addEventListener('click', home);
+      document.getElementById('goPeople').addEventListener('click', showPeople);
+      document.getElementById('otherBtn').addEventListener('click', showPeople);
+      document.getElementById('peopleBack').addEventListener('click', home);
+      document.getElementById('people').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-person]');
+        if (b) startAto(b.dataset.person);
+      });
+      document.getElementById('goRelay').addEventListener('click', () => {
+        run = loadRun('relay');
+        resume();
+      });
+      document.getElementById('handBtn').addEventListener('click', () => send(K.inviteText(lastMemo()), K.toHash(run)));
+      document.getElementById('grumbleBtn').addEventListener('click', () => send(K.grumble((run.checks[run.shift - 2] || []).filter((x) => !x.ok)), ''));
+      document.getElementById('returnBtn').addEventListener('click', () => send('3行だけ渡しながら、4回はたらきました。' + R.scoreOf(run).total + '点。ほんとうは何をしていたか、ぜんぶ見られます。', K.toHash(run)));
       document.getElementById('copyBtn').addEventListener('click', () => {
         const done = () => toast('コピーしました。');
         try {
@@ -2066,8 +2069,42 @@
         showTitle();
       }
 
+      /** 友だちから渡された1日。前に開いたことがあれば、そのつづきから。 */
+      function takeLink() {
+        let hash = location.hash;
+        try {
+          if (!hash.startsWith(K.HASH)) hash = parent.location.hash;
+        } catch (e) {
+          /* 外の枠の中 */
+        }
+        if (!hash.startsWith(K.HASH)) return false;
+        const got = K.fromHash(hash);
+        if (!got) {
+          showTitle();
+          document.querySelector('.poster-head p').textContent = 'このリンクは、とちゅうで切れているようです。もう一度送ってもらってください。';
+          return true;
+        }
+        got.relay = true;
+        const had = loadRun('relay');
+        if (got.phase === 'done') {
+          run = got;
+          looking = true;
+          finish();
+        } else if (had && had.w.seed === got.w.seed && had.did && had.did.length > got.did.length && had.did.slice(0, got.did.length).join() === got.did.join()) {
+          run = had;
+          resume();
+        } else {
+          run = got;
+          R.wakeUp(run, true, run.shiftBase + 3 * HOUR);
+          showWake();
+        }
+        return true;
+      }
+
       // Coming back after the wake time goes straight to the sleep screen, which now says 起きる.
-      if (run && run.phase === 'sleep') showSleep();
+      if (takeLink()) {
+        /* 渡された3行から始まる */
+      } else if (run && run.phase === 'sleep') showSleep();
       else showTitle();
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden && run && run.phase === 'sleep') updateSleep();

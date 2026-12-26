@@ -36,6 +36,7 @@
   .bhead b { font-weight: 800; white-space: nowrap; }
   .bhead .grp { color: #5a4a3c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   .bhead .app { margin-left: auto; font-size: 13px; color: #75644f; white-space: nowrap; flex: none; }
+  .bhead .sent { margin-left: auto; flex: none; white-space: nowrap; font: 900 15px/17px var(--futo); color: #a8430a; }
   .btext { font-size: 15px; line-height: 21px; }
   .btext, .bub, #q, .ch span, .card p, .card h2, .cmt, #verdict, .wrap { word-break: auto-phrase; --ph: 1; overflow-wrap: anywhere; }
   .kp { word-break: keep-all !important; }
@@ -111,17 +112,25 @@
   .sys span { background: rgba(255,227,189,.14); border-radius: 10px; padding: 3px 10px; display: inline-block; }
   .stk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #d9c4ac; }
   .stk svg { width: 44px; height: 44px; display: block; }
+  .snap svg { display: block; width: 160px; height: 100px; border-radius: 0 14px 14px 14px; }
+  .midnight { opacity: 0; } #stage.newyear .midnight { opacity: 1; transition: opacity .9s; }
   .readmark { text-align: right; font: 900 14px/1.4 var(--futo); color: #8a3a0a; margin: -3px 2px 10px; }
   .note { text-align: center; font-size: 15px; font-weight: 700; margin: 0 0 8px; }
   #chatbar { flex: none; padding: 8px 16px max(12px, env(safe-area-inset-bottom)); background: var(--black); color: var(--paper); }
+  /* 答えたあとに届く、さいごの1通 */
+  #lastone { margin: 4px 0 12px 10px; } #lastone:empty { display: none; }
   .big { display: block; width: 100%; height: 54px; border-radius: 0 16px 16px 16px; background: var(--orange); color: var(--black); font: 900 20px/1 var(--futo); }
   .big:hover { background: #ffa05e; } .big[disabled] { opacity: .35; cursor: default; }
   /* ---- result ---- */
+  /* 結果の中にも人がいるので、うしろの人は出さない（足だけ見えていた） */
+  body:has(#result:not(.hide)) #wall .hito { visibility: hidden; }
   #result { z-index: 35; background: rgba(23,19,15,.45); display: flex; align-items: center; justify-content: center; }
   #result .card { padding: 22px 20px 0; }
   .score { font: 900 21px/1.3 var(--futo); letter-spacing: -0.01em; }
   .cave { display: block; width: calc(100% + 40px); margin: 0 -20px; border-radius: 0 0 30px 30px; overflow: hidden; }
   #result .big { margin: 0 0 12px; }
+  .pair { display: flex; gap: 10px; } #result .pair .big { flex: 1 1 0; min-width: 0; font-size: 18px; }
+  #result .pair .again { background: var(--black); color: var(--paper); }
   .cmt { margin: 4px 0 10px; font-size: 16px; line-height: 24px; font-weight: 700; }
   .rows { font-size: 15px; line-height: 27px; font-weight: 600; margin-bottom: 12px; }
   .rows div { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid #ead9c4; }
@@ -135,7 +144,8 @@
   .sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
   #verdict:focus, .score:focus { outline: none; }
   @media (hover: none) { .rules-card .keys { display: none; } }
-  #goSub { white-space: pre-line; }
+  #goSub, #toshiSub { white-space: pre-line; }
+  #title #goToshi b { font-family: var(--futo); font-weight: 900; }
   /* はじめての人の第1話だけ: 知りたいことと、黄色い札（いま要る1つだけを、要る場所に） */
   #goal { flex: none; margin: -4px 12px 12px; text-align: center; color: var(--onsky); font: 900 19px/1.4 var(--futo); }
   .sign { position: relative; flex: none; align-self: center; box-sizing: border-box; min-height: 40px; padding: 8px 18px; border-radius: 20px; background: #ffe500; box-shadow: 0 0 0 2.5px var(--black); color: #0f1014; font-size: 16px; line-height: 24px; font-weight: 800; text-align: center; animation: nod 1.3s ease-in-out infinite; }
@@ -162,6 +172,9 @@
         <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
         <div class="poster-menu">
           <button class="poster-btn main" id="goPlay"><b>開かずに はじめる</b><span id="goSub">全6話</span></button>
+          <button class="poster-btn" id="goToshi" hidden>
+            <b>年こしの3話</b><span id="toshiSub"></span>
+          </button>
           <div class="poster-row">
             <button class="poster-link" id="goHelp">遊び方</button>
             <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
@@ -176,7 +189,7 @@
             <li><span>見えるのは最初の20文字と、新しい4件だけ</span></li>
             <li><span>開けばぜんぶ読めます。でも、既読がつきます</span></li>
           </ol>
-          <p>全6話。画面を押すと、次の通知がすぐ届きます。</p>
+          <p>はじめの6話と、年こしの3話。画面を押すと、次の通知がすぐ届きます。</p>
           <p class="keys">キーボード: 1〜3 で答える／O で開く／M で音</p>
           <button class="rules-go" id="rulesGo">とじる</button>
         </div>
@@ -203,7 +216,7 @@
     <header id="chead"></header>
     <div id="verdict" class="hide"></div>
     <div id="msgs"></div>
-    <div id="chatbar"><div class="note hide" id="chatnote">最後の通知だけは、<wbr>開いて読んでいい。</div><button class="big" id="nextbtn" type="button">次へ</button></div>
+    <div id="chatbar"><div id="lastone"></div><div class="note hide" id="chatnote">最後の通知だけは、<wbr>開いて読んでいい。</div><button class="big" id="nextbtn" type="button">次へ</button></div>
   </div>
   <div class="layer hide" id="result"><div class="card" id="rcard"></div></div>
   <button id="mute" type="button"><span>音あり</span></button>
@@ -211,8 +224,8 @@
 </div>
 <script src="poster.js"></script>
 <script type="module">
-import { RETRACT, SHOWN, STAGES, STICKER, preview } from './stages.js';
-import { cave, evening, wallpaper } from './evenings.js';
+import { PHOTO, RETRACT, SETS, SHOWN, STICKER, preview } from './stages.js';
+import { cave, evening, snap, wallpaper } from './evenings.js';
 
 const SLUG = 'kidoku-tsukezu';
 const AVCOLORS = ['#b5551a', '#8a4318', '#5f4630', '#c65d1c', '#75512f', '#a03d10'];
@@ -224,8 +237,12 @@ const stage = $('stage');
 function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 let muted = lsGet(SLUG + ':mute') === '1';
-let best = parseInt(lsGet(SLUG + ':best') || '0', 10) || 0;
-let hasBest = lsGet(SLUG + ':best') !== null;
+// いま遊んでいる組（はじめの6話か、年こしの3話）。良かった数は、組ごとに覚える
+let set = SETS.six;
+let STAGES = set.stages;
+function choose(s) { set = s; STAGES = s.stages; }
+const bests = {};
+for (const s of Object.values(SETS)) { const v = lsGet(SLUG + ':' + s.key); bests[s.key] = v === null ? null : parseInt(v, 10) || 0; }
 
 // ---- sound ----
 let actx = null;
@@ -284,14 +301,14 @@ function jp(node, text) {
   return node;
 }
 const BUBBLE = '<svg aria-hidden="true" viewBox="0 0 18 18"><path d="M2 3.2Q2 2 3.2 2h11.6Q16 2 16 3.2v8.2q0 1.2-1.2 1.2H8.6L5 16v-3.4H3.2Q2 12.6 2 11.4z" fill="#ff8a3c"/></svg>';
-function mkBanner(grp, sender, text) {
+function mkBanner(grp, sender, text, sent) {
   const b = el('div', 'banner');
   const ic = el('div', 'appicon'); ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = BUBBLE;
   const body = el('div', 'bbody');
   const head = el('div', 'bhead');
   head.appendChild(el('b', '', sender));
   if (grp) head.appendChild(el('span', 'grp', grp));
-  head.appendChild(el('span', 'app', 'トーク'));
+  head.appendChild(sent ? el('span', 'sent', sent + ' 送信') : el('span', 'app', 'トーク'));
   body.appendChild(head); body.appendChild(jp(el('div', 'btext'), text));
   b.appendChild(ic); b.appendChild(body);
   return b;
@@ -319,6 +336,7 @@ let hung = -1;
 function setNight(i) {
   if (hung === i) return;
   hung = i;
+  stage.classList.remove('newyear');
   const { sky, ink } = evening(i);
   $('wall').innerHTML = wallpaper(i);
   stage.style.setProperty('--sky', sky);
@@ -331,27 +349,29 @@ function showTitle(focus) {
   $('clock').textContent = '22:41'; $('st').textContent = ''; $('banners').innerHTML = '';
   showSheet(false); show($('openbtn'), false); show($('skiphint'), false);
   show($('dim'), false); show($('chat'), false); show($('result'), false);
-  $('goSub').textContent = hasBest ? 'ベスト\n既読なしで ' + best + ' / 6' : '全6話';
+  $('goSub').textContent = bests.best !== null ? 'ベスト\n既読なしで ' + bests.best + ' / 6' : '全6話';
+  $('goToshi').hidden = poster.first(); // 決まりは、はじめの1話で教える
+  $('toshiSub').textContent = bests.toshi !== null ? 'ベスト\n既読なしで ' + bests.toshi + ' / 3' : '大みそかから1月3日';
   poster.sync(true, muted);
   if (focus) focusEl($('goPlay'));
 }
 function startRound() {
   run++; clearTimers();
   results = []; picks = []; si = 0;
-  first = poster.first(); told = {};
+  first = set === SETS.six && poster.first(); told = {};
   poster.sync(false, muted);
   show($('result'), false); show($('chat'), false);
   showPremise();
 }
 function showPremise() {
   const st = STAGES[si];
-  phase = 'premise'; setNight(si);
-  $('clock').textContent = st.time; $('st').textContent = (si + 1) + ' / 6';
+  phase = 'premise'; setNight(set.night + si); stage.classList.remove('newyear');
+  $('clock').textContent = st.time; $('st').textContent = (set === SETS.toshi ? '年こし ' : '') + (si + 1) + ' / ' + STAGES.length;
   $('banners').innerHTML = ''; showSheet(false); show($('openbtn'), false); show($('skiphint'), false);
   show($('chat'), false);
   if (first) { beginArrive(); return; }
   const c = $('premise'); c.innerHTML = '';
-  c.appendChild(el('div', 'no', '第' + (si + 1) + '話'));
+  c.appendChild(el('div', 'no', (set === SETS.toshi ? set.name + '　' : '') + '第' + (si + 1) + '話'));
   c.appendChild(jp(el('h2'), st.title));
   c.appendChild(jp(el('p'), st.premise)).id = 'premisetext';
   const go = el('button', 'go', '通知を待つ'); go.type = 'button';
@@ -409,8 +429,9 @@ function skipWait() {
 function renderBanners(newest) {
   const st = STAGES[si]; const box = $('banners'); box.innerHTML = '';
   const vis = shown.slice(-SHOWN).reverse();
-  vis.forEach((m, i) => {
-    const b = mkBanner(groupOf(st, m), m[0], preview(m[1]));
+  vis.forEach((n, i) => {
+    const m = st.msgs[n];
+    const b = mkBanner(groupOf(st, m), m[0], preview(m[1]), st.sent && st.sent[n]);
     if (i === 0 && newest) b.classList.add('in');
     box.appendChild(b);
   });
@@ -421,8 +442,9 @@ function arrive() {
   const st = STAGES[si];
   if (mi >= st.msgs.length) { phase = 'waitq'; show($('skiphint'), false); later(first ? 0 : 800, askQuestion); return; }
   const m = st.msgs[mi]; mi++;
-  shown.push(m); renderBanners(true); pon();
-  say(groupOf(st, m) + '、' + m[0] + '：' + preview(m[1]));
+  shown.push(mi - 1); renderBanners(true); pon();
+  if (st.clock) { $('clock').textContent = st.clock[mi - 1]; stage.classList.toggle('newyear', /^0:/.test(st.clock[mi - 1])); }
+  say(groupOf(st, m) + '、' + m[0] + (st.sent ? '、' + st.sent[mi - 1] + '送信' : '') + '：' + preview(m[1]));
   const nx = st.msgs[mi];
   if (first && lesson(m)) { arriveTimer = later(HOLD, arrive); return; }
   if (!nx) { phase = 'waitq'; show($('skiphint'), false); later(1000, askQuestion); return; }
@@ -478,7 +500,7 @@ function openRead() {
   showSheet(false);
   openChat(true, { cls: 'read', text: '既読がつきました' });
 }
-function msgNode(st, m, key, isNew) {
+function msgNode(st, m, key, isNew, n = -1) {
   const text = m[1], sender = m[0];
   if (text === RETRACT) { const d = el('div', 'sys'); d.appendChild(el('span', '', sender + '：' + RETRACT)); if (isNew) d.classList.add('new'); return d; }
   const row = el('div', 'm' + (isNew ? ' new' : '') + (key && !isSticker(text) ? ' beam' : ''));
@@ -486,13 +508,21 @@ function msgNode(st, m, key, isNew) {
   const mb = el('div', 'mb');
   const nm = el('div', 'nm', sender);
   if (st.group === null) nm.appendChild(el('em', '', groupOf(st, m)));
+  if (st.sent && n >= 0) nm.appendChild(el('em', '', st.sent[n]));
   mb.appendChild(nm);
   if (isSticker(text)) { const s = el('div', 'stk'); s.innerHTML = STK_SVG; s.appendChild(el('span', '', 'スタンプ')); mb.appendChild(s); }
+  else if (text === PHOTO) { const s = el('div', 'snap'); s.innerHTML = snap(st.snaps[n]); s.appendChild(el('span', 'sr', '写真')); mb.appendChild(s); }
   else mb.appendChild(jp(el('div', 'bub' + (key ? ' key' : '')), text));
   row.appendChild(mb);
   return row;
 }
 function scrollEnd() { const m = $('msgs'); m.scrollTop = m.scrollHeight; }
+/** 送った順（年をこした時刻は、うしろ） */
+function inOrder(st) {
+  const at = (n) => { const [h, m] = st.sent[n].split(':').map(Number); return (h < 12 ? h + 24 : h) * 60 + m; };
+  const all = st.msgs.map((_, n) => n);
+  return st.sent ? all.sort((a, b) => at(a) - at(b) || a - b) : all;
+}
 function setNext(label, ready) { const n = $('nextbtn'); n.textContent = label; n.disabled = !ready; nextReady = ready; }
 function openChat(read, verdict) {
   const st = STAGES[si];
@@ -502,7 +532,8 @@ function openChat(read, verdict) {
   $('chead').textContent = st.group === null ? '営業二課 ／ いつもの4人' : st.group;
   const v = $('verdict'); v.tabIndex = -1; v.className = verdict.cls; v.textContent = ''; jp(v, verdict.text); show(v, true);
   const box = $('msgs'); box.innerHTML = '';
-  st.msgs.forEach((m) => box.appendChild(msgNode(st, m, keyOf(st, m), false)));
+  $('lastone').innerHTML = '';
+  inOrder(st).forEach((n) => box.appendChild(msgNode(st, st.msgs[n], keyOf(st, st.msgs[n]), false, n)));
   $('chat').classList.toggle('lit', read);
   show($('chat'), true);
   focusEl(v);
@@ -518,6 +549,7 @@ function openChat(read, verdict) {
     box.scrollTop = 0;
     if (k) box.scrollTop = k.getBoundingClientRect().top - box.getBoundingClientRect().top - 40; // 名前まで見える所
     if (st.final) box.scrollTop = 0;
+    if (st.last) later(1700, () => { const b = mkBanner(st.group, st.last[0], st.last[1]); b.classList.add('in'); $('lastone').appendChild(b); pon(); say(st.last[0] + '：' + st.last[1]); });
   }
 }
 function addReadAndAfter() {
@@ -551,9 +583,9 @@ function adv() {
   if (si >= STAGES.length - 1) { showResult(); return; }
   si++; showPremise();
 }
-/** 終わりの1文。この6話で、本当にあったこと。 */
+/** 終わりの1文。この組で、本当にあったこと。 */
 function commentFor(n) {
-  if (n === STAGES.length) return '6話とも開かずに分かった。';
+  if (n === STAGES.length) return STAGES.length + '話とも開かずに分かった。';
   const opened = results.filter((r) => r === 'op').length;
   const wrong = STAGES.length - n - opened;
   return opened >= wrong ? opened + '話は開いて読んだ。' : wrong + '話は通知だけ見て思いちがい。';
@@ -561,6 +593,7 @@ function commentFor(n) {
 // The picture to send: this round as a stack of notifications. A right answer is never written out,
 // so the friend who receives it can still play; a wrong one shows what this player chose.
 async function photo(n, comment) {
+  const [stories, res, picked, now] = [STAGES, results, picks, set]; // かいているあいだに、別の組がはじまることがある
   const F = "'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif";
   const cv = document.createElement('canvas'); cv.width = 1280; cv.height = 800;
   const c = cv.getContext('2d');
@@ -574,46 +607,47 @@ async function photo(n, comment) {
   c.fillStyle = '#fffdf8'; c.beginPath(); c.moveTo(50, 40); c.lineTo(14, 40); c.quadraticCurveTo(38, 66, 44, 116); c.lineTo(50, 40); c.fill();
   c.save(); c.beginPath(); if (c.roundRect) c.roundRect(44, 440, 500, 300, [0, 0, 60, 60]); else c.rect(44, 440, 500, 300); c.clip();
   await svg(cave(''), 44, 476, 500, 264);
-  const word = (color) => { c.textAlign = 'center'; c.textBaseline = 'alphabetic'; write(n + '/6', 364, 714, 123, color, 900); };
+  const word = (color) => { c.textAlign = 'center'; c.textBaseline = 'alphabetic'; write(n + '/' + stories.length, 364, 714, 123, color, 900); };
   word('#9a7350'); // 光の外でも数は読める
   c.beginPath(); c.moveTo(260, 595); c.lineTo(620, 426); c.lineTo(620, 885); c.lineTo(263, 612); c.clip(); word('#ffe3bd');
   c.restore();
   c.textBaseline = 'alphabetic'; c.textAlign = 'left';
   ['既読を', 'つけずに'].forEach((t, i) => write(t, 74, 150 + i * 116, 118 - i * 14, '#17130f', 900, 446));
-  comment.split(/(?<=、)/).forEach((t, i) => write(t, 78, 340 + i * 42, 30, '#17130f', 700, 440));
-  // 右: 6話ぶんの通知
-  STAGES.forEach((st, i) => {
-    const y = 40 + i * 118, r = results[i];
+  (now === SETS.toshi ? [now.name, comment] : comment.split(/(?<=、)/)).forEach((t, i) => write(t, 78, 340 + i * 42, 30, '#17130f', 700, 440));
+  // 右: 話の数だけ、通知
+  stories.forEach((st, i) => {
+    const y = 40 + (6 - stories.length) * 59 + i * 118, r = res[i];
     rect(584, y, 656, 106, [0, 24, 24, 24], '#fffdf8');
     rect(604, y + 23, 60, 60, 12, r === 'ok' ? '#ff8a3c' : '#17130f');
     c.textAlign = 'center';
     write(r === 'ok' ? '○' : r === 'ng' ? '×' : '開', 634, y + 65, 34, r === 'ok' ? '#17130f' : '#fffdf8', 800);
     c.textAlign = 'left';
     write(st.title, 686, y + 47, 32, '#17130f', 900, 536);
-    write(r === 'ok' ? '既読をつけずに分かった' : r === 'ng' ? '「' + st.choices[picks[i]] + '」と答えて、はずれ' : '開いて読んだ（既読）', 686, y + 85, 25, r === 'ok' ? '#a8430a' : '#5f4630', 700, 536);
+    write(r === 'ok' ? '既読をつけずに分かった' : r === 'ng' ? '「' + st.choices[picked[i]] + '」と答えて、はずれ' : '開いて読んだ（既読）', 686, y + 85, 25, r === 'ok' ? '#a8430a' : '#5f4630', 700, 536);
   });
   return cv.toDataURL('image/jpeg', 0.86);
 }
 function showResult() {
   phase = 'result';
   const n = results.filter((r) => r === 'ok').length;
-  const cm = commentFor(n);
-  if (!hasBest || n > best) {
-    best = n; hasBest = true;
-    lsSet(SLUG + ':best', String(best));
-    try { localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label: '既読なしで ' + best + ' / 6', updatedAt: Date.now() })); } catch (e) {}
+  const cm = commentFor(n) + (set === SETS.toshi ? (n === STAGES.length ? '今年も' : '今年は') + '開かずにいきましょう。' : '');
+  if (bests[set.key] === null || n > bests[set.key]) {
+    bests[set.key] = n;
+    lsSet(SLUG + ':' + set.key, String(n));
+    const label = [bests.best !== null && '既読なしで ' + bests.best + ' / 6', bests.toshi !== null && '年こしの3話 ' + bests.toshi + ' / 3'].filter(Boolean).join('、');
+    try { localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label, updatedAt: Date.now() })); } catch (e) {}
   }
   try {
     if (window.parent !== window) {
-      const msg = { type: 'arcade:result', slug: SLUG, text: '既読をつけずに分かったのは ' + n + ' / 6。\n' + cm + '\nあなたは開かずに何通わかる？' };
+      const msg = { type: 'arcade:result', slug: SLUG, text: (set === SETS.toshi ? '年こしの3話。' : '') + '既読をつけずに分かったのは ' + n + ' / ' + STAGES.length + '。\n' + cm + '\nあなたは開かずに何通わかる？' };
       window.parent.postMessage(msg, location.origin);
-      photo(n, cm).then((image) => window.parent.postMessage({ ...msg, image }, location.origin)).catch(() => {});
+      photo(n, commentFor(n)).then((image) => window.parent.postMessage({ ...msg, image }, location.origin)).catch(() => {});
     }
   } catch (e) {}
   show($('chat'), false);
   setNight(0); $('clock').textContent = ''; $('banners').innerHTML = ''; $('st').textContent = ''; show($('openbtn'), false);
   const c = $('rcard'); c.innerHTML = '';
-  const sc = el('div', 'score', '既読をつけずに分かったのは'); sc.tabIndex = -1; sc.appendChild(el('b', 'sr', n + ' / 6')); c.appendChild(sc);
+  const sc = el('div', 'score', '既読をつけずに分かったのは'); sc.tabIndex = -1; sc.appendChild(el('b', 'sr', n + ' / ' + STAGES.length)); c.appendChild(sc);
   c.appendChild(jp(el('div', 'cmt'), cm));
   const rows = el('div', 'rows');
   STAGES.forEach((s, i) => {
@@ -623,10 +657,15 @@ function showResult() {
     rows.appendChild(d);
   });
   c.appendChild(rows);
-  const bt = el('button', 'big', 'もういちど'); bt.type = 'button';
-  bt.addEventListener('click', (e) => { e.stopPropagation(); restart(); });
-  c.appendChild(bt);
-  c.insertAdjacentHTML('beforeend', cave(n + '/6'));
+  const pair = el('div', 'pair');
+  const other = set === SETS.six ? SETS.toshi : SETS.six;
+  for (const [cls, name, go] of [['big again', 'もういちど', set], ['big', other.name, other]]) {
+    const bt = el('button', cls, name); bt.type = 'button';
+    bt.addEventListener('click', (e) => { e.stopPropagation(); choose(go); restart(); });
+    pair.appendChild(bt);
+  }
+  c.appendChild(pair);
+  c.insertAdjacentHTML('beforeend', cave(n + '/' + STAGES.length));
   show($('result'), true);
   focusEl(sc);
 }
@@ -666,10 +705,11 @@ document.addEventListener('wheel', (e) => { if (!e.target.closest || !e.target.c
 
 poster = posterScreen({
   slug: SLUG,
-  start: () => { ensureAudio(); startRound(); },
+  start: () => { choose(SETS.six); ensureAudio(); startRound(); },
   played: () => lsGet(SLUG + ':best') !== null,
   sound: toggleMute,
 });
+$('goToshi').addEventListener('click', () => { choose(SETS.toshi); ensureAudio(); startRound(); });
 showTitle();
 </script>
 </body>
