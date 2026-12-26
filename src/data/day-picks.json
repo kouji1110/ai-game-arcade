@@ -38,5 +38,10 @@
     { "href": "/stories/tate-wa-otto/", "why": "解くと読める、夫婦の話" },
     { "href": "/games/hiza-neko/", "why": "起こさずにみかんを取る" },
     { "href": "/games/oriru-eki/", "why": "だれが次に降りるかを覚える" }
+  ],
+  "2026-12-26": [
+    { "href": "/games/hatsuyume/", "why": "寝ている父に富士山を見せる" },
+    { "href": "/stories/ii-soubetsukai/", "why": "悪い人が出てくる話" },
+    { "href": "/gallery/me-wo-tsuburu/", "why": "目をつぶると棚が動きだす" }
   ]
 }

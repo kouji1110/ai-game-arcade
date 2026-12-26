@@ -4,12 +4,18 @@ import { doodle } from '../lib/nikki-draw';
 import { artworkPath, bangumiPath, joinBase, radioPath, serialPath } from '../lib/paths';
 import { pic } from '../lib/pic';
 import { airing } from '../lib/radio/serials';
+import { guideOf } from '../lib/bangumi-guide';
+import { clockOf, comingNext } from '../lib/kyou';
+import { kyouList } from '../lib/kyou-list';
 /**
- * 毎日かわるもの: four cards of one kind, each saying where it is today. (They were seven calls of seven shapes, one under
- * the other, and nobody could tell which one mattered.) The newspaper and the bell end with the first days of January:
- * then the story on the telephone, while there is one, and the bus and the bus stop, which run by the clock all year, take their places.
+ * きょう: the town from edge to edge at five hours, now and the four at which something happens next (scripts/home-hours.ts,
+ * lib/kyou.ts). Under it three things that are open at any hour and change by the day. The newspaper and the bell end with the first
+ * days of January: then the story on the telephone, while there is one, and the bus and the bus stop take their places.
  */
 const base = import.meta.env.BASE_URL;
+// Without its script the page still says at what hours; the counting down needs the visitor's clock.
+const built = Date.now();
+const hours = comingNext(kyouList(built, await guideOf(base)).coming, built / 1000);
 const today = jstDayKey(new Date());
 const bell = today <= '2027-01-03';
 const paper = today <= '2027-01-04';
@@ -20,9 +26,33 @@ const free = 2 - Number(bell) - Number(paper) - Number(!!story);
 <section class="home-section td" aria-labelledby="td-title">
   <div class="sec-head">
     <h2 id="td-title">きょう</h2>
-    <span class="sec-count">毎日、毎時間かわるもの</span>
+    <span class="sec-count">同じ町の、いまとこのあと</span>
     <a class="sec-more" href={bangumiPath(base)}>番組表を見る</a>
   </div>
+  <ol class="tdh" data-hours>
+    <li>
+      <a href={radioPath(base)} data-hr>
+        <canvas aria-hidden="true"></canvas>
+        <span class="tdh-words">
+          <span class="tdh-when"><b data-hr-wait>いま</b><time class="num" data-hr-time></time></span>
+          <strong data-hr-title>どこにもない町の、24時間放送</strong>
+          <small data-hr-note>だれが聞いても同じ話です</small>
+        </span>
+      </a>
+    </li>
+    {hours.map((h) => (
+      <li>
+        <a href={h.href} data-hr>
+          <canvas aria-hidden="true"></canvas>
+          <span class="tdh-words">
+            <span class="tdh-when"><time class="num" data-hr-time>{clockOf(h.at)}</time><b data-hr-wait></b></span>
+            <strong data-hr-title>{h.title}</strong>
+            <small data-hr-note>{h.note}</small>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ol>
   <ul>
     {
       paper && (
@@ -42,14 +72,6 @@ const free = 2 - Number(bell) - Number(paper) - Number(!!story);
         <span class="td-kind">交換日記</span>
         <strong data-td-line>あしたの人と書く日記</strong>
         <small data-td-more>相手は1日先に。1日1ページ</small>
-      </a>
-    </li>
-    <li>
-      <a href={radioPath(base)} data-td="radio">
-        <span class="td-pic" aria-hidden="true"><canvas width="640" height="360" data-td-town></canvas><img {...pic('/radio/shows/ongakukai.jpg', 176, 270)} alt="" loading="lazy" decoding="async" data-td-hall hidden /></span>
-        <span class="td-kind" data-td-radio-kind>となり町ラジオ</span>
-        <strong data-td-line>どこにもない町の、24時間放送</strong>
-        <small data-td-more>だれが聞いても同じ放送</small>
       </a>
     </li>
     {
@@ -121,12 +143,14 @@ const free = 2 - Number(bell) - Number(paper) - Number(!!story);
 
   // What the cards say now needs the radio's programme and the newspaper: fetched when the cards come near.
   onPage('home-today', (signal) => {
-    const cards = document.querySelector('[data-td]');
+    const cards = document.querySelector('[data-hours]');
     if (!cards) return;
     const near = new IntersectionObserver((seen) => {
       if (!seen.some((e) => e.isIntersecting)) return;
       near.disconnect();
       void import('../scripts/home-today').then(({ fillToday }) => signal.aborted || fillToday(signal));
+      const hours = document.querySelector<HTMLElement>('[data-hours]');
+      if (hours) void import('../scripts/home-hours').then(({ openHours }) => (signal.aborted ? undefined : openHours(hours, signal)));
     }, { rootMargin: '700px' });
     near.observe(cards);
     signal.addEventListener('abort', () => near.disconnect());

@@ -272,6 +272,13 @@
     white-space: normal;
   }
 
+  /* 360 wide: the line was two pixels longer than its wall and pushed the whole page sideways. */
+  @media (max-width: 380px) {
+    .hr-uso .hr-say {
+      white-space: normal;
+    }
+  }
+
   /* The poster says its own title. */
   .hr-uso strong {
     position: absolute;

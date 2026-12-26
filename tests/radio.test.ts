@@ -284,7 +284,7 @@ describe('what is on, without the programme', () => {
 });
 
 it('keeps the programme out of what the home page loads', () => {
-  for (const file of ['src/lib/radio/draw.ts', 'src/lib/radio/now.ts', 'src/lib/radio/clock.ts', 'src/scripts/home-today.ts']) {
+  for (const file of ['src/lib/radio/draw.ts', 'src/lib/radio/now.ts', 'src/lib/radio/clock.ts', 'src/scripts/home-today.ts', 'src/scripts/home-hours.ts', 'src/lib/kyou.ts']) {
     const text = readFileSync(file, 'utf8');
     expect(text.match(/^import (?!type)[^\n]*(schedule|serials|town|box)'/gm) ?? [], file).toEqual([]);
   }

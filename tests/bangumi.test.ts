@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CHANNELS, PICS, airHtml, boastOf, comingUp, hoursHtml, icsOf, nextOf, nowIn, picksHtml, picksOf, showsOf, skiesOf, topHtml, topOf, type Guide } from '../src/lib/bangumi';
+import { CHANNELS, PICS, boastOf, comingUp, icsOf, nextOf, nowIn, picksOf, showsOf, skiesOf, topOf, type Guide } from '../src/lib/bangumi';
+import { airHtml, hoursHtml, picksHtml, topHtml } from '../src/lib/bangumi-html';
 import { gridHtml, lanesOf } from '../src/lib/bangumi-grid';
 import { DAILY_GAMES, shiftYmd } from '../src/lib/daily';
 import { tvPhoto } from '../src/lib/shinbun/photo/scenes-tv';

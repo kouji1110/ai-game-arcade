@@ -1,22 +1,178 @@
-/* きょう on the home page: four lines of a programme, a small picture at the head of each. */
+/* きょう on the home page: one town from edge to edge at five hours (now, and when something happens next); under it three lines. */
+.tdh {
+  display: grid;
+  grid-template-columns: 1.7fr repeat(4, minmax(0, 1fr));
+  margin: 0 calc(50% - 50vw) 34px;
+  padding: 0;
+  list-style: none;
+  background: #1c2440;
+}
+
+.tdh li {
+  min-width: 0;
+}
+
+/* Two hours of the same daylight must still be two. */
+.tdh li + li a {
+  border-left: 2px solid color-mix(in srgb, var(--on, #fff) 28%, transparent);
+}
+
+.tdh a {
+  position: relative;
+  display: block;
+  height: 100%;
+  min-height: clamp(520px, 46vw, 740px);
+  overflow: hidden;
+  background: var(--sky, #1c2440);
+  color: var(--on, #fff);
+  text-decoration: none;
+}
+
+.tdh canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+.tdh.is-lit canvas {
+  opacity: 1;
+}
+
+.tdh-words {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 26px 20px;
+}
+
+.tdh li:first-child .tdh-words {
+  padding-left: max(20px, calc(50vw - 620px));
+}
+
+.tdh-when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+  font-weight: 700;
+}
+
+.tdh-when time {
+  font-family: var(--display);
+  font-size: clamp(2.1rem, 3.1vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.tdh li:first-child time {
+  font-size: clamp(3rem, 5.6vw, 6rem);
+}
+
+.tdh li:first-child .tdh-when {
+  flex-direction: column;
+}
+
+.tdh strong {
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  line-height: 1.4;
+  word-break: auto-phrase;
+  --ph: 1;
+  overflow-wrap: anywhere;
+}
+
+.tdh .tdh-words small {
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.tdh a:is(:hover, :focus-visible) strong {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.tdh a:focus-visible {
+  outline: 4px solid var(--on, #fff);
+  outline-offset: -6px;
+}
+
+@media (max-width: 860px) {
+  .tdh {
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: 14px;
+  }
+
+  .tdh a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 36%;
+    min-height: 80px;
+  }
+
+  .tdh li:first-child a {
+    min-height: 150px;
+  }
+
+  .tdh li + li a {
+    border-top: 1px solid color-mix(in srgb, var(--on, #fff) 22%, transparent);
+    border-left: 0;
+  }
+
+  .tdh canvas {
+    position: static;
+    grid-column: 2;
+    grid-row: 1;
+    height: 0;
+    min-height: 100%;
+  }
+
+  .tdh-words,
+  .tdh li:first-child .tdh-words {
+    grid-row: 1;
+    align-self: center;
+    gap: 2px;
+    padding: 10px 12px 10px 20px;
+  }
+
+  .tdh-when time {
+    font-size: var(--fs-xl);
+  }
+
+  .tdh li:first-child time {
+    font-size: var(--fs-3xl);
+  }
+
+  .tdh strong {
+    font-size: var(--fs-base);
+  }
+
+  .tdh .tdh-words small {
+    display: none;
+  }
+}
+
 .td ul {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 48px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 32px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.td li {
+.td ul li {
   border-top: 2px solid var(--text);
 }
 
-.td li a {
+.td ul li a {
   display: grid;
-  grid-template-columns: 190px minmax(0, 1fr);
+  grid-template-columns: 120px minmax(0, 1fr);
   grid-template-rows: 1fr auto auto 1fr;
-  gap: 2px 22px;
+  gap: 2px 16px;
   min-height: 100%;
   padding: 14px 0;
   color: var(--text);
@@ -58,9 +214,9 @@
   font-weight: 700;
 }
 
-.td strong {
+.td ul strong {
   font-family: var(--display);
-  font-size: var(--fs-xl);
+  font-size: var(--fs-lg);
   font-weight: 800;
   line-height: 1.35;
   word-break: auto-phrase;
@@ -68,12 +224,12 @@
   overflow-wrap: anywhere;
 }
 
-.td li a:hover strong {
+.td ul li a:hover strong {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 
-.td small {
+.td ul small {
   color: var(--muted);
   font-size: var(--fs-sm);
   line-height: 1.6;
@@ -87,23 +243,42 @@
 }
 
 @media (max-width: 960px) {
-  .td ul {
-    grid-template-columns: minmax(0, 1fr);
+  .td ul :is(strong, small) {
+    display: block;
   }
-}
 
-@media (max-width: 640px) {
-  .td li a {
-    grid-template-columns: 100px minmax(0, 1fr);
-    gap: 0 14px;
-    padding: 7px 0;
+  .td ul {
+    gap: 14px;
+  }
+
+  .td ul li {
+    border: 0;
+  }
+
+  .td ul li a {
+    display: block;
+    padding: 0;
   }
 
   .td-kind {
+    display: block;
+    margin-top: 6px;
     font-size: var(--fs-xs);
   }
+}
 
-  .td strong {
-    font-size: var(--fs-base);
+/* A phone: the names only; what is new in them stands in 「おかえりなさい」. The day ends one hour sooner. */
+@media (max-width: 640px) {
+  .td ul {
+    gap: 10px;
+  }
+
+  .tdh + ul :is(strong, small),
+  .tdh li:last-child:not(:first-child) {
+    display: none;
+  }
+
+  .tdh li:first-child a {
+    min-height: 132px;
   }
 }

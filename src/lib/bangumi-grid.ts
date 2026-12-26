@@ -1,4 +1,5 @@
-import { CHANNELS, clock, lineHtml, wordsOf, type Channel, type Show } from './bangumi';
+import { CHANNELS, clock, type Channel, type Show } from './bangumi';
+import { lineHtml, wordsOf } from './bangumi-html';
 
 /**
  * 番組表 on a wide screen, as the television page of a newspaper: the hours down the side, a column for each channel.

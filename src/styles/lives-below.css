@@ -266,6 +266,25 @@
   border-radius: 0;
 }
 
+/* Four in a row; when the last row would stay open, the newest film is larger by just as much. */
+@media (min-width: 961px) {
+  .lv-films .film-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .lv-films .film-row > li:first-child:nth-last-child(4n + 1) {
+    grid-area: span 2 / span 2;
+  }
+
+  .lv-films .film-row > :is(li:first-child:nth-last-child(4n + 3), li:first-child:nth-last-child(4n + 2), li:first-child:nth-last-child(4n + 2) + li) {
+    grid-column: span 2;
+  }
+
+  .lv-films .film-row > :is(li:first-child:nth-last-child(4n + 3), li:first-child:nth-last-child(4n + 2), li:first-child:nth-last-child(4n + 2) + li) .film-row-still {
+    aspect-ratio: 32 / 9;
+  }
+}
+
 .lv-films .film-row a > :is(strong, .film-row-text) {
   padding-inline: 16px;
 }

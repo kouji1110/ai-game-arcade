@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { MARKS, boastOf, dayWords, hoursHtml, nowIn, picksHtml, picksOf, showsOf, skiesOf } from '../lib/bangumi';
+import { MARKS, boastOf, dayWords, nowIn, picksOf, showsOf, skiesOf } from '../lib/bangumi';
+import { hoursHtml, picksHtml } from '../lib/bangumi-html';
 import { guideOf } from '../lib/bangumi-guide';
 import { joinBase } from '../lib/paths';
 import { skySign } from '../lib/shinbun/signs';
@@ -64,7 +65,8 @@ const d = dayWords(ymd);
 </BaseLayout>
 
 <script>
-  import { airHtml, boastOf, clock, dayWords, hoursHtml, icsOf, nowIn, picksHtml, picksOf, showsOf, skiesOf, topHtml, topOf, type Guide, type Show } from '../lib/bangumi';
+  import { boastOf, clock, dayWords, icsOf, nowIn, picksOf, showsOf, skiesOf, topOf, type Guide, type Show } from '../lib/bangumi';
+  import { airHtml, hoursHtml, picksHtml, topHtml } from '../lib/bangumi-html';
   import { gridHtml } from '../lib/bangumi-grid';
   import { shiftYmd } from '../lib/daily';
   import { edgeAt, eyeOf, midnightOf, placeOf, riseAt } from '../lib/hinode';
