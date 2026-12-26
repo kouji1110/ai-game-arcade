@@ -66,6 +66,27 @@ export function flow(p, settings) {
   return { inflow, out };
 }
 
+/**
+ * ピンクの1本が通るノードの番号（流し口から、お椀まで）。左へ全部は左、右へ全部は右、半分ずつは右（少ないほう）。
+ * 1本しか来ていない所の半分ずつは、その1本が行く左へ。合流点では、そのまま進む。
+ */
+export function pinkPath(p, settings) {
+  const { inflow } = flow(p, settings);
+  const path = [0];
+  let id = 0;
+  while (p.nodes[id].kind !== 'b') {
+    const nd = p.nodes[id];
+    const s = nd.kind === 'j' ? settings[nd.j] : 0;
+    id = s === 1 || (s === 2 && inflow[id] >= 2) ? nd.r : nd.l;
+    path.push(id);
+  }
+  return path;
+}
+/** どのお椀も注文どおりで、ピンクの1本が、ほしい子のお椀（p.pink）に入っている。 */
+export function isSolvedPink(p, settings) {
+  return isSolved(p, settings) && pinkPath(p, settings).at(-1) === p.pink;
+}
+
 export function bowls(p) {
   return p.nodes.filter((nd) => nd.kind === 'b');
 }
@@ -79,7 +100,7 @@ export function isSolved(p, settings) {
 }
 
 /** 答えの数（3^J の全部を試すが、お椀がきまった枝は早めに切る）。cap に届いたらそこでやめる。 */
-export function countSolutions(p, cap = 1e9) {
+export function countSolutions(p, cap = 1e9, each) {
   const nodes = p.nodes;
   const inflow = new Array(nodes.length).fill(0);
   inflow[0] = p.n;
@@ -93,10 +114,12 @@ export function countSolutions(p, cap = 1e9) {
     if (nd.kind === 'b') checkAfter[lastParent.get(nd.id)].push(nd);
   });
   let count = 0;
+  const set = p.nodes.filter((nd) => nd.kind === 'j').map(() => 0);
   function go(i) {
     if (count >= cap) return;
     if (i === nodes.length) {
       count++;
+      if (each) each(set);
       return;
     }
     const nd = nodes[i];
@@ -109,6 +132,7 @@ export function countSolutions(p, cap = 1e9) {
     const opts = nd.kind === 'j' ? [0, 1, 2] : [0];
     for (const s of opts) {
       const o = nd.kind === 'j' ? split(n, s) : [n, 0];
+      if (nd.kind === 'j') set[nd.j] = s;
       if (nd.l >= 0) inflow[nd.l] += o[0];
       if (nd.r >= 0) inflow[nd.r] += o[1];
       if (after()) go(i + 1);
@@ -120,6 +144,9 @@ export function countSolutions(p, cap = 1e9) {
   go(0);
   return count;
 }
+
+/** 問題が解けたか。ピンクの1本の問題（p.pink がある）では、ピンクの行き先も見る。 */
+const done = (p, settings) => (p.pink === undefined ? isSolved(p, settings) : isSolvedPink(p, settings));
 
 /**
  * さいしょの設定から、いちばん近い答えまでの手間。分かれ目は押すたびに 左→右→半分→左… と回る。
@@ -137,7 +164,7 @@ export function minMoves(p, start = p.start) {
       s[i] = x % 3;
       x = (x - s[i]) / 3;
     }
-    if (!isSolved(p, s)) continue;
+    if (!done(p, s)) continue;
     let pr = 0;
     let ch = 0;
     for (let i = 0; i < J; i++) {
@@ -169,7 +196,7 @@ export function findSolution(p) {
       s[i] = x % 3;
       x = (x - s[i]) / 3;
     }
-    if (isSolved(p, s)) return s.slice();
+    if (done(p, s)) return s.slice();
   }
   return null;
 }
@@ -379,4 +406,84 @@ export function dailyPuzzle(ymd, i) {
 /** どんどん遊ぶ。同じレベルでも、n（何問目か）がちがえば別の問題。 */
 export function endlessPuzzle(base, level, n) {
   return generate(hash32(base + 104729 * level + 15485863 * (n || 0)) % 1000003, level, { effort: true });
+}
+
+// ---------- ピンクの1本 ----------
+// 本数だけなら答えが2つ以上ある問題で、ピンクの行き先が、そのうちの1つ（低いレベルは2つまで）にしぼる。
+
+/** ピンクの1本のつくり。build には J・B・mNodes・merges を使う。floor は、さいしょの形から答えまでの押す回数のさいしょう。 */
+export function pinkParams(level) {
+  const lv = Math.max(1, Math.min(8, Math.floor(level)));
+  // cross = 管の交差の許し方（build のレベル）。ピンクの行き先が変わる答えは、交差と合流がないと生まれないので、低いレベルから1本は交わる
+  const [J, B, mNodes, merges, floor, most, cross, N] = [
+    [2, 2, 0, 1, 2, 2, 5, [5, 6, 7, 8]],
+    [3, 2, 0, 1, 2, 2, 5, [7, 8, 9, 10]],
+    [3, 3, 0, 1, 2, 2, 5, [7, 8, 9, 10]],
+    [4, 3, 0, 1, 3, 1, 5, [8, 9, 10, 12]],
+    [4, 3, 1, 1, 3, 1, 5, [10, 12, 14]],
+    [5, 4, 1, 1, 4, 1, 6, [12, 14, 16]],
+    [6, 4, 1, 1, 5, 1, 7, [16, 18, 20]],
+    [7, 4, 1, 1, 5, 1, 8, [18, 20, 24, 28]],
+  ][lv - 1];
+  return { J, B, mNodes, merges, floor, most, cross, N };
+}
+
+/** 同じ (base, level, n) なら、いつも同じ問題。p.pink がピンクをほしがるお椀、nCounts は本数だけの答えの数。 */
+export function pinkPuzzle(base, level, n) {
+  const lv = Math.max(1, Math.floor(level));
+  const pr = pinkParams(lv);
+  const seed = hash32((base | 0) + 104729 * lv + 15485863 * (n || 0) + 0x9114);
+  let spare = null;
+  for (let t = 0; t < 8000; t++) {
+    const rnd = mulberry32(hash32(seed + t * 7919));
+    const b = build(rnd, pr.cross, pr);
+    if (!b) continue;
+    const { nodes, J } = b;
+    if (indegrees(nodes).filter((x) => x >= 2).length < pr.merges) continue;
+    const total = pick(rnd, pr.N);
+    const sol = Array.from({ length: J }, () => ri(rnd, 0, 2));
+    if (!sol.includes(2)) continue;
+    const p = { seed, level: lv, n: total, nodes: nodes.map((nd) => ({ ...nd })), junctions: J, start: [], solution: sol, nSolutions: 0, nCounts: 0, pink: -1 };
+    const f = flow(p, sol);
+    if (p.nodes.some((nd) => (nd.kind === 'j' && f.inflow[nd.id] < 2) || (nd.kind === 'm' && f.inflow[nd.id] < 1))) continue;
+    const bs = bowls(p);
+    const orders = bs.map((x) => f.inflow[x.id]);
+    if (orders.some((o) => o === total) || orders.filter((o) => o === 0).length > 1) continue;
+    bs.forEach((x, i) => {
+      p.nodes[x.id].order = orders[i];
+    });
+    const path = pinkPath(p, sol);
+    // 答えのピンクが、どこかで「半分ずつは右」を通る（このきまりを使わないと解けない形にする）
+    if (!path.some((id) => p.nodes[id].kind === 'j' && sol[p.nodes[id].j] === 2)) continue;
+    p.pink = path.at(-1);
+    let good = 0;
+    const count = countSolutions(p, 40, (s) => {
+      if (pinkPath(p, s).at(-1) === p.pink) good++;
+    });
+    if (count >= 40 || count - good < 1 || good > pr.most) continue;
+    const start = Array.from({ length: J }, () => ri(rnd, 0, 2));
+    if (isSolved(p, start)) continue;
+    p.start = start;
+    const mv = minMoves(p, start);
+    if (mv.presses < pr.floor || mv.changed < Math.min(2, pr.floor - 1)) continue;
+    p.nSolutions = good;
+    p.nCounts = count;
+    // 答えが1つの問題を先に。2つのものは、しばらく見つからないときのために取っておく
+    if (good === 1) return p;
+    if (!spare) spare = p;
+    if (t > 120) break;
+  }
+  // まず起きないが、作れなかったら1つ下のレベルの作り方で
+  return spare || (lv > 1 ? { ...pinkPuzzle(base, Math.min(lv, 8) - 1, n), level: lv } : firstPinkPuzzle());
+}
+
+/** はじめての人の1問: 5本を3本と2本に。2回押して「半分ずつ」にすると、ピンクは少ないほうの右へ行く。 */
+export function firstPinkPuzzle() {
+  const nodes = [
+    { id: 0, kind: 's', layer: 0, x: 0.5, l: 1, r: -1 },
+    { id: 1, kind: 'j', layer: 1, x: 0.5, l: 2, r: 3, j: 0 },
+    { id: 2, kind: 'b', layer: 2, x: 0.25, l: -1, r: -1, order: 3 },
+    { id: 3, kind: 'b', layer: 2, x: 0.75, l: -1, r: -1, order: 2 },
+  ];
+  return { seed: 0, level: 0, n: 5, nodes, junctions: 1, start: [0], solution: [2], nSolutions: 1, nCounts: 1, pink: 3 };
 }

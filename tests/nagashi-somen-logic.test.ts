@@ -1,4 +1,5 @@
 /** 流しそうめん: 流れの計算と、問題づくり（種で同じ・解ける・最初から完成していない）を確かめる。 */
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import {
   BANDS,
@@ -9,12 +10,17 @@ import {
   effortFloor,
   endlessPuzzle,
   findSolution,
+  firstPinkPuzzle,
   firstPuzzle,
   flow,
   generate,
   isSolved,
+  isSolvedPink,
   minMoves,
   params,
+  pinkParams,
+  pinkPath,
+  pinkPuzzle,
   split,
 } from '../public/play/nagashi-somen/logic.js';
 import type { SomenPuzzle } from '../public/play/nagashi-somen/logic.js';
@@ -167,5 +173,58 @@ describe('はじめての人の1問', () => {
     expect(minMoves(p)).toEqual({ presses: 2, changed: 1 });
     expect(bowlCounts(p, [2])).toEqual([4, 3]);
     expect(countSolutions(p)).toBe(1);
+  });
+});
+
+describe('ピンクの1本', () => {
+  it('goes left or right with all of them, right on 半分ずつ, and left when it is the only one', () => {
+    const p = tiny();
+    expect(pinkPath(p, [0, 0])).toEqual([0, 1, 2, 4]);
+    expect(pinkPath(p, [1, 0])).toEqual([0, 1, 3, 5]);
+    expect(pinkPath(p, [2, 0])).toEqual([0, 1, 3, 5]);
+    expect(pinkPath(p, [0, 2])).toEqual([0, 1, 2, 5]);
+    expect(pinkPath({ ...p, n: 1 }, [2, 0])).toEqual([0, 1, 2, 4]);
+    expect(isSolvedPink({ ...p, pink: 5 }, [2, 2])).toBe(true);
+    expect(isSolvedPink({ ...p, pink: 4 }, [2, 2])).toBe(false);
+  });
+  it('starts with a puzzle of two presses', () => {
+    const p = firstPinkPuzzle();
+    expect(isSolvedPink(p, p.start)).toBe(false);
+    expect(isSolvedPink(p, p.solution)).toBe(true);
+    expect(minMoves(p)).toEqual({ presses: 2, changed: 1 });
+  });
+  it('needs the pink strand: two ways or more for the counts, one or two with the pink', () => {
+    for (let level = 1; level <= 10; level++) {
+      for (let n = 0; n < 6; n++) {
+        const p = pinkPuzzle(2026, level, n);
+        const where = `lv${level} n${n}`;
+        let counts = 0;
+        let pink = 0;
+        countSolutions(p, 1e9, (s) => {
+          counts++;
+          if (isSolvedPink(p, s)) pink++;
+        });
+        expect(p.level, where).toBe(level);
+        expect(counts, where).toBeGreaterThanOrEqual(2);
+        expect(pink, where).toBeGreaterThanOrEqual(1);
+        expect(pink, where).toBeLessThanOrEqual(level <= 3 ? 2 : 1);
+        expect(counts - pink, where).toBeGreaterThanOrEqual(1);
+        expect(isSolved(p, p.start), where).toBe(false);
+        expect(isSolvedPink(p, p.solution), where).toBe(true);
+        expect(minMoves(p).presses, where).toBeGreaterThanOrEqual(pinkParams(level).floor);
+      }
+    }
+    expect(pinkPuzzle(5, 4, 1)).toEqual(pinkPuzzle(5, 4, 1));
+  });
+});
+
+describe('the puzzles there were before ピンクの1本', () => {
+  // Taken from logic.js as it was before the mode was added: a day's three must stay the same for everybody.
+  const print = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);
+  it('are not changed by it', () => {
+    const days = ['2026-12-17', '2026-12-20', '2026-12-26', '2026-12-27', '2027-01-01', '2027-03-03'];
+    expect(days.map((d) => print([0, 1, 2].map((i) => dailyPuzzle(d, i))))).toEqual(['06af521114bc8bc8', 'a300bb47d4e91ee6', 'f9b4b5e461aceb61', '4d3587b7d2da19c9', '77565cddc5229e2f', 'b8aef3534010d34e']);
+    const endless = [[1, 1, 0], [99, 3, 1], [7, 5, 0], [12345, 6, 2], [42, 8, 0], [5, 10, 1]];
+    expect(endless.map(([b, l, n]) => print(endlessPuzzle(b, l, n)))).toEqual(['32fa9e61d5e04c61', '0eb1a4e60c000118', '061531bfeda2720f', '1f9584106860e18d', 'e6a41bdd8ce78a9f', '1d30965e33d46b3b']);
   });
 });

@@ -1,5 +1,5 @@
 // 流しそうめん: 画面の動きと保存。問題づくりと流れの計算は logic.js。
-import { DAILY_LEVELS, SETTINGS, bowls, dailyBase, dailyPuzzle, endlessPuzzle, firstPuzzle, flow, hash32, isSolved, minMoves, split } from './logic.js';
+import { DAILY_LEVELS, SETTINGS, bowls, dailyBase, dailyPuzzle, endlessPuzzle, firstPinkPuzzle, firstPuzzle, flow, hash32, minMoves, pinkPath, pinkPuzzle, split } from './logic.js';
 import { fall, picture, thread, threads } from './noodles.js';
 import * as snd from './sound.js';
 
@@ -84,6 +84,7 @@ function publishRecord() {
   if (best > 0) label = 'さいこう Lv.' + best;
   else if (today.finished) label = '今日の問題 3問そろいました';
   else if (loadDays().length) label = '今日の問題を' + loadDays().length + '日';
+  else if (pinkLv > 1) label = 'ピンクの1本 Lv.' + (pinkLv - 1);
   if (!label) return;
   const st = currentStreak();
   if (st >= 2) label += '・' + st + '日続けています';
@@ -106,6 +107,7 @@ let pace = lsGet(SLUG + ':pace') === 'keep' ? 'keep' : 'up';
 let upLv = 1;
 let upLvChosen = false; // 自分で選ぶまでは、たどり着いた一番上のレベルから始める
 let keepLv = Math.max(1, parseInt(lsGet(SLUG + ':keeplv') || '1', 10) || 1);
+let pinkLv = Math.max(1, Math.min(9999, parseInt(lsGet(SLUG + ':pinklv') || '1', 10) || 1)); // ピンクの1本の、次に出すレベル
 let doneTimer = 0;
 let keys = false; // さいごにさわったのがキーボードか（手びきの言葉を変える）
 window.addEventListener('keydown', () => (keys = true), true);
@@ -144,8 +146,9 @@ function renderTitle() {
   if (!upLvChosen || opts.indexOf(upLv) < 0) upLv = opts[opts.length - 1];
   if (opts.indexOf(keepLv) < 0) keepLv = 1;
   const lv = pace === 'keep' ? keepLv : upLv;
-  if (pace === 'keep') $('endlessSub').textContent = 'レベル' + lv + 'のまま、次々に出てくる';
+  if (pace === 'keep') $('endlessSub').textContent = 'レベル' + lv + 'のまま次々';
   else $('endlessSub').textContent = best > 0 ? 'さいこう Lv.' + best : 'レベルがどんどん上がる';
+  $('pinkSub').textContent = pinkLv > 1 ? 'つづきのレベル' + pinkLv + 'から' : 'ねらいのお椀へ届ける';
   for (const b of $('paceSeg').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.pace === pace));
   $('fromLabel').textContent = 'レベル';
   $('fromRow').hidden = opts.length < 2;
@@ -221,6 +224,22 @@ function startEndless() {
   closeSheet();
   startPuzzle(endlessPuzzle(game.base, lv, 0));
 }
+/** ピンクの1本。はじめての人には、1回か2回押すだけの問題を先に。 */
+function startPink() {
+  snd.wake();
+  if (lsGet(SLUG + ':pinkrule') !== '1') {
+    lsSet(SLUG + ':pinkrule', '1');
+    lsSet(SLUG + ':rules', '1');
+    game = { mode: 'first', pink: true, then: startPink };
+    closeSheet();
+    startPuzzle(firstPinkPuzzle());
+    if (keys) refs.jn[0].g.focus({ preventScroll: true });
+    return;
+  }
+  game = { mode: 'pink', keep: pace === 'keep', base: hash32((Date.now() / 1000) | 0), level: pinkLv, cleared: 0 };
+  closeSheet();
+  startPuzzle(pinkPuzzle(game.base, pinkLv, 0));
+}
 function startPuzzle(p) {
   clearTimeout(doneTimer);
   cur = { p, settings: p.start.slice(), hist: [], moves: 0, elapsed: 0, solved: false, sel: -1, least: minMoves(p).presses };
@@ -235,8 +254,8 @@ function startPuzzle(p) {
 function renderBar() {
   const g = game;
   $('timeBox').hidden = g.mode === 'first';
-  if (g.mode === 'first') $('modeLabel').textContent = 'まず、1つだけ分ける';
-  else $('modeLabel').textContent = g.mode === 'daily' ? '今日の問題 ' + (g.idx + 1) + '/3' : 'レベル' + g.level;
+  if (g.mode === 'first') $('modeLabel').textContent = g.pink ? 'まずピンクを1本' : 'まず、1つだけ分ける';
+  else $('modeLabel').textContent = g.mode === 'daily' ? '今日の問題 ' + (g.idx + 1) + '/3' : (g.mode === 'pink' ? 'ピンク Lv.' : 'レベル') + g.level;
   $('subLabel').textContent = g.mode === 'daily' ? 'Lv.' + cur.p.level : g.keep ? g.cleared + 1 + '問目' : '';
 }
 
@@ -245,14 +264,16 @@ const W = 360;
 const PADX = 8;
 const TOP = 40;
 let H = 600;
-const refs = { edges: [], jn: [], tot: [], bowl: [], mg: [], pos: [] };
+const refs = { edges: [], jn: [], tot: [], bowl: [], mg: [], pos: [], kid: null };
+const KID_ROOM = 50; // ピンクをほしがる子の場所（お椀の下）
 
 function buildBoard() {
   const p = cur.p;
   const rowsN = p.nodes[p.nodes.length - 1].layer + 1;
   const low = $('boardwrap').clientHeight < 300; // スマホの横向き
   const rowH = rowsN <= 3 ? (low ? 92 : 132) : rowsN >= 7 ? 80 : rowsN >= 6 ? 88 : 96;
-  H = TOP + (rowsN - 1) * rowH + 54;
+  const pinky = p.pink !== undefined;
+  H = TOP + (rowsN - 1) * rowH + 54 + (pinky ? KID_ROOM : 0);
   board.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
   board.innerHTML = '';
   board.classList.remove('solved');
@@ -262,6 +283,7 @@ function buildBoard() {
   refs.tot = [];
   refs.bowl = [];
   refs.mg = [];
+  refs.kid = null;
   refs.pos = p.nodes.map((nd) => ({ x: PADX + nd.x * (W - PADX * 2), y: TOP + nd.layer * rowH }));
   // 重なる所で、となりの流れの線をけさないように、ふち・みぞ・線の順に重ねる
   const layers = [el('g', {}, board), el('g', {}, board), el('g', {}, board)];
@@ -285,11 +307,11 @@ function buildBoard() {
       // 樋: 水のふち・みぞ・そうめん（1本ずつの線）・桃色の1本・水のひかり
       const tube = layers.map((g) => el('g', {}, g));
       const path = (cls, i) => el('path', { class: cls, d }, tube[Math.min(2, i)]);
-      const [bank, bed, white, pink, glint] = ['bank', 'bed', 'thread', 'pink', 'glint'].map(path);
+      const [bank, bed, white, rim, pink, glint] = ['bank', 'bed', 'thread', 'rim', 'pink', 'glint'].map((cls, i) => path(cls, i < 3 ? i : 2));
       const lbl = el('g', { class: 'lbl off', transform: 'translate(' + (a.x + b.x) / 2 + ' ' + (y1 + y2) / 2 + ')' }, gLbl);
       const rect = el('rect', { x: -13, y: -11, width: 26, height: 22, rx: 11 }, lbl);
       const text = el('text', { y: 5.4 }, lbl);
-      refs.edges.push({ id: nd.id, side, a: { x: a.x, y: y1 }, b: { x: b.x, y: y2 }, cx: (a.x + b.x) / 2, cy: (y1 + y2) / 2, tube, bank, bed, white, pink, glint, lbl, rect, text });
+      refs.edges.push({ id: nd.id, side, a: { x: a.x, y: y1 }, b: { x: b.x, y: y2 }, cx: (a.x + b.x) / 2, cy: (y1 + y2) / 2, tube, bank, bed, white, rim, pink, glint, lbl, rect, text });
     });
   });
   // 2本が交わる所では、本数もおなじ場所に重なって、どちらのものか読めない。それぞれの出どころのほうへ寄せる
@@ -310,7 +332,13 @@ function buildBoard() {
       let lines = '';
       for (let i = 0; i < p.n; i++) {
         const lx = ((i - (p.n - 1) / 2) * pitch).toFixed(1);
+        if (i === k && pinky) continue;
         lines += '<path d="M' + lx + ' -600V20" stroke="' + (i === k ? 'var(--rose)' : '#fff') + '" stroke-width="' + width.toFixed(2) + '"/>';
+      }
+      if (pinky) {
+        const lx = ((k - (p.n - 1) / 2) * pitch).toFixed(1);
+        const wide = pinkWidth(width);
+        lines += '<path d="M' + lx + ' -600V20" stroke="var(--deep)" stroke-width="' + (wide + 2.4) + '"/><path d="M' + lx + ' -600V20" stroke="var(--rose)" stroke-width="' + wide + '"/>';
       }
       const w = p.n * pitch + 6;
       g.innerHTML = '<path d="M0 -600V20" stroke="var(--water)" stroke-width="' + (w + 4) + '"/><path d="M0 -600V20" stroke="var(--gutter)" stroke-width="' + w + '"/>' + lines;
@@ -342,7 +370,7 @@ function buildBoard() {
       refs.mg[nd.id] = g;
       el('circle', { r: 7 }, g);
     } else {
-      const g = el('g', { class: 'bowl', transform: 'translate(' + x + ' ' + y + ')' }, gNode);
+      const g = el('g', { class: 'bowl' + (p.pink === nd.id ? ' wants' : ''), transform: 'translate(' + x + ' ' + y + ')' }, gNode);
       el('path', { class: 'body', d: 'M-33 -22H33C32.5 8 23 26 14 29V34H-14V29C-23 26 -32.5 8 -33 -22Z' }, g);
       el('path', { class: 'band', d: 'M-32 -17.5H32' }, g);
       // お椀の口と、届いたそうめん
@@ -362,6 +390,45 @@ function buildBoard() {
       refs.tot[nd.id] = { g: t, text };
     }
   });
+  if (pinky) buildKid(refs.pos[p.pink], gNode);
+}
+const pinkWidth = (width) => Math.max(3.6, width * 1.9);
+
+/** ピンクをほしがる子。おかっぱ頭で、お箸をかまえている。吹き出しは、広いほうの側へ。 */
+function buildKid(at, parent) {
+  const g = el('g', { class: 'kid', transform: 'translate(' + at.x + ' ' + (at.y + 58) + ')' }, parent);
+  const side = at.x > W / 2 ? -1 : 1;
+  const body = el('g', { class: 'kid-body' }, g);
+  body.innerHTML =
+    '<path class="sticks" d="M' + -side * 14 + ' 16L' + -side * 27 + ' -9M' + -side * 9 + ' 17L' + -side * 19 + ' -12"/>' +
+    '<path class="hair" d="M-18 10C-23 -25 23 -25 18 10Z"/>' +
+    '<path class="face" d="M-12.5 -5H12.5V5C12.5 22 -12.5 22 -12.5 5Z"/>' +
+    // 目は3とおり: ねらっている（ぱっちり）、取られた（ぎゅっ）、届いた（にっこり）
+    '<path class="eyes wait" d="M-6 -0.5v4.5M6 -0.5v4.5"/>' +
+    '<path class="eyes lost" d="M-8.5 -1l4.5 2.6l-4.5 2.6M8.5 -1l-4.5 2.6l4.5 2.6"/>' +
+    '<path class="eyes got" d="M-9 3q3 -5 6 0M3 3q3 -5 6 0"/>' +
+    '<ellipse class="mouth" cx="0" cy="11.5" rx="4.6" ry="4"/>';
+  const bubble = el('g', { class: 'bubble' }, g);
+  const tail = el('path', { d: '' }, bubble);
+  const rect = el('rect', { y: -16, height: 32, rx: 16 }, bubble);
+  const text = el('text', { y: 5 }, bubble);
+  refs.kid = {
+    g,
+    said: '',
+    say(words) {
+      if (this.said === words) return;
+      this.said = words;
+      text.textContent = words;
+      const w = [...words].length * 14 + 22;
+      // となりの画面の外へ出ないように
+      const cx = Math.max(w / 2 + 2 - at.x, Math.min(W - w / 2 - 2 - at.x, side * (29 + w / 2)));
+      rect.setAttribute('x', cx - w / 2);
+      rect.setAttribute('width', w);
+      text.setAttribute('x', cx);
+      tail.setAttribute('d', 'M' + side * 18 + ' 8L' + side * 36 + ' -4L' + side * 36 + ' 8Z');
+    },
+  };
+  refs.kid.say('ピンクはわたしの！');
 }
 
 // お椀にもり上がる、そうめん。本数が多いほど高い（12すじまで）。桃色の1本が来たお椀には、桃色が1すじ
@@ -377,13 +444,15 @@ function coilFor(n, pink) {
   return out;
 }
 
-function iconFor(setting) {
+/** s: ピンクの1本の問題では、分かれ目の絵の中にも、ピンクが行く側を描く（-1 左、1 右、0 は描かない）。 */
+function iconFor(setting, s) {
   // 上から3すじ入って、下の左・右へ出ていく形。使わない側は暗い
   const stem = '<path d="M-3.6 -15V-4M0 -15V-3M3.6 -15V-4"/>';
   const side = (s, off) => '<path class="' + (off ? 'dim' : '') + '" d="M' + s * 3.6 + ' -4C' + s * 4 + ' 2 ' + s * 8 + ' 5 ' + s * 13 + ' 9M0 -3C' + s * 1.5 + ' 6 ' + s * 6 + ' 9 ' + s * 10 + ' 13"/>';
   const l = side(-1, setting === 1);
   const r = side(1, setting === 0);
-  return (setting === 1 ? l + r : r + l) + stem;
+  const way = s ? '<path class="pk" d="M0 -15V-3C' + s * 1.5 + ' 6 ' + s * 6 + ' 9 ' + s * 10 + ' 13"/>' : '';
+  return (setting === 1 ? l + r : r + l) + stem + way;
 }
 
 function update(quiet) {
@@ -391,7 +460,9 @@ function update(quiet) {
   const f = flow(p, cur.settings);
   let liveEdges = 0;
   const { pitch, width } = thread(p.n);
-  const line = threads(p, f, refs.edges, pitch);
+  const pinky = p.pink !== undefined;
+  const way = pinky ? pinkPath(p, cur.settings) : undefined;
+  const line = threads(p, f, refs.edges, pitch, way);
   refs.edges.forEach((e, i) => {
     const c = f.out[e.id][e.side];
     const live = c > 0;
@@ -405,7 +476,9 @@ function update(quiet) {
     e.white.setAttribute('d', line.out[i].white || 'M0 0');
     e.pink.setAttribute('d', line.out[i].pink || 'M0 0');
     e.white.setAttribute('stroke-width', width.toFixed(2));
-    e.pink.setAttribute('stroke-width', (width * 1.25).toFixed(2));
+    e.pink.setAttribute('stroke-width', (pinky ? pinkWidth(width) : width * 1.25).toFixed(2));
+    e.rim.setAttribute('d', (pinky && line.out[i].pink) || 'M0 0');
+    e.rim.setAttribute('stroke-width', (pinkWidth(width) + 2.4).toFixed(2));
     e.lbl.setAttribute('class', 'lbl' + (live ? '' : ' off'));
     if (live) {
       e.text.textContent = c;
@@ -415,7 +488,8 @@ function update(quiet) {
     }
   });
   refs.jn.forEach((j, k) => {
-    j.ico.innerHTML = iconFor(cur.settings[k]);
+    // ピンクが行く側（通らない分かれ目には描かない）。1本しか来ていない「半分ずつ」では、その1本の行く左へ
+    j.ico.innerHTML = iconFor(cur.settings[k], pinky && way.includes(j.id) ? (cur.settings[k] === 0 || (cur.settings[k] === 2 && f.inflow[j.id] === 1) ? -1 : 1) : 0);
     j.g.classList.toggle('sel', cur.sel === k);
     j.g.classList.toggle('dead', f.inflow[j.id] === 0);
     j.g.setAttribute('aria-label', '分かれ目' + (k + 1) + '、いまは' + SETTINGS[cur.settings[k]] + '。押すと切りかわります');
@@ -437,7 +511,7 @@ function update(quiet) {
     r.g.classList.toggle('ok', ok);
     r.now.innerHTML = '<tspan>いま</tspan><tspan class="big" dx="1">' + n + '</tspan>';
     const pink = line.at === b.id;
-    if (r.shown !== n || r.pink !== pink) r.coil.innerHTML = coilFor(n, pink);
+    if (r.shown !== n || r.pink !== pink) r.coil.innerHTML = coilFor(n, pink && !pinky) + (pink && pinky ? NOODLE : '');
     r.pink = pink;
     if (r.shown !== n) {
       // 最初の絵では鳴らさない。変わったお椀だけ、左から順に「ぽちゃ」
@@ -448,40 +522,58 @@ function update(quiet) {
       }
       r.shown = n;
     }
-    r.g.setAttribute('aria-label', 'お椀、いま' + n + '本、ほしい' + b.order + '本');
+    r.g.setAttribute('aria-label', 'お椀、いま' + n + '本、ほしい' + b.order + '本' + (pinky ? (p.pink === b.id ? '、ピンクをほしがる子のお椀' : '') + (pink ? '、ピンクが入っている' : '') : ''));
   });
+  const lost = pinky && wrong === 0 && line.at !== p.pink; // 本数は合ったのに、ピンクがよそへ
+  const done = wrong === 0 && !lost;
+  if (refs.kid) {
+    refs.kid.g.classList.toggle('cry', lost);
+    refs.kid.g.classList.toggle('glad', done);
+    refs.kid.say(done ? 'やったー！' : lost ? 'それ、わたしの！' : 'ピンクはわたしの！');
+  }
   const st = $('status');
-  st.classList.toggle('done', wrong === 0);
-  $('statusText').textContent = wrong === 0 ? 'そろいました' : 'あと' + wrong + '椀';
+  st.classList.toggle('done', done);
+  $('statusText').textContent = done ? 'そろいました' : lost ? 'ピンクがまだ' : 'あと' + wrong + '椀';
   // 押した回数は、いまの形までの回数。もどすと1回ぶん、最初からなら0にもどる
   $('count').hidden = game.mode === 'first' || cur.solved;
   $('count').innerHTML = '<b>' + cur.moves + '</b>回／最少 ' + cur.least + '回';
   $('count').classList.toggle('over', cur.moves > cur.least);
   $('btnUndo').classList.toggle('off', !cur.hist.length || cur.solved);
   $('btnReset').classList.toggle('off', cur.solved || cur.settings.every((s, i) => s === p.start[i]));
-  renderInfo(f);
+  renderInfo(f, lost);
   teach(f);
-  if (wrong === 0 && !cur.solved && !quiet) solve();
+  if (done && !cur.solved && !quiet) solve();
 }
-function renderInfo(f) {
+// お椀のふちからはみ出した、ピンクの1本
+// （お椀の字にかからないように、ふちの上を通って、右の外へたれる）
+const NOODLE = ['rim', 'p'].map((c) => '<path class="noodle ' + c + '" d="M-22 -24q6 -10 12 -3t12 -1t12 0q15 -7 19 5q3 9 -1 17q-2 6 3 9"/>').join('');
+// 本数は合ったのに、ピンクがよそのお椀へ行ったときの言葉
+const OOPS = ['本数はぴったり。でもピンクはよその子の口へ', '全部ぴったり。ピンクのほかは', '数は満点なのに、あの子が泣いています', '本数は合っています。ピンクの恨みは深い'];
+function renderInfo(f, lost) {
   const info = $('info');
+  info.classList.toggle('oops', !!lost);
   if (cur.solved) {
     info.textContent = '';
     return;
   }
-  if (game.mode === 'first' && !cur.moves) {
-    info.textContent = 'お椀の「ほしい」本数に分ける';
-    return;
-  }
-  if (cur.sel < 0) {
-    info.textContent = '丸い分かれ目を押すと、流れがかわる';
-    return;
-  }
+  const pinky = cur.p.pink !== undefined;
+  // ピンクの1本では、きまりの1行をいつも下に出しておく
+  const say = (text) => {
+    info.textContent = text;
+    if (pinky) {
+      const rule = document.createElement('small');
+      rule.textContent = 'ピンクは「半分ずつ」だと右へ行く';
+      info.append(rule);
+    }
+  };
+  if (lost) return say(OOPS[cur.moves % OOPS.length]);
+  if (game.mode === 'first' && !cur.moves) return say(pinky ? '本数を合わせて、ピンクをあの子へ' : 'お椀の「ほしい」本数に分ける');
+  if (cur.sel < 0) return say('丸い分かれ目を押すと、流れがかわる');
   const j = refs.jn[cur.sel];
   const n = f.inflow[j.id];
   const s = cur.settings[cur.sel];
   const [a, b] = split(n, s);
-  info.textContent = n ? SETTINGS[s] + '：左' + a + '・右' + b : SETTINGS[s] + '（まだ流れてこない）';
+  say(n ? SETTINGS[s] + '：左' + a + '・右' + b : SETTINGS[s] + '（まだ流れてこない）');
 }
 
 // ---------- 手びき（はじめての人だけ） ----------
@@ -517,7 +609,7 @@ function teach(f) {
   }
   g = el('g', { id: 'guide' }, board);
   const { x, y } = refs.pos[refs.jn[0].id];
-  if (cur.solved) return word(x, y - 48, '半分ずつ。左が1本多い', g);
+  if (cur.solved) return word(x, y - 48, game.pink ? '半分ずつだと、ピンクは右' : '半分ずつ。左が1本多い', g);
   word(x + 36, y, keys ? 'Space を押す' : cur.moves ? 'もう一度' : '押してみる', g, true);
   if (keys) return;
   const h = el('g', { class: 'hand', transform: 'translate(' + (x + 11) + ' ' + (y + 11) + ')' }, g);
@@ -585,6 +677,16 @@ function solve() {
     publishRecord();
     g.time = (g.time || 0) + t;
     postResult('流しそうめん ' + (g.keep ? 'Lv.' + g.level + 'のまま' : 'どんどん遊ぶ Lv.' + g.level + 'まで') + '\n' + g.cleared + '問、ぴったり分けました' + (g.least ? '（最少の手で' + g.least + '問）' : ''), picture('Lv.' + g.level, [g.cleared + '問 ぴったり', fmtClock(g.time)]));
+  } else if (g.mode === 'pink') {
+    g.cleared++;
+    if (result.least) g.least = (g.least || 0) + 1;
+    g.time = (g.time || 0) + t;
+    if (!g.keep) {
+      pinkLv = g.level + 1;
+      lsSet(SLUG + ':pinklv', String(pinkLv));
+    }
+    publishRecord();
+    postResult('流しそうめん ピンクの1本 Lv.' + g.level + (g.keep ? 'のまま' : 'まで') + '\n' + g.cleared + '問、ピンクを届けました' + (g.least ? '（最少の手で' + g.least + '問）' : ''), picture('Lv.' + g.level, ['ピンクも ぴったり', g.cleared + '問・' + fmtClock(g.time)]));
   }
   update(true);
   snd.chime();
@@ -603,6 +705,10 @@ function next() {
     if (g.results.length >= 3) return dailyDone();
     g.idx++;
     return startPuzzle(dailyPuzzle(g.date, g.idx));
+  }
+  if (g.mode === 'pink') {
+    if (!g.keep) g.level++;
+    return startPuzzle(pinkPuzzle(g.base, g.level, g.cleared));
   }
   if (g.keep) return startPuzzle(endlessPuzzle(g.base, g.level, g.cleared));
   g.level++;
@@ -668,9 +774,10 @@ function showSolved(result) {
     if (over > 0 && innerHeight > 460) board.style.transform = 'translateY(' + -Math.ceil(over) + 'px)';
   };
   if (g.mode === 'first') {
-    const to = g.then === startDaily ? '今日の問題へ' : g.then === startEndless ? 'どんどん遊ぶへ' : 'タイトルへ';
-    return put('そろいました', '<p>どのお椀も「ほしい」本数なら完成。</p>', go(to));
+    const to = g.then === startDaily ? '今日の問題へ' : g.then === startEndless ? 'どんどん遊ぶへ' : g.then === startPink ? '本番へ' : 'タイトルへ';
+    return put('そろいました', g.pink ? '<p>本数がぴったりで、<br />ピンクがあの子に届けば完成。</p>' : '<p>どのお椀も「ほしい」本数なら完成。</p>', go(to));
   }
+  if (g.mode === 'pink') return put('レベル' + g.level + ' そろいました', statLine(result), go(g.keep ? '次の問題へ' : 'レベル' + (g.level + 1) + 'へ', stop));
   if (g.mode === 'daily') {
     if (g.results.length >= 3) return retry ? put('そろいました', statLine(result), go('3問の結果へ', retry)) : dailyDone();
     return put('そろいました', statLine(result), go('次の問題へ', retry));
@@ -737,6 +844,7 @@ function help(fromTitle) {
     '<h2 id="sheetTitle">遊び方</h2><div class="ways">' + ways() + '</div><ul class="words">' +
       '<li>丸い分かれ目を押すたびにこの3つがかわる。割りきれないときは、左が1本多い。</li>' +
       '<li>合わさると足し算。</li>' +
+      '<li>「ピンクの1本」では、ピンクもほしがる子のお椀へ。ピンクは「半分ずつ」だと、いつも右（少ないほう）へ。1本しか来ないときは、その1本の行く左へ。</li>' +
       '<li>どのお椀も「ほしい」本数になれば完成。押す前に頭の中で流して、最少の回数をねらう。</li>' +
       '<li class="keys">キー：←→ 分かれ目をえらぶ、Space 切りかえ、Z もどす、R 最初から、M 音</li>' +
       '</ul><div class="btns"><button class="btn primary" data-act="ok">とじる</button>' +
@@ -755,6 +863,7 @@ $('btnSound').addEventListener('click', toggleSound);
 $('goHelp').addEventListener('click', () => help(true));
 $('goDaily').addEventListener('click', () => begin(startDaily));
 $('goEndless').addEventListener('click', () => begin(startEndless));
+$('goPink').addEventListener('click', startPink);
 $('paceSeg').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;

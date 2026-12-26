@@ -819,6 +819,7 @@
       }
     </style>
     <link rel="stylesheet" href="yume.css" />
+    <link rel="stylesheet" href="kakusu.css" />
     <link rel="stylesheet" href="poster.css" />
     <link rel="stylesheet" href="title.css" />
     <script src="phrase.js" defer></script>
@@ -841,6 +842,7 @@
         <div class="poster-menu">
           <button class="poster-btn main" data-act="start" data-svc="yomi" aria-label="よみ放題＋を解約しに行く" aria-describedby="recYomi"><b>1社目 よみ放題＋</b><span id="recYomi"></span></button>
           <button class="poster-btn" data-act="start" data-svc="yume" aria-label="ゆめの定期便を解約しに行く" aria-describedby="recYume"><b>2社目 ゆめの定期便</b><span id="recYume"></span></button>
+          <button class="poster-btn" data-act="kkOpen" aria-label="出口をかくす係になる" aria-describedby="recKk"><b>出口をかくす係になる</b><span id="recKk"></span></button>
           <div class="poster-row">
             <button class="poster-link" id="goHelp">遊び方</button>
           </div>
@@ -855,6 +857,8 @@
             <dd>本が読み放題。やさしそうなボタンがたくさんあります。</dd>
             <dt><span>ゆめの定期便</span><span>¥600</span></dt>
             <dd>毎晩1本、夢がとどきます。さめるまでが解約です。</dd>
+            <dt><span>出口をかくす係</span><span>5日間</span></dt>
+            <dd>こんどは、あなたが解約しにくい画面を作ります。作った画面は友だちに送れます。</dd>
           </dl>
           <button class="rules-go" id="rulesGo">とじる</button>
         </div>
@@ -1505,7 +1509,7 @@
           case 'toTitle':
             return showTitle();
           default:
-            return yumeAct(a, el);
+            return a.startsWith('kk') ? kkAct(a, el) : yumeAct(a, el);
         }
       }
       document.addEventListener('click', (e) => {
@@ -1519,7 +1523,7 @@
       document.addEventListener('keydown', (e) => {
         const k = e.key;
         const onControl = e.target.closest && e.target.closest('button, input, label');
-        const scroller = state === 'play' ? page : paper;
+        const scroller = state === 'kk' ? kkScroller() : state === 'play' ? page : paper;
         if (k === 'ArrowDown' || k === 'ArrowUp' || k === 'PageDown' || k === 'PageUp') {
           e.preventDefault();
           const step = k.startsWith('Page') ? 600 : 70;
@@ -1589,6 +1593,7 @@
         app.dataset.screen = 'title';
         document.getElementById('recYomi').textContent = bestText('best') || '¥980';
         document.getElementById('recYume').textContent = bestText('yume-best') || '¥600';
+        document.getElementById('recKk').textContent = kkTitleText();
         titleEl.querySelector('h1').focus({ preventScroll: true });
       }
       function start(which) {
@@ -1687,8 +1692,11 @@
 
     </script>
     <script src="yume.js"></script>
+    <script src="kakusu-logic.js"></script>
+    <script src="kakusu.js"></script>
     <script>
       showTitle();
+      kkArrive();
     </script>
   </body>
 </html>

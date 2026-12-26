@@ -46,7 +46,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:sekken-suberi', min: 4, feel: 'action', laugh: true, say: { hitori: '石けん1個で、銭湯の全員をすべらせます。', futari: '1回ずつ交代で。何人すべるか、先に言ってから。', minna: '交代で1回ずつ。いちばん多くすべらせた人の勝ち。' } },
   { ref: 'game:jubako-zume', min: 5, feel: 'think', say: { hitori: 'おせちのカードを縦と横の役がそろうようにつめます。' } },
   { ref: 'game:yofuke-oden', min: 10, feel: 'think', calm: true, say: { hitori: '出した具で常連の思い出す話が変わります。1晩で6つまで。' } },
-  { ref: 'game:kaiyaku', min: 10, feel: 'think', laugh: true, say: { hitori: '解約ボタンをさがすゲーム。980円を取りもどします。', futari: '1人が押して、1人が横から止めます。', minna: '大きい画面で。「そこじゃない」と言う係が多いほど楽しめます。' } },
+  { ref: 'game:kaiyaku', min: 10, feel: 'think', laugh: true, say: { hitori: '解約ボタンをさがすゲーム。980円を取りもどします。', futari: '1人が解約しにくい画面を作り、もう1人が解約します。', minna: '大きい画面で。「そこじゃない」と言う係が多いほど楽しめます。' } },
   { ref: 'game:ichiman-nen', min: 6, feel: 'watch', calm: true, say: { hitori: '1ぴきかいて島に放し、1万年ながめます。', futari: '1人1本ずつ線をかいて、その子の1万年後を見ます。', kodomo: 'かくのは子ども。何に進化するかはだれも知りません。', minna: 'みんなで1本ずつ線を足した子を島に放します。' } },
   { ref: 'game:rakugaki-aruku', min: 5, feel: 'action', laugh: true, say: { hitori: 'かいた線が足になって、みぞや川をこえる動きを覚えます。', kodomo: '体は子どもが、足はおとながかきます。', futari: '1ぴきずつかいて、かけっこで勝負します。', minna: '1人1本ずつ線をたして、1ぴきにします。' } },
   // ---- ことばで遊ぶもの

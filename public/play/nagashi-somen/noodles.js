@@ -15,8 +15,9 @@ export function thread(n) {
  * 盤の1本1本をたどる。edges は { id（親）, side, a, b }（a・b は上と下の点）、f は flow() の結果。
  * もらった束の中の順番を保つので、1本の線は流し口からお椀までつながる。
  * 戻りは edges と同じ順の { white, pink }（SVG の d。流れていなければ空）と、桃色の1本が入ったお椀 at。
+ * path（logic.js の pinkPath）を渡すと、桃色の1本は、束の中の位置ではなく、その道を通る。
  */
-export function threads(p, f, edges, pitch) {
+export function threads(p, f, edges, pitch, path) {
   // 下のノードから見て、左から来る流れを先に並べる
   const first = new Map();
   p.nodes.forEach((nd) => {
@@ -30,9 +31,21 @@ export function threads(p, f, edges, pitch) {
   let node = 0;
   let k = Math.floor(p.n * 0.7);
   const pinkIn = new Map();
+  // 分かれ目で向きがかわる1本は、束の中で場所を入れかえてから分かれる（moved: ノード → [もとの位置, 出る位置]）
+  const moved = new Map();
+  let step = 0;
   while (p.nodes[node].kind !== 'b') {
-    const [l] = f.out[node];
-    const side = k < l ? 0 : 1;
+    const [l, r] = f.out[node];
+    let side = k < l ? 0 : 1;
+    if (path) {
+      side = path[step + 1] === p.nodes[node].l ? 0 : 1;
+      step++;
+      if (l && r) {
+        const to = side ? l : l - 1;
+        moved.set(node, [k, to]);
+        k = to;
+      }
+    }
     if (side) k -= l;
     const e = edges.find((x) => x.id === node && x.side === side);
     pinkIn.set(e, k);
@@ -43,7 +56,16 @@ export function threads(p, f, edges, pitch) {
     const n = f.out[e.id][e.side];
     const child = p.nodes[e.id][e.side ? 'r' : 'l'];
     const from = (e.side ? f.out[e.id][0] : 0) - (f.inflow[e.id] - 1) / 2;
-    const to = first.get(e) - (f.inflow[child] - 1) / 2;
+    const swap = moved.get(child);
+    // 束の中の i 本目が、下のノードで何番めの場所へ行くか
+    const slot = (i) => {
+      const g = first.get(e) + i;
+      if (!swap) return g;
+      const [a, b] = swap;
+      if (g === a) return b;
+      const without = g > a ? g - 1 : g;
+      return without >= b ? without + 1 : without;
+    };
     const ym = (e.a.y + e.b.y) / 2;
     const steps = 14;
     const curve = [];
@@ -62,8 +84,9 @@ export function threads(p, f, edges, pitch) {
     let pink = '';
     for (let i = 0; i < n; i++) {
       let d = '';
+      const to = slot(i) - (f.inflow[child] - 1) / 2;
       for (const [x, y, nx, ny, u] of curve) {
-        const o = (from + i) * pitch * (1 - u) + (to + i) * pitch * u;
+        const o = (from + i) * pitch * (1 - u) + to * pitch * u;
         d += (d ? 'L' : 'M') + f1(x + nx * o) + ' ' + f1(y + ny * o);
       }
       if (pinkIn.get(e) === i) pink = d;

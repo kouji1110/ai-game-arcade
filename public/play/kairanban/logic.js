@@ -5,6 +5,9 @@
 // 問題は「先に全部の家を通る道を1本つくり、それを答えにして、へい・坂・家の決まりを足す」
 // 方法で作るので、かならず回れる。足すたびに「答えとちがう回り方」を探し、
 // それをつぶす決まりを1つ足す。見つからなくなったら、回り方は1とおり。
+//
+// 「おすそわけの日」の町は p.pairs を持つ: { food, from, to, k }。from の家で熱いものを受けとり、
+// そこから k 軒以内に to の家へ届ける。受けとる前に to の家へは入れない。
 (function (root) {
   'use strict';
 
@@ -109,6 +112,27 @@
     return -1;
   }
 
+  // ---- おすそわけ（熱いものを、冷めないうちに） ----
+
+  // いまの道で、ひと組ずつがどうなっているか。
+  // state: 'wait' まだ受けとっていない / 'carry' 持っている（あと left 軒） / 'done' 届けた / 'cold' 冷めた
+  function carry(p, path) {
+    return (p.pairs || []).map((q) => {
+      const a = path.indexOf(q.from);
+      const b = path.indexOf(q.to);
+      if (a < 0) return { state: b < 0 ? 'wait' : 'cold', left: b < 0 ? q.k : 0 };
+      if (b >= 0) return b > a && b - a <= q.k ? { state: 'done', left: q.k - (b - a) } : { state: 'cold', left: 0 };
+      const left = q.k - (path.length - 1 - a);
+      return left > 0 ? { state: 'carry', left } : { state: 'cold', left: 0 };
+    });
+  }
+  function isCold(p, path) {
+    return !!p.pairs && carry(p, path).some((c) => c.state === 'cold');
+  }
+  function far(p, a, b) {
+    return Math.abs(Math.floor(a / p.cols) - Math.floor(b / p.cols)) + Math.abs((a % p.cols) - (b % p.cols));
+  }
+
   // ---- 探索（回り方をさがす） ----
 
   // 探索で調べた場面の数の合計（町づくりに手間をかけすぎないための目安）
@@ -144,6 +168,23 @@
     let capped = false;
     let count = 0;
     let first = null;
+    const pairs = p.pairs && p.pairs.length ? p.pairs : null;
+    const got = pairs ? pairs.map(() => -1) : null; // 受けとったのが、道の何番目か
+
+    // len 番目の家を v にすると、おすそわけがだめになるか
+    function spoils(v, len) {
+      for (let i = 0; i < pairs.length; i++) {
+        const q = pairs[i];
+        if (got[i] < 0) {
+          if (v === q.to) return true;
+        } else if (!vis[q.to] && v !== q.to && got[i] + q.k - len < far(p, v, q.to)) return true;
+        else if (!vis[q.to] && v === q.to && len - got[i] > q.k) return true;
+      }
+      return false;
+    }
+    function pickUp(v, at) {
+      for (let i = 0; i < pairs.length; i++) if (pairs[i].from === v) got[i] = at;
+    }
 
     function dead(head, len) {
       const d = len - 1;
@@ -231,6 +272,7 @@
         if (kd === CHATTY && len !== n - 1) continue;
         if (kd === ABSENT && d < half) continue;
         if (kd === EARLY && d >= half) continue;
+        if (pairs && spoils(v, len)) continue;
         // 先に行ける家が少ないほうから試す
         let s = 0;
         for (let j = 0; j < 4; j++) {
@@ -253,7 +295,9 @@
         vis[v] = 1;
         left[kind[v]]--;
         path[len] = v;
+        if (pairs) pickUp(v, len);
         const stop = rec(v, len + 1, onAvoid && avoid !== null && avoid[len] === v);
+        if (pairs) pickUp(v, -1);
         vis[v] = 0;
         left[kind[v]]++;
         if (stop) return true;
@@ -269,7 +313,9 @@
       left[kind[c]]--;
       path[i] = c;
       if (avoid && avoid[i] !== c) onAvoid = false;
+      if (pairs) pickUp(c, i);
     }
+    if (pairs && isCold(p, prefix)) return { status: 'none', path: null, count: 0, nodes: 0, capped: false };
     rec(prefix[prefix.length - 1], prefix.length, onAvoid);
     work += nodes;
     if (capped) return { status: count > 0 ? 'found' : 'cap', path: first, count, nodes, capped: true };
@@ -280,7 +326,8 @@
 
   // いまの道の先から to へ進めるか。{ ok } か { ok: false, why }
   // why: 'far' となりでない / 'hole' 空き地・町の外 / 'wall' へい / 'slope' 坂の逆向き /
-  //      'visited' もう届けた / 'chatty' 長話はさいご / 'absent' まだ留守 / 'early' もう寝た
+  //      'visited' もう届けた / 'chatty' 長話はさいご / 'absent' まだ留守 / 'early' もう寝た /
+  //      'cold' 持っていたものが冷めたので、先へ行かない / 'yet' まだ受けとっていないのに、待っている家へ
   function tryMove(p, path, to) {
     const g = graph(p);
     const head = path[path.length - 1];
@@ -293,6 +340,11 @@
     if (w === 2) return { ok: false, why: 'wall' };
     if (w === 3) return { ok: false, why: 'slope' };
     if (path.indexOf(to) >= 0) return { ok: false, why: 'visited' };
+    if (p.pairs) {
+      if (isCold(p, path)) return { ok: false, why: 'cold' };
+      const i = p.pairs.findIndex((q) => q.to === to && path.indexOf(q.from) < 0);
+      if (i >= 0) return { ok: false, why: 'yet', pair: i };
+    }
     const delivered = path.length - 1;
     const kd = p.kind[to];
     if (kd === CHATTY && path.length !== p.n - 1) return { ok: false, why: 'chatty' };
@@ -304,6 +356,8 @@
   // 見れば分かる行き止まりだけを知らせる（先まで読んだ答えは教えない）。
   // 返すもの: もう届けられない家のマスの一覧（なければ空）
   function stranded(p, path) {
+    // 冷めたら、ふるえるのは待っている家だけ（先へは進めないので、ほかの家のことは言わない）
+    if (isCold(p, path)) return carry(p, path).flatMap((c, i) => (c.state === 'cold' ? [p.pairs[i].to] : []));
     const g = graph(p);
     const N = p.cols * p.rows;
     const len = path.length;
@@ -369,7 +423,7 @@
   }
 
   function solved(p, path) {
-    return path.length === p.n;
+    return path.length === p.n && !isCold(p, path);
   }
 
   // ヒント。いまの道のままで回れるなら次の1軒、回れないなら「どこまで戻せば回れるか」。
@@ -892,7 +946,129 @@
     return dailySpecs(ymd).map((spec, i) => generate(spec, hashSeed('kairanban-daily-' + ymd + '-' + i)));
   }
 
+  // ---- おすそわけの日の町 ----
+
+  const FOODS = ['oden', 'imo'];
+
+  // レベルごとの町。ふた組（両手がふさがる）は Lv.5 から
+  function osuSpec(level) {
+    const L = Math.max(1, Math.floor(level));
+    const T = [
+      null,
+      { cols: 4, rows: 4, pairs: 1, walls: 8, ease: 12 },
+      { cols: 4, rows: 5, pairs: 1, walls: 10, ease: 18 },
+      { cols: 5, rows: 5, pairs: 1, walls: 12, ease: 24 },
+      { cols: 5, rows: 5, holes: 1, pairs: 1, walls: 12, ease: 30 },
+      { cols: 5, rows: 5, pairs: 2, walls: 12, ease: 24 },
+      { cols: 5, rows: 5, holes: 1, pairs: 2, walls: 12, ease: 32 },
+      { cols: 5, rows: 6, pairs: 2, walls: 14, ease: 40 },
+      { cols: 5, rows: 6, pairs: 2, chatty: true, walls: 14, ease: 45 },
+      { cols: 6, rows: 6, pairs: 2, walls: 18, ease: 55 },
+    ];
+    if (L < T.length) return Object.assign({ level: L }, T[L]);
+    const r = rng(hashSeed('kairanban-osu-spec-' + L));
+    return {
+      level: L,
+      cols: r() < 0.5 ? 5 : 6,
+      rows: 6,
+      holes: Math.floor(r() * 3),
+      pairs: 2,
+      chatty: r() < 0.5,
+      slopes: Math.floor(r() * 3),
+      walls: 18,
+      ease: Math.min(140, 55 + (L - 9) * 6),
+    };
+  }
+
+  // 答えの道から、受けとる家（i番目）と待つ家（j番目）を選ぶ。k = j - i（ぎりぎり）。
+  // まっすぐ行けば着くより遠回りになる組を先に。ふた組のときは、持っている間が重なるようにする
+  function choosePairs(p, count, lastTaken, r) {
+    const sol = p.solution;
+    const last = lastTaken ? p.n - 1 : p.n;
+    const some = [];
+    for (let i = 1; i < last; i++) {
+      for (let j = i + 3; j < Math.min(last, i + 7); j++) {
+        // ひと回り寄り道できるだけの余りがある組を、多めに
+        const spare = j - i - far(p, sol[i], sol[j]);
+        some.push({ i, j, w: spare >= 2 ? 4 : 1 });
+      }
+    }
+    const take = (list) => {
+      let x = r() * list.reduce((a, o) => a + o.w, 0);
+      for (const o of list) if ((x -= o.w) < 0) return o;
+      return list[list.length - 1];
+    };
+    if (!some.length) return null;
+    const one = take(some);
+    const chosen = [one];
+    if (count > 1) {
+      const rest = some.filter((o) => {
+        if (o.i === one.i || o.i === one.j || o.j === one.i || o.j === one.j) return false;
+        return Math.max(o.i, one.i) < Math.min(o.j, one.j);
+      });
+      if (!rest.length) return null;
+      chosen.push(take(rest));
+      chosen.sort((a, b) => a.i - b.i);
+    }
+    return chosen.map((o, n) => ({ food: FOODS[n], from: sol[o.i], to: sol[o.j], k: o.j - o.i }));
+  }
+
+  /** その町の回り方を、limit 個まで数える。pairs を渡すと、その組だけを決まりにする */
+  function routes(p, limit, pairs, cap) {
+    const q = Object.assign({}, p, { pairs: pairs === undefined ? p.pairs : pairs });
+    return search(q, { limit, cap: cap || 6000 }).count;
+  }
+
+  // 決まりが効く町を選ぶ: 回り方が1とおりになるまでへいを足したあと、
+  // 「おすそわけがなかったら何とおりあるか」が多いものほどよい。どの組も要るものにする
+  function osuGenerate(spec, seed) {
+    let best = null;
+    let bestScore = -1;
+    work = 0;
+    for (let attempt = 0; attempt < 30; attempt++) {
+      if (best && (bestScore >= 1000 || work > WORK_LIMIT * 5)) break;
+      const r = rng((seed + Math.imul(attempt, 0x9e3779b1)) >>> 0);
+      const p = emptyPuzzle(spec.cols, spec.rows);
+      if (spec.holes && !carve(p, spec.holes, r)) continue;
+      const path = randomPath(p, r);
+      if (!path) continue;
+      p.solution = path;
+      p.start = path[0];
+      p.pairs = choosePairs(p, spec.pairs, spec.chatty, r);
+      if (!p.pairs) continue;
+      CACHE.delete(p);
+      constrain(p, Object.assign({ unique: true }, spec), r);
+      const without = routes(p, 12, null);
+      // ふた組: 片方をなくしても、回り方がふえること
+      const both = p.pairs.length < 2 || p.pairs.every((x, i) => routes(p, 2, [p.pairs[1 - i]]) > 1);
+      // 1000 以上 = 文句なし（なければ4とおり以上、答えは1とおり、どちらの組も要る）
+      const score = without + (p.unique ? 100 : 0) + (both ? 50 : 0) + (p.unique && both && without >= 4 ? 1000 : 0);
+      if (score > bestScore) {
+        best = p;
+        bestScore = score;
+      }
+    }
+    if (!best) {
+      // ここには来ないはずだが、念のため: 小さな町の答えで
+      best = generate({ cols: spec.cols, rows: spec.rows }, seed);
+      best.pairs = choosePairs(best, 1, false, rng(seed));
+    }
+    best.seed = seed >>> 0;
+    best.work = work;
+    return best;
+  }
+
+  // n = 同じレベルの何問目か
+  function osuPuzzle(level, n) {
+    return osuGenerate(osuSpec(level), hashSeed('kairanban-osu-' + level + (n ? '-' + n : '')));
+  }
+
   const api = {
+    carry,
+    routes,
+    osuSpec,
+    osuGenerate,
+    osuPuzzle,
     NORMAL,
     CHATTY,
     ABSENT,

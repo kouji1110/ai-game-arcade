@@ -17,6 +17,9 @@ export interface SomenPuzzle {
   start: number[];
   solution: number[];
   nSolutions: number;
+  /** ピンクの1本: ほしがるお椀のノード番号と、本数だけの答えの数 */
+  pink?: number;
+  nCounts?: number;
 }
 export function mulberry32(a: number): () => number;
 export function hash32(n: number): number;
@@ -30,7 +33,7 @@ export function flow(p: SomenPuzzle, settings: number[]): { inflow: number[]; ou
 export function bowls(p: SomenPuzzle): SomenNode[];
 export function bowlCounts(p: SomenPuzzle, settings: number[]): number[];
 export function isSolved(p: SomenPuzzle, settings: number[]): boolean;
-export function countSolutions(p: SomenPuzzle, cap?: number): number;
+export function countSolutions(p: SomenPuzzle, cap?: number, each?: (settings: number[]) => void): number;
 export function findSolution(p: SomenPuzzle): number[] | null;
 export function generate(seed: number, level: number, opts?: { legacy?: boolean; effort?: boolean }): SomenPuzzle;
 export function firstPuzzle(): SomenPuzzle;
@@ -42,3 +45,8 @@ export function dailyBase(ymd: string): number;
 export const BANDS: [number, number][];
 export function dailyPuzzle(ymd: string, i: number): SomenPuzzle;
 export function endlessPuzzle(base: number, level: number, n?: number): SomenPuzzle;
+export function pinkPath(p: SomenPuzzle, settings: number[]): number[];
+export function isSolvedPink(p: SomenPuzzle, settings: number[]): boolean;
+export function pinkParams(level: number): { J: number; B: number; mNodes: number; merges: number; floor: number; most: number; cross: number; N: number[] };
+export function pinkPuzzle(base: number, level: number, n?: number): SomenPuzzle;
+export function firstPinkPuzzle(): SomenPuzzle;

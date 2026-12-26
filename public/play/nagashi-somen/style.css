@@ -34,6 +34,11 @@ svg { display: block; }
 #title .poster-btn { background: #fff; color: var(--deep); }
 #title .poster-btn.main { background: var(--deep); color: var(--pink); }
 #title .poster-btn b { font-size: 20px; }
+/* レベルで遊ぶ2つは、横にならべる（ポスターを小さくしない） */
+#title .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#title .pair .poster-btn { flex-direction: column; justify-content: center; gap: 0; padding: 6px 8px; text-align: center; }
+#title .pair .poster-btn b { font-size: 18px; }
+#title .pair .poster-btn span { font-size: 12px; text-align: center; }
 #fromSeg button { min-width: 44px; padding: 0 6px; }
 #title .poster-head h1 { font-size: min(13.8vw, 14.5vmin, 88px); }
 @media (min-aspect-ratio: 1/1) { #title .poster-head h1 { font-size: min(6.3vw, 14.5vmin, 88px); } }
@@ -77,6 +82,34 @@ svg { display: block; }
 #board .src text { font-size: 19px; }
 #board .src text .n { font-size: 27px; }
 
+.tube .rim { stroke: var(--deep); }
+.jn .ico .pk { stroke: var(--rose); stroke-width: 4; }
+
+/* ---------- ピンクの1本 ---------- */
+#title .poster-btn#goPink { background: var(--pink); color: var(--deep); }
+.bowl.wants .band { stroke: var(--rose); stroke-width: 4.5; }
+.bowl .coil .noodle { fill: none; stroke-linecap: round; }
+.bowl .coil .noodle.rim { stroke: var(--deep); stroke-width: 8; }
+.bowl .coil .noodle.p { stroke: var(--rose); stroke-width: 4.6; }
+.kid { pointer-events: none; }
+.kid .hair { fill: var(--deep); }
+.kid .face { fill: #fff; }
+.kid .eyes { fill: none; stroke: var(--deep); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.kid .eyes.wait { stroke-width: 3.4; }
+.kid .eyes.lost, .kid .eyes.got, .kid.cry .eyes.wait, .kid.glad .eyes.wait { display: none; }
+.kid.cry .eyes.lost, .kid.glad .eyes.got { display: inline; }
+.kid .mouth { fill: var(--rose); stroke: var(--deep); stroke-width: 1.6; }
+.kid .sticks { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; }
+.kid .bubble rect, .kid .bubble path { fill: var(--pink); }
+#board .kid .bubble text { fill: var(--deep); font-size: 14px; }
+.kid.cry .bubble rect, .kid.cry .bubble path { fill: #fff; }
+.kid.cry .kid-body { animation: stamp 0.45s infinite alternate; }
+.kid.glad .kid-body { animation: stamp 0.3s 5 alternate; }
+@keyframes stamp { from { transform: translateX(-2px) rotate(-6deg); } to { transform: translateX(2px) rotate(6deg); } }
+.info small { display: block; font-size: 13px; color: var(--pink); }
+.info.oops { color: var(--pink); }
+.info:has(small) { flex-direction: column; }
+
 /* 分かれ目 */
 .jn { cursor: pointer; outline: none; }
 .jn .hit { fill: transparent; }
@@ -85,7 +118,7 @@ svg { display: block; }
 .jn .ring { fill: none; stroke: var(--rose); stroke-width: 4.5; opacity: 0; }
 .jn.sel .ring, .jn:focus-visible .ring { opacity: 1; }
 .jn .ico { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-.jn .ico .dim { stroke: #4d7a63; }
+.jn .ico .dim { stroke: #3a604d; }
 .jn.dead .disc { fill: var(--gutter); stroke: #6db58f; }
 .jn.dead .ico { stroke: #cfe7da; }
 .mg circle { fill: #277f53; }
@@ -153,6 +186,7 @@ svg { display: block; }
 @media (max-height: 460px) and (min-aspect-ratio: 1/1) {
   .sheet.clear { justify-content: flex-end; }
   .sheet.clear .sheet-card { max-width: 300px; }
+  .sheet.clear .btns .btn { white-space: nowrap; padding-inline: 8px; font-size: 15px; }
   .sheet.page .sheet-card { max-width: 420px; margin-left: 48%; }
   .big-bowl { padding: 18px 16px 22px; }
 }

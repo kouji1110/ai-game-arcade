@@ -5,6 +5,9 @@
   'use strict';
 
   const TOWNS = {
+    // おすそわけの日: 右へ出ておでんを受けとり、3軒のうちに、下の段のじいちゃんへ。
+    // 先に下へ行くと「まだ？」と言われる。1本でかけば分かる
+    osusowake: { cols: 3, rows: 2, start: 0, solution: [0, 1, 2, 5, 4, 3], pairs: [{ food: 'oden', from: 1, to: 4, k: 3 }], label: 'おすそわけ', line: 'おでんは冷めないうちに' },
     // 右へ、右へとのばしていけば、ひと回りできる
     home: { cols: 3, rows: 2, start: 0, solution: [0, 1, 2, 5, 4, 3], label: 'はじめの町', line: '全部の家に1回ずつ' },
     // となりの紫の家へ行きたくなる。先に行こうとすると、ことわられる
@@ -38,7 +41,8 @@
       n,
       half: Math.ceil((n - 1) / 2),
       solution: t.solution.slice(),
-      rules: type === 'home' ? [] : [type],
+      pairs: t.pairs,
+      rules: type === 'home' || t.pairs ? [] : [type],
       tiny: type,
       label: t.label,
       line: t.line,

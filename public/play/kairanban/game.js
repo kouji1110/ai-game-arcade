@@ -40,6 +40,10 @@
   let keepN = 0; // このままのとき、同じレベルの何問目か（0から）
   let seen = load('seen', []);
   if (!Array.isArray(seen)) seen = [];
+  // おすそわけの日は、レベルを別に数える
+  let osuBest = int(load('osu-best', 0), 0, 0);
+  let osuLevel = Math.min(int(load('osu-level', 1), 1, 1), osuBest + 1); // つぎに遊ぶ町
+  let osuNow = 1; // いま遊んでいる町
 
   // ---- 日付と、続けた日数（数え方と文言は src/lib/daily.ts と同じ） ----
   function todayJST() {
@@ -95,6 +99,7 @@
   function publishRecord() {
     const parts = [];
     if (best > 0) parts.push('Lv.' + best + 'まで回った');
+    if (osuBest > 0) parts.push('おすそわけ Lv.' + osuBest);
     const t = dailyLog[todayJST()];
     if (t) parts.push('今日 ' + fmtTime(t.ms));
     const st = streak();
@@ -137,6 +142,11 @@
     early: { name: '早寝の家', chip: '半分まで', text: '町の半分に届けるころ、寝てしまいます。その前に行きます。' },
   };
   const ORDER = ['wall', 'chatty', 'slope', 'absent', 'early'];
+  // おすそわけの日の、熱いものと、待っている人
+  const DISH = {
+    oden: { name: 'おでん', who: 'じいちゃん', got: 'おでんを受けとりました。あつあつ！', thanks: 'じいちゃん「あつっ。うまい」', yet: 'じいちゃん「おでんはまだ？」', cold: 'じいちゃん「ぬるい」。おでんが冷めました' },
+    imo: { name: '焼きいも', who: 'ばあちゃん', got: '焼きいもを受けとりました。ほっかほか！', thanks: 'ばあちゃん「まあ、ほくほく」', yet: 'ばあちゃん「焼きいもはまだ？」', cold: 'ばあちゃん「ただのいもだね」。焼きいもが冷めました' },
+  };
   const WHY = {
     far: 'となりの家へ、1軒ずつ進みます',
     edge: 'そっちは町の外です',
@@ -147,6 +157,8 @@
     chatty: '長話の家はいちばんさいごに',
     absent: 'まだ留守です。半分と\u2060どけると帰ってきます',
     early: 'もう寝てしまいました。半分までに行く家です',
+    cold: '冷めたままでは行けません。「1手もどす」を押す',
+    yet: '',
   };
 
   // ---- 町の用意（同じ番号なら同じ町。先に作っておくと待たせない） ----
@@ -174,7 +186,7 @@
 
   // ---- いまの状態 ----
   let screen = 'title';
-  let mode = 'endless'; // 'endless' | 'daily'
+  let mode = 'endless'; // 'endless' | 'daily' | 'osu'
   let run = null; // 今日の3町内: { ymd, index, times: [], hints }
   let puzzle = null;
   let board = null;
@@ -233,7 +245,7 @@
     if (showing && stuck.size && path.length > 1) {
       return HAND.show({ key: 'undo', at: () => $('btnUndo') });
     }
-    if (showing && path.length === 1 && (!puzzle.tiny || puzzle.tiny === 'home')) {
+    if (showing && path.length === 1 && (!puzzle.tiny || puzzle.tiny === 'home' || puzzle.tiny === 'osusowake')) {
       const way = puzzle.solution.slice(0, 3);
       return HAND.show({ key: 'go', at: HAND.touch ? () => way.map(board.pointOf) : () => board.svg.querySelector('.tile[data-c="' + way[1] + '"]') });
     }
@@ -241,10 +253,61 @@
   }
 
   // ---- 文の表示 ----
+  /** 持ちもの。町の上に、ひと組ずつ大きく */
+  function renderHands() {
+    const el = $('hands');
+    const pairs = puzzle.pairs || [];
+    el.hidden = !pairs.length;
+    if (el.childElementCount !== pairs.length || el.dataset.town !== String(townNo)) {
+      el.dataset.town = String(townNo);
+      el.innerHTML = '';
+      pairs.forEach((q) => {
+        const d = DISH[q.food];
+        const li = document.createElement('li');
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.innerHTML = '<span class="hand-art">' + B.mono(q.food) + '</span><span class="hand-words"><span class="hand-to">' + d.who + 'へ</span><span class="hand-state"></span></span>';
+        b.addEventListener('click', () => flash(d.name + 'は、受けとってから' + q.k + '軒のうちに' + d.who + 'の家へ', ''));
+        li.appendChild(b);
+        el.appendChild(li);
+      });
+    }
+    G.carry(puzzle, path).forEach((s, i) => {
+      const q = pairs[i];
+      const li = el.children[i];
+      li.className = s.state + (s.state === 'carry' && s.left === 1 ? ' last' : '');
+      const html = s.state === 'wait' ? q.k + '軒以内' : s.state === 'carry' ? 'あと<b>' + s.left + '</b>軒' : s.state === 'done' ? 'とどいた' : '冷めた';
+      li.querySelector('.hand-state').innerHTML = html;
+      li.querySelector('button').setAttribute('aria-label', DISH[q.food].name + 'を' + DISH[q.food].who + 'へ。' + li.querySelector('.hand-state').textContent);
+      li.querySelectorAll('.steam path').forEach((p, n) => (p.style.opacity = s.state === 'cold' || s.state === 'done' ? 0 : n < Math.ceil((3 * s.left) / q.k) ? 1 : 0));
+    });
+  }
+  const coldDish = () => (puzzle.pairs ? G.carry(puzzle, path).findIndex((c) => c.state === 'cold') : -1);
+  function osuMsg() {
+    const s = G.carry(puzzle, path);
+    const cold = coldDish();
+    if (cold >= 0 && badFrom <= 0 && hintCell < 0) return [DISH[puzzle.pairs[cold].food].cold, 'warn'];
+    if (badFrom > 0 || hintCell >= 0 || stuck.size) return null;
+    const i = s.findIndex((c) => c.state === 'carry' && c.left === 1);
+    if (i >= 0) return ['つぎが' + DISH[puzzle.pairs[i].food].who + 'の家でないと、冷めます', 'warn'];
+    if (s.length > 1 && s.every((c) => c.state === 'carry')) return ['2つ持ちました。どちらも冷めるまえに', ''];
+    const held = s.findIndex((c) => c.state === 'carry');
+    if (held >= 0) return [DISH[puzzle.pairs[held].food].name + 'が冷める前に' + DISH[puzzle.pairs[held].food].who + 'の家へ', puzzle.tiny ? 'teach' : ''];
+    if (path.length === 1) {
+      if (puzzle.pairs.length > 1) return ['ふたりにあついまま届けます', ''];
+      const d = DISH[puzzle.pairs[0].food];
+      return [d.name + 'を受けとって、' + d.who + 'の家へ', puzzle.tiny ? 'teach' : ''];
+    }
+    return null;
+  }
   function baseMsg() {
     const left = puzzle.n - path.length;
+    if (puzzle.pairs && !solved) {
+      const own = osuMsg();
+      if (own) return own;
+    }
     if (puzzle.tiny) {
-      if (solved) return ['全部の家にとどけた！', 'good'];
+      if (solved) return [puzzle.pairs ? '熱いうちに届いた！' : '全部の家にとどけた！', 'good'];
       if (stuck.size) return ['ふるえている家にもう行けない', 'warn'];
       if (puzzle.tiny === 'home' && path.length === 1) return [FIRST_LINE, 'teach'];
       if (puzzle.tiny === 'absent' && path.length - 1 >= puzzle.half) return ['半分とどけたら、帰ってきた', 'teach'];
@@ -287,13 +350,14 @@
     const d = path.length - 1;
     const m = p.n - 1;
     const timed = p.rules.includes('absent') || p.rules.includes('early');
-    board.update({ path, stranded: stuck, home: d >= p.half, hintCell, badFrom, solved });
+    board.update({ path, stranded: stuck, home: d >= p.half, hintCell, badFrom, solved, carry: G.carry(p, path) });
     $('ptext').innerHTML = 'とどけた <b>' + d + '</b>/' + m + '軒';
     $('phalf').textContent = !timed ? '' : d >= p.half ? '半分とどけた' : '半分まで あと' + (p.half - d) + '軒';
     $('pfill').style.width = (d / m) * 100 + '%';
     $('ptick').hidden = !timed;
     $('ptick').style.left = (p.half / m) * 100 + '%';
     if (!flashTimer) showMsg.apply(null, baseMsg());
+    renderHands();
     showHints();
     $('btnUndo').textContent = restore ? '取り消す' : '1手もどす';
     $('btnUndo').classList.toggle('nudge', stuck.size > 0 && !restore);
@@ -311,9 +375,9 @@
       return;
     }
     $('btnNext').hidden = !solved;
-    $('btnAgain').hidden = !solved || mode !== 'endless';
+    $('btnAgain').hidden = !solved || mode === 'daily';
     if (!solved) return;
-    if (mode === 'endless') $('btnNext').textContent = 'つぎの町へ';
+    if (mode !== 'daily') $('btnNext').textContent = 'つぎの町へ';
     else $('btnNext').textContent = run.index < 2 ? run.index + 2 + '丁目へ' : '結果を見る';
   }
 
@@ -339,7 +403,9 @@
     const fresh = ORDER.filter((t) => p.rules.includes(t) && !seen.includes(t));
     const label = $('label').textContent;
     const sub = $('sublabel').textContent;
-    queue = (mode === 'daily' && novice() ? ['home'] : []).concat(fresh.filter((t) => F.types.includes(t)));
+    queue = (mode !== 'endless' && novice() ? ['home'] : [])
+      .concat(mode === 'osu' && !seen.includes('osusowake') ? ['osusowake'] : [])
+      .concat(fresh.filter((t) => F.types.includes(t)));
     then = () => {
       then = null;
       $('label').textContent = label;
@@ -378,9 +444,11 @@
     save('rules', 1);
     nextTiny();
   }
+  let townNo = 0;
   function layPuzzle(p) {
     const slide = !!p.tiny || !!(puzzle && puzzle.tiny);
     puzzle = p;
+    townNo++;
     path = [p.start];
     stuck = new Set();
     solved = false;
@@ -402,8 +470,22 @@
     }
     $('board').setAttribute('aria-label', '町の地図。たて' + p.rows + '軒、よこ' + p.cols + '軒');
     renderLegend();
+    $('play').classList.toggle('osu', !!p.pairs);
     setBar();
     refresh();
+  }
+  function osuPuzzle(lv) {
+    return cached('O' + lv, () => G.osuPuzzle(lv));
+  }
+  function startOsu(lv) {
+    mode = 'osu';
+    run = null;
+    osuNow = lv;
+    showPlay();
+    $('label').textContent = 'Lv.' + lv;
+    $('sublabel').textContent = 'おすそわけ';
+    startPuzzle(osuPuzzle(lv));
+    warm(() => osuPuzzle(lv + 1));
   }
   function showPlay() {
     screen = 'play';
@@ -447,7 +529,8 @@
   }
   function reject(why, cell, dir) {
     board.bump(dir, cell);
-    flash(WHY[why], 'warn');
+    const waiting = why === 'yet' && puzzle.pairs.find((q) => q.to === cell);
+    flash(waiting ? DISH[waiting.food].yet : WHY[why], 'warn');
     SND.no();
   }
   function changed(kind) {
@@ -459,8 +542,17 @@
       clearTimeout(flashTimer);
       flashTimer = 0;
     }
-    if (path.length === puzzle.n) return win();
+    if (G.solved(puzzle, path)) return win();
     const d = path.length - 1;
+    const news = kind === 'step' && puzzle.pairs ? dishNews() : null;
+    if (news) {
+      clearTimeout(flashTimer);
+      flashTimer = 0;
+      news.sound();
+      refresh();
+      if (news.text) flash(news.text, news.cls);
+      return;
+    }
     if (kind === 'step') {
       const timed = puzzle.rules.includes('absent') || puzzle.rules.includes('early');
       if (timed && d === puzzle.half && puzzle.tiny) {
@@ -479,6 +571,21 @@
       }
     } else SND.undo();
     refresh();
+  }
+  /** いまの1歩で、受けとった・届けた・冷めた */
+  function dishNews() {
+    const now = G.carry(puzzle, path);
+    const was = G.carry(puzzle, path.slice(0, -1));
+    for (let i = 0; i < now.length; i++) {
+      if (now[i].state === was[i].state) continue;
+      const d = DISH[puzzle.pairs[i].food];
+      if (now[i].state === 'cold') return { text: '', sound: SND.no };
+      // あと1軒のときや、小さな町では、下の1行をそのまま出す
+      const quiet = puzzle.tiny || now.some((c) => c.state === 'cold' || (c.state === 'carry' && c.left === 1));
+      if (now[i].state === 'carry') return { text: quiet || now.every((c) => c.state === 'carry') && now.length > 1 ? '' : d.got, cls: '', sound: SND.hint };
+      if (now[i].state === 'done') return { text: quiet ? '' : d.thanks, cls: 'good-line', sound: SND.half };
+    }
+    return null;
   }
   function step(to) {
     const res = G.tryMove(puzzle, path, to);
@@ -592,6 +699,20 @@
       return;
     }
     save('rules', 1);
+    if (mode === 'osu') {
+      osuBest = Math.max(osuBest, osuNow);
+      osuLevel = osuNow + 1;
+      save('osu-best', osuBest);
+      save('osu-level', osuLevel);
+      publishRecord();
+      const what = puzzle.pairs.map((q) => DISH[q.food].name).join('と');
+      postResult(
+        '回覧板 おすそわけの日 Lv.' + osuNow + '（' + puzzle.cols + '×' + puzzle.rows + 'の町）\n' +
+          what + 'を冷まさずに届けた\n' + fmtTime(clock.ms) + '・' + (hints ? 'ヒント' + hints + '回' : 'ヒントなし'),
+        () => root.KairanPhoto.ofTown(puzzle, path, ['おすそわけ Lv.' + osuNow, what + 'も熱いまま', fmtTime(clock.ms)]),
+      );
+      return setBar();
+    }
     if (mode === 'endless') {
       const first = level > best;
       if (first) levelChosen = false;
@@ -659,6 +780,7 @@
   function next() {
     if (!solved) return;
     if (puzzle.tiny) return nextTiny();
+    if (mode === 'osu') return startOsu(osuNow + 1);
     if (mode === 'endless') return pace === 'keep' ? startEndless(level, keepN + 1) : startEndless(level + 1);
     if (run.index < 2) {
       run.index++;
@@ -698,6 +820,7 @@
       '<h2>遊び方</h2><ul class="rules">' +
         '<li>' + B.icon('board') + '<div><b>となりの家へなぞる</b><span>回覧板のある家から線がのびます。</span></div></li>' +
         '<li>' + B.icon('on') + '<div><b>全部の家に1回ずつ</b><span>同じ家は2回通れません。</span></div></li>' +
+        '<li>' + B.mono('oden') + '<div><b>おすそわけの日</b><span>熱いものを受けとったら、書いてある軒数のうちに待っている家へ。</span></div></li>' +
         '<li class="plain"><div><b>戻るとき</b><span>線を逆になぞるか、線の上の家をタップ。もう行けない家ができると、ふるえて知らせます。</span></div></li>' +
         '<li class="plain"><div><b>ヒント</b><span>1つの町に3回。1分たつごとに1回ふえます。</span></div></li>' +
         '</ul><h3>町内の決まり</h3><ul class="rules two">' + ruleRows(ORDER) + '</ul>' +
@@ -765,6 +888,7 @@
     week.hidden = !days.length;
     level = Math.max(1, Math.min(level, reach()));
     if (pace === 'up' && !levelChosen) level = reach();
+    $('osuSub').textContent = osuBest > 0 ? 'つぎは\u00a0Lv.' + osuLevel : 'おでんが冷める前に';
     renderLevel();
     renderSound();
     warm(() => {
@@ -794,6 +918,8 @@
 
   // ---- ボタン ----
   $('btnDaily').addEventListener('click', startDaily);
+  $('btnOsu').addEventListener('click', () => startOsu(osuLevel));
+  $('osuArt').innerHTML = B.mono('oden');
   $('btnEndless').addEventListener('click', () => startEndless(level));
   $('lvDown').addEventListener('click', () => {
     if (level > 1) level--;
@@ -814,7 +940,7 @@
   $('btnReset').addEventListener('click', reset);
   $('btnNext').addEventListener('click', next);
   $('btnSkip').addEventListener('click', skipTiny);
-  $('btnAgain').addEventListener('click', () => startEndless(level, keepN));
+  $('btnAgain').addEventListener('click', () => (mode === 'osu' ? startOsu(osuNow) : startEndless(level, keepN)));
   $('paceSeg').addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;

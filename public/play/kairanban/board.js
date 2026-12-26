@@ -57,6 +57,36 @@
   /** 回覧板。赤い板に、はさんだ紙 */
   const BOARD = '<rect class="plate" x="-20" y="-24" width="40" height="52" rx="4"/><path class="paper" d="M-14 -16H14V22H-14Z"/><path class="clip" d="M-10 -28H10V-16H-10Z"/><path class="lines" d="M-8 -4H8M-8 5H8M-8 14H2"/>';
 
+  // ---- おすそわけの日 ----
+  // 熱いもの（まん中が 0,0、たて 44 くらい）。色が分からなくても、形で分かる: くしのおでん と、横に長い焼きいも
+  const FOOD = {
+    oden:
+      '<path class="stick" d="M0 -24V26"/>' +
+      '<path class="konnyaku" d="M0 -23L12 -7H-12Z"/>' +
+      '<circle class="daikon" cy="1" r="9"/>' +
+      '<path class="chikuwa" d="M-8 11H8V21H-8Z"/>',
+    imo:
+      '<path class="imo" d="M-25 9C-22 -3 -10 -13 3 -14L9 -6 5 -2 12 3 8 9 14 13C2 19 -15 19 -25 9Z"/>' +
+      '<path class="mi" d="M3 -14C13 -15 22 -10 25 -3 24 5 20 11 14 13L8 9 12 3 5 -2 9 -6Z"/>',
+  };
+  // 待っている人（まん中が 0,0、半径 22 くらい）。じいちゃんはめがねと口ひげ、ばあちゃんは頭のおだんご
+  const FACE = {
+    oden:
+      '<path class="hair" d="M-20 -8C-28 -2 -26 8 -18 10ZM20 -8C28 -2 26 8 18 10Z"/><circle class="skin" r="20"/>' +
+      '<g class="line"><circle cx="-8" cy="-3" r="6"/><circle cx="8" cy="-3" r="6"/><path d="M-2 -4H2"/></g>' +
+      '<path class="beard" d="M0 6C-5 3 -12 5 -13 11 -7 12 -3 10 0 8 3 10 7 12 13 11 12 5 5 3 0 6Z"/>',
+    imo:
+      '<circle class="hair" cy="-21" r="9"/><circle class="hair" r="21" cy="-2"/><circle class="skin" cy="4" r="17"/>' +
+      '<g class="line"><path d="M-11 2Q-7 -2 -3 2M3 2Q7 -2 11 2M-6 11Q0 16 6 11"/></g>',
+  };
+  const steam = '<g class="steam"><path d="M-10 -27C-15 -32 -6 -35 -10 -41"/><path d="M1 -29C-4 -34 5 -38 1 -45"/><path d="M12 -27C7 -32 16 -35 12 -41"/></g>';
+  const food = (kind) => '<g class="food ' + kind + '">' + FOOD[kind] + '</g>';
+  const count = (n, x, y) => '<g class="count" transform="translate(' + x + ',' + y + ')"><circle r="13"/><text y="7">' + n + '</text></g>';
+  /** 説明の1行に出す、小さな絵 */
+  function mono(kind, face) {
+    return '<svg class="ico food-ico" viewBox="' + (face ? '-30 -32 60 58' : '-28 -47 56 76') + '" aria-hidden="true">' + (face ? FACE[kind] : steam + food(kind)) + '</svg>';
+  }
+
   function cx(p, c) {
     return (c % p.cols) * U + U / 2;
   }
@@ -106,8 +136,13 @@
       const k = KIND_CLASS[p.kind[c]];
       const poly = (polys[c] = outline(c));
       tiles += '<rect class="tile" data-c="' + c + '" x="' + x + '" y="' + y + '" width="100" height="100"/>';
+      const gift = (p.pairs || []).some((q) => q.from === c || q.to === c);
       houses +=
-        '<g class="house' + (k ? ' ' + k : '') + (c === p.start ? ' start' : '') + '" data-c="' + c + '"' + at(x + 50, y + 50) + '><g class="hs"><path class="fill" d="' + shape(poly) + '"/><path class="edge" d="' + shape(poly) + '"/><circle class="door" cy="6" r="5.500"/></g></g>';
+        '<g class="house' + (k ? ' ' + k : '') + (c === p.start ? ' start' : '') + (gift ? ' gift' : '') + '" data-c="' + c + '"' + at(x + 50, y + 50) + '><g class="hs"><path class="fill" d="' + shape(poly) + '"/><path class="edge" d="' + shape(poly) + '"/><circle class="door" cy="6" r="5.500"/></g></g>';
+      (p.pairs || []).forEach((q, i) => {
+        if (q.from === c) badges += '<g class="give" data-i="' + i + '"' + at(x + 50, y + 50) + '><g class="beat"><g transform="translate(-3,9) scale(.82)">' + steam + food(q.food) + '</g>' + count(q.k, 24, -23) + '</g></g>';
+        if (q.to === c) badges += '<g class="want" data-i="' + i + '"' + at(x + 50, y + 50) + '><g class="beat"><g transform="translate(-4,8) scale(.98)">' + FACE[q.food] + '</g><g class="wish" transform="translate(23,-21)"><circle r="17"/><g transform="scale(.52)">' + food(q.food) + '</g></g></g></g>';
+      });
       if (BADGE[k]) badges += '<g class="badge ' + k + '" data-c="' + c + '"' + at(x + 78, y + 22) + '><g class="beat">' + BADGE[k] + '</g></g>';
       if (c % p.cols < p.cols - 1) {
         if (p.wallR[c]) walls += '<g' + at(x + 100, y + 50) + '>' + wall(45) + '</g>';
@@ -127,7 +162,9 @@
       '<g class="signs">' + signs + '</g>' +
       '<g class="badges">' + badges + '</g>' +
       '<g class="ringpos" visibility="hidden"><path class="ring" d="M6 -44C-24 -48 -46 -28 -45 2S-20 46 6 44 47 20 44 -8 20 -44 -8 -42"/></g>' +
-      '<g class="head"><g class="headdot">' + BOARD + '</g></g>' +
+      '<g class="head"><g class="headdot">' + BOARD + '</g>' +
+      (p.pairs || []).map((q, i) => '<g class="hold" data-i="' + i + '" visibility="hidden"><g class="hold-in"><circle class="bubble" r="27"/><g transform="translate(0,6) scale(.64)">' + steam + food(q.food) + '</g>' + count(q.k, i ? 20 : -20, 17) + '</g></g>').join('') +
+      '</g>' +
       '<g class="stamp" transform="translate(' + W / 2 + ',' + H / 2 + ') rotate(-10) scale(' + f(R / 50) + ')"><g class="land"><circle class="back" r="50"/><circle r="42"/><text y="20">済</text></g></g>';
 
     const pick = (cls) => {
@@ -138,6 +175,37 @@
     const tileEl = pick('.tile');
     const houseEl = pick('.house');
     const badgeEl = pick('.badge');
+    const byPair = (cls) => Array.from(svg.querySelectorAll(cls)).sort((a, b) => a.dataset.i - b.dataset.i);
+    const giveEl = byPair('.give');
+    const wantEl = byPair('.want');
+    const holdEl = byPair('.hold');
+    // 湯気は、残りが少ないほど、少なく、うすく
+    function heat(el, left, k) {
+      el.querySelectorAll('.steam path').forEach((s, i) => (s.style.opacity = i < Math.ceil((3 * left) / k) ? Math.max(0.35, left / k) : 0));
+    }
+    function hands(view, headCell) {
+      (p.pairs || []).forEach((q, i) => {
+        const s = view.carry[i];
+        const got = view.path.includes(q.from);
+        const holding = got && (s.state === 'carry' || s.state === 'cold');
+        giveEl[i].classList.toggle('taken', got);
+        wantEl[i].classList.toggle('done', s.state === 'done');
+        wantEl[i].classList.toggle('cold', s.state === 'cold');
+        const h = holdEl[i];
+        h.setAttribute('visibility', holding ? 'visible' : 'hidden');
+        h.classList.toggle('cold', s.state === 'cold');
+        h.classList.toggle('last', s.state === 'carry' && s.left === 1);
+        if (!holding) return;
+        // いちばん上の段では、下に持つ（町の外にはみ出さないように）。はじの列では内がわへ
+        const col = headCell % p.cols;
+        const top = headCell < p.cols;
+        let x = i ? 36 : -36;
+        if (p.pairs.length === 1 && col === 0) x = 36;
+        h.style.transform = 'translate(' + x + 'px,' + (top ? 38 : -38) + 'px)';
+        h.querySelector('.count text').textContent = s.left;
+        heat(h, s.left, q.k);
+      });
+    }
     const route = svg.querySelector('.route');
     const head = svg.querySelector('.head');
     const ring = svg.querySelector('.ringpos');
@@ -201,6 +269,7 @@
         if (kind === 3) h.classList.toggle('asleep', view.home && !isOn);
         if (badgeEl[c]) badgeEl[c].classList.toggle('done', isOn);
       }
+      if (p.pairs) hands(view, headCell);
       ink(path);
       const from = view.badFrom;
       drawn.forEach((s, i) => s.el.classList.toggle('bad', from > 0 && i >= from));
@@ -289,5 +358,5 @@
     return '<svg class="mini" viewBox="10 10 ' + (p.cols * U - 20) + ' ' + (p.rows * U - 20) + '" aria-hidden="true"><path class="line" d="M' + path.map((c) => cx(p, c) + ' ' + cy(p, c)).join('L') + '"/><circle cx="' + cx(p, path[0]) + '" cy="' + cy(p, path[0]) + '" r="34"/></svg>';
   }
 
-  root.KairanBoard = { create, icon, town, thumb };
+  root.KairanBoard = { create, icon, town, thumb, mono };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

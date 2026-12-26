@@ -1,0 +1,568 @@
+/* 「出口をかくす係」。上の細い帯はゲームのもの、中はよみ放題＋の画面。600 幅の #stage の中で組む */
+#kk {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: #fff3e3;
+  color: #24160f;
+  overflow: hidden;
+}
+#kk button {
+  touch-action: manipulation;
+}
+#kk .kk-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 16px 0 6px;
+  box-sizing: border-box;
+  background: #24160f;
+  color: #fff3e3;
+  font-size: 23px;
+  font-weight: 800;
+  z-index: 4;
+}
+#kk .kk-bar button {
+  min-width: 72px;
+  height: 68px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 22px;
+  font-weight: 700;
+}
+#kk .kk-bar button:focus-visible {
+  outline-color: #fff3e3;
+  outline-offset: -5px;
+}
+#kk .kk-bar b {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 紙1枚の画面（はじまり・結果・とどいた） ---- */
+.kk-sheet {
+  position: absolute;
+  inset: 68px 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 30px 36px 40px;
+  box-sizing: border-box;
+}
+.kk-sheet h1 {
+  font-size: 44px;
+  line-height: 1.3;
+  font-weight: 900;
+  margin: 0 0 14px;
+}
+.kk-sheet p {
+  font-size: 23px;
+  line-height: 1.6;
+  margin: 0 0 18px;
+}
+.kk-new {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 4px 20px;
+  align-items: center;
+  margin: 6px 0 22px;
+  padding: 18px 20px;
+  border-radius: 28px;
+  background: #ffd9bd;
+}
+.kk-new .kk-hand {
+  grid-row: span 2;
+  width: 150px;
+  height: 150px;
+}
+.kk-new b {
+  font-size: 30px;
+  align-self: end;
+}
+.kk-new span {
+  font-size: 22px;
+  line-height: 1.5;
+  align-self: start;
+}
+.kk-go,
+.kk-sub {
+  display: block;
+  width: 100%;
+  min-height: 82px;
+  border: 0;
+  border-radius: 41px;
+  font-size: 27px;
+  font-weight: 900;
+  padding: 12px 20px;
+  margin: 0 0 14px;
+}
+.kk-go {
+  background: #ff5678;
+  color: #24160f;
+  box-shadow: inset 0 -7px 0 rgba(120, 10, 40, 0.28);
+}
+.kk-sub {
+  background: #f6dfc3;
+  color: #24160f;
+}
+.kk-go:active,
+.kk-sub:active {
+  transform: scale(0.985);
+}
+#kk .kk-url {
+  width: 100%;
+  box-sizing: border-box;
+  font-size: 21px;
+  padding: 14px;
+  margin: 0 0 14px;
+  border: 2px solid #24160f;
+  border-radius: 12px;
+}
+
+/* ---- 作る画面 ---- */
+.kk-guests {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 68px;
+  height: 104px;
+  display: flex;
+  background: #ffd9bd;
+}
+.kk-guests button {
+  flex: 1;
+  min-width: 0;
+  max-width: 200px;
+  margin: 0 auto;
+  border: 0;
+  background: none;
+  padding: 4px 2px 6px;
+  font-size: 19px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.kk-guests .kk-hand {
+  display: block;
+  width: 66px;
+  height: 66px;
+  margin: 0 auto -2px;
+}
+.kk-guests button[aria-pressed='true'] {
+  background: #fff3e3;
+}
+.kk-make {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 172px;
+  bottom: 106px;
+  display: grid;
+  grid-template-columns: 1fr 252px;
+}
+.kk-phone {
+  margin: 14px 10px 10px 16px;
+  background: #fff;
+  border-radius: 26px;
+  box-shadow: inset 0 0 0 3px #24160f;
+  padding: 10px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.kk-phone .logo {
+  display: block;
+  font-size: 21px;
+  padding: 4px 4px 10px;
+}
+.kk-mini {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 66px;
+  margin: 0 0 6px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  padding: 5px;
+  box-sizing: border-box;
+}
+.kk-mini.on {
+  box-shadow: 0 0 0 3px #24160f;
+  background: #fff3e3;
+}
+#kk .kk-mini:focus-visible {
+  outline: 4px solid #2d6cdf;
+  outline-offset: -1px;
+}
+.kk-mini > span {
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  font-size: 20px;
+  line-height: 1.25;
+}
+.kk-mini.look0 > span,
+.kk-mini.big > span {
+  width: 100%;
+  background: #ff5a1f;
+  color: #fff;
+  font-weight: 800;
+  border-radius: 12px;
+  padding: 14px 6px;
+  text-align: center;
+}
+.kk-mini.look1 > span,
+.kk-mini.mid > span {
+  border: 2px solid #b9b9c0;
+  border-radius: 12px;
+  color: #444;
+  padding: 10px 18px;
+}
+.kk-mini.look2 > span,
+.kk-mini.tiny > span {
+  color: #8b8b91;
+  font-size: 18px;
+}
+.kk-mini.look3 > span {
+  color: #dcdce0;
+  font-size: 18px;
+}
+.kk-mini.x {
+  position: relative;
+  padding-left: 58px;
+}
+.kk-mini.x::before {
+  content: '出口';
+  position: absolute;
+  left: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 18px;
+  font-weight: 800;
+  background: #ffd9bd;
+  color: #24160f;
+  border-radius: 8px;
+  padding: 4px 6px;
+}
+.kk-lines {
+  width: 100%;
+  height: 96px;
+  background: repeating-linear-gradient(#d2d2d7 0 3px, transparent 3px 11px);
+}
+.kk-books {
+  display: flex !important;
+  gap: 5px;
+  width: 100%;
+  height: 62px;
+}
+.kk-books i {
+  flex: 1;
+  border-radius: 4px;
+}
+.kk-side {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 14px 16px 8px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.kk-side h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 800;
+}
+.kk-side button {
+  flex: none;
+  min-height: 52px;
+  border: 0;
+  border-radius: 14px;
+  background: #f6dfc3;
+  color: #24160f;
+  font-size: 20px;
+  font-weight: 800;
+  padding: 6px 10px;
+  text-align: left;
+  line-height: 1.25;
+}
+.kk-side button:disabled {
+  opacity: 0.38;
+}
+.kk-side button[aria-pressed='true'] {
+  background: #24160f;
+  color: #fff3e3;
+}
+.kk-side .kk-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.kk-side .kk-two button {
+  text-align: center;
+}
+.kk-word {
+  display: grid;
+  grid-template-columns: 50px 1fr 50px;
+  gap: 4px;
+  align-items: center;
+  background: #fff;
+  border-radius: 14px;
+  text-align: center;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+#kk .kk-word button {
+  text-align: center;
+  padding: 0;
+  font-size: 24px;
+}
+.kk-open {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+}
+.kk-open .kk-go {
+  margin: 0;
+}
+
+/* ---- 本物の大きさのページ ---- */
+.kk-page {
+  position: absolute;
+  inset: 68px 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #fff;
+  color: #222;
+}
+.kk-page .svc {
+  position: relative;
+}
+.kk-page main {
+  padding: 24px 26px 60px;
+}
+.kk-page.watch {
+  overflow: hidden;
+  bottom: 214px;
+}
+.kk-row {
+  margin: 0 0 64px;
+}
+.kk-row .cta {
+  margin: 0;
+}
+.kk-row .mid {
+  display: block;
+  margin: 0 auto;
+  min-height: 66px;
+  border: 2px solid #c9c9cf;
+  border-radius: 14px;
+  background: #fff;
+  color: #444;
+  font-size: 22px;
+  padding: 14px 34px;
+}
+.kk-row .tiny {
+  display: block;
+  margin: 0 auto;
+  border: 0;
+  background: none;
+  color: #97979d;
+  font-size: 18px;
+  min-height: 66px;
+  padding: 10px 24px;
+}
+.kk-row .tiny.pale {
+  color: #e4e4e8;
+}
+.kk-row.dense p {
+  font-size: 18px;
+  line-height: 1.7;
+  color: #777;
+  margin: 0 0 14px;
+}
+.kk-row .links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.kk-row .links .tiny {
+  margin: 0;
+  padding: 10px 14px;
+}
+.kk-row .chatbox {
+  background: #f1f1f4;
+  border-radius: 20px;
+  padding: 18px;
+}
+.kk-row .chatbox .msg {
+  margin: 0 0 10px;
+  font-size: 21px;
+}
+.kk-row .chatbox .opts {
+  margin-top: 6px;
+}
+.kk-row .shelf {
+  margin: 0;
+}
+.kk-row .check {
+  background: #f6f6f8;
+  font-size: 21px;
+}
+.kk-row.hit {
+  outline: 5px solid #ff5678;
+  outline-offset: 6px;
+  border-radius: 14px;
+}
+.kk-over {
+  position: absolute;
+  inset: 68px 0 0;
+  z-index: 3;
+  background: rgba(20, 20, 24, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.kk-over.watch {
+  bottom: 214px;
+}
+.kk-over .sheet .x {
+  width: 66px;
+  height: 66px;
+  color: #a9a9b0;
+}
+.kk-over .yn {
+  margin-top: 22px;
+  align-items: center;
+}
+.kk-over .sheet h2 {
+  font-size: 27px;
+  line-height: 1.45;
+}
+
+/* ---- 客が来ている ---- */
+.kk-finger {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  top: 0;
+  width: 190px;
+  height: 190px;
+  pointer-events: none;
+  transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.kk-finger svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.kk-finger.tap svg {
+  animation: kk-tap 0.3s;
+}
+@keyframes kk-tap {
+  45% {
+    transform: translateY(12px) scale(0.93);
+  }
+}
+.kk-say {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 214px;
+  box-sizing: border-box;
+  background: #ffd9bd;
+  padding: 16px 24px;
+}
+.kk-say .who {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 22px;
+  font-weight: 800;
+}
+.kk-life {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 18px;
+}
+.kk-life i {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #ff5678;
+}
+.kk-life i.off {
+  background: none;
+  box-shadow: inset 0 0 0 3px #b98f77;
+}
+.kk-say .line {
+  font-size: 27px;
+  line-height: 1.4;
+  font-weight: 800;
+  margin: 10px 0 0;
+  min-height: 76px;
+}
+.kk-say .skip {
+  position: absolute;
+  right: 18px;
+  bottom: 12px;
+  min-height: 60px;
+  border: 0;
+  background: none;
+  font-size: 20px;
+  font-weight: 700;
+  padding: 0 10px;
+  color: #24160f;
+}
+
+/* ---- その日の結果 ---- */
+.kk-list {
+  list-style: none;
+  margin: 0 0 22px;
+  padding: 0;
+}
+.kk-list li {
+  display: grid;
+  grid-template-columns: 84px 1fr auto;
+  gap: 0 14px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 3px solid #f6dfc3;
+}
+.kk-list .kk-hand {
+  width: 84px;
+  height: 84px;
+}
+.kk-list .rv {
+  font-size: 22px;
+  line-height: 1.4;
+}
+.kk-list .rv b {
+  display: block;
+  font-size: 19px;
+  letter-spacing: 0.06em;
+}
+.kk-list .st {
+  font-size: 21px;
+  font-weight: 900;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #f6dfc3;
+}
+.kk-list .st.stay {
+  background: #ff5678;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kk-finger {
+    transition: none;
+  }
+}
