@@ -4,7 +4,7 @@ import { trip } from './gait';
 import { TAU, box, disc, poly, type Ctx } from './kit';
 import { pane, snow } from './lucia-props';
 import { finger, glints, palm, sheet, swell } from './ravi-props';
-import { MINJUN_MOVES, withMoves } from './moves';
+import { MINJUN_ENTER, MINJUN_MOVES, withMoves } from './moves';
 import { withFaces } from './closeup';
 import { MINJUN_FACES } from './minjun-faces';
 import {
@@ -592,7 +592,7 @@ function score(): Note[] {
 
 export const minjun: Film = {
   slug: 'park-minjun', title: 'ミンジュンの71年', pitch: '何でも数える人の一生。だれかが何かを数えると、線に山が1つできます。', born: 1979,
-  shots: withFaces(withMoves(shots, MINJUN_MOVES), MINJUN_FACES), notes: score(),
+  shots: withFaces(withMoves(shots, MINJUN_MOVES, MINJUN_ENTER), MINJUN_FACES), notes: score(),
   air: {
     title: { sea: 0.7 }, born: { sea: 0.3 }, cochin: { river: 0.7 }, pains: { hum: 0.7 }, when: { hum: 0.5 }, waiting: { sea: 0.7 }, nets: { hum: 0.9 },
     silence: { snow: 0.5 }, plough: { snow: 1 }, end: { sea: 0.5 },

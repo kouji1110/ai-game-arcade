@@ -30,6 +30,24 @@
   margin: 0;
 }
 
+/* The title of one life's film stands in the dark under the picture, and the wall of its scenes begins right below. */
+.film-plate {
+  --accent: #f3f4f6;
+  --on-accent: #14161c;
+  max-width: 1240px;
+  margin: 20px auto 0;
+  padding: 0 16px 14px;
+}
+
+.film-plate .film-go {
+  gap: 10px;
+  margin: 0;
+}
+
+.film-hall:has(.film-plate) ~ .film-scenes {
+  margin-top: 0;
+}
+
 .film {
   position: relative;
   aspect-ratio: 16 / 9;

@@ -52,7 +52,7 @@ export interface Figure {
   /** Second colour: hem band and pattern. */
   trim: string;
   pattern?: 'dots' | 'bands' | 'plain';
-  head: 'wrap' | 'puffs' | 'braids' | 'cap' | 'short' | 'grey' | 'bob' | 'bun' | 'tail' | 'flat';
+  head: 'wrap' | 'puffs' | 'braids' | 'cap' | 'short' | 'grey' | 'bob' | 'bun' | 'tail' | 'flat' | 'hat';
   hair?: string;
   /** What they wear: a robe to the ground, a dress to the knee, or a shirt and trousers in `legs`. */
   cut?: 'robe' | 'dress' | 'trousers';
@@ -490,6 +490,18 @@ export function person(ctx: Ctx, f: Figure): void {
       ctx.quadraticCurveTo(r * 0.1, cy - r * 0.86, -r * 0.55, cy - r * 0.3);
       ctx.quadraticCurveTo(-r * 0.62, cy, -r * 0.92, cy + r * 0.16);
       ctx.fill();
+      if (f.head === 'hat') {
+        // A soft hat with a brim all round, in the cloth's colour.
+        ctx.fillStyle = cloth;
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.98, cy - r * 0.5);
+        ctx.bezierCurveTo(-r * 1.05, cy - r * 1.7, -r * 0.5, cy - r * 1.75, 0, cy - r * 1.56);
+        ctx.bezierCurveTo(r * 0.55, cy - r * 1.75, r * 1.05, cy - r * 1.6, r * 0.96, cy - r * 0.56);
+        ctx.fill();
+        limb(ctx, [[-r * 0.94, cy - r * 0.68], [r * 0.92, cy - r * 0.72]], r * 0.26, blend(cloth, '#120a18', 0.6));
+        ellipse(ctx, 0, cy - r * 0.47, r * 1.72, r * 0.25, cloth, 0.02);
+        ellipse(ctx, 0, cy - r * 0.4, r * 1.5, r * 0.13, blend(cloth, '#120a18', 0.35), 0.02);
+      }
       if (f.head === 'flat') limb(ctx, [[r * 0.4, cy - r * 0.62], [r * 1.35, cy - r * 0.42]], r * 0.24, blend(cloth, '#120a18', 0.25));
     }
     // Ear and earring.

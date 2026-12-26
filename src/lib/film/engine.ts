@@ -39,6 +39,9 @@ export interface Shot {
   groundY: number;
   /** Where the camera looks; it closes in slowly when not given. */
   cam?: (t: number, view: View) => Cam;
+  /** Where the scene comes in from, against the one before, which leaves the other way: from the right when not given.
+   * [0, 0] is the same place at another time: nothing moves, one is seen through the other. */
+  enter?: Pt;
   /** Where the light comes from. */
   glow?: { x: number; y: number; r: number; colour: string; a: number };
   /** The line's colour and width. */
@@ -80,6 +83,8 @@ export interface Film {
   /** One line for the card that leads to the film. */
   pitch: string;
   born: number;
+  /** The colour of the name on the first and last card, where the ground is too dark for the usual brown. */
+  card?: string;
   shots: readonly Shot[];
   notes: readonly Note[];
 }
@@ -212,13 +217,13 @@ export function drawFilm(ctx: CanvasRenderingContext2D, film: Film, t: number, w
   const c = ease(k);
   const from = prev ?? shot;
   const fromT = prev ? prev.dur + local : local;
-  // The camera travels along the line: the old scene leaves to the left, the new one comes from the right.
-  const slide = 420;
+  // The camera travels along the line: the old scene leaves on one side, the new one comes from the other.
+  const [slideX, slideY] = shot.enter ?? [420, 0];
   const camA = camOf(from, fromT, view);
   const camB = camOf(shot, local, view);
-  const place = (cam: Cam, dx: number) => {
+  const place = (cam: Cam, away: number) => {
     const z = scale * cam.zoom;
-    ctx.setTransform(z, 0, 0, z, w / 2 - (cam.x - dx) * z, h / 2 - cam.y * z);
+    ctx.setTransform(z, 0, 0, z, w / 2 - (cam.x - away * slideX) * z, h / 2 - (cam.y - away * slideY) * z);
   };
   const cam: Cam = { x: lerp(camA.x, camB.x, c), y: lerp(camA.y, camB.y, c), zoom: lerp(camA.zoom, camB.zoom, c) };
 
@@ -234,17 +239,19 @@ export function drawFilm(ctx: CanvasRenderingContext2D, film: Film, t: number, w
   sky.addColorStop(1, mix(from.sky, shot.sky, c));
   ctx.fillStyle = sky;
   ctx.fillRect(-X, -Y, X * 2, Y * 2);
-  const glow = (s: Shot, a: number, dx: number) => {
+  const glow = (s: Shot, a: number, away: number) => {
     if (!s.glow || a <= 0) return;
-    const { x, y, r, colour } = s.glow;
-    const g = ctx.createRadialGradient(x + dx, y, 0, x + dx, y, r);
+    const { r, colour } = s.glow;
+    const x = s.glow.x + away * slideX;
+    const y = s.glow.y + away * slideY;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
     g.addColorStop(0, clear(colour, s.glow.a * a));
     g.addColorStop(1, clear(colour, 0));
     ctx.fillStyle = g;
-    ctx.fillRect(x + dx - r, y - r, r * 2, r * 2);
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
   };
-  if (prev) glow(prev, 1 - c, -c * slide);
-  glow(shot, prev ? c : 1, (1 - c) * slide);
+  if (prev) glow(prev, 1 - c, -c);
+  glow(shot, prev ? c : 1, 1 - c);
   const soil = ctx.createLinearGradient(0, gy, 0, view.hh);
   soil.addColorStop(0, mix(from.ground, shot.ground, c));
   soil.addColorStop(1, mix(from.ground, shot.ground, c).replace(/\d+/g, (n) => String(Math.round(Number(n) * 0.72))));
@@ -254,10 +261,10 @@ export function drawFilm(ctx: CanvasRenderingContext2D, film: Film, t: number, w
   const out = prev ? 1 - ramp(local, 0.1, 1.1) : 0;
   const inn = prev ? ramp(local, 0.7, FLOW + 0.2) : ramp(local, 0.2, 1.4);
   const layer = (name: 'under' | 'over') => {
-    for (const [s, at, a, eye, dx] of [[prev, fromT, out, camA, -c * slide], [shot, local, inn, camB, prev ? (1 - c) * slide : 0]] as const) {
+    for (const [s, at, a, eye, away] of [[prev, fromT, out, camA, -c], [shot, local, inn, camB, prev ? 1 - c : 0]] as const) {
       if (!s?.[name] || a <= 0) continue;
       ctx.save();
-      place(eye, dx);
+      place(eye, away);
       ctx.globalAlpha = a;
       s[name]!(ctx, at, a, view);
       ctx.restore();

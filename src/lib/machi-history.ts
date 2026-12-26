@@ -121,6 +121,7 @@ const OPENED: Readonly<Record<string, string>> = {
   'page:log/mae-ato/': '「直す前、直した後」',
   'page:lives/ravi-menon/movie/': 'ラヴィの58年',
   'page:lives/park-minjun/movie/': 'ミンジュンの71年',
+  'page:lives/gilson-amaral/movie/': 'ジルソンの61年',
   'page:tools/shinnen/': 'あけましておめでとうは何時に送る？',
 };
 

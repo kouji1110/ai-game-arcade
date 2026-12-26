@@ -135,6 +135,18 @@ main:has(> .eiga) {
   font-size: var(--fs-sm);
 }
 
+/* Two films in the last row: the last one is as wide as two, and no seat stays empty. */
+@media (min-width: 701px) {
+  .eiga-list li:last-child:nth-child(3n + 2) {
+    grid-column: span 2;
+  }
+
+  .eiga-list li:last-child:nth-child(3n + 2) img {
+    aspect-ratio: 32 / 9;
+    object-position: 50% 70%;
+  }
+}
+
 @media (hover: hover) {
   .eiga-list a:hover strong {
     text-decoration: underline;

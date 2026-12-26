@@ -38,7 +38,7 @@ const last = Math.max(...person.data.years.map((y) => y.age));
       <div class="film-text" aria-hidden="true">
         <p class="film-age" data-film-age hidden><b data-film-n></b>歳<span data-film-year></span></p>
         <p class="film-caption" data-film-caption></p>
-        <p class="film-card" data-film-card hidden><strong>{name}</strong><span data-film-card-line data-open={`${born}年、${bornPlace}`} data-close={`${born}年 – ${born + last}年`}></span></p>
+        <p class="film-card" data-film-card hidden style={film.card ? `color:${film.card}` : undefined}><strong>{name}</strong><span data-film-card-line data-open={`${born}年、${bornPlace}`} data-close={`${born}年 – ${born + last}年`}></span></p>
       </div>
       <button type="button" class="film-start" data-film-start>
         <span class="btn btn-hi">再生する</span>
@@ -52,15 +52,15 @@ const last = Math.max(...person.data.years.map((y) => y.age));
       <button type="button" class="btn btn-quiet" data-film-mute aria-pressed="false">音を消す</button>
       <button type="button" class="btn btn-quiet" data-film-full hidden>全画面</button>
     </div>
-    </div>
-    <header class="film-name">
+    <header class="film-name film-plate">
       <h1>{film.title}</h1>
-      <p class="back"><a href={livesPath(base)}>&larr; いくつもの一生</a></p>
+      <p class="film-go">
+        <a class="btn" href={lifePath(base, person.id)}>文章で読む</a>
+        <a class="btn btn-quiet" href={cinemaPath(base)}>ほかの映画</a>
+        <a class="btn btn-quiet" href={livesPath(base)}>いくつもの一生</a>
+      </p>
     </header>
-    <p class="film-go">
-      <a class="btn" href={lifePath(base, person.id)}>{short}の一生を文章で読む</a>
-      <a class="btn btn-quiet" href={cinemaPath(base)}>ほかの映画</a>
-    </p>
+    </div>
     <section class="film-scenes" aria-labelledby="film-scenes-h">
       <h2 id="film-scenes-h">好きな場面から見る</h2>
       <p>押した場面から最後まで続きます。</p>

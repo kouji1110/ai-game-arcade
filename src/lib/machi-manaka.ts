@@ -11,7 +11,7 @@ import { GLOW, INK, at, circ, hung, land, light, lights, line, pane, path, put, 
 
 type Empty = 'yu' | 'neko' | 'tamago';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [1082, 456, 'yu'], [1320, 456, 'tamago'],
+  [1320, 456, 'tamago'],
 ];
 
 /** The two sides of the core: feet stand here. */
@@ -196,6 +196,18 @@ function jikan(x: number, y: number) {
   put(oval(x - 52, y - 15, 11, 7, '#57525d') + circ(x - 61, y - 21, 6, '#57525d') + path(`M${x - 66} ${y - 24}v-7l5 4 5-4v7Z`, '#57525d'));
 }
 
+/** ジルソンの61年: 屋根が値段のように1段ずつ上がる競り場。段ごとにトラックが1台、いちばん上に木づち */
+function gilson(x: number, y: number) {
+  for (const [i, f] of ['#6d4a86', '#7c5696', '#8c63a8'].entries()) {
+    const [dx, h] = [-78 + i * 52, 40 + i * 14];
+    put(rect(x + dx, y - h, 52, h + 1, f) + rect(x + dx - 2, y - h - 5, 56, 6, '#ffc94d', 2));
+    put(rect(x + dx + 6, y - h - 25, 27, 17, '#fffaf0', 2) + path(`M${x + dx + 33} ${y - h - 21}h7l5 7v6h-12Z`, '#e8553d') + circ(x + dx + 14, y - h - 8, 4, INK) + circ(x + dx + 37, y - h - 8, 4, INK));
+  }
+  put(rect(x - 14, y - 36, 28, 37, '#3a2436', 2)); pane(x - 66, y - 34, 22, 18); pane(x + 42, y - 52, 22, 22);
+  put(`<g transform="rotate(-24 ${x + 52} ${y - 14})">${rect(x + 49, y - 22, 6, 26, '#d69a5c', 2) + rect(x + 38, y - 32, 28, 13, '#a9652f', 3)}</g>`);
+  lights.push(rect(x - 14, y - 36, 28, 36, '#ffcf7a55', 2));
+}
+
 export function drawManaka() {
   land(rect(-720, 0, 2880, 560, EARTH));
   land(rect(-720, 40, 2880, 480, AIR_HOT) + rect(-720, TOP, 2880, UNDER - TOP, '#f59a2e'));
@@ -208,7 +220,7 @@ export function drawManaka() {
     at(ref);
     draw(x, y);
   }
-  for (const [ref, x, draw] of [['page:lives/ravi-menon/movie/', 122, ravi], ['page:lives/park-minjun/movie/', 362, minjun], ['story:ii-soubetsukai', 600, soubetsukai], ['page:zukan/jikan/', 842, jikan]] as const) {
+  for (const [ref, x, draw] of [['page:lives/ravi-menon/movie/', 122, ravi], ['page:lives/park-minjun/movie/', 362, minjun], ['story:ii-soubetsukai', 600, soubetsukai], ['page:zukan/jikan/', 842, jikan], ['page:lives/gilson-amaral/movie/', 1082, gilson]] as const) {
     at(ref);
     hung(x, 456, () => draw(x, 456));
   }

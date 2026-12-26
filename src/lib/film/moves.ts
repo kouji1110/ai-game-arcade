@@ -4,7 +4,7 @@
  * begins close when the wide picture is what is to be found out (who else beats a pot, how many letters came), and
  * ends close when it comes down to one face or thing. The line under the pictures keeps the lowest fifth.
  */
-import { ease, lerp, type Cam, type Shot } from './engine';
+import { ease, lerp, type Cam, type Pt, type Shot } from './engine';
 
 type Stop = readonly [t: number, x: number, y: number, zoom: number];
 
@@ -93,5 +93,38 @@ export const MINJUN_MOVES: Readonly<Record<string, readonly Stop[]>> = {
   end: [[2, 0, -60, 1.45], [7.6, 0, 0, 1.03]],
 };
 
-export const withMoves = (shots: readonly Shot[], moves: Readonly<Record<string, readonly Stop[]>>): readonly Shot[] =>
-  shots.map((s) => (moves[s.id] ? { ...s, cam: (t: number) => camAt(moves[s.id]!, t) } : s));
+export const GILSON_MOVES: Readonly<Record<string, readonly Stop[]>> = {
+  title: [[2, 0, 40, 1.15], [5.4, 0, 20, 1.03]],
+  shoes: [[2, 0, 30, 1.06], [7.4, 40, 20, 1.14]],
+  essay: [[1.9, -170, -40, 1.35], [4.6, 0, 0, 1.03]],
+  crowns: [[2, -140, 0, 1.25], [5.4, 0, 0, 1.03]],
+  // The car it rains in; then who is brought.
+  grandmother: [[2.4, -120, 30, 1.3], [5.2, 0, 0, 1.03]],
+  point: [[2, 0, 0, 1.03], [7.8, 60, 10, 1.16]],
+  sea: [[2, 0, 20, 1.2], [5.2, 0, 0, 1.03]],
+  claudia: [[2.2, 60, 0, 1.12], [6.2, -40, 0, 1.06]],
+  // From the one that he has got to all three.
+  three: [[2.2, -250, 20, 1.5], [4.6, 0, 0, 1.03]],
+  kept: [[2, 0, 0, 1.04], [6, 0, 20, 1.16]],
+  hoarse: [[2.2, 160, -10, 1.3], [5.4, 0, 0, 1.03]],
+  sister: [[2, 0, 0, 1.04], [7.6, 0, 0, 1.08]],
+  board: [[2, -120, 40, 1.45], [5, 0, 0, 1.04]],
+  outside: [[2, 0, 0, 1.03], [7.4, 10, -10, 1.06]],
+  ward: [[2, -110, -30, 1.25], [3.6, 0, 0, 1.04]],
+  // The trucks go on being counted, and more sky is needed.
+  wake: [[2.4, -160, 20, 1.4], [7.6, 0, 0, 1.03]],
+  end: [[2, 0, 20, 1.03], [7, 0, 40, 1.12]],
+};
+
+/**
+ * How a scene comes in, where it is not from the right (`enter` in engine.ts): the same place at another time stays where it
+ * is, what is higher or lower comes from there. Without this every change of scene in a film was the same slide.
+ */
+const [STAYS, ABOVE, BELOW] = [[0, 0], [0, -420], [0, 420]] as const satisfies readonly Pt[];
+export const AMINATA_ENTER: Readonly<Record<string, Pt>> = { moon: ABOVE, boxes: BELOW, reply: STAYS, window: ABOVE, hands: BELOW, end: STAYS };
+export const LUCIA_ENTER: Readonly<Record<string, Pt>> = { stairs: BELOW, apart: BELOW, snow: ABOVE, check: STAYS, thursday: STAYS, voice: STAYS };
+export const RAVI_ENTER: Readonly<Record<string, Pt>> = { engine: BELOW, third: BELOW, way: STAYS, bearing: BELOW, ants: BELOW, fifth: BELOW, end: ABOVE };
+export const MINJUN_ENTER: Readonly<Record<string, Pt>> = { born: ABOVE, depths: BELOW, third: BELOW, you: STAYS, waiting: ABOVE, silence: STAYS, parcels: ABOVE, end: STAYS };
+
+export const withMoves = (shots: readonly Shot[], moves: Readonly<Record<string, readonly Stop[]>>, enter: Readonly<Record<string, Pt>> = {}): readonly Shot[] =>
+  shots.map((s) => ({ ...s, ...(moves[s.id] ? { cam: (t: number) => camAt(moves[s.id]!, t) } : {}), ...(enter[s.id] ? { enter: enter[s.id]! } : {}) }));

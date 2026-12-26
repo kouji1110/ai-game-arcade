@@ -4,7 +4,7 @@ import { behind, person, type Figure } from './figures';
 import { stairFeet, trip } from './gait';
 import { TAU, across, arc, box, coil, disc, poly, through, type Ctx } from './kit';
 import { LUCIA_FACES } from './lucia-faces';
-import { LUCIA_MOVES, withMoves } from './moves';
+import { LUCIA_ENTER, LUCIA_MOVES, withMoves } from './moves';
 import {
   BRASS, BRIDGE, CORD, CREAM, DARKWOOD, DEEP, GREEN, LAMP, LOOKS, NIGHT, PLASTER, RED, RIVER, STEEL, WOOD,
   bars, boat, bridge, city, gondola, gondolaX, pane, phone, phoneBack, plug, rings, ripples, screw, snow, TERUYO, tin,
@@ -849,7 +849,7 @@ function score(): Note[] {
   return notes.toSorted((a, b) => a.at - b.at);
 }
 
-export const lucia: Film = { slug: 'lucia-berti', title: 'ルシアの85年', pitch: '電話の線でたどる、交換手の一生。ベルの数を覚えていてください。', born: 1934, shots: withFaces(withMoves(shots, LUCIA_MOVES), LUCIA_FACES), notes: score(),
+export const lucia: Film = { slug: 'lucia-berti', title: 'ルシアの85年', pitch: '電話の線でたどる、交換手の一生。ベルの数を覚えていてください。', born: 1934, shots: withFaces(withMoves(shots, LUCIA_MOVES, LUCIA_ENTER), LUCIA_FACES), notes: score(),
   // Where the picture shows the river, the snow or the exchange. Where rings are counted there are no relays.
   air: {
     bridge: { river: 1 },

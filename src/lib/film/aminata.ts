@@ -4,7 +4,7 @@ import { withFaces } from './closeup';
 import { type Face, person } from './figures';
 import { trip } from './gait';
 import { TAU, across, arc, box, disc, poly, through, type Ctx } from './kit';
-import { AMINATA_MOVES, withMoves } from './moves';
+import { AMINATA_ENTER, AMINATA_MOVES, withMoves } from './moves';
 
 /** One face each, so that people are known again from scene to scene. */
 const MOTHER: Face = { wide: 1.05, jaw: 0.6, eyes: 'narrow', brow: 1.6, nose: 'round', lines: 0.4, stout: 1.12 };
@@ -723,7 +723,7 @@ function score(): Note[] {
   return notes.toSorted((a, b) => a.at - b.at);
 }
 
-export const aminata: Film = { slug: 'aminata-diallo', title: 'アミナタの41年', pitch: '録音テープの線でたどる、ラジオの人の一生。', born: 1962, shots: withFaces(withMoves(shots, AMINATA_MOVES), AMINATA_FACES), notes: score(),
+export const aminata: Film = { slug: 'aminata-diallo', title: 'アミナタの41年', pitch: '録音テープの線でたどる、ラジオの人の一生。', born: 1962, shots: withFaces(withMoves(shots, AMINATA_MOVES, AMINATA_ENTER), AMINATA_FACES), notes: score(),
   // The rooms where she works have a tape running in them; at the end it is all that is left of the room.
   air: {
     bridge: { river: 1 },

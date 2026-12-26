@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 /** The shot and the second in it. A new film needs a line here (tests/eiga.test.ts). */
-const MOMENTS = { 'park-minjun': ['nets', 7.3], 'ravi-menon': ['ears', 7.5], 'lucia-berti': ['osaka', 7.6], 'aminata-diallo': ['hum', 4.6] };
+const MOMENTS = { 'gilson-amaral': ['point', 4.62], 'park-minjun': ['nets', 7.3], 'ravi-menon': ['ears', 7.5], 'lucia-berti': ['osaka', 7.6], 'aminata-diallo': ['hum', 4.6] };
 
 const dir = mkdtempSync(join(tmpdir(), 'kao-'));
 const film = resolve('src/lib/film');

@@ -1,7 +1,7 @@
-/* 見る on the home page: four pictures side by side from edge to edge, each with its name on a card stuck to it, as on the wall of a gallery. */
+/* 見る on the home page: the screen of the cinema, half the window wide, and four pictures beside it, edge to edge, each with its name on a card stuck to it, as on the wall of a gallery. */
 .home-new ul {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: 2fr 1fr 1fr;
   margin: 0 calc(50% - 50vw);
   padding: 0;
   list-style: none;
@@ -20,9 +20,22 @@
 .home-new svg {
   display: block;
   width: 100%;
-  height: clamp(300px, 27vw, 440px);
+  height: clamp(250px, 21vw, 350px);
   object-fit: cover;
   transition: transform 0.4s var(--ease);
+}
+
+.home-new .home-film {
+  grid-row: span 2;
+}
+
+.home-new .home-film img {
+  height: calc(clamp(250px, 21vw, 350px) * 2);
+}
+
+.home-new .home-film a > span {
+  right: auto;
+  max-width: min(440px, calc(100% - 28px));
 }
 
 @media (hover: hover) {
@@ -74,12 +87,21 @@
   .home-new ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .home-new .home-film {
+    grid-row: auto;
+    grid-column: 1 / -1;
+  }
+
+  .home-new .home-film img {
+    height: 48vw;
+  }
 }
 
 @media (max-width: 640px) {
   .home-new img,
   .home-new svg {
-    height: 41vw;
+    height: 36vw;
   }
 
   .home-new a > span {

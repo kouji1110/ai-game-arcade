@@ -248,6 +248,12 @@ export function closeup(ctx: Ctx, f: Closeup): void {
   if (f.head === 'cap' || f.head === 'flat') {
     curve(ctx, [-90 * w, -34], [[-96 * w, -150], [96 * w, -150], [90 * w, -34]], [[0, -62], [-90 * w, -34]]); ctx.fillStyle = cloth; ctx.fill();
     curve(ctx, [-86 * w, -38], [[turn * 40, -20], [86 * w, -38]], [[turn * 40, -66], [-86 * w, -38]]); ctx.fillStyle = blend(cloth, '#120a18', 0.3); ctx.fill();
+  } else if (f.head === 'hat') {
+    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) oval(ctx, s * (80 + (i % 2) * 5) * w - turn * 12, -34 + i * 13, 13, 13, i % 2 ? strand : hair);
+    curve(ctx, [-90 * w, -56], [[-100 * w, -196], [-46 * w, -206], [turn * 10, -180]], [[50 * w, -206], [100 * w, -190], [90 * w, -56]]); ctx.closePath(); ctx.fillStyle = cloth; ctx.fill();
+    curve(ctx, [d * 40 * w, -190], [[d * 56 * w, -130], [d * 48 * w, -56]]); ctx.lineTo(d * 90 * w, -56); ctx.bezierCurveTo(d * 98 * w, -150, d * 84 * w, -190, d * 40 * w, -190); ctx.fillStyle = blend(cloth, '#120a18', 0.24); ctx.fill();
+    poly(ctx, [[-93 * w, -96], [93 * w, -96], [91 * w, -58], [-91 * w, -58]], blend(cloth, '#120a18', 0.68));
+    oval(ctx, turn * 10, -47, 158 * w, 25, blend(cloth, '#120a18', 0.36)); oval(ctx, turn * 10, -56, 160 * w, 23, cloth); brush(ctx, [-120 * w, -60], [0, -44], [120 * w, -62], 3, blend(cloth, '#ffffff', 0.3));
   } else if (f.head === 'wrap') {
     curve(ctx, [-90 * w, -20], [[-120 * w, -180], [120 * w, -180], [90 * w, -20]], [[0, -92], [-90 * w, -20]]); ctx.fillStyle = cloth; ctx.fill();
     for (let i = 0; i < 3; i++) brush(ctx, [-88 * w, -38 - i * 18], [0, -110 - i * 18], [88 * w, -44 - i * 20], 3, blend(cloth, '#120a18', 0.3));

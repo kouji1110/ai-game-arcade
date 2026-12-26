@@ -6,15 +6,17 @@ import { ITEMS, zukanPath } from '../lib/zukan/items';
 import { SEA } from '../lib/zukan/umi';
 import { MICRO } from '../lib/zukan/mikuro';
 import { KNOTS } from '../lib/zukan/musubi';
-import { galleryPath, joinBase } from '../lib/paths';
+import { showings } from '../lib/eiga';
+import { cinemaPath, galleryPath, joinBase } from '../lib/paths';
 import { pic } from '../lib/pic';
 
-/** Four corners to look at and try, with a picture each: they are not games, so nothing else on the home page shows them. */
+/** The cinema and four corners to look at and try, with a picture each: they are not games, so nothing else on the home page shows them. */
 interface Props {
   artworks: number;
 }
 const { artworks } = Astro.props;
 const base = import.meta.env.BASE_URL;
+const film = showings()[0]!;
 const corners = [
   { href: zukanPath(base), title: 'マニアック図鑑', say: '半分だけ黒い月、頭がすけた魚、細菌に着陸するウイルス、人の一生が8秒の庭。どれも取りよせられません。', count: `${ITEMS.length + SEA.length + MICRO.length + KNOTS.length + 1}点`, pic: joinBase(base, 'zukan/umi/kushikurage.jpg') },
   { href: labPath(base), title: '実験室', say: '同じ票なのに、勝つ人が変わる。信じられないことを千回やってみる。', count: `${EXPERIMENTS.length}問`, svg: labArt('monty-hall') },
@@ -29,6 +31,15 @@ const corners = [
     <span class="sec-count">さわって、ためして、びっくりするもの</span>
   </div>
   <ul>
+    <li class="home-film">
+      <a href={cinemaPath(base)}>
+        <img {...pic(film.still, 390, 720)} alt="" width="1600" height="900" loading="lazy" decoding="async" />
+        <span>
+          <b>映画<small class="num">{showings().length + 1}本</small></b>
+          <i>架空の人の一生を、3分の絵で見る。いまは「{film.title}」。{film.say}</i>
+        </span>
+      </a>
+    </li>
     {
       corners.map((c) => (
         <li>
