@@ -77,7 +77,7 @@ const uso = publishedUso()[0];
     }
     {
       uso && (
-        <a class="hr-side hr-uso" style={`--g:${mysteryWall(uso.slug)}`} href={usoPath(base, uso.slug)} data-new-id={`u:${uso.slug}`}>
+        <a class={`hr-side hr-uso is-${inkOn(mysteryWall(uso.slug))}`} style={`--g:${mysteryWall(uso.slug)}`} href={usoPath(base, uso.slug)} data-new-id={`u:${uso.slug}`}>
           <MysteryCover slug={uso.slug} phone={150} wide={210} />
           <strong>{uso.title}</strong>
           <span class="hr-say">うそさがし・ひとりで約{uso.minutes}分</span>

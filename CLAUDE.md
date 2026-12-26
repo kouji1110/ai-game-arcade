@@ -124,7 +124,7 @@ The notes for single works and for each kind of work are in `docs/works/` (moved
 - Any game (adding one, rules for all games): `docs/works/games.md`. One game: `docs/works/games/<slug>.md`, when it exists; a new game gets one as soon as it has a rule of its own.
 - Any artwork: `docs/works/art.md`. One artwork: `docs/works/art/<slug>.md`. だまし絵 `damashie.md`, となり町の看板 `kanban.md`.
 - A tool at `/tools/<slug>/`: `docs/works/tools/<slug>.md`.
-- 小説 and 小説を、持ち帰る `stories.md`; いくつもの一生 `lives.md`; ラジオ `radio.md`; 町の地図, 落とし物, 町の人の相談, 似顔絵, 観覧車, 3番バス `machi.md`; 事件簿 and うそさがし `mysteries.md`; 実験室 `lab.md`; 図鑑 `zukan.md`; ことばでさがす `sagasu.md`; いま、何分ありますか `nanpun.md`; 交換日記 `nikki.md`; こどもの えにっき `kodomo.md`; 番組表 `bangumi.md`; くまの夢 `kuma.md`; 除夜の鐘 `kane.md`; となり町日報 `shinbun.md`.
+- 小説 and 小説を、持ち帰る `stories.md`; いくつもの一生 `lives.md`; ラジオ `radio.md`; 町の地図, 落とし物, 町の人の相談, 似顔絵, 観覧車, 3番バス `machi.md`; 事件簿 and うそさがし `mysteries.md`; 実験室 `lab.md`; 図鑑 `zukan.md`; ことばでさがす `sagasu.md`; いま、何分ありますか `nanpun.md`; 交換日記 `nikki.md`; こどもの えにっき `kodomo.md`; 番組表 `bangumi.md`; くまの夢 `kuma.md`; 除夜の鐘 `kane.md`; あなたの部屋（読みかけと記録が集まる所） `heya.md`; となり町日報 `shinbun.md`.
 - A new kind of work gets a new file here and one line in this list.
 
 ## Hosting

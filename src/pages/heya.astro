@@ -1,0 +1,136 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { publishedUso } from '../data/uso';
+import { jstDay } from '../lib/dates';
+import { showings } from '../lib/eiga';
+import { publishedGames } from '../lib/games';
+import type { Stock } from '../lib/heya';
+import { lifeEntries, lifeHues, publishedPeople } from '../lib/lives';
+import { coverPath, filmPath, gamePath, joinBase, lifePath, mysteryCoverPath, portraitPath, storyPath, toolPath, usoPath } from '../lib/paths';
+import { pic, picAt } from '../lib/pic';
+import { publishedStories, shelfEntries } from '../lib/stories';
+import { publishedTools } from '../lib/tools';
+import { weekOf } from '../lib/week-picks';
+
+/**
+ * あなたの部屋: what was read, played and left half-way in this browser, as the things of one room. The page itself holds
+ * the whole stock of works; src/scripts/heya.ts puts into the room what this visitor has touched. Without any, it is
+ * an empty room with three boxes in it: this week's three.
+ */
+const base = import.meta.env.BASE_URL;
+const people = publishedPeople(await getCollection('people'));
+const chapters = await getCollection('chapters');
+const hues = lifeHues(people);
+const stock: Stock = {
+  games: publishedGames(await getCollection('games')).map((g) => ({ id: g.id, href: gamePath(base, g.id), title: g.data.title, pic: picAt(`/play/${g.id}/poster.jpg`, 240) })),
+  books: shelfEntries(publishedStories(await getCollection('stories'))).flatMap((e) =>
+    e.kind === 'story'
+      ? [{ id: e.story.id, href: storyPath(base, e.story.id), title: e.story.data.title, pic: picAt(coverPath(base, e.story.id), 240) }]
+      : e.episodes.map((s, i) => ({ id: s.id, href: storyPath(base, s.id), title: `${e.series} 第${s.data.episode ?? i + 1}話`, pic: picAt(coverPath(base, e.episodes[0]!.id), 240), next: e.episodes[i + 1]?.id })),
+  ),
+  lives: people.map((p) => ({ id: p.id, href: lifePath(base, p.id), title: p.data.short, pic: picAt(portraitPath(base, p.id), 240), ages: lifeEntries(p, chapters).map((x) => x.age), hue: hues.get(p.id) ?? 0 })),
+  cases: publishedUso().map((u) => ({ id: u.slug, href: usoPath(base, u.slug), title: u.title, pic: picAt(mysteryCoverPath(base, u.slug), 240) })),
+  tools: publishedTools().map((t) => ({ id: t.slug, href: toolPath(base, t.slug), title: t.title, pic: picAt(`/tools/thumbs/${t.slug}.jpg`, 240) })),
+  films: showings().map((f) => ({ id: f.slug, href: filmPath(base, f.slug), title: f.title, pic: picAt(f.still, 360), length: f.length.split(':').reduce((n, x) => n * 60 + Number(x), 0) })),
+};
+const week = weekOf(jstDay(new Date()));
+---
+
+<BaseLayout title="あなたの部屋" description="読みかけの小説、遊んだゲーム、読んだ人の一生が、1つの部屋にたまっていきます。どれも押すと続きから。" roomsOn="dark">
+  <div class="hy" data-heya>
+    <header class="hy-top">
+      <div class="hy-name">
+        <h1>あなたの部屋</h1>
+        <p data-hy-say>読んだ本や遊んだゲームがここに物になってたまります。</p>
+      </div>
+      <svg class="hy-window" viewBox="0 0 300 200" aria-hidden="true">
+        <rect class="hy-sky" x="8" y="8" width="284" height="172" />
+        <circle class="hy-sun" cx="226" cy="58" r="17" />
+        <path class="hy-hill" d="M8 130q50-42 104-14t92-20t88 24v60H8z" />
+        <g class="hy-roofs">
+          <path d="M20 180v-38l22-16l22 16v38zM74 180v-54h34v54zM118 180v-30l26-18l26 18v30zM182 180v-46h20v-12h8v12h12v46zM232 180v-34l24-16l24 16v34z" />
+        </g>
+        <g class="hy-lit"><path d="M36 150h11v11H36zM82 136h8v8h-8zM95 152h8v8h-8zM138 156h12v10h-12zM192 146h9v9h-9zM250 154h11v11h-11z" /></g>
+        <path class="hy-sash" d="M8 8h284v172H8zM150 8v172M8 92h284" />
+        <rect class="hy-sill" x="0" y="180" width="300" height="14" rx="3" />
+        <g class="hy-bucho" data-hy-bucho><path d="M-15 0v-7h6v7zM5 0v-7h6v7zM14-8q8-9 13-5t-1 8t-12 3z" fill="#7f9a4c" /><path d="M-20-6q2-19 18-19t18 19z" fill="#5b6b34" /><path d="M-10-8l4-10h8l4 10" fill="none" stroke="#7f9a4c" stroke-width="2.5" /><circle cx="23" cy="-11" r="1.6" fill="#14161b" /></g>
+      </svg>
+      <button class="hy-cord" type="button" data-hy-lamp aria-pressed="false"><i aria-hidden="true"></i><span>電気を消す</span></button>
+    </header>
+
+    <section class="hy-desk" data-hy-desk hidden aria-labelledby="hy-desk-t">
+      <h2 id="hy-desk-t">続きから</h2>
+      <div data-hy-first></div>
+      <ul data-hy-rest></ul>
+      <button class="btn btn-quiet" type="button" data-hy-more="rest" hidden></button>
+    </section>
+
+    <section class="hy-empty" data-hy-empty aria-labelledby="hy-empty-t">
+      <h2 id="hy-empty-t">まだ何もありません</h2>
+      <p>どれか1つ開くと、最初の物がこの部屋にとどきます。</p>
+      <ul>
+        {
+          week.picks.map((p) => (
+            <li>
+              <a href={joinBase(base, p.path)}>
+                <img {...pic(joinBase(base, p.pic), 110, 190)} alt="" decoding="async" />
+                <strong>{p.title}</strong>
+                <small>{p.door}・{p.time}</small>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="hy-days" data-hy-box="days" hidden aria-labelledby="hy-days-t">
+      <h2 id="hy-days-t"><b class="num" data-hy-month></b>月の「毎日の問題」</h2>
+      <ol data-hy-list aria-hidden="true"></ol>
+      <p data-hy-days-say></p>
+    </section>
+
+    <section class="hy-wall" data-hy-box="posters" hidden aria-labelledby="hy-wall-t">
+      <h2 id="hy-wall-t">遊んだゲーム<span class="num" data-hy-n></span></h2>
+      <ul data-hy-list></ul>
+      <button class="btn btn-quiet" type="button" data-hy-more="posters" hidden></button>
+    </section>
+
+    <section class="hy-frames" data-hy-box="frames" hidden aria-labelledby="hy-frames-t">
+      <h2 id="hy-frames-t">知っている人<span class="num" data-hy-n></span></h2>
+      <ul data-hy-list></ul>
+      <button class="btn btn-quiet" type="button" data-hy-more="frames" hidden></button>
+    </section>
+
+    <section class="hy-shelf" data-hy-box="shelf" hidden aria-labelledby="hy-shelf-t">
+      <h2 id="hy-shelf-t">読み終えた本<span class="num" data-hy-n></span></h2>
+      <ul data-hy-list></ul>
+      <button class="btn btn-quiet" type="button" data-hy-more="shelf" hidden></button>
+    </section>
+
+    <section class="hy-solved" data-hy-box="solved" hidden aria-labelledby="hy-solved-t">
+      <h2 id="hy-solved-t">うそを見つけた事件<span class="num" data-hy-n></span></h2>
+      <ul data-hy-list></ul>
+    </section>
+
+    <section class="hy-tools" data-hy-box="tools" hidden aria-labelledby="hy-tools-t">
+      <h2 id="hy-tools-t">使いかけの道具<span class="num" data-hy-n></span></h2>
+      <ul data-hy-list></ul>
+      <button class="btn btn-quiet" type="button" data-hy-more="tools" hidden></button>
+    </section>
+
+    <p class="hy-foot">この部屋はこのブラウザの中だけにあります。ほかの人には見えません。<a href={`${joinBase(base, 'about/')}#storage`}>物を片づける</a></p>
+    <script type="application/json" data-hy-stock set:html={JSON.stringify(stock).replace(/</g, '\\u003c')} />
+  </div>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../lib/page-life';
+  import { furnish } from '../scripts/heya';
+
+  onPage('heya', (signal) => furnish(signal));
+</script>
+
+<style is:global>
+  @import '../styles/heya.css';
+</style>

@@ -6,6 +6,7 @@ import { VOTES_KEY, parseVotes } from '../lib/predictions';
 import { CARDS_KEY, MOST, RUSU_BASE_KEY, RUSU_KEY, UWASA_KEY, addTold, cardRow, diaryRow, islandRow, noteRow, kumaRow, paperRow, parseIds, parseTold, phoneRow, promiseRow, relayRow, uwasaRow, type Reply, type Row, type Settled } from '../lib/rusu';
 import { RECENT_KEY, SHOW, parseLast } from '../lib/last-seen';
 import { joinBase } from '../lib/paths';
+import { SHIORI_KEY, parseShiori, resumePosition } from '../lib/shiori';
 import { HEARD_KEY, KASA_KEY, KUMA_KEY, NIKKI_KEY, NOTES_KEY, OTOSHI_KEY, RELAY_KEY, SHINBUN_KEY, VOTER_KEY } from '../lib/storage-keys';
 import { YOU_HIDE_KEY, anyDays, lastWeek, lifeToRead, runWords, type LifeInfo } from '../lib/streak';
 
@@ -208,11 +209,14 @@ export async function showYou(signal: AbortSignal): Promise<void> {
   );
 
   const last = parseLast(read(here, RECENT_KEY)).slice(0, SHOW);
+  const shiori = parseShiori(read(here, SHIORI_KEY));
   if (last.length) {
     at('last').querySelector('ul')!.replaceChildren(
       ...last.map((w) => {
         const [li, a, frame] = ['li', 'a', 'span'].map((tag) => document.createElement(tag)) as [HTMLLIElement, HTMLAnchorElement, HTMLSpanElement];
-        a.href = w.href;
+        // A story half read opens where it was left, without a stop at its cover.
+        const story = /\/stories\/([^/]+)\/$/.exec(w.href)?.[1];
+        a.href = story && resumePosition(shiori[story]) !== undefined ? `${w.href}#tsuzuki` : w.href;
         if (w.pic) frame.append(Object.assign(new Image(), { src: w.pic, alt: '', decoding: 'async', className: w.up ? 'is-up' : '' }));
         else frame.textContent = w.shelf ?? '';
         a.append(frame, Object.assign(document.createElement('strong'), { textContent: w.title }));

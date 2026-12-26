@@ -1,0 +1,724 @@
+/* あなたの部屋 (/heya/): one wall from edge to edge, a wooden floor at its foot. The room looks the same in both themes;
+   the light goes out by the cord. */
+main:has(> .hy) {
+  padding-bottom: 0;
+}
+
+.hy {
+  --wall: #2c564c;
+  --wall-2: #244840;
+  --wood: #c08a4e;
+  --wood-2: #8d5f31;
+  --cream: #fff6e3;
+  --soft: #cfe0d6;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 48px 56px;
+  margin: 0 calc(50% - 50vw);
+  padding: 8px max(16px, 50vw - 620px) 0;
+  background: var(--wall);
+  color: #ffffff;
+}
+
+.hy [hidden] {
+  display: none;
+}
+
+.hy h2 {
+  margin: 0 0 16px;
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.hy h2 > .num {
+  margin-left: 0.5em;
+  color: var(--soft);
+  font-size: var(--fs-lg);
+}
+
+.hy-days h2 > .num {
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+.hy ul,
+.hy ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hy > section {
+  flex: 1 1 460px;
+  min-width: 0;
+}
+
+.hy li a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.hy li img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hy li strong {
+  display: block;
+  margin-top: 8px;
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+}
+
+.hy li small {
+  display: block;
+  color: var(--soft);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+}
+
+.hy a:focus-visible,
+.hy button:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 4px;
+}
+
+.hy .btn-quiet {
+  margin-top: 18px;
+  background: var(--wall-2);
+  color: #ffffff;
+}
+
+/* The name on the wall, the window, the cord of the lamp. */
+.hy-top {
+  position: relative;
+  display: flex;
+  flex: 1 1 100%;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding-right: 150px;
+}
+
+.hy-name h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(2rem, 4.6vw, 3.6rem);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.hy-name p {
+  margin: 10px 0 0;
+  color: var(--soft);
+}
+
+.hy-window {
+  --sky: #9fd3ea;
+  --hill: #6f9f8a;
+  --roof: #3d5a63;
+  --pane: #3d5a63;
+  --sun: #ffe08a;
+  flex: none;
+  width: clamp(150px, 25vw, 330px);
+  height: auto;
+}
+
+.hy[data-sky='asa'] .hy-window {
+  --sky: #ffd2b0;
+  --hill: #b98f86;
+  --roof: #5a5068;
+  --sun: #fff3cf;
+}
+
+.hy[data-sky='yuu'] .hy-window {
+  --sky: #f09a63;
+  --hill: #8a5a68;
+  --roof: #42354f;
+  --pane: #ffd978;
+  --sun: #ffe9b0;
+}
+
+.hy[data-sky='yoru'] .hy-window {
+  --sky: #17233f;
+  --hill: #22335a;
+  --roof: #0d1526;
+  --pane: #ffd978;
+  --sun: #f3ecd2;
+}
+
+.hy-sky { fill: var(--sky); }
+.hy-sun { fill: var(--sun); }
+.hy-hill { fill: var(--hill); }
+.hy-roofs { fill: var(--roof); }
+.hy-lit { fill: var(--pane); }
+.hy-sash { fill: none; stroke: var(--cream); stroke-width: 9; }
+.hy-sill { fill: var(--cream); }
+
+.hy-bucho:not(.is-here) { display: none; }
+
+.hy-cord {
+  position: absolute;
+  top: calc(-8px - var(--rooms-h));
+  right: 0;
+  display: grid;
+  justify-items: center;
+  width: 110px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #ffffff;
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hy-cord i {
+  width: 3px;
+  height: 150px;
+  margin-bottom: 20px;
+  background: var(--cream);
+  transition: height 0.18s var(--ease);
+}
+
+.hy-cord i::after {
+  content: '';
+  display: block;
+  width: 17px;
+  height: 22px;
+  margin: 146px 0 0 -7px;
+  border-radius: 5px 5px 9px 9px;
+  background: var(--wood);
+  transition: margin 0.18s var(--ease);
+}
+
+.hy-cord:active i {
+  height: 164px;
+}
+
+.hy-cord:active i::after {
+  margin-top: 160px;
+}
+
+/* 続きから: what lies on the desk. */
+.hy > .hy-desk {
+  flex: 2 1 600px;
+}
+
+.hy-first {
+  display: grid;
+  grid-template-columns: clamp(120px, 15vw, 190px) minmax(0, 1fr);
+  align-items: end;
+  gap: 28px;
+  padding: 0 26px;
+  border-bottom: 18px solid var(--wood);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.hy-first.is-wide {
+  grid-template-columns: clamp(150px, 24vw, 300px) minmax(0, 1fr);
+}
+
+.hy-first img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 5px 5px 0 0;
+  transition: transform 0.25s var(--ease);
+  transform-origin: 0 100%;
+}
+
+.hy-first > span {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding-bottom: 22px;
+}
+
+.hy-first small {
+  color: var(--soft);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.hy-first strong {
+  font-family: var(--display);
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  line-height: 1.25;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.hy-first em {
+  font-style: normal;
+}
+
+.hy-first .btn {
+  margin-top: 12px;
+}
+
+/* Under the desk top, between its legs. */
+.hy-desk ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px 22px;
+  margin: 0 14px;
+  padding: 20px 20px 22px;
+  border: solid var(--wood-2);
+  border-width: 0 12px;
+}
+
+.hy-desk ul:empty {
+  height: 46px;
+}
+
+.hy-desk li a {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+  column-gap: 14px;
+  min-height: 72px;
+}
+
+.hy-desk li img {
+  grid-row: 1 / 3;
+  align-self: center;
+  height: 72px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.hy-desk li strong {
+  align-self: end;
+  margin: 0;
+}
+
+/* An empty room: three boxes on the floor. */
+.hy > .hy-empty {
+  flex: 1 1 100%;
+}
+
+.hy-empty p {
+  margin: -8px 0 28px;
+}
+
+.hy-empty ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 4vw, 56px);
+  max-width: 760px;
+}
+
+/* The picture looks out of an open cardboard box. */
+.hy-empty a {
+  position: relative;
+}
+
+.hy-empty li img {
+  width: 76%;
+  height: clamp(110px, 20vw, 200px);
+  margin: 0 auto;
+  border-radius: 5px 5px 0 0;
+  object-fit: cover;
+  object-position: 50% 0;
+  transition: transform 0.25s var(--ease);
+}
+
+.hy-empty li strong {
+  position: relative;
+  display: grid;
+  align-content: center;
+  min-height: 84px;
+  margin: 0;
+  padding: 16px 8px 10px;
+  border-top: 9px solid #a87843;
+  background: #d9a765;
+  color: #2a1a0b;
+  text-align: center;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.hy-empty li small {
+  padding-bottom: 12px;
+  background: #d9a765;
+  color: #2a1a0b;
+  text-align: center;
+}
+
+/* 遊んだゲーム: posters on the wall, one or two not quite straight. */
+.hy > .hy-wall {
+  flex: 1 1 100%;
+}
+
+.hy-wall ul {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 26px 18px;
+}
+
+.hy-wall img {
+  border-radius: 3px;
+  transition: transform 0.25s var(--ease);
+}
+
+.hy-wall li:nth-child(5n + 2) img {
+  transform: rotate(-1.6deg);
+}
+
+.hy-wall li:nth-child(7n + 4) img {
+  transform: rotate(1.8deg);
+}
+
+.hy-wall li strong {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.hy-wall li a {
+  position: relative;
+}
+
+.hy-wall li small {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 8px;
+  color: #ffffff;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* A favourite is held by a strip of tape. */
+.hy-wall .is-fav a::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -9px;
+  left: 50%;
+  width: 46px;
+  height: 18px;
+  margin-left: -23px;
+  background: var(--cream);
+  opacity: 0.88;
+  transform: rotate(-4deg);
+}
+
+/* The calendar. */
+.hy > .hy-days {
+  flex: 1 1 280px;
+  max-width: 340px;
+  padding: 20px 22px;
+  border-top: 16px solid #c8412f;
+  background: var(--cream);
+  color: #2a1a0b;
+}
+
+.hy-days h2 {
+  font-size: var(--fs-lg);
+}
+
+.hy-days ol {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.hy-days li {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  font-family: var(--display);
+  font-size: var(--fs-sm);
+}
+
+.hy-days .is-done {
+  border: 3px solid #c8412f;
+  border-radius: 50%;
+  font-weight: 800;
+}
+
+.hy-days .is-today {
+  background: #f0dfb9;
+  border-radius: 50%;
+}
+
+.hy-days p {
+  margin: 12px 0 0;
+  font-size: var(--fs-sm);
+}
+
+/* People in frames, books on planks, tools on hooks. */
+.hy-frames ul,
+.hy-shelf ul,
+.hy-solved ul,
+.hy-tools ul {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  row-gap: 26px;
+  overflow-x: clip;
+}
+
+/* The last plank runs on to the end of the wall. */
+:is(.hy-frames, .hy-shelf, .hy-solved) li:not([hidden]):not(:has(~ li:not([hidden])))::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 100%;
+  width: 1300px;
+  height: 10px;
+  background: var(--wood);
+}
+
+:is(.hy-frames, .hy-shelf, .hy-solved) li {
+  position: relative;
+}
+
+.hy-frames li {
+  padding: 0 8px 10px;
+  border-bottom: 10px solid var(--wood);
+}
+
+.hy-frames li img {
+  aspect-ratio: 4 / 5;
+  border: 6px solid var(--pc-mid);
+  border-radius: 3px;
+  object-fit: cover;
+}
+
+.hy-shelf li,
+.hy-solved li {
+  display: flex;
+  align-items: flex-end;
+  padding: 0 7px;
+  border-bottom: 10px solid var(--wood);
+}
+
+.hy-shelf li a,
+.hy-solved li a {
+  width: 100%;
+}
+
+.hy-shelf li img,
+.hy-solved li img {
+  border-radius: 3px 3px 0 0;
+}
+
+.hy-shelf li:nth-child(4n + 3) a {
+  width: 86%;
+}
+
+/* The cover says its title. */
+.hy-shelf li strong,
+.hy-solved li strong {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.hy-tools ul {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px 16px;
+}
+
+.hy-tools li img {
+  border-radius: var(--r-sm);
+}
+
+@media (hover: hover) {
+  .hy-first:hover img {
+    transform: rotate(-2deg);
+  }
+
+  .hy-wall a:hover img {
+    transform: translateY(-5px);
+  }
+
+  .hy-empty a:hover img {
+    transform: translateY(-14px);
+  }
+}
+
+/* The floor. */
+.hy-foot {
+  flex: 1 1 100%;
+  margin: 24px calc(max(16px, 50vw - 620px) * -1) 0;
+  padding: 30px max(16px, 50vw - 620px) 44px;
+  border-top: 14px solid var(--cream);
+  background: repeating-linear-gradient(90deg, #7a4f28 0 158px, #67411f 158px 161px);
+}
+
+.hy-foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-left: 0.8em;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* The lamp is out: the light of the window is left. */
+.hy {
+  transition: background 0.35s;
+}
+
+.hy.is-off {
+  --wall: #0e1b1a;
+  --wall-2: #1a2b29;
+  --wood: #3f3122;
+  --wood-2: #2c2218;
+  --soft: #93a59f;
+}
+
+.hy.is-off :is(img, .hy-days, .hy-empty li strong, .hy-empty li small) {
+  filter: brightness(0.42);
+}
+
+.hy.is-off .hy-foot {
+  border-color: #5c574c;
+  background: #2a1b0e;
+}
+
+.hy.is-off .hy-first img {
+  filter: brightness(0.8);
+}
+
+@media (max-width: 899px) {
+  .hy {
+    gap: 40px 32px;
+  }
+
+  .hy > .hy-desk {
+    flex-basis: 400px;
+  }
+
+  .hy > .hy-days {
+    max-width: 380px;
+  }
+
+  .hy-wall ul {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .hy-top {
+    align-items: flex-end;
+    padding-right: 0;
+  }
+
+  .hy > .hy-days {
+    max-width: none;
+  }
+
+  .hy-name {
+    flex: 1 1 180px;
+  }
+
+  .hy-name h1 {
+    white-space: nowrap;
+  }
+
+  .hy-window {
+    width: 128px;
+    margin-right: 0;
+  }
+
+  .hy-name p {
+    font-size: var(--fs-sm);
+  }
+
+  /* The cord hangs beside the floor's edge of the window: under it, not over the rooms. */
+  .hy-cord {
+    position: static;
+    flex: 1 1 100%;
+    width: auto;
+    justify-content: start;
+  }
+
+  .hy-top {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .hy-cord {
+    grid-auto-flow: column;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .hy-cord i,
+  .hy-cord:active i {
+    height: 20px;
+    margin: 0;
+  }
+
+  .hy-cord i::after,
+  .hy-cord:active i::after {
+    height: 18px;
+    margin-top: 14px;
+  }
+
+  .hy-cord i {
+    margin: 0 8px 0 6px;
+  }
+
+  .hy-first {
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 18px;
+    padding: 0 10px;
+  }
+
+  .hy-first.is-wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hy-first > span {
+    padding-bottom: 14px;
+  }
+
+  .hy-wall ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px 12px;
+  }
+
+  .hy-frames ul,
+  .hy-shelf ul,
+  .hy-solved ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .hy-frames li {
+    padding: 0 5px 8px;
+  }
+
+  .hy-frames li strong {
+    font-size: var(--fs-2xs);
+    white-space: nowrap;
+  }
+
+  .hy-tools ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .hy-foot a {
+    margin-left: 0;
+  }
+}

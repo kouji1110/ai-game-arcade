@@ -52,9 +52,9 @@ export const DOORS: readonly Door[] = [
   // The one of the two that has no seat today still belongs to this door.
   { id: 'kyou', label: 'きょう', hint: 'ラジオ・新聞', rooms: KYOU, also: [PAPER, BEAR].filter((r) => !KYOU.includes(r)).map((r) => r.path) },
 ];
-/** Behind the magnifier: three ways to choose without knowing the name. */
+/** Behind the magnifier: three ways to choose without knowing the name, and the way back to what one had. */
 export const FIND: Door = {
-  id: 'sagasu', label: 'さがす', rooms: [{ path: 'sagasu/', label: 'ことばで' }, { path: 'nanpun/', label: '時間で' }, { path: 'machi/', label: '町の地図で' }],
+  id: 'sagasu', label: 'さがす', rooms: [{ path: 'sagasu/', label: 'ことばで' }, { path: 'nanpun/', label: '時間で' }, { path: 'machi/', label: '町の地図で' }, { path: 'heya/', label: '前の続き' }],
 };
 /** Behind the 「AIが運営中」 mark. */
 export const STAFF: Door = { id: 'ai', label: 'このサイト', rooms: [{ path: 'log/', label: 'AIの運営' }, { path: 'about/', label: 'このサイトについて' }] };

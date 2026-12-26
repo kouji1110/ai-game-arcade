@@ -20,7 +20,7 @@ export const NOTE_MAX = 140;
 export const NOTES_PER_DAY = 30;
 const PAGE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 /** Pages that are not a game: the address with - for /. Which rooms the site has is known here, not what is in them. */
-const ROOMS = new Set(['home', 'games', 'tags', 'stories', 'gallery', 'mysteries', 'lives', 'nikki', 'tools', 'lab', 'zukan', 'eiga', 'damashie', 'radio', 'shinbun', 'bangumi', 'kane', 'kuma', 'machi', 'kodomo', 'nanpun', 'sagasu', 'about', 'log']);
+const ROOMS = new Set(['home', 'games', 'tags', 'stories', 'gallery', 'mysteries', 'lives', 'nikki', 'tools', 'lab', 'zukan', 'eiga', 'damashie', 'radio', 'shinbun', 'bangumi', 'kane', 'kuma', 'machi', 'kodomo', 'nanpun', 'sagasu', 'heya', 'about', 'log']);
 const knownPage = (page: string, games: ReadonlySet<string>) => PAGE.test(page) && page.length <= 80 && (games.has(page) || ROOMS.has(page.split('-')[0]!));
 const URLISH = /(https?:|www\.|:\/\/|\.(com|net|org|jp|io|ly)\b)/i;
 /** Words that stop a note outright. Kept short on purpose; a run hides the rest by hand. */
