@@ -17,9 +17,11 @@ const more = { kane: joinBase(base, 'kane/'), hatsuhinode: toolPath(base, 'hatsu
   <canvas aria-hidden="true"></canvas>
   <div class="road-year" data-year hidden>
     <p class="road-clock"><small data-year-small></small><b data-year-big></b></p>
-    <p class="road-say" data-year-say role="status">0秒ちょうどに空中にいると、その瞬間だけ地球にいません。毎分ためせます。</p>
-    <button class="road-jump" type="button" data-year-jump>跳ぶ</button>
-    <button class="road-keep" type="button" data-year-keep hidden>写真を残す</button>
+    <div class="road-bar" data-road-bar>
+      <p class="road-say" data-year-say role="status">0秒ちょうどに空中にいると、その瞬間だけ地球にいません。毎分ためせます。</p>
+      <button class="road-jump" type="button" data-year-jump>跳ぶ</button>
+      <button class="road-keep" type="button" data-year-keep hidden>写真を残す</button>
+    </div>
   </div>
   <div class="road-snow" data-road-snow>
     <slot />
@@ -86,9 +88,12 @@ const more = { kane: joinBase(base, 'kane/'), hatsuhinode: toolPath(base, 'hatsu
       }
       const pet = ownPet(kept);
       if (pet) chip.textContent = `あなたの「${pet.name}」が、歩いています`;
+      // On a phone the walker and the town stand above the words of the turn of the year, not behind them.
+      const [year, bar, snow] = ['year', 'road-bar', 'road-snow'].map((name) => box.querySelector<HTMLElement>(`[data-${name}]`)!);
+      const room = () => (year!.hidden || getComputedStyle(year!).position === 'absolute' ? snow!.offsetTop : year!.offsetTop + bar!.offsetTop);
       const options = { pet, day: Math.floor(clock() / 86_400_000), now: clock };
       photo = (w, h) => roadPhoto(w, h, options);
-      art = createRoadArt(canvas, { ...options, pose, snow: shown.dataset.snow === 'yes', sunrise: shown.dataset.sunrise === 'yes', calm, room: () => box.querySelector<HTMLElement>('[data-road-snow]')!.offsetTop });
+      art = createRoadArt(canvas, { ...options, pose, snow: shown.dataset.snow === 'yes', sunrise: shown.dataset.sunrise === 'yes', calm, room });
       box.classList.add('is-live');
       start();
     };

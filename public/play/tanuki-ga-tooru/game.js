@@ -30,6 +30,7 @@ const save = (() => {
     uses: Object.fromEntries(Object.entries(d.uses ?? {}).filter(([a, n]) => ANIMALS.includes(a) && Number.isInteger(n) && n > 0)),
     rules: d.rules === 3 ? 3 : 0, // 遊び方を変えたら、番号を上げてもう1回だけ出す
     mute: d.mute === true,
+    at: Number.isInteger(d.at) && d.at >= 0 && d.at < STAGES.length ? d.at : 0, // さいごに開いた問題。とばした章へは、もどさない
   };
 })();
 const keep = () => {
@@ -89,12 +90,16 @@ let hinted = 0;
 let over = false;
 let day = ymd();
 let page = 0;
+let missed = false; // この問題で、ちがう動物を押したか
+let clean = 0; // まよわず解いた数
 const words = () => line.reduce((all, a) => [...all, after(a, all[all.length - 1])], [game.word]);
 
 function open(next) {
   mode = next;
-  if (mode.kind === 'stage') game = build(STAGES[mode.n].s, STAGES[mode.n].size, STAGES[mode.n].only);
-  else if (mode.kind === 'daily') {
+  if (mode.kind === 'stage') {
+    game = build(STAGES[mode.n].s, STAGES[mode.n].size, STAGES[mode.n].only);
+    save.at = mode.n;
+  } else if (mode.kind === 'daily') {
     day = ymd();
     game = build(DAILY[dailyIndex(day, DAILY.length)], DAILY_SIZE);
   } else {
@@ -113,8 +118,11 @@ function begin() {
   line = [];
   hinted = 0;
   over = false;
+  missed = false;
+  for (const node of document.querySelectorAll('.fly, .fallen')) node.remove();
   app.dataset.screen = 'play';
   const free = mode.kind === 'free';
+  $('road').dataset.few = free ? 0 : game.steps;
   $('road').style.setProperty('--rows', free ? 6 : game.steps + 2);
   $('ask').hidden = !free || !!mode.word;
   $('aim').hidden = free;
@@ -139,11 +147,12 @@ const say = (text, wrong = false) => {
 };
 
 /** passes: いま動物が右から左へ通っていく段。踏まれた字から変わる。 */
-const tiles = (list, passes = false) => `<div class="word"${list.length > 5 ? ' data-long' : ''}>${list.map(([c, cls, i]) => `<span class="tile ${cls}" style="animation-delay:${passes ? 0.26 + (list.length - 1 - (i ?? 0)) * 0.1 : 0.16 + (i ?? 0) * 0.05}s">${c}</span>`).join('')}</div>`;
+const tiles = (list, passes = false) => `<div class="word">${list.map(([c, cls, i]) => `<span class="tile ${cls}" style="animation-delay:${passes ? 0.26 + (list.length - 1 - (i ?? 0)) * 0.1 : 0.16 + (i ?? 0) * 0.05}s">${c}</span>`).join('')}</div>`;
 
 function draw(fresh = -1) {
   const all = words();
   const rows = [];
+  $('road').style.setProperty('--n', Math.max(3, ...[...all, game.goal].map((w) => [...w].length)));
   for (let i = 0; i <= game.steps; i++) {
     const a = line[i - 1];
     if (i > line.length) {
@@ -154,12 +163,12 @@ function draw(fresh = -1) {
     const made = i ? pass(a, all[i - 1]) : [...all[0]].map((c, k) => [c, k, false]);
     const lost = line[i] ? touched(line[i], all[i]) : [];
     const list = made.map(([c, , isNew], k) => [c, `${isNew ? 'new' : ''} ${isNew && i === fresh ? 'pop' : ''} ${lost.includes(k) ? 'gone' : ''}`, k]);
-    rows.push(`<li>${i ? `<button class="spot${i === fresh ? ' in' : ''}" data-back="${i}" ${over ? 'disabled' : ''} aria-label="${a}。ここから先をもどす">${pic(a)}</button>` : `<span class="spot start">この<br>ことばが</span>`}${tiles(list, i > 0 && i === fresh && !calm.matches)}</li>`);
+    rows.push(`<li>${i ? `<button class="spot${i === fresh ? ' in' : ''}" data-back="${i}" ${over ? 'disabled' : ''} aria-label="${a}。ここから先をもどす">${pic(a)}</button>` : `<span class="spot start">${game.steps > 3 ? 'はじめ' : 'この<br>ことばが'}</span>`}${tiles(list, i > 0 && i === fresh && !calm.matches)}</li>`);
   }
   $('chain').innerHTML = rows.join('');
   if (mode.kind !== 'free') {
     $('aim').className = over ? 'won' : '';
-    $('aim').innerHTML = `<b>${over ? 'できた！' : 'これに<br>なれば'}</b>${tiles([...game.goal].map((c, i) => [c, over ? 'hop' : '', i]))}`;
+    $('aim').innerHTML = `<b>${over ? 'できた！' : game.steps > 3 ? 'めあて' : 'これに<br>なれば'}</b>${tiles([...game.goal].map((c, i) => [c, over ? 'hop' : '', i]))}`;
   }
   // 名前を通すときは、もどしきったら、ことばを入れなおせる。
   const retype = mode.kind === 'free' && !!mode.word && !line.length;
@@ -202,6 +211,7 @@ function press(name, from) {
   const word = words().at(-1);
   if (!after(name, word)) {
     tone(140, 0, 0.12, 'square', 0.05);
+    missed = true;
     const lack = seeks(name).filter((c) => !word.includes(c));
     say(lack.length && lack.length === seeks(name).length ? `「${word}」には${lack.map((c) => `「${c}」`).join('も')}がないので、${name}は通りすぎました` : `${name}は通りすぎました。「${word}」には、することがないようです`);
     return shake(from);
@@ -221,8 +231,10 @@ function press(name, from) {
     page = 0;
     refill();
   }
+  const out = dropped(name, word);
   draw(line.length);
   fly(name, box, spot);
+  out.forEach(fall);
   if (mode.kind !== 'free' && now === game.goal) finish();
   else if (mode.kind !== 'free' && line.length === game.steps) say(`「${now}」になりました。「${game.goal}」ではありません。もどしてやり直せます`, true);
   $('hand').querySelector('.beast:not(.used)')?.focus({ preventScroll: true });
@@ -254,6 +266,27 @@ function fly(name, from, to) {
     if (seat) seat.style.opacity = '';
   });
 }
+/** ぬけて、どの字にもならなかった字の、いまの場所。 */
+function dropped(name, word) {
+  if (calm.matches || [...after(name, word)].length >= [...word].length) return [];
+  const row = $('chain').children[line.length - 1]?.querySelector('.word');
+  return touched(name, word).map((k) => {
+    const node = row?.children[k];
+    return node && { c: node.textContent, box: node.getBoundingClientRect(), size: getComputedStyle(node).fontSize, wait: 260 + (row.children.length - 1 - k) * 100 };
+  }).filter(Boolean);
+}
+function fall({ c, box, size, wait }, i) {
+  const node = document.createElement('span');
+  node.className = 'fallen';
+  node.textContent = c;
+  Object.assign(node.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`, fontSize: size });
+  document.body.append(node);
+  const side = 40 + i * 26;
+  node
+    .animate([{ transform: 'none', easing: 'ease-out' }, { transform: `translate(${side * 0.4}px, -34px) rotate(40deg)`, offset: 0.28, easing: 'ease-in' }, { transform: `translate(${side}px, ${innerHeight - box.top + 60}px) rotate(300deg)` }], { duration: 900, delay: wait, fill: 'backwards' })
+    .finished.catch(() => {})
+    .finally(() => node.remove());
+}
 function shake(node) {
   node.classList.remove('shake');
   void node.offsetWidth;
@@ -261,6 +294,7 @@ function shake(node) {
 }
 function back(to) {
   if (over || !line.length) return;
+  missed = true;
   line = line.slice(0, to);
   tone(300, 0, 0.09, 'triangle', 0.12, 220);
   if (mode.kind === 'free') refill();
@@ -285,6 +319,7 @@ function hint() {
     return;
   }
   hinted++;
+  missed = true;
   $('hand').querySelector(`[data-a="${path[0]}"]`).classList.add('tip');
   say(`つぎは${path[0]}`);
 }
@@ -292,6 +327,7 @@ function hint() {
 function finish() {
   over = true;
   const free = mode.kind === 'free';
+  clean += mode.kind === 'stage' && !missed ? 1 : 0;
   for (const a of line) save.uses[a] = (save.uses[a] ?? 0) + 1;
   if (mode.kind === 'stage' && !save.solved.includes(mode.n)) save.solved.push(mode.n);
   if (mode.kind === 'daily') {
@@ -314,15 +350,25 @@ function finish() {
     if (mode.kind === 'stage' && save.solved.length === STAGES.length) $('note').insertAdjacentHTML('beforeend', `<small>${STAGES.length}問、ぜんぶ通りました。</small>`);
     else if (last) $('note').insertAdjacentHTML('beforeend', `<small>さいごの問題でした。のこりは${STAGES.length - save.solved.length}問です。</small>`);
     else if (mode.kind === 'daily') $('note').insertAdjacentHTML('beforeend', '<small>あしたは、べつのことばが通ります。</small>');
-    $('again').textContent = free ? 'べつのことば' : 'もう一度';
+    // 1ぴきずつの問題が、まよわず2つ解けた人には、先の章をすすめる
+    const ahead = jump();
+    if (ahead) $('note').insertAdjacentHTML('beforeend', `<small>かんたんなら「とばす」で、${ahead.steps}ひき通る問題へ。</small>`);
+    $('again').textContent = free ? 'べつのことば' : ahead ? 'とばす' : 'もう一度';
     $('next').textContent = free || last || (mode.kind === 'daily' && save.solved.length === STAGES.length) ? 'はじめの画面へ' : mode.kind === 'daily' ? 'ほかの問題へ' : 'つぎの問題';
     $('next').focus({ preventScroll: true });
     report(all);
   }, calm.matches ? 100 : 700 + [...game.word].length * 100);
 }
+/** やさしすぎる人の行き先: つぎに通る数がふえる章の、まだ解いていない1問め。 */
+function jump() {
+  if (mode.kind !== 'stage' || clean < 2 || game.steps > 1) return null;
+  const n = STAGES.findIndex(({ s }, i) => i > mode.n + 1 && s[2].split(' ').length > game.steps && !save.solved.includes(i));
+  return n < 0 ? null : { n, steps: STAGES[n].s[2].split(' ').length };
+}
 const firstOpen = () => {
-  const i = STAGES.findIndex((_, n) => !save.solved.includes(n));
-  return i < 0 ? 0 : i;
+  const free = (_, n) => !save.solved.includes(n);
+  const on = STAGES.findIndex((s, n) => n >= save.at && free(s, n));
+  return on >= 0 ? on : Math.max(0, STAGES.findIndex(free));
 };
 function next() {
   if (mode.kind === 'stage' && mode.n < STAGES.length - 1) open({ kind: 'stage', n: mode.n + 1 });
@@ -451,8 +497,12 @@ $('home').addEventListener('click', title);
 $('undo').addEventListener('click', () => (line.length ? back(line.length - 1) : askName()));
 $('hint').addEventListener('click', hint);
 $('again').addEventListener('click', () => {
+  const ahead = jump();
   if (mode.kind === 'free') askName();
-  else begin();
+  else if (ahead) {
+    clean = 0;
+    open({ kind: 'stage', n: ahead.n });
+  } else begin();
 });
 $('next').addEventListener('click', next);
 $('ask').addEventListener('submit', (e) => {

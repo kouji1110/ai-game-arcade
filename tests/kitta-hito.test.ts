@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DAILY, MORE, STAGES } from '../public/play/kitta-hito/cakes.js';
 import { FACES } from '../public/play/kitta-hito/draw.js';
-import { CAKES, PEOPLE, THIN, WHOLE, area, cutAll, dailyOf, lineOf, look, outline, play, reason, serve, split, stars } from '../public/play/kitta-hito/logic.js';
+import { CAKES, PEOPLE, THIN, WHOLE, area, cutAll, dailyOf, lineOf, look, needs, outline, play, reason, serve, split, stars } from '../public/play/kitta-hito/logic.js';
 
 type Cake = { shape: string; berries: number[][]; plate: number[] | null; seat?: number; who: string[]; best: number; cuts: [number, number][] };
 const ALL = [...STAGES, ...DAILY, ...MORE] as Cake[];
@@ -126,6 +126,13 @@ describe('なぜ、それを取ったのか', () => {
         if (['ane', 'itoko'].includes(cake.who[i])) expect(own, text).toBeGreaterThan(next);
         else expect(own, text).toBeLessThan(next);
       });
+    }
+  });
+
+  it('says truly from how many grams there is one more star', () => {
+    for (const c of ALL) for (const n of [1, 2, 3]) {
+      expect(stars(needs(n, c), c), c.shape).toBeGreaterThanOrEqual(n);
+      expect(stars(needs(n, c) - 0.01, c), c.shape).toBeLessThan(n);
     }
   });
 });

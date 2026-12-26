@@ -92,9 +92,8 @@
   word-break: auto-phrase;
   --ph: 1;
 }
-/* The board of the day stands below the clock, the walker and the button, on a small phone too. */
-.road:has(.road-year:not([hidden])) .road-snow {
-  margin-top: 15.4rem;
+.road-bar {
+  display: contents;
 }
 .road-say:empty {
   display: none;
@@ -162,6 +161,56 @@
   color: #ffffff;
 }
 @media (max-width: 899px) {
+  /* The clock in the sky, everybody on the road below it, and the words and the button under their feet: nobody is hidden. */
+  .road-year {
+    position: relative;
+    display: grid;
+    grid-template-rows: 13.4rem auto;
+    gap: 14px;
+    align-items: start;
+    margin-bottom: 18px;
+  }
+  .road-clock {
+    width: fit-content;
+    padding: 6px 14px 7px;
+    border-radius: var(--r-md);
+    background: #1d1b22;
+  }
+  /* On a small phone the board filled the road, and the walker was as small as a thumbnail. */
+  .road:has(.road-year[hidden]) .road-snow {
+    margin-top: 12.4rem;
+  }
+  .road-year.is-kept .road-clock {
+    display: none;
+  }
+  .road-year.is-kept {
+    grid-template-rows: 9rem auto;
+  }
+  .road-bar {
+    grid-row: 2;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 64px;
+  }
+  .road-say {
+    flex: 1;
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: #1d1b22;
+  }
+  .road-say:empty {
+    display: block;
+  }
+  .road-jump {
+    position: static;
+    flex: none;
+  }
+  .road-keep {
+    flex: none;
+    margin: 0;
+  }
   .road-go:not(.is-more) small {
     display: none;
   }

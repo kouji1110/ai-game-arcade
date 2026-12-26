@@ -102,6 +102,7 @@
 .clue-main .txt { display: block; min-width: 0; text-wrap: balance; }
 .clues[data-cols='2'] .clue-main { font-size: 14px; line-height: 1.25; }
 .clues[data-cols='3'] .clue-main { font-size: 13px; line-height: 1.18; padding: 2px 2px 2px 3px; }
+.clue .nw { white-space: nowrap; }
 .clue .n { font-weight: 400; white-space: nowrap; }
 .clue .n svg { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-right: 2px; }
 .clue.more .clue-main { justify-content: center; text-align: center; color: var(--yellow); }

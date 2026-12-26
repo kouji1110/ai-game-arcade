@@ -231,7 +231,7 @@
     cluesEl.innerHTML = puzzle.clues
       .map((cl, i) => {
         const txt = L.clueParts(cl)
-          .map((p) => (typeof p === 'string' ? p : '<b class="n" style="--who:' + cur.roster[p.s].color + '">' + K.face(cur.roster[p.s]) + cur.roster[p.s].name + '</b>'))
+          .map((p) => (typeof p === 'string' ? p.replace(/廊下がわ|窓ぎわ/, '<span class="nw">$&</span>') : '<b class="n" style="--who:' + cur.roster[p.s].color + '">' + K.face(cur.roster[p.s]) + cur.roster[p.s].name + '</b>'))
           .join('');
         return '<li class="clue" data-i="' + i + '"><button class="clue-main" data-i="' + i + '"><span class="x" aria-hidden="true"></span><span class="txt">' + txt + '</span></button></li>';
       })

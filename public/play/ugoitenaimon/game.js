@@ -144,6 +144,7 @@ function looking() {
       text: 'うごいた子を 押す',
     });
   }
+  if (!save.pointed && !m.length) tell('だれも うごいていない。また かべをむく');
   $('live').textContent = m.length ? `ふりむいた。${left(g).map((k, i) => `${i + 1} ${k.name}${k.moved ? '、ゆれている' : ''}`).join('。')}` : 'ふりむいた。だれも うごいていない。';
 }
 function away() {

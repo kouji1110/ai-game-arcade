@@ -1,4 +1,4 @@
-import { CAKES, PEOPLE, THIN, WHOLE, cutAll, dailyOf, inside, lineOf, look, outline, reason, serve, split, stars } from './logic.js';
+import { CAKES, PEOPLE, THIN, WHOLE, cutAll, dailyOf, inside, lineOf, look, needs, outline, reason, serve, split, stars } from './logic.js';
 import { FACES, dish, face, lace, middle, onPlate, path, seam, sizeOf, slice, table, top } from './draw.js';
 import { DAILY, MORE, STAGES } from './cakes.js';
 
@@ -356,7 +356,8 @@ function finish(taken, mine) {
   }
   [0, 1, 2].slice(0, Math.max(1, n)).forEach((i) => tone([523, 659, 784][i], i * 0.11, 0.3, 'triangle', 0.14));
   const out = mode.kind === 'daily' && save.day.used >= TRIES;
-  const ai = demo || n === 3 ? '' : tries >= 2 || out ? `AIは${cake.best}g。` : '';
+  const more = `あと${Math.max(1, Math.ceil(needs(n + 1, cake) - mine.g))}gで、星${n + 1}つ。`;
+  const ai = demo || n === 3 ? '' : tries >= 2 || out ? `${more}AIは${cake.best}g。` : more;
   app.dataset.done = '';
   say(`<span><span class="won"><small>${demo ? 'AIの分' : 'あなたの分'}</small>${cakeWord(`${g}g`, (demo ? cake.cuts : cuts).at(-1)?.[0])}${demo ? '' : starRow(n)}</span>${ai}${remark(taken, mine, n)}</span>`);
   $('done').hidden = false;

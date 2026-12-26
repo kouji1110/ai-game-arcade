@@ -38,10 +38,13 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outli
 
 /* 段の高さは、あいている高さを（通る数＋はじめ＋めあて）で割る。どの画面でも、たてに入りきる。 */
 #road { container-type: size; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 6px; grid-row: 3; }
-#chain, #aim { --row: min(78px, calc((100cqh - 12px) / var(--rows, 6) - 6px)); }
+#chain, #aim { --row: min(var(--row-max), calc((100cqh - 12px) / var(--rows, 6) - 6px)); }
 #chain { list-style: none; padding: 0; display: grid; gap: 6px; }
 #chain li { display: grid; grid-template-columns: var(--spot) minmax(0, 1fr); gap: 10px; align-items: center; height: var(--row); }
-#app { --spot: 76px; }
+/* 通る数が少ない問題ほど、動物の席も字も大きい。字の大きさは、いちばん長いことば（--n 字）が横に収まるまで。 */
+#app { --spot: 76px; --row-max: 78px; --tile-max: 72px; }
+#app:has(#road[data-few='1']) { --spot: 104px; --row-max: 112px; --tile-max: 88px; }
+#app:has(#road[data-few='2']) { --spot: 88px; --row-max: 92px; --tile-max: 80px; }
 .spot { height: 100%; width: 100%; border-radius: 16px; display: grid; place-items: center; position: relative; }
 .spot svg { position: absolute; inset: 3px; height: calc(100% - 6px); width: calc(100% - 6px); display: block; }
 .spot.empty { background: var(--world-soft); font-size: 15px; font-weight: 800; }
@@ -49,8 +52,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outli
 button.spot { background: var(--card); }
 .spot.start { font-size: 14px; font-weight: 800; justify-items: start; }
 .word { display: flex; gap: 4px; min-width: 0; }
-.tile { --s: min(calc(var(--row) - 6px), 50px); flex: 0 1 var(--s); min-width: 0; height: var(--s); border-radius: 10px; background: var(--card); display: grid; place-items: center; font-weight: 900; font-size: calc(var(--s) * 0.58); line-height: 1; position: relative; }
-.word[data-long] .tile { font-size: min(calc(var(--s) * 0.56), 21px); }
+.tile { --s: min(calc(var(--row) - 6px), var(--tile-max), calc((100cqw - var(--spot) - 14px) / var(--n, 5) - 4px)); flex: 0 1 var(--s); min-width: 0; height: var(--s); border-radius: 10px; background: var(--card); display: grid; place-items: center; font-weight: 900; font-size: calc(var(--s) * 0.58); line-height: 1; position: relative; }
 .tile.new { background: var(--hi); }
 .tile.gone::after { content: ''; position: absolute; left: 18%; right: 18%; bottom: 3px; height: 4px; border-radius: 4px; background: #d8432f; }
 .word.ghost { height: calc(var(--row) - 14px); border-radius: 12px; }
@@ -60,6 +62,8 @@ button.spot { background: var(--card); }
 @keyframes hop { 40% { transform: translateY(-14px); } }
 .shake { animation: shake 0.3s; }
 @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+/* ぬけた字は、ころがって下へ落ちる */
+.fallen { position: fixed; z-index: 4; pointer-events: none; display: grid; place-items: center; border-radius: 10px; background: var(--card); color: #b3271b; font-weight: 900; }
 .fly { position: fixed; z-index: 5; pointer-events: none; }
 .fly svg { width: 100%; height: 100%; display: block; }
 
@@ -139,9 +143,8 @@ button.leaf { width: 100%; }
   #card { width: min(100%, 980px); }
 }
 @media (min-aspect-ratio: 1/1) and (min-height: 600px) {
-  #chain, #aim { --row: min(96px, calc((100cqh - 12px) / var(--rows, 6) - 6px)); }
-  .tile { --s: min(calc(var(--row) - 10px), 66px); }
-  .word[data-long] .tile { font-size: min(calc(var(--s) * 0.56), 30px); }
+  #app, #app:has(#road[data-few]) { --row-max: 96px; --tile-max: 84px; }
+  #app:has(#road[data-few='1']) { --spot: 132px; --row-max: 140px; --tile-max: 116px; }
   .beast svg { height: 96px; }
   .beast b, #msg { font-size: 17px; }
   .beast b.long { font-size: 16px; }
@@ -155,10 +158,10 @@ button.leaf { width: 100%; }
   #title.poster .poster-head p { font-size: 27px; }
   #bar strong { font-size: 21px; }
   .pill { min-height: 52px; padding: 0 22px; font-size: 19px; }
-  #chain, #aim { --row: min(128px, calc((100cqh - 12px) / var(--rows, 6) - 6px)); }
-  .tile { --s: min(calc(var(--row) - 10px), 86px); border-radius: 15px; }
+  #app, #app:has(#road[data-few]) { --row-max: 128px; --tile-max: 104px; }
+  #app:has(#road[data-few='1']) { --spot: 168px; --row-max: 176px; --tile-max: 140px; }
+  .tile { border-radius: 15px; }
   .word { gap: 7px; }
-  .word[data-long] .tile { font-size: min(calc(var(--s) * 0.56), 38px); }
   .beast svg { height: 128px; }
   .beast b, #msg { font-size: 23px; }
   .beast b.long { font-size: 20px; }

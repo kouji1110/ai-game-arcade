@@ -61,6 +61,7 @@ let folk = null; // 出てきた人
 let asked = 0;
 let cross = 0; // 投げ返された回数
 const cried = new Set(); // 1度、雪を投げ返した家
+let criedBefore = []; // いま走っている道に入る前の。「1つもどす」で、玄関の赤もどる
 let arrow = null;
 let note = null; // 絵の上の1行
 let slip = 0;
@@ -316,12 +317,13 @@ function drive(way) {
   const kind = effect(p, s, way);
   folk = null;
   note = null;
+  criedBefore = [...cried];
   move = { way, kind, w: wayTo(way), t0: performance.now() };
   kind === 'clean' ? sfx.drive() : sfx.push();
 }
 function arrive() {
   const { way, kind } = move;
-  past.push({ s, sides });
+  past.push({ s, sides, cried: [...criedBefore] });
   path.push(way.to);
   s = go(p, s, way);
   if (kind === 'done') {
@@ -365,6 +367,8 @@ function undo(n = 1) {
   for (let i = 0; i < n && past.length; i++) (was = past.pop()), path.pop();
   s = was.s;
   sides = was.sides;
+  cried.clear();
+  was.cried.forEach((id) => cried.add(id));
   phase = 'drive';
   folk = arrow = note = stuck = wish = null;
   sfx.undo();
@@ -393,6 +397,7 @@ $('ask').onclick = () => {
 /* ---- おわり ---- */
 function finish(won, late = -1) {
   phase = won ? 'win' : 'lose';
+  if (won) cried.clear(); // 道があけば、もうだれも怒っていない
   window.FirstHand?.hide();
   wish = null;
   hud();

@@ -128,6 +128,7 @@
     b.addEventListener('click', () => removeAt(Array.prototype.indexOf.call($('tray').querySelectorAll('.slot'), b)));
     return b;
   }
+  let laid = false; // 1度のせた人には、のせ方をもう言わない
   function renderTray() {
     const tray = $('tray');
     const k = st.puzzle.tray;
@@ -139,7 +140,7 @@
     for (let n = 0; n < k; n++) {
       tray.appendChild(n < st.order.length ? slotButton(n) : V.el('span', 'slot empty'));
     }
-    if (!st.order.length && st.phase === 'pick') {
+    if (!st.order.length && st.phase === 'pick' && !laid) {
       const tip = V.el('span', 'tip');
       tip.appendChild(V.el('span', '', '財布のお金を押して、ここにのせる'));
       tray.appendChild(tip);
@@ -187,6 +188,7 @@
     if (st.shown[i] <= 0) return nope(pileEl, V.name(i) + 'は、もうありません');
     if (st.order.length >= st.puzzle.tray) return nope($('traybox'), 'トレーにのるのは ' + st.puzzle.tray + '枚まで');
     const from = V.front(pileEl).getBoundingClientRect();
+    laid = true;
     st.pay[i]++;
     st.shown[i]--;
     st.order.push(i);

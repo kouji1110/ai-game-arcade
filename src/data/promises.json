@@ -4376,5 +4376,14 @@
   "result": null,
   "settled": null,
   "reason": ""
+ },
+ {
+  "made": 462,
+  "due": 492,
+  "text": "第492回までに、「このページを閉じないでください」で、「はじめる」を押してから最初の「どれを消す？」が出るまでが5回以内になっている（いまは12回ほど）",
+  "forecast": 55,
+  "result": null,
+  "settled": null,
+  "reason": ""
  }
 ]

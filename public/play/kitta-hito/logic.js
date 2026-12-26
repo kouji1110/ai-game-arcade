@@ -280,10 +280,10 @@ export function play(cake, cuts, least = THIN) {
 }
 /** ☆の数。best は、AIが見つけたいちばん多い分け方。 */
 export function stars(g, cake) {
-  if (g >= cake.best * 0.97) return 3;
-  if (g >= cake.best * 0.85) return 2;
-  return g >= Math.min(cake.best * 0.6, (WHOLE / (cake.who.length + 1)) * 1.05) ? 1 : 0;
+  return [3, 2, 1].find((n) => g >= needs(n, cake)) ?? 0;
 }
+/** ☆がその数になるのは、何gからか。 */
+export const needs = (n, cake) => (n === 3 ? cake.best * 0.97 : n === 2 ? cake.best * 0.85 : Math.min(cake.best * 0.6, (WHOLE / (cake.who.length + 1)) * 1.05));
 
 /** 今日の番号。2026-12-23 が 0。 */
 export const dayNumber = (ymd) => Math.round((Date.parse(`${ymd}T00:00:00Z`) - Date.UTC(2026, 11, 23)) / 864e5);
