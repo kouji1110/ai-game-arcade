@@ -59,25 +59,8 @@
   color: var(--bg);
 }
 
-.is-new > .story-flags .new-chip,
-.is-new > .serial-main .new-chip {
+.is-new > .story-flags .new-chip {
   display: inline-flex;
-}
-
-.shelf-episodes a.is-new .ep-title::after {
-  content: '新着';
-  display: inline-block;
-  margin-left: 8px;
-  padding: 2px 9px;
-  border-radius: var(--r-pill);
-  background: var(--text);
-  color: var(--bg);
-  font-family: var(--sans);
-  font-size: var(--fs-2xs);
-  font-weight: 800;
-  line-height: 1.5;
-  letter-spacing: 0;
-  vertical-align: middle;
 }
 
 .story-flags .shelf-mark {

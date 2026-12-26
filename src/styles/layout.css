@@ -98,10 +98,11 @@
   background: var(--surface);
 }
 
+/* Where one is stands on grey: yellow is kept for what can be pressed. */
 .doors a[aria-current],
 .doors a[aria-current]:hover {
-  background: var(--hi);
-  color: var(--on-hi);
+  background: var(--surface-2);
+  color: var(--text);
 }
 
 /* さがす */
@@ -125,8 +126,8 @@
 }
 
 .find-link[aria-current] {
-  background: var(--hi);
-  color: var(--on-hi);
+  background: var(--surface-2);
+  color: var(--text);
 }
 
 .find-link svg {
@@ -565,7 +566,7 @@ html[data-text='large'] .live-next {
   }
 
   .is-inside .doors a[aria-current] {
-    background: var(--hi);
+    background: var(--surface-2);
   }
 
   .is-inside .rooms:not(.is-over) {

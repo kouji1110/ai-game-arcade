@@ -1,5 +1,6 @@
 import { MARGIN, clamp01, ease, lerp, ramp, rand, shotStarts, type Film, type Note, type Pt, type Shot, type View } from './engine';
 import { person, type Figure } from './figures';
+import { stairFeet, trip } from './gait';
 import { TAU, across, arc, box, coil, disc, poly, through, type Ctx } from './kit';
 import { LUCIA_MOVES, withMoves } from './moves';
 import {
@@ -235,10 +236,14 @@ const shots: Shot[] = [
         if (i % 2) poly(ctx, [[x - 30, y], [x + 30, y], [x + 34 + s, y + 84], [x - 26 + s, y + 84]], CREAM);
         else poly(ctx, [[x - 22, y], [x + 22, y], [x + 46, y + 22], [x + 32, y + 40], [x + 22 + s, y + 30], [x + 24 + s, y + 78], [x - 20 + s, y + 78], [x - 22 + s, y + 30], [x - 32, y + 40], [x - 46, y + 22]], i ? '#f0c6a8' : '#fffaf0');
       }
-      person(ctx, { ...LOOKS.rosa, x: -190, y: 262, h: 390, face: 1, baby: 'arms', near: [15, -56], nod: 0.2, smile: 0.7, t });
+      // She walks the baby to sleep, out to the end of the wall and back.
+      const out = trip(t, [0, 2.8], [-190, -400], 390, 9);
+      const home = trip(t, [3.3, 6.2], [-400, -190], 390, 9);
+      const pace = t < 3.15 ? out : home;
+      person(ctx, { ...LOOKS.rosa, ...pace, stride: 9, turn: Math.abs(Math.cos(clamp01((t - 2.75) / 0.8) * Math.PI)), y: 262, h: 390, face: t < 3.15 ? -1 : 1, baby: 'arms', near: [15, -56], nod: 0.2 + Math.sin(t * 2.1) * 0.03, smile: 0.7, t });
       const up = Math.sin(t * 2.2);
-      person(ctx, { ...LOOKS.meo, x: 175, y: 262, h: 425, face: 1, near: [27, -88 + up * 13], far: [18, -58], nod: -0.12, lean: 0.03, smile: 0.2, t });
-      const hx = 175 + 27 * 4.25; const hy = 262 + (-88 + up * 13) * 4.25;
+      person(ctx, { ...LOOKS.meo, x: 175, y: 262, h: 425, face: 1, near: [19, -86 + up * 8], far: [13, -52], nod: -0.12, lean: 0.03, smile: 0.2, t });
+      const hx = 175 + 20.2 * 4.25; const hy = 262 + (-86 + up * 8) * 4.25;
       ctx.save(); ctx.translate(hx + 8, hy - 8); ctx.rotate(0.5); box(ctx, -5, -40, 10, 52, 3, WOOD); box(ctx, -20, -74, 40, 36, 4, RED); ctx.restore();
     },
   },
@@ -362,10 +367,21 @@ const shots: Shot[] = [
       disc(ctx, STEP.x + STEP.n * STEP.w + 94, STEP.y - STEP.n * STEP.h - 92, 6, BRASS);
     },
     over: (ctx, t) => {
-      const climb = (n: number) => ({ x: STEP.x + n * STEP.w, y: STEP.y - n * STEP.h });
-      const n = lerp(9, 43, clamp01((t - 0.6) / 7));
-      person(ctx, { ...LOOKS.young, ...climb(n - 5.6), h: 205, face: 1, robe: '#f4ead6', trim: RED, walk: t * 6.2, lean: 0.08, near: [22, -58], smile: 0.8, t });
-      person(ctx, { ...LOOKS.alberto, ...climb(n), h: 222, face: 1, walk: t * 6.2 + 1.4, lean: 0.1, far: [-6, -44], smile: 0.6, t });
+      const climb = (n: number, h: number) => ({ x: STEP.x + n * STEP.w, y: STEP.y - n * STEP.h, h, walk: (n / 4) * TAU, feet: stairFeet(n, STEP.w, STEP.h, h) });
+      const n = lerp(11, 40, clamp01((t - 0.2) / 7.6));
+      // Moving in: she has a plant for the window, he has everything else.
+      const she = climb(n - 6.5, 205);
+      const he = climb(n, 222);
+      const [px, py] = [she.x + 23 * 2.05, she.y - 60 * 2.05];
+      person(ctx, { ...LOOKS.young, ...she, face: 1, robe: '#f4ead6', trim: RED, lean: 0.1, near: [23, -56], far: [20, -56], smile: 0.8, t });
+      box(ctx, px - 11, py - 6, 22, 20, 4, '#b5533c');
+      ctx.strokeStyle = GREEN; ctx.lineWidth = 5; ctx.beginPath();
+      for (const d of [-13, -2, 11]) { ctx.moveTo(px, py - 6); ctx.quadraticCurveTo(px + d * 0.3, py - 22, px + d + Math.sin(she.walk * 2 + d) * 2, py - 34 + Math.abs(d) * 0.5); }
+      ctx.stroke();
+      const swing = Math.sin(he.walk * 2) * 0.05;
+      const [hx, hy] = [he.x + 1 * 2.22, he.y - 43 * 2.22];
+      ctx.save(); ctx.translate(hx, hy); ctx.rotate(swing); ctx.strokeStyle = SOOT; ctx.lineWidth = 4; ctx.strokeRect(-10, 0, 20, 10); box(ctx, -38, 8, 76, 46, 5, '#8a5a34'); box(ctx, -24, 8, 7, 46, 0, '#5d3a20'); box(ctx, 17, 8, 7, 46, 0, '#5d3a20'); ctx.restore();
+      person(ctx, { ...LOOKS.alberto, ...he, face: 1, lean: 0.14, near: [3, -44], nod: 0.04, smile: 0.6, t });
     },
   },
   {
@@ -603,7 +619,8 @@ const shots: Shot[] = [
       ctx.globalAlpha = a;
       // Drawers up to the ceiling: every one is somebody.
       for (let i = -12; i <= 12; i++) for (let j = 0; j < 9; j++) { box(ctx, i * 84 + 3, -480 + j * 72, 78, 66, 3, (i + j) % 2 ? '#a9b4ae' : '#b3bdb7'); box(ctx, i * 84 + 28, -454 + j * 72, 28, 8, 3, '#7c8b86'); }
-      behind(ctx, 150, { ...LOOKS.old, robe: '#5b3d4d', x: -340, y: 0, h: 470, face: 1, near: [27, -58], nod: 0.05, sing: t > 3 && t < 6 ? Math.abs(Math.sin(t * 5)) * 0.5 : 0, smile: -0.2, t });
+      const come = trip(t, [0.5, 3.7], [-820, -340], 470, 10);
+      behind(ctx, 150, { ...LOOKS.old, robe: '#5b3d4d', ...come, y: 0, h: 470, face: 1, near: [lerp(8, 27, ramp(t, 3.6, 4.4)), lerp(-48, -58, ramp(t, 3.6, 4.4))], nod: 0.05, sing: t > 4.4 && t < 7 ? Math.abs(Math.sin(t * 5)) * 0.5 : 0, smile: -0.2, t });
       behind(ctx, 150, { skin: '#d8a781', robe: '#37546b', trim: CREAM, head: 'bob', hair: '#6a3f2a', cut: 'dress', x: 385, y: 0, h: 440, face: -1, near: [22, -52], nod: 0.16, smile: -0.1, t: t + 2 });
       ctx.globalAlpha = a; table(ctx, v, 150, '#94836c');
       const s = 1.3;

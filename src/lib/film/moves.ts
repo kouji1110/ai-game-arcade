@@ -40,6 +40,8 @@ export const LUCIA_MOVES: Readonly<Record<string, readonly Stop[]>> = {
   song: [[3.4, 0, -40, 1.8], [7, 0, 0, 1.03]],
   apart: [[2.6, 0, 40, 1.7], [6.6, 0, 0, 1.03]],
   // Along the call, from one operator to the other, and then the whole way it has to go.
+  // Beside them while they climb, and then how far it is.
+  stairs: [[2.4, -110, -30, 2.1], [6.9, 0, 0, 1.04]],
   osaka: [[2.2, -360, -20, 1.6], [5.4, 360, -20, 1.6], [7.8, 0, 0, 1.03]],
   screws: [[2.8, 20, 60, 1.75], [6.4, 0, 0, 1.03]],
   pot: [[3.4, 0, -40, 1.95], [7.4, 0, 0, 1.03]],

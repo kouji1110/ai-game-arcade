@@ -1,4 +1,5 @@
 import { clamp01, lerp, rgb, type Pt } from './engine';
+import { STRIDE, foot } from './gait';
 
 /**
  * People for the films: jointed figures in long robes, dresses or trousers, drawn from a pose. Sizes are in hundredths of
@@ -44,6 +45,8 @@ export interface Figure {
   /** 0 a toddler, 1 an adult. */
   grown?: number;
   face: 1 | -1;
+  /** Turning round: 1 is side on, near 0 is the moment in the middle of the turn. */
+  turn?: number;
   skin?: string;
   robe: string;
   /** Second colour: hem band and pattern. */
@@ -58,8 +61,12 @@ export interface Figure {
   bare?: boolean;
   cloth?: string;
   sit?: boolean;
-  /** Walking phase in radians; undefined stands still. */
+  /** Walking phase in radians; undefined stands still. `going` 0–1 is how far they are in their stride (`trip` in gait.ts gives both). */
   walk?: number;
+  going?: number;
+  stride?: number;
+  /** Where the feet are, far and near, when the ground is not flat (`stairFeet`). */
+  feet?: readonly [Pt, Pt];
   /** Forward lean and head tilt, radians. */
   lean?: number;
   nod?: number;
@@ -163,17 +170,28 @@ export function person(ctx: Ctx, f: Figure): void {
   const robeLit = blend(robe, '#ffdca8', 0.2 * (1 - dim * 0.7));
   const trim = col(f.trim);
   const drop = f.sit ? 36 : 0;
-  const step = f.walk === undefined ? 0 : Math.sin(f.walk);
+  // 1 when the near foot is out in front, -1 when it is behind.
+  const going = f.walk === undefined || f.sit ? 0 : (f.going ?? 1);
+  const phase = f.walk ?? 0;
+  const step = Math.cos(phase) * going;
   const own = alive(f.robe + f.trim + f.head + (f.skin ?? '') + (f.cloth ?? ''), f.t);
-  const idle = f.walk === undefined ? own.lean : Math.sin(f.walk * 2) * 0.012;
+  const idle = lerp(own.lean, Math.sin(phase * 2 + 0.6) * 0.014, going);
   const lean = (f.lean ?? 0) + idle;
-  const bob = f.walk === undefined ? own.breath * 0.5 : -Math.abs(Math.cos(f.walk)) * 1.6;
+  // Lowest with both feet on the ground, highest over the one that carries.
+  const bob = lerp(own.breath * 0.5, 0.9 + Math.cos(phase * 2) * 1.3, going);
   const headR = lerp(12.5, 7.6, grown);
   const shoulder = lerp(-63, -77, grown) + drop + bob;
   const look = f.look ?? {};
   const wide = lerp(9.5, 11, grown) * (look.stout ?? 1);
   const reach = lerp(12.5, 17.5, grown);
   const cut = f.cut ?? 'robe';
+  const stride = (f.stride ?? STRIDE[cut]) * going;
+  const feet = ([-1, 1] as const).map((side) => {
+    const own = f.feet?.[side < 0 ? 0 : 1];
+    if (own) return { x: own[0], up: -own[1], pitch: 0 };
+    const s = foot(phase + (side < 0 ? Math.PI : 0), stride, 5 * going);
+    return { x: s.x + side * lerp(3.4, 1.2, going), up: s.up, pitch: s.pitch * going };
+  }) as [ReturnType<typeof foot>, ReturnType<typeof foot>];
   const legs = col(f.legs ?? '#2c2a33');
   const shoe = col('#231c1e');
 
@@ -182,7 +200,7 @@ export function person(ctx: Ctx, f: Figure): void {
   ctx.lineJoin = 'round';
   ctx.translate(f.x, f.y);
   ellipse(ctx, 0, 1, f.h * (f.sit ? 0.34 : 0.22), f.h * 0.028, 'rgba(20,8,20,0.28)');
-  ctx.scale((f.h / 100) * f.face, f.h / 100);
+  ctx.scale((f.h / 100) * f.face * Math.max(0.35, f.turn ?? 1), f.h / 100);
 
   const upper = (draw: () => void) => {
     ctx.save();
@@ -198,8 +216,9 @@ export function person(ctx: Ctx, f: Figure): void {
     // What a hand holds or touches stays where it is while the body moves behind it.
     const [px, py] = target ? [target[0], target[1] + 40 - drop] : [0, 0];
     if (target) target = [px * Math.cos(idle) + py * Math.sin(idle), py * Math.cos(idle) - px * Math.sin(idle) - 40 + drop];
-    const swing = f.walk === undefined ? 0 : -side * step * 9;
-    const j = f.call && side > 0 && target ? { elbow: [s[0] + 5, s[1] + 15] as Pt, hand: target } : elbow(s, target ?? [side * -5 + swing + 3, shoulder + reach * 1.95], reach, reach, 1);
+    // Against the leg on the same side, a little late; the elbow gives as the hand comes forward.
+    const swing = -side * Math.cos(phase - 0.35) * going * 10;
+    const j = f.call && side > 0 && target ? { elbow: [s[0] + 5, s[1] + 15] as Pt, hand: target } : elbow(s, target ?? [lerp(side * -5, side * -3, going) + swing + 3, shoulder + reach * 1.95 - Math.max(0, swing) * 0.55 - going * 1.2], reach, reach, 1);
     const cloth = side > 0 ? robe : robeDark;
     const tint = side > 0 ? skin : skinDark;
     limb(ctx, [j.elbow, j.hand], lerp(5, 4.2, grown), tint);
@@ -237,25 +256,33 @@ export function person(ctx: Ctx, f: Figure): void {
   };
 
   // Feet, then the robe.
-  if (!f.sit && cut !== 'robe') {
-    for (const side of [-1, 1] as const) {
-      const dx = side * step * 13 + side * 3.4;
-      const lift = f.walk === undefined ? 0 : Math.max(0, side * Math.cos(f.walk)) * 4;
-      const knee: Pt = [lerp(side * 3, dx, 0.5) + lift * 1.1, -21 - lift * 0.4];
-      const tone2 = side > 0 ? 0 : 0.25;
-      bent(ctx, [[side * 3, -42], knee, [dx, -4 - lift]], cut === 'trousers' ? 8 : 4.6, cut === 'trousers' ? blend(legs, '#0c0810', tone2) : side > 0 ? skin : skinDark);
-      ellipse(ctx, dx + 2.4, -2 - lift, 5.6, 2.5, shoe);
-    }
-  } else if (!f.sit) {
-    for (const side of [-1, 1] as const) {
-      const dx = side * step * 8;
-      const lift = f.walk === undefined ? 0 : Math.max(0, side * Math.cos(f.walk)) * 3;
-      ellipse(ctx, dx + side * 3.2 + 2, -1.6 - lift, 5.4, 2.2, side > 0 ? skin : skinDark);
-    }
+  if (!f.sit) {
+    feet.forEach(({ x, up, pitch }, i) => {
+      const side = i ? 1 : -1;
+      const robed = cut === 'robe';
+      const colour = robed ? (side > 0 ? skin : skinDark) : shoe;
+      if (!robed) {
+        const hip: Pt = [side * 2.4, -42 + bob * 0.6 + going * 0.7];
+        const ankle: Pt = [x - Math.sin(pitch) * 2, -4 - up - Math.max(0, pitch) * 4];
+        const knee = elbow(hip, ankle, 19.1, 19.1, -1).elbow;
+        bent(ctx, [hip, knee, ankle], cut === 'trousers' ? 8 : 4.6, cut === 'trousers' ? blend(legs, '#0c0810', side > 0 ? 0 : 0.25) : side > 0 ? skin : skinDark);
+      }
+      // The foot turns at the toes as it leaves, and lands on the heel.
+      ctx.save();
+      ctx.translate(x + (pitch > 0 ? 6 : -1), -0.4 - up);
+      ctx.rotate(pitch);
+      ellipse(ctx, pitch > 0 ? -3.6 : 3.4, -1.6, 5.5, robed ? 2.2 : 2.5, colour);
+      ctx.restore();
+    });
   }
   upper(() => arm(f.far, -1));
 
-  const sway = Math.sin(f.t * 1.5) * 0.8 + step * 2.2;
+  const sway = Math.sin(f.t * 1.5) * 0.8 * (1 - going * 0.5);
+  // The cloth goes out with the foot in front and trails after the one behind.
+  const kick = Math.max(0, Math.max(feet[0].x, feet[1].x) - 4) * 0.95 * going;
+  const trail = Math.max(0, -Math.min(feet[0].x, feet[1].x) - 4) * 0.7 * going;
+  // Whoever walks in a long robe shows their ankles.
+  const lifted = going * 3.4;
   const hem = lerp(15, 17.5, grown) * lerp(1, look.stout ?? 1, 0.8);
   const sx = Math.sin(lean) * (-shoulder - 40 + drop);
   const body = () => {
@@ -267,17 +294,17 @@ export function person(ctx: Ctx, f: Figure): void {
       ctx.quadraticCurveTo(0, 2.5, 29, -1.2);
       ctx.bezierCurveTo(34, -9, 24, -17, wide + 3, -18);
     } else if (cut === 'dress') {
-      ctx.bezierCurveTo(-wide + 2.4, -52, -hem * 0.8, -44, -hem + 1 + sway * 0.7, -25);
-      ctx.quadraticCurveTo(sway, -22, hem - 1 + sway * 0.7, -25);
+      ctx.bezierCurveTo(-wide + 2.4, -52, -hem * 0.8, -44, -hem + 1 + sway * 0.7 - trail * 0.6, -25);
+      ctx.quadraticCurveTo(sway, -22, hem - 1 + sway * 0.7 + kick * 0.6, -25);
       ctx.bezierCurveTo(hem * 0.8, -44, wide - 2 + sx * 0.4, -54, wide + sx * 0.8, shoulder + 14);
     } else if (cut === 'trousers') {
       ctx.lineTo(-wide - 0.4, -38);
       ctx.quadraticCurveTo(0, -36, wide + 0.4, -38);
       ctx.lineTo(sx + wide + 0.6, shoulder + 8);
     } else {
-      ctx.bezierCurveTo(-wide - 1, -46, -hem + sway * 0.4, -26, -hem + sway, -4.4);
-      ctx.quadraticCurveTo(sway, -1.2, hem + sway, -4.4);
-      ctx.bezierCurveTo(hem + sway * 0.4, -26, wide + 1.4, -46, wide + sx * 0.6, shoulder + 16);
+      ctx.bezierCurveTo(-wide - 1, -46, -hem + sway * 0.4, -26, -hem + sway - trail, -4.4 - lifted);
+      ctx.quadraticCurveTo(sway + (kick - trail) / 2, -1.2 - lifted, hem + sway + kick, -4.4 - lifted);
+      ctx.bezierCurveTo(hem + sway * 0.4 + kick * 0.7, -26, wide + 1.4, -46, wide + sx * 0.6, shoulder + 16);
     }
     ctx.quadraticCurveTo(sx + wide + 0.4, shoulder - 1.5, sx + 3.6, shoulder - 2.6);
     ctx.closePath();
@@ -316,16 +343,37 @@ export function person(ctx: Ctx, f: Figure): void {
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(sx + a, shoulder + 16);
-    ctx.quadraticCurveTo(a, -30 + drop * 0.7, b + sway, -3);
+    ctx.quadraticCurveTo(a + step * a * 0.25, -30 + drop * 0.7, b + sway + (b > 0 ? kick : -trail) * 0.8, -3);
     ctx.stroke();
   }
   ctx.restore();
   if (!f.sit && cut === 'robe') {
+    if (going > 0) {
+      // The thigh of the leg that comes forward presses into the cloth.
+      ctx.save();
+      body();
+      ctx.clip();
+      const front = Math.max(feet[0].x, feet[1].x);
+      ctx.globalAlpha *= 0.4 * going;
+      ctx.strokeStyle = robeLit;
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(sx * 0.3 + 2, -44);
+      ctx.quadraticCurveTo(4 + front * 0.9, -28, front + 1, -7);
+      ctx.stroke();
+      ctx.strokeStyle = robeDark;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(sx * 0.3 - 2, -42);
+      ctx.quadraticCurveTo(front * 0.55, -26, front - 6, -7);
+      ctx.stroke();
+      ctx.restore();
+    }
     ctx.strokeStyle = trim;
     ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.moveTo(-hem + sway + 0.8, -6);
-    ctx.quadraticCurveTo(sway, -2.8, hem + sway - 0.8, -6);
+    ctx.moveTo(-hem + sway + 0.8 - trail, -6 - lifted);
+    ctx.quadraticCurveTo(sway + (kick - trail) / 2, -2.8 - lifted, hem + sway - 0.8 + kick, -6 - lifted);
     ctx.stroke();
   }
 
@@ -353,7 +401,7 @@ export function person(ctx: Ctx, f: Figure): void {
 
     ctx.save();
     ctx.translate(0.6, shoulder - 5);
-    ctx.rotate((f.nod ?? 0) + (f.walk === undefined ? own.nod : -idle));
+    ctx.rotate((f.nod ?? 0) + lerp(own.nod, -idle, going));
     ctx.scale(look.wide ?? 1, look.long ?? 1);
     const jaw = look.jaw ?? 0.35;
     const cy = -headR * 1.02;

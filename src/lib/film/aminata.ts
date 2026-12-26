@@ -1,5 +1,6 @@
 import { MARGIN, clamp01, ease, lerp, ramp, rand, shotStarts, type Film, type Note, type Pt, type Shot, type View } from './engine';
 import { type Face, person } from './figures';
+import { trip } from './gait';
 import { TAU, across, arc, box, disc, poly, through, type Ctx } from './kit';
 import { AMINATA_MOVES, withMoves } from './moves';
 
@@ -174,7 +175,7 @@ const shots: Shot[] = [
     },
     over: (ctx, t) => {
       // Her mother carries her home across the bridge.
-      person(ctx, { look: MOTHER, x: lerp(-330, 250, t / 7.5), y: 18, h: 215, face: 1, robe: INDIGO, trim: SUN, pattern: 'dots', head: 'wrap', cloth: RUST, walk: t * 3.4, baby: 'back', t });
+      person(ctx, { look: MOTHER, ...trip(t, [-1, 9], [-420, 340], 215), y: 18, h: 215, face: 1, robe: INDIGO, trim: SUN, pattern: 'dots', head: 'wrap', cloth: RUST, baby: 'back', far: [-9, -47], nod: 0.05, t });
     },
   },
   {
@@ -231,11 +232,13 @@ const shots: Shot[] = [
     },
     over: (ctx, t, a) => {
       ctx.globalAlpha = a; disc(ctx, 0, CARD.y + 18, 11, SUN);
-      // Her father smooths the corner down; she stands under the snow and puts out a hand for it.
-      const done = ramp(t, 3, 4.2);
-      person(ctx, { look: FATHER, x: -372, y: 338, h: 470, face: 1, skin: '#5a3223', robe: INDIGO, trim: CREAM, pattern: 'bands', head: 'cap', cloth: CREAM, near: [lerp(30, 12, done), lerp(-68, -44, done)], nod: lerp(-0.08, 0.14, done), smile: 0.5, t });
-      const reach = ramp(t, 3.4, 4.6);
-      person(ctx, { look: AMI_CHILD, x: 205, y: 338, h: 235, grown: 0.1, face: -1, robe: SUN, trim: RUST, pattern: 'bands', head: 'puffs', nod: -0.3, near: [lerp(12, 24, reach), lerp(-40, -86, reach)], smile: 0.9, t: t + 1 });
+      // Her father comes in and smooths the corner down; she runs up under the snow and puts out a hand for it.
+      const done = ramp(t, 4, 5);
+      const raise = ramp(t, 2.8, 3.5);
+      person(ctx, { look: FATHER, ...trip(t, [0, 3.2], [-800, -372], 470), y: 338, h: 470, face: 1, skin: '#5a3223', robe: INDIGO, trim: CREAM, pattern: 'bands', head: 'cap', cloth: CREAM, near: [lerp(lerp(8, 30, raise), 12, done), lerp(lerp(-46, -68, raise), -44, done)], nod: lerp(-0.08, 0.14, done), smile: 0.5, t });
+      const reach = ramp(t, 4.8, 5.6);
+      const run = trip(t, [2.4, 4.9], [720, 205], 235, 17);
+      person(ctx, { look: AMI_CHILD, ...run, stride: 17, lean: run.going * 0.16, y: 338, h: 235, grown: 0.1, face: -1, robe: SUN, trim: RUST, pattern: 'bands', head: 'puffs', nod: lerp(-0.12, -0.3, reach), near: [lerp(16, 24, reach), lerp(-50, -86, reach)], smile: 0.9, t: t + 1 });
     },
   },
   {
@@ -321,8 +324,8 @@ const shots: Shot[] = [
     over: (ctx, t) => {
       // Her mother says nothing; Aminata comes and stops.
       person(ctx, { look: MOTHER, x: -285, y: 262, h: 430, face: 1, robe: RUST, trim: SUN, pattern: 'bands', head: 'wrap', cloth: INDIGO, near: [22, -66], smile: -0.4, t });
-      const walking = t < 4.6;
-      person(ctx, { look: AMI, x: lerp(640, 285, ramp(t, 1.8, 4.6)), y: 268, h: 415, grown: 0.85, face: -1, robe: CREAM, trim: CLAY, head: 'braids', lit: 1, walk: walking && t > 1.8 ? t * 5 : undefined, nod: walking ? 0 : -0.1, smile: 0.1, t: t + 1 });
+      const come = trip(t, [1.4, 4.8], [700, 285], 415);
+      person(ctx, { look: AMI, ...come, y: 268, h: 415, grown: 0.85, face: -1, robe: CREAM, trim: CLAY, head: 'braids', lit: 1, nod: lerp(-0.1, 0.06, come.going), smile: 0.1, t: t + 1 });
     },
   },
   {
@@ -368,15 +371,17 @@ const shots: Shot[] = [
       }
     },
     over: (ctx, t, a) => {
-      person(ctx, { look: ENGINEER, x: 330, y: 300, h: 500, face: -1, robe: '#e8dcc0', trim: INDIGO, head: 'cap', cloth: DEEP, near: [lerp(12, 34, ramp(t, 2.4, 3.4)), lerp(-44, -62, ramp(t, 2.4, 3.4))], smile: 0.5, t: t + 1 });
-      const x = lerp(-470, -40, ramp(t, 0.8, 6.2));
-      const going = t > 0.8 && t < 6;
-      const lift = going ? Math.abs(Math.sin(t * 4.4)) * 7 : 0;
-      person(ctx, { look: AMI, x, y: 318, h: 460, face: 1, robe: DEEP, trim: SUN, pattern: 'dots', head: 'wrap', cloth: SUN, near: [24, -42], far: [27, -41], lean: -0.09, walk: going ? t * 4.4 : undefined, smile: 0.2, t });
-      // Six boxes, up to her eyes.
+      person(ctx, { look: ENGINEER, x: 330, y: 300, h: 500, face: -1, robe: '#e8dcc0', trim: INDIGO, head: 'cap', cloth: DEEP, near: [lerp(12, 27, ramp(t, 6, 6.7)), lerp(-44, -60, ramp(t, 6, 6.7))], far: [lerp(10, 29, ramp(t, 6.1, 6.8)), lerp(-44, -59, ramp(t, 6.1, 6.8))], smile: 0.5, t: t + 1 });
+      const way = trip(t, [0.5, 6], [-520, -40], 460, 7);
+      const { x, walk, going } = way;
+      const lift = (0.9 + Math.cos(walk * 2) * 1.3) * going * 4.6;
+      person(ctx, { look: AMI, ...way, stride: 7, y: 318, h: 460, face: 1, robe: DEEP, trim: SUN, pattern: 'dots', head: 'wrap', cloth: SUN, near: [24, -40], far: [30, -39.5], lean: -0.09, smile: lerp(0.2, 0.9, ramp(t, 7.4, 8)), t });
+      // Six boxes, up to her eyes, each a little later than the one under it. At the door he takes the top two, and there she is.
+      const take = ramp(t, 6.7, 7.7);
       ctx.globalAlpha = a;
       for (let i = 0; i < 6; i++) {
-        ctx.save(); ctx.translate(x + 124 + Math.sin(t * 4.4 + i * 0.5) * i * (going ? 1.1 : 0), 318 - 200 - i * 36 - lift);
+        const off = i > 3 ? take : 0;
+        ctx.save(); ctx.translate(lerp(x + 124 + Math.sin(walk - i * 0.35) * i * going * 1.7, 214, off), lerp(318 - 200 - i * 36 + lift, 300 - 306 - (i - 4) * 36, off) - Math.sin(off * Math.PI) * 26);
         box(ctx, -62, -34, 124, 33, 4, [CREAM, CLAY, SUN, '#8fa6d8', CREAM, RUST][i]); box(ctx, -20, -26, 40, 16, 2, 'rgba(40,20,12,0.35)'); ctx.restore();
       }
     },
@@ -581,7 +586,7 @@ const shots: Shot[] = [
     line: (_, v) => through(v, 100, card(-260, -390, 520, 490)),
     under: (ctx, t, a) => {
       ctx.globalAlpha = a;
-      const open = ramp(t, 1.4, 3);
+      const open = ramp(t, 3.4, 4.7);
       ctx.save(); ctx.beginPath(); ctx.rect(-260, -390, 520, 490); ctx.clip();
       ctx.fillStyle = '#f08a3c'; ctx.fillRect(-260, -390, 520, 490);
       for (let i = 0; i < 7; i++) { const h = 110 + rand(i + 3) * 150; box(ctx, -270 + i * 78, 100 - h, 74, h, 0, i % 2 ? '#a7452a' : '#8a3522'); for (let j = 0; j < 3; j++) box(ctx, -252 + i * 78, 118 - h + j * 42, 16, 20, 1, SUN); }
@@ -594,12 +599,16 @@ const shots: Shot[] = [
       ctx.fillRect(-260, -390, 260 * (1 - open * 0.86), 490); ctx.fillRect(260 - 260 * (1 - open * 0.86), -390, 260 * (1 - open * 0.86), 490);
     },
     over: (ctx, t, a) => {
-      const out = ramp(t, 2.6, 3.8);
-      person(ctx, { look: AMI, x: -215, y: 330, h: 470, face: 1, robe: RUST, trim: SUN, pattern: 'dots', head: 'wrap', cloth: SUN, headphones: true, near: [lerp(15, 32, out), lerp(-46, -74, out)], shut: ramp(t, 4.2, 4.6), smile: 0.9, tone: DEEP, dim: 0.16, t });
+      // She comes with the microphone in her hand, pushes the shutter, and holds it out.
+      const out = ramp(t, 4.6, 5.5);
+      const push = ramp(t, 2.9, 3.4) * (1 - out);
+      const way = trip(t, [0.6, 3.5], [-660, -215], 470);
+      const hand: Pt = [lerp(lerp(13, 22, push), 29, out), lerp(lerp(-50, -72, push), -74, out)];
+      person(ctx, { look: AMI, ...way, y: 330, h: 470, face: 1, robe: RUST, trim: SUN, pattern: 'dots', head: 'wrap', cloth: SUN, headphones: true, near: hand, far: push > 0 ? [lerp(8, 30, push), lerp(-46, -70, push)] : undefined, shut: ramp(t, 5.9, 6.3), smile: 0.9, tone: DEEP, dim: 0.16, t });
       // The microphone in her hand.
-      ctx.globalAlpha = a * out;
-      const [hx, hy] = [-215 + 33 * 4.7, 330 - 75 * 4.7];
-      ctx.save(); ctx.translate(hx, hy); ctx.rotate(0.5); box(ctx, -7, -30, 14, 46, 5, BROWN); box(ctx, -12, -58, 24, 34, 12, '#8d99a3'); ctx.restore();
+      ctx.globalAlpha = a;
+      const [hx, hy] = [way.x + (hand[0] + 1) * 4.7, 330 + (hand[1] - 1) * 4.7 + (0.9 + Math.cos(way.walk * 2) * 1.3) * way.going];
+      ctx.save(); ctx.translate(hx, hy); ctx.rotate(lerp(0.15, 0.5, out)); box(ctx, -7, -30, 14, 46, 5, BROWN); box(ctx, -12, -58, 24, 34, 12, '#8d99a3'); ctx.restore();
     },
   },
   {

@@ -1,0 +1,202 @@
+/* 連載 on /stories/: each serial a wall in the colour of its first cover, its episodes upright from the right like the contents page of a book. */
+.sr {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 640px), 1fr));
+  margin: 0 calc(50% - 50vw);
+  scroll-margin-top: 57px;
+}
+
+.sr-one {
+  display: grid;
+  grid-template: auto 1fr / clamp(170px, 15vw, 240px) minmax(0, 1fr);
+  gap: 32px clamp(20px, 2.2vw, 36px);
+  align-items: start;
+  padding: 56px clamp(24px, 4vw, 64px) 60px;
+  background: var(--g);
+  color: var(--t);
+}
+
+.sr-light {
+  --t: #fff;
+}
+
+.sr-dark {
+  --t: #14161b;
+}
+
+.sr-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-md);
+  /* The first cover has the colour of the wall: a line of the ink keeps its edge. */
+  outline: 2px solid color-mix(in srgb, var(--t) 28%, transparent);
+}
+
+.sr-say {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+
+.sr-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.sr-say h3 {
+  margin: 0;
+  font-size: clamp(1.7rem, 2.7vw, 2.6rem);
+  line-height: 1.25;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.sr-desc {
+  margin: 0;
+  font-family: var(--mincho);
+  font-size: var(--fs-base);
+  line-height: 1.9;
+}
+
+.sr-say .btn {
+  background: var(--t);
+  color: var(--g);
+}
+
+.sr-eps {
+  grid-column: 1 / -1;
+}
+
+.sr-eps summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  border-top: 2px solid var(--t);
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+
+.sr-eps summary::-webkit-details-marker {
+  display: none;
+}
+
+.sr-eps summary::after {
+  content: '+';
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+}
+
+.sr-eps[open] summary::after {
+  content: '−';
+}
+
+.sr-toc {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(44px, 60px));
+  justify-content: start;
+  margin: 0;
+  padding: 0;
+  direction: rtl;
+  list-style: none;
+}
+
+.sr-toc a {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 10px;
+  height: 100%;
+  min-height: 190px;
+  padding: 10px 0 12px;
+  border-radius: var(--r-md);
+  color: inherit;
+  direction: ltr;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.sr-toc a:hover {
+  background: var(--t);
+  color: var(--g);
+}
+
+.sr-one a:focus-visible,
+.sr-eps summary:focus-visible {
+  outline: 3px solid var(--t);
+  outline-offset: 3px;
+}
+
+.sr-no {
+  font-family: var(--display);
+  font-size: var(--fs-base);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-title {
+  font-family: var(--mincho);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+}
+
+/* 読了 and 読みかけ: only the check or the ribbon has room here. */
+.sr-toc .ep-mark {
+  justify-content: center;
+  order: -1;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  gap: 0;
+  background: var(--t);
+  color: var(--g);
+  box-shadow: none;
+  font-size: 0;
+}
+
+.sr-toc:has(.ep-mark) a:not(:has(.ep-mark))::before {
+  content: '';
+  height: 24px;
+}
+
+.sr .shelf-mark {
+  background: var(--t);
+  color: var(--g);
+  box-shadow: none;
+}
+
+@media (max-width: 900px) {
+  .sr-one {
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 16px;
+    padding: 28px 16px 20px;
+  }
+
+  .sr-say {
+    gap: 8px;
+  }
+
+  .sr-say h3 {
+    font-size: var(--fs-xl);
+  }
+
+  .sr-desc {
+    display: none;
+  }
+
+  .sr-toc {
+    grid-template-columns: repeat(var(--m), minmax(44px, 1fr));
+    justify-content: stretch;
+  }
+}

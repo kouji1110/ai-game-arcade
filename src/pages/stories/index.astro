@@ -3,9 +3,11 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TanpenBooks from '../../components/TanpenBooks.astro';
 import { countChars, nextEpisodeNote, publishedStories, readingMinutes, shelfEntries } from '../../lib/stories';
-import { joinBase, storyPath, tanpenPath } from '../../lib/paths';
+import { coverPath, joinBase, storyPath, tanpenPath } from '../../lib/paths';
 import { TANPEN_DOOR } from '../../lib/tanpen-shelf';
-import BookCover from '../../components/BookCover.astro';
+import { inkOn } from '../../lib/openings';
+import { pic } from '../../lib/pic';
+import { groundOf } from '../../lib/story-shelves';
 import StoryShelves from '../../components/StoryShelves.astro';
 import StoryStand from '../../components/StoryStand.astro';
 import HonDoor from '../../components/HonDoor.astro';
@@ -29,7 +31,6 @@ const shelfData = shelf.flatMap((entry) =>
         next: entry.episodes[i + 1]?.id,
       })),
 );
-const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
 ---
 
 <BaseLayout title="小説" description="AIが書いた短編小説や連載。少しずつ増えていきます。">
@@ -64,68 +65,43 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
   <HonDoor />
   {
     serials.length > 0 && (
-      <section class="story-section" id="rensai" aria-labelledby="rensai-title">
-        <div class="sec-head">
-          <h2 id="rensai-title">連載</h2>
-          <span class="sec-count">{serials.length}作品</span>
-        </div>
-        <ol class="serials">
-          {serials.map(({ latest, episodes, complete, series }) => {
-            const first = episodes[0];
-            const total = episodes.reduce((n, e) => n + countChars(e.body ?? ''), 0);
-            const lastNo = latest.data.episode ?? episodes.length;
-            const note = !complete && latest.data.nextAt ? nextEpisodeNote(latest.data.nextAt, new Date()) : undefined;
-            return (
-              <li class="serial" data-new-id={episodes.map((e) => `s:${e.id}`).join(' ')}>
-                <a class="book serial-book" href={storyPath(base, first.id)} tabindex="-1" aria-hidden="true">
-                  <BookCover id={first.id} />
-                </a>
-                <div class="serial-main">
-                  <p class="story-flags" data-mark-series={JSON.stringify(episodes.map((e) => e.id))}>
-                    <span class:list={['chip', complete ? 'chip-ink' : 'chip-hi']}>{complete ? '完結' : '連載中'}</span>
-                    <span class="chip new-chip">新着</span>
-                    <span>
-                      {complete ? `全${episodes.length}話` : `第${lastNo}話まで`}・約{readingMinutes(total)}分
-                    </span>
-                  </p>
-                  <h3 class="serial-title">{series}</h3>
-                  <p class="serial-desc">
-                    {complete ? first.data.description : `最新話「${latest.data.title}」。${latest.data.description}`}
-                  </p>
-                  {note && <p class:list={['shelf-next', { late: note.late }]}>{note.text}</p>}
-                </div>
-                <p class="serial-actions">
-                  <a class="btn" href={storyPath(base, first.id)}>
-                    第1話から読む
-                  </a>
-                  {!complete && episodes.length > 1 && (
-                    <a class="btn btn-quiet" href={storyPath(base, latest.id)}>
-                      最新の第{lastNo}話を読む
-                    </a>
-                  )}
+      <section class="sr" id="rensai" aria-labelledby="rensai-title">
+        <h2 id="rensai-title" class="sr-only">連載</h2>
+        {serials.map(({ latest, episodes, complete, series }) => {
+          const first = episodes[0];
+          const total = episodes.reduce((n, e) => n + countChars(e.body ?? ''), 0);
+          const lastNo = latest.data.episode ?? episodes.length;
+          const note = !complete && latest.data.nextAt ? nextEpisodeNote(latest.data.nextAt, new Date()) : undefined;
+          return (
+            <article class={`sr-one sr-${inkOn(groundOf(first.id))}`} style={`--g:${groundOf(first.id)}`} data-new-id={episodes.map((e) => `s:${e.id}`).join(' ')}>
+              <a class="sr-cover" href={storyPath(base, first.id)} tabindex="-1" aria-hidden="true">
+                <img {...pic(coverPath(base, first.id), 121, 240)} alt="" width="400" height="600" loading="lazy" decoding="async" />
+              </a>
+              <div class="sr-say">
+                <p class="sr-facts" data-mark-series={JSON.stringify(episodes.map((e) => e.id))}>
+                  <span>{complete ? `連載・全${episodes.length}話` : `連載中・第${lastNo}話まで`}・約{readingMinutes(total)}分</span>
                 </p>
-                <details class="serial-eps">
-                  <summary>
-                    全{episodes.length}話の一覧
-                    <small>
-                      <time datetime={latest.data.publishedAt.toISOString()}>{fmt(latest.data.publishedAt)}</time>更新
-                    </small>
-                  </summary>
-                  <ol class="shelf-episodes" aria-label={`「${series}」の各話`}>
-                    {episodes.map((e) => (
-                      <li>
-                        <a href={storyPath(base, e.id)} data-mark-for={e.id} data-new-id={`s:${e.id}`}>
-                          <span class="ep-no">第{e.data.episode}話</span>
-                          <span class="ep-title">{e.data.title}</span>
-                        </a>
-                      </li>
-                    ))}
-                  </ol>
-                </details>
-              </li>
-            );
-          })}
-        </ol>
+                <h3>{series}</h3>
+                <p class="sr-desc">{complete ? first.data.description : `最新話「${latest.data.title}」。${latest.data.description}`}</p>
+                {note && <p class="sr-desc">{note.text}</p>}
+                <a class="btn" href={storyPath(base, first.id)}>第1話から読む</a>
+              </div>
+              <details class="sr-eps">
+                <summary>全{episodes.length}話の目次</summary>
+                <ol class="sr-toc" style={`--n:${episodes.length};--m:${Math.ceil(episodes.length / Math.ceil(episodes.length / 7))}`} aria-label={`「${series}」の各話`}>
+                  {episodes.map((e) => (
+                    <li>
+                      <a href={storyPath(base, e.id)} data-mark-for={e.id} data-new-id={`s:${e.id}`} aria-label={`第${e.data.episode}話 ${e.data.title}`}>
+                        <span class="sr-no">{e.data.episode}</span>
+                        <span class="sr-title">{e.data.title}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            </article>
+          );
+        })}
       </section>
     )
   }
@@ -171,6 +147,11 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
     bar.hidden = false;
   });
 
+  /** On a computer there is room for the contents of both serials: they lie open. */
+  onPage('stories-toc', () => {
+    if (matchMedia('(min-width: 901px)').matches) for (const d of document.querySelectorAll<HTMLDetailsElement>('.sr-eps')) d.open = true;
+  });
+
   /** 「6つのうち2つ読みました（まだ: 夕方・夜）」 under stories that open by the clock. */
   onPage('stories-hours', () => {
     const notes = document.querySelectorAll<HTMLElement>('[data-hours-for]');
@@ -201,5 +182,6 @@ const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' 
   @import '../../styles/stories-shelf.css';
   @import '../../styles/stories-stand.css';
   @import '../../styles/stories-moods.css';
+  @import '../../styles/stories-serials.css';
   @import '../../styles/stories-hon.css';
 </style>

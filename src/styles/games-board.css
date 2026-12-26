@@ -411,8 +411,8 @@ html:has(.gf:not([hidden])) {
 }
 
 .gf button[aria-pressed='true'] {
-  background: var(--hi);
-  color: var(--on-hi);
+  background: #ffffff;
+  color: #14161b;
 }
 
 /* Without a mouse row: one button that says what is chosen, and the choices above it. */
@@ -499,8 +499,8 @@ html:has(.gf:not([hidden])) {
   }
 
   .gf .gf-open.is-on {
-    background: var(--hi);
-    color: var(--on-hi);
+    background: #ffffff;
+    color: #14161b;
     outline-color: var(--ink);
   }
 }
