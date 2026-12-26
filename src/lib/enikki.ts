@@ -33,9 +33,13 @@ export type Book = Record<string, Day>;
 export const dayNumber = (ymd: string): number => Math.round(Date.parse(`${ymd}T00:00:00Z`) / 864e5);
 export const addDays = (ymd: string, n: number): string => new Date((dayNumber(ymd) + n) * 864e5).toISOString().slice(0, 10);
 
-/** Three of the games, moving on by three every day: with five games, two of them were not there yesterday. */
+/**
+ * Three of the games, moving on by three every day: with five games, two of them were not there yesterday.
+ * When their number is a multiple of three the same three would always meet, so every round through them starts one later.
+ */
 export function threeOf(ymd: string, games: readonly string[]): string[] {
-  const from = dayNumber(ymd) * PLACES;
+  const at = dayNumber(ymd) * PLACES;
+  const from = at + (games.length % PLACES ? 0 : Math.floor(at / games.length));
   return Array.from({ length: Math.min(PLACES, games.length) }, (_, i) => games[(((from + i) % games.length) + games.length) % games.length]);
 }
 

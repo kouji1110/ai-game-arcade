@@ -34,7 +34,7 @@ export interface Narabe {
 }
 
 /** The earliest year we accept; older than every visitor and every life. */
-export const BORN_MIN = 1920;
+export const BORN_MIN = 1911;
 
 /** A stored or typed birth year, or undefined when it is not a year a visitor could be born in. */
 export function parseBorn(raw: string | null | undefined, thisYear: number): number | undefined {

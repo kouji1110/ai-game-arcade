@@ -245,6 +245,10 @@
   padding: 0;
   list-style: none;
 }
+.ki-all li:first-child {
+  grid-column: span 2;
+  grid-row: span 2;
+}
 .ki-all a {
   display: grid;
   gap: 8px;

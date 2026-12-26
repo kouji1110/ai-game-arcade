@@ -1,0 +1,291 @@
+/* こどもと遊ぶ「えが あるくよ」。紙も町も、クレヨンの絵のまま。 */
+@font-face {
+  font-family: 'Kana';
+  src: url('kana.woff2') format('woff2');
+  font-display: swap;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #fcfbf6;
+}
+#app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  font-family: 'Kana', 'Hiragino Maru Gothic ProN', sans-serif;
+  color: #1d1b22;
+}
+#view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+#app:has(#view:focus-visible)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 4px solid #1d1b22;
+  pointer-events: none;
+}
+#say {
+  position: absolute;
+  top: 16px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font-size: clamp(27px, 7.4vmin, 46px);
+  line-height: 1.25;
+  -webkit-text-stroke: 1px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* 紙の下の、クレヨンの箱 */
+#desk {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 176px;
+  padding: 14px 12px calc(12px + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  background: #bfe0ee;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+[data-ph]:not([data-ph='paper']) #desk {
+  display: none;
+}
+#crayons {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  max-width: 620px;
+  height: 72px;
+}
+#crayons button {
+  flex: 1;
+  max-width: 64px;
+  min-width: 0;
+  height: 72px;
+  padding: 0;
+  border: 0;
+  background: none;
+  transition: transform 0.12s;
+}
+#crayons svg {
+  display: block;
+  width: 100%;
+  height: 72px;
+}
+#crayons [aria-pressed='true'] {
+  transform: translateY(-14px);
+}
+#keys {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  max-width: 460px;
+}
+button {
+  font-family: inherit;
+  color: inherit;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+#keys button,
+#again {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 62px;
+  border: 0;
+  border-radius: 999px;
+  white-space: nowrap;
+  -webkit-text-stroke: 0.8px;
+  font-size: 21px;
+  background: #fcfbf6;
+}
+#keys button {
+  flex: 1;
+}
+#keys #go {
+  flex: 2;
+  font-size: 27px;
+  background: #1d1b22;
+  color: #fff;
+}
+#keys button:disabled,
+#keys [aria-disabled='true'] {
+  opacity: 0.45;
+}
+#keys svg,
+#again svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* 大きな おうえんボタン */
+#cheer {
+  position: absolute;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(86vw, 420px);
+  height: clamp(96px, 17vh, 132px);
+  border: 0;
+  border-radius: 40px;
+  background: #e5482f;
+  color: #fff;
+  display: grid;
+  place-content: center;
+  gap: 10px;
+}
+#cheer b {
+  font-weight: 400;
+  font-size: 34px;
+  -webkit-text-stroke: 1px;
+}
+#cheer.hit {
+  transform: translateX(-50%) translateY(5px) scale(0.97);
+}
+#cheer.call {
+  animation: call 1.1s ease-in-out infinite;
+}
+@keyframes call {
+  50% {
+    transform: translateX(-50%) scale(1.05);
+  }
+}
+#dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+#dots i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3px #fff;
+}
+#dots i.on {
+  background: #ffe500;
+  box-shadow: none;
+}
+#cheer[hidden],
+#again[hidden] {
+  display: none;
+}
+#again {
+  position: absolute;
+  left: 50%;
+  bottom: calc(26px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  min-height: 72px;
+  padding: 0 34px 0 26px;
+  font-size: 27px;
+  background: #1d1b22;
+  color: #fff;
+}
+button:focus-visible {
+  outline: 3px solid #14181a;
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px #fff;
+}
+#live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* よこ長: クレヨンは左、紙は右いっぱい */
+@media (min-aspect-ratio: 11/10) {
+  #desk {
+    right: auto;
+    top: 0;
+    width: 208px;
+    height: auto;
+    padding: 18px 14px;
+    justify-content: center;
+    gap: 22px;
+  }
+  #crayons {
+    flex-wrap: wrap;
+    height: auto;
+    gap: 4px 12px;
+  }
+  #crayons button {
+    flex: 0 0 80px;
+    max-width: none;
+    height: clamp(44px, 14vh, 112px);
+  }
+  #crayons svg {
+    height: 100%;
+  }
+  #keys {
+    flex-direction: column-reverse;
+  }
+  #keys #go {
+    font-size: 25px;
+    min-height: 76px;
+  }
+  #keys button {
+    flex: none !important;
+  }
+  [data-ph='paper'] #say {
+    left: 208px;
+  }
+  #cheer {
+    height: 84px;
+    grid-auto-flow: column;
+    align-items: center;
+    gap: 22px;
+  }
+}
+@media (min-aspect-ratio: 11/10) and (max-height: 520px) {
+  #desk {
+    padding: 14px 12px 8px;
+    gap: 10px;
+  }
+  #crayons button {
+    height: 46px;
+  }
+  #crayons [aria-pressed='true'] {
+    transform: translateY(-8px) scale(1.12);
+  }
+  #keys {
+    gap: 6px;
+  }
+  #keys #go,
+  #keys button {
+    min-height: 50px;
+    font-size: 20px;
+  }
+}
+@media (max-width: 359px) {
+  #keys button {
+    font-size: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #cheer.call {
+    animation: none;
+  }
+}

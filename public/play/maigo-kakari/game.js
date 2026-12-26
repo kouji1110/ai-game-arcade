@@ -1,4 +1,4 @@
-import { STAGES, STILL, begin as start, clock, hhmm, lengthOf, passed, strain, tick, why } from './logic.js';
+import { STAGES, STILL, TENT, begin as start, clock, hhmm, lengthOf, passed, strain, tick, why } from './logic.js';
 import { GROUND, INK, PAPER, at, frameOf, garland, paint, street, turn } from './draw.js';
 import { hush, sfx, sound } from './sound.js';
 import { FLOW_SAY, HOME_SAY, KIND_SAY, SCARF_SAY } from './words.js';
@@ -54,6 +54,7 @@ let hold = 0;
 let still = 0;
 let creak = 0;
 let beat = 0;
+let delivered = false;
 
 function begin(n) {
   i = n;
@@ -68,6 +69,7 @@ function begin(n) {
   stick = null;
   held.clear();
   tell('');
+  delivered = save.told.includes('delivered') || save.times.some((t) => t.best > 0);
   fit();
   cv.focus({ preventScroll: true });
   sfx.wake();
@@ -106,13 +108,14 @@ function hud() {
   const [cb, cs] = $('clock').children;
   set(cb, hhmm(clock(g)));
   const left = Math.max(0, Math.ceil(lengthOf(g.st) - g.t));
-  set(cs, !left ? '' : g.frozen || left < 11 ? `あと${left}秒` : innerWidth < 400 ? '' : `→ ${hhmm(g.st.to)}`);
+  set(cs, left ? `あと${left}秒` : '');
   $('clock').classList.toggle('late', left < 11);
-  const [nb, held, ns] = $('count').children;
+  // 着いた人数と、いま手をつないでいる人数は、分けて言葉で
+  const [nl, nb, ns, held] = $('count').children;
+  set(nl, '着いた');
   set(nb, String(g.home));
   set(ns, `／${g.st.need}人`);
-  // いま つれている人数。とどけるまでは、足さない
-  set(held, g.line.length ? `＋${g.line.length}` : '');
+  set(held, g.line.length ? `手に ${g.line.length}` : '');
   $('count').classList.toggle('ok', passed(g));
 }
 
@@ -128,8 +131,12 @@ function once(id, text, sec) {
   tell(text, sec);
   return true;
 }
+/** はじめて手をつないでから、はじめて着くまで。テントを言葉と矢じるしで指す */
+const toTent = () => !delivered && g.line.length > 0;
+const TENT_SAY = '黄色いテントまで つれていくと、着く';
 function teach() {
-  if (g.line.length && once('tent', '黄色いテントまで つれていく', 4)) return;
+  if (toTent() && hold <= 0) $('say').textContent = TENT_SAY;
+  else if (!toTent() && $('say').textContent === TENT_SAY) $('say').textContent = '';
   if (strain(g) > 0.35 && once('red', '赤い手は、はなれそう。止まって待つ', 4)) return;
   const kid = g.line.find((k) => KIND_SAY[k.kind] && !save.told.includes(`kind-${k.kind}`));
   if (kid) once(`kind-${kid.kind}`, KIND_SAY[kid.kind], 3.6);
@@ -153,8 +160,18 @@ function happened(e) {
     } catch {
       /* ふるえない機械もある */
     }
-    once('snap', 'はなれた子に さわると、また つながる', 3.6);
+    // はじめて はなれたときは、わけも言う。ほかの言葉より先に
+    if (!save.told.includes('torn')) {
+      save.told.push('torn');
+      keep();
+      tell('手がのびすぎて、はなれた。さわると、また つながる', 4.5);
+    }
   } else if (e.type === 'home') {
+    if (!delivered) {
+      delivered = true;
+      save.told.push('delivered');
+      keep();
+    }
     sfx.home(e.n);
     pop(String(e.n), '#ffe14d', 1.2);
     if (e.n === g.st.need) {
@@ -284,7 +301,13 @@ function frame(ms) {
       creak = 0.28 - k * 0.14;
     }
     const left = Math.ceil(lengthOf(g.st) - g.t);
-    if (left < 6 && left !== beat) sfx.tick();
+    if (left <= 10 && left > 0 && left !== beat) {
+      sfx.tick();
+      if (left === 10) {
+        tell(g.frozen ? 'あと10秒' : `あと10秒で ${hhmm(g.st.to)}`, 2.6);
+        $('live').textContent = 'あと10秒。';
+      }
+    }
     beat = left;
   }
   still = Math.max(0, still - dt);
@@ -301,6 +324,27 @@ function frame(ms) {
   if (!ready && !ended) {
     const [x, y] = at(v, g.you.x, g.you.y);
     word('あなた', x, y - v.s * 3.9, S * 1.1, '#ffe14d');
+  }
+  if (ready && !ended && toTent()) {
+    // テントの上で はねる、下むきの矢じるし
+    const [x, y] = at(v, TENT.x, TENT.y);
+    const a = Math.max(11, v.s * 0.9);
+    const top = y - v.s * 3 - a * 2.2 - Math.abs(Math.sin(t * 4)) * a * 0.6;
+    c.beginPath();
+    for (const [dx, dy] of [[-0.45, 0], [0.45, 0], [0.45, 1], [1, 1], [0, 2.1], [-1, 1], [-0.45, 1]]) c.lineTo(x + dx * a, top + dy * a);
+    c.closePath();
+    c.lineJoin = 'round';
+    c.lineWidth = 5;
+    c.strokeStyle = INK;
+    c.stroke();
+    c.fillStyle = '#ffe14d';
+    c.fill();
+  }
+  const last = Math.ceil(lengthOf(g.st) - g.t);
+  if (ready && !ended && last <= 10 && last > 0) {
+    c.globalAlpha = 0.6;
+    word(String(last), innerWidth / 2, innerHeight * 0.3, Math.min(innerWidth, innerHeight) * 0.26, PAPER);
+    c.globalAlpha = 1;
   }
   if (stick && !stick.mouse && !ended) {
     c.strokeStyle = 'rgba(255,255,255,.8)';
@@ -332,7 +376,12 @@ function finish() {
   $('endTitle').textContent = `${g.home}人 とどけた`;
   const last = i === STAGES.length - 1;
   const next = !last && isOpen(i + 1);
-  $('endLine').textContent = ok ? HOME_SAY[i] : `めあては ${g.st.need}人。${why(g)}${!last && !next ? `あと${3 - d.tries}回さがすと、つぎの時刻もひらく。` : ''}`;
+  // 文の切れ目で折る。「さが／すと」と切れた
+  $('endLine').replaceChildren(
+    ...(ok ? [HOME_SAY[i]] : [`めあては ${g.st.need}人。`, why(g), ...(!last && !next ? [`あと${3 - d.tries}回さがすと、`, 'つぎの時刻もひらく。'] : [])])
+      .filter(Boolean)
+      .map((text) => Object.assign(document.createElement('span'), { textContent: text })),
+  );
   $('endNote').textContent = [old && g.home > old ? `新記録（前は ${old}人）` : old ? `この時刻の さいこうは ${d.best}人` : '', g.most > 1 ? `いちばん長い列は ${g.most}人` : ''].filter(Boolean).join('・');
   $('on').textContent = ok && next ? 'つぎの時刻へ' : ok ? 'さいしょの時刻へ' : 'もう一度';
   $('on').onclick = () => begin(ok ? (next ? i + 1 : 0) : i);

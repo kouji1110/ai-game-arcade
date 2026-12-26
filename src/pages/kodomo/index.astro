@@ -18,6 +18,8 @@ import { pic } from '../../lib/pic';
  */
 const base = import.meta.env.BASE_URL;
 const entries = kidsGames(publishedGames(await getCollection('games')));
+/** The newest stands first and large: one of four places and eight small ones fill both two and four columns. */
+const shelf = [...entries.slice(-1), ...entries.slice(0, -1)];
 const games = Object.fromEntries(entries.map(({ game, guide }) => [game.id, { name: guide.name, href: kidsPlayPath(base, game.id) }]));
 /** The weather of the town at noon, one letter a day, worked out here: the radio's programme is too much to send for it. */
 const from = addDays(jstDay(new Date()), -120);
@@ -57,10 +59,10 @@ const address = new URL(kidsPath(base), Astro.site).href.replace(/^https?:\/\//,
       <h2 id="ki-all">すきなのを あそぶ</h2>
       <ul>
         {
-          entries.map(({ game, guide }) => (
+          shelf.map(({ game, guide }, i) => (
             <li>
               <a href={kidsPlayPath(base, game.id)} data-ki-link aria-label={`${guide.name}。${guide.howto}`}>
-                <img {...pic(`${base}kodomo/${game.id}.jpg`, 174, 297)} alt="" loading="lazy" />
+                <img {...pic(`${base}kodomo/${game.id}.jpg`, ...((i ? [174, 297] : [358, 612]) as [number, number]))} alt="" loading="lazy" />
                 <b>{guide.name}</b>
               </a>
             </li>
@@ -78,6 +80,8 @@ const address = new URL(kidsPath(base), Astro.site).href.replace(/^https?:\/\//,
       <p>
         ゲームを1回遊ぶと、その回の絵と文が今日のページに入ります。3つでその日はおしまい。同じゲームをもう一度遊んだときは、絵をとりかえるか、その場で選べます。書かれなかった日は白いままです。
       </p>
+      <p>
+        「えが あるくよ」でかいた絵は、5つまでこのブラウザに残り、次に遊ぶときに道ばたで応援します。</p>
       <p>
         「おくる」（機械によっては「しゃしんに する」）で、開いているページが1枚の写真になります。「印刷する」では、名前を書ける表紙を付けて1日1枚のA4で出ます。冬休みの宿題や、おじいちゃんおばあちゃんへの手紙にどうぞ。えにっきは、このブラウザの中だけにあります。どこにも送っていません。絵が残るのは60枚まで。消すときは<a href={`${base}about/#storage`}>記録の一覧</a>から。
       </p>

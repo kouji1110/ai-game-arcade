@@ -1069,10 +1069,10 @@
         ['夜明け前の料理帖', '#b0453a'],
         ['五分で読める宇宙', '#33416b'],
       ];
-      /** 引き落としは毎月25日。過ぎていたら、つぎの月 */
+      /** 引き落としは毎月25日。日本の日付で、25日になったらつぎの月（いつも、これから来る日） */
       function nextPay(now) {
-        var d = now || new Date();
-        return ((d.getMonth() + (d.getDate() > 25 ? 1 : 0)) % 12 + 1) + '月25日';
+        var d = new Date((now || new Date()).getTime() + 9 * 3600000);
+        return ((d.getUTCMonth() + (d.getUTCDate() >= 25 ? 1 : 0)) % 12 + 1) + '月25日';
       }
 
       function shelf(n) {

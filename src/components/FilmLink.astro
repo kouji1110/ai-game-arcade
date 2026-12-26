@@ -1,6 +1,9 @@
 ---
+import { getCollection } from 'astro:content';
 import { FILMS } from '../lib/film';
 import { clock, filmLength } from '../lib/film/engine';
+import { jstYear } from '../lib/lives';
+import { paradeSeconds } from '../lib/parade-data';
 import { filmPath, filmPosterPath, paradePath } from '../lib/paths';
 import { pic } from '../lib/pic';
 
@@ -24,7 +27,7 @@ const card = film
     : {
         href: paradePath(base),
         poster: filmPosterPath(base, 'hayaokuri'),
-        kind: 'ムービー・約3分',
+        kind: `ムービー・${clock(paradeSeconds(await getCollection('people'), await getCollection('chapters'), jstYear(new Date())))}`,
         title: 'みんなの一生、早送り',
         text: '全員が同じ道を歩きながら、生まれて、育って、年をとっていきます。見ているだけで進みます。',
       };

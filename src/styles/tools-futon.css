@@ -44,7 +44,7 @@
 
 /* ---- the picture ---- */
 .ft-stage { position: relative; flex: 1 0 auto; height: max(50svh, 340px); overflow: hidden; scroll-margin-top: var(--header-h); }
-.ft-stage svg { position: absolute; top: 48px; left: 4px; width: calc(100% - 76px); height: calc(100% - 52px); overflow: visible; transition: opacity 0.2s; }
+.ft-stage svg { position: absolute; top: 48px; left: 4px; width: calc(100% - 84px); height: calc(100% - 52px); overflow: visible; transition: opacity 0.2s; }
 .is-busy .ft-stage svg { opacity: 0.5; }
 .ft-stage .ft-person { cursor: pointer; }
 .ft .ft-bubble {
@@ -66,12 +66,13 @@
 }
 .ft .ft-bubble::after { content: ' ›'; }
 .ft-bar { position: absolute; right: 6px; bottom: 8px; display: grid; gap: 8px; }
+/* The words of the three stay inside the round, with 「文字 大」 too. */
 .ft-act {
   display: grid;
   align-content: center;
   justify-items: center;
-  width: 64px;
-  height: 64px;
+  width: 72px;
+  height: 72px;
   padding: 0;
   border: 0;
   border-radius: var(--r-pill);
@@ -212,8 +213,8 @@
   .ft-head h1 .nw { display: inline; }
   .ft-desk { margin-left: 12px; padding-inline: 14px; }
   .ft-stage { min-height: 260px; height: calc(100svh - var(--header-h)); }
-  .ft-stage svg { top: 48px; left: 4px; width: calc(100% - 76px); height: calc(100% - 52px); }
+  .ft-stage svg { top: 48px; left: 4px; width: calc(100% - 84px); height: calc(100% - 52px); }
   .ft .ft-bubble { top: 2px; }
   .ft-bar { left: auto; right: 6px; bottom: 8px; display: grid; }
-  .ft-act { width: 64px; height: 64px; font-size: var(--fs-2xs); }
+  .ft-act { width: 72px; height: 72px; font-size: var(--fs-2xs); }
 }

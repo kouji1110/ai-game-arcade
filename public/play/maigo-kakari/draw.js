@@ -487,6 +487,13 @@ export function paint(c, g, v, back, t) {
     c.restore();
   };
   const loose = g.lost.flat();
+  // 係の足もとには、黄色い輪
+  const [yx, yy] = at(v, g.you.x, g.you.y);
+  c.strokeStyle = '#ffe14d';
+  c.lineWidth = Math.max(2, s * 0.14);
+  c.beginPath();
+  c.ellipse(yx, yy + 0.27 * s, 0.85 * s, 0.42 * s, 0, 0, 7);
+  c.stroke();
   // 足もとの影と、はなれた子の輪
   for (const p of [...g.folk, ...g.line, ...g.going, ...loose, g.you]) {
     const [x, y] = at(v, p.x, p.y);
@@ -507,7 +514,18 @@ export function paint(c, g, v, back, t) {
     [g.you, () => guide(c, g.you.step, g.you.face)],
   ];
   things.sort((a, b) => (v.wide ? a[0].x - b[0].x : a[0].y - b[0].y));
-  for (const [p, fn] of things) fn ? put(p, fn) : tent(c, v, g.home, t);
+  // 係と列の手前に立つ人は、うすくする。黒い人のかげで見失った
+  const mine = [g.you, ...g.line].map((p) => at(v, p.x, p.y));
+  const hides = (p) => {
+    const [x, y] = at(v, p.x, p.y);
+    return mine.some(([mx, my]) => y > my && y - my < 2.2 * s && Math.abs(x - mx) < 0.95 * s);
+  };
+  const folk = new Set(g.folk);
+  for (const [p, fn] of things) {
+    c.globalAlpha = folk.has(p) && hides(p) ? 0.3 : 1;
+    fn ? put(p, fn) : tent(c, v, g.home, t);
+  }
+  c.globalAlpha = 1;
   let a = g.you;
   for (const k of g.line) arm(c, v, a, k, t, k.grace), (a = k);
   for (const group of g.lost) for (let i = 1; i < group.length; i++) arm(c, v, group[i - 1], group[i], t, 1);

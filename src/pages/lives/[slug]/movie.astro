@@ -208,7 +208,7 @@ const last = Math.max(...person.data.years.map((y) => y.age));
       if (navigator.userActivation?.hasBeenActive) {
         player.jump(Number(from[1]));
         player.go();
-      } else player.cue(Number(from[1]), 'ここから見る');
+      } else player.cue(Number(from[1]), Number(from[1]) ? 'ここから見る' : 'はじめから見る');
     }
   }
 </script>

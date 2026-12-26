@@ -17,6 +17,8 @@ import * as fuku from '../public/play/fukuwarai/logic.js';
 import * as fukuSaid from '../public/play/fukuwarai/diary.js';
 import * as door from '../public/play/jidou-door/kids-logic.js';
 import * as doorSaid from '../public/play/jidou-door/diary.js';
+import * as paint from '../public/play/rakugaki-aruku/kids-logic.js';
+import * as paintSaid from '../public/play/rakugaki-aruku/diary.js';
 import * as mochi from '../public/play/mochi-wo-kaesu/logic.js';
 import * as mochiSaid from '../public/play/mochi-wo-kaesu/diary.js';
 
@@ -272,9 +274,44 @@ describe('what the games say', () => {
     expect([w.i, w.ph, w.door]).toEqual([1, 'wait', 0]);
   });
 
+  it('えが あるくよ: whatever a child draws gets up, and the diary tells how far it came', () => {
+    const ring = (x: number, y: number, r: number, c = 1) => ({ c, pts: Array.from({ length: 30 }, (_, i) => [x + r * Math.cos((i / 29) * 6.283), y + r * Math.sin((i / 29) * 6.283)]) });
+    const line = (...pts: number[][]) => ({ c: 0, pts });
+    const DRAWINGS: Record<string, any[]> = {
+      circle: [ring(180, 150, 60)],
+      tiny: [ring(60, 40, 12)],
+      dots: [line([100, 100], [109, 100]), line([200, 180], [209, 180])],
+      snake: [line([60, 200], [110, 170], [160, 200], [210, 170], [260, 200])],
+      person: [ring(180, 60, 30), line([180, 90], [180, 170]), line([180, 170], [150, 240]), line([180, 170], [210, 240])],
+      scribble: Array.from({ length: 55 }, (_, i) => line([80 + ((i * 37) % 200), 60 + ((i * 53) % 160)], [90 + ((i * 71) % 200), 70 + ((i * 29) % 160)], [100 + ((i * 17) % 200), 90 + ((i * 91) % 160)])),
+    };
+    const grown: Record<string, number> = {};
+    for (const [name, strokes] of Object.entries(DRAWINGS)) {
+      const k: any = paint.born(strokes);
+      grown[name] = k?.grown.length;
+      expect(k?.rig.hinges.length, name).toBeGreaterThan(0);
+      expect(k.flat, name).toHaveLength(k.strokes.length);
+      expect(k.rig.ink, name).toHaveLength(k.strokes.length);
+    }
+    expect(grown).toMatchObject({ circle: 2, tiny: 2, snake: 0, person: 0 });
+    // It really learns: after a few rounds a face with two new legs comes farther than at first.
+    const far = [...paint.school((paint.born(DRAWINGS.circle) as any).strokes, 7, 8)].filter(Boolean) as any[];
+    expect(far.at(-1).m).toBeGreaterThan(far[0].m + 1);
+    // Whoever cheers and whoever only watches both come to the end; cheering is what makes it practise a lot.
+    for (const [taps, round] of [[0, 11], [7, 30]]) {
+      const w = paint.open();
+      while (!w.over) {
+        for (let i = 0; i < taps; i++) paint.cheer(w);
+        paint.endRun(w, 1);
+      }
+      expect(paint.roundOf(w, 30)).toBe(round);
+    }
+    for (const m of [-2, 0.5, 1.5, 3, 5.5, 8, 14]) for (const g of [true, false]) fits(paintSaid.said({ m, grown: g }), 'rakugaki-aruku');
+  });
+
   it('is sent by every game of the page, with a picture', () => {
     for (const slug of GAMES) {
-      const js = readFileSync(`public/play/${slug}/${slug === 'jidou-door' ? 'kids' : 'game'}.js`, 'utf8');
+      const js = readFileSync(`public/play/${slug}/${['jidou-door', 'rakugaki-aruku'].includes(slug) ? 'kids' : 'game'}.js`, 'utf8');
       expect(js, slug).toMatch(/postMessage\(\{ type: 'arcade:result', slug: SLUG, text: kids, kids, image \}/);
       expect(existsSync(`public/kodomo/${slug}.jpg`), slug).toBe(true);
     }

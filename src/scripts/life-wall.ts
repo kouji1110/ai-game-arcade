@@ -1,5 +1,5 @@
 /** The wall of いくつもの一生 at work (LifeWall.astro): the year, whom the words follow, and the visitor's own place. */
-import { alongside, BORN_KEY, nearestPeer, parseBorn, type NarabePerson } from '../lib/lives-narabe';
+import { alongside, BORN_KEY, BORN_MIN, nearestPeer, parseBorn, type NarabePerson } from '../lib/lives-narabe';
 import { hereAt, tellOf, tellers, wallCaption, yearAt, type WallPerson } from '../lib/lives-wall';
 import { lifeRuler } from './life-ruler';
 
@@ -156,7 +156,7 @@ export function lifeWall(signal: AbortSignal): void {
     const y = parseBorn(input.value, thisYear);
     msg.hidden = y !== undefined;
     if (y === undefined) {
-      msg.textContent = `西暦の4けたで入れてください（1920〜${thisYear}）。`;
+      msg.textContent = `西暦の4けたで入れてください（${BORN_MIN}〜${thisYear}）。`;
       return;
     }
     try { localStorage.setItem(BORN_KEY, String(y)); } catch { /* private mode: shown, not kept */ }

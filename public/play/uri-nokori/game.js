@@ -16,9 +16,18 @@ const hearts = (n, want) => `<span class="hearts" role="img" aria-label="ハー�
 const markOf = (g) => (g.heavy ? 'heavy' : g.frail ? 'frail' : g.soft ? 'soft' : '');
 const MARK_SAY = { heavy: '重い', frail: 'われもの', soft: 'やわらかい' };
 const mark = (g) => (markOf(g) ? `<span class="mark ${markOf(g)}">${MARKS[markOf(g)]}</span>` : '');
+/** すみのしるしの意味。品物を押したときに、言葉で出す */
+const MARK_DOES = { heavy: '下の、われものをわります。', frail: '重いものの下に入れると、われます。', soft: '重いものと、われもののあいだに入れると、守ります。' };
+/** この店に2つともあるそろい。同じ色と番号の札が、相手を教える */
+const pairsHere = () => PAIRS.filter((p) => p.of.every((id) => stage.goods.includes(id)));
+const pairNo = (id) => pairsHere().findIndex((p) => p.of.includes(id));
+const mate = (id) => {
+  const k = pairNo(id);
+  return k < 0 ? '' : `<span class="mate m${k % 3}">そろい${pairsHere().length > 1 ? k + 1 : ''}</span>`;
+};
 /** いま来ている客が好きな種類にだけ、品物の右上にしるし。客の言葉の横にも、同じしるし */
 const likeMark = (kind) => (KINDS[kind] && stage.who.some((w) => PEOPLE[w.id].like === kind) ? `<span class="kind k-${kind}">${KINDS[kind]}</span>` : '');
-const label = (g) => `${g.name}、${yen(g)}${markOf(g) ? `、${MARK_SAY[markOf(g)]}` : ''}`;
+const label = (g) => `${g.name}、${yen(g)}${markOf(g) ? `、${MARK_SAY[markOf(g)]}` : ''}${pairNo(g.id) < 0 ? '' : '、そろい'}`;
 
 /* ---- 記録 ---- */
 const KEY = `${SLUG}:save`;
@@ -95,7 +104,8 @@ function talk() {
     const g = byId[sel];
     const kind = { food: '食べもの', toy: 'おもちゃ', wear: '着るもの', tool: 'どうぐ', luck: 'えんぎもの' }[g.kind];
     const mates = PAIRS.filter((p) => p.of.includes(sel)).map((p) => p.of.find((o) => o !== sel)).filter((o) => stage.goods.includes(o));
-    return `<span><b>${g.name}</b>　${yen(g)}・${kind}${markOf(g) ? `・${MARK_SAY[markOf(g)]}` : ''}<br>${mates.length ? `<b>${mates.map((o) => byId[o].name).join('、')}</b>と、そろい。${markOf(g) === 'frail' ? '重いものの下だと、われます。' : ''}` : { heavy: '下の、われものをわります。', frail: '重いものの下に入れると、われます。', soft: '重いものと、われもののあいだに入れると、守ります。' }[markOf(g)] ?? '入れる袋を押してください。'}</span>`;
+    const does = MARK_DOES[markOf(g)];
+    return `<span><b>${g.name}</b>　${yen(g)}・${kind}${markOf(g) ? `・<b>${MARK_SAY[markOf(g)]}</b>` : ''}${mates.length ? `<br><b>${mates.map((o) => byId[o].name).join('、')}</b>と、そろい。` : ''}${does ? `<br>${does}` : mates.length ? '' : '<br>入れる袋を押してください。'}</span>`;
   }
   if (marks) return `<span>${whatWentWrong()}</span>`;
   if (mode.kind === 'stage' && mode.n === 0) return '<span>客は<b>上から1つずつ</b>出します。<br>さっきより高いものが出ると、うれしい。</span>';
@@ -149,7 +159,7 @@ function draw(fell) {
       const g = byId[id];
       const s = was?.[k - gap];
       const said = s && SAID[s.why] ? `<span class="said${s.gain < 0 ? ' bad' : ''}">${SAID[s.why]}</span>` : '';
-      return `<button class="slot has${sel === id ? ' pick' : ''}${fell === id ? ' drop' : ''}" data-w="${i}" data-id="${id}" aria-label="${PEOPLE[w.id].name}の袋、上から${k - gap + 1}つめ、${label(g)}${bad.has(k - gap) ? '、われている' : ''}"><span class="thing">${good(id, bad.has(k - gap))}<span class="tag">${yen(g)}</span></span>${mark(g)}${likeMark(g.kind)}${said}</button>`;
+      return `<button class="slot has${sel === id ? ' pick' : ''}${fell === id ? ' drop' : ''}" data-w="${i}" data-id="${id}" aria-label="${PEOPLE[w.id].name}の袋、上から${k - gap + 1}つめ、${label(g)}${bad.has(k - gap) ? '、われている' : ''}"><span class="thing">${good(id, bad.has(k - gap))}<span class="price">${mate(id)}<span class="tag">${yen(g)}</span></span></span>${mark(g)}${likeMark(g.kind)}${said}</button>`;
     }).join('');
     return `<div class="col"><div class="cust"><i>${face(w.id, was ? (joy >= w.want ? 2 : -1) : 0)}</i><b>${PEOPLE[w.id].like ? `<span>${likeMark(PEOPLE[w.id].like)}${PEOPLE[w.id].wish}</span>` : PEOPLE[w.id].wish}</b>${hearts(joy, w.want)}</div><div class="bag${sel ? ' aim' : ''}${stage.size > 3 ? ' four' : ''}" data-bag="${i}"><div class="slots">${slots}</div><div class="face">${rope(bag.length ? (bad.size && !PEOPLE[w.id].smash ? -0.6 : 0.2) : 0)}</div></div></div>`;
   }).join('');
@@ -158,7 +168,7 @@ function draw(fell) {
   $('shelf').innerHTML = stage.goods.map((id) => {
     if (whereIs(id)) return '<div class="ware gone"></div>';
     const g = byId[id];
-    return `<button class="ware${sel === id ? ' pick' : ''}" data-id="${id}" aria-label="${label(g)}" aria-pressed="${sel === id}">${good(id)}<span class="tag">${yen(g)}</span>${mark(g)}${likeMark(g.kind)}</button>`;
+    return `<button class="ware${sel === id ? ' pick' : ''}" data-id="${id}" aria-label="${label(g)}" aria-pressed="${sel === id}">${good(id)}${mate(id)}<span class="tag">${yen(g)}</span>${mark(g)}${likeMark(g.kind)}</button>`;
   }).join('');
   $('msg').innerHTML = talk();
   $('sell').disabled = !full();
@@ -173,7 +183,9 @@ function lead() {
   if (mode.kind === 'stage' && mode.n === 1 && !save.done[1] && !tries && sel && bags.every((b) => !b.length)) return Hand.show({ at: () => document.querySelector('.bag[data-bag="0"]'), text: 'どちらかの袋へ' });
   if (!firstTime() || tries) return;
   if (full()) return Hand.show({ at: () => $('sell'), text: 'お客にわたす' });
-  if (!bags[0].length) Hand.show({ at: () => document.querySelector('.ware[data-id="radio"]'), text: 'いいものは底へ', label: () => { const r = document.querySelector('.slots').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * 0.8 }; } });
+  if (!bags[0].length) Hand.show({ at: () => document.querySelector('.ware[data-id="radio"]'), text: 'いいものは底へ',
+    // 指は値札の下から。値段をかくさない
+    y: 1.02, label: () => { const r = document.querySelector('.slots').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * 0.8 }; } });
 }
 
 /* ---- 入れる・動かす ---- */
@@ -185,6 +197,8 @@ function moved(id) {
   const at = id && whereIs(id);
   play.put(id && byId[id].heavy);
   draw(at ? id : undefined);
+  // 袋が1つの組は、押すとすぐ入る。しるしの意味は、入ったときに言う
+  if (at && bags.length === 1 && markOf(byId[id])) $('msg').innerHTML = `<span><b>${byId[id].name}</b>は<b>${MARK_SAY[markOf(byId[id])]}</b>。<br>${MARK_DOES[markOf(byId[id])]}</span>`;
   if (at && broken(bags[at.w]).length) {
     play.crack();
     clue = `<span><b>みしっ。</b> ${broken(bags[at.w]).map((i) => byId[bags[at.w][i]].name).join('と')}がわれました。<br>${PEOPLE[stage.who[at.w].id].smash ? 'この人はそれを待っていました。' : '出せば、もとにもどります。'}</span>`;

@@ -40,7 +40,7 @@ describe('the words in the games children are sent to', () => {
 
   // 「だれの かげ？」 is a page of its own (kids.html): a child never meets the other files of that game.
   it.each([...Object.keys(KIDS_GUIDES), 'kotatsu-kara', 'mofu-no-toriai', 'kotei-yukigassen'])('%s', (slug) => {
-    for (const file of readdirSync(join(PLAY, slug)).filter((f) => /\.(js|html)$/.test(f) && !/^(phrase|hand)\.js$/.test(f) && (slug !== 'jidou-door' || /^(kids|diary)/.test(f)))) {
+    for (const file of readdirSync(join(PLAY, slug)).filter((f) => /\.(js|html)$/.test(f) && !/^(phrase|hand)\.js$/.test(f) && (!['jidou-door', 'rakugaki-aruku'].includes(slug) || /^(kids|diary)/.test(f)))) {
       const shown = readFileSync(join(PLAY, slug, file), 'utf8')
         .replace(/\/\*[^]*?\*\/|<!--[^]*?-->/g, '')
         .replace(/(^|\s)\/\/.*$/gm, '')

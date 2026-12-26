@@ -2,7 +2,7 @@
 export const STAGES = [
   {"goods":["radio","manju","zabuton"],"size":3,"who":[{"id":"hito","want":2}]},
   {"goods":["cake","ishi","tawashi","mochi"],"size":2,"who":[{"id":"hito","want":1},{"id":"hito","want":1}]},
-  {"goods":["tamago","yunomi","radio","dumbbell","koma","denchi"],"size":3,"who":[{"id":"hito","want":2},{"id":"ko","want":3}]},
+  {"goods":["tamago","cake","robot","dumbbell","koma","denchi"],"size":3,"who":[{"id":"hito","want":2},{"id":"ko","want":3}]},
   {"goods":["mikan","himo","mochi","neko","kagi","tane"],"size":3,"who":[{"id":"baa","want":2},{"id":"ko","want":3}]},
   {"goods":["koyomi","senpuki","kyusu","bou","yunomi","hachi"],"size":3,"who":[{"id":"kane","want":2},{"id":"hito","want":3}]},
   {"goods":["kuma","koyomi","mikan","kagi","zabuton","manju","nagaR","kyusu","kinko"],"size":3,"who":[{"id":"hito","want":2},{"id":"cat","want":1},{"id":"ko","want":3}]},

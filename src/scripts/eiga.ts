@@ -92,7 +92,8 @@ export function openCinema(house: HTMLElement, signal: AbortSignal): void {
     for (const a of here) a.href = f.href;
     here.at(-1)!.textContent = on.running ? 'いまの場面から見る' : '待たずに見る';
     first.hidden = !on.running;
-    first.setAttribute('href', f.href);
+    // 「はじめから」 plays from the start at once (`#t=0`, read by the film's page).
+    first.setAttribute('href', `${f.href}#t=0`);
     house.classList.toggle('is-open', on.running && (saving || !!film));
     house.classList.toggle('is-light', !on.running);
     wait.hidden = on.running;
@@ -184,6 +185,7 @@ export function openCinema(house: HTMLElement, signal: AbortSignal): void {
       const on = onScreen(now(), lengths);
       const f = films[on.index]!;
       if (on.running) a.href = `${f.href}#t=${Math.floor(on.at)}`;
+      else a.href = `${films[on.next.index]!.href}#t=0`; // 「待たずに見る」 plays from the start
     }, { capture: true });
   }
   announce(now());

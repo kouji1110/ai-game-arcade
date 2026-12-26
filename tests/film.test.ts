@@ -7,7 +7,7 @@ import { FILMS } from '../src/lib/film';
 import { AMINATA_ENTER, AMINATA_MOVES, EDNA_ENTER, EDNA_MOVES, GILSON_MOVES, LUCIA_ENTER, LUCIA_MOVES, MINJUN_ENTER, MINJUN_MOVES, RAVI_ENTER, RAVI_MOVES, SEVIM_MOVES, TOMA_MOVES, WAGIH_MOVES, camAt } from '../src/lib/film/moves';
 import { FLOW, POINTS, ageAt, captionAt, clock, drawFilm, filmLength, flow, mix, phrases, resample, shotAt, shotStarts, stillOf, type Pt } from '../src/lib/film/engine';
 import { INKS } from '../src/lib/film/print';
-import { leadAt, momentAt, paradeLength, paradeNotes, pickLines, planLeads, shortLine, standsAlone, stopAt, timeOfYear, walkEnd, type LineSource, type Parade, type Walker } from '../src/lib/film/parade';
+import { leadAt, momentAt, paradeLength, paradeNotes, pickLines, planLeads, shortLine, standsAlone, stopAt, timeOfYear, walkEnd, walkingTag, type LineSource, type Parade, type Walker } from '../src/lib/film/parade';
 import { drawParade, oklch } from '../src/lib/film/parade-draw';
 import { frontMatter, yearAges } from '../src/lib/lives-plan';
 
@@ -233,6 +233,13 @@ describe('みんなの一生、早送り', () => {
     }
     expect(at).toBeCloseTo(stopAt(a));
     expect(momentAt(parade, paradeLength(parade)).phase).toBe('end');
+  });
+
+  it('never shows one person at two ages at once', () => {
+    expect(walkingTag('a', 'a', 17.4, { id: 'a', age: 16 })).toBe('a');
+    expect(walkingTag('a', 'a', 16.9, { id: 'a', age: 16 })).toBe('a 16歳');
+    expect(walkingTag('a', 'a', 17.4, { id: 'b', age: 3 })).toBe('a 17歳');
+    expect(walkingTag('a', 'a', 17.4)).toBe('a 17歳');
   });
 
   it('draws every half second, wide and tall, with sound numbers', () => {

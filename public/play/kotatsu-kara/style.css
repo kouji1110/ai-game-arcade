@@ -69,6 +69,12 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .card { width: min(100%, 460px); padding: 24px 22px 20px; border-radius: 28px; background: var(--paper); }
 .card h2 { margin: 0 0 12px; font-size: 22px; font-weight: 900; line-height: 1.35; text-wrap: balance; word-break: auto-phrase; --ph: 1; }
 .card ul { margin: 0 0 14px; padding: 0; list-style: none; display: grid; gap: 10px; line-height: 1.55; }
+/* Three short lines to read aloud; the points wait behind one press. */
+.card .first { font-size: 18px; font-weight: 700; word-break: auto-phrase; --ph: 1; }
+.card summary { display: flex; align-items: center; min-height: 44px; margin-bottom: 8px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.card details ul { font-size: 14px; }
+/* On a short screen the three lines make room, so that the button stays on the screen. */
+@media (max-height: 760px) { .card:has(details[open]) .first { display: none; } }
 .card i { font-style: normal; white-space: nowrap; font-weight: 800; }
 .card p { margin: 0 0 14px; font-weight: 700; font-size: 14px; }
 .card p:empty { display: none; }

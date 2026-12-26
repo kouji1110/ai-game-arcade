@@ -108,6 +108,13 @@ export function planLeads(walkers: readonly Walker[], chosen: string): Lead[] {
   return leads;
 }
 
+/**
+ * The age under somebody's feet. While the line under the picture is about them and tells of an earlier year, only the
+ * name stands there: two different ages for one person were on the screen at once.
+ */
+export const walkingTag = (short: string, id: string, age: number, line?: Pick<ParadeLine, 'id' | 'age'>) =>
+  line && line.id === id && line.age !== Math.floor(age) ? short : `${short} ${Math.floor(age)}歳`;
+
 export const leadAt = (leads: readonly Lead[], time: number) => leads.findLast((l) => l.from <= time)?.id;
 
 export interface LineSource {

@@ -537,6 +537,7 @@ function rules(then) {
   $('hKeys').textContent = hover ? `1人のときはスペースキーを押したまま。みんなのときは、1人1つずつキーを押したまま（${KEYS.join('・')}）。` : '';
   $('hClose').textContent = then ? 'こたつに入る' : 'とじる';
   $('sheet').hidden = false;
+  $('sheet').querySelector('details').open = false;
   $('hClose').focus({ preventScroll: true });
 }
 // 1人なら、読まずにこたつへ。みんなで遊ぶときだけは、だれかが声に出して読む札から

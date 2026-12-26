@@ -5,7 +5,7 @@ import { foot } from './gait';
 import { gaitAt, heightAt, march, YEAR_W } from './parade-gait';
 import { drawMark } from './parade-marks';
 import { box, dot, line, TAU, type Ctx } from './shapes';
-import { backEnd, bornAt, leadAt, momentAt, stopAt, walkEnd, type Moment, type Parade, type Walker } from './parade';
+import { backEnd, bornAt, leadAt, momentAt, stopAt, walkEnd, walkingTag, type Moment, type Parade, type Walker } from './parade';
 
 /** How fast the things standing behind the road pass, next to the road itself. */
 export const MARK_DEPTH = 0.95;
@@ -515,7 +515,7 @@ export function drawParade(ctx: Ctx, p: Parade, t: number, w: number, h: number,
     // Where there is room, everyone keeps their name on.
     const plain = tall ? 0 : 0.72;
     if (speaking || fresh > 0 || stopped || led || plain) {
-      const text = led ? `${who.short} ${Math.floor(age)}歳` : stopped ? `${who.short} ${who.ended ? `${who.upTo}歳まで` : `${who.upTo}歳・つづく`}` : who.short;
+      const text = led ? walkingTag(who.short, who.id, age, m.line) : stopped ? `${who.short} ${who.ended ? `${who.upTo}歳まで` : `${who.upTo}歳・つづく`}` : who.short;
       tags.push({ who, x, y: head - small * 1.35, text, a: speaking || stopped || led ? 1 : Math.max(plain, fresh), led });
     }
   }

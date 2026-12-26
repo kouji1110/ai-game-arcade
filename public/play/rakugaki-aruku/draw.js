@@ -45,6 +45,18 @@ export function stroke(c, pts, color, closed, deco, ghost, wide = 1) {
   }
   c.stroke();
 }
+/** かいたとおりに: 閉じた形も、ぬりつぶさない（こどもの「えが あるくよ」）。 */
+export function drawn(c, pts, color, closed) {
+  c.lineCap = c.lineJoin = 'round';
+  smooth(c, pts, closed);
+  if (closed) {
+    c.fillStyle = '#fcfbf6';
+    c.fill();
+  }
+  c.lineWidth = LINE;
+  c.strokeStyle = color;
+  c.stroke();
+}
 export function eyes(c, x, y, r, turn = 0, blink = false) {
   c.save();
   c.translate(x, y);
@@ -66,8 +78,8 @@ export function eyes(c, x, y, r, turn = 0, blink = false) {
   c.restore();
 }
 /** ghost: 1色のかげで描く（いっしょに練習している、ほかの自分）。 */
-export function creature(c, rig, sim, { ghost = '', blink = false } = {}) {
-  const paint = (s) => stroke(c, s.skin ? s.skin.map((k) => place(k, sim)) : s.pts.map((p) => onBody(p, sim.bodies[s.group])), INKS[s.c] || INKS[0], s.closed, s.deco, ghost, s.w);
+export function creature(c, rig, sim, { ghost = '', blink = false, as = stroke } = {}) {
+  const paint = (s) => as(c, s.skin ? s.skin.map((k) => place(k, sim)) : s.pts.map((p) => onBody(p, sim.bodies[s.group])), INKS[s.c] || INKS[0], s.closed, s.deco, ghost, s.w);
   // 足がうしろ、体が前、顔はいちばん前
   rig.ink.filter((s) => !s.closed && !s.deco).forEach(paint);
   rig.ink.filter((s) => s.closed && !s.deco).forEach(paint);

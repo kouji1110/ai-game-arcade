@@ -93,9 +93,32 @@ button {
   color: var(--flag);
 }
 #count i {
+  margin-left: 10px;
   color: #fff;
-  font-size: 19px;
+  font-size: 17px;
   font-style: normal;
+}
+#count small {
+  margin-right: 4px;
+  font-size: 14px;
+}
+/* せまい画面では、時刻とのこり、着いたと手に、を2段に */
+@media (max-width: 520px) {
+  #clock span {
+    display: block;
+    margin: 3px 0 0;
+    font-size: 14px;
+  }
+  #bar #clock b,
+  #bar #count b {
+    font-size: 23px;
+  }
+  #count i {
+    display: block;
+    min-height: 16px;
+    margin: 3px 0 0;
+    font-size: 15px;
+  }
 }
 #count.ok b,
 #count.ok span {
@@ -169,6 +192,9 @@ button {
 #chain {
   width: 100%;
   max-width: 720px;
+}
+#endLine span {
+  display: inline-block;
 }
 #endLine {
   margin: 12px 0 4px;

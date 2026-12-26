@@ -4,9 +4,13 @@
  * one line each; moving along it lets them be born and grow older, and the words above follow one of them. The visitor can
  * hang there too. Without the script it is a wall of links in the year of the day it was built.
  */
+import { getCollection } from 'astro:content';
 import LifePicture from './LifePicture.astro';
 import LifeRuler from './LifeRuler.astro';
 import { FILMS } from '../lib/film';
+import { clock } from '../lib/film/engine';
+import { jstYear } from '../lib/lives';
+import { paradeSeconds } from '../lib/parade-data';
 import type { Cast, Meet } from '../lib/lives-cast';
 import { hereAt, lastSpan, openingYear, tellOf, tellers, wallCaption, wallColumns, wallYears, yearAt } from '../lib/lives-wall';
 import { lifePath, lifeTimelinePath, paradePath } from '../lib/paths';
@@ -19,6 +23,7 @@ interface Props {
 }
 const { people, meets, ymd } = Astro.props;
 const base = import.meta.env.BASE_URL;
+const paradeClock = clock(paradeSeconds(await getCollection('people'), await getCollection('chapters'), jstYear(new Date())));
 const n = people.length;
 const thisYear = Number(ymd.slice(0, 4));
 const year = openingYear(people, ymd);
@@ -100,7 +105,7 @@ const cols = wallColumns(n);
   <LifeRuler people={people} meets={meets} year={year} thisYear={thisYear} />
 </section>
 <p class="lw-all">
-  <a class="btn btn-hi lw-film" href={paradePath(base)}>みんなの一生を早送りで見る（約4分半）</a>
+  <a class="btn btn-hi lw-film" href={paradePath(base)}>みんなの一生を早送りで見る（{paradeClock.replace(':', '分')}秒）</a>
   <a href="#beside" data-beside-go hidden>あなたの一生と並べる</a>
   <a href={lifeTimelinePath(base, year)} data-all-year>{year}年を全員ぶん読む</a>
 </p>

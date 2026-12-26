@@ -20,6 +20,7 @@ export const KIDS_GUIDES: Readonly<Record<string, KidsGuide>> = {
   fukuwarai: { name: 'ふくわらい', howto: 'やじるしで おとうとの てを うごかして、ここ！で かみを おくよ。' },
   'mochi-wo-kaesu': { name: 'もちつき', howto: 'もちの はしを まんなかへ ぱたん。おばあちゃんが ぺったんするよ。' },
   'jidou-door': { name: 'だれの かげ', howto: 'おしている あいだ、どあが あくよ。かげは だれかな。' },
+  'rakugaki-aruku': { name: 'えが あるくよ', howto: 'すきな えを かくと、あしが はえて、まちへ あるいていくよ。' },
 };
 
 interface GameLike {

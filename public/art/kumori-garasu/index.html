@@ -24,7 +24,12 @@
 <script>
 (() => {
   'use strict';
-  const W = 1200, H = 900;
+  // Held upright (the whole screen of a phone), the window is as tall as the screen, so that the street and the glass
+  // reach its top and bottom edges. In the page it is 4:3. The luck of the number is counted out on the 4:3 window.
+  const WW = 1200, WH = 900;
+  const shapeNow = () => (innerHeight > innerWidth * 1.2 ? Math.max(0.42, innerWidth / innerHeight) : WW / WH);
+  const SHAPE = shapeNow(), TALL = SHAPE < 1;
+  const H = TALL ? 1590 : WH, W = TALL ? Math.round((H * SHAPE) / 6) * 6 : WW; // both divide by the fog's cells
   const params = new URLSearchParams(location.search);
   const seedRaw = Number(params.get('seed'));
   const SEED = Number.isInteger(seedRaw) && seedRaw >= 1 && seedRaw <= 9999 ? seedRaw : 1 + Math.floor(Math.random() * 9999);
@@ -55,6 +60,17 @@
     return [c, c.getContext('2d')];
   }
 
+  // Another shape of screen (opened over the whole screen, closed, turned): the same window is built again.
+  let reshape = 0;
+  addEventListener('resize', () => {
+    clearTimeout(reshape);
+    reshape = setTimeout(() => {
+      if (!innerWidth || !innerHeight || Math.abs(shapeNow() / SHAPE - 1) < 0.12) return;
+      const url = new URL(location.href); url.searchParams.set('seed', String(SEED));
+      location.replace(url.href);
+    }, 150);
+  });
+
   // ---------- the window ----------
   const SASH = pick(['wood', 'wood', 'alu']);
   const FR = { l: 46, r: W - 46, t: 42, b: H - 74 };     // glass area
@@ -70,9 +86,9 @@
   const shapes = [];                                // dark silhouettes
   const horizon = range(560, 640);
   // Apartment blocks across the road.
-  for (let x = range(-80, 0); x < W + 40;) {
+  for (let x = range(-80, 0); x < WW + 40;) {
     const w = range(170, 330), top = range(150, horizon - 120), far = rand() < 0.4;
-    shapes.push({ x, y: top, w, h: H - top, c: far ? '#1a1b26' : '#12131b', far });
+    shapes.push({ x, y: top, w, h: WH - top, c: far ? '#1a1b26' : '#12131b', far });
     if (!far) {
       const rows = Math.floor((horizon - top - 30) / range(42, 56));
       const cols = Math.max(2, Math.floor(w / range(46, 64)));
@@ -87,12 +103,12 @@
   // Street lamps along the road.
   const ROAD = range(700, 760);
   const lampC = WARM ? '#ffb45a' : '#eef3ff';
-  for (let x = range(40, 160); x < W; x += range(260, 400)) {
+  for (let x = range(40, 160); x < WW; x += range(260, 400)) {
     lights.push({ x, y: ROAD - range(170, 220), r: range(26, 34), c: lampC, a: 0.95, lamp: true });
   }
   // Something bright at street level: a vending machine or the corner shop.
   const shop = rand() < 0.5;
-  const kiosk = { x: range(180, W - 180), y: ROAD - 40 };
+  const kiosk = { x: range(180, WW - 180), y: ROAD - 40 };
   if (shop) {
     for (let i = 0; i < 9; i++) lights.push({ x: kiosk.x - 110 + i * 27 + range(-4, 4), y: kiosk.y - range(0, 30), r: range(18, 26), c: pick(['#f2fbff', '#e6fff4', '#fffbe8']), a: 0.75 });
   } else {
@@ -100,7 +116,7 @@
     lights.push({ x: kiosk.x + 70, y: kiosk.y - 6, r: 14, c: pick(['#ff6a6a', '#6ab4ff']), a: 0.5 });
   }
   // A traffic signal, horizontal, three lamps.
-  const SIG = { x: range(260, W - 260), y: ROAD - range(150, 190), phase: range(0, 30) };
+  const SIG = { x: range(260, WW - 260), y: ROAD - range(150, 190), phase: range(0, 30) };
   // A train on the embankment behind, now and then.
   const TRAIN = rand() < 0.65 ? { y: horizon - range(10, 40), next: lr(6, 20), t: -1, dir: rand() < 0.5 ? 1 : -1, cars: 3 + Math.floor(range(0, 4)) } : null;
 
@@ -118,7 +134,7 @@
     return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${clamp(a, 0, 1).toFixed(3)})`;
   }
 
-  for (let i = 0; i < 70; i++) { range(0, W); range(horizon - 160, horizon + 30); range(4, 9); rand(); range(0.15, 0.4); }
+  for (let i = 0; i < 70; i++) { range(0, WW); range(horizon - 160, horizon + 30); range(4, 9); rand(); range(0.15, 0.4); }
   // Fine beads of condensation give the fog its grain.
   const [grain, gr] = layer();
   for (let i = 0; i < 26000; i++) {
@@ -128,7 +144,8 @@
   }
 
   // ---------- what is outside: the street before the bus stop of this number ----------
-  const CUT = 285, ZOOM = W / 900;                    // which part of the street the window shows
+  // Which part of the street the window shows: upright, the whole height of it around the stop.
+  const CUT = TALL ? 0 : 285, ZOOM = TALL ? H / 960 : W / 900, VIEW_W = W / ZOOM, VIEW_H = H / ZOOM, SIDE = TALL ? 130 : 0;
   const [far, fx] = layer(Math.round(900 * 1.25), Math.round(960 * 1.25)); fx.scale(1.25, 1.25);
   const stop = globalThis.TEIRYUJO.stopOf(SEED), { calendar } = globalThis.TEIRYUJO_BOARD, { heavens } = globalThis.TEIRYUJO_LIGHT;
   const greeting = new Map();
@@ -137,7 +154,7 @@
     if (p.step) return 0;
     const g = greeting.get(p.who.seed) ?? { from: -99 }; greeting.set(p.who.seed, g);
     if (t - g.from < 2.8) return 0.1 + (t - g.from) * 11;
-    if (t - g.from > 16 && ![...greeting.values()].some((o) => t - o.from < 6) && seenThrough(p.x * ZOOM, (575 - CUT) * ZOOM)) g.from = t;
+    if (t - g.from > 16 && ![...greeting.values()].some((o) => t - o.from < 6) && seenThrough((p.x - SIDE) * ZOOM, (575 - CUT) * ZOOM)) g.from = t;
     return 0;
   });
   function seenThrough(x, y) { let sum = 0, n = 0; for (let b = -36; b <= 36; b += 12) for (let a = -36; a <= 36; a += 12) { sum += m[clamp(Math.round((y + b) / S), 0, MH - 1) * MW + clamp(Math.round((x + a) / S), 0, MW - 1)]; n++; } return sum / n < 0.34; }
@@ -185,7 +202,8 @@
 
   // Doodles somebody drew on this window on other nights.
   const doodles = [];
-  function addStroke(pts) { doodles.push(pts); }
+  let put = (pt) => pt;
+  function addStroke(pts) { doodles.push(pts.map(put)); }
   function wob(pts, amt) { return pts.map(([x, y]) => [x + range(-amt, amt), y + range(-amt, amt)]); }
   function arcPts(cx, cy, rx, ry, a0, a1, n) {
     const out = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; out.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]); } return out;
@@ -255,10 +273,16 @@
     const used = [];
     for (let k = 0; k < count; k++) {
       let x = 0, y = 0, tries = 0;
-      do { x = range(FR.l + 120, FR.r - 120); y = range(FR.t + 140, FR.b - 140); tries++; }
-      while (tries < 30 && (Math.abs(x - W / 2) < 110 || used.some((u) => Math.hypot(u[0] - x, u[1] - y) < 260)));
+      do { x = range(46 + 120, WW - 46 - 120); y = range(42 + 140, WH - 74 - 140); tries++; }
+      while (tries < 30 && (Math.abs(x - WW / 2) < 110 || used.some((u) => Math.hypot(u[0] - x, u[1] - y) < 260)));
       used.push([x, y]);
-      DOODLES[pick(names)](x, y, range(0.8, 1.25));
+      const name = pick(names), size = range(0.8, 1.25);
+      if (TALL) {
+        // The same drawing, a little smaller, in the same part of this glass.
+        const cx = FR.l + ((x - 46) / (WW - 92)) * (FR.r - FR.l), cy = FR.t + ((y - 42) / (WH - 116)) * (FR.b - FR.t);
+        put = ([px, py]) => [cx + (px - x) * 0.8, cy + (py - y) * 0.8];
+      }
+      DOODLES[name](x, y, size);
     }
     const width = range(9, 13), depth = range(0.2, 0.3);
     const ghost = new Float32Array(m.length);
@@ -412,22 +436,23 @@
   const flakes = SNOW ? Array.from({ length: 130 }, () => ({ x: lr(0, W), y: lr(0, H), z: lr(0.3, 1), ph: lr(0, 6) })) : [];
 
   // Through the fog the same street is only its lights: spread wide, with a round disc where one is bright.
-  const [tiny, tc] = layer(60, 45), [soft, sc] = layer(240, 180), [glow, gw] = layer();
+  const TW = Math.round(W / 20), TH = Math.round(H / 20), SW = TW * 4, SH = TH * 4;
+  const [tiny, tc] = layer(TW, TH), [soft, sc] = layer(SW, SH), [glow, gw] = layer();
   tc.imageSmoothingQuality = sc.imageSmoothingQuality = 'high';
   const VEIL = WARM ? [176, 166, 160] : [160, 170, 184];
   function spread() {
-    tc.globalAlpha = 1; tc.drawImage(clear, 0, 0, 240, 180, 0, 0, 0, 0); sc.drawImage(clear, 0, 0, 240, 180); tc.drawImage(soft, 0, 0, 60, 45);
-    const px = tc.getImageData(0, 0, 60, 45).data;
+    tc.globalAlpha = 1; sc.drawImage(clear, 0, 0, SW, SH); tc.drawImage(soft, 0, 0, TW, TH);
+    const px = tc.getImageData(0, 0, TW, TH).data, D = TW * 4;
     // Twice through small sheets: a cheap wide blur.
-    sc.globalAlpha = 1; sc.drawImage(tiny, 0, 0, 240, 180); for (const [a, b] of [[-3, 0], [3, 0], [0, -3], [0, 3]]) { sc.globalAlpha = 0.35; sc.drawImage(tiny, a * 2, b * 2, 240, 180); } sc.globalAlpha = 1;
+    sc.globalAlpha = 1; sc.drawImage(tiny, 0, 0, SW, SH); for (const [a, b] of [[-3, 0], [3, 0], [0, -3], [0, 3]]) { sc.globalAlpha = 0.35; sc.drawImage(tiny, a * 2, b * 2, SW, SH); } sc.globalAlpha = 1;
     gw.globalCompositeOperation = 'source-over'; gw.fillStyle = `rgb(${VEIL.map((v) => v - 84)})`; gw.fillRect(0, 0, W, H);
     gw.globalCompositeOperation = 'lighter'; gw.globalAlpha = 0.5; gw.drawImage(soft, 0, 0, W, H); gw.globalAlpha = 1;
-    for (let y = 1; y < 44; y++) for (let x = 1; x < 59; x++) {
-      const o = (y * 60 + x) * 4, l = Math.max(px[o], px[o + 1], px[o + 2]); if (l < 118) continue;
-      let top = true; for (const q of [-4, 4, -240, 240, -244, -236, 236, 244]) if (Math.max(px[o + q], px[o + q + 1], px[o + q + 2]) > l || (q < 0 && Math.max(px[o + q], px[o + q + 1], px[o + q + 2]) === l)) { top = false; break; }
+    for (let y = 1; y < TH - 1; y++) for (let x = 1; x < TW - 1; x++) {
+      const o = (y * TW + x) * 4, l = Math.max(px[o], px[o + 1], px[o + 2]); if (l < 118) continue;
+      let top = true; for (const q of [-4, 4, -D, D, -D - 4, -D + 4, D - 4, D + 4]) if (Math.max(px[o + q], px[o + q + 1], px[o + q + 2]) > l || (q < 0 && Math.max(px[o + q], px[o + q + 1], px[o + q + 2]) === l)) { top = false; break; }
       // A lamp stands out from what is round it; a field of snow does not.
-      if (!top) continue; let round = 0, n = 0; for (const [a, b] of [[-3, 0], [3, 0], [0, -3], [0, 3], [-2, -2], [2, -2], [-2, 2], [2, 2]]) { const u = x + a, v = y + b; if (u < 0 || v < 0 || u > 59 || v > 44) continue; const w = (v * 60 + u) * 4; round += Math.max(px[w], px[w + 1], px[w + 2]); n++; } if (l < (round / n) * 1.32 + 14) continue; const k = 255 / l, bright = clamp((l - 100) / 120, 0, 1), col = '#' + [0, 1, 2].map((c) => Math.round(px[o + c] * k).toString(16).padStart(2, '0')).join('');
-      bokeh(gw, (x + 0.5) * 20, (y + 0.5) * 20, 90 + bright * 100, col, 0.07 + bright * 0.12, true); bokeh(gw, (x + 0.5) * 20, (y + 0.5) * 20, 13 + bright * 14, col, 0.16 + bright * 0.34, false);
+      if (!top) continue; let round = 0, n = 0; for (const [a, b] of [[-3, 0], [3, 0], [0, -3], [0, 3], [-2, -2], [2, -2], [-2, 2], [2, 2]]) { const u = x + a, v = y + b; if (u < 0 || v < 0 || u > TW - 1 || v > TH - 1) continue; const w = (v * TW + u) * 4; round += Math.max(px[w], px[w + 1], px[w + 2]); n++; } if (l < (round / n) * 1.32 + 14) continue; const k = 255 / l, bright = clamp((l - 100) / 120, 0, 1), col = '#' + [0, 1, 2].map((c) => Math.round(px[o + c] * k).toString(16).padStart(2, '0')).join('');
+      bokeh(gw, (x + 0.5) * (W / TW), (y + 0.5) * (H / TH), 90 + bright * 100, col, 0.07 + bright * 0.12, true); bokeh(gw, (x + 0.5) * (W / TW), (y + 0.5) * (H / TH), 13 + bright * 14, col, 0.16 + bright * 0.34, false);
     }
     gw.globalCompositeOperation = 'source-over';
     // Light from the room falls on the inside of the glass, brighter low down.
@@ -501,7 +526,7 @@
   function render() {
     // Clear view.
     if (t - streetAt > 0.06 || streetAt > t) { streetAt = t; road.frame(clock); } // fifteen times a second is enough out there
-    cc.drawImage(far, 0, CUT * 1.25, 900 * 1.25, 675 * 1.25, 0, 0, W, H);
+    cc.drawImage(far, SIDE * 1.25, CUT * 1.25, VIEW_W * 1.25, VIEW_H * 1.25, 0, 0, W, H);
     if (SNOW) {
       cc.fillStyle = 'rgba(235,240,250,0.55)';
       for (const f of flakes) { cc.globalAlpha = 0.3 + f.z * 0.5; cc.beginPath(); cc.arc(f.x, f.y, 1.2 + f.z * 2.8, 0, Math.PI * 2); cc.fill(); }

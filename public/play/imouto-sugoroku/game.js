@@ -600,11 +600,13 @@ $('ask').onclick = () => {
 let tipTimer = 0;
 function tip(text) {
   document.querySelector('.say')?.remove();
+  bubble = null;
   const el = document.createElement('div');
   el.className = 'say';
   el.textContent = text;
-  el.style.cssText = 'left:50%;bottom:-4px;translate:-50% 0';
-  $('table').append(el);
+  // 上の帯に出す。盤の下に出すと、あがりをかくした
+  el.classList.add('tip');
+  $('bar').append(el);
   $('live').textContent = text;
   clearTimeout(tipTimer);
   tipTimer = setTimeout(() => el.remove(), 2200);
@@ -614,8 +616,16 @@ function tip(text) {
 function teach() {
   const hand = window.FirstHand;
   // 2枚めで、人を押すと道が見えることを
-  if (hand && mode.kind === 'stage' && mode.i === 1 && !save.looked && phase === 'set' && app.dataset.screen === 'play')
-    return hand.show({ key: 'look', at: () => document.querySelectorAll('.person')[1], x: 0.75, text: '押すと、兄の止まるマス', side: 'down' });
+  // 兄の段そのものに書く。指と吹き出しを下に出すと、盤のマスをかくした
+  const look = mode.kind === 'stage' && mode.i === 1 && !save.looked && phase === 'set' && app.dataset.screen === 'play';
+  $('people').querySelector('.point-say')?.remove();
+  $('people').querySelector('.point')?.classList.remove('point');
+  if (look) {
+    const row = $('people').querySelectorAll('.person')[1];
+    row.classList.add('point');
+    row.insertAdjacentHTML('beforeend', '<em class="point-say">押すと、兄の止まるマス</em>');
+    return hand?.hide();
+  }
   if (!hand || lesson > 5 || app.dataset.screen !== 'play' || phase !== 'set') return hand?.hide();
   if (where.some((s) => !s)) {
     const card = () => $('tray').querySelector('.paste');

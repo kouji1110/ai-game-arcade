@@ -50,15 +50,17 @@ export function inside(p, poly) {
 }
 
 /** 体になる線だけ（点のように短い線と、多すぎる線を除く）。rig.plan と rig.whose の番号は、この順。 */
-export const usable = (strokes) => strokes.filter((s) => s.pts.length > 1 && lengthOf(s.pts) >= 8).slice(0, MAX_STROKES);
+export const usable = (strokes, max = MAX_STROKES) => strokes.filter((s) => s.pts.length > 1 && lengthOf(s.pts) >= 8).slice(0, max);
 /**
  * nodes:[{x,y,m}], bones:[[i,j]], hinges:[[a,j,b]], bodies:[[節…]], ink, eye, box を返す。歩けないときは null。
+ * kids はこどもの絵のとき: 線は何本でもかけて、体になるのは大きい順に { most } 本まで。残りは、いちばん近い所のかざり。
  * @param {any[]} strokes
+ * @param {{ max: number, most: number } | null} [kids]
  * @returns {any}
  */
-export function buildRig(strokes) {
-  const all = usable(strokes)
-    .map((s, id) => ({ id, c: s.c, w: s.w ?? 1, pts: resample(s.pts), closed: isClosed(s.pts) }));
+export function buildRig(strokes, kids = null) {
+  const all = usable(strokes, kids?.max)
+    .map((s, id) => ({ id, c: s.c, w: s.w ?? 1, ...(s.feet && { feet: true }), pts: resample(s.pts), closed: isClosed(s.pts) }));
   const bodies = all.filter((s) => s.closed);
   // 体の中にかいたものと、ごく短い線は、かざり（顔など）
   for (const s of all) {
@@ -66,7 +68,11 @@ export function buildRig(strokes) {
     if (host) s.deco = host;
   }
   let solid = all.filter((s) => !s.deco);
-  const long = solid.filter((s) => s.closed || lengthOf(s.pts) >= 24);
+  let long = solid.filter((s) => s.closed || lengthOf(s.pts) >= 24);
+  if (kids && long.length > kids.most) {
+    const big = long.slice().sort((a, b) => lengthOf(b.pts) * (b.feet ? 99 : 1) - lengthOf(a.pts) * (a.feet ? 99 : 1)).slice(0, kids.most);
+    long = long.filter((s) => big.includes(s));
+  }
   if (!long.length) return null;
   for (const s of solid) if (!long.includes(s)) s.deco = 'near';
   solid = long;
@@ -284,6 +290,12 @@ export function buildRig(strokes) {
       const mid = s.pts[s.pts.length >> 1];
       let host = s.deco === 'near' ? null : s.deco;
       while (host && host.deco) host = host.deco === 'near' ? null : host.deco;
+      if (!host && kids) {
+        // 耳や髪が足についていかないように、体のほうが近ければ体へ
+        const gap = (b) => Math.min(...b.pts.map((p) => dist(p, mid)));
+        const near = solid.filter((b) => b.closed).sort((a, b) => gap(a) - gap(b))[0];
+        if (near && gap(near) < (nearestBone(mid)?.d ?? Infinity) + 12) host = near;
+      }
       const bone = host ? null : nearestBone(mid);
       const body = host || (bone ? null : bodies.find((b) => !b.deco));
       if (body) ink.push({ ...base, group: body.group, pts: s.pts, deco: true });

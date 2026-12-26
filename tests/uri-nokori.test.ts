@@ -57,6 +57,15 @@ describe('売れ残りで、福袋', () => {
     const m = make(5000, { people: { pool: Object.keys(PEOPLE), n: 3 }, size: 3, low: 0.004, high: 0.03 });
     expect(solve(m!).ways).toBeGreaterThan(0);
   });
+  it('from the second round on, what one does without thinking does not work', () => {
+    const price = (a: string, b: string) => byId[a]!.yen - byId[b]!.yen;
+    for (const [i, s] of STAGES.slice(1, 3).entries()) {
+      const cut = (l: string[]) => s.who.map((_, w) => l.slice(w * s.size, (w + 1) * s.size));
+      const smiles = (bags: string[][]) => bags.every((b, w) => joy(b, s.who[w]!.id) >= s.who[w]!.want);
+      // as pressed, as shown, dearest at the bottom (of what is shown, or of the whole shelf)
+      for (const bags of [cut(s.goods).map((b) => [...b].reverse()), cut(s.goods), cut(s.goods).map((b) => [...b].sort(price)), cut([...s.goods].sort(price))]) expect(smiles(bags), `${i + 2}`).toBe(false);
+    }
+  });
   it('a bag that was sent opens as it was packed; people keep these links', () => {
     expect(unpack('#fukubukuro=10q050m0r09yqsh')).toEqual({ bag: ['kagi', 'ishi', 'neko', 'kinko'], day: 358 });
     const bag = ['mikan', 'mochi', 'koyomi', 'nagaL'];

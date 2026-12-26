@@ -1,3 +1,4 @@
 ## 「くもりガラス」
 
 - 「くもりガラス」 (`public/art/kumori-garasu/`): the street outside is the one of the bus stop with the same number (it loads the scripts of `shiranai-teiryujo`), always on a winter evening, its clock set a little before a bus. Under the fog there are only its lights, found in a tiny copy of the street. Somebody waiting waves when the glass before them is wiped (`greet` in `street.js`). The old town is still counted out in random numbers, because the marks on the glass come after it.
+- Held upright (taller than 1.2 wide: the whole screen of a phone, 第484回あと) the window is 1590 tall and shows the whole height of the street around the stop. The luck of a number is always counted out on the 4:3 window (`WW`, `WH`), so the wood and the drawings are the same; the fog cells ask that both sides divide by 3. When the shape changes the work loads itself again with the same `?seed=`.
