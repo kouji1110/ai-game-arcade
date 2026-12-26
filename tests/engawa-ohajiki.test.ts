@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { COUNT, GOAL, H, PEOPLE, R, VMAX, W, YOU, aimFor, blocker, chance, choose, dist, NONE, faceFor, flick, habit, hand, judge, liftPick, live, newGame, pairs, pressPick, reachPick, readYou, rng, scatter, settle, speedFor, step, test } from '../public/play/engawa-ohajiki/logic.js';
+import { COUNT, FINGER, GOAL, H, PEOPLE, R, VMAX, W, YOU, aimFor, blocker, chance, choose, dist, NONE, faceFor, flick, habit, hand, judge, liftPick, live, newGame, pairs, pressPick, reachPick, readYou, rng, scatter, settle, speedFor, step, test, thread, threadTo } from '../public/play/engawa-ohajiki/logic.js';
 import { SLEEVE, TALK } from '../public/play/engawa-ohajiki/people.js';
 
 type Piece = { id: number; x: number; y: number; vx: number; vy: number; color: number; on: boolean };
@@ -18,7 +18,7 @@ const run = (w: Board, a: number, b: number, dx: number, dy: number, v: number) 
 
 /** 1勝負。me: はじく腕前、give: 相手にわたす2枚の選びかた */
 function match(man: Person, seed: number, give: 'any' | 'face', me = { ...YOU, jit: 0.22, shake: 0.03 }) {
-  const g = newGame(seed, man.items as never);
+  const g = newGame(seed, man.items as never, man.count);
   const r = rng(seed + 9);
   const w = g.w as unknown as Board;
   let n = 0;
@@ -37,11 +37,11 @@ function match(man: Person, seed: number, give: 'any' | 'face', me = { ...YOU, j
     const h = hand(m as never, aimFor(m as never, g.w, a as never, b as never, r), dist(a, b), r);
     const s = flick(g.w, a as never, b as never, h.x, h.y, h.v);
     while (!s.done) step(g.w, s);
-    settle(g, s, who);
+    settle(g, s, who, judge(s, who ? man.finger : FINGER));
     n++;
-    expect(live(g.w).length + g.got[0].length + g.got[1].length, `${man.name} ${seed}`).toBe(COUNT);
+    expect(live(g.w).length + g.got[0].length + g.got[1].length, `${man.name} ${seed}`).toBe(man.count);
     for (const p of live(w as never) as Piece[]) expect(p.x > 0 && p.x < W && p.y > 0 && p.y <= H).toBe(true);
-    expect(n).toBeLessThan(COUNT);
+    expect(n).toBeLessThan(man.count);
   }
   return g;
 }
@@ -63,9 +63,12 @@ describe('はじく', () => {
     expect(readFileSync('public/play/engawa-ohajiki/logic.js', 'utf8')).not.toMatch(/Math\.(sin|cos|tan|atan2?|pow|exp|log|random|hypot)/);
   });
 
-  it('tells the five ways it can end', () => {
+  it('tells the six ways it can end', () => {
     expect(judge(run(lay([150, 200], [150, 120]), 0, 1, 0, -1, speedFor(70)))).toBe('ok');
     expect(judge(run(lay([150, 200], [150, 120]), 0, 1, 0, -1, speedFor(30)))).toBe('short');
+    // 触れただけでは、指が通らない。細い指なら通る
+    const soft = run(lay([150, 200], [150, 120]), 0, 1, 0, -1, speedFor(60));
+    expect([judge(soft), judge(soft, 0)]).toEqual(['tight', 'ok']);
     expect(judge(run(lay([150, 200], [150, 120]), 0, 1, 1, -1, speedFor(140)))).toBe('wide');
     expect(judge(run(lay([150, 200], [150, 120], [150, 70]), 0, 1, 0, -1, speedFor(140)))).toBe('other');
     expect(judge(run(lay([150, 200], [150, 300]), 0, 1, 0, 1, speedFor(200)))).toBe('fall');
@@ -90,6 +93,36 @@ describe('はじく', () => {
   });
 });
 
+describe('2枚のあいだに指を通す', () => {
+  const [a, b] = lay([100, 100], [140, 100]).pieces;
+  const go = (...at: [number, number][]) => {
+    const q = thread(a as never, b as never) as { done: boolean; touch: Piece | null };
+    for (const [x, y] of at) threadTo(q as never, { x, y } as never);
+    return q.touch ? q.touch.id : q.done;
+  };
+  it('goes through the middle, slowly or at once, from either side', () => {
+    expect(go([120, 60], [120, 140])).toBe(true);
+    expect(go([120, 140], [120, 60])).toBe(true);
+    expect(go(...Array.from({ length: 81 }, (_, i): [number, number] => [120, 60 + i]))).toBe(true);
+  });
+  it('tells which one was touched, even by a finger that leaps', () => {
+    expect(go([113, 60], [113, 140])).toBe(0);
+    expect(go([105, 60], [135, 140])).toBe(true);
+    expect(go([60, 60], [200, 130])).toBe(1);
+  });
+  it('is not through when it went round, turned back or began on a stone', () => {
+    expect(go([120, 60], [70, 60], [70, 140], [120, 140])).toBe(false);
+    expect(go([120, 60], [120, 105], [120, 60])).toBe(false);
+    expect(go([100, 100], [120, 100], [120, 140])).toBe(false);
+  });
+  it('can still be done through the narrowest gap that is allowed', () => {
+    const [p, q] = lay([100, 100], [100 + 2 * R + FINGER, 100]).pieces;
+    const t = thread(p as never, q as never) as { done: boolean };
+    for (const y of [60, 140]) threadTo(t as never, { x: 100 + R + FINGER / 2 + 1.8, y } as never);
+    expect(t.done).toBe(true);
+  });
+});
+
 describe('線を引く', () => {
   it('does not let a line pass through another piece', () => {
     const w = lay([50, 50], [250, 50], [150, 55], [150, 200]);
@@ -110,7 +143,7 @@ describe('線を引く', () => {
   it('nobody is handed two that cannot be hit', () => {
     for (const m of PEOPLE)
       for (let seed = 1; seed <= 4; seed++) {
-        const w = scatter(seed, m.items as never);
+        const w = scatter(seed, m.items as never, m.count);
         const [a, b] = choose(m, w, YOU, seed);
         expect(chance(YOU as never, w, a, b, seed, 8), `${m.name} ${seed}`).toBeGreaterThanOrEqual(0.3);
       }
@@ -145,7 +178,7 @@ describe('6人のくせ', () => {
       expect(SLEEVE[m.id as keyof typeof SLEEVE]).toMatch(/^#/);
       const all = [t.hello, ...t.draw, ...t.ok, ...Object.values(t.bad), ...t.yok, ...t.ybad, t.eat, t.win, t.lose];
       for (const q of all) expect(q.length, q).toBeLessThanOrEqual(22);
-      expect(Object.keys(t.bad).sort()).toEqual(['fall', 'other', 'short', 'wide']);
+      expect(Object.keys(t.bad).sort()).toEqual(['fall', 'other', 'short', 'tight', 'wide']);
     }
   });
 });
@@ -174,6 +207,25 @@ describe('勝負', () => {
     for (let seed = 1; seed <= 8; seed++) last += match(by('bucho'), seed, 'any').winner === 0 ? 1 : 0;
     expect(last).toBeLessThan(8);
   }, 90000);
+
+  it('beats whoever always flicks along the line with the same strength, more and more', () => {
+    // Until 2026-12-26 that alone hit 95 times of 100 against the first three.
+    const same = (man: Person) => {
+      let ok = 0;
+      let n = 0;
+      for (let seed = 1; seed <= 24; seed++) {
+        const w = scatter(seed, man.items as never, man.count);
+        const [a, b] = choose(man, w, YOU, seed) as unknown as [Piece, Piece];
+        ok += test(w, a as never, b as never, b.x - a.x, b.y - a.y, speedFor(dist(a, b) - 2 * R + 34)) === 'ok' ? 1 : 0;
+        n++;
+      }
+      return ok / n;
+    };
+    expect(same(by('tonari'))).toBeGreaterThan(0.85);
+    expect(same(by('jii'))).toBeLessThan(0.8);
+    expect(same(by('baa'))).toBeLessThan(0.5);
+    expect(same(by('bucho'))).toBeLessThan(0.35);
+  }, 30000);
 
   it('gives what fell into the garden to the one who drew the line', () => {
     const g = newGame(1);

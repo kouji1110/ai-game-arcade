@@ -13,6 +13,11 @@
     {"name": "ドロシー", "who": "となりの湾の人", "from": 33},
     {"name": "エイブ", "who": "漁師", "from": 45}
   ],
+  "egbert-fairweather": [
+    {"name": "アイリス", "who": "母", "from": 0},
+    {"name": "ヴァイオレット", "who": "祖母", "from": 0},
+    {"name": "マイラ", "who": "妹", "from": 8}
+  ],
   "gilson-amaral": [
     {"name": "ヴァウジール", "who": "いとこ", "from": 9},
     {"name": "クラウジア", "who": "競りの客", "from": 26},

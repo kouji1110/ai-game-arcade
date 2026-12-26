@@ -2,7 +2,7 @@
  * 「縁側おはじき」の絵。ポスターと同じ、日のあたる板と、ガラス。
  * ガラスは、下の板を本当に曲げて見せる（おはじきが動くと、板のすき間が中でゆがむ）。
  */
-import { CUP, H, R, W } from './logic.js';
+import { CUP, H, R, TIP, W } from './logic.js';
 
 export const SANS = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI",Meiryo,sans-serif';
 export const CREAM = '#f3dfb8';
@@ -365,13 +365,13 @@ export function scratch(c, v, pts, color, w) {
   c.stroke();
 }
 /** 引いている強さと向き。len: 0〜1 */
-export function sling(c, v, a, dx, dy, len) {
+export function sling(c, v, a, dx, dy, len, see = 7) {
   const [x, y] = at(v, a.x, a.y);
   const [ux, uy] = dirTo(v, dx, dy);
   const s = v.s;
   // 向き（短い点線。どこまで行くかは、書かない）
   c.fillStyle = '#ffffff';
-  const n = 4 + Math.round(len * 7);
+  const n = Math.round(see * (0.4 + len * 0.6)); // 強い相手ほど、短い
   for (let i = 0; i < n; i++) {
     c.globalAlpha = 1 - i / (n + 1);
     c.beginPath();
@@ -397,6 +397,27 @@ export function sling(c, v, a, dx, dy, len) {
     c.arc(x, y, (R + 13) * s, a0 - 0.085, a0 + 0.085);
     c.stroke();
   }
+}
+/** 2枚のあいだを通る、自分の指先。p: 指先、f: 本当にさわっている所（なければ、まうえから） */
+export function fingertip(c, v, p, f) {
+  const [x, y] = at(v, p.x, p.y);
+  if (f) {
+    const [X, Y] = at(v, f.x, f.y);
+    c.strokeStyle = 'rgba(255,244,226,0.75)';
+    c.lineCap = 'round';
+    c.lineWidth = TIP * 2 * v.s;
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(X, Y);
+    c.stroke();
+  }
+  c.fillStyle = YELLOW;
+  c.strokeStyle = DARK;
+  c.lineWidth = 1.2 * v.s;
+  c.beginPath();
+  c.arc(x, y, (TIP + 0.6) * v.s, 0, 7);
+  c.stroke();
+  c.fill();
 }
 /** 相手の手。(X, Y) は指先。mode: 'line' 線を引く、'flick' はじく。wind: 構え 0〜1 */
 export function hand(c, X, Y, s, ang, sleeve, skin, wind) {

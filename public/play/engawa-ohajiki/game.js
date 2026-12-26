@@ -1,6 +1,6 @@
 import { said } from './diary.js';
-import { CREAM, DARK, SANS, YELLOW, at, bead, canvasOf, chalk, dirFrom, dirTo, eyelid, from, hand as drawHand, ring, room, scratch, shade, sling, tray, trayAt, word } from './draw.js';
-import { DT, GOAL, H, PEOPLE, R, VMAX, W, aimFor, blocker, chance, chooser, dist, faceFor, flick, habit, hand, judge, liftPick, live, newGame, pairs, pressPick, reachPick, readYou, rng, settle, speedFor, step } from './logic.js';
+import { CREAM, DARK, SANS, YELLOW, at, bead, canvasOf, chalk, dirFrom, dirTo, eyelid, fingertip, from, hand as drawHand, ring, room, scratch, shade, sling, tray, trayAt, word } from './draw.js';
+import { COUNT, DT, FINGER, GOAL, H, PEOPLE, R, VMAX, W, aimFor, blocker, chance, chooser, dist, faceFor, flick, gapOf, habit, hand, judge, liftPick, live, newGame, pairs, pressPick, reachPick, readYou, rng, settle, speedFor, step, thread, threadTo } from './logic.js';
 import { SLEEVE, TALK, portrait } from './people.js';
 import { hush, sfx, sound } from './sound.js';
 
@@ -12,6 +12,7 @@ const app = $('app');
 const cv = $('floor');
 const cx = cv.getContext('2d');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const coarse = matchMedia('(pointer: coarse)');
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ease = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
 
@@ -40,6 +41,7 @@ const save = (() => {
     rules: d.rules === true,
     pulled: d.pulled === true,
     faced: d.faced === true,
+    passed: num(d.passed),
   };
 })();
 const before = read(`${SLUG}:best`) ?? {}; // 前の「縁側おはじき」（ひとりで場を進む形）の記録。消さない
@@ -79,6 +81,8 @@ let idea = null; // 相手の考えごと
 let lid = 0;
 let slowmo = 0;
 let ended = null;
+let cut = null; // 2枚のあいだを通している指 { q, pts, kind, auto, swing }
+let keyed = false; // キーボードではじいた
 let kidsGot = [];
 let kidsBest = 0; // 1回で、いちばん多く当てた数
 const talk = (k) => {
@@ -104,7 +108,7 @@ function start(i, sd = Math.floor(Math.random() * 1e6) + 1) {
   no = i;
   man = PEOPLE[i];
   seed = sd;
-  g = newGame(seed, mode === 'futari' ? ['cup'] : KIDS ? [] : man.items);
+  g = newGame(seed, mode === 'futari' ? ['cup'] : KIDS ? [] : man.items, mode === 'vs' ? man.count : mode === 'futari' ? 14 : COUNT);
   if (KIDS) g.w.fence = true;
   g.turn = 0;
   trails = new Map();
@@ -114,7 +118,7 @@ function start(i, sd = Math.floor(Math.random() * 1e6) + 1) {
   sparks = [];
   kidsGot = [];
   kidsBest = 0;
-  pair = pick = pull = s = shot = ended = null;
+  pair = pick = pull = s = shot = ended = cut = null;
   lid = 0;
   mood = 1;
   app.dataset.screen = 'play';
@@ -122,7 +126,7 @@ function start(i, sd = Math.floor(Math.random() * 1e6) + 1) {
   layout();
   $('ok').hidden = true;
   say(mode === 'vs' ? talk('hello') : '');
-  status(mode === 'vs' ? `${call()}と しょうぶ` : mode === 'futari' ? 'ふたりで しょうぶ' : '');
+  status(mode === 'vs' ? `${call()}と しょうぶ。先に${GOAL}枚` : mode === 'futari' ? `ふたりで しょうぶ。先に${GOAL}枚` : '');
   go('scatter');
   sfx.scatter();
 }
@@ -130,7 +134,7 @@ const starts = () => g.w.pieces.map((p) => ({ x: W / 2 + Math.sin(p.id * 2.4) * 
 
 /** 次の1回。 */
 function next() {
-  pair = pick = pull = s = shot = null;
+  pair = pick = pull = s = shot = cut = null;
   $('ok').hidden = true;
   if (KIDS) return kidsNext();
   if (g.over) return finish();
@@ -215,21 +219,68 @@ function hear() {
 }
 const pop = (x, y, text, size, color = '#ffffff', back = DARK, life = 1.2) => words.push({ x, y, text, size, color, back, life, t: 0 });
 
-const WHY = { short: 'とどかない', wide: 'それた', other: 'ほかに当たった', fall: '庭に落ちた' };
-function after() {
+const WHY = { short: 'とどかない', wide: 'それた', other: 'ほかに当たった', fall: '庭に落ちた', tight: '指が通らない', touch: 'さわった' };
+/** みんな止まった。当たっていたら、2枚のあいだに指を通す。 */
+function stopped() {
   if (KIDS) return kidsAfter();
+  const mine = mode === 'futari' || g.turn === 0;
+  const kind = judge(s, mine ? FINGER : man.finger);
+  if (kind !== 'ok') return after(kind);
+  cut = { q: thread(s.a, s.b), pts: [], kind: 'ok', auto: !mine, swing: mine && keyed };
+  if (cut.auto) {
+    // 相手の指は、まんなかをまっすぐ通る
+    const d = dist(s.a, s.b);
+    const m = { x: (s.a.x + s.b.x) / 2, y: (s.a.y + s.b.y) / 2 };
+    const flip = s.b.x < s.a.x ? -1 : 1;
+    const [x, y] = [((s.b.y - s.a.y) / d) * -34 * flip, ((s.b.x - s.a.x) / d) * 34 * flip];
+    cut.line = [{ x: m.x - x, y: m.y - y }, { x: m.x + x, y: m.y + y }];
+    cut.at = cut.line[0];
+    status('');
+  } else {
+    sfx.touch();
+    status(cut.swing ? 'あいだに来たらスペース' : mode === 'futari' ? `${nameOf(g.turn)}が、あいだに指を通す` : '2枚のあいだに指を通す', true);
+    say(save.passed ? '' : mode === 'vs' ? '当たり！ さわらずに通せたら、もらえる' : '');
+  }
+  go('pass');
+}
+/** 指先が、板の p まで来た。 */
+function passTo(p) {
+  threadTo(cut.q, p);
+  const l = cut.pts[cut.pts.length - 1];
+  const now = cut.q.last ?? p;
+  if (!l || dist(l, now) > 1.5) cut.pts.push({ x: now.x, y: now.y });
+  if (cut.q.touch && !save.passed && !cut.again && !cut.swing) {
+    // はじめての1回は、線が指の上に出ると知らない。負けにしないで、教える
+    sfx.clink(0.35);
+    Object.assign(cut, { again: true, held: true, at: null, pts: [], q: thread(s.a, s.b) });
+    pop(clamp((s.a.x + s.b.x) / 2, 70, W - 70), (s.a.y + s.b.y) / 2 - 34, 'もう1回', 27, YELLOW, DARK, 1.6);
+    status(finger?.lift ? '線は、指の少し上に出る' : 'さわらずに、まんなかを', true);
+  } else if (cut.q.touch) {
+    sfx.clink(0.35);
+    cut.kind = 'touch';
+    after('touch');
+  } else if (cut.q.done) {
+    sfx.pass();
+    save.passed++;
+    keep();
+    after('ok');
+  }
+}
+function after(how) {
   const shooter = g.turn;
   const { a, b } = pair;
   const spot = { x: b.x, y: clamp(b.y, 20, H - 10) };
   const falls = s.fell.filter((p) => p !== b);
-  const { kind, to } = settle(g, s, shooter);
+  const { kind, to } = settle(g, s, shooter, how);
+  status('');
   const first = trails.get(a);
+  s.kind = kind;
   past.push({ who: shooter, kind, lines: [first, ...[...trails.values()].filter((l) => l !== first)].filter(Boolean) });
   const mine = mode === 'futari' || shooter === 0;
   const good = mode === 'futari' || to === 0;
   if (kind === 'ok') pop(spot.x, spot.y - 26, mine && mode !== 'futari' ? 'もらった' : `${nameOf(to)}のもの`, 25, good ? YELLOW : '#ffffff');
   else {
-    const q = kind === 'other' ? { x: s.third.x, y: s.third.y } : kind === 'fall' ? { x: s.fell[0].x, y: H - 22 } : { x: a.x, y: a.y };
+    const q = kind === 'other' ? { x: s.third.x, y: s.third.y } : kind === 'touch' ? cut.q.touch : kind === 'fall' ? { x: s.fell[0].x, y: H - 22 } : { x: a.x, y: a.y };
     pop(clamp(q.x, 60, W - 60), q.y - 27, WHY[kind], 29, '#ffffff', DARK, 2.4);
   }
   if (good) sfx.get(g.got[to].length);
@@ -281,7 +332,7 @@ function preview() {
   const x = blocker(g.w, pick.a, pick.b);
   pick.bad = !!x && pairs(g.w).every(([a, b]) => a !== pick.a || b !== pick.b);
   pick.wall = pick.bad ? x : null;
-  if (mode !== 'vs') return say(pick.bad ? 'あいだに、じゃまなものがある' : 'これでよければ、黄色いボタン');
+  if (mode !== 'vs') return say(pick.bad ? 'あいだに、じゃまなものがある' : 'これでよければ、下の緑のボタン');
   mood = pt > BORED && man.id !== 'bucho' ? 4 : faceNow();
   if (pick.bad) say('あいだに、じゃまなものがある');
   else if (mood === 4) say(talk('eat'));
@@ -336,7 +387,8 @@ function pullOf(e) {
 cv.addEventListener('pointerdown', (e) => {
   sfx.wake();
   if (finger || app.dataset.screen !== 'play' || !$('sheet').hidden) return;
-  if (phase !== 'aim' && phase !== 'choose') return;
+  if (phase !== 'aim' && phase !== 'choose' && phase !== 'pass') return;
+  if (phase === 'pass' && cut.auto) return;
   finger = { id: e.pointerId, x: e.clientX, y: e.clientY };
   try {
     cv.setPointerCapture(e.pointerId);
@@ -345,6 +397,17 @@ cv.addEventListener('pointerdown', (e) => {
   }
   if (phase === 'aim') {
     pull = { dx: 0, dy: -1, len: 0 };
+    keyed = false;
+    return;
+  }
+  if (phase === 'pass') {
+    // 指で見えなくならないように、タッチのときは、少し上に指先を出す
+    finger.lift = e.pointerType !== 'mouse';
+    cut.held = false;
+    cut.swing = false;
+    cut.q = thread(s.a, s.b);
+    cut.pts = [];
+    passBy(e);
     return;
   }
   const hit = nearest(board(e), 32);
@@ -361,6 +424,7 @@ cv.addEventListener('pointerdown', (e) => {
 cv.addEventListener('pointermove', (e) => {
   if (!finger || e.pointerId !== finger.id) return;
   if (phase === 'aim' && pull) pull = pullOf(e);
+  if (phase === 'pass' && cut && !cut.auto) return cut.held ? undefined : passBy(e);
   if (phase !== 'choose' || !pick?.a || finger.set) return;
   const p = board(e);
   pick.x = p.x;
@@ -375,8 +439,25 @@ cv.addEventListener('pointermove', (e) => {
   sfx.touch();
   preview();
 });
+/** 画面のいちばん下でも、とどくように、下へ行くほど指先は指に近づく。 */
+function passBy(e) {
+  const up = finger.lift ? 52 * clamp((innerHeight - e.clientY) / 100, 0, 1) : 0;
+  const p = board({ clientX: e.clientX, clientY: e.clientY - up });
+  cut.at = p;
+  cut.from = up ? board(e) : null;
+  passTo(p);
+}
 function lift(e) {
   if (!finger || e.pointerId !== finger.id) return;
+  if (phase === 'pass') {
+    // とちゅうで、はなした。さわっていなければ、もう1回
+    finger = null;
+    cut.at = null;
+    cut.pts = [];
+    cut.q = thread(s.a, s.b);
+    pt = 1.2;
+    return;
+  }
   const q = phase === 'aim' && pull && e.type === 'pointerup' ? pullOf(e) : null;
   const { over } = finger;
   finger = null;
@@ -394,7 +475,7 @@ function lift(e) {
     $('ok').hidden = !(pick.a && pick.b && !pick.bad);
     if (pulled && !$('ok').hidden) {
       // はじくつもりで引いた: 先に、ボタン
-      say('さきに黄色いボタンを押してね');
+      say('さきに緑のボタンを押してね');
       $('ok').classList.remove('look');
       void $('ok').offsetWidth;
       $('ok').classList.add('look');
@@ -441,6 +522,16 @@ addEventListener('keydown', (e) => {
   if ((e.key === 'm' || e.key === 'M') && !KIDS) return toggleSound();
   if (app.dataset.screen !== 'play' || !$('sheet').hidden) return;
   const fire = e.key === ' ' || e.key === 'Enter';
+  if (phase === 'pass' && !cut.auto && (fire || e.key.startsWith('Arrow')) && document.activeElement?.tagName !== 'BUTTON') {
+    e.preventDefault();
+    if (e.repeat || finger) return;
+    if (cut.swing && fire) passAcross();
+    else if (!cut.swing) {
+      cut.swing = true;
+      status('あいだに来たらスペース', true);
+    }
+    return;
+  }
   const arrow = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
   if (!arrow && !(fire && document.activeElement?.tagName !== 'BUTTON')) return;
   e.preventDefault();
@@ -458,6 +549,7 @@ addEventListener('keydown', (e) => {
     } else if (!e.repeat) {
       const q = pull;
       pull = null;
+      keyed = true;
       flickBy(q);
     }
   } else if (phase === 'choose') {
@@ -470,6 +562,24 @@ addEventListener('keydown', (e) => {
     } else giveIt();
   }
 });
+
+/** キーボードのとき: 指が2枚の上を行ったり来たりする。押した所で、まっすぐ通す。 */
+function swingAt() {
+  const d = dist(s.a, s.b);
+  const n = 30 + d; // 両はしの外まで
+  const u = ((pt * Math.min(150, 40 + d * 1.1)) / n) % 2;
+  const w = ((u < 1 ? u : 2 - u) * n - 15) / d;
+  const o = { x: s.a.x + (s.b.x - s.a.x) * w, y: s.a.y + (s.b.y - s.a.y) * w };
+  const [x, y] = [(-(s.b.y - s.a.y) / d) * 26, ((s.b.x - s.a.x) / d) * 26];
+  return { x: o.x + x, y: o.y + y, to: { x: o.x - x, y: o.y - y } };
+}
+function passAcross() {
+  const p = swingAt();
+  cut.q = thread(s.a, s.b);
+  cut.pts = [];
+  passTo(p);
+  if (phase === 'pass') passTo(p.to);
+}
 
 /* ---- 画面の大きさ ---- */
 let V = {};
@@ -514,12 +624,12 @@ function layout() {
     v.garden = { x: 0, y: (top + 5 + H * k) * px, w: v.w, h: v.h - (top + H * k) * px };
     v.u = px * clamp(vw / 390, 1, 1.6);
     const cell = 40;
-    v.mine = { x: ((vw - cell * GOAL) / 2) * px, y: (top + H * k + 5 + 9 + extra / 2) * px, cell: cell * px, up: false };
+    v.mine = { x: Math.max((vw - cell * GOAL) / 2, mode === 'futari' ? 74 : 0) * px, y: (top + H * k + 5 + 9 + extra / 2) * px, cell: cell * px, up: false };
     const size = Math.min(ph + (KIDS ? 0 : 2), 176);
     v.face = { x: (KIDS ? (vw - size) / 2 : 6) * px, y: (top - size) * px, size: size * px };
     const tc = Math.min(34, (vw - size - 30) / GOAL);
     v.his = { x: (vw - 10 - tc * GOAL) * px, y: (top - tc - 9) * px, cell: tc * px, up: false };
-    v.say = { left: size + 16, bottom: vh - top + tc + (mode === 'futari' ? 34 : 20), width: vw - size - 26 };
+    v.say = mode === 'futari' ? { left: 12, bottom: vh - top + tc + 36, width: vw - 24 } : { left: size + 16, bottom: vh - top + tc + (mode === 'futari' ? 34 : 20), width: vw - size - 26 };
   }
   if (KIDS) {
     const n = 11;
@@ -581,7 +691,17 @@ function tick(dt) {
         s.events.length = 0;
         sfx.clink(0.25);
       }
-      if (pt > 1.5) after();
+      if (pt > 1.5) {
+        const kind = judge(s, man.finger);
+        if (kind === 'ok') {
+          // もう通してある
+          const d = dist(s.a, s.b);
+          const m = { x: (s.a.x + s.b.x) / 2, y: (s.a.y + s.b.y) / 2 };
+          const [x, y] = [((s.b.y - s.a.y) / d) * 26, (-(s.b.x - s.a.x) / d) * 26];
+          cut = { auto: true, pts: [{ x: m.x + x, y: m.y + y }, { x: m.x - x, y: m.y - y }] };
+        }
+        after(kind);
+      }
     } else if (pt > 1.15) shoot(shot.x, shot.y, shot.v);
   } else if (phase === 'roll') {
     slowmo = Math.max(0, slowmo - dt);
@@ -593,8 +713,18 @@ function tick(dt) {
       track();
     }
     hear();
-    if (s.done) after();
-  } else if (phase === 'after' && pt > (KIDS ? 0.8 : judge(s) === 'ok' ? 1.25 : 1.6)) next();
+    if (s.done) stopped();
+  } else if (phase === 'pass' && cut.auto) {
+    const e = clamp((pt - 0.3) / 0.42, 0, 1);
+    const [p, q] = cut.line;
+    cut.at = { x: p.x + (q.x - p.x) * e, y: p.y + (q.y - p.y) * e };
+    if (e > 0) cut.pts = [p, cut.at];
+    if (e > 0 && !cut.heard) {
+      cut.heard = true;
+      sfx.pass();
+    }
+    if (pt > 0.85) after('ok');
+  } else if (phase === 'after' && pt > (KIDS ? 0.8 : s.kind === 'ok' ? 1.25 : 1.6)) next();
   else if (phase === 'choose' && mode === 'vs' && pt > BORED && mood !== 4 && man.id !== 'bucho') {
     mood = 4;
     say(talk('eat'));
@@ -620,7 +750,7 @@ function paint(c, v) {
     if (mode === 'futari') tag(c, v, v.his, nameOf(1), true);
   }
   // 跡
-  if (s && (phase === 'roll' || phase === 'after' || phase === 'think'))
+  if (s && (phase === 'roll' || phase === 'pass' || phase === 'after' || phase === 'think'))
     for (const [p, l] of trails) scratch(c, v, l, s && p === s.a ? 'rgba(255,250,235,0.8)' : 'rgba(255,229,120,0.6)', s && p === s.a ? 2.6 : 2.2);
   if (phase === 'over') for (const q of past) q.lines.forEach((l, i) => scratch(c, v, l, i ? 'rgba(255,240,215,0.34)' : q.who ? 'rgba(255,229,120,0.8)' : 'rgba(255,255,255,0.85)', i ? 1.4 : 2.1));
   // 線
@@ -664,7 +794,7 @@ function paint(c, v) {
     if (pick.wall && pick.wall !== 'cup') ring(c, v, pick.wall, clock, '#ff6a4d');
   }
   if ((phase === 'roll' || phase === 'after') && s?.third && !KIDS) ring(c, v, s.third.p, clock * 2.4, '#ff6a4d');
-  if (phase === 'aim' && pull && pull.len > 0.04) sling(c, v, pair.a, pull.dx, pull.dy, pull.len);
+  if (phase === 'aim' && pull && pull.len > 0.04) sling(c, v, pair.a, pull.dx, pull.dy, pull.len, mode === 'vs' ? man.see : 7);
   if (phase === 'aim' && !pull && (KIDS ? kidsGot.length < 3 : !save.pulled || (mode === 'futari' && g.shots.length < 2))) teachPull(c, v);
   if (phase === 'choose' && !pick?.a && (!save.faced || mode === 'futari') && g.shots.length < 4 && pt > 0.7) teachLine(c, v);
   // 相手の手
@@ -695,6 +825,13 @@ function paint(c, v) {
     c.lineTo(x + Math.cos(q.a) * r * 1.5, y + Math.sin(q.a) * r * 1.5);
     c.stroke();
   }
+  if (cut) {
+    // 通した指の跡
+    if (cut.pts.length > 1) scratch(c, v, cut.pts.map((q) => [q.x, q.y]), cut.kind === 'touch' ? '#ff9a86' : CREAM, 3.6);
+    if (phase === 'pass') paintPass(c, v);
+    if (phase === 'after' && cut.kind === 'touch') ring(c, v, cut.q.touch, clock, '#ff6a4d');
+  }
+  if (phase === 'after' && s?.kind === 'tight') narrow(c, v);
   // 皿へ
   for (const q of flying) {
     const to = q.to ? v.his : v.mine;
@@ -746,6 +883,68 @@ function tapping(c, v, x, y, down) {
   c.fill();
   c.restore();
 }
+/** 2枚のあいだに指を通すところ。 */
+function paintPass(c, v) {
+  if (cut.auto) {
+    const [p, q] = cut.line;
+    const d = dist(p, q);
+    const [ux, uy] = dirTo(v, (q.x - p.x) / d, (q.y - p.y) / d);
+    c.globalAlpha = clamp(pt / 0.2, 0, 1);
+    drawHand(c, ...at(v, cut.at.x, cut.at.y), v.s * 0.92, Math.atan2(uy, ux), SLEEVE[man.id], man.id === 'jii' || man.id === 'baa' ? '#efc498' : '#f6cfa4', 0);
+    c.globalAlpha = 1;
+    return;
+  }
+  if (!cut.at) {
+    // なぞっているあいだは、輪で、すき間をせまく見せない
+    ring(c, v, s.a, clock, '#ffffff');
+    ring(c, v, s.b, clock, YELLOW);
+  }
+  if (cut.swing) {
+    const p = swingAt();
+    c.strokeStyle = 'rgba(255,255,255,0.55)';
+    c.lineWidth = 2 * v.s;
+    c.setLineDash([4 * v.s, 5 * v.s]);
+    c.beginPath();
+    c.moveTo(...at(v, p.x, p.y));
+    c.lineTo(...at(v, p.to.x, p.to.y));
+    c.stroke();
+    c.setLineDash([]);
+    fingertip(c, v, p, null);
+  } else if (cut.at) fingertip(c, v, cut.at, cut.from);
+  else if (save.passed < 2 || pt > 2.5) {
+    // お手本: まんなかを、まっすぐ
+    const u = (clock % 1.8) / 1.8;
+    const e = ease(clamp((u - 0.15) / 0.5, 0, 1));
+    const d = dist(s.a, s.b);
+    const m = { x: (s.a.x + s.b.x) / 2, y: (s.a.y + s.b.y) / 2 };
+    const k = v.sw === s.b.y > s.a.y ? 1 : -1;
+    const [x, y] = [((s.b.y - s.a.y) / d) * 36 * k, (-(s.b.x - s.a.x) / d) * 36 * k];
+    if (u > 0.9) return;
+    const p = { x: m.x + x * (1 - 2 * e), y: m.y + y * (1 - 2 * e) };
+    scratch(c, v, [[m.x + x, m.y + y], [p.x, p.y]], 'rgba(255,229,0,0.8)', 3);
+    if (!coarse.matches) return tapping(c, v, ...at(v, p.x, p.y), u > 0.1);
+    // タッチでは、指先より下に指がある
+    const [X, Y] = at(v, p.x, p.y);
+    const below = Y + 52 * v.px;
+    fingertip(c, v, p, from(v, X, below));
+    tapping(c, v, X, below, u > 0.1);
+  }
+}
+/** 指が通らなかったすき間。 */
+function narrow(c, v) {
+  const d = dist(s.a, s.b) || 1;
+  const m = at(v, (s.a.x + s.b.x) / 2, (s.a.y + s.b.y) / 2);
+  const [ux, uy] = dirTo(v, -(s.b.y - s.a.y) / d, (s.b.x - s.a.x) / d);
+  c.strokeStyle = '#ff9a86';
+  c.lineWidth = 3 * v.s;
+  c.lineCap = 'round';
+  for (const q of [-1, 1]) {
+    c.beginPath();
+    c.moveTo(m[0] + ux * q * 34 * v.s, m[1] + uy * q * 34 * v.s);
+    c.lineTo(m[0] + ux * q * 13 * v.s, m[1] + uy * q * 13 * v.s);
+    c.stroke();
+  }
+}
 function teachPull(c, v) {
   const u = (clock % 2.3) / 2.3;
   const k = clamp((u - 0.16) / 0.42, 0, 1);
@@ -786,11 +985,12 @@ function rules(f) {
   keep();
   sheet(`<h2 id="cardTitle">遊び方</h2>
     <ol class="how">
-      <li>あいてが引いた線のとおりにはじく。その1枚だけに当たれば、もらえる</li>
-      <li>はずしたら、その1枚は線を引いた人のもの</li>
+      <li>あいてが引いた線のとおりにはじいて、その1枚だけに当てる。画面のどこで引いてもよい</li>
+      <li>止まった2枚のあいだに指を通す。さわらずに通せたら、もらえる。弱く当てると、すき間がせまい</li>
+      <li>しくじったら、その1枚は線を引いた人のもの</li>
       <li>次はこうたい。こんどは自分が線を引いて、あいてがはずしそうな2枚をはじかせる</li>
     </ol>
-    <p class="note">さきに${GOAL}枚もらった人の勝ち。</p>
+    <p class="note">さきに${GOAL}枚もらった人の勝ち。キーボードでは、指が行ったり来たりするので、あいだに来たときにスペース。</p>
     <button class="btn main" data-do="ok">${then ? 'はじめる' : 'とじる'}</button>`);
 }
 function list() {
@@ -816,11 +1016,13 @@ function closeSheet() {
 function counted() {
   const mine = g.shots.filter((q) => q.who === 0);
   const h = habit(mine);
+  const n = (k) => mine.filter((q) => q.kind === k).length;
   const ok = mine.filter((q) => q.kind === 'ok').length;
   const miss = mine.length - ok;
-  if (!miss) return `${mine.length}回はじいてぜんぶ当てた。`;
+  if (!miss) return `${mine.length}回はじいてぜんぶもらった。`;
   const why = h.strong > h.weak && h.strong > 1 ? `${h.strong}回は強すぎた。` : h.weak > h.strong && h.weak > 1 ? `${h.weak}回はとどかなかった。` : '';
-  return `${mine.length}回はじいて${ok}回当てた。${why}`;
+  const thin = n('tight') ? `当てたのに、指が通らなかったのが${n('tight')}回。` : n('touch') ? `通すときにさわったのが${n('touch')}回。` : '';
+  return `${mine.length}回はじいて${ok}枚もらった。${thin || why}`;
 }
 /** わたした2枚で、相手が何回失敗したか。 */
 function gave() {
@@ -831,6 +1033,7 @@ function gave() {
 }
 function finish() {
   go('over');
+  words = [];
   if (KIDS) {
     ended = {};
     sfx.win();
@@ -1027,6 +1230,8 @@ globalThis.ohajiki = {
   start: (i, sd, m = 'vs') => ((mode = m), (save.rules = true), start(i, sd)),
   seen: () => (save.faced = save.pulled = true),
   fire: shoot,
+  stop: () => ({ cut, s, gap: s && gapOf(s) }),
+  pass: passTo,
   look: (a, b) => ((pick = { a, b, bad: false }), preview(), ($('ok').hidden = pick.bad)),
   give: giveIt,
   tick: (sec) => {
