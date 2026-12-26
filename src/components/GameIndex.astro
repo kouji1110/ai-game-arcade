@@ -1,0 +1,191 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { byMinutes } from '../lib/game-index';
+import { gamePath } from '../lib/paths';
+
+/**
+ * All games once more without a picture: a title and one sentence each, sorted by how long one round takes. Beside the
+ * wall of posters, for whoever would rather read what a game is than guess it (four of six reviewers, 2026-12-27).
+ * On a phone one length is open at a time; on a computer all of them stand open.
+ */
+interface Props {
+  games: CollectionEntry<'games'>[];
+}
+const base = import.meta.env.BASE_URL;
+const groups = byMinutes(Astro.props.games.map((g) => ({ id: g.id, title: g.data.title, description: g.data.description, players: g.data.players })));
+---
+
+<section class="gi" id="mokuji" aria-labelledby="gi-title">
+  <h2 id="gi-title">読んでえらぶ</h2>
+  <p class="gi-only" data-gi-only hidden></p>
+  <div class="gi-groups">
+    {
+      groups.map((g) => (
+        <details name="gi" data-gi>
+          <summary>
+            <b>{g.label}</b>
+            <span data-gi-count>{g.games.length}本</span>
+          </summary>
+          <ul>
+            {g.games.map((game) => (
+              <li data-gi-game={game.id}>
+                <a href={gamePath(base, game.id)}>
+                  <strong>{game.title}</strong>
+                  <span>
+                    {game.say}
+                    {game.players && <em>{game.players[0]}〜{game.players[1]}人で</em>}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  import { onPage } from '../lib/page-life';
+
+  // On a wide window every length stands open and nothing folds; `name` allows only one, so it goes away there.
+  onPage('game-index', (signal) => {
+    const all = [...document.querySelectorAll<HTMLDetailsElement>('[data-gi]')];
+    if (!all.length) return;
+    const wide = matchMedia('(min-width: 900px)');
+    const set = () => {
+      for (const d of all) {
+        if (wide.matches) d.removeAttribute('name');
+        else d.setAttribute('name', 'gi');
+        d.open = wide.matches;
+        const head = d.querySelector('summary')!;
+        if (wide.matches) head.tabIndex = -1;
+        else head.removeAttribute('tabindex');
+      }
+    };
+    set();
+    wide.addEventListener('change', set, { signal });
+    for (const d of all) d.querySelector('summary')!.addEventListener('click', (e) => wide.matches && e.preventDefault(), { signal });
+  });
+</script>
+
+<style>
+  .gi {
+    margin-top: 56px;
+    scroll-margin-top: calc(var(--header-h) + 16px);
+  }
+  h2 {
+    margin: 0 0 20px;
+    font-family: var(--display);
+    font-size: var(--fs-2xl);
+    font-weight: 800;
+  }
+  .gi-only {
+    margin: -8px 0 20px;
+    font-weight: 700;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  details {
+    border-top: 2px solid var(--text);
+  }
+  summary {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-height: 56px;
+    padding: 12px 0;
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary b {
+    font-size: var(--fs-lg);
+    font-weight: 700;
+  }
+  summary span {
+    color: var(--muted);
+    font-size: var(--fs-sm);
+  }
+  summary::after {
+    content: '＋';
+    margin-left: auto;
+    font-weight: 700;
+  }
+  details[open] > summary::after {
+    content: '−';
+  }
+  ul {
+    margin: 0;
+    padding: 0 0 20px;
+    list-style: none;
+  }
+  li a {
+    display: block;
+    padding: 9px 0;
+    color: var(--text);
+    text-decoration: none;
+  }
+  li strong {
+    display: block;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  li span {
+    display: block;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    line-height: 1.55;
+  }
+  li em {
+    margin-left: 0.6em;
+    color: var(--text);
+    font-style: normal;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  @media (hover: hover) {
+    li a:hover strong {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+  @media (min-width: 900px) {
+    details {
+      display: grid;
+      grid-template-columns: 190px 1fr;
+      gap: 0 24px;
+      padding-top: 6px;
+    }
+    details::details-content {
+      display: contents;
+    }
+    summary {
+      flex-direction: column;
+      gap: 0;
+      cursor: default;
+    }
+    summary b {
+      font-family: var(--display);
+      font-size: var(--fs-2xl);
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    summary::after,
+    details[open] > summary::after {
+      content: none;
+    }
+    ul {
+      grid-column: 2;
+      columns: 2;
+      column-gap: 40px;
+      padding: 6px 0 28px;
+    }
+    li {
+      break-inside: avoid;
+    }
+  }
+</style>

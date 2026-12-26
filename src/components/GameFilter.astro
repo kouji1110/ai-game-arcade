@@ -101,6 +101,14 @@ const rows = [
         card.hidden = !fits;
         if (fits) left++;
       }
+      // The same games in words under the wall (GameIndex.astro) keep to what is chosen, so that length and kind go together.
+      for (const group of document.querySelectorAll<HTMLElement>('[data-gi]')) {
+        const lines = [...group.querySelectorAll<HTMLElement>('[data-gi-game]')];
+        for (const line of lines) line.hidden = cards.some((c) => c.dataset.game === line.dataset.giGame && c.hidden);
+        const some = lines.filter((l) => !l.hidden).length;
+        group.querySelector('[data-gi-count]')!.textContent = `${some}本`;
+        group.hidden = !some;
+      }
       const on = fresh || Object.values(picked).some(Boolean);
       document.querySelector('.board-in')!.classList.toggle('is-filtered', on);
       for (const row of box.querySelectorAll<HTMLElement>('[data-gf]')) for (const b of row.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.value === picked[row.dataset.gf!]));
@@ -114,6 +122,11 @@ const rows = [
       const chosen = [...box.querySelectorAll('[data-gf-rows] button[aria-pressed="true"]')].filter((b) => (b as HTMLButtonElement).value || b === $('fresh')).map((b) => b.textContent);
       $('open').textContent = chosen.length ? `${chosen.join('・')}　${left}本` : 'えらぶ';
       $('open').classList.toggle('is-on', chosen.length > 0);
+      const only = document.querySelector<HTMLElement>('[data-gi-only]');
+      if (only) {
+        only.hidden = !chosen.length;
+        only.textContent = `いまは「${chosen.join('・')}」だけ`;
+      }
     };
     // The posters walk to their new places, where the browser can do that by itself.
     const change = () => {

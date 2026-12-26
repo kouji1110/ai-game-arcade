@@ -2,7 +2,7 @@
 <style>body{background:#12a594}svg{position:absolute;inset:0}</style>
 <svg width="600" height="800" viewBox="0 0 600 800">
   <defs>
-    <filter id="r" filterUnits="userSpaceOnUse" x="-60" y="-60" width="720" height="920"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="9"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
+    <filter id="r" filterUnits="userSpaceOnUse" x="-1300" y="-60" width="3200" height="920"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="9"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
     <filter id="k" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="2"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .93  0 0 0 0 .84  0 0 0 5 -3.500"/></filter>
   </defs>
   <g filter="url(#r)">
@@ -14,13 +14,14 @@
 </svg>
 <script>
 const INK='#17202b',SKIN='#ffeed8',PINK='#ff6f91';
-let t='';for(let x=50;x<600;x+=100)t+=`M${x} -10V810`;for(let y=0;y<=800;y+=100)t+=`M-10 ${y}H610`;document.getElementById('tile').setAttribute('d',t);
+let t='';for(let x=50-100*Math.ceil(L/100);x<600+R;x+=100)t+=`M${x} -10V810`;for(let y=0;y<=800;y+=100)t+=`M${-10-L} ${y}H${610+R}`;document.getElementById('tile').setAttribute('d',t);
 // 墨の線: 黒い形の上に、少しずらした肌の形。線が太くなったり細くなったりする
 const part=(d,w=16,dx=-3,dy=-3,f=SKIN)=>`<path d="${d}" fill="${INK}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"/><path d="${d}" fill="${f}" transform="translate(${dx} ${dy})"/>`;
 const line=(d,w=9,s=INK)=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const both=d=>part(d)+`<g transform="matrix(-1 0 0 1 600 0)">${part(d,16,3,-3)}</g>`;
 let h='';
 // すべった跡と、泡
+if(L)h+=`<path d="M${-L-40} 700C${-L*.6} 812 -160 806 -16 750L-16 802C-160 852 ${-L*.6} 858 ${-L-40} 752z" fill="${SKIN}"/>`;
 h+=`<path d="M-20 752C120 716 330 700 470 736L474 776C330 752 130 760 -20 800z" fill="${SKIN}"/>`+[[60,740,15],[24,770,11],[100,768,9],[152,734,10],[206,752,13],[420,722,9],[452,784,8],[388,760,11]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${SKIN}" stroke="${INK}" stroke-width="4"/>`).join('');
 h+='<g transform="translate(6 10) rotate(7 300 400)">';
 // 腕（さかさの、ばんざい）

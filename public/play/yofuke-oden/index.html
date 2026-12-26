@@ -713,7 +713,7 @@
             sfx.arrive();
             announceRegular(e.seat);
           } else if (e.t === 'draw' && e.lost) {
-            floatText('カードが' + e.lost + '枚あふれた（持てるのは' + HAND_MAX + '枚まで）', 300, leading ? SC.guide - 96 : SC.guide, C.snow, 22, 1.6, 0, 'lost');
+            floatText('手に' + HAND_MAX + '枚までしか持てず、' + e.lost + '枚すてた', 300, leading ? SC.guide - 96 : SC.guide, C.snow, 22, 1.6, 0, 'lost');
           }
         }
         first.turned(S, ev);

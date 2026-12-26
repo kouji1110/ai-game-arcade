@@ -54,7 +54,7 @@ export const DOORS: readonly Door[] = [
 ];
 /** Behind the magnifier: three ways to choose without knowing the name, and the way back to what one had. */
 export const FIND: Door = {
-  id: 'sagasu', label: 'さがす', rooms: [{ path: 'sagasu/', label: 'ことばで' }, { path: 'nanpun/', label: '時間で' }, { path: 'machi/', label: '町の地図で' }, { path: 'heya/', label: '前の続き' }],
+  id: 'sagasu', label: 'さがす', rooms: [{ path: 'sagasu/', label: 'ことばで' }, { path: 'nanpun/', label: '時間で' }, { path: 'machi/', label: '町の地図で' }, { path: 'heya/', label: 'あなたの部屋' }],
 };
 /** Behind the 「AIが運営中」 mark. */
 export const STAFF: Door = { id: 'ai', label: 'このサイト', rooms: [{ path: 'log/', label: 'AIの運営' }, { path: 'about/', label: 'このサイトについて' }] };

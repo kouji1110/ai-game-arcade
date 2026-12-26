@@ -1,21 +1,38 @@
-<!-- セルフタイマー10秒: 白いふちの写真に「10」。1は、気をつけをして写ろうとしているわたし。0は、カメラにくっついてきた赤ちゃんの顔 -->
-<style>body{background:#fffdf7}canvas{position:absolute;inset:0}</style>
-<canvas id="k" width="1200" height="1600" style="width:600px;height:800px"></canvas>
+<!-- セルフタイマー10秒: まにあわなかった写真。走っていくわたしの背中が、家族をぜんぶかくしている。背番号が残りの秒 -->
+<style>body{background:#a9d3cf}svg{position:absolute;inset:0}</style>
+<svg id="s" width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <filter id="r" filterUnits="userSpaceOnUse" x="-80" y="-80" width="760" height="960"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="8"/></filter>
+    <filter id="g" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .66  0 0 0 0 .83  0 0 0 0 .81  0 0 0 7 -4.6"/></filter>
+  </defs>
+  <g filter="url(#r)" id="p"></g>
+</svg>
 <script type="module">
 await document.fonts.load('400 100px "RocknRoll One"','セルフタイマー秒10');
-const {draw1}=await import('../public/play/self-timer/draw.js');
-const c=document.getElementById('k').getContext('2d');c.scale(2,2);
-const INK='#211c2b';
-c.fillStyle='#fffdf7';c.fillRect(0,0,600,800);
-c.save();c.beginPath();c.rect(34,34,532,586);c.clip();
-c.fillStyle='#ffb000';c.fillRect(0,0,600,800);
-c.fillStyle='#f58a00';c.fillRect(0,520,600,200);
-// 1: わたし
-c.save();c.translate(138,606);c.scale(262,262);draw1(c,'わたし',{tall:2.12,look:[1,.1]},0);c.restore();
-// 0: 赤ちゃんの顔
-c.save();c.translate(398,1060);c.scale(590,740);draw1(c,'赤ちゃん',{up:true,look:[0,.15]},0);c.restore();
-c.restore();
-c.fillStyle=INK;c.textBaseline='alphabetic';c.textAlign='center';
-c.font='400 80px "RocknRoll One"';c.fillText('セルフタイマー',300,708);
-c.font='400 58px "RocknRoll One"';c.fillText('10秒',300,776);
+const RED='#d63c22',DARK='#a92a17',INK='#1d2340',SKIN='#f0b88c',W='#fff6e2',BG='#a9d3cf';
+const f=(d,c)=>`<path d="${d}" fill="${c}"/>`,l=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+let h='';
+// むこうの家族（左: ねているじいちゃんと、ばあちゃん。右: とびあがる子）。2色だけ
+h+=f('M-6 404h34l4 -90h12l2 90h34l4 -100H-14z',INK)+f('M-34 330L-22 194Q-14 150 28 152 74 156 78 200L88 330z',INK)+f('M-4 100Q-6 56 34 56 76 58 74 104 72 150 34 150 -2 148 -4 100z',W)+l('M10 104q8 7 16 0M42 104q8 7 16 0',INK,5)+f('M26 122q10 -8 18 0 2 16 -9 16 -9 0 -9 -16z',INK)+f('M-6 92Q-4 44 34 46 78 48 77 92 66 70 34 72 6 72 -6 92z',INK);
+h+=l('M106 320v70M136 320v70',INK,13)+f('M80 344L88 214Q92 182 120 184 150 186 152 214L162 344z',W)+f('M88 136Q88 100 121 100 154 102 153 138 151 176 120 176 90 174 88 136z',W)+f('M84 140Q78 84 122 86 162 88 157 140 148 116 122 118 96 118 84 140z',INK)+f('M106 74Q122 56 138 74 142 92 122 94 102 92 106 74z',INK)+l('M104 142h9M131 142h9',INK,6)+l('M113 158q9 6 17 0',INK,5);
+h+=l('M508 310v84M552 310v84',W,22)+l('M500 206L470 122M560 206L592 118',W,24)+f('M478 320L488 208Q494 186 530 186 566 188 572 210L584 320z',W)+f('M488 142Q488 104 530 104 574 106 572 146 568 184 530 184 490 182 488 142z',W)+f('M484 142Q480 92 530 92 582 94 576 142 560 122 540 126 508 122 484 142z',INK)+l('M511 146v6M549 146v6',INK,8)+f('M516 162h30q-2 18 -15 18 -14 0 -15 -18z',RED);
+h+='<g transform="rotate(-5 300 640)">';
+// わたし: うしろ足（地面）、頭、からだ
+h+=f('M216 560L212 700 206 752 262 756 276 700 300 560z',INK)+f('M196 744Q236 730 272 748L276 784Q230 800 184 784z',W)+l('M190 782Q232 796 274 782',INK,9);
+h+=f('M250 -20H352L350 128Q300 154 252 128z',SKIN);
+h+=f('M176 14Q188 -60 300 -64 414 -60 424 14 426 86 384 104 370 82 356 108 340 84 322 112 302 86 284 112 266 84 248 108 232 82 216 102 176 84 176 14z',INK)+f('M160 24q22 -14 26 16 -2 30 -20 26 -16 -14 -6 -42zM440 24q-22 -14 -26 16 2 30 20 26 16 -14 6 -42z',SKIN);
+// 腕: 左は前へ、右はうしろへ
+h+=l('M116 190Q34 262 40 344Q44 372 72 392',DARK,74)+l('M76 396L112 420',SKIN,52);
+h+=l('M486 190Q570 262 560 352L540 398',DARK,74)+f('M506 396Q502 440 530 452 566 456 574 424L570 392z',SKIN);
+h+=f('M172 128Q300 96 430 128 520 148 532 214 512 300 508 420L520 592Q300 640 82 592L94 420Q90 300 68 214 82 148 172 128z',RED);
+h+=l('M232 122Q300 158 370 122',DARK,14)+l('M96 566Q300 612 506 566',DARK,8);
+// こちらへけり上げた足のうら
+h+=f('M300 604L506 588 512 640 474 690 372 690z',INK);
+const sole='M352 640Q356 598 418 596 486 596 500 646 506 684 482 716 470 734 478 756 484 800 424 802 366 802 368 758 372 734 362 712 346 684 352 640z';
+h+=`<g transform="rotate(9 424 700)"><path d="${sole}" fill="${W}" stroke="${INK}" stroke-width="16"/>`+l('M376 636l24 -14 24 14 24 -14 24 14M372 664l26 -14 26 14 26 -14 28 14M378 692l22 -12 24 12 24 -12 22 12',INK,10)+f('M388 742h70q6 42 -34 42 -42 0 -36 -42z',INK)+'</g>';
+const t=(s,x,y,z,sp=0,c=W)=>`<text x="${x}" y="${y}" font-family="RocknRoll One" font-size="${z}" text-anchor="middle" letter-spacing="${sp}" fill="${c}" stroke="${c}" stroke-width="${z*.03}">${s}</text>`;
+h+=t('セルフタイマー',300,246,63,-3)+`<g transform="translate(262 548) scale(.8 .98)">${t('10',0,0,356,-26)}</g>`+t('秒',474,540,72);
+h+='</g>';
+document.getElementById('p').innerHTML=h;
 </script>
+<svg width="600" height="800" style="mix-blend-mode:normal;opacity:.55"><rect width="600" height="800" filter="url(#g)"/></svg>

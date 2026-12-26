@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PosterBoard from '../../components/PosterBoard.astro';
 import TagList from '../../components/TagList.astro';
+import GameIndex from '../../components/GameIndex.astro';
 import GameFilter from '../../components/GameFilter.astro';
 import FavStrip from '../../components/FavStrip.astro';
 import { collectTags, publishedGames } from '../../lib/games';
@@ -35,6 +36,7 @@ const others = games.filter((g) => !isDaily(g.id));
             <b><span data-game-total={games.length}>{games.length}</span><small>本</small></b>登録なしで遊べます
             <span class="pb-split">{dailies.length}本は毎日かわる</span>
           </p>
+          <a class="pb-words" href="#mokuji">読んでえらぶ<i aria-hidden="true">↓</i></a>
         </Fragment>
       </PosterBoard>
     </section>
@@ -49,8 +51,9 @@ const others = games.filter((g) => !isDaily(g.id));
     </div>
     <GameFilter games={games.map((g) => ({ id: g.id, players: g.data.players }))} />
   </div>
+  <GameIndex games={games} />
   <section class="games-kinds" aria-labelledby="games-kinds-title">
-    <h2 id="games-kinds-title">種類の名前でさがす</h2>
+    <h2 id="games-kinds-title">種類でえらぶ</h2>
     <TagList tags={collectTags(games)} total={games.length} />
   </section>
 </BaseLayout>

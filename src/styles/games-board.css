@@ -292,6 +292,28 @@ html:has(.gf:not([hidden])) {
   line-height: 1.1;
 }
 
+/* From the wall down to the same games in words (GameIndex.astro). */
+.pb-title .pb-words {
+  position: static;
+  align-self: end;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  margin: 0 -4cqi -4cqi;
+  padding: 0 5cqi;
+  border-radius: var(--r-pill);
+  background: #ffffff;
+  color: #0f1014;
+  font-size: max(12px, 8cqi);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pb-words i {
+  font-style: normal;
+}
+
 .pb-title .pb-split {
   display: block;
 }
