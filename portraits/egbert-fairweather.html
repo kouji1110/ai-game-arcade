@@ -1,0 +1,47 @@
+<!-- エグバート: 「晴れ」の太陽が傘になる。外はどしゃぶり。その傘も雨もりして、下になべが一つ置いてある -->
+<style>
+body{--h:oklch(0.6 0.15 196);--d:oklch(0.36 0.09 196);background:#f3efe3;color:#14181a}
+h1{position:absolute;left:30px;top:30px;font:900 74px/1 "Zen Kaku Gothic New";letter-spacing:.01em;color:#f3efe3;margin:0;background:#14181a;padding:10px 14px 14px 8px}
+p{position:absolute;right:34px;bottom:20px;text-align:right;font:900 19px/1.5 "Zen Kaku Gothic New";color:#f3efe3}
+</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <filter id="cut" x="-.05" y="-.05" width="1.1" height="1.1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="23" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6"/></filter>
+    <filter id="ink" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 1.6 -.92"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <filter id="wood" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".3 .006" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 4 -2.200"/></filter>
+  </defs>
+  <g filter="url(#cut)">
+    <rect x="-20" y="-20" width="640" height="840" fill="#14181a"/>
+    <g id="rain"></g>
+    <path d="M-20 704Q300 690 620 704V820H-20z" fill="#14181a"/>
+    <g id="puddle"></g>
+    <g id="sun"></g>
+  </g>
+  <rect width="600" height="800" filter="url(#wood)" opacity=".12"/>
+  <rect width="600" height="800" fill="#f3efe3" filter="url(#ink)" opacity=".5"/>
+</svg>
+<h1>エグバート</h1><p>1928年<br>ジャマイカ</p>
+<script>
+const I='#14181a',P='#f3efe3';
+let r='',s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+for(let x=-140;x<620;x+=26){for(let y=-60+rnd()*90;y<700;){const l=60+rnd()*90;r+=`<path d="M${x+y*.16} ${y}l${l*.16} ${l}l5 -2l${-l*.16+1} ${-l+4}z" fill="${rnd()<.45?'var(--h)':P}"/>`;y+=l+26+rnd()*40}}
+rain.innerHTML=r;
+let q='';for(const [x,y,w] of [[230,772,70],[400,742,44],[40,784,40]])q+=`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.14}" fill="none" stroke="var(--h)" stroke-width="5"/>`;
+puddle.innerHTML=q;
+// 太陽の傘
+const rad=Math.PI/180,cx=300,cy=440,xy=(r,a)=>(cx+r*Math.cos(a*rad)).toFixed(1)+' '+(cy-r*Math.sin(a*rad)).toFixed(1);
+let h=`<path d="M${xy(330,0)}A330 330 0 0 0 ${xy(330,180)}z" fill="${I}"/><path d="M76 436H524L560 700H112z" fill="${I}"/>`;
+for(let i=0;i<13;i++){const a=4+i*172/12,w=i%2?3.4:5;h+=`<path d="M${xy(232,a-w)}L${xy(i%2?278:322,a)}L${xy(232,a+w)}z" fill="${i%2?P:'var(--h)'}"/>`}
+// 布: 下のふちは、骨と骨のあいだで切れあがる
+const e=[90,174,258,342,426,510];let d=`M90 ${cy}A210 210 0 0 1 510 ${cy}`;for(let i=5;i>0;i--)d+=`Q${(e[i]+e[i-1])/2} ${cy-40} ${e[i-1]} ${cy}`;
+h+=`<path d="${d}z" fill="var(--h)" stroke="${P}" stroke-width="7" stroke-linejoin="round"/>`;
+for(const x of e.slice(1,5))h+=`<path d="M300 232Q${300+(x-300)*1.15} 320 ${x} ${cy}" fill="none" stroke="${I}" stroke-width="7"/>`;
+h+=`<path d="M120 ${cy-46}Q150 300 250 252" fill="none" stroke="${P}" stroke-width="7"/>`;
+h+=`<path d="M292 236L297 196H303L308 236z" fill="${P}"/>`;
+// 柄
+h+=`<path d="M300 404V640Q300 682 338 682 374 682 374 642" fill="none" stroke="${P}" stroke-width="17" stroke-linecap="round"/><path d="M300 600V640Q300 682 338 682 374 682 374 642" fill="none" stroke="var(--h)" stroke-width="7" stroke-linecap="round"/>`;
+// 雨もりと、なべ
+for(const [x,y,k] of [[188,462,1],[186,522,1.25],[190,588,1]])h+=`<path transform="translate(${x} ${y}) scale(${k})" d="M0 -20Q15 4 11 13A12 12 0 0 1 -11 13Q-15 4 0 -20z" fill="${P}"/>`;
+h+=`<path d="M112 640H264L252 720Q250 734 234 734H142Q126 734 124 720z" fill="${P}" stroke="${I}" stroke-width="6"/><path d="M112 662H92Q80 662 80 674T92 686H116M264 662H284Q294 662 294 674T284 686H260" fill="none" stroke="${P}" stroke-width="9"/><ellipse cx="188" cy="641" rx="78" ry="15" fill="var(--h)" stroke="${P}" stroke-width="7"/><path d="M160 640Q188 630 216 640" fill="none" stroke="${I}" stroke-width="5"/><path d="M132 700H244M134 712H242" stroke="${I}" stroke-width="4"/>`;
+sun.innerHTML=h;
+</script>
