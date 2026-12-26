@@ -10,7 +10,7 @@ import LifeLine from './LifeLine.astro';
 import LifePicture from './LifePicture.astro';
 import LifeRuler from './LifeRuler.astro';
 import { castAt } from '../lib/lives-who';
-import { byDecade, isFuture, jstYear, timelineRows, type Cell } from '../lib/lives';
+import { byDecade, isFuture, jstYear, opening, timelineRows, type Cell } from '../lib/lives';
 import { castOf, knotsIn, meetsOf, type Cast } from '../lib/lives-cast';
 import { wallYears, yearAt } from '../lib/lives-wall';
 import { halfOf } from '../lib/shitteiru/secrets';
@@ -65,12 +65,11 @@ const years = rows.map(({ year, cells }) => {
   };
 });
 const blockId = (year: number, p: Cast) => `y${year}-${p.id}`;
-const said = (entry: Entry) => entry.scene && `場面「${entry.scene.data.title}」を読む`;
 ---
 
 <div class="ly" style={`--at:${yearAt(open, from, to)}%`} data-years data-year={open} data-from={from} data-to={to} data-root={lifeTimelinePath(base)}>
   {years.map(({ year, knots, rest, wall, sum, next }) => (
-    <section class:list={['ly-year', year === open && 'is-open']} id={`y${year}`} data-y={year} aria-labelledby={`yh${year}`}>
+    <section class:list={['ly-year', year === open && 'is-open', isFuture(year, now) && 'is-future']} id={`y${year}`} data-y={year} aria-labelledby={`yh${year}`}>
       <div class="ly-band">
         <div class="ly-band-in">
           <p class="back"><a href={`${livesPath(base)}?y=${year}`}>← みんなの壁</a></p>
@@ -97,38 +96,47 @@ const said = (entry: Entry) => entry.scene && `場面「${entry.scene.data.title
           <ul>
             {people.map(({ p, entry }) => (
               <li class="hue" style={`--hue:${p.hue}`} id={blockId(year, p)}>
-                <a class="ly-face" href={lifePath(base, p.id, entry?.age)}><LifePicture slug={p.id} phone={92} wide={132} /></a>
+                <a class="ly-face" href={lifePath(base, p.id, entry?.age)} tabindex="-1" aria-hidden="true"><LifePicture slug={p.id} phone={92} wide={190} /></a>
                 <div>
-                  <a class="ly-who" href={lifePath(base, p.id, entry?.age)}>{p.short}<b>{year - p.born}歳</b></a>
+                  <a class="ly-who" href={lifePath(base, p.id, entry?.age)}><b>{year - p.born}<small>歳</small></b>{p.short}</a>
                   {entry ? (
                     <>
                       {oneYear(entry.events).map(({ line, told }) => <p class="ly-line" data-half={halfOf(p.id, entry.age, line)}><LifeLine text={line} year={year} people={who} cast={castAt(p.id, entry.age)} told={told} /></p>)}
-                      {entry.scene && <a class="ly-scene" href={lifePath(base, p.id, entry.age)}>{said(entry)}</a>}
+                      {entry.scene && <a class="ly-scene" href={`${lifePath(base, p.id)}#scene-${entry.age}`}>場面「{entry.scene.data.title}」を読む</a>}
                     </>
                   ) : <p class="ly-none">{p.short}の一生には、この年はまだ書いてありません。</p>}
                 </div>
               </li>
             ))}
           </ul>
-          {moments.map((m) => <p class="ly-eyes"><a href={futariPath(base, m.id)}>「{m.title}」をふたりの目で見る</a></p>)}
+          {moments.map((m) => <p class="ly-eyes"><a class="btn btn-hi" href={futariPath(base, m.id)}>「{m.title}」をふたりの目で見る</a></p>)}
         </div>
       ))}
 
       <ul class="ly-people">
         {rest.map(({ p, entry }) => (
-          <li class="hue" style={`--hue:${p.hue}`} id={blockId(year, p)}>
-            <a class="ly-who" href={lifePath(base, p.id, entry.age)}>{p.short}<b>{entry.age}歳</b></a>
-            {oneYear(entry.events).map(({ line, told }) => <p class="ly-line" data-half={halfOf(p.id, entry.age, line)}><LifeLine text={line} year={year} people={who} cast={castAt(p.id, entry.age)} told={told} /></p>)}
-            {entry.scene && <a class="ly-scene" href={lifePath(base, p.id, entry.age)}>{said(entry)}</a>}
+          <li class:list={['hue', entry.scene && 'has-scene']} style={`--hue:${p.hue}`} id={blockId(year, p)}>
+            <div class="ly-says">
+              <a class="ly-who" href={lifePath(base, p.id, entry.age)}><b>{entry.age}<small>歳</small></b>{p.short}</a>
+              <span class="ly-print"><LifePicture slug={p.id} phone={52} wide={72} /></span>
+              {oneYear(entry.events).map(({ line, told }) => <p class="ly-line" data-half={halfOf(p.id, entry.age, line)}><LifeLine text={line} year={year} people={who} cast={castAt(p.id, entry.age)} told={told} /></p>)}
+            </div>
+            {entry.scene && (
+              <a class="ly-wallscene" href={`${lifePath(base, p.id)}#scene-${entry.age}`}>
+                <strong>{entry.scene.data.title}</strong>
+                <span>{opening(entry.scene.body ?? '')}</span>
+                <em>この場面を読む</em>
+              </a>
+            )}
           </li>
         ))}
       </ul>
 
-      <p class="ly-go">
+      <nav class="ly-go" aria-label="ほかの年へ">
         {year > from ? <a href={lifeTimelinePath(base, year - 1)} data-go={year - 1}>← {year - 1}年</a> : <span />}
         {next && <a href={lifeTimelinePath(base, next)} data-go={next}>次にだれかが重なるのは{next}年</a>}
         {year < to ? <a href={lifeTimelinePath(base, year + 1)} data-go={year + 1}>{year + 1}年 →</a> : <span />}
-      </p>
+      </nav>
     </section>
   ))}
   <KnownOpened />

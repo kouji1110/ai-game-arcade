@@ -2,7 +2,7 @@
 /** The short stories by mood (src/lib/story-shelves.ts): bands from edge to edge, each in the colour of the book in front. */
 import type { CollectionEntry } from 'astro:content';
 import BookCover from './BookCover.astro';
-import { inkOn } from '../lib/openings';
+import { OPENINGS, inkOn } from '../lib/openings';
 import { coverPath, storyPath } from '../lib/paths';
 import { pic } from '../lib/pic';
 import { storyLength } from '../lib/stories';
@@ -52,6 +52,11 @@ const shelves = [
               <span class="sv-marks" data-mark-for={front.id}><span class="chip new-chip">新着</span></span>
             </span>
           </a>
+          {!others.length && (
+            <a class="sv-begin" href={storyPath(base, front.id)} tabindex="-1" aria-label={`${front.story.data.title}の書き出し`}>
+              {(OPENINGS.find((o) => o.id === front.id)?.lines ?? [front.story.data.description]).map((line) => <span>{line}</span>)}
+            </a>
+          )}
           {others.length > 0 && (
             <ol class:list={['sv-rest', others.length > 3 && 'is-many']}>
               {others.map((b) => (

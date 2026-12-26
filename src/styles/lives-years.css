@@ -110,141 +110,194 @@
   outline-offset: 2px;
 }
 
-/* ---------- lives that touch: joined by one yellow line behind their prints ---------- */
+/* ---------- lives that touch: large, in their own colours, one yellow line running through behind the prints ---------- */
 
 .ly-knot {
-  margin: 36px 0 0;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  background: var(--ink);
+  color: #f3efe3;
 }
 
 .ly-knot h3 {
-  margin: 0 0 18px;
+  width: var(--page);
+  margin: 0 auto;
+  padding: 12px 0 22px;
   font-size: var(--fs-xl);
   line-height: 1.45;
   word-break: auto-phrase;
   --ph: 1;
 }
 
-.ly-knot ul {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 28px 40px;
+.ly-knot ul,
+.ly-people {
+  display: flex;
+  flex-wrap: wrap;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.ly-knot ul::before {
-  content: '';
-  position: absolute;
-  top: 84px;
-  left: 0;
-  width: 60%;
-  height: 8px;
-  background: var(--hi);
-}
-
 .ly-knot li {
   position: relative;
+  flex: 1 1 480px;
   display: grid;
-  grid-template-columns: 132px minmax(0, 1fr);
+  grid-template-columns: clamp(120px, 13vw, 190px) minmax(0, 1fr);
   align-items: start;
-  gap: 20px;
+  gap: 0 clamp(18px, 2.4vw, 40px);
+  padding: 44px clamp(20px, 3vw, 56px) 48px;
+  background: var(--ground);
+  color: var(--text);
 }
 
-/* The words stand on the page's own ground, the line runs between the pairs. */
-.ly-knot li > div {
-  position: relative;
-  background: var(--bg);
-}
-
-.ly-knot li:not(:last-child) > div::after {
+.ly-knot li::before {
   content: '';
   position: absolute;
-  top: 84px;
-  right: -40px;
-  width: 40px;
-  height: 8px;
+  top: 60px;
+  right: 0;
+  left: 0;
+  height: 12px;
   background: var(--hi);
 }
 
 .ly-face {
+  position: relative;
   display: block;
 }
 
-.ly-knot .life-pic {
-  border-radius: 3px;
+/* The words begin under the line. */
+.ly-knot li > div {
+  padding-top: 46px;
+}
+
+.ly-knot .ly-who {
+  position: relative;
+  margin-bottom: 18px;
 }
 
 .ly-eyes {
-  margin: 14px 0 0;
+  width: var(--page);
+  margin: 0 auto;
+  padding: 24px 0 28px;
 }
 
-.ly-eyes a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--text);
-  font-weight: 700;
+.ly-eyes + .ly-eyes {
+  padding-top: 0;
 }
 
-/* ---------- everybody else ---------- */
+/* ---------- everybody else: the same year in as many colours as there are people ---------- */
+
+.ly-year li {
+  --ground: var(--pc-mid);
+  --num: oklch(0.45 0.16 var(--hue));
+  --panel: oklch(0.31 0.075 var(--hue));
+  scroll-margin-top: 72px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ly-year li {
+    --ground: oklch(0.31 0.06 var(--hue));
+    --panel: oklch(0.21 0.05 var(--hue));
+    --num: oklch(0.8 0.15 var(--hue));
+  }
+}
+
+/* From here on nobody has lived it: night, as on the page of each person. */
+.ly-year.is-future li {
+  --ground: oklch(0.29 0.06 var(--hue));
+  --panel: oklch(0.2 0.05 var(--hue));
+  --num: oklch(0.8 0.15 var(--hue));
+  --text: #f3efe3;
+  --muted: oklch(0.82 0.04 var(--hue));
+  --surface-2: oklch(0.4 0.06 var(--hue));
+  --pc: oklch(0.74 0.17 var(--hue));
+  --pc-mid: oklch(0.42 0.09 var(--hue));
+}
 
 .ly-people {
-  margin: 40px 0 0;
-  padding: 0;
-  columns: 3 300px;
-  column-gap: 48px;
-  list-style: none;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
 }
 
 .ly-people li {
-  margin: 0 0 34px;
-  padding-left: 16px;
-  border-left: 5px solid var(--pc);
-  break-inside: avoid;
+  flex: 1 1 400px;
+  display: flex;
+  min-width: 0;
+  background: var(--ground);
+  color: var(--text);
 }
 
-.ly li {
-  scroll-margin-top: 96px;
+.ly-people li.has-scene {
+  flex: 2 1 800px;
+}
+
+.ly-says {
+  flex: 1 1 400px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  min-width: 0;
+  padding: 32px clamp(20px, 2.6vw, 44px) 40px;
+}
+
+.ly-says > .ly-line {
+  grid-column: 1 / -1;
+  max-width: 36em;
 }
 
 .ly-who {
-  display: inline-flex;
+  display: flex;
   align-items: baseline;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 0 16px;
   min-height: 44px;
-  margin: -6px 0 -4px;
-  padding: 8px 0;
-  box-sizing: border-box;
+  margin: 0 0 18px;
   color: var(--text);
   font-family: var(--display);
-  font-size: var(--fs-lg);
+  font-size: var(--fs-xl);
   font-weight: 800;
-  line-height: 1.4;
+  line-height: 1.3;
   text-decoration: none;
 }
 
 .ly-who b {
-  color: var(--pc-ink);
+  color: var(--num);
+  font-size: clamp(4.5rem, 7vw, 6.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ly-who small {
+  margin-left: 0.3em;
+  font-size: var(--fs-base);
+  letter-spacing: 0;
 }
 
 .ly-who:hover {
   text-decoration: underline;
-  text-decoration-color: var(--hi);
-  text-decoration-thickness: 4px;
+  text-decoration-thickness: 3px;
   text-underline-offset: 0.2em;
 }
 
+.ly-print {
+  width: 72px;
+}
+
+.ly-year .life-pic {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .ly-line {
-  margin: 0 0 0.35em;
+  margin: 0 0 0.4em;
   font-family: var(--mincho);
   line-height: 1.95;
 }
 
 .ly-none {
   margin: 0;
-  color: var(--muted);
 }
 
 .ly-scene {
@@ -252,28 +305,104 @@
   align-items: center;
   min-height: 44px;
   color: var(--text);
-  font-size: var(--fs-sm);
-  font-weight: 700;
+  font-weight: 800;
+  text-underline-offset: 0.3em;
 }
+
+/* A longer scene of that year: a dark wall beside the lines. */
+.ly-wallscene {
+  flex: 1 1 400px;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 18px;
+  min-width: 0;
+  padding: 36px clamp(20px, 2.6vw, 44px);
+  background: var(--panel);
+  color: #f3efe3;
+  text-decoration: none;
+}
+
+.ly-wallscene strong {
+  font-family: var(--display);
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.25;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.ly-wallscene span {
+  font-family: var(--mincho);
+  line-height: 1.95;
+}
+
+.ly-wallscene em {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: var(--r-pill);
+  background: #f3efe3;
+  color: #14181a;
+  font-size: var(--fs-sm);
+  font-style: normal;
+  font-weight: 800;
+}
+
+.ly-wallscene:hover em {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.ly-wallscene:focus-visible {
+  outline-offset: -8px;
+}
+
+/* ---------- on to another year ---------- */
 
 .ly-go {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 0 24px;
-  margin: 12px 0 28px;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  padding: 28px max(24px, 50vw - 620px);
+  box-sizing: border-box;
+  background: var(--ink);
 }
 
 .ly-go a {
   display: inline-flex;
   align-items: center;
   min-height: 48px;
-  color: var(--text);
+  color: #f3efe3;
   font-weight: 700;
+  text-underline-offset: 0.3em;
+}
+
+.ly-go > :is(:first-child, :last-child) {
+  font-family: var(--display);
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  font-weight: 800;
+  text-decoration: none;
 }
 
 .ly-go > :last-child {
   justify-self: end;
+}
+
+/* The dark goes on into the sky of the town. */
+body:has(.ly) .town {
+  --far-town: #1f2128;
+  --ground: #1b1d23;
+  margin-top: 0;
+  background: var(--ink);
+}
+
+body:has(.ly) .site-footer {
+  --ground: #1b1d23;
 }
 
 .ly .lw-dock {
@@ -302,32 +431,61 @@
   }
 
   .ly-knot li {
+    flex-basis: 100%;
     grid-template-columns: 92px minmax(0, 1fr);
-    gap: 14px;
+    gap: 0 16px;
+    padding: 24px 16px 28px;
+  }
+
+  .ly-knot li > div {
+    padding-top: 0;
   }
 
   /* One under the other: the line runs down behind the prints. */
-  .ly-knot ul::before {
-    top: 60px;
-    bottom: 60px;
-    left: 42px;
-    width: 8px;
+  .ly-knot li::before {
+    top: 0;
+    bottom: 0;
+    right: auto;
+    left: 56px;
     height: auto;
+    width: 12px;
   }
 
-  .ly-knot li:not(:last-child) > div::after {
-    display: none;
+  .ly-people li,
+  .ly-people li.has-scene {
+    flex: 1 1 100%;
+    flex-direction: column;
   }
 
-  .ly-people li {
-    margin-bottom: 28px;
+  .ly-says {
+    flex: none;
+    padding: 24px 16px 28px;
+  }
+
+  .ly-print {
+    width: 52px;
+  }
+
+  .ly-who {
+    margin-bottom: 12px;
+  }
+
+  .ly-wallscene {
+    flex: none;
+    gap: 12px;
+    padding: 28px 16px;
   }
 
   .ly-go {
     grid-template-columns: 1fr 1fr;
+    padding: 18px 16px;
   }
 
   .ly-go > :nth-child(2):not(:last-child) {
     grid-area: 2 / 1 / 3 / 3;
   }
+}
+
+main:has(> .ly) {
+  padding-bottom: 0;
 }

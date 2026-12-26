@@ -137,6 +137,19 @@
   list-style: none;
 }
 
+/* A shelf with one book on it: beside the cover, how it begins. */
+.sv-begin {
+  display: grid;
+  gap: 0.5em;
+  align-self: center;
+  font-family: var(--display);
+  font-size: clamp(1.5rem, 3.6vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.45;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
 .sv-book {
   display: grid;
   gap: 12px;
