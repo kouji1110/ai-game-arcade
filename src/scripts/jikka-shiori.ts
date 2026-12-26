@@ -1,10 +1,11 @@
 /** 「実家のしおり」 (/tools/jikka-shiori/): turning, writing, sending and printing. Words and sums: src/lib/jikka-shiori.ts. */
 import {
-  BRING, DAYS, DUTIES, KINDS, KIND_NAME, LONG, MOST_BRING, MOST_PEOPLE, MOST_PLAN, MOST_ROOMS, MOST_RULES, PAPERS, PER, PLANS, RULES,
+  BRING, DAYS, DUTIES, KINDS, KIND_NAME, LONG, MOST_BRING, MOST_PEOPLE, MOST_PLAN, MOST_ROOMS, MOST_RULES, PAPERS, PLANS, RULES,
   bringWords, clock, dayName, decode, drawDuties, emptyState, encode, fitOf, futonLink, mineOf, nameOf, planWords, sampleState, shopping, spread,
   type Kind, type State, type Word,
 } from '../lib/jikka-shiori';
 import { H, INK, PAGE_NAMES, SHEET, W, drawPage, paperOf, toSvg, type Mark } from '../lib/jikka-shiori-pages';
+import { initKaimono } from './jikka-shiori-kaimono';
 import { JO, type Jo } from '../lib/futon';
 import { MONEY, moneyName, newYear, readState, yen } from '../lib/otoshidama';
 import { jpegPdf } from '../lib/calendar/pdf';
@@ -29,12 +30,13 @@ export function initJikkaShiori(signal: AbortSignal): void {
   let state: State = sampleState();
   let page = 0;
   let me = -1;
-  const per = { ...PER };
   let timer = 0;
   signal.addEventListener('abort', () => {
     clearTimeout(timer);
     document.documentElement.classList.remove('ks-printing');
   });
+
+  const kaimono = initKaimono($('kaimono'), () => state, signal);
 
   const saved = (): State | null => {
     try {
@@ -148,12 +150,10 @@ export function initJikkaShiori(signal: AbortSignal): void {
 
   /* ---------- for the grown-ups ---------- */
   const adult = () => {
-    const s = shopping(state, per);
+    kaimono();
+    const s = shopping(state);
     const rows: [string, string, string][] = [
       ['布団', `${s.futon}組`, s.babies ? `赤ちゃん${s.babies}人ぶんをふくむ` : ''],
-      ['そば', `${s.soba}人ぶん`, ''],
-      ['おもち（1食）', `${s.mochi}個`, `<span class="ks-per"><button type="button" data-per="mochi.-1" aria-label="おもちを1個へらす">−</button>おとな${per.mochi}個・子ども半分<button type="button" data-per="mochi.1" aria-label="おもちを1個ふやす">＋</button></span>`],
-      [`みかん（${s.days}日）`, `${s.mikan}個`, `<span class="ks-per"><button type="button" data-per="mikan.-1" aria-label="みかんを1個へらす">−</button>1人1日${per.mikan}個<button type="button" data-per="mikan.1" aria-label="みかんを1個ふやす">＋</button></span>`],
       ['はし・茶わん', `${s.eaters}人ぶん`, ''],
     ];
     if (s.eaters >= 2 && s.eaters <= 20) rows.push(['ケーキを切るなら', `${s.eaters}つに`, `<a href="/tools/cake/?s=r18&amp;n=${s.eaters}">同じ大きさに切る印</a>`]);
@@ -182,6 +182,9 @@ export function initJikkaShiori(signal: AbortSignal): void {
     $('read').hidden = mode !== 'read';
     $('edit').hidden = $('send-box').hidden = $('under').hidden = mode !== 'edit';
     $('other').hidden = mode !== 'read';
+    // Children read the link: the shopping is for whoever writes it.
+    $('kaimono').hidden = mode === 'read';
+    kaimono();
     if (mode === 'read') {
       $('names').innerHTML = state.people.map((p, i) => `<button type="button" data-me="${i}" aria-pressed="false">${esc(nameOf(p, i))}</button>`).join('');
       $('mine').innerHTML = '';
@@ -442,12 +445,7 @@ export function initJikkaShiori(signal: AbortSignal): void {
     if (d.ksPage) go(Number(d.ksPage));
     else if (d.ksTurn) go(page + Number(d.ksTurn));
     else if (d.do) press(d.do);
-    else if (d.per) {
-      const [k, by] = d.per.split('.') as ['mochi' | 'mikan', string];
-      per[k] = Math.max(1, Math.min(9, per[k] + Number(by)));
-      adult();
-      root.querySelector<HTMLElement>(`[data-per="${d.per}"]`)?.focus();
-    } else if (d.me) {
+    else if (d.me) {
       me = Number(d.me);
       for (const n of root.querySelectorAll<HTMLElement>('[data-me]')) n.setAttribute('aria-pressed', String(n === b));
       $('mine').innerHTML = `<h3>${esc(nameOf(state.people[me]!, me))}のしおり</h3><ul>${mineOf(state, me).map((l) => `<li>${esc(l)}</li>`).join('')}</ul>`;

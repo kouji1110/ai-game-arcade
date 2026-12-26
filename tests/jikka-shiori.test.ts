@@ -60,9 +60,9 @@ describe('the family', () => {
     expect(s.rooms.map((_, i) => fitOf(s, i)).filter((f) => f === 'no' || f === 'empty')).toEqual([]);
     expect(s.people.at(-1)!.room).toBe(-1);
   });
-  it('counts what to buy', () => {
+  it('counts bowls and futons', () => {
     const s = { ...emptyState(), people: [person(), person(), person({ kind: 'k' }), person({ kind: 'b', room: -1 })] };
-    expect(shopping(s, { mochi: 2, mikan: 3 })).toMatchObject({ eaters: 3, futon: 3, mochi: 5, mikan: 27, days: 3 });
+    expect(shopping(s)).toEqual({ eaters: 3, futon: 3, babies: 1 });
   });
   it('puts the plan in order', () => {
     const s = sampleState();

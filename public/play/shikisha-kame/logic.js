@@ -8,6 +8,8 @@
  *   ・息は1行に1回。ゆっくりすぎると、行のとちゅうで切れる。最後の音は、残った息でのばす。
  *   ・急に速く・急におそくすると、ついて来られない人が出る。
  *   ・手をとめる拍（waits）では、WAIT 秒より早くつぎを振ると、大勢がつまずく。とめた長さは、速さの変わりように数えない。
+ *   ・足がしびれた人（numb）は、歌える。でも、その列へ振ると（しびれて3回めの拍から）その列の3人がたおれて、FALL 拍だまる。
+ *     8拍でなおる。その列から逃げるときだけは、用のない列へ向いても「わたし？」にならない。
  *   ・だんだん速くする曲（pace）では、2拍つづけておそいと先に行ってしまう人が、2拍つづけて速すぎるとおいて行かれる人が出る。
  */
 import { SONGS, beatsOf, notesOf } from './songs.js';
@@ -24,6 +26,8 @@ export const FAST = 0.82;
 const LEAVE = 6;
 const SPREAD = 5;
 const DARK = 6;
+const NUMB = 8;
+const FALL = 20;
 /** 息のつづく秒数と、速さの変わりようについて来られる大きさ。人ごとに決まっている。 */
 export const breathOf = (who) => 8.6 + ((who * 7) % 18) * 0.24;
 const toleranceOf = (who) => 1.45 + ((who * 5) % 18) * 0.05;
@@ -62,10 +66,10 @@ export function begin(song, free = false) {
   return {
     song, free, k: -2, last: lastBeat(song), total: beatsOf(song), starts, prev: null, col: null, air: 0, time: 0, done: false,
     who: Array.from({ length: PEOPLE }, (_, i) => ({ i, col: colOf(i), is: 'sing', n: 0, lost: 0, me: 0 })),
-    rows: [], gaps: [], woke: 0, back: 0, out: 0, asked: 0, hold: 0, held: PEOPLE, slow: 0, fast: 0, slept: 0, rushed: 0,
+    rows: [], gaps: [], woke: 0, back: 0, out: 0, asked: 0, hold: 0, held: PEOPLE, slow: 0, fast: 0, slept: 0, rushed: 0, fell: 0,
   };
 }
-export const sings = (p) => !p.lost && !p.me && (p.is === 'sing' || p.is === 'doze' || p.is === 'coat');
+export const sings = (p) => !p.lost && !p.me && (p.is === 'sing' || p.is === 'doze' || p.is === 'coat' || p.is === 'numb');
 /** 息がどれだけ残っているか（1〜0）。sec は、いまの拍になってからの秒。 */
 export const airOf = (s, who, sec) => 1 - (s.air + sec) / breathOf(who);
 /** 1回振る。返すのは、このとき起きたこと。 */
@@ -95,6 +99,7 @@ export function beat(s, stroke) {
   if (s.k === s.last) s.limit = s.who.map((p) => Math.max(0, breathOf(p.i) - s.air));
   const { size, col } = stroke;
   const turned = s.col !== null && s.col !== col;
+  const flee = s.who.some((p) => p.col === s.col && p.is === 'numb');
   s.col = col;
   const calm = !s.free;
   // 速さの変わりよう
@@ -134,9 +139,12 @@ export function beat(s, stroke) {
   // 振った先の人たち
   const there = s.who.filter((q) => q.col === col);
   for (const p of s.who) if (p.me) p.me -= 1;
-  if (turned && s.k > 0 && !there.some((p) => !sings(p) || p.is !== 'sing')) {
+  if (turned && !flee && s.k > 0 && !there.some((p) => !sings(p) || p.is !== 'sing')) {
     s.asked += 1;
     for (const p of there) { p.me = 3; news.push({ kind: 'me', who: p.i }); }
+  }
+  if (there.some((p) => p.is === 'numb' && p.n > 1)) {
+    for (const p of there) if (p.is !== 'gone') { p.is = 'fell'; p.n = 0; s.fell += 1; news.push({ kind: 'fell', who: p.i }); }
   }
   for (const p of there) {
     if ((p.is === 'doze' || p.is === 'asleep') && size >= WAKE) { p.is = 'sing'; p.n = 0; s.woke += 1; news.push({ kind: 'woke', who: p.i }); }
@@ -157,6 +165,7 @@ export function beat(s, stroke) {
     else if (p.is === 'coat' && p.n > NOD) { p.is = 'away'; p.n = 0; news.push({ kind: 'away', who: p.i }); }
     else if (p.is === 'away' && p.n > LEAVE) { p.is = 'gone'; p.n = 0; news.push({ kind: 'gone', who: p.i }); more.push([p, 'coat']); }
     else if (p.is === 'asleep' && p.n % SPREAD === 0) more.push([p, 'doze']);
+    else if ((p.is === 'numb' && p.n > NUMB) || (p.is === 'fell' && p.n > FALL)) { news.push({ kind: p.is === 'fell' ? 'up' : 'eased', who: p.i }); p.is = 'sing'; p.n = 0; }
     else if (p.is === 'dark' && p.n > DARK) { p.is = 'sing'; p.n = 0; news.push({ kind: 'light', who: p.i }); }
   }
   for (const [from, kind] of more) {
@@ -186,6 +195,7 @@ export function why(s) {
   const n = (...is) => s.who.filter((p) => is.includes(p.is)).length;
   if (s.rushed > 1) return `手をとめる所が${s.rushed}回早すぎました。輪が閉じるまで待ちます。`;
   if (s.slept > 3) return 'みんなが走りたい速さにおくれました。1行ごとに少しずつ速く。';
+  if (s.fell > 2 && s.fell >= n('asleep')) return `足のしびれた人のほうへ振って、${s.fell}人たおれました。その人がなおるまでは、よそで振ります。`;
   if (s.out > 11 && s.out > n('asleep') * 3) return `ろうそくが${s.out}本消えました。もっと小さく。`;
   if (n('gone', 'away') > 1) return `${n('gone', 'away')}人が帰ってしまいました。コートを着たら、すぐそっちへ。`;
   if (n('asleep') > 1) return `${n('asleep')}人がねたままです。あくびをしたら、その人の下で振ると起きます。`;

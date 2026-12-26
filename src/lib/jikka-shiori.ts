@@ -239,25 +239,10 @@ export function futonLink(s: State, room: number): string {
 }
 
 /* ---------- what the grown-ups get ready ---------- */
-export interface Per {
-  mochi: number;
-  mikan: number;
-}
-export const PER: Per = { mochi: 2, mikan: 3 };
-/** Counts for buying. A child eats half a grown-up's mochi (rounded up as a whole), a baby none of it. */
-export function shopping(s: State, per: Per) {
+/** Counts for the grown-ups; what there is to eat: jikka-shiori-kaimono.ts. */
+export function shopping(s: State) {
   const n = (k: Kind) => s.people.filter((p) => p.kind === k).length;
-  const [a, k, b] = [n('a'), n('k'), n('b')];
-  const days = nights(s) + 1;
-  return {
-    eaters: a + k,
-    futon: s.people.filter((p) => p.room >= 0).length,
-    soba: a + k,
-    mochi: Math.ceil(a * per.mochi + (k * per.mochi) / 2),
-    mikan: (a + k) * per.mikan * days,
-    days,
-    babies: b,
-  };
+  return { eaters: n('a') + n('k'), futon: s.people.filter((p) => p.room >= 0).length, babies: n('b') };
 }
 
 /* ---------- one person's part ---------- */

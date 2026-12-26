@@ -32,7 +32,7 @@ const first = sampleState();
 
       <div class="ks-desk">
         <div class="ks-start" data-ks-start>
-          <p>年末年始に集まる人の部屋わり・予定・係を、遠足のしおりにして家族に送れます。A4の紙1枚に刷って折ると、8ページの小さな本になります。</p>
+          <p>年末年始に集まる人の部屋わり・予定・係を、遠足のしおりにして家族に送れます。A4の紙1枚に刷って折ると、8ページの小さな本になります。<a href="#kaimono">食べものを何人ぶん買うか</a>も出ます。</p>
           <button type="button" class="ks-go" data-ks-make>うちのしおりを作る</button>
           <p class="ks-small">いま見えているのは見本です。めくれます。</p>
         </div>
@@ -53,6 +53,25 @@ const first = sampleState();
           <p role="status" data-ks-said></p>
         </div>
         <p class="ks-other" data-ks-other hidden><button type="button" data-ks-copy>このしおりを書きかえて使う</button></p>
+      </div>
+    </section>
+
+    <section class="km" id="kaimono" data-ks-kaimono aria-labelledby="km-h">
+      <div class="km-plan">
+        <h2 id="km-h">何をどれだけ買う？</h2>
+        <p>食べるものを選ぶと、人数ぶんの買いものになります。家にあるものは押すと線で消えます。</p>
+        <div class="km-steps" data-km-steps></div>
+        <div class="km-sizes" role="group" aria-label="量" data-km-sizes></div>
+        <div class="km-menu" data-km-menu></div>
+      </div>
+      <div class="km-side">
+        <div class="km-memo">
+          <h3>買いもの<small data-km-left></small></h3>
+          <div data-km-list></div>
+        </div>
+        <button type="button" class="ks-go" data-km-send>この買いものを送る</button>
+        <p class="km-said" role="status" data-km-said></p>
+        <p class="km-note">レシピを見くらべて決めた、来客のときの目安です。子どもはおとなの半分、えび・卵・みかんなどは1人ぶんで数えます。おせちはおもなものだけ。油・しょうゆ・みそ・飲みものは入っていません。</p>
       </div>
     </section>
 
@@ -102,4 +121,5 @@ const first = sampleState();
   @import '../../styles/tools.css';
   @import '../../styles/tools-jikka-shiori-ji.css';
   @import '../../styles/tools-jikka-shiori.css';
+  @import '../../styles/tools-jikka-shiori-kaimono.css';
 </style>

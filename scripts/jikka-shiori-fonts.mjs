@@ -11,7 +11,7 @@ const fonts = join(process.env.POSTER_FONTS ?? '/tmp/fonts', 'node_modules', '@f
 const to = 'public/tools/jikka-shiori';
 mkdirSync(to, { recursive: true });
 const span = (a, b) => Array.from({ length: b.codePointAt(0) - a.codePointAt(0) + 1 }, (_, i) => String.fromCodePoint(a.codePointAt(0) + i)).join('');
-const source = readFileSync('src/lib/jikka-shiori.ts', 'utf8') + readFileSync('src/lib/jikka-shiori-pages.ts', 'utf8');
+const source = readFileSync('src/lib/jikka-shiori.ts', 'utf8') + readFileSync('src/lib/jikka-shiori-pages.ts', 'utf8') + readFileSync('src/lib/jikka-shiori-kaimono.ts', 'utf8') + '買いものと人食ぶん全部月に何か';
 const ours = [...new Set(`${span(' ', '~')}${span('ぁ', 'ゖ')}${span('ァ', 'ー')}、。・「」（）！？→○〜　々${source}`)].filter((c) => c >= ' ').sort().join('');
 const latin = span(' ', '~');
 const names = [...new Set(

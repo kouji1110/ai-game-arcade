@@ -59,6 +59,22 @@ describe('指揮者がカメ', () => {
     for (const sec of [0.6, 0.45, 0.3]) expect(score(play(5, look, { sec })), `always ${sec}`).toBeLessThan(80);
     for (const no of [4, 5]) for (const col of [0, 2, 5]) expect(score(play(no, () => ({ size: 1, col }))), `staying ${no} ${col}`).toBeLessThan(80);
   });
+  it('has a song in which somebody must not be looked at', () => {
+    const wake = (numb: string) => {
+      let col = 2;
+      return (seen: Seen) => {
+        const shut = new Set(seen.filter((p) => p.is === numb).map((p) => p.col));
+        const next = seen.find((p) => ['doze', 'asleep'].includes(p.is) && !shut.has(p.col));
+        if (next) col = next.col;
+        else if (shut.has(col)) col = [0, 1, 2, 3, 4, 5].filter((c) => !shut.has(c)).sort((a, b) => Math.abs(a - col) - Math.abs(b - col))[0]!;
+        return { col };
+      };
+    };
+    expect(score(play(6, wake('numb')))).toBeGreaterThanOrEqual(95);
+    expect(score(play(6, wake('nobody')))).toBeLessThan(SONGS[6].pass);
+    for (const col of [0, 1, 2, 3, 4, 5]) expect(score(play(6, () => ({ col }))), `staying ${col}`).toBeLessThan(80);
+    for (const each of [1, 2, 4]) expect(score(play(6, (_, k) => ({ col: Math.floor(k / each) % 6 }))), `${each} each`).toBeLessThan(80);
+  });
   it('blows the candles out when the hand is large', () => {
     expect(score(play(1, careful(BLOW)))).toBeLessThan(75);
   });

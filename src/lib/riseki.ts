@@ -22,7 +22,7 @@ export const REASONS: readonly Reason[] = [
 export const MINUTES = [10, 15, 30, 60] as const;
 export const LONGEST = 12 * 60;
 
-export type ThingId = 'keshigomu' | 'yunomi' | 'fusen' | 'clip' | 'koyomi' | 'denwa' | 'saboten' | 'mikan' | 'hon';
+export type ThingId = 'keshigomu' | 'yunomi' | 'fusen' | 'clip' | 'koyomi' | 'denwa' | 'saboten' | 'mikan' | 'hon' | 'megane' | 'keyboard' | 'kagami' | 'wagomu';
 export interface Thing {
   id: ThingId;
   /** While he is at it. */
@@ -42,6 +42,10 @@ export const THINGS: readonly Thing[] = [
   { id: 'saboten', now: 'サボテンとにらみあっています', later: 'サボテンとにらみあって、引き分けました。' },
   { id: 'mikan', now: 'みかんのにおいをかいでいます', later: 'みかんのにおいをかぎました。食べてはいません。' },
   { id: 'hon', now: '本の山をのぼっています', later: '本の山をこえました。てっぺんで1回休みました。', over: { high: 44, wide: 100 } },
+  { id: 'megane', now: 'めがねごしに見ています', later: 'めがねをのぞきました。世界が少しだけ大きかったです。' },
+  { id: 'keyboard', now: 'キーボードをわたっています', later: 'キーボードをわたりました。「っっっっっｐ」と書いてあります。', over: { high: 12, wide: 116 } },
+  { id: 'kagami', now: '鏡の前で待っています', later: '鏡のカメと、道をゆずりあいました。むこうも、ゆずりませんでした。' },
+  { id: 'wagomu', now: '輪ゴムをくぐっています', later: '輪ゴムをくぐりました。くぐらなくても通れました。', over: { high: 4, wide: 70 } },
 ];
 
 /** So many centimetres a minute: he does not hurry for anybody. */

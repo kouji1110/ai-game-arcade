@@ -6,3 +6,4 @@
 - People are drawn from behind, so there are no faces. The rules are things a family really says: no advice, no slogans. 「何もしない係」 is never drawn by lot.
 - The days are those of 28 December 2026 to 5 January 2027 (`DAYS`); after that make it a tool for any stay (or for お盆).
 - After changing a word: `node scripts/jikka-shiori-fonts.mjs` (it also holds letters names are written with, fetched only when one is used).
+- 「何をどれだけ買う？」 (`#kaimono`; `src/lib/jikka-shiori-kaimono.ts` meals and amounts, `src/scripts/jikka-shiori-kaimono.ts`): hidden from whoever opens a sent link, never part of the link. Its people follow the booklet until somebody presses ＋/−. Amounts are for guests, a rule of thumb out of recipes, no source is quoted for them: say 「目安」. A new thing to buy gets a `GOODS` line (aisle, unit, smallest piece); then `node scripts/jikka-shiori-fonts.mjs`.

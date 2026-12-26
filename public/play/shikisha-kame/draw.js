@@ -25,19 +25,36 @@ export function layout(W, H) {
 const round = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
 const dot = (g, x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
 
-export function hall(g, L, candle) {
+export function hall(g, L, candle, tatami) {
   const { W, H, u, gap, top, foot } = L;
   g.fillStyle = candle ? '#22102a' : C.wall;
   g.fillRect(0, 0, W, H);
   // うしろの壁の、たての板
   g.fillStyle = candle ? '#2c1634' : C.wall2;
   for (let x = W / 2 - Math.ceil(W / u) * u; x < W; x += u) g.fillRect(x + u * 0.06, 0, u * 0.44, foot);
+  if (tatami) {
+    // 金びょうぶ: 6枚に折れて、まんなかの2枚に松のかわりの桜が1本
+    const [w, high] = [u * 1.24, top + gap * 2];
+    for (let i = 0; i < 6; i++) {
+      const x = W / 2 + (i - 3) * w;
+      const [a, b] = i % 2 ? [0, u * 0.14] : [u * 0.14, 0];
+      g.fillStyle = i % 2 ? '#c89b3c' : '#ddb452';
+      g.beginPath(); g.moveTo(x, a); g.lineTo(x + w, b); g.lineTo(x + w, high); g.lineTo(x, high); g.fill();
+    }
+    g.strokeStyle = '#5a3326'; g.lineCap = 'round';
+    for (const [wide, pts] of [[0.3, [-3.9, 3.2, -3.3, 1.9, -2.2, 1.0]], [0.16, [-3.3, 1.9, -1.4, 1.5, 0.4, 0.7]], [0.12, [-2.2, 1.0, -0.8, 0.3, 0.9, 0.2]], [0.14, [-3.3, 1.9, -3.5, 0.9, -2.9, 0.2]]]) {
+      g.lineWidth = u * wide; g.beginPath(); g.moveTo(W / 2 + pts[0] * u, pts[1] * u); g.quadraticCurveTo(W / 2 + pts[2] * u, pts[3] * u, W / 2 + pts[4] * u, pts[5] * u); g.stroke();
+    }
+    for (let i = 0; i < 46; i++) dot(g, W / 2 + (((i * 0.618) % 1) * 5.6 - 3.7) * u, (0.12 + ((i * 0.414) % 1) * 1.5) * u, u * (0.07 + (i % 4) * 0.025), i % 3 ? '#fbe3e4' : '#f3b9c0');
+    // 曲の名前の後ろ
+    g.fillStyle = C.dark; g.fillRect(0, 0, W, 48);
+  }
   // 3段の台
   for (let row = 2; row >= 0; row--) {
     const y = top + gap * (2 - row) + u * 0.86;
-    g.fillStyle = candle ? ['#4a2c33', '#3f242d', '#351c27'][2 - row] : C.floor[2 - row];
+    g.fillStyle = candle ? ['#4a2c33', '#3f242d', '#351c27'][2 - row] : tatami ? ['#a8a862', '#94954f', '#7f8142'][2 - row] : C.floor[2 - row];
     g.fillRect(0, y, W, H - y);
-    g.fillStyle = candle ? '#5b3a3c' : '#c98a55';
+    g.fillStyle = candle ? '#5b3a3c' : tatami ? '#26402f' : '#c98a55';
     g.fillRect(0, y, W, Math.max(2, u * 0.045));
   }
   g.fillStyle = candle ? '#1b0b22' : C.dark;
@@ -104,7 +121,15 @@ export function person(g, p, seat, L, v, candle) {
   const y = sy + step * r * 0.5 + (away ? Math.sin(v.t * 9) * r * 0.06 : 0) - (singing ? v.bob * r * 0.14 : 0);
   const nap = p.is === 'asleep';
   g.save();
-  g.translate(x, y);
+  const numb = p.is === 'numb';
+  const fell = p.is === 'fell';
+  g.translate(x + (numb ? Math.sin(v.t * 34 + i) * r * 0.05 : 0), y);
+  if (fell) {
+    // 横に、ころん。はじめの1拍でたおれる
+    const k = Math.min(1, (p.n + v.sub) * 1.6);
+    g.translate(dir * r * 0.3 * k, r * 1.1 * k);
+    g.rotate(dir * 1.25 * k);
+  }
   // 服
   const coat = p.is === 'coat' || away;
   g.fillStyle = coat ? ['#3e5570', '#7a5a3a', '#555b49'][i % 3] : mine;
@@ -143,7 +168,20 @@ export function person(g, p, seat, L, v, candle) {
   g.restore();
   // 首まき
   if (coat) { g.fillStyle = ['#d8453a', '#f3e2b8', '#4fb0a5'][i % 3]; round(g, x - r * 0.72, y + r * 0.74, r * 1.44, r * 0.42, r * 0.2); g.fill(); g.fillRect(x + r * 0.22, y + r * 0.95, r * 0.34, r * 0.8); }
+  if (numb) zap(g, x, y, r, v.t, i);
   if (p.is === 'doze' || nap) bubble(g, x, y, r, nap ? 1 : Math.min(1, (p.n + v.sub) / 5) * 0.8, v.t, nap);
+}
+/** しびれた足: ひざの両がわに、黄色いいなずま */
+function zap(g, x, y, r, t, i) {
+  const on = Math.floor(t * 7 + i) % 2;
+  g.lineJoin = 'round'; g.lineCap = 'round';
+  for (const [w, col] of [[0.36, C.ink], [0.19, '#ffe14a']]) {
+    g.strokeStyle = col; g.lineWidth = r * w;
+    for (const k of [-1, 1]) {
+      const [bx, by] = [x + k * r * (1.22 + on * 0.1), y + r * 0.95];
+      g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + k * r * 0.26, by + r * 0.42); g.lineTo(bx - k * r * 0.08, by + r * 0.55); g.lineTo(bx + k * r * 0.2, by + r * 1.05); g.stroke();
+    }
+  }
 }
 function face(g, p, r, v, singing, nap, i, style) {
   const ex = Math.max(-1, Math.min(1, v.lookX)) * r * 0.1;
@@ -152,6 +190,11 @@ function face(g, p, r, v, singing, nap, i, style) {
   const half = p.is === 'doze';
   for (const k of [-1, 1]) {
     const x = k * r * 0.38;
+    if (p.is === 'numb' || p.is === 'fell') {
+      // ぎゅっとつぶった目
+      g.lineWidth = r * 0.12; g.beginPath(); g.moveTo(x + k * r * 0.17, -r * 0.2); g.lineTo(x - k * r * 0.12, -r * 0.04); g.lineTo(x + k * r * 0.17, r * 0.12); g.stroke();
+      continue;
+    }
     if (nap || (half && p.n < 2)) { g.beginPath(); g.moveTo(x - r * 0.17, 0); g.quadraticCurveTo(x, r * 0.13, x + r * 0.17, 0); g.stroke(); continue; }
     g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, -r * 0.05, r * 0.2, r * (p.me ? 0.27 : 0.22), 0, 0, 7); g.fill();
     dot(g, x + (p.lost ? k * r * 0.1 : ex), -r * 0.05 + (p.lost ? 0 : ey), r * 0.115, C.ink);
@@ -165,6 +208,7 @@ function face(g, p, r, v, singing, nap, i, style) {
   let [w, h] = [0.16, 0.035];
   if (half && p.n < 3) [w, h] = [0.3, 0.42 * Math.min(1, 0.4 + v.sub)];
   else if (singing && v.vowel) { [w, h] = MOUTH[v.vowel]; h *= 0.6 + v.loud * 0.6; }
+  else if (p.is === 'fell') [w, h] = [0.26, 0.24];
   else if (p.me) [w, h] = [0.1, 0.1];
   g.beginPath(); g.ellipse(0, r * 0.52, r * w, r * h, 0, 0, 7); g.fill();
   if (h > 0.16) { g.fillStyle = '#f08a7d'; g.beginPath(); g.ellipse(0, r * (0.52 + h * 0.55), r * w * 0.6, r * h * 0.36, 0, 0, 7); g.fill(); }

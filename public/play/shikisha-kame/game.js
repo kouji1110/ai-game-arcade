@@ -177,6 +177,9 @@ function tell(news) {
     const who = news.filter((n) => n.kind === kind).map((n) => n.who);
     if (kind === 'doze') play('yawn');
     if (kind === 'woke' || kind === 'back') { play('ah'); who.forEach((w) => now.says.push({ w, t, text: kind === 'woke' ? 'はっ' : 'まだか' })); if (now.point) { now.point = null; FirstHand.hide(); tip(''); } }
+    if (kind === 'numb') who.forEach((w) => now.says.push({ w, t, text: 'じーん' }));
+    if (kind === 'eased') who.forEach((w) => now.says.push({ w, t, text: 'ふう' }));
+    if (kind === 'fell') { play('me'); play('blow'); now.says.push({ w: who.find((w) => w > 11) ?? who[0], t, text: 'あー' }); if (!now.auto && !now.seen.has('fell')) { now.seen.add('fell'); tip('しびれた人のほうへ振った。3人たおれた', 3500); } }
     if (kind === 'me') { play('me'); now.says.push({ w: who[0], t, text: 'わたし？' }); if (!now.auto && !read('me')) { save('me', 1); tip('用のない人を呼んでしまった。その場で振ればいい', 3500); } }
     if (kind === 'blow') { play('blow'); if (!now.auto && !read('blow')) { tip('大きすぎて火が消えた。もっと小さく', 3500); save('blow', 1); } }
     if (kind === 'asleep' && !now.auto && who.length) say('ねてしまった人がいます');
@@ -185,6 +188,12 @@ function tell(news) {
     if (kind === 'fast') { who.forEach((w) => now.says.push({ w, t, text: '待って' })); if (!now.auto) tip('速すぎる', 1600); }
     if (kind === 'lost') { who.forEach((w) => now.says.push({ w, t, text: '？' })); if (!now.auto && !now.seen.has('lost')) { now.seen.add('lost'); tip('急に速さが変わってまよった。同じ速さで振ると、もどる', 4500); } }
     if (now.auto || now.free) continue;
+    if (kind === 'numb' && !now.seen.has('numb')) {
+      now.seen.add('numb');
+      tip('足がしびれた。その人のほうへは振らない', 4200);
+      say($('tip').textContent);
+      continue;
+    }
     if ((kind === 'doze' || kind === 'coat') && !read(kind)) {
       save(kind, 1);
       const col = colOf(who[0]);
@@ -279,7 +288,7 @@ function resize() {
   back = Object.assign(document.createElement('canvas'), { width: view.width, height: view.height });
   const b = back.getContext('2d');
   b.scale(dpr, dpr);
-  hall(b, L, run?.song.candle);
+  hall(b, L, run?.song.candle, run?.song.numb);
   const s = L.tall ? Math.min(1.25, (L.H - L.foot) / 290) : Math.min(1.25, (L.H - L.foot) / 175);
   // 部長の腕は、1曲終わるたびに、少し下がっている。だれも、下がるところを見ていない。
   const arm = now ? 1 - Math.min(cleared(), 4) * 0.27 : 1;
@@ -461,6 +470,7 @@ function doneLine() {
   if (now.free) return `${seconds(run.time)}の演奏でした。`;
   if (run.song.pace) return `はじめは1拍${run.gaps[1].toFixed(2)}秒、おわりは${run.gaps.at(-2).toFixed(2)}秒。よく走りました。`;
   if (run.song.record) return `${full}${keep ? `いちばん長くて、${keep.toFixed(1)}秒。` : ''}`;
+  if (run.song.numb) return run.fell ? `たおれた人は${run.fell}人。みんな、足がしびれていました。` : `だれもたおれませんでした。足はみんなしびれています。`;
   if (run.song.candle) return run.out ? `消えたろうそくは、${run.out}本。${full}` : `ろうそくは、1本も消えませんでした。`;
   if (run.back) return `コートを着て、もどった人は${run.back}人。${full}`;
   return run.woke ? `起こした人は${run.woke}人。${full}` : full;
@@ -562,6 +572,7 @@ $('goHelp').onclick = () => card(`<h2 id="cardTitle">遊び方</h2><ul>
   <li>急に速さを変えると、まよって「？」になります。同じ速さで振れば、もどります。おそすぎると、息がつづきません。</li>
   <li>最後の音は手をとめているあいだ、のびます。「誕生日の歌」には、とちゅうにも手をとめる所があります。</li>
   <li>「天国と地獄」は、だんだん速く。白い針を黄色の中に。</li>
+  <li>「さくらさくら」は、たたみの上。足がしびれた人のほうへ振ると、その列の3人がたおれます。なおるまで8拍です。</li>
   <li>キーボード: スペースで拍、左右で向き、上下で大きさ。</li></ul><button class="btn" data-close>とじる</button>`);
 $('home').onclick = () => screen('title');
 const showSound = () => $('sound').setAttribute('aria-pressed', String(soundOn));
