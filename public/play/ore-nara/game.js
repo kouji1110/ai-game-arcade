@@ -201,12 +201,20 @@ function result() {
   // 同じ案で、係を走らせなかった日とくらべる
   const saved = me - run(stage, picks, null, { place, troubles, answers: day.answers }).happy;
   const ran = !called ? '係は、1回も走らせませんでした。' : saved > 0 ? `係を${called}回走らせて、<b>${saved}人</b>が帰らずにすみました。` : saved < 0 ? `係を${called}回走らせました。走らせないほうが、<b>${-saved}人</b>多く残りました。` : `係を${called}回走らせました。人数は変わりませんでした。`;
+  // その日の事件と、自分の答え。運営と同じ答えだったら何人だったかは、係を走らせない同じ日どうしでくらべる
+  const plain = me - saved, day2 = day.answers.map((a, i) => {
+    const t = day.troubles[i], mineSay = t.choices[a];
+    if (a === t.usual) return `<li><b>${t.say}</b><span>俺も運営も「${mineSay.say}」</span><small>${mineSay.back}</small></li>`;
+    const by = plain - run(stage, picks, null, { place, troubles, answers: day.answers.map((v, k) => (k === i ? t.usual : v)) }).happy;
+    return `<li><b>${t.say}</b><span>俺「${mineSay.say}」</span><small>${mineSay.back}</small><span>運営「${t.choices[t.usual].say}」</span><small>${by > 0 ? `俺のほうが、${by}人多く残った。` : by < 0 ? `運営のやり方なら、あと${-by}人残っていた。` : 'どちらでも、人数は同じだった。'}</small></li>`;
+  }).join('');
   screen('end');
   $('end').innerHTML = `<h2>${head}</h2>
     <div class="versus"><div${win ? ' class="won"' : ''}>あなたがやった日<b>${me}<small>人</small></b></div><div${!win && me !== org ? ' class="won"' : ''}>運営がやった日<b>${org}<small>人</small></b></div></div>
     <div class="backs">${picks.slice(0, 3).map((p) => `<p>${stage.plans.find((v) => v.id === p).back}</p>`).join('')}</div>
     <ul class="why" aria-label="怒って帰った人のわけ">${list.map(([k, v]) => `<li><b>${v}人</b><span>${whyOf(k)}</span></li>`).join('')}</ul>
     <p class="runs">${ran}<br>見た事件 <b>${save.met.length}</b> / ${TROUBLES}${save.met.length < TROUBLES ? '。次は、ちがう事件が起きます。' : '。ぜんぶ見ました。'}</p>
+    ${day2 ? `<details class="diary"><summary>きょう起きたことを読みかえす</summary><ol>${day2}</ol></details>` : ''}
     ${win || save.tries[id] >= 3 ? `<p class="memo"><b>運営のメモ</b>${stage.memo}</p>` : ''}
     <div class="row"><button class="btn${win && more ? '' : ' main'}" id="again">${win ? '別の案でも' : '俺なら、次はこうする'}</button>${more ? `<button class="btn${win ? ' main' : ''}" id="next">次の現場へ</button>` : win ? '<button class="btn" id="home">おしまい</button>' : ''}</div>`;
   (win ? play.win : play.lose)();

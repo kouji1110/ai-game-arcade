@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { phrases } from '../../lib/film/engine';
+import { radioPath } from '../../lib/paths';
+import { CAST, CREDITS } from '../../lib/radio/cast';
+import { CALLS } from '../../lib/radio/hanbun/words';
+
+/** 「半分だけ聞こえる電話」: two stations, each of which sends one half of the same telephone call (src/lib/radio/hanbun/). */
+const base = import.meta.env.BASE_URL;
+const voices = [...new Set(CALLS.flatMap((c) => [CAST[c.voices.a].credit, CAST[c.voices.b].credit]))].filter((v) => CREDITS.includes(`VOICEVOX:${v}`));
+---
+
+<BaseLayout
+  title="半分だけ聞こえる電話（となり町ラジオ）"
+  description="1本の電話が、川の両がわの2つの放送局から半分ずつ流れます。片方だけ聞くと、別れ話や爆弾の話に聞こえます。スマホを2台ならべると、1本につながります。"
+>
+  <article class="tsuzuki half" data-half>
+    <noscript><p>電話を聞くには JavaScript が必要です。</p></noscript>
+    <div class="radio-set radio-front">
+      <div class="radio-view is-desk"><canvas data-half-canvas role="img" aria-label="夜の川をはさんで建つ2軒の家。窓の影が電話をしていて、線が川をこえている"></canvas><button type="button" class="btn radio-full-btn" data-radio-full>画面いっぱい</button></div>
+      <div class="radio-say">
+        <p class="back"><a href={radioPath(base)}>← ラジオ</a></p>
+        <h1>半分だけ聞こえる電話</h1>
+        <p class="tsu-lead">川の両がわに放送局が1つずつ。1本の電話を半分ずつ流しています。</p>
+        <p class="radio-corner"><span data-half-no></span></p>
+        <p class="radio-line" aria-live="polite"><span class="radio-who" data-half-who></span><span data-half-words></span></p>
+        <div class="radio-keys">
+          <div class="radio-tuner half-tuner" role="group" aria-label="放送局をえらぶ">
+            <svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d={Array.from({ length: 61 }, (_, i) => `M${i * 5} 0v${i % 10 === 5 ? 14 : i % 5 ? 6 : 10}`).join('')} /></svg>
+            <i aria-hidden="true"></i>
+            <button type="button" data-half-dial="a" aria-pressed="true">川のこっち</button>
+            <button type="button" data-half-dial="both" aria-pressed="false" aria-disabled="true">両方</button>
+            <button type="button" data-half-dial="b" aria-pressed="false">川のむこう</button>
+          </div>
+          <button type="button" class="btn btn-hi" data-half-play>この電話を聞く</button>
+          <button type="button" class="btn" data-half-pair-link hidden>もう1台に送る</button>
+        </div>
+        <p class="radio-hint" data-half-hint></p>
+      </div>
+    </div>
+
+    <section class="half-wall" aria-labelledby="half-wall-title">
+      <h2 id="half-wall-title">電話は6本</h2>
+      <ol class="half-calls">
+        {CALLS.map((c, i) => (
+          <li>
+            <button type="button" data-half-call={i}>
+              <span class="half-a"><span>{phrases(c.bait.a).map((p) => <span class="nw">{p}</span>)}</span></span>
+              <span class="half-b"><span>{phrases(c.bait.b).map((p) => <span class="nw">{p}</span>)}</span></span>
+              <span class="half-foot"><b class="num">{i + 1}</b><span data-half-truth>まだ聞いていません</span></span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <div class="half-two">
+        <svg viewBox="0 0 220 150" aria-hidden="true">
+          <g transform="rotate(-7 62 80)"><rect x="24" y="14" width="74" height="126" rx="11" fill="#17151e" /><rect x="30" y="22" width="62" height="110" rx="5" fill="#b4574a" /><rect x="40" y="46" width="42" height="42" fill="#f7cf7a" /><path d="M52 88v-9q0-7 9-8-6-3-6-9a7 7 0 0 1 14 0q0 6-5 9 9 1 9 8v9Z" fill="#3a1d1c" /></g>
+          <g transform="rotate(7 158 80)"><rect x="122" y="14" width="74" height="126" rx="11" fill="#17151e" /><rect x="128" y="22" width="62" height="110" rx="5" fill="#4f7c8f" /><rect x="138" y="46" width="42" height="42" fill="#f7cf7a" /><path d="M147 88v-9q0-7 9-8-6-3-6-9a7 7 0 0 1 14 0q0 6-5 9 9 1 9 8v9Z" fill="#3a1d1c" /></g>
+        </svg>
+        <div>
+          <h3>スマホが2台あれば、本当に電話になる</h3>
+          <p>同じ電話をひらいて、1台は川のこっち、もう1台は川のむこう。2台とも時計の0秒か30秒に始まるので、机にならべると声が行ったり来たりします。</p>
+          <button type="button" class="btn btn-hi" data-half-pair aria-pressed="false">2台で聞く</button>
+        </div>
+      </div>
+      <p class="tsu-foot">話も絵もAIが作りました。声は VOICEVOX（{voices.join('・')}）です。</p>
+    </section>
+  </article>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { halves } from '../../scripts/radio/hanbun';
+
+  onPage('hanbun', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-half]');
+    if (root) halves(root, signal);
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/radio.css';
+  @import '../../styles/radio-full.css';
+  @import '../../styles/radio-tsuzuki.css';
+  @import '../../styles/radio-hanbun.css';
+</style>

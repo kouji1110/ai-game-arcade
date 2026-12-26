@@ -1,6 +1,7 @@
 /** How to say what VOICEVOX would misread on となり町ラジオ. Applied in order, before a line is recorded. */
 export const READINGS: readonly (readonly [RegExp, string])[] = [
   [/方針/g, 'ほうしん'],
+  [/何色/g, 'なにいろ'],
   // 「家電の局」
   [/行方不明/g, 'ゆくえふめい'],
   [/方向/g, 'ほうこう'],

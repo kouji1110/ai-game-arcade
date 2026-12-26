@@ -185,7 +185,7 @@ export function ageAt(film: Film, t: number): number | undefined {
  * A caption in pieces that must not be broken inside: a line may turn only after 、。」 or where
  * kana gives way to a new word in kanji, katakana or a bracket.
  */
-export const phrases = (text: string): string[] => text.split(/(?<=[、。！？」])(?![」、。])|(?<=[ぁ-ん])(?<![おご])(?=[一-龥々ァ-ヴ「0-9])(?!目)/u).filter(Boolean);
+export const phrases = (text: string): string[] => text.split(/(?<=[、。！？」])(?![」、。])|(?<=[ぁ-ん])(?<![おご]|となり(?=町))(?=[一-龥々ァ-ヴ「0-9])(?!目)/u).filter(Boolean);
 
 /** "1:52" */
 export function clock(seconds: number): string {

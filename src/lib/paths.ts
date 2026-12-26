@@ -212,6 +212,11 @@ export function hakoPath(base: string): string {
   return joinBase(base, 'radio/hako/');
 }
 
+/** One telephone call on two stations, a half on each. */
+export function hanbunPath(base: string): string {
+  return joinBase(base, 'radio/hanbun/');
+}
+
 /** 町の地図; with a place's element id, the place on it. */
 export function machiPath(base: string, id?: string): string {
   return joinBase(base, id ? `machi/#${id}` : 'machi/');

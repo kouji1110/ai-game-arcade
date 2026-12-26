@@ -209,19 +209,30 @@ globalThis.MIZU = (() => {
     parking: ['電波、|あります？', 'とれました'], ki: ['それ、|水たまり？', 'そこは|駐車場？'], tou: ['過去、|見つけた', '足もと|注意'], morifutatabi: ['字、|おぼえた', '人は|どこ？'],
     umi: ['ここ、|海です', 'もう|ぬれない'], koori: ['すべった', 'そっちは|夏？'], kame: ['ゆっくりで|いいよ', '急いで|来ました'],
   };
+  /** What they hold up when the one above answers: [to 「うん」, to 「ううん」], for the two papers of NOTES each. */
+  const BACK = {
+    ta: [['おなじだ', 'じゃあ|なに？'], ['ケロ', 'いない？']], yashiro: [['なるほど', 'では|だれ？'], ['おがみ|ます', 'しつれい']], chaya: [['落とすね', 'おいしい|のに'], ['いって|らっしゃい', 'じゃあ|休んで']],
+    kura: [['よかった', '貸すよ'], ['こっちは|晴れ', '洗濯|できるね']], iin: [['かわかし|なさい', 'かしこい'], ['ありがとう', '薬いる？']], harappa: [['おりて|おいで', 'ごはん？'], ['ね', 'よく見て']],
+    eiga: [['いそいで|始まる', 'ざんねん'], ['見ないで', 'てれるな']], yu: [['あしたも|来る', 'まだ|熱い？'], ['ひろって', '貸して']], video: [['いっしょに|あやまろう', 'えらい'], ['最後が|いいよ', 'あ、|言わない']],
+    parking: [['水の中|圏外', 'そっちも？'], ['いい顔|でした', 'もう1枚']], ki: [['わたしが|水たまり', 'あれ？'], ['もう|木です', 'よかった']], tou: [['元気|そうだね', '見えてる|のに'], ['ぬれた|でしょう', 'おみごと']],
+    morifutatabi: [['ほめて', 'これから'], ['いた！', 'じゃあ|だれ？']], umi: [['ふかいよ', 'もぐる？'], ['うらやま|しい？', 'ぬれてる？']], koori: [['見てた|んだ', 'ないしょ|だよ'], ['いいなあ', 'おなじだ']], kame: [['では、|ゆっくり', 'では、|お先に'], ['3年|かかった', 'これでも']],
+  };
+  const SELF = { 2026: ['また|ここで', '人ちがい'], 9999: ['ただいま、|だよね', 'ゆっくり|してって'] };
+  /** The paper that answers an answer. */
+  const reply = (year, yes) => (SELF[year] ?? BACK[AGES[ageAt(year)].id]?.[year % 2])?.[yes ? 0 : 1] ?? null;
   /** The words on the paper of that year, or null where it is a thing instead. */
   const note = (year) => (year === 2026 ? 'あ、|どうも' : year === 9999 ? 'おかえり' : NOTES[AGES[ageAt(year)].id]?.[year % 2] ?? null);
   const THING = { tateana: '板にかいた顔', mori: '花', shutter: '魚' };
   /** In words, for whoever cannot see the picture. */
   const shows = (year) => { const n = note(year); return n ? `「${n.replace('|', '')}」と書いた紙` : THING[AGES[ageAt(year)].id]; };
   /** `met` (0–1): how far they have come in lifting it. */
-  function actor(ctx, year, t, met = 0) {
+  function actor(ctx, year, t, met = 0, said = null) {
     const who = AGES[ageAt(year)].who, w = walk(t, year), c = ctx, up = clamp(met) * (2 - clamp(met));
     if (met > 0) { w.step = 0; w.hop = 0; w.look = 0; }
     figure(c, year, t, who, w);
     if (met <= 0) return w;
     c.setTransform(1, 0, 0, 1, AW / 2, AH - 4);
-    const id = AGES[ageAt(year)].id, text = note(year), low = { cat: 66, fish: 128, penguin: 124, turtle: 122, deer: 146 }[who] ?? 158, x = who === 'deer' ? w.dir * 20 : 0;
+    const id = AGES[ageAt(year)].id, text = said ?? note(year), low = { cat: 66, fish: 128, penguin: 124, turtle: 122, deer: 146 }[who] ?? 158, x = who === 'deer' ? w.dir * 20 : 0;
     c.globalAlpha = Math.min(1, met * 3);
     if (!text && id !== 'tateana') { // in the mouth: a flower, a fish
       const mx = w.dir * (id === 'mori' ? 88 : 46), my = id === 'mori' ? -128 : -42;
@@ -277,5 +288,5 @@ globalThis.MIZU = (() => {
   const STEPS = AGES.map((_, i) => i).sort((a, b) => { const k = (i) => (i <= 12 ? 12 - i : 12 + (AGES.length - i)); return k(a) - k(b); });
   function next(year, luck) { const at = STEPS.indexOf(ageAt(year)), i = STEPS[(at + 1) % STEPS.length]; if (i === 12) return 2026; const a = from(i), b = AGES[i].to; return a + Math.floor(luck * (b - a + 1)); }
 
-  return { W, H, AW, AH, TREE_X, AGES, ageAt, from, paint, lot, actor, walk, note, shows, next, LOOP };
+  return { W, H, AW, AH, TREE_X, AGES, ageAt, from, paint, lot, actor, walk, note, reply, shows, next, LOOP };
 })();

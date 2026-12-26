@@ -3,7 +3,7 @@ import devlogSource from '../../docs/devlog.md?raw';
 import RadioNeighbours from '../components/RadioNeighbours.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { parseDevlog } from '../lib/devlog';
-import { bangumiPath, hakoPath, hallPath, joinBase, serialPath, storiesPath } from '../lib/paths';
+import { bangumiPath, hakoPath, hallPath, hanbunPath, joinBase, serialPath, storiesPath } from '../lib/paths';
 import { pic } from '../lib/pic';
 import { BOX_TITLE } from '../lib/radio/box';
 import { CREDITS } from '../lib/radio/cast';
@@ -60,6 +60,13 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       <h2 id="radio-shows-title">番組</h2>
       <p class="radio-lead">どこにもない町の、24時間放送。だれが開いても、同じ時刻に同じ話が流れます。</p>
       <ul>
+        <li>
+          <img {...show('hanbun')} alt="夜の川をはさんだ2軒の家。明るい窓に、電話をする人の影" />
+          <p class="radio-when"><b>いつでも</b></p>
+          <h3>半分だけ聞こえる電話</h3>
+          <p>川の両がわの2つの局が、1本の電話を半分ずつ流します。片方だけだと、ぜんぜんちがう話に聞こえます。</p>
+          <a class="btn btn-hi" href={hanbunPath(base)}>電話を聞く</a>
+        </li>
         <li>
           <img {...show('kissa')} alt="夜の町が窓に見える飛行機の客席。机にコーヒーとレコード" />
           <p class="radio-when"><b>いつでも</b></p>

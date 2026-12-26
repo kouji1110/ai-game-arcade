@@ -16,6 +16,9 @@
   .b.call { animation: call 1s ease-in-out infinite; } @keyframes call { 50% { transform: scale(1.09); box-shadow: 0 0 0 6px #fff8; } }
   @media (prefers-reduced-motion: reduce) { .b.call { animation: none; box-shadow: 0 0 0 4px #fff; } }
   #hint { position: absolute; margin: 0; padding: 9px 15px; border-radius: 999px; background: #14161ae0; color: #fff; font-weight: 700; font-size: 14px; pointer-events: none; transition: opacity .5s; white-space: nowrap; transform: translateX(-50%); }
+  #ans { position: absolute; display: flex; gap: 12px; transform: translateX(-50%); }
+  #ans[hidden] { display: none; }
+  #ans .b { position: static; min-width: 104px; font-size: 17px; }
   #say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 </style>
 </head>
@@ -23,6 +26,7 @@
 <canvas id="c" role="img" tabindex="0" aria-label="夜の駐車場にできた水たまり。空き地のはずなのに、水には別の年の町が映っている。押すと、ほかの年に変わる"></canvas>
 <p id="hint">水たまりを押すと、別の年</p>
 <button class="b" id="flip" type="button" aria-pressed="false">さかさに見る</button>
+<div id="ans" hidden><button class="b" type="button" data-yes="1">うん</button><button class="b" type="button">ううん</button></div>
 <p id="say" aria-live="polite"></p>
 <script src="scene.js"></script>
 <script>
@@ -32,7 +36,7 @@
   const q = new URLSearchParams(location.search), n = Number(q.get('seed'));
   let year = Number.isInteger(n) && n >= 1 && n <= 9999 ? n : 1958;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, still = q.has('still'), fixed = Number(q.get('t')) || 6.6;
-  const $ = (id) => document.getElementById(id), canvas = $('c'), hint = $('hint'), flip = $('flip');
+  const $ = (id) => document.getElementById(id), canvas = $('c'), hint = $('hint'), flip = $('flip'), ans = $('ans');
   /** On a tall screen the picture goes on: more sky above (`over`), more ground below. `all` is the whole height; the 3:4 picture is 0–1 in the shader. */
   let all = H, above = 0;
   function measure() { const want = Math.round(Math.min(2120, Math.max(H, (W * innerHeight) / Math.max(1, innerWidth))) / 2) * 2, next = want < H * 1.06 ? H : want; if (next === all) return false; all = next; above = Math.min(380, Math.round((all - H) * 0.45)); canvas.width = W; canvas.height = all; return true; }
@@ -169,8 +173,12 @@ void main(){
   const SPAN = calm ? 0.01 : 1.5;
   /** Somebody in the water finds out that they are being looked at: they stand still and hold something up. */
   const HOLD = 6.5, WAIT = 12; let unread = false; // whoever turns the picture too late is shown the paper once more
-  function meet() { met = { t: 0 }; wait = 1; unread = Boolean(M.note(year)) && !canvas.classList.contains('over'); canvas.classList.add('met'); hint.textContent = canvas.classList.contains('over') ? 'こちらに気づきました' : 'こちらに気づきました。さかさに見ると、読めます'; hint.textContent = M.note(year) ? hint.textContent : 'こちらに気づきました'; hint.style.opacity = '1'; flip.classList.toggle('call', !canvas.classList.contains('over') && Boolean(M.note(year))); $('say').textContent = `水の中のだれかがこちらに気づいて、${M.shows(year)}を見せています`; }
-  function part() { met = null; hint.style.opacity = '0'; flip.classList.remove('call'); }
+  /** Whoever has turned the picture and can read the paper may answer it; then another paper comes up. */
+  let said = null;
+  function asks() { ans.hidden = !(met && !said && !still && M.note(year) && canvas.classList.contains('over')); }
+  for (const b of ans.querySelectorAll('button')) b.addEventListener('click', () => { if (!met) return; const yes = Boolean(b.dataset.yes), w = M.walk(clock, year); said = M.reply(year, yes); met.t = 0; asks(); if (!calm) { drop(w.x / M.W, BASE + 0.03, 0.55, 2.4); } hint.style.opacity = '0'; $('say').textContent = `「${b.textContent}」と返事をすると、「${said.replace('|', '')}」と書いた紙を出しました`; canvas.focus({ preventScroll: true }); });
+  function meet() { said = null; met = { t: 0 }; wait = 1; unread = Boolean(M.note(year)) && !canvas.classList.contains('over'); canvas.classList.add('met'); hint.textContent = canvas.classList.contains('over') ? 'こちらに気づきました' : 'こちらに気づきました。さかさに見ると、読めます'; hint.textContent = M.note(year) ? hint.textContent : 'こちらに気づきました'; hint.style.opacity = '1'; flip.classList.toggle('call', !canvas.classList.contains('over') && Boolean(M.note(year))); $('say').textContent = `水の中のだれかがこちらに気づいて、${M.shows(year)}を見せています`; asks(); }
+  function part() { met = null; said = null; asks(); hint.style.opacity = '0'; flip.classList.remove('call'); }
   function step(dt) {
     if (met) { met.t += dt; if (met.t > HOLD + (canvas.classList.contains('over') ? 0 : WAIT)) part(); } else clock += dt;
     if (ring) {
@@ -183,7 +191,7 @@ void main(){
     if (!calm) ripple();
   }
   function draw() {
-    const w = M.actor(wctx, year, clock, met ? Math.min(met.t / 0.5, 1, (HOLD + (canvas.classList.contains('over') ? 0 : WAIT) - met.t) / 0.4) : 0); send('uWalk', walker); sendWaves();
+    const w = M.actor(wctx, year, clock, met ? Math.min(met.t / 0.5, 1, (HOLD + (canvas.classList.contains('over') ? 0 : WAIT) - met.t) / 0.4) : 0, said); send('uWalk', walker); sendWaves();
     gl.uniform1i(U.uA, T[front]); gl.uniform1i(U.uB, T[front === 'uA' ? 'uB' : 'uA']);
     gl.uniform4f(U.uRing, ring ? ring.x : 0, ring ? ring.y : 0, ring ? ring.r : 0, ring ? 1 : 0); gl.uniform4f(U.uWho, w.x / M.W, (M.AW * 1.3) / M.W / 2, (M.AH * 1.3) / M.H, ring ? Math.max(0, ring.t / SPAN * 2 - 1) : 1); gl.uniform1f(U.uT, clock);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -198,9 +206,9 @@ void main(){
     if (met) part(); unread = false; const was = year; year = to; wait = year % 3 ? 1 : 0; clock = 5.2 - (year % 7) + (M.LOOP * 0.24); if (clock < 0) clock += M.LOOP; const back = front === 'uA' ? 'uB' : 'uA'; M.paint(tctx, year); send(back, town); ring = { x, y, t: 0, r: 0, from: was, shown: was }; if (!calm) { drop(x, y, 2.6, 4); drop(x + 0.02, y + 0.01, 1.4, 2); }
     const far = was < 2000 && year > 5000; if (far) hint.textContent = 'こんどは、ずっと先の年'; hint.style.opacity = far ? '1' : '0'; if (far) setTimeout(() => { if (!met) hint.style.opacity = '0'; }, 3500); tell(); if (still) { step(SPAN); draw(); } else wake();
   }
-  function turn() { const on = canvas.classList.toggle('over'); flip.classList.remove('call'); if (met) { met.t = Math.min(met.t, 1); if (on) hint.style.opacity = '0'; unread = false; } else if (on && unread && !ring) meet(); flip.setAttribute('aria-pressed', String(on)); flip.textContent = on ? 'もとに戻す' : 'さかさに見る'; if (progs) setTimeout(() => { if (!ring) lay(year); if (still) draw(); }, calm ? 0 : 330); }
+  function turn() { const on = canvas.classList.toggle('over'); flip.classList.remove('call'); if (met) { met.t = Math.min(met.t, 1); if (on) hint.style.opacity = '0'; unread = false; } else if (on && unread && !ring) meet(); if (gl) asks(); flip.setAttribute('aria-pressed', String(on)); flip.textContent = on ? 'もとに戻す' : 'さかさに見る'; if (progs) setTimeout(() => { if (!ring) lay(year); if (still) draw(); }, calm ? 0 : 330); }
   const spot = (e) => { const b = canvas.getBoundingClientRect(), k = Math.min(b.width / W, b.height / all), x = (e.clientX - b.left - (b.width - W * k) / 2) / (W * k), v = (e.clientY - b.top - (b.height - all * k) / 2) / (all * k); return { x, y: ((canvas.classList.contains('over') ? 1 - v : v) * all - above) / H }; };
-  function place() { const k = Math.min(innerWidth / W, innerHeight / all), l = (innerWidth - W * k) / 2, t = (innerHeight - all * k) / 2; flip.style.right = `${l + 12}px`; flip.style.top = `${t + 12}px`; hint.style.left = `${innerWidth / 2}px`; hint.style.top = `${t + (above + H * 0.755) * k}px`; }
+  function place() { const k = Math.min(innerWidth / W, innerHeight / all), l = (innerWidth - W * k) / 2, t = (innerHeight - all * k) / 2; flip.style.right = `${l + 12}px`; flip.style.top = `${t + 12}px`; ans.style.left = `${innerWidth / 2}px`; ans.style.bottom = `${t + 18}px`; hint.style.left = `${innerWidth / 2}px`; hint.style.top = `${t + (above + H * 0.755) * k}px`; }
   let down = null;
   canvas.addEventListener('pointerdown', (e) => { const s = spot(e); if (s.x < 0 || s.x > 1 || s.y < -above / H || s.y > (all - above) / H) return; down = { ...s, far: 0, lx: s.x, ly: s.y }; });
   canvas.addEventListener('pointermove', (e) => { const s = spot(e); if (s.y < BASE || s.y > 1 || s.x < 0 || s.x > 1 || calm) return; if (down) down.far = Math.max(down.far, Math.hypot(s.x - down.x, s.y - down.y)); if (down || e.pointerType === 'mouse') drop(s.x, s.y, down ? 0.4 : 0.1, 1.5); });

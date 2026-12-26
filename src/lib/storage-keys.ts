@@ -33,6 +33,8 @@ export const BORN_KEY = 'aga-born';
 export const LIFE_SHIORI_KEY = 'aga-lives';
 export const HOURS_KEY = 'aga-hours';
 export const BOX_KEY = 'aga-hako';
+/** Which halves of 「半分だけ聞こえる電話」 were heard. */
+export const HALVES_KEY = 'aga-hanbun';
 export const HEARD_KEY = 'aga-tsuzuki';
 /** The same for 「傘を、お返しします」. */
 export const KASA_KEY = 'aga-kasa';

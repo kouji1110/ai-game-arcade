@@ -59,6 +59,7 @@ const all = [
   '/radio/tsuzuki/',
   '/radio/kasa/',
   '/radio/hako/',
+  '/radio/hanbun/',
   '/radio/ongakukai/',
   '/log/',
   '/log/mistakes/',

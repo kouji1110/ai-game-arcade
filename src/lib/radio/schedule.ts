@@ -12,6 +12,7 @@ import { everyHallLine } from './hall/words';
 import { everyKadenLine, kadenAt, type Kaden } from './kaden/plan';
 import { soundLength } from './kaden/sound';
 import { SHOWS } from './kaden/words';
+import { everyHalfLine } from './hanbun/plan';
 import { mulberry } from './rng';
 import { KASA, herScript, type KasaSky } from './kasa/script';
 import { KNOCK_EVERY, SERIAL_SLOT, isKnock, knocksIn, type SerialId } from './serial';
@@ -412,6 +413,7 @@ export function everyLine(): Pick<Line, 'voice' | 'text'>[] {
     ...ROADS.flatMap((r) => split(r.lines).map((l) => `road: ${l}`)),
     ...everyHallLine(),
     ...everyKadenLine(),
+    ...everyHalfLine(),
     LETTER_IN, ROAD_IN, ROAD_OUT, WEATHER_AGAIN, WEATHER_IN, WEATHER_OUT, ...NEWS_IN, NO_NEWS,
     ...hours.map(openingWords),
     ...skies.map((s) => `hut: ${skyWords(s)}`),
