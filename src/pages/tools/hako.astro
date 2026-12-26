@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import { TOOLS } from '../../lib/tools';
+import { toolsPath } from '../../lib/paths';
+import { BOXES, LIMITS, type Box } from '../../lib/hako';
+
+const tool = TOOLS.find((t) => t.slug === 'hako')!;
+const base = import.meta.env.BASE_URL;
+const start = BOXES[0]!;
+const ROWS: { key: keyof Box; name: string }[] = [
+  { key: 'l', name: 'たて' },
+  { key: 'w', name: 'よこ' },
+  { key: 'h', name: '高さ' },
+  { key: 'inside', name: '中身の高さ' },
+];
+---
+
+<BaseLayout title={tool.title} description={tool.summary}>
+  <div class="hk" data-hako>
+    <section class="hk-stage">
+      <div class="hk-see">
+        <div class="hk-head">
+          <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
+          <h1>{tool.title}</h1>
+        </div>
+        <div class="hk-say" role="status">
+          <p class="hk-now" data-hk-now></p>
+          <p class="hk-big" data-hk-big></p>
+          <p class="hk-why" data-hk-why></p>
+        </div>
+        <svg class="hk-box" data-hk-box role="img" aria-label="中身の入った段ボール箱。切る所に赤い線"></svg>
+      </div>
+      <div class="hk-panel">
+        <div class="hk-try" role="group" aria-label="箱の見本">
+          {BOXES.map((b, i) => <button type="button" data-hk-try={i} aria-pressed={i === 0 ? 'true' : 'false'}>{b.name}</button>)}
+        </div>
+        {ROWS.map(({ key, name }) => (
+          <div class="hk-row">
+            <span>{name}</span>
+            <button type="button" data-hk-step={`${key}:-1`} aria-label={`${name}を1cmへらす`}>−</button>
+            <input type="range" min={LIMITS[key][0]} max={LIMITS[key][1]} step="0.5" value={start[key]} data-hk-range={key} aria-label={`${name}（cm）`} />
+            <button type="button" data-hk-step={`${key}:1`} aria-label={`${name}を1cmふやす`}>＋</button>
+            <label><input type="number" inputmode="decimal" step="0.5" value={start[key]} data-hk-num={key} aria-label={`${name}を数字で`} />cm</label>
+          </div>
+        ))}
+        <button type="button" class="hk-go" data-hk-cut>切ってみる</button>
+        <div class="hk-try" data-hk-picks role="group" aria-label="どこまで下げるか" hidden></div>
+        <p class="hk-room" data-hk-room></p>
+      </div>
+    </section>
+
+    <section class="hk-more">
+      <h2>切り方</h2>
+      <ol data-hk-steps></ol>
+      <h2>はかり方と、気をつけること</h2>
+      <p>宅配便の送料は、箱のたて・よこ・高さの合計で決まります。60cmまでが60サイズ、80cmまでが80サイズ。すき間の多い箱なら、上を切って低くするだけで、1つ下のサイズになることがあります。</p>
+      <p>たて・よこ・高さは箱の外側をはかります。中身の高さは箱の底からいちばん高い所まで。割れ物のときは、上に入れる緩衝材も中身に数えてください。計算では、テープや箱のふくらみのために1cmの余裕をとっています。</p>
+      <p>重さでもサイズが決まる会社があります。低くしても重ければ、送料は下がりません。サイズの分け方と送料は出す前に、その会社のページで確かめてください。</p>
+      <p>入れた数字はどこにも送られず、残りもしません。このツールは{tool.aiTools.join('と')}が作りました。</p>
+    </section>
+  </div>
+
+  <NextPicks current="tool:hako" intro />
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { initHako } from '../../scripts/hako';
+
+  onPage('tool-hako', initHako);
+</script>
+
+<style is:global>
+  @import '../../styles/tools.css';
+  @import '../../styles/tools-hako.css';
+</style>

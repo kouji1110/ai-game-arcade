@@ -1,0 +1,25 @@
+<!-- 初夢は、作れます: 富士山は、のりを巻いたおにぎりで、寝ている人のふとん。はしから足が出ている -->
+<style>body{background:#f58aa0}svg{position:absolute;inset:0}</style>
+<svg id="s" width="600" height="800" viewBox="0 0 600 800"></svg>
+<script type="module">
+await document.fonts.load('800 100px "Kaisei Tokumin"','初夢は、作れます');
+const s=document.getElementById('s'),N='#23225a',L='#e7e4ff';
+const t=(c,x,y,z,f=N,q='')=>`<text font-family="Kaisei Tokumin" font-weight="800" x="${x}" y="${y}" font-size="${z}" fill="${f}" ${q}>${c}</text>`;
+let rice='';const h=n=>((Math.sin(n*127.1+11.7)*43758.5453)%1+1)%1;
+for(let r=0,i=0;r<6;r++)for(let c=-r;c<=r;c++,i++){const y=296+r*21+h(i)*7,x=300+c*25+(h(i*3.3)-.5)*9+(r%2?5:-5);rice+=`<ellipse cx="${x}" cy="${y}" rx="9" ry="4.6" fill="#dcd6c4" transform="rotate(${h(i*7)*180} ${x} ${y})"/>`}
+let o=`<circle cx="478" cy="378" r="58" fill="#e4402e"/><g transform="translate(0 52)">
+<path d="M-1300 760V700Q-260 690-60 640Q130 540 238 292Q262 252 300 252Q338 252 362 292Q470 540 660 640Q860 690 1300 700V840H-1300Z" fill="#2456b8"/>
+<clipPath id="c"><path d="M238 292Q262 252 300 252Q338 252 362 292Q392 346 424 396L388 382 362 432 328 384 300 446 268 386 236 424 214 380 176 396Q208 346 238 292Z"/></clipPath>
+<path d="M238 292Q262 252 300 252Q338 252 362 292Q392 346 424 396L388 382 362 432 328 384 300 446 268 386 236 424 214 380 176 396Q208 346 238 292Z" fill="#fffdf4"/><g clip-path="url(#c)">${rice}</g>
+<path d="M190 520Q300 500 410 520V700H190Z" fill="#17201f"/>
+<path d="M214 556H372M232 590H396M208 624H344" stroke="#33504a" stroke-width="5" stroke-linecap="round" fill="none"/></g>`;
+// 手前: 紺の部屋。左の枕に、上を向いた横顔。右から足
+o+=`<path d="M-1300 664Q-1260 640 -1220 664T-1140 664T-1060 664T-980 664T-900 664T-820 664T-740 664T-660 664T-580 664T-500 664T-420 664T-340 664T-260 664T-180 664T-100 664T-20 664T60 664T140 664T220 664T300 664T380 664T460 664T540 664T620 664T700 664T780 664T860 664T940 664T1020 664T1100 664T1180 664T1260 664V840H-1300Z" fill="${N}"/>
+<g fill="none" stroke="${L}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M22 776Q18 752 44 752H176" fill="${N}"/>
+<g transform="translate(112 746) scale(1.5)"><path d="M62 14L60-4Q50-8 47-20Q45-35 33-33Q28-34 27-30Q26-37 20-34Q19-40 14-36Q17-50 9-59Q1-64-2-52L-6-36Q-22-44-37-34Q-52-20-48 14Z" fill="${N}" stroke-width="4.8"/><path d="M-5-30q-7 4-4 11M6-10q-7-6-13 1q-2 9 7 8" stroke-width="4"/></g>
+<path d="M190 786Q186 726 250 716Q340 700 430 716Q520 728 526 786" fill="${N}"/>
+<path d="M526 786Q520 742 536 728Q552 716 556 744L560 786M566 786Q562 744 576 734Q590 726 590 752V786" fill="${N}" stroke-width="6"/><path d="M-1300 788H1300"/></g>`;
+o+=t('初夢は、',38,142,136)+t('作れます',38,272,136);
+s.innerHTML=o;
+</script>

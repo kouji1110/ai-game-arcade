@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>初夢は、作れます</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="dream.css" />
+    <link rel="stylesheet" href="title.css" />
+    <script src="phrase.js" defer></script>
+  </head>
+  <body>
+    <div id="app" data-screen="title">
+      <section class="screen poster hung on-right own-letters wide" id="title" aria-label="はじめの画面" style="--sheet: #f68aa1; --sheet-ink: #0f1014">
+        <div class="poster-head">
+          <h1>初夢は、作れます</h1>
+          <p>寝ている人の鼻に、おにぎり。<br />腹に、ねこ。<br />夢に、富士山。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="go"><b>夢を見せる</b><span id="goNote"></span></button>
+          <div class="poster-row">
+            <button class="poster-link" id="goList">夜をえらぶ</button>
+            <button class="poster-link" id="goFree">好きにさわる夜</button>
+            <button class="poster-link" id="goBook">見せた夢</button>
+            <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
+          </div>
+        </div>
+      </section>
+
+      <main id="play" aria-label="初夢は、作れます">
+        <header id="bar">
+          <button class="icon" id="home" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <strong id="count"></strong>
+          <button class="icon" id="sound" aria-label="音" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" /><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" /><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5" /></svg></button>
+        </header>
+        <div id="dream">
+          <div id="view" aria-hidden="true"></div>
+          <div id="wants"></div>
+          <p id="name"></p>
+          <svg id="edge" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24V8Q18-6 38 8Q62-8 88 8Q108-4 130 8Q158-10 184 8Q204-3 226 8Q252-8 278 8Q300-4 322 8Q346-8 368 8Q386-3 400 8V24Z" /></svg>
+          <svg id="side" viewBox="0 0 24 400" preserveAspectRatio="none" aria-hidden="true"><path d="M24 0H8Q-6 18 8 38Q-8 62 8 88Q-4 108 8 130Q-10 158 8 184Q-3 204 8 226Q-8 252 8 278Q-4 300 8 322Q-8 346 8 368Q-3 386 8 400H24Z" /></svg>
+        </div>
+        <div id="room"><p id="ask"></p><div id="bed" aria-hidden="true"></div></div>
+        <div id="foot">
+          <p id="left"></p>
+          <div id="tools" role="group" aria-label="寝ている人にすること"></div>
+          <div class="row" id="low">
+            <button class="btn" id="again">寝なおす</button>
+            <button class="btn" id="hint">ヒント</button>
+          </div>
+          <button class="btn main" id="next" hidden></button>
+        </div>
+      </main>
+      <p id="live" role="status" aria-live="polite"></p>
+      <div id="over" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle"></div></div>
+    </div>
+    <script type="module" src="game.js"></script>
+  </body>
+</html>

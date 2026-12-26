@@ -104,6 +104,7 @@ export const GAME_LETTERS = [
   { slug: 'wazato-maketa', file: 'potta', font: 'potta-one', weight: 400, more: said('wazato-maketa', ['index.html', 'game.js', 'stages.js', 'faces.js']) + '。、（）「」：' },
   { slug: 'ato-go-miri', file: 'lip', font: 'yusei-magic', weight: 400, more: said('ato-go-miri', ['index.html', 'game.js', 'stages.js']) + '.。、（）「」！' },
   { slug: 'otta-dake', file: 'klee-suuji', licence: 'klee', font: 'klee-one', part: 'latin', weight: 600, more: '0123456789=' },
+  { slug: 'hatsuyume', file: 'yume', font: 'kaisei-tokumin', weight: 800, more: onChips() },
   // The letters on the papers: whoever writes one of their own may use any hiragana.
   { slug: 'otta-dake', file: 'klee', font: 'klee-one', weight: 600, more: ALL_KANA.replace(/[ァ-ヴ]/g, '') + 'ー、。！？０１２３４５６７８９＋−×' + onPapers() + '仕事行食好' },
   { slug: 'otta-dake', file: 'kaku', font: 'zen-kaku-gothic-new', weight: 900, more: said('otta-dake', ['index.html', 'game.js', 'sheet.js']) + '今日は休みません。、「」：' },
@@ -151,6 +152,13 @@ function title(/** @type {string} */ slug, /** @type {string} */ font, /** @type
   const later = [html, ...files].flatMap((t) => [...t.matchAll(/class="(?:[^"]*\s)?btn[\s"][\s\S]*?<\/button>|<button class="btn[^\n]*|textContent = [^\n]*|(?:add|button)\([^\n]*/g)].map((m) => m[0])).join('');
   const words = [...html.matchAll(/class="poster-btn[^>]*><b[^>]*>(.*?)<\/b>/g)].map((m) => m[1].replace(/<[^>]*>/g, '')).join('');
   return { slug, file: 'title', font, weight, more: [...new Set(`0123456789はじめるつづきからもう一度${words}${LATER[slug] ?? ''}${AFTER[slug] ? AFTER[slug] + (later.match(/[\u3001-\u30ff\u4e00-\u9fff々！？]/g) ?? []).join('') : ''}`)].sort().join('') };
+}
+/** 初夢は、作れます: names, headings and buttons; what people say is set in the plain face. */
+function onChips() {
+  const read = (/** @type {string} */ f) => readFileSync(join(import.meta.dirname, '../../public/play/hatsuyume', f), 'utf8');
+  const names = [...read('logic.js').matchAll(/(?:name: |^  \w+: \[)'([^']*)'/gm), ...read('room.js').matchAll(/name: '([^']*)'/g)].map((m) => m[1]);
+  const put = [...read('game.js').matchAll(/<(h2|h3|b|button)\b.*?<\/\1>|\$\('(?:count|next|goNote)'\).*|<text.*/g)].map((m) => m[0]);
+  return [...new Set([...names, ...put, read('index.html').replace(/<!--.*?-->/g, '')].join('').match(/[ぁ-んァ-ヶー一-龥々]/g))].sort().join('') + '0123456789/、。！？「」　はじめての夢';
 }
 /** Only the Japanese letters, marks and figures that these files really say (comments left out). */
 /** たてに読むと: 手紙の本文・だれから、だけを明朝で組む */

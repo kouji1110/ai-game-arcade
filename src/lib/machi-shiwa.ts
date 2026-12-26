@@ -10,7 +10,7 @@ import { GLOW, INK, at, circ, land, line, lights, path, put, rect, words } from 
 
 type Empty = 'sakana' | 'tsuru' | 'mogura';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [600, 196, 'sakana'], [842, 196, 'mogura'], [1082, 196, 'tsuru'], [1320, 196, 'sakana'],
+  [1082, 196, 'tsuru'], [1320, 196, 'sakana'],
   [122, 456, 'tsuru'], [362, 456, 'sakana'], [600, 456, 'mogura'], [842, 456, 'tsuru'], [1082, 456, 'mogura'], [1320, 456, 'sakana'],
 ];
 const SPOTS = [122, 362, 600, 842, 1082, 1320].flatMap((x) => [[x, 196], [x, 456]] as const);
@@ -111,12 +111,30 @@ function heya(x: number, y: number) {
   put(line(`M${x + 8} ${y - 60}v11M${x + 14} ${y - 49}v14`, INK, 1.8) + path(`M${x - 4} ${y - 44}l5-7h14l5 7Z`, '#ffd21e'));
   lights.push(path(`M${x - 4} ${y - 44}h24l26 40H${x - 30}Z`, '#fff3c455') + path(`M${x - 4} ${y - 44}l5-7h14l5 7Z`, GLOW));
 }
+/** 初夢は、作れます: 屋根のない寝室。ふとんの上にねこ、頭の上に夢（のりを巻いた富士山） */
+function yume(x: number, y: number) {
+  put(rect(x - 78, y - 14, 156, 12, '#6f4d38', 3) + rect(x - 74, y - 26, 40, 13, '#fffdf6', 6) + circ(x - 52, y - 30, 11, '#f0c8a0') + path(`M${x - 56} ${y - 40}l5-9 5 9Z`, '#f0c8a0') + path(`M${x - 63} ${y - 32}q-2-10 8-10l-3 12Z`, INK) + line(`M${x - 50} ${y - 33}h5`, INK, 2));
+  put(path(`M${x - 38} ${y - 12}q0-20 24-22 44-10 78 6 12 6 12 16Z`, '#3f6fb5') + line(`M${x - 20} ${y - 28}q40-12 84 8M${x - 26} ${y - 18}q46-10 96 2`, '#8fb0dd', 2.5));
+  put(path(`M${x - 6} ${y - 36}q-2-15 16-15 20 0 24 15Z`, '#fffdf6') + path(`M${x - 14} ${y - 48}l3-7 5 5 6-1 5-4 1 8q0 9-10 9t-10-10Z`, '#fffdf6') + path(`M${x + 12} ${y - 51}q18 1 20 14-13 0-20-14Z`, '#33303f') + line(`M${x + 32} ${y - 38}q11-1 8-11`, '#33303f', 4));
+  put(circ(x - 44, y - 50, 3, '#fffdf6') + circ(x - 40, y - 59, 4.5, '#fffdf6') + path(`M${x - 36} ${y - 66}q-10-22 12-24 10-16 28-6 20-4 20 14 8 12-8 17-24 8-52-1Z`, '#f7a3b4'));
+  put(path(`M${x - 22} ${y - 65}q16-8 21-25 3-4 6 0 6 18 22 25Z`, '#2456b8') + path(`M${x - 6} ${y - 82}q4-6 5-8 3-4 6 0l5 8-4-1-4 4-4-4Z`, '#fffdf6') + rect(x - 5, y - 74, 14, 9, '#1c2b2a'));
+  lights.push(path(`M${x - 36} ${y - 66}q-10-22 12-24 10-16 28-6 20-4 20 14 8 12-8 17-24 8-52-1Z`, '#ffd9e055'));
+}
+/** あと何cm切れば、安く送れる？: 背をひくく切った段ボールの家。切った分は、となりにつんである */
+function hako(x: number, y: number) {
+  put(rect(x - 76, y - 50, 104, 50, '#d2a062') + rect(x - 76, y - 50, 104, 10, '#b98a54') + path(`M${x - 76} ${y - 50}l-12-17h50l8 17ZM${x + 28} ${y - 50}l14-17h-50l-8 17Z`, '#e0b478') + rect(x - 32, y - 50, 15, 18, '#f1ddb4'));
+  put(rect(x - 14, y - 30, 24, 30, '#7a4a2c', 2) + circ(x + 5, y - 14, 2, '#ffd21e') + rect(x - 66, y - 30, 26, 18, '#fffdf6', 2) + line(`M${x - 53} ${y - 30}v18M${x - 66} ${y - 21}h26`, '#7a4a2c', 2.5));
+  put(line(`M${x - 76} ${y - 54}V${y - 88}M${x + 28} ${y - 54}V${y - 76}`, '#d8472e', 2.5).replace('<path', '<path stroke-dasharray="4 5"'));
+  put(rect(x + 44, y - 9, 42, 9, '#b98a54') + rect(x + 47, y - 18, 38, 9, '#e0b478') + rect(x + 43, y - 27, 40, 9, '#c9975a'));
+  put(line(`M${x + 54} ${y - 32}l16-20M${x + 70} ${y - 32}l-16-20`, INK, 4) + circ(x + 51, y - 30, 4.5, '#d8472e') + circ(x + 73, y - 30, 4.5, '#d8472e'));
+  lights.push(rect(x - 66, y - 30, 26, 18, '#ffcf7a99', 2));
+}
 
 export function drawShiwa() {
   land(`<g transform="translate(-720)">${folds('wide', 720, 0, 560)}</g><g transform="translate(1440)">${folds('wide', 720, 0, 560)}</g>${folds('wide', 1440, 0, 560)}`);
   at();
   for (const [x, y] of SPOTS) hollow(x, y);
-  for (const [ref, x, y, draw] of [['game:otta-dake', 122, 196, otta], ['page:heya/', 362, 196, heya]] as const) {
+  for (const [ref, x, y, draw] of [['game:otta-dake', 122, 196, otta], ['page:heya/', 362, 196, heya], ['game:hatsuyume', 600, 196, yume], ['page:tools/hako/', 842, 196, hako]] as const) {
     at(ref);
     draw(x, y);
   }
