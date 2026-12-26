@@ -373,7 +373,7 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
-    // Beds of rock folded like paper (machi-shiwa.ts): eight hollows wait for a tenant (FREE).
+    // Beds of rock folded like paper (machi-shiwa.ts): hollows wait for a tenant (FREE).
     id: 'shiwa', name: '折れまがった地層', wide: true, sea: true, places: [
       { ref: 'game:otta-dake', spot: '手紙を屏風に折った店', x: L, y: UP },
       { ref: 'page:heya/', spot: '壁の1枚ない部屋', x: M, y: UP, label: 'あなたの部屋', kind: '使う' },
@@ -381,6 +381,8 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'page:tools/hako/', spot: '背の低い箱の家', x: TILE.w + L, y: UP, label: 'あと何cm切れば、安く送れる？', kind: '使う' },
       { ref: 'story:ashi-ga-ugokanai', spot: '壁に穴のある家', x: TILE.w + M, y: UP },
       { ref: 'page:lab/yukidama/', spot: '的が2つの雪合戦', x: TILE.w + R, y: UP, label: 'うまい妹と、雪玉110球', kind: '見る' },
+      { ref: 'art:mizutamari', spot: '家の映る駐車場', x: L, y: 456 },
+      { ref: 'page:tools/mukai/', spot: '紙が1枚の茶店', x: M, y: 456, label: '向かい合って書ける紙', kind: '使う' },
     ],
   },
   {

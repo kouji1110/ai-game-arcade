@@ -1,0 +1,74 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import ToolSheet from '../../components/ToolSheet.astro';
+import { TOOLS } from '../../lib/tools';
+
+const tool = TOOLS.find((t) => t.slug === 'mukai')!;
+const words = ['はい', 'いいえ', 'もう一回', 'ちょっと待って'];
+const sides = [
+  { side: 'far', who: '向かいの人' },
+  { side: 'near', who: '手前の人' },
+] as const;
+---
+
+<BaseLayout title={tool.title} description={tool.summary}>
+  <section class="mk" data-mk>
+    <div class="mk-table" aria-hidden="true">
+      <div class="mk-phone">
+        <p class="mk-half is-far"><span>お茶のむ？</span><span class="mk-reply">うん、あついの！</span></p>
+        <p class="mk-half"><span>お茶のむ？</span><span class="mk-reply">うん、あついの！</span></p>
+      </div>
+    </div>
+    <div class="mk-side">
+      <h1><span>向かい合って</span><span>書ける紙</span></h1>
+      <p class="mk-lead">書いた字が、向かいの人のほうを向きます。スマホを机に置いて、2人で指で書いてください。</p>
+      <button type="button" class="mk-go" data-mk-open>紙をひろげる</button>
+      <noscript><p>このページは、JavaScript を使える状態で開いてください。</p></noscript>
+    </div>
+  </section>
+
+  <ToolSheet slug="mukai" joined>
+    <h2>声が出せないとき、聞こえにくいとき</h2>
+    <p>耳の遠いおじいちゃんと。のどを痛めた日に。にぎやかな店で。寝た赤ちゃんの横で。画面を見せて、戻してもらって、また書いて、をくり返さずにすみます。</p>
+    <p>2人の前にあるのは、同じ1枚の紙です。どちらかが書くと、相手の前にも、読める向きで同じ字が出ます。2人いっしょに書いてもかまいません。手前の人は黒、向かいの人は青です。「1画もどす」は、押した人が書いた分だけを消します。まちがえて「新しい紙」にしたときも、すぐに「1画もどす」を押せば前の紙が戻ります。</p>
+    <p>書いたものは、どこにも残りません。「とじる」を押すと消えます。このサイトにも届きません。</p>
+  </ToolSheet>
+
+  <NextPicks current="tool:mukai" />
+
+  <div class="mk-desk" data-mk-desk role="dialog" aria-modal="true" aria-label="向かい合って書ける紙" tabindex="-1" hidden>
+    {
+      sides.map(({ side, who }) => (
+        <div class={`mk-seat is-${side}`} data-mk-seat={side} role="group" aria-label={who}>
+          <div class="mk-paper" data-mk-paper>
+            <canvas data-mk-ink />
+            <p class="mk-tip" data-mk-tip>ここに指で書く</p>
+            <p class="mk-shout" data-mk-shout hidden />
+          </div>
+          <div class="mk-words">
+            {words.map((w) => (
+              <button type="button" data-mk-word={w}>{w}</button>
+            ))}
+          </div>
+          <div class="mk-bar">
+            {side === 'near' && <button type="button" data-mk-close>とじる</button>}
+            <button type="button" data-mk-undo>1画もどす</button>
+            <button type="button" data-mk-new>新しい紙</button>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { startMukai } from '../../scripts/mukai';
+
+  onPage('tool-mukai', startMukai);
+</script>
+
+<style is:global>
+  @import '../../styles/tools-mukai.css';
+</style>

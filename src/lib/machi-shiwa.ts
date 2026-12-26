@@ -10,7 +10,7 @@ import { GLOW, INK, at, circ, land, line, lights, path, put, rect, words } from 
 
 type Empty = 'sakana' | 'tsuru' | 'mogura';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [122, 456, 'tsuru'], [362, 456, 'sakana'], [600, 456, 'mogura'], [842, 456, 'tsuru'], [1082, 456, 'mogura'], [1320, 456, 'sakana'],
+  [600, 456, 'mogura'], [842, 456, 'tsuru'], [1082, 456, 'mogura'], [1320, 456, 'sakana'],
 ];
 const SPOTS = [122, 362, 600, 842, 1082, 1320].flatMap((x) => [[x, 196], [x, 456]] as const);
 
@@ -147,11 +147,24 @@ function yukidama(x: number, y: number) {
   put(line(`M${x - 27} ${y - 26}l13-13`, '#e2543a', 6) + circ(x + 2, y - 60, 5, '#ffffff') + line(`M${x - 9} ${y - 55}l-7 4`, '#ffffff', 2.5) + [[-56, 4], [-48, 4], [-52, 10]].map(([dx, dy]) => circ(x + dx!, y - dy!, 4.5, '#e4ebee')).join(''));
 }
 
+/** 水たまり: 立っているのは駐車場の看板だけ。足もとの水に、さかさの家が映っている */
+function mizutamari(x: number, y: number) {
+  put(rect(x - 48, y - 84, 5, 66, '#8b949a') + rect(x - 62, y - 92, 33, 33, '#ffd21e', 3) + path(`M${x - 51} ${y - 65}v-21h8q8 0 8 7t-8 7h-4v7Z`, INK) + rect(x + 34, y - 58, 26, 40, '#d8472e', 3) + rect(x + 38, y - 53, 18, 19, '#fffdf6', 2));
+  put(path(`M${x - 84} ${y - 9}q4-13 38-12 60-5 104 1 28 1 26 11-4 9-44 9-70 5-104-1-22-1-20-8Z`, '#2456b8') + rect(x - 22, y - 19, 46, 9, '#ffcf7a') + path(`M${x - 30} ${y - 10}h62l-12 9h-38Z`, '#c8472e') + rect(x - 5, y - 19, 11, 9, '#7a4a2c') + circ(x - 56, y - 7, 4, '#fffdf6'));
+  put(circ(x + 8, y - 66, 8, SKIN[1]) + path(`M${x - 1} ${y - 67}a9 9 0 0 1 18 0q-9-6-18 0Z`, INK) + path(`M${x - 1} ${y - 24}l2-33h14l3 33Z`, '#2f7d83'));
+  lights.push(rect(x + 38, y - 53, 18, 19, '#dff3ff99', 2));
+}
+/** 向かい合って書ける紙: 1枚の大きな紙をはさんで、2人がおなじ時に書いている */
+function mukai(x: number, y: number) {
+  for (const [s, coat, skin] of [[-1, '#d8472e', SKIN[0]], [1, '#2f7a5f', SKIN[1]]] as const) put(rect(x + s * 64 - 13, y - 22, 26, 22, '#7a4a2c', 3) + path(`M${x + s * 78} ${y - 20}l${-s * 4}-34h${-s * 20}l${-s * 6} 34Z`, coat) + circ(x + s * 62, y - 64, 11, skin) + path(`M${x + s * 62 - 12} ${y - 65}a12 12 0 0 1 24 0q-12-8-24 0Z`, s < 0 ? INK : '#fffdf6') + line(`M${x + s * 60} ${y - 46}L${x + s * 34} ${y - 40}`, coat, 7) + line(`M${x + s * 34} ${y - 38}l${-s * 5}-14`, '#ffd21e', 4));
+  put(rect(x - 44, y - 34, 88, 7, '#b98a54') + rect(x - 36, y - 27, 6, 27, '#7a4a2c') + rect(x + 30, y - 27, 6, 27, '#7a4a2c') + rect(x - 30, y - 38, 60, 4, '#fffdf6'));
+  put(rect(x - 24, y - 90, 48, 30, '#fffdf6', 5) + line(`M${x - 17} ${y - 82}h20M${x - 17} ${y - 76}h13`, INK, 2.5) + line(`M${x + 17} ${y - 68}h-20`, '#2456b8', 2.5));
+}
 export function drawShiwa() {
   land(`<g transform="translate(-720)">${folds('wide', 720, 0, 560)}</g><g transform="translate(1440)">${folds('wide', 720, 0, 560)}</g>${folds('wide', 1440, 0, 560)}`);
   at();
   for (const [x, y] of SPOTS) hollow(x, y);
-  for (const [ref, x, y, draw] of [['game:otta-dake', 122, 196, otta], ['page:heya/', 362, 196, heya], ['game:hatsuyume', 600, 196, yume], ['page:tools/hako/', 842, 196, hako], ['story:ashi-ga-ugokanai', 1082, 196, ana], ['page:lab/yukidama/', 1320, 196, yukidama]] as const) {
+  for (const [ref, x, y, draw] of [['game:otta-dake', 122, 196, otta], ['page:heya/', 362, 196, heya], ['game:hatsuyume', 600, 196, yume], ['page:tools/hako/', 842, 196, hako], ['story:ashi-ga-ugokanai', 1082, 196, ana], ['page:lab/yukidama/', 1320, 196, yukidama], ['art:mizutamari', 122, 456, mizutamari], ['page:tools/mukai/', 362, 456, mukai]] as const) {
     at(ref);
     draw(x, y);
   }

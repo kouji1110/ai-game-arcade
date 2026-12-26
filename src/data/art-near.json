@@ -14,6 +14,7 @@
   "kumori-garasu": {"seed": 1226, "x": 0.72, "y": 0.4, "side": 0.45},
   "madogawa-no-seki": {"seed": 1226, "x": 0.5, "y": 0.5, "side": 0.6},
   "me-wo-tsuburu": {"seed": 42, "x": 0.25, "y": 0.69, "side": 0.48},
+  "mizutamari": {"seed": 1700, "x": 0.42, "y": 0.53, "side": 0.62, "still": true},
   "mumeito-sokuryozu": {"seed": 42, "x": 0.62, "y": 0.52, "side": 0.4},
   "nakunatta-kuni": {"seed": 1226, "x": 0.48, "y": 0.77, "side": 0.62},
   "neko-no-ue": {"seed": 1226, "x": 0.68, "y": 0.68, "side": 0.62},

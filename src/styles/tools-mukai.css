@@ -1,0 +1,234 @@
+/* ---------- 向かい合って書ける紙: one sheet on a table, seen from both ends ---------- */
+.mk {
+  --table: #20325c;
+  --near: #17161b;
+  --far: #1f55c4;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  height: calc(100svh - var(--head-top));
+  min-height: 560px;
+  margin-inline: calc(50% - 50vw);
+  padding: 22px 20px 26px;
+  overflow: hidden;
+  background: var(--table);
+  color: #fff;
+}
+.mk-table {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  min-height: 0;
+}
+.mk-phone {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 6px;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 11 / 13;
+}
+.mk-half {
+  display: grid;
+  align-content: center;
+  gap: 0.35em;
+  margin: 0;
+  padding: 0 8%;
+  border-radius: 14px;
+  background: #fbf9f2;
+  color: var(--near);
+  font-family: var(--display);
+  font-size: clamp(1.4rem, min(7.4vw, 4.6svh), 3.3rem);
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.mk-half.is-far {
+  rotate: 180deg;
+}
+.mk-reply {
+  color: var(--far);
+  text-align: right;
+}
+.mk-side {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.mk h1 {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(2rem, 9vw, 4.6rem);
+  line-height: 1.12;
+}
+.mk h1 span {
+  display: inline-block;
+}
+.mk-lead {
+  max-width: 24em;
+  margin: 0;
+  font-size: var(--fs-md);
+  line-height: 1.7;
+}
+.mk-go {
+  min-height: 56px;
+  padding: 0 34px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--hi);
+  color: var(--on-hi);
+  font: 800 var(--fs-lg) / 1 var(--display);
+  cursor: pointer;
+}
+@media (min-width: 900px) {
+  .mk {
+    grid-template-rows: 1fr;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 5vw;
+    align-items: center;
+    padding: 34px 6vw;
+  }
+  .mk-table {
+    height: 100%;
+  }
+  .mk-half {
+    font-size: clamp(1.4rem, min(3.6vw, 6svh), 3.6rem);
+  }
+  .mk-side {
+    justify-items: start;
+    gap: 20px;
+    text-align: left;
+  }
+}
+
+/* The sheet itself covers the whole screen, and is closed until somebody spreads it out. */
+.mk-desk {
+  --near: #17161b;
+  --far: #1f55c4;
+  position: fixed;
+  z-index: 200;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 4px;
+  background: #20325c;
+  color: #fff;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.mk-desk[hidden],
+.mk-desk [hidden] {
+  display: none;
+}
+.mk-seat {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  min-height: 0;
+  padding: 0 max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+}
+.mk-seat.is-far {
+  padding-bottom: max(8px, env(safe-area-inset-top));
+  rotate: 180deg;
+}
+.mk-paper {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #fbf9f2;
+  cursor: crosshair;
+  touch-action: none;
+}
+.mk-paper canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mk-tip,
+.mk-shout {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  pointer-events: none;
+}
+.mk-tip {
+  color: #6b6a70;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+.mk-shout {
+  background: var(--hi);
+  color: var(--on-hi);
+  font: 800 min(calc(84vw / var(--n, 6)), 22vh, 9rem) / 1 var(--display);
+  white-space: nowrap;
+}
+.mk-words,
+.mk-bar {
+  display: flex;
+  gap: 6px;
+  padding-top: 6px;
+}
+.mk-words button,
+.mk-bar button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--r-pill);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mk-words button {
+  background: #fbf9f2;
+  color: #17161b;
+}
+.mk-bar button {
+  background: #3b5086;
+  color: #fff;
+}
+.mk-desk button:focus-visible {
+  outline: 3px solid var(--hi);
+  outline-offset: 2px;
+}
+/* Low windows: everything to press in one row. */
+@media (max-height: 640px) {
+  .mk-seat {
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-columns: 1.3fr 1fr;
+    column-gap: 6px;
+  }
+  .mk-paper {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-height: 640px) and (max-width: 560px) {
+  .mk-words button:nth-child(n + 3) {
+    display: none;
+  }
+  .mk-words button,
+  .mk-bar button {
+    padding: 0 4px;
+    font-size: var(--fs-xs);
+  }
+}
+@media (min-width: 900px) {
+  .mk-words,
+  .mk-bar {
+    justify-content: center;
+  }
+  .mk-words button,
+  .mk-bar button {
+    flex: 0 1 190px;
+  }
+}

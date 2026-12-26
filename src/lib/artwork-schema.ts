@@ -33,6 +33,8 @@ export const artworkSchema = z.object({
     .optional(),
   /** The button that draws another number, where 「別の絵にする」 does not say what one gets. */
   another: z.string().min(1).max(14).optional(),
+  /** The number a first visit opens with, where most numbers say little by themselves (a number that is a year). */
+  first: z.number().int().min(1).max(9999).optional(),
   /** Traced from light, so it looks like a photograph: hung first in the gallery. */
   photo: z.boolean().default(false),
   /**

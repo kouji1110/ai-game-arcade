@@ -25,13 +25,13 @@ await new Promise((done) => server.listen(0, '127.0.0.1', done));
 const browser = await chromium.launch();
 const jobs = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(SPOTS);
 
-async function pictureOf(slug, seed) {
+async function pictureOf(slug, seed, still) {
   const work = JSON.parse(readFileSync(join(root, 'art', slug, 'work.json'), 'utf8'));
   if (work.prints) return sharp(join(root, 'art', slug, 'prints', `${String(seed).padStart(4, '0')}.jpg`)).toBuffer();
   const [w, h] = work.aspectRatio.split(':').map(Number);
   const width = w >= h ? 1000 : 750;
   const page = await browser.newPage({ viewport: { width, height: Math.round((width * h) / w) }, deviceScaleFactor: 3 });
-  await page.goto(`http://127.0.0.1:${server.address().port}/art/${slug}/?seed=${seed}`);
+  await page.goto(`http://127.0.0.1:${server.address().port}/art/${slug}/?seed=${seed}${still ? '&still' : ''}`);
   await page.waitForTimeout(3000);
   const shot = await page.screenshot();
   await page.close();
@@ -41,8 +41,8 @@ await Promise.all([0, 1, 2].map(async () => {
   while (jobs.length) {
     const slug = jobs.shift();
     if (!SPOTS[slug]) throw new Error(`no spot for ${slug}`);
-    const { seed, x, y, side: part } = SPOTS[slug];
-    const picture = await pictureOf(slug, seed);
+    const { seed, x, y, side: part, still } = SPOTS[slug];
+    const picture = await pictureOf(slug, seed, still);
     const { width, height } = await sharp(picture).metadata();
     const side = Math.round(width * part);
     const at = (middle, whole) => Math.round(Math.min(whole - side, Math.max(0, middle * whole - side / 2)));

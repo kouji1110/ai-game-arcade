@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>水たまり</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body { touch-action: manipulation; -webkit-user-select: none; user-select: none; font-family: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif; }
+  canvas { display: block; width: 100%; height: 100%; object-fit: contain; outline: none; cursor: pointer; transition: transform .8s cubic-bezier(.6, 0, .3, 1); }
+  canvas.over { transform: scaleY(-1); }
+  canvas:focus-visible { outline: 4px solid #ffe27a; outline-offset: -4px; }
+  @media (prefers-reduced-motion: reduce) { canvas { transition: none; } }
+  .b { position: absolute; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: #ffd31f; color: #14161a; font-family: inherit; font-size: 15px; font-weight: 800; line-height: 1; cursor: pointer; }
+  .b:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  #hint { position: absolute; margin: 0; padding: 9px 15px; border-radius: 999px; background: #14161ae0; color: #fff; font-weight: 700; font-size: 14px; pointer-events: none; transition: opacity .5s; white-space: nowrap; transform: translateX(-50%); }
+  #say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+</head>
+<body>
+<canvas id="c" role="img" tabindex="0" aria-label="夜の駐車場にできた水たまり。空き地のはずなのに、水には別の年の町が映っている。押すと、ほかの年に変わる"></canvas>
+<p id="hint">水たまりを押すと、別の年</p>
+<button class="b" id="flip" type="button" aria-pressed="false">さかさに見る</button>
+<p id="say" aria-live="polite"></p>
+<script src="scene.js"></script>
+<script>
+(() => {
+  'use strict';
+  const M = globalThis.MIZU, W = 960, H = 1280, TOP = 436, BASE = 0.34, NOW = 2026;
+  const q = new URLSearchParams(location.search), n = Number(q.get('seed'));
+  let year = Number.isInteger(n) && n >= 1 && n <= 9999 ? n : 1958;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, still = q.has('still'), fixed = Number(q.get('t')) || 6.6;
+  const $ = (id) => document.getElementById(id), canvas = $('c'), hint = $('hint'), flip = $('flip');
+  /** On a tall screen the picture goes on: more sky above (`over`), more ground below. `all` is the whole height; the 3:4 picture is 0–1 in the shader. */
+  let all = H, above = 0;
+  function measure() { const want = Math.round(Math.min(2120, Math.max(H, (W * innerHeight) / Math.max(1, innerWidth))) / 2) * 2, next = want < H * 1.06 ? H : want; if (next === all) return false; all = next; above = Math.min(380, Math.round((all - H) * 0.45)); canvas.width = W; canvas.height = all; return true; }
+  canvas.width = W; canvas.height = H; measure();
+  const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  let progs = null;
+  const gl = canvas.getContext('webgl', { preserveDrawingBuffer: true, antialias: false, alpha: false });
+
+  // ---- the sheets the water is mixed from ----
+  const town = sheet(M.W, M.H), tctx = town.getContext('2d'), top = sheet(W, TOP), dim = sheet(60, 27), walker = sheet(M.AW, M.AH), wctx = walker.getContext('2d'), paint = sheet(512, 160), pctx = paint.getContext('2d');
+  function sky() { top.height = TOP + above; M.paint(top.getContext('2d'), NOW, TOP + above - M.H); const d = dim.getContext('2d'); d.imageSmoothingQuality = 'high'; d.drawImage(top, 0, above, W, TOP, 0, 0, 60, 27); }
+  sky();
+  function number(y) { const c = pctx; c.fillStyle = '#000'; c.fillRect(0, 0, 512, 160); c.save(); if (canvas.classList.contains('over')) { c.translate(0, 160); c.scale(1, -1); } c.fillStyle = '#fff'; c.font = '900 172px "Arial Narrow","Helvetica Neue",Arial,"Hiragino Sans",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(y), 256, 88, 480); c.restore(); }
+
+  if (!gl) { all = H; above = 0; canvas.height = H; sky(); // No WebGL: the town alone, upside down below the car park.
+    const c = canvas.getContext('2d') ?? null; const plain = () => { if (!c) return; M.paint(tctx, year); c.fillStyle = '#23272f'; c.fillRect(0, 0, W, H); c.drawImage(top, 0, 0); c.save(); c.beginPath(); c.ellipse(480, 760, 440, 290, 0, 0, 7); c.clip(); c.translate(0, 436); c.scale(1, -1); c.drawImage(town, 0, -M.H); c.restore(); c.fillStyle = '#e8e8e0'; c.font = '900 120px sans-serif'; c.textAlign = 'center'; c.fillText(String(year), 480, 1210); };
+    plain(); canvas.addEventListener('click', () => { year = M.next(year, Math.random()); plain(); tell(); }); flip.addEventListener('click', turn); place(); addEventListener('resize', place); document.documentElement.dataset.ready = '1'; return;
+  }
+
+  const VERT = 'attribute vec2 a;varying vec2 p,s;uniform vec2 uView;void main(){s=vec2(a.x*.5+.5,.5-a.y*.5);p=vec2(s.x,s.y*uView.x-uView.y);gl_Position=vec4(a,0.,1.);}';
+  const HEAD = `
+precision highp float;
+varying vec2 p,s;   // p: the 3:4 picture is 0-1, s: the whole canvas is 0-1
+uniform highp vec2 uView;
+uniform sampler2D uTop,uDim,uA,uB,uWalk,uWave,uNum,uLand;
+uniform vec4 uRing;   // x, y, radius, on
+uniform vec4 uWho;    // x of the walker, half width, height, seen
+uniform float uT;
+const float B=${BASE.toFixed(3)},HZ=.2;
+float h1(vec2 v){v=fract(v*vec2(123.34,456.21));v+=dot(v,v+45.32);return fract(v.x*v.y);}
+float no(vec2 v){vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 v){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*no(v);v=v*2.03+7.1;a*=.5;}return s;}
+float blob(vec2 c,vec2 r){vec2 d=(p-c)/r;return exp(-dot(d,d));}
+`;
+  /** The ground never moves: it is mixed once (and again while its number runs) into a sheet, its last channel the depth of the water. */
+  const LAND = `${HEAD}
+/* How deep the water stands here: above nothing it is a puddle. */
+float water(vec2 g){
+  float m=1.35*blob(vec2(.47,.55),vec2(.40,.125))+1.1*blob(vec2(.60,.69),vec2(.31,.10))+.95*blob(vec2(.30,.44),vec2(.32,.06))+.7*blob(vec2(.74,.41),vec2(.24,.035))+.6*blob(vec2(.33,.75),vec2(.17,.045));
+  m+=.32*blob(vec2(.86,.845),vec2(.075,.018))*2.4+.75*blob(vec2(.10,.83),vec2(.06,.013));
+  return m-.47+(fbm(g*26.)-.5)*.55+(fbm(g*90.)-.5)*.16+(fbm(p*vec2(24.,60.))-.5)*.34*smoothstep(.7,.85,p.y);
+}
+void main(){
+  if(p.y<B){gl_FragColor=vec4(0.);return;}
+  float z=(B-HZ)/(p.y-HZ);
+  vec2 g=vec2((p.x-.5)*z*.75,z*1.15);                     // where on the ground
+  float dep=water(g),up=(p.y-B)*${(H / M.H).toFixed(5)};
+  float near=smoothstep(B,1.,p.y);
+  // asphalt: stones, tar, the wet film that carries the lights in streaks
+  float grain=no(p*vec2(960.,1280.)*mix(.8,.34,near)),stone=no(g*vec2(900.,700.)),big=fbm(g*34.);
+  float tone=mix(.5,grain*.62+stone*.38,mix(.35,1.,near));
+  vec3 asph=mix(vec3(.075,.084,.105),vec3(.225,.235,.255),pow(tone,1.8))*(.62+.62*big);
+  float film=smoothstep(-.62,-.02,dep);
+  vec3 st=texture2D(uDim,vec2(p.x+(grain-.5)*.035+(big-.5)*.04,1.-up*.72-(stone-.5)*.10)).rgb;
+  float lampY=exp(-pow((p.x-.17)*3.2,2.))*exp(-(p.y-B)*4.2),lampW=exp(-pow((p.x-.535)*3.6,2.))*exp(-(p.y-B)*4.8);
+  asph+=asph*(lampY*vec3(3.4,2.6,.7)+lampW*vec3(2.1,2.4,2.8));
+  asph*=mix(1.,.52,film);
+  asph+=st*st*(.16+.95*pow(grain,3.))*mix(.35,1.1,film);
+  // white paint: the lines of the space, and its number, which is the year
+  float lx=abs(abs(g.x)-.0655)/.75,wear=smoothstep(.30,.56,fbm(g*vec2(150.,110.)))*(.55+.45*grain);
+  float ln=smoothstep(.0072,.0060,lx)*smoothstep(.9,.8,z);
+  vec2 nv=vec2(g.x/.0560+.5,(.2150-z)/.0305);
+  float num=(nv.x>0.&&nv.x<1.&&nv.y>0.&&nv.y<1.)?texture2D(uNum,nv).r:0.;
+  asph=mix(asph,vec3(.80,.81,.76)*(.5+.5*tone)*mix(1.,.8,film),max(ln*.62,num*.96)*max(wear,num*.62));
+  gl_FragColor=vec4(asph,clamp((dep+.1)*2.,0.,1.));
+}`;
+  const FRAG = `${HEAD}
+vec3 mirrored(vec2 at,float high){
+  float up=high-.052;                                     // the old towns stand a step nearer, or their feet are never seen
+  vec2 uv=vec2(at.x,1.-max(up,.003));
+  vec3 a=texture2D(uA,uv).rgb;
+  if(uRing.w>.5){
+    float d=length((p-uRing.xy)*vec2(1.,1.9))-uRing.z+(no(p*18.)-.5)*.03;
+    a=mix(texture2D(uB,uv).rgb,a,smoothstep(-.012,.012,d));
+    a+=vec3(.75,.85,.95)*exp(-abs(d)*70.)*.45;
+  }
+  a*=mix(.42,1.,smoothstep(-.012,.004,up));
+  vec2 w=vec2((at.x-uWho.x)/uWho.y*.5+.5,1.-(up+.022)/uWho.z);
+  if(w.x>0.&&w.x<1.&&w.y>0.&&w.y<1.){vec4 k=texture2D(uWalk,w);a=a*(1.-k.a*uWho.w)+k.rgb*uWho.w;}
+  return a;
+}
+void main(){
+  if(p.y<B){vec3 c=texture2D(uTop,vec2(p.x,(p.y+uView.y)/(B+uView.y))).rgb;gl_FragColor=vec4(c*mix(.78,1.,smoothstep(0.,B,p.y)),1.);return;}
+  vec4 land=texture2D(uLand,vec2(s.x,1.-s.y));
+  vec3 asph=land.rgb;float dep=land.a*.5-.1,up=(p.y-B)*${(H / M.H).toFixed(5)},near=smoothstep(B,1.,p.y);
+  vec3 col=asph;
+  if(dep>-.05){
+    vec2 wv=(texture2D(uWave,p).rg-.5)*2.;
+    float calmly=smoothstep(0.,.22,dep);
+    vec2 sway=vec2(no(vec2(p.x*7.,p.y*46.+uT*.8))-.5,no(vec2(p.x*9.+4.,p.y*60.-uT*.7))-.5)*.0042*(1.+near*1.6);
+    vec2 off=wv*vec2(.055,.075)+sway;
+    vec3 r=mirrored(vec2(p.x+off.x,0.),clamp(up+off.y,.002,.998));
+    r=.86*r+.14*mirrored(vec2(p.x-off.x*.6,0.),clamp(up+off.y*1.7+.004,.002,.998));
+    r=pow(r,vec3(1.06))*mix(1.12,.98,near)+vec3(.012,.018,.028);
+    r+=vec3(.8,.9,1.)*max(0.,wv.y-wv.x*.4-.08)*.55;
+    vec3 bottom=asph*.55;
+    float cover=smoothstep(-.012,.055,dep);
+    col=mix(col*.55,mix(bottom,r,.80+.17*calmly),cover);
+    col+=vec3(.6,.7,.8)*exp(-pow((dep-.028)*55.,2.))*.16;   // the lip of the water
+  }
+  col*=1.-.30*pow(length((p-vec2(.5,.56))*vec2(.95,1.1)),2.4)*1.6;
+  gl_FragColor=vec4(col,1.);
+}`;
+  const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  let U, T, desk;
+  function setUp() {
+    const link = (frag) => { const p = gl.createProgram(); gl.attachShader(p, make(gl.VERTEX_SHADER, VERT)); gl.attachShader(p, make(gl.FRAGMENT_SHADER, frag)); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); return p; };
+    const prog = link(FRAG), ground = link(LAND); progs = { prog, ground };
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    U = Object.fromEntries(['uRing', 'uWho', 'uT', 'uA', 'uB'].map((k) => [k, gl.getUniformLocation(prog, k)]));
+    T = Object.fromEntries(['uTop', 'uDim', 'uA', 'uB', 'uWalk', 'uWave', 'uNum', 'uLand'].map((k, i) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); for (const [w, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, w, v); for (const p of [ground, prog]) { gl.useProgram(p); gl.uniform1i(gl.getUniformLocation(p, k), i); } return [k, i]; }));
+    room(); desk = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, desk); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, gl.getParameter(gl.TEXTURE_BINDING_2D), 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    view(); send('uTop', top); send('uDim', dim); M.paint(tctx, year); send('uA', town); send('uB', town); front = 'uA'; ring = null; lay(year);
+  }
+  const view = () => { for (const p of [progs.ground, progs.prog]) { gl.useProgram(p); gl.uniform2f(gl.getUniformLocation(p, 'uView'), all / H, above / H); } gl.viewport(0, 0, W, all); };
+  /** The sheet the ground is mixed into has the size of the canvas. */
+  const room = () => { gl.activeTexture(gl.TEXTURE0 + T.uLand); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, all, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); };
+  const send = (k, source) => { gl.activeTexture(gl.TEXTURE0 + T[k]); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, k === 'uWalk'); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source); };
+
+  /** Paints the number on the ground, then the ground. A texture may not be read while it is written, so its place is left empty meanwhile. */
+  function lay(y) { number(y); send('uNum', paint); gl.activeTexture(gl.TEXTURE0 + T.uLand); const land = gl.getParameter(gl.TEXTURE_BINDING_2D); gl.bindTexture(gl.TEXTURE_2D, null); gl.useProgram(progs.ground); gl.bindFramebuffer(gl.FRAMEBUFFER, desk); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, land); gl.useProgram(progs.prog); }
+
+  // ---- the skin of the water: a small sheet of heights, wide rings because it is seen from the side ----
+  const GW = 120, GH = 160; let hi = new Float32Array(GW * GH), lo = new Float32Array(GW * GH); const waves = new Uint8Array(GW * GH * 4).fill(128);
+  function drop(x, y, force, q = 2.2) { const cx = x * GW, cy = y * GH; for (let j = -6; j <= 6; j++) for (let i = -9; i <= 9; i++) { const X = Math.round(cx) + i, Y = Math.round(cy) + j; if (X > 0 && Y > 0 && X < GW - 1 && Y < GH - 1) hi[Y * GW + X] -= force * Math.exp(-((i / q) ** 2) - ((j / (q * 0.55)) ** 2)); } }
+  function ripple() {
+    for (let y = 1; y < GH - 1; y++) for (let x = 1; x < GW - 1; x++) { const i = y * GW + x; lo[i] = (2 * hi[i] - lo[i] + 0.34 * (hi[i - 1] + hi[i + 1] - 2 * hi[i]) + 0.13 * (hi[i - GW] + hi[i + GW] - 2 * hi[i])) * 0.982; } [hi, lo] = [lo, hi];
+    for (let y = 1; y < GH - 1; y++) for (let x = 1; x < GW - 1; x++) { const i = y * GW + x; waves[i * 4] = Math.max(0, Math.min(255, 128 + (hi[i + 1] - hi[i - 1]) * 127)); waves[i * 4 + 1] = Math.max(0, Math.min(255, 128 + (hi[i + GW] - hi[i - GW]) * 127)); }
+  }
+  const sendWaves = () => { gl.activeTexture(gl.TEXTURE0 + T.uWave); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, GW, GH, 0, gl.RGBA, gl.UNSIGNED_BYTE, waves); };
+
+  // ---- time ----
+  let front = 'uA', ring = null, clock = still ? fixed : 5.2, last = 0, raf = 0, seen = true, wasStamp = false, nextDrip = 2, frames = 0;
+  const SPAN = calm ? 0.01 : 1.5;
+  function step(dt) {
+    clock += dt;
+    if (ring) {
+      ring.t += dt; const u = Math.min(1, ring.t / SPAN); ring.r = 1.75 * u * u * 0.55 + 1.75 * u * 0.45; const shown = Math.round(ring.from + (year - ring.from) * (1 - (1 - u) ** 3)); if (shown !== ring.shown) { ring.shown = shown; lay(shown); }
+      if (u >= 1) { front = front === 'uA' ? 'uB' : 'uA'; lay(year); ring = null; }
+    }
+    const w = M.walk(clock, year); if (w.stamped && !wasStamp && !calm) { drop(w.x / M.W, BASE + 0.05, 1.5, 3); drop(w.x / M.W + 0.03, BASE + 0.065, 1, 2); } wasStamp = w.stamped;
+    nextDrip -= dt; if (nextDrip < 0 && !calm) { nextDrip = 1.6 + Math.random() * 3.4; drop(0.15 + Math.random() * 0.7, 0.42 + Math.random() * 0.35, 0.5, 1.5); }
+    if (!calm) ripple();
+  }
+  function draw() {
+    const w = M.actor(wctx, year, clock); send('uWalk', walker); sendWaves();
+    gl.uniform1i(U.uA, T[front]); gl.uniform1i(U.uB, T[front === 'uA' ? 'uB' : 'uA']);
+    gl.uniform4f(U.uRing, ring ? ring.x : 0, ring ? ring.y : 0, ring ? ring.r : 0, ring ? 1 : 0); gl.uniform4f(U.uWho, w.x / M.W, (M.AW * 1.3) / M.W / 2, (M.AH * 1.3) / M.H, ring ? Math.max(0, ring.t / SPAN * 2 - 1) : 1); gl.uniform1f(U.uT, clock);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  function tick(t) { raf = 0; if (gl.isContextLost()) return; if (t - last < 30) return wake(); const dt = last ? Math.min(0.06, (t - last) / 1000) : 0.033; last = t; step(dt); draw(); frames++; wake(); }
+  function wake() { if (!raf && !still && seen && !document.hidden) raf = requestAnimationFrame(tick); }
+
+  // ---- stamping in it ----
+  function tell() { $('say').textContent = `${year}年。${M.AGES[M.ageAt(year)].name}が映っています`; try { if (parent !== window) parent.postMessage({ artSeed: year }, location.origin); } catch { /* a page of its own */ } }
+  function go(to, x, y) {
+    if (ring) { front = front === 'uA' ? 'uB' : 'uA'; ring = null; } // stamped again before the last ring had reached the edge
+    const was = year; year = to; clock = 5.2 - (year % 7) + (M.LOOP * 0.24); if (clock < 0) clock += M.LOOP; const back = front === 'uA' ? 'uB' : 'uA'; M.paint(tctx, year); send(back, town); ring = { x, y, t: 0, r: 0, from: was, shown: was }; if (!calm) { drop(x, y, 2.6, 4); drop(x + 0.02, y + 0.01, 1.4, 2); }
+    hint.style.opacity = '0'; tell(); if (still) { step(SPAN); draw(); } else wake();
+  }
+  function turn() { const on = canvas.classList.toggle('over'); flip.setAttribute('aria-pressed', String(on)); flip.textContent = on ? 'もとに戻す' : 'さかさに見る'; if (progs) setTimeout(() => { if (!ring) lay(year); if (still) draw(); }, calm ? 0 : 330); }
+  const spot = (e) => { const b = canvas.getBoundingClientRect(), k = Math.min(b.width / W, b.height / all), x = (e.clientX - b.left - (b.width - W * k) / 2) / (W * k), v = (e.clientY - b.top - (b.height - all * k) / 2) / (all * k); return { x, y: ((canvas.classList.contains('over') ? 1 - v : v) * all - above) / H }; };
+  function place() { const k = Math.min(innerWidth / W, innerHeight / all), l = (innerWidth - W * k) / 2, t = (innerHeight - all * k) / 2; flip.style.right = `${l + 12}px`; flip.style.top = `${t + 12}px`; hint.style.left = `${innerWidth / 2}px`; hint.style.top = `${t + (above + H * 0.755) * k}px`; }
+  let down = null;
+  canvas.addEventListener('pointerdown', (e) => { const s = spot(e); if (s.x < 0 || s.x > 1 || s.y < -above / H || s.y > (all - above) / H) return; down = { ...s, far: 0, lx: s.x, ly: s.y }; });
+  canvas.addEventListener('pointermove', (e) => { const s = spot(e); if (s.y < BASE || s.y > 1 || s.x < 0 || s.x > 1 || calm) return; if (down) down.far = Math.max(down.far, Math.hypot(s.x - down.x, s.y - down.y)); if (down || e.pointerType === 'mouse') drop(s.x, s.y, down ? 0.4 : 0.1, 1.5); });
+  canvas.addEventListener('pointerup', () => { if (down && down.far < 0.03) go(M.next(year, Math.random()), down.x, Math.min(0.95, Math.max(BASE + 0.05, down.y))); down = null; }); canvas.addEventListener('pointercancel', () => { down = null; });
+  canvas.addEventListener('keydown', (e) => { const by = { ArrowLeft: -10, ArrowRight: 10 }[e.key]; if (by) go(Math.min(9999, Math.max(1, year + by)), 0.5, 0.6); else if (e.key === 'Enter' || e.key === ' ') go(M.next(year, Math.random()), 0.5, 0.6); else return; e.preventDefault(); });
+  flip.addEventListener('click', turn); addEventListener('resize', () => { if (measure()) { sky(); view(); room(); send('uTop', top); send('uDim', dim); lay(ring ? ring.shown : year); draw(); } place(); }); place();
+  canvas.addEventListener('webglcontextlost', (e) => e.preventDefault()); canvas.addEventListener('webglcontextrestored', () => { setUp(); wake(); });
+  document.addEventListener('visibilitychange', wake); if ('IntersectionObserver' in window) new IntersectionObserver((l) => { seen = l.at(-1).isIntersecting; wake(); }).observe(canvas);
+  if (still) { hint.hidden = true; flip.hidden = true; }
+  setUp(); draw(); document.documentElement.dataset.ready = '1'; setTimeout(() => { hint.style.opacity = '0'; }, 9000); wake();
+})();
+</script>
+</body>
+</html>
