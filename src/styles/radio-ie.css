@@ -39,7 +39,7 @@
   background: var(--hi);
   color: var(--on-hi);
   font: inherit;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -358,7 +358,7 @@
 .radio-about summary {
   min-height: 44px;
   padding: 10px 0;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 

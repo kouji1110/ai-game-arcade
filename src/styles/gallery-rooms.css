@@ -217,9 +217,9 @@
 
 .gal-plate b {
   display: block;
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.4;
 }
 
@@ -390,9 +390,9 @@
 
   .gal-tab b,
   .gal-next b {
-    font-family: var(--display);
+    font-family: var(--sans);
     font-size: var(--fs-base);
-    font-weight: 800;
+    font-weight: 700;
   }
 
   .gal-tab span,

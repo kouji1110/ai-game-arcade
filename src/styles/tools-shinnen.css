@@ -48,8 +48,8 @@
   line-height: 1.45;
 }
 .sn-status {
-  font-family: var(--display);
-  font-weight: 800;
+  font-family: var(--sans);
+  font-weight: 700;
   line-height: 1.25;
   text-shadow: 0 0 10px #030f18, 0 0 4px #030f18;
 }
@@ -122,7 +122,7 @@
   background: #e8e9ee;
   color: #0f1014;
   font: inherit;
-  font-weight: 800;
+  font-weight: 700;
 }
 .sn-play,
 .sn-back {
@@ -150,7 +150,7 @@
   left: calc(8px + var(--k, 0) * (100% - 16px));
   translate: -50% 0;
   font-size: var(--fs-2xs);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
   pointer-events: none;
 }
@@ -289,6 +289,10 @@
     margin-top: 0;
     font-size: var(--fs-sm);
   }
+  /* Room for the longest day, 「12月31日 23:58」: on the very night this page is for, the list used to cover the clock. */
+  .sn-time {
+    flex: 1 0 10.5rem;
+  }
   .sn-time span {
     width: 100%;
   }
@@ -375,7 +379,7 @@
   background: #ffe500;
 }
 .sn-who {
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.5;
 }
 .sn-say {
@@ -395,6 +399,6 @@
 }
 .sn-facts b {
   display: block;
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-lg);
 }

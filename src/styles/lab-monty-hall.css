@@ -28,7 +28,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .mh-car {
@@ -113,7 +113,7 @@
   background: #0f1014;
   color: #fff;
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
   white-space: nowrap;
 }
 

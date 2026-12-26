@@ -60,9 +60,9 @@
 }
 
 .here-dots b {
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .here-line {
@@ -89,7 +89,7 @@
 .here-said {
   margin: 0;
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
@@ -101,7 +101,7 @@
   background: var(--hi);
   color: var(--on-hi);
   font-size: var(--fs-2xs);
-  font-weight: 800;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -135,9 +135,9 @@
   border-radius: var(--r-pill);
   background: var(--hi);
   color: var(--on-hi);
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-md);
-  font-weight: 800;
+  font-weight: 700;
   word-break: auto-phrase;
   --ph: 1;
   text-align: center;

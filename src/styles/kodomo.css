@@ -131,7 +131,7 @@
   background: var(--hi);
   color: var(--on-hi);
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.2;
   white-space: nowrap;
   transition: transform 0.15s var(--ease);
@@ -265,7 +265,7 @@
 }
 .ki-all b {
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.35;
 }
 

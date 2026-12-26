@@ -101,7 +101,7 @@
 }
 
 .kr-big span {
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .kr-keys {
@@ -137,7 +137,7 @@
 
 .kr-ways dt {
   color: var(--text);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .kr-ways dd {

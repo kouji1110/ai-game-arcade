@@ -6,7 +6,7 @@
   background: var(--ink);
   color: #fff;
   border-radius: var(--r-md);
-  font-family: var(--display);
+  font-family: var(--sans);
   font-weight: 700;
   font-size: var(--fs-md);
   line-height: 1.6;

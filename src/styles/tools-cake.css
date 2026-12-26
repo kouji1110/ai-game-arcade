@@ -62,10 +62,10 @@
 
 /* ---- the words on the cloth ---- */
 .ct-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px 4px; }
-.ct-head .back a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: var(--r-pill); background: var(--cream); color: var(--ink); font-size: var(--fs-sm); font-weight: 800; text-decoration: none; white-space: nowrap; }
+.ct-head .back a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: var(--r-pill); background: var(--cream); color: var(--ink); font-size: var(--fs-sm); font-weight: 700; text-decoration: none; white-space: nowrap; }
 .ct-head h1 { margin: 0; font-size: var(--fs-md); word-break: auto-phrase; --ph: 1; }
 .ct-says { padding: 2px 16px 0; }
-.ct-whose { font-size: var(--fs-sm); font-weight: 800; }
+.ct-whose { font-size: var(--fs-sm); font-weight: 700; }
 .ct-headline { font-family: var(--display); font-size: clamp(1.7rem, 8.4vw, 2.5rem); font-weight: 800; line-height: 1.15; }
 .ct-headline em { padding: 0 0.12em; background: var(--hi); font-style: normal; }
 .ct-fit { margin: 8px 10px 14px; pointer-events: none; }
@@ -75,27 +75,27 @@
 .ct-foot { grid-row: 4; grid-column: 1; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--cream); }
 .ct-caption { display: grid; align-content: center; min-height: 3.2em; padding: 8px 16px 2px; font-size: var(--fs-sm); font-weight: 700; line-height: 1.5; word-break: auto-phrase; --ph: 1; }
 .ct-stages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px 12px; }
-.ct-stages button { min-width: 0; min-height: 44px; padding: 0; border: 0; border-top: 5px solid #dccfb0; background: none; color: var(--ink); font: inherit; font-size: var(--fs-sm); font-weight: 800; }
+.ct-stages button { min-width: 0; min-height: 44px; padding: 0; border: 0; border-top: 5px solid #dccfb0; background: none; color: var(--ink); font: inherit; font-size: var(--fs-sm); font-weight: 700; }
 .ct-stages button[data-done] { border-color: var(--ink); }
 .ct-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.15fr); gap: 6px; padding: 4px 12px 14px; }
 .ct-bar > * { min-height: 56px; border-radius: var(--r-md); }
 .ct-bar button { border: 0; color: var(--ink); font: inherit; }
 .ct-which { display: grid; align-content: center; padding: 4px; background: #efe6d1; line-height: 1.3; }
 .ct-which small { font-size: var(--fs-2xs); font-weight: 700; }
-.ct-which b { font-family: var(--display); font-size: var(--fs-sm); white-space: nowrap; }
+.ct-which b { font-family: var(--sans); font-size: var(--fs-sm); white-space: nowrap; }
 .ct-many { display: grid; grid-template-columns: 42px auto 42px; align-items: center; background: #efe6d1; text-align: center; }
 .ct-many button { height: 100%; background: none; font-size: var(--fs-xl); font-weight: 800; }
 .ct-many button:disabled { opacity: 0.3; }
-.ct-many output { min-width: 2.2em; font-family: var(--display); font-size: var(--fs-lg); font-weight: 800; white-space: nowrap; }
+.ct-many output { min-width: 2.2em; font-family: var(--sans); font-size: var(--fs-lg); font-weight: 700; white-space: nowrap; }
 .ct-bar .ct-go { padding: 0 4px; background: var(--hi); font-size: clamp(0.8rem, 3.9vw, 1rem); font-weight: 800; white-space: nowrap; }
-.ct-try { justify-self: center; min-height: 44px; padding: 0 16px; margin: -8px 0 6px; border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--fs-sm); font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
+.ct-try { justify-self: center; min-height: 44px; padding: 0 16px; margin: -8px 0 6px; border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--fs-sm); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 
 /* ---- the tray: which cake ---- */
 .ct-tray { grid-row: 4; grid-column: 1; align-self: end; display: grid; gap: 10px; padding: 14px 14px 18px; border-radius: var(--r-lg) var(--r-lg) 0 0; background: var(--cream); }
 .ct[data-picking] .ct-foot { visibility: hidden; }
 .ct-tray-top { display: flex; align-items: center; justify-content: space-between; }
 .ct-tray h2 { margin: 0; font-size: var(--fs-md); }
-.ct-tray button { border: 0; color: var(--ink); font: inherit; font-weight: 800; }
+.ct-tray button { border: 0; color: var(--ink); font: inherit; font-weight: 700; }
 .ct-tray-top button { min-height: 44px; padding: 0 18px; border-radius: var(--r-pill); background: var(--hi); font-size: var(--fs-sm); }
 .ct-sizes { display: grid; grid-template-columns: repeat(4, 1fr); align-items: end; gap: 6px; }
 .ct-sizes button { display: grid; justify-items: center; align-content: end; gap: 5px; height: 96px; padding: 6px 0; border-radius: var(--r-md); background: #f3ebd8; font-size: var(--fs-sm); line-height: 1.2; }
@@ -103,8 +103,8 @@
 .ct-sizes small { display: block; font-size: var(--fs-2xs); }
 .ct-tray [aria-pressed='true'] { background: var(--hi); }
 .ct-nums { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-.ct-nums label { display: grid; gap: 2px; font-size: var(--fs-xs); font-weight: 800; }
-.ct-nums input { width: 100%; min-width: 0; height: 48px; padding: 0; border: 2px solid var(--ink); border-radius: 8px; background: #fff; color: var(--ink); font-family: var(--display); font-size: var(--fs-lg); font-weight: 800; text-align: center; }
+.ct-nums label { display: grid; gap: 2px; font-size: var(--fs-xs); font-weight: 700; }
+.ct-nums input { width: 100%; min-width: 0; height: 48px; padding: 0; border: 2px solid var(--ink); border-radius: 8px; background: #fff; color: var(--ink); font-family: var(--sans); font-size: var(--fs-lg); font-weight: 700; text-align: center; }
 .ct-nums [aria-invalid] { border-color: #c63a2e; }
 .ct .ct-error { color: #a52312; font-size: var(--fs-sm); font-weight: 700; }
 .ct-birthday { min-height: 48px; border-radius: var(--r-pill); background: #f3ebd8; font-size: var(--fs-sm); }
@@ -160,7 +160,7 @@
 }
 .ck-label {
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
   word-break: auto-phrase;
   --ph: 1;
 }

@@ -48,9 +48,9 @@
 }
 
 .tb-band b {
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.45;
   word-break: auto-phrase;
   --ph: 1;
@@ -73,7 +73,7 @@
   padding: 2px 9px 0;
   background: var(--band);
   font-size: var(--fs-xs);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 /* Whoever has read a book has taken its band off. */
@@ -84,9 +84,9 @@
 .tb a > strong {
   display: block;
   margin-top: 11px;
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.35;
 }
 

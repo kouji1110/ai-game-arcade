@@ -10,7 +10,7 @@ const films = [
   ...Object.values(FILMS)
     .toReversed()
     .map((film) => ({ href: filmPath(base, film.slug), poster: filmPosterPath(base, film.slug), title: film.title, text: film.pitch, length: clock(filmLength(film)) })),
-  { href: paradePath(base), poster: filmPosterPath(base, 'hayaokuri'), title: 'みんなの一生、早送り', text: '全員が同じ道を歩きながら、年をとっていきます。', length: '約3分' },
+  { href: paradePath(base), poster: filmPosterPath(base, 'hayaokuri'), title: 'みんなの一生、早送り', text: '全員が同じ道を歩きながら、年をとっていきます。', length: '約4分半' },
 ];
 ---
 

@@ -78,8 +78,8 @@
 .tools-size button {
   padding: 0;
   background: transparent;
-  font-family: var(--display);
-  font-weight: 800;
+  font-family: var(--sans);
+  font-weight: 700;
 }
 
 .tools-size button[data-size='-1'] {
@@ -305,7 +305,7 @@ body:has(.paper) .site-header {
 
 .story-body > p:has(> strong:first-child) > strong:first-child {
   font-family: var(--sans);
-  font-weight: 800;
+  font-weight: 700;
   font-feature-settings: 'palt' 1;
   color: var(--text);
 }
@@ -528,13 +528,13 @@ body:has(.paper) .site-header {
 
 .hour-strip .hs-name {
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .hour-strip .hs-range {
   grid-column: 1 / -1;
   grid-row: 2;
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-2xs);
   font-weight: 700;
   font-variant-numeric: tabular-nums;

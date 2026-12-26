@@ -166,7 +166,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'page:radio/hako', min: 15, feel: 'watch', say: { hitori: '50通のおたよりを新しいほうから。ながら聞きに向いています。', futari: 'クイズは答えが先に出ます。問題を当てっこしながら聞きます。' } },
   { ref: 'page:radio/hanbun', min: 8, feel: 'watch', say: { hitori: '電話を片方だけ聞いて、何の話かを考えます。', futari: 'スマホを2台ならべると、2台で1本の電話になります。', minna: '半分の人は川のこっち、半分は川のむこうを聞いて、何の話かを言いあいます。' } },
   { ref: 'page:nikki', min: 3, feel: 'read', say: { hitori: '1日先にいる人から、1ページ。返事はあした読めます。', futari: '答えは相談して1つに。あした、またいっしょに開きます。', kodomo: 'かいた生きものが次の日から長ぐつで歩きます。' } },
-  { ref: 'page:shinbun', min: 2, feel: 'read', say: { hitori: '町の一面を読んで、つづきを投票で決めます。', minna: '1人が記事を読みあげて、投票は手をあげて決めます。' } },
+  { ref: 'page:shinbun', min: 2, feel: 'read', say: { hitori: '町の一面を読んで、つづきを投票で決めます。', minna: '1人が記事を読みあげて、投票は手をあげて決めます。' }, then: { from: '2027-01-01', say: { hitori: '10日で終わった町の新聞です。一面は、読んだ人の投票で決まりました。', minna: '1人が記事を読みあげて、次の一面をみんなで当てます。' } } },
   // ---- さわる絵
   { ref: 'art:kumori-garasu', min: 2, feel: 'touch', say: { hitori: 'くもった窓を指でふくと、外のバス停が見えます。', kodomo: '窓に指でおえかき。ふいた所からバスが見えます。', futari: '1人が指で描いて、くもる前にもう1人が当てます。' } },
   { ref: 'art:shiranai-teiryujo', min: 3, feel: 'watch', say: { hitori: '時刻表をすみまで読んで、気になる1本を押します。', futari: '番号を言いあって、住むならどっちの町かを決めます。' } },

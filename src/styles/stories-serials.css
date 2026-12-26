@@ -50,6 +50,8 @@
 }
 
 .sr-say h3 {
+  font-family: var(--display);
+  font-weight: 800;
   margin: 0;
   font-size: clamp(1.7rem, 2.7vw, 2.6rem);
   line-height: 1.25;
@@ -79,7 +81,7 @@
   justify-content: space-between;
   min-height: 48px;
   border-top: 2px solid var(--t);
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   list-style: none;
 }
@@ -135,9 +137,9 @@
 }
 
 .sr-no {
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 

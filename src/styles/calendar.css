@@ -56,7 +56,7 @@
   background: #17171a;
   color: #fff;
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
   pointer-events: auto;
@@ -127,7 +127,7 @@
   color: #fff;
   font: inherit;
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -164,9 +164,9 @@
 }
 
 .cal-said strong {
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-md);
-  font-weight: 800;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -182,9 +182,9 @@
 }
 
 .cal-turn strong {
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .cal-own {

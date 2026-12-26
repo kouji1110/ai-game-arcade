@@ -104,7 +104,7 @@ body:has(.mu) .live {
   background: var(--hi);
   color: var(--on-hi);
   font: inherit;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 48px;
   white-space: nowrap;
   cursor: grab;
@@ -326,7 +326,7 @@ body:has(.mu) .live {
   margin-top: 6px;
   min-height: 44px;
   line-height: 44px;
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 6px;
@@ -416,7 +416,7 @@ body:has(.mu) .live {
   background: var(--ink);
   color: var(--on-ink);
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 46px;
   pointer-events: none;
   transition: opacity 0.25s;

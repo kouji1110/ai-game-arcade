@@ -172,9 +172,9 @@
   align-items: baseline;
   gap: 10px;
   color: oklch(0.86 0.09 var(--hue));
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .fu-who small {

@@ -45,7 +45,7 @@
   background: var(--hi);
   color: var(--on-hi);
   font-size: var(--fs-md);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   transition: transform 0.25s var(--ease);
 }
@@ -72,9 +72,9 @@
   min-height: 48px;
   padding: 0 18px;
   border-radius: var(--r-md);
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-md);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
   color: var(--text);
   text-decoration: none;
@@ -771,9 +771,9 @@ html[data-text='large'] .live-next {
 
 .town-say {
   margin: 0;
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.5;
 }
 
@@ -855,9 +855,9 @@ html[data-text='large'] .live-next {
 
 .footer-say {
   margin: 0;
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-md);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.5;
 }
 

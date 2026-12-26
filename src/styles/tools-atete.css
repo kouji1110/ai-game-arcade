@@ -21,12 +21,12 @@
 .at :is(button, a, input):focus-visible { outline: 3px solid var(--at-ink); outline-offset: 2px; }
 
 .at-top { grid-area: top; display: flex; align-items: center; gap: 12px; }
-.at-top a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: var(--r-pill); background: rgba(0, 0, 0, 0.22); color: inherit; font-size: var(--fs-sm); font-weight: 800; text-decoration: none; white-space: nowrap; }
+.at-top a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: var(--r-pill); background: rgba(0, 0, 0, 0.22); color: inherit; font-size: var(--fs-sm); font-weight: 700; text-decoration: none; white-space: nowrap; }
 .is-light .at-top a { background: rgba(255, 255, 255, 0.5); }
 .at-top h1 { font-size: var(--fs-md); line-height: 1.35; word-break: auto-phrase; --ph: 1; }
 
 .at-head { grid-area: head; display: grid; align-content: center; gap: 4px; min-height: 6.8rem; padding: 10px 0 0; text-align: center; word-break: auto-phrase; --ph: 1; }
-.at-step { font-size: var(--fs-base); font-weight: 800; line-height: 1.4; }
+.at-step { font-size: var(--fs-base); font-weight: 700; line-height: 1.4; }
 .at-head h2 { font-size: clamp(1.55rem, 1rem + 2.7vw, 3rem); line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; }
 .at-sub { font-weight: 700; line-height: 1.5; }
 
@@ -34,12 +34,12 @@
 .at-picture svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 .at-happen { grid-area: happen; justify-self: center; display: grid; gap: 4px; max-width: 34rem; margin-top: 6px; padding: 12px 18px 14px; border-radius: var(--r-md); background: #fffdf6; color: #22202a; word-break: auto-phrase; --ph: 1; animation: at-in 0.4s var(--ease); }
-.at-where { font-size: var(--fs-sm); font-weight: 800; }
+.at-where { font-size: var(--fs-sm); font-weight: 700; }
 .at-say { font-size: var(--fs-lg); font-weight: 700; line-height: 1.6; }
 
 .at-table { grid-area: table; display: flex; justify-content: center; gap: 12px; padding-top: 8px; }
 .at-seat { flex: 0 1 190px; min-width: 0; text-align: center; }
-.at-seat > p { font-size: var(--fs-sm); font-weight: 800; }
+.at-seat > p { font-size: var(--fs-sm); font-weight: 700; }
 .at-slot { position: relative; display: grid; align-items: end; aspect-ratio: 200 / 124; }
 .at-slot b { display: grid; place-items: center; min-height: 44%; margin: 0 9% 8%; padding: 4px 6px; border-radius: 3px; background: #fff; color: #22202a; font-size: var(--fs-md); line-height: 1.3; word-break: auto-phrase; --ph: 1; opacity: 0; transition: opacity 0.15s 0.15s; }
 .at-seat.is-up b { opacity: 1; }
@@ -48,12 +48,12 @@
 
 .at-act { grid-area: act; display: grid; gap: 8px; justify-items: center; padding-top: 12px; }
 .at-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(100%, 40rem); }
-.at-choices button { min-height: 62px; padding: 8px 10px; border: 0; border-radius: var(--r-md); background: #fffdf6; color: #22202a; font-weight: 800; line-height: 1.35; word-break: auto-phrase; --ph: 1; box-shadow: none; }
+.at-choices button { min-height: 62px; padding: 8px 10px; border: 0; border-radius: var(--r-md); background: #fffdf6; color: #22202a; font-weight: 700; line-height: 1.35; word-break: auto-phrase; --ph: 1; box-shadow: none; }
 .at-choices button:active { transform: scale(0.97); }
-.at .at-main { min-width: min(100%, 20rem); min-height: 56px; font-size: var(--fs-lg); font-weight: 800; }
+.at .at-main { min-width: min(100%, 20rem); min-height: 56px; font-size: var(--fs-lg); font-weight: 700; }
 .at-words { position: relative; width: fit-content; padding: 8px 16px; border-radius: var(--r-md); background: rgba(0, 0, 0, 0.22); font-size: var(--fs-sm); font-weight: 700; line-height: 1.5; white-space: pre-line; }
 .is-light .at-words { background: rgba(255, 255, 255, 0.5); }
-.at .at-beside { min-width: min(100%, 20rem); min-height: 48px; border: 0; border-radius: var(--r-pill); background: #fffdf6; color: #22202a; font-weight: 800; }
+.at .at-beside { min-width: min(100%, 20rem); min-height: 48px; border: 0; border-radius: var(--r-pill); background: #fffdf6; color: #22202a; font-weight: 700; }
 .at-small { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; }
 .at-small button { min-height: 44px; padding: 0 6px; border: 0; background: none; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 0.25em; }
 .at-note { font-size: var(--fs-sm); font-weight: 700; line-height: 1.5; text-align: center; }

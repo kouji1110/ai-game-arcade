@@ -14,7 +14,7 @@ export const TOOL_EXAMPLES: Readonly<Record<string, ToolExample>> = {
   kiriban: { put: '1999年8月22日生まれ', get: '9億秒は2028年2月27日' },
   warikan: { put: '4人で18,340円', get: '飲まない人は2,800円' },
   gyakusan: { put: '8時半に着きたい朝', get: '6時44分に起きる' },
-  'aruku-nenga': { put: 'おばあちゃんにリンクを送る', get: '羊が歩いて元日にとどける' },
+  'aruku-nenga': { put: 'おばあちゃんにリンクを送る', get: '羊が歩いて朝7時にとどける' },
   nenga: { put: '2027匹に1匹だけかくす', get: 'もらった人がさがして遊ぶ' },
   otoshidama: { put: '中2と小4と年長の子', get: '合計8,500円' },
   kagu: { put: '幅2mのソファを買う', get: '玄関で引っかかる' },

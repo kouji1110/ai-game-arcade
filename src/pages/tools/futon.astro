@@ -34,7 +34,7 @@ const kinds: Kind[] = ['a', 'k', 'b'];
         <div class="ft-bar" role="group" aria-label="置き方を変える">
           <button type="button" class="ft-act" data-alt><span>別の<br />置き方</span><small data-alt-n></small></button>
           <button type="button" class="ft-act" data-head><span>頭の<br />向き</span><small data-head-n>おまかせ</small></button>
-          <button type="button" class="ft-act" data-overlap aria-pressed="false"><span>少し<br />重ねる</span><small>いまはなし</small></button>
+          <button type="button" class="ft-act" data-overlap aria-pressed="false"><span>少し<br />重ねる</span><small>いまなし</small></button>
         </div>
       </div>
 
@@ -301,7 +301,7 @@ const kinds: Kind[] = ['a', 'k', 'b'];
       q<HTMLButtonElement>('[data-alt]').disabled = solved.layouts.length < 2;
       q('[data-head-n]').textContent = ['おまかせ', 'ぎゃく向き', '左・上へ', '右・下へ'][state.head]!;
       q('[data-overlap]').setAttribute('aria-pressed', String(state.overlap));
-      q('[data-overlap] small').textContent = state.overlap ? '10cmまで' : 'いまはなし';
+      q('[data-overlap] small').textContent = state.overlap ? '10cmまで' : 'いまなし';
       night();
       if (!l) q('[data-who]').replaceChildren();
 

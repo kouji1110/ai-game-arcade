@@ -209,7 +209,7 @@
   background: color-mix(in srgb, var(--ink) 80%, transparent);
   color: #f3f4f6;
   font: inherit;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -273,7 +273,7 @@
 .film-words summary {
   min-height: 48px;
   align-content: center;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -296,7 +296,7 @@
   background: none;
   color: var(--pc-ink);
   font: inherit;
-  font-weight: 800;
+  font-weight: 700;
   text-align: left;
   text-decoration: underline;
   text-underline-offset: 0.2em;

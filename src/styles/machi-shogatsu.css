@@ -124,7 +124,7 @@
   background: var(--hi);
   color: var(--on-hi);
   font-size: var(--fs-md);
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: none;
 }
 .pass-sign .pass-today::after {

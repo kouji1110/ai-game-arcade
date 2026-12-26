@@ -54,7 +54,7 @@ const uso = publishedUso()[0];
     {
       days.map(({ ymd, opening, work }, i) => work && (
         <a class:list={['hr-open', `is-${inkOn(opening.ground)}`]} style={`--g:${opening.ground}`} href={storyPath(base, work.id)} data-day-card={ymd} hidden={i > 0}>
-          <span class:list={['hr-words', { 'is-few': opening.lines.join('').length <= 45 && opening.lines.length < 3 }]}>{opening.lines.map((line) => <span>{line.split(/(\d+)/).map((part) => (/^\d+$/.test(part) ? <i>{part}</i> : part))}</span>)}</span>
+          <span class:list={['hr-words', { 'is-few': opening.lines.join('').length <= 45 && opening.lines.length < 3 }]}>{opening.lines.map((line) => <span>{line.split(/(\d+|[ばじ][あい]ちゃん)/).map((part) => (/^\d+$/.test(part) ? <i>{part}</i> : part.endsWith('ちゃん') && part.length === 5 ? <span class="nw">{part}</span> : part))}</span>)}</span>
           <img {...pic(coverPath(base, work.id), 100, 230)} alt="" width="400" height="600" loading="lazy" decoding="async" />
           <span class="hr-name">
             <small>きょうの書き出し・{work.info}</small>

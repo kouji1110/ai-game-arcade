@@ -105,9 +105,9 @@
 }
 
 .mt-no span {
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 /* A red stamp. */
@@ -287,7 +287,7 @@
 
 .mt-plate > span {
   position: relative;
-  font-weight: 800;
+  font-weight: 700;
   font-size: var(--fs-base);
   color: #fff;
   text-align: center;
@@ -319,7 +319,7 @@
   scroll-margin-top: 84px;
   color: var(--paper);
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .mt-day[hidden] {

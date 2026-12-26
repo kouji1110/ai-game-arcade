@@ -57,7 +57,7 @@
   background: #fff;
   color: #0f1014;
   font-size: var(--fs-2xs);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.5;
 }
 
@@ -79,9 +79,9 @@
 }
 
 .pw-text strong {
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.4;
 }
 

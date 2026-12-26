@@ -47,7 +47,7 @@
 
 .label dt {
   border-right: 2px solid #0f1014;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .label dd {
@@ -55,7 +55,7 @@
 
 .label a {
   color: inherit;
-  font-weight: 800;
+  font-weight: 700;
   text-underline-offset: 0.25em;
 }
 
@@ -80,9 +80,9 @@
 
 .label-warn {
   margin: 16px 0 0;
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .label-warn a,
@@ -361,7 +361,7 @@
 
 .kept tbody th {
   width: 26%;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .kept td:last-child {
@@ -394,7 +394,7 @@
 
 .fine dt {
   border-right: 2px solid var(--text);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 @media (min-width: 641px) {
@@ -520,7 +520,7 @@
 .plain h3 a {
   display: inline-block;
   padding: 10px 0;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 /* What this browser keeps: the thing, then its value. */
@@ -558,7 +558,7 @@
   background: none;
   color: var(--text);
   font: inherit;
-  font-weight: 800;
+  font-weight: 700;
   text-align: left;
   text-decoration: underline;
   text-decoration-color: var(--hi);
@@ -583,7 +583,7 @@
 
 .plain [data-storage-status]:not(:empty) {
   margin-top: 20px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 @media (max-width: 640px) {

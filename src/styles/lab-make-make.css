@@ -54,7 +54,7 @@
   height: 46px;
   border: 2px solid var(--text);
   border-radius: 50%;
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-lg);
 }
 

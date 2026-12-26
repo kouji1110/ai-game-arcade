@@ -96,7 +96,7 @@
   background: var(--ink);
   color: var(--sky);
   font-size: var(--fs-xs);
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -156,7 +156,7 @@
 
 .dy-picks strong {
   margin-top: 10px;
-  font-family: var(--display);
+  font-family: var(--sans);
   line-height: 1.4;
 }
 
@@ -187,9 +187,9 @@
   margin: 0 0 20px;
   margin-left: calc((100% - 92px) * var(--way, 0));
   border-radius: 50%;
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .dy-lamp b {
@@ -268,7 +268,7 @@
 
 .dy-works strong {
   display: block;
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-base);
   line-height: 1.4;
   word-break: auto-phrase;
@@ -629,8 +629,8 @@
 }
 
 .dy-vows li > b {
-  font-family: var(--display);
-  font-weight: 800;
+  font-family: var(--sans);
+  font-weight: 700;
 }
 
 .dy-vows li p {

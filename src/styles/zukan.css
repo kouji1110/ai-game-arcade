@@ -51,7 +51,7 @@ body:has(.zk) .rooms {
 
 .zk-head .zk-vol {
   color: var(--hi);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .zk-code {
@@ -182,7 +182,7 @@ body:has(.zk) .rooms {
 
 .zk-care dt {
   color: inherit;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .zk-box {
@@ -278,7 +278,7 @@ body:has(.zk) .rooms {
   border-radius: var(--r-md);
   background: var(--surface);
   color: var(--text);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.5;
   text-decoration: none;
 }
@@ -357,7 +357,7 @@ main:has(> .zk) + .town {
   border-radius: var(--r-pill);
   background: var(--surface);
   color: var(--text);
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: none;
 }
 
@@ -513,7 +513,7 @@ main:has(> .zk) + .town {
   border-radius: var(--r-pill);
   background: var(--ink);
   color: var(--on-ink);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .dv-meter .num {

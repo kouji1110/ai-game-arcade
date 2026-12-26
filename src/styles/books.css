@@ -58,9 +58,9 @@
 }
 
 .book-title-text {
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.4;
   word-break: auto-phrase;
   --ph: 1;

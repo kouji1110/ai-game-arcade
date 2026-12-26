@@ -38,9 +38,9 @@
   position: absolute;
   top: 38px;
   right: 8px;
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
 }
 
@@ -67,7 +67,7 @@
 }
 
 .pl-text h2 b {
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .pl-text p {

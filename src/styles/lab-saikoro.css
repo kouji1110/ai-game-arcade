@@ -68,7 +68,7 @@
 }
 
 .sai-name b {
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-lg);
 }
 
@@ -109,7 +109,7 @@
   min-height: 1.7em;
   padding: 0 14px;
   border-radius: var(--r-pill);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .sai-pick[aria-pressed='true'] .sai-whose {
@@ -180,7 +180,7 @@
   width: 100%;
   max-width: 640px;
   margin: 0;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .lab-stage .sai-table {
@@ -281,9 +281,9 @@
 
 .sai-both figcaption {
   color: var(--text);
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .sai-arrow {

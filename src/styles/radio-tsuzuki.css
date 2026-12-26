@@ -90,7 +90,7 @@
 
 .tsu-text summary {
   padding: 14px 20px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -181,7 +181,7 @@ main:has(> .tsuzuki) {
 
 .tsu-sheets span {
   align-self: center;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.4;
   word-break: auto-phrase;
   --ph: 1;

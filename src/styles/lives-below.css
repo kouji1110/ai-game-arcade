@@ -54,6 +54,8 @@
 }
 
 .lv-day h3 {
+  font-family: var(--display);
+  font-weight: 800;
   margin: 6px 0 20px;
   font-size: clamp(2.25rem, 5vw, 4rem);
   line-height: 1.15;

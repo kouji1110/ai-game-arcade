@@ -5,7 +5,7 @@
 .km-plan > p { margin: 0 0 18px; line-height: 1.8; }
 .km-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .km-step { display: grid; grid-template-columns: 1fr 44px 1.8em 44px; align-items: center; padding: 6px 8px 6px 16px; border-radius: var(--r-md); background: var(--surface); }
-.km-step span { font-weight: 800; line-height: 1.35; word-break: auto-phrase; --ph: 1; }
+.km-step span { font-weight: 700; line-height: 1.35; word-break: auto-phrase; --ph: 1; }
 .km-step b { font-size: var(--fs-xl); text-align: center; }
 .km-step button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--bg); color: var(--text); font-size: var(--fs-lg); }
 .km-step button:disabled { opacity: 0.35; cursor: default; }
@@ -14,10 +14,10 @@
 .km-sizes button[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
 .km-menu { display: grid; gap: 14px; }
 .km-menu fieldset { display: grid; grid-template-columns: 6em repeat(2, minmax(0, 1fr)); gap: 6px 12px; margin: 0; padding: 0; border: 0; }
-.km-menu legend { float: left; grid-row: 1 / span 2; padding: 10px 0 0; font-family: var(--display); font-size: var(--fs-lg); font-weight: 800; white-space: nowrap; }
+.km-menu legend { float: left; grid-row: 1 / span 2; padding: 10px 0 0; font-family: var(--sans); font-size: var(--fs-lg); font-weight: 700; white-space: nowrap; }
 .km-menu label { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .km-menu label:nth-of-type(2n + 1) { grid-column: 2; }
-.km-menu label span { flex: 0 0 2em; font-size: var(--fs-sm); font-weight: 800; white-space: nowrap; }
+.km-menu label span { flex: 0 0 2em; font-size: var(--fs-sm); font-weight: 700; white-space: nowrap; }
 .km-menu label:has([data-km-meal$='.3']) span { flex-basis: 3.2em; }
 .km-menu select { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; }
 .km :is(button, select):focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
@@ -37,7 +37,7 @@
 .km-memo li button[aria-pressed='true'] i { background: currentColor; }
 .km-memo :focus-visible { outline-color: #2a2a66 !important; }
 .km .ks-go { margin-top: 16px; }
-.km-said { min-height: 1.7em; margin: 8px 0; font-weight: 800; text-align: center; }
+.km-said { min-height: 1.7em; margin: 8px 0; font-weight: 700; text-align: center; }
 .km-note { margin: 0; color: var(--muted); font-size: var(--fs-sm); line-height: 1.8; }
 
 @media (min-width: 700px) {

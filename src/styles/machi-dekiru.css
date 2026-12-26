@@ -171,7 +171,7 @@ main:has(.mk) {
   background: var(--hi);
   color: var(--on-hi);
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.35;
   text-align: center;
   text-decoration: none;
@@ -249,7 +249,7 @@ main:has(.mk) {
   padding: 8px 18px;
   border-radius: var(--r-pill);
   background: var(--bg);
-  font-weight: 800;
+  font-weight: 700;
   white-space: nowrap;
   transform: translateX(-50%);
 }
@@ -563,7 +563,7 @@ main:has(.mk) {
   border-radius: var(--r-pill);
   background: var(--hi);
   color: var(--on-hi);
-  font-weight: 800;
+  font-weight: 700;
   list-style: none;
   cursor: pointer;
 }

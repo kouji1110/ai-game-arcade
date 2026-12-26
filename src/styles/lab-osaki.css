@@ -60,7 +60,7 @@
   display: grid;
   justify-items: center;
   margin: 0;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .os-who small {
@@ -111,7 +111,7 @@
   gap: 4px;
   padding: 10px 8px 6px;
   border-radius: var(--r-md);
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-lg);
 }
 
@@ -343,7 +343,7 @@
 .os-shift .os-tag {
   grid-column: 1;
   padding-right: 8px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .lab-why .os-shift > span:not(.os-tag) {
@@ -442,7 +442,7 @@
   min-height: 48px;
   display: flex;
   align-items: center;
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 4px;
   cursor: pointer;

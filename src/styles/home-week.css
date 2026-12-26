@@ -154,7 +154,7 @@
   align-items: center;
   justify-content: space-between;
   min-height: 52px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   list-style: none;
 }
@@ -196,7 +196,7 @@
 
 .wk-drop strong {
   display: block;
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
 }

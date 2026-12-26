@@ -64,9 +64,9 @@
   justify-content: center;
   min-height: 0;
   color: #ffffff;
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
 }
 .ng-folded svg {
   width: 56px;

@@ -118,7 +118,7 @@ main:has(> .zks) {
   gap: 8px;
   padding: 16px 8px 24px;
   background: var(--g);
-  font-weight: 800;
+  font-weight: 700;
   text-align: center;
 }
 

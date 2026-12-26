@@ -147,9 +147,9 @@ body:has(.alb) .site-header {
 .alb-say {
   display: block;
   margin-top: 14px;
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.35;
   word-break: auto-phrase;
   --ph: 1;

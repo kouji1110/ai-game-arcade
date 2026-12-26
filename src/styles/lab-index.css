@@ -72,7 +72,7 @@
   align-items: baseline;
   margin: 0;
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
 }
 .lq-no {
   flex: none;
@@ -188,7 +188,7 @@
   background: none;
   color: inherit;
   font: inherit;
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 0.25em;
   display: inline-flex;

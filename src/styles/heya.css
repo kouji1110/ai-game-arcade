@@ -529,14 +529,14 @@ main:has(> .hy) {
   display: grid;
   place-items: center;
   aspect-ratio: 1;
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-sm);
 }
 
 .hy-days .is-done {
   border: 3px solid #c8412f;
   border-radius: 50%;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .hy-days .is-today {

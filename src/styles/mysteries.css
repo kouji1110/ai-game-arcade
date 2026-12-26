@@ -137,7 +137,7 @@
   background: #fff;
   color: #0f1014;
   font-size: var(--fs-xs);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.5;
   white-space: nowrap;
 }
@@ -449,9 +449,9 @@ body:has(.my-group) .town {
   height: 40px;
   border-radius: 50%;
   background: var(--text);
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--bg);
 }
@@ -459,9 +459,9 @@ body:has(.my-group) .town {
 .case-intro > ol > li > strong:first-child {
   padding: 0;
   background: none;
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 /* ---------- 手がかりカード (cases without a game master) ---------- */
@@ -492,7 +492,7 @@ body:has(.my-group) .town {
   border: 0;
   border-radius: var(--r-pill);
   background: var(--accent);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--on-accent);
   transition:
     background 0.15s,
@@ -641,6 +641,8 @@ body:has(.my-group) .town {
 }
 
 .cast-name {
+  font-family: var(--display);
+  font-weight: 800;
   font-size: var(--fs-xl);
   line-height: 1.3;
 }

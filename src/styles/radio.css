@@ -50,7 +50,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-weight: 800;
+  font-weight: 700;
   word-break: auto-phrase;
   --ph: 1;
 }
@@ -163,7 +163,7 @@
 }
 
 .radio-tuner button[aria-pressed='true'] {
-  font-weight: 800;
+  font-weight: 700;
 }
 
 /* A triangle to start, a square to stop. */

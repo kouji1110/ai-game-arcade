@@ -42,7 +42,7 @@ main:has(> .np) .rooms.is-over {
   background: color-mix(in srgb, var(--sky-ink) 14%, transparent);
   color: var(--text);
   font: inherit;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 .npn-who button[aria-pressed='true'] {
@@ -248,7 +248,7 @@ main:has(> .np) .rooms.is-over {
   gap: 10px;
   margin: 0;
   padding: 16px 20px 0;
-  font-weight: 800;
+  font-weight: 700;
 }
 .npn-time b {
   font-size: var(--fs-3xl);
@@ -305,7 +305,7 @@ main:has(> .np) .rooms.is-over {
   gap: 14px;
   margin: 32px 0 0;
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
 }
 .npn-end b {
   font-size: clamp(2.5rem, 6vw, 4.5rem);

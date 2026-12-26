@@ -98,7 +98,7 @@
   border: 0;
   border-radius: var(--r-pill);
   font: inherit;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 .kz-go {
@@ -242,7 +242,7 @@
   color: inherit;
   font: inherit;
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 .kz-tool:disabled {
@@ -319,7 +319,7 @@
 .kz-say {
   flex: 1;
   margin: 0;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.4;
   text-align: center;
 }

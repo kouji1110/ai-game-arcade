@@ -24,7 +24,7 @@
   padding: 0.1em 0.3em;
   border-radius: 6px;
   background: var(--hi);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--on-hi);
 }
 
@@ -71,6 +71,8 @@
 }
 
 .envelope-name {
+  font-family: var(--display);
+  font-weight: 800;
   padding-right: 48px;
   font-size: var(--fs-xl);
   line-height: 1.3;
@@ -87,7 +89,7 @@
   height: 40px;
   border-radius: 50%;
   background: var(--ink);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--on-ink);
 }
 
@@ -101,7 +103,7 @@
 
 .pass-steps-title {
   margin: 0 0 14px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .pass-steps {
@@ -154,7 +156,7 @@
   gap: 12px;
   min-height: 60px;
   padding: 0 24px;
-  font-weight: 800;
+  font-weight: 700;
   list-style: none;
   cursor: pointer;
 }
@@ -324,7 +326,7 @@ body:has(#handout:not([hidden])) .site-header {
   border-radius: var(--r-pill);
   background: var(--hi);
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--on-hi);
 }
 
@@ -383,7 +385,7 @@ body:has(#handout:not([hidden])) .site-header {
 
 .handout-toc p {
   margin: 0 0 6px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .handout-toc ul {

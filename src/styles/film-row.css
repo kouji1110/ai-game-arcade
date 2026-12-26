@@ -51,9 +51,9 @@
 }
 
 .film-row strong {
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.35;
 }
 

@@ -199,9 +199,9 @@ main:has(> .eiga) {
 .eiga-about .eiga-time {
   margin: 0 0 12px;
   color: var(--text);
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-md);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .eiga-time::after {
@@ -300,9 +300,9 @@ main:has(> .eiga) {
 }
 
 .eiga-list strong {
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .eiga-list a > span:not(.eiga-pic) {

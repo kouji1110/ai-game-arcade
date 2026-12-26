@@ -10,8 +10,8 @@
 
 .log-label {
   margin: 0 0 6px;
-  font-family: var(--display);
-  font-weight: 800;
+  font-family: var(--sans);
+  font-weight: 700;
 }
 
 .is-mistake .log-label {

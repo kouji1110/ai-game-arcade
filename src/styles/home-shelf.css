@@ -32,9 +32,9 @@
   border-radius: var(--r-sm);
   background: var(--hi);
   color: var(--on-hi);
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .hs-row {
@@ -77,9 +77,9 @@
 }
 
 .hs-row strong {
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-md);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.45;
   word-break: auto-phrase;
   --ph: 1;

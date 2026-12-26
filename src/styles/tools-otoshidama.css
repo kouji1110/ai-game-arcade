@@ -102,7 +102,7 @@
   color: #fff;
   font: inherit;
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
 }
 .od-pill[aria-pressed='true'] {
   background: var(--slip);
@@ -165,9 +165,9 @@
 }
 .od-bag b {
   margin-top: 4px;
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.4;
   white-space: nowrap;
 }
@@ -279,7 +279,7 @@
   color: #fff;
   font: inherit;
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
 }
 .od-limit button[aria-pressed='true'] {
   background: var(--slip);
@@ -316,9 +316,9 @@
   justify-content: center;
   height: 1.6em;
   overflow: visible;
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-xs);
-  font-weight: 800;
+  font-weight: 700;
   white-space: nowrap;
 }
 .od-bars .is-now small {
@@ -354,7 +354,7 @@
 .od-f-yen > span {
   display: block;
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
 }
 .od .od-edit input,
 .od .od-edit select {
@@ -387,7 +387,7 @@
   color: inherit;
   font: inherit;
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -478,7 +478,7 @@
   align-items: center;
   gap: 8px;
   padding: 5px 0;
-  font-weight: 800;
+  font-weight: 700;
 }
 .od-memo {
   margin: 0;
@@ -503,7 +503,7 @@
   align-items: center;
   width: fit-content;
   min-height: 44px;
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 4px;
   cursor: pointer;

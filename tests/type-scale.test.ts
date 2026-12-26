@@ -28,3 +28,16 @@ describe('type scale', () => {
     expect(defined.size).toBeLessThanOrEqual(9);
   });
 });
+
+describe('three voices', () => {
+  // The heavy display face is for page titles, section headings and large numbers. Works with a look of their own set it
+  // with the `font:` shorthand; the pages of the site must not whisper in it.
+  it('never sets small text in the display face', () => {
+    const loud = files('src').flatMap((file) =>
+      [...readFileSync(file, 'utf8').matchAll(/([^{};]+)\{([^{}]*)\}/g)]
+        .filter(([, , rule]) => /font-family:\s*var\(--(?:display|serif)\)/.test(rule!) && /font-size:\s*var\(--fs-(?:2xs|xs|sm|md|base|lg)\)/.test(rule!))
+        .map(([, selector]) => `${file}: ${selector!.trim()}`),
+    );
+    expect(loud).toEqual([]);
+  });
+});

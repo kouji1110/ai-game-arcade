@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { WEEKS, nextFriday, weekOf } from '../src/lib/week-picks';
+import { WEEKS, nextFriday, nextThree, weekOf } from '../src/lib/week-picks';
 
 describe('今週の3本', () => {
   it('begins on a Friday, in order, with pictures that are there and three different doors', () => {
@@ -29,5 +29,10 @@ describe('今週の3本', () => {
     expect(weekOf('2026-12-31').from).toBe('2026-12-25');
     expect(nextFriday('2026-12-25')).toBe('2027-01-01');
     expect(weekOf('2020-01-01')).toBe(WEEKS[0]);
+  });
+  it('never names a day that has passed', () => {
+    const last = WEEKS.at(-1)!.from;
+    expect(nextThree(last)).toBe(nextFriday(last));
+    expect(nextThree(nextFriday(last))).toBeUndefined();
   });
 });

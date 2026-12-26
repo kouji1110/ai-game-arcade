@@ -47,9 +47,9 @@
 }
 .sk-title {
   margin: 0;
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-xs);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--paper-soft);
 }
 .sk-way,
@@ -102,9 +102,9 @@
 }
 .sk-back b {
   margin-left: 0.3em;
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
 }
 .sk-note {
   color: var(--paper-soft);
@@ -285,9 +285,9 @@
   border-radius: var(--r-md);
   background: var(--paper);
   color: var(--paper-ink);
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
   white-space: nowrap;
 }
 .sk-pad small {
@@ -562,5 +562,5 @@
 /* Whoever looks up one relative wants the word itself */
 .sk[data-sk-from] .sk-formal {
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
 }

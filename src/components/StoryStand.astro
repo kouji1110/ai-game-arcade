@@ -36,7 +36,7 @@ const row = [...books.slice(first), ...books.slice(0, first)];
           <a href={storyPath(base, book.id)}>
             <span class:list={['ss-words', { 'is-few': book.lines.join('').length <= 45 }]}>
               {book.lines.map((line) => (
-                <span>{line.split(/(\d+)/).map((part) => (/^\d+$/.test(part) ? <i>{part}</i> : part))}</span>
+                <span>{line.split(/(\d+|[ばじ][あい]ちゃん)/).map((part) => (/^\d+$/.test(part) ? <i>{part}</i> : part.endsWith('ちゃん') && part.length === 5 ? <span class="nw">{part}</span> : part))}</span>
               ))}
             </span>
             <img {...pic(coverPath(base, book.id), 118, 330)} alt="" width="400" height="600" loading={i ? 'lazy' : 'eager'} decoding="async" />

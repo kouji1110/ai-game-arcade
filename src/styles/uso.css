@@ -572,7 +572,7 @@ body:has(.uso-bar:not([hidden])) .radio-mini {
 .uso-end {
   margin: 0 0 4px;
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .uso-town {

@@ -37,7 +37,7 @@
   background: var(--paper);
   color: var(--ink);
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: none;
 }
 .ft-head h1 { margin: 0; color: #fff; font-size: var(--fs-sm); white-space: nowrap; }
@@ -60,7 +60,7 @@
   background: var(--paper);
   color: var(--ink);
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.35;
   translate: -50% 0;
 }
@@ -78,10 +78,10 @@
   background: var(--paper);
   color: var(--ink);
   font-size: var(--fs-2xs);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.2;
 }
-.ft-act small { font-size: var(--fs-2xs); font-weight: 600; }
+.ft-act small { font-size: var(--fs-2xs); font-weight: 600; letter-spacing: -0.04em; }
 .ft-act:disabled { background: #b9bac4; }
 .ft-act[aria-pressed='true'] { background: var(--hi); color: var(--on-hi); }
 
@@ -92,11 +92,11 @@
 .ft-example { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-block: -8px -4px; font-size: var(--fs-xs); font-weight: 700; }
 .ft-headline { font-family: var(--display); font-size: var(--fs-2xl); font-weight: 800; line-height: 1.2; background: var(--hi); color: var(--on-hi); padding: 0 10px; border-radius: var(--r-sm); }
 .ft-answer[data-v='no'] .ft-headline { background: var(--ink); color: #fff; }
-.ft-sub { flex: 1 1 140px; font-size: var(--fs-sm); font-weight: 800; line-height: 1.45; }
+.ft-sub { flex: 1 1 140px; font-size: var(--fs-sm); font-weight: 700; line-height: 1.45; }
 .ft-tips { width: 100%; margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); font-weight: 700; line-height: 1.55; }
 .ft-tips li { word-break: auto-phrase; --ph: 1; text-wrap: pretty; }
-.ft-try { min-height: 44px; margin-left: 8px; padding: 0 14px; border: 0; border-radius: var(--r-pill); background: var(--ink); color: #fff; font-size: var(--fs-sm); font-weight: 800; }
-.ft-mine { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font-size: var(--fs-sm); font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
+.ft-try { min-height: 44px; margin-left: 8px; padding: 0 14px; border: 0; border-radius: var(--r-pill); background: var(--ink); color: #fff; font-size: var(--fs-sm); font-weight: 700; }
+.ft-mine { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font-size: var(--fs-sm); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 
 .ft-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
 .ft-tabs button {
@@ -111,17 +111,17 @@
   color: inherit;
   line-height: 1.35;
 }
-.ft-tabs b { font-size: var(--fs-sm); font-weight: 800; }
+.ft-tabs b { font-size: var(--fs-sm); font-weight: 700; }
 .ft-tabs button > span { font-size: var(--fs-2xs); font-weight: 600; white-space: nowrap; }
 .ft-tabs button[aria-pressed='true'] { background: var(--ink); color: #fff; }
 
 .ft-pane { display: grid; gap: 8px; margin-top: 10px; }
 .ft .ft-pane[hidden] { display: none; }
 .ft-pane h2 { margin: 0; font-size: var(--fs-md); line-height: 1.45; }
-.ft-label, .ft-dim { font-size: var(--fs-xs); font-weight: 800; }
+.ft-label, .ft-dim { font-size: var(--fs-xs); font-weight: 700; }
 .ft-row { display: grid; grid-template-columns: minmax(0, 1fr) 48px 64px 48px; align-items: center; gap: 6px; }
 [data-custom] { display: grid; gap: 8px; }
-.ft-row :is(p, label) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; font-weight: 800; line-height: 1.35; }
+.ft-row :is(p, label) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; font-weight: 700; line-height: 1.35; }
 .ft-row small { font-size: var(--fs-2xs); font-weight: 600; }
 .ft-row button { width: 48px; height: 46px; padding: 0; border: 0; border-radius: var(--r-pill); background: var(--face); color: inherit; font-size: var(--fs-xl); font-weight: 800; }
 .ft-row button:active { background: var(--hi); color: var(--on-hi); }
@@ -139,7 +139,7 @@
   background: var(--face);
   color: inherit;
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
   white-space: nowrap;
 }
 .ft-seg button[aria-pressed='true'], .ft-wide[aria-pressed='true'] { background: var(--ink); color: #fff; }
@@ -150,7 +150,7 @@
 .ft-remove { padding: 0 20px; }
 
 /* ---- who steps over whom ---- */
-.ft-say { font-weight: 800; line-height: 1.55; }
+.ft-say { font-weight: 700; line-height: 1.55; }
 .ft-total, .ft-note { display: block; font-size: var(--fs-xs); }
 .ft-note { width: fit-content; margin-top: 4px; padding: 2px 10px; border-radius: var(--r-md); background: var(--hi); color: var(--on-hi); }
 .ft-who { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
@@ -167,10 +167,10 @@
   background: var(--face);
   color: inherit;
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.3;
 }
-.ft-who b { font-family: var(--display); font-size: var(--fs-md); }
+.ft-who b { font-family: var(--sans); font-size: var(--fs-md); }
 .ft-who small { width: 100%; text-align: left; font-size: var(--fs-2xs); }
 .ft-who button[aria-pressed='true'] { background: var(--ink); color: #fff; }
 .ft-night-acts { display: flex; flex-wrap: wrap; gap: 8px; }

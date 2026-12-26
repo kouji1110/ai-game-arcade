@@ -57,7 +57,7 @@
   padding: 2px 8px;
   background: var(--hi);
   color: var(--on-hi);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 /* The wall in small, as it stands in this year. */
@@ -74,9 +74,9 @@
   display: block;
   width: clamp(44px, 4.2vw, 58px);
   color: inherit;
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-xs);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.5;
   text-align: center;
   text-decoration: none;
@@ -305,7 +305,7 @@
   align-items: center;
   min-height: 44px;
   color: var(--text);
-  font-weight: 800;
+  font-weight: 700;
   text-underline-offset: 0.3em;
 }
 
@@ -347,7 +347,7 @@
   color: #14181a;
   font-size: var(--fs-sm);
   font-style: normal;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .ly-wallscene:hover em {

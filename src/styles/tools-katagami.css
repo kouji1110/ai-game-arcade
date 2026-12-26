@@ -104,8 +104,8 @@
 }
 
 .kg-window strong {
-  font-family: var(--display);
-  font-weight: 800;
+  font-family: var(--sans);
+  font-weight: 700;
   font-size: var(--fs-lg);
 }
 
@@ -156,7 +156,7 @@
 .kg-sizes button {
   min-height: 48px;
   border-radius: var(--r-pill);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .kg-sizes small {

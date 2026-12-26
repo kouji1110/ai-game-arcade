@@ -110,9 +110,9 @@
   margin-left: -48px;
   background: var(--hi);
   color: var(--on-hi);
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 30px;
   text-align: center;
   font-variant-numeric: tabular-nums;

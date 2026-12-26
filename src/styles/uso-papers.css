@@ -100,7 +100,7 @@
 
 .uso-at {
   flex: none;
-  font-weight: 800;
+  font-weight: 700;
   word-break: auto-phrase;
   --ph: 1;
 }
@@ -313,9 +313,9 @@
 .is-kikitori .uso-who {
   border-right: 1px solid var(--text);
   writing-mode: vertical-rl;
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 2.3rem;
   text-align: center;
   white-space: nowrap;
@@ -384,7 +384,7 @@
 .is-denwa .uso-who {
   margin-top: 6px;
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .is-denwa li {

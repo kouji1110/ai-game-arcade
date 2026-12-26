@@ -172,7 +172,7 @@
   align-items: center;
   min-height: 44px;
   color: oklch(0.84 0.1 var(--hue));
-  font-weight: 800;
+  font-weight: 700;
   text-underline-offset: 4px;
 }
 
@@ -233,9 +233,9 @@
 .kn-count {
   margin: 0;
   color: var(--dim);
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
   white-space: nowrap;
 }
 

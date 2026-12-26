@@ -61,9 +61,9 @@
 
 .film-scenes b {
   min-width: 2.6em;
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--fs-md);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.6;
 }
 

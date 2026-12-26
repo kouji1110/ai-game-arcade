@@ -139,7 +139,7 @@
   background: #cfe0b4;
   color: #17231b;
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.2;
   text-decoration: none;
   white-space: nowrap;
@@ -392,7 +392,7 @@
 .peek small {
   color: #0f1014;
   font-size: var(--fs-2xs);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
 }
 
