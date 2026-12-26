@@ -1,6 +1,6 @@
 /** /tools/shugo-shashin/ の動き。 */
 import { onPage } from '../lib/page-life';
-import {
+import { canHold,
   KINDS,
   MAX_PEOPLE,
   MIN_PEOPLE,
@@ -203,7 +203,20 @@ onPage('tool-shugo-shashin', (signal) => {
     q('[data-height]').textContent = `${p.cm}cm`;
     const chair = q<HTMLButtonElement>('[data-chair]');
     chair.setAttribute('aria-pressed', String(p.chair));
-    chair.disabled = p.kind === 'baby';
+    chair.hidden = p.kind === 'baby';
+    q<HTMLElement>('[data-by-row]').hidden = p.kind !== 'baby';
+    if (p.kind === 'baby') {
+      const by = state.people.some((o) => o.id === p.by && canHold(o)) ? p.by : undefined;
+      q('[data-by-list]').replaceChildren(
+        ...[undefined, ...state.people.filter(canHold).map((o) => o.id)].map((id) => {
+          const b = el('button', '', id === undefined ? 'おまかせ' : labelOf(state.people, id));
+          b.type = 'button';
+          b.dataset.by = String(id ?? '');
+          b.setAttribute('aria-pressed', String(id === by));
+          return b;
+        }),
+      );
+    }
     q<HTMLButtonElement>('[data-remove]').disabled = state.people.length <= MIN_PEOPLE;
   };
 
@@ -364,7 +377,7 @@ onPage('tool-shugo-shashin', (signal) => {
       const b = (e.target as Element).closest<HTMLButtonElement>('button');
       if (!b) return;
       if (b.dataset.taken) return look(Number(b.dataset.taken));
-      const { view: v, person, kind, cm, add, place, tall } = b.dataset;
+      const { view: v, person, kind, cm, add, place, tall, by } = b.dataset;
       const p = state.people.find((x) => x.id === picked);
       if (v) {
         view = v as typeof view;
@@ -385,8 +398,10 @@ onPage('tool-shugo-shashin', (signal) => {
       else if (b.hasAttribute('data-chair') && p) p.chair = !p.chair;
       else if (b.hasAttribute('data-remove') && p && state.people.length > MIN_PEOPLE) {
         state.people = state.people.filter((x) => x !== p);
+        for (const o of state.people) if (o.by === p.id) o.by = undefined;
         picked = null;
-      } else if (add) {
+      } else if (by !== undefined && p) p.by = by === '' ? undefined : Number(by);
+      else if (add) {
         // 足したら、すぐ呼び名と身長を直せるように
         const fresh = addPerson(state, add as Kind);
         if (!fresh) return;
@@ -453,7 +468,10 @@ onPage('tool-shugo-shashin', (signal) => {
       for (let i = 0; i < list.length; i += 6) lines.push(`${i ? '　　' : `${head}：`}${list.slice(i, i + 6).map((s) => labelOf(state.people, s.id)).join('・')}`);
       return lines;
     });
-    const babies = good.spots.filter((s) => s.pose === 'held').map((s) => labelOf(state.people, s.id));
+    const babies = good.spots.filter((s) => s.pose === 'held').map((s) => {
+      const arms = good.spots.find((o) => o.pose !== 'held' && Math.abs(o.x + 9 - s.x) < 0.01 && Math.abs(o.z - 14 - s.z) < 0.01);
+      return `${labelOf(state.people, s.id)}${arms ? `（${labelOf(state.people, arms.id)}）` : ''}`;
+    });
     if (babies.length) rows.push(`だっこ：${babies.join('・')}`);
     rows.push(`スマホ：${farText(good)}・高さ${good.height}cm`, `${state.people.length}人なら${shotsNeeded(state.people.length)}枚とる`);
     const cv = document.createElement('canvas');

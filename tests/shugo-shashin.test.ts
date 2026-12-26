@@ -54,6 +54,26 @@ describe('集合写真の並び方', () => {
     expect(bad).toEqual([]);
   }, 30_000);
 
+  it('gives the baby to whoever was chosen, who then does not press the timer', () => {
+    const state = defaultState();
+    const baby = addPerson(state, 'baby')!;
+    const free = arrange(state).presser!;
+    for (const by of [free, 2, 3, 6]) {
+      baby.by = by;
+      const shot = arrange(state);
+      const at = (id: number) => shot.spots.find((s) => s.id === id)!;
+      expect(at(baby.id).x - at(by).x).toBeCloseTo(9);
+      expect(shot.presser).not.toBe(by);
+      expect(shot.hidden).toEqual([]);
+    }
+    // 残した文字からもどしても、同じ人。はずれた人や小さい子なら、おまかせ
+    state.people.splice(0, 1);
+    const back = parseState(JSON.stringify(state));
+    expect(back.people[back.people.at(-1)!.by!]!.name).toBe('小学生');
+    baby.by = 7;
+    expect(parseState(JSON.stringify(state)).people.at(-1)!.by).toBeUndefined();
+  });
+
   it('says that there is no room instead of fitting 20 adults into 6 mats', () => {
     const state: State = { people: [], place: 'r6', tall: false };
     for (let i = 0; i < 20; i++) addPerson(state, 'adult');

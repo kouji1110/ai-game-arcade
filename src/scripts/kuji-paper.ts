@@ -24,7 +24,7 @@ const f = (n: number) => String(Math.round(n * 10) / 10);
 
 export function measure({ w, h, seats }: Pick<Paper, 'w' | 'h' | 'seats'>) {
   const n = Math.max(1, seats.length);
-  const step = Math.min((w - 24) / n, 210);
+  const step = Math.min((w - 24) / n, 236);
   const left = w / 2 - (step * (n - 1)) / 2;
   /** Narrow columns: names stand upright, one letter under the other. */
   const upright = step < 66;
@@ -49,10 +49,10 @@ function nameArt(seat: Seat, x: number, m: Measure): string {
   return `<text class="kj-name" x="${f(x)}" y="25" font-size="17" text-anchor="middle">${esc(cut.join(''))}</text>`;
 }
 
-/** `room`: from the edge of the flap to its foot. On a low sheet the locks get smaller, never cut. */
+/** `room`: from the edge of the flap to its foot. On a low sheet the locks get smaller, never cut; on a wide one they fill it. */
 function lockArt(seat: Seat, x: number, top: number, room: number, m: Measure): string {
-  const s = Math.min(1, (m.step - 6) / 74, Math.max(0.4, (room - 68) / 88));
-  const y = top + 14 + 36 * s + Math.max(0, (room - 68 - 88 * s) * 0.3);
+  const s = Math.min(2, (m.step - 6) / 74, Math.max(0.4, (room - 68) / 88));
+  const y = top + 14 + 36 * s + Math.max(0, (room - 68 - 88 * s) * 0.4);
   const word = { none: 'まだ', shut: seat.code ? '鍵まち' : '', open: 'あいた', wrong: '合わない' }[seat.state];
   const code = !seat.code || m.upright ? '' : m.step < 92
     ? seat.code.split('-').map((c, i) => `<text class="kj-code" y="${56 * s + 16 + i * 15}">${c}</text>`).join('')

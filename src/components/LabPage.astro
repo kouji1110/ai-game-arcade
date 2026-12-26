@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Koma from './Koma.astro';
 import NextPicks from './NextPicks.astro';
 import { EXPERIMENTS, experimentOf } from '../lib/lab/list';
+import { wallStyle } from '../lib/lab/walls';
 import { joinBase } from '../lib/paths';
 
 interface Props {
@@ -18,7 +19,8 @@ const next = EXPERIMENTS[(at + 1) % EXPERIMENTS.length]!;
 
 <BaseLayout title={`${it.title}（実験室）`} description={it.summary}>
   <div class="lab" data-lab={slug}>
-    <div class:list={[it.ask && 'lab-front']}>
+    <div class="lab-wall" style={wallStyle(slug)}>
+    <div class:list={['lab-front', it.ask?.steps.length === 2 && 'is-two']}>
     <header class="lab-head">
       <p class="back"><a href={joinBase(base, 'lab/')}>← 実験室</a></p>
       <h1>{it.title}</h1>
@@ -28,6 +30,7 @@ const next = EXPERIMENTS[(at + 1) % EXPERIMENTS.length]!;
       it.ask && (
         <section class="lab-ask" aria-label="予想">
           <Koma slug={slug} steps={it.ask.steps} />
+          <div class="lab-put">
           <p class="lab-q">{it.ask.q}</p>
           <div class="lab-choices" data-guess>
             {it.ask.choices.map((c, i) => (
@@ -37,6 +40,7 @@ const next = EXPERIMENTS[(at + 1) % EXPERIMENTS.length]!;
           <p class="lab-answer" role="status" data-answer data-right={it.ask.answer} data-after={it.ask.after}>
             まず予想してください。
           </p>
+          </div>
         </section>
       )
     }
@@ -46,6 +50,7 @@ const next = EXPERIMENTS[(at + 1) % EXPERIMENTS.length]!;
       <summary>どうしてそうなる？</summary>
       <div><slot name="why" /></div>
     </details>
+    </div>
     <NextPicks current={`lab:${slug}`} first={`lab:${next.slug}`} all={{ href: joinBase(base, 'lab/'), label: '問題をぜんぶ見る' }}>
       <span slot="count" class="sec-count" data-lab-count></span>
     </NextPicks>
@@ -122,6 +127,8 @@ const next = EXPERIMENTS[(at + 1) % EXPERIMENTS.length]!;
     const had = before[slug];
     if (had && had.pick >= 0) press(had.pick);
     // Seen already, here or on the list: nobody is asked to guess a second time.
+    // The pictures and buttons make room, so that the thing to be tried stands in the first view.
+    if (had?.seen) root.querySelector('.lab-front')!.classList.add('is-known');
     if (had?.seen) line.textContent = had.pick < 0 ? '答えは、もう見ました。下で自分の手でためせます。' : `あなたの予想は「${all[had.pick]?.textContent}」でした。下で自分の手でためせます。`;
     keep(before);
     // The explanation holds the answer too: a tester opened it before guessing. (Without scripts it is there from the start.)

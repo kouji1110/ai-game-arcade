@@ -1,0 +1,88 @@
+---
+/**
+ * The top of 図鑑 深海: the sea seen from the side. The page used to begin already under water, an empty blue wall,
+ * so nobody could see that going down the page is going down into the sea. The tortoise 部長 has let a lamp down.
+ */
+/** A few small fish in the sunlit water, as [x, y, size]. */
+const FISH = [[0, 20, 1], [44, 4, 0.8], [58, 38, 1.1], [104, 20, 0.9], [118, 54, 0.75], [150, 34, 1]] as const;
+---
+
+<div class="st" aria-hidden="true">
+  <svg class="st-wave" viewBox="0 0 1200 28" preserveAspectRatio="none"><path d="M0 14q25-14 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0V28H0z" class="st-sea" /></svg>
+  <svg class="st-boat" viewBox="0 0 360 560">
+    <g class="st-rock">
+      <path d="M150 108c2-34 26-56 62-56s60 22 64 56z" fill="#7a5530" />
+      <path d="M172 108l12-28h54l14 28M184 80l-12-12M238 80l10-14" fill="none" stroke="#ffe500" stroke-width="5" stroke-linejoin="round" />
+      <path d="M166 104c-26 4-40-4-56-14-20-12-36 4-30 20 5 14 24 18 42 16 18-1 34-2 46-8z" fill="#8d9d48" />
+      <rect x="78" y="92" width="30" height="20" rx="8" transform="rotate(24 93 102)" fill="#0f1014" /><rect x="83" y="97" width="20" height="11" rx="4" transform="rotate(24 93 102)" fill="#bfe6f2" />
+      <path d="M150 114c-16 4-32 8-50 12" stroke="#8d9d48" stroke-width="13" stroke-linecap="round" />
+      <path d="M116 112h212c0 38-22 60-58 60H164c-32 0-46-24-48-60z" fill="#c23b28" /><path d="M116 112h212v13H117z" fill="#fff" />
+      <path d="M300 112V34" stroke="#5a3a20" stroke-width="6" /><path d="M303 38l34 11-34 13z" fill="#ffe500" />
+    </g>
+    <path d="M60 152q15-11 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0V214H60z" class="st-sea" opacity="0.8" />
+    <path d="M97 128C96 250 104 330 96 452" fill="none" stroke="#f3e6c4" stroke-width="3" />
+    <g class="st-lamp"><circle cx="96" cy="480" r="66" fill="#ffe88a" opacity="0.13" /><circle cx="96" cy="480" r="38" fill="#ffe88a" opacity="0.24" /><path d="M84 460h24v8H84zM84 492h24v8H84z" fill="#0f1014" /><rect x="86" y="468" width="20" height="24" rx="4" fill="#fff3b0" /></g>
+  </svg>
+  <svg class="st-fish" viewBox="-20 -14 200 90"><g fill="#07415f">{FISH.map(([x, y, k]) => <path transform={`translate(${x} ${y}) scale(${k})`} d="M-14 0Q0-11 16 0Q0 11-14 0zM-12 0l-9-8v16z" />)}</g></svg>
+</div>
+
+<style>
+  .st {
+    position: absolute;
+    inset: 0 calc(50% - 50vw);
+    z-index: -1;
+    /* The waves are never narrower than 1200px: they may not widen a phone's page. The lamp still hangs out below. */
+    overflow-x: clip;
+    background: #cfe8f0;
+  }
+  .st svg {
+    position: absolute;
+    display: block;
+  }
+  .st-wave {
+    inset: auto 0 -1px;
+    width: 100%;
+    min-width: 1200px;
+    height: 24px;
+  }
+  /* The water stands at 152 of the 560 units of the picture. */
+  .st-boat {
+    --w: 360px;
+    right: max(24px, calc(50vw - 600px));
+    bottom: calc(var(--w) * -1.13);
+    width: var(--w);
+  }
+  .st-fish {
+    right: calc(max(24px, 50vw - 600px) + 470px);
+    bottom: -210px;
+    width: 190px;
+  }
+  /* The same water as the page's, which darkens on the way down (zukan.css). */
+  .st-sea {
+    fill: color-mix(in srgb, #02070d calc(var(--deep) * 100%), #106a96);
+  }
+  .st-rock {
+    transform-origin: 220px 150px;
+    animation: st-rock 5s ease-in-out infinite alternate;
+  }
+  @keyframes st-rock {
+    from { transform: rotate(-1.6deg); }
+    to { transform: rotate(1.8deg); }
+  }
+  @media (max-width: 1100px) {
+    .st-boat {
+      --w: 210px;
+      right: 6px;
+    }
+    .st-fish {
+      right: 230px;
+      bottom: -150px;
+      width: 120px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .st-rock {
+      animation: none;
+    }
+  }
+</style>

@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { EXPERIMENTS } from '../../lib/lab/list';
 import Koma from '../../components/Koma.astro';
 import { kameSays } from '../../lib/lab/guess';
+import { wallStyle } from '../../lib/lab/walls';
 import { joinBase } from '../../lib/paths';
 import { hasQuick } from '../../lib/lab/quick';
 import { komaOf } from '../../lib/lab/koma';
@@ -20,7 +21,7 @@ const MARKS = '<b class="lq-mark"><i class="o">当たり</i><i class="x">はず�
 ---
 
 <BaseLayout roomsOn="theme" title={`実験室：勘で答える${EXPERIMENTS.length}問`} description="先に来るエレベーターは上り？下り？ 答えを押すと、その場で本当に千回ためして確かめます。">
-  <section class="lq-stage">
+  <section class="lq-stage" data-lq-stage style={wallStyle(EXPERIMENTS[0]!.slug)}>
     <header class="lq-head">
       <h1>勘で答える{EXPERIMENTS.length}問</h1>
       <p>答えを押すと、その場で本当に千回ためします。</p>
@@ -28,7 +29,7 @@ const MARKS = '<b class="lq-mark"><i class="o">当たり</i><i class="x">はず�
     <ol class="lq" role="list" data-lq-list>
       {
         EXPERIMENTS.map((e, i) => (
-          <li id={`q-${e.slug}`} data-lq={e.slug}>
+          <li id={`q-${e.slug}`} data-lq={e.slug} class:list={[e.ask?.steps.length === 2 && 'is-two']} style={wallStyle(e.slug)}>
             <p class="lq-n">
               <i class="lq-no"><b class="num">{i + 1}</b>問め</i><span>{e.title}</span>
               <Fragment set:html={MARKS} />
@@ -200,6 +201,8 @@ const MARKS = '<b class="lq-mark"><i class="o">当たり</i><i class="x">はず�
         document.querySelector(`[data-lq="${e.slug}"]`)!.classList.toggle('is-here', i === at);
         q(`[data-lq-tile="${e.slug}"]`).setAttribute('aria-current', String(i === at));
       });
+      // The whole stage takes the colour of the question that stands there.
+      document.querySelector<HTMLElement>('[data-lq-stage]')!.style.cssText = document.querySelector<HTMLElement>(`[data-lq="${EXPERIMENTS[at]!.slug}"]`)!.style.cssText;
       // Left before it was over: the guess stands, and a press on it tries again.
       running.abort();
       list.querySelectorAll('.is-trying').forEach((el) => {

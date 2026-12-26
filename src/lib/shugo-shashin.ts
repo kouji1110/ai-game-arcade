@@ -17,6 +17,8 @@ export interface Person {
   name: string;
   /** 絵の見た目の番号 */
   look: number;
+  /** 赤ちゃんだけ：だっこする人の id。なければ、おまかせ */
+  by?: number;
 }
 
 export interface State {
@@ -135,7 +137,8 @@ export function labelOf(people: readonly Person[], id: number): string {
 export function parseState(text: string): State {
   try {
     const raw = JSON.parse(text) as State;
-    const people = raw.people.slice(0, MAX_PEOPLE).map((p, i) => {
+    const kept = raw.people.slice(0, MAX_PEOPLE);
+    const people = kept.map((p, i): Person => {
       const k = KINDS[p.kind];
       if (!k) throw new Error('kind');
       return {
@@ -146,6 +149,11 @@ export function parseState(text: string): State {
         name: String(p.name ?? '').slice(0, 8),
         look: Number.isInteger(p.look) && p.look >= 0 && p.look < 14 ? p.look : 2,
       };
+    });
+    // 番号はふり直したので、だっこする人も新しい番号で
+    kept.forEach((p, i) => {
+      const by = p.by === undefined ? -1 : kept.findIndex((o) => o.id === p.by);
+      if (people[i]!.kind === 'baby' && canHold(people[by])) people[i]!.by = by;
     });
     if (people.length < MIN_PEOPLE) return defaultState();
     return { people, place: PLACES[raw.place] ? raw.place : 'r8', tall: raw.tall === true };
@@ -234,13 +242,20 @@ function lay(row: readonly Person[], pose: 'floor' | 'chair' | 'stand', z: numbe
   });
 }
 
-/** 赤ちゃんは、大人の胸でだっこ。いすの大人が先。 */
+/** だっこをたのめるのは、小学生から上。 */
+export const canHold = (p: Person | undefined) => !!p && p.kind !== 'baby' && p.kind !== 'small';
+
+/** 赤ちゃんは胸でだっこ。えらんだ人がいればその人、いなければ大人（いすの人が先）。 */
 function hold(babies: readonly Person[], spots: Spot[], people: readonly Person[]): Spot[] {
   const adults = spots.filter((s) => people.find((p) => p.id === s.id)?.kind === 'adult');
   adults.sort((a, b) => Number(b.pose === 'chair') - Number(a.pose === 'chair'));
-  const holders = adults.length ? adults : spots;
+  const chosen = (p: Person) => spots.find((s) => s.id === p.by);
+  const busy = new Set(babies.map((p) => chosen(p)?.id));
+  const all = adults.length ? adults : spots;
+  const holders = all.some((s) => !busy.has(s.id)) ? all.filter((s) => !busy.has(s.id)) : all;
+  let turn = 0;
   return babies.map((p, i) => {
-    const h = holders[i % Math.max(1, holders.length)];
+    const h = chosen(p) ?? holders[turn++ % Math.max(1, holders.length)];
     const r = KINDS.baby.r;
     if (!h) return spot(p, (i - (babies.length - 1) / 2) * 30, 0, 'floor');
     return { id: p.id, x: h.x + 9, z: h.z - 14, y: h.y - h.r - r - 3, r, sw: KINDS.baby.sw, pose: 'held' as Pose };
@@ -269,7 +284,9 @@ export function arrange(state: State): Shot {
   const byEntry = (a: Person, b: Person) => order.get(a.id)! - order.get(b.id)!;
   const chairs = others.filter((p) => p.chair);
   const free = others.filter((p) => !p.chair).sort((a, b) => a.cm - b.cm || byEntry(a, b));
-  const grown = free.filter((p) => p.kind === 'adult');
+  // だっこをたのんだ人は、タイマーを押しに行けない。
+  const arms = new Set(babies.map((p) => p.by));
+  const grown = free.filter((p) => p.kind === 'adult' && !arms.has(p.id));
 
   let best: { score: number; rel: Spot[]; height: number; presser: number | null } | null = null;
   // 小さい子が「いすがいい」ときは、いすを前の列に出すやり方もためす。
@@ -280,7 +297,7 @@ export function arrange(state: State): Shot {
       const low = [...free.slice(0, k), ...(early ? lowChairs : [])].sort(byEntry);
       const up = free.slice(k).sort(byEntry);
       // 押す人は、立つ列のはし。
-      const presser = up.filter((p) => p.kind === 'adult').at(-1) ?? low.filter((p) => !p.chair && p.kind === 'adult').at(-1) ?? grown.at(-1) ?? null;
+      const presser = up.filter((p) => p.kind === 'adult' && !arms.has(p.id)).at(-1) ?? low.filter((p) => !p.chair && p.kind === 'adult' && !arms.has(p.id)).at(-1) ?? grown.at(-1) ?? null;
       if (presser && up.includes(presser)) up.push(...up.splice(up.indexOf(presser), 1));
       const standZ = mid.length ? DEPTH.stand : low.length ? 65 : 0;
       const chairZ = low.length ? DEPTH.chair : 0;

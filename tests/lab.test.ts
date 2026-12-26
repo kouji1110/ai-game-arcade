@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { WALLS, contrast, onWall } from '../src/lib/lab/walls';
 import { Ant, LAWS } from '../src/lib/lab/ant';
 import { room, chance as sameDay, dateOf } from '../src/lib/lab/birthday';
 import { collect, expected as fullSet, pair, waitFor } from '../src/lib/lab/gacha';
@@ -44,6 +45,19 @@ describe('実験室の一覧', () => {
     }
     expect(new Set(EXPERIMENTS.map((e) => e.slug)).size).toBe(EXPERIMENTS.length);
     expect(fresh()()).toBeLessThan(1);
+  });
+});
+
+describe('問いの壁の色', () => {
+  it('どの問いにも自分の色があり、字が読めて、となりと似ない', () => {
+    expect(Object.keys(WALLS).sort()).toEqual(EXPERIMENTS.map((e) => e.slug).sort());
+    const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    EXPERIMENTS.forEach((e, i) => {
+      const wall = WALLS[e.slug]!;
+      expect(contrast(wall, onWall(wall)), e.slug).toBeGreaterThan(4.5);
+      const next = rgb(WALLS[EXPERIMENTS[(i + 1) % EXPERIMENTS.length]!.slug]!);
+      expect(Math.hypot(...rgb(wall).map((v, n) => v - next[n]!)), e.slug).toBeGreaterThan(60);
+    });
   });
 });
 

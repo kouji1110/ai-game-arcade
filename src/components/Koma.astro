@@ -22,24 +22,31 @@ const pictures = komaOf(slug);
 </ol>
 
 <style>
+  /* One strip of paper with ink between the pictures, like a comic in a newspaper: not three white cards. */
   .lk {
+    --line-k: 4px solid #0f1014;
     display: grid;
-    gap: 8px;
     margin: 0;
     padding: 0;
+    border: var(--line-k);
+    border-radius: 4px;
+    background: #fff;
+    color: #0f1014;
     list-style: none;
+    overflow: hidden;
   }
   /* On a phone the picture stands beside its line, wide enough to be read without counting letters. */
   .lk li {
     display: grid;
     grid-template-columns: 116px minmax(0, 1fr);
-    gap: 14px;
     align-items: center;
+  }
+  .lk li + li {
+    border-top: var(--line-k);
   }
   .lk svg {
     display: block;
     width: 100%;
-    border-radius: var(--r-sm, 10px);
     background: #fff;
     overflow: hidden;
   }
@@ -49,23 +56,29 @@ const pictures = komaOf(slug);
   }
   .lk p {
     margin: 0;
+    padding: 4px 12px;
     font-size: var(--fs-base);
     font-weight: 700;
-    line-height: 1.5;
+    line-height: 1.45;
     word-break: auto-phrase;
     --ph: 1;
   }
   @media (min-width: 700px) {
     .lk {
       grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-      gap: 18px;
       /* As high as the window leaves room for the question and its buttons. */
-      max-width: calc(var(--n) * max(200px, min(400px, (100svh - 470px) * 1.5)) + (var(--n) - 1) * 18px);
+      max-width: calc(var(--n) * max(200px, min(413px, (100svh - 480px) * 1.5)));
     }
     .lk li {
       grid-template-columns: minmax(0, 1fr);
-      gap: 8px;
       align-content: start;
+    }
+    .lk li + li {
+      border-top: 0;
+      border-left: var(--line-k);
+    }
+    .lk p {
+      padding: 6px 16px 14px;
     }
   }
 </style>

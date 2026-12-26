@@ -512,3 +512,19 @@ button:focus-visible {
   --btn-size: 21px;
 }
 /* ボタンここまで */
+/* 数字だけでは何の60か分からない、と言われた（2026-12-26） */
+#cold small {
+  flex-basis: 100%;
+  margin-top: -4px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+}
+#cold {
+  width: 84px;
+  padding: 0 8px;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+}

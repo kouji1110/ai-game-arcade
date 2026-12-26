@@ -1,20 +1,11 @@
 /* 実験室 (/lab/): one question at a time, as large as the window, and the sheet of answers under it. The experiments themselves are lab.css. */
 .lq-stage {
-  --card: #fff;
-  --card-c: var(--on-hi);
   --side: calc((100vw - min(1240px, 100vw - 48px)) / 2);
   margin: 14px calc(50% - 50vw) 0;
-  background: var(--hi);
-  color: var(--on-hi);
+  background: var(--wall);
+  color: var(--on-wall);
   scroll-margin-top: 60px;
-}
-/* By night it is the choices that are yellow. */
-@media (prefers-color-scheme: dark) {
-  .lq-stage {
-    --card: var(--hi);
-    background: var(--surface);
-    color: var(--text);
-  }
+  transition: background-color 0.3s var(--ease);
 }
 .lq-head {
   display: flex;
@@ -46,6 +37,8 @@
   gap: 14px;
   padding: 10px 16px 22px;
   scroll-margin-top: 80px;
+  background: var(--wall);
+  color: var(--on-wall);
 }
 .lq-mark {
   display: none;
@@ -108,28 +101,37 @@
 .lq-choices button {
   min-height: 52px;
   padding: 6px 18px;
-  border: 0;
-  border-radius: var(--r-md);
-  background: var(--card);
-  color: var(--card-c);
+  border: 4px solid var(--on-hi);
+  border-radius: 4px;
+  background: var(--hi);
+  color: var(--on-hi);
+  word-break: auto-phrase;
+  --ph: 1;
   font: 800 clamp(1.0625rem, 1rem + 0.4vw, 1.375rem) / 1.35 var(--display);
   cursor: pointer;
 }
 .lq-choices button[aria-pressed='true'],
 .lq-choices button:not(:disabled):hover {
-  background: var(--on-hi);
-  color: #fff;
+  background: #fff;
+}
+.lq-choices button[aria-pressed='true']::before {
+  content: '●';
+  margin-right: 0.5em;
+  font-size: 0.7em;
+  vertical-align: 0.15em;
 }
 .lq-choices button:disabled {
   opacity: 1;
   cursor: default;
 }
-.lq-choices button.is-right {
-  outline: 4px solid currentColor;
-  outline-offset: 2px;
+/* Over: nothing here is pressed any more, so nothing is yellow. */
+.lq-choices button:disabled:not([aria-pressed='true']) {
+  background: color-mix(in srgb, #fff 55%, var(--wall));
 }
-.lq-choices button.is-right[aria-pressed='true'] {
-  outline-color: var(--on-hi);
+.lq-choices button.is-right:disabled {
+  background: #fff;
+  outline: 4px solid var(--on-wall);
+  outline-offset: 2px;
 }
 /* The tortoise has guessed before; once something is picked he puts out his neck and says what. */
 .lq-kame {
@@ -176,8 +178,8 @@
   margin: 14px 0 0;
 }
 .lq-go .btn {
-  background: var(--on-hi);
-  color: #fff;
+  background: var(--hi);
+  color: var(--on-hi);
 }
 .lq-link {
   min-height: 48px;
@@ -201,11 +203,13 @@
   min-height: 264px;
 }
 .lq-scene canvas {
+  box-sizing: border-box;
+  border: 4px solid var(--on-hi);
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  border-radius: var(--r-md);
+  border-radius: 4px;
   background: var(--bg);
   cursor: pointer;
 }
@@ -312,7 +316,7 @@
     gap: 4px 16px;
     margin: 8px -16px -22px;
     padding: 10px 16px 14px;
-    background: var(--hi);
+    background: var(--wall);
   }
   /* What was neither picked nor right makes room for the answer. */
   .is-out .lq-choices button:not(.is-right, [aria-pressed='true']) {
@@ -356,35 +360,37 @@
 /* 「べつの問題へ」 is quiet until this one has been answered. */
 .lq > li:not(.is-out) [data-lq-next] {
   background: none;
-  color: inherit;
+  color: var(--on-wall);
   box-shadow: inset 0 0 0 2px currentColor;
 }
 @media (prefers-color-scheme: dark) {
-  .lq-choices button[aria-pressed='true'],
-  .lq-choices button:not(:disabled):hover {
-    background: #fff;
-    color: var(--on-hi);
-  }
-  .is-out .lq-choices button:not(.is-right, [aria-pressed='true']) {
-    background: var(--surface-2);
-    color: var(--text);
-  }
-  .lq-choices button.is-right,
-  .lq-choices button.is-right[aria-pressed='true'] {
-    outline-color: var(--text);
-  }
-  .is-out .lq-go .btn,
-  .lq-go a.btn {
-    background: var(--text);
-    color: var(--bg);
-  }
-  [data-mark='wrong'] .lq-mark {
+  .lq-tile[data-mark='wrong'] .lq-mark {
     background: var(--text);
     color: var(--bg);
   }
 }
-@media (prefers-color-scheme: dark) and (max-width: 759px) {
-  .is-out .lq-go {
-    background: var(--surface);
+/* Four answers two by two on a tablet; two pictures with the question beside them on a computer, not over an empty half. */
+@media (min-width: 760px) and (max-width: 1050px) {
+  .lq-choices:has(:nth-child(4)) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 1000px) {
+  .lq > li.is-two {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    column-gap: 44px;
+  }
+  .is-two .lq-n {
+    grid-column: 1 / -1;
+  }
+  .is-two .lq-scene {
+    align-self: start;
+  }
+  .is-two .lq-choices {
+    grid-template-columns: 1fr;
+  }
+  .is-two .lq-choices button {
+    min-height: 56px;
+    text-align: left;
   }
 }

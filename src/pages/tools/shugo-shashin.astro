@@ -54,6 +54,10 @@ const kinds = Object.keys(KINDS) as Kind[];
             <output data-height></output>
             <button type="button" data-cm="5" aria-label="身長を5cm高く">＋</button>
           </div>
+          <div class="sg-by" data-by-row hidden>
+            <p>だっこする人</p>
+            <div class="sg-seg" role="group" aria-label="だっこする人" data-by-list></div>
+          </div>
           <div class="sg-seg">
             <button type="button" data-chair aria-pressed="false">いすがいい</button>
             <button type="button" data-remove>この人をはずす</button>

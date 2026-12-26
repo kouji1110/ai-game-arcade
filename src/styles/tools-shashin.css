@@ -61,6 +61,7 @@
 .sg-seg { display: flex; flex-wrap: wrap; gap: 6px; }
 .sg-seg button { padding: 4px 16px; border-radius: var(--r-pill); background: #fff; color: #14181a; font-size: var(--fs-sm); }
 .sg .sg-seg button[aria-pressed='true'] { background: #14181a; color: #fff; }
+.sg-by p { margin: 0 0 6px; font-weight: 800; }
 .sg-cm { display: grid; grid-template-columns: 1fr 56px 92px 56px; align-items: center; gap: 4px; font-weight: 800; }
 .sg-cm button { border-radius: var(--r-pill); color: #14181a; font-size: var(--fs-lg); }
 .sg-cm output { text-align: center; font-family: var(--display); font-size: var(--fs-lg); }
