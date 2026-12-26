@@ -152,6 +152,23 @@ describe('木のとなりに、人をおくと: 庭', () => {
     }
   });
 
+  it('becomes terraces on a tall screen, and the wind carries away what is too much', () => {
+    const tall = (had: string[]) => (createGarden as unknown as (o: object) => Garden & { floors: number[]; foot(o: Thing): number })({ w: 6.3, h: 11, rnd: dice(3), had, steps: true });
+    expect(tall([]).floors).toHaveLength(1); // the first tree and the first person stand on one ground
+    expect(tall(['休', '林', '森', '東']).floors).toHaveLength(2);
+    const g = tall(recipes.map((r) => r[0]));
+    expect(g.floors).toHaveLength(3);
+    const up = g.add('石', 3, g.floors[2]! - 1.5)!;
+    run(g, 3);
+    expect(g.foot(up)).toBe(g.floors[2]);
+    g.load(Array.from({ length: 22 }, (_, i) => [i * 45, 100, '山']));
+    expect(new Set(g.things.map((o) => g.foot(o))).size).toBe(3); // an old garden is shared out
+    run(g, 150);
+    const wide = g.things.filter((o) => o.blown == null).length * 1.7;
+    expect(wide).toBeLessThan(6.3 * 3 * 1.2);
+    expect(g.things.length).toBeGreaterThan(5);
+  });
+
   it('keeps a garden and opens it again, with what each character is made of', () => {
     const g = garden();
     g.add('森', 3, 5, { parts: [{ ch: '林', parts: [{ ch: '木' }, { ch: '木' }] }, { ch: '木' }] });

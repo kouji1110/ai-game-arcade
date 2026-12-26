@@ -2,6 +2,8 @@
 import { FACE, LIGHTS, floor, meltOf } from './hinata.js';
 import { photoOfBoard, photoOfDay } from './photo.js';
 import { DAILY_LEVELS, conflicts, dailyPuzzle, endlessPuzzle, hash32, nextStep, params } from './logic.js';
+import { SUN_DAILY_LEVEL, SUN_FIRST, SUN_FROM, SUN_LEVELS, dailySun, stepOf, sunPuzzle } from './mawaru.js';
+import { openSun } from './hi.js';
 
 const SLUG = 'hinata-neko';
 const $ = (id) => document.getElementById(id);
@@ -174,6 +176,11 @@ function levelOptions() {
   return opts;
 }
 const sizeOf = (lv) => params(lv).n;
+/** 今日の3問め（2026-12-29 から）は、日がまわる盤。 */
+const daySun = (ymd, i) => i === 2 && ymd >= SUN_FROM;
+const daySize = (ymd, i) => (daySun(ymd, i) ? SUN_LEVELS[SUN_DAILY_LEVEL - 1].n : sizeOf(DAILY_LEVELS[i]));
+const dayPuzzle = (ymd, i) => (daySun(ymd, i) ? dailySun(ymd) : dailyPuzzle(ymd, i));
+const sunBest = () => Math.min(9999, Math.max(0, parseInt(lsGet(SLUG + ':sun') || '0', 10) || 0));
 function renderTitle() {
   const ymd = jstYmd();
   const d = loadDaily(ymd);
@@ -184,6 +191,7 @@ function renderTitle() {
   $('dailySub').textContent = sub;
   $('goDaily').classList.toggle('main', !d.finished);
   $('goEndless').classList.toggle('main', d.finished);
+  $('sunSub').textContent = sunBest() ? 'さいこう Lv.' + sunBest() : '窓の光が、とちゅうで動く';
   const opts = levelOptions();
   if (!upLvChosen || opts.indexOf(upLv) < 0) upLv = opts[opts.length - 1];
   if (opts.indexOf(keepLv) < 0) keepLv = 1;
@@ -261,7 +269,19 @@ function startDaily() {
   const d = loadDaily(ymd);
   game = { mode: 'daily', date: ymd, idx: d.finished ? 0 : d.done.length, results: d.finished ? [] : d.done.slice(), replay: d.finished };
   closeSheet();
-  startPuzzle(dailyPuzzle(ymd, game.idx));
+  sunFirst(() => startPuzzle(dayPuzzle(ymd, game.idx)), daySun(ymd, game.idx));
+}
+/** 日がまわる盤のはじめてには、4匹の盤を1つ先に。時間は数えない。 */
+function sunFirst(go, isSun = true) {
+  if (!isSun || lsGet(SLUG + ':sun-rules') === '1') return go();
+  game.teach = go;
+  startPuzzle(SUN_FIRST);
+}
+function startSun() {
+  wake();
+  game = { mode: 'sun', base: hash32((Date.now() / 1000) | 0), level: sunBest() + 1, cleared: 0, prevBest: sunBest() };
+  closeSheet();
+  sunFirst(() => startPuzzle(sunPuzzle(hash32(game.base + 104729 * game.level) % 1000003, game.level)));
 }
 function startEndless() {
   wake();
@@ -278,9 +298,10 @@ function startPuzzle(p) {
   board.classList.remove('solved');
   delete app.dataset.done;
   board.setAttribute('viewBox', '-4 -4 ' + (n * CELL + 8) + ' ' + (n * CELL + 8));
+  hi.start(p);
   drawBase();
   renderBar();
-  $('timeBox').style.visibility = game.mode === 'first' ? 'hidden' : '';
+  $('timeBox').style.visibility = game.mode === 'first' || game.teach ? 'hidden' : '';
   app.dataset.first = String(game.mode === 'first');
   setScreen('play');
   layout();
@@ -289,10 +310,16 @@ function startPuzzle(p) {
 function renderBar() {
   const g = game;
   const n = cur.p.n;
-  if (g.mode === 'daily') {
+  if (g.teach) {
+    $('modeLabel').textContent = '日がまわる';
+    $('subLabel').textContent = 'まずは、4匹';
+  } else if (g.mode === 'sun') {
+    $('modeLabel').textContent = '日がまわる Lv.' + g.level;
+    $('subLabel').textContent = n + '×' + n + '・光は' + cur.p.shift + 'マスずれる';
+  } else if (g.mode === 'daily') {
     const md = parseInt(g.date.slice(5, 7), 10) + '月' + parseInt(g.date.slice(8, 10), 10) + '日';
     $('modeLabel').textContent = '今日の問題 ' + (g.idx + 1) + ' / 3';
-    $('subLabel').textContent = md + '・' + n + '×' + n;
+    $('subLabel').textContent = md + '・' + (cur.p.views ? '日がまわる' : n + '×' + n);
   } else if (g.mode === 'first') {
     $('modeLabel').textContent = 'まずは、4匹';
     $('subLabel').textContent = 'ひなたで、ねかせます';
@@ -309,21 +336,36 @@ function drawBase() {
   const n = p.n;
   board.innerHTML = '';
   const base = el('g', {}, board);
-  for (let i = 0; i < n * n; i++) {
-    const r = (i / n) | 0;
-    const c = i % n;
-    el('rect', { class: 'cell', x: c * CELL, y: r * CELL, width: CELL, height: CELL, fill: LIGHTS[p.regions[i] % 10] }, base);
+  // 日がまわる盤では、光は盤より横に長い1枚で、盤の形に切りぬいた中をすべる
+  const w = p.strip ? n + p.shift : n;
+  const light = p.strip ?? p.regions;
+  if (p.strip) {
+    el('rect', { width: n * CELL, height: n * CELL }, el('clipPath', { id: 'mado' }, base));
+    base.setAttribute('clip-path', 'url(#mado)');
   }
+  const pane = el('g', { class: 'hikari' }, base);
+  for (let i = 0; i < w * n; i++) el('rect', { class: 'cell', x: (i % w) * CELL, y: ((i / w) | 0) * CELL, width: CELL, height: CELL, fill: LIGHTS[light[i] % 10] }, pane);
   // ひなたの境目は太い線
   let d = '';
   for (let r = 0; r < n; r++)
-    for (let c = 0; c < n; c++) {
-      const g = p.regions[r * n + c];
-      if (c < n - 1 && p.regions[r * n + c + 1] !== g) d += 'M' + (c + 1) * CELL + ' ' + r * CELL + 'v' + CELL;
-      if (r < n - 1 && p.regions[(r + 1) * n + c] !== g) d += 'M' + c * CELL + ' ' + (r + 1) * CELL + 'h' + CELL;
+    for (let c = 0; c < w; c++) {
+      const g = light[r * w + c];
+      if (c < w - 1 && light[r * w + c + 1] !== g) d += 'M' + (c + 1) * CELL + ' ' + r * CELL + 'v' + CELL;
+      if (r < n - 1 && light[(r + 1) * w + c] !== g) d += 'M' + c * CELL + ' ' + (r + 1) * CELL + 'h' + CELL;
     }
-  el('path', { class: 'wall', d }, base);
-  el('rect', { class: 'frame', x: 0, y: 0, width: n * CELL, height: n * CELL }, base);
+  el('path', { class: 'wall', d }, pane);
+  hi.pane(pane);
+  // もう片方の時刻の境目を、うすい点線で（0 は朝に出す夕方の線、1 はその逆）
+  const line = (v) => {
+    let q = '';
+    v.forEach((g, i) => {
+      if (i % n < n - 1 && v[i + 1] !== g) q += 'M' + ((i % n) + 1) * CELL + ' ' + ((i / n) | 0) * CELL + 'v' + CELL;
+      if (i < n * (n - 1) && v[i + n] !== g) q += 'M' + (i % n) * CELL + ' ' + (((i / n) | 0) + 1) * CELL + 'h' + CELL;
+    });
+    return q;
+  };
+  if (p.views) for (const k of [0, 1]) el('path', { class: 'yoso', 'data-in': k ? 'yuu' : 'asa', d: line(p.views[1 - k]) }, board);
+  el('rect', { class: 'frame', x: 0, y: 0, width: n * CELL, height: n * CELL }, board);
   layers = { bad: el('g', {}, board), marks: el('g', {}, board), top: el('g', {}, board) };
 }
 function update() {
@@ -332,6 +374,9 @@ function update() {
   const cats = [];
   cur.marks.forEach((m, i) => m === CAT && cats.push(i));
   const bad = conflicts(p, cats);
+  // いま見えていないほうの光で、ぶつかるねこ（日がまわる盤だけ）
+  const later = p.views && !bad.size ? conflicts({ n, regions: p.views[1 - cur.when] }, cats) : new Set();
+  const lights = p.views ?? [p.regions];
   // 置けないマス（ねこと同じ行・列・ひなた・となり）
   const blocked = new Array(n * n).fill(false);
   if (autoDots || game.mode === 'first')
@@ -341,7 +386,7 @@ function update() {
       for (let k = 0; k < n * n; k++) {
         const kr = (k / n) | 0;
         const kc = k % n;
-        if (kr === r || kc === c || p.regions[k] === p.regions[i] || (Math.abs(kr - r) <= 1 && Math.abs(kc - c) <= 1)) blocked[k] = true;
+        if (kr === r || kc === c || lights.some((v) => v[k] === v[i]) || (Math.abs(kr - r) <= 1 && Math.abs(kc - c) <= 1)) blocked[k] = true;
       }
     }
   // ぶつかっている列・ひなたをうすく塗る
@@ -364,7 +409,7 @@ function update() {
   layers.bad.innerHTML = hl;
   let h = '';
   // 解けたら、どのねこも、自分のひなたの形いっぱいに伸びる
-  if (cur.solved) h += cats.map(melt).join('');
+  if (cur.solved && !cur.sliding) h += cats.map(melt).join('');
   for (let i = 0; i < n * n; i++) {
     const x = (i % n) * CELL;
     const y = ((i / n) | 0) * CELL;
@@ -423,13 +468,14 @@ function update() {
   layers.top.innerHTML = t;
   cur.pop = -1;
   const st = $('status');
-  const ok = cats.length === n && bad.size === 0;
+  const ok = cats.length === n && bad.size === 0 && later.size === 0;
   st.classList.toggle('done', ok);
   $('statusText').textContent = 'ねこ ' + cats.length + ' / ' + n;
   $('btnUndo').classList.toggle('off', !cur.hist.length || cur.solved);
   $('btnReset').classList.toggle('off', cur.solved || cur.marks.every((m) => m === EMPTY));
   $('btnHint').classList.toggle('off', cur.solved);
-  renderInfo(cats, bad);
+  renderInfo(cats, bad, later);
+  hi.show(!cur.solved && (later.size > 0 || !!(game.teach && !cur.turned)), !cur.turned);
   if (ok && !cur.solved) solve();
 }
 function melt(cell) {
@@ -456,11 +502,16 @@ function whyBad(cats) {
     if (cats.some((a, i) => cats.some((b, k) => k > i && hit(a, b)))) return say;
   return '';
 }
-function renderInfo(cats, bad) {
+function renderInfo(cats, bad, later) {
   const info = $('info');
   if (cur.solved) info.textContent = '';
   else if (cur.note) info.textContent = cur.note;
   else if (bad.size) info.textContent = whyBad(cats);
+  else if (later.size) info.textContent = (cur.when ? '朝' : '夕方') + 'の光だと、同じ色のひなたに2匹います';
+  else if (game.teach && !cur.turned) info.textContent = '上の日をおして、夕方にしてみよう';
+  else if (game.teach && !cats.length) info.textContent = '光が1マスずれました。ねこは1日じゅう動きません。朝も夕方も、どの色にも1匹ずつ';
+  else if (game.teach) info.textContent = cats.length < cur.p.n ? '朝の光も見くらべて' : '';
+  else if (cur.p.views && !cats.length && cur.marks.every((m) => m === EMPTY)) info.textContent = '朝も夕方も、どの色にも1匹ずつ。点線は、' + (cur.when ? '朝' : '夕方') + 'の光';
   else if (game.mode === 'first') info.textContent = lead().say;
   else if (!cats.length && cur.marks.every((m) => m === EMPTY)) info.textContent = '1回押すと ×、2回で ねこ。な\u2060ぞると × をまとめて付けられます';
   else info.textContent = '';
@@ -491,6 +542,13 @@ board.addEventListener('pointerdown', (e) => {
   wake();
   const i = cellAt(e);
   if (i < 0) return;
+  // ヒントが付けた × は、読んで押しても ねこにしない（「だから ×」を読んで押す人がいた）
+  if (cur.hint === i && cur.hintArea && cur.marks[i] === MARK) {
+    cur.hint = -1;
+    cur.hintArea = null;
+    cur.note = '';
+    return update();
+  }
   try {
     board.setPointerCapture(e.pointerId);
   } catch (err) {}
@@ -611,8 +669,9 @@ function hint() {
     return update();
   }
   // 考え方で進める1手を、わけといっしょに出す（2026-12-19: 「なぜそこか」を言えるように）
-  const step = nextStep(p, cur.marks);
+  const step = p.views ? stepOf(p, cur.marks) : nextStep(p, cur.marks);
   if (step) {
+    if (step.when >= 0) hi.turn(step.when); // どちらの光を見れば分かるかも、ヒントのうち
     snapshot();
     cur.marks[step.cell] = step.put === 'cat' ? CAT : MARK;
     if (step.put === 'cat') {
@@ -630,7 +689,7 @@ function hint() {
   for (const i of p.solution) {
     if (cur.marks[i] === CAT) continue;
     const g = p.regions[i];
-    let open = 0;
+    let open = p.views ? 1 : 0;
     for (let k = 0; k < n * n; k++) if (p.regions[k] === g && cur.marks[k] === EMPTY) open++;
     if (open < bestOpen) {
       bestOpen = open;
@@ -677,7 +736,12 @@ function solve() {
   const t = Math.round(cur.elapsed / 1000);
   const result = { t, h: cur.hints };
   const g = game;
-  if (g.mode === 'daily') {
+  if (g.teach) lsSet(SLUG + ':sun-rules', '1');
+  else if (g.mode === 'sun') {
+    g.cleared++;
+    if (g.level > sunBest()) lsSet(SLUG + ':sun', String(g.level));
+    postResult('ひなたねこ 日がまわる Lv.' + g.level + '\n朝も夕方も、' + cur.p.n + '匹ともひなたで寝ました', () => photoOfBoard(cur.p, cur.p.solution, cur.p.n));
+  } else if (g.mode === 'daily') {
     g.results.push(result);
     (g.boards = g.boards || []).push(cur.p);
     if (!g.replay) {
@@ -696,16 +760,48 @@ function solve() {
       photoOfBoard(cur.p, cur.marks.flatMap((m, i) => (m === CAT ? [i] : [])), g.asleep),
     );
   }
+  if (cur.p.views) return sunSolved(result);
   update();
   sfx.done();
   doneTimer = setTimeout(() => showSolved(result), 1300);
 }
+/** 朝の光の形に寝て、日がまわると、夕方の光の形に寝なおす。 */
+function sunSolved(result) {
+  const it = cur;
+  const lie = (when, after) => {
+    it.sliding = it.when !== when;
+    hi.turn(when);
+    if (it.sliding) update();
+    doneTimer = setTimeout(() => {
+      it.sliding = false;
+      update();
+      after();
+    }, it.sliding ? 950 : 0);
+  };
+  lie(0, () => {
+    sfx.cat();
+    doneTimer = setTimeout(() => lie(1, () => {
+      sfx.done();
+      doneTimer = setTimeout(() => showSolved(result), 1300);
+    }), 1300);
+  });
+}
 function next() {
   const g = game;
   closeSheet();
+  if (g.teach) {
+    const go = g.teach;
+    delete g.teach;
+    return go();
+  }
+  if (g.mode === 'sun') {
+    g.level++;
+    g.prevBest = Math.max(g.prevBest, g.level - 1);
+    return startPuzzle(sunPuzzle(hash32(g.base + 104729 * g.level) % 1000003, g.level));
+  }
   if (g.mode === 'daily') {
     g.idx++;
-    return startPuzzle(dailyPuzzle(g.date, g.idx));
+    return sunFirst(() => startPuzzle(dayPuzzle(g.date, g.idx)), daySun(g.date, g.idx));
   }
   if (g.keep) return startPuzzle(endlessPuzzle(g.base, g.level, g.cleared));
   g.level++;
@@ -765,19 +861,32 @@ const statLine = (r) => '<p class="stat"><span class="num">' + fmtClock(r.t) + '
 const asleep = () => '<h2 id="sheetTitle">' + cur.p.n + '匹とも寝ました</h2>';
 function showSolved(result) {
   const g = game;
+  if (g.teach)
+    return show(
+      asleep() + '<p class="strong">光は動いて、ねこは動かない。<br />両方の光を見くらべるのが、こつです。</p><div class="btns"><button class="btn primary" data-act="next">次の問題へ</button></div>',
+      { next },
+      { clear: true },
+    );
+  if (g.mode === 'sun')
+    return show(
+      asleep() + statLine(result) + '<p class="strong">Lv.' + g.level + (g.level > g.prevBest ? '・さいこう記録です' : '') + '</p>' +
+        '<div class="btns row"><button class="btn" data-act="title">やめる</button><button class="btn primary" data-act="next">Lv.' + (g.level + 1) + 'へ</button></div>',
+      { next, title: goTitle },
+      { clear: true },
+    );
   if (g.mode === 'first')
     return show(
       asleep() + '<p class="strong">どの列にもどの色にも1匹ずつ。<br />となりどうしはだめ。きまりはこれで全部です。</p>' +
-        '<div class="btns"><button class="btn primary" data-act="go">' + (g.go === startDaily ? '今日の問題へ' : '次の問題へ') + '</button></div>',
+        '<div class="btns"><button class="btn primary" data-act="go">' + (g.go === startDaily ? '今日の問題へ' : g.go === startSun ? '日がまわる盤へ' : '次の問題へ') + '</button></div>',
       { go: g.go },
       { clear: true },
     );
   if (g.mode === 'daily') {
     if (g.results.length >= 3) return dailyDone();
-    const nx = sizeOf(DAILY_LEVELS[g.results.length]);
+    const nx = daySize(g.date, g.results.length);
     return show(
       asleep() + statLine(result) +
-        '<div class="btns"><button class="btn primary" data-act="next">次の問題へ（' + nx + '×' + nx + '）</button></div>',
+        '<div class="btns"><button class="btn primary" data-act="next">次の問題へ（' + (daySun(g.date, g.results.length) ? '日がまわる' : nx + '×' + nx) + '）</button></div>',
       { next },
       { clear: true },
     );
@@ -822,7 +931,7 @@ function dailyDone() {
 function longCat(shown) {
   const pane = (r, i) => {
     const x = i * 188;
-    const n = sizeOf(DAILY_LEVELS[i]);
+    const n = daySize(game.date, i);
     return '<rect x="' + x + '" width="180" height="330" fill="' + LIGHTS[0] + '"/><path d="M' + x + ' 96h180M' + x + ' 206h180M' + x + ' 316h180" stroke="#f2a92e" stroke-width="4"/>' +
       '<text x="' + (x + 90) + '" y="34" class="t-small">' + n + '×' + n + (r.h ? '・ヒント' + r.h : '') + '</text><text x="' + (x + 90) + '" y="86" class="t-big">' + fmtClock(r.t) + '</text>';
   };
@@ -863,7 +972,8 @@ function help() {
       '<li><b>なぞる</b>× をまとめて付ける。× から始めると、まとめて消す</li>' +
       '<li><b>× を自動で</b>ねこを置くと、置けなくなったマスにうすい × がつく</li>' +
       '<li><b>ヒント</b>まちがいか、次に決まるマスを1つ、わけといっしょに。今日の問題では10秒たす</li>' +
-      '<li class="keys"><b>キーボード</b>矢印 マスをえらぶ、Space ×→ねこ→空、X ×、Z もどす、R 最初から、H ヒント、M 音</li>' +
+      '<li class="keys"><b>キーボード</b>矢印 マスをえらぶ、Space ×→ねこ→空、X ×、Z もどす、R 最初から、H ヒント、S 日をまわす、M 音</li>' +
+      '<li><b>日がまわる</b>日をおすと、光だけが横へずれる。ねこは動かない。朝も夕方も、どの色にも1匹ずつ</li>' +
       '</ul><p>答えはかならず1とおり。考えれば決まります。</p><div class="btns row"><button class="btn" data-act="dots">' + (autoDots ? '× を自分でつける' : '× を自動でつける') + '</button><button class="btn primary" data-act="ok">とじる</button></div>',
     {
       ok: closeSheet,
@@ -889,6 +999,7 @@ $('btnSound').addEventListener('click', toggleSound);
 $('goHelp').addEventListener('click', help);
 $('goDaily').addEventListener('click', () => begin(startDaily));
 $('goEndless').addEventListener('click', () => begin(startEndless));
+$('goSun').addEventListener('click', () => begin(startSun));
 $('paceSeg').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
@@ -943,6 +1054,7 @@ window.addEventListener('keydown', (e) => {
   else if (key === 'z' || key === 'Z' || key === 'Backspace') undo();
   else if (key === 'r' || key === 'R') resetAll();
   else if (key === 'h' || key === 'H') hint();
+  else if ((key === 's' || key === 'S') && cur.p.views) hi.press();
   else if (key === 'm' || key === 'M') toggleSound();
   else if (key === 'Escape') leave();
 });
@@ -955,7 +1067,7 @@ setInterval(() => {
   lastTick = now;
   if (!cur || cur.solved || document.hidden || sheetOpen || app.dataset.screen !== 'play') return;
   cur.elapsed += Math.min(dt, 1000);
-  sunAt(cur.elapsed);
+  if (!cur.p.views) sunAt(cur.elapsed);
   $('timeBox').textContent = fmtClock(cur.elapsed / 1000);
   // 手が止まっていたら、指をもう一度出す
   if (game.mode === 'first' && !drag && !cur.nudged && cur.leadCats >= 2 && lead().cell >= 0) {
@@ -999,6 +1111,28 @@ function layout() {
 window.addEventListener('resize', () => {
   layout();
   paintFloor();
+});
+/** 日がまわる盤の、上の帯。押すか横へ動かすと、光がすべる。 */
+const hi = openSun($('hi'), {
+  can: () => !!cur && !cur.solved && !sheetOpen,
+  at(t) {
+    sunAt(t * 1200000);
+  },
+  turned(when, byHand) {
+    cur.when = when;
+    board.dataset.when = when ? 'yuu' : 'asa';
+    cur.p.regions = cur.p.views[when];
+    if (!byHand) return;
+    cur.turned = true;
+    if (cur.hintArea) {
+      cur.hint = -1;
+      cur.hintArea = null;
+      cur.note = '';
+    }
+    wake();
+    sfx.mark();
+    update();
+  },
 });
 paintFloor();
 sunAt(0);

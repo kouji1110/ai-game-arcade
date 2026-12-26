@@ -15,6 +15,11 @@ export const DAY = 46; // 日がのぼってから、しずむまで（秒）
 const NIGHT = 16;
 /** 自分から出会ってできる字。しばらくすると、もとの2つにもどる。 */
 const MEETS = { 休: 9, 梟: 9, 東: 4, 杲: 5, 杳: 5, 凩: 2.6, 嵐: 4, 雷: 3, 閃: 3, 伏: 6, 鳴: 5, 吠: 4, 明: 5, 旦: 3, 闖: 3, 暗: 5, 闇: 8 };
+/**
+ * 縦に長い庭は、字を見つけると段々になる（4字で2段、9字で3段）。1段しかないと、スマホでは字が1列に重なって読めなかった。
+ * 段の間は STEP。いちばん上には、日のわたる空を残す。
+ */
+const STEP = 2.7;
 /** 庭の中で、ほうっておいても起きる出会い。 */
 const ALONE = new Set(['休', '梟', '東', '杳', '凩', '嵐', '雷', '閃', '伏', '鳴', '吠', '明', '闖']);
 const PLANTS = new Set('木林森杏李杜楓椿榎楸柊桂相杣柏果'.split(''));
@@ -23,15 +28,54 @@ const FIRES = new Set('火炎焱'.split(''));
 const LIKES = { 犬: '人男女子童', 人: '木', 子: '女男人', 虫: '火炎月', 鳥: '木林森', 男: '田畑', 女: '子', 牛: '田', 狸: '里田畑', 羊: '羊', 馬: '門', 蛙: '水泉' };
 
 /** bag: 下の列にある字（風がはこんでくるのは、この中から）。 */
-export function createGarden({ w, h, rnd = Math.random, had = [], bag = () => [] }) {
+export function createGarden({ w, h, rnd = Math.random, had = [], bag = () => [], steps = false }) {
   const g = {
-    w, h, ground: h - 0.5, t: 0, clock: 0, things: [], drops: [], notes: [], found: new Set(had), wind: 0, shake: 0, flash: 0, rain: 0, next: 1, shy: false, // shy のあいだは、字どうしが勝手にくっつかない
+    w, h, ground: h - 0.5, t: 0, clock: 0, things: [], drops: [], notes: [], found: new Set(had), wind: 0, shake: 0, flash: 0, rain: 0, next: 1, shy: false, floors: [h - 0.5], foot, // shy のあいだは、字どうしが勝手にくっつかない
     add, step, drop, over, split, remove, resize, at, light, save, load,
     /** 新しく見つけた字が出たとき。 */
     onFound: (_ch, _thing) => {},
     onSound: (_name, _thing) => {},
   };
-  const floor = (o) => g.ground - o.size / 2;
+  /** その字の足もとの段（まん中より下で、いちばん近い段）。 */
+  function foot(o) {
+    return g.floors.findLast((y) => y > o.y + 0.1) ?? g.ground;
+  }
+  const floor = (o) => foot(o) - o.size / 2;
+  function terrace() {
+    const room = steps && !g.shy ? Math.floor((g.h - 2.4) / STEP) : 1;
+    const n = Math.max(1, Math.min(room, g.found.size >= 9 ? 3 : g.found.size >= 4 ? 2 : 1));
+    if (n !== g.floors.length || g.floors[0] !== g.ground) g.floors = Array.from({ length: n }, (_, i) => g.ground - i * STEP);
+  }
+  terrace();
+  const stands = (o) => ['stand', 'walk', 'hop'].includes(o.way) && o.blown == null;
+  /** 段がいっぱいのとき、上の段へ分ける（しまっておいた庭をひらくとき）。 */
+  function spread() {
+    g.floors.forEach((y, i) => {
+      if (i + 1 === g.floors.length) return;
+      const here = g.things.filter((o) => stands(o) && foot(o) === y);
+      for (let wide = here.reduce((n, o) => n + o.size, 0); wide > g.w * 0.95 && here.length > 1; ) {
+        const o = here.pop();
+        wide -= o.size;
+        o.y = g.floors[i + 1] - o.size / 2;
+      }
+    });
+  }
+  /** どの段もいっぱいなら、しばらくさわられていない字から、風が1つずつはこび出す。下の列にある字が先。 */
+  let packed = 0;
+  function tidy(dt) {
+    packed += dt;
+    if (packed < 2.5 || g.shy) return;
+    packed = 0;
+    const all = g.things.filter(stands);
+    if (all.reduce((n, o) => n + o.size, 0) < g.w * g.floors.length * 1.05) return;
+    const o = all.filter((q) => !q.held && !q.near && !q.until && !q.fake && q.age > 15 && q !== g.kept).sort((a, b) => !!recipeOf(a.ch) - !!recipeOf(b.ch) || a.id - b.id)[0];
+    if (!o) return;
+    say('またね', o.x, o.y - o.size * 0.5);
+    o.leave = true;
+    o.blown = o.x < g.w / 2 ? -2 : g.w + 2;
+    g.wind = Math.sign(o.blown) * 3;
+    g.onSound('wind', o);
+  }
 
   function make(ch, x, y, extra = {}) {
     const way = PAIRS.has(ch) ? (WAYS[ch] ?? 'stand') : (WAYS[ch] ?? 'stand');
@@ -49,12 +93,18 @@ export function createGarden({ w, h, rnd = Math.random, had = [], bag = () => []
     g.things = g.things.filter((q) => q !== o);
   }
   function resize(nw, nh) {
+    const steps0 = g.things.map((o) => g.floors.indexOf(foot(o)));
     const k = nw / g.w;
     for (const o of g.things) {
       o.x *= k;
       o.y += nh - g.h;
     }
     Object.assign(g, { w: nw, h: nh, ground: nh - 0.5 });
+    terrace();
+    // 段がへったら、いちばん上の段へ
+    g.things.forEach((o, i) => {
+      if (steps0[i] >= g.floors.length && stands(o)) o.y += (steps0[i] - g.floors.length + 1) * STEP;
+    });
   }
   /** 庭を、しまっておける形に。字にならない組は、もとの2つで。 */
   function save() {
@@ -67,6 +117,7 @@ export function createGarden({ w, h, rnd = Math.random, had = [], bag = () => []
       const { ch, parts } = open(rest);
       add(ch, (x / 1000) * g.w, Math.max(0.5, g.h - up / 100), { parts, age: 1, until: MEETS[ch] ?? 0 });
     }
+    spread();
   }
   /** その場所の、いちばん前の字。 */
   function at(x, y, reach = 0.15) {
@@ -159,7 +210,7 @@ export function createGarden({ w, h, rnd = Math.random, had = [], bag = () => []
     if (!pairs.length) return;
     const [ch, host] = pairs[Math.floor(rnd() * pairs.length)];
     const side = host.x < g.w / 2 ? 1 : -1; // 相手の、広いほうの側へ
-    guest = add(ch, side > 0 ? g.w + 1 : -1, g.h * 0.3);
+    guest = add(ch, side > 0 ? g.w + 1 : -1, g.floors.length > 1 ? foot(host) - 2 : g.h * 0.3);
     if (!guest) return;
     guest.stay = STAY;
     guest.blown = Math.min(Math.max(host.x + side * (host.size + guest.size) * 0.62, guest.size / 2), g.w - guest.size / 2);
@@ -177,7 +228,7 @@ export function createGarden({ w, h, rnd = Math.random, had = [], bag = () => []
     o.blown = null;
     if (o.leave) remove(o);
   }
-  const say = (text, x, y, life = 1.4, size = 0.34) => g.notes.push({ text, x, y, life, all: life, size });
+  const say = (text, x, y, life = 1.4, size = 0.34) => g.notes.some((n) => n.text === text && n.life > n.all * 0.4) || g.notes.push({ text, x, y, life, all: life, size });
 
   function discover(ch, o) {
     if (!recipeOf(ch) || g.found.has(ch)) return;
@@ -190,7 +241,7 @@ export function createGarden({ w, h, rnd = Math.random, had = [], bag = () => []
     if (!out || (alone && !ALONE.has(out))) return null;
     const heavy = a.way === 'stand' ? a : b.way === 'stand' ? b : a;
     const o = make(out, heavy.x, heavy.y, { parts: [slim(a), slim(b)], cool: 2.5 });
-    if (WAYS[out] === undefined || out === '杲') o.y = Math.min(floor(o), heavy.y);
+    if (WAYS[out] === undefined || out === '杲') o.y = Math.min(foot(heavy) - o.size / 2, heavy.y);
     if (out in MEETS) o.until = MEETS[out];
     g.things = g.things.filter((q) => q !== a && q !== b);
     g.things.push(o);
@@ -277,6 +328,7 @@ export function createGarden({ w, h, rnd = Math.random, had = [], bag = () => []
 
   function step(dt) {
     g.t += dt;
+    terrace();
     g.wind *= 1 - dt * 0.7;
     g.shake = Math.max(0, g.shake - dt * 1.6);
     g.flash = Math.max(0, g.flash - dt * 2.4);
@@ -290,8 +342,10 @@ export function createGarden({ w, h, rnd = Math.random, had = [], bag = () => []
       }
     }
     meetings(dt);
+    room(dt);
     notice(dt);
     visit(dt);
+    tidy(dt);
     weather(dt);
     for (const n of g.notes) {
       n.life -= dt;
@@ -319,18 +373,20 @@ export function createGarden({ w, h, rnd = Math.random, had = [], bag = () => []
     o.vy = 0;
     return true;
   }
+  /** 歩くものは、同じ段の相手のところへしか行けない。 */
+  const reachable = (o, q) => o.way === 'fly' || foot(o) === foot(q);
   /** 歩くもの、飛ぶものは、いちばん行きたい所へ。まだ見たことのない字になれる相手がいれば、そのそばへ。 */
   const wish = (o) => {
     let best = null;
     if (o.bored > 0) return null;
-    for (const q of g.things) if (q !== o && !['sun', 'sky', 'rain', 'wind'].includes(q.way) && fresh(o, q) && (!best || Math.abs(q.x - o.x) < Math.abs(best.x - o.x))) best = q;
+    for (const q of g.things) if (q !== o && reachable(o, q) && !['sun', 'sky', 'rain', 'wind'].includes(q.way) && fresh(o, q) && (!best || Math.abs(q.x - o.x) < Math.abs(best.x - o.x))) best = q;
     return best;
   };
   const liked = (o) => {
     const want = LIKES[o.ch];
     if (!want) return null;
     let best = null;
-    for (const q of g.things) if (q !== o && !q.held && want.includes(q.ch) && (!best || Math.abs(q.x - o.x) < Math.abs(best.x - o.x))) best = q;
+    for (const q of g.things) if (q !== o && !q.held && reachable(o, q) && want.includes(q.ch) && (!best || Math.abs(q.x - o.x) < Math.abs(best.x - o.x))) best = q;
     return best;
   };
   function edges(o) {
@@ -382,7 +438,7 @@ export function createGarden({ w, h, rnd = Math.random, had = [], bag = () => []
       const v = Math.hypot(o.vx, o.vy);
       if (v > pace) (o.vx *= pace / v), (o.vy *= pace / v);
       o.x += (o.vx + g.wind * 0.12) * dt;
-      o.y = Math.min(floor(o), Math.max(o.size / 2, o.y + o.vy * dt));
+      o.y = Math.min(g.ground - o.size / 2, Math.max(o.size / 2, o.y + o.vy * dt));
       if (Math.abs(o.vx) > 0.1) o.dir = Math.sign(o.vx);
       return edges(o);
     }
@@ -484,13 +540,28 @@ export function createGarden({ w, h, rnd = Math.random, had = [], bag = () => []
       }
     }
   }
+  /** 置物は、段ごとに順に押しあって、字が読める間をあける。はしで止まったぶんは、反対がわへ送る。 */
+  function room(dt) {
+    if (g.shy) return;
+    for (const y of g.floors) {
+      const row = g.things.filter((o) => o.way === 'stand' && !o.held && !o.fake && !o.until && o.blown == null && o.cool < 2 && foot(o) === y && Math.abs(o.y + o.size / 2 - y) < 0.1).sort((a, b) => a.x - b.x || a.id - b.id);
+      const want = row.map((o) => o.x);
+      const need = (i) => (row[i].size + row[i - 1].size) * 0.49;
+      for (let i = 0; i < row.length; i++) want[i] = Math.max(want[i], i ? want[i - 1] + need(i) : row[i].size / 2);
+      for (let i = row.length - 1; i >= 0; i--) want[i] = Math.min(want[i], i < row.length - 1 ? want[i + 1] - need(i + 1) : g.w - row[i].size / 2);
+      row.forEach((o, i) => {
+        o.x += Math.max(-1.6 * dt, Math.min(1.6 * dt, want[i] - o.x));
+        edges(o);
+      });
+    }
+  }
   /** 火のそばの木は、燃えて、灰になる。 */
   function burn(fire, tree, dt) {
     if (!FIRES.has(fire.ch) || !PLANTS.has(tree.ch) || tree.cool) return;
     tree.hot = (tree.hot ?? 0) + dt * (fire.ch === '火' ? 1 : 2);
     if (tree.hot < 3.2) return;
     remove(tree);
-    g.things.push(make('灰', tree.x, floor({ size: 1 }), { cool: 3 }));
+    g.things.push(make('灰', tree.x, foot(tree) - 0.5, { cool: 3 }));
     g.onSound('burn', tree);
     say('もえた', tree.x, tree.y - 0.6);
   }

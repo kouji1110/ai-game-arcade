@@ -1,0 +1,52 @@
+/** ひなたねこ「日がまわる」: the light slides over cats that stay; both lights together, and only together, have one answer. */
+import { describe, expect, it } from 'vitest';
+import { conflicts } from '../public/play/hinata-neko/logic.js';
+import { SUN_FIRST, SUN_LEVELS, countAnswers, dailySun, stepOf, sunPuzzle, thinkThrough, viewsOf, type SunPuzzle } from '../public/play/hinata-neko/mawaru.js';
+
+const good = (p: SunPuzzle) => {
+  expect(p.strip).toHaveLength(p.n * (p.n + p.shift));
+  expect(p.views).toEqual(viewsOf(p.n, p.shift, p.strip));
+  // what lies on a square in the evening lay `shift` squares to the left in the morning
+  for (let i = 0; i < p.n * p.n; i++) if (i % p.n >= p.shift) expect(p.views[1]![i]).toBe(p.views[0]![i - p.shift]);
+  for (const v of p.views) {
+    expect(new Set(v).size).toBe(p.n);
+    expect(conflicts({ n: p.n, regions: v }, p.solution).size).toBe(0);
+  }
+  expect(countAnswers(p.n, p.views, 2)).toBe(1);
+};
+
+describe('日がまわる', () => {
+  it('needs both lights at every level, and thinking is enough', () => {
+    SUN_LEVELS.forEach((_, i) => {
+      for (const seed of [5, 812]) {
+        const p = sunPuzzle(seed, i + 1);
+        good(p);
+        for (const v of p.views) expect(countAnswers(p.n, [v], 2)).toBe(2);
+        expect(thinkThrough(p)).toMatchObject({ solved: true, sun: 2 });
+        expect(Math.max(...p.strip)).toBeLessThan(10); // ten colours
+      }
+    });
+  });
+  it('is the same for everybody on one day, and another the next day', () => {
+    for (let d = 1; d <= 14; d++) good(dailySun(`2027-01-${String(d).padStart(2, '0')}`));
+    expect(dailySun('2026-12-29')).toEqual(dailySun('2026-12-29'));
+    expect(dailySun('2026-12-30').strip).not.toEqual(dailySun('2026-12-29').strip);
+  });
+  it('begins with four cats: two ways in the morning, one by the evening', () => {
+    good(SUN_FIRST);
+    expect(SUN_FIRST.views.map((v) => countAnswers(4, [v], 3))).toEqual([2, 1]);
+  });
+  it('gives hints that lead to the end and say which light to look at', () => {
+    const p = sunPuzzle(33, 6);
+    const marks = new Array<number>(p.n * p.n).fill(0);
+    const seen = new Set<number>();
+    for (let s = stepOf(p, marks); s; s = stepOf(p, marks)) {
+      expect(p.solution.includes(s.cell)).toBe(s.put === 'cat');
+      if (s.when >= 0) expect(s.why).toContain(s.when ? '夕方' : '朝');
+      seen.add(s.when);
+      marks[s.cell] = s.put === 'cat' ? 2 : 1;
+    }
+    expect(marks.filter((m) => m === 2)).toHaveLength(p.n);
+    expect(seen.has(0) && seen.has(1)).toBe(true);
+  });
+});

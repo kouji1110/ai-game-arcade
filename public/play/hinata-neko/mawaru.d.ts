@@ -1,0 +1,22 @@
+export interface SunPuzzle {
+  n: number;
+  shift: number;
+  level: number;
+  hard: number;
+  /** The light: n + shift squares wide. */
+  strip: number[];
+  /** The board in the morning and in the evening. */
+  views: number[][];
+  regions: number[];
+  solution: number[];
+}
+export function viewsOf(n: number, s: number, strip: number[]): number[][];
+export function countAnswers(n: number, views: number[][], cap?: number, found?: number[][] | null): number;
+export function stepOf(p: SunPuzzle, marks: number[]): { cell: number; put: 'cat' | 'mark'; area: number[]; when: number; tier: number; why: string } | null;
+export function thinkThrough(p: SunPuzzle): { solved: boolean; hard: number; sun: number };
+export const SUN_LEVELS: { n: number; s: number; hard: [number, number] }[];
+export function sunPuzzle(seed: number, level: number): SunPuzzle;
+export const SUN_FROM: string;
+export const SUN_DAILY_LEVEL: number;
+export function dailySun(ymd: string): SunPuzzle;
+export const SUN_FIRST: SunPuzzle;

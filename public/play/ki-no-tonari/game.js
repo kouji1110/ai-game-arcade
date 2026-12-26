@@ -64,7 +64,7 @@ function fit() {
 }
 function begin() {
   if (g) return;
-  g = createGarden({ w: canvas.clientWidth / u, h: canvas.clientHeight / u, had: found, bag: unlocked });
+  g = createGarden({ w: canvas.clientWidth / u, h: canvas.clientHeight / u, had: found, bag: unlocked, steps: true });
   g.onFound = (ch) => {
     found.push(ch);
     cards.push({ ch });
@@ -191,12 +191,12 @@ function full() {
 /** 字を庭に落とす。あいている所をえらぶ。 */
 function toss(ch) {
   if (full()) return null;
-  const free = (x) => Math.min(9, ...g.things.filter((o) => o.y > g.h * 0.4).map((o) => Math.abs(o.x - x) - o.size / 2));
-  const tries = Array.from({ length: 7 }, () => 0.7 + Math.random() * (g.w - 1.4)).sort((a, b) => free(b) - free(a));
-  let x = tries[0];
+  const free = ([x, y]) => Math.min(9, ...g.things.filter((o) => !['sun', 'sky'].includes(o.way) && g.foot(o) === y).map((o) => Math.abs(o.x - x) - o.size / 2));
+  const tries = g.floors.flatMap((y) => Array.from({ length: 7 }, () => [0.7 + Math.random() * (g.w - 1.4), y])).sort((a, b) => free(b) - free(a));
+  let [x, y] = tries[0];
   const tree = first && ch === '人' ? g.things.find((o) => o.ch === '木') : null;
   if (tree) x = tree.x + (tree.x > g.w / 2 ? -2 : 2);
-  const way = g.add(ch, x, 0.4);
+  const way = g.add(ch, x, g.floors.length > 1 ? Math.max(0.4, y - 2.3) : 0.4);
   if (way.way === 'sun') way.day = 6 + Math.random() * 12;
   if (way.way === 'fly' || way.way === 'float') way.y = 1.6 + Math.random();
   if (tree) way.dir = Math.sign(tree.x - x);
@@ -293,6 +293,7 @@ const sum = (r) => `<span class="sum" aria-hidden="true">${kao(r.a[0])}<i>＋</i
 const shape = (how) => `<svg class="shape" viewBox="0 0 40 40" aria-hidden="true">${SHAPES[how]}</svg>`;
 /** なぞは、だれでも知っている字から。 */
 const EASY = '林森出東果杏岩畑炎男';
+const WHERE = { L: '横になにをかさねる？', T: '上下になにをかさねる？', O: '中になにを入れる？', X: 'まん中になにをかさねる？', 3: 'なにをかさねる？' };
 const HOW = { L: '左と右', T: '上と下', O: '外と内', X: '重なる', 3: '3つ' };
 /** いまある字で、作れるのに、まだ見つけていない字。 */
 function within() {
@@ -328,10 +329,11 @@ function say(what) {
   }
   if (!can.some((r) => r[0] === riddle)) riddle = (can.find((r) => EASY.includes(r[0])) ?? can[Math.floor(Math.random() * can.length)])[0];
   const r = recipeOf(riddle);
-  line.innerHTML = `${sum(r)}<p><b>「${r.yomi}」</b><br />なにをかさねる？</p>${can.length > 1 ? '<button class="quiet" data-do="other">べつの字</button>' : ''}`;
+  line.innerHTML = `${sum(r)}<p><b>「${r.yomi}」</b><br />${WHERE[r.how]}</p>${can.length > 1 ? '<button class="quiet" data-do="other">べつの字</button>' : ''}`;
 }
 function pick(o) {
   picked = o;
+  if (g) g.kept = o; // 見ている字は、風がはこび出さない
   say();
 }
 $('line').addEventListener('click', (e) => {

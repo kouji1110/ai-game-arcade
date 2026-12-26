@@ -106,7 +106,7 @@ function hud() {
   const [cb, cs] = $('clock').children;
   set(cb, hhmm(clock(g)));
   const left = Math.max(0, Math.ceil(lengthOf(g.st) - g.t));
-  set(cs, g.frozen || left < 11 ? `あと${left}秒` : innerWidth < 400 ? '' : `→ ${hhmm(g.st.to)}`);
+  set(cs, !left ? '' : g.frozen || left < 11 ? `あと${left}秒` : innerWidth < 400 ? '' : `→ ${hhmm(g.st.to)}`);
   $('clock').classList.toggle('late', left < 11);
   const [nb, held, ns] = $('count').children;
   set(nb, String(g.home));

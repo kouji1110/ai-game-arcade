@@ -4475,5 +4475,14 @@
   "result": null,
   "settled": null,
   "reason": ""
+ },
+ {
+  "made": 473,
+  "due": 503,
+  "text": "第503回までに、「ひなたねこ」の「日がまわる」に、朝と夕方のあいだの「昼」もある盤が1つ以上ある（いまは2つの時刻だけ）",
+  "forecast": 45,
+  "result": null,
+  "settled": null,
+  "reason": ""
  }
 ]

@@ -100,7 +100,7 @@ function pose(c, o, g, u, calm) {
     // 組になる相手がそばにいる: 足もとはそのまま、そちらへ身をのりだす。上にいれば、のびあがる
     const eager = calm ? 1 : 1 + 0.28 * Math.sin(g.t * 6.5);
     const foot = o.size * u * 0.5;
-    if (o.y < g.ground - o.size) c.rotate(o.lean * 0.3 * eager);
+    if (o.y < g.foot(o) - o.size) c.rotate(o.lean * 0.3 * eager);
     else {
       c.translate(o.lean * u * 0.1, foot);
       c.transform(1, 0, -o.lean * 0.36 * eager, 1 + o.reach * 0.16 * eager, 0, 0);
@@ -178,6 +178,15 @@ export function paint(c, g, u, { calm = false, picked = null, pointer = null, wi
   c.translate(w / 2, g.ground * u + u * 0.03);
   glyph(c, '一', u * 0.62, inks.ink, ((w + wide * 2) / (u * 0.62)) * 1.04, 1);
   c.restore();
+  // 上の段: うすい土と「一」
+  for (const y of g.floors.slice(1)) {
+    c.fillStyle = land;
+    c.fillRect(-20 - wide, y * u, w + 40 + wide * 2, u * 0.2);
+    c.save();
+    c.translate(w / 2, y * u + u * 0.02);
+    glyph(c, '一', u * 0.4, inks.ink, ((w + wide * 2) / (u * 0.4)) * 1.04, 1);
+    c.restore();
+  }
   rim = air;
   front.forEach((o) => {
     rim = o === picked ? '#ffe500' : air;

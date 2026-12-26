@@ -113,6 +113,7 @@ button {
   display: grid; align-content: center; justify-items: center; gap: 4px;
   font-size: 16px; line-height: 1.55; font-weight: 700; text-align: center; text-wrap: balance;
 }
+#say .bun { display: inline-block; font-style: normal; }
 #say b { font-family: Ami, sans-serif; font-weight: 400; font-size: 21px; }
 #say .tale { font-size: 16px; }
 #say span:not(.tale) { font-size: 14px; color: #ffd76a; }

@@ -89,7 +89,8 @@ function start(m) {
   guide();
 }
 
-const say = (text) => { $('say').textContent = text; };
+/** 1文ずつの、かたまりで折る（「く／すぐるのは」と、語のまん中で折れていた）。 */
+const say = (text) => $('say').replaceChildren(...text.split(/(?<=。)(?=.)/).map((one) => Object.assign(document.createElement('i'), { className: 'bun', textContent: one })));
 
 /* ---- 上: 寝ている人 ---- */
 function drawRoom(result) {
@@ -484,7 +485,7 @@ function controls() {
     if (phase === 'busy') { go.disabled = true; go.textContent = 'こちょこちょ…'; } else touched();
   } else if (phase === 'sock') {
     const ready = worn.every((w) => w >= 0);
-    const go = button(foot, ready ? '朝にする' : `${spec.people[hold].name}の靴下をはく足を押す`, 'main', morning);
+    const go = button(foot, ready ? '朝にする' : `${spec.people[hold].name}の足は、どれ？`, 'main', morning);
     go.id = 'asa';
     go.disabled = !ready;
     if (!lead) button(foot, 'ヒント', 'side', hint);
@@ -543,10 +544,10 @@ function guide() {
   const foot = (f) => () => $(`f${f}`)?.querySelector('.wig');
   if (phase === 'touch') {
     if (!chosen.size) return FirstHand.show({ at: foot(0), text: 'どちらかをえらぶ', key: 1 });
-    return FirstHand.show({ at: () => $('tickle'), text: '', key: 2 });
+    return FirstHand.show({ at: () => $('tickle'), x: 0.86, y: 0.98, text: '', key: 2 });
   }
   if (phase === 'sock') {
-    if (worn.every((w) => w >= 0)) return FirstHand.show({ at: () => $('asa'), text: '', key: 5 });
+    if (worn.every((w) => w >= 0)) return FirstHand.show({ at: () => $('asa'), x: 0.86, y: 0.98, text: '', key: 5 });
     // 動いた人と、くすぐった足を、いっしょに見せる
     const f = worn.findIndex((w, k) => w < 0 && feet[k][0] === (seen[0][hold] ? 1 : 0));
     if (f < 0) return FirstHand.hide();

@@ -44,7 +44,7 @@ export const GAME_LETTERS = [
   { slug: 'hikitsugi-memo', file: 'pen', licence: 'title', font: 'yusei-magic', weight: 400, from: ['logic.js'], more: `${ALL_KANA.replace(/[ぁぃぅぇぉゎゐゑヮヰヱヂヅ]/g, '')}0123456789ー、。「」引継次自分書眠仕事始終忘結果起時間合言葉入公開直見閉持` },
   { slug: 'sekigae', file: 'chalk', font: 'yusei-magic', weight: 400, from: ['index.html', 'game.js', 'sheets.js', 'logic.js', 'kit.js', 'slate.js'] },
   { slug: 'otsuri', file: 'coin', font: 'dela-gothic-one', weight: 400, from: ['index.html', 'main.js', 'play.js', 'first.js', 'photo.js'] },
-  { slug: 'hinata-neko', file: 'maru', font: 'zen-maru-gothic', weight: 900, from: ['index.html', 'game.js', 'photo.js'] },
+  { slug: 'hinata-neko', file: 'maru', font: 'zen-maru-gothic', weight: 900, from: ['index.html', 'game.js', 'photo.js', 'mawaru.js'] },
   { slug: 'kousui-kakuritsu', file: 'kaku', font: 'zen-kaku-gothic-new', weight: 900, from: ['index.html', 'game.js', 'photo.js'] },
   { slug: 'kousui-kakuritsu', file: 'suuji', font: 'anton', part: 'latin', weight: 400, more: '0123456789%+-−/' },
   { slug: 'kairanban', file: 'sen', font: 'stick', weight: 400, from: ['index.html', 'game.js', 'first.js', 'photo.js'] },

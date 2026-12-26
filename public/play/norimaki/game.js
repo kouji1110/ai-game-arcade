@@ -563,7 +563,9 @@ function stagePlace() {
   const top = G.wide ? 56 : 50;
   const room = G.H - end - top;
   const r = Math.max(56, Math.min(room / 2 - 8, (G.wide ? G.half : G.W) / 2 - 16, 290));
-  // せまい画面でだめだったときは、左上にお手本が入るので、右へよせる
+  // だめだったときは、お手本と同じ大きさで上下にならべる（左上の小さいお手本では、どこがちがうか見くらべられなかった）。低い画面では、お手本は左上に小さく
+  const pair = Math.min(room / 4 - 16, (G.wide ? G.half : G.W) / 2 - 24, 190);
+  if (g.phase === 'end' && !g.res.ok && !g.stage.free && pair > 84) return { x: G.wide ? G.half * 1.5 : G.W / 2, y: top + room * 0.75 + 4, r: pair, model: top + room * 0.25 + 4 };
   if (!G.wide && g.phase === 'end' && !g.res.ok) return { x: G.W - r * 0.86 - 14, y: top + room / 2 + 12, r: r * 0.86 };
   return { x: G.wide ? G.half * 1.5 : G.W / 2, y: top + room / 2, r };
 }
@@ -634,16 +636,19 @@ function frame(ms) {
       if (ended && cuts.length > 1) dots(p.x, p.y + p.r + 2, k);
       if (ended && !g.stage.free && !ok) {
         // となりに小さくお手本
-        const r = Math.min(p.r * 0.42, G.wide ? 74 : 52);
-        const x = (G.wide ? G.half : 0) + r + 10;
-        const y = 56 + r + 14;
+        const r = p.model ? p.r : Math.min(p.r * 0.42, G.wide ? 74 : 52);
+        const x = p.model ? p.x : (G.wide ? G.half : 0) + r + 10;
+        const y = p.model ?? 56 + r + 14;
         const m = modelCuts();
         if (!g.small || g.smallR !== r) {
           g.smallR = r;
           g.small = m.map((q) => print(q.R, r / 2.95, q.a, dpr));
         }
         show(c, g.small[bad.end], x, y, { lx: 0, ly: 0, shut: blink(3) });
-        text('お手本', x, y - r - 6, 14);
+        if (p.model) {
+          text('お手本', x - r * 0.78, y - r * 0.8, 16, NIGHT, 'right');
+          text('あなたの', x - r * 0.78, p.y - r * 0.8, 16, NIGHT, 'right');
+        } else text('お手本', x, y - r - 6, 14);
       }
     }
   }
