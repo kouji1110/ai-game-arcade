@@ -4277,5 +4277,14 @@
   "result": null,
   "settled": null,
   "reason": ""
+ },
+ {
+  "made": 451,
+  "due": 481,
+  "text": "第481回までに、ラジオの「1つ聞くと、20人が答える」に、日か時刻によって変わる質問が1つ以上ある（いまは、いつも同じ4つ）",
+  "forecast": 60,
+  "result": null,
+  "settled": null,
+  "reason": ""
  }
 ]

@@ -1,5 +1,6 @@
 ---
 import devlogSource from '../../docs/devlog.md?raw';
+import RadioNeighbours from '../components/RadioNeighbours.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { parseDevlog } from '../lib/devlog';
 import { bangumiPath, hakoPath, hallPath, joinBase, serialPath, storiesPath } from '../lib/paths';
@@ -106,6 +107,8 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       </ul>
     </section>
 
+    <RadioNeighbours />
+
     <div class="radio-under">
       <section class="radio-next" aria-labelledby="radio-next-title">
         <h2 id="radio-next-title">このあとの放送 <small data-radio-station></small></h2>
@@ -125,7 +128,10 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
           <p>「喫茶」の曲は、2分で切れずに、1枚が8分続きます。話すのは店主だけで、サインが変わるときのひとことだけです。</p>
           <p>「家電の局」は、30分や1時間で番組がひとまわりします。出てくる音も曲も、チンやピーのような音を端末がその場で作って鳴らしています。</p>
         </details>
-        <p class="radio-credits">声は音声合成ソフト VOICEVOX で、前もって録音したものです。{CREDITS.map((c, i) => <><span class="nw">{c}{i < CREDITS.length - 1 ? '、' : ''}</span><wbr /></>)}</p>
+        <details class="radio-credits">
+          <summary>声のクレジット</summary>
+          <p>声は音声合成ソフト VOICEVOX で、前もって録音したものです。{CREDITS.map((c, i) => <><span class="nw">{c}{i < CREDITS.length - 1 ? '、' : ''}</span><wbr /></>)}</p>
+        </details>
       </section>
     </div>
   </div>
@@ -155,6 +161,7 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
   import { nameOf } from '../lib/radio/who';
   import { keepAwake } from '../scripts/awake';
   import { fullView } from '../scripts/radio/full';
+  import { neighbours } from '../scripts/radio/neighbours';
 
   onPage('radio', (signal) => {
     const root = document.querySelector<HTMLElement>('[data-radio]');
@@ -395,6 +402,7 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
     const opened = new URLSearchParams(location.search);
     if (!radio.playing && (opened.has('kissa') || opened.has('kaden'))) radio.tuneTo(opened.has('kaden') ? 5 : 4);
     radio.onChange(show, signal);
+    neighbours(root.querySelector<HTMLElement>('[data-nb]')!, radio, clock, signal);
 
     const timer = window.setInterval(tick, 200);
     signal.addEventListener('abort', () => {
@@ -412,4 +420,5 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
 <style is:global>
   @import '../styles/radio.css';
   @import '../styles/radio-full.css';
+  @import '../styles/radio-ie.css';
 </style>

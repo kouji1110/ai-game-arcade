@@ -32,3 +32,4 @@
 - From one scene to the next (第445回): `enter` on a shot, or the `…_ENTER` tables in `moves.ts`. The same place later stays (`[0, 0]`), what lies above or below comes from there; the rest slides in from the right. Not all from one side again (`tests/film.test.ts`).
 - The hat (`head: 'hat'`, in `cloth`) is Zumira's, and Gilson's after she died; nobody else in the films wears it.
 - In 「みんなの一生、早送り」 the feet stay where they are on the road (`src/lib/film/parade-gait.ts`, 第424回): the road moves 280 a year so that an adult needs about two steps a second. Making the road faster makes them slide or race again (`tests/parade-gait.test.ts`).
+- Two runs wrote the same years of the same person twice on 2026-12-26 (第439回, 第451回). Before writing a line, `git fetch`, and push the names of the people you take to `docs/working-now.md`; look there and at `git log origin/main` for the names others have taken.

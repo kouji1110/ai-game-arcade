@@ -1,0 +1,36 @@
+---
+import { CAST } from '../lib/radio/cast';
+import { NEIGHBOURS, QUESTIONS, bare } from '../lib/radio/neighbours';
+import { shadowOf } from '../lib/radio/shadows';
+
+/** 「声の人たち」: the house of the twenty voices. One question for all of them (src/scripts/radio/neighbours.ts). */
+const people = NEIGHBOURS.map((n) => ({ ...n, credit: CAST[n.id].credit }));
+---
+
+<section class="nb" data-nb aria-labelledby="nb-title">
+  <div class="nb-ask">
+    <h2 id="nb-title">1つ聞くと、20人が答える</h2>
+    <p>となり町ラジオの声の人たちです。放送で本当に言った言葉だけで、順に返事をします。窓を押すと、その人だけに聞けます。</p>
+    <div class="nb-questions" role="group" aria-label="聞くこと">
+      {QUESTIONS.map((q) => <button type="button" data-nb-ask={q.id}>{q.ask}</button>)}
+    </div>
+  </div>
+  <div class="nb-house">
+    <div class="nb-board">
+      <p class="nb-q" data-nb-q>{QUESTIONS[0].ask}</p>
+      <p class="nb-says" data-nb-says aria-live="polite">{bare(people[0].says.ima)}</p>
+      <p class="nb-more"><b data-nb-who>{people[0].parts}</b><span data-nb-next></span><small data-nb-credit>VOICEVOX:{people[0].credit}</small></p>
+      <button type="button" class="nb-voice" data-nb-voice aria-pressed="false">声を出す</button>
+    </div>
+    <ul>
+      {people.map((n) => (
+        <li>
+          <button type="button" data-nb-window={n.id} data-parts={n.parts} data-credit={n.credit} aria-label={`${n.parts}に聞く`}>
+            <svg viewBox="0 0 120 130" fill="currentColor" aria-hidden="true" set:html={shadowOf(n.id)} />
+            <span>{n.short}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

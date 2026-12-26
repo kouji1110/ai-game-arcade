@@ -373,76 +373,6 @@
   color: var(--on-hi);
 }
 
-/* What comes next, as lines of a timetable, and beside it how to listen. */
-.radio-under {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: 40px clamp(40px, 7vw, 112px);
-  margin: clamp(40px, 5vw, 72px) 0 0;
-}
-
-.radio-under h2 {
-  margin: 0 0 14px;
-  font-size: var(--fs-2xl);
-}
-
-.radio-next h2 small {
-  margin-left: 0.4em;
-  color: var(--muted);
-  font-size: var(--fs-sm);
-}
-
-.radio-next ol {
-  margin: 0 0 16px;
-  padding: 0;
-  list-style: none;
-}
-
-.radio-next li {
-  display: flex;
-  align-items: baseline;
-  gap: 18px;
-  padding: 10px 0;
-  border-top: 1px solid var(--line);
-}
-
-.radio-next time {
-  flex: none;
-  min-width: 3em;
-  font-size: var(--fs-2xl);
-  line-height: 1.2;
-}
-
-.radio-next li > span {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 14px;
-}
-
-.radio-next small {
-  color: var(--muted);
-  font-size: var(--fs-sm);
-}
-
-.radio-about p {
-  margin: 0 0 14px;
-}
-
-.radio-about summary {
-  min-height: 44px;
-  padding: 10px 0;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.radio-credits {
-  margin: 0;
-  color: var(--muted);
-  font-size: var(--fs-sm);
-  line-height: 1.8;
-}
-
 /* The way in, on the home page. */
 @media (max-width: 820px) {
   .radio-head {
@@ -460,10 +390,6 @@
   .radio-line {
     min-height: 8.2em;
     font-size: var(--fs-xl);
-  }
-
-  .radio-under {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .radio-keys .btn {
