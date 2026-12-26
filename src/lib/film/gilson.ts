@@ -1,5 +1,6 @@
 import { MARGIN, clamp01, clear, ease, lerp, ramp, rand, shotStarts, type Film, type Note, type Pt, type Shot, type View } from './engine';
 import { person, type Figure } from './figures';
+import { bystander, type Habit } from './crowd';
 import { trip } from './gait';
 import { TAU, box, disc, poly, type Ctx } from './kit';
 import { pane } from './lucia-props';
@@ -52,10 +53,10 @@ function beach(ctx: Ctx, t: number, a: number, v: View, k: { sea: string; far: s
 const DAY = { sea: SEA, far: '#5f9a86', light: '#d3f1ea' };
 
 /** Seats in the hall, and who is in them; everybody looks to `face`. */
-function row(ctx: Ctx, t: number, seats: readonly { x: number; i: number; up?: number }[], y: number, face: 1 | -1, h = 340) {
-  for (const { x, i, up = 0 } of seats) {
+function row(ctx: Ctx, t: number, seats: readonly { x: number; i: number; up?: number; does?: readonly Habit[] }[], y: number, face: 1 | -1, h = 340) {
+  for (const { x, i, up = 0, does } of seats) {
     ctx.save(); if (face < 0) { ctx.translate(x * 2, 0); ctx.scale(-1, 1); } seat(ctx, x, y - 2); ctx.restore();
-    person(ctx, { ...extra(i), x, y, h: h + (i % 3) * 14, sit: true, chair: 20, face, near: [lerp(17, 13, up), lerp(-10, -73, up)], far: [18, -8], nod: -0.06, t });
+    bystander(ctx, t, { ...extra(i), x, y, h: h + (i % 3) * 14, sit: true, chair: 20, face, near: [lerp(17, 13, up), lerp(-10, -73, up)], far: [18, -8], nod: -0.06, t }, does);
   }
 }
 /** Two rooms and a telephone between them: his at night, his mother's. */
@@ -79,6 +80,14 @@ const HANDS = [2.6, 3.4, 5.9, 6.6] as const;
 /** From three trucks to eleven, at the wake: when each one more is said. */
 export const MORE = [3.2, 3.9, 4.6, 5.3, 6, 6.7, 7.4, 8.1] as const;
 const FLEET = Array.from({ length: 11 }, (_, i) => -410 + i * 82);
+/** The eight at the wake, left to right: what each does when it is not their turn to add a truck. */
+const AT_THE_WAKE: readonly (readonly Habit[])[] = [
+  [['whisper', 0.4, 2.5], ['watch', 7.1, 9]], [['listen', 0.6, 2.5]], [['dab', 6.6, 8.8]], [['cup', 4.3, 7]],
+  [['arms', 3.6, 6]], [['peer', 2.3, 4]], [['whisper', 9, 11.4]], [['listen', 9.2, 11.4]],
+];
+
+/** The other three beds, between the times they call. */
+const IN_THE_WARD: readonly (readonly Habit[])[] = [[['peer', 4.2, 5.8]], [['yawn', 0.3, 1.9]], [['doze', 0.6, 4.6], ['listen', 7.3, 9.2]]];
 
 const shots: Shot[] = [
   {
@@ -206,9 +215,9 @@ const shots: Shot[] = [
     under: (ctx, _, a, v) => { ctx.globalAlpha = a; hall(ctx, v, 214); },
     over: (ctx, t, a) => {
       ctx.globalAlpha = a; const bid = ramp(t, 3, 3.4) * (1 - ramp(t, 6.4, 7)); const p = ramp(t, 3.55, 3.7) * (1 - ramp(t, 6.8, 7.4));
-      row(ctx, t, [{ x: 420, i: 6 }, { x: 560, i: 10 }, { x: 700, i: 4 }, { x: 60, i: 11, up: during(t, [1.8], 0.4) }], 196, -1, 320);
+      row(ctx, t, [{ x: 420, i: 6 }, { x: 560, i: 10, does: [['peer', 0.4, 2.6]] }, { x: 700, i: 4 }, { x: 60, i: 11, up: during(t, [1.8], 0.4), does: [['scratch', 7.1, 8.9]] }], 196, -1, 320);
       seat(ctx, 262, 232, '#8f7aa8'); person(ctx, { ...LOOKS.grandmother, x: 240, y: 236, h: 368, sit: true, chair: 18, face: -1, near: [lerp(16, 12, bid), lerp(-10, -58, bid)], far: [18, -9], nod: -0.03, t });
-      row(ctx, t, [{ x: 400, i: 13, up: during(t, [2.4], 0.4) }, { x: 540, i: 2 }, { x: 680, i: 8 }], 248, -1, 350);
+      row(ctx, t, [{ x: 400, i: 13, up: during(t, [2.4], 0.4), does: [['listen', 6.5, 8.8]] }, { x: 540, i: 2, does: [['whisper', 6.3, 8.8]] }, { x: 680, i: 8, does: [['fan', 0.2, 2.9]] }], 248, -1, 350);
       person(ctx, { ...LOOKS.young, x: -270, y: 266, h: 412, face: 1, near: [lerp(18, 34, p), lerp(-58, -76, p)], far: [8, -40], lean: 0.05 * p, nod: -0.05, sing: calls(t, 1.6, 4.2, 10), t });
     },
   },
@@ -241,7 +250,7 @@ const shots: Shot[] = [
       stand(ctx, -330, 226, 1); hammer(ctx, -330 + 90, lerp(-196, -8, bang), lerp(0.9, 1.52, bang), 0.8);
       if (bang > 0 && t < 6.4) { ctx.strokeStyle = clear(CREAM, 1 - (t - 5.9) * 2); ctx.lineWidth = 5; for (let i = 0; i < 5; i++) { const g = -0.35 - i * 0.6; ctx.beginPath(); ctx.moveTo(-268 + Math.cos(g) * 66, 24 + Math.sin(g) * 54); ctx.lineTo(-268 + Math.cos(g) * 96, 24 + Math.sin(g) * 80); ctx.stroke(); } }
       const up = ramp(t, 3, 3.4) * (1 - ramp(t, 6.4, 6.9));
-      row(ctx, t, [{ x: 430, i: 11, up }, { x: 300, i: 3 }, { x: 570, i: 6 }], 214, -1, 330);
+      row(ctx, t, [{ x: 430, i: 11, up, does: [['listen', 7.1, 8.8]] }, { x: 300, i: 3, does: [['fan', 0.2, 2.6], ['watch', 6.7, 8.8]] }, { x: 570, i: 6, does: [['count', 0.6, 2.8], ['whisper', 6.9, 8.8]] }], 214, -1, 330);
       person(ctx, { ...LOOKS.claudia, x: 130, y: 266, h: 398, face: -1, near: [lerp(8, 13, ramp(t, 1.6, 2)), lerp(-44, -104, ramp(t, 1.6, 2) * (1 - ramp(t, 6.2, 6.8)))], nod: -0.08, smile: lerp(-0.3, 0.6, ramp(t, 6.1, 6.6)), t });
     },
   },
@@ -291,7 +300,7 @@ const shots: Shot[] = [
       ctx.globalAlpha = a; const bang = during(t, SOLD, 0.1);
       person(ctx, { ...LOOKS.young, x: -340, y: 184, h: 400, face: 1, near: [18, lerp(-86, -62, bang)], far: [14, -58], nod: 0.02, sing: calls(t, 1.6, 5.2, 10), smile: -0.2, t });
       stand(ctx, -340, 226, 1); hammer(ctx, -250, lerp(-196, -8, bang), lerp(0.9, 1.52, bang), 0.8);
-      row(ctx, t, [{ x: -60, i: 6, up: during(t, [1.9], 0.4) }, { x: 80, i: 9, up: during(t, [3.2], 0.4) }, { x: 220, i: 11, up: during(t, [4.6], 0.4) }], 300, -1, 300);
+      row(ctx, t, [{ x: -60, i: 6, up: during(t, [1.9], 0.4), does: [['count', 3, 5.6]] }, { x: 80, i: 9, up: during(t, [3.2], 0.4), does: [['watch', 0.3, 2.4], ['listen', 6.3, 8.2]] }, { x: 220, i: 11, up: during(t, [4.6], 0.4), does: [['read', 0.8, 3.6], ['whisper', 6.1, 8.2]] }], 300, -1, 300);
       person(ctx, { ...LOOKS.claudia, x: 400, y: 262, h: 392, face: -1, near: [15, -96 + Math.sin(t * 5) * 3], far: [10, -48], nod: 0, smile: -0.5, t });
       person(ctx, { ...LOOKS.bia5, x: 330, y: 268, h: 216, face: -1, near: [15, -84 + Math.sin(t * 5 + 1) * 3], nod: -0.1, smile: 0.7, t });
       box(ctx, 436, 206, 92, 62, 8, '#8d4a3a'); box(ctx, 466, 194, 32, 14, 6, '#5a2f28');
@@ -326,7 +335,13 @@ const shots: Shot[] = [
     },
     over: (ctx, t, a) => {
       ctx.globalAlpha = a; const sad = ramp(t, 2.8, 3.8);
-      for (const [i, x] of [-420, -250, 270, 440].entries()) person(ctx, { ...extra(i * 3 + 1), robe: '#f3cf3c', trim: '#3f9a55', cut: 'trousers', legs: '#2f4f8a', x, y: 268, h: 372 + (i % 2) * 16, face: x < 0 ? 1 : -1, near: [lerp(12, 5, sad), lerp(-60, -90, sad)], far: [lerp(14, 8, sad), lerp(-60, -92, sad)], nod: lerp(-0.1, 0.2, sad), smile: -1, t });
+      for (const [i, x] of [-420, -250, 270, 440].entries()) {
+        const fan: Figure = { ...extra(i * 3 + 1), robe: '#f3cf3c', trim: '#3f9a55', cut: 'trousers', legs: '#2f4f8a', x, y: 268, h: 372 + (i % 2) * 16, face: x < 0 ? 1 : -1, near: [lerp(12, 5, sad), lerp(-60, -90, sad)], far: [lerp(14, 8, sad), lerp(-60, -92, sad)], nod: lerp(-0.1, 0.2, sad), smile: -1, t };
+        // Two take their heads in their hands, each a moment apart; one folds the arms, one looks at the time.
+        const own = ramp(t, [2.8, 3.1, 2.5, 3.4][i]!, [3.8, 3.9, 3.3, 4.6][i]!);
+        if (i === 0 || i === 3) person(ctx, { ...fan, near: [lerp(12, 5, own), lerp(-60, -90, own)], far: [lerp(14, 8, own), lerp(-60, -92, own)], nod: lerp(-0.1, 0.2, own) });
+        else bystander(ctx, t, { ...fan, near: [lerp(12, 8, own), lerp(-60, -46, own)], far: [lerp(14, 6, own), lerp(-60, -46, own)], nod: lerp(-0.1, 0.16, own) }, i === 1 ? [['arms', 3.4, 7.8]] : [['watch', 5.6, 7.8]]);
+      }
       person(ctx, { ...LOOKS.mid, x: -128, y: 270, h: 408, face: 1, near: [12, -46], far: [10, -46], nod: lerp(-0.12, 0.12, ramp(t, 3, 5.8)), smile: -0.8, t });
     },
   },
@@ -389,7 +404,7 @@ const shots: Shot[] = [
       person(ctx, { ...LOOKS.sister, x: 340, y: 184, h: 392, face: -1, near: [18, lerp(-86, -62, bang)], far: [14, -58], nod: 0.02, smile: bang ? 0.2 : 0, t });
       stand(ctx, 340, 226, -1); hammer(ctx, 250, lerp(-190, -8, bang), lerp(-0.9, -1.52, bang), 0.8);
       if (bang > 0.3) { ctx.strokeStyle = clear(CREAM, bang); ctx.lineWidth = 5; for (let i = 0; i < 5; i++) { const g = -0.35 - i * 0.6; ctx.beginPath(); ctx.moveTo(278 + Math.cos(g) * 66, 24 + Math.sin(g) * 54); ctx.lineTo(278 + Math.cos(g) * 96, 24 + Math.sin(g) * 80); ctx.stroke(); } }
-      row(ctx, t, [{ x: -80, i: 6 }, { x: 60, i: 3 }, { x: 180, i: 8 }], 246, 1, 336);
+      row(ctx, t, [{ x: -80, i: 6, does: [['yawn', 0.3, 1.9], ['count', 3, 5.2]] }, { x: 60, i: 3, does: [['whisper', 6.4, 8.6]] }, { x: 180, i: 8, does: [['fan', 0.4, 2.1], ['listen', 6.6, 8.6]] }], 246, 1, 336);
       person(ctx, { ...LOOKS.late, x: -290, y: 268, h: 406, face: 1, near: [lerp(12, 22, tries), lerp(-46, -84, tries)], far: [10, -44], nod: tries ? -0.12 : 0.06, sing: tries ? 0.25 + 0.5 * Math.abs(Math.sin(t * 11)) : 0, smile: tries ? 1 : -0.6, t });
     },
   },
@@ -451,7 +466,8 @@ const shots: Shot[] = [
       ctx.globalAlpha = a;
       for (const [i, x] of [40, 200, 360].entries()) {
         const up = during(t, [HANDS[i]!, ...(i === 1 ? [HANDS[3]] : [])], 0.9); const who = extra([6, 4, 7][i]!);
-        box(ctx, x - 62, 172, 156, 50, 10, '#f5f8f4'); person(ctx, { ...who, robe: '#dcebe6', trim: '#ffffff', x, y: 184, h: 330, sit: true, face: -1, near: [lerp(16, 12, up), lerp(-10, -72, up)], far: [18, -8], nod: -0.05, smile: lerp(-0.4, 0.8, up), sing: up > 0.5 ? 0.3 : 0, t }); box(ctx, x - 66, 178, 150, 46, 10, '#7fa7b4');
+        box(ctx, x - 62, 172, 156, 50, 10, '#f5f8f4'); const bed: Figure = { ...who, robe: '#dcebe6', trim: '#ffffff', x, y: 184, h: 330, sit: true, face: -1, near: [lerp(16, 12, up), lerp(-10, -72, up)], far: [18, -8], nod: -0.05, smile: lerp(-0.4, 0.8, up), sing: up > 0.5 ? 0.3 : 0, t };
+        bystander(ctx, t, bed, IN_THE_WARD[i]); box(ctx, x - 66, 178, 150, 46, 10, '#7fa7b4');
       }
       const p = ramp(t, 2.3, 2.6);
       box(ctx, -330, 184, 230, 60, 12, '#f5f8f4'); person(ctx, { ...LOOKS.old, robe: '#dcebe6', trim: '#ffffff', x: -210, y: 200, h: 392, sit: true, face: 1, near: [lerp(18, 34, p), lerp(-10, -40, p)], far: [19, -8], nod: -0.04, smile: 1, t }); box(ctx, -232, 24, 46, 16, 7, '#ffffff'); box(ctx, -330, 196, 236, 60, 12, '#7fa7b4');
@@ -470,7 +486,7 @@ const shots: Shot[] = [
     over: (ctx, t, a) => {
       ctx.globalAlpha = a;
       const folk: readonly [number, Partial<Figure> & Pick<Figure, 'robe' | 'trim' | 'head'>, number][] = [[-420, extra(6), 360], [-300, LOOKS.cousin, 384], [-180, extra(9), 350], [-60, extra(4), 376], [70, extra(8), 362], [190, LOOKS.sister, 372], [310, extra(12), 380], [430, { ...LOOKS.toribio, head: 'grey', hair: '#8d8480' }, 356]];
-      folk.forEach(([x, who, h], i) => { const mine = MORE.filter((_, j) => [3, 0, 6, 2, 4, 1, 7, 5][j] === i); const says = during(t, mine, 0.45); const up = says * 0.9; person(ctx, { ...who, x, y: 268, h: h * 0.78, face: x < 0 ? 1 : -1, near: [lerp(13, 15, up), lerp(-54, -86, up)], far: [9, -44], nod: says ? -0.14 : 0.06, sing: says > 0.4 ? 0.3 + 0.4 * Math.abs(Math.sin(t * 9)) : 0, smile: ramp(t, 5, 7), tone: '#1a1030', dim: 0.24, t }); });
+      folk.forEach(([x, who, h], i) => { const mine = MORE.filter((_, j) => [3, 0, 6, 2, 4, 1, 7, 5][j] === i); const says = during(t, mine, 0.45); const up = says * 0.9; bystander(ctx, t, { ...who, x, y: 268, h: h * 0.78, face: x < 0 ? 1 : -1, near: [lerp(13, 15, up), lerp(-54, -86, up)], far: [9, -44], nod: says ? -0.14 : 0.06, sing: says > 0.4 ? 0.3 + 0.4 * Math.abs(Math.sin(t * 9)) : 0, smile: ramp(t, 5, 7), tone: '#1a1030', dim: 0.24, t }, AT_THE_WAKE[i]); });
     },
   },
   {

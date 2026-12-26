@@ -1,0 +1,172 @@
+/* The front row of the cinema (/eiga/): who sits there, and what they do in the dark. */
+.eiga-row {
+  position: relative;
+  grid-column: 1 / -1;
+  width: 100vw;
+  height: 150px;
+  margin: -124px calc(50% - 50vw) 0;
+  fill: #0b0a0e;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.seat {
+  transition: translate 2.4s cubic-bezier(0.4, 0, 0.3, 1);
+  transition-delay: calc(var(--i) * 0.31s);
+}
+
+.seat.is-away {
+  translate: 0 150px;
+}
+
+.seat .arms,
+.seat .hand {
+  fill: none;
+  stroke: #0b0a0e;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 13px;
+}
+
+/* They clap at the end. */
+.seat .arms {
+  opacity: 0;
+}
+
+.is-clap .seat .arms {
+  opacity: 1;
+  animation: seat-clap 0.34s calc(var(--i) * -0.13s) infinite alternate ease-in-out;
+}
+
+.is-clap .seat .hand {
+  opacity: 0;
+}
+
+@keyframes seat-clap {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0.42);
+  }
+}
+
+.head {
+  transform-origin: 0 -22px;
+}
+
+.head[data-does='look'] {
+  animation: head-look 19s infinite ease-in-out;
+}
+
+.head[data-does='sleep'] {
+  animation: head-sleep 23s infinite ease-in-out;
+}
+
+.head[data-does='peep'] {
+  animation: head-peep 13s infinite ease-in-out;
+}
+
+.head[data-does='talk'] {
+  animation: head-talk 17s infinite ease-in-out;
+}
+
+.head[data-does='nod'] {
+  animation: head-nod 11s infinite ease-in-out;
+}
+
+.hand {
+  animation: hand-eat 7s infinite ease-in-out;
+}
+
+/* It is warm in here: the snowman is a little shorter at the end of every film. */
+.head[data-does='snow'] {
+  animation: head-snow 240s infinite linear;
+}
+
+@keyframes head-look {
+  0%, 62%, 100% { transform: none; }
+  68%, 82% { transform: translateX(5px) rotate(7deg); }
+}
+
+@keyframes head-sleep {
+  0%, 20% { transform: none; }
+  70% { transform: translate(6px, 8px) rotate(24deg); }
+  72.5% { transform: translate(0, -5px) rotate(-5deg); }
+  76%, 100% { transform: none; }
+}
+
+@keyframes head-peep {
+  0%, 40%, 100% { transform: none; }
+  46%, 60% { transform: translate(-9px, -15px); }
+  68%, 88% { transform: translate(10px, -15px); }
+}
+
+@keyframes head-talk {
+  0%, 48%, 100% { transform: none; }
+  54%, 74% { transform: translateX(17px) rotate(12deg); }
+}
+
+@keyframes head-nod {
+  0%, 74%, 82%, 90%, 100% { transform: none; }
+  78%, 86% { transform: translateY(5px) rotate(4deg); }
+}
+
+@keyframes head-snow {
+  from { transform: none; }
+  to { transform: translateY(16px) scale(0.93); }
+}
+
+@keyframes hand-eat {
+  0%, 44%, 74%, 100% { transform: translateY(46px); }
+  54%, 64% { transform: none; }
+}
+
+.neck {
+  transform-origin: 40px 0;
+  animation: neck 31s infinite ease-in-out;
+}
+
+@keyframes neck {
+  0%, 52%, 100% { transform: none; }
+  58%, 80% { transform: translate(-13px, 30px) scale(0.86); }
+}
+
+/* Late, bent low, and still in the way. */
+.late {
+  transform: translate(-120px, 60px);
+}
+
+.is-late .late {
+  animation: late 8.6s linear both;
+}
+
+@keyframes late {
+  0% { transform: translate(-90px, 58px); }
+  12% { transform: translate(90px, 48px); }
+  25% { transform: translate(260px, 60px); }
+  38% { transform: translate(440px, 47px); }
+  50%, 57% { transform: translate(600px, 58px); }
+  70% { transform: translate(800px, 46px); }
+  84% { transform: translate(1020px, 60px); }
+  100% { transform: translate(1310px, 50px); }
+}
+
+@media (max-width: 1000px) {
+  .eiga-row {
+    position: absolute;
+    top: calc(14px + 100vw * 9 / 16 - 63px);
+    left: 0;
+    display: block;
+    height: 81px;
+    margin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eiga-row * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

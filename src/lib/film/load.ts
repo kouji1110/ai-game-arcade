@@ -1,0 +1,12 @@
+import type { Film } from './engine';
+
+/** One film at a time for the pages that play them: all of them together weigh a hundred kilobytes. */
+export const LOAD: Readonly<Record<string, () => Promise<Film>>> = {
+  'aminata-diallo': () => import('./aminata').then((m) => m.aminata),
+  'lucia-berti': () => import('./lucia').then((m) => m.lucia),
+  'ravi-menon': () => import('./ravi').then((m) => m.ravi),
+  'park-minjun': () => import('./minjun').then((m) => m.minjun),
+  'gilson-amaral': () => import('./gilson').then((m) => m.gilson),
+  'toma-kautu': () => import('./toma').then((m) => m.toma),
+  'sevim-arslan': () => import('./sevim').then((m) => m.sevim),
+};

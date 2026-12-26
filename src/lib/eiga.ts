@@ -17,6 +17,8 @@ export interface Showing {
   title: string;
   say: string;
   length: string;
+  /** The same in seconds. */
+  secs: number;
   /** The still that fills the screen, under public/. */
   still: string;
 }
@@ -25,4 +27,4 @@ export interface Showing {
 export const showings = (): Showing[] =>
   Object.values(FILMS)
     .toReversed()
-    .map((f) => ({ slug: f.slug, title: f.title, say: SAY[f.slug] ?? '', length: clock(filmLength(f)), still: `/films/kao-${f.slug}.jpg` }));
+    .map((f) => ({ slug: f.slug, title: f.title, say: SAY[f.slug] ?? '', length: clock(filmLength(f)), secs: filmLength(f), still: `/films/kao-${f.slug}.jpg` }));

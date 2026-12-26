@@ -25,7 +25,8 @@ main:has(> .eiga) {
 .eiga-now {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
+  /* As wide as the window lets it be, and no higher than leaves the front row on the same screen. */
+  grid-template-columns: min(100vw - 428px, 1052px, (100svh - var(--head-top) - 180px) * 16 / 9) 300px;
   align-items: center;
   gap: 48px;
   width: fit-content;
@@ -34,24 +35,158 @@ main:has(> .eiga) {
   padding: 22px 40px 0;
 }
 
-/* As high as the window lets it be, with the front row under it. */
 .eiga-screen {
-  display: block;
-  width: min(100%, (100svh - var(--head-top) - 200px) * 16 / 9);
+  position: relative;
+  grid-row: 1;
+  grid-column: 1;
+  aspect-ratio: 16 / 9;
   border-radius: 6px;
+  background: #0b0a0e;
   overflow: hidden;
+  container-type: size;
 }
 
-.eiga-screen img,
-.eiga-list img {
+.eiga-screen canvas {
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
+  height: 100%;
+}
+
+.eiga-screen p {
+  position: absolute;
+  margin: 0;
+}
+
+.eiga-screen [hidden],
+.eiga [data-next][hidden] {
+  display: none;
+}
+
+.eiga-press {
+  position: absolute;
+  inset: 0;
+}
+
+.eiga-age {
+  top: 3cqh;
+  left: 2cqw;
+  padding: 0.1em 0.8em;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-family: var(--display);
+  font-size: clamp(14px, 5cqh, 26px);
+  font-weight: 800;
+}
+
+/* Higher than on the film's own page: the heads of the front row stand before the lowest part. */
+.eiga-now .eiga-words {
+  z-index: 1;
+  grid-row: 1;
+  grid-column: 1;
+  align-self: end;
+  margin: 0 12px 84px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.eiga-words span {
+  font-family: var(--mincho);
+  font-size: clamp(1rem, 1.55vw, 1.4rem);
+  line-height: 1.6;
+}
+
+.eiga-words > span {
+  display: inline-block;
+  padding: 0.45em 1.1em;
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--ink) 86%, transparent);
+  color: var(--on-ink);
+  text-wrap: balance;
+}
+
+.eiga-words > span:empty,
+.eiga:not(.is-open) .eiga-age {
+  display: none;
+}
+
+/* The curtain says it already, where the words stand on the screen. */
+@media (min-width: 1001px) {
+  .is-light .eiga-words {
+    display: none;
+  }
+}
+
+.eiga-words .film-phrase {
+  display: inline-block;
+}
+
+.eiga .btn-quiet {
+  background: #3b3644;
+  color: var(--text);
+}
+
+/* Two halves in flat folds. They part when the picture is there. */
+.eiga-curtain i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 51%;
+  background: repeating-linear-gradient(90deg, #7c2430 0 5cqw, #6a1c28 5cqw 7.4cqw, #8d2d39 7.4cqw 9cqw);
+  transition: translate 1.6s cubic-bezier(0.6, 0, 0.3, 1);
+}
+
+.eiga-curtain i:first-child {
+  left: 0;
+}
+
+.eiga-curtain i:last-child {
+  right: 0;
+}
+
+.is-open .eiga-curtain i:first-child {
+  translate: -100% 0;
+}
+
+.is-open .eiga-curtain i:last-child {
+  translate: 100% 0;
+}
+
+.eiga-wait {
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.2em;
+  padding-bottom: 8cqh;
+  color: #fff3df;
+  font-family: var(--display);
+  font-size: clamp(15px, 5cqh, 28px);
+  font-weight: 800;
+  text-align: center;
+}
+
+.eiga-wait strong {
+  font-size: 2em;
+  line-height: 1.25;
+}
+
+.eiga-wait::after {
+  content: attr(data-left);
+  font-variant-numeric: tabular-nums;
+}
+
+.eiga {
+  transition: background-color 1.6s;
+}
+
+/* Between two films the lights are up. */
+.eiga.is-light {
+  background: #4a3a3c;
 }
 
 .eiga-about {
+  grid-column: 2;
   padding-bottom: 60px;
 }
 
@@ -61,32 +196,71 @@ main:has(> .eiga) {
   line-height: 1.2;
 }
 
+.eiga-about .eiga-time {
+  margin: 0 0 12px;
+  color: var(--text);
+  font-family: var(--display);
+  font-size: var(--fs-md);
+  font-weight: 800;
+}
+
+.eiga-time::after {
+  display: block;
+  min-height: 1.8em;
+  color: var(--soft);
+  content: attr(data-left);
+  font-variant-numeric: tabular-nums;
+}
+
+.eiga-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.eiga-go [hidden] {
+  display: none;
+}
+
+/* What is on is known only when the clock has been read: until then nothing wrong stands here. */
+.eiga:not(.is-known) .eiga-about {
+  animation: eiga-known 0.01s 2.5s both;
+}
+
+@keyframes eiga-known {
+  from {
+    visibility: hidden;
+  }
+}
+
 .eiga-about p {
   margin: 14px 0 24px;
   font-size: var(--fs-md);
   line-height: 1.8;
 }
 
-.eiga-row {
-  grid-column: 1 / -1;
-  width: 100vw;
-  height: 104px;
-  margin: -84px calc(50% - 50vw) 0;
-  fill: #0b0a0e;
-  pointer-events: none;
+.eiga-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 20px;
+  padding: 36px max(16px, calc(50vw - 620px)) 22px;
+  background: #0b0a0e;
 }
 
-.eiga-more {
+.eiga-more h2 {
   margin: 0;
-  padding: 36px max(16px, calc(50vw - 620px)) 18px;
-  background: #0b0a0e;
   font-size: var(--fs-xl);
+}
+
+.eiga-more p {
+  margin: 0;
+  color: var(--soft);
 }
 
 .eiga-list {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 0;
   padding: 0;
   background: #0b0a0e;
@@ -97,32 +271,43 @@ main:has(> .eiga) {
   position: relative;
   display: grid;
   align-content: start;
-  gap: 6px;
+  gap: 4px;
   height: 100%;
-  padding-bottom: 32px;
+  padding-bottom: 30px;
   color: inherit;
   text-decoration: none;
 }
 
-.eiga-list li {
-  overflow: hidden;
+.eiga-pic img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
 }
 
-.eiga-list strong,
-.eiga-list a > span {
-  padding: 0 24px;
+.eiga-list :is(b, strong, a > span:not(.eiga-pic)) {
+  padding: 0 20px;
+}
+
+/* The time, as large as on the board over a ticket window. */
+.eiga-list b {
+  margin-top: 14px;
+  font-family: var(--display);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  line-height: 1.2;
 }
 
 .eiga-list strong {
-  margin-top: 14px;
   font-family: var(--display);
   font-size: var(--fs-lg);
   font-weight: 800;
 }
 
-.eiga-list a > span {
+.eiga-list a > span:not(.eiga-pic) {
   color: var(--soft);
-  line-height: 1.75;
+  line-height: 1.7;
 }
 
 .eiga-list small {
@@ -135,16 +320,8 @@ main:has(> .eiga) {
   font-size: var(--fs-sm);
 }
 
-/* Two films in the last row: the last one is as wide as two, and no seat stays empty. */
-@media (min-width: 701px) {
-  .eiga-list li:last-child:nth-child(3n + 2) {
-    grid-column: span 2;
-  }
-
-  .eiga-list li:last-child:nth-child(3n + 2) img {
-    aspect-ratio: 32 / 9;
-    object-position: 50% 70%;
-  }
+.eiga-list .is-on {
+  background: #2b2632;
 }
 
 @media (hover: hover) {
@@ -179,28 +356,49 @@ main:has(> .eiga) {
     border-radius: 0;
   }
 
-  .eiga-row {
-    display: block;
-    height: 60px;
-    margin: -46px 0 0;
-    position: absolute;
-    top: calc(14px + 100vw * 9 / 16 - 12px);
+  /* On a small screen the words would hide the faces: they stand under it, in a place that keeps its height. */
+  .eiga-now .eiga-words {
+    display: grid;
+    place-content: center;
+    min-height: 104px;
+    margin: 0;
+    padding: 14px 12px 0;
+    background: #0b0a0e;
+  }
+
+  .eiga-words br {
+    display: none;
+  }
+
+  .eiga-words > span {
+    padding: 0;
+    background: none;
   }
 
   .eiga-about {
     position: relative;
-    padding: 28px 16px 36px;
+    padding: 14px 16px 32px;
     background: #0b0a0e;
   }
 
+  .eiga-time {
+    display: flex;
+    justify-content: space-between;
+  }
+
   .eiga-more {
-    padding-top: 8px;
+    padding-top: 12px;
+  }
+
+  .eiga-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
+/* On a phone a board by the clock: the picture on the left, the time beside it. */
 @media (max-width: 700px) {
-  .eiga-about .btn {
-    width: 100%;
+  .eiga-go .btn {
+    flex: 1 1 auto;
     justify-content: center;
   }
 
@@ -209,11 +407,43 @@ main:has(> .eiga) {
   }
 
   .eiga-list a {
-    padding-bottom: 28px;
+    grid-template-columns: 44% minmax(0, 1fr);
+    gap: 0 14px;
+    padding: 0 16px 18px 0;
   }
 
-  .eiga-list strong,
-  .eiga-list a > span {
-    padding: 0 16px;
+  .eiga-pic {
+    grid-row: 1 / span 3;
+  }
+
+  .eiga-pic img {
+    aspect-ratio: 4 / 3;
+  }
+
+  .eiga-list :is(b, strong, a > span:not(.eiga-pic)) {
+    margin: 0;
+    padding: 0;
+  }
+
+  .eiga-list strong {
+    font-size: var(--fs-md);
+  }
+
+  .eiga-list a > span:not(.eiga-pic) {
+    font-size: var(--fs-sm);
+    line-height: 1.55;
+  }
+
+  .eiga-list small {
+    top: 6px;
+    right: auto;
+    left: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eiga,
+  .eiga-curtain i {
+    transition: none;
   }
 }
