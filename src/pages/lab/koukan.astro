@@ -106,7 +106,7 @@ const ROWS = [2, 3, 4, 5, 10, 100];
       const n = back.length;
       mixed++;
       if (n) withSome++;
-      q(first, '[data-say]').textContent = !n ? 'だれにも自分のは戻りませんでした。' : back.includes(0) ? (n === 1 ? 'あなたにあなたのが戻りました。' : `あなたをふくむ${n}人に自分のが戻りました。`) : `${n}人に自分のが戻りました。`;
+      q(first, '[data-say]').textContent = !n ? 'だれにも自分のは戻りませんでした。' : back.includes(0) ? (n === 1 ? 'あなたに、あなたのが戻りました。' : `あなたをふくむ${n}人に自分のが戻りました。`) : `${n}人に自分のが戻りました。`;
       q(first, '[data-tally]').textContent = `${scene.n}人で${mixed}回まぜて、だれかに戻ったのは${withSome}回`;
       mixKey.disabled = false;
       draw();

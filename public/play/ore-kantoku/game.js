@@ -70,7 +70,7 @@ function claim() {
   play.shout();
   // 2回めからは、説明をくりかえさない
   if (Object.values(save.tries).some(Boolean)) { plan(); return tell(`監督が、帰りました。<br /><b>${aimLine()}</b>ように置いてください`, 1e9); }
-  sheet(`<h2 id="cardTitle">監督が、帰りました。</h2><ol><li>選手のボタンを引っぱって、好きな所に置く</li><li>ひかえの3人は、押してから、かわる人を押す</li><li>置いた所が、その人の持ち場。ボタンの下の線は、残っている体力</li><li>${TIP}</li></ol><button class="btn main" id="shut">笛をうけとる</button>`, plan);
+  sheet(`<h2 id="cardTitle">監督が、帰りました。</h2><ol><li>選手のボタンを引っぱって、好きな所に置く</li><li>ひかえの3人は、押してから、かわる人を押す</li><li>置いた所が、その人の持ち場。ボタンの下の線は、残っている体力</li><li>この町の試合に、オフサイドはありません</li><li>${TIP}</li></ol><button class="btn main" id="shut">笛をうけとる</button>`, plan);
 }
 
 /* ---- 置く ---- */
@@ -294,8 +294,8 @@ function verdict() {
 function hint() {
   const r = count.me, out = [];
   if (count.half) {
-    const a = total(count.them), h = total(count.half), z = total(r), how = (d) => (Math.abs(d) < CLEAR ? 'ほぼ変わらず' : `${Math.abs(d)}回${d > 0 ? 'ふえた' : 'へった'}`);
-    out.push(`<b>交代では${how(h - a)}、置きかえでは${how(z - h)}</b>`);
+    const a = total(count.them), h = total(count.half), z = total(r), how = (d) => (Math.abs(d) < CLEAR ? 'ほとんど変わりません' : `${Math.abs(d)}回${d > 0 ? 'ふえました' : 'へりました'}`);
+    out.push(Math.abs(h - a) < CLEAR && Math.abs(z - h) < CLEAR ? '<b>選手をかえても置きかえても、結果はほとんど同じ</b>' : `<b>選手をかえた分で${how(h - a)}。置きかえた分で${how(z - h)}</b>`);
   }
   if (r.lost.length >= 60) {
     const side = [0, 0, 0];
@@ -394,7 +394,7 @@ function sheet(html, then = null) { back = document.activeElement; after = then;
 function shut() { $('sheet').hidden = true; last = performance.now(); const f = after; after = null; if (f) f(); else back?.focus?.({ preventScroll: true }); }
 $('sheet').addEventListener('click', (e) => { if (e.target === $('sheet')) shut(); });
 $('go').addEventListener('click', () => { play.key(); start(n); });
-$('goHow').addEventListener('click', () => sheet('<h2 id="cardTitle">遊び方</h2><ol><li>テレビで、負けそうな試合を見ます。文句があれば<b>「俺ならこうする！」</b></li><li>監督が帰るので、残り30分の置きかたを決めます</li><li>試合のあと、同じ30分を500回やります。監督より30回以上多くうまくいけば、あなたのほうが上です</li></ol><button class="btn main" id="shut">わかった</button>'));
+$('goHow').addEventListener('click', () => sheet('<h2 id="cardTitle">遊び方</h2><ol><li>テレビで、負けそうな試合を見ます。文句があれば<b>「俺ならこうする！」</b></li><li>監督が帰るので、残り30分の置きかたを決めます</li><li>この町の試合に、オフサイドはありません</li><li>試合のあと、同じ30分を500回やります。監督より30回以上多くうまくいけば、あなたのほうが上です</li></ol><button class="btn main" id="shut">わかった</button>'));
 $('goList').addEventListener('click', () => {
   sheet(`<h2 id="cardTitle">試合の一覧</h2><div class="sites">${GAMES.map((g, i) => `<button data-i="${i}" class="${save.ok[g.id] ? 'ok' : ''}"${opened(i) ? '' : ' disabled'}>${opened(i) ? g.name : 'まだ行けません'}<span>${save.best[g.id] ? `いちばん多くて${save.best[g.id]}回` : ''}</span></button>`).join('')}</div><button class="btn" id="shut">とじる</button>`);
   for (const b of $('card').querySelectorAll('[data-i]')) b.addEventListener('click', () => { after = null; $('sheet').hidden = true; start(Number(b.dataset.i)); });

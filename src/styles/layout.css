@@ -431,10 +431,6 @@ html[data-text='large'] .live-next {
   html[data-text='large'] .text-size {
     padding: 0 7px;
   }
-
-  html[data-text='large'] .doors small {
-    letter-spacing: -0.07em;
-  }
 }
 
 @media (max-width: 379px) {
@@ -665,6 +661,12 @@ html[data-text='large'] .live-next {
 
   .logo-word {
     font-size: 11px;
+  }
+
+  /* 「きょう」 lay under the magnifier. */
+  .is-inside .doors a {
+    padding: 0;
+    font-size: 4.2vw;
   }
 }
 

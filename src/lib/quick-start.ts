@@ -11,6 +11,8 @@ export const begins = (id: string | undefined): boolean => BEGIN.has(id ?? '');
 
 /** Arriving from 「今日の1問」: the day's puzzle itself opens, not the poster with its other ways to play. */
 export const DAILY_HASH = '#kyou';
+/** Arriving from 「いない間のいちばん」: the game is opened, and begun where its poster only asks to begin. */
+export const START_HASH = '#sugu';
 export const DAILY_BUTTONS = ['goDaily', 'b-daily', 'btnDaily', 'bDaily', 'daily', 'goRace'] as const;
 
 /** Whether this browser has nothing of the game yet. */

@@ -171,7 +171,7 @@ export function squares(texts: readonly string[], rows: number): string[][] {
 /** What the tortoise writes beside his はなまる. He saw no more than the page, and says no more than that. */
 export const PRAISE: readonly string[] = [
   'ゆっくり みました。', 'いい いろですね。', '３かい みました。', 'かめにも わかりました。', 'まるが、はみだしました。',
-  'おおきく かけました。', 'くびを のばして みました。', 'わすれない えです。', 'ここまで ２じかん あるきました。', 'あしの うらで おしました。',
+  'おおきく かけました。', 'くびを のばして みました。', 'わすれない えです。', 'ぼくは ２じかん あるきました。', 'あしの うらで おしました。',
   'こうらに はりたいです。', 'となりの まちまで じまんします。', 'もう いっかい みてかえります。', 'ずっと めくらずに いたいです。', 'これは たからものです。',
   'みんなに みせてください。', 'つづきも まっています。',
 ];

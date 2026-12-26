@@ -64,7 +64,7 @@ export const TOOLS: Tool[] = [
   {
     slug: 'aruku-nenga',
     title: '歩いてとどく年賀状',
-    summary: 'かいた羊が本当に歩いて、元日までにとどけてくれる年賀状。もらった人はいまどこを歩いているかをリンクで見られます。',
+    summary: 'かいた羊が本当に歩いて、元日までにとどけてくれる年賀状。もらった人は、いまどこを歩いているかをリンクで見られます。',
     publishedAt: '2026-12-24',
     draft: false,
     aiTools: ['Claude Opus 5.6'],

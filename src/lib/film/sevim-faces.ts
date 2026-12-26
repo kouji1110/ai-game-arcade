@@ -86,10 +86,10 @@ export const SEVIM_FACES: Readonly<Record<string, readonly Close[]>> = {
     const says = 1 - ramp(t, 5.86, 5.94); const wag = Math.sin(t * 9.5) * 0.09 * says; const falls = ramp(t, 6.3, 7) ** 1.4; const z = near(k, 1, 1.03);
     ctx.save(); ctx.scale(z, z); pointing(ctx, 230 + falls * 60, 70 + Math.sin(t * 9.5) * 12 * says + falls * 420, 0.42 + wag - falls * 0.5, ramp(t, 6.05, 6.55), LOOKS.old.skin, RED); ctx.restore();
   } },
-  // He has peeled a chestnut and wants to show it.
+  // Herself, and nobody else, under the words that say it (review of 2026-12-27: her husband's face was taken for hers).
   { from: 7.0001, to: 8.9, draw: (ctx, t, k, v) => {
-    fill(ctx, v, '#7e93a0'); box(ctx, -wide(v), -360, wide(v) * 2, 420, 0, '#dcd9c6'); box(ctx, -wide(v), -60, wide(v) * 2, 120, 0, '#4b8788'); box(ctx, 330, top(v), 60, 3000, 0, '#f0b323'); const up = ramp(t, 7.9, 8.05);
-    closeup(ctx, { ...LOOKS.muratOld, x: 0, y: -10, s: near(k, 2.6, 2.8), turn: lerp(0.02, 0.1, up), tip: lerp(0.45, 0, up), gaze: [lerp(0.1, 0.75, up), lerp(0.85, 0, up)], worry: lerp(0.05, 0.7, ramp(t, 8.3, 8.6)), smile: lerp(0.35, -0.2, ramp(t, 8.2, 8.6)), lit: 1, t: 2 });
+    fill(ctx, v, '#dcd9c6'); box(ctx, -wide(v), 40, wide(v) * 2, 260, 0, STRAIT); box(ctx, -wide(v), 300, wide(v) * 2, 900, 0, '#7e93a0'); box(ctx, 400, top(v), 56, 3000, 0, '#f0b323'); const rest = ramp(t, 7.35, 8);
+    closeup(ctx, { ...LOOKS.old, x: 0, y: -10, s: near(k, 2.6, 2.7), turn: lerp(-0.06, 0.02, rest), tip: lerp(0, 0.22, rest), gaze: [-0.2, 0], shut: rest, smile: 0.16, lit: 1, t: 2 });
   } }],
   knock: [{ from: 3.5, to: 5.1, draw: (ctx, t, k, v) => {
     fill(ctx, v, '#7e93a0'); box(ctx, -wide(v), top(v), wide(v) * 2, -top(v) - 260, 0, '#dcd9c6'); const s = near(k, 1, 1.04); ctx.save(); ctx.scale(s, s); box(ctx, 90, -330, 230, 1400, 60, '#5d6f7c'); box(ctx, 90, -330, 60, 1400, 40, '#495964'); const hit = Math.max(0, ...[4, 4.4].map((q) => 1 - Math.abs(t - q) / 0.13)); fist(ctx, lerp(20, 100, hit), 0, LOOKS.kemalOld.skin, LOOKS.kemalOld.robe); ctx.restore();

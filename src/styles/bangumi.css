@@ -109,6 +109,13 @@
   grid-template-columns: repeat(4, auto);
 }
 
+/* Large letters on a narrow phone: the evening went out of the page. */
+@media (max-width: 389px) {
+  html[data-text='large'] .bg-ear dl {
+    grid-template-columns: repeat(2, auto);
+  }
+}
+
 .bg-ear dl div {
   display: flex;
   align-items: center;

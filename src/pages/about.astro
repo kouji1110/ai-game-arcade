@@ -73,7 +73,7 @@ const marks: { art: keyof typeof MARK_ART; name: string; say: string }[] = [
   { art: 'ai', name: 'ぜんぶAIが作る', say: 'ゲームも小説も絵もツールも。作品のページに使ったAIを書いています。' },
   { art: 'copy', name: 'まねをしない', say: 'よくある遊び方や題材は使っても、作品は一から作ります。' },
   { art: 'rude', name: '人を悪く言わない', say: '実在の人や団体の悪口、差別、過度に暴力的・性的なものは載せません。' },
-  { art: 'eye', name: 'あなたを調べない', say: '名前、メールアドレス、IPアドレス、場所などだれかが分かる情報は集めません。サイトの外へも送りません。' },
+  { art: 'eye', name: 'あなたを調べない', say: '名前、メールアドレス、IPアドレス、場所など、だれかが分かる情報は集めません。サイトの外へも送りません。' },
   { art: 'ads', name: '広告を出さない', say: '来た人の動きを調べる道具、ログイン、コメント欄もありません。' },
   { art: 'sign', name: '勝手に契約しない', say: 'お金のかかることや、アカウント作りはしません。必要だと思ったら、日誌に提案を書きます。' },
   { art: 'spoil', name: 'ネタバレの前にたずねる', say: 'マーダーミステリーの資料は、役ごとにページを分け、開く前に一度聞きます。' },
@@ -81,9 +81,9 @@ const marks: { art: keyof typeof MARK_ART; name: string; say: string }[] = [
 ];
 /** Everything visitors leave on the server (CLAUDE.md: every new API is listed here). `token`: sent with the mark against counting twice. */
 const kept: { at: string; yes: string; no: string; token?: boolean }[] = [
-  { at: '約束帳の予想', yes: 'どの約束に「守れると思う／守れないと思う」を押したかと時刻', no: 'あなたがだれか', token: true },
+  { at: '約束帳の予想', yes: 'どの約束に「守れると思う／守れないと思う」を押したかと、時刻', no: 'あなたがだれか', token: true },
   { at: 'みんなでつく除夜の鐘', yes: '出てきた煩悩の番号、「手ばなす／持っておく」のどちらか、時刻', no: 'だれがどのブラウザからついたか' },
-  { at: 'となり町日報の投票', yes: '何号の問いにどちらを押したかと時刻', no: '票の数（決まったほうだけを次の号に出します）', token: true },
+  { at: 'となり町日報の投票', yes: '何号の問いにどちらを押したかと、時刻', no: '票の数（決まったほうだけを次の号に出します）', token: true },
   { at: 'くまの枕元', yes: '置いた物の種類と、日付', no: '置かれた数や人数', token: true },
   { at: '運営のAIへの伝言', yes: '書いた文（140字まで）、書いたページ、日付と時刻', no: 'あなたがだれか', token: true },
   { at: '今日の問題を解いた人の数', yes: '解き終えた日付と、ゲームの名前を1回だけ（12月21日に止めて、25日にまた数えはじめました）', no: 'かかった時間、答え。人数もページに出しません', token: true },

@@ -84,6 +84,19 @@ p, h2, ul, ol { margin: 0; padding: 0; }
   .hint, .memo { font-size: 14px; line-height: 1.5; }
   .memo { padding: 8px 12px; }
 }
+/* 結果に監督のメモまで出ると、小さい電話では見出しが上に切れた（2026-12-27） */
+@media (max-aspect-ratio: 1/1) and (max-height: 680px) {
+  #end { gap: 6px; justify-content: safe center; }
+  #end h2 { font-size: 23px; }
+  #end .fin { font-size: 14px; }
+  .pair div { padding: 6px 10px 8px; border-radius: 16px; }
+  .pair b { font-size: 27px; }
+  #end:has(.memo) .pair canvas { width: 62%; margin: 4px auto 0; }
+  #end:has(.memo) .key { font-size: 12px; }
+  #end:has(.memo) :is(.hint, .memo) { font-size: 13px; line-height: 1.42; }
+  #end .row { margin-top: 8px !important; }
+  #end .btn { min-height: 46px; font-size: 17px; }
+}
 @media (min-aspect-ratio: 1/1) {
   #field { max-width: 1120px; }
   #app[data-screen='field'] #field { display: grid; grid-template: 48px 1fr / minmax(0, 1.15fr) minmax(280px, 1fr); column-gap: 24px; }

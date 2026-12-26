@@ -25,6 +25,7 @@ import ShelfMarks from '../components/ShelfMarks.astro';
 import { publishedMysteries } from '../lib/mysteries';
 import { publishedArtworks } from '../lib/artworks';
 import HomeToday from '../components/HomeToday.astro';
+import HomeBest from '../components/HomeBest.astro';
 import HomeYou from '../components/HomeYou.astro';
 import NanpunLink from '../components/NanpunLink.astro';
 import { publishedUso } from '../data/uso';
@@ -145,6 +146,7 @@ const newYear = !!faceOf(jstDay(new Date()));
   }
   <HomeYou people={lifePeople} chapters={chapters} />
 
+  <HomeBest />
   <details class="since-last" data-since-last hidden>
     <summary>前に来たときから増えたもの<span class="since-count"><b class="num" data-since-count></b>件</span></summary>
     <ul></ul>

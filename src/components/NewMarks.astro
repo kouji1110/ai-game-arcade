@@ -22,6 +22,8 @@ const v = createHash('sha1').update(JSON.stringify(await catalogOf(base))).diges
 <script>
   import type { CatalogItem } from '../lib/catalog';
   import { onPage } from '../lib/page-life';
+  import { bestAway } from '../lib/best-away';
+  import { MACHI_KEY, parseBeen } from '../lib/machi-been';
   import { SEEN_BASE_KEY, SEEN_KEY, mergeSeen, newSince, parseSeen } from '../lib/visits';
 
   /** Kept while the visitor walks round the site: one request a visit at most. */
@@ -29,6 +31,27 @@ const v = createHash('sha1').update(JSON.stringify(await catalogOf(base))).diges
   const get = <T,>(url: string): Promise<T> => {
     if (!files.has(url)) files.set(url, fetch(url).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))));
     return files.get(url) as Promise<T>;
+  };
+
+  /** いない間のいちばん (HomeBest.astro): one of them, chosen. */
+  const showBest = (fresh: ReadonlySet<string>) => {
+    const el = document.querySelector<HTMLAnchorElement>('a[data-best]');
+    if (!el) return;
+    let been: string[] = [];
+    try {
+      been = parseBeen(localStorage.getItem(MACHI_KEY));
+    } catch {
+      /* nothing kept: the first one */
+    }
+    const list = JSON.parse(el.querySelector('[data-best-list]')?.textContent ?? '[]') as { id: string; path: string; title: string; say: string; note: string; href: string; pic: string }[];
+    const best = bestAway(list, fresh, been);
+    if (!best) return;
+    el.href = best.href;
+    el.querySelector<HTMLImageElement>('[data-best-pic]')!.src = best.pic;
+    el.querySelector('[data-best-title]')!.textContent = best.title;
+    el.querySelector('[data-best-say]')!.textContent = best.say;
+    el.querySelector('[data-best-note]')!.textContent = best.note;
+    el.hidden = false;
   };
 
   onPage('new-marks', async (signal) => {
@@ -64,6 +87,7 @@ const v = createHash('sha1').update(JSON.stringify(await catalogOf(base))).diges
         const own = (el.dataset.newId ?? '').split(' ');
         if (own.some((id) => fresh.has(id))) el.classList.add('is-new');
       }
+      showBest(fresh);
       const box = document.querySelector<HTMLElement>('[data-since-last]');
       const list = box?.querySelector('ul');
       const catalog = box && list ? await get<CatalogItem[]>(all).catch(() => []) : [];

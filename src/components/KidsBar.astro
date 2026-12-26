@@ -1,0 +1,121 @@
+---
+import { SITE_NAME } from '../lib/site';
+/** The top of a page made for a small child: what a grown-up wants to know, and a way out that a passing finger does not open. */
+const base = import.meta.env.BASE_URL;
+---
+
+<header class="kb">
+  <p>広告なし<span>お金のかかるものなし</span><span>知らない人とのやりとりなし</span></p>
+  <a href={base} data-kids-out draggable="false"><i aria-hidden="true"></i><b>{SITE_NAME}へ</b><small data-kids-say>おとなが長く押す</small></a>
+</header>
+
+<script>
+  import { onPage } from '../lib/page-life';
+
+  const HOLD = 900;
+  onPage('kids-bar', (signal) => {
+    const out = document.querySelector<HTMLAnchorElement>('[data-kids-out]');
+    if (!out) return;
+    let timer = 0;
+    let held = false;
+    const stop = () => {
+      window.clearTimeout(timer);
+      out.classList.remove('is-held');
+    };
+    out.addEventListener('pointerdown', () => {
+      stop();
+      held = false;
+      out.classList.add('is-held');
+      timer = window.setTimeout(() => {
+        held = true;
+        out.click();
+      }, HOLD);
+    }, { signal });
+    for (const name of ['pointerup', 'pointercancel', 'pointerleave'] as const) out.addEventListener(name, stop, { signal });
+    // The long press belongs to this button, not to the browser's own menu for links.
+    out.addEventListener('contextmenu', (event) => event.preventDefault(), { signal });
+    // A key (detail 0, no finger down) goes at once: small children do not come by keyboard.
+    out.addEventListener('click', (event) => {
+      if (!held && event.detail > 0) event.preventDefault();
+    }, { signal, capture: true });
+    signal.addEventListener('abort', stop);
+  });
+</script>
+
+<style>
+  .kb {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 8px 16px 0;
+  }
+
+  .kb p {
+    margin: 0;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    line-height: 1.6;
+  }
+
+  .kb span {
+    display: inline-block;
+    margin-left: 1em;
+  }
+
+  .kb a {
+    position: relative;
+    display: grid;
+    flex: none;
+    align-content: center;
+    min-height: 48px;
+    padding: 4px 18px;
+    overflow: hidden;
+    border-radius: var(--r-pill);
+    background: var(--surface);
+    color: inherit;
+    line-height: 1.35;
+    text-align: center;
+    text-decoration: none;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .kb i {
+    position: absolute;
+    inset: 0;
+    background: var(--surface-2);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .kb .is-held i {
+    transform: none;
+    transition: transform 0.9s linear;
+  }
+
+  .kb :is(b, small) {
+    position: relative;
+    font-size: var(--fs-sm);
+  }
+
+  .kb small {
+    font-size: var(--fs-2xs);
+    font-weight: 600;
+  }
+
+  @media (max-width: 640px) {
+    .kb p {
+      display: grid;
+    }
+
+    .kb span {
+      margin: 0;
+    }
+  }
+</style>

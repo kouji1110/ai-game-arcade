@@ -159,7 +159,7 @@
     const ENDS = {
       wasure: () => add({ title: '忘れる', note: pick(['国だということをみんなが忘れた。思い出したのは局長だけ。いまさら言えず、これを1枚だけ刷った。', `${neighbour}から来た手紙の、あて先が「村」になっていた。だれも、おかしいと思わなかった。それで、村になった。`]), shape: 'l', pic: { kind: 'letters' } }),
       chijimu: () => add({ title: '旗を洗う', note: '旗を洗ったら、ちぢんだ。旗に合わせて国も小さくした。3度めの洗たくで物干しの下だけになった。', shape: 'l', pic: { kind: 'flag', small: true } }),
-      yukidoke: () => add({ title: '雪どけ', note: `あの大雪からさかいの杭が出てこない。どこまでが国か分からなくなり、ぜんぶ${neighbour}ということにした。`, shape: 'l', pic: { kind: 'snow', thaw: true } }),
+      yukidoke: () => add({ title: '雪どけ', note: `あの大雪から、さかいの杭が出てこない。どこまでが国か分からなくなり、ぜんぶ${neighbour}ということにした。`, shape: 'l', pic: { kind: 'snow', thaw: true } }),
       onaji: () => add({ title: '同じ時刻', note: `ずらした時計が毎年少しずつおくれて、${neighbour}と同じ時刻になった。そのまま同じ国になった。`, pic: { kind: 'clocks', m: 0 } }),
       hakari: () => add({ ...mapStamp, year: s.year, title: '測り直し', note: `測り直したら、はじめから${neighbour}の土地だった。${life}年ぶんの家ちんは、まけてもらった。`, over: [{ kind: 'text', text: '測りまちがい' }] }),
       hitori: () => add({ title: 'さいごの1枚', note: 'みんな町へ引っこし、残ったのは郵便局長だけ。自分でほって、自分あてに1通出して、店じまいした。', pic: { kind: 'lino' }, hand: true }),

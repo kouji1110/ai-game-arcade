@@ -50,7 +50,7 @@ export const SECRETS: readonly Secret[] = [
   {
     id: 'uroko',
     halves: [half('hanna-kowalska', 40, '鱈の頁だけ', 'tara'), half('olafur-bjarnason', 34, 'うろこが黒くつぶれている')],
-    know: '北の海の島の漁師と、描いた本人が同じ年に同じ頁をべつべつの一冊で、鉛筆で直していました。',
+    know: '北の海の島の漁師と、描いた本人が同じ年に同じ頁を、べつべつの一冊で、鉛筆で直していました。',
   },
   {
     id: 'mizu',
