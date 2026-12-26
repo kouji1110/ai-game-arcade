@@ -328,9 +328,16 @@ describe('その場でためす', () => {
     ari: (q: Quick) => { if (q.kind !== 'ant') return false; for (let i = 0; i < q.steps; i++) q.ant.step(); return q.ant.road !== null; },
     life: (q: Quick) => { if (q.kind !== 'worlds') return false; for (let i = 0; i < q.turns; i++) (q.a.step(), q.b.step()); return differ(q.a, q.b) > 40; },
   });
-  it('comes out as the answer says, for every question that can run by itself', () => {
+  it('runs by itself for every question but one', () => {
     expect(EXPERIMENTS.filter((e) => !hasQuick(e.slug)).map((e) => e.slug)).toEqual(['detarame']);
-    for (const { slug } of EXPERIMENTS) if (hasQuick(slug)) for (const seed of [1, 2, 3, 4]) expect(holds[slug]!(quick(slug, random(seed), [1, 1, 2, 9])), `${slug} ${seed}: ${told(quick(slug, random(seed), [1, 1, 2, 9]))}`).toBe(true);
+  });
+  // One test a question: all of them together came too near the time allowed for one.
+  it.each(EXPERIMENTS.filter((e) => hasQuick(e.slug)).map((e) => e.slug))('%s comes out as the answer says', (slug) => {
+    for (const seed of [1, 2, 3, 4]) {
+      const run = () => quick(slug, random(seed), [1, 1, 2, 9]);
+      const right = holds[slug]!(run());
+      expect(right, right ? slug : `${slug} ${seed}: ${told(run())}`).toBe(true);
+    }
   });
   it('reads the number out of a choice', () => {
     expect(guessAt('30回くらい')).toBe(30);
