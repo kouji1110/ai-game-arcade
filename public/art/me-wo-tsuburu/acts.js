@@ -130,8 +130,8 @@
       strain: t >= 45.7 && t <= 50.4 ? 1 : 0, dawn: t >= END,
     };
   }
-  /** 夜は2つ。1つめがこのファイル、2つめが yuki.js。番号が奇数なら1つめから始まり、一晩ごとに入れかわる */
+  /** 夜は3つ。1つめがこのファイル、2つめが yuki.js、3つめが eto.js。どれから始まるかは番号で決まり、一晩ごとに次へ */
   const nights = [{ AIR, SOUNDS, landed, stateAt }];
-  const nightOf = (seed, done = 0) => nights[(seed + 1 + done) % 2 % nights.length];
+  const nightOf = (seed, done = 0) => nights[(seed - 1 + done) % nights.length];
   globalThis.MABUTA = { U, L, END, AIR, SOUNDS, landed, kindOf, stateAt, rng, K, fly, hops, nights, nightOf };
 })();

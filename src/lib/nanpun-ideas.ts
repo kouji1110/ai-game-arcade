@@ -87,6 +87,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:wazato-maketa', min: 8, feel: 'think', laugh: true, say: { hitori: '勝てるカードをかくして、5歳に気持ちよく勝ってもらいます。', kodomo: '子どもと2人で、「どれを出せばばれない？」を相談しながら。', futari: '1人がカードを選び、1人が「それ、あとでばれるよ」と止める係。' } },
   { ref: 'game:yamabiko-denwa', min: 7, feel: 'think', laugh: true, say: { hitori: '「もちある？」が「血も！？」と届く前に、さけぶ順を考えます。', kodomo: '「自分の言葉」で名前を。山がどんな順で返すか見てみて。', futari: '1人が字を、1人が山をえらびます。' } },
   { ref: 'story:nanakai-de', min: 5, feel: 'read', laugh: true, say: { hitori: '階をまちがえただけの人が、会社で結婚を祝われます。', futari: '1人が「ぼく」、1人がほかの全員の声で。' } },
+  { ref: 'story:oishikatta-desu', min: 7, feel: 'read', say: { hitori: '食べていない煮物を毎週ほめる人の話。', futari: '1人が読んで、どこで「ひどい」と言うか聞いてみます。' } },
   { ref: 'story:ashi-ga-ugokanai', min: 4, feel: 'read', say: { hitori: '掃除機のアプリの記録と地図が15日ぶん。地図のほうをよく見て。', futari: '1人が記録を読んで、1人が地図のかわった所をさがします。' } },
   { ref: 'game:hatsuyume', min: 6, feel: 'think', laugh: true, say: { hitori: '寝ている父の腹にねこをのせて、夢に富士山を出します。', kodomo: '「好きにさわる夜」で、くつ下やみかんを次々に。夢が全部で31あります。', futari: '見たい夢を1人がたのみ、もう1人がその夢を見せます。' } },
   { ref: 'game:otta-dake', min: 6, feel: 'think', laugh: true, say: { hitori: '「会いたくない」を1回折って「会いたい」にします。', kodomo: '3枚めは、おてつだいを折って消す紙。よめる字をつまんで。', futari: '1人が紙に書いて折り、もう1人が折って読みます。' } },

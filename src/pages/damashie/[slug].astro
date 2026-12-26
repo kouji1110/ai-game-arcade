@@ -38,6 +38,7 @@ const pic = joinBase(base, `damashie/${trick.slug}.jpg`);
           <p class="dm-ends" aria-hidden="true"><span>{trick.ends[0]}</span><span>{trick.ends[1]}</span></p>
           <button type="button" class="btn btn-hi" data-tell>しかけを見る</button>
         </div>
+        {trick.slug === 'ana' && <p class="dm-more"><button type="button" class="btn" data-ana-open>目の穴の形をはかる（約1分）</button></p>}
       </div>
     </div>
     <details class="lab-why">
@@ -46,6 +47,18 @@ const pic = joinBase(base, `damashie/${trick.slug}.jpg`);
     </details>
     <NextPicks current={`trick:${trick.slug}`} first={`trick:${next.slug}`} all={{ href: damashiePath(base), label: 'だまし絵をぜんぶ見る' }} />
   </article>
+  {
+    trick.slug === 'ana' && (
+      <div class="ana" data-ana role="dialog" aria-modal="true" aria-label="目の穴の形をはかる" hidden>
+        <div class="ana-top">
+          <p class="ana-say" data-ana-say role="status" />
+          <button type="button" class="ana-close" data-ana-close>とじる</button>
+        </div>
+        <canvas data-ana-sheet aria-hidden="true" />
+        <button type="button" class="ana-press" data-ana-press>カメが消えた</button>
+      </div>
+    )
+  }
 </BaseLayout>
 
 <script>
@@ -58,6 +71,7 @@ const pic = joinBase(base, `damashie/${trick.slug}.jpg`);
     const root = document.querySelector<HTMLElement>('[data-dm]');
     if (!root) return;
     const slug = root.dataset.dm!;
+    if (slug === 'ana') void import('../../scripts/damashie/ana').then(({ measure }) => signal.aborted || measure(signal));
     const slider = root.querySelector<HTMLInputElement>('[data-tane]')!;
     const tell = root.querySelector<HTMLButtonElement>('[data-tell]')!;
     const say = root.querySelector<HTMLElement>('[data-say]')!;
@@ -144,4 +158,5 @@ const pic = joinBase(base, `damashie/${trick.slug}.jpg`);
 <style is:global>
   @import '../../styles/lab-why.css';
   @import '../../styles/damashie.css';
+  @import '../../styles/damashie-ana.css';
 </style>

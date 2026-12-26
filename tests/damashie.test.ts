@@ -5,6 +5,7 @@ import { MARI, mariAt, stripesAt } from '../src/lib/damashie/mari';
 import { TRICKS, damashiePath, trickOf } from '../src/lib/damashie/list';
 import { HOLES, LOUD, OCTAVE, ROUND, holeAt, lead, pickLead, voices, whistle } from '../src/lib/damashie/oto';
 import { NAWA, nails, ropeFrame, titleSpan } from '../src/lib/damashie/nawa';
+import { EYE, FAR, GAP, HOLE, MOON_R, ORDER, RAYS, SPEED, believable, edges, fits, outline, over, place, reach, sizeOf, tooSoon } from '../src/lib/damashie/ana';
 import { copyAt, topOf } from '../src/lib/damashie/kotatsu';
 import { SOLIDS } from '../src/lib/damashie/solid';
 import { RING, turnAt } from '../src/lib/damashie/iro';
@@ -220,6 +221,43 @@ describe('だまし絵', () => {
     expect(told.rotate).toEqual([[Math.PI]]);
     expect(fooled.arcs).toBe(0);
     expect(told.arcs).toBe(1);
+  });
+  it('has the bridge cut wherever the knob stands, and the gap no wider than the hole of an eye', () => {
+    const red = (k: number) => {
+      const { c, fills } = paper();
+      DRAW.ana!(c, k, 1);
+      return fills.filter((f) => f.color === '#d6452f');
+    };
+    expect(red(0)).toHaveLength(2);
+    for (const k of [0.5, 1]) expect(red(k)).toEqual(red(0));
+    const [a, b] = red(0);
+    expect([a!.x + a!.w, b!.x]).toEqual([HOLE.x - GAP, HOLE.x + GAP]);
+    // The blind spot is about 5.5 degrees wide.
+    expect((Math.atan((GAP * 2) / EYE) * 180) / Math.PI).toBeLessThan(5);
+  });
+  it('measures the hole of an eye, however slow the finger is', () => {
+    const real = [100, 125, 145, 120, 105, 125, 150, 125];
+    const late = 0.4 * SPEED;
+    const found = edges(real.map((r) => r + late), real.map((r) => r - late));
+    found.forEach((r, i) => expect(r).toBeCloseTo(real[i]!));
+    const line = outline(found);
+    for (let i = 0; i < RAYS; i++) line[i * 12]!.forEach((v, q) => expect(v).toBeCloseTo(place(i, real[i]!)[q]!));
+    const size = sizeOf(line);
+    expect(size.wide).toBeGreaterThan(4.8);
+    expect(size.wide).toBeLessThan(5.8);
+    expect(size.tall).toBeGreaterThan(size.wide);
+    expect(size.moons).toBe(Math.round(size.wide / 0.52));
+    expect(size.at10m).toBeGreaterThan(80);
+    expect(MOON_R).toBeGreaterThan(8);
+    for (const way of ['out', 'in'] as const) expect(ORDER.filter((o) => o.way === way).map((o) => o.ray).toSorted()).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    expect([tooSoon('out', 5), tooSoon('in', FAR), tooSoon('out', 100), over('out', 1), over('in', 9), reach('in', 0)]).toEqual([true, true, false, false, true, FAR]);
+    expect(believable(real.map((r) => r + late), real.map((r) => r - late))).toBe(true);
+    // Pressed by the clock, without looking: no hole is made up from that.
+    for (const every of [1.2, 1.5, 2, 2.5, 3, 3.5, 4]) {
+      const t = every - 0.9;
+      expect([every, believable(real.map(() => reach('out', t)), real.map(() => reach('in', t)))]).toEqual([every, false]);
+    }
+    expect(new Set([10, 30, 60, 100, 200].map(fits)).size).toBe(5);
   });
   it('climbs for ever and is, after one octave, the sound it was', () => {
     const set = (t: number) => voices(t).map((v) => `${v.hz.toFixed(2)} ${v.loud.toFixed(5)}`).toSorted();

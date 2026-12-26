@@ -1,0 +1,27 @@
+<!-- おいしかったです: 箸はなにもつまんでいない。影のほうは、里芋を1つつまんでいる -->
+<style>body{background:#ffcf9f}svg{position:absolute;inset:0}</style>
+<svg width="600" height="900" viewBox="0 0 600 900">
+<defs>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8f1420"/><stop offset=".45" stop-color="#d4323a"/><stop offset="1" stop-color="#7a0f1a"/></linearGradient>
+<filter id="s"><feGaussianBlur stdDeviation="3"/></filter>
+<pattern id="p" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".9" fill="#e89f62" opacity=".5"/></pattern>
+</defs>
+<rect width="600" height="900" fill="#ffcf9f"/><rect width="600" height="900" fill="url(#p)"/>
+<!-- 影 -->
+<g fill="#b4612f" filter="url(#s)" transform="translate(28 176)">
+<path d="M152 322L640 -96 640 -34 168 336Q152 342 152 322Z"/>
+<path d="M214 424L640 118 640 180 226 440Q210 444 214 424Z"/>
+<path d="M118 352C112 300 158 262 210 270C262 276 292 316 284 366C276 418 232 446 184 436C146 428 122 398 118 352Z"/>
+</g>
+<!-- 箸 -->
+<g>
+<path d="M152 322L640 -110 640 -34 168 338Q150 344 152 322Z" fill="url(#g)"/>
+<path d="M214 428L640 106 640 182 228 444Q210 448 214 428Z" fill="url(#g)"/>
+<path d="M160 322L640 -100" stroke="#ff9d8a" stroke-width="5" opacity=".7"/><path d="M222 428L640 116" stroke="#ff9d8a" stroke-width="5" opacity=".7"/>
+<g stroke="#ffcf5a" stroke-width="9"><path d="M470 38L512 72M494 16L536 52M478 232L514 270M504 214L540 250"/></g>
+</g>
+<g font-family="Kaisei Tokumin" font-weight="800" fill="#3a1410">
+<text x="36" y="752" font-size="112">おいし</text>
+<text x="300" y="862" font-size="112" text-anchor="middle" textLength="530">かったです</text>
+</g>
+</svg>

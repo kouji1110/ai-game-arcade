@@ -384,6 +384,7 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'art:mizutamari', spot: '家の映る駐車場', x: L, y: 456 },
       { ref: 'page:tools/mukai/', spot: '紙が1枚の茶店', x: M, y: 456, label: '向かい合って書ける紙', kind: '使う' },
       { ref: 'page:lives/toma-kautu/movie/', spot: '柱に刻みのある高い家', x: R, y: 456, label: 'トマのムービー', kind: '見る' },
+      { ref: 'story:oishikatta-desu', spot: '六〇二と六〇三', x: TILE.w + L, y: 456 },
     ],
   },
   {

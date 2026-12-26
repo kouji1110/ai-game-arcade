@@ -17,8 +17,10 @@
 <p id="say" aria-live="polite"></p>
 <script src="acts.js"></script>
 <script src="yuki.js"></script>
+<script src="eto.js"></script>
 <script src="toys.js"></script>
 <script src="guest.js"></script>
+<script src="eto-toys.js"></script>
 <script src="room.js"></script>
 <script>
 (() => {
@@ -33,7 +35,7 @@
   canvas.width = W * S; canvas.height = H * S;
   const main = canvas.getContext('2d'), kind = M.kindOf(SEED);
   const tiny = document.createElement('canvas'); tiny.width = 180; tiny.height = 240; const small = tiny.getContext('2d');
-  const art = { daruma: Y.daruma(kind, S), body: Y.tigerBody(S), head: Y.tigerHead(S), tall: Y.kokeshi(176, 56, Y.KIKU[kind.kiku], S, 51), short: Y.kokeshi(122, 48, Y.KIKU[kind.kiku2], S, 52), bear: Y.bear(S), salmon: Y.salmon(S), stand: Y.stand(S), mikan: Y.mikan(S), brush: Y.brush(S), pot: Y.pot(S), bucket: Y.bucket(S), room: ROOM.make(kind, S) };
+  const art = { daruma: Y.daruma(kind, S), body: Y.tigerBody(S), head: Y.tigerHead(S), tall: Y.kokeshi(176, 56, Y.KIKU[kind.kiku], S, 51), short: Y.kokeshi(122, 48, Y.KIKU[kind.kiku2], S, 52), bear: Y.bear(S), salmon: Y.salmon(S), stand: Y.stand(S), mikan: Y.mikan(S), brush: Y.brush(S), pot: Y.pot(S), bucket: Y.bucket(S), horse: Y.horse(S), ewe: Y.ewe(S), front: Y.front(S), bare: Y.bare(S), room: ROOM.make(kind, S) };
 
   /* ---------- 時間。物語は、目をつぶっているあいだだけ進む ---------- */
   let story = Math.min(M.END, Math.max(0, Number(q.get('t')) || 0)), nights = 0;
@@ -117,12 +119,27 @@
       at(g, o.x, o.y, o.lean, () => Y.guest(g, o, look(o.x, o.y - 190)), 1 + o.squash * 0.4, 1 - o.squash);
       if (o.melt > 0.02 && lid > 0.6 && !still) Y.drips(g, o, clock, calm);
     };
+    const drawEto = () => {
+      // 寝ている羊は、見られているのに気づかない。引き出しは、寝息でうごく
+      const doze = E.drawer === 0 && st.t > 41 && lid > 0.6 && !still && !calm ? Math.max(0, Math.sin(clock * 1.9)) * 5 : 0;
+      Y.drawer(g, E.drawer, doze, art.front, (edge) => { if (E.hitsuji.at !== 'in') return; g.save(); g.beginPath(); g.rect(0, 0, W, edge); g.clip(); drawEwe(); g.restore(); });
+      Y.fluff(g, 612, L + 58, E.fluff);
+      if (!E.uma.hidden) drawUma();
+      if (E.hitsuji.at !== 'in') drawEwe();
+      if (E.peel) at(g, E.peel.x, E.peel.y, E.peel.rot, () => { Y.curl(g, 0, 0, 0.9, 1); });
+    };
     const front = st.guest && st.t < 46.5, fallen = st.daruma.at === 'air';
+    /* 今年の番の馬と、来年の番の羊 */
+    const E = st.eto;
+    const drawUma = () => { const o = E.uma; shadow(g, o.x, o.y, 58, 0.8); at(g, o.x, o.y - o.up, o.lean, () => { g.scale(o.face, 1); Y.uma(g, o, art.horse, look(o.x + 80 * o.face, o.y - 160)); }, 0.92, 0.92); };
+    const drawEwe = () => { const o = E.hitsuji; if (o.at === 'cloth') shadow(g, o.x, o.y, 54, 0.8); at(g, o.x, o.y - o.up - 52, o.lean + (o.roll || 0), () => { g.translate(0, 52); Y.hitsuji(g, o, art.ewe); }); };
+    if (E?.uma.hidden) drawUma();
     if (!tower && !fallen) drawDaruma();
     if (st.guest && !front) drawGuest();
     drawMochi(); drawTiger(); if (tower) drawDaruma(); if (front) drawGuest(); if (fallen) drawDaruma();
     if (st.bear.on !== 'shelf') drawBear();
-    if (st.mikan.at === 'free') at(g, st.mikan.x, st.mikan.y, 0, () => { if (st.t > 16 && st.t < 56) shadow(g, 0, 0, 30); g.translate(0, -30); g.rotate(st.mikan.roll + (st.t > 18.6 && st.t < 56 ? swing * 1.2 : 0)); g.translate(0, 30); Y.put(g, art.mikan); });
+    if (st.mikan.at === 'free') at(g, st.mikan.x, st.mikan.y, 0, () => { if (st.t > 16 && st.t < 56 && !st.eto) shadow(g, 0, 0, 30); g.translate(0, -30); g.rotate(st.mikan.roll + (st.t > 18.6 && st.t < 56 && !st.eto ? swing * 1.2 : 0)); g.translate(0, 30); Y.put(g, st.mikan.bare > 0.5 ? art.bare : art.mikan); });
+    if (E) drawEto();
     for (const k of ['salmon', 'brush']) if (st[k].at === 'air') at(g, st[k].x, st[k].y, st[k].rot, () => { if (k === 'brush') g.translate(0, 80); Y.put(g, art[k]); });
     ROOM.light(g, W, H, dawn);
   }
