@@ -1,6 +1,6 @@
 ---
 import { CAST } from '../lib/radio/cast';
-import { NEIGHBOURS, QUESTIONS, bare } from '../lib/radio/neighbours';
+import { HOUR_QUESTIONS, NEIGHBOURS, QUESTIONS, bare } from '../lib/radio/neighbours';
 import { shadowOf } from '../lib/radio/shadows';
 
 /** 「声の人たち」: the house of the twenty voices. One question for all of them (src/scripts/radio/neighbours.ts). */
@@ -10,9 +10,10 @@ const people = NEIGHBOURS.map((n) => ({ ...n, credit: CAST[n.id].credit }));
 <section class="nb" data-nb aria-labelledby="nb-title">
   <div class="nb-ask">
     <h2 id="nb-title">1つ聞くと、20人が答える</h2>
-    <p>となり町ラジオの声の人たちです。放送で本当に言った言葉だけで、順に返事をします。窓を押すと、その人だけに聞けます。</p>
+    <p>となり町ラジオの声の人たちです。放送で本当に言った言葉だけで、順に返事をします。窓を押すと、その人だけに聞けます。質問の1つは、時刻と日で変わります。</p>
     <div class="nb-questions" role="group" aria-label="聞くこと">
       {QUESTIONS.map((q) => <button type="button" data-nb-ask={q.id}>{q.ask}</button>)}
+      <button type="button" data-nb-ask="iikoto" data-nb-hour>{HOUR_QUESTIONS.iikoto}</button>
     </div>
   </div>
   <div class="nb-house">

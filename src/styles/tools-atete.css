@@ -84,5 +84,3 @@
 @keyframes at-drop { from { transform: translateY(-110%); opacity: 0; } }
 @keyframes at-in { from { transform: translateY(10px); opacity: 0; } }
 
-.at-about { max-width: 42rem; margin: 40px auto; }
-.at-about ol { padding-left: 1.4em; line-height: 1.9; }

@@ -179,12 +179,6 @@
 }
 
 .kz-kept,
-.kz-why {
-  margin-top: 48px;
-}
-.kz-why p {
-  max-width: 42em;
-}
 .kz-kept ul {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));

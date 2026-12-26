@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
+import ToolSheet from '../../components/ToolSheet.astro';
 import { TOOLS } from '../../lib/tools';
 import { KINDS } from '../../lib/kiriban';
 import { toolsPath } from '../../lib/paths';
@@ -89,18 +90,16 @@ const kinds = Object.entries(KINDS);
     </div>
   </div>
 
-  <section class="tool-about">
-    <div class="tool-about-block">
-      <h2>しくみ</h2>
-      <p>
-        入れた日から、日・週・か月・時間・分・秒・満月の回数・地球が太陽のまわりを進んだ道のりを数え、1万や1億のようなキリのいい数と、11111 のような同じ数字の並び、12345 のような順に並ぶ数になる日を探します。「1万日たつ日」は、その日から1万日を足した日です。
-      </p>
-      <p>
-        満月は平均の周期（29.53日）で数えた目安で、前後1日ずれることがあります。地球の道のりは、平均の速さ（秒速29.78km）で数えています。ふたりの誕生日では、年下の人が年上の人のちょうど半分の日数を生きた日（年の差と同じ年になる日）、ふたりの年を足した数、生きた日数の合計を数えます。
-      </p>
-      <p>入れた日付は、ほかのどこにも送られません。このツールもこのサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。</p>
-    </div>
-  </section>
+  <ToolSheet slug="kiriban">
+    <h2>しくみ</h2>
+    <p>
+      入れた日から、日・週・か月・時間・分・秒・満月の回数・地球が太陽のまわりを進んだ道のりを数え、1万や1億のようなキリのいい数と、11111 のような同じ数字の並び、12345 のような順に並ぶ数になる日を探します。「1万日たつ日」は、その日から1万日を足した日です。
+    </p>
+    <p>
+      満月は平均の周期（29.53日）で数えた目安で、前後1日ずれることがあります。地球の道のりは、平均の速さ（秒速29.78km）で数えています。ふたりの誕生日では、年下の人が年上の人のちょうど半分の日数を生きた日（年の差と同じ年になる日）、ふたりの年を足した数、生きた日数の合計を数えます。
+    </p>
+    <p>入れた日付は、ほかのどこにも送られません。このツールもこのサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。</p>
+  </ToolSheet>
   <NextPicks current="tool:kiriban" intro />
 </BaseLayout>
 

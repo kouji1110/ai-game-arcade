@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
+import ToolSheet from '../../components/ToolSheet.astro';
 import { TOOLS } from '../../lib/tools';
 import { toolsPath } from '../../lib/paths';
 import { EYES, SAMPLES } from '../../lib/harigami';
@@ -75,13 +76,13 @@ const base = import.meta.env.BASE_URL;
       </div>
     </section>
 
-    <section class="hg-more">
+    <ToolSheet slug="harigami">
       <h2>どうやって計算しているの？</h2>
       <p>字の高さ4mmにつき1m、と見ています。ふつうの視力の人が昼に楽に読める、おおよその目安です。字の形や明るさで変わるので、貼ったら一度はなれて見てください。</p>
       <p>字の大きさは、言葉ぜんぶがA4に入るいちばん大きい字にしています。言葉がへると、残った字が大きくなり、遠くからでも読めます。</p>
       <p>ていねいな言葉を残したいときは、その行だけ小さい字にできます。遠くの人には用件が、近くまで来た人にはあいさつが読めます。日にちや場所がのこっているかは、印刷する前に確かめてください。</p>
       <p>書いた言葉はどこにも送らず、残しもしません。このツールは{tool.aiTools.join('と')}が作りました。</p>
-    </section>
+    </ToolSheet>
   </div>
 
   <NextPicks current="tool:harigami" intro />

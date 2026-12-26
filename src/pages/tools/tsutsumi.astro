@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
+import ToolSheet from '../../components/ToolSheet.astro';
 import { TOOLS } from '../../lib/tools';
 import { toolsPath } from '../../lib/paths';
 import { BOXES, PAPERS, defaultState, paperOf, solve } from '../../lib/tsutsumi';
@@ -116,10 +117,13 @@ const sheets = PAPERS.map((p) => ({ ...p, w: (p.paper.kind === 'roll' ? 9 : p.pa
     <p class="tz-ribbon">十字にかけるリボンは <strong data-ribbon>約160cm</strong><small>ちょう結びのぶんも入れて</small></p>
     <button type="button" class="btn" data-send>結果を送る</button>
     <p class="tool-note" role="status" data-sent></p>
+  </section>
+
+  <ToolSheet slug="tsutsumi">
     <h2>足りないときは</h2>
     <p>箱を45度回して、紙の角が手前にくるように置くと、小さい正方形の紙で足ります。それでも足りなければ、すきまに別の紙を1枚かぶせます。どちらでも包めないときだけ、「足りません」と言います。</p>
     <p>机の1ますは5cm。のりしろは、ふつうの包み方で3cm、ぎりぎりなら1.5cmで計算しています。紙の厚みは入れていません。</p>
-  </section>
+  </ToolSheet>
 
   <NextPicks current="tool:tsutsumi" intro />
 </BaseLayout>

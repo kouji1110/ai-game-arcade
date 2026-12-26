@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
+import ToolSheet from '../../components/ToolSheet.astro';
 import { TOOLS } from '../../lib/tools';
 import { PRESETS, PRESET_IDS } from '../../lib/gyakusan';
 import { toolsPath } from '../../lib/paths';
@@ -96,15 +97,13 @@ const SHORT = { go: '出かける', cook: '夕ごはんを作る', clean: '大�
     </section>
   </div>
 
-  <section class="tool-about">
-    <div class="tool-about-block">
-      <h2>しくみ</h2>
-      <p>
-        着きたい時刻から、帯の手順の分数を順に引いて、それぞれを始める時刻を出します。0時をまたぐときは「前の日の」と出します。帯のうしろは、その時刻の空の明るさ（冬の日本）です。「いまから始める」を押すと、時計の時刻をもとに計るので、とちゅうでページを閉じても続きから始まります。
-      </p>
-      <p>入れたことと計った時間は、このブラウザの中だけに保存され、どこにも送られません。このツールもこのサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。</p>
-    </div>
-  </section>
+  <ToolSheet slug="gyakusan" joined>
+    <h2>しくみ</h2>
+    <p>
+      着きたい時刻から、帯の手順の分数を順に引いて、それぞれを始める時刻を出します。0時をまたぐときは「前の日の」と出します。帯のうしろは、その時刻の空の明るさ（冬の日本）です。「いまから始める」を押すと、時計の時刻をもとに計るので、とちゅうでページを閉じても続きから始まります。
+    </p>
+    <p>入れたことと計った時間は、このブラウザの中だけに保存され、どこにも送られません。このツールもこのサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。</p>
+  </ToolSheet>
   <NextPicks current="tool:gyakusan" intro />
 </BaseLayout>
 

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
+import ToolSheet from '../../components/ToolSheet.astro';
 import { TOOLS } from '../../lib/tools';
 import { toolsPath } from '../../lib/paths';
 import { DEFAULT_ROUTE, HAND, PRESETS } from '../../lib/kagu';
@@ -127,18 +128,14 @@ const ways = [
     <p class="tool-note" role="status" data-sent>リンクには、家具と通り道の寸法が入ります。</p>
   </section>
 
-  <section class="tool-about">
-    <div class="tool-about-block">
-      <h2>数えていないこと</h2>
-      <p>階段、エレベーター、ななめに かたむけて運ぶこと、いすや机の足を外すこと、たわむ・曲がることは計算に入れていません。</p>
-      <p>手が入るすきまが要るので、余りが{HAND}cmより小さいときは「ぎりぎり」と出します。結果は目安です。大きな家具は、買う前にお店にも聞いてください。買う前なら、家具ではなく、梱包の箱の大きさを入れてください。</p>
-    </div>
-    <div class="tool-about-block">
-      <h2>しくみ</h2>
-      <p>家具を上から見た四角にして、位置と向きを少しずつ変えながら、壁にぶつからない道をさがします。見つかった道がそのまま動く絵になります。</p>
-      <p>このツールもこのサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。入れた数字はどこにも送りません。</p>
-    </div>
-  </section>
+  <ToolSheet slug="kagu">
+    <h2>数えていないこと</h2>
+    <p>階段、エレベーター、ななめに かたむけて運ぶこと、いすや机の足を外すこと、たわむ・曲がることは計算に入れていません。</p>
+    <p>手が入るすきまが要るので、余りが{HAND}cmより小さいときは「ぎりぎり」と出します。結果は目安です。大きな家具は、買う前にお店にも聞いてください。買う前なら、家具ではなく、梱包の箱の大きさを入れてください。</p>
+    <h2>しくみ</h2>
+    <p>家具を上から見た四角にして、位置と向きを少しずつ変えながら、壁にぶつからない道をさがします。見つかった道がそのまま動く絵になります。</p>
+    <p>このツールもこのサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。入れた数字はどこにも送りません。</p>
+  </ToolSheet>
   <NextPicks current="tool:kagu" intro />
 </BaseLayout>
 

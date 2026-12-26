@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CAST, recordedLength } from '../src/lib/radio/cast';
-import { NEIGHBOURS, QUESTIONS, bare, windowOf } from '../src/lib/radio/neighbours';
-import { everyLine } from '../src/lib/radio/schedule';
+import { HOUR_QUESTIONS, NEIGHBOURS, QUESTIONS, bare, hourQuestion, windowOf, type HourQuestion } from '../src/lib/radio/neighbours';
+import { everyLine, jst } from '../src/lib/radio/schedule';
 import { SERIALS } from '../src/lib/radio/serials';
 
 describe('声の人たち', () => {
@@ -16,7 +16,7 @@ describe('声の人たち', () => {
     const said = new Set(everyLine().map((l) => `${l.voice}|${l.text}`));
     const hidden = SERIALS.flatMap((s) => s.episodes.flatMap((_, i) => s.script(i + 1)));
     for (const n of NEIGHBOURS) {
-      for (const { id } of QUESTIONS) {
+      for (const id of [...QUESTIONS.map((q) => q.id), ...(Object.keys(HOUR_QUESTIONS) as HourQuestion[])]) {
         const line = n.says[id];
         expect(said.has(`${n.id}|${line}`), `${n.id}: ${line}`).toBe(true);
         expect(recordedLength(n.id, line), `${n.id}: ${line}`).toBeGreaterThan(0);
@@ -24,6 +24,15 @@ describe('声の人たち', () => {
       }
       expect([...n.short].length, n.short).toBeLessThanOrEqual(5);
     }
+  });
+
+  it('has another fifth question at night and in the first week of the year', () => {
+    const at = (time: string) => hourQuestion(jst(Date.parse(`${time}:00+09:00`) / 1000));
+    expect(at('2026-12-26T20:00')).toBe('iikoto');
+    expect(at('2026-12-26T21:00')).toBe('yoru');
+    expect(at('2027-01-01T04:00')).toBe('yoru');
+    expect(at('2027-01-07T05:00')).toBe('tama');
+    expect(at('2027-01-08T12:00')).toBe('iikoto');
   });
 
   it('takes the brackets off a whole letter only', () => {

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
+import ToolSheet from '../../components/ToolSheet.astro';
 import { TOOLS } from '../../lib/tools';
 import { CHECKS, SITTERS } from '../../lib/kagi';
 import { ANIMAL, PEEK, leaf } from '../../scripts/kagi/art';
@@ -64,14 +65,14 @@ const first = SITTERS[1]!;
     <noscript><p class="kg-noscript">このページは、JavaScript を使える状態で開いてください。</p></noscript>
   </section>
 
-  <section class="kg-why">
+  <ToolSheet slug="kagi" joined>
     <h2>なぜ忘れにくくなるの？</h2>
     <p>いつもと同じ動きは、覚えていにくいものです。変なことが1つあると、その日のこととして残りやすくなります。</p>
     <p>ただし、このページに分かるのは、ボタンが押されたことだけです。<b>鍵をしめて、ドアを一度引いてから、</b>押してください。</p>
     <p>毎日使うなら、ブラウザの「ホーム画面に追加」で、このページをスマホの画面に置いておけます。</p>
     <p>記録はこのブラウザの中だけに残ります。どこにも送りません。</p>
     <p class="kg-erase"><button type="button" class="btn btn-quiet" data-kg-clear>記録を消す</button><span role="status" data-kg-cleared></span></p>
-  </section>
+  </ToolSheet>
 
   <NextPicks current="tool:kagi" intro />
 </BaseLayout>

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
+import ToolSheet from '../../components/ToolSheet.astro';
 import { TOOLS } from '../../lib/tools';
 import { toolsPath } from '../../lib/paths';
 import { EXAMPLE, calculate, chatMessage, yen, type Result } from '../../lib/warikan';
@@ -81,12 +82,15 @@ const people = EXAMPLE.people
     <h2>トークにはこう出ます</h2>
     <p class="wk-msg" data-msg>{chatMessage(res, EXAMPLE.people)}</p>
     <p><button type="button" class="btn btn-quiet" data-reset>はじめからにする</button></p>
+  </section>
+
+  <ToolSheet slug="warikan">
     <h2>しくみ</h2>
     <p>
       お酒の代金は飲んだ人だけで分け、残りは全員で分けます。「多め」は1.3倍、「少なめ」は0.7倍です。100円単位などにそろえても、だれもちょうどの金額から1単位以上はずれません。単位より小さい端数は幹事が持ちます。幹事がいなければ「多め」の人、それもいなければ先頭の人です。だから、合計は1円もずれません。
     </p>
     <p>入れた内容はどこにも送られません。集金が何日かにわたってもよいように、このブラウザの中にだけ残ります。このツールもこのサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。</p>
-  </section>
+  </ToolSheet>
   <NextPicks current="tool:warikan" intro />
 </BaseLayout>
 

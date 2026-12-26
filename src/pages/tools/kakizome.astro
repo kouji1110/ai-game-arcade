@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
+import ToolSheet from '../../components/ToolSheet.astro';
 import { TOOLS } from '../../lib/tools';
 import { pic } from '../../lib/pic';
 
@@ -40,12 +41,12 @@ const tool = TOOLS.find((t) => t.slug === 'kakizome')!;
     <p class="kz-erase"><button type="button" class="btn btn-quiet" data-kz-clear>全部すてる</button></p>
   </section>
 
-  <section class="kz-why">
+  <ToolSheet slug="kakizome">
     <h2>送ると、迷ったところまで届きます</h2>
     <p>リンクに入っているのは、絵ではなく、筆の動きです。どこを何秒で書いて、どこで何秒止まったか。ひらいた人の画面でその動きのとおりにもう一度書かれます。</p>
     <p>にじみは、だれかがかいた模様ではありません。筆から紙に入った水が、紙のすじをつたって広がるようすをその場で計算しています。だから、同じ字を書いても同じにじみにはなりません。</p>
     <p>書いたものはこのブラウザの中と、送ったリンクの中にだけあります。このサイトには届きません。</p>
-  </section>
+  </ToolSheet>
 
   <NextPicks current="tool:kakizome" />
 

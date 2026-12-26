@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
+import ToolSheet from '../../components/ToolSheet.astro';
 import { TOOLS } from '../../lib/tools';
 import { toolsPath } from '../../lib/paths';
 import { QUESTIONS } from '../../lib/atete';
@@ -54,7 +55,7 @@ const first = QUESTIONS[0]!;
     </div>
   </section>
 
-  <section class="at-about">
+  <ToolSheet slug="atete" joined>
     <h2>どう遊ぶ？</h2>
     <ol>
       <li>4つから答えを1つえらぶと、おわんでかくれます。</li>
@@ -63,7 +64,7 @@ const first = QUESTIONS[0]!;
     </ol>
     <p>返事のリンクが来たら、あなたも2人の答えを見られます。点数はありません。</p>
     <p>答えはリンクの中にだけ入っています。このサイトのサーバーは、作られた・ひらかれたリンクの数を、1日ごとに数えるだけです。このツールは{tool.aiTools.join('と')}が作りました。</p>
-  </section>
+  </ToolSheet>
 
   <NextPicks current="tool:atete" intro />
 </BaseLayout>

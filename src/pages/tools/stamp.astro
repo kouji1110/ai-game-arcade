@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
+import ToolSheet from '../../components/ToolSheet.astro';
 import { TOOLS } from '../../lib/tools';
 import { STAMPS } from '../../lib/stamps';
 import { joinBase, toolsPath } from '../../lib/paths';
@@ -38,7 +39,7 @@ const first = STAMPS[0]!;
     </div>
   </section>
 
-  <section class="stp-who">
+  <ToolSheet slug="stamp" joined>
     <h2>部長ってだれ？</h2>
     <p>となり町に住むカメです。だれかが見ているあいだは、ぜったいに動きません。なのに、いつの間にか別の場所にいます。</p>
     <ul>
@@ -48,7 +49,7 @@ const first = STAMPS[0]!;
       <li><a href={joinBase(base, 'gallery/kanban/')}>町の看板</a>では、標識になっています。</li>
     </ul>
     <p class="stp-free">スタンプは、だれでもただで使えます。友だちとのトークにも、ブログにもどうぞ。絵も言葉もAIが作りました。</p>
-  </section>
+  </ToolSheet>
   <NextPicks current="tool:stamp" intro />
 </BaseLayout>
 

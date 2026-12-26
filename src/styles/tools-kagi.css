@@ -359,14 +359,6 @@
   }
 }
 
-.kg-why {
-  max-width: 620px;
-  margin: 56px auto 0;
-}
-.kg-why h2 {
-  font-family: var(--display);
-  font-size: var(--fs-xl);
-}
 .kg-erase {
   display: flex;
   flex-wrap: wrap;

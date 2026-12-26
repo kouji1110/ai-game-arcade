@@ -365,9 +365,10 @@ for (const path of paths) {
     // A plan whose three pictures can be told apart
     await wide.goto(`${site}/nanpun/?who=hitori&min=30&p=game.poi-ichimai~story.matsutake-no-basho~game.ichiman-nen~game.sekken-suberi~game.takoage~game.kidoku-tsukezu`, { waitUntil: 'networkidle' });
     await wide.addStyleTag({ content: '.npn-dial{width:620px!important}' });
+    const sky = await wide.evaluate(() => getComputedStyle(document.querySelector('main')).getPropertyValue('--sky'));
     const shot = await wide.locator('.npn-dial').screenshot();
     await wide.close();
-    html = `<style>${base} img{position:absolute;right:16px;top:0;height:630px} .site{position:absolute;left:64px;top:56px}
+    html = `<style>${base} body{background:${sky}!important} img{position:absolute;right:16px;top:0;height:630px} .site{position:absolute;left:64px;top:56px}
       h1{position:absolute;left:64px;top:158px;font-size:84px;font-weight:900;line-height:1.24;letter-spacing:-.03em} .say{position:absolute;left:64px;bottom:64px;font-size:30px;font-weight:700;line-height:1.6}
     </style><img src="data:image/png;base64,${shot.toString('base64')}">${mark}<h1>いま、<br>何分<br>ありますか</h1><p class="say">その時間にちょうど入る、<br>遊ぶものと読むもの</p>`;
   } else if (path === '/nikki/') {

@@ -1,5 +1,5 @@
 import { lineKey, recordedLength, type Actors } from '../../lib/radio/cast';
-import { NEIGHBOURS, QUESTIONS, bare, windowOf, type Neighbour, type QuestionId } from '../../lib/radio/neighbours';
+import { HOUR_QUESTIONS, NEIGHBOURS, QUESTIONS, bare, hourQuestion, windowOf, type Neighbour, type QuestionId } from '../../lib/radio/neighbours';
 import { lineAt, slotNumber, slotOf, jst } from '../../lib/radio/schedule';
 import type { Radio } from '../../lib/radio/sound';
 
@@ -29,9 +29,11 @@ export function neighbours(root: HTMLElement, radio: Radio, clock: () => number,
   const $ = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-nb-${name}]`)!;
   const windows = new Map([...root.querySelectorAll<HTMLButtonElement>('[data-nb-window]')].map((b) => [b.dataset.nbWindow as Actors, b]));
   const asks = [...root.querySelectorAll<HTMLButtonElement>('[data-nb-ask]')];
+  const hourly = root.querySelector<HTMLButtonElement>('[data-nb-hour]')!;
   const loud = $<HTMLButtonElement>('voice');
   let question: QuestionId = QUESTIONS[0].id;
   let withVoice = false;
+  let chosen = 0;
   /** One element for all lines: an iPhone only lets that one speak that was started by a finger. */
   let player: HTMLAudioElement | undefined;
   let timer = 0;
@@ -58,9 +60,10 @@ export function neighbours(root: HTMLElement, radio: Radio, clock: () => number,
     // Long enough to be read, also without the voice.
     return Math.max(recordedLength(n.id, line) ?? 0, 0.9 + [...line].length * 0.1) + 0.6;
   };
-  const roll = (i: number) => {
-    const n = NEIGHBOURS[i];
-    if (!n) {
+  /** Everybody once, from whoever was chosen last. */
+  const roll = (from: number, done = 0) => {
+    const n = NEIGHBOURS[(from + done) % NEIGHBOURS.length]!;
+    if (done === NEIGHBOURS.length) {
       quiet();
       $('who').textContent = '';
       $('next').textContent = '';
@@ -69,7 +72,7 @@ export function neighbours(root: HTMLElement, radio: Radio, clock: () => number,
       return;
     }
     const stay = say(n);
-    timer = window.setTimeout(() => roll(i + 1), stay * 1000);
+    timer = window.setTimeout(() => roll(from, done + 1), stay * 1000);
   };
 
   for (const b of asks) {
@@ -78,12 +81,14 @@ export function neighbours(root: HTMLElement, radio: Radio, clock: () => number,
       $('q').textContent = b.textContent;
       for (const other of asks) other.setAttribute('aria-pressed', String(other === b));
       for (const w of windows.values()) w.classList.remove('is-lit');
-      roll(0);
+      roll(chosen);
+      chosen = 0;
     });
   }
   for (const [id, w] of windows) {
     w.addEventListener('click', () => {
-      const stay = say(NEIGHBOURS.find((n) => n.id === id)!);
+      chosen = NEIGHBOURS.findIndex((n) => n.id === id);
+      const stay = say(NEIGHBOURS[chosen]!);
       timer = window.setTimeout(quiet, stay * 1000);
     });
   }
@@ -108,6 +113,12 @@ export function neighbours(root: HTMLElement, radio: Radio, clock: () => number,
   /** Whoever is on the air this moment has the red lamp over the window. */
   const onAir = () => {
     const sec = clock();
+    const ask = hourQuestion(jst(sec));
+    // Not while it is being answered: the board above shows the question that was put.
+    if (hourly.dataset.nbAsk !== ask && hourly.getAttribute('aria-pressed') !== 'true') {
+      hourly.dataset.nbAsk = ask;
+      hourly.textContent = HOUR_QUESTIONS[ask];
+    }
     const slot = slotOf(slotNumber(sec));
     const line = slot.serial ? undefined : lineAt(slot, sec - slot.start);
     const id = line && !line.sung ? windowOf(line.voice) : undefined;

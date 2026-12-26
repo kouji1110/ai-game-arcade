@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
+import ToolSheet from '../../components/ToolSheet.astro';
 import { TOOLS } from '../../lib/tools';
 import { gamePath, toolsPath } from '../../lib/paths';
 import { HAND_FAR, POSES, SUBJECTS, type PoseId, type SubjectId } from '../../lib/tenohira';
@@ -39,7 +40,7 @@ const poses = Object.keys(POSES) as PoseId[];
       <div class="tn-pick" role="group" aria-labelledby="tn-5" data-small><h2 id="tn-5">手を出す人の身長</h2><p><button type="button" data-child-by="-5" aria-label="5cm低く">−</button><output class="num" data-child>120cm</output><button type="button" data-child-by="5" aria-label="5cm高く">＋</button></p></div>
     </section>
 
-    <section class="tn-how">
+    <ToolSheet slug="tenohira">
       <h2>撮るとき</h2>
       <ol>
         <li><b>ピント</b><span data-focus></span></li>
@@ -50,7 +51,7 @@ const poses = Object.keys(POSES) as PoseId[];
       <p class="tn-acts"><button type="button" class="btn" data-send>撮り方を送る</button><span role="status" data-sent></span></p>
       <p class="tool-note">たいらな地面で、いまのスマホのふつうのレンズ（1倍）を使うときの目安です。塔は333m、バスは長さ9m。太陽ではやらないでください。このツールは{tool.aiTools.join('と')}が作りました。</p>
       <p><a class="btn btn-quiet" href={gamePath(base, 'pinto-ga-au-to')}>同じ計算のゲームで撮ってみる</a></p>
-    </section>
+    </ToolSheet>
   </div>
 
   <NextPicks current="tool:tenohira" first="game:pinto-ga-au-to" intro />

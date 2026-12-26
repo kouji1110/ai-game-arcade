@@ -78,9 +78,6 @@
 .hg-row small { margin-left: 8px; font-size: inherit; opacity: 0.8; }
 .hg-write textarea { display: block; width: 100%; margin-bottom: 8px; padding: 12px 14px; border: 0; border-radius: var(--r-md); background: var(--surface); color: var(--text); font: inherit; font-weight: 700; line-height: 1.7; resize: none; overflow: hidden; }
 .hg-go { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 8px; }
-.hg-more { max-width: 640px; margin: 36px auto; }
-.hg-more h2 { margin: 0 0 6px; font-size: var(--fs-lg); }
-.hg-more p + p { margin-top: 0.8em; }
 .hg-print { display: none; }
 
 @media (min-width: 900px) {

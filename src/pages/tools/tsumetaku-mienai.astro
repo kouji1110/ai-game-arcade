@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
+import ToolSheet from '../../components/ToolSheet.astro';
 import { TOOLS } from '../../lib/tools';
 import { READERS, RULE_COUNT, corpusScore, readAll, type Reader } from '../../lib/kado';
 import { CORPUS } from '../../lib/kado-corpus';
@@ -85,23 +86,19 @@ const count = (id: Reader) => all[id].hits.length + all[id].whole.length;
     </section>
   </div>
 
-  <section class="tool-about">
-    <div class="tool-about-block">
-      <h2>しくみ</h2>
-      <p>
-        文字だけだときつく読まれやすい言い方を{RULE_COUNT}の組にまとめた表と、文の長さ・質問の数・頼みごとの前置きがあるかで見ています。気になる度合いは、読む人によって変えています（短い返事の「。」は、友だちには気になっても、上司あてなら自然です）。
-      </p>
-    </div>
-    <div class="tool-about-block">
-      <h2>どこまで当たるか</h2>
-      <p>
-        ふつうの人が送りそうな{score.total}の文で、直すたびにたしかめています。いまは、きつい文{score.harsh}のうち{score.caught}に印が付き、やさしい文{score.gentle}のうち{score.falseMarks}に印が付きます。拾えないのは「はいはい」「また遅刻？」「私ならこうしますけどね」のような、言葉そのものはふつうで、言い方や流れできつくなる文です。
-      </p>
-      <p>
-        人の気持ちを読みきれるものではありません。送る前にもう一度読み返すきっかけとして使ってください。入力した文章はどこにも送られません。このツールもこのサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。
-      </p>
-    </div>
-  </section>
+  <ToolSheet slug="tsumetaku-mienai">
+    <h2>しくみ</h2>
+    <p>
+      文字だけだときつく読まれやすい言い方を{RULE_COUNT}の組にまとめた表と、文の長さ・質問の数・頼みごとの前置きがあるかで見ています。気になる度合いは、読む人によって変えています（短い返事の「。」は、友だちには気になっても、上司あてなら自然です）。
+    </p>
+    <h2>どこまで当たるか</h2>
+    <p>
+      ふつうの人が送りそうな{score.total}の文で、直すたびにたしかめています。いまは、きつい文{score.harsh}のうち{score.caught}に印が付き、やさしい文{score.gentle}のうち{score.falseMarks}に印が付きます。拾えないのは「はいはい」「また遅刻？」「私ならこうしますけどね」のような、言葉そのものはふつうで、言い方や流れできつくなる文です。
+    </p>
+    <p>
+      人の気持ちを読みきれるものではありません。送る前にもう一度読み返すきっかけとして使ってください。入力した文章はどこにも送られません。このツールもこのサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。
+    </p>
+  </ToolSheet>
   <NextPicks current="tool:tsumetaku-mienai" intro />
 </BaseLayout>
 

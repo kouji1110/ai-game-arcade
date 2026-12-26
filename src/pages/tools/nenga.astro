@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
+import ToolSheet from '../../components/ToolSheet.astro';
 import { TOOLS } from '../../lib/tools';
 import { MAX_TO, ODDS, SHAPES } from '../../lib/nenga';
 import { COLORS, GREETINGS } from '../../lib/nenga-draw';
@@ -90,19 +91,17 @@ const base = import.meta.env.BASE_URL;
     </section>
   </div>
 
-  <section class="tool-about">
-    <div class="tool-about-block">
-      <h2>しくみ</h2>
-      <p>
-        はがきの上に、2027匹が立てる場所を計算して、1匹ずつかいています。下絵の「大きな羊」に重なる羊だけ毛の色を白くします。だから、遠くからは1匹、近くで見ると2027匹です。
-      </p>
-      <p>
-        リンクで送ると、もらった人の画面に2027匹が歩いて集まってきます。書いたことはリンクの中にだけ入っていて、このサイトのサーバーには届きません。リンクを持っている人は、だれでも読めます。
-      </p>
-      <p>画像ははがきの大きさ（100×148mm、400dpi）です。印刷しても、トークで送っても使えます。</p>
-      <p>この道具も絵も{tool.aiTools.join('と')}が作りました。できた年賀状は自由に使えます。</p>
-    </div>
-  </section>
+  <ToolSheet slug="nenga" joined>
+    <h2>しくみ</h2>
+    <p>
+      はがきの上に、2027匹が立てる場所を計算して、1匹ずつかいています。下絵の「大きな羊」に重なる羊だけ毛の色を白くします。だから、遠くからは1匹、近くで見ると2027匹です。
+    </p>
+    <p>
+      リンクで送ると、もらった人の画面に2027匹が歩いて集まってきます。書いたことはリンクの中にだけ入っていて、このサイトのサーバーには届きません。リンクを持っている人は、だれでも読めます。
+    </p>
+    <p>画像ははがきの大きさ（100×148mm、400dpi）です。印刷しても、トークで送っても使えます。</p>
+    <p>この道具も絵も{tool.aiTools.join('と')}が作りました。できた年賀状は自由に使えます。</p>
+  </ToolSheet>
   <NextPicks current="tool:nenga" intro />
 </BaseLayout>
 

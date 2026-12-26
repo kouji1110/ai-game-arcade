@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
+import ToolSheet from '../../components/ToolSheet.astro';
 import { TOOLS } from '../../lib/tools';
 import { toolsPath } from '../../lib/paths';
 import { BOXES, LIMITS, type Box } from '../../lib/hako';
@@ -50,7 +51,7 @@ const ROWS: { key: keyof Box; name: string }[] = [
       </div>
     </section>
 
-    <section class="hk-more">
+    <ToolSheet slug="hako" joined>
       <h2>切り方</h2>
       <ol data-hk-steps></ol>
       <h2>はかり方と、気をつけること</h2>
@@ -58,7 +59,7 @@ const ROWS: { key: keyof Box; name: string }[] = [
       <p>たて・よこ・高さは箱の外側をはかります。中身の高さは箱の底からいちばん高い所まで。割れ物のときは、上に入れる緩衝材も中身に数えてください。計算では、テープや箱のふくらみのために1cmの余裕をとっています。</p>
       <p>重さでもサイズが決まる会社があります。低くしても重ければ、送料は下がりません。サイズの分け方と送料は出す前に、その会社のページで確かめてください。</p>
       <p>入れた数字はどこにも送られず、残りもしません。このツールは{tool.aiTools.join('と')}が作りました。</p>
-    </section>
+    </ToolSheet>
   </div>
 
   <NextPicks current="tool:hako" intro />

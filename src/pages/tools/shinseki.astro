@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
+import ToolSheet from '../../components/ToolSheet.astro';
 import { TOOLS } from '../../lib/tools';
 import ShinsekiRoom from '../../components/ShinsekiRoom.astro';
 import { KIN } from '../../lib/shinseki-kin';
@@ -12,7 +13,7 @@ const tool = TOOLS.find((t) => t.slug === 'shinseki')!;
 <BaseLayout title={tool.title} description={`親戚の呼び方と、何親等かが分かります。${tool.summary}`}>
   <ShinsekiRoom title={tool.title} />
 
-  <section class="sk-why">
+  <ToolSheet slug="shinseki">
     <h2>よく聞かれる3つ</h2>
     <ul class="sk-asked">
       {KIN.map((k) => <li><a href={joinBase(import.meta.env.BASE_URL, `tools/shinseki/${k.slug}/`)}>{k.title}</a></li>)}
@@ -22,7 +23,7 @@ const tool = TOOLS.find((t) => t.slug === 'shinseki')!;
     <p>結婚でできた関係は「姻族」と呼びます。日本の法律（民法）で親族になるのは、6親等までの血族と、配偶者と、3親等までの姻族です。</p>
     <p>血のつながりの割合は平均の目安です。この家系図では、きょうだいは父も母も同じとして数えています。養子や、父か母だけが同じきょうだいの場合は、呼び方や数え方が変わることがあります。</p>
     <p>呼び方は家や地域によってちがいます。</p>
-  </section>
+  </ToolSheet>
 
   <NextPicks current="tool:shinseki" intro />
 </BaseLayout>

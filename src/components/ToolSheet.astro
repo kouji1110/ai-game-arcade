@@ -1,0 +1,132 @@
+---
+/** What there is to say about a tool, on the wall of its own sign (docs/works/tools.md). The working parts stay above it. */
+import { joinBase } from '../lib/paths';
+import { pic } from '../lib/pic';
+import { groundIn } from '../lib/tool-sheet';
+
+interface Props {
+  slug: string;
+  /** Nothing on white stands between the coloured hall of the tool and this wall. */
+  joined?: boolean;
+}
+const { slug, joined } = Astro.props;
+const signs = import.meta.glob<string>('../../tool-signs/*.html', { query: '?raw', import: 'default', eager: true });
+const wall = groundIn(slug, signs[`../../tool-signs/${slug}.html`] ?? '');
+if (!wall) throw new Error(`tool-signs/${slug}.html has no ground`);
+---
+
+<section class:list={['tsh', wall.fills && 'fills', wall.stands && 'stands', joined && 'joined']} style={`--ground:${wall.ground};--sheet-ink:${wall.ink}`}>
+  <div class="tsh-sign">
+    <img {...pic(joinBase(import.meta.env.BASE_URL, `tools/thumbs/${slug}.jpg`), 390, 720)} alt="" width="640" height="400" loading="lazy" decoding="async" />
+  </div>
+  <div class="tsh-words"><slot /></div>
+</section>
+
+<style>
+  .tsh {
+    --text: var(--sheet-ink);
+    --muted: var(--sheet-ink);
+    --surface: color-mix(in srgb, var(--sheet-ink) 10%, transparent);
+    --surface-2: color-mix(in srgb, var(--sheet-ink) 18%, transparent);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    margin: clamp(48px, 6vw, 80px) calc(50% - 50vw) 0;
+    background: var(--ground);
+    color: var(--text);
+  }
+  .tsh.joined {
+    margin-top: 0;
+  }
+  .tsh-sign {
+    align-self: center;
+  }
+  .tsh-sign img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .stands .tsh-sign {
+    align-self: end;
+  }
+  .fills .tsh-sign {
+    position: relative;
+    align-self: stretch;
+  }
+  .fills .tsh-sign img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    object-fit: cover;
+  }
+  .tsh-words {
+    align-self: center;
+    max-width: 640px;
+    padding: clamp(40px, 5vw, 76px) 32px clamp(40px, 5vw, 76px) clamp(28px, 4vw, 64px);
+  }
+  .tsh-words :global(h2) {
+    margin: 0 0 14px;
+    font-family: var(--display);
+    font-size: clamp(1.625rem, 2.6vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+    word-break: auto-phrase;
+    --ph: 1;
+  }
+  .tsh-words :global(* + h2) {
+    margin-top: 40px;
+  }
+  .tsh-words :global(p),
+  .tsh-words :global(li) {
+    margin: 0;
+    line-height: 1.9;
+  }
+  .tsh-words :global(* + p) {
+    margin-top: 12px;
+  }
+  .tsh-words :global(h2 + p) {
+    margin-top: 0;
+  }
+  /* The first thing said is the one most people read. */
+  .tsh-words :global(h2:first-child + p) {
+    font-size: var(--fs-lg);
+    line-height: 1.8;
+  }
+  .tsh-words :global(p + ul) {
+    margin-top: 12px;
+  }
+  .tsh-words :global(li b + span) {
+    display: block;
+  }
+  .tsh-words :global(ol),
+  .tsh-words :global(ul) {
+    margin: 0 0 16px;
+    padding-left: 1.4em;
+  }
+  .tsh-words :global(.sk-asked) {
+    padding: 0;
+  }
+  .tsh-words :global(li + li) {
+    margin-top: 8px;
+  }
+  .tsh-words :global(a) {
+    color: inherit;
+    font-weight: 700;
+  }
+  @media (max-width: 900px) {
+    .tsh {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .fills .tsh-sign {
+      aspect-ratio: 8 / 5;
+    }
+    .tsh-words {
+      max-width: 680px;
+      margin-inline: auto;
+      padding: 8px 20px 44px;
+    }
+    .fills .tsh-words {
+      padding-top: 32px;
+    }
+  }
+</style>

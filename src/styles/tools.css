@@ -383,57 +383,12 @@
   text-wrap: balance;
 }
 
-/* ---- Under the bench: how it works ---- */
-
-.tool-about {
-  display: grid;
-  gap: 12px;
-  margin-top: 72px;
-}
-
-.tool-about-block {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  gap: 8px 40px;
-  padding: 28px 32px;
-  border-radius: var(--r-lg);
-  background: var(--surface);
-}
-
-.tool-about-block h2 {
-  margin: 0;
-  font-size: var(--fs-xl);
-  line-height: 1.5;
-}
-
-.tool-about-block p {
-  grid-column: 2;
-  margin: 0;
-  line-height: 1.9;
-}
-
-.tool-about-block p + p {
-  margin-top: 6px;
-}
-
 @media (max-width: 900px) {
   .bench {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
 
-  .tool-about {
-    margin-top: 56px;
-  }
-
-  .tool-about-block {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 24px;
-  }
-
-  .tool-about-block p {
-    grid-column: 1;
-  }
 }
 
 @media (max-width: 640px) {
@@ -448,10 +403,6 @@
 
   .tool-result {
     padding: 20px 20px 22px;
-  }
-
-  .tool-about-block {
-    padding: 20px 18px;
   }
 
   .tool textarea {

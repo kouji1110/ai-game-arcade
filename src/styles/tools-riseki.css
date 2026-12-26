@@ -62,9 +62,6 @@ html.rs-away { overflow: hidden; }
 .rs-report li, .rs-news { word-break: auto-phrase; --ph: 1; }
 .rs-report ul { display: grid; gap: 8px; margin: 0 0 20px; padding: 0; list-style: none; font-weight: 700; line-height: 1.6; }
 
-.rs-more { max-width: 640px; margin: 36px auto; }
-.rs-more h2 { margin: 0 0 6px; font-size: var(--fs-lg); }
-
 @media (max-width: 640px) {
   .rs-row button { padding: 0 12px; }
   .rs-clock span { display: none; }

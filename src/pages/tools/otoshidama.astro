@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
+import ToolSheet from '../../components/ToolSheet.astro';
 import { TOOLS } from '../../lib/tools';
 import { toolsPath } from '../../lib/paths';
 import { GRADE_GROUPS, MAX_AMOUNT, MAX_NAME, MAX_PER_AGE, TIERS, YEAR, yen } from '../../lib/otoshidama';
@@ -141,15 +142,13 @@ const steps = [
     </details>
   </div>
 
-  <section class="tool-about">
-    <div class="tool-about-block">
-      <h2>しくみ</h2>
-      <p>
-        学年は、1月1日のときの学年です。4月に1つ上がるので、{YEAR}年の元日はいまの学年、次の年の元日は1つ上で数えます。先の年も、いま選んでいる決め方と金額がそのまま続くとして足します。1人だけ多くした子は、決め方の金額が追いつくまでその金額のまま、少なくした子は、ほかの子との差がずっと同じとして数えます。お札はひとりの袋ごとに、なるべく少ない枚数に分けます。
-      </p>
-      <p>このツールもこのサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。</p>
-    </div>
-  </section>
+  <ToolSheet slug="otoshidama">
+    <h2>しくみ</h2>
+    <p>
+      学年は、1月1日のときの学年です。4月に1つ上がるので、{YEAR}年の元日はいまの学年、次の年の元日は1つ上で数えます。先の年も、いま選んでいる決め方と金額がそのまま続くとして足します。1人だけ多くした子は、決め方の金額が追いつくまでその金額のまま、少なくした子は、ほかの子との差がずっと同じとして数えます。お札はひとりの袋ごとに、なるべく少ない枚数に分けます。
+    </p>
+    <p>このツールもこのサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。</p>
+  </ToolSheet>
   <NextPicks current="tool:otoshidama" intro />
 </BaseLayout>
 

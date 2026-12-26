@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
+import ToolSheet from '../../components/ToolSheet.astro';
 import { TOOLS } from '../../lib/tools';
 import { SPEEDS, buildTimeline, formatDuration } from '../../lib/speech-pace';
 import { PLACES, atTheEnd, type Place } from '../../lib/koe-hall';
@@ -97,10 +98,13 @@ const hall = drawHall({ w: 390, h: 787, fit: { x: 0, y: 190, w: 390, h: 330 }, p
     <h2 id="koe-doko">どこで何秒か</h2>
     <p class="kj-diff" data-diff hidden></p>
     <div class="kj-marked" data-preview>{SAMPLES.enkai.text}</div>
+  </section>
+
+  <ToolSheet slug="koe-no-jikan">
     <h2>しくみ</h2>
     <p>空白と改行をのぞいた字数を、えらんだ速さで割り、間を足します。「、」は0.3秒、「。」「！」「？」は0.7秒、改行は0.5秒、空いた行は1秒です。漢字も1字と数えるので、漢字の多い文は、これより少し長くかかります。</p>
     <p>ビールの泡は、3分20秒で4割弱になる速さで減らしています。聞いている人が何秒で何をするかは、このサイトのAIが考えた場面で、調べた数字ではありません。</p>
-  </section>
+  </ToolSheet>
 
   <NextPicks current="tool:koe-no-jikan" intro />
 </BaseLayout>

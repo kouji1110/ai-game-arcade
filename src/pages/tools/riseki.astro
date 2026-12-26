@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
+import ToolSheet from '../../components/ToolSheet.astro';
 import { TOOLS } from '../../lib/tools';
 import { toolsPath } from '../../lib/paths';
 import { MINUTES, REASONS } from '../../lib/riseki';
@@ -48,13 +49,13 @@ const base = import.meta.env.BASE_URL;
       </div>
     </section>
 
-    <section class="rs-more">
+    <ToolSheet slug="riseki" joined>
       <h2>使い方</h2>
       <p>席をはなれる前に押すと、画面いっぱいの貼り紙になります。カメの部長が歩きはじめて、言った時刻ちょうどに座ぶとんに着きます。通りかかった人はカメの場所を見れば、あとどのくらいかが分かります。</p>
       <p>来た人が「会いに来た人はこちら」を押すと、その時刻が画面に残ります。戻ったら、いないあいだに部長が何をしていたかを読めます。机の上のものは毎回かわります。</p>
       <p>開いているあいだは、画面が暗くならないようにたのみます。機種や電池の残りによっては、暗くなります。パソコンのロックはかかりません。人に見られて困る場所では、いつもどおりロックしてください。</p>
       <p>入れたことは、どこにも送られず、残りもしません。このツールは{tool.aiTools.join('と')}が作りました。</p>
-    </section>
+    </ToolSheet>
   </div>
 
   <NextPicks current="tool:riseki" intro />

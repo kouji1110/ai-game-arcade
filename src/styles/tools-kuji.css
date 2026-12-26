@@ -90,10 +90,6 @@
 .kj-order button[aria-pressed='true'] { border-color: var(--red); background: var(--red); color: #fff; }
 .kj-order i { margin-right: 8px; font-family: var(--display); font-style: normal; font-size: var(--fs-lg); }
 
-.kj-after { max-width: 40em; margin: 40px auto 0; }
-.kj-after h2 { margin: 32px 0 8px; font-size: var(--fs-xl); }
-.kj-after p { line-height: 1.9; }
-
 @media (max-width: 640px) {
   .kj-sheet, .kj-desk { width: 100%; }
   .kj-desk { margin-bottom: 0; }

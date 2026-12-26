@@ -30,11 +30,6 @@
 .hk-panel .hk-go { min-height: 54px; background: var(--hi); color: var(--on-hi); font-family: var(--display); font-size: var(--fs-xl); }
 .hk-panel .hk-go:disabled { background: #3a3950; color: #b9b7cc; cursor: default; }
 .hk-room { margin: 0; min-height: 1.5em; font-size: var(--fs-sm); line-height: 1.5; }
-.hk-more { max-width: 640px; margin: 36px auto; }
-.hk-more h2 { margin: 28px 0 8px; font-size: var(--fs-xl); }
-.hk-more li { margin-bottom: 8px; }
-.hk-more ol { padding-left: 1.4em; }
-.hk-more ol b { font-family: var(--display); font-size: 1.2em; }
 
 @media (min-width: 900px) {
   .hk-stage { grid-template: minmax(0, 1fr) / minmax(0, 1fr) 440px; height: max(560px, calc(100svh - var(--head-top))); }

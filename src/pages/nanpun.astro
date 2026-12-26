@@ -102,6 +102,7 @@ const ideas = IDEAS.filter((i) => items.some((x) => x.ref === i.ref));
 ---
 
 <BaseLayout
+  roomsOn="dark"
   title="いま、何分ありますか"
   description="5分、15分、30分、1時間。時間と人数をえらぶと、このサイトのゲームや小説、絵を組み合わせて、始める時刻つきの予定を作ります。"
 >
@@ -175,7 +176,7 @@ const ideas = IDEAS.filter((i) => items.some((x) => x.ref === i.ref));
           <li class="npn-item" data-ref={i.ref} data-title={i.title} data-href={i.href} data-kids={i.kids}>
             <p class="npn-time"><b class="num" data-at></b><span data-min-text></span></p>
             <a class="npn-pic" href={i.href} tabindex="-1" aria-hidden="true">
-              {i.book ? <BookCover id={i.ref.slice(6)} /> : i.mystery ? <MysteryCover slug={i.ref.split(':')[1]} phone={120} wide={150} /> : i.pic && <img {...pic(i.pic, 120, 260)} alt="" width="320" height="200" loading="lazy" decoding="async" />}
+              {i.book ? <BookCover id={i.ref.slice(6)} /> : i.mystery ? <MysteryCover slug={i.ref.split(':')[1]} phone={120} wide={150} /> : i.pic && <img {...pic(i.pic, 150, 480)} alt="" width="320" height="200" loading="lazy" decoding="async" />}
             </a>
             <div class="npn-text">
               <p class="npn-kind">{i.kind}<span class="npn-done" data-done hidden>・ひらいた</span></p>
@@ -199,6 +200,7 @@ const ideas = IDEAS.filter((i) => items.some((x) => x.ref === i.ref));
     type Idea, type Minutes, type Running, type Slot, type Who,
   } from '../lib/nanpun';
   import { DIAL, onDial, sliceBox, slicePath } from '../lib/nanpun-dial';
+  import { skyAt, skyInk } from '../lib/gyakusan-sky';
 
   onPage('nanpun', (signal) => {
     const root = document.querySelector<HTMLElement>('[data-nanpun]');
@@ -249,6 +251,12 @@ const ideas = IDEAS.filter((i) => items.some((x) => x.ref === i.ref));
     const face = (sweep = 1) => {
       const jst = new Date((running() ? start : Date.now()) + 9 * 3_600_000);
       const from = jst.getUTCMinutes() + jst.getUTCSeconds() / 60;
+      const sky = skyAt(jst.getUTCHours() * 60 + jst.getUTCMinutes());
+      const ink = skyInk(sky);
+      // The row of rooms above stands on the same sky.
+      const ground = root.closest<HTMLElement>('main')!;
+      ground.style.setProperty('--sky', sky);
+      ground.style.setProperty('--sky-ink', ink);
       hands.removeAttribute('visibility');
       hands.querySelector('[data-hour]')!.setAttribute('transform', `rotate(${((jst.getUTCHours() % 12) + from / 60) * 30})`);
       hands.querySelector('[data-minute]')!.setAttribute('transform', `rotate(${from * 6})`);
@@ -270,11 +278,12 @@ const ideas = IDEAS.filter((i) => items.some((x) => x.ref === i.ref));
         const cut = svg('clipPath', { id: `npn-cut-${i}` });
         cut.append(svg('path', { d: slicePath(from + s.at, min, DIAL.picture) }));
         cuts.append(cut);
-        if (img) {
+        // In a slice thinner than this a picture is only scraps.
+        if (img && s.min >= 6) {
           const [x, y, width, height] = sliceBox(from + s.at, s.min, DIAL.picture);
           a.append(svg('image', { href: img.currentSrc || img.src, x, y, width, height, preserveAspectRatio: 'xMidYMid slice', 'clip-path': `url(#npn-cut-${i})` }));
         }
-        a.append(svg('path', { class: 'npn-edge', d: slicePath(from + s.at, min, DIAL.picture) }));
+        a.append(svg('path', { class: `npn-edge${img && s.min >= 6 ? '' : ' is-thin'}`, d: slicePath(from + s.at, min, DIAL.picture) }));
         slices.append(a);
       });
     };
@@ -311,6 +320,7 @@ const ideas = IDEAS.filter((i) => items.some((x) => x.ref === i.ref));
       for (const s of plan) {
         const el = rows.get(s.ref)!;
         const href = hrefOf(el);
+        el.style.setProperty('--min', String(s.min));
         el.querySelector('[data-min-text]')!.textContent = `${s.min}分`;
         el.querySelector('[data-say]')!.textContent = s.ref === LIVE_REF ? liveSay : (ideas.find((i) => i.ref === s.ref)?.say[who] ?? '');
         for (const a of el.querySelectorAll('a')) a.href = href;

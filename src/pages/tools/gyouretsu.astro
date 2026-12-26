@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
+import ToolSheet from '../../components/ToolSheet.astro';
 import { TOOLS } from '../../lib/tools';
 import { toolsPath } from '../../lib/paths';
 import { DEFAULT_ROWS, MAX_ROWS, MIN_ROWS, ROW_CM, STEP_CM } from '../../lib/gyouretsu';
@@ -65,16 +66,17 @@ const base = import.meta.env.BASE_URL;
         <p data-gr-steps-say></p>
       </details>
 
-      <div class="gr-block">
-        <h2>しくみ</h2>
-        <p>ボタンを押した時刻から、1列が進むのにかかる時間を見ます。押すたびに、見こみの幅はせまくなります。前が見えないときは、自分が1人ぶん進むたびに押して、前の人の数を「列」にします。</p>
-        <p>「何時までに着きたい？」に時刻を入れると、間にあう見こみが出ます。終電があるときは、おまいりと駅までの時間を引いて入れます。</p>
-        <p>列がいつもより長く止まると、見こみはのびます。幅は「10回のうち8回はこの中」が目安です。</p>
-        <p>入れたことはこのブラウザの中にだけ残り、どこにも送られません。このツールは{tool.aiTools.join('と')}が作りました。</p>
-        <p><button type="button" class="btn btn-quiet" data-gr-reset>はじめからにする</button></p>
-      </div>
+      <p><button type="button" class="btn btn-quiet" data-gr-reset>はじめからにする</button></p>
     </section>
   </div>
+
+  <ToolSheet slug="gyouretsu">
+    <h2>しくみ</h2>
+    <p>ボタンを押した時刻から、1列が進むのにかかる時間を見ます。押すたびに、見こみの幅はせまくなります。前が見えないときは、自分が1人ぶん進むたびに押して、前の人の数を「列」にします。</p>
+    <p>「何時までに着きたい？」に時刻を入れると、間にあう見こみが出ます。終電があるときは、おまいりと駅までの時間を引いて入れます。</p>
+    <p>列がいつもより長く止まると、見こみはのびます。幅は「10回のうち8回はこの中」が目安です。</p>
+    <p>入れたことはこのブラウザの中にだけ残り、どこにも送られません。このツールは{tool.aiTools.join('と')}が作りました。</p>
+  </ToolSheet>
 
   <NextPicks current="tool:gyouretsu" intro />
 </BaseLayout>
