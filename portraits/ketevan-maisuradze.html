@@ -1,0 +1,46 @@
+<!-- ケティ: 石油ランプのほやが、丘の団地の高い建物になっている。炎は、階と階のあいだで止まったエレベーターの箱 -->
+<style>
+body{--h:oklch(0.6 0.15 163);--d:oklch(0.36 0.09 163);background:#f3efe3;color:#14181a}
+h1{position:absolute;left:30px;top:30px;font:900 112px/1 "Zen Kaku Gothic New";color:#f3efe3;margin:0;letter-spacing:-.02em}
+p{position:absolute;right:34px;top:44px;text-align:right;font:900 19px/1.5 "Zen Kaku Gothic New";color:#f3efe3}
+</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <filter id="cut" x="-.05" y="-.05" width="1.1" height="1.1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6"/></filter>
+    <filter id="ink" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 1.6 -.92"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <filter id="wood" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".3 .006" numOctaves="2" seed="17"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 4 -2.200"/></filter>
+  </defs>
+  <g filter="url(#cut)"><g id="all"></g></g>
+  <rect width="600" height="800" filter="url(#wood)" opacity=".12"/>
+  <rect width="600" height="800" fill="#f3efe3" filter="url(#ink)" opacity=".3"/>
+</svg>
+<h1>ケティ</h1><p>1988年<br>ジョージア</p>
+<script>
+const I='#14181a',P='#f3efe3',H='var(--h)',D='var(--d)';
+let h=`<rect x="-20" y="-20" width="640" height="840" fill="${I}"/>`;
+// 丘の団地: 明かりの消えた、うしろの建物
+h+=`<path d="M-20 640L120 600L480 540L620 470V820H-20z" fill="${D}"/>`;
+for(const [x,y,w,b] of [[24,330,112,700],[470,250,110,600]]){h+=`<rect x="${x}" y="${y}" width="${w}" height="${b-y}" fill="${D}"/>`;
+  for(let r=0;r<11;r++)for(let c=0;c<3;c++)if(y+22+r*30<b-20)h+=`<rect x="${x+14+c*32}" y="${y+18+r*30}" width="19" height="15" fill="${I}"/>`}
+// 橋
+h+=`<path d="M136 372H206M394 372H470" stroke="${P}" stroke-width="9"/><path d="M146 372V392M166 372V392M186 372V392M408 372V392M430 372V392M452 372V392" stroke="${P}" stroke-width="4"/>`;
+// 炎のまわりの光
+for(let i=0;i<30;i++){const a=i*Math.PI/15,c=Math.cos(a),s=Math.sin(a),n=i%2?150:170;h+=`<path d="M${300+c*118} ${452+s*118}L${300+c*n} ${452+s*n}" stroke="${H}" stroke-width="7" stroke-linecap="round"/>`}
+// ほや = 建物
+h+=`<path d="M232 172H368V330Q404 390 404 460Q404 540 366 604H234Q196 540 196 460Q196 390 232 330z" fill="${P}"/>`;
+h+=`<path d="M244 184H356V334Q391 392 391 460Q391 534 358 592H242Q209 534 209 460Q209 392 244 334z" fill="${H}"/>`;
+const half=y=>y<334?56:y<460?56+35*Math.sin((y-334)/126*Math.PI/2):91-33*Math.pow((y-460)/132,1.6);
+for(let r=0;r<13;r++){const y=196+r*30,w=half(y+9);
+  h+=`<path d="M${300-w} ${y+23}H${300+w}" stroke="${I}" stroke-width="4"/>`;
+  for(const s of [-1,1]){const n=w>74?2:1;for(let c=0;c<n;c++){const x=300+s*(40+c*26);h+=`<rect x="${x-8}" y="${y}" width="16" height="15" fill="${(r*5+c+s)%7===0?P:I}"/>`}}}
+// 昇降路
+h+=`<rect x="274" y="184" width="52" height="408" fill="${I}"/><path d="M300 184V404" stroke="${P}" stroke-width="5"/>`;
+// 炎の箱（階と階のあいだ）
+h+=`<path d="M300 386C318 412 340 432 340 464C340 494 324 512 300 512C276 512 260 494 260 464C260 432 282 412 300 386z" fill="${P}"/>`;
+h+=`<rect x="279" y="440" width="42" height="56" fill="${I}"/><path d="M300 440V496" stroke="${P}" stroke-width="4"/><circle cx="290" cy="468" r="3" fill="${P}"/><circle cx="310" cy="468" r="3" fill="${P}"/>`;
+// 口金と油つぼ
+h+=`<path d="M222 604H378L366 640H234z" fill="${P}"/><path d="M240 612L246 632M262 612V632M284 612V632M306 612V632M328 612V632M350 612L346 632" stroke="${I}" stroke-width="6"/>`;
+h+=`<path d="M378 622H420" stroke="${P}" stroke-width="8"/><circle cx="430" cy="622" r="15" fill="${P}"/><circle cx="430" cy="622" r="6" fill="${I}"/>`;
+h+=`<path d="M234 640C150 652 138 730 196 756H404C462 730 450 652 366 640z" fill="${P}"/><path d="M160 700C166 734 184 742 200 746H400C416 742 434 734 440 700Q370 686 300 700T160 700z" fill="${H}"/><path d="M176 768H424" stroke="${P}" stroke-width="16"/>`;
+all.innerHTML=h;
+</script>
