@@ -1,11 +1,13 @@
 import { MARGIN, clamp01, ease, lerp, ramp, rand, shotStarts, type Film, type Note, type Pt, type Shot, type View } from './engine';
+import { withFaces } from './closeup';
 import { behind, person, type Figure } from './figures';
 import { stairFeet, trip } from './gait';
 import { TAU, across, arc, box, coil, disc, poly, through, type Ctx } from './kit';
+import { LUCIA_FACES } from './lucia-faces';
 import { LUCIA_MOVES, withMoves } from './moves';
 import {
   BRASS, BRIDGE, CORD, CREAM, DARKWOOD, DEEP, GREEN, LAMP, LOOKS, NIGHT, PLASTER, RED, RIVER, STEEL, WOOD,
-  bars, boat, bridge, city, gondola, gondolaX, pane, phone, phoneBack, plug, rings, ripples, screw, snow, tin,
+  bars, boat, bridge, city, gondola, gondolaX, pane, phone, phoneBack, plug, rings, ripples, screw, snow, TERUYO, tin,
 } from './lucia-props';
 
 /**
@@ -92,7 +94,6 @@ const plugs = (t: number) => {
   return a.map((p, j) => lerp(p, b[j], m) + (j % 2 ? Math.sin(m * Math.PI) * 60 : 0)) as [number, number, number, number];
 };
 const HAT: Pick<Figure, 'headphones'> = { headphones: true };
-const TERUYO = { skin: '#e3b48e', robe: '#33507d', trim: '#f0e3cd', head: 'bob', hair: '#17141a', cut: 'dress', look: { wide: 1.1, long: 0.96, jaw: 0.45, eyes: 'narrow', brow: 0.8, glasses: '#2a2630', stout: 0.94 } } as const;
 /** The young man with the brother's old number: an orange striped jumper, so that he is known again. */
 const EMILIO = { skin: '#bd8560', robe: '#e2702c', trim: '#fff4dc', pattern: 'bands', head: 'short', hair: '#1d1716', cut: 'trousers', look: { wide: 0.9, long: 1.08, jaw: 0.3, nose: 'long', eyes: 'droop', brow: 2, beard: 'stubble', stout: 0.9 } } as const;
 /** His house is not the brother's: another wall, another frame. */
@@ -848,7 +849,7 @@ function score(): Note[] {
   return notes.toSorted((a, b) => a.at - b.at);
 }
 
-export const lucia: Film = { slug: 'lucia-berti', title: 'ルシアの85年', pitch: '電話の線でたどる、交換手の一生。ベルの数を覚えていてください。', born: 1934, shots: withMoves(shots, LUCIA_MOVES), notes: score(),
+export const lucia: Film = { slug: 'lucia-berti', title: 'ルシアの85年', pitch: '電話の線でたどる、交換手の一生。ベルの数を覚えていてください。', born: 1934, shots: withFaces(withMoves(shots, LUCIA_MOVES), LUCIA_FACES), notes: score(),
   // Where the picture shows the river, the snow or the exchange. Where rings are counted there are no relays.
   air: {
     bridge: { river: 1 },

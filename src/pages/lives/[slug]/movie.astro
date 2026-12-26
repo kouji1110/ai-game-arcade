@@ -6,7 +6,7 @@ import NextPicks from '../../../components/NextPicks.astro';
 import { FILMS } from '../../../lib/film';
 import { clock, filmLength, shotStarts } from '../../../lib/film/engine';
 import { lifeHues, publishedPeople } from '../../../lib/lives';
-import { filmPosterPath, lifePath, livesPath } from '../../../lib/paths';
+import { cinemaPath, filmPosterPath, lifePath, livesPath } from '../../../lib/paths';
 
 /** 一生のムービー: a finished life as a film that plays by itself (src/lib/film/). */
 export const getStaticPaths = (async () => {
@@ -59,16 +59,25 @@ const last = Math.max(...person.data.years.map((y) => y.age));
     </header>
     <p class="film-go">
       <a class="btn" href={lifePath(base, person.id)}>{short}の一生を文章で読む</a>
+      <a class="btn btn-quiet" href={cinemaPath(base)}>ほかの映画</a>
     </p>
-    <NextPicks current={`film:${person.id}`} />
-    <details class="film-words">
-      <summary>ムービーに出てくる文を読む</summary>
-      <ol>
-        {film.shots.filter((s) => s.caption).map((s) => (
-          <li><button type="button" data-film-to={starts[film.shots.indexOf(s)] + 1.9}>{s.age}歳</button><span>{s.caption.replace('\n', '')}</span></li>
+    <section class="film-scenes" aria-labelledby="film-scenes-h">
+      <h2 id="film-scenes-h">好きな場面から見る</h2>
+      <p>押した場面から最後まで続きます。</p>
+      <ol data-film-scenes>
+        {film.shots.map((s, i) => s.caption && (
+          <li>
+            <button type="button" data-film-to={starts[i] + 1.9} data-film-shot={i}>
+              <span class="film-still" style={`background:${s.sky}`}><canvas width="480" height="270" aria-hidden="true"></canvas></span>
+              <b>{s.age}歳</b>
+              <span class="film-said">{s.caption.replace('\n', '')}</span>
+            </button>
+          </li>
         ))}
       </ol>
-    </details>
+      <button type="button" class="btn btn-quiet film-rest" data-film-rest hidden>残りの場面も見る</button>
+    </section>
+    <NextPicks current={`film:${person.id}`} />
     <p class="film-note">絵も音も、AIが書いたプログラムがその場で描いて鳴らしています。{short}は架空の人です。</p>
   </div>
 </BaseLayout>
@@ -76,7 +85,7 @@ const last = Math.max(...person.data.years.map((y) => y.age));
 <script>
   import { onPage } from '../../../lib/page-life';
   import { FILMS } from '../../../lib/film';
-  import { FLOW, ageAt, drawFilm, filmLength, shotAt } from '../../../lib/film/engine';
+  import { FLOW, ageAt, drawFilm, filmLength, shotAt, shotStarts, stillOf } from '../../../lib/film/engine';
   import { airPlan } from '../../../lib/film/ambience';
   import { setCaption } from '../../../lib/film/caption';
   import { mountPlayer } from '../../../lib/film/player';
@@ -105,6 +114,43 @@ const last = Math.max(...person.data.years.map((y) => y.age));
     }
     const grain = ctx.createPattern(tile, 'repeat');
 
+    // The scenes under the film: each one is drawn when it comes near the window, one a frame.
+    const list = document.querySelector<HTMLElement>('[data-film-scenes]')!;
+    const scenes = [...list.querySelectorAll<HTMLElement>('[data-film-shot]')];
+    const starts = shotStarts(film);
+    const waiting: HTMLElement[] = [];
+    let drawing = 0;
+    const drawNext = () => {
+      const b = waiting.shift();
+      const still = b?.querySelector('canvas')?.getContext('2d');
+      if (b && still) {
+        const i = Number(b.dataset.filmShot);
+        drawFilm(still, film, starts[i] + stillOf(film.shots[i]), still.canvas.width, still.canvas.height);
+      }
+      drawing = waiting.length ? requestAnimationFrame(drawNext) : 0;
+    };
+    const near = new IntersectionObserver((seen) => {
+      for (const e of seen) {
+        if (!e.isIntersecting) continue;
+        near.unobserve(e.target);
+        waiting.push(e.target as HTMLElement);
+      }
+      if (waiting.length && !drawing) drawing = requestAnimationFrame(drawNext);
+    }, { rootMargin: '300px' });
+    scenes.forEach((b) => near.observe(b));
+    signal.addEventListener('abort', () => { near.disconnect(); cancelAnimationFrame(drawing); });
+    // On a phone the first six stand open.
+    const rest = document.querySelector<HTMLElement>('[data-film-rest]')!;
+    list.classList.add('is-folded');
+    rest.hidden = false;
+    rest.addEventListener('click', (e) => {
+      list.classList.remove('is-folded');
+      rest.hidden = true;
+      // By key only: the ring of the focus looks like the mark of the scene that is on.
+      if (e.detail === 0) scenes[6]?.focus({ preventScroll: true });
+    });
+    let on = -1;
+
     const player = mountPlayer(stage, {
       id: film.slug,
       length: filmLength(film),
@@ -115,6 +161,13 @@ const last = Math.max(...person.data.years.map((y) => y.age));
         drawFilm(ctx, film, started ? t : poster, canvas.width, canvas.height, grain);
         const { index, local } = shotAt(film, t);
         const shot = film.shots[index];
+        if (started && on !== index) {
+          on = index;
+          for (const b of scenes) {
+            if (Number(b.dataset.filmShot) === index) b.setAttribute('aria-current', 'true');
+            else b.removeAttribute('aria-current');
+          }
+        }
         const a = started ? ageAt(film, t) : undefined;
         age.hidden = a === undefined;
         if (a !== undefined) {
@@ -137,7 +190,7 @@ const last = Math.max(...person.data.years.map((y) => y.age));
         }
       },
     });
-    for (const b of document.querySelectorAll<HTMLElement>('[data-film-to]')) {
+    for (const b of scenes) {
       b.addEventListener('click', () => {
         player.jump(Number(b.dataset.filmTo));
         stage.scrollIntoView({ block: 'center' });
@@ -150,4 +203,5 @@ const last = Math.max(...person.data.years.map((y) => y.age));
 <style is:global>
   @import '../../../styles/film-row.css';
   @import '../../../styles/lives-film.css';
+  @import '../../../styles/film-scenes.css';
 </style>

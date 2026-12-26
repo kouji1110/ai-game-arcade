@@ -5,7 +5,7 @@ import { parse } from 'yaml';
 import { MARK_GAP, MARKS, planMarks } from '../src/lib/film/parade-marks';
 import { FILMS } from '../src/lib/film';
 import { AMINATA_MOVES, LUCIA_MOVES, RAVI_MOVES, camAt } from '../src/lib/film/moves';
-import { FLOW, POINTS, ageAt, clock, drawFilm, filmLength, flow, mix, phrases, resample, shotAt, shotStarts, type Pt } from '../src/lib/film/engine';
+import { FLOW, POINTS, ageAt, clock, drawFilm, filmLength, flow, mix, phrases, resample, shotAt, shotStarts, stillOf, type Pt } from '../src/lib/film/engine';
 import { leadAt, momentAt, paradeLength, paradeNotes, pickLines, planLeads, shortLine, standsAlone, stopAt, timeOfYear, walkEnd, type LineSource, type Parade, type Walker } from '../src/lib/film/parade';
 import { drawParade, oklch } from '../src/lib/film/parade-draw';
 import { frontMatter, yearAges } from '../src/lib/lives-plan';
@@ -110,6 +110,16 @@ describe.each(Object.entries(FILMS))('film of %s', (slug, film) => {
     }
     expect(bad.slice(0, 5)).toEqual([]);
     for (const s of film.shots) expect(resample(s.line(1, { hw: 500, hh: 625 }))).toHaveLength(POINTS);
+  });
+
+  it('shows each scene in the list by its face, or late, when all of it is drawn', () => {
+    for (const s of film.shots) {
+      const at = stillOf(s);
+      expect(at, s.id).toBeGreaterThan(FLOW);
+      expect(at, s.id).toBeLessThan(s.dur);
+      const face = s.close?.[0];
+      if (face) expect(at >= face.from && at < face.to, s.id).toBe(true);
+    }
   });
 
   it('cuts to a face only after the line has arrived, one at a time, and comes back before the shot ends', () => {

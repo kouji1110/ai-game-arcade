@@ -1,0 +1,207 @@
+/* 映画 (/eiga/): a small cinema. The house is dark in both themes; the light comes from the screen. */
+main:has(> .eiga) {
+  padding-bottom: 0;
+}
+
+.eiga {
+  --house: #17151c;
+  --text: #f4f1ea;
+  --soft: #bdb7c2;
+  margin: 0 calc(50% - 50vw);
+  padding-bottom: 48px;
+  background: var(--house);
+  color: var(--text);
+}
+
+.eiga h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.eiga-now {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: center;
+  gap: 48px;
+  width: fit-content;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 22px 40px 0;
+}
+
+/* As high as the window lets it be, with the front row under it. */
+.eiga-screen {
+  display: block;
+  width: min(100%, (100svh - var(--head-top) - 200px) * 16 / 9);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.eiga-screen img,
+.eiga-list img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.eiga-about {
+  padding-bottom: 60px;
+}
+
+.eiga-about h2 {
+  margin: 0;
+  font-size: clamp(1.9rem, 3.2vw, 2.9rem);
+  line-height: 1.2;
+}
+
+.eiga-about p {
+  margin: 14px 0 24px;
+  font-size: var(--fs-md);
+  line-height: 1.8;
+}
+
+.eiga-row {
+  grid-column: 1 / -1;
+  width: 100vw;
+  height: 104px;
+  margin: -84px calc(50% - 50vw) 0;
+  fill: #0b0a0e;
+  pointer-events: none;
+}
+
+.eiga-more {
+  margin: 0;
+  padding: 36px max(16px, calc(50vw - 620px)) 18px;
+  background: #0b0a0e;
+  font-size: var(--fs-xl);
+}
+
+.eiga-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  background: #0b0a0e;
+  list-style: none;
+}
+
+.eiga-list a {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  height: 100%;
+  padding-bottom: 32px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.eiga-list li {
+  overflow: hidden;
+}
+
+.eiga-list strong,
+.eiga-list a > span {
+  padding: 0 24px;
+}
+
+.eiga-list strong {
+  margin-top: 14px;
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+}
+
+.eiga-list a > span {
+  color: var(--soft);
+  line-height: 1.75;
+}
+
+.eiga-list small {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 2px 12px;
+  border-radius: var(--r-pill);
+  background: #0b0a0e;
+  font-size: var(--fs-sm);
+}
+
+@media (hover: hover) {
+  .eiga-list a:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+.eiga-foot {
+  margin: 0;
+  padding: 28px max(16px, calc(50vw - 620px)) 0;
+  color: var(--soft);
+  font-size: var(--fs-sm);
+}
+
+.eiga-foot a {
+  display: inline-block;
+  padding: 12px 0;
+  color: var(--text);
+}
+
+@media (max-width: 1000px) {
+  .eiga-now {
+    display: block;
+    width: auto;
+    padding: 14px 0 0;
+  }
+
+  .eiga-screen {
+    width: 100%;
+    border-radius: 0;
+  }
+
+  .eiga-row {
+    display: block;
+    height: 60px;
+    margin: -46px 0 0;
+    position: absolute;
+    top: calc(14px + 100vw * 9 / 16 - 12px);
+  }
+
+  .eiga-about {
+    position: relative;
+    padding: 28px 16px 36px;
+    background: #0b0a0e;
+  }
+
+  .eiga-more {
+    padding-top: 8px;
+  }
+}
+
+@media (max-width: 700px) {
+  .eiga-about .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .eiga-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .eiga-list a {
+    padding-bottom: 28px;
+  }
+
+  .eiga-list strong,
+  .eiga-list a > span {
+    padding: 0 16px;
+  }
+}

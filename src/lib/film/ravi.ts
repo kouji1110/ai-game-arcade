@@ -4,6 +4,7 @@ import { trip } from './gait';
 import { TAU, across, box, coil, disc, poly, through, type Ctx } from './kit';
 import { LOOKS as LUCIAS, ripples, BRIDGE, bridge, bars, pane } from './lucia-props';
 import { RAVI_MOVES, withMoves } from './moves';
+import { withFaces } from './closeup';
 import { RAVI_FACES } from './ravi-faces';
 import {
   BRASS, CHALK, DARKTEAK, IRON, IRONDARK, LAMP, LOOKS, OIL, ORANGE, PENCIL, SHIP, TEAK,
@@ -701,7 +702,7 @@ function score(): Note[] {
 
 export const ravi: Film = {
   slug: 'ravi-menon', title: 'ラヴィの58年', pitch: '機関の音の線でたどる、船の機関士の一生。いちばん高い音を覚えていてください。', born: 1991,
-  shots: withMoves(shots, RAVI_MOVES).map((s) => (RAVI_FACES[s.id] ? { ...s, close: RAVI_FACES[s.id]! } : s)), notes: score(),
+  shots: withFaces(withMoves(shots, RAVI_MOVES), RAVI_FACES), notes: score(),
   air: {
     title: { river: 1 }, born: { river: 0.6 }, wave: { sea: 1 }, lost: { river: 0.8 }, hair: { sea: 0.6 },
     phone: { river: 0.7 }, flood: { river: 1 }, bench: { river: 0.7 }, fifth: { hum: 0.7 },

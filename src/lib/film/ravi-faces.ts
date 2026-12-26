@@ -1,14 +1,12 @@
-import { MARGIN, ease, lerp, ramp, type Close, type View } from './engine';
-import { closeup } from './closeup';
-import { box, disc, poly, type Ctx } from './kit';
+import { MARGIN, lerp, ramp, type Close } from './engine';
+import { closeup, fill, near } from './closeup';
+import { box, disc, poly } from './kit';
 import { CHALK, LOOKS, ORANGE } from './ravi-props';
 
 /**
  * The faces of Ravi's film, seen close, one for each time the picture comes down to what somebody sees, hears or
  * understands. By the id of the shot. What is behind a face is out of the eye's reach: large plain pieces only.
  */
-const fill = (ctx: Ctx, v: View, colour: string) => { ctx.fillStyle = colour; ctx.fillRect(-v.hw - MARGIN, -v.hh - MARGIN, (v.hw + MARGIN) * 2, (v.hh + MARGIN) * 2); };
-const near = (k: number, from: number, to: number) => lerp(from, to, ease(k));
 
 /** When the light under the rule goes out (the pluck in the score is at 6.6). */
 const OUT = 6.6;

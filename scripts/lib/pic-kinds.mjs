@@ -23,6 +23,7 @@ export const PIC_KINDS = [
   [/^nanpun\/[a-z0-9-]+\.jpg$/, [240, 480, 800]],
   [/^kodomo\/[a-z0-9-]+\.jpg$/, [240, 480]],
   [/^log-img\/map-[ab]\.webp$/, [480, 800]],
+  [/^films\/kao-[a-z0-9-]+\.jpg$/, [360, 800, 1200]],
   [/^films\/[a-z0-9-]+\.jpg$/, [360, 720]],
 ];
 export const widthsOf = (path) => PIC_KINDS.find(([re]) => re.test(path))?.[1];

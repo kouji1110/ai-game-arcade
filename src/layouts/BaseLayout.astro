@@ -110,7 +110,7 @@ const ogImage = new URL(image ?? joinBase(base, pageCard), Astro.site).href;
     </header>
     <main id="main" tabindex="-1">
       {rooms && (
-        <nav class:list={['rooms', wall && 'is-over', wall && `on-${wall}`]} aria-label={rooms.label}>
+        <nav class:list={['rooms', wall && 'is-over', wall && `on-${wall}`]} style={rooms.rooms.length > 4 ? '--rp:min(10px, 10vw - 33px)' : undefined} aria-label={rooms.label}>
           {rooms.rooms.map((r) => <a href={joinBase(base, r.path)} aria-current={here(r.path)}>{r.label}{r.hint && <small>{r.hint}</small>}</a>)}
         </nav>
       )}

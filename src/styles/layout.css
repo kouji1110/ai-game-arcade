@@ -495,8 +495,8 @@ html[data-text='large'] .live-next {
     flex-direction: column;
     justify-content: center;
     min-height: 48px;
-    padding: 0 10px;
-    /* 14px over 12px: four rooms are as wide as a phone (tests/doors.test.ts). */
+    padding: 0 var(--rp, min(10px, 10vw - 29px));
+    /* Four rooms are as wide as a phone (tests/doors.test.ts). */
     font-size: var(--fs-xs);
   }
 
@@ -649,15 +649,6 @@ html[data-text='large'] .live-next {
 
 /* As narrow as an old phone. */
 @media (max-width: 379px) {
-  .rooms {
-    gap: 4px;
-  }
-
-  .rooms a {
-    padding: 0 7px;
-    font-size: var(--fs-xs);
-  }
-
   /* The home page too: the name under the mark. */
   .logo,
   html[data-text='large'] .logo {

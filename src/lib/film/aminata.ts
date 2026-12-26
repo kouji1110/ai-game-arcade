@@ -1,19 +1,17 @@
 import { MARGIN, clamp01, ease, lerp, ramp, rand, shotStarts, type Film, type Note, type Pt, type Shot, type View } from './engine';
+import { AMI, AMI_CHILD, AMINATA_FACES, FATHER, FATOU } from './aminata-faces';
+import { withFaces } from './closeup';
 import { type Face, person } from './figures';
 import { trip } from './gait';
 import { TAU, across, arc, box, disc, poly, through, type Ctx } from './kit';
 import { AMINATA_MOVES, withMoves } from './moves';
 
 /** One face each, so that people are known again from scene to scene. */
-const AMI_CHILD: Face = { wide: 1.03, jaw: 0.3, eyes: 'round', nose: 'round' };
-const AMI: Face = { wide: 0.98, long: 1.03, jaw: 0.25, eyes: 'round', brow: 1.2, nose: 'round', stout: 0.96 };
 const MOTHER: Face = { wide: 1.05, jaw: 0.6, eyes: 'narrow', brow: 1.6, nose: 'round', lines: 0.4, stout: 1.12 };
-const FATHER: Face = { wide: 0.92, long: 1.1, jaw: 0.75, eyes: 'droop', brow: 1.7, nose: 'long', beard: 'full', lines: 0.7 };
 const SHOPMAN: Face = { wide: 1.1, long: 0.97, jaw: 0.85, eyes: 'dot', brow: 1.6, nose: 'round', beard: 'moustache', stout: 1.22 };
 const ENGINEER: Face = { wide: 0.9, long: 1.08, jaw: 0.5, eyes: 'narrow', nose: 'long', glasses: '#e8dcc0', stout: 0.88 };
 const SINGER: Face = { wide: 1.12, long: 0.94, jaw: 0.35, eyes: 'droop', brow: 0.8, nose: 'round', lines: 0.95, stout: 1.2 };
 const SAILOR: Face = { wide: 1.04, long: 1.04, jaw: 0.8, eyes: 'narrow', brow: 1.8, nose: 'round', beard: 'stubble', lines: 0.5, stout: 1.1 };
-const FATOU: Face = { wide: 1.08, long: 0.96, jaw: 0.45, eyes: 'dot', brow: 1.5, nose: 'small' };
 
 /**
  * アミナタ・ジャロ (1962–2003), a radio voice. The line of her film is recording tape: it is the river
@@ -532,7 +530,7 @@ const shots: Shot[] = [
     over: (ctx, t) => {
       // Her father hears his own song, and knows that she knows. His hand goes to his chest.
       const heard = ramp(t, 3.2, 5);
-      person(ctx, { look: FATHER, x: 130, y: 345, h: 610, face: -1, skin: '#5a3223', robe: '#8fa6d8', trim: CREAM, pattern: 'bands', head: 'grey', sit: true, near: [lerp(25, 9, heard), lerp(-24, -36, heard)], far: [24, -20], shut: ramp(t, 4.6, 5.4), nod: lerp(-0.04, 0.2, heard) + Math.sin(t * 2.2) * 0.03 * heard, smile: lerp(-0.1, 0.8, ramp(t, 5, 6.4)), tone: '#141c33', dim: 0.18, t });
+      person(ctx, { look: FATHER, hair: '#b9b2a8', x: 130, y: 345, h: 610, face: -1, skin: '#5a3223', robe: '#8fa6d8', trim: CREAM, pattern: 'bands', head: 'grey', sit: true, near: [lerp(25, 9, heard), lerp(-24, -36, heard)], far: [24, -20], shut: ramp(t, 4.6, 5.4), nod: lerp(-0.04, 0.2, heard) + Math.sin(t * 2.2) * 0.03 * heard, smile: lerp(-0.1, 0.8, ramp(t, 5, 6.4)), tone: '#141c33', dim: 0.18, t });
     },
   },
   {
@@ -649,7 +647,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'night', age: 41, dur: 11, caption: '9月、ダカールで亡くなる。\n日曜の夜、二十年分のテープからつなぎ目の多い一本が流れた。',
+    id: 'night', age: 41, dur: 11, caption: 'アミナタは9月、ダカールで亡くなる。\n日曜の夜、二十年分のテープからつなぎ目の多い一本が流れた。',
     sky: NIGHT, ground: '#080c22', groundY: 170, ink: SUN, width: 6,
     glow: { x: 0, y: 170, r: 900, colour: '#5a3f8f', a: 0.5 },
     line: (t, v) => across(v, (x) => -200 + voice(x, t, 70 * ramp(t, 1.5, 3))),
@@ -725,7 +723,7 @@ function score(): Note[] {
   return notes.toSorted((a, b) => a.at - b.at);
 }
 
-export const aminata: Film = { slug: 'aminata-diallo', title: 'アミナタの41年', pitch: '録音テープの線でたどる、ラジオの人の一生。', born: 1962, shots: withMoves(shots, AMINATA_MOVES), notes: score(),
+export const aminata: Film = { slug: 'aminata-diallo', title: 'アミナタの41年', pitch: '録音テープの線でたどる、ラジオの人の一生。', born: 1962, shots: withFaces(withMoves(shots, AMINATA_MOVES), AMINATA_FACES), notes: score(),
   // The rooms where she works have a tape running in them; at the end it is all that is left of the room.
   air: {
     bridge: { river: 1 },

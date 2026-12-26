@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { showings } from '../lib/eiga';
+import { filmPath, filmPosterPath, livesPath, paradePath } from '../lib/paths';
+import { pic } from '../lib/pic';
+
+/** 映画: the films of finished lives, on the screen of a small dark house. The newest is on; the others are next door. */
+const base = import.meta.env.BASE_URL;
+const [now, ...others] = showings();
+const [mins, secs] = now.length.split(':').map(Number);
+/** Heads in the front row: where each sits (0–1200), how wide, how low. One of them is the tortoise, who came early. */
+const ROW = [[70, 46, 6], [205, 52, 0], [330, 44, 12], [560, 50, 4], [690, 45, 10], [960, 52, 0], [1095, 47, 8]];
+---
+
+<BaseLayout title="映画" description="架空の人の一生を、1本およそ3分のアニメーションにしました。見ているだけで、生まれてから最後まで進みます。" image={`${base}${now.still.slice(1)}`} roomsOn="dark">
+  <div class="eiga">
+    <h1>映画</h1>
+    <section class="eiga-now" aria-label="いま映しているもの">
+      <a class="eiga-screen" href={filmPath(base, now.slug)} tabindex="-1" aria-hidden="true">
+        <img {...pic(now.still, 390, 1000)} alt="" width="1600" height="900" decoding="async" />
+      </a>
+      <div class="eiga-about">
+        <h2>{now.title}</h2>
+        <p>{now.say}</p>
+        <a class="btn btn-hi" href={filmPath(base, now.slug)}>見る（{mins}分{secs}秒）</a>
+      </div>
+      <svg class="eiga-row" viewBox="0 0 1200 110" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        {ROW.map(([x, w, y]) => <path d={`M${x - w} 110V${92 + y}q0-26 ${w * 0.5}-30v-6a${w * 0.52} ${w * 0.56} 0 1 1 ${w} 0v6q${w * 0.5} 4 ${w * 0.5} 30V110z`} />)}
+        <path d="M770 110q2-46 58-48q50 2 58 40l4-22q-4-18 12-20q17 0 17 16q-1 16-13 20l-4 14z" />
+      </svg>
+    </section>
+    <h2 class="eiga-more">ほかの映画</h2>
+    <ul class="eiga-list">
+      {
+        others.map((f) => (
+          <li>
+            <a href={filmPath(base, f.slug)}>
+              <img {...pic(f.still, 390, 480)} alt="" width="1600" height="900" loading="lazy" decoding="async" />
+              <strong>{f.title}</strong>
+              <span>{f.say}</span>
+              <small class="num">{f.length}</small>
+            </a>
+          </li>
+        ))
+      }
+      <li>
+        <a href={paradePath(base)}>
+          <img {...pic(filmPosterPath(base, 'hayaokuri'), 390, 480)} alt="" width="1200" height="675" loading="lazy" decoding="async" />
+          <strong>みんなの一生、早送り</strong>
+          <span>全員が同じ道を歩きながら年をとっていく。いっしょに歩く1人を選べます。</span>
+          <small class="num">約4分</small>
+        </a>
+      </li>
+    </ul>
+    <p class="eiga-foot">出てくるのは架空の人たちです。文章でも読めます。<a href={livesPath(base)}>いくつもの一生</a></p>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  @import '../styles/eiga.css';
+</style>

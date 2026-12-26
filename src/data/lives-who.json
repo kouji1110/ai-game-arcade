@@ -11,7 +11,8 @@
     {"name": "カール", "who": "息子", "from": 27},
     {"name": "サイラス", "who": "舟を作る人", "from": 28},
     {"name": "ドロシー", "who": "となりの湾の人", "from": 33},
-    {"name": "エイブ", "who": "漁師", "from": 45}
+    {"name": "エイブ", "who": "漁師", "from": 45},
+    {"name": "ブレンダ", "who": "カールの恋人", "from": 49}
   ],
   "egbert-fairweather": [
     {"name": "アイリス", "who": "母", "from": 0},
@@ -77,7 +78,10 @@
   "park-minjun": [
     {"name": "スジン", "who": "妹", "from": 3},
     {"name": "ヘウォン", "who": "妻", "from": 29},
-    {"name": "ハヨン", "who": "娘", "from": 31}
+    {"name": "ハヨン", "who": "娘", "from": 31},
+    {"name": "ドユン", "who": "会社の後輩", "from": 53},
+    {"name": "工藤さん", "who": "ハヨンの夫", "from": 67},
+    {"name": "ナミ", "who": "孫", "from": 70}
   ],
   "ravi-menon": [
     {"name": "アヌ", "who": "いとこ", "from": 13},

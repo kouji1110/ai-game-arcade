@@ -1,4 +1,4 @@
-import { clamp01, lerp, type Pt } from './engine';
+import { MARGIN, clamp01, ease, lerp, type Close, type Film, type Pt, type View } from './engine';
 import { alive, blend, type Figure } from './figures';
 import { TAU, disc, poly, type Ctx } from './kit';
 
@@ -31,6 +31,10 @@ export interface Closeup extends Pick<Figure, 'look' | 'skin' | 'robe' | 'trim' 
   ears?: number;
   /** One hand behind the ear on this side: listening. */
   cup?: 1 | -1;
+  /** On her head, as in figures.ts. */
+  headphones?: boolean;
+  /** A telephone's receiver at the ear on this side, held in her hand. */
+  call?: 1 | -1;
 }
 
 function curve(ctx: Ctx, from: Pt, ...parts: readonly (readonly [Pt, Pt] | readonly [Pt, Pt, Pt])[]) {
@@ -128,6 +132,8 @@ export function closeup(ctx: Ctx, f: Closeup): void {
     oval(ctx, s * 81 * w - turn * 16, 12, 7 * show, 15 * l, s === lit ? shade : deep, s * 0.12);
   }
 
+  if (f.head === 'wrap' || f.head === 'puffs' || f.head === 'braids') for (const s of [-1, 1]) if (s * turn < 0.3) disc(ctx, s * 84 * w - turn * 16, 40 * l, 8, col('#ffb52e'));
+
   // The head.
   const cheek = lerp(76, 84, jaw) * w; const low = lerp(52, 72, jaw) * w; const pt = lerp(20, 38, jaw) * w; const cx = turn * 12;
   const face = () => {
@@ -158,7 +164,7 @@ export function closeup(ctx: Ctx, f: Closeup): void {
 
   // Lines of age: brow, corners of the eyes, from nose to mouth.
   if (age) {
-    ctx.save(); ctx.globalAlpha *= 0.35 + age * 0.55;
+    ctx.save(); ctx.globalAlpha *= 0.08 + age * 0.82;
     for (const [i, y] of [-70, -57].entries()) brush(ctx, [at(-34 + i * 5), y], [at(0), y - 5], [at(34 - i * 7), y + 1], 1.5, deep);
     for (const s of [-1, 1]) {
       for (const k of [-1, 0, 1]) brush(ctx, [at(s * 58), 2 + k * 3], [at(s * 64), 2 + k * 7], [at(s * 70, 0.7), 3 + k * 11], 1.1, deep);
@@ -263,8 +269,39 @@ export function closeup(ctx: Ctx, f: Closeup): void {
     ctx.strokeStyle = col(look.glasses); ctx.lineWidth = 4.5;
     for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(at(s * 39, 1.15), 2, 31 * (1 - clamp01(s * turn) * 0.16), 25, 0, 0, TAU); ctx.stroke(); }
     curve(ctx, [at(-9, 1.2), -2], [[at(0, 1.3), -9], [at(9, 1.2), -2]]); ctx.stroke();
-    ctx.globalAlpha *= 0.16; for (const s of [-1, 1]) poly(ctx, [[at(s * 39) - 6, -20], [at(s * 39) + 8, -20], [at(s * 39) - 8, 24], [at(s * 39) - 20, 18]], '#ffffff');
+    ctx.save(); ctx.globalAlpha *= 0.16; for (const s of [-1, 1]) poly(ctx, [[at(s * 39) - 6, -20], [at(s * 39) + 8, -20], [at(s * 39) - 8, 24], [at(s * 39) - 20, 18]], '#ffffff'); ctx.restore();
+  }
+  if (f.headphones) {
+    const up = f.head === 'wrap' ? 156 : 122;
+    ctx.strokeStyle = col('#e8e2d6'); ctx.lineWidth = 15;
+    curve(ctx, [-94 * w - turn * 16, 4], [[-108 * w, -up * 1.18], [108 * w, -up * 1.18], [94 * w - turn * 16, 4]]); ctx.stroke();
+    for (const s of [-1, 1]) {
+      // The cup on the side she turns to is seen from its edge.
+      const show = lerp(0.62, 1.2, clamp01(0.5 - s * turn));
+      oval(ctx, s * 93 * w - turn * 16, 16, 21 * show, 40, s === lit ? col('#b9532f') : blend(col('#b9532f'), '#1a0a10', 0.3), s * 0.06);
+      oval(ctx, s * 97 * w - turn * 16, 16, 11 * show, 25, col('#6e2b18'), s * 0.06);
+    }
+  }
+  if (f.call) {
+    const s = f.call; const tint = s === lit ? skin : shade; const edge = blend(tint, '#1a0a10', 0.32);
+    ctx.save(); ctx.translate(s * 86 * w - turn * 16, 14); ctx.scale(s, 1);
+    // Her wrist, the receiver over it from the ear to the corner of the mouth, and four fingers round its back.
+    poly(ctx, [[2, 70], [44, 40], [104, 330], [30, 330]], tint);
+    ctx.strokeStyle = col('#17171d'); ctx.lineWidth = 23; curve(ctx, [4, -8], [[46, 44], [-16, 104]]); ctx.stroke();
+    oval(ctx, 0, -6, 19, 29, col('#17171d'), -0.32); oval(ctx, -20, 105, 18, 25, col('#17171d'), 0.9);
+    ctx.strokeStyle = col('#44444f'); ctx.lineWidth = 3; curve(ctx, [13, 0], [[38, 46], [2, 92]]); ctx.stroke();
+    ctx.lineWidth = 17;
+    for (let i = 0; i < 4; i++) for (const [c, o] of [[edge, 2.4], [tint, 0]] as const) { ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(40 - i * 1.5, 20 + i * 17 + o); ctx.lineTo(8 + Math.abs(i - 1) * 2, 26 + i * 17 + o); ctx.stroke(); }
+    ctx.restore();
   }
   if (f.ears) for (const s of [-1, 1] as const) palm(s, f.ears);
   ctx.restore();
 }
+
+/** The wall behind a face, one colour out to the edges. */
+export const fill = (ctx: Ctx, v: View, colour: string) => { ctx.fillStyle = colour; ctx.fillRect(-v.hw - MARGIN, -v.hh - MARGIN, (v.hw + MARGIN) * 2, (v.hh + MARGIN) * 2); };
+/** The slow step toward a face while a cut runs. */
+export const near = (k: number, from: number, to: number) => lerp(from, to, ease(k));
+/** A film's faces, by the id of the shot they are cut into. */
+export type Faces = Readonly<Record<string, readonly Close[]>>;
+export const withFaces = (shots: Film['shots'], faces: Faces) => shots.map((s) => (faces[s.id] ? { ...s, close: faces[s.id]! } : s));

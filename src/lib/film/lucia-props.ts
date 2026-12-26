@@ -31,6 +31,9 @@ export const LOOKS = {
   martina: { skin: '#cf9871', robe: '#e2b23f', trim: '#3a5f8a', head: 'tail', hair: '#2c1d1b', cut: 'trousers', legs: '#3a5f8a', look: { wide: 1.04, long: 0.98, jaw: 0.55, eyes: 'narrow', brow: 1.7, nose: 'small' } },
 } as const satisfies Record<string, Look>;
 
+/** 照代, the other operator, in Osaka. */
+export const TERUYO = { skin: '#e3b48e', robe: '#33507d', trim: '#f0e3cd', head: 'bob', hair: '#17141a', cut: 'dress', look: { wide: 1.1, long: 0.96, jaw: 0.45, eyes: 'narrow', brow: 0.8, glasses: '#2a2630', stout: 0.94 } } as const;
+
 /** Corrugated tin: upright waves of light and dark. */
 export function tin(ctx: Ctx, x: number, y: number, w: number, h: number, colour: string, shade = 0.16) {
   ctx.fillStyle = colour;

@@ -1,0 +1,24 @@
+import { FILMS } from './film';
+import { clock, filmLength } from './film/engine';
+
+/** What 「映画」 (/eiga/) says of a film: who it is, in one line that somebody who knows nobody can follow. */
+const SAY: Readonly<Record<string, string>> = {
+  'ravi-menon': '船の機関の音ばかり聞いていた人に、聞こえない音が1つできる。',
+  'lucia-berti': '電話局で、だれも出ない電話を12回鳴らしつづけた人の話。',
+  'aminata-diallo': '切り忘れたマイクに鼻歌が入って、ラジオの人になる。',
+};
+
+export interface Showing {
+  slug: string;
+  title: string;
+  say: string;
+  length: string;
+  /** The still that fills the screen, under public/. */
+  still: string;
+}
+
+/** The films of single lives, the newest first. */
+export const showings = (): Showing[] =>
+  Object.values(FILMS)
+    .toReversed()
+    .map((f) => ({ slug: f.slug, title: f.title, say: SAY[f.slug] ?? '', length: clock(filmLength(f)), still: `/films/kao-${f.slug}.jpg` }));

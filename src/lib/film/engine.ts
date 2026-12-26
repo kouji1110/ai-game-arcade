@@ -161,6 +161,12 @@ export function shotStarts(film: Film): number[] {
   return film.shots.map((s) => (at += s.dur) - s.dur);
 }
 
+/** The moment that stands for a shot in the row of its scenes: the face in it, if there is one, else late, when all of it is drawn. */
+export const stillOf = (shot: Shot): number => {
+  const c = shot.close?.[0];
+  return c ? lerp(c.from, c.to, 0.72) : shot.dur * 0.72;
+};
+
 /** The age on the counter: it runs up while the line flows. Undefined on the title and end cards. */
 export function ageAt(film: Film, t: number): number | undefined {
   const { index, local } = shotAt(film, t);
@@ -295,7 +301,8 @@ export function drawFilm(ctx: CanvasRenderingContext2D, film: Film, t: number, w
     // A plain cut: a face half seen through would show how it is put together.
     if (local < c.from || local >= c.to) continue;
     ctx.save();
-    place({ x: 0, y: 0, zoom: 1 }, 0);
+    // A little high, so that the words below do not lie on the chin.
+    place({ x: 0, y: view.hh > view.hw ? 95 : 42, zoom: 1 }, 0);
     ctx.globalAlpha = 1;
     c.draw(ctx, local, clamp01((local - c.from) / (c.to - c.from)), view);
     ctx.restore();

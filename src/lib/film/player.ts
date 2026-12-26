@@ -101,6 +101,8 @@ export function mountPlayer(stage: HTMLElement, { length, notes, air, paint: dra
   };
   const fit = () => {
     const box = stage.getBoundingClientRect();
+    // Out of sight for a moment (the page is changing size): nothing to draw on.
+    if (!box.width || !box.height) return;
     const dpr = Math.min(2, devicePixelRatio || 1);
     canvas.width = Math.round(box.width * dpr);
     canvas.height = Math.round(box.height * dpr);

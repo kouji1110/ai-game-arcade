@@ -164,6 +164,10 @@ export function knownPath(base: string): string {
 }
 
 /** The film of a finished life, and its poster (made by scripts/film-poster.mjs). */
+/** 映画 (/eiga/): every film on one screen. */
+export function cinemaPath(base: string): string {
+  return joinBase(base, 'eiga/');
+}
 export function filmPath(base: string, slug: string): string {
   return joinBase(base, `lives/${slug}/movie/`);
 }
