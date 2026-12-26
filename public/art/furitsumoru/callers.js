@@ -120,5 +120,5 @@
       if (fly >= 0 && fly < 1) { const a = [ax + 4, y - 174]; other(c, tone, a[0] + (to[0] - a[0]) * fly, a[1] + (to[1] - a[1]) * fly - 4 * 90 * fly * (1 - fly), -0.16 + fly * (TAU + 0.16)); }
     };
   }
-  window.CALLERS = { sparrows, swimmer, river };
+  window.CALLERS = { sparrows, swimmer, river, tools: { KEY, TAU, inks, unit, soft, pen, turned } };
 })();

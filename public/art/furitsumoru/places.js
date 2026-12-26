@@ -32,7 +32,9 @@
     b.fill(col, (c) => { c.moveTo(-13, -56); c.lineTo(11, -56); c.lineTo(12, -24); c.bezierCurveTo(16, -18, 34, -18, 36, -6); c.lineTo(36, 0); c.lineTo(-14, 0); c.closePath(); });
     b.box(-15, -61, 28, 9, '#f3ead2', 2, 3); b.box(-16, -5, 53, 6, '#3a404b', 1.4, 2); b.fill('rgba(255,255,255,.35)', (c) => c.rect(-7, -48, 5, 26), 0);
   }
-  const lostBoot = (S, x, y, s = 1) => { let col; S.piece(x - 24 * s, y - 72 * s, 72 * s, 80 * s, (b) => { b.c.translate(x, y); b.c.scale(s, s); boot(b, (col ??= S.pick(['#d2442f', '#e6b422', '#3f6fa3', '#5b8a4a']))); }); return col; };
+  /** The same boot over the night, for those who carry it. */
+  const booted = (c, tone, col) => boot({ fill: (col, d, w = 2.4) => { c.beginPath(); d(c); c.fillStyle = col.startsWith('#') ? tone(col) : col; c.fill(); if (w) { c.strokeStyle = KEY; c.lineWidth = w; c.stroke(); } }, box(x, y, w, h, col, lw = 2.4) { c.beginPath(); c.rect(x, y, w, h); c.fillStyle = tone(col); c.fill(); if (lw) { c.strokeStyle = KEY; c.lineWidth = lw; c.stroke(); } } }, col);
+  const lostBoot = (S, x, y, s = 1) => { let col; S.boot = S.piece(x - 24 * s, y - 72 * s, 72 * s, 80 * s, (b) => { b.c.translate(x, y); b.c.scale(s, s); boot(b, (col ??= S.pick(['#d2442f', '#e6b422', '#3f6fa3', '#5b8a4a']))); }); return col; };
   /** 部長 */
   const tortoise = (S, x, y, s = 1) => S.piece(x - 60 * s, y - 60 * s, 120 * s, 66 * s, (b) => {
     b.c.translate(x, y); b.c.scale(s, s);
@@ -44,6 +46,7 @@
 
   // ---------- 1 道ばたの家 ----------
   function house(S) {
+    const X = (x) => (S.flip ? 900 - x : x);
     const { r, range, piece } = S, EAVE = 566, RIDGE = 398, EDGE = Math.round(range(540, 650)), GROUND = 1000;
     S.back((b, c) => {
       wipe(c, 0, 0, 900, 760, '#2f558c', '#6f9cc6', '#a9cbdf', '#d5e4e6');
@@ -54,7 +57,7 @@
       for (const [x, y, w, h, k] of Array.from({ length: 46 }, () => [range(-20, 920), range(1002, 1210), range(34, 92), range(12, 26), r()]).sort((p, q) => p[1] - q[1])) b.fill(k < 0.4 ? '#7d8b99' : k < 0.75 ? '#8d99a3' : '#6b7a8b', (k2) => k2.ellipse(x, y, w / 2, h / 2, 0, 0, 7), 2);
     });
     const panes = [], left = range(20, 60), door = left + 236, cx = Math.min(EDGE - 92, door + 214);
-    piece(0, 370, 900, 640, (b) => {
+    const home = piece(0, 370, 900, 640, (b) => {
       const c = b.c;
       b.box(EDGE - 30, 742, 900, 236, '#8a6a4c'); b.line('#5f452f', 2, (k) => { for (let x = EDGE; x < 940; x += 34) { k.moveTo(x, 744); k.lineTo(x, 976); } });
       b.fill('#4f5b6c', poly(EDGE - 30, 748, EDGE - 30, 722, 920, 722, 920, 748)); b.line(KEY, 1.8, (k) => { for (let x = EDGE - 10; x < 920; x += 22) { k.moveTo(x, 724); k.lineTo(x, 746); } });
@@ -90,7 +93,10 @@
     let at = 40 + range(0.1, 0.4) * room; const gap = (room * 0.6) / Math.max(1, chosen.length - 1), near = [];
     for (const t of chosen) { near.push(S.thing(t.id, at + t.w / 2, GROUND + range(-14, 26))); at += t.w + gap * range(0.7, 1.1); }
     lostBoot(S, Math.min(850, at - gap * 0.3 + 6), GROUND + 34, 0.86);
-    S.bank({ y: GROUND + 40, most: 250, near }); S.cat(1096, 1156);
+    const front = S.bank({ y: GROUND + 40, most: 250, near }); S.cat(1096, 1156);
+    // whoever lives there hears every stroke of it
+    const [knock, quiet] = window.CALLERS.upstairs(S, { win: [left, 640, 200, 196], roof: home, edge: EDGE, eave: EAVE, ridge: RIDGE, ground: GROUND, bank: front });
+    S.thanks([0.2, 0.5, 0.8].map((k) => ({ x: X(k * (EDGE - 40)), w: EDGE * 0.17, y: EAVE + 20, h: EAVE - RIDGE + 60, low: 20 })), knock, 2, quiet);
   }
 
   // ---------- 2 駅のホーム ----------
@@ -278,6 +284,7 @@
 
   // ---------- 4 銭湯 ----------
   function bath(S) {
+    const X = (x) => (S.flip ? 900 - x : x);
     const { r, range, piece } = S, G = 1002, far = [], cx = 430, chim = 716 + range(-20, 30);
     Object.assign(S.night, { top: [84, 62, 112], low: [140, 104, 140], foot: [88, 82, 136], mid: 0.5 });
     S.back((b, c) => { wipe(c, 0, 0, 900, 800, '#8f86ae', '#c3aebf', '#e8d2c6', '#f0dccb'); hills(c, 640, 18, '#a294ae', range(0, 6), 0.009, 1000); town(S, c, -10, 910, 760, 70, ['#8d7f9c', '#7d718f', '#857693'], far, 0.6); wipe(c, 0, 980, 900, 220, '#6a6a7c', '#565a70'); });
@@ -323,6 +330,8 @@
     near.push(S.thing(list[0], 130 + range(0, 20), G + 18, 0.84)); near.push(S.thing(list[1], 690 + range(-10, 10), G + 14, 0.74));
     lostBoot(S, cx + S.pick([-168, 150]), G + 14, 0.8);
     S.bank({ y: G + 46, most: 190, near, tones: ['#f6f5f8', '#e6e6f0', '#c2c5dc'] }); S.cat(1100, 1160);
+    // the snow over the door gone, one hears what they say inside
+    S.thanks([-110, 110].map((d) => ({ x: X(cx + d), w: 112, y: 720, h: 100, low: 30 })), window.CALLERS.chimney(S, { x: chim, y: 60 }));
     // smoke, drifting
     const [puff, p] = S.sheet(128, 128, 1); const g = p.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(226,212,232,.34)'); g.addColorStop(0.5, 'rgba(210,196,222,.14)'); g.addColorStop(1, 'rgba(210,196,222,0)'); p.fillStyle = g; p.fillRect(0, 0, 128, 128);
     S.each((c, t) => { for (let i = 0; i < 7; i++) { const k = ((t * 0.035 + i / 7) % 1), size = 46 + 210 * k; c.globalAlpha = Math.min(1, k * 8) * (1 - k); c.drawImage(puff, chim - size / 2 - 330 * k ** 1.3 + 12 * Math.sin(i * 2 + t * 0.2), 56 - 40 * Math.sin(k * 1.6) - size / 2 - 40 * k, size, size); } c.globalAlpha = 1; });
@@ -380,7 +389,7 @@
     }, { rate: 0.55 });
     S.wires([left ? [bx + 222, by - 102, stakes[0].x, stakes[0].y - 60, 34] : [bx - 212, by - 64, stakes[5].x, stakes[5].y - 60, 34]], 3);
     // Whoever clears the boat from end to end is brought what the river has kept: in this one place the left boot gets its right one.
-    S.thanks([-105, 95].map((d) => ({ x: bx + d, w: 105, y: by - 100, h: 60, low: 120 })), window.CALLERS.river(S, { x: bx - 66, y: 1176, rim: by - 62, to: [bx + 60, by - 50], boot: (c, tone) => boot({ fill: (col, d, w = 2.4) => { c.beginPath(); d(c); c.fillStyle = col.startsWith('#') ? tone(col) : col; c.fill(); if (w) { c.strokeStyle = KEY; c.lineWidth = w; c.stroke(); } }, box(x, y, w, h, col, lw = 2.4) { c.beginPath(); c.rect(x, y, w, h); c.fillStyle = tone(col); c.fill(); if (lw) { c.strokeStyle = KEY; c.lineWidth = lw; c.stroke(); } } }, lost) }));
+    S.thanks([-105, 95].map((d) => ({ x: bx + d, w: 105, y: by - 100, h: 60, low: 120 })), window.CALLERS.river(S, { x: bx - 66, y: 1176, rim: by - 62, to: [bx + 60, by - 50], boot: (c, tone) => booted(c, tone, lost) }));
     S.glow(bx + 40, by - 40, 330, '255,206,150', 0.42, 0.7); S.glow(px + 120, 1000, 230, '255,206,150', 0.34);
     // the lamps again, in pieces, on the water: the river takes in all the snow there is and does not change
     S.each((c, t, dawn) => {
@@ -391,6 +400,7 @@
   // ---------- 6 商店街 ----------
   /** Seen from a window upstairs, so that one looks down on the awnings and on what grows there. */
   function street(S) {
+    const X = (x) => (S.flip ? 900 - x : x);
     const { r, range, piece } = S, VX = 450 + range(-100, 100), VY = 392, WALL = 1010, OUT = 610, FLOOR = 1100;
     Object.assign(S.night, { top: [66, 48, 92], low: [140, 104, 126], foot: [104, 88, 134], mid: 0.5 }); S.sky.count = 200;
     const at = (x, y, z) => [VX + x / z, VY + y / z], quad = (...p) => (c) => { p.forEach(([x, y, z], i) => { const [u, v] = at(x, y, z); i ? c.lineTo(u, v) : c.moveTo(u, v); }); c.closePath(); };
@@ -406,7 +416,7 @@
     const names = ['花', '本', '薬', '靴', '茶', '豆腐', 'パン', '酒', '時計', '米', '魚', '写真'];
     for (let i = names.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [names[i], names[j]] = [names[j], names[i]]; }
     const cloth = [['#c9442f', '#f3ead2'], ['#3f7a5a', '#f3ead2'], ['#3f5fa3', '#e9eef2'], ['#d99a2b', '#fbf3dc'], ['#7a4a72', '#efe2ea'], ['#4a8a98', '#eef3ee']], walls = ['#c9b79a', '#a98f7a', '#b9b1a4', '#d9cbb0', '#9a7f6d', '#b7a08e'];
-    let no = 0; const c0 = Math.floor(r() * 6), depth = [14, 11.4, 9, 7, 5.2, 3.6, 2.1, 0.9], strings = [];
+    let no = 0; const c0 = Math.floor(r() * 6), depth = [14, 11.4, 9, 7, 5.2, 3.6, 2.1, 0.9], strings = []; let arch;
     for (let i = 0; i < 7; i++) {
       for (const s of [-1, 1]) {
         const zb = depth[i], zf = depth[i + 1], X = s * WALL, k = no++, [ca, cb] = cloth[(k * 5 + c0) % 6], open = r() < 0.82 || i > 4, tall = range(900, 1500), panes = [];
@@ -431,7 +441,7 @@
         if (r() < 0.8) { const z = zf + (zb - zf) * 0.3, [sx, sy] = at(s * (WALL - 120), -560, z), w = 200 / z, h = 400 / z, t = names[k % names.length]; if (w > 13 && sx > 20 && sx < 880) { piece(sx - w / 2 - 8, sy - 28, w + 16, h + 36, (b) => { b.box(sx - w / 2, sy, w, h, open ? '#fff3d2' : '#b9b4b0', 2.2, 3); b.box(sx - w / 2, sy, w, h * 0.09, ca, 1); [...t].forEach((ch, j) => b.text(ch, sx, sy + h * (t.length > 1 ? 0.33 + 0.4 * j : 0.54), Math.min(w * 0.72, h * 0.36), '#7a1f1a')); }, { panes: open ? [{ x: sx - w / 2, y: sy, w, h, c: '#5a4024' }] : [], rate: Math.min(1, 3 / z) }); if (open) S.glow(sx, sy + h / 2, w * 2.4, '255,206,140', 0.45); } }
       }
       if (i === 3) { // the arch with the name of the street
-        const z = 5.6, [ax, foot] = at(-OUT + 20, FLOOR, z), [bx] = at(OUT - 20, FLOOR, z), ay = at(0, -330, z)[1], my = ay - 62, m = (ax + bx) / 2;
+        const z = 5.6, [ax, foot] = at(-OUT + 20, FLOOR, z), [bx] = at(OUT - 20, FLOOR, z), ay = at(0, -330, z)[1], my = ay - 62, m = (ax + bx) / 2; arch = [m, my];
         piece(ax - 14, my - 66, bx - ax + 28, foot - my + 70, (b) => {
           for (const x of [ax, bx]) { b.tube('#4a8a98', 6, (c) => { c.moveTo(x, foot); c.lineTo(x, ay); }); b.box(x - 7, foot - 22, 14, 22, '#4a8a98', 1.8); }
           for (const [o, w] of [[0, 7], [22, 4]]) b.tube('#4a8a98', w, (c) => { c.moveTo(ax, ay + o); c.quadraticCurveTo(m, my * 2 - ay + o - 6, bx, ay + o); });
@@ -448,7 +458,10 @@
     // what stands in the street, at its own distance
     const near = [], put = (id, x, z) => { const [u, v] = at(x, FLOOR, z); near.push(S.thing(id, u, v, 1.75 / z)); }, side = S.pick([-1, 1]);
     put('post', side * -470, 5); put(S.pick(['bicycle', 'bench', 'tricycle']), side * 380, 3); if (r() < 0.6) put('sazanka', side * -400, 2.5);
-    const [ux, uy] = at(side * range(-160, -40), FLOOR, range(2, 2.4)); lostBoot(S, ux, uy, 0.72);
+    const bx = side * range(-160, -40), bz = range(2, 2.4), [ux, uy] = at(bx, FLOOR, bz), col = lostBoot(S, ux, uy, 0.72), shoe = S.boot;
+    // the arch cleared, something comes down the street
+    const [roll, back] = window.CALLERS.snowball(S, { at, floor: FLOOR, end: [bx, bz], hide: (is) => S.gone(shoe, is), boot: (c, tone) => { c.scale(0.8, 0.8); booted(c, tone, col); } });
+    S.thanks([{ x: X(arch[0]), w: 135, y: arch[1] + 10, h: 60, low: 40 }], roll, 1, back);
     S.bank({ y: (x) => 1204 - 30 * ((x - VX) / 500) ** 2, most: 120, tones: ['#f8f4f2', '#ece6ea', '#c9c4d6'] }); S.cat(800, 900, 0.62);
   }
 

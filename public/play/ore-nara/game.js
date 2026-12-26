@@ -1,5 +1,6 @@
-import { answer, call, load, open, posts, reasons, run, spare, tick } from './logic.js';
+import { answer, call, deal, load, open, posts, reasons, run, spare, tick } from './logic.js';
 import { STAGES, WHY } from './stages.js';
+import { AFTER } from './troubles.js';
 import { H, W, band, makeView } from './draw.js';
 import { play, sound } from './sound.js';
 
@@ -16,11 +17,14 @@ const save = (() => {
   let d = {};
   try { d = JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { /* はじめから */ }
   const num = (v) => (Number.isInteger(v) && v > 0 ? v : 0);
-  return { best: Object.fromEntries(STAGES.map((s) => [s.id, num(d.best?.[s.id])])), tries: Object.fromEntries(STAGES.map((s) => [s.id, num(d.tries?.[s.id])])), seen: Array.isArray(d.seen) ? d.seen.filter((v) => typeof v === 'string') : [], mute: d.mute === true };
+  return { best: Object.fromEntries(STAGES.map((s) => [s.id, num(d.best?.[s.id])])), tries: Object.fromEntries(STAGES.map((s) => [s.id, num(d.tries?.[s.id])])), seen: Array.isArray(d.seen) ? d.seen.filter((v) => typeof v === 'string') : [], mute: d.mute === true, won: Array.isArray(d.won) ? d.won.filter((v) => typeof v === 'string') : [], met: Array.isArray(d.met) ? d.met.filter((v) => typeof v === 'string') : [] };
 })();
-/** 運営がやった日。客は同じ */
-const theirs = STAGES.map((s) => run(s));
-const beat = (i) => save.best[STAGES[i].id] > theirs[i].happy;
+/** 運営がやった、1回めの日。客は同じ */
+const usual = STAGES.map((s) => run(s));
+const beat = (i) => save.won.includes(STAGES[i].id) || save.best[STAGES[i].id] > usual[i].happy;
+/** 見たことのある事件。名前は「現場.事件」 */
+const TROUBLES = STAGES.reduce((k, s) => k + s.troubles.length + s.more.length, 0) + Object.keys(AFTER).length;
+const metAt = (s) => save.met.filter((v) => v.startsWith(`${s.id}.`)).map((v) => v.slice(s.id.length + 1));
 const won = () => STAGES.filter((_, i) => beat(i)).length;
 const opened = (i) => i === 0 || beat(i - 1) || save.tries[STAGES[i - 1].id] >= 3 || save.tries[STAGES[i].id] > 0;
 function keep() {
@@ -33,6 +37,9 @@ sound.on = !save.mute;
 
 /* ---- いま ---- */
 let n = 0, stage = STAGES[0], day = null, view = null, mine = false, picks = [], fast = false, raf = 0, last = 0, bank = 0, clock = 0, note = '', noteUntil = 0, called = 0, ended = 0, place = null, told = 0;
+/** その日の事件と、同じ日を運営がやったとき */
+let troubles = STAGES[0].troubles, them = usual[0];
+function another() { troubles = save.tries[stage.id] ? deal(stage, Math.random, metAt(stage)) : stage.troubles; them = save.tries[stage.id] ? run(stage, [], null, { troubles }) : usual[n]; }
 const canvas = $('c'), c = canvas.getContext('2d');
 
 function screen(name) { cancelAnimationFrame(raf); Hand.hide(); app.dataset.screen = name; }
@@ -44,7 +51,7 @@ function size() {
 }
 function start(asMe) {
   mine = asMe;
-  day = open(stage, asMe ? picks : [], asMe ? { place, ask: true } : {});
+  day = open(stage, asMe ? picks : [], asMe ? { place, ask: true, troubles } : { troubles });
   told = 0;
   view = makeView(day, GROUND[stage.id]);
   bank = 0; note = ''; called = 0; ended = 0; noteUntil = 0;
@@ -65,7 +72,7 @@ function frame(now) {
   if (day.waiting) bank = 0;
   while (bank >= 0.1 && !day.over && !day.waiting) { bank -= 0.1; tick(day); }
   if (day.waiting && !document.querySelector('.trouble')) trouble();
-  if (!mine && day.told > told) { const t = stage.troubles[told++]; note = `${t.say}。<br>運営：<b>「${t.choices[t.usual].say}」</b>`; noteUntil = day.t + 9; }
+  if (!mine && day.told > told) { const t = day.troubles[told++]; note = `${t.say}。<br>運営：<b>「${t.choices[t.usual].say}」</b>`; noteUntil = day.t + 9; }
   if (day.gone > before && day.gone % 3 === 0) play.grumble();
   size();
   view(c, clock, calm);
@@ -76,7 +83,7 @@ function frame(now) {
 }
 let wasHud = '';
 function hud() {
-  const at = Math.max(0, Math.min(theirs[n].line.length, Math.floor(day.t)) - 1), other = day.t < 1 ? 0 : theirs[n].line[at];
+  const at = Math.max(0, Math.min(them.line.length, Math.floor(day.t)) - 1), other = day.t < 1 ? 0 : them.line[at];
   const html = mine
     ? `<div class="me${day.happy > other ? ' up' : ''}">よろこんだ人<b>${day.happy}</b></div><div>同じころの運営<b>${other}</b></div>`
     : `<div>よろこんだ人<b>${day.happy}</b></div><div class="bad">怒って帰った人<b>${day.gone}</b></div>`;
@@ -100,7 +107,8 @@ function hud() {
 function trouble() {
   Hand.hide();
   play.no();
-  const now = day.waiting;
+  const now = day.waiting, name = `${stage.id}.${now.id}`;
+  if (!save.met.includes(name)) { save.met.push(name); keep(); }
   $('hands').innerHTML = `<div class="trouble">${now.choices.map((v, i) => `<button class="btn" data-a="${i}">${v.say}</button>`).join('')}</div>`;
   for (const b of document.querySelectorAll('.trouble .btn')) b.addEventListener('click', () => {
     const i = Number(b.dataset.a);
@@ -145,8 +153,8 @@ function ask() {
   const first = !save.tries[stage.id];
   const paint = () => {
     $('plan').innerHTML = `<div class="top"><div><h2>${first ? 'じゃあ、お願いします' : 'もう一度、お願いします'}</h2></div>${band}</div>
-      <p class="lead">客も係の人数も、さっきと同じ。<br>客${stage.guests}人のうち、運営は${theirs[n].happy}人をよろこばせました。<b>${theirs[n].happy + 1}人からが勝ち。</b></p>
-      <p style="font-weight:800">${free ? '勝ったので、案をいくつでも通せます' : `通す案を${stage.picks}つ`}</p>
+      <p class="lead">${first ? '客も係の人数も、さっきと同じ。' : '客も係も同じ。<b>起きる事件だけ、毎回変わります。</b>'}<br>${first ? '' : '同じ事件で、'}客${stage.guests}人のうち、運営は${them.happy}人をよろこばせました。<b>${them.happy + 1}人からが勝ち。</b></p>
+      <p style="font-weight:800">${free ? '勝ったので、案をいくつでもえらべます' : `やってみる案を、${stage.picks}つえらぶ`}</p>
       <div class="says">${stage.plans.map((p) => `<button class="say" data-id="${p.id}" aria-pressed="${picks.includes(p.id)}"><b>${p.say}</b>${save.seen.includes(`${stage.id}.${p.id}`) ? `<small class="back">${p.back}</small>` : `<small>${p.note}</small>`}</button>`).join('')}</div>
       <div class="row"><button class="btn" id="back">もう一度見る</button><button class="btn main" id="do"${(free ? picks.length : picks.length === stage.picks) ? '' : ' disabled'}>この案でやる</button></div>`;
     for (const b of document.querySelectorAll('.say')) b.addEventListener('click', () => {
@@ -167,8 +175,8 @@ function stand() {
   const can = stage.spots.filter((s) => !s.alone);
   const paint = (focus) => {
     const left = total - Object.values(place).reduce((a, b) => a + b, 0);
-    $('plan').innerHTML = `<h2>係を、どこに置く？</h2><p class="lead">係は${total}人。はじめは、運営と同じ置き方です。${left ? `<b>あと${left}人</b>` : ''}</p>
-      <div class="stands">${can.map((s) => `<div><b>${s.name}<small>${s.job}</small></b><span class="men" role="img" aria-label="${place[s.id]}人">${'<i></i>'.repeat(place[s.id])}</span><button class="step" data-s="${s.id}" data-d="-1" aria-label="${s.name}を1人へらす"${place[s.id] ? '' : ' disabled'}>−</button><strong>${place[s.id]}</strong><button class="step" data-s="${s.id}" data-d="1" aria-label="${s.name}を1人ふやす"${left ? '' : ' disabled'}>＋</button></div>`).join('')}</div>
+    $('plan').innerHTML = `<h2>係を、どこに置く？</h2><p class="lead">係は${total}人。はじめは、運営と同じ置き方です。${left ? `<b>あと${left}人</b>` : '−でへらすと、ほかの所へ回せます。'}</p>
+      <div class="stands">${can.map((s) => `<div><b>${s.name}${s.job === s.name ? '' : `<small>${s.job}</small>`}</b><span class="men" role="img" aria-label="${place[s.id]}人">${'<i></i>'.repeat(place[s.id])}</span><button class="step" data-s="${s.id}" data-d="-1" aria-label="${s.name}を1人へらす"${place[s.id] ? '' : ' disabled'}>−</button><strong>${place[s.id]}</strong><button class="step" data-s="${s.id}" data-d="1" aria-label="${s.name}を1人ふやす"${left ? '' : ' disabled'}>＋</button></div>`).join('')}</div>
       <div class="row"><button class="btn" id="back">案にもどる</button><button class="btn main" id="do"${left ? ' disabled' : ''}>はじめる</button></div>`;
     for (const b of document.querySelectorAll('.step')) b.addEventListener('click', () => { place[b.dataset.s] += Number(b.dataset.d); play.pick(); paint(`.step[data-s="${b.dataset.s}"][data-d="${b.dataset.d}"]`); });
     $('back').addEventListener('click', ask);
@@ -182,33 +190,35 @@ function stand() {
 /* ---- 結果 ---- */
 const whyOf = (k) => (k.startsWith('wait:') ? `「${stage.spots.find((s) => s.id === k.slice(5)).name}」で待ちきれなかった` : WHY[k][0]);
 function result() {
-  const [me, them] = [day.happy, theirs[n].happy], win = me > them, id = stage.id;
-  const firstWin = win && !beat(n);
+  const [me, org] = [day.happy, them.happy], win = me > org, id = stage.id;
+  if (win && !save.won.includes(id)) save.won.push(id);
   save.tries[id]++;
   save.best[id] = Math.max(save.best[id], me);
   for (const p of picks) if (!save.seen.includes(`${id}.${p}`)) save.seen.push(`${id}.${p}`);
   keep();
   const list = reasons(day).slice(0, 3), more = n + 1 < STAGES.length && opened(n + 1);
-  const head = win ? (me - them >= stage.guests * 0.2 ? '言うだけのことはあった' : '口だけではなかった') : me === them ? '運営と、同じだった' : me < them * 0.6 ? '運営に、腕章を返した' : '運営のほうが、うまかった';
+  const head = win ? (me - org >= stage.guests * 0.2 ? '言うだけのことはあった' : '口だけではなかった') : me === org ? '運営と、同じだった' : me < org * 0.6 ? '運営に、腕章を返した' : '運営のほうが、うまかった';
   // 同じ案で、係を走らせなかった日とくらべる
-  const saved = me - run(stage, picks, null, { place, answers: day.answers }).happy;
-  const ran = !called ? '係は、1回も走らせませんでした。' : saved > 0 ? `係を${called}回走らせて、<b>${saved}人</b>すくいました。` : saved < 0 ? `係を${called}回走らせました。走らせないほうが、<b>${-saved}人</b>多く残りました。` : `係を${called}回走らせました。人数は変わりませんでした。`;
+  const saved = me - run(stage, picks, null, { place, troubles, answers: day.answers }).happy;
+  const ran = !called ? '係は、1回も走らせませんでした。' : saved > 0 ? `係を${called}回走らせて、<b>${saved}人</b>が帰らずにすみました。` : saved < 0 ? `係を${called}回走らせました。走らせないほうが、<b>${-saved}人</b>多く残りました。` : `係を${called}回走らせました。人数は変わりませんでした。`;
   screen('end');
   $('end').innerHTML = `<h2>${head}</h2>
-    <div class="versus"><div${win ? ' class="won"' : ''}>あなたがやった日<b>${me}<small>人</small></b></div><div${!win && me !== them ? ' class="won"' : ''}>運営がやった日<b>${them}<small>人</small></b></div></div>
+    <div class="versus"><div${win ? ' class="won"' : ''}>あなたがやった日<b>${me}<small>人</small></b></div><div${!win && me !== org ? ' class="won"' : ''}>運営がやった日<b>${org}<small>人</small></b></div></div>
     <div class="backs">${picks.slice(0, 3).map((p) => `<p>${stage.plans.find((v) => v.id === p).back}</p>`).join('')}</div>
     <ul class="why" aria-label="怒って帰った人のわけ">${list.map(([k, v]) => `<li><b>${v}人</b><span>${whyOf(k)}</span></li>`).join('')}</ul>
-    <p class="runs">${ran}</p>
+    <p class="runs">${ran}<br>見た事件 <b>${save.met.length}</b> / ${TROUBLES}${save.met.length < TROUBLES ? '。次は、ちがう事件が起きます。' : '。ぜんぶ見ました。'}</p>
     ${win || save.tries[id] >= 3 ? `<p class="memo"><b>運営のメモ</b>${stage.memo}</p>` : ''}
     <div class="row"><button class="btn${win && more ? '' : ' main'}" id="again">${win ? '別の案でも' : '俺なら、次はこうする'}</button>${more ? `<button class="btn${win ? ' main' : ''}" id="next">次の現場へ</button>` : win ? '<button class="btn" id="home">おしまい</button>' : ''}</div>`;
   (win ? play.win : play.lose)();
-  $('again').addEventListener('click', ask);
+  another();
+  $('again').addEventListener('click', () => { if (win) picks = []; ask(); });
   $('next')?.addEventListener('click', () => visit(n + 1));
   $('home')?.addEventListener('click', title);
-  send2(me, them, head, firstWin);
+  send2(me, org, head);
 }
 function send2(me, them, head) {
-  const text = `俺ならこうする「${stage.name}」\n${picks.slice(0, 2).map((p) => `「${stage.plans.find((v) => v.id === p).say}」`).join('')}\n運営 ${them}人、俺 ${me}人。${head}`;
+  const last = day.troubles[day.answers.length - 1], said = last && `「${last.say}」→「${last.choices[day.answers.at(-1)].say}」`;
+  const text = `俺ならこうする「${stage.name}」\n${picks.slice(0, 2).map((p) => `「${stage.plans.find((v) => v.id === p).say}」`).join('')}\n${said ? `${said}\n` : ''}運営 ${them}人、俺 ${me}人。${head}`;
   let image;
   try { image = photo(me, them, head); } catch { /* 文だけ送る */ }
   try { parent.postMessage({ type: 'arcade:result', slug: SLUG, text: text.slice(0, 200), ...(image && { image }) }, location.origin); } catch { /* 1人で遊べる */ }
@@ -226,7 +236,7 @@ function photo(me, them, head) {
 }
 
 /* ---- はじめの画面 ---- */
-function visit(i) { n = i; stage = STAGES[i]; picks = []; start(false); }
+function visit(i) { n = i; stage = STAGES[i]; picks = []; another(); start(false); }
 function title() {
   screen('title');
   const i = STAGES.findIndex((_, k) => opened(k) && !beat(k));
@@ -238,9 +248,9 @@ let back = null;
 function sheet(html) { back = document.activeElement; $('card').innerHTML = html; $('sheet').hidden = false; $('card').querySelector('button:not(:disabled)')?.focus({ preventScroll: true }); $('shut').addEventListener('click', shut); }
 function shut() { $('sheet').hidden = true; last = performance.now(); back?.focus?.({ preventScroll: true }); }
 $('sheet').addEventListener('click', (e) => { if (e.target === $('sheet')) shut(); });
-$('goHow').addEventListener('click', () => sheet('<h2 id="cardTitle">遊び方</h2><ol><li>まず、客として会場を見ます。文句を言いたくなったら<b>「俺ならこうする！」</b></li><li>運営の腕章をわたされるので、案をえらびます。どの案にも、いい所と裏目があります。係の置き方も決めます。</li><li>本当にやってみます。混んだ持ち場を押すと、いちばんひまな係が走ります。とちゅうで事件が起きたら、その場で一言。</li><li>よろこんで帰った人が、運営より多ければ勝ち。勝った現場では、案をいくつでも通せます。</li></ol><button class="btn main" id="shut">とじる</button>'));
+$('goHow').addEventListener('click', () => sheet('<h2 id="cardTitle">遊び方</h2><ol><li>まず、客として会場を見ます。文句を言いたくなったら<b>「俺ならこうする！」</b></li><li>運営の腕章をわたされるので、案をえらびます。どの案にも、いい所と裏目があります。係の置き方も決めます。</li><li>本当にやってみます。混んだ持ち場を押すと、いちばんひまな係が走ります。とちゅうで事件が起きたら、その場で一言。2回めからは、事件が毎回変わります。</li><li>よろこんで帰った人が、運営より多ければ勝ち。勝った現場では、案をいくつでも通せます。</li></ol><button class="btn main" id="shut">とじる</button>'));
 $('goList').addEventListener('click', () => {
-  sheet(`<h2 id="cardTitle">現場の一覧</h2><div class="sites">${STAGES.map((s, i) => `<button data-i="${i}" class="${beat(i) ? 'ok' : ''}"${opened(i) ? '' : ' disabled'}>${opened(i) ? s.name : 'まだ行けません'}<span>${save.best[s.id] ? `俺 ${save.best[s.id]}・運営 ${theirs[i].happy}` : ''}</span></button>`).join('')}</div><button class="btn main" id="shut">とじる</button>`);
+  sheet(`<h2 id="cardTitle">現場の一覧</h2><div class="sites">${STAGES.map((s, i) => `<button data-i="${i}" class="${beat(i) ? 'ok' : ''}"${opened(i) ? '' : ' disabled'}>${opened(i) ? s.name : 'まだ行けません'}<span>${save.best[s.id] ? `いちばんは${save.best[s.id]}人` : ''}</span></button>`).join('')}</div><p class="runs">見た事件 <b>${save.met.length}</b> / ${TROUBLES}</p><button class="btn main" id="shut">とじる</button>`);
   for (const b of document.querySelectorAll('.sites button')) b.addEventListener('click', () => { shut(); visit(Number(b.dataset.i)); });
 });
 document.querySelector('.home').addEventListener('click', title);

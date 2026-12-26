@@ -27,8 +27,19 @@ export function posts(stage, picks = []) {
   const plans = picks.map((id) => stage.plans.find((p) => p.id === id));
   return Object.fromEntries(stage.spots.map((s) => [s.id, Math.max(0, (s.staff ?? 0) + plans.reduce((n, p) => n + (p.does.staff?.[s.id] ?? 0), 0))]));
 }
-/** place: 係の置き方, answers: 事件での答え。どちらもなければ、運営と同じ */
-export function open(stage, picks = [], { place = null, answers = null, ask = false } = {}) {
+/**
+ * その日の事件を2つ引く。まだ見ていないもの（met にないもの）が先。時刻も少し動く。
+ * 運営にも同じ2つが起きるので、くらべかたは変わらない。
+ */
+export function deal(stage, r, met = []) {
+  const pool = [...stage.troubles, ...stage.more].map((v) => ({ v, k: r() + (met.includes(v.id) ? 1 : 0) })).sort((p, q) => p.k - q.k).slice(0, 2);
+  if (r() < 0.5) pool.reverse();
+  return pool.map(({ v }, i) => ({ ...v, t: Math.round(stage.troubles[i].t + r() * 6 - 3) }));
+}
+/** 答えのつづきが起きるまで */
+const LATER = 12;
+/** troubles: その日の事件（なければ、客として見た2つ）, place: 係の置き方, answers: 事件での答え。どちらもなければ、運営と同じ */
+export function open(stage, picks = [], { place = null, answers = null, ask = false, troubles = stage.troubles } = {}) {
   const plans = picks.map((id) => stage.plans.find((p) => p.id === id));
   const all = (key) => plans.flatMap((p) => (p.does[key] ? [p.does[key]] : []));
   const spots = {};
@@ -43,7 +54,7 @@ export function open(stage, picks = [], { place = null, answers = null, ask = fa
   const later = all('later')[0];
   if (later) for (const g of guests) if (g.luck[5] < later.share) g.at += later.by;
   if (later) guests.sort((p, q) => p.at - q.at);
-  return { stage, plans, picks, spots, guests, t: 0, running: [], done: 0, happy: 0, gone: 0, cries: [], over: false, moves: 0, answers: [...(answers ?? [])], ask, waiting: null, slow: [], away: [], told: 0, turned: 0, all };
+  return { stage, plans, picks, spots, guests, t: 0, running: [], done: 0, happy: 0, gone: 0, cries: [], over: false, moves: 0, troubles: [...(troubles ?? [])], answers: [...(answers ?? [])], ask, waiting: null, slow: [], away: [], told: 0, turned: 0, all };
 }
 
 const say = (day, g, why) => { day.cries.push({ t: day.t, g: g.id, why, spot: g.spot }); if (day.cries.length > 400) day.cries.shift(); };
@@ -91,10 +102,11 @@ export function call(day, to) {
 
 /** 事件への答え。すぐに効く */
 export function answer(day, i) {
-  const trouble = day.stage.troubles[day.told], { does } = trouble.choices[i];
+  const trouble = day.troubles[day.told], { does, then } = trouble.choices[i];
   day.answers[day.told] = i;
   day.told++;
   day.waiting = null;
+  if (then) { const at = day.t + LATER, k = day.troubles.findIndex((v, j) => j >= day.told && v.t > at); day.troubles.splice(k < 0 ? day.troubles.length : k, 0, { ...day.stage.after[then], t: at, mine: true }); }
   const spot = (id) => day.spots[id];
   for (const v of does.slow ?? []) day.slow.push({ spot: v.spot, by: v.by, until: day.t + v.for });
   if (does.away) {
@@ -108,7 +120,7 @@ export function answer(day, i) {
 }
 export function tick(day) {
   if (day.over || day.waiting) return;
-  const trouble = day.stage.troubles?.[day.told];
+  const trouble = day.troubles[day.told];
   if (trouble && day.t >= trouble.t) {
     if (day.ask && day.answers[day.told] === undefined) { day.waiting = trouble; return; }
     answer(day, day.answers[day.told] ?? trouble.usual);

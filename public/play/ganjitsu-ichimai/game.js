@@ -83,6 +83,8 @@ function begin() {
   open(0);
   setTimeout(() => develop(Object.assign(document.createElement('canvas'), { width: PHOTO, height: PHOTO })), 400); // the wobble, before it is needed
 }
+/** The last year asks for something new: it is said beside the button until somebody has really run. */
+let coach = false;
 function open(n) {
   i = n;
   year = makeYear(seed, n);
@@ -99,6 +101,8 @@ function open(n) {
   if (last) label('タイマー', '押しているあいだ走る');
   paint();
   show('play');
+  coach = last;
+  if (last) window.FirstHand.show({ at: () => $('hold'), text: innerHeight > 720 ? '押しつづけて走る。青い氷の前ではなす' : '', y: 0.8 });
   $(last ? 'hold' : 'shutter').focus({ preventScroll: true });
 }
 function label(a, b) {
@@ -127,6 +131,7 @@ function paint() {
     const [a, b] = run.phase === 'run' ? (ICE.some(([p, q]) => run.p > p - 0.1 && run.p < q) ? ['指をはなす！', '氷は歩いてわたる'] : ['走る', '押しているあいだ']) : run.phase === 'slip' ? ['ころんだ！', ''] : run.phase === 'turn' ? ['ふり向く', ''] : [run.lid ? '目をあけている' : '押すと、目があく', '長くはもたない'];
     label(a, b);
   }
+  if (coach && (!run || screen !== 'play' || run.p > 0.07)) { coach = false; window.FirstHand.hide(); }
   if (run) $('track').lastElementChild.style.left = `calc(13px + ${run.p} * (100% - 26px))`;
 }
 for (const [k, el] of [...document.querySelectorAll('#track .ice')].entries()) Object.assign(el.style, { left: `calc(13px + ${ICE[k][0]} * (100% - 26px))`, width: `calc(${ICE[k][1] - ICE[k][0]} * (100% - 26px))` });
@@ -345,7 +350,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - was) / 1000 || 0);
   was = now;
   if (screen === 'play') {
-    if (!run || going) t += dt;
+    if (!run || (going && !coach)) t += dt;
     if (run && going) {
       const before = run.phase;
       run = step(run, dt, t, held);
@@ -380,7 +385,7 @@ $('next').addEventListener('click', () => (i === YEARS - 1 ? album() : open(i + 
 const press = () => {
   if (screen !== 'play' || !run) return;
   wake();
-  if (!going) { going = true; t = 0; beep(true); }
+  if (!going) { going = true; t = 0; beep(true); } else if (coach) t = 0; // whoever only tapped has not begun yet
   held = true;
 };
 const release = () => { held = false; };

@@ -93,6 +93,8 @@ p, h2, h3, ul, ol { margin: 0; padding: 0; }
 .backs { display: grid; gap: 6px; padding: 10px 14px; border-radius: 10px; background: rgba(255, 255, 255, 0.1); font-size: 15px; line-height: 1.55; font-weight: 600; }
 .runs { text-align: center; font-size: 15px; line-height: 1.5; font-weight: 700; }
 .runs b { color: var(--hi); }
+#card .runs { margin-bottom: 10px; }
+#card .runs b { color: inherit; }
 .memo { padding: 12px 14px; background: var(--paper); color: var(--ink); border-radius: 2px; transform: rotate(-0.7deg); font-size: 15px; line-height: 1.6; font-weight: 600; }
 .memo b { display: block; font-size: 13px; color: #a52a12; }
 

@@ -170,6 +170,7 @@ p, h2, li { word-break: auto-phrase; --ph: 1; text-wrap: pretty; }
 .marks button[aria-pressed='true'] { background: var(--ink); color: #fff; }
 .acts { display: grid; gap: 7px; margin-top: 14px; }
 .acts button { min-height: 50px; padding: 8px 16px; border-radius: 5px; background: #ecdcb3; font-size: 16px; line-height: 1.4; font-weight: 800; text-align: left; }
+.acts button span { display: block; margin-top: 2px; font-size: 14px; font-weight: 600; }
 .acts button.main { background: var(--hi); }
 .acts button:disabled { opacity: 0.45; }
 .acts button.key { background: var(--hi); }

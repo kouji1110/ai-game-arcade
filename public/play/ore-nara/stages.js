@@ -5,6 +5,8 @@
  * troubles は、とちゅうの事件。usual が、運営のやったこと。does は answer（logic.js）が、その場で効かせる。
  * memo は、終わったあとに見せる運営のメモ。ばかにしない。どれも、本当にある理由。
  */
+import { AFTER, MORE, WHY_MORE } from './troubles.js';
+
 export const STAGES = [
   {
     id: 'amazake', name: '町内会の甘酒', seed: 11, guests: 72, wave: [[0, 48, 1], [14, 30, 0.8]], patience: [11, 20], picks: 1,
@@ -21,13 +23,13 @@ export const STAGES = [
       { id: 'coin', say: 'おつりを出すな。300円ちょうどだけ', note: '会計が倍の速さに', does: { time: { kane: 0.5 }, refuse: { p: 0.22, why: 'komakai' } }, back: '会計は速い。千円札の人は、入口で帰った。' },
     ],
     troubles: [
-      { t: 16, say: 'なべの底が、こげてきました', usual: 1, choices: [
+      { id: 'koge', t: 16, say: 'なべの底が、こげてきました', usual: 1, choices: [
         { say: 'かまうな、つげ', does: { sour: { p: 0.16, why: 'koge' } }, back: 'こげくさい甘酒を、何人かが飲んだ。' },
         { say: '火を弱くしてつぐ', does: { slow: [{ spot: 'ama', by: 1.35, for: 12 }] }, back: 'つぐのが、しばらくおそくなった。' },
         { say: '作りなおせ', does: { slow: [{ spot: 'ama', by: 6, for: 4 }], calm: 2.5 }, back: '4秒止めて、湯気の立つなべが来た。待つ気になった人もいる。' }] },
-      { t: 33, say: '町内会長が、あいさつをしたいそうです', usual: 0, choices: [
+      { id: 'aisatsu', t: 33, say: '町内会長が、あいさつをしたいそうです', usual: 0, choices: [
         { say: 'どうぞ、どうぞ', does: { slow: [{ spot: 'kane', by: 1.8, for: 9 }] }, back: 'あいさつは長かった。会計の手が止まった。' },
-        { say: 'つぐ係をやってもらえ', does: { slow: [{ spot: 'ama', by: 0.72, for: 14 }], sour: { p: 0.05, why: 'kaichou' } }, back: '会長は、つぐのが速かった。よくこぼした。' },
+        { say: 'つぐ係をやってもらえ', does: { slow: [{ spot: 'ama', by: 0.72, for: 14 }], sour: { p: 0.05, why: 'kaichou' } }, back: '会長は、つぐのが速かった。よくこぼした。', then: 'kaichou' },
         { say: 'あとにしろ', does: { away: { from: 'kane', n: 1, for: 7 } }, back: '係が1人、会長をなだめに行った。' }] },
     ],
     memo: '甘酒の前には、熱いなべがあります。人がたまるなら、会計の前のほうが安全です。',
@@ -48,11 +50,11 @@ export const STAGES = [
       { id: 'sen', say: '先着30人って書いとけ', note: '31人めからはことわる', does: { cap: { n: 30, why: 'sen' } }, back: '30人は、気持ちよく帰った。31人めからは、来ただけ。' },
     ],
     troubles: [
-      { t: 18, say: '部長が、色紙の上で寝ました', usual: 0, choices: [
+      { id: 'neta', t: 18, say: '部長が、色紙の上で寝ました', usual: 0, choices: [
         { say: '起きるまで待つ', does: { slow: [{ spot: 'kame', by: 3, for: 6 }], calm: 3 }, back: 'みんなで寝顔を見た。だれも怒らなかった。' },
         { say: 'ゆすって起こせ', does: { sour: { p: 0.17, why: 'yusuru' } }, back: 'すぐ起きた。見ていた人が、かわいそうだと言った。' },
-        { say: '寝顔に、はんこを押させろ', does: { slow: [{ spot: 'kame', by: 0.45, for: 7 }], sour: { p: 0.1, why: 'hanko' } }, back: '列は進んだ。サインではない。' }] },
-      { t: 36, say: '「10枚書いて」という人が来ました', usual: 1, choices: [
+        { say: '寝顔に、はんこを押させろ', does: { slow: [{ spot: 'kame', by: 0.45, for: 7 }], sour: { p: 0.1, why: 'hanko' } }, back: '列は進んだ。サインではない。', then: 'okita' }] },
+      { id: 'juumai', t: 36, say: '「10枚書いて」という人が来ました', usual: 1, choices: [
         { say: '10枚書いてやれ', does: { slow: [{ spot: 'kame', by: 2.2, for: 9 }] }, back: '1人は、とてもよろこんだ。うしろは待った。' },
         { say: '1人1枚です、と言う', does: { away: { from: 'uke', n: 1, for: 6 } }, back: '係が1人、6秒かけて説明した。' },
         { say: 'いちばん後ろにならべ', does: { calm: 1.5, sour: { p: 0.04, why: 'saigo' } }, back: '列から拍手が起きた。言われた人は、帰った。' }] },
@@ -76,14 +78,14 @@ export const STAGES = [
       { id: 'yoyaku', say: '全部スマホで予約させろ', note: '待っても怒らない', does: { patience: 1.7, refuse: { p: 0.2, why: 'denchi' } }, back: 'のんびり待てる。電池の切れた人は、入れなかった。' },
     ],
     troubles: [
-      { t: 17, say: '雪が強くなってきました', usual: 1, choices: [
+      { id: 'yuki', t: 17, say: '雪が強くなってきました', usual: 1, choices: [
         { say: '雪も演出だ', does: { calm: -2.5 }, back: '寒くて、みんなの気が短くなった。' },
         { say: 'カイロを配る', does: { away: { from: 'iri', n: 1, for: 9 }, calm: 3 }, back: '係が1人で配って歩いた。みんな、もう少し待てた。' },
         { say: '入口で足ぶみさせろ', does: { slow: [{ spot: 'iri', by: 1.5, for: 7 }], calm: 2.5 }, back: '足ぶみがそろって、少しあたたかくなった。入口はおそくなった。' }] },
-      { t: 34, say: '出演者が、焼きそばの列にならんでいます', usual: 0, choices: [
+      { id: 'narabi', t: 34, say: '出演者が、焼きそばの列にならんでいます', usual: 0, choices: [
         { say: 'ほっとけ', does: { slow: [{ spot: 'yaki', by: 1.3, for: 9 }] }, back: '写真をとる人で、列が進まなくなった。' },
         { say: '先に渡して、もどせ', does: { sour: { p: 0.08, why: 'zuru' } }, back: '開演には間にあった。ならんでいた人は見ていた。' },
-        { say: '焼かせろ', does: { slow: [{ spot: 'yaki', by: 0.65, for: 12 }], leave: { spot: 'wc', p: 0.15, why: 'miotoshi' } }, back: 'よく焼けた。トイレの列の人が、見に走った。' }] },
+        { say: '焼かせろ', does: { slow: [{ spot: 'yaki', by: 0.65, for: 12 }], leave: { spot: 'wc', p: 0.15, why: 'miotoshi' } }, back: 'よく焼けた。トイレの列の人が、見に走った。', then: 'kaien' }] },
     ],
     memo: '入口をせまくしているのは、中の人数を見ながら入れるためです。',
   },
@@ -104,11 +106,11 @@ export const STAGES = [
       { id: 'dokku', say: '係をもっと走らせろ', note: '橋の係を2人、駅へ', does: { staff: { hashi: -1, kippu: 1 } }, back: '売り場は速くなった。橋に、1人しかいない。' },
     ],
     troubles: [
-      { t: 13, say: '橋のまん中で、写真をとる人がいます', usual: 1, choices: [
+      { id: 'toru', t: 13, say: '橋のまん中で、写真をとる人がいます', usual: 1, choices: [
         { say: 'どかせ', does: { away: { from: 'hashi', n: 1, for: 6 } }, back: '係が1人、とり終わるまで横に立っていた。' },
         { say: '「止まらないで」と言いつづける', does: { slow: [{ spot: 'hashi', by: 1.3, for: 9 }] }, back: '声はかれた。少しずつ進んだ。' },
-        { say: '係がとってやれ', does: { slow: [{ spot: 'hashi', by: 1.7, for: 5 }], calm: 2.5 }, back: '係の前に、写真の列ができた。みんな笑っていた。' }] },
-      { t: 32, say: '迷子です。「お父さんが迷子」と言っています', usual: 0, choices: [
+        { say: '係がとってやれ', does: { slow: [{ spot: 'hashi', by: 1.7, for: 5 }], calm: 2.5 }, back: '係の前に、写真の列ができた。みんな笑っていた。', then: 'shashin' }] },
+      { id: 'maigo', t: 32, say: '迷子です。「お父さんが迷子」と言っています', usual: 0, choices: [
         { say: '係が1人つきそう', does: { away: { from: 'kippu', n: 1, for: 10 } }, back: '10秒で、お父さんが見つかった。' },
         { say: '放送でよべ', does: { slow: [{ spot: 'kaisatsu', by: 1.35, for: 8 }] }, back: '全員が立ち止まって、自分のことかと考えた。' },
         { say: 'みんなで名前をよべ', does: { calm: 3, slow: [{ spot: 'hashi', by: 1.4, for: 5 }] }, back: '橋じゅうで「たけしさん」とよんだ。いい夜になった。' }] },
@@ -132,18 +134,18 @@ export const STAGES = [
       { id: 'kane', say: '高くして、客をへらせ', note: '3割がことわる。残りは気が長い', does: { refuse: { p: 0.3, why: 'takai' }, patience: 1.7 }, back: '空いていて、気持ちがいい。30人は、入っていない。' },
     ],
     troubles: [
-      { t: 15, say: '客が10人、係に指図を始めました', usual: 0, choices: [
+      { id: 'sashizu', t: 15, say: '客が10人、係に指図を始めました', usual: 0, choices: [
         { say: 'はい、はいと聞く', does: { away: { from: 'iken', n: 1, for: 9 } }, back: '係が1人、9秒うなずいていた。' },
-        { say: '「じゃあ、お願いします」', does: { slow: [{ spot: 'meshi', by: 0.6, for: 9 }, { spot: 'iri', by: 0.7, for: 9 }], leave: { spot: 'iri', p: 0.2, why: 'kaeru' } }, back: '半分は手伝った。半分は急に用事を思い出した。' },
+        { say: '「じゃあ、お願いします」', does: { slow: [{ spot: 'meshi', by: 0.6, for: 9 }, { spot: 'iri', by: 0.7, for: 9 }], leave: { spot: 'iri', p: 0.2, why: 'kaeru' } }, back: '半分は手伝った。半分は急に用事を思い出した。', then: 'tebiki' },
         { say: '指図どうしで話しあわせろ', does: { calm: 3.5, slow: [{ spot: 'iken', by: 1.25, for: 7 }] }, back: '指図する人が、指図する人に指図した。待ち時間を忘れていた。' }] },
-      { t: 34, say: '「責任者を出せ」と言われました', usual: 1, choices: [
+      { id: 'sekinin', t: 34, say: '「責任者を出せ」と言われました', usual: 1, choices: [
         { say: '俺だ', does: { calm: 2.5, away: { from: 'iken', n: 1, for: 5 } }, back: 'ほんとうに出てくると思っていなかったらしい。' },
         { say: '確認します、と言う', does: { slow: [{ spot: 'iken', by: 1.4, for: 8 }] }, back: '確認には、8秒かかった。' },
         { say: '「あなたです」', does: { slow: [{ spot: 'iken', by: 0.55, for: 10 }], sour: { p: 0.06, why: 'sekinin' } }, back: 'その人は、腕を組むのをやめて、列をさばいた。' }] },
     ],
     memo: 'きょうの客は、去年までの係です。',
   },
-];
+].map((s) => ({ ...s, more: MORE[s.id], after: AFTER }));
 
 /** 帰った人の、ひとこと。wait: は、どの列で待ちきれなくなったか */
 export const WHY = {
@@ -154,5 +156,6 @@ export const WHY = {
   hako: ['箱に言っても、しかたない', '箱に向かって言うの？'], kaeru: ['腕章をつけられそうになって帰った', '俺は言うだけなんで'], mushi: ['意見を言えなかった', '俺の話、聞いてる？'], karai: ['甘口がなかった', '辛いのしかないの？'], takai: ['高くてやめた', '高いよ'],
   koge: ['甘酒がこげくさかった', 'こげてない？'], kaichou: ['会長にこぼされた', '会長、こぼれてます'], yusuru: ['部長がかわいそうだった', '寝かせてあげて'], hanko: ['サインではなく、はんこだった', 'これ、はんこ？'], saigo: ['後ろにまわされて帰った', '10枚だけなのに'],
   zuru: ['先に買った人がいた', 'いま、ぬかした？'], miotoshi: ['出演者を見に行って、戻らなかった', 'え、本人が焼いてる？'], sekinin: ['責任者にされて帰った', '俺が責任者？'],
+  ...WHY_MORE,
   close: ['終わってしまった', 'え、もう終わり？'],
 };

@@ -13,7 +13,7 @@ const run = (...files: string[]) => {
 };
 
 describe('降りつもる', () => {
-  const { PLACES } = run('furitsumoru/things.js', 'furitsumoru/snow.js', 'furitsumoru/callers.js', 'furitsumoru/places.js');
+  const { PLACES } = run('furitsumoru/things.js', 'furitsumoru/snow.js', 'furitsumoru/callers.js', 'furitsumoru/callers-town.js', 'furitsumoru/places.js');
 
   it('knows nine places, none of them twice', () => {
     expect(PLACES).toHaveLength(9);
@@ -31,9 +31,14 @@ describe('降りつもる', () => {
     for (const p of parts) expect(p, p.slice(0, 20)).toContain('lostBoot(S,');
   });
 
+  it('answers in every place when its snow is brushed off', () => {
+    const parts = read('furitsumoru/places.js').split(/\n {2}\/\/ -{10} \d /).slice(1);
+    for (const p of parts) expect(p, p.slice(0, 20)).toContain('S.thanks(');
+  });
+
   it('throws its dice only from the number', () => {
-    for (const f of ['places.js', 'things.js', 'snow.js', 'callers.js']) expect(read(`furitsumoru/${f}`), f).not.toContain('Math.random');
+    for (const f of ['places.js', 'things.js', 'snow.js', 'callers.js', 'callers-town.js']) expect(read(`furitsumoru/${f}`), f).not.toContain('Math.random');
     // the clouds of a number are thrown after its place: who comes to visit must not use up a throw
-    expect(read('furitsumoru/callers.js')).not.toMatch(/S\.(r|range|pick)\(/);
+    for (const f of ['callers.js', 'callers-town.js']) expect(read(`furitsumoru/${f}`), f).not.toMatch(/S\.(r|range|pick)\(/);
   });
 });

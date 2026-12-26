@@ -150,7 +150,7 @@ function history(i) {
     for (const l of g.log) if (l.s === i && l.day === d && l.gist) rows.push([d, l.gist]);
     for (const e of g.ev) if (e.k === 'vote' && e.s === i && e.day === d) rows.push([d, `票は${san(e.x)}に入れた`]);
   }
-  return rows.length ? `<ul class="gists">${rows.map(([d, t]) => `<li><b>${W.day(d)}</b><span>${t}</span></li>`).join('')}</ul>` : '<p>まだ何も言っていません。</p>';
+  return rows.length ? `<ul class="gists">${rows.map(([d, t]) => `<li><b>${W.day(d)}</b><span>${t}</span></li>`).join('')}</ul>` : '<p>手がかりになることは、まだ言っていません。</p>';
 }
 function person(i) {
   const me = i === YOU;
@@ -178,7 +178,7 @@ function why(x, kind, { free = false } = {}) {
   ui.said ??= new Set();
   const said = (e) => ui.said.has(`${x}:${e.id}`);
   const list = L.reasons(g, YOU, x, sign, { as: 'crowd', max: 4 }).toSorted((a, b) => said(a) - said(b));
-  sheet(`<h2 id="cardTitle">「${san(x)}${sign > 0 ? 'が、あやしい' : 'は、人だと思う'}」<br />どうしてですか。</h2><p>よくきくわけほど上に出ます。</p><div class="acts">${list.map((e) => `<button data-r="${e.id}" class="${STRONG.has(e.kind) && !said(e) ? 'key' : ''}">${said(e) ? '<small>もう言った</small>' : STRONG.has(e.kind) ? '<small>つじつまが合わない</small>' : e.kind === 'me' && g.roles[YOU] !== 'tanuki' ? '<small>あなただけが知っている</small>' : ''}${reasonText(g, e, x, YOU)}から</button>`).join('')}<button data-r="">なんとなく</button></div>`, [['やめる', free ? afterAsk : null]], (b) => {
+  sheet(`<h2 id="cardTitle">「${san(x)}${sign > 0 ? 'が、あやしい' : 'は、人だと思う'}」<br />どうしてですか。</h2><p>上にあるわけほど、みんなが信じます。</p><div class="acts">${list.map((e) => `<button data-r="${e.id}" class="${STRONG.has(e.kind) && !said(e) ? 'key' : ''}">${said(e) ? '<small>もう言った</small>' : STRONG.has(e.kind) ? '<small>つじつまが合わない</small>' : e.kind === 'me' && g.roles[YOU] !== 'tanuki' ? '<small>あなただけが知っている</small>' : ''}${reasonText(g, e, x, YOU)}から</button>`).join('')}<button data-r="">なんとなく</button></div>`, [['やめる', free ? afterAsk : null]], (b) => {
     const r = b.dataset.r === '' ? null : /^\d+$/.test(b.dataset.r) ? Number(b.dataset.r) : b.dataset.r;
     if (r !== null) ui.said.add(`${x}:${r}`);
     closeSheet(() => { if (!free) ui.chances -= 1; push((sign > 0 ? L.youSuspect : L.youTrust)(g, x, r)); });
@@ -189,7 +189,7 @@ function butt() {
   const role = g.roles[YOU];
   const told = g.ev.some((e) => e.k === 'nose' && e.s === YOU && e.day === g.day);
   const watched = g.ev.some((e) => e.k === 'watch' && e.s === YOU);
-  sheet(`<h2 id="cardTitle">だれのことを話しますか</h2><p>あと${ui.chances}回、口をはさめます。</p>${picks(others())}<h3>名のる${role === 'nose' || role === 'watch' ? '' : '（うそでも、かまいません）'}</h3><div class="acts"><button data-c="nose" ${told ? 'disabled' : ''}>「${U.noseClaim}」</button><button data-c="watch" ${watched ? 'disabled' : ''}>「${U.watchClaim}」</button></div>`, [['とじる', null]], (b) => {
+  sheet(`<h2 id="cardTitle">だれのことを話しますか</h2><p>あと${ui.chances}回、口をはさめます。</p>${picks(others())}<h3>名のる${role === 'nose' || role === 'watch' ? '' : '（うそでも、かまいません）'}</h3><div class="acts"><button data-c="nose" ${told ? 'disabled' : ''}>「${U.noseClaim}」<span>${U.claimNote.nose}</span></button><button data-c="watch" ${watched ? 'disabled' : ''}>「${U.watchClaim}」<span>${U.claimNote.watch}</span></button></div>`, [['とじる', null]], (b) => {
     if (b.dataset.i) return closeSheet(() => person(Number(b.dataset.i)));
     if (b.dataset.c === 'watch') return closeSheet(() => { ui.chances -= 1; push(L.youWatch(g)); });
     if (b.dataset.c === 'nose') return claim();
@@ -361,6 +361,8 @@ function hint(l) {
   if (!ui.teach || l.s === YOU || ui.dream || l.act === 'nose' && g.roles[YOU] === 'nose') return ['', ''];
   const role = l.act === 'nose' ? (ui.noses.size > 1 ? 'rival' : 'nose') : l.act === 'watch' ? 'watch' : '';
   if (role) return [`<p class="mind">${nb(U.hint[role])}</p>`, ''];
+  // わけのない「なんとなく」は、手がかりとまちがえられやすい
+  if (l.act === 'suspect' && (l.r === null || l.r === undefined)) return [`<p class="mind">${U.hint.guess}</p>`, ''];
   const quiet = ui.chances === L.CHANCES && l.act !== 'defend';
   if (!ui.told) return [g.day === 1 && ui.turn === 4 && quiet ? `<p class="mind">${U.hint.butt}</p>` : '', ''];
   const next = [['lie', g.roles[YOU] !== 'tanuki'], ['faces', ui.turn >= 2], ['butt', ui.turn >= 4 && quiet]].find(([k, on]) => on && !ui.told.includes(k));

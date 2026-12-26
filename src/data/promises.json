@@ -4448,5 +4448,14 @@
   "result": null,
   "settled": null,
   "reason": ""
+ },
+ {
+  "made": 470,
+  "due": 500,
+  "text": "第500回までに、「俺ならこうする」の結果の画面で、その日に起きた事件と自分の答えを読みかえせる（いまは、送る文に最後の1つが出るだけ）",
+  "forecast": 55,
+  "result": null,
+  "settled": null,
+  "reason": ""
  }
 ]

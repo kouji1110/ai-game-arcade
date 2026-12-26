@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { RUN, STEP, answer, call, careful, open, posts, reasons, run, spare, tick } from '../public/play/ore-nara/logic.js';
+import { RUN, STEP, answer, call, careful, deal, open, posts, reasons, run, spare, tick } from '../public/play/ore-nara/logic.js';
 import { STAGES, WHY } from '../public/play/ore-nara/stages.js';
+import { AFTER } from '../public/play/ore-nara/troubles.js';
 
 interface Plan { id: string; say: string; note: string; back: string; does: Record<string, unknown> }
-interface Stage { id: string; guests: number; picks: number; plans: Plan[]; memo: string; spots: { id: string; staff?: number }[] }
+interface Choice { say: string; back: string; then?: string; does: Record<string, unknown> }
+interface Trouble { id: string; t: number; usual: number; choices: Choice[] }
+interface Stage { troubles: Trouble[]; more: Trouble[]; id: string; guests: number; picks: number; plans: Plan[]; memo: string; spots: { id: string; staff?: number }[] }
 const stages = STAGES as Stage[];
 const choices = (s: Stage) => s.plans.flatMap((p, i) => (s.picks === 1 ? [[p.id]] : s.plans.slice(i + 1).map((q) => [p.id, q.id])));
 
@@ -57,16 +60,45 @@ describe('俺ならこうする', () => {
         const t = day.t;
         tick(day);
         expect(day.t).toBe(t);
-        answer(day, picked[asked++]!);
+        answer(day, picked[asked++] ?? 0);
         expect(all()).toBe(before);
       }
-      expect([asked, all(), day.happy + day.gone]).toEqual([2, before, s.guests]);
-      expect(day.happy).toBe(run(s, [], null, { answers: picked }).happy);
+      expect([asked, all(), day.happy + day.gone]).toEqual([day.troubles.length, before, s.guests]);
+      expect(day.happy).toBe(run(s, [], null, { answers: day.answers }).happy);
     }
   });
   it('gives the organisers their own way when nobody answers, and the place of the helpers matters', () => {
     for (const s of stages) expect(run(s, [], null, { place: posts(s) }).happy).toBe(run(s).happy);
     expect(run(stages[4]!, [], null, { place: { iri: 2, meshi: 1, iken: 3 } }).happy).toBeGreaterThan(run(stages[4]!).happy);
     expect(run(stages[0]!, stages[0]!.plans.map((p) => p.id)).happy).toBeLessThan(run(stages[0]!).happy);
+  });
+  it('brings two other troubles every time, the unseen ones first, and any two of them leave the place winnable', () => {
+    let seed = 1;
+    const dice = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (const s of stages) {
+      const met: string[] = [];
+      for (let i = 0; i < 6; i++) {
+        const day = deal(s, dice, met) as Trouble[];
+        expect(new Set(day.map((v) => v.id)).size).toBe(2);
+        expect(day[1]!.t - day[0]!.t).toBeGreaterThan(8);
+        met.push(...day.map((v) => v.id));
+        if (i === 1) expect(new Set(met).size).toBe(4);
+        const them = run(s, [], null, { troubles: day }).happy;
+        expect(choices(s).some((p) => Math.max(run(s, p, null, { troubles: day }).happy, run(s, p, careful(3), { troubles: day }).happy) > them)).toBe(true);
+      }
+      expect(new Set(met).size).toBe(5);
+    }
+  });
+  it('knows every follow-up and every reason, and the organisers never cause a follow-up', () => {
+    const all = [...stages.flatMap((s) => [...s.troubles, ...s.more]), ...(Object.values(AFTER) as unknown as Trouble[])];
+    const wants = all.flatMap((v) => v.choices.flatMap((c) => c.then ?? []));
+    expect(wants.toSorted()).toEqual(Object.keys(AFTER).toSorted());
+    for (const v of all) {
+      expect(v.choices).toHaveLength(3);
+      expect(v.choices[v.usual]!.then).toBeUndefined();
+      for (const c of v.choices) for (const k of ['sour', 'leave']) { const d = c.does[k] as { why: string } | undefined; if (d) expect(WHY).toHaveProperty(d.why); }
+    }
+    const day = run(stages[0], [], null, { answers: [1, 1] }).day;
+    expect(day.troubles.map((v: Trouble) => v.id)).toEqual(['koge', 'aisatsu', 'kaichou']);
   });
 });
