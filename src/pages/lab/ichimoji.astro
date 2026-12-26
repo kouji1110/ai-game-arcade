@@ -1,9 +1,9 @@
 ---
 import LabPage from '../../components/LabPage.astro';
 import { evenly } from '../../lib/lab/ichimoji';
-import { siteSizes } from '../../lib/lab/site-sizes';
+import { siteThousand } from '../../lib/lab/site-sizes';
 
-const sizes = evenly(siteSizes(), 1000);
+const sizes = siteThousand();
 const named = evenly(sizes, 90);
 ---
 

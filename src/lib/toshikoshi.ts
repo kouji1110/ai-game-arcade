@@ -21,6 +21,8 @@ export const height = (at: number, from: number, long: number = AIR): number => 
 };
 /** Is the sky a clock at this moment? All of the 31st, and until the sky has said the new year. */
 export const isEve = (now: number): boolean => now < TURN + AFTER && jstDay(new Date(now - AFTER)) === '2026-12-31';
+/** People of the town come out to the road ten minutes before the year turns, and go in when the sky stops saying 2027. */
+export const peopleOut = (now: number): boolean => now >= TURN - 10 * MINUTE && now < TURN + AFTER;
 
 export interface Jump {
   /** The full minute (or the year) the jump went over, if it did. */

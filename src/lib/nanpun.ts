@@ -83,6 +83,11 @@ function fill(pool: readonly Idea[], minutes: number, slack: number, most: numbe
 
 /** How many works at most: a few that one settles into, not a heap of small ones. What small children play is short. */
 const mostOf = (who: Who, minutes: number) => Math.round(minutes / (who === 'kodomo' ? 4 : 8)) + 1;
+/** An hour is at most this many, the broadcast among them. For a whole company there are few long works: with seven it would be the same ones every time. */
+export const hourMost = (who: Who): number => (who === 'minna' ? 9 : 7);
+/** By chance, but the longer a work takes the sooner it is asked, so that an hour is not eleven small things. */
+const longFirst = (list: readonly Idea[], rand: () => number): Idea[] =>
+  list.map((i) => [rand() ** (1 / Math.min(i.min, 12) ** 1.4), i] as const).toSorted((a, b) => b[0] - a[0]).map(([, i]) => i);
 
 const lined = (ideas: readonly Idea[], from: number): Slot[] => {
   let at = from;
@@ -102,15 +107,18 @@ export function makePlan(ideas: readonly Idea[], who: Who, minutes: number, seed
   const slack = slackOf(minutes);
   const until = startMinute === undefined ? 0 : (LIVE_AT - startMinute + 60) % 60;
   const live = startMinute !== undefined && who !== 'kodomo' && minutes >= 15 && until >= 3 && until + LIVE_MIN <= minutes - 3;
+  const hour = minutes >= 60;
+  const most = hourMost(who);
   for (let n = 0; n < 40; n++) {
-    const order = shuffled(pool, rng(seed * 101 + n));
+    const order = (hour ? longFirst : shuffled)(pool, rng(seed * 101 + n));
     if (live && n < 20) {
-      const first = fill(order, until, 1, mostOf(who, until));
-      const rest = first && fill(order.filter((i) => !first.includes(i)), minutes - until - LIVE_MIN, slack, mostOf(who, minutes - until));
+      const early = hour ? Math.min(most - 2, Math.max(1, Math.round(((most - 1) * until) / minutes))) : mostOf(who, until);
+      const first = fill(order, until, 1, early);
+      const rest = first && fill(order.filter((i) => !first.includes(i)), minutes - until - LIVE_MIN, slack, hour ? most - 1 - early : mostOf(who, minutes - until));
       if (first && rest) return [...lined(first, 0), { ref: LIVE_REF, at: until, min: LIVE_MIN }, ...lined(rest, until + LIVE_MIN)];
       continue;
     }
-    const all = fill(order, minutes, slack, mostOf(who, minutes));
+    const all = fill(order, minutes, slack, hour ? most : mostOf(who, minutes));
     if (all) return lined(all, 0);
   }
   return [];

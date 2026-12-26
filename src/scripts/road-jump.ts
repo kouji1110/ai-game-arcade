@@ -1,4 +1,4 @@
-import { AFTER, AIR, KEPT_KEY, STUCK, TOWN, TURN, height, isEve, judge, parseKept, skyWords, verdict, type Jump } from '../lib/toshikoshi';
+import { AFTER, AIR, KEPT_KEY, STUCK, TOWN, TURN, height, isEve, judge, parseKept, peopleOut, skyWords, verdict, type Jump } from '../lib/toshikoshi';
 
 /** How far off the ground the walker and the town are, and whether its legs are in the snow. */
 export interface Pose {
@@ -7,6 +7,8 @@ export interface Pose {
   /** Seconds since the year turned, while there are fireworks. */
   fire: number;
   stuck: number;
+  /** Seconds since the town left the ground, while its people stand along the road; null when nobody is there. */
+  since: number | null;
 }
 interface Options {
   signal: AbortSignal;
@@ -136,6 +138,6 @@ export function hangYear(box: HTMLElement, { signal, now, redraw, picture, turne
     const t = now();
     const own = height(t, from);
     const town = height(t, TOWN.from, TOWN.long);
-    return { up: Math.max(own, town), town, fire: t >= TURN && t < TURN + AFTER ? (t - TURN) / 1000 : 0, stuck: t - from > AIR && t - from < AIR + STUCK ? 1 : 0 };
+    return { up: Math.max(own, town), town, fire: t >= TURN && t < TURN + AFTER ? (t - TURN) / 1000 : 0, since: peopleOut(t) ? (t - TOWN.from) / 1000 : null, stuck: t - from > AIR && t - from < AIR + STUCK ? 1 : 0 };
   };
 }

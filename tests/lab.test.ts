@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { WALLS, contrast, onWall } from '../src/lib/lab/walls';
@@ -16,7 +16,8 @@ import { countDraws, drawShare, fewerWins, inTwoGroups, untilOne, winning } from
 import { PUPILS, chance as hitsOf, exact as regress, sort as groups, turns as ringTurns } from '../src/lib/lab/shikaru';
 import { hang, weight as dryWeight } from '../src/lib/lab/daikon';
 import { BALLS, FIRST, PEOPLE as THROWERS, expected as hoped } from '../src/lib/lab/yukidama';
-import { evenly, first, firsts, growing, share as benford } from '../src/lib/lab/ichimoji';
+import { first, firsts, growing, share as benford } from '../src/lib/lab/ichimoji';
+import { siteThousand } from '../src/lib/lab/site-sizes';
 import { needed, share, start, walk, wetWalks } from '../src/lib/lab/kasa';
 import { CARDS, PAIRS, PULL, follow, kept, named, namedByLuck, newPack, pulls, riffle, shuffled, tally, type Way } from '../src/lib/lab/kiru';
 import { RUNS, coinsOf, nameOf, odds as penney, play, reply, runOf } from '../src/lib/lab/osaki';
@@ -873,11 +874,10 @@ describe('数の1文字め', () => {
   });
   it('is what money that grows does, and what this site’s own files do, in any unit', () => {
     expect(firsts(growing(1000))[0]! / 1000).toBeCloseTo(benford(1), 1);
-    const sizes: number[] = [];
-    const look = (dir: string) => readdirSync(dir, { withFileTypes: true }).forEach((f) => (f.isDirectory() ? look(join(dir, f.name)) : sizes.push(statSync(join(dir, f.name)).size)));
-    look('public');
+    // The same thousand the page counts.
+    const sizes = siteThousand().map(([, n]) => n);
     for (const by of [1, 1.7, 3, 6.2]) {
-      const bins = firsts(evenly(sizes, 1000).map((n) => n * by));
+      const bins = firsts(sizes.map((n) => n * by));
       // The question says 「30%くらい」, and that 9 is among the rarest.
       expect(bins[0]! / 1000, `×${by}`).toBeGreaterThan(0.22);
       expect(bins[0]! / 1000, `×${by}`).toBeLessThan(0.4);

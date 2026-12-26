@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { MARK_GAP, MARKS, planMarks } from '../src/lib/film/parade-marks';
 import { FILMS } from '../src/lib/film';
-import { AMINATA_ENTER, AMINATA_MOVES, GILSON_MOVES, LUCIA_ENTER, LUCIA_MOVES, MINJUN_ENTER, MINJUN_MOVES, RAVI_ENTER, RAVI_MOVES, camAt } from '../src/lib/film/moves';
+import { AMINATA_ENTER, AMINATA_MOVES, GILSON_MOVES, LUCIA_ENTER, LUCIA_MOVES, MINJUN_ENTER, MINJUN_MOVES, RAVI_ENTER, RAVI_MOVES, TOMA_MOVES, camAt } from '../src/lib/film/moves';
 import { FLOW, POINTS, ageAt, clock, drawFilm, filmLength, flow, mix, phrases, resample, shotAt, shotStarts, stillOf, type Pt } from '../src/lib/film/engine';
 import { leadAt, momentAt, paradeLength, paradeNotes, pickLines, planLeads, shortLine, standsAlone, stopAt, timeOfYear, walkEnd, type LineSource, type Parade, type Walker } from '../src/lib/film/parade';
 import { drawParade, oklch } from '../src/lib/film/parade-draw';
@@ -41,7 +41,7 @@ describe('film engine', () => {
 
 describe('near and far', () => {
   it('moves the camera in shots that exist, inside their time, never wider than the picture', () => {
-    for (const [slug, moves] of [['aminata-diallo', AMINATA_MOVES], ['lucia-berti', LUCIA_MOVES], ['ravi-menon', RAVI_MOVES], ['park-minjun', MINJUN_MOVES], ['gilson-amaral', GILSON_MOVES]] as const)
+    for (const [slug, moves] of [['aminata-diallo', AMINATA_MOVES], ['lucia-berti', LUCIA_MOVES], ['ravi-menon', RAVI_MOVES], ['park-minjun', MINJUN_MOVES], ['gilson-amaral', GILSON_MOVES], ['toma-kautu', TOMA_MOVES]] as const)
       for (const [id, stops] of Object.entries(moves)) {
         const shot = FILMS[slug]!.shots.find((s) => s.id === id);
         expect(shot, id).toBeDefined();

@@ -10,7 +10,7 @@ import { GLOW, INK, at, circ, land, line, lights, path, put, rect, words } from 
 
 type Empty = 'sakana' | 'tsuru' | 'mogura';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [600, 456, 'mogura'], [842, 456, 'tsuru'], [1082, 456, 'mogura'], [1320, 456, 'sakana'],
+  [842, 456, 'tsuru'], [1082, 456, 'mogura'], [1320, 456, 'sakana'],
 ];
 const SPOTS = [122, 362, 600, 842, 1082, 1320].flatMap((x) => [[x, 196], [x, 456]] as const);
 
@@ -160,11 +160,20 @@ function mukai(x: number, y: number) {
   put(rect(x - 44, y - 34, 88, 7, '#b98a54') + rect(x - 36, y - 27, 6, 27, '#7a4a2c') + rect(x + 30, y - 27, 6, 27, '#7a4a2c') + rect(x - 30, y - 38, 60, 4, '#fffdf6'));
   put(rect(x - 24, y - 90, 48, 30, '#fffdf6', 5) + line(`M${x - 17} ${y - 82}h20M${x - 17} ${y - 76}h13`, INK, 2.5) + line(`M${x + 17} ${y - 68}h-20`, '#2456b8', 2.5));
 }
+/** トマの67年: 石を積んで床を上げた家。戸口の柱に、水の来た高さの刻み。いちばん上の2本は、指2本ぶん離れている */
+function toma(x: number, y: number) {
+  for (const [r, n] of [5, 5, 5].entries()) for (let i = 0; i < n; i += 1) put(rect(x - 34 + i * 23 + (r % 2) * 3, y - 15 - r * 10, 21, 9, r === 2 && (i === 0 || i === n - 1) ? '#2a2b33' : (i + r) % 2 ? '#d8cba9' : '#b9a680', 3));
+  put(rect(x - 38, y - 40, 122, 6, '#a9744a') + rect(x - 28, y - 68, 5, 28, '#7a5236') + rect(x + 70, y - 68, 5, 28, '#7a5236') + path(`M${x - 44} ${y - 62}L${x - 16} ${y - 92}h72l24 30Z`, '#b98548') + path(`M${x - 34} ${y - 73}h108l6 11H${x - 44}Z`, '#96683a'));
+  put(rect(x - 60, y - 80, 13, 80, '#8a5f3d', 2) + line(`M${x - 60} ${y - 22}h13M${x - 60} ${y - 30}h13`, '#3a221c', 2.5) + line(`M${x - 60} ${y - 46}h13M${x - 60} ${y - 54}h13`, '#ffd21e', 3));
+  put(path(`M${x + 8} ${y - 40}l3-17h12l3 17Z`, '#2c78b0') + circ(x + 17, y - 62, 7, SKIN[1]) + path(`M${x + 10} ${y - 63}a7 7 0 0 1 14 0q-7-5-14 0Z`, INK) + rect(x + 40, y - 48, 12, 8, '#d99a52', 4));
+  put(path(`M${x - 92} ${y}v-9q12-6 24 0t24 0 24 0 24 0 24 0 24 0 24 0v9Z`, '#2f9c9ae6') + line(`M${x - 92} ${y - 9}q12-6 24 0t24 0 24 0 24 0 24 0 24 0 24 0`, '#f4fbf3', 3));
+  lights.push(path(`M${x - 23} ${y - 40}v-28h93v28Z`, '#ffcf7a55'));
+}
 export function drawShiwa() {
   land(`<g transform="translate(-720)">${folds('wide', 720, 0, 560)}</g><g transform="translate(1440)">${folds('wide', 720, 0, 560)}</g>${folds('wide', 1440, 0, 560)}`);
   at();
   for (const [x, y] of SPOTS) hollow(x, y);
-  for (const [ref, x, y, draw] of [['game:otta-dake', 122, 196, otta], ['page:heya/', 362, 196, heya], ['game:hatsuyume', 600, 196, yume], ['page:tools/hako/', 842, 196, hako], ['story:ashi-ga-ugokanai', 1082, 196, ana], ['page:lab/yukidama/', 1320, 196, yukidama], ['art:mizutamari', 122, 456, mizutamari], ['page:tools/mukai/', 362, 456, mukai]] as const) {
+  for (const [ref, x, y, draw] of [['game:otta-dake', 122, 196, otta], ['page:heya/', 362, 196, heya], ['game:hatsuyume', 600, 196, yume], ['page:tools/hako/', 842, 196, hako], ['story:ashi-ga-ugokanai', 1082, 196, ana], ['page:lab/yukidama/', 1320, 196, yukidama], ['art:mizutamari', 122, 456, mizutamari], ['page:lives/toma-kautu/movie/', 600, 456, toma], ['page:tools/mukai/', 362, 456, mukai]] as const) {
     at(ref);
     draw(x, y);
   }

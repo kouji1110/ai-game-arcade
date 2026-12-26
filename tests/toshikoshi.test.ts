@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { hasTurned } from '../src/lib/day-turn';
-import { AFTER, AIR, TOWN, TURN, height, isEve, judge, parseKept, skyWords, verdict } from '../src/lib/toshikoshi';
+import { STAYS, hopOf, standing } from '../public/play/rakugaki-aruku/nenga-waiting.js';
+import { AFTER, AIR, TOWN, TURN, height, isEve, judge, parseKept, peopleOut, skyWords, verdict } from '../src/lib/toshikoshi';
 
 describe('年が変わる瞬間に跳ぶ', () => {
   it('counts only a jump that is in the air when the clock turns', () => {
@@ -9,6 +10,16 @@ describe('年が変わる瞬間に跳ぶ', () => {
     expect(judge(TURN).over).toBeNull();
     expect(verdict(judge(TURN - 400))).toContain('2027年になった瞬間');
     expect(verdict(judge(TURN - 60_000 - 100))).toBe('23:59になった瞬間、あなたは地球にいませんでした。');
+  });
+  it('has people on the road for the last ten minutes, in the air as the year turns, but for the cat', () => {
+    expect([TURN - 601_000, TURN - 599_000, TURN + AFTER - 1, TURN + AFTER].map(peopleOut)).toEqual([false, true, true, false]);
+    for (let i = -40; i < 40; i++) {
+      expect(standing(i)).not.toBe(standing(i + 1));
+      expect(hopOf(i, -1)).toBe(0);
+      expect(hopOf(i, 3)).toBe(0);
+      if (standing(i) === STAYS) expect(hopOf(i, 0.45)).toBe(0);
+      else expect(hopOf(i, 0.45)).toBeGreaterThan(0.2);
+    }
   });
   it('says by how much it was too early or too late', () => {
     expect(verdict(judge(TURN - 2900))).toBe('着地してから、2秒後に0秒が来ました。早すぎです。');

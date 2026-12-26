@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { IDEAS } from '../src/lib/nanpun-ideas';
-import { LIVE_REF, WHO, clockAt, makePlan, minutesFor, parseRunning, planCode, planEnd, planFromCode, slackOf, swapSlot, whereIn, type Running } from '../src/lib/nanpun';
+import { LIVE_REF, WHO, clockAt, hourMost, makePlan, minutesFor, parseRunning, planCode, planEnd, planFromCode, slackOf, swapSlot, whereIn, type Running } from '../src/lib/nanpun';
 import { countChars, readingMinutes } from '../src/lib/stories';
 import { FILMS } from '../src/lib/film';
 import { USO_CASES } from '../src/data/uso';
@@ -41,6 +41,7 @@ describe('いま、何分ありますか', () => {
           expect(plan.length, name).toBeGreaterThan(0);
           expect(planEnd(plan), name).toBeLessThanOrEqual(minutes);
           expect(planEnd(plan), name).toBeGreaterThanOrEqual(minutes - slackOf(minutes));
+          if (minutes === 60) expect(plan.length, name).toBeLessThanOrEqual(hourMost(who));
           expect(new Set(plan.map((s) => s.ref)).size).toBe(plan.length);
           plan.forEach((s, i) => {
             if (i) {

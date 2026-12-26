@@ -383,6 +383,7 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'page:lab/yukidama/', spot: '的が2つの雪合戦', x: TILE.w + R, y: UP, label: 'うまい妹と、雪玉110球', kind: '見る' },
       { ref: 'art:mizutamari', spot: '家の映る駐車場', x: L, y: 456 },
       { ref: 'page:tools/mukai/', spot: '紙が1枚の茶店', x: M, y: 456, label: '向かい合って書ける紙', kind: '使う' },
+      { ref: 'page:lives/toma-kautu/movie/', spot: '柱に刻みのある高い家', x: R, y: 456, label: 'トマのムービー', kind: '見る' },
     ],
   },
   {

@@ -116,6 +116,27 @@ export const GILSON_MOVES: Readonly<Record<string, readonly Stop[]>> = {
   end: [[2, 0, 20, 1.03], [7, 0, 40, 1.12]],
 };
 
+export const TOMA_MOVES: Readonly<Record<string, readonly Stop[]>> = {
+  title: [[1.8, 0, 70, 1.5], [5.6, 0, 0, 1.03]],
+  born: [[2, 60, -60, 1.25], [5, 0, 0, 1.03]],
+  // From the window with a light in it, down to what is coming.
+  flood: [[2, 0, -190, 1.5], [3.9, 0, 0, 1.03]],
+  goal: [[2, -190, 40, 1.25], [5, 0, 0, 1.03]],
+  pipe: [[2.4, 0, 0, 1.04], [7.4, 70, 0, 1.22]],
+  cuts: [[2.4, 0, 0, 1.03], [6, -10, 20, 1.3], [8.4, -10, 20, 1.3]],
+  lower: [[2, -10, 20, 1.3], [5.2, -10, 20, 1.36]],
+  octopus: [[2.4, 0, 0, 1.04], [4.1, -30, -40, 1.25], [6.8, 0, 0, 1.03]],
+  loud: [[2.2, -60, -10, 1.3], [4.4, 0, 0, 1.03]],
+  lake: [[2, -200, 20, 1.3], [5, 0, 0, 1.03]],
+  six: [[2, 0, 0, 1.04], [8, -10, 10, 1.16]],
+  same: [[2, 0, 0, 1.03], [6, 10, 40, 1.35]],
+  weigh: [[2, -110, 20, 1.2], [4.4, 0, 0, 1.03]],
+  asleep: [[2, 0, 0, 1.03], [5, 60, 20, 1.15]],
+  envelope: [[2, -20, 30, 1.2], [5, 0, 0, 1.03]],
+  dawn: [[2, 0, 0, 1.03], [9, 50, 20, 1.08]],
+  end: [[2, -30, 60, 1.5], [7.6, 0, 0, 1.03]],
+};
+
 /**
  * How a scene comes in, where it is not from the right (`enter` in engine.ts): the same place at another time stays where it
  * is, what is higher or lower comes from there. Without this every change of scene in a film was the same slide.

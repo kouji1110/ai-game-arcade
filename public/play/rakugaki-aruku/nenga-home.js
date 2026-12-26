@@ -6,6 +6,7 @@ import { creature } from './draw.js';
 import { slim } from './nenga-code.js';
 import { HERD } from './nenga-herd.js';
 import { NEW_YEAR, lightAt, luck, paintRoad, parcel } from './nenga-road.js';
+import { paintWaiting } from './nenga-waiting.js';
 import { createWalker, paceOf } from './nenga-walk.js';
 import { buildRig } from './rig.js';
 import { FPS, geneLength } from './sim.js';
@@ -24,8 +25,8 @@ export function ownPet(raw) {
   }
   return null;
 }
-/** up と town は、本人と町が地面からどれだけ離れているか（0〜1）。stuck は、足が雪にうまっている。 */
-const FLAT = { up: 0, town: 0, stuck: 0, fire: 0 };
+/** up と town は、本人と町が地面からどれだけ離れているか（0〜1）。stuck は、足が雪にうまっている。since は、町が跳びはじめてからの秒で、年越しを待つ人がいるときだけ。 */
+const FLAT = { up: 0, town: 0, stuck: 0, fire: 0, since: null };
 const LEAP = 118;
 const SPARKS = ['#ffe08a', '#ff8f7a', '#ffffff', '#9fd8ff'];
 /** 年が変わった空の花火。t は、変わってからの秒。 */
@@ -68,7 +69,7 @@ export function createRoadArt(canvas, { pet = null, day = 0, snow = false, sunri
   }
   /** dt 秒ぶん進めて、1まい描く。t は秒。room は、字のはじまる高さ（足をその上に置く）。 */
   return function frame(dt, t) {
-    const { up, town, stuck, fire } = pose();
+    const { up, town, stuck, fire, since = null } = pose();
     late = stuck ? 0 : Math.min(4 / FPS, late + dt);
     while (!calm && late >= 1 / FPS) {
       step();
@@ -89,6 +90,13 @@ export function createRoadArt(canvas, { pet = null, day = 0, snow = false, sunri
     const hour = ((now() / 3600e3 + 9) % 24);
     const dawn = sunrise && hour > 5.8 && hour < 16.5;
     paintRoad(c, { at: cam, w, h, scale, low, mid, light: dawn ? NEW_YEAR : lightAt(now()), sun: dawn ? { x: wide ? 0.5 : 0.68, y: wide ? 0.72 : 0.5, r: 0.26, color: '#e0432b' } : null, marks: false, prints, t, lift: town * 74, peaks: wide ? 0.95 : 1, flakes: snow && !calm ? Math.min(1, w / 1100 + 0.15) : 0 });
+    if (since !== null) {
+      c.save();
+      c.translate(mid, low);
+      c.scale(scale, scale);
+      paintWaiting(c, { at: cam, half: Math.max(mid, w - mid) / scale, light: lightAt(now()), since, t });
+      c.restore();
+    }
     if (fire) fireworks(c, w, low, fire);
     c.save();
     c.translate(mid, low);
@@ -121,6 +129,6 @@ export function roadPhoto(w, h, options) {
   const canvas = document.createElement('canvas');
   Object.assign(canvas, { width: w, height: h });
   const flat = { getContext: (kind) => canvas.getContext(kind), clientWidth: w, clientHeight: h, width: w, height: h };
-  createRoadArt(flat, { ...options, calm: true, dense: 1, photo: true, now: () => Date.parse('2027-01-01T00:00+09:00'), pose: () => ({ up: 1, town: 1, stuck: 0, fire: 0 }) })(0, 1);
+  createRoadArt(flat, { ...options, calm: true, dense: 1, photo: true, now: () => Date.parse('2027-01-01T00:00+09:00'), pose: () => ({ up: 1, town: 1, stuck: 0, fire: 0, since: 0.6 }) })(0, 1);
   return canvas;
 }
