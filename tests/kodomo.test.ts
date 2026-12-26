@@ -38,8 +38,9 @@ describe('the words in the games children are sent to', () => {
   const HARD = /相手|判定|壁|得|損|届|失敗|交代|提灯|拍子木|鐘|枠|跡|節約|風下|夜勤|受験|録画|狙|避|濡|響/;
   const PLAY = join(import.meta.dirname, '../public/play');
 
+  // 「だれの かげ？」 is a page of its own (kids.html): a child never meets the other files of that game.
   it.each([...Object.keys(KIDS_GUIDES), 'kotatsu-kara', 'mofu-no-toriai', 'kotei-yukigassen'])('%s', (slug) => {
-    for (const file of readdirSync(join(PLAY, slug)).filter((f) => /\.(js|html)$/.test(f) && !/^(phrase|hand)\.js$/.test(f))) {
+    for (const file of readdirSync(join(PLAY, slug)).filter((f) => /\.(js|html)$/.test(f) && !/^(phrase|hand)\.js$/.test(f) && (slug !== 'jidou-door' || /^(kids|diary)/.test(f)))) {
       const shown = readFileSync(join(PLAY, slug, file), 'utf8')
         .replace(/\/\*[^]*?\*\/|<!--[^]*?-->/g, '')
         .replace(/(^|\s)\/\/.*$/gm, '')

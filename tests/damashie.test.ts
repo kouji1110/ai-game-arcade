@@ -1,6 +1,7 @@
 import { existsSync, statSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { BALL, DARK, DRAW, PAN_FILE, ROAD, onRoad } from '../src/lib/damashie/draw';
+import { MARI, mariAt, stripesAt } from '../src/lib/damashie/mari';
 import { TRICKS, damashiePath, trickOf } from '../src/lib/damashie/list';
 import { HOLES, LOUD, OCTAVE, ROUND, holeAt, lead, pickLead, voices, whistle } from '../src/lib/damashie/oto';
 import { NAWA, nails, ropeFrame, titleSpan } from '../src/lib/damashie/nawa';
@@ -68,6 +69,24 @@ describe('だまし絵', () => {
     expect(RING.length).toBe(119);
     expect(turnAt(1, 0.4)).toBeCloseTo(turnAt(1, 1), 9);
     expect(Math.abs(turnAt(0, 0.4) - turnAt(0, 1))).toBeGreaterThan(0.5);
+  });
+  it('lets the ball fall straight down, wherever the knob stands; only its stripes run sideways', () => {
+    const balls = (k: number) => {
+      const seen: number[][] = [];
+      const c = new Proxy({} as Record<string, unknown>, {
+        get: (o, key: string) => (key === 'arc' ? (x: number, y: number) => seen.push([x, y]) : key === 'createRadialGradient' ? () => ({ addColorStop: () => undefined }) : (o[key] ?? (() => undefined))),
+        set: () => true,
+      });
+      for (let t = 0; t < 9; t += 0.05) DRAW.mari!(c as unknown as CanvasRenderingContext2D, k, t);
+      return seen;
+    };
+    expect(balls(0).length).toBeGreaterThan(100);
+    expect(balls(1)).toEqual(balls(0));
+    expect(new Set(balls(0).map(([x]) => x))).toEqual(new Set([MARI.x]));
+    expect(mariAt(0)![1]).toBe(MARI.top);
+    expect(mariAt(MARI.fall + 0.1)).toBeNull();
+    expect(stripesAt(1, 3)).toBe(0);
+    expect(stripesAt(0, 3)).toBeGreaterThan(300);
   });
   it('keeps every ball of the rolling wheel on its own straight road, and all of them on one circle', () => {
     for (let t = 0; t < ROAD.lap; t += 0.31) {

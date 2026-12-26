@@ -42,6 +42,8 @@ const OUTLINES: Record<string, string> = {
   // A round face with everything a little out of its place, and the hand that puts down the last piece.
   fukuwarai: `M164 28C88 28 58 84 62 152c4 70 48 118 104 118s100-46 102-116C270 82 240 28 164 28Z${ball(126, 176, 15)}${ball(204, 118, 15)}M98 112q22-20 46-6M178 84q24-10 42 10M146 78q-14 26-2 30 16 4 22-4M138 236q34 20 60-8-28-14-60 8ZM390 206l-60-14q-24-4-40 6l-30 18q-8 8 4 12l38-8q-12 16-34 18-8 8 6 12 36 0 56-22l58 12`,
   'mochi-wo-kaesu': `M70 176q100-34 200 0l-14 84q-86 30-172 0ZM70 176q100 34 200 0M104 172q8-40 66-38 60-2 68 36-66 22-134 2ZM128 150q40 18 86 0M292 34l44 26-34 58-44-26ZM274 104 206 62l8-13 68 42M326 82l54 32-8 13-54-31M150 112q-10-16 2-28t0-28M196 116q-8-14 2-24`,
+  // A door of frosted glass, and somebody with long ears behind it.
+  'jidou-door': 'M84 276V40H316V276M84 58H316M200 58V276M70 276H330M190 150v40M210 150v40M156 276C140 226 150 200 172 190C140 176 146 140 168 132C150 100 156 78 166 78S184 104 184 128H216C216 104 224 78 234 78S250 100 232 132C254 140 260 176 228 190C250 200 260 226 244 276',
 };
 /** The outline of a game, waiting to be coloured in. */
 export function outline(g: G, game: string, color: string): void {

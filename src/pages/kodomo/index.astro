@@ -59,7 +59,7 @@ const address = new URL(kidsPath(base), Astro.site).href.replace(/^https?:\/\//,
           entries.map(({ game, guide }) => (
             <li>
               <a href={kidsPlayPath(base, game.id)} data-ki-link aria-label={`${guide.name}。${guide.howto}`}>
-                <img {...pic(`${base}kodomo/${game.id}.jpg`, 174, 165)} alt="" loading="lazy" />
+                <img {...pic(`${base}kodomo/${game.id}.jpg`, 174, 297)} alt="" loading="lazy" />
                 <b>{guide.name}</b>
               </a>
             </li>

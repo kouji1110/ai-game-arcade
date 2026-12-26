@@ -248,6 +248,18 @@ const SIDES: Readonly<Record<string, readonly [string, string]>> = {
     turn(-6, p('M34 56h132q8 0 8 8v78q0 8-8 8h-132q-8 0-8-8v-78q0-8 8-8z', '#6b3a34') + p('M34 52h130q8 0 8 8v76q0 8-8 8h-130q-8 0-8-8v-76q0-8 8-8z', '#8f4d45') + p('M54 116q6-48 48-48t46 48z', '#d3352b') + p('M54 114q-14-2-16-14 2-14 16-12 12 4 10 26zM66 114h18v14h-18zM118 114h18v14h-18zM148 112l12 6-14 2z', '#d3352b') + line('M101 70v44M80 76l-6 38M122 76l6 38M60 96h84', '#8f4d45', 3) + `<circle cx="46" cy="98" r="2" fill="#8f4d45"/>`),
     turn(8, p('M40 60h120v84h-120z', '#d9a566') + p('M150 60h10v84h-120v-8h110z', '#a8733a') + p('M62 78h76v48h-76z', '#c18a4b') + line('M44 74q50 6 112-2M44 96q14 4 18 2M140 100q10 4 18 0', '#a8733a', 1.500) + p('M66 84h70v36h-70z', '#fffaf0') + t(101, 99, 11, '#1d2028', '急ぎの', HAND) + t(101, 113, 11, '#1d2028', '返事はこれ', HAND)),
   ],
+  heapin: [
+    turn(-6, p('M30 46h140v108h-140z', '#f6ead0') + p('M158 46h12v108h-140v-8h128z', '#d8c6a0') + line('M36 84h126', '#d8c6a0', 5) + [46,57,68,79,90,101,112,123,134,145,156].map((x) => line(`M${x} 62v64M${x + 4.5} 62v18q-3 5 0 10t0 10 0 10v12`, '#23242b', 2.6) + `<circle cx="${x}" cy="127" r="2.300" fill="#23242b"/>`).join('') + line('M157 58l9 60', '#23242b', 2.600)),
+    turn(6, p('M30 46h140v108h-140z', '#e3d1a8') + p('M30 46h12v108h-12z', '#cdb98c') + t(104, 78, 17, '#4a4037', 'のびるまで', HAND) + [0, 1, 2, 3, 4, 5].map((i) => `<g transform="translate(${58 + (i % 3) * 36} ${94 + Math.floor(i / 3) * 28})">${line('M0 0h20M10 0v18M10 9h8M3 8v10M-1 18h23', '#4a4037', 2.200)}</g>`).join('')),
+  ],
+  garasufuki: [
+    turn(-8, p('M34 50q34-10 66 0t66-2l4 98q-34 12-68 2t-66 4z', '#fbfbf6') + p('M150 48q8 0 16 0l4 98q-34 12-68 2 44-20 48-100z', '#dcdfe0') + [[74, 88], [124, 82], [100, 122]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="16" ry="12" fill="#e8d59a" opacity=".75"/><ellipse cx="${x}" cy="${y}" rx="16" ry="12" fill="none" stroke="#c9b26a" stroke-width="1.500"/>`).join('') + line('M48 60q20-5 40 1M112 140q18 2 36-4', '#c9ced1', 2.500)),
+    turn(7, flip(p('M34 50q34-10 66 0t66-2l4 98q-34 12-68 2t-66 4z', '#eef0ec')) + p('M54 118h70v34h-70z', '#2b6fb0') + t(89, 141, 17, '#ffffff', '夜勤用') + [[86, 80], [132, 86]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="17" ry="12" fill="#e8d59a" opacity=".55"/>` + line(`M${x - 9} ${y - 3}q9-4 18 0M${x - 8} ${y + 3}q8-4 16 0`, '#c9b26a', 1.500)).join('')),
+  ],
+  'shinbun-megahon': [
+    turn(-14, p('M34 92l108-50 22 96-126-22z', '#e6e3d8') + p('M38 104l118 16 8 18-126-22z', '#bdb9ab') + `<ellipse cx="153" cy="90" rx="14" ry="49" fill="#8e8a7e" transform="rotate(-13 153 90)"/><ellipse cx="36" cy="104" rx="6" ry="13" fill="#a6a091"/>` + [0, 1, 2, 3, 4, 5].map((i) => line(`M${64 + i * 12} ${84 - i * 5}l${1 + i} ${24 + i * 5}`, '#8b877b', 2.200)).join('') + p('M84 66l22-10 14 66-20-4z', '#f3efc9', 'opacity=".8"')),
+    turn(4, `<circle cx="100" cy="100" r="74" fill="#d5d1c4"/><circle cx="100" cy="100" r="60" fill="#c2bdae"/><circle cx="104" cy="104" r="17" fill="#6d695f"/>` + line('M100 26q50 6 66 48M44 148q-22-32-14-70', '#f1eee4', 5) + [['ん', 58, 74], ['ゃ', 104, 60], ['ち', 148, 86], ['あ', 144, 136], ['ば', 92, 152]].map(([w, x, y]) => t(x as number, y as number, 24, '#1f4e9c', w as string, HAND)).join('')),
+  ],
 };
 export const LOST_DRAWN = Object.keys(SIDES);
 

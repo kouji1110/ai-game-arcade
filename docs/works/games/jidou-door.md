@@ -1,3 +1,4 @@
 ## 「わたしは自動ドア」
 
 - 「わたしは自動ドア」 (`public/play/jidou-door/`): one button, a new workplace each time. A workplace is an entry in `places.js` (who may pass, who may not, words, colours) plus its insides (`INSIDE`), who comes when (`MIXES`), and pictures seen from above (`above.js`) and from the front (`front.js`). 「あの世・東口」 has a file of its own (`anoyo.js`), because there not opening is the kind thing. Playing the last one once to any ending brings the 辞令 for the next, so append at the end only. People are drawn large with a light edge (they were too small to read), the glass is the poster's, and the yellow light before the door says where a guest has to be for the open door to cost almost nothing. After changing `WARM` or a `rate` let the test's worker do every workplace: holding it open must still end the day.
+- Its children's version 「だれの かげ？」 (`kids*.js`, `diary.js`) shares nothing with the game but the glass: see `docs/works/kodomo.md`.

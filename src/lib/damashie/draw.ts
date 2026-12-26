@@ -1,6 +1,7 @@
 import { kao } from './kao.ts';
 import { kotatsu } from './kotatsu.ts';
 import { ROUND, holeSpans, lead, pickLead, voices, whistleHz } from './oto.ts';
+import { MARI, mariAt, stripesAt } from './mari.ts';
 import { RING, hueAt, turnAt } from './iro.ts';
 import { dots } from './walk.ts';
 import { joinBase } from '../paths.ts';
@@ -655,4 +656,43 @@ const iro: Draw = (c, k, t) => {
   c.fillRect(482, 372, 36, 6);
   c.fillRect(497, 357, 6, 36);
 };
-export const DRAW: Record<string, Draw> = { kao, iro, takoyaki, tama, kage, ashi, mawaru, kabe, uzu, ugoku, kieru, tooku, rouka, ten, agari, kuchibue, korogaru, kotatsu };
+const mari: Draw = (c, k, t) => {
+  const GROUND = '#7a8794';
+  fill(c, GROUND);
+  if (k > 0) {
+    // The plumb line, and the shadow the ball falls on.
+    c.globalAlpha = ease(k);
+    c.fillStyle = '#ffe500';
+    c.fillRect(MARI.x - 2, MARI.top - 70, 4, MARI.bottom - MARI.top + 140);
+    c.globalAlpha = 1;
+  }
+  // At the very start (the still picture) the ball is half way down.
+  const at = mariAt(t + MARI.fall * 0.45);
+  if (at) {
+    const [x, y] = at;
+    const { r, stripe } = MARI;
+    c.save();
+    c.beginPath();
+    c.arc(x, y, r, 0, 7);
+    c.clip();
+    const run = stripesAt(ease(k), t);
+    for (let d = -r; d < r; d += 3) {
+      const v = Math.sin(((d - run) / stripe) * Math.PI * 2);
+      c.fillStyle = v > 0 ? `rgba(255,244,214,${v.toFixed(3)})` : `rgba(176,24,48,${(-v).toFixed(3)})`;
+      c.fillRect(x + d, y - r, 3.4, r * 2);
+    }
+    // Its edge melts into the ground: the less there is to hold on to, the stronger it is.
+    const soft = c.createRadialGradient(x, y, r * 0.35, x, y, r - 1);
+    soft.addColorStop(0, 'rgba(122,135,148,0)');
+    soft.addColorStop(1, GROUND);
+    c.restore();
+    c.fillStyle = soft;
+    c.beginPath();
+    c.arc(x, y, r + 2, 0, 7);
+    c.fill();
+  }
+  c.fillStyle = '#14181a';
+  c.fillRect(172, 371, 44, 8);
+  c.fillRect(190, 353, 8, 44);
+};
+export const DRAW: Record<string, Draw> = { mari, kao, iro, takoyaki, tama, kage, ashi, mawaru, kabe, uzu, ugoku, kieru, tooku, rouka, ten, agari, kuchibue, korogaru, kotatsu };

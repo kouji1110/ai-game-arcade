@@ -1,0 +1,147 @@
+/* こどもと遊ぶ「だれの かげ？」。色は、ポスターの戸と同じ。 */
+@font-face {
+  font-family: 'Kana';
+  src: url('kana.woff2') format('woff2');
+  font-display: swap;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #14181f;
+}
+#app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  font-family: 'Kana', 'Hiragino Maru Gothic ProN', sans-serif;
+  color: #14181f;
+  outline: none;
+}
+#app.keys:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 4px solid #ffd21f;
+  pointer-events: none;
+}
+#view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* 戸の上の、光る看板 */
+#say {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  color: #ffd21f;
+  white-space: nowrap;
+  text-align: center;
+  pointer-events: none;
+}
+#hint {
+  position: absolute;
+  left: 50%;
+  margin: 0;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 20px 2px 12px;
+  border-radius: 999px;
+  background: #14181f;
+  color: #ffd21f;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+#hint.off {
+  opacity: 0;
+}
+#hint svg {
+  width: 52px;
+  height: 58px;
+  fill: #fff;
+  stroke: #14181f;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  animation: hold 2.4s ease-in-out infinite;
+}
+#hint b {
+  font-weight: 400;
+  font-size: 24px;
+}
+@keyframes hold {
+  0%,
+  100% {
+    transform: translateY(-9px);
+  }
+  22%,
+  80% {
+    transform: translateY(3px) scale(0.92);
+  }
+}
+#again {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 68px;
+  padding: 0 30px 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: #ffd21f;
+  color: #14181f;
+  font: 400 26px/1 'Kana', sans-serif;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+/* 写真のまわりは、床の黄色 */
+.end #say {
+  color: #14181f;
+}
+.end #again {
+  background: #14181f;
+  color: #ffd21f;
+}
+#again[hidden] {
+  display: none;
+}
+#again:focus-visible {
+  outline: 3px solid #14181a;
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px #fff;
+}
+#again svg {
+  width: 32px;
+  height: 32px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (prefers-reduced-motion: reduce) {
+  #hint svg {
+    animation: none;
+  }
+}

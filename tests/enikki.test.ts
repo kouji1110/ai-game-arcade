@@ -15,6 +15,8 @@ import * as danchiSaid from '../public/play/oyasumi-danchi/diary.js';
 import * as ohajikiSaid from '../public/play/engawa-ohajiki/diary.js';
 import * as fuku from '../public/play/fukuwarai/logic.js';
 import * as fukuSaid from '../public/play/fukuwarai/diary.js';
+import * as door from '../public/play/jidou-door/kids-logic.js';
+import * as doorSaid from '../public/play/jidou-door/diary.js';
 import * as mochi from '../public/play/mochi-wo-kaesu/logic.js';
 import * as mochiSaid from '../public/play/mochi-wo-kaesu/diary.js';
 
@@ -31,7 +33,7 @@ describe('the day', () => {
 
   it('has three games, two of them not from yesterday, and all of them come equally often', () => {
     const count = new Map<string, number>();
-    for (let i = 0; i < 49; i++) {
+    for (let i = 0; i < GAMES.length * 7; i++) {
       const day = addDays('2026-12-24', i);
       const three = threeOf(day, GAMES);
       expect(new Set(three).size).toBe(3);
@@ -237,9 +239,42 @@ describe('what the games say', () => {
     for (let seed = 1; seed <= 3; seed++) expect(play(seed, true)).toBeGreaterThan(play(seed, false) + 30);
   });
 
+  it('だれの かげ？: all seven come in however the finger holds, and only a door that lets go too early pinches', () => {
+    const lines = new Set<string>();
+    for (let seed = 1; seed <= 40; seed++) {
+      expect(new Set(door.lineUp(seed)).size).toBe(door.ROUND);
+      for (const kind of ['calm', 'short', 'always'] as const) {
+        const w: any = door.open(seed);
+        const r = door.dice(seed * 3);
+        let shut = 0;
+        while (!w.over && w.t < 60) {
+          if (kind === 'calm') w.down = w.ph === 'wait' || w.ph === 'pass';
+          else if (kind === 'always') w.down = !(w.lock && w.ph === 'wait'); // let go only when asked to
+          else if ((shut -= 1 / 60) < 0) [w.down, shut] = [!w.down, (w.down ? 0.2 : 0.7) + r()];
+          door.step(w, 1 / 60);
+          w.events.length = 0;
+        }
+        expect(w.over, `${seed} ${kind} ${w.order[w.i]}`).toBe(true);
+        expect(w.seen).toEqual(w.order);
+        if (kind !== 'short') expect(w.pinched).toEqual({});
+        const s = doorSaid.said({ order: w.order, pinched: w.pinched, seed } as any)!;
+        fits(s, 'jidou-door');
+        lines.add(s);
+      }
+    }
+    expect(lines.size).toBeGreaterThan(12);
+    // A finger that never lets go: the door shuts by itself, so that the next shadow can be seen, and waits.
+    const w: any = door.open(1);
+    for (let i = 0; i < 1500; i++) {
+      w.down ||= w.ph === 'wait';
+      door.step(w, 1 / 60);
+    }
+    expect([w.i, w.ph, w.door]).toEqual([1, 'wait', 0]);
+  });
+
   it('is sent by every game of the page, with a picture', () => {
     for (const slug of GAMES) {
-      const js = readFileSync(`public/play/${slug}/game.js`, 'utf8');
+      const js = readFileSync(`public/play/${slug}/${slug === 'jidou-door' ? 'kids' : 'game'}.js`, 'utf8');
       expect(js, slug).toMatch(/postMessage\(\{ type: 'arcade:result', slug: SLUG, text: kids, kids, image \}/);
       expect(existsSync(`public/kodomo/${slug}.jpg`), slug).toBe(true);
     }
