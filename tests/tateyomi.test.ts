@@ -13,8 +13,8 @@ const at = (text: string, word: string, width: number) => {
 };
 
 describe('たてに読むと', () => {
-  it('has twelve letters, and each says its words down a column at one width', () => {
-    expect(LETTERS).toHaveLength(12);
+  it('has fifteen letters, and each says its words down a column at one width', () => {
+    expect(LETTERS).toHaveLength(15);
     for (const L of LETTERS)
       for (const { w, width } of L.words) {
         expect(width).toBeGreaterThanOrEqual(MIN);
@@ -56,5 +56,14 @@ describe('たてに読むと', () => {
     turns[6] = 2; // this letter has two words
     expect(count(turns)).toBe(2);
     expect(count([])).toBe(0);
+  });
+
+  it('lets who has read them all go on with the letters that came later', () => {
+    const line = html.match(/const firstNew = (.*);/)![1];
+    const first = (saved: unknown) => new Function('LETTERS', 'saved', `return (${line})(saved)`)(LETTERS, saved);
+    expect(first({ cleared: true })).toBe(7); // there were eight
+    expect(first({ cleared: true, of: 12 })).toBe(11);
+    expect(first({ cleared: true, of: LETTERS.length })).toBe(0);
+    expect(first(null)).toBe(0);
   });
 });

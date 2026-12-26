@@ -522,14 +522,14 @@ export function paint(c, g, v, back, t) {
     c.scale(s * z, s * z);
     P(c, INK, (q) => (q.arc(0, 0, 0.62, 0, 7), q.moveTo(-0.28, 0.4), q.lineTo(0, 1.02), q.lineTo(0.28, 0.4)));
     P(c, k.torn ? HOT : '#fff', (q) => (q.arc(0, 0, 0.5, 0, 7), q.moveTo(-0.17, 0.4), q.lineTo(0, 0.8), q.lineTo(0.17, 0.4)));
-    if (k.torn) {
+    if (k.torn && group.length > 1) {
       // はなれた列は、赤い ふきだしに 人数（数字だけだと、のこり時間に見えた）
       c.fillStyle = '#fff';
       c.font = "400 0.46px 'Maigo', sans-serif";
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.fillText(`${group.length}人`, 0, 0.03);
-    } else P(c, '#3aa8e6', (q) => (q.moveTo(0, -0.34), q.quadraticCurveTo(0.32, 0.05, 0.2, 0.2), q.arc(0, 0.12, 0.22, 0.3, Math.PI - 0.3), q.quadraticCurveTo(-0.32, 0.05, 0, -0.34)));
+    } else P(c, k.torn ? '#fff' : '#3aa8e6', (q) => (q.moveTo(0, -0.34), q.quadraticCurveTo(0.32, 0.05, 0.2, 0.2), q.arc(0, 0.12, 0.22, 0.3, Math.PI - 0.3), q.quadraticCurveTo(-0.32, 0.05, 0, -0.34)));
     c.restore();
   }
   if (g.frozen) {

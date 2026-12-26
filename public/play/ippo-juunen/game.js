@@ -121,7 +121,7 @@ function paint(x, geo, now, k) {
   map(x, geo, { p, s, was: move?.was ?? after?.was, k: after ? Math.min(1, (now - after.t0) / 260) : k, year: year() + (after?.years ?? 0), edges: edges(), me, friend, meet, dots: free, t: now / 1000, still });
   if (move && !still) seasons(x, geo, k);
   x.drawImage(sky, 0, 0, geo.W, geo.H);
-  if (phase === 'walk' && !move) counts(x, p, geo, s);
+  if (phase === 'walk' && !move) counts(x, p, geo, s, mode?.kind === 'stage' && mode.i < 2);
   if (arrow && phase === 'walk' && !move) point(x, geo, now);
   if (voice && now < voice.until && (!move || k > 0.75)) say(x, geo, voice.text, meet ? meet.x : geo.at(voice.at).x, geo.at(voice.at).y - geo.c * (voice.up ?? 0.42));
 }
@@ -215,7 +215,7 @@ function walk(to) {
   if (cut.length) sfx.tree();
   if (got) sfx.gift();
   const era = eraOf(year());
-  const told = got ? 'みやげをひろった。' : spans.length ? line(BRIDGE) : cut.length ? line(WOOD) : built.length ? line(HOUSE[era]) : to === from ? line(WAIT) : '';
+  const told = got ? '桃をひろった。' : spans.length ? line(BRIDGE) : cut.length ? line(WOOD) : built.length ? line(HOUSE[era]) : to === from ? line(WAIT) : '';
   voice = null;
   if (told) tellNote(told);
   steps++;
@@ -227,9 +227,9 @@ function land() {
   dirty = true;
   if (arrived(p, s)) return win();
   const lost = lostGift(p, s);
-  if (lost >= 0) return stuck('みやげの上に家が建った', '桃は、30年は待ってくれる。');
+  if (lost >= 0) return stuck('桃の上に家が建った', '桃は、30年は待ってくれる。');
   if (closed()) return stuck('まわりがぜんぶ町になった', 'もうどこへも出られない。');
-  if (s.at === p.goal) voice = { text: 'みやげがまだある', at: s.at, up: 0.5, until: performance.now() + 2200 };
+  if (s.at === p.goal) voice = { text: '桃がまだある', at: s.at, up: 0.5, until: performance.now() + 2200 };
   teach();
   if (wish !== null) {
     const to = wish;
@@ -551,7 +551,7 @@ function start(m) {
   $('sheet').hidden = $('end').hidden = true;
   $('tools').hidden = $('note').hidden = false;
   $('where').textContent = m.kind === 'stage' ? `${m.i + 1}つめの土地` : '今日の道';
-  tellNote((m.kind === 'stage' && NOTE[m.i]) || (p.q.y > 2026 ? 'ずっと先の年の話。友だちの所へ。' : p.gifts.length ? 'みやげをひろって、友だちの所へ。' : '友だちの所へ。'));
+  tellNote((m.kind === 'stage' && NOTE[m.i]) || (p.q.y > 2026 ? 'ずっと先の年の話。友だちの所へ。' : p.gifts.length ? '桃をひろって、友だちの所へ。' : '友だちの所へ。'));
   hud();
   fit();
   view.focus({ preventScroll: true });

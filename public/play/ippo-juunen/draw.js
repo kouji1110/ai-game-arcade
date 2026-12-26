@@ -699,8 +699,8 @@ export function map(g, geo, v) {
   }
   if (v.meet) together(g, c, v);
 }
-/** あと何歩で変わるか: 家と、森が切られるのは朱、橋は青 */
-export function counts(g, p, geo, s) {
+/** あと何歩で変わるか: 家と、森が切られるのは朱、橋は青。say: はじめの2つの土地では、数字だけでなく「あと2歩」と書く */
+export function counts(g, p, geo, s, say) {
   const { c, at } = geo;
   const size = Math.max(13, c * 0.17);
   g.textAlign = 'center';
@@ -717,11 +717,14 @@ export function counts(g, p, geo, s) {
     g.strokeStyle = '#fffaf0';
     g.lineWidth = 2;
     g.beginPath();
-    g.arc(x, y, size * 0.72, 0, TAU);
+    const text = `${say ? 'あと' : ''}${cut ? 1 : BUILD - s.n[i]}${say ? '歩' : ''}`;
+    const w = say ? g.measureText(text).width / 2 + size * 0.45 : size * 0.72;
+    const mid = say ? a.x : x;
+    g.roundRect(mid - w, y - size * 0.72, w * 2, size * 1.44, size * 0.72);
     g.fill();
     g.stroke();
     g.fillStyle = '#fffaf0';
-    g.fillText(String(cut ? 1 : BUILD - s.n[i]), x, y + size * 0.04);
+    g.fillText(text, mid, y + size * 0.04);
   });
 }
 /** 10年ぶんの四季が、さっと通る */

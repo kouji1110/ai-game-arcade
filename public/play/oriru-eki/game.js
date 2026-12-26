@@ -1,7 +1,8 @@
 import { HALT, LEG, MINE, SEATS, STOPS, WEEK, begin, go, makeWeek, peek, points, rest, step, taken, telling } from './logic.js';
-import { DAYS, HAS, MORNING, OTHER, satLine } from './words.js';
+import { DAYS, HAS, MORNING, NAP, OTHER, THANKS, napLine, satLine } from './words.js';
 import { LOOKS, person } from './people.js';
-import { at, draw, fit } from './train.js';
+import { at, draw, fit, headTop } from './train.js';
+import { NAP_HALT, NEED, beginNap, makeNaps, napPoints, rouse, stepNap } from './nap.js';
 import { run, sfx, sound } from './sound.js';
 import { makeFinale } from './saturday.js';
 
@@ -29,6 +30,7 @@ const write = (k, v) => {
   }
 };
 const ok = (list) => (Array.isArray(list) ? list.filter((n) => Number.isInteger(n) && n >= 0 && n <= 6).slice(0, 5) : []);
+const naps = (list) => (Array.isArray(list) ? list.filter((n) => Number.isInteger(n) && n >= 0 && n <= 12).slice(0, 5) : []);
 const save = (() => {
   const d = read(`${SLUG}:save`) ?? {};
   return {
@@ -38,6 +40,8 @@ const save = (() => {
     best: Number.isInteger(d.best) ? d.best : 0, // はじめの1週間
     other: d.other && Number.isInteger(d.other.seed) ? { seed: d.other.seed, pts: ok(d.other.pts), seen: Array.isArray(d.other.seen) ? d.other.seen.slice(0, 5) : [] } : null,
     top: Number.isInteger(d.top) ? d.top : 0, // 別の車両
+    // みんなを起こす。seed 0 は、いつもの電車の人たち
+    nap: d.nap && Number.isInteger(d.nap.seed) ? { seed: d.nap.seed, pts: naps(d.nap.pts), late: Array.isArray(d.nap.late) ? d.nap.late.filter((x) => typeof x === 'string').slice(0, 12) : [], top: Number.isInteger(d.nap.top) ? d.nap.top : 0 } : null,
   };
 })();
 sound.on = read(`${SLUG}:muted`) !== true;
@@ -45,7 +49,8 @@ const sum = (l) => l.reduce((a, b) => a + b, 0);
 function keep() {
   write(`${SLUG}:save`, save);
   const best = Math.max(save.top, save.best);
-  if (best) write(`arcade:record:${SLUG}`, { label: `1週間で${best}駅すわった`, updatedAt: Date.now() });
+  const label = best ? `1週間で${best}駅すわった` : save.nap?.top ? `5日で${save.nap.top}人起こした` : '';
+  if (label) write(`arcade:record:${SLUG}`, { label, updatedAt: Date.now() });
 }
 
 /* ---- いま ---- */
@@ -96,6 +101,131 @@ function known(other, day) {
   const seen = (other ? save.other.seen : save.seen) ?? [];
   return Object.fromEntries(seen.slice(0, day).flatMap((d) => Object.entries(d ?? {})).map(([id, at]) => [id, STOPS[at]]).filter(([, t]) => t));
 }
+/* ---- みんなを起こす ---- */
+function startNap() {
+  if (!save.nap || save.nap.pts.length >= 5) save.nap = { seed: save.nap ? 1 + Math.floor(Math.random() * 1e6) : 0, pts: [], late: [], top: save.nap?.top ?? 0 };
+  const day = save.nap.pts.length;
+  sfx.start();
+  closeSheet();
+  mode = { nap: true, day };
+  finale = null;
+  app.dataset.screen = 'play';
+  s = beginNap(makeNaps(save.nap.seed).days[day], day, save.nap.late);
+  look = newLook(day);
+  first = day === 0 && !read(`${SLUG}:naprules`) ? 10 : 0;
+  ending = 0;
+  told = false;
+  hurry(false);
+  $('fast').hidden = first > 0;
+  $('where').textContent = `${day + 1}日め`;
+  say(NAP[day]);
+  $('spots').hidden = false;
+  resize();
+  route();
+  spots();
+  held = false;
+  last = 0;
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(frame);
+}
+/** ふきだし。返事があれば、寝言より先 */
+const bubbles = [...document.querySelectorAll('.mumble')];
+function talks() {
+  bubbles.forEach((b, k) => {
+    let show = null;
+    if (s?.nap && app.dataset.screen === 'play' && $('sheet').hidden) {
+      const t = s.talk[k];
+      // 起こしている人の寝言は、輪にゆずる
+      if (t && s.seats[t.seat] === t.who && !(s.aim && s.me.to === t.seat)) show = { seat: t.seat, text: `……${t.text}`, cls: '' };
+      let when = 2.6;
+      for (const i of [0, 1, 2].map((n) => n + k * 3)) {
+        const p = s.seats[i];
+        if (!p || p.state === 'zzz' || p.since > when) continue;
+        when = p.since;
+        const text = p.state === 'huh' ? (p.id === 'hon' ? 'まだです。おはようございます' : `まだです。${STOPS[Math.min(7, p.to)]}まで`) : p.state === 'oh' ? `えっ、${STOPS[p.to]}は？` : THANKS[(i + s.leg) % THANKS.length];
+        show = { seat: i, text, cls: p.state === 'huh' ? 'sorry' : 'awake' };
+      }
+    }
+    b.hidden = !show;
+    if (!show) return;
+    if (b.textContent !== show.text) b.textContent = show.text;
+    b.className = `mumble ${show.cls}`;
+    const W = canvas.clientWidth;
+    const half = Math.min(W / 2, 320 * stage.s + 60);
+    b.style.maxWidth = `${half - 14}px`;
+    const x = at(show.seat) * stage.s;
+    const w = b.offsetWidth / 2;
+    const lo = W / 2 - half + 7 + w + k * half;
+    const cx = Math.max(lo, Math.min(lo + half - 14 - w * 2, x));
+    b.style.left = `${cx}px`;
+    b.style.top = `${headTop() * stage.s - 15}px`;
+    b.style.setProperty('--tail', `${Math.max(-w + 16, Math.min(w - 16, x - cx))}px`);
+  });
+}
+function pressNap(i) {
+  if (first === 11 && i !== 3) return;
+  if (!rouse(s, i)) return s.sorry > 0 ? sfx.no() : undefined;
+  if (first === 11) {
+    first = 12;
+    FirstHand.hide();
+    write(`${SLUG}:naprules`, 1);
+    $('fast').hidden = false;
+    say('');
+  }
+  hurry(false);
+  sfx.step();
+  spots();
+}
+function onNap(e) {
+  if (e.what === 'arrive') { sfx.door(); say(`${STOPS[e.at]}に着いた。`); }
+  if (e.what === 'woke') { sfx.sit(); say(`${nameOf(e.who)}が起きた。`); }
+  if (e.what === 'wrong') { sfx.no(); say('人ちがい。すみません……。'); }
+  if (e.what === 'oh') say(`${nameOf(e.who)}は寝すごした。`);
+  if (e.what === 'left') look.leaving.push({ id: e.who.id, has: e.who.has, seat: e.seat, dir: e.seat < 3 ? -1 : 1, k: 0 });
+  if (e.what === 'sit') look.enter[e.seat] = 0;
+  if (e.what === 'go') {
+    sfx.chime();
+    route();
+    say(first === 12 && s.leg === 2 ? `つぎは${STOPS[s.leg]}。学校の寝言を言う人は？` : s.leg === MINE ? 'つぎは中央。ここは、みんな自分で起きる。' : `つぎは${STOPS[s.leg]}。`);
+  }
+  if (e.what === 'end') ending = look.clock + 1.6;
+  spots();
+}
+function summaryNap() {
+  held = true;
+  const { day } = mode;
+  const n = napPoints(s);
+  const box = save.nap;
+  const all = s.good.length + s.missed.length;
+  box.pts[day] = n;
+  box.late = s.missed.filter((p) => !p.errand).map((p) => p.id);
+  const total = sum(box.pts);
+  const lastDay = day === 4;
+  const full = sum(NEED);
+  if (lastDay) box.top = Math.max(box.top, total);
+  keep();
+  sheet(`${s.good.length}人、起こせた`, '', [[lastDay ? 'もう5日、別の電車' : `${day + 2}日めへ`, startNap], ['ここまでにする', title]]);
+  const mid = document.createElement('div');
+  mid.innerHTML = `<div class="pts" aria-hidden="true">${Array.from({ length: all }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div><p>${napLine(s.good.length, all)}${s.wrong.length ? ` 人ちがいが${s.wrong.length}回で、${n}点。` : ''}${day ? ` 合わせて${total}点${lastDay ? `（いちばん多くて${full}点）` : ''}。` : ''}</p>`;
+  const row = (title, list) => {
+    if (!list.length) return;
+    const h = document.createElement('h3');
+    h.textContent = title;
+    const faces = document.createElement('div');
+    faces.className = 'faces';
+    faces.append(...list);
+    mid.append(h, faces);
+  };
+  row('寝すごした人（降りる駅）', s.missed.map((p) => figure(p, STOPS[p.at], 'unseen')));
+  row('起こせた人（同じ持ちものの日は、いつもここ）', s.good.map((p) => figure(p, STOPS[p.at])));
+  $('card').insertBefore(mid, $('card').lastElementChild);
+  try {
+    const image = photo();
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: lastDay ? `降りる駅だけ知っている\nねている人を5日間起こして、${full}点のうち${total}点` : `降りる駅だけ知っている\n寝言をたよりに、${all}人のうち${s.good.length}人を起こせた`, ...(image ? { image } : {}) }, location.origin);
+  } catch {
+    /* ひとりで開いているとき */
+  }
+}
 function say(text, talk = false) {
   $('say').classList.toggle('talk', talk);
   $('say').textContent = text;
@@ -126,13 +256,14 @@ function spots() {
     b.style.cssText = `left:${(at(i) - 50) * S}px;width:${100 * S}px;top:${(stage.pole - 10) * S}px;height:${(stage.floor + 60 - stage.pole) * S}px`;
     const p = s.seats[i];
     const who = !p ? 'あいた席' : `${LOOKS[p.id]?.say || 'ねている人'}${p.has && HAS[p.has] ? `（${HAS[p.has]}）` : ''}`;
-    const state = s.me.to === i ? '。いまここ' : taken(s, i) ? '。人が立っている' : '';
+    const state = s.nap ? (p?.state === 'zzz' ? '。ねている' : '') : s.me.to === i ? '。いまここ' : taken(s, i) ? '。人が立っている' : '';
     if (b.getAttribute('aria-label') !== `${who}の前${state}`) b.setAttribute('aria-label', `${who}の前${state}`);
   });
 }
 function press(i) {
   if (finale) return finale.press(i);
   if (!s || s.over || s.sat || held) return;
+  if (s.nap) return pressNap(i);
   if (s.me.to === i) return;
   if (!go(s, i)) {
     sfx.no();
@@ -187,12 +318,18 @@ $('fast').onclick = () => {
 function tick(dt) {
   look.clock += dt;
   // はじめの日の2駅めは、だれの前に立つかを見せて、待つ
+  if (first === 10 && s.talk[1]?.t > 0.5) {
+    first = 11;
+    say('市場の夢を見ている。つぎの駅で降りる人だ。');
+    FirstHand.show({ at: () => $('spots').children[3], text: '押して起こす', y: 0.62, key: 4 });
+  }
+  if (first === 11) return;
   if (first === 2 && s.phase === 'ride' && s.t > 2.2) return;
   if (fast && s.phase !== 'ride') hurry(false);
   // すわってから見ているあいだと、「次の駅まで」を押したあとは、早送り
   for (let k = s.peek || fast ? 4 : 1; k > 0; k--) {
-    const events = s.over ? [] : step(s, dt);
-    for (const e of events) on(e);
+    const events = s.over ? [] : (s.nap ? stepNap : step)(s, dt);
+    for (const e of events) (s.nap ? onNap : on)(e);
     motion(dt);
     if (held) return;
   }
@@ -202,13 +339,15 @@ function tick(dt) {
   }
   if (ending && look.clock > ending) {
     ending = 0;
-    summary();
+    s.nap ? summaryNap() : summary();
   }
 }
 function motion(dt) {
   const ride = s.phase === 'ride' && !s.over;
   const t = s.t;
-  const speed = ride ? Math.min(1, t / 1.8, Math.max(0, (LEG - t) / 1.8)) : s.over ? Math.min(1, look.speed + dt * 0.5) : 0;
+  const LEN = s.long ?? LEG;
+  const STAY = s.nap ? NAP_HALT : HALT;
+  const speed = ride ? Math.min(1, t / 1.8, Math.max(0, (LEN - t) / 1.8)) : s.over ? Math.min(1, look.speed + dt * 0.5) : 0;
   const jolt = (speed - look.speed) / Math.max(dt, 0.001);
   look.sway += ((still ? 0 : -jolt * 0.5 + Math.sin(look.clock * 2.1) * 0.16 * speed) - look.sway) * Math.min(1, dt * 5);
   look.speed = speed;
@@ -217,14 +356,14 @@ function motion(dt) {
   if (s.phase === 'halt' && !s.over) { look.home = 0; look.stop = s.leg; }
   else if (s.over) look.home = look.home === null ? null : look.home - dt * look.speed * 1.4 < -1.1 ? null : look.home - dt * look.speed * 1.4;
   else if (t < 2.4) { look.home = -((t / 2.4) ** 2) * 1.1; look.stop = s.leg - 1; }
-  else if (t > LEG - 1.7) { look.home = ((LEG - t) / 1.7) ** 2 * 1.1; look.stop = s.leg; }
+  else if (t > LEN - 1.7) { look.home = ((LEN - t) / 1.7) ** 2 * 1.1; look.stop = s.leg; }
   else look.home = null;
   joint += speed * dt;
   if (joint > 1.05) { joint = 0; sfx.joint(); }
-  look.door = s.phase === 'halt' && !s.over ? Math.max(0, Math.min(1, t / 0.3, (HALT - t) / 0.4)) : Math.max(0, look.door - dt * 2);
+  look.door = s.phase === 'halt' && !s.over ? Math.max(0, Math.min(1, t / 0.3, (STAY - t) / 0.4)) : Math.max(0, look.door - dt * 2);
   s.seats.forEach((p, i) => {
     look.told[i] = telling(s, p) ? look.told[i] + dt : 0;
-    look.rise[i] = s.phase === 'halt' && s.up?.[i] ? Math.max(0, Math.min(1, (t - 0.12) / 0.5)) : 0;
+    look.rise[i] = s.phase === 'halt' && s.up?.[i] ? Math.max(0, Math.min(1, ((p?.out ?? t) - 0.12) / 0.5)) : 0;
     look.enter[i] = Math.min(1, (look.enter[i] ?? 1) + dt * 2.6);
   });
   for (const a of look.leaving) a.k += dt / 1.5;
@@ -296,6 +435,7 @@ function paint() {
   if (finale?.paint) finale.paint();
   else draw(g, s, look);
   g.restore();
+  talks();
   run(held ? 0 : look.speed);
 }
 
@@ -458,7 +598,7 @@ function closeSheet() {
 }
 $('sheet').onclick = (ev) => { if (ev.target === $('sheet') && app.dataset.screen === 'title') closeSheet(); };
 function help() {
-  sheet('遊び方', `<ul class="help"><li>つり革を押すと、その席の前へ行く。前の人が降りたら、すわれる。早くすわるほど点が多い。</li><li>降りる駅は人ごとに決まっている。きのう見た人はきょうも同じ駅で降りる。</li><li>いつもとちがう物を持っている人は、ちがう駅で降りる。花たばなら病院、つりざおなら港、旅行かばんなら、遠くまで。</li><li>降りる人は少し前にかばんを持つ。顔を上げるだけの人は、降りないかもしれない。</li><li>ほかの人も席をねらっている。すわってねむると、そのあとに降りた人は見られない。うす目で見ていると、点は半分。</li><li>立つ所を決めたら、右上の「≫」で、次の駅まで早く進む。</li></ul><p class="keys">キーボード: ← → で動く（1〜6 でも）／Esc はじめの画面へ／M 音</p>`);
+  sheet('遊び方', `<ul class="help"><li>つり革を押すと、その席の前へ行く。前の人が降りたら、すわれる。早くすわるほど点が多い。</li><li>降りる駅は人ごとに決まっている。きのう見た人はきょうも同じ駅で降りる。</li><li>いつもとちがう物を持っている人は、ちがう駅で降りる。花たばなら病院、つりざおなら港、旅行かばんなら、遠くまで。</li><li>降りる人は少し前にかばんを持つ。顔を上げるだけの人は、降りないかもしれない。</li><li>ほかの人も席をねらっている。すわってねむると、そのあとに降りた人は見られない。うす目で見ていると、点は半分。</li><li>立つ所を決めたら、右上の「≫」で、次の駅まで早く進む。</li></ul><h3>みんなを起こす</h3><ul class="help"><li>みんなねている。つぎの駅で降りる人を、着く前に押して起こす。</li><li>寝言が、その人の降りる駅の手がかり。いつもとちがう物を持っていたら、その用事の駅。</li><li>人ちがいは1点ひく。どこの人か分からない寝言は、中央まで行く人。</li></ul><p class="keys">キーボード: ← → で動く（1〜6 でも）／Esc はじめの画面へ／M 音</p>`);
 }
 function fresh() {
   save.other = { seed: 1 + Math.floor(Math.random() * 1e6), pts: [], seen: [] };
@@ -478,6 +618,8 @@ function title() {
   const o = save.other?.pts.length ?? 0;
   $('otherNote').textContent = o && o < 5 ? `つづき ${o + 1}日め` : save.top ? `さいこう ${save.top}駅` : '降りる駅がみんなちがう';
   $('goWeek').hidden = !save.end;
+  const w = save.nap?.pts.length ?? 0;
+  $('napNote').textContent = w && w < 5 ? `つづき ${w + 1}日め` : save.nap?.top ? `さいこう ${save.nap.top}点` : '寝言で駅をあてる';
 }
 function memoShown() {
   $('memo').textContent = memoOn ? 'おぼえ書き 入' : 'おぼえ書き 切';
@@ -503,6 +645,7 @@ $('go').onclick = () => {
   else start(false, save.pts.length);
 };
 $('goOther').onclick = () => (save.other && save.other.pts.length < 5 ? start(true, save.other.pts.length) : fresh());
+$('goNap').onclick = startNap;
 $('goWeek').onclick = record;
 $('goHelp').onclick = help;
 $('home').onclick = () => { closeSheet(); title(); };
@@ -527,5 +670,5 @@ new ResizeObserver(() => { if (app.dataset.screen === 'play' && s) { resize(); s
 document.addEventListener('visibilitychange', () => { last = 0; if (document.hidden) run(0); });
 shown();
 title();
-if (query.has('look')) window.look = { start, saturday, state: () => s, record, skip: (n) => { for (let i = 0; i < n * 20; i++) tick(0.05); } };
+if (query.has('look')) window.look = { startNap, start, saturday, state: () => s, record, skip: (n) => { for (let i = 0; i < n * 20; i++) tick(0.05); } };
 if (query.has('day')) start(false, Number(query.get('day')) - 1);

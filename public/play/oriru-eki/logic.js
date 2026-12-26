@@ -48,7 +48,7 @@ export function begin(plan) {
 
 /** したくをしているか。0 していない、1 顔を上げてしまうだけ、2 かばんも持つ */
 export function telling(s, p) {
-  if (!p || s.phase !== 'ride') return 0;
+  if (s.nap || !p || s.phase !== 'ride') return 0;
   const left = LEG - s.t;
   if (left > TELL[p.way]) return 0;
   if (p.to === s.leg) return 2;

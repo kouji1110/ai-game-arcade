@@ -449,7 +449,7 @@
         </div>
         <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
         <div class="poster-menu">
-          <button class="poster-btn main" id="goPlay"><b id="goName">はじめる</b><span id="goSub">全12通</span></button>
+          <button class="poster-btn main" id="goPlay"><b id="goName">はじめる</b><span id="goSub">全15通</span></button>
           <div class="poster-row">
             <button class="poster-link" id="goHelp">遊び方</button>
             <button class="poster-link" id="restartBtn" hidden>はじめから</button>
@@ -495,7 +495,7 @@
 
       <section id="end" class="screen sans">
         <div class="no" style="color: #5b5e6a; font-weight: 800">ぜんぶ読みました</div>
-        <h1 id="endH" tabindex="-1">12通の本音</h1>
+        <h1 id="endH" tabindex="-1">15通の本音</h1>
         <p class="lead" id="endLead"></p>
         <div class="list" id="endList"></div>
         <div class="end-buttons">
@@ -609,6 +609,28 @@
           text: '今年は、じっとがまんの年。三つ目の星が南に出る月はお金を大切にしまってください。恋人は、きっと近くにいます。となりの町の人でしょう。',
           words: [{ w: 'じつはてきとう', width: 10 }],
           after: '料金は3000円。恋人のところだけ、当たった。',
+        },
+        {
+          who: '姉の部屋の、はり紙',
+          ask: 'たてに、もうおそい注意が1つ（6文字）',
+          text: 'あんたは、また入ってきて、机の上にあるものを、よくさわる。さむいのにご苦労なことで。姉より',
+          words: [{ w: 'たてによむな', width: 7 }],
+          most: 10,
+          after: '次の日、はり紙は横書きが1行だけになっていた。「入るな」',
+        },
+        {
+          who: 'じいちゃんのお年玉ぶくろ',
+          ask: 'たてに、ふたりの秘密が1つ（7文字）',
+          text: 'かずまへ、おとしだまをあげる。なにに使うかは、なやむとよい。いまは、さむいし、春にいっしょに歩こう。じいより',
+          words: [{ w: 'ままにないしょ', width: 7 }],
+          after: 'かずまが大きな声でたてに読んだので、すぐにばれた。',
+        },
+        {
+          who: '幹事から、宴会のお知らせ',
+          ask: 'たてに、幹事の悩みが1つ（7文字）',
+          text: 'みなさん、おつかれさまです。もういくつ寝ると宴会、ひさしぶりに全員、たっぷり飲んでおどり、うたい、幹事がなんとかします。はい、では土曜に。',
+          words: [{ w: 'かいひたりない', width: 9 }],
+          after: '土曜日、全員が500円玉を1枚ずつ多く持ってきた。',
         },
         {
           who: 'さいごの手紙',
@@ -1229,16 +1251,16 @@
       });
 
       // ---- screens ----
-      /** 8通だったころに読み終えた人は、あとから届いた手紙（さいごの1通の前に足した）から始められる。 */
-      const FIRST_NEW = 7;
-      const readEight = (saved) => Boolean(saved && saved.cleared && !saved.of);
+      /** 前に読み終えた人は、あとから届いた手紙（いつも、さいごの1通の前に足す）から始められる。of は、読み終えたときの通数（なければ8通） */
+      const firstNew = (saved) => (saved && saved.cleared && (saved.of || 8) < LETTERS.length ? (saved.of || 8) - 1 : 0);
       function begin(fresh) {
         const saved = load();
-        if (!fresh && readEight(saved)) {
+        const newer = firstNew(saved);
+        if (!fresh && newer) {
           hints = 0;
-          done = Array.from({ length: FIRST_NEW }, (_, i) => i);
+          done = Array.from({ length: newer }, (_, i) => i);
           turns = [];
-          startLetter(FIRST_NEW);
+          startLetter(newer);
         } else if (!fresh && saved && !saved.cleared && saved.stage > 0) {
           hints = saved.hints || 0;
           done = Array.isArray(saved.done) ? saved.done : [];
@@ -1254,9 +1276,9 @@
       function toTitle(fromUser) {
         const saved = load();
         const resume = saved && !saved.cleared && saved.stage > 0;
-        const fresh = readEight(saved);
+        const fresh = firstNew(saved);
         document.getElementById('goName').textContent = resume || fresh ? 'つづきから' : 'はじめる';
-        document.getElementById('goSub').textContent = resume ? `${saved.stage + 1}通目` : fresh ? `新しい手紙が${LETTERS.length - 1 - FIRST_NEW}通` : `全${LETTERS.length}通`;
+        document.getElementById('goSub').textContent = resume ? `${saved.stage + 1}通目` : fresh ? `新しい手紙が${LETTERS.length - 1 - fresh}通` : `全${LETTERS.length}通`;
         document.getElementById('restartBtn').hidden = !resume && !fresh;
         show('title');
         if (fromUser === true) focusEl(document.getElementById('goPlay'));

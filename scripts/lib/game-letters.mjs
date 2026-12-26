@@ -39,7 +39,7 @@ const AFTER = {
 export const GAME_LETTERS = [
   { slug: 'kitta-hito', file: 'cream', font: 'mochiy-pop-one', weight: 400, from: ['index.html', 'game.js', 'logic.js', 'cakes.js'] },
   { slug: 'tateyomi', file: 'tegami', font: 'shippori-mincho-b1', weight: 500, more: letterTexts()[0] },
-  // Only what the four later letters need besides: fetched when one of them is opened.
+  // Only what the seven later letters need besides: fetched when one of them is opened.
   { slug: 'tateyomi', file: 'tegami-b', licence: 'tegami', font: 'shippori-mincho-b1', weight: 500, more: letterTexts()[1] },
   { slug: 'hikitsugi-memo', file: 'pen', licence: 'title', font: 'yusei-magic', weight: 400, from: ['logic.js'], more: `${ALL_KANA.replace(/[ぁぃぅぇぉゎゐゑヮヰヱヂヅ]/g, '')}0123456789ー、。「」引継次自分書眠仕事始終忘結果起時間合言葉入公開直見閉持` },
   { slug: 'sekigae', file: 'chalk', font: 'yusei-magic', weight: 400, from: ['index.html', 'game.js', 'sheets.js', 'logic.js', 'kit.js', 'slate.js'] },
@@ -88,7 +88,7 @@ export const GAME_LETTERS = [
   { slug: 'zenbu-ka', file: 'boku', font: 'yuji-boku', weight: 400, more: 'いうえかがきくけこさすせぞただちっつてとなにねのはひびぴぽまみむめもらりるれをんー' },
   { slug: 'zenbu-ka', file: 'toku', font: 'kaisei-tokumin', weight: 800, more: ' 0123456789DFP、あいうえおかがきぎくぐけげこさしじすずせそただちっつづてでとどなにぬねのはばひびぴふぶへぼまみむめもゃゅゆょよらりるれろわをんオカスツナピホマミメモレー一上中乗人今何傘先円出切列初刷前勝十印右合図地場夜大守宝寝工左差度待思所手方日来枚橋止残気池町画留目相知空立答絵緑耳聞落葉行見言読負買起足跳追遊部長雪青面音顔駅' },
   { slug: 'kono-ashi', file: 'ami', font: 'dotgothic16', weight: 400, more: said('kono-ashi', ['index.html', 'game.js', 'words.js', 'days.js']) },
-  { slug: 'oriru-eki', file: 'eki', font: 'm-plus-1', weight: 900, more: said('oriru-eki', ['index.html', 'game.js', 'logic.js', 'words.js', 'train.js', 'people.js', 'saturday.js']) },
+  { slug: 'oriru-eki', file: 'eki', font: 'm-plus-1', weight: 900, more: said('oriru-eki', ['index.html', 'game.js', 'logic.js', 'words.js', 'train.js', 'people.js', 'saturday.js', 'nap.js']) },
   { slug: 'ippo-juunen', file: 'kaisei', font: 'kaisei-tokumin', weight: 800, more: said('ippo-juunen', ['index.html', 'game.js', 'words.js']) + '+' },
   { slug: 'mochi-wo-kaesu', file: 'mochi', font: 'mochiy-pop-one', weight: 400, more: said('mochi-wo-kaesu', ['index.html', 'game.js', 'logic.js', 'words.js']) + '+cm：' },
   { slug: 'uri-nokori', file: 'pop', font: 'yusei-magic', weight: 400, more: said('uri-nokori', ['index.html', 'game.js', 'goods.js', 'logic.js', 'draw.js']) + ',+' },
@@ -171,7 +171,7 @@ function letterTexts() {
   const html = readFileSync(join(import.meta.dirname, '../../public/play/tateyomi/index.html'), 'utf8');
   const said = [...html.matchAll(/^\s*(?:who|text): '(.*)',$/gm)].map((m) => m[1]);
   const at = said.findIndex((t) => t.startsWith('部下から'));
-  const later = said.splice(at, 8);
+  const later = said.splice(at, 14);
   const first = said.join('') + '8通の本音0123456789';
   return [first, [...new Set(later.join(''))].filter((c) => !first.includes(c)).sort().join('')];
 }

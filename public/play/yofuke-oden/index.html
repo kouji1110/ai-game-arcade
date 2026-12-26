@@ -713,7 +713,7 @@
             sfx.arrive();
             announceRegular(e.seat);
           } else if (e.t === 'draw' && e.lost) {
-            floatText('カードが' + e.lost + '枚あふれた（持てるのは' + HAND_MAX + '枚まで）', 300, SC.guide, C.snow, 22, 1.6, 0, 'lost');
+            floatText('カードが' + e.lost + '枚あふれた（持てるのは' + HAND_MAX + '枚まで）', 300, leading ? SC.guide - 96 : SC.guide, C.snow, 22, 1.6, 0, 'lost');
           }
         }
         first.turned(S, ev);
@@ -1192,8 +1192,11 @@
       }
 
       // ---- はじめての夜の1行と、指（first-night.js） ----
+      let leading = false; // 札の上に、1行が出ているか
       function drawLead(tm) {
-        const g = mode === 'play' && !talking && !asking ? first.now(S, selCard, kbd, cursor) : null;
+        // だれに出すかは、選ぶまで聞きつづける（具の上の小さい字だけだと、故障に見えた）
+        const g = mode !== 'play' || talking ? null : asking ? { msg: 'だれに出す？　お客をおして' } : first.now(S, selCard, kbd, cursor);
+        leading = !!g;
         const dpr = window.devicePixelRatio || 1;
         const css = (n) => (n * scale) / dpr;
         if (!g) return first.show(null);
