@@ -20,6 +20,9 @@ const arrow = (d: string, tip: P, turn: number, w = 6, c = INK) =>
   `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><path d="M-13 -10L2 0L-13 10" transform="translate(${tip[0]} ${tip[1]}) rotate(${turn})" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const word = (x: number, y: number, s: number, t: string, f = INK) => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" fill="${f}">${t}</text>`;
 const box = (x: number, y: number, w: number, h: number, f: string, r = 8) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${EDGE}/>`;
+/** A daikon hanging by its leaves from (x, y), about a hundred long; `fat` less than 1 when it has dried. */
+const radish = (x: number, y: number, turn = 0, k = 1, line = INK, fat = 1) =>
+  `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${k})"><path d="M0 0Q-15 -14 -17 -24M0 0V-26M0 0Q15 -14 17 -24" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M${-16 * fat} 6Q0 -6 ${16 * fat} 6C${24 * fat} 30 ${22 * fat} 62 ${15 * fat} 84Q${8 * fat} 98 0 108Q${-8 * fat} 98 ${-15 * fat} 84C${-22 * fat} 62 ${-24 * fat} 30 ${-16 * fat} 6Z" fill="${WHITE}" stroke="${line === GREY ? INK : line}" stroke-width="5" stroke-linejoin="round"/>${fat < 1 ? `<path d="M-5 30l9 6M-5 52l8 5" stroke="${INK}" stroke-width="3.500" stroke-linecap="round"/>` : ''}</g>`;
 const floor = (y = 140) => `<path d="M0 ${y}H240" stroke="${INK}" stroke-width="5"/>`;
 const grid = (n: number, m: number, draw: (col: number, row: number, i: number) => string) => Array.from({ length: n * m }, (_, i) => draw(i % n, Math.floor(i / n), i)).join('');
 const cross = (x: number, y: number, r: number, w = 10) => `<path d="M${x - r} ${y - r}L${x + r} ${y + r}M${x + r} ${y - r}L${x - r} ${y + r}" stroke="${INK}" stroke-width="${w}" stroke-linecap="round"/>`;
@@ -189,6 +192,11 @@ const KOMA: Record<string, readonly string[]> = {
     `<path d="M66 62Q52 146 74 146H166Q188 146 174 62Z" fill="${PALE}" ${EDGE}/><path d="M66 62q54 16 108 0" fill="none" ${EDGE}/>${card(120, 40, '318', WHITE, -8, 62, 48)}${word(120, 122, 21, '1〜1000')}`,
     `${floor()}${[['318', 34], ['95', 100], ['640', 166]].map(([t, x]) => card(x as number, 104, t as string, t === '95' ? WHITE : HI, 0, 58, 58)).join('')}${[34, 166].map((x) => `<path d="M${x - 14} 48q0-28 14-28t14 28l5 7h-38z" fill="${WHITE}" ${EDGE}/><circle cx="${x}" cy="62" r="4.500" fill="${INK}"/>`).join('')}${word(219, 116, 30, '…')}`,
     `${grid(10, 5, (c, r) => `<rect x="${22 + c * 20}" y="${20 + r * 18}" width="15" height="13" rx="2" fill="${WHITE}" stroke="${INK}" stroke-width="3"/>`)}${word(120, 146, 26, '100枚')}`,
+  ],
+  daikon: [
+    `${floor()}${[108, 158, 208].map((x, i) => radish(x, 30, i % 2 ? -3 : 3, 1.02)).join('')}${word(34, 74, 25, '水')}${word(34, 100, 21, '99%')}`,
+    `<path d="M0 0H240V16L228 28H0Z" fill="${INK}"/><path d="M14 44H226" stroke="${INK}" stroke-width="5"/>${[40, 88, 136, 184].map((x, i) => radish(x, 58, 0, 0.8, i % 2 ? GREY : INK)).join('')}${[64, 112, 160, 208].map((x, i) => `<path d="M${x} ${112 + (i % 2) * 12}q-8 13 0 16t0-16z" fill="${WHITE}" stroke="${INK}" stroke-width="3.500"/>`).join('')}`,
+    `${floor()}${[92, 130, 168].map((x, i) => radish(x, 30, i % 2 ? -7 : 6, 1.02, INK, 0.5)).join('')}${word(34, 74, 25, '水')}${word(34, 100, 21, '98%')}${word(216, 100, 40, '？')}`,
   ],
   ichimoji: [
     `${[['絵', 30, 26, 44, 56], ['文', 92, 44, 34, 38], ['音', 146, 14, 62, 68]].map(([t, x, y, w, h]) => `${box(x as number, y as number, w as number, h as number, WHITE, 4)}${word((x as number) + (w as number) / 2, (y as number) + (h as number) / 2 + 8, 22, t as string)}`).join('')}${floor(86)}${word(120, 132, 34, '48,213')}`,

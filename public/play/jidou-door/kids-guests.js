@@ -166,6 +166,83 @@ const DRAW = {
     P(g, 'M0 -190C8 -178 12 -170 0 -168S-10 -176 0 -190Z', '#d2925f');
     P(g, 'M0 -166C18 -178 42 -168 46 -152C28 -158 14 -152 0 -158C-14 -152 -28 -158 -46 -152C-42 -168 -18 -178 0 -166Z', '#fff');
   },
+  /* 影は きのこ。中は、かさを さした かえる */
+  kaeru(g, s) {
+    const hop = -Math.abs(Math.sin(s.walk * 6)) * 14;
+    const q = 1 - s.sq * 0.3;
+    g.save();
+    g.translate(0, hop);
+    // すその長い、白いかっぱ。影では、きのこのじく
+    P(g, 'M-44 0V-14H-6V0ZM44 0V-14H6V0Z', '#3f8f3f');
+    P(g, 'M-52 -8C-46 -50 -46 -90 -50 -124H50C46 -90 46 -50 52 -8Q0 4 -52 -8Z', '#fbf3dc');
+    P(g, 'M0 -100V-6', null, '#d9cba4', 4);
+    for (const y of [-72, -46, -20]) E(g, -10, y, 5, 5, '#e4483c');
+    // 顔は、かさのすぐ下。目は、かさの中にかくれぎみ
+    P(g, 'M-58 -132C-60 -172 60 -172 58 -132C54 -98 -54 -98 -58 -132Z', '#5bb04a');
+    for (const k of [-1, 1]) {
+      E(g, k * 34, -160, 19, 19, '#5bb04a');
+      eye(g, k * 34, -160, 13, s, k);
+    }
+    P(g, s.sq > 0.15 ? 'M-18 -122Q0 -132 18 -122' : 'M-34 -132Q0 -106 34 -132', null, INK, 5);
+    E(g, -44, -132, 8, 5, '#f39a92');
+    E(g, 44, -132, 8, 5, '#f39a92');
+    P(g, 'M40 -56V-190', null, '#7a5427', 7);
+    P(g, 'M22 -88Q30 -72 40 -80', null, '#efe3bd', 17);
+    E(g, 40, -82, 12, 11, '#5bb04a');
+    // かさ: 赤に白い水玉
+    g.save();
+    g.translate(0, -178);
+    g.scale(q, 1 + s.sq * 0.16);
+    P(g, 'M-138 8C-134 -84 -70 -120 0 -120S134 -84 138 8Q116 0 92 8Q69 0 46 8Q23 0 0 8Q-23 0 -46 8Q-69 0 -92 8Q-116 0 -138 8Z', '#e4483c');
+    P(g, 'M-46 8C-44 -60 -24 -104 0 -120C24 -104 44 -60 46 8', null, '#b5312a', 4);
+    for (const [x, y, r] of [[-96, -30, 13], [-66, -76, 12], [-20, -44, 14], [24, -86, 12], [66, -40, 14], [106, -16, 10], [-58, -12, 8], [22, -12, 9]]) E(g, x, y, r, r * 0.9, '#fff');
+    g.restore();
+    g.restore();
+  },
+  /* 影は ゆきだるま。中は、たまに のった ひつじ */
+  hitsuji(g, s) {
+    const roll = s.walk * 3.4;
+    const tip = Math.sin(s.t * 2.3) * 0.06;
+    g.save();
+    g.beginPath();
+    g.arc(0, -86, 86, 0, TAU);
+    g.fillStyle = '#3f8fd0';
+    g.fill();
+    g.clip();
+    g.translate(0, -86);
+    g.rotate(roll);
+    for (let i = 0; i < 6; i++) {
+      g.rotate(TAU / 6);
+      if (i % 2) continue;
+      P(g, 'M0 0L-46 -92H46Z', i ? '#ffd21f' : '#fff');
+    }
+    E(g, 0, 0, 17, 17, '#e4574c');
+    g.restore();
+    g.save();
+    g.translate(0, -166);
+    g.rotate(tip);
+    for (const k of [-1, 1]) P(g, `M${k * 20} -14V${6 + Math.sin(s.walk * 9 + k) * 4}`, null, '#4a3a44', 14);
+    g.fillStyle = '#fbf6ea';
+    g.beginPath();
+    for (let i = 0; i < 11; i++) {
+      const a = (i / 11) * TAU;
+      g.moveTo(Math.cos(a) * 46 + 22, -62 + Math.sin(a) * 42);
+      g.arc(Math.cos(a) * 46, -62 + Math.sin(a) * 42, 22, 0, TAU);
+    }
+    g.fill();
+    E(g, 0, -62, 52, 48, '#fbf6ea');
+    P(g, 'M-34 -44q8 10 17 0M18 -32q8 9 16 -1M-12 -22q7 8 15 0', null, '#d9cfb8', 4);
+    // 耳は横にねて、毛の中
+    P(g, 'M-32 -80C-54 -88 -60 -72 -50 -66C-42 -62 -34 -66 -30 -70ZM32 -80C54 -88 60 -72 50 -66C42 -62 34 -66 30 -70Z', '#4a3a44');
+    P(g, 'M-32 -84C-32 -108 32 -108 32 -84C32 -52 20 -40 0 -40S-32 -52 -32 -84Z', '#4a3a44');
+    for (const [x, y] of [[-20, -104], [0, -112], [20, -104]]) E(g, x, y, 15, 13, '#fbf6ea');
+    eye(g, -13, -76, 8, s, 1);
+    eye(g, 13, -76, 8, s, -1);
+    P(g, 'M-5 -58Q0 -54 5 -58M0 -56V-51', null, '#f4a9a0', 3.5);
+    P(g, 'M-24 -116L-18 -152H18L24 -116Q0 -106 -24 -116Z', '#e4574c');
+    P(g, 'M-23 -124Q0 -114 23 -124', null, '#ffd21f', 6);
+    g.restore();
+  },
   ahiru(g, s) {
     g.save();
     g.rotate(Math.sin(s.walk * 9) * 0.07);
@@ -330,7 +407,7 @@ const DRAW = {
   },
 };
 /** 横はば（1.0のとき。画面の外へ出るのに使う） */
-export const HALF = { neko: 90, kaiju: 150, noppo: 120, negi: 90, hebi: 60, ahiru: 80, zou: 210, kirin: 110, obake: 120, ari: 40, fuusen: 180 };
+export const HALF = { neko: 90, kaiju: 150, noppo: 120, negi: 90, hebi: 60, ahiru: 80, zou: 210, kirin: 110, obake: 120, ari: 40, fuusen: 180, kaeru: 140, hitsuji: 95 };
 
 export function guest(g, id, s, k = 0) {
   if (id === 'ahiru' && k > 0) return DRAW.hiyoko(g, s);

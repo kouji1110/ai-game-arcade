@@ -235,7 +235,13 @@ function threeHands(): string {
   };
   return `${ground('#1d3c8f')}${hand(0, 0)}${hand(120, 1)}${hand(240, 2)}`;
 }
+/** Daikon in a row under the eaves: nothing says what they weigh. */
+function eaves(): string {
+  const one = (x: number, f: string) => `<g transform="translate(${x} 62)"><path d="M0 0Q-20 -14 -22 -30M0 0V-32M0 0Q20 -14 22 -30" fill="none" stroke="#5d9440" stroke-width="10" stroke-linecap="round"/><path d="M-24 6Q0 -8 24 6C34 40 32 78 22 104Q12 120 0 132Q-12 120 -22 104C-32 78 -34 40 -24 6Z" fill="${f}"/></g>`;
+  return `${ground('#34502c')}<path d="M0 0H320V14L302 28H0Z" fill="${INK}"/><path d="M0 40H320" stroke="${INK}" stroke-width="5"/>${[40, 100, 160, 220, 280].map((x) => one(x, x === 160 ? HI : PALE)).join('')}`;
+}
 const ART: Record<string, () => string> = {
+  daikon: eaves,
   janken: threeHands,
   shikaru: rings10,
   ichimoji: drawers,

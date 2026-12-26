@@ -1,5 +1,5 @@
 /* こどもの えにっき（/kodomo/）に、この回を1文で書く。どれも、ほんとうにあったこと。 */
-const NAME = { neko: 'ねこ', kaiju: 'かいじゅう', noppo: 'たぬき', negi: 'おじいさん', hebi: 'へび', ahiru: 'あひる', zou: 'ぞう', kirin: 'きりん', ari: 'あり', fuusen: 'ふうせん' };
+const NAME = { neko: 'ねこ', kaiju: 'かいじゅう', noppo: 'たぬき', negi: 'おじいさん', hebi: 'へび', ahiru: 'あひる', zou: 'ぞう', kirin: 'きりん', ari: 'あり', fuusen: 'ふうせん', kaeru: 'かえる', hitsuji: 'ひつじ' };
 const SEEN = {
   kaiju: 'かげは かいじゅう。あけたら こどもだった。',
   noppo: 'のっぽの おじさんは、たぬき ３びきだった。',
@@ -11,6 +11,8 @@ const SEEN = {
   obake: 'だれも いないのに、だれか はいった。',
   ari: 'ありが、おさとうを もって はいった。',
   fuusen: 'ぶどうの かげは、ふうせんだった。',
+  kaeru: 'きのこの かげは、かさの かえるだった。',
+  hitsuji: 'ゆきだるまの かげは、ひつじだった。',
 };
 /** order: 来た順、pinched: はさんだ回数、seed: どの人のことを書くか */
 export function said({ order, pinched = {}, seed = 0 }) {

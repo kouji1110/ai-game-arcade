@@ -67,6 +67,7 @@ export const CURATED: Record<Ref, Ref[]> = {
   'lab:kiru': ['lab:koukan', 'lab:osaki', 'game:kitta-hito'],
   'lab:erebeta': ['lab:bus', 'lab:seki', 'game:jidou-door'],
   'lab:hakushu': ['lab:life', 'game:shikisha-kame', 'lab:tomodachi'],
+  'lab:daikon': ['lab:kensa', 'lab:kiroku', 'game:yofuke-oden'],
   'lab:ichimoji': ['lab:kiroku', 'lab:detarame', 'tool:kiriban'],
   'lab:kiroku': ['lab:mikan', 'lab:gacha', 'game:kinou-no-jibun'],
   'lab:kensa': ['lab:monty-hall', 'lab:gacha', 'game:kousui-kakuritsu'],

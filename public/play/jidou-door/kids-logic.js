@@ -15,6 +15,8 @@ export const GUESTS = {
   obake: { need: 0, dur: 3.6 },
   ari: { need: 0.07, dur: 4.4 },
   fuusen: { need: 0.74, dur: 3.4 },
+  kaeru: { need: 0.6, dur: 3.2 },
+  hitsuji: { need: 0.45, dur: 3.6 },
 };
 const AT = [0.3, 0.58];
 export const ROUND = 7;

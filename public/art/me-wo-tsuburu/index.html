@@ -16,7 +16,9 @@
 <canvas id="c" role="img" tabindex="0" aria-label="夜の棚に、だるま、張り子の虎、鏡もち、こけし、木ぼりのくまがならんでいる。スペースキーを押しているあいだ、目をつぶる"></canvas>
 <p id="say" aria-live="polite"></p>
 <script src="acts.js"></script>
+<script src="yuki.js"></script>
 <script src="toys.js"></script>
+<script src="guest.js"></script>
 <script src="room.js"></script>
 <script>
 (() => {
@@ -26,16 +28,18 @@
   const q = new URLSearchParams(location.search), n = Number(q.get('seed'));
   const SEED = Number.isInteger(n) && n >= 1 && n <= 9999 ? n : 1 + Math.floor(Math.random() * 9999);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, still = q.has('still');
+  let night = M.nightOf(SEED, Number(q.get('night')) || 0);
   const canvas = document.getElementById('c'), say = document.getElementById('say');
   canvas.width = W * S; canvas.height = H * S;
   const main = canvas.getContext('2d'), kind = M.kindOf(SEED);
   const tiny = document.createElement('canvas'); tiny.width = 180; tiny.height = 240; const small = tiny.getContext('2d');
-  const art = { daruma: Y.daruma(kind, S), body: Y.tigerBody(S), head: Y.tigerHead(S), tall: Y.kokeshi(176, 56, Y.KIKU[kind.kiku], S, 51), short: Y.kokeshi(122, 48, Y.KIKU[kind.kiku2], S, 52), bear: Y.bear(S), salmon: Y.salmon(S), stand: Y.stand(S), mikan: Y.mikan(S), brush: Y.brush(S), pot: Y.pot(S), room: ROOM.make(kind, S) };
+  const art = { daruma: Y.daruma(kind, S), body: Y.tigerBody(S), head: Y.tigerHead(S), tall: Y.kokeshi(176, 56, Y.KIKU[kind.kiku], S, 51), short: Y.kokeshi(122, 48, Y.KIKU[kind.kiku2], S, 52), bear: Y.bear(S), salmon: Y.salmon(S), stand: Y.stand(S), mikan: Y.mikan(S), brush: Y.brush(S), pot: Y.pot(S), bucket: Y.bucket(S), room: ROOM.make(kind, S) };
 
   /* ---------- 時間。物語は、目をつぶっているあいだだけ進む ---------- */
   let story = Math.min(M.END, Math.max(0, Number(q.get('t')) || 0)), nights = 0;
   let held = false, lid = 1, squint = 0, shutFor = 0, opened = 0, caught = 0, dawn = story >= M.END ? 1 : 0, moved = false, from = 0;
   const HOLD = 1.35, PEEK = 0.42; // 進む速さ、薄目のひらき
+  let thaw = 0; // 朝の雪だるまは、見ているあいだもとけていく
   let peeked = 0, eyeLine = 0; // eyeLine: 薄目は、いま何か起きている段のほうへ向く
   let last = performance.now(), clock = 0, swing = 0, swingV = 0, tigerWas = 0;
 
@@ -44,11 +48,13 @@
   const shadow = (g, x, y, w, k = 1) => { g.fillStyle = `rgba(24,8,6,${0.42 * k})`; g.fill(Y.oval(x + 7, y + 1, w, w * 0.12)); g.fillStyle = `rgba(24,8,6,${0.24 * k})`; g.fill(Y.oval(x + 16, y + 3, w * 1.18, w * 0.16)); };
 
   function paint(g, st) {
+    if (st.guest) st.guest.melt += thaw * 0.5;
     // face: 0 なら、見られていないときの目。1 なら、すました正面の目
     const face = smooth(clamp((lid - PEEK) / 0.5)) || (caught > 0 ? 1 : 0), tremble = st.strain && lid > 0.9 && !calm ? Math.sin(clock * 38) * Math.min(5, opened * 0.9) : 0;
     const look = (x, y) => { const dx = st.focus[0] - x, dy = st.focus[1] - y, d = Math.hypot(dx, dy) || 1; return [lerp(dx / d, 0, face), lerp(dy / d, 0, face)]; };
     const sweat = (x, y, late) => { if (lid < 0.95 || opened < late || calm || st.dawn || st.t < 0.8) return; const k = (opened - late) % 5; if (k > 2.2) return; g.fillStyle = 'rgba(206,228,236,.92)'; const yy = y + k * k * 16; g.beginPath(); g.moveTo(x, yy - 15); g.quadraticCurveTo(x + 9, yy, x, yy + 5); g.quadraticCurveTo(x - 9, yy, x, yy - 15); g.fill(); };
-    ROOM.back(g, art.room, st, dawn, clock, calm || still);
+    ROOM.back(g, art.room, st, dawn, clock, calm || still, () => outside(g, st, look));
+    if (st.daruma.at === 'sill') { const d = st.daruma; at(g, d.x + tremble * 1.4, d.y - 128 * d.s, d.lean, () => { g.translate(0, 124); Y.put(g, art.daruma); Y.darumaFace(g, st, look(d.x, d.y - 140)); }, d.s, d.s); }
 
     /* 上の段 */
     shadow(g, 488, U, 32); at(g, 488, U, st.stand, () => { if (st.brush.at === 'stand') at(g, 6, -34, 0.14 + Math.PI, () => {}, 1, 1); if (st.brush.at === 'stand') at(g, 4, -28, 0.12, () => Y.put(g, art.brush)); Y.put(g, art.pot); });
@@ -74,6 +80,7 @@
     };
     if (st.bear.on === 'shelf') drawBear();
     ROOM.board(g, art.room, U);
+    if (st.drift) { Y.drift(g, 322, U, st.drift); if (st.sash > 0) Y.flurry(g, art.room.drops, still || calm ? 3 : clock, st.sash); }
 
     /* 下の段 */
     const m = st.mochi, blink = lid > 0.9 && m.alive && !m.taught && !still && clock % 3.1 < 0.16;
@@ -96,17 +103,38 @@
       sweat(T.x - 74, T.y - 190, 2.4);
     };
     const drawDaruma = () => {
-      const d = st.daruma, lying = Math.abs(d.lean) > 0.9 && d.y >= L - 1; if (d.y > L - 60) shadow(g, d.x, L, 84);
+      const d = st.daruma; if (d.at === 'sill' || d.at === 'out' || d.far) return;
+      if (d.at === 'air') { at(g, d.x, d.y - 112 * d.s, d.lean, () => { g.translate(0, 112); Y.put(g, art.daruma); Y.darumaFace(g, st, [0, 0]); }, d.s, d.s); return; }
+      const lying = Math.abs(d.lean) > 0.9 && d.y >= L - 1; if (d.y > L - 60) shadow(g, d.x, L, 84);
       const R = 112; at(g, d.x + (st.strain ? tremble * 1.2 : 0), d.y - R * (lying ? 1 : 1), d.lean, () => { g.translate(0, R); Y.put(g, art.daruma); Y.darumaFace(g, st, look(d.x - 40, d.y - 156)); });
       if (Math.abs(d.lean) < 0.6) sweat(d.x + 84, d.y - 206, 1.6);
     };
     const tower = st.t >= 44.9 && st.t < 53.3;
-    if (!tower) drawDaruma();
-    drawMochi(); drawTiger(); if (tower) drawDaruma();
+    const drawGuest = () => {
+      const o = st.guest; if (!o || o.at === 'out') return;
+      if (o.at === 'air') { at(g, o.x, o.y - 120 * o.s, o.lean, () => { g.translate(0, 120); Y.guest(g, o, [0, 0]); }, o.s, o.s); return; }
+      Y.puddle(g, o.wetX, st.t > 46 ? L + 4 : L + 44, o.wet * (0.6 + o.melt)); shadow(g, o.x, o.y, 84, 0.7);
+      at(g, o.x, o.y, o.lean, () => Y.guest(g, o, look(o.x, o.y - 190)), 1 + o.squash * 0.4, 1 - o.squash);
+      if (o.melt > 0.02 && lid > 0.6 && !still) Y.drips(g, o, clock, calm);
+    };
+    const front = st.guest && st.t < 46.5, fallen = st.daruma.at === 'air';
+    if (!tower && !fallen) drawDaruma();
+    if (st.guest && !front) drawGuest();
+    drawMochi(); drawTiger(); if (tower) drawDaruma(); if (front) drawGuest(); if (fallen) drawDaruma();
     if (st.bear.on !== 'shelf') drawBear();
     if (st.mikan.at === 'free') at(g, st.mikan.x, st.mikan.y, 0, () => { if (st.t > 16 && st.t < 56) shadow(g, 0, 0, 30); g.translate(0, -30); g.rotate(st.mikan.roll + (st.t > 18.6 && st.t < 56 ? swing * 1.2 : 0)); g.translate(0, 30); Y.put(g, art.mikan); });
     for (const k of ['salmon', 'brush']) if (st[k].at === 'air') at(g, st[k].x, st[k].y, st[k].rot, () => { if (k === 'brush') g.translate(0, 80); Y.put(g, art[k]); });
     ROOM.light(g, W, H, dawn);
+  }
+
+  /** 窓の外にいる人 */
+  function outside(g, st, look) {
+    const o = st.guest, d = st.daruma; if (!o) return;
+    const bucket = (x, y, rot, s) => at(g, x, y, rot, () => Y.put(g, art.bucket), s, s);
+    if (o.at === 'out') { at(g, o.x, o.y, 0, () => Y.guest(g, o, look(o.x, o.y - 120)), o.s, o.s); bucket(o.x + 4, o.y - 238 * o.s, 0.12, o.s); }
+    if (st.bucket === 'snow') bucket(262, 334, -1.35, 0.56);
+    if (d.at === 'out' || d.far) at(g, d.x, d.y - 112 * d.s, d.lean, () => { g.translate(0, 112); Y.put(g, art.daruma); Y.darumaFace(g, st, look(d.x, d.y - 80)); if (st.bucket === 'daruma') at(g, 8, -236, 0.14, () => Y.put(g, art.bucket)); if (d.snow) Y.cap(g, d.snow, st.bucket === 'daruma'); }, d.s, d.s);
+    if (st.t > 2.6) ROOM.bank(g, dawn);
   }
 
   /* ---------- まぶた ---------- */
@@ -122,7 +150,7 @@
     for (const [x, y, r, p, c] of motes) { const a = 0.05 + 0.04 * Math.sin(clock * 0.8 + p), xx = x + Math.sin(clock * 0.21 + p) * 60, yy = y + Math.cos(clock * 0.17 + p) * 50, m = g.createRadialGradient(xx, yy, 0, xx, yy, r); m.addColorStop(0, c < 0.4 ? `rgba(120,150,90,${a})` : c < 0.7 ? `rgba(220,110,60,${a * 1.3})` : `rgba(110,70,150,${a * 1.4})`); m.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = m; g.fillRect(xx - r, yy - r, r * 2, r * 2); }
     // 聞こえた音
     const near = lid < 0.6 ? 1 - lid / 0.6 : 0; g.textAlign = 'center'; g.textBaseline = 'middle';
-    for (const [t, word, x, y] of M.SOUNDS) { const age = story - t; if (age < 0 || age > 2.1 || caught > 0) continue; const a = near * Math.min(1, age * 7) * clamp((2.1 - age) / 1.1), size = word.length > 6 ? 50 : 64, hw = word.length * size * 0.5 + 16; g.save(); g.translate(clamp(x, hw, W - hw), y - age * 14); g.rotate(((x * 7) % 11 - 5) * 0.014); g.font = `600 ${size}px ${FONT}`; g.fillStyle = `rgba(255,222,184,${a * 0.92})`; g.fillText(word, 0, 0); g.restore(); }
+    for (const [t, word, x, y] of night.SOUNDS) { const age = story - t; if (age < 0 || age > 2.1 || caught > 0) continue; const a = near * Math.min(1, age * 7) * clamp((2.1 - age) / 1.1), size = word.length > 6 ? 50 : 64, hw = word.length * size * 0.5 + 16; g.save(); g.translate(clamp(x, hw, W - hw), y - age * 14); g.rotate(((x * 7) % 11 - 5) * 0.014); g.font = `600 ${size}px ${FONT}`; g.fillStyle = `rgba(255,222,184,${a * 0.92})`; g.fillText(word, 0, 0); g.restore(); }
     if (caught > 0 && lid > 0.1 && lid < 0.6) { g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 50px ${FONT}`; g.fillStyle = '#ffdeb8'; g.fillText('……見てる？', W / 2, up > 460 ? 330 : 900); g.font = `600 34px ${FONT}`; g.fillText('気づかれました。ちゃんとつぶりましょう', W / 2, up > 460 ? 400 : 970); }
     g.restore();
     if (lid > 0.02 && lid < 0.985) { // まつ毛
@@ -135,7 +163,7 @@
   }
 
   function draw() {
-    const st = M.stateAt(story, SEED), g = main; g.setTransform(S, 0, 0, S, 0, 0);
+    const st = night.stateAt(story, SEED), g = main; g.setTransform(S, 0, 0, S, 0, 0);
     if (lid <= 0.015) { g.clearRect(0, 0, W, H); lids(g); return; }
     paint(g, st);
     if (!moved && !q.has('bare')) ROOM.sign(g, story >= M.END ? ['押しているあいだ', 'もう一晩'] : ['押しているあいだ', '目をつぶります']);
@@ -155,19 +183,19 @@
     if (lid > 0.12 && shut) { caught = caught > 0 ? caught : 0; peeked += dt; if (peeked > 2.6) caught = 0.8; } else if (lid < 0.05) peeked = 0;
     caught = Math.max(0, caught - dt * (lid < 0.05 ? 1 : 0));
     if (shut && lid < 0.45 && !(caught > 0) && story < M.END) story = Math.min(M.END, story + dt * HOLD * (lid > 0.1 ? 0.62 : 1));
-    if (!shut && lid < 0.5) story = M.landed(story);
+    if (!shut && lid < 0.5) story = night.landed(story);
     if (lid > 0.97) { if (!opened) tell(); opened += dt; } else opened = 0;
-    if (story >= M.END && lid > 0.5) dawn = Math.min(1, dawn + dt * 0.45);
+    if (story >= M.END && lid > 0.5) { dawn = Math.min(1, dawn + dt * 0.45); if (!calm) thaw = Math.min(1, thaw + dt / 26); }
     // 虎の首は、張り子なので、目をあけたあともすこしゆれている
-    const x = M.stateAt(story, SEED).tiger.x; swingV += ((tigerWas - x) * 0.05 - swing * 90 * dt - swingV * 1.5 * dt); tigerWas = x; swing = clamp(swing + swingV * dt, -0.2, 0.2);
-    eyeLine += (clamp(M.stateAt(story, SEED).focus[1] - H * 0.6, -300, 160) * (1 - clamp(lid * 1.2 - 0.6)) - eyeLine) * Math.min(1, dt * 5);
+    const x = night.stateAt(story, SEED).tiger.x; swingV += ((tigerWas - x) * 0.05 - swing * 90 * dt - swingV * 1.5 * dt); tigerWas = x; swing = clamp(swing + swingV * dt, -0.2, 0.2);
+    eyeLine += (clamp(night.stateAt(story, SEED).focus[1] - H * 0.6, -300, 160) * (1 - clamp(lid * 1.2 - 0.6)) - eyeLine) * Math.min(1, dt * 5);
     draw(); if (!still) requestAnimationFrame(step);
   }
   const WORDS = [[0.6, 'だれも動いていません。'], [4, 'みんな、すこし向きが変わっています。'], [9.9, 'こけしが筆立てのそばにいます。'], [13, '虎が筆をくわえています。'], [17, '鏡もちに顔がかいてあります。'], [23.8, 'だるまのほおに線が1本あります。'], [28.6, 'だるまがころがっています。'], [31.4, 'くまが虎の上にいます。さけは、もちの上です。'], [38, 'くまが筆をくわえて、だるまの前にいます。'], [45, 'だるまに、もう片方の目が入っています。'], [50.4, '虎の上にだるま、だるまの上にくまがのっています。'], [59.9, 'みんな帰るとちゅうです。'], [61, '朝です。みんな元の場所にいます。でも、どこかちがいます。']];
-  function tell() { say.textContent = WORDS.find(([t]) => story < t)?.[1] ?? ''; }
+  function tell() { say.textContent = (night.WORDS ?? WORDS).find(([t]) => story < t)?.[1] ?? ''; }
 
   /* ---------- 指とキー ---------- */
-  function close(x) { if (!held && dawn > 0.5) { story = 0; dawn = 0; nights++; } held = true; from = x; squint = 0; shutFor = 0.95; moved = true; }
+  function close(x) { if (!held && dawn > 0.5) { story = 0; dawn = 0; thaw = 0; nights++; night = M.nightOf(SEED, nights + (Number(q.get('night')) || 0)); } held = true; from = x; squint = 0; shutFor = 0.95; moved = true; }
   function open() { held = false; squint = 0; }
   canvas.addEventListener('pointerdown', (e) => { if (e.button) return; try { canvas.setPointerCapture(e.pointerId); } catch { /* 渡された指 */ } close(e.clientX); });
   canvas.addEventListener('pointermove', (e) => { if (held) squint = clamp((Math.abs(e.clientX - from) - 18) / 90); });
@@ -183,11 +211,12 @@
   // ほかのページを見ているあいだも、目はこちらにない
   let left = 0;
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { left = Date.now(); open(); } else if (left && story < M.END && moved) { story = M.landed(Math.min(M.END, story + Math.min(12, ((Date.now() - left) / 1000) * 0.5))); last = performance.now(); }
+    if (document.hidden) { left = Date.now(); open(); } else if (left && story < M.END && moved) { story = night.landed(Math.min(M.END, story + Math.min(12, ((Date.now() - left) / 1000) * 0.5))); last = performance.now(); }
   });
   if (q.has('lid')) { lid = Number(q.get('lid')); if (lid < 1) moved = true; }
-  tigerWas = M.stateAt(story, SEED).tiger.x; draw(); if (!still) requestAnimationFrame(step);
-  globalThis.MABUTA_NOW = () => ({ story, lid, dawn, caught });
+  tigerWas = night.stateAt(story, SEED).tiger.x; draw(); if (!still) requestAnimationFrame(step);
+  if (q.has('thaw')) { thaw = Number(q.get('thaw')); draw(); }
+  globalThis.MABUTA_NOW = () => ({ night: M.nights.indexOf(night), story, lid, dawn, caught });
 })();
 </script>
 </body>

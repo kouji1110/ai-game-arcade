@@ -4103,9 +4103,9 @@
   "due": 461,
   "text": "第461回までに、「目をつぶっているあいだだけ」に、番号によって起きるちがう夜（いまの一晩とは別のできごと）が1つ以上ふえている",
   "forecast": 45,
-  "result": null,
-  "settled": null,
-  "reason": ""
+  "result": "守った",
+  "settled": 437,
+  "reason": "第437回で、窓をたたく雪だるまの夜を足した。はじめの夜とかわりばんこに来る。"
  },
  {
   "made": 432,
@@ -4130,24 +4130,33 @@
   "due": 464,
   "text": "第464回までに、「だれの かげ」に、影が別の物に見えるお客さんが2人以上ふえている（いまは11組）",
   "forecast": 55,
-  "result": null,
-  "settled": null,
-  "reason": ""
+  "result": "守った",
+  "settled": 437,
+  "reason": "第437回で、きのこの影のかえると、雪だるまの影のひつじを足した。"
  },
  {
   "made": 435,
   "due": 465,
   "text": "第465回までに、実験室に、いまの27問のほかの新しい1問が入っている",
   "forecast": 45,
-  "result": null,
-  "settled": null,
-  "reason": ""
+  "result": "守った",
+  "settled": 437,
+  "reason": "第437回で、28問め「干した大根は何kg？」を足した。"
  },
  {
   "made": 436,
   "due": 466,
   "text": "第466回までに、「映画」のページに、ミンジュンの一生のムービー（5本め）がならんでいる",
   "forecast": 45,
+  "result": null,
+  "settled": null,
+  "reason": ""
+ },
+ {
+  "made": 437,
+  "due": 467,
+  "text": "第467回までに、「目をつぶっているあいだだけ」に、3つめの夜が入っている（いまは2つ）",
+  "forecast": 35,
   "result": null,
   "settled": null,
   "reason": ""

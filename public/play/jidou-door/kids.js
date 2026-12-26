@@ -23,6 +23,8 @@ const TEXT = {
   obake: 'おばけだ！',
   ari: 'ちいさな あり！',
   fuusen: 'ふうせん いっぱい！',
+  kaeru: 'かさを さした かえる！',
+  hitsuji: 'たまのりの ひつじ！',
 };
 
 let w;

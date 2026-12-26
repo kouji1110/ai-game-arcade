@@ -20,6 +20,9 @@
       const r = rng(62), [x, y, w, h] = WIN; for (const a of [[x - 18, y - 18, w + 36, 18], [x - 26, y + h, w + 52, 24], [x - 18, y, 18, h], [x + w, y, 18, h], [x + w / 2 - 6, y, 12, h], [x, y + h * 0.48, w, 9]]) wood(g, ...a, '#4a2c1a', r);
       g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x - 26, y + h + 24, w + 52, 7);
     }),
+    // もう1つの夜の窓は、右の半分が横にあく
+    outer: Y.sheet(W, 380, 0, 0, s, (g) => { const r = rng(62), [x, y, w, h] = WIN; for (const a of [[x - 18, y - 18, w + 36, 18], [x - 26, y + h, w + 52, 24], [x - 18, y, 18, h], [x + w, y, 18, h]]) wood(g, ...a, '#4a2c1a', r); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x - 26, y + h + 24, w + 52, 7); }),
+    pane: Y.sheet(WIN[2] / 2 + 6, WIN[3], 0, 0, s, (g) => { const r = rng(65), w = WIN[2] / 2 + 6, h = WIN[3]; for (const a of [[0, 0, 12, h], [w - 8, 0, 8, h], [0, h * 0.48, w, 9], [0, 0, w, 5], [0, h - 7, w, 7]]) wood(g, ...a, '#4a2c1a', r); g.fillStyle = 'rgba(190,210,235,.07)'; g.fillRect(12, 5, w - 20, h - 12); g.fillStyle = 'rgba(230,240,250,.10)'; g.fill(new Path2D(`M30 ${h * 0.4}L74 12L96 12L44 ${h * 0.44}Z`)); }),
     boards: Y.sheet(W, H, 0, 0, s, (g) => {
       const r = rng(63);
       wood(g, 0, U - 2, W - 34, 34, '#6b4024', r); g.fillStyle = 'rgba(255,220,170,.22)'; g.fillRect(0, U - 2, W - 34, 4); g.fillStyle = 'rgba(10,2,0,.5)'; g.fillRect(0, U + 28, W - 34, 5);
@@ -37,15 +40,18 @@
     }),
     drops: Array.from({ length: 46 }, (_, i) => { const r = rng(i + 400); return [r(), r(), r(), r()]; }),
   });
-  function back(g, room, st, dawn, clock, calm) {
+  function back(g, room, st, dawn, clock, calm, outside) {
     Y.put(g, room.wall);
     const [x, y, w, h] = WIN, mix = (a, b) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * dawn)).join(',')})`;
     const k = g.createLinearGradient(0, y, 0, y + h); k.addColorStop(0, mix([12, 20, 44], [126, 164, 196])); k.addColorStop(0.62, mix([24, 38, 70], [246, 196, 150])); k.addColorStop(1, mix([40, 54, 84], [250, 224, 190])); g.fillStyle = k; g.fillRect(x, y, w, h);
     g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
     g.fillStyle = mix([26, 34, 58], [120, 112, 130]); g.fill(new Path2D(`M${x} ${y + h - 70}L${x + 80} ${y + h - 118}L${x + 160} ${y + h - 74}L${x + 250} ${y + h - 134}L${x + w} ${y + h - 70}V${y + h}H${x}Z`));
     g.fillStyle = mix([150, 166, 196], [252, 244, 236]); g.fill(new Path2D(`M${x} ${y + h - 34}Q${x + w * 0.4} ${y + h - 58} ${x + w} ${y + h - 30}V${y + h}H${x}Z`));
+    outside?.();
     if (dawn < 1) for (const [a, b, c, d] of room.drops) { const f = calm ? 0 : clock * (0.05 + c * 0.05); g.fillStyle = `rgba(240,244,250,${(0.5 + d * 0.4) * (1 - dawn)})`; g.fill(Y.oval(x + ((a + Math.sin(f * 9 + d * 6) * 0.02 + 1) % 1) * w, y + ((b + f) % 1) * h, 1.8 + d * 2.4, 1.8 + d * 2.4)); }
-    g.restore(); Y.put(g, room.frame);
+    g.restore();
+    if (st.sash === undefined) Y.put(g, room.frame);
+    else { const half = w / 2; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); for (const px of [x - 6, x + half - 6 - st.sash * (half - 16)]) { g.save(); g.translate(px, y); Y.put(g, room.pane); g.restore(); } g.restore(); Y.put(g, room.outer); }
     // 時計: 夜の10時から朝の6時半まで
     const [cx, cy, R] = CLOCK, hour = 22 + (st.t / 60) * 8.5; g.save(); g.translate(cx, cy);
     g.fillStyle = 'rgba(20,6,2,.35)'; g.fill(Y.oval(9, 12, R + 12, R + 12)); Y.round(g, Y.oval(0, 0, R + 11, R + 11), '#4a2413', [-R - 11, -R - 11, R * 2 + 22, R * 2 + 22], rng(8), { gloss: 1, grit: 0 }); Y.round(g, Y.oval(0, 0, R - 4, R - 4), '#ecdfc0', [-R, -R, R * 2, R * 2], rng(9), { grit: 0, dark: 0.3 });
@@ -53,6 +59,8 @@
     for (const [a, l, t] of [[(hour / 12) * Y.TAU, 40, 9], [(hour % 1) * Y.TAU, 60, 5]]) { g.save(); g.rotate(a); g.beginPath(); g.roundRect(-t / 2, -l, t, l + 10, t / 2); g.fill(); g.restore(); } g.fillStyle = '#b3231f'; g.fill(Y.oval(0, 0, 6, 6)); g.restore();
     Y.put(g, room.chest);
   }
+  /** 窓のすぐ外につもった雪。外の人の足もとをかくす */
+  function bank(g, dawn) { const [x, y, w, h] = WIN; g.fillStyle = `rgb(${[176, 192, 220].map((v, i) => Math.round(v + ([255, 246, 238][i] - v) * dawn)).join(',')})`; g.fill(new Path2D(`M${x} ${y + h - 14}Q${x + 90} ${y + h - 24} ${x + 190} ${y + h - 13}T${x + w} ${y + h - 16}V${y + h}H${x}Z`)); }
   const board = (g, room) => Y.put(g, room.boards);
   function light(g, w, h, dawn) {
     g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = 1 - dawn * 0.8;
@@ -65,5 +73,5 @@
     g.fillStyle = Y.SUMI; g.textAlign = 'center'; g.textBaseline = 'middle'; const F = '"Hiragino Mincho ProN","Yu Mincho","Shippori Mincho","Noto Serif JP",serif';
     g.font = `600 34px ${F}`; g.fillText(a, -2, -22, 390); g.font = `800 ${b.length > 8 ? 37 : 44}px ${F}`; g.fillText(b, -2, 26, 390); g.restore();
   }
-  globalThis.MABUTA_ROOM = { make, back, board, light, sign };
+  globalThis.MABUTA_ROOM = { make, back, bank, board, light, sign };
 })();

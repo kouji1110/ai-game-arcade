@@ -14,6 +14,7 @@ import { EDGE, FAST, SLOW, settle, together } from '../src/lib/lab/hakushu';
 import { draw as tickets, expected as bells, meanRecords, records, TICKETS } from '../src/lib/lab/kiroku';
 import { countDraws, drawShare, fewerWins, inTwoGroups, untilOne, winning } from '../src/lib/lab/janken';
 import { PUPILS, chance as hitsOf, exact as regress, sort as groups, turns as ringTurns } from '../src/lib/lab/shikaru';
+import { hang, weight as dryWeight } from '../src/lib/lab/daikon';
 import { evenly, first, firsts, growing, share as benford } from '../src/lib/lab/ichimoji';
 import { needed, share, start, walk, wetWalks } from '../src/lib/lab/kasa';
 import { CARDS, PAIRS, PULL, follow, kept, named, namedByLuck, newPack, pulls, riffle, shuffled, tally, type Way } from '../src/lib/lab/kiru';
@@ -339,6 +340,7 @@ describe('その場でためす', () => {
     hakushu: (q: Quick) => q.kind === 'lines' && q.lines[0]!.at[5]! < 30 && q.lines[0]!.at[6]! > 60,
     senkyo: (q: Quick) => q.kind === 'votes' && new Set(q.ways.map((w) => w.win)).size === 3,
     ichimoji: (q: Quick) => q.kind === 'digits',
+    daikon: (q: Quick) => q.kind === 'lines' && q.lines[0]!.at[0] === 100 && q.lines[0]!.at.at(-1) === 50,
     ari: (q: Quick) => { if (q.kind !== 'ant') return false; for (let i = 0; i < q.steps; i++) q.ant.step(); return q.ant.road !== null; },
     life: (q: Quick) => { if (q.kind !== 'worlds') return false; for (let i = 0; i < q.turns; i++) (q.a.step(), q.b.step()); return differ(q.a, q.b) > 40; },
   });
@@ -871,6 +873,16 @@ describe('数の1文字め', () => {
       expect(bins[0]).toBe(Math.max(...bins));
       expect(bins[8]! / 1000).toBeLessThan(0.09);
     }
+  });
+});
+
+describe('干した大根は何kg？', () => {
+  it('halves when the water goes from 99% to 98%, and what is not water stays', () => {
+    const days = hang();
+    expect([days[0], days.at(-1)]).toEqual([{ weight: 100, share: 0.99 }, { weight: 50, share: 0.98 }]);
+    expect(days[10]!.share).toBeCloseTo(0.989, 3); // the page says so
+    for (const d of days) expect(dryWeight(d.share)).toBeCloseTo(d.weight, 9);
+    expect(dryWeight(0.95) / dryWeight(0.9)).toBeCloseTo(2, 9);
   });
 });
 

@@ -63,9 +63,27 @@ const MID = {
   fuusen: [[480, 606, 1.1], 40, -112, 0.62],
   zou: [[480, 598, 1.12], 30, -92, 1.6],
   kirin: [[500, 604, 1.06], -96, -262, 1.1],
+  kaeru: [[752, 634, 0.92], -46, -62, 0.8],
+  hitsuji: [[330, 640, 0.9], 0, -196, 0.8],
 };
+/** かえると ひつじは、きまった場所がない。あいている所に立つ */
+const LATE = ['kaeru', 'hitsuji'];
+const ROOM = [[752, 634], [196, 630], [330, 640], [628, 652], [868, 648], [480, 660]];
+function late(id, order) {
+  const taken = order.filter((q) => MID[q] && !LATE.includes(q)).map((q) => spot(q, order)[0][0]);
+  if (order.includes('obake')) taken.push(90);
+  for (const q of LATE) {
+    if (!order.includes(q)) continue;
+    const far = ([x]) => Math.min(999, ...taken.map((t) => Math.abs(t - x)));
+    const [x, y] = ROOM.reduce((a, b) => (far(b) > far(a) + 1 ? b : a));
+    if (q === id) return [[x, y, MID[id][0][2]], ...MID[id].slice(1)];
+    taken.push(x);
+  }
+  return MID[id];
+}
 /** 大きい人どうしは、重ならないように横へずれる */
 function spot(id, order) {
+  if (LATE.includes(id)) return late(id, order);
   const [[x, y, k], ...b] = MID[id];
   const has = (q) => order.includes(q);
   if (id === 'kirin' && has('zou')) return [[690, 599, 1], ...b];

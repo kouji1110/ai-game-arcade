@@ -1,5 +1,5 @@
 /**
- * The wall each experiment stands on (its own page, and its turn on /lab/). Twenty-seven questions on the same
+ * The wall each experiment stands on (its own page, and its turn on /lab/). All the questions on the same
  * yellow could not be told apart, and yellow is for what is pressed. The colour is the thing asked about: asphalt,
  * soba, cardboard, a mandarin. Neighbours in EXPERIMENTS never look alike (tests/lab.test.ts).
  */
@@ -7,6 +7,7 @@ export const WALLS: Readonly<Record<string, string>> = {
   erebeta: '#23518f',
   gacha: '#c23b28',
   janken: '#2a2c78',
+  daikon: '#dfe9c4',
   'make-make': '#17603f',
   kiru: '#8a1f3d',
   tanjobi: '#f4b3c0',

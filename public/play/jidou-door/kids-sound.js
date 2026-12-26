@@ -50,7 +50,7 @@ function hiss(f, dur, vol, delay = 0) {
   shape(e, vol, dur, delay, 0.03);
 }
 /** 足音: [高さ, 大きさ, 間] */
-const STEP = { neko: [420, 0.05, 0.36], kaiju: [150, 0.16, 0.42], noppo: [260, 0.1, 0.3], negi: [320, 0.1, 0.5], ahiru: [540, 0.08, 0.24], zou: [58, 0.5, 0.7], kirin: [190, 0.13, 0.55], ari: [1500, 0.02, 0.1], fuusen: [470, 0.08, 0.3] };
+const STEP = { neko: [420, 0.05, 0.36], kaiju: [150, 0.16, 0.42], noppo: [260, 0.1, 0.3], negi: [320, 0.1, 0.5], ahiru: [540, 0.08, 0.24], zou: [58, 0.5, 0.7], kirin: [190, 0.13, 0.55], ari: [1500, 0.02, 0.1], fuusen: [470, 0.08, 0.3], kaeru: [360, 0.1, 0.52], hitsuji: [130, 0.12, 0.34] };
 let next = 0;
 const VOICE = {
   neko: () => tone(620, 460, 0.34, 0.12, 'triangle'),
@@ -62,6 +62,8 @@ const VOICE = {
   zou: () => (tone(300, 620, 0.35, 0.16, 'sawtooth'), tone(620, 380, 0.4, 0.14, 'sawtooth', 0.35)),
   kirin: () => tone(240, 330, 0.4, 0.12, 'triangle'),
   ari: () => [0, 0.09, 0.18].forEach((d) => tone(1900, 2200, 0.06, 0.05, 'sine', d)),
+  kaeru: () => [0, 0.16, 0.42, 0.58].forEach((d, i) => tone(i % 2 ? 260 : 190, i % 2 ? 190 : 250, 0.13, 0.13, 'square', d)),
+  hitsuji: () => [0, 0.1, 0.2, 0.3, 0.4].forEach((d, i) => tone(i % 2 ? 430 : 400, i % 2 ? 400 : 420, 0.1, 0.12, 'sawtooth', d)),
   fuusen: () => [0, 0.12, 0.24, 0.36].forEach((d, i) => tone(520 + i * 130, 540 + i * 130, 0.12, 0.09, 'sine', d)),
 };
 export const sfx = {

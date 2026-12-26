@@ -8,6 +8,7 @@ import { room } from './birthday';
 import { PEOPLE as BOXERS, fill, rings } from './boxes';
 import { buses, nextBus } from './bus';
 import { HOME, call, moment } from './erebeta';
+import { hang } from './daikon';
 import { grow, isLess } from './friends';
 import { KINDS, collect } from './gacha';
 import { settle } from './hakushu';
@@ -93,6 +94,12 @@ const RUN: Record<string, (rnd: Rnd, firsts: readonly number[]) => Quick> = {
       { name: '点数', unit: '点', score: [...p.score], win: p.win[0]! },
       { name: '決勝', unit: '票', score: last, win: r.win[0]! },
     ] };
+  },
+  daikon: () => {
+    const days = hang();
+    // Even steps along the share of water, not along the kilos: that is what the question is about.
+    const at = many(21, (i) => { const p = 0.99 - i * 0.0005; return days.reduce((a, b) => (Math.abs(b.share - p) < Math.abs(a.share - p) ? b : a)).weight; });
+    return { kind: 'lines', head: '軒下で、水をぬいていきます', lines: [{ name: '大根', at, main: true }], from: 0, to: 110, unit: 'kg', left: '水99%', right: '水98%', mark: { at: 100, name: 'はじめの重さ' } };
   },
   tomodachi: (rnd) => {
     const t = grow(rnd, 400, 1);
