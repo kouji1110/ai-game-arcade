@@ -77,9 +77,9 @@ const GLOW = '#ffd75e';
 /* ---- 1まい ---- */
 /**
  * at: 画面の横 mid の所にうつる、道の場所。w と h は画面の大きさ、scale は1あたりの画素、low は地面の高さ（画面の上から）。
- * flakes は 0〜1 の、雪のふりかた。t は秒。peaks は、遠い山の高さ（横に広い画面で、空を残すとき）。
+ * flakes は 0〜1 の、雪のふりかた。t は秒。peaks は、遠い山の高さ（横に広い画面で、空を残すとき）。lift は、町の家と電柱が地面からういている高さ。
  */
-export function paintRoad(c, { at, w, h, scale, low, mid = w / 2, light: L, flakes = 0, t = 0, sun = null, marks = true, prints = [], peaks = 1 }) {
+export function paintRoad(c, { at, w, h, scale, low, mid = w / 2, light: L, flakes = 0, t = 0, sun = null, marks = true, prints = [], peaks = 1, lift = 0 }) {
   const band = (y0, y1, fill) => {
     c.fillStyle = fill;
     c.fillRect(0, y0, w, y1 - y0 + 1);
@@ -113,7 +113,7 @@ export function paintRoad(c, { at, w, h, scale, low, mid = w / 2, light: L, flak
   c.lineJoin = 'round';
   const half = Math.max(mid, w - mid) / scale;
 
-  paintView(c, { at, half, scale, light: L, peaks });
+  paintView(c, { at, half, scale, light: L, peaks, lift });
   // 歩く道
   c.beginPath();
   c.moveTo(-half - 10, h / scale);
@@ -141,6 +141,8 @@ export function paintRoad(c, { at, w, h, scale, low, mid = w / 2, light: L, flak
   const pole = mix('#54433f', L.sky[0], L.lamp * 0.45);
   for (let i = from; i <= to; i++) {
     const x = (i + 0.5) * span - at;
+    c.save();
+    c.translate(0, -lift);
     c.strokeStyle = pole;
     c.lineWidth = 2;
     for (const y of [-390, -366]) {
@@ -155,10 +157,12 @@ export function paintRoad(c, { at, w, h, scale, low, mid = w / 2, light: L, flak
       box(c, x - q, y, q * 2, 6, pole, 0);
       box(c, x - q, y - 5, q * 2, 6, L.roof, 0);
     }
-    c.beginPath();
-    c.ellipse(x, -30, 34, 13, 0, 0, 7);
-    c.fillStyle = L.snow;
-    c.fill();
+    if (!lift) {
+      c.beginPath();
+      c.ellipse(x, -30, 34, 13, 0, 0, 7);
+      c.fillStyle = L.snow;
+      c.fill();
+    }
     box(c, x + 4, -292, 40, 5, pole, 0);
     shape(c, [[x + 26, -276], [x + 34, -292], [x + 50, -292], [x + 58, -276]], pole, 0);
     if (L.lamp > 0.3) {
@@ -173,7 +177,7 @@ export function paintRoad(c, { at, w, h, scale, low, mid = w / 2, light: L, flak
       c.arc(x + 42, -272, 9, 0, 7);
       c.fill();
       c.save();
-      c.translate(x + 42, 0);
+      c.translate(x + 42, lift);
       c.scale(1, 0.14);
       const pool = c.createRadialGradient(0, 0, 0, 0, 0, 210);
       pool.addColorStop(0, `rgba(255,226,150,${0.75 * L.lamp})`);
@@ -182,6 +186,7 @@ export function paintRoad(c, { at, w, h, scale, low, mid = w / 2, light: L, flak
       c.fillRect(-210, -210, 420, 420);
       c.restore();
     }
+    c.restore();
   }
   // 足あと
   c.fillStyle = L.shade;

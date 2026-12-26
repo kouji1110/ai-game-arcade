@@ -56,13 +56,15 @@ const others = games.filter((g) => !isDaily(g.id));
 </BaseLayout>
 
 <script>
+  import { watchDay } from '../../lib/day-turn';
   import { onPage } from '../../lib/page-life';
   import { jstDayKey } from '../../lib/artworks';
   import { DAILY_GAMES, dailyKey, dailyPick, dailyStatus, parseDays } from '../../lib/daily';
 
-  onPage('games-daily', () => {
+  onPage('games-daily', (signal) => {
     const els = document.querySelectorAll<HTMLElement>('[data-games-daily]');
     if (!els.length) return;
+    watchDay(signal);
     const today = jstDayKey(new Date());
     // The large sheet of the yellow wall is 今日の1問, the same as on the home page.
     const hung = [...document.querySelectorAll<HTMLElement>('#daily [data-game]')];

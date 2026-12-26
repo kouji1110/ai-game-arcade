@@ -39,6 +39,90 @@
   background: #1d1b22;
   color: #ffffff;
 }
+/* 31 December: a clock in the sky, and one button to be in the air when it turns (toshikoshi.ts). */
+.road-year {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  width: var(--page);
+  margin: 0 auto;
+  padding-top: 10px;
+  color: #ffffff;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.is-live .road-year {
+  opacity: 1;
+}
+.road-year[hidden],
+.road-year [hidden] {
+  display: none;
+}
+.road-clock {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  line-height: 1.1;
+}
+.road-clock small {
+  font-size: var(--fs-sm);
+}
+.road-clock b {
+  font-size: var(--fs-2xl);
+  font-variant-numeric: tabular-nums;
+}
+.is-near .road-clock b {
+  font-size: clamp(3.4rem, 9vw, 7rem);
+  line-height: 0.95;
+}
+.road-say {
+  width: fit-content;
+  max-width: 26em;
+  margin: 6px 0 0;
+  padding: 5px 12px;
+  border-radius: var(--r-md);
+  background: #1d1b22;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.5;
+}
+.road-say {
+  word-break: auto-phrase;
+  --ph: 1;
+}
+/* The board of the day stands below the clock, the walker and the button, on a small phone too. */
+.road:has(.road-year:not([hidden])) .road-snow {
+  margin-top: 15.4rem;
+}
+.road-say:empty {
+  display: none;
+}
+.road-jump,
+.road-keep {
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: #ffffff;
+  color: #1d1b22;
+  font: 800 var(--fs-md) var(--display);
+  cursor: pointer;
+}
+.road-jump {
+  position: absolute;
+  top: 10.5rem;
+  right: 0;
+  min-height: 64px;
+  touch-action: manipulation;
+}
+.road-jump:disabled {
+  opacity: 0.55;
+}
+.road-keep {
+  margin-top: 8px;
+}
 /* The season: the sheep on the road carries a card, and this is where one gets it. */
 .road-face {
   display: flex;
@@ -83,6 +167,19 @@
   }
 }
 @media (min-width: 900px) {
+  .road-year {
+    padding-top: 24px;
+  }
+  .road-clock b {
+    font-size: var(--fs-3xl);
+  }
+  .road-say {
+    font-size: var(--fs-md);
+  }
+  .road-jump {
+    min-width: 120px;
+    font-size: var(--fs-xl);
+  }
   .road {
     min-height: clamp(540px, calc(100svh - 230px), 700px);
   }

@@ -273,6 +273,7 @@ const newYear = !!faceOf(jstDay(new Date()));
 
 <script>
   import { onPage } from '../lib/page-life';
+  import { watchDay } from '../lib/day-turn';
   import { hallNext } from '../lib/radio/hall/times';
   import { jstDayKey } from '../lib/artworks';
   import { dailyKey, dailyPick, dailyStatus, parseDays, shiftYmd } from '../lib/daily';
@@ -282,6 +283,7 @@ const newYear = !!faceOf(jstDay(new Date()));
   import { DAYS_KEY } from '../lib/storage-keys';
 
   onPage('home', (signal) => {
+    if (document.querySelector('[data-daily-count]') && !location.search.includes('at=')) watchDay(signal);
     const hall = document.querySelector('[data-hall-next]');
     if (hall) {
       const tell = () => (hall.textContent = hallNext(Date.now() / 1000));

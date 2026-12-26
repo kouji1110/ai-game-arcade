@@ -206,6 +206,8 @@ export function showsOf(ymd: string, guide: Guide, today = nowIn(Date.now()).ymd
   if (FULL_MOONS.includes(ymd)) out.push({ min: at(17), len: 420, ch: 'sky', title: '今夜は満月', note: 'これは、ほんとうの空の話。晴れていたら、外で', pick: true, pic: 'moon' });
   if (ymd === '2026-12-30') out.push({ min: at(9), len: 360, ch: 'sky', title: '銀行の窓口は、年内はこの日まで', note: 'お年玉の新札は何枚いる？', href: `${base}tools/otoshidama/`, pick: true, pic: 'bank' });
   if (ymd === '2026-12-31') out.push({ min: at(23, 45), len: 15, ch: 'play', title: 'みんなでつく除夜の鐘', note: '1人1回から。あなたの1回で、だれかの煩悩が消える', href: `${base}kane/`, pick: true, pic: 'bell' });
+  // The road at the top of the home page (toshikoshi.ts).
+  if (ymd === '2026-12-31') out.push({ min: at(23, 59), len: 1, ch: 'play', title: '町ごと跳ぶ', note: '年が変わる瞬間、だれも地球にいないように。トップの雪の道で', href: base, pick: true, mark: '生' });
   // Kiritimati turns at 19:00 Japan time (orderOf in shinnen.ts).
   if (ymd === '2026-12-31') out.push({ min: at(19), len: 300, ch: 'sky', title: '世界でいちばん早い2027年', note: 'キリスィマスィ島から順に年が明ける。日本はその5時間後', href: `${base}tools/shinnen/`, pick: true });
   // First light reaches Minamitorishima at 5:27 and Yonaguni at 7:31 (morningOf in hinode.ts).

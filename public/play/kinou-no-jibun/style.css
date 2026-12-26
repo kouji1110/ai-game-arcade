@@ -497,6 +497,35 @@ h2:focus {
   line-height: 1.1;
   white-space: nowrap;
 }
+/* 名前が2行で、変わる数も2つあるカード。下の1行が切れていた（第456回） */
+@media (max-aspect-ratio: 1/1) {
+  #hand .card:has(small + small) {
+    gap: 1px;
+  }
+  #hand .card:has(small + small) b {
+    font-size: 13px;
+    line-height: 1.05;
+  }
+  #hand .card:has(small + small) i {
+    font-size: 21px;
+    line-height: 1.05;
+  }
+}
+@media (max-aspect-ratio: 1/1) and (max-width: 375px) {
+  #hand .card:has(small + small) {
+    gap: 0;
+  }
+  #hand .card:has(small + small) b {
+    font-size: 12px;
+    letter-spacing: -0.1em;
+  }
+  #hand .card:has(small + small) i {
+    font-size: 17px;
+  }
+  #hand .card:has(small + small) small {
+    font-size: 11px;
+  }
+}
 #hand .card .nil {
   opacity: 0.62;
 }

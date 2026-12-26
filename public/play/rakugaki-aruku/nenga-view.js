@@ -271,14 +271,17 @@ function bare(c, L, r) {
 }
 /** 家なみの1列。奥の列と手前の列で、同じ描き方の大きさをかえる。 */
 function street(size, gap, slope, seed, open) {
-  return (c, L, x0, x1) => {
+  /** 町の立つ雪。1まいの紙には入れない（年が変わる瞬間に、家だけが跳ぶ）。 */
+  const ground = (c, L, x0, x1) => {
     c.beginPath();
     c.moveTo(x0, 200);
-    for (let x = x0; x <= x1; x += 16) c.lineTo(x, slope(x));
-    c.lineTo(x1, 200);
+    for (let x = x0; x <= x1 + 16; x += 16) c.lineTo(x, slope(x));
+    c.lineTo(x1 + 16, 200);
     c.closePath();
     c.fillStyle = mix(L.shade, L.snow, open);
     c.fill();
+  };
+  const paint = (c, L, x0, x1) => {
     const reach = 260 * size;
     for (let i = Math.floor((x0 - reach) / gap); i <= (x1 + reach) / gap; i++) {
       const r = (k) => luck(i, seed + k);
@@ -294,12 +297,13 @@ function street(size, gap, slope, seed, open) {
       c.restore();
     }
   };
+  return { paint, ground };
 }
 const LAYERS = [
   { p: 0.03, paint: (c, L, x0, x1) => { for (let i = Math.floor(x0 / SUMMIT) - 2; i <= x1 / SUMMIT + 2; i++) mountain(c, L, i); } },
   { p: 0.1, paint: forest },
-  { p: 0.24, mist: true, paint: street(0.5, 88, (x) => -96 - 15 * Math.sin(x / 240 + 1), 200, 0) },
-  { p: 0.42, paint: street(0.86, 205, (x) => -64 - 12 * Math.sin(x / 300), 400, 0.5) },
+  { p: 0.24, mist: true, high: 0.6, ...street(0.5, 88, (x) => -96 - 15 * Math.sin(x / 240 + 1), 200, 0) },
+  { p: 0.42, high: 1, ...street(0.86, 205, (x) => -64 - 12 * Math.sin(x / 300), 400, 0.5) },
 ];
 
 /* ---- はる ---- */
@@ -308,12 +312,12 @@ const held = new WeakMap();
  * 空より前、歩く道よりうしろ。c は、地面が y=0 になるように動かしてある。half は、画面の左右の広さ。
  * 光は5分ごとの色にまとめるので、絵を描き直すのは、5分に1度と、新しい所へ来たときだけ。
  */
-export function paintView(c, { at, half, scale, light: L, peaks = 1 }) {
+export function paintView(c, { at, half, scale, light: L, peaks = 1, lift = 0 }) {
   const dense = scale * Math.min(2, c.getTransform().a / scale || 1);
   const key = [dense.toFixed(4), ...L.sky, L.snow, L.cap].join();
   let box = held.get(c.canvas);
   if (box?.key !== key) held.set(c.canvas, (box = { key, tiles: new Map() }));
-  LAYERS.forEach(({ p, mist, paint }, n) => {
+  LAYERS.forEach(({ p, mist, paint, ground, high = 0 }, n) => {
     const x = at * p;
     const [a, b] = [Math.floor((x - half) / TILE), Math.floor((x + half) / TILE)];
     if (mist) {
@@ -322,6 +326,12 @@ export function paintView(c, { at, half, scale, light: L, peaks = 1 }) {
       g.addColorStop(1, `${L.sky[2]}d0`);
       c.fillStyle = g;
       c.fillRect(-half - 10, -230, half * 2 + 20, 190);
+    }
+    if (ground) {
+      c.save();
+      c.translate(-x, 0);
+      ground(c, L, Math.floor((x - half) / 16) * 16, x + half);
+      c.restore();
     }
     for (let i = a; i <= b; i++) {
       const id = `${n}:${i}`;
@@ -337,7 +347,7 @@ export function paintView(c, { at, half, scale, light: L, peaks = 1 }) {
         box.tiles.set(id, tile);
       }
       const tall = n === 0 ? peaks : 1;
-      c.drawImage(tile, i * TILE - x, -60 * (n === 0 ? 1 : 0) - TOP * tall, tile.width / dense, (tile.height / dense) * tall);
+      c.drawImage(tile, i * TILE - x, -60 * (n === 0 ? 1 : 0) - TOP * tall - lift * high, tile.width / dense, (tile.height / dense) * tall);
     }
     for (const id of box.tiles.keys()) {
       const [m, i] = id.split(':').map(Number);

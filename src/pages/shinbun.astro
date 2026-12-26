@@ -100,6 +100,7 @@ const over = jstDay(new Date()) >= '2027-01-01';
 </BaseLayout>
 
 <script>
+  import { watchDay } from '../lib/day-turn';
   import { onPage } from '../lib/page-life';
   import { DAYS, SHINBUN_KEY, closesAt, dayOf, newest, parseMine, type Decision } from '../lib/shinbun';
   import { loadDecisions } from '../lib/shinbun/load';
@@ -113,6 +114,7 @@ const over = jstDay(new Date()) >= '2027-01-01';
   onPage('shinbun', (signal) => {
     const root = document.querySelector<HTMLElement>('[data-nippo]');
     if (!root) return;
+    watchDay(signal);
     const $ = <T extends HTMLElement = HTMLElement>(name: string) => root.querySelector<T>(`[data-np-${name}]`)!;
     const links = JSON.parse(root.dataset.links ?? '[]') as string[];
     const days = [...root.querySelectorAll<HTMLButtonElement>('[data-np-day]')];

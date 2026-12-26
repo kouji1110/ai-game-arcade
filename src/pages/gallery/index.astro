@@ -30,12 +30,14 @@ const works = publishedArtworks(await getCollection('artworks'));
 </BaseLayout>
 
 <script>
+  import { watchDay } from '../../lib/day-turn';
   import { onPage } from '../../lib/page-life';
   import { hourInJapan, isShut, turnOf } from '../../lib/gallery-clock';
 
   onPage('gallery-rooms', (signal) => {
     const gal = document.querySelector<HTMLElement>('[data-gal]');
     if (!gal) return;
+    watchDay(signal);
     const show = () => {
       const now = Date.now();
       const shut = isShut(hourInJapan(now));

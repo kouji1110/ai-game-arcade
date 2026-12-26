@@ -15,6 +15,12 @@ const more = { kane: joinBase(base, 'kane/'), hatsuhinode: toolPath(base, 'hatsu
 
 <div class="road" data-road={joinBase(base, 'play/rakugaki-aruku/nenga-home.js')}>
   <canvas aria-hidden="true"></canvas>
+  <div class="road-year" data-year hidden>
+    <p class="road-clock"><small data-year-small></small><b data-year-big></b></p>
+    <p class="road-say" data-year-say role="status">0秒ちょうどに空中にいると、その瞬間だけ地球にいません。毎分ためせます。</p>
+    <button class="road-jump" type="button" data-year-jump>跳ぶ</button>
+    <button class="road-keep" type="button" data-year-keep hidden>写真を残す</button>
+  </div>
   <div class="road-snow" data-road-snow>
     <slot />
     {FACES.map((f) => (
@@ -33,12 +39,17 @@ const more = { kane: joinBase(base, 'kane/'), hatsuhinode: toolPath(base, 'hatsu
   import { jstDay } from '../lib/dates';
   import { onPage } from '../lib/page-life';
   import { chipOf, faceOf } from '../lib/road-faces';
+  import { hangYear } from '../scripts/road-jump';
 
   onPage('home-road', (signal) => {
     const box = document.querySelector<HTMLElement>('[data-road]');
     const canvas = box?.querySelector('canvas');
     if (!box || !canvas) return;
-    const day = jstDay(new Date());
+    // /?at=2026-12-31T23:59 shows another moment (Japan time), as in the programme.
+    const wanted = Date.parse(`${new URLSearchParams(location.search).get('at') ?? ''}:00+09:00`);
+    const shift = Number.isFinite(wanted) ? wanted - Date.now() : 0;
+    const clock = () => Date.now() + shift;
+    const day = jstDay(new Date(clock()));
     const face = faceOf(day);
     if (face) for (const el of box.querySelectorAll<HTMLElement>('[data-face]')) el.hidden = el.dataset.face !== face.id;
     const shown = box.querySelector<HTMLElement>('[data-face]:not([hidden])')!;
@@ -46,6 +57,7 @@ const more = { kane: joinBase(base, 'kane/'), hatsuhinode: toolPath(base, 'hatsu
     if (face) chip.textContent = chipOf(face, day);
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let art: ((dt: number, t: number) => void) | null = null;
+    let photo: ((w: number, h: number) => HTMLCanvasElement) | null = null;
     let seen = false;
     let raf = 0;
     let before = 0;
@@ -60,8 +72,11 @@ const more = { kane: joinBase(base, 'kane/'), hatsuhinode: toolPath(base, 'hatsu
       before = performance.now();
       if (!raf) raf = requestAnimationFrame(frame);
     };
+    const pose = hangYear(box, { signal, now: clock, redraw: () => calm && start(), picture: (w, h) => photo?.(w, h) ?? null, turned: () => {
+      for (const el of box.querySelectorAll<HTMLElement>('[data-face]')) el.hidden = el.dataset.face !== faceOf(jstDay(new Date(clock())))?.id;
+    } });
     const load = async () => {
-      const { createRoadArt, ownPet } = await import(/* @vite-ignore */ box.dataset.road!);
+      const { createRoadArt, ownPet, roadPhoto } = await import(/* @vite-ignore */ box.dataset.road!);
       if (signal.aborted) return;
       let kept: string | null = null;
       try {
@@ -71,7 +86,9 @@ const more = { kane: joinBase(base, 'kane/'), hatsuhinode: toolPath(base, 'hatsu
       }
       const pet = ownPet(kept);
       if (pet) chip.textContent = `あなたの「${pet.name}」が、歩いています`;
-      art = createRoadArt(canvas, { pet, day: Math.floor(Date.now() / 86_400_000), snow: shown.dataset.snow === 'yes', sunrise: shown.dataset.sunrise === 'yes', calm, room: () => box.querySelector<HTMLElement>('[data-road-snow]')!.offsetTop });
+      const options = { pet, day: Math.floor(clock() / 86_400_000), now: clock };
+      photo = (w, h) => roadPhoto(w, h, options);
+      art = createRoadArt(canvas, { ...options, pose, snow: shown.dataset.snow === 'yes', sunrise: shown.dataset.sunrise === 'yes', calm, room: () => box.querySelector<HTMLElement>('[data-road-snow]')!.offsetTop });
       box.classList.add('is-live');
       start();
     };

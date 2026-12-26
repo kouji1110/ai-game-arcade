@@ -96,16 +96,18 @@ const nameParts = (tool: Tool) => tool.title.split(/(?<=、)/);
 </BaseLayout>
 
 <script>
+  import { watchDay } from '../../lib/day-turn';
   import { onPage } from '../../lib/page-life';
   import { jstDay } from '../../lib/dates';
   import { todaysTool } from '../../lib/tools';
 
   // The page was built on another day, perhaps: take down the big board and hang today's in its place.
-  onPage('tools-street', () => {
+  onPage('tools-street', (signal) => {
     const top = document.querySelector<HTMLElement>('[data-st-row="top"]');
     const why = document.querySelector<HTMLElement>('[data-st-why]');
     if (!top || !why) return;
     const signs = [...document.querySelectorAll<HTMLElement>('[data-st] li[data-slug]')].toSorted((a, b) => Number(a.dataset.order) - Number(b.dataset.order));
+    watchDay(signal);
     const today = todaysTool(jstDay(new Date()), signs.map((li) => li.dataset.slug!));
     const next = signs.find((li) => li.dataset.slug === today?.slug);
     const old = top.querySelector<HTMLElement>('li');
