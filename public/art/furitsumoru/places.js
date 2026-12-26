@@ -94,6 +94,20 @@
   }
 
   // ---------- 2 駅のホーム ----------
+  /** Colours of something drawn over the night, darkened by hand. */
+  const inks = (k) => (hex) => `rgb(${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (k + (1 - k) * [-0.12, 0.06, 0.55][(i - 1) / 2]))).join(',')})`;
+  /** Somebody who has got off: it lifts its hat to whoever cleared the sign, once, `v` seconds in. */
+  function snowTraveller(c, x, y, tone, v) {
+    const hi = v > 0 && v < 1.8 ? Math.sin((v / 1.8) * Math.PI) : 0, ink = (w = 2.4) => { c.strokeStyle = KEY; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.stroke(); };
+    c.save(); c.translate(x, y); c.fillStyle = 'rgba(30,44,80,.35)'; c.beginPath(); c.ellipse(2, 0, 50, 8, 0, 0, 7); c.fill();
+    c.beginPath(); c.rect(38, -36, 46, 34); c.fillStyle = tone('#a9683a'); c.fill(); ink(); c.beginPath(); c.arc(61, -36, 9, Math.PI, 0); ink(3.4); c.beginPath(); c.moveTo(50, -36); c.lineTo(50, -2); c.moveTo(72, -36); c.lineTo(72, -2); ink(1.6);
+    c.beginPath(); c.arc(0, -36, 37, 0, 7); c.fillStyle = tone('#f6f8fb'); c.fill(); ink(); c.beginPath(); c.moveTo(30, -46); c.lineTo(52, -42); ink(3.6);
+    c.rotate(hi * 0.12); c.beginPath(); c.arc(0, -90, 26, 0, 7); c.fillStyle = tone('#f6f8fb'); c.fill(); ink();
+    c.beginPath(); c.moveTo(-24, -72); c.quadraticCurveTo(0, -58, 24, -72); c.lineTo(23, -62); c.quadraticCurveTo(0, -48, -23, -62); c.closePath(); c.moveTo(-14, -60); c.lineTo(-20, -30); c.lineTo(-8, -31); c.lineTo(-5, -58); c.closePath(); c.fillStyle = tone('#d2442f'); c.fill(); ink(2);
+    c.fillStyle = KEY; for (const d of [-9, 9]) { c.beginPath(); c.arc(d, -94, 3, 0, 7); c.fill(); } c.beginPath(); c.moveTo(-1, -89); c.lineTo(-17, -84); c.lineTo(-1, -82); c.closePath(); c.fillStyle = tone('#f0902e'); c.fill(); ink(1.6);
+    const hx = -hi * 40, hy = -112 - hi * 26; c.beginPath(); c.moveTo(-30, -48); c.lineTo(hi ? hx - 16 : -52, hi ? hy + 2 : -34); ink(3.6);
+    c.translate(hx, hy); c.rotate(-hi * 0.5); c.beginPath(); c.moveTo(-32, 0); c.lineTo(32, 0); c.lineTo(20, -5); c.lineTo(17, -28); c.lineTo(-17, -28); c.lineTo(-20, -5); c.closePath(); c.fillStyle = tone('#46505c'); c.fill(); ink(); c.beginPath(); c.rect(-19, -11, 38, 6); c.fillStyle = tone('#e0a92e'); c.fill(); c.restore();
+  }
   function station(S) {
     const { r, range, piece } = S, far = [], EDGE = 900, hut = range(40, 84), roofEnd = hut + range(470, 540);
     Object.assign(S.night, { top: [20, 50, 82], low: [62, 112, 132], foot: [44, 76, 104], mid: 0.55 }); S.sky.wind = 0.6;
@@ -150,6 +164,36 @@
     const sx = range(640, 800); piece(sx - 40, 1010, 80, 170, (b) => { b.box(sx - 5, 1070, 10, 106, '#3f4c55'); b.box(sx - 20, 1020, 40, 62, '#2c343c', 2.4, 8); b.dot(sx, 1040, 10, '#5a2a2a', 1.6); b.dot(sx, 1064, 10, '#ff5a3c', 1.6); b.box(sx - 24, 1016, 48, 7, '#2c343c', 2); }, { panes: [{ x: sx, y: 1064, r: 10, c: '#ff5030' }] });
     S.glow(sx, 1070, 190, '255,90,70', 0.6); S.halo(sx, 1064, 46, '255,120,90', 0.8);
     S.bank({ y: 1156, most: 74, near: [{ x: sx, w: 120 }] });
+    // Once the name of the station can be read, the last train knows where to stop. It stands on the near rails, before everything else but the signal.
+    const X = (x) => (S.flip ? 900 - x : x), who = X(nx + 122), CAR = 1010, LONG = CAR * 2 + 16, riders = Array.from({ length: 14 }, () => range(0, 1));
+    S.thanks([{ x: X(nx), w: 112, y: 690, h: 40, low: 110 }], (c, u, dawn, puff) => {
+      const tone = inks(0.52 + 0.48 * dawn), warm = 1 - 0.55 * dawn, IN = 3.4, STAY = 3, OUT = 4.2;
+      const box = (x, y, w, h, f, lw = 2.6, rad = 0) => { c.beginPath(); if (rad && c.roundRect) c.roundRect(x, y, w, h, rad); else c.rect(x, y, w, h); if (f) { c.fillStyle = f; c.fill(); } if (lw) { c.strokeStyle = KEY; c.lineWidth = lw; c.stroke(); } };
+      if (u > IN + STAY * 0.6) snowTraveller(c, who, 892, tone, u - IN - STAY - 1.6);
+      if (u > IN + STAY + OUT) return;
+      const go = u - IN - STAY, x0 = u < IN ? 960 + (-(LONG - 900) / 2 - 960) * (1 - (1 - u / IN) ** 2.4) : go < 0 ? -(LONG - 900) / 2 : -(LONG - 900) / 2 - (go / OUT) ** 2 * (LONG - (LONG - 900) / 2 + 80), shake = go < 0 && u > IN ? 0 : Math.sin(u * 31) * 0.9;
+      c.save(); c.beginPath(); c.rect(0, 0, 900, 1200); c.rect(X(sx) - 25, 1015, 50, 185); c.clip('evenodd'); c.translate(x0, shake);
+      for (const n of [0, 1]) {
+        const x = n * (CAR + 16), door = [150, CAR / 2 - 38, CAR - 226];
+        if (!n) box(CAR - 4, 1010, 26, 40, tone('#2c343c'), 2);
+        for (const w of [110, 190, CAR - 190, CAR - 110]) { c.beginPath(); c.arc(x + w, 1086, 27, 0, 7); c.fillStyle = tone('#3a434b'); c.fill(); c.strokeStyle = KEY; c.lineWidth = 3; c.stroke(); c.beginPath(); c.arc(x + w, 1086, 9, 0, 7); c.fillStyle = tone('#8d9aa2'); c.fill(); }
+        box(x + 60, 1050, CAR - 120, 26, tone('#2c343c')); box(x, 690, CAR, 366, tone('#f0dfb4'), 3.4, 20); box(x + 2, 884, CAR - 4, 100, tone('#c4432f'), 0); box(x + 2, 878, CAR - 4, 6, tone('#fbf7ea'), 0); box(x, 690, CAR, 366, null, 3.4, 20);
+        // snow it has brought along on its roof
+        c.beginPath(); c.moveTo(x - 4, 704); c.quadraticCurveTo(x, 654, x + 50, 656); for (let i = 0; i < 9; i++) c.quadraticCurveTo(x + 100 + i * ((CAR - 100) / 9), 640 + (i % 3) * 7, x + 50 + (i + 1) * ((CAR - 100) / 9), 656); c.quadraticCurveTo(x + CAR, 654, x + CAR + 4, 704); for (let i = 20; i > 0; i--) c.quadraticCurveTo(x + (i - 0.5) * (CAR / 20), 716 + (i % 4) * 7, x + (i - 1) * (CAR / 20), 704); c.closePath(); c.fillStyle = tone('#f3f6f8'); c.fill(); c.strokeStyle = KEY; c.lineWidth = 2.4; c.stroke();
+        const lit = `rgba(255,214,140,${0.35 + 0.65 * warm})`;
+        for (const d of door) { box(x + d, 740, 76, 306, tone('#e3cf9c'), 2.8, 6); box(x + d + 14, 762, 48, 104, lit, 2.4, 6); }
+        const seats = [30, 238, 322, 556, 640, 896]; seats.forEach((w, i) => {
+          box(x + w, 756, 74, 110, lit, 2.8, 8); const k = riders[(i + n * 6) % 14]; c.save(); c.beginPath(); c.rect(x + w + 2, 758, 70, 106); c.clip(); c.fillStyle = 'rgba(58,40,40,.82)';
+          // who sits in it: people asleep, and further on others who came with the snow
+          if (k < 0.62) { c.beginPath(); c.arc(x + w + 34 + k * 10, 826, 15, 0, 7); c.fill(); c.beginPath(); c.ellipse(x + w + 36, 872, 27, 32, 0, 0, 7); c.fill(); } else if (k < 0.86) { c.fillStyle = '#fbfaf4'; c.beginPath(); c.arc(x + w + 37, 824, 18, 0, 7); c.fill(); c.beginPath(); c.arc(x + w + 37, 868, 28, 0, 7); c.fill(); c.fillStyle = KEY; c.beginPath(); c.arc(x + w + 31, 821, 2.4, 0, 7); c.arc(x + w + 43, 821, 2.4, 0, 7); c.fill(); }
+          c.restore(); c.strokeStyle = tone('#8a6a44'); c.lineWidth = 3; c.beginPath(); c.moveTo(x + w, 790); c.lineTo(x + w + 74, 790); c.stroke();
+        });
+        if (n === 0) { c.fillStyle = tone('#fbf7ea'); c.font = '800 34px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('さいしゅう', x + 334, 934); }
+      }
+      // the light of its windows on the snow in front
+      c.globalCompositeOperation = 'lighter'; const g = c.createLinearGradient(0, 1096, 0, 1200); g.addColorStop(0, `rgba(150,96,40,${0.55 * warm})`); g.addColorStop(1, 'rgba(150,96,40,0)'); c.fillStyle = g; c.fillRect(0, 1096, LONG, 104);
+      c.restore(); if (u > IN + STAY) puff(who, 892);
+    });
   }
 
   // ---------- 3 神社の石段 ----------
@@ -208,6 +252,28 @@
     const b0 = at[3 + Math.floor(r() * 3)]; lostBoot(S, cx + range(-0.6, 0.6) * b0.w, b0.y - 2, 0.86 * b0.s);
     if (r() < 0.4) { const t0 = at[1]; tortoise(S, cx + range(-0.5, 0.5) * t0.w, t0.y - 2, 0.8); }
     S.lamp(cx, tops - 40, 0.5, 900);
+    // Whoever clears a way up (one stroke along the middle does it) has something come down it.
+    S.thanks(at.slice(1, 13).map((a) => ({ x: cx, w: a.w, y: a.y - 28 * a.s, h: 34 * a.s, low: 34 * a.s })), (c, u, dawn, puff) => {
+      const tone = inks(0.66 + 0.34 * dawn), foot = 1168;
+      const roll = (u0, hop, size) => { // from the hall to the bottom, step by step; `size` over the way down
+        const v = (u - u0) / hop; if (v < 0) return null;
+        const i = Math.min(N, v), n = Math.floor(i), f = i - n, a = at[N - n], b = at[Math.max(0, N - n - 1)], z = a.s + (b.s - a.s) * f;
+        return { done: v >= N, x: cx + Math.sin(i * 0.9 + u0) * 26 * z * (1 - i / N), y: a.y + (b.y - a.y) * f - Math.abs(Math.sin(f * Math.PI)) * 30 * z - 4, z, r: size(i / N) * z, spin: i * 1.7 };
+      };
+      const ball = (x, y, rad, sy, spin) => {
+        c.save(); c.translate(x, y); c.scale(1, sy); c.beginPath(); c.arc(0, -rad, rad, 0, 7); c.fillStyle = tone('#f6f8fb'); c.fill(); c.save(); c.clip(); c.beginPath(); c.arc(rad * 0.55, -rad * 0.55, rad * 1.05, 0, 7); c.rect(-rad * 2, -rad * 3, rad * 4, rad * 4); c.fillStyle = tone('#bccbdf'); c.fill('evenodd');
+        if (spin !== null) { c.translate(0, -rad); c.rotate(spin); c.strokeStyle = tone('#9fb3cc'); c.lineWidth = Math.max(1, rad * 0.07); c.beginPath(); c.arc(0, 0, rad * 0.6, 0.2, 1.7); c.moveTo(-rad * 0.3, 0); c.arc(0, 0, rad * 0.3, 3.1, 4.6); c.stroke(); }
+        c.restore(); c.beginPath(); c.arc(0, -rad, rad, 0, 7); c.strokeStyle = KEY; c.lineWidth = 2.8; c.stroke(); c.restore();
+      };
+      const fly = (v, x0, y0, x1, y1, up) => [x0 + (x1 - x0) * v, y0 + (y1 - y0) * v - Math.sin(v * Math.PI) * up];
+      const orange = (x, y, rad, spin) => { c.save(); c.translate(x, y - rad); c.rotate(spin); c.beginPath(); c.arc(0, 0, rad, 0, 7); c.fillStyle = tone('#f29a36'); c.fill(); c.strokeStyle = KEY; c.lineWidth = Math.max(1.2, rad * 0.13); c.stroke(); c.beginPath(); c.ellipse(rad * 0.35, -rad * 1.08, rad * 0.5, rad * 0.24, -0.4, 0, 7); c.fillStyle = tone('#4f8d55'); c.fill(); c.stroke(); c.restore(); };
+      // Two snowballs that grow on the way, and what belongs on top of them.
+      const one = roll(0.2, 0.2, (k) => 9 + 77 * k), two = roll(2.2, 0.17, (k) => 8 + 50 * k), top2 = roll(4.2, 0.15, () => 21), T1 = 0.2 + 0.2 * N, T2 = 2.2 + 0.17 * N, T3 = 4.2 + 0.15 * N, flat = (t) => (u < t ? 1 : u < t + 0.4 ? 0.72 - 0.16 * Math.sin(((u - t) / 0.4) * Math.PI) : 0.72);
+      const H1 = 172 * 0.72, H2 = 116 * 0.72;
+      if (one) { if (one.done) { c.fillStyle = 'rgba(40,58,98,.35)'; c.beginPath(); c.ellipse(cx + 5, foot, 96, 14, 0, 0, 7); c.fill(); ball(cx, foot, 86, flat(T1), null); if (u > T1 + 0.02) puff(cx, foot); } else ball(one.x, one.y, one.r, 1, one.spin); }
+      if (two) { const v = Math.min(1, (u - T2) / 0.42); if (!two.done) ball(two.x, two.y, two.r, 1, two.spin); else { const [x, y] = fly(v, cx, foot - 40, cx, foot - H1 + 14, 120); ball(x, y, 58, flat(T2 + 0.42), null); } }
+      if (top2) { const v = Math.min(1, (u - T3) / 0.5); if (!top2.done) orange(top2.x, top2.y, top2.r, top2.spin); else { const [x, y] = fly(v, cx, foot - 40, cx, foot - H1 - H2 + 25, 170); orange(x, y, 24, (1 - v) * 9); } }
+    }, 5);
   }
 
   // ---------- 4 銭湯 ----------

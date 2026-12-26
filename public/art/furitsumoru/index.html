@@ -155,7 +155,7 @@
     /** Where a cat may walk by: from height `a` to `b`, `s` times its size. */
     cat(a, b, s = 1) { catWay = { a, b, s }; },
     /** Those whose snow somebody may brush off, and what `done(c, u, dawn)` draws, `u` seconds after the last of them was clean. */
-    thanks(who, done) { thanks = { who: who.map((w) => ({ ...w, at: -1 })), done, all: -1, puffed: false }; },
+    thanks(who, done, need = who.length) { thanks = { who: who.map((w) => ({ ...w, at: -1 })), done, need, all: -1, puffed: false }; },
     steps: (x, y, at = 0, last = 26, s = 1) => tracks.push({ x: X(x), y, at, last, s }),
   };
   let catWay = null, thanks = null;
@@ -257,24 +257,27 @@
   let dirty = true;
   const point = (e) => { const b = canvas.getBoundingClientRect(), s = Math.min(b.width / W, b.height / H); return [(e.clientX - b.left - (b.width - W * s) / 2) / s, (e.clientY - b.top - (b.height - H * s) / 2) / s]; };
   function brushAt(x, y) {
-    let off = 0;
+    let off = 0; if (swept < 0) swept = clock;
     for (const l of parts) {
       if (l.runs) off += window.SNOW.sweep(l.runs, x - l.x, y - l.y, 40, fall);
       if (l.bank && y < Math.min(l.to, l.base(x) + 60) && y > l.base(x) - l.deep(x, fall) - 34) for (let i = Math.max(0, Math.round(x - 60)); i <= Math.min(W, x + 60); i++) { const k = 1 - ((i - x) / 60) ** 2, d = Math.min(l.deep(i, fall), 26 * k); l.dug[i] += d; off += d * 0.2; }
     }
     // a touch anywhere on one of them counts: somebody who only taps a face sees it answer as well
-    if (thanks && thanks.all < 0) { for (const w of thanks.who) if (w.at < 0 && Math.abs(x - w.x) < w.w && y > w.y - w.h && y < w.y + 290) w.at = clock; }
+    if (thanks && thanks.all < 0) { for (const w of thanks.who) if (w.at < 0 && Math.abs(x - w.x) < w.w && y > w.y - w.h && y < w.y + (w.low ?? 290)) w.at = clock; }
     if (off < 3) return;
     dirty = true;
     for (let i = 0; i < Math.min(16, 2 + off / 60); i++) lumps.push({ x: x + (live() - 0.5) * 60, y: y - live() * 20, u: (live() - 0.5) * 90, v: -40 - live() * 60, s: 2 + live() * 6, end: Math.min(H, y + 90 + live() * 180) });
   }
-  let from = null, clock = 0;
-  /** A clean head goes a little red. When all six are clean and nobody is touching anything, something is put down in front. */
+  let from = null, clock = 0, swept = -1;
+  /** A clean head goes a little red. When all of them are clean and nobody is touching anything, something is put down in front. */
   function repay(c, dt) {
     if (!thanks) return; clock += dt;
-    for (const w of thanks.who) if (w.at >= 0) { const v = clock - w.at, k = Math.min(1, v / 0.3) * (0.58 + 0.15 * dawn + 0.4 * Math.max(0, 1 - v / 1.4)); for (const d of [-1, 1]) { const g = c.createRadialGradient(w.x + d * w.cheek, w.y2, 1, w.x + d * w.cheek, w.y2, 20); g.addColorStop(0, `rgba(240,96,84,${k})`); g.addColorStop(1, 'rgba(240,96,84,0)'); c.fillStyle = g; c.fillRect(w.x + d * w.cheek - 20, w.y2 - 20, 40, 40); } }
-    if (thanks.all < 0) { if (from || thanks.who.some((w) => w.at < 0 || clock - w.at < 1.6)) return; thanks.all = clock; }
-    thanks.done(c, clock - thanks.all, dawn, (x, y) => { if (thanks.puffed) return; thanks.puffed = true; for (let i = 0; i < 26; i++) lumps.push({ x: x + (live() - 0.5) * 170, y: y - live() * 10, u: (live() - 0.5) * 240, v: -90 - live() * 120, s: 2 + live() * 6, end: Math.min(H, y + 10 + live() * 24) }); });
+    for (const w of thanks.who) if (w.at >= 0 && w.cheek) { const v = clock - w.at, k = Math.min(1, v / 0.3) * (0.58 + 0.15 * dawn + 0.4 * Math.max(0, 1 - v / 1.4)); for (const d of [-1, 1]) { const g = c.createRadialGradient(w.x + d * w.cheek, w.y2, 1, w.x + d * w.cheek, w.y2, 20); g.addColorStop(0, `rgba(240,96,84,${k})`); g.addColorStop(1, 'rgba(240,96,84,0)'); c.fillStyle = g; c.fillRect(w.x + d * w.cheek - 20, w.y2 - 20, 40, 40); } }
+    if (thanks.all < 0) { const clean = thanks.who.filter((w) => w.at >= 0);
+      // to somebody who has begun to brush, what is still to be brushed glints now and then
+      const v = (clock - swept - 1.5) % 3.6; if (swept >= 0 && !from && v > 0 && v < 1.1) { const left = thanks.who.filter((w) => w.at < 0), k = Math.sin((v / 1.1) * Math.PI); for (let i = 0; i < Math.min(3, left.length); i++) { const w = left[Math.floor((i * left.length) / 3)], x = w.x + (i - 1) * w.w * 0.3, y = w.y - (w.h ?? 0) * 0.3, s = 26 * k; c.fillStyle = `rgba(255,246,206,${0.95 * k})`; c.beginPath(); c.moveTo(x, y - s); c.quadraticCurveTo(x, y, x + s, y); c.quadraticCurveTo(x, y, x, y + s); c.quadraticCurveTo(x, y, x - s, y); c.quadraticCurveTo(x, y, x, y - s); c.fill(); } }
+      if (from || clean.length < thanks.need || (!calm && clean.some((w) => clock - w.at < 1.6))) return; thanks.all = clock; }
+    thanks.done(c, calm ? 99 : clock - thanks.all, dawn, (x, y) => { if (thanks.puffed) return; thanks.puffed = true; for (let i = 0; i < 26; i++) lumps.push({ x: x + (live() - 0.5) * 170, y: y - live() * 10, u: (live() - 0.5) * 240, v: -90 - live() * 120, s: 2 + live() * 6, end: Math.min(H, y + 10 + live() * 24) }); });
   }
   addEventListener('pointerdown', (e) => { from = point(e); brushAt(...from); });
   addEventListener('pointermove', (e) => { if (!from) return; const p = point(e); const d = Math.hypot(p[0] - from[0], p[1] - from[1]); if (d < 14) return; for (let s = 14; s <= d; s += 26) brushAt(from[0] + ((p[0] - from[0]) * s) / d, from[1] + ((p[1] - from[1]) * s) / d); from = p; });
@@ -289,7 +292,7 @@
   const button = document.getElementById('dawn'); let fast = false;
   const say = () => { button.textContent = fall >= FULL ? '夜にもどす' : fast ? '止める' : '朝まで早送り'; };
   button.addEventListener('click', () => {
-    if (fall >= FULL) { fall = 9; tracks.length = lumps.length = 0; cat = null; nextCat = 9; seen = -1; since = 9; for (const p of parts) { if (p.bank) p.dug.fill(0); if (p.runs) for (const v of p.runs) v.since.fill(0); } if (thanks) { thanks.all = -1; thanks.puffed = false; for (const w of thanks.who) w.at = -1; } } else fast = !fast;
+    if (fall >= FULL) { fall = 9; tracks.length = lumps.length = 0; cat = null; nextCat = 9; seen = -1; since = 9; for (const p of parts) { if (p.bank) p.dug.fill(0); if (p.runs) for (const v of p.runs) v.since.fill(0); } if (thanks) { thanks.all = -1; thanks.puffed = false; swept = -1; for (const w of thanks.who) w.at = -1; } } else fast = !fast;
     say();
   });
   const fit = () => { const b = canvas.getBoundingClientRect(), k = Math.min(b.width / W, b.height / H), gap = Math.max(8, 20 * k); button.style.right = `${(b.width - W * k) / 2 + gap}px`; button.style.top = `${(b.height - H * k) / 2 + gap}px`; button.hidden = false; };
@@ -298,8 +301,8 @@
   function show(dt) {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(still, 0, 0); ctx.scale(K, K);
     for (const f of each) f(ctx, time, dawn);
-    repay(ctx, dt);
-    if (cat) drawCat(ctx, cat); falling(ctx, dt, time);
+    if (cat) drawCat(ctx, cat);
+    repay(ctx, dt); falling(ctx, dt, time);
   }
   function frame(now) {
     requestAnimationFrame(frame);

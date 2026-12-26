@@ -215,6 +215,7 @@
   ];
   const RETIRED = ['「今日で定年です。では」', '影はスキップしている', 'skip'];
 
+  const LQ_STAIN = 720;
   let people = [], groups = [], uid = 0, now = 0;
   function makePerson(o = {}) {
     const p = {
@@ -320,7 +321,7 @@
     }
     if (g.step === 'wait') {
       if (a.state === 'go') { a.pose = 'walk'; if (walkTo(a, a.tx, a.ty, a.pace, dt)) { a.state = 'wait'; a.poseT = 0; } } else idle(a, dt);
-      if (now > g.when && a.state === 'wait') { g.b = makePerson(kind.b); g.b.group = g; if (g.late) g.b.pace *= 1.3; place(g.b, g.from); g.step = 'come'; }
+      if (now > g.when && a.state === 'wait') { g.b = makePerson(kind.b); g.b.group = g; if (g.late || g.called) g.b.pace *= 1.4; place(g.b, g.from); g.step = 'come'; }
       return;
     }
     if (g.step === 'come') {
@@ -328,7 +329,7 @@
       b.pose = seen && b.kid && d > 1.4 ? 'wave' : 'walk';
       walkTo(b, a.x + ux * 0.7, a.y + uy * 0.7, b.pace * (b.run ? 1.9 : 1), dt, 0.1);
       if (seen) { a.pose = a.kid ? 'wave' : 'stand'; face(a, b.x, b.y, dt); a.v = 0; } else idle(a, dt);
-      if (d < 0.95) { g.step = 'greet'; g.t = 0; g.len = lr(4.4, 6); leaveSpot(a); }
+      if (d < 0.95) { g.step = 'greet'; g.t = 0; g.len = lr(5.4, 6.6); leaveShadow(g); leaveSpot(a); }
       return;
     }
     if (g.step === 'greet') {
@@ -388,7 +389,7 @@
     said.push(best.told); if (said.length > 9) said.shift();
   }
   const said = [];
-  let picked = null, untilPick = 0, touched = false, nextTag = 0, nextPair = 0, nextPass = 0, nextMissed = 24, flash = 0;
+  let called = false, picked = null, untilPick = 0, touched = false, nextTag = 0, nextPair = 0, nextPass = 0, nextMissed = 24, flash = 0;
   function step(dt) {
     now += dt; hour += (dt * RATE) / 3600;
     if (hour > DAY_END - 0.03) flash = Math.min(1, flash + dt / 1.6); else flash = Math.max(0, flash - dt / 1.6);
@@ -410,15 +411,15 @@
     for (const g of groups) if (g.step === 'leave' && out(g.a) && (out(g.b) || g.t > 60)) g.done = g.a.gone = g.b.gone = true;
     groups = groups.filter((g) => !g.done);
     people = people.filter((p) => !p.gone);
-    updateBirds(dt);
+    updateBirds(dt); updateStays(dt);
     if (tortoise) { const slow = picked === tortoise ? 0.012 : 0.06; tortoise.x += Math.cos(tortoise.a) * slow * dt; tortoise.y += Math.sin(tortoise.a) * slow * dt; tortoise.walk += slow * dt * 24; if (tortoise.x > ROAD - 1) tortoise.a += dt * 0.2; if (tortoise.x < 1 || tortoise.y < 1 || tortoise.y > M - 1) tortoise.a += dt * 0.2; }
     if (picked && now > untilPick) { picked = null; nextTag = now + 1.8; }
-    if (!picked && now > nextTag) tellOne();
+    if (!picked && !party && now > nextTag) tellOne();
   }
 
   // ---------- bodies as round sticks; the same sticks throw the shadows ----------
   function bodyCaps(p) {
-    const s = p.size, cf = Math.cos(p.a), sf = Math.sin(p.a), out = [], bow = p.bow ? p.bow * 0.55 : 0, low = p.low ?? 1, lift = p.lift ?? 0;
+    const T = p.clock ?? now, s = p.size, cf = Math.cos(p.a), sf = Math.sin(p.a), out = [], bow = p.bow ? p.bow * 0.55 : 0, low = p.low ?? 1, lift = p.lift ?? 0;
     const P = (f, r, z) => { if (bow && z > 0.88) { f += (z - 0.88) * Math.sin(bow * 1.6); z = 0.88 + (z - 0.88) * Math.cos(bow * 1.6); } return [p.x + (cf * f - sf * r) * s, p.y + (sf * f + cf * r) * s, (z * low + lift) * s]; };
     const cap = (a, b, r, tag) => out.push([a[0], a[1], a[2], b[0], b[1], b[2], r * s, tag]);
     const go = clamp(p.v / 0.9, 0, 1.35), sw = Math.sin(p.walk) * 0.34 * go;
@@ -433,16 +434,16 @@
     for (const k of [-1, 1]) {
       const sh = P(0, k * 0.22, 1.33); let el = P(-sw * k * 0.5, k * 0.28, 1.1), ha = P(-sw * k * 1.1 + 0.05, k * 0.27, 0.84);
       const side = k > 0 ? 'R' : 'L';
-      if (p.pose === 'wave' && k > 0) { const w = Math.sin(now * 9 + p.id) * 0.16; el = P(0.03, 0.4, 1.56); ha = P(0.05, 0.42 + w, 1.9); }
-      else if (p.pose === 'up') { const w = Math.sin(now * 12 + p.id) * 0.06; el = P(0, k * 0.4, 1.58); ha = P(0, k * (0.5 + w), 1.92); }
-      else if (p.pose === 'wave2') { const w = Math.sin(now * 8 + p.id) * 0.22; el = P(0, k * 0.38, 1.55); ha = P(0, k * 0.44 + w, 1.88); }
-      else if (p.pose === 'dance') { const w = Math.sin(now * 4.4 + p.id) * k; el = P(0, k * 0.46, 1.36 + w * 0.14); ha = P(0, k * 0.6, 1.4 + w * 0.42); }
+      if (p.pose === 'wave' && k > 0) { const w = Math.sin(T * 9 + p.id) * 0.16; el = P(0.03, 0.4, 1.56); ha = P(0.05, 0.42 + w, 1.9); }
+      else if (p.pose === 'up') { const w = Math.sin(T * 12 + p.id) * 0.06; el = P(0, k * 0.4, 1.58); ha = P(0, k * (0.5 + w), 1.92); }
+      else if (p.pose === 'wave2') { const w = Math.sin(T * 8 + p.id) * 0.22; el = P(0, k * 0.38, 1.55); ha = P(0, k * 0.44 + w, 1.88); }
+      else if (p.pose === 'dance') { const w = Math.sin(T * 4.4 + p.id) * k; el = P(0, k * 0.46, 1.36 + w * 0.14); ha = P(0, k * 0.6, 1.4 + w * 0.42); }
       else if (p.pose === 'reach') { el = P(0.3, k * 0.24, 1.36); ha = P(0.62, k * 0.2, 1.46); }
       else if (p.pose === 'search' && k > 0) { el = P(0.12, 0.5, 1.6); ha = P(0.2, 0.2, 1.76); }
       else if (p.pose === 'cry') { el = P(0.18, k * 0.38, 1.36); ha = P(0.2, k * 0.12, 1.62); }
       else if (p.pose === 'phone' && k > 0) { el = P(0.08, 0.26, 1.08); ha = P(0.3, 0.08, 1.22); }
       else if (p.pose === 'hug') { el = P(0.2, k * 0.26, 1.22); ha = P(0.42, k * 0.1, 1.2); }
-      else if (p.pose === 'talk') { el = P(0.06, k * 0.28, 1.08); ha = P(0.24, k * (0.2 + 0.08 * Math.sin(now * 3 + p.id * 2 + k)), 1.08 + 0.1 * Math.sin(now * 2.4 + p.id + k)); }
+      else if (p.pose === 'talk') { el = P(0.06, k * 0.28, 1.08); ha = P(0.24, k * (0.2 + 0.08 * Math.sin(T * 3 + p.id * 2 + k)), 1.08 + 0.1 * Math.sin(T * 2.4 + p.id + k)); }
       else if (p.pose === 'hand' + side) { el = P(0.02, k * 0.3, 1.1); ha = P(0.02, k * 0.3, p.kid ? 1.2 : 0.86); }
       else if (p.prop === 'flowers' && k < 0) { el = P(0.08, -0.26, 1.08); ha = P(0.26, -0.12, 1.12); }
       cap(sh, el, 0.055, 'coat'); cap(el, ha, 0.05, 'coat'); cap(ha, ha, 0.05, 'skin');
@@ -458,7 +459,7 @@
     if (p.prop === 'pack') for (const k of [-0.07, 0.07]) cap(P(-0.19, k, 1.0), P(-0.19, k, 1.3), 0.1, 'pack');
     if (p.prop === 'cane') { cap(P(0.26, 0.28, 0.84), P(0.3, 0.3, 0.02), 0.015, 'prop'); }
     if (p.prop === 'flowers') { const c = hands[-1]; for (let i = 0; i < 6; i++) { const t = (i * TAU) / 6; const q = [c[0] + cf * 0.1 + Math.cos(t) * 0.09, c[1] + sf * 0.1 + Math.sin(t) * 0.09, c[2] + 0.16]; cap(c, q, 0.012, 'stem'); cap(q, q, 0.062, i % 2 ? 'flower' : 'flower2'); } }
-    if (p.prop === 'balloon') { const w = Math.sin(now * 0.9 + p.id) * 0.13, b = [L[0] + w, L[1] + w * 0.6 - 0.08, 2.35]; out.push([L[0], L[1], L[2], b[0], b[1], b[2] - 0.2, 0.008, 'string'], [b[0], b[1], b[2], b[0], b[1], b[2] + 0.05, 0.21, 'balloon']); }
+    if (p.prop === 'balloon') { const w = Math.sin(T * 0.9 + p.id) * 0.13, b = [L[0] + w, L[1] + w * 0.6 - 0.08, 2.35]; out.push([L[0], L[1], L[2], b[0], b[1], b[2] - 0.2, 0.008, 'string'], [b[0], b[1], b[2], b[0], b[1], b[2] + 0.05, 0.21, 'balloon']); }
     p.head = head;
     return out;
   }
@@ -479,8 +480,17 @@
   function shadowCaps(p, own, dt) {
     const mode = feel(p)[2];
     let want = own;
-    if (mode) {
-      const q = Object.create(p), t = now + p.id * 0.37, light = Math.atan2(sun.dy, sun.dx), front = light, side = light + (Math.cos(p.a - light - Math.PI / 2) > 0 ? Math.PI / 2 : -Math.PI / 2);
+    if (mode) want = bodyCaps(posed(p, mode, now + p.id * 0.37, sun));
+    const was = p.shade, k = Math.min(1, dt * 16);
+    if (!was || was.caps.length !== want.length) { p.shade = { x: p.x, y: p.y, caps: want }; return want; }
+    // Eased around the feet, so a walker's shadow never trails behind.
+    const mx = p.x - was.x, my = p.y - was.y;
+    const caps = want.map((c, i) => c.map((v, j) => { if (j > 6) return v; const o = was.caps[i][j] + (j === 0 || j === 3 ? mx : j === 1 || j === 4 ? my : 0); return o + (v - o) * k; }));
+    p.shade = { x: p.x, y: p.y, caps };
+    return caps;
+  }
+  function posed(p, mode, t, sun) {
+      const q = Object.create(p), light = Math.atan2(sun.dy, sun.dx), front = light, side = light + (Math.cos(p.a - light - Math.PI / 2) > 0 ? Math.PI / 2 : -Math.PI / 2);
       const hop = (rate, h) => Math.abs(Math.sin(t * rate)) * h, run = () => { q.a = side; q.v = 1.2; q.walk = t * 11; q.lift = hop(11, 0.05); };
       q.bow = 0; q.pose = 'walk'; q.v = 0;
       if (mode === 'jump') { q.a = front; q.pose = 'up'; q.lift = hop(4.2, 0.4); q.wide = 0.12; }
@@ -502,15 +512,66 @@
       else if (mode === 'childrun') { run(); q.size = 0.68; q.prop = 'pack'; }
       else if (mode === 'hands') { const g = p.group, k = (p === g.a ? 1 : -1) * (g.side || 1); q.a = p.a; q.v = p.v; q.pose = k > 0 ? 'handR' : 'handL'; }
       if (q.prop === 'cane') q.prop = null;
-      want = bodyCaps(q);
+      return q;
+  }
+
+  // Whoever has met leaves a shadow behind, in the colour of the coat. After FULL
+  // pairs the shadows get up again by themselves, with nobody there to throw them.
+  const FULL = 5, PARTY = 11, TALL = 4.7;
+  const DYE = { '#f1efe9': '#d9772b', '#2b2d35': '#3d4a8a', '#4a4d57': '#5b4a86', '#8b8f97': '#3f8f8a', '#c49a6b': '#c2702f' };
+  let stays = [], party = 0, nextParty = 0;
+  function leaveShadow(g) {
+    const { a, b, kind } = g; let light = sun;
+    if (sunC[0] < 0.06) {
+      const l = [...lamps].sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y))[0], d = Math.hypot(a.x - l.x, a.y - l.y) || 1;
+      light = { dx: (a.x - l.x) / d, dy: (a.y - l.y) / d, L: 1.4 };
     }
-    const was = p.shade, k = Math.min(1, dt * 16);
-    if (!was || was.caps.length !== want.length) { p.shade = { x: p.x, y: p.y, caps: want }; return want; }
-    // Eased around the feet, so a walker's shadow never trails behind.
-    const mx = p.x - was.x, my = p.y - was.y;
-    const caps = want.map((c, i) => c.map((v, j) => { if (j > 6) return v; const o = was.caps[i][j] + (j === 0 || j === 3 ? mx : j === 1 || j === 4 ? my : 0); return o + (v - o) * k; }));
-    p.shade = { x: p.x, y: p.y, caps };
-    return caps;
+    // It falls towards the side where the square has room for it.
+    const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2, big = clamp(TALL / (1.75 * light.L), 1.25, 2.9), modes = [kind.meet[2] || 'jump', kind.meet[3] || 'jump'];
+    const px = -light.dy, py = light.dx, first = (a.x - b.x) * px + (a.y - b.y) * py > 0 ? 1 : -1, wide = modes[0] === 'hug' ? 0.3 : 0.44;
+    const who = [a, b].map((p, i) => {
+      const q = Object.assign({}, p, { bow: 0, look: 0, shade: null, dog: null, prop: ['balloon', 'case', 'bag', 'cane'].includes(p.prop) ? null : p.prop });
+      return { q, mode: modes[i], from: [p.x, p.y], to: [x + px * wide * big * first * (i ? -1 : 1), y + py * wide * big * first * (i ? -1 : 1)], dye: DYE[p.coat] || p.coat };
+    });
+    stays.push(g.stay = { g, light, big, who, born: now, k: 0, wake: 0, clock: lr(0, 9), out: 1 });
+    if (!touched || picked === a || picked === b || !picked) { picked = a; untilPick = now + 6.5; a.told = feel(a)[1]; }
+  }
+  function updateStays(dt) {
+    // Once somebody has begun to call people, only the pairs they brought together count.
+    if (called) for (const s of stays) if (!s.g.called && !party && s.g.step === 'leave') s.gone = true;
+    const met = stays.filter((s) => !s.gone && s.g.step === 'leave' && s.g.t > 3);
+    if (!party && met.length >= FULL && (called || now > nextParty)) { party = now; for (const s of stays) s.last = true; picked = null; }
+    if (party && now - party > PARTY) { party = 0; nextParty = now + 45; for (const s of stays) if (s.last) s.gone = true; nextTag = now + 1; }
+    for (const s of stays) {
+      const awake = s.g.step === 'greet' || (party && s.last) ? 1 : 0;
+      s.k = Math.min(1, s.k + dt / 0.9); s.wake += (awake - s.wake) * Math.min(1, dt * 2.6);
+      s.clock += dt * s.wake; if (s.gone || flash > 0.9) s.out -= dt / 1.4;
+    }
+    for (const s of met.slice(0, -FULL)) if (!party) s.gone = true;
+    stays = stays.filter((s) => s.out > 0);
+  }
+  function drawStays() {
+    ctx.save();
+    // For the party the square goes dark, so that the shadows are what one sees.
+    const dark = party ? clamp(Math.min(now - party, PARTY - now + party) * 1.2, 0, 1) : 0;
+    if (dark) { ctx.fillStyle = `rgba(14,18,44,${0.66 * dark})`; ctx.fillRect(0, 0, M, M); }
+    ctx.globalCompositeOperation = hour < 16.7 && !party ? 'multiply' : 'source-over';
+    for (const s of stays) {
+      const grown = smooth(0, 1, s.k), size = 1 + (s.big * (0.74 + 0.26 * s.wake) - 1) * grown;
+      for (const w of s.who) {
+        w.q.x = w.from[0] + (w.to[0] - w.from[0]) * grown; w.q.y = w.from[1] + (w.to[1] - w.from[1]) * grown; w.q.clock = s.clock;
+        const p = posed(w.q, w.mode, s.clock + w.q.id * 0.37, s.light), base = p.size; p.size = base * size; p.lift = (p.lift ?? 0) * size;
+        stainOf(bodyCaps(p), s.light, w.dye, (0.36 + 0.4 * s.wake) * grown * s.out);
+      }
+    }
+    ctx.restore();
+  }
+  // Drawn apart first, or every stick would darken the one beneath it.
+  const stain = layer(LQ_STAIN), sc = stain.getContext('2d');
+  function stainOf(caps, light, dye, alpha) {
+    const k = LQ_STAIN / M; sc.setTransform(1, 0, 0, 1, 0, 0); sc.clearRect(0, 0, LQ_STAIN, LQ_STAIN); sc.setTransform(k, 0, 0, k, 0, 0);
+    sc.lineCap = 'round'; sc.strokeStyle = dye; castSun(sc, caps, light);
+    ctx.globalAlpha = clamp(alpha, 0, 1); ctx.drawImage(stain, 0, 0, M, M);
   }
   // A dog thinks it is larger than it is.
   const bigDog = (d) => dogCaps(d).map((c) => c.map((v, j) => (j > 6 ? v : j === 0 || j === 3 ? d.x + (v - d.x) * 2.6 : j === 1 || j === 4 ? d.y + (v - d.y) * 2.6 : v * 2.6)));
@@ -669,7 +730,8 @@
 
   // The yellow line between two people who are looking for each other.
   function drawPick() {
-    if (!picked) return;
+    if (party) { ctx.globalAlpha = clamp(Math.min(now - party - 0.6, PARTY - now + party) * 2, 0, 1); tag({ x: CLOCK.x, y: CLOCK.y }, `会えた${FULL}組は、もう帰りました`, '影だけ、二次会', null, true); ctx.globalAlpha = 1; return; }
+    if (!picked) { tagAt = null; return; }
     if (picked !== tortoise && !people.includes(picked)) { picked = null; return; }
     const p = picked, g = p.group, [said, truth] = p === tortoise ? ['カメの部長。「あわてません」', '影はウサギ'] : feel(p);
     const alpha = Math.min(1, (untilPick - now) * 2);
@@ -685,22 +747,45 @@
       }
       for (const q of touched || together ? [a, b] : [p]) if (q) { ctx.strokeStyle = '#0f1014'; ctx.lineWidth = 0.15; ctx.beginPath(); ctx.arc(q.x, q.y, 0.48, 0, TAU); ctx.stroke(); ctx.strokeStyle = '#ffe500'; ctx.lineWidth = 0.09; ctx.stroke(); }
     } else { ctx.strokeStyle = '#0f1014'; ctx.lineWidth = 0.15; ctx.beginPath(); ctx.arc(p.x, p.y, 0.48, 0, TAU); ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.09; ctx.stroke(); }
-    // The tag keeps to the inside of the picture.
-    ctx.save(); ctx.scale(1 / S, 1 / S);
-    const F = '"Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif', F1 = '700 36px ' + F, F2 = '800 44px ' + F;
-    ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = F1; const w1 = ctx.measureText(said).width;
-    ctx.font = F2; const w = Math.max(w1, ctx.measureText(truth).width) + 60, h = 134;
-    // Shadows fall up and to the right, so the tag goes below whenever there is room.
-    const under = p.y * S < PX - h - 70, x = clamp(p.x * S - w * (under ? 0.55 : 1) - (under ? 0 : 20), 14, PX - w - 14), y = under ? p.y * S + 50 : p.y * S - 50 - h;
-    ctx.fillStyle = '#0f1014'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, 34); else ctx.rect(x, y, w, h); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.font = F1; ctx.fillText(said, x + 30, y + 41); ctx.fillStyle = '#ffe500'; ctx.font = F2; ctx.fillText(truth, x + 30, y + 92); ctx.restore();
+    const left = FULL - stays.filter((s) => s.g.called && !s.gone).length;
+    const more = g && g.step === 'wait' && g.a.state === 'wait' && !g.called ? '押すと、相手が来ます' : g && g.called && g.step === 'greet' && left > 0 ? `影が残りました。あと${left}組` : null;
+    tag(p, said, truth, more);
     ctx.globalAlpha = 1;
+  }
+
+  // The words stand where they hide the fewest people, and stay there while they are read.
+  let tagAt = null;
+  const FONT = '"Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif';
+  function tag(p, said, truth, more, middle = false) {
+    const F1 = '700 36px ' + FONT, F2 = '800 44px ' + FONT, F3 = '700 30px ' + FONT;
+    ctx.save(); ctx.scale(1 / S, 1 / S); ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    ctx.font = F1; const w1 = ctx.measureText(said).width; ctx.font = F2; const w = Math.max(w1, ctx.measureText(truth).width) + 60, h = more ? 180 : 134, key = said + truth;
+    if (!tagAt || tagAt.key !== key || (!middle && (tagAt.p !== p || Math.hypot(tagAt.px - p.x, tagAt.py - p.y) > 2.4))) {
+      const px = p.x * S, py = p.y * S, g = p.group, others = [...people.filter((q) => q !== p), ...(tortoise && tortoise !== p ? [tortoise] : [])];
+      const spots = middle ? [[(PX - w) / 2, PX - h - 24]] : [[-w * 0.5, 56], [-w * 0.85, 56], [-w * 0.15, 56], [-w - 60, -h / 2], [60, -h / 2], [-w * 0.5, -56 - h], [-w - 40, 40], [40, 40], [-w * 0.5, 130], [-w * 0.5, -130 - h]].map(([x, y]) => [px + x, py + y]);
+      const cost = ([x0, y0], i) => {
+        const x = clamp(x0, 14, PX - w - 14), y = clamp(y0, 14, PX - h - 14), hit = (qx, qy, r) => qx > x - r && qx < x + w + r && qy > y - r && qy < y + h + r;
+        let c = i * 0.05 + (hit(px, py, 44) ? 20 : 0);
+        for (const q of others) for (const t of [0, 1.5]) if (hit((q.x + q.vx * t) * S || q.x * S, (q.y + q.vy * t) * S || q.y * S, 26)) c += g && q.group === g ? 6 : 1.4;
+        // its own shadow is what the words are about
+        const L = sunC[0] > 0.06 ? 1.7 * sun.L * p.size : 0; for (const t of [0.35, 0.7, 1]) if (L && hit(px + sun.dx * L * t * S, py + sun.dy * L * t * S, 8)) c += 2.5;
+        for (const s of stays) if (s.g.step === 'greet') for (const v of s.who) for (const t of [0.3, 0.6, 0.9]) if (hit((v.to[0] + s.light.dx * TALL * t) * S, (v.to[1] + s.light.dy * TALL * t) * S, 20)) c += 1.6;
+        return [c, x, y];
+      };
+      const [, x, y] = spots.map(cost).sort((m, n) => m[0] - n[0])[0];
+      tagAt = { key, p, x, y, px: p.x, py: p.y };
+    }
+    const { x, y } = tagAt;
+    ctx.fillStyle = '#0f1014'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, 34); else ctx.rect(x, y, w, h); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.font = F1; ctx.fillText(said, x + 30, y + 41); ctx.fillStyle = '#ffe500'; ctx.font = F2; ctx.fillText(truth, x + 30, y + 92);
+    if (more) { ctx.fillStyle = '#ffffff'; ctx.font = F3; ctx.fillText(more, x + 30, y + 146); }
+    ctx.restore();
   }
 
   // The shadow being talked about turns yellow, so it is clear which one it is.
   function lightUp() {
     if (!picked || (picked !== tortoise && !people.includes(picked))) return;
-    const g = picked.group, both = g && (g.step === 'greet' || g.step === 'leave'), who = both ? [g.a, g.b] : [picked];
+    const g = picked.group, both = g && g.step === 'leave', who = both ? [g.a, g.b] : g && g.step === 'greet' ? [] : [picked];
     ctx.strokeStyle = '#ffe500'; ctx.globalAlpha = clamp((untilPick - now) * 2, 0, 1);
     for (const p of who) {
       const caps = p === tortoise ? [...tortoiseCaps(p), ...ears(p)] : [...p.shade.caps.filter((c) => c[7] !== 'balloon' && c[7] !== 'string'), ...(p.dog ? bigDog(p.dog) : [])];
@@ -723,6 +808,7 @@
     ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(lit, 0, 0, canvas.width, canvas.height);
     ctx.globalCompositeOperation = 'source-over';
     ctx.setTransform(VIEW, 0, 0, VIEW, 0, 0); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    drawStays();
     lightUp();
     if (tc.length) sticks(tc, lightAt(tortoise.x, tortoise.y, 0.2), { skin: '#7d7a4c', coat: '#5b4a2e', top: '#8a6f3f' });
     const bird = ([b, caps]) => sticks(caps, lightAt(b.x, b.y, b.z + 0.1), { coat: b.coat, neck: '#4c6b6a' });
@@ -739,6 +825,8 @@
       ctx.fillStyle = k ? css([1, 0.93, 0.74], 0.4 + 0.6 * k) : under('#6b7178', lightAt(l.x, l.y, 4)); ctx.beginPath(); ctx.arc(l.x, l.y, 0.2, 0, TAU); ctx.fill();
       if (k) { const g = ctx.createRadialGradient(l.x, l.y, 0.15, l.x, l.y, 1.1); g.addColorStop(0, `rgba(255,232,180,${0.5 * k})`); g.addColorStop(1, 'rgba(255,220,150,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(l.x, l.y, 1.1, 0, TAU); ctx.fill(); }
     }
+    // Who can be pressed: whoever waits has a yellow ring that breathes.
+    if (!party) for (const g of groups) if (g.step === 'wait' && g.a.state === 'wait' && !g.called && g.a !== picked) { const k = 0.5 + 0.5 * Math.sin(now * 3 + g.a.id); for (const [c, w] of [['#0f1014', 0.12], ['#ffe500', 0.07]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(g.a.x, g.a.y, 0.42 + 0.1 * k, 0, TAU); ctx.stroke(); } }
     drawPick();
     if (flash > 0) { ctx.fillStyle = `rgba(12,14,26,${flash})`; ctx.fillRect(0, 0, M, M); }
   }
@@ -760,13 +848,18 @@
     picked = best; touched = true; untilPick = now + 9;
     if (!best) { for (const b of birds) if (!b.to && Math.hypot(b.x - x, b.y - y) < 1.4) { scatter(); break; } return; }
     const g = best.group;
+    if (g && g.step === 'wait' && g.a.state === 'wait' && !g.called) {
+      g.called = called = true; g.when = now + 0.5;
+      const near = [0, 0, 0, 0, 0, 0].map(gate).filter((q) => Math.hypot(q.x - best.x, q.y - best.y) > 4.5).sort((p, q) => Math.hypot(p.x - best.x, p.y - best.y) - Math.hypot(q.x - best.x, q.y - best.y))[0];
+      if (near) g.from = near;
+    }
     if (g && g.step === 'missed' && g.a.state === 'wait' && g.b.state === 'wait') g.when = Math.min(g.when, now + 1.8);
   });
 
   // Open on a square that is already busy.
   const opened = hour;
   for (let i = 0; i < 38 * 30; i++) step(1 / 30);
-  hour = opened; flash = 0; picked = null; nextTag = now + 1; said.length = 0; for (const p of people) p.told = null;
+  hour = opened; flash = 0; stays = stays.slice(-2); party = nextParty = 0; picked = null; nextTag = now + 1; said.length = 0; for (const p of people) p.told = null;
   draw();
   let last = performance.now(), owed = 0;
   function loop(t) {
