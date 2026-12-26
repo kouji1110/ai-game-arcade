@@ -19,11 +19,19 @@ export function sky(light) {
   return { sky: pick(SKY), land: pick(LAND), inks: light < 0.32 ? INKS.night : INKS.day };
 }
 
+/** 字のまわりに、空の色のふち。前とうしろの字が重なっても、1つずつ読める。 */
+let rim = null;
 function glyph(c, ch, u, color, sx = 1, sy = 1) {
   c.save();
   c.scale(sx, sy);
   c.fillStyle = color;
   c.font = `800 ${u}px ${FACE}`;
+  if (rim) {
+    c.strokeStyle = rim;
+    c.lineWidth = u * 0.09;
+    c.lineJoin = 'round';
+    c.strokeText(ch, 0, u * 0.035);
+  }
   c.fillText(ch, 0, u * 0.035);
   c.restore();
 }
@@ -170,7 +178,12 @@ export function paint(c, g, u, { calm = false, picked = null, pointer = null, wi
   c.translate(w / 2, g.ground * u + u * 0.03);
   glyph(c, '一', u * 0.62, inks.ink, ((w + wide * 2) / (u * 0.62)) * 1.04, 1);
   c.restore();
-  front.forEach(one);
+  rim = air;
+  front.forEach((o) => {
+    rim = o === picked ? '#ffe500' : air;
+    one(o);
+  });
+  rim = null;
   c.fillStyle = inks.blue;
   c.font = `800 ${u * 0.3}px ${FACE}`;
   for (const d of g.drops) c.fillText('、', d.x * u, d.y * u);

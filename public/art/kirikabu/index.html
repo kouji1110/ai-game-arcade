@@ -8,10 +8,24 @@
   html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
   body { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+  /* 生まれた年をえらぶボタン */
+  #born { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); display: flex; border-radius: 24px; overflow: hidden; background: #1c1814; color: #fffbf0; font: 700 15px/1 "Hiragino Sans", "Noto Sans JP", sans-serif; }
+  #born button { height: 44px; min-width: 46px; padding: 0 12px; border: 0; background: none; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+  #born button:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
+  #born output { align-self: center; min-width: 74px; text-align: center; font-size: 18px; font-weight: 800; }
+  #born:not(.on) .set, #born.on #ask { display: none; }
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="真上から見た切り株。年輪の一本一本がこの木の一年です"></canvas>
+<div id="born">
+  <button id="ask" type="button">自分が生まれた年の輪</button>
+  <button class="set" type="button" data-by="-10" aria-label="10年前へ">−10</button>
+  <button class="set" type="button" data-by="-1" aria-label="1年前へ">−1</button>
+  <output class="set" id="when"></output>
+  <button class="set" type="button" data-by="1" aria-label="1年あとへ">＋1</button>
+  <button class="set" type="button" data-by="10" aria-label="10年あとへ">＋10</button>
+</div>
 <script>
 'use strict';
 (() => {
@@ -728,7 +742,8 @@
   }
 
   function label(i, atTop) {
-    const head = `${BIRTH + i}年　この木 ${i + 1}歳`;
+    const you = BIRTH + i - mine;
+    const head = `${BIRTH + i}年　この木 ${i + 1}歳${mine && you >= 0 ? `・あなた ${you}歳` : ''}`;
     const F1 = 38, F2 = 46, PAD = 30;
     ctx.font = `700 ${F2}px ${SANS}`;
     const lines = wrap(yr[i].text, 1040);
@@ -736,7 +751,7 @@
     ctx.font = `600 ${F1}px ${SANS}`;
     w = Math.max(w, ctx.measureText(head).width) + PAD * 2;
     const h = 92 + lines.length * 60;
-    const x = (S - w) / 2, y = atTop ? 24 : S - h - 24;
+    const x = (S - w) / 2, y = atTop ? 24 + 60 * S / Math.max(300, canvas.clientWidth && Math.min(canvas.clientWidth, canvas.clientHeight)) : S - h - 24;
     ctx.fillStyle = 'rgba(28,24,20,0.91)';
     ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, 24) : ctx.rect(x, y, w, h); ctx.fill();
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
@@ -746,11 +761,55 @@
   }
 
   let shown = null; // { i, top }
+  // ---------- 見ている人が生まれた年 ----------
+  let mine = 0; // 0 は、まだえらんでいない
+  function lived(i) {
+    // 生まれる前の輪は、暗く。明るいところが、木といっしょにいた年
+    ctx.beginPath();
+    for (let j = 0; j <= N; j++) {
+      const k = j % N, r = i > 0 ? R[i - 1][k] : 0;
+      j ? ctx.lineTo(PX + cos[k] * r, PY + sin[k] * r) : ctx.moveTo(PX + cos[k] * r, PY + sin[k] * r);
+    }
+    ctx.closePath(); ctx.fillStyle = 'rgba(24,13,6,0.5)'; ctx.fill();
+  }
+  function tell(head, lines) {
+    ctx.font = `700 46px ${SANS}`;
+    const w = Math.max(...lines.map((l) => ctx.measureText(l).width), 560) + 60, h = 92 + lines.length * 60, x = (S - w) / 2, y = S - h - 24;
+    ctx.fillStyle = 'rgba(28,24,20,0.93)';
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, 24) : ctx.rect(x, y, w, h); ctx.fill();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#d8cdb8'; ctx.font = `600 38px ${SANS}`; ctx.fillText(head, S / 2, y + 56);
+    ctx.fillStyle = '#fffbf0'; ctx.font = `700 46px ${SANS}`;
+    lines.forEach((l, n) => ctx.fillText(l, S / 2, y + 120 + n * 60));
+  }
+  function own() {
+    const i = mine - BIRTH;
+    if (i < 0) return tell(`${mine}年`, ['この木は、まだ芽も出していない。', `あなたのほうが、${-i}歳年上。`]);
+    lived(i); highlight(i); mark(i);
+    ctx.font = `700 46px ${SANS}`;
+    const n = CUT - mine;
+    tell(`${mine}年　この木は${i + 1}歳だった`, [...wrap(yr[i].text, 1040), n ? `外の明るい${n + 1}本は、あなたもいた年。` : 'いちばん外の、いちばん新しい輪。']);
+  }
+  function born(by) {
+    mine = Math.max(1920, Math.min(CUT, mine ? mine + by : 1990));
+    document.getElementById('born').classList.add('on');
+    document.getElementById('when').textContent = `${mine}年`;
+    canvas.setAttribute('aria-label', mine < BIRTH ? `${mine}年。この木はまだ芽を出していない` : `${mine}年。この木は${mine - BIRTH + 1}歳。${yr[mine - BIRTH].text}`);
+    clearTimeout(timer);
+    shown = null;
+    paint();
+  }
+  document.getElementById('born').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (b) born(Number(b.dataset.by ?? 0));
+  });
+
   function paint() {
     ctx.clearRect(0, 0, S, S);
     ctx.drawImage(stat, 0, 0);
-    if (!shown) return;
-    highlight(shown.i); mark(shown.i); label(shown.i, shown.top);
+    if (!shown) { if (mine) own(); return; }
+    if (mine > BIRTH) lived(mine - BIRTH);
+    highlight(shown.i); mark(shown.i); label(shown.i, shown.top && !mine);
   }
 
   // idle: the line walks outward from the pith, stopping at eventful years
@@ -774,6 +833,11 @@
   function rest(delay) {
     clearTimeout(timer);
     if (document.hidden) return;
+    if (mine) {
+      // えらんだ年へもどる
+      timer = setTimeout(() => { shown = null; paint(); }, delay);
+      return;
+    }
     if (still.matches) {
       timer = setTimeout(() => {
         const s = scars[0] ? scars[0].s : 0;

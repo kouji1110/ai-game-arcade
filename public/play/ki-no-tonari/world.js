@@ -470,8 +470,11 @@ export function createGarden({ w, h, rnd = Math.random, had = [], bag = () => []
         burn(a, b, dt);
         burn(b, a, dt);
         if (douse(a, b) || douse(b, a)) return;
-        // 重なったままにならないように、置物どうしは、そっと離れる
-        if (a.way === 'stand' && b.way === 'stand' && close < 0.8 && Math.abs(dy) < reach * 0.6) {
+        // 重なったままにならないように、置物どうしは、そっと離れる。歩くものは、重なった所では休まない
+        const still = a.way === 'stand' && b.way === 'stand';
+        const legs = (o) => o.way === 'walk' || o.way === 'hop';
+        if (!still && close < 0.8) for (const o of [a, b]) if (legs(o) && !o.near) o.rest = 0;
+        if ((still || legs(a) || legs(b)) && [a, b].every((o) => legs(o) || o.way === 'stand') && close < 0.8 && Math.abs(dy) < reach * 0.6) {
           const push = (0.8 - close) * dt * 0.9 * (Math.sign(dx) || (a.id < b.id ? 1 : -1));
           a.x -= push;
           b.x += push;

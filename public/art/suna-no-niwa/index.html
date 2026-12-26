@@ -12,9 +12,9 @@
 </head>
 <body>
 <canvas id="c" aria-label="上から見た小さな石庭。指でなぞると、熊手で砂に筋が引ける"></canvas>
-<script>
+<script type="module">
+import { makeGuests } from './guests.js';
 (() => {
-  'use strict';
   const W = 1200, H = 900;
   const params = new URLSearchParams(location.search);
   const seedRaw = Number(params.get('seed'));
@@ -183,6 +183,10 @@
   }
   sand.restore();
 
+  // はじめの筋の写し。お寺の人が引きなおすと、ここへもどる
+  const [firstC, firstG] = layer();
+  firstG.drawImage(sandC, 0, 0, W, H);
+
   // ---------- the still layer: border, moss, stones ----------
   const [stillC, still] = layer();
   // Pebble border around the sand.
@@ -272,7 +276,7 @@
   lightG.fillStyle = tint; lightG.fillRect(0, 0, W, H);
   // A branch's shadow from a tree outside the garden.
   if (rand() < 0.7) {
-    lightG.fillStyle = 'rgba(30,30,40,0.09)';
+    lightG.fillStyle = 'rgba(30,30,40,0.05)';
     const bx = pick([GARDEN.l - 40, GARDEN.r + 40]), by = range(GARDEN.t, GARDEN.t + 200);
     for (let i = 0; i < 70; i++) {
       const x = bx + (bx < W / 2 ? 1 : -1) * range(0, 300), y = by + range(-60, 240);
@@ -342,7 +346,7 @@
 
   // ---------- a sparrow ----------
   let bird = null;
-  let nextBird = lr(14, 26);
+  let nextBird = lr(24, 40);
   const prints = [];
   function newBird() {
     const fromLeft = live() < 0.5;
@@ -423,6 +427,14 @@
     g.fillStyle = '#2a2520'; g.beginPath(); g.moveTo(14 + peck, -1.5); g.lineTo(18 + peck, 0); g.lineTo(14 + peck, 1.5); g.fill(); // beak
     g.restore();
   }
+
+  // ---------- 通っていく人たち（guests.js） ----------
+  const guests = makeGuests({
+    W, H, GARDEN, SAND, L, SH, sand, first: firstC, islands, leaves,
+    rnd: mulberry32(SEED * 31 + 77), along: STRAIGHT === 'v' ? 'v' : 'h',
+    smoothFill(path) { sand.fillStyle = smooth; sand.beginPath(); path(); sand.fill(); },
+  });
+  let handAt = 0;
 
   // ---------- the rake ----------
   let rake = null;        // { x, y, ang, last: [[x,y]...] per tine, moved }
@@ -511,7 +523,7 @@
     const p = toLocal(e);
     if (!pointer) { hover = p; return; }
     if (e.pointerId !== pointer.id) return;
-    pointer.x = p.x; pointer.y = p.y; hover = p;
+    pointer.x = p.x; pointer.y = p.y; hover = p; handAt = performance.now();
     if (!rake && inGarden(p.x, p.y)) {
       const [sx, sy] = deflect(p.x, p.y);
       rake = { x: sx, y: sy, px: sx, py: sy, ang: 0, moved: false, last: tinePoints(sx, sy, 0) };
@@ -558,7 +570,9 @@
         if (lf.fall === 0) [lf.x, lf.y] = deflect(lf.x, lf.y);
       }
     }
-    updateBird(dt, pointer ? { x: pointer.x, y: pointer.y } : null);
+    guests.update(dt, pointer ? { x: pointer.x, y: pointer.y, moving: now - handAt < 160 } : null);
+    const guest = guests.now();
+    updateBird(dt, pointer ?? (guest && guest.kind !== 'mole' ? guest : null));
     for (const r of ripples) r.t += dt;
     while (ripples.length && ripples[0].t > 1) ripples.shift();
 
@@ -567,6 +581,7 @@
     for (const lf of leaves) if (lf.fall < 0.3) drawLeaf(ctx, lf);
     if (bird && bird.z < 0.3) drawBird(ctx, bird);
     ctx.drawImage(stillC, 0, 0, W, H);
+    guests.paint(ctx);
     ctx.drawImage(lightC, 0, 0, W, H);
     for (const lf of leaves) if (lf.fall >= 0.3) drawLeaf(ctx, lf);
     if (bird && bird.z >= 0.3) drawBird(ctx, bird);

@@ -40,14 +40,16 @@ function layGoal() {
   for (const [k, w, h] of boxes) {
     const f = k.dataset.f;
     k.className = `koma${off ? (off.includes(f) ? ' left' : ' ok') : ''}`;
-    if (w && h) k.innerHTML = plate(f, target[f], w, h);
+    // 細い枠では、しるしの分だけ字をせまくする
+    const mark = k.classList.contains('ok') && (f === 'day' || f === 'n') ? 14 : 0;
+    if (w && h) k.innerHTML = plate(f, target[f], w - mark, h);
   }
 }
 /** now があれば、それとくらべる。 */
 export function goal(state, now) {
   target = words(state);
   off = now ? changed(state, now) : null;
-  $('goalHead').textContent = now ? '町のうわさ' : 'はじめ';
+  $('goalHead').textContent = now ? 'めざす文' : 'はじめ';
   $('goalSay').textContent = `${sentence(state)}${off?.length ? `。まだちがうのは、${off.map((f) => target[f] + JOIN[f]).join('と')}` : ''}`;
   layGoal();
 }

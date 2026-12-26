@@ -90,6 +90,32 @@ button {
 #sound {
   right: 8px;
 }
+/* 時計を止めて、だれがねむいかをゆっくり見る */
+.hold {
+  position: absolute;
+  top: max(9px, env(safe-area-inset-top, 0px));
+  left: 50%;
+  translate: -50% 0;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 22px;
+  background: #f4f1e6;
+  color: #14204f;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.wide .hold {
+  left: 66px;
+  translate: none;
+}
+.hold[aria-pressed='true'] {
+  background: #ffc62e;
+}
+.hold[hidden],
+.done .hold {
+  display: none;
+}
 .icon svg {
   width: 26px;
   height: 26px;

@@ -69,6 +69,7 @@ let tiny = false; // はじめての人の、3部屋の夜
 let cursor = -1;
 let quake = 0;
 let quiet = 0;
+let held = false; // 時計を止めて、だれがねむいかを見ているところ
 
 const USUAL = new Set(['kodomo', 'jii', 'baa', 'juken', 'haha']); // ねごとを言う人
 const ease = (u) => (u < 0.5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2);
@@ -81,7 +82,7 @@ function layout() {
   const wide = vw > vh * 1.05;
   const low = vh < 480;
   const q = KIDS ? (low ? 54 : 96) : low ? 82 : wide ? 124 : 150;
-  const top = low ? 74 : Math.min(116, 74 + vh * 0.05);
+  const top = low ? 74 : Math.min(116, 74 + vh * 0.05) + (!wide && vh < 760 && !tiny && !KIDS ? 32 : 0);
   const { cols, rows } = g;
   const ch = Math.min(Math.max(tiny ? 150 : 118, Math.min(vw, vh) * 0.23), (vh - top - q + (low ? 10 : 4)) / rows);
   const cw = Math.min((vw - (wide ? 160 : 44)) / cols, ch * (wide ? 1.42 : 1.3), Math.max(132, vw * 0.27));
@@ -109,6 +110,8 @@ function set(i, small = false) {
   ended = null;
   demo = null;
   closing = endU = acc = quake = quiet = 0;
+  hold(false);
+  $('hold').hidden = tiny || !!KIDS;
   on = false;
   cursor = -1;
   tell = { text: '', t: 0 };
@@ -126,6 +129,11 @@ function set(i, small = false) {
 }
 function kidsNight() {
   return { cols: 3, rows: 4, cast: { neko: 3, kodomo: 3 }, seed: Math.floor(Math.random() * 9000) + 1, tight: 1 };
+}
+function hold(v) {
+  held = v;
+  $('hold').textContent = v ? '時計を動かす' : '時計を止める';
+  $('hold').setAttribute('aria-pressed', String(v));
 }
 function hud() {
   if (KIDS || !g) return;
@@ -223,6 +231,8 @@ function at(x, y) {
 }
 function tap(i) {
   if (!can() || i < 0) return;
+  // 止めたまま押せば、その時刻に押したことになる
+  if (held) hold(false);
   press(g, i);
   drain();
 }
@@ -231,6 +241,7 @@ cv.addEventListener('pointerdown', (e) => {
   cursor = -1;
   tap(at(e.clientX, e.clientY));
 });
+$('hold').addEventListener('click', () => can() && hold(!held));
 const middle = () => Math.floor(L.rows / 2) * L.cols + Math.floor(L.cols / 2);
 const onButton = () => document.activeElement?.tagName === 'BUTTON';
 addEventListener('keydown', (e) => {
@@ -241,6 +252,7 @@ addEventListener('keydown', (e) => {
   }
   if ((e.key === 'm' || e.key === 'M') && !KIDS) return toggleSound();
   if (mode !== 'play' || !$('sheet').hidden) return;
+  if ((e.key === 'p' || e.key === 'P') && can() && !$('hold').hidden) return hold(!held);
   const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -L.cols, ArrowDown: L.cols }[e.key];
   if (d) {
     e.preventDefault();
@@ -272,7 +284,8 @@ function run(dt) {
   clock += dt;
   if (on && $('sheet').hidden && mode === 'play') {
     const hour = Math.floor(g.t / HOUR);
-    acc += dt;
+    // はじめの団地は、だれかがあくびをするまで、時計がゆっくり
+    acc += held ? 0 : dt * (!KIDS && !tiny && no === 0 && !night(0).best && !g.yawns.length ? 0.6 : 1);
     while (acc >= DT) {
       acc -= DT;
       if (!g.over) step(g);
@@ -311,7 +324,8 @@ function teach() {
   let text = tell.t > 0 ? tell.text : '';
   if (!text && on && !g.over) {
     const none = !g.yawns.length;
-    if (tiny) text = none ? 'だいだいの窓はねむい人。\n押すと、あくびがとなりへうつる' : '';
+    if (held) text = none ? 'だいだいの窓が、いまねむい人。\n止めたまま窓を押せる' : '止めたまま窓を押せる';
+    else if (tiny) text = none ? 'だいだいの窓はねむい人。\n押すと、あくびがとなりへうつる' : '';
     // 3時間たっても1回も押していない人へ。窓も時刻も、言わない
     else if (none && !g.knocks && g.t >= HOUR * 3) text = '待つだけだと朝になる。\nだいだいの窓は何回押してもいい';
     else if (mark !== null && none) text = `長い針が${minuteOf(g.at)}分のころ、1回でできる。\nどの窓から？`;
