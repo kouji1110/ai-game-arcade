@@ -1,5 +1,5 @@
 ---
-import { CHART, LINE, LINES } from '../lib/knit';
+import { CHART, LINE, LINES, MODELS } from '../lib/knit';
 
 /**
  * Beside 「ほどいて、編む」: three short lines and a small picture, which the needles then knit into the wool. The link that
@@ -18,8 +18,11 @@ import { CHART, LINE, LINES } from '../lib/knit';
       <button type="button" data-wool="#" aria-pressed="true" aria-label="1つめの色"><i></i></button>
       <button type="button" data-wool="o" aria-pressed="false" aria-label="2つめの色"><i></i></button>
       <button type="button" data-wool="." aria-pressed="false">けす</button>
-      <button type="button" data-knit-heart>ハート</button>
       <button type="button" data-knit-clear>ぜんぶけす</button>
+    </div>
+    <p class="knit-models-head" id="knit-models">絵をえらんで直してもいい。毛糸の色は、編むときに決まります。</p>
+    <div class="knit-wools" role="group" aria-labelledby="knit-models">
+      {Object.keys(MODELS).map((name) => <button type="button" data-knit-model={name}>{name}</button>)}
     </div>
   </details>
   <div class="knit-go">
@@ -110,6 +113,12 @@ import { CHART, LINE, LINES } from '../lib/knit';
     border-radius: 6px;
     cursor: crosshair;
     touch-action: pan-y;
+  }
+
+  .knit-models-head {
+    margin: 16px 0 0;
+    font-weight: 700;
+    line-height: 1.6;
   }
 
   .knit-wools {

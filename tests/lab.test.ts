@@ -15,6 +15,7 @@ import { draw as tickets, expected as bells, meanRecords, records, TICKETS } fro
 import { countDraws, drawShare, fewerWins, inTwoGroups, untilOne, winning } from '../src/lib/lab/janken';
 import { PUPILS, chance as hitsOf, exact as regress, sort as groups, turns as ringTurns } from '../src/lib/lab/shikaru';
 import { hang, weight as dryWeight } from '../src/lib/lab/daikon';
+import { BALLS, FIRST, PEOPLE as THROWERS, expected as hoped } from '../src/lib/lab/yukidama';
 import { evenly, first, firsts, growing, share as benford } from '../src/lib/lab/ichimoji';
 import { needed, share, start, walk, wetWalks } from '../src/lib/lab/kasa';
 import { CARDS, PAIRS, PULL, follow, kept, named, namedByLuck, newPack, pulls, riffle, shuffled, tally, type Way } from '../src/lib/lab/kiru';
@@ -323,6 +324,15 @@ describe('問いの絵', () => {
   });
 });
 
+describe('うまい妹と、雪玉110球', () => {
+  it('lets the worse thrower hit twice as many, and never with the same share of near balls', () => {
+    const [her, him] = THROWERS;
+    expect(Math.round(hoped(her, FIRST[0]))).toBe(39);
+    expect(Math.round(hoped(him, FIRST[1]))).toBe(82);
+    for (let near = 0; near <= BALLS; near += 10) expect(hoped(her, near)).toBeGreaterThan(hoped(him, near));
+  });
+});
+
 describe('その場でためす', () => {
   /** What a run has to show for the answer in the list to be right, whatever the luck. */
   const holds: Record<string, (q: Quick) => boolean> = {};
@@ -341,6 +351,7 @@ describe('その場でためす', () => {
     senkyo: (q: Quick) => q.kind === 'votes' && new Set(q.ways.map((w) => w.win)).size === 3,
     ichimoji: (q: Quick) => q.kind === 'digits',
     daikon: (q: Quick) => q.kind === 'lines' && q.lines[0]!.at[0] === 100 && q.lines[0]!.at.at(-1) === 50,
+    yukidama: (q: Quick) => { if (q.kind !== 'rows') return false; const [a, b, c, d, e, f] = q.rows.map((r) => mean(r.hits)); return a! > b! && c! > d! && f! > e! * 2; },
     ari: (q: Quick) => { if (q.kind !== 'ant') return false; for (let i = 0; i < q.steps; i++) q.ant.step(); return q.ant.road !== null; },
     life: (q: Quick) => { if (q.kind !== 'worlds') return false; for (let i = 0; i < q.turns; i++) (q.a.step(), q.b.step()); return differ(q.a, q.b) > 40; },
   });

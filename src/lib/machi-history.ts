@@ -119,6 +119,7 @@ const OPENED: Readonly<Record<string, string>> = {
   'page:eiga/': '「映画」のページ',
   'page:games/album/': '遊んだ写真がたまるアルバム',
   'page:heya/': 'あなたの部屋',
+  'page:lab/yukidama/': 'うまい妹と、雪玉110球',
   'page:tools/hako/': 'あと何cm切れば、安く送れる？',
   'page:log/mae-ato/': '「直す前、直した後」',
   'page:lives/ravi-menon/movie/': 'ラヴィの58年',

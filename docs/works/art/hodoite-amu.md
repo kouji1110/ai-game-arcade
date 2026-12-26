@@ -6,3 +6,4 @@
 - Some words bring a pattern of their own (`KNOWN`). Say one or two on the page at most.
 - A touch inside the words runs down to the foot of them: half a word can say something else.
 - **People hold the links** (`#ami=a…`, `src/lib/knit.ts`): a new form gets a new first letter, and the old reader stays. The words stand behind the #, so the server never sees them; keep it so.
+- Pictures to begin from are `MODELS` in `src/lib/knit.ts` ('#' the pale wool, 'o' the second). The wools shown before anything is knitted are only a sample, chosen so that a sheep is white; the real ones come with the knitting. Show a new one to somebody without its name.

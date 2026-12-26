@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHART, chartRows, decodeKnit, encodeKnit, linesOf } from '../src/lib/knit';
+import { CHART, MODELS, chartRows, decodeKnit, encodeKnit, linesOf, modelChart } from '../src/lib/knit';
 
 const chart = (...rows: string[]) => Array.from({ length: CHART.rows }, (_, y) => (rows[y] ?? '').padEnd(CHART.cols, '.')).join('');
 
@@ -25,6 +25,14 @@ describe('words for the wool', () => {
   it('comes out of the link as it went in', () => {
     for (const k of [{ text: 'おかあさん\nいつも', chart: '' }, { text: '', chart: chart('#o#', '', 'o') }, { text: 'A', chart: chart('', '......#') }]) expect(decodeKnit(encodeKnit(k))).toEqual(k);
     expect(encodeKnit({ text: 'あ', chart: chart() })).toBe(encodeKnit({ text: 'あ', chart: '' }));
+  });
+  it('has pictures to begin from that fit the cells and go into the link', () => {
+    for (const [name, rows] of Object.entries(MODELS)) {
+      expect(rows.length, name).toBeLessThanOrEqual(CHART.rows);
+      const k = { text: '', chart: modelChart(name) };
+      expect(k.chart, name).toHaveLength(CHART.cols * CHART.rows);
+      expect(decodeKnit(encodeKnit(k)), name).toEqual(k);
+    }
   });
   it('takes nothing that is broken, empty or too long', () => {
     const good = encodeKnit({ text: '', chart: chart('#') });

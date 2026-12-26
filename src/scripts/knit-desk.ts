@@ -1,11 +1,10 @@
-import { CHART, LINE, LINES, chartRows, decodeKnit, encodeKnit, linesOf } from '../lib/knit';
+import { CHART, LINE, LINES, chartRows, decodeKnit, encodeKnit, linesOf, modelChart } from '../lib/knit';
 
 /** What the work in the frame offers (public/art/hodoite-amu/index.html). */
 interface Needles {
   say(words: { lines: string[]; chart: string[] | null }, now?: boolean): void;
   tell?: (what: 'knit' | 'done', wool?: string[]) => void;
 }
-const HEART = ['', '', '...##...##', '..####.####', '..#########', '..#########', '...#######', '....#####', '.....###', '......#'];
 const EMPTY = '.'.repeat(CHART.cols * CHART.rows);
 
 /** The desk beside 「ほどいて、編む」 (src/components/KnitDesk.astro). */
@@ -22,7 +21,7 @@ export function knitDesk(signal: AbortSignal): void {
   const send = at<HTMLButtonElement>('send');
   const on = { signal };
 
-  let wool = ['#e8ddc4', '#2e3a55', '#a3463b'];
+  let wool = ['#2e3a55', '#f3ead4', '#d08a35'];
   let pick = '#';
   let cells = [...EMPTY];
   /** A picture came with the parcel: it stays in, though its drawer is shut. */
@@ -96,10 +95,12 @@ export function knitDesk(signal: AbortSignal): void {
       for (const o of form.querySelectorAll('[data-wool]')) o.setAttribute('aria-pressed', String(o === b));
     }, on);
   }
-  at('heart').addEventListener('click', () => {
-    cells = [...HEART.map((r) => r.padEnd(CHART.cols, '.')).join('').padEnd(EMPTY.length, '.')];
-    paint();
-  }, on);
+  for (const b of form.querySelectorAll<HTMLButtonElement>('[data-knit-model]')) {
+    b.addEventListener('click', () => {
+      cells = [...modelChart(b.dataset.knitModel!)];
+      paint();
+    }, on);
+  }
   at('clear').addEventListener('click', () => {
     cells = [...EMPTY];
     paint();

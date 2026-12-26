@@ -1,0 +1,97 @@
+---
+/** 「足が動かないので、まわりを掃除しました」: the records of a robot vacuum cleaner, one map a run. What it says stands on the left, what somebody pressed on the right. */
+import { areaOf, boxAt, mapAt, parseRobo } from '../lib/robo';
+
+const { body } = Astro.props as { body: string };
+const runs = parseRobo(body);
+---
+
+<div class="robo">
+  {runs.map((r, i) => (
+    <section class:list={['rb-run', { 'is-wide': boxAt(i).startsWith('0 0 1060') }]}>
+      <div class="rb-map">
+        <svg viewBox={boxAt(i)} role="img" aria-label={`${r.day}の地図。よけた物は、${r.round}`}><Fragment set:html={mapAt(i)} /></svg>
+      </div>
+      <div class="rb-log">
+        <h2>{r.day}<span>{r.time}</span></h2>
+        <p class="rb-num"><span><b>{areaOf(i)}</b>㎡</span><span><b>{r.took.replace('分', '')}</b>分</span></p>
+        <p class="rb-round"><b>よけた物</b>{r.round}</p>
+        {r.lines.map((l) => (
+          <p class:list={['rb-line', l.who === '操作' ? 'is-press' : 'is-say', { 'is-none': l.text === 'なし' }]}>
+            {l.who === '操作' && <small>{l.at ? `操作　${l.at}` : '操作'}</small>}
+            {l.who === '知らせ' && l.at && <small>{l.at}</small>}
+            <span>{l.text}</span>
+          </p>
+        ))}
+      </div>
+    </section>
+  ))}
+  <p class="rb-end">おわり</p>
+</div>
+
+<style is:global>
+  .robo {
+    --rb-ink: #23140d;
+    margin: 0 calc(50% - 50vw);
+    overflow: clip;
+    padding-block: clamp(24px, 5vw, 64px) clamp(40px, 8vw, 96px);
+    background: #74442f;
+    color: #fff;
+    font-size: calc(1.0625rem * var(--story-scale, 1));
+  }
+  .robo :is(p, h2) { margin: 0; padding: 0; }
+  .rb-run { display: grid; gap: 18px; padding: 28px max(16px, calc(50% - 560px)) 44px; }
+  .rb-run + .rb-run { border-top: 2px dashed #ffffff40; }
+  .rb-map svg { display: block; width: 100%; max-height: 62svh; overflow: visible; }
+  .robo .rb-floor { fill: #e2d9d2; }
+  .robo .rb-you { fill: #ffd3a8; }
+  .robo .rb-dai { fill: #b8e6c9; }
+  .robo .rb-rou { fill: #f4e59a; }
+  .robo .rb-next { fill: #a9d5f5; }
+  .robo .rb-new { fill: #efe9e4; }
+  .robo .rb-grey { fill: #a5806c; }
+  .robo .rb-lanes { fill: none; stroke: #fff; stroke-width: 13; stroke-linecap: round; opacity: 0.55; }
+  .robo .rb-thing { fill: #74442f; }
+  .robo .rb-soft { fill: #a5806c; }
+  .robo .rb-table { fill: none; stroke: #74442f; stroke-width: 4; }
+  .robo .rb-box { fill: #b98350; stroke: #74442f; stroke-width: 2; }
+  .robo .rb-tape { stroke: #e9cfa6; stroke-width: 6; }
+  .robo .rb-pot { fill: #c4553a; }
+  .robo .rb-leaf { stroke: #2f7d4b; stroke-width: 7; stroke-linecap: round; }
+  .robo .rb-rug { fill: #e0557a; }
+  .robo .rb-shoe, .robo .rb-foot { fill: var(--rb-ink); }
+  .robo .rb-ring { fill: none; stroke: #fff; stroke-width: 7; }
+  .robo .rb-dim { opacity: 0.45; }
+  .robo .rb-dock { fill: var(--rb-ink); }
+  .robo .rb-robot > circle { fill: #fff; stroke: var(--rb-ink); stroke-width: 5; }
+  .robo .rb-robot > path { fill: none; stroke: var(--rb-ink); stroke-width: 4; }
+  .robo .rb-robot > .rb-dot { fill: #e0341f; stroke: none; }
+  .robo .rb-is-other > circle { fill: var(--rb-ink); stroke: #fff; }
+  .robo .rb-is-other > path { stroke: #fff; }
+  .robo .rb-ban { fill: #e0341f38; stroke: #ff5a43; stroke-width: 6; stroke-dasharray: 18 12; }
+  .rb-map text:not([text-anchor]) { text-anchor: middle; }
+  .rb-map text { fill: var(--rb-ink); font: 800 25px/1 var(--display); stroke: #fffc; stroke-width: 6; paint-order: stroke; stroke-linejoin: round; }
+  .rb-run.is-wide .rb-map text { font-size: 38px; }
+  .rb-log { display: grid; align-content: start; gap: 12px; }
+  .rb-log h2 { font: 800 clamp(1.75rem, 7vw, 2.75rem)/1.1 var(--display); }
+  .rb-log h2 span { margin-left: 0.5em; font-size: 0.55em; }
+  .rb-num { display: flex; gap: 24px; font: 800 var(--fs-md)/1 var(--display); }
+  .rb-num span { font-size: 1.15em; }
+  .rb-num b { margin-right: 3px; font-size: 1.7em; font-variant-numeric: tabular-nums; }
+  .rb-round b { margin-right: 0.8em; font: 800 0.88em/1.7 var(--display); }
+  .rb-round { line-height: 1.7; }
+  .rb-line { max-width: 88%; line-height: 1.75; }
+  .rb-line small { display: block; margin-bottom: 2px; font: 700 var(--fs-xs)/1.5 var(--display); }
+  .rb-line > span { display: block; padding: 12px 18px; border-radius: 20px; word-break: auto-phrase; --ph: 1; }
+  .is-say > span { border-top-left-radius: 4px; background: #fff; color: var(--rb-ink); }
+  .is-press { justify-self: end; text-align: right; }
+  .is-press > span { border-bottom-right-radius: 4px; background: var(--rb-ink); color: #fff; font-weight: 700; text-align: left; }
+  .is-none > span { background: none; border: 2px dashed #ffffff80; }
+
+  .rb-end { text-align: center; font: 800 var(--fs-md)/1 var(--display); }
+
+  @media (min-width: 900px) {
+    .rb-run { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; min-height: 78svh; }
+    .rb-run.is-wide { padding-inline: max(24px, calc(50% - 660px)); grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+  }
+</style>

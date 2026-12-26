@@ -17,6 +17,7 @@ import RelayStory from '../../components/RelayStory.astro';
 import ShrinkStory from '../../components/ShrinkStory.astro';
 import OnAirStory from '../../components/OnAirStory.astro';
 import PlanStory from '../../components/PlanStory.astro';
+import RoboStory from '../../components/RoboStory.astro';
 import CrowdStory from '../../components/CrowdStory.astro';
 import FlyerStory from '../../components/FlyerStory.astro';
 import InterpStory from '../../components/InterpStory.astro';
@@ -39,9 +40,9 @@ interface Props {
 }
 
 const { story, all } = Astro.props;
-const { title, description, genre, publishedAt, aiTools, series, episode, undecided, decided, afterword, nextAt, hourly, pictures, shrink, stairs, pillar, pad, guide, relay, cross, plans, onair, crowd, flyer, interp, treaty } = story.data;
+const { title, description, genre, publishedAt, aiTools, series, episode, undecided, decided, afterword, nextAt, hourly, pictures, shrink, stairs, pillar, pad, guide, relay, cross, plans, onair, crowd, flyer, interp, treaty, robo } = story.data;
 /** These stand under the sheet, from edge to edge, in colours of their own. */
-const below = relay || crowd || flyer || interp || treaty;
+const below = relay || crowd || flyer || interp || treaty || robo;
 const nextNote = nextAt ? nextEpisodeNote(nextAt, new Date(), `第${(episode ?? 1) + 1}話`) : undefined;
 const { Content } = await render(story);
 const base = import.meta.env.BASE_URL;
@@ -168,6 +169,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
   {flyer && <FlyerStory body={story.body ?? ''} />}
   {interp && <InterpStory body={story.body ?? ''} />}
   {treaty && <TreatyStory body={story.body ?? ''} />}
+  {robo && <RoboStory body={story.body ?? ''} />}
   {shrink && <ShrinkStory {...shrink} />}
 
   {
@@ -387,7 +389,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
       paper.classList.toggle('is-vertical', Boolean(prefs.vertical));
       paper.classList.toggle('is-night', Boolean(prefs.night));
       nightBtn?.setAttribute('aria-pressed', String(Boolean(prefs.night)));
-      for (const el of [paper, document.querySelector<HTMLElement>('.relay, .crowd, .flyers, .interp, .treaty')]) el?.style.setProperty('--story-scale', String(SIZES[prefs.size]));
+      for (const el of [paper, document.querySelector<HTMLElement>('.relay, .crowd, .flyers, .interp, .treaty, .robo')]) el?.style.setProperty('--story-scale', String(SIZES[prefs.size]));
       verticalBtn?.setAttribute('aria-pressed', String(Boolean(prefs.vertical)));
       verticalBtn && (verticalBtn.textContent = prefs.vertical ? '横書き' : '縦書き');
       // In vertical-rl the story starts at the right edge.

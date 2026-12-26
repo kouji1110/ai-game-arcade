@@ -81,6 +81,8 @@ export const storySchema = z.object({
   interp: z.boolean().default(false),
   /** A story in the treaty of two people who both want to pay (`src/lib/treaty.ts`). */
   treaty: z.boolean().default(false),
+  /** A story in the app of a robot vacuum cleaner, one map a run (`src/lib/robo.ts`). */
+  robo: z.boolean().default(false),
   draft: z.boolean().default(false),
 });
 

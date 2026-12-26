@@ -379,6 +379,8 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'page:heya/', spot: '壁の1枚ない部屋', x: M, y: UP, label: 'あなたの部屋', kind: '使う' },
       { ref: 'game:hatsuyume', spot: 'ねこの重い寝室', x: R, y: UP },
       { ref: 'page:tools/hako/', spot: '背の低い箱の家', x: TILE.w + L, y: UP, label: 'あと何cm切れば、安く送れる？', kind: '使う' },
+      { ref: 'story:ashi-ga-ugokanai', spot: '壁に穴のある家', x: TILE.w + M, y: UP },
+      { ref: 'page:lab/yukidama/', spot: '的が2つの雪合戦', x: TILE.w + R, y: UP, label: 'うまい妹と、雪玉110球', kind: '見る' },
     ],
   },
   {

@@ -240,8 +240,15 @@ function eaves(): string {
   const one = (x: number, f: string) => `<g transform="translate(${x} 62)"><path d="M0 0Q-20 -14 -22 -30M0 0V-32M0 0Q20 -14 22 -30" fill="none" stroke="#5d9440" stroke-width="10" stroke-linecap="round"/><path d="M-24 6Q0 -8 24 6C34 40 32 78 22 104Q12 120 0 132Q-12 120 -22 104C-32 78 -34 40 -24 6Z" fill="${f}"/></g>`;
   return `${ground('#34502c')}<path d="M0 0H320V14L302 28H0Z" fill="${INK}"/><path d="M0 40H320" stroke="${INK}" stroke-width="5"/>${[40, 100, 160, 220, 280].map((x) => one(x, x === 160 ? HI : PALE)).join('')}`;
 }
+/** A snowball on its way to two targets, one large and one small: nothing says who hits more. */
+function targets(): string {
+  const target = (x: number, y: number, r: number) => `<path d="M${x} ${y}V178" stroke="${INK}" stroke-width="${r / 5}"/>${[1, 0.68, 0.36].map((k, i) => `<circle cx="${x}" cy="${y}" r="${r * k}" fill="${[INK, PALE, HI][i]}"/>`).join('')}`;
+  const ball = (x: number, y: number, r: number) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`;
+  return `${ground('#3a74ab')}${target(262, 70, 26)}${target(148, 92, 56)}<path d="M0 168Q90 146 180 164T320 156V200H0Z" fill="#fff"/>${ball(38, 124, 22)}${ball(66, 70, 13)}${ball(176, 76, 15)}${ball(214, 38, 8)}<path d="M176 56l5-15M193 64l13-9M160 62l-11-11" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`;
+}
 const ART: Record<string, () => string> = {
   daikon: eaves,
+  yukidama: targets,
   janken: threeHands,
   shikaru: rings10,
   ichimoji: drawers,

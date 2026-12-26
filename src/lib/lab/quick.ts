@@ -29,6 +29,7 @@ import { DICE, answerTo, toss } from './saikoro';
 import { board } from './seki';
 import { saidTo, turn } from './shikaru';
 import { STRANDS, tieAll } from './soba';
+import { FIRST, PEOPLE as THROWERS, throwAll } from './yukidama';
 import { FOODS, PRESETS, most, points, runoff } from './vote';
 
 /** Every trial falls into one of two or three boxes. */
@@ -100,6 +101,12 @@ const RUN: Record<string, (rnd: Rnd, firsts: readonly number[]) => Quick> = {
     // Even steps along the share of water, not along the kilos: that is what the question is about.
     const at = many(21, (i) => { const p = 0.99 - i * 0.0005; return days.reduce((a, b) => (Math.abs(b.share - p) < Math.abs(a.share - p) ? b : a)).weight; });
     return { kind: 'lines', head: '軒下で、水をぬいていきます', lines: [{ name: '大根', at, main: true }], from: 0, to: 110, unit: 'kg', left: '水99%', right: '水98%', mark: { at: 100, name: 'はじめの重さ' } };
+  },
+  yukidama: (rnd) => {
+    const n = 11000;
+    const row = (name: string, i: 0 | 1, near: number) => ({ name: `${name}　${THROWERS[i].name}`, hits: Uint8Array.from(throwAll(rnd, THROWERS[i], near, n), Number) });
+    const mixed = (i: 0 | 1) => { const r = row('合わせて', i, FIRST[i] * 100); /* near and far by turns, or the bar would tell of the near ones first */ return { ...r, hits: Uint8Array.from(r.hits, (_, k) => r.hits[(k * 4007) % n]!) }; };
+    return { kind: 'rows', head: '妹は遠い的、兄は近い的ばかり', rows: [row('近い的', 0, n), row('近い的', 1, n), row('遠い的', 0, 0), row('遠い的', 1, 0), mixed(0), mixed(1)], full: 1, line: 0, lineName: '', per: '投げた球のうち、当たった割合' };
   },
   tomodachi: (rnd) => {
     const t = grow(rnd, 400, 1);

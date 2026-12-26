@@ -37,7 +37,7 @@ export const watched = (all: Guesses, slug: string): Guesses => ({ ...all, [slug
  */
 export const KAME: Readonly<Record<string, number>> = {
   'monty-hall': 2, life: 0, 'make-make': 0, tanjobi: 1, bus: 2, senkyo: 0, tomodachi: 1, michi: 0, hako: 3, ari: 2, detarame: 1, gacha: 2, koukan: 1, seki: 3,
-  saikoro: 0, mikan: 2, kasa: 3, soba: 2, osaki: 1, kiru: 3, erebeta: 0, kensa: 2, kiroku: 3, hakushu: 2, ichimoji: 0, shikaru: 1, janken: 3, daikon: 1,
+  saikoro: 0, mikan: 2, kasa: 3, soba: 2, osaki: 1, kiru: 3, erebeta: 0, kensa: 2, kiroku: 3, hakushu: 2, ichimoji: 0, shikaru: 1, janken: 3, daikon: 1, yukidama: 2,
 };
 export const kameRight = (e: Experiment): boolean => !!e.ask && KAME[e.slug] === e.ask.answer;
 /** His line under the choices: that he has one, and once the visitor has picked, which. */

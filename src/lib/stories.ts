@@ -1,5 +1,6 @@
 import { flyerText } from './flyer';
 import { interpText } from './interp';
+import { roboText } from './robo';
 import { treatyText } from './treaty';
 import { onAirText } from './onair';
 
@@ -42,10 +43,10 @@ export function readingMinutes(chars: number): number {
 
 /** How long a story takes and how much there is of it: letters, or pictures (about nine seconds each). */
 /** Some stories write who speaks before every line: what takes that away. */
-export const wordsOf = (d: { onair?: boolean; flyer?: boolean; interp?: boolean; treaty?: boolean }): ((body: string) => string) =>
-  d.onair ? onAirText : d.flyer ? flyerText : d.interp ? interpText : d.treaty ? treatyText : (body) => body;
+export const wordsOf = (d: { onair?: boolean; flyer?: boolean; interp?: boolean; treaty?: boolean; robo?: boolean }): ((body: string) => string) =>
+  d.onair ? onAirText : d.flyer ? flyerText : d.interp ? interpText : d.treaty ? treatyText : d.robo ? roboText : (body) => body;
 
-export function storyLength(story: { body?: string; data: { pad?: boolean; relay?: boolean; cross?: boolean; plans?: boolean; onair?: boolean; flyer?: boolean; interp?: boolean; treaty?: boolean; pictures?: readonly string[]; shrink?: { gone: readonly number[] }; stairs?: unknown } }): { minutes: number; amount: string } {
+export function storyLength(story: { body?: string; data: { pad?: boolean; relay?: boolean; cross?: boolean; plans?: boolean; onair?: boolean; flyer?: boolean; interp?: boolean; treaty?: boolean; robo?: boolean; pictures?: readonly string[]; shrink?: { gone: readonly number[] }; stairs?: unknown } }): { minutes: number; amount: string } {
   const pictures = story.data.pictures?.length;
   if (pictures) return { minutes: Math.max(1, Math.round((pictures * 9) / 60)), amount: `絵${pictures}枚` };
   // Read as many times as it has lines, a little slower than prose.
@@ -61,6 +62,9 @@ export function storyLength(story: { body?: string; data: { pad?: boolean; relay
   if (grids) return { minutes: Math.round(grids * 2.4), amount: `クロスワード${grids}つ` };
   const plans = story.data.plans && (story.body ?? '').split(/^## /m).length - 1;
   if (plans) return { minutes: Math.max(1, Math.round((plans * 25) / 60)), amount: `間取り図${plans}枚` };
+  // The maps are half of what it says.
+  const runs = story.data.robo && (story.body ?? '').split(/^## /m).length - 1;
+  if (runs) return { minutes: Math.max(1, Math.round((runs * 18) / 60)), amount: `地図${runs}枚` };
   const chars = countChars(wordsOf(story.data)(story.body ?? ''));
   // Down, and up again.
   if (story.data.stairs) return { minutes: readingMinutes(chars * 2) + 1, amount: `約${chars.toLocaleString('ja-JP')}字を、2回` };

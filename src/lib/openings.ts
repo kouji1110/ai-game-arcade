@@ -57,6 +57,7 @@ export const OPENINGS: readonly Opening[] = [
   { id: 'nanakai-de', ground: '#9fb6f2', lines: ['エレベーターには二人しか乗っていなかった。', 'ぼくが扉の前にいて、もう一人が奥にいた。'] },
   { id: 'jaane-kara-saki', ground: '#63c7a4', lines: ['母「じゃあね。体に気をつけてね」', 'まさる「うん、じゃあね」'] },
   { id: 'ii-soubetsukai', ground: '#c8901c', lines: ['送別会でいちばん大事なのは料理ではありません。', '花束を渡す人です。'] },
+  { id: 'ashi-ga-ugokanai', ground: '#74442f', lines: ['段ボールのうしろで音がしました。', '段ボールが動かないので、そこは掃除していません。'] },
 ];
 
 /** 2026-12-24 opens on the first; after the last it begins again. */

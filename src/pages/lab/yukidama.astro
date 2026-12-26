@@ -1,0 +1,175 @@
+---
+import LabPage from '../../components/LabPage.astro';
+import { BALLS, FIRST, PEOPLE } from '../../lib/lab/yukidama';
+---
+
+<LabPage slug="yukidama">
+  <section class="lab-stage yd" data-yd>
+    <h2>{BALLS}球ずつ投げる</h2>
+    <div class="yd-two">
+      {PEOPLE.map((p, i) => (
+        <div class="yd-one" data-who={p.id}>
+          <p class="yd-name">{p.name}<b data-sum>−</b></p>
+          <canvas data-box role="img" aria-label={`${p.name}の${BALLS}球。左が近い的、右が遠い的。黒い玉が当たり`}></canvas>
+          <p class="yd-told"><span data-near>近い的に{FIRST[i]}球</span><span data-far>遠い的に{BALLS - FIRST[i]!}球</span></p>
+          <label class="lab-knob"><span>近い的に投げる数</span><input type="range" min="0" max={BALLS} step="10" value={FIRST[i]} disabled /></label>
+        </div>
+      ))}
+    </div>
+    <p class="lab-say" role="status" data-say>はじめは妹が遠い的ばかり、兄が近い的ばかりに投げます。</p>
+    <div class="lab-row"><button type="button" class="btn btn-hi" data-throw>投げる</button></div>
+  </section>
+
+  <Fragment slot="why">
+    <p>当たった数は、うでだけでは決まりません。どの的に何球投げたかでも変わります。遠い的に100球投げれば、うまい妹でも当たるのは30球くらい。近い的に100球投げれば、兄でも80球くらい当たります。</p>
+    <p>2人が同じ分けかたで投げるなら、当たる数は、平均すればかならず妹のほうが多くなります。つまみを同じ所にそろえると、分かります。</p>
+    <p>むずかしい患者ばかり引き受ける名医は、治した人の割合だけを見ると、ふつうの医者に負けることがあります。「合わせていくつ」だけの表を見たら、中身の分けかたも見てください。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { fresh } from '../../lib/lab/rng';
+  import { BALLS, PEOPLE, count, throwAll } from '../../lib/lab/yukidama';
+  import { done, loop, onLook, pen, reduced } from '../../scripts/lab/kit';
+
+  onPage('lab-yukidama', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-yd]');
+    if (!root) return;
+    const rnd = fresh();
+    const say = root.querySelector<HTMLElement>('[data-say]')!;
+    const key = root.querySelector<HTMLButtonElement>('[data-throw]')!;
+    const sides = PEOPLE.map((p) => {
+      const el = root.querySelector<HTMLElement>(`[data-who="${p.id}"]`)!;
+      const $ = <T extends HTMLElement>(s: string) => el.querySelector<T>(s)!;
+      return { p, box: $<HTMLCanvasElement>('canvas'), sum: $('[data-sum]'), near: $('[data-near]'), far: $('[data-far]'), knob: $<HTMLInputElement>('input'), hits: [] as boolean[] };
+    });
+    type Side = (typeof sides)[number];
+    /** Balls thrown so far. */
+    let out = 0;
+
+    const draw = (s: Side) => {
+      const { c, w, h, t } = pen(s.box);
+      const near = Number(s.knob.value);
+      const rows = 10;
+      const one = Math.min(h / rows, (w - 14) / (BALLS / rows));
+      for (let i = 0; i < BALLS; i++) {
+        const x = Math.floor(i / rows) * one + (i >= near && near ? 14 : 0) + one / 2;
+        const y = (i % rows) * one + one / 2;
+        c.beginPath();
+        c.arc(x, y, one * 0.38, 0, 7);
+        c.fillStyle = i < out && s.hits[i] ? t.text : t.surface;
+        c.fill();
+        c.lineWidth = 1.5;
+        c.strokeStyle = i < out ? t.text : t.muted;
+        c.stroke();
+      }
+    };
+    const tell = (s: Side) => {
+      const near = Number(s.knob.value);
+      const part = (from: number, to: number) => count(s.hits.slice(from, Math.min(to, out)));
+      const line = (name: string, from: number, to: number) => (to === from ? '' : out ? `${name}に${to - from}球 → ${part(from, to)}球` : `${name}に${to - from}球`);
+      s.near.textContent = line('近い的', 0, near);
+      s.far.textContent = line('遠い的', near, BALLS);
+      s.sum.textContent = out ? `${part(0, BALLS)}球` : '−';
+      s.knob.setAttribute('aria-valuetext', `近い的に${near}球`);
+    };
+    const show = () => sides.forEach((s) => (draw(s), tell(s)));
+    const end = () => {
+      const [her, him] = sides.map((s) => count(s.hits)) as [number, number];
+      const same = sides[0]!.knob.value === sides[1]!.knob.value;
+      say.textContent = `${her === him ? `${her}球ずつで、引き分け。` : `妹が${her}球、兄が${him}球で、${him > her ? '兄' : '妹'}の勝ち。`}${same ? '分けかたが同じだと、うまい妹が勝ちやすくなります。' : 'つまみを動かして、もう1回投げられます。'}`;
+      for (const s of sides) s.knob.disabled = false;
+      key.disabled = false;
+      key.textContent = 'もう1回投げる';
+      done(root);
+    };
+    let clock = 0;
+    const run = loop(signal, (dt) => {
+      clock += dt;
+      out = Math.min(BALLS, Math.floor(clock * 48));
+      show();
+      if (out < BALLS) return true;
+      end();
+      return false;
+    });
+    key.addEventListener('click', () => {
+      for (const s of sides) {
+        s.hits = throwAll(rnd, s.p, Number(s.knob.value));
+        s.knob.disabled = true;
+      }
+      key.disabled = true;
+      say.textContent = '投げています。';
+      clock = out = 0;
+      if (reduced()) {
+        out = BALLS;
+        show();
+        end();
+      } else run.start();
+    });
+    for (const s of sides) {
+      s.knob.addEventListener('input', () => {
+        out = 0;
+        show();
+        say.textContent = '分けかたを決めたら、投げてください。';
+      });
+      onLook(s.box, signal, () => draw(s));
+    }
+    show();
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/lab.css';
+  @import '../../styles/lab-why.css';
+</style>
+<style>
+  .yd-two {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 28px 40px;
+    margin-top: 16px;
+  }
+
+  .yd p {
+    margin: 0;
+  }
+
+  /* Three lines on a phone: the button stays where it is. */
+  .yd .lab-say {
+    min-height: 5.4em;
+    word-break: auto-phrase;
+    --ph: 1;
+  }
+
+  .yd-name {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-family: var(--display);
+    font-size: var(--fs-lg);
+    font-weight: 800;
+  }
+
+  .yd-name b {
+    font-size: var(--fs-3xl);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .yd-one canvas {
+    display: block;
+    width: 100%;
+    max-width: 340px;
+    height: auto;
+    aspect-ratio: 11.6 / 10;
+    margin-block: 8px;
+  }
+
+  .yd-told {
+    display: grid;
+    min-height: 3.4em;
+    align-content: start;
+    font-weight: 700;
+    line-height: 1.7;
+  }
+</style>
