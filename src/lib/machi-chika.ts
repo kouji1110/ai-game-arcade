@@ -1,5 +1,5 @@
 /**
- * 地面の下, between 海の底 and 地球のうらがわ on 町の地図: the earth cut open, with rooms dug into it and lamps that burn day and
+ * 地面の下, between 海の底 and 地球のまん中 on 町の地図: the earth cut open, with rooms dug into it and lamps that burn day and
  * night. The hole that somebody dug right through the earth passes here on its way to the other side (`earth`, called from
  * machi-ground.ts). No road, no bus and no snow. Twelve places, all taken since 2026-12-25. `FREE` holds rooms still waiting for a tenant: to move
  * somebody in, take the entry out of `FREE`, draw the house after `at(...)` (feet at y, inside x ± 88, at most 112 high: the

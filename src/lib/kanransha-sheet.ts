@@ -22,7 +22,7 @@ const AT = origins('wide').at;
 const HERE = AT.yuen[1] + 300;
 
 interface Cut extends House { base: string; lights: string }
-const cuts: Cut[] = DISTRICTS.filter((d) => d.id !== 'yuen' && d.id !== 'ryuhyo' && d.id !== 'fune' && d.id !== 'kujira' && d.id !== 'shizunda' && d.id !== 'kaitei' && d.id !== 'chika' && d.id !== 'uragawa').flatMap((district) => {
+const cuts: Cut[] = DISTRICTS.filter((d) => d.id !== 'yuen' && d.id !== 'ryuhyo' && d.id !== 'fune' && d.id !== 'kujira' && d.id !== 'shizunda' && d.id !== 'kaitei' && d.id !== 'chika' && d.id !== 'manaka' && d.id !== 'uragawa').flatMap((district) => {
   const [ox, oy] = AT[district.id];
   const art = housesOf(district.id);
   const done = new Set<string>();

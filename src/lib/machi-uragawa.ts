@@ -1,5 +1,5 @@
 /**
- * 地球のうらがわ, the last district of 町の地図: under the bottom of the sea there is rock, fire, rock again, and then the
+ * 地球のうらがわ, the last district of 町の地図: under 地球のまん中 there is rock again, and then the
  * town on the other side, upside down. It is day there while it is night here, and summer while it is winter
  * (`data-ura` and machi-ura.css). The land is `underside`, called from machi-ground.ts.
  *
@@ -52,13 +52,12 @@ export function underside(shape: Shape, w: number, top: number, th: number): str
   if (shape === 'tall') crest(last + CREST, '#7bb089');
   out.push(down(CREST, GRASS, 240, 9));
   crest(CREST, FIELD);
-  // The ground under their feet, and all that is over it: soil, rock, fire, the middle, fire, rock and the floor of the sea.
+  // The ground under their feet, and what is over it: soil and rock, up to 地球のまん中.
   out.push(down(FLOOR + 1, PATH, 240, 0), rect(a, top + 104, b - a, 7, '#7fae55'));
-  out.push(layer(-14, 106, ROCK, 120, 9), layer(18, 106, '#6b4a42', 200, 8), layer(34, 106, '#c2532e', 170, 7), layer(43, 106, '#f08a2c', 150, 6), layer(51, 106, '#ffd21e', 190, 4), layer(61, 106, '#f08a2c', 170, 6), layer(70, 106, '#c2532e', 200, 7), layer(80, 106, '#6b4a42', 150, 6), layer(92, 106, SOIL, 130, 4));
-  // The hole, dug from the bottom of the sea. What falls in from either side stays in the middle.
+  out.push(layer(-14, 106, '#533f42', 120, 9), layer(22, 106, ROCK, 200, 8), layer(58, 106, '#6b4a42', 150, 6), layer(92, 106, SOIL, 130, 4));
+  // The hole, dug from the bottom of the sea. What falls in stays in 地球のまん中, over this (machi-manaka.ts).
   out.push(path(`M${HOLE - 25} ${top - 16}q-7 40 1 68t-3 74h54q-6-36 0-72t-1-70Z`, '#2a2c36') + line(`M${HOLE - 25} ${top - 14}q-7 40 1 68t-3 72M${HOLE + 26} ${top - 14}q-6 32 1 68t0 72`, '#d9a05a', 3));
-  const boot = (x: number, y: number, turn: number) => `<g transform="translate(${x} ${top + y}) rotate(${turn})">${path('M-7-14H6V2Q6 10-2 10H-15Q-17 3-7 1Z', '#ffd21e') + rect(-8, -15, 15, 5, '#e0a800', 2) + rect(-15, 8, 20, 4, '#b98500', 2)}</g>`;
-  out.push(boot(HOLE - 6, 40, -28) + boot(HOLE + 11, 58, 140) + boot(HOLE - 8, 74, 60));
+  out.push(line(`M${HOLE - 11} ${top - 6}V${top + 112}M${HOLE + 9} ${top - 6}V${top + 112}`, '#b98a55', 3.5) + line([12, 32, 52, 72, 92].map((y) => `M${HOLE - 11} ${top + y}h20`).join(''), '#b98a55', 3));
   // Sun and clouds, down there.
   const cloud = (x: number, y: number, s: number) => path(`M${x - 40 * s} ${y}q-14 0-14 ${12 * s}t14 ${12 * s}h${76 * s}q16 0 16 ${-13 * s}t${-20 * s} ${-12 * s}q${-6 * s} ${-14 * s} ${-26 * s} ${-13 * s}t${-24 * s} ${12 * s}q${-8 * s} ${-5 * s} ${-22 * s} ${2 * s}Z`, '#ffffff');
   const sky = shape === 'wide' ? 720 : 0;

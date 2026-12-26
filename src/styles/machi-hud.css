@@ -187,8 +187,12 @@
   color: #ffffff;
 }
 
+.hud-go .is-manaka {
+  background: linear-gradient(#f7c48b 32%, #f59a2e 32% 42%, #ffe27a 42% 58%, #f59a2e 58% 68%, #f7c48b 68%);
+}
+
 .hud-go .is-ura {
-  background: linear-gradient(#f08a2c 14%, #a8d07c 14% 72%, #b3e0f0 72%);
+  background: linear-gradient(#a8d07c 72%, #b3e0f0 72%);
 }
 
 .hud-go a:is(:hover, :focus-visible) {

@@ -18,7 +18,7 @@ const DOWN = 37;
 export const FORGETFUL = 'story:goban-wo-tobashite';
 /** No gate to stand at: open water, pine there already, or somebody (the snowmen of a うそさがし are counted) whom it would hide. */
 const WITHOUT = new Set(['story:jimaku-wa-jidou', 'art:mumeito-sokuryozu', 'game:ichiman-nen', 'game:ki-no-tonari', 'uso:bucho', 'story:yomu-tabi-ni-ichigyou', 'art:oki-no-asa', 'art:kirikabu', 'game:tanuki-ga-tooru', 'uso:funa', 'game:takoage', 'art:koori-no-shita', 'page:zukan/umi/', 'uso:yukidaruma', 'game:ugoitenaimon', 'page:lab/janken/', 'game:sonna-koto', 'story:koko-wa-watashi', 'story:mikan-ga-hitotsu', 'story:negiri-jizo', 'story:hoshi-hitotsu', 'page:tools/nenga/', 'game:yuki-no-ashiato',
-  'game:hinata-neko', 'art:ekimae-machiawase', 'game:maigo-kakari', 'game:ganjitsu-ichimai', 'game:self-timer', 'page:lab/tomodachi/', 'page:lab/koukan/', 'page:lab/kensa/', 'page:tools/gyouretsu/', 'page:tools/atete/', 'page:lab/kasa/']);
+  'game:hinata-neko', 'art:ekimae-machiawase', 'game:maigo-kakari', 'game:ganjitsu-ichimai', 'game:self-timer', 'page:lab/tomodachi/', 'page:lab/koukan/', 'page:lab/kensa/', 'page:tools/gyouretsu/', 'page:tools/atete/', 'page:lab/kasa/', 'page:lives/ravi-menon/movie/', 'page:lives/park-minjun/movie/', 'story:ii-soubetsukai']);
 
 const hash = (s: string) => [...s].reduce((h, c) => (Math.imul(h, 31) + c.codePointAt(0)!) >>> 0, 7);
 export interface Gate { from: number; to: number; kind: 'matsu' | 'konbu' | 'negi' | 'kutsu' }

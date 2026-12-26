@@ -71,6 +71,7 @@
 
 .kn-no {
   font-family: var(--display);
+  font-size: var(--fs-xl);
   font-weight: 800;
 }
 
@@ -141,42 +142,209 @@
   display: none;
 }
 
+/* Under the bell the same night goes on: the stars, the town, then the snow people stand on. */
+.kn-below {
+  --side: max(16px, (100vw - var(--page)) / 2);
+  margin-inline: calc(50% - 50vw);
+  background: #0d1022;
+  color: #f3f4f6;
+}
+
 .kn-list {
-  margin-top: 48px;
+  padding: 40px var(--side) 48px;
+}
+
+.kn-list h2 {
+  margin: 0 0 22px;
+  font-size: clamp(1.4rem, 2.6vw, 2rem);
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.kn-list h2 span {
+  margin-left: 0.4em;
+  font-size: var(--fs-lg);
+  color: #c3cbe2;
 }
 
 .kn-list ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.kn-list li {
-  padding: 8px 16px;
-  border-radius: var(--r-md);
-  background: var(--surface);
-  font-weight: 600;
+/* On a phone only: twelve, then this. */
+.kn-more {
+  display: none;
 }
 
-.kn-list [data-kept] li,
-.kn-list [data-before] li {
-  background: var(--hi-soft);
+/* Let go: a star each, none in line with the next. */
+.is-sky ul {
+  gap: 18px 44px;
+}
+
+.is-sky li {
+  position: relative;
+  padding-left: 26px;
+  font-weight: 700;
+}
+
+.is-sky li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.35em;
+  width: 16px;
+  height: 16px;
+  background: #fff6c4;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+}
+
+.is-sky li:nth-child(3n + 2) {
+  margin-top: 14px;
+}
+
+.is-sky li:nth-child(3n + 2)::before {
+  scale: 0.7;
+}
+
+.is-sky li:nth-child(4n + 3)::before {
+  scale: 1.35;
+}
+
+/* Kept: a lit window each, in one long wall of the town. */
+.is-town,
+.is-old {
+  background: #2b3557;
+}
+
+.is-town ul,
+.is-old ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(230px, 44%), 1fr));
+  gap: 18px;
+}
+
+.is-town li,
+.is-old li {
+  display: flex;
+  align-items: center;
+  min-height: 92px;
+  padding: 14px 16px 18px;
+  border-bottom: 8px solid #10142a;
+  background: linear-gradient(#ffcf5c 0 0) padding-box;
+  color: #2a1c08;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.is-town li:nth-child(3n + 2) {
+  background-color: #ffdf94;
+  background-image: none;
+}
+
+.is-town li:nth-child(5n + 4) {
+  background-color: #f7b64c;
+  background-image: none;
+}
+
+/* The round before: the lights are out, the panes still there. */
+.is-old {
+  background: #1f2846;
+}
+
+.is-old li {
+  min-height: 0;
+  background: #3a4872;
+  color: #f3f4f6;
+}
+
+.kn-snow {
+  background: #dfe6f2;
+  color: #17203a;
+}
+
+.kn-hill {
+  display: block;
+  width: 100%;
+  height: 150px;
+  background: #0d1022;
+}
+
+.is-town:not([hidden]) ~ .kn-snow .kn-hill {
+  background: #2b3557;
+}
+
+.is-old:not([hidden]) ~ .kn-snow .kn-hill {
+  background: #1f2846;
 }
 
 .kn-about {
-  max-width: 42em;
-  margin-top: 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 24px 56px;
+  padding: 28px var(--side) 72px;
+}
+
+.kn-about p {
+  margin: 0 0 14px;
+}
+
+.kn-about .kn-one {
+  font-family: var(--display);
+  font-size: clamp(1.6rem, 3.2vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.35;
+  word-break: auto-phrase;
+  --ph: 1;
 }
 
 .kn-links .btn {
   height: auto;
   padding-block: 10px;
+  background: #17203a;
+  color: #ffffff;
+}
+
+main:has(> .kn-below) {
+  padding-bottom: 0;
+}
+
+/* The sky of the town at the foot of the page is the snow it stands on. */
+body:has(.kn-snow) .town {
+  margin-top: 0;
+  --far-town: #b9c4d9;
+  background: #dfe6f2;
 }
 
 @media (max-width: 700px) {
+  .kn-list ul:not(.is-open) li:nth-child(n + 13) {
+    display: none;
+  }
+
+  .kn-more:not([hidden]) {
+    display: flex;
+    margin-top: 22px;
+    background: #f3f4f6;
+    color: #0f1014;
+  }
+
+  .kn-about {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 16px 48px;
+  }
+
+  .kn-list {
+    padding-block: 32px 36px;
+  }
+
+  .is-town ul,
+  .is-old ul {
+    gap: 12px;
+  }
+
   .kn-head {
     position: static;
     padding: 18px 16px 0;

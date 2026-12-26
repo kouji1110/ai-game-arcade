@@ -85,7 +85,7 @@ const firstLight = `(function (root) {
                     {d.places.filter((p) => Math.floor(p.x / TILE.w) === i).map((p) => (
                       <li id={p.id} data-place={p.ref} data-place-kind={p.kind} class:list={{ 'is-main': /^page:[a-z]+\/$/.test(p.ref) }} style={`left:${pct(p.x % TILE.w, TILE.w)};top:${pct(p.y, TILE.h)}`}>
                         <a href={p.href} title={`${p.spot}（${p.kind}）`}>
-                          <span class:list={['machi-name', { 'is-short': [...p.title].length <= 7 && !p.title.includes('、') }]}>{p.title.startsWith('となり町') ? <><span>となり町</span><span>{p.title.slice(4)}</span></> : p.title}</span>
+                          <span class:list={['machi-name', { 'is-short': [...p.title].length <= 7 && !p.title.includes('、') }]}>{p.title.startsWith('となり町') ? <><span>となり町</span><span>{p.title.slice(4)}</span></> : p.title.replace('何m', '何\u2060m')}</span>
                           <span class="sr-only">（{p.spot}・{p.kind}）</span>
                         </a>
                       </li>

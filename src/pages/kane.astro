@@ -23,6 +23,15 @@ const windows = Array.from({ length: STROKES }, (_, i) => {
   const k = Math.floor(i / 18);
   return { x: h.x + 5 + (k % 3) * 10, y: 600 - h.h + 10 + Math.floor(k / 3) * 15 };
 });
+// Whoever waits for a turn, on the snow under the bell; numbers would say how many came, so there are always eight.
+const row = Array.from({ length: 8 }, (_, i) => ({
+  x: 560 + i * 52 + mix(i + 9) * 8,
+  y: 90 + Math.sin(i / 2) * 3,
+  h: 44 + mix(i + 30) * 22,
+  coat: ['#c8402f', '#2f5f7d', '#6b3f6a', '#b98350', '#2f6d5f', '#3a4872', '#a8465a', '#5a5f74'][i],
+  skin: ['#f0c8a0', '#c98d62', '#e4b48c'][i % 3],
+  hat: [undefined, '#dfb04a', undefined, '#e9edf5', '#c8402f', undefined, '#2f5f7d', undefined][i],
+}));
 ---
 
 <BaseLayout
@@ -33,7 +42,7 @@ const windows = Array.from({ length: STROKES }, (_, i) => {
   <section class="kn" data-kane data-wants={JSON.stringify(DESIRES)}>
     <header class="kn-head">
       <h1><span class="nw">みんなでつく</span><span class="nw">除夜の鐘</span></h1>
-      <p>1回つくと、だれかの煩悩が1つ出てきます。手ばなせば星に持っておけば町の明かりになります。</p>
+      <p>1回つくと、だれかの煩悩が1つ出てきます。手ばなすと空の星に、持っておくと町の明かりになります。</p>
     </header>
 
     <div class="kn-stage">
@@ -96,24 +105,50 @@ const windows = Array.from({ length: STROKES }, (_, i) => {
     </div>
   </section>
 
-  <section class="kn-list" data-kept-sec hidden aria-labelledby="kn-kept">
-    <div class="sec-head"><h2 id="kn-kept">まだ持っておくことになったもの</h2><span class="sec-count" data-kept-n></span></div>
-    <ul data-kept></ul>
-  </section>
-  <section class="kn-list" data-gone-sec hidden aria-labelledby="kn-gone">
-    <div class="sec-head"><h2 id="kn-gone">手ばなしたもの</h2><span class="sec-count" data-gone-n></span></div>
-    <ul data-gone></ul>
-  </section>
-  <section class="kn-list" data-before-sec hidden aria-labelledby="kn-before">
-    <div class="sec-head"><h2 id="kn-before">前の108回で、最後まで残ったもの</h2><span class="sec-count" data-before-n></span></div>
-    <ul data-before></ul>
-  </section>
+  <div class="kn-below">
+    <section class="kn-list is-sky" data-gone-sec hidden aria-labelledby="kn-gone">
+      <h2 id="kn-gone">手ばなしたもの <span data-gone-n></span></h2>
+      <ul data-gone></ul>
+      <button type="button" class="btn kn-more" data-gone-more hidden>ぜんぶ見る</button>
+    </section>
+    <section class="kn-list is-town" data-kept-sec hidden aria-labelledby="kn-kept">
+      <h2 id="kn-kept">まだ持っておくもの <span data-kept-n></span></h2>
+      <ul data-kept></ul>
+      <button type="button" class="btn kn-more" data-kept-more hidden>ぜんぶ見る</button>
+    </section>
+    <section class="kn-list is-old" data-before-sec hidden aria-labelledby="kn-before">
+      <h2 id="kn-before">前の108回で最後まで残ったもの <span data-before-n></span></h2>
+      <ul data-before></ul>
+      <button type="button" class="btn kn-more" data-before-more hidden>ぜんぶ見る</button>
+    </section>
 
-  <section class="kn-about">
-    <p>鐘は1つだけで、来た人みんなでつきます。前の人がついた続きから始まり、108回になると、残ったものを書きのこして、また1回目にもどります。何回ついてもかまいません。</p>
-    <p>サーバーに残すのは「どの煩悩を手ばなしたか、持っておいたか」と時刻だけです。</p>
-    <p class="kn-links"><a class="btn btn-quiet" href={storyPath(base, 'mikan-ga-hitotsu')}>この鐘つき堂の話「みかんが一つ足りない」を読む</a></p>
-  </section>
+    <section class="kn-snow">
+      <svg class="kn-hill" viewBox="0 0 1440 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <path d="M-600 150V118Q100 60 760 92T2040 70V150Z" fill="#dfe6f2"></path>
+        {/* 順番を待つ列。さいごの1人はカメ */}
+        {row.map((p, i) => (
+          <g transform={`translate(${p.x} ${p.y})`}>
+            <path d={`M-13 0v-${p.h - 20}q0-14 13-14t13 14V0Z`} fill={p.coat} />
+            <circle cx="0" cy={-p.h} r="10" fill={p.skin} />
+            <path d={p.hat ? `M-12 ${-p.h - 1}q0-15 12-15t12 15Z` : `M-11 ${-p.h}a11 11 0 0 1 22 0q-11-7-22 0Z`} fill={p.hat ?? '#10142a'} />
+            {i % 3 === 0 && <><path d={`M14 ${-p.h + 30}h12v12`} stroke="#10142a" stroke-width="3" fill="none" /><rect x="19" y={-p.h + 42} width="14" height="18" rx="4" fill="#ffcf5c" /></>}
+          </g>
+        ))}
+        <g transform="translate(1010 86)">
+          <path d="M-26 0q0-26 26-26t26 26Z" fill="#5f8f82" /><path d="M-14-4l8-14h12l8 14M-6-18l-5-5M6-18l5-5" stroke="#456d63" stroke-width="3" fill="none" />
+          <path d="M-24-3q-20-2-20-13 0-9 10-9t13 14Z" fill="#a8c08a" /><circle cx="-37" cy="-18" r="1.8" fill="#10142a" /><path d="M-18-2v7M14-2v7" stroke="#a8c08a" stroke-width="7" stroke-linecap="round" />
+        </g>
+      </svg>
+      <div class="kn-about">
+        <p class="kn-one"><span class="nw">鐘は1つだけ。</span><br /><span class="nw">来た人みんなで</span><span class="nw">つきます。</span></p>
+        <div>
+          <p>前の人がついた続きから始まり、108回になると残ったものを書きのこして、また1回目にもどります。何回ついてもかまいません。</p>
+          <p>サーバーに残すのは「どの煩悩を手ばなしたか、持っておいたか」と時刻だけです。</p>
+          <p class="kn-links"><a class="btn" href={storyPath(base, 'mikan-ga-hitotsu')}>この鐘つき堂の話「みかんが一つ足りない」を読む</a></p>
+        </div>
+      </div>
+    </section>
+  </div>
 </BaseLayout>
 
 <script>
@@ -160,6 +195,13 @@ const windows = Array.from({ length: STROKES }, (_, i) => {
     function fill(name: string, ids: number[]) {
       $(`${name}-sec`).hidden = !ids.length;
       $(`${name}-n`).textContent = `${ids.length}個`;
+      // On a phone the first twelve; the button (shown by the CSS on phones only) opens the rest.
+      const more = $(`${name}-more`);
+      more.hidden = ids.length <= 12 || $(name).classList.contains('is-open');
+      more.onclick = () => {
+        $(name).classList.add('is-open');
+        more.hidden = true;
+      };
       $(name).replaceChildren(
         ...[...ids].reverse().map((id) => {
           const li = document.createElement('li');

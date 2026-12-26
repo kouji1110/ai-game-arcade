@@ -2,7 +2,7 @@
    (`data-ura`), there is no snow, and whoever stands there stands on his head. `--ura` = its share of the map's height. */
 .machi[data-time] .machi-map > .machi-dusk {
   /* It ends at the bottom of the sea: 地面の下 has only its lamps, the same at every hour. */
-  bottom: calc(var(--ura) * 1.94);
+  bottom: calc(var(--ura) * 2.94);
   background-image: linear-gradient(to top, #ffffff, #ffffff00 3vw);
 }
 .machi[data-ura] .machi-map > .machi-dusk.is-ura {
@@ -33,17 +33,19 @@
   display: none;
 }
 
-/* Its name stands over the fire in the middle of the earth, at any hour. */
+/* Its name stands on the rock over it, at any hour. */
 .machi[data-time] [data-district='uragawa'] h2 {
   color: #ffffff;
   --halo: #4a2a24;
 }
 
 /* 地面の下 (lib/machi-chika.ts): no daylight comes down there, so its lamps burn all day. */
-.machi[data-time] [data-district='chika'] .machi-lights {
+.machi[data-time] [data-district='chika'] .machi-lights,
+.machi[data-time] [data-district='manaka'] .machi-lights {
   opacity: 1;
 }
-.machi[data-time] [data-district='chika'] h2 {
+.machi[data-time] [data-district='chika'] h2,
+.machi[data-time] [data-district='manaka'] h2 {
   color: #ffffff;
   --halo: #4a332c;
 }

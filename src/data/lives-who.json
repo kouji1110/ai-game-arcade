@@ -74,7 +74,8 @@
     {"name": "ヘルガ", "who": "薬局で働く人", "from": 20},
     {"name": "ヘルガ", "who": "妻", "from": 27},
     {"name": "エッダ", "who": "娘", "from": 29},
-    {"name": "シッギ", "who": "電器屋", "from": 33}
+    {"name": "シッギ", "who": "電器屋", "from": 33},
+    {"name": "ビャルニ", "who": "孫", "from": 61}
   ],
   "park-minjun": [
     {"name": "スジン", "who": "妹", "from": 3},

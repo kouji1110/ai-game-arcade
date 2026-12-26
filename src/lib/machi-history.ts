@@ -112,6 +112,14 @@ const OPENED: Readonly<Record<string, string>> = {
   'page:lab/janken/': '10人でじゃんけん',
   'page:tools/riseki/': 'カメが着くころ、戻ります',
   'page:tools/jikka-shiori/': '実家のしおり',
+  'page:lab/daikon/': '干した大根は何kg？',
+  'page:tools/harigami/': 'その貼り紙、何m先から読める？',
+  'page:lab/hakushu/': 'だれも合図しない拍手',
+  'page:eiga/': '「映画」のページ',
+  'page:games/album/': '遊んだ写真がたまるアルバム',
+  'page:log/mae-ato/': '「直す前、直した後」',
+  'page:lives/ravi-menon/movie/': 'ラヴィの58年',
+  'page:lives/park-minjun/movie/': 'ミンジュンの71年',
   'page:tools/shinnen/': 'あけましておめでとうは何時に送る？',
 };
 
