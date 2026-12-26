@@ -136,7 +136,7 @@
       for (const [w, col] of [[27, '#8a8a72'], [21, KEY], [17, '#5f93a4'], [5, 'rgba(230,244,246,.6)']]) stroke(g, col, w, river); for (const y of [y1 + 14, y2 + 11]) box(g, sx - 24, y - 12, 48, 24, '#b98656', 2);
       for (let i = 0; i < 60; i++) soft(g, X(40 + r() * 340), 200 + r() * (y2 - 230), 30 + r() * 50, '204,172,124');
     });
-    return L;
+    L.crops = crops; return L;
   }
 
   // ---------- 5 団地 ----------

@@ -28,6 +28,8 @@ def titles():
     for f in glob.glob('src/content/lives/*/*.md'):
         m = re.search(r'^title:\s*(.+)$', open(f).read(), re.M)
         if m: out.add(m[1].strip().strip('"\''))
+    # 道具が取って読みにくくなり、手で戻した所（1行に1つ。読んで気づいたら足す）
+    out.update(l.strip() for l in open('scripts/touten-keep.txt'))
     return sorted((t for t in out if '、' in t and '${' not in t), key=len, reverse=True)
 
 TAG = r'</?(?:b|i|span|strong|em|a|small|rt|rb|ruby)\b[^<>\n]*>|\{\{[^{}\n]*\}\}|\$?\{[^{}\n"、。]*\}'
@@ -119,6 +121,13 @@ def cap(plain, i):
         if nxt[-1][0] == surf: return 0
         if surf in ('も', 'と') and re.search(surf + r'(?![ぁ-ん])', right[:10]): return 0
         if i >= 2 and plain[i - 2].endswith(surf): return 0
+    # 取りすぎた読点（第444回に戻した）: 「1段ずつ、棒の1本ずつ」「手ばなせば星に、持っておけば明かりに」「立ち止まって、それからおこった」「大きい人で、名刺を出した」
+    if surf == 'ずつ' and 'ずつ' in right: return 0
+    if re.search(r'(ば|たら|なら)[^、]', hold) and re.search(r'(ば|たら|なら)[^、]', right): return 0
+    if surf in ('て', 'で') and re.match(r'(それ(から|で)|そして|また)', right): return 0
+    if surf == 'も' and re.search(r'も(?![ぁ-んー])|も(なく|なり|でき)', right): return 0
+    if surf == 'で' and re.search(r'(人|熱|雨|雪|留守|休み|病気)で$', hold): return 0
+    if surf == 'に' and hold.endswith(('かわりに', '代わりに')): return 0
     if surf == 'は' and size(hold) <= 1 and i == 1: return 0
     if re.search(r'[てで]から$|について$|として$', hold): return 0
     if surf in ('て', 'で') and pos.startswith('助詞,接続') and not last: return 0

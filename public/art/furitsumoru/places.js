@@ -498,9 +498,9 @@
     }, { rate: 0.8 });
     const side = S.pick([-1, 1]), edge = side > 0 ? -30 : 930; bow(edge, side, range(430, 520), range(70, 120), range(190, 250)); bow(edge, side, range(290, 350), range(250, 300), range(130, 170)); bow(side > 0 ? 930 : -30, -side, range(230, 290), range(150, 210), range(120, 170));
     const heads = ['towel', 'kasa', 'kasa', 'kasa', 'cap', r() < 0.5 ? 'cap' : 'none']; for (let i = 5; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [heads[i], heads[j]] = [heads[j], heads[i]]; }
-    const near = [];
+    const near = [], clean = [];
     heads.forEach((head, i) => {
-      const x = 76 + i * 150 + range(-6, 6), y = B + (i % 2 ? 0 : 14) + range(-6, 6), s = range(0.94, 1.08), moss = r(); near.push({ x, w: 130 });
+      const x = 76 + i * 150 + range(-6, 6), y = B + (i % 2 ? 0 : 14) + range(-6, 6), s = range(0.94, 1.08), moss = r(); near.push({ x, w: 130 }); clean.push({ x, y: y - 370 * s, w: 74, h: 90, cheek: 33 * s, y2: y - 281 * s });
       const stone = S.pick(['#a9afae', '#b2b3a8', '#a0a8aa']), dark = '#7f888a';
       piece(x - 112 * s, y - 500 * s, 224 * s, 504 * s, (b) => {
         const c = b.c; c.translate(x, y); c.scale(s, s);
@@ -528,6 +528,24 @@
     lostBoot(S, S.pick([92, 808]), y + 6, 1.1);
     const wheels = [[cx + 74, 852, '#d2442f', '#f3ead2'], [dish + (dish > cx ? 74 : -74), 880, '#e6b422', '#4a90c8']]; for (const [x, v] of wheels) piece(x - 6, v, 12, y - v, (b) => b.box(x - 2.5, v, 5, y - v, '#c9a070', 1.6), { bare: true });
     light.under = S.bank({ y: 1150, most: 262, near, tau: 300 }); // buried, it only glimmers through
+    // Whoever brushes the snow off all six finds something in front of them afterwards. Nobody was seen to bring it.
+    const gx = dish > 450 ? 250 : 650, gy = 1168;
+    S.thanks(clean, (c, u, dawn, puff) => {
+      const k = 0.6 + 0.4 * dawn, tone = (hex) => `rgb(${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k)).join(',')})`;
+      const shape2 = (fill, w, f) => { c.beginPath(); f(c); if (fill) { c.fillStyle = tone(fill); c.fill(); } if (w) { c.strokeStyle = KEY; c.lineWidth = w; c.lineJoin = c.lineCap = 'round'; c.stroke(); } };
+      const steps = Math.min(9, Math.floor(u / 0.42)); // footprints out of the row of six, one after the other; bare stone feet
+      for (let i = 0; i < steps; i++) { const t = i / 8, x = clean[2].x + (gx - clean[2].x) * t + (i % 2 ? 11 : -11), y = 1046 + 78 * t; c.fillStyle = `rgba(74,98,136,${0.62 - 0.3 * dawn})`; c.beginPath(); c.ellipse(x, y, 10, 6.5, 0.1, 0, 7); c.fill(); }
+      const v = u - 4.6; if (v < 0) return; const drop = v < 0.28 ? -170 * (1 - (v / 0.28) ** 2) : 0, squash = v > 0.28 && v < 0.6 ? 1 - 0.1 * Math.sin(((v - 0.28) / 0.32) * Math.PI) : 1; if (v > 0.28) puff(gx, gy);
+      c.save(); c.translate(gx, gy + drop); c.scale(2 - squash, squash);
+      c.fillStyle = 'rgba(40,58,98,.35)'; c.beginPath(); c.ellipse(4, -2, 116, 13, 0, 0, 7); c.fill();
+      // a bale of rice, two rice cakes with a mandarin on them, and radishes
+      shape2('#d9b660', 2.8, (q) => { q.moveTo(-104, -8); q.bezierCurveTo(-118, -30, -118, -62, -102, -82); q.lineTo(12, -82); q.bezierCurveTo(28, -62, 28, -30, 14, -8); q.closePath(); });
+      shape2(null, 1.5, (q) => { for (const y of [-68, -54, -40, -26]) { q.moveTo(-108, y); q.lineTo(20, y + 2); } }); shape2('#e9cd84', 2.4, (q) => q.ellipse(8, -45, 15, 37, 0, 0, 7)); shape2(null, 1.4, (q) => { q.ellipse(8, -45, 8, 22, 0, 0, 7); });
+      for (const x of [-86, -48, -12]) { c.beginPath(); c.moveTo(x, -82); c.quadraticCurveTo(x - 8, -45, x, -8); c.strokeStyle = KEY; c.lineWidth = 8; c.stroke(); c.strokeStyle = tone('#a87a30'); c.lineWidth = 4.6; c.stroke(); }
+      for (const [x, y, a] of [[-70, -88, -0.12], [-40, -92, 0.1]]) { c.save(); c.translate(x, y); c.rotate(a); for (const d of [-0.5, 0, 0.5]) shape2('#4f8d55', 2, (q) => q.ellipse(-46 - 8 * Math.cos(d), 20 * d, 20, 6, d, 0, 7)); shape2('#fbf8ee', 2.6, (q) => { q.moveTo(-34, -12); q.bezierCurveTo(6, -17, 40, -10, 66, 0); q.bezierCurveTo(40, 8, 6, 14, -34, 12); q.closePath(); }); c.restore(); }
+      shape2('#f3ead2', 2.6, (q) => { q.moveTo(36, -14); q.lineTo(120, -14); q.lineTo(110, 0); q.lineTo(46, 0); q.closePath(); }); shape2('#fdfbf4', 2.8, (q) => q.ellipse(78, -28, 38, 17, 0, 0, 7)); shape2('#fdfbf4', 2.8, (q) => q.ellipse(78, -52, 27, 13, 0, 0, 7)); shape2('#f0902e', 2.6, (q) => q.arc(78, -73, 13, 0, 7)); shape2('#4f8d55', 1.8, (q) => q.ellipse(87, -87, 9, 4, -0.4, 0, 7));
+      c.restore();
+    });
     // two paper wheels feel the wind
     const lit = (hex, dawn) => { const k = 0.62 + 0.38 * dawn; return `rgb(${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k)).join(',')})`; };
     S.each((c, t, dawn) => wheels.forEach(([x, v, a, b2], i) => { c.save(); c.translate(x, v); c.rotate(t * 0.9 + 1.6 * Math.sin(t * 0.23 + i * 2)); for (let k = 0; k < 6; k++) { c.rotate(Math.PI / 3); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(30, -6, 33, -25); c.quadraticCurveTo(12, -31, 0, 0); c.fillStyle = lit(k % 2 ? a : b2, dawn); c.fill(); c.strokeStyle = KEY; c.lineWidth = 1.8; c.stroke(); } c.beginPath(); c.arc(0, 0, 4, 0, 7); c.fillStyle = lit('#f3ead2', dawn); c.fill(); c.restore(); }));

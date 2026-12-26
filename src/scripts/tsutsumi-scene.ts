@@ -82,7 +82,7 @@ function edges(j: Job): string {
 export function placing(j: Job): string {
   if (j.method === 'short') return '紙の真ん中に箱を置きました。';
   if (j.cut !== null || trims(j)) return `まず${j.cut !== null && !trims(j) ? 'ロールから紙を切ります' : '灰色のところを切り落とします'}。がらを下にして、箱は表を下に。`;
-  return `${j.method === 'diagonal' ? '紙はがらを下に角を手前に。' : '紙はがらを下に。'}箱は表を下にして真ん中へ。${edges(j)}`;
+  return `${j.method === 'diagonal' ? '紙はがらを下に、角を手前に。' : '紙はがらを下に。'}箱は表を下にして真ん中へ。${edges(j)}`;
 }
 
 /* ---------- 多角形 ---------- */

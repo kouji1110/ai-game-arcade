@@ -46,4 +46,14 @@ describe('冬至の影', () => {
     expect(reach(6)).toBeCloseTo(120, 0);
     expect(reach(6, 4)).toBeCloseTo(40, 0);
   });
+
+  it('runs from the shortest day to the longest and back: the sun, the snow and the leaves agree', () => {
+    const { YEAR } = run('toji-no-kage/town.js', 'toji-no-kage/summer.js').SUMMER;
+    expect([YEAR.dec(0), YEAR.dec(0.5)].map((v: number) => Math.round(v * 100) / 100)).toEqual([-23.44, 23.44]);
+    expect([YEAR.date(0), YEAR.date(0.5)]).toEqual(['12月22日', '6月21日']);
+    expect([YEAR.snow(0), YEAR.leaf(0), YEAR.green(0)]).toEqual([1, 0, 0]);
+    expect([YEAR.snow(0.5), YEAR.leaf(0.5), YEAR.green(0.5)]).toEqual([0, 1, 1]);
+    expect([YEAR.snow(1), YEAR.leaf(1), YEAR.green(1)]).toEqual([1, 0, 0]);
+    for (let y = 0; y <= 1; y += 0.01) expect(YEAR.snow(y) > 0.3 && YEAR.leaf(y) > 0.3, `${y}`).toBe(false);
+  });
 });

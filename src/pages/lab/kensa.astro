@@ -194,7 +194,7 @@ const many = (n: number) => n.toLocaleString('ja-JP');
         again.hidden = false;
         q('[data-knobs]').hidden = false;
       } else if (step === 'sweep2') say.textContent = '手をあげた人だけ、もう1回検査します。';
-      else if (step === 'gather2') say.textContent = 'こんどは陰性だった人は帰ります。';
+      else if (step === 'gather2') say.textContent = 'こんどは陰性だった人は、帰ります。';
       else if (step === 'twice') {
         say.textContent = `2回とも陽性${many(n.twice)}人のうち、本当に病気なのは${many(n.twiceHit)}人。何回もやると、平均は${Math.round(chance(every, right, 2) * 100)}%です。`;
         // Often nobody well is left in a run: then 100% is what was counted, and the average has to be said too.

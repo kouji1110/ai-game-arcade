@@ -25,7 +25,7 @@
   function land(r, W, H, M, name) {
     const range = (a, b) => a + r() * (b - a), pick = (l) => l[Math.floor(r() * l.length)];
     const L = {
-      name, M, W, H, r, range, pick, solids: [], roofs: [], paint: [], over: [], caps: [], stems: [], lamps: [], keep: [], yard: null, door: null, wet: null, thin: null, night: null,
+      name, M, W, H, r, range, pick, solids: [], roofs: [], paint: [], over: [], caps: [], stems: [], lamps: [], trees: [], keep: [], yard: null, door: null, wet: null, thin: null, night: null,
       ground: ['#8f7a58', ['#6f7a44', '#87904f', '#a79a5e', '#6b5a40', '#b8a878']],
       /** Anything with a flat top: `z` is where it begins, when it does not stand on the ground. */
       block: (p, h, z = 0) => L.solids.push({ pts: [...p.map(([x, y]) => [x, y, z]), ...p.map(([x, y]) => [x, y, h])] }),
@@ -45,7 +45,7 @@
         for (let i = 0; i < arms; i++) grow(x, y, h * range(0.64, 1), (i * 6.2832) / arms + range(-0.3, 0.3), len * range(0.82, 1.17), n);
         L.pole(x, y, h, trunk); for (const b of boughs) L.solids.push({ line: b, w: b[6] * w });
         L.over.push((c) => { for (const [add, col] of [[3, KEY], [0, '#7a5f4a']]) for (const b of boughs) { c.beginPath(); c.moveTo(b[0], b[1]); c.lineTo(b[3], b[4]); c.strokeStyle = col; c.lineWidth = b[6] * w + add; c.lineCap = 'round'; c.stroke(); } dot(c, x, y, trunk * 0.7, '#8d7058'); if (fruit) boughs.forEach((b, i) => { if (b[6] === 1 && i % 3 === 0) dot(c, b[3], b[4], 4.4, fruit, 1.4); }); });
-        L.stems.push([x, y, trunk * 0.7]); L.clear(x, y, len * 2.6); return boughs;
+        L.trees.push({ x, y, boughs, fruit }); L.stems.push([x, y, trunk * 0.7]); L.clear(x, y, len * 2.6); return boughs;
       },
       /** An evergreen: a round thing on a stem, all its leaves in one shadow. */
       crown(x, y, rad, h, col = ['#2c5140', '#4f7d54', '#1f3c30']) {

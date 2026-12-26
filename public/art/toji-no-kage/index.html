@@ -8,12 +8,17 @@
   html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
   body { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
   canvas { display: block; width: 100%; height: 100%; object-fit: contain; cursor: ew-resize; }
+  #turn { position: absolute; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: #ffe500; color: #17151e; font: 800 16px "Hiragino Sans", "Noto Sans JP", sans-serif; white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+  #turn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  #turn[aria-disabled="true"] { background: #17151e; color: #fff; cursor: default; }
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="雪の積もった町かどを真上から見た絵。日が動き、日なたの雪からとけていく"></canvas>
+<button id="turn" type="button" hidden>夏至にする</button>
 <script src="town.js"></script>
 <script src="lands.js"></script>
+<script src="summer.js"></script>
 <script>
 (() => {
   'use strict';
@@ -34,11 +39,13 @@
   const outline = (c, p) => { p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); };
 
   // ---------- the sun on the shortest day ----------
-  const rad = Math.PI / 180, dec = -23.44 * rad, lat = LAT * rad;
-  const half = Math.acos(-Math.tan(lat) * Math.tan(dec)) / rad / 15; // hours from noon to sunset
-  const RISE = 12 - half, SET = 12 + half, FROM = RISE + 0.35, TO = SET - 0.35;
+  const { YEAR, summer } = window.SUMMER, rad = Math.PI / 180, lat = LAT * rad;
+  /** From when to when the sun is worth watching on a day of the year (0 the shortest, 0.5 the longest). */
+  const span = (year) => { const half = Math.acos(-Math.tan(lat) * Math.tan(YEAR.dec(year) * rad)) / rad / 15; return [12.35 - half, 11.65 + half]; };
+  const [FROM, TO] = span(0);
   /** Where a metre of height throws its shadow at an hour of sun time, in pixels, and how high the sun stands. */
-  function sun(hour) {
+  function sun(hour, year = 0) {
+    const dec = YEAR.dec(year) * rad;
     const w = (hour - 12) * 15 * rad;
     const s = Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(w), alt = Math.asin(Math.max(0.03, s));
     const east = -Math.cos(dec) * Math.sin(w), north = Math.cos(lat) * Math.sin(dec) - Math.sin(lat) * Math.cos(dec) * Math.cos(w);
@@ -198,15 +205,27 @@
   const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
   const tall = town.solids.filter((s) => s.tall), blue = 'rgb(38,53,110)';
   const [sizes, sizeAt] = [{ key: '' }, (c) => { const b = canvas.getBoundingClientRect(), L = Math.max(1, Math.min(1.8, 13 / (24 * (Math.min(b.width / W, b.height / H) || 1)))), key = String(L); if (sizes.key === key) return sizes; const font = (w, s) => `${w} ${s * L}px "Hiragino Sans","Noto Sans JP",sans-serif`, small = font(700, 20), big = font(800, 44), place = `${town.name}　北緯${LAT.toFixed(0)}度`; c.font = big; const tw = c.measureText('00:00').width; c.font = small; return Object.assign(sizes, { key, L, small, big, place, bw: Math.max(tw, c.measureText(place).width) + 44 * L, bh: 96 * L }); }];
+  // the year: 0 is the shortest day, 0.5 the longest, and in between it runs past at one hour of the clock
+  let year = 0, passing = null, half = null, clock = 0;
+  const [JUNE, JULY] = span(0.5), longest = () => (half ??= summer({ town, W, H, SW, SH, seed: SEED, ground, bare, noise, spots: men, sunAt: (h) => sun(h, 0.5), from: JUNE, to: JULY }));
+  const hourNow = (day) => (year === 0.5 ? JUNE + day * (JULY - JUNE) : hourOf(day)), dayOf = (hour) => Math.max(0, Math.min(1, year === 0.5 ? (hour - JUNE) / (JULY - JUNE) : (hour - FROM) / (TO - FROM)));
   function show(day, fresh = 0, night = 0, beam = 0) {
-    const hour = hourOf(day), s = sun(hour), c = ctx, low = 1 - Math.min(1, s.alt / 0.5);
+    const hour = passing ? passing.hour : hourNow(day), s = sun(hour, year), c = ctx, low = 1 - Math.min(1, s.alt / 0.5);
+    const white = YEAR.snow(year), leaf = YEAR.leaf(year), solids = leaf > 0.05 && half ? town.solids.concat(half.crowns(leaf)) : town.solids;
+    if (year > 0) day = passing ? passing.day : day;
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     c.drawImage(ground, 0, 0);
-    snow(day); c.drawImage(snowC, 0, 0, W, H);
-    c.fillStyle = 'rgba(120,140,178,.62)'; c.beginPath(); for (const [x, y, a, f] of steps) { if (bare[spot(x, y)] - day < 0.02) continue; c.moveTo(x + 5 * f * Math.cos(a), y + 5 * f * Math.sin(a)); c.ellipse(x, y, 5 * f, 2.8 * f, a, 0, 7); } c.fill();
+    if (white < 1) half.earth(c, year);
+    if (white > 0) { snow(day); c.globalAlpha = white; c.drawImage(snowC, 0, 0, W, H); c.globalAlpha = 1; }
+    c.fillStyle = `rgba(120,140,178,${0.62 * white})`; c.beginPath(); if (white > 0) for (const [x, y, a, f] of steps) { if (bare[spot(x, y)] - day < 0.02) continue; c.moveTo(x + 5 * f * Math.cos(a), y + 5 * f * Math.sin(a)); c.ellipse(x, y, 5 * f, 2.8 * f, a, 0, 7); } c.fill();
     // one shadow, however many things throw it; not on the roofs, which stand above it
-    c.globalAlpha = 0.5 * (1 - night * 0.8); c.globalCompositeOperation = 'multiply'; c.fillStyle = blue; cast(c, town.solids, s.vx, s.vy); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
-    c.save(); c.beginPath(); for (const t of town.roofs) if (t.kind === 'house') c.rect(t.x - t.eave, t.y - t.eave, t.w + 2 * t.eave, t.d + 2 * t.eave); else outline(c, t.p); c.clip('nonzero'); c.drawImage(ground, 0, 0); c.drawImage(snowC, 0, 0, W, H); c.restore();
+    c.globalAlpha = 0.5 * (1 - night * 0.8); c.globalCompositeOperation = 'multiply'; c.fillStyle = blue; cast(c, solids, s.vx, s.vy);
+    // on the longest day the shadow of the shortest one lies there as well, pale, for the same hour
+    const pale = year === 0.5 && night < 0.3 && hour > FROM && hour < TO;
+    if (pale) { const w = sun(hour, 0); c.globalAlpha = 0.17; cast(c, town.solids, w.vx, w.vy); }
+    c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+    if (year === 0.5) half.grown(c, day, s); else if (passing && passing.flowers) half.grown(c, passing.day, s, Math.max(0, 1 - (year - 0.5) * 6), Math.max(0, Math.min(1, (0.86 - year) / 0.1)));
+    c.save(); c.beginPath(); for (const t of town.roofs) if (t.kind === 'house') c.rect(t.x - t.eave, t.y - t.eave, t.w + 2 * t.eave, t.d + 2 * t.eave); else outline(c, t.p); c.clip('nonzero'); c.drawImage(ground, 0, 0); if (white > 0) { c.globalAlpha = white; c.drawImage(snowC, 0, 0, W, H); } c.restore();
     // roofs under snow are still roofs: their edge, their ridge, the side that leans away from the light
     for (const t of town.roofs) {
       if (tall.length) { c.save(); c.beginPath(); outline(c, t.p); c.clip(); c.globalAlpha = 0.5 * (1 - night * 0.8); c.globalCompositeOperation = 'multiply'; c.fillStyle = blue; cast(c, tall, s.vx, s.vy, t.h + 1); c.restore(); }
@@ -214,24 +233,28 @@
       const e = t.eave, x = t.x - e, y = t.y - e, w = t.w + 2 * e, h = t.d + 2 * e;
       c.fillStyle = 'rgba(60,82,140,.17)'; if (t.lie === 'x') c.fillRect(x, y, w, h / 2); else c.fillRect(x + (hour < 12 ? 0 : w / 2), y, w / 2, h);
       c.beginPath(); c.rect(x, y, w, h); ink(c, 3);
-      c.beginPath(); if (t.lie === 'x') { c.moveTo(x - 2, y + h / 2); c.lineTo(x + w + 2, y + h / 2); } else { c.moveTo(x + w / 2, y - 2); c.lineTo(x + w / 2, y + h + 2); } const k = M < 18 ? 0.7 : 1; c.strokeStyle = KEY; c.lineWidth = 9 * k; c.stroke(); c.strokeStyle = day < 0.5 ? '#f3f6fa' : t.colors[0]; c.lineWidth = 5 * k; c.stroke();
+      c.beginPath(); if (t.lie === 'x') { c.moveTo(x - 2, y + h / 2); c.lineTo(x + w + 2, y + h / 2); } else { c.moveTo(x + w / 2, y - 2); c.lineTo(x + w / 2, y + h + 2); } const k = M < 18 ? 0.7 : 1; c.strokeStyle = KEY; c.lineWidth = 9 * k; c.stroke(); c.strokeStyle = day < 0.5 && white > 0.5 ? '#f3f6fa' : t.colors[0]; c.lineWidth = 5 * k; c.stroke();
     }
-    for (const m of men) snowman(c, m, day);
-    capsAt(day); c.drawImage(topped, 0, 0);
+    if (white > 0 && men.length) { c.globalAlpha = white; for (const m of men) snowman(c, m, day); c.globalAlpha = 1; }
+    if (year === 0.5 && men.length) half.guests(c, clock);
+    if (white < 1) c.drawImage(above, 0, 0);
+    if (white > 0) { capsAt(day); c.globalAlpha = white; c.drawImage(topped, 0, 0); c.globalAlpha = 1; }
+    if (half) half.leaves(c, year);
     if (fresh > 0) { c.fillStyle = `rgba(240,245,252,${fresh})`; c.fillRect(0, 0, W, H); }
     // the colour of the hour: rose, then clear, then orange, then blue
-    const warm = hour < 12 ? [255, 214, 206] : [255, 190, 122], tint = mix(mix([255, 252, 244], warm, low * 0.62), [70, 88, 150], night);
+    const warm = hour < 12 ? [255, 214, 206] : [255, 190, 122], tint = mix(mix([255, 252, 244], warm, low * (year === 0.5 ? 0.5 : 0.62)), [70, 88, 150], night);
     c.globalCompositeOperation = 'multiply'; c.fillStyle = `rgb(${tint.map(Math.round)})`; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over';
-    const on = Math.max(night, Math.min(1, Math.max(0, (day - 0.93) / 0.06)));
+    const on = passing ? 0 : Math.max(night, Math.min(1, Math.max(0, (day - (year ? 0.965 : 0.93)) / (year ? 0.03 : 0.06))));
     if (on > 0) {
       c.globalCompositeOperation = 'lighter'; for (const [x, y, a] of town.lamps) { const l = c.createRadialGradient(x, y, 0, x, y, a); l.addColorStop(0, `rgba(255,214,130,${0.6 * on})`); l.addColorStop(1, 'rgba(255,190,90,0)'); c.fillStyle = l; c.fillRect(x - a, y - a, a * 2, a * 2); }
       if (town.night) { const [x, y] = town.night; for (const o of [0, Math.PI]) { const a = beam + o, l = c.createRadialGradient(x, y, 0, x, y, 1100); l.addColorStop(0, `rgba(255,240,190,${0.75 * on})`); l.addColorStop(1, 'rgba(255,240,190,0)'); c.fillStyle = l; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 1300 * Math.cos(a - 0.1), y + 1300 * Math.sin(a - 0.1)); c.lineTo(x + 1300 * Math.cos(a + 0.1), y + 1300 * Math.sin(a + 0.1)); c.fill(); } }
       c.globalCompositeOperation = 'source-over';
     }
     // the clock, on the corner of the sheet
-    const mins = Math.round(hour * 60), text = `${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, '0')}`, { L, small, big, place, bw, bh } = sizeAt(c);
-    c.fillStyle = 'rgba(23,21,30,.9)'; c.beginPath(); c.roundRect(W - bw - 20, H - bh - 20, bw, bh, 18); c.fill();
-    c.fillStyle = '#ffffff'; c.textBaseline = 'middle'; c.textAlign = 'left'; c.font = small; c.fillText(place, W - bw + 2 * L, H - bh + 6 * L); c.fillStyle = '#ffe500'; c.font = big; c.fillText(night > 0.5 ? '夜' : text, W - bw + 2 * L, H - bh + 46 * L);
+    const mins = Math.round(hour * 60), text = passing ? YEAR.date(year) : night > 0.5 ? '夜' : `${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, '0')}`, { L, small, big, place, bw, bh } = sizeAt(c);
+    const line = year ? `${passing ? town.name : '夏至'}　北緯${LAT.toFixed(0)}度` : place, foot = pale ? 'うすい影は冬至' : ''; c.font = big; const wide = Math.max(bw, c.measureText(text).width + 44 * L), tall2 = bh + (foot ? 30 * L : 0);
+    c.fillStyle = 'rgba(23,21,30,.9)'; c.beginPath(); c.roundRect(W - wide - 20, H - tall2 - 20, wide, tall2, 18); c.fill();
+    c.fillStyle = '#ffffff'; c.textBaseline = 'middle'; c.textAlign = 'left'; c.font = small; c.fillText(line, W - wide + 2 * L, H - tall2 + 6 * L); if (foot) c.fillText(foot, W - wide + 2 * L, H - 38 * L + 2); c.fillStyle = '#ffe500'; c.font = big; c.fillText(text, W - wide + 2 * L, H - tall2 + 46 * L);
   }
 
   // ---------- the day goes by; a finger may hold it ----------
@@ -242,19 +265,46 @@
     requestAnimationFrame(frame);
     const dt = Math.min(0.2, (now - last) / 1000);
     if (dt < 0.066 || !inView || document.hidden) return; // fifteen pictures a second are enough for the sun
-    last = now;
-    if (held !== null) t = held * DAY; else if (calm) return; else t = (t + dt) % (DAY + STAY + NIGHT); // whoever wants less movement turns the hours by hand
+    last = now; clock += dt;
+    if (passing) return pass(dt);
+    if (half && !half.ready()) half.step();
+    if (held !== null) t = held * DAY; else if (calm) { if (dirty) { dirty = false; show(Math.min(1, t / DAY)); } return; } else t = (t + dt) % (DAY + STAY + NIGHT); // whoever wants less movement turns the hours by hand
     if (t <= DAY) return show(t / DAY);
     if (t <= DAY + STAY) return show(1);
     const k = (t - DAY - STAY) / NIGHT; // snow in the night: everything begins again
+    if (year) { // on the short night of the longest day there are fireflies instead
+      show(k < 0.62 ? 1 : 0, 0, k < 0.2 ? k / 0.2 : k > 0.8 ? (1 - k) / 0.2 : 1, k * 7); const lit = Math.min(1, k * 5, (1 - k) * 5);
+      ctx.globalCompositeOperation = 'lighter'; for (const [i, f] of flakes.entries()) if (i % 3 === 0) { const x = f[0] + 40 * Math.sin(clock * 0.5 + i), y = f[1] + 30 * Math.cos(clock * 0.4 + i * 2), g2 = lit * Math.max(0, Math.sin(clock * 1.6 + i * 1.7)); ctx.fillStyle = `rgba(190,255,110,${0.22 * g2})`; ctx.beginPath(); ctx.arc(x, y, 15, 0, 7); ctx.fill(); ctx.fillStyle = `rgba(236,255,170,${g2})`; ctx.beginPath(); ctx.arc(x, y, 3.6, 0, 7); ctx.fill(); } ctx.globalCompositeOperation = 'source-over'; return;
+    }
     show(k < 0.62 ? 1 : 0, k < 0.62 ? Math.min(1, k / 0.55) : Math.max(0, 1 - (k - 0.62) / 0.3), k < 0.2 ? k / 0.2 : k > 0.8 ? (1 - k) / 0.2 : 1, k * 7);
     ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.beginPath(); for (const f of flakes) { f[1] = (f[1] + f[2] * 2.4) % H; f[0] = (f[0] + f[2] * 0.7) % W; ctx.moveTo(f[0] + f[2], f[1]); ctx.arc(f[0], f[1], f[2], 0, 7); } ctx.fill();
   }
+  // ---------- half a year in five seconds, at the hour that is on the clock ----------
+  const turn = document.getElementById('turn'), PASS = 5.2; let dirty = false;
+  function pass(dt) {
+    const p = passing; p.t = Math.min(1, p.t + dt / PASS); if (p.to === 0.5 && !half.ready()) for (let i = 0; i < 2; i++) half.step();
+    if (p.t < 1) { const e = p.t < 0.5 ? 2 * p.t * p.t : 1 - 2 * (1 - p.t) ** 2; year = p.from + 0.5 * (0.35 * p.t + 0.65 * e); return show(0); }
+    while (!half.ready()) half.step();
+    year = p.to % 1; passing = null; t = dayOf(p.hour) * DAY; show(t / DAY); say();
+  }
+  function say() {
+    const june = passing ? passing.to === 0.5 : year === 0.5; turn.textContent = passing ? (june ? '夏至へ…' : '冬至へ…') : june ? '冬至にもどる' : '夏至にする'; turn.setAttribute('aria-disabled', String(!!passing));
+    canvas.setAttribute('aria-label', june ? `夏至の${town.name}を真上から見た絵。影がみじかく、日なたにひまわり、日かげにあじさいが咲く` : `雪の積もった${town.name}を真上から見た絵。日が動き、日なたの雪からとけていく`);
+  }
+  turn.addEventListener('click', () => {
+    if (passing) return;
+    longest(); const day = Math.min(1, t / DAY), hour = hourNow(day), back = year === 0.5; held = null;
+    passing = { t: 0, from: year, to: back ? 1 : 0.5, hour, flowers: back, day: back ? Math.max(0, Math.min(1, (hour - FROM) / (TO - FROM))) : day };
+    if (calm) { passing.t = 1; pass(0); } else say();
+  });
+  const fit = () => { const b = canvas.getBoundingClientRect(), k = Math.min(b.width / W, b.height / H), gap = Math.max(8, 20 * k); turn.style.left = `${(b.width - W * k) / 2 + gap}px`; turn.style.bottom = `${(b.height - H * k) / 2 + gap}px`; turn.hidden = false; };
+  fit(); addEventListener('resize', fit);
+
   const hold = (e) => { const b = canvas.getBoundingClientRect(), k = Math.min(b.width / W, b.height / H); held = Math.max(0, Math.min(1, ((e.clientX - b.left - (b.width - W * k) / 2) / k - 60) / (W - 120))); };
   canvas.addEventListener('pointerdown', hold);
   addEventListener('pointermove', (e) => { if (held !== null) hold(e); });
   for (const up of ['pointerup', 'pointercancel', 'blur']) addEventListener(up, () => { held = null; });
-  if (q.has('at')) { t = Math.max(0, Math.min(1, Number(q.get('at')) || 0)) * DAY; show(t / DAY); if (q.has('still')) return; } else { t = DAY * (calm ? 0.55 : 0.12); show(t / DAY); }
+  if (q.has('at')) { t = Math.max(0, Math.min(1, Number(q.get('at')) || 0)) * DAY; if (q.has('summer')) { longest(); while (!half.ready()) half.step(); year = 0.5; say(); } show(t / DAY); if (q.has('still')) return; } else { t = DAY * (calm ? 0.55 : 0.12); show(t / DAY); }
   if ('IntersectionObserver' in window) new IntersectionObserver((list) => { inView = list[list.length - 1].isIntersecting; }).observe(canvas);
   requestAnimationFrame(frame);
 })();

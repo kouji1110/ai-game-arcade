@@ -553,7 +553,7 @@ function finish() {
     ended = { won: g.won, n, awake, better, best: r.best, th: threads(g) };
     const head = !g.won ? '朝になった' : n === 1 ? 'ひとあくびで全部' : n * 3 < g.rooms.length ? `あくび${n}回でねむった` : `あくび${n}回もかかった`;
     const lone = g.rooms.filter((q) => q.root?.n === 1).length;
-    const sub = !g.won ? `まだ起きていたのは${awake}部屋` : n === 1 ? `${ended.th[0].at}に${ended.th[0].room}号室から${g.rooms.length}部屋ぜんぶ` : better ? 'いままででいちばん少ない' : r.best < n ? `いちばん少なかったのは${r.best}回` : lone ? `${lone}人はまだ目がさえている` : '少ないほどいい夜';
+    const sub = !g.won ? `まだ起きていたのは${awake}部屋` : n === 1 ? `${ended.th[0].at}に${ended.th[0].room}号室から${g.rooms.length}部屋ぜんぶ` : better ? 'いままででいちばん少ない' : r.best < n ? `いちばん少なかったのは${r.best}回` : lone ? `電気は消えたけれど、${lone}人は布団で目をあけている` : '少ないほどいい夜';
     const longest = Math.max(0, ...ended.th.map((y) => y.n));
     // だれかが起きてしまうと、その人のところで糸が切れて見える
     const cut = g.order.some((o) => o.by >= 0 && !g.order.some((x) => x.i === o.by));

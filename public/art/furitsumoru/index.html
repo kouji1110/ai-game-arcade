@@ -8,10 +8,13 @@
   html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
   body { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
   canvas { display: block; width: 100%; height: 100%; object-fit: contain; cursor: pointer; }
+  #dawn { position: absolute; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: #ffe500; color: #17151e; font: 800 16px "Hiragino Sans", "Noto Sans JP", sans-serif; white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+  #dawn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 </style>
 </head>
 <body>
 <canvas id="c" role="img" aria-label="夜の町に雪が降りつもっていく絵"></canvas>
+<button id="dawn" type="button" hidden>朝まで早送り</button>
 <script src="things.js"></script>
 <script src="snow.js"></script>
 <script src="places.js"></script>
@@ -151,9 +154,11 @@
     late: (f) => late.push((c, fall, dawn) => { c.save(); turn(c); f(c, fall, dawn); c.restore(); }),
     /** Where a cat may walk by: from height `a` to `b`, `s` times its size. */
     cat(a, b, s = 1) { catWay = { a, b, s }; },
+    /** Those whose snow somebody may brush off, and what `done(c, u, dawn)` draws, `u` seconds after the last of them was clean. */
+    thanks(who, done) { thanks = { who: who.map((w) => ({ ...w, at: -1 })), done, all: -1, puffed: false }; },
     steps: (x, y, at = 0, last = 26, s = 1) => tracks.push({ x: X(x), y, at, last, s }),
   };
-  let catWay = null;
+  let catWay = null, thanks = null;
   place.draw(S);
   // no two nights over the same place are quite the same: the clouds are lit a little differently, and it snows harder or softer
   { const [tone, much] = [[null, 0], [[96, 70, 120], 0.3], [[30, 74, 96], 0.34], [[110, 104, 132], 0.26], [[26, 34, 92], 0.36]][Math.floor(r() * 5)]; if (tone) for (const [k, lift] of [['top', 0.62], ['low', 1.15], ['foot', 1]]) night[k] = night[k].map((v, i) => v + (Math.min(255, tone[i] * lift) - v) * much); const heavy = range(0.7, 1.15); sky.count = Math.round(sky.count * heavy); sky.speed *= range(0.85, 1.15); sky.wind *= range(0.5, 1.6); }
@@ -257,11 +262,20 @@
       if (l.runs) off += window.SNOW.sweep(l.runs, x - l.x, y - l.y, 40, fall);
       if (l.bank && y < Math.min(l.to, l.base(x) + 60) && y > l.base(x) - l.deep(x, fall) - 34) for (let i = Math.max(0, Math.round(x - 60)); i <= Math.min(W, x + 60); i++) { const k = 1 - ((i - x) / 60) ** 2, d = Math.min(l.deep(i, fall), 26 * k); l.dug[i] += d; off += d * 0.2; }
     }
+    // a touch anywhere on one of them counts: somebody who only taps a face sees it answer as well
+    if (thanks && thanks.all < 0) { for (const w of thanks.who) if (w.at < 0 && Math.abs(x - w.x) < w.w && y > w.y - w.h && y < w.y + 290) w.at = clock; }
     if (off < 3) return;
     dirty = true;
     for (let i = 0; i < Math.min(16, 2 + off / 60); i++) lumps.push({ x: x + (live() - 0.5) * 60, y: y - live() * 20, u: (live() - 0.5) * 90, v: -40 - live() * 60, s: 2 + live() * 6, end: Math.min(H, y + 90 + live() * 180) });
   }
-  let from = null;
+  let from = null, clock = 0;
+  /** A clean head goes a little red. When all six are clean and nobody is touching anything, something is put down in front. */
+  function repay(c, dt) {
+    if (!thanks) return; clock += dt;
+    for (const w of thanks.who) if (w.at >= 0) { const v = clock - w.at, k = Math.min(1, v / 0.3) * (0.58 + 0.15 * dawn + 0.4 * Math.max(0, 1 - v / 1.4)); for (const d of [-1, 1]) { const g = c.createRadialGradient(w.x + d * w.cheek, w.y2, 1, w.x + d * w.cheek, w.y2, 20); g.addColorStop(0, `rgba(240,96,84,${k})`); g.addColorStop(1, 'rgba(240,96,84,0)'); c.fillStyle = g; c.fillRect(w.x + d * w.cheek - 20, w.y2 - 20, 40, 40); } }
+    if (thanks.all < 0) { if (from || thanks.who.some((w) => w.at < 0 || clock - w.at < 1.6)) return; thanks.all = clock; }
+    thanks.done(c, clock - thanks.all, dawn, (x, y) => { if (thanks.puffed) return; thanks.puffed = true; for (let i = 0; i < 26; i++) lumps.push({ x: x + (live() - 0.5) * 170, y: y - live() * 10, u: (live() - 0.5) * 240, v: -90 - live() * 120, s: 2 + live() * 6, end: Math.min(H, y + 10 + live() * 24) }); });
+  }
   addEventListener('pointerdown', (e) => { from = point(e); brushAt(...from); });
   addEventListener('pointermove', (e) => { if (!from) return; const p = point(e); const d = Math.hypot(p[0] - from[0], p[1] - from[1]); if (d < 14) return; for (let s = 14; s <= d; s += 26) brushAt(from[0] + ((p[0] - from[0]) * s) / d, from[1] + ((p[1] - from[1]) * s) / d); from = p; });
   for (const t of ['pointerup', 'pointercancel', 'blur']) addEventListener(t, () => { from = null; });
@@ -271,10 +285,20 @@
   const FULL = 520, SPEED = 1.25;
   if (q.has('at')) { fall = 9 + Math.min(1, Math.max(0, Number(q.get('at')) || 0)) * (FULL - 9); nextCat = 0.5; }
   let last = 0, since = 1, time = 0, seen = -1, inView = true;
+  // Seven minutes are long for somebody who only wants to see the morning: the button runs through the night in eight seconds.
+  const button = document.getElementById('dawn'); let fast = false;
+  const say = () => { button.textContent = fall >= FULL ? '夜にもどす' : fast ? '止める' : '朝まで早送り'; };
+  button.addEventListener('click', () => {
+    if (fall >= FULL) { fall = 9; tracks.length = lumps.length = 0; cat = null; nextCat = 9; seen = -1; since = 9; for (const p of parts) { if (p.bank) p.dug.fill(0); if (p.runs) for (const v of p.runs) v.since.fill(0); } if (thanks) { thanks.all = -1; thanks.puffed = false; for (const w of thanks.who) w.at = -1; } } else fast = !fast;
+    say();
+  });
+  const fit = () => { const b = canvas.getBoundingClientRect(), k = Math.min(b.width / W, b.height / H), gap = Math.max(8, 20 * k); button.style.right = `${(b.width - W * k) / 2 + gap}px`; button.style.top = `${(b.height - H * k) / 2 + gap}px`; button.hidden = false; };
+  fit(); addEventListener('resize', fit); say();
   const morning = () => Math.min(1, Math.max(0, (fall - 380) / 130));
   function show(dt) {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(still, 0, 0); ctx.scale(K, K);
     for (const f of each) f(ctx, time, dawn);
+    repay(ctx, dt);
     if (cat) drawCat(ctx, cat); falling(ctx, dt, time);
   }
   function frame(now) {
@@ -282,11 +306,12 @@
     const dt = Math.min(0.1, (now - last) / 1000);
     if (dt < 0.03 || !inView || document.hidden) return; // thirty pictures a second are enough for snow
     last = now; since += dt; if (!calm) time += dt;
-    fall = Math.min(FULL, fall + dt * SPEED * (1 - dawn * 0.8));
+    fall = Math.min(FULL, fall + (fast ? dt * 62 : dt * SPEED * (1 - dawn * 0.8)));
+    if (fall >= FULL && button.textContent !== '夜にもどす') { fast = false; say(); }
     for (const p of parts) if (p.bank) for (let i = 0; i <= W; i++) if (p.dug[i] > 0) p.dug[i] = Math.max(0, p.dug[i] - dt * 0.9);
     const light = morning(); wind = sky.wind * Math.sin(time * 0.11 + bumps[0]) + (sky.drift ?? 0);
     walk(dt, fall);
-    if (dirty || since > (fall < 60 || light !== seen ? 0.5 : 1)) { if (Math.abs(light - seen) > 0.004) { dawn = seen = light; darken(light); } settle(fall); since = 0; dirty = false; }
+    if (dirty || since > (fast ? 0.12 : fall < 60 || light !== seen ? 0.5 : 1)) { if (Math.abs(light - seen) > 0.004) { dawn = seen = light; darken(light); } settle(fall); since = 0; dirty = false; }
     // whoever has asked for less movement sees the snow grow, but nothing falls
     show(calm ? 0 : dt);
   }
