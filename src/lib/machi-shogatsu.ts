@@ -7,7 +7,7 @@ import { DISTRICTS, TILE, type Place } from './machi';
 import { person } from './bus/bodies';
 import { GLOW, INK, circ, line, path, rect, words } from './machi-pen';
 import { wet } from './machi-ground';
-import { LION_AT, LION_DAYS, LION_ROUND, MOCHI_AT, MOCHI_DAYS, PILE_AT, SG_FIRST, SG_LAST } from './machi-shogatsu-days';
+import { DAWN_AT, FUKU_AT, FUKU_DAYS, LION_AT, LION_DAYS, LION_ROUND, MOCHI_AT, MOCHI_DAYS, PILE_AT, SG_FIRST, SG_LAST } from './machi-shogatsu-days';
 
 export * from './machi-shogatsu-days';
 
@@ -110,6 +110,29 @@ const kites =
 const sheep = (x: number, y: number) =>
   at(x, y, line('M-7-7v7M6-7v7', '#3b3532', 3) + circ(-7, -13, 7, '#fffdf6') + circ(1, -16, 8, '#fffdf6') + circ(8, -12, 7, '#fffdf6') + circ(0, -10, 7, '#fffdf6') + `<ellipse cx="-14" cy="-15" rx="5" ry="6" fill="#4a3f3a"/>` + rect(-25, -14, 9, 6.500, '#fff', 0.5) + rect(-19, -13, 2.500, 2.500, '#d9483b'));
 
+/* ---------- 福引, 4–7 January: a drum on a table, a man with a bell ---------- */
+const drum = Array.from({ length: 8 }, (_, i) => { const a = ((i * 45 + 22.5) * Math.PI) / 180; return `${(Math.cos(a) * 19).toFixed(1)} ${(Math.sin(a) * 19).toFixed(1)}`; }).join('L');
+const fuku =
+  line('M-62 0V-78M62 0V-78', '#8a5a3c', 4) + rect(-68, -94, 136, 24, '#d9483b', 2) + words(0, -77, '福引', 17, '#fffdf6') +
+  at(42, 0, person({ coat: '#d9483b', hair: 'cap', top: '#fffdf6' }), 0.86) + `<g class="sg-bell">${path('M18-52l9 0 4 12h-17Z', '#e0a63a') + circ(22.500, -39, 2.500, '#8a5a1f') + line('M22.500-52v-7', '#8a5a3c', 3)}</g>` +
+  rect(-50, -22, 76, 22, '#fffdf6') + rect(-50, -22, 76, 5, '#d9483b') +
+  line('M-34-22-22-44M10-22-2-44', '#8a5a3c', 4) + at(-12, -46, `<g class="sg-gara">${path(`M${drum}Z`, '#c79a5b') + line('M-13-13 13 13M13-13-13 13', '#a87a3e', 2) + circ(0, 0, 4, '#8a5a3c') + rect(16, -4, 7, 8, '#6b4f3a', 1)}</g>`) +
+  `<circle class="sg-ball" cx="13" cy="-27" r="5" fill="#fff" stroke="${INK}" stroke-width="1.200"/>`;
+/** The line for it stands to the left, on the pavement. */
+const fukuLine = [-92, -112, -132].map((x, i) => at(x, 0, `<g transform="scale(-1 1)">${someone(i + 5, 0.82 + i * 0.06)}</g>`, 0.72)).join('');
+
+/* ---------- 羽根つき between the blocks of flats, 1–4 January, by day ---------- */
+const bat = (x: number, y: number, turn: number) => at(x, y, `<g transform="rotate(${turn})">${path('M-5-24H5L2.500-6H-2.500Z', '#e8c48a') + rect(-1.800, -7, 3.600, 9, '#8a5a3c', 1) + circ(0, -17, 2.500, '#d9483b')}</g>`);
+/** Whoever misses gets ink on the face: the one on the right has missed four times. */
+const hanetsuki =
+  at(-46, 0, `<g transform="scale(-1 1)">${person({ coat: '#3f7fb5', hair: 'short', h: 0.8 })}</g>`, 0.9) + bat(-32, -24, 32) +
+  at(46, 0, person({ coat: '#b5476a', hair: 'bun', h: 0.8 }), 0.9) + bat(32, -24, -32) +
+  line('M39-40l4 4M43-40l-4 4M46-34a2.500 2.500 0 1 0 .1 0M36-32l5-1', INK, 1.500) +
+  `<g class="sg-hane">${path('M0 0-5-9 0-7 5-9Z', '#f7d13c') + circ(0, 1.500, 2.600, INK)}</g>`;
+
+/* ---------- before the first sun of the year, on the beach ---------- */
+const dawn = Array.from({ length: 9 }, (_, i) => at(DAWN_AT.x + i * 34, DAWN_AT.y + ((i * 5) % 9) - 4, i === 6 ? `<g transform="scale(-1 1)">${someone(i, 0.9)}</g>` : someone(i, 0.78 + ((i * 7) % 5) * 0.06), 0.62)).join('');
+
 /* ---------- what is left goes to 空き地のあたり, and burns on the 15th ---------- */
 const stick = (x: number, y: number, r: number) => `<use href="#sg-matsu" transform="translate(${x} ${y}) rotate(${r})"/>`;
 const pile = during(38, 45, stick(-16, 0, -70) + stick(8, 2, -86) + stick(20, 0, 64)) + during(39, 45, stick(-6, -12, -78) + stick(12, -10, 74)) + during(42, 45, stick(0, -22, -82) + stick(-2, -24, 20));
@@ -144,6 +167,9 @@ export function drawShogatsu(district: string): { base: string; lights: string }
   }
   if (district === 'gakkou') base.push(during(33, 37, kakizome));
   if (district === 'umi') base.push(during(32, 35, kites, ' sg-day'));
+  if (district === FUKU_AT.district) base.push(during(FUKU_DAYS.from, FUKU_DAYS.to, at(FUKU_AT.x, FUKU_AT.y, `<g class="sg-fuku">${fukuLine + fuku}</g>`), ' sg-shop'));
+  if (district === 'danchi') base.push(during(32, 35, at(482, 344, hanetsuki), ' sg-day'));
+  if (district === DAWN_AT.district) base.push(during(32, 32, dawn, ' sg-dawn'));
   if (district === PILE_AT.district) {
     base.push(at(PILE_AT.x, PILE_AT.y, pile + during(46, 46, burning)));
     lights.push(during(46, 46, at(PILE_AT.x, PILE_AT.y, circ(0, -26, 62, '#ff9a3c33') + burning)));

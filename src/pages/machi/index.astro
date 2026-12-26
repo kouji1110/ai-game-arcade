@@ -6,7 +6,7 @@ import { DISTRICTS, PLACES, TILE, placeId, timeOfDay } from '../../lib/machi';
 import { otherSide } from '../../lib/machi-time';
 import { drawDistrict } from '../../lib/machi-art';
 import { drawGround } from '../../lib/machi-ground';
-import { MOCHI_AT, SG_DEFS, drawShogatsu, sgDay, sgStyle } from '../../lib/machi-shogatsu';
+import { FUKU_AT, MOCHI_AT, SG_DEFS, drawShogatsu, sgDay, sgStyle } from '../../lib/machi-shogatsu';
 import { machiWorks } from '../../lib/machi-works';
 import type { MachiName } from '../../lib/machi-search';
 import { joinBase } from '../../lib/paths';
@@ -97,6 +97,12 @@ const firstLight = `(function (root) {
                 <div class="sg-usu" data-mochi hidden style={`left:${pct(MOCHI_AT.x, TILE.w)};top:${pct(MOCHI_AT.y, TILE.h)}`}>
                   <button type="button" aria-label="もちをつく"></button>
                   <p role="status" data-mochi-say hidden></p>
+                </div>
+              )}
+              {d.id === FUKU_AT.district && (
+                <div class="sg-usu" data-fuku hidden style={`left:${pct(FUKU_AT.x, TILE.w)};top:${pct(FUKU_AT.y, TILE.h)}`}>
+                  <button type="button" aria-label="福引をひく"></button>
+                  <p role="status"></p>
                 </div>
               )}
               <h2 id={`d-${d.id}`} tabindex="-1">{d.name}</h2>

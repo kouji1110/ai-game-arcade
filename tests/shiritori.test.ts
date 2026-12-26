@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { REAR } from '../public/play/shiritori/rear.js';
 import { STAGES } from '../public/play/shiritori/stages.js';
 import { TAILS, WILD, WORDS, headOf, tailOf } from '../public/play/shiritori/words.js';
-import { begin, beginBack, canSay, carry, luck, luckBack, nextWord, canStick, friendsTurn, say, solve, solveBack, stick, tailBy, wordOf, wrong } from '../public/play/shiritori/logic.js';
+import { begin, beginBack, canSay, carry, luck, luckBack, nextWord, canStick, fewest, friendsTurn, kidsTurn, say, solve, solveBack, stick, tailBy, wordOf, wrong } from '../public/play/shiritori/logic.js';
 
 const front = STAGES.filter((s: any) => !s.back) as any[];
 const back = STAGES.find((s: any) => s.back) as any;
@@ -89,5 +90,35 @@ describe('しりとりが、おわらない', () => {
     expect(wrong('たたたん', 'た', [])).toContain('ある');
     expect(wrong('林檎飴', 'り', [])).toContain('ひらがな');
     expect(wrong('<b>ん', 'り', [])).toContain('ひらがな');
+  });
+
+  it('うしろの席で: every one can be won, hardly by pressing anything, and a word to be said or not is among the words', () => {
+    for (const s of REAR as any[]) {
+      expect(new Set(s.words).size, s.where).toBe(s.words.length);
+      for (const w of [s.open, ...s.words]) expect(wordOf[w], w).toBeTruthy();
+      expect(s.words).not.toContain(s.open);
+      for (const t of [...s.tails, ...(s.kid ?? [])]) expect(tailBy[t], t).toBeTruthy();
+      for (const k of ['make', 'never']) if (s[k]) expect(s.words).toContain(s[k]);
+      let st: any = beginBack(s);
+      for (const t of solveBack(s)!) st = stick(s, st, t);
+      expect(st.done, s.where).toBe('win');
+    }
+    // the word to be said is never one paper away: a tester was through with the first try of it in one move
+    for (const s of (REAR as any[]).filter((x) => x.make)) expect(fewest(s), s.where).toBeGreaterThan(2);
+    for (const s of (REAR as any[]).slice(5)) expect(luckBack(s), s.where).toBeLessThan(0.1);
+  });
+  it('うしろの席で: the rules of single days decide', () => {
+    const base = { open: 'ライオン', words: ['コーン', 'コイン', 'りんごパン', 'ラーメン'], tails: ['ごっこ', 'のうら', 'ばっかり'], goal: 3 } as any;
+    const go = (more: object, ...tails: string[]) => { const s = { ...base, ...more }; return tails.reduce((st: any, t) => stick(s, st, t), beginBack(s)) as any; };
+    expect(go({ never: 'コーン' }, 'ごっこ').done).toBe('never');
+    expect(go({ make: 'コーン' }, 'ごっこ').done).toBe('win');
+    expect(go({ make: 'ラーメン', goal: 1 }, 'ごっこ').done).toBe('home');
+    expect(go({ yawn: true }, 'ごっこ').done).toBeNull();
+    expect(go({ yawn: true, words: ['コックさん'] }, 'ごっこ').done).toBe('yawn');
+    // the small one takes the leftmost paper that fits, in turn
+    const st = go({ kid: ['のたね', 'ばっかり', 'もち'], words: ['コーン', 'りんごパン'] }, 'ごっこ');
+    expect(kidsTurn(st)).toBe(true);
+    expect(canStick(st)).toEqual(['のたね']);
+    expect(kidsTurn(beginBack({ ...base, kid: ['ごっこ'], kidFirst: true }))).toBe(true);
   });
 });

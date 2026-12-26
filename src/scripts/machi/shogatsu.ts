@@ -1,5 +1,5 @@
 /** 町の正月 on 町の地図: which day it is, the sign that points to what is going on, and the mortar one may pound in. */
-import { LION_AT, LION_DAYS, LION_ROUND, MOCHI_DAYS, eventOf, sgDay } from '../../lib/machi-shogatsu-days';
+import { LION_AT, LION_DAYS, LION_ROUND, MOCHI_DAYS, ballOf, eventOf, fukuOn, sgDay } from '../../lib/machi-shogatsu-days';
 import { TILE } from '../../lib/machi';
 import { gamePath } from '../../lib/paths';
 
@@ -75,6 +75,34 @@ export function openShogatsu(root: HTMLElement, { signal, calm }: { signal: Abor
     bitten.hidden = false;
   }, { signal });
 
+  // 福引: three turns of the drum for everybody who comes by.
+  const fuku = root.querySelector<HTMLElement>('[data-fuku]')!;
+  const told = fuku.querySelector<HTMLElement>('p')!;
+  told.textContent = '押すと、1回ひけます';
+  let turns = 0;
+  let turning = 0;
+  fuku.querySelector('button')!.addEventListener('click', () => {
+    const stand = root.querySelector<SVGElement>('.sg-fuku');
+    if (!stand || performance.now() < turning) return;
+    if (turns === 3) {
+      told.textContent = '3回までです。うしろに人がならんでいます。';
+      return;
+    }
+    turns++;
+    const ms = calm ? 0 : 900;
+    turning = performance.now() + ms;
+    const { color, say: words } = ballOf(Math.random());
+    stand.classList.remove('is-out');
+    stand.classList.add('is-turning');
+    told.textContent = 'ガラガラ……';
+    window.setTimeout(() => {
+      stand.classList.remove('is-turning');
+      stand.classList.add('is-out');
+      stand.querySelector('.sg-ball')!.setAttribute('fill', color);
+      told.textContent = `${words}${turns < 3 ? `あと${3 - turns}回。` : ''}`;
+    }, ms);
+  }, { signal });
+
   return (ms) => {
     const d = new Date(ms + 324e5);
     const hour = d.getUTCHours();
@@ -90,6 +118,7 @@ export function openShogatsu(root: HTMLElement, { signal, calm }: { signal: Abor
     }
     const pounding = (MOCHI_DAYS as readonly number[]).includes(day) && hour >= 5 && hour < 16;
     usu.hidden = !pounding;
+    fuku.hidden = !fukuOn(day, hour);
     if (pounding && !hits) tell('ここを押すと、もちがつけます');
     const where = day >= LION_DAYS.from && day <= LION_DAYS.to ? LION_ROUND[hour] : undefined;
     lion.hidden = !where;

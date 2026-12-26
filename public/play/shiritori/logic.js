@@ -71,22 +71,38 @@ export function luck(stage, st = begin(stage)) {
 }
 
 /*
- * さいごの1つだけ、役が入れかわる。相手が「ん」で終わらせ、こちらが紙をはって続ける。
+ * 役が入れかわる帰り道。相手が「ん」で終わらせ、こちらが紙をはって続ける（さいごの「駅まで」と、「うしろの席で」の10こ）。
  * stage: { open, words（相手の言葉。はじめの字が合う、いちばん左を言う）, tails（こちらの紙）, goal（何回続けるか） }
+ * 「うしろの席で」では、決まりが1つちがう日がある:
+ *   never: 言葉  相手にこの言葉を言われたら負け
+ *   make: 言葉   goal 回より前に、相手にこの言葉を言わせれば勝ち
+ *   yawn: true   同じしるしの言葉を2回つづけて言うと、あくびが出て負け
+ *   kid: [紙]    となりの子と、かわりばんこにはる。子どもは、つく紙のうちいちばん左（kidFirst: 子どもから）
  */
 export function beginBack(stage) {
-  return { word: stage.open, used: [stage.open], papers: [...stage.tails], turn: 0, done: null };
+  return { word: stage.open, used: [stage.open], papers: [...stage.tails], ...(stage.kid ? { kid: [...stage.kid], kidAt: stage.kidFirst ? 0 : 1 } : {}), turn: 0, done: null };
 }
-export const canStick = (st) => (st.done ? [] : st.papers.filter((p) => fits(p, st.word)));
+/** つぎにはるのは、となりの子か */
+export const kidsTurn = (st) => !!st.kid && st.turn % 2 === st.kidAt;
+export const canStick = (st) => {
+  if (st.done) return [];
+  return kidsTurn(st) ? st.kid.filter((p) => fits(p, st.word)).slice(0, 1) : st.papers.filter((p) => fits(p, st.word));
+};
 export const nextWord = (stage, st, tail) => stage.words.find((s) => !st.used.includes(s) && headOf(s) === tailOf(tail));
+/** done: 'win'・'lose'（はれる紙がない）・'mute'（相手が思いつかない）・'never'・'yawn'・'home'（言わせる前に着いた） */
 export function stick(stage, st, tail) {
-  const papers = st.papers.filter((p) => p !== tail);
+  const rest = (list) => list.filter((p) => p !== tail);
   const turn = st.turn + 1;
-  if (turn >= stage.goal) return { ...st, papers, turn, done: 'win', tail };
+  const base = { ...st, ...(kidsTurn(st) ? { kid: rest(st.kid) } : { papers: rest(st.papers) }), turn, tail };
+  if (!stage.make && turn >= stage.goal) return { ...base, done: 'win' };
   const word = nextWord(stage, st, tail);
-  if (!word) return { ...st, papers, turn, done: 'mute', tail };
-  const next = { word, used: [...st.used, word], papers, turn, done: null, tail };
-  if (!canStick(next).length) next.done = 'lose';
+  if (!word) return { ...base, done: 'mute' };
+  const next = { ...base, word, used: [...st.used, word], done: null };
+  if (word === stage.make) next.done = 'win';
+  else if (word === stage.never) next.done = 'never';
+  else if (stage.yawn && wordOf[word].k === wordOf[st.word].k) next.done = 'yawn';
+  else if (stage.make && turn >= stage.goal) next.done = 'home';
+  else if (!canStick(next).length) next.done = 'lose';
   return next;
 }
 export function solveBack(stage, st = beginBack(stage)) {
@@ -97,6 +113,10 @@ export function solveBack(stage, st = beginBack(stage)) {
     if (rest) return [p, ...rest];
   }
   return null;
+}
+/** 勝つまでに、いちばん少なくて何枚か */
+export function fewest(stage, st = beginBack(stage)) {
+  return Math.min(...canStick(st).map((p) => { const to = stick(stage, st, p); return to.done === 'win' ? 1 : to.done ? Infinity : 1 + fewest(stage, to); }), Infinity);
 }
 export function luckBack(stage, st = beginBack(stage)) {
   const all = canStick(st);

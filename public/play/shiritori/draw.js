@@ -17,7 +17,7 @@ const SKY = {
 export const inkOf = (sky) => SKY[sky].up;
 
 /** 前の道。turn が進むと、車の列が少しずつ動く */
-export function road(sky, turn = 0) {
+export function road(sky, turn = 0, rear = false) {
   const c = SKY[sky];
   let s = `<rect x="-900" y="-900" width="2200" height="1700" fill="${c.up}"/><path d="M-900 250H1300V430H-900Z" fill="${c.low}"/>`;
   for (let i = 0; i < 6; i++) s += `<rect x="-900" y="${130 + i * 20}" width="2200" height="20.5" fill="${c.low}" opacity="${(0.14 * (i + 1)).toFixed(2)}"/>`;
@@ -31,6 +31,11 @@ export function road(sky, turn = 0) {
   s += car(203, 432 - d, 0.28, '#7a8aa8') + car(188, 446 - d, 0.4, '#b8483f') + car(216, 466 - d, 0.58, '#d9d4c4') + car(172, 500 - d, 0.86, '#39506f');
   if (sky === 'rain') for (let i = 0; i < 130; i++) { const x = ((i * 97) % 1500) - 550; const y = (i * 151) % 640; s += `<path d="M${x} ${y}l-5 22" stroke="#cfe0f0" stroke-width="1.600" opacity=".4"/>`; }
   if (sky === 'snow') for (let i = 0; i < 130; i++) s += `<circle cx="${((i * 97) % 1500) - 550}" cy="${(i * 151) % 560}" r="${1.5 + (i % 3)}" fill="#fff" opacity=".85"/>`;
+  // うしろの席から見た、前の2つの席とハンドル
+  if (rear) {
+    const seat = (x) => `<path d="M${x - 66} 900V566q0-44 44-44h44q44 0 44 44v334Z" fill="#3f3448"/><path d="M${x - 54} 900V572q0-38 38-38h32q38 0 38 38v328Z" fill="#54465e"/><rect x="${x - 34}" y="452" width="68" height="58" rx="20" fill="#54465e" stroke="#3f3448" stroke-width="5"/><path d="M${x - 14} 508v18M${x + 14} 508v18" stroke="#a9a2b4" stroke-width="5"/>`;
+    s += `<path d="M-900 548Q200 498 1300 548V900H-900Z" fill="#1d1a26"/><ellipse cx="312" cy="534" rx="58" ry="26" fill="none" stroke="#0d0c12" stroke-width="10"/><path d="M236 640q0-92 76-92t76 92Z" fill="${rear}"/><ellipse cx="312" cy="462" rx="40" ry="42" fill="#33231f"/>${seat(88)}${seat(312)}`;
+  }
   return `<svg viewBox="0 0 400 700" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${s}</svg>`;
 }
 
@@ -92,4 +97,48 @@ export function mirror({ age, sky, mikan, phones, back, friend }, mood = 'idle')
   s += '</g>';
   if (mood === 'sleep') s += '<text x="208" y="62" font-size="22" font-weight="800" fill="#fff">z</text><text x="224" y="44" font-size="16" font-weight="800" fill="#fff">z</text>';
   return `<svg viewBox="0 0 380 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s}</svg>`;
+}
+
+/** うしろの席から見たミラー。運転している人の顔が大きく、ときどきとなりの子も。mood は mirror と同じで、yawn（あくび）が1つ多い */
+export function driver({ age, sky, mikan, small }, mood = 'idle') {
+  const c = SKY[sky];
+  const L = '#1b1420'; const skin = '#f6cfa8'; const hair = '#33231f';
+  const cx = 186; const y = 76; const r = 50;
+  let s = `<rect width="380" height="160" fill="${c.low}"/><rect width="380" height="42" fill="${c.up}" opacity=".55"/>`;
+  s += '<path d="M0 0h380v16H0Z" fill="#241c2a"/><path d="M0 104Q100 90 190 92T380 104V160H0Z" fill="#54465e"/><path d="M0 104Q100 90 190 92T380 104V113Q280 101 190 102T0 113Z" fill="#6c5b78"/>';
+  if (mikan) s += '<path d="M300 104h70v56h-70Z" fill="#c98d4e"/><path d="M300 104h70v11h-70Z" fill="#a86c33"/><circle cx="315" cy="102" r="10" fill="#ff9a2e"/><circle cx="335" cy="98" r="11" fill="#ffab45"/><circle cx="355" cy="102" r="10" fill="#ff9a2e"/>';
+  s += `<path d="M${cx - 92} 172Q${cx - 88} 134 ${cx - 22} 124H${cx + 22}Q${cx + 88} 134 ${cx + 92} 172Z" fill="${topOf(age)}" stroke="${L}" stroke-width="3"/><path d="M${cx - 44} 130L${cx + 40} 172" stroke="#1d1a26" stroke-width="9"/>`;
+  s += `<g transform="rotate(${mood === 'think' ? -5 : mood === 'yawn' ? 7 : 0} ${cx} 126)">`;
+  s += `<path d="M${cx - r - 4} ${y + 30}Q${cx - r - 12} ${y - r - 12} ${cx} ${y - r - 11}T${cx + r + 4} ${y + 30}Z" fill="${hair}"/>`;
+  s += `<circle cx="${cx - r + 2}" cy="${y + 8}" r="9" fill="${skin}" stroke="${L}" stroke-width="2.500"/><circle cx="${cx + r - 2}" cy="${y + 8}" r="9" fill="${skin}" stroke="${L}" stroke-width="2.500"/><ellipse cx="${cx}" cy="${y + 2}" rx="${r - 4}" ry="${r + 3}" fill="${skin}" stroke="${L}" stroke-width="3"/>`;
+  s += `<path d="M${cx - r + 2} ${y - 2}Q${cx - r + 4} ${y - r - 10} ${cx} ${y - r - 9}T${cx + r - 2} ${y - 2}Q${cx + 26} ${y - 12} ${cx + 14} ${y - 26}Q${cx - 6} ${y - 10} ${cx - r + 2} ${y - 2}Z" fill="${hair}"/>`;
+  const ey = y + 4;
+  const shutEye = mood === 'glad' || mood === 'yawn';
+  for (const x of [cx - 19, cx + 19]) {
+    s += `<path d="M${x - 9} ${ey - 13 - (mood === 'stuck' ? 4 : 0)}q9-5 18 0" stroke="${hair}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    s += shutEye ? `<path d="M${x - 8} ${ey + (mood === 'yawn' ? 0 : 4)}q8 ${mood === 'yawn' ? 6 : -10} 16 0" stroke="${L}" stroke-width="3.500" fill="none" stroke-linecap="round"/>`
+      : `<ellipse cx="${x}" cy="${ey}" rx="5" ry="${mood === 'stuck' ? 7 : 6}" fill="${L}"/><circle cx="${x + 2}" cy="${ey - 2.500}" r="1.800" fill="#fff"/>`;
+  }
+  if (age >= 27) s += `<g fill="none" stroke="#5a2f2a" stroke-width="3"><rect x="${cx - 34}" y="${ey - 9}" width="29" height="21" rx="8"/><rect x="${cx + 5}" y="${ey - 9}" width="29" height="21" rx="8"/><path d="M${cx - 5} ${ey}h10"/></g>`;
+  const my = ey + 24;
+  s += { idle: `<path d="M${cx - 9} ${my}q9 7 18 0" stroke="${L}" stroke-width="3" fill="none" stroke-linecap="round"/>`, think: `<circle cx="${cx + 3}" cy="${my + 2}" r="4" fill="${L}"/>`,
+    glad: `<path d="M${cx - 15} ${my - 4}h30q-1 18-15 18t-15-18Z" fill="#8f2230" stroke="${L}" stroke-width="2.500"/><path d="M${cx - 12} ${my - 3}h24v4h-24Z" fill="#fff"/>`,
+    stuck: `<path d="M${cx - 10} ${my + 3}q5-6 10 0t10 0" stroke="${L}" stroke-width="3" fill="none" stroke-linecap="round"/>`, smug: `<path d="M${cx - 10} ${my}q11 6 19-4" stroke="${L}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    yawn: `<ellipse cx="${cx}" cy="${my + 5}" rx="11" ry="14" fill="#8f2230" stroke="${L}" stroke-width="2.500"/>` }[mood] ?? '';
+  s += '</g>';
+  if (small) s += kidOf(L, small, mood);
+  return `<svg viewBox="0 0 380 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s}</svg>`;
+}
+export const topOf = (age) => ({ 19: '#d9b98a', 20: '#4fb0a5', 22: '#c9566b', 24: '#2f4a78', 27: '#7b8f4a', 29: '#5a78c8', 31: '#e0a03a', 32: '#8a6a9a', 35: '#c98d7a', 36: '#3f7f8f' })[age];
+/** となりの子（ミラーの左）。4さいの日は、ぞうの帽子 */
+function kidOf(L, age, mood) {
+  const x = 56; const y = 98; const skin = '#f2c49a'; const asleep = mood === 'glad' || mood === 'sleep';
+  const says = mood === 'kid';
+  return `<path d="M12 172V92q0-22 22-22h44q22 0 22 22v80Z" fill="#c9414b"/><path d="M28 172Q28 134 ${x} 130T84 172Z" fill="${age === 4 ? '#ffcf3f' : '#ff7f9f'}" stroke="${L}" stroke-width="3"/><g transform="rotate(${asleep ? 14 : says ? -5 : 0} ${x} 130)">`
+    + `<circle cx="${x - 29}" cy="${y + 5}" r="6.500" fill="${skin}" stroke="${L}" stroke-width="2.500"/><circle cx="${x + 29}" cy="${y + 5}" r="6.500" fill="${skin}" stroke="${L}" stroke-width="2.500"/><circle cx="${x}" cy="${y}" r="30" fill="${skin}" stroke="${L}" stroke-width="3"/>`
+    + `<path d="M${x - 30} ${y - 3}Q${x - 28} ${y - 37} ${x} ${y - 37}T${x + 30} ${y - 3}Q${x + 14} ${y - 20} ${x} ${y - 15}T${x - 30} ${y - 3}Z" fill="#6b4226"/>`
+    + (age === 4 ? `<path d="M${x - 32} ${y - 12}Q${x - 30} ${y - 45} ${x} ${y - 45}T${x + 32} ${y - 12}Z" fill="#8fa3b8" stroke="${L}" stroke-width="3"/><ellipse cx="${x - 27}" cy="${y - 28}" rx="11" ry="9" fill="#a9bccf" stroke="${L}" stroke-width="2.500"/><ellipse cx="${x + 27}" cy="${y - 28}" rx="11" ry="9" fill="#a9bccf" stroke="${L}" stroke-width="2.500"/><path d="M${x} ${y - 24}q2 14 10 10" stroke="#a9bccf" stroke-width="6" fill="none" stroke-linecap="round"/>` : `<path d="M${x} ${y - 36}q-4-10 2-14M${x} ${y - 36}q8-6 12-2" stroke="#6b4226" stroke-width="4" fill="none" stroke-linecap="round"/>`)
+    + (asleep ? `<path d="M${x - 17} ${y + 4}q6 6 12 0M${x + 5} ${y + 4}q6 6 12 0" stroke="${L}" stroke-width="3" fill="none" stroke-linecap="round"/>` : `<circle cx="${x - 11}" cy="${y + 4}" r="3.600" fill="${L}"/><circle cx="${x + 11}" cy="${y + 4}" r="3.600" fill="${L}"/>`)
+    + `<ellipse cx="${x - 18}" cy="${y + 13}" rx="5" ry="3" fill="#ff8f86" opacity=".65"/><ellipse cx="${x + 18}" cy="${y + 13}" rx="5" ry="3" fill="#ff8f86" opacity=".65"/>`
+    + (says ? `<path d="M${x - 9} ${y + 13}h18q-1 12-9 12t-9-12Z" fill="#8f2230" stroke="${L}" stroke-width="2.500"/>` : `<path d="M${x - 5} ${y + 16}q5 4 10 0" stroke="${L}" stroke-width="2.800" fill="none" stroke-linecap="round"/>`) + '</g>';
 }

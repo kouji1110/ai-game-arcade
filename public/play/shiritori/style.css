@@ -28,7 +28,8 @@ p, h2 { margin: 0; }
 #mirror { flex: 0 1 auto; height: clamp(104px, 20vh, 200px); min-height: 96px; border: 6px solid #11131c; border-radius: 22px 22px 34px 34px; overflow: hidden; background: #241c2a; box-shadow: 0 5px 0 rgba(0, 0, 0, 0.3); }
 #mirror::before { content: ''; position: absolute; z-index: 2; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.22); pointer-events: none; }
 #face, #face svg { display: block; width: 100%; height: 100%; }
-#shout { position: absolute; z-index: 3; right: 8px; top: 8px; max-width: 37%; padding: 7px 10px 8px; border-radius: 14px 14px 14px 3px; background: var(--paper); color: var(--ink); font: 400 15px/1.25 'Crayon', var(--sans); }
+#shout { position: absolute; z-index: 3; right: 8px; top: 8px; max-width: 40%; padding: 7px 10px 8px; border-radius: 14px 14px 14px 3px; background: var(--paper); color: var(--ink); font: 400 15px/1.25 'Crayon', var(--sans); }
+#shout { word-break: keep-all; overflow-wrap: anywhere; --ph: 0; }
 #shout:empty { display: none; }
 
 /* 子どもの紙。左から順にはる */
@@ -81,10 +82,16 @@ button.paper.gone { visibility: hidden; }
 @keyframes tell { 50% { background: var(--hi); color: var(--ink); } }
 #signs.hers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 #signs .paper { max-width: none; font-size: 16px; }
-#papers.hers { flex-wrap: wrap; gap: 4px; }
-#papers.hers span { padding: 4px 7px 5px; border-radius: 6px; background: rgba(16, 27, 56, 0.8); color: #dfe8e6; font: 400 13px/1.15 'Crayon', var(--sans); display: inline-flex; gap: 3px; align-items: center; }
+#papers.hers { flex-wrap: wrap; align-content: flex-start; gap: 4px; }
+#papers.hers span { padding: 4px 7px 5px; border-radius: 6px; background: rgba(16, 27, 56, 0.8); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28); font: 400 13px/1.15 'Crayon', var(--sans); display: inline-flex; gap: 3px; align-items: center; }
 #papers.hers span svg { width: 13px; height: 13px; }
 #papers.hers span.next { background: var(--hi); color: var(--ink); }
+#papers.hers span.make { box-shadow: inset 0 0 0 2.5px var(--hi); }
+#papers.hers span.never { box-shadow: inset 0 0 0 2.5px #ff6a5a; }
+#signs .kids { grid-column: 1 / -1; }
+#signs .kids .paper { font-size: 13px; }
+#signs .kids > b { width: auto; font-size: 12px; white-space: nowrap; }
+#end .new { color: var(--hi); font-weight: 800; }
 
 /* 打つ */
 #typing { flex: none; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
@@ -99,6 +106,7 @@ button.paper.gone { visibility: hidden; }
 #end h2 { font: 400 clamp(26px, 7.6vw, 40px)/1.2 'Crayon', var(--sans); }
 #end p { font-size: 17px; line-height: 1.6; font-weight: 600; max-width: 30em; }
 #end .chain { font: 400 15px/1.75 'Crayon', var(--sans); }
+#end .chain span { display: inline-block; }
 #end .chain i { font-style: normal; color: var(--hi); }
 .row { display: flex; gap: 8px; width: 100%; max-width: 440px; }
 .row .btn { flex: 1; font-size: 18px; min-height: 54px; }
@@ -120,6 +128,16 @@ button.paper.gone { visibility: hidden; }
   #mirror { height: 100px; }
   .sign { font-size: 14px; }
   .paper { font-size: 12.5px; padding-inline: 1px; }
+}
+@media (max-height: 620px) and (max-aspect-ratio: 5/4) {
+  #signs.hers { gap: 4px; }
+  #signs button.paper { min-height: 48px; font-size: 14px; }
+  #papers.hers span { padding: 2px 5px 3px; }
+  #card { padding: 12px 12px 10px; }
+  #card h2 { margin-bottom: 6px; }
+  .list { margin-bottom: 8px; }
+  .list button { min-height: 52px; padding: 2px; font-size: 16px; }
+  .list button small { margin-top: 1px; font-size: 11px; }
 }
 @media (min-width: 620px) and (min-height: 760px) {
   .sign { font-size: 20px; padding-left: 34px; min-height: 60px; }

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DISTRICTS, PLACES } from '../src/lib/machi';
-import { FORGETFUL, LION_ROUND, SG_FIRST, SG_LAST, drawShogatsu, eventOf, gateOf, sgDay, sgStyle } from '../src/lib/machi-shogatsu';
+import { BALLS, FORGETFUL, LION_ROUND, SG_FIRST, SG_LAST, ballOf, drawShogatsu, eventOf, fukuOn, gateOf, sgDay, sgStyle } from '../src/lib/machi-shogatsu';
 
 const gates = PLACES.flatMap((p) => gateOf(p, p.district.id) ?? []);
 
@@ -45,5 +45,15 @@ describe('町の正月', () => {
     expect(eventOf(28, 20)).toBeUndefined();
     expect(eventOf(34, 14)?.district).toBe('shotengai');
     expect(eventOf(0, 12)).toBeUndefined();
+    expect(eventOf(32, 6)?.district).toBe('umi');
+    expect(eventOf(32, 7)?.district).toBe('jinja');
+    expect([eventOf(35, 17)?.district, eventOf(36, 10)?.district, eventOf(36, 18)]).toEqual(['shotengai', 'shotengai', undefined]);
+  });
+
+  it('the drum holds ten balls, and the style shuts the stand at the hours the script does', () => {
+    expect(BALLS.reduce((n, b) => n + b.of, 0)).toBe(10);
+    expect([0, 0.49, 0.5, 0.95, 0.9999].map((r) => BALLS.indexOf(ballOf(r) as any))).toEqual([0, 0, 1, 4, 4]);
+    const shut = /\.machi:is\(([^)]*)\) \.sg\.sg-shop/.exec(readFileSync('src/styles/machi-shogatsu.css', 'utf8'))![1]!;
+    for (let h = 0; h < 24; h++) expect(shut.includes(`'${h}'`), `${h}`).toBe(!fukuOn(36, h));
   });
 });

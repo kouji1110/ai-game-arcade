@@ -100,6 +100,8 @@
   font-size: var(--fs-sm);
   font-weight: 700;
   line-height: 1.5;
+  word-break: auto-phrase;
+  --ph: 1;
   text-wrap: balance;
   transform: translateX(-50%);
 }
@@ -142,6 +144,28 @@
     font-size: var(--fs-sm);
   }
 }
+/* 福引 packs up when the shops shut; the people on the beach go home when the sun is up. */
+.machi:is([data-hour='0'], [data-hour='1'], [data-hour='2'], [data-hour='3'], [data-hour='4'], [data-hour='5'], [data-hour='6'], [data-hour='7'], [data-hour='8'], [data-hour='18'], [data-hour='19'], [data-hour='20'], [data-hour='21'], [data-hour='22'], [data-hour='23']) .sg.sg-shop,
+.machi:not([data-hour='5'], [data-hour='6']) .sg.sg-dawn {
+  display: none !important;
+}
+.sg-gara,
+.sg-bell {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.sg-bell {
+  transform-origin: 50% 0;
+}
+.sg-ball {
+  opacity: 0;
+}
+.is-out .sg-ball {
+  opacity: 1;
+}
+.sg-hane {
+  transform: translate(0, -62px);
+}
 /* 獅子舞: every hour in one district, never in two. */
 .machi:not([data-hour='9']) .sg.sg-lion.h9,
 .machi:not([data-hour='10']) .sg.sg-lion.h10,
@@ -154,6 +178,15 @@
   display: none !important;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .is-turning .sg-gara {
+    animation: sg-gara 0.45s linear infinite;
+  }
+  .is-out .sg-bell {
+    animation: sg-bell 0.16s ease-in-out 8 alternate;
+  }
+  .sg-hane {
+    animation: sg-hane 2.4s linear infinite;
+  }
   .sg-head {
     animation: sg-bite 1.6s steps(1) infinite;
   }
@@ -171,6 +204,41 @@
   .sg-fire {
     transform-origin: 0 0;
     animation: sg-burn 0.8s steps(4) infinite alternate;
+  }
+}
+@keyframes sg-gara {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes sg-bell {
+  from {
+    transform: rotate(-22deg);
+  }
+  to {
+    transform: rotate(22deg);
+  }
+}
+/* From bat to bat and back, in an arc. */
+@keyframes sg-hane {
+  0%,
+  100% {
+    transform: translate(-24px, -44px);
+  }
+  12%,
+  88% {
+    transform: translate(-13px, -64px);
+  }
+  25%,
+  75% {
+    transform: translate(0, -71px);
+  }
+  38%,
+  62% {
+    transform: translate(13px, -64px);
+  }
+  50% {
+    transform: translate(24px, -44px);
   }
 }
 @keyframes sg-bite {
