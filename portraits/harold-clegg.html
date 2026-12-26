@@ -1,0 +1,48 @@
+<!-- ハロルド: 長屋の窓が夜明けの時計になっている。長い針は、窓をたたいて人を起こす竿 -->
+<style>
+body{--h:oklch(0.6 0.15 301);--d:oklch(0.36 0.09 301);background:#f3efe3;color:#14181a}
+h1{position:absolute;left:30px;top:30px;font:900 104px/1 "Zen Kaku Gothic New";color:#f3efe3;margin:0;letter-spacing:-.02em}
+p{position:absolute;right:34px;top:44px;text-align:right;font:900 19px/1.5 "Zen Kaku Gothic New";color:#f3efe3}
+</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <filter id="cut" x="-.05" y="-.05" width="1.1" height="1.1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6"/></filter>
+    <filter id="ink" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 1.6 -.92"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <filter id="wood" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".3 .006" numOctaves="2" seed="23"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 4 -2.200"/></filter>
+  </defs>
+  <g filter="url(#cut)"><g id="all"></g></g>
+  <rect width="600" height="800" filter="url(#wood)" opacity=".12"/>
+  <rect width="600" height="800" fill="#f3efe3" filter="url(#ink)" opacity=".3"/>
+</svg>
+<h1>ハロルド</h1><p>1911年<br>イギリス</p>
+<script>
+const I='#14181a',P='#f3efe3',H='var(--h)',D='var(--d)';
+let h=`<rect x="-20" y="-20" width="640" height="840" fill="${I}"/>`;
+const X=318,Y=352,Q=186;
+// 夜明けの光
+for(let i=0;i<48;i++){const a=i*Math.PI/24,c=Math.cos(a),s=Math.sin(a),n=i%2?222:246;if(Y+s*n>136)h+=`<path d="M${X+c*206} ${Y+s*206}L${X+c*n} ${Y+s*n}" stroke="${H}" stroke-width="7" stroke-linecap="round"/>`}
+// 時計 = 長屋の窓（ガラスは四枚、桟が十字）
+h+=`<circle cx="${X}" cy="${Y}" r="${Q}" fill="${P}"/><circle cx="${X}" cy="${Y}" r="${Q-16}" fill="${H}"/>`;
+h+=`<path d="M${X} ${Y-Q}V${Y+Q}M${X-Q} ${Y}H${X+Q}" stroke="${P}" stroke-width="13"/>`;
+for(let i=0;i<12;i++){const a=i*Math.PI/6,c=Math.sin(a),s=-Math.cos(a),q=i%3===0;h+=`<path d="M${X+c*(q?126:138)} ${Y+s*(q?126:138)}L${X+c*160} ${Y+s*160}" stroke="${I}" stroke-width="${q?17:9}"/>`}
+// 工場の煙突
+for(const [x,y,w] of [[52,452,30],[548,420,32]]){h+=`<path d="M${x-w/2} 700L${x-w/2+5} ${y}H${x+w/2-5}L${x+w/2} 700z" fill="${D}"/><path d="M${x-w/2} ${y}H${x+w/2}" stroke="${P}" stroke-width="8"/>`}
+// 長屋の屋根
+let roof='M-20 660';for(let i=0;i<5;i++){const x=-20+i*128;roof+=`L${x} 628H${x+18}V594H${x+50}V628H${x+128}`}
+h+=`<path d="${roof}V820H-20z" fill="${I}" stroke="${P}" stroke-width="7"/>`;
+for(let r=0;r<2;r++)for(let i=0;i<32;i++)h+=`<path d="M${-14+i*20+(r%2)*10} ${642+r*13}h13" stroke="${D}" stroke-width="6"/>`;
+for(let i=0;i<5;i++){const x=20+i*128;h+=`<rect x="${x}" y="678" width="34" height="42" fill="${D}"/><path d="M${x+17} 678V720M${x} 699H${x+34}" stroke="${I}" stroke-width="5"/><path d="M${x+52} 762V694H${x+82}V762" fill="${H}"/>`}
+h+=`<path d="M-20 764H620" stroke="${P}" stroke-width="9"/>`;
+// 短い針（四時）
+h+=`<path d="M${X} ${Y}L${X+76} ${Y+44}" stroke="${I}" stroke-width="22" stroke-linecap="round"/>`;
+// 長い針 = 起こし屋の竿。先に針金が三本
+const bx=196,by=694,dx=(X-bx),dy=(Y-by),l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l,tx=X+ux*78,ty=Y+uy*78;
+h+=`<path d="M${bx-ux*26} ${by-uy*26}L${tx} ${ty}" stroke="${I}" stroke-width="24"/><path d="M${bx-ux*26} ${by-uy*26}L${tx} ${ty}" stroke="${P}" stroke-width="11" stroke-linecap="round"/>`;
+for(const k of [-.42,0,.42]){const a=Math.atan2(uy,ux)+k;h+=`<path d="M${tx} ${ty}L${tx+Math.cos(a)*56} ${ty+Math.sin(a)*56}" stroke="${I}" stroke-width="8" stroke-linecap="round"/>`}
+h+=`<circle cx="${X}" cy="${Y}" r="19" fill="${I}"/><circle cx="${X}" cy="${Y}" r="7" fill="${P}"/>`;
+// 祖母（肩かけ）
+h+=`<path d="M118 770C116 716 126 676 154 660C150 636 164 622 180 624C198 626 204 644 196 660C220 676 222 720 226 770z" fill="${P}" stroke="${I}" stroke-width="9"/>`;
+h+=`<path d="M134 768C134 724 142 696 166 680L208 744M150 768L168 706M190 768L184 726" stroke="${I}" stroke-width="6" fill="none"/><path d="M176 706L214 672" stroke="${P}" stroke-width="17" stroke-linecap="round"/>`;
+h+=`<rect x="-20" y="768" width="640" height="60" fill="${I}"/>`;
+all.innerHTML=h;
+</script>
