@@ -1,7 +1,8 @@
 import { nextShowing, onScreen, wallClock } from '../lib/eiga-now';
 import { setCaption } from '../lib/film/caption';
-import { FLOW, ageAt, clock, drawFilm, rand, shotAt, stillOf, type Film } from '../lib/film/engine';
+import { ageAt, captionAt, clock, rand, shotAt, type Film } from '../lib/film/engine';
 import { LOAD } from '../lib/film/load';
+import { makeProjector } from '../lib/film/print';
 
 interface Showing {
   slug: string;
@@ -10,6 +11,8 @@ interface Showing {
   secs: number;
   href: string;
   still: string;
+  /** Of each scene, the version of its finished picture ('' where there is none: the cards). */
+  scenes: readonly string[];
 }
 
 /** Frames a second on this screen: it plays by itself, so it takes less from the machine than a film somebody chose. */
@@ -30,6 +33,9 @@ export function openCinema(house: HTMLElement, signal: AbortSignal): void {
   const here = [...house.querySelectorAll<HTMLAnchorElement>('[data-eiga-here]')];
   const seats = [...house.querySelectorAll<SVGGElement>('[data-seat]')];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // The printing asks for the GPU, and here nobody has pressed anything: only a mouse has it by itself (as in live-gl.ts). A finger
+  // gets the finished pictures of the scenes, which drift a little.
+  const moving = !calm && matchMedia('(hover: hover) and (pointer: fine)').matches;
   const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
   // `?at=` shows the house at another moment, for trying it out.
   const asked = Date.parse(new URLSearchParams(location.search).get('at') ?? '');
@@ -37,6 +43,10 @@ export function openCinema(house: HTMLElement, signal: AbortSignal): void {
   const now = () => (Date.now() + shift) / 1000;
 
   let film: Film | undefined;
+  let projector: ReturnType<typeof makeProjector> | undefined;
+  /** Each film has its press; it is put away when the next film comes. */
+  let press = new AbortController();
+  signal.addEventListener('abort', () => press.abort());
   let turn = -1;
   let running: boolean | undefined;
   let shotOn = '';
@@ -64,6 +74,9 @@ export function openCinema(house: HTMLElement, signal: AbortSignal): void {
         void LOAD[slug]?.().then((f) => {
           if (signal.aborted || slug !== films[onScreen(now(), lengths).index]!.slug) return;
           film = f;
+          press.abort();
+          press = new AbortController();
+          projector = makeProjector(f, press.signal);
           drawn = 0;
           if (running) house.classList.add('is-open');
           if (seen) paint(now());
@@ -99,6 +112,23 @@ export function openCinema(house: HTMLElement, signal: AbortSignal): void {
     if (!list.contains(document.activeElement)) list.prepend(...items.toSorted((a, b) => a.at - b.at).map((x) => x.li));
   };
 
+  let slide: HTMLImageElement | undefined;
+  /** The finished picture of a scene; `k` 0–1 is how far the scene has run. */
+  const picture = (index: number, k: number) => {
+    const f = films[onScreen(now(), lengths).index]!;
+    const id = film!.shots[index]!.id;
+    const src = f.scenes[index] ? `/_img/640/films/scenes/${f.slug}/${id}.jpg.avif?v=${f.scenes[index]}` : f.still;
+    if (slide?.dataset.src !== src) {
+      slide = new Image();
+      slide.dataset.src = src;
+      slide.src = src;
+    }
+    if (!slide.complete || !slide.naturalWidth || !ctx) return;
+    const { width, height } = canvas;
+    const z = calm ? 1 : 1 + 0.08 * k;
+    ctx.drawImage(slide, (width - width * z) / 2, (height - height * z) / 2, width * z, height * z);
+  };
+
   const paint = (sec: number) => {
     const on = onScreen(sec, lengths);
     house.classList.toggle('is-clap', on.running && !calm && on.at > lengths[on.index]! - CLAP);
@@ -112,15 +142,16 @@ export function openCinema(house: HTMLElement, signal: AbortSignal): void {
     const { index, local } = shotAt(film, on.at);
     const shot = film.shots[index]!;
     // Whoever wants nothing to move gets one still for each scene.
-    if (!calm || shotOn !== shot.id) drawFilm(ctx, film, calm ? on.at - local + stillOf(shot) : on.at, canvas.width, canvas.height);
+    if (moving) projector?.show(ctx, on.at);
+    else picture(index, local / shot.dur);
     const a = ageAt(film, on.at);
     age.hidden = a === undefined;
     if (a !== undefined) age.textContent = `${a}歳`;
     if (shotOn !== shot.id) {
       shotOn = shot.id;
-      setCaption(words, shot.caption || film.title);
+      setCaption(words, shot.caption || (shot.age === undefined ? film.title : ''));
     }
-    words.style.opacity = calm ? '1' : String(Math.min(1, Math.max(0, (local - FLOW * 0.6) / 0.6), Math.max(0, (shot.dur - local) / 0.4)));
+    words.style.opacity = calm ? '1' : String(shot.age === undefined ? 1 : captionAt(shot, local));
   };
 
   const step = (t: number) => {

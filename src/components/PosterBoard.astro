@@ -2,7 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { DAILY_GAMES } from '../lib/daily';
 import { cardTags, tagLabel } from '../lib/games';
-import { bigSpots, endSpans } from '../lib/poster-board';
+import { BOARD_COLUMNS, FEW_COLUMNS, planWall } from '../lib/poster-board';
 import { gamePath, joinBase } from '../lib/paths';
 import { pic } from '../lib/pic';
 import RecordBadge from './RecordBadge.astro';
@@ -26,11 +26,12 @@ interface Props {
 const { games, tone = 'ink', end, hash = '', fold = false } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const daily = new Map(DAILY_GAMES.map((d) => [d.slug, d]));
-const big = new Set(bigSpots(games.length));
-const ends = endSpans(games.length + 1 + big.size * 3);
 const few = games.length < 7;
 // Seven to eleven would leave one poster alone in a second row of eight.
 const some = !few && games.length < 12;
+// Which posters hang large and how wide the last sheet is, for each width the wall can have (poster-board.ts).
+const walls = (few ? FEW_COLUMNS : BOARD_COLUMNS).map((c) => [c, planWall(games.length, c)] as const);
+const bigAt = (i: number) => walls.filter(([, w]) => w.big.includes(i)).map(([c]) => `--b${c}:2`).join(';') || undefined;
 ---
 
 <ul class:list={['pb', { 'is-few': few, 'is-some': some }]} data-game-grid data-fold={fold ? '' : undefined}>
@@ -38,10 +39,10 @@ const some = !few && games.length < 12;
   {
     games.map((game, i) => {
       const { title, tags, players } = game.data;
-      const large = big.has(i);
+      const large = walls.some(([c, w]) => c >= 6 && w.big.includes(i));
       const kind = daily.get(game.id)?.note ?? cardTags(tags).filter((t) => t !== 'minna').slice(0, 2).map(tagLabel).join('・');
       return (
-        <li class:list={{ 'pb-big': large }} data-game={game.id}>
+        <li style={bigAt(i)} data-game={game.id}>
           <a href={`${gamePath(base, game.id)}${hash}`} data-new-id={`g:${game.id}`}>
             <span class="pb-sheet" style={`view-transition-name: game-${game.id}`}>
               <img
@@ -77,10 +78,11 @@ const some = !few && games.length < 12;
   }
   {
     end && (
-      <li class="pb-end" style={Object.entries(ends).map(([columns, span]) => `--e${columns}:${span}`).join(';')}>
+      <li class="pb-end" style={walls.map(([c, w]) => `--e${c}:${w.end}`).join(';')}>
         <a href={end.href}>
           <strong>{end.title}</strong>
           <span>{end.text}</span>
+          <i aria-hidden="true">→</i>
         </a>
       </li>
     )

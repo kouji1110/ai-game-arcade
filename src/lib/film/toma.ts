@@ -71,7 +71,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'born', age: 0, dur: 8.4, caption: '10月、キリバスの細長い島で生まれる。家の床から\n海の高さまでは、大人の背丈ほどしかなかった。', enter: [0, 420],
+    id: 'born', age: 0, dur: 8.4, caption: 'キリバスの細長い島で生まれる。\n家の床から海までは、大人の背丈ほど。', enter: [0, 420],
     sky: '#8fd0cb', ground: LAGOON, groundY: 214, ink: FOAM, width: 9, glow: { x: -260, y: -260, r: 640, colour: '#fff6d2', a: 0.8 },
     line: (t, v) => across(v, surface(214, t, 9)),
     under: (ctx, t, a, v) => {
@@ -86,7 +86,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'flood', age: 2, dur: 8.6, caption: '3月、大潮の夜に海の水が家まで来る。母は二歳のトマを抱いて、\n教会の二階で朝を待った。', enter: [0, -420],
+    id: 'flood', age: 2, dur: 8.6, caption: '大潮の夜、海の水が家まで来る。\n母は教会の二階で朝を待った。', enter: [0, -420],
     sky: '#22425c', ground: DARKSEA, groundY: 190, ink: '#d9efe9', width: 9,
     line: (t, v) => across(v, surface(lerp(196, 34, ramp(t, 1.6, 7)), t * 1.7, 15)),
     under: (ctx, t, a, v) => {
@@ -103,7 +103,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'stars', age: 8, dur: 8.6, caption: '舟で祖父の島へ渡る。夜、祖父は星の名前を一つずつ教えた。\nトマが覚えられたのは三つだけだった。',
+    id: 'stars', age: 8, dur: 8.6, caption: '祖父が星の名前を教えた。\n覚えられたのは三つだけ。',
     sky: '#1d3a5e', ground: DARKSEA, groundY: 170, ink: '#bfe3e4', width: 7,
     line: (t, v) => across(v, surface(166, t, 9)),
     under: (ctx, t, a, v) => {
@@ -119,7 +119,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'goal', age: 14, dur: 8.8, caption: 'くじに当たり、家族で国を出る。流木のゴールは残していく。\n妹が「次の潮で流れるよ」と言った。',
+    id: 'goal', age: 14, dur: 8.8, caption: '家族で国を出る。ゴールは残していく。\n「次の潮で流れるよ」',
     sky: '#f3bd83', ground: SAND, groundY: 84, ink: FOAM, width: 9, glow: { x: 300, y: 40, r: 560, colour: '#fff3c2', a: 0.85 },
     line: (t, v) => across(v, (x) => surface(lerp(84, 196, ramp(t, 2.6, 6.6)), t, 8)(x) + Math.sin(x / 210) * 9),
     under: (ctx, t, a, v) => {
@@ -138,7 +138,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'hill', age: 15, dur: 9.4, caption: '新しい家は坂の途中にあった。「ここなら海は来ない」と\nトマが言うと、母は「ここからは海が見えない」と言った。',
+    id: 'hill', age: 15, dur: 9.4, caption: '「ここなら海は来ない」\n「ここからは海が見えない」と母。',
     sky: '#b9d3d0', ground: '#5f8a66', groundY: 210, ink: '#e9f6ef', width: 6,
     line: (_, v) => level(v, 236),
     under: (ctx, _, a, v) => {
@@ -157,7 +157,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'pipe', age: 17, dur: 8.4, caption: '港の桟橋に白い管が縛りつけてあった。海の高さを1分ごとに\n測って、どこかへ送っているという。', enter: [0, 420],
+    id: 'pipe', age: 17, dur: 8.4, caption: '港に、白い管があった。\n海の高さを1分ごとに測っている。', enter: [0, 420],
     sky: '#a8c9cf', ground: '#2b6d80', groundY: 150, ink: FOAM, width: 8,
     line: (t, v) => across(v, surface(128 - Math.sin(t * 0.9) * 34, t, 7)),
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; for (let i = 0; i < 7; i++) { const x = -900 + i * 300 + 60; if (v.hw < 600 && Math.abs(x) > 700) continue; box(ctx, x, -430 + (i % 3) * 40, 9, 560, 2, '#eef3ec'); poly(ctx, [[x - 90, 122], [x + 110, 122], [x + 84, 160], [x - 70, 160]], i % 2 ? '#f6f4ea' : '#b8344a'); } box(ctx, 26, -20, 40, 800, 3, '#6c5644'); box(ctx, -440, -20, 40, 800, 3, '#6c5644'); box(ctx, 330, -20, 40, 800, 3, '#6c5644'); },
@@ -170,7 +170,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'why', age: 18, dur: 8.8, caption: '「測ってどうする」と父が聞く。「黙って待たないため」と\n答えた。それは、むかし父の言った言葉だった。', enter: [0, -420],
+    id: 'why', age: 18, dur: 8.8, caption: '「測ってどうする」と父。\n「黙って待たないため」', enter: [0, -420],
     sky: '#d9b184', ground: '#a9774f', groundY: 214, ink: '#fff6e2', width: 10,
     line: (_, v) => level(v, 66),
     under: (ctx, t, a, v) => {
@@ -181,7 +181,7 @@ const shots: Shot[] = [
     over: (ctx, _, a) => { ctx.globalAlpha = a; icebox(ctx, 470, 218); box(ctx, -290, 71, 580, 20, 3, '#8f5f3f'); for (const x of [-262, 244]) box(ctx, x, 90, 18, 150, 2, '#74492f'); ctx.fillStyle = '#fbf6ea'; ctx.beginPath(); ctx.ellipse(0, 60, 74, 9, 0, 0, 7); ctx.fill(); for (let i = 0; i < 6; i++) box(ctx, -56 + i * 19, 40 + (i % 2) * 5, 15, 16, 3, i % 2 ? '#a5652f' : '#c98544'); },
   },
   {
-    id: 'cuts', age: 23, dur: 9.2, caption: '8年ぶりに島へ。いとこの家の柱に、水が来た高さがナイフで\n刻んであった。いちばん上は、トマが2歳だった年。',
+    id: 'cuts', age: 23, dur: 9.2, caption: '8年ぶりの島。柱に、水が来た高さが\n刻んであった。',
     sky: '#2a4a66', ground: '#8d8168', groundY: FLOOR, ink: '#d9efe9', width: 8, glow: { x: 250, y: -60, r: 420, colour: LAMP, a: 0.5 },
     line: (t, v) => across(v, surface(lerp(220, FLOOR - COURSE + 14, ramp(t, 1.5, 6.4)), t, 5)),
     under: (ctx, t, a, v) => {
@@ -192,7 +192,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'lower', age: 24, dur: 8.8, caption: '2015年の朝、おじはその刻みを、水より指二本ぶん低く\n刻んでいた。妻が島を出ると言わないように。', enter: [0, 0],
+    id: 'lower', age: 24, dur: 8.8, caption: 'おじは、水より指二本ぶん低く刻む。\n妻が島を出ると言わないように。', enter: [0, 0],
     sky: '#d8b7a0', ground: '#a08f72', groundY: FLOOR, ink: FOAM, width: 9, glow: { x: 420, y: -80, r: 560, colour: '#ffe6bd', a: 0.7 },
     line: (t, v) => across(v, surface(TRUE, t, 4)),
     under: (ctx, t, a, v) => {
@@ -204,7 +204,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'octopus', age: 26, dur: 9.4, caption: '潮が毎晩、4センチ上がる。泊まりこんで管をのぞくと、\nタコがつかまっていた。わけの欄は「その他」をえらんだ。', enter: [0, 420],
+    id: 'octopus', age: 26, dur: 9.4, caption: '', silent: '潮の高さがおかしい。管をのぞくと、タコがつかまっている', enter: [0, 420],
     sky: '#28405c', ground: '#123a50', groundY: 90, ink: '#cfeae8', width: 8,
     line: (t, v) => { const f = surface(66, t, 5); const up = 50 * ramp(t, 2, 2.6); return [...across(v, f).filter(([x]) => x < -78), [-78, f(-78)], [-77, 66 - up], [77, 66 - up], [78, f(78)], ...across(v, f).filter(([x]) => x > 78)]; },
     under: (ctx, t, a, v) => { stars(ctx, v, t, a, 40, 90); water(ctx, v, surface(66, t, 5), '#123a50', a, 1); ctx.globalAlpha = a; box(ctx, -190, -110, 44, 800, 3, '#4d4038'); pipe(ctx, 0, -196, 420, 166, 66 - 50 * ramp(t, 2, 2.6), '#2c7486'); octopus(ctx, 0, 88 - 50 * ramp(t, 2, 2.6) + Math.sin(t) * 3, 0.88, t, Math.sin(t * 0.7)); },
@@ -215,14 +215,14 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'loud', age: 30, dur: 9, caption: 'パン屋のニナは「海はうるさいから好きじゃない」と言った。\nその晩、はじめて聞きに行った。うるさかった。',
+    id: 'loud', age: 30, dur: 9, caption: '「海はうるさいから好きじゃない」と\nニナが言う。聞きに行くと、うるさかった。',
     sky: '#31476b', ground: '#0f3650', groundY: 120, ink: '#eaf6f2', width: 9,
     line: (t, v) => across(v, (x) => { const big = lerp(10, 78, ramp(t, 2.2, 5)); return 130 - Math.abs(Math.sin(x / 150 + t * 0.8)) ** 1.6 * big - Math.sin(x / 47 + t * 2.1) * big * 0.13; }),
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; stars(ctx, v, t, a, 0, 60); disc(ctx, 330, -300, 46, '#fbeec4'); const f = (x: number) => { const big = lerp(10, 78, ramp(t, 2.2, 5)); return 130 - Math.abs(Math.sin(x / 150 + t * 0.8)) ** 1.6 * big - Math.sin(x / 47 + t * 2.1) * big * 0.13; }; water(ctx, v, f, '#17506a', a, 1); ctx.save(); ctx.globalAlpha = a * 0.5; ctx.strokeStyle = '#7fb7c0'; ctx.lineWidth = 5; for (let r = 1; r < 4; r++) { ctx.beginPath(); for (let x = -wide(v); x < wide(v); x += 18) ctx.lineTo(x, lerp(f(x), 170, r / 4) + r * 6); ctx.stroke(); } ctx.restore(); box(ctx, -wide(v), 196, wide(v) * 2, 900, 0, '#6a6a68'); },
     over: (ctx, t, a) => { ctx.globalAlpha = a; const hear = ramp(t, 2.6, 3.2); person(ctx, { ...LOOKS.young, x: -70, y: 262, h: 400, face: 1, near: [lerp(11, -5, hear), lerp(-44, -88, hear)], call: hear > 0.5, far: [8, -42], nod: lerp(0, 0.08, hear), lean: 0.03, smile: ramp(t, 7, 7.6) * 0.7, tone: NIGHT, dim: 0.16, t }); },
   },
   {
-    id: 'lake', age: 32, dur: 8, caption: '山の上の湖から手紙が来る。「海はまだ、来ていますか」。\nそれから毎週、湖の高さが届いた。',
+    id: 'lake', age: 32, dur: 8, caption: '山の上の湖から手紙が来る。\n「海はまだ、来ていますか」',
     sky: '#9fc3cf', ground: '#7a6a58', groundY: 214, ink: FOAM, width: 9,
     line: (t, v) => { const f = surface(178, t, 6); return [...across(v, f).filter(([x]) => x < -90), [-90, f(-90)], [-10, 96], [36, 70], [100, -92], [150, -120], [196, -176], [214, -150], [wide(v), -150]]; },
     under: (ctx, t, a, v) => {
@@ -238,7 +238,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'six', age: 37, dur: 8.6, caption: 'ニナは島から帰ると、静かすぎて寝られないと言う。\n四時には父も下にいて、粉をこねる手が六本あった。', enter: [0, 420],
+    id: 'six', age: 37, dur: 8.6, caption: 'ニナは、静かすぎると寝られない。\n四時、粉をこねる手が六本あった。', enter: [0, 420],
     sky: '#8a5a45', ground: '#6b4334', groundY: 214, ink: '#fdf5e2', width: 12, glow: { x: 420, y: 0, r: 520, colour: '#ffb866', a: 0.55 },
     line: (_, v) => level(v, 76),
     under: (ctx, t, a, v) => {
@@ -248,7 +248,7 @@ const shots: Shot[] = [
     over: (ctx, t, a, v) => { ctx.globalAlpha = a; box(ctx, -wide(v), 82, wide(v) * 2, 28, 0, '#9b6a45'); box(ctx, -wide(v), 108, wide(v) * 2, 900, 0, '#6b4334'); for (const [x, w] of [[-206, 0], [86, 1.4], [176, 2.7]] as const) { const p = Math.sin(t * 4 + w); ctx.fillStyle = '#fbf0d8'; ctx.beginPath(); ctx.ellipse(x, 72, 58 + p * 7, 24 - p * 5, 0, Math.PI, 0); ctx.fill(); } },
   },
   {
-    id: 'same', age: 41, dur: 8.2, caption: '大雨で店に水が入る。水が引くと父は柱の前にしゃがみ、\n泥の線の、そのままの高さに刻んだ。', enter: [0, 0],
+    id: 'same', age: 41, dur: 8.2, caption: '店に水が入る。父は、泥の線の\nそのままの高さに刻んだ。', enter: [0, 0],
     sky: '#8f9a98', ground: '#5b4a40', groundY: 236, ink: '#6b4a35', width: 9,
     line: (_, v) => level(v, 70),
     under: (ctx, t, a, v) => {
@@ -263,7 +263,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'weigh', age: 43, dur: 10.4, caption: '島へ帰る父が、かばんを持って体重計にのる。母は引き算で父が\nやせたと知り、かばんの重さだけをトマに言った。', enter: [0, -420],
+    id: 'weigh', age: 43, dur: 10.4, caption: '父がかばんを持って体重計にのる。\n母は、かばんの重さだけを言った。', enter: [0, -420],
     sky: '#d9b184', ground: '#a9774f', groundY: 214, ink: '#fff6e2', width: 9,
     line: (_, v) => level(v, 214),
     under: (ctx, _, a, v) => { ctx.globalAlpha = a; kitchen(ctx, v, 214, '#c79a76', '#1d2c48'); icebox(ctx, -400, 214); },
@@ -275,7 +275,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'buried', age: 49, dur: 9, caption: '島の土地を高くする。家はとなりへ移し、古い柱は動かさない。\n刻みは土の中で、もとの高さのまま立っている。',
+    id: 'buried', age: 49, dur: 9, caption: '島の土地を高くする。\n刻みは、土の中に立っている。',
     sky: '#a9d6cf', ground: LAGOON, groundY: 226, ink: FOAM, width: 9, glow: { x: 300, y: -300, r: 560, colour: '#fff6d2', a: 0.8 },
     line: (t, v) => across(v, surface(226, t, 5)),
     under: (ctx, t, a, v) => {
@@ -293,7 +293,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'asleep', age: 54, dur: 9.4, caption: '3月、父が亡くなる。葬式の晩、床の下では大潮の音がした。\n母は朝まで、一度も起きずによく寝た。', enter: [0, 0],
+    id: 'asleep', age: 54, dur: 9.4, caption: '3月、父が亡くなる。\n母は朝まで、一度も起きなかった。', enter: [0, 0],
     sky: '#1b3350', ground: DARKSEA, groundY: 150, ink: '#cfeae8', width: 9, glow: { x: -260, y: -60, r: 420, colour: LAMP, a: 0.4 },
     line: (t, v) => across(v, surface(128, t * 1.3, 13)),
     under: (ctx, t, a, v) => { stars(ctx, v, t, a, 60, 110); ctx.globalAlpha = a; disc(ctx, 420, -330, 54, '#fbeec4'); },
@@ -307,7 +307,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'praise', age: 57, dur: 10, caption: '海の見える部屋を見つけると、母は「ここには住まない」と言う。\n坂の家で「海が見えない」と言ったのは、ほめたのだった。',
+    id: 'praise', age: 57, dur: 10, caption: '「ここには住まない」と母。\n「海が見えない」は、ほめたのだった。',
     sky: '#e6dcc6', ground: '#b98f66', groundY: 214, ink: FOAM, width: 8,
     line: (t, v) => across(v, surface(-34, t, 3)),
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; box(ctx, -110, -370, 520, 440, 3, '#fffaf0'); box(ctx, -92, -352, 484, 404, 0, '#a7d3d6'); box(ctx, -92, -34, 484, 86, 0, '#2f8f9a'); glints(ctx, t, a, { ...v, hw: 0 }, -30, '#e9fbf4', 0); for (let i = 0; i < 16; i++) box(ctx, -80 + rand(i) * 430, -20 + rand(i + 9) * 62, 18 + rand(i + 4) * 26, 3, 1, 'rgba(255,255,255,0.5)'); },
@@ -319,7 +319,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'fourteen', age: 62, dur: 9.2, caption: '母が店の階段を十四段と数える。数えなおすと十三段だった。\n次の朝、トマは上がり口に板を一枚置いた。',
+    id: 'fourteen', age: 62, dur: 9.2, caption: '', silent: '母が階段を十四段と数える。本当は十三段。トマは板を一枚置く',
     sky: '#b98a63', ground: '#7a4f3a', groundY: 226, ink: '#fdf5e2', width: 9,
     line: (t, v) => stairs(v, ramp(t, 6.2, 6.7)),
     under: (ctx, t, a, v) => {
@@ -334,7 +334,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'envelope', age: 67, dur: 9.2, caption: '孫の目方をはかっていて、むかしの母の引き算が何だったか\n気づく。母は、発つ前の晩から知っていた。', enter: [0, 420],
+    id: 'envelope', age: 67, dur: 9.2, caption: '孫の目方をはかっていて気づく。\nあの晩から、母は知っていた。', enter: [0, 420],
     sky: '#8fd0cb', ground: SAND, groundY: 128, ink: FOAM, width: 8, glow: { x: -300, y: -280, r: 560, colour: '#fff6d2', a: 0.8 },
     line: (t, v) => across(v, surface(74, t, 7)),
     under: (ctx, t, a, v) => { water(ctx, v, surface(74, t, 7), LAGOON, a, 1); glints(ctx, t, a, v, 82, '#d9f6ec', 20); ctx.globalAlpha = a; box(ctx, -wide(v), 136, wide(v) * 2, 900, 0, SAND); box(ctx, -wide(v), 74, wide(v) * 2, 84, 0, '#a89878'); stones(ctx, 0, wide(v) * 2, 160, 3, 30); box(ctx, 388, 70, 58, 42, 12, '#2a2b33'); box(ctx, -446, 70, 58, 42, 12, '#2a2b33'); palm(ctx, -330, 140, 420, t, '#3b8a66'); },
@@ -347,7 +347,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'dawn', age: 67, dur: 10.8, caption: '11月の明け方、島の家で亡くなる。四時に起きた妻のニナが\n粉をこねおわっても、起きてこなかった。', enter: [0, 0],
+    id: 'dawn', age: 67, dur: 10.8, caption: '11月の明け方、島の家で亡くなる。\nニナが粉をこねおわっても、起きない。', enter: [0, 0],
     sky: '#5c6f8c', ground: '#5d5a5c', groundY: 128, ink: '#dfeeea', width: 8, glow: { x: 420, y: 60, r: 620, colour: '#f3b48c', a: 0.75 },
     // Four waves come in, at the pace at which a heart leaves one beat out; after them the sea lies still for a while, and goes on.
     line: (t, v) => across(v, (x) => { const still = ramp(t, 5.8, 6.8) * (1 - ramp(t, 8.4, 10)); const beat = BEATS.reduce((n, s) => { const k = (t - s) / 1.8; if (k <= 0 || k >= 1) return n; const at = lerp(520, -520, k); return n + Math.exp(-(((x - at) / 60) ** 2)) * 30 * Math.sin(k * Math.PI); }, 0); return surface(80, t, 6 * (1 - still))(x) - beat; }),

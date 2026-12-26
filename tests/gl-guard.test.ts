@@ -55,10 +55,15 @@ describe('pictures worked out by the visitor’s device', () => {
     expect(isHeavy(['umi:smoker', 'umi:cup'], 'uchuu:pan')).toBe(true);
     expect(siteStorage([HEAVY_KEY], []).reader).toEqual([HEAVY_KEY]);
   });
-  it('has one door: nothing else on the site asks for WebGL (after a change: node scripts/gl-quiet.mjs)', () => {
+  it('has two doors, both timed: nothing else on the site asks for WebGL (after a change: node scripts/gl-quiet.mjs)', () => {
     const files = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => /\.(ts|astro|js|mjs)$/.test(f));
     const doors = files.filter((f) => /getContext\(\s*['"`](webgl|experimental-webgl|webgpu)/.test(readFileSync(`src/${f}`, 'utf8')));
-    expect(doors).toEqual(['scripts/live-gl.ts']);
+    // The films are printed by print.ts: it takes the GPU at the first `show`, which a press asks for, and times every print.
+    expect(doors.toSorted()).toEqual(['lib/film/print.ts', 'scripts/live-gl.ts']);
+    const page = readFileSync('src/pages/lives/[slug]/movie.astro', 'utf8');
+    expect(page.match(/projector\.show\(/g)).toHaveLength(1);
+    expect(page).toContain('if (started) projector.show(');
+    expect(readFileSync('src/scripts/eiga.ts', 'utf8')).toContain('if (moving) projector?.show(');
     // The sums themselves are fetched when they are needed, not with the page
     for (const f of files.filter((x) => x.endsWith('.astro'))) expect(readFileSync(`src/${f}`, 'utf8'), f).not.toMatch(/^\s*import .*lib\/(zukan\/(umi-|mikuro-)?shader|damashie\/solid)'/m);
   });

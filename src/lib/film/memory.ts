@@ -1,8 +1,9 @@
-/** What a film page remembers in the browser: whether the sound is off, and where each film was left. */
+/** What a film page remembers in the browser: whether the sound is off, whether the films are shown as painted (not printed), and where each film was left. */
 export { FILM_KEY } from '../storage-keys';
 
 export interface FilmMemory {
   muted: boolean;
+  plain: boolean;
   at: Record<string, number>;
 }
 
@@ -10,9 +11,9 @@ export function parseFilmMemory(raw: string | null): FilmMemory {
   try {
     const m = JSON.parse(raw ?? '{}') as Partial<FilmMemory> | null;
     const at = Object.entries(m?.at ?? {}).filter(([, t]) => typeof t === 'number' && Number.isFinite(t) && t > 0);
-    return { muted: m?.muted === true, at: Object.fromEntries(at) };
+    return { muted: m?.muted === true, plain: m?.plain === true, at: Object.fromEntries(at) };
   } catch {
-    return { muted: false, at: {} };
+    return { muted: false, plain: false, at: {} };
   }
 }
 

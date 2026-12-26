@@ -95,7 +95,7 @@ const shots: Shot[] = [
     over: (ctx, _, a, v) => { ctx.globalAlpha = a; houses(ctx, v, (x) => 200 + x * 0.09, 0.12); },
   },
   {
-    id: 'born', age: 0, dur: 7.6, caption: '2月、釜山の坂の上の家で生まれる。\n窓から造船所のクレーンが見えた。',
+    id: 'born', age: 0, dur: 7.6, caption: '2月、釜山の坂の上で生まれる。\n窓からクレーンが見えた。',
     sky: '#ead9b4', ground: FLOOR, groundY: 208, ink: PENCIL, width: 6,
     line: (t, v) => overCranes(t, v, [2.6, 3.3, 4]),
     under: (ctx, t, a, v) => room(ctx, t, a, v, ROOM),
@@ -109,7 +109,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'squid', age: 5, dur: 8.4, caption: '市場の母の店で、干しダコの足を数えるのを手伝う。\n百まで数えられるようになる。',
+    id: 'squid', age: 5, dur: 8.4, caption: '干しダコの足を数える。\n百まで数えられるようになる。',
     sky: '#d98a4e', ground: '#7b4a34', groundY: 214, ink: PAPER, width: 7,
     glow: { x: 0, y: -330, r: 520, colour: '#ffe6ab', a: 0.75 },
     line: (t, v) => tally(v, -262, row(t, [2, 2.55, 3.1, 3.65, 4.2, 4.75, 5.3, 5.85], (i) => legX(i) * 1.02 + 20, 74, 15)),
@@ -132,7 +132,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'desk', age: 12, dur: 8.6, caption: '父の造船所で事故があり、同僚がけがをする。\n父はその夜「おまえは机の仕事をしろ」と言った。',
+    id: 'desk', age: 12, dur: 8.6, caption: '造船所で事故があった夜、父が言う。\n「おまえは机の仕事をしろ」',
     sky: '#26323f', ground: '#6d4b2c', groundY: 210, ink: LAMP, width: 5,
     glow: { x: 0, y: -10, r: 520, colour: '#ffd98f', a: 0.6 },
     line: (_, v) => tally(v, 116, []),
@@ -152,7 +152,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'depths', age: 15, dur: 7.8, caption: '海の地図を見るのが好きになる。\n港の深さの数字をノートに写して集めはじめる。',
+    id: 'depths', age: 15, dur: 7.8, caption: '海の地図が好きになる。\n港の深さを、ノートに写す。',
     sky: '#7d5a3c', ground: '#6b4a30', groundY: 330, ink: KAKI, width: 7,
     line: (t, v) => {
       // The bottom of the harbour, found one sounding at a time.
@@ -178,7 +178,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'cochin', age: 27, dur: 8.6, caption: 'インド南部の港の工事へ行く。岸で、海の底を掘る船の絵を\n描いている少年に会い、うまいとほめた。',
+    id: 'cochin', age: 27, dur: 8.6, caption: '', silent: 'インドの港で、船の絵を描く少年をほめる',
     sky: '#f2cf93', ground: '#5c948f', groundY: 24, ink: PENCIL, width: 6,
     glow: { x: -260, y: -120, r: 620, colour: '#fff6cf', a: 0.85 },
     line: (t, v) => [[-wide(v), 24], ...DREDGER.map(([x, y]) => [x * 0.98 - 120, 24 + y * 0.98 + swell(x, t, 3)] as Pt), [wide(v), 24]],
@@ -199,7 +199,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'four', age: 30, dur: 9.4, caption: 'ベトナムの市場で、秤の横の小さな女の子に「いくら」と\n聞かれる。韓国の数え方で答えると、まねをして笑った。',
+    id: 'four', age: 30, dur: 9.4, caption: 'ベトナムの市場で、小さな女の子が\n韓国の数え方をまねて笑った。',
     sky: '#8cc0a6', ground: '#8b6d50', groundY: 214, ink: PENCIL, width: 7,
     glow: { x: 60, y: -300, r: 560, colour: '#fff7cf', a: 0.7 },
     // One peak for each number she gets out.
@@ -220,7 +220,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'pains', age: 31, dur: 9.2, caption: '娘のハヨンが生まれる。陣痛の間かくを秒まで手帳につけて\nいたら、ヘウォンの母に手帳を取り上げられた。',
+    id: 'pains', age: 31, dur: 9.2, caption: '', silent: '娘のハヨンが生まれる。陣痛の間かくを手帳につけて、取り上げられる',
     sky: '#2f4d57', ground: '#56757a', groundY: 214, ink: COUNT, width: 7,
     glow: { x: 330, y: 20, r: 430, colour: '#ffeec2', a: 0.5 },
     line: (t, v) => tally(v, -214, row(t, PAIN, pains, 104, 11)),
@@ -244,7 +244,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'when', age: 34, dur: 8.8, caption: 'ペルシャ湾の現場が三年目に入る。電話でハヨンが言う。\n「アッパ、いつ、くる」。いつ帰るか答えられなかった。',
+    id: 'when', age: 34, dur: 8.8, caption: '海の現場に三年目。電話で娘が言う。\n「アッパ、いつ、くる」',
     sky: '#1d2c40', ground: '#5b4a3c', groundY: 214, ink: COUNT, width: 6,
     line: (_, v) => [[-wide(v), -40], [-300, -40], [-255, -104], [255, -104], [300, -40], [wide(v), -40]],
     gap: (t) => [0.5, 0.012 + 0.016 * ramp(t, 4.4, 5.4)],
@@ -265,7 +265,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'one', age: 37, dur: 9.6, caption: 'ハヨンが祖父の溶接の面をかぶり、海のほうを向いて\n「ひとつだけある」と言う。',
+    id: 'one', age: 37, dur: 9.6, caption: '娘が祖父の溶接の面をかぶる。\n「ひとつだけある」',
     sky: '#ead9b4', ground: FLOOR, groundY: 208, ink: PENCIL, width: 6,
     line: (t, v) => tally(v, -58, [{ x: 70, h: 120 * pop(t, 8.1), w: 34 }]),
     under: (ctx, t, a, v) => {
@@ -282,7 +282,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'bus', age: 41, dur: 8.8, caption: '感染症の春、市場に行けない母が、窓から見えるバスの客を\n数えて電話で知らせてくる。「きょうは、2人」。',
+    id: 'bus', age: 41, dur: 8.8, caption: '感染症の春、母がバスの客を数える。\n「きょうは、2人」',
     sky: '#cfdcd2', ground: '#8b8f8d', groundY: 166, ink: PENCIL, width: 7,
     line: (t, v) => tally(v, -86, row(t, [4, 4.7], (i) => [seatX(2) + 60, seatX(6) + 60][i]!, 92, 32)),
     under: (ctx, t, a, v) => {
@@ -304,7 +304,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'third', age: 44, dur: 9.6, caption: 'ハヨンが古い手帳を見つける。だんだん短くなる数字を\n指でたどって「これ、何が近づいてきてるの」と聞いた。',
+    id: 'third', age: 44, dur: 9.6, caption: 'ハヨンが古い手帳を見つける。\n「これ、何が近づいてきてるの」',
     sky: '#8a6142', ground: '#6b4a30', groundY: 330, ink: PENCIL, width: 6,
     line: (_, v) => [[-wide(v), 6], ...PAIN.flatMap((__, i) => { const x = pains(i) * 0.96; return [[x - 11, 6], [x, -92], [x + 11, 6]] as Pt[]; }), [wide(v), 6]],
     under: (ctx, _, a, v) => {
@@ -321,7 +321,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'you', age: 44, dur: 6, caption: '「おまえだ」とミンジュンは言った。',
+    id: 'you', age: 44, dur: 6, caption: '「おまえだ」',
     sky: '#4f4a56', ground: '#6b4a30', groundY: 212, ink: COUNT, width: 6,
     glow: { x: 0, y: -60, r: 520, colour: '#ffdf9c', a: 0.55 },
     line: (_, v) => [[-wide(v), -230], ...PAIN.flatMap((__, i) => { const x = pains(i); return [[x - 11, -230], [x, -326], [x + 11, -230]] as Pt[]; }), [wide(v), -230]],
@@ -337,7 +337,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'waiting', age: 49, dur: 10, caption: '大学の聞きとり試験のあいだ、国じゅうの飛行機が降りられない。\n上で待つ飛行機を母は七機、海の上のミンジュンは八機数えた。',
+    id: 'waiting', age: 49, dur: 10, caption: '試験のあいだ、飛行機が降りられない。\n母は七機、ミンジュンは八機数えた。',
     sky: '#a9cbd3', ground: '#4d8494', groundY: 66, ink: PENCIL, width: 6,
     glow: { x: 0, y: -260, r: 560, colour: '#fffbe2', a: 0.7 },
     line: (t, v) => tally(v, -332, [...row(t, SEVEN, (i) => -446 + i * 57, 56, 16), ...row(t, EIGHT, (i) => 48 + i * 57, 56, 16)]),
@@ -362,7 +362,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'nets', age: 56, dur: 9.8, caption: '海を掘る船の爪を直しに、北九州の工場へ行く。三つ数えると\n四つめを言ったのは、市場で四まで教えた女の子だった。',
+    id: 'nets', age: 56, dur: 9.8, caption: '「三つ」と数えると、四つめを言う人がいた。\n市場で四まで教えた、女の子だった。',
     sky: '#53636b', ground: '#3a444a', groundY: 216, ink: COUNT, width: 7,
     glow: { x: 150, y: -330, r: 560, colour: '#ffe7b4', a: 0.55 },
     line: (t, v) => tally(v, -234, row(t, [2.4, 3.1, 3.8, 5.2], (i) => evenly(4, i, 210), 96, 34)),
@@ -379,7 +379,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'ships', age: 57, dur: 10, caption: '父が亡くなる。船を何隻つくったのか、母は造船所の人たちに\n聞いてまわる。三十四、五十一、百二十。答えは全部ちがった。',
+    id: 'ships', age: 57, dur: 10, caption: '父が亡くなる。船を何隻つくったのか、\n聞いた答えは全部ちがった。',
     sky: '#d8d2c2', ground: '#b08c58', groundY: 208, ink: PENCIL, width: 5,
     line: (_, v) => tally(v, -262, []),
     under: (ctx, t, a, v) => {
@@ -403,7 +403,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'same', age: 61, dur: 9.8, caption: '海を埋めた島の空港が開く。一機が上がった。「一」と母が言い、\n「一」とミンジュンも言った。数が合ったのは、はじめて。',
+    id: 'same', age: 61, dur: 9.8, caption: '飛行機が一機、上がった。「一」と母。\n数が合ったのは、はじめて。',
     sky: '#ead9b4', ground: FLOOR, groundY: 208, ink: PENCIL, width: 6,
     line: (t, v) => tally(v, -58, [{ x: 0, h: 150 * pop(t, 4.4), w: 40 }]),
     under: (ctx, t, a, v) => {
@@ -419,7 +419,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'hundred', age: 66, dur: 9.8, caption: '夕方に百まで数えた。「百のあとは、なんだった」と母が聞く。\n百一だと教えると、母は「まだあるの」と言った。',
+    id: 'hundred', age: 66, dur: 9.8, caption: '「百のあとは、なんだった」\n「まだあるの」と母が言った。',
     sky: '#c98c6a', ground: '#a8763f', groundY: 208, ink: PENCIL, width: 5,
     glow: { x: 0, y: -130, r: 560, colour: '#ffdc9a', a: 0.6 },
     line: (_, v) => tally(v, -58, []),
@@ -435,7 +435,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'silence', age: 68, dur: 8.6, caption: '1月の明け方、母が亡くなる。となりの部屋にいた\nミンジュンは、数える声がしないので起きた。',
+    id: 'silence', age: 68, dur: 8.6, caption: '1月の明け方、母が亡くなる。\n数える声がしないので起きた。',
     sky: '#1c2a3c', ground: '#3a3a40', groundY: 208, ink: '#8fa4b5', width: 5,
     glow: { x: 300, y: -90, r: 420, colour: '#9cb7cc', a: 0.32 },
     line: (_, v) => tally(v, -262, []),
@@ -453,7 +453,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'parcels', age: 70, dur: 10, caption: '無人の機械が荷物を降ろす石段のいすから、立てなくなる。\n頭の上で六つ待った。六つめが、忘れてきた薬だった。',
+    id: 'parcels', age: 70, dur: 10, caption: '石段で立てなくなる。\n六つめの荷物が、忘れてきた薬だった。',
     sky: '#bcd6d6', ground: '#8f8a7c', groundY: 700, ink: KAKI, width: 6,
     glow: { x: 300, y: -330, r: 560, colour: '#fff8da', a: 0.7 },
     line: (t, v) => tally(v, -372, row(t, [1.9, 2.4, 2.9, 3.4, 3.9, 4.4], (i) => evenly(6, i, 330), 62, 24)),
@@ -477,7 +477,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'five', age: 71, dur: 8.4, caption: '孫のナミの二歳の祝い。ナミは一、二、五と数えた。\n三を教えても五と言った。',
+    id: 'five', age: 71, dur: 8.4, caption: '孫のナミは、一、二、五と数えた。\n三を教えても、五と言った。',
     sky: '#f0dcb8', ground: '#c99a62', groundY: 210, ink: PENCIL, width: 7,
     glow: { x: 0, y: -260, r: 560, colour: '#fff5d2', a: 0.7 },
     // One, two, and five, where five would be.
@@ -500,7 +500,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'plough', age: 71, dur: 13, caption: '12月の夜中、雪がふる。通る車を数えると言って窓の前に残り、\n明け方そこで亡くなった。手帳には時刻が三つ書いてあった。',
+    id: 'plough', age: 71, dur: 13, caption: '雪の夜、通る車を数えて窓の前に残り、\n明け方、亡くなった。時刻が三つ。',
     sky: '#1b2738', ground: '#141c28', groundY: 236, ink: COUNT, width: 6,
     line: (t, v) => tally(v, -346, row(t, PASSES.slice(0, 3).map((p) => p + 0.7), (i) => evenly(3, i, 190), 78, 30)),
     under: (ctx, t, a, v) => {

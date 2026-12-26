@@ -11,8 +11,8 @@
 }
 
 .lw-in {
-  /* As wide as the prints may be so that all rows stand above the ruler: 476px is the rest of the screen, 34px a line of ages. */
-  max-width: clamp(1180px, (100svh - 476px - var(--rows) * 34px) * 0.75 / var(--rows) * var(--cols) + 194px, 1760px);
+  /* As wide as the prints may be so that all rows stand above the ruler: 476px is the rest of the screen, 52px a name and an age under it. */
+  max-width: clamp(1180px, (100svh - 476px - var(--rows) * 52px) * 0.75 / var(--rows) * var(--cols) + 194px, 1760px);
   margin: 0 auto;
   padding: 18px clamp(12px, 3vw, 48px) 16px;
 }
@@ -177,6 +177,49 @@
   line-height: 1.95;
 }
 
+/* Who has a film: a small ticket on the foot of the print, below the face. */
+.lw-print {
+  position: relative;
+  display: block;
+}
+
+.lw-film-mark {
+  position: absolute;
+  right: -3px;
+  bottom: -6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px 1px 6px;
+  border-radius: var(--r-pill);
+  outline: 2px solid var(--ink);
+  background: var(--paper);
+  color: #14181a;
+  font-size: var(--fs-2xs);
+  font-weight: 800;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.lw-film-mark i {
+  width: 0;
+  height: 0;
+  border-block: 4px solid transparent;
+  border-left: 7px solid currentColor;
+}
+
+[data-here='unborn'] .lw-film-mark {
+  opacity: 0.45;
+}
+
+.lw-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 .life-news {
   position: absolute;
   top: 6px;
@@ -214,6 +257,13 @@
   padding: 12px;
   border: 2px dashed var(--dim);
   border-radius: 4px;
+}
+
+/* Two places wide: as high as its row, not as a sheet twice as large (it ran under the ruler). */
+@container (min-width: 165px) {
+  .lw-ask {
+    aspect-ratio: auto;
+  }
 }
 
 .lw-ask[hidden],
@@ -482,6 +532,30 @@
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 0.3em;
+}
+
+/* A computer window that is low or narrow: less air above and between, so that the second row stays above the ruler. */
+@media (min-width: 641px) and (max-width: 1200px) and (max-height: 820px) {
+  .lw-in {
+    padding-top: 8px;
+  }
+
+  .lw-head {
+    margin-bottom: 8px;
+  }
+
+  .life-wall {
+    row-gap: 8px;
+  }
+
+  .life-wall .lw-cap {
+    margin-top: 3px;
+  }
+
+  .life-wall [data-here='unborn'] .lw-age {
+    font-size: var(--fs-2xs);
+    white-space: nowrap;
+  }
 }
 
 @media (max-width: 1000px) {

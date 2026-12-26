@@ -56,10 +56,14 @@ describe('あなたの部屋', () => {
     expect(r.tools.map((x) => x.id)).toEqual(['cake', 'kagi']);
   });
 
-  it('hangs a game that was only opened, last, and counts a person on the desk and in a frame once', () => {
-    const r = room({ 'aga-machi': ['/bus/', '/stories/x/'], 'arcade:record:neko': { label: '10点', updatedAt: 1 }, 'aga-lives': { mulu: { read: 1, seen: 3, at: 7 } } });
-    expect(r.posters.map((p) => p.note)).toEqual(['10点', '記録はまだ']);
-    expect(thingsIn(r)).toBe(3);
+  it('hangs what was played, with or without a record, and not what was only looked at', () => {
+    const r = room({ 'aga-machi': ['/bus/', '/neko/'], 'aga-played': { door: '2026-12-25', nothing: '2026-12-25', bus: 'x' }, 'arcade:daily:neko': ['2026-12-26'] });
+    expect(r.posters.map((p) => [p.id, p.note])).toEqual([['neko', '12月26日'], ['door', '12月25日']]);
+  });
+
+  it('counts a person on the desk and in a frame once', () => {
+    const r = room({ 'arcade:record:neko': { label: '10点', updatedAt: 1 }, 'aga-lives': { mulu: { read: 1, seen: 3, at: 7 } } });
+    expect(thingsIn(r)).toBe(2);
   });
 
   it('keeps the diary on the desk until its last page, and says when the next one comes', () => {
@@ -75,7 +79,8 @@ describe('あなたの部屋', () => {
     const r = room({ 'aga-lab': { bus: { pick: 0, seen: true }, ari: { pick: 1, seen: true } }, 'aga-album': ['a', 'b'].map((id) => ({ id, slug: 'neko', day: '2026-12-26', text: id })) });
     expect(r.lab).toEqual({ tried: 2, right: 1, kame: 1 });
     expect(r.shots.map((s) => s.id)).toEqual(['b', 'a']);
-    expect(thingsIn(r)).toBe(3);
+    // The game of those pictures hangs too: they show it was played.
+    expect(thingsIn(r)).toBe(4);
   });
 
   it('draws a month from Sunday', () => {

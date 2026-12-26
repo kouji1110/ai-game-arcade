@@ -38,7 +38,7 @@ export function drawSlips(results: readonly PromiseResult[], open: number): stri
     const y = 205 + Math.sin((x / WALL.w) * Math.PI) * 9;
     const rnd = luck(i + 90);
     const wide = Math.min(step * 0.7, 26);
-    return `<g class="hut-loose" style="--d:${(rnd() * -4).toFixed(1)}s">${fill(sheet(x - wide / 2, y - 2, wide, 34, 1, rnd), C.yellow)}${fill(sheet(x - 2, y - 6, 4, 10), C.red)}</g>`;
+    return `<g class="hut-loose" style="--d:${(rnd() * -4).toFixed(1)}s">${fill(sheet(x - wide / 2, y - 2, wide, 34, 1, rnd), C.cream)}${fill(sheet(x - 2, y - 6, 4, 10), C.red)}</g>`;
   }).join('');
   return fill(d.kept, C.cream) + `<path d="${d.seal}" stroke="${C.red}" stroke-width="${(cw * 0.26).toFixed(1)}" stroke-linecap="round"/>`
     + fill(d.late, C.clay) + fill(d.torn, C.blue)
@@ -54,5 +54,5 @@ function drawSlip(result: PromiseResult | null): string {
   if (result === '守った') return `<path d="M3 3 21 2 22 29 3 30z" fill="${C.cream}" stroke="#c9b48a"/><circle cx="12.5" cy="19" r="4.4" fill="${C.red}"/>`;
   if (result === 'ずれた') return `<path d="${poly(turn([[3, 3], [21, 3], [21, 29], [3, 29]], 5, 4, 20))}" fill="${C.clay}"/><circle cx="5" cy="4" r="2" fill="${C.ink}"/>`;
   if (result === '破った') return `<path d="M3 2 22 3 21 13 17 21 13 13 9 22 3 15z" fill="${C.blue}"/>`;
-  return `<path d="M3 5 21 4 22 29 4 30z" fill="${C.yellow}"/><path d="M10 1h5v8h-5z" fill="${C.red}"/>`;
+  return `<path d="M3 5 21 4 22 29 4 30z" fill="${C.cream}" stroke="#c9b48a"/><path d="M10 1h5v8h-5z" fill="${C.red}"/>`;
 }

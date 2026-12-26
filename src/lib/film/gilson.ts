@@ -102,7 +102,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'born', age: 0, dur: 8.5, caption: '9月、サンパウロの布の町で生まれる。父は通りの客に\n「男だ、男だ」と言いつづけ、布が三巻多く売れた。', enter: [0, 0],
+    id: 'born', age: 0, dur: 8.5, caption: 'サンパウロの布の町で生まれる。\n「男だ、男だ」。布が三巻多く売れた。', enter: [0, 0],
     sky: '#2d5f74', ground: '#b5623f', groundY: 214, ink: MANGO, width: 9,
     glow: { x: -40, y: -120, r: 620, colour: '#ffd79a', a: 0.35 },
     line: (t, v) => price(v, -196, ROLLS.map((s, i) => [40 + i * 145, 58 * jump(t, s)] as const)),
@@ -123,7 +123,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'shoes', age: 4, dur: 8, caption: '父の屋台の下から客の靴を見て、買う人かどうかを\n当てる遊びを始める。父より当たった。', enter: [0, 420],
+    id: 'shoes', age: 4, dur: 8, caption: '靴を見て、買う人かどうか当てる。\n父より当たった。', enter: [0, 420],
     sky: '#f0b96a', ground: '#c9764a', groundY: 196, ink: CREAM, width: 8,
     glow: { x: 240, y: 0, r: 560, colour: '#fff1c4', a: 0.8 },
     line: (t, v) => price(v, -196, [[30, 52 * jump(t, SHOES[0] + 0.7)], [300, 52 * jump(t, SHOES[1] + 0.5)]]),
@@ -144,7 +144,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'essay', age: 8, dur: 9, caption: '作文に「おじさんはアメリカでトラックを三台持っている」\nと書く。そんなおじさんはいない。先生は花丸をつけた。',
+    id: 'essay', age: 8, dur: 9, caption: '「おじさんはトラックを三台持っている」\nそんなおじさんは、いない。',
     sky: '#7a4a34', ground: '#6a3d2a', groundY: 340, ink: INK, width: 7,
     line: (t, v) => threeTrucks(v, 90, 44, (i) => ramp(t, 1.7 + i * 1.05, 2.3 + i * 1.05)),
     under: (ctx, _, a, v) => {
@@ -164,7 +164,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'crowns', age: 16, dur: 8, caption: '国に王さまを置くかを、投票で決める日。年が足りない\nジルソンは、門の前で紙の王冠を売った。',
+    id: 'crowns', age: 16, dur: 8, caption: '国に王さまを置くか、投票の日。\n紙の王冠を売った。',
     sky: '#8fc7c2', ground: '#cfa77a', groundY: 210, ink: CORAL, width: 8,
     glow: { x: -300, y: -300, r: 620, colour: '#fff3c9', a: 0.7 },
     line: (t, v) => price(v, -186, [2.5, 3.6, 4.7].map((s, i) => [-30 + i * 165, 52 * jump(t, s)] as const)),
@@ -187,7 +187,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'grandmother', age: 19, dur: 9.4, caption: '売った車の屋根から雨がもる。「前の持ち主のおばあさんに\n会わせます」と言ってしまい、自分の祖母を借りに行った。',
+    id: 'grandmother', age: 19, dur: 9.4, caption: '「前の持ち主のおばあさんに会わせます」\n自分の祖母を借りに行った。',
     sky: '#5f7387', ground: '#59616f', groundY: 204, ink: '#cfe6ea', width: 6,
     line: (t, v) => price(v, -206, [[-60, 60 * jump(t, 3.1)]]),
     under: (ctx, t, a, v) => {
@@ -209,7 +209,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'point', age: 23, dur: 9, caption: '車の競りで、手を上げた客を指さす係になる。大声でさした\n相手は、帽子を直しただけの祖母だった。',
+    id: 'point', age: 23, dur: 9, caption: '競りで、手を上げた客を指さす。\n帽子を直しただけの祖母だった。',
     sky: HALL, ground: '#2b1f38', groundY: 214, ink: MANGO, width: 8,
     line: (t, v) => price(v, -244, [[-150, 40 * jump(t, 2)], [20, 40 * jump(t, 2.6)], [190, 40 * jump(t, 3.7)]]),
     under: (ctx, _, a, v) => { ctx.globalAlpha = a; hall(ctx, v, 214); },
@@ -222,7 +222,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'sea', age: 26, dur: 8.6, caption: '売れのこりのバンに縫い子を十三人のせて、海へ運ぶ。\n海に入らない一人に、その海を十二レアルで売った。', enter: [0, -420],
+    id: 'sea', age: 26, dur: 8.6, caption: '海に入らない一人に、\nその海を十二レアルで売った。', enter: [0, -420],
     sky: '#9fd6da', ground: SAND, groundY: SHORE + 30, ink: '#8a5a35', width: 9,
     glow: { x: 260, y: -330, r: 660, colour: '#fff7d2', a: 0.8 },
     line: (t, v) => plot(v, ramp(t, 2.4, 3.3), ramp(t, 3.7, 4.6)),
@@ -240,7 +240,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'claudia', age: 26, dur: 8.8, caption: '月賦を払えず取られた車を、のちの妻クラウジアが買いに来る。\nうしろで上がった手は、見なかったことにした。',
+    id: 'claudia', age: 26, dur: 8.8, caption: 'のちの妻が、車を買いに来る。\nうしろの手は、見なかったことにした。',
     sky: HALL, ground: '#2b1f38', groundY: 214, ink: MANGO, width: 8,
     line: (t, v) => price(v, -262, [[-140, 44 * jump(t, 1.9)], [40, 44 * jump(t, 2.7)]]),
     under: (ctx, _, a, v) => { ctx.globalAlpha = a; hall(ctx, v, 214); saloon(ctx, 60, 184, 0.72, TEAL); },
@@ -255,7 +255,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'weight', age: 28, dur: 9, caption: '娘が生まれる。廊下で「三千二百、三千三百はありませんか」と\n体重を上げていく。看護師が「三千百です」と言った。',
+    id: 'weight', age: 28, dur: 9, caption: '', silent: '娘が生まれる。体重を競りのように上げて、看護師に直される',
     sky: '#bfe0d8', ground: '#7faea4', groundY: 214, ink: CORAL, width: 8,
     line: (t, v) => { const down = ramp(t, TOLD, TOLD + 0.35); const [a, b, c] = WEIGHTS.map(([s]) => jump(t, s)) as [number, number, number]; return price(v, -168, [[-300, 62 * a], [-150, 62 * b], [0, 34 * c], [168, -(158 + 40) * down]]); },
     under: (ctx, t, a, v) => {
@@ -274,7 +274,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'three', age: 30, dur: 9, caption: '冷蔵トラックが三台そろう。母に電話して、八歳のときの\n作文を取ってあるかと聞いた。母は「どの嘘？」と言った。', enter: [0, -420],
+    id: 'three', age: 30, dur: 9, caption: 'トラックが本当に三台そろう。\n「どの嘘？」と母が言った。', enter: [0, -420],
     sky: '#4a3a6e', ground: '#33284a', groundY: 150, ink: MANGO, width: 8,
     glow: { x: 0, y: -40, r: 620, colour: '#f59a6a', a: 0.5 },
     // The very line he drew in the essay.
@@ -289,7 +289,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'sold', age: 32, dur: 8.2, caption: '三台とも、自分の会場で競りに出す。売ったのはジルソンだった。\nその晩から、妻と娘は別の家で暮らす。',
+    id: 'sold', age: 32, dur: 8.2, caption: '三台とも、自分の競りで売る。\n妻と娘は、別の家で暮らす。',
     sky: HALL, ground: '#2b1f38', groundY: 214, ink: MANGO, width: 8,
     line: (t, v) => price(v, -236, SOLD.map((s, i) => [-60 + i * 160, 42 * jump(t, s - 0.2)] as const)),
     under: (ctx, t, a, v) => {
@@ -307,7 +307,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'kept', age: 33, dur: 9.4, caption: '海を買った人から「しばらく使ってください」と手紙が来る。\n五歳の娘と海へ行くと、娘は返すために水をびんにくんだ。',
+    id: 'kept', age: 33, dur: 9.4, caption: '海を買った人から手紙。「しばらく\n使ってください」。娘は水をくんだ。',
     sky: '#f4c98f', ground: SAND, groundY: SHORE + 30, ink: '#8a5a35', width: 9,
     glow: { x: -240, y: -180, r: 660, colour: '#fff3c4', a: 0.8 },
     line: (t, v) => plot(v, ramp(t, 1.6, 2.4), ramp(t, 1.9, 2.7)),
@@ -322,7 +322,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'seven', age: 37, dur: 7.8, caption: '「一点取られるごとに、取り分を一割まける」と貼り出す。\n取られたのは七点だった。',
+    id: 'seven', age: 37, dur: 7.8, caption: '「一点取られるごとに、一割まける」\n七点、取られた。',
     sky: HALL, ground: '#2b1f38', groundY: 214, ink: MANGO, width: 8,
     line: (t, v) => price(v, -392, GOALS.map((s, i) => [-330 + i * 110, -36 * jump(t, s)] as const)),
     under: (ctx, t, a, v) => {
@@ -346,7 +346,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'hoarse', age: 39, dur: 8, caption: '声がかれて、三週間たってももどらない。木曜の台には\n二十四歳の男が立った。一分に五台売った。',
+    id: 'hoarse', age: 39, dur: 8, caption: '声がかれて、もどらない。\n台には、二十四歳の男が立った。',
     sky: HALL, ground: '#2b1f38', groundY: 214, ink: MANGO, width: 8,
     // His own half stays flat.
     line: (t, v) => price(v, -150, [2, 2.8, 3.6, 4.4, 5.2].map((s, i) => [70 + i * 86, 46 * jump(t, s)] as const)),
@@ -360,7 +360,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'machine', age: 48, dur: 9, caption: '機械がおぼえた、むかしの自分の声で母に電話をかける。\n母は「あら、ジルソン」と言った。本人は横で聞いていた。',
+    id: 'machine', age: 48, dur: 9, caption: 'むかしの声の機械で、母に電話する。\n母は「あら、ジルソン」と言った。',
     sky: '#2b2346', ground: '#2a2038', groundY: 214, ink: MANGO, width: 8,
     line: (t, v) => price(v, -110, [2, 2.35, 2.7].map((s, i) => [-150 + i * 50, 34 * jump(t, s)] as const)),
     under: (ctx, _, a, v) => twoRooms(ctx, a, v, 214, '#3a3059', '#e9b48a'),
@@ -373,7 +373,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'cold', age: 53, dur: 9, caption: '南の国の試合で紙の王冠を売る。6月は冬で、売れない。\n日が暮れて「耳があたたかい」と言うと、百四十こ売れた。',
+    id: 'cold', age: 53, dur: 9, caption: '6月の南は冬。王冠が売れない。\n「耳があたたかい」で、百四十こ。',
     sky: '#27365c', ground: '#2c3350', groundY: 214, ink: '#ffe9b0', width: 7,
     glow: { x: 0, y: -170, r: 520, colour: '#fff6d6', a: 0.6 },
     line: (t, v) => price(v, -300, [3.6, 4.5, 5.4].map((s, i) => [-10 + i * 160, 38 * jump(t, s)] as const)),
@@ -394,7 +394,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'sister', age: 54, dur: 8.6, caption: '指さし係にもどる。台の上は妹だった。「前の持ち主は」と\n言いかけると、妹がハンマーで一回たたく。',
+    id: 'sister', age: 54, dur: 8.6, caption: '台の上は妹だった。「前の持ち主は」\nと言いかけると、ハンマーが鳴る。',
     sky: HALL, ground: '#2b1f38', groundY: 214, ink: MANGO, width: 8,
     // Each time he starts, his step comes up; each time it is knocked flat.
     line: (t, v) => { const up = Math.max(0, ...BANGS.map((s) => ramp(t, s - 0.75, s - 0.05) * (1 - ramp(t, s, s + 0.12)))); return price(v, -240, [[-390, 92 * up], [-190, -92 * up]]); },
@@ -409,7 +409,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'board', age: 58, dur: 7.8, caption: '声の出るところを手術で取る。白い板にまず書いたのは\n「いくら」だった。板の値段のことだった。',
+    id: 'board', age: 58, dur: 7.8, caption: '声の出るところを手術で取る。\n白い板に、まず「いくら」と書いた。',
     sky: '#c3dcd8', ground: '#86aba6', groundY: 214, ink: '#5f8f8a', width: 7,
     line: (_, v) => price(v, -262, []),
     under: (ctx, _, a, v) => { ctx.globalAlpha = a; wall(ctx, v, 214, '#d5e9e4'); box(ctx, -wide(v), 90, wide(v) * 2, 124, 0, '#a5c9c2'); pane(ctx, 200, -210, 210, 230, '#f7dca6', '#7da9a3', () => { for (let i = 0; i < 6; i++) box(ctx, 206 + i * 36, -90 + rand(i) * 50, 30, 160, 0, '#d79f78'); }); },
@@ -424,7 +424,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'breath', age: 59, dur: 9.8, caption: '母には毎晩、機械の声で電話をかけた。母は「機械じゃない\nほうとかわって」と言う。息を吐いた。母は切らなかった。',
+    id: 'breath', age: 59, dur: 9.8, caption: '母は「機械じゃないほうとかわって」\nと言う。息を吐いた。母は切らなかった。',
     sky: '#2b2346', ground: '#2a2038', groundY: 214, ink: '#ffd9a0', width: 7,
     // No steps: only what goes in and out.
     line: (t, v) => { const k = ramp(t, 4.4, 5.2); return Array.from({ length: 121 }, (_, i) => { const x = lerp(-wide(v), wide(v), i / 120); return [x, -110 + Math.sin(x / 105 - t * 1.7) * 17 * k * Math.exp(-(((x + 40) / 420) ** 2))] as Pt; }); },
@@ -438,7 +438,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'outside', age: 60, dur: 8.4, caption: '孫をつれて浜へ行く。むかし売ったあたりに、かかとで線を\n二本引いた。孫は線の外から水に入った。',
+    id: 'outside', age: 60, dur: 8.4, caption: '', silent: 'むかし売った海に線を引く。孫は線の外から水に入る',
     sky: '#b8dfe0', ground: SAND, groundY: SHORE + 30, ink: '#8a5a35', width: 9,
     glow: { x: 200, y: -330, r: 660, colour: '#fffbe0', a: 0.8 },
     line: (t, v) => plot(v, ramp(t, 1.9, 2.9), ramp(t, 4.1, 5.1)),
@@ -454,7 +454,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'ward', age: 61, dur: 9.2, caption: '六人部屋のテレビに、むかしの競りの録画をつなぐ。三十五年\n売れのこっていた車が一台、売れた。',
+    id: 'ward', age: 61, dur: 9.2, caption: 'むかしの競りの録画を、病室で見る。\n売れのこっていた車が、一台売れた。',
     sky: '#9fb9c4', ground: '#6f8f98', groundY: 214, ink: MANGO, width: 8,
     line: (t, v) => price(v, -262, HANDS.map((s, i) => [-40 + i * 128, 34 * jump(t, s)] as const)),
     under: (ctx, t, a, v) => {
@@ -474,7 +474,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'wake', age: 61, dur: 11.4, caption: '9月30日、木曜の昼すぎ、亡くなる。通夜に来た人の話では、\nジルソンの持っていたトラックは三台から十一台まであった。', enter: [0, -420],
+    id: 'wake', age: 61, dur: 11.4, caption: '9月、亡くなる。通夜では、持っていた\nトラックが三台から十一台まであった。', enter: [0, -420],
     sky: '#1b1636', ground: '#171128', groundY: 236, ink: MANGO, width: 7,
     glow: { x: 0, y: 200, r: 560, colour: '#f2a35a', a: 0.4 },
     line: (t, v) => price(v, -66, MORE.map((s, i) => [FLEET[i + 3]! - 41, 33 * jump(t, s)] as const)),

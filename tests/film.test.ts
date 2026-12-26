@@ -1,11 +1,12 @@
 import { filmPlace, parseFilmMemory } from '../src/lib/film/memory';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { MARK_GAP, MARKS, planMarks } from '../src/lib/film/parade-marks';
 import { FILMS } from '../src/lib/film';
 import { AMINATA_ENTER, AMINATA_MOVES, GILSON_MOVES, LUCIA_ENTER, LUCIA_MOVES, MINJUN_ENTER, MINJUN_MOVES, RAVI_ENTER, RAVI_MOVES, SEVIM_MOVES, TOMA_MOVES, WAGIH_MOVES, camAt } from '../src/lib/film/moves';
-import { FLOW, POINTS, ageAt, clock, drawFilm, filmLength, flow, mix, phrases, resample, shotAt, shotStarts, stillOf, type Pt } from '../src/lib/film/engine';
+import { FLOW, POINTS, ageAt, captionAt, clock, drawFilm, filmLength, flow, mix, phrases, resample, shotAt, shotStarts, stillOf, type Pt } from '../src/lib/film/engine';
+import { INKS } from '../src/lib/film/print';
 import { leadAt, momentAt, paradeLength, paradeNotes, pickLines, planLeads, shortLine, standsAlone, stopAt, timeOfYear, walkEnd, type LineSource, type Parade, type Walker } from '../src/lib/film/parade';
 import { drawParade, oklch } from '../src/lib/film/parade-draw';
 import { frontMatter, yearAges } from '../src/lib/lives-plan';
@@ -145,9 +146,31 @@ describe.each(Object.entries(FILMS))('film of %s', (slug, film) => {
   });
 });
 
-describe.each(Object.entries(FILMS))('captions of the film of %s', (_, film) => {
-  it('stay long enough to be read: at most six letters a second', () => {
-    for (const s of film.shots) expect([...s.caption.replace('\n', '')].length / s.dur, s.id).toBeLessThanOrEqual(6);
+describe.each(Object.entries(FILMS))('captions of the film of %s', (slug, film) => {
+  const letters = (s: (typeof film.shots)[number]) => [...s.caption.replace('\n', '')].length;
+  it('leave time to look: at most four letters and a half a second, three and a half over the film, and scenes without a word', () => {
+    for (const s of film.shots) expect(letters(s) / s.dur, s.id).toBeLessThanOrEqual(4.5);
+    expect(film.shots.reduce((n, s) => n + letters(s), 0) / filmLength(film)).toBeLessThanOrEqual(3.5);
+    // Two scenes or more say nothing; the list under the film tells them.
+    const silent = film.shots.filter((s) => s.age !== undefined && !s.caption);
+    expect(silent.length).toBeGreaterThanOrEqual(2);
+    for (const s of film.shots) expect(Boolean(s.silent), s.id).toBe(silent.includes(s));
+  });
+
+  it('are gone before the scene ends, after they could be read', () => {
+    for (const s of film.shots) {
+      if (!s.caption) continue;
+      expect(captionAt(s, 2.4), s.id).toBe(1);
+      expect(captionAt(s, Math.min(s.dur - 0.5, 2.2 + letters(s) / 5)), s.id).toBeCloseTo(1);
+      expect(captionAt(s, s.dur), s.id).toBe(0);
+    }
+  });
+
+  it('is printed in inks of its own', () => {
+    expect(INKS[film.slug]).toBeDefined();
+    // Its finished pictures: node scripts/film-kao.mjs
+    for (const s of film.shots) if (s.age !== undefined) expect(existsSync(`public/films/scenes/${slug}/${s.id}.jpg`), s.id).toBe(true);
+    expect(existsSync(`public/films/tall-${slug}.jpg`)).toBe(true);
   });
 });
 
@@ -255,7 +278,7 @@ describe('what a film page remembers', () => {
   });
 
   it('reads back what was kept, and survives rubbish', () => {
-    expect(parseFilmMemory('{"muted":true,"at":{"a":12.5,"b":0,"c":"x"}}')).toEqual({ muted: true, at: { a: 12.5 } });
-    for (const raw of [null, '', 'null', '3', '{']) expect(parseFilmMemory(raw)).toEqual({ muted: false, at: {} });
+    expect(parseFilmMemory('{"muted":true,"at":{"a":12.5,"b":0,"c":"x"}}')).toEqual({ muted: true, plain: false, at: { a: 12.5 } });
+    for (const raw of [null, '', 'null', '3', '{']) expect(parseFilmMemory(raw)).toEqual({ muted: false, plain: false, at: {} });
   });
 });

@@ -159,6 +159,13 @@
   }
 }
 
+/* A narrower ruler: 「2020」 would touch 「いま」 too. */
+@media (max-width: 1200px) {
+  .lw-decade.is-near {
+    display: none;
+  }
+}
+
 @media (max-width: 640px) {
   .lw-hint span {
     display: none;

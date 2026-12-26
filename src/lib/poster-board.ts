@@ -1,17 +1,68 @@
-/** How the posters are pasted on the walls of /games/ (PosterBoard.astro): which hang large, and what is left at the end. */
+/**
+ * How the posters are pasted on the walls of /games/ and /tags/ (PosterBoard.astro). The wall ends straight at every
+ * width: how many posters hang four times as large, and how many sheets wide the last one (the way on) is, are chosen
+ * for each number of columns so that every row is full, whatever the number of games.
+ */
 
 /** The widths of the wall in sheets, from a phone to a very wide window (games-board.css has the same). */
 export const BOARD_COLUMNS = [3, 5, 6, 8, 10] as const;
 /** With fewer than seven posters they hang larger, in fewer columns: on a phone, and on anything wider. */
 export const FEW_COLUMNS = [2, 4] as const;
+/** On a phone the daily wall shows this many games until the rest is asked for (games-board.css has the same). */
+export const FOLD = 8;
 
-/** Every ninth poster hangs four times as large; the last fourteen never, so that small ones fill every hole beside them. */
-export function bigSpots(count: number): number[] {
-  if (count < 12) return [];
-  return Array.from({ length: count }, (_, i) => i).filter((i) => i % 9 === 0 && (i === 0 || i < count - 14));
+export interface Wall {
+  /** Which posters hang four times as large (positions among the games). */
+  big: number[];
+  /** How many sheets wide the last one is. */
+  end: number;
 }
 
-/** How many sheets are still free in the last row, for each width; a whole row when nothing is. */
-export function endSpans(places: number): Record<number, number> {
-  return Object.fromEntries([...BOARD_COLUMNS, ...FEW_COLUMNS].map((c) => [c, c - (places % c)]));
+/** Pastes as a browser does with `grid-auto-flow: dense`: heading, games, end. True when no sheet is missing anywhere. */
+function full(count: number, columns: number, big: ReadonlySet<number>, end: number): boolean {
+  const taken: boolean[] = [];
+  let from = 0;
+  let last = 0;
+  const sizes = [1, ...Array.from({ length: count }, (_, i) => (big.has(i) ? 2 : 1))];
+  const put = (w: number, h: number) => {
+    while (taken[from]) from++;
+    for (let at = from; ; at++) {
+      if ((at % columns) + w > columns) continue;
+      let free = true;
+      for (let y = 0; y < h && free; y++) for (let x = 0; x < w; x++) if (taken[at + y * columns + x]) free = false;
+      if (!free) continue;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) taken[at + y * columns + x] = true;
+      last = Math.max(last, at + (h - 1) * columns + w);
+      return at;
+    }
+  };
+  for (const s of sizes) put(s, s);
+  const at = put(end, 1);
+  const rows = Math.ceil(last / columns);
+  for (let i = 0; i < rows * columns; i++) if (!taken[i]) return false;
+  return Math.floor(at / columns) === rows - 1;
+}
+
+export function planWall(count: number, columns: number): Wall {
+  // About every ninth, as on a real wall; a short one has none unless it needs one to end straight.
+  const wish = count < 12 ? 0 : Math.round(count / 9);
+  const most = Math.min(count, wish + columns);
+  const ends = [2, 1, 3, 4].filter((w) => w <= columns);
+  const tries: { n: number; end: number; cost: number }[] = [];
+  for (let n = 0; n <= most; n++) ends.forEach((end, i) => tries.push({ n, end, cost: Math.abs(n - wish) * 3 + i * 2 + (end === 4 ? 20 : 0) }));
+  tries.sort((a, b) => a.cost - b.cost);
+  for (const { n, end } of tries) {
+    // Spread them down the wall; where that leaves a hole, slide them all along.
+    const span = Math.max(n, count - columns);
+    for (let shift = 0; shift < columns * 2; shift++) {
+      const big = new Set<number>();
+      for (let i = 0; i < n; i++) {
+        const at = i === 0 ? 0 : Math.round((i * span) / n) + shift;
+        if (at < count) big.add(at);
+      }
+      if (big.size !== n) continue;
+      if (full(count, columns, big, end)) return { big: [...big], end };
+    }
+  }
+  return { big: [], end: columns - ((count + 1) % columns) || columns };
 }

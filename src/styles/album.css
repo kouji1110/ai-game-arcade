@@ -59,18 +59,6 @@ body:has(.alb) .site-header {
   flex-basis: 100%;
 }
 
-.alb-down {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--pencil);
-  font-weight: 700;
-}
-
-.alb-down[hidden] {
-  display: none;
-}
-
 .alb-frames,
 .alb-day ul {
   display: grid;
@@ -361,6 +349,73 @@ li:nth-child(4n + 1) .alb-pic.is-shot {
 
   .alb-day ul {
     grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* With photographs: one's own lead, the newest of them largest; a filled frame is not shown twice. */
+.alb.has-shots .alb-day ul {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: dense;
+}
+
+.alb.has-shots .alb-day:first-child li:first-child {
+  grid-column: 1 / -1;
+}
+
+.alb.has-shots .alb-day:first-child li:first-child .alb-from {
+  font-size: var(--fs-lg);
+}
+
+.alb.has-shots .alb-frames li.is-filled {
+  display: none;
+}
+
+.alb.has-shots .alb-frames {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 12px;
+}
+
+.alb.has-shots .alb-frames li {
+  grid-column: auto;
+  grid-row: auto;
+}
+
+.alb.has-shots .alb-frames .alb-say {
+  font-size: var(--fs-xs);
+}
+
+.alb.has-shots .alb-frames .alb-from {
+  display: none;
+}
+
+.alb.has-shots .alb-frames li:not(.is-filled) .alb-pic::before {
+  --w: 12px 12px no-repeat;
+  inset: -4px;
+  background:
+    linear-gradient(135deg, var(--pencil) 8px, transparent 8px) 0 0 / var(--w),
+    linear-gradient(225deg, var(--pencil) 8px, transparent 8px) 100% 0 / var(--w),
+    linear-gradient(45deg, var(--pencil) 8px, transparent 8px) 0 100% / var(--w),
+    linear-gradient(315deg, var(--pencil) 8px, transparent 8px) 100% 100% / var(--w);
+}
+
+@media (min-width: 700px) {
+  .alb.has-shots .alb-day ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .alb.has-shots .alb-day:first-child li:first-child {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+
+  .alb.has-shots .alb-frames {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1000px) {
+  .alb.has-shots .alb-frames {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
   }
 }
 

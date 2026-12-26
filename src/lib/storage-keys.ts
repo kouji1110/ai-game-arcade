@@ -26,6 +26,10 @@ export const CROSS_KEY = 'aga-cross';
 /** How many lines of 「三時間おきに生きています」 were read. */
 export const RELAY_KEY = 'aga-relay';
 export const FAV_KEY = 'aga-favs';
+/** The games played here, {slug: day}: a round with a result, or a good while of play (src/lib/played.ts). あなたの部屋 reads it. */
+export const PLAYED_KEY = 'aga-played';
+/** Which of 「変なのを1つだけ」 were opened from the home page, so that none comes twice before all have (src/lib/hen.ts). */
+export const HEN_KEY = 'aga-hen';
 export const TANPEN_KEY = 'aga-tanpen';
 /** The years of lives read that belong to 「あなただけが知っていること」. */
 export const KNOWN_KEY = 'aga-shitteiru';

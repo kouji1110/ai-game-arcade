@@ -3,7 +3,8 @@
  * the newest on top; games hang on the wall, finished books stand on the shelf. Nothing is stored for it and nothing is sent.
  */
 import { parseShots, type Shot } from './album';
-import { DAILY_PREFIX, parseDays } from './daily';
+import { dailyKey, DAILY_PREFIX, parseDays } from './daily';
+import { parseMarks } from './day-marks';
 import { parseFavs } from './favorites';
 import { filmPlace, parseFilmMemory } from './film/memory';
 import { parseGuesses } from './lab/guess';
@@ -11,8 +12,8 @@ import { lifeNews, nextAge, parseLifeShiori } from './life-shiori';
 import { PAGE_COUNT, parseBook, platformDay, waiting } from './nikki';
 import { RECORD_PREFIX, parseRecord } from './records';
 import { parseShiori, resumePosition, shioriState } from './shiori';
-import { parseBeen } from './machi-been';
-import { ALBUM_KEY, FAV_KEY, FILM_KEY, LAB_KEY, LIFE_SHIORI_KEY, MACHI_KEY, NIKKI_KEY, SHIORI_KEY, USO_KEY } from './storage-keys';
+import { parsePlayed } from './played';
+import { ALBUM_KEY, FAV_KEY, FILM_KEY, LAB_KEY, LIFE_SHIORI_KEY, NIKKI_KEY, PLAYED_KEY, SHIORI_KEY, USO_KEY, DAYS_KEY } from './storage-keys';
 import { parseUso } from './uso';
 
 /** A work as the page hands it over: where it is, what it is called, its picture. */
@@ -113,12 +114,21 @@ export function roomOf(stock: Stock, keys: readonly string[], read: Read, now = 
   const guesses = parseGuesses(read(LAB_KEY));
   const tried = stock.lab.filter((e) => guesses[e.id]?.seen && guesses[e.id]!.pick >= 0);
 
-  const been = parseBeen(read(MACHI_KEY));
+  const shots = parseShots(read(ALBUM_KEY)).toReversed();
+  // A game hangs here when something shows it was played (or it is a favourite); its page merely opened is not enough.
+  const played = parsePlayed(read(PLAYED_KEY));
+  const marked = parseMarks(read(DAYS_KEY));
+  const lastDay = (slug: string) =>
+    [played[slug], ...parseDays(read(dailyKey(slug))), ...marked.filter((m) => m.game === slug).map((m) => m.date), ...shots.filter((s) => s.slug === slug).map((s) => s.day)]
+      .filter((d): d is string => !!d)
+      .toSorted()
+      .at(-1);
   const posters = stock.games
-    .map((g) => ({ g, record: parseRecord(read(RECORD_PREFIX + g.id)), fav: favs.includes(g.id), seen: been.indexOf(g.href) }))
-    .filter((x) => x.record || x.fav || x.seen >= 0)
-    .toSorted((a, b) => Number(b.fav) - Number(a.fav) || (b.record?.updatedAt ?? 0) - (a.record?.updatedAt ?? 0) || b.seen - a.seen)
-    .map(({ g, record, fav }) => ({ ...g, fav, note: record?.label ?? (fav ? 'お気に入り' : '記録はまだ') }));
+    .map((g) => ({ g, record: parseRecord(read(RECORD_PREFIX + g.id)), fav: favs.includes(g.id), day: lastDay(g.id) }))
+    .filter((x) => x.record || x.fav || x.day)
+    .map((x) => ({ ...x, at: x.record?.updatedAt ?? (x.day ? Date.parse(`${x.day}T00:00:00+09:00`) : 0) }))
+    .toSorted((a, b) => Number(b.fav) - Number(a.fav) || b.at - a.at)
+    .map(({ g, record, fav, day }) => ({ ...g, fav, note: record?.label ?? (day ? `${Number(day.slice(5, 7))}月${Number(day.slice(8))}日` : 'お気に入り') }));
 
   return {
     // The marks of books and lives know when they were made; a case and a film do not, and lie under them.
@@ -132,7 +142,7 @@ export function roomOf(stock: Stock, keys: readonly string[], read: Read, now = 
     frames: lives.frames,
     solved: stock.cases.filter((c) => uso[c.id]?.done === 'found'),
     tools: stock.tools.filter((t) => keys.some((k) => k === `tool:${t.id}` || k.startsWith(`tool:${t.id}:`) || (t.id === 'kagi' && k === 'aga-kagi'))),
-    shots: parseShots(read(ALBUM_KEY)).toReversed(),
+    shots,
     lab: tried.length ? { tried: tried.length, right: tried.filter((e) => guesses[e.id]!.pick === e.answer).length, kame: tried.filter((e) => e.kame === e.answer).length } : null,
     days: [...new Set(keys.filter((k) => k.startsWith(DAILY_PREFIX)).flatMap((k) => parseDays(read(k))))].toSorted(),
   };

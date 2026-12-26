@@ -37,9 +37,22 @@
   --cols: 4;
 }
 
+/* Large or not, as the plan for this width says (--b8 and so on, on each poster). */
+.pb li {
+  --big: var(--b8, 1);
+}
+
+.pb.is-few li {
+  --big: var(--b4, 1);
+}
+
 @media (min-width: 1201px) {
   .pb.is-some {
     --cols: 6;
+  }
+
+  .pb.is-some li {
+    --big: var(--b6, 1);
   }
 
   .pb.is-some .pb-end.pb-end {
@@ -69,8 +82,8 @@
   display: none;
 }
 
-.pb .pb-big {
-  grid-area: span 2 / span 2;
+.pb li:not(.pb-title, .pb-end, .pb-more) {
+  grid-area: span var(--big) / span var(--big);
 }
 
 .pb a {
@@ -115,8 +128,10 @@
   line-height: 1.35;
 }
 
-.pb-big .pb-say strong {
-  font-size: var(--fs-xl);
+@container (min-width: 250px) {
+  .pb-say strong {
+    font-size: var(--fs-xl);
+  }
 }
 
 @media (hover: hover) {
@@ -286,7 +301,7 @@ html:has(.gf:not([hidden])) {
   font-size: 0.5em;
 }
 
-/* What is left of the last row. */
+/* The end of the wall: one more sheet, one to three wide, that leads on. */
 .pb .pb-end {
   --span: var(--e8);
   grid-column: span var(--span);
@@ -296,30 +311,48 @@ html:has(.gf:not([hidden])) {
 
 .pb-end a {
   display: grid;
-  align-content: center;
-  gap: 4px;
-  padding: 16px;
-  background: #2b2e37;
-  text-align: center;
+  grid-template-rows: auto auto 1fr;
+  gap: 6px;
+  padding: max(10px, min(9cqi, 26px));
+  background: #efe9da;
+  color: #14161b;
   transition: background 0.15s;
 }
 
 .pb-end a:hover {
-  background: var(--hi);
-  color: var(--on-hi);
+  background: #fffaec;
 }
 
 .pb-end strong {
   font-family: var(--display);
-  font-size: var(--fs-xl);
+  font-size: clamp(1.25rem, 13cqi, 2.75rem);
   font-weight: 800;
-  line-height: 1.3;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  word-break: auto-phrase;
+  --ph: 1;
 }
 
 .pb-end span {
   font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1.5;
   word-break: auto-phrase;
   --ph: 1;
+}
+
+.pb-end i {
+  align-self: end;
+  justify-self: end;
+  font-family: var(--display);
+  font-size: clamp(2.25rem, 30cqi, 6rem);
+  font-style: normal;
+  font-weight: 800;
+  line-height: 0.8;
+}
+
+.pb a:focus-visible .pb-say {
+  translate: 0;
 }
 
 /* The daily wall of a phone: the heading, today's and the next seven; the last sheet hangs the rest. */
@@ -330,6 +363,11 @@ html:has(.gf:not([hidden])) {
 @media (max-width: 600px) {
   .board-in:not(.is-filtered) .is-short > li:nth-child(n + 10):not(.pb-more, .pb-end) {
     display: none;
+  }
+
+  .board-in:not(.is-filtered) .is-short > .pb-end {
+    grid-column: 1 / -1;
+    min-height: 0;
   }
 
   .board-in:not(.is-filtered) .is-short > .pb-more {
@@ -453,14 +491,6 @@ html:has(.gf:not([hidden])) {
   --span: var(--e4);
 }
 
-:is(.is-few, .is-some) .pb-end strong {
-  font-size: clamp(1.375rem, 2.6vw, 2.25rem);
-}
-
-:is(.is-few, .is-some) .pb-end span {
-  font-size: var(--fs-sm);
-}
-
 body:has(.board-kinds) .town {
   --far-town: #23262e;
   background: #17181d;
@@ -505,6 +535,10 @@ body:has(.board-kinds) .town {
     --cols: 10;
   }
 
+  .pb li {
+    --big: var(--b10, 1);
+  }
+
   .pb .pb-end {
     --span: var(--e10);
   }
@@ -515,6 +549,10 @@ body:has(.board-kinds) .town {
     --cols: 6;
   }
 
+  .pb li {
+    --big: var(--b6, 1);
+  }
+
   .pb .pb-end {
     --span: var(--e6);
   }
@@ -523,6 +561,10 @@ body:has(.board-kinds) .town {
 @media (max-width: 900px) {
   .board {
     --cols: 5;
+  }
+
+  .pb li {
+    --big: var(--b5, 1);
   }
 
   .pb .pb-end {
@@ -569,6 +611,14 @@ body:has(.board-kinds) .town {
 
   .pb.is-few {
     --cols: 2;
+  }
+
+  .pb li {
+    --big: var(--b3, 1);
+  }
+
+  .pb.is-few li {
+    --big: var(--b2, 1);
   }
 
   .pb.is-few .pb-end.pb-end {

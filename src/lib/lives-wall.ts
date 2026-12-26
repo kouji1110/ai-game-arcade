@@ -98,5 +98,5 @@ export const yearFrom = (part: number, from: number, to: number) => Math.min(to,
 
 /** How many places the last tile takes so that a row of `cols` ends full. */
 export const lastSpan = (count: number, cols: number) => cols - (count % cols);
-/** Prints abreast on a computer: two rows while they are large enough, then rows of ten. */
-export const wallColumns = (count: number) => Math.min(10, Math.max(6, Math.ceil((count + 1) / 2)));
+/** Prints abreast on a computer: two rows, so that all stand above the ruler; rows of twelve once that is too many. */
+export const wallColumns = (count: number) => Math.min(12, Math.max(6, Math.ceil((count + 1) / 2)));

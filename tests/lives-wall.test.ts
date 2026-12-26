@@ -67,6 +67,8 @@ describe('the wall of いくつもの一生', () => {
 
   it('ends every row full, however many people there are', () => {
     for (let n = 1; n < 60; n++) for (const cols of [3, 5, wallColumns(n)]) expect((n + lastSpan(n, cols)) % cols).toBe(0);
-    expect([wallColumns(15), wallColumns(17), wallColumns(40)]).toEqual([8, 9, 10]);
+    expect([wallColumns(15), wallColumns(17), wallColumns(40)]).toEqual([8, 9, 12]);
+    // Twenty-one and the visitor make two rows.
+    expect(wallColumns(21)).toBe(11);
   });
 });

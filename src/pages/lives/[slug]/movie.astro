@@ -4,6 +4,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import NextPicks from '../../../components/NextPicks.astro';
 import { FILMS } from '../../../lib/film';
+import { pic } from '../../../lib/pic';
 import { clock, filmLength, shotStarts } from '../../../lib/film/engine';
 import { lifeHues, publishedPeople } from '../../../lib/lives';
 import { cinemaPath, filmPosterPath, lifePath, livesPath } from '../../../lib/paths';
@@ -34,6 +35,10 @@ const last = Math.max(...person.data.years.map((y) => y.age));
   <div class="hue film-page" style={`--hue:${hue}`}>
     <div class="film-hall">
     <div class="film" data-film={person.id}>
+      <picture class="film-poster" data-film-poster>
+        <source media="(max-width: 700px)" srcset={pic(`/films/tall-${person.id}.jpg`, 390).src} />
+        <img {...pic(`/films/${person.id}.jpg`, 390, 1200)} alt="" width="1200" height="675" />
+      </picture>
       <canvas data-film-canvas role="img" aria-label={`${short}の一生を描いたアニメーション。文は画面の下に出ます。`}></canvas>
       <div class="film-text" aria-hidden="true">
         <p class="film-age" data-film-age hidden><b data-film-n></b>歳<span data-film-year></span></p>
@@ -57,6 +62,7 @@ const last = Math.max(...person.data.years.map((y) => y.age));
       <p class="film-go">
         <a class="btn" href={lifePath(base, person.id)}>文章で読む</a>
         <a class="btn btn-quiet" href={cinemaPath(base)}>ほかの映画</a>
+        <button type="button" class="btn btn-quiet" data-film-look hidden>元の色で見る</button>
         <a class="btn btn-quiet" href={livesPath(base)}>いくつもの一生</a>
       </p>
     </header>
@@ -65,12 +71,12 @@ const last = Math.max(...person.data.years.map((y) => y.age));
       <h2 id="film-scenes-h">好きな場面から見る</h2>
       <p>押した場面から最後まで続きます。</p>
       <ol data-film-scenes>
-        {film.shots.map((s, i) => s.caption && (
+        {film.shots.map((s, i) => s.age !== undefined && (
           <li>
             <button type="button" data-film-to={starts[i] + 1.9} data-film-shot={i}>
-              <span class="film-still" style={`background:${s.sky}`}><canvas width="480" height="270" aria-hidden="true"></canvas></span>
+              <span class="film-still" style={`background:${s.sky}`}><img {...pic(`/films/scenes/${person.id}/${s.id}.jpg`, 140, 290)} alt="" width="640" height="360" loading="lazy" /></span>
               <b>{s.age}歳</b>
-              <span class="film-said">{s.caption.replace('\n', '')}</span>
+              <span class="film-said">{s.silent ?? s.caption.replace('\n', '')}</span>
             </button>
           </li>
         ))}
@@ -86,7 +92,9 @@ const last = Math.max(...person.data.years.map((y) => y.age));
   import { onPage } from '../../../lib/page-life';
   import { LOAD } from '../../../lib/film/load';
   import type { Film } from '../../../lib/film/engine';
-  import { FLOW, ageAt, drawFilm, filmLength, shotAt, shotStarts, stillOf } from '../../../lib/film/engine';
+  import { FLOW, ageAt, captionAt, filmLength, shotAt } from '../../../lib/film/engine';
+  import { makeProjector } from '../../../lib/film/print';
+  import { FILM_KEY, parseFilmMemory } from '../../../lib/film/memory';
   import { airPlan } from '../../../lib/film/ambience';
   import { setCaption } from '../../../lib/film/caption';
   import { mountPlayer } from '../../../lib/film/player';
@@ -101,9 +109,13 @@ const last = Math.max(...person.data.years.map((y) => y.age));
     if (!ctx) return;
     const $ = (name: string) => stage.querySelector<HTMLElement>(`[data-film-${name}]`)!;
     const [age, n, year, caption, card, cardLine] = ['age', 'n', 'year', 'caption', 'card', 'card-line'].map($);
-    /** The still behind 「再生する」; ?t= picks another (used for the share image). */
-    const asked = Number(new URLSearchParams(location.search).get('t'));
-    const poster = asked > 0 ? asked : (film.still ?? 12.5);
+    const poster = $('poster');
+    const projector = makeProjector(film, signal, () => showLook());
+    const memory = () => {
+      try { return parseFilmMemory(localStorage.getItem(FILM_KEY)); } catch { return parseFilmMemory(null); }
+    };
+    /** As it was painted, in all its colours, instead of printed in four. */
+    let plain = memory().plain;
     // A tile of paper texture, made once.
     const tile = document.createElement('canvas');
     tile.width = tile.height = 256;
@@ -118,31 +130,8 @@ const last = Math.max(...person.data.years.map((y) => y.age));
     }
     const grain = ctx.createPattern(tile, 'repeat');
 
-    // The scenes under the film: each one is drawn when it comes near the window, one a frame.
     const list = document.querySelector<HTMLElement>('[data-film-scenes]')!;
     const scenes = [...list.querySelectorAll<HTMLElement>('[data-film-shot]')];
-    const starts = shotStarts(film);
-    const waiting: HTMLElement[] = [];
-    let drawing = 0;
-    const drawNext = () => {
-      const b = waiting.shift();
-      const still = b?.querySelector('canvas')?.getContext('2d');
-      if (b && still) {
-        const i = Number(b.dataset.filmShot);
-        drawFilm(still, film, starts[i] + stillOf(film.shots[i]), still.canvas.width, still.canvas.height);
-      }
-      drawing = waiting.length ? requestAnimationFrame(drawNext) : 0;
-    };
-    const near = new IntersectionObserver((seen) => {
-      for (const e of seen) {
-        if (!e.isIntersecting) continue;
-        near.unobserve(e.target);
-        waiting.push(e.target as HTMLElement);
-      }
-      if (waiting.length && !drawing) drawing = requestAnimationFrame(drawNext);
-    }, { rootMargin: '300px' });
-    scenes.forEach((b) => near.observe(b));
-    signal.addEventListener('abort', () => { near.disconnect(); cancelAnimationFrame(drawing); });
     // On a phone the first six stand open.
     const rest = document.querySelector<HTMLElement>('[data-film-rest]')!;
     list.classList.add('is-folded');
@@ -161,8 +150,10 @@ const last = Math.max(...person.data.years.map((y) => y.age));
       notes: film.notes,
       air: airPlan(film),
       signal,
-      paint: (t, started, canvas) => {
-        drawFilm(ctx, film, started ? t : poster, canvas.width, canvas.height, grain);
+      paint: (t, started) => {
+        // Before the press the page shows a finished picture and asks nothing of the device.
+        poster.hidden = started;
+        if (started) projector.show(ctx, t, plain, grain);
         const { index, local } = shotAt(film, t);
         const shot = film.shots[index];
         if (started && on !== index) {
@@ -184,8 +175,8 @@ const last = Math.max(...person.data.years.map((y) => y.age));
           setCaption(caption, shot.caption);
         }
         caption.hidden = !shot.caption;
-        caption.style.opacity = started ? String(showing) : '0';
-        const isCard = started && !shot.caption;
+        caption.style.opacity = started ? String(captionAt(shot, local)) : '0';
+        const isCard = started && shot.age === undefined;
         card.hidden = !isCard;
         if (isCard) {
           const end = index > 0;
@@ -193,6 +184,15 @@ const last = Math.max(...person.data.years.map((y) => y.age));
           cardLine.textContent = (end ? cardLine.dataset.close : cardLine.dataset.open) ?? '';
         }
       },
+    });
+    const look = document.querySelector<HTMLButtonElement>('[data-film-look]')!;
+    const showLook = () => { look.textContent = plain ? '版画で見る' : '元の色で見る'; stage.classList.toggle('is-plain', plain || !projector.prints()); look.hidden = !projector.prints(); };
+    showLook();
+    look.addEventListener('click', () => {
+      plain = !plain;
+      try { localStorage.setItem(FILM_KEY, JSON.stringify({ ...memory(), plain })); } catch { /* Private windows: only this visit. */ }
+      showLook();
+      player.repaint();
     });
     for (const b of scenes) {
       b.addEventListener('click', () => {

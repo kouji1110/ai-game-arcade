@@ -50,7 +50,7 @@ const shots: Shot[] = [
     over: (ctx, t, a) => { ctx.globalAlpha = a; const w = trip(t, [0.4, 7.4], [-420, 220], 104, 13.5); person(ctx, { ...LOOKS.boy, x: w.x, walk: w.walk, going: w.going, y: 206, h: 104, face: 1, lean: 0.06, near: [14, -50], smile: 0.6, t }); },
   },
   {
-    id: 'born', age: 0, dur: 8.75, caption: '足で踏むアイロンの店に生まれる。名前は「立派な顔の人」の意味。\n近所の人は、しばらくほめ言葉をさがした。', enter: [0, -420],
+    id: 'born', age: 0, dur: 8.75, caption: '名前は「立派な顔の人」の意味。\n近所の人は、ほめ言葉をさがした。', enter: [0, -420],
     sky: '#dcb27c', ground: '#8a6048', groundY: 214, ink: LIGHT, width: 6, line: (_, v) => flat(v, 214),
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; room(ctx, v, 214, '#dcb27c', '#8a6048'); shirts(ctx, -wide(v) + 30, -330, 26, 98, 1, t); },
     over: (ctx, t, a) => {
@@ -63,7 +63,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'shoes', age: 6, dur: 8.5, caption: '入学の日、写真屋が「動くな」と言う。いい顔をさがして\nずっと動いていた。写真には靴だけが写った。',
+    id: 'shoes', age: 6, dur: 8.5, caption: '', silent: '入学の日の写真。動いてしまい、靴だけが写る',
     sky: '#d6c79a', ground: '#a98a62', groundY: 214, ink: LIGHT, width: 7, line: (_, v) => frame(v, SHOES),
     under: (ctx, _, a, v) => { ctx.globalAlpha = a; room(ctx, v, 214, '#d9cba4', '#a98a62'); for (let i = -4; i < 5; i++) { box(ctx, i * 230 - 70, -250, 130, 230, 4, '#7d9c93'); box(ctx, i * 230 - 8, -250, 6, 230, 0, '#d9cba4'); } box(ctx, SHOES[0], SHOES[1], SHOES[2] - SHOES[0], SHOES[3] - SHOES[1], 0, 'rgba(255,248,220,0.28)'); },
     over: (ctx, t, a, v) => {
@@ -79,7 +79,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'dies', age: 7, dur: 8.4, caption: 'はじめての映画館で、悪者が倒れるのを見る。それから三日間、\n路地で死んだ。パン屋の前では二回。',
+    id: 'dies', age: 7, dur: 8.4, caption: '映画で、悪者が倒れるのを見る。\n三日間、路地で死んだ。',
     sky: '#d9b07a', ground: '#a37b58', groundY: 210, ink: LIGHT, width: 6, line: (_, v) => flat(v, 210),
     under: (ctx, _, a, v) => { ctx.globalAlpha = a; alley(ctx, v, 210); box(ctx, 30, -70, 270, 280, 4, '#5a3a2c'); box(ctx, 20, -104, 290, 46, 4, '#c0503c'); for (let r = 0; r < 3; r++) for (let i = 0; i < 5; i++) { ctx.fillStyle = '#e2b06a'; ctx.beginPath(); ctx.ellipse(66 + i * 50, 8 + r * 58, 22, 12, 0, 0, 7); ctx.fill(); } },
     over: (ctx, t, a) => {
@@ -91,7 +91,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'long', age: 15, dur: 8.6, caption: 'はじめての映画。撃たれて死ぬ役の二十九人のうち、\n一人だけ、まだ死んでいる。「長い」と助監督。', enter: [0, 420],
+    id: 'long', age: 15, dur: 8.6, caption: '撃たれて死ぬ役が二十九人。\n一人だけ、まだ死んでいる。「長い」', enter: [0, 420],
     sky: '#cfd3b4', ground: '#b69768', groundY: 200, ink: LIGHT, width: 7, line: (_, v) => frame(v, FRONT),
     under: (ctx, _, a, v) => { ctx.globalAlpha = a; room(ctx, v, 200, '#c8b48c', '#b69768'); for (let i = -5; i < 6; i++) { box(ctx, i * 210 - 60, -300, 120, 260, 60, '#9c845f'); box(ctx, i * 210 - 60, -170, 120, 370, 0, '#9c845f'); } box(ctx, FRONT[0], FRONT[1], FRONT[2] - FRONT[0], FRONT[3] - FRONT[1], 0, 'rgba(255,248,220,0.3)'); },
     over: (ctx, t, a, v) => {
@@ -104,7 +104,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'soles', age: 15, dur: 8.2, caption: 'その映画を、路地の十九人で見に行った。\n映っていたのは、塀の下から出た左足が一本だった。', enter: [0, -420],
+    id: 'soles', age: 15, dur: 8.2, caption: 'その映画を、みんなで見に行く。\n映ったのは、左の足だけだった。', enter: [0, -420],
     sky: NIGHT, ground: '#141626', groundY: 180, ink: LIGHT, width: 6, line: (_, v) => frame(v, OPEN),
     under: (ctx, t, a, v) => {
       ctx.globalAlpha = a; for (let i = 0; i < 50; i++) disc(ctx, (rand(i) * 2 - 1) * wide(v), -rand(i + 50) * 560 - 20, 1.6 + rand(i + 7) * 1.6, 'rgba(255,244,214,0.7)'); box(ctx, -wide(v), 80, wide(v) * 2, 900, 0, '#171a2c');
@@ -121,7 +121,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'line', age: 17, dur: 9, caption: 'はじめてのせりふ「旦那さま、お車がまいりました」。扉の中には\nもうだれもいない。照明の係が「いま行く」。',
+    id: 'line', age: 17, dur: 9, caption: 'はじめてのせりふ。\n扉の中には、もうだれもいない。',
     sky: '#5b4a55', ground: '#4a3a3e', groundY: 214, ink: LIGHT, width: 6,
     // The camera has been switched off: the square sinks to the floor.
     line: (t, v) => frame(v, [-400, -260, 20, 214], 1 - ramp(t, 2, 2.9)),
@@ -136,7 +136,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'train', age: 20, dur: 8.4, caption: '友だちのハムディが兵隊にとられる。見送る人ごみで左足を上げた。\n汽車の窓から、右足が一本出てきた。',
+    id: 'train', age: 20, dur: 8.4, caption: '友だちが兵隊にとられる。\n左足を上げると、窓から右足が出た。',
     sky: '#c9b38c', ground: '#6b5a50', groundY: 206, ink: LIGHT, width: 6, line: (_, v) => flat(v, 206),
     under: (ctx, t, a, v) => {
       ctx.globalAlpha = a; room(ctx, v, 206, '#c9b38c', '#6b5a50'); for (let i = -4; i < 5; i++) { ctx.strokeStyle = '#8c7a5e'; ctx.lineWidth = 16; ctx.beginPath(); ctx.arc(i * 330, -180, 165, Math.PI, 0); ctx.stroke(); }
@@ -153,7 +153,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'husband', age: 22, dur: 9, caption: 'はじめて顔が映った。壁の写真で、死んだ夫の役。泣く場面で\nとなりの部屋から女の声が「長い！」とどなる。', enter: [0, -420],
+    id: 'husband', age: 22, dur: 9, caption: '壁の写真で、死んだ夫の役。\nとなりから女の声が「長い！」', enter: [0, -420],
     sky: '#6d5a62', ground: '#4b3a3f', groundY: 214, ink: LIGHT, width: 7, line: (_, v) => frame(v, WALL),
     under: (ctx, _, a, v) => { ctx.globalAlpha = a; room(ctx, v, 214, '#80696e', '#4b3a3f'); for (let i = -9; i < 10; i++) box(ctx, i * 110, -v.hh - 420, 26, v.hh + 620, 0, '#77616a'); box(ctx, 330, -190, 150, 404, 4, '#3e2c30'); box(ctx, 344, -176, 122, 390, 0, '#5a3f41'); husband(ctx, WALL); },
     over: (ctx, t, a, v) => {
@@ -163,7 +163,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'lamp', age: 26, dur: 9, caption: '大統領の葬式の日、街灯に登って下りられなくなる。新聞の\n写真では、ひざから上が切れていた。',
+    id: 'lamp', age: 26, dur: 9, caption: '葬式の日、街灯から下りられない。\n新聞では、ひざから上が切れていた。',
     sky: '#d8c6a0', ground: '#8f7a66', groundY: 216, ink: LIGHT, width: 7, line: (_, v) => frame(v, LAMP),
     under: (ctx, _, a, v) => { ctx.globalAlpha = a; box(ctx, -wide(v), -v.hh - 420, wide(v) * 2, 2000, 0, '#d8c6a0'); for (let i = -6; i < 7; i++) { const h = 300 + rand(i + 30) * 240; box(ctx, i * 190 - 90, 216 - h, 184, h, 0, ['#bfa67e', '#b19570', '#c9b48e'][(i + 9) % 3]!); for (let r = 0; r < 5; r++) for (const q of [26, 78, 130]) box(ctx, i * 190 - 90 + q, 240 - h + r * 72, 28, 42, 1, '#8b765b'); } box(ctx, LAMP[0], LAMP[1], LAMP[2] - LAMP[0], LAMP[3] - LAMP[1], 0, 'rgba(255,248,220,0.18)'); },
     over: (ctx, t, a, v) => {
@@ -176,7 +176,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'cutter', age: 28, dur: 9, caption: '死ぬ役の名簿で、二百六番になる。フィルムを切る係の人が\n顔を知っていた。「毎回、あなたのところで切るので」',
+    id: 'cutter', age: 28, dur: 9, caption: 'フィルムを切る人が、顔を知っていた。\n「毎回、あなたのところで切るので」',
     sky: '#8fb0a0', ground: '#6f5a4c', groundY: 214, ink: LIGHT, width: 7, line: (_, v) => frame(v, CELL),
     under: (ctx, t, a, v) => {
       ctx.globalAlpha = a; room(ctx, v, 214, '#94b3a4', '#6f5a4c'); const move = Math.floor(clamp01((t - 1.9) / 6) * 5) * 248 + ramp((t - 1.9) % 1.2, 0, 0.35) * 248 * (t > 1.9 && t < 7.9 ? 1 : 0) - 124;
@@ -190,7 +190,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'six', age: 30, dur: 8.6, caption: 'ハムディが十年で兵隊をやめる。朝の六時、だれもいない路地に\n立つ友だちに「二百六」と名のって並んだ。', enter: [0, 420],
+    id: 'six', age: 30, dur: 8.6, caption: '友だちが十年で兵隊をやめる。\nだれもいない路地に、並んで立った。', enter: [0, 420],
     sky: '#a9a7b6', ground: '#6e6470', groundY: 210, ink: LIGHT, width: 6, line: (_, v) => flat(v, 210),
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; alley(ctx, v, 210, { wall: ['#8f8598', '#837a90', '#9b91a0', '#7a7288'], shutter: '#596a78', lamp: '#4b5264', ground: '#6e6470' }); ctx.globalAlpha = a * ramp(t, 3, 8) * 0.5; poly(ctx, [[-wide(v), -v.hh - 400], [wide(v), -v.hh - 400], [wide(v), -330], [-wide(v), -120]], '#f0b47c'); },
     over: (ctx, t, a) => {
@@ -199,7 +199,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'both', age: 30, dur: 8.8, caption: 'サミーハと結婚する。写真屋が「動くな」と言った。\n写真には二人とも顔があった。「切るところがない」',
+    id: 'both', age: 30, dur: 8.8, caption: 'サミーハと結婚する。写真には\n二人とも顔。「切るところがない」',
     sky: '#d79a78', ground: '#8f5f52', groundY: 214, ink: LIGHT, width: 8, line: (_, v) => frame(v, BOTH),
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; room(ctx, v, 214, '#d79a78', '#8f5f52'); for (let r = 0; r < 2; r++) for (let i = 0; i < 40; i++) { const x = -wide(v) + i * 66; disc(ctx, x, -330 + r * 70 + Math.sin(i * 0.55 + r) * 34, 8, ['#ffd98a', '#fff4d6', '#f08c5a'][i % 3]!); } box(ctx, BOTH[0], BOTH[1], BOTH[2] - BOTH[0], BOTH[3] - BOTH[1], 0, 'rgba(255,248,220,0.3)'); void t; },
     over: (ctx, t, a, v) => {
@@ -210,7 +210,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'baba', age: 32, dur: 9, caption: '一歳の娘と映画館へ行く。未亡人の部屋の壁に写真が映ると、\n娘が指をさして「父さん」とよんだ。', enter: [0, -420],
+    id: 'baba', age: 32, dur: 9, caption: '映画の壁の写真を、\n一歳の娘が指さした。「父さん」', enter: [0, -420],
     sky: '#1b1828', ground: '#120f1b', groundY: 190, ink: LIGHT, width: 6, line: (_, v) => frame(v, FILM),
     under: (ctx, _, a, v) => { ctx.globalAlpha = a; box(ctx, -wide(v), -v.hh - 420, wide(v) * 2, 2400, 0, '#1b1828'); for (const s of [-1, 1]) for (let i = 0; i < 5; i++) box(ctx, s * (400 + i * 92) - 40, -v.hh - 400, 66, v.hh + 560, 0, i % 2 ? '#5a2230' : '#6d2a38'); const [x0, y0, x1, y1] = FILM; box(ctx, x0, y0, x1 - x0, y1 - y0, 0, '#a59d92'); for (let i = 0; i < 9; i++) box(ctx, x0 + 14 + i * 76, y0, 22, y1 - y0, 0, '#999187'); ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.clip(); husband(ctx, [40, -352, 214, -140]); ctx.strokeStyle = '#3c3638'; ctx.lineWidth = 9; ctx.strokeRect(40, -352, 174, 212); person(ctx, { ...LOOKS.widow, skin: '#cfc6b8', x: -170, y: 0, h: 330, face: 1, near: [9, -60], nod: 0.28, shut: 1, t: 2 }); ctx.restore(); },
     over: (ctx, t, a, v) => {
@@ -221,13 +221,13 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'neighbour', age: 43, dur: 8.8, caption: 'ナジュマが、父を「近所の人」だと友だちに言う。\nワギーフはその役をやった。帽子を取って、天気の話。',
+    id: 'neighbour', age: 43, dur: 8.8, caption: '娘が、父を「近所の人」だと言う。\nその役をやった。天気の話。',
     sky: '#d9b07a', ground: '#a37b58', groundY: 210, ink: LIGHT, width: 6, line: (_, v) => flat(v, 210),
     under: (ctx, _, a, v) => { ctx.globalAlpha = a; alley(ctx, v, 210); },
     over: (ctx, t, a) => { ctx.globalAlpha = a; for (const [i, x] of [[1, -330], [6, -226]] as const) person(ctx, { ...extra(i), head: i === 1 ? 'tail' : 'bob', hair: '#1d1412', cut: 'dress', grown: 0.5, x, y: 238, h: 318, face: 1, near: [9, -52], smile: 0.4, sing: talk(t, 6.4, 7.6, 7) * (i === 1 ? 1 : 0), t }); person(ctx, { ...LOOKS.najma12, x: -112, y: 242, h: 322, face: 1, near: [7, -46], far: [4, -44], nod: 0.2 * ramp(t, 3.6, 4.2), smile: -0.4, t }); tips(ctx, t, trip(t, [0.6, 3.2], [560, 130], 386, 13.5), 3.5, 0); },
   },
   {
-    id: 'quake', age: 48, dur: 9, caption: '大きな地震。血の色の衣装のまま走って帰る。「きょうは、\nよく晴れて」と言いかけると、「父さん」と娘がさけんだ。', enter: [0, 0],
+    id: 'quake', age: 48, dur: 9, caption: '地震。衣装の血のまま走って帰る。\n「きょうは、よく晴れて」「父さん」', enter: [0, 0],
     sky: '#c9ad86', ground: '#8d7057', groundY: 210, ink: LIGHT, width: 6, line: (_, v) => [[-wide(v), 210], [-300, 210], [-286, 196], [-270, 222], [-250, 210], [190, 210], [204, 226], [222, 200], [240, 210], [wide(v), 210]],
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; alley(ctx, v, 210, { wall: ['#c6a67c', '#b88f6d', '#cbb48f', '#ae8767'], ground: '#8d7057' }); ctx.strokeStyle = '#4a342c'; ctx.lineWidth = 6; ctx.beginPath(); for (const [x, y] of [[250, -500], [226, -330], [262, -210], [234, -60], [256, 60], [238, 206]] as const) ctx.lineTo(x, y); ctx.stroke(); for (let i = 0; i < 18; i++) { const s = 16 + rand(i) * 40; poly(ctx, [[300 + rand(i + 5) * 260, 214], [300 + rand(i + 5) * 260 + s, 214 - s * 0.7], [330 + rand(i + 5) * 260 + s, 218]], ['#b88f6d', '#9a7658', '#cbb48f'][i % 3]!); } for (let i = 0; i < 12; i++) { ctx.globalAlpha = a * 0.16; disc(ctx, -500 + i * 100 + Math.sin(t * 0.3 + i) * 30, 170 - rand(i) * 130 - t * 6, 60 + rand(i + 3) * 70, '#efe0c4'); } },
     over: (ctx, t, a) => {
@@ -236,7 +236,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'video', age: 51, dur: 9.4, caption: '切ったところばかりをつないだ古いフィルムを、ビデオにする。\nせりふを言うところは、溶けてなくなっていた。', enter: [0, -420],
+    id: 'video', age: 51, dur: 9.4, caption: '切ったところばかりのフィルム。\nせりふは、溶けてなくなっていた。', enter: [0, -420],
     sky: '#4a5a66', ground: '#54433f', groundY: 214, ink: LIGHT, width: 8, line: (_, v) => frame(v, SET), gap: (t) => (t > 4.4 ? [0.42, 0.11 * ramp(t, 4.4, 4.8) * (1 - ramp(t, 6.2, 6.6))] : undefined),
     under: (ctx, t, a, v) => {
       ctx.globalAlpha = a; room(ctx, v, 214, '#566a74', '#54433f'); box(ctx, -170, 2, 400, 24, 4, WOOD); for (const q of [-150, 196]) box(ctx, q, 26, 16, 190, 2, WOOD); const burn = t > 4.4 && t < 6.4;
@@ -251,7 +251,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'eclipse', age: 55, dur: 8.6, caption: '太陽がかける日、外へ出るなと役所が言う。大通りのまん中を\n歩いた。どの窓も紙でふさいであった。',
+    id: 'eclipse', age: 55, dur: 8.6, caption: '', silent: '太陽がかける日、だれもいない大通りのまん中を歩く',
     sky: '#6f7488', ground: '#5d5866', groundY: 90, ink: LIGHT, width: 5, line: (_, v) => flat(v, 90),
     under: (ctx, t, a, v) => {
       ctx.globalAlpha = a; box(ctx, -wide(v), -v.hh - 420, wide(v) * 2, v.hh + 510, 0, '#7a7f94'); disc(ctx, 0, -330, 52, '#ffedb0'); disc(ctx, lerp(-44, -14, clamp01(t / 9)), -340, 50, '#565b70');
@@ -261,7 +261,7 @@ const shots: Shot[] = [
     over: (ctx, t, a) => { ctx.globalAlpha = a; const k = clamp01((t - 0.8) / 8); const h = lerp(210, 400, k); person(ctx, { ...LOOKS.late, x: Math.sin(t * 1.4) * 4, y: lerp(168, 256, k), h, face: 1, walk: t * 4.2, going: 0.5, stride: 6, near: [lerp(8, 17, Math.max(0, Math.sin(t * 1.3))), -46 - 34 * Math.max(0, Math.sin(t * 1.3))], far: [-8 * Math.cos(t * 1.1), -44], nod: -0.06, smile: 0.8, tone: '#2c2e44', dim: 0.16, t }); },
   },
   {
-    id: 'king', age: 62, dur: 9, caption: '駅前の古い王の像が引っこす。その前を十時間歩いた。\nカメラは王の顔ばかり。妻は、あなたの足は映っていたと言う。', enter: [420, 0],
+    id: 'king', age: 62, dur: 9, caption: '王の像が引っこす。前を十時間歩いた。\nカメラは、王の顔ばかり。', enter: [420, 0],
     sky: NIGHT, ground: '#2d2c3c', groundY: 206, ink: LIGHT, width: 7, line: (t, v) => { const x = lerp(-60, 50, clamp01(t / 9)); return [[-wide(v), 206], [KING[0] + x, 206], [KING[0] + x, KING[1]], [KING[2] + x, KING[1]], [KING[2] + x, KING[3]], [KING[0] + x, KING[3]], [KING[0] + x, 206], [wide(v), 206]]; },
     under: (ctx, t, a, v) => {
       ctx.globalAlpha = a; box(ctx, -wide(v), -v.hh - 420, wide(v) * 2, 2000, 0, NIGHT); for (let i = -7; i < 8; i++) { const h = 240 + rand(i + 70) * 260; box(ctx, i * 180 - 80, 206 - h, 172, h, 0, ['#252b46', '#2b3150', '#20263e'][(i + 9) % 3]!); for (let q = 0; q < 14; q++) if (rand(i * 20 + q) > 0.45) box(ctx, i * 180 - 60 + (q % 3) * 50, 230 - h + Math.floor(q / 3) * 56, 24, 30, 1, '#e8b765'); } box(ctx, -wide(v), 206, wide(v) * 2, 1200, 0, '#2d2c3c');
@@ -273,7 +273,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'grandson', age: 65, dur: 9, caption: '孫のユースフに、撃たれて倒れるのを教える。何度教えても、\nユースフは倒れるほうをやらない。走ってきて起こす。', enter: [0, 420],
+    id: 'grandson', age: 65, dur: 9, caption: '', silent: '孫のユースフに倒れ方を教える。ユースフは走ってきて起こす', enter: [0, 420],
     sky: '#d9b07a', ground: '#a37b58', groundY: 210, ink: LIGHT, width: 6, line: (_, v) => flat(v, 210),
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; alley(ctx, v, 210); box(ctx, -470, -60, 210, 270, 4, '#4c3428'); shirts(ctx, -450, -30, 4, 46, 0.8, t); chair(ctx, 330, 214, -1); },
     over: (ctx, t, a) => {
@@ -283,7 +283,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'ship', age: 77, dur: 9, caption: '大きな船が運河で横になる。白い背広で中継のうしろを三度\n横切った。何の役かと聞かれ「生きている人だ」。',
+    id: 'ship', age: 77, dur: 9, caption: '大きな船の中継を、三度横切った。\n何の役かと聞かれ「生きている人だ」',
     sky: '#a9cfd6', ground: SAND, groundY: 130, ink: LIGHT, width: 8, line: (_, v) => frame(v, NEWS),
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; box(ctx, -wide(v), -v.hh - 420, wide(v) * 2, 2000, 0, '#b4d6da'); box(ctx, -wide(v), 60, wide(v) * 2, 110, 0, '#3f8f9b'); for (let i = 0; i < 26; i++) box(ctx, ((rand(i) * 2 - 1) * wide(v) + t * 6), 76 + rand(i + 8) * 40, 60, 4, 2, 'rgba(255,255,255,0.4)'); crossways(ctx, v, 84); box(ctx, -wide(v), 130, wide(v) * 2, 1200, 0, SAND); },
     over: (ctx, t, a, v) => {
@@ -293,7 +293,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'nine', age: 79, dur: 9.6, caption: '孫のユースフが、祖父の映ったところだけをつなぐ。六十四年で\n九分。いすを引いて、もう一度はじめからかけさせた。', enter: [0, -420],
+    id: 'nine', age: 79, dur: 9.6, caption: '映ったところだけをつなぐ。\n六十四年で、九分。', enter: [0, -420],
     sky: '#2b2a40', ground: '#33293a', groundY: 214, ink: LIGHT, width: 8, line: (_, v) => frame(v, NINE),
     under: (ctx, t, a, v) => {
       ctx.globalAlpha = a; room(ctx, v, 214, '#34334c', '#33293a'); ctx.save(); ctx.globalAlpha = a * 0.16; poly(ctx, [[NINE[2], NINE[1]], [NINE[2], NINE[3]], [420, 240], [420, -200]], '#cfe0ff'); ctx.restore(); box(ctx, -440, -32, 380, 20, 4, WOOD); for (const q of [-420, -90]) box(ctx, q, -14, 14, 230, 2, WOOD); const n = t > 7.8 ? 0 : Math.floor(clamp01((t - 1.2) / 6.6) * 4.99);
@@ -311,7 +311,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'chair', age: 79, dur: 9.4, caption: '7月の朝、シャツが四十枚来た。二十三枚めにアイロンを踏んで、\n友だちのいすにすわった。ユースフが起こしに行った。',
+    id: 'chair', age: 79, dur: 9.4, caption: '7月の朝、二十三枚めを踏んで、いすに\nすわった。ユースフが起こしに行った。',
     sky: '#e6c492', ground: '#b08a64', groundY: 210, ink: LIGHT, width: 6, glow: { x: -420, y: -260, r: 760, colour: '#fff3cf', a: 0.7 }, line: (_, v) => flat(v, 210),
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; alley(ctx, v, 210, { wall: ['#e2c08e', '#d6a87c', '#e6cea2', '#cd9c74'], shutter: '#6f958c', ground: '#b08a64' }); box(ctx, 120, -150, 380, 360, 4, '#4c3428'); shirts(ctx, 150, -120, 8, 44, 0.9, t * 0.8); footIron(ctx, 330, 226, 300, 0.8); ironHandle(ctx, [280, 60], [300, 160]); },
     over: (ctx, t, a) => {
@@ -383,7 +383,7 @@ function score(): Note[] {
 }
 
 export const wagih: Film = {
-  slug: 'wagih-nassar', title: 'ワギーフの79年', pitch: '映画に顔を出したかった人の一生。線はカメラにうつる四角で、本人はいつも、その外にいます。', born: 1944, still: 36.6,
+  slug: 'wagih-nassar', title: 'ワギーフの79年', pitch: '映画に顔を出したかった人の一生。線はカメラにうつる四角で、本人はいつも、その外にいます。', born: 1944,
   shots: withFaces(withMoves(shots, WAGIH_MOVES), WAGIH_FACES), notes: score(),
   air: { soles: { insects: 0.5, tape: 0.3 }, baba: { tape: 0.4 }, video: { tape: 0.6 }, king: { hum: 0.4 }, ship: { sea: 0.4 }, six: { insects: 0.2 }, nine: { insects: 0.2 } },
 };

@@ -270,7 +270,7 @@ for (const path of paths) {
   } else if (path === '/games/') {
     const wide = await browser.newPage({ viewport: { width: 1240, height: 1200 }, colorScheme: 'light' });
     await wide.goto(site + path);
-    await wide.addStyleTag({ content: '.board{margin:0!important}.pb{gap:8px!important;background:#fff;grid-template-columns:repeat(6,1fr)!important}.pb-big{grid-area:auto!important}.pb-title,.pb-end,.pb-marks,.record,.gf{display:none!important}.site-header,astro-dev-toolbar{display:none!important}' });
+    await wide.addStyleTag({ content: '.board{margin:0!important}.pb{gap:8px!important;background:#fff;grid-template-columns:repeat(6,1fr)!important}.pb li{grid-area:auto!important}.pb-title,.pb-end,.pb-marks,.record,.gf{display:none!important}.site-header,astro-dev-toolbar{display:none!important}' });
     await wide.waitForTimeout(1500);
     const shot = await wide.locator('.pb').first().screenshot();
     await wide.close();

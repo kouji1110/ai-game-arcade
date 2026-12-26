@@ -188,6 +188,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
   import { DAILY_GAMES, dailyKey, dailyPick, parseDays, shiftYmd } from '../../lib/daily';
   import { addMark, compareLine, markBefore, markOf, markText, parseDayMark, parseMarks, weekCells } from '../../lib/day-marks';
   import { DAYS_KEY } from '../../lib/storage-keys';
+  import { PLAYED_KEY, parsePlayed } from '../../lib/played';
   import { jstDayKey } from '../../lib/artworks';
   import { keepShot, readShots } from '../../scripts/album-store';
   import { gameZoom } from '../../lib/game-zoom';
@@ -641,6 +642,17 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       if (picks && head && head.nextElementSibling !== picks) head.after(picks);
       document.querySelector('.game-title')?.after(...document.querySelectorAll('[data-day-line], [data-day-week], [data-album-line]'));
     };
+    /** あなたの部屋 hangs what was played here. */
+    const markPlayed = () => {
+      if (!slug) return;
+      try {
+        const all = parsePlayed(localStorage.getItem(PLAYED_KEY));
+        all[slug] = jstDayKey(new Date());
+        localStorage.setItem(PLAYED_KEY, JSON.stringify(all));
+      } catch {
+        /* no storage: nothing to hang */
+      }
+    };
     /** きのうの自分とくらべる: kept when the day's puzzle ends; what is better is said over the result. */
     const keepDay = (data: unknown) => {
       const mark = parseDayMark(data, shareSlug);
@@ -686,6 +698,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       root.classList.remove('game-open');
       const done = refocus && title && (played || performance.now() - openedAt > 30_000);
       if (done) {
+        markPlayed();
         nextUp();
         const under = document.querySelector<HTMLElement>('.site-header')?.offsetHeight ?? 0;
         scrollTo({ top: scrollY + title.getBoundingClientRect().top - under - 16, behavior: 'instant' });
@@ -858,6 +871,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       lastImage = parseResultImage(event.data);
       refreshShare();
       keepDay(event.data);
+      markPlayed();
       played = true;
       if (lastImage)
         void keepShot(shareSlug, text, lastImage).then((kept) => {

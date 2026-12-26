@@ -61,8 +61,15 @@ onPage('album', (signal) => {
   };
   const render = () => {
     const every = readShots();
-    // Those in a frame hang above.
-    const list = every.filter((s) => !empty.has(s.wish ?? ''));
+    // With photographs one's own come first, all of them and large; the frames still empty follow, small.
+    const mine = every.length > 0;
+    root.classList.toggle('has-shots', mine);
+    const [wishSec, daySec] = [root.querySelector('[data-album-wish]')!, root.querySelector('[data-album-mine]')!];
+    if ((wishSec.compareDocumentPosition(daySec) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0 === mine) {
+      if (mine) wishSec.before(daySec);
+      else daySec.before(wishSec);
+    }
+    const list = every;
     let filled = 0;
     for (const [id, link] of empty) {
       const li = root.querySelector(`[data-wish="${id}"]`)!;
@@ -72,10 +79,7 @@ onPage('album', (signal) => {
       if (s) filled++;
     }
     root.querySelector('[data-album-count]')!.textContent = filled === empty.size ? `${empty.size}枚ぜんぶ撮れました` : filled ? `${empty.size}枚のうち${filled}枚撮れました` : `${empty.size}枚。まだどれも空です`;
-    // A picture that was not one of the sixteen lies below them: say so up here.
-    const down = root.querySelector<HTMLElement>('[data-album-down]')!;
-    down.hidden = !list.length;
-    down.textContent = `そのほかの写真は${list.length}枚 ↓`;
+    root.querySelector('[data-album-mine] h2')!.textContent = mine ? '撮った写真' : 'そのほかの写真';
     root.querySelector('[data-album-all]')!.textContent = list.length ? `${list.length}枚` : '';
     more.hidden = all || list.length <= FIRST;
     if (!list.length) return box.replaceChildren(none);
@@ -90,7 +94,7 @@ onPage('album', (signal) => {
         const ul = document.createElement('ul');
         for (const s of now) {
           const li = document.createElement('li');
-          li.append(button(s, games[s.slug]?.title ?? ''));
+          li.append(button(s, nameOf(s)));
           ul.append(li);
         }
         sec.append(Object.assign(document.createElement('h3'), { textContent: dayLabel(day) }), ul);

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { showings } from '../lib/eiga';
+import { FILMS } from '../lib/film';
 import { filmPath, filmPosterPath, livesPath, paradePath } from '../lib/paths';
 import { pic, picAt } from '../lib/pic';
 
@@ -10,7 +11,7 @@ import { pic, picAt } from '../lib/pic';
  */
 const base = import.meta.env.BASE_URL;
 const all = showings();
-const data = all.map((f) => ({ slug: f.slug, title: f.title, say: f.say, secs: f.secs, href: filmPath(base, f.slug), still: picAt(f.still, 1000) }));
+const data = all.map((f) => ({ slug: f.slug, title: f.title, say: f.say, secs: f.secs, href: filmPath(base, f.slug), still: picAt(f.still, 1000), scenes: FILMS[f.slug].shots.map((x) => (x.age === undefined ? '' : picAt(`/films/scenes/${f.slug}/${x.id}.jpg`, 640).split('?v=')[1] ?? '')) }));
 
 /** It goes with the head, down into the shoulders, so that no head comes off when it leans. */
 const NECK = '<path d="M-13-36h26v46h-26z"/>';

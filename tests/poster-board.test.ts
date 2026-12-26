@@ -1,35 +1,45 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { BOARD_COLUMNS, FEW_COLUMNS, bigSpots, endSpans } from '../src/lib/poster-board';
+import { BOARD_COLUMNS, FEW_COLUMNS, FOLD, planWall } from '../src/lib/poster-board';
 
 /** Pastes the wall as a browser does with `grid-auto-flow: dense` and gives back the rows. */
-function paste(count: number, columns: number): boolean[][] {
-  const big = new Set(bigSpots(count));
+function paste(count: number, columns: number): { rows: boolean[][]; endRow: number } {
+  const { big, end } = planWall(count, columns);
   const rows: boolean[][] = [];
-  const free = (r: number, c: number, s: number) => c + s <= columns && [...Array(s * s).keys()].every((k) => !rows[r + Math.floor(k / s)]?.[c + (k % s)]);
-  const sheets = [1, ...Array.from({ length: count }, (_, i) => (big.has(i) ? 2 : 1))];
-  for (const s of sheets) {
+  let endRow = -1;
+  const sheets = [[1, 1], ...Array.from({ length: count }, (_, i) => (big.includes(i) ? [2, 2] : [1, 1])), [end, 1]];
+  for (const [w, h] of sheets) {
     for (let at = 0; ; at++) {
       const [r, c] = [Math.floor(at / columns), at % columns];
-      if (!free(r, c, s)) continue;
-      for (let k = 0; k < s * s; k++) (rows[r + Math.floor(k / s)] ??= Array(columns).fill(false))[c + (k % s)] = true;
+      const cells = [...Array(w * h).keys()].map((k) => [r + Math.floor(k / w), c + (k % w)]);
+      if (c + w > columns || cells.some(([y, x]) => rows[y]?.[x])) continue;
+      for (const [y, x] of cells) (rows[y] ??= Array(columns).fill(false))[x] = true;
+      endRow = r;
       break;
     }
   }
-  return rows;
+  return { rows, endRow };
 }
 
 describe('the wall of posters', () => {
-  it('has no hole before its last row, however many games hang and however wide it is', () => {
+  it('ends straight, with no hole anywhere, however many games hang and however wide it is', () => {
     for (const columns of [...BOARD_COLUMNS, ...FEW_COLUMNS])
-      for (let count = 1; count <= ((FEW_COLUMNS as readonly number[]).includes(columns) ? 6 : 90); count++) {
-        const rows = paste(count, columns);
-        expect(rows.slice(0, -1).every((row) => row.every(Boolean)), `${count} games, ${columns} wide`).toBe(true);
-        const last = rows.at(-1)!;
-        const taken = last.filter(Boolean).length;
-        expect(last.lastIndexOf(true) + 1, `${count} games, ${columns} wide`).toBe(taken);
-        expect(endSpans(count + 1 + bigSpots(count).length * 3)[columns]).toBe(taken === columns ? columns : columns - taken);
+      // Fewer than seven hang in the columns of their own.
+      for (let count = (FEW_COLUMNS as readonly number[]).includes(columns) ? 1 : 7; count <= ((FEW_COLUMNS as readonly number[]).includes(columns) ? 6 : 120); count++) {
+        const { rows, endRow } = paste(count, columns);
+        const at = `${count} games, ${columns} wide`;
+        expect(rows.every((row) => Array.from({ length: columns }, (_, i) => row[i]).every(Boolean)), at).toBe(true);
+        expect(endRow, at).toBe(rows.length - 1);
+        // The way on is a sheet or a few, never a long empty strip.
+        expect(planWall(count, columns).end, at).toBeLessThanOrEqual(3);
       }
+  });
+
+  it('keeps the folded wall of a phone full above its button', () => {
+    for (let count = FOLD + 1; count <= 60; count++) {
+      const cells = 1 + FOLD + planWall(count, 3).big.filter((i) => i < FOLD).length * 3;
+      expect(cells % 3, `${count} games`).toBe(0);
+    }
   });
 
   it('is as wide in the styles as it is counted here', () => {

@@ -50,7 +50,7 @@ const shots: Shot[] = [
     over: (ctx, t, a) => { ctx.globalAlpha = a; const go = lerp(-420, 330, clamp01(t / 7.4)); oldCar(ctx, go, 206 + Math.sin(t * 13) * 0.8, 0.36, () => { person(ctx, { ...LOOKS.father, x: 110, y: -80, h: 270, sit: true, face: 1, near: [20, -30], t }); }); },
   },
   {
-    id: 'born', age: 0, dur: 8.6, caption: '3月、イスタンブールで生まれる。父は乗合タクシーの運転手。\n祖母は泣き声に「この子は黙らない」と言った。', enter: [0, -420],
+    id: 'born', age: 0, dur: 8.6, caption: 'イスタンブールで生まれる。\n祖母は「この子は黙らない」と言った。', enter: [0, -420],
     sky: PLASTER, ground: '#8f5f42', groundY: 214, ink: PENCIL, width: 6, line: (_, v) => row(v, 96),
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; wall(ctx, v, PLASTER, 214); box(ctx, 214, -330, 200, 230, 3, '#f3e8cc'); box(ctx, 226, -318, 176, 206, 0, '#a9cfcf'); shore(ctx, { ...v, hw: 0 } as View, -1000, '#a9cfcf', 0); ctx.save(); ctx.beginPath(); ctx.rect(226, -318, 176, 206); ctx.clip(); box(ctx, 200, -170, 260, 80, 0, STRAIT); shore(ctx, v, -166, '#7d9f8c', 0.5); ctx.restore(); box(ctx, 310, -318, 8, 206, 0, '#f3e8cc'); },
     over: (ctx, t, a) => {
@@ -63,7 +63,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'enough', age: 3, dur: 8.6, caption: '父の車で、客が「おつりが足りない」と言う。\n三歳のセヴィムは父より先に「足りてる」と言い返した。',
+    id: 'enough', age: 3, dur: 8.6, caption: '「おつりが足りない」と客。\n「足りてる」と、三歳が言った。',
     sky: '#d9dfcf', ground: '#5b5a60', groundY: 214, ink: PENCIL, width: 6, line: (_, v) => row(v, 214),
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; for (let i = -6; i < 8; i++) { const x = i * 176 - ((t * 46) % 176); const h = 330 + rand(i + 20) * 170; box(ctx, x, 214 - h, 168, h, 0, ['#d8b27a', '#cf8f6c', '#b9b795', '#e0c79a'][(i + 8) % 4]!); for (let r = 0; r < 3; r++) for (const q of [24, 98]) box(ctx, x + q, 214 - h + 34 + r * 104, 44, 62, 2, '#6e7f80'); } road(ctx, v, 206); },
     over: (ctx, t, a) => {
@@ -74,7 +74,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'book', age: 9, dur: 8.8, caption: '九歳から、言い合った相手を帳面に書き、勝つと丸をつけた。\n丸は四十一。丸のない三つは全部、祖母だった。', enter: [0, 420],
+    id: 'book', age: 9, dur: 8.8, caption: '言い合った相手を書き、勝つと丸。\n丸のない三つは、全部祖母だった。', enter: [0, 420],
     sky: PAPER, ground: PAPER, groundY: 400, ink: PENCIL, width: 7,
     line: (t, v) => row(v, 178, [[-190, 112 * ramp(t, 5.4, 6.2), 34 * ramp(t, 5.4, 6.2)]]),
     under: (ctx, _, a, v) => { ctx.globalAlpha = a; page(ctx, v, 84, 178); },
@@ -87,7 +87,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'bridge', age: 12, dur: 8.8, caption: '海峡にはじめての橋がかかる。歩いて渡り、まん中で母と\n言い合った。丸をつけるか一晩まよい、つけなかった。',
+    id: 'bridge', age: 12, dur: 8.8, caption: '', silent: '海峡に、はじめての橋。まん中で、母と言い合う',
     sky: '#9ccfd0', ground: STRAIT, groundY: 176, ink: PENCIL, width: 8, glow: { x: 340, y: -260, r: 560, colour: '#fff3cf', a: 0.7 }, line: (_, v) => row(v, 122),
     under: (ctx, t, a, v) => {
       ctx.globalAlpha = a; shore(ctx, v, 178, '#6c9a86', 1.3); sea(ctx, v, 174, 1000, STRAIT, t); ctx.strokeStyle = '#dfe6de'; ctx.lineWidth = 7; const T = v.hw > 600 ? 520 : 360; const f = (x: number) => (Math.abs(x) < T ? -366 + 420 * (1 - (x / T) ** 2) : -366 + (Math.abs(x) - T) * 0.9); ctx.beginPath(); for (let x = -wide(v); x <= wide(v); x += 12) ctx.lineTo(x, Math.min(122, f(x))); ctx.stroke(); ctx.lineWidth = 2.5; for (let x = -wide(v); x < wide(v); x += 44) { ctx.beginPath(); ctx.moveTo(x, Math.min(122, f(x))); ctx.lineTo(x, 122); ctx.stroke(); }
@@ -100,7 +100,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'white', age: 16, dur: 9, caption: '5月1日、兄が帰らない。祖母と朝まで小声で言い合った。\n兄は片方だけの靴で帰る。帳面のその行には、名前もない。', enter: [0, 0],
+    id: 'white', age: 16, dur: 9, caption: '5月1日、兄が帰らない。\n祖母と朝まで、小声で言い合った。', enter: [0, 0],
     sky: '#4b4a5c', ground: '#7a4838', groundY: 214, ink: CHALK, width: 7, line: (_, v) => row(v, 20),
     gap: (t) => [0.5, 0.13 * ramp(t, 5.8, 7)],
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; kitchen(ctx, v, 214, '#5a566a', `rgb(${Math.round(lerp(18, 128, ramp(t, 5, 8.6)))},${Math.round(lerp(26, 150, ramp(t, 5, 8.6)))},${Math.round(lerp(48, 170, ramp(t, 5, 8.6)))})`, 1); },
@@ -114,7 +114,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'fire', age: 18, dur: 8.6, caption: '沖で油の船が燃えている。灯油の列で、眼鏡の学生が言った。\n「あれは、この缶で五百万杯くらいです」', enter: [420, 0],
+    id: 'fire', age: 18, dur: 8.6, caption: '沖で、油の船が燃える。学生が言う。\n「灯油の缶で、五百万杯くらいです」', enter: [420, 0],
     sky: '#5b4250', ground: '#4c4248', groundY: 160, ink: CHALK, width: 7, glow: { x: 250, y: -40, r: 620, colour: '#ff9a3c', a: 0.75 }, line: (_, v) => row(v, 160),
     under: (ctx, t, a, v) => {
       ctx.globalAlpha = a; for (let i = 0; i < 16; i++) { const k = (t * 0.06 + i / 16) % 1; disc(ctx, 250 - k * 760 + Math.sin(i * 3) * 30, -110 - k * 330 - rand(i) * 40, 40 + k * 150, `rgba(38,28,38,${0.55 * (1 - k * 0.6)})`); }
@@ -130,7 +130,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'about', age: 20, dur: 8.6, caption: 'その人は時計屋だった。どれが正しい時刻かと聞くと\n「どれもだいたい」と言う。丸をつけるか、分からない。',
+    id: 'about', age: 20, dur: 8.6, caption: 'どれが正しい時刻かと聞くと、\n「どれもだいたい」と時計屋は言う。',
     sky: '#c8a875', ground: '#8f5f42', groundY: 214, ink: PENCIL, width: 7,
     line: (t, v) => { const k = Math.max(0, Math.sin((t - 4.4) * 1.9)) * ramp(t, 4.4, 4.8); return row(v, 40, [[196, 116 * k]]); },
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; wall(ctx, v, '#c8a875', 214); clocks(ctx, t, 10 * 60 + 9); named(ctx, '眼鏡', 376, 4, ramp(t, 4, 4.4)); },
@@ -141,7 +141,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'foot', age: 21, dur: 9, caption: '結婚の式で先に足をふむと、家で強くなるという。\nにげる足を、兄が机の下でつかんだ。帳面に、夫の名前と丸。', enter: [0, 420],
+    id: 'foot', age: 21, dur: 9, caption: '式で先に足をふむと、家で強い。\nにげる足を、兄がつかんだ。', enter: [0, 420],
     sky: '#d8cdb4', ground: '#8a6a58', groundY: 214, ink: PENCIL, width: 8, line: (t, v) => { const k = ramp(t, 6.9, 7.6); return row(v, 40, [[92, 118 * k]]); },
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; wall(ctx, v, '#d8cdb4', 214, '#8a6a58'); for (const x of [-420, 330]) { box(ctx, x, -350, 96, 210, 3, '#f3e8cc'); box(ctx, x + 10, -340, 76, 190, 0, '#a9cfcf'); } box(ctx, -34, -372, 68, 90, 3, '#8b5a3a'); box(ctx, -26, -364, 52, 74, 0, RED); disc(ctx, -2, -327, 13, CHALK); disc(ctx, 3, -327, 10, RED); named(ctx, 'ムラト', 92, -228, ramp(t, 6.8, 7.1)); },
     over: (ctx, t, a) => {
@@ -153,7 +153,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'plate', age: 26, dur: 9, caption: '祖母が亡くなる。帳面には、丸をつけて、消したあと。\n「静かだね」と母が言い、セヴィムは何も言えず、皿を割った。', enter: [0, -420],
+    id: 'plate', age: 26, dur: 9, caption: '祖母が亡くなる。「静かだね」と母。\n何も言えず、皿を割った。', enter: [0, -420],
     sky: '#6f6a78', ground: '#7a4838', groundY: 214, ink: CHALK, width: 7,
     line: (t, v) => { const k = ramp(t, 2, 2.8) * (1 - ramp(t, 3.4, 4.2)); return row(v, 20, [[214, 124 * k]]); },
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; kitchen(ctx, v, 214, '#7c7686', '#8795a3', 0.8); named(ctx, 'おばあちゃん', 214, -104, ramp(t, 1.7, 2.1), CHALK, 33); const k = ramp(t, 3.2, 4); if (k > 0) { ctx.globalAlpha = a * k * 0.2; circled(ctx, 214, -104, 124, 124, 1, CHALK, 13); } },
@@ -166,7 +166,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'queue', age: 28, dur: 9, caption: '父の車を継ぐ。乗り場に女の運転手はいない。男たちが列に\n入れないので、出口に車を横に止めて、弁当を食べた。',
+    id: 'queue', age: 28, dur: 9, caption: '父の車を継ぐ。列に入れてもらえず、\n出口をふさいで弁当を食べた。',
     sky: '#cfd8cd', ground: '#6b686c', groundY: 160, ink: PENCIL, width: 7, line: (_, v) => row(v, 118),
     under: (ctx, _, a, v) => { ctx.globalAlpha = a; for (let i = -4; i < 5; i++) { box(ctx, i * 262, -420 + (i % 2) * 60, 254, 600, 0, ['#d9b684', '#c5a78c', '#b7bd9f'][(i + 6) % 3]!); for (let r = 0; r < 2; r++) for (const q of [30, 104, 178]) box(ctx, i * 262 + q, -350 + r * 130, 46, 76, 2, '#70828a'); } road(ctx, v, 128, '#6b686c'); for (const [i, x] of [470, 700, 930, -900].entries()) oldCar(ctx, x, 176, 0.62, undefined, ['#a8553a', '#4c6a8c', '#8b8453', '#6b5a77'][i]!); },
     over: (ctx, t, a) => {
@@ -175,7 +175,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'hanna', age: 30, dur: 8.8, caption: '革の店で、北から来たハンナと一時間、値段を言い合う。\nいちばん大きい丸をつけた。上着が一着、足りない。', enter: [0, 420],
+    id: 'hanna', age: 30, dur: 8.8, caption: '北から来たハンナと、一時間。\nいちばん大きい丸。上着が一着、足りない。', enter: [0, 420],
     sky: '#b98a5c', ground: '#6b4634', groundY: 214, ink: CHALK, width: 9, line: (t, v) => row(v, 56, [[150, 172 * ramp(t, 5.2, 6.2)]]),
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; wall(ctx, v, '#b98a5c', 214, '#6b4634'); box(ctx, -wide(v), -352, wide(v) * 2, 8, 0, '#4a3026'); for (let i = -7; i < 8; i++) jacket(ctx, i * 128 + 30, -326, 0.9, ['#5a3424', '#2f2a2c', '#8a4a2c', '#6e2f2a'][(i + 8) % 4]!, (rand(i + 9) - 0.5) * 0.06); named(ctx, 'ハンナ', 404, -60, ramp(t, 5, 5.3), CHALK); },
     over: (ctx, t, a) => {
@@ -187,13 +187,13 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'again', age: 34, dur: 8.6, caption: '四年たって、ハンナから金がとどく。客を九人のせたまま\n橋を渡って受けとりに行く。同じ名前に、二つめの丸。', enter: [0, -420],
+    id: 'again', age: 34, dur: 8.6, caption: '四年たって、ハンナが金を返す。\n同じ名前に、二つめの丸。', enter: [0, -420],
     sky: '#f0c887', ground: STRAIT, groundY: 176, ink: PENCIL, width: 8, glow: { x: 260, y: -160, r: 560, colour: '#fff3cf', a: 0.8 }, line: (_, v) => row(v, 122),
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; shore(ctx, v, 178, '#a07f5a', 1.2); sea(ctx, v, 174, 1000, STRAIT, t); ctx.strokeStyle = '#efe4cc'; const T = v.hw > 600 ? 560 : 400; const m = 760 - t * 62; ctx.lineWidth = 7; const f = (x: number) => -360 + 400 * (1 - ((x - m + 400) / T) ** 2); ctx.beginPath(); for (let x = -wide(v); x <= wide(v); x += 12) ctx.lineTo(x, Math.max(-560, Math.min(116, f(x)))); ctx.stroke(); ctx.lineWidth = 2.5; for (let i = -20; i < 40; i++) { const x = i * 44 + ((m + 8800) % 44); if (f(x) < -550) continue; ctx.beginPath(); ctx.moveTo(x, Math.min(116, f(x))); ctx.lineTo(x, 122); ctx.stroke(); } box(ctx, -wide(v), 122, wide(v) * 2, 34, 0, '#c9bba0'); },
     over: (ctx, t, a) => { ctx.globalAlpha = a; yellowBus(ctx, 0, 134, 0.98, { t, go: 1, hang: 'ring', inside: () => { for (let i = 0; i < 9; i++) { const x = -386 + (i % 5) * 104 + (i > 4 ? 46 : 0); person(ctx, { ...extra(i + 1), x, y: i > 4 ? -96 : -78, h: 268, sit: true, face: 1, sing: i === 3 ? talk(t, 2.4, 3.6, 7) : 0, nod: (i % 3) * 0.04, t }); } person(ctx, { ...LOOKS.mid, x: 236, y: -78, h: 300, sit: true, face: 1, near: [21, -31], far: [23, -34], lean: 0.12, sing: talk(t, 2, 4.4, 9), smile: 0.8, t }); ctx.strokeStyle = '#2a2a30'; ctx.lineWidth = 8; ctx.beginPath(); ctx.ellipse(312, -176, 12, 38, 0.3, 0, 7); ctx.stroke(); } }); },
   },
   {
-    id: 'pots', age: 36, dur: 8.8, caption: '夜の九時に一分、町じゅうが明かりを消して、だまる。\n抗議のしるし。だまるだけでは足りず、鍋をたたいた。',
+    id: 'pots', age: 36, dur: 8.8, caption: '', silent: '町じゅうが明かりを消す夜、だまっているだけでは足りず、鍋をたたく',
     sky: '#1d2a44', ground: '#1b2233', groundY: 300, ink: CHALK, width: 6, line: (_, v) => row(v, 40),
     under: (ctx, t, a, v) => {
       ctx.globalAlpha = a; box(ctx, -wide(v), -v.hh - 420, wide(v) * 2, 3000, 0, '#1d2a44'); const off = (x: number, y: number) => 1 - ramp(t, 1.4 + rand(x * 3 + y) * 0.9, 1.6 + rand(x * 3 + y) * 0.9);
@@ -205,7 +205,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'quiet', age: 38, dur: 9.4, caption: '8月、大きな地震。がれきの下の人と、九時間言い合いつづけた。\nそのあと三日、声が出なかった。丸は、兄がつけた。',
+    id: 'quiet', age: 38, dur: 9.4, caption: '地震。がれきの下の人と、九時間\n言い合いつづけた。三日、声が出ない。',
     sky: '#3a3f52', ground: '#4a4a55', groundY: 170, ink: CHALK, width: 7, glow: { x: 120, y: -200, r: 520, colour: LAMP, a: 0.4 }, line: (t, v) => { const k = ramp(t, 7.4, 8.4); return row(v, 178, [[-70, 74 * k, 62 * k]]); },
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; for (let i = 0; i < 4; i++) { const x = -560 + i * 370; ctx.save(); ctx.translate(x, 160); ctx.rotate([-0.1, 0.03, 0.14, -0.05][i]!); for (let r = 0; r < 4; r++) { box(ctx, -130, -r * 70 - 70, 260, 26, 0, '#6c6870'); box(ctx, -112, -r * 70 - 46, 224, 46, 0, '#4c4b58'); } ctx.restore(); } box(ctx, 118, -300, 6, 470, 1, '#8f8a80'); disc(ctx, 121, -304, 15, '#fff2c8'); for (const [i, x] of [-390, 270, 372, 466].entries()) person(ctx, { ...extra([4, 2, 7, 9][i]!), cloth: '#e5bd62', head: 'cap', x, y: 176, h: 250, face: x < 0 ? 1 : -1, tone: NIGHT, dim: 0.4, near: [13, -32], nod: 0.16, t: 0 }); rubble(ctx, v, 196, '#a39d98'); named(ctx, 'ネジラ', -70, 24, ramp(t, 7.2, 7.5), CHALK); },
     over: (ctx, t, a, v) => {
@@ -215,7 +215,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'eleven', age: 46, dur: 8.8, caption: '立ちのきの裁判に勝つ。丸は、弁護した娘の名につけた。\n店の時計十一台は、バスの客がひざにのせて運んだ。',
+    id: 'eleven', age: 46, dur: 8.8, caption: '立ちのきの裁判に勝つ。時計屋の時計は、\nバスの客が、ひざにのせて運んだ。',
     sky: '#c9dccf', ground: '#6b686c', groundY: 190, ink: PENCIL, width: 7, line: (_, v) => row(v, 196),
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; for (let i = -5; i < 7; i++) { const x = i * 214 - ((t * 20) % 214); box(ctx, x, -300 - (i % 3) * 50, 206, 520, 0, ['#d9b684', '#cf9a78', '#b7bd9f', '#e3cfa2'][(i + 8) % 4]!); for (const q of [26, 122]) for (let r = 0; r < 3; r++) box(ctx, x + q, -250 + r * 128, 52, 78, 2, '#728690'); } road(ctx, v, 196, '#6b686c'); },
     over: (ctx, t, a) => {
@@ -226,7 +226,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'ship', age: 57, dur: 8.8, caption: '十五年口をきかない兄弟を岸で会わせる。かんじんの所で\n船が汽笛を三度鳴らした。セヴィムは船をしかった。', enter: [0, 420],
+    id: 'ship', age: 57, dur: 8.8, caption: '口をきかない兄弟を会わせる。\n船が汽笛を鳴らした。船をしかった。', enter: [0, 420],
     sky: '#b7c6cf', ground: STRAIT, groundY: 90, ink: CHALK, width: 7, glow: { x: -360, y: -60, r: 560, colour: '#ffe0b0', a: 0.7 }, line: (_, v) => row(v, 176),
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; shore(ctx, v, 34, '#7f9a94', 1.1); sea(ctx, v, 30, 160, STRAIT, t, 'rgba(255,236,206,0.45)'); bigShip(ctx, lerp(900, -120, clamp01((t - 2.6) / 7)), 70, 0.84); for (const s of [4, 4.7, 5.4]) { const q = (t - s) / 1; if (q > 0 && q < 1) { ctx.globalAlpha = a * (1 - q); disc(ctx, lerp(900, -120, clamp01((t - 2.6) / 7)) + 352 + q * 40, -300 - q * 90, 24 + q * 46, '#f4efe2'); } } ctx.globalAlpha = a; box(ctx, -wide(v), 184, wide(v) * 2, 1000, 0, '#a08f7c'); },
     over: (ctx, t, a) => {
@@ -236,7 +236,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'elif', age: 58, dur: 8.6, caption: '孫のエリフが帳面を読み、勝ったのに丸がないと言う。\n丸は勝った人がつけるものだと聞き、自分でつけた。', enter: [0, -420],
+    id: 'elif', age: 58, dur: 8.6, caption: '孫のエリフが、勝ったのに\n丸がないと言う。自分でつけた。', enter: [0, -420],
     sky: '#cdb58c', ground: '#8f5f42', groundY: 214, ink: PENCIL, width: 7, line: (t, v) => row(v, 60, [[128, 96 * ramp(t, 5.6, 6.6)]]),
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; wall(ctx, v, '#cdb58c', 214); for (const [i, x] of [-420, -290, -160, 260, 390].entries()) wallClock(ctx, x, -300, 0.9, 16 * 60 + 4 + i, t, i % 2 ? '#8b5a3a' : '#54392c'); box(ctx, -64, -350, 200, 170, 3, '#f3e8cc'); box(ctx, -54, -340, 180, 150, 0, '#a9cfcf'); named(ctx, 'エリフ', 296, -36, ramp(t, 5.3, 5.6)); },
     over: (ctx, t, a) => {
@@ -245,7 +245,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'twice', age: 66, dur: 9, caption: '左の耳が、もう聞こえていない。左から何か来ると、うしろの\n兄が座席を二回たたく。「分かってる」と、毎回言った。',
+    id: 'twice', age: 66, dur: 9, caption: '左の耳が、もう聞こえていない。\n左から何か来ると、兄が二回たたく。',
     sky: '#c7d3cf', ground: '#66646a', groundY: 190, ink: PENCIL, width: 7, line: (_, v) => row(v, 176),
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; for (let i = -6; i < 8; i++) { const x = i * 200 + ((t * 60) % 200); box(ctx, x, -330 - (i % 3) * 44, 192, 540, 0, ['#c9a984', '#b7bd9f', '#d6bd98'][(i + 9) % 3]!); for (const q of [24, 112]) for (let r = 0; r < 3; r++) box(ctx, x + q, -280 + r * 130, 52, 80, 2, '#728690'); } road(ctx, v, 176, '#66646a'); },
     over: (ctx, t, a) => {
@@ -258,7 +258,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'room', age: 69, dur: 9, caption: '線をおりたバスを坂に止め、違反の紙が五十二枚。役所は\n「車でなければよい」。夫が時計を掛けて、店の部屋にした。', enter: [0, 420],
+    id: 'room', age: 69, dur: 9, caption: '「車でなければよい」と役所。\n夫が時計を掛けて、部屋にした。', enter: [0, 420],
     sky: '#a9cfcf', ground: '#8a8078', groundY: 190, ink: PENCIL, width: 7, line: (_, v) => row(v, 212),
     under: (ctx, _, a, v) => { ctx.globalAlpha = a; box(ctx, -wide(v), -v.hh - 420, wide(v) * 2, 3000, 0, '#a9cfcf'); sea(ctx, v, 60, 60, STRAIT, 0); shore(ctx, v, 64, '#7f9a94', 0.9); for (const [x, w, h, c] of [[-1000, 380, 560, '#cf9a78'], [-610, 210, 480, '#d9b684'], [360, 260, 500, '#b7bd9f'], [628, 420, 600, '#d6bd98']] as const) { box(ctx, x, 212 - h, w, h, 0, c); for (let r = 0; r < 3; r++) for (let q = 24; q < w - 60; q += 92) box(ctx, x + q, 246 - h + r * 124, 52, 78, 2, '#728690'); } road(ctx, v, 212, '#8a8078'); },
     over: (ctx, t, a) => {
@@ -268,7 +268,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'hears', age: 70, dur: 8.6, caption: '夫が妻の耳の機械を自分の耳に入れてみる。四十九年で\nはじめて、妻の声が全部聞こえた。夕方、はずした。',
+    id: 'hears', age: 70, dur: 8.6, caption: '夫が、妻の耳の機械を入れてみる。\nはじめて、妻の声が全部聞こえた。',
     sky: '#cdb58c', ground: '#8f5f42', groundY: 214, ink: PENCIL, width: 7, line: (_, v) => row(v, 60),
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; wall(ctx, v, '#cdb58c', 214); const n = v.hw > 600 ? 9 : 7; for (let i = 0; i < n; i++) wallClock(ctx, (i - (n - 1) / 2) * 136, i % 2 ? -330 : -290, 0.9, 11 * 60 + i, t, ['#6d4430', '#8b5a3a', '#54392c'][i % 3]!); },
     over: (ctx, t, a) => {
@@ -278,13 +278,13 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'drive', age: 71, dur: 9.6, caption: '12月、孫の運転で海ぞいの道を行く。「前の車に近い」\n「右が掘れてる」。言い合いのとちゅうに、助手席で亡くなった。',
+    id: 'drive', age: 71, dur: 9.6, caption: '孫の運転に「右が掘れてる」。\n言い合いのとちゅうに、亡くなった。',
     sky: '#dcd9c6', ground: '#66646a', groundY: 190, ink: PENCIL, width: 7, line: (_, v) => row(v, -30),
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; shore(ctx, v, 40, '#a9b5a4', 1.1); sea(ctx, v, 38, 150, '#4b8788', t); for (const [x, s] of [[-300, 0.11], [60, 0.1], [690, 0.12]] as const) bigShip(ctx, x, 50, s); passing(ctx, v, 190, t * 110); road(ctx, v, 190, '#66646a'); },
     over: (ctx, t, a) => { ctx.globalAlpha = a; const gone = ramp(t, 6.6, 7.8); yellowBus(ctx, -20, 246, 1.14, { t, go: 1, dents: true, hang: 'clock', inside: () => lastRide(ctx, t, { head: gone, points: Math.max(ramp(t, 1.5, 1.8) * (1 - ramp(t, 3, 3.3)), ramp(t, 3.8, 4.1) * (1 - ramp(t, 5.9, 6.6))), talks: Math.max(talk(t, 1.6, 3, 7), talk(t, 3.9, 6.1, 7)), elif: { sing: Math.max(talk(t, 3, 3.9, 7), talk(t, 7.4, 8.6, 6)), t } }) }); },
   },
   {
-    id: 'knock', age: 71, dur: 9.4, caption: '左からは、何も来ていなかった。兄が、座席を二回たたく。\n「分かってる」と、エリフが言った。', enter: [0, 0],
+    id: 'knock', age: 71, dur: 9.4, caption: '左からは、何も来ていなかった。\n兄が、座席を二回たたく。', enter: [0, 0],
     sky: '#dcd9c6', ground: '#66646a', groundY: 190, ink: PENCIL, width: 7, line: (_, v) => row(v, -30),
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; shore(ctx, v, 40, '#a9b5a4', 1.1); sea(ctx, v, 38, 150, '#4b8788', t); passing(ctx, v, 190, 1056 + t * 96); road(ctx, v, 190, '#66646a'); },
     over: (ctx, t, a) => { ctx.globalAlpha = a; yellowBus(ctx, -20, 246, 1.14, { t, go: 0.8, dents: true, hang: 'clock', inside: () => lastRide(ctx, t, { head: 1, elif: { sing: talk(t, 6.4, 7.3, 6), t }, kemal: { near: [lerp(16, 30, ramp(t, 1.6, 2.2)), lerp(-12, -36, ramp(t, 1.6, 2.2))], t } }) }); },

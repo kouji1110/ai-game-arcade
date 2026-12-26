@@ -15,7 +15,9 @@ interface Props {
 const { people, meets, year, thisYear } = Astro.props;
 const score = lifeLines(people, meets);
 const at = (y: number) => `${yearAt(y, score.from, score.to).toFixed(2)}%`;
-const decades = Array.from({ length: Math.floor((score.to - score.from) / 10) + 1 }, (_, i) => Math.ceil(score.from / 10) * 10 + i * 10).filter((y) => y <= score.to - 3);
+const decades = Array.from({ length: Math.floor((score.to - score.from) / 10) + 1 }, (_, i) => Math.ceil(score.from / 10) * 10 + i * 10).filter((y) => y <= score.to - 3)
+  // 「いま」 stands there: a year beside it would read as one word with it (「いま2030」).
+  .filter((y) => Math.abs(y - thisYear) >= 5);
 const hue = new Map(people.map((p) => [p.id, p.hue]));
 ---
 
@@ -35,7 +37,7 @@ const hue = new Map(people.map((p) => [p.id, p.hue]));
       <path class="lw-mine" data-mine d="" />
     </svg>
     <span class="lw-cursor" aria-hidden="true"></span>
-    {decades.map((y) => <span class:list={['lw-decade', (y % 20 !== 0 || Math.abs(y - thisYear) < 16) && 'is-odd']} style={`left:${at(y)}`} aria-hidden="true">{y}</span>)}
+    {decades.map((y) => <span class:list={['lw-decade', Math.abs(y - thisYear) < 8 && 'is-near', (y % 20 !== 0 || Math.abs(y - thisYear) < 16) && 'is-odd']} style={`left:${at(y)}`} aria-hidden="true">{y}</span>)}
     <span class="lw-now" style={`left:${at(thisYear)}`} aria-hidden="true">いま</span>
   </div>
   <button type="button" class="lw-step" data-step="1" aria-label="1年あと" hidden>›</button>

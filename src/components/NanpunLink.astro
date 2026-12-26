@@ -25,15 +25,37 @@ const page = joinBase(base, 'nanpun/');
 </section>
 
 <script>
-  import { henOrder } from '../lib/hen';
+  import { addHen, nextHen, parseHen } from '../lib/hen';
   import { onPage } from '../lib/page-life';
   import { joinBase } from '../lib/paths';
+  import { HEN_KEY } from '../lib/storage-keys';
 
-  // Kept for the whole visit: every return to the home page brings the next one.
-  const order = henOrder();
-  let at = 0;
-  onPage('hen', () => {
+  // Remembered in the browser; without it, for this visit.
+  let kept: string[] = [];
+  const read = () => {
+    try {
+      return parseHen(localStorage.getItem(HEN_KEY));
+    } catch {
+      return kept;
+    }
+  };
+  onPage('hen', (signal) => {
     const link = document.querySelector<HTMLAnchorElement>('[data-hen]');
-    if (link) link.href = joinBase(link.dataset.hen!, order[at++ % order.length]!);
+    if (!link) return;
+    const next = nextHen(read());
+    link.href = joinBase(link.dataset.hen!, next);
+    // It counts once it is opened, not once it is offered.
+    link.addEventListener(
+      'click',
+      () => {
+        kept = addHen(read(), next);
+        try {
+          localStorage.setItem(HEN_KEY, JSON.stringify(kept));
+        } catch {
+          /* private mode: kept for this visit */
+        }
+      },
+      { signal },
+    );
   });
 </script>

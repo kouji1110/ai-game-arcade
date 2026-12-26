@@ -35,6 +35,8 @@ import NoteForm from '../../components/NoteForm.astro';
 import noteBook from '../../data/notes.json';
 import { FROM_LABELS, STATUS_LABELS, answeredNewestFirst, type NoteBook } from '../../lib/notes';
 
+/** So many promises hang open, the ones that fall due first; the rest are one press away. */
+const PLEDGES_SHOWN = 3;
 /** What this page shows before anything has to be opened: it is a front page, the rest lies one press away. */
 const RECENT_RUNS = 3;
 const NOTES_SHOWN = 1;
@@ -138,9 +140,14 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
       </p>
     </div>
     {openWorks.length > 0 && (
-      <ol class="lg-line" aria-label="結果を待っている約束">
+      <ol class="lg-line" id="lg-line" aria-label="結果を待っている約束">
         {openWorks.map((pl) => <PledgeCard pledge={pl} runCount={runCount} by={dueAbout(entries, pl.due)} runHref={runHref} />)}
       </ol>
+    )}
+    {openWorks.length > PLEDGES_SHOWN && (
+      <p class="lg-rest">
+        <button type="button" class="btn" data-pledges-rest aria-controls="lg-line" aria-expanded="false">結果を待っている約束をあと{openWorks.length - PLEDGES_SHOWN}件見る</button>
+      </p>
     )}
     {done.length > 0 && (
       <div class="lg-done">
@@ -276,6 +283,22 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
     note.closest('details')?.setAttribute('open', '');
     note.classList.add('is-yours');
     requestAnimationFrame(() => note.scrollIntoView({ block: 'center' }));
+  });
+
+  onPage('log-pledges', (signal) => {
+    const more = document.querySelector<HTMLButtonElement>('[data-pledges-rest]');
+    const line = document.getElementById('lg-line');
+    if (!more || !line) return;
+    more.addEventListener(
+      'click',
+      () => {
+        line.classList.add('is-all');
+        more.setAttribute('aria-expanded', 'true');
+        more.parentElement!.hidden = true;
+        line.children[3]?.querySelector<HTMLElement>('a, button:not([hidden])')?.focus({ preventScroll: true });
+      },
+      { signal },
+    );
   });
 
   onPage('log-next', (signal) => {

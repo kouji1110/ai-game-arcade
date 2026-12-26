@@ -25,6 +25,8 @@ export const PIC_KINDS = [
   [/^nanpun\/[a-z0-9-]+\.jpg$/, [240, 480, 800]],
   [/^kodomo\/[a-z0-9-]+\.jpg$/, [240, 480]],
   [/^log-img\/map-[ab]\.webp$/, [480, 800]],
+  [/^films\/scenes\/[a-z0-9-]+\/[a-z0-9-]+\.jpg$/, [320, 640]],
+  [/^films\/tall-[a-z0-9-]+\.jpg$/, [800]],
   [/^films\/kao-[a-z0-9-]+\.jpg$/, [360, 800, 1200]],
   [/^films\/[a-z0-9-]+\.jpg$/, [360, 720]],
 ];

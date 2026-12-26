@@ -75,9 +75,14 @@ const others = games.filter((g) => !isDaily(g.id));
       const [a, b] = [chosen.querySelector('img')!, large.querySelector('img')!];
       a.sizes = b.sizes;
       a.loading = 'eager';
-      chosen.classList.add('pb-big');
-      large.classList.toggle('pb-big', false);
+      // The large places stay where they are on the wall, whoever hangs in them.
+      const places = hung.map((li) => li.getAttribute('style'));
       large.before(chosen);
+      [...large.parentElement!.querySelectorAll('[data-game]')].forEach((li, i) => {
+        const at = places[i];
+        if (at) li.setAttribute('style', at);
+        else li.removeAttribute('style');
+      });
     }
     for (const el of els) {
       let raw: string | null = null;

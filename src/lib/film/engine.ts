@@ -33,6 +33,8 @@ export interface Shot {
   /** Seconds, including the flow from the shot before. */
   dur: number;
   caption: string;
+  /** What happens in a scene that is shown without a word: only for the list of scenes under the film. */
+  silent?: string;
   /** Sky, ground colour and where the ground starts (y). */
   sky: string;
   ground: string;
@@ -87,8 +89,6 @@ export interface Film {
   card?: string;
   shots: readonly Shot[];
   notes: readonly Note[];
-  /** The second that stands still behind 「再生する」, when 12.5 is not a good one. */
-  still?: number;
 }
 
 /** Seconds the line takes to flow into a new shape. */
@@ -189,6 +189,13 @@ export function ageAt(film: Film, t: number): number | undefined {
  */
 export const phrases = (text: string): string[] => text.split(/(?<=[、。！？」])(?![」、。])|(?<=[ぁ-ん])(?<![おご]|となり(?=町))(?=[一-龥々ァ-ヴ「0-9])(?!目)/u).filter(Boolean);
 
+/** How much of the caption is to be seen, 0–1: it comes with the scene, stays as long as reading takes, and leaves the picture alone for the rest. */
+export function captionAt(shot: Shot, local: number): number {
+  const letters = [...shot.caption.replace('\n', '')].length;
+  const until = Math.min(shot.dur, FLOW * 0.6 + 1.6 + letters / 5);
+  return Math.min(1, Math.max(0, (local - FLOW * 0.6) / 0.6), Math.max(0, (until - local) / 0.4));
+}
+
 /** "1:52" */
 export function clock(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds));
@@ -208,6 +215,21 @@ const camOf = (shot: Shot, t: number, view: View): Cam => shot.cam?.(t, view) ??
 /** Fades a colour out to nothing without passing through grey. */
 export const clear = (hex: string, a: number) => `rgba(${rgb(hex).join(',')},${a})`;
 
+let spare: CanvasRenderingContext2D | null | undefined;
+/** An empty canvas of this size, always the same one; null where there is no page (the tests). */
+function sheetFor(w: number, h: number): CanvasRenderingContext2D | null {
+  if (typeof document === 'undefined') return null;
+  spare ??= document.createElement('canvas').getContext('2d');
+  if (!spare) return null;
+  if (spare.canvas.width !== w || spare.canvas.height !== h) [spare.canvas.width, spare.canvas.height] = [w, h];
+  spare.setTransform(1, 0, 0, 1, 0, 0);
+  spare.globalAlpha = 1;
+  spare.clearRect(0, 0, w, h);
+  spare.lineCap = 'round';
+  spare.lineJoin = 'round';
+  return spare;
+}
+
 /** Draws the film at time `t` on a canvas of `w`×`h` pixels. `grain` is a tile of paper texture. */
 export function drawFilm(ctx: CanvasRenderingContext2D, film: Film, t: number, w: number, h: number, grain?: CanvasPattern | null): void {
   const { index, local } = shotAt(film, t);
@@ -223,9 +245,9 @@ export function drawFilm(ctx: CanvasRenderingContext2D, film: Film, t: number, w
   const [slideX, slideY] = shot.enter ?? [420, 0];
   const camA = camOf(from, fromT, view);
   const camB = camOf(shot, local, view);
-  const place = (cam: Cam, away: number) => {
+  const place = (cam: Cam, away: number, on = ctx) => {
     const z = scale * cam.zoom;
-    ctx.setTransform(z, 0, 0, z, w / 2 - (cam.x - away * slideX) * z, h / 2 - (cam.y - away * slideY) * z);
+    on.setTransform(z, 0, 0, z, w / 2 - (cam.x - away * slideX) * z, h / 2 - (cam.y - away * slideY) * z);
   };
   const cam: Cam = { x: lerp(camA.x, camB.x, c), y: lerp(camA.y, camB.y, c), zoom: lerp(camA.zoom, camB.zoom, c) };
 
@@ -260,15 +282,26 @@ export function drawFilm(ctx: CanvasRenderingContext2D, film: Film, t: number, w
   ctx.fillStyle = soil;
   ctx.fillRect(-X, gy, X * 2, Y * 2);
 
-  const out = prev ? 1 - ramp(local, 0.1, 1.1) : 0;
-  const inn = prev ? ramp(local, 0.7, FLOW + 0.2) : ramp(local, 0.2, 1.4);
+  // At the same place one is seen through the other; elsewhere the old scene is gone before the new one comes.
+  const same = !slideX && !slideY;
+  const out = prev ? 1 - ramp(local, 0.1, same ? 1.1 : 0.85) : 0;
+  const inn = prev ? ramp(local, 0.7, same ? FLOW + 0.2 : FLOW - 0.1) : ramp(local, 0.2, 1.4);
   const layer = (name: 'under' | 'over') => {
     for (const [s, at, a, eye, away] of [[prev, fromT, out, camA, -c], [shot, local, inn, camB, prev ? 1 - c : 0]] as const) {
       if (!s?.[name] || a <= 0) continue;
+      // Half there, a scene is laid on as one sheet: limb by limb the parts of a body would show through each other.
+      const sheet = a < 1 ? sheetFor(w, h) : null;
+      const c2 = sheet ?? ctx;
+      c2.save();
+      place(eye, away, c2);
+      c2.globalAlpha = sheet ? 1 : a;
+      s[name]!(c2, at, sheet ? 1 : a, view);
+      c2.restore();
+      if (!sheet) continue;
       ctx.save();
-      place(eye, away);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalAlpha = a;
-      s[name]!(ctx, at, a, view);
+      ctx.drawImage(sheet.canvas, 0, 0);
       ctx.restore();
     }
   };

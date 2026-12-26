@@ -125,7 +125,7 @@ const shots: Shot[] = [
     over: (ctx, t, a, v) => { ctx.globalAlpha = a; glints(ctx, t, a, v, 165, '#a9c7bd'); rain(ctx, t, a, -wide(v), -v.hh - MARGIN, wide(v) * 2, (v.hh + MARGIN) * 2, 170); },
   },
   {
-    id: 'born', age: 0, dur: 7, caption: '雨季のさなか、南インドのコーチで生まれる。\n病院の窓の外は三日間ずっと雨だった。',
+    id: 'born', age: 0, dur: 7, caption: '雨季のコーチで生まれる。\n三日間、ずっと雨だった。',
     sky: '#a8bfae', ground: '#7d6a52', groundY: 210, ink: CHALK, width: 7,
     line: (t, v) => across(v, (x) => 74 + Math.max(0, 1 - Math.abs(((x * 0.7 + 1000) % 90) - 45) / 9) * -9 * Math.abs(Math.sin(t * 5 + x))),
     under: (ctx, t, a, v) => {
@@ -146,7 +146,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'engine', age: 2, dur: 8, caption: 'フェリーの機関士の父が、機関室に入れてくれる。\nエンジンの音で眠ってしまった。',
+    id: 'engine', age: 2, dur: 8, caption: '父の機関室で、\nエンジンの音を聞いて眠った。',
     sky: '#5a4431', ground: '#3c2d22', groundY: 200, ink: LAMP, width: 7,
     glow: { x: -330, y: 60, r: 460, colour: '#ffd890', a: 0.4 },
     line: engineLine,
@@ -157,7 +157,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'grandpa', age: 8, dur: 8, caption: '祖父が中東の港で働いていたころの話をしてくれる。\n祖父の話の船は、いつも少しずつ大きくなった。',
+    id: 'grandpa', age: 8, dur: 8, caption: '祖父の話の船は、\nいつも少しずつ大きくなった。',
     sky: '#eaa863', ground: '#8a5136', groundY: 200, ink: PENCIL, width: 6,
     glow: { x: 0, y: -60, r: 640, colour: '#fff0b8', a: 0.7 },
     line: (t, v) => shipLine(v, told(t), -58, Math.sin(t * 1.4) * 3),
@@ -179,7 +179,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'wave', age: 13, dur: 8.8, caption: '12月26日の朝、海の水が急に引き、また押しよせる。\nコーチの家は無事だった。南の町の親類の家が流された。',
+    id: 'wave', age: 13, dur: 8.8, caption: '12月26日の朝、海の水が急に引く。\n親類の家が流された。',
     sky: '#dce5df', ground: '#d6bb88', groundY: -92, ink: '#fdfdf6', width: 9,
     line: (t, v) => across(v, (x) => edge(t) + swell(x, t * 1.6, 9)),
     under: (ctx, t, a, v) => {
@@ -208,7 +208,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'file', age: 18, dur: 9, caption: '商船の学校で、一週間、同じ鉄のかたまりを削る。定規をあてて、\nすきまの光が消えたら平らになった印だった。',
+    id: 'file', age: 18, dur: 9, caption: '一週間、同じ鉄を削る。\n光がもれなくなったら、平らな印。',
     sky: '#20292b', ground: '#171d1f', groundY: 230, ink: '#fff6d2', width: 5,
     glow: { x: 120, y: -120, r: 560, colour: '#d9e7d0', a: 0.42 },
     line: () => [[-150, -72], [330, -72]],
@@ -240,7 +240,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'third', age: 24, dur: 9.2, caption: '夜の当直で、機関の音を線で写す。機関長が「三番目の線が\nおかしい」と言い、三番のポンプを開けて直した。',
+    id: 'third', age: 24, dur: 9.2, caption: '機関の音を線で写す。\n三番目の線が、おかしかった。',
     sky: '#25485a', ground: TEAK, groundY: 70, ink: PENCIL, width: 4,
     glow: { x: -30, y: -240, r: 620, colour: '#ffdf9e', a: 0.6 },
     line: (t) => ROWS.slice(0, Math.max(10, Math.floor(clamp01((t - 1.6) / 4.6) * ROWS.length))),
@@ -264,7 +264,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'lost', age: 25, dur: 8, caption: 'ブエノスアイレスで古い橋を描いていると、\nおばあさんに道を聞かれる。ラヴィも道は知らなかった。',
+    id: 'lost', age: 25, dur: 8, caption: 'ブエノスアイレスで橋を描いていると、\nおばあさんに道を聞かれる。',
     sky: '#d9c6a4', ground: '#5b7f86', groundY: 130, ink: PENCIL, width: 6,
     glow: { x: 60, y: -60, r: 620, colour: '#fff3cf', a: 0.7 },
     line: (_, v) => [[-wide(v), BRIDGE.foot - 4], [-BRIDGE.half, BRIDGE.foot - 4], [-BRIDGE.half, BRIDGE.top], [BRIDGE.half, BRIDGE.top], [BRIDGE.half, BRIDGE.foot - 4], [wide(v), BRIDGE.foot - 4]],
@@ -288,7 +288,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'way', age: 25, dur: 8.4, caption: '橋の絵を見せると、おばあさんは鉛筆の線を指でこすって、\n灰色の道を1本引いた。その道は消さずにおいた。',
+    id: 'way', age: 25, dur: 8.4, caption: '', silent: 'おばあさんが鉛筆の線を指でこすって、灰色の道を1本引く',
     sky: '#8d8272', ground: '#7c7163', groundY: 260, ink: PENCIL, width: 5,
     line: () => SKETCH,
     under: (ctx, _, a) => { ctx.globalAlpha = a; sheet(ctx, 0, -60, 720, 480, -0.015); ctx.strokeStyle = 'rgba(43,42,46,0.6)'; ctx.lineWidth = 3; for (const y of [104, 152]) { ctx.beginPath(); for (let x = -330; x <= 330; x += 10) ctx.lineTo(x, y + Math.sin(x / 26 + y) * 4); ctx.stroke(); } },
@@ -302,7 +302,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'hair', age: 29, dur: 8.6, caption: '世界じゅうの港が閉まり、十四か月、船を降りられない。\n十九人の髪を切った。二人目までは、ひどかった。',
+    id: 'hair', age: 29, dur: 8.6, caption: '港が閉まり、十四か月、船の上。\n十九人の髪を切った。',
     sky: '#9ccbd0', ground: '#2f7d8c', groundY: 20, ink: CHALK, width: 6,
     glow: { x: 260, y: -300, r: 460, colour: '#fffbe0', a: 0.8 },
     line: (t, v) => across(v, (x) => 62 + Math.sin(t * 0.7 + x / 900) * 5),
@@ -337,7 +337,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'teeth', age: 35, dur: 8.4, caption: '歯医者のニーシャに会う。治療は四回で終わるはずだった。\n六回めに、もう治っていると二人とも認めた。',
+    id: 'teeth', age: 35, dur: 8.4, caption: '歯医者のニーシャに会う。\n六回めに、もう治っていると認めた。',
     sky: '#bfe0d3', ground: '#d9c9a6', groundY: 205, ink: '#3e8e82', width: 7,
     glow: { x: -60, y: -250, r: 460, colour: '#ffffff', a: 0.7 },
     line: (t, v) => {
@@ -371,7 +371,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'bearing', age: 38, dur: 9.5, caption: '娘が生まれる。インド洋の船で、熱い軸受けに水をかけていた。\n知らせは四時間、だれも機関室に持ってこなかった。',
+    id: 'bearing', age: 38, dur: 9.5, caption: '船で軸受けに水をかけていた。\n娘が生まれた知らせは、四時間おくれた。',
     sky: '#4a2f26', ground: '#2c1d19', groundY: 200, ink: '#b9c2c4', width: 26,
     glow: { x: 190, y: 40, r: 420, colour: '#ff9a4c', a: 0.5 },
     line: (t, v) => across(v, (x) => 60 + (Math.abs(x - 190) < 100 ? Math.sin(t * 40) * 1.5 : 0)),
@@ -403,7 +403,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'shelf', age: 40, dur: 8.7, caption: '二歳のミーナは、帰ってきたラヴィを玄関で見てから、\n棚の上の電話に手をふった。いつもの父親はそっちにいた。',
+    id: 'shelf', age: 40, dur: 8.7, caption: '二歳のミーナは、棚の電話に手をふる。\nいつもの父親は、そっちにいた。',
     sky: '#efd29a', ground: '#a35c3c', groundY: 205, ink: DARKTEAK, width: 13,
     glow: { x: -380, y: -60, r: 420, colour: '#fff8dc', a: 0.8 },
     line: (_, v) => [[-wide(v), -178], [wide(v), -178]],
@@ -427,7 +427,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'screw', age: 44, dur: 8.4, caption: '父が倒れ、右手が動かなくなる。左手で同じねじを\n朝から回していた。母がラヴィの腕をつかんだ。',
+    id: 'screw', age: 44, dur: 8.4, caption: '父が倒れ、右手が動かなくなる。\n左手で、同じねじを回していた。',
     sky: '#c9bd9c', ground: TEAK, groundY: 120, ink: '#5d6a6c', width: 8,
     glow: { x: -260, y: -200, r: 560, colour: '#fff1c9', a: 0.7 },
     line: (t, v) => through(v, 106, [[-40, 106], ...coil([-30, 58], [128, 58], 9, 17).map(([x, y], i) => [x + Math.sin(t * 2.2 + i / 20) * 1.5, y] as Pt), [180, 106]]),
@@ -451,7 +451,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'phone', age: 47, dur: 9.8, caption: '船乗りをやめ、父がいた線の電気のフェリーで働く。父は床に\n耳をつけて「いつ出るんだ」と聞いた。もう川のまん中だった。',
+    id: 'phone', age: 47, dur: 9.8, caption: '電気のフェリーで働く。父は「いつ出る」\nと聞いた。もう川のまん中だった。',
     sky: '#cfe4e2', ground: '#5d9a94', groundY: 180, ink: '#ffffff', width: 5,
     glow: { x: 200, y: -260, r: 560, colour: '#ffffff', a: 0.7 },
     // Nothing moves in it at all.
@@ -473,7 +473,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'flood', age: 48, dur: 9.2, caption: '大雨で町の電気が四日止まる。フェリーを歯医者のうらにつけ、\n電線を引いた。船の電気で三十一人が治療を受けた。',
+    id: 'flood', age: 48, dur: 9.2, caption: '大雨で町の電気が止まる。\n船の電気で、歯医者を開けた。',
     sky: '#1b2f42', ground: '#152838', groundY: 176, ink: LAMP, width: 6,
     glow: { x: 280, y: -90, r: 440, colour: '#ffce7a', a: 0.5 },
     line: (t, v) => [[-wide(v), 214], [-300, 214], [-300, -14], ...Array.from({ length: 41 }, (_, i) => { const k = i / 40; return [lerp(-90, 160, k), lerp(-190, -196, k) + 4 * k * (1 - k) * (66 + Math.sin(t * 1.3) * 5)] as Pt; }), [470, -196], [470, 214], [wide(v), 214]],
@@ -499,7 +499,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'ears', age: 50, dur: 9.6, caption: '十二歳のミーナが電気の船はうるさいと耳をふさぐ。\nラヴィには聞こえなかった。二十三年、機関室にいた耳だった。',
+    id: 'ears', age: 50, dur: 9.6, caption: 'ミーナが、うるさいと耳をふさぐ。\nラヴィには聞こえなかった。',
     sky: '#d9e8e4', ground: '#8aa7a0', groundY: 206, ink: '#c93f60', width: 3,
     glow: { x: 0, y: -200, r: 620, colour: '#ffffff', a: 0.7 },
     line: (t, v) => across(v, (x) => -250 + Math.sin(x / 8 - t * 20) * 10 * (0.75 + 0.25 * Math.sin(x / 90 + t))),
@@ -520,7 +520,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'left', age: 53, dur: 9, caption: '父が亡くなる。船にいるラヴィに書いて送ろうと練習した\n「三番のポンプを見ろ」が、百回より多く出てきた。',
+    id: 'left', age: 53, dur: 9, caption: '父が亡くなる。残っていた字の練習は、\n「三番のポンプを見ろ」。',
     sky: '#8d7a66', ground: '#6b4530', groundY: -500, ink: PENCIL, width: 3.6,
     line: (t) => LEFTHAND.slice(0, Math.max(10, Math.floor(clamp01((t - 1.7) / 6) * LEFTHAND.length))),
     under: (ctx, t, a, v) => {
@@ -542,7 +542,7 @@ const shots: Shot[] = [
     over: (ctx, _, a) => { ctx.globalAlpha = a; ctx.save(); ctx.translate(286, 160); ctx.rotate(0.5); box(ctx, -6, -34, 12, 52, 2, BRASS); poly(ctx, [[-6, 18], [6, 18], [0, 34]], '#e7cfa8'); poly(ctx, [[-2, 29], [2, 29], [0, 35]], PENCIL); ctx.restore(); },
   },
   {
-    id: 'ants', age: 55, dur: 8.2, caption: '二十三年ぶんの船の絵を白アリが食う。橋の絵は、\nおばあさんが指でこすった灰色の道のところだけ残った。',
+    id: 'ants', age: 55, dur: 8.2, caption: '', silent: '船の絵を白アリが食い、灰色の道のところだけ残る',
     sky: '#4d3a30', ground: '#3a2a23', groundY: -500, ink: '#77757a', width: 17,
     glow: { x: 0, y: -60, r: 520, colour: '#ffdf9e', a: 0.4 },
     line: () => WAY,
@@ -564,7 +564,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'heart', age: 57, dur: 10, caption: 'ラヴィは胸に小さな機械を入れる。暮れにミーナが耳をあてて\n線を引いた。見せてくれと言うと、まだとちゅうだと言った。',
+    id: 'heart', age: 57, dur: 10, caption: '胸に小さな機械を入れる。\nミーナが耳をあてて、音を線に引いた。',
     sky: '#e6c9a2', ground: '#8f5a41', groundY: 205, ink: PENCIL, width: 6,
     glow: { x: 0, y: -40, r: 600, colour: '#fff3d2', a: 0.75 },
     line: (t, v) => {
@@ -589,7 +589,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'bench', age: 58, dur: 10.6, caption: '10月の朝、桟橋の坂を上がったベンチで亡くなる。\n十時の便を待っていた。',
+    id: 'bench', age: 58, dur: 10.6, caption: '10月の朝、ベンチで亡くなる。\n十時の便を待っていた。',
     sky: '#f0d3ae', ground: '#7fa9a3', groundY: 40, ink: '#fffaf0', width: 5,
     glow: { x: -160, y: 10, r: 640, colour: '#fff6d6', a: 0.9 },
     line: (_, v) => [[-wide(v), 60], [wide(v), 60]],
@@ -613,7 +613,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'fifth', age: 58, dur: 10.2, caption: 'ミーナは父の昔の部下の船で実習中だった。手の合図が来る。\n道具を置いて、上へ。家から知らせが来たという意味だった。',
+    id: 'fifth', age: 58, dur: 10.2, caption: '実習中のミーナに、手の合図が来る。\n「道具を置いて、上へ」',
     sky: '#2f5358', ground: '#1e3639', groundY: 236, ink: LAMP, width: 7,
     glow: { x: 420, y: -400, r: 620, colour: '#fff0c0', a: 0.75 },
     line: (_, v) => stairs(v),

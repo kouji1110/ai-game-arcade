@@ -163,7 +163,7 @@
 .lg-line {
   --gap: 28px;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 44px var(--gap);
   margin-top: 12px;
   color: var(--text);
@@ -205,9 +205,43 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding: 34px 20px 20px;
-  background: var(--hi);
+  padding: 36px 24px 24px;
+  background: var(--sheet, #fff3dc);
   transform-origin: 50% 0;
+}
+
+/* All of them, once asked for: smaller slips, more to a row. */
+.lg-line.is-all {
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+}
+
+/* The three that fall due first hang open; with no script, all of them. */
+@media (scripting: enabled) {
+  .lg-line:not(.is-all) > li:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+.lg-rest {
+  display: none;
+  margin: 28px 0 0;
+}
+
+@media (scripting: enabled) {
+  .lg-rest {
+    display: flex;
+    justify-content: center;
+  }
+
+  .lg-rest[hidden] {
+    display: none;
+  }
+}
+
+/* The wall is dark: the one button on it is a slip of the same paper. */
+.lg-wall .lg-rest .btn {
+  background: #fff3dc;
+  color: #1d1c2a;
 }
 
 .lg-line > li:nth-child(3n + 1) .pl-main {
@@ -215,13 +249,14 @@
 }
 
 .lg-line > li:nth-child(3n + 2) .pl-main {
+  --sheet: #f8e6c2;
   rotate: 0.7deg;
 }
 
 .pl-text {
   margin: 0 0 14px;
   font-family: var(--display);
-  font-size: var(--fs-lg);
+  font-size: var(--fs-xl);
   font-weight: 800;
   line-height: 1.55;
 }
@@ -275,7 +310,7 @@
 .pl-buttons button:hover,
 .pl-buttons button[aria-pressed='true'] {
   background: var(--text);
-  color: var(--hi);
+  color: #fff3dc;
 }
 
 .pl-buttons button[aria-pressed='true']::before {
@@ -649,8 +684,25 @@ body:has(.lg-time) .town {
     scroll-snap-align: start;
   }
 
+  .pl-text {
+    font-size: var(--fs-base);
+    line-height: 1.6;
+  }
+
+  .lg-line.is-all {
+    grid-template-columns: none;
+  }
+
+  .lg-line .pl-main {
+    padding: 30px 18px 18px;
+  }
+
+  .lg-rest {
+    margin-top: 12px;
+  }
+
   .lg-done {
-    margin-top: 44px;
+    margin-top: 32px;
   }
 
   .lg-done dl {

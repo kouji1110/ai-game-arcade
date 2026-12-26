@@ -67,6 +67,14 @@
   cursor: pointer;
 }
 
+.film-poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .film-text {
   position: absolute;
   inset: 0;
@@ -78,6 +86,7 @@
 }
 
 .film-text [hidden],
+.film-poster[hidden],
 .film-start[hidden] {
   display: none;
 }
@@ -116,13 +125,13 @@
   width: fit-content;
   max-width: 92cqw;
   margin: 0 auto !important;
-  padding: 0.6em 1.2em;
+  padding: 0.3em 0.9em;
   border-radius: var(--r-md);
-  background: color-mix(in srgb, var(--ink) 86%, transparent);
+  background: var(--ink);
   color: var(--on-ink);
   font-family: var(--mincho);
-  font-size: clamp(15px, 3.5cqh, 34px);
-  line-height: 1.75;
+  font-size: clamp(15px, 3.4cqh, 32px);
+  line-height: 1.6;
   text-align: center;
   text-wrap: balance;
   word-break: auto-phrase;
@@ -155,6 +164,16 @@
 .film-card span {
   font-size: clamp(15px, 3cqh, 28px);
   font-weight: 700;
+}
+
+/* On the prints the name stands on a piece of the paper itself, as on the covers. */
+.film:not(.is-plain) .film-card {
+  bottom: 6cqh;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 0.5em 1.4em 0.7em;
+  background: #f4efe2;
+  color: #15171c !important;
 }
 
 .film-start {
@@ -299,6 +318,16 @@
   .film {
     aspect-ratio: 4 / 5;
     max-height: calc(100svh - var(--head-top) - 128px);
+  }
+
+  /* Low and small enough to leave the road above it free: the car of the first card is the point. */
+  .film:not(.is-plain) .film-card {
+    bottom: 2.5cqh;
+    padding: 0.35em 1em 0.5em;
+  }
+
+  .film:not(.is-plain) .film-card strong {
+    font-size: 24px;
   }
 
   .film-caption {

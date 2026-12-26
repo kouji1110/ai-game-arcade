@@ -1,7 +1,6 @@
-// The still picture of a life's film, public/films/<slug>.jpg (link card and share image).
+// The still picture of 「みんなの一生、早送り」, public/films/hayaokuri.jpg. (The films of one life: scripts/film-kao.mjs.)
 // Usage: npm run build && npm start (another terminal), then
-//   node scripts/film-poster.mjs <slug> <seconds> [http://localhost:3000]
-// The slug hayaokuri is 「みんなの一生、早送り」 (/lives/hayaokuri/).
+//   node scripts/film-poster.mjs hayaokuri <seconds> [http://localhost:3000]
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 
