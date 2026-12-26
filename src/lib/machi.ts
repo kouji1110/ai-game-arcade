@@ -307,7 +307,7 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
-    // A whale cut open (machi-kujira.ts). One of its ten places is free: the next works go here.
+    // A whale cut open (machi-kujira.ts). Full since 2026-12-26.
     id: 'kujira', name: 'くじらのおなか', wide: true, sea: true, places: [
       { ref: 'game:maigo-kakari', spot: '迷子係のテント', x: 362, y: UP },
       { ref: 'page:lab/kiroku/', spot: 'くじの鐘', x: 842, y: UP, label: 'いままでで一番', kind: '見る' },
@@ -318,6 +318,7 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'page:radio/hako/', spot: '手紙のあふれた箱', x: R, y: UP, label: '3年ぶんのおたより', kind: '見る' },
       { ref: 'page:zukan/musubi/', spot: 'ロープを巻いた家', x: R, y: 456, label: '結び目の図鑑', kind: '見る' },
       { ref: 'page:zukan/mikuro/', spot: '顕微鏡の家', x: TILE.w + M, y: UP, label: 'ミクロの図鑑', kind: '見る' },
+      { ref: 'art:me-wo-tsuburu', spot: '知らん顔の棚', x: TILE.w + R, y: 456, label: '目をつぶっているあいだだけ' },
     ],
   },
   {
@@ -424,9 +425,10 @@ export function tortoiseAt(ms: number): Tortoise {
   if (hour < OUT_FROM || hour >= OUT_TO) return { ref: HOME, mood: 'asleep', until: OUT_FROM };
   if (hour === 17 && (weekday === 2 || weekday === 4)) return { ref: BRIDGE, mood: 'office', until: OUT_TO };
   const stops = PLACES.map((p) => p.ref).filter((r) => r !== BRIDGE && r !== HOME);
-  // 7 is prime and does not divide the number of stops, so the walk jumps about and visits them all.
-  const step = stops.length % 7 === 0 ? 11 : 7;
-  const n = day * (OUT_TO - OUT_FROM) + (hour - OUT_FROM);
+  // A prime that does not divide the number of stops, so the walk jumps about and visits them all (231 = 3 × 7 × 11).
+  const step = [7, 11, 13].find((s) => stops.length % s) ?? 17;
+  // With a multiple of 11 stops, 11 a day would bring him to each at one and the same hour, some only at 17:00 on a bridge day.
+  const n = day * (stops.length % 11 ? OUT_TO - OUT_FROM : 13) + (hour - OUT_FROM);
   return { ref: stops[(n * step) % stops.length], mood: 'out', until: hour + 1 };
 }
 

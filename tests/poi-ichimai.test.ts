@@ -391,4 +391,33 @@ describe('紙の種類', () => {
     for (let i = 0; i < 20; i++) seep(p, 0.1);
     expect(p.wet.every((w, i) => !p.hole[i] || w === 0)).toBe(true);
   });
+
+  it('the tissue has a second sheet: a tear bares a dry one, wider than the fish, and only the next tear there makes a hole', () => {
+    const p = paperOf(3, 'tissue') as Paper & { soft: number; bare: Uint8Array };
+    const { cells } = lay(koaka(), O);
+    soak(p, cells);
+    expect(holds(p, {})).toBe(false);
+    tear(p, cells);
+    expect(sum(p.hole)).toBe(0);
+    expect(sum(p.bare)).toBeGreaterThan(cells.length);
+    expect(holds(p, {})).toBe(true);
+    tear(p, cells);
+    expect(sum(p.hole)).toBeGreaterThanOrEqual(cells.length * 0.9);
+    expect(holds(p, {})).toBe(false);
+  });
+
+  it('the tissue is not over while the top sheet can still be torn, and says so once', () => {
+    const g = openWith(4, { kami: 'tissue' });
+    put(g, {});
+    scoop(g);
+    g.fish = [];
+    run(g, 2);
+    g.paper.wet.fill(1);
+    run(g, 3);
+    expect(g.over).toBe(false);
+    expect(g.events.filter((e) => e.k === 'peel')).toHaveLength(1);
+    (g.paper as unknown as { bare: Uint8Array }).bare.fill(1);
+    run(g, 2);
+    expect(g.over).toBe(true);
+  });
 });

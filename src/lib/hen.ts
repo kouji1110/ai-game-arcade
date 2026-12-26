@@ -8,7 +8,7 @@ export const HEN = [
   'log/mae-ato/',
   'games/norimaki/',
   'stories/tate-wa-otto/',
-  'gallery/kanban/',
+  'gallery/me-wo-tsuburu/',
   'games/sumimasen/',
   'games/ichiman-nen/',
   'stories/zenkai-no-gijiroku/',

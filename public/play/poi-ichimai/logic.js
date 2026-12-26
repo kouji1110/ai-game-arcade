@@ -19,14 +19,17 @@ export const KIDS_GOAL = 10; // こども向け: これだけすくったら、�
 /**
  * 紙の種類。どれも、1か所だけふつうとちがう。
  * uncle: 店のおじさんが、1枚ですくう数（うまい人のまねをさせたプログラムの、まんなかの数）
- * run: 水の進みやすさ [よこ, たて]、stay: 吸ったまま動かない水、rush: 何倍の速さでにじむか、soften: 1秒ごとのふやけ、holes: はじめからある穴の数
+ * run: 水の進みやすさ [よこ, たて]、stay: 吸ったまま動かない水、rush: 何倍の速さでにじむか、soften: 1秒ごとのふやけ、holes: はじめからある穴の数、plies: 2枚がさね（1度やぶれても、下からかわいた1枚が出る）
  */
 export const KAMI = {
   washi: { name: 'ふつう', run: [1.5, 0.75], uncle: 12 },
   shinbun: { name: '新聞紙', run: [0.22, 5], stay: 0.13, rush: 3, uncle: 9 },
   monaka: { name: 'もなか', run: [0, 0], soften: 0.0042, uncle: 13 },
   mushi: { name: '虫食い', run: [1.5, 0.75], holes: 9, uncle: 10 },
+  tissue: { name: 'ティッシュ', run: [1.5, 0.75], plies: 2, uncle: 14 },
 };
+const THIN = 0.91; // 下の1枚だけになった所は、すこし弱い
+const PEEL = 9;
 const SOFT = 0.34; // もなかは、これより先はふやけない
 
 export function rng(seed) {
@@ -192,7 +195,9 @@ export function newPaper(seed, kind = 'washi') {
   const hole = new Uint8Array(N * N);
   if (KAMI[kind].holes) bite(hole, rng(seed + 77), KAMI[kind].holes);
   // born: はじめからある穴。紙は、このぶんではたるまない
-  return { kind, wet: new Float32Array(N * N), hole, way, flow: new Float32Array(N * N), moving: false, slack: 0, born: hole.reduce((a, b) => a + b, 0), soft: 0 };
+  // bare: 上の1枚がはがれて、下の1枚だけになった所
+  const bare = KAMI[kind].plies === 2 ? new Uint8Array(N * N) : null;
+  return { kind, bare, wet: new Float32Array(N * N), hole, way, flow: new Float32Array(N * N), moving: false, slack: 0, born: hole.reduce((a, b) => a + b, 0), soft: 0 };
 }
 /** 虫が食った丸い穴。はなれて、大小まぜて。 */
 function bite(hole, r, n) {
@@ -214,6 +219,9 @@ export const strength = (w) => (w < 0.05 ? 1 : 0.1 + Math.max(0, 1 - w) * 0.33);
 /** 穴があくと、紙ぜんたいの張りがなくなる。枠は、たるまない */
 const taut = (paper) => 1 - SAG * paper.slack - paper.soft;
 
+/** ます目1つの強さ */
+const holdAt = (paper, i) => strength(paper.wet[i]) * (paper.bare?.[i] ? THIN : 1);
+
 /** ここに、こうのせると、どれだけ支えられるか。 */
 export function hold(paper, laid) {
   const { cells, rest } = laid;
@@ -222,7 +230,7 @@ export function hold(paper, laid) {
   let gap = 0;
   for (const i of cells) {
     if (paper.hole[i]) gap++;
-    else sum += strength(paper.wet[i]);
+    else sum += holdAt(paper, i);
   }
   // 体のほとんどが穴の上なら、紙は素通りする
   return { on: cells.length / total >= HOLD_IN && gap < cells.length * 0.55, hold: (sum * taut(paper) + rest) / total, share: cells.length / total };
@@ -275,11 +283,12 @@ export function seep(paper, dt) {
 }
 /** 金魚の形に、やぶる。まわりのずぶぬれの所も、いっしょに裂ける。枠から切りはなされた紙は落ちる。 */
 export function tear(paper, cells) {
-  const { wet, hole } = paper;
+  const { wet, hole, bare } = paper;
   const torn = [];
   const rip = (i) => {
     if (hole[i] || !INSIDE[i]) return;
-    hole[i] = 1;
+    if (bare && !bare[i]) bare[i] = 1; // 上の1枚だけ、はがれる
+    else hole[i] = 1;
     wet[i] = 0;
     torn.push(i);
   };
@@ -295,10 +304,25 @@ export function tear(paper, cells) {
         }
     edge = next;
   }
+  // ティッシュは、上の1枚が金魚より一まわり大きくはがれる。水は、はがれた紙といっしょになくなる
+  if (bare && torn.length) {
+    let ring = torn.filter((i) => !hole[i]);
+    for (let k = 0; k < PEEL; k++) {
+      const next = [];
+      for (const i of ring)
+        for (const j of k % 2 ? [i - 1, i + 1, i - N, i + N, i - N - 1, i - N + 1, i + N - 1, i + N + 1] : [i - 1, i + 1, i - N, i + N])
+          if (INSIDE[j] && !hole[j] && !bare[j]) {
+            rip(j);
+            next.push(j);
+          }
+      ring = next;
+    }
+  }
   // 裂け目は水を吸っている。金魚があばれて、まわりにもしぶきがかかる（だから、やぶると高くつく）
   const near = new Uint8Array(N * N);
+  for (const i of torn) near[i] = 1;
   let ring = torn;
-  for (let k = 0; k <= SPLASH && torn.length; k++) {
+  for (let k = 0; k <= (bare ? 0 : SPLASH) && torn.length; k++) {
     const next = [];
     for (const i of ring)
       for (const j of k % 2 ? [i - 1, i + 1, i - N, i + N, i - N - 1, i - N + 1, i + N - 1, i + N + 1] : [i - 1, i + 1, i - N, i + N]) {
@@ -331,7 +355,10 @@ export function tear(paper, cells) {
   }
   const fell = [];
   for (let i = 0; i < hole.length; i++) if (INSIDE[i] && !hole[i] && !joined[i]) fell.push(i);
-  for (const i of fell) rip(i);
+  for (const i of fell) {
+    hole[i] = 1;
+    wet[i] = 0;
+  }
   paper.slack = (hole.reduce((a, b) => a + b, 0) - paper.born) / AREA;
   paper.moving = true;
   return { torn, fell };
@@ -366,7 +393,7 @@ export function room(paper, need = LIMIT + 0.02) {
           if (x < 0 || y < 0 || x >= N || y >= N || !INSIDE[i]) sum++;
           else {
             inn++;
-            if (!paper.hole[i]) sum += strength(paper.wet[i]) * pull;
+            if (!paper.hole[i]) sum += holdAt(paper, i) * pull;
           }
         }
         const n = MOLDS[m].length;
@@ -615,7 +642,20 @@ export function step(g, dt) {
   if (g.check > 0 || !g.scoops.length) return;
   g.check = 0.6;
   g.spot = room(g.paper);
-  if (!g.spot) finish(g);
+  if (g.spot) g.stuck = false;
+  else if (peel(g.paper) < 0.3) finish(g);
+  else if (!g.stuck) {
+    // ティッシュ: のる所はないけれど、わざとやぶれば下の紙が出る
+    g.stuck = true;
+    g.events.push({ k: 'peel' });
+  }
+}
+/** まだはがれていない、上の1枚の割合（1枚だけの紙では 0） */
+export function peel(paper) {
+  if (!paper.bare) return 0;
+  let n = 0;
+  for (let i = 0; i < N * N; i++) if (INSIDE[i] && !paper.hole[i] && !paper.bare[i]) n++;
+  return n / AREA;
 }
 /** 残りの紙が少なくて、しばらくすくえていないときの助け。まだのる場所 */
 export const hint = (g) => (!g.kids && !g.over && g.spot && g.t - g.last > 8 && dry(g.paper) < 0.24 ? g.spot : null);
@@ -648,7 +688,7 @@ export function fishShare(g) {
 export function seenBy(g) {
   const { got, scoops } = g;
   const n = got.length;
-  if (g.lost >= 3 && g.lost >= n * 0.5) return `穴が${g.lost}${g.lost < 10 ? 'つ' : '個'}。紙がたるんで、のらなくなったね`;
+  if (g.lost >= 3 && g.lost >= n * 0.5 && g.paper?.kind !== 'tissue') return `穴が${g.lost}${g.lost < 10 ? 'つ' : '個'}。紙がたるんで、のらなくなったね`;
   if (!n) return null;
   const rim = got.filter((q) => q.share < 0.86).length;
   const big = got.filter((q) => isBig(q.kind)).length;
@@ -673,6 +713,7 @@ export function seenBy(g) {
 const OWN = {
   shinbun: '水はたてに走るので、金魚のま横は長くかわいたままです。',
   monaka: 'ふやけると、まん中からのらなくなります。わくにしっぽをかければ、まだのります。',
+  tissue: 'やぶれた所の下に、かわいた紙がもう1枚あります。やぶるのも手です。',
   mushi: '水は穴のむこうへはにじみません。小さい穴なら、金魚がまたいでものります。',
 };
 /** つぎに試すこと。まだ使っていない手を1つ。 */

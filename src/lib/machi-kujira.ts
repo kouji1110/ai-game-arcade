@@ -11,7 +11,6 @@ import { GLOW, INK, at, circ, land, lights, line, path, put, rect, words } from 
 
 type Empty = 'yane' | 'oke' | 'kasa' | 'jihanki' | 'isu';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-    [1320, 456, 'isu'],
 ];
 
 const SKIN = '#2c4a6a';
@@ -196,6 +195,17 @@ function sankyaku(x: number, y: number) {
   lights.push(circ(x - 76, y - 71, 4, '#ff5a4a') + path(`M${x - 2} ${y - 102}h90v84q-44 14-90 0Z`, '#ffe08a55'));
 }
 
+/** 知らん顔の棚: 戸のない戸棚。だるまは片目だけ白く、もちには顔がある。上の2つの窓は、つぶった目 */
+function shiranKao(x: number, y: number) {
+  const WOOD = '#7a4a2c';
+  put(rect(x - 62, y - 92, 124, 92, WOOD, 4) + rect(x - 54, y - 62, 108, 54, '#4d625c') + rect(x - 68, y - 98, 136, 9, '#5a3420', 3));
+  put(line(`M${x - 40} ${y - 80}q13 10 26 0M${x + 14} ${y - 80}q13 10 26 0`, '#fffaf0', 4) + line(`M${x - 36} ${y - 74}l-3 6M${x - 27} ${y - 73}v7M${x - 18} ${y - 74}l3 6M${x + 18} ${y - 74}l-3 6M${x + 27} ${y - 73}v7M${x + 36} ${y - 74}l3 6`, '#fffaf0', 2.4));
+  put(path(`M${x - 44} ${y - 8}q-12-20 0-36 14-12 28 0 12 16 0 36Z`, '#c42f28') + `<ellipse cx="${x - 30}" cy="${y - 34}" rx="13" ry="9" fill="#f0d3ad"/>` + circ(x - 35, y - 34, 3.4, INK) + circ(x - 25, y - 34, 3.6, '#ffffff'));
+  put(rect(x - 2, y - 18, 20, 10, '#e2bd86') + `<ellipse cx="${x + 8}" cy="${y - 25}" rx="14" ry="8" fill="#fffaf0"/><ellipse cx="${x + 8}" cy="${y - 37}" rx="9" ry="6" fill="#fffaf0"/>` + circ(x + 3, y - 26, 1.8, INK) + circ(x + 12, y - 26, 2.4, INK) + circ(x + 8, y - 46, 4.5, '#f08a24'));
+  put(rect(x + 30, y - 32, 13, 24, '#e2b98a', 2) + circ(x + 36.5, y - 38, 8.5, '#f0cfa2') + path(`M${x + 28} ${y - 39}a8.5 8.5 0 0 1 17 0l-5-3h-7Z`, INK) + line(`M${x + 30} ${y - 20}h13`, '#c42f28', 4));
+  lights.push(rect(x - 54, y - 62, 108, 5, '#ffd45c'));
+}
+
 export function drawKujira() {
   land(shallows(-720, 2160, 'wide', 0, 560));
   whale();
@@ -204,7 +214,7 @@ export function drawKujira() {
   const homes: readonly (readonly [string, number, number, (x: number, y: number) => void])[] = [
     ['page:zukan/umi/', 122, 456, umi], ['page:radio/hako/', 600, 196, otayori], ['page:zukan/musubi/', 600, 456, musubi], ['page:zukan/mikuro/', 1082, 196, mikuro],
     ['page:lab/kiroku/', 842, 196, kiroku],
-    ['game:maigo-kakari', 362, 196, maigo], ['game:shiritori', 382, 456, shiritori], ['game:shikisha-kame', 842, 456, hall], ['game:self-timer', 1082, 456, sankyaku],
+    ['game:maigo-kakari', 362, 196, maigo], ['game:shiritori', 382, 456, shiritori], ['game:shikisha-kame', 842, 456, hall], ['game:self-timer', 1082, 456, sankyaku], ['art:me-wo-tsuburu', 1320, 456, shiranKao],
   ];
   for (const [ref, x, y, draw] of homes) {
     at(ref);

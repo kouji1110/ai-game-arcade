@@ -41,9 +41,9 @@ function keep() {
 sound.on = KIDS || (read(`${SLUG}:muted`) ?? before.muted) !== true;
 
 /* ---- 紙の種類 ---- */
-const ABOUT = { washi: '水はじわじわ広がる', shinbun: '水はたてに走る。次は横どなりへ', monaka: 'にじまないけれど、まん中からふやける', mushi: 'はじめから穴がある' };
+const ABOUT = { washi: '水はじわじわ広がる', shinbun: '水はたてに走る。次は横どなりへ', monaka: 'にじまないけれど、まん中からふやける', mushi: 'はじめから穴がある', tissue: 'やぶれると、下からもう1枚' };
 const bestOf = (k) => (k === 'washi' ? save.best : save.others[k]);
-/** 4つの紙。1枚使い終わった人にだけ見せる（はじめての人は、ふつうの紙から） */
+/** 5つの紙。1枚使い終わった人にだけ見せる（はじめての人は、ふつうの紙から） */
 const kamis = () => `<div class="kamis" role="group" aria-label="紙をえらぶ">${Object.entries(KAMI)
   .map(([k, o]) => `<button data-kami="${k}" aria-pressed="${k === save.kami}"><i class="kami-${k}" aria-hidden="true"></i><b>${o.name}</b><small>${bestOf(k) ? `${bestOf(k)}匹` : 'まだ'}</small></button>`)
   .join('')}</div><p class="kami-say">${ABOUT[save.kami]}</p>`;
@@ -204,7 +204,7 @@ function hear(e) {
       sfx.fall();
     }
     sheet.all();
-    pop(p.x, p.y - R - 24, 'びりっ', 52, RED, 1.5, 0.12);
+    pop(p.x, p.y - R - 24, g.paper.bare && !e.cells.some((i) => g.paper.hole[i]) ? 'ぺろっ' : 'びりっ', 52, RED, 1.5, 0.12);
     // ちぎれた紙
     for (let i = 0; i < 26; i++) {
       const a = rand(0, 6.28);
@@ -212,7 +212,9 @@ function hear(e) {
       drops.push({ x: e.f.x + Math.cos(a) * 22, y: e.f.y + Math.sin(a) * 14, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 70, t: 0, life: rand(0.7, 1.3), r: rand(3, 8), c: i % 3 ? PAPER : '#d3e9ee', scrap: rand(0, 6) });
     }
     // 1回めは、しぶき。2回めは、たるみ。どちらも、いま目の前で起きたこと
-    say(WHY[e.f.why] + (['', '\nしぶきで、まわりもぬれた', '\n穴のぶん、紙ぜんぶがたるんだ'][g.lost] ?? ''), 2.8, 1.1);
+    say(WHY[e.f.why] + ((g.paper.bare ? ['', '\n上の1枚がはがれて、下の紙が出た', '\n白い所は、下のかわいた紙'] : ['', '\nしぶきで、まわりもぬれた', '\n穴のぶん、紙ぜんぶがたるんだ'])[g.lost] ?? ''), 2.8, 1.1);
+  } else if (e.k === 'peel') {
+    say('もう、のる所がない\nわざとやぶれば、下の紙が出る', 4);
   } else if (e.k === 'leap') {
     const q = g.got.find((o) => o.look === e.f.look) ?? { kind: e.f.kind };
     flies.push({ f: { ...e.f }, q, x: e.f.x, y: e.f.y, t: 0 });

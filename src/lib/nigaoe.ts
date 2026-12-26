@@ -52,7 +52,7 @@ export const HELD: Readonly<Record<string, string>> = {
   'game:kousui-kakuritsu': 'kasa', 'story:shuuten-no-wasuremono-01': 'kasa', 'art:shiranai-teiryujo': 'kasa', 'page:lab/kasa/': 'kasa',
   'game:takoage': 'tako', 'game:hinata-neko': 'neko', 'game:hiza-neko': 'neko', 'game:mae-neko-yoko-sakana': 'neko',
   'game:sekken-suberi': 'sekken', 'game:cake-wa-buji': 'cake', 'game:kitta-hito': 'cake',
-  'page:tools/kakizome/': 'fude', 'page:tools/tegami/': 'fude', 'game:yofuke-oden': 'oden', 'game:poi-ichimai': 'poi',
+  'page:tools/kakizome/': 'fude', 'art:me-wo-tsuburu': 'fude', 'page:tools/tegami/': 'fude', 'game:yofuke-oden': 'oden', 'game:poi-ichimai': 'poi',
   'game:kotei-yukigassen': 'yuki', 'art:furitsumoru': 'yuki', 'game:yuki-okanaide': 'yuki',
   'game:zenbu-ka': 'card', 'game:kinou-no-jibun': 'card', 'page:lab/kiru/': 'card',
   'game:yosoku-henkan': 'phone', 'game:nagadenwa': 'phone', 'game:kidoku-tsukezu': 'phone', 'story:tonari-no-wifi': 'phone',

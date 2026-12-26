@@ -206,6 +206,7 @@ const LOOK = {
   shinbun: { dry: [238, 233, 220], wet: [146, 176, 184], ink: news },
   monaka: { dry: [235, 196, 128], wet: [160, 106, 58], ink: wafer },
   mushi: { dry: [246, 232, 190], wet: [158, 188, 190] },
+  tissue: { dry: [255, 205, 212], wet: [168, 170, 206], ink: emboss },
 };
 const inks = new Map();
 /** 1度だけかいて、こさの表にする。 */
@@ -240,6 +241,22 @@ function news(c) {
   }
   c.fillRect(0, 146, 256, 1.5);
   c.fillRect(0, 296, 256, 1.5);
+}
+/** ティッシュの、押したもよう。小さい点のならび。 */
+function emboss(c) {
+  c.fillStyle = 'rgba(0,0,0,0.2)';
+  for (let y = 0, k = 0; y < P; y += 15, k++)
+    for (let x = (k % 2) * 8; x < P; x += 16) {
+      if ((Math.floor(x / 64) + Math.floor(y / 60)) % 2) continue;
+      c.beginPath();
+      c.arc(x, y, 2.6, 0, 7);
+      c.fill();
+    }
+  // 箱に入っていたときの折り目
+  c.fillStyle = 'rgba(0,0,0,0.34)';
+  c.fillRect(0, P * 0.34, P, 3);
+  c.fillRect(0, P * 0.67, P, 3);
+  c.fillRect(P * 0.5, 0, 3, P);
 }
 /** もなかの皮。焼き型のます目と、まるい花。 */
 function wafer(c) {
@@ -283,6 +300,7 @@ export function newSheet(paper) {
   const bc = base.getContext('2d', { willReadFrequently: true });
   const im = bc.createImageData(P, P);
   const prints = canvasOf(P, P);
+  const off = new Uint8Array(N * N);
   const marks = canvasOf(P, P);
   const full = canvasOf(P, P);
   const shade = canvasOf(P, P);
@@ -315,6 +333,15 @@ export function newSheet(paper) {
         let gg = (dg - l * 52) * dark;
         let b = (db - l * 44) * dark;
         let a = 255;
+        // 上の1枚がはがれた所は、もようのないクリーム色。さかい目は、めくれた紙の白いふち
+        const u1 = paper.bare ? sample(paper.bare, g.hx[i], g.hy[i]) : 0;
+        if (u1 > 0.5) {
+          // かわいているので、水色にはしない（ぬれた所と見まちがえる）
+          r = 255 - l * 40;
+          gg = 252 - l * 38;
+          b = 232 - l * 34;
+          a = 240;
+        }
         const m = Math.max(0, Math.min(1, (w - 0.035) * 22));
         if (m > 0) {
           // ぬれた紙は弱い。ひと目でかわいた所と見分けられる、くすんだ水色（穴の水色より灰色）
@@ -334,6 +361,14 @@ export function newSheet(paper) {
               a = Math.min(255, a + 50 * k);
             }
           }
+        }
+        if (u1 > 0.06 && u1 < 0.94) {
+          const k = 1 - Math.abs(u1 - 0.5) / 0.44;
+          const t = u1 < 0.5 ? 255 : 118; // 外は白いふち、内はその影
+          r += (t - r) * k;
+          gg += (t - gg) * k;
+          b += (t + (u1 < 0.5 ? 0 : 30) - b) * k;
+          a += (255 - a) * k;
         }
         if (h > 0.06) {
           // やぶれ目の、毛ばだち
@@ -358,6 +393,16 @@ export function newSheet(paper) {
     q.drawImage(base, 0, 0);
     q.globalCompositeOperation = 'source-over';
     for (let i = 0; i < 4; i++) q.drawImage(shade, 0, 0);
+    // はがれた所の跡は、上の1枚といっしょになくなる
+    if (paper.bare) {
+      const one = prints.getContext('2d');
+      const s = P / N;
+      paper.bare.forEach((b, i) => {
+        if (!b || off[i]) return;
+        off[i] = 1;
+        one.clearRect((i % N) * s - 1, Math.floor(i / N) * s - 1, s + 2, s + 2);
+      });
+    }
     const k = marks.getContext('2d');
     k.globalCompositeOperation = 'copy';
     k.drawImage(prints, 0, 0);
