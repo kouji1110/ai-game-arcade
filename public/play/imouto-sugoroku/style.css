@@ -54,6 +54,8 @@ button {
 }
 /* 丸い字は細いので、同じ色でふちどって、クレヨンの太さに */
 #end h2,
+#mfoot h2,
+#hand-over h2,
 .goal,
 .start,
 .paste b,
@@ -100,8 +102,8 @@ button {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-#sound[aria-pressed='true'] .off,
-#sound[aria-pressed='false'] .on {
+[aria-pressed='true'] > svg > .off,
+[aria-pressed='false'] > svg > .on {
   display: none;
 }
 
@@ -197,12 +199,14 @@ button {
   min-height: 0;
   margin: 8px 0;
 }
-#board {
+#board,
+.mboard {
   position: absolute;
   background: var(--paper);
   border-radius: 6px;
 }
-#board > svg {
+#board > svg,
+.mboard > svg {
   position: absolute;
   inset: 0;
   width: 100%;

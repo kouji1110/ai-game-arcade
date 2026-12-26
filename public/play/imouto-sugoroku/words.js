@@ -41,3 +41,4 @@ export const SAD = {
   many: (name, n) => `${name}は${n}回しかふれなかった`,
   over: (names, n) => `${names}がサイコロ${n}回では、あがれなかった`,
 };
+export const NAMES = { imo: '妹', ani: '兄', jii: 'じいちゃん', haha: '母', bucho: '部長' };

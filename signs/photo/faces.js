@@ -150,6 +150,37 @@ export const FACES = {
     px: [500, 700],
     html: `<style>body{background:#1d3566;color:#fff;font-family:'Noto Sans JP';font-weight:900;text-align:center}div{white-space:nowrap}</style><div style="font-family:Barlow;font-size:200px;line-height:1.2;padding-top:40px">2F</div><div style="font-size:88px;line-height:1.4">となり町<br>ゼミ</div><div style="font-size:130px">↗</div>`,
   },
+  // 豆腐屋: the name painted on the shutter, 210 × 105 cm, and the paper taped to it.
+  toufu: {
+    px: [1600, 800],
+    html: `<style>body{background:#fff;color:#15356e;font-family:'Yuji Syuku';text-align:center}div{white-space:nowrap}</style><div style="font-size:560px;line-height:760px;letter-spacing:.08em;padding-left:.08em">豆腐</div>`,
+  },
+  nenmatsu: {
+    px: [900, 1240],
+    html: `<style>body{background:#fbfaf3;color:#17140f;font-family:'Yusei Magic';text-align:center}div{position:absolute;left:0;right:0;white-space:nowrap;line-height:1.2}</style>
+<div style="top:70px;font-size:104px;color:#c4231b">年末年始の<br>お知らせ</div>
+<div style="left:90px;right:90px;top:352px;height:7px;background:#17140f"></div>
+<div style="top:412px;font-size:86px">年内は<br>31日の昼まで</div>
+<div style="top:678px;font-size:86px">新年は</div>
+<div style="top:790px;font-size:124px">起きたら<br>開けます</div>
+<div style="top:1128px;font-size:62px;text-align:right;right:80px">店主</div>`,
+  },
+  // 電柱: the paper about the cat, and the plate of the street.
+  kainushi: {
+    px: [1000, 1414],
+    html: `<style>body{background:#fcfbf5;color:#1b1a17;font-family:'Yusei Magic';text-align:center}div{position:absolute;left:0;right:0;white-space:nowrap;line-height:1.2}</style>
+<div style="left:0;right:0;top:0;height:300px;background:#f4d21f"></div>
+<div style="top:26px;font-size:122px;line-height:1.02">飼い主を<br>さがしています</div>
+<svg style="position:absolute;left:180px;top:318px" width="640" height="470" viewBox="0 0 640 470" stroke="#1b1a17" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M508 372c74 10 96-34 84-84-8-34 18-52 34-38" fill="none" stroke-width="40"/><path d="M508 372c74 10 96-34 84-84-8-34 18-52 34-38" fill="none" stroke="#e39a3f" stroke-width="24"/><path d="M96 400c-34-106 30-196 214-196 156 0 246 66 236 154-6 60-60 82-226 82-140 0-206-4-224-40z" fill="#e8a04a"/><path d="M330 208l-8 56M384 212l-4 60M438 226l-6 54M488 254l-14 44" stroke="#a85f1d" stroke-width="16"/><path d="M62 250c-22-50-18-104-10-160l60 40c40-14 82-14 118-2l56-44c12 58 14 112-6 162-22 56-190 66-218 4z" fill="#eda650"/><path d="M144 122l2 40M170 118v46M196 122l-2 40" stroke="#a85f1d" stroke-width="14"/><path d="M108 214q16-20 34 0M202 212q16-20 34 0" fill="none"/><path d="M162 240h20l-10 12zM172 252c-4 18-24 18-30 6M172 252c4 18 24 18 30 6" fill="#c3564b"/><path d="M84 236l-66-10M84 252l-62 14M258 234l64-14M260 250l66 8" stroke-width="5"/><path d="M130 420c0 26 60 28 66 4M250 424c2 24 58 24 62 0" fill="#fff3dc"/></svg>
+<div style="top:800px;font-size:70px">茶色　おす　よく食べます</div>
+<div style="top:918px;font-size:88px">うちに来て<span style="color:#c4231b;font-size:104px">3年</span>です</div>
+<div style="top:1064px;font-size:78px">急いでは いません</div>
+${Array.from({ length: 9 }, (_, k) => `<div style="left:${k * 111.1}px;right:auto;width:111px;top:1204px;height:210px;border-left:${k ? 3 : 0}px dashed #8d8a80;border-top:3px solid #8d8a80;writing-mode:vertical-rl;font-size:44px;line-height:108px;text-align:center">坂の下3</div>`).join('')}`,
+  },
+  gaiku: {
+    px: [300, 1200],
+    html: `<style>body{background:#1f6b4a;color:#fff;font-family:'Noto Sans JP';font-weight:900;text-align:center}</style><div style="writing-mode:vertical-rl;font-size:210px;line-height:300px;height:860px;letter-spacing:.04em;padding-top:60px">坂の下</div><div style="font-family:Barlow;font-size:270px;line-height:290px">3</div>`,
+  },
   // クリーニング: the fascia, 440 × 80 cm, and the board on the pavement.
   cleaning: {
     px: [2200, 400],

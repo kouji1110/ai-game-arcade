@@ -1,5 +1,7 @@
 import { PEOPLE, WANT, cardWord, dayNo, granted, run, wins } from './logic.js';
-import { CARD, HUE, die, piece, pieceSvg, sign } from './draw.js';
+import { CARD, HUE, die, layout, piece, sign } from './draw.js';
+import { photo } from './photo.js';
+import { minna } from './minna.js';
 import { AFTER, AFTER_MORE, CRY, SAD } from './words.js';
 import { STAGES } from './stages.js';
 import { MORE } from './more.js';
@@ -64,29 +66,12 @@ const cardAt = (s) => where.indexOf(s);
 function fit() {
   if (!q || app.dataset.screen !== 'play') return;
   const box = $('table').getBoundingClientRect();
-  const cells = q.n + 1;
-  let best = null;
-  for (let cols = 3; cols <= 9; cols++) {
-    const rows = Math.ceil(cells / cols);
-    const s = Math.min((box.width - 12) / cols, (box.height - 12) / rows, 128);
-    if (!best || s >= best.s) best = { cols, rows, s };
-  }
-  const { cols, rows, s } = best;
-  const W = cols * s + 12;
-  const H = rows * s + 12;
-  board.style.width = `${W}px`;
-  board.style.height = `${H}px`;
-  board.style.left = `${(box.width - W) / 2}px`;
-  board.style.top = `${(box.height - H) / 2}px`;
-  board.style.setProperty('--s', `${s * 0.86}px`);
-  const at = [];
-  for (let k = 0; k < cells; k++) {
-    const r = Math.floor(k / cols);
-    const c = r % 2 ? cols - 1 - (k % cols) : k % cols;
-    // 手で書いたように、少しだけ曲がっている
-    at.push({ x: 6 + (c + 0.5) * s, y: 6 + (r + 0.5) * s + Math.sin(k * 1.9 + r) * s * 0.055 });
-  }
-  geo = { s, at, W, H };
+  geo = layout(box.width, box.height, q.n + 1);
+  board.style.width = `${geo.W}px`;
+  board.style.height = `${geo.H}px`;
+  board.style.left = `${(box.width - geo.W) / 2}px`;
+  board.style.top = `${(box.height - geo.H) / 2}px`;
+  board.style.setProperty('--s', `${geo.s * 0.86}px`);
   paper();
   trail();
   tokens();
@@ -571,42 +556,8 @@ async function tell(r, head) {
   const times = mode.kind === 'year' ? '' : `${mode.kind === 'daily' ? save.day.won : rolls}回めで`;
   let image;
   try {
-    const c = Object.assign(document.createElement('canvas'), { width: 1280, height: 800 });
-    const g = c.getContext('2d');
-    g.fillStyle = '#cddc39';
-    g.fillRect(0, 0, 1280, 800);
     const order = q.who.map((w, i) => [w, r.rank[i]]).sort((a, b) => a[1] - b[1]);
-    const imgs = await Promise.all(
-      order.map(async ([w]) => {
-        const im = new Image();
-        im.src = `data:image/svg+xml,${encodeURIComponent(pieceSvg(w))}`;
-        await im.decode();
-        return im;
-      }),
-    );
-    await document.fonts.load("40px 'Maru'");
-    g.textAlign = 'center';
-    g.lineJoin = 'round';
-    const text = (t, x, y, size, color) => {
-      g.font = `${size}px 'Maru', sans-serif`;
-      g.fillStyle = g.strokeStyle = color;
-      g.lineWidth = size * 0.06;
-      g.strokeText(t, x, y);
-      g.fillText(t, x, y);
-    };
-    // 1番は大きく、うしろへ行くほど小さく
-    let x = 330;
-    const base = 620;
-    order.forEach(([, n], k) => {
-      const s = k ? 210 - k * 22 : 470;
-      g.drawImage(imgs[k], x - s / 2, base - s, s, s);
-      text(`${n}`, x, base + 72, k ? 44 : 70, '#20310f');
-      x += k ? 192 - k * 8 : 385;
-    });
-    text(mode.kind === 'year' ? '……' : 'いちばん！', 330, 128, 74, '#20310f');
-    text(head, 890, 190, 72, '#20310f');
-    if (times) text(times, 890, 280, 50, '#8a3d00');
-    image = c.toDataURL('image/jpeg', 0.86);
+    image = await photo(order, mode.kind === 'year' ? '……' : 'いちばん！', [[head, 72, '#20310f'], [times, 50, '#8a3d00']]);
   } catch {
     image = undefined;
   }
@@ -733,6 +684,8 @@ function open(html) {
 }
 $('go').onclick = () => start({ kind: 'stage', i: next() });
 $('goDaily').onclick = () => start({ kind: 'daily' });
+const party = minna({ app, still, title, open, read, write });
+$('goMinna').onclick = party.seats;
 $('goList').onclick = () => {
   open(
     `<h2 id="cardTitle">どの紙にする？</h2><div class="picks">${STAGES.map((_, i) => `<button data-i="${i}" ${i && !save.won[i - 1] && !save.won[i] ? 'disabled' : ''}>${i + 1}<small>${save.won[i] ? `${save.won[i]}回め` : i && !save.won[i - 1] ? 'まだ' : 'これから'}</small></button>`).join('')}${save.year ? '<button data-year>1年後</button>' : ''}</div><h3>ごはんだよ</h3><div class="picks">${MORE.map((_, i) => { const open = i ? save.more[i - 1] || save.more[i] : save.won[2]; return `<button data-m="${i}" ${open ? '' : 'disabled'}>${i + 1}<small>${save.more[i] ? `${save.more[i]}回め` : open ? 'これから' : i ? 'まだ' : '3のあと'}</small></button>`; }).join('')}</div><button class="btn" data-close>とじる</button>`,
@@ -744,7 +697,7 @@ $('goList').onclick = () => {
 };
 $('goHelp').onclick = () =>
   open(
-    '<h2 id="cardTitle">遊び方</h2><ul><li>カードをぜんぶマスに貼って、「ふってみる」。妹が1番で、みんなの望みもかなって、全員があがれば勝ち。</li><li>人を押すと、その人の止まるマスが見えます。数字は何回めの番か。休むと、1つとびます。</li><li>ふる順番は上の人から。「1回休み」では、サイコロの目はへりません。あがりは、ぴったりでなくてもいい。</li><li>カードで動いた先にカードがあれば、それもはたらきます。「先頭とかわる」は、いちばん前の人と入れかわるだけ。同じマスに2人いれば、上に名前のある人と。</li><li>「みんな、ここへ」は、まだあがっていない全員がそのマスへ来ます。前にいた人はもどされます。</li><li>「ビリからの、1番」は、みんなが1回ずつふり終えたとき、いちどでもいちばんうしろにいればいい。</li><li>貼ったカードは押すとはがれます。引けば、よそへ動かせます。</li><li>「部長に聞く」と、1枚貼ってくれます。1回ふったのと同じに数えます。</li></ul><button class="btn" data-close>とじる</button>',
+    '<h2 id="cardTitle">遊び方</h2><ul><li>カードをぜんぶマスに貼って、「ふってみる」。妹が1番で、みんなの望みもかなって、全員があがれば勝ち。</li><li>人を押すと、その人の止まるマスが見えます。数字は何回めの番か。休むと、1つとびます。</li><li>ふる順番は上の人から。「1回休み」では、サイコロの目はへりません。あがりは、ぴったりでなくてもいい。</li><li>カードで動いた先にカードがあれば、それもはたらきます。「先頭とかわる」は、いちばん前の人と入れかわるだけ。同じマスに2人いれば、上に名前のある人と。</li><li>「みんな、ここへ」は、まだあがっていない全員がそのマスへ来ます。前にいた人はもどされます。</li><li>「ビリからの、1番」は、みんなが1回ずつふり終えたとき、いちどでもいちばんうしろにいればいい。</li><li>貼ったカードは押すとはがれます。引けば、よそへ動かせます。</li><li>「部長に聞く」と、1枚貼ってくれます。1回ふったのと同じに数えます。</li></ul><h3>みんなで</h3><ul><li>スマホ1台で、1人から5人まで。順番に、ほかの人に見えないようにカードを貼ります。貼ったカードは、うらがえしになります。</li><li>サイコロは2つ出ます。どちらかの目を選んで進みます。</li><li>カードは2回はたらくと、はがれます。</li></ul><button class="btn" data-close>とじる</button>',
   );
 $('home').onclick = title;
 $('roll').onclick = roll;
@@ -755,15 +708,17 @@ function mute() {
 }
 function shown() {
   $('sound').setAttribute('aria-pressed', String(sound.on));
+  $('minnaSound').setAttribute('aria-pressed', String(sound.on));
   $('titleSound').setAttribute('aria-pressed', String(sound.on));
   $('titleSound').textContent = sound.on ? '音 入' : '音 切';
 }
-$('sound').onclick = $('titleSound').onclick = mute;
+$('sound').onclick = $('minnaSound').onclick = $('titleSound').onclick = mute;
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (!$('sheet').hidden) $('sheet').hidden = true;
     else if (held >= 0) grab(-1);
     else if (app.dataset.screen === 'play') title();
+    else if (app.dataset.screen === 'minna') party.leave();
     return;
   }
   if (e.key === 'm' || e.key === 'M') return mute();

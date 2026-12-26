@@ -32,3 +32,24 @@ export function sign(c) {
   if (k === 'w') return `${svg(`<path d="M28 50H72C72 68 62 76 50 76S28 68 28 50Z" fill="#fff" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M50 6V34M40 25L50 35L60 25M2 58H18M10 49L19 58L10 67M98 58H82M90 49L81 58L90 67" ${line} stroke-width="7"/>`)}<span>みんな<br>ここへ</span>`;
   return `${svg(`<path d="M14 34H78M60 14L80 34L60 54M86 70H22M40 52L20 70L40 90" ${line}/>`)}<span>先頭と<br>かわる</span>`;
 }
+
+/** マスを、ジグザグの道に並べる。いちばん大きく入る列の数をさがす */
+export function layout(width, height, cells) {
+  let best = null;
+  for (let cols = 3; cols <= 9; cols++) {
+    const rows = Math.ceil(cells / cols);
+    const s = Math.min((width - 12) / cols, (height - 12) / rows, 128);
+    const free = cols * rows - cells;
+    // 同じ大きさなら、さいごの列があまらないほう
+    if (!best || s > best.s + 0.01 || (s > best.s - 0.01 && free <= best.free)) best = { cols, rows, s, free };
+  }
+  const { cols, rows, s } = best;
+  const at = [];
+  for (let k = 0; k < cells; k++) {
+    const r = Math.floor(k / cols);
+    const c = r % 2 ? cols - 1 - (k % cols) : k % cols;
+    // 手で書いたように、少しだけ曲がっている
+    at.push({ x: 6 + (c + 0.5) * s, y: 6 + (r + 0.5) * s + Math.sin(k * 1.9 + r) * s * 0.055 });
+  }
+  return { s, at, W: cols * s + 12, H: rows * s + 12 };
+}

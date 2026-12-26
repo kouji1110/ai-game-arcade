@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>妹が勝つすごろく</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="minna.css" />
     <link rel="stylesheet" href="title.css" />
     <script src="phrase.js" defer></script>
     <script src="hand.js"></script>
@@ -21,6 +22,7 @@
           <button class="poster-btn main" id="go"><b>はじめる</b><span id="goNote"></span></button>
           <button class="poster-btn" id="goDaily"><b>今日のすごろく</b><span id="dayNote"></span></button>
           <div class="poster-row">
+            <button class="poster-link" id="goMinna">みんなで</button>
             <button class="poster-link" id="goList">えらぶ</button>
             <button class="poster-link" id="goHelp">遊び方</button>
             <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
@@ -48,6 +50,18 @@
             <div class="row"><button class="btn" id="again"></button><button class="btn main" id="on"></button></div>
           </section>
         </div>
+      </main>
+      <main id="minna" aria-label="みんなですごろく" data-phase="seats">
+        <header class="mbar">
+          <button class="icon" id="minnaHome" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <strong id="minnaWhere"></strong>
+          <button class="icon" id="minnaSound" aria-label="音" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" /><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" /><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5" /></svg></button>
+        </header>
+        <div id="seats"></div>
+        <div id="row"></div>
+        <div id="mat"><div class="mboard" id="mboard"></div></div>
+        <div id="mfoot"></div>
+        <section id="hand-over" hidden></section>
       </main>
       <p id="live" role="status" aria-live="polite"></p>
       <div id="sheet" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle"></div></div>

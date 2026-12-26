@@ -585,7 +585,7 @@ function tick() {
   if (wave) {
     const c = trackWave(wave, run.cars.slice(run.me + 1), run.t);
     if (c) count(c.no);
-    if (c && counts.size === 2 && !fast) say('うしろが順番に止まっていく', 4);
+    if (c && counts.size === 2 && !fast && run.t > toldUntil) say('うしろが順番に止まっていく', 4);
     if (!wave.open && run.t - wave.last > 9) {
       if (counts.size > 2 && !fast) say(`あのブレーキでうしろの${counts.size}台が止まった`, 5);
       newCounts(null);

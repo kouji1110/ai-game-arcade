@@ -22,7 +22,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:yoyaku-gomei', min: 6, feel: 'think', say: { hitori: '7人のうち2匹がたぬき。6人の話を聞いて、票を入れます。', futari: '1台を2人で見て、だれに入れるか、小声で決めます。', minna: '全員で1人の幹事になって、票を多数決で決めます。' } },
   { ref: 'game:muzai-no-houga', min: 15, feel: 'word', laugh: true, say: { minna: '1人が被告人、ほかの人が決める。スマホはまわして使います。' } },
   // ---- 考えるもの
-  { ref: 'game:imouto-sugoroku', min: 5, feel: 'think', say: { hitori: '人を1人ずつ押して、止まるマスを見くらべます。', kodomo: 'カードを貼る係と、「ふってみる」を押す係で。', futari: 'ふる前にだれが1番か、1回ずつ予想します。' } },
+  { ref: 'game:imouto-sugoroku', min: 5, feel: 'think', say: { hitori: '人を1人ずつ押して、止まるマスを見くらべます。', kodomo: 'カードを貼る係と、「ふってみる」を押す係で。', futari: '「みんなで」なら、こっそりカードを貼りあって勝負。', minna: '1台で5人まで。じゃまなカードを貼ったのがだれか、ふむと分かります。' } },
   { ref: 'game:monkiri-gata', min: 3, feel: 'think', calm: true, say: { hitori: 'お手本のどこがたたんだ紙のどこになるか。', kodomo: '「好きに切る」なら、どう切っても模様になります。', futari: '1人が切って、もう1人が開く前に形を当てます。' } },
   { ref: 'game:fukuwarai', min: 2, feel: 'action', say: { hitori: 'むかいにすわったお母さんの「右」は、こちらの左です。', kodomo: 'へんな顔にすると、顔がひとこと言います。', futari: '声をかける係と、「そこ！」の係に分かれて。' } },
   { ref: 'game:kagefumi', min: 2, feel: 'action', say: { hitori: '夕日が低くなるほど、自分の影が長くなってこまります。', kodomo: '走る係と、うしろの影を見はる係に分かれて。', futari: '1日ずつ交代で。鬼だった時間が短いほうの勝ち。' } },

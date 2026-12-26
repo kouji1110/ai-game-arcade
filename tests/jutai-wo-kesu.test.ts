@@ -75,6 +75,13 @@ describe('渋滞を消す1台', () => {
     for (const r of [good, floor]) expect(r.closest).toBeGreaterThan(0);
   });
 
+  it('goes up and down on every road after the first, and on the snow road a hand 0.2 s late still wins', () => {
+    for (const stage of STAGES.slice(1) as any[]) expect(stage.slopes?.length, stage.id).toBeGreaterThan(0);
+    const snow: any = STAGES.find((s: any) => s.sky === 'snow');
+    expect(snow.slopes.map(([, , pulls]: number[]) => Math.sign(pulls))).toEqual([-1, 1]);
+    expect(drive(snow, late(careful, 0.2)).last).toBeLessThanOrEqual(plan(snow).limit);
+  });
+
   it('keeps the promise of the scale: the needle in the yellow is enough, driving close is not', () => {
     for (const stage of STAGES as any[]) {
       const { limit } = plan(stage);

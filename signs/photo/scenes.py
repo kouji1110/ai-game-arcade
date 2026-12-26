@@ -798,7 +798,214 @@ def cleaning():
     return WIDE, 0.3, camera((-2.9, -5.6, 1.45), (-0.02, 0, 1.72), 39, 2.8, focus=(-0.4, -0.1, 2.7)), camera((-1.12, -2.5, 1.08), (-0.53, -1.0, 0.6), 55, 2.4, focus=(-0.55, -1.02, 0.62))
 
 
-SCENES = {f.__name__: f for f in (kissa, ginko, horo, michi, yu, kouji, zakkyo, iin, tsukigime, fumikiri, juku, cleaning)}
+def shutter():
+    """A tofu maker's on the last morning of the year: the shutter is down, a paper on it."""
+    wall = concrete((0.5, 0.45, 0.37), 1.3)
+    box((3.2, 0.24, 4.2), (-3.35, 0.12, 2.1), wall, 0)
+    box((3.2, 0.24, 4.2), (3.35, 0.12, 2.1), wall, 0)
+    box((3.5, 0.24, 1.5), (0, 0.12, 3.45), wall, 0)
+    # Slats: each a shallow curve, the name painted across all of them and worn off at their ridges.
+    m = Mat('slats')
+    p = m.n('SeparateXYZ', {'Vector': m.n('TexCoord').node.outputs['Object']}).node.outputs
+    u = m.math('ADD', m.math('MULTIPLY', p[0], 1 / 2.1), 0.5)
+    v = m.math('ADD', m.math('MULTIPLY', p[2], 1 / 1.05), 0.5 - 1.52 / 1.05)
+    img = m.n('TexImage', {'Vector': m.n('CombineXYZ', {'X': u, 'Y': v})}, image=bpy.data.images.load(os.path.join(kit.WORK, 'toufu.png')), extension='CLIP').node
+    ink = m.math('MULTIPLY', m.math('SUBTRACT', 1.0, m.n('SeparateColor', {'Color': img.outputs['Color']}).node.outputs[0]), img.outputs['Alpha'])
+    worn = m.ramp(m.noise(13, detail=11, rough=0.72), (0.42, 1.0), (0.66, 0.25))
+    base = m.mix(m.ramp(m.noise(1.4, at=m.at((4, 4, 0.5)), detail=9), (0.4, 0.0), (0.8, 0.65)), (0.42, 0.47, 0.44), (0.2, 0.2, 0.17))
+    c = m.mix(m.math('MULTIPLY', ink, worn), base, (0.02, 0.055, 0.17))
+    low = m.math('MULTIPLY', m.math('LESS_THAN', p[2], 0.42), m.ramp(m.noise(9, detail=10, rough=0.7), (0.5, 0.0), (0.62, 0.9)))
+    c = m.mix(low, c, (0.17, 0.062, 0.022))
+    slat = m.out(color=c, rough=0.5, metal=0.15)
+    vv, ff = [], []
+    rows, per, pitch = 32, 8, 0.082
+    for i in range(rows * per + 1):
+        t = (i % per) / per
+        y = 0.05 - 0.017 * math.sin(math.pi * t) ** 0.6 + (0.006 if i % per == 0 else 0)
+        z = 0.06 + i * pitch / per
+        vv += [(-1.7, y, z), (1.7, y, z)]
+        if i:
+            k = 2 * i
+            ff.append((k - 2, k - 1, k + 1, k))
+    add('shutter', vv, ff, slat, smooth=True)
+    rail = brushed((0.4, 0.4, 0.39), 0.4)
+    for x in (-1.73, 1.73):
+        box((0.08, 0.1, 2.75), (x, 0.01, 1.37), rail, 0.006)
+    box((3.4, 0.07, 0.09), (0, 0.03, 0.045), rail, 0.01)
+    box((0.13, 0.02, 0.035), (0, -0.01, 0.05), plain((0.02, 0.02, 0.02), 0.4), 0.006)
+    box((3.6, 0.34, 0.32), (0, -0.05, 2.85), brushed((0.36, 0.38, 0.36), 0.45), 0.02)
+    # A narrow tiled canopy over it.
+    tin = plain((0.045, 0.11, 0.09), 0.45, 0.4, 0.6)
+    o = box((4.0, 0.95, 0.03), (0, -0.42, 3.2), tin, 0.004, (math.radians(13), 0, 0))
+    for i in range(27):
+        a = -1.95 + i * 0.15
+        rod((a, -0.88, 3.11), (a, 0.04, 3.325), 0.012, tin)
+    # The paper, a corner loose.
+    pm = Mat('nenmatsu')
+    im = pm.image('nenmatsu')
+    pm = pm.out(color=pm.mix(pm.ramp(pm.noise(5, detail=6), (0.5, 0.0), (0.9, 0.2)), im, (0.4, 0.36, 0.28)), rough=0.75)
+    pts, uv, fc = [], [], []
+    N = 14
+    for a in range(N + 1):
+        for b in range(N + 1):
+            x, z = a / N, b / N
+            curl = 0.05 * max(0, x - 0.55 + (0.4 - z)) ** 2 * 6
+            pts.append(((x - 0.5) * 0.45, -0.004 - curl - 0.002 * math.sin(z * 22), (z - 0.5) * 0.62))
+            uv.append((x, z))
+            if a and b:
+                k = a * (N + 1) + b
+                fc.append((k - N - 2, k - 1, k, k - N - 1))
+    sheet_ = add('nenmatsu', pts, fc, pm, uv, True)
+    tape = plain((0.6, 0.53, 0.33), 0.25, 0, 0.1)
+    obs = [sheet_]
+    for x, z, t in ((-0.21, 0.3, -0.8), (0.21, 0.3, 0.75), (-0.21, -0.3, 0.7)):
+        obs.append(box((0.085, 0.003, 0.03), (x, -0.012, z), tape, 0, (0, t, 0)))
+    group((0.98, 0.026, 1.36), (0, math.radians(1.6), 0), *obs)
+    # What stands in front of the shop: crates, a bicycle would be too much; a broom, a bucket.
+    crate = plain((0.02, 0.13, 0.3), 0.5, 0, 0.35)
+    for i in range(3):
+        z = 0.02 + i * 0.29
+        dx = (0.0, 0.03, -0.02)[i]
+        for y in (-0.62, -0.27):
+            box((0.62, 0.02, 0.05), (-2.35 + dx, y, z + 0.25), crate, 0.004)
+            box((0.62, 0.02, 0.12), (-2.35 + dx, y, z + 0.08), crate, 0.004)
+        for x in (-0.3, 0.3):
+            box((0.02, 0.35, 0.05), (-2.35 + dx + x, -0.445, z + 0.25), crate, 0.004)
+            box((0.02, 0.35, 0.12), (-2.35 + dx + x, -0.445, z + 0.08), crate, 0.004)
+        for x in (-0.3, -0.1, 0.1, 0.3):
+            for y in (-0.62, -0.27):
+                box((0.025, 0.022, 0.28), (-2.35 + dx + x, y, z + 0.14), crate, 0.003)
+        box((0.6, 0.35, 0.012), (-2.35 + dx, -0.445, z + 0.02), crate, 0)
+    lathe([(0.0, 0.01), (0.13, 0.01), (0.165, 0.3), (0.172, 0.3), (0.172, 0.31), (0.158, 0.31), (0.125, 0.03), (0.0, 0.03)], (2.25, -0.4, 0), steel())
+    rod((2.62, -0.34, 0.3), (2.5, -0.03, 1.55), 0.013, wood((0.42, 0.28, 0.14)))
+    r = random.Random(4)
+    straw = plain((0.32, 0.2, 0.08), 0.9, 0, 0.4)
+    for _ in range(70):
+        a, b = r.uniform(-0.13, 0.13), r.uniform(-0.05, 0.05)
+        rod((2.62 + a * 0.2, -0.34 + b * 0.3, 0.42), (2.64 + a, -0.37 + b, 0.02), 0.004, straw, 6)
+    box((0.26, 0.13, 0.36), (2.3, -0.06, 1.75), plain((0.44, 0.43, 0.38), 0.5, 0.2, 0.5), 0.02)
+    tube([(2.3, -0.04, 1.92), (2.3, -0.04, 4.4)], 0.018, plain((0.3, 0.29, 0.26), 0.5, 0, 0.4), False)
+    # Snow left in the shade, along the foot of the wall; the wet pavement.
+    white = Mat('snow')
+    white = white.out(color=(0.82, 0.86, 0.92), rough=0.6, normal=white.bump(white.noise(24, detail=9), 0.5, 0.01))
+    for x, w, d, h in ((-3.3, 0.75, 0.3, 0.13), (3.35, 0.9, 0.36, 0.17), (2.95, 0.4, 0.2, 0.08)):
+        ball(1.0, (x, -0.14, -0.01), white, (w, d, h))
+    box((16, 2.5, 0.1), (0, -1.15, -0.05), concrete((0.27, 0.26, 0.245), 1.6), 0)
+    for i in range(-6, 7):
+        box((0.012, 2.5, 0.004), (i * 1.2, -1.15, 0.0), plain((0.05, 0.05, 0.045), 0.9), 0)
+    box((16, 0.16, 0.12), (0, -2.48, -0.06), concrete((0.33, 0.32, 0.3)), 0.012)
+    box((30, 8, 0.1), (0, -6.5, -0.12), asphalt(0.5), 0)
+    # Upstairs and next door.
+    for x in (-1.0, 1.0):
+        sheet(1.4, 0.8, (x, -0.005, 4.0), plain((0.03, 0.04, 0.05), 0.06))
+    for x, w, h, col in ((-6.6, 3.2, 3.6, (0.24, 0.16, 0.11)), (6.6, 3.2, 4.6, (0.36, 0.38, 0.4))):
+        box((w, 2, h), (x, 1.05, h / 2), concrete(col, 2), 0)
+    # Early sun, low from the right: long shadow of a pole over the shutter.
+    rod((3.2, -4.6, 0), (3.2, -4.6, 7), 0.13, concrete((0.3, 0.3, 0.28)))
+    sky((9, 118), 0.1, 0.2, 2.0, False)
+    sun((-0.62, 0.72, -0.2), 4.2, (1, 0.74, 0.5), 0.01)
+    return WIDE, 1.35, camera((-1.25, -5.4, 1.5), (0.08, 0, 1.55), 40, 3.5, focus=(0.2, 0, 1.5)), camera((0.62, -1.7, 1.42), (0.94, 0, 1.36), 58, 3.2, focus=(0.98, 0, 1.36))
+
+
+def denchu():
+    """A pole in a lane, late in a winter afternoon: somebody looks for the owner of a cat."""
+    post = concrete((0.44, 0.43, 0.4), 0.8)
+    R = 0.165
+    rod((0, 0, -0.1), (0, 0, 8), R, post, 64)
+    # What a pole carries: steps, bands, old staples, a grey pipe, the guard at its foot.
+    iron = brushed((0.4, 0.4, 0.4), 0.45)
+    for i, z in enumerate((2.55, 3.0, 3.45, 3.9)):
+        a = 0.0 if i % 2 else math.pi
+        rod((math.cos(a) * R, 0, z), (math.cos(a) * (R + 0.16), 0, z), 0.011, iron)
+    for z in (2.42, 0.98):
+        lathe([(R + 0.001, 0), (R + 0.004, 0), (R + 0.004, 0.022), (R + 0.001, 0.022)], (0, 0, z), iron, 64)
+    guard = stripes(per=3.2, slant=1.0)
+    v, f = [], []
+    n = 40
+    for i in range(n + 1):
+        a = math.radians(-205 + 230 * i / n)
+        for z in (0.06, 0.86):
+            v.append((math.cos(a) * (R + 0.012), math.sin(a) * (R + 0.012), z))
+        if i:
+            k = 2 * i
+            f.append((k - 2, k, k + 1, k - 1))
+    add('guard', v, f, guard, smooth=True)
+    pipe = plain((0.33, 0.33, 0.31), 0.5, 0, 0.4)
+    rod((0.13, 0.15, 0), (0.13, 0.15, 8), 0.035, pipe)
+
+    def bent(name, w, h, z, mat, turn=0.0, off=0.004, wave=0.0):
+        """A sheet of w × h laid round the pole."""
+        r = R + off
+        nx, nz = 28, 20
+        vs, uv, fs = [], [], []
+        for i in range(nx + 1):
+            for j in range(nz + 1):
+                s, t = i / nx - 0.5, j / nz - 0.5
+                a = -math.pi / 2 + s * w / r + turn
+                lift = wave * (math.sin(j * 1.9 + i * 0.4) * 0.5 + 0.5) * (abs(s) * 2) ** 3
+                vs.append((math.cos(a) * (r + lift), math.sin(a) * (r + lift), z + t * h))
+                uv.append((s + 0.5, t + 0.5))
+                if i and j:
+                    k = i * (nz + 1) + j
+                    fs.append((k - nz - 2, k - 1, k, k - nz - 1))
+        return add(name, vs, fs, mat, uv, True)
+
+    m = Mat('kainushi')
+    im = m.image('kainushi')
+    damp = m.ramp(m.noise(2.5, at=m.at((6, 6, 2)), detail=8), (0.45, 0.0), (0.85, 0.35))
+    paper = m.out(color=m.mix(damp, im, (0.42, 0.37, 0.27)), rough=0.5, coat=0.5, coat_rough=0.12)
+    bent('kainushi', 0.32, 0.4525, 1.5, paper, wave=0.006)
+    film = plain((0.62, 0.58, 0.44), 0.22, 0, 0.12)
+    for z in (1.715, 1.33):
+        bent('tape', 0.47, 0.034, z, Mat('tape').out(color=(0.75, 0.7, 0.55), rough=0.15, alpha=0.4), off=0.012)
+    # A rest of an older paper under it, and staples.
+    bent('old', 0.13, 0.05, 1.235, plain((0.42, 0.35, 0.25), 0.9, 0, 0.6), 0.35, 0.002, 0.004)
+    r = random.Random(12)
+    pin = brushed((0.35, 0.3, 0.26), 0.5)
+    for _ in range(26):
+        a, z = r.uniform(-2.4, -0.7), r.uniform(1.0, 2.0)
+        box((0.012, 0.003, 0.0016), (math.cos(a) * (R + 0.001), math.sin(a) * (R + 0.001), z), pin, 0, (0, r.uniform(-0.5, 0.5), a + math.pi / 2))
+    bent('gaiku', 0.15, 0.6, 2.08, face('gaiku', 0.25, 0.3, coat=0.4), off=0.008)
+    # The lane: a wall of blocks, a gutter, a house or two, a hedge, far poles.
+    lane = asphalt(0.0, (0.075, 0.073, 0.07))
+    box((40, 60, 0.1), (0, 18, -0.05), lane, 0)
+    blocks = tiles((0.36, 0.35, 0.325), 0.4, 0.2, 0.01, (0.24, 0.235, 0.22), 0.9, 0.5, 0.16, 'yz')
+    box((0.14, 12, 1.5), (-0.95, 6.3, 0.75), blocks, 0)
+    box((0.2, 12, 0.07), (-0.95, 6.3, 1.53), concrete((0.33, 0.32, 0.3)), 0.01)
+    leaves(5200, lambda q: (q.uniform(-1.75, -1.12), q.uniform(3.4, 8.5), q.uniform(0.9, 1.98) + 0.1 * math.sin(q.random() * 9)), leaf((0.03, 0.075, 0.02)), 0.07, 5)
+    box((0.42, 40, 0.1), (-0.62, 12, -0.035), concrete((0.3, 0.29, 0.27)), 0.01)
+    house(-4.6, 7.5, 5.0, 4.6, (0.5, 0.43, 0.33), (0.07, 0.08, 0.1), seed=2)
+    house(4.9, 9.5, 5.0, 4.4, (0.42, 0.44, 0.45), (0.12, 0.05, 0.035), seed=5)
+    house(-5.0, 17, 6.0, 5.4, (0.36, 0.3, 0.26), (0.05, 0.055, 0.07), seed=8)
+    house(4.5, 22, 6.0, 4.8, (0.5, 0.46, 0.4), (0.06, 0.07, 0.09), seed=9)
+    box((0.14, 9, 1.1), (2.35, 8.0, 0.55), blocks, 0)
+    for y in (12.0, 24.0):
+        rod((-0.35, y, 0), (-0.35, y, 8), 0.15, post)
+    wire = plain((0.01, 0.01, 0.01), 0.6)
+    for x, z in ((-0.3, 6.4), (0.1, 6.7), (0.3, 5.7)):
+        tube([(x, 0, z), (x - 0.1, 6, z - 0.35), (x - 0.35, 12, z), (x - 0.35, 18, z - 0.35), (x - 0.35, 24, z)], 0.012, wire)
+    white = plain((0.62, 0.62, 0.58), 0.7, 0, 0.5)
+    box((0.1, 40, 0.004), (0.55, 14, 0.003), white, 0)
+    # The cat itself, on the wall, not at all lost.
+    fur = plain((0.55, 0.26, 0.075), 0.95, 0, 0.35)
+    dark = plain((0.26, 0.1, 0.03), 0.95)
+    cx, cy, cz = -0.93, 2.35, 1.56
+    ball(1.0, (cx, cy + 0.06, cz + 0.13), fur, (0.12, 0.2, 0.13))
+    ball(0.088, (cx + 0.02, cy - 0.17, cz + 0.2), fur, (1.05, 0.9, 0.92))
+    for dx in (-0.05, 0.055):
+        lathe([(0.03, 0), (0.0, 0.055)], (cx + 0.02 + dx, cy - 0.16, cz + 0.265), fur, 12)
+    ball(0.034, (cx + 0.025, cy - 0.245, cz + 0.18), plain((0.8, 0.68, 0.5), 0.9), (1.1, 0.7, 0.75))
+    for k in range(4):
+        ball(1.0, (cx, cy - 0.03 + k * 0.06, cz + 0.2), dark, (0.1, 0.011, 0.064))
+    tube([(cx + 0.05, cy + 0.24, cz + 0.06), (cx + 0.12, cy + 0.27, cz - 0.03), (cx + 0.12, cy + 0.25, cz - 0.2), (cx + 0.13, cy + 0.2, cz - 0.27)], 0.022, fur)
+    for dx in (-0.045, 0.05):
+        ball(0.03, (cx + dx, cy - 0.2, cz + 0.02), plain((0.75, 0.62, 0.44), 0.9), (0.8, 1.5, 0.7))
+    dusk((0.2, 0.3, 0.5), (0.95, 0.66, 0.42), 0.75)
+    sun((-0.55, 0.75, -0.3), 3.0, (1, 0.7, 0.43), 0.02)
+    return TALL, 1.15, camera((0.27, -2.4, 1.42), (-0.2, 0, 1.56), 44, 2.8, focus=(0, -R, 1.5)), camera((0.12, -1.18, 1.5), (0.0, 0, 1.49), 60, 4.0, focus=(0, -R, 1.5))
+
+
+SCENES = {f.__name__: f for f in (kissa, ginko, horo, michi, yu, kouji, zakkyo, iin, tsukigime, fumikiri, juku, cleaning, shutter, denchu)}
 for name, build in SCENES.items():
     if WANT and name not in WANT:
         continue

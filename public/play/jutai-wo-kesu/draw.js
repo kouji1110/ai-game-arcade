@@ -155,7 +155,9 @@ export function drawRoad(g, scene, stage, run, now, down, eye = run.me) {
   for (let m = first + 250; m >= first; m -= 10) {
     const z = m - me.x;
     if (z < -7.5 || hidden(z)) continue;
-    if (hash(m) > 0.35) tree(g, P(z, -5.5 - hash(m + 1) * 14), 4 + hash(m + 2) * 4, c, stage.sky);
+    // No tree just before a slope's sign: it would stand in front of it
+    const bare = stage.slopes?.some(([from]) => m > from - 70 && m < from - 20);
+    if (hash(m) > 0.35 && !bare) tree(g, P(z, -5.5 - hash(m + 1) * 14), 4 + hash(m + 2) * 4, c, stage.sky);
     if (hash(m + 3) > 0.35) tree(g, P(z, 9 + hash(m + 4) * 14), 4 + hash(m + 5) * 4, c, stage.sky);
     if (m % 20 === 0) {
       for (const side of [-3, 6.6]) {
