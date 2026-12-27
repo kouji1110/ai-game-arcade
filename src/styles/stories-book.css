@@ -58,6 +58,20 @@
   margin: 0 0 var(--thick) var(--thick);
 }
 
+.bw-book.is-press {
+  cursor: pointer;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .bw-book.is-press {
+    transition: transform 0.25s var(--ease);
+  }
+
+  .bw-book.is-press:hover {
+    transform: translate(4px, -4px);
+  }
+}
+
 .bw-book::before,
 .bw-book::after {
   content: '';

@@ -156,7 +156,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'film:ravi-menon', min: 4, feel: 'watch', say: { hitori: '船の機関士の58年。いちばん高い音をおぼえていてください。', futari: '音を出して見て、高い音がどこで聞こえたかを話します。' } },
   { ref: 'film:aminata-diallo', min: 4, feel: 'watch', say: { hitori: 'ラジオの人になった女の子の、41年。', futari: '画面を横にして、音を出して見ます。' } },
   { ref: 'film:hayaokuri', min: 5, feel: 'watch', say: { hitori: 'みんなが同じ道を歩いて、年をとっていきます。', futari: 'いっしょに歩く1人をそれぞれえらんで見ます。' } },
-  { ref: 'page:lives/tanpen', min: 5, feel: 'read', say: { hitori: '10編から、最初の「羊のニュース」を。5分で読めます。', futari: '「先にふんだほう」をかわりばんこに声に出して読みます。' } },
+  { ref: 'page:lives/tanpen', min: 5, feel: 'read', say: { hitori: '12編から、最初の「羊のニュース」を。5分で読めます。', futari: '「先にふんだほう」をかわりばんこに声に出して読みます。' } },
   { ref: 'page:lives/futari', min: 6, feel: 'watch', say: { hitori: '同じ日を、2人の目で。12組、見くらべます。', futari: '1人1人ずつ受けもって、見えるものを言いあいます。', kodomo: '黄色いものは何かな、と言いながら絵を押します。' } },
   { ref: 'page:machi/bus', min: 8, feel: 'watch', say: { hitori: '窓の外を見ているだけで、町を1周します。', kodomo: '羊も、かかしも乗ってきます。次にだれが乗るか、当てっこします。', futari: '次の停留所で乗ってくるのがだれか、当てっこします。' } },
   { ref: 'page:machi/kanransha', min: 3, feel: 'watch', say: { hitori: '1周、2分半。上がるほど、町が遠くまで見えてきます。', kodomo: '「あの家はなに？」と、窓の中の家を押していきます。', futari: 'いちばん上までだまって乗ります。夜がおすすめです。' } },

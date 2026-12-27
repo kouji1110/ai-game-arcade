@@ -1,0 +1,338 @@
+/* The bookcase of /stories/ on a computer (StoryCase.astro), beside the open book. Phones have one shelf at a time instead. */
+.bc {
+  display: none;
+}
+
+@media (min-width: 1000px) {
+  .st-wall {
+    --row: 234px;
+    display: grid;
+    grid-template-columns: minmax(400px, 34%) minmax(0, 1fr);
+    margin: 0 calc(50% - 50vw) 28px;
+    background: var(--surface);
+  }
+
+  /* The story one is in the middle of: one line over the wall. */
+  .bookshelf:has([data-continue]:not([hidden])) + .st-wall {
+    --bar: 72px;
+  }
+
+  .shelf-continue {
+    flex-wrap: nowrap;
+    padding: 8px 8px 8px 20px;
+  }
+
+  .shelf-continue-text {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .shelf-continue .eyebrow {
+    flex: none;
+    margin: 0;
+  }
+
+  .bc {
+    display: block;
+    min-width: 0;
+    padding: 20px clamp(20px, 3vw, 56px) 20px;
+  }
+
+  .bc-top {
+    display: flex;
+    align-items: baseline;
+    gap: 6px 20px;
+    padding-bottom: 10px;
+  }
+
+  .bc-top h2 {
+    flex: none;
+    margin: 0;
+    font-size: var(--fs-xl);
+  }
+
+  .bc-top p {
+    overflow: hidden;
+    margin: 0;
+    font-size: var(--fs-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Boards: one under every row, drawn once behind all of them. */
+  .bc-row {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--row) - 24px), var(--text) calc(var(--row) - 24px) var(--row));
+    list-style: none;
+  }
+
+  .bc-row li {
+    display: flex;
+    align-items: flex-end;
+    box-sizing: border-box;
+    height: var(--row);
+    padding: 0 2px 24px 0;
+  }
+
+  .bc-mood {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 44px;
+    height: 164px;
+    margin: 0 4px 6px 6px;
+    padding: 8px 0;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: var(--bg);
+    color: var(--text);
+    font: 700 var(--fs-sm) / 1.2 var(--sans);
+    letter-spacing: 0.04em;
+    writing-mode: vertical-rl;
+    cursor: pointer;
+  }
+
+  .bc-row li:first-child .bc-mood {
+    margin-left: 0;
+  }
+
+  .bc-mood[aria-pressed='true'] {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .bc-book {
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) 46px;
+    width: var(--w);
+    height: 192px;
+    border-radius: 3px 3px 0 0;
+    background: var(--g);
+    color: var(--t);
+    text-decoration: none;
+    transition: transform 0.25s var(--ease), opacity 0.25s;
+  }
+
+  .bc-light {
+    --t: #fff;
+  }
+
+  .bc-dark {
+    --t: #14161b;
+  }
+
+  .bc-book strong {
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+    justify-self: center;
+    padding-top: 10px;
+    font-size: var(--fs-md);
+    font-weight: 700;
+    line-height: 20px;
+    writing-mode: vertical-rl;
+    white-space: nowrap;
+  }
+
+  .bc-book strong.is-small {
+    font-size: var(--fs-2xs);
+    line-height: 16px;
+  }
+
+  .bc-book strong span {
+    display: block;
+  }
+
+  .bc-book i {
+    font-style: normal;
+    text-combine-upright: all;
+  }
+
+  .bc-book img {
+    width: 100%;
+    height: 46px;
+    object-fit: cover;
+  }
+
+  .bc-book:focus-visible,
+  .bc-mood:focus-visible {
+    z-index: 2;
+    outline: 3px solid var(--text);
+    outline-offset: 2px;
+  }
+
+  .bc-book.is-out {
+    transform: translateY(-16px);
+  }
+
+  .is-off .bc-book:not(.is-out) {
+    opacity: 0.28;
+  }
+
+  /* On the picture at the foot of the back, away from the title: a ribbon while one is in the middle of a story, a round stamp once it was read. */
+  .bc-mark .shelf-mark {
+    position: absolute;
+    right: 5px;
+    bottom: 16px;
+    box-sizing: border-box;
+    width: 13px;
+    height: 34px;
+    padding: 0;
+    overflow: hidden;
+    border: 2px solid #14161b;
+    border-radius: 0;
+    background: #fff;
+    color: transparent;
+    font-size: 0;
+  }
+
+  .bc-mark .shelf-mark[data-state='done'] {
+    bottom: 5px;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+  }
+
+  /* The label on the edge of the board, as in a shop; it stays there when the book comes out. */
+  .bc-min {
+    position: absolute;
+    top: 100%;
+    right: -4px;
+    left: -4px;
+    height: 24px;
+    color: var(--bg);
+    font-size: var(--fs-2xs);
+    font-weight: 700;
+    line-height: 24px;
+    text-align: center;
+    white-space: nowrap;
+    transition: transform 0.25s var(--ease);
+  }
+
+  .bc-book.is-out .bc-min {
+    transform: translateY(16px);
+  }
+
+  .bc-new {
+    display: none;
+  }
+
+  .is-new .bc-new {
+    position: absolute;
+    inset: auto 0 0;
+    display: grid;
+    place-items: center;
+    height: 22px;
+    background: #fff;
+    color: #14161b;
+    font-size: var(--fs-2xs);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .bc-end {
+    margin: 6px 0 0;
+  }
+
+  .bc-end a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--text);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    text-underline-offset: 0.3em;
+  }
+
+  /* The open book fills the wall beside the case. */
+  .st-wall .ss {
+    position: sticky;
+    top: 57px;
+    align-self: start;
+    overflow: hidden;
+    height: clamp(520px, 100svh - 171px - var(--bar, 0px), 860px);
+    margin: 0;
+  }
+
+  .st-wall .ss-row {
+    --peek: 0px;
+    height: 100%;
+  }
+
+  .st-wall .ss-row a {
+    grid-template: minmax(0, 1fr) auto / 132px minmax(0, 1fr);
+    gap: 24px 20px;
+    height: 100%;
+    padding: 32px clamp(24px, 3vw, 56px) 28px;
+  }
+
+  .st-wall .ss-row img {
+    grid-area: 2 / 1;
+    align-self: end;
+    width: 100%;
+    height: auto;
+  }
+
+  .st-wall .ss-words {
+    grid-area: 1 / 1 / 2 / 3;
+    font-size: clamp(1.5rem, 0.7rem + 1.2vw, 2.25rem);
+  }
+
+  .st-wall .ss-words.is-few {
+    font-size: clamp(1.75rem, 0.8rem + 1.6vw, 2.75rem);
+  }
+
+  .st-wall .ss-name {
+    display: grid;
+    align-content: end;
+    align-self: end;
+    justify-items: start;
+    gap: 8px;
+  }
+
+  .st-wall .ss-name strong {
+    font-size: var(--fs-xl);
+  }
+
+  .st-wall .ss-name .btn {
+    margin: 4px 0 0;
+  }
+
+  .st-wall .ss-turn {
+    display: none;
+  }
+
+  /* All of them stand in the case: the shelves by mood below it are for smaller windows. */
+  .sv-moods,
+  .sv,
+  .sv-ask {
+    display: none;
+  }
+}
+
+@media (min-width: 1000px) and (hover: hover) {
+  .bc-book:hover:not(.is-out) {
+    transform: translateY(-8px);
+  }
+
+  .bc-book:hover:not(.is-out) .bc-min {
+    transform: translateY(8px);
+  }
+
+  .bc-mood:hover {
+    background: var(--hi);
+    color: var(--on-hi);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bc-book,
+  .bc-min {
+    transition: none;
+  }
+}

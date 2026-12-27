@@ -26,7 +26,7 @@ const books = tanpenBooks(people, await getCollection('chapters'), only);
       <li class:list={['hue', i === 0 && 'is-first']} style={`--hue:${hues.get(t.slug) ?? 0}`}>
         <a href={tanpenPath(base, tanpenId(t))} data-tanpen-id={tanpenId(t)}>
           <span class="tb-book">
-            <LifePicture slug={t.slug} phone={only ? 113 : 170} wide={only ? 170 : 225} eager={!only && i < 4} />
+            <LifePicture slug={t.slug} phone={only ? 113 : 170} wide={only ? 170 : 190} eager={!only && i < 4} />
             <span class="tb-band">
               <small data-tanpen-tag>まずはこれ</small>
               <b>{t.hook}</b>

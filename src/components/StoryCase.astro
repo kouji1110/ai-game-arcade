@@ -1,0 +1,155 @@
+---
+/**
+ * On a computer the stories stand in one bookcase beside the open book (StoryStand.astro): every one with its back to the
+ * room, as thick as it takes to read. A press pulls one out: it lies open on the left. A second press reads it.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { backOf } from '../lib/book-backs';
+import { inkOn } from '../lib/openings';
+import { coverPath, joinBase, storyPath } from '../lib/paths';
+import { pic } from '../lib/pic';
+import { countChars, readingMinutes, storyLength, type ShelfEntry } from '../lib/stories';
+import { SHELVES, groundOf, unshelved } from '../lib/story-shelves';
+
+interface Props {
+  shelf: readonly ShelfEntry<CollectionEntry<'stories'>>[];
+}
+const { shelf } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const shorts = shelf.flatMap((e) => (e.kind === 'story' ? [e.story] : []));
+const waiting = unshelved(shorts.map((s) => s.id));
+const moods = [
+  { id: 'todoita', name: '届いたばかり', books: waiting.map((id) => ({ id, hook: '' })) },
+  ...SHELVES,
+].map(({ id, name, books }) => ({
+  id,
+  name,
+  books: books.flatMap((b) => {
+    const story = shorts.find((s) => s.id === b.id);
+    if (!story) return [];
+    return [{ id: b.id, title: story.data.title, minutes: storyLength(story).minutes, facts: '', hook: b.hook || story.data.description, eps: [] as string[] }];
+  }),
+}));
+const serials = shelf.flatMap((e) =>
+  e.kind === 'series'
+    ? [{
+        id: e.episodes[0].id,
+        title: e.series,
+        minutes: readingMinutes(e.episodes.reduce((n, s) => n + countChars(s.body ?? ''), 0)),
+        facts: `全${e.episodes.length}話`,
+        hook: `${e.complete ? '連載' : '連載中'}・全${e.episodes.length}話`,
+        eps: e.episodes.map((s) => s.id),
+      }]
+    : [],
+);
+const groups = [...moods, { id: 'rensai-tana', name: '連載', books: serials }].filter((g) => g.books.length > 0);
+---
+
+<section class="bc" aria-labelledby="bc-title" data-case>
+  <div class="bc-top">
+    <h2 id="bc-title">{shelf.length}作品の本棚</h2>
+    <p data-case-say data-rest="背の厚さは、読む時間。押すと左に出てきます。">背の厚さは、読む時間。押すと左に出てきます。</p>
+  </div>
+  <ol class="bc-row">
+    {
+      groups.flatMap((g) =>
+        g.books.map((b, i) => {
+          const back = backOf(b.title, b.minutes);
+          return (
+            <li data-group={g.id}>
+              {i === 0 && (
+                <button type="button" class="bc-mood" data-case-mood={g.id} aria-pressed="false">
+                  {g.name}
+                </button>
+              )}
+              <a
+                class={`bc-book bc-${inkOn(groundOf(b.id))}`}
+                href={storyPath(base, b.id)}
+                style={`--g:${groundOf(b.id)};--w:${back.width}px`}
+                data-case-book={b.id}
+                data-say={`${b.hook}（${b.minutes}分）`}
+                data-new-id={b.eps.length ? b.eps.map((id) => `s:${id}`).join(' ') : `s:${b.id}`}
+              >
+                <strong class:list={[back.small && 'is-small']}>
+                  {back.lines.map((line) => <span>{line.split(/(\d+|※)/).map((part) => (/^\d{1,3}$/.test(part) ? <i>{part}</i> : part))}</span>)}
+                </strong>
+                <span class="sr-only">{b.facts}</span>
+                <img {...pic(coverPath(base, b.id), 60, 80)} alt="" width="400" height="600" loading="lazy" decoding="async" />
+                {b.eps.length ? <span class="bc-mark" data-mark-series={JSON.stringify(b.eps)} /> : <span class="bc-mark" data-mark-for={b.id} />}
+                <span class="bc-new">新着</span>
+                <span class="bc-min">{b.minutes}分</span>
+              </a>
+            </li>
+          );
+        }),
+      )
+    }
+  </ol>
+  <p class="bc-end"><a href={joinBase(base, 'nanpun/?min=5')}>決められないときは、5分で読めるものを代わりにえらびます →</a></p>
+</section>
+
+<script>
+  import { onPage } from '../lib/page-life';
+
+  onPage('story-case', (signal) => {
+    const box = document.querySelector<HTMLElement>('[data-case]');
+    const say = box?.querySelector<HTMLElement>('[data-case-say]');
+    const stand = document.querySelector<HTMLElement>('[data-stand]');
+    if (!box || !say || !stand) return;
+    const wide = matchMedia('(min-width: 1000px)');
+    const books = [...box.querySelectorAll<HTMLAnchorElement>('[data-case-book]')];
+    const moods = [...box.querySelectorAll<HTMLButtonElement>('[data-case-mood]')];
+    const rest = say.dataset.rest!;
+    let out = '';
+
+    /** Which book is out is told by the stand: its arrows and its wheel move the backs as well. */
+    const pulled = (id: string) => {
+      out = id;
+      for (const b of books) {
+        const it = b.dataset.caseBook === id;
+        b.classList.toggle('is-out', it);
+        if (it) b.setAttribute('aria-current', 'true');
+        else b.removeAttribute('aria-current');
+      }
+    };
+    const pull = (id: string) => stand.dispatchEvent(new CustomEvent('stand:pull', { detail: id }));
+    stand.addEventListener('stand:now', (e) => pulled((e as CustomEvent<string>).detail), { signal });
+    pulled(stand.dataset.now ?? '');
+
+    const choose = (id: string | undefined) => {
+      box.classList.toggle('has-mood', Boolean(id));
+      for (const m of moods) m.setAttribute('aria-pressed', String(m.dataset.caseMood === id));
+      for (const li of box.querySelectorAll<HTMLElement>('[data-group]')) li.classList.toggle('is-off', Boolean(id) && li.dataset.group !== id);
+    };
+    box.addEventListener('click', (e) => {
+      const at = e.target as Element;
+      const mood = at.closest<HTMLButtonElement>('[data-case-mood]');
+      if (mood) {
+        const on = mood.getAttribute('aria-pressed') === 'true';
+        choose(on ? undefined : mood.dataset.caseMood);
+        if (!on) pull(mood.closest('li')!.querySelector<HTMLElement>('[data-case-book]')!.dataset.caseBook!);
+        return;
+      }
+      const book = at.closest<HTMLAnchorElement>('[data-case-book]');
+      if (!book || book.dataset.caseBook === out || e.metaKey || e.ctrlKey || e.shiftKey || !wide.matches) return;
+      e.preventDefault();
+      pull(book.dataset.caseBook!);
+    }, { signal });
+
+    const tell = (e: Event) => {
+      const book = (e.target as Element).closest<HTMLElement>('[data-case-book]');
+      const read = book?.querySelector('.shelf-mark')?.textContent;
+      say.textContent = book ? `${read ? `${read}・` : ''}${book.dataset.say!}` : rest;
+    };
+    box.addEventListener('pointerover', tell, { signal });
+    box.addEventListener('focusin', tell, { signal });
+    box.addEventListener('pointerleave', () => (say.textContent = rest), { signal });
+
+    // `/stories/#warau` opens a shelf on a phone; here the same address brings its books forward.
+    const asked = decodeURIComponent(location.hash.slice(1));
+    if (asked && wide.matches && moods.some((m) => m.dataset.caseMood === asked)) {
+      choose(asked);
+      pull(box.querySelector<HTMLElement>(`[data-group="${CSS.escape(asked)}"] [data-case-book]`)!.dataset.caseBook!);
+    }
+  });
+</script>

@@ -2,7 +2,7 @@
 
 .tb {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 26px clamp(14px, 1.9vw, 26px);
   margin: 0;
   padding: 0;
@@ -113,6 +113,18 @@
 .tb a:focus-visible {
   outline: 3px solid var(--hi);
   outline-offset: 6px;
+}
+
+@media (min-width: 901px) {
+  .tb:not(.is-few) .tb-band b {
+    font-size: var(--fs-sm);
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1099px) {
+  .tb {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 /* Three of them on /stories/ */

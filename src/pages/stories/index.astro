@@ -5,10 +5,12 @@ import TanpenBooks from '../../components/TanpenBooks.astro';
 import { countChars, nextEpisodeNote, publishedStories, readingMinutes, shelfEntries } from '../../lib/stories';
 import { coverPath, joinBase, storyPath, tanpenPath } from '../../lib/paths';
 import { TANPEN_DOOR } from '../../lib/tanpen-shelf';
+import { TANPEN } from '../../lib/tanpen';
 import { inkOn } from '../../lib/openings';
 import { pic } from '../../lib/pic';
 import { groundOf } from '../../lib/story-shelves';
 import StoryShelves from '../../components/StoryShelves.astro';
+import StoryCase from '../../components/StoryCase.astro';
 import StoryStand from '../../components/StoryStand.astro';
 import HonDoor from '../../components/HonDoor.astro';
 import ShelfMarks from '../../components/ShelfMarks.astro';
@@ -39,7 +41,6 @@ const shelfData = shelf.flatMap((entry) =>
     <p>AIが書いた、短い時間で読める話</p>
     <a class="hb-word" href={joinBase(base, 'stories/hon/')}>PDFで持ち帰る</a>
   </header>
-  <StoryStand shelf={shelf} />
   {
     stories.length > 0 && (
       <div class="bookshelf" data-shelf={JSON.stringify(shelfData)}>
@@ -55,6 +56,10 @@ const shelfData = shelf.flatMap((entry) =>
       </div>
     )
   }
+  <div class="st-wall">
+    <StoryStand shelf={shelf} />
+    <StoryCase shelf={shelf} />
+  </div>
   {stories.length === 0 && <p class="empty">まだ作品はありません。</p>}
   {shorts.length > 0 && (
     <Fragment>
@@ -108,8 +113,8 @@ const shelfData = shelf.flatMap((entry) =>
   <section class="tb-door" aria-labelledby="tanpen-title">
     <div>
       <h2 id="tanpen-title">1編だけ読むなら</h2>
-      <p>「いくつもの一生」から短編として読める場面を10編。1編、2分から5分です。</p>
-      <a class="btn" href={tanpenPath(base)}>ほかの7編も見る</a>
+      <p>「いくつもの一生」から短編として読める場面を{TANPEN.length}編。1編、2分から5分です。</p>
+      <a class="btn" href={tanpenPath(base)}>ほかの{TANPEN.length - TANPEN_DOOR.length}編も見る</a>
     </div>
     <TanpenBooks only={TANPEN_DOOR} />
   </section>
@@ -182,6 +187,7 @@ const shelfData = shelf.flatMap((entry) =>
   @import '../../styles/stories-shelf.css';
   @import '../../styles/stories-stand.css';
   @import '../../styles/stories-moods.css';
+  @import '../../styles/stories-case.css';
   @import '../../styles/stories-serials.css';
   @import '../../styles/stories-hon.css';
 </style>

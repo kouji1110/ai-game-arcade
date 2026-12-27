@@ -253,6 +253,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
 
 <script>
   import { onPage } from '../../lib/page-life';
+  import { pressCover } from '../../scripts/cover-press';
   import { SHIORI_KEY, markPosition, parseShiori, resumePosition } from '../../lib/shiori';
   import { BANDS, HOURS_KEY, bandAt, bandRange, markHour, nextUnread, parseHours, waitLabel } from '../../lib/hourly';
 
@@ -522,6 +523,8 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
       signal.addEventListener('abort', save);
       document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && save(), { signal });
     }
+
+    pressCover(document, paper, signal);
 
     // ---- 本をひらく: the same words, upright on pages (src/scripts/book.ts) ----
     const opener = document.querySelector<HTMLButtonElement>('[data-book]');

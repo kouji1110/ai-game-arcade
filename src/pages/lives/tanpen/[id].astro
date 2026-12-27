@@ -72,6 +72,7 @@ const next = TANPEN[at + 1];
 
 <script>
   import { onPage } from '../../../lib/page-life';
+  import { pressCover } from '../../../scripts/cover-press';
   import { TANPEN_KEY, parseRead } from '../../../lib/tanpen';
 
   /** Read means the end of the text has been on the screen. */
@@ -92,6 +93,7 @@ const next = TANPEN[at + 1];
     const words = page.querySelector<HTMLElement>('.tp-text');
     if (!opener || !words) return;
     opener.hidden = false;
+    pressCover(page, words, signal);
     opener.addEventListener('click', () => {
       void import('../../../scripts/book').then(({ openBook }) => signal.aborted || openBook({
         body: words,

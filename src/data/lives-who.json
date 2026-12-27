@@ -169,7 +169,8 @@
     {"name": "エテル", "who": "祖母", "from": 0},
     {"name": "ザザ", "who": "父", "from": 0},
     {"name": "マヤ", "who": "母の妹", "from": 1},
-    {"name": "ダト", "who": "九階の子", "from": 5}
+    {"name": "ダト", "who": "九階の子", "from": 5},
+    {"name": "ツィアラ", "who": "橋の番の人", "from": 9}
   ],
   "dorjiin-enebish": [
     {"name": "テムジン", "who": "車を船に積む人", "from": 34},
@@ -186,7 +187,8 @@
   "harold-clegg": [
     {"name": "マーサ", "who": "祖母", "from": 0},
     {"name": "エルシー", "who": "姉", "from": 4},
-    {"name": "ウィリー", "who": "母の弟", "from": 3}
+    {"name": "ウィリー", "who": "母の弟", "from": 3},
+    {"name": "ブラッドリーさん", "who": "二階の下宿の人", "from": 11}
   ],
   "romel-cagas": [
     {"name": "ネストル", "who": "父", "from": 0},
@@ -198,6 +200,7 @@
     {"name": "ジーノ", "who": "父", "from": 0},
     {"name": "テレーザ", "who": "母", "from": 1},
     {"name": "コルティさん", "who": "拍手屋の親方", "from": 2},
-    {"name": "ノルマ", "who": "妹", "from": 4}
+    {"name": "ノルマ", "who": "妹", "from": 4},
+    {"name": "ピエトロ", "who": "父の仲間", "from": 9}
   ]
 }
