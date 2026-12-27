@@ -1,0 +1,259 @@
+/* 今年の漢字 in あなたの部屋 (src/scripts/kotoshi.ts): three sheets on the floor of the room, and the one that is left. */
+@font-face {
+  font-family: 'hk-fude';
+  src: url('/heya/fude.woff2') format('woff2');
+  font-display: block;
+}
+
+.hy > .hy-kanji {
+  flex: 1 1 100%;
+  scroll-margin-top: calc(var(--head-top) + 8px);
+}
+
+.hy-kanji h2 > .num {
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+.hk-lead {
+  max-width: 56em;
+  margin: -6px 0 24px;
+}
+
+.hy-kanji ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.hy-kanji li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92px;
+  align-items: end;
+  gap: 14px 8px;
+}
+
+.hk-paper {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 230px;
+  aspect-ratio: 5 / 6;
+  background: #fffdf6;
+  color: #16171b;
+  font-family: 'hk-fude', serif;
+  font-size: 150px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.hy-kanji li:nth-child(1) .hk-paper { rotate: -2deg; }
+.hy-kanji li:nth-child(3) .hk-paper { rotate: 1.6deg; }
+
+.hk-body svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.hk-says {
+  position: relative;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  align-self: end;
+  margin: 0;
+  padding: 12px 16px 14px;
+  border-radius: var(--r-md);
+  background: var(--cream);
+  color: #23262f;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+/* Points down at who is speaking. */
+.hk-says:not(.is-seen)::after {
+  position: absolute;
+  right: 36px;
+  bottom: -11px;
+  border: solid transparent;
+  border-width: 12px 9px 0;
+  border-top-color: var(--cream);
+  content: '';
+}
+
+.hk-says.is-seen {
+  background: var(--wall-2);
+  color: #ffffff;
+}
+
+.hy .hk-says small {
+  display: block;
+  color: #6d5a3b;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.hy .hk-says.is-seen small {
+  color: var(--soft);
+}
+
+.hk-floor {
+  position: relative;
+}
+
+/* What is heard in the dark, over the sheets nobody can see. */
+.hk-floor > p {
+  position: absolute;
+  inset: auto 0 18%;
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  text-align: center;
+}
+
+.hk-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  margin-top: 24px;
+}
+
+.hk-go p {
+  margin: 0;
+  font-weight: 700;
+}
+
+.btn.hk-lamp {
+  background: var(--cream);
+  color: #23262f;
+}
+
+.hy.is-off .hk-lamp {
+  background: #fff6e3;
+}
+
+.hk-kame {
+  position: absolute;
+  top: -6%;
+  left: 34%;
+  width: 32%;
+}
+
+.hk-kame svg {
+  display: block;
+  width: 100%;
+}
+
+.hk-kame.is-late {
+  top: auto;
+  bottom: -14px;
+  left: 44%;
+  width: 84px;
+}
+
+.hy.is-off .hy-kanji :is(ol, .hk-end .hk-paper) {
+  filter: brightness(0.16);
+}
+
+.hk-end {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px 56px;
+  padding-top: 18px;
+  outline: none;
+}
+
+.hk-end .hk-paper {
+  max-width: none;
+  font-size: 270px;
+}
+
+.hk-end p {
+  margin: 0;
+}
+
+.hk-won {
+  font-family: var(--display);
+  font-size: clamp(2.4rem, 6vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1.2;
+  text-indent: -0.5em;
+}
+
+.hk-end .hk-why {
+  margin-top: 6px;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.hk-end .hk-rest {
+  max-width: 34em;
+  margin: 14px 0 22px;
+  color: var(--soft);
+}
+
+.hk-end.is-new .hk-paper {
+  animation: hk-down 0.5s var(--ease);
+}
+
+@keyframes hk-down {
+  from { rotate: -7deg; scale: 0.72; }
+}
+
+@media (max-width: 899px) {
+  .hy-kanji ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .hy-kanji li {
+    grid-template-columns: 104px minmax(0, 1fr) 62px;
+    gap: 6px;
+  }
+
+  .hy-kanji li .hk-paper {
+    grid-row: 1;
+    font-size: 76px;
+  }
+
+  .hk-says {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    margin-right: 4px;
+    padding: 10px 12px;
+    line-height: 1.5;
+  }
+
+  .hk-says:not(.is-seen)::after {
+    right: -10px;
+    bottom: 18px;
+    border-width: 8px 0 8px 11px;
+    border-color: transparent;
+    border-left-color: var(--cream);
+  }
+
+  .hk-kame.is-late {
+    left: 60px;
+    width: 62px;
+  }
+}
+
+@media (max-width: 599px) {
+  .hk-end {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hk-end .hk-paper {
+    max-width: 270px;
+    margin: 0 auto;
+    font-size: 210px;
+  }
+}

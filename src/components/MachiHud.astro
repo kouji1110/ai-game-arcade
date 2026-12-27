@@ -18,7 +18,7 @@ const others = FIND.rooms.filter((r) => r.label.endsWith('で') && r.path !== 'm
 <div class="hud" data-hud hidden>
   <div class="hud-go" id="hud-go" data-hud-panel="go" role="group" aria-label="行き先" hidden>
     {DISTRICTS.map((d) => (
-      <a href={`#d-${d.id}`} data-hud-to={d.id} class:list={[`is-${LAND[d.id] ?? 'grass'}`, { 'is-wide': d.wide }]}><span>{d.name}</span></a>
+      <a href={`#d-${d.id}`} data-hud-to={d.id} class={`is-${LAND[d.id] ?? 'grass'}`}><span>{d.name}</span></a>
     ))}
     <svg data-hud-kame viewBox="0 0 64 44" aria-hidden="true"><use href="#kame-head" /><use href="#kame-shell" /></svg>
     <svg data-hud-bus viewBox="0 0 80 84" aria-hidden="true"><use href="#bus-front" /></svg>

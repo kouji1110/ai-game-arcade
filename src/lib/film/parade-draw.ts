@@ -25,7 +25,7 @@ interface Look {
   style: 'short' | 'bob' | 'bun' | 'tail' | 'curly' | 'wrap';
   skirt: boolean;
   /** What they wear or carry once grown up. */
-  prop?: 'headphones' | 'headset' | 'helmet' | 'cap' | 'roll' | 'bag' | 'knit' | 'book' | 'sheet' | 'lamp';
+  prop?: 'headphones' | 'headset' | 'helmet' | 'cap' | 'roll' | 'bag' | 'knit' | 'book' | 'sheet' | 'lamp' | 'tyre' | 'umbrella' | 'pot' | 'towel' | 'mic' | 'pole' | 'gloves';
 }
 const LOOKS: Readonly<Record<string, Look>> = {
   'lucia-berti': { skin: '#e8b592', hair: '#4a2c1d', style: 'bun', skirt: true, prop: 'knit' },
@@ -46,9 +46,13 @@ const LOOKS: Readonly<Record<string, Look>> = {
   'wendy-tulloch': { skin: '#efc0a0', hair: '#b9793f', style: 'tail', skirt: false, prop: 'headset' },
   'alaba-ogundele': { skin: '#5f3724', hair: '#17100f', style: 'short', skirt: false },
   'ketevan-maisuradze': { skin: '#ecc0a0', hair: '#2c1a14', style: 'curly', skirt: false, prop: 'lamp' },
-  'harold-clegg': { skin: '#f0c9ac', hair: '#a4683c', style: 'short', skirt: false },
-  'romel-cagas': { skin: '#b07a52', hair: '#17100f', style: 'short', skirt: false },
-  'fausto-pozzi': { skin: '#e6b48f', hair: '#33201a', style: 'curly', skirt: false },
+  'harold-clegg': { skin: '#f0c9ac', hair: '#a4683c', style: 'short', skirt: false, prop: 'pole' },
+  'romel-cagas': { skin: '#b07a52', hair: '#17100f', style: 'short', skirt: false, prop: 'mic' },
+  'fausto-pozzi': { skin: '#e6b48f', hair: '#33201a', style: 'curly', skirt: false, prop: 'gloves' },
+  'dorjiin-enebish': { skin: '#dda273', hair: '#17100f', style: 'short', skirt: false, prop: 'tyre' },
+  'egbert-fairweather': { skin: '#7a4a2e', hair: '#17100f', style: 'short', skirt: false, prop: 'umbrella' },
+  'mulu-wolde': { skin: '#8a5434', hair: '#17100f', style: 'wrap', skirt: true, prop: 'pot' },
+  'siiri-lahtinen': { skin: '#f4d0b8', hair: '#d8b464', style: 'bun', skirt: true, prop: 'towel' },
   'toma-kautu': { skin: '#8a5232', hair: '#17100f', style: 'curly', skirt: false },
 };
 const SKINS = ['#efc39c', '#c98a5e', '#8c5434', '#e8b592', '#6b3d28'];
@@ -184,6 +188,19 @@ function body(ctx: Ctx, b: Body): void {
     line(ctx, [[lean - 9, -shoulder + 18], [lean + 9, -shoulder + 18]], 1.4, shade('#a8d6e6'));
   }
 
+  // The pole for waking upstairs windows stands behind the head.
+  if (grownUp && look.prop === 'pole' && !sit) {
+    line(ctx, [[-wide - 9, -3], [lean - wide + 1, -H * 1.42]], 2.4, shade('#8a6a44'));
+    line(ctx, [[lean - wide + 1, -H * 1.42], [lean - wide + 9, -H * 1.45], [lean - wide + 11, -H * 1.4]], 1.4, shade('#2a2c38'));
+  }
+  // A quarter share of a truck: one of its wheels, slung on the back.
+  if (grownUp && look.prop === 'tyre' && !sit) {
+    const [cx, cy] = [lean - wide - 6, -shoulder + 14];
+    dot(ctx, cx, cy, 14, shade('#22242e'));
+    dot(ctx, cx, cy, 7, shade('#c9ccd6'));
+    dot(ctx, cx, cy, 2.4, shade('#22242e'));
+  }
+
   // Head.
   const hx = lean + r * 0.25;
   const hy = -neck - r * 0.86;
@@ -202,7 +219,8 @@ function body(ctx: Ctx, b: Body): void {
     ctx.fill();
   }
   if (look.style === 'wrap' && age >= 10) {
-    const cloth = blend(coat, '#ffe08a', 0.45);
+    // With the coffee pot goes the white cloth of her country; otherwise it takes its colour from the coat.
+    const cloth = look.prop === 'pot' ? shade('#fbf8ee') : blend(coat, '#ffe08a', 0.45);
     ctx.fillStyle = cloth;
     ctx.beginPath();
     ctx.moveTo(hx - r * 1.05, hy + r * 0.1);
@@ -219,6 +237,11 @@ function body(ctx: Ctx, b: Body): void {
   line(ctx, [[hx + r * 0.38, hy + r * 0.46], [hx + r * 0.52, hy + r * 0.52], [hx + r * 0.68, hy + r * 0.44]], r * 0.08, blend(skin, '#5a1a1a', 0.55));
 
   if (grownUp) {
+    if (look.prop === 'towel') {
+      // From the bathhouse: over the shoulder.
+      line(ctx, [[top[0] - wide * 0.35, top[1] + 2], [top[0] + wide * 0.75, top[1] + 4], [top[0] + wide * 0.95, top[1] + 27]], 7, shade('#f7f2e4'));
+      line(ctx, [[top[0] + wide * 0.91, top[1] + 22], [top[0] + wide * 0.93, top[1] + 23]], 7, shade('#3f86c4'));
+    }
     if (look.prop === 'helmet' || look.prop === 'cap' || look.prop === 'knit') {
       const tone = shade(look.prop === 'helmet' ? '#ffe500' : look.prop === 'cap' ? '#f3f4f6' : '#d8593f');
       ctx.fillStyle = tone;
@@ -244,13 +267,49 @@ function body(ctx: Ctx, b: Body): void {
     const w = Math.sin(b.t * 5) * 5;
     arm(1, [lean + H * 0.27 + w, -H * 1.02]);
   } else {
-    const stick = age > 72 && walk;
+    const stick = age > 72 && walk && !(look.prop === 'umbrella' || look.prop === 'pole');
     // The stick goes with the far leg and, while it is down, stays where it is like a foot.
     const tip = stick ? foot(b.phase + Math.PI, g.stride, g.lift, g.down) : undefined;
     const hand = arm(1, tip && [lean + H * 0.14 + (tip.x * H) / 320, -hip - H * 0.02]);
     if (tip) line(ctx, [hand, [H * 0.16 + (tip.x * H) / 100, -1 - (tip.up * H) / 100]], 2.6, shade('#5a4636'));
     if (grownUp && look.prop === 'book' && !sit) box(ctx, hand[0] - 5, hand[1] - 4, 11, 14, 1.5, shade('#ffe500'));
     if (grownUp && look.prop === 'lamp' && !sit) lamp(ctx, hand[0] + 1, hand[1] + 1, shade);
+    if (grownUp && !sit) held(ctx, look.prop, hand, shade);
+  }
+}
+
+/** The things that only one of them has in the front hand. */
+function held(ctx: Ctx, prop: Look['prop'], [x, y]: Pt, shade: (c: string) => string): void {
+  const dark = shade('#22242e');
+  if (prop === 'umbrella') {
+    // Furled, in case it does not stay fine.
+    line(ctx, [[x, y - 3], [x + 3, y - 8], [x - 1, y - 9]], 2, dark);
+    ctx.fillStyle = shade('#1f9a94');
+    ctx.beginPath();
+    ctx.moveTo(x - 1, y + 1);
+    ctx.lineTo(x + 9, y + 9);
+    ctx.lineTo(x + 8, y + 33);
+    ctx.lineTo(x - 2, y + 11);
+    ctx.closePath();
+    ctx.fill();
+    line(ctx, [[x, y - 3], [x + 9, y + 38]], 1.6, dark);
+  }
+  if (prop === 'pot') {
+    // The black clay coffee pot: round belly, long neck, a spout.
+    dot(ctx, x + 2, y + 13, 8.5, dark);
+    box(ctx, x - 1, y - 2, 6, 11, 2, dark);
+    line(ctx, [[x + 8, y + 11], [x + 15, y + 1]], 2.6, dark);
+    box(ctx, x - 1.5, y - 4, 7, 3.5, 1.5, shade('#e0b050'));
+  }
+  if (prop === 'mic') {
+    line(ctx, [[x, y + 2], [x + 6, y - 9]], 3.4, dark);
+    dot(ctx, x + 7.5, y - 12, 5, shade('#c9ccd6'));
+    line(ctx, [[x, y + 2], [x - 6, y + 14], [x - 2, y + 24]], 1.2, dark);
+  }
+  if (prop === 'gloves') {
+    // White gloves, for clapping to be seen.
+    dot(ctx, x, y, 5.4, shade('#ffffff'));
+    line(ctx, [[x + 1, y - 2], [x + 5, y - 8]], 3.4, shade('#ffffff'));
   }
 }
 

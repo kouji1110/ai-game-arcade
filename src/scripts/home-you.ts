@@ -1,10 +1,12 @@
 import { jstDayKey } from '../lib/artworks';
 import { currentStreak, dailyKey, parseDays } from '../lib/daily';
 import { dayOf, parseMine } from '../lib/kuma/days';
+import { kanjiYear } from '../lib/kotoshi-days';
 import { LIFE_SHIORI_KEY, parseLifeShiori } from '../lib/life-shiori';
 import { VOTES_KEY, parseVotes } from '../lib/predictions';
-import { CARDS_KEY, MOST, RUSU_BASE_KEY, RUSU_KEY, UWASA_KEY, addTold, cardRow, diaryRow, islandRow, noteRow, kumaRow, paperRow, parseIds, parseTold, phoneRow, promiseRow, relayRow, uwasaRow, type Reply, type Row, type Settled } from '../lib/rusu';
+import { CARDS_KEY, MOST, RUSU_BASE_KEY, RUSU_KEY, UWASA_KEY, addTold, cardRow, diaryRow, islandRow, kanjiRow, noteRow, kumaRow, paperRow, parseIds, parseTold, phoneRow, promiseRow, relayRow, uwasaRow, type Reply, type Row, type Settled } from '../lib/rusu';
 import { RECENT_KEY, SHOW, parseLast } from '../lib/last-seen';
+import { MACHI_KEY, parseBeen } from '../lib/machi-been';
 import { joinBase } from '../lib/paths';
 import { SHIORI_KEY, parseShiori, resumePosition } from '../lib/shiori';
 import { HEARD_KEY, KASA_KEY, KUMA_KEY, NIKKI_KEY, NOTES_KEY, OTOSHI_KEY, RELAY_KEY, SHINBUN_KEY, VOTER_KEY } from '../lib/storage-keys';
@@ -13,7 +15,7 @@ import { YOU_HIDE_KEY, anyDays, lastWeek, lifeToRead, runWords, type LifeInfo } 
 interface Data {
   daily: string[];
   lives: (LifeInfo & { slug: string; hue: number; href: string; face: string })[];
-  go: Record<Exclude<Row['about'], 'life' | 'kuma'>, string>;
+  go: Record<Exclude<Row['about'], 'life' | 'kuma' | 'kanji'>, string>;
   promises: string;
   replies: string;
   /** The poster of the game a word is sent round the town in, and a sheep on its way with a card. */
@@ -77,6 +79,8 @@ async function news(data: Data, told: readonly string[], signal: AbortSignal): P
       return row && { ...row, href: `${data.go.note}${row.id}`, paint: words('返事', true) };
     }),
   );
+  const kanji = kanjiRow(kanjiYear(jstDayKey(new Date())), parseBeen(read(here, MACHI_KEY)).length, told);
+  if (kanji) jobs.push(Promise.resolve({ ...kanji, href: joinBase(import.meta.env.BASE_URL, 'heya/#kanji'), paint: words('漢字', true) }));
   const uwasa = uwasaRow(read(here, UWASA_KEY), Date.now(), told);
   if (uwasa) jobs.push(Promise.resolve({ ...uwasa, href: data.go.uwasa, paint: picture(data.uwasa) }));
   const card = cardRow(read(here, CARDS_KEY), Date.now(), told);

@@ -1,5 +1,6 @@
 import { jstDayKey } from '../lib/artworks';
 import { captionOf } from '../lib/album';
+import { kanjiYear } from '../lib/kotoshi-days';
 import { monthCells, roomOf, thingsIn, type Open, type Room, type Stock, type Thing } from '../lib/heya';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...kids: Node[]): HTMLElementTagNameMap[K] => {
@@ -82,7 +83,8 @@ export function furnish(signal: AbortSignal): void {
       const off = room.classList.toggle('is-off');
       lamp.setAttribute('aria-pressed', String(off));
       lamp.querySelector('span')!.textContent = off ? '電気をつける' : '電気を消す';
-      if (off) return;
+      // While the letter of the year is being settled he is needed there.
+      if (off || !at('kanji')!.hidden) return;
       steps = (steps + 1) % 8;
       bucho.classList.toggle('is-here', steps > 0);
       bucho.setAttribute('transform', `translate(${steps * 36} 181)`);
@@ -90,6 +92,8 @@ export function furnish(signal: AbortSignal): void {
     { signal },
   );
 
+  const year = kanjiYear(jstDayKey(new Date()));
+  at('hint')!.hidden = !year;
   let mine: Room;
   let stock: Stock;
   try {
@@ -102,6 +106,7 @@ export function furnish(signal: AbortSignal): void {
   if (!count) return;
   at('empty')!.hidden = true;
   const wide = window.matchMedia('(min-width: 900px)').matches;
+  if (year) void import('./kotoshi').then(({ openKanji }) => signal.aborted || openKanji(at('kanji')!, room, mine, count, year, signal));
 
   if (mine.desk.length) {
     const [top, ...rest] = mine.desk;

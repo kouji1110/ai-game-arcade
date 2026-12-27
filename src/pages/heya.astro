@@ -65,6 +65,28 @@ const week = weekOf(jstDay(new Date()));
       <button class="hy-cord" type="button" data-hy-lamp aria-pressed="false"><i aria-hidden="true"></i><span>電気を消す</span></button>
     </header>
 
+    <section class="hy-kanji" id="kanji" data-hy-kanji hidden aria-labelledby="hy-kanji-t">
+      <h2 id="hy-kanji-t"><span class="num" data-hk-year></span>年の、あなたの漢字</h2>
+      <div data-hk-vote>
+        <p class="hk-lead">町の人が1文字ずつ持ってきました。決めるのはカメの部長です。ただし、見ているあいだは動きません。</p>
+        <div class="hk-floor">
+          <ol data-hk-list></ol>
+          <p data-hk-dark aria-live="polite"></p>
+        </div>
+        <div class="hk-go"><button type="button" class="btn hk-lamp" data-hk-lamp>電気を消す</button><p data-hk-say role="status"></p></div>
+      </div>
+      <div class="hk-end" data-hk-end tabindex="-1" hidden>
+        <b class="hk-paper" data-hk-paper></b>
+        <div>
+          <p class="hk-won" data-hk-won></p>
+          <p class="hk-why" data-hk-why></p>
+          <p class="hk-rest" data-hk-rest></p>
+          <button type="button" class="btn hk-lamp" data-hk-send>画像を保存</button>
+          <p data-hk-sent role="status"></p>
+        </div>
+      </div>
+    </section>
+
     <section class="hy-desk" data-hy-desk hidden aria-labelledby="hy-desk-t">
       <h2 id="hy-desk-t">続きから</h2>
       <div data-hy-first></div>
@@ -74,7 +96,7 @@ const week = weekOf(jstDay(new Date()));
 
     <section class="hy-empty" data-hy-empty aria-labelledby="hy-empty-t">
       <h2 id="hy-empty-t">まだ何もありません</h2>
-      <p>どれか1つ開くと、最初の物がこの部屋にとどきます。</p>
+      <p>どれか1つ開くと、最初の物がこの部屋にとどきます。<span data-hy-hint hidden>そのあと、町の人が「あなたの今年の漢字」を決めに来ます。</span></p>
       <ul>
         {
           week.picks.map((p) => (
@@ -153,4 +175,5 @@ const week = weekOf(jstDay(new Date()));
 
 <style is:global>
   @import '../styles/heya.css';
+  @import '../styles/kotoshi.css';
 </style>

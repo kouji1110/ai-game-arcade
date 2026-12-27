@@ -115,18 +115,12 @@
   outline: 2px solid #ffffff;
 }
 
+/* Three in a row, so that every district is in the window at once: with one row to each wide district the upper
+   ten ran out of the top (tests/machi-hud.test.ts keeps count). */
 .hud-go {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px 10px;
-}
-
-/* The stream runs down between the two columns. */
-.hud-go::before {
-  position: absolute;
-  inset: 40px calc(50% - 5px) 110px;
-  background: #8fc0d8;
-  content: '';
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
 }
 
 .hud-go a {
@@ -134,19 +128,16 @@
   display: flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 8px;
   border-radius: 9px;
   background: #cfe0b4;
   color: #17231b;
-  font-size: var(--fs-sm);
+  font-size: var(--fs-xs);
   font-weight: 700;
   line-height: 1.2;
   text-decoration: none;
-  white-space: nowrap;
-}
-
-.hud-go a.is-wide {
-  grid-column: 1 / -1;
+  word-break: auto-phrase;
+  --ph: 1;
 }
 
 .hud-go .is-hill {
@@ -166,15 +157,15 @@
 }
 
 .hud-go .is-fune {
-  background: linear-gradient(#f3eddf 62%, #22365a 62%);
+  background: linear-gradient(#f3eddf 84%, #22365a 84%);
 }
 
 .hud-go .is-kujira {
-  background: radial-gradient(120% 90% at 50% 45%, #efb0a2 45%, #2c4a6a 46%);
+  background: radial-gradient(120% 90% at 50% 50%, #efb0a2 58%, #2c4a6a 59%);
 }
 
 .hud-go .is-shizunda {
-  background: radial-gradient(90% 130% at 50% 100%, #eee4cf 62%, #2f5f5b 63% 70%, #5b98b9 71%);
+  background: radial-gradient(95% 130% at 50% 100%, #eee4cf 78%, #2f5f5b 79% 85%, #5b98b9 86%);
 }
 
 .hud-go .is-deep {
@@ -197,7 +188,7 @@
 }
 
 .hud-go .is-fukaeki {
-  background: linear-gradient(#7f9c93 62%, #efe7d0 62% 76%, #2f4341 76%);
+  background: linear-gradient(#5d7d73 80%, #efe7d0 80% 88%, #2f4341 88%);
   color: #ffffff;
 }
 
@@ -222,13 +213,14 @@
 /* Where the tortoise and the bus are, moved into the cell by the script. */
 .hud-go a > svg {
   position: absolute;
-  right: 10px;
+  top: -6px;
+  right: 2px;
   width: 28px;
   height: 25px;
 }
 
 .hud-go a > svg + svg {
-  right: 36px;
+  right: 30px;
 }
 
 /* ---------- さがす ---------- */
@@ -489,26 +481,10 @@
   }
 }
 
-/* Short windows: the same names in rows. */
+/* Short windows: more of them in a row. */
 @media (max-height: 620px) and (min-width: 560px) {
   .hud-go {
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     width: min(860px, 100vw - 16px);
-    gap: 4px;
-  }
-
-  .hud-go::before {
-    display: none;
-  }
-
-  .hud-go a.is-wide {
-    grid-column: auto;
-  }
-}
-
-/* Windows of a middle height: fourteen rows would run out of the top, so the wide districts stand two by two as well. */
-@media (max-height: 800px) and (max-width: 559px), (max-height: 800px) and (min-height: 621px) {
-  .hud-go a.is-wide {
-    grid-column: auto;
   }
 }

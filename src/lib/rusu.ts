@@ -14,7 +14,7 @@ export { RUSU_BASE_KEY, RUSU_KEY } from './storage-keys';
 
 export interface Row {
   /** What it is about: also picks the picture. */
-  about: 'note' | 'diary' | 'paper' | 'promise' | 'phone' | 'life' | 'uwasa' | 'card' | 'island' | 'lost' | 'relay' | 'kuma';
+  about: 'note' | 'diary' | 'paper' | 'promise' | 'phone' | 'life' | 'uwasa' | 'card' | 'island' | 'lost' | 'relay' | 'kuma' | 'kanji';
   kind: string;
   line: string;
   more: string;
@@ -52,6 +52,13 @@ export function kumaRow(mine: Readonly<Record<string, ThingId>>, today: string, 
   const key = `kuma:${today}`;
   if (!thing || today <= FIRST || today > LAST || told.includes(key)) return undefined;
   return { about: 'kuma', kind: 'くまの夢', line: today === LAST ? 'くまが起きました' : `「${nameOf(thing)}」が、くまの夢に出ました`, more: '夢を読む', told: key };
+}
+
+/** 今年の漢字 in あなたの部屋, once in its days, for somebody the town knows a little (src/lib/kotoshi-no-kanji.ts). */
+export function kanjiRow(year: number | undefined, opened: number, told: readonly string[]): Row | undefined {
+  const key = `kanji:${year}`;
+  if (!year || opened < 6 || told.includes(key)) return undefined;
+  return { about: 'kanji', kind: `あなたの${year}年の漢字`, line: '町の人が3文字持って待っています', more: '決めるのはカメの部長', told: key };
 }
 
 /** The numbers of a list kept in the browser. */
