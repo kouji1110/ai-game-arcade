@@ -29,8 +29,8 @@ describe('the town in shadow', () => {
 
   it('stays small: it is fetched at the end of a page', () => {
     // The list of all houses, and a part of the town: the whole may grow, a visitor gets what stands in the window.
-    // Counted as it is sent (2.1KB for 202 houses on 2026-12-25): as plain text, 45 letters a house stopped the 200th house.
-    expect(brotliCompressSync(JSON.stringify(shadows)).length).toBeLessThan(3_000);
+    // Counted as it is sent (2.1KB for 202 houses on 2026-12-25): as plain text, 45 letters a house stopped the 200th house. 3.0KB for 292 houses on 2026-12-28.
+    expect(brotliCompressSync(JSON.stringify(shadows)).length).toBeLessThan(3_300);
     for (const p of parts) {
       expect(JSON.parse(p).length).toBeLessThanOrEqual(KAGE_PART);
       expect(p.length).toBeLessThan(9_000);

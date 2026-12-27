@@ -135,6 +135,7 @@ export const CURATED: Record<Ref, Ref[]> = {
   'game:genba-no-mori': ['game:jutai-wo-kesu', 'story:maiku-haittemasu', 'game:sumimasen'],
   'game:suberu-koto-ni': ['game:sawaranaide', 'game:jutai-wo-kesu', 'game:ki-no-tonari'],
   'game:makura-nage': ['game:kinou-no-jibun', 'game:hitori-osouji', 'game:futon-made'],
+  'game:sanpun-hakarenai': ['game:otsuri', 'tool:gyakusan', 'game:juubyou-damatte'],
   'game:juubyou-damatte': ['game:atodashi', 'game:nagadenwa', 'lab:kazoe-aruki'],
   'game:uchidokoro': ['game:otta-dake', 'story:furigana-wa-boku', 'game:tanuki-ga-tooru'],
   'game:tomarenai': ['game:sekken-suberi', 'game:hinata-neko', 'game:hitori-osouji'],

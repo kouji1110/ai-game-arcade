@@ -62,6 +62,7 @@ export const HANGS = {
   sekigae: { walls: true, up: 9 },
   'mou-nai-mise': { at: 'right', letters: true, wide: true, sheet: ['#c3cccd', '#0f1014'] },
   'juubyou-damatte': { at: 'right', letters: true, wide: true },
+  'sanpun-hakarenai': { at: 'right', letters: true, sheet: ['#1d1830', '#ffffff'] },
   tomarenai: { at: 'left', letters: true, sheet: ['#1f3264', '#ffffff'] },
   terebi: { at: 'right', letters: true, wide: true, sheet: ['#f4dcae', '#0f1014'] },
   'super-sniper': { at: 'right', letters: true, wide: true, sheet: ['#f2b233', '#0f1014'] },

@@ -40,7 +40,8 @@
   let live = !(asked >= 1 && asked < NOW), at = live ? clock().m : minuteOf(asked), who = '', near = calm && !q.has('far'), poke = -9, hold = null;
   /** 1人の1日を続けて見ているあいだ: だれ、その人の分、何番め、その窓にいた秒、動いているか、終わったか */
   let day = null; const watched = new Set();
-  const canvas = document.getElementById('c'), say = document.getElementById('say'), ctx = canvas.getContext('2d');
+  const canvas = document.getElementById('c'), say = document.getElementById('say');
+  let ctx = canvas.getContext('2d');
   canvas.width = W * S; canvas.height = H * S;
 
   const FONT = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP","Noto Sans CJK JP",sans-serif';
@@ -77,7 +78,7 @@
   const turn = (d) => { if (day) step(day.end ? day.mine.length - 1 : day.i + d); else go(at + d, { near: true }); };
   function tell() {
     const d = DAY[at]; say.textContent = `${face(at)}。${d.who.map((k) => WHO[k].n).join('と')}。${d.text}`;
-    if (parent !== window) parent.postMessage({ artSeed: live ? NOW : seedOf(at), artLabel: live ? 'いま' : face(at) }, location.origin);
+    if (parent !== window) parent.postMessage({ artSeed: live ? NOW : seedOf(at), artLabel: live ? 'いま' : face(at), artWho: who && d.who.includes(who) ? who : d.who[0] }, location.origin);
   }
   const go = (m, o = {}) => { at = (m + 1440) % 1440; live = !!o.live; day = o.day ?? null; if ('near' in o) near = o.near; if ('who' in o) who = o.who; fly(); tell(); };
 
@@ -283,6 +284,17 @@
   };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 60, ArrowUp: -60 }[e.key]; if (d && day) turn(Math.sign(d)); else if (d) go(at + d, { near: true }); else if (day && !day.end && e.key === ' ') day.run = !day.run; else if (e.key === 'Home' || e.key === '0') go(clock().m, { near: true, who: '', live: true }); else if (e.key === ' ' || e.key === 'Enter') go(at, { near: !near, live }); else return; e.preventDefault(); });
+
+  // 下の「1日を続けて読む」（ページの側）が使う: その1分の光と、窓の絵と、その窓へ行くこと
+  globalThis.MACHI_VIEW = {
+    light: lightAt,
+    paint(into, m) {
+      const was = ctx, p = place(m), k = into.width / CW; ctx = into.getContext('2d');
+      ctx.setTransform(k, 0, 0, k, -p.x * k, -p.y * k); const L = lightAt(m); ctx.fillStyle = L.wall; ctx.fillRect(p.x, p.y, CW, CH);
+      closeWindow(m, L, true, 1e4); ctx = was;
+    },
+    go: (m, k) => { go(m, { near: true, who: k }); draw(); },
+  };
 
   if (q.has('who')) { who = q.get('who'); }
   if (q.has('day') && WHO[q.get('day')]) { watch(q.get('day')); if (q.has('i')) step(Number(q.get('i')), !still); cam = goal ?? cam; goal = null; }

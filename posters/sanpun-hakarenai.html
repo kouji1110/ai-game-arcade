@@ -1,0 +1,18 @@
+<!-- 3分が、はかれない: 砂時計は「8」の形。右半分だけ、ろうそくに照らされて「3」 -->
+<style>body{background:#1d1830}svg{position:absolute;inset:0;overflow:visible}</style>
+<svg id="s" width="600" height="800" viewBox="0 0 600 800"></svg>
+<script>
+document.fonts.load('400 100px "New Tegomin"','分が、はかれない').then(()=>{
+const P='#f7ead0',O='#ff9d45',N='#1d1830',D='#3a3154';
+const half=(s)=>`M300 78C${300+s*96} 78 ${300+s*158} 116 ${300+s*158} 176C${300+s*158} 248 ${300+s*64} 262 ${300+s*22} 306C${300+s*76} 344 ${300+s*170} 366 ${300+s*170} 446C${300+s*170} 514 ${300+s*102} 552 300 552`;
+const full=`${half(1)}L300 552C198 552 130 514 130 446C130 366 224 344 278 306C236 262 142 248 142 176C142 116 204 78 300 78Z`;
+const F='font-family="New Tegomin" font-weight="400" text-anchor="middle"';
+document.getElementById('s').innerHTML=`<defs><clipPath id="in"><path d="${full}"/></clipPath><clipPath id="R"><rect x="300" y="0" width="300" height="600"/></clipPath><clipPath id="L"><rect x="0" y="0" width="300" height="600"/></clipPath></defs>
+<g clip-path="url(#L)"><g clip-path="url(#in)" fill="${D}"><path d="M100 190Q300 232 500 190V306H100Z"/><path d="M100 540L300 420L500 540V600H100Z"/></g><path d="${half(-1)}" fill="none" stroke="${D}" stroke-width="52"/></g>
+<g clip-path="url(#R)"><g clip-path="url(#in)" fill="#a34f2c"><path d="M100 190Q300 232 500 190V306H100Z"/><path d="M100 540L300 420L500 540V600H100Z"/></g></g>
+<path d="M300 300V424" stroke="#a34f2c" stroke-width="7"/>
+<path d="${half(1)}M300 78Q236 78 196 106M300 552Q226 552 176 512" fill="none" stroke="${O}" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M112 38h376v-26h-376ZM112 594h376v26h-376Z" fill="#6b3d26"/><path d="M300 38h188v-26h-188ZM300 594h188v26h-188Z" fill="#d98a47"/>
+<g ${F} fill="${P}" stroke="${P}" stroke-width="5"><text x="126" y="762" font-size="0"></text><text x="304" y="752" font-size="112" textLength="540" lengthAdjust="spacingAndGlyphs">分がはかれない</text></g>`;
+});
+</script>

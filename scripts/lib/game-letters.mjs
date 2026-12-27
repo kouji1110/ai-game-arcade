@@ -119,6 +119,7 @@ export const GAME_LETTERS = [
   { slug: 'uchidokoro', file: 'fude-kanji', licence: 'fude', font: 'yuji-boku', weight: 400, more: signsWithoutCommas().replace(/[^一-龥]/g, '') },
   { slug: 'juubyou-damatte', file: 'koe', font: 'shippori-mincho-b1', weight: 800, more: loudOnes() },
   { slug: 'juubyou-damatte', file: 'suuji', licence: 'koe', font: 'shippori-mincho-b1', part: 'latin', weight: 800, more: '0123456789.' },
+  { slug: 'sanpun-hakarenai', file: 'yoru', font: 'new-tegomin', weight: 400, more: kitchenLoud() },
   { slug: 'tomarenai', file: 'stamp', font: 'dela-gothic-one', weight: 400, more: said('tomarenai', ['index.html', 'game.js', 'levels.js']) + '0123456789/、。「」' },
   { slug: 'super-sniper', file: 'moji', font: 'dela-gothic-one', weight: 400, more: said('super-sniper', ['index.html', 'game.js', 'e-super.js', 'e-zoo.js', 'e-ame.js', 'e-pool.js', 'e-sabaku.js', 'e-uchuu.js', 'e-hara.js']) + '○AI' },
   { slug: 'super-sniper', file: 'kana', licence: 'moji', font: 'zen-kaku-gothic-new', weight: 900, more: said('super-sniper', ['index.html', 'game.js', 'e-super.js', 'e-zoo.js', 'e-ame.js', 'e-pool.js', 'e-sabaku.js', 'e-uchuu.js', 'e-hara.js']) + '○AI' },
@@ -273,6 +274,13 @@ export function lettersOf({ slug, from = [], more = '', only }) {
   return [...new Set(PLAIN + more + (text.match(/[A-Za-z0-9一-龥々！-～×→＋]/g) ?? []).join(''))].sort().join('');
 }
 
+/** 3分が、はかれない: headings, buttons and the names of dishes; what people say is in the ordinary type. */
+function kitchenLoud() {
+  const dir = 'public/play/sanpun-hakarenai';
+  const names = readFileSync(`${dir}/levels.js`, 'utf8').replace(/\/\*[\s\S]*?\*\/|(?:say|ok): (?:'.*?'|d\.hot.*$)|^export const FROM[\s\S]*?^};/gm, '');
+  const heads = readFileSync(`${dir}/game.js`, 'utf8').match(/<h2[\s\S]*?<\/h2>|fail\(.*|say\(.*'(?:, true)?\)|textContent = .*/g).join('');
+  return [...new Set(`3分がはかれない台所へ行くもう1品つづき待つ何分か分かった次の人これのたのみ早い遅いさめちゃう年が明けのびたちがう0123456789、。！？・「」${((names + heads).match(/[\u3041-\u30ff\u4e00-\u9fff々！？]/g) ?? []).join('')}`)].sort().join('');
+}
 /** 10秒だけ、だまってて: what is said aloud, the answers to a press, headings and buttons; reasons and names are in the ordinary type. */
 function loudOnes() {
   const dir = 'public/play/juubyou-damatte';

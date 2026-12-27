@@ -1,5 +1,5 @@
 /**
- * 「目だめし」 (/damashie/medameshi/): ten pictures of /damashie/, and in some of them the difference one sees is really there. Whoever knows
+ * 「目だめし」 (/damashie/medameshi/): ten pictures a round out of fourteen, and in some of them the difference one sees is really there. Whoever knows
  * that a だまし絵 is 「ほんとうは同じ」 cannot answer from knowing. No screen in here.
  */
 export interface Asked {
@@ -11,6 +11,7 @@ export interface Asked {
   tell: readonly [fooled: string, real: string];
   moves?: boolean;
 }
+/** The first ten are what `rounds` (old links) deals from: their order never changes. New ones go at the end. */
 export const ASKED: readonly Asked[] = [
   { slug: 'kage', ask: 'AとBは同じ灰色？', as: ['同じ', 'ちがう'], tell: ['Aの灰色をのばすと、Bとつながります。', 'Aの灰色をのばしても、Bのほうが明るいままです。'] },
   { slug: 'rouka', ask: '2ひきのねこは同じ大きさ？', as: ['同じ', 'ちがう'], tell: ['ならべると、頭も足もそろいます。', 'ならべると、奥にいたねこの頭が線をこえます。'] },
@@ -22,19 +23,25 @@ export const ASKED: readonly Asked[] = [
   { slug: 'tou', ask: '2枚の煙突の絵は同じ絵？', as: ['同じ', 'ちがう'], tell: ['重ねると、1枚の絵になります。', '重ねると、煙突が2本に分かれます。'] },
   { slug: 'tako', ask: '左の子の糸はどちらの凧へ？', as: ['赤い凧', '青い凧'], tell: ['看板をどけると、糸は赤い凧へまっすぐ続いていました。', '看板をどけると、糸は青い凧へまっすぐ続いていました。'] },
   { slug: 'ashi', ask: '黄色と青はどう進んでいる？', as: ['いっしょに', 'かわりばんこに'], tell: ['しまを消すと、2つはいっしょに進んでいます。', 'しまを消しても、2つはかわりばんこに進んでいます。'], moves: true },
+  { slug: 'sumi', ask: '部屋のすみの線と、あんどんの角の線は同じ長さ？', as: ['同じ', 'ちがう'], tell: ['ならべると、上も下もそろいます。', 'ならべると、部屋のすみの線のほうがはみ出します。'] },
+  { slug: 'baumu', ask: '2切れのバウムクーヘンは同じ大きさ？', as: ['同じ', 'ちがう'], tell: ['上の1切れを下に重ねると、ぴったりです。', '上の1切れを下に重ねても、下のほうがはみ出します。'] },
+  { slug: 'kasa', ask: 'かさの手前の2本の赤いひもはまっすぐ？', as: ['まっすぐ', '曲がっている'], tell: ['定規をあてると、2本ともまっすぐでした。', '定規をあてると、2本ともまん中がふくらんでいます。'] },
+  { slug: 'tsuki', ask: '2つの月は同じ明るさ？', as: ['同じ', 'ちがう'], tell: ['雲を消すと、2つはまったく同じ絵です。', '雲を消しても、左の月のほうが明るいままです。'] },
 ];
+/** How many pictures one round has. */
+export const ROUND = 10;
 /** How plain the real differences are, by level. The tricks stay as they are: by the third they look more different than what is different. */
 export const LEVELS = [1, 0.62, 0.38] as const;
 /** From this many right on, the next level opens. */
 export const ENOUGH = 8;
 
-/** One set: which pictures, in which order, which are real. All of it follows from the number, so that a friend gets the same ten. */
+/** One picture of a round. Which pictures, in which order and which are real all follow from a number, so that a friend gets the same ten. */
 export interface Round {
   slug: string;
   real: boolean;
 }
 export const SEEDS = 36 ** 4;
-export function rounds(seed: number): Round[] {
+function shuffled(seed: number) {
   let a = (seed + 1) * 2654435761;
   const next = () => {
     a = (a + 0x6d2b79f5) | 0;
@@ -49,20 +56,35 @@ export function rounds(seed: number): Round[] {
     }
     return list;
   };
-  const n = ASKED.length;
+  return { next, deal };
+}
+function mixed(pics: readonly Asked[], { next, deal }: ReturnType<typeof shuffled>): Round[] {
   // Four to six of the ten are real: neither 「ぜんぶ同じ」 nor counting helps
   const real = 4 + Math.floor(next() * 3);
-  const which = deal(Array.from({ length: n }, (_, i) => i < real));
-  return deal(ASKED.map((q, i) => ({ slug: q.slug, real: which[i]! })));
+  const which = deal(Array.from({ length: pics.length }, (_, i) => i < real));
+  return deal(pics.map((q, i) => ({ slug: q.slug, real: which[i]! })));
 }
-/** A set in which at least half of the pictures have the other answer than in the one just played: what one remembers is no help. */
+/** The ten of an old link (`#me=`): always the first ten pictures. Never change what comes out of it. */
+export const rounds = (seed: number): Round[] => mixed(ASKED.slice(0, ROUND), shuffled(seed));
+/** The ten of a new game (`#mf=`): ten of all the pictures. */
+export function dealt(seed: number): Round[] {
+  const by = shuffled(seed);
+  return mixed(by.deal([...ASKED]).slice(0, ROUND), by);
+}
+/**
+ * The number of the next round: of the pictures seen again at least half have the other answer (what one remembers is no help), and as many
+ * as can be of those that the last round lacked are in it.
+ */
 export function turned(before: readonly Round[], chance: () => number = Math.random): number {
-  let seed = 0;
-  for (let i = 0; i < 60; i++) {
-    seed = Math.floor(chance() * SEEDS);
-    if (rounds(seed).filter((r) => before.find((b) => b.slug === r.slug)?.real !== r.real).length >= 5) break;
+  const was = new Map(before.map((r) => [r.slug, r.real]));
+  let [best, most] = [0, -1];
+  for (let i = 0; i < 400 && most < ASKED.length - ROUND; i++) {
+    const seed = Math.floor(chance() * SEEDS);
+    const again = dealt(seed).filter((r) => was.has(r.slug));
+    if (again.filter((r) => was.get(r.slug) !== r.real).length * 2 < again.length) continue;
+    if (ROUND - again.length > most) [best, most] = [seed, ROUND - again.length];
   }
-  return seed;
+  return best;
 }
 export const askedOf = (slug: string) => ASKED.find((q) => q.slug === slug)!;
 
@@ -80,23 +102,26 @@ export function score(set: readonly Round[], said: readonly boolean[]): Score {
 }
 /** What kind of eye it is, in one line. */
 export function eye({ right, fooled, doubted }: Score): string {
-  if (right === ASKED.length) return 'ぜんぶ見ぬく目';
+  if (right === ROUND) return 'ぜんぶ見ぬく目';
   if (fooled >= doubted + 2) return '見たままを信じる目';
   if (doubted >= fooled + 2) return 'うたがいすぎる目';
   return right >= ENOUGH ? 'なかなかだまされない目' : '信じたり、うたがったりする目';
 }
 
-/** In the link after #: the level, the number of the set, the ten answers of whoever sends it. */
+/** In the link after #: the level, the number of the set, the ten answers of whoever sends it. `old`: a set of `rounds` (`#me=`). */
 export interface Dare {
   level: number;
   seed: number;
   said: boolean[];
+  old?: boolean;
 }
-export const toHash = ({ level, seed, said }: Dare) => `#me=${level + 1}${seed.toString(36).padStart(4, '0')}${said.reduce((n, s, i) => n + (s ? 2 ** i : 0), 0).toString(36).padStart(2, '0')}`;
+export const setOf = ({ seed, old }: Pick<Dare, 'seed' | 'old'>) => (old ? rounds(seed) : dealt(seed));
+export const toHash = ({ level, seed, said, old }: Dare) => `#m${old ? 'e' : 'f'}=${level + 1}${seed.toString(36).padStart(4, '0')}${said.reduce((n, s, i) => n + (s ? 2 ** i : 0), 0).toString(36).padStart(2, '0')}`;
 export function fromHash(hash: string): Dare | null {
-  const m = /^#me=([1-3])([0-9a-z]{4})([0-9a-z]{2})$/.exec(hash);
+  const m = /^#m([ef])=([1-3])([0-9a-z]{4})([0-9a-z]{2})$/.exec(hash);
   if (!m) return null;
-  const bits = parseInt(m[3]!, 36);
-  if (bits >= 2 ** ASKED.length) return null;
-  return { level: Number(m[1]) - 1, seed: parseInt(m[2]!, 36), said: ASKED.map((_, i) => !!(bits & (2 ** i))) };
+  const bits = parseInt(m[4]!, 36);
+  if (bits >= 2 ** ROUND) return null;
+  const dare: Dare = { level: Number(m[2]) - 1, seed: parseInt(m[3]!, 36), said: Array.from({ length: ROUND }, (_, i) => !!(bits & (2 ** i))) };
+  return m[1] === 'e' ? { ...dare, old: true } : dare;
 }

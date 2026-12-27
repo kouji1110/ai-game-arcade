@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPicks from '../../components/NextPicks.astro';
-import { ASKED } from '../../lib/damashie/hontou';
+import { ROUND } from '../../lib/damashie/hontou';
 import { damashiePath } from '../../lib/damashie/list';
 import { joinBase } from '../../lib/paths';
 
@@ -14,7 +14,7 @@ const base = import.meta.env.BASE_URL;
       <div class="dm-pic is-live"><canvas data-md-canvas role="img" aria-label="だまし絵かもしれない絵"></canvas></div>
       <p class="back"><a href={damashiePath(base)}>← だまし絵</a></p>
       <div class="dm-side">
-        <p class="md-top"><b>目だめし</b><span data-md-count>1 / {ASKED.length}</span></p>
+        <p class="md-top"><b>目だめし</b><span data-md-count>1 / {ROUND}</span></p>
         <h1 data-md-ask>だまし絵の中にほんとうにちがう絵がまざっています</h1>
         <p class="md-say" role="status" data-md-say>見えたとおりに、ほんとうにちがう絵もまざっています。</p>
         <div class="md-press" data-md-press>

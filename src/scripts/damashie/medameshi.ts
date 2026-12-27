@@ -1,10 +1,10 @@
 import { DRAW, SHEET } from '../../lib/damashie/draw';
-import { ASKED, ENOUGH, LEVELS, SEEDS, askedOf, eye, fromHash, rounds, score, toHash, turned } from '../../lib/damashie/hontou';
-import { mochi } from '../../lib/damashie/mochi';
+import { ENOUGH, LEVELS, ROUND, SEEDS, askedOf, eye, fromHash, score, setOf, toHash, turned } from '../../lib/damashie/hontou';
+import { MORE } from '../../lib/damashie/medameshi-pics';
 import { MEDAMESHI_KEY } from '../../lib/storage-keys';
 
 const HOW = ['ちがいは、はっきり', 'ちがいは少しだけ', 'ちがいはほんの少し'] as const;
-const PAINT: typeof DRAW = { ...DRAW, mochi };
+const PAINT: typeof DRAW = { ...DRAW, ...MORE };
 
 /** 「目だめし」: ten pictures, each fooling or honest; press which, and the picture shows it by itself. */
 export function medameshi(signal: AbortSignal) {
@@ -24,7 +24,8 @@ export function medameshi(signal: AbortSignal) {
   let level = dare?.level ?? open;
   let seed = dare?.seed ?? Math.floor(Math.random() * SEEDS);
   let friend = dare?.said ?? null;
-  let set = rounds(seed);
+  let old = !!dare?.old;
+  let set = setOf({ seed, old });
   let said: boolean[] = [];
   let at = 0;
   let again = false;
@@ -125,9 +126,10 @@ export function medameshi(signal: AbortSignal) {
   function begin(to: number) {
     level = to;
     seed = turned(set);
+    old = false;
     again = true;
     friend = null;
-    set = rounds(seed);
+    set = setOf({ seed, old });
     said = [];
     at = 0;
     delete root.dataset.over;
@@ -153,8 +155,8 @@ export function medameshi(signal: AbortSignal) {
   el('easy').addEventListener('click', () => begin(0));
   el('send').addEventListener('click', async () => {
     const { right } = score(set, said);
-    const url = `${location.origin}${location.pathname}${toHash({ level, seed, said })}`;
-    const text = `だまし絵の中にほんとうにちがう絵がまざっています。わたしは${ASKED.length}枚中${right}枚でした。同じ10枚で、どうぞ。`;
+    const url = `${location.origin}${location.pathname}${toHash({ level, seed, said, old })}`;
+    const text = `だまし絵の中にほんとうにちがう絵がまざっています。わたしは${ROUND}枚中${right}枚でした。同じ10枚で、どうぞ。`;
     try {
       if (navigator.share && matchMedia('(pointer: coarse)').matches) return void (await navigator.share({ text, url }));
       await navigator.clipboard.writeText(`${text}\n${url}`);
