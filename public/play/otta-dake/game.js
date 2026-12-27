@@ -4,6 +4,8 @@ import { MORE } from './toshi.js';
 import { face, nameOf } from './people.js';
 import { lay, print, sheetOf, show } from './sheet.js';
 import { hush, sfx, sound } from './sound.js';
+import { URA } from './ura.js';
+import { table } from './ura-play.js';
 
 const $ = (id) => document.getElementById(id);
 const SLUG = 'otta-dake';
@@ -45,6 +47,17 @@ const save = (() => {
     found: STAGES.map((s, i) => (Array.isArray(d.found[i]) ? d.found[i].filter((t) => Object.hasOwn(s.also, t)) : [])),
   };
 })();
+/* ---- 裏紙の8枚（ura.js・ura-play.js）。画面の置き場所は同じで、紙だけがちがう ---- */
+const URA_KEY = `${SLUG}:kiroku-ura`;
+const uraSave = (() => {
+  const d = load(URA_KEY);
+  return {
+    done: URA.map((_, i) => d?.done?.[i] === 1),
+    found: URA.map((u, i) => (Array.isArray(d?.found?.[i]) ? d.found[i].filter((t) => Object.hasOwn(u.also, t)) : [])),
+  };
+})();
+const uraOn = () => app.dataset.mode === 'ura';
+const uraNext = () => Math.max(0, uraSave.done.indexOf(false));
 sound.on = load(`${SLUG}:muted`) !== true;
 const cleared = (p = { from: 0, to: STAGES.length }) => save.done.slice(p.from, p.to).filter(Boolean).length;
 const isAll = (p) => cleared(p) === p.to - p.from;
@@ -62,10 +75,12 @@ const isFree = (i) => {
   if (from && !cleared(PACKS[0])) return false;
   return i < from + 2 || save.done[i - 1] || save.done[i - 2];
 };
-const odd = () => save.found.reduce((n, f) => n + f.length, 0);
+const odd = () => [...save.found, ...uraSave.found].reduce((n, f) => n + f.length, 0);
+const folded = () => cleared() + uraSave.done.filter(Boolean).length;
 function keep() {
   for (const p of PACKS) if (cleared(p) || save.found.slice(p.from, p.to).some((f) => f.length)) write(p.key, { done: save.done.slice(p.from, p.to).map(Number), found: save.found.slice(p.from, p.to) });
-  if (cleared()) write(`arcade:record:${SLUG}`, { label: `${cleared()}枚折った・別の読みかた${odd()}こ`, updatedAt: Date.now() });
+  if (uraSave.done.some(Boolean) || uraSave.found.some((f) => f.length)) write(URA_KEY, { done: uraSave.done.map(Number), found: uraSave.found });
+  if (folded()) write(`arcade:record:${SLUG}`, { label: `${folded()}枚折った・別の読みかた${odd()}こ`, updatedAt: Date.now() });
 }
 
 /* ---- いまの紙 ---- */
@@ -94,6 +109,8 @@ let cur = null; // キーボードの場所 { x, y, held, axis, d }
 const now = () => (leg ? { ...stage, opens: false, ...stage.then } : stage);
 function begin(i, st = STAGES[i]) {
   stop();
+  ura.stop();
+  app.dataset.mode = 'ori';
   no = i;
   leg = 0;
   if (i >= 0) last = i;
@@ -171,7 +188,8 @@ function foot() {
 }
 const again = Object.assign(document.createElement('button'), { className: 'btn', id: 'again', textContent: 'もう1度', hidden: true });
 $('next').before(again);
-again.onclick = () => begin(no, stage);
+again.onclick = () => (uraOn() ? ura.again() : begin(no, stage));
+const ura = table({ $, FirstHand, calm, done: uraSave.done, found: uraSave.found, keep, leave: () => (title(), list()) });
 
 /* ---- 紙をかく ---- */
 function size() {
@@ -612,6 +630,7 @@ function guide() {
   else if (no === 2 && !save.done[2]) lead(['rows', 1, 2], '上下にも折れる');
 }
 $('hint').onclick = () => {
+  if (uraOn()) return ura.hint();
   if (no === -2) return make(stage.lines.join('\n'));
   if (won || busy || now().opens) return;
   if (no === -1) {
@@ -638,8 +657,9 @@ $('hint').onclick = () => {
   hinting = true;
   if (w) lead(w, '');
 };
-$('open').onclick = open;
+$('open').onclick = () => (uraOn() ? ura.turn() : open());
 $('next').onclick = () => {
+  if (uraOn()) return ura.next();
   if (no === -2) return send();
   if (no === -1) return make('');
   if (won && !leg && stage.then) return second();
@@ -721,13 +741,30 @@ function list() {
   };
   const rows = PACKS.map((p, k) => `<h3>${k ? `年の暮れの${p.to - p.from}枚` : `はじめの${p.to}枚`}</h3>${k && !cleared(PACKS[0]) ? '<p>はじめの紙を1枚折ると、えらべます。</p>' : ''}<div class="papers">${STAGES.slice(p.from, p.to).map((q, i) => paperOf(q, i + p.from)).join('')}</div>`);
   if (isAll(PACKS[0])) rows.reverse();
+  const uraRow = `<h3>裏紙の${URA.length}枚</h3><div class="papers">${URA.map((q, i) => {
+    const free = i < 2 || uraSave.done[i] || uraSave.done[i - 1] || uraSave.done[i - 2];
+    const all = Object.keys(q.also).length;
+    return `<button data-u="${i}" class="${uraSave.done[i] ? 'done' : ''}"${free ? '' : ' disabled'} aria-label="裏紙の${i + 1}枚め ${free ? nameOf(q.who) : 'まだ'}${uraSave.done[i] ? ' 折れた' : ''}">${free ? face(q.who, uraSave.done[i] ? 'glad' : 'calm') : ''}${i + 1}<small>${uraSave.done[i] && all ? `別 ${uraSave.found[i].length}/${all}` : ''}</small></button>`;
+  }).join('')}</div>`;
+  if (uraOn()) rows.unshift(uraRow);
+  else rows.push(uraRow);
   over(`<h2 id="cardTitle">紙をえらぶ</h2>${rows.join('')}<p>「別」は、たのまれたのとはちがうけれど、ちゃんと読めてしまう折りかた。</p><button class="btn" data-close>とじる</button>`);
+  $('card').querySelectorAll('[data-u]').forEach((b) => (b.onclick = () => startUra(Number(b.dataset.u))));
   $('card').querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => begin(Number(b.dataset.i))));
 }
+function startUra(i) {
+  stop();
+  sheet = null;
+  ura.begin(i);
+}
+$('goUra').onclick = () => {
+  sfx.wake();
+  startUra(uraNext());
+};
 $('goList').onclick = list;
 $('goMake').onclick = () => make('');
 $('goHelp').onclick = () =>
-  over('<h2 id="cardTitle">遊び方</h2><ul><li>紙の字を指でつまんで、横か縦に引く。引いた分だけ、あいだの字が下にかくれて、紙が折れる。放すとかくれる所は、赤くなる。</li><li>折れるのは、紙の全部。1行めの字をかくすと、下の行の同じ列もかくれる。</li><li>紙のはしをつまめば、はしの字もかくせる。</li><li>折れる回数は、紙ごとに決まっている。何度でもひらいて、やりなおせる。</li><li>たのまれたのとはちがう読みかたも、見つけると残る。</li></ul><p>キーボード: 矢印で場所、スペースでつまむ、矢印で引く、もう1度スペースで折る。Z で1つひらく。</p><button class="btn" data-close>とじる</button>');
+  over('<h2 id="cardTitle">遊び方</h2><ul><li>紙の字を指でつまんで、横か縦に引く。引いた分だけ、あいだの字が下にかくれて、紙が折れる。放すとかくれる所は、赤くなる。</li><li>折れるのは、紙の全部。1行めの字をかくすと、下の行の同じ列もかくれる。</li><li>紙のはしをつまめば、はしの字もかくせる。</li><li>折れる回数は、紙ごとに決まっている。何度でもひらいて、やりなおせる。</li><li>「裏紙を折る」は、紙のはしを引く。紙が手前へ折れて、裏の字が表に出る。下の「裏を見る」で、裏だけも読める。</li><li>たのまれたのとはちがう読みかたも、見つけると残る。</li></ul><p>キーボード: 矢印で場所、スペースでつまむ、矢印で引く、もう1度スペースで折る。Z で1つひらく。</p><button class="btn" data-close>とじる</button>');
 $('go').onclick = () => {
   sfx.wake();
   if (came && !came.read) {
@@ -738,11 +775,14 @@ $('go').onclick = () => {
 };
 function title() {
   stop();
+  ura.stop();
   FirstHand.hide();
   app.dataset.screen = 'title';
   $('over').hidden = true;
   const n = cleared();
   $('goNote').textContent = came && !came.read ? 'あなたに1枚とどいています' : n === STAGES.length ? `別の読みかた ${odd()}こ` : n ? (nextUp() < TOSHI ? `${nextUp() + 1}枚め` : `年の暮れの${nextUp() - TOSHI + 1}枚め`) : '';
+  const u = uraSave.done.filter(Boolean).length;
+  $('uraNote').textContent = u === URA.length ? '8枚とも折れた' : u ? `${uraNext() + 1}枚め` : '裏の字が表に出る';
   $('go').focus({ preventScroll: true });
 }
 $('home').onclick = title;
@@ -770,8 +810,16 @@ addEventListener('keydown', (e) => {
     return;
   }
   if (app.dataset.screen !== 'play' || !$('over').hidden) return;
-  if (e.key === 'z' || e.key === 'Z') return open();
   const on = document.activeElement;
+  if (uraOn()) {
+    const p = $('uraPaper');
+    if (e.key === 'z' || e.key === 'Z') return ura.flatten();
+    if (!e.key.startsWith('Arrow') && !(on === p && e.key === ' ')) return;
+    e.preventDefault();
+    p.focus({ preventScroll: true });
+    return e.key === ' ' ? ura.turn() : ura.keys(e);
+  }
+  if (e.key === 'z' || e.key === 'Z') return open();
   const arrow = e.key.startsWith('Arrow');
   if (arrow || (on === cv && (e.key === ' ' || e.key === 'Enter'))) {
     e.preventDefault();
@@ -782,8 +830,8 @@ addEventListener('keydown', (e) => {
     keys(e);
   }
 });
-new ResizeObserver(() => app.dataset.screen === 'play' && sheet && !drag && !busy && size()).observe($('desk'));
-document.fonts?.ready.then(() => app.dataset.screen === 'play' && sheet && size());
-for (const f of ["600 40px 'Klee'", "900 40px 'Kaku'"]) document.fonts?.load(f, 'あ会0').then(() => app.dataset.screen === 'play' && sheet && !drag && !busy && size()).catch(() => {});
+new ResizeObserver(() => (uraOn() ? app.dataset.screen === 'play' && ura.size() : app.dataset.screen === 'play' && sheet && !drag && !busy && size())).observe($('desk'));
+document.fonts?.ready.then(() => app.dataset.screen === 'play' && (uraOn() ? ura.size() : sheet && size()));
+for (const f of ["600 40px 'Klee'", "900 40px 'Kaku'"]) document.fonts?.load(f, 'あ会0').then(() => app.dataset.screen === 'play' && (uraOn() ? ura.size() : sheet && !drag && !busy && size())).catch(() => {});
 marks();
 title();

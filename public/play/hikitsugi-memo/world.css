@@ -253,7 +253,7 @@ body:has(#stage > .screen:not([hidden])) {
   padding: 40px 24px 32px;
 }
 
-/* 前の人のつづき: 5枚の付せんが、そのままえらぶボタン */
+/* 前の人のつづき: 6枚の付せんが、そのままえらぶボタン */
 #stage #people {
   display: grid;
   gap: 18px;

@@ -3,6 +3,7 @@ import * as L from '../public/play/otta-dake/logic.js';
 import { STAGES, start, word } from '../public/play/otta-dake/stages.js';
 import { MORE } from '../public/play/otta-dake/toshi.js';
 import { PEOPLE } from '../public/play/otta-dake/people.js';
+import { URA, fits, most, said, span, ways } from '../public/play/otta-dake/ura.js';
 import { looks } from '../public/play/otta-dake/sheet.js';
 
 type Then = { ask: string[]; ok: Record<string, string[]>; way: [string, number, number][]; opens?: boolean; who?: string };
@@ -91,5 +92,23 @@ describe('折っただけです', () => {
     expect(got).toMatchObject({ lines, folds: 1, answer: '食べられません/と' });
     expect(L.good(got, L.fold(L.flat(got.cells), 'cols', 0, 1)!)).toBe(true);
     for (const bad of ['', '%%', btoa('[]'), btoa(JSON.stringify([['a'.repeat(11)], '10', '0', 1])), btoa(JSON.stringify([['ab'], '11', '0', 1])), btoa(JSON.stringify([['ab'], '00', '0', 1]))]) expect(L.unpack(bad)).toBeNull();
+  });
+  it('the eight written on the back of something: a fold covers the front with the back, the same width in every line', () => {
+    expect(URA).toHaveLength(8); // the records hold numbers
+    expect(said(URA[0]!, [0, 2])).toBe('ごはんある');
+    expect(said(URA[0]!, [2, 0])).toBe('たまらない');
+    for (const [i, s] of URA.entries()) {
+      const name = `${i + 1}`;
+      expect(PEOPLE).toContain(s.who);
+      expect(new Set([...s.front, ...s.back2].map((l) => l.length)).size === 1 || s.updown, name).toBe(true);
+      expect(s.front.length, name).toBe(s.back2.length);
+      expect(most(s, 0), name).toBe(Math.floor(span(s) / 2));
+      const all = ways(s);
+      // One way to fold it as asked, the one the hint shows; every other reading with a line of its own can be folded.
+      expect(all.filter((w) => fits(s, w)), name).toEqual([s.way]);
+      expect(Object.keys(s.ok), name).toEqual([said(s, s.way)]);
+      for (const t of Object.keys(s.also)) expect(all.some((w) => said(s, w) === t) && !Object.hasOwn(s.ok, t), `${name} ${t}`).toBe(true);
+      if (s.sums) for (const l of [...s.lines, ...s.ura]) expect(L.isTrue(l), l).toBe(false);
+    }
   });
 });

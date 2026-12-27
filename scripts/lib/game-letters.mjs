@@ -112,7 +112,7 @@ export const GAME_LETTERS = [
   { slug: 'hatsuyume', file: 'yume', font: 'kaisei-tokumin', weight: 800, more: onChips() },
   // The letters on the papers: whoever writes one of their own may use any hiragana.
   { slug: 'otta-dake', file: 'klee', font: 'klee-one', weight: 600, more: ALL_KANA.replace(/[ァ-ヴ]/g, '') + 'ー、。！？０１２３４５６７８９＋−×' + onPapers() + '仕事行食好' },
-  { slug: 'otta-dake', file: 'kaku', font: 'zen-kaku-gothic-new', weight: 900, more: said('otta-dake', ['index.html', 'game.js', 'sheet.js']) + '今日は休みません。、「」：今年来もよろしくありがとうまける日入' },
+  { slug: 'otta-dake', file: 'kaku', font: 'zen-kaku-gothic-new', weight: 900, more: said('otta-dake', ['index.html', 'game.js', 'sheet.js', 'ura-play.js']) + '今日は休みません。、「」：営業部の田中本日はお休み今年来もよろしくありがとうまける日入' },
   { slug: 'self-timer', file: 'rock', font: 'rocknroll-one', weight: 400, more: said('self-timer', ['index.html', 'game.js', 'stages.js', 'words.js', 'asks.js', 'logic.js', 'draw.js']) + '.／、「」（）' },
   { slug: 'kami-no-kaze', file: 'potta', font: 'potta-one', weight: 400, more: said('kami-no-kaze', ['game.js', 'stages.js', 'logic.js', 'scene.js']) + '遊び方風を吹かせる前にもどす早送りお手本見（）：' },
   { slug: 'sumimasen', file: 'kaku', font: 'zen-kaku-gothic-new', weight: 900, from: ['index.html', 'game.js', 'stages.js', 'make.js'] },
@@ -182,8 +182,8 @@ function letterTexts() {
 }
 /** What is written on the papers of 「折っただけです」, without what people say about them. */
 function onPapers() {
-  const js = ['stages.js', 'toshi.js'].map((f) => readFileSync(`public/play/otta-dake/${f}`, 'utf8')).join('');
-  return [...new Set([...js.matchAll(/lines: \[(.*?)\]/g)].map((m) => m[1]).join('').match(/[\u3005-\u30ff\u4e00-\u9fff]/g))].sort().join('');
+  const js = ['stages.js', 'toshi.js', 'ura.js'].map((f) => readFileSync(`public/play/otta-dake/${f}`, 'utf8')).join('');
+  return [...new Set([...js.matchAll(/(?:lines|ura): \[([\s\S]*?)\]/g)].map((m) => m[1]).join('').match(/[\u3005-\u30ff\u4e00-\u9fff]/g))].sort().join('');
 }
 function said(/** @type {string} */ slug, /** @type {string[]} */ files) {
   const text = files.map((f) => readFileSync(join('public/play', slug, f), 'utf8').replace(/\/\*[\s\S]*?\*\/|(^|[^:'"])\/\/.*/g, '$1')).join('');

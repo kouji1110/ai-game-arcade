@@ -66,6 +66,8 @@ export function openAna(root: HTMLElement, { signal, calm }: { signal: AbortSign
   let since = 0;
   const caught = new Map<string, HTMLElement>();
   const near: Partial<Record<Side, House>> = {};
+  /** Those one passes on the way; their drawings come with the first fall. */
+  let guests: ReturnType<typeof import('./ana-guests').openGuests> | undefined;
 
   const draw = () => {
     one.style.transform = `translate(${(x * unit).toFixed(1)}px, ${(core + y * unit).toFixed(1)}px)`;
@@ -104,7 +106,7 @@ export function openAna(root: HTMLElement, { signal, calm }: { signal: AbortSign
     again.textContent = state === 'ladder' ? 'つづきを落ちる' : 'もう1回落ちる';
     if (state === 'fall') words.textContent = '黄色いわくの家をつかむと、とまれます。';
     if (state === 'ladder') words.textContent = 'はしごにつかまりました。';
-    if (state !== 'fall') { mark('left'); mark('right'); }
+    if (state !== 'fall') { mark('left'); mark('right'); guests?.hide(); }
   };
   const tick = (now: number) => {
     const dt = Math.min(0.05, (now - before) / 1000);
@@ -120,6 +122,7 @@ export function openAna(root: HTMLElement, { signal, calm }: { signal: AbortSign
       for (const side of ['left', 'right'] as const) mark(side, within(houses, side, f) as House | undefined);
       const next = wait > 0 ? -1 : WORDS.findIndex((w, i) => i >= said && w.is(f, top, end));
       if (next >= 0) { speak(WORDS[next]!.say[Math.min(round, 3) - 1]!); said = next + 1; }
+      if (wait <= 0) guests?.step(round, dt, f, top, end, x * unit, core + y * unit, map.clientWidth);
       if (f.rest) {
         show('end');
         words.textContent = caught.size ? '地球のまん中です。つかまった家に入れます。' : '地球のまん中です。ここでは、どちらにも落ちません。';
@@ -178,6 +181,7 @@ export function openAna(root: HTMLElement, { signal, calm }: { signal: AbortSign
     [x, y, held, said, wait] = [HOLE, top, undefined, 0, 0.5];
     if (calm) { anywhere(); return; }
     show('fall');
+    void import('./ana-guests').then((m) => { if (!signal.aborted) guests ??= m.openGuests(one); });
     speak('');
     draw();
     // From the top of the page it is a long way: be there at once, and look down first.
@@ -210,6 +214,7 @@ export function openAna(root: HTMLElement, { signal, calm }: { signal: AbortSign
     held = undefined;
     speak('');
     show('off');
+    guests?.clear();
   };
 
   // The buttons change places under the finger: a double press must not do two things.

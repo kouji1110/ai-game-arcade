@@ -193,7 +193,8 @@ button {
   min-height: 0;
   min-width: 0;
 }
-#paper {
+#paper,
+#uraPaper {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -202,7 +203,8 @@ button {
   cursor: grab;
   outline: none;
 }
-#paper.held {
+#paper.held,
+#uraPaper.held {
   cursor: grabbing;
 }
 #foot {
@@ -247,7 +249,12 @@ button {
   outline-offset: -3px;
   box-shadow: inset 0 0 0 6px #fff;
 }
-#paper:focus-visible {
+#app[data-mode='ura'] #paper,
+#app:not([data-mode='ura']) #uraPaper {
+  display: none;
+}
+#paper:focus-visible,
+#uraPaper:focus-visible {
   outline: none;
   box-shadow: none;
 }
@@ -376,6 +383,9 @@ button {
 }
 /* 低いスマホ */
 @media (max-height: 700px) and (max-aspect-ratio: 1/1) {
+  #app[data-mode='ura'] #re {
+    font-size: 16px;
+  }
   #client {
     height: 184px;
   }

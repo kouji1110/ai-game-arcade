@@ -54,6 +54,13 @@ const WHO = {
   kucho: { name: '町内放送の人', t: 'leaf', b: 'pink', head: ([a, b, c, w]) => P('96 6 114 20 104 40 86 28', b) + P('32 26 88 26 98 62 62 108 24 66', w) + P('60 4 96 18 100 56 76 34 34 40 22 66 20 30', a) + P('60 4 20 30 22 66 34 40', b) + P('76 96 90 86 100 96 88 108', INK) + P('88 108 96 102 114 128 106 134', '#687077'), eyes: [45, 73, 64], mouth: 86, worry: true },
   // こたつに2人。1枚の紙を、右と左から
   kota: { name: 'こたつの2人', pair: true, t: 'red', b: 'blue' },
+  /* 裏紙の人たち */
+  // 七三に分けた角ばった頭と、胸の前かけ
+  meishi: { name: '会社をやめた店の人', t: 'navy', b: 'leaf', head: ([a, b, c, w]) => P('28 26 92 26 98 74 82 104 38 104 22 74', w) + P('22 40 30 8 78 2 100 18 98 48 84 26 46 32', a) + P('22 40 30 8 46 32', b) + P('78 2 100 18 84 26', c) + P('40 112 80 112 84 138 36 138', '#fffdf6') + P('60 112 80 112 84 138 60 138', '#e2dfd2'), eyes: [46, 76, 62], mouth: 84 },
+  // 大きなフードの中の、小さい顔
+  kura: { name: '一人ぐらしの人', t: 'leaf', b: 'violet', head: ([a, b, c, w]) => P('60 0 106 34 112 88 78 116 42 116 8 88 14 34', a) + P('60 0 14 34 8 88 42 116 60 116', b) + P('60 24 90 46 88 82 60 102 32 82 30 46', w) + P('60 24 90 46 62 54 30 46', '#7d4c2a') + P('38 116 44 116 42 134 36 134', c) + P('76 116 82 116 84 134 78 134', c), eyes: [47, 73, 68], mouth: 84, worry: true },
+  // 背中あわせの2人
+  futari: { name: '口をきかない2人', pair: 'back', t: 'wine', b: 'teal' },
   // 白黒のますの、四角い帽子
   pazu: { name: 'パズルを作る人', t: 'navy', b: 'gold', head: ([a, b, c, w]) => P('32 40 88 40 96 70 74 106 46 106 24 70', w) + P('24 72 32 38 44 38 34 80', a) + P('96 72 88 38 76 38 86 80', b) + P('60 -2 108 22 60 46 12 22', '#fffdf6') + P('60 -2 76 6 60 14 44 6', INK) + P('28 14 44 22 28 30 12 22', INK) + P('92 14 108 22 92 30 76 22', INK) + P('60 30 76 38 60 46 44 38', INK) + P('60 14 76 22 60 30 44 22', a), eyes: [47, 73, 66], mouth: 86 },
   // じいちゃんと同じまゆの、フードの人
@@ -63,7 +70,7 @@ export const nameOf = (id) => WHO[id]?.name ?? '';
 export function face(id, mood = 'calm') {
   const w = WHO[id];
   if (!w) return '';
-  if (w.pair) return pair(mood);
+  if (w.pair) return w.pair === 'back' ? backs(mood) : pair(mood);
   const t = TONE[w.t];
   const [x1, x2, y] = w.eyes;
   const eye = (x, s) =>
@@ -89,5 +96,17 @@ function pair(mood) {
   const right = one(60, 'blue', (a, b, c) => P('16 80 22 18 60 2 98 18 104 80 90 40 30 40', a) + P('16 80 22 18 60 2 60 40 30 40', b) + P('60 2 78 40 60 40', c), -1);
   const table = P('4 138 16 104 104 104 116 138', '#e0a52b') + P('4 138 16 104 60 104 48 138', '#b57f14') + P('8 98 112 98 108 107 12 107', '#7d4c2a') + P('60 84 71 90 68 99 52 99 49 90', '#dd7a37') + P('60 84 49 90 52 99 60 99', '#b2591f');
   return `<svg viewBox="0 -2 120 142" aria-hidden="true"><g class="head">${left}${right}</g>${table}</svg>`;
+}
+/** 背中あわせに立つ2人。うれしいときだけ、向かいあう */
+function backs(mood) {
+  const one = (t, hair, dir) => {
+    const [a, b, , w] = TONE[t];
+    const eye = mood === 'glad' ? L('74 58 81 50 88 58', 4.6) : mood === 'huh' ? L('76 56 90 56', 4.6) : P('78 50 86 45 91 55 83 62', INK);
+    const mouth = mood === 'glad' ? P('72 74 96 72 86 86', INK) : L('82 80 95 78', 4.6);
+    return `<g transform="translate(${mood === 'glad' ? (dir > 0 ? 122 : -2) : dir > 0 ? 54 : 66} 24) scale(${(mood === 'glad' ? -dir : dir) * 0.55} .55)">${P('4 212 10 122 52 98 88 124 94 212', a) + P('4 212 10 122 52 98 44 212', b) + P('24 28 86 22 100 52 108 66 98 72 94 98 52 108 24 88', w)}${hair(a, b)}${eye}${mouth}</g>`;
+  };
+  const left = one('teal', (a, b) => P('14 62 20 14 60 -4 94 12 90 30 56 34 46 62 28 74', '#7d4c2a') + P('14 62 20 14 46 62 28 74', '#5e3719'), -1);
+  const right = one('wine', (a, b) => P('8 104 12 24 54 -6 96 14 92 34 60 38 48 70 46 112', '#4a4f58') + P('8 104 12 24 48 70 46 112', '#30343b'), 1);
+  return `<svg viewBox="0 -2 120 142" aria-hidden="true"><g class="head">${left}${right}</g></svg>`;
 }
 export const PEOPLE = Object.keys(WHO);

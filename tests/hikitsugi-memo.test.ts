@@ -196,7 +196,7 @@ describe('引き継ぎメモ: 前の人のつづき', () => {
     expect(tasksOf(run).every((t) => t[1])).toBe(true);
     expect(R.fanLetter(run)).toContain(run.facts.item);
     expect(R.fanLetter(fresh())).toBe('');
-    // What was said on the telephone stands in no mail; for the later three, looking the rest up leaves no time either.
+    // What was said on the telephone stands in no mail; for the later four, looking the rest up leaves no time either.
     const blind = fresh();
     expect(JSON.stringify(blind.mails)).not.toContain(L.noticeOpts(blind)[blind.w.notice]!.text);
     if (id !== 'jiman' && id !== 'kame') expect(finish(blind, ['l', 'a', 'r', ...know(blind), 'p' + L.currentCode(blind)])).toBe(false);
