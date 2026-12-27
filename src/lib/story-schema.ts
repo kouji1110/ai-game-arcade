@@ -89,6 +89,8 @@ export const storySchema = z.object({
   shogi: z.boolean().default(false),
   /** A story in the letters of a school, with furigana by the child who carries them home (`src/lib/furigana.ts`). */
   furigana: z.boolean().default(false),
+  /** A story in a blood-pressure notebook two people share (`src/lib/ketsuatsu.ts`). */
+  ketsuatsu: z.boolean().default(false),
   draft: z.boolean().default(false),
 });
 

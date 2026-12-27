@@ -108,13 +108,19 @@ describe('俺ならこうする 麻雀プロ編・二日め', () => {
     expect(broadcast(stage, shown).wall).toHaveLength(s.wall.length);
   });
   it('has callers who are right and callers who are wrong, whoever they are', () => {
-    // fifty years: wrong. A child: right. The pawnbroker: wrong. A grandmother on her first day: right. A mother who has cooked: right. The professional on his sofa: wrong.
-    expect(SECOND.map((s) => keyOf({ t: kind(s.caller.first.t), riichi: s.caller.first.riichi }) === ranking(s)[0]!.key)).toEqual([false, true, false, true, true, false]);
+    // fifty years: wrong. A child: right. The pawnbroker: wrong. A grandmother on her first day: right. A mother who has cooked: right. The man at the fishing pond: right. The professional on his sofa: wrong.
+    expect(SECOND.map((s) => keyOf({ t: kind(s.caller.first.t), riichi: s.caller.first.riichi }) === ranking(s)[0]!.key)).toEqual([false, true, false, true, true, true, false]);
     // whoever took the first one is told something better or worse by a clear margin
     for (const s of SECOND) { const first = keyOf({ t: kind(s.caller.first.t), riichi: s.caller.first.riichi }); expect(answer(s, first, true).even).toBe(false); expect(answer(s, ranking(s)[0]!.key, false)).toMatchObject({ win: true, even: false }); }
     // the numbers in the last memo
     expect(SECOND.at(-1)!.why).toContain(`${worthOf(SECOND.at(-1)!, keyOf({ t: kind('四筒'), riichi: false }))}回`);
     expect(SECOND.at(-1)!.why).toContain(`${worthOf(SECOND.at(-1)!, keyOf({ t: kind('六萬'), riichi: false }))}回`);
+  });
+  it('waits on the two North tiles rather than the three five-characters, as often as its memo says', () => {
+    const stage = SECOND.find((s) => s.id === 'tsuribori')!;
+    // a win nets more than 20 (hundreds): a drawn hand gives at most that, and the dora makes the smallest win 26
+    const won = (name: string) => day('tsuribori').all[keyOf({ t: kind(name), riichi: true })]!.reduce((k, x, i, l) => k + (i % 2 === 0 && x > 20 ? l[i + 1]! : 0), 0);
+    expect(stage.why).toContain(`${won('五萬')}回、五萬は${won('北')}回`);
   });
   it('sums up who answered the calls', () => {
     const all = (win: boolean, hear: boolean) => temper(SECOND.map(() => ({ win, hear })));

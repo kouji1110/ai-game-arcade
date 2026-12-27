@@ -64,6 +64,7 @@ export const OPENINGS: readonly Opening[] = [
   { id: 'kido-san-no-seki', ground: '#2f4fb8', lines: ['じゃあ1人足します。営業に木戸さんという人がいます。', '仲がいいの？', 'エレベーターで会う。'] },
   { id: 'shogatsu-ni-itte', ground: '#0f3d4c', lines: ['きのうの大みそか、航が父と将棋を10番さして10番負けた。', '盤をひっくり返して泣いた。', '歩が1枚、冷蔵庫の下に入った。'] },
   { id: 'furigana-wa-boku', ground: '#b9d532', lines: ['「持参」は、持ってくることです。お餅は関係ありません。', 'ふりがながあると、人は漢字よりふりがなを信じます。'] },
+  { id: 'tokuni-nashi', ground: '#4f6b86', lines: ['桜が ちりました。それも「とくになし」だそうです。', '急須が 見あたりません。'] },
 ];
 
 /** 2026-12-24 opens on the first; after the last it begins again. */

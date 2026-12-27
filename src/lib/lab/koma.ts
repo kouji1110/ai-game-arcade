@@ -54,6 +54,9 @@ const busOf = (x: number, y: number, k = 1) => `<g transform="translate(${x} ${y
 const gift = (x: number, y: number, f: string, tie: string, s = 38) => `${box(x - s / 2, y - s, s, s, f, 5)}<path d="M${x} ${y - s}v${s}M${x - s / 2} ${y - s / 2}h${s}" stroke="${tie}" stroke-width="6"/><path d="M${x} ${y - s}q-16-16-17-3q1 6 17 3q16-16 17-3q-1 6-17 3" fill="none" ${EDGE}/>`;
 const card = (x: number, y: number, t: string, f = WHITE, turn = 0, w = 36, h = 50) => `<g transform="translate(${x} ${y}) rotate(${turn})">${box(-w / 2, -h / 2, w, h, f, 6)}${word(0, 9, 26, t)}</g>`;
 const mikan = (x: number, y: number, r: number) => `<ellipse cx="${x}" cy="${y - r * 0.88}" rx="${r}" ry="${r * 0.88}" fill="#ff9412" ${EDGE}/><path d="M${x} ${y - r * 1.76}q${r * 0.3} ${-r * 0.45} ${r * 0.75} ${-r * 0.12}q${-r * 0.3} ${r * 0.3} ${-r * 0.75} ${r * 0.12}z" fill="#2f7d32"/>`;
+/** An おみくじ slip with its foot at (x, y); the lucky one is yellow and says so. */
+const slip = (x: number, y: number, lucky = false, k = 1, turn = 0) =>
+  `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${k})">${box(-13, -58, 26, 58, lucky ? HI : WHITE, 3)}${lucky ? word(0, -34, 19, '大') + word(0, -12, 19, '吉') : `<path d="M0-46v34" stroke="${GREY}" stroke-width="4" stroke-linecap="round"/>`}</g>`;
 const belt = `<rect x="-20" y="112" width="280" height="26" rx="13" fill="${INK}"/>${[10, 45, 80, 115, 150, 185, 220].map((x) => `<circle cx="${x}" cy="125" r="6" fill="${GREY}"/>`).join('')}`;
 
 const door = (x: number, f: string, t = '') => `${box(x, 30, 56, 110, f, 3)}<circle cx="${x + 45}" cy="90" r="4.500" fill="${INK}"/>${t ? word(x + 27, 82, 34, t) : ''}`;
@@ -222,6 +225,11 @@ const KOMA: Record<string, readonly string[]> = {
     `<path d="M66 62Q52 146 74 146H166Q188 146 174 62Z" fill="${PALE}" ${EDGE}/><path d="M66 62q54 16 108 0" fill="none" ${EDGE}/>${card(120, 40, '318', WHITE, -8, 62, 48)}${word(120, 122, 21, '1〜1000')}`,
     `${floor()}${[['318', 34], ['95', 100], ['640', 166]].map(([t, x]) => card(x as number, 104, t as string, t === '95' ? WHITE : HI, 0, 58, 58)).join('')}${[34, 166].map((x) => `<path d="M${x - 14} 48q0-28 14-28t14 28l5 7h-38z" fill="${WHITE}" ${EDGE}/><circle cx="${x}" cy="62" r="4.500" fill="${INK}"/>`).join('')}${word(219, 116, 30, '…')}`,
     `${grid(10, 5, (c, r) => `<rect x="${22 + c * 20}" y="${20 + r * 18}" width="15" height="13" rx="2" fill="${WHITE}" stroke="${INK}" stroke-width="3"/>`)}${word(120, 146, 26, '100枚')}`,
+  ],
+  omikuji: [
+    `${[0, 1, 2, 3, 4].map((i) => slip(52 + i * 34, 104, i === 2, 1.1)).join('')}${word(120, 142, 24, '5回に1回')}`,
+    `${floor()}${man(40, 140, WHITE, 1.05, [24, -8])}${slip(92, 100, false)}${slip(124, 100, false)}${slip(156, 100, false)}${slip(196, 108, true, 1.2)}${arrow('M84 118H146', [150, 118], 0, 5)}`,
+    `${ropeAt('M0 36Q120 56 240 36')}${[34, 77, 120, 163, 206].map((x, i) => slip(x, [101, 108, 111, 108, 101][i]!, i === 3, 1, i % 2 ? 5 : -5)).join('')}${word(120, 146, 28, '？')}`,
   ],
   himo: [
     `${globe(66, 82, 48)}${ropeAt('M18 82a48 48 0 1 1 96 0a48 48 0 1 1-96 0')}${word(180, 78, 29, '4万km')}${word(180, 106, 19, 'ひと回り')}`,

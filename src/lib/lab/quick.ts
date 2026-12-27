@@ -25,6 +25,7 @@ import { kept, newPack, shuffled } from './kiru';
 import { own, shuffle } from './koukan';
 import { World, differ } from './life';
 import { after as handedOn } from './watasu';
+import { crowd as worshippers, tied } from './omikuji';
 import { bestPass, rankOf, take, BOX } from './mikan';
 import { round, wins } from './monty';
 import { RUNS, odds, play, reply } from './osaki';
@@ -106,6 +107,7 @@ const RUN: Record<string, (rnd: Rnd, firsts: readonly number[]) => Quick> = {
       { name: '決勝', unit: '票', score: last, win: r.win[0]! },
     ] };
   },
+  omikuji: (rnd) => ({ kind: 'split', head: '300人が引いて、全部をなわに結びます', bins: ['大吉', 'ほかのくじ'], falls: tied(worshippers(rnd, 300)).map((lucky) => (lucky ? 0 : 1)) }),
   himo: () => ({ kind: 'rope', head: '4万kmのひもに、1m足します', more: 1 }),
   daikon: () => {
     const days = hang();

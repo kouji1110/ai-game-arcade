@@ -1,0 +1,142 @@
+---
+import LabPage from '../../components/LabPage.astro';
+---
+
+<LabPage slug="omikuji">
+  <section class="lab-stage" data-om>
+    <h2>なわに結んでいく</h2>
+    <canvas class="om-rope" data-rope role="img" aria-label="なわに結んだおみくじ。黄色が大吉"></canvas>
+    <p class="lab-say" role="status" data-say>まだだれも引いていません。なわは空です。</p>
+    <div class="lab-row">
+      <button type="button" class="btn btn-hi" data-add="1">1人が引く</button>
+      <button type="button" class="btn" data-add="100">100人が引く</button>
+      <button type="button" class="btn" data-add="1000">1000人が引く</button>
+    </div>
+    <div data-result></div>
+    <div class="om-sum">
+      <p class="lab-big"><span>なわの大吉</span><b data-share>まだ</b></p>
+      <div class="om-bar" aria-hidden="true"><i data-fill></i><em></em></div>
+      <p class="om-mark" aria-hidden="true">線は5枚に1枚（20%）</p>
+      <p class="lab-note" data-count>帰った人 0人</p>
+      <button type="button" class="om-clear" data-clear hidden>なわを空にする</button>
+    </div>
+  </section>
+
+  <Fragment slot="why">
+    <p>箱は引く人のことをおぼえていません。はじめての人の1枚も、10枚も引いた人の次の1枚も、大吉は5回に1回です。なわは、そういう1枚が順に結ばれていくだけです。どこで人が交代しても、中身は変わりません。</p>
+    <p>全員が大吉を持ってやめるので、大吉がふえそうに思えます。でも1人が引くのは平均5枚。大吉1枚のうしろに、ほかのくじが平均4枚ついています。</p>
+    <section class="om-more" data-more>
+      <h3>もう1つ。1人ずつで数えると？</h3>
+      <p>1人ずつ「自分が引いた中で大吉は何%だったか」を出してその数を平均します。</p>
+      <p><button type="button" class="btn btn-hi" data-own>平均してみる</button></p>
+      <p class="om-told" role="status" data-own-say></p>
+    </section>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { crowd, ownShare, tally, tied } from '../../lib/lab/omikuji';
+  import { fresh } from '../../lib/lab/rng';
+  import { done, loop, onLook, pen, reduced } from '../../scripts/lab/kit';
+  import { rope } from '../../scripts/lab/omikuji-draw';
+
+  onPage('lab-omikuji', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-om]');
+    if (!root) return;
+    const q = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(`[data-lab] ${s}`)!;
+    const canvas = q<HTMLCanvasElement>('[data-rope]');
+    const rnd = fresh();
+    let people: number[] = [];
+    let slips: boolean[] = [];
+    /** How many slips are on the rope by now, and where the last press began. */
+    let hung = 0;
+    let from = 0;
+    let came = 0;
+    let speed = 0;
+    let told = false;
+
+    const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
+    const paint = () => {
+      const { c, w, h, t } = pen(canvas);
+      rope(c, w, h, t.hi, slips, hung, from);
+    };
+    /** The numbers are those of the slips that hang there now. */
+    const count = () => {
+      let lucky = 0;
+      for (let i = 0; i < hung; i++) lucky += Number(slips[i]);
+      q('[data-share]').textContent = hung ? pct(lucky / hung) : 'まだ';
+      q('[data-fill]').style.width = `${hung ? (lucky / hung) * 100 : 0}%`;
+      q('[data-count]').textContent = !people.length
+        ? '帰った人 0人'
+        : hung < slips.length
+        ? `結んだくじ ${hung.toLocaleString('ja-JP')}枚のうち、大吉 ${lucky.toLocaleString('ja-JP')}枚`
+        : `帰った人 ${people.length.toLocaleString('ja-JP')}人（全員が大吉）。結んだくじ ${hung.toLocaleString('ja-JP')}枚。1人が引いたのは平均${(tally(people).slips / people.length).toFixed(1)}枚`;
+    };
+    const settle = () => {
+      const n = people.at(-1)!;
+      q('[data-say]').textContent = came === 1
+        ? n === 1
+          ? `${people.length}人め。1枚めが大吉でその1枚を結んで帰りました。`
+          : `${people.length}人め。${n}枚めで大吉。${n}枚とも結んで帰りました。`
+        : `${came.toLocaleString('ja-JP')}人が大吉を引いて帰りました。`;
+      count();
+      // A handful of people can stand anywhere: the answer waits for a hundred.
+      if (people.length >= 100 && !told) {
+        told = true;
+        done(root);
+      }
+    };
+    const run = loop(signal, (dt) => {
+      speed += dt;
+      const step = Math.floor(speed * (came === 1 ? Math.max(7, (slips.length - from) / 1.6) : (slips.length - from) / 2.5));
+      hung = reduced() ? slips.length : Math.min(slips.length, from + step);
+      paint();
+      if (hung < slips.length) {
+        count();
+        return true;
+      }
+      settle();
+      return false;
+    });
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-add]'))
+      b.addEventListener('click', () => {
+        came = Number(b.dataset.add);
+        const more = crowd(rnd, came);
+        from = slips.length;
+        people = people.concat(more);
+        slips = slips.concat(tied(more));
+        hung = from;
+        speed = 0;
+        q('[data-say]').textContent = came === 1 ? `${people.length}人めが引いています。` : `${came.toLocaleString('ja-JP')}人が引いています。`;
+        q('[data-clear]').hidden = false;
+        q('[data-own-say]').textContent = '';
+        run.start();
+      }, { signal });
+    q('[data-clear]').addEventListener('click', () => {
+      run.stop();
+      people = [];
+      slips = [];
+      hung = from = 0;
+      q('[data-say]').textContent = 'まだだれも引いていません。なわは空です。';
+      q('[data-own-say]').textContent = '';
+      q('[data-clear]').hidden = true;
+      count();
+      paint();
+    }, { signal });
+    q('[data-own]').addEventListener('click', () => {
+      // Somebody who came back with the answer known may have an empty rope: a thousand people come then.
+      const all = people.length >= 100 ? people : crowd(rnd, 1000);
+      const once = all.filter((n) => n === 1).length;
+      const long = Math.max(...all);
+      q('[data-own-say]').textContent = `${all.length.toLocaleString('ja-JP')}人の平均は${pct(ownShare(all))}。なわ全体では${pct(tally(all).share)}です。1枚で帰った人（${once.toLocaleString('ja-JP')}人）は100%。いちばん長く引いた人は${long}枚で${pct(1 / long)}。平均ではどちらも1人ぶんですが、なわには1枚と${long}枚が結ばれます。どちらの数も正しくて、数えているものがちがいます。`;
+    }, { signal });
+    onLook(canvas, signal, paint);
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/lab.css';
+  @import '../../styles/lab-why.css';
+  @import '../../styles/lab-omikuji.css';
+</style>

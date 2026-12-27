@@ -282,7 +282,15 @@ function earthCord(): string {
   const cord = (d: string, w = 1) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${15 * w}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${HI}" stroke-width="${7 * w}" stroke-linecap="round"/>`;
   return `${ground('#8fbf5a')}<g transform="translate(116 104) scale(1.56)"><circle r="50" fill="#bfe3f0"/><path d="M-34-28q14-16 26-8t-4 18-4 20-12 6-16-18zM4 6q10-8 20 0t2 22-14 12-6-16-2-18zM12-34q14 0 20 12t-10 6-10-18z" fill="#4f8a3a"/></g>${cord('M38 104a78 78 0 1 1 156 0a78 78 0 1 1-156 0')}${cord('M226 132q14-26 30-8t34-10')}<text x="258" y="86" font-size="40" font-weight="800" text-anchor="middle" fill="${INK}">+1m</text>`;
 }
+/** One lucky slip held up before a rope full of folded ones: nothing says how many on it are lucky. */
+function shrineRope(): string {
+  const knot = (x: number, y: number, turn: number) => `<g transform="translate(${x} ${y}) rotate(${turn})"><rect x="-8" y="-6" width="16" height="50" rx="3" fill="#fff" stroke="${INK}" stroke-width="4"/><path d="M-12-4L12 8M12-4L-12 8" stroke="${INK}" stroke-width="4" stroke-linecap="round"/></g>`;
+  const line = (y: number) => `<path d="M-6 ${y}Q160 ${y + 22} 326 ${y}" fill="none" stroke="${INK}" stroke-width="7"/>`;
+  const row = (y: number, n: number) => Array.from({ length: n }, (_, i) => { const x = 18 + (i * 284) / (n - 1); const u = (x + 6) / 332; return knot(Math.round(x), Math.round(y + 44 * u * (1 - u)), [-14, 8, -4, 16][i % 4]!); }).join('');
+  return `${ground('#c83c14')}${line(26)}${row(26, 9)}${line(92)}${row(92, 8)}<g transform="translate(160 122) rotate(-6)"><rect x="-30" y="-38" width="60" height="112" rx="6" fill="${HI}" stroke="${INK}" stroke-width="6"/><g font-size="40" font-weight="800" text-anchor="middle" fill="${INK}"><text y="6">大</text><text y="52">吉</text></g></g>`;
+}
 const ART: Record<string, () => string> = {
+  omikuji: shrineRope,
   himo: earthCord,
   nengajo: nengaCards,
   amidakuji: amida,

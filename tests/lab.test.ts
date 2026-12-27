@@ -33,6 +33,7 @@ import { PEOPLE as TOWN, chance as reallyIll, count, town } from '../src/lib/lab
 import { call, chanceUp, floorAt, goesUp, moment, ups } from '../src/lib/lab/erebeta';
 import { around, grow, isLess, report } from '../src/lib/lab/friends';
 import { LAW, SEEDS, World, differ, lawName, spread } from '../src/lib/lab/life';
+import { crowd as worshippers, ownShare, tally as slipCount, tied, OWN_MEAN } from '../src/lib/lab/omikuji';
 import { KAME, guessed, kameRight, kameSays, kameScore, markOf, parseGuesses, score, shareLine, watched } from '../src/lib/lab/guess';
 import { komaOf } from '../src/lib/lab/koma';
 import { EXPERIMENTS, askedOn, experimentOf } from '../src/lib/lab/list';
@@ -317,6 +318,19 @@ describe('アリ', () => {
   });
 });
 
+describe('大吉が出るまで引く神社', () => {
+  it('leaves the line at one 大吉 in five though everybody stops at one, and two in five person by person', () => {
+    const all = worshippers(random(7), 100000);
+    const sum = slipCount(all);
+    expect(sum.share).toBeGreaterThan(0.197);
+    expect(sum.share).toBeLessThan(0.203);
+    expect(sum.slips / sum.people).toBeCloseTo(5, 1);
+    expect(OWN_MEAN).toBeCloseTo(0.4024, 4);
+    expect(ownShare(all)).toBeCloseTo(OWN_MEAN, 2);
+    expect(tied([3, 1])).toEqual([false, false, true, true]);
+  });
+});
+
 describe('問いの絵', () => {
   it('tells every question in two or three pictures with a short line each, and asks one thing', () => {
     for (const { slug, ask } of EXPERIMENTS) {
@@ -520,7 +534,7 @@ describe('その場でためす', () => {
   const near = (lo: number, hi: number) => (q: Quick) => share(q) > lo && share(q) < hi;
   const on = (lo: number, hi: number) => (q: Quick) => q.kind === 'spread' && (q.end === 'mean' ? mean(q.falls) : median(q.falls)) > lo && (q.end === 'mean' ? mean(q.falls) : median(q.falls)) < hi;
   Object.assign(holds, {
-    'monty-hall': near(0.58, 0.75), hako: near(0.25, 0.38), seki: near(0.43, 0.57), mikan: near(0.3, 0.44), osaki: near(0.27, 0.4), erebeta: near(0.84, 0.94), shikaru: near(0.8, 0.93), janken: near(0.91, 0.98), kensa: near(0.02, 0.25), tomodachi: near(0.7, 0.95),
+    'monty-hall': near(0.58, 0.75), hako: near(0.25, 0.38), seki: near(0.43, 0.57), mikan: near(0.3, 0.44), osaki: near(0.27, 0.4), erebeta: near(0.84, 0.94), shikaru: near(0.8, 0.93), janken: near(0.91, 0.98), kensa: near(0.02, 0.25), tomodachi: near(0.7, 0.95), omikuji: near(0.17, 0.23),
     tanjobi: on(20, 26), bus: on(8.5, 11.5), gacha: on(26, 33), soba: on(2.9, 3.7), kiru: on(14, 18), kiroku: on(4.7, 5.7), watasu: on(45, 57),
     koukan: (q: Quick) => q.kind === 'rows' && Math.abs(mean(q.rows[0]!.hits) - mean(q.rows[1]!.hits)) < 0.05,
     saikoro: (q: Quick) => q.kind === 'rows' && q.rows.every((r) => mean(r.hits) < 0.5),

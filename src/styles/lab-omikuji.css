@@ -1,0 +1,76 @@
+/* 大吉が出るまで引く人ばかりの神社 (/lab/omikuji/). The rope hangs in the dark in both themes: yellow reads there at any size. */
+.om-rope {
+  height: clamp(250px, 44svh, 440px);
+  border-radius: var(--r-md);
+  background: #0f1014;
+}
+
+.om-sum {
+  display: grid;
+  gap: 6px;
+}
+
+.om-bar {
+  position: relative;
+  height: 22px;
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+
+.om-bar i {
+  display: block;
+  width: 0;
+  max-width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--text);
+}
+
+/* The line stands at one in five. */
+.om-bar em {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  left: 20%;
+  width: 4px;
+  margin-left: -2px;
+  border: 1px solid var(--on-hi);
+  background: var(--hi);
+}
+
+.om-mark {
+  margin: 4px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.om-clear {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.om-clear[hidden] {
+  display: none;
+}
+
+.om-more {
+  margin-top: 24px;
+}
+
+.om-more h3 {
+  margin: 0 0 6px;
+  font-size: var(--fs-lg);
+}
+
+.om-told {
+  font-weight: 700;
+}
