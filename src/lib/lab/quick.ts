@@ -5,6 +5,7 @@
  */
 import { LINES as UPRIGHTS, ladder, startFor } from './amidakuji';
 import { Ant } from './ant';
+import { run as cards, type Year } from './nengajo';
 import { room } from './birthday';
 import { PEOPLE as BOXERS, fill, rings } from './boxes';
 import { buses, nextBus } from './bus';
@@ -48,7 +49,9 @@ export interface Lines { kind: 'lines'; head: string; lines: { name: string; at:
 export interface Votes { kind: 'votes'; head: string; ways: { name: string; unit: string; score: (number | null)[]; win: number }[]; foods: readonly string[] }
 export interface AntRun { kind: 'ant'; head: string; ant: Ant; steps: number }
 export interface Worlds { kind: 'worlds'; head: string; a: World; b: World; at: [number, number]; turns: number }
-export type Quick = Split | Spread | Digits | Rows | Lines | Votes | AntRun | Worlds;
+/** Two people's New Year cards, one line a year. */
+export interface Years { kind: 'years'; head: string; names: [string, string]; rows: Year[] }
+export type Quick = Years | Split | Spread | Digits | Rows | Lines | Votes | AntRun | Worlds;
 
 const many = <T>(n: number, one: (i: number) => T): T[] => Array.from({ length: n }, (_, i) => one(i));
 const hits = (n: number, one: (i: number) => boolean) => Uint8Array.from({ length: n }, (_, i) => (one(i) ? 1 : 0));
@@ -116,6 +119,11 @@ const RUN: Record<string, (rnd: Rnd, firsts: readonly number[]) => Quick> = {
     return { kind: 'lines', head: 'またいだ所を足していきます', lines: [{ name: 'まっすぐ', at: running(straight()) }, { name: '曲げた', at: running(crumpled(rnd, WIRE, 9)) }], from: 0, to: 2150, unit: 'か所', left: '1回め', right: '1000回め' };
   },
   amidakuji: (rnd) => ({ kind: 'digits', head: '1000回、当たりに着いた入口', cols: UPRIGHTS, what: '当たりの真上', foot: '左の1が、当たりの真上', falls: many(1000, () => startFor(ladder(rnd), 0) + 1) }),
+  nengajo: (rnd) => {
+    const who = rnd() < 0.5 ? 0 : 1;
+    const names: [string, string] = ['ねこの人', '帽子の人'];
+    return { kind: 'years', head: `2年めに${names[who]}が1回だけ忘れます`, names, rows: cards(8, (at, w) => at === 1 && w === who) };
+  },
   'kazoe-aruki': (rnd) => ({ kind: 'split', head: '1000回、52枚を2人で歩きます', bins: ['同じカードで止まった', 'ちがうカードで止まった'], falls: many(1000, () => { const p = pack(rnd); const [a, b] = two(rnd); return endOf(p, a) === endOf(p, b) ? 0 : 1; }) }),
   tomodachi: (rnd) => {
     const t = grow(rnd, 400, 1);
@@ -180,6 +188,7 @@ const tidy = (n: number) => (n < 20 ? n.toFixed(1).replace(/\.0$/, '') : String(
 /** What came out, in one line and in numbers. */
 export function told(q: Quick): string {
   switch (q.kind) {
+    case 'years': return q.rows.slice(1).every((y) => y.sent[0] !== y.sent[1]) ? '2年めからずっと、1人だけが出しました' : '元に戻りました';
     case 'split': return q.bins.map((b, i) => `${b} ${q.falls.filter((f) => f === i).length}`).join('、');
     case 'spread': return q.end === 'mean' ? `平均すると${tidy(mean(q.falls))}${q.unit}` : `まん中の部屋は${middle(q.falls)}${q.unit}`;
     case 'digits': return `${q.what ?? '「1」'}は${Math.round((q.falls.filter((f) => f === 1).length / q.falls.length) * 100)}%`;

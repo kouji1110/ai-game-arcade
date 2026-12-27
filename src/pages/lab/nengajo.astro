@@ -1,0 +1,229 @@
+---
+import LabPage from '../../components/LabPage.astro';
+import { PAIRS, RULES, YEARS } from '../../lib/lab/nengajo';
+import { PEOPLE } from '../../lib/lab/nengajo-people';
+
+/** Years that can be shown: eight at first, more when a card is forgotten late. */
+const MOST = 16;
+const years = Array.from({ length: MOST }, (_, i) => i);
+const house = (x: number) => `<path d="M${x} 112V52l52-38 52 38v60z" fill="#fff" stroke="#0f1014" stroke-width="4" stroke-linejoin="round"/><path d="M${x + 22} 48h60v44h-60z" fill="#e9ebf0" stroke="#0f1014" stroke-width="3"/>`;
+const street = `${house(8)}${house(248)}<g transform="translate(34 46)">${PEOPLE[0].draw()}</g><g transform="translate(276 46)">${PEOPLE[1].draw()}</g><path d="M0 112h360" stroke="#0f1014" stroke-width="4"/><g transform="translate(156 46) rotate(-8)"><rect width="30" height="44" rx="3" fill="#fff" stroke="#0f1014" stroke-width="3"/><rect x="5" y="5" width="8" height="10" fill="#0f1014"/><path d="M20 9v26" stroke="#0f1014" stroke-width="3" stroke-linecap="round"/></g>`;
+---
+
+<LabPage slug="nengajo">
+  <section class="lab-stage ng" data-ng>
+    <h2>1枚だけ忘れてみる</h2>
+    <p class="lab-note">黄色い年賀状を押すと、その1枚を出し忘れます。もう一度押すと元に戻ります。</p>
+    <svg class="ng-street" viewBox="0 0 360 116" role="img" aria-label="向かい合う2軒の家。左はねこの人、右は帽子の人" set:html={street} />
+    <div class="ng-names" aria-hidden="true"><b>{PEOPLE[0].name}</b><b>{PEOPLE[1].name}</b></div>
+    <p class="lab-say" role="status" data-say>まだ一度も忘れていません。</p>
+    <ol class="ng-years" data-years>
+      {
+        years.map((y) => (
+          <li hidden={y >= 8}>
+            <svg class="ng-face" viewBox="0 0 48 48" aria-hidden="true" set:html={PEOPLE[0].draw(true)} />
+            <button type="button" class="ng-card is-sent" data-at={y} data-who="0" aria-label={`${y + 1}年め、${PEOPLE[0].name}の年賀状。出した`}>出す →</button>
+            <span class="ng-n">{y + 1}年め</span>
+            <button type="button" class="ng-card is-sent" data-at={y} data-who="1" aria-label={`${y + 1}年め、${PEOPLE[1].name}の年賀状。出した`}>← 出す</button>
+            <svg class="ng-face" viewBox="0 0 48 48" aria-hidden="true" set:html={PEOPLE[1].draw(true)} />
+          </li>
+        ))
+      }
+    </ol>
+    <div class="lab-row">
+      <button type="button" class="btn" data-reset>はじめに戻す</button>
+    </div>
+    <div data-result></div>
+    <div class="ng-jan ng-after">
+      <h3>「もらったら1月のうちに返す」を足すと</h3>
+      <div class="lab-seg" role="group" aria-label="1月に返す人">
+        {PEOPLE.map((p, i) => <button type="button" data-jan={i} aria-pressed="false">{p.name}が返す</button>)}
+      </div>
+      <p class="lab-note">出していない人から年賀状が来たら、1月のうちに返します。相手は「去年もらった」と数えます。</p>
+      <p class="lab-note">片方の人が返すだけでも元に戻ります。ただ、返さないほうの人が忘れたときは、戻るのが1年おそくなります。2人が同じ年に忘れると、どちらにも何も来ないので止まったままです。</p>
+    </div>
+  </section>
+
+  <section class="lab-stage ng-many ng-after" data-many>
+    <h2>{PAIRS}組を{YEARS}年</h2>
+    <p class="lab-note">こんどは{PAIRS}組です。どの年賀状も、同じ割合で出し忘れることにします。</p>
+    <div class="ng-rate">
+      <span>出し忘れる割合</span>
+      <div class="lab-seg" role="group" aria-label="出し忘れる割合" data-rate>
+        {[1, 3, 10].map((n) => <button type="button" value={n} aria-pressed={n === 3 ? 'true' : 'false'}>{n}%</button>)}
+      </div>
+    </div>
+    <div class="lab-row">
+      <button type="button" class="btn btn-hi" data-go>{PAIRS}組を{YEARS}年ためす</button>
+    </div>
+    <p class="ng-key" aria-hidden="true"><span><i class="k-both"></i>2人とも出す</span><span><i class="k-turns"></i>かわりばんこ</span><span><i class="k-none"></i>どちらも出さない</span></p>
+    <ul class="ng-bars" data-bars hidden>
+      {
+        RULES.map((r) => (
+          <li>
+            <b>{r.name}</b>
+            <span class="ng-bar" aria-hidden="true"><i class="k-both" /><i class="k-turns" /><i class="k-none" /></span>
+            <p />
+          </li>
+        ))
+      }
+    </ul>
+    <p class="lab-say" role="status" data-say></p>
+  </section>
+
+  <Fragment slot="why">
+    <p>「去年もらった人に出す」は、相手がしたことを次の年にそのまま返す決まりです。</p>
+    <p>1枚忘れると、相手は次の年に出しません。すると自分はその次の年に出しません。来なかった1枚が、2人のあいだを行ったり来たりします。だれも決まりを破っていないので、止める人がいません。</p>
+    <p>そのあいだにもう1枚忘れると、残っていた1枚もなくなって、そこで終わりです。</p>
+    <p>人が協力するしくみの研究では、この決まりは「しっぺ返し」と呼ばれます。一度のまちがいをいつまでも写し合うことが、よく知られています。まちがいをどこかで打ち消すと、元に戻ります。</p>
+    <p><b>今年の年末年始にできること。</b>出していない人から元日に年賀状が来たら、1月7日までに返します（15日までの地域もあります）。それを過ぎたら寒中見舞いにします。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { fresh } from '../../lib/lab/rng';
+  import { PAIRS, YEARS, pairs, run, type Two, type Year } from '../../lib/lab/nengajo';
+  import { PEOPLE } from '../../lib/lab/nengajo-people';
+  import { done, reduced } from '../../scripts/lab/kit';
+
+  onPage('lab-nengajo', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-ng]');
+    if (!root) return;
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-years] li')];
+    const say = root.querySelector<HTMLElement>('[data-say]')!;
+    const jans = [...root.querySelectorAll<HTMLButtonElement>('[data-jan]')];
+    const slips = new Set<string>();
+    const jan: [boolean, boolean] = [false, false];
+    let timer = 0;
+    let told = false;
+    signal.addEventListener('abort', () => clearTimeout(timer));
+
+    const work = () => run(rows.length, (at, who) => slips.has(`${at}-${who}`), jan as Two);
+    /** What a place shows: a card sent, forgotten, sent late, one that came when none was to be sent, or nothing. */
+    const kindOf = (y: Year, who: 0 | 1) => (y.sent[who] ? 'sent' : y.late[who] ? 'late' : y.forgot[who] ? 'forgot' : y.sent[1 - who] ? 'got' : 'none');
+    const words = { sent: ['出す →', '← 出す'], late: ['1月に返す', '1月に返す'], forgot: ['忘れた', '忘れた'], got: ['あっ、来た', 'あっ、来た'], none: ['出さない', '出さない'] };
+    const spoken = { sent: '出した', late: '1月に返した', forgot: '出し忘れた', got: '出していないのに、相手から来た', none: '出さない' };
+
+    const sum = (all: Year[]) => {
+      const first = all.findIndex((y) => y.forgot[0] || y.forgot[1]);
+      if (first < 0) return 'まだ一度も忘れていません。';
+      const quiet = all.findIndex((y, at) => at >= first && !y.next[0] && !y.next[1] && !y.late[0] && !y.late[1]);
+      if (quiet >= 0) return `${quiet + 2}年めから、2人とも出さなくなります。`;
+      const last = all.findLastIndex((y) => !(y.sent[0] && y.sent[1]));
+      if (last < all.length - 2) return `${last + 2}年めから、元どおり2人とも出しています。`;
+      return `${first + 1}年めからずっと、かわりばんこに1人だけが出しています。`;
+    };
+
+    /** `from`: the cards of this year and after slide over again, one year after another. */
+    const show = (from: number) => {
+      const all = work();
+      const lastSlip = Math.max(-1, ...[...slips].map((s) => Number(s.split('-')[0])));
+      const count = Math.min(rows.length, Math.max(8, lastSlip + 6));
+      rows.forEach((li, at) => {
+        li.hidden = at >= count;
+        const y = all[at]!;
+        li.querySelectorAll<HTMLButtonElement>('.ng-card').forEach((b, i) => {
+          const who = i as 0 | 1;
+          const kind = kindOf(y, who);
+          b.className = `ng-card is-${kind}`;
+          b.textContent = kind === 'late' && slips.has(`${at}-${who}`) ? '忘れて1月に返す' : words[kind][who]!;
+          b.setAttribute('aria-label', `${at + 1}年め、${PEOPLE[who].name}の年賀状。${spoken[kind]}`);
+          if (at >= from && !reduced() && (kind === 'sent' || kind === 'late')) {
+            b.style.animationDelay = `${(at - from) * 110}ms`;
+            void b.offsetWidth;
+            b.classList.add(who ? 'from-right' : 'from-left');
+          }
+        });
+        li.querySelectorAll('.ng-face').forEach((f, i) => f.classList.toggle('is-oh', !y.sent[i as 0 | 1] && y.sent[1 - i]!));
+      });
+      say.textContent = sum(all);
+    };
+
+    root.addEventListener(
+      'click',
+      (e) => {
+        const b = (e.target as Element).closest<HTMLButtonElement>('.ng-card');
+        if (!b) return;
+        const at = Number(b.dataset.at);
+        const who = Number(b.dataset.who) as 0 | 1;
+        const key = `${at}-${who}`;
+        const kind = kindOf(work()[at]!, who);
+        if (kind === 'forgot' || (kind === 'late' && slips.has(key))) slips.delete(key);
+        else if (kind === 'sent') slips.add(key);
+        else {
+          say.textContent = `${at + 1}年めの${PEOPLE[who].name}は、もともと出さない年です。忘れようがありません。`;
+          return;
+        }
+        show(at);
+        if (!told && slips.size) {
+          told = true;
+          // The answer waits until the cards after this one have come over.
+          timer = window.setTimeout(() => done(root), reduced() ? 0 : 1600);
+        }
+      },
+      { signal },
+    );
+    root.querySelector('[data-reset]')!.addEventListener(
+      'click',
+      () => {
+        slips.clear();
+        show(0);
+      },
+      { signal },
+    );
+    jans.forEach((b, i) =>
+      b.addEventListener(
+        'click',
+        () => {
+          jan[i] = !jan[i];
+          b.setAttribute('aria-pressed', String(jan[i]));
+          show(0);
+        },
+        { signal },
+      ),
+    );
+
+    // ---- A thousand pairs ----
+    {
+      const box = document.querySelector<HTMLElement>('[data-many]')!;
+      const rates = [...box.querySelectorAll<HTMLButtonElement>('[data-rate] button')];
+      const go = box.querySelector<HTMLButtonElement>('[data-go]')!;
+      const bars = box.querySelector<HTMLElement>('[data-bars]')!;
+      const line = box.querySelector<HTMLElement>('[data-say]')!;
+      const rnd = fresh();
+      let p = 0.03;
+      const tryAll = () => {
+        const shares = pairs(rnd, p);
+        bars.hidden = false;
+        const n = (v: number) => Math.round(v * PAIRS);
+        [...bars.querySelectorAll('li')].forEach((li, k) => {
+          const s = shares[k]!;
+          li.querySelectorAll<HTMLElement>('i').forEach((i) => (i.style.flexGrow = String(s[i.className.slice(2) as keyof typeof s])));
+          li.querySelector('p')!.textContent = `2人とも出す ${n(s.both)}組、かわりばんこ ${n(s.turns)}組、どちらも出さない ${n(s.none)}組`;
+        });
+        line.textContent = `${YEARS}年後も2人とも出しているのは、返さないと${n(shares[0]!.both)}組、2人とも返すと${n(shares[2]!.both)}組でした。`;
+        go.textContent = `もう一度ためす`;
+      };
+      go.addEventListener('click', tryAll, { signal });
+      rates.forEach((b) =>
+        b.addEventListener(
+          'click',
+          () => {
+            p = Number(b.value) / 100;
+            rates.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+            tryAll();
+          },
+          { signal },
+        ),
+      );
+    }
+    show(rows.length);
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/lab.css';
+  @import '../../styles/lab-why.css';
+  @import '../../styles/lab-nengajo.css';
+</style>

@@ -1,0 +1,16 @@
+<!-- いま押したらブレーカーは落ちる？: まっくらな家で、5人と1匹の目がいっせいに、押した人の指を見る。光っているのは、押したケトルのボタンだけ -->
+<style>body{background:#1d1c2a}</style>
+<svg width="640" height="400" viewBox="0 0 640 400">
+  <defs>
+    <filter id="r" filterUnits="userSpaceOnUse" x="-20" y="-20" width="680" height="440"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+    <filter id="k" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .85  0 0 0 4 -2.600"/></filter>
+  </defs>
+  <g filter="url(#r)">
+    <circle cx="330" cy="290" r="66" fill="#ffd21f"/><circle cx="330" cy="290" r="44" fill="#1d1c2a"/><circle cx="330" cy="290" r="30" fill="#ffd21f"/>
+    <path d="M344 300l96-34q70-20 110 14l120 60v90H470q-34 0-60-40l-26-62-28 6q-20 0-20-16 0-12 8-18z" fill="#d98f78"/>
+    <path d="M346 302l22-8 8 22-20 5q-12-2-14-10 0-6 4-9z" fill="#fff3dc"/>
+    <g fill="#fff3dc"><circle cx="92" cy="92" r="30"/><circle cx="164" cy="92" r="30"/><circle cx="300" cy="66" r="22"/><circle cx="352" cy="66" r="22"/><ellipse cx="486" cy="112" rx="22" ry="34"/><ellipse cx="540" cy="112" rx="22" ry="34"/><circle cx="72" cy="236" r="17"/><circle cx="114" cy="236" r="17"/><path d="M150 340q22-26 44 0-22 24-44 0zM206 340q22-26 44 0-22 24-44 0z"/></g>
+    <g fill="#1d1c2a"><circle cx="106" cy="106" r="13"/><circle cx="178" cy="106" r="13"/><circle cx="302" cy="78" r="10"/><circle cx="354" cy="78" r="10"/><circle cx="476" cy="130" r="12"/><circle cx="530" cy="130" r="12"/><circle cx="80" cy="240" r="8"/><circle cx="122" cy="240" r="8"/><ellipse cx="177" cy="337" rx="5" ry="11"/><ellipse cx="233" cy="337" rx="5" ry="11"/></g>
+  </g>
+  <rect width="640" height="400" filter="url(#k)" opacity=".1"/>
+</svg>

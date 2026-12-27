@@ -3,6 +3,7 @@
  * wrote that the questions were hard to understand: they were one long paragraph each. The words under the
  * pictures are `ask.steps` in list.ts. A picture shows the situation and never how it ends.
  */
+import { capPerson, catPerson } from './nengajo-people';
 import { SHAPES } from './janken';
 
 const INK = '#0f1014';
@@ -89,7 +90,16 @@ const bubble = (x: number, t: string, f: string, ink = INK) => `${box(x - 36, 10
 
 /** A hand of じゃんけん, its middle at (x, y). */
 const fist = (x: number, y: number, h: number, f: string, k = 1) => `<g transform="translate(${x} ${y}) scale(${k * 1.15})"><g fill="${INK}" stroke="${INK}" stroke-width="8">${SHAPES[h]!.body}</g><g fill="${f}">${SHAPES[h]!.body}</g><g fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${SHAPES[h]!.lines}</g></g>`;
+/** The two of 「年賀状」 standing over the floor, and a card between them: whole, or only its place. */
+const nengaPeople = `<g transform="translate(6 80) scale(1.4)">${catPerson()}</g><g transform="translate(167 80) scale(1.4)">${capPerson()}</g>`;
+const hagaki = (x: number, y: number, gone = false) =>
+  gone ? `<rect x="${x}" y="${y}" width="34" height="48" rx="4" fill="none" stroke="${INK}" stroke-width="4" stroke-dasharray="8 7"/>` : `${box(x, y, 34, 48, WHITE, 4)}<rect x="${x + 6}" y="${y + 6}" width="8" height="10" fill="${INK}"/><path d="M${x + 23} ${y + 10}v28" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`;
 const KOMA: Record<string, readonly string[]> = {
+  nengajo: [
+    `${nengaPeople}${hagaki(58, 14)}${hagaki(148, 14)}${arrow('M98 30H136', [139, 30], 0, 5)}${arrow('M142 54H104', [101, 54], 180, 5)}${word(120, 154, 22, '毎年')}`,
+    `${hagaki(34, 42)}${arrow('M84 66H150', [154, 66], 0)}${hagaki(172, 42)}${word(52, 124, 22, 'もらった')}${word(188, 124, 22, '次の年')}${word(188, 150, 22, '出す')}`,
+    `${nengaPeople}${hagaki(58, 14)}${hagaki(148, 14, true)}${arrow('M98 38H136', [139, 38], 0, 5)}${word(120, 154, 22, '1回だけ')}`,
+  ],
   'monty-hall': [
     `${floor()}${[22, 92, 162].map((x) => door(x, WHITE, '？')).join('')}`,
     `${floor()}${door(22, HI)}${door(92, WHITE)}${door(162, WHITE)}${man(66, 154, WHITE, 0.95, [-22, -20])}`,

@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { WALLS, contrast, onWall } from '../src/lib/lab/walls';
 import { COUNTS, LINES as UPRIGHTS, RUNGS, chances, endOf as downOf, fairFrom, ladder, startFor, trail } from '../src/lib/lab/amidakuji';
 import { Ant, LAWS } from '../src/lib/lab/ant';
+import { BOTH, NOBODY, RULES, exact as cardShares, mendsIn, pairs as cardPairs, run as cardYears, stateOf } from '../src/lib/lab/nengajo';
 import { room, chance as sameDay, dateOf } from '../src/lib/lab/birthday';
 import { collect, expected as fullSet, pair, waitFor } from '../src/lib/lab/gacha';
 import { TOYS } from '../src/lib/lab/gacha-toys';
@@ -446,6 +447,39 @@ describe('あみだくじ、どこを選ぶ？', () => {
   });
 });
 
+describe('年賀状を1回だけ出し忘れると？', () => {
+  const once = (who: 0 | 1) => (at: number, w: 0 | 1) => at === 2 && w === who;
+  const sent = (years: ReturnType<typeof cardYears>) => years.map((y) => `${+y.sent[0]}${+y.sent[1]}`);
+  it('takes turns for ever after one forgotten card, and stops when the other chain is broken too', () => {
+    expect(sent(cardYears(7, once(0)))).toEqual(['11', '11', '01', '10', '01', '10', '01']);
+    expect(sent(cardYears(30, once(1))).slice(3).every((s, i, a) => s !== '11' && s !== '00' && s !== a[i - 1])).toBe(true);
+    // A second slip in the chain that is left: silence.
+    expect(sent(cardYears(7, (at, w) => (at === 2 && w === 0) || (at === 3 && w === 0)))).toEqual(['11', '11', '01', '00', '00', '00', '00']);
+    // Both in the same year.
+    expect(sent(cardYears(5, (at) => at === 1, BOTH))).toEqual(['11', '00', '00', '00', '00']);
+    expect(stateOf(cardYears(3, once(0)).at(-1)!.next)).toBe('turns');
+  });
+  it('mends by a reply in January, a year later when only the other one answers', () => {
+    expect([mendsIn(0, NOBODY), mendsIn(1, NOBODY)]).toEqual([null, null]);
+    expect([mendsIn(0, BOTH), mendsIn(1, BOTH)]).toEqual([1, 1]);
+    expect([mendsIn(0, [true, false]), mendsIn(1, [true, false])]).toEqual([1, 2]);
+    expect([mendsIn(0, [false, true]), mendsIn(1, [false, true])]).toEqual([2, 1]);
+  });
+  it('works out the shares exactly, and a thousand pairs come near', () => {
+    for (const p of [0.01, 0.03, 0.1]) {
+      const chain = (1 - p) ** 30;
+      expect(cardShares(p).both).toBeCloseTo(chain * chain, 10);
+      expect(cardShares(p).turns).toBeCloseTo(2 * chain * (1 - chain), 10);
+      expect(cardShares(p, BOTH).none).toBeCloseTo(1 - (1 - p * p) ** 30, 10);
+      const got = cardPairs(random(9), p, 4000);
+      RULES.forEach((r, k) => {
+        const want = cardShares(p, r.jan);
+        for (const s of ['both', 'turns', 'none'] as const) expect(Math.abs(got[k]![s] - want[s])).toBeLessThan(0.025);
+      });
+    }
+  });
+});
+
 describe('その場でためす', () => {
   /** What a run has to show for the answer in the list to be right, whatever the luck. */
   const holds: Record<string, (q: Quick) => boolean> = {};
@@ -467,6 +501,7 @@ describe('その場でためす', () => {
     yukidama: (q: Quick) => { if (q.kind !== 'rows') return false; const [a, b, c, d, e, f] = q.rows.map((r) => mean(r.hits)); return a! > b! && c! > d! && f! > e! * 2; },
     harigane: (q: Quick) => { if (q.kind !== 'lines') return false; const [a, b] = q.lines.map((l) => l.at.at(-1)!); return a! > 1800 && a! < 2020 && Math.abs(a! - b!) < a! * 0.08; },
     'kazoe-aruki': near(0.76, 0.89),
+    nengajo: (q: Quick) => q.kind === 'years' && q.rows.slice(1).every((y, i, a) => y.sent[0] !== y.sent[1] && (!i || y.sent[0] !== a[i - 1]!.sent[0])),
     amidakuji: (q: Quick) => q.kind === 'digits' && q.cols === 8 && ((s: number[]) => s[0]! > 380 && s[0]! < 500 && s[0]! > s[1]! && s[1]! > s[2]! && s[7]! < 5)(Array.from({ length: 8 }, (_, i) => q.falls.filter((f) => f === i + 1).length)),
     ari: (q: Quick) => { if (q.kind !== 'ant') return false; for (let i = 0; i < q.steps; i++) q.ant.step(); return q.ant.road !== null; },
     life: (q: Quick) => { if (q.kind !== 'worlds') return false; for (let i = 0; i < q.turns; i++) (q.a.step(), q.b.step()); return differ(q.a, q.b) > 40; },

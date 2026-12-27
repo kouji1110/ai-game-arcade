@@ -4,6 +4,7 @@
  * soba, cardboard, a mandarin. Neighbours in EXPERIMENTS never look alike (tests/lab.test.ts).
  */
 export const WALLS: Readonly<Record<string, string>> = {
+  nengajo: '#ec6a52',
   erebeta: '#23518f',
   amidakuji: '#6fc7a0',
   gacha: '#c23b28',

@@ -1,0 +1,189 @@
+/* 年賀状: two houses, and one line a year between them. */
+.ng-street,
+.ng-names,
+.ng-years {
+  width: 100%;
+  max-width: 560px;
+  justify-self: center;
+}
+.ng-street {
+  display: block;
+}
+.ng-names {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -10px;
+  padding-inline: 4px;
+  font-size: var(--fs-md);
+}
+.ng-years {
+  display: grid;
+  gap: 8px;
+  margin-block: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+.ng-years li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 3.2em minmax(0, 1fr) 44px;
+  gap: 6px;
+  align-items: center;
+}
+.ng-years li[hidden] {
+  display: none;
+}
+.ng-face {
+  width: 44px;
+  height: 44px;
+}
+.ng-face [data-f='oh'],
+.ng-face.is-oh [data-f='calm'] {
+  display: none;
+}
+.ng-face.is-oh [data-f='oh'] {
+  display: inline;
+}
+.ng-n {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+/* A postcard. Yellow: it can be pressed to be forgotten. */
+.ng-card {
+  min-height: 52px;
+  padding: 4px;
+  border: 3px solid var(--text);
+  border-radius: 4px;
+  background: var(--hi);
+  color: var(--on-hi);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  cursor: pointer;
+}
+.ng-card.is-late {
+  background: var(--surface);
+  color: var(--text);
+}
+.ng-card.is-forgot {
+  border-style: dashed;
+  background: var(--text);
+  color: var(--bg);
+}
+.ng-card:is(.is-got, .is-none) {
+  border: 2px dashed var(--muted);
+  background: none;
+  color: var(--muted);
+}
+.ng-card.is-got {
+  color: var(--text);
+}
+.ng-card.from-left {
+  animation: ng-left 0.5s ease-out backwards;
+}
+.ng-card.from-right {
+  animation: ng-right 0.5s ease-out backwards;
+}
+@keyframes ng-left {
+  from {
+    transform: translateX(-110%);
+    opacity: 0;
+  }
+}
+@keyframes ng-right {
+  from {
+    transform: translateX(110%);
+    opacity: 0;
+  }
+}
+.ng-jan {
+  display: grid;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 3px solid var(--text);
+}
+.ng-jan h3 {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+.ng-rate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-weight: 700;
+}
+.ng-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+.ng-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ng-key i {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--text);
+}
+.ng-bars {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ng-bars[hidden] {
+  display: none;
+}
+.ng-bars li {
+  display: grid;
+  gap: 6px;
+}
+.ng-bar {
+  display: flex;
+  height: 34px;
+  border: 3px solid var(--text);
+}
+.ng-bar i {
+  flex: 0 1 0;
+  transition: flex-grow 0.8s ease-out;
+}
+.ng-bars p {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.k-both {
+  background: var(--surface);
+}
+.k-turns {
+  background: var(--muted);
+}
+.k-none {
+  background: var(--text);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ng-bar i {
+    transition: none;
+  }
+}
+@media (max-width: 500px) {
+  .lab-wall > :is(.ng, .ng-many) {
+    padding-inline: 10px;
+  }
+  .ng-years li {
+    gap: 4px;
+  }
+}
+
+/* The January rule and the thousand pairs wait with the reason until a card has been forgotten. */
+.lab-wall:has(> .lab-why[hidden]) .ng-after {
+  display: none;
+}

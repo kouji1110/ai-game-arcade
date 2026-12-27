@@ -13,7 +13,7 @@ import { boot } from './machi-shiwa';
 type Empty = 'kiosk' | 'bench' | 'shashin' | 'kaisatsu' | 'kippu' | 'kasa' | 'stamp';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
   [116, 196, 'kiosk'], [836, 196, 'kaisatsu'], [1288, 196, 'kippu'],
-  [116, 456, 'bench'], [360, 456, 'shashin'], [568, 456, 'kasa'], [1288, 456, 'stamp'],
+  [116, 456, 'bench'], [360, 456, 'shashin'], [1288, 456, 'stamp'],
 ];
 
 const ROCK = '#533f42';
@@ -215,6 +215,15 @@ function mado(x: number, y: number) {
   lights.push(rect(x + 11, y - 61, 18, 16, GLOW, 2) + path(`M${x + 17} ${y - 47}q-1-6 2-7l-1-3 3 1 3-1-1 3q3 2 2 7Z`, INK));
 }
 
+/** いま押したらブレーカーは落ちる？: the one house with its lights out. Eyes at the windows look at a finger on the kettle; the breaker outside hangs down. */
+function kurai(x: number, y: number) {
+  put(path(`M${x - 74} ${y - 72}L${x - 4} ${y - 100}l70 28Z`, RED) + rect(x - 66, y - 72, 124, 73, '#3b3440'));
+  put(rect(x - 56, y - 62, 48, 26, '#12151d', 2) + rect(x + 2, y - 62, 48, 26, '#12151d', 2) + rect(x - 56, y - 30, 72, 24, '#12151d', 2));
+  put([[-44, -50], [-29, -50], [15, -48], [31, -48], [-46, -19], [-33, -19]].map(([dx, dy]) => circ(x + dx!, y + dy!, 6, '#ffffff') + circ(x + dx! + 2, y + dy! + 2, 2.6, INK)).join(''));
+  put(path(`M${x - 12} ${y - 7}l2-14h14l2 14Z`, RED) + rect(x + 24, y - 32, 26, 33, '#7a5b41', 2));
+  put(rect(x + 62, y - 52, 20, 34, '#fffaf0', 3) + rect(x + 68, y - 47, 8, 24, INK, 2) + rect(x + 66, y - 32, 12, 9, '#ffd21f', 2));
+}
+
 export function drawFukaeki() {
   land(`<g transform="translate(-720)">${station('wide', 720, 0, 560)}</g><g transform="translate(1440)">${station('wide', 720, 0, 560)}</g>${station('wide', 1440, 0, 560)}`);
   at();
@@ -228,7 +237,7 @@ export function drawFukaeki() {
   for (const x of [186, 476, 900, 1192]) lamp(x, 354);
   // Where the train does not move (the map cut in halves) it stands in the second half, clear of the names.
   put(off('wide', `<g transform="translate(1006 ${RUN - 50})">${train()}</g>`));
-  for (const [ref, x, y, draw] of [['uso:ebi', 360, 196, ebi], ['art:yakan-kara', 568, 196, yakan], ['art:machi-1440', 1080, 196, mado], ['page:lives/nguyen-thi-thu/movie/', 1080, 456, hakari], ['page:lives/toribio-condori/movie/', 842, 456, matsu]] as const) {
+  for (const [ref, x, y, draw] of [['uso:ebi', 360, 196, ebi], ['art:yakan-kara', 568, 196, yakan], ['art:machi-1440', 1080, 196, mado], ['page:lives/nguyen-thi-thu/movie/', 1080, 456, hakari], ['page:tools/breaker/', 568, 456, kurai], ['page:lives/toribio-condori/movie/', 842, 456, matsu]] as const) {
     at(ref);
     draw(x, y);
   }

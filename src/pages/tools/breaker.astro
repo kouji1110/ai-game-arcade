@@ -1,0 +1,108 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import ToolSheet from '../../components/ToolSheet.astro';
+import { TOOLS } from '../../lib/tools';
+import { toolsPath } from '../../lib/paths';
+import { CONTRACTS, DEVICES, ROOMS, SCENES } from '../../lib/breaker';
+import { PEOPLE, WALLS, thing } from '../../lib/breaker-art';
+
+const tool = TOOLS.find((t) => t.slug === 'breaker')!;
+const base = import.meta.env.BASE_URL;
+const first = SCENES[0]!;
+---
+
+<BaseLayout title={tool.title} description={tool.summary}>
+  <div class="bk" data-bk>
+    <section class="bk-hall">
+      <header class="bk-head">
+        <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
+        <h1>{tool.title}</h1>
+        <div class="bk-amps" role="group" aria-label="契約のアンペア">
+          <span>うちの契約 <a href="#bk-doko">どこで分かる？</a></span>
+          {CONTRACTS.map((a) => <button type="button" data-bk-amp={a} aria-pressed={a === first.amp ? 'true' : 'false'}>{a}A</button>)}
+        </div>
+      </header>
+
+      <div class="bk-house" data-bk-house>
+        {ROOMS.map((r) => (
+          <div class={`bk-room is-${r.id}`} data-bk-room={r.id}>
+            <div class="bk-wall" set:html={WALLS[r.id]} />
+            <div class="bk-person" set:html={PEOPLE[r.id]} />
+            <p class="bk-said" data-bk-said hidden></p>
+            <div class="bk-things">
+              {DEVICES.filter((d) => d.room === r.id).map((d) => (
+                <button type="button" class={`bk-thing is-${d.id}`} data-bk-thing={d.id} aria-pressed={first.on.includes(d.id) ? 'true' : 'false'}>
+                  <Fragment set:html={thing(d.id)} />
+                  <b>{d.name}</b>
+                  <small data-bk-tag>{d.amp}A</small>
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="bk-meter" data-bk-meter role="status">
+        <p class="bk-sum"><b data-bk-sum></b><span data-bk-of></span></p>
+        <div class="bk-bar" aria-hidden="true"><i data-bk-fill></i></div>
+        <p class="bk-tell" data-bk-tell></p>
+        <div class="bk-do" data-bk-do hidden>
+          <button type="button" class="bk-go" data-bk-up>ブレーカーを上げる</button>
+          <button type="button" data-bk-order>落とさない順番</button>
+        </div>
+      </div>
+
+      <div class="bk-side">
+        <div class="bk-row" role="group" aria-label="こんなとき">
+          {SCENES.map((s, i) => <button type="button" data-bk-scene={i}>{s.name}</button>)}
+        </div>
+        <button type="button" data-bk-order>使いたいものから順番を出す</button>
+        <label class="bk-own"><input type="checkbox" data-bk-own />レンジだけ別のコンセント（専用の回路）</label>
+      </div>
+    </section>
+
+    <section class="bk-plan" data-bk-plan hidden aria-labelledby="bk-plan-title">
+      <div class="bk-paper">
+        <h2 id="bk-plan-title" tabindex="-1" data-bk-plan-title>落とさない順番</h2>
+        <p data-bk-off hidden></p>
+        <ol data-bk-steps></ol>
+        <p class="bk-end" data-bk-end></p>
+        <button type="button" class="bk-go" data-bk-send>家族に送る</button>
+        <p role="status" data-bk-sent></p>
+      </div>
+      <div class="bk-pick">
+        <h3>使いたいもの</h3>
+        <ul data-bk-jobs></ul>
+        <button type="button" data-bk-home>家にもどる</button>
+      </div>
+    </section>
+
+    <ToolSheet slug="breaker" joined>
+      <h2>ブレーカーは2種類あります</h2>
+      <p>1つは家全体のぶん。契約のアンペアをこえると、家じゅうが消えます。もう1つは部屋ごとの20A。台所でレンジとケトルをいっしょに使うと、契約が60Aでも台所だけ消えることがあります。</p>
+      <h2 id="bk-doko">うちは何アンペア？</h2>
+      <p>毎月の検針票か、電力会社のマイページに「ご契約 30A」のように出ています。分電盤のいちばん左の大きなスイッチに書いてある家もあります。</p>
+      <p>関西・中国・四国・沖縄の電力会社には、アンペアで決める契約がないのがふつうです。分電盤のいちばん大きいスイッチに書いてある数字で試してください。</p>
+      <h2>気をつけること</h2>
+      <p>数字はよくある大きさの家電の目安です。本当の数字は、うらのラベルの「W」を100で割ると出ます。1200Wなら12Aです。エアコンは動きはじめだけ、この3倍ほど使うことがあります。</p>
+      <p>少しこえただけなら、何分かもつこともあります。もったから大丈夫、ではありません。延長コードは、つないだもの全部で15A（1500W）までです。</p>
+      <p>何も足していないのに落ちるとき、上げてもすぐ落ちるときは、使いすぎではなく漏電かもしれません。上げ直さずに、電力会社か電気工事の店に見てもらってください。</p>
+      <p>えらんだアンペアだけをこのブラウザが覚えます。どこにも送りません。このツールは{tool.aiTools.join('と')}が作りました。</p>
+    </ToolSheet>
+  </div>
+
+  <NextPicks current="tool:breaker" intro />
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { initBreaker } from '../../scripts/breaker';
+
+  onPage('tool-breaker', initBreaker);
+</script>
+
+<style is:global>
+  @import '../../styles/tools.css';
+  @import '../../styles/tools-breaker.css';
+</style>

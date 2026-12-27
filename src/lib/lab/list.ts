@@ -22,6 +22,15 @@ const second = '2026-12-23T17:40:00+09:00';
 /** In the order they are asked: the plainest questions with the largest surprise first, the famous doors further down (two reviews in a row found them old). */
 export const EXPERIMENTS: readonly Experiment[] = [
   {
+    slug: 'nengajo', title: '年賀状を1回だけ出し忘れると？', known: 'まちがいがまじる「しっぺ返し」',
+    summary: '2人は毎年、年賀状を出し合っています。ある年、1人が1回だけ出し忘れました。そのあと何年かすると、どうなるでしょう。',
+    ask: {
+      steps: ['2人は毎年、年賀状を出し合っている', '2人とも「去年もらった人に出す」を必ず守る。1月に返事は出さない', 'ある年、1人が1回だけ出し忘れる。忘れるのはこの1枚だけ'],
+      q: 'そのあと、2人の年賀状はどうなる？', choices: ['かわりばんこに、1人だけが出す', '次の年から元どおり', '2人とも出さなくなる'], answer: 0, after: 'かわりばんこに、1人だけが出します。ある年は片方、次の年はもう片方。決まりを守っているかぎり、ずっと続きます。',
+      because: '来なかった1枚が、次の年の「出さない」になって、2人のあいだを行ったり来たりするからです。' },
+    publishedAt: '2026-12-27T17:15:00+09:00',
+  },
+  {
     slug: 'erebeta', title: '先に来るのは上り？下り？', known: 'エレベーターのパラドックス',
     summary: '10階建ての9階で、下へ行くエレベーターを待ちます。まず何回か呼んでみて、それから1000回。住む階と台数も変えられます。',
     ask: {

@@ -412,6 +412,7 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'uso:ebi', spot: '駅そばの見本の窓', x: M - 2, y: UP },
       { ref: 'art:yakan-kara', spot: 'お湯のわく駅長室', x: 568, y: UP },
       { ref: 'art:machi-1440', spot: '窓ばかりの細い家', x: TILE.w + M, y: UP },
+      { ref: 'page:tools/breaker/', spot: '1軒だけまっくらな家', x: 568, y: 456, label: 'いま押したらブレーカーは落ちる？', kind: '使う' },
       { ref: 'page:lives/nguyen-thi-thu/movie/', spot: '針の秤の屋台', x: TILE.w + M, y: 456, label: 'トゥーのムービー', kind: '見る' },
       { ref: 'page:lives/toribio-condori/movie/', spot: '「待って」の待合室', x: TILE.w + L, y: 456, label: 'トリビオのムービー', kind: '見る' },
     ],

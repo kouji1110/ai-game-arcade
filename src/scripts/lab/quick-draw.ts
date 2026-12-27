@@ -173,6 +173,45 @@ function rows(p: Pen, q: Rows, s: number) {
   head(p, q.head);
 }
 
+function years(p: Pen, q: Extract<Quick, { kind: 'years' }>, s: number) {
+  const { c, w, h, t } = p;
+  const top = HEAD + 22;
+  const step = (h - top - 4) / q.rows.length;
+  const half = Math.min(150, w / 2 - 44);
+  const tall = step - 5;
+  c.font = font(13);
+  c.fillStyle = t.text;
+  q.names.forEach((name, i) => within(c, name, w / 2 + (i ? 1 : -1) * (30 + half / 2), HEAD + 14, w));
+  q.rows.forEach((row, at) => {
+    const on = Math.max(0, Math.min(1, s * q.rows.length * 1.05 - at));
+    if (!on) return;
+    const y = top + at * step;
+    c.textAlign = 'center';
+    c.font = font(13);
+    c.fillStyle = t.muted;
+    c.fillText(`${at + 1}年め`, w / 2, y + tall / 2 + 5);
+    for (const who of [0, 1] as const) {
+      const x = who ? w / 2 + 30 : w / 2 - 30 - half;
+      c.beginPath();
+      c.roundRect(x + (row.sent[who] ? (who ? 1 : -1) * (1 - on) * half * 0.8 : 0), y, half, tall, 4);
+      if (row.sent[who]) {
+        c.fillStyle = t.text;
+        c.fill();
+      } else {
+        c.setLineDash([5, 4]);
+        c.lineWidth = row.forgot[who] ? 2.5 : 1.5;
+        c.strokeStyle = row.forgot[who] ? t.text : t.muted;
+        c.stroke();
+        c.setLineDash([]);
+      }
+      c.textAlign = 'center';
+      c.fillStyle = row.sent[who] ? t.bg : row.forgot[who] ? t.text : t.muted;
+      c.fillText(row.sent[who] ? (who ? '← 年賀状' : '年賀状 →') : row.forgot[who] ? '忘れた' : '出さない', x + half / 2 + (row.sent[who] ? (who ? 1 : -1) * (1 - on) * half * 0.8 : 0), y + tall / 2 + 5);
+    }
+  });
+  head(p, q.head);
+}
+
 /** Runs `q`, and calls `end` once when everything has come down. Pressing the picture goes straight there. */
 export function show(canvas: HTMLCanvasElement, q: Quick, flag: number | null, signal: AbortSignal, end: () => void): void {
   let s = 0;
@@ -185,6 +224,7 @@ export function show(canvas: HTMLCanvasElement, q: Quick, flag: number | null, s
     const p = pen(canvas);
     const { c, w, h, t } = p;
     if (q.kind === 'split') split(p, q, when, s);
+    else if (q.kind === 'years') years(p, q, s);
     else if (q.kind === 'spread') spread(p, q, when, s, flag);
     else if (q.kind === 'rows') rows(p, q, s);
     else if (q.kind === 'digits') {

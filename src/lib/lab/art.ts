@@ -1,3 +1,4 @@
+import { capPerson, catPerson } from './nengajo-people';
 import { Ant } from './ant';
 import { fill, rings } from './boxes';
 import { SEEDS, World } from './life';
@@ -265,7 +266,14 @@ function amida(): string {
   const tops = Array.from({ length: 8 }, (_, i) => `<circle cx="${x(i)}" cy="24" r="12" fill="#fff" stroke="${INK}" stroke-width="5"/>`).join('');
   return `${ground('#6fc7a0')}<path d="${Array.from({ length: 8 }, (_, i) => `M${x(i)} 40V156`).join('')}${rungs}" stroke="${INK}" stroke-width="6" stroke-linecap="round" fill="none"/>${tops}<circle cx="${x(0)}" cy="173" r="19" fill="${HI}" stroke="${INK}" stroke-width="5"/><text x="${x(0)}" y="181" font-family="sans-serif" font-weight="800" font-size="22" text-anchor="middle" fill="${INK}">当</text>`;
 }
+/** Two houses face each other; one card goes over, and the place of the other is only dotted. Nothing of what follows. */
+function nengaCards(): string {
+  const house = (x: number) => `<path d="M${x} 172V92l50-38 50 38v80z" fill="#fff" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+  const stamp = '<rect x="9" y="9" width="13" height="16" fill="#ec6a52"/>';
+  return `${ground('#ec6a52')}${house(14)}${house(206)}<g transform="translate(40 100) scale(1)">${catPerson()}</g><g transform="translate(232 100)">${capPerson()}</g><g transform="translate(108 14) rotate(-8)"><rect width="58" height="84" rx="4" fill="#fff" stroke="${INK}" stroke-width="5"/>${stamp}<path d="M40 18v50M24 36v34" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></g><g transform="translate(146 100) rotate(8)"><rect width="42" height="62" rx="4" fill="none" stroke="${INK}" stroke-width="5" stroke-dasharray="11 9"/></g>`;
+}
 const ART: Record<string, () => string> = {
+  nengajo: nengaCards,
   amidakuji: amida,
   'kazoe-aruki': walkers,
   harigane: wires,
