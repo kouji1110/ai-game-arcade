@@ -111,4 +111,10 @@ describe('いま、何分ありますか', () => {
     expect(parseRunning(raw.replace('/b/', 'https://x/'), 2000)).toBeNull();
     expect(clockAt(Date.parse('2026-12-23T23:55:00+09:00'), 10)).toBe('0:05');
   });
+
+  it('still fills every plan when the things for New Year are gone', () => {
+    const rest = IDEAS.filter((i) => !i.newYear);
+    expect(rest.length).toBeLessThan(IDEAS.length);
+    for (const who of WHO) for (const m of minutesFor(who)) for (let seed = 1; seed <= 20; seed++) expect(makePlan(rest, who, m, seed).length).toBeGreaterThan(0);
+  });
 });

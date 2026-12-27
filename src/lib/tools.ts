@@ -1,3 +1,5 @@
+import { isNewYear } from './dates';
+
 /** 「ツール」の棚. 作品ごとにページ（src/pages/tools/<slug>.astro）があり、ここには一覧用の情報だけを置く。 */
 
 export interface Tool {
@@ -339,7 +341,7 @@ const GROUPS: readonly { title: string; slugs: readonly string[]; newYear?: bool
 /** 使うときごとにまとめたツール。年末年始のものは、12月から1月7日までだけ先頭に出す。`day` は日本の日付 YYYY-MM-DD。 */
 export function toolGroups(day: string, tools: readonly Tool[] = TOOLS): ToolGroup[] {
   const open = publishedTools(tools);
-  const season = day.slice(5) <= '01-07' || day.slice(5) >= '12-01';
+  const season = isNewYear(day);
   const groups = GROUPS.map(({ title, slugs, newYear }) => ({
     title,
     rank: newYear ? (season ? 0 : 2) : 1,

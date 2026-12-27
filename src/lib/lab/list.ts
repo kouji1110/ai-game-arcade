@@ -1,3 +1,5 @@
+import { isNewYear, jstDay } from '../dates';
+
 /** 実験室 (/lab/). One entry per experiment; its page is src/pages/lab/<slug>.astro. Every result is really computed. */
 export interface Experiment {
   slug: string;
@@ -20,7 +22,7 @@ const at = '2026-12-23T15:02:00+09:00';
 const second = '2026-12-23T17:40:00+09:00';
 
 /** In the order they are asked: the plainest questions with the largest surprise first, the famous doors further down (two reviews in a row found them old). */
-export const EXPERIMENTS: readonly Experiment[] = [
+const LIST: readonly Experiment[] = [
   {
     slug: 'nengajo', title: '年賀状を1回だけ出し忘れると？', known: 'まちがいがまじる「しっぺ返し」',
     summary: '2人は毎年、年賀状を出し合っています。ある年、1人が1回だけ出し忘れました。そのあと何年かすると、どうなるでしょう。',
@@ -328,5 +330,10 @@ export const EXPERIMENTS: readonly Experiment[] = [
     publishedAt: '2026-12-25T22:50:00+09:00',
   },
 ];
+/** Questions about New Year stand where they were put from December to 7 January, and at the end in the rest of the year. */
+const NEW_YEAR = ['nengajo'];
+export const askedOn = (day: string): readonly Experiment[] =>
+  isNewYear(day) ? LIST : [...LIST.filter((e) => !NEW_YEAR.includes(e.slug)), ...LIST.filter((e) => NEW_YEAR.includes(e.slug))];
+export const EXPERIMENTS: readonly Experiment[] = askedOn(jstDay(new Date()));
 export const labPath = (base: string, slug = '') => `${base.replace(/\/$/, '')}/lab/${slug ? `${slug}/` : ''}`;
 export const experimentOf = (slug: string) => EXPERIMENTS.find((e) => e.slug === slug);

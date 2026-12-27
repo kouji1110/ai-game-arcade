@@ -11,7 +11,7 @@ import { KIDS_GUIDES, kidsPlayPath } from '../lib/kodomo';
 import { publishedMysteries } from '../lib/mysteries';
 import { LIVE_AT, LIVE_MIN, LIVE_REF, MINUTES, WHO, WHO_LABEL } from '../lib/nanpun';
 import { DIAL, onDial } from '../lib/nanpun-dial';
-import { jstDay } from '../lib/dates';
+import { isNewYear, jstDay } from '../lib/dates';
 import { IDEAS } from '../lib/nanpun-ideas';
 import { artFilePath, artworkPath, filmPath, filmPosterPath, gamePath, joinBase, mysteryPath, paradePath, radioPath, storyPath, thumbnailPath, toolPath, usoPath } from '../lib/paths';
 import { publishedStories } from '../lib/stories';
@@ -100,7 +100,7 @@ const items: Item[] = [
   { ref: LIVE_REF, title: '部長の実況中継', kind: 'ラジオ・生放送', href: radioPath(base), pic: card('live-bucho') },
 ];
 const today = jstDay(new Date());
-const ideas = IDEAS.filter((i) => items.some((x) => x.ref === i.ref)).map(({ then, ...i }) => (then && today >= then.from ? { ...i, say: then.say } : i));
+const ideas = IDEAS.filter((i) => (!i.newYear || isNewYear(today)) && items.some((x) => x.ref === i.ref)).map(({ then, ...i }) => (then && today >= then.from ? { ...i, say: then.say } : i));
 ---
 
 <BaseLayout

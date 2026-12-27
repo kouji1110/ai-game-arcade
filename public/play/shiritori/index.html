@@ -18,9 +18,11 @@
         </div>
         <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
         <div class="poster-menu">
+          <button class="poster-btn" id="goGift" hidden><b>友だちの紙で</b><span>5枚とどいています</span></button>
           <button class="poster-btn main" id="go"><b id="goName">はじめる</b><span id="goNote"></span></button>
           <button class="poster-btn" id="goRear" hidden><b>うしろの席で</b><span id="goRearNote"></span></button>
           <button class="poster-btn" id="goFree"><b>自分の言葉で</b><span>打って、10回終わらせる</span></button>
+          <button class="poster-btn" id="goPaper"><b>紙を書く</b><span>自分の5枚で遊んで、友だちに送る</span></button>
           <div class="poster-row">
             <button class="poster-link" id="goList">帰り道をえらぶ</button>
             <button class="poster-link" id="goHelp">遊び方</button>
@@ -49,6 +51,16 @@
         </form>
         <section id="end" hidden></section>
       </main>
+      <form id="write" autocomplete="off">
+        <header class="bar">
+          <button class="icon" type="button" id="writeHome" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <strong>紙を5枚書く</strong>
+        </header>
+        <p>「うどん」にも「おすもうさん」にもつく言葉を。何につくかは、まだ分かりません。</p>
+        <div id="sheets"></div>
+        <p id="slipSay" role="status" aria-live="polite"></p>
+        <div class="row"><button class="btn" type="button" id="fillIn">のこりをまかせる</button><button class="btn main" id="ride">車にのる</button></div>
+      </form>
       <div id="sheet" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle"></div></div>
     </div>
     <script type="module" src="game.js"></script>

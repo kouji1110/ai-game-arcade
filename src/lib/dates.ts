@@ -5,6 +5,9 @@ export function jstDay(d: Date): string {
   return new Date(d.getTime() + 9 * 3600_000).toISOString().slice(0, 10);
 }
 
+/** 年末年始の道具や問いを前に出すころ（12月から1月7日まで）。`day` は YYYY-MM-DD。 */
+export const isNewYear = (day: string): boolean => day.slice(5) <= '01-07' || day.slice(5) >= '12-01';
+
 /**
  * The JST day a front-matter date means. A bare "YYYY-MM-DD" is that day as written;
  * a date-time (with offset) is converted to Japan time. Returns undefined when invalid.

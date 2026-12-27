@@ -25,6 +25,8 @@ export interface Idea {
   say: Partial<Record<Who, string>>;
   /** From a day in Japan on, other words: something that ended (a vote, a serial) is not offered as if it went on. */
   then?: { from: string; say: Idea['say'] };
+  /** Only from December to 7 January. */
+  newYear?: true;
 }
 
 /** 部長の実況中継: on the radio for everybody, at 18 past every hour. */

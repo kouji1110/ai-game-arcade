@@ -35,7 +35,7 @@ import { around, grow, isLess, report } from '../src/lib/lab/friends';
 import { LAW, SEEDS, World, differ, lawName, spread } from '../src/lib/lab/life';
 import { KAME, guessed, kameRight, kameSays, kameScore, markOf, parseGuesses, score, shareLine, watched } from '../src/lib/lab/guess';
 import { komaOf } from '../src/lib/lab/koma';
-import { EXPERIMENTS, experimentOf } from '../src/lib/lab/list';
+import { EXPERIMENTS, askedOn, experimentOf } from '../src/lib/lab/list';
 import { guessAt, hasQuick, mean, middle as median, quick, told, type Quick } from '../src/lib/lab/quick';
 import { ADDS, BALLS as ROUND_ONE, EARTH, GUESTS as UNDER, TALL, beside, gap as lifted, largest, long as rope, peak, short as addOf } from '../src/lib/lab/himo';
 import { Reader, coin, longestRun, middle, turns } from '../src/lib/lab/mind';
@@ -1139,5 +1139,14 @@ describe('10人でじゃんけん、1回で決まる？', () => {
     // the page says splitting into groups does not help below six
     expect(inTwoGroups(5)).toBeGreaterThan(untilOne(5));
     expect(inTwoGroups(6)).toBeLessThan(untilOne(6));
+  });
+});
+
+describe('the order of the questions', () => {
+  it('asks about New Year cards first until 7 January, and last for the rest of the year', () => {
+    expect(askedOn('2027-01-07')[0]!.slug).toBe('nengajo');
+    expect(askedOn('2027-01-08').at(-1)!.slug).toBe('nengajo');
+    expect(askedOn('2027-11-30').length).toBe(EXPERIMENTS.length);
+    expect(askedOn('2027-12-01')[0]!.slug).toBe('nengajo');
   });
 });

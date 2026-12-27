@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { IDEAS, badPaper, driversWord, fill, pack, plain, plainTail, unpack } from '../public/play/shiritori/kami.js';
 import { REAR } from '../public/play/shiritori/rear.js';
 import { STAGES } from '../public/play/shiritori/stages.js';
 import { TAILS, WILD, WORDS, headOf, tailOf } from '../public/play/shiritori/words.js';
@@ -120,5 +121,39 @@ describe('しりとりが、おわらない', () => {
     expect(kidsTurn(st)).toBe(true);
     expect(canStick(st)).toEqual(['のたね']);
     expect(kidsTurn(beginBack({ ...base, kid: ['ごっこ'], kidFirst: true }))).toBe(true);
+  });
+});
+
+describe('しりとりが、おわらない: 紙を書く', () => {
+  it('says why a paper cannot be used, and takes the others', () => {
+    expect(badPaper('のクツシタ')).toBeNull();
+    expect(badPaper('  ')).toContain('まだ');
+    expect(badPaper('靴下')).toContain('ひらがな');
+    expect(badPaper('のほん')).toContain('まけちゃう');
+    expect(badPaper('のほんー')).toContain('まけちゃう');
+    expect(badPaper('だいすき', ['だいすき'])).toContain('おなじ');
+    expect(badPaper('あいうえおかきくけこ')).toContain('9文字');
+  });
+  it('the driver has a word for every letter a paper may end in', () => {
+    for (let c = 0x3042; c <= 0x3094; c++) {
+      const s = `の${String.fromCharCode(c)}`;
+      if (/[んゐゑ]$/.test(s)) continue;
+      expect(driversWord(plainTail(s), []), s).toBeTruthy();
+    }
+    expect(driversWord('る', ['ルーレットばん'])).toBeUndefined();
+    for (const p of IDEAS) expect(badPaper(p), p).toBeNull();
+  });
+  it('a link brings the same five papers back, and nothing else', () => {
+    const papers = ['のくつした', 'をたべる', 'ぱーてぃー', 'ばくはつ', 'ごっこ'];
+    expect(unpack(pack(papers))).toEqual(papers);
+    expect(unpack(pack(papers.slice(1)))).toBeNull();
+    expect(unpack(pack(['のほん', ...papers.slice(1)]))).toBeNull();
+    expect(unpack('#tomodachi-no-kami=9999-9999-9999-9999-9999')).toBeNull();
+    expect(fill(['のくつした', '', ' ', '', ''], () => 0).every((p: string, i: number, all: string[]) => badPaper(p, all.slice(0, i)) === null)).toBe(true);
+  });
+  it('a friend may answer a paper ending in が with か or が', () => {
+    expect(wrong('かばん', 'か', [], plain)).toBeNull();
+    expect(wrong('ががーりん', 'か', [], plain)).toBeNull();
+    expect(wrong('ががーりん', 'か', [])).toContain('か');
   });
 });

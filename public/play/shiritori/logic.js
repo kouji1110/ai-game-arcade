@@ -124,11 +124,11 @@ export function luckBack(stage, st = beginBack(stage)) {
 }
 
 /** 「あなたの言葉で」: 打った言葉を確かめる。よければ null、だめならわけ */
-export function wrong(text, letter, used) {
+export function wrong(text, letter, used, same = (c) => c) {
   const s = kanaOnly(text);
   if (!s) return 'ひらがなか、カタカナで。';
   if (s.length < 2) return 'もうすこし長い言葉で。';
-  if (headOf(s) !== letter) return `「${letter}」からはじめてね。`;
+  if (same(headOf(s)) !== letter) return `「${letter}」からはじめてね。`;
   if (!/ん$/.test(s)) return '「ん」で、おわらせて。';
   if (/(.)\1\1/.test(s)) return 'そんな言葉、ある？';
   if (used.includes(s)) return 'それ、さっき言ったよ。';
