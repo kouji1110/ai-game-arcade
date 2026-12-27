@@ -244,3 +244,12 @@
     white-space: nowrap;
   }
 }
+/* An upright tablet: the sheet as wide as the window allows beside the words, not as tall as the window */
+@media (min-width: 761px) and (max-aspect-ratio: 1/1) {
+  .ng-room {
+    --tall: calc((100vw - 64px - 36px - 330px) / 0.6);
+    grid-template-columns: auto 330px;
+    gap: 36px;
+    min-height: min(calc(100svh - var(--head-top)), 900px);
+  }
+}

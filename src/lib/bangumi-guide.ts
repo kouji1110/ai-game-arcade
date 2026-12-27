@@ -8,7 +8,7 @@ import { publishedStories } from './stories';
 
 /** The titles and addresses 番組表 needs from the collections (at build time only). */
 export async function guideOf(base: string): Promise<Guide> {
-  const daily = new Set(DAILY_GAMES.map((d) => d.slug));
+  const daily = new Set([...DAILY_GAMES.map((d) => d.slug), 'terebi']);
   const games = publishedGames(await getCollection('games')).filter((g) => daily.has(g.id));
   const hourly = publishedStories(await getCollection('stories')).find((s) => s.data.hourly);
   return {

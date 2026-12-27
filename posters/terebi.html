@@ -1,0 +1,23 @@
+<!-- テレビを切ると、休む人たち: 切れたテレビの画面。題の字を、出演者が寝床にしている -->
+<style>body{background:#f4dcae}svg{position:absolute;inset:0;overflow:visible}</style>
+<svg id="s" width="600" height="800" viewBox="0 0 600 800"></svg>
+<script type="module">
+import { man, cat, zz } from '../public/play/terebi/draw.js';
+await document.fonts.load('400 100px "RocknRoll One"','テレビを切ると、休む人たち');
+const t=(s,x,y,z)=>`<text font-family="RocknRoll One" x="${x}" y="${y}" font-size="${z}" fill="#ffe9b4">${s}</text>`;
+const g=(x,y,d,s,i)=>`<g transform="translate(${x} ${y}) rotate(${d}) scale(${s})">${i}</g>`;
+const news=man('news',0,0,{eye:'shut',mouth:'flat',L:[-14,26,14,40],R:[-26,-10,-34,-34],legs:[[-4,34,-2,72],[4,30,14,70]]});
+const nabe=man('nabe',0,0,{eye:'shut',nod:14,L:[-14,30,14,46],R:[14,30,-10,46],legs:[[2,22,34,30],[4,14,36,22]]});
+const ko=man('ko',0,0,{eye:'shut',mouth:'full',L:[-14,20,14,20],R:[14,20,-8,14],legs:[[34,0,40,36],[32,4,30,40]]});
+document.getElementById('s').innerHTML=`<rect x="-1400" y="0" width="3400" height="800" fill="#f4dcae"/>
+<rect x="24" y="24" width="552" height="632" rx="62" fill="#2a1f2d"/><rect x="40" y="40" width="520" height="600" rx="50" fill="#171020"/>
+<path d="M392 40h46L330 640h-46ZM456 40h70L418 640h-70Z" fill="#fff" opacity=".045"/>
+${t('テレビを',56,186,108)}${t('切ると、',66,318,104)}
+${g(498,240,0,1.02,nabe)}${zz(516,112,0)}
+${t('休む',66,520,136)}${t('人たち',210,622,94)}
+${g(150,372,-90,1.12,news)}${zz(52,330,0)}
+${g(462,468,0,1.08,ko)}${g(118,622,0,1.35,cat(0,0,false))}
+<circle cx="196" cy="728" r="11" fill="#c93a22"/><rect x="230" y="692" width="140" height="80" rx="22" fill="#97291a"/><rect x="230" y="684" width="140" height="80" rx="22" fill="#c93a22"/>
+<path d="M300 704v18M285 711a20 20 0 1 0 30 0" fill="none" stroke="#fff6e0" stroke-width="7" stroke-linecap="round"/>
+<path d="M410 706h130M410 720h130M410 734h130M410 748h130" stroke="#dfbf86" stroke-width="6"/>`;
+</script>

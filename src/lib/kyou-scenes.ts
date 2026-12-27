@@ -267,9 +267,26 @@ const notes: Draw = ({ shape, disc, line, rect, c }) => {
   rect(-84, -8, 168, 8, c('#8a5a34'));
 };
 
+/** The television of the town, switched off, and two feet that come out of it. */
+const television: Draw = ({ c, disc, rect, line }) => {
+  line([[-14, -112], [-44, -146]], c('#c9ccd6'), 5);
+  line([[4, -112], [38, -140]], c('#c9ccd6'), 5);
+  rect(-92, -114, 184, 104, c('#f4dcae'));
+  rect(-70, -10, 16, 10, c('#8a5a34'));
+  rect(54, -10, 16, 10, c('#8a5a34'));
+  rect(-80, -102, 118, 80, INK);
+  disc(65, -78, 14, '#ff5a36');
+  line([[50, -46], [80, -46]], c('#c69a5a'), 4);
+  line([[50, -36], [80, -36]], c('#c69a5a'), 4);
+  line([[-34, -40], [54, -26]], c('#f2a7a0'), 14);
+  line([[-34, -58], [56, -52]], c('#f2a7a0'), 14);
+  disc(58, -30, 9, c('#8dbd55'));
+  disc(60, -56, 9, c('#8dbd55'));
+};
+
 /** By the words of the programme, so that a new show needs no code to appear; without a picture the town stands alone. */
 const SCENES: readonly [RegExp, Draw][] = [
-  [/音楽会/, concert], [/部長/, tortoise], [/おたより|年賀状/, letters], [/消灯/, lightsOut], [/初日の出/, sunrise], [/もちつき/, mochi], [/獅子舞/, lion], [/鐘/, bell],
+  [/^町のテレビ/, television], [/音楽会/, concert], [/部長/, tortoise], [/おたより|年賀状/, letters], [/消灯/, lightsOut], [/初日の出/, sunrise], [/もちつき/, mochi], [/獅子舞/, lion], [/鐘/, bell],
   [/跳ぶ/, jump], [/電話/, phone], [/日記/, diary], [/時計/, clock], [/^小説/, shop], [/2027年|年明け/, world], [/歌/, horns], [/銀行/, notes],
 ];
 export const sceneOf = (title: string): Draw | undefined => SCENES.find(([words]) => words.test(title))?.[1];

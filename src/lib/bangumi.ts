@@ -116,6 +116,13 @@ function talksOf(ymd: string): Show[] {
 }
 
 /** Everything on `ymd`, in order of time, as it can be printed on `today` (some things are not told beforehand). */
+/** The television of the town: from which hour which programme is on. */
+export const TV_HOURS: readonly (readonly [number, string, string])[] = [
+  [5, '町の体操', 'テレビを切ると、体操の人たちが横になる'],
+  [10, '三分で肉じゃが', 'テレビを切ると、料理の人が何か食べはじめる'],
+  [16, 'あしたの天気', 'テレビを切ると、晴れと雨を決めなおす'],
+  [20, '夜のニュース', 'テレビを切ると、机の下のほうが見える'],
+];
 export function showsOf(ymd: string, guide: Guide, today = nowIn(Date.now()).ymd): Show[] {
   const { base } = guide;
   const start = midnight(ymd);
@@ -128,6 +135,12 @@ export function showsOf(ymd: string, guide: Guide, today = nowIn(Date.now()).ymd
     const note = DAILY_GAMES.find((d) => guide.games[d.slug] === puzzle)?.note;
     out.push({ min: 0, len: 1440, ch: 'play', title: `今日の1問「${puzzle.title}」`, note, href: puzzle.href, pick: true });
   }
+
+  // 「テレビを切ると、休む人たち」 opens on the programme of the hour (firstOf in public/play/terebi/logic.js: the same hours).
+  const tv = guide.games.terebi;
+  if (tv && ymd >= '2026-12-27')
+    for (const [h, name, note] of TV_HOURS)
+      out.push({ min: at(h), len: 30, ch: 'play', title: `町のテレビ「${name}」`, note, href: tv.href, mark: ymd === '2026-12-27' ? '新' : undefined });
 
   // The clock of the station runs 3 minutes fast (/nikki/).
   out.push({ min: at(23, 57), len: 3, ch: 'read', title: 'あしたの人と、交換日記', note: 'ノートが入れかわる3分間。答えた人にだけ次のページが来る', href: `${base}nikki/`, pick: true, pic: 'note', mark: ymd === '2026-12-23' ? '新' : undefined });

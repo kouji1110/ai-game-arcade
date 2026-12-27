@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>テレビを切ると、休む人たち</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="title.css" />
+    <script src="phrase.js" defer></script>
+  </head>
+  <body>
+    <div id="app" data-screen="title">
+      <section class="screen poster hung on-right own-letters wide" id="title" aria-label="はじめの画面" style="--sheet: #f4dcae; --sheet-ink: #0f1014">
+        <div class="poster-head">
+          <h1>テレビを切ると、休む人たち</h1>
+          <p>急につけて、休んでいるところを見つける。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="go"><b>テレビをつける</b><span id="goNote"></span></button>
+          <div class="poster-row">
+            <button class="poster-link" id="goAlbum" hidden>見つけた休み</button>
+            <button class="poster-link" id="goHelp">遊び方</button>
+            <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
+          </div>
+        </div>
+      </section>
+
+      <main id="play" aria-label="テレビ" data-on="1">
+        <header id="bar">
+          <button class="icon" id="home" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <strong id="where"></strong>
+          <button class="icon" id="sound" aria-label="音" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" /><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" /><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5" /></svg></button>
+        </header>
+        <div id="set">
+          <svg id="ears" viewBox="0 0 200 90" aria-hidden="true"><path d="M88 88 26 8M112 88l56-68" /><circle cx="26" cy="8" r="6" /><circle cx="168" cy="20" r="6" /><path class="base" d="M66 90q0-20 34-20t34 20Z" /></svg>
+          <div id="tube">
+            <div id="pic" role="img"></div>
+            <p id="telop" aria-live="polite"></p>
+            <div id="dark" aria-live="polite"><b id="word"></b><p id="after"></p></div>
+          </div>
+          <div id="front">
+            <i id="lamp" aria-hidden="true"></i>
+            <button id="power"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6v13M12 10.5a12 12 0 1 0 16 0" /></svg><b id="powerWord">切る</b></button>
+            <i id="grille" aria-hidden="true"></i>
+          </div>
+        </div>
+        <p id="hint"></p>
+        <ol id="found" aria-label="見つけた休み"></ol>
+      </main>
+      <div id="over" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle"></div></div>
+    </div>
+    <script type="module" src="game.js"></script>
+  </body>
+</html>

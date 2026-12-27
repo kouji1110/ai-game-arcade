@@ -12,7 +12,7 @@ import { boot } from './machi-shiwa';
 
 type Empty = 'kiosk' | 'bench' | 'shashin' | 'kaisatsu' | 'kippu' | 'kasa' | 'stamp';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [116, 196, 'kiosk'], [836, 196, 'kaisatsu'], [1288, 196, 'kippu'],
+  [116, 196, 'kiosk'], [1288, 196, 'kippu'],
 ];
 
 const ROCK = '#533f42';
@@ -239,6 +239,14 @@ function oyayubi(x: number, y: number) {
   lights.push(rect(x - 60, y - 87, 58, 81, GLOW));
 }
 
+/** テレビを切ると、休む人たち: a television as a house, switched off; the newsreader's striped legs stick out of the screen. */
+function terebi(x: number, y: number) {
+  put(line(`M${x - 8} ${y - 78}l-18-20M${x - 2} ${y - 78}l20-17`, '#cdb5a0', 3) + rect(x - 68, y - 80, 136, 76, '#f4dcae', 14) + rect(x - 50, y - 6, 12, 7, '#b98f55') + rect(x + 38, y - 6, 12, 7, '#b98f55'));
+  put(rect(x - 58, y - 72, 84, 60, '#171020', 11) + rect(x + 36, y - 46, 22, 16, '#d8432b', 5) + line(`M${x + 36} ${y - 22}h22M${x + 36} ${y - 16}h22`, '#cda566', 2.5));
+  put(line(`M${x - 30} ${y - 26}H${x + 38}l3 5M${x - 30} ${y - 18}H${x + 34}`, '#f2a7a0', 7) + line(`M${x - 16} ${y - 29}v14M${x - 2} ${y - 29}v14M${x + 12} ${y - 29}v14`, '#fff', 2.4) + rect(x - 50, y - 32, 24, 18, '#34507c', 6));
+  lights.push(circ(x + 47, y - 58, 4.5, '#ff6a4d') + rect(x - 58, y - 72, 84, 60, '#ffd25722', 11));
+}
+
 /** もうない店を、右: a blank wall with a hole in the shape of the shop that stood there; behind it, it is evening. */
 function nukeana(x: number, y: number) {
   const shop = `M${x - 40} ${y}v-46h-14l19-24h6v-20h12v20h38l19 24h-14v46Z`;
@@ -268,6 +276,8 @@ export function drawFukaeki() {
   at();
   at('game:mou-nai-mise');
   nukeana(116, 456);
+  at('game:terebi');
+  terebi(836, 196);
   at('game:oyayubi');
   oyayubi(360, 456);
   at();

@@ -1,0 +1,542 @@
+/* 夜の居間に、クリーム色のテレビが1台 */
+@font-face {
+  font-family: 'Telop';
+  src: url('telop.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --room: #4b2f45;
+  --body: #f4dcae;
+  --body2: #dfbf86;
+  --ink: #2a1f2d;
+  --red: #c93a22;
+  --telop: 'Telop', 'Hiragino Maru Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--room);
+  color: var(--body);
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+body {
+  word-break: auto-phrase;
+  --ph: 1;
+}
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible {
+  outline: 3px solid #14181a;
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px #fff;
+}
+[hidden] {
+  display: none !important;
+}
+#app,
+#play,
+#title {
+  position: absolute;
+  inset: 0;
+}
+#title.poster {
+  --world: #4b2f45;
+  --world-ink: #fff1cf;
+  --world-soft: #6b4a63;
+  --btn: #c93a22;
+  --btn-ink: #fff6e0;
+  --btn2: #f4dcae;
+  --btn2-ink: #2a1f2d;
+  --btn-r: 14px;
+  --btn-font: var(--telop);
+}
+#play {
+  display: none;
+}
+#app[data-screen='play'] #play {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: max(4px, env(safe-area-inset-top, 0px)) 10px max(12px, env(safe-area-inset-bottom, 0px));
+}
+#bar {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+}
+#where {
+  flex: 1;
+  font-family: var(--telop);
+  font-size: 19px;
+  text-align: center;
+}
+.icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+}
+.icon svg {
+  display: block;
+  width: 26px;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon[aria-pressed='true'] .off,
+.icon[aria-pressed='false'] .on {
+  display: none;
+}
+
+/* ---- テレビ ---- */
+#set {
+  --w: min(100vw - 20px, (100svh - 330px) * 1.28, 760px);
+  width: var(--w);
+  margin: auto;
+  padding: calc(var(--w) * 0.04);
+  border-radius: calc(var(--w) * 0.07);
+  background: var(--body);
+  position: relative;
+}
+#set::before,
+#set::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  width: 7%;
+  height: 12px;
+  background: var(--body2);
+  border-radius: 0 0 6px 6px;
+}
+#set::before {
+  left: 14%;
+}
+#set::after {
+  right: 14%;
+}
+#ears {
+  position: absolute;
+  bottom: 99%;
+  left: 24%;
+  width: 34%;
+  fill: #cdb5a0;
+  stroke: #cdb5a0;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+#ears .base {
+  fill: var(--body2);
+  stroke: none;
+}
+#tube {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: calc(var(--w) * 0.018) solid #2a1f2d;
+  border-radius: calc(var(--w) * 0.075) / calc(var(--w) * 0.065);
+  background: #120d18;
+}
+#pic,
+#pic svg,
+#dark {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#tube::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(#0000 0 3px, #1a0e2414 3px 4px);
+  pointer-events: none;
+}
+#play[data-on='1'] #pic {
+  animation: hiraku 0.2s ease-out;
+}
+@keyframes hiraku {
+  0% {
+    transform: scale(0.7, 0.01);
+    filter: brightness(4);
+  }
+  50% {
+    transform: scale(1, 0.05);
+    filter: brightness(3);
+  }
+}
+#play[data-on='0'] #pic {
+  animation: shimaru 0.2s ease-in forwards;
+}
+@keyframes shimaru {
+  60% {
+    transform: scale(1, 0.01);
+    filter: brightness(4);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0, 0.01);
+    opacity: 0;
+  }
+}
+#telop {
+  position: absolute;
+  z-index: 1;
+  right: 4%;
+  bottom: 5%;
+  left: 4%;
+  margin: 0;
+  color: #fff;
+  font-family: var(--telop);
+  font-size: clamp(17px, calc(var(--w) * 0.05), 30px);
+  line-height: 1.35;
+  text-align: center;
+  -webkit-text-stroke: 5px var(--ink);
+  paint-order: stroke fill;
+}
+#play.is-caught #telop {
+  color: #ffe066;
+}
+#play[data-on='0'] #telop,
+#play[data-on='1'] #dark {
+  visibility: hidden;
+}
+#dark {
+  /* 切れた画面に、部屋の窓がうっすら */
+  background: linear-gradient(100deg, #0000 66%, #ffffff0a 66% 72%, #0000 72% 74%, #ffffff0a 74% 84%, #0000 84%);
+}
+#word {
+  position: absolute;
+  left: var(--x, 50%);
+  top: var(--y, 50%);
+  transform: translate(-50%, -50%) rotate(var(--r, 0deg));
+  color: #ffe9b4;
+  font-family: var(--telop);
+  font-size: calc(var(--w) * 0.125);
+  white-space: nowrap;
+  opacity: 0;
+}
+#word.is-out {
+  opacity: 1;
+  animation: moreru 0.4s ease-out;
+}
+/* 仕事の音は、色がつめたい */
+#word.is-work {
+  color: #8fb7cf;
+}
+#word.is-gone {
+  transition: opacity 0.35s;
+}
+@keyframes moreru {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+#after {
+  position: absolute;
+  inset: auto 6% 50%;
+  margin: 0;
+  transform: translateY(50%);
+  color: #ffe9b4;
+  font-family: var(--telop);
+  font-size: clamp(18px, calc(var(--w) * 0.058), 34px);
+  line-height: 1.6;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+#after.is-out {
+  opacity: 1;
+}
+#front {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 14px;
+  padding-top: calc(var(--w) * 0.035);
+}
+#lamp {
+  justify-self: end;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #57b35a;
+}
+#play[data-on='0'] #lamp {
+  background: var(--red);
+}
+#grille {
+  height: 34px;
+  background: repeating-linear-gradient(var(--body2) 0 4px, #0000 4px 8px);
+}
+#power {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 180px;
+  min-height: 72px;
+  padding: 0 24px;
+  border-radius: 20px;
+  background: var(--red);
+  color: #fff6e0;
+  box-shadow: 0 6px 0 #97291a;
+}
+#power:active {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 #97291a;
+}
+#power svg {
+  width: 34px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4.6;
+  stroke-linecap: round;
+}
+#power b {
+  font-family: var(--telop);
+  font-size: 25px;
+}
+#power:disabled {
+  opacity: 1;
+  background: #a97f73;
+  box-shadow: 0 6px 0 #7f5b52;
+}
+#hint {
+  min-height: 3.1em;
+  margin: 12px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 700;
+  text-align: center;
+}
+#found {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  width: min(100%, 560px);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+#found li,
+.album button,
+.album span {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 3px solid var(--body2);
+  border-radius: 10px;
+  background: #241826;
+  color: #cdb5a0;
+  font-family: var(--telop);
+  font-size: 13px;
+  line-height: 1.2;
+  text-align: center;
+}
+#found svg,
+.album svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#found li.is-new {
+  border-color: #ffe066;
+  animation: tomaru 0.5s ease-out;
+}
+@keyframes tomaru {
+  0% {
+    scale: 1.12;
+  }
+}
+
+/* ---- カード ---- */
+#over {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: #1a0f1acc;
+}
+#card {
+  width: min(100%, 520px);
+  max-height: 100%;
+  overflow: hidden auto;
+  padding: 22px 20px;
+  border-radius: 24px;
+  background: var(--body);
+  color: var(--ink);
+}
+#card:has(.album) {
+  width: min(100%, 680px);
+}
+#card h2 {
+  margin: 0 0 10px;
+  font-family: var(--telop);
+  font-size: 25px;
+  line-height: 1.35;
+}
+#card p {
+  margin: 0 0 12px;
+  font-size: 16px;
+  line-height: 1.65;
+  font-weight: 600;
+}
+#card .big {
+  font-family: var(--telop);
+  font-size: 21px;
+}
+#card .look {
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  max-height: 44svh;
+  margin: 0 auto 12px;
+  border: 5px solid var(--ink);
+  border-radius: 20px;
+}
+#card .look svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.acts {
+  display: grid;
+  gap: 8px;
+}
+.acts button {
+  min-height: 52px;
+  padding: 6px 16px;
+  border-radius: 14px;
+  background: var(--body2);
+  font-family: var(--telop);
+  font-size: 18px;
+}
+.acts button.main {
+  background: var(--red);
+  color: #fff6e0;
+}
+.album h3 {
+  margin: 10px 0 5px;
+  font-family: var(--telop);
+  font-size: 16px;
+}
+.album div {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+.album {
+  margin-bottom: 14px;
+}
+@media (max-width: 350px), (max-height: 660px) and (max-aspect-ratio: 1/1) {
+  #hint {
+    font-size: 15px;
+    margin-top: 8px;
+  }
+  #power {
+    min-height: 62px;
+  }
+}
+/* 横長: テレビを左いっぱいに、見つけたものは右に縦 */
+@media (min-aspect-ratio: 1/1) {
+  #app[data-screen='play'] #play {
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) clamp(104px, 15vw, 200px);
+    column-gap: 20px;
+    row-gap: 4px;
+  }
+  #ears {
+    display: none;
+  }
+  #bar {
+    grid-column: 1 / -1;
+  }
+  #set {
+    --w: min((100svh - 226px) * 1.25, 100vw - clamp(104px, 15vw, 200px) - 60px, 860px);
+    grid-column: 1;
+  }
+  #hint {
+    grid-column: 1;
+    min-height: 1.6em;
+    margin: 12px 0 0;
+    font-size: 18px;
+  }
+  #found {
+    grid-area: 2 / 2 / 4 / 3;
+    grid-template-columns: 1fr;
+    align-content: center;
+  }
+  #found li {
+    max-height: calc((100svh - 100px) / 5);
+  }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  #set {
+    --w: min((100svh - 92px) * 1.25, 60vw);
+    display: grid;
+    width: auto;
+    grid-template-columns: calc(var(--w) * 0.92) auto;
+    gap: 16px;
+    padding: 12px;
+  }
+  #front {
+    grid-template-columns: 1fr;
+    align-content: center;
+    padding: 0;
+  }
+  #lamp {
+    justify-self: center;
+  }
+  #power {
+    min-width: 116px;
+    padding: 0 10px;
+  }
+  #hint {
+    position: absolute;
+    top: 8px;
+    right: 56px;
+    left: 230px;
+    min-height: 0;
+    margin: 0;
+    font-size: 13px;
+  }
+  #where {
+    text-align: left;
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #pic,
+  #word.is-out,
+  #found li.is-new {
+    animation-duration: 0.01s !important;
+  }
+}

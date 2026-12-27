@@ -1,0 +1,48 @@
+/* What flies over the roofs (src/lib/bus/sky.ts), between the sign and the houses */
+.bus-pass {
+  position: absolute;
+  z-index: 5;
+  top: 130px;
+  right: 0;
+  bottom: calc(var(--foot) + var(--street) * 0.72);
+  left: 0;
+  min-height: 96px;
+  pointer-events: none;
+}
+.bus-pass i {
+  position: absolute;
+  top: calc(50% - clamp(76px, 11vmin, 118px) * 0.55);
+  left: 0;
+  width: calc(clamp(76px, 11vmin, 118px) * 1.45);
+  animation: bus-pass linear both;
+}
+.bus-pass svg {
+  display: block;
+  width: 100%;
+  animation: bus-bob 3.4s ease-in-out infinite alternate;
+}
+@keyframes bus-pass {
+  from {
+    transform: translateX(100vw);
+  }
+  to {
+    transform: translateX(-110%);
+  }
+}
+@keyframes bus-bob {
+  from {
+    transform: translateY(-9px) rotate(-3deg);
+  }
+  to {
+    transform: translateY(9px) rotate(4deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bus-pass i {
+    animation: none;
+    transform: translateX(12vw);
+  }
+  .bus-pass svg {
+    animation: none;
+  }
+}

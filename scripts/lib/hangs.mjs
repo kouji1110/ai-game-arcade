@@ -61,6 +61,7 @@ export const HANGS = {
   sawaranaide: { at: 'right', letters: true, wide: true, sheet: ['#c9432e', '#ffffff'] },
   sekigae: { walls: true, up: 9 },
   'mou-nai-mise': { at: 'right', letters: true, wide: true, sheet: ['#c3cccd', '#0f1014'] },
+  terebi: { at: 'right', letters: true, wide: true, sheet: ['#f4dcae', '#0f1014'] },
   'super-sniper': { at: 'right', letters: true, wide: true, sheet: ['#f2b233', '#0f1014'] },
   'sekken-suberi': { wide: true, top: 22, up: 11 },
   'self-timer': { at: 'right', letters: true, wide: true },

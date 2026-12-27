@@ -1,0 +1,7 @@
+## 「テレビを切ると、休む人たち」
+
+- `public/play/terebi/`, 2026-12-27; the television programme a visitor wished for (note 18). One button. While the set is off the people in it rest: a sound comes out of the black screen (as a word, too, so it plays without sound), and whoever switches on during that sound sees what they do. Four programmes of five rests; which one comes first follows the clock (`firstOf`).
+- `logic.js` makes the plan of the time in the dark (`plan`, `at`): only rests not yet found come, each after a gap; from the second programme on, sounds of work (`work`) lie between them, during which nobody rests. The windows get shorter (`WINDOW`), the very first is longest. Nobody may have to wait more than about 7 seconds for the next sound.
+- `draw.js`: every picture is a function `(k, c)`, two frames, `c` = caught (everybody looks at us and stands still). What was found leaves its mark in the programme afterwards (`on(k, seen)`: the crooked window, the cat's tail, the eye in the jersey): a new rest needs a mark. Each person has a head of another shape; `man` puts the shoulders at (x, y), without `legs` the body goes on down behind a counter.
+- The end (the set comes on by itself and they are watching us; then they switch *us* off) is told nowhere outside the game. What they say there must be true of this round (`lastWords`).
+- The poster uses `man`, `cat` and `zz` of `draw.js`. After changing a word: `node scripts/game-letters.mjs terebi`, then `game-letters-fill.py`.

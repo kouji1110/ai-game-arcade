@@ -2,6 +2,7 @@
 import { jstParts, timeOfDay, tortoiseAt, type Tortoise } from '../machi';
 import { aboard, lineAt, scriptOf, tripsOf, type Line, type Trip } from './lap';
 import { BUS, SEAT_X } from './people';
+import { CROSSING, passerAt } from './sky';
 import { STAND, STOPS, busAt, nextStop, stopOf, type BusAt } from './route';
 
 /** The same numbers as VIEW in street.ts, which is build-time only. */
@@ -105,6 +106,19 @@ export function startBus(signal: AbortSignal): void {
     lookOut();
   };
   place();
+  // Over the roofs, by the clock: one thing a minute (sky.ts).
+  const pass = $('[data-pass]');
+  let passing = '';
+  const lookUp = () => {
+    const found = passerAt(now(), stage.dataset.time === 'night');
+    const key = found ? `${found.n}${found.passer.id}` : '';
+    if (key === passing) return;
+    passing = key;
+    pass.innerHTML = found ? `<i style="animation-duration:${CROSSING}ms;animation-delay:${-Math.round(found.far * CROSSING)}ms"><svg viewBox="0 0 160 110">${found.passer.art}</svg></i>` : '';
+  };
+  lookUp();
+  const above = setInterval(lookUp, 1000);
+  signal.addEventListener('abort', () => clearInterval(above));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) place(); }, { signal });
   void import('../radio/schedule').then((m) => {
     if (signal.aborted) return;
