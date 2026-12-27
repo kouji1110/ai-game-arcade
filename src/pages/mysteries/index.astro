@@ -42,7 +42,7 @@ const group = publishedMysteries(await getCollection('mysteries'));
         </span>
       </a>
     ))}
-    <div class="liar-rest">
+    <div class="liar-rest" style={`--others:${wall.length - 1}`}>
       <ol class="liar-wall">
         {wall.map((item, i) => (
           <li class:list={[i === 0 && 'is-now']}>

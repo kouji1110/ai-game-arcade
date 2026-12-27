@@ -21,6 +21,13 @@ describe('1440分の町', () => {
     expect([...names.keys()].filter((k) => (met.get(k) ?? 0) < 10)).toEqual([]);
   });
 
+  it('has a name for everybody that fits the button 「▶ ○○の1日」', () => {
+    const said = [...read('who.js').matchAll(/ n: '([^']+)'(?:, s: '([^']+)')?/g)].map((m) => m[2] ?? m[1]!);
+    expect(said).toHaveLength(names.size);
+    expect(said.filter((n) => [...n].length > 6)).toEqual([]);
+    expect(new Set(said).size).toBe(said.length);
+  });
+
   it('has a station clock that strikes three minutes early, but for the last one of the day', () => {
     const at = (h: number, m: number) => day[h * 60 + m]!;
     for (let h = 5; h < 23; h++) expect(at(h, 57).who, `${h}:57`).toContain('駅');

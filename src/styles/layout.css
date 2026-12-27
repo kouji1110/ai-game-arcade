@@ -551,7 +551,7 @@ html[data-text='large'] .live-next {
 .site-footer {
   background: var(--ground);
   color: var(--on-ink);
-  padding: 32px 0 40px;
+  padding: 26px 0 30px;
 }
 
 .town {
@@ -608,24 +608,30 @@ html[data-text='large'] .live-next {
 
 .town-ground.band-ink {
   background: var(--ground);
-  padding-top: 28px;
+  padding-top: 22px;
 }
 
+/* The minute of the town first, what the houses mean small under it, the way to the map beside both. */
 .town-in {
   width: var(--page);
   margin: 0 auto;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px 28px;
+  gap: 0 28px;
 }
 
 .town-go {
+  grid-column: 2;
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 8px;
   margin: 0;
+}
+
+.town-now:not([hidden]) ~ .town-go {
+  grid-row: 1 / span 2;
 }
 
 .town-ground .town-go .btn {
@@ -634,10 +640,11 @@ html[data-text='large'] .live-next {
 
 .town-say {
   margin: 0;
+  color: #a2a5b1;
   font-family: var(--sans);
-  font-size: var(--fs-lg);
+  font-size: var(--fs-sm);
   font-weight: 700;
-  line-height: 1.5;
+  line-height: 1.6;
 }
 
 .town-say b {
@@ -654,11 +661,10 @@ html[data-text='large'] .live-next {
 
 /* What happens in the town in this minute. */
 .town-now {
-  flex: 1 0 100%;
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 0.8em;
+  align-items: center;
+  gap: 0 0.8em;
   min-height: 44px;
   color: var(--on-ink);
   font-weight: 700;
@@ -688,20 +694,36 @@ html[data-text='large'] .live-next {
 
 .town-say .num {
   color: var(--hi);
-  font-size: var(--fs-xl);
+  font-size: var(--fs-md);
 }
 
+/* The rooms, and under them one line: a word to the AI, and who made all this. */
 .footer-in {
   width: var(--page);
   margin: 0 auto;
   display: grid;
-  gap: 40px;
+  gap: 24px 40px;
 }
 
 .footer-doors {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 28px 20px;
+}
+
+@media (min-width: 1000px) {
+  .footer-in {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .footer-doors {
+    grid-column: 1 / -1;
+  }
+
+  .footer-end:last-child:nth-child(3) {
+    grid-column: 1 / -1;
+  }
 }
 
 .footer-doors p {
@@ -726,6 +748,13 @@ html[data-text='large'] .live-next {
   text-decoration: none;
 }
 
+/* A finger needs 44px; a mouse does not, and five rows of it were half a screen of black at the end of every page. */
+@media (hover: hover) and (pointer: fine) {
+  .footer-doors a {
+    min-height: 34px;
+  }
+}
+
 .footer-doors a:hover {
   text-decoration: underline;
   text-decoration-color: var(--hi);
@@ -738,7 +767,8 @@ html[data-text='large'] .live-next {
 
 .site-footer .footer-note {
   --surface: #22252d;
-  max-width: 760px;
+  width: 100%;
+  max-width: 620px;
   background: none;
 }
 
@@ -752,17 +782,9 @@ html[data-text='large'] .live-next {
 
 .footer-say {
   margin: 0;
-  font-family: var(--sans);
-  font-size: var(--fs-md);
+  font-size: var(--fs-sm);
   font-weight: 700;
   line-height: 1.5;
-}
-
-.footer-say mark {
-  background: var(--hi);
-  color: var(--on-hi);
-  padding: 0 0.2em;
-  border-radius: 4px;
 }
 
 .footer-copy {
@@ -801,18 +823,41 @@ html[data-text='large'] .live-next {
     margin-left: 0;
   }
 
+  .town-in {
+    gap: 6px 14px;
+  }
+
+  .town-now:not([hidden]) {
+    grid-column: 1 / -1;
+  }
+
+  .town-now:not([hidden]) ~ .town-go {
+    grid-row: 2;
+  }
+
+  .town-say b {
+    display: inline;
+  }
+
+  /* More than one button (the home page, somebody's portrait): the words have the whole width, the buttons a row of their own. */
+  .town-in:has(.town-go > :not([hidden]) ~ :not([hidden])) > .town-say,
+  .town-in:has(.town-go > :not([hidden]) ~ :not([hidden])) > .town-go {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    justify-content: flex-start;
+  }
+
   .site-footer {
-    padding: 20px 0 32px;
+    padding: 12px 0 26px;
   }
 
   .footer-in {
-    gap: 20px;
+    gap: 12px;
   }
 
   .footer-more {
     display: block;
     order: 1;
-    margin-top: -20px;
   }
 
   .footer-more ~ * {

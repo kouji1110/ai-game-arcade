@@ -60,10 +60,10 @@
   display: none;
 }
 
-/* The others in one row, six cells wide: five posters, and the liar among them. */
+/* The others in one row, however many there are (--others), and the liar's game in one line under them. */
 .liar-rest {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--others, 6), minmax(0, 1fr));
   gap: 22px clamp(14px, 1.6vw, 26px);
   max-width: 1500px;
   margin: clamp(28px, 3.4vw, 52px) auto 0;
@@ -291,6 +291,21 @@
   min-height: 56px;
 }
 
+/* All of them speak: two rows, so that the words have room. */
+.is-asking .liar-rest {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 1080px;
+}
+
+@media (min-width: 1001px) {
+  .liar-play {
+    flex-flow: row wrap;
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: 14px 24px;
+  }
+}
+
 @media (max-width: 1000px) {
   .liar-now {
     grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
@@ -302,7 +317,7 @@
   }
 
   .liar-rest {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .is-asking .liar-wall li {
@@ -358,8 +373,13 @@
     width: 100%;
   }
 
-  .liar-rest {
+  .liar-rest,
+  .is-asking .liar-rest {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 14px;
+  }
+
+  .liar-rest {
     gap: 18px 14px;
     margin-top: 32px;
   }

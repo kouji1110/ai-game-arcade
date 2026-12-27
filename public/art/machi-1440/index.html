@@ -38,6 +38,8 @@
   const seedOf = (m) => (Math.floor(m / 60) || 24) * 100 + (m % 60);
   const face = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
   let live = !(asked >= 1 && asked < NOW), at = live ? clock().m : minuteOf(asked), who = '', near = calm && !q.has('far'), poke = -9, hold = null;
+  /** 1人の1日を続けて見ているあいだ: だれ、その人の分、何番め、その窓にいた秒、動いているか、終わったか */
+  let day = null; const watched = new Set();
   const canvas = document.getElementById('c'), say = document.getElementById('say'), ctx = canvas.getContext('2d');
   canvas.width = W * S; canvas.height = H * S;
 
@@ -57,11 +59,27 @@
     const d = Math.hypot(goal.x - cam.x, goal.y - cam.y); long = calm ? 0 : near && cam.z > 20 && d < CW * 2.5 ? 0.6 : 1.25;
     if (!long) { cam = goal; goal = null; }
   }
+  // つぎの窓までは、糸をたどって飛ぶ。文が長いほど、長くとまる
+  const stay = () => 1.1 + DAY[at].text.length * 0.085;
+  const met = (k) => [...new Set(own(k).flatMap((m) => DAY[m].who).filter((o) => o !== k))];
+  /** そのつぎに見る人: 会った人のうち、まだ見ていない人。いなければ、まだ見ていないだれか */
+  const nextOf = (k) => met(k).reverse().find((o) => !watched.has(o)) ?? Object.keys(WHO).find((o) => o !== k && !watched.has(o)) ?? met(k)[0] ?? '猫';
+  const short = (k) => WHO[k].s ?? WHO[k].n;
+  function step(i, run = day.run) {
+    const n = day.mine.length, end = i >= n; i = Math.max(0, Math.min(n - 1, i));
+    day = { ...day, i, t: 0, run: run && !end, end }; if (end) watched.add(day.who);
+    go(day.mine[i], { near: !end, who: day.who, day });
+    if (end) say.textContent = `${WHO[day.who].n}の1日、おわり。${face(day.mine[0])}から${face(day.mine[n - 1])}まで、${n}の窓。`;
+  }
+  const watch = (k) => { day = { who: k, mine: own(k) }; step(0, true); };
+  /** 見ている人の窓なら、そこから続ける */
+  const visit = (m) => { const i = day ? day.mine.indexOf(m) : -1; if (i >= 0) step(i, false); else go(m, { near: true }); };
+  const turn = (d) => { if (day) step(day.end ? day.mine.length - 1 : day.i + d); else go(at + d, { near: true }); };
   function tell() {
     const d = DAY[at]; say.textContent = `${face(at)}。${d.who.map((k) => WHO[k].n).join('と')}。${d.text}`;
     if (parent !== window) parent.postMessage({ artSeed: live ? NOW : seedOf(at), artLabel: live ? 'いま' : face(at) }, location.origin);
   }
-  const go = (m, o = {}) => { at = (m + 1440) % 1440; live = !!o.live; if ('near' in o) near = o.near; if ('who' in o) who = o.who; fly(); tell(); };
+  const go = (m, o = {}) => { at = (m + 1440) % 1440; live = !!o.live; day = o.day ?? null; if ('near' in o) near = o.near; if ('who' in o) who = o.who; fly(); tell(); };
 
   const paths = new Map(), P = (d) => paths.get(d) ?? paths.set(d, new Path2D(d)).get(d);
   let lamp = '青';
@@ -85,7 +103,7 @@
   }
 
   /** その人の影がもう持っている物は、横に出さない */
-  const HAS = { 豆: /とうふ/, パ: /パン/, 新: /新聞/, 電: /電車/, 図: /図書館/, 高: /テスト/, 時: /時計/, 歯: /^歯/, 花: /^花/, 郵: /はがき/, 鍵: /^鍵/, 星: /^星/, 空: /^月/, 婆: /電話/ };
+  const HAS = { 豆: /とうふ/, パ: /パン/, 新: /新聞/, 電: /電車/, 図: /図書館/, 高: /テスト/, 時: /時計/, 歯: /^歯/, 花: /^花/, 郵: /はがき/, 鍵: /^鍵/, 空: /^月/, 婆: /電話/, 橋: /橋/, 床: /はさみ/, 釣: /魚/, ラ: /ラジオ/, コ: /レジ/, 漫: /ペン/, 星: /星|望遠鏡/, 消: /はしご/ };
   const seen = new Map();
   function thingOf(m) { if (!seen.has(m)) { const d = DAY[m]; seen.set(m, globalThis.MACHI_MONO.find(([re, what]) => !d.who.includes(what) && !(HAS[d.who[0]] ?? /^$/).test(re.source) && re.test(d.text))?.[1] ?? null); } return seen.get(m); }
 
@@ -152,22 +170,39 @@
   }
 
   function panel(L, t) {
+    if (day?.end) return curtain();
     const d = DAY[at], main = who && d.who.includes(who) ? who : d.who[0], w = WHO[main]; buttons.length = 0;
     ctx.fillStyle = '#14161f'; ctx.fillRect(0, VIEW, W, H - VIEW);
     ctx.fillStyle = '#2b2f3f'; ctx.fillRect(0, VIEW, W, 8); ctx.fillStyle = w.c;
-    if (live) ctx.fillRect(0, VIEW, (W * (still ? 30 : clock().s)) / 60, 8); else ctx.fillRect(0, VIEW, (W * (at + 1)) / 1440, 8);
+    if (day) ctx.fillRect(0, VIEW, (W * (day.i + Math.min(1, day.t / stay()))) / day.mine.length, 8); else if (live) ctx.fillRect(0, VIEW, (W * (still ? 30 : clock().s)) / 60, 8); else ctx.fillRect(0, VIEW, (W * (at + 1)) / 1440, 8);
     ctx.textBaseline = 'alphabetic'; font(92, 800); ctx.fillStyle = '#ffffff'; ctx.fillText(face(at), PAD, VIEW + 106); const tw = ctx.measureText(face(at)).width;
     ctx.strokeStyle = '#8b90a3'; ctx.lineWidth = 6; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(PAD + tw + 20, VIEW + 66); ctx.lineTo(PAD + tw + 32, VIEW + 79); ctx.lineTo(PAD + tw + 44, VIEW + 66); ctx.stroke(); lay(tw + 60);
     font(30); if (live) { ctx.fillStyle = '#ffe500'; ctx.fillText('いま', PAD + tw + 62, VIEW + 104); }
     // だれ: 押すと、その人の窓がぜんぶつく
     font(30); let x = W - PAD; for (const c of [...d.who].reverse()) { const name = WHO[c].n, wide = ctx.measureText(name).width + 52; x -= wide; pill(x, VIEW + 42, wide, 72, name, () => go(at, { near: false, who: who === c && !near ? '' : c, live }), [WHO[c].c, '#1b1526']); x -= 10; }
     font(44); ctx.fillStyle = '#ffffff'; ctx.textBaseline = 'alphabetic'; const ls = lines(d.text); ls.forEach((l, i) => ctx.fillText(l, PAD + (/^[「（]/.test(l) ? -8 : 0), VIEW + (ls.length > 1 ? 182 : 208) + i * 62));
-    const y = H - 114, h = 88, mine = own(main), next = mine.find((m) => m > at) ?? mine[0];
-    font(40); pill(PAD, y, 92, h, '‹', () => go(at - 1, { near: true })); pill(PAD + 102, y, 92, h, '›', () => go(at + 1, { near: true }));
-    font(29); pill(PAD + 206, y, 288, h, `つぎの出番 ${mine.indexOf(at) + 1}/${mine.length}`, () => go(next, { near: true, who: main }));
-    pill(PAD + 506, y, 200, h, near ? 'ぜんぶの窓' : '窓を見る', () => go(at, { near: !near, who: near ? '' : who, live }));
+    const y = H - 114, h = 88;
+    font(40); pill(PAD, y, 92, h, '‹', () => turn(-1)); pill(PAD + 102, y, 92, h, '›', () => turn(1));
+    font(29);
+    if (day) {
+      const last = day.i + 1 === day.mine.length;
+      pill(PAD + 206, y, 288, h, `${day.run ? 'とめる' : 'つづける'}　${day.i + 1}/${day.mine.length}`, () => (day.run ? (day.run = false) : near && !(last && day.t > 0) ? (day.run = true) : step(day.i, true)), [WHO[day.who].c, '#1b1526']);
+    } else pill(PAD + 206, y, 288, h, `▶ ${short(main)}の1日`, () => watch(main), [w.c, '#1b1526']);
+    pill(PAD + 506, y, 200, h, near ? 'ぜんぶの窓' : '窓を見る', () => { if (day) { near = !near; day.run = false; fly(); } else go(at, { near: !near, who: near ? '' : who, live }); });
     pill(PAD + 718, y, 122, h, 'いま', () => go(clock().m, { near: true, who: '', live: true }), live ? ['#2b2f3f', '#8b90a3'] : ['#ffe500', '#14161f']);
     void L; void t;
+  }
+  /** 1日が終わったところ: 糸がぜんぶ見える。会った人のうちの1人の1日へ、つづけて行ける */
+  function curtain() {
+    const k = day.who, n = day.mine.length, next = nextOf(k), y = H - 114, h = 88; buttons.length = 0; time.style.cssText = laid = 'display:none';
+    ctx.fillStyle = '#14161f'; ctx.fillRect(0, VIEW, W, H - VIEW); ctx.fillStyle = WHO[k].c; ctx.fillRect(0, VIEW, W, 8);
+    ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#ffffff'; font(58, 800); ctx.fillText(`${WHO[k].n}の1日`, PAD, VIEW + 92);
+    font(36); ctx.fillStyle = '#c4c8d6'; ctx.fillText(`${face(day.mine[0])}から${face(day.mine[n - 1])}まで、${n}の窓にいました。`, PAD, VIEW + 158);
+    const all = met(k).map(short); let who = all.join('・'); while (ctx.measureText(`同じ窓にいたのは ${who}`).width > W - PAD * 2) { all.pop(); who = `${all.join('・')} ほか`; }
+    ctx.fillText(all.length ? `同じ窓にいたのは ${who}` : 'だれとも、同じ窓にいませんでした。', PAD, VIEW + 214);
+    font(29); pill(PAD, y, 190, h, 'もう1回', () => watch(k));
+    font(32); pill(PAD + 202, y, 504, h, `▶ つぎは ${short(next)}の1日`, () => watch(next), [WHO[next].c, '#1b1526']);
+    font(29); pill(PAD + 718, y, 122, h, 'いま', () => go(clock().m, { near: true, who: '', live: true }), ['#ffe500', '#14161f']);
   }
 
   function draw() {
@@ -189,6 +224,7 @@
         ctx.fillStyle = m === at ? '#fffbe0' : mine ? (who ? c : mix(L.dark, c, 0.62)) : L.dark; ctx.fillRect(p.x + 3, p.y + 2.4, CW - 6, CH - 5);
         if (mine && (who || (m * 31) % 5 < 3)) { ctx.fillStyle = 'rgba(20,14,30,.5)'; const hh = 4 + ((m * 13) % 4); ctx.fillRect(p.x + 7 + ((m * 7) % 9), p.y + CH - 2.6 - hh, 3.4, hh); }
       }
+      if (day) thread(false);
       const p = place(at); ctx.strokeStyle = '#ffe500'; ctx.lineWidth = 3 / Math.sqrt(cam.z); ctx.strokeRect(p.x + 0.5, p.y, CW - 1, CH);
       if (!calm && !goal) { const u = (t % 1.6) / 1.6; ctx.globalAlpha = 1 - u; ctx.strokeRect(p.x - u * 14, p.y - u * 14, CW + u * 28, CH + u * 28); ctx.globalAlpha = 1; }
     }
@@ -197,15 +233,31 @@
       for (let r = Math.max(0, Math.floor((cam.y - hh - Y0) / CH)); r <= Math.min(47, Math.ceil((cam.y + hh - Y0) / CH)); r++) for (let c = Math.max(0, Math.floor((cam.x - hw - X0) / CW)); c <= Math.min(29, Math.ceil((cam.x + hw - X0) / CW)); c++) {
         const m = r * 30 + c; ctx.fillStyle = L.wall; ctx.fillRect(X0 + c * CW, Y0 + r * CH, CW + 0.05, CH + 0.05); closeWindow(m, L, m === at || (!!who && DAY[m].who.includes(who)), t);
       }
+      if (day) thread(true);
       ctx.globalAlpha = 1;
     }
     ctx.restore(); panel(L, t);
+  }
+
+  /** 1日の糸: いた窓から、つぎにいた窓へ。近くで見るときは、窓のうしろを通る */
+  function thread(close) {
+    const pts = day.mine.map((m) => { const p = place(m); return { x: p.x + CW / 2, y: p.y + CH / 2 }; }), n = pts.length - 1;
+    const upto = day.end ? (still || calm ? n : Math.min(1, day.t / 3.2) * n) : Math.max(0, day.i - 1 + (goal && near ? gone : 1));
+    ctx.save(); ctx.lineCap = ctx.lineJoin = 'round';
+    if (close) { ctx.beginPath(); ctx.rect(X0 - 200, Y0 - 200, CW * COLS + 400, CH * 48 + 400); const k = CW / 760, c0 = Math.floor((cam.x - X0) / CW), r0 = Math.floor((cam.y - Y0) / CH), wide = Math.ceil(W / cam.z / CW) + 1; for (let r = r0 - wide; r <= r0 + wide; r++) for (let c = c0 - wide; c <= c0 + wide; c++) if (c >= 0 && c < COLS && r >= 0 && r < 48) ctx.rect(X0 + c * CW + 74 * k, Y0 + r * CH + 26 * k, 612 * k, 362 * k); ctx.clip('evenodd'); }
+    ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 0; i < upto; i++) {
+      const a = pts[i], b = pts[i + 1], far = Math.hypot(b.x - a.x, b.y - a.y), u = Math.min(1, upto - i), q = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + Math.min(26, far * 0.14) }, c = { x: a.x + (q.x - a.x) * u, y: a.y + (q.y - a.y) * u }, d = { x: q.x + (b.x - q.x) * u, y: q.y + (b.y - q.y) * u };
+      ctx.quadraticCurveTo(c.x, c.y, c.x + (d.x - c.x) * u, c.y + (d.y - c.y) * u);
+    }
+    const w = Math.max(0.3, 3.4 / Math.sqrt(cam.z)); ctx.strokeStyle = 'rgba(20,14,30,.55)'; ctx.lineWidth = w * 2.1; ctx.stroke(); ctx.strokeStyle = WHO[day.who].c; ctx.lineWidth = w; ctx.stroke(); ctx.restore();
   }
 
   let drawn = 0;
   function frame(ms) {
     requestAnimationFrame(frame); const dt = Math.min(0.05, (ms - last) / 1000); last = ms; if (document.hidden) return;
     if (live && !hold) { const m = clock().m; if (m !== at) { at = m; who = ''; fly(); tell(); } }
+    if (day && !goal && !hold) { day.t += dt; if (day.run && day.t > stay()) step(day.i + 1); }
     if (goal) {
       gone = Math.min(1, gone + dt / long); const e = gone < 0.5 ? 4 * gone ** 3 : 1 - (-2 * gone + 2) ** 3 / 2, d = Math.hypot(goal.x - from.x, goal.y - from.y), dip = from.z > 20 && goal.z > 20 && d > CW * 2.5 ? Math.sin(gone * Math.PI) * Math.min(2.6, Math.log(d / CW + 1)) : 0;
       // 寄るときは、まず向かう先をまん中に入れる
@@ -219,20 +271,21 @@
   const spot = (e) => { const b = canvas.getBoundingClientRect(), k = Math.min(b.width / W, b.height / H); return { x: (e.clientX - b.left - (b.width - W * k) / 2) / k, y: (e.clientY - b.top - (b.height - H * k) / 2) / k }; };
   const under = (p) => { const x = (p.x - W / 2) / cam.z + cam.x, y = (p.y - VIEW / 2) / cam.z + cam.y, c = Math.min(29, Math.max(0, Math.floor((x - X0) / CW))), r = Math.min(47, Math.max(0, Math.floor((y - Y0) / CH))); return r * 30 + c; };
   canvas.addEventListener('pointerdown', (e) => { if (e.button) return; const p = spot(e); hold = { p, x: e.clientX, y: e.clientY, moved: false, far: !near && !goal && p.y < VIEW }; if (e.pointerType === 'mouse') canvas.setPointerCapture(e.pointerId); });
-  canvas.addEventListener('pointermove', (e) => { if (!hold) return; if (Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 9) hold.moved = true; if (hold.moved && hold.far) { const m = under(spot(e)); if (m !== at) { at = m; live = false; draw(); } } });
+  canvas.addEventListener('pointermove', (e) => { if (!hold) return; if (Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 9) hold.moved = true; if (hold.moved && hold.far) { const m = under(spot(e)); if (m !== at) { at = m; live = false; day = null; draw(); } } });
   const up = (e) => {
     if (!hold) return; const h = hold, p = spot(e), d = p.x - h.p.x; hold = null;
     if (e.type === 'pointercancel') return h.moved && h.far ? go(at) : undefined;
-    if (h.far) return go(under(p), { near: true });
-    if (h.moved && Math.abs(d) > 40) return go(at + (d < 0 ? 1 : -1), { near: true });
+    if (h.far) return visit(under(p));
+    if (h.moved && Math.abs(d) > 40) return turn(d < 0 ? 1 : -1);
     const b = buttons.find((b) => h.p.x >= b.x - 5 && h.p.x <= b.x + b.w + 5 && h.p.y >= b.y - 10 && h.p.y <= b.y + b.h + 10); if (b) return b.act();
     if (h.p.y >= VIEW || goal) return;
-    const m = under(h.p); if (m !== at) go(m, { near: true }); else { poke = secs(); if (calm) draw(); }
+    const m = under(h.p); if (m !== at) visit(m); else { poke = secs(); if (calm) draw(); }
   };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 60, ArrowUp: -60 }[e.key]; if (d) go(at + d, { near: true }); else if (e.key === 'Home' || e.key === '0') go(clock().m, { near: true, who: '', live: true }); else if (e.key === ' ' || e.key === 'Enter') go(at, { near: !near, live }); else return; e.preventDefault(); });
+  canvas.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 60, ArrowUp: -60 }[e.key]; if (d && day) turn(Math.sign(d)); else if (d) go(at + d, { near: true }); else if (day && !day.end && e.key === ' ') day.run = !day.run; else if (e.key === 'Home' || e.key === '0') go(clock().m, { near: true, who: '', live: true }); else if (e.key === ' ' || e.key === 'Enter') go(at, { near: !near, live }); else return; e.preventDefault(); });
 
   if (q.has('who')) { who = q.get('who'); }
+  if (q.has('day') && WHO[q.get('day')]) { watch(q.get('day')); if (q.has('i')) step(Number(q.get('i')), !still); cam = goal ?? cam; goal = null; }
   draw(); tell();
   if (!still) { requestAnimationFrame(frame); if (!calm) setTimeout(() => { if (!near && !hold && !goal) { near = true; fly(); } }, 1700); }
 })();

@@ -155,7 +155,7 @@ const ogImage = new URL(image ?? joinBase(base, pageCard), Astro.site).href;
         </nav>
         {note && <div class="band-ink footer-note"><NoteForm page={note} foot /></div>}
         <div class="footer-end">
-          <p class="footer-say">ここにあるものは、<mark class="nw">ぜんぶAIが作りました。</mark></p>
+          <p class="footer-say">ここにあるものは、<span class="nw">ぜんぶAIが作りました。</span></p>
           <p class="footer-copy">&copy; {new Date().getFullYear()} {SITE_NAME}</p>
         </div>
       </div>
