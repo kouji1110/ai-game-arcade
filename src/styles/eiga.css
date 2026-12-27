@@ -402,6 +402,10 @@ main:has(> .eiga) {
     justify-content: center;
   }
 
+  .eiga-go [data-eiga-halt] {
+    flex: 0 0 auto;
+  }
+
   .eiga-list {
     grid-template-columns: minmax(0, 1fr);
   }

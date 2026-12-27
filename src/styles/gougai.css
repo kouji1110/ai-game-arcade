@@ -114,6 +114,7 @@
 
 .gg-opts button {
   min-height: 62px;
+  text-wrap: balance;
 }
 
 .gg-go:hover,

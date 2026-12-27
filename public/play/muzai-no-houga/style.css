@@ -123,6 +123,10 @@ b.nb { font-weight: 800; white-space: nowrap; }
 .words .do b:not(.nb) { display: inline-block; color: #a11a0e; font-weight: 800; }
 .proofs { margin-top: 8px; padding: 8px 10px; background: var(--washi); list-style: none; display: grid; gap: 3px; font-size: 14px; line-height: 1.4; }
 .proofs li { padding-left: 3.6em; text-indent: -3.6em; }
+/* はなれた人と裁判: いいわけを書く紙 */
+.iiwake, .hand { display: block; width: 100%; margin: 10px 0 6px; padding: 12px 14px; border: 0; border-radius: 3px; background: var(--washi); color: var(--ink); font: inherit; font-size: 18px; line-height: 1.5; resize: none; user-select: text; -webkit-user-select: text; touch-action: pan-y; }
+.iiwake:focus { outline: 3px solid var(--ink); }
+.hand { font-size: 16px; }
 .ask { margin-top: 8px; min-height: 44px; padding: 8px 14px; border-radius: 3px; background: var(--deep); font-size: 15px; font-weight: 700; text-align: left; }
 .pts { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; list-style: none; font-size: 15px; font-weight: 700; }
 .pts li { padding: 3px 10px; border-radius: 3px; background: var(--washi); }

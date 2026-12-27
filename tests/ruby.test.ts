@@ -32,4 +32,12 @@ describe('rubyParts', () => {
   it('falls back to plain text when the reading adds nothing', () => {
     expect(rubyParts('おはじき', 'おはじき')).toEqual([{ text: 'おはじき' }]);
   });
+  it('never puts a reading over kana, nor a mark or a space above', () => {
+    for (const [title, kana] of [['この足、だれの？', 'このあし　だれの'], ['のり巻きがこっちを見ている', 'のりまきが　こっちを　みている'], ['しりとりが、おわらない', 'しりとりが　おわらない'], ['1杯めはうすい', 'いっぱいめは　うすい']] as const) {
+      for (const part of rubyParts(title, kana)) if (part.rt !== undefined) {
+        expect(part.text, title).not.toMatch(/[ぁ-んァ-ヶ]/);
+        expect(part.rt, title).toMatch(/^[ぁ-んァ-ヶー]+$/);
+      }
+    }
+  });
 });

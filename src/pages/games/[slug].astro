@@ -87,6 +87,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
           title={title}
           allow="fullscreen; autoplay; gamepad"
           allowfullscreen></iframe>
+        <noscript><p style="padding: 24px">このゲームは JavaScript で動いています。ブラウザの設定で、オンにすると遊べます。</p></noscript>
       </div>
       {/* 今日の問題を解き終えた直後に、何人目かをゲームの上に出す (see onPage below). */}
       <p class="solved-note" data-solved-note role="status" hidden></p>
@@ -192,7 +193,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
   import { shutOutside } from '../../lib/modal';
   import { parseRecord, recordKey } from '../../lib/records';
   import { askHash, whatOfRecord } from '../../lib/shinbun/gougai-what';
-  import { parseResultImage, parseResultMessage, startsNextRound, shareBody, shareLabel, sharePreview, shareText } from '../../lib/share';
+  import { parseResultHash, parseResultImage, parseResultMessage, startsNextRound, shareBody, shareLabel, sharePreview, shareText } from '../../lib/share';
   import { CARD_H, CARD_W, cardBody, cardFileName, drawShareCard } from '../../lib/share-card';
   import { DAILY_GAMES, dailyKey, dailyPick, parseDays, shiftYmd } from '../../lib/daily';
   import { addMark, compareLine, markBefore, markOf, markText, parseDayMark, parseMarks, weekCells } from '../../lib/day-marks';
@@ -453,6 +454,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
     const shareTitle = shareBtn?.dataset.title ?? '';
     let lastResult: string | null = null;
     let lastImage: string | null = null;
+    let lastHash = '';
     const currentRecord = () => {
       try {
         return parseRecord(localStorage.getItem(recordKey(shareSlug)))?.label ?? null;
@@ -466,7 +468,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
     const letterInput = () => {
       const input = shareInput();
       const letter = lastResult ? tomo.letter() : null;
-      if (!letter) return input;
+      if (!letter) return lastResult ? { ...input, url: input.url + lastHash } : input;
       // An answer is short: what was got, and how it stands beside the friend's.
       const got = tomo.reply?.hidden === false ? lastResult!.split('\n').slice(0, 2).join('\n') : lastResult;
       return { ...input, url: input.url + letter.hash, result: `${got}\n${letter.line}` };
@@ -916,6 +918,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       if (!text) return;
       lastResult = text;
       lastImage = parseResultImage(event.data);
+      lastHash = parseResultHash(event.data);
       const verdict = tomo.round(event.data);
       if (verdict) showSolved(verdict.say, true);
       if (playSend) playSend.textContent = verdict ? '返事を送る' : tomo.letter() ? '挑戦状を送る' : '結果を送る';

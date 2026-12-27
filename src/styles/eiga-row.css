@@ -170,3 +170,7 @@
     transition: none !important;
   }
 }
+
+.eiga.is-halted .eiga-row * {
+  animation-play-state: paused !important;
+}

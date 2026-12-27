@@ -195,6 +195,7 @@
 }
 
 .bg-now b {
+  white-space: nowrap;
   writing-mode: vertical-rl;
   padding: 5px 2px;
   background: var(--on-hi);

@@ -24,6 +24,8 @@
   let toastTimer = 0;
 
   const day = () => DAYS[st.day];
+  /** 12月31日 → 1231。送ったリンクに入っているので、変えない */
+  const dayCode = (d) => d.date.match(/\d+/g).map((n) => n.padStart(2, '0')).join('');
   const here = () => day().stops[st.at];
   const out = () => {
     const o = new Array(N).fill(0);
@@ -304,8 +306,8 @@
     );
     Store.publishRecord();
     const how = st.backs ? st.backs + '回もどって、' : '1回ももどらずに、';
-    const text = ['おつりぴったり「財布ひとつで年を越す」', d.date + '「' + d.title + '」', how + '小銭' + n + '枚で帰ってきた' + (top ? '（いちばん少ない）' : '')].join('\n');
-    Store.postResult(text, { memo: { date: d.date, stops: d.stops.map((p) => p.name), n } });
+    const text = ['おつりぴったり「財布ひとつで年を越す」', d.date + '「' + d.title + '」', how + '小銭' + n + '枚で帰ってきた' + (top ? '（いちばん少ない）' : ''), '朝の財布は同じです。あなたは帰ってこられますか？'].join('\n');
+    Store.postResult(text, { memo: { date: d.date, stops: d.stops.map((p) => p.name), n } }, '#saifu-hitotsu-de=' + dayCode(d));
   }
 
   // ---- ヒント: まず、まだ行けるか。次に、ここでの払い方を1つ ----
@@ -379,7 +381,7 @@
     Snd.toggle();
     soundIcon();
   }
-  const quit = () => root.location.replace('index.html');
+  const quit = () => root.location.replace('index.html#home');
 
   for (let i = 0; i < N; i++) {
     const b = V.pile(i);
@@ -424,6 +426,8 @@
     }
   });
   soundIcon();
+  // 友だちが送ってきた日があれば、そこから
+  const sent = DAYS.findIndex((d) => '#' + dayCode(d) === root.location.hash);
   const next = DAYS.findIndex((_, k) => !solved(k));
-  start(next < 0 ? 0 : next);
+  start(sent >= 0 ? sent : next < 0 ? 0 : next);
 })(window);

@@ -5,7 +5,7 @@ const base = import.meta.env.BASE_URL;
 ---
 
 <header class="kb">
-  <p>広告なし<span>お金のかかるものなし</span><span>知らない人とのやりとりなし</span></p>
+  <p>広告なし<span>お金のかかるものなし</span><span>知らない人との<wbr />やりとりなし</span></p>
   <a href={base} data-kids-out draggable="false"><i aria-hidden="true"></i><b>{SITE_NAME}へ</b><small data-kids-say>おとなが長く押す</small></a>
 </header>
 
@@ -64,6 +64,7 @@ const base = import.meta.env.BASE_URL;
   .kb span {
     display: inline-block;
     margin-left: 1em;
+    word-break: keep-all;
   }
 
   .kb a {

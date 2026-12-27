@@ -52,6 +52,8 @@ export function openCinema(house: HTMLElement, signal: AbortSignal): void {
   let shotOn = '';
   let seen = false;
   let frame = 0;
+  /** 「絵を止める」: the picture stands and the row sits still; only the times go on. */
+  let halted = false;
   let drawn = 0;
 
   const row = (start: number) => {
@@ -163,7 +165,7 @@ export function openCinema(house: HTMLElement, signal: AbortSignal): void {
   };
   const roll = () => {
     cancelAnimationFrame(frame);
-    if (seen && !document.hidden && !calm) frame = requestAnimationFrame(step);
+    if (seen && !document.hidden && !calm && !halted) frame = requestAnimationFrame(step);
   };
   const look = new IntersectionObserver(([e]) => {
     seen = e!.isIntersecting;
@@ -188,6 +190,14 @@ export function openCinema(house: HTMLElement, signal: AbortSignal): void {
       else a.href = `${films[on.next.index]!.href}#t=0`; // 「待たずに見る」 plays from the start
     }, { capture: true });
   }
+  const halt = $<HTMLButtonElement>('halt');
+  halt.hidden = calm;
+  halt.addEventListener('click', () => {
+    halted = !halted;
+    halt.textContent = halted ? '絵を動かす' : '絵を止める';
+    house.classList.toggle('is-halted', halted);
+    roll();
+  }, { signal });
   announce(now());
   house.classList.add('is-known');
   const size = new ResizeObserver(fit);

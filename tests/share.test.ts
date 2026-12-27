@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SAME_ROUND_MS, startsNextRound, parseResultImage, parseResultMessage, shareLabel, sharePreview, shareText } from '../src/lib/share';
+import { SAME_ROUND_MS, startsNextRound, parseResultHash, parseResultImage, parseResultMessage, shareLabel, sharePreview, shareText } from '../src/lib/share';
 
 describe('share', () => {
   it('accepts a result message for this game only', () => {
@@ -48,5 +48,9 @@ describe('startsNextRound', () => {
   it('does not count keys that only move focus or close', () => {
     for (const key of ['Tab', 'Escape', 'Shift']) expect(startsNextRound(0, 10_000, key)).toBe(false);
     expect(startsNextRound(0, 10_000, ' ')).toBe(true);
+  });
+  it('takes a place to begin from a game, and nothing that could be anything else', () => {
+    expect(parseResultHash({ hash: '#saifu-hitotsu-de=1231' })).toBe('#saifu-hitotsu-de=1231');
+    for (const hash of [undefined, 5, '', '1231', '#kyou', '#a=1231', '#saifu=12 31', '#saifu=<b>12', `#saifu=${'1'.repeat(30)}`]) expect(parseResultHash({ hash })).toBe('');
   });
 });

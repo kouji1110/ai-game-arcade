@@ -87,7 +87,7 @@ export function initJikkaShiori(signal: AbortSignal): void {
 
     () => `<h2>だれが来ますか<small>${state.people.length}人</small></h2>
       ${state.people.length < MOST_PEOPLE
-        ? `<div class="ks-chips">${KINDS.map((k) => `<button type="button" data-do="+person.${k}.">＋${KIND_NAME[k]}</button>`).join('')}${[['おばあちゃん', 'ah'], ['おじいちゃん', 'ah'], ['お母さん', 'a'], ['お父さん', 'a'], ['姉', 'a'], ['兄', 'a'], ['妹', 'a'], ['弟', 'a']]
+        ? `<div class="ks-chips">${KINDS.map((k) => `<button type="button" data-do="+person.${k}.">＋${KIND_NAME[k]}</button>`).join('')}${[['おばあちゃん', 'ah'], ['おじいちゃん', 'ah'], ['お母さん', 'a'], ['お父さん', 'a'], ['姉', 'a'], ['兄', 'a'], ['妹', 'a'], ['弟', 'a'], ['娘', 'a'], ['息子', 'a'], ['孫', 'k']]
             .map(([n, k]) => `<button type="button" data-do="+person.${k}.${n}"${state.people.some((p) => p.name === n) ? ' disabled' : ''}>${n}</button>`).join('')}</div>`
         : '<p>16人まで書けます。</p>'}
       <ul class="ks-rows">${state.people
@@ -390,7 +390,7 @@ export function initJikkaShiori(signal: AbortSignal): void {
     if ((blank || !state.people.length) && !warned) {
       warned = true;
       go(1);
-      return blank ? `名前のない人が${blank}人います。このままでよければ、もう一度押してください。` : 'まだだれも書いてありません。このままでよければ、もう一度押してください。';
+      return blank ? `まだ送っていません。名前のない人が${blank}人います。このままでよければ、もう一度押してください。` : 'まだ送っていません。だれも書いてありません。このままでよければ、もう一度押してください。';
     }
     const s = cleaned();
     const url = `${location.origin}${location.pathname}#${encode(s)}`;

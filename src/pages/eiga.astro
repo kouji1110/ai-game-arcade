@@ -53,6 +53,7 @@ const ROW = [
         <div class="eiga-go">
           <a class="btn btn-hi" href={filmPath(base, all[0].slug)} data-eiga-here>見る</a>
           <a class="btn btn-quiet" href={`${filmPath(base, all[0].slug)}#t=0`} data-eiga-first hidden>はじめから</a>
+          <button type="button" class="btn btn-quiet" data-eiga-halt hidden>絵を止める</button>
         </div>
       </div>
       <svg class="eiga-row" viewBox="0 -30 1200 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true">

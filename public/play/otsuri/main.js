@@ -494,6 +494,12 @@
     if (e.key === ' ' && !chosenButton()) e.preventDefault();
   }
 
+  // 友だちから「財布ひとつ」の1日がとどいたら、その日へ（#home は、そこから帰ってきたとき）
+  try {
+    const sent = root.location.hash === '#home' ? null : /^#saifu-hitotsu-de=(\d{4})$/.exec(root.location.hash || root.parent.location.hash);
+    if (sent) return root.location.replace('saki.html#' + sent[1]);
+  } catch (e) {}
+
   // ---- はじめる ----
   Play.init(hooks);
   $('b-daily').addEventListener('click', () => begin(startDaily, '今日の5問'));

@@ -1,4 +1,5 @@
 import { CASES, QUESTIONS, SAMPLE } from './cases.js';
+import { hanareta } from './hanareta.js';
 import { MAX, MIN, askerOf, dealLap, defendantOf, ending, pickCase, points, ranking, shuffle, verdict } from './logic.js';
 import { bearer, fit, paintRunner } from './runner.js';
 import { H, W, coatOf, judge, scene, seat } from './scenes.js';
@@ -96,7 +97,7 @@ function sheet(title, body, buttons) {
   all[0].focus({ preventScroll: true });
 }
 const rules = (then) => sheet('遊び方', '<p>1人が被告人。自分がほんとうにやったのかをスマホでこっそり見ます。</p><p>やった人はうそで切りぬける。やっていない人は、もっとはずかしい「ほんとうのこと」を話して信じてもらう。</p><p>証拠を3つ見たら、ほかの人が「せーの」で有罪か無罪かを決めます。当てたら1点。被告人は無罪の1票ごとに1点。</p>', [[then ? 'わかった' : 'とじる', then]]);
-const quit = () => (game && (game.round > 0 || game.step > 0) && !game.over ? sheet('裁判をやめますか', '<p>ここまでの点は消えます。</p>', [['つづける', null], ['やめる', home]]) : home());
+const quit = () => (game?.far ? (game.far.over ? home() : sheet('裁判をやめますか', '<p>この裁判は消えます。</p>', [['つづける', null], ['やめる', home]])) : game && (game.round > 0 || game.step > 0) && !game.over ? sheet('裁判をやめますか', '<p>ここまでの点は消えます。</p>', [['つづける', null], ['やめる', home]]) : home());
 
 /* ---------- 名前 ---------- */
 let people = 4;
@@ -132,6 +133,7 @@ function court() {
     on: { look: secret },
   });
 }
+const proofs = (c) => `<ol class="proofs">${c.proof.map((t, i) => `<li>証拠${i + 1} ${esc(t)}</li>`).join('')}</ol>`;
 function secret() {
   const { case: c, did, who } = game;
   // 事件は、本人が見たところで「見た」ことにする
@@ -140,7 +142,7 @@ function secret() {
   show({
     bar: `${san(who)}だけが見る画面`,
     stage: picture(c.id, did ? 'guilty' : 'innocent', who, c.say[did ? 0 : 1]),
-    words: `<span class="tag">${esc(c.crime)}</span><h2>${did ? 'あなたはやった' : 'あなたは、やっていない'}</h2><p>${esc(did ? c.guilty : c.innocent)}</p><ol class="proofs">${c.proof.map((t, i) => `<li>証拠${i + 1} ${esc(t)}</li>`).join('')}</ol><p class="do small">${did ? '証拠3つに合う、べつのわけを作ってください。<b>はずかしい話ほど信じてもらえます。</b>' : 'はずかしくても、ほんとうのことを話してください。<b>作り話だと思われたら、負けです。</b>'}</p>`,
+    words: `<span class="tag">${esc(c.crime)}</span><h2>${did ? 'あなたはやった' : 'あなたは、やっていない'}</h2><p>${esc(did ? c.guilty : c.innocent)}</p>${proofs(c)}<p class="do small">${did ? '証拠3つに合う、べつのわけを作ってください。<b>はずかしい話ほど信じてもらえます。</b>' : 'はずかしくても、ほんとうのことを話してください。<b>作り話だと思われたら、負けです。</b>'}</p>`,
     foot: go('ok', 'おぼえた。みんなに返す'),
     on: { ok: () => { game.step = 1; charge(); } },
   });
@@ -216,17 +218,28 @@ function soloVote() {
 function judgement() {
   const v = verdict(game.votes);
   game.verdict = v;
-  show({ bar: barText(), stage: shoji({ extra: judge(), cls: 'knock' }), words: '<h2 role="status">判決を言いわたす</h2>', foot: '', on: {} });
+  gavel(v.result, `${esc(san(game.who))}は${v.result === 'yuzai' ? '有罪' : '無罪'}`, game.solo ? 'あなたが決めました。' : `有罪${v.yuzai}票、無罪${v.muzai}票${v.yuzai === v.muzai ? '。同じ数なら無罪' : ''}。`, 'ほんとうは？ 障子をあける', truth);
+}
+/** 木づちが鳴って、判決の紙を持った人が走って出てくる */
+function gavel(result, head, line, label, next, extra = '') {
+  show({ bar: view.querySelector('.bar b').textContent, stage: shoji({ extra: judge(), cls: 'knock' }), words: '<h2 role="status">判決を言いわたす</h2>', foot: '', on: {} });
   later(1330, knock);
   later(1900, () => {
-    view.querySelector('.stage').outerHTML = bearer(v.result === 'yuzai' ? '有罪' : '無罪', { look: v.result, run: true });
-    view.querySelector('.words').innerHTML = `<h2 role="status">${esc(san(game.who))}は${v.result === 'yuzai' ? '有罪' : '無罪'}</h2><p>${game.solo ? 'あなたが決めました。' : `有罪${v.yuzai}票、無罪${v.muzai}票${v.yuzai === v.muzai ? '。同じ数なら無罪' : ''}。`}</p>`;
-    view.querySelector('.foot').innerHTML = go('open', 'ほんとうは？ 障子をあける');
-    acts = { open: truth };
+    view.querySelector('.stage').outerHTML = bearer(result === 'yuzai' ? '有罪' : '無罪', { look: result, run: true });
+    view.querySelector('.words').innerHTML = `<h2 role="status">${head}</h2><p>${esc(line)}</p>${extra}`;
+    view.querySelector('.foot').innerHTML = go('open', label);
+    acts = { open: next };
     paper();
     view.querySelector('.go').focus({ preventScroll: true });
   });
 }
+function oneMore() {
+  const done = read('done', 0) + 1;
+  write('done', done);
+  try { localStorage.setItem(`arcade:record:${SLUG}`, JSON.stringify({ label: `これまでの裁判 ${done}件`, updatedAt: Date.now() })); } catch { /* 記録なし */ }
+}
+/** 影を見せてから、障子をあける */
+const openDoors = () => requestAnimationFrame(() => later(350, () => view.querySelector('.shoji')?.classList.add('open')));
 function truth() {
   const { case: c, did, who, solo, verdict: v } = game;
   const n = solo ? 2 : game.names.length;
@@ -234,9 +247,7 @@ function truth() {
   const e = ending(v.result, did, c.sentence);
   if (!solo) {
     game.score = game.score.map((s, i) => s + got[i]);
-    const done = read('done', 0) + 1;
-    write('done', done);
-    try { localStorage.setItem(`arcade:record:${SLUG}`, JSON.stringify({ label: `これまでの裁判 ${done}件`, updatedAt: Date.now() })); } catch { /* 記録なし */ }
+    oneMore();
   }
   game.over = true;
   const right = v.result === 'yuzai' === did;
@@ -251,8 +262,7 @@ function truth() {
     on: { home, next: () => { game.round += 1; court(); }, end: result },
   });
   slide();
-  // 影を見せてから、障子をあける
-  requestAnimationFrame(() => later(350, () => view.querySelector('.shoji')?.classList.add('open')));
+  openDoors();
   post(solo ? `見本の裁判「${c.crime}」で、${right ? '見ぬいた' : 'だまされた'}。` : `「${c.crime}」の裁判。被告人の${san(who)}は有罪${v.yuzai}票・無罪${v.muzai}票で${v.result === 'yuzai' ? '有罪' : '無罪'}。ほんとうにやったかどうかは、本人に聞いてください。`);
 }
 function result() {
@@ -304,3 +314,12 @@ $('sound').addEventListener('click', () => { sound = !sound; write('sound', soun
 addEventListener('keydown', (e) => { if (['ArrowUp', 'ArrowDown', ' '].includes(e.key) && !e.target.closest?.('button, input')) e.preventDefault(); });
 soundLabel();
 home();
+/** 出た事件をおぼえる。番号なしで呼ぶと、これまでに出た事件（全部出たら、はじめから） */
+function seen(id) {
+  const used = read('used', []);
+  const list = CASES.every((c) => used.includes(c.id)) ? [] : used;
+  if (id && !list.includes(id)) write('used', [...list, id]);
+  return list;
+}
+const far = hanareta({ show, go, esc, shoji, scene, bearer, seat, svg, picture, gavel, home, proofs, slide, seen, start: (t) => { game = { far: t }; }, open: openDoors, count: oneMore });
+$('far').addEventListener('click', () => far.accused());

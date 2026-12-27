@@ -68,6 +68,23 @@ export const OPENINGS: readonly Opening[] = [
   { id: 'watashimashita-yo', ground: '#40332d', lines: ['「すみません、合宿のお金って、もうもらってましたっけ」', '渡しましたよ、とおれは言った。'] },
 ];
 
+/**
+ * まず読むなら、この3本: they stand in front of the day's book until this browser has read them (review of 2026-12-28: 「当たりが量に
+ * 埋もれている」). Chosen by what readers who knew nothing gave them, three moods, none longer than five minutes. `why` says the
+ * odd situation, at most 30 letters, and never the ending.
+ */
+export const FIRST_READS = [
+  { id: 'tokuni-nashi', why: '夫婦の血圧手帳。かくしごとをすると、数字が上がる。' },
+  { id: 'kojin-no-kansou', why: 'まくらのチラシの、小さい字だけで話が進む。笑えます。' },
+  { id: 'nanakai-de', why: 'エレベーターを降りたら、知らない人たちに拍手された。' },
+] as const;
+/** The books in the order they stand: the first reads still unread, then today's and the days after it. */
+export function standOrder(ymd: string, read: readonly string[] = []): string[] {
+  const at = openingOf(ymd);
+  const first = FIRST_READS.map((f) => f.id as string).filter((id) => !read.includes(id));
+  return [...first, ...[...OPENINGS.slice(at), ...OPENINGS.slice(0, at)].map((o) => o.id).filter((id) => !first.includes(id))];
+}
+
 /** 2026-12-24 opens on the first; after the last it begins again. */
 const FIRST_DAY = Date.UTC(2026, 11, 24);
 export function openingOf(ymd: string, n = OPENINGS.length): number {

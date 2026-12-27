@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CASES, SAMPLE } from '../public/play/muzai-no-houga/cases.js';
+import { KEY, TURN, fromHash, heard, toCode } from '../public/play/muzai-no-houga/hanareta-code.js';
 import { askerOf, dealLap, defendantOf, pickCase, points, ranking, verdict } from '../public/play/muzai-no-houga/logic.js';
 import { SCENE_IDS, scene } from '../public/play/muzai-no-houga/scenes.js';
 
@@ -53,5 +54,20 @@ describe('無罪のほうが、はずかしい', () => {
     expect(points(votes, 1, true, 4)).toEqual([1, 1, 0, 1]);
     expect(points(votes, 1, false, 4)).toEqual([0, 1, 1, 0]);
     expect(ranking(['あ', 'い', 'う'], [2, 5, 2]).map((r) => [r.name, r.place])).toEqual([['い', 1], ['あ', 2], ['う', 2]]);
+  });
+
+  it('carries a trial to somebody far away and its verdict back, in numbers only', () => {
+    for (const no of CASES.keys()) for (const did of [true, false]) for (const vote of [null, 'yuzai', 'muzai'] as const) for (const salt of [0, 77, 1295]) {
+      const code = toCode({ no, did, vote, salt });
+      expect(code).toMatch(/^[0-9a-z]{6}$/);
+      expect(fromHash(KEY + code, CASES.length)).toEqual({ no, did, vote, salt });
+    }
+    expect(fromHash(KEY + TURN, CASES.length)).toEqual({ turn: true });
+    for (const bad of ['', '#', KEY, `${KEY}zzzzzz`, `${KEY}02i1gy`, '#tomo=1234']) expect(fromHash(bad, CASES.length), bad).toBeNull();
+    expect(heard('yuzai', true, 'おじぎをすること。').tail).toMatch(/^刑: おじぎをすること。/);
+  });
+
+  it('keeps the numbers of the cases in links already sent: new ones go at the end', () => {
+    expect(CASES.slice(0, 15).map((c) => c.id).join(' ')).toBe('purin inu taiju shoji kao saboten tokei yuki souji kasa denwa kami koori curtain mochi');
   });
 });

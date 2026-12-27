@@ -2,7 +2,7 @@
 /** 立ち読み: the top of /stories/. One book a window, open at its first words; another stands in front every day. */
 import type { CollectionEntry } from 'astro:content';
 import { jstDay } from '../lib/dates';
-import { OPENINGS, inkOn, openingOf } from '../lib/openings';
+import { FIRST_READS, OPENINGS, inkOn, standOrder } from '../lib/openings';
 import { coverPath, storyPath } from '../lib/paths';
 import { pic } from '../lib/pic';
 import { countChars, readingMinutes, storyLength, type ShelfEntry } from '../lib/stories';
@@ -14,7 +14,6 @@ interface Props {
 const { shelf } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const today = jstDay(new Date());
-const first = openingOf(today);
 const books = OPENINGS.flatMap((opening) => {
   const entry = shelf.find((e) => (e.kind === 'story' ? e.story.id : e.episodes[0]?.id) === opening.id);
   if (!entry) return [];
@@ -25,14 +24,15 @@ const books = OPENINGS.flatMap((opening) => {
     facts: serial ? `連載・全${entry.episodes.length}話・約${readingMinutes(entry.episodes.reduce((n, e) => n + countChars(e.body ?? ''), 0))}分` : `${storyLength(entry.story).minutes}分・${entry.story.data.genre}`,
   }];
 });
-const row = [...books.slice(first), ...books.slice(0, first)];
+const row = standOrder(today).flatMap((id) => books.find((b) => b.id === id) ?? []);
+const whyOf = (id: string) => FIRST_READS.find((f) => f.id === id)?.why;
 ---
 
-<section class="ss" aria-label="書き出しでえらぶ" data-stand data-day={today}>
+<section class="ss" aria-label="書き出しでえらぶ" data-stand>
   <ol class="ss-row" data-stand-row tabindex="-1">
     {
       row.map((book, i) => (
-        <li class={`ss-${inkOn(book.ground)}`} style={`--g: ${book.ground}`} data-n={OPENINGS.findIndex((o) => o.id === book.id)} data-id={book.id}>
+        <li class={`ss-${inkOn(book.ground)}`} style={`--g: ${book.ground}`} data-id={book.id}>
           <a href={storyPath(base, book.id)}>
             <span class:list={['ss-words', { 'is-few': book.lines.join('').length <= 45 }]}>
               {book.lines.map((line) => (
@@ -41,8 +41,10 @@ const row = [...books.slice(first), ...books.slice(0, first)];
             </span>
             <img {...pic(coverPath(base, book.id), 118, 330)} alt="" width="400" height="600" loading={i ? 'lazy' : 'eager'} decoding="async" />
             <span class="ss-name">
+              {whyOf(book.id) && <span class="ss-first">まず読むなら</span>}
               <strong>{titleParts(book.title).map((part) => <span>{part}</span>)}</strong>
               <small>{book.facts}</small>
+              {whyOf(book.id) && <span class="ss-why">{whyOf(book.id)}</span>}
               <span class="btn btn-hi">この話を読む</span>
             </span>
           </a>
@@ -59,7 +61,8 @@ const row = [...books.slice(first), ...books.slice(0, first)];
 <script>
   import { onPage } from '../lib/page-life';
   import { jstDay } from '../lib/dates';
-  import { openingOf } from '../lib/openings';
+  import { standOrder } from '../lib/openings';
+  import { SHIORI_KEY, parseShiori } from '../lib/shiori';
 
   onPage('story-stand', (signal) => {
     const stand = document.querySelector<HTMLElement>('[data-stand]');
@@ -67,12 +70,16 @@ const row = [...books.slice(first), ...books.slice(0, first)];
     const turn = stand?.querySelector<HTMLElement>('[data-stand-turn]');
     if (!stand || !row || !turn) return;
 
-    // The page was built yesterday: put today's book in front.
-    const today = jstDay(new Date());
-    if (stand.dataset.day !== today) {
-      const at = [...row.children].findIndex((li) => (li as HTMLElement).dataset.n === String(openingOf(today)));
-      if (at > 0) row.append(...[...row.children].slice(0, at));
-      stand.dataset.day = today;
+    // The page was built yesterday, for somebody who has read nothing: today's book, and the first reads that are still unread.
+    let read: string[] = [];
+    try {
+      read = Object.entries(parseShiori(localStorage.getItem(SHIORI_KEY))).flatMap(([id, e]) => (e.done ? [id] : []));
+    } catch { /* nothing read, then */ }
+    const before = [...row.children] as HTMLElement[];
+    const order = standOrder(jstDay(new Date()), read);
+    for (const li of before) li.classList.toggle('is-read', read.includes(li.dataset.id!));
+    if (order.some((id, i) => before[i]?.dataset.id !== id)) {
+      row.append(...order.flatMap((id) => before.find((li) => li.dataset.id === id) ?? []));
       // The row would stay with the book it was snapped to, wherever that went.
       void row.offsetWidth;
       row.scrollLeft = 0;

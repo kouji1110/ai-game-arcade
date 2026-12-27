@@ -6,7 +6,7 @@
 export const HEN = [
   'gallery/neko-no-ue/',
   'games/jidou-door/',
-  'log/mae-ato/',
+  'games/uchidokoro/',
   'games/norimaki/',
   'stories/tate-wa-otto/',
   'gallery/me-wo-tsuburu/',

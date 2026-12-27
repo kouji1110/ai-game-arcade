@@ -7,7 +7,9 @@ export interface RubyPart {
 /** Katakana as hiragana, so 「メモ」 in a title meets 「めも」 in its reading. */
 const hira = (t: string) => t.replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
 
-const KANA_RUN = /[\u3041-\u309f\u30a0-\u30ffー]+/g;
+/** Marks stand by themselves too: the reading has a space there, or nothing (「この足、だれの？」 put 「だれの」 over だれの). */
+const KANA_RUN = /[\u3041-\u309f\u30a0-\u30ffー]+|[、。？！ 　]+/g;
+const MARKS = /^[、。？！ 　]+$/;
 
 /**
  * Split a title into ruby parts, using every kana run in the title as an anchor in the reading:
@@ -25,8 +27,10 @@ function anchoredParts(title: string, kana: string): RubyPart[] | null {
   if (last < title.length) runs.push({ text: title.slice(last), kana: false });
   if (!runs.some((r) => r.kana) || !runs.some((r) => !r.kana)) return null;
   const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const re = new RegExp('^' + runs.map((r) => (r.kana ? esc(hira(r.text)) : '(.+?)')).join('') + '$');
-  const m = re.exec(hira(kana));
+  const re = new RegExp('^' + runs.map((r, i) => (MARKS.test(r.text) ? '' : r.kana ? esc(hira(r.text)) : '(.+?)')).join('') + '$');
+  // Between two pieces of kanji a mark would not tell where one reading ends.
+  if (runs.some((r, i) => MARKS.test(r.text) && runs[i - 1]?.kana === false && runs[i + 1]?.kana === false)) return null;
+  const m = re.exec(hira(kana).replace(/[\s　]/g, ''));
   if (!m) return null;
   let g = 1;
   return runs.map((r) => (r.kana ? { text: r.text } : { text: r.text, rt: m[g++] }));
@@ -39,7 +43,8 @@ function anchoredParts(title: string, kana: string): RubyPart[] | null {
  */
 export function rubyParts(title: string, kana: string): RubyPart[] {
   // Kana needs no reading, katakana included (「ダイヤ」).
-  if (hira(title) === hira(kana)) return [{ text: title }];
+  const bare = (t: string) => hira(t).replace(/[、。？！\s　]/g, '');
+  if (bare(title) === bare(kana)) return [{ text: title }];
   const anchored = anchoredParts(title, kana);
   if (anchored) return anchored;
   let head = 0;

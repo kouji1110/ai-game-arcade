@@ -43,6 +43,7 @@
 .ss-row li {
   flex: 0 0 calc(100% - var(--peek));
   scroll-snap-align: start;
+  overflow: clip;
   background: var(--g);
 }
 
@@ -144,6 +145,28 @@
 .ss-name small {
   font-size: var(--fs-base);
   font-weight: 700;
+}
+
+/* まず読むなら: the three to begin with, until they are read. */
+.ss-first {
+  padding: 3px 12px;
+  border-radius: var(--r-pill);
+  background: var(--t);
+  color: var(--g);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.ss-why {
+  flex-basis: 100%;
+  font-size: var(--fs-md);
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.is-read .ss-first,
+.is-read .ss-why {
+  display: none;
 }
 
 .ss-name .btn {
@@ -248,6 +271,10 @@
     font-size: var(--fs-sm);
   }
 
+  .ss-why {
+    font-size: var(--fs-sm);
+  }
+
   .ss-name .btn {
     margin: 6px 0 0;
   }
@@ -265,6 +292,37 @@
 
   .ss-words.is-few {
     font-size: var(--fs-xl);
+  }
+
+  /* The reason takes two or three lines more. */
+  .ss-row li:not(.is-read):has(.ss-why) a {
+    row-gap: 10px;
+    padding-block: 16px 14px;
+  }
+
+  .ss-row li:not(.is-read):has(.ss-why) .ss-words {
+    font-size: var(--fs-md);
+    line-height: 1.7;
+  }
+}
+
+/* 文字を大きく: what stands under the words grows, and the page is no longer. */
+@media (max-width: 760px) {
+  html[data-text='large'] .ss-words,
+  html[data-text='large'] .ss-words.is-few {
+    font-size: var(--fs-md);
+    line-height: 1.7;
+  }
+
+  html[data-text='large'] .ss-row a {
+    height: clamp(520px, 100svh - 220px, 660px);
+  }
+}
+
+@media (max-width: 760px) and (max-height: 700px) {
+  html[data-text='large'] .ss-row li:not(.is-read):has(.ss-why) .ss-words {
+    font-size: var(--fs-base);
+    line-height: 1.6;
   }
 }
 
