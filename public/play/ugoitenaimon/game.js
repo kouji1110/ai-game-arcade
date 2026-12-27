@@ -274,7 +274,7 @@ function strip() {
       return `<path d="M8 ${y}H${at.at(-1).toFixed(1)}" stroke="rgba(255,240,207,.28)" stroke-width="1.5"/>${at.map((q, j) => `<circle cx="${q.toFixed(1)}" cy="${y}" r="${j === 9 ? 5 : 3.2}" fill="${j === 9 ? SUN : CREAM}"/>`).join('')}${who}`;
     })
     .join('');
-  return `<svg viewBox="0 0 390 ${rows.length * H + 2}" role="img" aria-label="あなたの、だるまさんがころんだの リズム。1段が1回">${dots}</svg><p class="key">点の ならびが、あなたの 言い方。つかまえた子は 右に</p>`;
+  return `<svg viewBox="0 0 390 ${rows.length * H + 2}" role="img" aria-label="あなたの、だるまさんがころんだの リズム。1段が1回">${dots}</svg><p class="key">1だんが 1回ぶん。点は、1字ずつ 言った ところ。右は つかまえた子</p>`;
 }
 function report(n, all) {
   try {

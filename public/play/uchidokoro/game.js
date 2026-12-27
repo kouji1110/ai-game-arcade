@@ -109,6 +109,9 @@ function start(i) {
   drawCards();
   show('wait');
   talk('', i === 0 && !countFound(log) ? '字と字のあいだを押して「、」を1つ。正しい読みも、へんな読みも、ぜんぶ見つけてください。' : 'どこに打ちますか？');
+  // 押したボタンは消えたので、キーボードの人のいる場所を、紙の上に置く
+  const here = document.activeElement;
+  if (!here || here === document.body || !here.getClientRects().length) $('kana').querySelector('.gap')?.focus({ preventScroll: true });
 }
 
 /* ---- 点を打つ ---- */
@@ -219,7 +222,7 @@ function open(html) {
 }
 function close() {
   $('over').hidden = true;
-  back?.focus?.({ preventScroll: true });
+  if (back?.isConnected) back.focus({ preventScroll: true });
 }
 function list() {
   open(`<header><h2 id="cardTitle">貼り紙をえらぶ</h2><button class="btn" data-do="close">とじる</button></header><div class="signs">${SIGNS.map((s, i) => {

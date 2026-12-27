@@ -82,7 +82,7 @@ function start(m) {
   lead = m.kind === 'year' && m.i === 0 && !read(`${SLUG}:rules`) ? 1 : 0;
   app.dataset.screen = 'play';
   play.dataset.phase = 'touch';
-  $('where').textContent = m.kind === 'uchi' ? (m.came ? 'とどいたこたつ' : 'うちのこたつ') : m.kind === 'day' ? '今日の家' : `${spec.year}年めの大みそか`;
+  $('where').textContent = m.kind === 'uchi' ? (m.came ? 'とどいたこたつ' : 'うちのこたつ') : m.kind === 'day' ? '今日の家' : m.i > 0 ? `${spec.year - YEARS[m.i - 1].year}年たって、${spec.year}年めの大みそか` : `${spec.year}年めの大みそか`;
   drawRoom();
   say(m.kind !== 'year' ? `くすぐるのは、${spec.strokes}回まで。${spec.strokes + 1}回めでだれか起きる。` : spec.night);
   controls();

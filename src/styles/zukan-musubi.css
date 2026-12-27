@@ -486,7 +486,7 @@ body:has(.mu) .live {
 }
 
 .mu .mu-rest > .next-picks {
-  margin-inline: auto;
+  margin-inline: calc(50% - 50vw);
 }
 
 @media (max-width: 760px) {

@@ -27,7 +27,7 @@ export const PEOPLE = [
   { id: 'baa', name: 'ばあちゃん', prize: 'テレビのチャンネル', note: 'ばあちゃんのチョキは昔のチョキ', beat: 0.82, tell: 0.78, open: 0.34 },
   { id: 'mio', name: 'ミオ', prize: '窓ぎわの席', note: 'ミオ「同じ手は続けて出さない」', beat: 0.66, tell: 0.4, open: 0.1, never: true },
   { id: 'jii', name: 'じいちゃん', prize: 'さいごのからあげ', note: '', beat: 0.7, tell: 0.1, open: 0.08, says: true },
-  { id: 'kuro', name: '配達のクロダさん', prize: 'あたたかい缶コーヒー', note: '手ぶくろは、とらない主義', beat: 0.68, tell: 0.62, open: 0.14, mitten: true },
+  { id: 'kuro', name: '配達のクロダさん', prize: 'あたたかい缶コーヒー', note: 'いつも手ぶくろをしている', beat: 0.68, tell: 0.62, open: 0.14, mitten: true },
   { id: 'futa', name: 'ふたごのアオとソラ', prize: 'ブランコ', note: 'ふたりで来た。勝つほうの手になる', beat: 0.76, tell: 0.9, open: 0.14, two: true },
   { id: 'dai', name: '大工のダイさん', prize: 'こたつの、いちばんいい所', note: 'ダイさんは、1回うそをつく', beat: 0.72, tell: 0.4, open: 0.1, fake: 1.0 },
   { id: 'kacho', name: '課長', prize: '年末の休み', note: '課長「お先にどうぞ。見てますから」', beat: 0.8, tell: 0.14, open: 0.08, sees: true },

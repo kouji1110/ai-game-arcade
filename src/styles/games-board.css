@@ -350,7 +350,7 @@ html:has(.gf:not([hidden])) {
 
 .pb-title p {
   margin: 0;
-  font-size: max(11.5px, 8cqi);
+  font-size: max(0.72rem, 8cqi);
   font-weight: 700;
   line-height: 1.5;
 }
@@ -373,6 +373,13 @@ html:has(.gf:not([hidden])) {
   }
 }
 
+/* 「文字を大きく」 on a phone: the letters grow with the rest, and the second line makes room for the button. */
+@media (max-width: 640px) {
+  html[data-text='large'] .pb-title p .pb-split {
+    display: none;
+  }
+}
+
 /* From the wall down to the same games in words (GameIndex.astro). */
 .pb-title .pb-words {
   position: static;
@@ -386,7 +393,7 @@ html:has(.gf:not([hidden])) {
   border-radius: var(--r-pill);
   background: #ffffff;
   color: #0f1014;
-  font-size: max(12px, 8cqi);
+  font-size: max(0.75rem, 8cqi);
   font-weight: 700;
   white-space: nowrap;
 }

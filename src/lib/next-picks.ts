@@ -283,6 +283,13 @@ export function nextPicks(current: Ref, available: ReadonlySet<Ref> | readonly R
   return picks;
 }
 
+/** What has not been opened yet stands first, and in front of it one from the same shelf as before (after a game, a game). */
+export function unseenFirst<T>(list: readonly T[], seen: (one: T) => boolean, shelf: (one: T) => string = () => ''): T[] {
+  const order = [...list.filter((x) => !seen(x)), ...list.filter(seen)];
+  const lead = order.find((x) => !seen(x) && shelf(x) === shelf(list[0]!)) ?? order[0]!;
+  return list.length ? [lead, ...order.filter((x) => x !== lead)] : [];
+}
+
 /** トップの「はじめてなら、この6本」。レビューで「この日いちばん」と言われたもの。6本の人数と長さが重ならないようにする。 */
 export const HOME_PICKS: readonly { slug: string; how: string }[] = [
   { slug: 'sonna-koto', how: 'ひとりで・1問1分' },

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CURATED, FIRST_TIMERS, HOME_PICKS, nextPicks, shelfOf, type Ref } from '../src/lib/next-picks';
+import { CURATED, FIRST_TIMERS, HOME_PICKS, nextPicks, shelfOf, unseenFirst, type Ref } from '../src/lib/next-picks';
+import { luminance, wallFrom } from '../src/lib/picture-wall';
 
 const all: Ref[] = [
   'game:oshiire', 'game:mannaka-no-ji', 'game:tateyomi', 'game:jidou-door', 'game:yosoku-henkan',
@@ -78,5 +79,25 @@ describe('HOME_PICKS', () => {
   it('only lists games that exist', async () => {
     const { existsSync } = await import('node:fs');
     for (const { slug } of HOME_PICKS) expect(existsSync(`public/play/${slug}/game.json`), slug).toBe(true);
+  });
+});
+
+describe('the large one of 「次はこれ」', () => {
+  it('is one that has not been opened yet; the order stays otherwise', () => {
+    expect(unseenFirst(['a', 'b', 'c', 'd'], (x) => x === 'a' || x === 'c')).toEqual(['b', 'd', 'a', 'c']);
+    expect(unseenFirst(['a', 'b'], () => false)).toEqual(['a', 'b']);
+    expect(unseenFirst([], () => false)).toEqual([]);
+    // After a game it is still a game, when one is left.
+    const shelf = (x: string) => x.split(':')[0]!;
+    expect(unseenFirst(['game:a', 'story:b', 'game:c'], (x) => x === 'game:a', shelf)).toEqual(['game:c', 'story:b', 'game:a']);
+  });
+
+  it('can be read on any colour a picture may have', () => {
+    const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    for (let r = 0; r < 256; r += 51) for (let g = 0; g < 256; g += 51) for (let b = 0; b < 256; b += 51) {
+      const { wall, ink } = wallFrom([r, g, b]);
+      const [x, y] = [luminance(rgb(wall)), luminance(rgb(ink))].toSorted((p, q) => q - p) as [number, number];
+      expect((x + 0.05) / (y + 0.05), wall).toBeGreaterThan(4.5);
+    }
   });
 });

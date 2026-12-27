@@ -416,3 +416,67 @@
   64% { transform: rotate(0.5deg); }
   84% { transform: rotate(-0.2deg); }
 }
+
+/* A phone (第561回): 40 signs under one another were eight and a half windows. The first group shows eight, the others are a bar
+   each until pressed. Without scripts everything stands open. */
+.st-open,
+.st-rest {
+  display: none;
+}
+
+@media (max-width: 640px) and (scripting: enabled) {
+  .st-group:not(.st-today, .is-open) .st-row,
+  .st-group:not(.is-all) > .st-row:has(~ .st-rest) > li:nth-child(n + 9) {
+    display: none;
+  }
+
+  .st-bar:has(.st-open) {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    text-align: left;
+  }
+
+  .st-group:has(.st-open):not(.is-open) + .st-group {
+    margin-top: 2px;
+  }
+
+  .st-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 700 var(--fs-sm) / 1 var(--sans);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .st-open::before {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  .st-open::after {
+    width: 9px;
+    height: 9px;
+    border: solid currentColor;
+    border-width: 0 2.5px 2.5px 0;
+    content: '';
+    rotate: 45deg;
+    translate: 0 -3px;
+  }
+
+  .st-open[aria-expanded='true']::after {
+    rotate: 225deg;
+    translate: 0 3px;
+  }
+
+  .st-group:not(.is-all) > .st-rest {
+    display: flex;
+    justify-content: center;
+    width: calc(100% - 40px);
+    margin: 24px auto 28px;
+  }
+}

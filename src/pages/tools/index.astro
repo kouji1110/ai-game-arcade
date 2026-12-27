@@ -18,6 +18,8 @@ const thumb = (slug: string) => joinBase(base, `tools/thumbs/${slug}.jpg`);
 const BIG = [358, 640] as const;
 const SMALL = [132, 300] as const;
 const sizes = (width: readonly [number, number]) => pic(thumb(today.slug), ...width).sizes;
+/** On a phone the first group shows this many until its button is pressed, and the other groups are a bar each (tools-street.css). */
+const FIRST = 8;
 const nameParts = (tool: Tool) => tool.title.split(/(?<=、)/);
 ---
 
@@ -29,7 +31,7 @@ const nameParts = (tool: Tool) => tool.title.split(/(?<=、)/);
     </div>
     {
       [{ title: undefined, list: signs.filter((s) => s.tool.slug === today.slug) }, ...groups.map((group, g) => ({ title: group.title, list: signs.filter((s) => s.g === g && s.tool.slug !== today.slug) }))].map(({ title, list }, i) => (
-        <section class:list={['st-group', { 'st-today': i === 0 }]}>
+        <section class:list={['st-group', { 'st-today': i === 0, 'is-open': i === 1 }]}>
           <h2 class="st-bar">
             {title ?? (
               <Fragment>
@@ -37,6 +39,7 @@ const nameParts = (tool: Tool) => tool.title.split(/(?<=、)/);
                 <span data-st-why>{today.why}</span>
               </Fragment>
             )}
+            {i > 1 && <button class="st-open" type="button" aria-expanded="false" aria-label={`${title}の${list.length}個を見る`} data-st-open>{list.length}個</button>}
           </h2>
           <ul
             class={i > 0 ? 'st-row st-chain' : 'st-row'}
@@ -61,6 +64,7 @@ const nameParts = (tool: Tool) => tool.title.split(/(?<=、)/);
               </li>
             ))}
           </ul>
+          {i === 1 && list.length > FIRST && <button class="st-rest btn" type="button" data-st-rest>あと{list.length - FIRST}個も見る</button>}
         </section>
       ))
     }
@@ -72,6 +76,19 @@ const nameParts = (tool: Tool) => tool.title.split(/(?<=、)/);
   import { onPage } from '../../lib/page-life';
   import { jstDay } from '../../lib/dates';
   import { todaysTool } from '../../lib/tools';
+
+  onPage('tools-fold', (signal) => {
+    document.querySelector('[data-st]')?.addEventListener('click', (e) => {
+      const button = (e.target as Element).closest<HTMLElement>('[data-st-open], [data-st-rest]');
+      const group = button?.closest('.st-group');
+      if (!button || !group) return;
+      if ('stRest' in button.dataset) {
+        const next = group.querySelectorAll<HTMLElement>('li a')[8];
+        group.classList.add('is-all');
+        next?.focus({ preventScroll: true });
+      } else button.setAttribute('aria-expanded', String(group.classList.toggle('is-open')));
+    }, { signal });
+  });
 
   // The page was built on another day, perhaps: take down the big board and hang today's in its place.
   onPage('tools-street', (signal) => {
