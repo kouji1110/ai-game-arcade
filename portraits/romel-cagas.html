@@ -1,0 +1,49 @@
+<!-- ロメル: 島に立つココヤシがマイクになっている。コードは波になって、画面の外へつづく -->
+<style>
+body{--h:oklch(0.6 0.15 78);--d:oklch(0.36 0.09 78);background:#f3efe3;color:#14181a}
+h1{position:absolute;left:30px;top:30px;font:900 104px/1 "Zen Kaku Gothic New";color:#f3efe3;margin:0;letter-spacing:-.02em}
+p{position:absolute;right:34px;top:44px;text-align:right;font:900 19px/1.5 "Zen Kaku Gothic New";color:#f3efe3}
+</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <filter id="cut" x="-.05" y="-.05" width="1.1" height="1.1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6"/></filter>
+    <filter id="ink" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="8"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 1.6 -.92"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <filter id="wood" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".3 .006" numOctaves="2" seed="31"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 4 -2.200"/></filter>
+    <clipPath id="ball"><circle cx="330" cy="330" r="92"/></clipPath>
+  </defs>
+  <g filter="url(#cut)"><g id="all"></g></g>
+  <rect width="600" height="800" filter="url(#wood)" opacity=".12"/>
+  <rect width="600" height="800" fill="#f3efe3" filter="url(#ink)" opacity=".3"/>
+</svg>
+<h1>ロメル</h1><p>2003年<br>フィリピン</p>
+<script>
+const I='#14181a',P='#f3efe3',H='var(--h)',D='var(--d)';
+let h=`<rect x="-20" y="-20" width="640" height="840" fill="${I}"/><rect x="-20" y="160" width="640" height="480" fill="${H}"/>`;
+// 夕方の空の横の彫りあと
+for(let i=0;i<30;i++){const y=172+i*15,x=(i*173)%600;h+=`<path d="M${x-120} ${y}h${70+(i*37)%90}" stroke="${D}" stroke-width="4" stroke-linecap="round"/>`}
+// ヤシの葉
+const X=330,Y=330;
+for(const [a,l,b] of [[-168,262,70],[-140,230,60],[-108,190,34],[-68,190,34],[-38,230,60],[-10,250,70],[16,210,56],[164,220,56]]){
+  const r=a*Math.PI/180,ex=X+Math.cos(r)*l,ey=Y+Math.sin(r)*l*.72+b,mx=X+Math.cos(r)*l*.6,my=Y+Math.sin(r)*l*.72-46;
+  const at=t=>[(1-t)**2*X+2*t*(1-t)*mx+t*t*ex,(1-t)**2*Y+2*t*(1-t)*my+t*t*ey];
+  for(let k=6;k<=20;k++){const [x,y]=at(k/20),q=62*(1-k/26);h+=`<path d="M${x} ${y}l${-q*.28+Math.cos(r)*q*.5} ${q}" stroke="${I}" stroke-width="11" stroke-linecap="round"/>`}
+  h+=`<path d="M${X} ${Y}Q${mx} ${my} ${ex} ${ey}" stroke="${I}" stroke-width="17" fill="none" stroke-linecap="round"/><path d="M${X} ${Y}Q${mx} ${my} ${ex} ${ey}" stroke="${P}" stroke-width="4" fill="none"/>`;
+}
+// 幹 = マイクの柄
+h+=`<path d="M284 420H376L350 690H298z" fill="${P}" stroke="${I}" stroke-width="10"/>`;
+for(let i=0;i<8;i++){const y=520+i*21,w=36-i*1.6;h+=`<path d="M${325-w} ${y}q${w} 12 ${w*2} 0" stroke="${I}" stroke-width="6" fill="none"/>`}
+h+=`<rect x="314" y="446" width="30" height="50" rx="10" fill="${D}" stroke="${I}" stroke-width="7"/>`;
+// 頭 = マイクの網
+h+=`<circle cx="${X}" cy="${Y}" r="100" fill="${I}"/><circle cx="${X}" cy="${Y}" r="88" fill="${P}"/><g clip-path="url(#ball)">`;
+for(let i=-7;i<8;i++)h+=`<path d="M${X+i*24-100} ${Y-100}l200 200M${X+i*24+100} ${Y-100}l-200 200" stroke="${I}" stroke-width="6"/>`;
+h+=`</g><path d="M262 398H398V428H262z" fill="${I}"/><path d="M272 413H388" stroke="${P}" stroke-width="8"/>`;
+// 島と海
+h+=`<path d="M-20 640H620V820H-20z" fill="${I}"/><path d="M150 690C200 640 270 632 325 632C390 632 450 646 500 690z" fill="${D}" stroke="${P}" stroke-width="7"/>`;
+// 浜の小さい家
+h+=`<path d="M176 672V632H232V672z" fill="${P}"/><path d="M162 636L204 600L246 636z" fill="${I}" stroke="${P}" stroke-width="6"/><rect x="196" y="646" width="16" height="26" fill="${I}"/>`;
+// コード = 波
+let c='M324 684C324 712 296 706 270 706';for(let i=0;i<3;i++)c+=`S${230-i*96} ${730} ${206-i*96} 706`;
+h+=`<path d="${c}" stroke="${P}" stroke-width="13" fill="none" stroke-linecap="round"/>`;
+for(let r=0;r<3;r++){let w=`M${-40+r*30} ${742+r*22}`;for(let i=0;i<9;i++)w+='q20 -15 40 0t40 0';h+=`<path d="${w}" stroke="${r%2?H:P}" stroke-width="7" fill="none"/>`}
+all.innerHTML=h;
+</script>
