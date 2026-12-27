@@ -2,7 +2,7 @@
  * 0時ちょうどに、サビ (/tools/reiji/): when to press play (or pour the water, or leave the house) so that the moment one waits
  * for comes exactly when the clock turns. Only sums and words here; the page is src/scripts/reiji.ts.
  */
-export type Kind = 'uta' | 'eiga' | 'soba' | 'aruku';
+export type Kind = 'uta' | 'eiga' | 'soba' | 'aruku' | 'gohan';
 export interface KindInfo {
   id: Kind;
   /** On the button that adds it. */
@@ -25,6 +25,7 @@ export const KINDS: readonly KindInfo[] = [
   { id: 'eiga', add: '映画', act: '再生を押す', did: 'に再生を押したとき', mark: 'あの場面', ask: 'その場面は、始まって何時間何分？', usual: 6150, skips: true },
   { id: 'soba', add: 'カップそば', act: 'お湯を入れる', did: 'にお湯を入れたとき', mark: '完食', ask: 'お湯を入れてから食べ終わるまで何分？', usual: 480, skips: false },
   { id: 'aruku', add: '歩いて行く', act: '家を出る', did: 'に家を出たとき', mark: '到着', ask: '着くまで、歩いて何分？', usual: 720, skips: false },
+  { id: 'gohan', add: 'ごはん', act: '炊飯を押す', did: 'に炊飯を押したとき', mark: '炊きたて', ask: 'ボタンを押してから炊けるまで何分？', usual: 3000, skips: false },
 ];
 export const kindOf = (id: Kind): KindInfo => KINDS.find((k) => k.id === id)!;
 

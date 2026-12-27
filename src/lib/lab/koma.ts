@@ -34,6 +34,9 @@ const RUNGS_10: readonly P[] = [[3, 34], [0, 43], [5, 52], [2, 61], [6, 70], [1,
 /** The eight places to start from, one of them chosen. */
 const knobs = (mine: number) => Array.from({ length: 8 }, (_, i) => `<circle cx="${22 + i * 28}" cy="30" r="10" fill="${i === mine ? INK : WHITE}" stroke="${INK}" stroke-width="4"/>`).join('');
 const prize = (y: number) => `<circle cx="22" cy="${y}" r="15" fill="${HI}" ${EDGE}/>${word(22, y + 6, 18, '当')}`;
+/** The earth, and a cord laid along `d`. */
+const globe = (x: number, y: number, r: number) => `<g transform="translate(${x} ${y}) scale(${r / 50})"><circle r="50" fill="#bfe3f0"/><path d="M-34-28q14-16 26-8t-4 18-4 20-12 6-16-18zM4 6q10-8 20 0t2 22-14 12-6-16-2-18zM12-34q14 0 20 12t-10 6-10-18z" fill="#6fae54"/></g>`;
+const ropeAt = (d: string) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${HI}" stroke-width="6" stroke-linecap="round"/>`;
 const floor = (y = 140) => `<path d="M0 ${y}H240" stroke="${INK}" stroke-width="5"/>`;
 const grid = (n: number, m: number, draw: (col: number, row: number, i: number) => string) => Array.from({ length: n * m }, (_, i) => draw(i % n, Math.floor(i / n), i)).join('');
 const cross = (x: number, y: number, r: number, w = 10) => `<path d="M${x - r} ${y - r}L${x + r} ${y + r}M${x + r} ${y - r}L${x - r} ${y + r}" stroke="${INK}" stroke-width="${w}" stroke-linecap="round"/>`;
@@ -214,6 +217,11 @@ const KOMA: Record<string, readonly string[]> = {
     `<path d="M66 62Q52 146 74 146H166Q188 146 174 62Z" fill="${PALE}" ${EDGE}/><path d="M66 62q54 16 108 0" fill="none" ${EDGE}/>${card(120, 40, '318', WHITE, -8, 62, 48)}${word(120, 122, 21, '1〜1000')}`,
     `${floor()}${[['318', 34], ['95', 100], ['640', 166]].map(([t, x]) => card(x as number, 104, t as string, t === '95' ? WHITE : HI, 0, 58, 58)).join('')}${[34, 166].map((x) => `<path d="M${x - 14} 48q0-28 14-28t14 28l5 7h-38z" fill="${WHITE}" ${EDGE}/><circle cx="${x}" cy="62" r="4.500" fill="${INK}"/>`).join('')}${word(219, 116, 30, '…')}`,
     `${grid(10, 5, (c, r) => `<rect x="${22 + c * 20}" y="${20 + r * 18}" width="15" height="13" rx="2" fill="${WHITE}" stroke="${INK}" stroke-width="3"/>`)}${word(120, 146, 26, '100枚')}`,
+  ],
+  himo: [
+    `${globe(66, 82, 48)}${ropeAt('M18 82a48 48 0 1 1 96 0a48 48 0 1 1-96 0')}${word(180, 78, 29, '4万km')}${word(180, 106, 19, 'ひと回り')}`,
+    `${ropeAt('M0 92H86M154 92H240')}<path d="M86 92H154" stroke="${INK}" stroke-width="17"/><path d="M89 92H151" stroke="${WHITE}" stroke-width="9"/><path d="M86 76v32M154 76v32" stroke="${INK}" stroke-width="5"/>${word(120, 58, 34, '＋1m')}`,
+    `<path d="M0 126Q120 108 240 126V160H0Z" fill="#8fd0c4" ${EDGE}/>${ropeAt('M0 78Q120 60 240 78')}${[34, 206].map((x) => arrow(`M${x} 112V92`, [x, 88], -90, 5)).join('')}${word(120, 105, 34, '？')}`,
   ],
   daikon: [
     `${floor()}${[108, 158, 208].map((x, i) => radish(x, 30, i % 2 ? -3 : 3, 1.02)).join('')}${word(34, 74, 25, '水')}${word(34, 100, 21, '99%')}`,

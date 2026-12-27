@@ -74,7 +74,7 @@ export function thumb(id) {
   const t = TINT[id];
   const skin = id === 'thu' ? '#17141c' : t.skin;
   const line = id === 'thu' ? '#6b5a94' : INK;
-  const nail = { mon: '#e4eef0', tue: RED, wed: '#eef4df', thu: null }[id];
-  const more = { mon: 'M-.7 3.5Q0 3.8 .7 3.5M-.75 4Q0 4.35 .75 4', tue: 'M-.6 3.6Q0 3.85 .6 3.6', wed: 'M-.7 2.9Q0 3.15 .7 2.9M-.8 3.4Q0 3.7 .8 3.4M-.8 3.9Q0 4.2 .8 3.9M-.7 4.4Q0 4.65 .7 4.4', thu: 'M-.9 1.5V6M.9 1.5V6' }[id];
+  const nail = { mon: '#e4eef0', tue: RED, wed: '#eef4df', thu: null, fri: '#fde3d3' }[id];
+  const more = { mon: 'M-.7 3.5Q0 3.8 .7 3.5M-.75 4Q0 4.35 .75 4', tue: 'M-.6 3.6Q0 3.85 .6 3.6', wed: 'M-.7 2.9Q0 3.15 .7 2.9M-.8 3.4Q0 3.7 .8 3.4M-.8 3.9Q0 4.2 .8 3.9M-.7 4.4Q0 4.65 .7 4.4', thu: 'M-.9 1.5V6M.9 1.5V6', fri: 'M-1.27 3.1H1.27M-1.27 5H1.27M-.4 3.1V5M.4 3.1V5M-.2 3.8H.2M-.2 4.3H.2' }[id];
   return `<svg viewBox="-3 -.2 6 18" style="width:6em;height:18em" aria-hidden="true"><path d="M-1.28 1.5C-1.28 -.35 1.28 -.35 1.28 1.5V5.6C1.3 8 2.6 9 2.7 12V18H-2.7V12C-2.6 9 -1.35 8 -1.28 5.6Z" fill="${skin}" stroke="${line}" stroke-width=".13"/>${nail ? `<path d="M-.72 1.45C-.72 .35 .72 .35 .72 1.45V1.95Q0 2.35 -.72 1.95Z" fill="${nail}" stroke="${line}" stroke-width=".08"/>` : ''}<path d="${more}" fill="none" stroke="${line}" stroke-width=".08" stroke-linecap="round"/></svg>`;
 }

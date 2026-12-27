@@ -11,9 +11,7 @@ import { GLOW, INK, at, circ, land, line, lights, off, path, put, rect, words } 
 import { boot } from './machi-shiwa';
 
 type Empty = 'kiosk' | 'bench' | 'shashin' | 'kaisatsu' | 'kippu' | 'kasa' | 'stamp';
-export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [116, 196, 'kiosk'],
-];
+export const FREE: readonly (readonly [number, number, Empty])[] = [];
 
 const ROCK = '#533f42';
 const WALL = '#7f9c93';
@@ -232,6 +230,15 @@ function toranpu(x: number, y: number) {
 }
 
 /** 親指で犯人が見えない: a book standing open as a house, and the thumb that holds it shut over one line. */
+/** 地球をひと回りするひも: a globe for a house in its cord, the end of it hanging down with a metre to spare. How far it will lift is not told here */
+function himo(x: number, y: number) {
+  put(line(`M${x - 34} ${y}l10-16M${x + 34} ${y}l-10-16`, '#3a4152', 6) + rect(x - 44, y - 4, 88, 5, '#3a4152', 2));
+  put(circ(x, y - 47, 33, '#8fd0e0') + path(`M${x - 25} ${y - 62}q10-14 20-8t-3 13-4 13-9 4-10-12ZM${x + 3} ${y - 43}q8-6 15 0t1 15-10 8-5-11ZM${x + 8} ${y - 74}q10 1 14 9t-7 4-7-13Z`, '#4f8a3a'));
+  put(circ(x, y - 47, 35, 'none').replace('/>', ` stroke="${INK}" stroke-width="6"/>`) + circ(x, y - 47, 35, 'none').replace('/>', ' stroke="#ffd21e" stroke-width="3"/>'));
+  put(line(`M${x + 24} ${y - 74}q22-10 26 10t-2 40`, INK, 6) + line(`M${x + 24} ${y - 74}q22-10 26 10t-2 40`, '#ffd21e', 3) + rect(x + 34, y - 24, 34, 18, '#fffaf0', 3) + words(x + 51, y - 10.5, '+1m', 13, INK));
+  put(rect(x - 8, y - 32, 15, 18, '#7a4a2a', 2));
+  lights.push(rect(x - 6, y - 30, 11, 8, GLOW, 1));
+}
 function oyayubi(x: number, y: number) {
   put(rect(x - 66, y - 92, 132, 92, '#1d1a20', 3) + rect(x - 60, y - 87, 58, 81, '#f5ead0') + rect(x + 2, y - 87, 58, 81, '#f5ead0'));
   put(line([-50, -38, -26, -14, 50, 38].map((d) => `M${x + d} ${y - 78}v62`).join('') + `M${x + 26} ${y - 78}v18M${x + 14} ${y - 78}v18`, '#6d6458', 4));
@@ -282,6 +289,8 @@ export function drawFukaeki() {
     draw(x, y);
   }
   at();
+  at('page:lab/himo/');
+  himo(116, 196);
   at('game:mou-nai-mise');
   nukeana(116, 456);
   at('game:terebi');

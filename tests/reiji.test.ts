@@ -71,6 +71,7 @@ describe('0時ちょうどに、サビ', () => {
   it('is quiet before the moment and loud from it on', () => {
     for (const k of KINDS) for (let u = 0; u < 1; u += 0.01) expect(loud(k.id, 3, u)).toBeLessThan(loud(k.id, 3, 1.01));
     expect(kindOf('soba').skips).toBe(false);
+    expect(clockSec(pressAt(year, { kind: 'gohan', name: '', lead: kindOf('gohan').usual }))).toBe('23:10:00');
   });
   it('is told on the home page on the last day only, to whom has used it', () => {
     const raw = JSON.stringify({ rows: [song, soba] });

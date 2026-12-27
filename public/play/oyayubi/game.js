@@ -97,7 +97,8 @@ function paint(force = false) {
   $('no').textContent = pageOf(s).no;
 }
 function putThumb() {
-  const [c, r] = thumbOf(s);
+  // どけた親指は、本のふちへ
+  const [c, r] = s.show ? [7.6, 13.5] : thumbOf(s);
   $('thumb').style.transform = `translate(${(16.4 - 1.15 - 0.875 - c * 1.75).toFixed(2)}em, ${(1.5 + r - 0.12).toFixed(2)}em) rotate(${(3 - c) * 1.4}deg)`;
 }
 const stops = () => {
@@ -152,6 +153,7 @@ function eyes(dt) {
   const p = Math.min(1, s.sus);
   const scan = Math.sin(performance.now() / 700);
   if (mode === 'child') to = { x: 0.5, y: kid.up ? 0.15 : 0.55, o: kid.up ? 1 : 0.86, b: kid.up ? 1 : 0, c: 0 };
+  else if (s.show && mode === 'read') to = { x: -0.5, y: 0.2, o: 1, b: 1, c: 0 };
   else if (away > 0) to = { x: 0, y: 0, o: 1, b: 1, c: 0 };
   else if (dozing(s) && mode === 'read') to = { x: 0, y: 1, o: 0, b: -0.3, c: 0 };
   else to = { x: 0.35 + scan * 0.18 - p * 1.35, y: 0.85 - p * 0.35, o: 0.46 + p * 0.22, b: 0, c: p > 0.25 ? p : 0 };
@@ -224,6 +226,10 @@ function happen(e) {
     holding = key = false;
     sfx.cough();
     tell(['目が合った！', 'また目が合った！', 'せきばらいされた'][Math.min(2, s.caught - 1)], 2400, true);
+  } else if (e === 'show') {
+    sfx.shift();
+    putThumb();
+    tell(s.caught === 1 ? '目が合った。……親指をどけて、見せてくれた！' : 'また見せてくれた', 3600, true);
   } else if (e === 'nod') {
     sfx.nod();
     tell('ねむっている。いまなら、じっくり読める', 4000);
@@ -245,6 +251,7 @@ function happen(e) {
       note = { text: '', until: 0 };
       $('say').innerHTML = '';
       if (step(s).say) tell(step(s).say, 3600);
+      else if (no === 0 && !told.shift) tell('見つづけると、本を持ちなおす。親指がどくのは、そのときだけ', 5000);
     }
   } else if (e === 'station') arrive();
 }
@@ -262,8 +269,8 @@ function arrive() {
   if (!s.day.ask) return write1();
   away = 0;
   s.sus = 0;
+  s.show = false;
   mem = 0;
-  $('say').innerHTML = '<span>となりの人は、ここで降りるらしい。</span>';
   recall();
 }
 /** 思い出す: 見えた字だけのページ */
@@ -302,7 +309,7 @@ function answer(name) {
   sfx.pick();
   const m = $('mado');
   const t = TINT[s.day.id];
-  m.innerHTML = `<p>「${name}」だと思う。……あれ？<br />ホームからさいごのページを見せている。</p><div id="glass"><div id="home2"><svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice" style="overflow:visible" aria-hidden="true"><rect x="-2000" y="470" width="4400" height="200" fill="${INK}" opacity=".5"/><rect x="-2000" y="470" width="4400" height="12" fill="#ffd84a"/><rect x="-190" y="-60" width="44" height="540" fill="${t.skin}"/><rect x="560" y="-60" width="44" height="540" fill="${t.skin}"/><rect x="1100" y="-60" width="44" height="540" fill="${t.skin}"/></svg><div class="sheet"><div class="page"></div><div style="position:absolute;left:3.2em;top:16.1em">${thumb(s.day.id).replace('<svg', '<svg style="left:-3em;top:-.2em;overflow:visible"')}</div><div style="position:absolute;right:3.2em;top:16.1em">${thumb(s.day.id).replace('<svg', '<svg style="left:-3em;top:-.2em;overflow:visible"')}</div></div></div></div><div id="foot2" style="flex:none;height:76px;display:grid;place-items:center"></div>`;
+  m.innerHTML = `<p>「${name}」だと思う。……あれ？<br />${s.day.kind ? '降りたあの子が、' : ''}ホームからさいごのページを見せている。</p><div id="glass"><div id="home2"><svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice" style="overflow:visible" aria-hidden="true"><rect x="-2000" y="470" width="4400" height="200" fill="${INK}" opacity=".5"/><rect x="-2000" y="470" width="4400" height="12" fill="#ffd84a"/><rect x="-190" y="-60" width="44" height="540" fill="${t.skin}"/><rect x="560" y="-60" width="44" height="540" fill="${t.skin}"/><rect x="1100" y="-60" width="44" height="540" fill="${t.skin}"/></svg><div class="sheet"><div class="page"></div><div style="position:absolute;left:3.2em;top:16.1em">${thumb(s.day.id).replace('<svg', '<svg style="left:-3em;top:-.2em;overflow:visible"')}</div><div style="position:absolute;right:3.2em;top:16.1em">${thumb(s.day.id).replace('<svg', '<svg style="left:-3em;top:-.2em;overflow:visible"')}</div></div></div></div><div id="foot2" style="flex:none;height:76px;display:grid;place-items:center"></div>`;
   set(m.querySelector('.page'), s.day.last.cols);
   m.hidden = false;
   const go = () => result(ok, p, name);
@@ -327,9 +334,9 @@ function result(ok, p, name) {
   const day = s.day;
   const next = DAYS[no + 1];
   card(`<h2 id="cardTitle" class="big">${ok ? '当たり' : 'はずれ'}</h2><p>${day.ask.replace('？', '')}……答えは「${day.hit}」${ok ? '' : `（「${name}」とこたえた）`}</p>
-<p class="quote">${day.last.cols.join('')}</p>${day.clue.map((c) => `<p>${c}</p>`).join('')}
+<p class="quote">${day.last.cols.join('')}</p>${day.clue.map((c) => `<p>${c}</p>`).join('')}${day.kind ? `<p>${s.caught ? 'きのう本をかたむけてあげた子です。目が合うと、親指をどけてくれました。' : 'いちども目を合わせませんでした。この子は、目が合うと親指をどけて見せてくれます。'}</p>` : ''}
 <div class="nums"><span>親指の下を読めた <b>${p.got}</b>／${p.all}</span><span>目が合った <b>${s.caught}</b>回</span></div>
-<div class="row"><button class="btn main" data-do="next">${next.name}の朝へ<small>${next.who}</small></button></div><div class="row two"><button class="btn soft" data-do="pages">本を見る</button><button class="btn soft" data-do="again">もう一度のぞく</button></div>`);
+${next ? `<div class="row"><button class="btn main" data-do="next">${next.name}の朝へ<small>${next.who}</small></button></div>` : '<div class="row"><button class="btn main" data-do="days">朝をえらぶ</button></div>'}<div class="row two"><button class="btn soft" data-do="pages">本を見る</button><button class="btn soft" data-do="again">もう一度のぞく</button></div>`);
   send(`「親指で犯人が見えない」${day.name}の朝『${day.book}』\n${ok ? '犯人を当てた' : '犯人を外した'}・親指の下 ${p.got}/${p.all}・目が合った ${s.caught}回`, `${day.name}の朝　${ok ? '犯人を当てた' : '犯人を外した'}`, `親指の下 ${p.got}／${p.all}　目が合った ${s.caught}回`);
 }
 /** 答えのあとは、親指の下も読める */
@@ -403,8 +410,8 @@ function lend() {
     const hit = MYS.filter((d) => save.days[d.id]?.hit).length;
     const under = MYS.reduce((n, d) => n + (save.days[d.id]?.under ?? 0), 0);
     const all = MYS.reduce((n, d) => n + peeked(d, d.pages.map(() => new Set())).all, 0);
-    card(`<h2 id="cardTitle">おわり</h2><p>4つの朝で、となりの本を ${secs}秒のぞきました。</p><div class="nums"><span>犯人を当てた <b>${hit}</b>／${MYS.length}</span><span>親指の下を読めた <b>${under}</b>／${all}</span></div><p>${under < all ? '親指の下に、まだ読んでいない言葉があります。' : '親指の下の言葉を、ぜんぶ読みました。'}</p><div class="row two"><button class="btn soft" data-do="again">もう一度</button><button class="btn main" data-do="days">朝をえらぶ</button></div>`);
-    send(`「親指で犯人が見えない」4つの朝、となりの本を${secs}秒のぞいた\n犯人を当てた ${hit}/${MYS.length}・親指の下 ${under}/${all}`, `となりの本を ${secs}秒のぞいた`, `犯人を当てた ${hit}／${MYS.length}　親指の下 ${under}／${all}`);
+    card(`<h2 id="cardTitle">木曜はおわり</h2><p>木曜までに、となりの本を ${secs}秒のぞきました。</p><div class="nums"><span>犯人を当てた <b>${hit}</b>／${MYS.length}</span><span>親指の下を読めた <b>${under}</b>／${all}</span></div><p>${under < all ? '親指の下に、まだ読んでいない言葉があります。' : '親指の下の言葉を、ぜんぶ読みました。'}</p><div class="row"><button class="btn main" data-do="next">金曜の朝へ<small>${DAYS[no + 1].who}</small></button></div><div class="row two"><button class="btn soft" data-do="again">もう一度</button><button class="btn soft" data-do="days">朝をえらぶ</button></div>`);
+    send(`「親指で犯人が見えない」月曜からずっと、となりの本を${secs}秒のぞいた\n犯人を当てた ${hit}/${MYS.length}・親指の下 ${under}/${all}`, `となりの本を ${secs}秒のぞいた`, `犯人を当てた ${hit}／${MYS.length}　親指の下 ${under}／${all}`);
   }, 2600);
 }
 

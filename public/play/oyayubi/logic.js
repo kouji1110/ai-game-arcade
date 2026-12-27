@@ -5,14 +5,16 @@ import { live, under } from './books.js';
 export const SHIFT = 0.5;
 export const BACK = 0.18;
 
-export const start = (day, slow = false) => ({ day, slow, at: 0, t: 0, sus: 0, shift: false, hide: 0, caught: 0, secs: 0, met: null, over: false, seen: day.pages.map(() => new Set()), said: null });
+export const start = (day, slow = false) => ({ day, slow, at: 0, t: 0, sus: 0, shift: false, show: false, hide: 0, caught: 0, secs: 0, met: null, over: false, seen: day.pages.map(() => new Set()), said: null });
 export const step = (s) => s.day.order[s.at];
 export const pageOf = (s) => s.day.pages[step(s).p];
 export const long = (s) => (step(s).t ?? s.day.page) * (s.slow ? 1.7 : 1);
 export const dozing = (s) => step(s).doze !== undefined && s.t > step(s).doze * (s.slow ? 1.7 : 1);
 /** 木曜の「あと五つ」。まだなら null */
 export const countdown = (s) => (step(s).count ? (long(s) - s.t < 6 ? Math.max(0, Math.ceil(long(s) - s.t - 1)) : null) : null);
-export const thumbOf = (s) => (s.shift ? pageOf(s).b : pageOf(s).a);
+/** 金曜の子は、目が合うと、そのページのあいだ親指をどけてくれる */
+const GONE = [99, 99];
+export const thumbOf = (s) => (s.show ? GONE : s.shift ? pageOf(s).b : pageOf(s).a);
 /** いま紙にある字。木曜は、読んでいる人しだいで変わる */
 export function words(s, before = 0, col = 0) {
   const p = pageOf(s);
@@ -38,7 +40,7 @@ export function tick(s, dt, looking) {
   if (s.hide > 0) s.hide = Math.max(0, s.hide - dt);
   else if (looking) {
     s.secs += dt;
-    if (!dozing(s)) s.sus = Math.min(1, s.sus + dt / s.day.rise);
+    if (!dozing(s) && !s.show) s.sus = Math.min(1, s.sus + dt / s.day.rise);
   }
   if (!looking || s.hide > 0) s.sus = Math.max(0, s.sus - dt / s.day.fall);
   if (!s.shift && (s.sus >= SHIFT || dozing(s))) {
@@ -48,7 +50,13 @@ export function tick(s, dt, looking) {
     s.shift = false;
     out.push('back');
   }
-  if (s.sus >= 1) {
+  if (s.sus >= 1 && s.day.kind) {
+    s.caught += 1;
+    s.sus = 0;
+    s.shift = false;
+    s.show = true;
+    out.push('show');
+  } else if (s.sus >= 1) {
     s.caught += 1;
     s.sus = 0.6;
     s.hide = 2.6;
@@ -68,6 +76,7 @@ export function tick(s, dt, looking) {
       s.at += 1;
       s.t = 0;
       s.shift = false;
+      s.show = false;
       s.sus = Math.min(s.sus, 0.3);
       s.hide = 0;
       out.push('turn');

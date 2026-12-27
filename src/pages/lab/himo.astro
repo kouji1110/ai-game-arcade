@@ -1,0 +1,265 @@
+---
+import LabPage from '../../components/LabPage.astro';
+import { BALLS } from '../../lib/lab/himo';
+---
+
+<LabPage slug="himo">
+  <section class="lab-stage" data-hm>
+    <h2>ひもを長くしてみる</h2>
+    <canvas class="hm-near" data-near role="img" aria-label="地面とひも"></canvas>
+    <div class="lab-row"><button type="button" class="btn btn-hi" data-one>10cm足す</button><button type="button" class="btn" data-all>1mまで足す</button></div>
+    <div data-result></div>
+    <dl class="hm-num">
+      <div><dt>足したひも</dt><dd><b data-more>＋0cm</b></dd></div>
+      <div><dt>地面とのすきま</dt><dd><b data-gap>0.0cm</b></dd></div>
+    </dl>
+    <p class="lab-say" role="status" data-say>ひもは地面にぴったりついています。だれも通れません。</p>
+  </section>
+
+  <section class="lab-stage" data-hm-on hidden>
+    <h2>地球でないものに巻いたら？</h2>
+    <div class="lab-seg" role="group" aria-label="ひもを巻くもの" data-balls>
+      {BALLS.map((b) => <button type="button" value={b.id} aria-pressed={b.id === 'mikan' ? 'true' : 'false'}>{b.name}</button>)}
+    </div>
+    <canvas class="hm-ball" data-ball role="img" aria-label="ひもを巻いたみかん"></canvas>
+    <p class="lab-say" role="status" data-ball-say></p>
+  </section>
+
+  <section class="lab-stage" data-hm-on hidden>
+    <h2>1か所だけ引っぱり上げたら？</h2>
+    <p class="lab-note">足した1mをぜんぶ1か所に集めます。ほかの所は、地面についたままです。絵は、横だけをずっと縮めてあります。</p>
+    <canvas class="hm-peak" data-peak role="img" aria-label="地面についているひも"></canvas>
+    <p class="lab-big"><b data-high>0m</b><span data-high-say role="status">どこまで上がると思いますか？</span></p>
+    <div class="lab-row"><button type="button" class="btn btn-hi" data-pull>引っぱり上げる</button></div>
+    <label class="lab-knob" data-knob hidden><span>足すひも <b data-add>1m</b></span><input type="range" min="0" max="4" step="1" value="3" data-size /></label>
+  </section>
+
+  <Fragment slot="why">
+    <p>円のまわりの長さは、直径のおよそ3.14倍です。まわりを1m長くしたければ、直径は1m÷3.14で、およそ32cmのばせばいい。それが両側に半分ずつ、16cmです。</p>
+    <p>この計算に、もとの円の大きさは出てきません。みかんに巻いたひもでも、地球に巻いたひもでも、1m足せば16cm浮きます。</p>
+    <p>「4万kmにたった1m」と聞くと、すきまも4万分の1くらいに思えます。でもすきまが地球の大きさにくらべて小さいだけで、16cmは16cmです。</p>
+    <p>1か所に集めると121mも上がるのは、ひもがほとんど横向きのまま、左右39km先からゆっくりのぼってくるからです。地面はそのあいだに丸く下がっていきます。</p>
+    <p>ここの地球は、山も谷もない球として計算しています。ひもはのびず、たるみもしません。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { ADDS, BALLS, GUESTS, beside, gap, largest, long, peak, short } from '../../lib/lab/himo';
+  import { choose, done, font, hiLine, loop, onLook, pen, reduced, type Tones } from '../../scripts/lab/kit';
+  import { GUEST, cord, stand } from '../../scripts/lab/himo-draw';
+
+  onPage('lab-himo', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-hm]');
+    if (!root) return;
+    const $ = <T extends HTMLElement>(name: string) => document.querySelector<T>(`[data-${name}]`)!;
+    const [near, ball, top] = [$<HTMLCanvasElement>('near'), $<HTMLCanvasElement>('ball'), $<HTMLCanvasElement>('peak')];
+    const on = [...document.querySelectorAll<HTMLElement>('[data-hm-on]')];
+
+    /** The ground, the rope `cm` above it, and whoever goes under, in the box from x0 to x1. */
+    const under = (c: CanvasRenderingContext2D, t: Tones, x0: number, x1: number, h: number, cm: number, all: boolean) => {
+      const low = h - 26;
+      const wide = x1 - x0;
+      const u = Math.min((low - 16) / 19, wide / (all ? 44 : 30));
+      c.fillStyle = t.soft;
+      c.fillRect(x0, low, wide, h - low);
+      const at = all ? { ari: x0 + 3 * u, mikan: x0 + 10 * u, neko: x1 - 15.5 * u } : { ari: 0, mikan: 0, neko: (x0 + x1) / 2 + 0.4 * u };
+      for (const g of GUESTS) if (all || g.id === 'neko') GUEST[g.id](c, t, at[g.id], low, u, g.needs * 100 <= cm + 1e-9);
+      cord(c, t, x0, x1, low - Math.max(0, cm * u) - 2);
+      if (cm < 0.5) return;
+      // How high it is, on the side where nobody stands.
+      const x = all ? x0 + 16.5 * u : x0 + 12;
+      c.strokeStyle = t.text;
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(x, low);
+      c.lineTo(x, low - cm * u + 4);
+      c.stroke();
+    };
+
+    let more = 0;
+    let shown = 0;
+    let told = false;
+    const drawNear = () => {
+      const { c, w, h, t } = pen(near);
+      under(c, t, 0, w, h, gap(shown) * 100, true);
+      $('more').textContent = `＋${Math.round(shown * 100)}cm`;
+      $('gap').textContent = `${(gap(shown) * 100).toFixed(1)}cm`;
+    };
+    const tell = () => {
+      const who = largest(gap(more));
+      const cm = (gap(more) * 100).toFixed(1);
+      $('say').textContent = more >= 1 ? 'ねこが通れます。' : `${short(more)}足すと、地球のどこでも${cm}cm浮きます。${who ? `${who.name}なら通れます。` : ''}`;
+      near.setAttribute('aria-label', `地面から${cm}cm浮いたひも。${who ? `いちばん大きいもので${who.name}が通れる` : 'だれも通れない'}`);
+      if (more < 1 || told) return;
+      told = true;
+      for (const b of root.querySelectorAll('button')) b.disabled = true;
+      done(root);
+      for (const s of on) s.hidden = false;
+    };
+    const rise = loop(signal, (dt) => {
+      shown = Math.min(more, shown + dt * 0.45);
+      drawNear();
+      if (shown < more) return true;
+      tell();
+      return false;
+    });
+    const add = (to: number) => {
+      if (more >= 1) return;
+      more = Math.min(1, Math.round(to * 10) / 10);
+      if (reduced()) (shown = more), drawNear(), tell();
+      else rise.start();
+    };
+    root.querySelector('[data-one]')!.addEventListener('click', () => add(more + 0.1));
+    root.querySelector('[data-all]')!.addEventListener('click', () => add(1));
+
+    // ---- other things to lay it round
+    let round: (typeof BALLS)[number] = BALLS[0];
+    const drawBall = () => {
+      const { c, w, h, t } = pen(ball);
+      if (!w) return;
+      const half = Math.round(w * 0.5);
+      const r = round.across / 2;
+      const out = r + gap(1);
+      const s = (Math.min(half, h) / 2 - 16) / out;
+      const [x, y] = [half / 2, h / 2];
+      c.beginPath();
+      c.arc(x, y, r * s, 0, 7);
+      c.fillStyle = round.id === 'mikan' ? '#ff9412' : t.muted;
+      c.fill();
+      hiLine(c, t, 5, () => c.arc(x, y, out * s, 0, Math.PI * 2));
+      if (r * s > 34) {
+        c.font = font(15);
+        c.textAlign = 'center';
+        c.fillStyle = t.bg;
+        c.fillText(round.name, x, y + 6);
+      }
+      // Beside it the same place from close by: it never changes.
+      c.save();
+      c.beginPath();
+      c.rect(half + 8, 0, w - half - 8, h);
+      c.clip();
+      under(c, t, half + 8, w, h, gap(1) * 100, false);
+      c.restore();
+      const first = round.across * Math.PI;
+      $('ball-say').textContent = `はじめのひもは${long(first)}。1m足すと、${round.name}からも16cm浮きます。`;
+      ball.setAttribute('aria-label', `${round.name}に巻いたひもを1m長くした絵。すきまは16cmで、ねこが通れる`);
+    };
+    choose($('balls'), (id) => {
+      round = BALLS.find((b) => b.id === id)!;
+      drawBall();
+    });
+
+    // ---- pulled up at one point
+    const size = $<HTMLInputElement>('size');
+    let up = 0;
+    let goal = peak(1);
+    const high = (m: number) => (m < 10 ? `${m.toFixed(1)}m` : `${Math.round(m)}m`);
+    const drawPeak = () => {
+      const { c, w, h, t } = pen(top);
+      if (!w) return;
+      const low = h - 30;
+      const s = (low - 24) / (goal.high * 1.08);
+      c.fillStyle = t.soft;
+      c.fillRect(0, low, w, h - low);
+      const now = goal.high * up;
+      const things = beside(goal.high);
+      things.forEach((b, i) => {
+        const x = w * (things.length === 1 ? 0.24 : i ? 0.24 : 0.78);
+        if (up > 0) stand(c, t, b.id, x, low, b.high * s);
+        c.font = font(13);
+        c.textAlign = 'center';
+        c.fillStyle = t.text;
+        if (up > 0) c.fillText(b.name, x, h - 10);
+      });
+      // Seen from the ground the rope leaves it like a parabola on either side.
+      hiLine(c, t, 5, () => {
+        const reach = w * 0.47;
+        for (let i = -40; i <= 40; i++) {
+          const k = 1 - Math.abs(i) / 40;
+          const [x, y] = [w / 2 + (i / 40) * reach, low - 2 - now * s * k * k];
+          if (i === -40) (c.moveTo(0, low - 2), c.lineTo(x, y));
+          else c.lineTo(x, y);
+        }
+        c.lineTo(w, low - 2);
+      });
+      $('high').textContent = high(now);
+    };
+    const say = () => {
+      const added = ADDS[Number(size.value)]!;
+      $('add').textContent = short(added);
+      const b = beside(goal.high).at(-1)!;
+      $('high-say').textContent = `まで上がります。${b.name}（${b.high < 1 ? `${b.high * 100}cm` : `${b.high}m`}）より高い。ひもが地面につくのは、左右${Math.round(goal.touch / 1000)}km先です。`;
+      size.setAttribute('aria-valuetext', short(added));
+      top.setAttribute('aria-label', `${short(added)}足したひもを1か所で引っぱり上げると${high(goal.high)}。横のはばは、ずっと縮めてかいた絵`);
+    };
+    const lift = loop(signal, (dt) => {
+      up = Math.min(1, up + dt / 2.6);
+      drawPeak();
+      if (up < 1) return true;
+      $('knob').hidden = false;
+      say();
+      return false;
+    });
+    $('pull').addEventListener('click', () => {
+      $('pull').hidden = true;
+      if (!reduced()) return lift.start();
+      up = 1;
+      $('knob').hidden = false;
+      drawPeak();
+      say();
+    });
+    size.addEventListener('input', () => {
+      goal = peak(ADDS[Number(size.value)]!);
+      drawPeak();
+      say();
+    }, { signal });
+
+    onLook(near, signal, drawNear);
+    onLook(ball, signal, drawBall);
+    onLook(top, signal, drawPeak);
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/lab.css';
+  @import '../../styles/lab-why.css';
+</style>
+<style>
+  .hm-near {
+    height: clamp(220px, 34vw, 340px);
+  }
+
+  .hm-ball {
+    height: clamp(200px, 30vw, 320px);
+  }
+
+  .hm-peak {
+    height: clamp(260px, 36vw, 380px);
+  }
+
+  /* Nothing under the picture may move while the rope gets longer. */
+  .hm-num {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 220px));
+    gap: 8px 20px;
+    margin: 0;
+  }
+
+  .hm-num dt {
+    font-size: var(--fs-sm);
+    font-weight: 700;
+  }
+
+  .hm-num dd {
+    margin: 0;
+    font-size: var(--fs-lg);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hm-num b {
+    display: block;
+    font-size: var(--fs-2xl);
+  }
+</style>

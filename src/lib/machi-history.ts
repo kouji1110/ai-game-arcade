@@ -113,6 +113,7 @@ const OPENED: Readonly<Record<string, string>> = {
   'page:lab/janken/': '10人でじゃんけん',
   'page:tools/riseki/': 'カメが着くころ、戻ります',
   'page:tools/jikka-shiori/': '実家のしおり',
+  'page:lab/himo/': '地球をひと回りするひも',
   'page:lab/daikon/': '干した大根は何kg？',
   'page:tools/harigami/': 'その貼り紙、何m先から読める？',
   'page:lab/hakushu/': 'だれも合図しない拍手',

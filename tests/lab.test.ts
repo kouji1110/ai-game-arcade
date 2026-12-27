@@ -36,6 +36,7 @@ import { KAME, guessed, kameRight, kameSays, kameScore, markOf, parseGuesses, sc
 import { komaOf } from '../src/lib/lab/koma';
 import { EXPERIMENTS, experimentOf } from '../src/lib/lab/list';
 import { guessAt, hasQuick, mean, middle as median, quick, told, type Quick } from '../src/lib/lab/quick';
+import { ADDS, BALLS as ROUND_ONE, EARTH, GUESTS as UNDER, TALL, beside, gap as lifted, largest, long as rope, peak, short as addOf } from '../src/lib/lab/himo';
 import { Reader, coin, longestRun, middle, turns } from '../src/lib/lab/mind';
 import { type Host, chance, round, wins } from '../src/lib/lab/monty';
 import { chanceB, crowd, gain } from '../src/lib/lab/parrondo';
@@ -482,6 +483,35 @@ describe('年賀状を1回だけ出し忘れると？', () => {
   });
 });
 
+describe('地球をひと回りするひも', () => {
+  it('stands sixteen centimetres off anything, once a metre is put in', () => {
+    expect(lifted(1)).toBeCloseTo(0.159, 3);
+    for (const b of ROUND_ONE) expect((b.across * Math.PI + 1) / (2 * Math.PI) - b.across / 2).toBeCloseTo(lifted(1), 6);
+    expect(largest(lifted(1))!.id).toBe('neko');
+    expect(largest(lifted(0.1))!.id).toBe('ari');
+    expect(largest(0)).toBeUndefined();
+    expect(UNDER.every((g) => g.needs < lifted(1))).toBe(true);
+  });
+  it('goes 121 metres up when all of it is pulled to one point, and uses just that much rope', () => {
+    const { high, touch } = peak(1);
+    expect(Math.round(high)).toBe(121);
+    expect(Math.round(touch / 1000)).toBe(39);
+    expect(ADDS.map((a) => peak(a).high.toFixed(1))).toEqual(['1.2', '5.6', '26.2', '121.4', '563.6']);
+    // On a ball of one metre there is no rounding to fear: two straight ends against the arc under them.
+    const small = peak(1, 1);
+    expect(2 * (Math.sqrt((1 + small.high) ** 2 - 1) - Math.acos(1 / (1 + small.high)))).toBeCloseTo(1, 9);
+    expect(EARTH).toBeCloseTo(6_366_198, 0);
+  });
+  it('shows beside it what is known to be so high, and writes lengths short', () => {
+    expect(ADDS.map((a) => beside(peak(a).high).at(-1)!.id)).toEqual(['neko', 'hito', 'ie', 'biru', 'tawa']);
+    for (const a of ADDS) expect(beside(peak(a).high).at(-1)!.high).toBeLessThan(peak(a).high);
+    expect(TALL.map((x) => x.high)).toEqual(TALL.map((x) => x.high).toSorted((a, b) => a - b));
+    expect(ADDS.map(addOf)).toEqual(['1mm', '1cm', '10cm', '1m', '10m']);
+    expect(ROUND_ONE.map((b) => rope(b.across * Math.PI))).toEqual(['22cm', '69cm', '314m', '4万km', '45万km']);
+    expect(rope(5000)).toBe('5km');
+  });
+});
+
 describe('その場でためす', () => {
   /** What a run has to show for the answer in the list to be right, whatever the luck. */
   const holds: Record<string, (q: Quick) => boolean> = {};
@@ -503,6 +533,7 @@ describe('その場でためす', () => {
     yukidama: (q: Quick) => { if (q.kind !== 'rows') return false; const [a, b, c, d, e, f] = q.rows.map((r) => mean(r.hits)); return a! > b! && c! > d! && f! > e! * 2; },
     harigane: (q: Quick) => { if (q.kind !== 'lines') return false; const [a, b] = q.lines.map((l) => l.at.at(-1)!); return a! > 1800 && a! < 2020 && Math.abs(a! - b!) < a! * 0.08; },
     'kazoe-aruki': near(0.76, 0.89),
+    himo: (q: Quick) => q.kind === 'rope' && largest(lifted(q.more))!.id === 'neko',
     nengajo: (q: Quick) => q.kind === 'years' && q.rows.slice(1).every((y, i, a) => y.sent[0] !== y.sent[1] && (!i || y.sent[0] !== a[i - 1]!.sent[0])),
     amidakuji: (q: Quick) => q.kind === 'digits' && q.cols === 8 && ((s: number[]) => s[0]! > 380 && s[0]! < 500 && s[0]! > s[1]! && s[1]! > s[2]! && s[7]! < 5)(Array.from({ length: 8 }, (_, i) => q.falls.filter((f) => f === i + 1).length)),
     ari: (q: Quick) => { if (q.kind !== 'ant') return false; for (let i = 0; i < q.steps; i++) q.ant.step(); return q.ant.road !== null; },

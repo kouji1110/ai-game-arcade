@@ -45,6 +45,24 @@ describe('親指で犯人が見えない', () => {
     expect(s.sus).toBeLessThan(0.1);
     expect(got.at(-1)).toBe('back');
   });
+  it('on Friday whoever meets the eyes is shown what lies under the thumb, for that page', () => {
+    const fri = DAYS.find((d) => d.id === 'fri')!;
+    const s = start(fri);
+    const got: string[] = [];
+    while (!got.includes('show')) got.push(...tick(s, 0.1, true));
+    expect(got).not.toContain('caught');
+    expect(s.hide).toBe(0);
+    fri.pages[0]!.cols.forEach((line, c) => [...line].forEach((_, r) => expect(under(thumbOf(s), c, r)).toBe(false)));
+    while (!got.includes('turn')) got.push(...tick(s, 0.1, true));
+    expect(s.show).toBe(false);
+    expect(thumbOf(s)).toBe(fri.pages[1]!.a);
+  });
+  it('without the hidden words of Friday nobody can tell the crow from the frog', () => {
+    const fri = days.find((d) => d.id === 'fri')!;
+    const open = fri.pages.map((p) => p.cols.map((line, c) => [...line].filter((_, r) => !under(p.a, c, r)).join('')).join('')).slice(1).join('');
+    expect(open).not.toContain('かえる');
+    expect(fri.pages.map((p) => hidden(p).join('')).join('')).toMatch(/かえる.*かえる.*とまと.*りぼん/);
+  });
   it('a careful reader can see every hidden word before the station', () => {
     for (const day of DAYS) {
       const s = start(day);

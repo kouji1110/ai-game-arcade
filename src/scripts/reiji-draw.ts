@@ -63,6 +63,41 @@ export function drawStrip(c: CanvasRenderingContext2D, w: number, h: number, lin
       c.lineTo(Math.min(w - 5, line + 92), mid + e * 12);
       c.stroke();
     }
+  } else if (kind === 'gohan') {
+    // Grains of rice, two and two; at the line the bowl, heaped and steaming when it is time.
+    const step = 15;
+    for (let i = 0; i * step < line - 14; i += 1) {
+      const x = line - 14 - i * step;
+      for (const e of [-1, 1]) {
+        c.fillStyle = ink(x);
+        c.beginPath();
+        c.ellipse(x + e * 2, mid + e * h * 0.19, 6.5, 3.6, ((i * 5 + e) % 7) * 0.45, 0, 7);
+        c.fill();
+      }
+    }
+    const [x, full] = [line + 40, way >= 1];
+    c.fillStyle = full ? '#fff' : INK;
+    c.beginPath();
+    c.ellipse(x, h * 0.56, 24, full ? h * 0.24 : 2, 0, Math.PI, 0);
+    c.fill();
+    c.fillStyle = full ? '#ff7a45' : INK;
+    c.beginPath();
+    c.moveTo(x - 29, h * 0.56);
+    c.quadraticCurveTo(x - 24, h - 4, x - 10, h - 3);
+    c.lineTo(x + 10, h - 3);
+    c.quadraticCurveTo(x + 24, h - 4, x + 29, h * 0.56);
+    c.fill();
+    if (full) {
+      c.strokeStyle = CREAM;
+      c.lineWidth = 2.5;
+      c.lineCap = 'round';
+      for (const e of [-1, 0, 1]) {
+        c.beginPath();
+        c.moveTo(x + e * 12, h * 0.27);
+        c.quadraticCurveTo(x + e * 12 + Math.sin(t * 3 + e) * 7, h * 0.15, x + e * 12, 2);
+        c.stroke();
+      }
+    }
   } else {
     const step = 17;
     const last = Math.floor((line - 12) / step);

@@ -110,7 +110,7 @@ export function initReiji(signal: AbortSignal): void {
     $('hours').hidden = r.kind !== 'eiga' && r.lead < 3600;
     const name = $<HTMLInputElement>('name');
     if (document.activeElement !== name) name.value = r.name;
-    name.placeholder = { uta: '曲の名前', eiga: '映画の名前', soba: 'だれのそば', aruku: 'どこへ' }[r.kind];
+    name.placeholder = { uta: '曲の名前', eiga: '映画の名前', soba: 'だれのそば', aruku: 'どこへ', gohan: '何合' }[r.kind];
     $('drop').hidden = rows.length === 1;
     put($('measure'), measuring ? `${k.mark}が来たら押す` : `${k.mark}まで計る`);
     $('measure').classList.toggle('is-on', measuring > 0);

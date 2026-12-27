@@ -823,6 +823,11 @@ html[data-text='large'] .live-next {
     margin-left: 0;
   }
 
+  /* Beside the button there is no room for it in one line: it ran on under it. */
+  .town-say [data-town-alone] {
+    white-space: normal;
+  }
+
   .town-in {
     gap: 6px 14px;
   }

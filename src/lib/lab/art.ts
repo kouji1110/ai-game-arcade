@@ -272,7 +272,13 @@ function nengaCards(): string {
   const stamp = '<rect x="9" y="9" width="13" height="16" fill="#ec6a52"/>';
   return `${ground('#ec6a52')}${house(14)}${house(206)}<g transform="translate(40 100) scale(1)">${catPerson()}</g><g transform="translate(232 100)">${capPerson()}</g><g transform="translate(108 14) rotate(-8)"><rect width="58" height="84" rx="4" fill="#fff" stroke="${INK}" stroke-width="5"/>${stamp}<path d="M40 18v50M24 36v34" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></g><g transform="translate(146 100) rotate(8)"><rect width="42" height="62" rx="4" fill="none" stroke="${INK}" stroke-width="5" stroke-dasharray="11 9"/></g>`;
 }
+/** The earth in a cord, and the metre that is put into it still in the hand of nobody. Not how far it lifts. */
+function earthCord(): string {
+  const cord = (d: string, w = 1) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${15 * w}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${HI}" stroke-width="${7 * w}" stroke-linecap="round"/>`;
+  return `${ground('#8fbf5a')}<g transform="translate(116 104) scale(1.56)"><circle r="50" fill="#bfe3f0"/><path d="M-34-28q14-16 26-8t-4 18-4 20-12 6-16-18zM4 6q10-8 20 0t2 22-14 12-6-16-2-18zM12-34q14 0 20 12t-10 6-10-18z" fill="#4f8a3a"/></g>${cord('M38 104a78 78 0 1 1 156 0a78 78 0 1 1-156 0')}${cord('M226 132q14-26 30-8t34-10')}<text x="258" y="86" font-size="40" font-weight="800" text-anchor="middle" fill="${INK}">+1m</text>`;
+}
 const ART: Record<string, () => string> = {
+  himo: earthCord,
   nengajo: nengaCards,
   amidakuji: amida,
   'kazoe-aruki': walkers,

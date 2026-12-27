@@ -1,5 +1,7 @@
 /** Lets one whole experiment (src/lib/lab/quick.ts) fall into place on a canvas, slowly at first and then in a rush. */
 import { mean, middle, type Quick, type Rows, type Split, type Spread } from '../../lib/lab/quick';
+import { GUESTS, gap } from '../../lib/lab/himo';
+import { GUEST, cord } from './himo-draw';
 import { font, hiLine, loop, onLook, pen, reduced, type Tones } from './kit';
 
 type Pen = ReturnType<typeof pen>;
@@ -212,6 +214,31 @@ function years(p: Pen, q: Extract<Quick, { kind: 'years' }>, s: number) {
   head(p, q.head);
 }
 
+/** Close to the ground: the rope rises as it gets longer, and whoever fits comes through under it. */
+function rope(p: Pen, q: Extract<Quick, { kind: 'rope' }>, s: number) {
+  const { c, w, h, t } = p;
+  const more = q.more * Math.min(1, s * 1.05);
+  const cm = gap(more) * 100;
+  const low = h - 40;
+  const u = Math.min((low - HEAD - 12) / 17.5, w / 44);
+  c.fillStyle = t.soft;
+  c.fillRect(0, low, w, h - low);
+  const [from, wide] = [Math.max(0, (w - 46 * u) / 2), 42 * u];
+  const at = { ari: from + 3 * u, mikan: from + 10 * u, neko: from + wide - 13.5 * u };
+  for (const g of GUESTS) {
+    GUEST[g.id](c, t, at[g.id], low, u, g.needs * 100 <= cm + 1e-9);
+    c.font = font(13);
+    c.fillStyle = t.text;
+    within(c, g.name, at[g.id], h - 14, w);
+  }
+  cord(c, t, 0, w, low - cm * u - 2);
+  head(p, q.head, `＋${Math.round(more * 100)}cm`);
+  c.font = font(16);
+  c.fillStyle = t.text;
+  // Over the mandarin there is room for it, once the rope is high enough.
+  if (cm > 10) within(c, `${cm.toFixed(1)}cm`, at.mikan, low - cm * u + 24, w);
+}
+
 /** Runs `q`, and calls `end` once when everything has come down. Pressing the picture goes straight there. */
 export function show(canvas: HTMLCanvasElement, q: Quick, flag: number | null, signal: AbortSignal, end: () => void): void {
   let s = 0;
@@ -224,6 +251,7 @@ export function show(canvas: HTMLCanvasElement, q: Quick, flag: number | null, s
     const p = pen(canvas);
     const { c, w, h, t } = p;
     if (q.kind === 'split') split(p, q, when, s);
+    else if (q.kind === 'rope') rope(p, q, s);
     else if (q.kind === 'years') years(p, q, s);
     else if (q.kind === 'spread') spread(p, q, when, s, flag);
     else if (q.kind === 'rows') rows(p, q, s);
