@@ -144,19 +144,20 @@ function paintPiece(p: Pen, piece: Piece, at: Placed, k: number): void {
 export const SHEET = { w: 1000, h: 1120 };
 export const SHEETS = { shiro: ['白い紙', '#f7f3e8'], kuro: ['黒い紙', '#23202b'], hougan: ['方眼紙', '#eef2ec'] } as const;
 export type SheetId = keyof typeof SHEETS;
-export const MARKS = { tsuki: '三日月', kamen: '仮面', kame: 'カメ', neko: 'ねこ', nashi: 'なし' } as const;
+export const MARKS = { tsuki: '三日月', kamen: '仮面', kame: 'カメ', neko: 'ねこ', tantei: '虫めがね', nashi: 'なし' } as const;
 export type MarkId = keyof typeof MARKS;
 
-/** The sign of the thief, 0 to 100 each way. */
+/** The sign of the thief (the last one: of whoever answers them), 0 to 100 each way. */
 const MARK: Record<Exclude<MarkId, 'nashi'>, string> = {
   tsuki: 'M62 6A46 46 0 1 0 94 66A38 38 0 1 1 62 6ZM78 14l4 10 10 4-10 4-4 10-4-10-10-4 10-4Z',
   kamen: 'M4 30C22 20 40 26 50 36C60 26 78 20 96 30C100 58 84 76 68 74C58 73 54 62 50 58C46 62 42 73 32 74C16 76 0 58 4 30ZM20 44C26 58 38 58 44 50C38 40 28 38 20 44ZM80 44C74 58 62 58 56 50C62 40 72 38 80 44Z',
   kame: 'M18 62C18 34 36 20 54 20S88 34 88 62ZM84 50C90 40 100 42 100 52C100 60 94 63 88 63ZM26 66H40V80H26ZM68 66H82V80H68ZM18 60L4 66 18 68ZM40 28L34 58H52V24ZM58 24V58H76L68 30Z',
   neko: 'M16 92C6 60 14 44 18 38L16 8L38 24H62L84 8L82 38C88 46 94 62 84 92ZM30 46a8 8 0 1 0 16 0a8 8 0 1 0 -16 0ZM54 46a8 8 0 1 0 16 0a8 8 0 1 0 -16 0ZM45 62H55L50 69Z',
+  tantei: 'M40 6A34 34 0 1 0 58 69L82 95A9 9 0 0 0 95 82L69 58A34 34 0 0 0 40 6ZM40 18A22 22 0 1 1 40 62A22 22 0 1 1 40 18ZM26 40A14 14 0 0 1 40 26V32A8 8 0 0 0 32 40Z',
 };
 export const markPath = (id: MarkId): string => (id === 'nashi' ? '' : MARK[id]);
 
-export interface Letter { pieces: readonly Piece[]; sheet: SheetId; mark: MarkId }
+export interface Letter { pieces: readonly Piece[]; sheet: SheetId; mark: MarkId; reply?: boolean }
 export const placed = (pieces: readonly Piece[], mark: MarkId): Placed[] => lay(pieces, SHEET.w - 130, SHEET.h - (mark === 'nashi' ? 180 : 290)).map((q) => ({ ...q, x: q.x + 65, y: q.y + 80 }));
 /** `k`: how many dots of the canvas make one of the sheet (shadows are measured in dots). `small`: the line at the foot. */
 export function paintLetter(p: Pen, letter: Letter, k: number, small = true): void {
@@ -192,7 +193,7 @@ export function paintLetter(p: Pen, letter: Letter, k: number, small = true): vo
   p.fillStyle = dark ? '#c9c2d6' : '#5b5348';
   p.font = `600 21px ${SANS}`;
   p.textAlign = 'left';
-  p.fillText('あそびの予告状です　となり町', 62, SHEET.h - 46);
+  p.fillText(`あそびの${letter.reply ? '予告状への返事' : '予告状'}です　となり町`, 62, SHEET.h - 46);
 }
 
 /** The page after the scissors: through every hole one sees the desk. */

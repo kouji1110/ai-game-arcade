@@ -1,0 +1,21 @@
+<!-- この床はすべることにします: 「すべる」と書いた看板が、自分ですべっている -->
+<style>body{background:#2458e6}svg{position:absolute;inset:0;overflow:visible}</style>
+<svg id="s" width="600" height="800" viewBox="0 0 600 800"></svg>
+<script type="module">
+await document.fonts.load('900 100px "Zen Kaku Gothic New"','この床はすべることにします');
+const t=(s,x,y,z,f,a='start',e='')=>`<text font-family="Zen Kaku Gothic New" font-weight="900" x="${x}" y="${y}" font-size="${z}" fill="${f}" text-anchor="${a}" ${e}>${s}</text>`;
+const shoe=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-34 -30C-34 -46 30 -46 34 -28C40 -8 84 -10 96 14Q104 34 88 38H-30Q-42 34 -34 -30Z" fill="#15203a"/><path d="M-34 24H96Q98 40 86 42H-28Q-38 40 -34 24Z" fill="#fff"/></g>`;
+document.getElementById('s').innerHTML=`
+<path d="M-800 640H1400V800H-800Z" fill="#8fe3f7"/>
+<path d="M30 664H190M430 664H570M500 690H640" stroke="#fff" stroke-width="13" stroke-linecap="round"/>
+${t('この床は',34,128,124,'#fff')}
+${t('ことにします',300,776,91,'#15203a','middle','textLength="548"')}
+<path d="M470 232Q512 250 530 296M452 270Q478 282 490 310" stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none"/>
+<g transform="translate(250 392) rotate(-47) scale(.8)">
+<path d="M-90 -196H176L268 236H200L-60 236Z" fill="#c79a00"/>
+<path d="M-140 -196H140L186 262H122L112 214H-112L-122 262H-186Z" fill="#ffd21f"/>
+<rect x="-36" y="-178" width="72" height="18" rx="9" fill="#2458e6"/>
+${[...'すべる'].map((c,i)=>t(c,0,-40+i*118,134,'#15203a','middle')).join('')}
+${shoe(-160,286,0)}${shoe(148,286,0)}
+</g>`;
+</script>

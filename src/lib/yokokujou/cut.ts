@@ -130,3 +130,10 @@ export const SAMPLES = [
   { name: '誕生日', text: '誕生日の夜\nケーキのいちごを\n一つ頂く\n怪盗フォーク' },
   { name: '早起き', text: '明日の朝六時\nあなたの眠りを\nいただきます\n怪盗めざまし' },
 ] as const;
+/** For whoever got one: what the person whose pudding it is cuts out in return. */
+export const REPLIES = [
+  { name: '受けて立つ', text: '受けて立つ\n冷蔵庫の前で\nふとんを着て\n一晩中待っている' },
+  { name: 'もう食べた', text: '怪盗へ\n一足おそい\nプリンは昨夜\n私が食べた' },
+  { name: '半分こ', text: '怪盗へ\n半分なら\nあげるので\nスプーン持参で' },
+  { name: '人ちがい', text: '怪盗へ\n家をまちがえて\nいませんか\nプリンは隣です' },
+] as const;

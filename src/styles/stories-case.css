@@ -60,6 +60,44 @@
     white-space: nowrap;
   }
 
+  .bc-mine {
+    display: flex;
+    flex: none;
+    gap: 8px;
+    margin: -8px 0 -4px auto;
+  }
+
+  .bc-top:has(.bc-mine:not([hidden])) {
+    flex-wrap: wrap;
+  }
+
+  .bc-top:has(.bc-mine:not([hidden])) p {
+    flex: 1 0 100%;
+    order: 1;
+  }
+
+  .bc-mine[hidden],
+  .bc-mine [hidden] {
+    display: none;
+  }
+
+  .bc-mine button {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: var(--bg);
+    color: var(--text);
+    font: 700 var(--fs-sm) / 1.2 var(--sans);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .bc-mine button[aria-pressed='true'] {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
   /* Boards: one under every row, drawn once behind all of them. */
   .bc-row {
     display: flex;

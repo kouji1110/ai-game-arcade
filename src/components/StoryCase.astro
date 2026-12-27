@@ -49,6 +49,11 @@ const groups = [...moods, { id: 'rensai-tana', name: '連載', books: serials }]
   <div class="bc-top">
     <h2 id="bc-title">{shelf.length}作品の本棚</h2>
     <p data-case-say data-rest="背の厚さは、読む時間。押すと左に出てきます。">背の厚さは、読む時間。押すと左に出てきます。</p>
+    <div class="bc-mine" role="group" aria-label="自分の本" data-case-mine hidden>
+      <button type="button" data-case-state="reading" aria-pressed="false">読みかけ <span></span></button>
+      <button type="button" data-case-state="done" aria-pressed="false">読み終えた <span></span></button>
+      <button type="button" data-case-state="unread" aria-pressed="false">まだの本 <span></span></button>
+    </div>
   </div>
   <ol class="bc-row">
     {
@@ -118,11 +123,39 @@ const groups = [...moods, { id: 'rensai-tana', name: '連載', books: serials }]
 
     const choose = (id: string | undefined) => {
       box.classList.toggle('has-mood', Boolean(id));
+      for (const s of box.querySelectorAll('[data-case-state]')) s.setAttribute('aria-pressed', 'false');
       for (const m of moods) m.setAttribute('aria-pressed', String(m.dataset.caseMood === id));
       for (const li of box.querySelectorAll<HTMLElement>('[data-group]')) li.classList.toggle('is-off', Boolean(id) && li.dataset.group !== id);
     };
+    /** Whoever has read here before can bring only the books they are in, have read, or have not opened to the front. */
+    const mine = box.querySelector<HTMLElement>('[data-case-mine]')!;
+    const states = [...mine.querySelectorAll<HTMLButtonElement>('[data-case-state]')];
+    const stateOf = (b: HTMLElement) => b.querySelector<HTMLElement>('.shelf-mark')?.dataset.state ?? 'unread';
+    const chooseMine = (state: string | undefined) => {
+      choose(undefined);
+      box.classList.toggle('has-mood', Boolean(state));
+      for (const s of states) s.setAttribute('aria-pressed', String(s.dataset.caseState === state));
+      if (!state) return;
+      for (const b of books) b.closest('li')!.classList.toggle('is-off', stateOf(b) !== state);
+      const first = books.find((b) => stateOf(b) === state);
+      if (first) pull(first.dataset.caseBook!);
+    };
+    // The marks come from another script of this page (ShelfMarks.astro): wait until both have run.
+    const count = () => {
+      if (signal.aborted) return;
+      for (const s of states) {
+        const n = books.filter((b) => stateOf(b) === s.dataset.caseState).length;
+        s.querySelector('span')!.textContent = String(n);
+        s.hidden = n === 0;
+      }
+      mine.hidden = !books.some((b) => stateOf(b) !== 'unread');
+    };
+    setTimeout(count);
+
     box.addEventListener('click', (e) => {
       const at = e.target as Element;
+      const state = at.closest<HTMLButtonElement>('[data-case-state]');
+      if (state) return chooseMine(state.getAttribute('aria-pressed') === 'true' ? undefined : state.dataset.caseState);
       const mood = at.closest<HTMLButtonElement>('[data-case-mood]');
       if (mood) {
         const on = mood.getAttribute('aria-pressed') === 'true';

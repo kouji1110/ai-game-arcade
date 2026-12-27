@@ -66,6 +66,7 @@ export const HANGS = {
   'sonna-koto': { at: 'middle' },
   sumimasen: { at: 'middle', letters: true },
   'tabeta-no-wa': { at: 'right' },
+  'suberu-koto-ni': { at: 'right', letters: true, wide: true, sheet: ['#2458e6', '#ffffff'] },
   takoage: { at: 'right', wide: true },
   'tanuki-ga-tooru': { walls: true, up: 8 },
   tateyomi: { at: 'middle', walls: true },

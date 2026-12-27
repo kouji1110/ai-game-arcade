@@ -117,6 +117,7 @@ export const GAME_LETTERS = [
   { slug: 'otta-dake', file: 'klee', font: 'klee-one', weight: 600, more: ALL_KANA.replace(/[ァ-ヴ]/g, '') + 'ー、。！？０１２３４５６７８９＋−×' + onPapers() + '仕事行食好' },
   { slug: 'otta-dake', file: 'kaku', font: 'zen-kaku-gothic-new', weight: 900, more: said('otta-dake', ['index.html', 'game.js', 'sheet.js', 'ura-play.js']) + '今日は休みません。、「」：営業部の田中本日はお休み今年来もよろしくありがとうまける日入' },
   { slug: 'self-timer', file: 'rock', font: 'rocknroll-one', weight: 400, more: said('self-timer', ['index.html', 'game.js', 'stages.js', 'words.js', 'asks.js', 'logic.js', 'draw.js']) + '.／、「」（）' },
+  { slug: 'suberu-koto-ni', file: 'yuka', font: 'zen-kaku-gothic-new', weight: 900, more: said('suberu-koto-ni', ['index.html', 'game.js', 'levels.js', 'draw.js']) + '0123456789./、。「」（）！・→＋' },
   { slug: 'genba-no-mori', file: 'rock', font: 'rocknroll-one', weight: 400, more: said('genba-no-mori', ['index.html', 'game.js', 'spots.js', 'sim.js', 'draw.js']) + '0123456789.／、。「」（）！・m' },
   { slug: 'kami-no-kaze', file: 'potta', font: 'potta-one', weight: 400, more: said('kami-no-kaze', ['game.js', 'stages.js', 'logic.js', 'scene.js']) + '遊び方風を吹かせる前にもどす早送りお手本見（）：' },
   { slug: 'sumimasen', file: 'kaku', font: 'zen-kaku-gothic-new', weight: 900, from: ['index.html', 'game.js', 'stages.js', 'make.js'] },

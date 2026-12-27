@@ -34,3 +34,4 @@
 
 - 「好きな話だけで、1冊」 (`#erabu` there): the visitor's own choice of the single PDFs, bound in the browser (`src/lib/hon-own.ts` with pdf-lib, a dev dependency fetched only when the button is pressed; `src/scripts/hon-own.ts` draws cover, door, contents and last page on a canvas). It counts on the shape `scripts/hon.mts` gives a single PDF: cover first, last page last, the number at the foot in the middle. Change one and look at the other.
 - A shelf with one book on it (as 「届いたばかり」 often is) shows on a computer how the book begins, in large type, from its `lines` in `openings.ts` (第430回).
+- The bookcase of the computer: 「読みかけ・読み終えた・まだの本」 (`data-case-mine`, 第508回) stand beside its heading only for whoever has read something here; they read the marks `ShelfMarks.astro` puts on the backs, so they never disagree with them.

@@ -11,7 +11,7 @@ import { boot } from './machi-shiwa';
 
 type Empty = 'post' | 'kame' | 'jihanki' | 'shingou' | 'oudan' | 'kuruma';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [122, 456, 'jihanki'], [362, 456, 'shingou'], [600, 456, 'oudan'], [842, 456, 'kuruma'],
+  [122, 456, 'jihanki'], [362, 456, 'shingou'], [600, 456, 'oudan'],
 ];
 const SPOTS = [122, 362, 600, 842, 1082, 1320].flatMap((x) => [[x, 196], [x, 456]] as const);
 
@@ -237,11 +237,22 @@ function diggers() {
   put(Array.from({ length: 6 }, (_, i) => rect(640, Y - 13 - i * 13, 7, 13, i % 2 ? '#d8472e' : WHITE)).join('') + brush(668, Y));
 }
 
+/** この床はすべることにします: 看板のほうが店より大きいデパート。前で、会社員がすべっている */
+function suberu(x: number, y: number) {
+  put(rect(x - 78, y - 76, 84, 76, WHITE, 3) + rect(x - 78, y - 76, 84, 13, '#2458e6') + rect(x - 44, y - 26, 18, 26, '#0a8a4a'));
+  for (const [wx, wy] of [[-70, -56], [-48, -56], [-26, -56], [-70, -34], [-20, -34]] as const) {
+    put(rect(x + wx, y + wy, 14, 13, '#b9c8ee'));
+    lights.push(rect(x + wx, y + wy, 14, 13, '#ffd76a'));
+  }
+  put(path(`M${x + 12} ${y - 96}h38l9 96h-9l-2-9h-34l-2 9h-9Z`, '#ffd21f') + words(x + 31, y - 68, 'す', 22, INK) + words(x + 31, y - 44, 'べ', 22, INK) + words(x + 31, y - 20, 'る', 22, INK));
+  put(line(`M${x + 58} ${y - 2}h30`, '#8fe3f7', 5) + line(`M${x + 66} ${y - 12}l8 6 12-12`, INK, 5) + line(`M${x + 66} ${y - 14}l-3-14`, '#2d4fd0', 9) + circ(x + 62, y - 38, 6, SKIN[0]));
+}
+
 export function drawMae() {
   land(`<g transform="translate(-720)">${dig('wide', 720, 0, 560)}</g><g transform="translate(1440)">${dig('wide', 720, 0, 560)}</g>${dig('wide', 1440, 0, 560)}`);
   at();
   for (const [i, [x, y]] of SPOTS.entries()) trench(x, y, i + 1);
-  for (const [ref, x, y, draw] of [['game:ore-nara-mahjong', 362, 196, mahjong], ['story:kido-san-no-seki', 1082, 196, kido], ['page:lives/sevim-arslan/movie/', 600, 196, sevim], ['page:lives/wagih-nassar/movie/', 842, 196, wagih], ['page:lives/edna-piercey/movie/', 122, 196, edna], ['game:sawaranaide', 1320, 196, sawaranaide], ['game:genba-no-mori', 1320, 456, genba], ['game:super-sniper', 1082, 456, sniper]] as const) {
+  for (const [ref, x, y, draw] of [['game:ore-nara-mahjong', 362, 196, mahjong], ['story:kido-san-no-seki', 1082, 196, kido], ['page:lives/sevim-arslan/movie/', 600, 196, sevim], ['page:lives/wagih-nassar/movie/', 842, 196, wagih], ['page:lives/edna-piercey/movie/', 122, 196, edna], ['game:sawaranaide', 1320, 196, sawaranaide], ['game:genba-no-mori', 1320, 456, genba], ['game:super-sniper', 1082, 456, sniper], ['game:suberu-koto-ni', 842, 456, suberu]] as const) {
     at(ref);
     draw(x, y);
   }

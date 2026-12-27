@@ -1,5 +1,5 @@
 /** 予告状を作る (`/tools/yokokujou/`): which letters in src/lib/yokokujou/cut.ts, how they look in draw.ts. What is typed stays in the page. */
-import { LONGEST, SAMPLES, add, again, cut, plain, textOf, usedOf, type Piece } from '../lib/yokokujou/cut';
+import { LONGEST, REPLIES, SAMPLES, add, again, cut, plain, textOf, usedOf, type Piece } from '../lib/yokokujou/cut';
 import { MARKS, SHEET, SHEETS, loadFaces, paintHoles, paintLetter, paintPage, placed, type Letter, type MarkId, type SheetId } from '../lib/yokokujou/draw';
 import { GLYPHS, PAGE } from '../lib/yokokujou/paper';
 
@@ -36,7 +36,7 @@ export function initYokokujou(signal: AbortSignal): void {
       paintHoles(n, letter.pieces, DESK);
     }
     const text = textOf(letter.pieces);
-    sheet.setAttribute('aria-label', `予告状。${text.replaceAll('\n', '、')}`);
+    sheet.setAttribute('aria-label', `${letter.reply ? '予告状への返事' : '予告状'}。${text.replaceAll('\n', '、')}`);
     const flyers = [...new Set(letter.pieces.flatMap((x) => (x.kind === 'flyer' ? [x.text] : [])))];
     const holes = usedOf(letter.pieces).size;
     q('holes').textContent = `${holes}文字ぶんの穴があきました。${flyers.length ? `「${flyers.slice(0, 6).join('')}」${flyers.length > 6 ? 'など' : ''}は、のこっていなかったので、チラシから切りました。` : 'ぜんぶ、この1枚から切れました。'}`;
@@ -54,7 +54,17 @@ export function initYokokujou(signal: AbortSignal): void {
   };
 
   words.addEventListener('input', () => set(cut(words.value, turn)));
-  for (const b of all('sample')) b.addEventListener('click', () => write(SAMPLES[Number(b.dataset.ykSample)]!.text));
+  for (const b of all('sample'))
+    b.addEventListener('click', () => {
+      letter = { ...letter, mark: letter.reply ? 'tsuki' : letter.mark, reply: false };
+      write(SAMPLES[Number(b.dataset.ykSample)]!.text);
+    });
+  for (const b of all('reply'))
+    b.addEventListener('click', () => {
+      letter = { ...letter, mark: 'tantei', reply: true };
+      write(REPLIES[Number(b.dataset.ykReply)]!.text);
+      sheet.scrollIntoView({ block: 'nearest' });
+    });
   q('again').addEventListener('click', () => {
     turn += 1;
     set(cut(words.value, turn));

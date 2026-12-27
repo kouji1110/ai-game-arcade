@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LONGEST, SAMPLES, add, again, cut, lay, plain, textOf, usedOf } from '../src/lib/yokokujou/cut';
+import { LONGEST, REPLIES, SAMPLES, add, again, cut, lay, plain, textOf, usedOf } from '../src/lib/yokokujou/cut';
 import { BLOCKS, GLYPHS, PAGE } from '../src/lib/yokokujou/paper';
 
 const box = (b: (typeof BLOCKS)[number]) => {
@@ -22,7 +22,7 @@ describe('the page that is cut up', () => {
 });
 describe('cutting', () => {
   it('spells the text, and never takes one letter of the page twice', () => {
-    for (const s of SAMPLES) for (let turn = 0; turn < 7; turn += 1) {
+    for (const s of [...SAMPLES, ...REPLIES]) for (let turn = 0; turn < 7; turn += 1) {
       const pieces = cut(s.text, turn);
       expect(textOf(pieces)).toBe(s.text);
       const ids = pieces.flatMap((p) => (p.kind === 'page' ? p.ids : []));
@@ -50,7 +50,7 @@ describe('cutting', () => {
   it('keeps to the length, and sets everything inside the sheet', () => {
     expect([...plain('あ'.repeat(200))]).toHaveLength(LONGEST);
     expect(plain('ﾌﾟﾘﾝ!\r\n\n次')).toBe('プリン！\n次');
-    for (const text of [...SAMPLES.map((s) => s.text), 'い'.repeat(80), '一', 'あ\nい\nう\nえ\nお\nか\nき\nく']) {
+    for (const text of [...[...SAMPLES, ...REPLIES].map((s) => s.text), 'い'.repeat(80), '一', 'あ\nい\nう\nえ\nお\nか\nき\nく']) {
       const pieces = cut(text);
       const at = lay(pieces, 870, 830);
       expect(at).toHaveLength(pieces.filter((p) => p.kind === 'page' || p.kind === 'flyer').length);

@@ -4,7 +4,7 @@ import NextPicks from '../../components/NextPicks.astro';
 import ToolSheet from '../../components/ToolSheet.astro';
 import { TOOLS } from '../../lib/tools';
 import { toolsPath } from '../../lib/paths';
-import { SAMPLES } from '../../lib/yokokujou/cut';
+import { REPLIES, SAMPLES } from '../../lib/yokokujou/cut';
 import { MARKS, SHEETS, markPath, type MarkId } from '../../lib/yokokujou/draw';
 
 const tool = TOOLS.find((t) => t.slug === 'yokokujou')!;
@@ -28,6 +28,10 @@ const base = import.meta.env.BASE_URL;
         <div class="yk-row" role="group" aria-label="見本">
           <span>見本</span>
           {SAMPLES.map((s, i) => <button type="button" data-yk-sample={i}>{s.name}</button>)}
+        </div>
+        <div class="yk-row" role="group" aria-label="もらった人の返事">
+          <span>もらった人の返事</span>
+          {REPLIES.map((s, i) => <button type="button" data-yk-reply={i}>{s.name}</button>)}
         </div>
         <div class="yk-go">
           <button type="button" class="yk-save" data-yk-save>画像にする</button>
@@ -66,7 +70,7 @@ const base = import.meta.env.BASE_URL;
       <h2>字は、本当に新聞から切っています</h2>
       <p>上の新聞は、このツールのために組んだ「となり町日報」の古い1枚です。予告状の字は、その紙面の同じ場所から切り抜いています。同じ字は1回しか使えません。なくなったら、べつの見出しから、それもなければチラシから切ります。</p>
       <p>「プリン」や「冷蔵庫」のように、見出しにつづけて印刷されている言葉は、1まいの長い切り抜きになります。</p>
-      <p>書いた言葉はどこにも送らず、残しもしません。画像の下には、小さく「あそびの予告状です」と入ります。もらった人が笑える相手に、どうぞ。</p>
+      <p>書いた言葉はどこにも送らず、残しもしません。画像の下には、小さく「あそびの予告状です」（返事なら「あそびの予告状への返事です」）と入ります。もらった人が笑える相手に、どうぞ。</p>
       <p>このツールは{tool.aiTools.join('と')}が作りました。</p>
     </ToolSheet>
   </div>
