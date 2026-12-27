@@ -33,6 +33,9 @@ function partsOf(file: string, seen = new Set<string>()): Set<string> {
 }
 const ownSheet = (page: string) => [...partsOf(page)].flatMap((f) => importsOf(source.get(f)!));
 
+/** What the layout writes into a page itself, only where it shows it (the row of rooms): not a part of every page's sheet. */
+const written = [...read('src/layouts/BaseLayout.astro').matchAll(/([\w-]+\.css)\?inline'/g)].map((m) => m[1]!);
+
 const classesIn = (css: string) => new Set([...bare(css).matchAll(/\.([a-zA-Z][\w-]*)/g)].map((m) => m[1]!));
 const styled = new Map(sheets.map((f) => [f, classesIn(read(join('src/styles', f)))]));
 /** The class names a source file writes: `class="…"`, the strings of `class:list` and `class={…}`, `className = '…'`,
@@ -67,14 +70,14 @@ describe('styles of the pages', () => {
   });
 
   it('uses every file of src/styles', () => {
-    const used = new Set([...common, ...pages.flatMap(ownSheet)]);
+    const used = new Set([...common, ...written, ...pages.flatMap(ownSheet)]);
     expect(sheets.filter((f) => !used.has(f))).toEqual([]);
   });
 
   it('sends every page the rules of the classes it shows', () => {
     const missing: string[] = [];
     for (const page of pages) {
-      const sheet = [...common, ...ownSheet(page)].map((f) => styled.get(f)!);
+      const sheet = [...common, ...written, ...ownSheet(page)].map((f) => styled.get(f)!);
       const missed = new Set<string>();
       for (const part of partsOf(page)) {
         // A part's own `<style>` counts for that part only: a rule about somebody else's class is not that class's look.

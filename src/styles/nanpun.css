@@ -7,10 +7,7 @@ main:has(> .np) {
   --sky-ink: #ffffff;
 }
 main:has(> .np) .rooms.is-over {
-  --chip: color-mix(in srgb, var(--sky-ink) 14%, transparent);
-  --chip-on: var(--sky-ink);
-  --chip-text: var(--sky-ink);
-  --chip-on-text: var(--sky);
+  --text: var(--sky-ink);
 }
 .np {
   --text: var(--sky-ink);

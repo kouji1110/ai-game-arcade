@@ -1,3 +1,10 @@
+/* The houses over the question are as dark or light as its wall asks for (walls.ts). */
+main:has(> .lq-stage:is([style*='on-wall:#ffffff'], [style*='on-wall: #ffffff'])) .rooms.is-over {
+  --text: #ffffff;
+}
+main:has(> .lq-stage:is([style*='on-wall:#0f1014'], [style*='on-wall: #0f1014'])) .rooms.is-over {
+  --text: #0f1014;
+}
 /* 実験室 (/lab/): one question at a time, as large as the window, and the sheet of answers under it. The experiments themselves are lab.css. */
 .lq-stage {
   --side: calc((100vw - min(1240px, 100vw - 48px)) / 2);

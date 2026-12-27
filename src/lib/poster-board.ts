@@ -44,20 +44,21 @@ function full(count: number, columns: number, big: ReadonlySet<number>, end: num
   return Math.floor(at / columns) === rows - 1;
 }
 
-export function planWall(count: number, columns: number): Wall {
+/** `must`: the sheets that hang large at every width (a series, lib/series.ts). */
+export function planWall(count: number, columns: number, must: readonly number[] = []): Wall {
   // About every ninth, as on a real wall; a short one has none unless it needs one to end straight.
   const wish = count < 12 ? 0 : Math.round(count / 9);
   const most = Math.min(count, wish + columns);
   const ends = [2, 1, 3, 4].filter((w) => w <= columns);
   const tries: { n: number; end: number; cost: number }[] = [];
-  for (let n = 0; n <= most; n++) ends.forEach((end, i) => tries.push({ n, end, cost: Math.abs(n - wish) * 3 + i * 2 + (end === 4 ? 20 : 0) }));
+  for (let n = must.length; n <= Math.max(most, must.length); n++) ends.forEach((end, i) => tries.push({ n, end, cost: Math.abs(n - wish) * 3 + i * 2 + (end === 4 ? 20 : 0) }));
   tries.sort((a, b) => a.cost - b.cost);
   for (const { n, end } of tries) {
     // Spread them down the wall; where that leaves a hole, slide them all along.
     const span = Math.max(n, count - columns);
     for (let shift = 0; shift < columns * 2; shift++) {
-      const big = new Set<number>();
-      for (let i = 0; i < n; i++) {
+      const big = new Set<number>(must);
+      for (let i = 0; big.size < n && i < n; i++) {
         const at = i === 0 ? 0 : Math.round((i * span) / n) + shift;
         if (at < count) big.add(at);
       }
@@ -65,12 +66,12 @@ export function planWall(count: number, columns: number): Wall {
       if (full(count, columns, big, end)) return { big: [...big], end };
     }
   }
-  return { big: [], end: columns - ((count + 1) % columns) || columns };
+  return { big: [...must], end: columns - ((count + 1 + must.length * 3) % columns) || columns };
 }
 
 /** How many posters a phone's folded wall shows: `want` or a few less, so that no sheet is missing above its button. */
-export function foldAt(count: number, want: number): number {
-  const big = new Set(planWall(count, 3).big);
+export function foldAt(count: number, want: number, must: readonly number[] = []): number {
+  const big = new Set(planWall(count, 3, must).big);
   for (let n = Math.min(want, count); n > 0; n--) if (full(n, 3, big, 3)) return n;
   return count;
 }

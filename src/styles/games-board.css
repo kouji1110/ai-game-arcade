@@ -245,6 +245,76 @@ html:has(.gf:not([hidden])) {
   font-weight: inherit;
 }
 
+/* Three parts of one game: its name, and a strip for each (lib/series.ts). */
+.pb .pb-series {
+  display: grid;
+  grid-template-rows: 1fr;
+  grid-auto-rows: 1.25fr;
+  background: var(--g);
+  color: #ffffff;
+}
+
+.pb-series[hidden],
+.pb-series a[hidden] {
+  display: none;
+}
+
+.pb-series p {
+  display: grid;
+  align-content: center;
+  gap: 2.6cqi;
+  margin: 0;
+  padding-left: 5cqi;
+  font-size: max(12px, 5.2cqi);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.pb-series strong {
+  font-family: var(--display);
+  font-size: 12.4cqi;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.pb .pb-series a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: var(--g);
+}
+
+.pb-series b {
+  position: relative;
+  padding-left: 5cqi;
+  font-size: max(13px, 6.6cqi);
+  line-height: 1.3;
+}
+
+.pb-part {
+  position: absolute;
+  inset: 0 0 0 54%;
+  overflow: hidden;
+}
+
+.pb-part img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  height: auto;
+  transition: scale 0.25s var(--ease);
+}
+
+@media (hover: hover) {
+  .pb-series a:hover img {
+    scale: 1.08;
+  }
+}
+
 /* The heading is a sheet of the wall too; its letters are as wide as the sheet. */
 .pb-title > div {
   position: absolute;

@@ -5,6 +5,7 @@ import { cardTags, tagLabel } from '../lib/games';
 import { BOARD_COLUMNS, FEW_COLUMNS, foldAt, planWall } from '../lib/poster-board';
 import { gamePath, joinBase } from '../lib/paths';
 import { pic } from '../lib/pic';
+import { sheetsOf } from '../lib/series';
 import RecordBadge from './RecordBadge.astro';
 
 /**
@@ -28,20 +29,42 @@ interface Props {
 const { games, tone = 'ink', end, hash = '', fold, more = 'のこりのゲームも' } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const daily = new Map(DAILY_GAMES.map((d) => [d.slug, d]));
-const few = games.length < 7;
+const sheets = sheetsOf(games);
+const count = sheets.length;
+// A series hangs large, so that each of its strips can be pressed.
+const must = sheets.flatMap((s, i) => (s.series ? [i] : []));
+const few = count < 7;
 // Seven to eleven would leave one poster alone in a second row of eight.
-const some = !few && games.length < 12;
+const some = !few && count < 12;
 // Which posters hang large and how wide the last sheet is, for each width the wall can have (poster-board.ts).
-const walls = (few ? FEW_COLUMNS : BOARD_COLUMNS).map((c) => [c, planWall(games.length, c)] as const);
-const shown = fold ? foldAt(games.length, fold) : games.length;
-const folded = shown < games.length;
+const walls = (few ? FEW_COLUMNS : BOARD_COLUMNS).map((c) => [c, planWall(count, c, must)] as const);
+const shown = fold ? foldAt(count, fold, must) : count;
+const folded = shown < count;
 const bigAt = (i: number) => walls.filter(([, w]) => w.big.includes(i)).map(([c]) => `--b${c}:2`).join(';') || undefined;
 ---
 
 <ul class:list={['pb', { 'is-few': few, 'is-some': some }]} data-game-grid data-fold={folded ? '' : undefined}>
   <li class:list={['pb-title', `is-${tone}`]}><div><slot name="title" /></div></li>
   {
-    games.map((game, i) => {
+    sheets.map(({ games: parts, series }, i) => {
+      if (series)
+        return (
+          <li style={`${bigAt(i)};--g:${series.ground}`} class:list={['pb-series', i >= shown && 'pb-late']} data-game={parts.map((g) => g.id).join(' ')}>
+            <p><strong>{series.title}</strong><span>{series.ask}</span></p>
+            {parts.map((g) => {
+              const part = series.parts.find((p) => p.slug === g.id)!;
+              return (
+                <a href={`${gamePath(base, g.id)}${hash}`} style={`--g:${part.ground}`} aria-label={g.data.title} data-part={g.id} data-new-id={`g:${g.id}`}>
+                  <span class="pb-part" style={`view-transition-name: game-${g.id}`}>
+                    <img {...pic(joinBase(base, `play/${g.id}/poster.jpg`), 270, 380)} alt="" width="420" height="560" style={`width:${10000 / part.look[2]}%;translate:${-part.look[0]}% ${-part.look[1]}%`} loading={i < 6 ? 'eager' : 'lazy'} decoding="async" />
+                  </span>
+                  <b>{part.name}</b>
+                </a>
+              );
+            })}
+          </li>
+        );
+      const game = parts[0]!;
       const { title, tags, players } = game.data;
       const large = walls.some(([c, w]) => c >= 6 && w.big.includes(i));
       const kind = daily.get(game.id)?.note ?? cardTags(tags).filter((t) => t !== 'minna').slice(0, 2).map(tagLabel).join('・');

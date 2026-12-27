@@ -1,10 +1,11 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { SERIES, sheetsOf } from '../src/lib/series';
 import { BOARD_COLUMNS, FEW_COLUMNS, FOLD, FOLD_LONG, foldAt, planWall } from '../src/lib/poster-board';
 
 /** Pastes the wall as a browser does with `grid-auto-flow: dense` and gives back the rows. */
-function paste(count: number, columns: number): { rows: boolean[][]; endRow: number } {
-  const { big, end } = planWall(count, columns);
+function paste(count: number, columns: number, must: number[] = []): { rows: boolean[][]; endRow: number } {
+  const { big, end } = planWall(count, columns, must);
   const rows: boolean[][] = [];
   let endRow = -1;
   const sheets = [[1, 1], ...Array.from({ length: count }, (_, i) => (big.includes(i) ? [2, 2] : [1, 1])), [end, 1]];
@@ -33,6 +34,25 @@ describe('the wall of posters', () => {
         // The way on is a sheet or a few, never a long empty strip.
         expect(planWall(count, columns).end, at).toBeLessThanOrEqual(3);
       }
+  });
+
+  it('still ends straight with a series hanging large, wherever it hangs', () => {
+    for (const columns of BOARD_COLUMNS)
+      for (let count = 12; count <= 100; count += 4)
+        // Not in the last rows, where there is no room for it. It hangs where its newest part would.
+        for (const at of [0, 1, 2, 5, 9, 30].filter((i) => i + columns * 2 < count)) {
+          const { rows } = paste(count, columns, [at]);
+          expect(planWall(count, columns, [at]).big, `${count}, ${columns} wide`).toContain(at);
+          expect(rows.every((row) => Array.from({ length: columns }, (_, i) => row[i]).every(Boolean)), `${count} sheets, ${columns} wide, large at ${at}`).toBe(true);
+        }
+  });
+
+  it('hangs the parts of a series as one sheet, and a part alone as a poster', () => {
+    const [a, b, c] = SERIES[0]!.parts.map((p) => ({ id: p.slug }));
+    const [x, y] = [{ id: 'x' }, { id: 'y' }];
+    expect(sheetsOf([x, c!, b!, y, a!]).map((s) => s.games.map((g) => g.id))).toEqual([['x'], [a!.id, b!.id, c!.id], ['y']]);
+    expect(sheetsOf([x, b!])).toEqual([{ games: [x] }, { games: [b] }]);
+    for (const s of SERIES) for (const p of s.parts) expect(existsSync(`public/play/${p.slug}/poster.jpg`), p.slug).toBe(true);
   });
 
   it('keeps the folded wall of a phone full above its button', () => {

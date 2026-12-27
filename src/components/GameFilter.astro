@@ -51,6 +51,7 @@ const rows = [
     const box = document.querySelector<HTMLElement>('[data-game-filter]');
     if (!box) return;
     const cards = [...document.querySelectorAll<HTMLElement>('[data-game-grid] [data-game]')];
+    const slugsOf = (card: HTMLElement) => (card.dataset.game ?? '').split(' ');
     const kinds = JSON.parse(box.dataset.kinds ?? '{}') as Record<string, string[]>;
     const picked: Record<string, string> = { who: '', feel: '' };
     const $ = (name: string) => box.querySelector<HTMLElement>(`[data-gf-${name}]`)!;
@@ -87,7 +88,7 @@ const rows = [
     const update = () => {
       let played: Set<string>;
       try {
-        played = new Set(splitPlayed(cards.map((c) => c.dataset.game ?? ''), (key) => localStorage.getItem(key)).played);
+        played = new Set(splitPlayed(cards.flatMap(slugsOf), (key) => localStorage.getItem(key)).played);
       } catch {
         played = new Set();
       }
@@ -95,16 +96,20 @@ const rows = [
       if (!played.size) fresh = false;
       $('fresh').setAttribute('aria-pressed', String(fresh));
       let left = 0;
+      const gone = new Set<string>();
       for (const card of cards) {
-        const slug = card.dataset.game ?? '';
-        const fits = Object.values(picked).every((v) => !v || kinds[slug]?.includes(v)) && !(fresh && played.has(slug));
-        card.hidden = !fits;
-        if (fits) left++;
+        // A series is one card with a strip for each part (lib/series.ts).
+        const all = slugsOf(card);
+        const fits = all.filter((slug) => Object.values(picked).every((v) => !v || kinds[slug]?.includes(v)) && !(fresh && played.has(slug)));
+        for (const slug of all) if (!fits.includes(slug)) gone.add(slug);
+        for (const strip of card.querySelectorAll<HTMLElement>('[data-part]')) strip.hidden = !fits.includes(strip.dataset.part!);
+        card.hidden = !fits.length;
+        left += fits.length;
       }
       // The same games in words under the wall (GameIndex.astro) keep to what is chosen, so that length and kind go together.
       for (const group of document.querySelectorAll<HTMLElement>('[data-gi]')) {
         const lines = [...group.querySelectorAll<HTMLElement>('[data-gi-game]')];
-        for (const line of lines) line.hidden = cards.some((c) => c.dataset.game === line.dataset.giGame && c.hidden);
+        for (const line of lines) line.hidden = gone.has(line.dataset.giGame ?? '');
         const some = lines.filter((l) => !l.hidden).length;
         group.querySelector('[data-gi-count]')!.textContent = `${some}本`;
         group.hidden = !some;

@@ -139,118 +139,6 @@
   stroke-linecap: round;
 }
 
-/* The rooms behind a door, on top of the first page of each. */
-.rooms {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 16px 0 0;
-}
-
-.rooms a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 18px;
-  border-radius: var(--r-pill);
-  background: var(--surface);
-  color: var(--text);
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  line-height: 1.2;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.rooms small {
-  margin-left: 8px;
-  color: var(--muted);
-  font-size: var(--fs-xs);
-  font-weight: 500;
-}
-
-.rooms [aria-current] small {
-  color: inherit;
-}
-
-.rooms a:hover {
-  background: var(--surface-2);
-}
-
-.rooms a[aria-current] {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-main {
-  --rooms-h: 66px;
-}
-
-/* Large letters on a phone: four rooms take two rows. */
-@media (max-width: 470px) {
-  html[data-text='large'] main:has(> .rooms > :nth-child(4)) {
-    --rooms-h: 126px;
-  }
-}
-
-/* On the first wall of the page itself: the row lies over the top border of what follows, which is of that wall's colour
-   (a background goes on under a transparent border), so a wall that changes by the day needs nothing here. */
-.rooms.is-over {
-  --chip: rgb(255 255 255 / 0.16);
-  --chip-on: #ffffff;
-  --chip-text: #ffffff;
-  --chip-on-text: #0f1014;
-  position: relative;
-  z-index: 3;
-  align-content: center;
-  height: var(--rooms-h);
-  margin: 0;
-}
-
-.rooms.is-over.on-light,
-.rooms.is-over:has(+ .gal > .on-light) {
-  --chip: rgb(255 255 255 / 0.5);
-  --chip-on: #0f1014;
-  --chip-text: #0f1014;
-  --chip-on-text: #ffffff;
-}
-
-@media (prefers-color-scheme: light) {
-  .rooms.is-over.on-theme {
-    --chip: rgb(255 255 255 / 0.6);
-    --chip-on: #0f1014;
-    --chip-text: #0f1014;
-    --chip-on-text: #ffffff;
-  }
-}
-
-.rooms.is-over + * {
-  margin-top: calc(var(--rooms-h) * -1);
-}
-
-.rooms.is-over + :not(.gal),
-.rooms.is-over + .gal > .daily-print {
-  border-top: var(--rooms-h) solid transparent;
-}
-
-.rooms.is-over a {
-  background: var(--chip);
-  color: var(--chip-text);
-}
-
-.rooms.is-over small {
-  color: inherit;
-}
-
-.rooms.is-over a[aria-current] {
-  background: var(--chip-on);
-  color: var(--chip-on-text);
-}
-
-.rooms.is-over a:focus-visible {
-  outline-color: var(--chip-on);
-}
-
 /* いま動いている、のしるし: a dot, a few words and the run number, quieter than the name of the site (three reviewers in a
    row named the black pill with its countdown first; the time of the next run is at /log/). */
 .live {
@@ -486,27 +374,6 @@ html[data-text='large'] .live-next {
   }
 }
 
-@media (max-width: 860px) {
-  .rooms a {
-    flex-direction: column;
-    justify-content: center;
-    min-height: 48px;
-    padding: 0 var(--rp, min(10px, 10vw - 29px));
-    /* Four rooms are as wide as a phone (tests/doors.test.ts). */
-    font-size: var(--fs-xs);
-  }
-
-  .rooms small {
-    margin: 2px 0 0;
-    font-size: 0.85em;
-    line-height: 1.2;
-  }
-
-  html[data-text='large'] .rooms a {
-    font-size: var(--fs-sm);
-  }
-}
-
 @media (max-width: 480px) {
   /* The magnifier stands for さがす (still read out). */
   .find-link span {
@@ -563,10 +430,6 @@ html[data-text='large'] .live-next {
 
   .is-inside .doors a[aria-current] {
     background: var(--surface-2);
-  }
-
-  .is-inside .rooms:not(.is-over) {
-    margin-top: 10px;
   }
 }
 

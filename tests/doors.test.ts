@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { ROOM_HOUSES } from '../src/lib/room-houses';
 import { ALL_DOORS, DOORS, doorOf, roomsOn, todayRooms } from '../src/lib/doors';
 
 describe('the doors of the site', () => {
@@ -27,6 +28,12 @@ describe('the doors of the site', () => {
     }
     // One row of a phone: letters of 14px, 20px of padding, 6px between.
     for (const d of [...DOORS, ...ALL_DOORS].filter((x) => x.id !== 'ai')) expect(d.rooms.reduce((n, r) => n + [...r.label].length * 14 + 26, -6), d.label).toBeLessThanOrEqual(358);
+  });
+
+  it('have a house for every room, no two alike', () => {
+    const paths = [...rooms, ...todayRooms('2027-01-05')].filter((r) => !['log/', 'about/'].includes(r.path)).map((r) => r.path);
+    for (const p of paths) expect(ROOM_HOUSES[p], p).toBeTruthy();
+    expect(new Set(Object.values(ROOM_HOUSES)).size).toBe(Object.keys(ROOM_HOUSES).length);
   });
 
   it('give the bear the seat of the newspaper from 2 to 11 January, and keep both behind 「きょう」', () => {

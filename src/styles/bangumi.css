@@ -355,13 +355,14 @@
   text-decoration-thickness: 3px;
 }
 
-.bg-top h2 span {
+/* Only the lines themselves: a span inside one holds a number and its counter together (set.ts), and must not begin a new line. */
+.bg-top h2 > span,
+.bg-top h2 > a > span {
   display: block;
   white-space: nowrap;
 }
 
 .bg-top h2 .nip-side2 {
-  display: inline;
   font-size: 0.88em;
 }
 

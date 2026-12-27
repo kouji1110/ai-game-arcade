@@ -9,8 +9,9 @@
   scroll-margin-top: var(--header-h);
 }
 
+/* The name begins where the header and the rooms begin. */
 .liar-head {
-  max-width: 1500px;
+  max-width: 1240px;
   margin-inline: auto;
 }
 

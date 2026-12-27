@@ -6,6 +6,8 @@ import { SITE_NAME } from '../lib/site';
 import { shareLine } from '../lib/share-line';
 import KidsBar from '../components/KidsBar.astro';
 import { ALL_DOORS, DOORS, FIND, doorOf, roomsOn } from '../lib/doors';
+import { ROOM_HOUSES } from '../lib/room-houses';
+import roomsCss from '../styles/rooms.css?inline';
 import NewMarks from '../components/NewMarks.astro';
 import NanpunBar from '../components/NanpunBar.astro';
 import RadioMini from '../components/RadioMini.astro';
@@ -113,9 +115,15 @@ const ogImage = new URL(image ?? joinBase(base, pageCard), Astro.site).href;
       </div>
     </header>}
     <main id="main" tabindex="-1">
+      {rooms && <style is:inline set:html={roomsCss} />}
       {rooms && (
-        <nav class:list={['rooms', wall && 'is-over', wall && `on-${wall}`]} style={rooms.rooms.length > 4 ? '--rp:min(10px, 10vw - 33px)' : undefined} aria-label={rooms.label}>
-          {rooms.rooms.map((r) => <a href={joinBase(base, r.path)} aria-current={here(r.path)}>{r.label}{r.hint && <small>{r.hint}</small>}</a>)}
+        <nav class:list={['rooms', wall && 'is-over', wall && `on-${wall}`]} aria-label={rooms.label}>
+          {rooms.rooms.map((r) => (
+            <a href={joinBase(base, r.path)} aria-current={here(r.path)}>
+              <svg viewBox="0 0 44 28" aria-hidden="true"><path fill-rule="evenodd" d={ROOM_HOUSES[r.path]} /></svg>
+              <span>{r.label}{r.hint && <small>{r.hint}</small>}</span>
+            </a>
+          ))}
         </nav>
       )}
       <slot />

@@ -1,0 +1,185 @@
+/* Sent only with the pages that have the row: BaseLayout.astro writes it into them. */
+/* The rooms behind a door, on top of the first page of each: a short street of small houses on one line of ground
+   (lib/room-houses.ts). It was a row of round buttons, which a critic knew from everywhere. Whose page this is: that house
+   is dark and its piece of ground thick. */
+.rooms {
+  --ground: var(--text);
+  --far: 0.6;
+  display: flex;
+  margin: 12px 0 0;
+  color: var(--text);
+}
+
+.rooms a {
+  display: flex;
+  align-items: flex-end;
+  gap: 9px;
+  min-height: 48px;
+  padding: 0 24px 6px 4px;
+  border-bottom: 2px solid var(--ground);
+  color: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* The street goes on to the edge of the page. */
+.rooms::after {
+  content: '';
+  flex: 1;
+  border-bottom: 2px solid var(--ground);
+}
+
+.rooms svg {
+  flex: none;
+  width: 52px;
+  height: 33px;
+  margin-bottom: -6px;
+  overflow: visible;
+  fill: currentColor;
+  opacity: var(--far);
+  transition: opacity 0.15s, translate 0.18s var(--ease);
+}
+
+.rooms small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+.rooms a[aria-current] {
+  border-bottom-width: 6px;
+  padding-bottom: 2px;
+}
+
+.rooms a[aria-current] svg {
+  margin-bottom: -2px;
+}
+
+.rooms a:is(:hover, [aria-current]) svg {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .rooms a:not([aria-current]):hover svg {
+    translate: 0 -4px;
+  }
+}
+
+main {
+  --rooms-h: 66px;
+}
+
+/* On the first wall of the page itself: the row lies over the top border of what follows, which is of that wall's colour
+   (a background goes on under a transparent border), so a wall that changes by the day needs nothing here. */
+.rooms.is-over {
+  position: relative;
+  z-index: 3;
+  align-items: flex-end;
+  height: var(--rooms-h);
+  margin: 0;
+  padding-bottom: 6px;
+  --text: #ffffff;
+  --far: 0.68;
+}
+
+.rooms.is-over.on-light,
+.rooms.is-over:has(+ .gal > .on-light) {
+  --text: #0f1014;
+}
+
+@media (prefers-color-scheme: light) {
+  .rooms.is-over.on-theme {
+    --text: #0f1014;
+  }
+}
+
+.rooms.is-over + * {
+  margin-top: calc(var(--rooms-h) * -1);
+}
+
+.rooms.is-over + :not(.gal),
+.rooms.is-over + .gal > .daily-print {
+  border-top: var(--rooms-h) solid transparent;
+}
+
+.rooms.is-over small {
+  color: inherit;
+}
+
+.rooms.is-over a:focus-visible {
+  outline-color: var(--text);
+}
+
+@media (max-width: 860px) {
+  .rooms {
+    margin-inline: -8px;
+  }
+
+  main {
+    --rooms-h: 76px;
+  }
+
+  /* The houses above, their names under the ground. */
+  .rooms a,
+  .rooms a[aria-current] {
+    position: relative;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+    padding: 0 2px;
+    border: 0;
+    /* Five rooms are as wide as a phone (tests/doors.test.ts). */
+    font-size: var(--fs-xs);
+    text-align: center;
+  }
+
+  .rooms a::before {
+    content: '';
+    position: absolute;
+    top: 25px;
+    right: 0;
+    left: 0;
+    height: 2px;
+    background: var(--ground);
+  }
+
+  .rooms a[aria-current]::before {
+    height: 5px;
+  }
+
+  .rooms::after {
+    content: none;
+  }
+
+  .rooms svg,
+  .rooms a[aria-current] svg {
+    width: 39px;
+    height: 25px;
+    margin: 0;
+  }
+
+  .rooms small {
+    margin-top: 1px;
+    font-size: 0.85em;
+    line-height: 1.2;
+  }
+
+  html[data-text='large'] main {
+    --rooms-h: 84px;
+  }
+
+  html[data-text='large'] .rooms a {
+    font-size: var(--fs-sm);
+  }
+
+  .is-inside .rooms:not(.is-over) {
+    margin-top: 10px;
+  }
+}
