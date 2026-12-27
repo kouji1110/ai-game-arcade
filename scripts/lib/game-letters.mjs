@@ -108,6 +108,8 @@ export const GAME_LETTERS = [
   { slug: 'wazato-maketa', file: 'suuji', licence: 'potta', font: 'potta-one', part: 'latin', weight: 400, more: '0123456789' },
   { slug: 'wazato-maketa', file: 'potta', font: 'potta-one', weight: 400, more: said('wazato-maketa', ['index.html', 'game.js', 'stages.js', 'faces.js']) + '。、（）「」：' },
   { slug: 'ato-go-miri', file: 'lip', font: 'yusei-magic', weight: 400, more: said('ato-go-miri', ['index.html', 'game.js', 'stages.js']) + '.。、（）「」！' },
+  { slug: 'super-sniper', file: 'moji', font: 'dela-gothic-one', weight: 400, more: said('super-sniper', ['index.html', 'game.js', 'e-super.js', 'e-zoo.js', 'e-ame.js', 'e-pool.js', 'e-sabaku.js']) + '○AI' },
+  { slug: 'super-sniper', file: 'kana', licence: 'moji', font: 'zen-kaku-gothic-new', weight: 900, more: said('super-sniper', ['index.html', 'game.js', 'e-super.js', 'e-zoo.js', 'e-ame.js', 'e-pool.js', 'e-sabaku.js']) + '○AI' },
   { slug: 'sawaranaide', file: 'hari', font: 'noto-serif-jp', weight: 900, more: museum() },
   { slug: 'otta-dake', file: 'klee-suuji', licence: 'klee', font: 'klee-one', part: 'latin', weight: 600, more: '0123456789=' },
   { slug: 'hatsuyume', file: 'yume', font: 'kaisei-tokumin', weight: 800, more: onChips() },

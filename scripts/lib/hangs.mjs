@@ -58,6 +58,7 @@ export const HANGS = {
   'santa-no-shitami': { at: 'right', letters: true, wide: true },
   sawaranaide: { at: 'right', letters: true, wide: true, sheet: ['#c9432e', '#ffffff'] },
   sekigae: { walls: true, up: 9 },
+  'super-sniper': { at: 'right', letters: true, wide: true, sheet: ['#f2b233', '#0f1014'] },
   'sekken-suberi': { wide: true, top: 22, up: 11 },
   'self-timer': { at: 'right', letters: true, wide: true },
   'shikisha-kame': { at: 'middle', walls: true, letters: true },

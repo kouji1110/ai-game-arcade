@@ -1,0 +1,678 @@
+/* 絵札の図鑑と、切った字。紙・紺・朱の3色で、絵だけがにぎやか */
+@font-face {
+  font-family: 'Moji';
+  src: url('moji.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+/* 字のカードは、濁点がつぶれない太さで（「ゲ」が「グ」に見えた） */
+@font-face {
+  font-family: 'Kana';
+  src: url('kana.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --ink: #1c2140;
+  --paper: #fcf3df;
+  --red: #d8351f;
+  --board: #1d6f70;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--board);
+  color: var(--ink);
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+body {
+  word-break: auto-phrase;
+  --ph: 1;
+}
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible {
+  outline: 3px solid #14181a;
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px #fff;
+}
+[hidden] {
+  display: none !important;
+}
+#app,
+#play,
+#title {
+  position: absolute;
+  inset: 0;
+}
+#title.poster {
+  --world: #e23a26;
+  --world-ink: #ffffff;
+  --world-soft: #a32413;
+  --btn: #fcf3df;
+  --btn-ink: #1c2140;
+  --btn2: #1c2140;
+  --btn2-ink: #ffffff;
+  --btn-r: 10px;
+  --btn-font: 'Kana', sans-serif;
+}
+#play {
+  display: none;
+}
+#app[data-screen='play'] #play {
+  display: flex;
+  flex-direction: column;
+}
+#bar {
+  flex: none;
+  min-height: 46px;
+  padding: max(1px, env(safe-area-inset-top, 0px)) 4px 0;
+  display: flex;
+  align-items: center;
+  color: #fff;
+}
+#count {
+  flex: 1;
+  text-align: center;
+  font: 400 16px/1.2 'Moji', sans-serif;
+}
+.icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.icon svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#sound[aria-pressed='true'] .off,
+#sound[aria-pressed='false'] .on {
+  display: none;
+}
+
+/* 絵 */
+#pic {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+}
+#scene {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: block;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+#say {
+  flex: none;
+  min-height: 50px;
+  margin: 0;
+  padding: 5px 14px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+.o {
+  cursor: pointer;
+  outline: none;
+}
+.o:focus-visible {
+  outline: 6px solid #14181a;
+  box-shadow: none;
+}
+.in {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.o.looked > .in {
+  animation: look 0.45s ease-out;
+}
+.o[data-id='sora'] > .in,
+.o[data-id='suna'] > .in,
+.o[data-id='umi'] > .in,
+.o[data-id='shima'] > .in,
+.o[data-id='super'] > .in {
+  animation: none !important;
+}
+.o.hit > .in {
+  animation: hit 0.7s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes look {
+  40% {
+    transform: scale(1.06, 0.95);
+  }
+}
+@keyframes hit {
+  25% {
+    transform: scale(1.1, 0.88);
+  }
+  55% {
+    transform: translateY(-16px) scale(0.96, 1.08);
+  }
+}
+.sway > .in {
+  transform-origin: 50% 0;
+  animation: sway 3.4s ease-in-out infinite alternate;
+}
+.sway.up > .in {
+  transform-origin: 50% 100%;
+}
+@keyframes sway {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+.float > .in {
+  animation: float 2.6s ease-in-out infinite alternate;
+}
+.float[data-id='ball'] > .in {
+  animation-delay: -1.3s;
+}
+@keyframes float {
+  to {
+    transform: translateY(8px);
+  }
+}
+.yoko > .in {
+  animation: yoko 5s ease-in-out infinite alternate;
+}
+@keyframes yoko {
+  0%,
+  30% {
+    transform: none;
+  }
+  70%,
+  100% {
+    transform: translateX(-90px);
+  }
+}
+.jump > .in {
+  transform-origin: 0 100%;
+  animation: jump 6s ease-in-out infinite;
+}
+@keyframes jump {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+  80% {
+    transform: translateY(-34px) rotate(-5deg);
+  }
+  90% {
+    transform: rotate(5deg);
+  }
+}
+.flash > .in {
+  animation: flash 5s linear infinite;
+}
+@keyframes flash {
+  0%,
+  72%,
+  78%,
+  84%,
+  100% {
+    opacity: 1;
+  }
+  75%,
+  81% {
+    opacity: 0.15;
+  }
+}
+.notes {
+  animation: float 0.7s ease-in-out infinite alternate;
+}
+.rim * {
+  fill: #fff !important;
+  stroke: #fff !important;
+  stroke-width: 22 !important;
+  stroke-linejoin: round;
+}
+.n {
+  font-family: 'Kana', sans-serif;
+  font-weight: 900;
+}
+/* 見つけた言葉のラベル */
+.tag {
+  pointer-events: none;
+}
+.tag > g {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: stick 0.4s 0.25s cubic-bezier(0.3, 1.7, 0.5, 1) backwards;
+}
+@keyframes stick {
+  from {
+    transform: scale(0) rotate(-14deg);
+  }
+}
+
+/* さいごの1語で起きること */
+.us,
+.bed,
+.note,
+.reach,
+.kame {
+  visibility: hidden;
+}
+.is-last .us,
+.is-last .bed {
+  visibility: visible;
+  animation: come 0.9s ease-in;
+}
+@keyframes come {
+  from {
+    opacity: 0;
+  }
+}
+.is-last .sight {
+  display: none;
+}
+.is-last .reach {
+  visibility: visible;
+  transform-origin: 314px 202px;
+  animation: reach 0.9s ease-in;
+}
+@keyframes reach {
+  from {
+    transform: scale(0.05);
+  }
+}
+.is-last [data-id='suika'] > .in {
+  transform: scale(1.06, 0.42);
+  transition: transform 1.6s 1s cubic-bezier(0.5, -0.2, 0.6, 1);
+}
+.isle {
+  transition: transform 1.8s cubic-bezier(0.4, 0, 0.3, 1);
+}
+.is-last .isle {
+  transform: translateY(-46px);
+}
+.is-last .kame {
+  visibility: visible;
+  animation: kame 1.8s cubic-bezier(0.4, 0, 0.3, 1);
+}
+@keyframes kame {
+  from {
+    transform: translate(130px, 130px);
+  }
+}
+.eye {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: blink 4s linear infinite;
+}
+@keyframes blink {
+  0%,
+  92%,
+  100% {
+    transform: none;
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+.tansu {
+  visibility: hidden;
+}
+.is-last .tansu,
+.is-last .note {
+  visibility: visible;
+}
+.is-last .note {
+  animation: come 0.6s 2.9s ease-out backwards;
+}
+.is-last .st {
+  pointer-events: none;
+}
+.is-last .st > .in {
+  opacity: 0;
+  animation: peel 0.9s calc(var(--i) * 0.2s + 0.6s) ease-in backwards;
+}
+@keyframes peel {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  35% {
+    opacity: 1;
+    transform: rotate(-9deg) translateY(-10px);
+  }
+  99% {
+    opacity: 1;
+    transform: rotate(24deg) translateY(1100px);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(24deg) translateY(1100px);
+  }
+}
+.scene-pool.is-last .back {
+  opacity: 0;
+  transition: opacity 0.7s 2.4s;
+}
+.is-last .tag:not(.is-end) {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+/* 言葉のカードと、字 */
+#desk {
+  flex: none;
+  padding: 8px 6px max(8px, env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+.word {
+  min-height: 44px;
+  padding: 0 7px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: 6px;
+  background: #f0dfb8;
+}
+.word.is-on {
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--ink);
+}
+.word:focus-visible {
+  box-shadow: 0 0 0 6px #fff;
+}
+.word i {
+  width: 21px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  font: 900 19px/1 'Kana', sans-serif;
+}
+.word i.open {
+  color: var(--red);
+}
+.word i.hole {
+  border-radius: 3px;
+  background: #fffaf0;
+  box-shadow: inset 0 -2px 0 var(--ink);
+}
+.word.is-on i.hole {
+  background: #f6e7c4;
+}
+.word.is-on i.next {
+  background: var(--ink);
+}
+.word.is-done {
+  background: #17595a;
+  color: #fff;
+}
+.word.is-done i {
+  width: 18px;
+}
+.word.is-done i.open {
+  color: #ffc2b3;
+}
+.word.shake {
+  animation: shake 0.4s;
+}
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+#tray {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 48px));
+  justify-content: center;
+  gap: 4px;
+}
+.kana {
+  height: 44px;
+  border-radius: 5px;
+  background: var(--paper);
+  font: 900 23px/1 'Kana', sans-serif;
+}
+.kana:nth-child(3n) {
+  rotate: 1.4deg;
+}
+.kana:nth-child(4n + 1) {
+  rotate: -1.6deg;
+}
+.kana:active {
+  transform: translateY(2px);
+}
+.kana.is-out {
+  visibility: hidden;
+}
+.row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 8px;
+  background: #17595a;
+  color: #fff;
+  font: 900 15px/1.2 'Kana', sans-serif;
+}
+.btn.main {
+  background: var(--paper);
+  color: var(--ink);
+}
+.btn:disabled {
+  opacity: 0.45;
+}
+#end {
+  color: #fff;
+  text-align: center;
+}
+#end h2 {
+  margin: 4px 0;
+  font: 400 22px/1.3 'Moji', sans-serif;
+}
+#end p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.is-end #tray,
+.is-end #tools {
+  display: none;
+}
+
+/* 重ねる紙 */
+#over {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: #1c2140b8;
+}
+#card {
+  width: min(100%, 440px);
+  padding: 20px 18px;
+  border-radius: 10px;
+  background: var(--paper);
+}
+#card h2 {
+  margin: 0 0 12px;
+  font: 400 22px/1.3 'Moji', sans-serif;
+}
+#card p {
+  margin: 0 0 12px;
+  font-size: 15px;
+  line-height: 1.7;
+}
+#card .btn {
+  background: var(--ink);
+}
+.pick {
+  width: 100%;
+  min-height: 58px;
+  margin-bottom: 8px;
+  padding: 6px 12px 6px 6px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 8px;
+  background: #f0dfb8;
+  text-align: left;
+}
+.pick svg {
+  flex: none;
+  width: 62px;
+  height: 58px;
+  border-radius: 5px;
+  background: #fff;
+}
+.pick b {
+  display: block;
+  font: 900 17px/1.3 'Kana', sans-serif;
+}
+.pick small {
+  font-size: 13px;
+}
+
+/* 横長の画面: 左に絵、右に字 */
+@media (min-aspect-ratio: 11/10) {
+  #app[data-screen='play'] #play {
+    display: grid;
+    grid-template: 46px minmax(0, 1fr) / minmax(0, 1fr) clamp(300px, 36vw, 480px);
+  }
+  #bar {
+    grid-area: 1 / 2;
+  }
+  #pic {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+  #desk {
+    grid-area: 2 / 2;
+    justify-content: center;
+    gap: 14px;
+    padding: 0 12px 12px;
+  }
+  #say {
+    font-size: 16px;
+  }
+}
+@media (min-aspect-ratio: 11/10) and (max-height: 480px) {
+  #desk {
+    gap: 5px;
+  }
+  .word {
+    padding: 0 4px;
+  }
+  .word i {
+    width: 16px;
+    font-size: 15px;
+  }
+  #tray {
+    grid-template-columns: repeat(9, minmax(0, 48px));
+  }
+}
+@media (min-width: 1000px) and (min-height: 600px) {
+  .word i,
+  .word.is-done i {
+    width: 27px;
+    height: 34px;
+    font-size: 24px;
+  }
+  .word {
+    min-height: 50px;
+  }
+  .kana {
+    height: 50px;
+    font-size: 27px;
+  }
+  #tray {
+    grid-template-columns: repeat(8, minmax(0, 52px));
+  }
+  #say {
+    font-size: 18px;
+    min-height: 58px;
+  }
+}
+@media (max-height: 660px) and (max-aspect-ratio: 11/10) {
+  #desk {
+    gap: 5px;
+    padding-top: 5px;
+  }
+  #cards {
+    gap: 4px;
+  }
+  .word {
+    padding: 0 5px;
+    gap: 1px;
+  }
+  .word i {
+    width: 19px;
+    font-size: 17px;
+  }
+  .word.is-done i {
+    width: 15px;
+    font-size: 15px;
+  }
+  #tray {
+    grid-template-columns: repeat(10, minmax(0, 40px));
+    gap: 3px;
+  }
+  #say {
+    min-height: 46px;
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .in,
+  .notes,
+  .eye {
+    animation: none !important;
+  }
+}

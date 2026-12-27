@@ -21,6 +21,22 @@ function fist(ctx: Ctx, x: number, y: number, skin: string, sleeve: string) {
   for (let i = 0; i < 4; i++) { box(ctx, x - 60, y - 92 + i * 46, 66, 42, 19, skin); box(ctx, x - 58, y - 52 + i * 46, 56, 4, 2, 'rgba(60,20,14,0.35)'); } box(ctx, x - 150, y - 30, 104, 44, 21, '#bd8a6b');
 }
 
+/** What her deaf side cannot hear: the window on the left, from her seat. Twice the same picture, once with a scooter in it and once without. */
+function leftWindow(ctx: Ctx, v: View, t: number, scooter?: number) {
+  const w = wide(v); fill(ctx, v, '#dcd9c6'); box(ctx, -w, 20, w * 2, 130, 0, '#4b8788'); box(ctx, -w, 130, w * 2, 60, 0, '#c9b48c');
+  for (let i = -6; i < 7; i++) box(ctx, i * 260 - ((t * 420) % 260), 96, 40, 94, 4, '#b39c74');
+  box(ctx, -w, 190, w * 2, 900, 0, '#66646a'); for (let i = -6; i < 7; i++) box(ctx, i * 330 - ((t * 900) % 330), 262, 170, 14, 0, '#e9e2cf');
+  if (scooter !== undefined) {
+    ctx.save(); ctx.translate(scooter, 300); ctx.scale(2.1, 2.1);
+    for (const q of [-62, 62]) { disc(ctx, q, -26, 30, '#201c20'); disc(ctx, q, -26, 13, '#cfc8ba'); }
+    poly(ctx, [[-74, -34], [-40, -78], [40, -70], [72, -32]], '#3f6f8f'); poly(ctx, [[52, -40], [70, -44], [58, -122], [44, -118]], '#201c20');
+    poly(ctx, [[-34, -74], [10, -74], [22, -146], [-22, -150]], RED); poly(ctx, [[4, -142], [18, -128], [58, -112], [56, -100], [2, -112]], '#a5301f'); poly(ctx, [[-20, -80], [24, -82], [36, -36], [20, -34], [8, -62], [-20, -60]], '#2c3550');
+    disc(ctx, 4, -174, 25, LOOKS.kemalOld.skin); disc(ctx, 0, -182, 28, '#f0b323'); box(ctx, -8, -184, 36, 14, 4, '#201c20'); ctx.restore();
+  }
+  // The frame of the bus, and the back of the seat under it.
+  box(ctx, -w, top(v), w * 2, -top(v) - 330, 0, '#f0b323'); box(ctx, -w, -342, w * 2, 14, 0, '#c98f17'); box(ctx, -w, 356, w * 2, 900, 0, '#f0b323'); box(ctx, -w, 356, w * 2, 14, 0, '#c98f17');
+  for (const q of [-1, 1]) box(ctx, q < 0 ? -w : 470, top(v), w - 470, 3000, 0, '#7e93a0');
+}
 /** Her hand from the seat beside the driver, pointing at the road; `loose` 0–1 lets go of what it was saying. */
 function pointing(ctx: Ctx, x: number, y: number, turn: number, loose: number, skin: string, sleeve: string) {
   const line = 'rgba(60,20,14,0.35)';
@@ -71,9 +87,11 @@ export const SEVIM_FACES: Readonly<Record<string, readonly Close[]>> = {
     // Everybody stands still; she holds her breath to hear a tap from below.
     closeup(ctx, { ...LOOKS.mid, x: 0, y: -10, s: near(k, 2.6, 2.8), tilt: 0.34, turn: 0.1, tip: 0.3, cup: 1, gaze: [lerp(-0.6, 0.5, hears), lerp(0.2, 0.75, hears)], worry: 0.6, sing: 0, smile: lerp(-0.4, 0.05, hears), tone: NIGHT, dim: 0.14, lit: -1, t: 2 }); box(ctx, -wide(v), 392, wide(v) * 2, 900, 0, '#8f8a86'); box(ctx, -wide(v), 392, wide(v) * 2, 18, 0, '#b3aca6');
   } }],
-  twice: [{ from: 3.1, to: 4.7, draw: (ctx, t, k, v) => {
+  twice: [{ from: 3.1, to: 4.55, draw: (ctx, t, k, v) => {
     fill(ctx, v, '#7e93a0'); box(ctx, -wide(v), top(v), wide(v) * 2, -top(v) - 260, 0, '#c7d3cf'); const s = near(k, 1, 1.04); ctx.save(); ctx.scale(s, s); box(ctx, 90, -330, 230, 1400, 60, '#5d6f7c'); box(ctx, 90, -330, 60, 1400, 40, '#495964'); const hit = Math.max(0, ...[3.6, 4].map((q) => 1 - Math.abs(t - q) / 0.13)); fist(ctx, lerp(20, 100, hit), 0, LOOKS.kemalOld.skin, LOOKS.kemalOld.robe); ctx.restore();
-  } }],
+  } },
+  // That is what the two knocks are for.
+  { from: 4.5501, to: 6.1, draw: (ctx, t, _, v) => leftWindow(ctx, v, t, lerp(-900, 120, ramp(t, 4.6, 5.5))) }],
   hears: [{ from: 3.5, to: 6.2, draw: (ctx, t, k, v) => {
     fill(ctx, v, '#cdb58c'); wallClock(ctx, -430, -250, 1.9, 661, t); wallClock(ctx, 440, -270, 1.9, 664, t, '#54392c'); const got = ramp(t, 4, 4.2);
     closeup(ctx, { ...LOOKS.muratOld, x: 0, y: -10, s: near(k, 2.55, 2.75), turn: 0.04, tip: lerp(0.3, -0.05, got), gaze: [t > 5 ? -0.7 : 0, lerp(0.6, 0, got)], shut: t > 4.35 && t < 4.47 ? 1 : t > 4.62 && t < 4.72 ? 1 : 0, worry: lerp(0.1, 0.85, got), smile: lerp(0.1, -0.15, got), sing: 0.08 * got, lit: 1, t: 2 }); disc(ctx, 226, 34, 15, '#e9dcc2'); disc(ctx, 230, 30, 6, '#8f8a80');
@@ -91,11 +109,14 @@ export const SEVIM_FACES: Readonly<Record<string, readonly Close[]>> = {
     fill(ctx, v, '#dcd9c6'); box(ctx, -wide(v), 40, wide(v) * 2, 260, 0, STRAIT); box(ctx, -wide(v), 300, wide(v) * 2, 900, 0, '#7e93a0'); box(ctx, 400, top(v), 56, 3000, 0, '#f0b323'); const rest = ramp(t, 7.35, 8);
     closeup(ctx, { ...LOOKS.old, x: 0, y: -10, s: near(k, 2.6, 2.7), turn: lerp(-0.06, 0.02, rest), tip: lerp(0, 0.22, rest), gaze: [-0.2, 0], shut: rest, smile: 0.16, lit: 1, t: 2 });
   } }],
-  knock: [{ from: 3.5, to: 5.1, draw: (ctx, t, k, v) => {
+  knock: [{ from: 3.5, to: 4.95, draw: (ctx, t, k, v) => {
     fill(ctx, v, '#7e93a0'); box(ctx, -wide(v), top(v), wide(v) * 2, -top(v) - 260, 0, '#dcd9c6'); const s = near(k, 1, 1.04); ctx.save(); ctx.scale(s, s); box(ctx, 90, -330, 230, 1400, 60, '#5d6f7c'); box(ctx, 90, -330, 60, 1400, 40, '#495964'); const hit = Math.max(0, ...[4, 4.4].map((q) => 1 - Math.abs(t - q) / 0.13)); fist(ctx, lerp(20, 100, hit), 0, LOOKS.kemalOld.skin, LOOKS.kemalOld.robe); ctx.restore();
-  } }, { from: 5.1001, to: 7.7, draw: (ctx, t, k, v) => {
-    fill(ctx, v, '#dcd9c6'); box(ctx, -wide(v), 40, wide(v) * 2, 260, 0, STRAIT); box(ctx, -wide(v), 300, wide(v) * 2, 900, 0, '#7e93a0'); box(ctx, -470, top(v), 56, 3000, 0, '#f0b323'); const ahead = ramp(t, 6.1, 6.22);
-    // First in the mirror, at the two behind her; then the road.
-    closeup(ctx, { ...LOOKS.elif, x: 0, y: -10, s: near(k, 2.6, 2.75), turn: 0.06, tip: lerp(-0.1, 0, ahead), gaze: [t < 5.65 ? 0.8 : lerp(0.55, 0, ahead), lerp(-0.75, 0, ahead)], worry: lerp(0.75, 0.4, ahead), sing: t > 6.4 && t < 7.2 ? 0.08 + 0.24 * Math.abs(Math.sin((t - 6.4) * 6)) : 0, smile: -0.2, lit: 1, t: 2 });
+  } }, 
+  // The same window, and nothing in it.
+  { from: 4.9501, to: 6.4, draw: (ctx, t, _, v) => leftWindow(ctx, v, t) },
+  { from: 6.4001, to: 8.3, draw: (ctx, t, k, v) => {
+    fill(ctx, v, '#dcd9c6'); box(ctx, -wide(v), 40, wide(v) * 2, 260, 0, STRAIT); box(ctx, -wide(v), 300, wide(v) * 2, 900, 0, '#7e93a0'); box(ctx, -470, top(v), 56, 3000, 0, '#f0b323'); const ahead = ramp(t, 6.4, 6.52);
+    // From the mirror, and the two behind her, to the road.
+    closeup(ctx, { ...LOOKS.elif, x: 0, y: -10, s: near(k, 2.6, 2.75), turn: 0.06, tip: lerp(-0.1, 0, ahead), gaze: [lerp(0.55, 0, ahead), lerp(-0.75, 0, ahead)], worry: lerp(0.75, 0.4, ahead), sing: t > 6.4 && t < 7.2 ? 0.08 + 0.24 * Math.abs(Math.sin((t - 6.4) * 6)) : 0, smile: -0.2, lit: 1, t: 2 });
   } }],
 };

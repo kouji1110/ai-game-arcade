@@ -1,0 +1,20 @@
+<!-- スーパーにスナイパー: 切ったスイカが、そのまま照準。種が目もりになっている -->
+<style>body{background:#e23a26}svg{position:absolute;inset:0;overflow:visible}</style>
+<svg id="s" width="600" height="800" viewBox="0 0 600 800"></svg>
+<script type="module">
+await document.fonts.load('100px "Dela Gothic One"','スーパーにナイ98円');
+const F='font-family="Dela Gothic One"';
+const seed=(x,y,r,k=1)=>`<path transform="translate(${x} ${y}) rotate(${r}) scale(${k})" d="M0-17C9-9 11 3 8 10 4 17-4 17-8 10-11 3-9-9 0-17Z" fill="#1c2140"/><path transform="translate(${x} ${y}) rotate(${r}) scale(${k})" d="M-3-4Q-5 4-2 9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+const C=[300,412];
+let seeds='';
+for(const d of [62,106,150,194])seeds+=seed(C[0]+d,C[1],-90)+seed(C[0]-d,C[1],90)+seed(C[0],C[1]+d,0)+seed(C[0],C[1]-d,180);
+let rays='';
+for(let x=-1300;x<1900;x+=80)rays+=`<path d="M${x} -40h40V860h-40Z" fill="#f2b233"/>`;
+let rim='';
+for(let i=0;i<28;i++){const a=i/28*Math.PI*2,r=(i%2?286:290);rim+=`<path d="M${C[0]+Math.cos(a-.045)*r} ${C[1]+Math.sin(a-.045)*r}L${C[0]+Math.cos(a+.05)*r} ${C[1]+Math.sin(a+.05)*r}L${C[0]+Math.cos(a+.02)*256} ${C[1]+Math.sin(a+.02)*256}Z" fill="#17452f"/>`}
+const t=(s,x,y,z,c,w,anchor='middle')=>`<text ${F} x="${x}" y="${y}" font-size="${z}" text-anchor="${anchor}" fill="${c}" stroke="#1c2140" stroke-width="${w}" stroke-linejoin="round" paint-order="stroke">${s}</text>`;
+document.getElementById('s').innerHTML=`<rect x="-1300" y="-20" width="3200" height="840" fill="#fcd34f"/>${rays}
+<circle cx="312" cy="426" r="290" fill="#1c2140"/><circle cx="300" cy="412" r="290" fill="#4c9a4c"/>${rim}<circle cx="300" cy="412" r="258" fill="#f3f6d8"/><circle cx="300" cy="412" r="240" fill="#e8402c"/><circle cx="300" cy="412" r="240" fill="none" stroke="#f38070" stroke-width="12"/>
+${seeds}<circle cx="300" cy="412" r="24" fill="none" stroke="#1c2140" stroke-width="8"/><circle cx="300" cy="412" r="6" fill="#1c2140"/>
+${t('スーパーに',300,138,112,'#ffffff',22)}${t('スナイパー',300,752,112,'#ffffff',22)}`;
+</script>

@@ -9,9 +9,9 @@ import type { Shape } from './machi-ground';
 import { GLOW, INK, at, circ, land, line, lights, path, put, rect, words } from './machi-pen';
 import { boot } from './machi-shiwa';
 
-type Empty = 'post' | 'kame' | 'jihanki' | 'shingou' | 'oudan' | 'kuruma' | 'basutei' | 'sentaku';
+type Empty = 'post' | 'kame' | 'jihanki' | 'shingou' | 'oudan' | 'kuruma';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [122, 456, 'jihanki'], [362, 456, 'shingou'], [600, 456, 'oudan'], [842, 456, 'kuruma'], [1082, 456, 'basutei'],
+  [122, 456, 'jihanki'], [362, 456, 'shingou'], [600, 456, 'oudan'], [842, 456, 'kuruma'],
 ];
 const SPOTS = [122, 362, 600, 842, 1082, 1320].flatMap((x) => [[x, 196], [x, 456]] as const);
 
@@ -120,21 +120,6 @@ const EMPTY: Record<Empty, (x: number, y: number) => void> = {
     put(rect(x - 40, y - 72, 26, 9, DARK, 4) + circ(x + 24, y - 72, 5, DARK));
     board(x + 68, y);
   },
-  /** The bus has not come for some thousand years. */
-  basutei(x, y) {
-    put(rect(x - 48, y - 62, 9, 63, CLAY, 4) + rect(x - 58, y - 7, 29, 8, DARK, 3) + circ(x - 43, y - 76, 21, CLAY) + circ(x - 43, y - 76, 15, '#f4c491') + rect(x - 54, y - 83, 22, 13, DARK, 3) + circ(x - 49, y - 69, 3, HOLLOW) + circ(x - 37, y - 69, 3, HOLLOW));
-    put(rect(x - 12, y - 16, 50, 9, DARK, 3) + rect(x - 8, y - 8, 7, 9, DARK) + rect(x + 27, y - 8, 7, 9, DARK));
-    put(`<g transform="translate(0 -10)">${doll(x + 12, y, `M${x + 4} ${y - 28}l6 14M${x + 20} ${y - 28}l-6 14`)}</g>`);
-    put(path(`M${x - 12} ${y - 2}q14-7 26 0Z`, '#7a9e5f'));
-    board(x + 66, y);
-  },
-  /** Washing, hung out to dry and since then very dry. */
-  sentaku(x, y) {
-    put(line(`M${x - 72} ${y}v-80M${x + 36} ${y}v-80`, DARK, 7) + line(`M${x - 72} ${y - 76}q54 10 108 0`, WHITE, 2.5));
-    put(path(`M${x - 58} ${y - 73}l12 0 6 6 6-6h12l12 14-9 8-5-5v30h-32v-30l-5 5-9-8Z`, CLAY) + line(`M${x - 48} ${y - 40}h24`, DARK, 3));
-    put(path(`M${x - 2} ${y - 71}h16v22q0 9-9 9h-11q-4-8 6-11l-2-2ZM${x + 18} ${y - 72}h14v22q0 9-9 9h-9q-4-8 6-11l-2-2Z`, CLAY) + rect(x - 2, y - 69, 16, 5, DARK) + rect(x + 18, y - 70, 14, 5, DARK));
-    board(x + 66, y);
-  },
 };
 
 /* ---------- who lives here ---------- */
@@ -204,6 +189,17 @@ function genba(x: number, y: number) {
   lights.push(rect(x - 70, y - 53, 22, 13, '#ffd76a'));
 }
 
+/** スーパーにスナイパー: 平たい屋根のスーパー。屋上の人の長いストローが、店先のスイカにとどいている */
+function sniper(x: number, y: number) {
+  put(rect(x - 74, y - 64, 148, 64, '#1d8c8a') + rect(x - 82, y - 70, 164, 9, '#fcf3df') + rect(x - 26, y - 59, 50, 15, '#f2b233') + path(`M${x - 18} ${y - 51}q10-9 22 0l7-5v10l-7-5q-12 9-22 0Z`, '#fcf3df'));
+  for (let i = 0; i < 8; i++) put(path(`M${x - 76 + i * 19} ${y - 42}h19l-2 11q-7.5 6-15 0Z`, i % 2 ? '#fcf3df' : '#e8452f'));
+  put(rect(x - 64, y - 26, 44, 26, '#ffdf9a') + line(`M${x - 42} ${y - 30}v9`, INK, 1.5) + circ(x - 42, y - 16, 5, INK) + line(`M${x - 54} ${y - 20}l12 4 12-4M${x - 54} ${y - 9}l12-6 12 6`, INK, 2) + rect(x - 8, y - 26, 24, 26, '#bfe3da'));
+  put(rect(x + 30, y - 12, 40, 12, '#a5603a') + circ(x + 50, y - 18, 12, '#5fa556') + line(`M${x + 44} ${y - 27}q-4 9 0 18M${x + 52} ${y - 29}q4 11 0 22`, INK, 2.5));
+  put(line(`M${x - 22} ${y - 78}L${x + 48} ${y - 20}`, WHITE, 5) + `<path d="M${x - 22} ${y - 78}L${x + 48} ${y - 20}" stroke="#e8452f" stroke-width="5" stroke-dasharray="5 5" fill="none"/>`);
+  put(path(`M${x - 68} ${y - 70}q4-12 24-11l18 1 4 10Z`, INK) + circ(x - 28, y - 82, 8, '#f5a99d') + path(`M${x - 37} ${y - 83}q2-11 12-9 7 2 7 7Z`, '#e8452f'));
+  lights.push(rect(x - 64, y - 26, 44, 26, '#ffcf7a88'));
+}
+
 /** さわらないでください: 朱色の小さな美術館。屋根に禁止の看板、窓に青い顔の絵とねこ。壁は黒い手形だらけ */
 function sawaranaide(x: number, y: number) {
   const hand = (cx: number, cy: number) => circ(cx, cy, 4.5, INK) + line([-5, -2, 1.5, 5].map((d) => `M${cx + d * 0.7} ${cy - 3}l${d * 0.5} -7`).join('') + `M${cx + 3} ${cy}l6-3`, INK, 2.4);
@@ -245,7 +241,7 @@ export function drawMae() {
   land(`<g transform="translate(-720)">${dig('wide', 720, 0, 560)}</g><g transform="translate(1440)">${dig('wide', 720, 0, 560)}</g>${dig('wide', 1440, 0, 560)}`);
   at();
   for (const [i, [x, y]] of SPOTS.entries()) trench(x, y, i + 1);
-  for (const [ref, x, y, draw] of [['game:ore-nara-mahjong', 362, 196, mahjong], ['story:kido-san-no-seki', 1082, 196, kido], ['page:lives/sevim-arslan/movie/', 600, 196, sevim], ['page:lives/wagih-nassar/movie/', 842, 196, wagih], ['page:lives/edna-piercey/movie/', 122, 196, edna], ['game:sawaranaide', 1320, 196, sawaranaide], ['game:genba-no-mori', 1320, 456, genba]] as const) {
+  for (const [ref, x, y, draw] of [['game:ore-nara-mahjong', 362, 196, mahjong], ['story:kido-san-no-seki', 1082, 196, kido], ['page:lives/sevim-arslan/movie/', 600, 196, sevim], ['page:lives/wagih-nassar/movie/', 842, 196, wagih], ['page:lives/edna-piercey/movie/', 122, 196, edna], ['game:sawaranaide', 1320, 196, sawaranaide], ['game:genba-no-mori', 1320, 456, genba], ['game:super-sniper', 1082, 456, sniper]] as const) {
     at(ref);
     draw(x, y);
   }
