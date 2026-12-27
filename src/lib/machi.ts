@@ -390,13 +390,14 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
-    // The town that was here before, being dug out (machi-mae.ts): six trenches wait for a tenant (FREE).
+    // The town that was here before, being dug out (machi-mae.ts): five trenches wait for a tenant (FREE).
     id: 'mae', name: '前の町', wide: true, sea: true, places: [
       { ref: 'game:ore-nara-mahjong', spot: '牌で建てた家', x: M, y: UP },
       { ref: 'story:kido-san-no-seki', spot: '小さな式場', x: TILE.w + M, y: UP },
       { ref: 'page:lives/sevim-arslan/movie/', spot: '時計屋になった黄色いバス', x: R, y: UP, label: 'セヴィムのムービー', kind: '見る' },
       { ref: 'page:lives/wagih-nassar/movie/', spot: '足だけうつる野外の映画館', x: TILE.w + L, y: UP, label: 'ワギーフのムービー', kind: '見る' },
       { ref: 'page:lives/edna-piercey/movie/', spot: '後ろむきに着いた家', x: L, y: UP, label: 'エドナのムービー', kind: '見る' },
+      { ref: 'game:genba-no-mori', spot: '穴の前の中継車', x: TILE.w + R, y: 456 },
       { ref: 'game:sawaranaide', spot: '手形だらけの美術館', x: TILE.w + R, y: UP },
     ],
   },

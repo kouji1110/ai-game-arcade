@@ -1,0 +1,22 @@
+<!-- 現場の森さん、とんで！: まっ黒な穴から、マイクをにぎった手だけ。返事は、もう おそい -->
+<style>body{background:#db3127}svg{position:absolute;inset:0;overflow:visible}</style>
+<svg id="s" width="600" height="800" viewBox="0 0 600 800"></svg>
+<script type="module">
+await document.fonts.load('400 100px "RocknRoll One"','現場の森さんとんで！はい、とびます');
+const t=(s,x,y,z,f,a='start')=>`<text font-family="RocknRoll One" x="${x}" y="${y}" font-size="${z}" fill="${f}" text-anchor="${a}">${s}</text>`;
+document.getElementById('s').innerHTML=`
+<path d="M-800 640H1400V800H-800Z" fill="#1d1a2b"/>
+${t('現場の',38,140,118,'#fff6e3')}${t('森さん、',38,268,118,'#fff6e3')}
+<path d="M196 640V800H470V640Z" fill="#07060d"/>
+<path d="M170 630H200V676H170ZM466 630H496V676H466Z" fill="#fff6e3"/>
+<path d="M300 830C292 740 296 690 306 610L364 606C376 690 380 740 378 830Z" fill="#db3127"/>
+<path d="M300 610L370 606 378 668 292 668Z" fill="#fff6e3"/>
+<g transform="rotate(9 335 520)"><rect x="312" y="430" width="50" height="190" rx="16" fill="#1d1a2b"/><circle cx="337" cy="398" r="56" fill="#f7c52d"/><path d="M289 372H385M284 398H390M289 424H385M314 348V448M337 342V454M360 348V448" stroke="#1d1a2b" stroke-width="5"/><rect x="288" y="436" width="98" height="20" rx="8" fill="#1d1a2b"/></g>
+<path d="M286 598C276 560 288 524 306 520L372 512C396 514 400 540 388 550 402 556 400 580 386 584 394 600 384 616 366 614 340 624 300 622 286 598Z" fill="#f0b98f"/>
+<path d="M322 546L388 542M318 578L386 578" stroke="#a5552d" stroke-width="6" stroke-linecap="round"/>
+<path d="M292 560C270 540 276 516 296 520L322 548Z" fill="#f0b98f"/>
+<path d="M422 316H562Q590 316 590 344V486Q590 514 562 514H492L424 566 444 514H438Q410 514 410 486V328Q410 316 422 316Z" fill="#fff6e3"/>
+${t('はい、',500,394,50,'#1d1a2b','middle')}${t('とびます',500,454,42,'#1d1a2b','middle')}
+<g transform="rotate(-7 130 470)">${t('とんで！',12,512,0.01,'#fff')}</g>`;
+const g=document.getElementById('s');g.insertAdjacentHTML('beforeend',`<g transform="translate(30 330)">${[...'とんで！'].map((c,i)=>`<text font-family="RocknRoll One" x="${72+(i%2?10:0)}" y="${62+i*88}" font-size="92" text-anchor="middle" fill="#f7c52d">${c}</text>`).join('')}</g>`);
+</script>

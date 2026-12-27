@@ -11,7 +11,7 @@ import { boot } from './machi-shiwa';
 
 type Empty = 'post' | 'kame' | 'jihanki' | 'shingou' | 'oudan' | 'kuruma' | 'basutei' | 'sentaku';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [122, 456, 'jihanki'], [362, 456, 'shingou'], [600, 456, 'oudan'], [842, 456, 'kuruma'], [1082, 456, 'basutei'], [1320, 456, 'sentaku'],
+  [122, 456, 'jihanki'], [362, 456, 'shingou'], [600, 456, 'oudan'], [842, 456, 'kuruma'], [1082, 456, 'basutei'],
 ];
 const SPOTS = [122, 362, 600, 842, 1082, 1320].flatMap((x) => [[x, 196], [x, 456]] as const);
 
@@ -195,6 +195,15 @@ function wagih(x: number, y: number) {
   lights.push(rect(x - 74, y - 92, 120, 62, '#ffcf7a55'));
 }
 
+/** 現場の森さん、とんで！: 中継車と、深い穴。穴からマイクの手だけ出ている */
+function genba(x: number, y: number) {
+  put(rect(x - 78, y - 58, 92, 46, WHITE, 6) + rect(x - 78, y - 36, 92, 8, '#e0352b') + rect(x - 70, y - 53, 22, 13, INK) + circ(x - 58, y - 9, 9, INK) + circ(x - 8, y - 9, 9, INK));
+  put(line(`M${x - 18} ${y - 58}v-14`, INK, 4) + path(`M${x - 36} ${y - 86}q18 26 36 4Z`, INK) + line(`M${x - 18} ${y - 80}l10-14`, INK, 2.4));
+  put(rect(x + 26, y - 5, 46, 5, '#0d0b16') + rect(x + 21, y - 7, 6, 9, WHITE) + rect(x + 71, y - 7, 6, 9, WHITE));
+  put(rect(x + 42, y - 26, 12, 24, '#e0352b') + rect(x + 41, y - 38, 14, 14, '#f0b98f', 4) + rect(x + 45, y - 54, 6, 18, INK) + circ(x + 48, y - 58, 9, '#f7c52d'));
+  lights.push(rect(x - 70, y - 53, 22, 13, '#ffd76a'));
+}
+
 /** さわらないでください: 朱色の小さな美術館。屋根に禁止の看板、窓に青い顔の絵とねこ。壁は黒い手形だらけ */
 function sawaranaide(x: number, y: number) {
   const hand = (cx: number, cy: number) => circ(cx, cy, 4.5, INK) + line([-5, -2, 1.5, 5].map((d) => `M${cx + d * 0.7} ${cy - 3}l${d * 0.5} -7`).join('') + `M${cx + 3} ${cy}l6-3`, INK, 2.4);
@@ -236,7 +245,7 @@ export function drawMae() {
   land(`<g transform="translate(-720)">${dig('wide', 720, 0, 560)}</g><g transform="translate(1440)">${dig('wide', 720, 0, 560)}</g>${dig('wide', 1440, 0, 560)}`);
   at();
   for (const [i, [x, y]] of SPOTS.entries()) trench(x, y, i + 1);
-  for (const [ref, x, y, draw] of [['game:ore-nara-mahjong', 362, 196, mahjong], ['story:kido-san-no-seki', 1082, 196, kido], ['page:lives/sevim-arslan/movie/', 600, 196, sevim], ['page:lives/wagih-nassar/movie/', 842, 196, wagih], ['page:lives/edna-piercey/movie/', 122, 196, edna], ['game:sawaranaide', 1320, 196, sawaranaide]] as const) {
+  for (const [ref, x, y, draw] of [['game:ore-nara-mahjong', 362, 196, mahjong], ['story:kido-san-no-seki', 1082, 196, kido], ['page:lives/sevim-arslan/movie/', 600, 196, sevim], ['page:lives/wagih-nassar/movie/', 842, 196, wagih], ['page:lives/edna-piercey/movie/', 122, 196, edna], ['game:sawaranaide', 1320, 196, sawaranaide], ['game:genba-no-mori', 1320, 456, genba]] as const) {
     at(ref);
     draw(x, y);
   }

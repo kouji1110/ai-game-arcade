@@ -118,6 +118,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:oriru-eki', min: 6, feel: 'think', say: { hitori: '毎朝の電車です。降りる駅を覚えていって。', kodomo: '持っている物で、降りる駅が分かることも。', futari: 'どの人が次に降りるか、1人ずつ予想して。' } },
   { ref: 'game:ore-nara-mahjong', min: 4, feel: 'think', laugh: true, say: { hitori: 'テレビのプロに文句を言ったら、席をかわらされます。1局4分。麻雀を知らなくても大丈夫。', futari: '1人がプロの味方、1人が「俺なら」の人。1000回やって、どっちが正しかったか。' } },
   { ref: 'game:ore-kantoku', min: 5, feel: 'think', laugh: true, say: { hitori: 'テレビの監督に文句を言ったら、残り30分をまかされます。1試合5分。', futari: '1人が選手を置き、1人が文句を言います。500回やって、どっちが正しかったか。' } },
+  { ref: 'game:genba-no-mori', min: 3, feel: 'action', laugh: true, say: { hitori: '声が3秒おくれてとどく人を穴の前でとばせます。', futari: '1人が目をつぶって「とんで」と言い、1人がボタンを押す。', kodomo: 'あかいかっぱの人に「とんで」とたのみます。落ちても、へんじをします。' } },
   { ref: 'game:sawaranaide', min: 5, feel: 'think', laugh: true, say: { hitori: '「ねこを起こさないでください」。貼り紙の禁止を、1回さわってぜんぶやぶれるか。', kodomo: 'さわってはいけない物を、ぜんぶさわっていい美術館です。', futari: '3回だけさわって、館長に何枚貼らせるか。かわりばんこに。' } },
   { ref: 'game:ore-nara', min: 4, feel: 'think', laugh: true, say: { hitori: '文句を言ったら、運営をまかされます。1つの現場が4分。', futari: '1人が案を出し、1人が係を走らせます。負けたら、言った人のせい。' } },
   { ref: 'game:kono-ashi', min: 4, feel: 'think', say: { hitori: '何本いっしょにくすぐるかをよく考えて。', kodomo: 'はじめの2つは小学生でも。だれが動くか、先に言いあって。', futari: 'どの足にするか、2人で決めます。' } },

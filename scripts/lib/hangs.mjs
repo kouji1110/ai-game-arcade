@@ -26,6 +26,7 @@ export const HANGS = {
   fukuwarai: { at: 'middle', letters: true },
   'futon-made': { at: 'right', letters: true, wide: true },
   'ganjitsu-ichimai': { walls: true, top: 24 },
+  'genba-no-mori': { at: 'left', letters: true, wide: true, sheet: ['#db3127', '#ffffff'] },
   gesokuban: { at: 'right' },
   'hitori-osouji': { at: 'middle' },
   'hiza-neko': { at: 'middle', walls: true, up: 18 },
