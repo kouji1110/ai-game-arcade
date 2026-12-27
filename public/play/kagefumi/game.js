@@ -1,4 +1,4 @@
-import { COUNT, DAYS, HIDE, KIDS, LENGTH, begin as start, clock, endOf, hhmm, open, passed, praise, seconds, spans, tick, won, you } from './logic.js';
+import { COUNT, DAYS, bellAt, trainAt, HIDE, KIDS, LENGTH, begin as start, clock, endOf, hhmm, lit, open, passed, praise, seconds, shadowsOf, spans, tick, won, you } from './logic.js';
 import { COLOUR, at, field, frameOf, headOf, paint, push } from './draw.js';
 import { hush, sfx, sound } from './sound.js';
 
@@ -59,6 +59,8 @@ let hush1 = 0;
 let still = 0; // ふまれた しゅんかんは少し止まる
 let steps = new Map();
 let beat = 0;
+let bell = 0;
+let rolling = false;
 
 function begin(n) {
   i = n;
@@ -73,6 +75,7 @@ function begin(n) {
   stick = null;
   held.clear();
   tell('');
+  $('redo').hidden = true;
   fit();
   $('clock').querySelector('span').textContent = `${hhmm(endOf(DAYS[n]))}まで`;
   quota();
@@ -100,9 +103,12 @@ addEventListener('resize', fit);
 function quota() {
   const s = seconds(g);
   const limit = g.day.limit;
-  const text = ready ? `鬼 ${s}秒／${limit}秒まで` : `鬼は あわせて ${limit}秒まで`;
+  const text = ready ? `鬼 ${s}秒／${limit}秒まで` : `鬼でいていいのは あわせて ${limit}秒`;
   if ($('quota').textContent !== text) $('quota').textContent = text;
   $('quota').classList.toggle('over', s > limit);
+  // こえてしまっても、遠くの影をふめば もどせる。やりなおしてもよい
+  $('redo').hidden = !(ready && !ended && s > limit);
+  if (ready && !ended && s > limit) once('over', '5mより遠くの影を ふむと、秒が へる', 4.5);
 }
 
 /* ---- はじめてのことだけ、その場で1行 ---- */
@@ -120,14 +126,20 @@ function once(id, text, hold) {
 }
 function teach() {
   const me = you(g);
+  if (g.day.me) {
+    if (g.oni === me && me.count <= 0 && once('slow', 'おいつけない。だれかの影が のびてくる所で 待つ', 5)) return;
+    if (g.t > 0.4) once('turtle', 'きょうのあなたは部長。とてもおそい', 3.4); if (g.t > 5) once('last', 'さいごに鬼でも、だいじょうぶな日', 3.4);
+  }
   if (g.oni === me) {
-    if (me.count <= 0) once('chase', 'だれかの影を ふみにいく', 3.6);
+    if (me.count <= 0 && !g.day.me) once('chase', 'だれかの影を ふみにいく', 3.6);
     return;
   }
   if (g.t > 0.4) once('mine', '黄色いふちがあなたの影', 3.4);
   if (g.t > 4.2) once('flee', '赤い つのの鬼に影を ふまれないように', 4);
   if (me.hidden) once('hide', `日かげに かくせるのは ${HIDE}秒まで`, 4);
   if (g.oni.id === 'kame' && g.t > 1) once('kame', '部長の上に 影を のせると、鬼になる', 4);
+  if (g.day.panes && g.t > 1) once('panes', '窓の照りかえしの中では、影が2本になる', 4.5);
+  if (bellAt(g.day, g.t)) once('train', '電車が 通るあいだ、影が1本ふえて まわる', 4.5);
   if (g.day.night && g.t > 1) once('lamp', '街灯の影は街灯の はんたいへ のびる', 4);
 }
 
@@ -139,7 +151,7 @@ function happened(e) {
   else {
     const by = g.all.find((p) => p.id === e.by);
     const [bx, by2] = at(v, by.x, by.y);
-    pops.push({ x: bx, y: by2, text: 'ふんだ！', t: 0, mine: mine || e.by === 'you', ring: true });
+    pops.push({ x: bx, y: by2, text: e.back ? `${Math.floor(e.far)}m先！ −${e.back}秒` : 'ふんだ！', t: e.back ? -0.5 : 0, mine: mine || e.by === 'you', ring: true });
   }
   if (mine) {
     sfx.mine();
@@ -263,6 +275,14 @@ function frame(ms) {
       if (p.pace && steps.get(p.id) !== n && steps.has(p.id)) sfx.step(p.id === 'you');
       steps.set(p.id, n);
     }
+    if (g.day.rail) {
+      const ding = bellAt(g.day, g.t) ? 1 + Math.floor(g.t / 0.42) : 0;
+      if (ding && ding !== bell) sfx.bell(ding);
+      bell = ding;
+      const q = trainAt(g.day, g.t);
+      if (q && !rolling) sfx.train();
+      rolling = !!q;
+    }
     const left = LENGTH - g.t;
     const b = g.oni.count > 0 ? 100 + Math.ceil(g.oni.count / 0.55) : left < 6 ? Math.ceil(left) : 0;
     if (b && b !== beat) b > 100 ? sfx.count(b) : sfx.tick();
@@ -291,12 +311,23 @@ function frame(ms) {
     else if (p === g.oni && p === me && !ended) word('鬼', x, y - 14, S * 0.95, '#ffffff', '#d3301f');
     else if (p !== g.oni && p.hidden && p.hide < HIDE - 0.4 && !ended) word(String(Math.max(1, Math.ceil(p.hide))), x, y - 12, p === me ? S * 1.5 : S * 0.85, p === me ? '#ffe100' : CREAM);
     else if (!ready && p === g.oni) word('鬼', x, y - 14, S * 1.1, '#ffffff', '#d3301f');
-    else if (!ready && p === me) word('あなた', x, y - 14, S * 0.9, '#ffe100');
+    else if ((!ready || g.day.me) && p === me && !ended) word('あなた', x, y - 14, S * 0.9, '#ffe100');
+  }
+  // 照りかえしの日のはじめは、どれが2本めの影かを、その影の先で言う
+  if (g.day.panes && g.t < 7 && !ended) {
+    // あなたが光の外なら、光の中にいる ほかの子の影で
+    for (const p of g.all) {
+      const s = shadowsOf(g, p)[1];
+      const [ex, ey] = [p.x + s.dx * s.len * 0.8, p.y + s.dy * s.len * 0.8];
+      if (!lit(g, 1, ex, ey) || !lit(g, 1, p.x, p.y)) continue;
+      word('2本めの影', ...at(v, ex, ey), S * 0.8, p === me ? '#ffe100' : CREAM);
+      break;
+    }
   }
   pops = pops.filter((q) => (q.t += dt) < 1.1);
   for (const q of pops) {
-    const k = Math.min(1, 0.5 + q.t * 6);
-    if (q.ring) {
+    const k = Math.min(1, 0.5 + Math.max(0, q.t) * 6);
+    if (q.ring && q.t > 0) {
       c.strokeStyle = q.mine ? '#ffe100' : CREAM;
       c.lineWidth = 4 * (1.1 - q.t);
       c.beginPath();
@@ -340,7 +371,7 @@ function ribbon() {
       return to - from > 58 && mid + wide(s) / 2 < 440 - wide(end) ? `${box}<text x="${mid.toFixed(1)}" y="70" text-anchor="middle">${nameOf(s.id)}</text>` : box;
     })
     .join('');
-  return `<svg viewBox="0 0 440 76" role="img" aria-label="${list.map((s) => `${nameOf(s.id)} ${Math.ceil(s.to - s.from)}秒`).join('、')}"><g font-family="Kage, sans-serif" font-size="15" fill="#fff6dc"><text x="0" y="13">だれが鬼だったか</text><text x="440" y="13" text-anchor="end">${hhmm(a)}から ${hhmm(clock(g))}</text>${bar}</g></svg>`;
+  return `<svg viewBox="0 0 440 76" role="img" aria-label="${list.map((s) => `${nameOf(s.id)} ${Math.ceil(s.to - s.from)}秒`).join('、')}"><g font-family="Kage, sans-serif" font-size="15" fill="#fff6dc"><text x="0" y="13">だれが鬼だったか（黄色が あなた）</text><text x="440" y="13" text-anchor="end">${hhmm(a)}から ${hhmm(clock(g))}</text>${bar}</g></svg>`;
 }
 function why() {
   const last = g.log.at(-1);
@@ -348,7 +379,7 @@ function why() {
   const far = (m) => (m >= 9.95 ? Math.round(m) : m.toFixed(1));
   if (won(g)) {
     const best = g.log.filter((e) => e.by === 'you').sort((a, b) => b.far - a.far)[0];
-    if (best) return `あなたが ふんだ ${nameOf(best.id)}の影は、足もとから ${far(best.far)}m 先だった。`;
+    if (best) return `あなたが ふんだ ${nameOf(best.id)}の影は、足もとから ${far(best.far)}m 先だった。${me.back ? `遠くの影で ${me.back}秒 もどした。` : ''}`;
     return me.was ? '' : 'いちども 鬼に ならなかった。';
   }
   if (last.why === 'hide') return `${hhmm(last.at)}、日かげに ${HIDE}秒より 長く いて、鬼になった。`;
@@ -360,6 +391,7 @@ function finish() {
   stick = null;
   tell('');
   FirstHand.hide();
+  $('redo').hidden = true;
   const ok = passed(g);
   const s = seconds(g);
   const limit = g.day.limit;
@@ -380,10 +412,10 @@ function finish() {
   $('endTitle').textContent = title;
   $('endSec').textContent = s;
   const record = won(g) && old !== null && s < old;
-  const best = d.best === null ? '' : record ? `この日の 新記録（前は ${old}秒）` : `この日の いちばんは ${Math.ceil(d.best)}秒`;
+  const best = d.best === null ? '' : record ? `この日の 新記録（前は ${old}秒）` : `いままでで いちばん短くて ${Math.ceil(d.best)}秒`;
   // 鬼で終わった回のほうが みじかいとき、数字が かわらないわけを言う
   const lost = !won(g) && d.best !== null && s < d.best ? '鬼で 終わった回は入らない' : '';
-  const goal = ok ? '' : i + 1 < DAYS.length && isOpen(i + 1) ? `めあては鬼で終わらず ${limit}秒まで` : won(g) ? `${limit}秒までなら、つぎの日へ` : `鬼で終わらず ${limit}秒までなら、つぎの日へ`;
+  const goal = ok ? '' : g.day.me ? `めあては あわせて ${limit}秒まで` : i + 1 === DAYS.length || isOpen(i + 1) ? `めあては鬼で終わらず ${limit}秒まで` : won(g) ? `${limit}秒までなら、つぎの日へ` : `鬼で終わらず ${limit}秒までなら、つぎの日へ`;
   $('endBest').textContent = [best, lost, goal].filter(Boolean).join('\n');
   $('endLine').textContent = why();
   $('score').innerHTML = ribbon();
@@ -462,7 +494,7 @@ $('goList').onclick = () =>
     () => $('card').querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => begin(Number(b.dataset.i)))),
   );
 $('goHelp').onclick = () =>
-  card(`<h2 id="cardTitle">遊び方</h2><ul><li>影を ふまれた人がつぎの鬼。日が しずんだとき 鬼だった人の 負け。</li><li>鬼だった時間はみじかいほど よい。日ごとの 秒数（10〜30秒）までで にげきると、つぎの日が ひらく。3回 あそんでも ひらく。</li><li>鬼になったら、数えたあと、だれかの影を ふみにいく。ふみかえしは なし。</li><li>影は 太陽の はんたいへ のびる。日が ひくくなるほど、長くなる。</li><li>木や 小屋の影に 入ると、自分の影は きえる。でも、${HIDE}秒まで。</li><li>影は壁に あたると 壁を のぼる。のぼった影は ふめない。</li><li class="keys">キーボードは矢印キーで 走る。</li></ul><button class="btn" data-close>とじる</button>`);
+  card(`<h2 id="cardTitle">遊び方</h2><ul><li>影を ふまれた人がつぎの鬼。日が しずんだとき 鬼だった人の 負け。</li><li>鬼だった時間はみじかいほど よい。日ごとの 秒数（10〜30秒）までで にげきると、つぎの日が ひらく。3回 あそんでも ひらく。</li><li>5mより 遠くの影の先を ふむと、鬼だった秒が へる（1mにつき 1秒、8秒まで）。</li><li>鬼になったら、数えたあと、だれかの影を ふみにいく。ふみかえしは なし。</li><li>影は 太陽の はんたいへ のびる。日が ひくくなるほど、長くなる。</li><li>木や 小屋の影に 入ると、自分の影は きえる。でも、${HIDE}秒まで。</li><li>影は壁に あたると 壁を のぼる。のぼった影は ふめない。</li><li>窓の照りかえしや 電車の明かりで、影が2本に なることもある。どちらを ふまれても鬼。</li><li class="keys">キーボードは矢印キーで 走る。</li></ul><button class="btn" data-close>とじる</button>`);
 const nextDay = () => Math.max(0, save.days.findIndex((d, n) => !d.won && isOpen(n)));
 $('go').onclick = () => begin(nextDay());
 function title() {
@@ -474,6 +506,7 @@ function title() {
   $('goNote').textContent = `${n ? `${DAYS[n].name}・` : ''}鬼は ${DAYS[n].limit}秒まで`;
 }
 $('home').onclick = title;
+$('redo').onclick = () => begin(i);
 function toggle() {
   hush(sound.on);
   write(`${SLUG}:muted`, !sound.on);

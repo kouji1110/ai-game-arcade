@@ -319,7 +319,8 @@ export function shelf(c, x, y, w, h, boxes, log) {
       label(c, NUMS[i + 1], bx + iw / 2, by + ih / 2, Math.min(iw, ih) * 0.34, 'rgba(255,225,245,0.28)', { font: SERIF });
       continue;
     }
-    const fw = Math.min(iw - 6, ih * 0.78);
+    // 2人いたら、となりどうしに。重ねると、くずれて見える
+    const fw = Math.min((iw - 6 - (who.length - 1) * 2) / who.length, ih * 0.78);
     const span = iw - 6 - fw;
     who.forEach((l, k) => {
       const fx = who.length === 1 ? bx + 3 + span / 2 : bx + 3 + (span * k) / (who.length - 1);

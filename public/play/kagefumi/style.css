@@ -162,6 +162,22 @@ button {
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
+#redo {
+  position: absolute;
+  z-index: 2;
+  inset: auto 16px calc(max(10px, env(safe-area-inset-bottom, 0px)) + 4px) auto;
+}
+/* たての画面では、下に ことばが出るので、上に */
+@media (max-aspect-ratio: 1/1) {
+  #redo {
+    inset: calc(max(3px, env(safe-area-inset-top, 0px)) + 84px) 0 auto;
+    width: fit-content;
+    margin: 0 auto;
+  }
+}
+#redo[hidden] {
+  display: none;
+}
 #quota.over {
   background: #d3301f;
   color: #fff;

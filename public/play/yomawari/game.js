@@ -1,7 +1,7 @@
 import { CREAM, NAVY, PAPER, RED, SANS, WOOD, at, baby, canvasOf, cut, dashes, dog, edge, grandpa, home as drawHome, modes, print, tanuki, thief, town, walkers, wave, word } from './draw.js';
 import { said } from './diary.js';
 import { firstNight } from './first.js';
-import { DT, FAR, H, LAMPS, NEAR, NIGHTS, NOISY, W, blame, clap, dateOf, hears, hourOf, nightOf, open, pauses, ringOf, step, marksOf } from './logic.js';
+import { DT, FAR, H, LAMPS, NEAR, NIGHTS, NOISY, W, blame, clap, ifNow, dateOf, hears, hourOf, nightOf, open, pauses, ringOf, step, marksOf } from './logic.js';
 import { hush, sfx, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -191,7 +191,7 @@ function hear(e) {
       else hurt(WHO[e.by] ?? WHO.hyou);
       break;
     case 'zero':
-      pop(e.root.x, e.root.y - 44, `−${e.root.pts}`, 22, RED);
+      pop(e.root.x, e.root.y - 44, `いまの点は取り消し −${e.root.pts}`, 17, RED, PAPER, 2);
       hud();
       break;
     case 'muda':
@@ -481,6 +481,12 @@ function paint() {
     c.arc(x, y, r, 0, 7);
     c.stroke();
     c.setLineDash([]);
+    // いま打つと何点か。輪のてっぺんに
+    if (!KIDS && !first && !w.lull) {
+      const pts = bad ? 0 : ifNow(w);
+      const size = 14 * V.px * Math.max(1, Math.min(1.5, V.s / V.px / 1.3));
+      if (bad || pts) word(c, Math.max(size * 5, Math.min(V.w - size * 5, x)), Math.max(112 * V.px, y - r), bad ? '赤ちゃんがいる' : `いま打つと +${pts}`, size, bad ? RED : NAVY, PAPER);
+    }
   }
   for (const s of w.sounds) {
     if (s.delay > 0) continue;

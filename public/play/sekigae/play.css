@@ -50,6 +50,7 @@
 .seat.has::before { background: none; opacity: 1; }
 .room.picking .seat:not(.has)::before { border-style: dashed; opacity: 1; background: none; }
 .seat.cand::before { border: 3px solid var(--yellow); opacity: 1; background: rgba(255, 223, 112, 0.2); }
+.seat.kin .nm, .tb.kin .nm { text-decoration: underline 3px var(--yellow); text-underline-offset: 3px; }
 .seat.hl::before { border: 3.5px solid var(--yellow); }
 .seat.sel::before { border-color: var(--yellow); background: var(--yellow); }
 .room .seat.over::before { border: 3.5px solid var(--pink); opacity: 1; }

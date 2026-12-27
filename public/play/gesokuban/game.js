@@ -278,6 +278,8 @@ function paint() {
     else if (w.arrival?.eye) help = 'ほかの箱を押せば、まだ間に合う';
     else if (w.queue.length && w.done < 2) help = 'この人の靴を入れた箱は？';
     else if (w.arrival && w.log.length < 2) help = '番号の出ている箱を押すと、しまえます';
+    else if (w.log.length === 3 && !w.queue.length) help = '似た服を近くに集めると、思い出しやすい';
+    else if (w.log.length === 5 && !w.queue.length) help = '左上の「湯」は、まちがえると1枚へります';
     if (w.log.length > 1) hint = '';
   }
   if (told.left > 0) help = told.text;

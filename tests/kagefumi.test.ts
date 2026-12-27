@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DAYS, LENGTH, begin, open, passed, play, reach, shadowsOf, stepping, sunAt, tick, turned, won, you } from '../public/play/kagefumi/logic.js';
+import { DAYS, LENGTH, begin, bellAt, lit, open, passed, play, reach, refund, trainAt, shadowsOf, stepping, sunAt, tick, turned, won, you } from '../public/play/kagefumi/logic.js';
 
 const games = (i: number, bot: string, n: number) => Array.from({ length: n }, (_, k) => play(i, bot, { seed: k + 1, wide: k % 2 === 1 }));
 
@@ -68,6 +68,33 @@ describe('影ふみ', () => {
     }
     expect(safe / all).toBeLessThan(0.1);
   }, 60_000);
+  it('light thrown back by the windows gives a second shadow, the other way round, and only where it falls', () => {
+    const g: any = begin(6, { seed: 1 });
+    const [sun, back] = g.lights;
+    expect(back.dx).toBe(sun.dx);
+    expect(back.dy).toBe(-sun.dy);
+    // The day opens with the visitor in it: both shadows are seen at once, upright and wide
+    for (const wide of [false, true]) expect(lit(begin(6, { wide }), 1, you(begin(6, { wide })).x, you(begin(6, { wide })).y)).toBe(true);
+    const spots = Array.from({ length: 400 }, (_, k) => ({ ...you(g), x: 0.5 + (k % 20) * 0.6, y: 0.5 + Math.floor(k / 20) }));
+    const two = spots.filter((p) => lit(g, 1, p.x, p.y)).length;
+    expect(two).toBeGreaterThan(20);
+    expect(two).toBeLessThan(300);
+  });
+  it('a passing train adds a shadow to everybody and takes it away again, and the bell rings before it', () => {
+    const g: any = begin(7, { seed: 1 });
+    const seen = new Set<number>();
+    while (!g.over) {
+      tick(g, 1 / 20);
+      seen.add(g.lights.length);
+      expect(g.lights.length).toBe(trainAt(g.day, g.t) ? 2 : 1);
+      if (trainAt(g.day, g.t)) expect(bellAt(g.day, g.t)).toBe(true);
+    }
+    expect(seen.size).toBe(2);
+  });
+  it('a shadow stepped on far from its feet gives seconds back, never more than were spent', () => {
+    expect([3, 5.9, 6, 8.7, 40].map(refund)).toEqual([0, 0, 1, 3, 8]);
+    for (const seed of [1, 2, 3]) expect(you(play(0, 'careful', { seed })).back).toBeLessThanOrEqual(Math.ceil(you(play(0, 'careful', { seed })).was));
+  });
   it('ends at sunset, and the times of being it add up', () => {
     const g = begin(3, { seed: 5 });
     while (!g.over) tick(g, 1 / 30);

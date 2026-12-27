@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { firstNight, pair } from '../public/play/yomawari/first.js';
-import { DT, FAR, GROW, H, LAMPS, NEAR, NIGHTS, SLOTS, SOFT, W, blame, canReach, clap, dateOf, hears, hourOf, marksOf, nightOf, onRoute, open as openNight, pauses, ringOf, rng, step } from '../public/play/yomawari/logic.js';
+import { DT, FAR, GROW, H, LAMPS, NEAR, NIGHTS, SLOTS, SOFT, W, blame, canReach, clap, dateOf, hears, hourOf, ifNow, marksOf, nightOf, onRoute, open as openNight, pauses, ringOf, rng, step } from '../public/play/yomawari/logic.js';
 
 type House = { i: number; x: number; y: number; kind: string; fire: null | { left: number; mimi: boolean; heard: boolean }; awake: number; lit: boolean };
 interface World {
@@ -103,12 +103,14 @@ describe('拍子木の輪', () => {
     const c = ringOf(w);
     const inside = w.houses.filter((h) => hears(c, h)).length;
     expect(inside).toBeGreaterThan(3);
+    const said = ifNow(w);
     clap(w);
     run(w, 1);
     expect(w.put).toBe(inside);
     expect(w.houses.filter((h) => h.fire)).toHaveLength(20 - inside);
     // 1回でまとめるほど、1つの点が大きい（はじめの1回は、50点から）
     expect(w.score).toBe((50 * inside * (inside + 1)) / 2);
+    expect(said).toBe(w.score);
   });
 
   it('a tap does not shrink it', () => {
@@ -141,6 +143,7 @@ describe('音が、音をよぶ', () => {
   it('a woken baby costs a lantern, once, and wakes a baby next door', () => {
     const w = quiet((q) => (q.houses[12].kind = 'aka'));
     w.reach = 50;
+    expect(ifNow(w)).toBe(0);
     clap(w);
     run(w, 1);
     expect(w.woke).toBe(1);

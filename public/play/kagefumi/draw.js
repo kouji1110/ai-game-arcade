@@ -1,5 +1,5 @@
 /* 絵。昼の色でかいて、その時刻の光をかける。影は、光の地図に ぬる。 */
-import { GLOW, LAMP, lit, shadowsOf } from './logic.js';
+import { GAP, GLOW, LAMP, RAIL, lit, shadowsOf, trainAt, bellAt } from './logic.js';
 
 const FLAT = 0.8; // 地面のおくゆき
 const TALL = 0.62; // 物の高さの見え方
@@ -31,8 +31,9 @@ const BULB = rgb('#ffdf9c');
 
 /** 画面のどこに、何倍でかくか。 */
 export function frameOf(day, W, H, top, foot) {
-  const s = Math.min((W - 14) / day.w, (H - top - foot) / (day.h * FLAT));
-  return { W, H, s, ox: (W - day.w * s) / 2, oy: top + (H - top - foot + day.h * FLAT * s) / 2 };
+  const deep = day.h + (day.sky ?? 0);
+  const s = Math.min((W - 14) / day.w, (H - top - foot) / (deep * FLAT));
+  return { W, H, s, ox: (W - day.w * s) / 2, oy: top + (H - top - foot + deep * FLAT * s) / 2 };
 }
 export const at = (v, x, y, z = 0) => [v.ox + x * v.s, v.oy - y * v.s * FLAT - z * v.s * TALL];
 /** 画面での向きを、地面での向きに。 */
@@ -104,7 +105,99 @@ export function field(day, v, px, seed) {
     c.ellipse(x, y, 0.36 * v.s, 0.29 * v.s, 0, 0, TAU);
     c.stroke();
   }
+  if (day.panes) flats(c, v, day);
+  if (day.rail) track(c, v, day);
   return cv;
+}
+/** 団地。南向きの壁に、窓が3段。 */
+function flats(c, v, day) {
+  const y = day.h + GAP;
+  const [x0, base] = at(v, 0, y);
+  const S = v.s;
+  const top = base - 9.6 * S * TALL;
+  c.fillStyle = '#e4ddd0';
+  c.fillRect(x0 - S * 0.1, top, (day.w + 0.2) * S, base - top);
+  c.fillStyle = '#c3b9a9';
+  for (let f = 0; f < 3; f++) c.fillRect(x0 - S * 0.1, base - (0.85 + f * 3) * S * TALL, (day.w + 0.2) * S, S * 0.12);
+  c.fillStyle = '#b7ab99';
+  c.fillRect(x0 - S * 0.1, base - S * 0.12, (day.w + 0.2) * S, S * 0.12);
+  for (let f = 0; f < 3; f++) for (let n = 0; n < 4; n++) {
+    const x = x0 + (0.04 + n * 0.25) * day.w * S;
+    const w = 0.17 * day.w * S;
+    const h = 1.5 * S * TALL;
+    const yy = base - (2.6 + f * 3) * S * TALL;
+    c.fillStyle = '#6d7a86';
+    c.fillRect(x, yy, w, h);
+    // カーテンの しまった窓は、はねかえさない
+    if ((n + f * 2) % 4 === 3) {
+      c.fillStyle = ['#c98b7a', '#8fa877', '#7f93b5'][f];
+      c.fillRect(x, yy, w, h);
+      c.fillStyle = 'rgba(0,0,0,.14)';
+      for (let k = 1; k < 8; k += 2) c.fillRect(x + (w / 8) * k, yy, w / 16, h);
+    }
+  }
+}
+/** 線路と、柵。 */
+function track(c, v, day) {
+  const S = v.s;
+  const [, y] = at(v, 0, day.h + RAIL.y);
+  c.fillStyle = '#9c9186';
+  c.fillRect(0, y - S * 0.75, v.W, S * 1.1);
+  c.fillStyle = '#6b5a4c';
+  for (let x = S * 0.2; x < v.W; x += S * 0.62) c.fillRect(x, y - S * 0.62, S * 0.24, S * 0.85);
+  c.fillStyle = '#d9d6d2';
+  c.fillRect(0, y - S * 0.5, v.W, S * 0.09);
+  c.fillRect(0, y + S * 0.02, v.W, S * 0.09);
+}
+const signs = (c, v, day, on, t) => {
+  const S = v.s;
+  const [x, y] = at(v, day.w - 0.7, day.h + 0.45);
+  c.fillStyle = '#2a2a36';
+  c.fillRect(x - S * 0.07, y - S * 1.7, S * 0.14, S * 1.7);
+  c.lineWidth = S * 0.17;
+  for (const [col, w] of [['#2a2a36', 0.24], ['#f6cf2c', 0.15]]) {
+    c.strokeStyle = col;
+    c.lineWidth = S * w;
+    c.beginPath();
+    c.moveTo(x - S * 0.42, y - S * 1.95);
+    c.lineTo(x + S * 0.42, y - S * 1.45);
+    c.moveTo(x + S * 0.42, y - S * 1.95);
+    c.lineTo(x - S * 0.42, y - S * 1.45);
+    c.stroke();
+  }
+  for (const k of [-1, 1]) {
+    const lit = on && Math.sin(t * 9) * k > 0;
+    c.fillStyle = lit ? '#ff3b22' : '#5a2430';
+    c.beginPath();
+    c.arc(x + k * S * 0.34, y - S * 0.95, S * 0.22, 0, TAU);
+    c.fill();
+  }
+};
+function train(c, v, day, q) {
+  const S = v.s;
+  const [x, y] = at(v, q.x, day.h + RAIL.y);
+  const w = RAIL.long * S;
+  const h = 2.5 * S * TALL;
+  const car = (w - S * 0.3) / 2;
+  for (const a of [x - w / 2, x + S * 0.15]) {
+    c.fillStyle = '#23263a';
+    c.fillRect(a + S * 0.3, y - S * 0.2, car - S * 0.6, S * 0.25);
+    c.fillStyle = '#d9d2c2';
+    c.beginPath();
+    c.roundRect(a, y - h - S * 0.15, car, h, S * 0.16);
+    c.fill();
+    c.fillStyle = '#c8402f';
+    c.fillRect(a, y - S * 0.62, car, S * 0.22);
+    c.fillStyle = '#fff3bf';
+    for (let i = 0; i < 5; i++) c.fillRect(a + car * (0.05 + i * 0.19), y - h + S * 0.12, car * 0.14, h * 0.42);
+  }
+  // 立っている人、すわっている人
+  c.fillStyle = '#4b4a63';
+  for (const [k, d] of [[-0.42, 0.1], [-0.3, 0.22], [-0.13, 0.08], [0.11, 0.2], [0.3, 0.1], [0.39, 0.22]]) {
+    c.beginPath();
+    c.arc(x + k * w, y - h + S * (0.35 + d), S * 0.15, 0, TAU);
+    c.fill();
+  }
 }
 
 /* ---- 人。足もとが (0,0)、背が1 ---- */
@@ -115,13 +208,14 @@ const cap = (p, x1, y1, x2, y2, w) => {
   p.arc(x2, y2, w, a - Math.PI / 2, a + Math.PI / 2);
   p.closePath();
 };
+const lookOf = (p) => p.look ?? p.id;
 function parts(p, oni) {
-  const st = p.id === 'kame' ? 0 : p.step * 3.6;
+  const st = lookOf(p) === 'kame' ? 0 : p.step * 3.6;
   const go = clamp(Math.hypot(p.vx, p.vy) / 2.4);
   const sw = Math.sin(st) * 0.17 * go;
   const up = Math.abs(Math.cos(st)) * 0.045 * go;
   const o = { legs: new Path2D(), arms: new Path2D(), coat: new Path2D(), head: new Path2D(), hat: new Path2D(), horns: new Path2D() };
-  if (p.id === 'kame') {
+  if (lookOf(p) === 'kame') {
     for (const x of [-0.75, 0.75]) cap(o.legs, x, -0.14, x * 1.1, -0.1, 0.17);
     o.coat.ellipse(0, -0.42, 1.12, 0.58, 0, Math.PI, 0);
     o.coat.ellipse(0, -0.42, 1.12, 0.2, 0, 0, Math.PI);
@@ -183,7 +277,7 @@ const LOOK = {
 };
 export const COLOUR = Object.fromEntries(Object.entries(LOOK).map(([k, v]) => [k, v.coat]));
 export function person(c, p, oni, light = [255, 255, 255], t = 0) {
-  const L = LOOK[p.id];
+  const L = p.id === 'you' && p.look ? { ...LOOK[p.look], coat: '#ffe100' } : LOOK[p.id];
   const o = parts(p, oni);
   const f = (path, col) => {
     c.fillStyle = times(col, light);
@@ -195,7 +289,7 @@ export function person(c, p, oni, light = [255, 255, 255], t = 0) {
   f(o.legs, L.legs);
   f(o.arms, L.coat);
   f(o.coat, L.coat);
-  if (p.id === 'kame') {
+  if (lookOf(p) === 'kame') {
     f(o.head, L.skin);
     c.strokeStyle = times('#5a5a2c', light);
     c.lineWidth = 0.07;
@@ -271,7 +365,8 @@ function lightAt(g, x, y, L) {
   let out = [...NIGHT];
   g.lights.forEach((l, i) => {
     const d = Math.hypot(x - l.x, y - l.y);
-    if (d < GLOW && lit(g, i, x, y)) out = out.map((q, n) => Math.min(255, q + BULB[n] * (1 - d / GLOW) ** 0.7));
+    const far = l.glow ?? GLOW;
+    if (d < far && lit(g, i, x, y)) out = out.map((q, n) => Math.min(255, q + BULB[n] * (1 - d / far) ** 0.7));
   });
   return out;
 }
@@ -453,11 +548,34 @@ export function paint(c, g, v, ground, { t = 0, mark = '#ffe100', px = 1 } = {})
   l.globalCompositeOperation = 'source-over';
   const shapes = g.all.map((p) => shadowsOf(g, p).map((s) => ({ s, path: silhouette(v, p, s, p === g.oni) })));
   if (!g.day.night) {
-    l.fillStyle = css(L.sun);
+    l.fillStyle = css(g.day.panes ? L.sun.map((q) => q * 0.8) : L.sun);
     l.fillRect(0, 0, v.W, v.H);
     l.fillStyle = css(L.air);
+    l.save();
+    if (g.day.panes) {
+      // 地面の影が、団地の壁の上まで ぬられないように
+      const [, base] = at(v, 0, g.day.h + GAP);
+      l.beginPath();
+      l.rect(0, base, v.W, v.H);
+      l.clip();
+    }
     for (const s of g.shade[0]) l.fill(poly(v, s));
     for (const m of shapes) l.fill(m[0].path);
+    l.restore();
+    // 窓から はねかえった光は、その上に たす
+    g.lights.slice(1).forEach((q, n) => {
+      const m = lamp.getContext('2d');
+      m.setTransform(px / 2, 0, 0, px / 2, 0, 0);
+      m.globalCompositeOperation = 'source-over';
+      m.clearRect(0, 0, v.W, v.H);
+      m.fillStyle = css(L.sun.map((k) => k * 0.6));
+      for (const s of q.panes) m.fill(poly(v, s));
+      m.globalCompositeOperation = 'destination-out';
+      for (const s of g.shade[n + 1]) m.fill(poly(v, s));
+      for (const s of shapes) m.fill(s[n + 1].path);
+      l.globalCompositeOperation = 'lighter';
+      l.drawImage(lamp, 0, 0, v.W, v.H);
+    });
   } else {
     l.fillStyle = css(NIGHT);
     l.fillRect(0, 0, v.W, v.H);
@@ -471,10 +589,10 @@ export function paint(c, g, v, ground, { t = 0, mark = '#ffe100', px = 1 } = {})
       m.save();
       m.translate(x, y);
       m.scale(1, FLAT);
-      const R = GLOW * v.s;
+      const R = (q.glow ?? GLOW) * v.s;
       const f = m.createRadialGradient(0, 0, 0, 0, 0, R);
       const [a, b, d] = BULB;
-      for (const [k, o] of g.lights.length > 1 ? [[0, 0.8], [0.35, 0.52], [0.7, 0.28], [0.96, 0.13], [1, 0]] : [[0, 1], [0.35, 0.74], [0.7, 0.42], [0.96, 0.2], [1, 0]]) f.addColorStop(k, `rgba(${a},${b},${d},${o})`);
+      for (const [k, o] of g.day.lamps.length > 1 || q.glow ? [[0, 0.8], [0.35, 0.52], [0.7, 0.28], [0.96, 0.13], [1, 0]] : [[0, 1], [0.35, 0.74], [0.7, 0.42], [0.96, 0.2], [1, 0]]) f.addColorStop(k, `rgba(${a},${b},${d},${o})`);
       m.fillStyle = f;
       m.beginPath();
       m.arc(0, 0, R, 0, TAU);
@@ -509,13 +627,32 @@ export function paint(c, g, v, ground, { t = 0, mark = '#ffe100', px = 1 } = {})
         const [x, y] = at(v, g.lights[i].x, g.lights[i].y);
         r.beginPath();
         r.rect(0, 0, v.W, v.H);
-        r.ellipse(x, y, GLOW * v.s, GLOW * v.s * FLAT, 0, 0, TAU, true);
+        const R = (g.lights[i].glow ?? GLOW) * v.s;
+        r.ellipse(x, y, R, R * FLAT, 0, 0, TAU, true);
         r.fill();
+      } else if (g.lights[i].panes) {
+        const all = new Path2D();
+        for (const s of g.lights[i].panes) all.addPath(poly(v, s));
+        r.globalCompositeOperation = 'destination-in';
+        r.fill(all);
       }
       c.drawImage(rim, 0, 0);
     });
   }
   c.setTransform(px, 0, 0, px, 0, 0);
+  if (g.day.panes) {
+    // 光っている窓
+    c.fillStyle = css(mix(L.sun, [255, 250, 225], 0.55));
+    for (let f = 0; f < 3; f++) for (let n = 0; n < 4; n++) if ((n + f * 2) % 4 !== 3) {
+      const [x, y] = at(v, (0.04 + n * 0.25) * g.day.w, g.day.h + GAP, 2.6 + f * 3);
+      c.fillRect(x, y, 0.17 * g.day.w * v.s, 1.5 * v.s * TALL);
+    }
+  }
+  if (g.day.rail) {
+    const q = trainAt(g.day, g.t);
+    if (q) train(c, v, g.day, q);
+    signs(c, v, g.day, bellAt(g.day, g.t), t);
+  }
   const all = [
     ...g.day.things.map((b) => ({ y: b.kind === 'crown' ? b.y + b.d / 2 - 0.21 : b.y, go: () => thing(c, v, g, b, L) })),
     ...g.all.map((p) => ({ y: p.y, go: () => stand(c, v, g, p, L, t) })),
@@ -534,7 +671,8 @@ export const headOf = (v, p) => at(v, p.x, p.y).map((q, i) => (i ? q - p.tall * 
 function stand(c, v, g, p, L, t) {
   climb(c, v, g, p, L);
   const [x, y] = at(v, p.x, p.y);
-  const k = p.tall * v.s * 1.24;
+  // カメになったあなたは、見失わないように、体だけ大きめに
+  const k = p.tall * v.s * 1.24 * (p.id === 'you' && p.look ? 1.6 : 1);
   c.save();
   c.translate(x, y);
   c.scale(k, k);

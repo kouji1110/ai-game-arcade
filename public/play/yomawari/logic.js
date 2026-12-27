@@ -202,6 +202,14 @@ export function ringOf(w) {
   return { x: w.pos.x + w.kaze.x * k, y: w.pos.y + w.kaze.y * k, r };
 }
 export const hears = (ring, q) => dist(ring, q) <= ring.r;
+/** いま打ったら、何点か（犬とたぬきが広げる分は、数えない）。赤ちゃんが起きるなら 0。 */
+export function ifNow(w) {
+  const q = ringOf(w);
+  const inside = w.houses.filter((h) => hears(q, h));
+  if (inside.some((h) => h.kind === 'aka' && h.awake <= 0)) return 0;
+  const n = inside.filter((h) => h.fire && !(h.fire.mimi && !h.fire.heard)).length + w.thief.filter((t) => !t.run && hears(q, t)).length;
+  return (worth(w) * n * (n + 1)) / 2;
+}
 
 function sound(w, x, y, max, root, by, delay = 0) {
   w.sounds.push({ x, y, r: 0, max, root, by, delay, hit: new Set() });

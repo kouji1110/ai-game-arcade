@@ -264,6 +264,12 @@
     const who = occupants();
     const fc = cur.focus >= 0 ? p.clues[cur.focus] : null;
     const hl = fc ? L.students(fc) : [];
+    // 選んだ子と、同じヒントに出てくる子
+    const kin = [];
+    if (!fc && cur.sel >= 0 && !cur.solved) p.clues.forEach((cl) => {
+      const who = L.students(cl);
+      if (who.indexOf(cur.sel) >= 0) who.forEach((s) => s !== cur.sel && kin.indexOf(s) < 0 && kin.push(s));
+    });
     const mask = fc ? L.seatMask(fc, p.R, p.C) : 0;
     // 席
     for (let seat = 0; seat < p.N; seat++) {
@@ -275,7 +281,7 @@
         el.innerHTML = s >= 0 ? tokHtml(s, cur.solved) : '';
       }
       el.className =
-        'seat' + (s >= 0 ? ' has' : '') + (s >= 0 && s === cur.sel ? ' sel' : '') + (s >= 0 && hl.indexOf(s) >= 0 ? ' hl' : '') + ((mask >> seat) & 1 ? ' cand' : '') +
+        'seat' + (s >= 0 ? ' has' : '') + (s >= 0 && s === cur.sel ? ' sel' : '') + (s >= 0 && hl.indexOf(s) >= 0 ? ' hl' : '') + (s >= 0 && kin.indexOf(s) >= 0 ? ' kin' : '') + ((mask >> seat) & 1 ? ' cand' : '') +
         (s >= 0 && cur.locked[s] ? ' lock' : '') + (s >= 0 && s === cur.dragS ? ' ghost' : '') + (popSeats && popSeats.indexOf(seat) >= 0 ? ' pop' : '');
       el.setAttribute('aria-label', seatLabel(seat) + '。' + (s >= 0 ? cur.roster[s].name + (cur.locked[s] ? '（決まり）' : '') : 'あいています'));
       el.setAttribute('aria-pressed', String(s >= 0 && s === cur.sel));
@@ -307,7 +313,7 @@
     }
     Array.prototype.forEach.call(trayEl.querySelectorAll('.tb[data-s]'), (el) => {
       const s = +el.dataset.s;
-      el.className = 'tb' + (s === cur.sel ? ' sel' : '') + (hl.indexOf(s) >= 0 ? ' hl' : '') + (s === cur.dragS ? ' ghost' : '');
+      el.className = 'tb' + (s === cur.sel ? ' sel' : '') + (hl.indexOf(s) >= 0 ? ' hl' : '') + (kin.indexOf(s) >= 0 ? ' kin' : '') + (s === cur.dragS ? ' ghost' : '');
       el.setAttribute('aria-label', cur.roster[s].name + '（まだ座っていない）');
       el.setAttribute('aria-pressed', String(s === cur.sel));
     });
