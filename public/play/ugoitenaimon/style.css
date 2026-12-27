@@ -149,6 +149,7 @@ button {
   }
 }
 #say {
+  white-space: pre-line;
   position: absolute;
   z-index: 2;
   inset: calc(max(3px, env(safe-area-inset-top, 0px)) + 54px) 16px auto;
@@ -166,11 +167,13 @@ button {
 }
 #app[data-view='look'] #say {
   color: var(--cream);
+  text-shadow: 0 0 6px var(--ink), 0 0 6px var(--ink), 0 0 3px var(--ink), 0 0 2px var(--ink);
 }
 #app[data-view='look'] #bar {
   color: var(--cream);
 }
-#app:not([data-view='wall']) #chalk,
+#app:not([data-view='wall'], [data-view='run']) #chalk,
+#app:not([data-view='run']) #dash,
 #app:not([data-view='wall']) #next,
 #app:not([data-view='look']) #back {
   display: none;
@@ -216,6 +219,36 @@ button {
   color: var(--ink);
   font: 400 24px/1.1 'Yuhi', sans-serif;
 }
+#dash {
+  width: 118px;
+  height: 96px;
+  border-radius: 48px;
+  background: var(--cream);
+  color: var(--ink);
+  font: 400 34px/1 'Yuhi', sans-serif;
+  touch-action: none;
+}
+#dash b {
+  font-weight: 400;
+}
+#dash.on {
+  background: var(--red);
+  color: #ffffff;
+  transform: scale(0.94);
+}
+#app[data-view='run'] #bar {
+  color: var(--cream);
+}
+#app[data-view='run'] #say {
+  top: auto;
+  bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 108px);
+  color: var(--cream);
+  text-shadow: 0 0 6px var(--ink), 0 0 6px var(--ink), 0 0 2px var(--ink);
+}
+#app[data-view='run'] #chalk {
+  inset-block-start: calc(max(3px, env(safe-area-inset-top, 0px)) + 48px);
+  font-size: clamp(32px, min(10.5vw, 7.4vh), 72px);
+}
 #end {
   position: absolute;
   z-index: 2;
@@ -256,6 +289,80 @@ button {
   display: grid;
   grid-template-columns: 1.5fr 1fr;
   gap: 10px;
+}
+#more {
+  grid-column: 1 / -1;
+}
+.key {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+.key i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin: 0 3px 0 8px;
+  border-radius: 5px;
+  background: var(--sun);
+}
+.key .run {
+  width: 26px;
+  background: var(--world);
+}
+.lead {
+  margin: 0 0 12px;
+  font-size: 16px;
+  line-height: 1.55;
+  font-weight: 700;
+}
+#card canvas {
+  flex: none;
+  width: 64px;
+  height: 64px;
+}
+#card canvas.big {
+  display: block;
+  width: 128px;
+  height: 128px;
+  margin: 0 auto 10px;
+}
+#card > .btn + .btn {
+  margin-top: 8px;
+}
+#card .days.onis {
+  grid-template-columns: 1fr;
+  gap: 7px;
+}
+#card .day.oni {
+  min-height: 58px;
+  padding: 0 8px 0 2px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+}
+#card .day.oni canvas {
+  align-self: flex-end;
+}
+#card .day.self {
+  grid-column: 1 / -1;
+}
+#card .day.oni b {
+  font-size: 18px;
+}
+#card .day.oni canvas {
+  height: 58px;
+  width: 58px;
+}
+@media (min-width: 700px), (max-height: 620px) and (min-width: 560px) {
+  #card:has(.onis) {
+    width: min(680px, 100%);
+  }
+  #card .days.onis {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 .btn {
   min-height: 52px;

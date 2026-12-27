@@ -109,8 +109,8 @@ function talk() {
   }
   if (marks) return `<span>${whatWentWrong()}</span>`;
   if (mode.kind === 'stage' && mode.n === 0) return '<span>客は<b>上から1つずつ</b>出します。<br>さっきより高いものが出ると、うれしい。</span>';
-  if (mode.kind === 'stage' && mode.n === 1) return '<span>品物を押して、つぎに<b>入れる袋</b>を押します。<br><b>重いもの</b>の下の<b>われもの</b>は、われます。</span>';
-  if (mode.kind === 'stage' && mode.n === 2) return `<span>${NEW.ko}<br><b>そろいの2つ</b>が同じ袋にあると、♥が2つ。</span>`;
+  if (mode.kind === 'stage' && mode.n === 1) return '<span>こんどは2人。品物を押して、つぎに<b>入れる袋</b>を押します。<br>上から1つずつ出て、<b>さっきより</b>高いとうれしい。<br><b>重いもの</b>を<b>われもの</b>より上に入れると、われます。</span>';
+  if (mode.kind === 'stage' && mode.n === 2) return `<span>${NEW.ko}<br><b>そろいの2つ</b>は、同じ袋ならはなれていても♥が2つ。</span>`;
   if (mode.kind === 'stage') {
     const come = stage.who.find((w) => NEW[w.id] && !STAGES.slice(0, mode.n).some((s) => s.who.some((v) => v.id === w.id)));
     if (come) return `<span>${NEW[come.id]}</span>`;

@@ -174,6 +174,24 @@ async function hear(run) {
   back(run, state);
 }
 
+/* ---------- 送る ---------- */
+async function send(text) {
+  const url = new URL('../../games/sonna-koto/', location.href).href.replace(/[?#].*$/, '');
+  const say = (t) => {
+    const b = $('send');
+    if (!b) return;
+    b.textContent = t;
+    live(t);
+  };
+  try {
+    if (matchMedia('(pointer: coarse)').matches && navigator.share) return void (await navigator.share({ text, url }));
+    await navigator.clipboard.writeText(`${text}\n${url}`);
+    say('コピーしました');
+  } catch (e) {
+    if (e?.name !== 'AbortError') say('送れませんでした');
+  }
+}
+
 /* ---------- 帰ってきた ---------- */
 let last = null;
 function back(run, end) {
@@ -183,7 +201,7 @@ function back(run, end) {
     `<header class="bar"><button class="icon" data-home aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button><strong>帰ってきた一言</strong></header>` +
     `<div class="hero">${mouth(`${esc(from.who)}「そんなこと、言ってない！」`)}<div><h3>はじめの一言</h3><p class="was">${esc(sentence(from))}</p></div></div>` +
     `<div class="words"><h3>${route.length}人に伝わって、こうなりました</h3><div class="board" id="backBoard" role="img" aria-label="${esc(sentence(end))}"></div>` +
-    `<div class="pair"><button class="btn" id="trail" aria-expanded="false">どこで変わった？</button><button class="btn main" id="more">もう1つ流す</button></div><ol class="trail" id="steps" hidden></ol></div>`;
+    `<div class="pair"><button class="btn" id="trail" aria-expanded="false">どこで変わった？</button><button class="btn" id="more">もう1つ流す</button><button class="btn main" id="send">この一言を送る</button></div><ol class="trail" id="steps" hidden></ol></div>`;
   last?.disconnect();
   const b = makeBoard($('backBoard'), { calm });
   last = b;
@@ -218,6 +236,7 @@ function back(run, end) {
   };
   openMouth($('back').querySelector('.mouth'), Math.min(innerHeight, $('back').querySelector('.pair').getBoundingClientRect().top));
   live(`帰ってきた一言。${sentence(end)}`);
-  $('more').focus({ preventScroll: true });
+  $('send').onclick = () => send(`はじめ「${sentence(from)}」\n${route.length}人あと「${sentence(end)}」\n${from.who}「そんなこと、言ってない！」`);
+  $('send').focus({ preventScroll: true });
   ownPhoto(from, end, route.length).then((image) => report(`はじめ「${sentence(from)}」\n${route.length}人あと「${sentence(end)}」\n${from.who}「そんなこと、言ってない！」`, image));
 }

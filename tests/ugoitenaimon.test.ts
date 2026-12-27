@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as L from '../public/play/ugoitenaimon/logic.js';
+import * as R from '../public/play/ugoitenaimon/nigeru.js';
 
 type G = any;
 /** 1つの夕方を遊ぶ。rhythm は、つぎの1文字までの間。うごいた子は、1回に2人まで指す。 */
@@ -92,5 +93,41 @@ describe('うごいてないもん', () => {
       const caught = (rhythm: Parameters<typeof play>[1]) => [0, 1, 2, 3, 4, 5].reduce((n, i) => n + L.caughtOf(play({ ...ev, seed: ev.seed + i * 100 }, rhythm, i)).filter((k: G) => k.mem >= 0.6).length, 0);
       expect(caught((chant) => (chant % 2 ? 0.5 : 0.16)), ev.name).toBeGreaterThan(caught((_, said) => (said < 6 ? 0.5 : 0.16)));
     }
+  });
+});
+
+/** The other side: the player is a child, and the one who counts says it as somebody really did. */
+describe('うごいてないもん, 走る側', () => {
+  const run = (w: G, go: (g: G) => boolean) => {
+    const g: G = R.start(w.rows, w.me, 1, w.need);
+    while (!g.over) R.tick(g, 1 / 60, go(g));
+    return g;
+  };
+  const end = (g: G) => R.BEFORE + R.rowOf(g).reduce((a: number, b: number) => a + b, 0) + L.TURN;
+
+  it('can be won against everybody by letting go in time, and never by waiting or by never letting go', () => {
+    for (const o of R.ONI) {
+      const good = run(o, (g) => g.phase === 'wall' && g.pt < end(g) - g.me.stop - (g.me.sway ? 0.3 : 0) - 0.35);
+      expect(good.over, o.id).toBe('touch');
+      expect(run(o, () => true).over, o.id).toBe('caught');
+      expect(run(o, () => false).over, o.id).toBe('dusk');
+      expect(run(o, (g) => g.phase === 'wall' && g.said < 5).over, o.id).toBe('dusk');
+    }
+  });
+  it('says what really happened when it was lost', () => {
+    const tama = R.ONI.find((o: G) => o.me === 'tama');
+    const g = run(tama, (q) => q.phase === 'wall' && q.pt < end(q) - q.me.stop - 0.12);
+    expect(g.me.moved).toBe('balloon');
+    expect(R.why(g)).toContain('風船');
+  });
+  it('carries a rhythm in a link and leaves alone what is no rhythm', () => {
+    const rows = [[0.2, 0.3, 1, 0.15, 0.4, 0.4, 2.5, 0.2, 0.15], Array(9).fill(0.42), Array(9).fill(9)];
+    const got: G = R.unpack(R.pack([...rows, [1, 2]], 'non', 3));
+    expect(got).toMatchObject({ me: 'non', took: 3 });
+    expect(got.rows).toHaveLength(3);
+    got.rows[0].forEach((b: number, i: number) => expect(Math.abs(b / rows[0]![i]! - 1)).toBeLessThan(0.04));
+    expect(got.rows[2][0]).toBeCloseTo(6, 1);
+    for (const bad of ['', '#watashi-ga-oni=', '#watashi-ga-oni=13abc', '#watashi-ga-oni=93ggggggggg', '#watashi-ga-oni=13<b>aaaaaa']) expect(R.unpack(bad)).toBeNull();
+    expect(R.tidy('x')).toEqual([]);
   });
 });

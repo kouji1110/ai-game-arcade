@@ -59,12 +59,12 @@ const WORDS = ['a', 'u', 'a', 'a', 'n', 'a', 'o', 'o', 'n', 'a'];
 const HIGH = [1, 1, 1, 0.89, 0.89, 1, 1, 1.125, 1, 1];
 export const sfx = {
   wake: () => ready(),
-  /** となえる1文字。 */
-  say(i) {
+  /** となえる1文字。low: 声の高さ、long: のばす秒 */
+  say(i, low = 1, long = 0) {
     if (!ready()) return;
     const t = ac.currentTime;
-    const f = 294 * HIGH[i];
-    const dur = i === 9 ? 0.34 : 0.21;
+    const f = 294 * HIGH[i] * low;
+    const dur = Math.max(long, i === 9 ? 0.34 : 0.21);
     const o = ac.createOscillator();
     o.type = 'sawtooth';
     o.frequency.setValueAtTime(f * 0.94, t);

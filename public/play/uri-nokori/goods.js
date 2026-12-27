@@ -53,7 +53,7 @@ export const PAIRS = [
 
 /** 客。rank: その人にとっての値うち。solo: そろいの2つに、興味がない。smash: われていると、うれしい。 */
 export const PEOPLE = {
-  hito: { name: '買い物の人', wish: '高いほどうれしい', rank: (g) => g.yen },
+  hito: { name: '買い物の人', wish: 'さっきより高いとうれしい', rank: (g) => g.yen },
   ko: { name: '子ども', wish: 'おもちゃがいちばん', like: 'toy' },
   baa: { name: 'おばあさん', wish: '食べものがいちばん', like: 'food' },
   samui: { name: '寒がりの人', wish: '着るものがいちばん', like: 'wear' },

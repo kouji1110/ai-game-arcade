@@ -1,6 +1,7 @@
 import { CREEP, EVENINGS, KIDS, LOOK, PHRASE, TIP, TOUCH, anyEvening, caughtOf, duskOf, face, left, open, point, say, thought, tick, won } from './logic.js';
 import { CREAM, INK, LOOK as COLOURS, SUN, castShadow, eyeOf, kid, longShadow, myShadow, placeOf, wall, wallOf, yard } from './draw.js';
 import { hush, sfx, sound } from './sound.js';
+import { runner } from './run.js';
 
 const $ = (id) => document.getElementById(id);
 const SLUG = 'ugoitenaimon';
@@ -57,6 +58,7 @@ let unlock = 0; // 結果のボタンが押せるようになる時刻
 let pan = 1; // ふりむく、いきおい
 
 function begin(m) {
+  run.stop();
   mode = m;
   g = open(m.kind === 'week' ? EVENINGS[m.i] : anyEvening(m.no));
   show = new Map(g.kids.map((k) => [k.id, k.d]));
@@ -71,7 +73,7 @@ function begin(m) {
   $('chalk').hidden = false;
   toWall();
   const fresh = m.kind === 'week' && m.i ? g.kids.find((k) => !EVENINGS.slice(0, m.i).some((e) => e.kids.includes(k.id))) : null;
-  tell(fresh ? `${fresh.name}：${fresh.note}` : m.kind === 'week' ? '' : `${g.ev.goal}人 つかまえよう`);
+  tell(fresh ? `${fresh.name}：${fresh.note}` : save.said ? `${g.ev.goal}人 つかまえたら 勝ち` : '');
   layout();
   if (!save.said) {
     FirstHand.show({ at: () => (g.phase === 'wall' && g.said < 2 && app.dataset.screen === 'play' ? $('next') : null), text: '1文字ずつ 言う' });
@@ -87,7 +89,8 @@ function toWall() {
   app.dataset.view = 'wall';
   pan = 0;
   const rest = g.ev.chants - g.chant;
-  $('where').textContent = rest ? `日ぐれまで あと${rest + 1}回` : 'さいごの 1回';
+  const need = g.ev.goal - caughtOf(g).length;
+  $('where').textContent = `${need > 0 ? `あと${need}人` : '勝ち'}・${rest ? `日ぐれまで ${rest + 1}回` : 'さいごの 1回'}`;
   chalk();
 }
 function chalk() {
@@ -127,7 +130,7 @@ function looking() {
     const k = m[0];
     const p = () => {
       const q = placeOf(E, { ...k, d: show.get(k.id) });
-      return [q.x, q.y - q.s * 0.55];
+      return [q.x, q.y + 6];
     };
     const box = document.createElement('i');
     box.id = 'hint';
@@ -144,8 +147,14 @@ function looking() {
       text: 'うごいた子を 押す',
     });
   }
-  if (!save.pointed && !m.length) tell('だれも うごいていない。また かべをむく');
+  if (!m.length && mode.kind === 'week' && !save.days[mode.i].won && mode.i < 2) tell(evenly() ? 'だれも うごいていない。\n同じ 速さだと、みんな 止まれる。\nとちゅうで 急に 早口に' : 'だれも うごいていない。\n前の回と ちがう 所で、速さを 変えて みる');
   $('live').textContent = m.length ? `ふりむいた。${left(g).map((k, i) => `${i + 1} ${k.name}${k.moved ? '、ゆれている' : ''}`).join('。')}` : 'ふりむいた。だれも うごいていない。';
+}
+/** いま言った 10文字は、だいたい同じ速さだったか */
+function evenly() {
+  const b = g.beats;
+  const mean = b.reduce((x, y) => x + y, 0) / b.length;
+  return Math.max(...b) < mean * 1.7 && Math.min(...b) > mean * 0.5;
 }
 function away() {
   if (!g || g.phase !== 'look' || g.over) return;
@@ -221,14 +230,19 @@ function finish() {
   $('on').textContent = !ok ? 'もう一度' : more ? 'つぎの 夕方へ' : 'べつの 夕方へ';
   $('again').textContent = ok ? 'もう一度' : '夕方を えらぶ';
   // 「言う」と同じ場所に出るので、続けて押している指では すすまないように
-  $('on').disabled = $('again').disabled = true;
-  unlock = now + 1;
+  lock();
   $('end').hidden = false;
   tell('');
   $('live').textContent = `${$('endTitle').textContent}。${$('endLine').textContent}`;
   if (ok) sfx.win();
   else if (g.over === 'dusk') sfx.chime();
   report(n, all);
+  $('more').hidden = !run.learn(g);
+  $('more').textContent = 'いまの 言い方の 鬼から 逃げる';
+}
+function lock(sec = 1) {
+  $('on').disabled = $('again').disabled = $('more').disabled = true;
+  unlock = now + sec;
 }
 /** 同じ夕方に2回負けたら、つかまらなかった子のことを1つ。言うことは、tests/ugoitenaimon.test.ts が本当か確かめる。 */
 function lesson(ok) {
@@ -260,7 +274,7 @@ function strip() {
       return `<path d="M8 ${y}H${at.at(-1).toFixed(1)}" stroke="rgba(255,240,207,.28)" stroke-width="1.5"/>${at.map((q, j) => `<circle cx="${q.toFixed(1)}" cy="${y}" r="${j === 9 ? 5 : 3.2}" fill="${j === 9 ? SUN : CREAM}"/>`).join('')}${who}`;
     })
     .join('');
-  return `<svg viewBox="0 0 390 ${rows.length * H + 2}" role="img" aria-label="あなたの、だるまさんがころんだの リズム。1段が1回">${dots}</svg>`;
+  return `<svg viewBox="0 0 390 ${rows.length * H + 2}" role="img" aria-label="あなたの、だるまさんがころんだの リズム。1段が1回">${dots}</svg><p class="key">点の ならびが、あなたの 言い方。つかまえた子は 右に</p>`;
 }
 function report(n, all) {
   try {
@@ -302,11 +316,13 @@ function photo(n, all) {
   return cc.toDataURL('image/jpeg', 0.86);
 }
 $('on').onclick = () => {
+  if (run.on) return run.act();
   if (!won(g)) begin(mode);
   else if (mode.kind === 'week' && mode.i + 1 < EVENINGS.length) begin({ kind: 'week', i: mode.i + 1 });
   else begin(any());
 };
-$('again').onclick = () => (won(g) ? begin(mode) : days());
+$('again').onclick = () => (run.on ? run.again() : won(g) ? begin(mode) : days());
+$('more').onclick = () => (run.on ? run.send($('more')) : run.own());
 const any = () => ({ kind: 'any', no: 1 + Math.floor(Math.random() * 9998) });
 
 /* ---- 絵 ---- */
@@ -317,6 +333,8 @@ function layout() {
   W = wallOf(innerWidth, innerHeight);
   E = eyeOf(innerWidth, innerHeight);
   back = null;
+  c.setTransform(px, 0, 0, px, 0, 0);
+  if (run.on) run.layout();
 }
 addEventListener('resize', () => app.dataset.screen === 'play' && layout());
 /** 動かないうしろの絵は、1回につき1枚かいて、使いまわす。 */
@@ -464,7 +482,13 @@ function frame(ms) {
   const t = ms / 1000;
   const dt = Math.min(0.05, t - now);
   now = t;
-  if (app.dataset.screen !== 'play' || !g || !W) return;
+  if (app.dataset.screen !== 'play') return;
+  if (unlock && now > unlock && !$('end').hidden) {
+    unlock = 0;
+    $('on').disabled = $('again').disabled = $('more').disabled = false;
+  }
+  if (run.on) return run.frame($('sheet').hidden ? dt : 0);
+  if (!g || !W) return;
   if (!g.over) {
     acc += dt;
     while (acc >= 1 / 60 && !g.over) {
@@ -482,10 +506,6 @@ function frame(ms) {
     g.t += dt;
     overAt += dt;
     if (!ended && overAt > (g.over === 'dusk' ? 0.1 : g.over === 'touch' ? 1.9 : 1.15)) finish();
-  }
-  if (ended && unlock && now > unlock) {
-    unlock = 0;
-    $('on').disabled = $('again').disabled = false;
   }
   if (g.over === 'touch' && !g.tapped) {
     g.tapped = true;
@@ -562,7 +582,15 @@ $('next').addEventListener('pointerdown', (e) => {
 });
 $('next').addEventListener('click', (e) => e.detail === 0 && speak());
 $('back').onclick = away;
+$('dash').addEventListener('contextmenu', (e) => e.preventDefault());
+cv.addEventListener('contextmenu', (e) => e.preventDefault());
+$('dash').addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  run.press(true);
+});
+for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, () => run.press(false));
 cv.addEventListener('pointerdown', (e) => {
+  if (run.on) return run.press(true);
   if (!g || g.over) return;
   if (g.phase === 'wall') speak();
   else if (g.phase === 'look') pick(e.clientX, e.clientY);
@@ -578,6 +606,15 @@ addEventListener('keydown', (e) => {
     else if (app.dataset.screen === 'play') title();
     return;
   }
+  if (run.on && app.dataset.screen === 'play' && $('sheet').hidden && $('end').hidden) {
+    if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'Enter') {
+      if (e.key !== 'Enter' || document.activeElement?.tagName !== 'BUTTON' || document.activeElement === $('dash')) {
+        e.preventDefault();
+        if (!e.repeat) run.press(true);
+      }
+    }
+    return;
+  }
   if (app.dataset.screen !== 'play' || !g || g.over || !$('sheet').hidden) return;
   if (e.key === ' ' || (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON')) {
     e.preventDefault();
@@ -591,6 +628,7 @@ addEventListener('keydown', (e) => {
     if (k) accuse(k);
   } else if (e.key.startsWith('Arrow')) e.preventDefault();
 });
+addEventListener('keyup', () => run.press(false));
 addEventListener('keyup', (e) => e.key === ' ' && app.dataset.screen === 'play' && !g?.over && e.preventDefault());
 
 /* ---- 札 ---- */
@@ -615,8 +653,12 @@ function days() {
   );
 }
 $('goList').onclick = days;
+$('goRun').onclick = () => {
+  sfx.wake();
+  run.list();
+};
 $('goHelp').onclick = () =>
-  card(`<h2 id="cardTitle">遊び方</h2><ul><li>押すたびに「だるまさんがころんだ」を 1文字 言う。10文字めで ふりむく。</li><li>かべの かげが、うしろの みんな。高く、くっきり してきたら、もう すぐ そこ。</li><li>ふりむいて うごいた子を 押すと、つかまえられる。うごいていない子を 押すと、3歩 近づかれる。</li><li>みんなは あなたの リズムを 聞いて、止まる ときを 決めている。</li><li>日が くれるまでに つかまえる。せなかに タッチされたら 負け。</li><li class="keys">キーボードはスペースで 1文字。ふりむいたら、数字で 指す。スペースで かべへ。</li></ul><button class="btn" data-close>とじる</button>`);
+  card(`<h2 id="cardTitle">遊び方</h2><ul><li>押すたびに「だるまさんがころんだ」を 1文字 言う。10文字めで ふりむく。</li><li>かべの かげが、うしろの みんな。高く、くっきり してきたら、もう すぐ そこ。</li><li>ふりむいて うごいた子を 押すと、つかまえられる。うごいていない子を 押すと、3歩 近づかれる。</li><li>みんなは あなたの リズムを 聞いて、止まる ときを 決めている。</li><li>日が くれるまでに つかまえる。せなかに タッチされたら 負け。</li><li>「走る側」では、あなたが 走る。押しているあいだ 走り、はなすと 止まる。</li><li class="keys">キーボードはスペースで 1文字。ふりむいたら、数字で 指す。スペースで かべへ。走る側では、スペースを 押しているあいだ 走る。</li></ul><button class="btn" data-close>とじる</button>`);
 const nextDay = () => {
   const i = save.days.findIndex((d) => !d.won);
   return i < 0 ? null : isOpen(i) ? i : 0;
@@ -630,6 +672,7 @@ function title() {
   app.dataset.screen = 'title';
   delete app.dataset.view;
   g = null;
+  run.stop();
   FirstHand.hide();
   $('sheet').hidden = $('end').hidden = true;
   const i = nextDay();
@@ -647,6 +690,8 @@ function shown() {
   $('titleSound').textContent = sound.on ? '音 入' : '音 切';
 }
 $('sound').onclick = $('titleSound').onclick = toggle;
+const run = runner({ $, app, cv, c, tell, word, card, read, write, slug: SLUG, calm, lock, layout });
 shown();
 title();
+run.welcome();
 requestAnimationFrame(frame);

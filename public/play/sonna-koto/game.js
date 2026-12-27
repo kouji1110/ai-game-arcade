@@ -71,7 +71,7 @@ function paint() {
     mark.className = known ? '' : 'no';
     mark.textContent = known ? p.mark : '？';
     // くせが分かった人は、名前の代わりに「いま話すと、こうなる」。まだの人は、話してみるまで分からない
-    const next = just ? 'いま話した' : known ? preview(id, state) : (p.nick ?? p.name);
+    const next = just ? '続けては話さない' : known ? preview(id, state) : (p.nick ?? p.name);
     line.firstChild.textContent = next;
     b.setAttribute('aria-label', `${p.name}に話す。${just ? 'いま話したので、つづけては話さない' : known ? `くせは${p.habit}。いま話すと、${next}` : 'くせはまだ分からない'}`);
     b.setAttribute('aria-disabled', String(just));
@@ -102,7 +102,7 @@ function tip(text) {
   if (q.kind === 'stage' && q.n === 1 && !path.length && !save.best[1]) return ($('tip').innerHTML = '顔の下は話すとどうなるか');
   if (path.length >= q.best && !save.told.includes('over')) {
     if (path.length > q.best) once('over');
-    return ($('tip').innerHTML = 'まだ話せます。金歯には、ならないだけ');
+    return ($('tip').innerHTML = 'いちばん短い人数は過ぎました（金歯はなし）。<br>まだ解けます');
   }
   if (hintFor) return ($('tip').innerHTML = hintFor);
   if (tries >= q.best * 2 + 2) return ($('tip').innerHTML = '<button id="hint">つぎはだれに話す？</button>');

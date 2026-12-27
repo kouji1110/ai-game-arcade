@@ -151,7 +151,8 @@ function one(c, id, o) {
     c.fill();
     if (id === 'futago') limb(c, [[0, hy - 0.17], [0.03, hy - 0.24], [0.08 + sw, hy - 0.25]], 0.035, paint(L.hair));
   }
-  if (!o.shade) face(c, id, o, hy);
+  if (o.back) nape(c, id, paint, hy);
+  else if (!o.shade) face(c, id, o, hy);
   c.restore();
   // 風船は、からだにおくれて、ゆれる
   if (id === 'tama') {
@@ -173,6 +174,20 @@ function one(c, id, o) {
     if (!o.shade) dot(c, -0.05, -0.21, 0.028, 'rgba(255,255,255,.75)');
     c.restore();
   }
+}
+/** うしろ姿: 顔のかわりに、かみの毛（と、ランドセル）。 */
+function nape(c, id, paint, hy) {
+  c.fillStyle = paint(LOOK[id].hair);
+  c.beginPath();
+  c.arc(0, hy, 0.168, -0.12, Math.PI + 0.12);
+  c.quadraticCurveTo(0, hy - 0.13, 0.166, hy - 0.02);
+  c.fill();
+  if (id !== 'haka') return;
+  c.fillStyle = paint('#c4372c');
+  c.beginPath();
+  c.roundRect(-0.15, -0.67, 0.3, 0.32, 0.05);
+  c.fill();
+  limb(c, [[-0.13, -0.5], [0.13, -0.5]], 0.018, paint('#7c1d1d'));
 }
 function face(c, id, o, hy) {
   const ink = '#2a0f22';
