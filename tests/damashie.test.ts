@@ -1,6 +1,7 @@
 import { existsSync, statSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { BALL, DARK, DRAW, PAN_FILE, ROAD, onRoad } from '../src/lib/damashie/draw';
+import { OFF, SIGN, STRINGS } from '../src/lib/damashie/tako';
 import { TOU, rightAt } from '../src/lib/damashie/tou';
 import { MARI, mariAt, stripesAt } from '../src/lib/damashie/mari';
 import { TRICKS, damashiePath, trickOf } from '../src/lib/damashie/list';
@@ -39,6 +40,14 @@ describe('だまし絵', () => {
     const own = calls.slice(1);
     expect(from).toEqual([TOU.x, rightAt(0)]);
     expect(own.slice(0, own.length / 2)).toEqual(own.slice(own.length / 2));
+  });
+  it('runs the string of the boy straight to the red kite, and hides where the other one begins', () => {
+    const { red, blue } = STRINGS;
+    const onRed = (x: number) => red[0][1] + ((x - red[0][0]) / (red[1][0] - red[0][0])) * (red[1][1] - red[0][1]);
+    for (const [x, y] of blue) expect(y - onRed(x)).toBeCloseTo(OFF);
+    expect(blue[0][0]).toBeGreaterThan(SIGN.left);
+    expect(blue[0][0]).toBeLessThan(SIGN.right);
+    expect(red[0][0]).toBeLessThan(SIGN.left);
   });
   it('has a picture and a drawing for every trick', () => {
     expect(TRICKS.map((t) => t.slug).toSorted()).toEqual([...Object.keys(DRAW), ...Object.keys(SOLIDS)].toSorted());

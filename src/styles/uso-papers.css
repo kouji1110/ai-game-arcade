@@ -513,6 +513,11 @@
   border-left: 1px solid var(--rule);
 }
 
+/* In what comes after the answer the lines are plain words; they keep clear of the margin. */
+.is-note .uso-after-note {
+  padding: 16px 16px 16px 4.4rem;
+}
+
 .is-note .uso-line {
   align-items: start;
   min-height: calc(2 * var(--p));

@@ -9,11 +9,16 @@
   body { touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   canvas { display: block; width: 100%; height: 100%; object-fit: contain; outline: none; cursor: pointer; }
   canvas:focus-visible { outline: 4px solid #ffe27a; outline-offset: -4px; }
+  /* 年のラベルの上にかさねた、見えない「えらぶ」 */
+  #year { position: absolute; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 16px; cursor: pointer; appearance: none; -webkit-appearance: none; touch-action: pan-y; }
+  #ring { position: absolute; border-radius: 999px; pointer-events: none; }
+  #year:focus-visible + #ring { outline: 4px solid #ffe27a; outline-offset: 2px; }
   #say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 </style>
 </head>
 <body>
 <canvas id="c" role="img" tabindex="0" aria-label="合わせ鏡のある床屋。鏡の中の鏡へ1枚入るごとに、1年前になる"></canvas>
+<select id="year" aria-label="行きたい年をえらぶ"></select><i id="ring" aria-hidden="true"></i>
 <p id="say" aria-live="polite"></p>
 <script src="life.js"></script>
 <script src="draw.js"></script>
@@ -39,6 +44,17 @@
   // 紙の目
   const grain = (() => { const c = document.createElement('canvas'), g = c.getContext('2d'), r = L.rng(5); c.width = c.height = 180; for (let i = 0; i < 5200; i++) { g.fillStyle = r() < 0.5 ? 'rgba(255,250,235,.09)' : 'rgba(20,20,40,.055)'; g.fillRect(r() * 180, r() * 180, 1 + r() * 2.4, 1 + r()); } return ctx.createPattern(c, 'repeat'); })();
 
+  // 年のラベルを押すと、行きたい年（自分の生まれた年など）をえらべる
+  const year = document.getElementById('year'), ring = document.getElementById('ring'); let pill = 0, laid = '';
+  for (let k = 0; k <= life.N; k++) { const s = life.at(k); year.add(new Option(`${s.year}年（${s.k === 0 ? 'いま' : s.last ? '開店の日' : s.here ? `お客は${s.age}歳` : '来ない年'}）`, k)); }
+  year.addEventListener('change', () => go(Number(year.value)));
+  function lay() {
+    const b = canvas.getBoundingClientRect(), k = Math.min(b.width / W, b.height / H), x = b.left + (b.width - W * k) / 2, y = b.top + (b.height - H * k) / 2, tall = Math.max(44, 80 * k);
+    const css = `left:${(x + 28 * k).toFixed(1)}px;top:${(y + (H - 68) * k - tall / 2).toFixed(1)}px;width:${(pill * k).toFixed(1)}px;height:${tall.toFixed(1)}px`;
+    if (css !== laid) year.style.cssText = ring.style.cssText = laid = css;
+    if (document.activeElement !== year) year.value = String(goal ?? Math.round(z));
+  }
+
   function draw() {
     const t = now(), near = Math.min(life.N, Math.floor(z + 0.002)), far = Math.min(life.N, near + DEEP);
     ctx.setTransform(S, 0, 0, S, 0, 0); ctx.fillStyle = '#20443c'; ctx.fillRect(0, 0, W, H); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -52,8 +68,8 @@
     ctx.fillStyle = grain; ctx.fillRect(0, 0, W, H);
     // 年
     const s = life.at(Math.round(z)), text = `${s.year}年`, small = (s.here ? `${s.age}歳` : '来ない年') + (s.k === 0 ? '・いま' : s.last ? '・開店の日' : '');
-    ctx.font = '800 54px "Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif'; const w1 = ctx.measureText(text).width; ctx.font = ctx.font.replace('54px', '32px'); const w2 = ctx.measureText(small).width;
-    ctx.fillStyle = 'rgba(22,30,36,.88)'; ctx.beginPath(); ctx.roundRect(28, H - 108, w1 + w2 + 66, 80, 40); ctx.fill(); ctx.fillStyle = '#fffaf0'; ctx.textBaseline = 'middle'; ctx.fillText(small, 28 + 44 + w1, H - 65); ctx.font = ctx.font.replace('32px', '54px'); ctx.fillText(text, 54, H - 67);
+    ctx.font = '800 54px "Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif'; const w1 = ctx.measureText(text).width; ctx.font = ctx.font.replace('54px', '32px'); const w2 = ctx.measureText(small).width; pill = w1 + w2 + 108;
+    ctx.fillStyle = 'rgba(22,30,36,.88)'; ctx.beginPath(); ctx.roundRect(28, H - 108, pill, 80, 40); ctx.fill(); ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(pill - 24, H - 74); ctx.lineTo(pill - 12, H - 61); ctx.lineTo(pill, H - 74); ctx.stroke(); ctx.fillStyle = '#fffaf0'; ctx.textBaseline = 'middle'; ctx.fillText(small, 28 + 44 + w1, H - 65); ctx.font = ctx.font.replace('32px', '54px'); ctx.fillText(text, 54, H - 67); lay();
   }
 
   let last = performance.now(), drawn = 0, held = null;
