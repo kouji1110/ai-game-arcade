@@ -6,12 +6,13 @@ import FutariArt from '../../components/FutariArt.astro';
 import LifeLines from '../../components/LifeLines.astro';
 import LifeWall from '../../components/LifeWall.astro';
 import { lifeHues, publishedPeople } from '../../lib/lives';
+import { FILMS } from '../../lib/film';
 import { castOf, meetsOf } from '../../lib/lives-cast';
 import { jstDay } from '../../lib/dates';
 import { MOMENTS } from '../../lib/futari/moments';
 import { THINGS } from '../../lib/shitteiru/things';
 import { SECRETS, halfId } from '../../lib/shitteiru/secrets';
-import { futariPath, knownPath, lifePath, lifeTimelinePath } from '../../lib/paths';
+import { cinemaPath, futariPath, knownPath, lifePath, lifeTimelinePath } from '../../lib/paths';
 
 const people = publishedPeople(await getCollection('people'));
 const chapters = await getCollection('chapters');
@@ -80,6 +81,7 @@ const door = MOMENTS.find((m) => m.id === 'shunsetsusen')!;
         </a>
       </li>
     </FilmRow>
+    <a class="btn lv-films-all" href={cinemaPath(base)}>映画を全部見る（{Object.keys(FILMS).length}本）</a>
     <p class="lv-foot">
     いつ亡くなるかは、生まれたときに決めてあります。読む人には知らせません。今日より先の年は、AIが考えた未来として書きます。人物はすべて架空です。1年ずつ全員ぶん読むなら、<a href={lifeTimelinePath(base)}>年表</a>へ。
     </p>

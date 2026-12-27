@@ -268,6 +268,10 @@
   border-radius: 0;
 }
 
+.lv-films-all {
+  display: none;
+}
+
 /* Four in a row; when the last row would stay open, the newest film is larger by just as much. */
 @media (min-width: 961px) {
   .lv-films .film-row {
@@ -292,7 +296,7 @@
 }
 
 .lv-films .lv-foot {
-  margin: 44px 0 0;
+  margin: 32px 0 0;
 }
 
 .lv-films .lv-foot a {
@@ -372,6 +376,19 @@ body:has(.lv-films) .site-footer {
 
   .lv-films {
     margin-bottom: -48px;
+  }
+
+  /* The films grow in number: the four newest and the two that are no single life; the others are at the cinema. */
+  .lv-films .film-row > li:nth-child(n + 5):not(:nth-last-child(-n + 2)) {
+    display: none;
+  }
+
+  .lv-films-all {
+    display: flex;
+    width: fit-content;
+    margin-top: 24px;
+    background: var(--text);
+    color: var(--ink);
   }
 
   .lv-films .film-row a {

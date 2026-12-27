@@ -1,5 +1,5 @@
 import { MARGIN, clamp01, lerp, ramp, type Close, type View } from './engine';
-import { closeup, fill, near } from './closeup';
+import { closeup, sideways, fill, near } from './closeup';
 import { box, disc, poly, type Ctx } from './kit';
 import { DARKSEA, FOAM, LOOKS, NIGHT, PAPER, number, octopus, surface, water } from './toma-props';
 import { swell } from './ravi-props';
@@ -13,7 +13,7 @@ export const TOMA_FACES: Readonly<Record<string, readonly Close[]>> = {
   // She listens to what is under the floor.
   flood: [{ from: 4, to: 5.9, draw: (ctx, t, k, v) => {
     fill(ctx, v, '#c98f55'); box(ctx, side(v), -v.hh - MARGIN, 4000, v.hh + MARGIN - 300, 0, '#8b5a3d');
-    closeup(ctx, { ...LOOKS.mother, x: 0, y: 0, s: near(k, 2.6, 2.8), turn: 0.08, tip: 0.25, gaze: [lerp(0.1, 0.5, ramp(t, 4.6, 4.8)), 0.85], smile: -0.35, worry: 0.7, tone: '#5a3a2a', dim: 0.1, lit: 1, t: 2 });
+    sideways(ctx, { ...LOOKS.mother, x: 0, y: 0, s: near(k, 2.6, 2.8), turn: 0.08, tip: 0.25, gaze: [lerp(0.1, 0.5, ramp(t, 4.6, 4.8)), 0.85], smile: -0.35, worry: 0.7, tone: '#5a3a2a', dim: 0.1, lit: 1, t: 2 });
   } }],
   stars: [{ from: 5.6, to: 7.6, draw: (ctx, t, k, v) => {
     fill(ctx, v, '#1d3a5e'); for (let i = 0; i < 26; i++) disc(ctx, Math.sin(i * 7.3) * 900, Math.cos(i * 4.1) * 420 - 60, 3 + (i % 3), 'rgba(228,240,238,0.5)');
@@ -23,7 +23,7 @@ export const TOMA_FACES: Readonly<Record<string, readonly Close[]>> = {
   } }],
   why: [{ from: 5.4, to: 7.4, draw: (ctx, t, k, v) => {
     fill(ctx, v, '#e2bd8d'); box(ctx, -760, -500, 330, 420, 0, '#f3ead6'); box(ctx, -740, -480, 290, 380, 0, '#8fb3bf'); const got = ramp(t, 6.1, 6.3);
-    closeup(ctx, { ...LOOKS.father, robe: '#eef1ec', trim: '#8fb0b6', x: 0, y: -10, s: near(k, 2.55, 2.75), turn: lerp(0.14, 0.02, got), tip: lerp(0, 0.35, got), gaze: [lerp(0.7, -0.5, got), lerp(0, 0.6, got)], smile: lerp(-0.1, 0.9, ramp(t, 6.4, 6.9)), worry: lerp(0.1, 0.4, got), lit: 1, t: 2 });
+    sideways(ctx, { ...LOOKS.father, robe: '#eef1ec', trim: '#8fb0b6', x: 0, y: -10, s: near(k, 2.55, 2.75), turn: lerp(0.14, 0.02, got), tip: lerp(0, 0.35, got), gaze: [lerp(0.7, -0.5, got), lerp(0, 0.6, got)], smile: lerp(-0.1, 0.9, ramp(t, 6.4, 6.9)), worry: lerp(0.1, 0.4, got), lit: 1, t: 2 });
   } }],
   // Two fingers between the water and the cut.
   lower: [{ from: 5.4, to: 7.8, draw: (ctx, t, k, v) => {
@@ -50,7 +50,7 @@ export const TOMA_FACES: Readonly<Record<string, readonly Close[]>> = {
     box(ctx, -110, 106, 340, 6, 1, '#26324a'); ctx.restore();
   } }, { from: 6.5001, to: 8.1, draw: (ctx, t, k, v) => {
     fill(ctx, v, '#c79a76'); const up = ramp(t, 7.1, 7.22);
-    closeup(ctx, { ...LOOKS.midMother, x: 0, y: -5, s: near(k, 2.6, 2.75), turn: -0.1, tip: lerp(0.5, 0, up), gaze: [lerp(-0.2, -0.85, up), lerp(0.9, 0, up)], smile: -0.25, worry: lerp(0.15, 0.6, up), lit: 1, t: 2 });
+    sideways(ctx, { ...LOOKS.midMother, x: 0, y: -5, s: near(k, 2.6, 2.75), turn: -0.1, tip: lerp(0.5, 0, up), gaze: [lerp(-0.2, -0.85, up), lerp(0.9, 0, up)], smile: -0.25, worry: lerp(0.15, 0.6, up), lit: 1, t: 2 });
   } }],
   asleep: [{ from: 5.6, to: 8.2, draw: (ctx, t, k, v) => {
     fill(ctx, v, '#2a3f58'); box(ctx, side(v), 330, 4000, 900, 0, DARKSEA); ctx.save(); ctx.rotate(-0.12); box(ctx, -560, -260, 1120, 620, 120, '#f1e8d4'); box(ctx, -560, 220, 1120, 140, 90, 'rgba(60,50,70,0.16)'); ctx.restore();

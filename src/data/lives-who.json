@@ -159,7 +159,10 @@
     {"name": "アビケ", "who": "母", "from": 0},
     {"name": "タイウォ", "who": "双子の姉", "from": 0},
     {"name": "ケヒンデ", "who": "双子の姉", "from": 0},
-    {"name": "イドウ", "who": "兄", "from": 0}
+    {"name": "イドウ", "who": "兄", "from": 0},
+    {"name": "オコロ先生", "who": "小学校の先生", "from": 6},
+    {"name": "ラミディ", "who": "自転車屋", "from": 9},
+    {"name": "サンデー", "who": "同じ組の子", "from": 17}
   ],
   "ketevan-maisuradze": [
     {"name": "ナナ", "who": "母", "from": 0},
@@ -171,7 +174,8 @@
   "dorjiin-enebish": [
     {"name": "テムジン", "who": "車を船に積む人", "from": 34},
     {"name": "テムジン", "who": "夫", "from": 45},
-    {"name": "バヤル", "who": "弟", "from": 6}
+    {"name": "バヤル", "who": "弟", "from": 6},
+    {"name": "テルゲル", "who": "甥", "from": 56}
   ],
   "siiri-lahtinen": [
     {"name": "サルミさん", "who": "風呂屋の女主人", "from": 19},
@@ -189,5 +193,11 @@
     {"name": "リザ", "who": "母", "from": 1},
     {"name": "パシン", "who": "祖母", "from": 1},
     {"name": "ジャネル", "who": "姉", "from": 2}
+  ],
+  "fausto-pozzi": [
+    {"name": "ジーノ", "who": "父", "from": 0},
+    {"name": "テレーザ", "who": "母", "from": 1},
+    {"name": "コルティさん", "who": "拍手屋の親方", "from": 2},
+    {"name": "ノルマ", "who": "妹", "from": 4}
   ]
 }

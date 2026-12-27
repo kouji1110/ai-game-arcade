@@ -1,5 +1,5 @@
 import { MARGIN, lerp, ramp } from './engine';
-import { closeup, fill, near, type Faces } from './closeup';
+import { closeup, sideways, fill, near, type Faces } from './closeup';
 import { box, disc } from './kit';
 import { LAMP, LOOKS, NIGHT, TERUYO } from './lucia-props';
 
@@ -41,7 +41,7 @@ export const LUCIA_FACES: Faces = {
     fill(ctx, v, '#b3bdb7');
     for (let i = -7; i <= 7; i++) for (let j = -4; j < 5; j++) { box(ctx, i * 190 + 6, j * 150, 178, 138, 5, (i + j) % 2 ? '#a3afa8' : '#adb8b1'); box(ctx, i * 190 + 62, j * 150 + 56, 66, 17, 7, '#7c8b86'); }
     const up = ramp(t, 5, 5.3);
-    closeup(ctx, { ...LOOKS.old, robe: '#5b3d4d', x: 0, y: -20, s: near(k, 2.65, 2.85), turn: 0.12, tip: lerp(0.7, 0, up), gaze: [lerp(0, 0.5, up), lerp(0.8, -0.1, up)], worry: 0.7, sing: t > 5.35 && t < 6.5 ? Math.abs(Math.sin(t * 7)) * 0.55 : 0, smile: -0.4, lit: 1, t: 2 });
+    sideways(ctx, { ...LOOKS.old, robe: '#5b3d4d', x: 0, y: -20, s: near(k, 2.65, 2.85), turn: 0.12, tip: lerp(0.7, 0, up), gaze: [lerp(0, 0.5, up), lerp(0.8, -0.1, up)], worry: 0.7, sing: t > 5.35 && t < 6.5 ? Math.abs(Math.sin(t * 7)) * 0.55 : 0, smile: -0.4, lit: 1, t: 2 });
   } }],
   // He answers at the seventh. The seventh ends at 5.54.
   dark: [{ from: 4.3, to: 7.3, draw: (ctx, t, k, v) => {
@@ -53,6 +53,6 @@ export const LUCIA_FACES: Faces = {
   seven: [{ from: 6.1, to: 8.9, draw: (ctx, t, k, v) => {
     fill(ctx, v, '#e2c897'); box(ctx, -v.hw - MARGIN, 210, (v.hw + MARGIN) * 2, 700, 0, '#a5764a');
     const go = ramp(t, 8.28, 8.45);
-    closeup(ctx, { ...LOOKS.martina, x: 0, y: -10, s: near(k, 2.7, 2.95), turn: 0.14, tip: lerp(0.45, 0, go), gaze: [0.55, lerp(0.9, 0.35, go)], shut: (t > 6.9 && t < 7.02) || (t > 7.75 && t < 7.88) ? 1 : 0, worry: 0.75, sing: go * 0.25, smile: lerp(-0.7, -0.2, go), lit: 1, t: 2 });
+    sideways(ctx, { ...LOOKS.martina, x: 0, y: -10, s: near(k, 2.7, 2.95), turn: 0.14, tip: lerp(0.45, 0, go), gaze: [0.55, lerp(0.9, 0.35, go)], shut: (t > 6.9 && t < 7.02) || (t > 7.75 && t < 7.88) ? 1 : 0, worry: 0.75, sing: go * 0.25, smile: lerp(-0.7, -0.2, go), lit: 1, t: 2 });
   } }],
 };

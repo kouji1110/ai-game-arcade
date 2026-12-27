@@ -216,6 +216,31 @@ export const SEVIM_MOVES: Readonly<Record<string, readonly Stop[]>> = {
   end: [[2, -160, 70, 1.4], [7.4, 0, 0, 1.03]],
 };
 
+export const TORIBIO_MOVES: Readonly<Record<string, readonly Stop[]>> = {
+  title: [[2, -80, 0, 1.1], [5.8, 0, 0, 1.03]],
+  // The two of them; then how far the thread goes.
+  market: [[2.3, -90, 20, 1.25], [4.4, 0, 0, 1.03]],
+  play: [[2.4, 0, 0, 1.03], [6.6, 0, 0, 1.06]],
+  leave: [[2, -60, 0, 1.12], [6, 0, 0, 1.03]],
+  shoes: [[2, 0, 0, 1.03], [7.8, -60, 20, 1.22]],
+  sew: [[2, 0, 0, 1.03], [6, -40, 0, 1.14]],
+  sea: [[2, -90, 0, 1.12], [5.4, 0, 0, 1.03]],
+  bench: [[2.4, 0, 0, 1.03], [5, 0, 10, 1.14]],
+  seam: [[2, -10, 20, 1.2], [4.6, 0, 0, 1.03]],
+  elsa: [[2, 0, 0, 1.03], [8.6, -30, 10, 1.12]],
+  corridor: [[2.6, 0, 0, 1.03], [10.8, 20, 0, 1.2]],
+  runs: [[2.4, 20, 0, 1.12], [4.4, -20, 0, 1.03], [7.6, -60, 10, 1.12]],
+  chair: [[3, -70, 10, 1.15], [6.6, 0, 0, 1.03]],
+  order: [[2, 0, 0, 1.03], [4, -30, 20, 1.14]],
+  behind: [[2.4, -60, 20, 1.15], [5.6, 20, 0, 1.03]],
+  under: [[2, 0, 0, 1.03], [7.6, -30, 0, 1.1]],
+  waves: [[3, 0, 0, 1.03], [6, 30, 0, 1.1]],
+  doctor: [[3, 0, 0, 1.03], [8.4, -40, 10, 1.2]],
+  // From his face to what is left on the floor.
+  night: [[2, -60, 0, 1.12], [5, -20, 20, 1.12], [9.4, 30, 40, 1.3]],
+  end: [[3, 0, 0, 1.03], [8.6, 40, 0, 1.12]],
+};
+
 /**
  * How a scene comes in, where it is not from the right (`enter` in engine.ts): the same place at another time stays where it
  * is, what is higher or lower comes from there. Without this every change of scene in a film was the same slide.
@@ -227,6 +252,7 @@ export const RAVI_ENTER: Readonly<Record<string, Pt>> = { engine: BELOW, third: 
 export const MINJUN_ENTER: Readonly<Record<string, Pt>> = { born: ABOVE, depths: BELOW, third: BELOW, you: STAYS, waiting: ABOVE, silence: STAYS, parcels: ABOVE, end: STAYS };
 
 export const EDNA_ENTER: Readonly<Record<string, Pt>> = { cloth: BELOW, vote: ABOVE, rock: BELOW, sack: ABOVE, back: ABOVE, last: BELOW, books: ABOVE, moss: BELOW, turn: STAYS, out: STAYS };
+export const TORIBIO_ENTER: Readonly<Record<string, Pt>> = { play: ABOVE, leave: BELOW, sew: ABOVE, sea: BELOW, seam: ABOVE, corridor: BELOW, again: STAYS, chair: BELOW, waves: BELOW, night: STAYS, end: ABOVE };
 
 export const withMoves = (shots: readonly Shot[], moves: Readonly<Record<string, readonly Stop[]>>, enter: Readonly<Record<string, Pt>> = {}): readonly Shot[] =>
   shots.map((s) => ({ ...s, ...(moves[s.id] ? { cam: (t: number) => camAt(moves[s.id]!, t) } : {}), ...(enter[s.id] ? { enter: enter[s.id]! } : {}) }));

@@ -1,5 +1,5 @@
 import { MARGIN, clamp01, lerp, ramp, rand } from './engine';
-import { closeup, fill, near, type Faces } from './closeup';
+import { closeup, sideways, fill, near, type Faces } from './closeup';
 import type { Face } from './figures';
 import { box, disc, poly } from './kit';
 
@@ -44,7 +44,7 @@ export const AMINATA_FACES: Faces = {
   breath: [{ from: 6.2, to: 8.3, draw: (ctx, t, k, v) => {
     fill(ctx, v, '#4a2a4c'); poly(ctx, [[60, -v.hh - MARGIN], [v.hw + MARGIN, -v.hh - MARGIN], [v.hw + MARGIN, 330]], '#7d4a55');
     const away = ramp(t, 7.25, 7.6);
-    closeup(ctx, { look: FATOU, grown: 0.5, robe: '#ffb52e', trim: '#b9532f', head: 'braids', x: -20, y: 0, s: near(k, 2.75, 3), turn: lerp(0.2, 0.05, away), tip: lerp(-0.35, 0.45, away), gaze: [lerp(0.9, 0.1, away), lerp(-0.6, 0.8, away)], shut: t > 7.2 && t < 7.36 ? 1 : 0, worry: lerp(0.25, 0.8, away), smile: -0.5, tone: '#22132c', dim: 0.06, lit: 1, t: 2 });
+    sideways(ctx, { look: FATOU, grown: 0.5, robe: '#ffb52e', trim: '#b9532f', head: 'braids', x: -20, y: 0, s: near(k, 2.75, 3), turn: lerp(0.2, 0.05, away), tip: lerp(-0.35, 0.45, away), gaze: [lerp(0.9, 0.1, away), lerp(-0.6, 0.8, away)], shut: t > 7.2 && t < 7.36 ? 1 : 0, worry: lerp(0.25, 0.8, away), smile: -0.5, tone: '#22132c', dim: 0.06, lit: 1, t: 2 });
   } }],
   // The set lights her from below. She hears where the breath is, and the cut after it.
   night: [{ from: 6.6, to: 9.4, draw: (ctx, t, k, v) => {

@@ -1,5 +1,5 @@
 import { MARGIN, clamp01, lerp, ramp, type Close } from './engine';
-import { closeup, fill, near } from './closeup';
+import { closeup, sideways, fill, near } from './closeup';
 import { box, disc, poly } from './kit';
 import { HALL, LOOKS, NIGHT, SAND, SEA, TEAL, fridge } from './gilson-props';
 
@@ -19,7 +19,7 @@ export const GILSON_FACES: Readonly<Record<string, readonly Close[]>> = {
   point: [{ from: 4.3, to: 6.3, draw: (ctx, t, k, v) => {
     fill(ctx, v, HALL); for (const [x, y] of [[-520, -330], [-240, -350], [420, -320], [660, -350]] as const) disc(ctx, x, y, 26, '#fff2c8');
     const sees = ramp(t, 5, 5.12);
-    closeup(ctx, { ...LOOKS.young, x: -30, y: -10, s: near(k, 2.6, 2.8), turn: 0.14, gaze: [0.5, lerp(0, 0.1, sees)], sing: t < 5 ? 0.35 + 0.45 * Math.abs(Math.sin(t * 9)) : 0.12, smile: lerp(0.6, -0.7, sees), worry: sees, lit: 1, t: 2 });
+    sideways(ctx, { ...LOOKS.young, x: -30, y: -10, s: near(k, 2.6, 2.8), turn: 0.14, gaze: [0.5, lerp(0, 0.1, sees)], sing: t < 5 ? 0.35 + 0.45 * Math.abs(Math.sin(t * 9)) : 0.12, smile: lerp(0.6, -0.7, sees), worry: sees, lit: 1, t: 2 });
   } }],
   // He saw the hand. He is looking at a lamp.
   claudia: [{ from: 3.7, to: 5.5, draw: (ctx, t, k, v) => {
@@ -48,7 +48,7 @@ export const GILSON_FACES: Readonly<Record<string, readonly Close[]>> = {
   machine: [{ from: 4.4, to: 6.6, draw: (ctx, t, k, v) => {
     fill(ctx, v, '#3a3059'); box(ctx, 300, -v.hh - MARGIN, 900, 3000, 0, '#2b2346');
     const hears = ramp(t, 5.1, 5.25);
-    closeup(ctx, { ...LOOKS.late, hair: '#6b5f5c', look: { ...LOOKS.late.look, lines: 0.55 }, x: 0, y: -10, s: near(k, 2.6, 2.8), turn: 0.12, tip: lerp(0.3, 0.7, hears), gaze: [lerp(0.6, 0.35, hears), 0.8], shut: t > 5.7 && t < 5.84 ? 1 : 0, smile: lerp(0.5, -0.35, ramp(t, 5.2, 5.9)), worry: lerp(0, 0.75, hears), tone: NIGHT, dim: 0.16, lit: 1, t: 2 });
+    sideways(ctx, { ...LOOKS.late, hair: '#6b5f5c', look: { ...LOOKS.late.look, lines: 0.55 }, x: 0, y: -10, s: near(k, 2.6, 2.8), turn: 0.12, tip: lerp(0.3, 0.7, hears), gaze: [lerp(0.6, 0.35, hears), 0.8], shut: t > 5.7 && t < 5.84 ? 1 : 0, smile: lerp(0.5, -0.35, ramp(t, 5.2, 5.9)), worry: lerp(0, 0.75, hears), tone: NIGHT, dim: 0.16, lit: 1, t: 2 });
   } }],
   // No number, no voice, no machine: she knows who it is.
   breath: [{ from: 5.4, to: 8.4, draw: (ctx, t, k, v) => {

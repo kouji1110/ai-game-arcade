@@ -74,6 +74,8 @@ export const INKS: Readonly<Record<string, Inks>> = {
   'sevim-arslan': { light: '#a88008', dark: '#6a5110' },
   'wagih-nassar': { light: '#cb5a7a', dark: '#6a1f36' },
   'edna-piercey': { light: '#8580d8', dark: '#36346f' },
+  // Green as on his cover; the lake, the sheet and the sea are printed from the blue block.
+  'toribio-condori': { light: '#429b3c', dark: '#1f4c8a', warm: 0.14 },
 };
 
 export interface Press {

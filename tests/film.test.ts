@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { MARK_GAP, MARKS, planMarks } from '../src/lib/film/parade-marks';
 import { FILMS } from '../src/lib/film';
-import { AMINATA_ENTER, AMINATA_MOVES, EDNA_ENTER, EDNA_MOVES, GILSON_MOVES, LUCIA_ENTER, LUCIA_MOVES, MINJUN_ENTER, MINJUN_MOVES, RAVI_ENTER, RAVI_MOVES, SEVIM_MOVES, TOMA_MOVES, WAGIH_MOVES, camAt } from '../src/lib/film/moves';
+import { AMINATA_ENTER, AMINATA_MOVES, EDNA_ENTER, EDNA_MOVES, GILSON_MOVES, LUCIA_ENTER, LUCIA_MOVES, MINJUN_ENTER, MINJUN_MOVES, RAVI_ENTER, RAVI_MOVES, SEVIM_MOVES, TOMA_MOVES, TORIBIO_ENTER, TORIBIO_MOVES, WAGIH_MOVES, camAt } from '../src/lib/film/moves';
 import { FLOW, POINTS, ageAt, captionAt, clock, drawFilm, filmLength, flow, mix, phrases, resample, shotAt, shotStarts, stillOf, type Pt } from '../src/lib/film/engine';
 import { INKS } from '../src/lib/film/print';
 import { leadAt, momentAt, paradeLength, paradeNotes, pickLines, planLeads, shortLine, standsAlone, stopAt, timeOfYear, walkEnd, walkingTag, type LineSource, type Parade, type Walker } from '../src/lib/film/parade';
@@ -42,7 +42,7 @@ describe('film engine', () => {
 
 describe('near and far', () => {
   it('moves the camera in shots that exist, inside their time, never wider than the picture', () => {
-    for (const [slug, moves] of [['aminata-diallo', AMINATA_MOVES], ['lucia-berti', LUCIA_MOVES], ['ravi-menon', RAVI_MOVES], ['park-minjun', MINJUN_MOVES], ['gilson-amaral', GILSON_MOVES], ['toma-kautu', TOMA_MOVES], ['sevim-arslan', SEVIM_MOVES], ['wagih-nassar', WAGIH_MOVES], ['edna-piercey', EDNA_MOVES]] as const)
+    for (const [slug, moves] of [['aminata-diallo', AMINATA_MOVES], ['lucia-berti', LUCIA_MOVES], ['ravi-menon', RAVI_MOVES], ['park-minjun', MINJUN_MOVES], ['gilson-amaral', GILSON_MOVES], ['toma-kautu', TOMA_MOVES], ['sevim-arslan', SEVIM_MOVES], ['wagih-nassar', WAGIH_MOVES], ['edna-piercey', EDNA_MOVES], ['toribio-condori', TORIBIO_MOVES]] as const)
       for (const [id, stops] of Object.entries(moves)) {
         const shot = FILMS[slug]!.shots.find((s) => s.id === id);
         expect(shot, id).toBeDefined();
@@ -59,7 +59,7 @@ describe('near and far', () => {
 
 describe('from one scene to the next', () => {
   it('names only scenes that exist, and does not come from the same side every time', () => {
-    for (const [slug, enter] of [['aminata-diallo', AMINATA_ENTER], ['lucia-berti', LUCIA_ENTER], ['ravi-menon', RAVI_ENTER], ['park-minjun', MINJUN_ENTER], ['edna-piercey', EDNA_ENTER]] as const)
+    for (const [slug, enter] of [['aminata-diallo', AMINATA_ENTER], ['lucia-berti', LUCIA_ENTER], ['ravi-menon', RAVI_ENTER], ['park-minjun', MINJUN_ENTER], ['edna-piercey', EDNA_ENTER], ['toribio-condori', TORIBIO_ENTER]] as const)
       for (const [id, from] of Object.entries(enter)) expect(FILMS[slug]!.shots.find((s) => s.id === id)?.enter, `${slug} ${id}`).toEqual(from);
     for (const f of Object.values(FILMS)) expect(new Set(f.shots.map((s) => String(s.enter))).size, f.slug).toBeGreaterThanOrEqual(3);
   });

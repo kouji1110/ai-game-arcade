@@ -1,5 +1,5 @@
 import { MARGIN, clamp01, lerp, ramp, type Close } from './engine';
-import { closeup, fill, near } from './closeup';
+import { closeup, sideways, fill, near } from './closeup';
 import { box, disc, poly } from './kit';
 import { FLOOR, LOOKS } from './minjun-props';
 
@@ -9,13 +9,13 @@ export const MINJUN_FACES: Readonly<Record<string, readonly Close[]>> = {
   desk: [{ from: 4, to: 7, draw: (ctx, t, k, v) => {
     fill(ctx, v, '#27333f'); poly(ctx, [[60, -v.hh - MARGIN], [240, -v.hh - MARGIN], [v.hw + MARGIN, 700], [-60, 700]], '#3d4a52');
     const up = ramp(t, 4.7, 4.9);
-    closeup(ctx, { ...LOOKS.father, look: { ...LOOKS.father.look, beard: 'stubble' }, x: 0, y: -10, s: near(k, 2.65, 2.85), turn: 0.14, tip: lerp(0.8, 0.15, up), gaze: [lerp(0.1, 0.45, up), lerp(0.8, 0.12, up)], smile: -0.7, worry: 0.45, sing: t > 5 && t < 6.5 ? Math.abs(Math.sin(t * 7)) * 0.42 : 0, tone: '#16202b', dim: 0.2, lit: 1, t: 2 });
+    sideways(ctx, { ...LOOKS.father, look: { ...LOOKS.father.look, beard: 'stubble' }, x: 0, y: -10, s: near(k, 2.65, 2.85), turn: 0.14, tip: lerp(0.8, 0.15, up), gaze: [lerp(0.1, 0.45, up), lerp(0.8, 0.12, up)], smile: -0.7, worry: 0.45, sing: t > 5 && t < 6.5 ? Math.abs(Math.sin(t * 7)) * 0.42 : 0, tone: '#16202b', dim: 0.2, lit: 1, t: 2 });
   } }],
   // She watches the fingers go up, and tries it without a sound.
   four: [{ from: 3.1, to: 5, draw: (ctx, t, k, v) => {
     fill(ctx, v, '#7fb59a'); box(ctx, -v.hw - MARGIN, -v.hh - MARGIN, 330, 3000, 0, '#d9566b');
     const n = Math.floor((t - 2.8) / 0.55);
-    closeup(ctx, { ...LOOKS.thu4, x: 0, y: 20, s: near(k, 2.85, 3), turn: 0.16, tip: -0.7, gaze: [0.6, lerp(-0.3, -0.9, clamp01(n / 3))], sing: 0.12 + 0.3 * Math.abs(Math.sin((t - 2.8) * (Math.PI / 0.55))), smile: 0.2, lit: 1, t: 2 });
+    sideways(ctx, { ...LOOKS.thu4, x: 0, y: 20, s: near(k, 2.85, 3), turn: 0.16, tip: -0.7, gaze: [0.6, lerp(-0.3, -0.9, clamp01(n / 3))], sing: 0.12 + 0.3 * Math.abs(Math.sin((t - 2.8) * (Math.PI / 0.55))), smile: 0.2, lit: 1, t: 2 });
   } }],
   // The question has come all the way. There is an answer to everything else.
   when: [{ from: 5.2, to: 7.6, draw: (ctx, t, k, v) => {
@@ -53,7 +53,7 @@ export const MINJUN_FACES: Readonly<Record<string, readonly Close[]>> = {
   hundred: [{ from: 5.9, to: 8.2, draw: (ctx, t, k, v) => {
     fill(ctx, v, '#c48f69'); box(ctx, 150, -v.hh - MARGIN, 900, v.hh + MARGIN + 60, 0, '#f2a36b'); box(ctx, 132, -v.hh - MARGIN, 26, v.hh + MARGIN + 60, 0, '#7a5a3f'); box(ctx, -v.hw - MARGIN, 210, (v.hw + MARGIN) * 2, 900, 0, FLOOR);
     const wow = ramp(t, 6.4, 6.6);
-    closeup(ctx, { ...LOOKS.oldMother, look: { ...LOOKS.oldMother.look, eyes: wow > 0.5 ? 'round' : 'droop' }, x: 0, y: -10, s: near(k, 2.65, 2.85), turn: 0.13, tip: lerp(0.1, -0.35, wow), gaze: t < 6.4 ? [0.6, 0.1] : t < 7.5 ? [0.75, -0.15] : [0.1, -0.4], worry: wow, smile: lerp(0, 0.7, ramp(t, 7.4, 7.8)), sing: t > 6.6 && t < 7.4 ? 0.2 + 0.35 * Math.abs(Math.sin(t * 8)) : 0, tone: '#5b2f2a', dim: 0.06, lit: 1, t: 2 });
+    sideways(ctx, { ...LOOKS.oldMother, look: { ...LOOKS.oldMother.look, eyes: wow > 0.5 ? 'round' : 'droop' }, x: 0, y: -10, s: near(k, 2.65, 2.85), turn: 0.13, tip: lerp(0.1, -0.35, wow), gaze: t < 6.4 ? [0.6, 0.1] : t < 7.5 ? [0.75, -0.15] : [0.1, -0.4], worry: wow, smile: lerp(0, 0.7, ramp(t, 7.4, 7.8)), sing: t > 6.6 && t < 7.4 ? 0.2 + 0.35 * Math.abs(Math.sin(t * 8)) : 0, tone: '#5b2f2a', dim: 0.06, lit: 1, t: 2 });
   } }],
   // Lying down. It is the quiet that wakes him.
   silence: [{ from: 2.3, to: 4.4, draw: (ctx, t, k, v) => {

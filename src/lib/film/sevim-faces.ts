@@ -1,5 +1,5 @@
 import { MARGIN, lerp, ramp, type Close, type View } from './engine';
-import { closeup, fill, near } from './closeup';
+import { closeup, sideways, fill, near } from './closeup';
 import { box, disc, poly, type Ctx } from './kit';
 import { LOOKS, NIGHT, PENCIL, RED, STRAIT, circled, page, wallClock, wide, write } from './sevim-props';
 
@@ -40,11 +40,11 @@ export const SEVIM_FACES: Readonly<Record<string, readonly Close[]>> = {
   // She whispers; it is what made her sister afraid.
   white: [{ from: 3.9, to: 5.7, draw: (ctx, t, k, v) => {
     fill(ctx, v, '#5a566a'); box(ctx, -760, -420, 330, 330, 0, '#efe2c4'); box(ctx, -740, -400, 290, 290, 0, NIGHT);
-    closeup(ctx, { ...LOOKS.gran, x: 0, y: -10, s: near(k, 2.6, 2.8), turn: -0.12, tip: 0.1, gaze: [-0.6, lerp(0.5, 0, ramp(t, 4.7, 4.85))], sing: 0.05 + 0.12 * Math.abs(Math.sin(t * 7)), smile: -0.25, worry: 0.65, tone: NIGHT, dim: 0.16, lit: 1, t: 2 });
+    sideways(ctx, { ...LOOKS.gran, x: 0, y: -10, s: near(k, 2.6, 2.8), turn: -0.12, tip: 0.1, gaze: [-0.6, lerp(0.5, 0, ramp(t, 4.7, 4.85))], sing: 0.05 + 0.12 * Math.abs(Math.sin(t * 7)), smile: -0.25, worry: 0.65, tone: NIGHT, dim: 0.16, lit: 1, t: 2 });
   } }],
   fire: [{ from: 5.4, to: 7.4, draw: (ctx, t, k, v) => {
     fill(ctx, v, '#5b4250'); const s = near(k, 2.6, 2.75);
-    closeup(ctx, { ...LOOKS.murat, x: 0, y: -10, s, turn: 0.05, tip: 0, gaze: [0.35, 0], worry: 0.25, smile: 0, sing: 0.1 * Math.abs(Math.sin(t * 6)) * (1 - ramp(t, 6, 6.3)), tone: '#2a1c2c', dim: 0.14, lit: 1, t: 3.2 });
+    sideways(ctx, { ...LOOKS.murat, x: 0, y: -10, s, turn: 0.05, tip: 0, gaze: [0.35, 0], worry: 0.25, smile: 0, sing: 0.1 * Math.abs(Math.sin(t * 6)) * (1 - ramp(t, 6, 6.3)), tone: '#2a1c2c', dim: 0.14, lit: 1, t: 3.2 });
     // The ship burns in both glasses.
     for (const q of [-1, 1]) for (let i = 0; i < 3; i++) { const x = (q * 39 + 3) * s + (i - 1) * 15; const h = 34 + Math.sin(t * 8 + i * 2) * 10 + (i === 1 ? 14 : 0); poly(ctx, [[x - 12, 34], [x - 4, 34 - h * 0.6], [x, 34 - h], [x + 6, 34 - h * 0.5], [x + 12, 34]], i % 2 ? 'rgba(255,193,77,0.85)' : 'rgba(255,138,46,0.8)'); }
   } }],

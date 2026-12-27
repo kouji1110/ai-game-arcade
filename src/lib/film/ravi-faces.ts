@@ -1,5 +1,5 @@
 import { MARGIN, lerp, ramp, type Close } from './engine';
-import { closeup, fill, near } from './closeup';
+import { closeup, sideways, fill, near } from './closeup';
 import { box, disc, poly } from './kit';
 import { CHALK, LOOKS, ORANGE } from './ravi-props';
 
@@ -61,6 +61,6 @@ export const RAVI_FACES: Readonly<Record<string, readonly Close[]>> = {
     fill(ctx, v, '#26464b');
     poly(ctx, [[120, -v.hh - MARGIN], [v.hw + MARGIN, -v.hh - MARGIN], [v.hw + MARGIN, 60]], '#4d7a78');
     const up = ramp(t, 5.75, 6);
-    closeup(ctx, { ...LOOKS.mina19, robe: ORANGE, trim: '#f7d9a6', x: 0, y: -10, s: near(k, 2.75, 3), turn: lerp(0.16, 0.24, up), tip: lerp(0.1, -0.7, up), gaze: [lerp(0.6, 0.55, up), lerp(0.2, -0.95, up)], worry: up, sing: 0.3 * ramp(t, 6.1, 6.5), smile: -0.6, tone: '#1c3a40', dim: 0.16, lit: 1, t: 2 + k });
+    sideways(ctx, { ...LOOKS.mina19, robe: ORANGE, trim: '#f7d9a6', x: 0, y: -10, s: near(k, 2.75, 3), turn: lerp(0.16, 0.24, up), tip: lerp(0.1, -0.7, up), gaze: [lerp(0.6, 0.55, up), lerp(0.2, -0.95, up)], worry: up, sing: 0.3 * ramp(t, 6.1, 6.5), smile: -0.6, tone: '#1c3a40', dim: 0.16, lit: 1, t: 2 + k });
   } }],
 };
