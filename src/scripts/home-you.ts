@@ -4,7 +4,7 @@ import { dayOf, parseMine } from '../lib/kuma/days';
 import { kanjiYear } from '../lib/kotoshi-days';
 import { LIFE_SHIORI_KEY, parseLifeShiori } from '../lib/life-shiori';
 import { VOTES_KEY, parseVotes } from '../lib/predictions';
-import { CARDS_KEY, MOST, RUSU_BASE_KEY, RUSU_KEY, UWASA_KEY, addTold, cardRow, diaryRow, islandRow, kanjiRow, noteRow, kumaRow, paperRow, parseIds, parseTold, phoneRow, promiseRow, relayRow, uwasaRow, type Reply, type Row, type Settled } from '../lib/rusu';
+import { CARDS_KEY, MOST, RUSU_BASE_KEY, RUSU_KEY, UWASA_KEY, addTold, cardRow, diaryRow, islandRow, kanjiRow, noteRow, kumaRow, paperRow, parseIds, parseTold, phoneRow, promiseRow, reijiRow, relayRow, uwasaRow, type Reply, type Row, type Settled } from '../lib/rusu';
 import { RECENT_KEY, SHOW, parseLast } from '../lib/last-seen';
 import { MACHI_KEY, parseBeen } from '../lib/machi-been';
 import { joinBase } from '../lib/paths';
@@ -15,7 +15,7 @@ import { YOU_HIDE_KEY, anyDays, lastWeek, lifeToRead, runWords, type LifeInfo } 
 interface Data {
   daily: string[];
   lives: (LifeInfo & { slug: string; hue: number; href: string; face: string })[];
-  go: Record<Exclude<Row['about'], 'life' | 'kuma' | 'kanji'>, string>;
+  go: Record<Exclude<Row['about'], 'life' | 'kuma' | 'kanji' | 'reiji'>, string>;
   promises: string;
   replies: string;
   /** The poster of the game a word is sent round the town in, and a sheep on its way with a card. */
@@ -81,6 +81,8 @@ async function news(data: Data, told: readonly string[], signal: AbortSignal): P
   );
   const kanji = kanjiRow(kanjiYear(jstDayKey(new Date())), parseBeen(read(here, MACHI_KEY)).length, told);
   if (kanji) jobs.push(Promise.resolve({ ...kanji, href: joinBase(import.meta.env.BASE_URL, 'heya/#kanji'), paint: words('漢字', true) }));
+  const tonight = reijiRow(read(here, 'tool:reiji:rows'), new Date());
+  if (tonight) jobs.push(Promise.resolve({ ...tonight, href: joinBase(import.meta.env.BASE_URL, 'tools/reiji/'), paint: words('今夜', true) }));
   const uwasa = uwasaRow(read(here, UWASA_KEY), Date.now(), told);
   if (uwasa) jobs.push(Promise.resolve({ ...uwasa, href: data.go.uwasa, paint: picture(data.uwasa) }));
   const card = cardRow(read(here, CARDS_KEY), Date.now(), told);

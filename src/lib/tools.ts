@@ -286,6 +286,14 @@ export const TOOLS: Tool[] = [
     aiTools: ['Claude Opus 5.6'],
   },
   {
+    slug: 'reiji',
+    title: '0時ちょうどに、サビ',
+    summary: '曲のサビが、年の変わる0時ちょうどに来るように、再生を押す時刻が分かります。押す瞬間は大きな数字で知らせます。リンクを送ると、離れている友だちとも同時にサビを聞けます。',
+    publishedAt: '2026-12-27T21:20:00+09:00',
+    draft: false,
+    aiTools: ['Claude Opus 5.6'],
+  },
+  {
     slug: 'breaker',
     title: 'いま押したらブレーカーは落ちる？',
     summary: 'レンジとドライヤーはいっしょに使える？ 家のアンペアを選ぶと、押す前に「落ちる」が見えます。落とさずに全部使う順番も、いちばん早く終わる形で出ます。',
@@ -322,7 +330,7 @@ export interface ToolGroup {
 }
 /** どんなときに使うか。新しいツールは、ここにも足す（忘れても「ほかの道具」に出る）。 */
 const GROUPS: readonly { title: string; slugs: readonly string[]; newYear?: boolean }[] = [
-  { title: '年末年始に', slugs: ['jikka-shiori', 'breaker', 'daifugo', 'fukubukuro', 'aruku-nenga', 'shinnen', 'gyouretsu', 'shinseki', 'calendar', 'otoshidama', 'pochibukuro', 'kakizome', 'hatsuhinode', 'nenga', 'futon', 'shugo-shashin', 'tenohira'], newYear: true },
+  { title: '年末年始に', slugs: ['jikka-shiori', 'reiji', 'breaker', 'daifugo', 'fukubukuro', 'aruku-nenga', 'shinnen', 'gyouretsu', 'shinseki', 'calendar', 'otoshidama', 'pochibukuro', 'kakizome', 'hatsuhinode', 'nenga', 'futon', 'shugo-shashin', 'tenohira'], newYear: true },
   { title: '切る・包む・運ぶ前に', slugs: ['cake', 'tsutsumi', 'hako', 'kagu', 'katagami'] },
   { title: 'だれかとのことに', slugs: ['mukai', 'yokokujou', 'stamp', 'atete', 'warikan', 'kuji', 'tegami', 'tsumetaku-mienai'] },
   { title: '出かける前と、時間のことに', slugs: ['kagi', 'riseki', 'harigami', 'gyakusan', 'koe-no-jikan', 'kiriban'] },
@@ -378,6 +386,7 @@ const FOR_WHOM: Readonly<Record<string, string>> = {
   harigami: '貼り紙を書く人に',
   hako: '荷物を送る人に',
   breaker: '家族が集まって、電気を使う家に',
+  reiji: '年が明ける瞬間に何か合わせたい人に',
   daifugo: 'トランプを配る前の人に',
   fukubukuro: '友だちに何かすすめたい人に',
   yokokujou: 'だれかをおどろかせたい人に',
@@ -393,7 +402,7 @@ const SEASON: readonly { from: string; to: string; slug: string }[] = [
   { from: '12-24', to: '12-25', slug: 'cake' },
   { from: '12-26', to: '12-29', slug: 'jikka-shiori' },
   { from: '12-30', to: '12-30', slug: 'futon' },
-  { from: '12-31', to: '12-31', slug: 'hatsuhinode' },
+  { from: '12-31', to: '12-31', slug: 'reiji' },
   { from: '01-01', to: '01-01', slug: 'hatsuhinode' },
   { from: '01-02', to: '01-02', slug: 'kakizome' },
   { from: '01-03', to: '01-03', slug: 'otoshidama' },

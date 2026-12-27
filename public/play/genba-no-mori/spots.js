@@ -17,5 +17,7 @@ export const SPOTS = [
   { name: '工事中の国', delay: 3, seen: false, end: 45, sky: '#ffe08a', far: '#d99a2b', land: '#40352a', view: 'crane', things: byX([h(8), g(13, 1), h(18), m(20, 4), b(27), h(31), g(35.5, 4), h(40, 1.2)]), say: '完成は、わたしがとんだ穴を、ぜんぶうめてからです。' },
   { name: '月', delay: 5, seen: false, end: 48, sky: '#1b2145', far: '#39427a', land: '#d9d3c4', view: 'moon', jump: 1.9, things: byX([h(13, 1.6), h(19, 1.6), b(24), h(29.5, 1.6), h(35, 1.8), b(39.5), h(44, 1.6)]), say: 'ご覧ください。だれもいません。わたしがいます。' },
   { name: '南極', delay: 4, seen: false, end: 45, sky: '#d3eaf5', far: '#8fc0dc', land: '#f4f8fa', view: 'ice', birds: true, things: byX([h(9.5), h(14), b(18.5), h(23), g(27.5, 2), h(32, 1.2), b(36.5), h(41)]), say: '月からの帰りの船が、ここに着きました。ペンギンは、わたしの後ろを歩くと決めたようです。' },
+  // echo: 言葉は、とどいた2秒あとにもう1度とどく。3.2マスおきにならぶ物は、1回のお願いで2つこえられる
+  { name: 'やまびこ谷', delay: 2, echo: 2, seen: false, end: 45, sky: '#ffdf8a', far: '#d9784a', land: '#3b2b3f', view: 'valley', things: byX([h(7.5), h(10.7), b(15), b(18.2), h(22.4), b(28.6), g(33, 2.1), h(38), h(41.2)]), tip: '言葉は、山にはねかえって2秒あとにもう1度とどきます。「とまれ」も、2度めで歩きだします。', say: 'ここでは何を言っても、2回言われます。2回言われます。' },
 ];
 export const LIVE = { name: '終わらない生中継', delay: 3, seen: false, sky: '#c6e3ea', far: '#6f9fb8', land: '#2c2a4a', view: 'town' };

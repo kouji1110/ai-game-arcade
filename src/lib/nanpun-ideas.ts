@@ -251,6 +251,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'tool:yokokujou', min: 3, feel: 'word', laugh: true, say: { hitori: '冷蔵庫のプリンに予告状を出します。字は新聞の切り抜き。', kodomo: '新聞の字を1つずつ押すと、切って貼れます。', futari: '1人が予告状を書いて、もう1人が何を守るか考えます。' } },
   { ref: 'tool:mukai', min: 3, feel: 'touch', say: { futari: '3分だけ、声を出さずに指で書いて話します。', kodomo: '向かい合って、なぞなぞを書きあいます。' } },
   { ref: 'tool:breaker', min: 3, feel: 'think', say: { hitori: '家のアンペアを選んで、レンジを押します。落ちるかどうかは、押す前に出ます。', futari: '1人が「次はケトル」と言い、もう1人が落ちるかを当てます。', kodomo: 'まっくらになったら、だれが押したかを目の向きでさがします。', minna: '家族で使いたいものを1つずつ言って、落とさない順番を出します。' } },
+  { ref: 'tool:reiji', min: 3, feel: 'action', say: { hitori: '好きな曲で練習すると、数字が0になった瞬間にサビが来ます。', futari: 'リンクを送ると、離れていても同じ瞬間に同じサビを聞けます。', minna: '全員がスマホで同じ画面を開いて、いっせいに押します。' } },
   { ref: 'tool:daifugo', min: 4, feel: 'think', say: { hitori: '子どものころのルールだけを表にして、1000回やってみます。', futari: '1人がルールを決めて送り、もう1人の家とちがう所をくらべます。', minna: 'トランプを配る前に、1人1枚ずつ、入れたいルールを表にします。' } },
   { ref: 'tool:hako', min: 3, feel: 'think', say: { hitori: '送る箱をはかって、何cm切れば安くなるかを見ます。', futari: '1人が箱をはかり、1人が数字を入れます。' } },
   { ref: 'tool:harigami', min: 3, feel: 'word', say: { hitori: '貼り紙の言葉をけずって、何メートル先まで届くかためします。', minna: '休みの貼り紙を、いちばん短い言葉で書けるのはだれか競います。' } },

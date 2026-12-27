@@ -1,0 +1,106 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import ToolSheet from '../../components/ToolSheet.astro';
+import { TOOLS } from '../../lib/tools';
+import { toolsPath } from '../../lib/paths';
+import { KINDS, MAX_NAME } from '../../lib/reiji';
+
+const tool = TOOLS.find((t) => t.slug === 'reiji')!;
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title={tool.title} description={tool.summary}>
+  <div class="rj" data-rj>
+    <section class="rj-hall" data-rj-hall data-is="wait">
+      <header class="rj-head">
+        <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
+        <h1>{tool.title}</h1>
+      </header>
+
+      <p class="rj-from" data-rj-from hidden></p>
+      <div class="rj-answer">
+        <p class="rj-lead" data-rj-lead>サビが0時ちょうどに来るのは</p>
+        <p class="rj-time"><b data-rj-time>23:58:48</b><span data-rj-act>に再生を押したとき</span></p>
+        <p class="rj-left" data-rj-left></p>
+      </div>
+      <p class="rj-status" role="status" data-rj-status></p>
+
+      <div class="rj-band">
+        <p class="rj-zero"><b data-rj-zero>0:00</b></p>
+        <div class="rj-rows" data-rj-rows></div>
+      </div>
+
+      <div class="rj-after" data-rj-after hidden>
+        <p data-rj-after-ask>サビは、ちょうどに来ましたか？</p>
+        <div>
+          <button type="button" data-rj-shift="-1">1秒早かった</button>
+          <button type="button" data-rj-shift="0">ぴったり</button>
+          <button type="button" data-rj-shift="1">1秒おそかった</button>
+        </div>
+      </div>
+
+      <div class="rj-desk" data-rj-desk>
+        <div class="rj-edit">
+          <p class="rj-ask" id="rj-ask" data-rj-ask>{KINDS[0]!.ask}</p>
+          <div class="rj-fields" role="group" aria-labelledby="rj-ask">
+            <label data-rj-hours hidden><input type="number" inputmode="numeric" min="0" max="5" data-rj-h />時間</label>
+            <label><input type="number" inputmode="numeric" min="0" max="59" data-rj-m />分</label>
+            <label><input type="number" inputmode="numeric" min="0" max="59" data-rj-s />秒</label>
+            <button type="button" class="rj-measure" data-rj-measure>サビまで計る</button>
+          </div>
+          <p class="rj-hint" data-rj-hint hidden></p>
+          <button type="button" class="rj-try" data-rj-try>いま練習する</button>
+          <p class="rj-note" role="status" data-rj-note>曲は、いつものアプリで流します。</p>
+          <label class="rj-name"><span>名前（なくてもよい）</span><input type="text" maxlength={MAX_NAME} autocomplete="off" data-rj-name /></label>
+          <button type="button" class="rj-drop" data-rj-drop hidden>この帯をはずす</button>
+        </div>
+
+        <div class="rj-add" role="group" aria-label="いっしょに合わせるものを足す">
+          <span>いっしょに合わせる</span>
+          {KINDS.map((k) => <button type="button" data-rj-add={k.id}>＋{k.add}</button>)}
+        </div>
+
+        <div class="rj-when" role="group" aria-label="何時に合わせる">
+          <span>何時に合わせる</span>
+          <button type="button" data-rj-when="year">年が明ける0時</button>
+          <button type="button" data-rj-when="night">今夜の0時</button>
+          <label data-rj-own-label><span>ほかの時刻</span><input type="datetime-local" data-rj-own /></label>
+        </div>
+
+        <div class="rj-go">
+          <button type="button" data-rj-send>友だちに送る</button>
+          <button type="button" data-rj-sound aria-pressed="false">ピッと音で知らせる</button>
+        </div>
+        <p class="rj-sent" role="status" data-rj-sent></p>
+      </div>
+      <button type="button" class="rj-stop" data-rj-stop hidden>練習をやめる</button>
+      <p class="rj-clock" data-rj-clock></p>
+    </section>
+
+    <ToolSheet slug="reiji" joined>
+      <h2>うまく合わせるこつ</h2>
+      <p>先に曲を出して、0分0秒で止めておきます。広告が入るアプリなら、広告が終わってから頭にもどします。あとは数字が0になったら押すだけです。</p>
+      <p>1回練習して1秒ずれたら、そのぶん直せます。イヤホンやスピーカーを無線でつなぐと少しおくれるので、本番と同じ機械で練習してください。</p>
+      <h2>押しおくれたら</h2>
+      <p>「いま、0:42の所」のように、曲のどこを流していればいいかが出つづけます。そこまで送ってから再生すれば間に合います。</p>
+      <h2>テレビより少し早いかも</h2>
+      <p>テレビやネットの生放送は、とどくまでに何秒かおくれます。ここの0時は、このサイトの時計に合わせた0時です。テレビの「3、2、1」より先に来ても、こわれてはいません。</p>
+      <p>曲は流れません。自分の持っている曲を、自分で再生してください。曲の名前と長さは、このブラウザだけが覚えます。リンクに入れた名前もサーバーにはとどきません。このツールは{tool.aiTools.join('と')}が作りました。</p>
+    </ToolSheet>
+  </div>
+
+  <NextPicks current="tool:reiji" intro />
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { initReiji } from '../../scripts/reiji';
+
+  onPage('tool-reiji', initReiji);
+</script>
+
+<style is:global>
+  @import '../../styles/tools.css';
+  @import '../../styles/tools-reiji.css';
+</style>

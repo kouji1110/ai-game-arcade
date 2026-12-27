@@ -98,7 +98,9 @@ function backdrop(c, z, spot, cam) {
     return;
   }
   dot(c, W * 0.18, floor * 0.38, u * 0.85, CREAM);
-  if (spot.view === 'ice') {
+  if (spot.view === 'valley') {
+    hills(c, z, cam, 0.5, 2.1, far, 0.12, true);
+  } else if (spot.view === 'ice') {
     // 氷山と、遠くの船
     for (let i = -1; i < 9; i += 1) {
       const x = i * u * 4.6 - ((cam * 0.35) % (u * 9.2));
@@ -276,6 +278,27 @@ function way(z, p) {
   const [a, b, q] = p < 0.45 ? [dish, sat, p / 0.45] : [sat, head, (p - 0.45) / 0.55];
   return [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q];
 }
+/** やまびこの通り道: 森さんの前 → 山の口 → 森さん */
+const mouth = (z) => [z.W * 0.8, z.floor - z.u * 2.05];
+function back(z, p) {
+  const [mx, my] = mouth(z);
+  const [hx, hy] = [z.left + z.u * 0.3, z.floor - z.u * 2.6];
+  const q = p < 0.4 ? p / 0.4 : 1 - (p - 0.4) / 0.6;
+  return [hx + (mx - hx) * q, hy + (my - hy) * q - Math.sin(q * Math.PI) * z.u * 0.5];
+}
+/** はねかえす山。声がとどくと、口があく */
+function mountain(c, z, s) {
+  const { u, floor } = z;
+  const [x, y] = mouth(z);
+  poly(c, [[x - u * 2.9, floor], [x - u * 0.5, floor - u * 3.9], [x + u * 0.5, floor - u * 3.6], [x + u * 3.2, floor]], '#8c4a3c');
+  poly(c, [[x - u * 1.0, floor - u * 3.1], [x - u * 0.5, floor - u * 3.9], [x + u * 0.5, floor - u * 3.6], [x + u * 0.85, floor - u * 3.12], [x + u * 0.3, floor - u * 3.3], [x - u * 0.2, floor - u * 3.02]], CREAM);
+  const near = s.queue.some((q) => q.echo && Math.abs((q.at - s.t) / s.spot.echo - 0.6) < 0.13);
+  for (const e of [-0.55, 0.55]) stick(c, [[x + (e - 0.16) * u, y - u * 0.62], [x + (e + 0.16) * u, y - u * 0.62]], u * 0.1, INK);
+  c.beginPath();
+  c.ellipse(x, y, u * (near ? 0.42 : 0.26), u * (near ? 0.42 : 0.06), 0, 0, 7);
+  c.fillStyle = INK;
+  c.fill();
+}
 function satellite(c, z) {
   const [x, y] = way(z, 0.45);
   const k = Math.max(13, z.u * 0.36);
@@ -303,6 +326,7 @@ export function paint(c, z, s, v) {
   c.save();
   if (v.shake > 0) c.translate(Math.sin(v.now * 70) * v.shake * 8, 0);
   backdrop(c, z, s.spot, cam);
+  if (s.spot.echo) mountain(c, z, s);
   things(c, z, s, cam);
   const jt = jumpTime(s.spot);
   const lift = (left) => (left > 0 ? Math.sin((left / jt) * Math.PI) * (s.spot.jump ? 1.7 : 1.05) : 0);
@@ -336,11 +360,13 @@ export function paint(c, z, s, v) {
   c.restore();
   satellite(c, z);
   for (const q of v.call ? [v.call] : s.queue) {
-    const p = Math.min(1, 1 - (q.at - (v.call ? v.now : s.t)) / s.spot.delay);
-    const [x, y] = way(z, p);
+    const wait = q.at - (v.call ? v.now : s.t);
+    if (q.echo && wait > s.spot.echo) continue;
+    const p = Math.min(1, 1 - wait / (q.echo ? s.spot.echo : s.spot.delay));
+    const [x, y] = q.echo ? back(z, p) : way(z, p);
     const px = Math.max(13, Math.min(20, u * 0.42));
     c.font = `${px}px ${FONT}`;
-    const word = WORD[q.say ?? q.k];
+    const word = q.echo ? `${WORD[q.k]}…` : WORD[q.say ?? q.k];
     const w = c.measureText(word).width + px;
     const lx = Math.max(4, Math.min(z.W - w - 4, x - w / 2));
     c.fillStyle = CREAM;

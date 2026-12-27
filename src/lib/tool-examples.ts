@@ -40,6 +40,7 @@ export const TOOL_EXAMPLES: Readonly<Record<string, ToolExample>> = {
   harigami: { put: '5m先から読める貼り紙', get: '言葉をけずると9.5m' },
   hako: { put: '高さ28cmの箱を送る', get: '9cm切れば80サイズ' },
   breaker: { put: '30Aでレンジとドライヤー', get: '1つずつなら落ちない' },
+  reiji: { put: 'サビまで1分12秒の曲', get: '23:58:48に再生を押す' },
   daifugo: { put: 'カード交換に都落ちを足す', get: '大貧民が抜け出す回 65→85%' },
   fukubukuro: { put: 'ゲームと小説と絵を1つずつ', get: '片方だけの手ぶくろも付く' },
   yokokujou: { put: '冷蔵庫のプリンをいただく', get: '新聞に24文字ぶんの穴' },

@@ -4,6 +4,7 @@
 - A sign with a floor or a pattern that runs out of the sheet at its sides goes into `FILLS` (it fills its half of the wall), one that runs out only at the bottom into `STANDS` (it stands on the lower edge, nothing is cut).
 - What is still worked with (buttons, fields, a message to copy) stays above, in the tool's own part: scripts look for it there. Before moving a part into the sheet, see which element its script searches in.
 - `fukubukuro` (three works in a link to a friend) has its own notes: `docs/works/tools/fukubukuro.md`.
+- `reiji` (0時ちょうどに、サビ) has its own notes: `docs/works/tools/reiji.md`.
 - `breaker` (いま押したらブレーカーは落ちる？) has its own notes: `docs/works/tools/breaker.md`.
 - `daifugo` (大富豪のルール、どれでいく？) has its own notes: `docs/works/tools/daifugo.md`.
 - `yokokujou` (予告状を作る, owner's request 33) has its own notes: `docs/works/tools/yokokujou.md`.

@@ -23,9 +23,15 @@ export const jumpTime = (spot) => spot.jump ?? JUMP;
 /** 踏切: at 秒の時、しまっているか */
 export const shut = (g, at) => (at + (g.from ?? 0)) % g.every >= g.open;
 
+/** とどく言葉をならべる。やまびこ（echo）のある所では、もう1度 */
+function hear(s, k, at) {
+  s.queue.push({ k, at });
+  if (s.spot.echo) s.queue.push({ k, at: at + s.spot.echo, echo: true });
+  s.queue.sort((a, b) => a.at - b.at);
+}
 /** お願いを出す。D 秒後に届く */
 export function ask(s, k) {
-  s.queue.push({ k, at: s.t + s.spot.delay });
+  hear(s, k, s.t + s.spot.delay);
   s.asked += 1;
 }
 /** 届いたお願いを、森さんがする。返事が返る */
@@ -117,6 +123,11 @@ export function plan(spot, jitter = () => 0) {
     for (const o of spot.things) {
       if (done.has(o)) continue;
       const v = speedAt(spot, s.x);
+      // やまびこが、ちょうどここでしてくれる
+      if (spot.echo && !s.stop && s.queue.some((q) => q.echo && q.k === (o.k === 'hole' ? 'jump' : 'duck') && Math.abs(s.x + v * (q.at - s.t) - bestX(spot, o)) < v * 0.25)) {
+        done.add(o);
+        continue;
+      }
       // ずらす分があるので、0.4秒 前に決める
       if ((o.k === 'hole' || o.k === 'beam') && !s.stop && s.x >= bestX(spot, o) - v * 0.4 && s.x < o.x + 1) put(o.k === 'hole' ? 'jump' : 'duck', o, (bestX(spot, o) - s.x) / v);
       if (o.k === 'gate' && s.x >= o.x - 1.9 && s.x < o.x) {
@@ -124,6 +135,7 @@ export function plan(spot, jitter = () => 0) {
         if (pass(0)) done.add(o);
         else if (!s.stop && !o.held) {
           put('stop', o, 0.4);
+          if (spot.echo) continue;
           let w = 1.2;
           while (!pass(w)) w += 0.1;
           due.push({ k: 'stop', at: s.t + w + 0.1 + jitter() });
@@ -134,7 +146,7 @@ export function plan(spot, jitter = () => 0) {
     while (due.length && due[0].at <= s.t) {
       const d = due.shift();
       out.push({ k: d.k, at: s.t, x: s.x });
-      s.queue.push({ k: d.k, at: s.t });
+      hear(s, d.k, s.t);
     }
     step(s);
   }

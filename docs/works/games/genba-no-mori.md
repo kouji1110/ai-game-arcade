@@ -8,3 +8,4 @@
 - Places are kept by number (`genba-no-mori:kiroku`, `asks`): new ones go at the end of `SPOTS`.
 - Drawing: canvas, flat colours, one ground and one sky a place; the reporter is a red raincoat with nothing of a face but a nose. Nobody else in another game is drawn so. Letters: RocknRoll One.
 - 南極 (11th place, 4 seconds): penguins walk behind her and jump where she jumped (`hops`), one more after every hole; when she falls they stop at the edge and look in. They are only drawn, never in the way.
+- やまびこ谷 (12th place): `echo` seconds after a word has arrived it arrives again (`hear`). Things 3.2 apart (walk × echo) are passed with one word, a 「とまれ」 undoes itself, and an echo can also land where it is not wanted. `plan` knows it: nine things, six words. `tip` is said at the start instead of the usual line.

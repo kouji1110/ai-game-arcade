@@ -41,6 +41,15 @@ describe('現場の森さん、とんで！', () => {
       expect(fastest * spot.delay + 1, spot.name).toBeLessThan(AHEAD);
     }
   });
+  it('in the valley every word comes twice, so that one is enough for two', () => {
+    const spot = SPOTS.at(-1) as (typeof SPOTS)[number] & { echo: number };
+    expect(spot.echo).toBe(2);
+    const s = start({ ...spot, things: [] });
+    ask(s, 'stop');
+    expect(run(s, 5)).toEqual(['stop', 'go']);
+    // Nine things in the way, and six words.
+    expect(plan(spot).out).toHaveLength(6);
+  });
   it('the broadcast that never ends can always go on', () => {
     for (let i = 1; i <= 25; i += 1) {
       const spot = grow({ ...LIVE, things: [{ k: 'hole', x: 8, w: 1 }], end: 9 }, 200, dice(i * 991));

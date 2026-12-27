@@ -70,7 +70,8 @@ function tell(text, tip = '') {
 function send(k) {
   if (mode !== 'walk') return;
   ask(s, k);
-  if (k === 'stop') s.queue.at(-1).say = halts() ? 'stop' : 'go';
+  let on = s.stop;
+  if (k === 'stop') for (const q of s.queue) if (q.k === 'stop') q.say = (on = !on) ? 'stop' : 'go';
   play.send();
   if (k === 'stop') buttons();
 }
@@ -136,7 +137,7 @@ function walk() {
   since = now;
   if (n < 0) return tell('中継がはじまりました');
   const two = s.spot.things.some((o) => o.k === 'gate') && !kept.asks[n] ? '丸がへって緑になったら、とおれます。手前で「とまれ」。' : '';
-  tell('中継がはじまりました', tries < 3 ? (ghostOn ? `黒い影は、${s.spot.delay}秒後の森さん。影が穴に着いたら「とんで」。` : two || (n === 1 ? 'ここは影なし。1秒先を思いうかべて。低い看板は「ふせて」。' : '')) : '');
+  tell('中継がはじまりました', tries < 3 ? (s.spot.tip ?? (ghostOn ? `黒い影は、${s.spot.delay}秒後の森さん。影が穴に着いたら「とんで」。` : two || (n === 1 ? 'ここは影なし。1秒先を思いうかべて。低い看板は「ふせて」。' : ''))) : '');
 }
 const metres = () => Math.floor(s.x);
 function fell() {

@@ -5,6 +5,7 @@
  * the card they sent is still walking, somebody thanks them for a thing they brought back). Worked out in the browser from what the browser kept; nothing is sent.
  */
 import { FIRST, LAST, dayAfter, nameOf, type ThingId } from './kuma/days';
+import { cleanRows, clockSec, kindOf, markOf, nextRow, nextYear, pressAt } from './reiji';
 import type { NoteStatus } from './notes';
 import type { Choice } from './predictions';
 import type { PromiseResult } from './promises';
@@ -14,7 +15,7 @@ export { RUSU_BASE_KEY, RUSU_KEY } from './storage-keys';
 
 export interface Row {
   /** What it is about: also picks the picture. */
-  about: 'note' | 'diary' | 'paper' | 'promise' | 'phone' | 'life' | 'uwasa' | 'card' | 'island' | 'lost' | 'relay' | 'kuma' | 'kanji';
+  about: 'note' | 'diary' | 'paper' | 'promise' | 'phone' | 'life' | 'uwasa' | 'card' | 'island' | 'lost' | 'relay' | 'kuma' | 'kanji' | 'reiji';
   kind: string;
   line: string;
   more: string;
@@ -59,6 +60,20 @@ export function kanjiRow(year: number | undefined, opened: number, told: readonl
   const key = `kanji:${year}`;
   if (!year || opened < 6 || told.includes(key)) return undefined;
   return { about: 'kanji', kind: `あなたの${year}年の漢字`, line: '町の人が3文字持って待っています', more: '決めるのはカメの部長', told: key };
+}
+
+/** On the last day of the year, for somebody who worked out a time with 「0時ちょうどに、サビ」: a thing to do, so it stays. */
+export function reijiRow(raw: string | null, now: Date): Row | undefined {
+  if (!raw || now.getMonth() !== 11 || now.getDate() !== 31) return undefined;
+  let rows: ReturnType<typeof cleanRows> = [];
+  try {
+    rows = cleanRows((JSON.parse(raw) as { rows?: unknown } | null)?.rows);
+  } catch {
+    return undefined;
+  }
+  const next = nextRow(nextYear(now.getTime()), rows, now.getTime());
+  if (!next) return undefined;
+  return { about: 'reiji', kind: '0時ちょうどに、サビ', line: `今夜${clockSec(pressAt(nextYear(now.getTime()), next))}に${kindOf(next.kind).act}`, more: `${markOf(next)}が0時に来ます` };
 }
 
 /** The numbers of a list kept in the browser. */
