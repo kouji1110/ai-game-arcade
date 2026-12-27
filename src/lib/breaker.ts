@@ -58,6 +58,24 @@ export interface House {
   amp: number;
   /** The microwave oven has a line of its own. */
   rangeAlone: boolean;
+  /** Amperes off the labels of the things at home, in place of the usual ones. */
+  own?: Readonly<Record<string, number>>;
+}
+/** What a label may say, in watts: under this nobody needs a breaker, above it no plug would do. */
+export const WATTS = { min: 10, max: 3000 } as const;
+/** The number on a label as somebody types it (「１２００Ｗ」, 「1,200」), or null. */
+export function wattsOf(text: string): number | null {
+  const n = Number(text.normalize('NFKC').replace(/[\s,]|W$/gi, '') || NaN);
+  return Number.isFinite(n) && n >= WATTS.min && n <= WATTS.max ? Math.round(n) : null;
+}
+/** What was kept in the browser, without anything that is not a device or a sensible number. */
+export function ownOf(text: string | null): Record<string, number> {
+  try {
+    const kept = JSON.parse(text ?? '{}') as Record<string, unknown>;
+    return Object.fromEntries(DEVICES.flatMap(({ id }) => (typeof kept?.[id] === 'number' && wattsOf(String(kept[id])) ? [[id, kept[id]]] : [])));
+  } catch {
+    return {};
+  }
 }
 
 export const SCENES: readonly { name: string; amp: number; on: readonly string[] }[] = [
@@ -69,9 +87,10 @@ export const SCENES: readonly { name: string; amp: number; on: readonly string[]
 const tidy = (n: number) => Math.round(n * 10) / 10;
 const isAlone = (d: Device, h: House) => d.alone === true || (d.id === 'range' && h.rangeAlone);
 
-export const total = (on: Iterable<string>): number => tidy([...on].reduce((s, id) => s + deviceOf(id).amp, BASE));
+export const ampOf = (id: string, h?: Pick<House, 'own'>): number => h?.own?.[id] ?? deviceOf(id).amp;
+export const total = (on: Iterable<string>, h?: Pick<House, 'own'>): number => tidy([...on].reduce((s, id) => s + ampOf(id, h), BASE));
 export const roomLoad = (on: Iterable<string>, room: Room, h: House): number =>
-  tidy([...on].map(deviceOf).filter((d) => d.room === room && !isAlone(d, h)).reduce((s, d) => s + d.amp, 0));
+  tidy([...on].map(deviceOf).filter((d) => d.room === room && !isAlone(d, h)).reduce((s, d) => s + ampOf(d.id, h), 0));
 
 export interface Trip {
   /** The whole house, or the one room. */
@@ -82,7 +101,7 @@ export interface Trip {
 /** What goes dark with these running, or null. The house goes before the room. */
 export function trip(on: Iterable<string>, h: House): Trip | null {
   const ids = [...on];
-  const all = total(ids);
+  const all = total(ids, h);
   if (all > h.amp) return { where: 'ie', load: all, limit: h.amp };
   for (const { id } of ROOMS) {
     const load = roomLoad(ids, id, h);
@@ -94,7 +113,7 @@ export function trip(on: Iterable<string>, h: House): Trip | null {
 /** The one running thing that is enough to switch off, the smallest first. */
 export function stopOne(on: Iterable<string>, h: House): Device[] {
   const ids = [...on];
-  return ids.map(deviceOf).filter((d) => !d.keep && !trip(ids.filter((x) => x !== d.id), h)).toSorted((a, b) => a.amp - b.amp);
+  return ids.map(deviceOf).filter((d) => !d.keep && !trip(ids.filter((x) => x !== d.id), h)).toSorted((a, b) => ampOf(a.id, h) - ampOf(b.id, h));
 }
 
 export interface Job {
@@ -138,7 +157,7 @@ export function plan(jobs: readonly Job[], stay: readonly string[], h: House): P
   if (jobs.length === 0) return null;
   const fits = (rest: readonly string[]) => jobs.every((j) => !trip([...rest, j.id], h)) && !trip(rest, h);
   const loose = stay.filter((id) => !deviceOf(id).keep);
-  const amps = (ids: readonly string[]) => ids.reduce((s, id) => s + deviceOf(id).amp, 0);
+  const amps = (ids: readonly string[]) => ids.reduce((s, id) => s + ampOf(id, h), 0);
   const sets = Array.from({ length: 2 ** loose.length }, (_, bits) => loose.filter((_, i) => bits & (1 << i)))
     .toSorted((a, b) => a.length - b.length || amps(a) - amps(b));
   const off = sets.find((s) => fits(stay.filter((id) => !s.includes(id))));
@@ -175,7 +194,7 @@ export function plan(jobs: readonly Job[], stay: readonly string[], h: House): P
 export function sooner(jobs: readonly Job[], stay: readonly string[], h: House, now: Plan): { off: string; length: number } | null {
   const tries = stay.filter((id) => !deviceOf(id).keep && !now.off.includes(id))
     .map((off) => ({ off, length: plan(jobs, stay.filter((id) => id !== off && !now.off.includes(id)), h)?.length ?? now.length }))
-    .toSorted((a, b) => a.length - b.length || deviceOf(a.off).amp - deviceOf(b.off).amp);
+    .toSorted((a, b) => a.length - b.length || ampOf(a.off, h) - ampOf(b.off, h));
   return tries[0] && tries[0].length <= now.length - 5 ? tries[0] : null;
 }
 

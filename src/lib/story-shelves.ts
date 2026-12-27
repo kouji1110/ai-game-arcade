@@ -39,6 +39,7 @@ export const SHELVES: readonly StoryShelf[] = [
     books: [
       { id: 'douzo-goyukkuri', hook: '空き巣の家で、帰ってきた男に「おかえり」' },
       { id: 'maiku-haittemasu', hook: '役場の雑談が町じゅうに流れている' },
+      { id: 'furigana-wa-boku', hook: '宿題に「おやつ」とふりがなをふる' },
       { id: 'negiri-jizo', hook: 'お地蔵さんを相手にお賽銭を値切る' },
       { id: 'oshiire-manin', hook: 'かくれんぼの押し入れに大人が次々と' },
       { id: 'kojin-no-kansou', hook: 'チラシの小さい字だけで、話が進む' },

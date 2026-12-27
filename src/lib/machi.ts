@@ -427,6 +427,7 @@ export const DISTRICTS: readonly District[] = [
     // A hot spring nobody can get into (machi-yu.ts): places wait for a tenant (FREE). The last land there is room for (tests/machi-hud.test.ts).
     id: 'yu', name: '熱すぎる温泉', wide: true, sea: true, places: [
       { ref: 'page:tools/fukubukuro/', spot: '口をあけた赤い袋', x: L, y: UP, label: '3つ詰めて、友だちに福袋', kind: '使う' },
+      { ref: 'story:furigana-wa-boku', spot: '「うち」とふりがなのある学校', x: M, y: UP },
       { ref: 'page:damashie/medameshi/', spot: '輪に耳のある眼科', x: R, y: UP, label: '目だめし', kind: '見る' },
       { ref: 'page:tools/yokokujou/', spot: '字の抜けた新聞紙の家', x: TILE.w + L, y: UP, label: '予告状を作る', kind: '使う' },
       { ref: 'page:lab/amidakuji/', spot: '戸が5つある家', x: TILE.w + R, y: UP, label: 'あみだくじ、どこを選ぶ？', kind: '見る' },

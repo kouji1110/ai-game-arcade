@@ -1,0 +1,101 @@
+---
+/** 「ふりがなは、ぼくがつけました」: nine letters of a school. The print, the child's kana over it and the mother's pen are three hands; a button leaves only what she hears. */
+import FuriBits from './FuriBits.astro';
+import { parseFurigana } from '../lib/furigana';
+
+const { body } = Astro.props as { body: string };
+const letters = parseFurigana(body);
+/** From the eighth letter on she writes her name as it is printed. */
+const signed = (i: number) => (i < 7 ? 'かわぐち' : '川口');
+---
+
+<div class="furi" data-furi>
+  {letters.map((l, i) => (
+    <section class="fu-letter" data-fu-letter aria-label={`三年二組だより ${l.no}`}>
+      <header>
+        <h2>三年二組だより</h2>
+        <p><b>{l.no}</b><span>{l.day}</span></p>
+      </header>
+      <div class="fu-text">
+        {l.lines.map((x) => x.kind === 'crossed'
+          ? <p class="fu-crossed"><s><FuriBits bits={x.bits} /></s><span class="fu-note">{x.note}</span></p>
+          : <p class:list={{ 'fu-title': x.kind === 'title' }}><FuriBits bits={x.bits} /></p>)}
+      </div>
+      <button type="button" class="fu-only" aria-pressed="false" data-fu-only data-says={i < 8 ? 'お母さんが読むと' : 'レンが読むと'} hidden>{i < 8 ? 'お母さんが読むと' : 'レンが読むと'}</button>
+      <div class="fu-slip">
+        <p class="fu-cut" aria-hidden="true"><span>きりとり</span></p>
+        <p class="fu-from">三年二組 <b class="fu-kid">川口レン</b>　おうちの人 <b class="fu-pen">{signed(i)} アナ</b></p>
+        {l.choices.length > 0 && <p class="fu-choices">{l.choices.map((c) => <span class:list={{ 'is-ringed': c.ringed }}><FuriBits bits={c.bits} />{c.ringed && <i class="fu-sr">（丸）</i>}</span>)}</p>}
+        <p class="fu-reply"><FuriBits bits={l.reply} /></p>
+      </div>
+    </section>
+  ))}
+  <p class="fu-end">おわり</p>
+</div>
+
+<script>
+  import { onPage } from '../lib/page-life';
+  onPage('furigana-story', (signal) => {
+    for (const letter of document.querySelectorAll<HTMLElement>('[data-fu-letter]')) {
+      const b = letter.querySelector<HTMLButtonElement>('[data-fu-only]')!;
+      b.hidden = false;
+      b.addEventListener('click', () => {
+        const only = letter.classList.toggle('is-kana');
+        b.setAttribute('aria-pressed', String(only));
+        b.textContent = only ? '漢字にもどす' : b.dataset.says!;
+      }, { signal });
+    }
+  });
+</script>
+
+<style is:global>
+  @font-face { font-family: 'Furi kodomo'; src: url('/stories/furigana-wa-boku/kodomo.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Furi haha'; src: url('/stories/furigana-wa-boku/haha.woff2') format('woff2'); font-display: swap; }
+  .furi {
+    --fu-ink: #232b3a;
+    --fu-kid: #1746c9;
+    --fu-pen: #b3261e;
+    margin: 0 calc(50% - 50vw);
+    padding: 20px 10px clamp(48px, 8vw, 96px);
+    overflow: clip;
+    background: #b9d532;
+    color: var(--fu-ink);
+    font-size: calc(1.1875rem * var(--story-scale, 1));
+  }
+  .furi :is(p, h2) { margin: 0; }
+  .fu-letter { max-width: 680px; margin: 0 auto clamp(28px, 5vw, 52px); padding: clamp(18px, 4vw, 40px) clamp(16px, 5vw, 52px) clamp(24px, 4vw, 40px); background: #f4f1e6; }
+  .fu-letter:nth-child(even) { rotate: 0.5deg; }
+  .fu-letter:nth-child(3n) { rotate: -0.6deg; }
+  .fu-letter header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; padding-bottom: 8px; border-bottom: 3px double var(--fu-ink); }
+  .fu-letter h2 { font: 800 1.3em/1.4 var(--display); }
+  .fu-letter header p { display: flex; gap: 14px; font-size: 0.85em; }
+  .fu-text { display: grid; gap: 0.7em; padding-top: 0.6em; }
+  .furi .fu-text p { line-height: 2.45; font-weight: 500; }
+  .furi .fu-text .fu-title { margin-top: 0.3em; font-weight: 700; font-size: 1.12em; }
+  .furi ruby { ruby-align: center; }
+  .furi rt { color: var(--fu-kid); font: 400 0.76em/1.1 'Furi kodomo', var(--sans); letter-spacing: -0.04em; white-space: nowrap; }
+  .furi .fu-crossed { position: relative; }
+  .fu-crossed s { text-decoration: line-through var(--fu-kid) 2px; }
+  .fu-note { display: block; color: var(--fu-kid); font: 400 1em/1.5 'Furi kodomo', var(--sans); text-align: right; }
+  .fu-only { display: block; min-height: 44px; margin: 14px 0 0 auto; padding: 6px 18px; border: 0; border-radius: var(--r-pill); background: #dfdac8; color: var(--fu-ink); font: 700 var(--fs-sm)/1.3 var(--sans); cursor: pointer; }
+  .fu-slip { margin-top: 18px; }
+  .furi .fu-cut { display: flex; align-items: center; gap: 12px; margin-inline: calc(-1 * clamp(16px, 5vw, 52px)); font-size: 0.72em; }
+  .fu-cut::before, .fu-cut::after { content: ''; flex: 1; border-top: 2px dashed currentColor; }
+  .furi .fu-from { margin-top: 14px; font-size: 0.8em; line-height: 2; }
+  .fu-kid { color: var(--fu-kid); font: 400 1.25em/1 'Furi kodomo', var(--sans); }
+  .fu-pen { color: var(--fu-pen); font: 600 1.25em/1 'Furi haha', var(--sans); }
+  .furi .fu-choices { display: flex; gap: 40px; margin-top: 16px; padding-left: 14px; line-height: 2.5; font-weight: 700; }
+  .fu-choices > span { position: relative; padding: 0 6px; }
+  .fu-choices .is-ringed::before { content: ''; position: absolute; inset: -9px -14px -3px; border: 3px solid var(--fu-pen); border-radius: 52% 48% 55% 45% / 48% 56% 44% 52%; rotate: -3deg; }
+  .fu-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .furi .fu-reply { margin-top: 12px; color: var(--fu-pen); font: 600 1.2em/1.8 'Furi haha', var(--sans); }
+  .furi .fu-reply:has(ruby) { line-height: 2.4; }
+  .furi .fu-reply rt { color: var(--fu-pen); font: 600 0.72em/1.1 'Furi haha', var(--sans); }
+  .furi .fu-end { text-align: center; font: 700 1em/2 var(--sans); }
+
+  /* Only what somebody hears who reads the kana: the kana take the place of the words under them. */
+  .is-kana :is(.fu-text, .fu-choices, .fu-reply) .fu-kanji, .is-kana .fu-crossed s { display: none; }
+  .is-kana ruby { display: inline; }
+  .is-kana ruby rt { display: inline; font-size: 1.04em; line-height: inherit; white-space: normal; }
+  .is-kana .fu-note { text-align: left; }
+</style>

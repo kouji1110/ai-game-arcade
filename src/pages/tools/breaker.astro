@@ -18,7 +18,7 @@ const first = SCENES[0]!;
       <header class="bk-head">
         <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
         <h1>{tool.title}</h1>
-        <div class="bk-amps" role="group" aria-label="契約のアンペア">
+        <div class="bk-amps" id="bk-amps" role="group" aria-label="契約のアンペア">
           <span>うちの契約 <a href="#bk-doko">どこで分かる？</a></span>
           {CONTRACTS.map((a) => <button type="button" data-bk-amp={a} aria-pressed={a === first.amp ? 'true' : 'false'}>{a}A</button>)}
         </div>
@@ -58,7 +58,8 @@ const first = SCENES[0]!;
           {SCENES.map((s, i) => <button type="button" data-bk-scene={i}>{s.name}</button>)}
         </div>
         <button type="button" data-bk-order>使いたいものから順番を出す</button>
-        <label class="bk-own"><input type="checkbox" data-bk-own />レンジだけ別のコンセント（専用の回路）</label>
+        <label class="bk-own"><input type="checkbox" data-bk-own />レンジだけ専用の回路（分電盤に「レンジ」のスイッチがある家）</label>
+        <a class="bk-label" href="#bk-uchi">家電の数字をうちのものにする</a>
       </div>
     </section>
 
@@ -78,6 +79,27 @@ const first = SCENES[0]!;
       </div>
     </section>
 
+    <section class="bk-uchi" id="bk-uchi" aria-labelledby="bk-uchi-title">
+      <div>
+        <h2 id="bk-uchi-title">うちの家電の数字</h2>
+        <p>うらや底のラベルの「消費電力」を入れると、上の家がうちの家電になります。分かるものだけでかまいません。レンジは「500W」「600W」の出力ではなく、「消費電力」のほうです。</p>
+        <ul>
+          {DEVICES.map((d) => (
+            <li>
+              <label for={`bk-w-${d.id}`}>{d.full ?? d.name}</label>
+              <input id={`bk-w-${d.id}`} type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder={String(Math.round(d.amp * 100))} data-bk-watt={d.id} />
+              <span>W</span>
+              <output for={`bk-w-${d.id}`} data-bk-ampere={d.id}>{d.amp}A</output>
+            </li>
+          ))}
+        </ul>
+        <div class="bk-uchi-foot">
+          <a class="btn" href="#bk-amps">家で試す</a>
+          <button type="button" data-bk-usual hidden>もとの目安にもどす</button>
+        </div>
+      </div>
+    </section>
+
     <ToolSheet slug="breaker" joined>
       <h2>ブレーカーは2種類あります</h2>
       <p>1つは家全体のぶん。契約のアンペアをこえると、家じゅうが消えます。もう1つは部屋ごとの20A。台所でレンジとケトルをいっしょに使うと、契約が60Aでも台所だけ消えることがあります。</p>
@@ -85,10 +107,10 @@ const first = SCENES[0]!;
       <p>毎月の検針票か、電力会社のマイページに「ご契約 30A」のように出ています。分電盤のいちばん左の大きなスイッチに書いてある家もあります。</p>
       <p>関西・中国・四国・沖縄の電力会社には、アンペアで決める契約がないのがふつうです。分電盤のいちばん大きいスイッチに書いてある数字で試してください。</p>
       <h2>気をつけること</h2>
-      <p>数字はよくある大きさの家電の目安です。本当の数字は、うらのラベルの「W」を100で割ると出ます。1200Wなら12Aです。エアコンは動きはじめだけ、この3倍ほど使うことがあります。</p>
+      <p>家電の数字は、入れるまではよくある大きさの目安です。ラベルの「W」を100で割ると「A」になります。1200Wなら12Aです。合計には、照明やルーターのぶんとして1.5Aを足してあります。エアコンは動きはじめだけ、この3倍ほど使うことがあります。</p>
       <p>少しこえただけなら、何分かもつこともあります。もったから大丈夫、ではありません。延長コードは、つないだもの全部で15A（1500W）までです。</p>
       <p>何も足していないのに落ちるとき、上げてもすぐ落ちるときは、使いすぎではなく漏電かもしれません。上げ直さずに、電力会社か電気工事の店に見てもらってください。</p>
-      <p>えらんだアンペアだけをこのブラウザが覚えます。どこにも送りません。このツールは{tool.aiTools.join('と')}が作りました。</p>
+      <p>えらんだアンペアと入れた家電の数字を、このブラウザだけが覚えます。どこにも送りません。このツールは{tool.aiTools.join('と')}が作りました。</p>
     </ToolSheet>
   </div>
 

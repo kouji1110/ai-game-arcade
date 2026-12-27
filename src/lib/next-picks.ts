@@ -168,6 +168,7 @@ export const CURATED: Record<Ref, Ref[]> = {
   'art:machi-1440': ['art:madogawa-no-seki', 'game:onaji-toshi', 'story:san-jikan-oki'],
   'art:yakan-kara': ['game:kairanban', 'art:koori-no-shita', 'story:teiin-9mei'],
   'art:awase-kagami': ['game:ato-go-miri', 'art:mizutamari', 'story:shogatsu-ni-itte'],
+  'story:furigana-wa-boku': ['story:tate-wa-otto', 'story:jimaku-wa-jidou', 'game:tateyomi'],
   'story:shogatsu-ni-itte': ['story:kido-san-no-seki', 'game:ore-nara-mahjong', 'art:awase-kagami'],
   'art:mizutamari': ['game:ippo-juunen', 'art:jimen-no-danmen', 'art:furitsumoru'],
   'tool:fukubukuro': ['game:uri-nokori', 'tool:atete', 'game:otta-dake'],

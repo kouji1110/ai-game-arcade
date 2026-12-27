@@ -1,7 +1,9 @@
 /** いま押したらブレーカーは落ちる？ (/tools/breaker/). Sums: src/lib/breaker.ts; pictures: src/lib/breaker-art.ts. */
-import { CONTRACTS, DEVICES, ROOMS, SCENES, cue, deviceOf, minutes, names, plan, planText, sooner, stopOne, total, trip, type House, type Plan, type Room, type Trip } from '../lib/breaker';
+import { CONTRACTS, DEVICES, ROOMS, ROOM_AMP, roomLoad, SCENES, cue, deviceOf, minutes, names, plan, planText, sooner, stopOne, total, trip, wattsOf, ampOf, ownOf, type House, type Plan, type Room, type Trip } from '../lib/breaker';
 
 const KEY = 'tool:breaker:amp';
+/** Watts off the labels at home, by device. */
+const OWN = 'tool:breaker:own';
 
 /** What somebody says when this stops. The room's own line comes when nothing of theirs was running. */
 const LOST: Readonly<Record<string, string>> = {
@@ -21,10 +23,14 @@ export function initBreaker(signal: AbortSignal): void {
   const $ = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-bk-${name}]`)!;
   const all = <T extends HTMLElement>(name: string) => [...root.querySelectorAll<T>(`[data-bk-${name}]`)];
   const house: House = { amp: SCENES[0]!.amp, rangeAlone: false };
+  let watts: Record<string, number> = {};
   try {
     const kept = Number(localStorage.getItem(KEY));
     if ((CONTRACTS as readonly number[]).includes(kept)) house.amp = kept;
+    watts = ownOf(localStorage.getItem(OWN));
   } catch { /* the usual one, then */ }
+  const inAmps = () => { house.own = Object.fromEntries(Object.entries(watts).map(([id, w]) => [id, Math.round(w / 10) / 10])); };
+  inAmps();
   const on = new Set<string>(SCENES[0]!.on);
   let last = '';
   let dark: Trip | null = null;
@@ -51,7 +57,7 @@ export function initBreaker(signal: AbortSignal): void {
   }
 
   function meter() {
-    const sum = total(on);
+    const sum = total(on, house);
     const box = $('meter');
     box.classList.toggle('is-dark', dark !== null);
     $('sum').textContent = `${dark ? dark.load : sum}A`;
@@ -68,9 +74,12 @@ export function initBreaker(signal: AbortSignal): void {
       $('order').hidden = timed.length === 0;
       return;
     }
-    const bad = DEVICES.filter((d) => !on.has(d.id) && trip([...on, d.id], house)).toSorted((a, b) => a.amp - b.amp);
+    const bad = DEVICES.filter((d) => !on.has(d.id) && trip([...on, d.id], house));
     const room = Math.round((house.amp - sum) * 10) / 10;
-    tell.textContent = bad.length === 0 ? `✓は使っているもの。あと${room}A。1つ足すだけなら、どれでも大丈夫。` : `✓は使っているもの。あと${room}A。赤い「落ちる」を押すと、まっくら。`;
+    // The number for the house looks like plenty while a room is nearly full: say which, and how much it has left.
+    const full = ROOMS.find((r) => bad.some((d) => trip([...on, d.id], house)!.where === r.id) && roomLoad(on, r.id, house) > 0);
+    const least = full ? `${full.name}だけは${ROOM_AMP}Aまでで、あと${Math.round((ROOM_AMP - roomLoad(on, full.id, house)) * 10) / 10}A。` : '';
+    tell.textContent = bad.length === 0 ? `✓は使っているもの。あと${room}A。1つ足すだけなら、どれでも大丈夫。` : `✓は使っているもの。あと${room}A。${least}赤い「落ちる」を押すと、まっくら。`;
   }
 
   function draw() {
@@ -81,7 +90,7 @@ export function initBreaker(signal: AbortSignal): void {
       b.setAttribute('aria-pressed', String(runs));
       b.classList.toggle('is-running', runs && !isDark(d.room));
       b.classList.toggle('is-danger', danger);
-      b.querySelector('[data-bk-tag]')!.textContent = danger ? '落ちる' : `${runs ? '✓' : ''}${d.amp}A`;
+      b.querySelector('[data-bk-tag]')!.textContent = danger ? '落ちる' : `${runs ? '✓' : ''}${ampOf(d.id, house)}A`;
       b.disabled = dark !== null;
     }
     for (const b of all('amp')) b.setAttribute('aria-pressed', String(Number(b.dataset.bkAmp) === house.amp));
@@ -101,7 +110,7 @@ export function initBreaker(signal: AbortSignal): void {
     if (last && on.has(last)) on.delete(last);
     // A smaller contract or a scene may leave more than one thing too many.
     while (trip(on, house)) {
-      const most = [...on].map(deviceOf).filter((d) => !d.keep).toSorted((a, b) => b.amp - a.amp)[0];
+      const most = [...on].map(deviceOf).filter((d) => !d.keep).toSorted((a, b) => ampOf(b.id, house) - ampOf(a.id, house))[0];
       if (!most) break;
       on.delete(most.id);
     }
@@ -193,6 +202,43 @@ export function initBreaker(signal: AbortSignal): void {
     if (!$('plan').hidden) showPlan();
   }, { signal });
 
+  /** What each label says, a line a device: an empty field is the usual size. */
+  const again = () => {
+    inAmps();
+    try {
+      if (Object.keys(watts).length) localStorage.setItem(OWN, JSON.stringify(watts));
+      else localStorage.removeItem(OWN);
+    } catch { /* only for this visit */ }
+    for (const el of all<HTMLOutputElement>('ampere')) el.textContent = `${ampOf(el.dataset.bkAmpere!, house)}A`;
+    $('usual').hidden = Object.keys(watts).length === 0;
+    if (dark) dark = null;
+    // Numbers that are too much for what runs now switch things off here, not with a bang behind the visitor's back.
+    last = '';
+    while (trip(on, house)) {
+      const most = [...on].map(deviceOf).filter((d) => !d.keep).toSorted((a, b) => ampOf(b.id, house) - ampOf(a.id, house))[0];
+      if (!most) break;
+      on.delete(most.id);
+    }
+    check();
+    if (!$('plan').hidden) showPlan();
+  };
+  for (const el of all<HTMLInputElement>('watt')) {
+    const id = el.dataset.bkWatt!;
+    if (watts[id]) el.value = String(watts[id]);
+    el.addEventListener('input', () => {
+      const w = wattsOf(el.value);
+      el.setAttribute('aria-invalid', String(el.value.trim() !== '' && w === null));
+      if (w === null) delete watts[id];
+      else watts[id] = w;
+      again();
+    }, { signal });
+  }
+  $('usual').addEventListener('click', () => {
+    watts = {};
+    for (const el of all<HTMLInputElement>('watt')) { el.value = ''; el.setAttribute('aria-invalid', 'false'); }
+    again();
+  }, { signal });
+
   async function send() {
     if (!made) return;
     const text = planText(made, house);
@@ -205,5 +251,6 @@ export function initBreaker(signal: AbortSignal): void {
     }
   }
 
-  check();
+  if (Object.keys(watts).length) again();
+  else check();
 }

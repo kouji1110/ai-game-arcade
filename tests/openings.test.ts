@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { furiganaText } from '../src/lib/furigana';
 import { OPENINGS, columnPieces, inkOn, openingOf } from '../src/lib/openings';
 
 const dir = 'src/content/stories/';
@@ -15,7 +16,7 @@ describe('立ち読み', () => {
   it('quotes the story itself, from its first pages, in order', () => {
     for (const { id, lines } of OPENINGS) {
       expect(lines.join('').length, id).toBeLessThanOrEqual(72);
-      const body = bodyOf(id);
+      const body = furiganaText(bodyOf(id));
       if (!body.trim()) continue; // a story in pictures only
       let from = 0;
       for (const line of lines) {

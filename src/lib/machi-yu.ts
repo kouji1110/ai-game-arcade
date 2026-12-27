@@ -11,8 +11,8 @@ import { GLOW, INK, at, circ, land, light, lights, line, path, put, rect, words 
 import { boot } from './machi-shiwa';
 import { YU_TIMES } from './yu-hours';
 
-type Empty = 'ahiru' | 'oke' | 'gyunyu' | 'daruma' | 'taijuu';
-export const FREE: readonly (readonly [number, number, Empty])[] = [[362, 196, 'daruma'], [1082, 196, 'gyunyu'], [600, 456, 'oke'], [1082, 456, 'ahiru'], [1320, 456, 'taijuu']];
+type Empty = 'ahiru' | 'oke' | 'gyunyu' | 'taijuu';
+export const FREE: readonly (readonly [number, number, Empty])[] = [[1082, 196, 'gyunyu'], [600, 456, 'oke'], [1082, 456, 'ahiru'], [1320, 456, 'taijuu']];
 
 const ROCK = '#533f42';
 const WALL = '#9c5661';
@@ -123,11 +123,6 @@ const board = (x: number, y: number) => put(line(`M${x} ${y}v-18`, '#5b3a2a', 5)
 const tub = (x: number, y: number, w: number, h: number) =>
   path(`M${x - w / 2} ${y - h}h${w}l-6 ${h}h${12 - w}Z`, WOOD) + line(Array.from({ length: 4 }, (_, i) => `M${x - w / 2 + (w / 5) * (i + 1)} ${y - h + 6}v${h - 8}`).join(''), '#a97440', 2) + rect(x - w / 2 + 2, y - h * 0.62, w - 4, 6, '#d9b14a') + oval(x, y - h, w / 2, 7, WATER);
 const EMPTY: Record<Empty, (x: number, y: number) => void> = {
-  daruma(x, y) {
-    put(path(`M${x - 46} ${y - 34}q-4-50 26-50t26 50Z`, RED) + oval(x - 20, y - 54, 17, 14, CREAM) + circ(x - 27, y - 55, 4, INK) + `<circle cx="${x - 13}" cy="${y - 55}" r="4" fill="none" stroke="${INK}" stroke-width="2"/>` + rect(x - 32, y - 92, 24, 9, CREAM, 3));
-    put(tub(x - 20, y, 92, 34));
-    board(x + 56, y);
-  },
   gyunyu(x, y) {
     put(rect(x - 60, y - 92, 76, 92, '#e4e9ea', 5) + rect(x - 53, y - 72, 62, 64, '#5d8fa3', 3) + words(x - 22, y - 77, '牛乳', 14, INK));
     for (let i = 0; i < 6; i++) { const [bx, by] = [x - 43 + (i % 3) * 21, y - 44 + Math.floor(i / 3) * 31]; put(path(`M${bx - 6} ${by}v-13l3-6v-4h6v4l3 6v13Z`, i === 4 ? '#c9935a' : CREAM) + rect(bx - 4, by - 26, 8, 4, i % 2 ? RED : '#4a7fb5')); }
@@ -158,6 +153,13 @@ function fuku(x: number, y: number) {
   put(path(`M${x - 52} ${y - 68}H${x + 52}L${x + 60} ${y}H${x - 60}Z`, '#cf3f2b') + path(`M${x - 52} ${y - 68}h16l-6 68h-18ZM${x + 52} ${y - 68}h-16l6 68h18Z`, '#97291a'));
   put(circ(x - 18, y - 48, 8, CREAM) + circ(x + 18, y - 48, 8, CREAM) + circ(x - 16, y - 47, 4, INK) + circ(x + 20, y - 47, 4, INK) + path(`M${x - 24} ${y}v-14q0-18 24-18t24 18v14Z`, INK));
   lights.push(path(`M${x - 18} ${y}v-13q0-13 18-13t18 13v13Z`, GLOW));
+}
+/** ふりがなは、ぼくがつけました: a school, and what somebody has written over the word on its board. */
+function gakkou(x: number, y: number) {
+  put(rect(x - 70, y - 56, 140, 57, '#b9d532') + rect(x - 76, y - 62, 152, 9, INK, 2));
+  for (const d of [-60, -36, 20, 44]) { put(rect(x + d, y - 34, 17, 17, '#4a5a6a', 1)); light(x + d, y - 34, 17, 17); }
+  put(rect(x - 12, y - 32, 24, 33, DARK, 2) + rect(x - 34, y - 98, 68, 44, CREAM, 3) + words(x, y - 60, '学校', 27, INK) + words(x, y - 85, 'うち', 13, '#1746c9'));
+  light(x - 9, y - 28, 18, 28);
 }
 /** 予告状を作る: walls of newspaper out of which letters have been cut; the lamp shines through the holes. */
 function shinbunshi(x: number, y: number) {
@@ -223,7 +225,7 @@ export function drawYu() {
     lights.push(circ(x, y + 24, 22, '#ffd98a55') + rect(x - 9, y + 16, 18, 10, '#ffe9ae', 4));
   }
   for (const [ref, x, y, draw] of [
-    ['page:tools/fukubukuro/', 122, 196, fuku], ['page:damashie/medameshi/', 600, 196, shiryoku], ['page:tools/yokokujou/', 842, 196, shinbunshi], ['page:lab/amidakuji/', 1320, 196, amida],
+    ['page:tools/fukubukuro/', 122, 196, fuku], ['story:furigana-wa-boku', 362, 196, gakkou], ['page:damashie/medameshi/', 600, 196, shiryoku], ['page:tools/yokokujou/', 842, 196, shinbunshi], ['page:lab/amidakuji/', 1320, 196, amida],
     ['page:lab/nengajo/', 122, 456, mukai], ['page:lab/kazoe-aruki/', 362, 456, aruki], ['page:lab/harigane/', 842, 456, harigane],
   ] as const) {
     at(ref);

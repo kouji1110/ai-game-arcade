@@ -1,0 +1,8 @@
+---
+/** Words with the kana somebody wrote over them (src/lib/furigana.ts). */
+import type { Bit } from '../lib/furigana';
+
+const { bits } = Astro.props as { bits: readonly Bit[] };
+---
+
+{bits.map((b) => (b.kana ? <ruby><span class="fu-kanji">{b.text}</span><rt>{b.kana}</rt></ruby> : b.text))}

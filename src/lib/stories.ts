@@ -1,4 +1,5 @@
 import { flyerText } from './flyer';
+import { furiganaText } from './furigana';
 import { interpText } from './interp';
 import { roboText } from './robo';
 import { seatsText } from './seats';
@@ -45,10 +46,10 @@ export function readingMinutes(chars: number): number {
 
 /** How long a story takes and how much there is of it: letters, or pictures (about nine seconds each). */
 /** Some stories write who speaks before every line: what takes that away. */
-export const wordsOf = (d: { onair?: boolean; flyer?: boolean; interp?: boolean; treaty?: boolean; robo?: boolean; seats?: boolean; shogi?: boolean }): ((body: string) => string) =>
-  d.onair ? onAirText : d.flyer ? flyerText : d.interp ? interpText : d.treaty ? treatyText : d.robo ? roboText : d.seats ? seatsText : d.shogi ? shogiText : (body) => body;
+export const wordsOf = (d: { onair?: boolean; flyer?: boolean; interp?: boolean; treaty?: boolean; robo?: boolean; seats?: boolean; shogi?: boolean; furigana?: boolean }): ((body: string) => string) =>
+  d.onair ? onAirText : d.flyer ? flyerText : d.interp ? interpText : d.treaty ? treatyText : d.robo ? roboText : d.seats ? seatsText : d.shogi ? shogiText : d.furigana ? furiganaText : (body) => body;
 
-export function storyLength(story: { body?: string; data: { pad?: boolean; relay?: boolean; cross?: boolean; plans?: boolean; onair?: boolean; flyer?: boolean; interp?: boolean; treaty?: boolean; robo?: boolean; seats?: boolean; shogi?: boolean; pictures?: readonly string[]; shrink?: { gone: readonly number[] }; stairs?: unknown } }): { minutes: number; amount: string } {
+export function storyLength(story: { body?: string; data: { pad?: boolean; relay?: boolean; cross?: boolean; plans?: boolean; onair?: boolean; flyer?: boolean; interp?: boolean; treaty?: boolean; robo?: boolean; seats?: boolean; shogi?: boolean; furigana?: boolean; pictures?: readonly string[]; shrink?: { gone: readonly number[] }; stairs?: unknown } }): { minutes: number; amount: string } {
   const pictures = story.data.pictures?.length;
   if (pictures) return { minutes: Math.max(1, Math.round((pictures * 9) / 60)), amount: `絵${pictures}枚` };
   // Read as many times as it has lines, a little slower than prose.
@@ -69,6 +70,9 @@ export function storyLength(story: { body?: string; data: { pad?: boolean; relay
   // Every New Year has a move to look at, and a stretch of the page to go down.
   const moves = story.data.shogi && (story.body ?? '').split(/^## /m).length - 1;
   if (moves) return { minutes: Math.max(1, Math.round((moves * 14) / 60)), amount: `正月${moves}回` };
+  // Every letter is read twice: as it is printed, and as she hears it.
+  const letters = story.data.furigana && (story.body ?? '').split(/^## /m).length - 1;
+  if (letters) return { minutes: Math.max(1, Math.round((letters * 30) / 60)), amount: `おたより${letters}通` };
   // The maps are half of what it says.
   const runs = story.data.robo && (story.body ?? '').split(/^## /m).length - 1;
   if (runs) return { minutes: Math.max(1, Math.round((runs * 18) / 60)), amount: `地図${runs}枚` };

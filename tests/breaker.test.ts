@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEVICES, ROOM_AMP, SCENES, deviceOf, plan, planText, roomLoad, sooner, stopOne, total, trip, type House, type Job } from '../src/lib/breaker';
+import { ownOf, wattsOf, DEVICES, ROOM_AMP, SCENES, deviceOf, plan, planText, roomLoad, sooner, stopOne, total, trip, type House, type Job } from '../src/lib/breaker';
 
 const home: House = { amp: 30, rangeAlone: false };
 const job = (id: string): Job => ({ id, min: deviceOf(id).min! });
@@ -13,6 +13,18 @@ describe('いま押したらブレーカーは落ちる？', () => {
     expect(trip(['range', 'kettle'], { ...home, amp: 60 })).toEqual({ where: 'daidokoro', load: 27, limit: ROOM_AMP });
     expect(trip(['range', 'kettle'], { amp: 60, rangeAlone: true })).toBeNull();
     expect(roomLoad(['eakon', 'kotatsu'], 'ima', home)).toBe(5);
+  });
+
+  it('reckons with the labels at home where somebody has copied them', () => {
+    expect(['1200', '１２００Ｗ', '1,200 w', '', '0', '9000', 'abc'].map(wattsOf)).toEqual([1200, 1200, 1200, null, null, null, null]);
+    expect(ownOf('{"kettle":900,"range":"x","tv":1,"nobody":500}')).toEqual({ kettle: 900 });
+    expect(ownOf('[broken')).toEqual({});
+    expect(ownOf(null)).toEqual({});
+    const small = { ...home, amp: 60, own: { kettle: 4.5 } };
+    expect(total(['reizoko', 'kettle'], small)).toBe(8.5);
+    expect(trip(['range', 'kettle'], small)).toBeNull();
+    expect(plan([job('range'), job('kettle')], [], small)!.length).toBe(5);
+    expect(plan([job('range'), job('kettle')], [], { ...home, amp: 60 })!.length).toBe(10);
   });
 
   it('names what is enough to switch off, never the refrigerator', () => {

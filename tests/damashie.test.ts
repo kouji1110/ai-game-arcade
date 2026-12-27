@@ -2,6 +2,7 @@ import { existsSync, statSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { BALL, DARK, DRAW, PAN_FILE, ROAD, onRoad } from '../src/lib/damashie/draw';
 import { OFF, SIGN, STRINGS } from '../src/lib/damashie/tako';
+import { GRID, coveredAt, slidAt, still } from '../src/lib/damashie/kame';
 import { TOU, rightAt } from '../src/lib/damashie/tou';
 import { MARI, mariAt, stripesAt } from '../src/lib/damashie/mari';
 import { TRICKS, damashiePath, trickOf } from '../src/lib/damashie/list';
@@ -42,6 +43,17 @@ describe('だまし絵', () => {
     const own = calls.slice(1);
     expect(from).toEqual([TOU.x, rightAt(0)]);
     expect(own.slice(0, own.length / 2)).toEqual(own.slice(own.length / 2));
+  });
+  it('never moves the tortoise, only the bars before it', () => {
+    // The picture is not told the time; the grille leaves one strip of five open and comes round again.
+    expect(still).toHaveLength(1);
+    const bars = (t: number) => { const { c, fills } = paper(); const under = paper(); still(under.c); DRAW.kame!(c, 0, t); return fills.slice(under.fills.length); };
+    const [a, b] = [bars(0), bars(0.05)];
+    expect(a.every((r) => r.w === GRID.slit * (GRID.n - 1) && r.h === 750)).toBe(true);
+    expect(b[0]!.x - a[0]!.x).toBeCloseTo(slidAt(0.05));
+    expect(a[1]!.x - a[0]!.x).toBe(GRID.slit * GRID.n);
+    expect([coveredAt(0), coveredAt(1)]).toEqual([750, 0]);
+    expect(bars(1).length).toBeGreaterThan(39);
   });
   it('runs the string of the boy straight to the red kite, and hides where the other one begins', () => {
     const { red, blue } = STRINGS;
