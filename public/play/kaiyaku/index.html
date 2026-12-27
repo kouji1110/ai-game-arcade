@@ -819,6 +819,7 @@
       }
     </style>
     <link rel="stylesheet" href="yume.css" />
+    <link rel="stylesheet" href="denwa.css" />
     <link rel="stylesheet" href="kakusu.css" />
     <link rel="stylesheet" href="poster.css" />
     <link rel="stylesheet" href="title.css" />
@@ -836,12 +837,13 @@
       <section class="poster hung in-middle walls" id="title" aria-label="はじめの画面" style="--sheet: #fff3e3; --sheet-btn: #f6dfc3; --sheet-ink: #0f1014; --wall-l: linear-gradient(#fff3e3 0% 66.7%, #fec7d2 66.7% 68.3%, #fe93aa 68.3% 70%, #fd597d 70% 85.8%, #d34466 85.8% 88.3%, #e2bdad 88.3% 90%, #fdf0df 90% 94.2%, #f7dcbf 94.2% 100%); --wall-r: linear-gradient(#fff3e3 0% 66.3%, #feabbc 66.3% 68.3%, #fe5a7e 68.3% 85%, #d74466 85% 88.3%, #e0b8aa 88.3% 89.6%, #fbeedd 89.6% 94.2%, #f7dcbf 94.2% 100%); --menu-up: 40vh">
         <div class="poster-head">
           <h1 tabindex="-1">解約ボタンは<br />どこですか</h1>
-          <p>2つのサービスをやめたい。<br />ボタンが逃げる。</p>
+          <p>3つのサービスをやめたい。<br />ボタンが逃げる。</p>
         </div>
         <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
         <div class="poster-menu">
           <button class="poster-btn main" data-act="start" data-svc="yomi" aria-label="よみ放題＋を解約しに行く" aria-describedby="recYomi"><b>1社目 よみ放題＋</b><span id="recYomi"></span></button>
           <button class="poster-btn" data-act="start" data-svc="yume" aria-label="ゆめの定期便を解約しに行く" aria-describedby="recYume"><b>2社目 ゆめの定期便</b><span id="recYume"></span></button>
+          <button class="poster-btn" data-act="start" data-svc="denwa" aria-label="あんしんパックを解約しに行く" aria-describedby="recDenwa"><b>3社目 あんしんパック</b><span id="recDenwa"></span></button>
           <button class="poster-btn" data-act="kkOpen" aria-label="出口をかくす係になる" aria-describedby="recKk"><b>出口をかくす係になる</b><span id="recKk"></span></button>
           <div class="poster-row">
             <button class="poster-link" id="goHelp">遊び方</button>
@@ -857,6 +859,8 @@
             <dd>本が読み放題。やさしそうなボタンがたくさんあります。</dd>
             <dt><span>ゆめの定期便</span><span>¥600</span></dt>
             <dd>毎晩1本、夢がとどきます。さめるまでが解約です。</dd>
+            <dt><span>あんしんパック</span><span>¥550</span></dt>
+            <dd>解約は、電話だけです。声の言う番号を押します。</dd>
             <dt><span>出口をかくす係</span><span>6日間</span></dt>
             <dd>こんどは、あなたが解約しにくい画面を作ります。作った画面は友だちに送れます。</dd>
           </dl>
@@ -883,6 +887,8 @@
         const s = Math.min(window.innerWidth / W, window.innerHeight / H);
         // Tall phones: use the height instead of leaving bands above and below.
         stage.style.height = Math.min(1320, Math.max(H, Math.floor(window.innerHeight / s))) + 'px';
+        stage.classList.toggle('low', stage.offsetHeight < 940);
+        stage.classList.toggle('tall', stage.offsetHeight >= 1120);
         stage.style.transform = 'scale(' + s + ')';
       }
       window.addEventListener('resize', fit);
@@ -919,10 +925,10 @@
       ];
 
       // ---- state ----
-      let svc = 'yomi'; // which service is being cancelled: yomi | yume (yume.js)
-      const home = () => (svc === 'yume' ? 'y-home' : 'mypage');
-      const patterns = () => (svc === 'yume' ? YUME_PATTERNS : PATTERNS);
-      const keyOf = (k) => (svc === 'yume' ? 'yume-' + k : k); // each service keeps its own record
+      let svc = 'yomi'; // which service is being cancelled: yomi | yume (yume.js) | denwa (denwa.js)
+      const home = () => ({ yume: 'y-home', denwa: 'd-home' })[svc] || 'mypage';
+      const patterns = () => ({ yume: YUME_PATTERNS, denwa: DENWA_PATTERNS })[svc] || PATTERNS;
+      const keyOf = (k) => (svc === 'yomi' ? k : svc + '-' + k); // each service keeps its own record
       let state = 'title'; // title | play | done
       let screen = 'mypage';
       let t0 = 0;
@@ -1018,7 +1024,7 @@
       }
       function advance() {
         idx++;
-        go(idx < deck.length ? deck[idx] : svc === 'yume' ? 'asa' : 'fakeend');
+        go(idx < deck.length ? deck[idx] : { yume: 'asa', denwa: 'd-owari' }[svc] || 'fakeend');
       }
       // Build one round from a seed. Same seed, same round.
       function buildRound(n) {
@@ -1048,10 +1054,10 @@
         backs++;
         closeModal();
         // 眠りのほうは、1つ前へ。最初からでは、同じ5つの確認をまた全部やることになる
-        const back = svc === 'yume' && idx > 0;
+        const back = svc !== 'yomi' && idx > 0;
         if (back) idx--;
         go(back ? deck[idx] : home());
-        toast(msg + (back ? '　（1つ前に戻されました）' : svc === 'yume' ? '　（はじめの画面に戻されました）' : '　（マイページに戻されました）'), true);
+        toast(msg + (back ? '　（1つ前に戻されました）' : svc !== 'yomi' ? '　（はじめの画面に戻されました）' : '　（マイページに戻されました）'), true);
       }
 
       function tick() {
@@ -1232,11 +1238,12 @@
       function go(name) {
         clearTimers();
         screen = name;
-        page.innerHTML = (svc === 'yume' ? YUME_SCREENS : SCREENS)[name]();
+        page.innerHTML = ({ yume: YUME_SCREENS, denwa: DENWA_SCREENS }[svc] || SCREENS)[name]();
         page.scrollTop = 0;
         const h = page.querySelector('h1');
         if (h) h.focus({ preventScroll: true });
         if (svc === 'yume') return yumeEnter(name);
+        if (svc === 'denwa') return denwaEnter(name);
         if (name === 'mypage') {
           meet('exit');
           meet('gold');
@@ -1454,7 +1461,7 @@
             return toast('お休みプラン（月 ¥100）にしました。解約ではありません。', true);
           case 'begin':
             idx = -1;
-            return advance();
+            return svc === 'denwa' ? go('d-menu') : advance();
           case 'advance':
             return advance();
           case 'phoneCall':
@@ -1515,7 +1522,8 @@
           case 'toTitle':
             return showTitle();
           default:
-            return a.startsWith('kk') ? kkAct(a, el) : yumeAct(a, el);
+            if (a === 'tomo' && !tomo) return;
+            return a.startsWith('kk') ? kkAct(a, el) : a === 'tomo' ? start(tomo.svc, tomo) : svc === 'denwa' ? denwaAct(a, el) : yumeAct(a, el);
         }
       }
       document.addEventListener('click', (e) => {
@@ -1537,6 +1545,9 @@
         } else if (k === ' ' && !onControl) {
           e.preventDefault();
           scroller.scrollBy({ top: e.shiftKey ? -600 : 600 });
+        } else if (state === 'play' && svc === 'denwa' && !e.repeat && /^[0-9*#]$/.test(k) && page.querySelector('.d-keys:not([hidden])')) {
+          e.preventDefault();
+          dPress(k);
         } else if (k === 'Escape') {
           if (!rules.hidden) closeRules();
           else if (!modal.hidden && screen === 'urgency') act('closeUrgency');
@@ -1555,7 +1566,7 @@
       // The rules come up once, before a person's first round.
       function rulesSeen() {
         if (load('rules', 0)) return true;
-        return !!(load('best', null) || load('yume-best', null) || load('seen', null) || load('yume-seen', null));
+        return !!(load('best', null) || load('yume-best', null) || load('denwa-best', null) || load('seen', null) || load('yume-seen', null));
       }
       function openRules(which) {
         pending = which || null;
@@ -1599,18 +1610,52 @@
         app.dataset.screen = 'title';
         document.getElementById('recYomi').textContent = bestText('best') || '¥980';
         document.getElementById('recYume').textContent = bestText('yume-best') || '¥600';
+        document.getElementById('recDenwa').textContent = bestText('denwa-best') || '¥550・電話だけ';
         document.getElementById('recKk').textContent = kkTitleText();
         titleEl.querySelector('h1').focus({ preventScroll: true });
       }
-      function start(which) {
-        svc = which === 'yume' ? 'yume' : 'yomi';
+      /** 友だちの1回: 同じ番号なら、同じ手口が同じ順番で出る。言葉は入らない（会社・番号・秒・増えた月額） */
+      const TOMO_KEY = '#kaiyaku-dekiru=';
+      const SVCS = ['yomi', 'yume', 'denwa'];
+      const SVC_NAME = { yomi: 'よみ放題＋', yume: 'ゆめの定期便', denwa: 'あんしんパック' };
+      let tomo = null; // { svc, seed, sec, yen }
+      const tomoHash = (extra) => TOMO_KEY + (SVCS.indexOf(svc) + 1) + 'n' + seed + 's' + Math.min(5999, Math.max(1, Math.round(endMs / 1000))) + 'm' + extra;
+      function tomoFrom(hash) {
+        const m = /^#kaiyaku-dekiru=([123])n(\d{1,4})s(\d{1,4})m(\d{1,4})$/.exec(String(hash || ''));
+        return m && +m[2] && +m[3] ? { svc: SVCS[m[1] - 1], seed: +m[2], sec: +m[3], yen: +m[4] } : null;
+      }
+      function tomoArrive() {
+        try {
+          tomo = tomoFrom(location.hash) || tomoFrom(parent.location.hash);
+        } catch (e) {}
+        if (!tomo) return;
+        kkShow(
+          kkBar('友だちの解約') + '<div class="kk-sheet"><h1>友だちは「' + SVC_NAME[tomo.svc] + '」を解約できました</h1><div class="vs"><div><span>かかった時間</span><b>' + fmtJa(tomo.sec * 1000) + '</b></div><div><span>うっかり増えた月額</span><b>' + yen(tomo.yen) + '</b></div></div><p>友だちと同じ画面が、同じ順番で出ます。<br>増えた月額が少ないほうの勝ち。同じなら、早いほうの勝ちです。</p><button class="kk-go" data-act="tomo">わたしも解約する</button></div>',
+          'intro',
+        );
+      }
+      /** ならべて言う。先に月額、同じなら時間 */
+      function tomoLine(extra) {
+        const sec = Math.round(endMs / 1000);
+        if (extra !== tomo.yen) return extra < tomo.yen ? '月額で、あなたの勝ち。友だちは毎月 ' + yen(tomo.yen - extra) + ' 多くはらいます。' : '月額で、友だちの勝ち。あなたは毎月 ' + yen(extra - tomo.yen) + ' 多くはらいます。';
+        if (sec === tomo.sec) return '月額も時間も、ぴったり同じ。';
+        return '月額は同じ。' + fmtJa(Math.abs(sec - tomo.sec) * 1000) + 'の差で、' + (sec < tomo.sec ? 'あなた' : '友だち') + 'の勝ち。';
+      }
+
+      function start(which, from) {
+        svc = SVCS.includes(which) ? which : 'yomi';
         state = 'play';
+        if (from) {
+          kkEl.hidden = true;
+          kkEl.innerHTML = '';
+          page.inert = false;
+        } else tomo = null;
         charges = [];
         fell = {};
         wrongExit = 0;
         backs = 0;
         chatVisits = 0;
-        seed = urlSeed || (Date.now() % 9999) + 1;
+        seed = (from && from.seed) || urlSeed || (Date.now() % 9999) + 1;
         urlSeed = 0;
         roundMet = {};
         seen = load(keyOf('seen'), []);
@@ -1619,6 +1664,9 @@
         if (svc === 'yume') {
           idx = -1;
           yumeBuild(seed);
+        } else if (svc === 'denwa') {
+          idx = -1;
+          denwaBuild(seed);
         } else buildRound(seed);
         document.getElementById('goal').textContent = svc === 'yume' ? 'さめるまで' : '解約まで';
         extraYenEl.textContent = '¥0';
@@ -1651,21 +1699,19 @@
         const better = !best || extra < best.extra || (extra === best.extra && endMs < best.ms);
         if (better) save(keyOf('best'), { ms: Math.round(endMs), extra });
         try {
-          const one = [['best', 'よみ放題'], ['yume-best', 'ゆめ']].map(([k, n]) => [n, load(k, null)]).filter((x) => x[1]);
-          const label = one.map(([n, b]) => n + ' ' + fmt(b.ms) + '（+' + yen(b.extra) + '）').join('・');
+          const one = [['best', 'よみ'], ['yume-best', 'ゆめ'], ['denwa-best', '電話']].map(([k, n]) => [n, load(k, null)]).filter((x) => x[1]);
+          const label = one.map(([n, b]) => n + ' ' + fmt(b.ms) + (b.extra ? '+' + yen(b.extra) : '')).join('・');
           localStorage.setItem('arcade:record:' + SLUG, JSON.stringify({ label: label.slice(0, 40), updatedAt: Date.now() }));
         } catch (e) {}
         const names = charges.map((c) => c.name);
         try {
+          const what = names.map((n) => n.replace(/（.*/, '')).join('、');
           const text = night
-            ? '「ゆめの定期便」を解約して、' + fmtJa(endMs) + 'で目がさめた。\n' +
-              (extra ? 'でも、今夜からもとどく夢：' + names.map((n) => n.replace(/（.*/, '')).join('、').slice(0, 90) : 'よけいな夢は、1本もとどかない。') +
-              '\nひっかかった手口 ' + nFell + ' / ' + nMet
-            : '「解約ボタンはどこですか」で、' + fmtJa(endMs) + 'かけて解約できた。\n' +
-            (extra ? 'うっかり増えた月額 ' + yen(extra) + '（' + names.join('、') + '）' : 'よけいな契約はひとつも増やさなかった。') +
-            '\nひっかかった手口 ' + nFell + ' / ' + nMet + '（No.' + seed + '）\nあなたは無傷で解約できる？';
-          kaiyakuPhoto({ night, time: fmtJa(endMs), charges, extra, nFell, nMet, backs, dreams: night ? charges.map((c) => art(yumeKey(c.name))) : [] }).then((image) => {
-            if (window.parent !== window) window.parent.postMessage(Object.assign({ type: 'arcade:result', slug: SLUG, text }, image ? { image } : {}), location.origin);
+            ? '「ゆめの定期便」を解約して、' + fmtJa(endMs) + 'で目がさめた。\n' + (extra ? 'でも、今夜からもとどく夢：' + what.slice(0, 70) : 'よけいな夢は、1本もとどかない。') + '\n同じ手口で、あなたは無傷で起きられる？'
+            : (svc === 'denwa' ? '電話でしか解約できない「あんしんパック」を、' : '月980円の読み放題を、') + fmtJa(endMs) + 'かけて解約できた。\n' +
+              (extra ? 'なのに、毎月 ' + yen(extra) + ' ふえた（' + what.slice(0, 60) + '）' : 'よけいな契約は、ひとつも増やさなかった。') + '\n同じ手口で、あなたは無傷で解約できる？';
+          kaiyakuPhoto({ night, name: svc === 'denwa' ? 'あんしんパック' : 'スタンダード', call: svc === 'denwa', time: fmtJa(endMs), charges, extra, nFell, nMet, backs, dreams: night ? charges.map((c) => art(yumeKey(c.name))) : [] }).then((image) => {
+            if (window.parent !== window) window.parent.postMessage(Object.assign({ type: 'arcade:result', slug: SLUG, text, hash: tomoHash(extra) }, image ? { image } : {}), location.origin);
           });
         } catch (e) {}
 
@@ -1676,18 +1722,20 @@
         else verdict = '解約できました。ただし、毎月 ' + yen(extra) + ' はこれからも続きます。';
 
         if (night) verdict = yumeVerdict(extra, nFell);
+        if (svc === 'denwa') verdict = denwaVerdict(extra, nFell);
         const rows =
-          '<div class="r"><span>スタンダード</span><span class="cut">解約ずみ</span></div>' +
+          '<div class="r"><span>' + (svc === 'denwa' ? 'あんしんパック' : 'スタンダード') + '</span><span class="cut">解約ずみ</span></div>' +
           (charges.length
             ? charges.map((c) => '<div class="r stay"><span>' + c.name + '</span><span>' + yen(c.yen) + '/月</span></div>').join('')
             : '<div class="r"><span>ほかの契約</span><span>なし</span></div>');
         paper.hidden = false;
         paper.innerHTML =
-          '<div class="in"><p class="kicker">' + (night ? '目がさめました（こんどは本当です）' : '解約が完了しました') + '</p><h1 class="big" tabindex="-1" style="margin-bottom:6px">' + fmtJa(endMs) + '</h1>' +
-          '<p class="verdict">' + verdict + (backs ? '<br>' + (night ? 'ねむり直した回数　' : 'マイページにもどされた回数　') + backs + ' 回' : '') + (better && best ? '<br><b>さいこう記録を更新しました。</b>' : '') + '</p>' +
+          '<div class="in"><p class="kicker">' + (night ? '目がさめました（こんどは本当です）' : svc === 'denwa' ? '電話が切れました（こんどは本当です）' : '解約が完了しました') + '</p><h1 class="big" tabindex="-1" style="margin-bottom:6px">' + fmtJa(endMs) + '</h1>' +
+          '<p class="verdict">' + verdict + (backs ? '<br>' + (night ? 'ねむり直した回数　' : svc === 'denwa' ? '電話で、前の案内に戻された回数　' : 'マイページにもどされた回数　') + backs + ' 回' : '') + (better && best ? '<br><b>さいこう記録を更新しました。</b>' : '') + '</p>' +
+          (tomo ? '<div class="vs"><div><span>友だち</span><b>' + fmtJa(tomo.sec * 1000) + '</b><span>+' + yen(tomo.yen) + '</span></div><div><span>あなた</span><b>' + fmtJa(endMs) + '</b><span>+' + yen(extra) + '</span></div><p>' + tomoLine(extra) + '</p></div>' : '') +
           (night ? yumeRows() : '<div class="receipt"><div class="h">これからのご請求（毎月）</div>' + rows + '<div class="r sum"><span>合計</span><span>' + yen(extra) + '</span></div></div>') +
-          '<div class="twin"><button class="go" data-act="again">もう一度</button><button class="go light" data-act="toTitle">' + (load(night ? 'best' : 'yume-best', null) ? 'はじめにもどる' : 'もう1社も<br>解約する') + '</button></div>' +
-          '<p class="kicker seed" style="margin-top:26px">今回の手口 ' + nMet + 'つ・No.' + seed + '</p>' +
+          '<div class="twin"><button class="go" data-act="again">もう一度</button><button class="go light" data-act="toTitle">' + (SVCS.every((v) => load(v === 'yomi' ? 'best' : v + '-best', null)) ? 'はじめにもどる' : 'ほかの会社も<br>解約する') + '</button></div>' +
+          '<p class="kicker seed" style="margin-top:26px">今回の手口 ' + nMet + 'つ</p>' +
           '<p class="metline">出会った手口 ' + nSeen + ' / ' + list.length + (nNew ? '　（今回、新しく ' + nNew + 'つ）' : '') + '</p>' +
           '<p class="kicker">ひっかかったのは ' + nFell + ' / ' + nMet + '</p><ul class="pats">' +
           list.map(([k, name, d]) => '<li' + (roundMet[k] || fell[k] ? '' : ' class="off"') + '><span class="mk ' + (fell[k] ? 'ng">×' : roundMet[k] ? 'ok">○' : 'na">－') + '</span><b>' + name + (k === 'exit' && wrongExit ? '（ちがう所を ' + wrongExit + ' 回押した）' : '') + '</b><span class="d">' + d + '</span></li>').join('') +
@@ -1698,11 +1746,13 @@
 
     </script>
     <script src="yume.js"></script>
+    <script src="denwa.js"></script>
     <script src="kakusu-logic.js"></script>
     <script src="kakusu.js"></script>
     <script>
       showTitle();
       kkArrive();
+      tomoArrive();
     </script>
   </body>
 </html>

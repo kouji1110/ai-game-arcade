@@ -62,14 +62,14 @@ function kaiyakuPhoto(r) {
         }
       });
     } else {
-      g.fillStyle = '#ff5a1f';
+      g.fillStyle = r.call ? '#0c5a50' : '#ff5a1f';
       g.fillRect(0, 0, 1280, 800);
-      t('解約に', 70, 190, 60, '#fff');
+      t(r.call ? '電話で解約' : '解約に', 70, 190, 60, '#fff');
       t(r.time, 66, 310, r.time.length > 5 ? 92 : 112, '#fff');
       t('ひっかかった手口', 70, 440, 36, '#fff');
       t(r.nFell + ' / ' + r.nMet, 68, 530, 84, '#ffe14d');
       if (r.backs) t('マイページにもどされた　' + r.backs + '回', 70, 610, 32, '#fff');
-      const rows = [['スタンダード', '解約ずみ', '#22875f']].concat(r.charges.length ? r.charges.map((k) => [k.name, y(k.yen), '#b3261e']) : [['ほかの契約', 'なし', '#24221f']]);
+      const rows = [[r.name, '解約ずみ', '#22875f']].concat(r.charges.length ? r.charges.map((k) => [k.name, y(k.yen), '#b3261e']) : [['ほかの契約', 'なし', '#24221f']]);
       const gap = Math.min(74, 440 / rows.length);
       const bh = 250 + gap * rows.length;
       const by = (800 - bh) / 2;

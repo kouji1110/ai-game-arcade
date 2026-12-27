@@ -22,6 +22,7 @@ export const ROUNDS = [
   { face: 'neko', who: ['chichi'], name: 'お父さん', seat: 'もう 酔っている' },
   { face: 'hitsuji', who: ['baa'], name: 'おばあちゃん', seat: '左に すわっている' },
   { face: 'kame', who: ['otouto', 'haha', 'jii', 'chichi', 'baa'], name: 'みんなで', seat: '1枚ずつ かわる' },
+  { face: 'hyottoko', who: ['haha', 'baa'], turns: ['haha', 'baa', 'haha', 'baa', 'haha', 'baa'], name: '2人で', seat: 'むかいと左が かわりばんこ' },
 ];
 
 /* 顔ごとの、正しい場所と、顔の大きさ（だ円の半分） */
@@ -33,6 +34,8 @@ export const FACES = {
   neko: { a: 146, b: 140, at: { ...plain, el: [-62, -2], er: [62, -2], no: [0, 40], mo: [0, 74], bl: [-56, -58], br: [56, -58] } },
   hitsuji: { a: 112, b: 158, at: { ...plain, el: [-58, -20], er: [58, -20], no: [0, 60], mo: [0, 106], bl: [-52, -74], br: [52, -74] } },
   kame: { a: 128, b: 146, at: { ...plain, el: [-66, -24], er: [66, -24], no: [0, 26], mo: [0, 78], bl: [-64, -78], br: [64, -78] } },
+  // 1つだけ、左右が そろっていない。口は横、まゆは かたほうが高い
+  hyottoko: { a: 124, b: 140, at: { el: [-54, -16], er: [54, -20], no: [-4, 34], mo: [36, 90], bl: [-56, -56], br: [54, -84] } },
 };
 
 export function dice(seed) {
@@ -53,7 +56,7 @@ export function begin(round, seed = 1) {
   const luck = dice(seed);
   const g = { round, slow: r.slow ?? 1, edge: r.edge ?? EDGE, face: r.face, t: 0, i: -1, who: PEOPLE.otouto, turns: [], put: {}, heard: [], dir: [0, 0], base: [0, 0], x: 0, y: 0, lean: 0, moved: false, over: false, starts: [], events: [] };
   // みんなで: だれが どの紙を持つかは 毎回かわる。同じ人は なるべく つづかない
-  const pool = r.who.length > 1 ? [...r.who, r.who[Math.floor(luck() * r.who.length)]] : null;
+  const pool = r.turns ? null : r.who.length > 1 ? [...r.who, r.who[Math.floor(luck() * r.who.length)]] : null;
   if (pool) {
     for (let i = 0; i < pool.length; i++) {
       const rest = pool.filter((p) => count(pool, p) > count(g.turns, p) && p !== g.turns.at(-1));
@@ -62,7 +65,7 @@ export function begin(round, seed = 1) {
       const pick = rest.filter((p) => count(pool, p) - count(g.turns, p) === most || luck() < 0.4);
       g.turns.push(pick[Math.floor(luck() * pick.length)]);
     }
-  } else for (const _ of PARTS) g.turns.push(r.who[0]);
+  } else for (const [i] of PARTS.entries()) g.turns.push(r.turns ? r.turns[i] : r.who[0]);
   for (const _ of PARTS) g.starts.push((luck() < 0.5 ? -1 : 1) * (40 + luck() * 70));
   next(g);
   return g;

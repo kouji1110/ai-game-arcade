@@ -31,7 +31,7 @@ export const LAUGH = 4;
 
 export function beginMe(round, seed = 1, family = false) {
   const luck = dice(seed);
-  const r = family ? { face: Object.keys(FACES)[round % 6], who: [] } : TURNS[round];
+  const r = family ? { face: Object.keys(FACES)[round % Object.keys(FACES).length], who: [] } : TURNS[round];
   const g = { me: true, family, round, face: r.face, t: 0, i: 0, who: PEOPLE.otouto, whoId: 'me', turns: family ? ['me'] : [...r.who], put: {}, x: 0, y: 0, dir: [0, 0], lean: 0, over: false, events: [], track: [], luck, voices: r.who, next: 0, last: '', n: 0 };
   hold(g);
   return g;

@@ -78,3 +78,4 @@
 - `TownEdge.astro` has the houses, buttons, and (from three opened works on) how many lights are on. **No sentence there** about whose house this is or what happens in this minute: four of six reviewers did not understand them (2026-12-28, 第558回).
 
 - **When the next work needs a house (decided 第550回):** no 31st land, the map is long enough. The ten or so single 映写室 of the films (`page:lives/<slug>/movie/`) move together into 小さな映画館 at 地球のまん中, and new works take over their lots, one at a time, each with a new drawing. Until a work has a house it stands under 「引っ越してきたばかり」, which is fine for a day.
+- The names on the map (`.machi-name`) are 13.8px on phones, 15px up to 1500 wide, larger above (第566回). Measured at seven widths: one size more on a phone and names run over the edge or into each other. 「文字を大きく」 leaves them as they are.

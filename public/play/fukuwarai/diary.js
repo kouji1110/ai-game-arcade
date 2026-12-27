@@ -1,5 +1,5 @@
 /* こどもの えにっき（/kodomo/）に、できた顔を1文で書く。どれも、ほんとうにあったこと。 */
-const FACE = { otafuku: 'おたふく', oni: 'おに', daruma: 'だるま', neko: 'ねこ', hitsuji: 'ひつじ', kame: 'かめ' };
+const FACE = { otafuku: 'おたふく', oni: 'おに', daruma: 'だるま', neko: 'ねこ', hitsuji: 'ひつじ', kame: 'かめ', hyottoko: 'ひょっとこ' };
 const NAME = { el: 'めが', er: 'めが', no: 'はなが', mo: 'くちが', bl: 'まゆげが', br: 'まゆげが' };
 
 /** 顔の形から、いちばん おかしい所を1つ。上から順に見る。 */

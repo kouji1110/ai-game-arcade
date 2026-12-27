@@ -41,7 +41,7 @@ describe('そこじゃない福笑い', () => {
     // Somebody on the left side of the sheet looks to the right: their right hand is towards us
     expect(L.toPaper([1, 0], 1)).toEqual([0, 1]);
   });
-  it.each([0, 1, 2, 4, 5])('can be done well in round %i by who thinks of where they sit', (round) => {
+  it.each([0, 1, 2, 4, 5, 6])('can be done well in round %i by who thinks of where they sit', (round) => {
     for (let seed = 1; seed < 12; seed++) expect(tell(round, seed).score).toBeGreaterThan(60);
   });
   it('goes wrong across the table for who does not', () => {

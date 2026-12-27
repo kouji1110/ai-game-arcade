@@ -1,0 +1,91 @@
+/* 3社目「あんしんパック」: a call. Sizes are for the 600-wide stage (0.65x on a phone). */
+.denwa { min-height: 100%; box-sizing: border-box; background: #bfe6d8; color: #0f2b27; display: flex; flex-direction: column; padding: 0 26px 18px; }
+.d-top { margin: 0 -26px; padding: 14px 26px 12px; background: #0c5a50; color: #fff; }
+.d-top b { display: block; font-size: 27px; font-weight: 800; line-height: 1.2; }
+.d-top span { font-size: 20px; color: #cdebe1; }
+.d-dots { display: flex; gap: 8px; margin: 14px 0 0; }
+.d-dots span { flex: 1; height: 8px; border-radius: 4px; background: #93cdbb; }
+.d-dots span.on { background: #0c5a50; }
+.d-voice { flex: 1; display: flex; align-items: center; gap: 18px; min-height: 164px; }
+.d-ring { width: 128px; height: 128px; flex: none; overflow: visible; }
+.d-ring .mouth { transform-box: fill-box; transform-origin: center; }
+.d-ring.talk .mouth { animation: d-talk 0.26s infinite alternate; }
+.d-ring.sing .mouth { animation: d-talk 0.6s infinite alternate; }
+.d-ring.sing .sway { animation: d-sway 1.2s infinite alternate ease-in-out; transform-box: fill-box; transform-origin: center; }
+.d-ring.cry .mouth { animation: d-talk 0.4s infinite alternate; }
+.d-ring.cry .eye { transform: translateY(3px); }
+.d-ring.off .mouth { transform: scaleY(0.2); }
+@keyframes d-talk { from { transform: scaleY(0.25); } to { transform: scaleY(1.1); } }
+@keyframes d-sway { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+.d-box { display: flex; align-items: center; gap: 18px; width: 100%; }
+/* 背の高いスマホ: 声の主を大きく、上に */
+#stage.tall .d-box { flex-direction: column; gap: 22px; text-align: center; }
+#stage.tall .d-box .d-ring { width: 196px; height: 196px; }
+#stage.tall .d-box .d-say { flex: none; width: 100%; min-height: 176px; }
+#stage.tall .d-box .d-now { font-size: 33px; }
+/* PCの枠と、低い画面 */
+#stage.low .d-key { height: 66px; }
+#stage.low .d-key small { margin-top: 0; }
+#stage.low .d-keys { gap: 9px 14px; }
+#stage.low .d-top { padding: 9px 26px 8px; }
+#stage.low .d-dots { margin-top: 10px; }
+#stage.low .d-word { min-height: 72px; }
+#stage.low .d-cut { min-height: 66px; margin-top: 11px; }
+#stage.low .denwa { padding-bottom: 12px; }
+#stage.low .d-voice { min-height: 158px; }
+#stage.low .d-extra { margin-bottom: 9px; }
+.d-say { flex: 1; min-width: 0; }
+.d-say p { margin: 0; word-break: auto-phrase; --ph: 1; overflow-wrap: anywhere; }
+.d-was { font-size: 20px; line-height: 1.45; color: #3c6a60; margin-bottom: 8px !important; max-height: 58px; overflow: hidden; }
+.d-was br { display: none; }
+.d-now { font-size: 29px; line-height: 1.45; font-weight: 800; }
+.d-now i { font-style: normal; white-space: nowrap; display: inline-block; min-width: 28px; padding: 0 10px; border-radius: 12px; background: #0c5a50; color: #fff; text-align: center; font-size: 31px; line-height: 1.35; }
+.d-was i { font-style: normal; white-space: nowrap; font-weight: 800; }
+.d-now.tiny { font-size: 21px; font-weight: 500; }
+.d-now.tiny i { font-size: 21px; padding: 0 4px; min-width: 0; background: none; color: inherit; }
+.d-now.in { animation: d-in 0.18s; }
+@keyframes d-in { from { opacity: 0; transform: translateY(8px); } }
+.d-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+.d-extra:empty { display: none; }
+.d-extra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 14px; }
+.d-card { background: #fff; border-radius: 14px; padding: 8px 20px; }
+.d-card span { display: block; font-size: 20px; color: #3c6a60; }
+.d-card b { font-size: 32px; letter-spacing: 0.12em; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.d-typed { display: flex; gap: 6px; }
+.d-typed span { width: 38px; height: 54px; border-radius: 10px; background: #e3f5ee; font-size: 32px; font-weight: 800; display: grid; place-items: center; }
+.d-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px 14px; }
+.d-key, .d-word { border: 0; border-radius: 40px; background: linear-gradient(#fff, #f4ead9); box-shadow: inset 0 -6px 0 rgba(12, 60, 52, 0.16); font-weight: 800; }
+.d-key { height: 80px; font-size: 36px; line-height: 1; padding: 0; }
+.d-key small { display: block; font-size: 20px; font-weight: 600; margin-top: 3px; color: #3c6a60; }
+.d-key:active, .d-word:active { transform: scale(0.95); }
+.d-keys.turn .d-key { animation: d-turn 0.35s; }
+@keyframes d-turn { from { transform: rotateY(90deg); } }
+.d-words { width: 100%; display: grid; gap: 12px; }
+.d-word { min-height: 82px; font-size: 27px; padding: 10px 20px; word-break: auto-phrase; --ph: 1; }
+.d-cut { margin: 14px 0 0; border: 0; border-radius: 40px; min-height: 76px; background: linear-gradient(#ff7d6e, #d93a30); color: #fff; font-size: 28px; font-weight: 800; box-shadow: inset 0 -6px 0 rgba(90, 0, 0, 0.28); }
+.denwa.home { padding-bottom: 0; overflow: hidden; }
+.denwa.home .d-ring { width: 430px; height: 430px; margin: auto auto -150px; padding-top: 40px; }
+.d-bill { margin: 34px 0 30px; padding: 28px 30px; background: #fff; border-radius: 26px; }
+.d-bill span { font-size: 24px; }
+.d-bill b { font-size: 92px; line-height: 1; font-weight: 800; margin-left: 14px; font-variant-numeric: tabular-nums; }
+.d-bill p { margin: 18px 0 0; font-size: 24px; line-height: 1.5; }
+.d-lead { font-size: 38px; line-height: 1.3; font-weight: 800; margin: 0 0 10px; outline: none; }
+.d-note { font-size: 24px; margin: 0 0 30px; }
+.d-call { border: 0; border-radius: 48px; min-height: 96px; background: linear-gradient(#17a08b, #0c6b5e); color: #fff; font-size: 33px; font-weight: 800; box-shadow: inset 0 -7px 0 rgba(0, 40, 34, 0.35); }
+.denwa button:focus-visible { outline: 4px solid #14181a; outline-offset: 2px; }
+.d-cut:focus-visible, .d-call:focus-visible { box-shadow: 0 0 0 9px #fff; }
+@media (prefers-reduced-motion: reduce) {
+  .d-ring *, .d-now.in, .d-keys.turn .d-key { animation: none !important; }
+}
+/* 友だちの1回 */
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 22px; }
+.vs div { padding: 16px 18px; border-radius: 18px; background: var(--card, #ffd9bd); }
+.vs span { display: block; font-size: 20px; }
+.vs b { display: block; font-size: 40px; line-height: 1.2; }
+.vs p { grid-column: 1 / -1; margin: 2px 0 0; font-size: 24px; font-weight: 700; line-height: 1.5; }
+#stage.low .d-bill { margin: 22px 0 20px; padding: 20px 28px; }
+#stage.low .home .d-ring { width: 300px; height: 300px; margin-bottom: -140px; padding-top: 14px; }
+#stage.low .denwa.home { max-height: 100%; }
+/* 知らせは、番号と「切る」をかくさない上のほうに */
+#stage:has(.denwa) #toast { top: 128px; bottom: auto; }
+#stage.low:has(.denwa) #toast { top: 6px; }

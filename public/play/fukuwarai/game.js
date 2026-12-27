@@ -404,7 +404,7 @@ function finish() {
     $('again').textContent = '同じ顔で';
     $('again').onclick = () => begin(i, mode);
   } else {
-    $('on').textContent = next ? `つぎは ${ROUNDS[i + 1].name}` : 'もう一度 みんなで';
+    $('on').textContent = next ? `つぎは ${ROUNDS[i + 1].name}` : `もう一度 ${ROUNDS[i].name}`;
     $('on').onclick = () => begin(next ? i + 1 : i, mode);
     $('again').textContent = next ? 'もう一度' : '弟と';
     $('again').onclick = () => begin(next ? i : 0, mode);
@@ -501,7 +501,7 @@ const nextOne = () => {
 $('go').onclick = () => begin(nextOne());
 const nextMe = () => (save.me.includes(null) ? save.me.indexOf(null) : TURNS.length - 1);
 $('goMe').onclick = () => begin(nextMe(), 'me');
-let faceNo = Math.floor(Math.random() * 6);
+let faceNo = Math.floor(Math.random() * ROUNDS.length);
 $('goFamily').onclick = () => begin(faceNo++, 'family');
 function title() {
   app.dataset.screen = 'title';

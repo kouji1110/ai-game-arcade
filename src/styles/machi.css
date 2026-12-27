@@ -130,7 +130,7 @@ div.machi-dusk {
   border-radius: 10px;
   background: #ffffff;
   color: #0f1014;
-  font-size: var(--fs-xs);
+  font-size: var(--fs-base);
   font-weight: 700;
   line-height: 1.3;
   text-align: center;
@@ -287,6 +287,12 @@ div.machi-dusk {
   text-decoration: none;
 }
 
+/* How large the names may be was measured: two sizes up, two names run over the edge at 390 (第566回). */
+@media (max-width: 1500px) {
+  .machi-name {
+    font-size: var(--fs-sm);
+  }
+}
 /* Neighbours are about 200 of 720 apart, so a name must stay narrower than that. */
 @media (max-width: 1000px) {
   .machi-tile li a {
@@ -295,7 +301,8 @@ div.machi-dusk {
   .machi-name {
     overflow-wrap: anywhere;
     padding: 3px 5px;
-    font-size: var(--fs-2xs);
+    font-size: var(--fs-xs);
+    letter-spacing: -0.03em;
   }
   /* The map is a picture and stays its size: names that grew with 文字を大きく covered their neighbours. */
   html[data-text='large'] .machi-name {
@@ -334,8 +341,7 @@ div.machi-dusk {
   .machi-name {
     /* Houses stand about 26vw apart: wider names would cover the neighbour's. */
     max-width: min(92px, 26vw);
-    padding: 3px 6px;
-    font-size: var(--fs-2xs);
+    padding: 3px 5px;
   }
   .machi-tile li a {
     --w: 100px;
@@ -345,6 +351,11 @@ div.machi-dusk {
 .machi-name.is-short {
   max-width: none;
   white-space: nowrap;
+}
+@media (max-width: 440px) {
+  .machi-name.is-short {
+    letter-spacing: -0.06em;
+  }
 }
 /* After the rule above: on the smallest phones a 100px link reaches past the right edge. */
 @media (max-width: 350px) {

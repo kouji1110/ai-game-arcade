@@ -6,3 +6,4 @@
 - 「家族と」 is the real thing: no voices at all, somebody shuts their eyes for real and the people round the phone call. It keeps no points; only the lines go into ひとこと帳.
 - Both use a finger that drags from anywhere (`drag`), and letting go puts the paper down; a mere touch (under 12 px) does not.
 - While the two brows are being placed, two calls in three are only laughter (`LAUGH`): a tester found the second half mere obeying (2026-12-27). The words that do come stay true.
+- ひょっとこ (round 7, 第566回) is the one sample that is not the same left and right (`FACES.hyottoko`: the mouth to the side, one brow higher). `turns` in a round fixes who holds which paper; without it, a round with several `who` needs five of them (the draw in `begin` breaks with two).
