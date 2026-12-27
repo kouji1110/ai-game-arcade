@@ -24,6 +24,7 @@ import { draw, records } from './kiroku';
 import { kept, newPack, shuffled } from './kiru';
 import { own, shuffle } from './koukan';
 import { World, differ } from './life';
+import { after as handedOn } from './watasu';
 import { bestPass, rankOf, take, BOX } from './mikan';
 import { round, wins } from './monty';
 import { RUNS, odds, play, reply } from './osaki';
@@ -122,6 +123,7 @@ const RUN: Record<string, (rnd: Rnd, firsts: readonly number[]) => Quick> = {
     const running = (w: Parameters<typeof drops>[1]) => { let n = 0; return [0, ...drops(rnd, w, DROPS).map((k) => (n += k))]; };
     return { kind: 'lines', head: 'またいだ所を足していきます', lines: [{ name: 'まっすぐ', at: running(straight()) }, { name: '曲げた', at: running(crumpled(rnd, WIRE, 9)) }], from: 0, to: 2150, unit: 'か所', left: '1回め', right: '1000回め' };
   },
+  watasu: (rnd) => ({ kind: 'spread', head: '100人の会を200回。いちばん多い人の枚数', unit: '枚', to: 100, step: 2, ticks: [10, 25, 50, 75], falls: many(200, () => Math.max(...handedOn(rnd))), end: 'mean' }),
   amidakuji: (rnd) => ({ kind: 'digits', head: '1000回、当たりに着いた入口', cols: UPRIGHTS, what: '当たりの真上', foot: '左の1が、当たりの真上', falls: many(1000, () => startFor(ladder(rnd), 0) + 1) }),
   nengajo: (rnd) => {
     const who = rnd() < 0.5 ? 0 : 1;

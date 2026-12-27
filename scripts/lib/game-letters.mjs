@@ -115,9 +115,11 @@ export const GAME_LETTERS = [
   { slug: 'oyayubi', file: 'hon2', licence: 'hon', font: 'zen-antique', weight: 400, more: peeked(1) },
   { slug: 'oyayubi', file: 'suuji', licence: 'hon', font: 'zen-antique', part: 'latin', weight: 400, more: '0123456789' },
   { slug: 'terebi', file: 'telop', font: 'rocknroll-one', weight: 400, more: said('terebi', ['index.html', 'game.js', 'words.js', 'draw.js', 'logic.js']) + '0123456789/NEWS。、？！…「」' },
+  { slug: 'uchidokoro', file: 'fude', font: 'yuji-boku', weight: 400, more: signsWithoutCommas().replace(/[一-龥]/g, '') },
+  { slug: 'uchidokoro', file: 'fude-kanji', licence: 'fude', font: 'yuji-boku', weight: 400, more: signsWithoutCommas().replace(/[^一-龥]/g, '') },
   { slug: 'tomarenai', file: 'stamp', font: 'dela-gothic-one', weight: 400, more: said('tomarenai', ['index.html', 'game.js', 'levels.js']) + '0123456789/、。「」' },
-  { slug: 'super-sniper', file: 'moji', font: 'dela-gothic-one', weight: 400, more: said('super-sniper', ['index.html', 'game.js', 'e-super.js', 'e-zoo.js', 'e-ame.js', 'e-pool.js', 'e-sabaku.js', 'e-uchuu.js']) + '○AI' },
-  { slug: 'super-sniper', file: 'kana', licence: 'moji', font: 'zen-kaku-gothic-new', weight: 900, more: said('super-sniper', ['index.html', 'game.js', 'e-super.js', 'e-zoo.js', 'e-ame.js', 'e-pool.js', 'e-sabaku.js', 'e-uchuu.js']) + '○AI' },
+  { slug: 'super-sniper', file: 'moji', font: 'dela-gothic-one', weight: 400, more: said('super-sniper', ['index.html', 'game.js', 'e-super.js', 'e-zoo.js', 'e-ame.js', 'e-pool.js', 'e-sabaku.js', 'e-uchuu.js', 'e-hara.js']) + '○AI' },
+  { slug: 'super-sniper', file: 'kana', licence: 'moji', font: 'zen-kaku-gothic-new', weight: 900, more: said('super-sniper', ['index.html', 'game.js', 'e-super.js', 'e-zoo.js', 'e-ame.js', 'e-pool.js', 'e-sabaku.js', 'e-uchuu.js', 'e-hara.js']) + '○AI' },
   { slug: 'sawaranaide', file: 'hari', font: 'noto-serif-jp', weight: 900, more: museum() },
   { slug: 'otta-dake', file: 'klee-suuji', licence: 'klee', font: 'klee-one', part: 'latin', weight: 600, more: '0123456789=' },
   { slug: 'hatsuyume', file: 'yume', font: 'kaisei-tokumin', weight: 800, more: onChips() },
@@ -267,4 +269,12 @@ export function lettersOf({ slug, from = [], more = '', only }) {
   const text = from.map((f) => readFileSync(join('public/play', slug, f), 'utf8').replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|(^|[^:'"])\/\/.*/g, '$1')).join('');
   if (only) return [...new Set(more + (text.match(/[ぁ-んァ-ヶー一-龥々、。・！？「」…]/g) ?? []).filter((ch) => only.test(ch)).join(''))].sort().join('');
   return [...new Set(PLAIN + more + (text.match(/[A-Za-z0-9一-龥々！-～×→＋]/g) ?? []).join(''))].sort().join('');
+}
+
+/** 打ちどころが悪い: only what is written with the brush (the sheets, the readings, the words in the pictures, the buttons). */
+function signsWithoutCommas() {
+  const dir = 'public/play/uchidokoro';
+  const signs = [...readFileSync(`${dir}/signs.js`, 'utf8').matchAll(/(?:kana|read): '([^']+)'/g)].map((m) => m[1]).join('');
+  const drawn = readFileSync(`${dir}/draw.js`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').match(/[ぁ-んァ-ヶー一-龥？！…×]/g)?.join('') ?? '';
+  return `${signs}${drawn}点を打つ貼り紙をえらぶ遊び方「、」を1つ打つだけ。場所がちがうと、カバが来る。は、これで足りましたそのつもり打ちどころが悪い0123456789/！？…×「」、。`;
 }

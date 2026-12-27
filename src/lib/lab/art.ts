@@ -202,6 +202,11 @@ function bell(): string {
   const tickets = Array.from({ length: 9 }, (_, i) => `<rect x="${-14 + i * 40}" y="150" width="33" height="62" rx="4" fill="${i === 4 ? HI : i < 4 ? PALE : GREY}"/>`).join('');
   return `${ground('#b3261e')}<path d="M160 14v18" stroke="${INK}" stroke-width="8"/><path d="M106 118q10-14 12-44a42 42 0 0 1 84 0q2 30 12 44z" fill="${HI}"/><path d="M96 118h128" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><circle cx="160" cy="132" r="10" fill="${INK}"/><path d="M84 50q-16 22-10 48M236 50q16 22 10 48M62 40q-22 32-12 70M258 40q22 32 12 70" fill="none" stroke="${PALE}" stroke-width="6" stroke-linecap="round"/>${tickets}`;
 }
+/** Hands in a ring, each with one coin on it for somebody else. */
+function purses(): string {
+  const at = Array.from({ length: 7 }, (_, i) => { const a = (i / 7) * Math.PI * 2 - Math.PI / 2; return [160 + Math.cos(a) * 112, 106 + Math.sin(a) * 72] as const; });
+  return `${ground('#8a4b1f')}${at.map(([x, y], i) => { const [u, v] = at[(i * 3 + 2) % 7]!; return `<path d="M${x.toFixed(0)} ${y.toFixed(0)}Q160 106 ${u.toFixed(0)} ${v.toFixed(0)}" fill="none" stroke="${PALE}" stroke-width="4" stroke-dasharray="3 11" stroke-linecap="round"/>`; }).join('')}${at.map(([x, y], i) => `<path d="M${(x - 21).toFixed(0)} ${(y + 24).toFixed(0)}v-14q0-20 21-20t21 20v14z" fill="${i % 2 ? GREY : '#fff'}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><circle cx="${x.toFixed(0)}" cy="${(y - 18).toFixed(0)}" r="14" fill="#fff" stroke="${INK}" stroke-width="5"/>`).join('')}<circle cx="160" cy="112" r="30" fill="${HI}" stroke="${INK}" stroke-width="7"/><text x="160" y="124" font-size="32" font-weight="800" text-anchor="middle" fill="${INK}">10</text>`;
+}
 /** Two hands, about to meet, before a hall of others: nothing says whether they do it together. */
 function hands(): string {
   const palm = `<path d="M-13 74V22Q-15 8-9 4l2-44q1-8 7-8t7 8l1 34 3-42q1-8 7-8t7 8l1 44 5-32q2-7 8-6t6 9l-6 54q2 22-8 36v40z" fill="${HI}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
@@ -290,6 +295,7 @@ const ART: Record<string, () => string> = {
   ichimoji: drawers,
   hakushu: hands,
   kiroku: bell,
+  watasu: purses,
   kensa: crowd,
   erebeta: lift,
   kiru: pack,

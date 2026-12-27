@@ -1,0 +1,25 @@
+<!-- 打ちどころが悪い: 大きな「、」が、青いカバの頭に落ちたところ。題は貼り紙に筆で -->
+<style>body{background:#c7a6c9}svg{position:absolute;inset:0;overflow:visible}</style>
+<svg id="s" width="600" height="800" viewBox="0 0 600 800"></svg>
+<script>
+document.fonts.load('400 100px "Yuji Boku"','打ちどころが悪い').then(()=>{
+const K='#24211f',B='#5b93c4',R='#d4442c',P='#f8f0dd',Y='#e8a92e';
+const f=(d,c,w=11)=>`<path d="${d}" fill="${c}" stroke="${K}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const l=(d,w=11,c=K)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const t=(s,x,y,z,g=0)=>`<text font-family="Yuji Boku" font-size="${z}" x="${x}" y="${y}" fill="${K}" stroke="${K}" stroke-width="3" letter-spacing="${g}">${s}</text>`;
+document.getElementById('s').innerHTML=`
+<g transform="rotate(-2.5 300 150)"><rect x="26" y="30" width="548" height="262" fill="${P}" stroke="${K}" stroke-width="11"/>
+<rect x="6" y="14" width="96" height="34" fill="${Y}" stroke="${K}" stroke-width="8" transform="rotate(-12 54 31)"/><rect x="498" y="14" width="96" height="34" fill="${Y}" stroke="${K}" stroke-width="8" transform="rotate(12 546 31)"/>
+${t('打ちどころ',40,152,107)}${t('が悪い',148,272,118)}</g>
+${l('M-900 744H-40Q160 732 330 748T680 742H2100',13)}
+${l('M-190 640V744M-90 660V744M96 640V744M206 660V746M372 668V746M462 650V744',52)}${l('M-190 640V732M-90 660V732M96 640V732M206 660V734M372 668V734M462 650V732',30,B)}
+${f('M-250 690Q-350 500 -120 474Q160 430 430 520Q540 600 480 680Q200 740 -60 712Q-200 706 -250 690Z',B)}
+${l('M-262 640Q-330 620 -322 690')}${f('M206 566Q176 500 222 484Q262 494 270 540Z',B)}
+${f('M212 640Q190 520 300 500Q356 490 398 524Q560 510 580 600Q584 690 440 698Q250 706 212 640Z',B)}
+${l('M296 566l34 30M330 566l-34 30',12)}${l('M372 560l30 26M402 560l-30 26',12)}
+<ellipse cx="508" cy="566" rx="10" ry="8" fill="${K}"/><ellipse cx="546" cy="576" rx="9" ry="7" fill="${K}"/>
+${l('M330 652Q356 632 384 650T440 648T500 642',11)}${f('M400 650L408 684L426 650Z','#fff',8)}
+${f('M190 318Q300 330 372 420Q420 486 376 508Q330 526 286 460Q250 398 190 318Z',R,12)}
+${l('M424 470l46 -40M446 500l58 -12M396 420l26 -44',12,Y)}
+`});
+</script>

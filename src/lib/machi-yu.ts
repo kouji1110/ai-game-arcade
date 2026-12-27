@@ -12,7 +12,7 @@ import { boot } from './machi-shiwa';
 import { YU_TIMES } from './yu-hours';
 
 type Empty = 'ahiru' | 'gyunyu' | 'taijuu';
-export const FREE: readonly (readonly [number, number, Empty])[] = [[1082, 196, 'gyunyu'], [1082, 456, 'ahiru'], [1320, 456, 'taijuu']];
+export const FREE: readonly (readonly [number, number, Empty])[] = [[1082, 456, 'ahiru'], [1320, 456, 'taijuu']];
 
 const ROCK = '#533f42';
 const WALL = '#9c5661';
@@ -217,6 +217,16 @@ function sekken(x: number, y: number) {
   light(x - 20, y - 28, 20, 28);
 }
 
+/** 打ちどころが悪い: a house pasted over with notices; the red comma came down through its roof. */
+function harigami(x: number, y: number) {
+  put(rect(x - 56, y - 60, 112, 60, '#c7a6c9') + path(`M${x - 66} ${y - 58}L${x} ${y - 92}l66 34Z`, INK));
+  for (const [dx, dy, w, h, turn] of [[-46, -52, 30, 24, -5], [-10, -54, 26, 20, 4], [22, -50, 28, 26, -3], [22, -20, 26, 16, 5]] as const)
+    put(`<g transform="rotate(${turn} ${x + dx} ${y + dy})">` + rect(x + dx, y + dy, w, h, CREAM, 1) + line(`M${x + dx + 5} ${y + dy + 7}h${w - 10}M${x + dx + 5} ${y + dy + 13}h${w - 15}`, INK, 2.4) + '</g>');
+  put(path(`M${x + 6} ${y - 100}q34 6 44 30q6 20-8 22q-15 0-22-22q-6-18-14-30Z`, RED));
+  put(rect(x - 40, y - 24, 20, 24, INK));
+  light(x - 38, y - 22, 16, 22);
+}
+
 export function drawYu() {
   land(`<g transform="translate(-720)">${spring('wide', 720, 0, 560)}</g><g transform="translate(1440)">${spring('wide', 720, 0, 560)}</g>${spring('wide', 1440, 0, 560)}`);
   at();
@@ -230,7 +240,7 @@ export function drawYu() {
   }
   for (const [ref, x, y, draw] of [
     ['page:tools/fukubukuro/', 122, 196, fuku], ['story:furigana-wa-boku', 362, 196, gakkou], ['page:damashie/medameshi/', 600, 196, shiryoku], ['page:tools/yokokujou/', 842, 196, shinbunshi], ['page:lab/amidakuji/', 1320, 196, amida],
-    ['page:lab/nengajo/', 122, 456, mukai], ['page:lab/kazoe-aruki/', 362, 456, aruki], ['page:lab/harigane/', 842, 456, harigane], ['game:tomarenai', 600, 456, sekken],
+    ['page:lab/nengajo/', 122, 456, mukai], ['page:lab/kazoe-aruki/', 362, 456, aruki], ['page:lab/harigane/', 842, 456, harigane], ['game:tomarenai', 600, 456, sekken], ['game:uchidokoro', 1082, 196, harigami],
   ] as const) {
     at(ref);
     draw(x, y);

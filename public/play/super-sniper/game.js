@@ -224,7 +224,7 @@ function look(id) {
 }
 
 /* ---- さいごの1語 ---- */
-const FAR = { zoo: [-330, -640, 1460, 1720], sabaku: [-620, 40, 1420, 1000], uchuu: [-170, -120, 1140, 1083] };
+const FAR = { zoo: [-330, -640, 1460, 1720], sabaku: [-620, 40, 1420, 1000], uchuu: [-170, -120, 1140, 1083], hara: [-480, -420, 1800, 1710] };
 let zooming = 0;
 function zoom(to, ms) {
   const from = [0, 0, 800, 760];

@@ -34,6 +34,7 @@ export const WALLS: Readonly<Record<string, string>> = {
   soba: '#d9c7a0',
   osaki: '#2f6b57',
   kensa: '#bfe3dc',
+  watasu: '#8a4b1f',
   kiroku: '#a02c5a',
   hakushu: '#1f2f5c',
   ichimoji: '#7d5a16',

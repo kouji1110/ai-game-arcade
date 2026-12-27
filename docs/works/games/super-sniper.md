@@ -9,3 +9,4 @@
 - On a phone of 360×640 the letters stand ten in a row, or the picture gets too small to look at.
 - After a word the next card is chosen by the player, never by the game: a card chosen for them swallowed the word they had in mind (both testers, 2026-12-27). A word goes into the card that was pressed; cards of one shape change places for it. Letters to be read are in Zen Kaku Gothic (`kana.woff2`), only headings in Dela Gothic: 「ゲ」 was read as 「グ」.
 - 6枚め「夜の宇宙」(`e-uchuu.js`, 2026-12-27) 開いた字が9つなので、`mark`（一覧の絵の字）`about` `intro` を持つ。4つの「○○ット」が見せ場。さいごは「プラネタリウム」で、月の手前の黒い丸は客の頭、アリのような黒い物は投影機。コメットは9秒に3秒だけ通り、道の点線も押せる。言葉が10あるので、低い画面ではカードと字を小さく並べる（`is-many`）。
+- 7枚め「正月の原っぱ」(`e-hara.js`, 第541回) 「タ○」が5つ、「タ○○」が4つで、形だけではどれも決まらない。タコは2ついる（凧と、足が8本のほう）。さいごは「タタミ」: 草の列は畳の目、道は畳のへり、空は窓。引くと子どもとねこがいる（`.bed`）。畳のへりが道に見えるよう、はじめの絵に縁の模様を大きく出さない。

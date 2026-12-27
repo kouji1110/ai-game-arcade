@@ -1,0 +1,179 @@
+---
+import LabPage from '../../components/LabPage.astro';
+---
+
+<LabPage slug="watasu">
+  <section class="lab-stage" data-ws>
+    <canvas class="bd-year" data-bars role="img" aria-label="100人の持っている枚数を、1人1本の棒にしたグラフ"></canvas>
+    <p class="lab-say" role="status" data-say>100人が、10枚ずつ持っています。</p>
+    <div class="lab-row"><button type="button" class="btn btn-hi" data-all>1000回、わたす</button><button type="button" class="btn" data-one>1回だけわたす</button><button type="button" class="btn" data-sort hidden>多い順にならべる</button></div>
+  </section>
+  <section class="lab-stage" data-ws-more hidden>
+    <h2>さっきの1位はずっと1位？</h2>
+    <p class="lab-say" role="status" data-first>黄色い棒がさっきの1位です。このまま、もっとつづけると？</p>
+    <div class="lab-row"><button type="button" class="btn btn-hi" data-on>もう1000回つづける</button></div>
+  </section>
+  <section class="lab-stage" data-ws-help hidden>
+    <h2>決まりを1つ足したら</h2>
+    <p class="lab-note">毎回さいごにいちばん多い人が、いちばん少ない人に1枚よけいにわたします。動くお金の、100分の1ほどです。</p>
+    <canvas class="bd-hist" data-two role="img" aria-label="決まりを足したときの100人の棒を多い順にならべたグラフ。足さないときの線と重ねてある"></canvas>
+    <p class="lab-say" role="status" data-told>はじめの10枚ずつから、1000回やります。</p>
+    <div class="lab-row"><button type="button" class="btn btn-hi" data-help>足してやってみる</button></div>
+  </section>
+
+  <Fragment slot="why">
+    <p>わたす枚数はみんな同じ1枚。もらう見こみもみんな同じです。でも、だれにも当たらない回もあれば、3人から当たる回もあります。その小さな差がつみ重なって、1人ずつの枚数は、上へも下へもさまよいます。</p>
+    <p>下には「0枚」という床があります。上には天井がありません。だから、10枚より少ない人がおおぜいと、とても多い人が少し、という形に落ちつきます。10枚ずつにそろうならべ方は1通りしかなく、かたよったならべ方は数えきれないほどあるからです。</p>
+    <p>気体の分子がぶつかりあって速さを分けあうときにも、同じ形が出ます。ここで分かるのは「才能や努力に差がなくても、これだけの差は出る」ということまで。本当の世の中のお金は、もっとちがう理由でも動きます。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { ROUNDS, after, begin, give, placeOf, topShare } from '../../lib/lab/watasu';
+  import { fresh } from '../../lib/lab/rng';
+  import { done, font, loop, onLook, pen, reduced } from '../../scripts/lab/kit';
+
+  onPage('lab-watasu', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-ws]');
+    if (!root) return;
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-bars]')!;
+    const say = root.querySelector<HTMLElement>('[data-say]')!;
+    const first = document.querySelector<HTMLElement>('[data-first]')!;
+    const more = document.querySelector<HTMLElement>('[data-ws-more]')!;
+    const helped = document.querySelector<HTMLElement>('[data-ws-help]')!;
+    const sort = root.querySelector<HTMLButtonElement>('[data-sort]')!;
+    const rnd = fresh();
+    let have = begin();
+    let rounds = 0;
+    let goal = 0;
+    let star = -1;
+    let sorted = false;
+
+    const bars = (target: HTMLCanvasElement, list: readonly number[], mark: number, line?: readonly number[]) => {
+      const { c, w, h, t } = pen(target);
+      const order = list.map((v, i) => ({ v, i }));
+      if (sorted || line) order.sort((a, b) => b.v - a.v);
+      const [top, low] = [30, h - 24];
+      const most = Math.max(40, ...list, ...(line ?? []));
+      const y = (v: number) => low - (v / most) * (low - top);
+      const bw = w / list.length;
+      let at = -1;
+      order.forEach(({ v, i }, k) => {
+        c.fillStyle = i === mark ? t.hi : t.text;
+        c.fillRect(k * bw + 0.5, y(v), Math.max(1.5, bw - 1), low - y(v));
+        if (i !== mark) return;
+        at = k;
+        c.strokeStyle = t.text;
+        c.lineWidth = 2;
+        c.strokeRect(k * bw - 1, y(v) - 1, bw + 2, low - y(v) + 1);
+      });
+      c.textBaseline = 'alphabetic';
+      if (line) {
+        c.beginPath();
+        [...line].sort((a, b) => b - a).forEach((v, k) => c[k ? 'lineTo' : 'moveTo']((k + 0.5) * bw, y(v)));
+        c.strokeStyle = t.muted;
+        c.lineWidth = 3;
+        c.stroke();
+        c.fillStyle = t.muted;
+        c.font = font(13);
+        c.textAlign = 'left';
+        c.fillText('線は足さないとき', 26, 18);
+      }
+      // where everybody began
+      c.setLineDash([5, 5]);
+      c.beginPath();
+      c.moveTo(0, y(10));
+      c.lineTo(w, y(10));
+      c.strokeStyle = t.muted;
+      c.lineWidth = 1.5;
+      c.stroke();
+      c.setLineDash([]);
+      c.fillStyle = t.text;
+      c.font = font(14);
+      const best = list.indexOf(Math.max(...list));
+      const k = order.findIndex((o) => o.i === best);
+      if (list[best]! > 10) {
+        c.textAlign = 'center';
+        c.fillText(`${list[best]}枚`, Math.max(22, Math.min(w - 22, (k + 0.5) * bw)), y(list[best]!) - 7);
+      }
+      if (at >= 0 && mark !== best) {
+        c.textAlign = 'center';
+        c.fillText(`${list[mark]}枚`, Math.max(22, Math.min(w - 22, (at + 0.5) * bw)), y(list[mark]!) - 7);
+      }
+      c.fillStyle = t.muted;
+      c.font = font(13, false);
+      c.textAlign = 'left';
+      c.fillText('100人。点線がはじめの10枚', 0, h - 6);
+    };
+    const paint = () => bars(canvas, have, star);
+    const told = () => {
+      const most = Math.max(...have);
+      const none = have.filter((v) => v === 0).length;
+      return `${rounds}回わたしました。いちばん多い人は${most}枚、0枚の人は${none}人。上の10人で、ぜんぶの${topShare(have)}%を持っています。`;
+    };
+    const run = loop(signal, (dt) => {
+      // one by one at first, so that the eye can follow; then a thousand in about eight seconds
+      const n = reduced() ? goal - rounds : Math.max(1, Math.round(dt * Math.min(170, 10 + (rounds % ROUNDS) * 0.9)));
+      for (let i = 0; i < n && rounds < goal; i++) (give(rnd, have), rounds++);
+      paint();
+      if (rounds < goal) {
+        say.textContent = `${rounds}回。いちばん多い人は${Math.max(...have)}枚`;
+        return true;
+      }
+      say.textContent = told();
+      if (rounds < ROUNDS) return false;
+      sort.hidden = false;
+      if (star < 0) {
+        star = have.indexOf(Math.max(...have));
+        paint();
+        done(root);
+        more.hidden = helped.hidden = false;
+        bars(two, begin(), -1);
+      } else {
+        const place = placeOf(have, star);
+        first.textContent = place === 1 ? `まだ1位で、${have[star]}枚。めずらしいことです。もう1000回やると？` : `さっきの1位はいま${place}位で、${have[star]}枚。だれが多いかは入れかわりつづけます。`;
+      }
+      return false;
+    });
+    const go = (n: number) => {
+      goal = rounds + n;
+      run.start();
+    };
+    root.querySelector('[data-one]')!.addEventListener('click', () => go(1));
+    root.querySelector('[data-all]')!.addEventListener('click', () => {
+      have = begin();
+      rounds = 0;
+      star = -1;
+      go(ROUNDS);
+    });
+    more.querySelector('[data-on]')!.addEventListener('click', () => {
+      canvas.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' });
+      go(ROUNDS);
+    });
+    sort.addEventListener('click', () => {
+      sorted = !sorted;
+      sort.textContent = sorted ? '人の順にもどす' : '多い順にならべる';
+      paint();
+    });
+
+    // ---- the one rule more
+    const two = helped.querySelector<HTMLCanvasElement>('[data-two]')!;
+    let even = begin();
+    let plain: number[] | undefined;
+    const drawTwo = () => bars(two, even, -1, plain);
+    helped.querySelector('[data-help]')!.addEventListener('click', () => {
+      even = after(rnd, ROUNDS, true);
+      plain = after(rnd, ROUNDS);
+      drawTwo();
+      helped.querySelector('[data-told]')!.textContent = `いちばん多い人は${Math.max(...even)}枚（足さないと${Math.max(...plain)}枚）。上の10人の持ち分は${topShare(even)}%（足さないと${topShare(plain)}%）です。`;
+    });
+    onLook(canvas, signal, paint);
+    onLook(two, signal, drawTwo);
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/lab.css';
+  @import '../../styles/lab-why.css';
+</style>

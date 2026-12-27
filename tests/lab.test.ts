@@ -13,6 +13,7 @@ import { board, rides } from '../src/lib/lab/seki';
 import { DICE, answerTo, arrows, odds, toss, totals } from '../src/lib/lab/saikoro';
 import { bestPass, chance as getLargest, rankOf, run as boxes100, take, widths } from '../src/lib/lab/mikan';
 import { EDGE, FAST, SLOW, settle, together } from '../src/lib/lab/hakushu';
+import { EACH, PEOPLE as PURSES, after as passedOn, begin as purses, give, placeOf, topShare } from '../src/lib/lab/watasu';
 import { draw as tickets, expected as bells, meanRecords, records, TICKETS } from '../src/lib/lab/kiroku';
 import { countDraws, drawShare, fewerWins, inTwoGroups, untilOne, winning } from '../src/lib/lab/janken';
 import { PUPILS, chance as hitsOf, exact as regress, sort as groups, turns as ringTurns } from '../src/lib/lab/shikaru';
@@ -520,7 +521,7 @@ describe('その場でためす', () => {
   const on = (lo: number, hi: number) => (q: Quick) => q.kind === 'spread' && (q.end === 'mean' ? mean(q.falls) : median(q.falls)) > lo && (q.end === 'mean' ? mean(q.falls) : median(q.falls)) < hi;
   Object.assign(holds, {
     'monty-hall': near(0.58, 0.75), hako: near(0.25, 0.38), seki: near(0.43, 0.57), mikan: near(0.3, 0.44), osaki: near(0.27, 0.4), erebeta: near(0.84, 0.94), shikaru: near(0.8, 0.93), janken: near(0.91, 0.98), kensa: near(0.02, 0.25), tomodachi: near(0.7, 0.95),
-    tanjobi: on(20, 26), bus: on(8.5, 11.5), gacha: on(26, 33), soba: on(2.9, 3.7), kiru: on(14, 18), kiroku: on(4.7, 5.7),
+    tanjobi: on(20, 26), bus: on(8.5, 11.5), gacha: on(26, 33), soba: on(2.9, 3.7), kiru: on(14, 18), kiroku: on(4.7, 5.7), watasu: on(45, 57),
     koukan: (q: Quick) => q.kind === 'rows' && Math.abs(mean(q.rows[0]!.hits) - mean(q.rows[1]!.hits)) < 0.05,
     saikoro: (q: Quick) => q.kind === 'rows' && q.rows.every((r) => mean(r.hits) < 0.5),
     kasa: (q: Quick) => q.kind === 'rows' && mean(q.rows[1]!.hits) > 0.01 && mean(q.rows[2]!.hits) < 0.0115,
@@ -1018,6 +1019,28 @@ describe('99%当たる検査', () => {
     expect(sum.positive / 100).toBeCloseTo(110, -1);
     expect(sum.hit / sum.positive).toBeCloseTo(0.09, 2);
     expect(sum.twiceHit / sum.twice).toBeCloseTo(0.91, 1);
+  });
+});
+
+describe('1枚ずつ、だれかにわたす100人', () => {
+  it('neither makes nor loses a coin, and nobody has less than none', () => {
+    const rnd = random(5);
+    const have = purses();
+    for (let i = 0; i < 400; i++) {
+      give(rnd, have, i % 2 === 0);
+      expect(Math.min(...have)).toBeGreaterThanOrEqual(0);
+    }
+    expect(have.reduce((a, b) => a + b, 0)).toBe(PURSES * EACH);
+  });
+  it('ends with one person at about fifty, and with the one rule more at about half of that', () => {
+    const top = (help: boolean) => mean(Array.from({ length: 40 }, (_, i) => Math.max(...passedOn(random(i + 1), 1000, help))));
+    expect(top(false)).toBeGreaterThan(44);
+    expect(top(false)).toBeLessThan(58);
+    expect(top(true)).toBeLessThan(29);
+  });
+  it('tells places and shares', () => {
+    expect(placeOf([5, 9, 5, 1], 0)).toBe(2);
+    expect(topShare(purses())).toBe(10);
   });
 });
 
