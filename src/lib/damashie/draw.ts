@@ -4,6 +4,7 @@ import { kotatsu } from './kotatsu.ts';
 import { ROUND, holeSpans, lead, pickLead, voices, whistleHz } from './oto.ts';
 import { MARI, mariAt, stripesAt } from './mari.ts';
 import { RING, hueAt, turnAt } from './iro.ts';
+import { TOU, rightAt, street } from './tou.ts';
 import { dots } from './walk.ts';
 import { joinBase } from '../paths.ts';
 
@@ -696,4 +697,9 @@ const mari: Draw = (c, k, t) => {
   c.fillRect(172, 371, 44, 8);
   c.fillRect(190, 353, 8, 44);
 };
-export const DRAW: Record<string, Draw> = { mari, kao, iro, takoyaki, tama, kage, ashi, mawaru, kabe, uzu, ugoku, kieru, tooku, rouka, ten, agari, kuchibue, korogaru, kotatsu, ana };
+const tou: Draw = (c, k) => {
+  fill(c, '#f4f1ea');
+  street(c, TOU.x, FONT);
+  street(c, rightAt(k), FONT);
+};
+export const DRAW: Record<string, Draw> = { tou, mari, kao, iro, takoyaki, tama, kage, ashi, mawaru, kabe, uzu, ugoku, kieru, tooku, rouka, ten, agari, kuchibue, korogaru, kotatsu, ana };

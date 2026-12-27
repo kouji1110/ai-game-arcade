@@ -150,6 +150,7 @@ export const GAME_LETTERS = [
   title('yofuke-oden', 'yuji-syuku', 400),
   title('yomawari', 'yuji-syuku', 400),
   title('yosoku-henkan', 'm-plus-1', 900),
+  { slug: 'yosoku-henkan', file: 'otoshi', licence: 'title', font: 'm-plus-1', weight: 900, more: otoshi() },
   title('yoyaku-gomei', 'kaisei-tokumin', 800),
   ...mannaka(),
 ];
@@ -187,6 +188,13 @@ function onPapers() {
 function said(/** @type {string} */ slug, /** @type {string[]} */ files) {
   const text = files.map((f) => readFileSync(join('public/play', slug, f), 'utf8').replace(/\/\*[\s\S]*?\*\/|(^|[^:'"])\/\/.*/g, '$1')).join('');
   return [...new Set(`0123456789/ ${(text.match(/[\u3000-\u30ff\u4e00-\u9fff々！？…]/g) ?? []).join('')}`)].sort().join('');
+}
+/** 落とし物係 (予測変換しか使えない): the faces are made of letters; names, headings and buttons wear them too. */
+function otoshi() {
+  const read = (/** @type {string} */ f) => readFileSync(`public/play/yosoku-henkan/${f}`, 'utf8');
+  const names = [...read('otoshi-logic.js').matchAll(/name: '([^']*)', look: \{ ([^}]*)/g)].map((m) => m[1] + m[2]).join('');
+  const put = [...read('otoshi.js').matchAll(/btn\('o-g[^\n]*|el\('h2'[^\n]*|class="x"[^\n]*|\$\{t\('[^\n]*/g)].map((m) => m[0]).join('');
+  return [...new Set(`${names}${put}この中にはいないわたしん0123456789`.match(/[\u3001-\u30ff\u4e00-\u9fff々！？0-9]/g))].sort().join('');
 }
 /** 俺ならこうする 麻雀プロ編: tiles, buttons, headings and what the people at home say; the memos and the commentary are in the ordinary type. */
 function mahjong() {

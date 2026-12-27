@@ -70,4 +70,48 @@ describe('出口をかくす係', () => {
     expect(k.kkToCode(page('bfkmx-5-2-0'))).toBe('bfkmx-5-2-0');
     for (const bad of ['', 'bk-0-0-0', 'xx-0-0-0', 'bbx-0-0-0', 'zx-0-0-0', 'x-8-0-0', 'x-0-4-0', 'bcflksmx-0-0-0', '<x>-0-0-0']) expect(k.kkFromCode(bad)).toBeNull();
   });
+
+  it('keeps the first five days as they were, and leaves the sixth narrow', () => {
+    const share = k.KK_DAYS.map((day: any) => {
+      let won = 0;
+      let all = 0;
+      for (const s of rowsOf([...day.parts], day.max))
+        for (let i = 0; i <= s.length; i++) {
+          const rows = [...s.slice(0, i), 'x', ...s.slice(i)];
+          for (let label = 0; label < day.labels; label++)
+            for (let look = 0; look < day.looks; look++)
+              for (let move = 0; move < day.moves; move++) {
+                all++;
+                if (day.guests.every((g: string) => k.kkVisit(g, { rows, label, look, move }).out === 'stay')) won++;
+              }
+        }
+      return [won, all];
+    });
+    expect(share.slice(0, 5).map((d: number[]) => d[0])).toEqual([36, 60, 1272, 1044, 35792]);
+    const [won, all] = share[5];
+    expect(won / all).toBeGreaterThan(0.015);
+    expect(won / all).toBeLessThan(0.05);
+  }, 60_000);
+
+  it('lets the daughter on the telephone judge by the words alone', () => {
+    const visit = (code: string) => k.kkVisit('denwa', page(code));
+    // 見た目は伝わらない
+    for (const code of ['x-0-0-0', 'x-0-3-0', 'kx-0-3-0']) expect(visit(code).why, code).toBe('found');
+    // 分からない言葉は通りすぎる。電池が残れば、娘が来てやる
+    expect(visit('x-3-0-0').why).toBe('visit');
+    expect(visit('bx-6-0-0').steps.at(-1).say).toContain('だまらないで');
+    // 出口の言葉が分かれば、下は読まない。分からなければ、下まで読み上げて電池が切れる
+    expect(visit('xkms-0-0-0').out).toBe('left');
+    expect(visit('xkmsc-3-0-0').why).toBe('tired');
+    // にげる出口は、口で伝えるぶん高くつく
+    expect(visit('kmsx-0-0-0').out).toBe('left');
+    expect(visit('kmsx-0-0-1').why).toBe('tired');
+    // 1つ前の日までのいい画面でも、この親子は帰さないといけない
+    expect(k.KK_DAYS[5].guests).toHaveLength(6);
+    expect(k.KK_FREE.guests).toEqual(k.KK_DAYS[5].guests);
+  });
+
+  it('has a hand, a short name and a review for every guest', () => {
+    for (const g of Object.keys(k.KK_GUESTS)) for (const list of ['KK_HANDS', 'KK_SHORT', 'KK_REVIEWS']) expect(new RegExp(`const ${list} = \\{[\\s\\S]*?\\b${g}:`).test(ui), `${list} ${g}`).toBe(true);
+  });
 });

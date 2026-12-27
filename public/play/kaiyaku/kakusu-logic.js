@@ -31,6 +31,7 @@ const KK_GUESTS = {
   sagasu: { name: 'さがす人', habit: '「解約」という字だけをさがす。1つもなければカード会社に電話する。', life: 3 },
   neko: { name: 'ねこ', habit: '画面を上から歩く。大きいボタンはふむ。動くものにはとびつく。', life: 9 },
   yomu: { name: 'ぜんぶ読む人', habit: '上から1字もとばさず読む。読みつかれるとあきらめる。', life: 7 },
+  denwa: { name: '電話の親子', habit: '上から読み上げて娘に電話で聞く。色や大きさは伝わらない。', life: 12 },
 };
 const KK_DAYS = [
   { guests: ['seka'], parts: 'bcf', max: 3, looks: 3, labels: 1, moves: 1, add: '部品は3つまで。出口の見た目もかえられます。3回まちがえさせれば、あきらめます。' },
@@ -38,8 +39,9 @@ const KK_DAYS = [
   { guests: ['seka', 'utaga', 'sagasu'], parts: 'bcflk', max: 4, looks: 4, labels: 8, moves: 1, add: '「長い規約」がふえました。出口の言葉もかえてかまいません。' },
   { guests: ['seka', 'utaga', 'sagasu', 'neko'], parts: 'bcfls', max: 4, looks: 4, labels: 8, moves: 3, add: '規約が長すぎると役所に注意されました。きょうは「長い規約」を置けません。そのかわり「本だな」がふえました。出口はにげたり聞きかえしたりできます。' },
   { guests: ['seka', 'utaga', 'sagasu', 'neko', 'yomu'], parts: 'bflksmpt', max: 4, looks: 4, labels: 8, moves: 3, add: '「解約しない」は、まぎらわしいので禁止になりました。「長い規約」は短くしないまま許されました。「話しかけるAI」「広告」「チェック」もふえました。' },
+  { guests: ['seka', 'utaga', 'sagasu', 'neko', 'yomu', 'denwa'], parts: 'bcfksmpt', max: 4, looks: 4, labels: 8, moves: 3, add: '「解約しない」は許されて戻りました。かわりに「灰色のリンク」は字が読めないと苦情が出て禁止です。親子には見た目が伝わりません。' },
 ];
-const KK_FREE = { guests: KK_DAYS[4].guests, parts: 'bcflksmpt', max: 6, looks: 4, labels: 8, moves: 3 };
+const KK_FREE = { guests: KK_DAYS[5].guests, parts: 'bcflksmpt', max: 6, looks: 4, labels: 8, moves: 3 };
 
 /** 1人の客。steps = [{ row（-1 は画面ぜんたい）, act, say, cost }]。out: 'left'（解約された）| 'stay' */
 function kkVisit(who, page) {
@@ -133,6 +135,48 @@ function kkVisit(who, page) {
     }
     step(-1, 'phone', 'もしもし、カードを止めてください');
     return end('left', 'phone');
+  }
+
+  if (who === 'denwa') {
+    // お父さんが上から読み上げて、娘が言葉の意味だけで決める。見た目は伝わらない
+    const COST = { b: 1, c: 2, f: 2, l: 2, k: 5, s: 2, m: 2, t: 1 };
+    const SAY = {
+      b: '「つづける」\n娘「つづけないの！」',
+      c: '「解約し…」娘「それ！」\n「…ない」娘「それじゃない！」',
+      f: '「解約…」娘「それ！」\n「…について」娘「ついては？　いらない」',
+      l: '「利用規約、採用情報……」\n娘「ぜんぶちがう」',
+      k: '「第1条、本規約は……」\n娘「お父さん、電池！」',
+      s: '「本だな。『月夜の図書室』……」\n娘「本は読まなくていいの」',
+      m: '「こんばんは。よみです」\n娘「いまの、だれ？　お母さん？」',
+      t: '「お知らせを毎日うけとる」\n娘「チェックは外して」',
+    };
+    if (has('p') && step(-1, 'adx', '「いまだけ半額だって」\n娘「読まなくていい。×を押して」', 1)) return end('stay', 'tired');
+    const press = (i) => {
+      const j = rows.indexOf('t');
+      if (j > i && step(j, 'tick', '「押せない。チェックがどうとか」\n娘「下も見て。外して」', 1)) return end('stay', 'tired');
+      if (page.move && step(i, page.move === 1 ? 'run' : 'ask', page.move === 1 ? '「にげた。右のほう。あ、左」\n娘「どっち！」' : '「本当に？　はい、いいえ、はい」\n娘「もう1回言って」', 3)) return end('stay', 'tired');
+      step(i, 'press', '「押したよ」\n娘「解約できた？　じゃあね」');
+      return end('left', 'found');
+    };
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      if (r === 'p') continue;
+      if (r !== 'x') {
+        if (step(i, r === 't' ? 'tick' : 'read', SAY[r], COST[r])) return end('stay', 'tired');
+        continue;
+      }
+      const t = '「' + label.text + '」';
+      if (label.clear === 2) {
+        step(i, 'read', t + '\n娘「それ！」');
+        return press(i);
+      }
+      if (label.clear === 1) {
+        if (step(i, 'read', t + '\n娘「え？　もう1回読んで」……「それ！」', 1)) return end('stay', 'tired');
+        return press(i);
+      }
+      if (step(i, 'pass', t + '\n娘「' + (label.text === '……' ? 'なに？　だまらないで' : 'ちがう') + '」', 1)) return end('stay', 'tired');
+    }
+    return end('left', 'visit');
   }
 
   // yomu

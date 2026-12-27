@@ -156,6 +156,7 @@
 </style>
 <link rel="stylesheet" href="poster.css" />
 <link rel="stylesheet" href="title.css" />
+<link rel="stylesheet" href="otoshi.css" />
   <script src="phrase.js" defer></script>
 </head>
 <body>
@@ -208,6 +209,7 @@
     <div class="poster-menu">
       <button class="poster-btn main" id="start" type="button"><b>はじめる</b><span id="best"></span></button>
       <button class="poster-btn hide" id="start2" type="button"><b>つづきの5通</b></button>
+      <button class="poster-btn" id="goOtoshi" type="button"><b>落とし物係</b><span id="otoshiBest">予測変換で持ち主を当てる</span></button>
       <div class="poster-row">
         <button class="poster-link" id="goHelp" type="button">遊び方</button>
         <button class="poster-link" id="sound" type="button">音 入</button>
@@ -242,6 +244,22 @@
     </div>
   </div>
 </div>
+<section id="otoshi" aria-label="落とし物係" hidden>
+  <header class="o-top"><button class="o-quit" type="button">やめる</button><span class="o-n"></span></header>
+  <div class="o-hall" role="group" aria-label="窓口に来た人"></div>
+  <div class="o-say" aria-live="polite"></div>
+  <div class="o-desk">
+    <div class="o-phone">
+      <div class="o-bar"><span class="o-batt" role="img"><span class="o-power"></span><span class="o-left" aria-hidden="true"></span></span><button class="o-nl" type="button">新しい行<small>電池はへらない</small></button></div>
+      <div class="o-memo" aria-live="off"></div>
+      <div class="o-chips" role="group" aria-label="予測変換"><button class="o-chip" type="button" data-i="0"></button><button class="o-chip" type="button" data-i="1"></button><button class="o-chip" type="button" data-i="2"></button></div>
+    </div>
+    <button class="o-none" type="button">この中にはいない</button>
+    <div class="o-end" hidden></div>
+  </div>
+</section>
+<script src="otoshi-logic.js"></script>
+<script src="otoshi.js"></script>
 <script src="words.js"></script>
 <script src="first.js"></script>
 <script src="sold.js"></script>
@@ -831,6 +849,8 @@ function showTitle(focus) {
   if (best >= 0) $('best').textContent = 'いちばん多く伝わったのは ' + best + '通\n見た結末 ' + seen.length + ' / ' + ALL_ENDINGS;
   tryWords = []; tryPage = 0; renderTry();
   $('start2').classList.toggle('hide', seenIn(ENDINGS_A) === 0);
+  const found = lsGet(SLUG + ':otoshi');
+  $('otoshiBest').textContent = found === null ? '予測変換で持ち主を当てる' : 'いちばん多く当てたのは' + found + '台';
   msgs.textContent = ''; words = []; render();
 }
 
@@ -887,6 +907,19 @@ $('send').addEventListener('click', () => { ensureAudio(); send(); });
 $('next').addEventListener('click', () => { ensureAudio(); nextRound(); });
 $('start').addEventListener('click', () => { ensureAudio(); play(1); });
 $('start2').addEventListener('click', () => { ensureAudio(); play(2); });
+$('goOtoshi').addEventListener('click', () => {
+  ensureAudio(); phase = 'otoshi'; $('app').inert = true; $('chat').inert = true;
+  Otoshi.open({
+    tick, say, ring: pon, low: () => tone(196, 0.35, 0.06, 'triangle'),
+    close: () => { $('app').inert = false; showTitle(); focusEl($('goOtoshi')); },
+    done: (n, odd, spare) => {
+      if (n > parseInt(lsGet(SLUG + ':otoshi') || '-1', 10)) lsSet(SLUG + ':otoshi', String(n));
+      try {
+        if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text: '落とし物のスマホの予測変換だけを見て、持ち主を当てた。\n6台のうち' + n + '台、当たり。のこした電池は' + spare + '回ぶん。' + (odd ? '\nだれかのスマホで打った文「' + odd.slice(0, 40) + '」' : '') }, location.origin);
+      } catch (err) {}
+    },
+  });
+});
 $('kbd').addEventListener('pointerdown', () => { if (phase === 'input') shakeKbd(); });
 window.addEventListener('keydown', (e) => {
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Backspace'].includes(e.code)) e.preventDefault();

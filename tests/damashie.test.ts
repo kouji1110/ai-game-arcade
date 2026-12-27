@@ -1,6 +1,7 @@
 import { existsSync, statSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { BALL, DARK, DRAW, PAN_FILE, ROAD, onRoad } from '../src/lib/damashie/draw';
+import { TOU, rightAt } from '../src/lib/damashie/tou';
 import { MARI, mariAt, stripesAt } from '../src/lib/damashie/mari';
 import { TRICKS, damashiePath, trickOf } from '../src/lib/damashie/list';
 import { HOLES, LOUD, OCTAVE, ROUND, holeAt, lead, pickLead, voices, whistle } from '../src/lib/damashie/oto';
@@ -28,6 +29,17 @@ function paper() {
 }
 
 describe('だまし絵', () => {
+  it('hangs one and the same chimney twice, and lays them over each other', () => {
+    expect(rightAt(0)).toBe(TOU.x + TOU.w + TOU.gap);
+    expect(rightAt(1)).toBe(TOU.x);
+    const from: number[] = [];
+    const calls: string[] = [];
+    const c = new Proxy({} as Record<string, unknown>, { get: (_, key: string) => (...a: unknown[]) => (key === 'translate' ? from.push(a[0] as number) : calls.push(key + JSON.stringify(a)), { addColorStop: () => undefined }), set: () => true });
+    DRAW.tou!(c as unknown as CanvasRenderingContext2D, 0, 0);
+    const own = calls.slice(1);
+    expect(from).toEqual([TOU.x, rightAt(0)]);
+    expect(own.slice(0, own.length / 2)).toEqual(own.slice(own.length / 2));
+  });
   it('has a picture and a drawing for every trick', () => {
     expect(TRICKS.map((t) => t.slug).toSorted()).toEqual([...Object.keys(DRAW), ...Object.keys(SOLIDS)].toSorted());
     for (const t of TRICKS) {

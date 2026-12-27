@@ -1,6 +1,6 @@
 'use strict';
 /* 「出口をかくす係」の画面。index.html の道具（load, save, toast, later, clearTimers, stage …）と kakusu-logic.js を使う。
-   流れ: はじまりの紙 → 作る → 客が来る → その日の結果 →（5日目のあと）自分の画面から退職する。
+   流れ: はじまりの紙 → 作る → 客が来る → その日の結果 →（6日目のあと）自分の画面から退職する。
    友だちに送れるのは、作った本人が自分で解約できた画面だけ。 */
 const KK_KEY = '#kore-wo-kaiyaku-shite-mite=';
 const kkEl = document.createElement('div');
@@ -11,6 +11,7 @@ stage.insertBefore(kkEl, toastEl);
 const kk = { day: 0, page: null, sel: null, tries: 0, look: '', mode: '', t0: 0, wrong: 0, run: 0, got: null };
 const kkFresh = () => ({ rows: ['x'], label: 0, look: 0, move: 0 });
 const kkDayOf = (n) => KK_DAYS[n] || KK_FREE;
+const KK_LAST = KK_DAYS.length - 1; // 最後の日。そのつぎ（KK_DAYS.length）は、じゆうに作る
 
 // ---------- 手。客は、画面の前にいるので、手だけが見える。指先は (100, 26) ----------
 const KK_HANDS = {
@@ -24,9 +25,11 @@ const KK_HANDS = {
   neko: '<path d="M60 200V92q0-62 40-66 40 4 40 66v108z" fill="#f3a24a"/><path d="M60 130h22M60 154h26M140 130h-22M140 154h-26" stroke="#c26a1c" stroke-width="9" stroke-linecap="round"/><path d="M58 74q0-50 42-50t42 50q0 34-42 34T58 74z" fill="#fff6e6"/><ellipse cx="74" cy="60" rx="8" ry="10" fill="#e78a92"/><ellipse cx="92" cy="46" rx="8" ry="10" fill="#e78a92"/><ellipse cx="110" cy="46" rx="8" ry="10" fill="#e78a92"/><ellipse cx="127" cy="60" rx="8" ry="10" fill="#e78a92"/><path d="M80 86q0-18 20-18t20 18q0 10-20 10T80 86z" fill="#e78a92"/>',
   // 指サックをした、毛糸の手
   yomu: '<path d="M60 200l-4-56h88l-4 56z" fill="#c43d4b"/><path d="M58 146h84M57 160h86M58 174h84M59 188h82" stroke="#e8808a" stroke-width="5" stroke-dasharray="9 6"/><path d="M86 134V42h28v40q32 2 30 28l-4 34H62q-14-20-16-38 6-12 20-4l20 14z" fill="#e9c3a3"/><path d="M114 86v18M129 90v14" stroke="#b98d69" stroke-width="4" stroke-linecap="round"/><path d="M83 78V40a17 17 0 0 1 34 0v38z" fill="#ff8a1f"/><g fill="#c45f05"><circle cx="93" cy="40" r="3"/><circle cx="107" cy="40" r="3"/><circle cx="100" cy="51" r="3"/><circle cx="93" cy="62" r="3"/><circle cx="107" cy="62" r="3"/></g>',
+  // 緑の受話器と、くるくるのコード。反対の手で指さす
+  denwa: '<path d="M152 150q30 6 8 16t6 14q26 8 2 16t4 12" fill="none" stroke="#0b6f5c" stroke-width="7" stroke-linecap="round"/><path d="M150 28q34 8 34 66t-34 68" fill="none" stroke="#13a085" stroke-width="22" stroke-linecap="round"/><rect x="122" y="10" width="46" height="34" rx="16" fill="#13a085" stroke="#0b6f5c" stroke-width="5" transform="rotate(14 145 27)"/><rect x="122" y="144" width="46" height="34" rx="16" fill="#13a085" stroke="#0b6f5c" stroke-width="5" transform="rotate(-14 145 161)"/><path d="M42 200l6-52h84l4 52z" fill="#7b6a58"/><path d="M48 160h84M46 176h88" stroke="#a8957e" stroke-width="6"/><path d="M86 134V34a14 14 0 0 1 28 0v46q30 2 28 28l-8 42H64q-14-22-18-40 6-13 20-5l20 14z" fill="#d8a47c"/><path d="M114 82v20M128 87v16" stroke="#a9744e" stroke-width="4" stroke-linecap="round"/>',
 };
 const kkHand = (g) => '<svg class="kk-hand" viewBox="0 0 200 200" aria-hidden="true">' + KK_HANDS[g] + '</svg>';
-const KK_SHORT = { seka: 'せっかち', utaga: 'うたがう', sagasu: 'さがす', neko: 'ねこ', yomu: 'ぜんぶ読む' };
+const KK_SHORT = { seka: 'せっかち', utaga: 'うたがう', sagasu: 'さがす', neko: 'ねこ', yomu: 'ぜんぶ読む', denwa: '親子' };
 
 const KK_REVIEWS = {
   seka: { stay: ['あとでやる。（3年後もそう言っている）', '急いでるから、また今度！', '電車が来たから、また今度！', 'もういい、読めばいいんでしょ、読めば！', 'ボタンが多すぎて、本を1冊読んでしまった。'], found: 'すぐできた！' },
@@ -34,6 +37,7 @@ const KK_REVIEWS = {
   sagasu: { stay: ['さがすのに、つかれました。来月やります。', '「解約」という字をきょうだけで一生ぶん見ました。', '見つかったのは、前からなくしていたしおりでした。'], found: 'さがしたら、ありました。', phone: 'カード会社の人はとても親切でした。' },
   neko: { sleep: '（本だなの上でまだ寝ている）', gone: '（あしたも歩きに来る）', step: '（解約したことを知らない）', jump: '（つかまえたので、満足している）' },
   yomu: { stay: 'いい画面でした。つづきは来年読みます。', found: 'よく読めば、書いてありました。' },
+  denwa: { stay: '電池が切れました。娘の声が聞けたのでよしとします。', found: '娘の言うとおりに押したら出られました。', visit: '日曜に娘が来てやってくれました。冷蔵庫も見ていきました。' },
 };
 const kkReview = (g, r) => {
   const t = KK_REVIEWS[g][r.why] || KK_REVIEWS[g][r.out === 'stay' ? 'stay' : 'found'];
@@ -134,7 +138,7 @@ function kkSave() {
 }
 function kkTitleText() {
   const s = kkSaved();
-  return s.day > 4 ? '客は5人。じゆうに作る' : s.code ? s.day + 1 + '日目' : '友だちにも送れる';
+  return s.day > KK_LAST ? '客は6人。じゆうに作る' : s.code ? s.day + 1 + '日目' : '友だちにも送れる';
 }
 
 /** はじめの画面から。とちゅうの日から始まる */
@@ -142,7 +146,7 @@ function kkOpen() {
   const s = kkSaved();
   kk.mode = '';
   kk.got = null;
-  kk.day = Math.min(5, s.day || 0);
+  kk.day = Math.min(KK_DAYS.length, s.day || 0);
   const day = kkDayOf(kk.day);
   const old = s.code ? kkFromCode(s.code) : null;
   kk.page = old && kkFits(old, day) ? old : kkFresh();
@@ -153,20 +157,22 @@ function kkIntro() {
   kk.sel = null;
   const n = kk.day;
   const day = kkDayOf(n);
-  if (n > 4) {
+  if (n > KK_LAST) {
     kkShow(
-      kkBar('じゆうに作る') + '<div class="kk-sheet"><h1>もうだれの係でもありません</h1><p>部品は6つまで。客は5人とも来ます。自分で解約できた画面は、友だちに送れます。</p><button class="kk-go" data-act="kkEdit">画面を作る</button><button class="kk-sub" data-act="kkAgain">1日目からやりなおす</button></div>',
+      kkBar('じゆうに作る') + '<div class="kk-sheet"><h1>もうだれの係でもありません</h1><p>部品は6つまで。客は6人とも来ます。自分で解約できた画面は、友だちに送れます。</p><button class="kk-go" data-act="kkEdit">画面を作る</button><button class="kk-sub" data-act="kkAgain">1日目からやりなおす</button></div>',
       'intro',
     );
     return;
   }
   const g = day.guests[day.guests.length - 1];
+  const back = n === KK_LAST && load('kk-out', 0); // 前に退職した人は、呼びもどされる
   kkShow(
     kkBar(n + 1 + '日目') +
-      '<div class="kk-sheet"><h1>' + (n ? 'きょうは客がもう1人' : 'きょうからあなたが<br>出口をかくす係です') + '</h1>' +
+      '<div class="kk-sheet"><h1>' + (back ? 'もう1日だけ<br>呼びもどされました' : n === KK_LAST ? 'きょうの客は<br>電話つきです' : n ? 'きょうは客がもう1人' : 'きょうからあなたが<br>出口をかくす係です') + '</h1>' +
+      (back ? '<p>退職したはずのあなたに会社から電話が来ました。最後の客の相手をしてほしいそうです。</p>' : '') +
       (n ? '' : '<p>「よみ放題＋」に解約したい客が来ます。出口をなくすのは禁止。でも、見つけにくくするのは自由です。</p>') +
       '<div class="kk-new">' + kkHand(g) + '<b>' + KK_GUESTS[g].name + '</b><span>' + KK_GUESTS[g].habit + '</span></div>' +
-      '<p>' + day.add + (n ? '<br>' + (n + 1) + '人ともあきらめれば、' + (n < 4 ? 'つぎの日へ。' : '係の仕事はおしまいです。') : '') + '</p>' +
+      '<p>' + day.add + (n ? '<br>' + (n + 1) + '人ともあきらめれば、' + (n < KK_LAST ? 'つぎの日へ。' : '係の仕事はおしまいです。') : '') + '</p>' +
       '<button class="kk-go" data-act="kkEdit">画面を作る</button></div>',
     'intro',
   );
@@ -207,7 +213,7 @@ function kkEdit(focus) {
   const top = kk.look === 'edit' ? kkEl.querySelector('.kk-phone').scrollTop : 0;
   const cls = (r) => (r === 'x' ? 'x look' + p.look : { b: 'big', c: 'big', f: 'mid', l: 'tiny' }[r] || '');
   kkShow(
-    kkBar(kk.day > 4 ? 'じゆうに作る' : kk.day + 1 + '日目', n + ' / ' + day.max) +
+    kkBar(kk.day > KK_LAST ? 'じゆうに作る' : kk.day + 1 + '日目', n + ' / ' + day.max) +
       '<div class="kk-guests">' + day.guests.map((g) => '<button data-act="kkWho" data-v="' + g + '">' + kkHand(g) + KK_SHORT[g] + '</button>').join('') + '</div>' +
       '<div class="kk-make"><div class="kk-phone"><span class="logo">よみ放題<i>＋</i></span>' +
       p.rows.map((r) => '<button class="kk-mini ' + cls(r) + (r === sel ? ' on' : '') + '" data-act="kkSel" data-v="' + r + '" aria-pressed="' + (r === sel) + '" aria-label="' + (r === 'x' ? '出口 ' + KK_LABELS[p.label].text : KK_PARTS[r].name) + '">' + kkMini(r) + '</button>').join('') +
@@ -239,7 +245,7 @@ function kkGuest(n) {
   const speed = r.again ? 0.3 : kk.tries > 1 || kk.day > 2 ? 0.65 : 1;
   kkShow(
     kkBar(n + 1 + '人目 / ' + kk.results.length + '人') + kkPageHtml(kk.page, true) + '<div class="kk-finger">' + kkHand(r.g) + '</div>' +
-      '<div class="kk-say"><div class="who"><span>' + KK_GUESTS[r.g].name + '</span>' + (r.g === 'neko' ? '' : '<span class="kk-life">がまん ' + '<i></i>'.repeat(max) + '</span>') + '</div><p class="line" aria-live="polite">' + KK_GUESTS[r.g].habit + '</p><button class="skip" data-act="kkNext" data-v="' + (n + 1) + '">とばす ›</button></div>',
+      '<div class="kk-say"><div class="who"><span>' + KK_GUESTS[r.g].name + '</span>' + (r.g === 'neko' ? '' : '<span class="kk-life">' + (r.g === 'denwa' ? '電池 ' : 'がまん ') + '<i></i>'.repeat(max) + '</span>') + '</div><p class="line' + (r.g === 'denwa' ? ' talk' : '') + '" aria-live="polite">' + KK_GUESTS[r.g].habit + '</p><button class="skip" data-act="kkNext" data-v="' + (n + 1) + '">とばす ›</button></div>',
     'guest',
   );
   const view = kkEl.querySelector('.kk-page');
@@ -267,7 +273,7 @@ function kkGuest(n) {
     view.querySelector('.hit')?.classList.remove('hit');
     if (at >= r.steps.length) {
       const stay = r.out === 'stay';
-      line.textContent = stay ? (r.g === 'neko' ? 'のこりました' : r.why === 'none' ? '見つからないので、のこりました' : 'あきらめて、のこりました') : r.why === 'phone' ? '電話で解約されました' : '解約されました';
+      line.textContent = stay ? (r.g === 'neko' ? 'のこりました' : r.g === 'denwa' ? '電池が切れて、のこりました' : r.why === 'none' ? '見つからないので、のこりました' : 'あきらめて、のこりました') : r.why === 'phone' ? '電話で解約されました' : r.why === 'visit' ? '日曜に娘が来て解約されました' : '解約されました';
       kkEl.querySelector('.kk-say').style.background = stay ? '#ff8fa6' : '#d9d4cc';
       later(() => kkGuest(n + 1), 1500 * speed);
       return;
@@ -310,19 +316,19 @@ function kkResult() {
   const stay = rs.filter((r) => r.out === 'stay').length;
   const all = stay === rs.length;
   const day = kk.day;
-  if (all && day < 5) save('kk', { day: Math.max(kkSaved().day || 0, day + 1), at: day, code: kkToCode(kk.page) });
+  if (all && day <= KK_LAST) save('kk', { day: Math.max(kkSaved().day || 0, day + 1), at: day, code: kkToCode(kk.page) });
   const best = Math.max(load('kk-best', 0), stay);
   save('kk-best', best);
   const head = all ? (rs.length > 1 ? rs.length + '人とものこりました' : 'のこりました') : stay ? stay + '人のこって、' + (rs.length - stay) + '人に解約されました' : rs.length > 1 ? 'みんな解約しました' : 'あっさり解約されました';
   kkShow(
-    kkBar(day > 4 ? 'じゆうに作る' : day + 1 + '日目の結果') +
+    kkBar(day > KK_LAST ? 'じゆうに作る' : day + 1 + '日目の結果') +
       '<div class="kk-sheet"><h1>' + head + '</h1><ul class="kk-list">' +
       rs.map((r) => '<li>' + kkHand(r.g) + '<span class="rv"><b>' + (r.g === 'neko' ? 'ねこのくちコミ' : KK_GUESTS[r.g].name + 'のくちコミ') + '</b>' + kkReview(r.g, r) + '</span><span class="st ' + r.out + '">' + (r.out === 'stay' ? 'のこった' : '解約') + '</span></li>').join('') +
       '</ul>' +
-      (all && day < 4
+      (all && day < KK_LAST
         ? '<button class="kk-go" data-act="kkDay">' + (day + 2) + '日目へ</button>'
-        : all && day === 4
-          ? '<p>5日間、おつかれさまでした。係をやめるには退職の手続きが要ります。手続きの画面は、いま使っているものが1つあります。</p><button class="kk-go" data-act="kkLeave">退職の手続きへ</button>'
+        : all && day === KK_LAST
+          ? '<p>6日間、おつかれさまでした。係をやめるには退職の手続きが要ります。手続きの画面は、いま使っているものが1つあります。</p><button class="kk-go" data-act="kkLeave">退職の手続きへ</button>'
           : '<button class="kk-go" data-act="kkEdit">作りなおす</button>') +
       '<button class="kk-sub" data-act="kkTest">この画面を友だちに送る</button></div>',
     'result',
@@ -416,7 +422,7 @@ function kkOut() {
   const miss = kk.wrong ? '押しまちがいは' + kk.wrong + '回。' : '1回もまちがえませんでした。';
   if (mode === 'quit') {
     save('kk-out', sec);
-    kkTell(`「解約ボタンはどこですか」で、出口をかくす係を5日つとめました。\n退職の画面も自分で作ったものだったので、出るのに${t}かかりました。`);
+    kkTell(`「解約ボタンはどこですか」で、出口をかくす係を6日つとめました。\n退職の画面も自分で作ったものだったので、出るのに${t}かかりました。`);
     kkShow(
       kkBar('退職ずみ') + '<div class="kk-sheet"><h1>' + t + 'で、<br>退職できました</h1><p>' + miss + (kk.wrong > 2 ? 'よくできた画面です。' : '作った人には、かんたんでした。') + '作った人が出られたので、この画面は友だちに送れます。</p>' + kkSendHtml() + '<button class="kk-sub" data-act="kkFree">じゆうに作る</button></div>',
       'out',
@@ -522,14 +528,14 @@ function kkAct(a, el) {
       kk.day++;
       p.rows = p.rows.filter((r) => r === 'x' || kkDayOf(kk.day).parts.includes(r)); // 禁止になった部品は、はずれている
       return kkIntro();
-    case 'kkFree': kk.day = 5; return kkIntro();
+    case 'kkFree': kk.day = KK_DAYS.length; return kkIntro();
     case 'kkAgain':
       kk.day = 0;
       kk.page = kkFresh();
       return kkIntro();
     case 'kkRevenge':
       kk.got = null;
-      kk.day = 5;
+      kk.day = KK_DAYS.length;
       kk.page = kkFresh();
       kk.sel = null;
       return kkEdit();
