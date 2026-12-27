@@ -81,7 +81,7 @@ p, h2, ol { margin: 0; padding: 0; }
 #card .btn.main + .btn { margin: 8px 0 0; }
 
 /* 局の終わり */
-#show { flex: none; padding: 9px 12px 10px; border-radius: 10px; background: var(--deep); }
+#show { position: relative; z-index: 1; flex: none; padding: 9px 12px 10px; border-radius: 10px; background: var(--deep); }
 #show h2 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 800 17px/1.3 var(--display); }
 #show h2 b { font-size: 22px; color: var(--amber); white-space: nowrap; }
 .line { display: flex; margin: 6px 0 4px; --w: min((100vw - 74px) / 14.4, 26px); --h: calc(var(--w) * 1.34); }

@@ -71,17 +71,20 @@ describe('俺ならこうする 麻雀プロ編', () => {
       expect(known.has(Math.round(moves(s)[0]! / 100))).toBe(true);
     }
   });
-  it('lets the professional be right three times and wrong three times, as the memos say', () => {
-    expect(STAGES.map((s) => verdict(s, proKey(s), false).win)).toEqual([true, false, false, true, false, true]);
+  it('lets the professional be right four times and wrong three times, as the memos say', () => {
+    expect(STAGES.map((s) => verdict(s, proKey(s), false).win)).toEqual([true, false, false, true, false, true, true]);
     expect(verdict(STAGES[1]!, keyOf({ t: kind('八萬'), riichi: false }), true).head).toBe('言うだけのことはあった');
     expect(verdict(STAGES[0]!, keyOf({ t: kind('發'), riichi: false }), true).head).toBe('1局だけの天才だった');
     expect(ranking(STAGES[2]!)[0]!.key).toBe(keyOf({ t: kind('一筒'), riichi: false }));
+    // the memo of 「もう来ない牌を待つ」: how often he was paid for a tile that no longer exists
+    const paid = day('konai').all[proKey(STAGES[5]!)]!.reduce((k, x, i, l) => k + (i % 2 === 0 && (x === 10 || x === 15) ? l[i + 1]! : 0), 0);
+    expect(STAGES[5]!.why).toContain(`${paid}回`);
     // the memo of the last hand: 600 of 1000 end with somebody asking why
-    expect(worthOf(STAGES[5]!, proKey(STAGES[5]!))).toBeLessThan(400);
-    expect(worthOf(STAGES[5]!, 'win')).toBe(0);
+    expect(worthOf(STAGES.at(-1)!, proKey(STAGES.at(-1)!))).toBeLessThan(400);
+    expect(worthOf(STAGES.at(-1)!, 'win')).toBe(0);
   });
   it('may refuse a win that is not worth first place, and the computer does', () => {
-    const s = table(STAGES[5]!);
+    const s = table(STAGES.at(-1)!);
     expect(top(takeTsumo(copy(s)))).toBe(false);
     expect(options(s).some((o) => o.riichi && o.t === s.drawn)).toBe(true);
     expect(choose(s, 0).t).toBe(kind('五萬'));

@@ -1,11 +1,11 @@
 /** ひなたねこ「日がまわる」: the light slides over cats that stay; both lights together, and only together, have one answer. */
 import { describe, expect, it } from 'vitest';
 import { conflicts } from '../public/play/hinata-neko/logic.js';
-import { SUN_FIRST, SUN_LEVELS, countAnswers, dailySun, stepOf, sunPuzzle, thinkThrough, viewsOf, type SunPuzzle } from '../public/play/hinata-neko/mawaru.js';
+import { SUN_FIRST, SUN_LEVELS, countAnswers, dailySun, isNoon, stepOf, sunPuzzle, thinkThrough, viewsOf, type SunPuzzle } from '../public/play/hinata-neko/mawaru.js';
 
 const good = (p: SunPuzzle) => {
-  expect(p.strip).toHaveLength(p.n * (p.n + p.shift));
-  expect(p.views).toEqual(viewsOf(p.n, p.shift, p.strip));
+  expect(p.strip).toHaveLength(p.n * (p.n + p.shift * (p.views.length - 1)));
+  expect(p.views).toEqual(viewsOf(p.n, p.shift, p.strip, p.views.length - 1));
   // what lies on a square in the evening lay `shift` squares to the left in the morning
   for (let i = 0; i < p.n * p.n; i++) if (i % p.n >= p.shift) expect(p.views[1]![i]).toBe(p.views[0]![i - p.shift]);
   for (const v of p.views) {
@@ -22,10 +22,19 @@ describe('日がまわる', () => {
         const p = sunPuzzle(seed, i + 1);
         good(p);
         for (const v of p.views) expect(countAnswers(p.n, [v], 2)).toBe(2);
-        expect(thinkThrough(p)).toMatchObject({ solved: true, sun: 2 });
+        expect(thinkThrough(p)).toMatchObject({ solved: true, sun: p.views.length });
         expect(Math.max(...p.strip)).toBeLessThan(10); // ten colours
       }
     });
+  });
+  it('has a noon at level 4, and no two of its three lights decide it', () => {
+    expect([1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 13].filter(isNoon)).toEqual([4, 8, 11, 13]);
+    for (const level of [4, 8, 11]) for (const seed of [21, 7]) {
+      const p = sunPuzzle(seed, level);
+      good(p);
+      expect(p.views).toHaveLength(3);
+      for (let k = 0; k < 3; k++) expect(countAnswers(p.n, p.views.filter((_, j) => j !== k), 2)).toBe(2);
+    }
   });
   it('is the same for everybody on one day, and another the next day', () => {
     for (let d = 1; d <= 14; d++) good(dailySun(`2027-01-${String(d).padStart(2, '0')}`));

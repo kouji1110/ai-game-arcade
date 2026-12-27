@@ -1,14 +1,17 @@
 // ひなたねこ「日がまわる」: 窓の光は1枚の長い帯（横 n+s マス）で、朝から夕方までに s マス右へすべる。ねこは動かない。
 // 朝の光でも夕方の光でも、どの色のひなたにも1匹ずつ。横の列・縦の列・となりの決まりは、ふつうの盤と同じ。
+// 「昼」もある盤（noon）では、帯は n+2s マスで、朝・昼・夕方の3つの見え方がある。3つそろわないと決まらない。
 // どの盤も答えは1つで、朝だけ・夕方だけでは決まらない。同じ種なら、どの端末でも同じ盤になる（整数の計算だけ。時計は見ない）。
 import { dailyBase, hash32, mulberry32 } from './logic.js';
 
-/** 帯の、朝の見え方（右はし）と夕方の見え方（左はし）。 */
-export function viewsOf(n, s, strip) {
-  const w = n + s;
+/** 帯の、朝の見え方（右はし）から夕方の見え方（左はし）まで。turns は、光がすべる回数（昼のある盤は2）。 */
+export function viewsOf(n, s, strip, turns = 1) {
+  const w = n + s * turns;
   const cut = (from) => Array.from({ length: n * n }, (_, i) => strip[((i / n) | 0) * w + (i % n) + from]);
-  return [cut(s), cut(0)];
+  return Array.from({ length: turns + 1 }, (_, k) => cut(s * (turns - k)));
 }
+/** 時刻の名前。 */
+export const whenNames = (p) => (p.views.length > 2 ? ['朝', '昼', '夕方'] : ['朝', '夕方']);
 
 /** 答えの数（cap で止める）。views に1つだけ渡すと、その時刻だけで数える。 */
 export function countAnswers(n, views, cap = 2, found = null) {
@@ -38,9 +41,9 @@ export function countAnswers(n, views, cap = 2, found = null) {
   return count;
 }
 
-const WHEN = ['朝', '夕方'];
 function board(p) {
   const { n } = p;
+  const WHEN = whenNames(p);
   const all = Array.from({ length: n * n }, (_, i) => i);
   const units = [];
   p.views.forEach((v, k) => {
@@ -190,26 +193,108 @@ function make(rnd, n, s) {
   return { n, shift: s, strip, views: viewsOf(n, s, strip), solution: cats.map((c, r) => r * n + c) };
 }
 
-/** レベルごとの、盤の大きさ・光がすべるマス数・「×」で考える手の数（から、まで）。 */
+/** 昼もある盤を1つ。うまくいかなければ null。1日で3回照らされるので、色は朝・昼・夕方の3か所を1つずつ持つ。 */
+function makeNoon(rnd, n, s) {
+  const w = n + 2 * s;
+  const ri = (k) => Math.floor(rnd() * k);
+  const cats = [];
+  const place = (r) => {
+    if (r === n) return true;
+    const from = ri(n);
+    for (let k = 0; k < n; k++) {
+      const c = (from + k * (n % 2 ? 2 : 1)) % n;
+      if (cats.includes(c) || (r && Math.abs(cats[r - 1] - c) < 2)) continue;
+      cats[r] = c;
+      if (place(r + 1)) return true;
+      cats.length = r;
+    }
+    return false;
+  };
+  if (!place(0)) return null;
+  const map = new Array(w * n).fill(-1);
+  cats.forEach((c, r) => [2 * s, s, 0].forEach((o, k) => (map[r * w + c + o] = k * n + r)));
+  for (let left = w * n - 3 * n; left; ) {
+    const i = ri(w * n);
+    if (map[i] >= 0) continue;
+    const from = near4(i, w, n).filter((k) => map[k] >= 0);
+    if (!from.length) continue;
+    map[i] = map[from[ri(from.length)]];
+    left--;
+  }
+  const touch = new Set();
+  for (let i = 0; i < w * n; i++) for (const k of near4(i, w, n)) touch.add(map[i] * 99 + map[k]);
+  const next = (a, b) => touch.has(a * 99 + b);
+  // 朝の a・昼の b・夕方の e が、つながって1つの色になる組
+  const used = new Set();
+  const trio = [];
+  const join = (a) => {
+    if (a === n) return true;
+    const turn = ri(n * n);
+    for (let k = 0; k < n * n; k++) {
+      const q = (turn + k) % (n * n);
+      const b = n + ((q / n) | 0);
+      const e = 2 * n + (q % n);
+      if (used.has(b) || used.has(e) || next(a, b) + next(b, e) + next(a, e) < 2) continue;
+      used.add(b).add(e);
+      trio[a] = [b, e];
+      if (join(a + 1)) return true;
+      used.delete(b);
+      used.delete(e);
+    }
+    return false;
+  };
+  if (!join(0)) return null;
+  const to = new Map(trio.flatMap(([b, e], a) => [[b, a], [e, a]]));
+  for (let i = 0; i < w * n; i++) map[i] = to.get(map[i]) ?? map[i];
+  const ok = () => whole(map, w, n) && viewsOf(n, s, map, 2).every((x) => whole(x, n, n) && new Set(cats.map((c, r) => x[r * n + c])).size === n);
+  if (!ok()) return null;
+  const score = () => countAnswers(n, viewsOf(n, s, map, 2), 300);
+  let now = score();
+  for (let t = 0; t < 400 && now > 1; t++) {
+    const i = ri(w * n);
+    const side = near4(i, w, n).filter((k) => map[k] !== map[i]);
+    if (!side.length) continue;
+    const was = map[i];
+    map[i] = map[side[ri(side.length)]];
+    const then = ok() ? score() : Infinity;
+    if (then <= now) now = then;
+    else map[i] = was;
+  }
+  if (now !== 1) return null;
+  const views = viewsOf(n, s, map, 2);
+  const single = (v) => [...new Set(v)].filter((g) => v.filter((x) => x === g).length === 1).length;
+  // どの2つの時刻だけを見ても、まだ決まらない
+  if (views.some((v, k) => single(v) > (n < 6 ? 1 : 0) || countAnswers(n, views.filter((_, j) => j !== k), 2) < 2)) return null;
+  return { n, shift: s, strip: map, views, solution: cats.map((c, r) => r * n + c) };
+}
+
+/** レベルごとの、盤の大きさ・光がすべるマス数・「×」で考える手の数（から、まで）。noon は、昼もある盤。 */
 export const SUN_LEVELS = [
   { n: 5, s: 1, hard: [0, 1] },
   { n: 5, s: 2, hard: [1, 4] },
   { n: 6, s: 1, hard: [3, 9] },
-  { n: 6, s: 2, hard: [3, 7] },
+  { n: 6, s: 1, hard: [4, 8], noon: true },
   { n: 7, s: 2, hard: [4, 7] },
   { n: 7, s: 2, hard: [7, 12] },
   { n: 7, s: 3, hard: [8, 16] },
+  { n: 6, s: 1, hard: [9, 14], noon: true },
   { n: 8, s: 3, hard: [10, 17] },
   { n: 9, s: 3, hard: [12, 34] },
+  { n: 7, s: 1, hard: [6, 30], noon: true },
 ];
+/** さいごまで来たら、大きい盤と、昼のある盤を、かわるがわる。 */
+const levelAt = (level) => SUN_LEVELS[level <= SUN_LEVELS.length ? level - 1 : SUN_LEVELS.length - 1 - ((level - SUN_LEVELS.length) % 2)];
+/** 昼もある盤のレベルか。 */
+export const isNoon = (level) => Boolean(levelAt(level).noon);
 export function sunPuzzle(seed, level) {
-  const { n, s, hard } = SUN_LEVELS[Math.min(level, SUN_LEVELS.length) - 1];
+  const { n, s, hard, noon } = levelAt(level);
   let spare = null;
   for (let t = 0; t < 3000; t++) {
-    const p = make(mulberry32(hash32((seed | 0) * 6007 + t * 104729 + level * 37)), n, s);
-    if (!p) continue;
+    const p = (noon ? makeNoon : make)(mulberry32(hash32((seed | 0) * 6007 + t * 104729 + level * 37)), n, s);
+    // 用意した色は10色。11色めは、別のひなたと同じ色に見える（朝と夕方で別の色になる盤が、9×9でまれにある）
+    if (!p || Math.max(...p.strip) > 9) continue;
     const { solved, hard: h, sun } = thinkThrough(p);
-    if (!solved || sun < 2) continue;
+    if (!solved || sun < p.views.length) continue;
     const q = { ...p, regions: p.views[0], level, hard: h };
     if (h >= hard[0] && h <= hard[1]) return q;
     spare ??= q;

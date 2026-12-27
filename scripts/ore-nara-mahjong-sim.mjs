@@ -26,6 +26,7 @@ const drama = {
   ori: (s, w) => { const o = world(w, { t: kind('五索'), riichi: true }); return s.end.how !== 'tsumo' && moves(s)[0] <= 0 && o.end.how === 'tsumo' && o.end.who === 0 && o.rivers[0].length === 15; },
   gukei: (s, w) => { const own = [3, 7, 11].map((i) => w.wall[i]); return s.end.how === 'ron' && s.end.from === 0 && own.includes(kind('六筒')) && s.end.v.total >= 3900 && moves(world(w, { t: kind('五筒'), riichi: false }))[0] > 0; },
   nige: (s, w) => { const o = world(w, { t: kind('二索'), riichi: true }); return s.end.who !== 0 && moves(s)[0] >= 0 && s.end.how === 'ron' && o.end.how === 'ron' && o.end.from === 0; },
+  konai: (s, w) => { const o = world(w, { t: kind('九筒'), riichi: false }); return s.end.how === 'ron' && s.end.from === 0 && s.rivers[0].length === 17 && s.end.v.total >= 3900 && o.end.how === 'draw'; },
   agaranai: (s) => !top(s) && s.end.how === 'ron' && s.end.from !== 0 && s.rivers.slice(1).some((r) => r.slice(7).some((d) => d.t === kind('二萬'))) && s.rivers[0].length >= 11,
 };
 function run(id, rounds, seed) {

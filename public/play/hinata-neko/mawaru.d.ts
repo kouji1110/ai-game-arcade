@@ -10,11 +10,13 @@ export interface SunPuzzle {
   regions: number[];
   solution: number[];
 }
-export function viewsOf(n: number, s: number, strip: number[]): number[][];
+export function viewsOf(n: number, s: number, strip: number[], turns?: number): number[][];
+export function whenNames(p: { views: number[][] }): string[];
+export function isNoon(level: number): boolean;
 export function countAnswers(n: number, views: number[][], cap?: number, found?: number[][] | null): number;
 export function stepOf(p: SunPuzzle, marks: number[]): { cell: number; put: 'cat' | 'mark'; area: number[]; when: number; tier: number; why: string } | null;
 export function thinkThrough(p: SunPuzzle): { solved: boolean; hard: number; sun: number };
-export const SUN_LEVELS: { n: number; s: number; hard: [number, number] }[];
+export const SUN_LEVELS: { n: number; s: number; hard: [number, number]; noon?: boolean }[];
 export function sunPuzzle(seed: number, level: number): SunPuzzle;
 export const SUN_FROM: string;
 export const SUN_DAILY_LEVEL: number;

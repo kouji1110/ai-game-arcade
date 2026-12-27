@@ -2,7 +2,7 @@
 import { FACE, LIGHTS, floor, meltOf } from './hinata.js';
 import { photoOfBoard, photoOfDay } from './photo.js';
 import { DAILY_LEVELS, conflicts, dailyPuzzle, endlessPuzzle, hash32, nextStep, params } from './logic.js';
-import { SUN_DAILY_LEVEL, SUN_FIRST, SUN_FROM, SUN_LEVELS, dailySun, stepOf, sunPuzzle } from './mawaru.js';
+import { SUN_DAILY_LEVEL, SUN_FIRST, SUN_FROM, SUN_LEVELS, dailySun, stepOf, sunPuzzle, whenNames } from './mawaru.js';
 import { openSun } from './hi.js';
 
 const SLUG = 'hinata-neko';
@@ -315,7 +315,7 @@ function renderBar() {
     $('subLabel').textContent = 'まずは、4匹';
   } else if (g.mode === 'sun') {
     $('modeLabel').textContent = '日がまわる Lv.' + g.level;
-    $('subLabel').textContent = n + '×' + n + '・光は' + cur.p.shift + 'マスずれる';
+    $('subLabel').textContent = n + '×' + n + (cur.p.views.length > 2 ? '・昼もある' : '・光は' + cur.p.shift + 'マスずれる');
   } else if (g.mode === 'daily') {
     const md = parseInt(g.date.slice(5, 7), 10) + '月' + parseInt(g.date.slice(8, 10), 10) + '日';
     $('modeLabel').textContent = '今日の問題 ' + (g.idx + 1) + ' / 3';
@@ -337,7 +337,7 @@ function drawBase() {
   board.innerHTML = '';
   const base = el('g', {}, board);
   // 日がまわる盤では、光は盤より横に長い1枚で、盤の形に切りぬいた中をすべる
-  const w = p.strip ? n + p.shift : n;
+  const w = p.strip ? n + p.shift * (p.views.length - 1) : n;
   const light = p.strip ?? p.regions;
   if (p.strip) {
     el('rect', { width: n * CELL, height: n * CELL }, el('clipPath', { id: 'mado' }, base));
@@ -355,7 +355,7 @@ function drawBase() {
     }
   el('path', { class: 'wall', d }, pane);
   hi.pane(pane);
-  // もう片方の時刻の境目を、うすい点線で（0 は朝に出す夕方の線、1 はその逆）
+  // つぎの時刻の境目を、うすい点線で（0 は朝に出す線）
   const line = (v) => {
     let q = '';
     v.forEach((g, i) => {
@@ -364,7 +364,7 @@ function drawBase() {
     });
     return q;
   };
-  if (p.views) for (const k of [0, 1]) el('path', { class: 'yoso', 'data-in': k ? 'yuu' : 'asa', d: line(p.views[1 - k]) }, board);
+  if (p.views) p.views.forEach((_, k) => el('path', { class: 'yoso', 'data-in': k, d: line(p.views[(k + 1) % p.views.length]) }, board));
   el('rect', { class: 'frame', x: 0, y: 0, width: n * CELL, height: n * CELL }, board);
   layers = { bad: el('g', {}, board), marks: el('g', {}, board), top: el('g', {}, board) };
 }
@@ -374,8 +374,9 @@ function update() {
   const cats = [];
   cur.marks.forEach((m, i) => m === CAT && cats.push(i));
   const bad = conflicts(p, cats);
-  // いま見えていないほうの光で、ぶつかるねこ（日がまわる盤だけ）
-  const later = p.views && !bad.size ? conflicts({ n, regions: p.views[1 - cur.when] }, cats) : new Set();
+  // いま見えていない時刻の光で、ぶつかるねこ（日がまわる盤だけ）
+  cur.clash = p.views && !bad.size ? p.views.findIndex((v) => conflicts({ n, regions: v }, cats).size) : -1;
+  const later = cur.clash >= 0 ? conflicts({ n, regions: p.views[cur.clash] }, cats) : new Set();
   const lights = p.views ?? [p.regions];
   // 置けないマス（ねこと同じ行・列・ひなた・となり）
   const blocked = new Array(n * n).fill(false);
@@ -507,11 +508,11 @@ function renderInfo(cats, bad, later) {
   if (cur.solved) info.textContent = '';
   else if (cur.note) info.textContent = cur.note;
   else if (bad.size) info.textContent = whyBad(cats);
-  else if (later.size) info.textContent = (cur.when ? '朝' : '夕方') + 'の光だと、同じ色のひなたに2匹います';
+  else if (later.size) info.textContent = whenNames(cur.p)[cur.clash] + 'の光だと、同じ色のひなたに2匹います';
   else if (game.teach && !cur.turned) info.textContent = '上の日をおして、夕方にしてみよう';
   else if (game.teach && !cats.length) info.textContent = '光が1マスずれました。ねこは1日じゅう動きません。朝も夕方も、どの色にも1匹ずつ';
   else if (game.teach) info.textContent = cats.length < cur.p.n ? '朝の光も見くらべて' : '';
-  else if (cur.p.views && !cats.length && cur.marks.every((m) => m === EMPTY)) info.textContent = '朝も夕方も、どの色にも1匹ずつ。点線は、' + (cur.when ? '朝' : '夕方') + 'の光';
+  else if (cur.p.views && !cats.length && cur.marks.every((m) => m === EMPTY)) info.textContent = whenNames(cur.p).join('も') + 'も、どの色にも1匹ずつ。点線は、' + whenNames(cur.p)[(cur.when + 1) % cur.p.views.length] + 'の光';
   else if (game.mode === 'first') info.textContent = lead().say;
   else if (!cats.length && cur.marks.every((m) => m === EMPTY)) info.textContent = '1回押すと ×、2回で ねこ。な\u2060ぞると × をまとめて付けられます';
   else info.textContent = '';
@@ -740,7 +741,7 @@ function solve() {
   else if (g.mode === 'sun') {
     g.cleared++;
     if (g.level > sunBest()) lsSet(SLUG + ':sun', String(g.level));
-    postResult('ひなたねこ 日がまわる Lv.' + g.level + '\n朝も夕方も、' + cur.p.n + '匹ともひなたで寝ました', () => photoOfBoard(cur.p, cur.p.solution, cur.p.n));
+    postResult('ひなたねこ 日がまわる Lv.' + g.level + '\n' + whenNames(cur.p).join('も') + 'も、' + cur.p.n + '匹ともひなたで寝ました', () => photoOfBoard(cur.p, cur.p.solution, cur.p.n));
   } else if (g.mode === 'daily') {
     g.results.push(result);
     (g.boards = g.boards || []).push(cur.p);
@@ -765,7 +766,7 @@ function solve() {
   sfx.done();
   doneTimer = setTimeout(() => showSolved(result), 1300);
 }
-/** 朝の光の形に寝て、日がまわると、夕方の光の形に寝なおす。 */
+/** 朝の光の形に寝て、日がまわるたびに、つぎの光の形に寝なおす。 */
 function sunSolved(result) {
   const it = cur;
   const lie = (when, after) => {
@@ -780,10 +781,17 @@ function sunSolved(result) {
   };
   lie(0, () => {
     sfx.cat();
-    doneTimer = setTimeout(() => lie(1, () => {
-      sfx.done();
-      doneTimer = setTimeout(() => showSolved(result), 1300);
-    }), 1300);
+    const on = (k) => {
+      doneTimer = setTimeout(() => lie(k, () => {
+        if (k < it.p.views.length - 1) {
+          sfx.cat();
+          return on(k + 1);
+        }
+        sfx.done();
+        doneTimer = setTimeout(() => showSolved(result), 1300);
+      }), 1300);
+    };
+    on(1);
   });
 }
 function next() {
@@ -863,7 +871,7 @@ function showSolved(result) {
   const g = game;
   if (g.teach)
     return show(
-      asleep() + '<p class="strong">光は動いて、ねこは動かない。<br />両方の光を見くらべるのが、こつです。</p><div class="btns"><button class="btn primary" data-act="next">次の問題へ</button></div>',
+      asleep() + '<p class="strong">光は動いて、ねこは動かない。<br />両方の光を見くらべるのがこつです。</p><div class="btns"><button class="btn primary" data-act="next">次の問題へ</button></div>',
       { next },
       { clear: true },
     );
@@ -973,7 +981,7 @@ function help() {
       '<li><b>× を自動で</b>ねこを置くと、置けなくなったマスにうすい × がつく</li>' +
       '<li><b>ヒント</b>まちがいか、次に決まるマスを1つ、わけといっしょに。今日の問題では10秒たす</li>' +
       '<li class="keys"><b>キーボード</b>矢印 マスをえらぶ、Space ×→ねこ→空、X ×、Z もどす、R 最初から、H ヒント、S 日をまわす、M 音</li>' +
-      '<li><b>日がまわる</b>日をおすと、光だけが横へずれる。ねこは動かない。朝も夕方も、どの色にも1匹ずつ</li>' +
+      '<li><b>日がまわる</b>日をおすと、光だけが横へずれる。ねこは動かない。朝も夕方も、どの色にも1匹ずつ。レベル4からは、昼もある盤が出ます</li>' +
       '</ul><p>答えはかならず1とおり。考えれば決まります。</p><div class="btns row"><button class="btn" data-act="dots">' + (autoDots ? '× を自分でつける' : '× を自動でつける') + '</button><button class="btn primary" data-act="ok">とじる</button></div>',
     {
       ok: closeSheet,
@@ -1120,7 +1128,7 @@ const hi = openSun($('hi'), {
   },
   turned(when, byHand) {
     cur.when = when;
-    board.dataset.when = when ? 'yuu' : 'asa';
+    board.dataset.when = String(when);
     cur.p.regions = cur.p.views[when];
     if (!byHand) return;
     cur.turned = true;

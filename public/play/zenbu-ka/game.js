@@ -206,7 +206,7 @@ function start(who) {
   $('lower').replaceChildren();
   phase = 'look';
   counts();
-  say(who === 'two' ? '左の人と右の人で先に押したほうが取ります。' : save.told ? 'カードを押すと、その歌が出ます。' : '読まれた歌の絵を先に押したほうが取ります。', [['読みはじめる', begin, true]]);
+  say(who === 'two' ? '左の人と右の人で、先に押したほうが取ります。' : save.told ? 'カードを押すと、その歌が出ます。' : '読まれた歌の絵を先に押したほうが取ります。', [['読みはじめる', begin, true]]);
   deal();
   if (m.who !== 'two' && !save.told) FirstHand.show({ at: () => kard(m.board[1]), text: '押してみる', side: 'up' });
 }

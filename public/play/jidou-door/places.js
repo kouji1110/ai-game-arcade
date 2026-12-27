@@ -202,7 +202,7 @@ const PLACES = [
       bumps: 'ベンチの人がまだ待っています',
       many: '早く来た人たちで温泉がいっぱいです',
       waste: 'すきま風で温泉がぬるくなりました',
-      early: '早く来た日はうれしくてこまった',
+      early: '早く来た日はうれしくて、こまった',
       thanks: '2回も閉めてくれて、ありがとう',
     },
     colors: { sky: '#f3b9c6', out: '#e9dfc9', line: 'rgba(120,80,60,0.07)', mat: '#a77fb5', floor: '#fbeef3', sign: '#ffffff', stripe: '#f2c230', signInk: '#4a2f63', wall: '#8f74b8', edge: '#7fb069', far: '#7fb9cf' },

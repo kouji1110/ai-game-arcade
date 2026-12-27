@@ -38,7 +38,7 @@ const opened = (i) => i === 0 || save.did[STAGES[i - 1].id].length > 0 || save.d
 function keep() {
   try {
     localStorage.setItem(KEY, JSON.stringify(save));
-    if (STAGES.some((s) => save.did[s.id].length)) localStorage.setItem(`arcade:record:${SLUG}`, JSON.stringify({ label: `${right() ? `6局のうち${right()}局で正しかった` : 'まだ口だけ'}${nextCall() < 0 ? `・電話5本のうち${SECOND.filter((s) => answerOf(s).win).length}本に正しく返事` : ''}`, updatedAt: Date.now() }));
+    if (STAGES.some((s) => save.did[s.id].length)) localStorage.setItem(`arcade:record:${SLUG}`, JSON.stringify({ label: `${right() ? `${STAGES.length}局のうち${right()}局で正しかった` : 'まだ口だけ'}${nextCall() < 0 ? `・電話5本のうち${SECOND.filter((s) => answerOf(s).win).length}本に正しく返事` : ''}`, updatedAt: Date.now() }));
   } catch { /* 記録なしで遊べる */ }
 }
 sound.on = !save.mute;
@@ -260,7 +260,7 @@ function tap(t, i) {
 /** 切ったらどうなるか、麻雀を知らない人にも分かる言葉で */
 function about(o) {
   const more = `引くと近づく牌は${o.waits.length}種類・${o.live}枚`;
-  const far = o.n === 0 ? `<b>あと1枚で上がり。</b>待つのは${o.waits.map(nameOf).join('・')}（のこり${o.live}枚まで）${o.waits.some((t) => t === o.t || s.rivers[0].some((d) => d.t === t)) ? '。自分で切る牌も当たり牌なので、<b>自分で引いたときだけ</b>上がれる' : ''}` : o.n === 1 ? `<b>上がりまであと2枚。</b>${more}` : `<b>上がりまであと${o.n + 1}枚。</b>${o.n > 2 ? 'かなり遠い' : more}`;
+  const far = o.n === 0 ? `<b>あと1枚で上がり。</b>待つのは${o.waits.map(nameOf).join('・')}${o.live ? `（のこり${o.live}枚まで）` : '。<b>でも、もう1枚ものこっていない</b>'}${o.live && o.waits.some((t) => t === o.t || s.rivers[0].some((d) => d.t === t)) ? '。自分で切る牌も当たり牌なので、<b>自分で引いたときだけ</b>上がれる' : ''}` : o.n === 1 ? `<b>上がりまであと2枚。</b>${more}` : `<b>上がりまであと${o.n + 1}枚。</b>${o.n > 2 ? 'かなり遠い' : more}`;
   const foes = [1, 2, 3].filter((k) => s.riichi[k] >= 0);
   if (!foes.length) return `${small(o.t)}${nameOf(o.t)}を切ると、${far}。`;
   const p = danger(s, 0, o.t);
@@ -348,12 +348,13 @@ function race() {
     }
     $('na').textContent = forTop(stage) ? `${A[k]}回` : pts(A[k]); $('nb').textContent = forTop(stage) ? `${B[k]}回` : pts(B[k]); $('count').textContent = `${k}回`;
   };
-  const end = () => { if (id !== turnId) return; paint(1000); result(v, unit, say1); };
+  let ended = false;
+  const end = () => { if (id !== turnId || ended) return; ended = true; paint(1000); result(v, unit, say1); };
   if (calm) return end();
   const from = performance.now();
   let tick = 0;
   const step = (now) => {
-    if (id !== turnId) return;
+    if (id !== turnId || ended) return;
     const u = Math.min(1, (now - from) / 5200), k = Math.round(1000 * u ** 2.4);
     paint(k);
     if (k - tick > 12 + k / 12) { tick = k; play.tick(u); }
@@ -416,7 +417,7 @@ function shut() { $('sheet').hidden = true; back?.focus?.({ preventScroll: true 
 $('sheet').addEventListener('click', (e) => { if (e.target === $('sheet')) shut(); });
 $('goHow').addEventListener('click', () => sheet('<h2 id="cardTitle">遊び方</h2><ol><li>テレビで麻雀のプロの一打を見ます。だいたいひどい目にあいます。</li><li><b>「俺ならこうする！」</b>と言うと、席をかわれます。山も、ほかの3人の手も、プロのときと同じ。</li><li>牌を押すと、切ったらどうなるかが出ます。麻雀を知らなくても、それを読めばえらべます。</li><li>1局だけでは運かもしれません。同じ一打を1000回ためして、プロとくらべます。プロが正しいことも、まちがっていることもあります。</li><li>3局 文句を言うと、テレビに呼ばれます。二日めは、文句を言われる側です。</li></ol><p class="fine">打つのは4人ともコンピューター。東場で、鳴き（ポン・チー・カン）と赤い牌はなし。まん中に出ているのは、ドラの表示牌ではなく、ドラそのものです。</p><button class="btn main" id="shut">とじる</button>'));
 function listing() {
-  sheet(`<h2 id="cardTitle">${tried() === 6 ? `6局のうち、${right()}局で正しかった` : '局の一覧'}</h2><div class="sites">${STAGES.map((x, i) => { const v = bestOf(x); return `<button data-i="${i}" class="${v?.win ? 'ok' : ''}"${opened(i) ? '' : ' disabled'}>${opened(i) ? `${i + 1}　${x.name}` : 'まだ見られません'}<span>${v ? (v.win ? (v.same ? '俺でもそうする' : '俺が正しい') : v.even ? '同じ' : '口だけ') : ''}</span></button>`; }).join('')}</div>${invited() ? '<button class="btn" id="two">二日めへ（こんどは自分がプロ）</button>' : '<p class="fine">3局 文句を言うと、二日めが始まります。</p>'}<button class="btn main" id="shut">とじる</button>`);
+  sheet(`<h2 id="cardTitle">${tried() === STAGES.length ? `${STAGES.length}局のうち、${right()}局で正しかった` : '局の一覧'}</h2><div class="sites">${STAGES.map((x, i) => { const v = bestOf(x); return `<button data-i="${i}" class="${v?.win ? 'ok' : ''}"${opened(i) ? '' : ' disabled'}>${opened(i) ? `${i + 1}　${x.name}` : 'まだ見られません'}<span>${v ? (v.win ? (v.same ? '俺でもそうする' : '俺が正しい') : v.even ? '同じ' : '口だけ') : ''}</span></button>`; }).join('')}</div>${invited() ? '<button class="btn" id="two">二日めへ（こんどは自分がプロ）</button>' : '<p class="fine">3局 文句を言うと、二日めが始まります。</p>'}<button class="btn main" id="shut">とじる</button>`);
   for (const b of document.querySelectorAll('.sites button')) b.addEventListener('click', () => { shut(); watch(Number(b.dataset.i)); });
   $('two')?.addEventListener('click', () => { if (!Object.keys(save.two).length) return invite(); if (nextCall() < 0) return ending(); sheet(`<h2 id="cardTitle">二日め</h2>${calls()}<button class="btn main" id="shut">とじる</button>`); for (const b of document.querySelectorAll('.sites button')) b.addEventListener('click', () => { shut(); take(Number(b.dataset.i)); }); });
 }

@@ -254,11 +254,14 @@ body { word-break: auto-phrase; --ph: 1; }
 .hi svg { width: 220px; height: 52px; overflow: visible; }
 .hi b { width: 44px; font-family: var(--moji); font-size: 19px; font-weight: 900; color: #dcb48c; text-align: left; }
 .hi .asa { text-align: right; }
-.hi[data-when='asa'] .asa, .hi[data-when='yuu'] .yuu { color: var(--gold); }
+.hi[data-when='朝'] .asa, .hi[data-when='夕方'] .yuu { color: var(--gold); }
+.hiru { display: none; fill: #dcb48c; font-size: 15px; font-weight: 900; text-anchor: middle; }
+.hi[data-turns='2'] .hiru { display: block; }
+.hi[data-when='昼'] .hiru { fill: var(--gold); }
 .sora { fill: none; stroke: var(--wood-deep); stroke-width: 6; stroke-linecap: round; }
 .ohi circle { fill: var(--light); }
 .ohi .kasa { opacity: 0.3; }
-.hi[data-when='yuu'] .ohi circle { fill: #ff9a56; }
+.hi[data-when='夕方'] .ohi circle { fill: #ff9a56; }
 .hi.call .kasa { animation: kasa 1.1s ease-in-out infinite; }
 @keyframes kasa { 50% { transform: scale(1.7); opacity: 0.55; } }
 @media (min-aspect-ratio: 1/1) {
@@ -278,5 +281,5 @@ body { word-break: auto-phrase; --ph: 1; }
 }
 /* もう片方の時刻の、ひなたの境目 */
 .yoso { fill: none; stroke: var(--wood-deep); stroke-width: 1.8; stroke-dasharray: 1 5; stroke-linecap: round; opacity: 0; transition: opacity 0.3s; }
-#board[data-when='asa'] .yoso[data-in='asa'], #board[data-when='yuu'] .yoso[data-in='yuu'] { opacity: 0.75; transition-delay: 0.6s; }
+#board[data-when='0'] .yoso[data-in='0'], #board[data-when='1'] .yoso[data-in='1'], #board[data-when='2'] .yoso[data-in='2'] { opacity: 0.75; transition-delay: 0.6s; }
 #board.solved .yoso { opacity: 0; transition: none; }
