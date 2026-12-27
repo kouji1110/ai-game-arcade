@@ -7,3 +7,4 @@
 - A white star for everybody one has beaten in a bout. Equal stars: who beat whom, then who led a bout; still equal means the same rank, and that is said as it is.
 - The last one chooses the next game, the leader plays first (the others learn by looking on). 「1.5倍」 is for small children.
 - Nothing is sent anywhere; the contest is kept under `tool:banzuke:now`, so a locked phone goes on where it was. The card for links: `scripts/banzuke-og.mjs`.
+- 凧あげ begins on its second day (`ask: '?hi=1'`, three letters instead of seven): the first took each person a minute and a half (2026-12-28).

@@ -21,6 +21,7 @@
           <button class="poster-btn main" id="go"><b>写真を撮る</b><span id="goNote"></span></button>
           <div class="poster-row">
             <button class="poster-link" id="goAlbum">アルバム</button>
+            <button class="poster-link" id="goSame" hidden>はらなかった写真</button>
             <button class="poster-link" id="goHelp">遊び方</button>
             <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
           </div>
@@ -36,6 +37,7 @@
         <div id="finder">
           <div id="print">
             <canvas id="view" tabindex="0" aria-label="カメラからの眺め"></canvas>
+            <canvas id="over" aria-hidden="true" hidden></canvas>
             <i id="mark" hidden></i>
             <i id="spot"></i>
           </div>
@@ -51,7 +53,7 @@
               <button class="small" id="again">はじめから</button>
             </div>
           </div>
-          <div id="after" hidden><button class="btn main" id="on"></button><button class="btn" id="other"></button></div>
+          <div id="after" hidden><button class="btn main" id="on"></button><button class="btn" id="other"></button><button class="btn" id="third" hidden></button></div>
         </section>
       </main>
       <p id="live" role="status" aria-live="polite"></p>

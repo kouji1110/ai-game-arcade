@@ -17,6 +17,8 @@ export interface Event {
   low?: true;
   /** The button of its poster that begins this event. */
   start: string;
+  /** What its address says besides, where a shorter round than the game's first one is wanted. */
+  ask?: string;
   /** Not for the first bout: people who are not quick may all come away with nothing. */
   later?: true;
   /** The winning move, all but two of them real ones of sumo. */
@@ -29,7 +31,7 @@ export const EVENTS: readonly Event[] = [
   { slug: 'poi-ichimai', how: '紙1枚で金魚を何匹？ もう無理なら「ここまでにする」。', unit: '匹', of: /1枚で、(\d+)匹/, start: 'go', move: 'すくい投げ', ring: '金魚' },
   { slug: 'juubyou-damatte', how: '頭の中で10秒。まわりの人も話しかけてよし。', unit: '秒', low: true, of: /ずれは合わせて([\d.]+)秒/, start: 'go', move: '待ったなし', ring: '腹時計' },
   { slug: 'mochi-wo-kaesu', how: 'きねをよけて、もちをのばす。', unit: 'cm', of: /もちが (-?\d+)cm/, start: 'go', move: '突き出し', ring: 'のし餅' },
-  { slug: 'takoage', how: '凧で、空に「へのへのもへじ」。', unit: '点', of: /」 (\d+)点/, start: 'go', move: 'つり出し', ring: '大凧' },
+  { slug: 'takoage', how: '凧で、空に「ひつじ」と書く。', unit: '点', of: /」 (\d+)点/, start: 'go', ask: '?hi=1', move: 'つり出し', ring: '大凧' },
   { slug: 'shikisha-kame', how: '指を振って、カメの合唱団をまとめる。', unit: '点', of: /歌声(\d+)点/, start: 'go', move: '上手投げ', ring: '亀' },
   { slug: 'atodashi', how: 'じゃんけん。すこしおくれて出せば勝てる。', unit: '人', of: /かちぬきで (\d+)人/, start: 'goRush', later: true, move: '出し投げ', ring: '後出' },
   { slug: 'fukuwarai', how: '目かくしした人に、右！左！と教える。', unit: '点', of: /そっくり (\d+)点/, start: 'go', move: 'はたき込み', ring: '福顔' },

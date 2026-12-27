@@ -7,6 +7,9 @@ import type { ApiRoute } from '../api.ts';
  *   GET  /api/kane                          -> { round, strokes: [[want, 1|0], …], before: [want, …] }
  *   POST /api/kane  { round, want, letGo }  -> the same, plus `taken` (false: somebody was first)
  *
+ * Both also say `past` when some strokes of the round were struck before the year began (Japan time): how many.
+ * They are the first ones of the list.
+ *
  * The answer to the 108th stroke is still the finished round; the next GET opens a new one.
  */
 export const STROKES = 108;
@@ -15,6 +18,12 @@ export interface StrokeInput {
   round: number;
   want: number;
   letGo: boolean;
+}
+
+/** The moment the year of `now` began in Japan. */
+export function newYearOf(now: number): number {
+  const japan = 9 * 3_600_000;
+  return Date.UTC(new Date(now + japan).getUTCFullYear(), 0, 1) - japan;
 }
 
 export function parseStroke(body: unknown): StrokeInput | undefined {
@@ -33,11 +42,16 @@ export function kaneRoute(clock: () => number = Date.now): ApiRoute {
     const insert = db.prepare('insert into kane_strokes (round, want, let_go, struck_at) values (?, ?, ?, ?) on conflict do nothing');
 
     const list = (round: number) => (strokes.all(round) as { want: number; let_go: number }[]).map((s) => [s.want, s.let_go] as const);
-    const state = (round: number) => ({
-      round,
-      strokes: list(round),
-      before: list(round - 1).filter((s) => s[1] === 0).map((s) => s[0]),
-    });
+    const older = db.prepare('select count(*) as n from kane_strokes where round = ? and struck_at < ?');
+    const state = (round: number) => {
+      const past = (older.get(round, newYearOf(clock())) as { n: number }).n;
+      return {
+        round,
+        strokes: list(round),
+        before: list(round - 1).filter((s) => s[1] === 0).map((s) => s[0]),
+        ...(past ? { past } : {}),
+      };
+    };
     const current = () => {
       const row = newest.get() as { round: number; n: number } | undefined;
       if (!row) return 1;

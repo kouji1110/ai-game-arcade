@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { begins, isNewTo } from '../src/lib/quick-start';
+import { begins, isNewTo, fromFriend } from '../src/lib/quick-start';
 
 /** The id of the first button on the poster of a game, as its page is written. */
 const firstOf = (slug: string) => {
@@ -22,5 +22,12 @@ describe('straight into the first round', () => {
     expect(isNewTo('yomawari', ['aga-recent', 'poi-ichimai:best'])).toBe(true);
     expect(isNewTo('yomawari', ['yomawari:night'])).toBe(false);
     expect(isNewTo('yomawari', ['arcade:record:yomawari'])).toBe(false);
+  });
+});
+
+describe('a link from a friend', () => {
+  it('is known by its name and what it carries', () => {
+    for (const h of ['#onaji-shashin=gum.0.200.1975.1', '#uchi=WzEsMl0', '#watashi-ga-oni=12-30']) expect(fromFriend(h), h).toBe(true);
+    for (const h of ['', '#kyou', '#sugu', '#tomo=160h1d261227v180', '#uchi=']) expect(fromFriend(h), h).toBe(false);
   });
 });

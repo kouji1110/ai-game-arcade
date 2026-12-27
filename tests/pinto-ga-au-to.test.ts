@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import onajiWays from './fixtures/pinto-onaji-ways.json';
 import ways from './fixtures/pinto-ways.json';
 import { follow } from '../public/play/pinto-ga-au-to/follow.js';
 import { DEEP, beatOf, begin, going, hit, judge, metres, onFilm, place, scaleOf, step } from '../public/play/pinto-ga-au-to/logic.js';
+import { SAMPLES, TITLES, match, pack, stageOf, unpack, untouched } from '../public/play/pinto-ga-au-to/onaji.js';
 import { STAGES } from '../public/play/pinto-ga-au-to/stages.js';
 
 const stage = (id: string) => STAGES.find((s) => s.id === id)!;
@@ -98,5 +100,37 @@ describe('ピントが合うと動く', () => {
     // クジラの場所を変えずに拍子だけ見る
     const early = { ...st, needs: [{ ...st.needs[0]!, beat: [3.1, 2, 3] }] };
     expect(judge(early, state).miss[0]?.phase).toBe(-1);
+  });
+
+  it('はらなかった写真は、どれも同じに撮れる。始まったままや、アルバムの写真とはちがう', () => {
+    for (const x of SAMPLES) {
+      const st = stageOf(x.id)!;
+      const { state } = follow(st, (onajiWays as Record<string, number[][]>)[x.id]!);
+      expect(match(st, state.t, x.t).fine, x.id).toBe(true);
+      expect(untouched(st, x.t), x.id).toBe(false);
+      expect(judge(st, { f: 0, aim: 0, t: x.t }).ok, x.id).toBe(false);
+      const album = follow(st, (ways as Record<string, number[][]>)[x.id]!).state.t;
+      expect(match(st, album, x.t).miss.length, x.id).toBeGreaterThan(0);
+    }
+  });
+
+  it('友だちのリンクには数だけが入り、おかしなリンクは開かない', () => {
+    for (const [i, st] of STAGES.entries()) {
+      const t = st.things.map((_, k) => 1.234 + k * 7);
+      const link = pack(st.id, t, i % TITLES.length);
+      expect(link).toMatch(/^#onaji-shashin=[a-z]+(\.\d+)+$/);
+      expect(unpack(link)).toEqual({ id: st.id, t, title: TITLES[i % TITLES.length] });
+    }
+    for (const bad of ['', '#onaji-shashin=', '#onaji-shashin=tsuki.1.2.99', '#onaji-shashin=tsuki.1.2.3.4', '#onaji-shashin=nai.1.2.3', '#onaji-shashin=tsuki.1.-2.3', null]) expect(unpack(bad), String(bad)).toBeNull();
+  });
+
+  it('写真の外にいる物は、どこにいても同じ', () => {
+    const st = stageOf('hige')!;
+    const t = [...SAMPLES.find((x) => x.id === 'hige')!.t];
+    // つばめだけを、写真の外と中に
+    const xs = Array.from({ length: 460 }, (_, k) => k / 100).map((v) => ({ v, x: onFilm(st, st.things[0]!, v).x }));
+    const out = xs.filter((p) => p.x < -140 || p.x > 1140).map((p) => p.v);
+    expect(match(st, [out[0]!, t[1]!, t[2]!], [out.at(-1)!, t[1]!, t[2]!]).percent).toBe(100);
+    expect(match(st, [xs.find((p) => p.x > 480)!.v, t[1]!, t[2]!], [out[0]!, t[1]!, t[2]!]).miss[0]?.a).toBe('tsubame');
   });
 });

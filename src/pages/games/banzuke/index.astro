@@ -12,7 +12,7 @@ const events = Object.fromEntries(EVENTS.map((e) => [e.slug, {
   title: games.get(e.slug)!.title,
   zoom: games.get(e.slug)!.zoom === true,
   poster: picAt(joinBase(base, `play/${e.slug}/poster.jpg`), 420),
-  src: joinBase(base, `games/banzuke/${e.slug}.html`),
+  src: joinBase(base, `games/banzuke/${e.slug}.html`) + (e.ask ?? ''),
 }]));
 ---
 

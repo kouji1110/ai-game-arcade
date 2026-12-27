@@ -2,6 +2,7 @@ import { H, W, begin, hit, judge, metres, onFilm, place, step } from './logic.js
 import { STAGES } from './stages.js';
 import { makeLens } from './lens.js';
 import { HELP } from './help.js';
+import { HASH, SAMPLES, TITLES, match, pack, stageOf, unpack, untouched } from './onaji.js';
 import { hush, sfx, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -35,7 +36,9 @@ const save = (() => {
     const s = d.shots?.[st.id];
     if (s && Number.isInteger(s.p) && Array.isArray(s.t) && s.t.length === st.things.length && s.t.every(Number.isFinite)) shots[st.id] = { p: s.p, t: s.t };
   }
-  return { shots, skip: Array.isArray(d.skip) ? d.skip.filter((id) => STAGES.some((s) => s.id === id)) : [] };
+  const same = {};
+  for (const x of SAMPLES) if (Number.isInteger(d.same?.[x.id])) same[x.id] = d.same[x.id];
+  return { shots, same, skip: Array.isArray(d.skip) ? d.skip.filter((id) => STAGES.some((s) => s.id === id)) : [] };
 })();
 sound.on = read(`${SLUG}:muted`) !== true;
 const done = (i) => !!save.shots[STAGES[i].id];
@@ -62,6 +65,25 @@ let dirty = true;
 let drag = null;
 let notch = 0;
 const keys = new Set();
+/** 見本と同じに撮るとき { kind: 'sample' | 'gift', id, t, title, note }。kind: 'make' は、友だちに出す1枚を撮るとき */
+let same = null;
+/** 友だちのリンクで来たときの1枚 */
+const given = (() => {
+  try {
+    return unpack(location.hash) ?? unpack(parent.location.hash);
+  } catch {
+    return null;
+  }
+})();
+
+/** 友だちのリンクなのに、読めない */
+const torn = () => {
+  try {
+    return [location.hash, parent.location.hash].some((h) => h.startsWith(HASH));
+  } catch {
+    return false;
+  }
+};
 
 function size() {
   if (app.dataset.screen !== 'play') return;
@@ -223,8 +245,11 @@ function lesson() {
   }
 }
 
-function open(i, fresh = true) {
+function open(i, fresh = true, goal = null) {
+  const laid = !fresh && goal?.t && !$('over').hidden;
   FirstHand.hide();
+  same = goal;
+  overlay(false);
   if (i !== n || fresh) misses = 0;
   n = i;
   st = STAGES[n];
@@ -233,18 +258,19 @@ function open(i, fresh = true) {
   result = null;
   $('sheet').hidden = true;
   app.dataset.screen = 'play';
-  $('place').textContent = `${n + 1}枚め`;
+  $('place').textContent = same ? (same.kind === 'make' ? '友だちに出す1枚' : same.kind === 'gift' ? '友だちの1枚' : 'はらなかった写真') : `${n + 1}枚め`;
   names();
   look();
   size();
   aim(s.aim);
-  teach = n === 0 && !count() ? 1 : 0;
+  teach = n === 0 && !count() && !same ? 1 : 0;
+  if (laid) overlay(true);
   if (teach) {
     FirstHand.show({ at: () => $('spot'), text: '月を押す', side: 'down' });
   }
   view.focus({ preventScroll: true });
   view.setAttribute('aria-label', `カメラからの眺め。写っているもの: ${st.things.map((th, k) => `${k + 1} ${th.name}`).join('、')}`);
-  $('live').textContent = `${n + 1}枚め。${st.goal}。`;
+  $('live').textContent = same ? $('line').textContent : `${n + 1}枚め。${st.goal}。`;
 }
 function look() {
   mode = 'look';
@@ -253,15 +279,20 @@ function look() {
   $('camera').dataset.end = '';
   $('work').hidden = false;
   $('after').hidden = true;
-  $('line').innerHTML = `<b>${st.goal}</b><small>${misses >= 2 ? st.hint : done(n) ? '' : (st.tip ?? '')}</small>`;
+  $('camera').dataset.same = same && same.kind !== 'make' ? '1' : '';
+  $('album').textContent = same?.t ? '見本を重ねる' : 'アルバム';
+  if (same) $('line').innerHTML = same.kind === 'make' ? `<b>だれかを変な所で止める</b><small>${CHASE() || '押した物だけが動きます。いいと思ったら、シャッター'}</small>` : `<canvas id="small" aria-hidden="true"></canvas><span><b>${same.title}</b><small>${misses >= 2 ? '「見本を重ねる」を押すと、ずれが見えます' : CHASE() || '押した物だけが動きます。見本と同じ所で止めて、シャッター'}</small></span>`;
+  else $('line').innerHTML = `<b>${st.goal}</b><small>${misses >= 2 ? st.hint : done(n) ? '' : (st.tip ?? '')}</small>`;
   // しまっていた目盛りは、幅が 0 になっている
   size();
+  if (same?.t) paint($('small'), st, same.t, 160);
 }
 function shoot() {
   if (mode !== 'look') return;
   FirstHand.hide();
   s = { ...s, aim: s.f };
-  result = judge(st, s);
+  result = same ? (same.t ? match(st, s.t, same.t) : { ok: true, percent: 0, miss: [], hide: [] }) : judge(st, s);
+  overlay(false);
   mode = 'snap';
   snapAt = performance.now();
   sfx.shutter();
@@ -273,12 +304,12 @@ function shoot() {
   else if (result.ok) sfx.ok();
   else sfx.no();
 }
-function stamp(c, k) {
+function stamp(c, k, x = st) {
   c.save();
   c.setTransform(k, 0, 0, k, 0, 0);
   c.font = "700 34px 'Courier New', monospace";
   c.textAlign = 'right';
-  const label = `'${st.date[0]} ${String(st.date[1]).padStart(2, ' ')} ${String(st.date[2]).padStart(2, ' ')}`;
+  const label = `'${x.date[0]} ${String(x.date[1]).padStart(2, ' ')} ${String(x.date[2]).padStart(2, ' ')}`;
   c.lineWidth = 9;
   c.strokeStyle = 'rgba(40,16,8,.5)';
   c.lineJoin = 'round';
@@ -335,12 +366,15 @@ function develop() {
   $('camera').dataset.end = ok ? 'ok' : 'no';
   $('work').hidden = true;
   $('after').hidden = false;
+  $('third').hidden = true;
+  $('other').hidden = false;
   $('after').inert = true;
   setTimeout(() => {
     $('after').inert = false;
     if (mode === 'print') $('on').focus({ preventScroll: true });
   }, 450);
-  if (ok) {
+  if (same) developSame();
+  else if (ok) {
     const best = save.shots[st.id];
     if (!best || best.p < result.percent) save.shots[st.id] = { p: result.percent, t: clean(s.t) };
     keep();
@@ -371,7 +405,7 @@ function develop() {
   }
   size();
   $('live').textContent = $('line').textContent;
-  post();
+  if (same?.kind !== 'make' && !(same?.kind === 'gift' && result.ok)) post();
 }
 function why() {
   if (result.hide.length) return st.hide[result.hide[0]];
@@ -404,7 +438,7 @@ function photo() {
   return p.toDataURL('image/jpeg', 0.88);
 }
 function post() {
-  const text = result.ok ? `ピントが合うと動く（${n + 1}枚め）\n「${st.goal}」${result.fine ? 'ぴったり' : ''} ${result.percent}%` : `ピントが合うと動く（${n + 1}枚め）\n「${st.goal}」つもりの写真です。\n${why()}`;
+  const text = same ? `ピントが合うと動く\n「${same.title}」と${result.ok ? `同じ写真 ${result.percent}%` : '同じつもりの写真です。'}` : result.ok ? `ピントが合うと動く（${n + 1}枚め）\n「${st.goal}」${result.fine ? 'ぴったり' : ''} ${result.percent}%` : `ピントが合うと動く（${n + 1}枚め）\n「${st.goal}」つもりの写真です。\n${why()}`;
   let image = null;
   try {
     image = photo();
@@ -418,6 +452,151 @@ function post() {
   }
 }
 
+/* ---- 見本と同じに撮る ---- */
+/** 近づいたり遠ざかったりする物は、ピントから出ると止まる */
+const CHASE = () => {
+  const th = st.things.find((x) => x.go?.u);
+  return th ? `${th.name}は、止まったらもう一度押して追いかけます` : '';
+};
+const again = () => open(n, false, same);
+/** 1枚を、小さく描く */
+function paint(cv, x, t, width) {
+  const l = makeLens(cv);
+  l.open(x, width);
+  l.draw({ t, f: 0, aim: 0 }, 0);
+  stamp(cv.getContext('2d'), l.k, x);
+}
+function overlay(on) {
+  if (on) paint($('over'), st, same.t, 480);
+  $('over').hidden = !on;
+  $('album').setAttribute('aria-pressed', String(on));
+}
+/** まず見本を大きく見せる */
+function showGoal(goal) {
+  open(STAGES.indexOf(stageOf(goal.id)), true, goal);
+  mode = 'print';
+  s = { ...s, t: [...goal.t] };
+  result = { ok: true, miss: [], hide: [] };
+  $('print').dataset.done = 'ok';
+  $('camera').dataset.end = 'ok';
+  $('camera').dataset.same = '';
+  $('work').hidden = true;
+  $('after').hidden = false;
+  $('after').inert = false;
+  $('other').hidden = $('third').hidden = true;
+  $('line').innerHTML = `<b>「${goal.title}」</b><small>${goal.kind === 'gift' ? '友だちが撮った1枚です。' : ''}これと同じ写真を撮ってください。見本は、あとからも見られます。</small>`;
+  $('live').textContent = $('line').textContent;
+  $('on').textContent = '撮りはじめる';
+  $('on').onclick = () => {
+    again();
+    view.focus({ preventScroll: true });
+  };
+  size();
+  $('on').focus({ preventScroll: true });
+}
+const goalOf = (x) => ({ ...x, kind: 'sample' });
+function third(text, act) {
+  $('third').hidden = false;
+  $('third').textContent = text;
+  $('third').onclick = act;
+}
+function developSame() {
+  $('camera').dataset.same = '';
+  const btn = (id, text, act) => {
+    $(id).textContent = text;
+    $(id).onclick = act;
+  };
+  const back = () => {
+    look();
+    view.focus({ preventScroll: true });
+  };
+  if (same.kind === 'make') {
+    if (untouched(st, s.t)) {
+      $('line').innerHTML = '<b>まだ、だれも動いていません</b><small>だれかを動かしてから撮ると、友だちに出せます。</small>';
+      btn('on', 'このつづきから撮る', back);
+      $('other').hidden = true;
+      return;
+    }
+    const t = clean(s.t);
+    const name = () => ($('line').innerHTML = `<b>「${TITLES[same.title]}」</b><small id="sent">リンクを開いた友だちに、この写真が見本として出ます。</small>`);
+    name();
+    btn('on', '友だちに送る', () => send(`「${TITLES[same.title]}」という写真を撮りました。これと同じ1枚、撮れますか？`, pageUrl() + pack(st.id, t, same.title)));
+    btn('other', '題をかえる', () => {
+      same.title = (same.title + 1) % TITLES.length;
+      name();
+    });
+    third('撮りなおす', back);
+    return;
+  }
+  misses += 1;
+  if (!result.ok) {
+    const m = result.miss[0];
+    const more = result.miss.length > 1 ? `ちがう所は${result.miss.length}つ。` : '';
+    $('line').innerHTML = `<b>${m.shape ? `${m.name}の形がちがう。` : `${more ? '' : m.d < 100 ? 'おしい。' : ''}${m.name}の場所がちがう。`}</b><small>${more}矢印の先が、見本の場所です。</small>`;
+    btn('on', 'このつづきから撮る', back);
+    btn('other', 'はじめから', again);
+    return;
+  }
+  const head = `<b>${result.fine ? 'まったく同じ' : '同じ写真'}　${result.percent}%</b>`;
+  if (same.kind === 'gift') {
+    const tries = misses;
+    $('line').innerHTML = `${head}<small id="sent">${tries}枚めで撮れました。</small>`;
+    btn('on', '返事を送る', () => send(`「${same.title}」と同じ写真、${tries}枚めで撮れました。${result.percent}%。`, pageUrl()));
+    btn('other', 'わたしも1枚出す', choose);
+    third('もっとぴったりに撮る', again);
+    return;
+  }
+  save.same[same.id] = Math.max(save.same[same.id] ?? 0, result.percent);
+  keep();
+  $('line').innerHTML = `${head}<small class="back">${same.note}</small>`;
+  const rest = SAMPLES.find((x) => save.same[x.id] === undefined);
+  btn('on', rest ? 'つぎの写真' : '友だちに1枚出す', () => (rest ? showGoal(goalOf(rest)) : choose()));
+  btn('other', result.fine ? 'もう一度撮る' : 'もっとぴったりに撮る', again);
+}
+const pageUrl = () => new URL(`../../games/${SLUG}/`, location.href).href.replace(/[?#].*$/, '');
+async function send(text, url) {
+  try {
+    if (matchMedia('(pointer: coarse)').matches && navigator.share) return void (await navigator.share({ text, url }));
+    await navigator.clipboard.writeText(`${text}\n${url}`);
+    $('sent').textContent = 'コピーしました。友だちに、はりつけて送ってください。';
+  } catch (e) {
+    if (e?.name === 'AbortError') return;
+    sheet('<h2 id="cardTitle">これを送る</h2><textarea id="sendText" readonly rows="6" aria-label="送る言葉とリンク"></textarea>');
+    $('sendText').value = `${text}\n${url}`;
+    $('sendText').select();
+  }
+}
+/** 小さい写真を、1枚ずつあいだをあけて描く。list は [canvas, 場所, 時計] */
+function tiles(list) {
+  const one = () => {
+    const next = list.shift();
+    if (!next?.[0].isConnected) return;
+    paint(...next, 320);
+    setTimeout(one, 16);
+  };
+  one();
+}
+/** はらなかった写真の一覧 */
+function others() {
+  const all = [...(given ? [{ ...given, kind: 'gift' }] : []), ...SAMPLES.map(goalOf)];
+  sheet(
+    `<h2 id="cardTitle">はらなかった写真</h2><p class="lead">ねらいとちがう物が写った写真です。見本と同じ1枚を撮れますか。</p><button class="btn" id="goMake">自分で撮って、友だちに出す</button><div class="album">${all
+      .map((x, i) => `<figure><button data-i="${i}" aria-label="「${x.title}」と同じ写真を撮る"><canvas></canvas></button><figcaption>${x.kind === 'gift' ? '友だちの' : ''}「${x.title}」<small>${x.kind === 'sample' && save.same[x.id] !== undefined ? `${save.same[x.id]}% ${x.note}` : 'まだ'}</small></figcaption></figure>`)
+      .join('')}</div>`,
+  );
+  $('goMake').onclick = choose;
+  for (const b of $('card').querySelectorAll('[data-i]')) b.onclick = () => showGoal(all[Number(b.dataset.i)]);
+  tiles([...$('card').querySelectorAll('canvas')].map((cv, i) => [cv, stageOf(all[i].id), all[i].t]));
+}
+/** 友だちに出す1枚を、どこで撮るか */
+function choose() {
+  sheet(
+    `<h2 id="cardTitle">どこで撮りますか</h2><p class="lead">だれかを変な所で止めて撮ると、友だちがそれと同じ写真を撮ります。</p><div class="album">${STAGES.map((x, i) => `<figure><button data-i="${i}" aria-label="${x.things.map((th) => th.name).join('と')}のいる所"><canvas></canvas></button><figcaption>${x.things.map((th) => th.name).join('・')}</figcaption></figure>`).join('')}</div>`,
+  );
+  for (const b of $('card').querySelectorAll('[data-i]')) b.onclick = () => open(Number(b.dataset.i), true, { kind: 'make', title: Math.floor(Math.random() * (TITLES.length - 1)) });
+  tiles([...$('card').querySelectorAll('canvas')].map((cv, i) => [cv, STAGES[i], begin(STAGES[i]).t]));
+}
+
 /* ---- はじめの画面と、アルバム ---- */
 const next = () => {
   const i = STAGES.findIndex((x, k) => !done(k) && isOpen(k) && !save.skip.includes(x.id));
@@ -427,6 +606,7 @@ const next = () => {
 };
 function title() {
   FirstHand.hide();
+  $('goSame').hidden = !count() && !given;
   $('sheet').hidden = true;
   app.dataset.screen = 'title';
   $('goNote').textContent = count() === STAGES.length ? `${STAGES.length}枚ぜんぶ撮った` : count() ? `${next() + 1}枚めから` : '';
@@ -456,22 +636,10 @@ function album() {
     ).join('')}</div>`,
   );
   for (const b of $('card').querySelectorAll('[data-i]')) b.onclick = () => open(Number(b.dataset.i));
-  // 1枚ずつ、あいだをあけて描く
-  const list = [...$('card').querySelectorAll('[data-c]')];
-  const one = () => {
-    const cv = list.shift();
-    if (!cv || !cv.isConnected) return;
+  tiles([...$('card').querySelectorAll('[data-c]')].map((cv) => {
     const x = STAGES[Number(cv.dataset.c)];
-    const l = makeLens(cv);
-    l.open(x, 320);
-    l.draw({ t: save.shots[x.id].t, f: 0, aim: 0 }, 0);
-    const was = st;
-    st = x;
-    stamp(cv.getContext('2d'), l.k);
-    st = was;
-    setTimeout(one, 16);
-  };
-  one();
+    return [cv, x, save.shots[x.id].t];
+  }));
 }
 const toggle = () => {
   sound.on = !sound.on;
@@ -480,11 +648,17 @@ const toggle = () => {
   labels();
 };
 $('go').onclick = () => open(next());
-$('goAlbum').onclick = $('album').onclick = album;
+$('goAlbum').onclick = album;
+$('album').onclick = () => (same?.t ? overlay($('over').hidden) : album());
+$('goSame').onclick = others;
 $('goHelp').onclick = () => sheet(HELP);
 $('titleSound').onclick = $('sound').onclick = toggle;
-$('home').onclick = title;
-$('again').onclick = () => open(n, false);
+$('home').onclick = () => {
+  const from = same;
+  title();
+  if (from) others();
+};
+$('again').onclick = again;
 $('shutter').onclick = shoot;
 $('sheet').addEventListener('click', (e) => e.target === $('sheet') && shut());
 
@@ -539,13 +713,15 @@ addEventListener('keydown', (e) => {
     e.preventDefault();
     if (!e.repeat) shoot();
   } else if (/^[1-4]$/.test(e.key) && mode === 'look' && st.things[Number(e.key) - 1]) focusOn(Number(e.key) - 1);
-  else if (e.key === 'r') open(n, false);
+  else if (e.key === 'r') again();
   else if (e.key === 'm') toggle();
-  else if (e.key === 'Escape') title();
+  else if (e.key === 'Escape') $('home').click();
 });
 addEventListener('keyup', (e) => keys.delete(e.key));
 addEventListener('blur', () => keys.clear());
 addEventListener('resize', size);
 document.addEventListener('visibilitychange', hush);
 title();
+if (given) showGoal({ ...given, kind: 'gift' });
+else if (torn()) sheet('<h2 id="cardTitle">友だちの写真が開けません</h2><p class="lead">リンクがとちゅうで切れているようです。送ってくれた人に、もう一度たのんでください。</p>');
 requestAnimationFrame(frame);

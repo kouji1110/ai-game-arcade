@@ -103,7 +103,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'story:reizouko-no-kokkyou', min: 3, feel: 'read', laugh: true, say: { hitori: '絵は10枚。冷蔵庫の中のメモだけで、2人の話が進みます。', futari: '左の人と右の人に分かれて、メモを読みあげます。' } },
   { ref: 'page:lab/janken', min: 3, feel: 'think', say: { hitori: '輪になった10人に100回じゃんけんをしてもらいます。', kodomo: 'じゃんけんの手がいっせいに出ます。パーが何人か数えて。', futari: '押す前に、何回あいこになるか言いあいます。', minna: '本当にじゃんけんする前に、何回で決まるか当てっこ。' } },
   { ref: 'page:lab/shikaru', min: 3, feel: 'think', say: { hitori: '100人の輪投げを見て、叱るききめを数えます。', futari: '答えを開ける前に、どっちが正しいか言いあってください。' } },
-  { ref: 'game:pinto-ga-au-to', min: 8, feel: 'think', laugh: true, say: { hitori: '雲をコーンに乗せて止めて、シャッター。写真は10枚。', kodomo: '「月をつまんで」と言われたら、月を押します。', futari: '1人がピント、1人がシャッターの係。' } },
+  { ref: 'game:pinto-ga-au-to', min: 8, feel: 'think', laugh: true, say: { hitori: '雲をコーンに乗せて止めて、シャッター。写真は14枚。', kodomo: '「月をつまんで」と言われたら、月を押します。', futari: '1人がピント、1人がシャッターの係。' } },
   { ref: 'game:sumimasen', min: 8, feel: 'think', laugh: true, say: { hitori: 'トイレに行きたいだけなのに、みんな同じほうによけます。', futari: '1人が押す係。1人は「あっ」「すみません」と言う係。', kodomo: 'まず会社の3階。同じほうによけられたら、とまってみます。' } },
   { ref: 'story:jaane-kara-saki', min: 4, feel: 'read', laugh: true, say: { hitori: '電話を切ろうとするたび、話す人がふえていきます。', futari: '役を分けて読みます。じゃあねの所だけ、2人いっしょに。', minna: '全部せりふです。役を分けて、声に出して読みます。' } },
   { ref: 'story:zenkai-no-gijiroku', min: 5, feel: 'read', laugh: true, say: { hitori: '電球を1つ替えるだけの会議が10回つづきます。', futari: '1人が会長、1人が書記になって読みあげます。' } },

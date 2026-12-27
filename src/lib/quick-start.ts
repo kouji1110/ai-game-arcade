@@ -15,5 +15,8 @@ export const DAILY_HASH = '#kyou';
 export const START_HASH = '#sugu';
 export const DAILY_BUTTONS = ['goDaily', 'b-daily', 'btnDaily', 'bDaily', 'daily', 'goRace'] as const;
 
+/** A link that carries what a friend made in the game (`#onaji-shashin=…`, `#uchi=…`): the cover says so before 「遊ぶ」. */
+export const fromFriend = (hash: string): boolean => /^#[a-z][a-z-]{2,40}=.{4,}/.test(hash) && !hash.startsWith('#tomo=');
+
 /** Whether this browser has nothing of the game yet. */
 export const isNewTo = (slug: string, keys: readonly string[]): boolean => !keys.some((k) => k.startsWith(`${slug}:`) || k.startsWith(`${slug}-`) || k === `arcade:record:${slug}`);

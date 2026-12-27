@@ -11,7 +11,7 @@ export const STAGES = [
       { id: 'moon', name: '月', look: 'moon', sky: true, u: 1, size: 62, go: { how: 'loop', x: [-90, 1090], y: [860, 250], sec: 8, from: 0.14 }, touch: [[0, 0, 1.7]] },
       { id: 'imouto', name: '女の子', look: 'pinch', u: 0.12, x: -0.2, touch: [[0, -1.08, 0.2], [0, -0.75, 0.25], [0.42, -1.36, 0.12]] },
     ],
-    needs: [{ a: 'moon', at: [0, 0], b: 'imouto', on: [0.42, -1.375], ok: 34 }],
+    needs: [{ a: 'moon', at: [0, 0], b: 'imouto', on: [0.42, -1.375], ok: 46 }],
     miss: { moon: '月が指のあいだにいない。' },
   },
   {

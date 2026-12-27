@@ -123,6 +123,8 @@ export interface KaneState {
   strokes: Stroke[];
   /** What was kept when the round before this one ended. */
   before: number[];
+  /** How many strokes of this round, the first ones, are older than this year. */
+  past?: number;
 }
 
 export const EMPTY: KaneState = { round: 1, strokes: [], before: [] };
@@ -132,7 +134,7 @@ const isWant = (n: unknown): n is number => Number.isInteger(n) && (n as number)
 /** The server's answer, or undefined when it is not one. */
 export function parseState(data: unknown): KaneState | undefined {
   if (!data || typeof data !== 'object') return undefined;
-  const { round, strokes, before } = data as Record<string, unknown>;
+  const { round, strokes, before, past } = data as Record<string, unknown>;
   if (!Number.isInteger(round) || (round as number) < 1 || !Array.isArray(strokes) || !Array.isArray(before)) return undefined;
   const seen = new Set<number>();
   const list: Stroke[] = [];
@@ -141,7 +143,8 @@ export function parseState(data: unknown): KaneState | undefined {
     seen.add(s[0]);
     list.push([s[0], s[1]]);
   }
-  return { round: round as number, strokes: list, before: before.filter(isWant) };
+  const old = Number.isInteger(past) && (past as number) > 0 ? Math.min(past as number, list.length) : 0;
+  return { round: round as number, strokes: list, before: before.filter(isWant), ...(old ? { past: old } : {}) };
 }
 
 /** The want behind the next stroke: any that nobody has struck in this round. The last one is always もう1回. */
@@ -157,7 +160,25 @@ export function strike(state: KaneState, want: number, letGo: boolean): KaneStat
   if (state.strokes.some((s) => s[0] === want)) return state;
   return { ...state, strokes: [...state.strokes, [want, letGo ? 1 : 0]] };
 }
-export const keptOf = (state: KaneState): number[] => state.strokes.filter((s) => s[1] === 0).map((s) => s[0]);
+const kept = (list: readonly Stroke[]): number[] => list.filter((s) => s[1] === 0).map((s) => s[0]);
+export const keptOf = (state: KaneState): number[] => kept(state.strokes);
+/** What was kept last year and came along over New Year, and what has been kept since. */
+export const overYear = (state: KaneState): { over: number[]; since: number[] } => ({ over: kept(state.strokes.slice(0, state.past ?? 0)), since: kept(state.strokes.slice(state.past ?? 0)) });
+
+/** The line over the bell while nobody is striking it. */
+export function sayWhere(state: KaneState): string {
+  const n = state.strokes.length;
+  if (n >= STROKES) return `${STROKES}回`;
+  if (n && n === state.past) return `${n}回目で年が明けました`;
+  return n ? `${n}回目までつきました` : 'まだ、だれもついていません';
+}
+/** What to say first, from a Japan date. */
+export function sayDay(ymd: string): string {
+  const days = daysToEve(ymd);
+  if (days === 0) return '今夜は大みそか。';
+  if (ymd.slice(5, 7) === '01') return 'つづきは今年も、いつでもつけます。';
+  return days <= 31 ? `大みそかまであと${days}日。` : '';
+}
 
 /** Days until 大みそか of this year, from a Japan date `YYYY-MM-DD` (0 on the day). */
 export function daysToEve(ymd: string): number {

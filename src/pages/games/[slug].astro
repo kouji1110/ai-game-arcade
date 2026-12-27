@@ -201,7 +201,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
   import { jstDayKey } from '../../lib/artworks';
   import { keepShot, readShots } from '../../scripts/album-store';
   import { gameZoom } from '../../lib/game-zoom';
-  import { DAILY_BUTTONS, DAILY_HASH, START_HASH, begins, isNewTo } from '../../lib/quick-start';
+  import { DAILY_BUTTONS, DAILY_HASH, START_HASH, begins, fromFriend, isNewTo } from '../../lib/quick-start';
   import { FAV_KEY, parseFavs, toggleFav } from '../../lib/favorites';
   import { COUNT_SOLVES, SHOW_PEOPLE_COUNTS, postSolveCount, reportSolves, safeStorage, solvedNote } from '../../lib/solves';
   import { KNOCK_GAP_MS, dotCount, hereLine, knockKind, newHereId, nextDelay, postHere, signalText, type HereSignal } from '../../lib/here';
@@ -800,6 +800,10 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
     // A link that carries something for the game (#…, e.g. a friend's egg): load it now, so that
     // it can say on the cover what came before 「遊ぶ」 is pressed.
     if (location.hash.length > 20 && !tomo.dare) loadGame();
+    if (!tomo.dare && fromFriend(location.hash)) {
+      cover?.querySelector('[data-play-label]')?.replaceChildren('開いてみる');
+      cover?.querySelector('.play-cover-note')?.replaceChildren('友だちから届いています');
+    }
     if (tomo.dare) cover?.querySelector('[data-play-label]')?.replaceChildren('受けて立つ');
     cover?.addEventListener('click', (event) => {
       event.preventDefault();

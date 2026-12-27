@@ -4,8 +4,8 @@ import { createApi } from '../server/api.ts';
 import { openDb } from '../server/db.ts';
 import { createRateLimiter } from '../server/guard.ts';
 import { migrations } from '../server/migrations.ts';
-import { STROKES as SERVER_STROKES, kaneRoute, parseStroke } from '../server/routes/kane.ts';
-import { DESIRES, EMPTY, STROKES, daysToEve, keptOf, nextWant, parseState, strike } from '../src/lib/kane';
+import { STROKES as SERVER_STROKES, kaneRoute, newYearOf, parseStroke } from '../server/routes/kane.ts';
+import { DESIRES, EMPTY, STROKES, daysToEve, keptOf, nextWant, overYear, parseState, sayDay, sayWhere, strike } from '../src/lib/kane';
 
 describe('除夜の鐘の煩悩', () => {
   it('are exactly 108, all different and short enough for a phone', () => {
@@ -38,6 +38,17 @@ describe('除夜の鐘の煩悩', () => {
   it('counts the days to 大みそか', () => {
     expect(daysToEve('2026-12-23')).toBe(8);
     expect(daysToEve('2026-12-31')).toBe(0);
+    expect(['2026-12-28', '2026-12-31', '2027-01-01', '2027-02-01'].map(sayDay)).toEqual(['大みそかまであと3日。', '今夜は大みそか。', 'つづきは今年も、いつでもつけます。', '']);
+  });
+
+  it('says what came along over New Year', () => {
+    const state = parseState({ round: 1, strokes: [[4, 0], [22, 1], [53, 0]], before: [], past: 2 })!;
+    expect(overYear(state)).toEqual({ over: [4], since: [53] });
+    expect(sayWhere(state)).toBe('3回目までつきました');
+    expect(sayWhere({ ...state, past: 3 })).toBe('3回目で年が明けました');
+    expect(sayWhere(EMPTY)).toBe('まだ、だれもついていません');
+    expect(parseState({ round: 1, strokes: [[4, 0]], before: [], past: 9 })?.past).toBe(1);
+    expect(parseState({ round: 1, strokes: [[4, 0]], before: [], past: 'x' })?.past).toBeUndefined();
   });
 });
 
@@ -69,6 +80,16 @@ describe('/api/kane', () => {
     expect(await (await a.request('/api/kane')).json()).toEqual({ round: 2, strokes: [], before: [4] });
     const late = await (await a.request('/api/kane', post({ round: 1, want: 4, letGo: true }))).json();
     expect(late).toEqual({ round: 2, strokes: [], before: [4], taken: false });
+  });
+
+  it('knows which strokes are older than the year, by the clock of Japan', async () => {
+    let now = Date.parse('2026-12-31T23:59:00+09:00');
+    const a = new Hono().route('/api', createApi({ db: openDb(null, migrations), limiter: createRateLimiter({ limit: 99, windowMs: 60_000 }) }, [kaneRoute(() => now)]));
+    await a.request('/api/kane', post({ round: 1, want: 7, letGo: false }));
+    now = Date.parse('2027-01-01T00:00:00+09:00');
+    expect(newYearOf(now)).toBe(now);
+    const after = await (await a.request('/api/kane', post({ round: 1, want: 8, letGo: true }))).json();
+    expect(after).toMatchObject({ strokes: [[7, 0], [8, 1]], past: 1 });
   });
 
   it('refuses anything else', async () => {

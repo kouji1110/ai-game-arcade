@@ -111,6 +111,11 @@ const row = Array.from({ length: 8 }, (_, i) => ({
       <ul data-gone></ul>
       <button type="button" class="btn kn-more" data-gone-more hidden>ぜんぶ見る</button>
     </section>
+    <section class="kn-list is-town" data-over-sec hidden aria-labelledby="kn-over">
+      <h2 id="kn-over">年を越した煩悩 <span data-over-n></span></h2>
+      <ul data-over></ul>
+      <button type="button" class="btn kn-more" data-over-more hidden>ぜんぶ見る</button>
+    </section>
     <section class="kn-list is-town" data-kept-sec hidden aria-labelledby="kn-kept">
       <h2 id="kn-kept">まだ持っておくもの <span data-kept-n></span></h2>
       <ul data-kept></ul>
@@ -154,7 +159,7 @@ const row = Array.from({ length: 8 }, (_, i) => ({
 <script>
   import { onPage } from '../lib/page-life';
   import { ringBell } from '../lib/kane-ring';
-  import { EMPTY, STROKES, daysToEve, keptOf, nextWant, parseState, strike, type KaneState } from '../lib/kane';
+  import { EMPTY, STROKES, keptOf, nextWant, overYear, parseState, sayDay, sayWhere, strike, type KaneState } from '../lib/kane';
 
   onPage('kane', (signal) => {
     const root = document.querySelector<HTMLElement>('[data-kane]');
@@ -186,9 +191,10 @@ const row = Array.from({ length: 8 }, (_, i) => ({
     function show() {
       starEls.forEach((el, i) => el.classList.toggle('on', state.strokes[i]?.[1] === 1));
       windowEls.forEach((el, i) => el.classList.toggle('on', state.strokes[i]?.[1] === 0));
-      const kept = keptOf(state);
+      const { over, since } = overYear(state);
       const gone = state.strokes.filter((s) => s[1] === 1).map((s) => s[0]);
-      fill('kept', kept);
+      fill('over', over);
+      fill('kept', since);
       fill('gone', gone);
       fill('before', state.before);
     }
@@ -216,7 +222,7 @@ const row = Array.from({ length: 8 }, (_, i) => ({
       pull.hidden = full;
       again.hidden = !full;
       letGo.hidden = stay.hidden = true;
-      $('no').textContent = full ? `${STROKES}回` : n ? `${n}回目までつきました` : 'まだ、だれもついていません';
+      $('no').textContent = sayWhere(state);
       $('want').textContent = full ? `残ったのは${keptOf(state).length}個` : '';
       if (line) $('line').textContent = line;
       if (full) $('line').textContent = '108回つき終わりました。残ったものは下に書いてあります';
@@ -385,14 +391,15 @@ const row = Array.from({ length: 8 }, (_, i) => ({
       idle(opening());
     }
     function opening(): string {
-      const days = daysToEve(new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10));
-      return `${days === 0 ? '今夜は大みそか。' : days <= 31 ? `大みそかまであと${days}日。` : ''}押しつづけると丸太を引き、はなすとつきます`;
+      return `${sayDay(new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10))}押しつづけると丸太を引き、はなすとつきます`;
     }
     // Many wait here for midnight with the page open; the line under the bell must not go on saying 「今夜は大みそか」.
     let opened = opening();
     const eve = setInterval(() => {
       const line = $('line');
       if (opened === opening()) return;
+      // The year has turned: the server says which strokes are last year's now.
+      if (!busy && !holding) void load();
       if (line.textContent === opened) line.textContent = opening();
       opened = opening();
     }, 5000);

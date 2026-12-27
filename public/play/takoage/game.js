@@ -44,6 +44,9 @@ const before = num(read(`${SLUG}:best`)); // 前の「凧あげ」（高く上�
 const day = (i) => save.days[i] ?? { best: 0, tries: 0, art: null };
 /** 友だちの挑戦状（src/lib/chousen.ts）が、どの日のものか。まだ行っていなくても、そこから始まる */
 const dared = (() => {
+  // 「うちの番付」は、1人ぶんが短い3字の日から（?hi=1）
+  const hi = new URLSearchParams(location.search).get('hi');
+  if (/^\d$/.test(hi ?? '')) return Number(hi);
   try {
     const i = Number(/^#tomo=-?\d+s(\d+)/.exec(parent.location.hash)?.[1] ?? -1);
     return i < DAYS ? i : -1;
@@ -578,7 +581,7 @@ function paint() {
     const hy = y + 36 * z - w * 9 * z;
     arrows(c, hx, hy + 14 * z, 1.05 * z, w > 0.2 ? 1 : 0, w < -0.2 ? 1 : 0);
     finger(c, hx, hy, 0.95 * z);
-    if (!KIDS && !n && D.i === 0 && !day(0).tries) hint(c, hx + 100 * z, y + 58 * z, 'さわると、とぶ', clamp(pt * 3));
+    if (!KIDS && !n && lastDone() < 0) hint(c, hx + 100 * z, y + 58 * z, 'さわると、とぶ', clamp(pt * 3));
     drift(c, 1);
   }
   if (phase === 'fly' && (D.i < 2 || KIDS)) drift(c, 0.9);

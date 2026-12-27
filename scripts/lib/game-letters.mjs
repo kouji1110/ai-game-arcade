@@ -100,7 +100,7 @@ export const GAME_LETTERS = [
   { slug: 'ore-kantoku', file: 'rimo', font: 'zen-maru-gothic', weight: 900, more: said('ore-kantoku', ['index.html', 'game.js', 'teams.js', 'tomo.js']) + '0123456789、。「」・！' },
   { slug: 'maigo-kakari', file: 'maigo', font: 'reggae-one', weight: 400, more: said('maigo-kakari', ['index.html', 'game.js', 'logic.js', 'words.js', 'draw.js']) + '.:→／！' },
   { slug: 'shikisha-kame', file: 'bou', font: 'stick', weight: 400, more: said('shikisha-kame', ['index.html', 'game.js', 'songs.js']) + '.：？「」、。' },
-  { slug: 'pinto-ga-au-to', file: 'mado', font: 'm-plus-1', weight: 900, from: ['index.html', 'game.js', 'stages.js', 'help.js'] },
+  { slug: 'pinto-ga-au-to', file: 'mado', font: 'm-plus-1', weight: 900, from: ['index.html', 'game.js', 'stages.js', 'onaji.js', 'help.js'] },
   { slug: 'norimaki', file: 'suuji', licence: 'nori', font: 'dela-gothic-one', part: 'latin', weight: 400, more: '0123456789%' },
   { slug: 'norimaki', file: 'nori', font: 'dela-gothic-one', weight: 400, more: said('norimaki', ['index.html', 'game.js', 'stages.js', 'logic.js', 'draw.js']) + '%。、（）「」：？' },
   { slug: 'ichihaime', file: 'kiwi', font: 'kiwi-maru', weight: 500, more: said('ichihaime', ['index.html', 'game.js', 'stages.js', 'people.js', 'draw.js']) + '。、（）「」：' },
