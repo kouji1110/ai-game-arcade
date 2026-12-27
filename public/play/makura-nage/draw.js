@@ -2,7 +2,7 @@
  * 絵。夜の旅館のたたみを、少し上から見る。相手は、みやげもの棚のこけし。手はないので、体をかたむけて投げる。
  * まねが続くほど、こけしの髪と帯は、あなたに似ていく。
  */
-import { DARK, GOODS, LANES, STUN, covers } from './sim.js';
+import { DARK, GOODS, LANES, LOOK, STUN, WARN, covers, looking } from './sim.js';
 
 const INK = '#231a1c';
 const RED = '#c9302c';
@@ -263,14 +263,63 @@ function room(c, z, s, now, eyes) {
   c.fillStyle = '#3b2620';
   c.fillRect(0, z.wall - 7, z.w, 9);
   const look = (s.me.lane - 2) / 2;
-  HOLES.slice(0, eyes.n).forEach((x, i) => hole(c, x * z.w, z.wall * (0.44 + 0.16 * Math.sin(i * 3)), Math.min(17, z.wall * 0.25), look, eyes.wide > 0, (now * 0.23 + i * 0.37) % 1 > 0.035));
+  HOLES.slice(0, eyes.n).forEach((x, i) => hole(c, x * z.w, z.wall * (0.44 + 0.16 * Math.sin(i * 3)), Math.min(17, z.wall * 0.25), look, eyes.wide > 0, !looking(s) && (now * 0.23 + i * 0.37) % 1 > 0.035));
+  if (s.peek) teacher(c, z, s);
 }
-function tape(c, z, list) {
+/** 先生。ふすまのすき間に明かりがさして、歯ブラシをくわえた人がのぞく */
+function teacher(c, z, s) {
+  const see = looking(s);
+  const x = z.cx;
+  const open = see ? Math.min(1, (LOOK - s.peek) / 8, s.peek / 10) : 0.06 + 0.05 * Math.sin(s.peek * 0.36) * ((WARN + LOOK - s.peek) / WARN);
+  const half = Math.min(z.wall * 0.82, z.w * 0.2) * open;
+  c.save();
+  c.beginPath();
+  c.rect(x - half, 0, half * 2, z.wall - 7);
+  c.clip();
+  c.fillStyle = '#ffdf8a';
+  c.fillRect(x - half, 0, half * 2, z.wall);
+  if (see) {
+    const r = z.wall * 0.33;
+    c.translate(x, z.wall * 0.5 + (1 - open) * r);
+    // 青緑のジャージ、面長、丸めがね、立った髪
+    shape(c, '#2b7a5a', (p) => { p.moveTo(-r * 1.9, r * 2.4); p.quadraticCurveTo(-r * 1.6, r * 0.9, 0, r * 0.85); p.quadraticCurveTo(r * 1.6, r * 0.9, r * 1.9, r * 2.4); p.closePath(); }, 2);
+    stroke(c, CREAM, r * 0.1, (p) => { p.moveTo(-r * 1.35, r * 1.15); p.lineTo(-r * 1.65, r * 2.4); p.moveTo(r * 1.35, r * 1.15); p.lineTo(r * 1.65, r * 2.4); });
+    shape(c, '#d99f78', (p) => { p.moveTo(-r * 0.62, -r * 0.7); p.lineTo(r * 0.62, -r * 0.7); p.lineTo(r * 0.56, r * 0.75); p.quadraticCurveTo(0, r * 1.3, -r * 0.56, r * 0.75); p.closePath(); }, 2);
+    shape(c, INK, (p) => { p.moveTo(-r * 0.72, -r * 0.35); for (let i = 0; i <= 8; i++) p.lineTo(r * (-0.8 + i * 0.2), -r * (i % 2 ? 1.0 : 1.36)); p.lineTo(r * 0.72, -r * 0.35); p.lineTo(r * 0.56, -r * 0.62); p.lineTo(-r * 0.56, -r * 0.62); p.closePath(); });
+    for (const q of [-1, 1]) shape(c, '#ffffff', (p) => p.arc(q * r * 0.31, -r * 0.08, r * 0.27, 0, 7), 2.4);
+    const turn = Math.sin((LOOK - s.peek) * 0.055);
+    for (const q of [-1, 1]) shape(c, INK, (p) => p.arc(q * r * 0.31 + turn * r * 0.12, -r * 0.05, r * 0.08, 0, 7));
+    stroke(c, INK, r * 0.12, (p) => { p.moveTo(-r * 0.58, -r * 0.4); p.lineTo(-r * 0.12, -r * 0.3); p.moveTo(r * 0.58, -r * 0.4); p.lineTo(r * 0.12, -r * 0.3); });
+    shape(c, '#ffffff', (p) => p.ellipse(r * 0.05, r * 0.62, r * 0.26, r * 0.15, 0, 0, 7), 1.6);
+    stroke(c, '#c9302c', r * 0.13, (p) => { p.moveTo(r * 0.1, r * 0.62); p.lineTo(r * 1.0, r * 0.42); });
+  }
+  c.restore();
+  for (const q of [-1, 1]) {
+    c.fillStyle = INK;
+    c.fillRect(x + q * half - 3, 0, 6, z.wall - 6);
+  }
+}
+/** 先生の懐中電灯。たたみの上を、左右にてらす */
+function torch(c, z, s) {
+  const t = Math.min(1, (LOOK - s.peek) / 10, s.peek / 10);
+  c.fillStyle = `rgb(14 18 40 / ${0.42 * t})`;
+  c.fillRect(0, z.wall, z.w, z.h);
+  const to = z.cx + Math.sin((LOOK - s.peek) * 0.055) * z.lane * 1.9;
+  shape(c, `rgb(255 223 138 / ${0.42 * t})`, (p) => { p.moveTo(z.cx - 8, z.wall); p.lineTo(to - z.lane * 0.95, z.bottom); p.ellipse(to, z.bottom, z.lane * 0.95, z.lane * 0.34, 0, Math.PI, 0, true); p.lineTo(z.cx + 8, z.wall); p.closePath(); });
+  letters(c, '動かない', z.cx, z.wall + 36 + (z.bottom - z.wall) * 0.36, Math.min(44, z.w * 0.1, z.h * 0.12), CREAM);
+}
+function tape(c, z, list, sees) {
   const h = 34;
   c.fillStyle = 'rgb(35 26 28 / 0.86)';
   c.fillRect(0, z.wall + 2, z.w, h);
   const x0 = 52;
   const y = z.wall + 2 + h / 2;
+  if (sees && sees[0] < 200) {
+    const [a, b] = sees.map((w) => x0 + (Math.min(200, w) / 200) * (z.w - x0));
+    c.fillStyle = '#2b7a5a';
+    c.fillRect(a, z.wall + 2, b - a, h);
+    if (b - a > 40) letters(c, '先生', (a + b) / 2, y, 15, CREAM);
+  }
   letters(c, 'いま', 26, y, 14, GOLD);
   c.fillStyle = GOLD;
   c.fillRect(x0 - 3, z.wall + 2, 3, h);
@@ -296,7 +345,7 @@ function hearts(c, x, y, n, full, w) {
   }
 }
 /** fx: 絵だけのもの（ぶつかった所の羽など）, eyes: ふすまの目, list: 上の帯 */
-export function paint(c, z, s, { now, fx, eyes, list, wait }) {
+export function paint(c, z, s, { now, fx, eyes, list, wait, teacher: sees }) {
   room(c, z, s, now, eyes);
   // 飛んでくる列は、たたみの色が変わる
   if (!s.dark) {
@@ -369,7 +418,8 @@ export function paint(c, z, s, { now, fx, eyes, list, wait }) {
     }
     letters(c, 'まっくら', z.cx, z.h * 0.55, 22, 'rgb(255 248 232 / 0.75)');
   }
-  if (list) tape(c, z, list);
+  if (looking(s) && !s.dark && !s.stun) torch(c, z, s);
+  if (list) tape(c, z, list, sees);
   if (wait) return;
   hearts(c, mx, my + 8, mine.hp, mine.full, z.lane * 0.86);
 }

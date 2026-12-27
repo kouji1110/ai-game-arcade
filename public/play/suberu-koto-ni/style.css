@@ -67,6 +67,7 @@ button {
   display: none;
   position: absolute;
   inset: 0;
+  background: var(--place, #2458e6);
   grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr);
 }
 #app[data-screen='play'] #play {
@@ -77,7 +78,7 @@ button {
   align-items: center;
   gap: 10px;
   padding: max(4px, env(safe-area-inset-top, 0px)) 6px 4px;
-  background: #2458e6;
+  background: var(--place, #2458e6);
   color: #fff;
 }
 #bar strong {
@@ -114,7 +115,7 @@ button {
 #shop {
   position: relative;
   overflow: hidden;
-  background: #2458e6;
+  background: var(--place, #2458e6);
 }
 #shop:focus-visible {
   outline: 4px solid var(--yellow);
@@ -127,12 +128,48 @@ button {
   height: 100%;
   touch-action: manipulation;
 }
+#place {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  width: max-content;
+  max-width: 94%;
+  margin: 0;
+  padding: 6px 18px 8px;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  line-height: 1.35;
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: place 2.8s forwards;
+}
+#place b {
+  font-size: 26px;
+  font-weight: 900;
+}
+#place span {
+  font-size: 14px;
+}
+@keyframes place {
+  0%,
+  80% {
+    opacity: 1;
+    visibility: visible;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
 #guests {
   display: flex;
   align-items: center;
   gap: 4px 6px;
   padding: 4px 12px 8px;
-  background: #2458e6;
+  background: var(--place, #2458e6);
   color: #fff;
   font-size: 15px;
   line-height: 1.35;
@@ -283,6 +320,12 @@ button:focus-visible {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+}
+.list h3 {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+  font-size: 15px;
+  font-weight: 900;
 }
 .list button {
   display: grid;

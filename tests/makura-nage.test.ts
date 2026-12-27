@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { GOODS, LIMIT, PAUSE, STUN, act, coming, script, start, step, tally } from '../public/play/makura-nage/sim.js';
+import { GOODS, LIMIT, PAUSE, STUN, WARN, act, coming, script, start, step, tally } from '../public/play/makura-nage/sim.js';
 import { ROOMS, roomOf } from '../public/play/makura-nage/rooms.js';
+import { MOST, fromHash, toHash } from '../public/play/makura-nage/tomo.js';
 
 type Press = [number, string];
 type Fight = ReturnType<typeof start>;
@@ -62,6 +63,39 @@ describe('まくら投げは、見られている', () => {
     const from = (foes: unknown) => (foes as { record: Press[] }[]).map((f) => f.record[0]![0]);
     expect(from(ROOMS[4]!.foes(records)).sort()).toEqual([0, 1, 2, 3]);
     for (let i = 1; i < 9; i++) expect(Math.max(...from(roomOf(i, records).foes))).toBeLessThan(i);
+  });
+  it('standing in one place and pressing まくら does not win the second room', () => {
+    const mash = (s: Fight) => {
+      while (!s.done) {
+        act(s, 'pillow');
+        step(s);
+      }
+      return s;
+    };
+    const first = mash(start(ROOMS[0]!.foes([])));
+    expect(first.done).toBe('win');
+    expect(mash(start(ROOMS[1]!.foes([first.record]))).done).not.toBe('win');
+  });
+  it('while the teacher looks, whoever moves loses one, and nobody is seen in the dark', () => {
+    const at = 20 + WARN + 5;
+    const go = (dark: boolean) => {
+      const s = start([{ who: 1, hp: 9, record: [50, 100, 150, 200, 250].map((t, i): Press => [t, i % 2 ? 'left' : 'right']) }], [20]);
+      run(s, [], at);
+      if (dark) act(s, 'lamp');
+      act(s, 'left');
+      for (let i = 0; i < 100; i++) step(s);
+      return [s.me.hp, s.foes[0]!.hp];
+    };
+    expect(go(false)).toEqual([3, 8]);
+    expect(go(true)[0]).toBe(4);
+  });
+  it('a link carries what was pressed, and a broken one is refused', () => {
+    const got = fromHash(toHash(past, 3))!;
+    expect(got.turn).toBe(3);
+    expect(got.record).toEqual(script(past));
+    const long: Press[] = Array.from({ length: 300 }, (_, i) => [i * 30, 'pillow']);
+    expect(fromHash(toHash(long, 1))!.record).toHaveLength(MOST);
+    for (const bad of ['', '#makura=', '#makura=C', '#makura=CEG_', '#makura=C__', '#makura=A' + 'EG', toHash([[4, 'left']], 1)]) expect(fromHash(bad), bad).toBeNull();
   });
   it('the teacher comes when nobody wins', () => {
     const s = start([{ who: 0, hp: 9 }]);

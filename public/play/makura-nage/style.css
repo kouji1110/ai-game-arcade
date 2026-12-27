@@ -64,6 +64,12 @@ button {
   --btn-r: 999px;
   --btn-font: 'Kaisei', serif;
 }
+#app[data-friend] #goFriend {
+  background: var(--yellow);
+}
+#app[data-friend] #go {
+  background: var(--cream);
+}
 #play {
   display: none;
   position: absolute;
@@ -372,6 +378,21 @@ button:focus-visible {
   background: var(--ink);
   box-shadow: none;
   color: var(--cream);
+}
+#paper .big {
+  font-size: 20px;
+}
+#url {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: 16px/1.4 sans-serif;
+  user-select: text;
+  -webkit-user-select: text;
 }
 #live {
   position: absolute;

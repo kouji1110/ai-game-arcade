@@ -1,7 +1,8 @@
-import { DT, LIMIT, act, coming, start, step, tally } from './sim.js';
+import { DT, LIMIT, LOOK, WARN, act, coming, start, step, tally } from './sim.js';
 import { ROOMS, roomOf } from './rooms.js';
 import { breakfast, doors, letters, paint, size, watched } from './draw.js';
 import { play, sound } from './sound.js';
+import { HASH, friendRoom, fromHash, toHash } from './tomo.js';
 
 const SLUG = 'makura-nage';
 const KEY = `${SLUG}:tomari`;
@@ -13,14 +14,17 @@ const pen = view.getContext('2d');
 const OPEN = 2.3;
 
 /** past[i]: 部屋 i で勝ったときの動き。sec[i]: かかった秒 */
-let kept = { past: [], sec: [], far: 0, seen: 0 };
+let kept = { past: [], sec: [], far: 0, seen: 0, rival: '' };
 try {
   const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-  if (raw && Array.isArray(raw.past) && raw.past.every((p) => Array.isArray(p) && p.length)) kept = { past: raw.past, sec: Array.isArray(raw.sec) ? raw.sec : [], far: Number(raw.far) || 0, seen: Number(raw.seen) || 0 };
+  if (raw && Array.isArray(raw.past) && raw.past.every((p) => Array.isArray(p) && p.length)) kept = { past: raw.past, sec: Array.isArray(raw.sec) ? raw.sec : [], far: Number(raw.far) || 0, seen: Number(raw.seen) || 0, rival: fromHash(raw.rival) ? raw.rival : '' };
 } catch {
   /* はじめての人 */
 }
-const nameOf = (i) => ROOMS[i]?.name ?? `離れ ${i - 4}`;
+/** 部屋の番号。友だちから届いた投げかたと戦うときは FRIEND */
+const FRIEND = -1;
+const nameOf = (i) => (i === FRIEND ? '友だちの間' : (ROOMS[i]?.name ?? `離れ ${i - 4}`));
+const roomAt = (i) => (i === FRIEND ? friendRoom(fromHash(kept.rival).record) : roomOf(i, kept.past));
 function save() {
   try {
     localStorage.setItem(KEY, JSON.stringify(kept));
@@ -91,24 +95,28 @@ function choices(list) {
   clearInterval(holding);
   const desk = $('desk');
   desk.className = 'is-after';
+  const born = performance.now();
   desk.innerHTML = '';
   for (const [text, main, go] of list) {
     const b = document.createElement('button');
     b.className = main ? 'btn main' : 'btn';
     b.innerHTML = text;
-    b.addEventListener('click', go);
+    // 連打していた指で、出たばかりのボタンを押さないように
+    b.addEventListener('click', () => performance.now() - born > 700 && go());
     desk.append(b);
   }
   if (matchMedia('(hover: hover)').matches) desk.firstChild?.focus({ preventScroll: true });
 }
-const count = (t) => [t.pillow && `まくら ${t.pillow}回`, t.futon && `敷きぶとん ${t.futon}回`, t.lamp && `電気 ${t.lamp}回`].filter(Boolean).join('・');
+const count = (t) => [t.pillow && `まくら ${t.pillow}回`, t.futon && `ふとん ${t.futon}回`, t.lamp && `電気 ${t.lamp}回`].filter(Boolean).join('・');
 function begin(i) {
   if (i !== n) tries = 0;
   n = i;
-  kept.past.length = Math.min(kept.past.length, i);
-  kept.sec.length = Math.min(kept.sec.length, i);
-  const r = roomOf(i, kept.past);
-  s = start(r.foes);
+  if (i !== FRIEND) {
+    kept.past.length = Math.min(kept.past.length, i);
+    kept.sec.length = Math.min(kept.sec.length, i);
+  }
+  const r = roomAt(i);
+  s = start(r.foes, r.peeks);
   fx = [];
   wide = 0;
   want = null;
@@ -123,7 +131,7 @@ function begin(i) {
   since = now;
   play.door();
   const t = tally(r.foes.flatMap((f) => f.record ?? []));
-  const who = i === 0 ? '寝ぼけたこけしが1つ。' : i < 3 ? 'さっきの部屋のあなたを、見ていたこけし。' : i === 3 ? '前の2つの部屋を、見ていたこけし。' : i === 4 ? '全部の部屋の、あなた。' : '新しいほうから3つの部屋の、あなた。';
+  const who = i === FRIEND ? '友だちの投げかたを、覚えてきたこけし。' : i === 0 ? '寝ぼけたこけしが1つ。' : i < 3 ? 'さっきの部屋のあなたを、見ていたこけし。' : i === 3 ? '前の2つの部屋を、見ていたこけし。' : i === 4 ? '全部の部屋の、あなた。' : '新しいほうから3つの部屋の、あなた。';
   $('enter').innerHTML = `<h2>${r.name}</h2><p>${who}</p>${i ? `<p class="knows">覚えていること<br /><b>${count(t)}</b></p>` : ''}`;
   $('enter').hidden = false;
   tell(`${r.name}。${who}`);
@@ -134,11 +142,11 @@ function fight() {
   $('enter').hidden = true;
   left = 0;
   const touch = matchMedia('(hover: none)').matches;
-  tell('', n === 0 ? (touch ? '左右でこけしの正面へ。まくらを投げる。' : '← → でこけしの正面へ。スペースでまくら、↑ で敷きぶとん。') : n === 1 && !tries ? '上の帯は、さっきのあなたが投げたもの。「いま」まで来たら、飛んできます。' : n === 2 && !tries ? '敷きぶとんは、敷きぶとんでしか落とせない。よけるなら、横へ2つ。' : n === 3 && !tries ? '「電気を消す」と、こけしは2秒ほど動けない。' : '');
+  tell('', n === 0 ? (touch ? '左右でこけしの正面へ。まくらを投げる。' : '← → でこけしの正面へ。スペースでまくら、↑ でふとん。') : n === 1 && !tries ? '上の帯は、さっきのあなたが投げたもの。「いま」まで来たら、飛んできます。' : n === 2 && !tries ? 'ふとんは、ふとんでしか落とせない。よけるなら、横へ2つ。' : n === 3 && !tries ? '「電気を消す」と、こけしは2秒ほど動けない。' : n === FRIEND && !tries ? '上の帯は、友だちが投げたもの。「いま」まで来たら、飛んできます。' : '');
 }
 function clock() {
   const rest = Math.max(0, Math.ceil((LIMIT - s.t) / 60));
-  $('late').textContent = `見回りまで ${rest}秒`;
+  $('late').textContent = `あと ${rest}秒`;
   $('late').classList.toggle('is-soon', rest <= 10);
 }
 function puff(lane, y, many, text = '') {
@@ -151,7 +159,18 @@ function heard(e) {
     play.puff();
     puff(id, k, 7);
   } else if (what === 'dark') play.click();
-  else if (what === 'hit' && id === 'me') {
+  else if (what === 'steps') {
+    play.steps();
+    tell('足音です。先生が来ます。', '足音です。先生が見ているあいだは動かない。');
+  } else if (what === 'look') {
+    play.slide();
+    $('tip').hidden = true;
+  } else if (what === 'gone') play.slide();
+  else if (what === 'caught') {
+    play.scold();
+    const b = id === 'me' ? s.me : s.foes.find((x) => x.id === id);
+    puff(b.lane, b.y, 0, 'こらっ');
+  } else if (what === 'hit' && id === 'me') {
     play.ouch();
     puff(s.me.lane, 0, 9);
   } else if (what === 'hit') {
@@ -173,7 +192,7 @@ function tick() {
     for (const e of step(s)) heard(e);
     if (s.t % 30 === 0) clock();
     if (n === 0 && s.t === 300) $('tip').hidden = true;
-    if (n > 0 && s.t === 420) $('tip').hidden = true;
+    if (n !== 0 && s.t === 290) $('tip').hidden = true;
     if (s.done) over();
   }
   if (mode === 'over' && now - since > 0.9) (s.done === 'win' ? won : lost)();
@@ -196,26 +215,55 @@ function won() {
   tries = 0;
   const t = tally(s.record);
   const sec = Math.round(s.t / 60);
+  if (n === FRIEND) return wonFriend(t, sec);
   kept.past[n] = s.record;
   kept.sec[n] = sec;
   kept.far = Math.max(kept.far, n + 1);
   save();
   if (n === ROOMS.length - 1) return morning();
-  const next = t.lamp ? '次の部屋では、急にまっくらになります。' : t.futon >= 2 ? `次の部屋では、敷きぶとんが${t.futon}枚とんできます。` : t.futon ? '次の部屋では、敷きぶとんも1枚とんできます。' : '静かな勝ちかたです。次の相手も、まくらしか投げません。';
+  const next = t.lamp ? '次の部屋では、急にまっくらになります。' : t.futon >= 2 ? `次の部屋では、ふとんが${t.futon}枚とんできます。` : t.futon ? '次の部屋では、ふとんも1枚とんできます。' : '静かな勝ちかたです。次の相手も、まくらしか投げません。';
   card('is-won', `<h2>${nameOf(n)}、${sec}秒</h2><p>となりの部屋が覚えたこと</p><p class="big">${count(t)}</p><p>${next}</p>`);
   tell(`勝ち。${next}`);
-  choices([['次の部屋へ', true, () => begin(n + 1)], ['この部屋を、<br />もっと静かに', false, () => begin(n)]]);
+  choices([['次の部屋へ', true, () => begin(n + 1)], ['この部屋を<br />もう1回', false, () => begin(n)], ...(n ? [['友だちに<br />投げる', false, () => send(kept.past[n], 1)]] : [])]);
   if (n >= ROOMS.length) report(`離れの${n - 4}つめまで、自分のまねに勝ちました。\nさいごに覚えられたのは、${count(t)}。`, `離れ ${n - 4}`);
+}
+/** 友だちの投げかたに勝った。その勝ちかたを、投げ返せる */
+function wonFriend(t, sec) {
+  const { turn } = fromHash(kept.rival);
+  const mine = s.record;
+  card('is-won', `<h2>友だちに勝った、${sec}秒</h2><p>友だちの部屋が覚えたこと</p><p class="big">${count(t)}</p><p>投げ返すと、友だちがこれと戦います。</p>`);
+  tell('友だちの投げかたに勝ちました。');
+  choices([['投げ返す', true, () => send(mine, turn + 1)], ['もう1回', false, () => begin(FRIEND)], ['ひとりで<br />泊まる', false, () => begin(kept.past.length)]]);
+  report(`友だちの投げかたに、${sec}秒で勝ちました（${turn}回め）。\n投げたのは、${count(t)}。`, `${sec}秒`);
+}
+function send(record, turn) {
+  const url = new URL('../../games/makura-nage/', location.href).href.replace(/[?#].*$/, '') + toHash(record, turn);
+  const text = turn > 1 ? `勝ちました。投げ返します（${turn}回め）。` : 'まくら投げに来てください。こけしが、わたしの投げかたを覚えて待っています。';
+  sheet(`<h2>${turn > 1 ? '投げ返す' : '友だちに投げる'}</h2><p id="sendSay">友だちの部屋で、こけしがあなたと同じ投げかたをします。友だちが勝つと、投げ返されます。</p><p class="big">${count(tally(record))}</p><input id="url" readonly aria-label="送るリンク" /><button class="btn main" id="sendIt">リンクを送る</button><button class="btn" data-close>とじる</button>`);
+  $('url').value = url;
+  $('sendIt').addEventListener('click', async () => {
+    try {
+      if (matchMedia('(pointer: coarse)').matches && navigator.share) return void (await navigator.share({ text, url }));
+      await navigator.clipboard.writeText(`${text}\n${url}`);
+      $('sendSay').textContent = 'リンクをコピーしました。トークなどに貼ってください。';
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+      $('url').focus();
+      $('url').select();
+      $('sendSay').textContent = '下のリンクをコピーして、送ってください。';
+    }
+  });
 }
 function lost() {
   mode = 'end';
   tries += 1;
   const late = s.done === 'late';
-  const t = tally(roomOf(n, kept.past).foes.flatMap((f) => f.record ?? []));
-  card('is-lost', late ? '<h2>先生の見回りです</h2><p>40秒で勝てませんでした。みんな、寝たふりをしています。</p>' : `<h2>${n ? 'あなたの投げかたに負けた' : 'まくらに負けた'}</h2><p>${n ? `相手が覚えていたのは、${n > 2 ? `前の${n === 3 ? 2 : n === 4 ? 4 : 3}つの部屋の` : ''}${count(t)}。${t.futon || t.lamp ? '使わずに勝っておけば、返ってきません。' : ''}` : 'こけしは、投げていないのですが。'}</p>`);
+  const t = tally(roomAt(n).foes.flatMap((f) => f.record ?? []));
+  card('is-lost', late ? '<h2>先生の見回りです</h2><p>40秒で勝てませんでした。みんな、寝たふりをしています。</p>' : `<h2>${n === FRIEND ? '友だちの投げかたに負けた' : n ? 'あなたの投げかたに負けた' : 'まくらに負けた'}</h2><p>${n ? `相手が覚えていたのは、${n > 2 ? `前の${n === 3 ? 2 : n === 4 ? 4 : 3}つの部屋の` : ''}${count(t)}。${n > 0 && (t.futon || t.lamp) ? '使わずに勝っておけば、返ってきません。' : ''}` : 'こけしは、投げていないのですが。'}</p>${n === 1 || n === FRIEND ? '<p>たたみが赤くなったら1歩よけて、すぐ正面へ戻って投げます。</p>' : ''}`);
   tell(late ? '時間切れ' : '負け');
   const list = [['もう1回', true, () => begin(n)]];
-  if (n) list.push([`${nameOf(n - 1)}から<br />やりなおす`, false, () => begin(n - 1)]);
+  if (n > 0) list.push([`${nameOf(n - 1)}から<br />やりなおす`, false, () => begin(n - 1)]);
+  else if (n === FRIEND) list.push(['ひとりで<br />泊まる', false, () => begin(kept.past.length)]);
   choices(list);
   if (n >= ROOMS.length) report(`離れの${n - 4}つめで、自分のまねに負けました。`, `離れ ${n - 4}`);
 }
@@ -229,10 +277,10 @@ function morning() {
   $('where').textContent = '朝ごはん';
   $('late').textContent = '7時30分';
   $('late').classList.remove('is-soon');
-  const line = !t.futon && !t.lamp ? 'まくらだけで勝ちました。こけしたちも、おぎょうぎがいい。' : t.futon > 9 ? `敷きぶとんを${t.futon}回。旅館の人が、だまって干しています。` : `投げたのは、${count(t)}。`;
+  const line = !t.futon && !t.lamp ? 'まくらだけで勝ちました。こけしたちも、おぎょうぎがいい。' : t.futon > 9 ? `ふとんを${t.futon}回。旅館の人が、だまって干しています。` : `投げたのは、${count(t)}。`;
   card('is-morning', `<h2>全部の部屋で勝った</h2><p>${sec}秒。${line}</p>`);
   tell(`全部の部屋で勝ちました。${line}`);
-  choices([['ごはんを食べる', true, eat], ['離れへ行く', false, () => begin(5)], ['梅の間から', false, () => begin(0)]]);
+  choices([['ごはんを食べる', true, eat], ['離れへ行く', false, () => begin(5)], ['友だちに<br />投げる', false, () => send(kept.past[4], 1)]]);
   report(`5つの部屋で、自分のまねに勝ちました（${sec}秒）。\n投げたのは、${count(t)}。`, `${sec}秒`);
 }
 function eat() {
@@ -245,13 +293,20 @@ const bite = (at) => {
   const t = now - at;
   return t < 0 || t > 0.6 ? 0 : Math.sin((t / 0.6) * Math.PI);
 };
+/** 上の帯に出す、先生が見る時間。[はじまり, おわり]（あと何歩） */
+function teacherAt() {
+  if (s.done) return null;
+  if (s.peek) return [Math.max(0, s.peek - LOOK), s.peek];
+  const next = s.peeks.find((t) => t > s.t);
+  return next ? [next - s.t + WARN, next - s.t + WARN + LOOK] : null;
+}
 function show(pen, z) {
   if (mode === 'morning') {
     breakfast(pen, z.w, z.h, { eat: Math.max(0, ...ate.map(bite)), echo: Math.max(0, ...ate.map((t) => bite(t + 0.65))), who: [5, 6, 7, 8], now });
     return;
   }
   const list = n ? s.foes.flatMap((f, i) => coming(f, 210).map(([w, k]) => [w, k, i > 0])).sort((a, b) => b[0] - a[0]) : null;
-  paint(pen, z, s, { now, fx, eyes: { n: Math.min(8, 2 + n + (wide ? 3 : 0)), wide }, list });
+  paint(pen, z, s, { now, fx, eyes: { n: Math.min(8, 2 + Math.abs(n) + (wide ? 3 : 0)), wide }, list, teacher: teacherAt() });
   if (mode === 'end' && s.done === 'win') watched(pen, z, now, Math.min(6, n + 3));
   if (mode === 'open') doors(pen, z, (now - since) / OPEN);
 }
@@ -304,11 +359,14 @@ function report(text, big) {
 }
 
 let back = null;
-function help() {
+function sheet(html) {
   back = document.activeElement;
-  $('paper').innerHTML = '<h2>遊び方</h2><p>こけしの正面に立って、まくらを投げます。当たると1、敷きぶとんは横に3列ひろがって、当たると3。電気を消すと、相手はしばらく動けません。</p><p>となりの部屋のこけしが、ふすまの穴から見ています。次の部屋では、あなたが押したとおりに、同じ間で投げてきます。強いものを使って勝つと、強いものが返ってきます。</p><p>赤くなった列に、飛んできます。まくらは、よけるか、まくらを当てて落とします。敷きぶとんは、敷きぶとんでしか落とせません。</p><p>4回当たると負け（敷きぶとんは2回ぶん）。40秒で、先生が見回りに来ます。</p><button class="btn main" data-close>とじる</button>';
+  $('paper').innerHTML = html;
   $('over').hidden = false;
   $('paper').querySelector('button').focus({ preventScroll: true });
+}
+function help() {
+  sheet('<h2>遊び方</h2><p>こけしの正面に立って、まくらを投げます。当たると1、ふとんは横に3列ひろがって、当たると3。電気を消すと、相手はしばらく動けません。</p><p>となりの部屋のこけしが、ふすまの穴から見ています。次の部屋では、あなたが押したとおりに、同じ間で投げてきます。強いものを使って勝つと、強いものが返ってきます。</p><p>赤くなった列に、飛んできます。まくらは、よけるか、まくらを当てて落とします。ふとんは、ふとんでしか落とせません。</p><p>4回当たると負け（ふとんは2回ぶん）。40秒たつと、先生の見回りで終わりです。</p><p>3つめの部屋からは、とちゅうでも先生がのぞきます。見ているあいだに動くと、しかられて1へります。こけしも、しかられます。</p><button class="btn main" data-close>とじる</button>');
 }
 function closeHelp() {
   $('over').hidden = true;
@@ -325,6 +383,9 @@ function notes() {
   const i = kept.past.length;
   $('goNote').textContent = i ? `${nameOf(i)}から` : '5つの部屋・5分くらい';
   $('goNew').hidden = !i;
+  const got = fromHash(kept.rival);
+  $('goFriend').hidden = !got;
+  if (got) $('friendNote').textContent = `${got.turn > 1 ? `${got.turn}回め・` : ''}${count(tally(got.record))}`;
 }
 function mute() {
   sound.on = !sound.on;
@@ -334,6 +395,7 @@ function mute() {
 $('go').addEventListener('click', () => begin(kept.past.length));
 $('goNew').addEventListener('click', () => begin(0));
 $('goHelp').addEventListener('click', help);
+$('goFriend').addEventListener('click', () => begin(FRIEND));
 $('home').addEventListener('click', home);
 $('sound').addEventListener('click', mute);
 $('titleSound').addEventListener('click', mute);
@@ -350,5 +412,27 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('resize', () => app.dataset.screen === 'play' && fit());
 addEventListener('blur', () => clearInterval(holding));
+/** リンクで来たとき。はじめの画面のいちばん大きいボタンが、友だちの部屋になる */
+function arrive() {
+  let h = location.hash;
+  try {
+    if (!h.startsWith(HASH)) h = parent.location.hash;
+  } catch {
+    /* サイトの外 */
+  }
+  if (!h.startsWith(HASH)) return;
+  const got = fromHash(h);
+  if (!got) {
+    sheet('<h2>リンクが、とちゅうで切れています</h2><p>もう一度、送ってもらってください。ひとりでも遊べます。</p><button class="btn main" data-close>わかった</button>');
+    return;
+  }
+  kept.rival = h;
+  save();
+  // 届いたばかりのときは、友だちの部屋が主役
+  $('go').before($('goFriend'));
+  app.dataset.friend = '1';
+}
+notes();
+arrive();
 notes();
 requestAnimationFrame(frame);

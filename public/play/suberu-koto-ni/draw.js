@@ -1,10 +1,8 @@
 import { H, N, SLAB, cellOf, here, wordsAt } from './sim.js';
 import { WORD } from './levels.js';
+import { FONT, INK, PLACES, box, line, text } from './places.js';
 
-const INK = '#15203a';
 const YEL = '#ffd21f';
-const WALLS = [['#f7efe0', '#ecdfc6'], ['#dcefe6', '#c8e2d6'], ['#f9ddd2', '#f0c9ba']];
-const FONT = "'Yuka', 'Hiragino Sans', 'Noto Sans JP', sans-serif";
 /** 建物の大きさと、置く場所 */
 export function size(w, h, floors) {
   const u = Math.min((w - 12) / (N + 0.36), h / (floors * H + 1.5), 150);
@@ -18,28 +16,6 @@ export function spotAt(z, level, px, py) {
   if (c < 0 || c >= N || f < 0 || f >= level.rows.length) return null;
   return { f, c, side: (px - z.x) / z.u - c < 0.5 ? 0 : 1 };
 }
-const box = (p, x, y, w, h, r = 0) => {
-  p.beginPath();
-  p.roundRect(x, y, w, h, r);
-  p.fill();
-};
-const line = (p, pts, w, color) => {
-  p.strokeStyle = color;
-  p.lineWidth = w;
-  p.lineCap = 'round';
-  p.lineJoin = 'round';
-  p.beginPath();
-  pts.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y)));
-  p.stroke();
-};
-function text(p, s, x, y, px, color, align = 'center') {
-  p.fillStyle = color;
-  p.font = `900 ${px}px ${FONT}`;
-  p.textAlign = align;
-  p.textBaseline = 'middle';
-  p.fillText(s, x, y);
-}
-
 /** 床に立てる看板。x は まん中、y は 足もと */
 export function sign(p, x, y, u, word, tilt = 0) {
   const w = 0.4 * u;
@@ -73,11 +49,11 @@ export function sign(p, x, y, u, word, tilt = 0) {
 
 /** 看板のある床の、かわりかた */
 const TINT = { suberu: '#6fd3f2', hayai: '#8fd18a', haneru: '#ff8f6b', omoi: '#7b5a4a', karui: '#b89cf2' };
-function floorOf(p, x, y, u, words, now) {
+function floorOf(p, x, y, u, words, now, tint) {
   const has = (k) => words.includes(k);
   // 効いているのは、この床の上だけ。天井まで、うすく色がつく
   p.save();
-  p.globalAlpha = 0.3;
+  p.globalAlpha = tint;
   words.forEach((w, i) => {
     p.fillStyle = TINT[w];
     p.fillRect(x + (i * u) / words.length, y - (H - SLAB) * u, u / words.length, (H - SLAB) * u);
@@ -295,7 +271,7 @@ export function person(p, k, x, y, u, o = {}) {
   p.restore();
 }
 
-function thing(p, z, t, now) {
+function thing(p, z, t, now, place) {
   const { u } = z;
   const x = z.x + (t.c + 0.5) * u;
   const y = z.y + (t.f + 1) * H * u;
@@ -325,12 +301,15 @@ function thing(p, z, t, now) {
     p.fillStyle = '#e8d3a4';
     box(p, x - 0.05 * u, y - 0.6 * u, 0.1 * u, 0.6 * u);
     line(p, [[x - 0.29 * u, y - 0.36 * u], [x + 0.29 * u, y - 0.36 * u]], 0.02 * u, '#96692f');
+    p.strokeStyle = '#5f421a';
+    p.lineWidth = 0.035 * u;
+    p.strokeRect(x - 0.3 * u, y - 0.6 * u, 0.6 * u, 0.6 * u);
   } else {
     const top = y - (H - SLAB) * u;
-    p.fillStyle = 'rgb(150 215 232 / 0.6)';
+    p.fillStyle = place.glass[0];
     box(p, x - 0.07 * u, top, 0.14 * u, (H - SLAB) * u);
-    line(p, [[x - 0.07 * u, top], [x - 0.07 * u, y]], 0.03 * u, '#3c8ea6');
-    line(p, [[x + 0.07 * u, top], [x + 0.07 * u, y]], 0.03 * u, '#3c8ea6');
+    line(p, [[x - 0.07 * u, top], [x - 0.07 * u, y]], 0.03 * u, place.glass[1]);
+    line(p, [[x + 0.07 * u, top], [x + 0.07 * u, y]], 0.03 * u, place.glass[1]);
     p.fillStyle = INK;
     box(p, x - 0.12 * u, y - 0.62 * u, 0.24 * u, 0.05 * u, 0.02 * u);
     line(p, [[x - 0.03 * u, y - 1.35 * u], [x + 0.04 * u, y - 1.55 * u]], 0.02 * u, '#ffffff');
@@ -343,64 +322,42 @@ export function paint(p, z, s, o) {
   const { now } = o;
   const F = s.rows.length;
   const L = s.level;
-  // 空と地面
-  p.fillStyle = '#2458e6';
-  p.fillRect(0, 0, z.w, z.h);
+  const place = PLACES[o.place ?? 0];
   const base = Y + F * H * u;
-  p.fillStyle = '#15203a';
+  p.fillStyle = place.sky;
+  p.fillRect(0, 0, z.w, z.h);
+  place.outside(p, { ...z, floor: base }, o);
+  p.fillStyle = place.under;
   p.fillRect(0, base, z.w, z.h - base);
   // 建物
-  p.fillStyle = '#ffffff';
+  p.fillStyle = place.frame;
   box(p, X - 0.12 * u, Y - 0.12 * u, (N + 0.24) * u, F * H * u + 0.12 * u);
   // 上の階は、もうしまっている。空いた高さのぶんだけ、建物がのびる
   const more = o.plain ? 0 : Math.max(0, Math.min(3, Math.floor((Y / u - 0.85) / 1.3)));
-  const roof = Y - more * 1.3 * u;
-  if (more) {
-    p.fillStyle = '#ffffff';
-    p.fillRect(X - 0.12 * u, roof - 0.12 * u, (N + 0.24) * u, more * 1.3 * u + 0.12 * u);
-    for (let i = 0; i < more; i += 1) for (let c = 0; c < N; c += 1) {
-      const wx = X + (c + 0.1) * u;
-      const wy = roof + (i * 1.3 + 0.18) * u;
-      p.fillStyle = '#b9c8ee';
-      p.fillRect(wx, wy, 0.8 * u, 0.9 * u);
-      // 半分だけ下りたブラインド
-      p.fillStyle = '#dfe7fa';
-      p.fillRect(wx, wy, 0.8 * u, ((c * 7 + i * 5) % 4) * 0.2 * u + 0.15 * u);
-    }
-  }
-  if (roof > 0.8 * u && !o.plain) {
-    const bw = 3.3 * u;
-    p.fillStyle = '#ffffff';
-    box(p, X + N * u * 0.5 - bw / 2, roof - 0.72 * u, bw, 0.52 * u, 0.06 * u);
-    for (const a of [-1.2, 1.2]) line(p, [[X + (N / 2 + a) * u, roof - 0.22 * u], [X + (N / 2 + a) * u, roof - 0.08 * u]], 0.06 * u, '#ffffff');
-    text(p, 'となり百貨店', X + (N * u) / 2, roof - 0.45 * u, 0.34 * u, '#2458e6');
-  }
+  if (!o.plain) place.over(p, z, more, Y - more * 1.3 * u, o);
+  // 魚などが見る、歩いている人の顔
+  const eye = [X + s.p.x * u, Y + (s.p.y - 0.6) * u];
   for (let f = 0; f < F; f += 1) {
-    const [a, b] = WALLS[(f + (o.tone ?? 0)) % WALLS.length];
     const top = Y + f * H * u;
-    const y = top + H * u;
-    p.fillStyle = a;
-    p.fillRect(X, top, N * u, H * u);
-    p.fillStyle = b;
-    p.fillRect(X, y - 0.5 * u, N * u, 0.5 * u);
-    if (F > 1) text(p, `${F - f}階`, X + 1.16 * u, top + (SLAB + 0.2) * u, 0.24 * u, '#15203a99', 'left');
+    place.wall(p, z, f, top, { now, eye });
+    if (F > 1) text(p, `${F - f}階`, X + 1.16 * u, top + (SLAB + 0.2) * u, 0.24 * u, place.label, 'left');
   }
   // 入口と出口
-  const door = (f, c, word, color) => {
+  const door = (f, c, out) => {
     const x = X + c * u;
     const y = Y + (f + 1) * H * u;
-    p.fillStyle = color;
-    box(p, x + 0.12 * u, y - 1.18 * u, 0.76 * u, 1.18 * u);
-    p.fillStyle = word === '出口' ? '#c9f3da' : '#59657f';
-    box(p, x + 0.2 * u, y - 1.1 * u, 0.6 * u, 1.1 * u);
-    p.fillStyle = color;
+    place.door(p, x, y, u, out);
+    p.fillStyle = out ? '#0a8a4a' : '#59657f';
     box(p, x + 0.08 * u, y - 1.56 * u, 0.84 * u, 0.36 * u, 0.04 * u);
-    text(p, word, x + 0.5 * u, y - 1.37 * u, 0.27 * u, '#ffffff');
+    p.strokeStyle = '#ffffff';
+    p.lineWidth = 0.025 * u;
+    p.stroke();
+    text(p, out ? '出口' : '入口', x + 0.5 * u, y - 1.37 * u, 0.27 * u, '#ffffff');
   };
-  door(L.from[0], L.from[1], '入口', '#59657f');
-  door(L.to[0], L.to[1], '出口', '#0a8a4a');
+  door(L.from[0], L.from[1], false);
+  door(L.to[0], L.to[1], true);
   // 地下
-  p.fillStyle = '#26324f';
+  p.fillStyle = place.basement;
   p.fillRect(X, base, N * u, 1.05 * u);
   if (s.rows[F - 1].includes(' ') || s.rows[F - 1].includes('~')) {
     if (o.bad) {
@@ -416,15 +373,15 @@ export function paint(p, z, s, o) {
       const ch = s.rows[f][c];
       const words = wordsAt(s, f, c);
       if (ch !== ' ') {
-        p.fillStyle = '#8a93a8';
+        p.fillStyle = place.slab[0];
         p.fillRect(x, y, u + 0.6, SLAB * u);
-        p.fillStyle = '#c3cad8';
+        p.fillStyle = place.slab[1];
         p.fillRect(x, y, u + 0.6, SLAB * 0.3 * u);
-        if (words.length) floorOf(p, x, y, u, words, now);
+        if (words.length) floorOf(p, x, y, u, words, now, place.tint);
         if (ch === '~') line(p, [[x + 0.12 * u, y], [x + 0.26 * u, y + 0.12 * u], [x + 0.4 * u, y + 0.03 * u], [x + 0.52 * u, y + 0.17 * u], [x + 0.68 * u, y + 0.04 * u], [x + 0.86 * u, y + 0.15 * u]], 0.045 * u, INK);
       } else {
         // 穴のふち。しましまの札で、あぶない所だと分かるように
-        p.fillStyle = f === F - 1 ? '#26324f' : WALLS[(f + 1 + (o.tone ?? 0)) % WALLS.length][0];
+        p.fillStyle = f === F - 1 ? place.basement : place.hole(f + 1);
         p.fillRect(x, y, u, SLAB * u);
         for (const e of [c > 0 && s.rows[f][c - 1] !== ' ' ? x : null, c < N - 1 && s.rows[f][c + 1] !== ' ' ? x + u : null]) {
           if (e === null) continue;
@@ -436,8 +393,8 @@ export function paint(p, z, s, o) {
       if (o.hand && ch !== ' ' && !(L.to[0] === f && L.to[1] === c) && words.length < 2 && !words.includes(o.hand)) {
         const on = o.over && o.over.f === f && o.over.c === c;
         p.save();
-        p.strokeStyle = on ? '#e8362d' : INK;
-        p.lineWidth = on ? 0.06 * u : 2;
+        p.strokeStyle = on ? '#e8362d' : place.mark;
+        p.lineWidth = on ? 0.07 * u : 2;
         p.setLineDash(on ? [] : [6, 5]);
         p.beginPath();
         p.roundRect(x + 0.07 * u, y - 0.92 * u, 0.86 * u, 0.88 * u, 6);
@@ -462,7 +419,7 @@ export function paint(p, z, s, o) {
       line(p, [[a + r, b - r], [a - r, b + r]], 0.07 * u, '#e8362d');
     }
   }
-  for (const t of s.things) thing(p, z, t, o.clock ?? s.t);
+  for (const t of s.things) thing(p, z, t, o.clock ?? s.t, place);
   const boards = () => {
     for (const [key, words] of Object.entries(s.signs)) {
       const [f, c] = key.split(':').map(Number);

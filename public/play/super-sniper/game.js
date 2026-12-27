@@ -48,6 +48,8 @@ let timers = [];
 const later = (f, ms) => timers.push(setTimeout(f, ms));
 const all = () => [...g.s.words, g.s.last];
 const word = (id) => all().find((w) => w.id === id);
+/* 10から上は「つ」と言わない */
+const ko = (n) => (n < 10 ? `${n}つ` : `${n}個`);
 const cardsNow = () => (g.found.length >= g.s.words.length ? [g.s.last] : g.s.words);
 const say = (t) => {
   $('say').textContent = t;
@@ -67,6 +69,8 @@ function begin(s, resume = false) {
   $('desk').classList.remove('is-end');
   $('end').hidden = true;
   $('over').hidden = true;
+  // カードの多い絵は、せまい画面で小さく並べる
+  $('desk').classList.toggle('is-many', s.words.length > 9);
   svg.setAttribute('class', `scene-${s.id}`);
   svg.setAttribute('viewBox', '0 0 800 760');
   svg.setAttribute('aria-label', s.name);
@@ -88,7 +92,7 @@ function begin(s, resume = false) {
     }),
   );
   pick(cardsNow().find((w) => !g.found.includes(w.id)).id);
-  say(was?.found.length ? 'つづきからです。' : `「${s.open.join('」と「')}」の入った言葉が${s.words.length}つ。絵の中の物も押せます。`);
+  say(was?.found.length ? 'つづきからです。' : (s.intro ?? `「${s.open.join('」と「')}」の入った言葉が${s.words.length}つ。絵の中の物も押せます。`));
 }
 const holes = (w) => [...w.word].filter((c) => !g.s.open.includes(c));
 function spend(c) {
@@ -107,7 +111,7 @@ function pick(id) {
 }
 function paint() {
   const left = g.s.words.length - g.found.filter((id) => id !== g.s.last.id).length;
-  $('count').textContent = g.over ? g.s.name : left ? `${g.s.name}　あと${left}つ` : 'のこった字でさいごの1つ';
+  $('count').textContent = g.over ? g.s.name : left ? `${g.s.name}　あと${ko(left)}` : 'のこった字でさいごの1つ';
   const boxes = [...g.order, ...(left ? [] : [g.s.last.id])].map((id) => {
     const w = word(id);
     const done = g.found.includes(w.id);
@@ -220,7 +224,7 @@ function look(id) {
 }
 
 /* ---- さいごの1語 ---- */
-const FAR = { zoo: [-330, -640, 1460, 1720], sabaku: [-620, 40, 1420, 1000] };
+const FAR = { zoo: [-330, -640, 1460, 1720], sabaku: [-620, 40, 1420, 1000], uchuu: [-170, -120, 1140, 1083] };
 let zooming = 0;
 function zoom(to, ms) {
   const from = [0, 0, 800, 760];
@@ -265,7 +269,7 @@ function result(first) {
   const next = SCENES.slice(SCENES.indexOf(s) + 1).find((v) => !isDone(v)) ?? SCENES.find((v) => !isDone(v));
   const end = $('end');
   const bits = [g.hints ? `教えてもらった字 ${g.hints}` : '1字も教わらずに', g.wrong ? `いない言葉 ${g.wrong}回` : ''].filter(Boolean).join('・');
-  end.innerHTML = `<h2>「${s.last.word}」で、${n}つぜんぶ</h2><p>${bits}${first && !next ? '。<br>5枚の絵をぜんぶ見つけました。' : ''}</p><div class="row"><button class="btn main" id="on">${next ? `つぎは「${next.name}」` : '絵をえらぶ'}</button><button class="btn" id="re">もう1回</button></div>`;
+  end.innerHTML = `<h2>「${s.last.word}」で、${ko(n)}ぜんぶ</h2><p>${bits}${first && !next ? '。<br>${SCENES.length}枚の絵をぜんぶ見つけました。' : ''}</p><div class="row"><button class="btn main" id="on">${next ? `つぎは「${next.name}」` : '絵をえらぶ'}</button><button class="btn" id="re">もう1回</button></div>`;
   end.hidden = false;
   $('on').onclick = () => (next ? begin(next) : list());
   $('re').onclick = () => begin(s);
@@ -273,7 +277,7 @@ function result(first) {
   photo(s).catch(() => undefined).then((image) => {
     if (!g.over || g.s !== s) return;
     try {
-      parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `スーパーにスナイパー「${s.name}」\n${s.words.slice(0, 5).map((w) => mask(w.word, s.open)).join('・')}…\n${n}つぜんぶ見つけた（${bits}）`, ...(image ? { image } : {}) }, location.origin);
+      parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `スーパーにスナイパー「${s.name}」\n${s.words.slice(0, 5).map((w) => mask(w.word, s.open)).join('・')}…\n${ko(n)}ぜんぶ見つけた（${bits}）`, ...(image ? { image } : {}) }, location.origin);
     } catch {
       /* 送れない所では、送らない */
     }
@@ -342,12 +346,12 @@ function shut() {
   from?.focus?.({ preventScroll: true });
 }
 function list() {
-  sheet(`<h2 id="cardTitle">絵をえらぶ</h2>${SCENES.map((s) => `<button class="pick" data-id="${s.id}"><svg viewBox="0 0 800 760" aria-hidden="true">${isDone(s) ? s.svg : `<rect width="800" height="760" fill="#1d6f70"/><text class="n" x="400" y="490" font-size="${s.open.length > 1 ? 300 : 400}" text-anchor="middle" fill="#fcf3df">${s.open.join('')}</text>`}</svg><span><b>${s.name}</b><small>「${s.open.join('」「')}」の入った言葉${isDone(s) ? `・見つけた${save.done[s.id] ? `（教わった字 ${save.done[s.id]}）` : '（教わらずに）'}` : ''}</small></span></button>`).join('')}<button class="btn" id="shut">とじる</button>`);
+  sheet(`<h2 id="cardTitle">絵をえらぶ</h2>${SCENES.map((s) => `<button class="pick" data-id="${s.id}"><svg viewBox="0 0 800 760" aria-hidden="true">${isDone(s) ? s.svg : `<rect width="800" height="760" fill="#1d6f70"/><text class="n" x="400" y="490" font-size="${s.mark ? 180 : s.open.length > 1 ? 300 : 400}" text-anchor="middle" fill="#fcf3df">${s.mark ?? s.open.join('')}</text>`}</svg><span><b>${s.name}</b><small>${s.about ?? `「${s.open.join('」「')}」の入った言葉`}${isDone(s) ? `・見つけた${save.done[s.id] ? `（教わった字 ${save.done[s.id]}）` : '（教わらずに）'}` : ''}</small></span></button>`).join('')}<button class="btn" id="shut">とじる</button>`);
   $('card').querySelectorAll('.pick').forEach((b) => (b.onclick = () => begin(SCENES.find((s) => s.id === b.dataset.id), true)));
   $('shut').onclick = shut;
 }
 function help() {
-  sheet('<h2 id="cardTitle">遊び方</h2><p>カードには、ひとつかふたつの字だけが見えています。その名前の物がかならず絵の中にいます。</p><p>下の字を押して、カードをうめてください。字は1回ずつしか使いません。絵の中の物を押すと、ひとこと教えてくれます。</p><p>ぜんぶうめると、字が少しだけのこります。それがさいごの1つです。</p><button class="btn" id="shut">とじる</button>');
+  sheet('<h2 id="cardTitle">遊び方</h2><p>カードには、いくつかの字だけが見えています。その名前の物がかならず絵の中にいます。</p><p>下の字を押して、カードをうめてください。字は1回ずつしか使いません。絵の中の物を押すと、ひとこと教えてくれます。</p><p>ぜんぶうめると、字が少しだけのこります。それがさいごの1つです。</p><button class="btn" id="shut">とじる</button>');
   $('shut').onclick = shut;
 }
 function title() {

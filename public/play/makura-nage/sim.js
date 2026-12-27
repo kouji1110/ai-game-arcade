@@ -19,6 +19,9 @@ export const STUN = 110;
 const DARK_REST = 420;
 /** 先生の見回りまで（歩） */
 export const LIMIT = 40 * 60;
+/** 先生が見に来る: 足音が WARN 歩、ふすまを開けて見ているのが LOOK 歩 */
+export const WARN = 110;
+export const LOOK = 130;
 /** まねする人は、これより長く考えこまない */
 export const PAUSE = 55;
 const BREATH = 80;
@@ -37,8 +40,8 @@ export function script(record) {
 }
 const sleepy = [[60, 'right'], [130, 'right'], [200, 'left'], [270, 'left'], [330, 'left'], [400, 'left'], [470, 'right'], [540, 'right']];
 
-/** foes: [{ who, hp, record }]。record のない相手は、ねぼけて歩くだけ */
-export function start(foes) {
+/** foes: [{ who, hp, record }]。record のない相手は、ねぼけて歩くだけ。peeks: 先生の足音がしはじめる歩 */
+export function start(foes, peeks = []) {
   const rows = foes.length;
   return {
     t: 0,
@@ -46,6 +49,7 @@ export function start(foes) {
     foes: foes.map((f, i) => ({
       ...body(`f${i}`, f.hp, 1 - (rows > 1 ? (i % 2) * 0.13 : 0)),
       who: f.who,
+      roll: i % 2 ? -1 : 1,
       list: f.record ? script(f.record) : sleepy,
       sleepy: !f.record,
       at: 0,
@@ -56,10 +60,28 @@ export function start(foes) {
     record: [],
     dark: 0,
     stun: 0,
+    peeks,
+    peek: 0,
+    seen: [],
     done: '',
   };
 }
 
+export const looking = (s) => s.peek > 0 && s.peek <= LOOK;
+/** 先生が見ているあいだに動いた人。まっ暗なら見えない。1回に1度しか、しかられない */
+function scold(s, b, out) {
+  if (!looking(s) || s.stun || s.dark || s.seen.includes(b.id)) return;
+  s.seen.push(b.id);
+  b.hp = Math.max(0, b.hp - 1);
+  b.wind = 0;
+  b.hold = null;
+  b.hit = b === s.me ? 40 : 60;
+  out.push(['caught', b.id]);
+  if (b !== s.me && !b.hp) {
+    b.out = s.t;
+    out.push(['out', b.id]);
+  }
+}
 const free = (b) => !b.wind && !b.rest;
 /** その人がボタンを押す。押せないときは false */
 function press(s, b, k) {
@@ -88,6 +110,7 @@ function press(s, b, k) {
 export function act(s, k) {
   if (s.done || !press(s, s.me, k)) return false;
   s.record.push([s.t, k]);
+  s.moved = true;
   return true;
 }
 function body1(s, b, out) {
@@ -114,21 +137,31 @@ function replay(s, f, out) {
     else if (press(s, f, k)) {
       f.at += 1;
       if (k === 'lamp') out.push(['dark', f.id]);
+      scold(s, f, out);
+      if (f.out || f.hit) break;
     } else {
       f.clock -= 1;
       break;
     }
   }
-  if (f.at >= f.list.length && free(f) && !f.move) {
-    // まねが終わったら、まん中へ戻って、はじめから
+  if (f.at >= f.list.length && free(f) && !f.move && f.clock > (f.list.at(-1)?.[0] ?? 0) + BREATH) {
+    // まねが終わったら、ひと息ついて、まん中へ戻って、はじめから
     if (f.lane !== 2) press(s, f, f.lane > 2 ? 'left' : 'right');
-    else if (f.clock > (f.list.at(-1)?.[0] ?? 0) + BREATH) {
+    else {
       f.at = 0;
       f.clock = 0;
       f.loops += 1;
       out.push(['again', f.id]);
     }
   }
+}
+/** 当たったこけしは、1つ横へころがる。同じ所で投げつづけても、次は当たらない */
+function knock(f) {
+  const side = f.lane === 0 ? 1 : f.lane === LANES - 1 ? -1 : f.roll;
+  f.from = f.lane;
+  f.lane += side;
+  f.move = 7;
+  f.roll = -f.roll;
 }
 export const covers = (a, lane) => Math.abs(a.lane - lane) <= GOODS[a.k].wide;
 /** 1歩。起きたことの列を返す */
@@ -138,6 +171,15 @@ export function step(s) {
   s.t += 1;
   if (s.dark) s.dark -= 1;
   if (s.stun) s.stun -= 1;
+  if (s.peek && !(s.peek -= 1)) out.push(['gone']);
+  if (s.peek === LOOK) out.push(['look']);
+  if (s.peeks.includes(s.t)) {
+    s.peek = WARN + LOOK;
+    s.seen = [];
+    out.push(['steps']);
+  }
+  if (s.moved) scold(s, s.me, out);
+  s.moved = false;
   body1(s, s.me, out);
   for (const f of s.foes) {
     // まっ暗のあいだは、投げかけたまま固まる
@@ -164,6 +206,7 @@ export function step(s) {
         a.gone = true;
         f.hp = Math.max(0, f.hp - GOODS[a.k].hurt);
         f.hit = 24;
+        knock(f);
         out.push(['hit', f.id, a.k]);
         if (!f.hp) {
           f.out = s.t;

@@ -1,5 +1,6 @@
 import { DT, WORDS, cellOf, solve, start, step, wordsAt } from './sim.js';
-import { FREE, LEVELS, PAIRS, WHO, WORD } from './levels.js';
+import { FREE, LEVELS, PAIRS, ROUTE, WARMUP, WHO, WORD } from './levels.js';
+import { PLACES } from './places.js';
 import { paint, person, size, spotAt } from './draw.js';
 import { play, sound } from './sound.js';
 
@@ -20,10 +21,22 @@ try {
   /* はじめての人 */
 }
 const doneCount = () => LEVELS.filter((_, i) => kept.done[i]).length;
+const roadDone = () => ROUTE.filter((i) => kept.done[i]).length;
+// 準備運動は道の外。通したぶんだけ、数に入れる
+const total = () => ROUTE.length + WARMUP.filter((i) => kept.done[i]).length;
+/** 道のどこかで、場所がきまる。準備運動は百貨店 */
+const placeOf = (i) => Math.floor(Math.max(0, ROUTE.indexOf(i < 0 ? ROUTE[0] : i)) / (ROUTE.length / PLACES.length));
+const label = (i) => (ROUTE.includes(i) ? `${ROUTE.indexOf(i) + 1}. ${LEVELS[i].name}` : `準備運動　${LEVELS[i].name}`);
+/** つぎの店。道のおわりと準備運動のあとは、まだの店か自由な店 */
+const after = (i) => {
+  const k = ROUTE.indexOf(i);
+  if (k >= 0) return ROUTE[k + 1] ?? -1;
+  return roadDone() < ROUTE.length ? nextShop() : -1;
+};
 const save = () => {
   try {
     localStorage.setItem(KEY, JSON.stringify({ done: kept.done, pairs: kept.pairs }));
-    if (doneCount()) localStorage.setItem(`arcade:record:${SLUG}`, JSON.stringify({ label: `${doneCount()}/${LEVELS.length}軒・組み合わせ ${kept.pairs.length}/10`, updatedAt: Date.now() }));
+    if (doneCount()) localStorage.setItem(`arcade:record:${SLUG}`, JSON.stringify({ label: `${doneCount()}/${total()}軒・組み合わせ ${kept.pairs.length}/10`, updatedAt: Date.now() }));
   } catch {
     /* 残せなくても遊べる */
   }
@@ -52,10 +65,7 @@ let hints = 0;
 let met = new Set();
 let tally = { out: 0, fell: 0 };
 
-const nextShop = () => {
-  const i = LEVELS.findIndex((_, k) => !kept.done[k]);
-  return i < 0 ? 0 : i;
-};
+const nextShop = () => ROUTE.find((k) => !kept.done[k]) ?? ROUTE[0];
 const rest = (w) => L.words.filter((x) => x === w).length - Object.values(signs).flat().filter((x) => x === w).length - (hand === w ? 1 : 0);
 const free = () => n < 0;
 const canEdit = () => mode === 'edit' || (free() && mode === 'run');
@@ -121,7 +131,7 @@ function acts() {
     add(fast ? 'ふつうの速さ' : '早送り', false, () => { fast = !fast; acts(); });
   } else if (mode === 'won') {
     add('もう一度見る', false, open);
-    add(n + 1 < LEVELS.length ? 'つぎの店' : '自由な店へ', true, () => begin(n + 1 < LEVELS.length ? n + 1 : -1));
+    add(after(n) >= 0 ? 'つぎの店' : '自由な店へ', true, () => begin(after(n)));
   } else {
     add('ぜんぶもどす', false, () => { signs = {}; hand = null; play.take(); fresh(); refresh(); }, !Object.keys(signs).length);
     if (tries >= 3 && hints < L.words.length - 1) add('ヒント', false, hint);
@@ -149,6 +159,21 @@ function refresh() {
 function fresh() {
   s = start(L, signs);
 }
+/* 場所がかわったら、名前を少しだけ出す */
+let here = -1;
+function arrive(i) {
+  const k = placeOf(i);
+  const place = PLACES[k];
+  app.style.setProperty('--place', place.chrome);
+  const card = $('place');
+  card.hidden = i < 0 || k === here;
+  if (card.hidden) return;
+  here = k;
+  // 題のカードが出ているあいだは、屋根の看板をしまう（重なって読めない）
+  place.quiet = true;
+  setTimeout(() => (place.quiet = false), 2700);
+  card.innerHTML = `<b>${place.short}</b><span>${label(i)}</span>`;
+}
 function begin(i) {
   n = i;
   L = free() ? { ...FREE, guests: [someone()] } : LEVELS[i];
@@ -163,7 +188,8 @@ function begin(i) {
   tally = { out: 0, fell: 0 };
   app.dataset.screen = 'play';
   $('over').hidden = true;
-  $('where').textContent = free() ? FREE.name : `${i + 1}. ${L.name}`;
+  $('where').textContent = free() ? FREE.name : label(i);
+  arrive(i);
   mode = 'edit';
   fresh();
   if (free()) {
@@ -187,6 +213,7 @@ function edit() {
   tell(Object.keys(signs).length ? '赤い点はさっき歩いたあと。看板を押すと、手にもどります。' : '看板を押してから、床を押してください。');
 }
 function open() {
+  $('place').hidden = true;
   hand = null;
   over = null;
   trail = null;
@@ -379,7 +406,7 @@ function frame(ms) {
   paint(pen, z, s, {
     now, hand: canEdit() ? hand : null, over, said: said?.text,
     trail: mode === 'edit' && trail ? trail.pts : null, cross: trail?.cross,
-    bad: L.guests.includes('doro'), tone: free() ? 1 : n, clock: s.over ? s.t + now - since : s.t,
+    bad: L.guests.includes('doro'), place: placeOf(n), clock: s.over ? s.t + now - since : s.t,
     show: mode !== 'won', still: mode === 'edit',
   });
 }
@@ -394,7 +421,7 @@ function photo() {
   // 置いた看板は見せない: 送られた人が、これから解く
   const still = start(L, {});
   still.p.x = 1.6;
-  paint(p, y, still, { now: 0, bad: L.guests.includes('doro'), tone: n, plain: y.y < 160 });
+  paint(p, y, still, { now: 0, bad: L.guests.includes('doro'), place: placeOf(n), plain: y.y < 160 });
   return c.toDataURL('image/jpeg', 0.84);
 }
 function report() {
@@ -406,7 +433,7 @@ function report() {
   }
   try {
     const w = L.words.map((x) => `「${WORD[x].t}」`).join('');
-    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `この床はすべることにします\n${n + 1}軒め「${L.name}」を${w}の看板で通しました。\nお客さまの声「${L.say}」`, ...(image ? { image } : {}) }, location.origin);
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `この床はすべることにします\n${ROUTE.includes(n) ? `${ROUTE.indexOf(n) + 1}軒め` : '準備運動の'}「${L.name}」を${w}の看板で通しました。\nお客さまの声「${L.say}」`, ...(image ? { image } : {}) }, location.origin);
   } catch {
     /* ひとりで開いている */
   }
@@ -426,8 +453,9 @@ function closeSheet() {
   back?.focus?.({ preventScroll: true });
 }
 function showList() {
-  const upto = nextShop();
-  sheet(`<h2>店をえらぶ</h2><div class="list">${LEVELS.map((v, i) => `<button data-i="${i}" ${kept.done[i] || i <= doneCount() + 2 || doneCount() === LEVELS.length ? '' : 'disabled'}>${i + 1}. ${v.name}${kept.done[i] ? '<small>通した</small>' : ''}</button>`).join('')}</div><button class="btn" data-close>とじる</button>`);
+  const upto = roadDone() + 2;
+  const shopButton = (i, num, off) => `<button data-i="${i}" ${off ? 'disabled' : ''}>${num}${LEVELS[i].name}${kept.done[i] ? '<small>通した</small>' : ''}</button>`;
+  sheet(`<h2>店をえらぶ</h2><div class="list">${ROUTE.map((i, k) => `${k % (ROUTE.length / PLACES.length) ? '' : `<h3>${PLACES[placeOf(i)].short}</h3>`}${shopButton(i, `${k + 1}. `, !kept.done[i] && k > upto)}`).join('')}<h3>準備運動</h3>${WARMUP.map((i) => shopButton(i, '', false)).join('')}</div><button class="btn" data-close>とじる</button>`);
 }
 function showHelp() {
   const seen = WORDS.flatMap((a, i) => WORDS.slice(i + 1).map((b) => `${a}+${b}`));
@@ -448,7 +476,7 @@ function home() {
   notes();
 }
 function notes() {
-  $('goNote').textContent = doneCount() === LEVELS.length ? '18軒、ぜんぶ通した' : `${nextShop() + 1}軒め・${LEVELS[nextShop()].name}`;
+  $('goNote').textContent = roadDone() === ROUTE.length ? `${ROUTE.length}軒、ぜんぶ通した` : `${ROUTE.indexOf(nextShop()) + 1}軒め・${LEVELS[nextShop()].name}`;
 }
 function mute() {
   sound.on = !sound.on;

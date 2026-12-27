@@ -75,5 +75,13 @@ export const play = {
   lose() {
     [330, 294, 220].forEach((f, i) => tone(f, f * 0.98, 0.35, 0.18, 'triangle', i * 0.17));
   },
+  steps() {
+    for (let i = 0; i < 6; i++) tone(95, 60, 0.13, 0.25 + i * 0.09, 'triangle', i * 0.29);
+  },
+  slide: () => air(1100, 0.28, 0.5, 0.7),
+  scold() {
+    [0, 0.12].forEach((d) => tone(1900, 2100, 0.1, 0.12, 'square', d));
+    air(200, 0.2, 0.6);
+  },
   eat: () => tone(520, 640, 0.07, 0.2, 'triangle'),
 };
