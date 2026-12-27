@@ -1,10 +1,10 @@
 ---
 import { jstDay } from '../lib/dates';
-import { joinBase, toolPath } from '../lib/paths';
+import { gamePath, joinBase, toolPath } from '../lib/paths';
 import { FACES, chipOf, faceOf } from '../lib/road-faces';
 /**
- * The top of the home page around New Year (road-faces.ts; before and after it is HomeBig): the snowy road of となり町
- * in the light of this very hour, 今日の1問 on a board in its snow (the slot), and behind it a sheep with a card on its back, really walking (nenga-home.js). Somebody
+ * The top of the home page in winter (road-faces.ts; the rest of the year it is HomeBig): the snowy road of となり町
+ * in the light of this very hour, 今日の1問 on a board in its snow (the slot), and behind it a sheep with a card on its back, really walking (nenga-home.js); from 8 January on the cards are delivered and a drawing goes home with nothing on its back. Somebody
  * with a creature of their own in 「らくがきが、歩きだす」 sees that one.
  */
 const base = import.meta.env.BASE_URL;
@@ -26,8 +26,8 @@ const more = { kane: joinBase(base, 'kane/'), hatsuhinode: toolPath(base, 'hatsu
   <div class="road-snow" data-road-snow>
     <slot />
     {FACES.map((f) => (
-      <p class="road-face" data-face={f.id} data-snow={f.snow && 'yes'} data-sunrise={f.sunrise && 'yes'} hidden={f !== now}>
-        <a class="road-go" href={`${toolPath(base, 'aruku-nenga')}${f.ask ?? ''}`}>
+      <p class="road-face" data-face={f.id} data-snow={f.snow && 'yes'} data-sunrise={f.sunrise && 'yes'} data-empty={f.empty && 'yes'} hidden={f !== now}>
+        <a class="road-go" href={f.empty ? gamePath(base, 'rakugaki-aruku') : `${toolPath(base, 'aruku-nenga')}${f.ask ?? ''}`}>
           <small data-road-chip>{chipOf(f, f === now ? day : f.from)}</small>
           <b>{f.line}</b>
         </a>
@@ -93,7 +93,7 @@ const more = { kane: joinBase(base, 'kane/'), hatsuhinode: toolPath(base, 'hatsu
       const room = () => (year!.hidden || getComputedStyle(year!).position === 'absolute' ? snow!.offsetTop : year!.offsetTop + bar!.offsetTop);
       const options = { pet, day: Math.floor(clock() / 86_400_000), now: clock };
       photo = (w, h) => roadPhoto(w, h, options);
-      art = createRoadArt(canvas, { ...options, pose, snow: shown.dataset.snow === 'yes', sunrise: shown.dataset.sunrise === 'yes', calm, room });
+      art = createRoadArt(canvas, { ...options, pose, snow: shown.dataset.snow === 'yes', sunrise: shown.dataset.sunrise === 'yes', card: shown.dataset.empty !== 'yes', calm, room });
       box.classList.add('is-live');
       start();
     };

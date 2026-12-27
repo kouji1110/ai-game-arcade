@@ -126,9 +126,9 @@ const doneLine = latestLog?.gist[0] ? firstSentence(latestLog.gist[0].replace(/\
 const homeGames = HOME_PICKS.flatMap(({ slug }) => games.filter((g) => g.id === slug));
 const homeHow = Object.fromEntries(HOME_PICKS.map(({ slug, how }) => [slug, how]));
 const toolGroup = toolGroups(jstDay(new Date()))[0]!;
-/** The one large thing at the top: around New Year the road with the cards on it, the rest of the year 1万年後. */
+/** The one large thing at the top: in winter the snowy road, the rest of the year 1万年後. */
 const { dropped } = weekOf(jstDay(new Date()));
-const newYear = !!faceOf(jstDay(new Date()));
+const onRoad = !!faceOf(jstDay(new Date()));
 ---
 
 <BaseLayout town={false}>
@@ -139,7 +139,7 @@ const newYear = !!faceOf(jstDay(new Date()));
     <a class="top-next" href={joinBase(base, 'radio/ongakukai/')}><span data-hall-next>{ALWAYS}</span></a>
   </header>
   {
-    newYear ? (
+    onRoad ? (
       <HomeRoad><HomeDaily games={games} /></HomeRoad>
     ) : (
       <>

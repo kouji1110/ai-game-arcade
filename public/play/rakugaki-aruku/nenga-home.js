@@ -47,7 +47,7 @@ function fireworks(c, w, low, t) {
   }
   c.globalAlpha = 1;
 }
-export function createRoadArt(canvas, { pet = null, day = 0, snow = false, sunrise = false, calm = false, room = () => Infinity, dense = 0, photo = false, now = Date.now, pose = () => FLAT } = {}) {
+export function createRoadArt(canvas, { pet = null, day = 0, snow = false, sunrise = false, card = true, calm = false, room = () => Infinity, dense = 0, photo = false, now = Date.now, pose = () => FLAT } = {}) {
   const c = canvas.getContext('2d');
   const who = pet || HERD[day % HERD.length];
   const rig = buildRig(who.strokes);
@@ -108,7 +108,8 @@ export function createRoadArt(canvas, { pet = null, day = 0, snow = false, sunri
     c.fill();
     c.translate(from + walker.base - walker.sim.start - cam, stuck * 20 - LEAP * up);
     creature(c, rig, walker.sim, { blink: t % 3.7 < 0.13 });
-    parcel(c, rig, walker.sim);
+    // 1月8日からは、くばり終えて手ぶら
+    if (card) parcel(c, rig, walker.sim);
     c.restore();
     if (!stuck) return;
     // 着地した所の雪が、足をかくす

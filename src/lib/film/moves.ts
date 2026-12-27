@@ -22,9 +22,12 @@ export const AMINATA_MOVES: Readonly<Record<string, readonly Stop[]>> = {
   vat: [[2, 0, 0, 1.03], [7, 60, 20, 1.3]],
   snow: [[2.8, 10, -20, 1.4], [6.6, 0, 0, 1.03]],
   // From the set and the girl beside it, up to where she thinks the voice is.
-  moon: [[2.4, -160, 60, 1.7], [6.8, 80, -110, 1.25]],
+  moon: [[2.4, -190, 60, 1.9], [5.4, -110, -100, 1.42], [8.2, -90, -110, 1.36]],
   record: [[1.8, 0, 0, 1.04], [6.4, -110, -10, 1.42]],
-  dress: [[6.2, 0, 0, 1.05], [9.4, 175, -50, 1.5]],
+  // To the one who hums, then both of them.
+  cassette: [[2, 150, 30, 1.32], [3.6, 0, 0, 1.03]],
+  // Both of them stay in the picture: the joke is between the two.
+  dress: [[4.6, 0, 0, 1.03], [7.4, 10, -30, 1.17]],
   hum: [[2.6, -190, 40, 1.9], [6.6, 0, 0, 1.03]],
   // One letter after another, as each is written, then all seven.
   letters: [[2.8, -200, -60, 1.6], [6.6, 220, -60, 1.6], [8.6, 0, -10, 1.08]],

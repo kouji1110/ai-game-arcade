@@ -56,6 +56,8 @@
 
 - Before a ride the gondola is teal, so that the yellow button is the only yellow thing (第439回).
 
+- The sky over the town (第533回): slow clouds by day, and what passes over 3番バス in the same minute (`passerAt`, `src/lib/bus/sky.ts`), so that whoever has both open sees one thing in two windows. It is explained nowhere.
+
 - One turn of the wheel of 海べの遊園地, two and a half minutes. `src/lib/kanransha.ts` turns a point of the map into a point of the window at any height and holds what the loudspeaker says (`SIGHTS`, by how far one can see; ≤44 letters, never a hint or an ending); `kanransha-sheet.ts` puts every building of the map on one sheet at build time, so a new house stands in the window by itself (one wider than 280 needs a line in `WIDE`). Houses the visitor has not been to are pointed out first. A sled is seen on the evening of 24 December only: no page says so. `?at=2026-12-24T20:30&t=64` shows a moment of a ride.
 
 ## 3番バス (`/machi/bus/`)

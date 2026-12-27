@@ -6,6 +6,7 @@ import { jstDay } from '../../lib/dates';
 import { MACHI_KEY, parseBeen } from '../../lib/machi-been';
 import { jstParts, timeOfDay } from '../../lib/machi-time';
 import { moonAge } from '../../lib/nikki';
+import { passerAt } from '../../lib/bus/sky';
 import { sounds } from './kanransha-sound';
 
 interface House { x: number; d: number; side: Side; k: number; places: { ref: string; title: string; spot: string; href: string }[] }
@@ -31,6 +32,8 @@ const TREES = Array.from({ length: 330 }, (_, i) => {
   const d = 150 + 4950 * lot(i) ** 1.2;
   return { x: (lot(i + 900) < 0.5 ? -1 : 1) * (800 + 1700 * lot(i + 400)), d, s: 0.75 + 0.6 * lot(i + 70) };
 });
+/** Clouds: how far across, how high in the sky, how large, and how fast. */
+const CLOUDS = [[0.08, 0.62, 0.8, 1], [0.42, 0.34, 1.25, 0.6], [0.78, 0.74, 0.65, 1.2], [1.1, 0.16, 1, 0.8]] as const;
 const STARS = Array.from({ length: 70 }, (_, i) => [lot(i + 11), lot(i + 211), 0.6 + lot(i + 77)] as const);
 
 export function openWheel(signal: AbortSignal): void {
@@ -238,6 +241,27 @@ export function openWheel(signal: AbortSignal): void {
   canvas.addEventListener('pointercancel', () => { down = undefined; }, { signal });
   let pickedTill = 0;
 
+  /** What is passing over the town in this minute: the same as over 3番バス (src/lib/bus/sky.ts). */
+  const flyers = new Map<string, HTMLImageElement>();
+  const flyer = (edge: number, time: number) => {
+    const found = passerAt(now(), hour === 'night');
+    if (!found) return;
+    const { id, art } = found.passer;
+    let img = flyers.get(id);
+    if (!img) {
+      img = new Image();
+      img.src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="330" viewBox="0 0 160 110">${art}</svg>`)}`;
+      flyers.set(id, img);
+    }
+    if (!img.complete || !img.naturalWidth) return;
+    const w = Math.min(190, 96 + wide * 0.07, edge * 0.5);
+    const h = (w * 110) / 160;
+    const x = wide - (wide + w) * (still ? 0.5 : found.far);
+    // Under the way back at the top left, over the hills.
+    const y = Math.max(8, edge * 0.42 - h / 2) + (still ? 0 : Math.sin(time * 0.9) * 7);
+    g.drawImage(img, x, y, w, h);
+  };
+
   /* ---------- drawing ---------- */
   const poly = (pts: readonly (readonly [number, number])[], f: string) => {
     g.fillStyle = f;
@@ -274,7 +298,7 @@ export function openWheel(signal: AbortSignal): void {
     }
   };
 
-  const heavens = (v: View, edge: number, light: (typeof LIGHT)[keyof typeof LIGHT], h: number) => {
+  const heavens = (v: View, edge: number, light: (typeof LIGHT)[keyof typeof LIGHT], h: number, time: number) => {
     const sky = g.createLinearGradient(0, 0, 0, edge);
     sky.addColorStop(0, light.sky[0]);
     sky.addColorStop(1, light.sky[1]);
@@ -283,6 +307,20 @@ export function openWheel(signal: AbortSignal): void {
     if (hour === 'night') {
       g.fillStyle = '#fff6d2';
       for (const [x, y, r] of STARS) { g.globalAlpha = 0.35 + 0.5 * r; g.fillRect(x * wide, y * edge * 0.9, r * 1.7, r * 1.7); }
+      g.globalAlpha = 1;
+    }
+    if (hour !== 'night') {
+      g.fillStyle = under('#ffffff', light.wash);
+      for (const [cx, cy, size, pace] of CLOUDS) {
+        const k = size * Math.min(1.5, 0.75 + wide / 1600);
+        const span = wide + 260 * k;
+        const x = ((cx * span + (still ? 0 : time * 3.2 * pace) + v.pan * 0.2) % span + span) % span - 130 * k;
+        const y = cy * edge * 0.8;
+        g.globalAlpha = 0.72;
+        g.beginPath();
+        g.ellipse(x, y, 62 * k, 13 * k, 0, 0, 7); g.ellipse(x - 22 * k, y - 11 * k, 25 * k, 17 * k, 0, 0, 7); g.ellipse(x + 14 * k, y - 17 * k, 31 * k, 23 * k, 0, 0, 7);
+        g.fill();
+      }
       g.globalAlpha = 1;
     }
     if (v.side !== 'sea') return;
@@ -311,7 +349,7 @@ export function openWheel(signal: AbortSignal): void {
     const p = jstParts(now());
     const edge = edgeOf(v);
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const shine = heavens(v, edge, light, p.hour + p.minute / 60);
+    const shine = heavens(v, edge, light, p.hour + p.minute / 60, time);
     const grass = c(winter ? '#e1ebd2' : '#cbdcae');
     boxes = [];
     if (v.side === 'town') {
@@ -360,6 +398,8 @@ export function openWheel(signal: AbortSignal): void {
       g.fillStyle = c('#f7f3ea');
       g.fillRect(0, a.y, wide, b.y - a.y);
     }
+
+    if (v.side === 'town') flyer(edge, time);
 
     // Everything that stands, the farthest first.
     const lamps = light.lamps;

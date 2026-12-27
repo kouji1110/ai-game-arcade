@@ -1,5 +1,5 @@
 /**
- * What stands on the snowy road at the top of the home page, day by day around New Year (HomeRoad.astro). All faces are in
+ * What stands on the snowy road at the top of the home page, day by day from Christmas to the end of winter (HomeRoad.astro). All faces are in
  * the page and the browser shows the one of its own day in Japan, so that the first of January does not wait for a build.
  */
 export interface Face {
@@ -16,6 +16,8 @@ export interface Face {
   snow?: true;
   /** The sky of New Year's morning, with the sun in it, as long as it is day. */
   sunrise?: true;
+  /** The cards are all delivered: whoever walks has nothing on the back, and the button goes to where they learnt to walk. */
+  empty?: true;
 }
 const CARD = { line: '歩いてとどくクリスマスカードを出す', ask: '?sugu', snow: true } as const;
 const NENGA = '歩いてとどく年賀状を出す';
@@ -26,6 +28,7 @@ export const FACES: readonly Face[] = [
   { id: 'omisoka', from: '2026-12-31', to: '2026-12-31', chip: 'きょうは大みそか', line: '今夜0時に着く年賀状を出す', more: { to: 'kane', text: '除夜の鐘をつく' } },
   { id: 'ganjitsu', from: '2027-01-01', to: '2027-01-01', chip: 'あけましておめでとう', line: NENGA, more: { to: 'hatsuhinode', text: '初日の出を2回見る' }, sunrise: true },
   { id: 'matsunouchi', from: '2027-01-02', to: '2027-01-07', chip: 'まだ間に合います', line: NENGA, sunrise: true },
+  { id: 'fuyu', from: '2027-01-08', to: '2027-02-28', chip: '歩いているのは、らくがきです', line: 'あなたのらくがきも歩かせる', snow: true, empty: true },
 ];
 /** The face of a day in Japan (YYYY-MM-DD), if the road is there at all. */
 export const faceOf = (day: string): Face | undefined => FACES.find((f) => day >= f.from && day <= f.to);
