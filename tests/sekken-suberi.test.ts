@@ -244,4 +244,13 @@ describe('番台になる', () => {
     expect(stand(l, l.from, 0, 150, 40)).toBe(false);
     expect(stand(l, l.from, 0, 150, 420)).toBe(false);
   });
+
+  it('tells the first slides as they will really be, and never the last one', () => {
+    for (const l of levels) {
+      const see = (soaps: number) => (ban.foretell as unknown as (l: Level, at: number[][], n: number) => { slides: number[][][] })(l, l.answer, (ban.seenAhead as unknown as (l: Level, n: number) => number)(l, soaps)).slides;
+      const all = l.people.length - (l.keep >= 0 ? 1 : 0);
+      expect(see(0).length, l.name).toBe(3);
+      expect(see(99).length, l.name).toBe(all - 1);
+    }
+  });
 });

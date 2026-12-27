@@ -43,8 +43,9 @@ export function drop(level, at) {
   return w;
 }
 
-/** いまの立ち方で、はじめの n 人がどうすべるか。石けんの道と、1人ずつの道。その先は、落としてみるまで分からない。 */
+/** いまの立ち方で、はじめの n 人がどうすべるか。石けんの道と、1人ずつの道。はじめは3人、石けんを落とすたびに1人先まで。最後の1人は見せない。 */
 export const AHEAD = 3;
+export const seenAhead = (level, soaps) => Math.min(need(level) - 1, AHEAD + soaps);
 export function foretell(level, at, n = AHEAD) {
   const w = open(bathOf(level, at));
   shoot(w, level.shot[0], level.shot[1]);

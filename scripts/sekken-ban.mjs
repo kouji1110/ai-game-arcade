@@ -17,7 +17,7 @@ const TUB = [[0, 0, 300, 64]];
 /** kinds: 人の種類。o 大人 k 子ども t 年寄り s おすもうさん e 桶を運ぶ人。m: 動かせる人数。tries: 何個めで解けるくらいにするか */
 const PLANS = [
   { name: '閉店まぎわ', line: '光っている人を引いて動かしてから、石けんを落とす。', kinds: 'ootot', m: 1, tries: [2, 5] },
-  { name: '朝のならび', line: '数字はすべる順。4人めからは見えない。', kinds: 'oototok', m: 1, tries: [3, 8] },
+  { name: '朝のならび', line: '石けん1個ごとに、もう1人先まで見える。', kinds: 'oototok', m: 1, tries: [3, 8] },
   { name: '2人の長話', line: '光っている2人は、べつべつに動かせる。', kinds: 'ootootk', m: 2, tries: [4, 12] },
   { name: '桶の山のとなり', line: '桶の山は動かせない。', kinds: 'oototooo', m: 2, piles: [[150, 236, 7]], tries: [4, 14] },
   { name: '起こさないで', line: '青い輪の人は、すべらせない。', kinds: 'otootk', m: 1, keep: true, tries: [3, 10] },

@@ -1,5 +1,5 @@
 import { BAN } from './ban-data.js';
-import { GRID, bathOf, canStand, foretell, got, isUp, isWon, need } from './bandai.js';
+import { GRID, bathOf, canStand, foretell, got, isUp, isWon, need, seenAhead } from './bandai.js';
 import { BATHS } from './baths.js';
 import { BEST } from './best.js';
 import { DAILY } from './daily.js';
@@ -513,9 +513,9 @@ function paint(c, v, live) {
   c.translate(v.ox + jx, v.oy + jy);
   const fade = live && rise ? Math.max(0, 1 - rise.t / 0.6) : 1;
   const idling = live && ban && !ended && !replay && canShoot(w); // 番台が考えているあいだ
-  c.globalAlpha = 0.5 * (ban ? 1 : fade);
+  c.globalAlpha = 0.5 * (idling ? 0.45 : ban ? 1 : fade);
   c.drawImage(v.bands, 0, 0);
-  c.globalAlpha = idling ? 0.25 : fade;
+  c.globalAlpha = idling ? 0 : fade;
   c.drawImage(v.foams, 0, 0);
   c.globalAlpha = 1;
   c.scale(v.s, v.s);
@@ -541,7 +541,7 @@ function paint(c, v, live) {
   scene(c, v, live && rise ? rising() : w, clock, { frac: live ? Math.min(1, acc) : 0, look: w.busy ? lastSoap : null });
   if (first) slideTo(c, v, first);
   if (idling && !rise && !(ban.held && !ban.held.ok)) {
-    // はじめの3人。3人めの矢印は、すべりはじめだけ
+    // はじめの何人か。最後の人の矢印は、すべりはじめだけ
     const { slides } = banAhead();
     slides.forEach((q) => q.length > 5 && slideTo(c, v, q, 0.72));
     slides.forEach((q, i) => {
@@ -602,8 +602,8 @@ function pull(c, v) {
 }
 let banSeen = { key: '', path: null };
 function banAhead() {
-  const id = `${ban.i}:${ban.at}`;
-  if (id !== banSeen.key) banSeen = { key: id, path: foretell(ban.lv, ban.at) };
+  const id = `${ban.i}:${ban.n}:${ban.at}`;
+  if (id !== banSeen.key) banSeen = { key: id, path: foretell(ban.lv, ban.at, seenAhead(ban.lv, ban.n)) };
   return banSeen.path;
 }
 let seen = { key: '', at: -1, path: null };

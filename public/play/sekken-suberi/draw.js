@@ -518,17 +518,18 @@ export function ring(c, v, px, py, r, kind, t) {
   if (kind === 'here') word(c, x, y + r + 20, 'ここ', 18, 0, '#ffe500');
   if (kind === 'left') word(c, x, y - 60, 'まだ', 17, 0, '#ffffff');
   if (kind === 'move') {
-    // 左右の三角: 引いて動かせる
-    for (const s of [-1, 1]) {
-      const tx = x + s * (r + 15 + beat);
+    // 前後左右の三角: どこへでも引いて動かせる
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+      const tx = x + dx * (r + 14 + beat);
+      const ty = y + 2 + dy * ((r + 9) * 0.6 + 5 + beat);
       c.fillStyle = color;
       c.strokeStyle = INK;
       c.lineWidth = 2;
       c.lineJoin = 'round';
       c.beginPath();
-      c.moveTo(tx, y - 5);
-      c.lineTo(tx + s * 9, y + 2);
-      c.lineTo(tx, y + 9);
+      c.moveTo(tx - dy * 7, ty - dx * 7);
+      c.lineTo(tx + dx * 9, ty + dy * 9);
+      c.lineTo(tx + dy * 7, ty + dx * 7);
       c.closePath();
       c.fill();
       c.stroke();
