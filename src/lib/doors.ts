@@ -24,7 +24,7 @@ export interface Door {
   also?: readonly string[];
 }
 
-const PAPER: Room = { path: 'shinbun/', label: 'となり町日報', hint: '毎日の新聞' };
+const PAPER: Room = { path: 'shinbun/', label: 'となり町日報', hint: '新聞と号外' };
 /** Its last issue came out on 1 January 2027. */
 const PAPERS: Room = { ...PAPER, hint: '全10号' };
 const BEAR: Room = { path: 'kuma/', label: 'くまの夢', hint: '11日まで' };

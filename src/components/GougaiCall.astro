@@ -1,0 +1,54 @@
+---
+import { joinBase } from '../lib/paths';
+/** The way from となり町日報 to 号外 (/shinbun/gougai/): under the paper while it comes out, above it when the ten days are over. */
+---
+
+<a class="gg-call" href={joinBase(import.meta.env.BASE_URL, 'shinbun/gougai/')}>
+  <b>号外</b>
+  <span><strong>あなたの小さな出来事も、一面にします</strong><small>「みかんが甘かった」で、記者が4人行きます</small></span>
+</a>
+
+<style>
+  .gg-call {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+    margin: 0 0 18px;
+    padding: 10px 16px 10px 10px;
+    border: 2px solid var(--text);
+    background: var(--hi);
+    color: var(--on-hi);
+    text-decoration: none;
+  }
+
+  b {
+    padding: 10px 8px;
+    background: var(--ink);
+    color: #fff;
+    font-size: var(--fs-lg);
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  span {
+    display: grid;
+    gap: 2px;
+  }
+
+  strong {
+    font-size: var(--fs-md);
+    line-height: 1.4;
+    word-break: auto-phrase;
+    --ph: 1;
+  }
+
+  small {
+    font-size: var(--fs-sm);
+  }
+
+  .gg-call:hover {
+    background: var(--ink);
+    color: #fff;
+  }
+</style>

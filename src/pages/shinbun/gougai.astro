@@ -1,0 +1,107 @@
+---
+import NippoTitle from '../../components/NippoTitle.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { MAX_WHAT, MOODS, PLACES, SAMPLES, SEEN } from '../../lib/shinbun/gougai';
+import { joinBase } from '../../lib/paths';
+
+/** 号外: the smallest thing that happened to the reader today, on the front page of the town's paper. Rules: docs/works/shinbun.md */
+const base = import.meta.env.BASE_URL;
+const asks = [
+  { name: 'place', q: 'どこで、ありましたか', all: PLACES },
+  { name: 'seen', q: 'だれが見ていましたか', all: SEEN },
+  { name: 'mood', q: 'いま、どんな気持ちですか', all: MOODS },
+];
+---
+
+<BaseLayout
+  title="あなたの小さな出来事で号外を出す"
+  description="「くつ下に穴があいていた」で、町の新聞が一面を作ります。記者が4人来て、現場の写真をとり、1時間後には続報も出ます。リンクで人に送れます。"
+>
+  <article class="press nippo gg" data-gougai>
+    <noscript><p>号外を出すには JavaScript が必要です。</p></noscript>
+    <section class="nip-ask gg-form" data-gg-form>
+      <svg class="nip-cut" viewBox="0 0 34 20" aria-hidden="true"><path d="M12 7 33 15M12 13 33 5"></path><circle cx="7" cy="4.500" r="3.500"></circle><circle cx="7" cy="15.500" r="3.500"></circle></svg>
+      <p class="nip-when">となり町日報の記者です</p>
+      <form data-gg-step="0">
+        <h1>きょうの小さな出来事を教えてください。一面にします。</h1>
+        <div class="gg-type">
+          <input type="text" maxlength={MAX_WHAT} placeholder={SAMPLES[0]} aria-label={`きょうの小さな出来事（${MAX_WHAT}字まで）`} autocomplete="off" enterkeyhint="next" data-gg-what />
+          <button type="submit" class="gg-go">取材を受ける</button>
+        </div>
+        <p class="nip-say" data-gg-say aria-live="polite">20字まで。サーバーには送りません。</p>
+        <div class="gg-eg">
+          <span>思いつかないとき</span>
+          {[0, 1, 2].map((i) => <button type="button" data-gg-eg>{SAMPLES[i]}</button>)}
+        </div>
+      </form>
+      {
+        asks.map(({ name, q, all }, i) => (
+          <div data-gg-step={i + 1} hidden>
+            <p class="gg-said" data-gg-quote />
+            <h2 tabindex="-1">{q}</h2>
+            <div class="gg-opts">
+              {all.map((s, k) => (
+                <button type="button" data-gg-pick={name} value={k}>
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </section>
+    <p class="gg-sample" data-gg-sample>見本の号外</p>
+    <div class="gg-stage" data-gg-stage>
+      <div class="nip-page" data-gg-page tabindex="-1">
+        <header class="nip-mast">
+          <div role="img" aria-label="となり町日報"><NippoTitle /></div>
+          <p><strong data-gg-no>号外</strong><span data-gg-date></span></p>
+        </header>
+        <h2 class="nip-head" data-gg-head></h2>
+        <p class="nip-deck"><span data-gg-deck></span></p>
+        <div class="nip-pic" data-gg-pic></div>
+        <div class="gg-bar" data-gg-bar>
+          <button type="button" class="is-main" data-gg-own hidden>わたしの号外を出す</button>
+          <button type="button" class="is-main" data-gg-send hidden>この号外を送る</button>
+          <button type="button" data-gg-more>1時間後の続報を読む</button>
+          <button type="button" data-gg-again hidden>もう1枚出す</button>
+          <p class="nip-say" data-gg-sent aria-live="polite"></p>
+        </div>
+        <div class="nip-body" data-gg-body></div>
+        <section class="nip-sky">
+          <h3>現場の天気</h3>
+          <p><strong data-gg-sky></strong></p>
+          <p class="nip-hut" data-gg-hut></p>
+        </section>
+        <div class="nip-low" data-gg-low>
+          <section class="nip-fix">
+            <h3>訂正</h3>
+            <p data-gg-sorry></p>
+            <p class="gg-true" data-gg-fix></p>
+          </section>
+          <section class="nip-lines">
+            <h3>３行広告</h3>
+            <ul data-gg-ads></ul>
+          </section>
+          <p class="gg-play">あそびの号外です。となり町はどこにもない町です。</p>
+        </div>
+      </div>
+    </div>
+    <section class="nip-about">
+      <p><a class="btn btn-quiet" href={joinBase(base, 'shinbun/')}>となり町日報を読む</a></p>
+    </section>
+  </article>
+</BaseLayout>
+
+<script>
+  import { gougaiPage } from '../../scripts/gougai';
+  import { onPage } from '../../lib/page-life';
+
+  onPage('gougai', gougaiPage);
+</script>
+
+<style is:global>
+  @import '../../styles/press.css';
+  @import '../../styles/shinbun.css';
+  @import '../../styles/gougai.css';
+</style>

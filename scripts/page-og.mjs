@@ -52,6 +52,7 @@ const all = [
   '/sagasu/',
   '/nanpun/',
   '/shinbun/',
+  '/shinbun/gougai/',
   '/bangumi/',
   '/kane/',
   '/nikki/',
@@ -299,6 +300,16 @@ for (const path of paths) {
     html = mapCard(d, `data:image/png;base64,${shot.toString('base64')}`, '人を知らなくても読める、短い話を10編');
   } else if (path.startsWith('/lives/tanpen/')) {
     html = bookCard({ ...d, pic: jpg(`lives/${path.split('/').at(-2).replace(/-\d+$/, '')}.jpg`) });
+  } else if (path === '/shinbun/gougai/') {
+    // A front page about a sock.
+    const wide = await browser.newPage({ viewport: { width: 1240, height: 1000 }, colorScheme: 'light', reducedMotion: 'reduce' });
+    await wide.goto(`${site}${path}#d=${encodeURIComponent('くつ下に穴があいていた')}&k=020&t=hufgc`);
+    await wide.addStyleTag({ content: '.nippo{--h:424px!important;max-width:none!important}.gg-bar,.nip-body,.nip-sky,.nip-low{display:none!important}.gg-stage{position:fixed!important;inset:0 auto auto 0;z-index:99;width:1200px;height:446px;padding:14px 24px 0!important;background:#fff}' });
+    await wide.setViewportSize({ width: 1241, height: 1000 });
+    await wide.waitForTimeout(1800);
+    const shot = await wide.locator('.gg-stage').screenshot();
+    await wide.close();
+    html = mapCard({ title: '号外を出す' }, `data:image/png;base64,${shot.toString('base64')}`, 'あなたの小さな出来事で、記者が4人来ます');
   } else if (path === '/machi/bus/') {
     const wide = await browser.newPage({ viewport: { width: 1248, height: 1000 }, colorScheme: 'light' });
     // The shopping street at noon, with the bus standing in front of it.

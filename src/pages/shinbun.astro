@@ -1,6 +1,7 @@
 ---
 import { jstDay } from '../lib/dates';
 import { getCollection } from 'astro:content';
+import GougaiCall from '../components/GougaiCall.astro';
 import NippoTitle from '../components/NippoTitle.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { artworkPath, gamePath, joinBase, storyPath, toolPath, usoPath } from '../lib/paths';
@@ -32,6 +33,7 @@ const over = jstDay(new Date()) >= '2027-01-01';
 >
   <article class="press nippo" data-nippo data-links={JSON.stringify(links)}>
     <noscript><p>この新聞を開くには JavaScript が必要です。</p></noscript>
+    {over && <GougaiCall />}
     <div class="nip-page" data-np-page tabindex="-1">
       <header class="nip-mast">
         <h1 aria-label="となり町日報"><NippoTitle /></h1>
@@ -93,6 +95,7 @@ const over = jstDay(new Date()) >= '2027-01-01';
       </div>
     </div>
     <section class="nip-about">
+      {!over && <GougaiCall />}
       <p>投票は毎晩0時にしめきります。票が同じときは、カメの部長の前に小松菜を2枚ならべ、先に食べたほうに決めます。</p>
       <p><a class="btn btn-quiet" href={joinBase(base, 'radio/')}>同じ町のラジオを聞く</a> <a class="btn btn-quiet" href={joinBase(base, 'machi/')}>町の地図を見る</a></p>
     </section>

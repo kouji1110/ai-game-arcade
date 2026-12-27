@@ -131,6 +131,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       <button type="button" id="card-btn" class="card-btn" data-img={cardImage} hidden>画像にする</button>
       <span id="share-note" class="share-note" role="status"></span>
       <span id="share-preview" class="share-preview" hidden></span>
+      <a class="btn btn-quiet" data-to-gougai data-title={title} href={joinBase(base, 'shinbun/gougai/')} hidden>記録を号外にする</a>
       <button type="button" id="fullscreen-btn">全画面で遊ぶ</button>
       <button type="button" class="btn btn-quiet fav-btn" data-fav={game.id} aria-pressed="false" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" /></svg>
@@ -188,6 +189,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
   import { tomoBoard } from '../../scripts/game-tomo';
   import { shutOutside } from '../../lib/modal';
   import { parseRecord, recordKey } from '../../lib/records';
+  import { askHash, whatOfRecord } from '../../lib/shinbun/gougai-what';
   import { parseResultImage, parseResultMessage, startsNextRound, shareBody, shareLabel, sharePreview, shareText } from '../../lib/share';
   import { CARD_H, CARD_W, cardBody, cardFileName, drawShareCard } from '../../lib/share-card';
   import { DAILY_GAMES, dailyKey, dailyPick, parseDays, shiftYmd } from '../../lib/daily';
@@ -480,6 +482,13 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
         cardBtn.textContent = shareSheet() ? '画像で送る' : '画像にする';
       }
       shareBtn.textContent = shareLabel(!!lastResult, shareSheet());
+      // The record as the front page of the town's paper (/shinbun/gougai/).
+      const paper = document.querySelector<HTMLAnchorElement>('[data-to-gougai]');
+      const news = whatOfRecord(shareTitle, currentRecord() ?? '');
+      if (paper) {
+        paper.hidden = !news;
+        if (news) paper.hash = askHash(news);
+      }
       if (sharePreviewEl) {
         const preview = sharePreview(body);
         sharePreviewEl.textContent = preview ? `送る文：${preview}` : '';

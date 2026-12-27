@@ -29,7 +29,8 @@ export function hangPhoto(box: HTMLElement, photo: Photo): () => void {
   const theme = matchMedia('(prefers-color-scheme: dark)');
   let done = '';
   const print = () => {
-    const { width, height } = box.getBoundingClientRect();
+    // Its size on the page, not on the screen: 号外 comes in turning, and is a speck when this is asked for the first time.
+    const [width, height] = [box.offsetWidth, box.offsetHeight];
     if (width < 8 || height < 8) return;
     const sharp = Math.min(2, devicePixelRatio || 1);
     const now = `${Math.round(width * sharp)} ${Math.round(height * sharp)} ${theme.matches}`;
