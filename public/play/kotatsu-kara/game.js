@@ -153,7 +153,7 @@ function tickCall(dt) {
   if (r.kind === 'need' && first === null) raise(tipAt(r, S.at));
   S.plans.forEach((pl, i) => {
     if (!pl) return;
-    for (const m of pl.moves) if (S.at >= m && S.at - dt < m) { S.wiggle[i] = 0.75; S.word[i] = WORDS[S.who[i]]; S.wordFor[i] = 1; }
+    for (const m of pl.moves) if (S.at >= m && S.at - dt < m) { S.wiggle[i] = 0.75; S.word[i] = pl.say ?? WORDS[S.who[i]]; S.wordFor[i] = 1; }
     if (pl.go === null || S.out[i] || S.at < pl.go) return;
     if (r.kind === 'need' && first !== null && pl.go > first + STOP) { pl.go = null; return; }
     lift(i);
@@ -231,7 +231,7 @@ function resolve() {
     if (S.solo) write(`${SLUG}:pair`, true);
   } else if (r.kind === 'need') {
     const e = ERRANDS[r.id], did = names.filter((_, k) => res.out[k] !== r.cat);
-    if (res.how === 'one') say(`行ったのは${did[0]}`, `${e.back ? `${e.back}。` : ''}お駄賃は${res.delta[res.out[0]]}点。残った人は＋2点`);
+    if (res.how === 'one') say(`行ったの\u2060は${did[0]}`, `${e.back ? `${e.back}。` : ''}お駄賃は${res.delta[res.out[0]]}点。残った人は＋2点`);
     else if (res.how === 'both') say(did.length > 2 ? `${did.length}人で行った` : `${did.join('と')}がいっしょに行った`, '1人でよかった。出た人は−1点');
     else if (res.how === 'none') say('だれも行かなかった', `${e.none}。全員−2点`);
     else say('ねこが起きた', did.length ? `用事は${did[0]}がすませた` : 'しかも、用事はそのまま');
@@ -286,7 +286,7 @@ function mood(i) {
   if (S.out[i]) return 'cold';
   const r = S.rounds[S.idx];
   if (S.phase === 'out') { const p = S.pops[i]; return p?.n > 0 ? 'joy' : p?.n < 0 ? 'sad' : 'warm'; }
-  if (S.phase === 'call') return S.wiggle[i] > 0 ? 'shifty' : r.cat === i ? 'joy' : r.kind === 'last' || S.at < 0.9 ? 'alert' : S.who[i] === 'mio' && r.kind === 'need' ? 'doze' : S.at > r.limit * 0.62 ? 'shifty' : 'alert';
+  if (S.phase === 'call') return S.wiggle[i] > 0 ? 'shifty' : r.cat === i ? 'joy' : r.kind === 'last' || S.at < 0.9 ? 'alert' : S.who[i] === 'mio' && r.kind === 'need' && r.id !== 'aisu' ? 'doze' : S.at > r.limit * 0.62 ? 'shifty' : 'alert';
   return S.who[i] === 'jii' ? 'doze' : 'warm';
 }
 /** 天板のふちに出る、のこりの時間。2人の用事で待っている人がいれば、その人が待てる間。 */

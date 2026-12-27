@@ -74,8 +74,22 @@ svg, canvas { display: block; }
 
 /* 窓の外 */
 .scene { position: relative; flex: 0 1 auto; height: clamp(58px, 13vh, 190px); margin: 0 calc(50% - 50vw); overflow: hidden; }
-.scene p { position: absolute; left: max(14px, calc(50vw - 336px)); bottom: 4px; margin: 0; padding: 1px 6px; background: var(--deep); font-size: 13px; font-weight: 800; }
+.scene p { position: absolute; left: max(14px, calc(50vw - 336px)); top: 4px; margin: 0; padding: 1px 7px; border-radius: 5px; background: var(--deep); font-size: 13px; font-weight: 800; white-space: nowrap; }
 .scene svg { width: 100%; height: 100%; }
+/* 放送を聞く町の10人（machi.js）。傘を持つ人は .on */
+.scene .crowd { position: absolute; left: 50%; bottom: 0; width: min(100%, 620px); height: auto; translate: -50% 0; overflow: visible; }
+.crowd .folded, .crowd .open, .crowd .drops { opacity: 0; }
+.crowd .folded { transform: translateY(-14px); transition: transform 0.22s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.12s; }
+.crowd .on .folded { opacity: 1; transform: none; }
+.crowd .who { transform-box: fill-box; transform-origin: 50% 100%; }
+.crowd .on .who { animation: take 0.24s ease-out; }
+@keyframes take { 40% { transform: translateY(-4px); } }
+#app[data-sky='wet'] .crowd .on .folded { opacity: 0; }
+#app[data-sky='wet'] .crowd .on .open { opacity: 1; }
+#app[data-sky='wet'] .crowd > :not(.on) .drops { opacity: 1; }
+#app[data-sky='wet'] .crowd > :not(.on) .body { filter: brightness(0.62) saturate(0.7) hue-rotate(-12deg); }
+#app[data-sky='wet'] .crowd > :not(.on) .who { animation: shiver 0.16s 14 alternate; }
+@keyframes shiver { from { transform: translateX(-0.7px); } to { transform: translateX(0.7px); } }
 .rain { animation: rain 0.35s linear infinite; }
 @keyframes rain { from { transform: translate(4px, -15px); } }
 
@@ -98,7 +112,7 @@ svg, canvas { display: block; }
 
 /* ---------- 傘の目もり ---------- */
 .panel { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; margin-top: 10px; position: relative; }
-.lead { margin: 0; text-align: center; font-family: var(--kaku); font-size: 16px; font-weight: 900; line-height: 1.4; color: var(--gold); text-wrap: balance; }
+.lead { margin: 0; text-align: center; font-family: var(--kaku); font-size: 16px; font-weight: 900; line-height: 1.4; color: var(--gold); text-wrap: balance; white-space: pre-line; }
 .kasa { --u: 260px; position: relative; flex: 1 1 0; min-height: 0; }
 .scale { position: absolute; left: 50%; top: 50%; width: var(--u); height: var(--u); margin: calc(var(--u) / -2); border-radius: 50%; cursor: grab; touch-action: none; }
 .scale:active { cursor: grabbing; }
@@ -107,6 +121,7 @@ svg, canvas { display: block; }
 #pct { font-family: var(--num); font-weight: 400; font-size: calc(var(--u) * 0.2); line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #pct small { font-size: 0.5em; margin-left: 0.06em; }
 #pct.long { font-size: calc(var(--u) * 0.165); }
+#app[data-phase='morning'] #pct { font-size: calc(var(--u) * 0.165); }
 #app[data-phase='morning'] #pct.long { font-size: calc(var(--u) * 0.14); }
 #app[data-phase='morning'] #pct small { font-family: var(--kaku); font-weight: 900; font-size: 0.4em; }
 .evening .if, .nums p { position: absolute; top: 0; margin: 0; display: grid; font-size: 13px; font-weight: 800; line-height: 1.3; pointer-events: none; }
@@ -115,6 +130,7 @@ svg, canvas { display: block; }
 .if.dry { color: var(--gold); }
 .if.wet { color: var(--wet-text); }
 .if b { font-family: var(--num); font-weight: 400; font-size: 24px; line-height: 1.15; }
+.if i { font-style: normal; white-space: nowrap; }
 .step { position: absolute; bottom: 0; width: 54px; height: 54px; border-radius: 50%; background: #24346f; font-size: 28px; font-weight: 800; line-height: 1; }
 #minus { left: 0; color: var(--gold); }
 #plus { right: 0; color: var(--wet-text); }
@@ -166,6 +182,13 @@ h3 { margin: 30px 0 8px; font-family: var(--kaku); font-size: 21px; font-weight:
 .cmp.me .track i::after { top: -2px; }
 /* 0点の線は、3本とも同じ所 */
 .track s { position: absolute; top: -8px; bottom: -8px; width: 2px; margin-left: -1px; background: var(--sub); }
+.town { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+.town li { display: grid; grid-template-columns: 44px 1fr; column-gap: 8px; align-content: center; min-height: 68px; font-size: 13px; line-height: 1.4; }
+.town svg { width: 44px; grid-row: 1 / 4; align-self: end; }
+.town b { align-self: end; font-size: 14.5px; }
+.town .w { color: var(--wet-text); font-weight: 700; }
+.town .v { color: var(--gold); font-weight: 700; }
+.town i { font-style: normal; font-weight: 600; color: var(--sub); }
 .streak { margin: 14px 0 0; font-size: 16px; font-weight: 800; }
 .days, .effects, .honest { list-style: none; margin: 0; padding: 0; }
 .days li, .effects li, .honest li { padding: 8px 0; border-top: 1.5px solid var(--line); }
@@ -227,7 +250,8 @@ h3 { margin: 30px 0 8px; font-family: var(--kaku); font-size: 21px; font-weight:
 @media (max-height: 700px) and (max-aspect-ratio: 1/1) {
   .strip li { flex-basis: 30px; }
   .strip b { font-size: 13px; }
-  .scene { height: 54px; }
+  .scene { height: 56px; }
+  .scene p { display: none; }
   .signs { margin-top: 6px; gap: 5px 10px; }
   .signs li { min-height: 36px; }
   .panel { margin-top: 6px; gap: 3px; }
@@ -238,7 +262,6 @@ h3 { margin: 30px 0 8px; font-family: var(--kaku); font-size: 21px; font-weight:
   .nums b { font-size: 24px; }
   .go { min-height: 50px; }
   .lead { font-size: 15px; line-height: 1.3; }
-  #app[data-phase='morning'] .scene { height: 40px; }
 }
 /* タブレットをたてに */
 @media (min-width: 700px) and (min-height: 900px) and (max-aspect-ratio: 1/1) {
@@ -299,7 +322,7 @@ h3 { margin: 30px 0 8px; font-family: var(--kaku); font-size: 21px; font-weight:
   .lead { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rain, #app[data-sky='wet'] #rings i { animation: none; }
+  .rain, #app[data-sky='wet'] #rings i, .crowd .who { animation: none !important; }
 }
 
 /* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */

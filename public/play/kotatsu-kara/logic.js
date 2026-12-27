@@ -12,6 +12,8 @@ export const ERRANDS = {
   denwa: { say: '電話が鳴ってる', ask: '廊下の寒いところ', limit: 7, none: 'おばさんからの電話でした。あとで怒られます' },
   touyu: { say: 'ストーブの灯油が切れた', ask: '外までくみに行くのは？', limit: 9, none: '部屋がどんどん冷えていく' },
   furo: { say: 'おふろがわいたよ', ask: 'いちばんに入るのは？', limit: 8, none: 'おふろが、ぬるくなりました', gift: 1, back: 'いちばんぶろだった' },
+  // これだけは、待つほどお駄賃が下がる（falls）。毎晩1回
+  aisu: { say: 'アイスがとける', ask: '早い人ほど点が高い', limit: 6, none: 'アイスは、あまい水になりました', back: 'とけた所を、ぺろっと食べた', falls: 4 },
   mado: { say: 'だれか、窓をしめて', ask: '雪が入ってきてる', limit: 6, none: 'みかんの上に雪がつもりました' },
 };
 
@@ -32,6 +34,8 @@ export const WAIT = 3;
  */
 export const TIP = 3;
 export function tipAt(round, t) {
+  const from = ERRANDS[round.id]?.falls;
+  if (from) return Math.max(0, from - Math.floor(Math.max(0, t / round.limit) / 0.18));
   const gift = ERRANDS[round.id]?.gift ?? 0;
   return Math.min(TIP + gift, gift + Math.floor(Math.max(0, t / round.limit) / 0.24));
 }
@@ -49,7 +53,8 @@ export function shuffle(list, rng) {
 
 /**
  * 一晩の9回。はじめの2回はふつうの用事で、最後はかならず母さんの見まわり。
- * あいだに、チャイムが2回（鳴る数がちがう）、お年玉の話が1回か2回、ねこの回が1回。
+ * あいだに、チャイムが2回（鳴る数がちがう）、お年玉の話が1回、アイスが1回、ねこの回が1回。
+ * アイス（2026-12-27）: ほかの用事は「待つ」が得なので、はじめの1秒が退屈、という声から。ここだけは、すぐ行くか、だれかとぶつかるか。
  * people は人数、cat に乗られる人は self（1人用の自分）にはならない。
  */
 export function makeNight(rng, people, self = -1) {
@@ -68,7 +73,7 @@ export function makeNight(rng, people, self = -1) {
       { kind: 'bell', rings: twice ? 1 : 2, limit: 4.2, cat: -1 },
       { kind: 'otoshi', real, limit: 4, cat: -1 },
       need(names[0], pick(laps, rng)),
-      rng() < 0.5 ? { kind: 'otoshi', real: !real, limit: 4, cat: -1 } : need(names[1]),
+      need('aisu'),
       { kind: 'pair', id, lead, limit: PAIRS[id].limit, cat: -1 },
     ],
     rng,
@@ -217,6 +222,13 @@ export function plan(who, round, went, rng) {
     if (who === 'mio') return { go: at + between(0.42, 0.75, rng), moves: [] };
     if (who === 'chichi') return { go: at + between(0.55, 1, rng), moves: [] };
     return { go: at + between(1.4, 2.2, rng), moves: [at + 0.4] };
+  }
+  if (round.id === 'aisu') {
+    // ミオは声が先（「アイス！」）。何も言わないうちに1拍だけ待てば、ぶつからずに高いお駄賃がとれる
+    if (who === 'mio') return rng() < 0.45 ? { go: between(0.5, 0.7, rng), moves: [0.12], say: 'アイス！' } : { go: null, moves: [] };
+    if (who === 'chichi') return rng() < 0.25 ? { go: between(1.7, 2.3, rng), moves: [0.9] } : { go: null, moves: [] };
+    const go = between(0.68, 0.82, rng) * L;
+    return rng() < 0.6 ? { go, moves: [go - 1.1] } : { go: null, moves: [] };
   }
   const tired = went * 0.09;
   if (who === 'jii') {

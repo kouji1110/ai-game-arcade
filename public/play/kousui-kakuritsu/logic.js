@@ -329,6 +329,6 @@ export function reviewWord(ps, r) {
     if (r.miss) word += `いちばん離れたのは${r.miss.i + 1}日目。${r.miss.p}%と言った空は計算すると${r.miss.calc}%でした。`;
   }
   const by = Math.round(Math.abs(r.luck) / 10) * 10;
-  if (by >= 150) word += r.luck > 0 ? `運がよくて、${by}点ほど多めです。` : `運が悪く、${by}点ほど減っています。`;
+  if (by >= 150) word += r.luck > 0 ? `それでも当たった日があり、運で${by}点ほど得をしました。` : `しるしとは反対の天気になった日があり、運で${by}点ほど損をしました。`;
   return word;
 }

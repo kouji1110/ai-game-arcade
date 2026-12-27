@@ -209,8 +209,8 @@ describe('kousui-kakuritsu look back', () => {
     expect(reviewWord(ps, { ...r, read: -0.4 })).toContain('空と合わない日が多め');
     expect(reviewWord(ps, { ...r, read: 0.7 })).toContain('よく読めています');
     expect(reviewWord(ps, { ...r, read: 0.95, miss: null })).toBe('この町の空が読めています。');
-    expect(reviewWord(ps, { ...r, luck: 203 })).toContain('運がよくて、200点ほど多めです。');
-    expect(reviewWord(ps, { ...r, luck: -188 })).toContain('運が悪く、190点ほど減っています。');
+    expect(reviewWord(ps, { ...r, luck: 203 })).toContain('運で200点ほど得をしました。');
+    expect(reviewWord(ps, { ...r, luck: -188 })).toContain('運で190点ほど損をしました。');
     for (const read of [-1, 0.2, 0.6, 0.95]) expect(reviewWord(ps, { ...r, read, luck: 400 })).not.toMatch(/undefined|NaN|null/);
   });
 });

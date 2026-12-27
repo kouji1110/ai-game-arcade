@@ -9,7 +9,7 @@ export const PAIRS: Record<string, { say: string; ask: string; limit: number; do
 export function comes(pl: Plan, lifts: Lift[], who: string[]): number | null;
 export const TELL: { bell: number; otoshi: number };
 export const CHORES: string[];
-export const ERRANDS: Record<string, { say: string; ask: string; limit: number; none: string; gift?: number; back?: string }>;
+export const ERRANDS: Record<string, { say: string; ask: string; limit: number; none: string; gift?: number; back?: string; falls?: number }>;
 export function shuffle<T>(list: T[], rng: () => number): T[];
 export function makeNight(rng: () => number, people: number, self?: number): Round[];
 export function settle(round: Round, lifts: Lift[], people: number): { delta: number[]; out: number[]; how: string };

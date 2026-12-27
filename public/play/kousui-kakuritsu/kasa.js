@@ -141,6 +141,17 @@ export const cloth = (points) => ({ R: points < 0 ? 0.74 + points * 0.0005 : 0.7
 export function days(c, X, Y, R, list, font, hub = 0.36) {
   const n = list.length;
   const w = TAU / n;
+  // 点の低い日のうしろに、傘のもとの形を残す（ないと、数字が宙に浮いて、こわれた絵に見えた）
+  c.fillStyle = '#24346f';
+  list.forEach((_, i) => {
+    const at = (u, q) => [X + Math.cos(u) * q, Y + Math.sin(u) * q];
+    const [a, b] = [TOP + i * w, TOP + (i + 1) * w];
+    c.beginPath();
+    c.moveTo(X, Y);
+    c.lineTo(...at(a, R * 0.98));
+    c.quadraticCurveTo(...at((a + b) / 2, R * 0.98 * (1 - 0.72 * (1 - Math.cos(w / 2)) - 0.075)), ...at(b, R * 0.98));
+    c.fill();
+  });
   list.forEach((d, i) => panel(c, X, Y, i * w, (i + 1) * w, R * d.R, d.wet, i + 1));
   list.forEach((d, i) => {
     const prev = list[(i + n - 1) % n];

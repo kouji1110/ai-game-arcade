@@ -36,7 +36,7 @@ describe('一字屋の入れかえ', () => {
 });
 
 describe('一字屋の問題', () => {
-  it.each([0, 1, 2])('level %i can always be sold in the number of moves it says, and in no fewer', (level) => {
+  it.each([0, 1, 2, 3])('level %i can always be sold in the number of moves it says, and in no fewer', (level) => {
     for (let seed = 1; seed <= 30; seed++) {
       const g = make(seed * 131, level);
       const path = solve(g, g.wants);
@@ -58,10 +58,11 @@ describe('一字屋の問題', () => {
 
 describe('でたらめに押す人', () => {
   // Until 2026-12-24 six puzzles of ten had one road only: whoever pressed the raised letters sold it.
-  it.each([0, 1, 2])('seldom sells at level %i before the eight legs are used up', (level) => {
+  it.each([0, 1, 2, 3])('seldom sells at level %i before the legs are used up', (level) => {
     for (let seed = 1; seed <= 20; seed++) {
       const g = make(seed * 53, level);
-      expect(luck(g, g.wants)).toBeLessThanOrEqual(LEVELS[level].luck!);
+      expect(g.legs).toBe(level === 3 ? g.best : 8);
+      expect(luck(g, g.wants, g.legs)).toBeLessThanOrEqual(LEVELS[level].luck!);
     }
   });
 

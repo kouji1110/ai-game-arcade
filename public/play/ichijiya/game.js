@@ -15,7 +15,7 @@ const load = () => {
     const nums = (a) => LEVELS.map((_, i) => (Number.isInteger(a?.[i]) && a[i] > 0 ? a[i] : 0));
     return { first: d.first === true, sold: nums(d.sold), best: nums(d.best), daily: d.daily && typeof d.daily === 'object' ? d.daily : {}, mute: d.mute === true, goods: d.goods && typeof d.goods === 'object' ? d.goods : {} };
   } catch {
-    return { first: false, sold: [0, 0, 0], best: [0, 0, 0], daily: {}, mute: false, goods: {} };
+    return { first: false, sold: LEVELS.map(() => 0), best: LEVELS.map(() => 0), daily: {}, mute: false, goods: {} };
   }
 };
 const save = load();
@@ -103,9 +103,11 @@ function begin() {
   cheer('face', 'come');
   $('msg').textContent =
     mode.kind !== 'first'
-      ? `足は${LEGS}本。${game.best}本で売れるお客です`
+      ? legs() < LEGS
+        ? `起きている足は${legs()}本。${legs()}手で売る`
+        : `足は${LEGS}本。うまくやれば${game.best}手で売れる`
       : mode.n === 0
-        ? '「ぬ」を押すと、赤い「す」と入れかわる'
+        ? '明るい字が押せる。「ぬ」と赤い「す」を入れかえて'
         : mode.n === 1
           ? '2回かけて変える'
           : 'ほしい字はとなりの品物の中にある。1手に足を1本つかう';
@@ -144,19 +146,25 @@ function drawGuest() {
   $('slots').hidden = !shades;
   $('slots').innerHTML = shades ? game.wants.map((w) => `<div><span class="shade${hints > 1 ? ' clear' : ''}">${art(w)}</span>${hints > 1 ? `<b>${w}</b>` : ''}</div>`).join('') : '';
 }
-/** 足が8本ともふさがって、もう入れかえられない */
-const stuck = () => !over && past.length >= LEGS;
+/** この問題で使える足。「ぎりぎり」では、ほかの足は寝ている */
+const legs = () => game.legs ?? LEGS;
+/** 足がみんなふさがって、もう入れかえられない */
+const stuck = () => !over && past.length >= legs();
 /** のこりの足。いちばん短い手数の所に、朱の印 */
 const LEG = {
   free: '<path d="M4 31C3 22 13 21 13 13S6 6 8 2" />',
   used: '<path d="M4 31C3 20 16 24 16 15S5 9 6 15s7 5 7 0" />',
+  asleep: '<path d="M2 30c5-3 6 2 10 0s5 1 7-1" /><path class="z" d="M8 12h7l-7 8h7" />',
 };
 function drawLegs() {
   const box = $('legs');
   box.hidden = mode.kind === 'first' && mode.n < 2;
-  const left = LEGS - past.length;
+  const left = legs() - past.length;
   box.setAttribute('aria-label', `のこりの足 ${left}本。いちばん短くて${game.best}手`);
-  box.innerHTML = Array.from({ length: LEGS }, (_, i) => `<i class="${i < past.length ? 'used' : ''}${i === game.best - 1 ? ' goal' : ''}"><svg viewBox="0 0 20 33" aria-hidden="true">${LEG[i < past.length ? 'used' : 'free']}</svg></i>`).join('');
+  box.innerHTML = Array.from({ length: LEGS }, (_, i) => {
+    const how = i >= legs() ? 'asleep' : i < past.length ? 'used' : 'free';
+    return `<i class="${how}${i === game.best - 1 && legs() === LEGS ? ' goal' : ''}"><svg viewBox="0 0 20 33" aria-hidden="true">${LEG[how]}</svg></i>`;
+  }).join('');
 }
 function draw(changed = -1) {
   drawGuest();
@@ -244,7 +252,7 @@ function press(i, p) {
   else if (stuck()) {
     badSound();
     cheer('legs', 'shake');
-    $('msg').textContent = '足が8本ともからまった';
+    $('msg').textContent = legs() < LEGS ? 'もう足がない。もどして別の道へ' : '足が8本ともからまった';
     $('undo').focus({ preventScroll: true });
   } else if (!shelf().querySelector('.tile:not(.flat)')) {
     // 足はのこっていても、手の字の入る所がない
@@ -270,7 +278,7 @@ function hint() {
     return;
   }
   const path = solve(state, game.wants);
-  if (!path || path.length > LEGS - past.length) {
+  if (!path || path.length > legs() - past.length) {
     draw();
     $('msg').textContent = 'のこりの足ではとどかない。もどしてください';
     return;
@@ -281,7 +289,7 @@ function hint() {
   const to = swap(state, i, p);
   if (back && to.hand === back.hand && to.items.join() === back.items.join()) {
     draw();
-    $('msg').textContent = 'いまの入れかえは、遠まわり。1つもどしてください';
+    $('msg').textContent = 'いまのは遠まわり。\u20601つもどして';
     $('undo').focus({ preventScroll: true });
     return;
   }
@@ -444,7 +452,7 @@ function title() {
   $('levels').replaceChildren(
     ...LEVELS.map((l, level) => {
       const b = document.createElement('button');
-      b.innerHTML = `${l.name}<small>${save.sold[level] ? `${save.sold[level]}人に売った` : l.want > 1 ? '注文が2つ' : `${l.min}〜${l.max}手`}</small>`;
+      b.innerHTML = `${l.name}<small>${save.sold[level] ? `${save.sold[level]}人` : l.tight ? '足ぴったり' : l.want > 1 ? '注文が2つ' : `${l.min}〜${l.max}手`}</small>`;
       b.addEventListener('click', () => open({ kind: 'level', level, n: save.sold[level] }));
       return b;
     }),

@@ -46,10 +46,11 @@ button:disabled { cursor: default; }
 #title .poster-btn.main { background: var(--red); color: #fff; }
 #title .poster-btn b { font-weight: 400; font-size: 23px; }
 #title .poster-btn span, #title .poster-head p { font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
-#levels { flex: 1 1 200px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-#levels button { min-height: 56px; padding: 5px 2px; border-radius: 5px; background: var(--deep); color: #fff; font-size: clamp(14px, 4.1vw, 19px); line-height: 1.2; white-space: nowrap; }
+#levels { flex: 1 1 200px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+#levels button { min-height: 56px; padding: 5px 1px; border-radius: 5px; background: var(--deep); color: #fff; font-size: clamp(14px, 3.9vw, 18px); line-height: 1.2; white-space: nowrap; }
 #levels small { display: block; font: 700 13px/1.35 -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
-.t-label { font-family: var(--anti); font-weight: 400; font-size: 17px; line-height: 1.25; }
+.t-label { flex: 1 0 100%; margin-bottom: -4px; font-family: var(--anti); font-weight: 400; font-size: 17px; line-height: 1.25; }
+.t-label br { display: none; }
 
 /* ---- 店 ---- */
 #bar { display: flex; align-items: center; gap: 2px; height: 50px; padding: 2px 6px; }
@@ -87,8 +88,8 @@ button:disabled { cursor: default; }
 .item:nth-child(even) .tile:first-child { transform: rotate(1.2deg); }
 .item:nth-child(even) .tile:last-child { transform: rotate(-1.8deg); }
 /* 手の字では言葉にならない字は、板にはまって、しずんでいる */
-.tile.flat { background: #a9b79b; box-shadow: inset 0 3px 0 rgba(14, 63, 51, 0.35); }
-button.tile.flat:enabled:hover { background: #b3c0a5; }
+.tile.flat { color: #46584a; background: #8da48a; box-shadow: inset 0 3px 0 rgba(14, 63, 51, 0.35); }
+button.tile.flat:enabled:hover { background: #9bb097; }
 button.tile:not(.flat):enabled:hover { background: #fff8e6; }
 button.tile:enabled:active { transform: translate(2px, 3px); }
 button.tile:enabled:active { box-shadow: none; }
@@ -112,6 +113,8 @@ button.tile:enabled:active { box-shadow: none; }
 #legs i { position: relative; width: 24px; }
 #legs svg { display: block; width: 100%; height: 34px; fill: none; stroke: var(--leg); stroke-width: 5; stroke-linecap: round; }
 #legs .used svg { stroke: var(--deep); }
+#legs .asleep svg { stroke: var(--deep); stroke-width: 4; }
+#legs .asleep .z { stroke: var(--cream); stroke-width: 2.4; }
 /* ここまでの足で売れば、いちばん短い */
 #legs .goal { margin-right: 13px; }
 #legs .goal::after { content: ''; position: absolute; right: -11px; top: 1px; height: 32px; border-right: 3px dashed var(--cream); }

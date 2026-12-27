@@ -472,7 +472,7 @@ function picture(c, id, x, y, r, t, st) {
   c.scale(r, r);
   c.lineCap = 'round';
   c.lineJoin = 'round';
-  disc(c, 0, 0, 1.16, 1.16, { yakan: '#f7c9b0', denwa: '#cfe0d4', touyu: '#cfd9ea', furo: '#bfe3ea', mado: '#3a4d7d', mikan: '#f6dfae', bell: '#fffaf0', otoshi: '#f3b6b0', last: '#463a4c', kadomatsu: '#9fb4da', monooki: '#9fb4da' }[id] ?? '#fffaf0');
+  disc(c, 0, 0, 1.16, 1.16, { yakan: '#f7c9b0', denwa: '#cfe0d4', touyu: '#cfd9ea', furo: '#bfe3ea', mado: '#3a4d7d', aisu: '#bfe6dc', mikan: '#f6dfae', bell: '#fffaf0', otoshi: '#f3b6b0', last: '#463a4c', kadomatsu: '#9fb4da', monooki: '#9fb4da' }[id] ?? '#fffaf0');
   const shake = id === 'yakan' || id === 'denwa' ? Math.sin(t * 40) * 0.03 : 0;
   c.translate(shake, 0);
   if (id === 'kadomatsu' || id === 'monooki') {
@@ -504,6 +504,14 @@ function picture(c, id, x, y, r, t, st) {
     c.fillStyle = '#a8713c'; c.beginPath(); c.roundRect(-0.86, 0.02, 1.72, 0.68, 0.1); c.fill(); c.strokeStyle = '#8a5828'; c.lineWidth = 0.05; c.beginPath(); for (const k of [-0.5, -0.17, 0.17, 0.5]) { c.moveTo(k, 0.05); c.lineTo(k, 0.68); } c.stroke();
     c.fillStyle = '#5fb7cf'; c.fillRect(-0.78, 0.02, 1.56, 0.13); disc(c, 0.4, 0.02, 0.17, 0.13, '#ffd34d'); disc(c, 0.52, -0.13, 0.11, 0.1, '#ffd34d');
     c.strokeStyle = '#ffffff'; c.lineWidth = 0.11; for (const k of [-0.5, -0.1, 0.28]) { c.beginPath(); c.moveTo(k, -0.2); c.bezierCurveTo(k - 0.18, -0.36, k + 0.18, -0.52 + Math.sin(t * 2 + k) * 0.04, k, -0.74); c.stroke(); }
+  } else if (id === 'aisu') {
+    // のこりの時間のぶんだけ、棒のアイスが小さくなって、下に水がたまる
+    const k = 1 - (st?.left ?? 1), h = 1.06 - k * 0.6;
+    disc(c, 0, 0.86, 0.24 + k * 0.62, 0.07 + k * 0.1, '#7cc7e8');
+    c.fillStyle = '#d9a865'; c.beginPath(); c.roundRect(-0.09, 0.1, 0.18, 0.72, 0.08); c.fill();
+    c.fillStyle = '#4fa8d8'; c.beginPath(); c.roundRect(-0.4, 0.34 - h, 0.8, h, [0.36, 0.36, 0.1, 0.1]); c.fill();
+    c.fillStyle = '#a9dcf2'; c.beginPath(); c.roundRect(-0.25, 0.5 - h, 0.13, h * 0.55, 0.06); c.fill();
+    for (const [x, o] of [[-0.3, 0], [0.12, 0.45], [0.31, 0.75]]) { disc(c, x, 0.34, 0.09, 0.13, '#4fa8d8'); const p = (t * 1.1 + o) % 1; disc(c, x, 0.4 + p * 0.42, 0.055, 0.08, '#4fa8d8'); }
   } else if (id === 'mado') {
     c.fillStyle = '#7f94c9'; c.fillRect(-0.64, -0.7, 1.28, 1.36); c.fillStyle = '#1f2b52'; c.fillRect(-0.02, -0.62, 0.58, 1.2);
     c.strokeStyle = '#f5efe2'; c.lineWidth = 0.12; c.strokeRect(-0.64, -0.7, 1.28, 1.36); c.strokeRect(-0.64, -0.7, 0.62, 1.36);

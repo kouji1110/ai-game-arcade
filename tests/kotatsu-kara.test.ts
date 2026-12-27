@@ -100,6 +100,29 @@ describe('だれがこたつを出る？ の一晩', () => {
     expect(never).toBeLessThan(average((round) => round.limit * 0.5) - 3);
   });
 
+  it('melts the ice while everybody waits: neither jumping nor sitting still wins it, a breath to look around does', () => {
+    const ice = need({ id: 'aisu', limit: ERRANDS.aisu!.limit });
+    expect([0, 0.9, 1.2, 2.3, 5.9].map((t) => tipAt(ice, t))).toEqual([4, 4, 3, 2, 0]);
+    const value = (me: (said: boolean) => number | null) => {
+      let sum = 0;
+      for (let s = 1; s <= 2000; s++) {
+        const rng = seeded(s);
+        const plans = RIVALS.map((who) => plan(who, ice, 0, rng));
+        const goes: Lift[] = plans.flatMap((p, i) => (p.go === null ? [] : [{ p: i + 1, t: p.go }]));
+        const t = me(Boolean(plans.some((p) => p.say)));
+        const first = Math.min(...goes.map((g) => g.t), t ?? 99);
+        const lifts = goes.filter((g) => g.t <= first + STOP);
+        if (t !== null && t <= first + 0.3) lifts.push({ p: 0, t });
+        sum += settle(ice, lifts.filter((l) => l.t <= first + TOGETHER), 4).delta[0]!;
+      }
+      return sum / 2000;
+    };
+    const jump = value(() => 0.5), sit = value(() => null), look = value((said) => (said ? null : 0.8));
+    expect(look).toBeGreaterThan(jump + 0.7);
+    expect(look).toBeGreaterThan(sit + 0.7);
+    for (let s = 1; s < 80; s++) expect(makeNight(seeded(s), 4, 0).filter((r) => r.id === 'aisu')).toHaveLength(1);
+  });
+
   it('gives a person time to be first at the door', () => {
     for (let s = 1; s < 200; s++) {
       const rng = seeded(s);
@@ -203,7 +226,7 @@ describe('テーブルに出す点', () => {
   });
 
   it('pays more the longer nobody goes, up to the end', () => {
-    for (const id of Object.keys(ERRANDS)) {
+    for (const id of Object.keys(ERRANDS).filter((k) => !ERRANDS[k]!.falls)) {
       const round = need({ id, limit: ERRANDS[id]!.limit }), gift = ERRANDS[id]!.gift ?? 0;
       const all = [0, 0.3, 0.5, 0.8, 1].map((k) => tipAt(round, k * round.limit));
       expect(all).toEqual([0, 1, 2, 3, 3].map((n) => n + gift));

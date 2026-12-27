@@ -1,6 +1,7 @@
 // 降水確率: 画面の動きと保存。天気の決まりは logic.js。
 import { badge, cloth, days as umbrellaOfDays, dial, icon, rng } from './kasa.js';
 import { photo } from './photo.js';
+import { PEOPLE, carries, crowdSvg, personSvg, tally, tallyWord, umbrellas, voiceOf } from './machi.js';
 import {
   DAILY_DAYS,
   FREE_DAYS,
@@ -359,6 +360,10 @@ function setPct(v, silent) {
   wetTo(n, 180);
   $('ifWet').textContent = signed(dayScore(n, true)) + '点';
   $('ifDry').textContent = signed(dayScore(n, false)) + '点';
+  crowd(n);
+  const [has, all] = [umbrellas(n), PEOPLE.length];
+  $('whoWet').textContent = has < all ? `${all - has}人ぬれる` : 'ぬれる人0';
+  $('whoDry').textContent = has ? `傘${has}本むだ` : 'むだ0本';
   $('minus').disabled = n <= 0;
   $('plus').disabled = n >= 100;
 }
@@ -376,6 +381,18 @@ function phase(name) {
 function viewH() {
   const { clientWidth: w, clientHeight: h } = $('scene');
   return w && h ? Math.max(48, Math.min(330, Math.round((360 * h) / w))) : 130;
+}
+/** 窓の下の10人に、傘を持たせる（置かせる）。夕方は、だれが持つかを名前で言う。 */
+function crowd(p) {
+  const row = $('scene').querySelector('.crowd');
+  if (!row) return;
+  [...row.children].forEach((g, i) => g.classList.toggle('on', carries(PEOPLE[i], p)));
+  const n = umbrellas(p);
+  $('sceneWord').textContent = n ? `${n}人が傘を持つ　${PEOPLE[n - 1].name}まで` : 'だれも傘を持たない';
+}
+/** 窓の絵を入れかえて、下に10人をならべる。 */
+function window10(svg) {
+  $('scene').innerHTML = svg + crowdSvg() + '<p id="sceneWord"></p>';
 }
 function lead(word) {
   $('lead').textContent = word;
@@ -409,7 +426,7 @@ function renderDay() {
   $('modeLabel').textContent = S.mode === 'daily' ? '今日の7日' : '14日つづける';
   $('dayLabel').textContent = S.i + 1 + '日目の夕方';
   $('totalBox').textContent = minus(total()) + '点';
-  $('scene').innerHTML = sceneSvg(d.obs, 360, viewH());
+  window10(sceneSvg(d.obs, 360, viewH()));
   const ul = $('signs');
   ul.innerHTML = '';
   d.obs.forEach((o) => {
@@ -422,21 +439,12 @@ function renderDay() {
   });
   if (S.teach && !S.i) {
     tagSigns();
-    $('scene').insertAdjacentHTML('beforeend', '<p>1日目だけしるしの意味が見えます</p>');
   }
-  const word = !S.teach ? '' : S.i === 0 ? 'あしたは降る？　傘を回して%で言う' : S.i === 1 ? 'ここからはヒントなし。天気に関係ないしるしもまじっています' : '';
+  const word = !S.teach ? '' : S.i === 0 ? '傘を回して、あしたの雨を%で言う。\nしるしの意味が見えるのは1日目だけ' : S.i === 1 ? 'ここからはヒントなし。天気に関係ないしるしもまじっています' : '';
   lead(word);
   renderStrip();
   setPct(S.ps.length ? S.ps[S.ps.length - 1] : 50, true);
 }
-
-const VOICES = {
-  wetHigh: ['傘を持って出た人が助かりました。', '「ゆうべの放送のとおりだね」と、駅の人。'],
-  wetLow: ['八百屋さんの店先がびしょぬれです。', '「傘、持ってなかったよ」と、郵便屋さん。'],
-  dryHigh: ['布団を干さなかった人が空を見上げています。', '「傘、一日じゅう持って歩いたよ」と、郵便屋さん。'],
-  dryLow: ['洗濯物がよく乾きました。', '「ゆうべの放送、たすかったよ」と、パン屋さん。'],
-  mid: ['「で、結局どっちだったの」と、パン屋さん。', '半分の人が傘を持ち、半分の人が持たずに出ました。'],
-};
 
 function send() {
   if (S.phase !== 'evening') return;
@@ -453,7 +461,10 @@ function send() {
   v.className = 'verdict ' + (d.rained ? 'wet' : 'dry');
   v.textContent = d.rained ? '降りました' : '降りませんでした';
   app.dataset.sky = d.rained ? 'wet' : 'dry';
-  $('scene').innerHTML = morningSvg(d.rained, 360, viewH());
+  window10(morningSvg(d.rained, 360, viewH()));
+  crowd(p);
+  const [has, none] = [umbrellas(p), PEOPLE.length - umbrellas(p)];
+  $('sceneWord').textContent = d.rained ? (none ? `${none}人がぬれました` : 'だれもぬれませんでした') : has ? `${has}人の傘がむだになりました` : 'だれも傘を持っていません';
   // 降れば傘ぜんぶがぬれ、降らなければぜんぶかわく。言った%と計算した%は、骨で残す
   $('pct').innerHTML = signed(mine) + '<small>点</small>';
   $('pct').className = signed(mine).length > 3 ? 'long' : '';
@@ -463,10 +474,8 @@ function send() {
   $('mineS').textContent = signed(mine) + '点';
   $('calcP').textContent = calc + '%';
   $('calcS').textContent = signed(calcScore) + '点';
-  let key = 'mid';
-  if (p >= 60) key = d.rained ? 'wetHigh' : 'dryHigh';
-  else if (p <= 40) key = d.rained ? 'wetLow' : 'dryLow';
-  $('voice').textContent = VOICES[key][S.i % 2];
+  // 同じ人が同じことを2度言わないように、この回で同じ%・同じ天気だった日を数える
+  $('voice').textContent = voiceOf(p, d.rained, S.ps.slice(0, S.i).filter((q, i) => q === p && S.days[i].rained === d.rained).length);
   // 点の決まりは、はじめて点が付いたここで言う
   if (S.teach && !S.i) $('voice').textContent = p === 50 ? '50%は何も言わないのと同じで、0点です。言い切るほど、当たれば増え、外すと大きく減ります。' : (d.rained ? p : 100 - p) > 50 ? '当たり。もっと言い切れば、もっと高い点。外すと、大きく減ります。' : 'はずれ。言い切って外すほど大きく減ります。迷う日は、50%の近くへ。';
   $('next').textContent = S.i + 1 >= S.days.length ? '結果を見る' : '次の夕方へ';
@@ -564,15 +573,19 @@ function finish() {
     })
     .join('');
   const st = currentStreak();
+  const town = tally(S.ps, S.days);
   $('resultIn').innerHTML = `
     <h2 class="eyebrow">${S.mode === 'daily' ? Number(S.ymd.slice(5, 7)) + '月' + Number(S.ymd.slice(8)) + '日の7日' : '14日'}</h2>
     <div class="grand" role="img" aria-label="${minus(mine)}点"><canvas id="grand"></canvas><p class="${minus(mine).length > 3 ? 'long' : ''}"><b>${minus(mine)}</b>点</p></div>
-    <p class="note mid">布1まいが1日。青は雨。長いほど高い点です。</p>
+    <p class="note mid">布1まいが1日で、青は雨。点の高い日ほど、傘のふちまで広がります。</p>
     ${headline}
     <p class="say">${reviewWord(S.ps, rv)}</p>
     <div class="cmps">
       ${bars([['毎日50%と言う人', 0], ['あなた', mine, 'me'], ['しるしから計算した人', rv.calc]])}
     </div>
+    <h3>町の10人の${S.days.length}日間</h3>
+    <p class="note">${tallyWord(town)}</p>
+    <ul class="town">${town.map((x, i) => `<li><svg viewBox="0 0 36 52" aria-hidden="true">${personSvg(i)}</svg><b>${x.name}</b><span class="w">${x.wet ? `ぬれた ${x.wet}回` : '<i>ぬれた 0回</i>'}</span><span class="v">${x.vain ? `むだな傘 ${x.vain}本` : '<i>むだな傘 0本</i>'}</span></li>`).join('')}</ul>
     ${S.mode === 'daily' ? `<p class="streak">${st >= 2 ? st + '日続けています' : '今日が1日目。あしたは別の空です'}</p>` : ''}
     <h3>放送した日</h3>
     <ol class="days">${dayRows}</ol>
@@ -662,6 +675,7 @@ function helpHtml() {
   ${[0, 20, 50, 80, 100].map((p) => `<tr><td>${icon(p)}${p}%</td><td>${signed(dayScore(p, true))}点</td><td>${signed(dayScore(p, false))}点</td></tr>`).join('')}
   </tbody></table>
   <p><b>50%はいつも0点</b>。何も言わないのと同じだからです。言い切ると、当たれば増え、外れると大きく減ります。本当にそう思う%をそのまま言うのが、いちばん点が伸びます。</p>
+  <p>町の10人は、1人ずつ「何%と聞いたら傘を持つか」がちがいます。本屋さんは10%で持ち、カメの部長は100%でないと持ちません。70%と言えば、7人が傘を持って出ます。</p>
   <p>町の空には決まりがあります。効くしるしと、何の関係もないしるしがまじっています。どちらだったかは、あくる朝、しるしのカードで分かります。</p>
   <p>しるしのとおりに言っても、たまたま外れる日はあります。運で大きく動いたときは、終わりにそう言います。</p>
   ${oldBest() ? '<p>点の決まりが変わりました（前は50%が75点）。前の「さいこう」は、いまの点に直してあります。</p>' : ''}

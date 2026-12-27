@@ -17,6 +17,8 @@ export const LEVELS = [
   { name: 'やさしい', shelf: 3, want: 1, min: 3, max: 4, luck: 0.3 },
   { name: 'ふつう', shelf: 4, want: 1, min: 4, max: 5, luck: 0.15 },
   { name: 'むずかしい', shelf: 4, want: 2, min: 5, max: 7, luck: 0.08 },
+  // 起きている足が、いちばん短い手数ぴったりしかない。光る字を順に押すだけでは売れない
+  { name: 'ぎりぎり', shelf: 4, want: 1, min: 4, max: 6, luck: 0.04, tight: true },
 ];
 export const DAILY_LEVEL = 1;
 /** はじめて遊ぶ人の3人。字を1つ動かす、2つ動かす、となりの品物から字をもらう。 */
@@ -112,7 +114,7 @@ export function luck(start, wants, legs = LEGS) {
  * でたらめに押しても売れてしまうものは捨てる。
  */
 export function make(seed, level, first, rule = LEVELS[level]) {
-  const { shelf, want, min, max, luck: most = 1 } = rule;
+  const { shelf, want, min, max, luck: most = 1, tight = false } = rule;
   const rand = rng(seed);
   const pick = (list) => list[Math.floor(rand() * list.length)];
   const words = [...DICT.keys()];
@@ -137,9 +139,10 @@ export function make(seed, level, first, rule = LEVELS[level]) {
     const path = solve(start, wants, max);
     // 1つの品物だけで終わる問題は、つまらない。
     if (!path || path.length < min || new Set(path.map(([i]) => i)).size < 2) continue;
-    if (most < 1 && luck(start, wants) > most) continue;
+    const legs = tight ? path.length : LEGS;
+    if (most < 1 && luck(start, wants, legs) > most) continue;
     const guest = pick(GUESTS.filter((g) => !wants.includes(g) && !start.items.includes(g)));
-    return { ...start, wants, guest, best: path.length };
+    return { ...start, wants, guest, best: path.length, legs };
   }
 }
 /** 12月24日までの「今日のお客」の作り方。その日のうちに問題が変わらないように残した（25日からは使わない）。 */
