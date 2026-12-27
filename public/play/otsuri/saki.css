@@ -1,0 +1,263 @@
+/* 財布ひとつで年を越す: 去年の自分のメモ（レジの紙と同じ紙）と、10枚のトレー。play.css のあとに読む。 */
+.saki {
+  justify-content: space-between;
+}
+.daychip {
+  flex: 1;
+  font-size: 1.7rem;
+}
+.memo {
+  flex: none;
+  color: var(--ink);
+  background: var(--paper);
+  padding: 1rem 1.4rem 2rem;
+  -webkit-mask: conic-gradient(from -45deg at 50% 100%, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / 1.6rem 100%;
+  mask: conic-gradient(from -45deg at 50% 100%, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / 1.6rem 100%;
+}
+.memo h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.5rem;
+  line-height: 1.4;
+  font-weight: 700;
+}
+.memo ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.memo li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.9rem;
+  margin: 0 -0.6rem;
+  padding: 0 0.6rem;
+  border-top: 0.1rem dashed #c9b495;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.memo li > b {
+  font-weight: 700;
+}
+.memo li > span:last-child {
+  margin-left: auto;
+  font-family: var(--moji);
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+}
+.memo .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 1.3rem;
+  color: #a81f10;
+  font-weight: 700;
+}
+.memo .tag .pc {
+  box-shadow: none;
+}
+.memo .tag .coin {
+  --s: 2.1rem;
+  font-size: 0.75rem;
+}
+.memo .tag .bill {
+  --w: 3.6rem;
+}
+.memo li.now {
+  background: var(--ink);
+  color: var(--cream);
+  border-radius: 0.6rem;
+  min-height: 3.6rem;
+  border-color: transparent;
+}
+.memo li.now + li {
+  border-color: transparent;
+}
+.memo li.now .tag {
+  color: #ffd27a;
+}
+.memo li.past {
+  color: #8b7660;
+  text-decoration: line-through;
+}
+.memo li.past .tag {
+  display: none;
+}
+.memo li.stop {
+  background: #a81f10;
+}
+.memo .note {
+  margin: 0.7rem 0 0;
+  min-height: 4.2rem;
+  font-size: 1.4rem;
+  line-height: 1.5;
+}
+
+.saki .mid {
+  flex: 1 1 14.6rem;
+  min-height: 14.6rem;
+  max-height: 18rem;
+}
+.readline {
+  flex: none;
+  min-height: 3rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.4rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.readline > b,
+.readline .xn {
+  font-family: var(--moji);
+  font-weight: 400;
+  font-size: 1.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.readline .ret {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.readline .cset {
+  flex: none;
+  gap: 0.2rem;
+}
+.readline .cset .coin {
+  --s: 2.5rem;
+  font-size: 0.95rem;
+}
+.readline .cset .bill {
+  --w: 3.8rem;
+}
+.readline .cset .xn {
+  line-height: 1;
+  margin: 0 0.6rem 0 0.3rem;
+  font-size: 1.5rem;
+}
+.readline.bad .ret {
+  color: #ffd27a;
+}
+.saki .tray {
+  max-width: 28rem;
+  width: 100%;
+  margin: 0 auto;
+  gap: 0.4rem 0.5rem;
+}
+.saki .slot {
+  width: 5rem;
+  height: 5rem;
+}
+.halt {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.6rem;
+}
+.halt strong {
+  font-family: var(--moji);
+  font-weight: 400;
+  font-size: 2.6rem;
+  line-height: 1.25;
+}
+.halt p {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.saki .wallet {
+  min-height: 18.6rem;
+}
+#sheet-body {
+  display: grid;
+  gap: 1.2rem;
+}
+#sheet-body p {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+.dayset {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.8rem;
+}
+.dayset .btn {
+  flex-direction: row;
+  justify-content: space-between;
+  height: 4.8rem;
+  min-height: 44px;
+}
+.dayset .btn[aria-current='true'] {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: none;
+}
+.dayset .btn[aria-disabled='true'] {
+  opacity: 0.5;
+}
+.lastmemo {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 1.6rem 1.8rem;
+  display: grid;
+  gap: 0.9rem;
+}
+
+/* 用事が6つの日でも、財布まで1画面に */
+@media (max-aspect-ratio: 11/10) {
+  html {
+    font-size: min(calc(100vw / 38.4), calc(100vh / 81));
+  }
+  .saki .wallet {
+    --stack-h: 6.4rem;
+    --bstack-h: 4rem;
+    flex: 1 0 19.6rem;
+    max-height: 25rem;
+  }
+}
+@media (max-aspect-ratio: 11/10) and (max-height: 700px) {
+  .memo h1 {
+    display: none;
+  }
+  .memo .note {
+    font-size: 1.55rem;
+  }
+}
+@media (min-aspect-ratio: 11/10) {
+  .saki {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto 1fr auto;
+    gap: 0.9rem 1.6rem;
+  }
+  .saki .bar {
+    grid-column: 1 / 3;
+  }
+  .saki .memo {
+    grid-column: 1;
+    grid-row: 2 / 4;
+    align-self: start;
+  }
+  .saki .actions {
+    grid-column: 1;
+    grid-row: 4;
+  }
+  .saki .mid {
+    grid-column: 2;
+    grid-row: 2;
+    min-height: 14.4rem;
+  }
+  .saki .wallet {
+    --stack-h: 5.8rem;
+    --bstack-h: 3.8rem;
+    grid-column: 2;
+    grid-row: 3 / 5;
+    min-height: 0;
+    max-height: none;
+  }
+}

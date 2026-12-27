@@ -82,7 +82,36 @@
   /**
    * o = { n: ぴったりの数, small: ['レベル', '9'] か null, marks: [0,1,2…] か null }
    */
+  /** 「財布ひとつで年を越す」: すんだメモと、残った小銭の枚数。払い方は描かない */
+  function memo(o) {
+    const cv = Object.assign(document.createElement('canvas'), { width: 1280, height: 800 });
+    const c = cv.getContext('2d');
+    tray(c, 1280, 800);
+    c.fillStyle = '#5a0a03';
+    c.fillRect(92, 82, 590, 660);
+    c.fillStyle = '#fff3df';
+    c.fillRect(76, 64, 590, 660);
+    c.fillStyle = '#1d1512';
+    c.textAlign = 'left';
+    c.textBaseline = 'middle';
+    c.font = '64px ' + FONT;
+    c.fillText(o.date, 120, 134);
+    c.font = '700 44px "Hiragino Sans", "Noto Sans JP", sans-serif';
+    o.stops.forEach((name, k) => {
+      const y = 232 + k * 80;
+      c.fillText(name, 120, y);
+      c.fillRect(110, y - 3, c.measureText(name).width + 20, 6);
+    });
+    coin(c, 965, 400, 270, 'ag', 0.6, (ink) => {
+      ink('小銭', 965, 262, 70);
+      ink(String(o.n), 965, 420, 230);
+      ink('枚', 965, 575, 62);
+    });
+    return cv.toDataURL('image/jpeg', 0.88);
+  }
+
   function draw(o) {
+    if (o.memo) return memo(o.memo);
     const cv = Object.assign(document.createElement('canvas'), { width: 1280, height: 800 });
     const c = cv.getContext('2d');
     tray(c, 1280, 800);

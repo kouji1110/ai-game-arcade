@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <meta name="color-scheme" content="light" />
+    <title>財布ひとつで年を越す｜おつりぴったり</title>
+    <link rel="preload" href="coin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="play.css" />
+    <link rel="stylesheet" href="saki.css" />
+    <script src="phrase.js" defer></script>
+  </head>
+  <body>
+    <main class="app" id="app" data-screen="saki">
+      <section class="screen saki" id="s-saki">
+        <header class="bar">
+          <button type="button" class="chip icon" id="b-quit" aria-label="おつりぴったりのはじめへもどる">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+          <button type="button" class="chip daychip" id="b-days"></button>
+          <button type="button" class="chip" id="b-hint">ヒント</button>
+          <button type="button" class="chip icon" id="b-sound" aria-label="音"></button>
+        </header>
+
+        <div class="memo" id="memo">
+          <h1 id="m-title"></h1>
+          <ol id="m-list"></ol>
+          <p class="note" id="m-note"></p>
+        </div>
+
+        <div class="mid" id="mid">
+          <div class="traybox" id="traybox">
+            <div class="readline" id="readline"></div>
+            <div class="tray" id="tray"></div>
+          </div>
+          <div class="halt" id="halt" hidden></div>
+          <div class="toast" id="toast" aria-hidden="true"></div>
+        </div>
+
+        <div class="wallet" id="wallet">
+          <div class="head">
+            <span>財布</span>
+            <span class="count" id="count">小銭 <b id="coin-count">0</b>枚</span>
+          </div>
+          <div class="bills" id="bills"></div>
+          <div class="coins" id="coins"></div>
+        </div>
+
+        <div class="actions" id="actions">
+          <button type="button" class="btn quiet" id="b-back">1つ前へ</button>
+          <button type="button" class="btn quiet" id="b-clear">トレーを空に</button>
+          <button type="button" class="btn primary" id="b-pay">払う</button>
+        </div>
+        <div class="actions" id="after" hidden>
+          <button type="button" class="btn quiet" id="b-left"></button>
+          <button type="button" class="btn primary" id="b-right"></button>
+        </div>
+      </section>
+
+      <div class="sheet" id="sheet" hidden>
+        <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+          <h2 id="sheet-title"></h2>
+          <div id="sheet-body"></div>
+          <button type="button" class="btn primary big" id="sheet-ok">とじる</button>
+        </div>
+      </div>
+      <div class="sr" id="live" aria-live="polite"></div>
+    </main>
+    <script src="logic.js"></script>
+    <script src="saki.js"></script>
+    <script src="saki-days.js"></script>
+    <script src="photo.js"></script>
+    <script src="store.js"></script>
+    <script src="sound.js"></script>
+    <script src="view.js"></script>
+    <script src="saki-play.js"></script>
+  </body>
+</html>

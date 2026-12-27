@@ -98,6 +98,8 @@
     const t = dailyRecord(todayJST());
     if (t) parts.push('今日 ぴったり' + t.g.filter((g) => g === 0).length + '/5');
     const st = streak();
+    const y = (load('saki', null) || {}).best;
+    if (Array.isArray(y) && y.length) parts.push('年越し ' + y.filter((n) => typeof n === 'number').length + '/10日');
     if (st >= 2) parts.push(st + '日続けています');
     if (!parts.length) return;
     try {

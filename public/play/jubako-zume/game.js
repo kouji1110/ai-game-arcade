@@ -94,7 +94,7 @@ const NUM = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
 // 前は同じ色が60点で、横の列にも四色の15点がつき、色で分けるだけの人（まん中245点）が、よく考える人（235点）に勝っていた
 const HANDS = [
   { name: '四つぞろい', pts: 160, desc: '同じ数が4つ' },
-  { name: '彩りの順', pts: 150, desc: '同じ色で4つ連続' },
+  { name: '彩りの順', pts: 150, desc: '同じ色で4つ連続（並びは自由）' },
   { name: '順', pts: 60, desc: '4つ連続の数（並びは自由）' },
   { name: '三つぞろい', pts: 50, desc: '同じ数が3つ' },
   { name: '二つぞろい×2', pts: 35, desc: '同じ数のペアが2組' },
@@ -968,7 +968,7 @@ function drawHeader() {
     kai(`${Math.round(scoreShown)}`, 390, 50, 40, C.hi, 'right', 66);
     txt('点', 411, 50, 15, C.sub, 'right', 'bold');
     if (state !== 'over') {
-      btn('help', BTN_HELP.x, BTN_HELP.y, BTN_HELP.w, BTN_HELP.h, '得点表', { size: 18, inner: 8 });
+      btn('help', BTN_HELP.x, BTN_HELP.y, BTN_HELP.w, BTN_HELP.h, restKnown() ? '点と残り' : '得点表', { size: 18, inner: 8 });
       btn('sound', BTN_SND.x, BTN_SND.y, BTN_SND.w, BTN_SND.h, sound ? '音 入' : '音 切', { size: 16, inner: 6 });
     }
     return;
@@ -1133,9 +1133,31 @@ function drawBottomButtons() {
     if (state === 'playing' && t - jubakoLead.line > 0.1) txt(pick >= 0 ? neraiSay() + 'もう一度タップで置く' : '空いたマスをタップ、もう一度タップで置く', 210, H - 18, 16, C.ink, 'center', 'bold', 396);
     return;
   }
-  btn('help', BTN_HELP.x, BTN_HELP.y, BTN_HELP.w, BTN_HELP.h, '得点表', { size: 22, onSoft: true });
+  btn('help', BTN_HELP.x, BTN_HELP.y, BTN_HELP.w, BTN_HELP.h, restKnown() ? '点と残り' : '得点表', { size: 22, onSoft: true });
   btn('sound', BTN_SND.x, BTN_SND.y, BTN_SND.w, BTN_SND.h, sound ? '音 入' : '音 切', { size: 22 });
   if (mode !== 'first') txt(pick >= 0 ? neraiSay() + 'もう一度タップで置く' : '空いたマスを選ぶ（指は2回タップで置く）', 360, 955, 16, C.sub, 'center', 'normal');
+}
+/** 詰めているあいだの得点表には、まだ出ていない品も出す（36品のうち、いま見えていないもの） */
+const restKnown = () => state === 'playing' && mode !== 'first';
+function drawRest(x, y, w, h) {
+  const seen = new Set(deck.slice(0, di));
+  const cw = w / 10.2;
+  const ch = h / 5;
+  txt(`まだ出ていない品（${deck.length - di}品）`, x, y + ch * 0.62, tall ? 15 : 20, '#140d0c', 'left', 'bold');
+  SUITS.forEach((su, s) => {
+    const yy = y + ch * (s + 1);
+    const ink = ['#b3151b', '#8a5a00', '#140d0c', '#1f6a3f'][s];
+    txt(su.kanji, x + cw * 0.5, yy + ch * 0.72, tall ? 16 : 20, ink, 'center', 'bold');
+    for (let n = 1; n <= 9; n++) {
+      const cx = x + cw * (n + 0.2);
+      const out = deck.some((c) => c.s === s && c.n === n && seen.has(c));
+      if (!out) {
+        ctx.fillStyle = ink;
+        ctx.fillRect(cx + 1.5, yy + 1.5, cw - 3, ch - 3);
+      }
+      txt('一二三四五六七八九'[n - 1], cx + cw / 2, yy + ch * 0.72, tall ? 16 : 20, out ? '#c4b48f' : '#fff3df', 'center', out ? 'normal' : 'bold');
+    }
+  });
 }
 /** 得点表は、画面いっぱいのお品書き */
 function drawHelp() {
@@ -1159,7 +1181,8 @@ function drawHelp() {
   kai('得点表', L, y + 26 + 34 * k, 34 * k, ink, 'left');
   txt('縦4本と横4本、8つの列で', R, y + 26 + 32 * k, tall ? 15 : 19, ink, 'right', 'bold');
   const top = y + 26 + 50 * k;
-  const step = (h - (top - y) - (tall ? 112 : 126)) / 8;
+  const rest = restKnown() ? (tall ? 124 : 170) : 0;
+  const step = (h - (top - y) - (tall ? 112 : 126) - rest) / 8;
   const row = (i, name, desc, pts, strong) => {
     const yy = top + i * step;
     ctx.fillStyle = '#c9b68c';
@@ -1170,7 +1193,8 @@ function drawHelp() {
   };
   HANDS.forEach((d, i) => row(i, d.name, d.desc, `${d.pts}`, d.pts >= 150));
   row(7, '四色', '数の役に色が4つとも入ると', '+10', false);
-  txt('順は9から1へつながりません。ななめは数えません。', W / 2, y + h - (tall ? 88 : 96), tall ? 15 : 18, '#4a332b', 'center', 'normal', w - 48);
+  txt('順は9から1へつながりません。ななめは数えません。', W / 2, y + h - (tall ? 88 : 96) - rest, tall ? 15 : 18, '#4a332b', 'center', 'normal', w - 48);
+  if (rest) drawRest(L, y + h - (tall ? 82 : 86) - rest, R - L, rest);
   btn('closehelp', x + 30, y + h - (tall ? 74 : 78), w - 60, tall ? 54 : 58, 'とじる', { primary: true, size: tall ? 21 : 26 });
 }
 function dimAll() {

@@ -108,8 +108,6 @@
     if (opts.indexOf(startLevel) < 0) startLevel = 1;
     if (!upLvChosen || opts.indexOf(upLv) < 0) upLv = opts[opts.length - 1];
     const shown = pace === 'keep' ? startLevel : upLv;
-    $('b-daily').classList.toggle('main', !rec);
-    $('b-endless').classList.toggle('main', !!rec);
     if (pace === 'keep') $('endless-status').textContent = 'レベル' + startLevel + 'のまま';
     else $('endless-status').textContent = b && b.score > 0 ? '最高 ' + b.score + '問・レベル' + b.level : 'まちがいは' + LIVES + '回まで';
     for (const x of $('paceSeg').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x.dataset.pace === pace));
@@ -118,6 +116,12 @@
     $('fromSeg').innerHTML = opts
       .map((lv) => '<button type="button" data-lv="' + lv + '" aria-pressed="' + (lv === shown) + '" aria-label="レベル' + lv + (pace === 'keep' ? '' : 'から') + '">' + lv + '</button>')
       .join('');
+    const saki = (Store.load('saki', null) || {}).best;
+    const past = Array.isArray(saki) ? saki.filter((n) => typeof n === 'number').length : 0;
+    $('saki-status').textContent = past ? past + '/10日' : '先を読んで払う';
+    // 年末年始は、まだ終わっていない人に「年を越す」を。終わった人と、松の内のあとは、今日の5問を
+    const now = past < 10 && today <= '2027-01-15' ? 'b-saki' : rec ? 'b-endless' : 'b-daily';
+    for (const id of ['b-saki', 'b-daily', 'b-endless']) $(id).classList.toggle('main', id === now);
     renderSound();
   }
   // ---- 遊び方の紙 ----
@@ -446,7 +450,7 @@
     }
     if (k === 'm' || k === 'M') return toggleSound();
     if (screen === 'title') {
-      if (arrows[k]) (document.activeElement === $('b-daily') ? $('b-endless') : $('b-daily')).focus();
+      if (arrows[k]) (document.activeElement === $('b-daily') ? $('b-endless') : document.activeElement === $('b-endless') ? $('b-saki') : $('b-daily')).focus();
       else if (isGo) {
         e.preventDefault();
         begin(startDaily, '今日の5問');
@@ -493,6 +497,7 @@
   // ---- はじめる ----
   Play.init(hooks);
   $('b-daily').addEventListener('click', () => begin(startDaily, '今日の5問'));
+  $('b-saki').addEventListener('click', () => root.location.replace('saki.html'));
   $('b-endless').addEventListener('click', () => begin(startEndless, 'レベル1'));
   $('b-help').addEventListener('click', openSheet);
   $('sheet-ok').addEventListener('click', closeSheet);

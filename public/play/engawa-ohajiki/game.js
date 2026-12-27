@@ -451,7 +451,8 @@ function passBy(e) {
 function lift(e) {
   if (!finger || e.pointerId !== finger.id) return;
   if (phase === 'pass') {
-    // とちゅうで、はなした。さわっていなければ、もう1回
+    // とちゅうで、はなした。さわっていなければ、もう1回。なぜ通らなかったかも言う（黙っていて、何度もなぞった人がいた）
+    if (cut.pts.length > 1) status(cut.q.inside ? 'もう少し向こうまで' : cut.q.side ? '2枚のあいだを、向こうがわまで' : '2枚の手前から、なぞりはじめる', true);
     finger = null;
     cut.at = null;
     cut.pts = [];
