@@ -37,15 +37,11 @@
 }
 
 .daily-status {
-  align-self: flex-start;
-  margin-top: 4px;
   padding: 2px 9px;
   border-radius: var(--r-pill);
   background: var(--bg);
-  font-size: var(--fs-2xs);
-  font-style: normal;
-  font-weight: 700;
   color: var(--text);
+  font: 700 var(--fs-2xs) var(--sans);
 }
 
 .daily-status.done {
@@ -62,10 +58,6 @@
   margin-bottom: 16px;
   border-radius: var(--r-md);
   background: var(--surface);
-}
-
-.since-last[hidden] {
-  display: none;
 }
 
 .since-last summary {

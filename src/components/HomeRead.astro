@@ -49,6 +49,7 @@ const uso = publishedUso()[0];
     <span class="sec-count">小説、{people.length}人の一生、ミステリー</span>
     <a class="sec-more" href={storiesPath(base)}>小説{works.length}作品を見る</a>
   </div>
+  <div class="hr-front">
   <div class="hr-wall">
     {
       days.map(({ ymd, opening, work }, i) => work && (
@@ -92,6 +93,7 @@ const uso = publishedUso()[0];
         </a>
       )
     }
+  </div>
   </div>
   <ol class="hr-plank books">
     {

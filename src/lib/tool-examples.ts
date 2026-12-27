@@ -39,6 +39,7 @@ export const TOOL_EXAMPLES: Readonly<Record<string, ToolExample>> = {
   'jikka-shiori': { put: '大人6人と子ども2人', get: '切りもち28個' },
   harigami: { put: '5m先から読める貼り紙', get: '言葉をけずると9.5m' },
   hako: { put: '高さ28cmの箱を送る', get: '9cm切れば80サイズ' },
+  fukubukuro: { put: 'ゲームと小説と絵を1つずつ', get: '片方だけの手ぶくろも付く' },
   yokokujou: { put: '冷蔵庫のプリンをいただく', get: '新聞に24文字ぶんの穴' },
   mukai: { put: '机のスマホに指で書く', get: '向かいの人に読める向きで出る' },
 };

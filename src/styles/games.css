@@ -417,3 +417,16 @@ html .game-head + .next-picks {
     white-space: nowrap;
   }
 }
+
+/* The record under the title of a game's own page (its look: records.css). */
+.record-detail {
+  margin-left: auto;
+  padding: 8px 16px;
+  font-size: var(--fs-sm);
+}
+
+@media (max-width: 760px) {
+  .record-detail {
+    margin-left: 0;
+  }
+}

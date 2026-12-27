@@ -239,6 +239,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'tool:kagi', min: 2, feel: 'talk', say: { hitori: '出かける前に。今日の留守番の名前を言いながら、鍵をしめます。', kodomo: '「よろしくね」を言う係は子ども。鍵は大人がしめます。' } },
   { ref: 'tool:atete', min: 1, feel: 'talk', say: { hitori: '答えを1つかくして、離れている人に送ります。', futari: '1台を手わたして、相手の答えを当てあいます。', kodomo: '子どもの答えを大人が当てます。外れたら、わけを聞きます。' } },
   { ref: 'tool:riseki', min: 1, feel: 'watch', say: { hitori: '席を立つ前に押すと、カメが戻る時刻まで歩いています。', kodomo: '「カメが着いたらおしまい」と決めて、かたづけやはみがきをします。' } },
+  { ref: 'tool:fukubukuro', min: 4, feel: 'word', laugh: true, say: { hitori: 'だれかの顔を思いうかべて3つ選びます。いらないものは店が足します。', futari: '同じときに1つずつ詰めて、せーので送りあいます。', minna: '右どなりの人に送ります。いらないものが1周するまで。' } },
   { ref: 'tool:yokokujou', min: 3, feel: 'word', laugh: true, say: { hitori: '冷蔵庫のプリンに予告状を出します。字は新聞の切り抜き。', kodomo: '新聞の字を1つずつ押すと、切って貼れます。', futari: '1人が予告状を書いて、もう1人が何を守るか考えます。' } },
   { ref: 'tool:mukai', min: 3, feel: 'touch', say: { futari: '3分だけ、声を出さずに指で書いて話します。', kodomo: '向かい合って、なぞなぞを書きあいます。' } },
   { ref: 'tool:hako', min: 3, feel: 'think', say: { hitori: '送る箱をはかって、何cm切れば安くなるかを見ます。', futari: '1人が箱をはかり、1人が数字を入れます。' } },

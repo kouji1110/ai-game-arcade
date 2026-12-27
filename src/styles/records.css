@@ -39,15 +39,3 @@
   word-break: auto-phrase;
   --ph: 1;
 }
-
-.record-detail {
-  margin-left: auto;
-  padding: 8px 16px;
-  font-size: var(--fs-sm);
-}
-
-@media (max-width: 760px) {
-  .record-detail {
-    margin-left: 0;
-  }
-}

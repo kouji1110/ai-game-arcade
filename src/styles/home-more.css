@@ -29,17 +29,13 @@
   .ai-recent ul {
     grid-template-columns: 1fr;
   }
-}
 
-/* The promise is voted on in the log. */
-@media (max-width: 640px) {
+  /* The promise is voted on in the log. */
   .ai-bet {
     display: none;
   }
-}
 
-/* The whole home page within six windows of a phone: names and pictures, two beside each other where they are of one kind. */
-@media (max-width: 640px) {
+  /* The whole home page within six windows of a phone: names and pictures, two beside each other where they are of one kind. */
   .home-section .sec-count {
     display: none;
   }

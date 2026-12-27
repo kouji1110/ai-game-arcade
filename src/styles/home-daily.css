@@ -81,9 +81,6 @@
   flex-basis: 100%;
   font-size: var(--fs-md);
 }
-.hd-more .daily-status {
-  margin: 0;
-}
 .hd-more:not(:has(> :not([hidden]))) {
   display: none;
 }

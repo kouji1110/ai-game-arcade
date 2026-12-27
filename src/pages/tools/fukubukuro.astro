@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import ToolSheet from '../../components/ToolSheet.astro';
+import { TOOLS } from '../../lib/tools';
+import { toolsPath } from '../../lib/paths';
+import { NAME_MAX, PAPERS } from '../../lib/fukubukuro/bag';
+import { KINDS } from '../../lib/fukubukuro/shelf';
+import { bagArt } from '../../lib/fukubukuro/art';
+
+const tool = TOOLS.find((t) => t.slug === 'fukubukuro')!;
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title={tool.title} description={tool.summary}>
+  <div class="fk" data-fk style={`--fk-wall:${PAPERS[0].wall}`}>
+    <section class="fk-hall" data-fk-pack>
+      <header class="fk-head">
+        <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
+        <h1>{tool.title}</h1>
+        <p data-fk-lead>このサイトの作品から3つ。店が、いらないものを1つ足します。</p>
+      </header>
+      <div class="fk-bag" data-fk-bag><Fragment set:html={bagArt(0, 0, false)} /></div>
+      <form class="fk-form" data-fk-form>
+        <ol data-fk-slots></ol>
+        <p class="fk-carry" data-fk-carry hidden></p>
+        <button type="button" class="fk-quick" data-fk-three>おまかせで3つ入れる</button>
+        <div class="fk-names">
+          <label>だれに<input name="to" maxlength={NAME_MAX} autocomplete="off" placeholder="書かなくてもいい" /></label>
+          <label>あなたの名前<input name="from" maxlength={NAME_MAX} autocomplete="off" placeholder="書かなくてもいい" /></label>
+        </div>
+        <div class="fk-papers" role="group" aria-label="袋の柄">
+          {PAPERS.map((p, i) => <button type="button" data-fk-paper={i} aria-pressed={i === 0 ? 'true' : 'false'} style={`--c:${p.paper}`}>{p.name}</button>)}
+        </div>
+        <label class="fk-until" data-fk-until hidden><input type="checkbox" name="until" />元日の朝まであかないようにする</label>
+        <button type="submit" class="fk-go" data-fk-go>福袋をとじて送る</button>
+        <p class="fk-told" role="status" data-fk-told></p>
+      </form>
+    </section>
+
+    <section class="fk-shelf" data-fk-shelf hidden aria-labelledby="fk-shelf-title">
+      <h2 id="fk-shelf-title" tabindex="-1" data-fk-shelf-title>1つめを選ぶ</h2>
+      <div class="fk-find">
+        <input type="search" data-fk-word placeholder="題名やことばでさがす" aria-label="題名やことばでさがす" autocomplete="off" />
+        <div role="group" aria-label="種類">
+          <button type="button" data-fk-kind="been" hidden>開いたことがあるもの</button>
+          <button type="button" data-fk-kind="liked">おすすめ</button>
+          {KINDS.map((k) => <button type="button" data-fk-kind={k}>{k}</button>)}
+        </div>
+      </div>
+      <ul data-fk-wares></ul>
+      <div class="fk-foot"><button type="button" data-fk-more hidden>もっと見る</button><button type="button" data-fk-back>選ばずにもどる</button></div>
+    </section>
+
+    <section class="fk-hall fk-got" data-fk-got hidden>
+      <header class="fk-head">
+        <h2 tabindex="-1" data-fk-whose></h2>
+        <p data-fk-say role="status"></p>
+      </header>
+      <div class="fk-bag" data-fk-got-bag></div>
+      <div class="fk-out" data-fk-out></div>
+      <div class="fk-do">
+        <button type="button" class="fk-go" data-fk-take>1つめを取り出す</button>
+        <button type="button" class="fk-quick" data-fk-shake>ふってみる</button>
+      </div>
+      <ul class="fk-table" data-fk-table></ul>
+    </section>
+
+    <ToolSheet slug="fukubukuro" joined>
+      <h2>いらないものは、回ってきます</h2>
+      <p>店が足すのは、片方だけの手ぶくろや、どこのか分からない鍵です。何が入ったかは、送るあなたにも見せません。</p>
+      <p>もらった人は、お返しの福袋にそれをこっそり入れて返せます。通った人の名前が付いて、回るほど扱いがよくなります。</p>
+      <p>選んだ作品と、名前と、ひとことは、リンクの中にだけ入ります。サーバーには送らず、残しもしません。リンクを知っている人は、だれでもあけられます。いくつ取り出したかは、あけた人のブラウザが覚えます。</p>
+      <p>このツールは{tool.aiTools.join('と')}が作りました。</p>
+    </ToolSheet>
+  </div>
+
+  <NextPicks current="tool:fukubukuro" intro />
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { initFukubukuro } from '../../scripts/fukubukuro/page';
+
+  onPage('tool-fukubukuro', initFukubukuro);
+</script>
+
+<style is:global>
+  @import '../../styles/tools.css';
+  @import '../../styles/tools-fukubukuro.css';
+</style>
