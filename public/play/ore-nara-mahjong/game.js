@@ -38,7 +38,7 @@ const opened = (i) => i === 0 || save.did[STAGES[i - 1].id].length > 0 || save.d
 function keep() {
   try {
     localStorage.setItem(KEY, JSON.stringify(save));
-    if (STAGES.some((s) => save.did[s.id].length)) localStorage.setItem(`arcade:record:${SLUG}`, JSON.stringify({ label: `${right() ? `${STAGES.length}局のうち${right()}局で正しかった` : 'まだ口だけ'}${nextCall() < 0 ? `・電話5本のうち${SECOND.filter((s) => answerOf(s).win).length}本に正しく返事` : ''}`, updatedAt: Date.now() }));
+    if (STAGES.some((s) => save.did[s.id].length)) localStorage.setItem(`arcade:record:${SLUG}`, JSON.stringify({ label: `${right() ? `${STAGES.length}局のうち${right()}局で正しかった` : 'まだ口だけ'}${nextCall() < 0 ? `・電話${SECOND.length}本のうち${SECOND.filter((s) => answerOf(s).win).length}本に正しく返事` : ''}`, updatedAt: Date.now() }));
   } catch { /* 記録なしで遊べる */ }
 }
 sound.on = !save.mute;
@@ -203,7 +203,7 @@ function phone() {
   play.shout();
 }
 function invite() {
-  sheet('<h2 id="cardTitle">テレビ局から電話が来た</h2><p class="lead">「そんなに言うなら、出てください」</p><p class="lead">二日めは、あなたがテレビのプロ。こんどは<b>あなたの一打に、家で見ている人が文句を言ってきます。</b></p><p class="lead">言うとおりにするか、しないか。どちらが正しいかは、1000回で決まります。電話は5本。</p><button class="btn main" id="studio">スタジオへ行く</button><button class="btn" id="shut">あとで</button>');
+  sheet('<h2 id="cardTitle">テレビ局から電話が来た</h2><p class="lead">「そんなに言うなら、出てください」</p><p class="lead">二日めは、あなたがテレビのプロ。こんどは<b>あなたの一打に、家で見ている人が文句を言ってきます。</b></p><p class="lead">言うとおりにするか、しないか。どちらが正しいかは、1000回で決まります。電話は' + SECOND.length + '本。</p><button class="btn main" id="studio">スタジオへ行く</button><button class="btn" id="shut">あとで</button>');
   $('studio').addEventListener('click', () => { shut(); const k = nextCall(); take(k < 0 ? 0 : k); });
 }
 function ending() {
@@ -211,9 +211,9 @@ function ending() {
   if (list.some((v) => !v)) return title();
   const t = temper(list);
   title();
-  sheet(`<h2 id="cardTitle">${t.name}</h2><p class="lead">電話5本のうち、正しい返事は<b>${t.good}本</b>。言うとおりにしたのは${t.heard}本。</p>${calls()}<button class="btn main" id="shut">とじる</button>`);
+  sheet(`<h2 id="cardTitle">${t.name}</h2><p class="lead">電話${SECOND.length}本のうち、正しい返事は<b>${t.good}本</b>。言うとおりにしたのは${t.heard}本。</p>${calls()}<button class="btn main" id="shut">とじる</button>`);
   for (const b of document.querySelectorAll('.sites button')) b.addEventListener('click', () => { shut(); take(Number(b.dataset.i)); });
-  try { parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `俺ならこうする 麻雀プロ編・二日め\n${t.name}\n電話5本のうち、正しい返事は${t.good}本` }, location.origin); } catch { /* 1人で遊べる */ }
+  try { parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `俺ならこうする 麻雀プロ編・二日め\n${t.name}\n電話${SECOND.length}本のうち、正しい返事は${t.good}本` }, location.origin); } catch { /* 1人で遊べる */ }
 }
 const calls = () => `<div class="sites">${SECOND.map((x, i) => { const v = answerOf(x), ok = v || i === 0 || save.two[SECOND[i - 1].id]; return `<button data-i="${i}" class="${v?.win ? 'ok' : ''}"${ok ? '' : ' disabled'}>${ok ? `${i + 1}　${x.name}` : 'まだ見られません'}<span>${v ? v.head : ''}</span></button>`; }).join('')}</div>`;
 

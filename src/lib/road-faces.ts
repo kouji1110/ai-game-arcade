@@ -12,7 +12,7 @@ export interface Face {
   /** Added to the address of the tool: `?sugu` sends at once, which on these two days makes a Christmas card. */
   ask?: string;
   /** One more thing that belongs to this very day. */
-  more?: { to: 'kane' | 'hatsuhinode'; text: string };
+  more?: { to: 'kane' | 'hatsuhinode' | 'banzuke'; text: string };
   snow?: true;
   /** The sky of New Year's morning, with the sun in it, as long as it is day. */
   sunrise?: true;
@@ -27,7 +27,9 @@ export const FACES: readonly Face[] = [
   { id: 'nenga', from: '2026-12-26', to: '2026-12-30', chip: '元日まであと{days}日', line: NENGA },
   { id: 'omisoka', from: '2026-12-31', to: '2026-12-31', chip: 'きょうは大みそか', line: '今夜0時に着く年賀状を出す', more: { to: 'kane', text: '除夜の鐘をつく' } },
   { id: 'ganjitsu', from: '2027-01-01', to: '2027-01-01', chip: 'あけましておめでとう', line: NENGA, more: { to: 'hatsuhinode', text: '初日の出を2回見る' }, sunrise: true },
-  { id: 'matsunouchi', from: '2027-01-02', to: '2027-01-07', chip: 'まだ間に合います', line: NENGA, sunrise: true },
+  // The days on which a family sits together: one phone for all of them.
+  { id: 'sanganichi', from: '2027-01-02', to: '2027-01-04', chip: 'まだ間に合います', line: NENGA, more: { to: 'banzuke', text: '家族で3番勝負をする' }, sunrise: true },
+  { id: 'matsunouchi', from: '2027-01-05', to: '2027-01-07', chip: 'まだ間に合います', line: NENGA, sunrise: true },
   { id: 'fuyu', from: '2027-01-08', to: '2027-02-28', chip: '歩いているのは、らくがきです', line: 'あなたのらくがきも歩かせる', snow: true, empty: true },
 ];
 /** The face of a day in Japan (YYYY-MM-DD), if the road is there at all. */

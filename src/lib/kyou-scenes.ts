@@ -307,9 +307,28 @@ const bath: Draw = ({ c, shape, disc, line, rect, glow }) => {
   disc(85, -47, 2.5, INK);
 };
 
+/** The end of a very long line: some lie, one falls, few still stand, and behind the last hangs the bell. */
+const dominoes: Draw = ({ c, shape, rect, disc, line }) => {
+  const tile = (x: number, tilt: number, col: string) => {
+    // The foot stays where it is; the head goes to the right.
+    const [sin, cos] = [Math.sin(tilt), Math.cos(tilt)];
+    const at = (dx: number, up: number): [number, number] => [x + dx * cos + up * sin, -9 + dx * sin - up * cos];
+    shape(c(col), [at(-7, 0), at(7, 0), at(7, 84), at(-7, 84)]);
+    shape(c('#ffffff'), [at(-7, 0), at(-3, 0), at(-3, 84), at(-7, 84)]);
+  };
+  line([[44, 0], [44, -158], [98, -158]], c('#7a4a2a'), 9);
+  line([[78, -156], [78, -134]], c('#d8392b'), 6);
+  shape(c('#5f7a5a'), [[62, -134], [94, -134], [100, -76], [56, -76]]);
+  rect(54, -80, 48, 8, c('#47604a'));
+  disc(78, -98, 6, c('#e2a92c'));
+  rect(-100, -9, 200, 9, c('#8a5a34'));
+  const cols = ['#d8392b', '#2d5d8a', '#e2a92c', '#2f7a56'];
+  [[34, 0], [12, 0.12], [-12, 0.5], [-36, 0.86], [-60, 1.1], [-84, 1.24]].forEach(([x, a], i) => tile(x!, a!, cols[i % 4]!));
+};
+
 /** By the words of the programme, so that a new show needs no code to appear; without a picture the town stands alone. */
 const SCENES: readonly [RegExp, Draw][] = [
   [/^町のテレビ/, television], [/音楽会/, concert], [/部長/, tortoise], [/おたより|年賀状/, letters], [/消灯/, lightsOut], [/初日の出/, sunrise], [/もちつき/, mochi], [/獅子舞/, lion], [/鐘/, bell],
-  [/跳ぶ/, jump], [/電話/, phone], [/日記/, diary], [/時計/, clock], [/^小説/, shop], [/2027年|年明け/, world], [/歌/, horns], [/銀行/, notes], [/温泉/, bath],
+  [/^ドミノ/, dominoes], [/跳ぶ/, jump], [/電話/, phone], [/日記/, diary], [/時計/, clock], [/^小説/, shop], [/2027年|年明け/, world], [/歌/, horns], [/銀行/, notes], [/温泉/, bath],
 ];
 export const sceneOf = (title: string): Draw | undefined => SCENES.find(([words]) => words.test(title))?.[1];

@@ -1,16 +1,12 @@
 import { MARGIN, clamp01, ease, lerp, ramp, rand, shotStarts, type Film, type Note, type Pt, type Shot, type View } from './engine';
-import { AMI, AMI_CHILD, AMINATA_FACES, FATHER, FATOU } from './aminata-faces';
+import { AMI, AMI_CHILD, AMINATA_FACES, ENGINEER, FATHER, FATOU, MOTHER, SHOPMAN, SINGER } from './aminata-faces';
 import { withFaces } from './closeup';
 import { type Face, person } from './figures';
 import { trip } from './gait';
 import { TAU, across, arc, box, disc, poly, through, type Ctx } from './kit';
 import { AMINATA_ENTER, AMINATA_MOVES, withMoves, withNear, AMINATA_NEAR } from './moves';
 
-/** One face each, so that people are known again from scene to scene. */
-const MOTHER: Face = { wide: 1.05, jaw: 0.6, eyes: 'narrow', brow: 1.6, nose: 'round', lines: 0.4, stout: 1.12 };
-const SHOPMAN: Face = { wide: 1.1, long: 0.97, jaw: 0.85, eyes: 'dot', brow: 1.6, nose: 'round', beard: 'moustache', stout: 1.22 };
-const ENGINEER: Face = { wide: 0.9, long: 1.08, jaw: 0.5, eyes: 'narrow', nose: 'long', glasses: '#e8dcc0', stout: 0.88 };
-const SINGER: Face = { wide: 1.12, long: 0.94, jaw: 0.35, eyes: 'droop', brow: 0.8, nose: 'round', lines: 0.95, stout: 1.2 };
+/** The others have their faces in aminata-twos.ts, where they are also seen from near. */
 const SAILOR: Face = { wide: 1.04, long: 1.04, jaw: 0.8, eyes: 'narrow', brow: 1.8, nose: 'round', beard: 'stubble', lines: 0.5, stout: 1.1 };
 
 /**

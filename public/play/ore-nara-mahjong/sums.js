@@ -42,7 +42,7 @@ export function answer(stage, key, hear) {
   const head = even ? 'どっちでも同じだった' : hear ? (win ? '聞いてよかった' : '聞かなくてよかった') : win ? 'プロの意地' : '聞けばよかった';
   return { me, them, best: all[0].mean, top: me >= all[0].mean - near(stage), same: false, win, even, head, rival, hear, place: all.findIndex((o) => o.key === key) + 1, of: all.length };
 }
-/** 5本の電話が終わったときの、人がら */
+/** 電話がぜんぶ終わったときの、人がら */
 export function temper(list) {
   const good = list.filter((v) => v.win).length, heard = list.filter((v) => v.hear).length;
   const name = good === list.length ? 'もう、だれも電話してこないプロ' : heard === 0 ? '電話に出ないほうがいいプロ' : heard === list.length ? '電話のとおりに打つプロ' : good * 2 < list.length ? '電話の人のほうがプロ' : '電話の鳴りやまないプロ';

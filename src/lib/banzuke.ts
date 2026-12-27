@@ -19,7 +19,7 @@ export interface Event {
   start: string;
   /** Not for the first bout: people who are not quick may all come away with nothing. */
   later?: true;
-  /** The winning move, all but one of them real ones of sumo. */
+  /** The winning move, all but two of them real ones of sumo. */
   move: string;
   /** The beginning of a ring name. */
   ring: string;
@@ -34,6 +34,9 @@ export const EVENTS: readonly Event[] = [
   { slug: 'atodashi', how: 'じゃんけん。すこしおくれて出せば勝てる。', unit: '人', of: /かちぬきで (\d+)人/, start: 'goRush', later: true, move: '出し投げ', ring: '後出' },
   { slug: 'fukuwarai', how: '目かくしした人に、右！左！と教える。', unit: '点', of: /そっくり (\d+)点/, start: 'go', move: 'はたき込み', ring: '福顔' },
   { slug: 'cake-wa-buji', how: 'ケーキの箱を、ゆらさず持って帰る。', unit: '%', of: /無事の度合い (\d+)%/, start: 'go', move: '寄り倒し', ring: '苺' },
+  { slug: 'ugoitenaimon', how: '鬼になって数え、ふり向いて、うごいた子を押す。', unit: '人', of: /(?:うち |つかまえたのは )(\d+)人/, start: 'go', later: true, move: '押し出し', ring: '達磨' },
+  { slug: 'kagefumi', how: 'まわりの影をふんで、鬼でいる時間を短く。', unit: '秒', low: true, of: /鬼だったのは ([\d.]+)秒/, start: 'go', move: 'けたぐり', ring: '夕影' },
+  { slug: 'yomawari', how: '拍子木で町を起こす。だまるほど遠くまで響く。', unit: '点', of: /の夜 (\d+)点/, start: 'go', move: 'ねこだまし', ring: '夜回' },
 ];
 export const eventOf = (slug: string): Event | undefined => EVENTS.find((e) => e.slug === slug);
 
@@ -42,7 +45,7 @@ export const MOST = 6;
 export const BOUTS = 3;
 export const NAME_MAX = 6;
 /** Names to press, as a family calls one another. */
-export const CALLED = ['お父さん', 'お母さん', 'おじいちゃん', 'おばあちゃん', 'お兄ちゃん', 'お姉ちゃん', '弟', '妹', 'いとこ', 'おじさん', 'おばさん', '友だち'] as const;
+export const CALLED = ['お父さん', 'お母さん', 'おじいちゃん', 'おばあちゃん', 'お兄ちゃん', 'お姉ちゃん', '弟', '妹', '息子', '娘', '姪', '甥', 'いとこ', 'おじさん', 'おばさん', '友だち'] as const;
 export const ME = 'わたし';
 
 export interface Player {

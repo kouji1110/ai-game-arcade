@@ -149,6 +149,7 @@ button {
   }
 }
 #say {
+  text-wrap: balance;
   white-space: pre-line;
   position: absolute;
   z-index: 2;

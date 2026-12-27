@@ -16,9 +16,12 @@ describe('うちの番付', () => {
       atodashi: ['あとだしは、0.2秒まで\nかちぬきで 7人に勝った\n', 7],
       fukuwarai: ['そこじゃない福笑い\n「ねむい」\n弟と・そっくり 64点', 64],
       'cake-wa-buji': ['「ケーキは無事か」 いちごのショートケーキ\nほぼ無事（無事の度合い 90%）', 90],
+      ugoitenaimon: ['うごいてないもん「はじめの夕方」\n7人のうち 4人 つかまえた', 4],
+      kagefumi: ['影ふみ「1日め」\n鬼だったのは 21秒\nにげきった・6m先の影を ふんだ', 21],
+      yomawari: ['夜回り 12月25日の夜 850点（朝まで回った）\nいちばん長くだまったのは7.1秒。', 850],
     };
     // The words the pattern leans on stand in the source of the game: change both together.
-    const words: Record<string, string> = { 'poi-ichimai': '1枚で、${n}匹', 'juubyou-damatte': 'ずれは合わせて${show(total)}秒', 'mochi-wo-kaesu': 'もちが ${n}cm', takoage: '」 ${ended.score}点', 'shikisha-kame': '歌声${points}点', atodashi: 'かちぬきで ${title}', fukuwarai: 'そっくり ${result.score}点', 'cake-wa-buji': '無事の度合い ${res.score}%' };
+    const words: Record<string, string> = { 'poi-ichimai': '1枚で、${n}匹', 'juubyou-damatte': 'ずれは合わせて${show(total)}秒', 'mochi-wo-kaesu': 'もちが ${n}cm', takoage: '」 ${ended.score}点', 'shikisha-kame': '歌声${points}点', atodashi: 'かちぬきで ${title}', fukuwarai: 'そっくり ${result.score}点', 'cake-wa-buji': '無事の度合い ${res.score}%', ugoitenaimon: '人のうち ${n}人', kagefumi: '鬼だったのは ${s}秒', yomawari: 'の夜 ${score}点' };
     for (const e of EVENTS) {
       const [text, n] = said[e.slug]!;
       expect(gotOf({ type: 'arcade:result', slug: e.slug, text }, e.slug), e.slug).toBe(n);
@@ -29,6 +32,8 @@ describe('うちの番付', () => {
     }
     expect(gotOf({ type: 'arcade:result', slug: 'takoage', text: said['takoage']![0] }, 'poi-ichimai')).toBeNull();
     expect(gotOf(null, 'poi-ichimai')).toBeNull();
+    // Touched before anybody was caught is a number as well.
+    expect(gotOf({ type: 'arcade:result', slug: 'ugoitenaimon', text: 'うごいてないもん「はじめの夕方」\nミオに タッチされた（つかまえたのは 0人）' }, 'ugoitenaimon')).toBe(0);
   });
 
   it('gives a white star for everybody one has beaten, and a small child half as much again', () => {
@@ -57,7 +62,7 @@ describe('うちの番付', () => {
     expect(turnOrder(contest([poi(1, 5, 9)]))).toEqual([2, 1, 0]);
     expect(offers(c)).toHaveLength(3);
     expect(offers(c).map((e) => e.slug)).not.toContain('poi-ichimai');
-    for (let seed = 1; seed < 60; seed++) expect(offers({ ...contest([]), seed }).map((e) => e.slug)).not.toContain('atodashi');
+    for (let seed = 1; seed < 60; seed++) expect(offers({ ...contest([]), seed }).every((e) => !e.later)).toBe(true);
     c.bouts.push({ slug: 'takoage', got: [] });
     expect(next(c)).toBe(0);
     c.bouts[1]!.got[0] = 50;

@@ -1,19 +1,16 @@
 import { MARGIN, clamp01, lerp, ramp, rand } from './engine';
 import { closeup, sideways, fill, near, type Faces } from './closeup';
-import type { Face } from './figures';
 import { box, disc, poly } from './kit';
+import { AMI, AMI_CHILD, AMINATA_TWOS, FATHER, FATOU } from './aminata-twos';
 
-/** One face each, small and large, so that people are known again. */
-export const AMI_CHILD: Face = { wide: 1.03, jaw: 0.3, eyes: 'round', nose: 'round' };
-export const AMI: Face = { wide: 0.98, long: 1.03, jaw: 0.25, eyes: 'round', brow: 1.2, nose: 'round', stout: 0.96 };
-export const FATHER: Face = { wide: 0.92, long: 1.1, jaw: 0.75, eyes: 'droop', brow: 1.7, nose: 'long', beard: 'full', lines: 0.7 };
-export const FATOU: Face = { wide: 1.08, long: 0.96, jaw: 0.45, eyes: 'dot', brow: 1.5, nose: 'small' };
+export { AMI, AMI_CHILD, ENGINEER, FATHER, FATOU, MOTHER, SHOPMAN, SINGER } from './aminata-twos';
 
 /** The voice in the score of `hum` begins here (HUM_AT in aminata.ts is 2.4). */
 const NOTE = 0.54;
 
 /** The faces of Aminata's film seen close: somebody hears something, five times. By the id of the shot. */
 export const AMINATA_FACES: Faces = {
+  ...AMINATA_TWOS,
   // The moon is on her face, and she is waiting for it to say something.
   moon: [{ from: 3.3, to: 5.4, draw: (ctx, t, k, v) => {
     fill(ctx, v, '#0d1436');

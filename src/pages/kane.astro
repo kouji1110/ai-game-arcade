@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { DESIRES, STROKES } from '../lib/kane';
-import { storyPath } from '../lib/paths';
+import { artworkPath, storyPath } from '../lib/paths';
 
 const base = import.meta.env.BASE_URL;
 
@@ -144,7 +144,7 @@ const row = Array.from({ length: 8 }, (_, i) => ({
         <div>
           <p>前の人がついた続きから始まり、108回になると残ったものを書きのこして、また1回目にもどります。何回ついてもかまいません。</p>
           <p>サーバーに残すのは「どの煩悩を手ばなしたか、持っておいたか」と時刻だけです。</p>
-          <p class="kn-links"><a class="btn" href={storyPath(base, 'mikan-ga-hitotsu')}>この鐘つき堂の話「みかんが一つ足りない」を読む</a></p>
+          <p class="kn-links"><a class="btn" href={storyPath(base, 'mikan-ga-hitotsu')}>この鐘つき堂の話「みかんが一つ足りない」を読む</a><a class="btn" href={artworkPath(base, 'domino')}>0時ちょうどに鐘を鳴らすドミノの列を見る</a></p>
         </div>
       </div>
     </section>

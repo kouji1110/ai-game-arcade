@@ -10,7 +10,7 @@ import { FACES, chipOf, faceOf } from '../lib/road-faces';
 const base = import.meta.env.BASE_URL;
 const day = jstDay(new Date());
 const now = faceOf(day) ?? FACES[0]!;
-const more = { kane: joinBase(base, 'kane/'), hatsuhinode: toolPath(base, 'hatsuhinode') };
+const more = { kane: joinBase(base, 'kane/'), hatsuhinode: toolPath(base, 'hatsuhinode'), banzuke: joinBase(base, 'games/banzuke/') };
 ---
 
 <div class="road" data-road={joinBase(base, 'play/rakugaki-aruku/nenga-home.js')}>

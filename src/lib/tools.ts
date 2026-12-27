@@ -338,6 +338,10 @@ const GROUPS: readonly { title: string; slugs: readonly string[]; newYear?: bool
   { title: '出かける前と、時間のことに', slugs: ['kagi', 'riseki', 'harigami', 'gyakusan', 'koe-no-jikan', 'kiriban'] },
 ];
 
+/** 年が明けたら用のすむ道具。元日から、組のいちばん後ろへ下がる（トップに出るのは、はじめの4つ）。 */
+const BEFORE_MIDNIGHT: readonly string[] = ['reiji', 'jikka-shiori'];
+const isOver = (slug: string, day: string) => day >= '2027-01-01' && day <= '2027-01-07' && BEFORE_MIDNIGHT.includes(slug);
+
 /** 使うときごとにまとめたツール。年末年始のものは、12月から1月7日までだけ先頭に出す。`day` は日本の日付 YYYY-MM-DD。 */
 export function toolGroups(day: string, tools: readonly Tool[] = TOOLS): ToolGroup[] {
   const open = publishedTools(tools);
@@ -345,7 +349,7 @@ export function toolGroups(day: string, tools: readonly Tool[] = TOOLS): ToolGro
   const groups = GROUPS.map(({ title, slugs, newYear }) => ({
     title,
     rank: newYear ? (season ? 0 : 2) : 1,
-    tools: slugs.flatMap((slug) => open.filter((t) => t.slug === slug)),
+    tools: slugs.toSorted((a, b) => Number(isOver(a, day)) - Number(isOver(b, day))).flatMap((slug) => open.filter((t) => t.slug === slug)),
   }));
   const rest = open.filter((t) => !GROUPS.some((g) => g.slugs.includes(t.slug)));
   return [...groups, { title: 'ほかの道具', rank: 3, tools: rest }]

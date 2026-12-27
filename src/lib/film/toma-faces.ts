@@ -1,5 +1,6 @@
 import { MARGIN, clamp01, lerp, ramp, type Close, type View } from './engine';
 import { closeup, sideways, fill, near } from './closeup';
+import { TOMA_TWOS } from './toma-twos';
 import { box, disc, poly, type Ctx } from './kit';
 import { DARKSEA, FOAM, LOOKS, NIGHT, PAPER, number, octopus, surface, water } from './toma-props';
 import { swell } from './ravi-props';
@@ -8,20 +9,21 @@ const side = (v: View) => -v.hw - MARGIN;
 /** The post as near as the knife is, with the water at its true height. */
 function grain(ctx: Ctx) { box(ctx, -230, -900, 460, 2400, 0, '#8a5f3d'); box(ctx, 90, -900, 140, 2400, 0, 'rgba(40,20,20,0.22)'); for (let i = 0; i < 9; i++) box(ctx, -200 + i * 43, -900 + (i % 4) * 210, 7, 900, 3, 'rgba(40,20,20,0.16)'); }
 
-/** The faces of Toma's film, by the id of the shot; and what is seen down the pipe, on the post, on the envelope. */
+/** The faces of Toma's film, by the id of the shot; what is seen down the pipe, on the post, on the envelope; and the scenes with two people (toma-twos.ts). */
 export const TOMA_FACES: Readonly<Record<string, readonly Close[]>> = {
+  born: TOMA_TWOS.born!, hill: TOMA_TWOS.hill!, same: TOMA_TWOS.same!,
   // She listens to what is under the floor.
   flood: [{ from: 4, to: 5.9, draw: (ctx, t, k, v) => {
     fill(ctx, v, '#c98f55'); box(ctx, side(v), -v.hh - MARGIN, 4000, v.hh + MARGIN - 300, 0, '#8b5a3d');
     sideways(ctx, { ...LOOKS.mother, x: 0, y: 0, s: near(k, 2.6, 2.8), turn: 0.08, tip: 0.25, gaze: [lerp(0.1, 0.5, ramp(t, 4.6, 4.8)), 0.85], smile: -0.35, worry: 0.7, tone: '#5a3a2a', dim: 0.1, lit: 1, t: 2 });
   } }],
-  stars: [{ from: 5.6, to: 7.6, draw: (ctx, t, k, v) => {
+  stars: [...TOMA_TWOS.stars!, { from: 5.6, to: 7.6, draw: (ctx, t, k, v) => {
     fill(ctx, v, '#1d3a5e'); for (let i = 0; i < 26; i++) disc(ctx, Math.sin(i * 7.3) * 900, Math.cos(i * 4.1) * 420 - 60, 3 + (i % 3), 'rgba(228,240,238,0.5)');
     // Three fingers for three names: his lips go over them again.
     const i = Math.min(2, Math.floor((t - 5.7) / 0.55));
     closeup(ctx, { ...LOOKS.boy, grown: 0.16, x: 0, y: 10, s: near(k, 2.7, 2.85), turn: 0.06, tip: -0.7, gaze: [[-0.7, 0.1, 0.8][Math.max(0, i)]!, -0.75], sing: 0.1 + 0.22 * Math.abs(Math.sin((t - 5.7) * 5.7)), smile: 0.4, worry: 0.15, tone: NIGHT, dim: 0.2, lit: 1, t: 2 });
   } }],
-  why: [{ from: 5.4, to: 7.4, draw: (ctx, t, k, v) => {
+  why: [...TOMA_TWOS.why!, { from: 5.4, to: 7.4, draw: (ctx, t, k, v) => {
     fill(ctx, v, '#e2bd8d'); box(ctx, -760, -500, 330, 420, 0, '#f3ead6'); box(ctx, -740, -480, 290, 380, 0, '#8fb3bf'); const got = ramp(t, 6.1, 6.3);
     sideways(ctx, { ...LOOKS.father, robe: '#eef1ec', trim: '#8fb0b6', x: 0, y: -10, s: near(k, 2.55, 2.75), turn: lerp(0.14, 0.02, got), tip: lerp(0, 0.35, got), gaze: [lerp(0.7, -0.5, got), lerp(0, 0.6, got)], smile: lerp(-0.1, 0.9, ramp(t, 6.4, 6.9)), worry: lerp(0.1, 0.4, got), lit: 1, t: 2 });
   } }],
@@ -60,7 +62,7 @@ export const TOMA_FACES: Readonly<Record<string, readonly Close[]>> = {
     fill(ctx, v, '#ecd9b7'); box(ctx, 330, -v.hh - MARGIN, 900, 3000, 0, '#a7d3d6'); const got = ramp(t, 7.1, 7.3);
     closeup(ctx, { ...LOOKS.late, x: 0, y: -10, s: near(k, 2.55, 2.75), turn: -0.1, tip: lerp(0, -0.1, got), gaze: [lerp(-0.7, 0.1, got), lerp(0.1, -0.2, got)], shut: t > 7 && t < 7.13 ? 1 : 0, sing: 0.14 * got, worry: lerp(0.5, 0.2, got), smile: lerp(-0.2, 0.5, ramp(t, 7.6, 8.2)), lit: 1, t: 2 });
   } }],
-  envelope: [{ from: 5, to: 7.4, draw: (ctx, t, k, v) => {
+  envelope: [...TOMA_TWOS.envelope!, { from: 5, to: 7.4, draw: (ctx, t, k, v) => {
     fill(ctx, v, '#8fd0cb'); const f = surface(150, t, 12); water(ctx, v, f, '#2f9c9a', 1, 1); const got = ramp(t, 5.9, 6.05); const laugh = ramp(t, 6.7, 7.1);
     closeup(ctx, { ...LOOKS.old, x: 0, y: -10, s: near(k, 2.6, 2.8), turn: 0.04, tip: lerp(0.6, 0.1, got), gaze: [lerp(-0.4 + 0.8 * clamp01((t - 5.1) / 0.7), 0.3, got), lerp(0.85, -0.1, got)], sing: 0.14 * got * (1 - laugh), worry: lerp(0.2, 0.75, got), smile: lerp(-0.1, 0.7, laugh), lit: -1, t: 2 });
   } }],

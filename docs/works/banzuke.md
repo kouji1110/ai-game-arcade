@@ -2,7 +2,7 @@
 
 - Two to six people, one phone, three games: `src/lib/banzuke.ts` (rules, names), `banzuke-draw.ts` (the sheet), `src/scripts/banzuke.ts`, `banzuke.css`. A page like アルバム, not a game of the list: it only uses games that are there.
 - Every turn opens `/games/banzuke/<slug>.html` (`[game].html.ts`): the game's own page with a `localStorage` that is empty and forgets. So all begin on the same step with the first hints, and the records of the phone's owner stay as they were. Never let a turn open `/play/<slug>/`.
-- Taps of a quick game go on after its end: the frame goes deaf with the result and 「つぎは」 answers 0.7 s after it came. あとだし is never offered first (`later`): three slow people all had 0.
+- Taps of a quick game go on after its end: the frame goes deaf with the result and 「つぎは」 answers 0.7 s after it came. あとだし and うごいてないもん are never offered first (`later`): three slow people all had 0.
 - A game may join (`EVENTS`) when its first round takes under about two minutes, says one number in its `arcade:result` text, and starts with one button from an empty save. `tests/banzuke.test.ts` holds the words of each text; the winning move is a real one of sumo that is also a joke about the game. After a new word: `node scripts/ts.mjs scripts/banzuke-font.mjs`.
 - A white star for everybody one has beaten in a bout. Equal stars: who beat whom, then who led a bout; still equal means the same rank, and that is said as it is.
 - The last one chooses the next game, the leader plays first (the others learn by looking on). 「1.5倍」 is for small children.

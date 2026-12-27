@@ -424,6 +424,9 @@ button.bz-flag {
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   background: var(--cloth);
   color: #ffffff;
+  /* Somebody in a hurry presses twice, and the name stood in a blue box. */
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .bz-turn {

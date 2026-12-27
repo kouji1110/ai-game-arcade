@@ -230,6 +230,8 @@ export function showsOf(ymd: string, guide: Guide, today = nowIn(Date.now()).ymd
   if (FULL_MOONS.includes(ymd)) out.push({ min: at(17), len: 420, ch: 'sky', title: '今夜は満月', note: 'これは、ほんとうの空の話。晴れていたら、外で', pick: true, pic: 'moon' });
   if (ymd === '2026-12-30') out.push({ min: at(9), len: 360, ch: 'sky', title: '銀行の窓口は、年内はこの日まで', note: 'お年玉の新札は何枚いる？', href: `${base}tools/otoshidama/`, pick: true, pic: 'bank' });
   if (ymd === '2026-12-31') out.push({ min: at(23, 45), len: 15, ch: 'play', title: 'みんなでつく除夜の鐘', note: '1人1回から。あなたの1回で、だれかの煩悩が消える', href: `${base}kane/`, pick: true, pic: 'bell' });
+  // The last of the 1,036,800 falls with the year (public/art/domino/line.js).
+  if (ymd === '2026-12-31') out.push({ min: at(23, 30), len: 30, ch: 'sky', title: 'ドミノの列が、終わりに近づく', note: '4日間たおれつづけた103万6800枚。さいごの1枚が、0時ちょうどに鐘を鳴らす', href: `${base}gallery/domino/`, mark: '終' });
   // The road at the top of the home page (toshikoshi.ts).
   if (ymd === '2026-12-31') out.push({ min: at(23, 59), len: 1, ch: 'play', title: '町ごと跳ぶ', note: '年が変わる瞬間、だれも地球にいないように。トップの雪の道で', href: base, pick: true, mark: '生' });
   // Kiritimati turns at 19:00 Japan time (orderOf in shinnen.ts).
