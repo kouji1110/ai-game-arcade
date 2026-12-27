@@ -3,6 +3,7 @@
  * phrases (Safari does not), so longer titles say it here; the others turn after their commas only.
  */
 const TURNS: readonly string[] = [
+  '石けんは|止まれない',
   '親指で|犯人が|見えない',
   '現場の|森さん、|とんで！',
   'この床は|すべる|ことにします',
