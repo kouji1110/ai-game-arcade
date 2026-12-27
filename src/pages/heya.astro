@@ -65,6 +65,19 @@ const week = weekOf(jstDay(new Date()));
       <button class="hy-cord" type="button" data-hy-lamp aria-pressed="false"><i aria-hidden="true"></i><span>電気を消す</span></button>
     </header>
 
+    <section class="hy-kanji hk-friend" id="k" data-hy-friend tabindex="-1" hidden aria-labelledby="hk-friend-t">
+      <div class="hk-end">
+        <b class="hk-paper" data-hk-paper></b>
+        <div>
+          <h2 id="hk-friend-t">友だちの<span class="num" data-hk-year></span>年の漢字</h2>
+          <p class="hk-won" data-hk-won></p>
+          <p class="hk-why" data-hk-why></p>
+          <p class="hk-rest">町の人が字を持ってきて、カメの部長が決めました。<span data-hk-then></span></p>
+          <button type="button" class="btn hk-lamp" data-hk-mine>わたしの漢字も決めてもらう</button>
+        </div>
+      </div>
+    </section>
+
     <section class="hy-kanji" id="kanji" data-hy-kanji hidden aria-labelledby="hy-kanji-t">
       <h2 id="hy-kanji-t"><span class="num" data-hk-year></span>年の、あなたの漢字</h2>
       <div data-hk-vote>
@@ -81,7 +94,11 @@ const week = weekOf(jstDay(new Date()));
           <p class="hk-won" data-hk-won></p>
           <p class="hk-why" data-hk-why></p>
           <p class="hk-rest" data-hk-rest></p>
-          <button type="button" class="btn hk-lamp" data-hk-send>画像を保存</button>
+          <div class="hk-two" data-hk-two hidden>
+            <p class="hk-word"><b data-hk-word></b><span data-hk-yomi></span></p>
+            <p data-hk-means></p>
+          </div>
+          <p class="hk-buttons"><button type="button" class="btn hk-lamp" data-hk-link>友だちに送る</button><button type="button" class="btn hk-lamp hk-second" data-hk-send>画像を保存</button></p>
           <p data-hk-sent role="status"></p>
         </div>
       </div>

@@ -17,6 +17,10 @@ import {
  * answers, and seven at the end.
  */
 const wide = (v: View) => v.hw + MARGIN;
+/** 1 between two moments, with soft edges. */
+const amid = (t: number, a: number, b: number, edge = 0.35) => ramp(t, a, a + edge) * (1 - ramp(t, b, b + edge));
+const from = (a: Pt, b: Pt, k: number): Pt => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+const chat = (t: number, a: number, b: number, pace = 6) => (t > a && t < b ? Math.abs(Math.sin((t - a) * pace)) * 0.6 : 0);
 /** Something hanging between two nails. */
 const slack = (x: number, y: number, half: number, sag: number, t: number) => {
   const k = (x + half) / (half * 2);
@@ -93,6 +97,8 @@ const plugs = (t: number) => {
   const [a, b] = [HOLES[i % HOLES.length], HOLES[(i + 1) % HOLES.length]];
   return a.map((p, j) => lerp(p, b[j], m) + (j % 2 ? Math.sin(m * Math.PI) * 60 : 0)) as [number, number, number, number];
 };
+/** When her father breaks off, seconds into the wedding. */
+const STOPS = 6;
 const HAT: Pick<Figure, 'headphones'> = { headphones: true };
 /** The young man with the brother's old number: an orange striped jumper, so that he is known again. */
 const EMILIO = { skin: '#bd8560', robe: '#e2702c', trim: '#fff4dc', pattern: 'bands', head: 'short', hair: '#1d1716', cut: 'trousers', look: { wide: 0.9, long: 1.08, jaw: 0.3, nose: 'long', eyes: 'droop', brow: 2, beard: 'stubble', stout: 0.9 } } as const;
@@ -113,15 +119,17 @@ function eightOClock(ctx: Ctx, x: number, y: number, r: number, minutes = 0) {
   }
 }
 /** Emilio in his window, the receiver at his ear once `holding`. */
-function emilio(ctx: Ctx, t: number, holding: boolean, minutes: number, talking = 0) {
+function emilio(ctx: Ctx, t: number, holding: boolean, minutes: number, talking = 0, act: Partial<Figure> = {}) {
   eightOClock(ctx, HIS.x + 202, HIS.y + 48, 30, minutes);
-  person(ctx, { ...EMILIO, x: HIS.x + 125, y: HIS.y + 500, h: 420, face: -1, near: holding ? [-1, -86] : [12, -52], call: holding, sing: talking, smile: 0.3, t });
+  person(ctx, { ...EMILIO, x: HIS.x + 125, y: HIS.y + 500, h: 420, face: -1, near: holding ? [-1, -86] : [12, -52], call: holding, sing: talking, smile: 0.3, t, ...act });
 }
 const MARTINA_10 = { ...LOOKS.martina, grown: 0.4 } as const;
 
 /** The two windows of the evening calls: hers on the left, her brother's on the right. */
 const HOME = { x: -440, y: -250, w: 250, h: 330 };
 const HIS = { x: 190, y: -250, w: 250, h: 330 };
+/** She at her window with the receiver, doing something else with the rest of herself. */
+const listening = (ctx: Ctx, t: number, act: Partial<Figure>) => person(ctx, { ...LOOKS.old, x: HOME.x + 105, y: HOME.y + 480, h: 400, face: 1, near: [-1, -85], call: true, nod: 0.04, smile: 0.2, t, ...act });
 const between = (id: 'dark' | 'eight' | 'thursday' | undefined) => (t: number, v: View): Pt[] => {
   const mid = Array.from({ length: 81 }, (_, i) => {
     const x = lerp(-160, 160, i / 80);
@@ -135,9 +143,7 @@ function twoWindows(ctx: Ctx, t: number, a: number, v: View, hers: string, his: 
   // Two houses at the two ends of the town, with the low roofs between.
   city(ctx, v, a, 180, '#1b2d4b', (n) => (n < 0.12 ? 0.6 : 0), 110, 9);
   for (const w of [HOME, HIS]) box(ctx, w.x - 60, w.y - 90, w.w + 120, 700, 0, w === HOME ? '#6d5a4c' : theirs.wall);
-  pane(ctx, HOME.x, HOME.y, HOME.w, HOME.h, hers, DARKWOOD, her ?? (() => {
-    person(ctx, { ...LOOKS.old, x: HOME.x + 105, y: HOME.y + 480, h: 400, face: 1, near: [-1, -85], call: true, nod: 0.04, smile: 0.2, t });
-  }));
+  pane(ctx, HOME.x, HOME.y, HOME.w, HOME.h, hers, DARKWOOD, her ?? (() => listening(ctx, t, {})));
   pane(ctx, HIS.x, HIS.y, HIS.w, HIS.h, his, theirs.frame, him);
 }
 const held = (ctx: Ctx, x: number, y: number, side: 1 | -1) => {
@@ -187,8 +193,15 @@ function seventh(ctx: Ctx, a: number, total: number) {
   ctx.arc((6 - (total - 1) / 2) * 40, -330, 21, 0, TAU);
   ctx.stroke();
 }
+/** When the two bells of the open telephone are struck. */
+const TAPS = [4.9, 6.5] as const;
+/** When it rings again, put together by Martina. */
+const RANG = 7.2;
 /** When the seventh ring is picked up, seconds into its scene. */
 const answered = (id: 'eight' | 'thursday') => RINGS[id].from + RINGS[id].gap * 6 + 0.4;
+
+/** Her brother puts on the light and sets out for the telephone. It takes him three rings. */
+const COMES = RINGS.eight.from + RINGS.eight.gap * 3.4;
 
 const shots: Shot[] = [
   {
@@ -335,13 +348,20 @@ const shots: Shot[] = [
         const y = -300 + Math.abs(Math.sin(x / 105)) * 62 + Math.sin(t + x / 200) * 4;
         ctx.globalAlpha = a * 0.25; disc(ctx, x, y + 14, 26, LAMP); ctx.globalAlpha = a; disc(ctx, x, y + 14, 9, '#fff0c4');
       }
-      const singing = t > 2 && t < 8.4 ? Math.abs(Math.sin(t * 3.1)) * 0.9 : 0;
-      person(ctx, { ...LOOKS.tito, look: { wide: 0.92, long: 1.1, jaw: 0.8, nose: 'hook', eyes: 'narrow', brow: 1.9 }, hair: '#2a1d1a', head: 'short', x: -400, y: 262, h: 390, face: 1, robe: '#2d2b36', trim: CREAM, near: [12, -46], smile: 0.8, t: t + 2 });
-      person(ctx, { ...LOOKS.rosa, look: { wide: 1.02, jaw: 0.1, eyes: 'round', brow: 0.7 }, x: -290, y: 266, h: 372, face: 1, robe: '#fbf6ea', trim: '#e3d6bd', head: 'bob', near: [14, -50], smile: 0.9, t: t + 1 });
-      person(ctx, { ...LOOKS.rosa, x: 400, y: 262, h: 372, face: -1, near: [14, -52], far: [16, -52], nod: 0.05, smile: 0.5, t: t + 3 });
-      person(ctx, { ...LOOKS.young, x: 285, y: 266, h: 378, face: -1, robe: '#c98a2e', near: [10, -50], smile: 0.3, t });
-      box(ctx, -62, 226, 124, 44, 4, DARKWOOD);
-      person(ctx, { ...LOOKS.meo, head: 'short', robe: '#f4ecd8', x: 0, y: 228, h: 400, face: 1, near: [25, -64 + Math.sin(t * 1.5) * 4], far: [22, -56], nod: -0.16 + Math.sin(t * 1.5) * 0.04, sing: singing, shut: t > 2.4 ? 1 : 0, t });
+      // In the middle of the second verse he stops, and sits down. Nobody knows how it goes on.
+      const singing = t > 1.9 && t < STOPS ? 0.25 + Math.abs(Math.sin(t * 5.4)) * 0.75 : 0;
+      const hush = ramp(t, STOPS + 0.2, STOPS + 0.8);
+      const down = ramp(t, STOPS + 0.25, STOPS + 0.75);
+      const sway = Math.sin(t * 3.6) * (1 - hush);
+      person(ctx, { ...LOOKS.tito, look: { wide: 0.92, long: 1.1, jaw: 0.8, nose: 'hook', eyes: 'narrow', brow: 1.9 }, hair: '#2a1d1a', head: 'short', x: -400, y: 262, h: 390, face: 1, robe: '#2d2b36', trim: CREAM, near: from([20, -54 - Math.abs(sway) * 8], [8, -46], hush), lean: sway * 0.07 + hush * 0.12, smile: lerp(0.8, -0.2, hush), t: t + 2 });
+      person(ctx, { ...LOOKS.rosa, look: { wide: 1.02, jaw: 0.1, eyes: 'round', brow: 0.7 }, x: -290, y: 266, h: 372, face: 1, robe: '#fbf6ea', trim: '#e3d6bd', head: 'bob', near: from([18, -58 - Math.abs(sway) * 8], [7, -84], hush), lean: sway * 0.09, smile: lerp(0.9, 0, hush), t: t + 1 });
+      person(ctx, { ...LOOKS.rosa, x: 400, y: 262, h: 372, face: -1, near: from([14, -52], [9, -82], hush), far: [16, -52], nod: 0.05 + 0.12 * hush, lean: sway * 0.04, smile: lerp(0.5, -0.4, hush), t: t + 3 });
+      const go = trip(t, [7.1, 8], [285, 190], 378, 8);
+      person(ctx, { ...LOOKS.young, ...go, stride: 8, y: 266, h: 378, face: -1, robe: '#c98a2e', near: from([10, -50], [24, -58], ramp(t, 7.4, 8.1)), nod: -0.08, smile: lerp(0.3, -0.2, hush), t });
+      box(ctx, -62, 226, 124, 44, 4, '#d08a3c');
+      const wave = Math.sin(t * 1.9);
+      const arms = down > 0 ? { near: from([25, -66], [15, -34], down), far: from([22, -70], [17, -32], down) } : { near: [24, -70 - wave * 16] as Pt, far: [22, -72 + wave * 14] as Pt };
+      person(ctx, { ...LOOKS.meo, head: 'short', robe: '#f4ecd8', x: 0, y: 228, h: 400, face: 1, ...arms, ...(down < 1 ? { rise: 1 - down } : { sit: true, chair: 11 }), lean: down < 1 ? wave * 0.05 : 0.1, nod: lerp(-0.18 + wave * 0.05, 0.36, hush), sing: singing, shut: t > 2.4 && t < STOPS ? 1 : 0, smile: -0.3 * hush, t });
     },
   },
   {
@@ -382,8 +402,21 @@ const shots: Shot[] = [
     line: (t, v) => bench(ramp(t, 1.4, 4.6), v),
     under: (ctx, t, a, v) => {
       ctx.globalAlpha = a; lampOver(ctx, v);
-      behind(ctx, 150, { ...LOOKS.alberto, x: -400, y: 0, h: 470, face: 1, near: [24, -60 + Math.sin(t * 3) * 1.5], far: [28, -56], nod: 0.24, smile: 0.3, t });
-      behind(ctx, 150, { ...LOOKS.young, x: 405, y: 0, h: 440, face: -1, near: [10, -78], lean: lerp(0.02, 0.12, ramp(t, 3, 5)), nod: 0.2, smile: 0.4, t });
+      // He strikes one of the bells she has heard all those nights: she starts, comes nearer, and strikes the other.
+      const [one, two] = TAPS;
+      const hit = (at: number) => amid(t, at - 0.45, at, 0.3);
+      const work: Pt = [24, -60 + Math.sin(t * 3) * 1.5];
+      const his = from(work, [30, -76 + (t > one ? -5 : 0)], hit(one));
+      behind(ctx, 150, { ...LOOKS.alberto, x: -400, y: 0, h: 470, face: 1, near: his, far: [28, -56], lean: hit(one) * 0.06, nod: lerp(0.24, -0.06, ramp(t, two, two + 0.4)), smile: lerp(0.3, 1, ramp(t, two, two + 0.4)), hold: () => { ctx.save(); ctx.translate(-400 + his[0] * 4.7, 150 + 470 * 0.44 + his[1] * 4.7); ctx.rotate(-0.25); box(ctx, -12, -6, 30, 12, 5, RED); box(ctx, 16, -2.5, 34, 5, 1, STEEL); ctx.restore(); }, t });
+      const start = amid(t, one, one + 0.45, 0.12);
+      const nearer = ramp(t, one + 0.7, one + 1.2);
+      behind(ctx, 150, { ...LOOKS.young, x: 405 + start * 16 - nearer * 26, y: 0, h: 440, face: -1, near: from([10, -78], [31, -70 + (t > two ? 4 : 0)], hit(two)), far: start > 0.05 ? [16, -88] : undefined, lean: lerp(0.02, 0.2, nearer) - start * 0.16, nod: 0.2 - start * 0.3, sing: start * 0.6, smile: lerp(0.1, 0.9, ramp(t, two, two + 0.4)), t });
+      for (const [at, x] of [[one, -238], [two, 238]] as const) {
+        const k = (t - at) / 0.8;
+        if (k < 0 || k > 1) continue;
+        ctx.globalAlpha = a * (1 - k); ctx.strokeStyle = CORD; ctx.lineWidth = 5;
+        for (const turn of [-1, 1]) for (const r of [44, 62]) { ctx.beginPath(); ctx.arc(x, 30, r + k * 22, -Math.PI / 2 + turn * 0.75 - 0.35, -Math.PI / 2 + turn * 0.75 + 0.35); ctx.stroke(); }
+      }
       ctx.globalAlpha = a; table(ctx, v, 150);
     },
     over: (ctx, t, a) => { ctx.globalAlpha = a; phone(ctx, 0, 176, 1.18, { apart: ramp(t, 1.4, 4.6) }); },
@@ -426,9 +459,15 @@ const shots: Shot[] = [
     under: (ctx, t, a, v) => {
       ctx.globalAlpha = a;
       pane(ctx, -105, -400, 210, 200, '#cfe3e6', GREEN, () => bars(ctx, -105, -400, 210, 200, GREEN));
-      const busy = (k: number): Pt => [20 + Math.sin(t * 5 + k) * 5, -34 + Math.cos(t * 4 + k) * 2];
-      behind(ctx, 96, { skin: '#d6a07a', robe: '#4f86a0', trim: CREAM, head: 'short', hair: '#3a2620', cut: 'trousers', grown: 0.4, x: -345, y: 0, h: 380, face: 1, near: busy(0), nod: 0.26 + Math.sin(t * 0.9) * 0.1, smile: 0.5, t });
-      behind(ctx, 96, { skin: '#cc946d', robe: '#d99a3c', trim: CREAM, head: 'short', hair: '#171214', cut: 'trousers', grown: 0.4, x: 345, y: 0, h: 365, face: -1, near: busy(2), nod: 0.26 + Math.sin(t * 1.1 + 2) * 0.1, smile: 0.8, t: t + 2 });
+      // Both measure the ship with a pencil at arm's length. Then one wants to see how far the other is.
+      const spy = amid(t, 3.3, 4.7, 0.4);
+      const measure = (k: number) => amid(t, 1.5 + k, 2.7 + k, 0.3);
+      const kid = (f: Pick<Figure, 'skin' | 'robe' | 'hair'>, side: 1 | -1, x: number, h: number, k: number, act: Partial<Figure>) => {
+        const hand = from([20 + Math.sin(t * 5 + k) * 5, -38 + Math.cos(t * 4 + k) * 2], [27, -70], measure(k));
+        behind(ctx, 96, { ...f, trim: CREAM, head: 'short', cut: 'trousers', grown: 0.4, x, y: 0, h, face: side, near: hand, hold: () => { ctx.save(); ctx.translate(x + side * hand[0] * (h / 100), 96 + h * 0.44 + hand[1] * (h / 100)); box(ctx, -4, -46, 8, 52, 2, CORD); ctx.restore(); }, nod: lerp(0.3, -0.04, measure(k)), shut: measure(k) > 0.9 ? 0.6 : 0, t: t + k, ...act });
+      };
+      kid({ skin: '#d6a07a', robe: '#4f86a0', hair: '#3a2620' }, 1, lerp(-345, -300, spy), 380, 0, { smile: lerp(0.4, -0.7, spy), ...(spy > 0.02 ? { lean: spy * 0.42, nod: 0.12, far: [30, -46] as Pt } : {}) });
+      kid({ skin: '#cc946d', robe: '#d99a3c', hair: '#171214' }, -1, lerp(345, 196, spy), 365, 0.35, { smile: 0.8, sing: chat(t, 5, 6.6, 9), ...(spy > 0.02 ? { rise: 1, lean: 0.12 + spy * 0.34, nod: -0.1 } : t > 5 ? { nod: -0.12 + Math.sin(t * 14) * 0.04 } : {}) });
       ctx.globalAlpha = a; table(ctx, v, 96);
     },
     over: (ctx, t, a) => {
@@ -481,7 +520,7 @@ const shots: Shot[] = [
     glow: { x: 0, y: -260, r: 600, colour: '#fff4d2', a: 0.6 },
     cam: (t) => ({ x: 0, y: lerp(-30, 50, ease(t / 9)), zoom: lerp(1, 1.16, ease(t / 9)) }),
     line: (t) => {
-      const k = clamp01((t - 1.7) / 6.3);
+      const k = clamp01((t - 3.1) / 4.9);
       return WRITING.slice(0, Math.max(12, Math.floor(k * WRITING.length)));
     },
     under: (ctx, t, a, v) => {
@@ -496,18 +535,22 @@ const shots: Shot[] = [
       }
       ctx.fillStyle = '#3f7f8f'; ctx.fillRect(-wide(v), -40, wide(v) * 2, 400);
       ripples(ctx, t, a, v, -36, '#cfe9e6');
-      behind(ctx, 70, { ...LOOKS.old, hair: '#8d827a', robe: '#a8483a', x: -345, y: 0, h: 430, face: 1, near: [16, -60], nod: 0.12, smile: 0.5, t });
-      const singing = t > 1.8 && t < 8 ? Math.abs(Math.sin(t * 3)) * 0.8 : 0;
-      behind(ctx, 70, { skin: '#c98d66', robe: '#e8e2d2', trim: '#8a9aa0', head: 'flat', cloth: '#39455a', hair: '#e2ddd4', cut: 'trousers', x: 345, y: 0, h: 445, face: -1, near: [30, -44 + Math.sin(t * 6)], nod: 0.14, sing: singing, t: t + 1 });
+      // She has no word for it: her mouth makes the first four notes without a sound, and he watches it.
+      const four = t > 1 && t < 2.8 ? Math.abs(Math.sin(((t - 1) / 0.45) * Math.PI)) : 0;
+      const asks = amid(t, 0.9, 2.7);
+      const knows = ramp(t, 2.6, 3);
+      behind(ctx, 70, { ...LOOKS.old, hair: '#8d827a', robe: '#26407a', x: lerp(-345, -318, knows), y: 0, h: 430, face: 1, near: from(from([16, -60], [21, -78 - four * 7], asks), [29, -48], ramp(t, 3.4, 4)), nod: lerp(0.12, -0.06, asks), lean: asks * 0.1 + ramp(t, 3.2, 4.2) * 0.22, sing: four * 0.8, smile: lerp(0.1, 0.8, knows), t });
+      const singing = t > 3.2 && t < 8.2 ? Math.abs(Math.sin(t * 3)) * 0.8 : 0;
+      behind(ctx, 70, { skin: '#c98d66', robe: '#e8e2d2', trim: '#8a9aa0', head: 'flat', cloth: '#39455a', hair: '#e2ddd4', cut: 'trousers', x: 345, y: 0, h: 445, face: -1, near: from([13, -62], [30, -44 + Math.sin(t * 6)], ramp(t, 2.8, 3.1)), lean: asks * 0.14 + knows * 0.08, nod: lerp(-0.04, 0.18, knows) - 0.2 * amid(t, 2.5, 2.8, 0.15), sing: singing, t: t + 1 });
       ctx.globalAlpha = a; table(ctx, v, 70, '#9a6846');
       box(ctx, -300, 78, 600, 210, 2, '#fffaf0');
       ctx.strokeStyle = 'rgba(200,120,50,0.45)'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(226, 236, 40, 0.3, TAU - 0.2); ctx.stroke();
       ctx.fillStyle = CREAM; ctx.beginPath(); ctx.ellipse(-430, 130, 74, 24, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#c8703a'; ctx.beginPath(); ctx.ellipse(-430, 127, 58, 16, 0, 0, TAU); ctx.fill();
     },
     over: (ctx, t, a) => {
-      const k = clamp01((t - 1.7) / 6.3);
+      const k = clamp01((t - 3.1) / 4.9);
       const [x, y] = WRITING[Math.min(WRITING.length - 1, Math.max(11, Math.floor(k * WRITING.length) - 1))];
-      ctx.globalAlpha = a; ctx.save(); ctx.translate(x, y); ctx.rotate(0.6); box(ctx, -4, -66, 8, 60, 3, '#26407a'); poly(ctx, [[-4, -7], [4, -7], [0, 1]], '#d8d2c4'); ctx.restore();
+      ctx.globalAlpha = a * ramp(t, 2.9, 3.1); ctx.save(); ctx.translate(x, y); ctx.rotate(0.6); box(ctx, -4, -66, 8, 60, 3, '#26407a'); poly(ctx, [[-4, -7], [4, -7], [0, 1]], '#d8d2c4'); ctx.restore();
     },
   },
   {
@@ -553,9 +596,15 @@ const shots: Shot[] = [
     line: between('eight'),
     under: (ctx, t, a, v) => {
       const on = t > answered('eight');
-      twoWindows(ctx, t, a, v, '#ffd894', on ? '#ffd894' : '#16243b', on ? () => {
-        person(ctx, { ...LOOKS.tito, x: HIS.x + 140, y: HIS.y + 490, h: 420, face: -1, near: [-1, -86], call: true, smile: 0.5, t: t + 1 });
-      } : undefined);
+      twoWindows(ctx, t, a, v, '#ffd894', t > COMES ? '#ffd894' : '#16243b', t > COMES ? () => {
+        const w = trip(t, [COMES, answered('eight') - 0.2], [HIS.x + 330, HIS.x + 140], 420, 5);
+        person(ctx, { ...LOOKS.tito, ...w, stride: 5, stoop: on ? 0.2 : 0.8, y: HIS.y + 490, h: 420, face: -1, near: on ? [-1, -86] : from([6, -46], [22, -66], ramp(t, answered('eight') - 0.8, answered('eight') - 0.2)), far: on ? undefined : [-9, -48], call: on, smile: 0.5, t: t + 1 });
+      } : undefined, undefined, () => {
+        // Every ring goes through her; at the seventh she stands straight.
+        const b = beat('eight', t);
+        const wait = ramp(t, 3, 6.4) * (1 - ramp(t, answered('eight'), answered('eight') + 0.3));
+        listening(ctx, t, { nod: 0.04 + b * 0.05, far: [17, -50 - b * 9], stoop: 0.25 * wait, smile: on ? 0.9 : -0.6 * wait });
+      });
       ctx.globalAlpha = a;
       rings(ctx, a, -330, 7, count('eight', t), LAMP, 'rgba(130,150,180,0.3)');
       if (on) seventh(ctx, a, 7);
@@ -569,24 +618,32 @@ const shots: Shot[] = [
     line: (t, v) => bench(1 - ramp(t, 1.6, 4.6), v),
     under: (ctx, t, a, v) => {
       ctx.globalAlpha = a; lampOver(ctx, v);
-      behind(ctx, 150, { ...MARTINA_10, x: -385, y: 0, h: 390, face: 1, near: [28, -44 + Math.sin(t * 4) * 1.5], far: [30, -42], nod: 0.2, smile: lerp(0.2, 1, ramp(t, 6.4, 7.4)), t });
-      behind(ctx, 150, { ...LOOKS.old, x: 395, y: 0, h: 430, face: -1, near: [lerp(10, 33, ramp(t, 4.2, 5.4)), lerp(-60, -52, ramp(t, 4.2, 5.4))], nod: 0.12, smile: lerp(-0.2, 0.7, ramp(t, 6, 7)), t });
+      const hooray = ramp(t, RANG, RANG + 0.3);
+      const bounce = t > RANG ? Math.abs(Math.sin((t - RANG) * 9)) * 5 : 0;
+      // The purse, upside down over the table.
+      const purse = amid(t, 3.5, 5.1, 0.3);
+      const pour: Pt = [30, -62 - purse * 6 + Math.sin(t * 22) * 2 * purse];
+      behind(ctx, 150, { ...MARTINA_10, x: -385, y: 0, h: 390, face: 1, ...(t > RANG ? { near: [lerp(20, 24, hooray), lerp(-60, -100, hooray) - bounce] as Pt, far: [lerp(17, -12, hooray), lerp(-60, -104, hooray) - bounce] as Pt, lean: -0.06 * hooray, nod: -0.1, sing: hooray } : { near: [28, -44 + Math.sin(t * 4) * 1.5 * (1 - ramp(t, 5, 5.4))] as Pt, far: [30, -42] as Pt, nod: 0.2 }), smile: lerp(0.2, 1, ramp(t, 6.4, 7.4)), t });
+      behind(ctx, 150, { ...LOOKS.old, x: 395, y: 0, h: 430, face: -1, near: t > RANG ? from([26, -54], [8, -83], hooray) : from([10, -60], pour, ramp(t, 3.2, 3.7)), ...(t > 3.4 && t < RANG - 0.6 ? { hold: () => { const [x, y] = [395 - pour[0] * 4.3, 150 + 430 * 0.44 + pour[1] * 4.3]; ctx.fillStyle = RED; ctx.beginPath(); ctx.ellipse(x - 2, y - 26, 42, 32, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = CORD; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x - 32, y - 4); ctx.lineTo(x - 20, y + 16); ctx.moveTo(x + 28, y - 4); ctx.lineTo(x + 16, y + 16); ctx.stroke(); for (const [i, dx] of [-10, 8, -2].entries()) { const f = clamp01((t - 3.9 - i * 0.16) / 0.4); if (f > 0 && f < 1) { disc(ctx, x + dx - i * 9, y + 14 + f * f * 80, 9, CREAM); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x + dx - i * 9, y + 14 + f * f * 80, 9, 0, TAU); ctx.stroke(); } } } } : {}), nod: 0.12, lean: purse * 0.1 + hooray * 0.04, smile: lerp(-0.2, 0.9, ramp(t, 6, 7)), t });
       ctx.globalAlpha = a; table(ctx, v, 150);
     },
     over: (ctx, t, a) => {
       ctx.globalAlpha = a;
       const k = 1 - ramp(t, 1.6, 4.6);
-      phone(ctx, 0, 176, 1.18, { apart: k, screws: 3, shake: t > 7.2 ? Math.sin(t * 80) : 0, dial: Math.sin(ramp(t, 6.4, 7.2) * Math.PI) * 3.4 });
+      phone(ctx, 0, 176, 1.18, { apart: k, screws: 3, shake: t > RANG ? Math.sin(t * 80) : 0, dial: Math.sin(ramp(t, 6.4, 7.2) * Math.PI) * 3.4 });
       // The fourth screw rolls over the table from her side.
       const p = ramp(t, 5, 6.2);
-      if (p < 1) { ctx.globalAlpha = a * ramp(t, 4.6, 5); disc(ctx, lerp(238, 86, p), 214 - Math.sin(p * Math.PI) * 8, 15, BRASS); screw(ctx, lerp(238, 86, p), 214 - Math.sin(p * Math.PI) * 8, 1.5); }
+      for (const [i, cx] of [226, 292, 330].entries()) if (t > 4.3 + i * 0.16) { ctx.fillStyle = CORD; ctx.beginPath(); ctx.ellipse(cx, 196 + i * 9, 15, 6.5, 0, 0, TAU); ctx.fill(); ctx.fillStyle = CREAM; ctx.beginPath(); ctx.ellipse(cx, 194 + i * 9, 12, 4.5, 0, 0, TAU); ctx.fill(); }
+      const fall = clamp01((t - 4.3) / 0.35) ** 2;
+      if (t > 4.3 && fall < 1) { screw(ctx, 262, lerp(92, 214, fall), 1.5); }
+      else if (fall >= 1 && p < 1) { ctx.globalAlpha = a * ramp(t, 4.6, 5); disc(ctx, lerp(238, 86, p), 214 - Math.sin(p * Math.PI) * 8, 15, BRASS); screw(ctx, lerp(238, 86, p), 214 - Math.sin(p * Math.PI) * 8, 1.5); }
     },
   },
   {
     id: 'snow', age: 73, dur: 8.5, caption: '89年ぶりの雪。兄から電話が来た。\n「降ってるか」「降ってる」',
     sky: '#4a6384', ground: '#dfe6ec', groundY: 180, ink: CREAM, width: 6,
     line: between(undefined),
-    under: (ctx, t, a, v) => twoWindows(ctx, t, a, v, '#ffd894', '#ffd894', () => person(ctx, { ...LOOKS.tito, x: HIS.x + 140, y: HIS.y + 490, h: 420, face: -1, near: [-1, -86], call: true, nod: -0.05, smile: 0.4, t: t + 1 })),
+    under: (ctx, t, a, v) => twoWindows(ctx, t, a, v, '#ffd894', '#ffd894', () => person(ctx, { ...LOOKS.tito, x: HIS.x + 140, y: HIS.y + 490, h: 420, face: -1, near: [-1, -86], call: true, far: from([8, -46], [25, -72 + Math.sin(t * 2) * 1.5], ramp(t, 4.4, 5.2)), nod: -0.05 + 0.1 * ramp(t, 5.4, 6), smile: lerp(0.1, 0.9, ramp(t, 5, 6)), t: t + 1 }), undefined, () => listening(ctx, t, { far: from([8, -46], [27, -76 + Math.sin(t * 2.2) * 1.5], ramp(t, 2.2, 3)), nod: -0.04 + 0.1 * ramp(t, 3.4, 4), smile: lerp(0.1, 0.9, ramp(t, 3, 4)) })),
     over: (ctx, t, a, v) => {
       ctx.globalAlpha = a;
       held(ctx, HOME.x + 91, HOME.y + 126, 1); held(ctx, HIS.x + 154, HIS.y + 122, -1);
@@ -637,7 +694,11 @@ const shots: Shot[] = [
     id: 'check', age: 80, dur: 7, caption: '兄の番号に、若い男が出た。\n「回線の点検です」と、うそをついた。',
     sky: '#1d3153', ground: DEEP, groundY: 180, ink: LAMP, width: 6,
     line: between(undefined),
-    under: (ctx, t, a, v) => twoWindows(ctx, t, a, v, '#ffd894', t > 2 ? '#ffe2a8' : '#16243b', t > 2 ? () => emilio(ctx, t, true, 0, t < 4 ? Math.abs(Math.sin(t * 6)) * 0.5 : 0) : undefined, EMILIOS),
+    under: (ctx, t, a, v) => twoWindows(ctx, t, a, v, '#ffd894', t > 2 ? '#ffe2a8' : '#16243b', t > 2 ? () => emilio(ctx, t, true, 0, chat(t, 2.1, 3.4), { far: from([8, -46], [1, -101 + Math.sin(t * 13) * 1.6], ramp(t, 5, 5.4)), nod: 0.14 * ramp(t, 5, 5.5), smile: lerp(0.3, -0.5, ramp(t, 4.6, 5)) }) : undefined, EMILIOS, () => {
+      // She had not reckoned with a voice. The lie comes from behind a hand.
+      const lie = ramp(t, 3.5, 3.9);
+      listening(ctx, t, { lean: -0.09 * amid(t, 2, 3.2, 0.15), far: from([8, -46], [11, -82], lie), stoop: 0.35 * lie, sing: Math.max(0.7 * amid(t, 2, 2.6, 0.15), chat(t, 3.9, 5.6, 9)), nod: 0.04 + lie * 0.08, smile: lerp(-0.2, 0.6, ramp(t, 5.6, 6.2)) });
+    }),
     over: (ctx, t, a) => { ctx.globalAlpha = a; held(ctx, HOME.x + 91, HOME.y + 126, 1); if (t > 2) held(ctx, HIS.x + 139, HIS.y + 122, -1); },
   },
   {
@@ -646,7 +707,12 @@ const shots: Shot[] = [
     line: between('thursday'),
     under: (ctx, t, a, v) => {
       // His window is lit from the start: he sits and lets it ring.
-      twoWindows(ctx, t, a, v, '#ffd894', '#ffe2a8', () => emilio(ctx, t, t > answered('thursday'), 0), EMILIOS);
+      twoWindows(ctx, t, a, v, '#ffd894', '#ffe2a8', () => {
+        // At every ring his hand goes out, and at every ring he takes it back.
+        const b = beat('thursday', t);
+        const got = t > answered('thursday');
+        emilio(ctx, t, got, 0, got ? chat(t, 6, 7.2) : 0, got ? { smile: 0.9 } : { near: from([9, -60], [30, -58], b > 0 ? Math.sin(Math.min(1, (1 - b) * 1.5) * Math.PI) : 0), lean: b > 0 ? 0.08 : 0, nod: 0.16, smile: -0.2 });
+      }, EMILIOS, () => listening(ctx, t, { nod: 0.04 + beat('thursday', t) * 0.05, smile: t > answered('thursday') ? 1 : 0.2 }));
       ctx.globalAlpha = a;
       rings(ctx, a, -330, 7, count('thursday', t), LAMP, 'rgba(130,150,180,0.3)');
       if (t > answered('thursday')) seventh(ctx, a, 7);
@@ -832,8 +898,10 @@ function score(): Note[] {
     let b = 0;
     for (const [s, len] of tune) { notes.push({ at: from + b * pace, kind: 'hum', hz: hz(s + octave), len: len * pace * 1.02, gain }); b += len; }
   };
-  sing(VERSE, at('song') + 1.9, 0.29, 0.24);
-  sing(THIRD, at('genoa') + 1.8, 0.29, 0.22);
+  // Ten notes, then he breaks off.
+  sing(VERSE.slice(0, 10), at('song') + 1.9, 0.29, 0.24);
+  sing(THIRD, at('genoa') + 3.2, 0.24, 0.22);
+  for (const t of TAPS) notes.push({ at: at('apart') + t, kind: 'bell', hz: 1320, len: 0.5, gain: 0.06 });
   sing(VERSE.slice(0, 8), at('again') + 3.6, 0.32, 0.13, 0);
   sing(THIRD, at('end') + 1.6, 0.3, 0.14, 0);
   const each = (id: keyof typeof RINGS, note: (i: number) => Omit<Note, 'at'>) => { for (let i = 0; i < RINGS[id].n; i++) notes.push({ at: at(id) + RINGS[id].from + i * RINGS[id].gap, ...note(i) }); };
@@ -846,7 +914,7 @@ function score(): Note[] {
   each('pot', (i) => ({ kind: 'knock', hz: 520 + rand(i) * 40, len: 0.22, gain: 0.13 }));
   for (let i = 0; i < 40; i++) notes.push({ at: at('pot') + 3 + rand(i + 5) * 5.6, kind: 'knock', hz: 380 + rand(i) * 620, len: 0.12, gain: 0.025 });
   each('seven', () => ({ kind: 'bell', hz: 880, len: 0.55, gain: 0.13 }));
-  notes.push({ at: at('build') + 7.2, kind: 'bell', hz: 880, len: 0.9, gain: 0.11 });
+  notes.push({ at: at('build') + RANG, kind: 'bell', hz: 880, len: 0.9, gain: 0.11 });
   return notes.toSorted((a, b) => a.at - b.at);
 }
 

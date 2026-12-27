@@ -103,10 +103,20 @@ export function furnish(signal: AbortSignal): void {
     return; // no storage: the room stays empty
   }
   const count = thingsIn(mine);
+  // A friend's letter in the address (#k=…), and one's own, if there is anything here to find it in.
+  const sent = location.hash.startsWith('#k=');
+  if (sent || (year && count))
+    void import('./kotoshi').then(({ openFriend, openKanji }) => {
+      if (signal.aborted) return;
+      const box = at('friend')!;
+      const friend = sent ? openFriend(box, room, stock, count, !!year, signal) : undefined;
+      if (year && count) openKanji(at('kanji')!, room, mine, stock, count, year, friend, signal);
+      if (friend) box.scrollIntoView({ block: 'start' });
+    });
+  window.addEventListener('hashchange', () => location.hash.startsWith('#k=') && location.reload(), { signal });
   if (!count) return;
   at('empty')!.hidden = true;
   const wide = window.matchMedia('(min-width: 900px)').matches;
-  if (year) void import('./kotoshi').then(({ openKanji }) => signal.aborted || openKanji(at('kanji')!, room, mine, count, year, signal));
 
   if (mine.desk.length) {
     const [top, ...rest] = mine.desk;

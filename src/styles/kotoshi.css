@@ -108,11 +108,20 @@
 .hk-floor > p {
   position: absolute;
   inset: auto 0 18%;
-  margin: 0;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 6px 24px 10px;
+  border-radius: var(--r-md);
+  background: #0d1a16;
   font-family: var(--display);
   font-size: var(--fs-2xl);
   font-weight: 800;
   text-align: center;
+}
+
+/* Nothing is heard while the light is on. */
+.hk-floor > p:empty {
+  display: none;
 }
 
 .hk-go {
@@ -256,4 +265,48 @@
     margin: 0 auto;
     font-size: 210px;
   }
+}
+
+/* A friend's letter, and the word that two letters make. */
+.hk-friend h2 {
+  margin: 0 0 4px;
+}
+
+.hk-two {
+  max-width: 34em;
+  margin: 0 0 22px;
+  padding: 16px 20px 18px;
+  border-radius: var(--r-md);
+  background: var(--cream);
+  color: #23262f;
+}
+
+.hk-word b {
+  margin-right: 0.15em;
+  font-family: 'hk-fude', serif;
+  font-size: 64px;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.hk-word span {
+  display: inline-block;
+  font-weight: 700;
+}
+
+.hk-end .hk-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.btn.hk-second {
+  background: var(--wall-2);
+  color: #ffffff;
+}
+
+.hk-end p[data-hk-sent] {
+  max-width: 34em;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
 }

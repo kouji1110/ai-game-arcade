@@ -1,6 +1,7 @@
 /** 今年の漢字 (src/lib/kotoshi-no-kanji.ts): three sheets of paper, the dark, and the tortoise on one of them. */
 import { chosen, deedsOf, voicesOf, type Voice } from '../lib/kotoshi-no-kanji';
-import type { Room } from '../lib/heya';
+import { futariOf, openLetter, packLetter, type Letter, type Names } from '../lib/kotoshi-futari';
+import type { Room, Stock } from '../lib/heya';
 import { TOWNSPEOPLE } from '../lib/soudan';
 import { drawnOf } from '../lib/soudan-bodies';
 
@@ -58,8 +59,32 @@ async function card(year: number, v: Voice): Promise<Blob | null> {
   return new Promise((done) => canvas.toBlob(done, 'image/png'));
 }
 
-export function openKanji(box: HTMLElement, room: HTMLElement, mine: Room, things: number, year: number, signal: AbortSignal): void {
-  const voices = voicesOf(deedsOf(mine, things, Object.keys(localStorage), (k) => localStorage.getItem(k)));
+const namesIn = (stock: Stock): Names => {
+  const works = [...stock.games, ...stock.books, ...stock.lives];
+  return { idOf: (title) => works.find((w) => w.title === title)?.id, titleOf: (id) => works.find((w) => w.id === id)?.title };
+};
+
+/** Somebody sent their letter (`#k=…`): it hangs first in the room, whether or not anything of one's own is in it yet. */
+export function openFriend(box: HTMLElement, room: HTMLElement, stock: Stock, things: number, inSeason: boolean, signal: AbortSignal): Letter | undefined {
+  const letter = openLetter(location.hash.slice(3), namesIn(stock));
+  if (!letter) return undefined;
+  const at = (name: string) => box.querySelector<HTMLElement>(`[data-hk-${name}]`)!;
+  at('year').textContent = String(letter.year);
+  at('paper').replaceChildren(document.createTextNode(letter.kanji), kame());
+  at('won').textContent = `「${letter.kanji}」`;
+  at('why').textContent = `${letter.why}。`;
+  at('then').textContent = !inSeason ? '' : things ? 'あなたの漢字も決まると、2文字の言葉ができます。' : '何か1つ、30秒ほど遊ぶか読むかしてから、このリンクをもう一度開いてください。町の人が、あなたの漢字も決めに来ます。';
+  const go = at('mine');
+  go.hidden = !inSeason;
+  if (!things) go.textContent = '1つえらぶ';
+  go.addEventListener('click', () => room.querySelector(things ? '#kanji' : '[data-hy-empty]')?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }), { signal });
+  box.hidden = false;
+  return letter;
+}
+
+export function openKanji(box: HTMLElement, room: HTMLElement, mine: Room, stock: Stock, things: number, year: number, friend: Letter | undefined, signal: AbortSignal): void {
+  const deeds = deedsOf(mine, things, Object.keys(localStorage), (k) => localStorage.getItem(k));
+  const voices = voicesOf(deeds);
   const pick = chosen(voices);
   const won = voices[pick]!;
   const at = <T extends HTMLElement>(name: string) => box.querySelector<T>(`[data-hk-${name}]`)!;
@@ -102,6 +127,12 @@ export function openKanji(box: HTMLElement, room: HTMLElement, mine: Room, thing
     at('won').textContent = `「${won.kanji}」`;
     at('why').textContent = `${won.why}。`;
     at('rest').textContent = `ほかに出た字は${voices.filter((v) => v !== won).map((v) => `「${v.kanji}」（${nameOf(v)}）`).join('と')}。部長がもう動かないので、これに決まりました。`;
+    if (friend) {
+      at('two').hidden = false;
+      at('word').textContent = two?.word ?? friend.kanji + won.kanji;
+      at('yomi').textContent = two ? `（${two.yomi}）` : '';
+      at('means').textContent = two ? `友だちの字とならべてできた言葉。${two.means}辞書には、まだありません。` : '2人とも同じ字でした。部長はどちらにも乗れず、あいだの床にいます。';
+    }
     const end = at('end');
     end.hidden = false;
     if (!calm) end.classList.add('is-new');
@@ -122,7 +153,10 @@ export function openKanji(box: HTMLElement, room: HTMLElement, mine: Room, thing
         button.textContent = '電気をつける';
         say.textContent = '';
         dark.textContent = 'のそ、のそ……';
-        rustle = window.setTimeout(() => (dark.textContent = '……ぺた。'), WALK);
+        rustle = window.setTimeout(() => {
+          dark.textContent = '……ぺた。';
+          say.textContent = '決まったようです。電気をつけてください。';
+        }, WALK);
         return;
       }
       dark.textContent = '';
@@ -134,6 +168,22 @@ export function openKanji(box: HTMLElement, room: HTMLElement, mine: Room, thing
     { signal },
   );
 
+  const two = friend && futariOf(friend.kanji, won.kanji);
+  const link = at<HTMLButtonElement>('link');
+  link.addEventListener(
+    'click',
+    async () => {
+      const text = `わたしの${year}年の漢字は「${won.kanji}」。${won.why}。${two ? `「${friend.kanji}」とならべたら「${two.word}」（${two.yomi}）。${two.means}` : 'あなたのは？'} ${location.origin}${location.pathname}#k=${packLetter(year, won.kanji, deeds, namesIn(stock))}`;
+      try {
+        if (navigator.share && matchMedia('(pointer: coarse)').matches) return void (await navigator.share({ text }));
+        await navigator.clipboard.writeText(text);
+        at('sent').textContent = `コピーしました。はりつけて送ってください。「${text}」`;
+      } catch (e) {
+        if ((e as Error).name !== 'AbortError') at('sent').textContent = `この文を送ってください。「${text}」`;
+      }
+    },
+    { signal },
+  );
   const send = at<HTMLButtonElement>('send');
   // Named for what it does here: phones that can, hand the picture on.
   const hands = matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({ files: [new File([''], 'a.png', { type: 'image/png' })] });
@@ -146,7 +196,7 @@ export function openKanji(box: HTMLElement, room: HTMLElement, mine: Room, thing
       const file = new File([blob], `kanji-${year}.png`, { type: 'image/png' });
       if (hands) {
         try {
-          await navigator.share({ files: [file], text: `町の人とカメが決めた、わたしの${year}年の漢字は「${won.kanji}」。${won.why}だそうです。 ${location.origin}/heya/#kanji` });
+          await navigator.share({ files: [file], text: `町の人とカメが決めた、わたしの${year}年の漢字は「${won.kanji}」。${won.why}だそうです。 ${location.origin}/heya/#k=${packLetter(year, won.kanji, deeds, namesIn(stock))}` });
           return;
         } catch (e) {
           if ((e as Error).name === 'AbortError') return;
