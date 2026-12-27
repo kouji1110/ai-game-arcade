@@ -59,6 +59,9 @@ let over = 0;
 let ended = false;
 let finger = null;
 let bump = 0;
+/** 丸の中のつぶの割合。ねらった人は3回に1回ほど こえる（2026-12-27 に測った）。 */
+const HEAVY = 0.34;
+const LIGHT = 0.1;
 let auto = null; // キーボードの 1回ぶんの 手
 let cried = false;
 let unlock = 0;
@@ -185,8 +188,10 @@ function news() {
     const q = g.calls.shift();
     const [x, y] = px(G, q.x, q.y);
     if (q.kind === 'hit') {
-      sfx.hit(shareOf(g));
-      bump = 1;
+      sfx.hit(shareOf(g), q.full);
+      // つぶの まん中に当たると、重い。つるつるの所は、かるくすべる
+      bump = KIDS ? 1 : q.full >= HEAVY ? 2 : q.full < LIGHT ? 0.3 : 1;
+      if (g.who.lumps && q.full >= HEAVY) pops.push({ text: 'ずしん！', x, y: y - G.R * 0.5, t: 0, col: RED, s: 1.6 });
       if (q.up > 0) pops.push({ text: KIDS ? 'ぺったん' : `+${q.up}cm`, x: x + G.R * 0.5, y: y + G.R * 0.62, t: 0, col: INK, s: q.up > 8 ? 1.25 : 1 });
       else if (g.k > 1 && !KIDS) pops.push({ text: 'つるつる', x: x + G.R * 0.62, y: y - G.R * 0.3, t: 0, col: INK, s: 0.8 });
     } else {

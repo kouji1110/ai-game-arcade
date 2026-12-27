@@ -235,6 +235,10 @@ function pound(g) {
   const w = g.who;
   const [x, y] = g.spot;
   const before = cm(g);
+  // 丸の中が どれだけ つぶで いっぱいだったか（0〜1）。手ごたえは、これで変わる
+  let all = 0;
+  for (const q of g.p) if ((q.x - x) * (q.x - x) + (q.y - y) * (q.y - y) < HIT * HIT) all++;
+  const full = under(g, null) / Math.max(1, all);
   // ほとんど つぶのない所を ついた1回は、なぜそうなったかを おぼえておく
   if (under(g, null) < THIN && g.p.reduce((n, q) => n + (q.g >= SMOOTH ? 1 : 0), 0) > THIN * 4) {
     const f = g.last && g.last.t >= g.from ? g.last.f : null;
@@ -242,7 +246,7 @@ function pound(g) {
   }
   press(g, x, y, w.power ?? 1.3);
   g.streak++;
-  g.calls.push({ kind: 'hit', x, y, up: cm(g) - before });
+  g.calls.push({ kind: 'hit', x, y, up: cm(g) - before, full });
   after(g);
 }
 function after(g) {

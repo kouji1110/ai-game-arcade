@@ -15,7 +15,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:yomawari', min: 3, feel: 'action', say: { hitori: 'だまっているほど、次の拍子木が遠くまで届きます。', kodomo: '「カチ！」と声を出しながら押すと、窓からだれか出てきます。' } },
   { ref: 'game:oyasumi-danchi', min: 4, feel: 'think', say: { hitori: '何回のあくびで団地がぜんぶねむるか。1回なら満点。', kodomo: 'だいだいの窓をトン。どこまでうつるか、当てっこ。', futari: '1人が窓を選び、1人が「いま！」と言います。' } },
   { ref: 'game:jidou-door', min: 4, feel: 'action', laugh: true, say: { hitori: '自動ドアになって、朝6時まで開けたり閉めたりします。' } },
-  { ref: 'game:jutai-wo-kesu', min: 3, feel: 'action', say: { hitori: '早めにアクセルをはなす。それだけで、うしろの24台が動きだします。' } },
+  { ref: 'game:jutai-wo-kesu', min: 3, feel: 'action', say: { hitori: '峠の車1台に電話します。それだけで、うしろの20台が止まらずにすみます。' } },
   { ref: 'game:nagadenwa', min: 5, feel: 'action', say: { hitori: '大家さんの長い電話に、「へえ！」「あらまあ」で付き合います。', futari: '1人が大家さんの役で文を声に出して読みます。' } },
   { ref: 'game:gesokuban', min: 4, feel: 'think', say: { hitori: '客の靴を自分の決まりでしまって返します。', futari: 'しまう人と、返す人に分かれます。決まりは口で伝えて。' } },
   { ref: 'game:ganjitsu-ichimai', min: 8, feel: 'action', laugh: true, say: { hitori: '家族の写真を年に1枚だけ。10年ぶん撮ります。', futari: '1年ずつ交代で撮ります。最後のアルバムは、2人のものです。', minna: 'シャッターは1年ずつ交代。「こっち見て！」は全員で言います。' } },

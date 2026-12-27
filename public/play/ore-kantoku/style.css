@@ -123,3 +123,14 @@ p, h2, ul, ol { margin: 0; padding: 0; }
 }
 #title.poster { --btn: #e8492f; --btn-ink: #fff; --btn2: #f6efdd; --btn2-ink: #17211c; --btn-r: 28px; --btn-font: var(--face); --btn-weight: 900; --btn-size: 22px; }
 #title .poster-link { border-radius: 28px; }
+/* これまでの勝負。2列で、新しい順に左の列から */
+.past { font-size: 13px; line-height: 1.35; font-weight: 700; }
+.past p { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; margin: 0 0 3px; font-size: 14px; }
+.past p small { font-size: 12px; }
+.past ol { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rows), auto); grid-template-columns: 1fr 1fr; gap: 2px 8px; list-style: none; font-variant-numeric: tabular-nums; }
+.past li { display: flex; justify-content: space-between; gap: 4px; padding: 2px 7px; border-radius: 6px; background: #ecdcc6; white-space: nowrap; }
+#card .past li, .past li { margin: 0; font-size: 12px; line-height: 1.35; font-weight: 700; }
+.past li.won { background: var(--body); color: #fff; }
+.past li.lost { background: var(--ink); color: #fff; }
+#card .past { margin-bottom: 12px; }
+#after .past { margin-top: 8px; }

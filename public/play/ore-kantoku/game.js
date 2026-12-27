@@ -6,11 +6,10 @@ import { play, sound } from './sound.js';
 import { ODD, TIP, foeLine } from './aite.js';
 import { HASH, TOMO, even, fromHash, headline, inside, toHash, tomoLine } from './tomo.js';
 import { BROKEN, INVITE, TAKE, words } from './tomo-bun.js';
+import { CLEAR, record, recordHtml } from './kiroku.js';
 
 const $ = (id) => document.getElementById(id);
 const SLUG = 'ore-kantoku', app = $('app'), canvas = $('c'), c = canvas.getContext('2d');
-/** これだけちがえば、運ではない（500回のうち） */
-const CLEAR = 30;
 
 /* ---- 記録 ---- */
 const KEY = `${SLUG}:save`;
@@ -423,6 +422,9 @@ function tomoSettle() {
   if (up) $(up > 0 ? 'pMe' : 'pThem').classList.add('more');
   $('hint').innerHTML = news ? `引き分けは${TIMES - win - lose}回` : hint().join('<br />');
   $('after').innerHTML = `<div class="row" style="margin-top:12px">${news ? '<button class="btn main" id="back">仕返しする</button>' : `<button class="btn${up > 0 ? '' : ' main'}" id="again">置きなおす</button><button class="btn${up > 0 ? ' main' : ''}" id="send">${rival ? '送りかえす' : '友だちに送る'}</button>`}</div>`;
+  // 返事を開いたら、ここで記録。こちらから返す分は、送ったときに（置きなおしは数えない）
+  if (news) record(save.board.tomo, rival, { win, lose });
+  if (rival) $('after').insertAdjacentHTML('beforeend', `<div id="past">${recordHtml()}</div>`);
   $('back')?.addEventListener('click', () => tomo(rival));
   $('again')?.addEventListener('click', plan);
   $('send')?.addEventListener('click', (e) => send(e.currentTarget, { win, lose }));
@@ -433,21 +435,25 @@ function tomoSettle() {
 async function send(button, r = null) {
   play.key();
   const url = new URL('../../games/ore-kantoku/', location.href).href.replace(/[?#].*$/, '') + toHash(save.board.tomo, rival), text = words(rival ? r : null);
+  const mine = save.board.tomo, foe = rival;
+  const sent = () => { if (!foe || !r) return; record(mine, foe, r); const box = $('past'); if (box) box.innerHTML = recordHtml(); };
   try {
-    if (matchMedia('(pointer: coarse)').matches && navigator.share) return void (await navigator.share({ text, url }));
+    if (matchMedia('(pointer: coarse)').matches && navigator.share) { await navigator.share({ text, url }); return sent(); }
     await navigator.clipboard.writeText(`${text}\n${url}`);
+    sent();
     const was = button.textContent;
     button.textContent = 'リンクをコピーしました';
     setTimeout(() => { button.textContent = was; }, 2400);
   } catch (err) {
     if (err?.name === 'AbortError') return;
+    sent();
     sheet('<h2 id="cardTitle">このリンクを送ってください</h2><input id="url" readonly aria-label="送るリンク" /><button class="btn main" id="shut">とじる</button>');
     $('url').value = url; $('url').select();
   }
 }
 function invite() {
   play.key();
-  sheet(`<h2 id="cardTitle">友だちと勝負</h2>${INVITE}${save.rival ? '<button class="btn" id="oldFoe">前に届いた11人と、もう一度</button>' : ''}<button class="btn main" id="shut">11人を置く</button>`, () => tomo(null));
+  sheet(`<h2 id="cardTitle">友だちと勝負</h2>${INVITE}${recordHtml()}${save.rival ? '<button class="btn" id="oldFoe">前に届いた11人と、もう一度</button>' : ''}<button class="btn main" id="shut">11人を置く</button>`, () => tomo(null));
   $('oldFoe')?.addEventListener('click', () => { after = null; $('sheet').hidden = true; tomo(save.rival); });
 }
 /** リンクで来たとき */
@@ -460,7 +466,7 @@ function arrive() {
   save.rival = got.from; keep();
   if (!got.to) {
     tomo(got.from);
-    return sheet(`<h2 id="cardTitle">友だちの11人に、勝てますか</h2>${TAKE}<button class="btn main" id="shut">受けて立つ</button>`);
+    return sheet(`<h2 id="cardTitle">友だちの11人に、勝てますか</h2>${TAKE}${recordHtml()}<button class="btn main" id="shut">受けて立つ</button>`);
   }
   // 返事: 挑んだ友だちを「me」にして、友だちの電話と同じ向きで数える
   game = TOMO; rival = got.from; news = true; live = null; mode = 'news';

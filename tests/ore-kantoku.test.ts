@@ -4,6 +4,7 @@ import { COPIES, ODD, TIP, foeLine } from '../public/play/ore-kantoku/aite.js';
 import { TIMES, VOICE, ebb, many, open, run, shout, tick } from '../public/play/ore-kantoku/logic.js';
 import { ALL, GAMES, SQUAD, USUAL, good, lineup, mirror, setup } from '../public/play/ore-kantoku/teams.js';
 import { HASH, fromHash, toHash } from '../public/play/ore-kantoku/tomo.js';
+import { KEEP, addDuel, day, duelId, readDuels, recordHtml, totals, upOf } from '../public/play/ore-kantoku/kiroku.js';
 import { THEIRS } from '../public/play/ore-kantoku/theirs.js';
 
 type Board = Record<string, [number, number]>;
@@ -106,5 +107,36 @@ describe('友だちと勝負', () => {
     // Math.exp, pow and the like may differ in the last digit from one browser to the next
     const code = readFileSync('public/play/ore-kantoku/logic.js', 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '').replace(/^const EXP.*$/m, '');
     expect(code).not.toMatch(/\*\*|Math\.(exp|pow|sin|cos|hypot|log)/);
+  });
+});
+
+describe('友だちと勝負の記録', () => {
+  const duel = (id: string, win = 100, lose = 100) => ({ id, t: Date.UTC(2026, 11, 27), win, lose });
+  it('knows one duel from either side, whatever the order the men were placed in', () => {
+    const a = { 湯: [30, 95], 郵: [3, 68] };
+    const b = { 湯: [31, 95], 米: [26, 78] };
+    expect(duelId(a, b)).toBe(duelId(b, { 郵: [3, 68], 湯: [30, 95] }));
+    expect(duelId(a, b)).not.toBe(duelId(a, a));
+  });
+  it('keeps the newest first, the same duel once, and no more than eight', () => {
+    let list = addDuel([], duel('a', 300, 100));
+    list = addDuel(list, duel('b'));
+    expect(addDuel(list, duel('a', 0, 500))).toEqual(list);
+    expect(list.map((d: any) => d.id)).toEqual(['b', 'a']);
+    for (let i = 0; i < KEEP; i++) list = addDuel(list, duel(`n${i}`));
+    expect(list).toHaveLength(8);
+    expect(list[0]!.id).toBe('n7');
+  });
+  it('counts wins and losses by the same margin as the result', () => {
+    expect([upOf(duel('a', 130, 100)), upOf(duel('a', 129, 100)), upOf(duel('a', 100, 130))]).toEqual([1, 0, -1]);
+    const three = [duel('a', 300, 100), duel('b', 300, 100), duel('c', 300, 100), duel('d', 0, 400)];
+    expect(totals(three)).toBe('3勝1敗');
+    expect(totals([...three, duel('e')])).toBe('3勝1敗1分');
+    expect(day(Date.UTC(2026, 11, 26, 15))).toBe('12/27');
+  });
+  it('takes broken storage for none, and shows nothing then', () => {
+    for (const bad of [null, '', '{', '{}', '[1]', '[null]', JSON.stringify([duel('a', 501, 0)]), JSON.stringify([{ ...duel('a'), t: '1' }])]) expect(readDuels(bad as string), String(bad)).toEqual([]);
+    expect(readDuels(JSON.stringify([duel('a')]))).toHaveLength(1);
+    expect(recordHtml([])).toBe('');
   });
 });

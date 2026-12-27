@@ -7,6 +7,7 @@ import { coachRing, createRing, flows, stepRing } from './ring.js';
 import { drawRing, makeRing } from './ring-draw.js';
 import { OTHER, mistake, note, rescue, rolledOn, wouldStand } from './replay.js';
 import { openFilm, share, sign } from './film.js';
+import { makeUe } from './ue-game.js';
 
 const SLUG = 'jutai-wo-kesu';
 const $ = (id) => document.getElementById(id);
@@ -217,14 +218,16 @@ function label(id, b, span) {
 const enter = (s) => (STAGES.some((q) => best[q.id]) || read(`${SLUG}:rules`, 0) ? start(s) : startRing(s));
 
 function title() {
+  ue.stop();
   run = ring = film = null;
   ready = null;
   FirstHand.hide();
   const cleared = STAGES.filter((s) => best[s.id]).length;
   const next = STAGES.find((s) => !best[s.id]) ?? STAGES[0];
-  if (cleared === 0) label('go', 'はじめる', '');
-  else if (cleared < STAGES.length) label('go', 'つづきから', next.name);
-  else label('go', 'もういちど', next.name);
+  const night = ue.cleared();
+  label('above', '上から消す', night === ue.roads ? '5つの夜ぜんぶ消した' : night ? `${night + 1}つめの夜から` : '電話で1分');
+  $('above').onclick = () => ue.start(ue.next());
+  label('go', '自分で運転する', cleared ? next.name : '');
   $('go').onclick = () => enter(next);
   $('ringGo').onclick = () => startRing(next);
   $('how').onclick = rules;
@@ -790,6 +793,7 @@ function frame(now) {
   const dt = Math.min(0.1, (now - prev) / 1000 || 0);
   prev = now;
   for (const [no, u] of fresh) fresh.set(no, u + dt * 3);
+  if (screen === 'ue') return ue.frame(dt, now);
   if (screen === 'rules') {
     if (demo) runDemo(calm ? 0 : dt);
     return;
@@ -886,11 +890,29 @@ $('sound').onclick = () => {
 };
 $('sound').setAttribute('aria-pressed', String(sound));
 
+const ue = makeUe({
+  show, tone, squeal, knock, chime, wake, title, read, write, offer, calm,
+  drive: () => $('go').onclick(),
+  send(text, picture) {
+    let image;
+    try {
+      image = picture();
+    } catch {
+      /* the words alone will do */
+    }
+    try {
+      parent.postMessage({ type: 'arcade:result', slug: SLUG, image, text }, location.origin);
+    } catch {
+      /* opened on its own */
+    }
+  },
+});
 title();
 requestAnimationFrame(frame);
 /** For tests with a browser: lets a script take the wheel. until: drives by `policy` up to metre x, or to the end;
  *  on the round road until everybody has rolled for x seconds. */
 window.__jam = {
+  ue,
   get ring() { return ring; },
   get run() { return run; },
   get film() { return film; },

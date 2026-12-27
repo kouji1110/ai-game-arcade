@@ -15,16 +15,17 @@
       <section class="screen poster hung wide" id="title" aria-label="はじめの画面" style="--sheet: #0c0c14; --sheet-ink: #ffffff">
         <div class="poster-head">
           <h1>渋滞を消す1台</h1>
-          <p>早めにはなす。それだけで、<br />うしろの24台が動きだす。</p>
+          <p>1台に電話する。それだけで、<br />うしろの20台が助かる。</p>
         </div>
         <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
         <div class="poster-menu">
-          <button class="poster-btn main" id="go"><b></b><span></span></button>
+          <button class="poster-btn main" id="above"><b></b><span></span></button>
+          <button class="poster-btn" id="go"><b></b><span></span></button>
           <button class="poster-btn" id="daily"><b>今日の道</b><span></span></button>
           <div class="roads" id="roads" role="group" aria-label="道をえらぶ"></div>
           <div class="poster-row">
             <button class="poster-link" id="ringGo">まるい道</button>
-            <button class="poster-link" id="how">遊び方</button>
+            <button class="poster-link" id="how">運転の遊び方</button>
           </div>
         </div>
       </section>
@@ -60,6 +61,25 @@
           <p class="pedal" id="pedal" aria-hidden="true"><span>アクセル</span></p>
           <div class="row" id="after" hidden><button class="btn" id="ringAgain">もう一度</button><button class="btn main" id="ringNext"></button></div>
         </div>
+      </section>
+
+      <section class="screen" id="ue" aria-label="上から消す">
+        <canvas id="ueView" tabindex="0" role="application" aria-label="峠を上から見たところ。矢印キーで車をえらび、Enterで電話"></canvas>
+        <header class="bar">
+          <button class="icon" id="ueQuit" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <p class="clock"><span class="stops">止まった車 <b id="ueStood"></b></span><span class="time" id="ueMost"></span></p>
+        </header>
+        <div class="ue-foot" id="ueFoot">
+          <p id="ueSay" role="status" aria-live="polite"></p>
+          <p class="calls" id="ueCalls" role="img"><i></i><i></i><i></i></p>
+        </div>
+      </section>
+
+      <section class="screen" id="ueEnd" aria-label="けっか">
+        <div class="board"><p>この夜の峠</p><h2 id="ueHead"></h2><p id="ueLine"></p></div>
+        <canvas id="ueRows" role="img" aria-label="止まった車を赤でならべた図"></canvas>
+        <ol id="ueTold"></ol>
+        <div class="row" id="ueButtons"></div>
       </section>
 
       <section class="screen" id="end" aria-label="けっか">
