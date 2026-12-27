@@ -1,4 +1,5 @@
 /* さわらないでください: 画面と進みかた。しくみは logic.js、夜ごとの部屋は nights.js、絵は scene.js */
+import { JOBS, boss } from './boss-play.js';
 import { IDS, SIGNS, act, best, room } from './logic.js';
 import { NIGHTS, ODD } from './nights.js';
 import { draw, print } from './scene.js';
@@ -37,6 +38,7 @@ const save = (() => {
     t2: num(d.t2), // 自由な夜の。-1 のかわりに left
     left: d.left === true, // 自由な夜に、さわらずに帰った
     three: num(d.three),
+    boss: Array.isArray(d.boss) ? d.boss.filter((i) => Number.isInteger(i) && i >= 0 && i < JOBS.length) : [], // 片づけた館長の仕事
   };
 })();
 sound.on = load(`${SLUG}:muted`) !== true;
@@ -65,17 +67,23 @@ const free = () => g.mode === 'night' && g.no === LAST;
 const odd = () => g.mode === 'night' && g.no === ODD_NIGHT;
 const textOf = (id) => (ODD[id] ?? SIGNS[id]).text;
 
+/** 部屋を、はじめの形で出す */
+function stage(items, name) {
+  app.dataset.screen = 'play';
+  app.classList.remove('morning', 'is-odd');
+  $('over').hidden = true;
+  $('count').textContent = name;
+  svg.innerHTML = `<rect class="wall" x="-1400" y="-1400" width="3400" height="1800"/><rect class="skirt" x="-1400" y="384" width="3400" height="16"/><rect class="floor" x="-1400" y="400" width="3400" height="1400"/>${draw(items)}`;
+  svg.removeAttribute('class');
+  requestAnimationFrame(size);
+}
 function begin(no, mode = 'night') {
   stop();
   Object.assign(g, { mode, no, s: room(mode === 'three' ? NIGHTS[LAST].items : NIGHTS[no].items), left: mode === 'three' ? [] : [...NIGHTS[no].signs], touches: 0, busy: false, over: false, first: null, made: [], hinted: false, veil: false });
   g.veil = odd();
-  app.dataset.screen = 'play';
-  app.classList.remove('morning');
+  chief.close();
+  stage(night().items, mode === 'three' ? '3回だけさわる' : free() ? 'さいごの夜' : `${no + 1}日めの夜`);
   app.classList.toggle('is-odd', odd());
-  $('over').hidden = true;
-  $('count').textContent = mode === 'three' ? '3回だけさわる' : free() ? 'さいごの夜' : `${no + 1}日めの夜`;
-  svg.innerHTML = `<rect class="wall" x="-1400" y="-1400" width="3400" height="1800"/><rect class="skirt" x="-1400" y="384" width="3400" height="16"/><rect class="floor" x="-1400" y="400" width="3400" height="1400"/>${draw(night().items)}`;
-  svg.removeAttribute('class');
   if (odd()) svg.querySelector('.under').style.pointerEvents = 'none';
   put();
   paint(g.s);
@@ -140,6 +148,7 @@ function count() {
 }
 const STEP = calm ? 260 : 520;
 function touch(k, at) {
+  if (chief.b.on) return $('over').hidden && chief.tap(k);
   if (g.busy || g.over || app.dataset.screen !== 'play' || !$('over').hidden) return;
   if (g.mode === 'three' && g.touches >= 3) return;
   FirstHand.hide();
@@ -165,10 +174,14 @@ function touch(k, at) {
   }, log.length * STEP);
 }
 const MOVES = { press: ['r-press', 800], open: ['r-open', 1500], rain: ['r-rain', 2600], drop: ['r-thud', 320], smash: ['r-thud', 260] };
-function happen({ id, s }) {
+function show({ id, s }) {
   paint(s);
   sfx.event(id);
   if (MOVES[id]) flash(...MOVES[id]);
+}
+function happen(e) {
+  const { id } = e;
+  show(e);
   if (!save.seen.includes(id)) save.seen.push(id);
   if (g.mode === 'three') {
     if (!g.made.includes(id)) {
@@ -214,7 +227,7 @@ function leaveHand(k, at) {
   // さわった物といっしょに動く: 絵が落ちれば、手形も落ちる
   const on = svg.querySelector({ button: '#prints', win: '#prints', fire: '#prints', cloth: '#prints', pic: '.hang', cat: '.catman', man: '.walk', ball: '.up', vase: '.whole', cards: '.tower' }[k]) ?? $('prints');
   const at2 = new DOMPoint(pt.x, pt.y).matrixTransform(on.getScreenCTM().inverse());
-  on.insertAdjacentHTML('beforeend', print(at2.x, at2.y, ((g.touches * 47) % 60) - 30));
+  on.insertAdjacentHTML('beforeend', print(at2.x, at2.y, (((chief.b.on ? chief.b.hands + 1 : g.touches) * 47) % 60) - 30));
 }
 /** 3回だけの部屋: 館長が、壁に貼っていく */
 function paste(id) {
@@ -283,7 +296,8 @@ function ending() {
           : ['どちらでも同じ', '禁止されていても、いなくても、同じはやさでさわる人でした。'];
   const max = Math.max(t1 ?? 0, t2 ?? 0, 0.1);
   const bar = (name, t, text) => `<div class="bar"><span>${name}</span><i style="--w:${t === null ? 1 : Math.max(0.03, Math.min(1, t / max))}"></i><b>${text}</b></div>`;
-  over(`<small class="day">はじめて手を出すまでの時間</small><h2 id="cardTitle">${head}</h2>${bar('禁止された1日め', t1, sec(t1))}${bar('自由なさいごの夜', t2, save.left ? 'さわらず' : sec(t2))}<p>${say}</p><p class="fine">カリギュラ効果は、「するな」と言われると、かえってしたくなること。1回ずつしか測っていないので、半分は遊びです。</p><button class="btn main" id="toThree">3回だけさわる部屋へ</button><button class="btn" id="toHome">はじめの画面へ</button>`);
+  over(`<small class="day">はじめて手を出すまでの時間</small><h2 id="cardTitle">${head}</h2>${bar('禁止された1日め', t1, sec(t1))}${bar('自由なさいごの夜', t2, save.left ? 'さわらず' : sec(t2))}<p>${say}</p><p class="fine">カリギュラ効果は、「するな」と言われると、かえってしたくなること。1回ずつしか測っていないので、半分は遊びです。</p><button class="btn main" id="toBoss">こんどは、館長になる</button><button class="btn" id="toThree">3回だけさわる部屋へ</button><button class="btn" id="toHome">はじめの画面へ</button>`);
+  $('toBoss').onclick = () => chief.open('job', chief.next());
   $('toThree').onclick = () => begin(LAST, 'three');
   $('toHome').onclick = title;
   report(`${head}\n禁止された夜は${sec(t1)}で手が出て、自由な夜は${save.left ? '何もさわらずに帰った' : `${sec(t2)}かかった`}`, 'press', n, head);
@@ -344,6 +358,11 @@ function photo(text, hands) {
   return c.toDataURL('image/jpeg', 0.86);
 }
 
+/* ---- 館長になる ---- */
+let friend = null; // リンクで届いた、友だちの貼りかた
+const bossOpen = () => cleared(2) || save.boss.length > 0;
+const chief = boss({ app, svg, stage, later, stop, paint, happen: show, leaveHand, over, title, report, save, keep, step: STEP });
+
 /* ---- 指とキーボード ---- */
 svg.addEventListener('pointerdown', (e) => {
   const t = e.target.closest?.('.thing');
@@ -355,9 +374,10 @@ svg.addEventListener('keydown', (e) => {
   e.preventDefault();
   touch(t.dataset.k);
 });
-$('again').onclick = () => begin(g.no, g.mode);
-$('leave').onclick = ending;
+$('again').onclick = () => (chief.b.on ? chief.peel() : begin(g.no, g.mode));
+$('leave').onclick = () => (chief.b.on ? chief.go() : ending());
 $('hint').onclick = () => {
+  if (chief.b.on) return chief.hint();
   if (g.busy || g.over) return;
   const way = odd() ? (g.veil ? ['cloth'] : g.left.includes('mata') ? ['button'] : ['fuda']) : best(g.s, g.left);
   if (!way) {
@@ -407,21 +427,34 @@ $('goThree').onclick = () => {
   sfx.wake();
   begin(LAST, 'three');
 };
-$('goList').onclick = () => {
+$('goBoss').onclick = () => {
+  sfx.wake();
+  if (chief.allDone()) list();
+  else chief.open('job', chief.next());
+};
+$('goFriend').onclick = () => {
+  sfx.wake();
+  chief.open('friend', 0, friend);
+};
+$('goList').onclick = list;
+function list() {
   over(`<h2 id="cardTitle">夜をえらぶ</h2><div class="nights">${NIGHTS.map((n, i) => {
     const can = i === 0 || cleared(i - 1) || cleared(i);
     const b = save.best[i];
     const mark = b === null ? '' : i === LAST ? '帰った' : `${b}回${b <= n.least ? '<em>最少</em>' : ''}`;
     return `<button data-n="${i}"${can ? '' : ' disabled'}><b>${i === LAST ? 'さいご' : `${i + 1}日め`}</b><small>${mark || (can ? 'これから' : 'まだ')}</small></button>`;
-  }).join('')}</div><button class="btn" data-close>とじる</button>`);
+  }).join('')}</div>${bossOpen() ? `<h2>館長の仕事</h2><div class="nights">${JOBS.map((_, i) => `<button data-job="${i}"${i === 0 || save.boss.includes(i) || save.boss.includes(i - 1) ? '' : ' disabled'}><b>仕事${i + 1}</b><small>${save.boss.includes(i) ? '片づいた' : i === 0 || save.boss.includes(i - 1) ? 'これから' : 'まだ'}</small></button>`).join('')}</div><button class="btn main" id="toMake">朝を作って、友だちに送る</button>` : ''}<button class="btn" data-close>とじる</button>`);
+  $('card').querySelectorAll('[data-job]').forEach((b) => (b.onclick = () => chief.open('job', Number(b.dataset.job))));
+  if ($('toMake')) $('toMake').onclick = () => chief.open('make');
   $('card').querySelectorAll('[data-n]').forEach((b) => (b.onclick = () => begin(Number(b.dataset.n))));
-};
+}
 $('goBook').onclick = () =>
   over(`<h2 id="cardTitle">貼り紙帳</h2><p>あなたがやぶった禁止 ${save.seen.length} / ${IDS.length}</p><ul class="book">${IDS.map((id) => (save.seen.includes(id) ? `<li><b>${SIGNS[id].text}</b>${SIGNS[id].note}</li>` : '<li class="yet">まだ、していないこと</li>')).join('')}</ul><button class="btn" data-close>とじる</button>`);
 $('goHelp').onclick = () =>
-  over('<h2 id="cardTitle">遊び方</h2><ul><li>貼り紙で禁止されていることを、ぜんぶすると、その夜は終わり。</li><li>物は、押すとさわれる。1つさわると、つぎつぎに何かが起きる。音でねこが起き、風で絵が落ちる。</li><li>何回さわってもよい。順番を考えると、少ない回数でぜんぶやぶれる。</li><li>順番によっては、できなくなることもある。「元にもどす」で、いつでもやりなおせる。</li></ul><p>キーボード: Tab でえらび、スペースでさわる。R で元にもどす。</p><button class="btn" data-close>とじる</button>');
+  over('<h2 id="cardTitle">遊び方</h2><ul><li>貼り紙で禁止されていることを、ぜんぶすると、その夜は終わり。</li><li>物は、押すとさわれる。1つさわると、つぎつぎに何かが起きる。音でねこが起き、風で絵が落ちる。</li><li>何回さわってもよい。順番を考えると、少ない回数でぜんぶやぶれる。</li><li>順番によっては、できなくなることもある。「元にもどす」で、いつでもやりなおせる。</li><li>「館長になる」では、貼る側。貼り紙を貼った物に、夜の客が、貼った順に1回ずつさわる。朝、部屋が頼みごとの形になればよい。</li></ul><p>キーボード: Tab でえらび、スペースでさわる。R で元にもどす。</p><button class="btn" data-close>とじる</button>');
 function title() {
   stop();
+  chief.close();
   app.dataset.screen = 'title';
   $('over').hidden = true;
   const n = save.best.filter((v) => v !== null).length;
@@ -429,8 +462,11 @@ function title() {
   $('go').firstElementChild.textContent = n ? (all ? '1日めから' : 'つづき') : 'しのびこむ';
   $('goNote').textContent = n && !all ? (nextNight() === LAST ? 'さいごの夜' : `${nextNight() + 1}日めの夜`) : all ? '' : '1日めの夜';
   $('goThree').hidden = !cleared(4);
+  $('goBoss').hidden = !bossOpen();
+  $('bossNote').textContent = save.boss.length ? (chief.allDone() ? 'ぜんぶ片づいた' : `仕事 ${chief.next() + 1}`) : '禁止して、さわらせる';
+  $('goFriend').hidden = !friend;
   $('threeNote').textContent = save.three === null ? '何枚貼らせる？' : `最高 ${save.three}枚`;
-  $('go').focus({ preventScroll: true });
+  (friend ? $('goFriend') : $('go')).focus({ preventScroll: true });
 }
 $('home').onclick = title;
 function marks() {
@@ -452,7 +488,17 @@ addEventListener('keydown', (e) => {
     else if (app.dataset.screen === 'play') title();
     return;
   }
-  if ((e.key === 'r' || e.key === 'R') && app.dataset.screen === 'play' && $('over').hidden && !g.busy) begin(g.no, g.mode);
+  if ((e.key === 'r' || e.key === 'R') && app.dataset.screen === 'play' && $('over').hidden && (chief.b.on || !g.busy)) chief.b.on ? chief.reset() : begin(g.no, g.mode);
 });
+const came = chief.arrived();
+if (came?.plan) {
+  friend = came.plan;
+  $('go').before($('goFriend'));
+  // 届いたばかりのときは、友だちのほうが主役
+  $('goFriend').classList.add('main');
+  $('go').classList.remove('main');
+  app.dataset.friend = '1';
+}
 marks();
 title();
+if (came?.broken) over('<h2 id="cardTitle">リンクが、とちゅうで切れています</h2><p>もう一度、送ってもらってください。ひとりでも遊べます。</p><button class="btn main" data-close>わかった</button>');

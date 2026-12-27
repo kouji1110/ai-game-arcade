@@ -198,6 +198,50 @@ button {
 #guests i {
   font-style: normal;
 }
+/* 友だちの店: 5人の顔だけ */
+.five {
+  display: flex;
+  gap: 6px;
+  margin: 0 auto;
+}
+#guests .five button {
+  flex-direction: column;
+  width: 52px;
+  padding: 2px;
+}
+.five b {
+  height: 22px;
+  font-size: 19px;
+  line-height: 1.1;
+}
+.ends {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 6px;
+}
+.ends span {
+  display: grid;
+  justify-items: center;
+  font-size: 15px;
+}
+.ends canvas {
+  width: 46px;
+  height: 54px;
+}
+#url {
+  width: 100%;
+  min-height: 44px;
+  margin: 10px 0 0;
+  padding: 0 10px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+#sendSay {
+  min-height: 1.6em;
+}
 #desk {
   width: 100%;
   max-width: 760px;
@@ -406,6 +450,9 @@ button:focus-visible {
     grid-row: 2;
     grid-column: 2;
     flex-wrap: wrap;
+  }
+  #guests .five button {
+    width: 46px;
   }
   #desk {
     grid-row: 3;

@@ -1,6 +1,7 @@
 import { DT, WORDS, cellOf, solve, start, step, wordsAt } from './sim.js';
 import { FREE, LEVELS, PAIRS, ROUTE, WARMUP, WHO, WORD } from './levels.js';
 import { PLACES } from './places.js';
+import { FIVE, HASH, answers, arrived, fromHash, toHash } from './mise.js';
 import { paint, person, size, spotAt } from './draw.js';
 import { play, sound } from './sound.js';
 
@@ -67,8 +68,11 @@ let tally = { out: 0, fell: 0 };
 
 const nextShop = () => ROUTE.find((k) => !kept.done[k]) ?? ROUTE[0];
 const rest = (w) => L.words.filter((x) => x === w).length - Object.values(signs).flat().filter((x) => x === w).length - (hand === w ? 1 : 0);
+/** 友だちの店を見ているとき: { signs, guess, ends } */
+let mail = null;
+let friend = null; // リンクで届いた看板
 const free = () => n < 0;
-const canEdit = () => mode === 'edit' || (free() && mode === 'run');
+const canEdit = () => !mail && (mode === 'edit' || (free() && mode === 'run'));
 
 function fit() {
   const r = shop.getBoundingClientRect();
@@ -94,7 +98,10 @@ function face(c, k) {
 }
 function guests() {
   const box = $('guests');
-  box.innerHTML = free()
+  if (mail) {
+    const done = mail.ends.length;
+    box.innerHTML = `<div class="five">${FIVE.map((k, i) => `<button data-k="${k}" aria-label="${WHO[k].t}" data-now="${mode === 'run' && i === done ? 'now' : ''}"><canvas width="34" height="40"></canvas><b>${i < done ? (arrived(mail.ends[i]) ? '○' : '×') : ''}</b></button>`).join('')}</div>`;
+  } else box.innerHTML = free()
     ? `<span>出口へ ${tally.out}人　地下へ ${tally.fell}人</span>`
     : L.guests.map((k, i) => `${i ? '<i>→</i>' : ''}<button data-k="${k}" data-now="${mode === 'run' && i === s.who ? 'now' : mode !== 'edit' && i < s.who ? 'done' : ''}"><canvas width="34" height="40"></canvas>${WHO[k].t}</button>`).join('');
   for (const b of box.querySelectorAll('button')) {
@@ -105,6 +112,11 @@ function guests() {
 function tray() {
   const kinds = [...new Set(L.words)];
   const box = $('signs');
+  if (mail) {
+    box.dataset.many = 'yes';
+    box.innerHTML = [0, 1, 2, 3, 4, 5].map((v) => `<button data-guess="${v}" aria-pressed="${mail.guess === v}" ${mail.guess === null ? '' : 'disabled'}>${v}<small>人</small></button>`).join('');
+    return;
+  }
   box.dataset.many = kinds.length > 3 ? 'yes' : 'no';
   box.innerHTML = kinds.map((w) => {
     const r = rest(w);
@@ -123,9 +135,16 @@ function acts() {
     b.addEventListener('click', act);
     box.append(b);
   };
-  if (free()) {
-    add('看板をぜんぶ片づける', false, () => { signs = {}; hand = null; s.signs = signs; play.take(); tell('ぜんぶ片づけました。'); refresh(); });
+  if (mail) {
+    if (mode === 'won') {
+      add('もう一度見る', false, watch);
+      add('自分の店を送り返す', true, () => begin(-1));
+    } else if (mode === 'run') add(fast ? 'ふつうの速さ' : '早送り', false, () => { fast = !fast; acts(); });
+    else add('遊び方', false, showHelp);
+  } else if (free()) {
+    add('片づける', false, () => { signs = {}; hand = null; s.signs = signs; play.take(); tell('ぜんぶ片づけました。'); refresh(); });
     add(fast ? 'ふつうの速さ' : '早送り', false, () => { fast = !fast; acts(); });
+    add('友だちに送る', true, sendShop);
   } else if (mode === 'run') {
     add('やりなおす', false, edit);
     add(fast ? 'ふつうの速さ' : '早送り', false, () => { fast = !fast; acts(); });
@@ -175,6 +194,7 @@ function arrive(i) {
   card.innerHTML = `<b>${place.short}</b><span>${label(i)}</span>`;
 }
 function begin(i) {
+  mail = null;
   n = i;
   L = free() ? { ...FREE, guests: [someone()] } : LEVELS[i];
   signs = free() ? { '0:2': ['suberu'], '1:3': ['haneru'] } : {};
@@ -203,6 +223,100 @@ function begin(i) {
   refresh();
   fit();
   shop.focus({ preventScroll: true });
+}
+/* ---- 友だちの店: 何人が出口に着くかを当ててから、5人を見る ---- */
+function visit() {
+  begin(-1);
+  mail = { guess: null, ends: [] };
+  signs = structuredClone(friend);
+  L = { ...FREE, guests: [FIVE[0]] };
+  mode = 'edit';
+  fresh();
+  $('where').textContent = '友だちの店';
+  $('live').textContent = Object.entries(signs).map(([k, words]) => `${Number(k[0]) + 1}段め、左から${Number(k[2]) + 1}つめに「${words.map((w) => WORD[w].t).join('」「')}」`).join('。');
+  $('tip').textContent = 'この5人が、1人ずつ来ます。緑の出口に着くのは、何人？';
+  refresh();
+  fit();
+}
+function watch() {
+  mail.ends = [];
+  L = { ...FREE, guests: [FIVE[0]] };
+  said = null;
+  mode = 'run';
+  fast = true;
+  fresh();
+  refresh();
+  tell(`${WHO[FIVE[0]].t}が来ました。`);
+}
+function mailNext(how) {
+  mail.ends.push(how);
+  const i = mail.ends.length;
+  const was = `${WHO[FIVE[i - 1]].t}は${arrived(how) ? '出口に着きました' : how === 'lost' ? '行ったり来たりで、帰りました' : '地下に落ちました'}。`;
+  if (i < FIVE.length) {
+    L = { ...FREE, guests: [FIVE[i]] };
+    s = start(L, signs);
+    guests();
+    tell(`${was}つぎは${WHO[FIVE[i]].t}。`);
+    return;
+  }
+  mode = 'won';
+  since = now;
+  const right = mail.ends.filter(arrived).length;
+  const hit = right === mail.guess;
+  if (hit) play.done();
+  refresh();
+  tell(hit ? `当たり。出口に着いたのは${right}人でした。` : `出口に着いたのは${right}人でした。あなたの予想は${mail.guess}人。`);
+  send(`友だちの店で、5人のうち何人が出口に着くかを${hit ? `当てました（${right}人）` : `${mail.guess}人と予想して、はずしました（答えは${right}人）`}。`);
+}
+$('signs').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-guess]');
+  if (!b || !mail || mail.guess !== null) return;
+  mail.guess = Number(b.dataset.guess);
+  play.put();
+  watch();
+});
+function sendShop() {
+  if (!Object.keys(signs).length) return tell('看板を1枚は置いてください。');
+  const ends = answers(signs);
+  let base = location;
+  try {
+    if (parent.location.pathname.startsWith('/games/')) base = parent.location;
+  } catch {
+    /* サイトの外 */
+  }
+  const url = `${base.origin}${base.pathname}${toHash(signs)}`;
+  sheet(`<h2>この店を、友だちに送る</h2><p>友だちには、5人のうち何人が出口に着くかを当ててもらいます。答えは${ends.filter(arrived).length}人。友だちには出ません。</p><div class="ends">${FIVE.map((k, i) => `<span><canvas width="46" height="54" data-k="${k}"></canvas>${{ out: '着く', away: '着く', lost: '迷う' }[ends[i]] ?? '落ちる'}</span>`).join('')}</div><button class="btn main" id="send">リンクを送る</button><input id="url" readonly aria-label="送るリンク" value="${url}"><p id="sendSay" role="status"></p><button class="btn" data-close>看板を置きなおす</button>`);
+  for (const c of $('paper').querySelectorAll('canvas')) face(c, c.dataset.k);
+  $('send').addEventListener('click', async () => {
+    const text = '看板に書いたことが、本当になる店を作りました。5人のお客さまのうち、何人が出口に着くでしょう？';
+    try {
+      if (matchMedia('(pointer: coarse)').matches && navigator.share) return void (await navigator.share({ text, url }));
+      await navigator.clipboard.writeText(`${text}\n${url}`);
+      $('sendSay').textContent = 'リンクをコピーしました。トークなどに貼ってください。';
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+      $('url').focus();
+      $('url').select();
+      $('sendSay').textContent = '上のリンクをコピーして、送ってください。';
+    }
+  });
+}
+/** リンクで来たとき */
+function arriveByLink() {
+  let h = location.hash;
+  try {
+    if (!h.startsWith(HASH)) h = parent.location.hash;
+  } catch {
+    /* サイトの外 */
+  }
+  if (!h.startsWith(HASH)) return;
+  friend = fromHash(h);
+  if (!friend) return sheet('<h2>リンクが、とちゅうで切れています</h2><p>もう一度、送ってもらってください。ひとりでも遊べます。</p><button class="btn main" data-close>わかった</button>');
+  $('goFriend').hidden = false;
+  $('go').before($('goFriend'));
+  // 届いたばかりのときは、友だちのほうが主役
+  $('goFriend').classList.add('main');
+  $('go').classList.remove('main');
 }
 function edit() {
   mode = 'edit';
@@ -285,12 +399,12 @@ const where = (e) => {
 let press = null;
 $('signs').addEventListener('pointerdown', (e) => {
   const b = e.target.closest('button');
-  if (!b || b.disabled) return;
+  if (!b || b.disabled || mail) return;
   const had = hand === b.dataset.w;
   if (!had) hold(b.dataset.w);
   press = { from: 'tray', had, x: e.clientX, y: e.clientY };
 });
-$('signs').addEventListener('click', (e) => e.detail === 0 && e.target.closest('button') && hold(e.target.closest('button').dataset.w));
+$('signs').addEventListener('click', (e) => !mail && e.detail === 0 && e.target.closest('button') && hold(e.target.closest('button').dataset.w));
 view.addEventListener('pointerdown', (e) => {
   shop.focus({ preventScroll: true });
   const at = where(e);
@@ -326,7 +440,7 @@ addEventListener('pointercancel', () => (press = null));
 const someone = () => ['hito', 'baba', 'sumo', 'ko', 'doro'][Math.floor(Math.random() * 5)];
 function note(p) {
   const words = wordsAt(s, Math.round(p.y / 2) - 1, cellOf(p.x));
-  if (words.length < 2 || p.air) return;
+  if (words.length < 2 || p.air || mail) return;
   const key = words.join('+');
   if (kept.pairs.includes(key) || !PAIRS[key]) return;
   kept.pairs.push(key);
@@ -353,6 +467,7 @@ function tick() {
   if (free()) {
     if (s.over || s.who !== who) {
       const how = s.ends.at(-1);
+      if (mail) return mailNext(how);
       if (how === 'out' || how === 'away') tally.out += 1;
       else if (how !== 'lost') tally.fell += 1;
       else tell(`${WHO[p.k].t}は、あきらめて帰りました。`);
@@ -424,7 +539,7 @@ function photo() {
   paint(p, y, still, { now: 0, bad: L.guests.includes('doro'), place: placeOf(n), plain: y.y < 160 });
   return c.toDataURL('image/jpeg', 0.84);
 }
-function report() {
+function send(text) {
   let image;
   try {
     image = photo();
@@ -432,11 +547,14 @@ function report() {
     /* 絵なしで送る */
   }
   try {
-    const w = L.words.map((x) => `「${WORD[x].t}」`).join('');
-    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `この床はすべることにします\n${ROUTE.includes(n) ? `${ROUTE.indexOf(n) + 1}軒め` : '準備運動の'}「${L.name}」を${w}の看板で通しました。\nお客さまの声「${L.say}」`, ...(image ? { image } : {}) }, location.origin);
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `この床はすべることにします\n${text}`, ...(image ? { image } : {}) }, location.origin);
   } catch {
     /* ひとりで開いている */
   }
+}
+function report() {
+  const w = L.words.map((x) => `「${WORD[x].t}」`).join('');
+  send(`${ROUTE.includes(n) ? `${ROUTE.indexOf(n) + 1}軒め` : '準備運動の'}「${L.name}」を${w}の看板で通しました。\nお客さまの声「${L.say}」`);
 }
 
 /* 紙 */
@@ -484,6 +602,7 @@ function mute() {
   $('titleSound').textContent = sound.on ? '音 入' : '音 切';
 }
 $('go').addEventListener('click', () => begin(nextShop()));
+$('goFriend').addEventListener('click', visit);
 $('goFree').addEventListener('click', () => begin(-1));
 $('goList').addEventListener('click', showList);
 $('goHelp').addEventListener('click', showHelp);
@@ -495,7 +614,7 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Escape') return $('over').hidden ? home() : closeSheet();
   if (e.key === 'm' || e.key === 'M') return mute();
   if (app.dataset.screen !== 'play' || !$('over').hidden) return;
-  const word = [...new Set(L.words)][Number(e.key) - 1];
+  const word = !mail && [...new Set(L.words)][Number(e.key) - 1];
   if (word) return (rest(word) > 0 || hand === word) && hold(word);
   const move = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];
   if (move) {
@@ -519,5 +638,6 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('resize', () => app.dataset.screen === 'play' && fit());
 notes();
+arriveByLink();
 document.fonts?.ready.then(() => app.dataset.screen === 'play' && fit());
 requestAnimationFrame(frame);

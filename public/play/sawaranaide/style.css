@@ -566,6 +566,103 @@ button {
   animation: slap 0.22s;
 }
 
+/* 館長になる: 昼は壁が明るい。朝の頼みは白い紙、貼り紙は番号つき */
+.is-day .wall {
+  fill: #eabf86;
+}
+.is-day .skirt {
+  fill: #b98249;
+}
+.is-boss #left {
+  min-height: 48px;
+}
+.is-boss #bar {
+  background: var(--ink);
+}
+#signs.wants {
+  gap: 7px 8px;
+}
+.ask {
+  flex: 1 0 100%;
+  margin: 4px 0 0;
+  padding: 8px 10px;
+  background: #fbf0dc;
+  color: var(--ink);
+  font: 900 17px/1.45 'Hari', serif;
+  text-align: center;
+}
+.want {
+  flex: 0 1 calc(50% - 4px);
+  max-width: 250px;
+  min-height: 42px;
+  text-wrap: balance;
+  padding: 4px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.want b {
+  font: 900 14px/1.25 'Hari', serif;
+}
+.want i {
+  font: 900 21px/1 'Hari', serif;
+}
+.want i {
+  flex: none;
+  width: 18px;
+  text-align: center;
+}
+.want i:empty {
+  height: 18px;
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.want.is-ok i {
+  color: #136560;
+}
+.want.is-bad {
+  box-shadow: inset 0 0 0 3px #c9281b;
+}
+.want.is-bad i {
+  color: #c9281b;
+}
+.fuda {
+  pointer-events: none;
+}
+.fuda > g {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+.fuda.is-new > g {
+  animation: slap 0.2s;
+}
+#room .fuda text {
+  fill: var(--ink);
+  font: 900 19px 'Hari', serif;
+}
+.fuda.gone > g {
+  animation: none;
+  transform: translate(16px, 90px) rotate(60deg);
+  opacity: 0;
+  transition: transform 0.6s cubic-bezier(0.5, 0, 0.9, 0.6), opacity 0.2s 0.4s;
+}
+#url {
+  width: 100%;
+  min-height: 44px;
+  margin: 10px 0 0;
+  padding: 0 10px;
+  border: 2px solid #e3d6bf;
+  border-radius: 0;
+  background: #fff;
+  color: var(--ink);
+  font-size: 16px;
+}
+#sendSay {
+  min-height: 1.65em;
+}
+
 #foot {
   margin-top: auto;
   padding: 0 12px max(14px, env(safe-area-inset-bottom, 0px));
@@ -583,6 +680,7 @@ button {
 }
 .row {
   display: flex;
+  min-height: 50px;
   gap: 10px;
 }
 .btn {
@@ -795,6 +893,22 @@ button:focus-visible {
   .n1 .sign b {
     font-size: 13px;
     line-height: 1.2;
+  }
+  .ask {
+    margin-top: 0;
+    padding: 3px 10px;
+    font-size: 15px;
+  }
+  .want {
+    flex: 0 1 auto;
+    min-height: 30px;
+    padding: 3px 8px;
+  }
+  .want b {
+    font-size: 13px;
+  }
+  .is-boss .row {
+    flex: 2;
   }
   #foot {
     display: flex;

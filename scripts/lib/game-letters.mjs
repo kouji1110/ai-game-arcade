@@ -117,7 +117,7 @@ export const GAME_LETTERS = [
   { slug: 'otta-dake', file: 'klee', font: 'klee-one', weight: 600, more: ALL_KANA.replace(/[ァ-ヴ]/g, '') + 'ー、。！？０１２３４５６７８９＋−×' + onPapers() + '仕事行食好' },
   { slug: 'otta-dake', file: 'kaku', font: 'zen-kaku-gothic-new', weight: 900, more: said('otta-dake', ['index.html', 'game.js', 'sheet.js', 'ura-play.js']) + '今日は休みません。、「」：営業部の田中本日はお休み今年来もよろしくありがとうまける日入' },
   { slug: 'self-timer', file: 'rock', font: 'rocknroll-one', weight: 400, more: said('self-timer', ['index.html', 'game.js', 'stages.js', 'words.js', 'asks.js', 'logic.js', 'draw.js']) + '.／、「」（）' },
-  { slug: 'suberu-koto-ni', file: 'yuka', font: 'zen-kaku-gothic-new', weight: 900, more: said('suberu-koto-ni', ['index.html', 'game.js', 'levels.js', 'draw.js', 'places.js']) + '0123456789./、。「」（）！・→＋' },
+  { slug: 'suberu-koto-ni', file: 'yuka', font: 'zen-kaku-gothic-new', weight: 900, more: said('suberu-koto-ni', ['index.html', 'game.js', 'levels.js', 'mise.js', 'draw.js', 'places.js']) + '0123456789./、。「」（）！・→＋' },
   { slug: 'genba-no-mori', file: 'rock', font: 'rocknroll-one', weight: 400, more: said('genba-no-mori', ['index.html', 'game.js', 'spots.js', 'sim.js', 'draw.js']) + '0123456789.／、。「」（）！・m' },
   { slug: 'makura-nage', file: 'kaisei', font: 'kaisei-tokumin', weight: 800, more: said('makura-nage', ['index.html', 'game.js', 'rooms.js', 'draw.js']) + '0123456789、。「」・←→↑↓' },
   { slug: 'kami-no-kaze', file: 'potta', font: 'potta-one', weight: 400, more: said('kami-no-kaze', ['game.js', 'stages.js', 'logic.js', 'scene.js']) + '遊び方風を吹かせる前にもどす早送りお手本見（）：' },
@@ -172,9 +172,9 @@ function title(/** @type {string} */ slug, /** @type {string} */ font, /** @type
 /** さわらないでください: the signs, the diary, headings and buttons; everything else is in the plain face. */
 function museum() {
   const read = (/** @type {string} */ f) => readFileSync(join('public/play/sawaranaide', f), 'utf8');
-  const signs = [...(read('logic.js') + read('nights.js')).matchAll(/(?:text: |diary: )('[^']*'|\[[^\]]*\])/g)].map((m) => m[1]).join('');
-  const js = read('game.js');
-  const put = [...js.matchAll(/<(h2|b|button|strong)\b.*?<\/\1>|\$\('count'\).*|sign\('.*|const \[head[\s\S]*?;\n|cleared\(i\) .*|.*firstElementChild.textContent = .*|const sec .*/g)].map((m) => m[0]).join('');
+  const signs = [...(read('logic.js') + read('nights.js')).matchAll(/(?:text: |diary: )('[^']*'|\[[^\]]*\])/g)].map((m) => m[1]).join('') + read('boss.js').replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '');
+  const js = read('game.js') + read('boss-play.js').replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '');
+  const put = [...js.matchAll(/<(h2|b|button|strong)\b.*?<\/\1>|\$\('count'\).*|sign\('.*|const \[head[\s\S]*?;\n|cleared\(i\) .*|.*firstElementChild.textContent = .*|const sec .*|const ask = .*|const kinds = .*|textContent = (?:planning|'1|'元|'帰).*|report\(.*/g)].map((m) => m[0]).join('');
   const page = read('index.html').replace(/<!--.*?-->|aria-label="[^"]*"|<p>.*?<\/p>/g, '');
   return [...new Set(`${signs}${put}${page}`.match(/[\u3001-\u30ff\u4e00-\u9fff々！？…]/g))].sort().join('') + '0123456789.—〜〇○';
 }

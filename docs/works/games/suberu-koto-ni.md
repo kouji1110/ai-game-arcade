@@ -10,3 +10,4 @@
 - A shop's `say` must fit its place (the last one says 宿). The picture sent with a result shows the shop without signs: it is a puzzle for whoever gets it.
 - 「好きに置いてながめる」 has no goal: signs may be moved while people walk.
 - People: big shoes, only a nose, a brow and a mouth. Letters: Zen Kaku Gothic New 900.
+- A shop sent to a friend (`mise.js`, 2026-12-27): the signs of the free shop go into the link, nothing to a server. The friend sees them standing and says how many of five guests (`FIVE`, always the same, one after another, each in a whole shop) reach the exit, then watches. The answer comes out of `sim.js`, so **a change of any number there, of `FREE` or of `FIVE` changes the answers of links already sent**: sent numbers are not in the link, so nothing breaks, but do not add a place or a word in the middle of a list (`SPOTS`, `KINDS`). The thief who gets out counts as one who reached it.

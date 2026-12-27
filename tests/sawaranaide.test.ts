@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { IDS, THINGS, act, best, room } from '../public/play/sawaranaide/logic.js';
+import { FREE, HASH, JOBS, asked, finish, fromHash, met, run, toHash } from '../public/play/sawaranaide/boss.js';
 import { NIGHTS } from '../public/play/sawaranaide/nights.js';
 
 type Room = ReturnType<typeof room>;
@@ -39,5 +40,33 @@ describe('さわらないでください', () => {
     go(room(NIGHTS[10]!.items), 3, []);
     expect(Math.max(...ends)).toBe(16);
     expect(ends.filter((n) => n === 16)).toHaveLength(1);
+  });
+});
+
+describe('さわらないでください: 館長になる', () => {
+  it('every job can be done with its number of signs, and not with fewer', () => {
+    for (const [i, j] of JOBS.entries()) {
+      expect(finish(j.items, j.want, j.n)?.length, `${i + 1}`).toBe(j.n);
+      expect(finish(j.items, j.want, j.n - 1), `${i + 1}`).toBeNull();
+    }
+  });
+  it('from the second job on, few ways of pasting do it', () => {
+    for (const [i, j] of JOBS.entries()) {
+      if (!i) continue;
+      let plans: string[][] = [[]];
+      for (let n = 0; n < j.n; n += 1) plans = plans.flatMap((p) => j.items.map((k) => [...p, k]));
+      const good = plans.filter((p) => met(run(j.items, p), j.want)).length;
+      expect(good, `${i + 1}`).toBeGreaterThan(0);
+      expect(good, `${i + 1}`).toBeLessThanOrEqual(3);
+    }
+  });
+  it('a morning goes to a friend and back; a broken link is said to be broken', () => {
+    for (const plan of [['win'], ['cat', 'pic', 'pic', 'cat', 'ball'], ['fire', 'fire', 'button'], ['ball', 'cards']]) {
+      const h = toHash(plan);
+      expect(h.length).toBeGreaterThan(20); // the page loads the game at once
+      expect(fromHash(h)).toEqual(plan);
+      expect(met(run(FREE.items, plan), asked(plan).want)).toBe(true);
+      for (const bad of [h.slice(0, -1), `${h}b`, h.replace(/.$/, 'A'), HASH]) expect(fromHash(bad)).toBeNull();
+    }
   });
 });

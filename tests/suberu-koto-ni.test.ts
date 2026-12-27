@@ -1,3 +1,4 @@
+import { answers, fromHash, toHash } from '../public/play/suberu-koto-ni/mise.js';
 import { describe, expect, it } from 'vitest';
 import { WORDS, run, solve } from '../public/play/suberu-koto-ni/sim.js';
 import { FREE, LEVELS, PAIRS, ROUTE, WARMUP, WHO, WORD } from '../public/play/suberu-koto-ni/levels.js';
@@ -44,5 +45,13 @@ describe('この床はすべることにします', () => {
     expect(Object.keys(WORD).sort()).toEqual([...WORDS].sort());
     for (const g of LEVELS.flatMap((s) => s.guests)) expect(WHO[g as keyof typeof WHO]).toBeDefined();
     for (const w of WORDS) expect(FREE.words.filter((x) => x === w)).toHaveLength(2);
+  });
+  it('a shop goes to a friend and back, and the same five always end the same way', () => {
+    const signs = { '0:2': ['suberu'], '1:3': ['hayai', 'karui'], '2:0': ['haneru'] };
+    const h = toHash(signs);
+    expect(h.length).toBeGreaterThan(20); // the page loads the game at once
+    expect(fromHash(h)).toEqual(signs);
+    expect(answers(signs)).toEqual(answers(fromHash(h)!));
+    for (const bad of [h.slice(0, -1), `${h}b`, toHash({}), toHash({ '0:0': ['omoi'], '0:1': ['omoi'], '0:2': ['omoi'] })]) expect(fromHash(bad)).toBeNull();
   });
 });
