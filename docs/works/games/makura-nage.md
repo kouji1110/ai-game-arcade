@@ -1,0 +1,9 @@
+## 「まくら投げは、見られている」
+
+- 「まくら投げは、見られている」 (`public/play/makura-nage/`, owner's request 35, 「敵はあなたの動きをそのまま覚えて、次の部屋で使ってきます。強い技を多用すると、後で自分が苦しみます」, 2026-12-27): a pillow fight in an inn. The kokeshi of the next room presses exactly the buttons you pressed, at your own times. It never thinks, aims or adapts: do not make it clever. That it steps aside where nobody throws is the joke, and that you know what comes is your chance.
+- `sim.js` knows nothing of the screen. Only presses that did something are written down (`record`), waits longer than `PAUSE` are cut (else standing still for half a minute would make a sleeping opponent), and a list that ends begins again from the middle of the room. So a quick, strong win is a short list that comes round and round.
+- `rooms.js`: room 2 plays room 1, room 3 room 2, 鶴の間 two of them, 大広間 all four; from 離れ on the last three. Going back to a room throws away the records after it. 「前の部屋からやりなおす」 after a defeat is the point of the game (make yourself another opponent), so it always stands beside 「もう1回」.
+- After changing a number run `node scripts/makura-sim.mjs`. Measured on 2026-12-27 (slips 35%): whoever throws only pillows wins room 2 in 88% against somebody who threw only pillows in room 1 and in 7% against somebody who threw futons; at the first try of 大広間 74% for the quiet, 25% for the one who used everything, who had passed the first room in 3 seconds instead of 8.
+- 電気を消す: your lamp stops them for `STUN`, theirs blinds you for `DARK`, which is longer.
+- Yours are red (futon) and blue (pillow stripes), theirs purple and red; the mats of the lanes where something comes turn red. The strip on top says what comes and when, not where.
+- Drawing: canvas, kokeshi without arms who throw by leaning. From 大広間 on they wear your yukata and your bun. Nobody in another game is a kokeshi; the one of 「目をつぶっているあいだだけ」 (artwork) is not the same.

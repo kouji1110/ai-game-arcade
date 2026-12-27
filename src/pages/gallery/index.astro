@@ -6,7 +6,7 @@ import GalleryRoom from '../../components/GalleryRoom.astro';
 import { publishedArtworks } from '../../lib/artworks';
 import { SIGNS } from '../../lib/kanban';
 import { PHOTOS } from '../../lib/kanban-photo';
-import { joinBase } from '../../lib/paths';
+import { artFilePath, joinBase } from '../../lib/paths';
 import { pic } from '../../lib/pic';
 import { ROOMS, arrivals, hungIn } from '../../lib/gallery-rooms';
 
@@ -14,8 +14,14 @@ import { ROOMS, arrivals, hungIn } from '../../lib/gallery-rooms';
 const base = import.meta.env.BASE_URL;
 const strip = ['yu', 'horo', 'kouji', 'kissa', 'zakkyo'].map((id) => PHOTOS.find((p) => p.id === id)!);
 const works = publishedArtworks(await getCollection('artworks'));
-/** The rooms with something in them, and how many works each has: the doors on a phone. */
-const rooms = ROOMS.map((room) => ({ room, count: hungIn(room).filter((h) => works.some((w) => w.id === h.id)).length })).filter((r) => r.count > 0);
+/** The rooms with something in them, how many works each has, and the picture seen through its door on a computer. */
+const fresh = arrivals(works);
+const rooms = [fresh, ...ROOMS].map((room) => {
+  const there = hungIn(room).filter((h) => works.some((w) => w.id === h.id));
+  const seen = works.find((w) => w.id === there[0]?.id);
+  return { room, count: there.length, seen: seen && artFilePath(base, seen.id, seen.data.thumbnail) };
+}).filter((r) => r.count > 0);
+const shown = rooms.filter((r) => r.room !== fresh);
 ---
 
 <BaseLayout roomsOn="dark" title="ギャラリー" description="AIがプログラムで描いた絵の展示室。行ってみる絵、さわると変わる絵、写真にしか見えない絵。多くは、ひらくたびにちがう絵になります。">
@@ -27,16 +33,19 @@ const rooms = ROOMS.map((room) => ({ room, count: hungIn(room).filter((h) => wor
       </span>
       <span class="gal-kanban-say"><b>となり町の看板</b><span>写真のような{PHOTOS.length}枚と、夜に字が消えて別の言葉になる{SIGNS.length}枚。</span></span>
     </a>
-    <GalleryRoom room={arrivals(works)} works={works} />
+    <div class="gal-rooms" style={`--doors: ${rooms.length - 1}`}>
+    <GalleryRoom room={fresh} works={works} place={1} />
     <nav class="gal-tabs" aria-label="展示室をえらぶ">
-      {rooms.map(({ room, count }, i) => (
-        <a class:list={['gal-tab', i === 0 && 'is-out']} href={`#gal-${room.id}`} data-gal-tab={room.id} data-gal-to={room.id}>
+      {rooms.map(({ room, count, seen }, i) => (
+        <a class:list={['gal-tab', room === shown[0]!.room && 'is-out', room === fresh && 'is-fresh']} style={`order: ${i * 2}`} href={`#gal-${room.id}`} data-gal-tab={room.id} data-gal-to={room.id}>
           <b>{room.name}</b>
           <span>{count}点</span>
+          {seen && <img {...pic(seen, 96, 96)} alt="" loading="lazy" decoding="async" />}
         </a>
       ))}
     </nav>
-    {rooms.map(({ room }, i) => <GalleryRoom room={room} works={works} tab={{ out: i === 0, next: rooms[(i + 1) % rooms.length]!.room }} />)}
+    {shown.map(({ room }, i) => <GalleryRoom room={room} works={works} place={(i + rooms.length - shown.length) * 2 + 1} tab={{ out: i === 0, next: shown[(i + 1) % shown.length]!.room }} />)}
+    </div>
   </div>
 </BaseLayout>
 
@@ -63,12 +72,12 @@ const rooms = ROOMS.map((room) => ({ room, count: hungIn(room).filter((h) => wor
     };
     show();
 
-    // On a phone one room is out at a time. The address keeps which, so that coming back from a work finds the same wall.
-    const phone = matchMedia('(max-width: 640px)');
+    // On a phone and on a computer one room is out at a time (on a phone 「届いたばかり」 always stands above it). The address keeps which, so that coming back from a work finds the same wall.
+    const single = matchMedia('(max-width: 640px), (min-width: 1200px)');
     const tabs = [...gal.querySelectorAll<HTMLElement>('[data-gal-tab]')];
     const open = (id: string) => {
       if (!tabs.some((t) => t.dataset.galTab === id)) return false;
-      for (const room of gal.querySelectorAll<HTMLElement>('.gal-room.is-tabbed')) room.classList.toggle('is-out', room.dataset.galRoom === id);
+      for (const room of gal.querySelectorAll<HTMLElement>('.gal-room')) room.classList.toggle('is-out', room.dataset.galRoom === id);
       for (const tab of tabs) {
         tab.classList.toggle('is-out', tab.dataset.galTab === id);
         if (tab.dataset.galTab === id) tab.setAttribute('aria-current', 'true');
@@ -79,15 +88,19 @@ const rooms = ROOMS.map((room) => ({ room, count: hungIn(room).filter((h) => wor
     for (const link of gal.querySelectorAll<HTMLAnchorElement>('[data-gal-to]')) {
       link.addEventListener('click', (event) => {
         const id = link.dataset.galTo!;
-        if (!phone.matches || !open(id)) return;
+        if (!single.matches || !open(id)) return;
         event.preventDefault();
         const url = new URL(location.href);
         url.searchParams.set('room', id);
         history.replaceState(history.state, '', url);
+        // The door that was pressed is gone: whoever goes by keyboard stands in the room it led to.
+        if (link.classList.contains('gal-tab') && innerWidth >= 1200) gal.querySelector<HTMLElement>(`#gal-${id}`)!.focus({ preventScroll: true });
         if (link.classList.contains('gal-next')) gal.querySelector('.gal-tabs')!.scrollIntoView();
       }, { signal });
     }
-    open(new URLSearchParams(location.search).get('room') ?? tabs[0]?.dataset.galTab ?? '');
+    const first = tabs.find((t) => !t.classList.contains('is-fresh'))?.dataset.galTab ?? '';
+    const asked = new URLSearchParams(location.search).get('room');
+    if (!asked || (asked === 'todoita' && innerWidth < 1200) || !open(asked)) open(first);
 
     const timer = setInterval(show, 60_000);
     signal.addEventListener('abort', () => clearInterval(timer));

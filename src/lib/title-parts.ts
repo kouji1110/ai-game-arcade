@@ -46,6 +46,7 @@ const TURNS: readonly string[] = [
   'ひざに|ねこが|いるので',
   'せりふのない|1分58秒',
   'そばの端を|結ぶと|輪はいくつ？',
+  'まくら|投げは、|見られて|いる',
   'ぜんぶ|「か」の|かるた',
 ];
 const BY_TITLE = new Map(TURNS.map((t) => [t.replaceAll('|', ''), t.split('|')]));

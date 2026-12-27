@@ -1,0 +1,34 @@
+<!-- まくら投げは、見られている: 棚のこけし。題は、胴に巻いた帯。頭にまくらが当たっているのに、目はこっちを見ている -->
+<style>body{background:#1a6f86}svg{position:absolute;inset:0;overflow:visible}</style>
+<svg id="s" width="600" height="800" viewBox="0 0 600 800"></svg>
+<script type="module">
+await document.fonts.load('800 100px "Kaisei Tokumin"','まくら投げは見られている');
+const I='#231a1c',R='#c9302c',W='#f1d9ac',C='#fff8e8';
+const t=(s,x,y,z,f)=>`<text font-family="Kaisei Tokumin" font-weight="800" x="${x}" y="${y}" font-size="${z}" fill="${f}" text-anchor="middle">${s}</text>`;
+const lathe=[...Array(26)].map((_,i)=>`<path d="M-20 ${392+i*17}Q300 ${412+i*17} 620 ${392+i*17}" stroke="#b9772f" stroke-opacity="${.10+.08*((i*7)%3)}" stroke-width="${1.5+(i*5)%3}" fill="none"/>`).join('');
+document.getElementById('s').innerHTML=`
+<defs><clipPath id="b"><path d="M92 290C98 480 52 620 12 800H588C548 620 502 480 508 290Z"/></clipPath><clipPath id="h"><ellipse cx="300" cy="222" rx="232" ry="206"/></clipPath></defs>
+<g clip-path="url(#b)"><rect y="280" width="600" height="520" fill="${W}"/>
+<path d="M0 348Q300 376 600 348V486Q300 514 0 486Z" fill="${R}"/>
+<path d="M0 500Q300 528 600 500V510Q300 538 0 510Z" fill="${I}"/>
+<path d="M0 642Q300 670 600 642V652Q300 680 0 652Z" fill="${I}"/>
+<path d="M0 664Q300 692 600 664V800H0Z" fill="${R}"/>
+${lathe}
+<path d="M430 280C420 480 460 640 500 800H600V280Z" fill="${I}" opacity=".12"/>
+<path d="M60 310Q300 400 540 310V270H60Z" fill="${I}" opacity=".2"/></g>
+${t('まくら',300,470,122,C)}
+${t('投げは、',322,632,112,I)}
+${t('見られている',300,776,84,C)}
+<g transform="translate(52 -6) scale(.827)">
+<ellipse cx="300" cy="222" rx="232" ry="206" fill="${W}"/>
+<g clip-path="url(#h)"><ellipse cx="520" cy="270" rx="120" ry="230" fill="${I}" opacity=".10"/>
+<path d="M60 150C130 176 200 60 300 58C400 60 470 176 540 150V-20H60Z" fill="${I}"/>
+<path d="M300 58C288 90 284 110 286 132M300 58C312 90 316 110 314 132M300 58V138" stroke="${I}" stroke-width="13" stroke-linecap="round" fill="none"/></g>
+<g stroke="${I}" fill="none" stroke-linecap="round"><path d="M136 206Q190 164 250 200M350 200Q410 164 464 206" stroke-width="9"/>
+<path d="M142 246Q194 214 248 248M352 248Q406 214 458 246" stroke-width="13"/><path d="M306 254Q282 306 308 312" stroke-width="8"/></g>
+<circle cx="222" cy="252" r="21" fill="${I}"/><circle cx="432" cy="252" r="21" fill="${I}"/>
+<path d="M270 362Q300 348 330 362Q300 388 270 362Z" fill="${R}"/>
+<g transform="translate(116 82) rotate(-24)"><path d="M-128 -76Q0 -52 128 -76Q104 -10 124 62Q60 28 4 44Q-60 66 -128 76Q-106 0 -128 -76Z" fill="${C}" stroke="${I}" stroke-width="9" stroke-linejoin="round"/><path d="M-68 -52V56M70 -54V36" stroke="#1a6f86" stroke-width="13"/></g>
+<g stroke="${C}" stroke-width="11" stroke-linecap="round"><path d="M262 -4L268 26M330 6L318 34M20 206L44 196M34 262L58 242"/></g></g>
+`;
+</script>

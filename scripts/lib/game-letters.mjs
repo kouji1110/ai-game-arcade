@@ -119,6 +119,7 @@ export const GAME_LETTERS = [
   { slug: 'self-timer', file: 'rock', font: 'rocknroll-one', weight: 400, more: said('self-timer', ['index.html', 'game.js', 'stages.js', 'words.js', 'asks.js', 'logic.js', 'draw.js']) + '.／、「」（）' },
   { slug: 'suberu-koto-ni', file: 'yuka', font: 'zen-kaku-gothic-new', weight: 900, more: said('suberu-koto-ni', ['index.html', 'game.js', 'levels.js', 'draw.js']) + '0123456789./、。「」（）！・→＋' },
   { slug: 'genba-no-mori', file: 'rock', font: 'rocknroll-one', weight: 400, more: said('genba-no-mori', ['index.html', 'game.js', 'spots.js', 'sim.js', 'draw.js']) + '0123456789.／、。「」（）！・m' },
+  { slug: 'makura-nage', file: 'kaisei', font: 'kaisei-tokumin', weight: 800, more: said('makura-nage', ['index.html', 'game.js', 'rooms.js', 'draw.js']) + '0123456789、。「」・←→↑↓' },
   { slug: 'kami-no-kaze', file: 'potta', font: 'potta-one', weight: 400, more: said('kami-no-kaze', ['game.js', 'stages.js', 'logic.js', 'scene.js']) + '遊び方風を吹かせる前にもどす早送りお手本見（）：' },
   { slug: 'sumimasen', file: 'kaku', font: 'zen-kaku-gothic-new', weight: 900, from: ['index.html', 'game.js', 'stages.js', 'make.js'] },
   { slug: 'shiritori', file: 'crayon', font: 'potta-one', weight: 400, more: ALL_KANA.replace(/[ァ-ヴ]/g, '') + 'ー' + said('shiritori', ['index.html', 'game.js', 'words.js']) + '.／' },

@@ -11,7 +11,7 @@ import { boot } from './machi-shiwa';
 
 type Empty = 'post' | 'kame' | 'jihanki' | 'shingou' | 'oudan' | 'kuruma';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [122, 456, 'jihanki'], [362, 456, 'shingou'], [600, 456, 'oudan'],
+  [122, 456, 'jihanki'], [362, 456, 'shingou'],
 ];
 const SPOTS = [122, 362, 600, 842, 1082, 1320].flatMap((x) => [[x, 196], [x, 456]] as const);
 
@@ -248,11 +248,20 @@ function suberu(x: number, y: number) {
   put(line(`M${x + 58} ${y - 2}h30`, '#8fe3f7', 5) + line(`M${x + 66} ${y - 12}l8 6 12-12`, INK, 5) + line(`M${x + 66} ${y - 14}l-3-14`, '#2d4fd0', 9) + circ(x + 62, y - 38, 6, SKIN[0]));
 }
 
+/** まくら投げは、見られている: 夜の旅館。障子の穴ごとに目があり、軒先に大きなこけしが1つ */
+function makura(x: number, y: number) {
+  put(rect(x - 78, y - 66, 104, 66, '#6b4130') + path(`M${x - 88} ${y - 64}l14-20h76l14 20Z`, '#2a3f52') + rect(x - 60, y - 96, 68, 14, '#6b4130') + path(`M${x - 70} ${y - 94}l12-14h64l12 14Z`, '#2a3f52'));
+  for (const [i, dx] of [-70, -37, -4].entries()) put(rect(x + dx, y - 54, 26, 42, WHITE) + line(`M${x + dx + 13} ${y - 54}v42M${x + dx} ${y - 26}h26`, '#6b4130', 1.6) + circ(x + dx + (i === 1 ? 7 : 18), y - 40, 5.4, INK) + circ(x + dx + (i === 1 ? 7 : 18), y - 40, 3.6, WHITE) + circ(x + dx + (i === 1 ? 8 : 19), y - 40, 1.7, INK));
+  put(path(`M${x + 42} ${y - 44}q2 24-5 44h36q-7-20-5-44Z`, '#c9302c') + rect(x + 40, y - 28, 30, 6, '#f1d9ac') + circ(x + 55, y - 58, 19, '#f1d9ac') + path(`M${x + 37} ${y - 63}q18-26 36 0q-18-12-36 0Z`, INK));
+  put(circ(x + 48, y - 56, 2.2, INK) + circ(x + 62, y - 56, 2.2, INK) + line(`M${x + 52} ${y - 47}h6`, '#c9302c', 2.4) + `<g transform="translate(${x + 40} ${y - 80}) rotate(-22)">${rect(-15, -8, 30, 16, WHITE, 5) + line('M-7-8v16M7-8v16', '#2f6fb0', 2)}</g>`);
+  lights.push(rect(x - 70, y - 54, 26, 42, '#ffcf7a55') + rect(x - 4, y - 54, 26, 42, '#ffcf7a55'));
+}
+
 export function drawMae() {
   land(`<g transform="translate(-720)">${dig('wide', 720, 0, 560)}</g><g transform="translate(1440)">${dig('wide', 720, 0, 560)}</g>${dig('wide', 1440, 0, 560)}`);
   at();
   for (const [i, [x, y]] of SPOTS.entries()) trench(x, y, i + 1);
-  for (const [ref, x, y, draw] of [['game:ore-nara-mahjong', 362, 196, mahjong], ['story:kido-san-no-seki', 1082, 196, kido], ['page:lives/sevim-arslan/movie/', 600, 196, sevim], ['page:lives/wagih-nassar/movie/', 842, 196, wagih], ['page:lives/edna-piercey/movie/', 122, 196, edna], ['game:sawaranaide', 1320, 196, sawaranaide], ['game:genba-no-mori', 1320, 456, genba], ['game:super-sniper', 1082, 456, sniper], ['game:suberu-koto-ni', 842, 456, suberu]] as const) {
+  for (const [ref, x, y, draw] of [['game:ore-nara-mahjong', 362, 196, mahjong], ['story:kido-san-no-seki', 1082, 196, kido], ['page:lives/sevim-arslan/movie/', 600, 196, sevim], ['page:lives/wagih-nassar/movie/', 842, 196, wagih], ['page:lives/edna-piercey/movie/', 122, 196, edna], ['game:sawaranaide', 1320, 196, sawaranaide], ['game:genba-no-mori', 1320, 456, genba], ['game:super-sniper', 1082, 456, sniper], ['game:suberu-koto-ni', 842, 456, suberu], ['game:makura-nage', 600, 456, makura]] as const) {
     at(ref);
     draw(x, y);
   }

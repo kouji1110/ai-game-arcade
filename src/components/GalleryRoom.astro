@@ -10,8 +10,10 @@ interface Props {
   works: CollectionEntry<'artworks'>[];
   /** On a phone one room is out at a time: whether this one is, and where one goes on to. Without it the room is always out. */
   tab?: { out: boolean; next: Room };
+  /** Its place in the row of doors on a computer. */
+  place?: number;
 }
-const { room, works, tab } = Astro.props;
+const { room, works, tab, place = 0 } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const byId = new Map(works.map((w) => [w.id, w]));
 const total = room.columns.reduce((n, c) => n + c.wide, 0) + (room.columns.length - 1) * 56;
@@ -30,9 +32,9 @@ const count = hung.length;
 
 {
   count > 0 && (
-    <section class:list={['gal-room', tab && 'is-tabbed', tab?.out && 'is-out']} data-gal-room={room.id} aria-labelledby={`gal-${room.id}`}>
+    <section class:list={['gal-room', tab && 'is-tabbed', tab?.out && 'is-out']} data-gal-room={room.id} style={`order: ${place}`} aria-labelledby={`gal-${room.id}`}>
       <div class="gal-name">
-        <h2 id={`gal-${room.id}`}>{room.name}</h2>
+        <h2 id={`gal-${room.id}`} tabindex="-1">{room.name}</h2>
         <p>{room.note}</p>
       </div>
       <div class="gal-hang">

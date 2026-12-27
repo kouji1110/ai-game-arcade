@@ -28,6 +28,7 @@ export const HANGS = {
   'ganjitsu-ichimai': { walls: true, top: 24 },
   'genba-no-mori': { at: 'left', letters: true, wide: true, sheet: ['#db3127', '#ffffff'] },
   gesokuban: { at: 'right' },
+  'makura-nage': { at: 'right', letters: true },
   'hitori-osouji': { at: 'middle' },
   'hiza-neko': { at: 'middle', walls: true, up: 18 },
   ichihaime: { at: 'right', letters: true },
