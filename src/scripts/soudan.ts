@@ -1,19 +1,20 @@
 /**
  * 「だれかに相談」 in the street at the end of a page (TownEdge.astro). Who may stand there and what they say is in
  * lib/soudan.ts. Nothing is remembered: who has come out is known from the houses whose lights are on.
+ * 「町の人に相談する」 puts the visitor's own trouble in the same place (scripts/soudan-you.ts), on every page and for everybody.
  */
 import { MACHI_KEY, knowsTheTown, parseBeen, placeId } from '../lib/machi-been';
 import { TOWNSPEOPLE, talkOf, type Townsman } from '../lib/soudan';
 import { drawnOf } from '../lib/soudan-bodies';
 import css from './soudan.css?inline';
 
-const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text = ''): HTMLElementTagNameMap[K] => Object.assign(document.createElement(tag), { className, textContent: text });
+export const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text = ''): HTMLElementTagNameMap[K] => Object.assign(document.createElement(tag), { className, textContent: text });
 
 /** Who has answered since this visitor came: it lasts as long as pages change without loading anew. */
 const heard = new Set<string>();
 
 /** Somebody standing before the houses, and what they say under their feet. */
-function place(side: 'a' | 'b') {
+export function place(side: 'a' | 'b') {
   const body = el('div', `sd-body is-${side}`);
   body.setAttribute('aria-hidden', 'true');
   const bubble = el('div', `sd-says is-${side}`);
@@ -38,7 +39,31 @@ function place(side: 'a' | 'b') {
   return { body, bubble, say, leave };
 }
 
-export function meet(town: HTMLElement): void {
+/** Two people before the houses, what they say, and what can be pressed. */
+export function setStage(box: HTMLElement, a: ReturnType<typeof place>, b: ReturnType<typeof place>, ...under: Node[]): void {
+  const street = el('div', 'sd-street');
+  street.append(a.body, b.body);
+  const said = el('div', 'sd-said');
+  said.append(a.bubble, b.bubble);
+  box.className = 'soudan';
+  box.replaceChildren(el('style', '', css), street, said, ...under);
+  box.hidden = false;
+}
+
+export function meet(town: HTMLElement, signal: AbortSignal): void {
+  const own = town.querySelector<HTMLElement>('[data-soudan-you]');
+  const tell = (again = false) => void import('./soudan-you').then(({ openYou }) => signal.aborted || openYou(town, signal, again));
+  if (own) {
+    own.hidden = false;
+    own.addEventListener('click', () => tell(true), { signal });
+  }
+  addEventListener('hashchange', () => location.hash.startsWith('#soudan') && tell(), { signal });
+  // Whoever came by a link to a talk finds that talk, not the one of the day.
+  if (location.hash.startsWith('#soudan')) return tell();
+  talkOfTheDay(town, () => tell(true));
+}
+
+function talkOfTheDay(town: HTMLElement, tell: () => void): void {
   const box = town.querySelector<HTMLElement>('[data-soudan]')!;
   const homes = new Map((town.querySelector<HTMLElement>('[data-town-row]')?.dataset.homes ?? '').split('\n').map((l) => l.split(' ') as [string, string]));
   let been = new Set<string>();
@@ -79,12 +104,17 @@ export function meet(town: HTMLElement): void {
   ask.addEventListener('click', () => {
     if (n > talk.answers.length) {
       talk = next()!;
+      go.replaceChildren(ask);
       b.leave();
       return begin();
     }
     if (n === talk.answers.length) {
       n++;
       a.say(talk.who, talk.who.name, talk.who.done);
+      const mine = el('button', 'btn btn-quiet', 'わたしも相談する');
+      mine.type = 'button';
+      mine.addEventListener('click', tell);
+      go.append(mine);
       if (talk.more) ask.textContent = 'ほかの人の相談';
       else ask.remove();
       return;
@@ -97,11 +127,5 @@ export function meet(town: HTMLElement): void {
     ask.textContent = n === talk.answers.length ? 'それで、どうする？' : 'ほかの人にも聞く';
   });
   begin();
-  const street = el('div', 'sd-street');
-  street.append(a.body, b.body);
-  const said = el('div', 'sd-said');
-  said.append(a.bubble, b.bubble);
-  box.className = 'soudan';
-  box.replaceChildren(el('style', '', css), street, said, go);
-  box.hidden = false;
+  setStage(box, a, b, go);
 }

@@ -38,6 +38,10 @@
 - One thing at a time asks to be pressed there: before the house of somebody on the list they talk and the lost thing takes one quiet line; before any other house they stay in until it has been picked up (`meet` in the script).
 - Everybody answers every trouble with the same words, so `say` must fit all of them, never look down on anybody, and be funny by who says it, not by advice about their own work. A new work may get somebody (one a house, at most 40 letters a line, told apart by shape); read the new `say` against ten troubles before publishing.
 
+- 「町の人に相談する」 (第555回, `src/lib/soudan-you.ts`, `src/scripts/soudan-you.ts`): the button among those at the foot of every page puts the visitor's own trouble (24 letters) before the same people, first-time visitors too. Nobody understands the trouble: `FIT` only calls first the two whose fixed `say` sounds as if they had listened, the third is a stranger to it. Then the visitor chooses whose word to follow and reads `THEN`, what came of it: true of every trouble, never belittling it, at most 40 letters. A new person in `TOWNSPEOPLE` needs a line there (`tests/soudan-you.test.ts`) and, when it fits, a place in `FIT`.
+- Words that are no joke (`GRAVE`) get no joke: the people step away and the telephone numbers of the ministry's page stand there. Keep that before anything else, also for words out of a link; widen it rather than narrow it. Checked 2026-12-28 against mhlw.go.jp/mamorouyokokoro.
+- Nothing is stored or sent. `/#soudan` opens it on the home page; the link to a friend carries the talk behind its `#`, the friend adds an answer and sends it back.
+
 ## 町の正月 (26 December to 15 January, on the map)
 
 - `src/lib/machi-shogatsu.ts` (drawings), `machi-shogatsu-days.ts` (which day; the browser needs only this), `src/scripts/machi/shogatsu.ts`, `machi-shogatsu.css`. All of it is in the page from the start; `data-sg` on the map (31 = 大みそか, 32 = 元日, 46 = 15 January) shows it, so no build has to come at midnight, and it comes back every year. Look with `/machi/?at=2027-01-03T10:00`.

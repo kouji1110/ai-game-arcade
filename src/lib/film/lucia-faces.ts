@@ -1,6 +1,7 @@
 import { MARGIN, lerp, ramp } from './engine';
 import { closeup, sideways, fill, near, type Faces } from './closeup';
 import { box, disc } from './kit';
+import { LUCIA_TWOS } from './lucia-twos';
 import { LAMP, LOOKS, NIGHT, TERUYO } from './lucia-props';
 
 /**
@@ -8,6 +9,7 @@ import { LAMP, LOOKS, NIGHT, TERUYO } from './lucia-props';
  * bells of each shot (RINGS in lucia.ts), which go on sounding under the face.
  */
 export const LUCIA_FACES: Faces = {
+  ...LUCIA_TWOS,
   // A voice she knows and a face she never sees: she looks at the place where it would be.
   two: [{ from: 3, to: 5.2, draw: (ctx, t, k, v) => {
     fill(ctx, v, '#1a2c49');

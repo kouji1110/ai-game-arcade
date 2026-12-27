@@ -14,6 +14,15 @@ const loaf = (fur: string, dark: string) =>
   line('M-18 -14q2 2 4 0M-11 -14q2 2 4 0', INK, 1.3) + line('M6 -16l2 5M12 -15l2 5', dark, 2.4);
 
 const PEOPLE: Readonly<Record<string, string>> = {
+  damatte: person({ coat: '#7a5ea8', hair: 'bob', top: '#3a2a22' }) + line('M-2 -30L-12 -42', '#7a5ea8', 6) + hand(-11, -44) + line('M-10 -46v-8', '#eec7a2', 3),
+  harigami: person({ coat: '#c9583f', hair: 'short', top: '#4a3a30', glasses: true }) + rect(-34, -44, 20, 27, '#fffdf4', 1) + line('M-30 -38h11M-30 -33h12M-30 -28h8', '#8a8f9a', 1.6) + path('M-20 -24q5 1 4 5-4 0-4-5Z', '#d23c2c') + hand(-14, -27),
+  sanpun: person({ coat: '#f3efe6', hair: 'hat', top: '#d23c2c' }) + rect(-33, -46, 16, 3, '#8a5a3c', 1) + rect(-33, -23, 16, 3, '#8a5a3c', 1) + path('M-31 -43h12l-5 9 5 11h-12l5-11Z', '#cfe6ee') + path('M-29 -23l4-6 4 6Z', '#e59a4a') + hand(-17, -30),
+  sekken: rect(-26, -30, 52, 30, '#f4b8c4', 12) + rect(-18, -24, 36, 17, '#fbd6de', 7) + circ(-10, -17, 1.8, INK) + circ(0, -17, 1.8, INK) + line('M-8 -12q3 2 6 0', INK, 1.5) + [[-24, -36, 6], [-14, -43, 4], [16, -37, 7], [27, -45, 3.5]].map(([x, y, r]) => circ(x!, y!, r!, '#e3f2fa')).join(''),
+  makura: person({ coat: '#8fb0dd', hair: 'curly', top: '#2c2a2e', legs: '#8fb0dd' }) + at(-22, -40, `<g transform="rotate(-14)">${rect(-16, -11, 32, 22, '#ffffff', 7)}${line('M-10 -5l5 4M9 6l-5-3', '#c4c9d2', 1.6)}</g>`) + hand(-9, -31),
+  mori: person({ coat: '#2f7fb8', hair: 'cap', top: '#ffd21e' }) + rect(-12, -36, 24, 5, '#ffffff') + line('M-17 -34l-3-10', INK, 3) + circ(-21, -46, 4.6, INK) + hand(-17, -33) + line('M10 -54q6 2 3 8', INK, 2),
+  bijutsu: person({ coat: '#23262f', hair: 'bun', top: '#6a6d78', glasses: true }) + rect(-34, -34, 18, 13, '#ffffff', 1) + line('M-31 -30h12M-31 -26h8', '#d23c2c', 1.8) + line('M-25 -21V-1', '#8a5a3c', 2.4) + hand(-15, -26) + path('M4 -30l5-1 1 6-5 1Z', '#ffd21e'),
+  shutsuen: person({ coat: '#d9558b', hair: 'long', top: '#5a3420' }) + `<rect x="-24" y="-68" width="46" height="36" rx="5" fill="none" stroke="#3a3e4a" stroke-width="5"/>` + line('M4 -70l7-10M-4 -70l-7-10', '#3a3e4a', 2.4),
+  udegumi: person({ coat: '#6b7a4a', hair: 'grey', wide: 1.2 }) + line('M-13 -27L9 -22M12 -28L-9 -21', '#55623a', 6.5) + hand(10, -22) + hand(-12, -21) + line('M-9 -57l5 2', INK, 2),
   ai: person({ coat: '#ffd21e', hair: 'short', top: '#3a3c47', skin: '#e9edf2' }) + line('M0 -62v-7', INK, 2) + circ(0, -71, 3, '#ffd21e') + rect(-24, -37, 14, 18, '#ffffff', 1.5) + line('M-21 -32h8M-21 -28h8M-21 -24h5', '#8a8f9a', 1.4) + hand(-11, -27, '#e9edf2'),
   neko: at(0, 0, cat('#e59a4a', '#b36a26'), 1.15),
   hinata: loaf('#3b3a40', '#5b5a62') + at(1, -16, loaf('#e59a4a', '#b36a26'), 0.94) + at(-1, -31, loaf('#f3efe6', '#cfc6b4'), 0.86),
@@ -47,3 +56,7 @@ const PEOPLE: Readonly<Record<string, string>> = {
   kine: person({ coat: '#4b6a57', hair: 'grey', wide: 1.05 }) + rect(-12, -56, 24, 5, '#ffffff', 1) + line('M-9 -56v5M-3 -56v5M3 -56v5M9 -56v5', '#3b6ea5', 1.8) + line('M14 -34L-22 -62', '#8b5526', 4) + path('M-34 -78l18 8-7 18-18-8Z', '#b97a3a') + path('M-41 -60l18 8-2 5-18-8Z', '#f0c17f') + hand(4, -42) + hand(15, -33),
 };
 export const drawnOf = (id: string): string => PEOPLE[id] ?? bodyOf(id);
+/** The visitor, or a friend of theirs: somebody cut out of plain paper, because nobody here has seen them. */
+const paper = (fill: string) => `<g stroke="${INK}" stroke-width="2.4" stroke-linejoin="round">${path('M-15 0V-22q0-17 15-17t15 17V0Z', fill)}${circ(0, -52, 13, fill)}</g>${line('M-5 -54v3M3 -54v3', INK, 2.6)}${line('M-6 -46q5 3 9 0', INK, 2)}`;
+export const YOU = paper('#ffffff');
+export const FRIEND_BODY = paper('#a9cdf0');

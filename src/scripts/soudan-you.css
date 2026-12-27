@@ -1,0 +1,146 @@
+/* The visitor's own trouble in the street (scripts/soudan-you.ts), under the two who stand there. On the black ground of the town's foot. */
+.soudan.is-you {
+  /* The header and the people above the words. */
+  scroll-margin-top: calc(var(--header-h) + 210px);
+}
+
+.sy {
+  margin-top: 14px;
+}
+
+.sy p {
+  margin: 0;
+}
+
+.sy-label,
+.sy .sy-label {
+  display: block;
+  margin-bottom: 8px;
+  color: #f3f4f6;
+  font-size: var(--fs-base);
+  font-weight: 700;
+}
+
+.sy-line {
+  display: flex;
+  gap: 8px;
+}
+
+.sy-in {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  box-sizing: border-box;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: #ffffff;
+  color: #14181a;
+  /* Smaller, and an iPhone zooms the page in. */
+  font: 700 16px/1.4 var(--sans);
+}
+
+.sy .sy-no {
+  color: #ffd9d2;
+  font-size: var(--fs-sm);
+}
+
+.sy-no:not(:empty) {
+  margin-top: 6px;
+}
+
+.sy-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.sy-chip {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: #3a3e4a;
+  color: #f3f4f6;
+  font: 700 var(--fs-sm) / 1.4 var(--sans);
+  cursor: pointer;
+}
+
+.sy .sy-small {
+  margin-top: 10px;
+  color: #b6b9c4;
+  font-size: var(--fs-sm);
+}
+
+.sy-go {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.sy-form + .sy-go {
+  justify-content: flex-start;
+  margin-top: 12px;
+}
+
+.sy-sent {
+  display: block;
+  margin-top: 8px;
+  color: #f3f4f6;
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+.sy-who {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+}
+
+.sy-one {
+  min-height: 64px;
+  padding: 10px 16px 12px;
+  border: 0;
+  border-radius: 18px;
+  background: #ffffff;
+  color: #14181a;
+  font: 700 var(--fs-sm) / 1.55 var(--sans);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sy-one:hover {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+.sy-one small {
+  display: block;
+  color: #5d6270;
+  font-size: var(--fs-xs);
+}
+
+.sy-listen {
+  color: #f3f4f6;
+  line-height: 1.8;
+}
+
+.sy-listen .btn {
+  margin-top: 14px;
+}
+
+.sy-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #f3f4f6;
+}
+
+.sy .sy-from {
+  word-break: auto-phrase;
+  --ph: 1;
+  margin-bottom: 14px;
+  text-align: center;
+}

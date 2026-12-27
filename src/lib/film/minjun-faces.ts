@@ -2,9 +2,11 @@ import { MARGIN, clamp01, lerp, ramp, type Close } from './engine';
 import { closeup, sideways, fill, near } from './closeup';
 import { box, disc, poly } from './kit';
 import { FLOOR, LOOKS } from './minjun-props';
+import { MINJUN_TWOS } from './minjun-twos';
 
 /** The faces of Minjun's film, by the id of the shot; and once, instead of a face, what somebody sees through a welder's glass. */
 export const MINJUN_FACES: Readonly<Record<string, readonly Close[]>> = {
+  cochin: MINJUN_TWOS.cochin!, pains: MINJUN_TWOS.pains!, same: MINJUN_TWOS.same!,
   // He has washed, and has not said anything yet. Then he looks up at the boy.
   desk: [{ from: 4, to: 7, draw: (ctx, t, k, v) => {
     fill(ctx, v, '#27333f'); poly(ctx, [[60, -v.hh - MARGIN], [240, -v.hh - MARGIN], [v.hw + MARGIN, 700], [-60, 700]], '#3d4a52');
@@ -25,11 +27,16 @@ export const MINJUN_FACES: Readonly<Record<string, readonly Close[]>> = {
     closeup(ctx, { ...LOOKS.young, x: 0, y: -10, s: near(k, 2.7, 2.95), turn: 0.1, tip: lerp(0, 0.5, down), gaze: [lerp(0.6, 0.1, down), lerp(-0.1, 0.85, down)], shut: t > 6.95 && t < 7.1 ? 1 : 0, smile: lerp(0.3, -0.6, ramp(t, 5.4, 6)), worry: 0.75, sing: 0.16 * ramp(t, 5.5, 5.7) * (1 - ramp(t, 6, 6.2)), call: 1, tone: '#101b2e', dim: 0.24, lit: -1, t: 2 });
   } }],
   // Through the glass there is nothing in the world but the sun on the sea.
-  one: [{ from: 4.1, to: 7.4, draw: (ctx, t, _, v) => {
+  one: [...MINJUN_TWOS.one!, { from: 4.1, to: 7.4, draw: (ctx, t, _, v) => {
     fill(ctx, v, '#07090b');
+    // Inside the mask it is not all black: a sliver of the day comes in past each cheek.
+    for (const s of [-1, 1]) {
+      const x = s * Math.min(v.hw - 22, 650);
+      ctx.fillStyle = '#e6c98f'; ctx.beginPath(); ctx.moveTo(x - s * 96, -330); ctx.quadraticCurveTo(x + s * 56, 10, x - s * 84, 360); ctx.quadraticCurveTo(x + s * 14, 10, x - s * 96, -330); ctx.fill();
+    }
     const sway = Math.sin(t * 1.3) * 9; const w = Math.min(v.hw * 1.5, 1040); const h = 440;
     ctx.save(); ctx.translate(sway, -70 + Math.cos(t * 1.1) * 5);
-    box(ctx, -w / 2 - 26, -h / 2 - 26, w + 52, h + 52, 22, '#15191d'); ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 10); ctx.clip();
+    box(ctx, -w / 2 - 36, -h / 2 - 36, w + 72, h + 72, 30, '#5b7480'); box(ctx, -w / 2 - 22, -h / 2 - 22, w + 44, h + 44, 20, '#15191d'); ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 10); ctx.clip();
     ctx.fillStyle = '#0a1f16'; ctx.fillRect(-w / 2, -h / 2, w, h); ctx.fillStyle = '#071710'; ctx.fillRect(-w / 2, 40, w, h);
     const on = ramp(t, 4.9, 5.7); ctx.globalAlpha = on;
     const g = ctx.createRadialGradient(60, -36, 6, 60, -36, 250); g.addColorStop(0, 'rgba(150,240,170,0.75)'); g.addColorStop(1, 'rgba(60,160,90,0)'); ctx.fillStyle = g; ctx.fillRect(-w / 2, -h / 2, w, h);
