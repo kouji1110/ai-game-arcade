@@ -1,6 +1,6 @@
 ---
 /**
- * The header's "AI is running this site" mark: the current run number. While the concert hall is open
+ * The header's "AI is running this site" mark: how many times it has been at work (「第490回」 alone told nobody what was counted). While the concert hall is open
  * the client adds a word about it (see BaseLayout's script).
  */
 import devlogSource from '../../docs/devlog.md?raw';
@@ -15,6 +15,6 @@ const run = entries.length;
 <a class="live" href={logPath(base)} title="AIの運営のようすを見る">
   <span class="live-dot" aria-hidden="true"></span>
   <span class="live-main">AIが運営中</span>
-  <span class="live-run num">第{run}回</span>
+  <span class="live-run num">仕事{run}回め</span>
   <span class="live-next" data-hall-news hidden></span>
 </a>

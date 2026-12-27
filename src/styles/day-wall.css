@@ -1,0 +1,639 @@
+/* ---------- The wall of the day (/log/<date>/, DayWall.astro) ----------
+   --sky and --ink follow the hour and are written by day-wall.ts. The road in front is always dark, so what stands on
+   it is read the same at noon and at night. */
+
+.dw {
+  --road: #23252e;
+  --ai: 150px;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - var(--head-top));
+  background: var(--sky);
+  color: var(--ink);
+}
+
+.dw-scene {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+
+.dw-lamp {
+  position: absolute;
+  z-index: -2;
+  top: 0;
+  left: 0;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: #f1efe4;
+}
+
+.dw-lamp.is-sun {
+  background: #fff3b0;
+}
+
+/* Roofs over the wall and houses beside it; as large on every screen. */
+.dw-town {
+  position: absolute;
+  z-index: -1;
+  top: -84px;
+  left: 50%;
+  width: max(1600px, 100vw);
+  max-width: none;
+  height: auto;
+  transform: translateX(-50%);
+}
+
+.dw-town .far {
+  fill: color-mix(in srgb, var(--sky), var(--far) 11%);
+}
+
+.dw-town .near {
+  fill: color-mix(in srgb, var(--sky), var(--far) var(--much, 26%));
+}
+
+.dw-town .lit {
+  fill: #ffd98a;
+  opacity: var(--night, 1);
+}
+
+.dw-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  box-sizing: border-box;
+  width: min(1240px, 100% - 64px);
+  margin: 0 auto;
+  padding: 26px 0 72px;
+}
+
+.dw h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 5.2vw, 4.75rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+
+.dw h1 small {
+  margin-left: 0.5em;
+  font-size: var(--fs-base);
+  letter-spacing: 0;
+}
+
+.dw-clock {
+  margin: 0;
+  font-size: clamp(2.5rem, 5.2vw, 4.75rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.dw-clock.is-no {
+  font-size: var(--fs-xl);
+}
+
+/* Boards on posts. */
+.dw-wall {
+  position: relative;
+  box-sizing: border-box;
+  width: min(1240px, 100% - 64px, (100svh - 500px) * 3.1);
+  min-width: 640px;
+  margin: 0 auto;
+  padding: 14px 14px 62px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 77px, rgb(0 0 0 / 0.2) 77px 79px),
+    linear-gradient(#b98d62 0 10px, #8d6846 10px);
+}
+
+.dw-wall ul {
+  position: relative;
+  aspect-ratio: 3.1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dw-wall li {
+  position: absolute;
+  top: var(--Y);
+  left: var(--X);
+  width: var(--W);
+  aspect-ratio: var(--r);
+  opacity: 0;
+  visibility: hidden;
+  transform: rotate(var(--turn)) scale(1.18);
+}
+
+.dw-wall li.is-up {
+  opacity: 1;
+  visibility: visible;
+  transform: rotate(var(--turn));
+  transition:
+    transform 0.28s cubic-bezier(0.2, 1.5, 0.5, 1),
+    opacity 0.12s;
+}
+
+.dw-wall a {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.dw-wall li:hover {
+  z-index: 2;
+}
+
+.dw-wall a:hover,
+.dw-wall a:focus-visible {
+  outline: 3px solid var(--hi);
+  outline-offset: 1px;
+}
+
+.dw-wall img,
+.dw-svg,
+.dw-svg svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dw-svg {
+  background: #f3f4f6;
+}
+
+.dw-note {
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 7%;
+  background: #fff3dc;
+  color: #1d1c2a;
+  text-decoration: none;
+  container-type: inline-size;
+}
+
+.dw-note small {
+  display: block;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+}
+
+.dw-note b {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  line-clamp: 6;
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+}
+
+/* A serial hangs there once. */
+.dw-wall li a {
+  position: relative;
+}
+
+.dw-parts {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 2px 6px;
+  background: #0f1014;
+  color: #fff;
+  font-size: var(--fs-2xs);
+  line-height: 1.3;
+}
+
+.dw-slips {
+  position: absolute;
+  bottom: 18px;
+  left: 16px;
+  display: flex;
+  gap: 2px;
+  width: 70%;
+  height: 26px;
+}
+
+.dw-slips i {
+  flex: 0 1 16px;
+  background: #fff3dc;
+  opacity: 0;
+}
+
+.dw-slips i.is-up {
+  opacity: 0.9;
+}
+
+.dw-ground {
+  position: relative;
+  z-index: 0;
+  height: 60px;
+  background: var(--road);
+}
+
+/* The one who puts everything up: seen from behind, always at work. */
+.dw-ai {
+  position: absolute;
+  z-index: 3;
+  bottom: 14px;
+  left: var(--at, 50%);
+  width: calc(var(--ai) * 100 / 190);
+  height: var(--ai);
+  margin-left: calc(var(--ai) * -0.26);
+  pointer-events: none;
+}
+
+.dw-ai svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.dw-pole {
+  position: absolute;
+  bottom: 91%;
+  left: 90%;
+  width: 5px;
+  height: var(--reach, 34px);
+  margin-left: -2px;
+  background: #ead2a4;
+  transform: rotate(var(--lean, 6deg));
+  transform-origin: 50% 100%;
+}
+
+.dw-pole::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: -9px;
+  width: 23px;
+  height: 12px;
+  border-radius: 3px 3px 1px 1px;
+  background: #cf3f2b;
+}
+
+.is-running .dw-ai {
+  transition: left 0.42s ease-in-out;
+}
+
+.is-running .dw-pole {
+  transition:
+    height 0.25s,
+    transform 0.25s;
+}
+
+.is-running .leg {
+  animation: dw-step 0.32s infinite alternate ease-in-out;
+}
+
+.is-running .leg.is-other {
+  animation-direction: alternate-reverse;
+}
+
+@keyframes dw-step {
+  to {
+    transform: translateY(-7px);
+  }
+}
+
+.dw-heap {
+  --u: 1px;
+  position: absolute;
+  z-index: 2;
+  right: max(16px, 50% - 620px);
+  bottom: 12px;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  color: #fff;
+  text-decoration: none;
+}
+
+.dw-heap svg {
+  display: block;
+  width: calc(var(--wide) * var(--u));
+  height: calc(var(--high) * var(--u));
+  overflow: visible;
+}
+
+.dw-heap span {
+  position: absolute;
+  bottom: 6px;
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  background: var(--hi);
+  color: var(--on-hi);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ball {
+  opacity: 0;
+  transform: translate(-70px, -120px) rotate(-200deg);
+}
+
+.ball.is-up {
+  opacity: 1;
+  transform: none;
+  transition:
+    transform 0.5s cubic-bezier(0.3, 0, 0.7, 1.2),
+    opacity 0.1s;
+}
+
+.dw-desk {
+  position: relative;
+  z-index: 1;
+  background: var(--road);
+  color: #fff;
+}
+
+.dw-in {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px 40px;
+  align-items: center;
+  width: min(1240px, 100% - 64px);
+  margin: 0 auto;
+  padding: 4px 0 24px;
+}
+
+.dw-sum {
+  display: flex;
+  gap: 18px;
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.dw-sum b {
+  display: inline-block;
+  min-width: 1.2em;
+  margin-right: 3px;
+  font-size: var(--fs-2xl);
+  text-align: right;
+}
+
+/* Two lines are kept free, or the page would jump with every sentence. */
+.dw-say {
+  display: grid;
+  align-content: center;
+  min-height: 3.1em;
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.dw-say a {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  color: inherit;
+  text-decoration: none;
+}
+
+.dw-say a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.dw-bar {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.dw-bar[hidden] {
+  display: none;
+}
+
+.dw-bar .btn {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.dw-bar .btn:hover {
+  background: #fff;
+  color: #0f1014;
+}
+
+.dw-strip {
+  position: relative;
+  display: block;
+  height: 62px;
+}
+
+.dw-strip input {
+  position: absolute;
+  inset: 0 0 18px;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: pointer;
+}
+
+.dw-strip input::-webkit-slider-runnable-track {
+  height: 20px;
+  border-radius: var(--r-pill);
+  background: var(--strip);
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.55);
+}
+
+.dw-strip input::-moz-range-track {
+  height: 20px;
+  border-radius: var(--r-pill);
+  background: var(--strip);
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.55);
+}
+
+.dw-strip input::-webkit-slider-thumb {
+  width: 30px;
+  height: 30px;
+  margin-top: -5px;
+  appearance: none;
+  border: 3px solid var(--road);
+  border-radius: 50%;
+  background: var(--hi);
+}
+
+.dw-strip input::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border: 3px solid var(--road);
+  border-radius: 50%;
+  background: var(--hi);
+}
+
+.dw-ticks,
+.dw-hours {
+  position: absolute;
+  right: 15px;
+  left: 15px;
+  pointer-events: none;
+}
+
+.dw-ticks {
+  top: 0;
+  height: 8px;
+}
+
+.dw-ticks i {
+  position: absolute;
+  bottom: 0;
+  width: 2px;
+  height: 8px;
+  background: #fff;
+}
+
+.dw-hours {
+  bottom: 14px;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+}
+
+.dw-hours i {
+  position: absolute;
+  top: 0;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+/* An iPad held upright has the height for the wall of the phone. */
+@media (min-width: 721px) and (max-width: 1000px) and (orientation: portrait) {
+  .dw-wall {
+    width: min(100% - 40px, (100svh - 440px) * 1.15);
+  }
+
+  .dw-wall ul {
+    aspect-ratio: 1.15;
+  }
+
+  .dw-wall li {
+    top: var(--y);
+    left: var(--x);
+    width: var(--w);
+  }
+}
+
+@media (max-width: 720px) {
+  .dw {
+    --ai: 112px;
+  }
+
+  .dw-head {
+    width: calc(100% - 32px);
+    padding: 16px 0 44px;
+  }
+
+  .dw h1 {
+    font-size: var(--fs-3xl);
+  }
+
+  .dw h1 small {
+    display: block;
+    margin: 6px 0 0;
+    font-size: var(--fs-sm);
+  }
+
+  .dw-lamp {
+    width: 52px;
+    height: 52px;
+  }
+
+  .dw-wall {
+    width: min(100% - 12px, 560px, max(280px, (100svh - 390px) * 1.15));
+    min-width: 0;
+    padding: 12px 6px 46px;
+  }
+
+  .dw-wall ul {
+    aspect-ratio: 1.15;
+  }
+
+  .dw-wall li {
+    top: var(--y);
+    left: var(--x);
+    width: var(--w);
+  }
+
+  .dw-note b {
+    font-size: var(--fs-2xs);
+    line-height: 1.35;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+  }
+
+  .dw-slips {
+    bottom: 14px;
+    left: 8px;
+    gap: 1px;
+    width: 48%;
+    height: 18px;
+  }
+
+  .dw-ground {
+    height: 40px;
+  }
+
+  .dw-town {
+    top: -58px;
+    width: 1100px;
+  }
+
+  .dw-ai {
+    bottom: 6px;
+  }
+
+  .dw-heap {
+    --u: 0.62px;
+    right: 8px;
+    bottom: 4px;
+    min-width: 96px;
+  }
+
+  .dw-heap span {
+    padding: 4px 10px;
+    font-size: var(--fs-xs);
+  }
+
+  .dw-in {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    width: calc(100% - 32px);
+    padding: 0 0 14px;
+  }
+
+  .dw-say {
+    font-size: var(--fs-sm);
+  }
+
+  .dw-bar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dw * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

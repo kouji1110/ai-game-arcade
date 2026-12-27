@@ -76,6 +76,29 @@
   z-index: 1;
 }
 
+/* Only on a phone, where the wall is five screens high. */
+.kb-rest {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .is-few .kb-wall .kb-sign:nth-child(n + 7) {
+    display: none;
+  }
+
+  .is-few .kb-rest {
+    display: block;
+    width: 100%;
+    min-height: 64px;
+    border: 0;
+    background: #2a2a36;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+}
+
 /* The one being talked about in the bar. */
 .kb-wall .is-told::after {
   content: '';

@@ -47,6 +47,7 @@ const LOOKS: Readonly<Record<string, Look>> = {
   'alaba-ogundele': { skin: '#5f3724', hair: '#17100f', style: 'short', skirt: false },
   'ketevan-maisuradze': { skin: '#ecc0a0', hair: '#2c1a14', style: 'curly', skirt: false, prop: 'lamp' },
   'harold-clegg': { skin: '#f0c9ac', hair: '#a4683c', style: 'short', skirt: false },
+  'romel-cagas': { skin: '#b07a52', hair: '#17100f', style: 'short', skirt: false },
   'toma-kautu': { skin: '#8a5232', hair: '#17100f', style: 'curly', skirt: false },
 };
 const SKINS = ['#efc39c', '#c98a5e', '#8c5434', '#e8b592', '#6b3d28'];

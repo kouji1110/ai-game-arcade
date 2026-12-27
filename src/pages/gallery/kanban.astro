@@ -50,6 +50,7 @@ const later = (id: string, wide: number) => ({ 'data-lit': picAt(file(id, 'lit')
         </button>
       ))}
     </div>
+    <button type="button" class="kb-rest" data-kb-rest hidden>残りの{SIGNS.length - 6}枚も見る</button>
     <div class="kb-bar" data-kb-bar>
       <p data-kb-say role="status">夜になると、字が残ったり消えたりします。</p>
       <button type="button" class="btn btn-hi" data-kb-turn aria-pressed="false">夜にする</button>
@@ -62,6 +63,17 @@ const later = (id: string, wide: number) => ({ 'data-lit': picAt(file(id, 'lit')
   import { onPage } from '../../lib/page-life';
   onPage('kanban', (signal) => {
     const root = document.querySelector<HTMLElement>('[data-kanban]');
+    // On a phone the drawn signs are half the page: six of them, and the others when asked.
+    const rest = root?.querySelector<HTMLButtonElement>('[data-kb-rest]');
+    if (root && rest) {
+      rest.hidden = false;
+      root.classList.add('is-few');
+      rest.addEventListener('click', () => {
+        const next = root.querySelectorAll<HTMLElement>('.kb-wall .kb-sign')[6];
+        root.classList.remove('is-few');
+        next?.focus({ preventScroll: true });
+      }, { signal });
+    }
     if (root) void import('../../scripts/kanban').then(({ hang }) => signal.aborted || hang(root, signal));
     const photos = document.querySelector<HTMLElement>('[data-kanban-photos]');
     if (photos) void import('../../scripts/kanban-photo').then(({ stepUp }) => signal.aborted || stepUp(photos, signal));

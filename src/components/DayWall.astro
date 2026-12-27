@@ -1,0 +1,190 @@
+---
+/**
+ * The top of one day of the log: a board wall outdoors, on which the AI that runs the site has put up what was made that
+ * day. It stands as it was at the end of the day; the yellow button takes everything down and shows the day again from
+ * midnight in about a minute (src/scripts/day-wall.ts). On a quiet day the notes of the runs hang there too.
+ * Every sheet is a link; every ball of paper on the heap is one mistake of the day.
+ */
+import type { LogEntry } from '../lib/devlog';
+import { headlineOf } from '../lib/devlog';
+import { skyAt, skyInk } from '../lib/gyakusan-sky';
+import { broughtBy, chiefOf, minutesOf, paceOf, pasteUp, type HourOf } from '../lib/log-hours';
+import { pic } from '../lib/pic';
+
+interface Work {
+  title: string;
+  href: string;
+  words: string;
+  picture: { src?: string; svg?: string; ratio: number };
+}
+interface Props {
+  day: string;
+  week: string;
+  /** In any order. */
+  runs: LogEntry[];
+  works: Work[];
+  hours: HourOf<Work>[];
+  /** Numbers of the runs that wrote down a mistake. */
+  oops: number[];
+  mistakesHref: string;
+  /** The day is not over. */
+  open: boolean;
+}
+const { day, week, runs, works, hours, oops, mistakesHref, open } = Astro.props;
+
+const at = minutesOf(runs);
+const timed = runs.every((e) => e.time);
+const inTime = runs.toSorted((a, b) => a.index - b.index);
+const last = at.get(inTime.at(-1)!)!;
+const end = open && timed ? last : 1439;
+const clock = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+
+/** What hangs there: the works, and on a quiet day also the notes of the last runs that brought none, ten sheets in all: more could not be read on a phone. */
+const QUIET = 6;
+/** The parts of a serial have one cover: it hangs there once. */
+const covers = new Map<string, Work[]>();
+for (const w of works) covers.set(w.picture.src ?? w.href, [...(covers.get(w.picture.src ?? w.href) ?? []), w]);
+const sheets = [
+  ...[...covers.values()].map((same) => {
+    const w = same[0]!;
+    return { at: at.get(broughtBy(runs, w.words) ?? inTime.at(-1)!) ?? last, ratio: w.picture.ratio, work: w, parts: same.length, note: undefined };
+  }),
+  ...(works.length < QUIET ? inTime.filter((e) => !works.some((w) => broughtBy(runs, w.words) === e)).slice(-(10 - works.length)).map((e) => ({ at: at.get(e)!, ratio: 0.86, work: undefined, parts: 0, note: e })) : []),
+].toSorted((a, b) => a.at - b.at);
+const WIDE = 3.1;
+const PHONE = 1.15;
+const wide = pasteUp(sheets.map((s) => s.ratio), WIDE);
+const phone = pasteUp(sheets.map((s) => s.ratio), PHONE);
+const place = (i: number) => {
+  const [w, p] = [wide[i]!, phone[i]!];
+  const f = (n: number) => n.toFixed(2);
+  return `--x:${f(p.x)}%;--y:${f(p.y)}%;--w:${f(p.w)}%;--X:${f(w.x)}%;--Y:${f(w.y)}%;--W:${f(w.w)}%;--r:${sheets[i]!.ratio.toFixed(3)};--turn:${(((i * 37) % 9) - 4) * 0.28}deg`;
+};
+
+/** The line under the wall: of every hour its chief run, so that there is time to read it. */
+const says = timed
+  ? hours.flatMap((h) => (h.hour === undefined ? [] : [chiefOf(h)]))
+  : inTime.filter((_, i) => i % Math.ceil(inTime.length / 16) === 0);
+const lines = says.map((e) => ({ m: at.get(e)!, no: e.index + 1, say: headlineOf(e).head }));
+const until = Math.floor(end / 60) + 1;
+const pace = paceOf(new Map(lines.map((l) => [Math.floor(l.m / 60), l.say])), until);
+/** Hours written under the slider. */
+const marks = [0, 6, 12, 18].filter((h) => h * 60 <= end - 60).map((h) => ({ h, x: ((h * 6000) / end).toFixed(2) }));
+const ticks = inTime.map((e) => ((at.get(e)! / end) * 100).toFixed(2));
+const seconds = Math.round(pace.reduce((a, b) => a + b, 0) / 10) * 10;
+
+/** The heap: rows of paper balls, each one shorter than the one below. */
+const balls = (() => {
+  // Not more than seven rows, or the heap would stand before the lowest sheets.
+  const holds = (n: number) => Array.from({ length: Math.min(n, 7) }, (_, k) => n - k).reduce((a, b) => a + b, 0);
+  let row = 1;
+  while (holds(row) < oops.length) row++;
+  const out: { x: number; y: number; turn: number; shape: number }[] = [];
+  for (let n = row, y = 0; out.length < oops.length; n--, y++)
+    for (let i = 0; i < n && out.length < oops.length; i++) {
+      const k = out.length;
+      out.push({ x: 13 + (i + y / 2) * 21 + ((k * 7) % 5), y: -11 - y * 15 - ((k * 11) % 4), turn: (k * 67) % 360, shape: k % 3 });
+    }
+  return { out, wide: Math.max(row, 3) * 21 + 12, high: Math.min(row, 7) * 15 + 16 };
+})();
+const ballAt = inTime.filter((e) => oops.includes(e.index + 1)).map((e) => at.get(e)!);
+const SHAPES = ['M-10-2-5-9 4-10 10-4 9 5 2 10-7 8z', 'M-9-5-1-10 8-7 10 1 5 9-4 9-10 3z', 'M-10 0-7-8 2-9 9-6 10 3 4 9-6 9z'];
+
+const sky = skyAt(timed ? end : 720);
+const gradient = !timed ? '#86c8f3,#86c8f3' : Array.from({ length: 25 }, (_, i) => `${skyAt((i / 24) * end)} ${((i / 24) * 100).toFixed(1)}%`).join(',');
+/** Roofs behind the wall, left to right on 1600: x, width, height, form. */
+const HOUSES: [number, number, number, 'flat' | 'gable' | 'tank' | 'pole'][] = [
+  [0, 90, 96, 'gable'], [96, 70, 150, 'tank'], [172, 110, 84, 'gable'], [300, 60, 190, 'flat'], [364, 90, 110, 'gable'], [470, 14, 170, 'pole'], [500, 120, 130, 'tank'], [626, 80, 88, 'gable'],
+  [720, 70, 176, 'flat'], [796, 120, 100, 'gable'], [930, 80, 146, 'tank'], [1020, 14, 180, 'pole'], [1048, 100, 92, 'gable'], [1156, 66, 200, 'flat'], [1230, 110, 112, 'gable'], [1350, 76, 156, 'tank'], [1436, 90, 94, 'gable'], [1532, 68, 170, 'flat'],
+];
+const roof = ([x, w, h, form]: (typeof HOUSES)[number]) => {
+  const top = 96 - h * 0.5;
+  if (form === 'gable') return `M${x} 1000V${top + 24}L${x + w / 2} ${top}L${x + w} ${top + 24}V1000z`;
+  if (form === 'tank') return `M${x} 1000V${top + 22}H${x + w * 0.3}V${top}H${x + w * 0.62}V${top + 22}H${x + w}V1000z`;
+  if (form === 'pole') return `M${x + 5} 1000V${top}h4V1000zM${x - 14} ${top + 12}h42v4h-42zM${x - 9} ${top + 26}h32v4h-32z`;
+  return `M${x} 1000V${top}H${x + w}V1000z`;
+};
+const windows = HOUSES.flatMap(([x, w, h, form], n) =>
+  form === 'pole' ? [] : [0, 1, 2, 3, 5, 7, 8, 11].flatMap((k) => ((n * 5 + k * 3) % 4 < 2 && k * 28 < h + 300 ? [[x + 12 + ((n * 13 + k * 29) % Math.max(8, w - 34)), 96 - h * 0.5 + 34 + k * 28]] : [])),
+);
+---
+
+<header class:list={['dw', !timed && 'is-untimed']} data-day-wall data-end={end} data-timed={timed ? '' : undefined} data-pace={pace.map((s) => s.toFixed(2)).join(' ')} data-says={JSON.stringify(lines)} style={`--sky:${sky};--ink:${skyInk(sky)};--far:${timed ? '#8c9ce0' : '#14204a'};--strip:linear-gradient(90deg,${gradient})`}>
+  <div class="dw-scene">
+    <i class="dw-lamp" data-dw-lamp aria-hidden="true" hidden></i>
+    <div class="dw-head">
+      <h1>{day}<small>{week}曜日</small></h1>
+      {timed ? <p class="dw-clock num" data-dw-clock aria-hidden="true">{open ? clock(end) : '24:00'}</p> : <p class="dw-clock is-no" data-dw-clock aria-hidden="true">第{inTime.at(-1)!.index + 1}回</p>}
+    </div>
+    <div class="dw-wall">
+      <svg class="dw-town" viewBox="0 0 1600 1000" aria-hidden="true">
+        <path class="far" d="M0 1000V80Q180 46 400 74T820 56T1240 72T1600 46V1000z" />
+        <path class="near" d={HOUSES.map(roof).join('')} />
+        <path class="lit" d={windows.map(([x, y]) => `M${x} ${y}h14v13h-14z`).join('')} />
+      </svg>
+      <ul data-dw-sheets>
+        {sheets.map((s, i) => (
+          <li class="is-up" data-at={s.at} data-count={s.parts} style={place(i)}>
+            {s.work ? (
+              <a href={s.work.href} aria-label={s.work.title} title={s.work.title}>
+                {s.work.picture.src
+                  ? <img {...pic(s.work.picture.src, (phone[i]!.w / 100) * 366, (wide[i]!.w / 100) * 1240)} alt="" decoding="async" />
+                  : <span class="dw-svg" aria-hidden="true" set:html={s.work.picture.svg} />}
+                {s.parts > 1 && <b class="dw-parts num">{s.parts}話</b>}
+              </a>
+            ) : (
+              <a class="dw-note" href={`#entry-${s.note!.index + 1}`}>
+                <small>第{s.note!.index + 1}回</small>
+                <b>{headlineOf(s.note!).head}</b>
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+      {/* One slip for every run, whatever it did. */}
+      <div class="dw-slips" aria-hidden="true">{inTime.map((e) => <i class="is-up" data-at={at.get(e)} data-slip />)}</div>
+    </div>
+    <div class="dw-ground" aria-hidden="true"></div>
+    <div class="dw-ai" data-dw-ai aria-hidden="true">
+      <i class="dw-pole" data-dw-pole></i>
+      <svg viewBox="0 0 100 190">
+        <g class="leg"><path d="M33 118h16l-1 62H34z" fill="#23262f" /><path d="M31 174h18v12H27q-1-9 4-12z" fill="#0f1014" /></g>
+        <g class="leg is-other"><path d="M51 118h16l-1 62H52z" fill="#1b1e26" /><path d="M51 174h18q5 3 4 12H51z" fill="#0f1014" /></g>
+        <path d="M26 62 13 96l4 22 9-1-2-20 9-18z" fill="#e6c800" />
+        <path d="M30 56q20-9 40 0l5 70q-25 7-50 0z" fill="#ffe500" />
+        <path d="M68 57 82 40l3-22 9 2-2 26-17 34z" fill="#ffe500" /><circle cx="90" cy="16" r="6" fill="#c98f67" />
+        <circle cx="20" cy="121" r="5.5" fill="#c98f67" />
+        <path d="M43 44h14v11q-7 5-14 0z" fill="#b67d57" />
+        <path d="M31 28q0-20 19-20t19 20q0 19-8 23-11 4-22 0-8-4-8-23z" fill="#2a2023" />
+        <circle cx="31" cy="33" r="4" fill="#c98f67" /><circle cx="69" cy="33" r="4" fill="#c98f67" />
+        <path d="M34 55q16 8 32 0l1 6q-17 8-34 0z" fill="#0f1014" />
+        <text x="50" y="97" text-anchor="middle" font-size="24" font-weight="800" fill="#0f1014">AI</text>
+      </svg>
+    </div>
+    {oops.length > 0 && (
+      <a class="dw-heap" href={mistakesHref} style={`--wide:${balls.wide};--high:${balls.high}`}>
+        <svg viewBox={`0 ${-balls.high} ${balls.wide} ${balls.high}`} aria-hidden="true">
+          {balls.out.map((b, i) => <g transform={`translate(${b.x} ${b.y})`}><g class="ball is-up" data-at={ballAt[i]}><path d={SHAPES[b.shape]} transform={`rotate(${b.turn})`} fill={['#fff3dc', '#ecd7ab', '#f7e8c8'][i % 3]} /><path d="M-5-3 1 1M4-4 0 3" transform={`rotate(${b.turn})`} stroke="#a88f62" stroke-width="1.4" fill="none" /></g></g>)}
+        </svg>
+        <span>まちがい <b class="num" data-dw-oops>{oops.length}</b>件</span>
+      </a>
+    )}
+  </div>
+  <div class="dw-desk">
+    <div class="dw-in">
+      <p class="dw-sum">
+        <span><b class="num" data-dw-runs>{runs.length}</b>回 仕事をして</span>
+        <span><b class="num" data-dw-works>{works.length}</b>作品ふえた</span>
+      </p>
+      <p class="dw-say" data-dw-say>{open ? 'この日はまだつづいています。' : 'AIがこの日に作って、壁に貼ったものです。押すと開きます。'}</p>
+      <div class="dw-bar" data-dw-bar hidden>
+        <button type="button" class="btn btn-hi" data-dw-play>この日を{seconds >= 50 ? '1分' : `${seconds}秒`}で見る</button>
+        <label class="dw-strip">
+          <span class="dw-ticks" aria-hidden="true">{ticks.map((x) => <i style={`left:${x}%`} />)}</span>
+          <input type="range" min="0" max={end} step="1" value={end} aria-label={timed ? 'この日の時刻' : 'この日のどのあたり'} data-dw-range />
+          {timed && <span class="dw-hours num" aria-hidden="true">{marks.map((m) => <i style={`left:${m.x}%`}>{m.h}時</i>)}</span>}
+        </label>
+      </div>
+    </div>
+  </div>
+</header>

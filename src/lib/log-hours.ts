@@ -66,3 +66,69 @@ export function lampAt(hour: number): { sun: boolean; way: number } {
   return { sun, way: ((hour + 0.5 - (sun ? 6 : 18) + 24) % 24) / 12 };
 }
 
+
+/** A sheet on the wall of the day: left, top and width in percent of the wall. */
+export interface Sheet {
+  x: number;
+  y: number;
+  w: number;
+}
+
+/**
+ * Where the sheets of a day go on a wall `wide` times as wide as high: rows of equal height, as large as they fit, in
+ * the order they were put up, every row in the middle. `gap` is a part of the wall's height.
+ */
+export function pasteUp(ratios: readonly number[], wide: number, gap = 0.035): Sheet[] {
+  if (!ratios.length) return [];
+  const rowsAt = (h: number) => {
+    const rows: number[][] = [[]];
+    let x = 0;
+    ratios.forEach((r, i) => {
+      if (x > 0 && x + r * h > wide) {
+        rows.push([]);
+        x = 0;
+      }
+      rows.at(-1)!.push(i);
+      x += r * h + gap;
+    });
+    return rows;
+  };
+  const fits = (h: number) => rowsAt(h).length * (h + gap) - gap <= 1 && Math.max(...ratios) * h <= wide;
+  // Not higher than this, or the only two works of a quiet day would stand there like doors.
+  let h = 0.82;
+  while (h > 0.02 && !fits(h)) h *= 0.985;
+  const rows = rowsAt(h);
+  const top = (1 - (rows.length * (h + gap) - gap)) / 2;
+  const out: Sheet[] = [];
+  rows.forEach((row, n) => {
+    let x = (wide - row.reduce((s, i) => s + ratios[i]! * h, 0) - gap * (row.length - 1)) / 2;
+    for (const i of row) {
+      out[i] = { x: (x / wide) * 100, y: (top + n * (h + gap)) * 100, w: ((ratios[i]! * h) / wide) * 100 };
+      x += ratios[i]! * h + gap;
+    }
+  });
+  return out;
+}
+
+/** The minute of the day at which each run ended. Runs of the first days have none: they are spread evenly over the day. */
+export function minutesOf(runs: readonly LogEntry[]): Map<LogEntry, number> {
+  const inTime = runs.toSorted((a, b) => a.index - b.index);
+  const timed = inTime.every((e) => e.time);
+  return new Map(
+    inTime.map((e, i) => {
+      const [h = 0, m = 0] = (e.time ?? '').split(':').map(Number);
+      return [e, timed ? h * 60 + m : Math.round(((i + 1) / (inTime.length + 1)) * 1440)];
+    }),
+  );
+}
+
+/**
+ * The day in about a minute: how long, in seconds, each hour takes. An hour with nothing in it runs by; one in which
+ * something was finished lasts as long as its line takes to read (about eleven letters a second, at most 3.4 seconds).
+ */
+export function paceOf(lines: ReadonlyMap<number, string>, until = 24): number[] {
+  return Array.from({ length: until }, (_, h) => {
+    const line = lines.get(h);
+    return line ? Math.min(3.4, Math.max(1.8, 0.7 + [...line].length / 11)) : 0.45;
+  });
+}

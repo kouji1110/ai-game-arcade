@@ -8,7 +8,6 @@
   overflow: clip;
 }
 
-.dy-top,
 .dy-hour,
 .dy-nav {
   background: var(--sky);
@@ -20,50 +19,72 @@
   margin: 0 auto;
 }
 
+/* Between the wall and the hours: whose work this is, and three of the day to open. */
+.dy-top {
+  background: var(--surface);
+  color: var(--text);
+}
+
 .dy-top .dy-in {
-  padding: 24px 0 36px;
+  padding: 32px 0 48px;
 }
 
 .dy-top .back {
-  margin: 0 0 28px;
+  margin: 0 0 20px;
 }
 
-.dy h1 {
-  margin: 0;
-  font-size: clamp(3.25rem, 11vw, 9rem);
-  line-height: 1;
-  letter-spacing: -0.05em;
-  white-space: nowrap;
+.dy-pick {
+  background: #14181a;
+  color: #fff;
 }
 
-.dy h1 small {
-  margin-left: 0.5em;
-  font-size: var(--fs-xl);
-  letter-spacing: 0;
+.dy-pick[hidden] {
+  display: none;
 }
 
-.dy-sum {
+.dy-pick .dy-in {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 10px 16px;
-  margin: 24px 0 0;
-  font-weight: 700;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 0;
 }
 
-.dy-sum b {
-  margin-right: 3px;
-  font-size: var(--fs-3xl);
-  line-height: 1.1;
+.dy-pick h2 {
+  flex: 1 0 auto;
+  margin: 0;
+  font-size: var(--fs-xl);
 }
 
-/* The two numbers with something behind them. */
-.dy-sum a {
-  padding: 4px 12px 6px;
-  border-radius: var(--r-md);
+.dy-step {
+  min-width: 92px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-pill);
   background: var(--hi);
   color: var(--on-hi);
-  text-decoration: none;
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.dy-step:disabled {
+  visibility: hidden;
+}
+
+.dy-hours:not(.is-one) .dy-step {
+  display: none;
+}
+
+.dy-hours.is-one .dy-hour:not(.is-here) {
+  display: none;
+}
+
+/* The hours are not equally full: the page does not jump much from one to the next. */
+.dy-hours.is-one .dy-hour {
+  min-height: 300px;
 }
 
 .dy-lead {
@@ -78,27 +99,6 @@
   margin: 12px 0 0;
   font-size: var(--fs-sm);
   line-height: 1.7;
-}
-
-.dy-guide nav {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(38px, 1fr));
-  gap: 4px;
-  max-width: 480px;
-  margin-top: 14px;
-}
-
-.dy-guide nav a {
-  display: grid;
-  place-content: center;
-  min-height: 44px;
-  border-radius: var(--r-pill);
-  background: var(--ink);
-  color: var(--sky);
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
 }
 
 .dy-hour {
@@ -431,27 +431,19 @@
   margin: 0;
 }
 
-@media (min-width: 1240px) {
-  .has-picks {
+@media (min-width: 1000px) {
+  .dy-top .has-picks {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 500px;
-    gap: 0 40px;
-    align-items: end;
-  }
-
-  .has-picks > * {
-    grid-column: 1;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
+    gap: 0 64px;
   }
 
   .has-picks .dy-picks {
+    grid-row: 1 / 3;
     grid-column: 2;
-    grid-row: 1 / 6;
-  }
-
-  .has-picks .dy-picks ul {
-    --tall: 210px;
-    flex-wrap: nowrap;
-    gap: 18px;
+    width: 640px;
+    margin: 0;
   }
 }
 
@@ -479,22 +471,33 @@
   }
 
   .dy-top .dy-in {
-    padding: 18px 0 28px;
+    padding: 20px 0 28px;
+  }
+
+  .dy-pick .dy-in {
+    padding: 12px 0;
+  }
+
+  .dy-pick h2 {
+    font-size: var(--fs-lg);
+  }
+
+  .dy-pick .btn {
+    order: 3;
+    flex: 1 0 100%;
+  }
+
+  .dy-step {
+    min-width: 76px;
+    padding: 0 12px;
+  }
+
+  .dy-hours.is-one .dy-hour {
+    min-height: 220px;
   }
 
   .dy-top .back {
     margin-bottom: 20px;
-  }
-
-  .dy-sum {
-    display: grid;
-    grid-template-columns: repeat(2, auto);
-    gap: 10px;
-    font-size: var(--fs-sm);
-  }
-
-  .dy-sum b {
-    display: block;
   }
 
   .dy-hour .dy-in {

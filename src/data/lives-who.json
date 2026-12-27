@@ -151,7 +151,8 @@
     {"name": "マッケイさん", "who": "羊の持ち主", "from": 0},
     {"name": "テッサ", "who": "無線の学校の友だち", "from": 7},
     {"name": "レイ", "who": "道をならす運転手", "from": 9},
-    {"name": "ニック", "who": "鍵屋", "from": 21}
+    {"name": "ニック", "who": "鍵屋", "from": 21},
+    {"name": "ケイト", "who": "兄の娘", "from": 33}
   ],
   "alaba-ogundele": [
     {"name": "ジョセフ", "who": "父", "from": 0},
@@ -173,11 +174,20 @@
     {"name": "バヤル", "who": "弟", "from": 6}
   ],
   "siiri-lahtinen": [
-    {"name": "サルミさん", "who": "風呂屋の女主人", "from": 19}
+    {"name": "サルミさん", "who": "風呂屋の女主人", "from": 19},
+    {"name": "オンニ", "who": "靴直し", "from": 26},
+    {"name": "オンニ", "who": "夫", "from": 29},
+    {"name": "リトヴァ", "who": "娘", "from": 31}
   ],
   "harold-clegg": [
     {"name": "マーサ", "who": "祖母", "from": 0},
     {"name": "エルシー", "who": "姉", "from": 4},
     {"name": "ウィリー", "who": "母の弟", "from": 3}
+  ],
+  "romel-cagas": [
+    {"name": "ネストル", "who": "父", "from": 0},
+    {"name": "リザ", "who": "母", "from": 1},
+    {"name": "パシン", "who": "祖母", "from": 1},
+    {"name": "ジャネル", "who": "姉", "from": 2}
   ]
 }

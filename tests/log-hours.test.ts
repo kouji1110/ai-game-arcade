@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseDevlog } from '../src/lib/devlog';
-import { chiefOf, hoursOf, lampAt, namedIn } from '../src/lib/log-hours';
+import { chiefOf, hoursOf, lampAt, minutesOf, namedIn, paceOf, pasteUp } from '../src/lib/log-hours';
 
 const runs = parseDevlog(`---
 ## 2026-12-24 03:10 ポイの直し（集中運営）
@@ -41,5 +41,29 @@ describe('one day of the log by the hour', () => {
     expect(lampAt(17)).toEqual({ sun: true, way: 11.5 / 12 });
     expect(lampAt(18).sun).toBe(false);
     expect(lampAt(5).way).toBeCloseTo(11.5 / 12);
+  });
+
+  it('puts every work of the day on the wall, none over another, however many there are', () => {
+    for (const n of [1, 2, 5, 25, 70])
+      for (const wide of [1.15, 3.1]) {
+        const ratios = Array.from({ length: n }, (_, i) => [0.75, 1.6, 0.667, 1.333][i % 4]!);
+        const sheets = pasteUp(ratios, wide).map((s, i) => ({ ...s, h: (s.w * wide) / ratios[i]! }));
+        expect(sheets).toHaveLength(n);
+        for (const [i, a] of sheets.entries()) {
+          expect(Math.min(a.x, a.y)).toBeGreaterThan(-0.01);
+          expect(Math.max(a.x + a.w, a.y + a.h)).toBeLessThan(100.01);
+          for (const b of sheets.slice(i + 1)) expect(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y).toBe(true);
+        }
+      }
+    expect(pasteUp([], 3)).toEqual([]);
+  });
+
+  it('knows the minute of every run, and shows the fullest day in about a minute', () => {
+    expect([...minutesOf(runs).values()]).toEqual([190, 221, 902]);
+    expect([...minutesOf(parseDevlog('---\n## 2026-12-11 はじめ\n- やったこと: a\n')).values()]).toEqual([720]);
+    const full = paceOf(new Map(Array.from({ length: 24 }, (_, h) => [h, '「町の地図」が軽くなりました'.repeat(3)])));
+    expect(full).toHaveLength(24);
+    expect(full.reduce((a, b) => a + b)).toBeLessThan(85);
+    expect(paceOf(new Map(), 9)).toHaveLength(9);
   });
 });
