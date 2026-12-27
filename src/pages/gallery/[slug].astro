@@ -322,11 +322,12 @@ const ogImage = ogFile.endsWith('.svg') ? undefined : artFilePath(base, work.id,
     }
     // A picture that walks on by itself (the bus of 「知らない町のバス停」) says which number it has come to.
     window.addEventListener('message', (e) => {
-      const next = (e.data as { artSeed?: unknown } | null)?.artSeed;
+      const { artSeed: next, artLabel } = (e.data ?? {}) as { artSeed?: unknown; artLabel?: unknown };
       if (e.origin !== location.origin || !frame || e.source !== frame.contentWindow || typeof next !== 'number') return;
       if (!parseSeed(`?seed=${next}`)) return;
       seed = next;
-      if (label) label.textContent = printLabel(seed);
+      // A picture whose numbers are something else (the time of day in 「1440分の町」) says how to write them.
+      if (label) label.textContent = typeof artLabel === 'string' ? artLabel.slice(0, 12) : printLabel(seed);
       const url = new URL(location.href);
       url.searchParams.set('seed', String(seed));
       history.replaceState(history.state, '', url);

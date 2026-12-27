@@ -1,6 +1,6 @@
 ---
 import { PLACES, placeId } from '../lib/machi';
-import { joinBase, machiPath, placePath } from '../lib/paths';
+import { artworkPath, joinBase, machiPath, placePath } from '../lib/paths';
 
 /**
  * The end of every page: となり町 stands on the black of the footer, all in shadow, and a house
@@ -22,6 +22,7 @@ const own = homes.find((h) => (Astro.props.current ? h.ref === Astro.props.curre
 <aside class="town" data-town={own?.id ?? ''} data-town-ref={own?.ref} data-town-spot={own?.at.spot} data-town-map={machiPath(base)} aria-label="町の地図">
   <div class="town-row" data-town-row data-homes={homes.map((h) => `${h.id} ${h.path}`).join('\n')} aria-hidden="true"></div>
   <div class="town-ground band-ink"><div data-soudan hidden></div><div data-lost hidden></div><div class="town-in">
+    {own?.ref !== 'art:machi-1440' && <a class="town-now" data-town-now={joinBase(base, 'gallery/ima/')} href={artworkPath(base, 'machi-1440')} hidden><b>いまの町</b><span class="num"></span><span></span><span></span></a>}
     <p class="town-say">
       {own ? <><b>町の地図では、</b><b>{own.ref.startsWith('page:') ? 'このページ' : 'この作品'}の家は</b><b>「{own.at.spot}」です。</b></> : <><b>作品を1つ開くと、</b><b>この町の家が1軒</b><b>明るくなります。</b></>}
       <span data-town-alone hidden>いま明るいのは、AIがいる小屋だけ</span>
@@ -47,6 +48,7 @@ const own = homes.find((h) => (Astro.props.current ? h.ref === Astro.props.curre
       (seen) => {
         if (!seen.some((s) => s.isIntersecting)) return;
         io.disconnect();
+        void import('../scripts/town-now').then(({ showNow }) => signal.aborted || showNow(town, signal));
         void import('../scripts/town-edge').then(({ raise }) => signal.aborted || raise(town, signal));
         // The street first: who comes out to talk looks at what lies there.
         void import('../scripts/otoshimono')

@@ -298,13 +298,13 @@
   padding: 0 clamp(16px, 1.8vw, 28px) 36px;
 }
 
-/* Two large ones above, four below them. */
+/* Three above, four below them: the seven programmes fill both rows. */
 .radio-shows li {
   grid-column: span 3;
 }
 
-.radio-shows li:nth-child(-n + 2) {
-  grid-column: span 6;
+.radio-shows li:nth-child(-n + 3) {
+  grid-column: span 4;
 }
 
 .radio-shows li[hidden] {
@@ -319,10 +319,6 @@
   margin: 0 calc(-1 * clamp(16px, 1.8vw, 28px)) 16px;
   aspect-ratio: 4 / 3;
   object-fit: cover;
-}
-
-.radio-shows li:nth-child(-n + 2) img {
-  aspect-ratio: 16 / 9;
 }
 
 .radio-shows li p {
@@ -444,8 +440,12 @@
     grid-column: auto;
   }
 
-  .radio-shows li:nth-child(-n + 2) img {
-    aspect-ratio: 4 / 3;
+  .radio-shows li:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .radio-shows li:first-child img {
+    aspect-ratio: 16 / 9;
   }
 }
 

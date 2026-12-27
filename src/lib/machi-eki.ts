@@ -10,9 +10,9 @@ import type { Shape } from './machi-ground';
 import { GLOW, INK, at, circ, land, line, lights, off, path, put, rect, words } from './machi-pen';
 import { boot } from './machi-shiwa';
 
-type Empty = 'kiosk' | 'bench' | 'locker' | 'shashin' | 'kaisatsu' | 'kippu' | 'kasa' | 'stamp';
+type Empty = 'kiosk' | 'bench' | 'shashin' | 'kaisatsu' | 'kippu' | 'kasa' | 'stamp';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [116, 196, 'kiosk'], [836, 196, 'kaisatsu'], [1080, 196, 'locker'], [1288, 196, 'kippu'],
+  [116, 196, 'kiosk'], [836, 196, 'kaisatsu'], [1288, 196, 'kippu'],
   [116, 456, 'bench'], [360, 456, 'shashin'], [568, 456, 'kasa'], [1288, 456, 'stamp'],
 ];
 
@@ -131,13 +131,6 @@ const EMPTY: Record<Empty, (x: number, y: number) => void> = {
     put(words(x + 4, y - 66, 'z', 17, '#ffffff') + words(x + 17, y - 78, 'z', 13, '#ffffff'));
     board(x + 62, y);
   },
-  /** Coin lockers, and a boot in the one left open. */
-  locker(x, y) {
-    put(rect(x - 70, y - 84, 100, 85, '#a9b6b8', 3));
-    for (const i of [0, 1, 2]) for (const j of [0, 1, 2]) put(rect(x - 66 + i * 32, y - 80 + j * 27, 28, 24, '#dfe6e6', 2) + circ(x - 43 + i * 32, y - 68 + j * 27, 2.5, INK));
-    put(rect(x - 34, y - 53, 28, 24, DEEP, 2) + boot(x - 17, y - 40, 0));
-    board(x + 56, y);
-  },
   /** A photo booth; only legs are to be seen. */
   shashin(x, y) {
     put(rect(x - 66, y - 92, 86, 93, TEAL, 6) + rect(x - 58, y - 86, 70, 16, '#fffaf0', 3) + words(x - 23, y - 73.5, '写真', 13, INK) + rect(x - 58, y - 64, 70, 48, RED) + line([-44, -30, -16, -2].map((d) => `M${x + d} ${y - 64}v48`).join(''), '#a63d2d', 3));
@@ -213,6 +206,15 @@ function yakan(x: number, y: number) {
   lights.push(rect(x - 80, y - 84, 160, 84, '#ffcf7a33', 3));
 }
 
+/** 1440分の町: a narrow house that is nothing but windows; one of them is lit, with the shadow of a cat. */
+function mado(x: number, y: number) {
+  put(rect(x - 58, y - 92, 116, 93, '#a8543c', 3) + rect(x - 64, y - 98, 128, 9, INK, 3));
+  let dark = '';
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 8; c++) if (r !== 2 || c !== 5) dark += rect(x - 53 + c * 13.6, y - 85 + r * 14, 10, 9, '#4a3a55');
+  put(dark + rect(x + 13, y - 59, 14, 12, '#fff3c4', 1) + path(`M${x + 17} ${y - 47}q-1-6 2-7l-1-3 3 1 3-1-1 3q3 2 2 7Z`, INK));
+  lights.push(rect(x + 11, y - 61, 18, 16, GLOW, 2) + path(`M${x + 17} ${y - 47}q-1-6 2-7l-1-3 3 1 3-1-1 3q3 2 2 7Z`, INK));
+}
+
 export function drawFukaeki() {
   land(`<g transform="translate(-720)">${station('wide', 720, 0, 560)}</g><g transform="translate(1440)">${station('wide', 720, 0, 560)}</g>${station('wide', 1440, 0, 560)}`);
   at();
@@ -226,7 +228,7 @@ export function drawFukaeki() {
   for (const x of [186, 476, 900, 1192]) lamp(x, 354);
   // Where the train does not move (the map cut in halves) it stands in the second half, clear of the names.
   put(off('wide', `<g transform="translate(1006 ${RUN - 50})">${train()}</g>`));
-  for (const [ref, x, y, draw] of [['uso:ebi', 360, 196, ebi], ['art:yakan-kara', 568, 196, yakan], ['page:lives/nguyen-thi-thu/movie/', 1080, 456, hakari], ['page:lives/toribio-condori/movie/', 842, 456, matsu]] as const) {
+  for (const [ref, x, y, draw] of [['uso:ebi', 360, 196, ebi], ['art:yakan-kara', 568, 196, yakan], ['art:machi-1440', 1080, 196, mado], ['page:lives/nguyen-thi-thu/movie/', 1080, 456, hakari], ['page:lives/toribio-condori/movie/', 842, 456, matsu]] as const) {
     at(ref);
     draw(x, y);
   }

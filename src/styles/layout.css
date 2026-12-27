@@ -652,6 +652,40 @@ html[data-text='large'] .live-next {
   color: #a2a5b1;
 }
 
+/* What happens in the town in this minute. */
+.town-now {
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 0.8em;
+  min-height: 44px;
+  color: var(--on-ink);
+  font-weight: 700;
+  line-height: 1.6;
+  text-decoration: none;
+}
+
+.town-now[hidden] {
+  display: none;
+}
+
+.town-now .num {
+  color: var(--hi);
+  font-size: var(--fs-xl);
+}
+
+.town-now b,
+.town-now span:nth-child(3) {
+  color: #a2a5b1;
+  font-size: var(--fs-sm);
+}
+
+.town-now:hover span:last-child {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .town-say .num {
   color: var(--hi);
   font-size: var(--fs-xl);

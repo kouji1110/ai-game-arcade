@@ -1,0 +1,8 @@
+# 1440分の町 (`public/art/machi-1440/`)
+
+- `day.js` = the day: 1440 lines, one a minute (`分 だれ できごと`, at most 34 letters, none twice). `who.js` = the 42 people and things (name, colour of the window, the shadow as path strings) and `MACHI_MONO`, things named in a line that stand beside the shadow (first match wins; look for false friends: 「1本」 is no book, 「先月」 no moon). `index.html` = the house of windows (30 × 48), the camera, the panel.
+- The number is the time: 317 = 3:17, 2400 = 0:00, 9999 = now (follows the clock of Japan). The page shows it as written by `artLabel` in the message. A number that is no time stands for some minute.
+- The same lines stand at the foot of every page (`src/pages/gallery/ima/<hour>.json`, `src/scripts/town-now.ts`): each must be understood alone, without the one before, and never name a season (it is shown all year).
+- **Change a line only after reading everybody's thread through** (`grep ' 傘' day.js`): 23:59 leads to 0:00. The threads that hide something, never to be told on any page: the black umbrella (its owner stands under it at 7:50 and sees it leave at 23:59; four people have it in between; the fortune teller's three are 旅, 婆 and 歯, counted by who is helped), the postcard without an address (婆 writes it herself, 19:45 and 8:47), the 120th tofu (eaten at 4:08), the first steps (17:42, only the cat saw), the last plate of curry (0:40), the test with 12 points, the clock repaired at 23:30 (that is why the station clock is right that night and the last train is missed).
+- 部長 never moves in his lines, nobody says why, and no line says where he is (the map has its own hours). Rain falls 10:47 to 11:36.
+- Look: `node` and Playwright with `?still&seed=1443`; `&far` the whole house, `&who=猫` one of them.
