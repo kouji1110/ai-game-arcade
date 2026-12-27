@@ -6,6 +6,7 @@ import { mapAt, mapSize } from '../../lib/bus/on-map';
 import { STOPS, busAt } from '../../lib/bus/route';
 import { otherSide } from '../../lib/machi-time';
 import { MACHI_KEY, jstParts, parseBeen, timeOfDay, tortoiseAt, type Tortoise } from '../../lib/machi';
+import { yuOpen } from '../../lib/yu-hours';
 import { openAna } from './ana';
 import { openHud } from './hud';
 import { openShogatsu } from './shogatsu';
@@ -99,6 +100,15 @@ export function openTown(signal: AbortSignal): void {
   }, { rootMargin: '200px' });
   near.observe(map);
   signal.addEventListener('abort', () => { near.disconnect(); cancelAnimationFrame(frame); });
+
+  // 熱すぎる温泉: three times a day everybody gets in, and out again ten minutes later.
+  const bath = () => {
+    const { hour, minute } = jstParts(now() + (Number.isFinite(fixed) ? Date.now() - opened : 0));
+    root.dataset.yu = yuOpen(hour, minute) ? 'ok' : 'hot';
+  };
+  bath();
+  const baths = setInterval(bath, 5000);
+  signal.addEventListener('abort', () => clearInterval(baths));
 
   // 行ったところ
   let been = new Set<string>();

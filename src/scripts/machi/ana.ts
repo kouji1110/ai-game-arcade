@@ -3,7 +3,7 @@ import { TILE } from '../../lib/machi';
 import { WORDS, begin, depth, fall, within, type Door, type Fall, type Side } from '../../lib/machi-ana';
 
 /** The districts the hole goes through, from its mouth to the far side. */
-const THROUGH = ['chika', 'shiwa', 'mae', 'fukaeki', 'manaka', 'uragawa'] as const;
+const THROUGH = ['chika', 'shiwa', 'mae', 'fukaeki', 'yu', 'manaka', 'uragawa'] as const;
 const HOLE = 242;
 /** The ground of 地球のうらがわ, under its top; and the core in the picture of 地球のまん中 on a wide map. */
 const GROUND = 112;

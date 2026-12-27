@@ -2,6 +2,7 @@ import { dot, group, head, holding, line, path, pointing, rect, rnd, ship, text,
 import { hohabaArt, nekutaiArt, tsukiArt } from './art-far';
 import { dentakuArt, kitekiArt, umiArt } from './art-more';
 import { hikariArt, tetsuArt } from './art-rooms';
+import { toudaiArt } from './art-sea';
 
 /** The pictures, by moment, first the left person's eyes and then the right one's. */
 const bg = (c: Ink) => rect(0, 0, W, H, c);
@@ -274,5 +275,6 @@ export const ART: Record<string, readonly [() => string, () => string]> = {
   nekutai: nekutaiArt,
   tetsu: tetsuArt,
   hohaba: hohabaArt,
+  toudai: toudaiArt,
   hikari: hikariArt,
 };

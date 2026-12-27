@@ -16,6 +16,7 @@ import { FIRST as BEAR_FIRST, LAST as BEAR_LAST, dayAfter } from './kuma/days';
 import { BOX_FROM, BOX_HOURS, BOX_SLOT, BOX_TITLE, PARTS } from './radio/box';
 import { FIRST_NIGHT as FIRST_NIGHT_OF_HALL, LASTS, startsOn } from './radio/hall/times';
 import { LIVE_FROM, LIVE_SLOT, liveAt } from './radio/live';
+import { YU_LEN, YU_TIMES } from './yu-hours';
 import { mulberry } from './radio/rng';
 import { SONG_FROM, SONG_TITLE } from './radio/song';
 import { SLOTS_PER_HOUR, skyAt, slotNumber, slotOf, type Sky } from './radio/schedule';
@@ -209,6 +210,9 @@ export function showsOf(ymd: string, guide: Guide, today = nowIn(Date.now()).ymd
     out.push({ min: at(2), len: 22 * 60, ch: 'read', title: 'いくつもの一生が、1人1冊の本になる', href: `${base}lives/`, pick: true, pic: 'lives', note: '0歳から1年ずつ、縦書きの本でめくれる', mark: '新' });
 
   if (ymd >= FIRST_NIGHT) out.push({ min: SHOTO.from, len: SHOTO.len, ch: 'sky', title: '町の消灯', note: '町の地図の明かりが消えて、入った家だけが星座になる30分。3回、なにかが通ります', href: `${base}machi/`, pick: true, mark: ymd === FIRST_NIGHT ? '新' : undefined });
+
+  // 熱すぎる温泉 on the map: the three times a day somebody can get in.
+  if (ymd >= '2026-12-28') for (const [h, m] of YU_TIMES) out.push({ min: at(h, m), len: YU_LEN, ch: 'sky', title: '温泉、いまだけ42℃', note: 'ふだんは96℃。10分だけ入れる', href: `${base}machi/#d-yu`, mark: ymd === '2026-12-28' ? '新' : undefined });
 
   // 町の正月 on the map (machi-shogatsu-days.ts): pounding only while it is light, the lion from house to house by the hour.
   const newYearDay = sgDay(Number(ymd.slice(5, 7)), Number(ymd.slice(8)));

@@ -11,9 +11,9 @@ export interface Fall { y: number; v: number; /** How often the core was passed.
 /** A quarter of a swing takes about eight seconds. */
 const W = 0.2;
 /** With this much air the first swing ends in the sky of the other side. */
-const AIR = 0.36;
+const AIR = 0.42;
 /** The way back is known, and nobody waits for the last small swings. */
-const LATER = 3;
+const LATER = 3.2;
 const STEP = 1 / 120;
 
 export const begin = (y: number): Fall => ({ y, v: 0, swings: 0, rest: false });

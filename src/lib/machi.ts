@@ -424,6 +424,18 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
+    // A hot spring nobody can get into (machi-yu.ts): places wait for a tenant (FREE). The last land there is room for (tests/machi-hud.test.ts).
+    id: 'yu', name: '熱すぎる温泉', wide: true, sea: true, places: [
+      { ref: 'page:tools/fukubukuro/', spot: '口をあけた赤い袋', x: L, y: UP, label: '3つ詰めて、友だちに福袋', kind: '使う' },
+      { ref: 'page:damashie/medameshi/', spot: '輪に耳のある眼科', x: R, y: UP, label: '目だめし', kind: '見る' },
+      { ref: 'page:tools/yokokujou/', spot: '字の抜けた新聞紙の家', x: TILE.w + L, y: UP, label: '予告状を作る', kind: '使う' },
+      { ref: 'page:lab/amidakuji/', spot: '戸が5つある家', x: TILE.w + R, y: UP, label: 'あみだくじ、どこを選ぶ？', kind: '見る' },
+      { ref: 'page:lab/nengajo/', spot: '向かい合う2軒', x: L, y: 456, label: '出し忘れた年賀状', kind: '見る' },
+      { ref: 'page:lab/kazoe-aruki/', spot: 'カードの階段', x: M, y: 456, label: '数え歩きの2人', kind: '見る' },
+      { ref: 'page:lab/harigane/', spot: '1本の針金の家', x: TILE.w + L, y: 456, label: '曲げた針金', kind: '見る' },
+    ],
+  },
+  {
     // The hollow round the hot core (machi-manaka.ts): feet towards the core on either side of it. One free place.
     id: 'manaka', name: '地球のまん中', wide: true, sea: true, places: [
       { ref: 'page:lab/daikon/', spot: '大根のよくかわく軒下', x: L, y: UP, label: '干した大根は何kg？', kind: '見る' },
@@ -496,7 +508,7 @@ export function tortoiseAt(ms: number): Tortoise {
   // A prime that does not divide the number of stops, so the walk jumps about and visits them all (231 = 3 × 7 × 11).
   const step = [7, 11, 13].find((s) => stops.length % s) ?? 17;
   // With a multiple of 11 stops, 11 a day would bring him to each at one and the same hour, some only at 17:00 on a bridge day.
-  const n = day * (stops.length % 11 ? OUT_TO - OUT_FROM : 13) + (hour - OUT_FROM);
+  const n = day * (stops.length % 11 ? OUT_TO - OUT_FROM : stops.length % 13 ? 13 : 17) + (hour - OUT_FROM);
   return { ref: stops[(n * step) % stops.length], mood: 'out', until: hour + 1 };
 }
 

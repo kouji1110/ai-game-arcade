@@ -7,6 +7,7 @@ import { DISTRICTS, PLACES, TILE, placeId, timeOfDay } from '../../lib/machi';
 import { otherSide } from '../../lib/machi-time';
 import { drawDistrict } from '../../lib/machi-art';
 import { EKI_STYLE, train } from '../../lib/machi-eki';
+import { YU_STYLE } from '../../lib/machi-yu';
 import { drawGround, origins } from '../../lib/machi-ground';
 import { FUKU_AT, MOCHI_AT, SG_DEFS, drawShogatsu, sgDay, sgStyle } from '../../lib/machi-shogatsu';
 import { machiWorks } from '../../lib/machi-works';
@@ -37,7 +38,7 @@ const districts = DISTRICTS.map((d) => ({
 }));
 const sgCss = sgStyle();
 /** Under the earth, where the lamps burn all day. */
-const UNDER = ['chika', 'shiwa', 'mae', 'fukaeki', 'manaka'];
+const UNDER = ['chika', 'shiwa', 'mae', 'fukaeki', 'yu', 'manaka'];
 const grounds = (['wide', 'tall'] as const).map((shape) => ({ shape, ...drawGround(shape) }));
 const count = districts.reduce((n, d) => n + d.places.length, 0);
 const housed = new Set(PLACES.map((p) => p.ref));
@@ -67,7 +68,7 @@ const firstLight = `(function (root) {
 <BaseLayout title="町の地図" description="このサイトのゲーム、小説、絵がひとつの町の中に建っています。歩いてえらべる地図です。カメの「部長」もどこかにいます。" roomsRow={false} town={false}>
   <div class="machi machi-wide" data-machi data-time="day">
     <script is:inline set:html={firstLight} />
-    <style is:inline set:html={sgCss + EKI_STYLE} />
+    <style is:inline set:html={sgCss + EKI_STYLE + YU_STYLE} />
     <svg class="sg-defs" width="0" height="0" aria-hidden="true"><defs set:html={SG_DEFS} /></svg>
     <div class="machi-town">
       <MachiPass count={count} />

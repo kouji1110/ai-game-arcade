@@ -192,6 +192,11 @@
   color: #ffffff;
 }
 
+.hud-go .is-yu {
+  background: linear-gradient(#8a4653 72%, #f0a070 72%);
+  color: #ffffff;
+}
+
 .hud-go .is-manaka {
   background: linear-gradient(#f7c48b 32%, #f59a2e 32% 42%, #ffe27a 42% 58%, #f59a2e 58% 68%, #f7c48b 68%);
 }

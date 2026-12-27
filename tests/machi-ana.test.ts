@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { REACH, WORDS, begin, depth, fall, within, type Fall } from '../src/lib/machi-ana';
 
 /** From the mouth of the hole to the core, and from there to the ground of the other side and to the foot of the map. */
-const SHAPES = { wide: { top: -2464, end: 384, foot: 824 }, tall: { top: -4932, end: 656, foot: 1644 } };
+const SHAPES = { wide: { top: -3012, end: 384, foot: 824 }, tall: { top: -6028, end: 656, foot: 1644 } };
 
 function ride(top: number) {
   const seen: (Fall & { t: number })[] = [];

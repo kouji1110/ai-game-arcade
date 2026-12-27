@@ -284,9 +284,32 @@ const television: Draw = ({ c, disc, rect, line }) => {
   disc(60, -56, 9, c('#8dbd55'));
 };
 
+/** A tub under steam: two heads with towels in it, and the octopus outside in a blanket. */
+const bath: Draw = ({ c, shape, disc, line, rect, glow }) => {
+  glow(-20, -70, 110, '#ffe2c4', 0.5);
+  for (const [x, y] of [[-76, -112], [-20, -122], [36, -112]] as const) line([[x, y], [x - 7, y - 12], [x + 5, y - 24], [x - 2, y - 38]], c('#ffffff'), 7);
+  for (const [x, hair] of [[-58, '#3a2f2a'], [2, '#ddd6cb']] as const) {
+    disc(x, -74, 23, c(hair));
+    disc(x, -69, 21, c(SKIN));
+    rect(x - 19, -106, 38, 14, c('#fffaf0'));
+    line([[x - 13, -70], [x - 5, -70]], INK, 3);
+    line([[x + 5, -70], [x + 13, -70]], INK, 3);
+  }
+  shape(c('#c9935a'), [[-98, -60], [44, -60], [34, 0], [-88, 0]]);
+  rect(-98, -62, 142, 10, c('#79c4c3'));
+  rect(-93, -34, 132, 8, c('#8a5a3c'));
+  disc(76, -48, 22, c('#7f8fc0'));
+  rect(54, -48, 44, 44, c('#7f8fc0'));
+  shape(c('#e2a92c'), [[52, -30], [100, -30], [100, 0], [48, 0]]);
+  disc(69, -48, 5, '#fffaf0');
+  disc(85, -48, 5, '#fffaf0');
+  disc(69, -47, 2.5, INK);
+  disc(85, -47, 2.5, INK);
+};
+
 /** By the words of the programme, so that a new show needs no code to appear; without a picture the town stands alone. */
 const SCENES: readonly [RegExp, Draw][] = [
   [/^町のテレビ/, television], [/音楽会/, concert], [/部長/, tortoise], [/おたより|年賀状/, letters], [/消灯/, lightsOut], [/初日の出/, sunrise], [/もちつき/, mochi], [/獅子舞/, lion], [/鐘/, bell],
-  [/跳ぶ/, jump], [/電話/, phone], [/日記/, diary], [/時計/, clock], [/^小説/, shop], [/2027年|年明け/, world], [/歌/, horns], [/銀行/, notes],
+  [/跳ぶ/, jump], [/電話/, phone], [/日記/, diary], [/時計/, clock], [/^小説/, shop], [/2027年|年明け/, world], [/歌/, horns], [/銀行/, notes], [/温泉/, bath],
 ];
 export const sceneOf = (title: string): Draw | undefined => SCENES.find(([words]) => words.test(title))?.[1];

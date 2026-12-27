@@ -54,7 +54,7 @@ describe('トップの「きょう」', () => {
     expect(waitOf(sec('2026-12-27T14:00'), sec('2026-12-27T12:00'))).toBe('あと2時間');
     expect(waitOf(sec('2026-12-28T09:00'), sec('2026-12-27T21:00'))).toBe('あす');
     expect(waitOf(sec('2026-12-28T00:10'), sec('2026-12-27T23:50'))).toBe('あと20分');
-    expect(JSON.stringify(listAt('2026-12-29T00:00')).length).toBeLessThan(16_000);
+    expect(JSON.stringify(listAt('2026-12-29T00:00')).length).toBeLessThan(17_000);
   });
 });
 
