@@ -1,8 +1,8 @@
 /* 絵。昼の色でかいて、その時刻の光をかける。影は、光の地図に ぬる。 */
 import { GAP, GLOW, LAMP, RAIL, lit, shadowsOf, trainAt, bellAt } from './logic.js';
 
-const FLAT = 0.8; // 地面のおくゆき
-const TALL = 0.62; // 物の高さの見え方
+export const FLAT = 0.8; // 地面のおくゆき
+export const TALL = 0.62; // 物の高さの見え方
 const INK = '#23202f';
 const TAU = Math.PI * 2;
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -531,8 +531,8 @@ function climb(c, v, g, p, L) {
 let layer = null;
 let lamp = null;
 let rim = null;
-/** 1こま。opts: { t, mark（自分の影のふちの色）, px } */
-export function paint(c, g, v, ground, { t = 0, mark = '#ffe100', px = 1 } = {}) {
+/** 1こま。opts: { t, mark（ふちの色）, rim（ふちをつける影の人。ふつうは自分）, px } */
+export function paint(c, g, v, ground, { t = 0, mark = '#ffe100', rim: whose = 0, px = 1 } = {}) {
   const w = v.W * px;
   const h = v.H * px;
   if (!layer || layer.width !== Math.round(w) || layer.height !== Math.round(h)) {
@@ -610,10 +610,10 @@ export function paint(c, g, v, ground, { t = 0, mark = '#ffe100', px = 1 } = {})
   c.globalCompositeOperation = 'source-over';
   // 自分の影だけ、ふちが黄色い
   const me = g.all[0];
-  if (mark && me !== g.oni) {
+  if (mark && g.all[whose] !== g.oni) {
     const r = rim.getContext('2d');
     r.setTransform(px, 0, 0, px, 0, 0);
-    shapes[0].forEach(({ path }, i) => {
+    shapes[whose].forEach(({ path }, i) => {
       r.globalCompositeOperation = 'source-over';
       r.clearRect(0, 0, v.W, v.H);
       r.strokeStyle = mark;

@@ -78,6 +78,7 @@ export const HANGS = {
   'tanuki-ga-tooru': { walls: true, up: 8 },
   tateyomi: { at: 'middle', walls: true },
   tojinaide: { at: 'middle', walls: true, top: 28, up: 16 },
+  'moto-wa': { walls: true, letters: true },
   uchidokoro: { wide: true, letters: true },
   ugoitenaimon: { walls: true, letters: true },
   'uri-nokori': { letters: true },

@@ -193,16 +193,18 @@ export function open(g, p, step = 0.5) {
   return out;
 }
 /** q が p の影を ふんでいるか。ふんでいれば、足もとからのきょり。 */
-export function stepping(g, q, p) {
+export const stepping = (g, q, p) => steppedOn(g, q, p)?.along ?? 0;
+/** ふんでいる影と、足もとからのきょり。 */
+export function steppedOn(g, q, p) {
   for (const s of shadowsOf(g, p)) {
     const vx = q.x - p.x;
     const vy = q.y - p.y;
     const along = vx * s.dx + vy * s.dy;
     if (along < 0 || along > s.len + 0.1) continue;
     if (Math.abs(vx * s.dy - vy * s.dx) > FEET) continue;
-    if (lit(g, s.i, q.x, q.y)) return Math.max(0.1, along);
+    if (lit(g, s.i, q.x, q.y)) return { s, along: Math.max(0.1, along) };
   }
-  return 0;
+  return null;
 }
 
 export function begin(i, { wide = false, seed = 1 } = {}) {

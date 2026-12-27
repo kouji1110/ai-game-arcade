@@ -1,7 +1,51 @@
 import { describe, expect, it } from 'vitest';
-import { DAYS, LENGTH, begin, bellAt, lit, open, passed, play, reach, refund, trainAt, shadowsOf, stepping, sunAt, tick, turned, won, you } from '../public/play/kagefumi/logic.js';
+import { AFTER, HOLD, KEEP, SLOW, momentAt, recorder, viewOf } from '../public/play/kagefumi/replay.js';
+import { BOTS, DAYS, LENGTH, begin, bellAt, lit, open, passed, play, reach, refund, trainAt, shadowsOf, steppedOn, stepping, sunAt, tick, turned, won, you } from '../public/play/kagefumi/logic.js';
 
 const games = (i: number, bot: string, n: number) => Array.from({ length: n }, (_, k) => play(i, bot, { seed: k + 1, wide: k % 2 === 1 }));
+
+describe('影ふみ: いちばん遠くでふんだ瞬間の記録', () => {
+  const run = (seed: number) => {
+    const g: any = begin(0, { seed });
+    const tape = recorder();
+    while (!g.over) {
+      tick(g, 1 / 60, BOTS.hunt(g));
+      tape.note(g);
+    }
+    return { g, clip: tape.clip(), mine: g.log.filter((e: any) => e.by === 'you' && e.why === 'step') };
+  };
+  const rounds = [1, 2, 3, 4, 5, 6].map(run);
+
+  it('keeps only the farthest step of the visitor, with a short while before and after it', () => {
+    expect(rounds.some((r) => r.mine.length > 1)).toBe(true);
+    for (const { clip, mine } of rounds) {
+      if (!mine.length) {
+        expect(clip).toBeNull();
+        continue;
+      }
+      expect(clip!.far).toBe(Math.max(...mine.map((e: any) => e.far)));
+      const t = clip!.frames.map((f: any) => f.t);
+      expect(t[clip!.step] - t[0]).toBeLessThanOrEqual(KEEP + 1e-6);
+      expect(t.at(-1)! - t[clip!.step]).toBeLessThanOrEqual(AFTER + 1 / 60);
+    }
+  });
+  it('the frozen frame measures the same shadow that was stepped on, with the visitor still it', () => {
+    for (const { g, clip } of rounds) {
+      if (!clip) continue;
+      const view = viewOf(g, clip.frames[clip.step]);
+      expect(view.oni.id).toBe('you');
+      expect(steppedOn(view, view.all[0], view.all[clip.to])!.along).toBeCloseTo(clip.far, 6);
+    }
+  });
+  it('plays slowly, stops at the step to draw the line, and ends standing there', () => {
+    const clip = rounds.find((r) => r.clip)!.clip!;
+    const t = clip.frames.map((f: any) => f.t);
+    const before = (t[clip.step] - t[0]) / SLOW;
+    expect(momentAt(clip, before / 2).line).toBe(0);
+    expect(momentAt(clip, before + HOLD - 0.1)).toMatchObject({ a: clip.step, line: 1, done: false });
+    expect(momentAt(clip, 1e9)).toMatchObject({ a: clip.step, line: 1, done: true });
+  });
+});
 
 describe('影ふみ', () => {
   it('has the real sun of 24 December in Tokyo', () => {

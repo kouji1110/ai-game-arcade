@@ -2,6 +2,7 @@
  * 「町の人に相談する」 (TownEdge.astro): the visitor's own trouble, three people of the town, whose word to follow, and
  * a link with which a friend adds an answer. Words and rules in lib/soudan-you.ts. Loaded when it is pressed or when a
  * link to a talk (`#soudan?…`) was opened. Nothing is stored and nothing is sent.
+ * The talk can also be sent as one picture (scripts/soudan-picture.ts).
  */
 import type { Townsman } from '../lib/soudan';
 import { FRIEND_BODY, YOU } from '../lib/soudan-bodies';
@@ -141,7 +142,36 @@ export function openYou(town: HTMLElement, signal: AbortSignal, again: boolean):
       one.append(el('small', '', p.name), el('span', '', words));
       list.append(one);
     }
-    show(el('p', 'sy-label', 'だれの言うとおりにしますか'), list);
+    const { go, said } = picture({ ...talk, took: undefined });
+    show(el('p', 'sy-label', 'だれの言うとおりにしますか'), list, row(go), said);
+  };
+
+  /** The talk as one picture: the phone's share sheet takes it, a computer saves it. */
+  const picture = (talk: Case, followed = false) => {
+    const said = el('span', 'sy-sent');
+    said.setAttribute('role', 'status');
+    // Drawn as soon as the button stands there: a phone opens its share sheet only right after a tap.
+    const file = import('./soudan-picture')
+      .then(({ talkPicture }) => talkPicture(talk, followed))
+      .then((blob) => blob && new File([blob], 'tonari-soudan.png', { type: 'image/png' }))
+      .catch(() => undefined);
+    const go = button('btn btn-quiet', '画像で送る', async () => {
+      const made = await file;
+      if (signal.aborted) return;
+      if (!made) return void (said.textContent = '画像を作れませんでした。');
+      if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [made] })) {
+        try {
+          return void (await navigator.share({ files: [made], text: `あなたなら、何と言いますか。\n${location.origin}${import.meta.env.BASE_URL}${toHash(talk)}` }));
+        } catch (e) {
+          if ((e as Error).name === 'AbortError') return;
+        }
+      }
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(made), download: made.name });
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      said.textContent = '画像を保存しました。';
+    });
+    return { go, said };
   };
 
   const others = (talk: Case, round: number) => (round + 1 < ROUNDS ? [button('btn btn-quiet', '別の3人に聞く', () => ask({ trouble: talk.trouble, who: panel(talk.trouble, round + 1) }, round + 1))] : []);
@@ -149,12 +179,14 @@ export function openYou(town: HTMLElement, signal: AbortSignal, again: boolean):
     theirs(talk.took!);
     mine('それから', THEN[talk.took!.id]);
     const { go, done } = send(talk, '友だちにも聞く');
-    show(row(go, ...others(talk, round), button('btn btn-quiet', '別の相談', write)), done);
+    const shot = picture(talk);
+    show(row(go, shot.go, ...others(talk, round), button('btn btn-quiet', '別の相談', write)), done, shot.said);
   };
   const followFriend = (talk: Case) => {
     theirs(FRIEND, talk.friend);
     mine('それから', THEN_FRIEND);
-    show(row(button('btn btn-hi', '別の相談', write)));
+    const shot = picture({ ...talk, took: undefined }, true);
+    show(row(button('btn btn-hi', '別の相談', write), shot.go), shot.said);
   };
 
   /** A friend's talk: listen to it, then say what you would say. */
@@ -169,7 +201,9 @@ export function openYou(town: HTMLElement, signal: AbortSignal, again: boolean):
           mine('友だちの相談', talk.trouble);
           theirs({ ...FRIEND, name: 'あなた' }, friend);
           const { go, done } = send({ ...talk, friend }, '答えを友だちに送る');
-          show(row(go, button('btn btn-quiet', 'わたしも相談する', write)), done);
+          // What the asker followed is left out: the answer is the news here.
+          const shot = picture({ ...talk, took: undefined, friend });
+          show(row(go, shot.go, button('btn btn-quiet', 'わたしも相談する', write)), done, shot.said);
         }),
         row(button('btn btn-quiet', '答えずに、自分の相談をする', write)),
       );

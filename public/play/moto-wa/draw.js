@@ -1,0 +1,195 @@
+/*
+ * もとはといえば: 絵。1冊のぬり絵のように、線（紺）と色の面が少しずれて刷られている。
+ * 人は足もとが (0, 0)、物は置いた面のまん中が (0, 0)。PEOPLE と THINGS の関数は、姿（pose）の名前を受けとる。
+ */
+export const N = '#23264f';
+const RED = '#ec5a44';
+const YEL = '#f4bf3c';
+const TEAL = '#3f9e98';
+const PINK = '#f3a6a0';
+const CREAM = '#fbf1dc';
+const WOOD = '#c98a55';
+const WHITE = '#fffdf6';
+
+export const line = (d, w = 3.2, c = N) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+export const ink = (d, f, w = 3.2) => `<path d="${d}" fill="${f}" transform="translate(2 2)"/>${line(d, w)}`;
+const flat = (d, f, o = 1) => `<path d="${d}" fill="${f}" opacity="${o}"/>`;
+const box = (x, y, w, h, r = 3) => `M${x + r} ${y}h${w - 2 * r}q${r} 0 ${r} ${r}v${h - 2 * r}q0 ${r} ${-r} ${r}h${2 * r - w}q${-r} 0 ${-r} ${-r}v${2 * r - h}q0 ${-r} ${r} ${-r}Z`;
+const oval = (x, y, a, b = a) => `M${x - a} ${y}a${a} ${b} 0 1 0 ${2 * a} 0a${a} ${b} 0 1 0 ${-2 * a} 0Z`;
+const at = (x, y, s, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r})">${s}</g>`;
+const limb = (pts, c, w = 11) => {
+  const d = `M${pts.map((p) => p.join(' ')).join('L')}`;
+  return line(d, w + 6) + line(d, w, c);
+};
+const hand = ([x, y], c) => ink(oval(x, y, 6), c, 3);
+
+/* ---- 顔 ---- 目の形は人ごとにちがう */
+function mouth(k, x, y, w = 9) {
+  if (k === 'shock') return ink(oval(x, y + 3, w * 0.55, w * 0.85), RED, 3);
+  if (k === 'happy') return ink(`M${x - w} ${y - 2}h${2 * w}q-2 ${w + 2} ${-w} ${w + 2}q${-w + 2} 0 ${-w} ${-w - 2}Z`, RED, 3);
+  if (k === 'sour') return line(`M${x - w} ${y + 3}q${w / 3} -7 ${(w * 2) / 3} 0t${(w * 2) / 3} 0t${(w * 2) / 3} 0`, 3);
+  if (k === 'sorry') return line(`M${x - w * 0.7} ${y + 4}q${w * 0.7} -7 ${w * 1.4} 0`, 3);
+  if (k === 'eat') return ink(oval(x, y + 1, w * 0.7, 4), RED, 3);
+  return line(`M${x - w * 0.6} ${y + 1}q${w * 0.6} 4 ${w * 1.2} 0`, 3);
+}
+
+const FATHER = {
+  skin: '#f0b98a', shirt: '#7fb2d9', leg: '#4d6ba8',
+  head: (k) => ink('M-21 -34q-3 -16 20 -16t21 14l2 34q-1 14 -21 14t-23 -13Z', '#f0b98a')
+    + flat('M-23 -33q-3 -22 21 -22q18 0 23 10q-5 9 -15 5q-15 -6 -20 5q-3 8 -9 2Z', N)
+    + line('M-15 -26h10M5 -26h10', 4.6)
+    + (k === 'shut' || k === 'sorry' || k === 'sour' ? line('M-14 -18q4 4 8 0M6 -18q4 4 8 0', 3) : k === 'shock' ? ink(oval(-10, -18, 4.5, 6), WHITE, 2.6) + ink(oval(10, -18, 4.5, 6), WHITE, 2.6) : line('M-10 -20v5M10 -20v5', 4))
+    + ink('M-3 -17q-4 9 1 10q7 1 6 -4Z', '#e09a6b', 2.8) + mouth(k, 1, 0, 8)
+    + `<g fill="${N}" opacity=".5"><circle cx="-13" cy="3" r="1"/><circle cx="-8" cy="7" r="1"/><circle cx="12" cy="3" r="1"/><circle cx="7" cy="7" r="1"/><circle cx="0" cy="9" r="1"/></g>`,
+};
+const MOTHER = {
+  skin: '#fbd3b0', shirt: '#e98a5b', leg: '#8b5a7c',
+  head: (k) => flat(oval(0, -50, 12, 11), '#7a3b2e') + line(oval(0, -50, 12, 11), 3)
+    + ink('M0 -41q17 5 20 24q2 20 -20 22q-22 -2 -20 -22q3 -19 20 -24Z', '#fbd3b0')
+    + flat('M-21 -14q0 -26 21 -30q21 4 21 30q-5 -14 -21 -20q-16 6 -21 20Z', '#7a3b2e') + line('M-21 -14q0 -26 21 -30q21 4 21 30', 3)
+    + (k === 'shock' ? ink(oval(-9, -13, 5), WHITE, 2.6) + ink(oval(9, -13, 5), WHITE, 2.6) + flat(oval(-9, -13, 1.8), N) + flat(oval(9, -13, 1.8), N) : line('M-14 -14q5 -5 10 0M4 -14q5 -5 10 0M-15 -13l-3 -3M15 -13l3 -3', 3))
+    + line('M0 -10l2 4h-3', 2.4) + mouth(k, 0, -2, 7),
+};
+const GRANNY = {
+  skin: '#f4c9a4', shirt: '#9a77b8', leg: '#5a4a7c',
+  head: (k) => flat('M-26 -10q-9 -8 0 -16q-4 -14 11 -15q8 -12 21 -4q16 -2 17 12q12 8 3 20q-3 10 -12 8h-30q-9 2 -10 -5Z', '#c9c7d6') + line('M-26 -10q-9 -8 0 -16q-4 -14 11 -15q8 -12 21 -4q16 -2 17 12q12 8 3 20', 3)
+    + ink('M-20 -16q0 -10 20 -10t20 10q2 20 -20 20t-20 -20Z', '#f4c9a4')
+    + (k === 'sour' ? line('M-15 -13l8 4l-8 4M15 -13l-8 4l8 4', 3) + flat(oval(-15, 0, 4), RED, 0.5) + flat(oval(15, 0, 4), RED, 0.5)
+      : k === 'pray' ? line('M-13 -9q4 -4 8 0M5 -9q4 -4 8 0', 3)
+        : ink(oval(-9, -10, 8), WHITE, 2.8) + ink(oval(9, -10, 8), WHITE, 2.8) + line('M-1 -10h2', 2.8) + flat(oval(-8, -9, k === 'shock' ? 4 : 2), N) + flat(oval(10, -9, k === 'shock' ? 4 : 2), N))
+    + mouth(k === 'pray' ? 'calm' : k, 0, -1, 6) + line('M-17 -2l4 2M17 -2l-4 2', 2),
+};
+const SISTER = {
+  skin: '#ffd9bd', shirt: YEL, leg: RED,
+  head: (k) => ink('M-22 -20q0 -20 22 -20t22 20q1 26 -22 26t-22 -26Z', '#ffd9bd')
+    + flat('M-25 -10v-12q1 -23 25 -23t25 23v12h-7l-2 -12q-16 5 -32 0l-2 12Z', '#3a2f4a') + line('M-25 -10v-12q1 -23 25 -23t25 23v12', 3)
+    + (k === 'shut' || k === 'wish' ? line('M-17 -11q4 4 8 0M9 -11q4 4 8 0', 3) : flat(oval(-13, -11, 2.8, 3.6), N) + flat(oval(13, -11, 2.8, 3.6), N))
+    + flat(oval(-16, -3, 4, 3), RED, 0.45) + flat(oval(16, -3, 4, 3), RED, 0.45) + mouth(k === 'wish' ? 'calm' : k, 0, -4, 6),
+};
+
+const standLegs = (h, w = 9) => [[[-w, -h], [-w - 1, 0]], [[w, -h], [w + 1, 0]]];
+/** 立つ人: 足、胴、うで、頭の順に重ねる。front のうでは頭の前 */
+function person(who, { h = 58, torso = 54, wide = 17, arms = [], legs, face = 'calm', lean = 0, front = false, extra = '', apron = false, tilt = 0 }) {
+  const ls = (legs ?? standLegs(h)).map((l) => limb(l, who.leg, 12) + flat(`M${l.at(-1)[0] - 8} ${l.at(-1)[1] + 4}q0 -9 9 -9q10 0 10 9Z`, N)).join('');
+  const top = -h - torso;
+  const t = ink(`M${-wide} ${-h + 4}L${-wide + 2 + lean} ${top + 8}q2 -9 ${wide - 2} -9t${wide - 2} 9L${wide} ${-h + 4}Z`, who.shirt)
+    + (apron ? ink(`M${-wide + 6} ${-h + 16}v-34h${2 * wide - 12}v34Z`, CREAM, 2.6) : '')
+    + (who === FATHER ? line(`M${-wide + 7 + lean / 2} ${top + 14}L${-wide + 6} ${-h}M${lean / 2} ${top + 12}L0 ${-h}M${wide - 7 + lean / 2} ${top + 14}L${wide - 6} ${-h}`, 2, '#eaf3fa') : '');
+  const as = arms.map((a) => limb(a, who.shirt, 9) + hand(a.at(-1), who.skin)).join('');
+  const hd = at(lean, top - 3, who.head(face), tilt);
+  return ls + t + (front ? hd + as : as + hd) + extra;
+}
+
+export const PEOPLE = {
+  chichi(p) {
+    if (p === 'sneeze') return person(FATHER, { arms: [[[-15, -100], [-22, -80], [-4, -112]], [[17, -100], [26, -84], [12, -111]]], face: 'shut', lean: 9, tilt: 12, front: true, extra: ink('M-6 -124l20 -5l5 14l-17 6Z', WHITE, 2.8) + line('M36 -124l16 -6M38 -114l20 1M35 -104l15 7', 3) });
+    if (p === 'sit') return at(0, 0, person(FATHER, { h: 10, legs: [[[-6, -12], [28, -10], [54, -4]], [[8, -12], [34, -20], [60, -14]]], arms: [[[-14, -54], [-32, -30], [-30, -6]], [[14, -54], [36, -40], [30, -62]]], face: 'shock' }));
+    if (p === 'step') return person(FATHER, { h: 58, arms: [[[-15, -100], [-30, -110], [-34, -128]], [[15, -100], [34, -104], [44, -120]]], legs: [[[-9, -58], [-12, 0]], [[9, -58], [22, -36], [20, -8]]], face: 'shock' });
+    if (p === 'ladder') return person(FATHER, { arms: [[[-15, -100], [-24, -122], [-10, -168]], [[15, -100], [28, -92], [22, -70]]], face: 'calm' });
+    if (p === 'handstand') return `<g transform="translate(0 -46) rotate(180) translate(0 158)">${person(FATHER, { arms: [[[-15, -100], [-22, -130], [-22, -198]], [[15, -100], [22, -130], [22, -198]]], legs: [[[-9, -58], [-18, -28], [-10, 0]], [[9, -58], [22, -30], [24, 0]]], face: 'happy' })}</g>`;
+    if (p === 'white') return person(FATHER, { arms: [[[-15, -100], [-24, -76], [-14, -60]], [[15, -100], [28, -84], [22, -112]]], front: true, extra: flat('M-9 -113q9 -6 20 0q2 9 -10 9t-10 -9Z', WHITE) + line('M12 -112l16 -5', 4, TEAL) });
+    return person(FATHER, { arms: [[[-15, -100], [-24, -78], [-20, -56]], [[15, -100], [24, -78], [20, -56]]] });
+  },
+  haha(p) {
+    const o = { h: 48, torso: 50, wide: 18, apron: true };
+    if (p === 'air') return person(MOTHER, { ...o, arms: [[[-16, -88], [-34, -100], [-42, -124]], [[16, -88], [34, -100], [42, -124]]], face: 'happy', tilt: -8 });
+    if (p === 'hold') return person(MOTHER, { ...o, arms: [[[-16, -88], [-26, -68], [-14, -62]], [[16, -88], [26, -68], [14, -62]]], face: 'happy' });
+    if (p === 'throw') return person(MOTHER, { ...o, arms: [[[-16, -88], [-32, -92], [-34, -112]], [[16, -88], [32, -92], [34, -112]]], face: 'shock' });
+    return person(MOTHER, { ...o, arms: [[[-16, -88], [-25, -70], [-20, -50]], [[16, -88], [25, -70], [20, -50]]] });
+  },
+  baa(p) {
+    const o = { h: 30, torso: 44, wide: 19 };
+    if (p === 'cook') return person(GRANNY, { ...o, arms: [[[-17, -64], [-30, -52], [-36, -62]], [[17, -64], [26, -48], [16, -40]]] });
+    if (p === 'jump') return at(0, -9, person(GRANNY, { ...o, legs: [[[-9, -30], [-16, -14], [-10, 0]], [[9, -30], [18, -14], [12, -2]]], arms: [[[-17, -64], [-34, -72], [-34, -94]], [[17, -64], [34, -72], [34, -94]]], face: 'shock' })) + line('M-20 4h-10M20 4h10M-4 6h8', 3);
+    const s = { h: 12, torso: 46, wide: 20, legs: [[[-10, -8], [14, -5]], [[10, -8], [26, -4]]] };
+    if (p === 'tea') return person(GRANNY, { ...s, arms: [[[-17, -46], [-24, -30], [-8, -26]], [[17, -46], [24, -30], [8, -26]]] });
+    if (p === 'sour') return person(GRANNY, { ...s, arms: [[[-17, -46], [-30, -34], [-24, -56]], [[17, -46], [26, -30], [10, -26]]], face: 'sour' });
+    if (p === 'wipe') return person(GRANNY, { ...s, arms: [[[-17, -46], [-24, -30], [-6, -28]], [[17, -46], [24, -30], [6, -30]]], face: 'pray', extra: ink(oval(-9, -28, 6), WHITE, 2.8) + ink(oval(5, -28, 6), WHITE, 2.8) });
+    if (p === 'pray') return person(GRANNY, { ...s, lean: -7, tilt: -14, arms: [[[17, -46], [6, -28], [-18, -38]], [[-17, -46], [-24, -28], [-20, -42]]], face: 'pray', front: true, extra: line('M-34 -72l-8 -5M-36 -62h-10M-34 -52l-8 5', 3, YEL) });
+    if (p === 'eat') return person(GRANNY, { ...s, arms: [[[-17, -46], [-28, -36], [-12, -58]], [[17, -46], [24, -30], [16, -14]]], face: 'eat', front: true, extra: ink('M-10 -60q-16 -14 -31 -3q-12 12 -3 27l9 -4q-4 -11 4 -15q8 -3 15 5Z', RED, 2.8) + line('M-23 -67l-1 10M-35 -66l5 10M-45 -55l9 4M-13 -62q-2 -14 -12 -18M-10 -62q4 -12 -2 -20', 2.2) + ink('M-44 -36l-7 8l13 1l4 -11Z', RED, 2.4) });
+    return person(GRANNY, { ...s, arms: [[[-17, -46], [-24, -28], [-10, -16]], [[17, -46], [24, -28], [10, -16]]] });
+  },
+  imo(p) {
+    const o = { h: 34, torso: 36, wide: 14 };
+    if (p === 'wish') return person(SISTER, { ...o, arms: [[[-12, -58], [-18, -40], [-3, -52]], [[12, -58], [18, -40], [3, -52]]], face: 'wish', tilt: 6 });
+    return person(SISTER, { ...o, arms: [[[-12, -58], [-20, -44], [-14, -34]], [[12, -58], [24, -62], [26, -80]]], face: 'happy' });
+  },
+};
+
+const cat = (body, tail, face) => ink(tail, '#8f93a8') + ink(body, '#8f93a8') + face;
+const catFace = (x, y, k) => ink(`M${x - 15} ${y + 2}l-1 -19l10 8q6 -2 12 0l10 -8l-1 19q0 12 -15 12t-15 -12Z`, '#8f93a8') + line(`M${x} ${y - 7}v-4M${x - 5} ${y - 7}l-1 -3M${x + 5} ${y - 7}l1 -3`, 2.4)
+  + (k === 'shock' ? ink(oval(x - 6, y + 1, 4), YEL, 2.4) + ink(oval(x + 6, y + 1, 4), YEL, 2.4) + ink(oval(x, y + 9, 2.5, 3), RED, 2.2) : line(`M${x - 10} ${y + 2}q3 3 6 0M${x + 4} ${y + 2}q3 3 6 0M${x - 3} ${y + 7}q3 2 6 0`, 2.6));
+const strawberry = ink('M-7 -9q7 -5 14 0q1 9 -7 14q-8 -5 -7 -14Z', RED, 2.6) + flat('M-6 -10l6 3l6 -3l-6 -4Z', TEAL) + flat(oval(-2, -3, 1), WHITE) + flat(oval(3, -2, 1), WHITE);
+
+export const THINGS = {
+  neko(p) {
+    if (p === 'startle') return cat('M-24 0q-4 -20 6 -30q14 -14 32 0q10 10 8 30h-8v-10h-6v10h-10v-10h-6v10Z', 'M20 -22q18 -8 10 -36q-10 -2 -9 8q0 14 -10 20Z', line('M-16 -31l-3 -8M-6 -37l-2 -8M4 -38l1 -9', 3) + catFace(-22, -34, 'shock'));
+    if (p === 'round') return cat('M-27 0q-8 -22 10 -28q18 -7 34 2q14 10 10 26Z', 'M24 -4q-10 12 -34 6q-6 -6 4 -7q14 2 24 -6Z', line('M2 -26l2 6M11 -23l1 6', 2.6) + catFace(-13, -18, 'calm'));
+    return cat('M-30 0q-6 -20 12 -24q26 -6 42 6q9 9 5 18Z', 'M26 -4q-14 12 -40 6q-7 -6 4 -7q16 2 28 -6Z', line('M6 -23l2 6M16 -19l1 6', 2.6) + catFace(-17, -13, 'calm'));
+  },
+  daruma: (p) => ink('M-19 0q-10 -22 0 -34q19 -14 38 0q10 12 0 34Z', RED) + ink('M-13 -16q0 -15 13 -15t13 15q-3 11 -13 11t-13 -11Z', CREAM, 2.8) + ink(oval(-5, -18, 3.6), WHITE, 2.4) + ink(oval(6, -18, 3.6), WHITE, 2.4) + flat(oval(-5, -18, 1.8), N) + (p === 'fall' ? line('M-10 -26l7 3M11 -26l-7 3', 3) : line('M-10 -26q4 -3 7 0M3 -26q4 -3 8 0', 3)) + line('M-5 -10q6 -3 11 0', 2.6) + line('M-12 -3h24', 2.4, YEL),
+  cup(p) {
+    const c = ink('M-11 -28h22l-3 28h-16Z', '#dff0ee') + flat('M-9 -20h18l-2 18h-14Z', '#a8682f', 0.85);
+    if (p === 'spill') return flat('M-52 4q-14 -9 8 -12q30 -7 58 0q26 0 22 8q-4 8 -24 5q-6 26 -13 27q-7 -2 -6 -26q-30 4 -45 -2Z', '#a8682f', 0.88) + `<g transform="translate(20 -9) rotate(84)">${ink('M-11 -28h22l-3 28h-16Z', '#dff0ee')}</g>`;
+    return c;
+  },
+  mikan: () => ink(oval(0, -10, 12, 10), '#f59b33') + flat('M-2 -20q8 -7 13 0q-6 5 -13 0Z', TEAL) + line('M-5 -13l1 0M4 -8l1 0', 2),
+  kame: () => ink('M20 -6q14 -10 20 -2q3 9 -8 12h-10Z', '#a9c26a', 2.8) + ink('M-20 2v-6h8v6ZM10 2v-6h8v6Z', '#a9c26a', 2.6) + ink('M-25 -4q2 -24 25 -24t25 24Z', TEAL) + line('M-9 -26l-4 21M9 -26l4 21M-22 -13h44', 2.2) + flat(oval(34, -5, 1.8), N),
+  remote: () => ink(box(-20, -7, 40, 8, 3), '#4b4a5c', 2.6) + flat(oval(-10, -3, 2), RED) + flat(oval(2, -3, 2), YEL),
+  tv: (p) => ink(box(-38, -52, 76, 52, 6), '#4b4a5c') + ink(box(-31, -46, 62, 38, 4), p === 'loud' ? YEL : '#cfe5e2', 2.8)
+    + at(0, -12, ink('M-13 3q1 -14 13 -14t13 14Z', WHITE, 2.4) + ink(oval(0, -17, 8), '#f4c9a4', 2.4) + ink('M-9 -22q-5 -9 3 -10q6 -5 12 0q8 1 3 10Z', WHITE, 2.4) + (p === 'loud' ? ink(oval(0, -14, 3.5, 4), RED, 2) : line('M-2 -14h4', 2)))
+    + (p === 'loud' ? line('M-50 -46l-14 -10M-52 -28h-18M-50 -10l-14 9', 5, RED) : ''),
+  shamoji: () => ink('M-4 6v-26q-12 -8 -8 -22q12 -12 24 0q4 14 -8 22v26Z', WOOD, 2.8) + flat(oval(-2, -34, 3), WHITE) + flat(oval(4, -30, 3), WHITE),
+  lamp: (p) => line('M0 -80V-24', 3) + ink('M-40 0q4 -24 40 -26q36 2 40 26Z', p === 'off' ? '#8c97a5' : '#f6e7bd') + flat(oval(0, 4, 10, 7), p === 'off' ? '#6b7280' : YEL) + line('M22 2V44', 2.4) + ink(oval(22, 48, 4), WHITE, 2.4) + (p === 'off' ? line('M12 40q-5 6 0 14M32 40q5 6 0 14', 2.4) : line('M-22 14l-8 10M0 18v13', 3, YEL)),
+  noren(p) {
+    if (p === 'over') return ink('M-30 -2q-6 -36 12 -52q18 -14 36 1q18 16 12 51q-8 5 -14 -2q-6 7 -15 1q-9 6 -16 0q-8 6 -15 1Z', '#3d5fa8') + at(0, -26, ink(oval(0, 0, 13), CREAM, 2.8) + line('M-6 -4q6 5 12 0M-6 3q6 5 12 0', 3.2), 12) + line('M-20 -56l-10 -8M22 -56l10 -7', 3);
+    return ink('M-54 0h108v52h-24v-46M-54 0v52h24v-46', '#3d5fa8') + ink('M-28 0h27v52h-27ZM1 0h27v52h-27Z', '#3d5fa8') + ink(oval(0, 25, 13), CREAM, 2.8) + line('M-60 0h120', 6, WOOD);
+  },
+  nabe: () => line('M-22 6q4 -6 0 -9M0 6q4 -6 0 -9M20 6q4 -6 0 -9', 3, RED) + ink('M-30 -28h60v18q-1 10 -14 10h-32q-13 0 -14 -10Z', '#a7a9b8') + ink('M-32 -28q4 -12 32 -12t32 12Z', '#c9cbd6') + ink(oval(0, -43, 5), N) + line('M-34 -20h-8M34 -20h8', 5),
+  fuusen(p) {
+    if (p === 'pop') return ink('M-14 -4l10 -14l6 9l12 -9l-2 15l9 8l-13 1l-4 12l-7 -10l-13 3Z', RED, 2.8) + line('M-24 -20l-7 -7M22 -24l6 -9M28 4l10 3M-26 10l-9 5M0 -28v-10', 3) + line('M0 6q-8 18 2 32t-4 26', 2);
+    return line('M0 0q8 26 -4 46t4 40', 2) + ink('M0 0q-24 -14 -22 -34q3 -20 22 -20t22 20q2 20 -22 34Z', RED) + line('M-12 -40q2 -7 8 -8', 3, WHITE);
+  },
+  inu(p) {
+    const f = (k) => ink('M-16 -10q-2 -20 17 -20q19 0 18 18q12 2 11 10q-3 7 -15 6h-14q-15 0 -17 -14Z', CREAM) + ink('M-12 -28q-14 0 -13 24q8 4 12 -4Z', WOOD, 2.8) + flat(oval(29, -4, 4, 3.4), N) + (k === 'shock' ? ink(oval(7, -13, 4.5), WHITE, 2.4) + flat(oval(8, -13, 1.6), N) : k === 'sleep' ? line('M3 -12q4 4 8 0', 2.8) : flat(oval(7, -13, 2.4), N)) + line('M12 3q7 3 12 -1', 2.4);
+    if (p === 'sleep') return ink('M-46 0q-6 -20 12 -24h44q12 4 12 24Z', CREAM) + flat('M-34 -23q14 -3 24 0q2 12 -10 13t-14 -13Z', WOOD) + at(20, -6, f('sleep')) + line('M-46 -6q-12 -2 -10 -14', 5);
+    if (p === 'hide') return ink('M-46 0q-6 -30 18 -40h34q18 4 16 40Z', '#f6d7d2') + at(12, -10, f('shock')) + ink('M-50 2q-6 -42 22 -50q28 -8 38 14q-22 0 -26 20q-2 12 -10 16Z', '#f6d7d2') + line('M-36 -34l4 30M-20 -44l-2 36', 2.4, RED) + line('M-56 -20l-7 -3M-56 -10h-8M56 -26l6 -5M58 -16h8', 3);
+    if (p === 'run') return line('M-44 -34q-14 -4 -12 -16', 6) + limb([[-34, -18], [-50, -4]], CREAM, 7) + limb([[24, -18], [42, -6]], CREAM, 7) + ink('M-46 -14q-6 -22 10 -24h54q14 6 10 24Z', CREAM) + flat('M-30 -37q14 -3 24 0q2 12 -10 13t-14 -13Z', WOOD) + at(30, -32, f('shock'));
+    return line('M-34 -34q-12 -6 -8 -18', 6) + limb([[-26, -18], [-26, -3]], CREAM, 7) + limb([[14, -18], [14, -3]], CREAM, 7) + ink('M-38 -14q-4 -22 10 -24h42q14 6 10 24Z', CREAM) + flat('M-24 -37q14 -3 24 0q2 12 -10 13t-14 -13Z', WOOD) + at(22, -34, f('calm'));
+  },
+  cloth: (p) => (p === 'gone' ? '' : ink('M-92 0h184l8 44q-12 -6 -22 0t-24 0t-24 0t-24 0t-24 0t-24 0t-24 0t-26 0q-8 -5 -14 0Z', '#f6d7d2') + line('M-70 6l-4 32M-36 6l-2 32M0 6v32M36 6l2 32M70 6l4 32', 2.4, RED)),
+  cake: (p) => ink('M-34 -4q0 -28 4 -28h60q4 0 4 28Z', WHITE) + flat('M-33 -16h67v6h-67Z', PINK) + ink('M-34 -30q34 -9 68 0q2 9 -7 9t-9 5t-9 -5t-9 4t-9 -4t-9 6t-8 -7q-9 0 -8 -8Z', PINK, 2.8) + ink(box(-42, -4, 84, 6, 3), '#cfe5e2', 2.8) + [-22, 22].map((x) => line(`M${x} -33v-15`, 4, TEAL) + (p === 'up' ? '' : flat(oval(x, -52, 3, 5), YEL))).join('') + (p === 'up' ? line('M-48 -44l-10 -8M50 -44l10 -8M-6 -50v-10', 3) : ''),
+  ichigo: (p) => (p === 'gone' ? '' : p === 'in' ? at(0, 0, strawberry, 40) : strawberry),
+  yunomi: (p) => ink('M-12 -26h24v18q0 8 -8 8h-8q-8 0 -8 -8Z', TEAL) + flat(oval(0, -25, 10, 3), p === 'red' ? RED : p === 'empty' ? CREAM : '#b9c46a') + line('M-12 -14h24', 2, CREAM),
+  present: () => ink(box(-26, -34, 52, 34, 2), TEAL) + flat('M-5 -34h10v34h-10Z', YEL) + ink('M0 -34q-18 2 -16 -10q10 -7 16 10q6 -17 16 -10q2 12 -16 10Z', YEL, 2.8),
+  mado(p) {
+    const sky = ink(box(-44, -110, 88, 110, 2), '#a9d3e2');
+    if (p === 'open') return sky + line('M-30 -84q20 -8 40 0t26 -6M-34 -60q24 -8 50 0M-30 -34q20 -8 44 0t24 -6', 3, WHITE) + ink('M-44 -114h10l-4 116h-10ZM34 -114h12l4 116h-12Z', CREAM) + ink('M-44 -112h20q10 34 34 48q14 8 26 6q-16 22 -42 12q-26 -12 -38 -8Z', YEL, 2.8) + line('M-34 -110q6 36 34 58', 2) + ink('M44 -112h-14q0 22 10 36q10 12 26 14q-4 14 -22 8Z', YEL, 2.8) + line('M-50 -112H50', 5, WOOD);
+    return sky + line('M0 -110V0M-44 -55H44', 5, CREAM) + line('M0 -110V0', 2) + ink('M-44 -112h22q2 50 -6 112h-16ZM44 -112h-22q-2 50 6 112h16Z', YEL, 2.8) + line('M-50 -112H50', 5, WOOD);
+  },
+  shinbun: (p) => (p === 'face' ? ink('M-26 -26q26 -8 52 2l-4 52q-24 8 -46 -2Z', WHITE) + line('M-18 -16h24M-18 -6h34M-17 3h32M-16 12h16', 2.6) + flat('M10 -20h8v10h-8Z', N) : ink('M-30 0l8 -14h50l8 14Z', WHITE) + line('M-14 -9h26M-18 -4h34', 2.4)),
+  kyatatsu: () => line('M-26 0L-10 -92H12L28 0', 10) + line('M-26 0L-10 -92H12L28 0', 5, YEL) + line('M-22 -24h46M-18 -48h38M-14 -70h30', 7) + line('M-22 -24h46M-18 -48h38M-14 -70h30', 3, YEL),
+  baketsu: (p) => line('M-19 -28q19 -28 38 0', 3) + ink('M-20 -28h40l-5 28h-30Z', p === 'on' ? '#7fb2d9' : '#7fb2d9') + flat(oval(0, -28, 18, 3.5), p === 'on' ? N : '#dff0f6') + line('M-17 -16h34', 2.4, WHITE),
+  mizu: (p) => (p === 'pool' ? flat('M-92 4q-20 -14 24 -17q60 -12 130 -2q50 3 40 14q-14 12 -60 8q-94 10 -134 -3Z', '#6fb3d6', 0.85) + line('M-60 0q14 -5 28 0M0 -5q14 -5 28 0M44 4q12 -4 24 0', 2.4, WHITE) : ''),
+  souji: (p) => line('M30 -12q26 -34 34 -2l12 12', 7) + line('M30 -12q26 -34 34 -2l12 12', 3, '#a7a9b8') + ink('M68 -8l22 -2l4 10h-28Z', '#4b4a5c', 2.8) + ink('M-32 -4q-3 -26 20 -28h20q24 2 24 28Z', RED) + flat(oval(-16, -4, 8), N) + flat(oval(18, -4, 8), N) + ink(box(-10, -36, 18, 6, 2), p === 'on' ? YEL : CREAM, 2.6) + (p === 'on' ? line('M-44 -26l-10 -6M-44 -14h-12M94 -18l9 -6M100 -8h10', 3) : ''),
+  mochi: () => ink(box(-30, -14, 60, 14, 2), WOOD) + ink('M-36 -20h72v7h-72Z', WOOD) + ink('M-28 -20q-6 -18 28 -18t28 18Z', WHITE) + ink('M-19 -37q-3 -14 19 -14t19 14Z', WHITE) + flat('M-3 -14l3 -5l3 5l-2 13h-2Z', RED),
+  tokei: (p) => ink(box(-24, -48, 48, 48, 9), WOOD) + ink(oval(0, -24, 18), WHITE, 2.8) + line('M0 -24v-13M0 -24l-5 8', 3.2) + (p === 'ring' ? line('M-32 -44l-9 -7M-34 -24h-11M32 -44l9 -7M34 -24h11', 4, RED) : ''),
+  futon(p) {
+    if (p === 'drag') return ink('M-52 2q-10 -22 14 -26q34 -14 62 4q30 -2 62 -10l4 12q-30 12 -58 22Z', '#d9607a') + flat(oval(-16, -10, 6), YEL) + flat(oval(12, -8, 6), YEL);
+    return ink('M-62 -44h124l20 46q-14 6 -30 0t-32 1t-34 0t-36 0t-32 -1Z', '#d9607a') + [-48, -20, 8, 36, 60].map((x, i) => flat(oval(x - 2, i % 2 ? -26 : -14, 6), YEL)).join('') + ink(box(-66, -52, 132, 9, 3), WOOD);
+  },
+  kotatsu: () => line('M-52 -44V0M52 -44V0', 11) + line('M-52 -44V0M52 -44V0', 5, WOOD) + flat('M-40 -43h80l12 40h-104Z', RED, 0.32) + ink(box(-66, -52, 132, 9, 3), WOOD) + ink(box(-14, -43, 28, 8, 2), RED, 2.6),
+  juubako: (p) => ink(box(-26, -18, 52, 18, 2), '#8e2f3a') + ink(box(-26, -36, 52, 18, 2), '#8e2f3a') + flat(oval(0, -18, 5), YEL) + (p === 'open' ? ink('M-24 -36q6 -9 14 -2q5 -9 13 0q8 -10 20 2Z', YEL, 2.6) + at(48, -2, ink('M-20 -3h40v6h-40Z', '#8e2f3a', 2.6), 68) : ink(box(-29, -43, 58, 8, 2), '#8e2f3a')),
+  jiku: () => ink(box(-20, 0, 40, 104, 1), CREAM) + line('M-24 0h48M-24 104h48', 6, WOOD) + `<text text-anchor="middle" font-size="21" fill="${N}"><tspan x="0" y="25">一</tspan><tspan x="0" y="48">日</tspan><tspan x="0" y="71">一</tspan><tspan x="0" y="94">善</tspan></text>`,
+  rec: (p) => (p === 'on' ? flat(box(-34, -15, 68, 30, 8), '#17161c', 0.82) + flat(oval(-19, 0, 7), RED) + `<text x="-6" y="6" font-size="16" fill="#fff">REC</text>` : flat(box(-34, -15, 68, 30, 8), '#17161c', 0.4)),
+};
+
+/* ---- 部屋 ---- 400×480。床は y=392 から */
+const floor = (c, l) => flat('M-400 392H800V480H-400Z', c) + line('M-400 392H800', 3.2) + line(l, 2, N);
+export const ROOMS = {
+  chanoma: () => flat('M-400 0H800V392H-400Z', '#f2d9a8') + line('M20 0V392M396 0V392', 2) + floor('#a9bf7c', 'M-20 480L60 392M190 480L200 392M420 480L340 392') + ink(box(196, 150, 200, 11, 2), WOOD) + line('M220 161v16M372 161v16', 5) + `<ellipse cx="330" cy="150" rx="17" ry="3" fill="none" stroke="${N}" stroke-width="2" stroke-dasharray="3 5"/>` + line('M212 330L204 440M368 330L376 440', 11) + line('M212 330L204 440M368 330L376 440', 5, WOOD) + ink(box(186, 318, 206, 13, 4), WOOD) + ink('M88 452q0 -16 58 -16t58 16q0 13 -58 13t-58 -13Z', '#c65b7c'),
+  daidokoro: () => flat('M-400 0H800V392H-400Z', '#bcdccb') + `<g opacity=".35">${line('M-400 230H800M-400 290H800M-400 340H800M180 200V392M240 200V392M300 200V392M360 200V392M420 200V392M480 200V392M540 200V392M600 200V392M-40 200V392M-100 200V392M-160 200V392', 2)}</g>` + floor('#e2b27c', 'M-20 430H440M60 392V430M220 392V430M140 430V480M320 430V480') + ink('M24 392V118h116V392Z', '#efe3c6') + ink(box(268, 126, 126, 10, 2), WOOD) + ink(box(262, 318, 540, 74, 2), '#e9e4d8') + line('M262 334h540M330 334v58M420 334v58M510 334v58M600 334v58', 2.4) + flat(box(300, 310, 64, 8, 2), N),
+  tanjoubi: () => flat('M-400 0H800V392H-400Z', '#c9d8ef') + flat('M-400 0H800V20H-400Z', '#e9eef7') + line('M-400 20H800', 3) + line('M-400 60q50 40 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0', 2.6) + [[25, 73, RED], [70, 77, YEL], [125, 73, TEAL], [272, 77, YEL], [325, 73, RED], [372, 77, TEAL]].map(([x, y, c]) => ink(`M${x - 11} ${y}h22l-11 20Z`, c, 2.6)).join('') + floor('#d9a06b', 'M-20 435H440M80 392V435M250 392V435M150 435V480M330 435V480') + line('M160 330V448M330 330V448', 12) + line('M160 330V448M330 330V448', 6, WOOD) + ink(box(146, 320, 198, 12, 4), WOOD),
+  osouji: () => flat('M-400 0H800V392H-400Z', '#f4c7b2') + floor('#c9b47c', 'M-20 480L50 392M180 480L190 392M420 480L330 392') + ink(box(268, 312, 124, 82, 3), '#a86a45') + line('M268 338h124M268 364h124', 2.4) + [325, 351, 378].map((y) => line(`M322 ${y}h16`, 4)).join(''),
+  video: () => flat('M-400 0H800V392H-400Z', '#d8cfe8') + flat('M-400 250H800V392H-400Z', '#c3b5dc') + line('M-400 250H800', 2.4) + floor('#a9bf7c', 'M-20 480L60 392M200 480V392M420 480L340 392'),
+};

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>もとはといえば</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="title.css" />
+    <script src="phrase.js" defer></script>
+  </head>
+  <body>
+    <div id="app" data-screen="title">
+      <section class="screen poster hung walls own-letters" id="title" aria-label="はじめの画面" style="--sheet: #90d0c0; --sheet-ink: #0f1014; --wall-l: linear-gradient(#90d0c0 0% 100%); --wall-r: linear-gradient(#90d0c0 0% 100%)" style="--sheet: #90d0c0; --sheet-ink: #0f1014; --wall-l: linear-gradient(#90d0c0 0% 100%); --wall-r: linear-gradient(#90d0c0 0% 100%)">
+        <div class="poster-head">
+          <h1>もとはといえば</h1>
+          <p>散らかった部屋を、最後に起きたことから<br />1つずつ巻きもどす。<br />もとは、だれのせい？</p>
+        </div>
+        <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="go"><b>巻きもどす</b><span id="goNote"></span></button>
+          <button class="poster-btn" id="goList" hidden><b>部屋をえらぶ</b><span id="listNote"></span></button>
+          <div class="poster-row">
+            <button class="poster-link" id="goHelp">遊び方</button>
+            <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
+          </div>
+        </div>
+      </section>
+
+      <main id="play" aria-label="もとはといえば">
+        <div id="stage">
+          <svg id="room" viewBox="0 0 400 480" role="group" aria-label="部屋"><g id="wall" aria-hidden="true"></g><g id="things"></g><path id="dark" d="M-400 0H800V480H-400Z" fill="#1b2150" pointer-events="none" /></svg>
+          <div id="tape" aria-hidden="true"><i></i><i></i><i></i><b>◀◀</b></div>
+          <div id="off" hidden></div>
+        </div>
+        <header id="bar">
+          <button class="icon" id="home" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <button class="icon" id="sound" aria-label="音" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" /><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" /><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5" /></svg></button>
+        </header>
+        <section id="deck">
+          <p id="where"></p>
+          <div id="talk" role="status" aria-live="polite"><p id="say"></p><p id="sub"></p></div>
+          <div id="keys"></div>
+        </section>
+      </main>
+      <div id="over" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle"></div></div>
+    </div>
+    <script type="module" src="game.js"></script>
+  </body>
+</html>

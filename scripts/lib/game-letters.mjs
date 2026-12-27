@@ -70,7 +70,7 @@ export const GAME_LETTERS = [
   { slug: 'kidoku-tsukezu', file: 'futo', font: 'm-plus-1', weight: 900, more: '/0123456789:AB、。「」あいうえおかがきくけげこさしじずせただちっつてとどなにのはびふへほまみむもらるわをんイェカグザシスゼタトハバピフプミルレンー三二人会何分司唐営図土変好学室家寿嵐店待悪揚教文方族既日明時曜書村来果業次母焼父知章第結習葉西話読課議買通遊長開階青館高鳥でばめれウオケダチテョ一下事信充初前去同器大居年忘手物甘袋親送酒鍵電（）／？' },
   { slug: 'santa-no-shitami', file: 'tego', font: 'new-tegomin', weight: 400, from: ['index.html', 'game.js', 'logic.js'], only: /./, more: '0123456789Z（）？' },
   { slug: 'ugoitenaimon', file: 'yuhi', font: 'reggae-one', weight: 400, more: said('ugoitenaimon', ['index.html', 'game.js', 'logic.js', 'run.js', 'nigeru.js']) + '.m' },
-  { slug: 'kagefumi', file: 'kage', font: 'potta-one', weight: 400, more: said('kagefumi', ['index.html', 'game.js', 'logic.js']) + '.m' },
+  { slug: 'kagefumi', file: 'kage', font: 'potta-one', weight: 400, more: said('kagefumi', ['index.html', 'game.js', 'logic.js', 'rewatch.js']) + '.m' },
   { slug: 'fukuwarai', file: 'fuku', font: 'kaisei-decol', weight: 700, more: said('fukuwarai', ['index.html', 'game.js', 'logic.js', 'me.js']) + '.m' },
   { slug: 'monkiri-gata', file: 'mon', font: 'shippori-antique-b1', weight: 400, more: said('monkiri-gata', ['index.html', 'game.js', 'logic.js']) + '%—' },
   { slug: 'imouto-sugoroku', file: 'maru', font: 'hachi-maru-pop', weight: 400, more: said('imouto-sugoroku', ['index.html', 'game.js', 'logic.js', 'words.js', 'draw.js', 'minna.js', 'minna-logic.js']) },
@@ -115,6 +115,7 @@ export const GAME_LETTERS = [
   { slug: 'oyayubi', file: 'hon2', licence: 'hon', font: 'zen-antique', weight: 400, more: peeked(1) },
   { slug: 'oyayubi', file: 'suuji', licence: 'hon', font: 'zen-antique', part: 'latin', weight: 400, more: '0123456789' },
   { slug: 'terebi', file: 'telop', font: 'rocknroll-one', weight: 400, more: said('terebi', ['index.html', 'game.js', 'words.js', 'draw.js', 'logic.js']) + '0123456789/NEWS。、？！…「」' },
+  { slug: 'moto-wa', file: 'label', font: 'yusei-magic', weight: 400, more: tapeLabels() },
   { slug: 'uchidokoro', file: 'fude', font: 'yuji-boku', weight: 400, more: signsWithoutCommas().replace(/[一-龥]/g, '') },
   { slug: 'uchidokoro', file: 'fude-kanji', licence: 'fude', font: 'yuji-boku', weight: 400, more: signsWithoutCommas().replace(/[^一-龥]/g, '') },
   { slug: 'juubyou-damatte', file: 'koe', font: 'shippori-mincho-b1', weight: 800, more: loudOnes() },
@@ -294,4 +295,11 @@ function signsWithoutCommas() {
   const signs = [...readFileSync(`${dir}/signs.js`, 'utf8').matchAll(/(?:kana|read): '([^']+)'/g)].map((m) => m[1]).join('');
   const drawn = readFileSync(`${dir}/draw.js`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').match(/[ぁ-んァ-ヶー一-龥？！…×]/g)?.join('') ?? '';
   return `${signs}${drawn}点を打つ貼り紙をえらぶ遊び方「、」を1つ打つだけ。場所がちがうと、カバが来る。は、これで足りましたそのつもり打ちどころが悪い0123456789/！？…×「」、。`;
+}
+/** もとはといえば: names of rooms and things, who blames whom, what it came from, buttons and headings; clues are in the ordinary type. */
+function tapeLabels() {
+  const dir = 'public/play/moto-wa';
+  const said = readFileSync(`${dir}/rooms.js`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').match(/(?:name|who|blame|moto): '[^']*'|names: \{[^}]*\}/g).join('');
+  const rest = ['game.js', 'index.html'].map((f) => readFileSync(`${dir}/${f}`, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')).join('');
+  return [...new Set(`0123456789./、。！？「」・もとはといえば${((said + rest).match(/[\u3041-\u30ff\u4e00-\u9fff々！？]/g) ?? []).join('')}`)].sort().join('');
 }

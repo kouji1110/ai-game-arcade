@@ -1,4 +1,6 @@
 import { COUNT, DAYS, bellAt, trainAt, HIDE, KIDS, LENGTH, begin as start, clock, endOf, hhmm, lit, open, passed, praise, seconds, shadowsOf, spans, tick, won, you } from './logic.js';
+import { metres, recorder } from './replay.js';
+import { rewatcher } from './rewatch.js';
 import { COLOUR, at, field, frameOf, headOf, paint, push } from './draw.js';
 import { hush, sfx, sound } from './sound.js';
 
@@ -61,10 +63,15 @@ let steps = new Map();
 let beat = 0;
 let bell = 0;
 let rolling = false;
+let tape = null;
+const rewatch = rewatcher($('rewatch'));
 
 function begin(n) {
   i = n;
   $('sheet').hidden = $('end').hidden = true;
+  rewatch.stop();
+  $('end').classList.remove('replaying');
+  tape = recorder();
   app.dataset.screen = 'play';
   px = Math.min(2, devicePixelRatio || 1);
   g = start(n, { wide: innerWidth > innerHeight, seed: 1 + Math.floor(Math.random() * 9999) });
@@ -256,6 +263,7 @@ function frame(ms) {
   const dt = Math.min(0.05, t - now);
   now = t;
   if (app.dataset.screen !== 'play' || !g || !v) return;
+  if (rewatch.on) return rewatch.frame(dt); // 広場は結果の下にかくれている
   const w = wish();
   if (!ready && !ended && (w.x || w.y)) {
     ready = true;
@@ -266,6 +274,7 @@ function frame(ms) {
     acc += dt;
     while (acc >= 1 / 60 && !g.over) {
       tick(g, 1 / 60, w);
+      tape.note(g);
       acc -= 1 / 60;
     }
     for (const e of g.events.splice(0)) happened(e);
@@ -376,14 +385,13 @@ function ribbon() {
 function why() {
   const last = g.log.at(-1);
   const me = you(g);
-  const far = (m) => (m >= 9.95 ? Math.round(m) : m.toFixed(1));
   if (won(g)) {
     const best = g.log.filter((e) => e.by === 'you').sort((a, b) => b.far - a.far)[0];
-    if (best) return `あなたが ふんだ ${nameOf(best.id)}の影は、足もとから ${far(best.far)}m 先だった。${me.back ? `遠くの影で ${me.back}秒 もどした。` : ''}`;
+    if (best) return `あなたが ふんだ ${nameOf(best.id)}の影は、足もとから ${metres(best.far)}m 先だった。${me.back ? `遠くの影で ${me.back}秒 もどした。` : ''}`;
     return me.was ? '' : 'いちども 鬼に ならなかった。';
   }
   if (last.why === 'hide') return `${hhmm(last.at)}、日かげに ${HIDE}秒より 長く いて、鬼になった。`;
-  if (last.why === 'step') return `${hhmm(last.at)}、${nameOf(last.by)}に ふまれた。足もとから ${far(last.far)}m 先の影だった。`;
+  if (last.why === 'step') return `${hhmm(last.at)}、${nameOf(last.by)}に ふまれた。足もとから ${metres(last.far)}m 先の影だった。`;
   return 'だれの影も ふめないまま、日が くれた。';
 }
 function finish() {
@@ -429,7 +437,14 @@ function finish() {
   $('live').textContent = `${title} 鬼だったのは${s}秒。${$('endBest').textContent} ${$('endLine').textContent}`;
   paint(c, g, v, ground, { t: now, px });
   const image = photo(ok);
-  setTimeout(() => ended && ($('end').hidden = false), 900);
+  const clip = tape.clip();
+  const [day, seed] = [g, i + 1];
+  setTimeout(() => {
+    if (!ended || g !== day) return;
+    $('end').classList.toggle('replaying', !!clip);
+    $('end').hidden = false;
+    if (clip) rewatch.start(day, clip, px, seed);
+  }, 900);
   try {
     parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `影ふみ「${DAYS[i].name}」\n鬼だったのは ${s}秒\n${title}${tail ? `・${tail}m先の影を ふんだ` : ''}`, ...(image ? { image } : {}) }, location.origin);
   } catch {
@@ -500,6 +515,7 @@ $('go').onclick = () => begin(nextDay());
 function title() {
   app.dataset.screen = 'title';
   g = null;
+  rewatch.stop();
   FirstHand.hide();
   $('sheet').hidden = $('end').hidden = true;
   const n = nextDay();

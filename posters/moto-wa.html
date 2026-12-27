@@ -1,0 +1,22 @@
+<!-- もとはといえば: 題を書いたビデオテープ。引っぱり出されたテープの、もとをたどると、カメ -->
+<style>body{background:#8fd0c0}svg{position:absolute;inset:0;overflow:visible}</style>
+<svg id="s" width="600" height="800" viewBox="0 0 600 800"></svg>
+<script>
+document.fonts.load('400 100px "Yusei Magic"','もとはといえば').then(()=>{
+const K='#1b1a24',P='#fbf1dc',R='#ef5a43',G='#3a8f6f',Y='#f6c244';
+const l=(d,w,c=K)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const f=(d,c,w=9)=>`<path d="${d}" fill="${c}" stroke="${K}" stroke-width="${w}" stroke-linejoin="round"/>`;
+const reel=(x,y)=>`<circle cx="${x}" cy="${y}" r="56" fill="${P}"/><circle cx="${x+16}" cy="${y+20}" r="26" fill="${K}"/><circle cx="${x+24}" cy="${y+12}" r="8" fill="${P}"/>`;
+const T='M150 490C120 560 40 560 60 640S230 720 260 620S150 520 210 500S420 560 400 650S250 770 330 760S420 742 452 736';
+document.getElementById('s').innerHTML=`
+${l(T,30,'#4a2b2a')}${l(T.replace(/^M(\d+) (\d+)/,(m,a,b)=>`M${a} ${b}`),5,'#b98468')}
+<g transform="rotate(-5 300 260)">
+<rect x="34" y="56" width="532" height="446" rx="26" fill="${K}"/>
+<rect x="62" y="80" width="476" height="236" rx="10" fill="${P}"/>
+<text font-family="Yusei Magic" font-size="116" x="76" y="188" fill="${K}" stroke="${K}" stroke-width="3" letter-spacing="-3">もとはと</text><text font-family="Yusei Magic" font-size="116" x="172" y="298" fill="${K}" stroke="${K}" stroke-width="3" letter-spacing="-3">いえば</text>
+<rect x="120" y="334" width="360" height="136" rx="68" fill="#393746"/>${reel(192,402)}${reel(408,402)}
+${l('M136 352l84 22M464 352l-84 22',14,R)}
+</g>
+<g transform="translate(508 736) scale(1.5)">${f('M-20 -6q-14 -10 -20 -2q-3 9 8 12h10Z','#a9c26a',5)}${f('M-20 2v-6h8v8ZM10 2v-6h8v8Z','#a9c26a',5)}${f('M-26 -4q2 -28 26 -28t26 28Z',G,5)}${l('M-9 -29l-4 23M9 -29l4 23M-23 -14h46',4)}<circle cx="-34" cy="-6" r="2.4" fill="${K}"/></g>
+`});
+</script>

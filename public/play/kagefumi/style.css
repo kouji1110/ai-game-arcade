@@ -276,9 +276,87 @@ button {
   #score { grid-area: 2 / 2 / 4 / 3; margin: 0 auto 8px; }
   #end .row { grid-area: 4 / 2 / 6 / 3; justify-self: center; align-self: start; }
 }
+/* よこ長の画面: 左に瞬間、右に結果 */
+@media (orientation: landscape) {
+  #end.replaying {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(440px, 44%));
+    grid-template-rows: minmax(0, 1fr) repeat(6, auto) minmax(0, 1fr);
+    justify-items: center;
+    align-content: stretch;
+    column-gap: 20px;
+  }
+  #end.replaying #rewatch { grid-area: 1 / 1 / -1 / 2; width: 100%; height: 100%; margin: 0; }
+  #end.replaying #endTitle { grid-area: 2 / 2; }
+  #end.replaying #endScore { grid-area: 3 / 2; }
+  #end.replaying #endBest { grid-area: 4 / 2; }
+  #end.replaying #endLine { grid-area: 5 / 2; align-self: auto; }
+  #end.replaying #score { grid-area: 6 / 2; margin: 0 0 14px; }
+  #end.replaying .row { grid-area: 7 / 2; align-self: auto; }
+}
+/* 横にした電話は 高さがないので、帯は出さない */
+@media (orientation: landscape) and (max-height: 500px) {
+  #end.replaying { padding-block: 54px 10px; }
+  #end.replaying #score { display: none; }
+  #end.replaying #endScore b { font-size: 52px; }
+  #end.replaying #endScore span { font-size: 30px; }
+  #end.replaying #endBest { margin-bottom: 4px; font-size: 13px; }
+  #end.replaying #endLine { margin-bottom: 8px; font-size: 13px; }
+}
 #score {
   width: min(460px, 100%);
   margin-bottom: 14px;
+}
+/* いちばん遠くでふんだ瞬間。あるときは、結果が画面いっぱいになり、残った高さを この絵が使う */
+#rewatch {
+  position: relative;
+  flex: 1 1 0;
+  width: min(720px, 100%);
+  min-height: 0;
+  margin: 0 0 10px;
+  overflow: hidden;
+  border-radius: 20px;
+}
+#rewatch canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#rewatch figcaption {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 12px 4px;
+  border-radius: 14px;
+  background: var(--cream);
+  color: var(--ink);
+  font: 400 14px/1.3 'Kage', sans-serif;
+}
+#rewatch .btn {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  min-height: 44px;
+  font-size: 17px;
+  background: var(--ink);
+  clip-path: none;
+}
+#end.replaying {
+  inset: 0;
+  justify-content: center;
+  padding-top: calc(max(3px, env(safe-area-inset-top, 0px)) + 54px);
+}
+#end.replaying #endScore b {
+  font-size: clamp(56px, 10vh, 112px);
+}
+#end.replaying #endScore span {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: clamp(30px, 5vh, 44px);
+}
+#end.replaying > :not(#rewatch) {
+  flex: none;
 }
 #score svg {
   display: block;
