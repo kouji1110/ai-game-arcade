@@ -68,6 +68,6 @@ describe('無罪のほうが、はずかしい', () => {
   });
 
   it('keeps the numbers of the cases in links already sent: new ones go at the end', () => {
-    expect(CASES.slice(0, 15).map((c) => c.id).join(' ')).toBe('purin inu taiju shoji kao saboten tokei yuki souji kasa denwa kami koori curtain mochi');
+    expect(CASES.map((c) => c.id).join(' ')).toBe('purin inu taiju shoji kao saboten tokei yuki souji kasa denwa kami koori curtain mochi zabuton daikon nabe kutsushita isu');
   });
 });

@@ -1,0 +1,27 @@
+<!-- テープのはしが、見つからない: 題が、引くほど細くなるテープに書いてある。さいごは糸 -->
+<style>body{background:#2446a8}svg{position:absolute;inset:0;overflow:visible}</style>
+<svg id="s" width="600" height="800" viewBox="0 0 600 800"></svg>
+<script>
+document.fonts.load('400 100px "Dela Gothic One"','テープのはしが見つからない、').then(()=>{
+const K='#17142b',P='#fff6dc',Y='#ffc53d',A='#e0931c',D='#8a4a0c',R='#e5352b',S='#f2b48c';
+const f=(d,c,w=8)=>`<path d="${d}" fill="${c}" ${w?`stroke="${K}" stroke-width="${w}"`:''} stroke-linejoin="round" stroke-linecap="round"/>`;
+const l=(d,c,w,o=1)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"/>`;
+const L=30,Rr=520; // 筒の左と右
+let bands='';for(const [y,h,c] of [[-60,90,'#b06a10'],[30,46,A],[76,30,'#f3bb55'],[106,16,'#ffe9b0'],[122,28,'#f3bb55'],[150,60,A],[210,52,'#b9700f'],[262,60,D]])bands+=`<rect x="-20" y="${y}" width="${Rr+30}" height="${h+1}" fill="${c}"/>`;
+let streak='';for(let i=0;i<24;i++){const x=L+((i*83)%480);streak+=l(`M${x+34} -60Q${x-22} 100 ${x+34} 300`,i%3?'#fff1cc':'#7a3f08',i%4?1.5:3,.32)}
+const T=(x,y,s,z)=>`<text font-family="Dela Gothic One" x="${x}" y="${y}" font-size="${z}" fill="${K}" text-anchor="middle">${s}</text>`;
+document.getElementById('s').innerHTML=`
+<clipPath id="c"><path d="M${L+30} -60Q${L-34} 100 ${L+30} 268H${Rr+30}Q${Rr-30} 100 ${Rr+30} -60Z"/></clipPath>
+<ellipse cx="300" cy="274" rx="280" ry="24" fill="#17307f"/>
+<g clip-path="url(#c)">${bands}${streak}</g>
+${l(`M${L+30} -60Q${L-34} 100 ${L+30} 268H${Rr+10}`,K,9)}
+<ellipse cx="${Rr+22}" cy="100" rx="52" ry="172" fill="#c9821a" stroke="${K}" stroke-width="9"/>
+${[46,41,36].map((r)=>`<ellipse cx="${Rr+22}" cy="100" rx="${r}" ry="${r*3.3}" fill="none" stroke="#ffdf94" stroke-width="2" opacity=".6"/>`).join('')}
+<ellipse cx="${Rr+22}" cy="100" rx="31" ry="104" fill="${P}" stroke="${K}" stroke-width="6"/><ellipse cx="${Rr+24}" cy="100" rx="22" ry="84" fill="#17307f"/>
+${f('M18 128H508L506 286L490 402L460 424L442 502L414 528L404 590L376 612L368 656L336 690L324 716L314 716L300 690L266 656L256 612L222 590L208 524L176 502L150 432L86 402L68 330L20 288Z',Y,9)}
+${l('M34 142H494',P,9)}
+${T(264,254,'テープの',117)}${T(292,380,'はしが、',104)}${T(312,490,'見つ',98)}${T(312,580,'から',72)}${T(317,646,'ない',40)}
+${l('M319 708C324 740 352 746 380 748',Y,9)}
+<g transform="translate(372 744) rotate(8)">${f('M900 -190L300 -96C200 -104 130 -92 70 -62C40 -48 14 -30 6 -16C0 -4 12 6 28 2L96 -16L900 -70Z',S,9)}${f('M900 210L300 90C200 80 110 60 60 34C30 22 8 16 4 4C4 -8 20 -10 36 -6L130 4L300 -40L900 -90Z',S,9)}${f('M6 -16C10 -36 40 -52 58 -50C62 -36 40 -14 22 -8C10 -4 4 -8 6 -16Z',R,7)}${l('M22 -20q10 -14 22 -18',P,5)}</g>
+`});
+</script>

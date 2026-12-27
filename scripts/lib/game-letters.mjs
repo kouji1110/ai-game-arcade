@@ -115,6 +115,7 @@ export const GAME_LETTERS = [
   { slug: 'oyayubi', file: 'hon2', licence: 'hon', font: 'zen-antique', weight: 400, more: peeked(1) },
   { slug: 'oyayubi', file: 'suuji', licence: 'hon', font: 'zen-antique', part: 'latin', weight: 400, more: '0123456789' },
   { slug: 'terebi', file: 'telop', font: 'rocknroll-one', weight: 400, more: said('terebi', ['index.html', 'game.js', 'words.js', 'draw.js', 'logic.js']) + '0123456789/NEWS。、？！…「」' },
+  { slug: 'tape-no-hashi', file: 'hashi', font: 'dela-gothic-one', weight: 400, more: said('tape-no-hashi', ['index.html', 'game.js', 'scene.js']) + '.:+cm' + tapeUsers() },
   { slug: 'moto-wa', file: 'label', font: 'yusei-magic', weight: 400, more: tapeLabels() },
   { slug: 'uchidokoro', file: 'fude', font: 'yuji-boku', weight: 400, more: signsWithoutCommas().replace(/[一-龥]/g, '') },
   { slug: 'uchidokoro', file: 'fude-kanji', licence: 'fude', font: 'yuji-boku', weight: 400, more: signsWithoutCommas().replace(/[^一-龥]/g, '') },
@@ -295,6 +296,11 @@ function signsWithoutCommas() {
   const signs = [...readFileSync(`${dir}/signs.js`, 'utf8').matchAll(/(?:kana|read): '([^']+)'/g)].map((m) => m[1]).join('');
   const drawn = readFileSync(`${dir}/draw.js`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').match(/[ぁ-んァ-ヶー一-龥？！…×]/g)?.join('') ?? '';
   return `${signs}${drawn}点を打つ貼り紙をえらぶ遊び方「、」を1つ打つだけ。場所がちがうと、カバが来る。は、これで足りましたそのつもり打ちどころが悪い0123456789/！？…×「」、。`;
+}
+/** テープのはしが、見つからない: who used the tape before, and what one is called at the end. */
+function tapeUsers() {
+  const js = readFileSync('public/play/tape-no-hashi/rolls.js', 'utf8');
+  return [...js.matchAll(/before: '([^']*)'|^export const TIMES.*$|^export const titleOf.*$/gm)].map((m) => m[1] ?? m[0]).join('').replace(/[^\u3001-\u9fff]/g, '');
 }
 /** もとはといえば: names of rooms and things, who blames whom, what it came from, buttons and headings; clues are in the ordinary type. */
 function tapeLabels() {

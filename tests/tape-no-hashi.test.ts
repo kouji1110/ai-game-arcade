@@ -1,0 +1,93 @@
+import { describe, expect, it } from 'vitest';
+import * as logic from '../public/play/tape-no-hashi/roll.js';
+import * as jobs from '../public/play/tape-no-hashi/rolls.js';
+
+const { K, KEY, copy, cutOff, foldEnd, fromHash, grab, lengthOf, make, pull, rub, scratch, tipNear, toCode, unfold, usable } = logic as any;
+const { JOBS, rollFor, titleOf } = jobs as any;
+/** Lifts whatever lies at this length and pulls it straight down without hurry. */
+function use(r: any, at: number, need: number, near = 0) {
+  for (let i = 0; i < 2; i++) for (let k = 0; k < K; k++) if (Math.abs(r.e[k] - at) <= 0.5) rub(r, at, k, k);
+  const t = grab(tipNear(r, near));
+  while (usable(t) < need && !t.gone && lengthOf(t) < 50) pull(r, t, 0.2, 0, 10);
+  const u = usable(t);
+  r.lift.fill(0);
+  return { t, u };
+}
+
+describe('テープのはしが、見つからない', () => {
+  it('can be done with every roll, the hardest one by going from strand to strand', () => {
+    for (const j of JOBS) {
+      const r = rollFor(j);
+      let u = 0;
+      for (let tries = 0; tries < 6 && u < j.need; tries++) {
+        const low = Math.min(...r.e);
+        const ks = r.e.flatMap((e: number, k: number) => (Math.abs(e - low) <= 0.5 ? [k] : []));
+        for (let i = 0; i < 2; i++) rub(r, low, ks[0], ks.at(-1));
+        const t = grab(tipNear(r, ks[0]));
+        // Let go when the strip has overtaken a strand left behind somewhere else.
+        while (usable(t) < j.need && !t.gone && !r.e.some((e: number, k: number) => (k < t.a - 1 || k > t.b + 1) && e < t.s - 5.2)) pull(r, t, 0.2, 0, 10);
+        u = usable(t);
+        r.lift.fill(0);
+      }
+      expect(u, j.id).toBeGreaterThanOrEqual(j.need);
+    }
+  });
+  it('joins the neighbours when the strand left behind catches up, and never from the other side', () => {
+    const j = JOBS.find((v: any) => v.id === 'hon');
+    expect(use(rollFor(j), 6, j.need).u).toBeGreaterThanOrEqual(j.need);
+    expect(use(rollFor(j), 14, j.need, 30).u).toBe(0);
+  });
+  it('tears when it is pulled in a hurry or askew, not when it is pulled well', () => {
+    const go = (steer: number, speed: number) => {
+      const r = make();
+      rub(r, 0, 0, K);
+      rub(r, 0, 0, K);
+      const t = grab(tipNear(r, 5));
+      const seen = pull(r, t, 8, steer, speed);
+      return [seen.has('tear'), usable(t) > 7];
+    };
+    expect(go(0, 12)).toEqual([false, true]);
+    expect(go(0, 80)[0]).toBe(true);
+    expect(go(1, 12)[0]).toBe(true);
+  });
+  it('catches the end only where it is, and leaves a false line elsewhere', () => {
+    const r = make(() => 5);
+    expect(rub(r, 12, 0, 39)).toBe(0);
+    scratch(r, 12, 4, 30);
+    expect(r.marks).toHaveLength(1);
+    expect(tipNear(r, 5)).toBeNull();
+    expect(rub(r, 5 + 24 * 3, 0, 39)).toBe(K);
+    rub(r, 5, 0, 39);
+    pull(r, grab(tipNear(r, 5)), 8);
+    expect(r.marks).toHaveLength(0);
+  });
+  it('hands the roll on as it was left, in 24 letters without a word, and reads no broken one', () => {
+    for (const j of JOBS) {
+      const r = rollFor(j);
+      const t = grab({ a: 0, b: 12, s: r.e[0] });
+      pull(r, t, 6, 0.1);
+      const span = cutOff(r, t);
+      if (JOBS.indexOf(j) % 2) foldEnd(r, span);
+      const code = toCode(r, 3);
+      expect(code).toMatch(/^[0-9a-z]{24}$/);
+      const back = fromHash(KEY + code);
+      expect(back.hands).toBe(3);
+      expect(!!back.roll.fold).toBe(!!r.fold);
+      if (back.roll.fold) {
+        expect(unfold(back.roll)).toBe(true);
+        expect(tipNear(back.roll, 0)).not.toBeNull();
+      }
+      const mean = (e: number[]) => Array.from({ length: 10 }, (_, g) => e.slice(g * 4, g * 4 + 4).reduce((a, b) => a + b, 0) / 4);
+      const [was, now] = [mean(r.e), mean(back.roll.e)];
+      was.forEach((v, g) => expect(Math.abs(now[g]! - Math.min(26.25, v - Math.min(...was))), `${j.id} ${g}`).toBeLessThan(1.3));
+      expect(copy(back.roll)).toEqual(back.roll);
+      expect(fromHash(KEY + (code[0] === '1' ? '2' : '1') + code.slice(1))).toBeNull();
+    }
+    for (const bad of ['', KEY, `${KEY}abc`, `${KEY}${'z'.repeat(24)}`]) expect(fromHash(bad)).toBeNull();
+  });
+  it('ends with the roll you used first, and has a name for every time', () => {
+    expect(JOBS.at(-1).mine).toBe(true);
+    expect(JOBS).toHaveLength(8);
+    expect(new Set([60, 120, 200, 400, 999].map(titleOf)).size).toBe(5);
+  });
+});

@@ -45,6 +45,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:kotei-yukigassen', min: 4, feel: 'action', say: { hitori: 'はずれた雪は相手の壁に。相手が立つのを待って投げます。', futari: '1試合ずつ交代。見ている人は「いま立った！」と教える係です。' } },
   { ref: 'game:juubyou-damatte', min: 2, feel: 'action', laugh: true, say: { hitori: '10秒を数えるだけ。でも、ばあちゃんが買い物の数を言ってきます。', kodomo: '数えるあいだ、ねこがボタンで寝たり、校長先生がじゃまをしたり。', futari: '1人が数えて、もう1人も横から数字を言ってじゃまします。' } },
   { ref: 'game:sanpun-hakarenai', min: 5, feel: 'think', say: { hitori: '3分の砂時計だけがありません。4分と7分で、カップめんを作ります。', futari: '「ここで返す」を、1回ずつ交代で決めます。', kodomo: '砂時計を押すと、くるっと返ります。砂が落ちるのを見ているだけでも。' } },
+  { ref: 'game:tape-no-hashi', min: 5, feel: 'touch', laugh: true, say: { hitori: 'テープのはしを探して、起こして、引く。前に使った人が、毎回ちがいます。', futari: '使ったあとのテープをそのまま相手にわたす。はしを折ってあげるかは自由です。', kodomo: '回して、こすって、引くだけ。ビリッとさけても怒られません。' } },
   { ref: 'game:moto-wa', min: 5, feel: 'think', laugh: true, say: { hitori: '散らかった部屋を、最後に起きたことから巻きもどします。もとは、だれのせい？', futari: '先に1人ずつ、あやしいものを言ってから。近かったほうの勝ち。', kodomo: 'カメやねこのしたことが、つぎつぎにつながります。字は読んであげてください。' } },
   { ref: 'game:uchidokoro', min: 5, feel: 'think', laugh: true, say: { hitori: '貼り紙に「、」を1つ打つと、そのとおりのことが起きます。', futari: '声に出して読みながら、交代で1つずつ打ちます。', kodomo: 'ひらがなだけの貼り紙です。いっしょに声に出して。' } },
   { ref: 'game:tomarenai', min: 5, feel: 'think', say: { hitori: '石けんは何かに当たるまで止まりません。小さくなると、通れる所が変わります。', futari: '1手ずつ交代で。止まる所を先に言ってから、なぞります。' } },
