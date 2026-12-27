@@ -4796,9 +4796,9 @@
   "due": 538,
   "text": "第538回までに、「この床はすべることにします」で、自分で作った店を友だちに送れる（いまは、用意された18軒と、自由な店が1つだけ）",
   "forecast": 45,
-  "result": null,
-  "settled": null,
-  "reason": ""
+  "result": "守った",
+  "settled": 538,
+  "reason": "自分で看板を置いた店を友だちに送って、何人が出口に着くかを当ててもらえる。"
  },
  {
   "made": 509,
@@ -5060,5 +5060,14 @@
   "result": null,
   "settled": null,
   "reason": ""
+ },
+ {
+  "text": "第568回までに、「石けんは止まれない」の面が72より多くなっている",
+  "forecast": 50,
+  "result": null,
+  "settled": null,
+  "reason": "",
+  "made": 538,
+  "due": 568
  }
 ]

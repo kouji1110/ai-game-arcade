@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>石けんは止まれない</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="title.css" />
+    <script src="phrase.js" defer></script>
+  </head>
+  <body>
+    <div id="app" data-screen="title">
+      <section class="screen poster hung own-letters" id="title" aria-label="はじめの画面" style="--sheet: #1f3264; --sheet-ink: #ffffff">
+        <div class="poster-head">
+          <h1>石けんは止まれない</h1>
+          <p>何かに当たるまで、すべりつづける。</p>
+        </div>
+        <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
+        <div class="poster-menu">
+          <button class="poster-btn main" id="go"><b>はじめる</b><span id="goNote"></span></button>
+          <button class="poster-btn" id="goList"><b>面をえらぶ</b><span id="listNote"></span></button>
+          <div class="poster-row">
+            <button class="poster-link" id="goHelp">遊び方</button>
+            <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
+          </div>
+        </div>
+      </section>
+
+      <main id="play" aria-label="石けんをすべらせる">
+        <header id="bar">
+          <button class="icon" id="home" aria-label="面をえらぶ画面へ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <p id="where"></p>
+          <button class="icon" id="sound" aria-label="音" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" /><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" /><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5" /></svg></button>
+        </header>
+        <div id="room" tabindex="0" role="application" aria-label="盤。矢印キーで石けんをすべらせる"><svg id="svg" aria-hidden="true"></svg></div>
+        <div id="foot">
+          <p id="msg" role="status" aria-live="polite"></p>
+          <div id="tools">
+            <p id="count"><b id="moves">0</b>手<span id="par"></span></p>
+            <button class="tool" id="undo">1手もどす</button>
+            <button class="tool" id="reset">はじめから</button>
+            <button class="tool" id="hint">ヒント</button>
+          </div>
+          <div id="done" hidden>
+            <p id="head"></p>
+            <p id="sub"></p>
+            <div><button class="btn" id="again">もう一度</button><button class="btn main" id="next">つぎの面へ</button></div>
+          </div>
+        </div>
+      </main>
+
+      <section class="screen" id="list" aria-label="面をえらぶ">
+        <header>
+          <button class="icon" id="listBack" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <h2>面をえらぶ</h2>
+          <p id="sum"></p>
+        </header>
+        <div id="tabs" role="group" aria-label="章"></div>
+        <p id="about"></p>
+        <div id="soaps"></div>
+      </section>
+      <div id="sheet" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle"></div></div>
+    </div>
+    <script type="module" src="game.js"></script>
+  </body>
+</html>

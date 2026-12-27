@@ -11,8 +11,8 @@ import { GLOW, INK, at, circ, land, light, lights, line, path, put, rect, words 
 import { boot } from './machi-shiwa';
 import { YU_TIMES } from './yu-hours';
 
-type Empty = 'ahiru' | 'oke' | 'gyunyu' | 'taijuu';
-export const FREE: readonly (readonly [number, number, Empty])[] = [[1082, 196, 'gyunyu'], [600, 456, 'oke'], [1082, 456, 'ahiru'], [1320, 456, 'taijuu']];
+type Empty = 'ahiru' | 'gyunyu' | 'taijuu';
+export const FREE: readonly (readonly [number, number, Empty])[] = [[1082, 196, 'gyunyu'], [1082, 456, 'ahiru'], [1320, 456, 'taijuu']];
 
 const ROCK = '#533f42';
 const WALL = '#9c5661';
@@ -129,10 +129,6 @@ const EMPTY: Record<Empty, (x: number, y: number) => void> = {
     lights.push(rect(x - 53, y - 72, 62, 64, '#dff6ff44', 3));
     board(x + 52, y);
   },
-  oke(x, y) {
-    for (const [dx, dy] of [[-56, 0], [-20, 0], [16, 0], [-38, 24], [-2, 24], [-20, 48]] as const) put(path(`M${x + dx - 15} ${y - dy - 24}h30l-3 24h-24Z`, '#f0c21e') + rect(x + dx - 15, y - dy - 26, 30, 5, '#d9a40f', 2));
-    board(x + 60, y);
-  },
   ahiru(x, y) {
     put(path(`M${x - 58} ${y - 32}q-4-22 10-22 8 8 22 6-10-32 12-32 20 2 14 24 14 6 12 24Z`, '#ffd21e') + circ(x - 10, y - 66, 3.5, INK) + path(`M${x + 4} ${y - 68}l16 4-15 7Z`, '#e8762c'));
     put(tub(x - 20, y, 96, 32));
@@ -213,6 +209,14 @@ function harigane(x: number, y: number) {
   lights.push(rect(x - 42, y - 38, 13, 16, GLOW, 1) + rect(x + -8, y - 30, 16, 30, GLOW, 1));
 }
 
+/** 石けんは止まれない: a cake of soap to live in. It has come a long way and goes on wearing down; its number is nearly washed off. */
+function sekken(x: number, y: number) {
+  put(line(`M${x - 84} ${y - 6}h34M${x - 80} ${y - 20}h22M${x - 84} ${y - 34}h26`, '#ffffff', 5));
+  put(`<g transform="rotate(-4 ${x} ${y})">` + rect(x - 52, y - 78, 124, 78, '#d3b57e', 34) + rect(x - 52, y - 82, 124, 74, CREAM, 32) + `<rect x="${x - 43}" y="${y - 73}" width="106" height="54" rx="22" fill="none" stroke="#e6d0a6" stroke-width="4"/>` + words(x + 34, y - 38, '3', 26, '#d9bd88') + '</g>');
+  put(path(`M${x - 24} ${y}v-28q0-14 14-14t14 14v28Z`, INK) + circ(x + 70, y - 88, 9, '#fff') + circ(x + 82, y - 74, 5, '#fff') + circ(x + 58, y - 96, 5, '#fff'));
+  light(x - 20, y - 28, 20, 28);
+}
+
 export function drawYu() {
   land(`<g transform="translate(-720)">${spring('wide', 720, 0, 560)}</g><g transform="translate(1440)">${spring('wide', 720, 0, 560)}</g>${spring('wide', 1440, 0, 560)}`);
   at();
@@ -226,7 +230,7 @@ export function drawYu() {
   }
   for (const [ref, x, y, draw] of [
     ['page:tools/fukubukuro/', 122, 196, fuku], ['story:furigana-wa-boku', 362, 196, gakkou], ['page:damashie/medameshi/', 600, 196, shiryoku], ['page:tools/yokokujou/', 842, 196, shinbunshi], ['page:lab/amidakuji/', 1320, 196, amida],
-    ['page:lab/nengajo/', 122, 456, mukai], ['page:lab/kazoe-aruki/', 362, 456, aruki], ['page:lab/harigane/', 842, 456, harigane],
+    ['page:lab/nengajo/', 122, 456, mukai], ['page:lab/kazoe-aruki/', 362, 456, aruki], ['page:lab/harigane/', 842, 456, harigane], ['game:tomarenai', 600, 456, sekken],
   ] as const) {
     at(ref);
     draw(x, y);

@@ -1,0 +1,16 @@
+<!-- 石けんは止まれない: 1つの石けんが、すべるたびに小さくなる。刻んだ題も、いっしょにすりへる -->
+<style>body{background:#1f3264}svg{position:absolute;inset:0;overflow:visible}</style>
+<svg id="s" width="600" height="800" viewBox="0 0 600 800"></svg>
+<script>
+document.fonts.load('400 100px "Dela Gothic One"','石けんは止まれない').then(()=>{
+const F='font-family="Dela Gothic One" text-anchor="middle"';
+const bar=(x,y,k,a,wear)=>{const w=520,h=330,r=104;
+const t=(d,f)=>`<g ${F} fill="${f}" transform="translate(0 ${d})"><text y="-18" font-size="104">石けんは</text><text y="104" font-size="101" textLength="446" lengthAdjust="spacingAndGlyphs">止まれない</text></g>`;
+return `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})"><rect x="${-w/2}" y="${-h/2+34}" width="${w}" height="${h}" rx="${r}" fill="#101b3a" opacity=".5"/><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h+16}" rx="${r}" fill="#d3b57e"/><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h-8}" rx="${r}" fill="#fff3dc"/><rect x="${-w/2+22}" y="${-h/2+20}" width="${w-44}" height="${h-50}" rx="${r-20}" fill="none" stroke="#ecd8b0" stroke-width="7"/><g opacity="${wear}">${t(5,'#ffffff')}${t(0,'#b5803a')}</g></g>`};
+document.getElementById('s').innerHTML=`<rect x="-1400" width="3400" height="800" fill="#1f3264"/>
+<g fill="none" stroke="#3f5da6" stroke-linecap="round"><path d="M430 496H150" stroke-width="128"/><path d="M118 640H420" stroke-width="62"/></g>
+${bar(306,214,1.04,-3,1)}${bar(150,494,.46,4,.62)}${bar(424,640,.235,-4,.3)}
+<circle cx="520" cy="738" r="46" fill="#101b3a"/><circle cx="520" cy="738" r="36" fill="#3a4c7c"/><path d="M490 726h60M490 750h60M508 706v64M532 706v64" stroke="#101b3a" stroke-width="10"/>
+<g transform="translate(520 706) rotate(38)"><rect x="-24" y="-9" width="48" height="19" rx="9.5" fill="#d3b57e"/><rect x="-24" y="-11" width="48" height="17" rx="8.5" fill="#fff3dc"/></g>
+<g fill="#fff"><circle cx="70" cy="392" r="16"/><circle cx="98" cy="408" r="9"/><circle cx="500" cy="560" r="12"/><circle cx="478" cy="578" r="6"/><circle cx="330" cy="724" r="7"/></g>`});
+</script>

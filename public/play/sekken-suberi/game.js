@@ -1067,7 +1067,8 @@ $('goDaily').addEventListener('click', () => play(-1));
 $('goList').addEventListener('click', list);
 $('goBan').addEventListener('click', () => (banDone() ? banList() : playBan(0)));
 $('goHelp').addEventListener('click', () => rules());
-$('goOld').addEventListener('click', () => location.replace('juugo.html'));
+// 前の15面は、「石けんは止まれない」という別のゲームになった
+$('goOld').addEventListener('click', () => (top.location.href = new URL('../../games/tomarenai/', location.href).href));
 $('home').addEventListener('click', home);
 $('sound').addEventListener('click', toggleSound);
 $('again').addEventListener('click', restart);
