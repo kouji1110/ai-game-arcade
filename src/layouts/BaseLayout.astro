@@ -6,7 +6,7 @@ import { SITE_NAME } from '../lib/site';
 import { shareLine } from '../lib/share-line';
 import KidsBar from '../components/KidsBar.astro';
 import { ALL_DOORS, DOORS, FIND, doorOf, roomsOn } from '../lib/doors';
-import { ROOM_HOUSES, ROOM_LAMPS, ROOM_LAMPS_LATE } from '../lib/room-houses';
+import { ROOM_HOUSES, ROOM_LAMPS, ROOM_LAMPS_LATE, ROOM_PINES, SLEEPS_THROUGH } from '../lib/room-houses';
 import roomsCss from '../styles/rooms.css?inline';
 import NewMarks from '../components/NewMarks.astro';
 import NanpunBar from '../components/NanpunBar.astro';
@@ -100,6 +100,10 @@ const ogImage = new URL(image ?? joinBase(base, pageCard), Astro.site).href;
         var h = (new Date().getUTCHours() + 9) % 24;
         if (h >= 17 || h < 6) html.dataset.lamps = h >= 17 && h < 23 ? 'evening' : 'late';
         else delete html.dataset.lamps;
+        // Pines at their doors from 28 December to 7 January.
+        var d = new Date(Date.now() + 324e5), md = (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
+        if (md >= 1228 || md <= 107) html.dataset.pines = '';
+        else delete html.dataset.pines;
       };
       window.__agaLamps(document.documentElement);
     </script>
@@ -128,7 +132,7 @@ const ogImage = new URL(image ?? joinBase(base, pageCard), Astro.site).href;
         <nav class:list={['rooms', wall && 'is-over', wall && `on-${wall}`]} aria-label={rooms.label}>
           {rooms.rooms.map((r) => (
             <a href={joinBase(base, r.path)} aria-current={here(r.path)}>
-              <svg viewBox="0 0 44 28" aria-hidden="true">{ROOM_LAMPS[r.path] && <path class="lamp" d={ROOM_LAMPS[r.path]} />}{ROOM_LAMPS_LATE[r.path] && <path class="lamp lamp-late" d={ROOM_LAMPS_LATE[r.path]} />}<path fill-rule="evenodd" d={ROOM_HOUSES[r.path]} /></svg>
+              <svg viewBox="0 0 44 28" aria-hidden="true">{ROOM_LAMPS[r.path] && <path class="lamp" d={ROOM_LAMPS[r.path]} />}{ROOM_LAMPS_LATE[r.path] && <path class="lamp lamp-late" d={ROOM_LAMPS_LATE[r.path]} />}<path fill-rule="evenodd" d={ROOM_HOUSES[r.path]} />{r.path !== SLEEPS_THROUGH && <path class="pines" d={ROOM_PINES} />}</svg>
               <span>{r.label}{r.hint && <small>{r.hint}</small>}</span>
             </a>
           ))}

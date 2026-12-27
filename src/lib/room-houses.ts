@@ -84,3 +84,12 @@ export const ROOM_LAMPS_LATE: Readonly<Record<string, string>> = {
   'shinbun/': box(18.7, 19.7, 6.6, 8.3),
   'heya/': box(11.7, 15.7, 7.1, 6.6),
 };
+
+/**
+ * From 28 December to 7 January a pair of pines and bamboo stands at every door (nobody puts them up on the 29th or the
+ * 31st: 28 is the day). The bear has none: whoever sleeps through the winter does not know of the New Year.
+ */
+const kadomatsu = (x: number) =>
+  `M${x} 22v-5.500l2.300-2.800V22zM${x + 2.8} 22v-9l2.300-2.800V22zM${x + 5.6} 22v-3.800l2.300-2.800V22z` + `M${x - 0.8} 22.700h9.500l-1 5.300h-7.500z`;
+export const ROOM_PINES = kadomatsu(-9.5) + kadomatsu(45.6);
+export const SLEEPS_THROUGH = 'kuma/';

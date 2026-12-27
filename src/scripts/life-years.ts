@@ -3,6 +3,43 @@ import { navigate } from 'astro:transitions/client';
 import { yearAt } from '../lib/lives-wall';
 import { lifeRuler } from './life-ruler';
 
+/**
+ * On a phone a year of sixteen people was ten screens long: those whose lives touch stand open, everybody else is one row
+ * with the beginning of their year, and pressing it opens the rest in its place.
+ */
+function fold(year: HTMLElement): void {
+  if (year.dataset.folded === '' || !matchMedia('(max-width: 760px)').matches) return;
+  year.dataset.folded = '';
+  const rows = [...year.querySelectorAll<HTMLElement>('.ly-people > li')];
+  // Somebody has to stand open, so that one sees what a row holds.
+  const first = year.querySelector('.ly-knot') ? undefined : (rows.find((li) => li.matches('.has-scene')) ?? rows[0]);
+  for (const li of rows) {
+    if (li === first) continue;
+    const button = Object.assign(document.createElement('button'), { type: 'button', className: 'ly-more' });
+    const begin = document.createElement('span');
+    begin.textContent = li.querySelector('.ly-line')?.textContent?.trim() ?? '';
+    button.append(begin);
+    const scene = li.querySelector('.ly-wallscene strong')?.textContent;
+    if (scene) button.append(Object.assign(document.createElement('b'), { textContent: `場面「${scene}」` }));
+    button.addEventListener('click', () => {
+      unfold(li);
+      li.querySelector<HTMLElement>('.ly-who')?.focus({ preventScroll: true });
+    });
+    // The row is one button: the name is a link again when it is open.
+    const name = li.querySelector<HTMLAnchorElement>('.ly-who')!;
+    name.dataset.href = name.href;
+    name.removeAttribute('href');
+    li.classList.add('is-folded');
+    li.querySelector('.ly-says')!.append(button);
+  }
+}
+function unfold(li: Element | null): void {
+  const name = li?.querySelector<HTMLAnchorElement>('.ly-who[data-href]');
+  if (name) name.href = name.dataset.href!;
+  li?.classList.remove('is-folded');
+  li?.querySelector('.ly-more')?.remove();
+}
+
 export function lifeYears(signal: AbortSignal): void {
   const box = document.querySelector<HTMLElement>('[data-years]');
   const dock = box?.querySelector<HTMLElement>('[data-dock]');
@@ -20,6 +57,7 @@ export function lifeYears(signal: AbortSignal): void {
     ruler.tell(year);
     if (!years.has(year) || year === open) return;
     open = year;
+    fold(years.get(year)!);
     for (const [y, el] of years) el.classList.toggle('is-open', y === year);
   };
   const move = (wanted: number) => {
@@ -47,6 +85,7 @@ export function lifeYears(signal: AbortSignal): void {
   const read = () => {
     const [, hash, someone] = /^#y(\d{4})(-.+)?$/.exec(location.hash) ?? [];
     show(hash ? near(Number(hash)) : Number(box.dataset.year));
+    if (someone) unfold(document.getElementById(location.hash.slice(1)));
     if (hash) requestAnimationFrame(() => (someone ? document.getElementById(location.hash.slice(1))?.scrollIntoView() : scrollTo({ top: 0, behavior: 'instant' })));
   };
   box.dataset.live = '';

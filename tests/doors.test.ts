@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ROOM_HOUSES } from '../src/lib/room-houses';
+import { ROOM_HOUSES, ROOM_PINES, SLEEPS_THROUGH } from '../src/lib/room-houses';
 import { ALL_DOORS, DOORS, doorOf, roomsOn, todayRooms } from '../src/lib/doors';
 
 describe('the doors of the site', () => {
@@ -34,6 +34,13 @@ describe('the doors of the site', () => {
     const paths = [...rooms, ...todayRooms('2027-01-05')].filter((r) => !['log/', 'about/'].includes(r.path)).map((r) => r.path);
     for (const p of paths) expect(ROOM_HOUSES[p], p).toBeTruthy();
     expect(new Set(Object.values(ROOM_HOUSES)).size).toBe(Object.keys(ROOM_HOUSES).length);
+  });
+
+  it('put pines at every door but the one of the bear, who sleeps through the New Year', () => {
+    expect(ROOM_HOUSES[SLEEPS_THROUGH]).toBeTruthy();
+    // they stand beside the house (0 to 44 wide), never in it
+    const starts = [...ROOM_PINES.matchAll(/M(-?[\d.]+)/g)].map((m) => Number(m[1]));
+    expect(starts.every((x) => x < -1 || x > 44)).toBe(true);
   });
 
   it('give the bear the seat of the newspaper from 2 to 11 January, and keep both behind 「きょう」', () => {

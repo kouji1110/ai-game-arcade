@@ -71,14 +71,21 @@ describe('俺ならこうする 麻雀プロ編', () => {
       expect(known.has(Math.round(moves(s)[0]! / 100))).toBe(true);
     }
   });
-  it('lets the professional be right four times and wrong three times, as the memos say', () => {
-    expect(STAGES.map((s) => verdict(s, proKey(s), false).win)).toEqual([true, false, false, true, false, true, true]);
+  it('lets the professional be right four times and wrong four times, as the memos say', () => {
+    expect(STAGES.map((s) => verdict(s, proKey(s), false).win)).toEqual([true, false, false, true, false, false, true, true]);
     expect(verdict(STAGES[1]!, keyOf({ t: kind('八萬'), riichi: false }), true).head).toBe('言うだけのことはあった');
     expect(verdict(STAGES[0]!, keyOf({ t: kind('發'), riichi: false }), true).head).toBe('1局だけの天才だった');
     expect(ranking(STAGES[2]!)[0]!.key).toBe(keyOf({ t: kind('一筒'), riichi: false }));
     // the memo of 「もう来ない牌を待つ」: how often he was paid for a tile that no longer exists
-    const paid = day('konai').all[proKey(STAGES[5]!)]!.reduce((k, x, i, l) => k + (i % 2 === 0 && (x === 10 || x === 15) ? l[i + 1]! : 0), 0);
-    expect(STAGES[5]!.why).toContain(`${paid}回`);
+    const paid = day('konai').all[proKey(STAGES[6]!)]!.reduce((k, x, i, l) => k + (i % 2 === 0 && (x === 10 || x === 15) ? l[i + 1]! : 0), 0);
+    expect(STAGES[6]!.why).toContain(`${paid}回`);
+    // the memo of 「捨てられない」: how often each won. A quiet win may be as small as what one gets for being one tile away,
+    // so for the professional the numbers hold only from both sides (341 was counted by playing the thousand again).
+    const over = (key: string, least: number) => day('sutenai').all[key]!.reduce((k, x, i, l) => k + (i % 2 === 0 && x > least ? l[i + 1]! : 0), 0);
+    const [, , won, reached] = STAGES[5]!.why.match(/[0-9]+(?=回)/g)!.map(Number);
+    expect(reached).toBe(over(keyOf({ t: kind('發'), riichi: true }), 30));
+    expect(won).toBeGreaterThanOrEqual(over(proKey(STAGES[5]!), 30));
+    expect(won).toBeLessThan(over(proKey(STAGES[5]!), 0));
     // the memo of the last hand: 600 of 1000 end with somebody asking why
     expect(worthOf(STAGES.at(-1)!, proKey(STAGES.at(-1)!))).toBeLessThan(400);
     expect(worthOf(STAGES.at(-1)!, 'win')).toBe(0);

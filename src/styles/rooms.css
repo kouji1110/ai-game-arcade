@@ -54,6 +54,23 @@
   display: inline;
 }
 
+/* New Year: pines at both sides of the door (data-pines on html). */
+.rooms .pines {
+  display: none;
+}
+
+[data-pines] .rooms .pines {
+  display: inline;
+}
+
+/* Room for them between the house and its name (under 861px the name stands below). */
+@media (min-width: 861px) {
+  [data-pines] .rooms a {
+    gap: 18px;
+    padding-left: 12px;
+  }
+}
+
 .rooms small {
   display: block;
   margin-top: 2px;
