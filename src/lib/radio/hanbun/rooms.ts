@@ -1,4 +1,4 @@
-/** The twelve rooms of 「半分だけ聞こえる電話」, 300×300 each: what stands behind and before whoever is on the telephone. */
+/** The fourteen rooms of 「半分だけ聞こえる電話」, 300×300 each: what stands behind and before whoever is on the telephone. */
 import { TAU, lit, shade, type Dot, type Pen } from '../kasa/pen';
 import type { Forms, Look } from '../near';
 import type { Call, Side } from './words';
@@ -90,6 +90,39 @@ const sofa = (pen: Pen, f: Forms, x: number, y: number, w: number, c: string) =>
 const quilt = (pen: Pen, f: Forms, y: number, c: string) => {
   f.form([[-20, y + 26], [40, y], [150, y - 6], [260, y], [320, y + 26], [320, 330, 1], [-20, 330, 1]], c, 8, 3);
   for (let i = 0; i < 5; i++) pen.oval(30 + i * 62, y + 52 + (i % 2) * 22, 13, 13, lit(c, 0.35));
+};
+
+/** The head of a lion dance, seen from the front; (x, y) the middle of its chin. */
+const lion = (pen: Pen, f: Forms, x: number, y: number) => {
+  pen.at(x, y, 0, () => {
+    // White hair down both sides
+    for (const e of [-1, 1]) for (let i = 0; i < 5; i++) pen.flow([[e * 44, -66 + i * 7], [e * (62 + (i % 2) * 7), -48 + i * 9], [e * (54 + (i % 3) * 6), -22 + i * 6]], i % 2 ? '#e6e0d2' : '#fbf8ef', 6);
+    for (const e of [-1, 1]) f.form([[e * 36, -70], [e * 50, -92], [e * 62, -84], [e * 54, -62]], '#b8352c', 4, 1.5);
+    f.form([[-52, -30, 1], [-50, -66], [-34, -82], [0, -76], [34, -82], [50, -66], [52, -30, 1]], '#c93a2e', 10, 3);
+    // The mouth, and its gold teeth
+    pen.rect(-46, -32, 92, 24, '#3a1416', 6);
+    for (let i = 0; i < 8; i++) {
+      pen.rect(-43 + i * 11, -32, 9, 9, '#f2c744', 2);
+      pen.rect(-43 + i * 11, -17, 9, 9, '#d9a72c', 2);
+    }
+    f.form([[-50, -10, 1], [50, -10, 1], [44, 6], [20, 10], [-20, 10], [-44, 6]], '#b8352c', 6, 2);
+    for (const e of [-1, 1]) {
+      f.ball(e * 24, -55, 13, 12, '#f2c744');
+      pen.oval(e * 23, -54, 6, 6.5, '#17131a');
+      pen.oval(e * 21, -57, 2, 2, '#ffffff');
+      pen.flow([[e * 6, -64], [e * 20, -74], [e * 34, -73], [e * 43, -63]], '#1d1a22', 8);
+    }
+    f.ball(0, -41, 17, 10, '#d9483a');
+    for (const e of [-7, 7]) pen.oval(e, -39, 3.4, 2.6, '#5a1a18');
+    pen.oval(0, -70, 5, 5, '#f2c744');
+  });
+};
+/** One whorl of the arabesque on the lion's cloth. */
+const whorl = (pen: Pen, x: number, y: number, r: number, way: 1 | -1) => {
+  const c = '#f4f1e4';
+  pen.arc(x, y, r, way > 0 ? Math.PI * 0.5 : -Math.PI * 0.5, way > 0 ? Math.PI * 2.1 : Math.PI * 1.1, c, 4);
+  pen.arc(x + way * r * 0.18, y, r * 0.46, way > 0 ? 0 : Math.PI, way > 0 ? Math.PI * 1.4 : Math.PI * 2.4, c, 3.4);
+  pen.flow([[x - way * r * 0.1, y + r], [x - way * r * 1.1, y + r * 0.9], [x - way * r * 1.6, y + r * 0.2]], c, 3);
 };
 
 const L = (coat: string, hair: Look['hair'], tone: string, more: Partial<Look> = {}): Look => ({ coat, hair, tone, ...more });
@@ -327,6 +360,54 @@ export const rooms: Record<Call['id'], Record<Side, Room>> = {
   moshi: {
     a: stationRoom(1, '#a9d3b8', '#d86b4a'),
     b: stationRoom(-1, '#a8c4ea', '#d86b4a'),
+  },
+  shishi: {
+    a: {
+      wall: '#b7a7c9',
+      who: { look: L('#3f4a63', 'short', '#8b8790', { skin: '#d9a47e', scarf: '#f4f1e4' }), x: 92, y: 112, k: 1.75, way: -1 },
+      behind: (pen) => {
+        night(pen, 188, 26, 88, 78);
+        pen.oval(252, 48, 10, 10, '#ffe9a8');
+        pen.line([[140, -4], [140, 26]], '#3a3440', 3);
+        pen.poly([[118, 44], [126, 26], [154, 26], [162, 44]], '#e8b04a');
+      },
+      front: (pen, f, t) => {
+        // His legs are under the heater; the other one sits on the table, served like a guest
+        quilt(pen, f, 236, '#8a4a52');
+        pen.poly([[18, 232], [282, 232], [304, 258], [-4, 258]], '#a66f42');
+        pen.poly([[-4, 258], [304, 258], [304, 267], [-4, 267]], '#7f5230');
+        f.form([[140, 236], [154, 224], [284, 224], [298, 236], [284, 247], [154, 247]], '#5b4a8c', 4, 1.5);
+        lion(pen, f, 225, 229);
+        f.form([[126, 230], [150, 230], [147, 252], [129, 252]], '#e9e4d4', 3, 1);
+        steam(pen, 140, 224, t);
+      },
+    },
+    b: {
+      wall: '#a9cfcb',
+      who: { look: L('#e9e4da', 'short', '#2a2226'), x: 126, y: 84, k: 1.45, way: 1 },
+      behind: (pen, f) => {
+        night(pen, 212, 30, 62, 76);
+        f.form([[228, 162, 1], [292, 162, 1], [292, 244, 1], [228, 244, 1]], '#eef2f4', 5, 2);
+        pen.line([[236, 180], [236, 204]], '#9aa4ab', 4);
+        pen.rect(0, 244, 300, 56, '#c99a62');
+        for (const y of [262, 282]) pen.line([[0, y], [300, y]], '#a97843', 2);
+        // The cloth stands up behind the head, and the telephone is inside it
+        f.form([[78, 160, 1], [80, 78], [98, 46], [128, 38], [160, 48], [176, 82], [178, 160, 1]], '#1f5a3c', 6, 2);
+      },
+      front: (pen, f) => {
+        // Only the feet come out from under it
+        for (const [x, way] of [[116, -1], [160, 1]] as const) {
+          f.limb([[x, 250], [x, 278]], '#2b3264', 17);
+          f.form([[x - 11, 273], [x + 9, 272], [x + way * 18 + 6, 284], [x + way * 16, 291], [x - 11, 290]], '#2b3264', 3, 1.5);
+        }
+        const cloth: Dot[] = [[90, 126], [112, 116], [126, 142], [142, 116], [172, 124], [192, 168], [202, 232], [198, 268, 1], [168, 260], [138, 270], [108, 261], [72, 274], [40, 290], [-20, 298, 1], [-20, 258, 1], [28, 246], [62, 208], [72, 154]];
+        f.form(cloth, '#2f7d4f', 10, 3);
+        pen.within(cloth, () => {
+          for (const [x, y, r, way] of [[100, 170, 16, 1], [160, 160, 14, -1], [132, 214, 18, -1], [184, 222, 14, 1], [82, 236, 15, -1], [160, 252, 11, 1], [34, 272, 14, 1]] as const) whorl(pen, x, y, r, way);
+        });
+        for (const x of [108, 142, 174]) pen.flow([[x, 188], [x - 6, 232], [x - 4, 262]], 'rgba(12,40,28,0.35)', 3);
+      },
+    },
   },
 };
 

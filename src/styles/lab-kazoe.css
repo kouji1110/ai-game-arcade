@@ -1,0 +1,151 @@
+/* ちがうカードから歩きはじめた2人: the 52 cards in rows, the visitor's steps marked above and 部長's below. */
+.kz-pack {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kz-pack li {
+  display: grid;
+}
+.kz-card {
+  display: grid;
+  grid-template-rows: 16px 1fr 16px;
+  width: 100%;
+  min-height: 72px;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid #0f1014;
+  border-radius: 6px;
+  background: #fff;
+  color: #0f1014;
+  font: inherit;
+  line-height: 1;
+}
+.kz-card i,
+.kz-card em {
+  display: grid;
+  place-items: center;
+  font-size: var(--fs-2xs);
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+}
+.kz-card > span {
+  grid-row: 2;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 3px;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+.kz-card > span small {
+  font-size: var(--fs-sm);
+}
+.kz-card.is-red > span {
+  color: #b3162b;
+}
+/* The first ten can be pressed: yellow. */
+button.kz-card {
+  background: var(--hi);
+  cursor: pointer;
+}
+button.kz-card:hover {
+  background: #fff;
+}
+button.kz-card[disabled] {
+  background: #fff;
+  cursor: default;
+}
+.kz-card i {
+  grid-row: 1;
+}
+.kz-card em {
+  grid-row: 3;
+}
+.kz-card.is-you i {
+  background: #0f1014;
+  color: #fff;
+}
+.kz-card.is-kame em {
+  background: #b9bdc9;
+}
+.kz-card.is-now {
+  outline: 3px solid var(--text);
+  outline-offset: 1px;
+}
+.kz .lab-say {
+  min-height: 3.5em;
+}
+.kz .lab-note {
+  max-width: 46em;
+}
+.kz-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0;
+  text-align: center;
+}
+.kz-two > div {
+  padding: 10px 6px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+.kz-two dt {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.kz-two dd {
+  margin: 0;
+  font-weight: 700;
+}
+.kz-two b {
+  margin-right: 0.1em;
+  font-family: var(--display);
+  font-size: clamp(2rem, 7vw, 3.5rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+/* 家族にやってみる: it tells how often it works, so it waits with the reason until the guess has been tried. */
+.lab-wall:has(> .lab-why[hidden]) .kz-trick {
+  display: none;
+}
+.kz-trick ol {
+  display: grid;
+  gap: 14px;
+  max-width: 40em;
+  margin: 0;
+  padding-left: 1.4em;
+  line-height: 1.8;
+}
+.kz-trick ol b {
+  display: block;
+}
+.kz-trick p {
+  max-width: 40em;
+  margin: 0;
+  line-height: 1.8;
+}
+.kz-trick h3 {
+  margin: 8px 0 0;
+  font-size: var(--fs-lg);
+}
+@media (min-width: 760px) {
+  .kz-pack {
+    grid-template-columns: repeat(13, minmax(0, 1fr));
+    gap: 10px 6px;
+  }
+}
+/* Seven cards of 40px need the width of the phone. */
+@media (max-width: 500px) {
+  .lab-stage.kz {
+    padding-inline: 6px;
+  }
+}

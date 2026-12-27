@@ -1,4 +1,4 @@
-/* 半分だけ聞こえる電話: a dial with three places, and six calls torn down the middle. */
+/* 半分だけ聞こえる電話: a dial with three places, and seven calls torn down the middle. */
 .half .half-tuner {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }

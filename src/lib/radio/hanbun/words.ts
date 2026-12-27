@@ -1,5 +1,5 @@
 /**
- * 「半分だけ聞こえる電話」: six telephone calls across the river. The station on this side sends only what is said on
+ * 「半分だけ聞こえる電話」: seven telephone calls across the river. The station on this side sends only what is said on
  * this side, the station over there only the other half, both by one clock, so that two phones side by side
  * make the whole call. The rule for a call: heard alone, each half must sound like a call about something else
  * altogether (`mind` in the notes below, never shown), and nobody may say what it is really about.
@@ -10,6 +10,7 @@
  * - tokoya: here both halves are quite ordinary calls, and only together they are not. A dog, and a barber for people.
  * - kon:   an old man who talks to nobody / knocks. Really: a grandchild who does not speak today.
  * - moshi: each half is a call with somebody who answers; together they say the same words at the same time.
+ * - shishi: the head of a gang / somebody kept in the dark. Really: the two halves of one lion dancer.
  *
  * Lines: `a:` this side, `b:` the other one, `=:` both at once, `a|b:` two different things at once (split by ／).
  * `・2` alone is a silence of two seconds. （コン。） is a finger on the receiver.
@@ -18,7 +19,7 @@ import type { Actors } from '../cast';
 
 export type Side = 'a' | 'b';
 export interface Call {
-  id: 'sofa' | 'nabe' | 'kotatsu' | 'tokoya' | 'kon' | 'moshi';
+  id: 'sofa' | 'nabe' | 'kotatsu' | 'tokoya' | 'kon' | 'moshi' | 'shishi';
   voices: Readonly<Record<Side, Actors>>;
   /** What each half sounds like on its card: words out of it, letter for letter. */
   bait: Readonly<Record<Side, string>>;
@@ -217,5 +218,37 @@ a|b: 右が青で、左が緑です。／右が緑で、左が青です。
 =: ……切りませんね。
 ・1.4
 a|b: また、かけます。／また、かけてください。`,
+  },
+  {
+    id: 'shishi',
+    voices: { a: 'sorin', b: 'akashi' },
+    bait: { a: '子どもが寄ってきたら、かむからな。', b: '何も見えないんです。布の中で、暗くて。' },
+    truth: '獅子舞の前の人と、うしろの人の電話でした。',
+    lines: `
+a: もしもし。あした、本当についてくるのか。
+b: はい。ずっと、うしろにいます。
+a: 顔は、おれだけでいい。きみは出すな。
+b: 何も見えないんです。布の中で、暗くて。
+a: 子どもが寄ってきたら、かむからな。
+b: 泣く子も、いますか。
+a: たいてい泣く。泣くと、親がよろこぶ。
+b: ……去年の人は、どうしたんですか。
+a: 腰をやられた。坂の上の家に、置いてきた。
+b: あなたの足だけ見て、歩けばいいんですね。
+a: 1軒に3分だ。金は、口で受けとる。
+b: 息が、できなくなったら。
+a: がまんしろ。せきも、笑うのもだめだ。
+b: もう1人いることは、だれにも言えないんですか。
+a: 気づかれたことは、一度もない。
+b: ……母が、見に来るんです。
+・1.4
+a: どこの家だ。
+b: 橋のそばの、3軒めです。
+a: ……そこだけ、ぐるっと回れ。うしろを、前にしろ。
+b: いいんですか。
+a: 1回だけだ。
+b: 足だけで、わかりますかね。
+・1.2
+a: わかる。うちの母親は、わかった。`,
   },
 ];

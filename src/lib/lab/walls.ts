@@ -10,6 +10,7 @@ export const WALLS: Readonly<Record<string, string>> = {
   daikon: '#dfe9c4',
   yukidama: '#3a74ab',
   harigane: '#d9a05b',
+  'kazoe-aruki': '#5b3fa8',
   'make-make': '#17603f',
   kiru: '#8a1f3d',
   tanjobi: '#f4b3c0',

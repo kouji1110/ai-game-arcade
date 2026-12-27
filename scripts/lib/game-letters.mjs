@@ -128,6 +128,8 @@ export const GAME_LETTERS = [
   { slug: 'jidou-door', file: 'kana', licence: 'title', font: 'dela-gothic-one', weight: 400, more: `${ALL_KANA}ー、。！？…「」0123456789０１２３` },
   // 「えが あるくよ」, the children's version of らくがきが、歩きだす.
   { slug: 'rakugaki-aruku', file: 'kana', licence: 'title', font: 'hachi-maru-pop', weight: 400, more: `${ALL_KANA}ー、。！？「」` },
+  // Its day off (yasumi.html): the signs of the eight shops and the buttons.
+  { slug: 'jidou-door', file: 'yasumi', licence: 'title', font: 'dela-gothic-one', weight: 400, more: said('jidou-door', ['yasumi.html', 'yasumi.js', 'yasumi-logic.js']) + '0123456789Z、。' },
   title('jutai-wo-kesu', 'dela-gothic-one', 400),
   title('kaiyaku', 'mochiy-pop-one', 400),
   title('ki-no-tonari', 'kaisei-tokumin', 800),

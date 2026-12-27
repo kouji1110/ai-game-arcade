@@ -213,6 +213,11 @@ const KOMA: Record<string, readonly string[]> = {
     `${boards}<path d="M32 66l58 36" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>${noodle('M148 52q34-12 30 16t-30 22q-10 22 20 22t36-18')}<path d="M44 30v20M62 24v26M156 14v20M176 12v24" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>${word(120, 156, 24, '1000回')}`,
     `${boards}${noodle('M30 104Q60 8 96 58T146 112Q170 122 174 60')}${[[36.3, 88], [115, 88], [173, 88]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="${HI}" stroke="${INK}" stroke-width="4"/>`).join('')}${word(214, 72, 40, '3')}`,
   ],
+  'kazoe-aruki': [
+    `${[0, 1, 2].map((r) => [0, 1, 2, 3, 4].map((c) => card(36 + c * 42, 30 + r * 50, ['7', 'A', 'K', '3', '9', 'Q', '2', '5', 'J', '8', '4', '10', '6', 'A', '3'][r * 5 + c]!, WHITE, 0, 34, 44)).join('')).join('')}`,
+    `${['4', '9', '2', '6'].map((t, i) => card(36 + i * 56, 112, t, i === 0 || i === 2 ? PALE : WHITE, 0, 46, 62)).join('')}${man(36, 74, INK, 0.62)}${man(148, 74, WHITE, 0.62)}`,
+    `${['3', 'Q', 'A', '8', '5'].map((t, i) => card(28 + i * 46, 118, t, WHITE, 0, 38, 52)).join('')}${arrow('M28 82Q97 20 166 80', [166, 82], 68)}${word(97, 40, 30, '3')}`,
+  ],
   ichimoji: [
     `${[['絵', 30, 26, 44, 56], ['文', 92, 44, 34, 38], ['音', 146, 14, 62, 68]].map(([t, x, y, w, h]) => `${box(x as number, y as number, w as number, h as number, WHITE, 4)}${word((x as number) + (w as number) / 2, (y as number) + (h as number) / 2 + 8, 22, t as string)}`).join('')}${floor(86)}${word(120, 132, 34, '48,213')}`,
     `<rect x="22" y="52" width="38" height="60" rx="8" fill="${HI}" ${EDGE}/>${word(41, 98, 46, '4')}${word(134, 98, 46, '8,213', GREY)}`,

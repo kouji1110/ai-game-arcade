@@ -2122,7 +2122,8 @@ function openCareer() {
     if (!isOpen(p)) return `<li class="shut"><div><b>？？？</b><p>${PLACES[i - 1].name}で1回、終わりまで働くと、辞令がくる</p></div></li>`;
     return `<li><button data-act="go" data-i="${i}"${p === place ? ' aria-current="true"' : ''}><b>${p.name}</b><p>${c ? c.word ? `「${c.word}」` : p.job : 'まだ行っていない'}</p><strong>${c ? c.best + '点' : ''}</strong></button></li>`;
   }).join('');
-  openSheet(`<h2 id="cardTitle">履歴書</h2><p class="small">行きたい勤務先を押す。一言は最高点のときのもの</p><ol class="career">${rows}</ol><button class="btn main" data-act="close">とじる</button>`, {
+  openSheet(`<h2 id="cardTitle">履歴書</h2><p class="small">行きたい勤務先を押す。一言は最高点のときのもの</p><ol class="career">${rows}</ol><button class="btn" data-act="off">休みの日（お客さんになる）</button><button class="btn main" data-act="close">とじる</button>`, {
+    off: () => (location.href = 'yasumi.html'),
     go: (b) => moveTo(PLACES[Number(b.dataset.i)]),
     close: closeSheet,
   });
@@ -2134,6 +2135,13 @@ document.getElementById('go').addEventListener('click', (e) => {
 document.getElementById('career').addEventListener('click', openCareer);
 document.getElementById('rules').addEventListener('click', openRules);
 document.getElementById('sound').addEventListener('click', toggleSound);
+// 休みの日は、別のページ（yasumi.html）
+document.getElementById('yasumi').addEventListener('click', () => (location.href = 'yasumi.html'));
+{
+  const y = load('yasumi', {});
+  if (y.run && y.run.n > 0) document.getElementById('yasumiNote').textContent = `つづき・${y.run.n + 1}軒め`;
+  else if (y.times) document.getElementById('yasumiNote').textContent = `いちばん少なくて ${y.best}回ぶつかった`;
+}
 
 let last = performance.now();
 function loop(now) {

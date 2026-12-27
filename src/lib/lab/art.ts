@@ -251,7 +251,15 @@ function wires(): string {
   const wire = (d: string) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${PALE}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
   return `${ground('#c98d4e')}<path d="M0 46H320M0 102H320M0 158H320" stroke="#6b4526" stroke-width="5"/><path d="M70 0V46M236 46V102M118 102V158M270 158V200" stroke="#6b4526" stroke-width="3"/>${wire('M34 168L150 26')}${wire('M196 62q52-34 76 4t-22 46q-52 8-40-28t50-6q34 46-6 72t-72 4q-22-22 4-32t34 12')}`;
 }
+/** Two walks over a row of cards, one above and one below, from different cards: where they end is left out. */
+function walkers(): string {
+  const cards = Array.from({ length: 8 }, (_, i) => `<rect x="${8 + i * 39}" y="72" width="33" height="56" rx="6" fill="${PALE}"/><text x="${24.5 + i * 39}" y="110" font-family="sans-serif" font-weight="800" font-size="24" text-anchor="middle" fill="${INK}">${['3', 'A', '2', '2', '3', '4', '9', '5'][i]}</text>`).join('');
+  const hop = (from: number, to: number, up: boolean) => `<path d="M${24.5 + from * 39} ${up ? 68 : 132}Q${24.5 + ((from + to) / 2) * 39} ${up ? 4 : 196} ${24.5 + to * 39} ${up ? 68 : 132}" fill="none" stroke="${up ? '#fff' : INK}" stroke-width="7" stroke-linecap="round"/>`;
+  const foot = (i: number, up: boolean) => `<circle cx="${24.5 + i * 39}" cy="${up ? 68 : 132}" r="9" fill="${up ? '#fff' : INK}"/>`;
+  return `${ground('#5b3fa8')}${cards}${hop(0, 3, true)}${hop(3, 5, true)}${foot(0, true)}${hop(1, 2, false)}${hop(2, 4, false)}${hop(4, 7, false)}${foot(1, false)}`;
+}
 const ART: Record<string, () => string> = {
+  'kazoe-aruki': walkers,
   harigane: wires,
   daikon: eaves,
   yukidama: targets,

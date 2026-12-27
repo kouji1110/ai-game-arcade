@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <title>わたしは自動ドア 休みの日</title>
+    <link rel="stylesheet" href="yasumi.css" />
+    <script src="phrase.js" defer></script>
+  </head>
+  <body>
+    <canvas id="street" tabindex="0" aria-label="店の前の道。押した所へ歩きます。矢印キーで歩き、Spaceでパカッと開きます"></canvas>
+    <div id="words" aria-hidden="true"></div>
+    <p id="how"></p>
+    <div id="foot">
+      <button id="quit" type="button">やめる</button>
+      <button id="paka" type="button">パカッ</button>
+      <button id="ask" type="button">ベンチの人に聞く</button>
+    </div>
+    <section id="diary" class="paper" hidden aria-label="この店のドアの日誌">
+      <p class="small"><b id="diaryName"></b>のドアの日誌</p>
+      <p id="diaryText"></p>
+      <p class="small" id="diaryBump"></p>
+      <button class="go" id="next" type="button">つぎの店へ</button>
+    </section>
+    <section id="end" class="paper" hidden aria-label="休みの日の終わり">
+      <p class="small">自動ドアなのに、よその自動ドアに</p>
+      <h1><span id="endBumps">0</span>回ぶつかった</h1>
+      <ul id="endList"></ul>
+      <p id="endWord"></p>
+      <button class="go" id="again" type="button">もう1日休む</button>
+      <button class="quiet" id="home" type="button">あしたの出勤にもどる</button>
+    </section>
+    <p id="live" role="status"></p>
+    <script src="yasumi-logic.js"></script>
+    <script src="yasumi-words.js"></script>
+    <script src="yasumi-draw.js"></script>
+    <script src="yasumi.js"></script>
+  </body>
+</html>

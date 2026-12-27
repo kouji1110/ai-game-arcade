@@ -17,8 +17,8 @@ describe('半分だけ聞こえる電話', () => {
     for (const side of ['a', 'b'] as const) expect(said.some((s) => s.side === side && s.text.includes(call.bait[side]))).toBe(true);
   });
 
-  it('in the last call both sides speak at the same moments', () => {
-    const { said } = layCall(CALLS.at(-1)!);
+  it('in the call between the two stations both sides speak at the same moments', () => {
+    const { said } = layCall(CALLS.find((c) => c.id === 'moshi')!);
     const at = (side: 'a' | 'b') => said.filter((s) => s.side === side).map((s) => s.at);
     expect(at('a')).toEqual(at('b'));
   });

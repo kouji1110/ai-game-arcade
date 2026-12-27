@@ -356,6 +356,11 @@ body { word-break: auto-phrase; --ph: 1; }
   src: url('title.woff2') format('woff2');
   font-display: swap;
 }
+#title.poster {
+  --btn2: #ffffff;
+  --btn2-ink: #14181f;
+  --btn2-line: 4px solid #14181f;
+}
 #title.poster,
 .btn {
   --btn: linear-gradient(90deg, #d9f1f4 calc(50% - 2px), #14181f calc(50% - 2px) calc(50% + 2px), #d9f1f4 calc(50% + 2px));

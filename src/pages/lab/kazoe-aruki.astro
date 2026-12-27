@@ -1,0 +1,220 @@
+---
+import LabPage from '../../components/LabPage.astro';
+import { CARDS } from '../../lib/lab/kazoe-aruki';
+
+const ROUNDS = 1000;
+---
+
+<LabPage slug="kazoe-aruki">
+  <section class="lab-stage kz" data-kz>
+    <h2>自分で歩く</h2>
+    <p class="lab-note">黄色い1枚を押すと歩きはじめます。部長（カメ）は別の黄色い1枚からです。Aは1、J・Q・Kは5。次で52枚めをこえるならそこで止まります。</p>
+    <ol class="kz-pack" data-pack aria-label="表向きにならべた52枚。左上から右へ順にすすむ">
+      {Array.from({ length: CARDS }, () => <li />)}
+    </ol>
+    <p class="lab-say" role="status" data-say>どのカードから歩きますか。</p>
+    <div class="lab-row"><button type="button" class="btn" data-new>まぜなおす</button></div>
+  </section>
+
+  <section class="lab-stage kz" data-kz-many>
+    <h2>{ROUNDS}回まとめて</h2>
+    <p class="lab-note">毎回まぜなおして、2人とも別々のカードから歩きます。</p>
+    <dl class="kz-two">
+      <div><dt>同じカード</dt><dd><b data-same>0</b>回</dd></div>
+      <div><dt>ちがうカード</dt><dd><b data-diff>0</b>回</dd></div>
+    </dl>
+    <p class="lab-say" role="status" data-say>まだやっていません。</p>
+    <div class="lab-row"><button type="button" class="btn btn-hi" data-many>{ROUNDS}回やる</button></div>
+    <div data-result></div>
+  </section>
+
+  <section class="lab-stage kz-trick" data-kz-trick>
+    <h2>家族にやってみる</h2>
+    <p>お正月に本物のトランプでできる手品です。相手が心の中で決めたカードから歩いて止まる1枚を言い当てます。当たるのは<b>100回のうちおよそ<span data-odds>…</span>回</b>です。</p>
+    <ol>
+      <li><b>まぜて、ならべる</b>ジョーカーを抜いた52枚をよくまぜます。表向きに左上から右へ順に、13枚ずつ4列にならべます。</li>
+      <li><b>相手に言う</b>「1枚めから10枚めのどれかを心の中で1枚えらんでください。そのカードの数だけ先へすすみます。着いたカードの数だけ、またすすみます。次で52枚めをこえる所まで来たら、そのカードを覚えてください。声は出さないで」<br />Aは1、J・Q・Kは5と決めておきます。</li>
+      <li><b>あなたも歩く</b>相手が歩いているあいだに、あなたは1枚めから同じように目で歩きます。指でさしたり口を動かしたりしないのがこつです。</li>
+      <li><b>言い当てる</b>相手が覚えたら少し間をおいて、あなたが止まったカードを指さします。「覚えたのはこれですね」</li>
+    </ol>
+    <h3>はずれたら</h3>
+    <p>「心が読みにくいですね。もう1回」と言ってまぜなおします。2回つづけてはずれるのは100回のうち<span data-twice>…</span>回ほどです。</p>
+    <p>たねを明かすなら「じつはどこから始めても、たいてい同じ所に着くんです」。相手にもやらせてあげてください。</p>
+  </section>
+
+  <Fragment slot="why">
+    <p>2人が1回でも同じカードに立つと、そこから先は同じ数だけすすみます。だから、そのあとはずっといっしょで、止まるカードも同じです。</p>
+    <p>52枚を歩くあいだに、1人はおよそ9回前後すすみます。そのたびに相手が踏んだカードに乗るかもしれません。1回ごとは小さな見こみでも、10回近くあると、一度も重ならないほうがめずらしくなります。</p>
+    <p>手品で1枚めから歩くのは、歩く道がいちばん長くなって、重なる機会が少しふえるからです。</p>
+    <p>この数え歩きは、数学者のマーティン・クラスカルの名前から、「クラスカルの数え歩き」と呼ばれます。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { fresh } from '../../lib/lab/rng';
+  import { FIRST, isRed, other, pack, rankName, suitOf, together, trick, walk } from '../../lib/lab/kazoe-aruki';
+  import { done, loop, reduced } from '../../scripts/lab/kit';
+
+  const ROUNDS = 1000;
+  /** Seconds between two steps. */
+  const STEP = 0.4;
+  const WHO = ['あなた', '部長'] as const;
+
+  onPage('lab-kazoe-aruki', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-kz]');
+    if (!root) return;
+    const rnd = fresh();
+    const list = root.querySelector<HTMLElement>('[data-pack]')!;
+    const say = root.querySelector<HTMLElement>('[data-say]')!;
+    const fresher = root.querySelector<HTMLButtonElement>('[data-new]')!;
+    let cards = pack(rnd);
+    let faces: HTMLElement[] = [];
+    /** The two walks, how far each has been shown, and whether one is going on. */
+    let walks: [number[], number[]] = [[], []];
+    let shown: [number, number] = [0, 0];
+    let t = 0;
+
+    const name = (at: number) => `${suitOf(cards[at]!)}${rankName(cards[at]!)}`;
+    const lay = () => {
+      faces = [...list.children].map((li, at) => {
+        const card = cards[at]!;
+        const face = document.createElement(at < FIRST ? 'button' : 'div');
+        face.className = `kz-card${isRed(card) ? ' is-red' : ''}`;
+        const top = document.createElement('i');
+        const mid = document.createElement('span');
+        const low = document.createElement('em');
+        const suit = document.createElement('small');
+        suit.textContent = suitOf(card);
+        mid.append(rankName(card), suit);
+        face.append(top, mid, low);
+        if (face instanceof HTMLButtonElement) {
+          face.type = 'button';
+          face.setAttribute('aria-label', `${at + 1}枚め ${name(at)} から歩く`);
+          face.addEventListener('click', () => go(at));
+        }
+        li.replaceChildren(face);
+        return face;
+      });
+    };
+    const paint = () => {
+      const now = walks.map((w, i) => w[shown[i]! - 1]);
+      faces.forEach((face, at) => {
+        const on = walks.map((w, i) => w.slice(0, shown[i]!).includes(at));
+        face.classList.toggle('is-you', on[0]!);
+        face.classList.toggle('is-kame', on[1]!);
+        face.querySelector('i')!.textContent = on[0] ? WHO[0] : '';
+        face.querySelector('em')!.textContent = on[1] ? WHO[1] : '';
+        face.classList.toggle('is-now', now.includes(at));
+        face.classList.toggle('is-end', walks.some((w, i) => shown[i] === w.length && w.at(-1) === at));
+      });
+    };
+    const lock = (on: boolean) => {
+      for (const f of faces) if (f instanceof HTMLButtonElement) f.disabled = on;
+      fresher.disabled = on;
+    };
+    const end = () => {
+      shown = [walks[0].length, walks[1].length];
+      paint();
+      const [a, b] = [walks[0].at(-1)!, walks[1].at(-1)!];
+      const met = walks[0].find((at) => walks[1].includes(at));
+      say.textContent =
+        a === b && met === a
+          ? `2人とも${a + 1}枚めの${name(a)}で止まりました。重なったのは最後の1枚でした。`
+          : a === b
+          ? `2人とも${a + 1}枚めの${name(a)}で止まりました。はじめて重なったのは${met! + 1}枚めで、そこからはずっといっしょです。`
+          : `あなたは${name(a)}、部長は${name(b)}で止まりました。一度も同じカードに乗りませんでした。`;
+      lock(false);
+    };
+    const run = loop(signal, (dt) => {
+      t += dt;
+      if (t < STEP) return true;
+      t = 0;
+      // Whoever is behind steps next, so that they are seen to meet.
+      const left = [0, 1].filter((i) => shown[i]! < walks[i]!.length);
+      if (!left.length) {
+        end();
+        return false;
+      }
+      const i = left.sort((x, y) => (walks[x]![shown[x]! - 1] ?? -1) - (walks[y]![shown[y]! - 1] ?? -1))[0]!;
+      const from = walks[i]![shown[i]! - 1];
+      shown[i]!++;
+      if (from !== undefined) say.textContent = `${WHO[i]}は${name(from)}から${walks[i]![shown[i]! - 1]! - from}枚すすみます。`;
+      paint();
+      return true;
+    });
+    const go = (start: number) => {
+      const kame = other(rnd, start);
+      walks = [walk(cards, start), walk(cards, kame)];
+      shown = [1, 1];
+      t = 0;
+      lock(true);
+      say.textContent = `あなたは${start + 1}枚め、部長は${kame + 1}枚めから歩きます。`;
+      paint();
+      if (reduced()) end();
+      else run.start();
+    };
+    fresher.addEventListener('click', () => {
+      cards = pack(rnd);
+      walks = [[], []];
+      shown = [0, 0];
+      lay();
+      say.textContent = 'どのカードから歩きますか。';
+    });
+    lay();
+
+    // ---- A thousand at once ----
+    {
+      const box = document.querySelector<HTMLElement>('[data-kz-many]')!;
+      const key = box.querySelector<HTMLButtonElement>('[data-many]')!;
+      const line = box.querySelector<HTMLElement>('[data-say]')!;
+      const [same, diff] = ['[data-same]', '[data-diff]'].map((s) => box.querySelector<HTMLElement>(s)!) as [HTMLElement, HTMLElement];
+      let hits = 0;
+      let made = 0;
+      const numbers = () => {
+        same.textContent = String(hits);
+        diff.textContent = String(made - hits);
+        line.textContent = `${made}回やりました。`;
+      };
+      const finish = () => {
+        line.textContent = `${made}回のうち${hits}回、同じカードで止まりました。100回にすると、およそ${Math.round((hits / made) * 100)}回です。`;
+        key.disabled = false;
+        key.textContent = `もう一度${ROUNDS}回やる`;
+        done(box);
+      };
+      const pour = loop(signal, (dt) => {
+        const more = Math.min(ROUNDS - made, Math.max(1, Math.round((dt * ROUNDS) / 2.5)));
+        hits += together(rnd, more);
+        made += more;
+        numbers();
+        if (made < ROUNDS) return true;
+        finish();
+        return false;
+      });
+      key.addEventListener('click', () => {
+        hits = made = 0;
+        key.disabled = true;
+        if (reduced()) {
+          hits = together(rnd, ROUNDS);
+          made = ROUNDS;
+          numbers();
+          finish();
+        } else pour.start();
+      });
+    }
+
+    // ---- How often the trick works, counted here ----
+    const count = setTimeout(() => {
+      const p = trick(rnd, 50000);
+      document.querySelector('[data-odds]')!.textContent = String(Math.round(p * 100));
+      document.querySelector('[data-twice]')!.textContent = String(Math.round((1 - p) ** 2 * 100));
+    }, 50);
+    signal.addEventListener('abort', () => clearTimeout(count));
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/lab.css';
+  @import '../../styles/lab-why.css';
+  @import '../../styles/lab-kazoe.css';
+</style>

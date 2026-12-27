@@ -12,6 +12,7 @@ import { hang } from './daikon';
 import { grow, isLess } from './friends';
 import { DROPS, LONG as WIRE, crumpled, drops, straight } from './harigane';
 import { KINDS, collect } from './gacha';
+import { pack, two, endOf } from './kazoe-aruki';
 import { settle } from './hakushu';
 import { throwHands, winning } from './janken';
 import { RAIN, start, walk } from './kasa';
@@ -113,6 +114,7 @@ const RUN: Record<string, (rnd: Rnd, firsts: readonly number[]) => Quick> = {
     const running = (w: Parameters<typeof drops>[1]) => { let n = 0; return [0, ...drops(rnd, w, DROPS).map((k) => (n += k))]; };
     return { kind: 'lines', head: 'またいだ所を足していきます', lines: [{ name: 'まっすぐ', at: running(straight()) }, { name: '曲げた', at: running(crumpled(rnd, WIRE, 9)) }], from: 0, to: 2150, unit: 'か所', left: '1回め', right: '1000回め' };
   },
+  'kazoe-aruki': (rnd) => ({ kind: 'split', head: '1000回、52枚を2人で歩きます', bins: ['同じカードで止まった', 'ちがうカードで止まった'], falls: many(1000, () => { const p = pack(rnd); const [a, b] = two(rnd); return endOf(p, a) === endOf(p, b) ? 0 : 1; }) }),
   tomodachi: (rnd) => {
     const t = grow(rnd, 400, 1);
     return { kind: 'split', head: '400人の町で、1人ずつ聞きます', bins: ['友だちの平均より少ない', '同じか、多い'], falls: t.of.map((_, i) => (isLess(t, i) ? 0 : 1)) };

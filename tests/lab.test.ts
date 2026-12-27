@@ -17,6 +17,7 @@ import { PUPILS, chance as hitsOf, exact as regress, sort as groups, turns as ri
 import { hang, weight as dryWeight } from '../src/lib/lab/daikon';
 import { BALLS, FIRST, PEOPLE as THROWERS, expected as hoped } from '../src/lib/lab/yukidama';
 import { DROPS, GAP, LONG, MEASURE, SHAPES as WIRES, bend, crossings, crumpled, drops, expected as onAverage, fall, lengthFrom, lengthOf, places, ring, straight, sum, unbent } from '../src/lib/lab/harigane';
+import { CARDS as WALKED, endOf, other, pack as walkedPack, stepOf, together as bothStop, trick as trickWorks, two, walk as cardWalk } from '../src/lib/lab/kazoe-aruki';
 import { first, firsts, growing, share as benford } from '../src/lib/lab/ichimoji';
 import { siteThousand } from '../src/lib/lab/site-sizes';
 import { needed, share, start, walk, wetWalks } from '../src/lib/lab/kasa';
@@ -376,6 +377,35 @@ describe('まっすぐな針金と、曲げた針金', () => {
   });
 });
 
+describe('ちがうカードから歩きはじめた2人', () => {
+  it('steps the number on the card, five for a picture card, and never past the end', () => {
+    expect([0, 9, 10, 11, 12, 13].map(stepOf)).toEqual([1, 10, 5, 5, 5, 1]);
+    const rnd = random(3);
+    for (let i = 0; i < 200; i++) {
+      const p = walkedPack(rnd);
+      expect(new Set(p).size).toBe(WALKED);
+      const at = cardWalk(p, i % 10);
+      for (let k = 1; k < at.length; k++) expect(at[k]! - at[k - 1]!).toBe(stepOf(p[at[k - 1]!]!));
+      expect(at.at(-1)! + stepOf(p[at.at(-1)!]!)).toBeGreaterThanOrEqual(WALKED);
+    }
+  });
+  it('keeps two together once they have stood on one card', () => {
+    const rnd = random(4);
+    for (let i = 0; i < 500; i++) {
+      const p = walkedPack(rnd);
+      const [a, b] = two(rnd);
+      expect(a).not.toBe(b);
+      expect(other(rnd, a)).not.toBe(a);
+      const x = cardWalk(p, a);
+      if (x.some((k) => cardWalk(p, b).includes(k))) expect(endOf(p, b)).toBe(x.at(-1));
+    }
+  });
+  it('ends on the same card about 82 times in 100, and the trick from the first card about 85', () => {
+    expect(bothStop(random(8), 100000) / 100000).toBeCloseTo(0.824, 2);
+    expect(trickWorks(random(9), 100000)).toBeCloseTo(0.854, 2);
+  });
+});
+
 describe('その場でためす', () => {
   /** What a run has to show for the answer in the list to be right, whatever the luck. */
   const holds: Record<string, (q: Quick) => boolean> = {};
@@ -396,6 +426,7 @@ describe('その場でためす', () => {
     daikon: (q: Quick) => q.kind === 'lines' && q.lines[0]!.at[0] === 100 && q.lines[0]!.at.at(-1) === 50,
     yukidama: (q: Quick) => { if (q.kind !== 'rows') return false; const [a, b, c, d, e, f] = q.rows.map((r) => mean(r.hits)); return a! > b! && c! > d! && f! > e! * 2; },
     harigane: (q: Quick) => { if (q.kind !== 'lines') return false; const [a, b] = q.lines.map((l) => l.at.at(-1)!); return a! > 1800 && a! < 2020 && Math.abs(a! - b!) < a! * 0.08; },
+    'kazoe-aruki': near(0.76, 0.89),
     ari: (q: Quick) => { if (q.kind !== 'ant') return false; for (let i = 0; i < q.steps; i++) q.ant.step(); return q.ant.road !== null; },
     life: (q: Quick) => { if (q.kind !== 'worlds') return false; for (let i = 0; i < q.turns; i++) (q.a.step(), q.b.step()); return differ(q.a, q.b) > 40; },
   });
