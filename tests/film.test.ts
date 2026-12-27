@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { MARK_GAP, MARKS, planMarks } from '../src/lib/film/parade-marks';
 import { FILMS } from '../src/lib/film';
-import { AMINATA_ENTER, AMINATA_MOVES, EDNA_ENTER, EDNA_MOVES, GILSON_MOVES, LUCIA_ENTER, LUCIA_MOVES, MINJUN_ENTER, MINJUN_MOVES, RAVI_ENTER, RAVI_MOVES, SEVIM_MOVES, THU_ENTER, THU_MOVES, TOMA_MOVES, TORIBIO_ENTER, TORIBIO_MOVES, WAGIH_MOVES, camAt } from '../src/lib/film/moves';
+import { AMINATA_ENTER, AMINATA_MOVES, EDNA_ENTER, EDNA_MOVES, GILSON_MOVES, LUCIA_ENTER, LUCIA_MOVES, MINJUN_ENTER, MINJUN_MOVES, RAVI_ENTER, RAVI_MOVES, SEVIM_MOVES, THU_ENTER, THU_MOVES, TOMA_MOVES, TORIBIO_ENTER, TORIBIO_MOVES, WAGIH_MOVES, camAt, withNear } from '../src/lib/film/moves';
 import { FLOW, POINTS, ageAt, captionAt, clock, drawFilm, filmLength, flow, mix, phrases, resample, shotAt, shotStarts, stillOf, type Pt } from '../src/lib/film/engine';
 import { INKS } from '../src/lib/film/print';
 import { leadAt, momentAt, paradeLength, paradeNotes, pickLines, planLeads, shortLine, standsAlone, stopAt, timeOfYear, walkEnd, walkingTag, type LineSource, type Parade, type Walker } from '../src/lib/film/parade';
@@ -54,6 +54,24 @@ describe('near and far', () => {
         expect(camAt(stops, 0).zoom).toBe(stops[0]![3]);
         expect(camAt(stops, 99).x).toBe(stops.at(-1)![1]);
       }
+  });
+});
+
+describe('a wide screen', () => {
+  const wide = { hw: 889, hh: 500 };
+  const upright = { hw: 500, hh: 640 };
+  it('comes nearer than a phone held upright, in every film', () => {
+    for (const f of Object.values(FILMS)) {
+      const near = f.shots.filter((s) => (s.cam?.(3, wide).zoom ?? 0) > (s.cam?.(3, upright).zoom ?? 0) * 1.05);
+      expect(near.length, f.slug).toBeGreaterThan(f.shots.length * 0.7);
+    }
+  });
+  it('keeps the point of the table where it was in the picture', () => {
+    const [shot] = withNear([{ ...FILMS['lucia-berti']!.shots[0]!, id: 'x', cam: () => ({ x: 40, y: 10, zoom: 1.1 }) }], { x: [1.3, 100, -90] });
+    const c = shot!.cam!(2, wide);
+    expect(c.zoom).toBeCloseTo(1.43);
+    expect((100 - c.x) * c.zoom).toBeCloseTo((100 - 40) * 1.1);
+    expect((-90 - c.y) * c.zoom).toBeCloseTo((-90 - 10) * 1.1);
   });
 });
 

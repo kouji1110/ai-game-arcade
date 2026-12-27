@@ -243,6 +243,8 @@ export function drawFilm(ctx: CanvasRenderingContext2D, film: Film, t: number, w
   const fromT = prev ? prev.dur + local : local;
   // The camera travels along the line: the old scene leaves on one side, the new one comes from the other.
   const [slideX, slideY] = shot.enter ?? [420, 0];
+  /** The picture is nearly in its place before it can be seen: half in, cut at the edge, it looked like an accident. */
+  const come = prev ? ease(local / 1.15) : 1;
   const camA = camOf(from, fromT, view);
   const camB = camOf(shot, local, view);
   const place = (cam: Cam, away: number, on = ctx) => {
@@ -275,7 +277,7 @@ export function drawFilm(ctx: CanvasRenderingContext2D, film: Film, t: number, w
     ctx.fillRect(x - r, y - r, r * 2, r * 2);
   };
   if (prev) glow(prev, 1 - c, -c);
-  glow(shot, prev ? c : 1, 1 - c);
+  glow(shot, prev ? c : 1, (1 - come) * 0.6);
   const soil = ctx.createLinearGradient(0, gy, 0, view.hh);
   soil.addColorStop(0, mix(from.ground, shot.ground, c));
   soil.addColorStop(1, mix(from.ground, shot.ground, c).replace(/\d+/g, (n) => String(Math.round(Number(n) * 0.72))));
@@ -284,10 +286,11 @@ export function drawFilm(ctx: CanvasRenderingContext2D, film: Film, t: number, w
 
   // At the same place one is seen through the other; elsewhere the old scene is gone before the new one comes.
   const same = !slideX && !slideY;
-  const out = prev ? 1 - ramp(local, 0.1, same ? 1.1 : 0.85) : 0;
-  const inn = prev ? ramp(local, 0.7, same ? FLOW + 0.2 : FLOW - 0.1) : ramp(local, 0.2, 1.4);
+  // The line alone is in the picture only for a breath: it used to be more than a second in every scene.
+  const out = prev ? 1 - ramp(local, 0.05, same ? 0.8 : 0.6) : 0;
+  const inn = prev ? ramp(local, 0.45, same ? 1.5 : 1.2) : ramp(local, 0.1, 1);
   const layer = (name: 'under' | 'over') => {
-    for (const [s, at, a, eye, away] of [[prev, fromT, out, camA, -c], [shot, local, inn, camB, prev ? 1 - c : 0]] as const) {
+    for (const [s, at, a, eye, away] of [[prev, fromT, out, camA, -c], [shot, local, inn, camB, (1 - come) * 0.6]] as const) {
       if (!s?.[name] || a <= 0) continue;
       // Half there, a scene is laid on as one sheet: limb by limb the parts of a body would show through each other.
       const sheet = a < 1 ? sheetFor(w, h) : null;

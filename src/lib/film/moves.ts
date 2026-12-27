@@ -6,6 +6,9 @@
  */
 import { ease, lerp, type Cam, type Pt, type Shot } from './engine';
 
+/** How much nearer a wide screen comes in a shot, and what keeps its place in the picture while it does. */
+type Near = readonly [k: number, x: number, y: number];
+
 type Stop = readonly [t: number, x: number, y: number, zoom: number];
 
 export function camAt(stops: readonly Stop[], t: number): Cam {
@@ -288,3 +291,30 @@ export const THU_ENTER: Readonly<Record<string, Pt>> = { fish: BELOW, ask: ABOVE
 
 export const withMoves = (shots: readonly Shot[], moves: Readonly<Record<string, readonly Stop[]>>, enter: Readonly<Record<string, Pt>> = {}): readonly Shot[] =>
   shots.map((s) => ({ ...s, ...(moves[s.id] ? { cam: (t: number) => camAt(moves[s.id]!, t) } : {}), ...(enter[s.id] ? { enter: enter[s.id]! } : {}) }));
+
+/**
+ * Everything in a film happens between the two sides of a phone held upright, so on a wide screen everybody was small in an
+ * empty room. A wide screen comes nearer: 1.45 times when the table does not say, never past `most`.
+ * What is told above the heads (bells, prices, peaks, a face in a window) needs a smaller number and a higher point; '*' is the rest of a film.
+ */
+const NEAR: Near = [1.45, 0, 60];
+export const withNear = (shots: readonly Shot[], near: Readonly<Record<string, Near>> = {}, most = 1.8): readonly Shot[] =>
+  shots.map((s) => ({
+    ...s,
+    cam: (t, v) => {
+      const c = s.cam?.(t, v) ?? { x: 0, y: 0, zoom: 1.02 + 0.07 * ease(t / s.dur) };
+      if (v.hw < v.hh * 1.3) return c;
+      const [k, x, y] = near[s.id] ?? near['*'] ?? NEAR;
+      const zoom = Math.min(Math.max(c.zoom, most), c.zoom * k);
+      const stay = 1 - c.zoom / zoom;
+      return { x: lerp(c.x, x, stay), y: lerp(c.y, y, stay), zoom };
+    },
+  }));
+export const AMINATA_NEAR: Readonly<Record<string, Near>> = { dress: [1.3, 0, -20] };
+export const LUCIA_NEAR: Readonly<Record<string, Near>> = { two: [1.35, 0, -30], bridge: [1.3, 0, -60], again: [1.3, 0, -60], stairs: [1.15, 0, -150], osaka: [1.3, 0, -60], twelve: [1.28, -60, -90], eight: [1.28, 0, -90], snow: [1.28, 0, -90], dark: [1.28, 0, -90], check: [1.28, 0, -90], thursday: [1.28, 0, -90], voice: [1.28, 0, -90], seven: [1.28, 0, -80] };
+export const RAVI_NEAR: Readonly<Record<string, Near>> = { engine: [1.25, 0, -60], bearing: [1.25, 0, -90], teeth: [1.2, 0, -200], flood: [1.2, 0, -200], left: [1.15, 0, -40], ants: [1.08, 0, 0], way: [1.2, 0, 0], heart: [1.28, 0, -110], shelf: [1.35, 0, -10], end: [1.25, 0, -90] };
+export const MINJUN_NEAR: Readonly<Record<string, Near>> = { squid: [1.25, 0, -90], depths: [1.2, 0, 0], bus: [1.12, 0, -60], third: [1.15, 0, -20], you: [1.35, 0, 0], waiting: [1.25, 0, -100], nets: [1.35, 0, -10], ships: [1.35, 0, 0], hundred: [1.3, 0, -60], parcels: [1.1, 0, -230], five: [1.35, 0, -10], plough: [1.25, 0, -120], born: [1.25, 0, 90], end: [1.3, 0, 110], pains: [1.35, 0, -10] };
+export const GILSON_NEAR: Readonly<Record<string, Near>> = { '*': [1.3, 0, -60], weight: [1.15, 0, -210], essay: [1.2, 0, 0], shoes: [1.35, 0, 20], board: [1.4, 0, 40], title: [1.3, 0, 0], born: [1.3, 0, 0], end: [1.3, 0, 0] };
+export const TOMA_NEAR: Readonly<Record<string, Near>> = { born: [1.18, 0, -130], flood: [1.2, 0, -130], stars: [1.25, 0, -120], pipe: [1.22, 0, -90], octopus: [1.25, 0, -60], loud: [1.2, 0, -150], lake: [1.2, 0, -120], six: [1.25, 0, -90], weigh: [1.4, 0, 0], buried: [1.25, 0, -40], fourteen: [1.08, 0, -260], lower: [1.35, 0, 0], envelope: [1.35, 0, 20] };
+export const SEVIM_NEAR: Readonly<Record<string, Near>> = { hanna: [1.3, 0, -60], plate: [1.35, 0, 0], foot: [1.38, 0, 0] };
+export const WAGIH_NEAR: Readonly<Record<string, Near>> = { line: [1.22, 0, -110], husband: [1.3, 0, -80], lamp: [1.12, 0, -190], cutter: [1.32, 0, -50], baba: [1.18, 0, -200], eclipse: [1.2, 0, -200], king: [1.12, 0, -170], nine: [1.35, 0, -20], born: [1.3, 0, -40], long: [1.25, 60, 40], dies: [1.3, 0, 60], soles: [1.2, 0, -60], video: [1.3, 0, 60] };

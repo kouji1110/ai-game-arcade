@@ -23,7 +23,7 @@ window.NANSAI_SCHEDULE = [
   {"day":"2027-01-09","slug":"ketevan-maisuradze","ages":[0,4,6,8,12]},
   {"day":"2027-01-10","slug":"wagih-nassar","ages":[8,25,47,59,72]},
   {"day":"2027-01-11","slug":"egbert-fairweather","ages":[1,17,23,35,49]},
-  {"day":"2027-01-12","slug":"harold-clegg","ages":[0,3,5,8,12]},
+  {"day":"2027-01-12","slug":"harold-clegg","ages":[0,4,6,10,15]},
   {"day":"2027-01-13","slug":"siiri-lahtinen","ages":[4,13,16,31,38]},
   {"day":"2027-01-14","slug":"gilson-amaral","ages":[0,18,29,46,54]},
   {"day":"2027-01-15","slug":"mulu-wolde","ages":[1,18,22,30,41]},
@@ -49,7 +49,7 @@ window.NANSAI_SCHEDULE = [
   {"day":"2027-02-04","slug":"ketevan-maisuradze","ages":[0,3,6,7,11]},
   {"day":"2027-02-05","slug":"wagih-nassar","ages":[10,31,40,61,78]},
   {"day":"2027-02-06","slug":"egbert-fairweather","ages":[3,16,30,36,51]},
-  {"day":"2027-02-07","slug":"harold-clegg","ages":[0,3,5,7,12]},
+  {"day":"2027-02-07","slug":"harold-clegg","ages":[0,4,6,9,15]},
   {"day":"2027-02-08","slug":"siiri-lahtinen","ages":[0,15,23,27,36]},
   {"day":"2027-02-09","slug":"gilson-amaral","ages":[3,14,26,47,58]},
   {"day":"2027-02-10","slug":"mulu-wolde","ages":[3,11,19,30,41]}

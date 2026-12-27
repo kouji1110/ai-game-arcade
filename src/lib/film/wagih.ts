@@ -3,7 +3,7 @@ import { person, type Figure } from './figures';
 import { trip } from './gait';
 import { box, disc, poly, type Ctx } from './kit';
 import { closeup, withFaces } from './closeup';
-import { WAGIH_MOVES, withMoves } from './moves';
+import { WAGIH_MOVES, withMoves, withNear, WAGIH_NEAR } from './moves';
 import { shore } from './sevim-props';
 import { WAGIH_FACES } from './wagih-faces';
 import {
@@ -384,6 +384,6 @@ function score(): Note[] {
 
 export const wagih: Film = {
   slug: 'wagih-nassar', title: 'ワギーフの79年', pitch: '映画に顔を出したかった人の一生。線はカメラにうつる四角で、本人はいつも、その外にいます。', born: 1944,
-  shots: withFaces(withMoves(shots, WAGIH_MOVES), WAGIH_FACES), notes: score(),
+  shots: withFaces(withNear(withMoves(shots, WAGIH_MOVES), WAGIH_NEAR), WAGIH_FACES), notes: score(),
   air: { soles: { insects: 0.5, tape: 0.3 }, baba: { tape: 0.4 }, video: { tape: 0.6 }, king: { hum: 0.4 }, ship: { sea: 0.4 }, six: { insects: 0.2 }, nine: { insects: 0.2 } },
 };

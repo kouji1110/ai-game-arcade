@@ -6,7 +6,7 @@ import { pane } from './lucia-props';
 import { houses } from './minjun-props';
 import { glints, palm } from './ravi-props';
 import { LOOKS as GILSON_LOOKS, seat } from './gilson-props';
-import { TOMA_MOVES, withMoves } from './moves';
+import { TOMA_MOVES, withMoves, withNear, TOMA_NEAR } from './moves';
 import { withFaces } from './closeup';
 import { TOMA_FACES } from './toma-faces';
 import {
@@ -414,6 +414,6 @@ function score(): Note[] {
 const SEA_AIR = { sea: 0.9 } as const;
 export const toma: Film = {
   slug: 'toma-kautu', title: 'トマの67年', pitch: '海の高さを測る人の一生。線はいつも水の高さで、坂の家にいるあいだだけ動きません。', born: 2013, card: PAPER,
-  shots: withFaces(withMoves(shots, TOMA_MOVES), TOMA_FACES), notes: score(),
+  shots: withFaces(withNear(withMoves(shots, TOMA_MOVES), TOMA_NEAR), TOMA_FACES), notes: score(),
   air: { title: SEA_AIR, born: SEA_AIR, flood: SEA_AIR, stars: { sea: 0.6 }, goal: SEA_AIR, pipe: { river: 0.7 }, cuts: { sea: 0.6 }, lower: { river: 0.5 }, octopus: { river: 0.6 }, loud: { sea: 1 }, lake: { sea: 0.4 }, buried: SEA_AIR, asleep: { sea: 1 }, envelope: SEA_AIR, dawn: SEA_AIR, end: SEA_AIR },
 };

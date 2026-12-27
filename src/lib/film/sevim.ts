@@ -5,7 +5,7 @@ import { box, disc, poly, type Ctx } from './kit';
 import { extra as anybody } from './gilson-props';
 import { finger } from './ravi-props';
 import { withFaces } from './closeup';
-import { SEVIM_MOVES, withMoves } from './moves';
+import { SEVIM_MOVES, withMoves, withNear, SEVIM_NEAR } from './moves';
 import { SEVIM_FACES } from './sevim-faces';
 import {
   BUS, CHALK, LAMP, LOOKS, NIGHT, PAPER, PENCIL, PLASTER, RED, STRAIT, WOOD,
@@ -355,6 +355,6 @@ function score(): Note[] {
 const SHORE = { sea: 0.7 } as const;
 export const sevim: Film = {
   slug: 'sevim-arslan', title: 'セヴィムの71年', pitch: 'だれとでも言い合った人の一生。線は言い合いの帳面の鉛筆で、勝つと、相手のうしろで丸になります。', born: 1961,
-  shots: withFaces(withMoves(shots, SEVIM_MOVES), SEVIM_FACES), notes: score(),
+  shots: withFaces(withNear(withMoves(shots, SEVIM_MOVES), SEVIM_NEAR), SEVIM_FACES), notes: score(),
   air: { title: SHORE, bridge: SHORE, fire: { sea: 0.6 }, again: SHORE, ship: SHORE, drive: { sea: 0.5 }, knock: { sea: 0.7 }, end: SHORE, white: { insects: 0.3 }, quiet: { insects: 0.4 } },
 };

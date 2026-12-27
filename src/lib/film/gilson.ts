@@ -6,7 +6,7 @@ import { TAU, box, disc, poly, type Ctx } from './kit';
 import { pane } from './lucia-props';
 import { finger, glints, palm, rain, sheet } from './ravi-props';
 import { figure } from './minjun-props';
-import { GILSON_MOVES, withMoves } from './moves';
+import { GILSON_MOVES, withMoves, withNear, GILSON_NEAR } from './moves';
 import { withFaces } from './closeup';
 import { GILSON_FACES } from './gilson-faces';
 import {
@@ -569,6 +569,6 @@ function score(): Note[] {
 
 export const gilson: Film = {
   slug: 'gilson-amaral', title: 'ジルソンの61年', pitch: 'よくしゃべる競り人の一生。だれかが値を上げるたびに、線が1段あがります。', born: 1977, card: CREAM,
-  shots: withFaces(withMoves(shots, GILSON_MOVES), GILSON_FACES), notes: score(),
+  shots: withFaces(withNear(withMoves(shots, GILSON_MOVES), GILSON_NEAR), GILSON_FACES), notes: score(),
   air: { sea: { sea: 0.9 }, kept: { sea: 0.9 }, outside: { sea: 0.9 }, grandmother: { river: 0.5 }, hoarse: { hum: 0.3 }, machine: { hum: 0.3 }, breath: { insects: 0.3 }, wake: { insects: 0.5 } },
 };
