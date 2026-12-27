@@ -1,5 +1,6 @@
 import { CARDS } from './words.js';
 import { AT } from './voice.js';
+import { createMukai } from './mukai.js';
 import { cardSvg, head, BUCHO, S as INK } from './art.js';
 import { PEOPLE, ORDER, newMatch, takeSeat, plan, touch, nextReading, reading, open, decides, letters, upperOf, middleOf, heardAt, lengthOf, shuffle } from './logic.js';
 
@@ -66,7 +67,7 @@ let run = 0; // 読みはじめるたびにふえる。古い読みの続きは�
 let clock = 0;
 const nowT = () => (performance.now() - clock) / 1000;
 /** 1首を読みはじめる。声が鳴りはじめたら（鳴らなければ、すぐ）時計を0にする。 */
-async function readOut(id) {
+async function readOut(id, put = letter) {
   const mine = ++run;
   $('upper').replaceChildren();
   $('lower').replaceChildren();
@@ -81,7 +82,7 @@ async function readOut(id) {
     // 取ったあとは、歌がもうぜんぶ出ている
     if (mine !== run || phase === 'after') return;
     const t = nowT();
-    while (k < all.length && AT[id][k] <= t) letter(id, k++);
+    while (k < all.length && AT[id][k] <= t) put(id, k++);
     if (k < all.length) requestAnimationFrame(step);
   };
   step();
@@ -112,7 +113,7 @@ function whole(id, key = 0) {
 
 // ---------- 場 ----------
 let m = null;
-let phase = 'title'; // look 読む前・read 読んでいる・after 取ったあと・ask だれが取ったか・yomu 読むだけ
+let phase = 'title'; // look 読む前・read 読んでいる・after 取ったあと・yomu 読むだけ・mukai むかいあって（mukai.js）
 let lost = null; // いま相手に取られたカード。少しおくれて押したら、何秒の差だったかを言う
 let out = false; // お手つきをして、この歌は休み
 let seats = [];
@@ -200,15 +201,14 @@ function start(who) {
   app.dataset.screen = 'play';
   app.dataset.mode = who;
   $('theirFace').innerHTML = face(who);
-  $('theirName').textContent = PEOPLE[who]?.name ?? '左の人';
-  $('me').querySelector('span').textContent = who === 'two' ? '右の人' : 'あなた';
+  $('theirName').textContent = PEOPLE[who].name;
   $('upper').replaceChildren();
   $('lower').replaceChildren();
   phase = 'look';
   counts();
-  say(who === 'two' ? '左の人と右の人で、先に押したほうが取ります。' : save.told ? 'カードを押すと、その歌が出ます。' : '読まれた歌の絵を先に押したほうが取ります。', [['読みはじめる', begin, true]]);
+  say(save.told ? 'カードを押すと、その歌が出ます。' : '読まれた歌の絵を先に押したほうが取ります。', [['読みはじめる', begin, true]]);
   deal();
-  if (m.who !== 'two' && !save.told) FirstHand.show({ at: () => kard(m.board[1]), text: '押してみる', side: 'up' });
+  if (!save.told) FirstHand.show({ at: () => kard(m.board[1]), text: '押してみる', side: 'up' });
 }
 function begin() {
   FirstHand.hide();
@@ -280,7 +280,6 @@ function press(id) {
   if (phase !== 'read' || out || !m.left.includes(id)) return;
   FirstHand.hide();
   const t = nowT();
-  if (m.who === 'two') return askWho(id, t);
   const r = touch(m, 'mine', id, t);
   hit(kard(id), '#f7cfa6', false, r.ok);
   slap(r.ok);
@@ -295,23 +294,8 @@ function wrong(id, gave) {
   out = true;
   counts();
   back(gave);
-  say(m.who === 'two' ? 'お手つき。この歌はおしまい。' : `お手つき。${gave ? `${nameOf()}に1枚わたして、` : ''}この歌は休み。`);
-  later(nobody, Math.max(1.2, lengthOf(reading(m)) - nowT() + (m.who !== 'two' && m.left.includes(reading(m)) ? 3 : 0.6)));
-}
-/** ふたりで: 機械には、だれの手か分からない。聞く。 */
-function askWho(id, t) {
-  phase = 'ask';
-  still();
-  hit(kard(id), '#f7cfa6', false, true);
-  const ok = id === reading(m);
-  slap(ok);
-  const by = (side) => () => {
-    const r = touch(m, side, id, t);
-    phase = 'read';
-    if (r.ok) taken(side, id);
-    else wrong(id, r.gave);
-  };
-  say(ok ? '取ったのは？' : 'お手つき！ さわったのは？', [['左の人', by('theirs')], ['右の人', by('mine')]]);
+  say(`お手つき。${gave ? `${nameOf()}に1枚わたして、` : ''}この歌は休み。`);
+  later(nobody, Math.max(1.2, lengthOf(reading(m)) - nowT() + (m.left.includes(reading(m)) ? 3 : 0.6)));
 }
 function lineOf(id) {
   const now = decides(id, open(m));
@@ -330,11 +314,11 @@ function taken(side, id) {
   const box = $('board').getBoundingClientRect();
   const to = $(side).getBoundingClientRect();
   el.classList.add('gone');
-  lost = side === 'theirs' && m.who !== 'two' && !out ? { id, t: nowT() } : null;
+  lost = side === 'theirs' && !out ? { id, t: nowT() } : null;
   const done = () => el.remove();
   if (calm) done();
   else el.animate([{ transform: 'none' }, { transform: 'scale(1.22)', offset: 0.18 }, { transform: 'scale(1.22)', offset: 0.6 }, { transform: `translate(${to.left + to.width / 2 - box.left - s.x - s.w / 2}px, ${to.top + 20 - box.top - s.y - s.h / 2}px) scale(.15)` }], { duration: 950, easing: 'ease-in-out' }).finished.then(done, done);
-  const who = m.who === 'two' ? (side === 'mine' ? '右の人が取った。' : '左の人が取った。') : side === 'mine' ? '取った！' : `${nameOf()}が取った。`;
+  const who = side === 'mine' ? '取った！' : `${nameOf()}が取った。`;
   say(`${who}${text}`);
   // 3人が3人とも、どちらが取ったのかを上の数字で確かめていた。取った人を、大きく先に言う。
   const by = document.createElement('b');
@@ -374,16 +358,15 @@ function finish() {
   phase = 'end';
   const d = m.mine.length - m.theirs.length;
   const best = m.log.filter((x) => x.side === 'mine' && x.k >= x.needs).sort((a, b) => a.k - b.k || a.t - b.t)[0];
-  const two = m.who === 'two';
-  $('endTitle').textContent = d === 0 ? 'ひきわけ' : two ? `${d > 0 ? '右' : '左'}の人の勝ち` : d > 0 ? `${d}枚差で勝ち` : `${-d}枚差で負け`;
+  $('endTitle').textContent = d === 0 ? 'ひきわけ' : d > 0 ? `${d}枚差で勝ち` : `${-d}枚差で負け`;
   const saved = m.log.filter((x) => x.side === 'mine' && x.needs < decides(x.id, m.all)).length;
-  const lines = [two ? `左 ${m.theirs.length}枚、右 ${m.mine.length}枚。` : `あなた ${m.mine.length}枚、${nameOf()} ${m.theirs.length}枚。`];
-  if (best && !two && best.k <= upperOf(best.id)) lines.push(`いちばん早かったのは、「${letters(best.id).slice(0, best.k).join('')}」まで聞いて取った1枚。`);
+  const lines = [`あなた ${m.mine.length}枚、${nameOf()} ${m.theirs.length}枚。`];
+  if (best && best.k <= upperOf(best.id)) lines.push(`いちばん早かったのは、「${letters(best.id).slice(0, best.k).join('')}」まで聞いて取った1枚。`);
   // 負けたときは、いちばん時間のあった1枚を言う。つぎの手がかりになる
   const spare = (x) => x.t - heardAt(x.id, x.needs);
   const near = m.log.filter((x) => x.side === 'theirs' && x.needs > 1).sort((a, b) => spare(b) - spare(a))[0];
-  if (!two && d < 0 && near) lines.push(`いちばん取れそうだったのは、「${letters(near.id).slice(0, near.needs).join('')}」まで聞けば決まる歌。`);
-  if (!two && saved && m.who !== 'mio') lines.push(`出た歌を覚えていれば早く取れる歌を${saved}枚取りました。`);
+  if (d < 0 && near) lines.push(`いちばん取れそうだったのは、「${letters(near.id).slice(0, near.needs).join('')}」まで聞けば決まる歌。`);
+  if (saved && m.who !== 'mio') lines.push(`出た歌を覚えていれば早く取れる歌を${saved}枚取りました。`);
   $('endLine').textContent = lines.join('\n');
   const show = (m.mine.length ? m.mine : m.theirs).slice(0, 20);
   const cols = Math.min(show.length, innerWidth > innerHeight ? 10 : show.length > 12 ? 5 : 4);
@@ -392,15 +375,13 @@ function finish() {
   $('fan').style.gridTemplateColumns = `repeat(${cols}, ${w}px)`;
   $('fan').innerHTML = show.map((id) => cardSvg(id)).join('');
   const nx = ORDER[ORDER.indexOf(m.who) + 1];
-  const go = !two && d > 0 && nx;
+  const go = d > 0 && nx;
   $('again').textContent = go ? `つぎは${PEOPLE[nx].name}` : 'もう一度';
   $('again').onclick = () => start(go ? nx : m.who);
   app.dataset.screen = 'end';
-  if (!two) {
-    if (save.best[m.who] === undefined || d > save.best[m.who]) save.best[m.who] = d;
-    store();
-    report(d, best);
-  }
+  if (save.best[m.who] === undefined || d > save.best[m.who]) save.best[m.who] = d;
+  store();
+  report(d, best);
 }
 async function report(d, best) {
   const text = [`ぜんぶ「か」のかるた`, `${nameOf()}と ${m.mine.length}対${m.theirs.length}（${d > 0 ? '勝ち' : d < 0 ? '負け' : 'ひきわけ'}）`, best && best.k <= upperOf(best.id) ? `「${letters(best.id).slice(0, best.k).join('')}」だけ聞いて1枚` : ''].filter(Boolean).join('\n');
@@ -499,17 +480,29 @@ function chooseWho() {
     const b = save.best[w];
     const note = b === undefined ? `${PEOPLE[w].cards}枚` : b > 0 ? `${b}枚差で勝ち` : b === 0 ? 'ひきわけ' : `${-b}枚差で負け`;
     return `<button class="pick${w === nx ? ' next' : ''}" data-who="${w}"><i>${face(w)}</i><b>${PEOPLE[w].name}</b><em>${note}</em><small>${PEOPLE[w].note}</small></button>`;
-  }).join('') + `<button class="pick" data-who="two"><i>${face('two')}</i><b>ふたりで</b><em>16枚</em><small>1台をまん中に置いて、となりの人と</small></button>`);
+  }).join('') + `<button class="pick" data-who="two"><i>${face('two')}</i><b>むかいあって</b><em>ふたり</em><small>1台をあいだに置いて。リードすると、自分のカードが裏返る</small></button>`);
 }
 const title = () => {
   still();
   run++;
   voice.pause();
+  mukai.stop();
   FirstHand.hide();
   phase = 'title';
   app.dataset.screen = 'title';
   $('goNote').textContent = `相手は${PEOPLE[upNext()].name}`;
 };
+const mukai = createMukai({
+  $, app, palm, slap, calm, readOut, nowT, unlock, title,
+  hush: () => run++,
+});
+function duel() {
+  still();
+  m = null;
+  phase = 'mukai';
+  mukai.open();
+}
+$('goTwo').addEventListener('click', duel);
 $('go').addEventListener('click', () => start(upNext()));
 $('goWho').addEventListener('click', chooseWho);
 $('other').addEventListener('click', chooseWho);
@@ -523,7 +516,7 @@ $('goPrint').addEventListener('click', () => {
 $('shut').addEventListener('click', hideSheet);
 $('sheet').addEventListener('click', (e) => {
   const who = e.target.closest('[data-who]')?.dataset.who;
-  if (who) (hideSheet(), start(who));
+  if (who) (hideSheet(), who === 'two' ? duel() : start(who));
   else if (e.target === $('sheet')) hideSheet();
 });
 $('board').addEventListener('pointerdown', (e) => {
@@ -550,6 +543,10 @@ addEventListener('keydown', (e) => {
 addEventListener('resize', layout);
 // 画面を閉じているあいだは、読まない。もどったら、同じ歌をはじめから
 document.addEventListener('visibilitychange', () => {
+  if (phase === 'mukai') {
+    if (document.hidden) voice.pause();
+    return mukai.away(document.hidden);
+  }
   if (document.hidden) {
     voice.pause();
     if (phase === 'read' || phase === 'ready') (still(), run++, (phase = 'away'));

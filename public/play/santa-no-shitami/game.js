@@ -180,7 +180,7 @@ function layout() {
   const tw = W + WALL * 2 + 4;
   const th = H + WALL * 2 + 4;
   const top = wide ? 8 : 50;
-  const foot = wide ? 0 : clamp(vh * 0.19, 118, 190);
+  const foot = wide ? 0 : clamp(vh * 0.19, 146, 190);
   const s = Math.min((wide ? vw * 0.62 : vw) / tw, (vh - top - foot - (wide ? 8 : 0)) / th);
   const left = wide ? Math.max(56, (vw - tw * s - 440) / 2) : (vw - tw * s) / 2;
   const y = wide ? (vh - th * s) / 2 : top + (vh - top - foot - th * s) * 0.5;
@@ -312,11 +312,16 @@ const SCRUB = calm ? 0.01 : 1.5;
 
 /* ---- おわり ---- */
 const quietly = () => (g.noise ? `音 ${g.hits.filter((h) => KINDS[h.kind].noise).length}回` : '音なし');
+/** なにで見つかったか。暗い中では、踏んだ物が見えないので、あとで言う。 */
+const loud = () => {
+  const h = g.hits.filter((x) => KINDS[x.kind].noise).at(-1);
+  return h ? CAUGHT.replace('\n', `（${h.step}歩めの ${KINDS[h.kind].name}）\n`) : CAUGHT;
+};
 function ending() {
   const won = g.over === 'done';
   const near = shave(g);
   $('endTitle').textContent = won ? `${g.steps}歩・${quietly()}` : '見つかった！';
-  $('endLine').textContent = won ? `${joyOf(house.id, g.noise)}\n${result(g, par, near, near && KINDS[near.kind].name)}` : CAUGHT;
+  $('endLine').textContent = won ? `${joyOf(house.id, g.noise)}\n${result(g, par, near, near && KINDS[near.kind].name)}` : loud();
   const on = mode.kind === 'round' && won && mode.i + 1 < HOUSES.length;
   $('next').textContent = !won ? '夕方から もう一度' : on ? 'つぎの 家へ' : 'べつの 家へ';
   $('again').textContent = won ? 'もう一度' : '家を えらぶ';

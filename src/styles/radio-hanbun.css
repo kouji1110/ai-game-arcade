@@ -178,6 +178,16 @@
     padding: 12px 12px 12px 26px;
   }
 
+  /* A phrase longer than its half once ran on under the torn edge. */
+  .half-calls .is-long {
+    display: inline-block;
+    text-wrap: balance;
+    white-space: normal;
+    word-break: auto-phrase;
+    --ph: 1;
+    overflow-wrap: anywhere;
+  }
+
   .half-two {
     grid-template-columns: minmax(0, 1fr);
   }

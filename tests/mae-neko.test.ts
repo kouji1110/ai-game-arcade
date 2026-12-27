@@ -233,6 +233,23 @@ describe('かいた絵の影', () => {
     expect(new Set(E.TOPICS).size).toBe(E.TOPICS.length);
     expect(E.TOPICS.some((w) => E.PEOPLE.some(([, name]) => name === w))).toBe(false);
   });
+  it('a topic somebody wrote never comes back to them, and one that was offered but not drawn is offered again', () => {
+    const written = [
+      { word: 'おじいちゃんのめがね', by: 0 },
+      { word: 'うちの炊飯器', by: 1 },
+      { word: 'とうふ', by: 1 },
+    ];
+    for (let i = 0; i < 40; i++) {
+      const three = E.offer({ written, used: new Set(['とうふ']), who: 0 });
+      expect(three).toHaveLength(3);
+      expect(new Set(three).size).toBe(3);
+      expect(three).toContain('うちの炊飯器');
+      expect(three).not.toContain('おじいちゃんのめがね');
+      expect(three).not.toContain('とうふ');
+    }
+    expect(E.cleanTopic('  パパの\n  くつ ')).toBe('パパの くつ');
+    expect(E.cleanTopic('あ'.repeat(30))).toHaveLength(E.LONGEST);
+  });
   it('early is worth two, and the drawer gets one when somebody is right', () => {
     expect(E.award([0, 0, 0], { who: 0, by: 1, right: true, turning: true })).toEqual([2, 1, 0]);
     expect(E.award([0, 0, 0], { who: 0, by: 1, right: true, turning: false })).toEqual([1, 1, 0]);

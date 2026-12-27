@@ -100,7 +100,7 @@ function shop(c, x, y, f, s) {
 }
 
 const wob = (t, k) => Math.sin(t * k);
-/** 1こま。v = { t: 絵の時計, pops, gusts, cursor, ids: 願いの番号 } */
+/** 1こま。v = { t: 絵の時計, pops, gusts, cursor, ids: 願いの番号, lit: 軽い物をしめしはじめた時 } */
 export function paint(c, g, v) {
   const t = g.t;
   for (const o of g.things) things[o.kind]?.(c, o, g, v);
@@ -170,6 +170,7 @@ export function paint(c, g, v) {
     c.globalAlpha = 1;
   }
   for (const a of v.aim ?? []) aim(c, g, a, v);
+  if (v.lit !== undefined && v.t - v.lit < 2.4) for (const it of g.items) ring(c, g, it, v.t - v.lit);
   for (const w of v.gusts ?? []) gust(c, w, v.t);
   if (v.cursor) cursor(c, v.cursor);
   const taken = [];
@@ -267,6 +268,19 @@ function gust(c, w, now) {
     ln(c, pts, 7, '#fff'); ln(c, pts, 3, C.ink);
   }
   c.globalAlpha = 1;
+}
+/** 風で動く物のしるし。朝のはじめと、風がなににも当たらなかったときに出る。 */
+function ring(c, g, it, age) {
+  const p = it.on && g.people.find((q) => q.id === it.on);
+  if (it.fly || it.burnt || p?.gone || p?.stair || p?.boarded) return;
+  const paper = it.kind === 'paper' || it.kind === 'news';
+  const kid = p && LOOKS[p.look]?.kid;
+  const x = p ? p.x + (paper ? p.face * 15 : 0) : it.x;
+  const y = GROUND[p ? p.tier : it.tier] - (!p ? 10 : paper ? 42 : it.kind === 'scarf' ? 42 : kid ? 58 : 76);
+  const r = 17 + Math.sin(age * 8) * 2.5;
+  c.save(); c.globalAlpha = Math.min(1, (2.4 - age) * 3);
+  for (const [col, w] of [[C.ink, 8], [C.gold, 4]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.stroke(); }
+  c.restore();
 }
 function cursor(c, u) {
   const y = GROUND[u.tier] - 40;

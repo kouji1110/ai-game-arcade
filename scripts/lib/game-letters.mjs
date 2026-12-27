@@ -86,7 +86,7 @@ export const GAME_LETTERS = [
   { slug: 'kinou-no-jibun', file: 'dela', font: 'dela-gothic-one', weight: 400, more: '0123456789＋−〜×✕½？半分あした＝→' },
   { slug: 'hiza-neko', file: 'omori', font: 'dela-gothic-one', weight: 400, more: said('hiza-neko', ['index.html', 'game.js', 'logic.js', 'stages.js']) + 'Z' },
   { slug: 'zenbu-ka', file: 'boku', font: 'yuji-boku', weight: 400, more: 'いうえかがきくけこさすせぞただちっつてとなにねのはひびぴぽまみむめもらりるれをんー' },
-  { slug: 'zenbu-ka', file: 'toku', font: 'kaisei-tokumin', weight: 800, more: ' 0123456789DFP、あいうえおかがきぎくぐけげこさしじすずせそただちっつづてでとどなにぬねのはばひびぴふぶへぼまみむめもゃゅゆょよらりるれろわをんオカスツナピホマミメモレー一上中乗人今何傘先円出切列初刷前勝十印右合図地場夜大守宝寝工左差度待思所手方日来枚橋止残気池町画留目相知空立答絵緑耳聞落葉行見言読負買起足跳追遊部長雪青面音顔駅' },
+  { slug: 'zenbu-ka', file: 'toku', font: 'kaisei-tokumin', weight: 800, more: ' 0123456789DFP、あいうえおかがきぎくぐけげこさしじすずせそただちっつづてでとどなにぬねのはばひびぴふぶへぼまみむめもゃゅゆょよらりるれろわをんオカスツナピホマミメモレー一上中乗人今何傘先円出切列初刷前勝十印右合図地場夜大守宝寝工左差度待思所手方日来枚橋止残気池町画留目相知空立答絵緑耳聞落葉行見言読負買起足跳追遊部長雪青面音顔駅' + said('zenbu-ka', ['mukai.js']) },
   { slug: 'kono-ashi', file: 'ami', font: 'dotgothic16', weight: 400, more: said('kono-ashi', ['index.html', 'game.js', 'words.js', 'days.js']) },
   { slug: 'oriru-eki', file: 'eki', font: 'm-plus-1', weight: 900, more: said('oriru-eki', ['index.html', 'game.js', 'logic.js', 'words.js', 'train.js', 'people.js', 'saturday.js', 'nap.js']) },
   { slug: 'ippo-juunen', file: 'kaisei', font: 'kaisei-tokumin', weight: 800, more: said('ippo-juunen', ['index.html', 'game.js', 'words.js']) + '+' },

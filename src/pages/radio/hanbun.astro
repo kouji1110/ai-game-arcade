@@ -45,8 +45,8 @@ const voices = [...new Set(CALLS.flatMap((c) => [CAST[c.voices.a].credit, CAST[c
         {CALLS.map((c, i) => (
           <li>
             <button type="button" data-half-call={i}>
-              <span class="half-a"><span>{phrases(c.bait.a).map((p) => <span class="nw">{p}</span>)}</span></span>
-              <span class="half-b"><span>{phrases(c.bait.b).map((p) => <span class="nw">{p}</span>)}</span></span>
+              <span class="half-a"><span>{phrases(c.bait.a).map((p) => <span class:list={['nw', { 'is-long': p.length > 10 }]}>{p}</span>)}</span></span>
+              <span class="half-b"><span>{phrases(c.bait.b).map((p) => <span class:list={['nw', { 'is-long': p.length > 10 }]}>{p}</span>)}</span></span>
               <span class="half-foot"><b class="num">{i + 1}</b><span data-half-truth>まだ聞いていません</span></span>
             </button>
           </li>

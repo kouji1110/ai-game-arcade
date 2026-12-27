@@ -107,6 +107,46 @@ a.btn { display: grid; place-items: center; text-align: center; text-decoration:
 [data-wide] .side { font-size: 13px; gap: 5px; }
 @media (max-width: 1000px) { [data-wide] #theirName, [data-wide] #me span { display: none; } }
 
+/* むかいあって: 上半分は、むこうの人のために、さかさま */
+#mukai { display: none; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, var(--mat) 0 3px, var(--mat2) 3px 6px); padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); touch-action: none; }
+#app[data-screen='mukai'] #mukai { display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+.m-side { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+.m-side[data-side='1'] { transform: rotate(180deg); }
+.m-line { order: -1; display: grid; grid-template-columns: 58px minmax(0, 1fr) 58px; align-items: center; height: clamp(62px, 10vh, 104px); background: var(--paper); border-top: 2px solid var(--red); text-align: center; --ph: 0; word-break: normal; }
+.m-line p { margin: 0; white-space: nowrap; }
+.m-point { font: 800 36px/1 'Toku', serif; }
+.m-up { height: 1.2em; font: 400 clamp(28px, 4.6vh, 50px)/1.2 'Boku', serif; -webkit-text-stroke: 0.035em currentColor; }
+.m-up b { font-weight: 400; background: var(--yellow); }
+.m-low { height: 1.3em; font: 800 clamp(16px, 2.5vh, 26px)/1.2 'Toku', serif; }
+#mHome { position: absolute; z-index: 4; right: 5px; top: 50%; translate: 0 -50%; border-radius: 50%; background: var(--ink); color: var(--paper); }
+.m-half { position: relative; min-height: 0; display: grid; place-items: center; }
+.m-cards { display: grid; grid-template-columns: repeat(var(--cols, 4), var(--w, 80px)); gap: var(--gap, 6px); }
+.m-card { position: relative; width: var(--w, 80px); aspect-ratio: 120 / 168; touch-action: none; perspective: 600px; }
+.m-flip { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 0.35s; }
+.m-flip > * { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.m-flip svg { display: block; width: 100%; height: 100%; border: 2.500px solid var(--ink); border-radius: 6px; background: var(--paper); }
+.m-flip .ura, .m-card.is-down .m-flip { transform: rotateY(180deg); }
+.m-card.is-gone { visibility: hidden; }
+.m-card.is-this { z-index: 3; }
+.m-card.is-this .m-face svg { outline: 6px solid #ffe14d; }
+.m-card.is-no { animation: no 0.32s; }
+.m-card kbd { display: none; }
+[data-keys] .m-card kbd { position: absolute; left: 50%; bottom: -8px; translate: -50% 0; display: grid; place-items: center; min-width: 30px; height: 28px; border-radius: 6px; background: var(--ink); color: var(--paper); font: 700 16px/1 system-ui, sans-serif; }
+.m-palm { position: absolute; z-index: 4; left: 8%; top: 18%; width: 84%; pointer-events: none; }
+.m-palm svg { width: 100%; display: block; }
+.m-note { position: absolute; z-index: 5; left: 50%; bottom: 4px; translate: -50% 0; max-width: 94%; margin: 0; padding: 8px 18px; border-radius: 8px; background: var(--ink); color: var(--paper); font: 800 22px/1.3 'Toku', serif; white-space: nowrap; pointer-events: none; opacity: 0; }
+.m-note.is-on { animation: m-note 2s both; }
+@keyframes m-note { 0% { opacity: 0; } 8%, 80% { opacity: 1; } 100% { opacity: 0; } }
+.m-gate { position: absolute; z-index: 6; inset: 0; display: grid; align-content: center; justify-items: center; gap: 12px; padding: 12px 20px; background: rgba(28, 26, 34, 0.86); color: var(--paper); text-align: center; }
+.m-gate h2 { margin: 0; font: 800 clamp(26px, 5vh, 44px)/1.2 'Toku', serif; }
+.m-gate p { margin: 0; font-size: 15px; line-height: 1.6; font-weight: 600; text-wrap: balance; }
+.m-gate .btn { flex: none; min-width: 220px; }
+/* マウスのパソコン: 左の人と右の人 */
+#app[data-screen='mukai'] #mukai[data-keys] { grid-template: minmax(0, 1fr) / 1fr 1fr; }
+#mukai[data-keys] .m-side[data-side='1'] { transform: none; border-right: 4px solid var(--ink); }
+#mukai[data-keys] #mHome { top: auto; bottom: 10px; left: 50%; right: auto; translate: -50% 0; z-index: 7; }
+@media (max-height: 520px) { .m-gate { gap: 6px; } .m-gate p { font-size: 13px; line-height: 1.4; } .m-gate .btn { min-height: 44px; } }
+
 /* はじめの画面のボタン: かるたのふだ */
 #title.poster {
   --btn: #fbf3e0;

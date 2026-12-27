@@ -1,6 +1,6 @@
 // 絵で作る: the drawing pad, and 「みんなで」, where two secret drawings become one piece of wood and everybody guesses its shadows.
 import { blockOf } from './moji.js';
-import { blank, fill, inkOf, LEAST, PEOPLE, roundsFor, rowsOf, SIDE, SPIN, stroke, threeOf, winners, award, yawAt } from './e.js';
+import { blank, fill, inkOf, LEAST, cleanTopic, LONGEST, offer, OWN, PEOPLE, roundsFor, rowsOf, SIDE, SPIN, stroke, threeOf, winners, award, yawAt } from './e.js';
 import { PICTURES } from './pictures.js';
 
 const DRAW = 45;
@@ -11,6 +11,8 @@ const seedOf = (pads) => [...pads[0], ...pads[1]].reduce((n, v, i) => (v ? (n * 
 const path = (rows) => rows.map((r, y) => [...r].map((c, x) => (c === '#' ? `M${x} ${y}h1.04v1.04h-1.04z` : '')).join('')).join('');
 const pic = (rows, name = '') => `<svg viewBox="-1 -1 ${rows[0].length + 2} ${rows.length + 2}" ${name ? `role="img" aria-label="${name}"` : 'aria-hidden="true"'}><path d="${path(rows)}"/></svg>`;
 const face = (i) => pic(PICTURES[PEOPLE[i][0]].rows);
+/** What somebody typed goes into the page only through here. */
+const esc = (t) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const nameOf = (i) => PEOPLE[i][1];
 
 export function createE({ $, view, play, go, say, calm, show, look, done, home }) {
@@ -176,11 +178,59 @@ export function createE({ $, view, play, go, say, calm, show, look, done, home }
     for (const b of box.querySelectorAll('[data-n]')) b.addEventListener('click', () => people(Number(b.dataset.n)));
   };
   function people(n) {
-    party = { n, rounds: roundsFor(n), at: 0, points: Array(n).fill(0), used: new Set(), works: [], now: null };
+    party = { n, rounds: roundsFor(n), at: 0, points: Array(n).fill(0), used: new Set(), written: [], works: [], now: null };
     page(
       `<p class="k-ask">だれがどの影か決めます</p>
       <div class="k-faces">${Array.from({ length: n }, (_, i) => `<div>${face(i)}<b>${nameOf(i)}の人</b></div>`).join('')}</div>
       <p class="k-note">${party.rounds.length}回あります。だいたい${Math.round((party.rounds.length * 130) / 60)}分です。</p>
+      <div class="row"><button class="btn" data-do="own">お題も自分たちで</button><button class="btn main" data-do="go">はじめる</button></div>`,
+      { go: round, own: write },
+    );
+  }
+  /** お題を自分たちで: スマホを回して、1人ずつこっそり書く。書いた人には、そのお題は回らない。 */
+  async function write() {
+    const game = party;
+    const tips = ['家にあるもの', 'この中のだれかの持ち物', 'きょう見たもの'];
+    for (let who = 0; who < game.n; who++) {
+      await new Promise((me) =>
+        page(
+          `<div class="k-hand">${face(who)}<h2>${nameOf(who)}の人へ</h2><p>スマホをわたしてください。<br />ほかの人は見ないで。</p></div>
+          <div class="row"><button class="btn main" data-do="me">${nameOf(who)}の人です</button></div>`,
+          { me },
+        ),
+      );
+      if (party !== game) return;
+      play('pick');
+      await new Promise((next) => {
+        page(
+          `<form class="k-write"><p class="k-ask">かかせたいものは？<br /><small>影だけで当てるので、形のあるものを。1つでもいい</small></p>
+          ${tips.map((t, i) => `<input type="text" maxlength="${LONGEST}" autocomplete="off" spellcheck="false" enterkeyhint="${i < OWN - 1 ? 'next' : 'done'}" placeholder="${t}" aria-label="お題${i + 1}" />`).join('')}
+          <p class="k-say" role="status" aria-live="polite"></p>
+          <button class="btn main">書けた</button></form>`,
+        );
+        const form = box.querySelector('form');
+        const all = [...form.querySelectorAll('input')];
+        all[0].focus({ preventScroll: true });
+        form.addEventListener('submit', (ev) => {
+          ev.preventDefault();
+          const empty = all[all.indexOf(document.activeElement) + 1];
+          if (all.includes(document.activeElement) && empty && !empty.value && document.activeElement.value) return empty.focus();
+          const words = all.map((x) => cleanTopic(x.value)).filter(Boolean);
+          if (!words.length) {
+            play('no');
+            form.querySelector('.k-say').textContent = '1つは書いてください';
+            return;
+          }
+          // 前の人と同じ言葉でも、だまって受けとる（言うと、前の人のお題が分かってしまう）
+          for (const word of words) if (!game.written.some((w) => w.word === word)) game.written.push({ word, by: who });
+          document.activeElement?.blur();
+          next();
+        });
+      });
+      if (party !== game) return;
+    }
+    page(
+      `<div class="k-hand"><h2>そろいました</h2><p>だれのお題が、だれに回るかは、<br />お楽しみ。</p></div>
       <div class="row"><button class="btn main" data-do="go">はじめる</button></div>`,
       { go: round },
     );
@@ -193,7 +243,7 @@ export function createE({ $, view, play, go, say, calm, show, look, done, home }
     for (const side of [0, 1]) {
       const word = await topic(pair[side], side);
       if (party !== game) return;
-      const cells = await pad({ what: `<b>${word}</b>をかく`, side, limit: DRAW });
+      const cells = await pad({ what: `<b>${esc(word)}</b><span class="nb">をかく</span>`, side, limit: DRAW });
       if (party !== game) return;
       now.words.push(word);
       now.pads.push(cells);
@@ -206,7 +256,8 @@ export function createE({ $, view, play, go, say, calm, show, look, done, home }
   }
   const topic = (who, side) =>
     new Promise((ready) => {
-      const three = threeOf(party.used);
+      const mine = party.written.length > 0;
+      const three = mine ? offer({ written: party.written, used: party.used, who }) : threeOf(party.used);
       page(
         `<div class="k-hand">${face(who)}<h2>${nameOf(who)}の人へ</h2><p>スマホをわたしてください。<br />ほかの人は見ないで。</p></div>
         <div class="row"><button class="btn main" data-do="me">${nameOf(who)}の人です</button></div>`,
@@ -215,9 +266,14 @@ export function createE({ $, view, play, go, say, calm, show, look, done, home }
             play('pick');
             page(
               `<p class="k-ask">どれをかく？<br /><small>${side ? '右' : '左'}の壁の影になります。${DRAW}秒でかきます</small></p>
-              <div class="k-topics">${three.map((w) => `<button class="btn" data-word="${w}">${w}</button>`).join('')}</div>`,
+              <div class="k-topics">${three.map((w) => `<button class="btn" data-word>${esc(w)}</button>`).join('')}</div>`,
             );
-            for (const b of box.querySelectorAll('[data-word]')) b.addEventListener('click', () => ready(b.dataset.word));
+            box.querySelectorAll('[data-word]').forEach((b, i) =>
+              b.addEventListener('click', () => {
+                party.used.add(three[i]);
+                ready(three[i]);
+              }),
+            );
           },
         },
       );
@@ -299,7 +355,7 @@ export function createE({ $, view, play, go, say, calm, show, look, done, home }
     const by = now.pair[k];
     html(
       body,
-      `<p class="a-word">${sideName(k)}の影は「${now.words[k]}」</p><p class="a-ask">かいたのは、${nameOf(by)}の人。${nameOf(who)}の人は当たってた？</p>
+      `<p class="a-word">${sideName(k)}の影は「${esc(now.words[k])}」</p><p class="a-ask">かいたのは、${nameOf(by)}の人。${nameOf(who)}の人は当たってた？</p>
       <div class="row"><button class="btn" data-do="no">はずれ</button><button class="btn main" data-do="yes">当たり</button></div>`,
       { yes: () => settle(true), no: () => settle(false) },
     );
@@ -325,7 +381,11 @@ export function createE({ $, view, play, go, say, calm, show, look, done, home }
     show(now.sculpture, 0);
     if (who === null) play('done');
     const last = party.at >= party.rounds.length;
-    const credit = (k) => `<div><b>「${now.words[k]}」</b><small>${nameOf(now.pair[k])}の人がかいて、${now.got[k] === null ? 'だれも当たらず' : `${nameOf(now.got[k])}の人が当てた`}</small></div>`;
+    const from = (k) => {
+      const by = party.written.find((w) => w.word === now.words[k])?.by;
+      return by === undefined ? '' : `お題は${nameOf(by)}の人。`;
+    };
+    const credit = (k) => `<div><b>「${esc(now.words[k])}」</b><small>${from(k)}${nameOf(now.pair[k])}の人がかいて、${now.got[k] === null ? 'だれも当たらず' : `${nameOf(now.got[k])}の人が当てた`}</small></div>`;
     html(
       body,
       `<div class="a-both">${credit(0)}${credit(1)}</div><p class="a-points">${party.points.map((p, i) => `<span>${face(i)}${p}</span>`).join('')}</p>
@@ -344,7 +404,7 @@ export function createE({ $, view, play, go, say, calm, show, look, done, home }
       `<div class="k-end"><h2>${top.length === n ? 'みんな同じ点' : `${top.map((i) => `${nameOf(i)}の人`).join('と')}の勝ち`}</h2>
       <ul class="k-points">${points.map((p, i) => ({ p, i })).sort((a, b) => b.p - a.p).map(({ p, i }) => `<li>${face(i)}<b>${p}点</b></li>`).join('')}</ul>
       <p class="k-ask">できた木</p>
-      <div class="k-shelf">${works.map((w, k) => `<button data-work="${k}" aria-label="${w.words.join('と')}の木を見る"><span>${pic(w.rows[0])}${pic(w.rows[1])}</span><b>${w.words[0]}と${w.words[1]}</b><small>${w.got.filter((x) => x !== null).length ? '' : 'だれも当たらず。'}見る・送る</small></button>`).join('')}</div>
+      <div class="k-shelf">${works.map((w, k) => `<button data-work="${k}" aria-label="${esc(w.words.join('と'))}の木を見る"><span>${pic(w.rows[0])}${pic(w.rows[1])}</span><b>${esc(w.words.join('と'))}</b><small>${w.got.filter((x) => x !== null).length ? '' : 'だれも当たらず。'}見る・送る</small></button>`).join('')}</div>
       <div class="row"><button class="btn" data-do="home">おわる</button><button class="btn main" data-do="again">もう1回</button></div></div>`,
       { home, again: () => people(n) },
     );
@@ -363,7 +423,7 @@ export function createE({ $, view, play, go, say, calm, show, look, done, home }
   /** とちゅうでやめるときは、2回押す。 */
   let asked = 0;
   e.mayLeave = () => {
-    if (!party || party.at >= party.rounds.length || (!party.works.length && !party.used.size) || Date.now() - asked < 4000) return true;
+    if (!party || party.at >= party.rounds.length || (!party.works.length && !party.used.size && !party.written.length) || Date.now() - asked < 4000) return true;
     asked = Date.now();
     $('name').textContent = 'もう1度押すと、やめます';
     return false;

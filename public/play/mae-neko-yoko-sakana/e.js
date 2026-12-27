@@ -111,6 +111,22 @@ export function threeOf(used, rnd = Math.random) {
   return out;
 }
 
+/** What the people wrote themselves: each word once, short, never one of the shadows the people are called after. */
+export const OWN = 3;
+export const LONGEST = 12;
+export const cleanTopic = (t) => String(t ?? '').normalize('NFC').replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, LONGEST);
+/**
+ * Three topics for the one who draws: up to two of `written` ({ word, by }), never one of their own (drawn by lot);
+ * the rest from the list. What is not chosen goes back, so nobody's word is lost by being offered.
+ */
+export function offer({ written, used, who }, rnd = Math.random) {
+  const free = written.filter((w) => w.by !== who && !used.has(w.word));
+  const own = [];
+  while (own.length < 2 && free.length) own.push(free.splice(Math.floor(rnd() * free.length), 1)[0].word);
+  const more = threeOf(new Set([...used, ...written.map((w) => w.word)]), rnd).slice(0, 3 - own.length);
+  return [...own, ...more];
+}
+
 /** How long the shadows take to come together, in seconds, and from how far: half a quarter turn. Further round, the walls would show the two drawings changed over. */
 export const SPIN = 17;
 export const FAR = -Math.PI / 4;

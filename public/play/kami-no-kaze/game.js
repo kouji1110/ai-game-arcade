@@ -55,6 +55,7 @@ let acc = 0;
 let heard = 0;
 let pops = [];
 let gusts = [];
+let lit = -9; // 軽い物に、しるしを出しはじめた時
 let cursor = null;
 let taught = read(`${SLUG}:rules`) === true;
 let lost = 0;
@@ -82,7 +83,7 @@ function draw() {
   const ids = {};
   g.stage.wishes.forEach((w, i) => (ids[w.by] = i + 1));
   const aim = mode !== 'run' || demo ? [] : drag?.dir ? [{ ...drag, x: Math.max(0, Math.min(W, drag.x)) }] : cursor ? [-1, 1].map((dir) => ({ ...cursor, dir })) : [];
-  paint(c, g, { t: now, pops, gusts, cursor, ids, aim });
+  paint(c, g, { t: now, pops, gusts, cursor, ids, aim, lit });
 }
 
 function open(i, { at = null, winds = [], show = false } = {}) {
@@ -97,6 +98,7 @@ function open(i, { at = null, winds = [], show = false } = {}) {
   heard = g.log.length;
   pops = [];
   gusts = [];
+  lit = now;
   lost = 0;
   acc = 0;
   mode = 'run';
@@ -163,7 +165,7 @@ function wind(tier, x, dir) {
   sfx.wind();
   const hit = reach(g, tier, x, dir);
   // 軽い物がなければ、5円はとらない
-  if (!hit.items.length && !hit.things.length) return tell('軽い物がないので、5円は返します');
+  if (!hit.items.length && !hit.things.length) return ((lit = now), tell(g.items.some((i) => !i.burnt) ? '軽い物は、そこ。5円は返します' : '軽い物がないので、5円は返します'));
   blow(g, tier, x, dir, free);
   FirstHand.hide();
   speed(false);

@@ -20,8 +20,9 @@
         <div class="poster-menu">
           <button class="poster-btn main" id="go"><b>はじめる</b><span id="goNote"></span></button>
           <div class="poster-row">
-            <button class="poster-link" id="goWho">相手をえらぶ</button>
-            <button class="poster-link" id="goPrint">印刷して遊ぶ</button>
+            <button class="poster-link" id="goTwo">ふたりで</button>
+            <button class="poster-link" id="goWho">相手</button>
+            <button class="poster-link" id="goPrint">印刷</button>
             <button class="poster-link" id="goHelp">遊び方</button>
           </div>
         </div>
@@ -37,6 +38,18 @@
         <section id="slip" aria-live="off"><div id="upper"></div><div id="lower"></div></section>
         <section id="board" aria-label="場のカード"></section>
         <footer id="foot"><p id="say" aria-live="polite"></p><div id="acts"></div></footer>
+      </main>
+
+      <main id="mukai" aria-label="むかいあって">
+        <section class="m-side" data-side="1">
+          <div class="m-half"><div class="m-cards"></div><p class="m-note" aria-hidden="true"></p><div class="m-gate" hidden></div></div>
+          <div class="m-line"><b class="m-point">0</b><div><p class="m-up"></p><p class="m-low"></p></div></div>
+        </section>
+        <button class="icon" id="mHome" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500" /></svg></button>
+        <section class="m-side" data-side="0">
+          <div class="m-half"><div class="m-cards"></div><p class="m-note" aria-hidden="true"></p><div class="m-gate" hidden></div></div>
+          <div class="m-line"><b class="m-point">0</b><div><p class="m-up"></p><p class="m-low"></p></div></div>
+        </section>
       </main>
 
       <section id="end" aria-label="結果">

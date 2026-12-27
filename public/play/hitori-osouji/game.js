@@ -624,7 +624,36 @@ addEventListener('pointerup', () => {
 });
 addEventListener('pointercancel', () => (drag = null));
 $('undo').addEventListener('click', undo);
-$('wait').addEventListener('click', () => act('W'));
+// 「待つ」は押しつづけられる: 9回つづけて押すのは、作業だった（試した人の声）
+let waits = 0;
+{
+  const b = $('wait');
+  let hold = 0;
+  let held = false;
+  const stop = () => {
+    clearInterval(hold);
+    hold = 0;
+  };
+  b.addEventListener('pointerdown', (e) => {
+    if (e.button || mode !== 'walk') return;
+    held = false;
+    stop();
+    const from = performance.now();
+    hold = setInterval(() => {
+      if (mode !== 'walk' || cur.length >= R.steps) return stop();
+      if (performance.now() - from < 350 || anim) return;
+      held = true;
+      act('W');
+    }, 30);
+  });
+  for (const t of ['pointerup', 'pointercancel', 'blur']) addEventListener(t, stop);
+  b.addEventListener('contextmenu', (e) => e.preventDefault());
+  b.addEventListener('click', () => {
+    if (held) return void (held = false);
+    act('W');
+    if (++waits === 3) say('押しつづけると、つづけて待ちます。');
+  });
+}
 $('next').addEventListener('click', handOver);
 $('home').addEventListener('click', () => title());
 $('roomsBack').addEventListener('click', () => title());

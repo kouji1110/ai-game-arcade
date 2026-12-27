@@ -176,6 +176,8 @@ button {
   -webkit-text-stroke: 0.5px currentColor;
   color: var(--cream);
 }
+/* 小さいスマホ: 2行になると、下が切れた */
+@media (max-width: 385px) { .btn { padding: 4px 8px; font-size: 17px; } }
 .btn.main {
   border-color: var(--red);
   background: var(--red);

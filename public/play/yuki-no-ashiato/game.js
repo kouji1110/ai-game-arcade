@@ -412,6 +412,8 @@ function lookAt(e) {
   loupe = { x: clamp((e.clientX - b.left) / yscale, 0, W), y: clamp((e.clientY - b.top) / yscale, 0, H), lift: e.pointerType !== 'mouse' };
   draw();
 }
+let touchedAt = 0;
+let tapped = false;
 yard.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   wake();
@@ -419,6 +421,8 @@ yard.addEventListener('pointerdown', (e) => {
   try {
     yard.setPointerCapture(e.pointerId);
   } catch (err) {}
+  touchedAt = performance.now();
+  tapped = false;
   lookAt(e);
 });
 yard.addEventListener('pointermove', (e) => {
@@ -427,6 +431,11 @@ yard.addEventListener('pointermove', (e) => {
 for (const type of ['pointerup', 'pointercancel', 'pointerleave'])
   yard.addEventListener(type, (e) => {
     if (type === 'pointerup' && e.pointerType === 'mouse') return;
+    // 軽く押しただけなら、つぎに触るまで出しておく（押したのに何も出ない、と言われた）
+    if (e.pointerType !== 'mouse') {
+      if (type === 'pointerup') tapped = performance.now() - touchedAt < 350;
+      if (tapped) return;
+    }
     loupe = null;
     draw();
   });
