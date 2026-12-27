@@ -8,8 +8,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import RecordBadge from '../../components/RecordBadge.astro';
 import NoteForm from '../../components/NoteForm.astro';
 import NextPicks from '../../components/NextPicks.astro';
+import TomoBoard from '../../components/TomoBoard.astro';
 import RubyTitle from '../../components/RubyTitle.astro';
 import { DAILY_FACES } from '../../lib/daily';
+import { CUPS } from '../../lib/chousen';
 import { WISHES } from '../../lib/album';
 import { firstSentence, publishedGames, tagLabel } from '../../lib/games';
 import { gamesPath, joinBase, playPath, tagPath, thumbnailPath } from '../../lib/paths';
@@ -53,6 +55,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
 ---
 
 <BaseLayout title={title} description={description} image={ogImage}>
+  {game.id in CUPS && <TomoBoard slug={game.id} />}
   <div class="stage" id="stage">
   <div class="player" id="player" data-wide={String(isWide)} data-fill={fill ? 'true' : undefined} data-zoom={zoom ? 'true' : undefined} style={`view-transition-name: game-${game.id}; --ar: ${w} / ${h}; --arw: ${w}; --arh: ${h}`}>
     {/* Phones and tablets: a picture and a button. The game opens over the whole screen,
@@ -73,6 +76,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       <div class="play-bar">
         <button type="button" id="play-close"><span aria-hidden="true">←</span> とじる</button>
         <span class="play-bar-title">{title}</span>
+        {game.id in CUPS && <span class="play-bar-tomo" data-tomo-mini hidden></span>}
         <span class="play-bar-here" data-here-mini hidden></span>
         <button type="button" class="play-send" id="play-send" hidden>結果を送る</button>
       </div>
@@ -181,6 +185,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
 
 <script>
   import { onPage } from '../../lib/page-life';
+  import { tomoBoard } from '../../scripts/game-tomo';
   import { shutOutside } from '../../lib/modal';
   import { parseRecord, recordKey } from '../../lib/records';
   import { parseResultImage, parseResultMessage, startsNextRound, shareBody, shareLabel, sharePreview, shareText } from '../../lib/share';
@@ -393,8 +398,15 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
     const solvedEl = document.querySelector<HTMLElement>('[data-solved-note]');
     let solvedTimer: ReturnType<typeof setTimeout> | undefined;
     signal.addEventListener('abort', () => clearTimeout(solvedTimer));
-    const showSolved = (text: string) => {
-      if (!solvedEl || !text) return;
+    /** Until when the verdict on a dare has the line to itself. */
+    let quietUntil = 0;
+    const showSolved = (text: string, first = false) => {
+      if (!solvedEl || !text || (!first && performance.now() < quietUntil)) return;
+      if (first) {
+        quietUntil = performance.now() + 9000;
+        // On a phone it would lie on the button that sends the answer, and the bar says it already.
+        if (touchMode.matches) return;
+      }
       solvedEl.textContent = text;
       solvedEl.hidden = false;
       solvedEl.classList.remove('solved-out');
@@ -444,14 +456,25 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
         return null;
       }
     };
+    const tomo = tomoBoard(shareSlug);
     const shareInput = () => ({ title: shareTitle, url: location.origin + location.pathname, result: lastResult, record: currentRecord() });
+    /** What goes out: the round with its dare, and the address that carries the number. The picture prints the plain one. */
+    const letterInput = () => {
+      const input = shareInput();
+      const letter = lastResult ? tomo.letter() : null;
+      if (!letter) return input;
+      // An answer is short: what was got, and how it stands beside the friend's.
+      const got = tomo.reply?.hidden === false ? lastResult!.split('\n').slice(0, 2).join('\n') : lastResult;
+      return { ...input, url: input.url + letter.hash, result: `${got}\n${letter.line}` };
+    };
     const shareSheet = () => !!navigator.share && matchMedia('(pointer: coarse)').matches;
     const sharePreviewEl = document.getElementById('share-preview');
     const cardBtn = document.getElementById('card-btn') as HTMLButtonElement | null;
     const refreshShare = () => {
       if (!shareBtn) return;
-      const body = shareBody(shareInput());
-      shareBtn.hidden = !body;
+      const body = shareBody(letterInput());
+      // An answer to a friend has its own button on the board.
+      shareBtn.hidden = !body || tomo.reply?.hidden === false;
       if (cardBtn) {
         cardBtn.hidden = !body;
         cardBtn.textContent = shareSheet() ? '画像で送る' : '画像にする';
@@ -497,7 +520,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       }
     };
     const sendText = async () => {
-      const input = shareInput();
+      const input = letterInput();
       const body = shareBody(input);
       const text = shareText(input);
       if (!body || !text) return;
@@ -513,6 +536,13 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       say((await copy(text)) ? 'コピーしました。貼りつけて送れます' : 'コピーできませんでした');
     };
     shareBtn?.addEventListener('click', () => void sendText());
+    tomo.reply?.addEventListener('click', async () => {
+      await sendText();
+      if (shareSheet() || !shareNote?.textContent) return;
+      // Said on the button too: the line for it stands further down.
+      tomo.reply!.textContent = shareNote.textContent;
+      setTimeout(() => (tomo.reply!.textContent = '返事を送る'), 2600);
+    });
     // 画像にする: the same text drawn as one picture with the game's own art (src/lib/share-card.ts).
     const loadImage = (src: string) =>
       new Promise<HTMLImageElement | null>((resolve) => {
@@ -550,7 +580,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       // Phones: hand the picture to the share sheet. Elsewhere: save it.
       if (shareSheet() && navigator.canShare?.({ files: [file] })) {
         try {
-          await navigator.share({ files: [file], text: shareInput().url });
+          await navigator.share({ files: [file], text: letterInput().url });
           return;
         } catch (error) {
           if ((error as DOMException)?.name === 'AbortError') return;
@@ -641,6 +671,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       const head = document.querySelector('.game-head');
       if (picks && head && head.nextElementSibling !== picks) head.after(picks);
       document.querySelector('.game-title')?.after(...document.querySelectorAll('[data-day-line], [data-day-week], [data-album-line]'));
+      if (touchMode.matches && tomo.dare && tomo.root) document.querySelector('.game-title')?.after(tomo.root);
     };
     /** あなたの部屋 hangs what was played here. */
     const markPlayed = () => {
@@ -710,7 +741,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
     const slug = location.pathname.split('/').filter(Boolean).at(-1) ?? '';
     /** From 「今日の1問」: its button is pressed as soon as the game is there. */
     const forToday = location.hash === DAILY_HASH;
-    if (forToday)
+    if (forToday || tomo.today)
       iframe?.addEventListener('load', () => {
         layer?.classList.add('is-beginning');
         requestAnimationFrame(() => {
@@ -720,7 +751,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       }, { once: true });
     const beginAtOnce = () => {
       // A game for two or more asks on its poster who is playing.
-      if (!iframe || !layer || layer.dataset.asks !== undefined || iframe.getAttribute('src') || (location.hash.length > 1 && location.hash !== START_HASH)) return;
+      if (!iframe || !layer || layer.dataset.asks !== undefined || iframe.getAttribute('src') || (location.hash.length > 1 && location.hash !== START_HASH && (!tomo.begins || !!tomo.dare?.date))) return;
       try {
         if (!isNewTo(slug, Object.keys(localStorage))) return;
       } catch {
@@ -757,7 +788,8 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
     };
     // A link that carries something for the game (#…, e.g. a friend's egg): load it now, so that
     // it can say on the cover what came before 「遊ぶ」 is pressed.
-    if (location.hash.length > 20) loadGame();
+    if (location.hash.length > 20 && !tomo.dare) loadGame();
+    if (tomo.dare) cover?.querySelector('[data-play-label]')?.replaceChildren('受けて立つ');
     cover?.addEventListener('click', (event) => {
       event.preventDefault();
       openGame();
@@ -869,6 +901,9 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       if (!text) return;
       lastResult = text;
       lastImage = parseResultImage(event.data);
+      const verdict = tomo.round(event.data);
+      if (verdict) showSolved(verdict.say, true);
+      if (playSend) playSend.textContent = verdict ? '返事を送る' : tomo.letter() ? '挑戦状を送る' : '結果を送る';
       refreshShare();
       keepDay(event.data);
       markPlayed();

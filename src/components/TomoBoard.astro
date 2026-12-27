@@ -1,0 +1,26 @@
+---
+/**
+ * 挑戦状 (src/lib/chousen.ts): the scoreboard of a table-tennis hall above the game, for somebody who came by a
+ * friend's link. Their own plate is blank until their round is over. Hidden for everybody else.
+ */
+interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
+---
+
+<section class="tomo" data-tomo={slug} aria-label="友だちからの挑戦状" hidden>
+  <div class="tomo-board" aria-hidden="true">
+    <span class="tomo-side"><small>友だち</small><b class="tomo-plate" data-tomo-theirs></b></span>
+    <span class="tomo-side"><small>あなた</small><b class="tomo-plate is-blank" data-tomo-mine></b></span>
+  </div>
+  <div class="tomo-words">
+    <p class="tomo-say" data-tomo-say role="status"></p>
+    <p class="tomo-more" data-tomo-more></p>
+  </div>
+  <button type="button" class="btn btn-hi tomo-reply" data-tomo-reply hidden>返事を送る</button>
+</section>
+
+<style is:global>
+  @import '../styles/game-tomo.css';
+</style>

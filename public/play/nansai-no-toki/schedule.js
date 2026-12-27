@@ -20,7 +20,7 @@ window.NANSAI_SCHEDULE = [
   {"day":"2027-01-06","slug":"mitsuhashi-yoko","ages":[3,17,37,45,68]},
   {"day":"2027-01-07","slug":"wendy-tulloch","ages":[0,10,14,23,30]},
   {"day":"2027-01-08","slug":"dorjiin-enebish","ages":[8,17,37,41,62]},
-  {"day":"2027-01-09","slug":"ketevan-maisuradze","ages":[0,4,6,8,12]},
+  {"day":"2027-01-09","slug":"ketevan-maisuradze","ages":[0,5,8,10,14]},
   {"day":"2027-01-10","slug":"wagih-nassar","ages":[8,25,47,59,72]},
   {"day":"2027-01-11","slug":"egbert-fairweather","ages":[1,17,23,35,49]},
   {"day":"2027-01-12","slug":"harold-clegg","ages":[0,4,6,10,15]},
@@ -46,11 +46,12 @@ window.NANSAI_SCHEDULE = [
   {"day":"2027-02-01","slug":"mitsuhashi-yoko","ages":[6,21,33,53,70]},
   {"day":"2027-02-02","slug":"wendy-tulloch","ages":[1,6,18,26,29]},
   {"day":"2027-02-03","slug":"dorjiin-enebish","ages":[3,19,39,50,63]},
-  {"day":"2027-02-04","slug":"ketevan-maisuradze","ages":[0,3,6,7,11]},
+  {"day":"2027-02-04","slug":"ketevan-maisuradze","ages":[0,4,8,9,13]},
   {"day":"2027-02-05","slug":"wagih-nassar","ages":[10,31,40,61,78]},
   {"day":"2027-02-06","slug":"egbert-fairweather","ages":[3,16,30,36,51]},
   {"day":"2027-02-07","slug":"harold-clegg","ages":[0,4,6,9,15]},
   {"day":"2027-02-08","slug":"siiri-lahtinen","ages":[0,15,23,27,36]},
   {"day":"2027-02-09","slug":"gilson-amaral","ages":[3,14,26,47,58]},
-  {"day":"2027-02-10","slug":"mulu-wolde","ages":[3,11,19,30,41]}
+  {"day":"2027-02-10","slug":"mulu-wolde","ages":[3,11,19,30,41]},
+  {"day":"2027-02-11","slug":"aminata-diallo","ages":[7,14,20,29,35]}
 ];

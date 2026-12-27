@@ -1985,7 +1985,7 @@
           const text = '引き継ぎメモ「みんなで交代」' + party.players + '人で' + total + '点\nメモで渡せたこと ' + memo + '\n最後のメモ「' + lastLine + '」';
           resultText = text + '\n' + url;
           report(text);
-        } else if (!looking) report(resultText);
+        } else if (!looking) report(resultText.split('\n').slice(0, 2).join('\n'));
         show('sResult');
       }
 

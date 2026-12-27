@@ -382,10 +382,21 @@ const row = Array.from({ length: 8 }, (_, i) => ({
         state = { ...EMPTY };
       }
       ready = true;
-      const jst = new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
-      const days = daysToEve(jst);
-      idle(`${days === 0 ? '今夜は大みそか。' : days <= 31 ? `大みそかまであと${days}日。` : ''}押しつづけると丸太を引き、はなすとつきます`);
+      idle(opening());
     }
+    function opening(): string {
+      const days = daysToEve(new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10));
+      return `${days === 0 ? '今夜は大みそか。' : days <= 31 ? `大みそかまであと${days}日。` : ''}押しつづけると丸太を引き、はなすとつきます`;
+    }
+    // Many wait here for midnight with the page open; the line under the bell must not go on saying 「今夜は大みそか」.
+    let opened = opening();
+    const eve = setInterval(() => {
+      const line = $('line');
+      if (opened === opening()) return;
+      if (line.textContent === opened) line.textContent = opening();
+      opened = opening();
+    }, 5000);
+    signal.addEventListener('abort', () => clearInterval(eve));
 
     pull.addEventListener('pointerdown', (e) => {
       if (e.button === 0) hold();
