@@ -41,7 +41,17 @@ const save = (() => {
 })();
 const before = read(`${SLUG}:save`) ?? {}; // 前の「夜回り」（まねして打つ、リズムのゲーム）の記録。消さない
 const night = (i) => save.nights[i] ?? { won: false, clean: false, best: 0, tries: 0 };
-const isOpen = (i) => i === 0 || night(i).won || night(i - 1).won || night(i - 1).tries >= 3;
+/** 友だちの挑戦状（src/lib/chousen.ts）が、どの夜のものか。まだ行っていなくても、そこから始まる */
+const dared = (() => {
+  try {
+    const i = Number(/^#tomo=-?\d+s(\d+)/.exec(parent.location.hash)?.[1] ?? -1);
+    return i < 14 ? i : -1;
+  } catch {
+    return -1;
+  }
+})();
+let answered = dared < 0;
+const isOpen = (i) => i === 0 || i === dared || night(i).won || night(i - 1).won || night(i - 1).tries >= 3;
 const wins = () => save.nights.filter((n) => n?.won).length;
 const lastWon = () => save.nights.reduce((a, n, i) => (n?.won ? i : a), -1);
 function keep() {
@@ -959,6 +969,7 @@ function toDiary(kids, paint) {
 }
 function send() {
   if (parent === window) return;
+  if (no === dared) answered = true;
   const { h, score, clean } = ended;
   const text = `夜回り ${dateOf(no)}の夜 ${score}点${clean ? '（花丸）' : w.won ? '（朝まで回った）' : `（${hourOf(w)}にちょうちんが消えた）`}\n${h ? `いちばん長くだまったのは${h.long.toFixed(1)}秒。間は平均${h.mean.toFixed(1)}秒` : 'ひょうし木はほとんど鳴らなかった'}`;
   let image;
@@ -983,6 +994,7 @@ function goHome() {
   refresh();
 }
 function current() {
+  if (!answered) return dared;
   let i = 0;
   while (night(i).won) i++;
   return i;

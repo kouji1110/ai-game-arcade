@@ -1,6 +1,9 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CUPS, askOf, fromHash, judge, lineToSend, plateOf, scoreOf, toHash } from '../src/lib/chousen';
+import { DAYS, dayOf } from '../public/play/takoage/logic.js';
+import { dateOf } from '../public/play/yomawari/logic.js';
+import { SONGS } from '../public/play/shikisha-kame/songs.js';
 import { PEOPLE } from '../public/play/mochi-wo-kaesu/logic.js';
 
 const said = (slug: string, text: string) => ({ type: 'arcade:result', slug, text });
@@ -12,6 +15,8 @@ describe('挑戦状', () => {
     expect(scoreOf(said('poi-ichimai', 'ポイ一枚 新聞紙1枚で、12匹'), 'poi-ichimai')).toBeNull();
     expect(scoreOf(said('atodashi', 'あとだしは、0.2秒まで\nミオと 3対1。勝った'), 'atodashi')).toBeNull();
     expect(scoreOf(said('mochi-wo-kaesu', 'もちを返す係「ミオ」\nもちが 118cm のびた（めざすのは 112cm）'), 'mochi-wo-kaesu')).toEqual({ value: 118, hints: 0, stage: 2 });
+    expect(scoreOf(said('yomawari', '夜回り 1月1日の夜 3400点（花丸）\nいちばん'), 'yomawari')).toEqual({ value: 3400, hints: 0, stage: 7 });
+    expect(scoreOf(said('takoage', '凧あげ 二日「はつゆめ」 81点\n空'), 'takoage')).toEqual({ value: 81, hints: 0, stage: 1 });
     expect(scoreOf({ ...said('hinata-neko', '…'), day: { date: '2026-12-27', value: 160, unit: '秒', hints: 1 } }, 'hinata-neko')).toEqual({ value: 160, hints: 1, date: '2026-12-27' });
     expect(scoreOf(said('constructor', 'x'), 'constructor')).toBeNull();
   });
@@ -21,6 +26,7 @@ describe('挑戦状', () => {
     const words: Record<string, string> = {
       'poi-ichimai': 'ポイ一枚 ${', atodashi: 'かちぬきで ${title}', 'kotatsu-kara': 'わたしは4人中${', terebi: '20の休みを、${run.presses}回つけて見つけた',
       'hikitsugi-memo': "'引き継ぎメモ ' + total + '点", 'oriru-eki': '1週間で${total}駅、すわれた', 'mochi-wo-kaesu': 'もちを返す係「${g.who.name}」',
+      takoage: '凧あげ ${D.name}「${D.work.word}」 ${ended.score}点', yomawari: '夜回り ${dateOf(no)}の夜 ${score}点', 'shikisha-kame': '「指揮者がカメ」${song.name}${now.free',
     };
     for (const [slug, cup] of Object.entries(CUPS)) {
       const text = source(slug);
@@ -29,6 +35,9 @@ describe('挑戦状', () => {
       if (cup.where) expect(text, slug).toMatch(new RegExp(`<button[^>]*>(<b>)?${cup.where}<`));
     }
     expect(PEOPLE.map((p: { name: string }) => p.name)).toEqual(CUPS['mochi-wo-kaesu']!.stages);
+    expect(Array.from({ length: DAYS }, (_, i) => dayOf(i).name)).toEqual(CUPS.takoage!.stages);
+    expect(SONGS.map((s: { name: string }) => s.name)).toEqual(CUPS['shikisha-kame']!.stages);
+    expect(CUPS.yomawari!.stages).toEqual(Array.from({ length: 14 }, (_, i) => dateOf(i)));
   });
 
   it('comes back from the address as it went in, and nothing else does', () => {

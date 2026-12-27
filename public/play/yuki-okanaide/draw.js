@@ -57,6 +57,8 @@ function blob(g, x, y, r, seed, n = 9) {
   }
   g.closePath();
 }
+/** 雪を右へ置いているあいだの、同じ走り */
+export const laid = (way, flip) => (flip ? { ...way, l: { x: -way.l.x, y: -way.l.y } } : way);
 /** 置かれた雪の山。k は、できあがった分 */
 function bank(g, geo, way, k = 1, seed = 1) {
   const { p, f, l, d } = way;
@@ -105,20 +107,74 @@ export function homesOf(p, geo) {
   p.edges.forEach((e, i) => {
     const w = dirOf(geo, e.a, e.b);
     const m = { x: (w.p.x + w.q.x) / 2, y: (w.p.y + w.q.y) / 2 };
-    for (const [bit, k] of [[1, 1], [2, -1], [4, -1]]) {
+    for (const [bit, k] of [[1, 1], [2, -1], [4, -1], [8, 1], [16, -1]]) {
       if (!(e.home & bit)) continue;
       const v = { x: w.l.x * k, y: w.l.y * k };
       const s = geo.c * 0.3;
       const flat = Math.abs(v.y) > 0.5; // 上か下
       const reach = geo.rw / 2 + (flat ? s * (v.y < 0 ? 0.2 : 1.12) : s * 0.66);
-      list.push({ id: `${i}:${bit}`, e: i, own: bit === 4, v, s, x: m.x + v.x * reach, y: m.y + v.y * reach + (flat ? 0 : s * 0.3), door: { x: m.x + v.x * geo.rw * 0.62, y: m.y + v.y * geo.rw * 0.62 }, wall: WALLS[(i * 5 + (bit === 4 ? 3 : 0)) % WALLS.length], seed: i, foot: { x: m.x + v.x * (geo.rw * 0.62 + geo.c * 0.05) - (v.y > 0.5 ? s * 0.72 : 0), y: m.y + v.y * (geo.rw * 0.62 + geo.c * 0.05) } });
+      list.push({ id: `${i}:${bit}`, e: i, own: bit === 4, kid: bit >= 8, v, s, x: m.x + v.x * reach, y: m.y + v.y * reach + (flat ? 0 : s * 0.3), door: { x: m.x + v.x * geo.rw * 0.62, y: m.y + v.y * geo.rw * 0.62 }, wall: WALLS[(i * 5 + (bit === 4 ? 3 : 0)) % WALLS.length], seed: i, foot: { x: m.x + v.x * (geo.rw * 0.62 + geo.c * 0.05) - (v.y > 0.5 ? s * 0.72 : 0), y: m.y + v.y * (geo.rw * 0.62 + geo.c * 0.05) } });
     }
   });
   return list.sort((a, b) => a.y - b.y);
 }
+/** 雪がほしい子のうち: 小さいかまくら。雪がとどくと大きくなって、明かりがともる */
+function hut(g, { x, y, s, got }) {
+  const k = got ? 1.12 : 0.62;
+  g.fillStyle = 'rgba(80,100,150,.3)';
+  g.beginPath();
+  g.ellipse(x + s * 0.06, y + s * 0.02, s * 0.7 * k, s * 0.13, 0, 0, TAU);
+  g.fill();
+  g.fillStyle = '#a3b4d6';
+  g.beginPath();
+  g.ellipse(x, y, s * 0.64 * k, s * 0.92 * k, 0, Math.PI, TAU);
+  g.fill();
+  g.fillStyle = '#ffffff';
+  g.beginPath();
+  g.ellipse(x - s * 0.03, y - s * 0.03, s * 0.58 * k, s * 0.85 * k, 0, Math.PI, TAU);
+  g.fill();
+  g.strokeStyle = '#c3d0e8';
+  g.lineWidth = Math.max(1, s * 0.03);
+  for (const [r, a, b] of [[0.3, 1.1, 1.32], [0.3, 1.68, 1.9], [0.58, 1.2, 1.42], [0.58, 1.56, 1.8]]) g.beginPath(), g.ellipse(x - s * 0.03, y - s * 0.03, s * (0.9 - r) * k, s * (1.15 - r) * k, 0, Math.PI * a, Math.PI * b), g.stroke();
+  g.fillStyle = got ? '#ffd25e' : '#39415f';
+  g.beginPath();
+  g.ellipse(x, y, s * 0.24 * k, s * 0.44 * k, 0, Math.PI, TAU);
+  g.fill();
+}
+/** 車庫: 交差点が、まわる台になっている。山形は、これから雪が行く側 */
+export function depot(g, geo, n) {
+  const { x, y } = geo.node(n);
+  const r = geo.rw * 0.74;
+  g.fillStyle = '#23283d';
+  g.beginPath();
+  g.arc(x, y, r * 1.14, 0, TAU);
+  g.fill();
+  g.fillStyle = '#ffc02e';
+  g.beginPath();
+  g.arc(x, y, r, 0, TAU);
+  g.fill();
+  g.strokeStyle = g.fillStyle = '#23283d';
+  g.lineWidth = r * 0.17;
+  g.lineCap = 'butt';
+  for (const a of [0, Math.PI]) {
+    g.beginPath();
+    g.arc(x, y, r * 0.62, a + 0.35, a + 2.35);
+    g.stroke();
+    g.save();
+    g.translate(x + Math.cos(a + 2.4) * r * 0.62, y + Math.sin(a + 2.4) * r * 0.62);
+    g.rotate(a + 2.4 + Math.PI / 2);
+    g.beginPath();
+    g.moveTo(r * 0.36, 0);
+    g.lineTo(-r * 0.08, -r * 0.27);
+    g.lineTo(-r * 0.08, r * 0.27);
+    g.fill();
+    g.restore();
+  }
+}
 /** 家は正面から。(x, y) は、戸口の足もと */
 function house(g, h, lit) {
   const { x, y, s } = h;
+  if (h.kid) return hut(g, h);
   g.fillStyle = 'rgba(80,100,150,.3)';
   g.beginPath();
   g.ellipse(x + s * 0.12, y + s * 0.02, s * 0.66, s * 0.13, 0, 0, TAU);
@@ -283,11 +339,14 @@ export function town(g, p, geo, s, view) {
   view.sides.forEach((side, i) => {
     if (side === undefined || !(s.mask & (1 << i)) || view.busy === i) return;
     const e = p.edges[i];
-    bank(g, geo, side ? dirOf(geo, e.b, e.a) : dirOf(geo, e.a, e.b), 1, i + 1);
+    bank(g, geo, laid(side & 1 ? dirOf(geo, e.b, e.a) : dirOf(geo, e.a, e.b), side & 2), 1, i + 1);
   });
   // 空き地の木
   for (const t of view.trees) tree(g, t.x, t.y, t.s);
-  for (const h of homes) house(g, h, view.lit(h));
+  for (const h of homes) {
+    house(g, h, view.lit(h));
+    if (h.kid && !h.got) person(g, h.x + h.s * 0.42, h.y + h.s * 0.12, h.s * 0.62, h.seed, 0.4, true);
+  }
 }
 export function openRoad(g, geo, a, b) {
   g.lineCap = 'round';
@@ -328,11 +387,11 @@ export function treesOf(p, geo, homes) {
 }
 
 /** 除雪車。上から見た形。f は向き。blade: 0 上げている、1 おろしている */
-export function plow(g, x, y, f, r, t, still) {
+export function plow(g, x, y, f, r, t, still, flip = 0) {
   g.save();
   g.translate(x, y);
   g.rotate(Math.atan2(f.y, f.x));
-  g.scale(r, r);
+  g.scale(r, flip ? -r : r);
   g.fillStyle = 'rgba(35,40,61,.3)';
   g.beginPath();
   g.roundRect(-0.62, -0.32, 1.25, 0.74, 0.14);
@@ -438,21 +497,22 @@ export function light(g, geo, k, view, at, t, still) {
   g.imageSmoothingEnabled = true;
   g.drawImage(dark, 0, 0, geo.W, geo.H);
   g.restore();
-  // 玄関の前: 道のふちに、ひとすじの明かり。夜でも、家がどの道を向いているかが分かる。1度怒られた家は赤
+  if (view.depot >= 0) depot(g, geo, view.depot);
+  // 玄関の前: 道のふちに、ひとすじの明かり。夜でも、家がどの道を向いているかが分かる。投げ返しているあいだだけ赤。その道があいたら、消える
   for (const h of view.homes) {
-    if (h.own) continue;
+    if (h.own || view.mask & (1 << h.e)) continue;
     const r = geo.rw * 0.5 + 1;
     const [x, y] = [h.door.x - h.v.x * (geo.rw * 0.62 - r), h.door.y - h.v.y * (geo.rw * 0.62 - r)];
     const l = geo.c * 0.17;
     g.lineCap = 'round';
-    for (const [color, wide] of [['#23283d', 7], [view.cried.has(h.id) ? '#ff4b33' : '#ffc02e', 4]]) {
+    for (const [color, wide] of [['#23283d', 7], [view.angry === h ? '#ff4b33' : h.kid ? '#7fd0ff' : '#ffc02e', 4]]) {
       g.strokeStyle = color;
       flake(g, { x: x - h.v.y * l, y: y - h.v.x * l }, { x: x + h.v.y * l, y: y + h.v.x * l }, wide);
     }
   }
   if (night < 0.05) return;
   for (const h of view.homes) {
-    if (!view.lit(h)) continue;
+    if (!view.lit(h) || h.kid) continue;
     g.fillStyle = `rgba(255,226,138,${0.95 * night})`;
     g.fillRect(h.x + h.s * 0.07, h.y - h.s * 0.4, h.s * 0.13, h.s * 0.22);
     g.fillRect(h.x + h.s * 0.22, h.y - h.s * 0.4, h.s * 0.13, h.s * 0.22);

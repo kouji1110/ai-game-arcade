@@ -70,10 +70,13 @@ button {
 .who small { font-size: 13px; line-height: 1.25; font-weight: 700; color: #ffd76a; min-height: 2.5em; display: grid; place-items: center; text-align: center; text-wrap: balance; }
 #room.plain small { display: none; }
 .legs { font-size: 13px; font-weight: 700; opacity: 0.85; }
-.marks { display: flex; gap: 4px; margin-top: 3px; }
+.marks { display: flex; align-items: center; gap: 3px; margin-top: 1px; height: 18px; }
+/* 人のしるしは、動いたら黄色い「ぴくっ」のギザギザ、動かなければ横線。丸は、足のほう（くすぐった） */
 .marks i { width: 13px; height: 13px; border-radius: 50%; border: 1.8px dashed rgb(255 233 201 / 0.5); }
-.marks .on { background: #ffe500; border: 1.8px solid #ffe9c9; }
-.marks .off { background: #1b100d; border: 1.8px solid #ffe9c9; }
+.marks .on { width: 18px; height: 18px; border: 0; border-radius: 0; background: #ffe500; clip-path: polygon(50% 0, 62% 27%, 88% 12%, 77% 39%, 100% 50%, 77% 61%, 88% 88%, 62% 73%, 50% 100%, 38% 73%, 12% 88%, 23% 61%, 0 50%, 23% 39%, 12% 12%, 38% 27%); }
+.marks .off { height: 0; border: 0; border-top: 3px solid #ffe9c9; border-radius: 2px; }
+.held .marks .on { background: #1b100d; }
+.held .marks .off { border-color: #1b100d; }
 .yarn { position: absolute; right: -2px; top: -4px; width: 46%; display: none; pointer-events: none; }
 .yarn svg { display: block; width: 100%; filter: none; }
 [data-phase='sock'] .yarn { display: block; }
@@ -135,6 +138,19 @@ button {
 #card h2 { margin: 0 0 10px; font: 400 24px/1.3 Ami, sans-serif; }
 #card h3 { margin: 12px 0 4px; font-size: 16px; }
 #card p { margin: 0 0 10px; }
+.uchi { display: grid; gap: 8px; margin-bottom: 10px; }
+.uchi-row { display: grid; grid-template-columns: 66px minmax(0, 1fr) 74px; gap: 6px 8px; align-items: center; padding: 8px; border-radius: 12px; background: #17403a; color: #fff6e4; }
+.uchi-face { grid-row: span 2; padding: 0; border: 0; border-radius: 10px; background: #24564e; cursor: pointer; }
+.uchi-face svg { display: block; width: 100%; }
+.uchi-row input, .uchi-row select, .uchi-say input { width: 100%; min-width: 0; height: 44px; padding: 0 8px; border: 0; border-radius: 8px; background: #fff; color: #1b100d; font: 700 16px/1.2 'Hiragino Sans', 'Noto Sans JP', sans-serif; user-select: text; -webkit-user-select: text; }
+.uchi-off, .uchi-feet { height: 44px; padding: 0; border: 0; border-radius: 8px; background: #24564e; color: inherit; font: 700 15px/1 'Hiragino Sans', 'Noto Sans JP', sans-serif; cursor: pointer; }
+.uchi-off:disabled { opacity: 0.35; }
+.uchi-feet[aria-pressed='true'] { background: #ffe500; color: #1b100d; }
+.uchi-row :focus-visible { outline: 3px solid #ffe500; outline-offset: 2px; }
+.uchi-say:empty { display: none; }
+.uchi ~ .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.uchi ~ .acts .btn { width: 100%; min-width: 0; }
+.uchi ~ .acts .main { grid-column: 1 / -1; }
 .help { margin: 0; padding-left: 1.2em; }
 .ways { margin: 0; }
 .ways dt { font-weight: 800; }
@@ -187,6 +203,8 @@ button {
   .face svg { max-height: 140px; }
   .who b { font-size: 16px; }
   .marks i { width: 16px; height: 16px; }
+  .marks .on { width: 22px; height: 22px; }
+  .marks .off { height: 0; }
 }
 
 /* はじめの画面のボタン: 編んだ毛糸。ふちは白い目 */

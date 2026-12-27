@@ -42,7 +42,17 @@ const save = (() => {
 })();
 const before = num(read(`${SLUG}:best`)); // 前の「凧あげ」（高く上げるゲーム）のいちばんの点。消さない
 const day = (i) => save.days[i] ?? { best: 0, tries: 0, art: null };
-const isOpen = (i) => i === 0 || day(i).tries > 0 || day(i - 1).tries > 0;
+/** 友だちの挑戦状（src/lib/chousen.ts）が、どの日のものか。まだ行っていなくても、そこから始まる */
+const dared = (() => {
+  try {
+    const i = Number(/^#tomo=-?\d+s(\d+)/.exec(parent.location.hash)?.[1] ?? -1);
+    return i < DAYS ? i : -1;
+  } catch {
+    return -1;
+  }
+})();
+let answered = dared < 0;
+const isOpen = (i) => i === 0 || i === dared || day(i).tries > 0 || day(i - 1).tries > 0;
 const lastDone = () => save.days.reduce((a, q, i) => (q?.tries ? i : a), -1);
 function keep() {
   if (KIDS) return;
@@ -1039,6 +1049,7 @@ function toDiary(kids, paint) {
 }
 function send() {
   if (parent === window) return;
+  if (D.i === dared) answered = true;
   const text = `凧あげ ${D.name}「${D.work.word}」 ${ended.score}点\n空に書いたら、${ended.name}になった`;
   let image;
   try {
@@ -1117,7 +1128,7 @@ function goHome() {
   app.dataset.screen = 'title';
   refresh();
 }
-const current = () => Math.min(DAYS - 1, lastDone() + 1);
+const current = () => (!KIDS && !answered ? dared : Math.min(DAYS - 1, lastDone() + 1));
 function refresh() {
   const i = current();
   $('goNote').textContent = `${dayOf(i).name}「${dayOf(i).work.word}」`;

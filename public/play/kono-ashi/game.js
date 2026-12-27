@@ -2,6 +2,7 @@ import { allPlaces, certain, felt, kinds, lay, mulberry, possible, safeStrokes, 
 import { WAYS, YEARS, wayWords } from './words.js';
 import { HOUSES, family } from './days.js';
 import { CUFF, MOTIF, SOCK, YARN, knit, portrait, sockSvg } from './faces.js';
+import { HASH, LOOK_LIST, MOST_FEET, MOST_NAME, MOST_PEOPLE, WAY_LIST, cleanFamily, fromHash, planOf, toHash, toPeople } from './uchi.js';
 import { sfx, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -67,7 +68,8 @@ function start(m) {
     const h = HOUSES[((n % HOUSES.length) + HOUSES.length) % HOUSES.length];
     spec = { people: family(h[0]), strokes: h[1], first: h[2] };
     random = mulberry(n * 7919 + 31);
-  } else spec = YEARS[m.i];
+  } else if (m.kind === 'uchi') spec = { people: toPeople(m.family), ...m.plan };
+  else spec = YEARS[m.i];
   if (query.has('seed')) random = mulberry(Number(query.get('seed')));
   owner = lay(spec.people, random);
   feet = owner.map(() => []);
@@ -80,9 +82,9 @@ function start(m) {
   lead = m.kind === 'year' && m.i === 0 && !read(`${SLUG}:rules`) ? 1 : 0;
   app.dataset.screen = 'play';
   play.dataset.phase = 'touch';
-  $('where').textContent = m.kind === 'day' ? '今日の家' : `${spec.year}年めの大みそか`;
+  $('where').textContent = m.kind === 'uchi' ? (m.came ? 'とどいたこたつ' : 'うちのこたつ') : m.kind === 'day' ? '今日の家' : `${spec.year}年めの大みそか`;
   drawRoom();
-  say(m.kind === 'day' ? `くすぐるのは、${spec.strokes}回まで。${spec.strokes + 1}回めでだれか起きる。` : spec.night);
+  say(m.kind !== 'year' ? `くすぐるのは、${spec.strokes}回まで。${spec.strokes + 1}回めでだれか起きる。` : spec.night);
   controls();
   layout();
   drawFeet();
@@ -370,7 +372,7 @@ function morning() {
   if (all) {
     if (mode.kind === 'year') {
       if (save.years[mode.i] !== 'sure') save.years[mode.i] = clean ? 'sure' : 'luck';
-    } else {
+    } else if (mode.kind === 'day') {
       const days = read(`arcade:daily:${SLUG}`);
       const list = Array.isArray(days) ? days : [];
       if (!list.includes(today())) {
@@ -389,6 +391,7 @@ function morning() {
   foot.replaceChildren();
   if (all && mode.kind === 'year' && mode.i + 1 < YEARS.length) button(foot, '次の年へ', 'main', () => start({ kind: 'year', i: mode.i + 1 }));
   else if (all && mode.kind === 'year') button(foot, '靴下をはく', 'main', theLast);
+  else if (all && mode.kind === 'uchi') button(foot, mode.came ? 'うちの家族でも作る' : 'この家を友だちに送る', 'main', mode.came ? make : sendHome);
   else if (all) button(foot, 'はじめの画面へ', 'main', title);
   button(foot, all ? 'もう一度' : 'もう一度、寝てもらう', all ? '' : 'main', () => start(mode));
   report(all, clean, wrong);
@@ -399,7 +402,7 @@ function theLast() {
 }
 function report(all, clean, wrong) {
   try {
-    const name = mode.kind === 'day' ? `今日の家 ${Number(today().slice(5, 7))}/${Number(today().slice(8))}` : `${spec.year}年めの大みそか`;
+    const name = mode.kind === 'uchi' ? (mode.came ? 'とどいたこたつ' : 'うちのこたつ') : mode.kind === 'day' ? `今日の家 ${Number(today().slice(5, 7))}/${Number(today().slice(8))}` : `${spec.year}年めの大みそか`;
     const image = photo();
     parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `この足、だれの？\n${name}\n${allPlaces(spec.people)}本の足を${seen.length}回くすぐって${all ? (clean ? '、ぜんぶ見分けた' : '、のこりは運で当てた') : `、${wrong}本まちがえた`}`, ...(image ? { image } : {}) }, location.origin);
   } catch {
@@ -566,7 +569,7 @@ function sheet(head, html, acts = [['とじる', null]]) {
 const closeSheet = () => { $('sheet').hidden = true; };
 $('sheet').onclick = (ev) => { if (ev.target === $('sheet')) closeSheet(); };
 function help() {
-  sheet('遊び方', `<ul class="help"><li>足をいくつでもえらんで、いっしょにくすぐる。すると、くすぐられた人がみんな動く。</li><li>くすぐれる回数は決まっている。こたつの中の足はねこもカメもみんな同じに見える。</li><li>人の下の●は、動いた回。足のそばの●は、くすぐった回。</li><li>「足 2本」の人の足はべつべつの所にある。どちらをくすぐっても動く。</li></ul><h3>寝方</h3><dl class="ways">${Object.values(WAYS).filter((w) => w[0]).map((w) => `<dt>${w[0]}</dt><dd>${w[1]}</dd>`).join('')}</dl><p class="keys">キーボード: 1〜8 足をえらぶ／Enter くすぐる・朝にする／H ヒント</p>`);
+  sheet('遊び方', `<ul class="help"><li>足をいくつでもえらんで、いっしょにくすぐる。すると、くすぐられた人がみんな動く。</li><li>くすぐれる回数は決まっている。こたつの中の足はねこもカメもみんな同じに見える。</li><li>人の下の黄色いギザギザは動いた回、横線は動かなかった回。足のそばの黄色い丸は、くすぐった回。</li><li>「足 2本」の人の足はべつべつの所にある。どちらをくすぐっても動く。</li></ul><h3>寝方</h3><dl class="ways">${Object.values(WAYS).filter((w) => w[0]).map((w) => `<dt>${w[0]}</dt><dd>${w[1]}</dd>`).join('')}</dl><p class="keys">キーボード: 1〜8 足をえらぶ／Enter くすぐる・朝にする／H ヒント</p>`);
 }
 function choose() {
   const top = open();
@@ -585,6 +588,88 @@ function title() {
   $('dayNote').textContent = Array.isArray(days) && days.includes(today()) ? 'はかせた' : '毎日ちがう家族';
   $('goList').hidden = !done();
 }
+/* ---- うちの家族で ---- */
+const BLANK = [{ name: 'お父さん', look: 'otou', way: 'futsu', apart: true }, { name: 'お母さん', look: 'otona', way: 'okure', apart: false }, { name: 'わたし', look: 'juudai', way: 'nibui', apart: false }];
+const came = (() => {
+  try {
+    return fromHash(location.hash.startsWith(HASH) ? location.hash : parent.location.hash);
+  } catch {
+    return null;
+  }
+})();
+const WAY_SAY = { futsu: 'すぐ動く', okure: 'おくれる', nibui: '2回めから', ichido: '1回だけ動く', ugokanai: '動かない', gyaku: '止まる(ねこ)' };
+let home = cleanFamily(read(`${SLUG}:uchi`)) ?? BLANK;
+/** 家族を作る紙。1人1段: 顔（押すと次の顔）、名前、寝方、足の数 */
+function make() {
+  let list = home.map((p) => ({ ...p }));
+  sheet('うちの家族で', '<p>家族の顔と名前と寝方をきめると、こたつで寝ます。顔は押すとかわります。名前は送るリンクの中にだけ入り、このサイトには届きません。</p><div class="uchi"></div><p class="uchi-say" role="status"></p>', [['とじる', null]]);
+  const box = $('card').querySelector('.uchi');
+  const word = $('card').querySelector('.uchi-say');
+  const acts = $('card').querySelector('.acts');
+  const count = () => list.reduce((n, p) => n + (p.apart ? 2 : 1), 0);
+  const rows = () => {
+    box.replaceChildren(...toPeople(list).map((p, i) => {
+      const row = document.createElement('div');
+      row.className = 'uchi-row';
+      row.innerHTML = `<button type="button" class="uchi-face" aria-label="${i + 1}人めの顔をかえる">${portrait(p)}</button><input maxlength="${MOST_NAME}" aria-label="${i + 1}人めの名前" autocomplete="off" enterkeyhint="done"><button type="button" class="uchi-off" aria-label="${i + 1}人めをはずす" ${list.length > 2 ? '' : 'disabled'}>×</button><select aria-label="${i + 1}人めの寝方">${WAY_LIST.map((w) => `<option value="${w}" ${w === p.way ? 'selected' : ''}>${WAY_SAY[w]}</option>`).join('')}</select><button type="button" class="uchi-feet" aria-pressed="${p.apart}" aria-label="${i + 1}人めの足">足 ${p.apart ? 2 : 1}本</button>`;
+      const [face, off, feetBtn] = row.querySelectorAll('button');
+      const name = row.querySelector('input');
+      name.value = list[i].name;
+      name.oninput = () => (list[i].name = name.value);
+      face.onclick = () => { list[i].look = LOOK_LIST[(LOOK_LIST.indexOf(list[i].look) + 1) % LOOK_LIST.length]; rows(); box.querySelectorAll('.uchi-face')[i].focus(); };
+      off.onclick = () => { list.splice(i, 1); rows(); };
+      row.querySelector('select').onchange = (ev) => (list[i].way = ev.target.value);
+      feetBtn.onclick = () => {
+        if (!list[i].apart && count() >= MOST_FEET) return (word.textContent = `足は、みんなで${MOST_FEET}本まで。`);
+        list[i].apart = !list[i].apart;
+        word.textContent = '';
+        rows();
+      };
+      return row;
+    }));
+    if (list.length < MOST_PEOPLE && count() < MOST_FEET) button(box, '＋ もう1人', 'more', () => { list.push({ name: '', look: LOOK_LIST[(list.length * 4 + 5) % LOOK_LIST.length], way: 'futsu', apart: false }); rows(); box.querySelectorAll('input')[list.length - 1].focus(); });
+  };
+  rows();
+  const settle = (then) => {
+    const family = cleanFamily(list);
+    if (!family) return;
+    word.textContent = 'くすぐる回数を数えています…';
+    // 先に字を出してから数える（長いと3秒）
+    setTimeout(() => {
+      const plan = planOf(family);
+      if (!plan) return (word.textContent = 'この寝方だと、4回くすぐっても見分けられません。だれか1人を「すぐ動く」にしてください。');
+      home = family;
+      write(`${SLUG}:uchi`, family);
+      word.textContent = '';
+      then({ kind: 'uchi', family, plan });
+    }, 60);
+  };
+  acts.replaceChildren();
+  button(acts, 'この家で遊ぶ', 'main', () => settle((m) => { closeSheet(); start(m); }));
+  button(acts, 'リンクを送る', '', () => settle((m) => share(m, word)));
+  button(acts, 'とじる', '', closeSheet);
+}
+/** 送るリンク。サイトのページから開いたときは、そのページの番地で */
+async function share(m, word) {
+  let at = location;
+  try {
+    if (parent.location.pathname.startsWith('/games/')) at = parent.location;
+  } catch { /* ひとりで開いているとき */ }
+  const url = `${at.origin}${at.pathname}${toHash(m.family, m.plan)}`;
+  const text = 'こたつに、うちの家族の足があります。だれの足か、くすぐって当ててください。';
+  try {
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) return await navigator.share({ text, url });
+    await navigator.clipboard.writeText(`${text}\n${url}`);
+    word.textContent = 'コピーしました。友だちに貼って送れます。';
+  } catch (e) {
+    if (e?.name !== 'AbortError') word.innerHTML = `送れませんでした。このリンクをコピーしてください。<input readonly aria-label="リンク" value="${url}">`;
+  }
+}
+const sendHome = () => {
+  sheet('友だちに送る', `<p>${mode.family.map((p) => p.name).join('、')}が、友だちのスマホのこたつでも寝ます。足の場所は、開くたびに変わります。</p><p class="uchi-say" role="status"></p>`, [['リンクを送る', null], ['とじる', null]]);
+  const m = mode;
+  $('card').querySelector('.acts .main').onclick = () => share(m, $('card').querySelector('.uchi-say'));
+};
 function mute() {
   sound.on = !sound.on;
   write(`${SLUG}:muted`, !sound.on);
@@ -597,6 +682,14 @@ function shown() {
 $('go').onclick = () => start({ kind: 'year', i: done() === YEARS.length ? 0 : open() });
 $('goDaily').onclick = () => start({ kind: 'day' });
 $('goList').onclick = choose;
+$('goUchi').onclick = make;
+$('goCame').onclick = () => start({ kind: 'uchi', came: true, ...came });
+if (came) {
+  $('goCame').hidden = false;
+  $('goCame').lastElementChild.textContent = `${came.family[0].name}と、ほか${came.family.length - 1}人の足`;
+  $('goCame').classList.add('main');
+  $('go').classList.remove('main');
+}
 $('goHelp').onclick = help;
 $('home').onclick = title;
 $('sound').onclick = mute;
@@ -604,7 +697,7 @@ $('titleSound').onclick = mute;
 addEventListener('keydown', (ev) => {
   if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
   if (ev.key === 'Escape') return $('sheet').hidden ? title() : closeSheet();
-  if (!$('sheet').hidden) return;
+  if (!$('sheet').hidden || ev.target.closest?.('input,select')) return;
   if (ev.key === 'm' || ev.key === 'M') return mute();
   if (app.dataset.screen !== 'play') return;
   const n = Number(ev.key) - 1;

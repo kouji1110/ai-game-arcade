@@ -104,7 +104,7 @@ button {
 /* 時間: 1つの目もりが、道1本ぶん（2分）。右のはしで、バスが来る */
 #time {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 1fr auto auto;
   align-items: baseline;
   gap: 6px 12px;
   padding: 0 14px 10px;
@@ -125,6 +125,22 @@ button {
 #now {
   font-size: 20px;
   font-variant-numeric: tabular-nums;
+}
+/* 年明けの町: いま、雪を置く側 */
+#lay {
+  padding: 3px 11px;
+  border-radius: 99px;
+  background: var(--lamp);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+#lay[data-flip='1'] {
+  background: #fff;
+}
+#now {
+  grid-column: 3;
 }
 #ticks {
   grid-column: 1 / -1;
@@ -270,6 +286,16 @@ button {
   width: 100%;
   background: var(--world);
 }
+#card h3 {
+  margin: 18px 0 8px;
+  font-size: 17px;
+}
+#card h3 small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 500;
+}
 .picks {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -306,6 +332,10 @@ button {
   #time {
     grid-area: 2 / 1;
     padding-top: 10px;
+  }
+  #lay {
+    grid-area: 3 / 1 / 4 / 4;
+    justify-self: start;
   }
   #foot {
     grid-area: 3 / 1;
@@ -370,3 +400,6 @@ button {
 /* 遊んでいるあいだも、遊び終えたあとも、ボタンははじめの画面と同じ物 */
 .btn { border-radius: var(--btn-r, 999px); font-family: var(--btn-font); font-weight: var(--btn-weight); }
 .btn.main:not(:disabled) { border: var(--btn-line, 0); background: var(--btn); color: var(--btn-ink); box-shadow: var(--btn-in, none); }
+
+/* もう間にあわない道に入っている */
+.btn.late:not(:disabled) { background: var(--lamp); color: #2b1700; }

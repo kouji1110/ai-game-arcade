@@ -54,6 +54,25 @@ export const CUPS: Readonly<Record<string, Cup>> = {
   terebi: { unit: '回', low: true, of: /\n20の休みを、(\d+)回つけて見つけた/, ask: (n) => `20の休みを、${n}より少なく見つけられますか？` },
   'hikitsugi-memo': { unit: '点', of: /^引き継ぎメモ (\d+)点/, ask: (n) => `3時間で忘れる運営で、${n}より上はとれますか？` },
   'oriru-eki': { unit: '駅', of: /\n1週間で(\d+)駅、すわれた/, ask: (n) => `1週間の電車で、${n}より長くすわれますか？` },
+  takoage: {
+    unit: '点',
+    of: /^凧あげ (?<stage>[^「\n]+)「[^」\n]+」 (?<n>\d+)点/,
+    stages: ['元日', '二日', '三日', '四日', '五日', '六日', '七日', '八日', '九日', '十日', '十一日', '十二日', '十三日', '十四日', '十五日', '十六日', '十七日', '十八日', '十九日', '二十日'],
+    ask: (n, stage) => `${stage}の凧で、${n}より上手に字を書けますか？`,
+  },
+  // Until 7 January: from then on the nights differ little.
+  yomawari: {
+    unit: '点',
+    of: /^夜回り (?<stage>[^の\n]+)の夜 (?<n>\d+)点/,
+    stages: [...Array.from({ length: 7 }, (_, i) => `12月${25 + i}日`), ...Array.from({ length: 7 }, (_, i) => `1月${i + 1}日`)],
+    ask: (n, stage) => `${stage}の夜回りで、${n}より上はとれますか？`,
+  },
+  'shikisha-kame': {
+    unit: '点',
+    of: /^「指揮者がカメ」(?<stage>\S+) 歌声(?<n>\d+)点/,
+    stages: ['きらきら星', 'きよしこの夜', '蛍の光', '第九', '誕生日の歌', '天国と地獄', 'さくらさくら'],
+    ask: (n, stage) => `「${stage}」を振って、歌声${n}より上はとれますか？`,
+  },
   'mochi-wo-kaesu': {
     unit: 'cm',
     of: /^もちを返す係「(?<stage>[^」]+)」\nもちが (?<n>\d+)cm/,

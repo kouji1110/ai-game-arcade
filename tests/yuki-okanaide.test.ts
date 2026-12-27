@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { begin, canGo, cleared, clock, effect, go, missed, mulberry, prep, shortSighted, solve, turningPoint } from '../public/play/yuki-okanaide/logic.js';
 import { STAGES } from '../public/play/yuki-okanaide/stages.js';
 import { DAYS } from '../public/play/yuki-okanaide/days.js';
-import { AFTER, CRY } from '../public/play/yuki-okanaide/words.js';
+import { YEAR } from '../public/play/yuki-okanaide/year.js';
+import { AFTER, AFTER_YEAR, CRY } from '../public/play/yuki-okanaide/words.js';
 
 /** One road from west to east, two crossings. */
 const road = (home = 0, hill = 0, s = [0, 0], T = 5) => prep({ w: 2, h: 1, s, T, e: [[0, 0, 0, home, hill]] });
@@ -32,6 +33,17 @@ describe('雪、うちの前に置かないで: the rules', () => {
     expect(missed(p, drive(p, [0]))).toBe(1);
     expect(turningPoint(p, [0])).toBe(0);
   });
+  it('every arrival at the depot changes the side of the snow, and a child wants it', () => {
+    // Three crossings in a row, the depot at the right end; a house north of the first road, a child north of the second.
+    const p = prep({ w: 3, h: 1, s: [0, 0], T: 9, g: [2, 0], e: [[0, 0, 0, 1], [1, 0, 0, 8]] });
+    const s = drive(p, [1, 2]);
+    expect(s).toMatchObject({ mask: 2, flip: 1 }); // the house threw its snow back, the child kept it
+    expect(go(p, s, p.next[2]![0]!).flip).toBe(1);
+    // Going west the snow now lies to the south... of nobody: it goes to the north, to the house.
+    expect(effect(p, { ...s, at: 1 }, p.next[1]!.find((w: { to: number }) => w.to === 0)!)).toBe('back');
+    expect(effect(p, { ...s, at: 0 }, p.next[0]![0]!)).toBe('done');
+    expect(solve(p)).toHaveLength(4);
+  });
   it('the last drive ends at 6:46', () => {
     expect(clock(STAGES[0], STAGES[0]!.T)).toBe('6:46');
     expect(clock(STAGES[0], 0)).toBe('6:36');
@@ -39,7 +51,7 @@ describe('雪、うちの前に置かないで: the rules', () => {
 });
 
 describe('雪、うちの前に置かないで: the towns', () => {
-  const all = [...STAGES, ...DAYS];
+  const all = [...STAGES, ...DAYS, ...YEAR];
   it('every town can be cleared in time, in as few drives as it says', () => {
     for (const q of all) {
       const p = prep(q);
@@ -67,17 +79,26 @@ describe('雪、うちの前に置かないで: the towns', () => {
   it('two houses of one block stand face to face, so that everybody sees whose door is whose', () => {
     for (const q of all) {
       const blocks = new Map<string, number[]>();
-      for (const [x, y, d, home] of q.e as number[][]) for (const bit of [1, 2, 4]) {
+      for (const [x, y, d, home] of q.e as number[][]) for (const bit of [1, 2, 4, 8, 16]) {
         if (!(home! & bit)) continue;
-        const near = bit === 1;
+        const near = bit === 1 || bit === 8;
         const key = d ? `${near ? x : x! - 1},${y}` : `${x},${near ? y! - 1 : y}`;
         blocks.set(key, [...(blocks.get(key) ?? []), d!]);
       }
       for (const d of blocks.values()) expect(d.length === 1 || (d.length === 2 && d[0] === d[1])).toBe(true);
     }
   });
+  it('after the new year nobody gets round without the depot', () => {
+    for (const q of YEAR) {
+      const p = prep(q);
+      const without = { ...p, next: p.next.map((ways: { to: number }[]) => ways.filter((w) => w.to !== p.depot)) };
+      expect(solve(without)).toBeNull();
+    }
+    expect(YEAR.filter((q) => (q.e as number[][]).some((e) => e[3]! >= 8)).length).toBe(5);
+  });
   it('has a line for every morning', () => {
     expect(AFTER).toHaveLength(STAGES.length);
+    expect(AFTER_YEAR).toHaveLength(YEAR.length);
     expect(new Set(CRY).size).toBe(CRY.length);
     expect(DAYS.length).toBeGreaterThanOrEqual(90);
   });

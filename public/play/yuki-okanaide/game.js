@@ -1,10 +1,15 @@
-import { begin, canGo, cleared, clock, dayNo, effect, go, missed, prep, solve, turningPoint } from './logic.js';
-import { bank, bus, dirOf, homesOf, layout, light, openRoad, person, plow, say, town, treesOf } from './draw.js';
-import { AFTER, CRY, OWN } from './words.js';
-import { STAGES } from './stages.js';
+import { begin, canGo, cleared, clock, dayNo, effect, go, missed, prep, sideOf, solve, turningPoint } from './logic.js';
+import { bank, bus, dirOf, homesOf, laid, layout, light, openRoad, person, plow, say, town, treesOf } from './draw.js';
+import { AFTER, AFTER_YEAR, THANKS, CRY, CRY_KID, OWN } from './words.js';
+import { STAGES as WINTER } from './stages.js';
+import { YEAR } from './year.js';
 import { DAYS } from './days.js';
 import { hush, sfx, sound } from './sound.js';
 
+/** 12晩のあとに、年明けの8晩（車庫のある町） */
+const STAGES = [...WINTER, ...YEAR];
+const LINES = [...AFTER, ...AFTER_YEAR];
+const nameOf = (i) => (i < WINTER.length ? `${i + 1}晩め` : `年明け${i - WINTER.length + 1}晩め`);
 const $ = (id) => document.getElementById(id);
 const SLUG = 'yuki-okanaide';
 const app = $('app');
@@ -60,8 +65,6 @@ let bits = []; // 雪のつぶ
 let folk = null; // 出てきた人
 let asked = 0;
 let cross = 0; // 投げ返された回数
-const cried = new Set(); // 1度、雪を投げ返した家
-let criedBefore = []; // いま走っている道に入る前の。「1つもどす」で、玄関の赤もどる
 let arrow = null;
 let note = null; // 絵の上の1行
 let slip = 0;
@@ -70,7 +73,7 @@ let stuck = null;
 let lesson = 9;
 
 const wayTo = (way) => dirOf(geo, s.at, way.to);
-const lit = (h) => !h.own && (h.seed % 3 !== 0 || phase === 'win' || (folk && folk.h === h));
+const lit = (h) => (h.kid ? h.got : !h.own && (h.seed % 3 !== 0 || phase === 'win' || (folk && folk.h === h)));
 
 /* ---- 絵 ---- */
 function fit() {
@@ -108,9 +111,12 @@ function size(c) {
 }
 function paint() {
   if (!geo) return;
+  for (const h of homes) h.got = h.kid && !!(s.mask & (1 << h.e));
   town(size(base), p, geo, s, { homes, trees, sides, lit });
   size(view);
 }
+let turned = -1e9; // 車庫で、板の向きをかえた時刻
+const turning = (now) => (still || now - turned > 260 ? s.flip : s.flip ^ 1);
 const ease = (k) => (k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k));
 const SANS = "'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif";
 const LONG = still ? 260 : 460;
@@ -139,12 +145,12 @@ function frame(now) {
     face = w.f;
     if (move.kind === 'done') {
       openRoad(g, geo, w.p, at);
-      bank(g, geo, w, u, move.way.e + 1);
+      bank(g, geo, move.lay, u, move.way.e + 1);
     }
     if (move.kind !== 'clean' && !still && u > 0.06 && u < 0.92)
       for (let i = 0; i < 2; i++) {
         const v = c * (0.7 + Math.random() * 0.8);
-        throwBit(at.x + w.f.x * rw * 0.35, at.y + w.f.y * rw * 0.35, w.l.x * v + w.f.x * v * 0.5, w.l.y * v + w.f.y * v * 0.5, c * (0.5 + Math.random() * 0.6), rw * (0.05 + Math.random() * 0.09));
+        throwBit(at.x + w.f.x * rw * 0.35, at.y + w.f.y * rw * 0.35, move.lay.l.x * v + w.f.x * v * 0.5, move.lay.l.y * v + w.f.y * v * 0.5, c * (0.5 + Math.random() * 0.6), rw * (0.05 + Math.random() * 0.09));
       }
     if (move.kind === 'back' && !folk && u > 0.45) answer(move);
   }
@@ -183,8 +189,8 @@ function frame(now) {
   const lane = phase === 'win' ? { x: at.x, y: at.y } : at;
   if (stuck) drawBus(now);
   const spent = Math.min(1, Math.max(0, (s.t - 1 + k) / p.q.T));
-  light(g, geo, phase === 'win' ? 1 : spent * 0.93, { homes, lit, cried }, at, t, still);
-  plow(g, lane.x + shake, lane.y, face, rw * 1.02, t, still);
+  light(g, geo, phase === 'win' ? 1 : spent * 0.93, { homes, lit, angry: folk && !folk.own ? folk.h : null, mask: phase === 'win' ? 0 : s.mask, depot: p.depot }, at, t, still);
+  plow(g, lane.x + shake, lane.y, face, rw * 1.02, t, still, turning(now));
   if (phase === 'drive' && !move) hints(t);
   marks();
   if (folk && folk.h) say(g, geo, folk.text, folk.h.foot.x, folk.h.foot.y - c * 0.16, { size: Math.max(14, Math.min(20, c * 0.14)) });
@@ -200,6 +206,7 @@ function hints(t) {
     const kind = effect(p, s, way);
     const w = wayTo(way);
     const ok = canGo(p, s, way);
+    const { l } = laid(w, s.flip);
     if (arrow === way.e) {
       const u = still ? 0.5 : (t * 0.9) % 1;
       g.strokeStyle = '#ffc02e';
@@ -217,19 +224,16 @@ function hints(t) {
     }
     if (!ok || kind === 'clean') continue;
     const off = rw * 0.5 + c * 0.08;
-    const [a, b] = [0.27, 0.73].map((z) => ({ x: w.p.x + w.f.x * w.d * z + w.l.x * off, y: w.p.y + w.f.y * w.d * z + w.l.y * off }));
+    const [a, b] = [0.27, 0.73].map((z) => ({ x: w.p.x + w.f.x * w.d * z + l.x * off, y: w.p.y + w.f.y * w.d * z + l.y * off }));
     g.lineCap = 'round';
     if (kind === 'done') {
-      g.strokeStyle = 'rgba(255,255,255,.95)';
-      g.lineWidth = Math.max(4, c * 0.05);
-      g.setLineDash([0.1, c * 0.092]);
-      g.beginPath();
-      g.moveTo(a.x, a.y);
-      g.lineTo(b.x, b.y);
-      g.stroke();
-      g.setLineDash([]);
+      // これから雪が積もる所: 白い点の列だと「行ける道」に、止まった山だと、もう積もった雪に見えた。走る向きへ、くりかえし伸びる
+      const u = still ? 1 : (t * 0.55) % 1.35;
+      g.globalAlpha = still ? 0.45 : 0.6 * Math.min(1, (1.35 - u) * 4);
+      bank(g, geo, laid(w, s.flip), Math.min(1, u), way.e + 1);
+      g.globalAlpha = 1;
     } else {
-      const m = { x: (a.x + b.x) / 2 - w.l.x * c * 0.02, y: (a.y + b.y) / 2 - w.l.y * c * 0.02 };
+      const m = { x: (a.x + b.x) / 2 - l.x * c * 0.02, y: (a.y + b.y) / 2 - l.y * c * 0.02 };
       const r = c * 0.065;
       g.fillStyle = '#e2304a';
       g.beginPath();
@@ -238,7 +242,7 @@ function hints(t) {
       // 道へもどってくる矢印: 通れるが、雪は返される
       g.save();
       g.translate(m.x, m.y);
-      g.rotate(Math.atan2(-w.l.y, -w.l.x));
+      g.rotate(Math.atan2(-l.y, -l.x));
       g.strokeStyle = g.fillStyle = '#fff';
       g.lineWidth = r * 0.36;
       g.beginPath();
@@ -291,11 +295,10 @@ function drawBus(now) {
 /* ---- 走る ---- */
 function answer(m) {
   const e = p.edges[m.way.e];
-  const h = homes.find((x) => x.e === m.way.e && !x.own && (m.way.back ? e.home & 2 : e.home & 1)) ?? homes.find((x) => x.e === m.way.e);
+  const h = homes.find((x) => x.e === m.way.e && !x.own && (sideOf(m.s, m.way) ? e.home & 2 : e.home & 1) && !x.kid) ?? homes.find((x) => x.e === m.way.e);
   if (!h) return;
-  folk = { h, t0: performance.now(), text: CRY[cross % CRY.length] };
+  folk = { h, t0: performance.now(), text: h.kid ? CRY_KID[cross % CRY_KID.length] : CRY[cross % CRY.length] };
   cross++;
-  cried.add(h.id);
   sfx.back();
 }
 function drive(way) {
@@ -317,22 +320,28 @@ function drive(way) {
   const kind = effect(p, s, way);
   folk = null;
   note = null;
-  criedBefore = [...cried];
-  move = { way, kind, w: wayTo(way), t0: performance.now() };
+  move = { way, kind, s, w: wayTo(way), lay: laid(wayTo(way), s.flip), t0: performance.now() };
   kind === 'clean' ? sfx.drive() : sfx.push();
 }
 function arrive() {
   const { way, kind } = move;
-  past.push({ s, sides, cried: [...criedBefore] });
+  past.push({ s, sides });
   path.push(way.to);
-  s = go(p, s, way);
   if (kind === 'done') {
     sides = [...sides];
-    sides[way.e] = way.back;
+    sides[way.e] = way.back + 2 * s.flip; // 走った向きと、置いた側
   }
+  s = go(p, s, way);
   move = null;
+  if (way.to === p.depot && !cleared(p, s)) {
+    turned = performance.now();
+    sfx.turn();
+    note = { text: s.flip ? 'これから、雪は右へ' : 'これから、雪は左へ', until: turned + 1500 };
+  }
   if (kind === 'back' && cross === 1 && !done()) note = { text: '通れるけれど、雪は道にもどる', until: performance.now() + 3600, x: geo.W / 2, y: geo.H + geo.rw * 0.75 - 6, flat: true };
-  const own = kind === 'done' && homes.find((h) => h.own && h.e === way.e && way.back);
+  const own = kind === 'done' && homes.find((h) => h.own && h.e === way.e && sideOf(past.at(-1).s, way));
+  const kid = kind === 'done' && homes.find((h) => h.kid && h.e === way.e);
+  if (kid) folk = { h: kid, own: true, t0: performance.now(), text: THANKS[way.e % THANKS.length] };
   if (own) {
     folk = { h: own, own: true, t0: performance.now(), text: OWN };
   }
@@ -345,6 +354,7 @@ function arrive() {
   if (left <= 0) return finish(false);
   $('live').textContent = `${kind === 'back' ? '玄関がふさがって、投げ返された。' : kind === 'done' ? '雪がどいた。' : ''}あと${left}回。${around()}`;
   teach();
+  look();
   if (wish) {
     const w = p.next[s.at].find((x) => x.e === wish.e);
     wish = null;
@@ -352,14 +362,38 @@ function arrive() {
   }
 }
 const COMPASS = (f) => (Math.abs(f.x) > Math.abs(f.y) ? (f.x > 0 ? '右' : '左') : f.y > 0 ? '下' : '上');
-const around = () => p.next[s.at].map((w) => `${COMPASS(wayTo(w).f)}は${!canGo(p, s, w) ? 'のぼれない坂' : { clean: 'きれいな道', done: '雪の道', back: '左に玄関' }[effect(p, s, w)]}`).join('、');
+const around = () => p.next[s.at].map((w) => `${COMPASS(wayTo(w).f)}は${!canGo(p, s, w) ? 'のぼれない坂' : { clean: 'きれいな道', done: '雪の道', back: s.flip ? '右に置くと返される道' : '左に玄関' }[effect(p, s, w)]}`).join('、');
 function hud() {
   const left = p.q.T - s.t;
   $('left').innerHTML = phase === 'drive' ? `始発まであと<b>${left}</b>回` : '';
   $('now').textContent = clock(p.q, s.t);
+  $('lay').hidden = p.depot < 0 || phase !== 'drive';
+  $('lay').textContent = s.flip ? '雪は右へ' : '雪は左へ';
+  $('lay').dataset.flip = s.flip;
   const late = new Set(p.edges.filter((e) => e.by).map((e) => e.by));
   $('ticks').innerHTML = Array.from({ length: p.q.T }, (_, i) => `<i class="${i < s.t ? 'gone' : ''}${late.has(i + 1) ? ' late' : ''}"></i>`).join('') + '<span></span>';
   $('undo').disabled = !past.length;
+  $('undo').textContent = '1つもどす';
+  $('undo').classList.remove('late');
+  over = 0;
+}
+/** もう間にあわない道に入って、2回走ったら、もどす所を言う（1回めは、自分で気づくのを待つ） */
+let over = 0;
+function look() {
+  const from = s;
+  setTimeout(() => {
+    if (s !== from || phase !== 'drive' || solve(p, s)) return;
+    const at = turningPoint(p, path);
+    const n = path.length - at;
+    if (at < 0 || n < 2) return;
+    over = n;
+    $('undo').textContent = `${n}つもどす`;
+    $('undo').classList.add('late');
+    if (n === 2) {
+      note = { text: 'この道だと、始発に間にあわない', until: performance.now() + 2600, x: geo.W / 2, y: geo.H + geo.rw * 0.75 - 6, flat: true };
+      $('live').textContent = `この道だと、始発に間にあわない。${n}つもどすと、間にあう。`;
+    }
+  }, 30);
 }
 function undo(n = 1) {
   if (move || !past.length) return;
@@ -367,8 +401,6 @@ function undo(n = 1) {
   for (let i = 0; i < n && past.length; i++) (was = past.pop()), path.pop();
   s = was.s;
   sides = was.sides;
-  cried.clear();
-  was.cried.forEach((id) => cried.add(id));
   phase = 'drive';
   folk = arrow = note = stuck = wish = null;
   sfx.undo();
@@ -378,7 +410,7 @@ function undo(n = 1) {
   fit();
   aim();
 }
-$('undo').onclick = () => undo();
+$('undo').onclick = () => undo(over || 1);
 $('ask').onclick = () => {
   if (move || phase !== 'drive') return;
   const way = solve(p, s);
@@ -397,7 +429,6 @@ $('ask').onclick = () => {
 /* ---- おわり ---- */
 function finish(won, late = -1) {
   phase = won ? 'win' : 'lose';
-  if (won) cried.clear(); // 道があけば、もうだれも怒っていない
   window.FirstHand?.hide();
   wish = null;
   hud();
@@ -415,7 +446,7 @@ function finish(won, late = -1) {
     if (mode.kind === 'stage') {
       const old = save.won[mode.i];
       if (!old || n < old) save.won[mode.i] = n;
-      more += `<br />${AFTER[mode.i]}`;
+      more += `<br />${LINES[mode.i]}`;
     } else {
       if (!save.day?.won || n < save.day.won) save.day = { date: today(), won: n };
       daily();
@@ -425,7 +456,7 @@ function finish(won, late = -1) {
     again.textContent = 'もう一度';
     again.onclick = () => start(mode);
     const end = mode.kind !== 'stage' || mode.i === STAGES.length - 1;
-    on.textContent = end ? 'はじめの画面へ' : 'つぎの晩';
+    on.textContent = end ? 'はじめの画面へ' : mode.i === WINTER.length - 1 ? '年明けの町へ' : 'つぎの晩';
     on.onclick = () => (end ? title() : start({ kind: 'stage', i: mode.i + 1 }));
   } else {
     sfx.lose();
@@ -459,7 +490,7 @@ function daily() {
 /** 送る絵: 朝の道に、除雪車と、置いてきた雪。どの道をどちら向きに走ったかは、かかない */
 async function tell(head) {
   const day = today();
-  const name = mode.kind === 'daily' ? `今日の町 ${Number(day.slice(5, 7))}/${Number(day.slice(8))}` : `${mode.i + 1}晩め`;
+  const name = mode.kind === 'daily' ? `今日の町 ${Number(day.slice(5, 7))}/${Number(day.slice(8))}` : nameOf(mode.i);
   const n = s.t;
   const how = `${n}回${n <= p.q.best ? '（むだなし）' : ''}・投げ返された雪 ${cross}回`;
   let image;
@@ -504,10 +535,13 @@ function teach() {
     // 新しいものが町に出た晩だけ、そのそばで1行
     const hill = p.edges.find((e) => e.hill);
     const milk = p.edges.find((e) => e.by);
-    const first = (f) => STAGES.findIndex((q) => q.e.some(f)) === mode.i;
+    const first = (f) => (mode.i < WINTER.length ? WINTER : YEAR).findIndex((q) => q.e.some(f)) === mode.i % WINTER.length;
     // 家にも道にもかからないように、絵の下のはしで
     const at = { x: geo.W / 2, y: geo.H + geo.rw * 0.75 - 6, flat: true, until: performance.now() + 12000 };
-    if (hill && first((e) => e[4])) note = { ...at, text: '青い山形は坂。雪があると、下りだけ' };
+    if (p.depot >= 0 && mode.i === WINTER.length) note = { ...at, text: '黄色い車庫で、雪を置く側がかわる' };
+    else if (p.edges.some((e) => e.home >= 8) && first((e) => e[3] >= 8)) note = { ...at, text: '手をふる子は、雪がほしい' };
+    else if (mode.i >= WINTER.length) return;
+    else if (hill && first((e) => e[4])) note = { ...at, text: '青い山形は坂。雪があると、下りだけ' };
     else if (milk && first((e) => e[5])) note = { ...at, text: '時刻の道は牛乳屋さんが通る' };
     return;
   }
@@ -590,14 +624,13 @@ function start(m) {
   bits = [];
   move = wish = folk = arrow = note = stuck = null;
   asked = cross = 0;
-  cried.clear();
   phase = 'drive';
   geo = null;
   lesson = m.kind === 'stage' && m.i === 0 && !save.won[0] ? 0 : 9;
   app.dataset.screen = 'play';
   $('sheet').hidden = $('end').hidden = true;
   $('tools').hidden = false;
-  $('where').textContent = m.kind === 'stage' ? `${m.i + 1}晩め` : '今日の町';
+  $('where').textContent = m.kind === 'stage' ? nameOf(m.i) : '今日の町';
   hud();
   fit();
   view.focus({ preventScroll: true });
@@ -612,7 +645,7 @@ function title() {
   phase = 'title';
   app.dataset.screen = 'title';
   $('sheet').hidden = true;
-  $('goNote').textContent = done() ? (done() < STAGES.length ? `${next() + 1}晩め` : 'もう一度') : '';
+  $('goNote').textContent = done() ? (done() < STAGES.length ? nameOf(next()) : 'もう一度') : '';
   $('dayNote').textContent = save.day?.date === today() && save.day.won ? `${save.day.won}回であけた` : '';
 }
 function open(html) {
@@ -624,15 +657,15 @@ function open(html) {
 $('go').onclick = () => start({ kind: 'stage', i: next() });
 $('goDaily').onclick = () => start({ kind: 'daily' });
 $('goList').onclick = () => {
-  const shut = (i) => i > 0 && !save.won[i - 1] && !save.won[i];
+  const shut = (i) => i > 0 && i !== WINTER.length && !save.won[i - 1] && !save.won[i];
   open(
-    `<h2 id="cardTitle">どの晩にする？</h2><div class="picks">${STAGES.map((q, i) => `<button data-i="${i}" ${shut(i) ? 'disabled' : ''}>${i + 1}<small>${save.won[i] ? (save.won[i] <= q.best ? 'むだなし' : `${save.won[i]}回`) : shut(i) ? 'まだ' : 'これから'}</small></button>`).join('')}</div><button class="btn" data-close>とじる</button>`,
+    `<h2 id="cardTitle">どの晩にする？</h2>${[[0, WINTER.length], [WINTER.length, STAGES.length]].map(([from, to]) => `${from ? '<h3>年明けの町<small>車庫に着くと、雪を置く側がかわる</small></h3>' : ''}<div class="picks">${STAGES.slice(from, to).map((q, k) => [q, from + k]).map(([q, i]) => `<button data-i="${i}" ${shut(i) ? 'disabled' : ''}>${i - from + 1}<small>${save.won[i] ? (save.won[i] <= q.best ? 'むだなし' : `${save.won[i]}回`) : shut(i) ? 'まだ' : 'これから'}</small></button>`).join('')}</div>`).join('')}<button class="btn" data-close>とじる</button>`,
   );
   $('card').querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => start({ kind: 'stage', i: Number(b.dataset.i) })));
 };
 $('goHelp').onclick = () =>
   open(
-    '<h2 id="cardTitle">遊び方</h2><ul><li>始発のバスが来る前に、町じゅうの雪の道を走ってあけます。</li><li>除雪車は、雪をいつも進む向きの左へ置きます。左に玄関があると、家の人が雪を道へ投げ返すので、道はあきません。反対向きに走れば、だいじょうぶ。</li><li>白い点は雪を置ける所。赤い矢印はだれかの玄関。通れますが、雪は道へもどされます。</li><li>どの道も、1本走ると2分。あいた道も、何度でも通れます。</li><li>青い山形は坂。雪があるうちは下りにしか通れません。</li><li>時刻のついた道は、その時刻までにあけます。牛乳屋さんが通ります。</li><li>「部長に聞く」と、つぎの道を教えてくれます。</li></ul><button class="btn" data-close>とじる</button>',
+    '<h2 id="cardTitle">遊び方</h2><ul><li>始発のバスが来る前に、町じゅうの雪の道を走ってあけます。</li><li>除雪車は、雪をいつも進む向きの左へ置きます。左に玄関があると、家の人が雪を道へ投げ返すので、道はあきません。反対向きに走れば、だいじょうぶ。</li><li>くりかえし伸びる雪は、これから雪を置く所。間にあわない道に入って2回走ると、「もどす」が黄色くなって、もどる数を言います。赤い矢印はだれかの玄関。通れますが、雪は道へもどされます。</li><li>どの道も、1本走ると2分。あいた道も、何度でも通れます。</li><li>青い山形は坂。雪があるうちは下りにしか通れません。</li><li>時刻のついた道は、その時刻までにあけます。牛乳屋さんが通ります。</li><li>年明けの町には、黄色い車庫があります。着くたびに、雪を置く側が左と右で入れかわります。小さいかまくらの子は、雪を待っています。</li><li>「部長に聞く」と、つぎの道を教えてくれます。</li></ul><button class="btn" data-close>とじる</button>',
   );
 $('home').onclick = title;
 function mute() {

@@ -9,13 +9,13 @@ const both = { apart: true };
 export const WAYS = {
   futsu: ['', 'くすぐると、動く。'],
   okure: ['1回おくれて動く', 'くすぐられたときは動かず、次にだれかをくすぐったときに動く。'],
-  nibui: ['1回めは気づかない', '2回めにくすぐられたときから、動く。足が2本なら、どちらの足でも合わせて2回め。'],
+  nibui: ['2回めから動く', '1回めは気づかない。2回めにくすぐられたときから、動く。足が2本なら、どちらの足でも合わせて2回め。'],
   ichido: ['動くのは1回だけ', 'はじめにくすぐられたときだけ動いて、あとは起きない。'],
   ugokanai: ['何をしても動かない', 'くすぐっても動かない。'],
-  gyaku: ['くすぐる間だけ止まる', 'しっぽがいつも動いている。くすぐられたときだけ、止まる。'],
+  gyaku: ['いつも動く。さわると止まる', 'しっぽがいつも動いている。くすぐられたときだけ、止まる。'],
   tsurare: ['つられて動く', '自分がくすぐられたときのほかに、となりの人が動いたときも動く。'],
 };
-export const wayWords = (p, people) => (p.way === 'tsurare' ? `${people.find((q) => q.id === p.with)?.name ?? 'となり'}につられる` : WAYS[p.way][0]);
+export const wayWords = (p, people) => (p.way === 'tsurare' ? `${people.find((q) => q.id === p.with)?.name ?? 'となり'}につられる` : p.way === 'nibui' && p.apart ? '両足あわせて2回めから' : WAYS[p.way][0]);
 
 export const YEARS = [
   {

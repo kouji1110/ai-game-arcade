@@ -489,8 +489,19 @@ function record() {
   if (!keep && !cleared()) return;
   try { localStorage.setItem(`arcade:record:${SLUG}`, JSON.stringify({ label, updatedAt: Date.now() })); } catch { /* なくても遊べる */ }
 }
+/** 友だちの挑戦状（src/lib/chousen.ts）が、どの曲のものか。まだ開いていない曲でも、そこから始まる */
+const dared = (() => {
+  try {
+    const i = Number(/^#tomo=-?\d+s(\d+)/.exec(parent.location.hash)?.[1] ?? -1);
+    return i < SONGS.length ? i : -1;
+  } catch {
+    return -1;
+  }
+})();
+let answered = false;
 function report(points, ok, held) {
   const song = run.song;
+  if (!now.free && SONGS[dared] === song) answered = true;
   const text = `「指揮者がカメ」${song.name}${now.free ? '（自由に）' : ` 歌声${points}点`}\n${seconds(run.time)}の演奏、最後の音は${run.held}人で${held}秒`;
   let image;
   try {
@@ -539,10 +550,12 @@ function title() {
   }
   $('lead').innerHTML = 'まだ、1拍めです。<br>待てないので、かわりに指で振る。';
   $('goName').textContent = '振る';
+  if (dared >= 0 && !answered) return void ($('goNote').textContent = SONGS[dared].name);
   $('goNote').textContent = SONGS[next < 0 ? 3 : next].name + (keep && next < 0 ? `　のばし ${keep.toFixed(1)}秒` : '');
 }
 $('go').onclick = () => {
   if (came && !heard) { heard = true; return open(came.songNo, came.free, came.strokes, 'came'); }
+  if (dared >= 0 && !answered) return open(dared);
   const next = SONGS.findIndex((s) => (best[s.id] ?? 0) < s.pass);
   open(next < 0 ? 3 : next);
 };
@@ -557,7 +570,7 @@ function closeCard() { $('sheet').hidden = true; opener?.focus?.({ preventScroll
 $('sheet').onclick = (ev) => { if (ev.target === $('sheet') || ev.target.closest('[data-close]')) closeCard(); };
 const list = (free) => {
   card(`<h2 id="cardTitle">${free ? '自由に振る' : '曲をえらぶ'}</h2>${free ? '<p>だれもねません。帰りません。好きな速さで。</p>' : ''}${SONGS.map((s, i) => {
-    const shut = !free && i > 0 && (best[SONGS[i - 1].id] ?? 0) < SONGS[i - 1].pass;
+    const shut = !free && i > 0 && i !== dared && (best[SONGS[i - 1].id] ?? 0) < SONGS[i - 1].pass;
     return `<button class="song" data-i="${i}" ${shut ? 'disabled' : ''}><b>${s.name}</b><span>${free ? '' : shut ? '前の曲で80点から' : best[s.id] ? `${best[s.id]}点` : s.sub}</span></button>`;
   }).join('')}<button class="btn" data-close>とじる</button>`);
   $('card').querySelectorAll('.song').forEach((b) => (b.onclick = () => { closeCard(); open(Number(b.dataset.i), free); }));

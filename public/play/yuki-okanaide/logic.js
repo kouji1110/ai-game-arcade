@@ -3,8 +3,10 @@
    坂は、雪があるあいだは下りにしか通れない。
    問題: { w, h, s: [x, y], T, e: [[x, y, 向き, 家, 坂, しめきり], …] }
      向き 0 は東へ、1 は南へのびる道。家 1 は進む向きの左、2 は右、4 は右に自分の家（だれも投げ返さない）
-     坂 1 は書いた向きに下り、-1 は逆に下り。しめきり k は、k 回めの動きが終わるまでに */
-export const SIDES = { left: 1, right: 2, own: 4 };
+     家 8 は進む向きの左、16 は右に、雪がほしい子（反対がわに置くと、自分で道へもどして待つ）
+     坂 1 は書いた向きに下り、-1 は逆に下り。しめきり k は、k 回めの動きが終わるまでに
+     g: [x, y] は車庫。着くたびに、雪を置く側が左と右で入れかわる（flip 1 のあいだは右） */
+export const SIDES = { left: 1, right: 2, own: 4, childLeft: 8, childRight: 16 };
 /** 1回の動きは2分。始発のバスは 6:46 */
 export const STEP = 2;
 export const BUS = 6 * 60 + 46;
@@ -19,17 +21,19 @@ export function prep(q) {
     a: id(x, y),
     b: dir ? id(x, y + 1) : id(x + 1, y),
     x, y, dir, home, hill, by,
-    // 書いた向きに走ると左、逆に走ると右が、自分の左になる
-    free: [!(home & 1), !(home & 2)],
+    // free[0]: 書いた向きの左に置けるか、free[1]: 右に置けるか
+    free: [!(home & (1 | 16)), !(home & (2 | 8))],
   }));
   const next = Array.from({ length: q.w * q.h }, () => []);
   edges.forEach((e, i) => {
     next[e.a].push({ e: i, to: e.b, back: 0 });
     next[e.b].push({ e: i, to: e.a, back: 1 });
   });
-  return { q, edges, next, start: id(...q.s), all: 2 ** edges.length - 1, late: edges.map((e, i) => [e.by, 1 << i]).filter(([by]) => by) };
+  return { q, edges, next, start: id(...q.s), depot: q.g ? id(...q.g) : -1, all: 2 ** edges.length - 1, late: edges.map((e, i) => [e.by, 1 << i]).filter(([by]) => by) };
 }
-export const begin = (p) => ({ at: p.start, mask: 0, t: 0 });
+export const begin = (p) => ({ at: p.start, mask: 0, t: 0, flip: 0 });
+/** 雪が行く側: 0 は書いた向きの左、1 は右 */
+export const sideOf = (s, way) => way.back ^ (s.flip ?? 0);
 
 /** その道へ入れるか。雪の坂は、のぼれない */
 export const canGo = (p, s, way) => {
@@ -37,9 +41,9 @@ export const canGo = (p, s, way) => {
   return !e.hill || !!(s.mask & (1 << way.e)) || (e.hill > 0) === !way.back;
 };
 /** そこを走ると、何が起きるか: 'clean' もうきれい、'done' 雪がどいた、'back' 投げ返された */
-export const effect = (p, s, way) => (s.mask & (1 << way.e) ? 'clean' : p.edges[way.e].free[way.back] ? 'done' : 'back');
+export const effect = (p, s, way) => (s.mask & (1 << way.e) ? 'clean' : p.edges[way.e].free[sideOf(s, way)] ? 'done' : 'back');
 export function go(p, s, way) {
-  return { at: way.to, mask: effect(p, s, way) === 'done' ? s.mask | (1 << way.e) : s.mask, t: s.t + 1 };
+  return { at: way.to, mask: effect(p, s, way) === 'done' ? s.mask | (1 << way.e) : s.mask, t: s.t + 1, flip: (s.flip ?? 0) ^ (way.to === p.depot ? 1 : 0) };
 }
 /** しめきりをすぎても雪のままの道（なければ -1） */
 export const missed = (p, s) => p.edges.findIndex((e, i) => e.by && s.t >= e.by && !(s.mask & (1 << i)));
@@ -50,25 +54,25 @@ export function solve(p, s = begin(p), limit = p.q.T) {
   if (cleared(p, s)) return [];
   if (missed(p, s) >= 0) return null;
   const n = p.next.length;
-  const size = n * (p.all + 1);
-  const from = new Int32Array(size).fill(-1);
-  const key = (at, mask) => mask * n + at;
-  const first = key(s.at, s.mask);
+  const m = p.depot < 0 ? n : n * 2;
+  const from = new Int32Array(m * (p.all + 1)).fill(-1);
+  const key = (at, mask, flip) => mask * m + (flip ? n : 0) + at;
+  const first = key(s.at, s.mask, s.flip);
   from[first] = first;
   let now = [first];
   for (let t = s.t + 1; t <= limit && now.length; t++) {
     const then = [];
     for (const k of now) {
-      const u = { at: k % n, mask: Math.floor(k / n), t: t - 1 };
+      const u = { at: (k % m) % n, flip: k % m >= n ? 1 : 0, mask: Math.floor(k / m), t: t - 1 };
       for (const way of p.next[u.at]) {
         if (!canGo(p, u, way)) continue;
         const v = go(p, u, way);
-        const j = key(v.at, v.mask);
+        const j = key(v.at, v.mask, v.flip);
         if (from[j] >= 0 || p.late.some(([by, bit]) => t >= by && !(v.mask & bit))) continue;
         from[j] = k;
         if (v.mask === p.all) {
           const path = [];
-          for (let z = j; z !== first; z = from[z]) path.push(z % n);
+          for (let z = j; z !== first; z = from[z]) path.push((z % m) % n);
           return path.reverse();
         }
         then.push(j);
@@ -104,19 +108,20 @@ export function shortSighted(p, rnd) {
   let s = begin(p);
   while (s.t < p.q.T && missed(p, s) < 0) {
     if (cleared(p, s)) return true;
-    const seen = new Map([[s.at, null]]);
-    let row = [s.at];
+    const id = (u) => u.at * 2 + (u.flip ?? 0);
+    const seen = new Map([[id(s), null]]);
+    let row = [s];
     let first = null;
     while (row.length && !first) {
       const then = [];
       const hits = [];
-      for (const at of row)
-        for (const way of p.next[at]) {
-          const here = { ...s, at };
+      for (const here of row)
+        for (const way of p.next[here.at]) {
           if (!canGo(p, here, way)) continue;
-          const head = seen.get(at) ?? way;
+          const head = seen.get(id(here)) ?? way;
+          const there = go(p, here, way);
           if (effect(p, here, way) === 'done') hits.push(head);
-          else if (!seen.has(way.to)) seen.set(way.to, head), then.push(way.to);
+          else if (!seen.has(id(there))) seen.set(id(there), head), then.push(there);
         }
       if (hits.length) first = hits[Math.floor(rnd() * hits.length)];
       row = then;

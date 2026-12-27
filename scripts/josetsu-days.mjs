@@ -1,6 +1,7 @@
 /**
  * 「雪、うちの前に置かないで」の町を作る: public/play/yuki-okanaide/stages.js（12晩）と days.js（毎日の町）。
  *   node scripts/josetsu-days.mjs           12晩と毎日の町を、はじめから
+ *   node scripts/josetsu-days.mjs --year    年明けの8晩（year.js）だけ。車庫に着くたび雪を置く側がかわり、雪がほしい子がいる
  *   node scripts/josetsu-days.mjs --add=N   毎日の町を、うしろに N 日ぶん足す（出たあとの日は変えない）
  * 道と家をくじで決め、いちばん短い回り方をほんとうにさがす。目の前だけを見て走る人が、ねらった割合しか間にあわない町だけを残す。
  */
@@ -100,6 +101,47 @@ export function make(o, seed) {
   }
   throw new Error(`no town: ${JSON.stringify(o)}`);
 }
+/** 年明けの8晩: 車庫があり、車庫に寄らずに間にあう町は残さない。kids は雪がほしい子、visits はいちばん短い回り方が車庫に着く回数 */
+const Y = [
+  { w: 3, h: 2, roads: 5, homes: 0.7, slack: 2, luck: [0.1, 0.5], visits: 1 },
+  { w: 3, h: 3, roads: 8, homes: 0.7, slack: 2, luck: [0.1, 0.35], visits: 1 },
+  { w: 3, h: 3, roads: 9, homes: 0.8, slack: 2, luck: [0.05, 0.2], visits: 2 },
+  { w: 3, h: 3, roads: 9, homes: 0.8, kids: 1, slack: 2, luck: [0.05, 0.2], visits: 1 },
+  { w: 3, h: 4, roads: 10, homes: 0.8, kids: 2, slack: 2, luck: [0.03, 0.15], visits: 2 },
+  { w: 3, h: 4, roads: 11, homes: 0.8, kids: 1, hills: 1, slack: 2, luck: [0.02, 0.1], visits: 2 },
+  { w: 3, h: 4, roads: 12, homes: 0.85, kids: 2, late: 1, slack: 1, luck: [0.005, 0.05], visits: 2 },
+  { w: 4, h: 4, roads: 13, homes: 0.9, kids: 4, hills: 1, slack: 1, luck: [0.001, 0.03], visits: 3 },
+];
+export function makeYear(o, seed) {
+  const rnd = mulberry(seed);
+  for (let i = 0; i < 60000; i++) {
+    const q = deal(o, rnd);
+    if (!q) continue;
+    const at = q.e.flatMap(([x, y, d]) => [`${x},${y}`, d ? `${x},${y + 1}` : `${x + 1},${y}`]);
+    // 車庫は、道が3本より多く集まる所に。はじめの交差点には置かない
+    const spots = [...new Set(at)].filter((k) => at.filter((v) => v === k).length >= (o.roads > 6 ? 3 : 2) && k !== q.s.join());
+    if (!spots.length) continue;
+    q.g = spots[Math.floor(rnd() * spots.length)].split(',').map(Number);
+    const homes = shuffle(q.e.filter((r) => r[3]), rnd);
+    if (homes.length < (o.kids ?? 0) + 2) continue;
+    homes.slice(0, o.kids ?? 0).forEach((r) => (r[3] *= 8));
+    if (o.hills) for (const r of q.e) if (r[4]) r[4] = rnd() < 0.5 ? 1 : -1;
+    if (o.late) q.e.filter((r) => !r[4]).slice(0, o.late).forEach((r) => ((r[4] = r[4] ?? 0), (r[5] = 4 + Math.floor(rnd() * 4))));
+    const path = solve(prep(q), undefined, o.roads + 6);
+    if (!path || path.length < o.roads + 1) continue;
+    const depot = q.g[1] * q.w + q.g[0];
+    if (path.filter((n) => n === depot).length < o.visits) continue;
+    q.T = path.length + o.slack;
+    const p = prep(q);
+    // 車庫のない町として、または車庫をよけて走って間にあうなら、置いた意味がない
+    const shut = { ...p, next: p.next.map((ways) => ways.filter((w) => w.to !== depot)) };
+    if (solve(shut)) continue;
+    const luck = luckOf(p, 60, 5) > o.luck[1] + 0.12 ? 1 : luckOf(p, 1500, 9);
+    if (luck < o.luck[0] || luck > o.luck[1]) continue;
+    return { ...q, best: path.length, luck: Number(luck.toFixed(3)) };
+  }
+  throw new Error(`no town: ${JSON.stringify(o)}`);
+}
 const line = (g) => `  ${JSON.stringify(g)},`;
 const write = (file, name, list, head) => writeFileSync(`${DIR}/${file}`, `/* ${head}\n   scripts/josetsu-days.mjs が書く。手で直さない。best はいちばん少ない回数、luck は、目の前だけを見て走る人が間にあう割合 */\nexport const ${name} = [\n${list.map(line).join('\n')}\n];\n`);
 
@@ -115,7 +157,15 @@ const WEEK = [
 ];
 const days = (from, count) => Array.from({ length: count }, (_, i) => make(WEEK[(from + i + 5) % 7], 4000 + (from + i) * 13));
 const add = Number(process.argv.find((a) => a.startsWith('--add='))?.slice(6) ?? 0);
-if (add) {
+if (process.argv.includes('--year')) {
+  const list = Y.map((o, i) => {
+    const t = Date.now();
+    const g = makeYear(o, 700 + i * 11);
+    console.log(i + 1, g.best, '/', g.T, g.luck, `${Date.now() - t}ms`);
+    return g;
+  });
+  write('year.js', 'YEAR', list, '年明けの8晩。');
+} else if (add) {
   const { DAYS } = await import(`../${DIR}/days.js`);
   write('days.js', 'DAYS', [...DAYS, ...days(DAYS.length, add)], '毎日の町。12月25日が、はじめ。');
 } else {
