@@ -17,6 +17,8 @@ export const ALBUM_KEY = 'aga-album';
 export const PLAN_KEY = 'aga-nanpun';
 export const HEAVY_KEY = 'aga-heavy';
 export const LAB_KEY = 'aga-lab';
+/** 「目だめし」: the level that is open and the most right on each (src/lib/damashie/hontou.ts). */
+export const MEDAMESHI_KEY = 'aga-medameshi';
 export const USO_KEY = 'aga-uso';
 export const MACHI_KEY = 'aga-machi';
 export const SHIORI_KEY = 'aga-shiori';

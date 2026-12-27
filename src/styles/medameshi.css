@@ -1,0 +1,148 @@
+/* 「目だめし」 (/damashie/medameshi/): the hall of one trick (damashie.css), a question and two buttons */
+.md-top {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  margin: 0 0 10px;
+  font-size: var(--fs-sm);
+}
+
+.md-top span {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.md-say {
+  min-height: 5.1em;
+  margin: 14px 0 0;
+  font-size: var(--fs-base);
+  line-height: 1.7;
+}
+
+.md-say b {
+  display: block;
+  font-size: var(--fs-lg);
+}
+
+.md-press {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.md-press .btn {
+  min-height: 60px;
+  padding-inline: 10px;
+}
+
+.md-press .btn[hidden] {
+  display: none;
+}
+
+.md-end {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 40px 0 8px;
+}
+
+.md[data-over] .dm-hall {
+  display: none;
+}
+
+.md-end[hidden] {
+  display: none;
+}
+
+.md-of,
+.md-sent {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.md-sent {
+  min-height: 1.7em;
+  margin-top: 10px;
+}
+
+.md-end h2 {
+  margin: 4px 0 0;
+  font-size: clamp(2.4rem, 9vw, 4.5rem);
+  line-height: 1.15;
+  outline: none;
+}
+
+.md-eye {
+  margin: 10px 0 0;
+  font-size: var(--fs-lg);
+  line-height: 1.7;
+}
+
+.md-list {
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.md-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  align-items: baseline;
+  padding: 11px 14px;
+  border-radius: var(--r-md);
+}
+
+.md-list li:nth-child(odd) {
+  background: var(--surface);
+}
+
+.md-list span {
+  font-size: var(--fs-sm);
+}
+
+.md-list b {
+  font-size: var(--fs-sm);
+}
+
+.md-list small {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.md-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+@media (max-width: 640px) {
+  .md-top {
+    margin-bottom: 2px;
+  }
+
+  .md .dm-side h1 {
+    font-size: var(--fs-lg);
+  }
+
+  .md-say {
+    min-height: 4.9em;
+    margin-top: 6px;
+    font-size: var(--fs-sm);
+  }
+
+  .md-press {
+    margin-top: 8px;
+  }
+
+  .md-end {
+    padding-top: 20px;
+  }
+
+  .md-go .btn {
+    width: 100%;
+  }
+}

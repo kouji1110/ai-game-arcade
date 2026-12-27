@@ -103,6 +103,7 @@ export async function sagasuWorks(base: string): Promise<SagasuWork[]> {
     })),
     ...publishedTools().map((t): SagasuWork => ({ k: 'ツール', t: t.title, h: toolPath(base, t.slug), p: small(`tools/thumbs/${t.slug}.jpg`), l: [line(t.summary)] })),
     // What you seem to see, not the trick.
+    { k: '絵', t: '目だめし（だまし絵）', h: damashiePath(base, 'medameshi'), p: small('damashie/kotatsu.jpg'), l: [line('だまし絵の中に、ほんとうにちがう絵がまざっています。10枚で、うたがいすぎるとまちがえます。友だちと同じ10枚でくらべられます。')] },
     ...TRICKS.map((t): SagasuWork => ({ k: '絵', t: `${t.title}（だまし絵）`, h: damashiePath(base, t.slug), p: small(`damashie/${t.slug}.jpg`), l: [line(t.see)] })),
     { k: '図鑑', t: '同じ庭を、ちがう1秒で見る（時間）', h: jikanPath(base), l: LEVELS.map((l) => line(`${l.see}${l.more}`)) },
     ...KNOTS.map((i): SagasuWork => ({ k: '図鑑', t: `${i.yomi}（${i.name}）`, h: knotPath(base, i.slug), l: [i.pitch, ...i.body, i.care].map(line) })),

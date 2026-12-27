@@ -1,5 +1,5 @@
 /* 部屋の絵。上から見た昼さがりの和室を、2色刷りのように、線と色を少しずらして描く。計算はしない。 */
-import { ARM, H, KINDS, LAP, LEAN, SEAT, W, catOf, find, reach, stirNow } from './logic.js';
+import { ARM, caught, H, KINDS, LAP, LEAN, SEAT, W, catOf, find, reach, stirNow } from './logic.js';
 
 export const INK = '#2b2230';
 const SKIN = '#f6c9a4';
@@ -557,6 +557,27 @@ export function scene(c, g, ui) {
     shape(c, round(-2, -7, 15, 14, 3), '#ffffff', INK, 2, 0);
     stroke(c, 'M13-3.500h6M13 3.500h6', INK, 2.4);
     c.restore();
+  }
+  // 引いているコード: 物が進む向きの矢印と、引っかかっている家具
+  if (g.hold?.cord !== undefined && !g.over) {
+    const pts = g.cords[g.hold.cord].pts;
+    for (const f of caught(g)) {
+      c.setLineDash([5, 5]);
+      stroke(c, disc(f.x, f.y, f.r + 7), '#fff4dc', 6);
+      stroke(c, disc(f.x, f.y, f.r + 7), '#c22a1c', 3);
+      c.setLineDash([]);
+    }
+    for (let n = 0; n < 3; n++) {
+      const i = pts.length - 5 - n * 4;
+      if (i <= g.hold.node) break;
+      const [a, b] = [pts[i], pts[i - 1]];
+      c.save();
+      c.translate(a.x, a.y);
+      c.rotate(Math.atan2(b.y - a.y, b.x - a.x));
+      stroke(c, 'M-5-8L4 0L-5 8', '#fff4dc', 8);
+      stroke(c, 'M-5-8L4 0L-5 8', '#c22a1c', 4);
+      c.restore();
+    }
   }
   for (const m of ui.wet ?? []) shape(c, disc(m.x + m.dx, m.y + m.dy, m.r), 'rgba(143,174,74,.8)', null, 0, 0);
   for (const q of all) if (!q.flat) thing(c, q, g);

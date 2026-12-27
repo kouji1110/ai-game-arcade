@@ -1,4 +1,4 @@
-import { H, SEAT, W, catOf, find, lift, move, open, press, reach, rewind, snapshot, sleepOf, step, stirNow } from './logic.js';
+import { H, SEAT, W, atHand, catOf, caught, find, lift, move, open, press, reach, rewind, snapshot, sleepOf, step, stirNow } from './logic.js';
 import { STAGES } from './stages.js';
 import { INK, dusk, face, floor, scene, sun } from './draw.js';
 import { sfx, sound } from './sound.js';
@@ -44,6 +44,8 @@ let V = null;
 let clock = 0;
 let since = 0;
 let words = [];
+let stuck = false; // コードの引っかかりを、もう言った
+let near = false; // ほしい物が、手のとどく所に来た
 let wet = [];
 let short = 0;
 let far = 0;
@@ -64,6 +66,8 @@ function begin(i, small = kitten) {
   g = open(STAGES[i], kitten ? KITTEN : 1);
   since = short = far = left = stirred = 0;
   shots = [];
+  stuck = false;
+  near = atHand(g);
   backs = 0;
   words = [];
   wet = [];
@@ -98,6 +102,7 @@ function back() {
   cursor.on = false;
   held.clear();
   taught = null;
+  near = atHand(g);
   app.removeAttribute('data-full');
   $('end').hidden = true;
   $('say').hidden = false;
@@ -297,6 +302,19 @@ function frame(now) {
     }
     if (g.stage.id === 'phone' && Math.floor(clock / 1.6) !== Math.floor((clock - dt) / 1.6)) sfx.phone();
     if (taught && taught(g)) teach();
+    if (!stuck && caught(g).length) {
+      stuck = true;
+      tell('コードが植木に引っかかった。横へずらして引く。');
+    }
+    // 手のとどく所まで来たら、1回だけ言う（引く物がまだあると思って、戻してしまう人がいた）
+    if (!near && atHand(g)) {
+      near = true;
+      if (g.touches > 0 && !g.over) {
+        const q = find(g, g.stage.want);
+        words.push({ x: q.x, y: q.y - 24, text: '手がとどく', t: 0 });
+        tell(`もう手がとどく。${g.stage.name}を、そのまま引く。`);
+      }
+    }
   }
   // 起きかけたら、その場で分かるように
   if (!g.over && dt) {

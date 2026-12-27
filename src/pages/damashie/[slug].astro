@@ -32,6 +32,11 @@ const pic = joinBase(base, `damashie/${trick.slug}.jpg`);
         <h1>{trick.title}</h1>
         <p class="dm-say" role="status" data-say data-see={trick.see} data-truth={trick.truth}>{trick.see}</p>
         {trick.sound && <div class="dm-play"><button type="button" class="btn" data-play aria-pressed="false">音を出す</button></div>}
+        {trick.pick && (
+          <div class="dm-pick" data-pick>
+            {(trick.swap ? trick.pick.toReversed() : trick.pick).map((word) => <button type="button" class="btn btn-hi" data-right={word === trick.pick![0] ? '1' : ''}>{word}</button>)}
+          </div>
+        )}
         <div class="dm-knob">
           <label for="dm-tane">しかけ</label>
           <input id="dm-tane" type="range" min="0" max="100" value="0" data-tane />
@@ -82,9 +87,14 @@ const pic = joinBase(base, `damashie/${trick.slug}.jpg`);
     const ear = play ? sound(slug, signal) : null;
     let id = 0;
     signal.addEventListener('abort', () => cancelAnimationFrame(id));
+    // With two answers to choose from, the yellow button that tells comes only after one is pressed.
+    const pick = root.querySelector<HTMLElement>('[data-pick]');
+    let verdict = '';
+    if (pick) tell.hidden = true;
     const words = () => {
       const open = Number(slider.value) > 70;
-      const line = open ? say.dataset.truth! : say.dataset.see!;
+      if (open && pick) [pick.hidden, tell.hidden] = [true, false];
+      const line = open ? verdict + say.dataset.truth! : say.dataset.see!;
       if (say.textContent !== line) say.textContent = line;
       say.classList.toggle('is-true', open);
       tell.textContent = open ? 'もう一度だまされる' : 'しかけを見る';
@@ -137,6 +147,14 @@ const pic = joinBase(base, `damashie/${trick.slug}.jpg`);
       cancelAnimationFrame(id);
       turn();
       if (thing) void ready().then((ok) => (ok ? turn() : rest()));
+    });
+    pick?.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('button');
+      if (!b) return;
+      verdict = b.dataset.right ? '当たり。' : 'だまされました。';
+      [pick.hidden, tell.hidden] = [true, false];
+      tell.click();
+      tell.focus({ preventScroll: true });
     });
     tell.addEventListener('click', async () => {
       cancelAnimationFrame(id);

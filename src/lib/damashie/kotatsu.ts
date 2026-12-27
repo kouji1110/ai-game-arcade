@@ -20,21 +20,23 @@ export const KOTATSU = [
   { x: 763, y: 340, turn: 0 },
   { x: 303, y: 392, turn: deg(-72) },
 ] as const;
-const put = (turn: number, x: number, y: number): P[] => {
+/** `long`: how much longer than the other one this top really is (1 = the same). */
+const put = (turn: number, x: number, y: number, long = 1): P[] => {
   const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
-  return TOP.map(([px, py]) => [x + px * cos - py * sin, y + px * sin + py * cos]);
+  const top = long === 1 ? TOP : TOP.map(([px, py], i): P => { const by = ((i < 2 ? -1 : 1) * (long - 1)) / 2; return [px + by * away[0], py + by * away[1]]; });
+  return top.map(([px, py]) => [x + px * cos - py * sin, y + px * sin + py * cos]);
 };
-export const topOf = (i: 0 | 1) => put(KOTATSU[i].turn, KOTATSU[i].x, KOTATSU[i].y);
+export const topOf = (i: 0 | 1, long = 1) => put(KOTATSU[i].turn, KOTATSU[i].x, KOTATSU[i].y, long);
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const ease = (v: number) => clamp(v) * clamp(v) * (3 - 2 * clamp(v));
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 /** The copy: lifted off the right top, carried and turned, set down on the left one. */
-export function copyAt(k: number): P[] {
+export function copyAt(k: number, long = 1): P[] {
   const [a, b] = KOTATSU;
   const way = ease((k - 0.1) / 0.8);
   const lift = 70 * Math.min(ease(k / 0.2), ease((1 - k) / 0.2));
-  return put(mix(a.turn, b.turn, way), mix(a.x, b.x, way), mix(a.y, b.y, way) - lift);
+  return put(mix(a.turn, b.turn, way), mix(a.x, b.x, way), mix(a.y, b.y, way) - lift, long);
 }
 
 const lerp = (a: P, b: P, t: number): P => [mix(a[0], b[0], t), mix(a[1], b[1], t)];
@@ -291,8 +293,9 @@ function cat(c: C, x: number, y: number) {
   for (const dx of [46, 57]) line(c, [[x + dx, y + 29], [x + dx + 2, y + 36]], '#b9ac96', 2.5);
 }
 
-export function kotatsu(c: C, k: number) {
-  const [right, left] = [topOf(0), topOf(1)];
+export function kotatsu(c: C, k: number, _t = 0, real = 0) {
+  const long = 1 + real * 0.13;
+  const [right, left] = [topOf(0, long), topOf(1)];
   c.lineJoin = 'round';
   floor(c);
   quilt(c, right, '#35507e', 'rgba(16,28,62,0.34)', '#d8c9a4');
@@ -326,6 +329,6 @@ export function kotatsu(c: C, k: number) {
   };
   // Where it came from stays marked.
   mark(right, 'rgba(255,229,0,0)');
-  mark(copyAt(k), 'rgba(255,229,0,0.36)');
+  mark(copyAt(k, long), 'rgba(255,229,0,0.36)');
   c.globalAlpha = 1;
 }

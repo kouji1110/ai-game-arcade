@@ -26,7 +26,8 @@ const face = (c: C, color: string, pts: P[]) => {
 };
 
 const LETTERS = ['と', 'な', 'り', '湯'];
-export function street(c: C, left: number, font: string) {
+/** `lean`: how far the chimney really leans to its left, metres for each metre up. */
+export function street(c: C, left: number, font: string, lean = 0) {
   c.save();
   c.translate(left, TOU.y);
   c.beginPath();
@@ -53,14 +54,14 @@ export function street(c: C, left: number, font: string) {
       const red = i === N - 1 || i === N - 3;
       const base = red ? [186, 58, 40] : [224, 212, 190];
       const shade = 0.42 + 0.6 * light - (i % 2 ? 0.025 : 0);
-      const at = (y: number, t: number): P => [cx + Math.cos(t) * r(y), y, cz - Math.sin(t) * r(y)];
+      const at = (y: number, t: number): P => [cx - lean * y + Math.cos(t) * r(y), y, cz - Math.sin(t) * r(y)];
       face(c, `rgb(${base.map((v) => Math.round(Math.min(255, v * shade))).join(',')})`, [at(y0, a), at(y0, b), at(y1 + 0.04, b), at(y1 + 0.04, a)]);
     }
   }
   // Iron rungs up its right side
   c.strokeStyle = '#2b2622';
   for (let y = 0; y < TOP - 1; y += 1.1) {
-    const at = (t: number): P => [cx + Math.cos(t) * (r(y) + 0.1), y, cz - Math.sin(t) * (r(y) + 0.1)];
+    const at = (t: number): P => [cx - lean * y + Math.cos(t) * (r(y) + 0.1), y, cz - Math.sin(t) * (r(y) + 0.1)];
     const [p, q] = [look(at(0.62)), look(at(0.95))];
     c.lineWidth = Math.max(1.2, 60 / (cz * CP + y * SP) / 1.6);
     c.beginPath();
@@ -75,7 +76,7 @@ export function street(c: C, left: number, font: string) {
   LETTERS.forEach((ch, i) => {
     const y = 24 - i * 4.4;
     const mid = 1.72;
-    const on = (yy: number, dx: number): P => [cx + Math.cos(mid) * r(yy) + dx, yy, cz - Math.sin(mid) * r(yy)];
+    const on = (yy: number, dx: number): P => [cx - lean * yy + Math.cos(mid) * r(yy) + dx, yy, cz - Math.sin(mid) * r(yy)];
     const [o, right, up] = [look(on(y, 0)), look(on(y, 1)), look(on(y + 1, 0))];
     c.save();
     c.transform((right[0] - o[0]) / 100, (right[1] - o[1]) / 100, (o[0] - up[0]) / 50, (o[1] - up[1]) / 50, o[0], o[1]);
@@ -84,7 +85,7 @@ export function street(c: C, left: number, font: string) {
     c.restore();
   });
   // Smoke, straight off its mouth
-  const mouth = look([cx, TOP, cz]);
+  const mouth = look([cx - lean * TOP, TOP, cz]);
   c.fillStyle = 'rgba(255,240,222,.82)';
   c.beginPath();
   for (let i = 0; i < 9; i++) {

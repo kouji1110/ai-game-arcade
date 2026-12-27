@@ -402,6 +402,16 @@ function pullCord(g, h, to) {
   return dist(before, q) / DT;
 }
 
+/** The wanted thing lies where the bare hand can take it. */
+export const atHand = (g) => !g.stage.cat && dist(goalOf(g), SEAT) < LEAN - 14;
+/** What a held cord runs round: the furniture it touches between the hand and its thing. */
+export function caught(g) {
+  const h = g.hold;
+  if (h?.cord === undefined) return [];
+  const pts = g.cords[h.cord].pts.slice(h.node + 1, -1);
+  return g.fixed.filter((f) => pts.some((p) => dist(p, f) < f.r + 5));
+}
+
 /** One sixtieth of a second. */
 export function step(g) {
   if (g.over) return;

@@ -15,7 +15,7 @@ export function boss({ app, svg, stage, later, stop, paint, happen, leaveHand, o
   const kinds = { job: () => `館長の仕事 ${b.no + 1}`, make: () => '朝を作る', friend: () => '友だちの朝' };
 
   function open(kind, no = 0, theirs = null) {
-    Object.assign(b, { on: true, kind, no, theirs, plan: [], missed: 0, job: kind === 'job' ? JOBS[no] : kind === 'make' ? FREE : asked(theirs) });
+    Object.assign(b, { on: true, kind, no, theirs, plan: [], missed: 0, thought: false, job: kind === 'job' ? JOBS[no] : kind === 'make' ? FREE : asked(theirs) });
     set();
   }
   /** 夕方。貼ったものは残して、部屋をはじめに */
@@ -57,6 +57,7 @@ export function boss({ app, svg, stage, later, stop, paint, happen, leaveHand, o
     $('again').classList.remove('call');
     $('hint').hidden = b.kind !== 'job' || b.no === 0;
     $('hint').disabled = !planning;
+    $('hint').textContent = b.thought ? '場所は？' : 'ヒント';
     $('leave').hidden = false;
     $('leave').disabled = !(planning ? plan.length : phase === 'bad');
     $('leave').textContent = phase === 'bad' ? '貼りなおす' : '夜にする';
@@ -82,8 +83,15 @@ export function boss({ app, svg, stage, later, stop, paint, happen, leaveHand, o
     tags();
     foot();
   }
+  /** 1回めは考えることを、2回めからは場所を */
   function hint() {
-    const { items, want, n } = b.job;
+    const { items, want, n, think } = b.job;
+    if (!b.thought) {
+      b.thought = true;
+      $('left').textContent = $('live').textContent = `ヒント: ${think}`;
+      $('hint').textContent = '場所は？';
+      return;
+    }
     const way = finish(items, want, n, b.plan);
     if (way?.length) return pointAt(way[0], `ヒント: ${b.plan.length + 1}枚めは、ここ`);
     if (way) {
@@ -253,6 +261,7 @@ export function boss({ app, svg, stage, later, stop, paint, happen, leaveHand, o
       b.on = false;
       app.classList.remove('is-boss', 'is-day');
       $('again').textContent = '元にもどす';
+      $('hint').textContent = 'ヒント';
       $('leave').textContent = '帰る';
       $('leave').disabled = false;
     },

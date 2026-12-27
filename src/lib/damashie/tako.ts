@@ -8,7 +8,7 @@ type P = readonly [number, number];
 const SLOPE = -0.8;
 /** The sign that hides the middle, from its left edge to its right one. */
 export const SIGN = { left: 372, right: 604 };
-const HAND: P = [122, 662];
+const HAND: P = [170, 624];
 const on = (x: number, down = 0): P => [x, HAND[1] + (x - HAND[0]) * SLOPE + down];
 /** How far below the real one the other string comes out. */
 export const OFF = 42;
@@ -75,7 +75,11 @@ function kite(c: C, [x, y]: P, r: number, color: string) {
   c.restore();
 }
 
-export function tako(c: C, k: number, font: string) {
+/** `real`: the boy's string is the lower one, and it does go on to the blue kite. */
+export function tako(c: C, k: number, font: string, real = false) {
+  const down = real ? OFF : 0;
+  const mine = [on(HAND[0], down), STRINGS[real ? 'blue' : 'red'][1]] as const;
+  const other = [on(478, OFF - down), STRINGS[real ? 'red' : 'blue'][1]] as const;
   c.lineCap = 'round';
   c.lineJoin = 'round';
   c.fillStyle = '#bcdcec';
@@ -84,17 +88,17 @@ export function tako(c: C, k: number, font: string) {
   poly(c, '#9cc4d8', [[0, 590], [150, 520], [300, 575], [520, 500], [700, 570], [860, 515], [1000, 560], [1000, 750], [0, 750]]);
   poly(c, '#fff', [[0, 700], [260, 672], [560, 690], [1000, 660], [1000, 750], [0, 750]]);
   // Behind the sign: somebody on a ladder, with a kite of their own
-  const [lx, ly] = STRINGS.blue[0];
+  const [lx, ly] = other[0];
   for (const [a, b] of [[-72, -92], [-22, -2]] as const) line(c, '#a06a34', 9, [[lx + a, ly + 74], [lx + b, 712]]);
   for (let i = 0; i < 6; i++) {
     const t = i / 6;
     line(c, '#a06a34', 8, [[lx - 72 - 20 * t, ly + 78 + (634 - ly) * t], [lx - 22 + 20 * t, ly + 78 + (634 - ly) * t]]);
   }
   // The strings: one colour and one width, so that nothing but the eye joins them
-  line(c, INK, 5, STRINGS.red);
-  flier(c, STRINGS.blue[0], '#3f7d58', '#2c5b9a');
-  line(c, INK, 5, STRINGS.blue);
-  flier(c, STRINGS.red[0], '#e8862c', '#8c3b2e');
+  line(c, INK, 5, mine);
+  flier(c, other[0], '#3f7d58', '#2c5b9a');
+  line(c, INK, 5, other);
+  flier(c, mine[0], '#e8862c', '#8c3b2e');
   kite(c, STRINGS.red[1], 48, '#d63a2c');
   // Tied at its corner, so that the red string runs free above it
   const [bx, by] = STRINGS.blue[1];

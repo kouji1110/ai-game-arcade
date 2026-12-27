@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import { ASKED } from '../../lib/damashie/hontou';
+import { damashiePath } from '../../lib/damashie/list';
+import { joinBase } from '../../lib/paths';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title="目だめし（だまし絵）" description="だまし絵の中にほんとうにちがう絵がまざっています。「どうせ同じでしょ」と答えると、まちがえます。10枚で、友だちと同じ10枚をくらべられます。" image={joinBase(base, 'damashie/kotatsu.jpg')}>
+  <article class="dm md" data-md>
+    <div class="dm-hall">
+      <div class="dm-pic is-live"><canvas data-md-canvas role="img" aria-label="だまし絵かもしれない絵"></canvas></div>
+      <p class="back"><a href={damashiePath(base)}>← だまし絵</a></p>
+      <div class="dm-side">
+        <p class="md-top"><b>目だめし</b><span data-md-count>1 / {ASKED.length}</span></p>
+        <h1 data-md-ask>だまし絵の中にほんとうにちがう絵がまざっています</h1>
+        <p class="md-say" role="status" data-md-say>見えたとおりに、ほんとうにちがう絵もまざっています。</p>
+        <div class="md-press" data-md-press>
+          <button type="button" class="btn btn-hi" data-md-a hidden></button>
+          <button type="button" class="btn btn-hi" data-md-b hidden></button>
+          <button type="button" class="btn btn-hi" data-md-next hidden>次の絵</button>
+          <button type="button" class="btn btn-quiet" data-md-flip hidden>元の絵</button>
+        </div>
+        <noscript><p>このページは、JavaScript が動くときに遊べます。</p></noscript>
+      </div>
+    </div>
+    <section class="md-end" data-md-end hidden aria-labelledby="md-score">
+      <p class="md-of" data-md-level></p>
+      <h2 id="md-score" tabindex="-1" data-md-score></h2>
+      <p class="md-eye" data-md-eye></p>
+      <ol class="md-list" data-md-list></ol>
+      <div class="md-go">
+        <button type="button" class="btn btn-hi" data-md-send>同じ10枚を友だちに送る</button>
+        <button type="button" class="btn" data-md-again>ちがう10枚で、もう1回</button>
+        <button type="button" class="btn" data-md-easy hidden>ちがいを大きくもどす</button>
+      </div>
+      <p class="md-sent" role="status" data-md-sent></p>
+    </section>
+    <NextPicks current="trick:medameshi" first="trick:tako" all={{ href: damashiePath(base), label: 'だまし絵をぜんぶ見る' }} />
+  </article>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+
+  onPage('medameshi', (signal) => {
+    if (document.querySelector('[data-md]')) void import('../../scripts/damashie/medameshi').then(({ medameshi }) => signal.aborted || medameshi(signal));
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/damashie.css';
+  @import '../../styles/medameshi.css';
+</style>

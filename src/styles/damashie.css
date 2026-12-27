@@ -135,6 +135,19 @@
   touch-action: pan-y;
 }
 
+/* Two answers, before the knob is touched */
+.dm-pick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.dm-pick[hidden],
+.dm-knob .btn[hidden] {
+  display: none;
+}
+
 .dm-ends {
   display: flex;
   gap: 16px;

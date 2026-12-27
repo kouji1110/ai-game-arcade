@@ -221,6 +221,7 @@
   z-index: 3;
   display: flex;
   justify-content: center;
+  gap: 10px;
   padding: 22px 16px calc(18px + env(safe-area-inset-bottom));
   pointer-events: none;
 }
@@ -230,6 +231,18 @@
   padding-inline: 34px;
   font-size: var(--fs-lg);
   pointer-events: auto;
+}
+
+.nw-foot .nw-try {
+  background: #0b0b0b;
+  color: #fff;
+}
+
+@media (max-width: 640px) {
+  .nw-foot .btn {
+    padding-inline: 18px;
+    font-size: var(--fs-base);
+  }
 }
 
 @media (min-width: 1200px) {

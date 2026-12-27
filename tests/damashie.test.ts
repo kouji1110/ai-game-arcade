@@ -12,6 +12,8 @@ import { copyAt, topOf } from '../src/lib/damashie/kotatsu';
 import { SOLIDS } from '../src/lib/damashie/solid';
 import { RING, turnAt } from '../src/lib/damashie/iro';
 import { BALLS, DEPTH, LAMP, PAN, centre, height, isBall, normal, pixel, profile, seen, stuff } from '../src/lib/damashie/takoyaki';
+import { ASKED, SEEDS, askedOf, eye, fromHash, rounds, score, toHash, turned } from '../src/lib/damashie/hontou';
+import { sizes } from '../src/lib/damashie/mochi';
 import { STRIDE } from '../src/lib/damashie/walk';
 
 /** A canvas that only remembers which colours it was asked to fill, and where. */
@@ -338,5 +340,54 @@ describe('だまし絵', () => {
         expect((n + span + (span === c ? nails(n, c) : 0)) % c).toBe(0);
       }
     }
+  });
+});
+
+describe('目だめし', () => {
+  it('mixes four to six honest pictures into the ten, the same ones for the same number', () => {
+    const honest = new Set<string>();
+    for (let seed = 0; seed < 400; seed++) {
+      const set = rounds(seed * 4001);
+      expect(set).toEqual(rounds(seed * 4001));
+      expect(new Set(set.map((r) => r.slug)).size).toBe(ASKED.length);
+      const real = set.filter((r) => r.real);
+      expect(real.length).toBeGreaterThanOrEqual(4);
+      expect(real.length).toBeLessThanOrEqual(6);
+      for (const r of real) honest.add(r.slug);
+    }
+    expect(honest.size).toBe(ASKED.length);
+    for (const q of ASKED) if (q.slug !== 'mochi') expect(q.slug in DRAW, q.slug).toBe(true);
+    expect(askedOf('kage').as).toHaveLength(2);
+  });
+  it('is honest: without `real` the two are one size, with it they are not', () => {
+    expect(new Set(sizes(0)).size).toBe(1);
+    expect(sizes(0.38)[1]).toBeGreaterThan(sizes(0.38)[0] * 1.03);
+    expect(topOf(0, 1)).toEqual(topOf(0));
+    expect(topOf(0, 1.1)).not.toEqual(topOf(0));
+  });
+  it('turns at least half of the answers round for the next ten', () => {
+    for (let n = 0; n < 40; n++) {
+      const before = rounds(n * 977);
+      const after = rounds(turned(before));
+      expect(after.filter((r) => before.find((b) => b.slug === r.slug)!.real !== r.real).length).toBeGreaterThanOrEqual(5);
+    }
+  });
+  it('tells being fooled from doubting too much', () => {
+    const set = rounds(7);
+    const all = (v: boolean) => set.map(() => v);
+    const real = set.filter((r) => r.real).length;
+    expect(score(set, all(true))).toEqual({ right: real, fooled: 10 - real, doubted: 0 });
+    expect(score(set, all(false))).toEqual({ right: 10 - real, fooled: 0, doubted: real });
+    expect(eye(score(set, all(true)))).toBe('見たままを信じる目');
+    expect(eye(score(set, all(false)))).toBe('うたがいすぎる目');
+    expect(eye(score(set, set.map((r) => r.real)))).toBe('ぜんぶ見ぬく目');
+    expect(eye({ right: 8, fooled: 1, doubted: 1 })).toBe('なかなかだまされない目');
+  });
+  it('goes to a friend in a link and back; a broken one is a new set', () => {
+    for (const seed of [0, 12345, SEEDS - 1]) {
+      const dare = { level: 2, seed, said: ASKED.map((_, i) => i % 3 === 0) };
+      expect(fromHash(toHash(dare))).toEqual(dare);
+    }
+    for (const bad of ['', '#me=', '#me=40000zz', '#me=10000zz', '#me=1000000x']) expect(fromHash(bad)).toBeNull();
   });
 });

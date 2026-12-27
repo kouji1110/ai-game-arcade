@@ -9,10 +9,13 @@ import { TOU, rightAt, street } from './tou.ts';
 import { dots } from './walk.ts';
 import { joinBase } from '../paths.ts';
 
-/** The flat tricks, drawn on a 1000 × 750 sheet. `k` is the knob (0 fools, 1 tells), `t` seconds. */
+/**
+ * The flat tricks, drawn on a 1000 × 750 sheet. `k` is the knob (0 fools, 1 tells), `t` seconds. `real` (「目だめし」, hontou.ts): 0 is the
+ * trick; above 0 the difference one seems to see is really there, 1 the plainest. Only the ones named in `ASKED` know it.
+ */
 export const SHEET = { w: 1000, h: 750 };
 type C = CanvasRenderingContext2D;
-type Draw = (c: C, k: number, t: number) => void;
+export type Draw = (c: C, k: number, t: number, real?: number) => void;
 const { w: W, h: H } = SHEET;
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const ease = (k: number) => k * k * (3 - 2 * k);
@@ -25,7 +28,13 @@ const FONT = '"M PLUS 1 Display", "Hiragino Sans", "Noto Sans JP", sans-serif';
 /** One colour for every ball. */
 export const BALL = '#e9c08a';
 const BANDS = ['#ff2a3c', '#16c23c', '#3a3cff'];
-const tama: Draw = (c, k) => {
+/** What the bands seem to do to a ball, by the band that stays behind it: greener, pinker, yellower. */
+const TINTS = ['#a6c6b4', '#e2a3b0', '#efc254'];
+const blend = (a: string, b: string, m: number) => {
+  const at = (s: string, i: number) => parseInt(s.slice(i, i + 2), 16);
+  return `rgb(${[1, 3, 5].map((i) => Math.round(mix(at(a, i), at(b, i), m))).join(',')})`;
+};
+const tama: Draw = (c, k, _t, real = 0) => {
   const step = 6.25;
   const balls = Array.from({ length: 12 }, (_, i) => ({ x: 140 + (i % 4) * 240, y: 135 + Math.floor(i / 4) * 240, r: 92, over: (i * 2 + Math.floor(i / 4)) % 3 }));
   fill(c, '#fff');
@@ -40,7 +49,7 @@ const tama: Draw = (c, k) => {
     c.beginPath();
     c.arc(b.x, b.y, b.r, 0, 7);
     c.clip();
-    c.fillStyle = BALL;
+    c.fillStyle = real ? blend(BALL, TINTS[b.over]!, real * 0.65) : BALL;
     c.fillRect(b.x - b.r, b.y - b.r, b.r * 2, b.r * 2);
     // Two of the three bands pass in front of the ball; which two differs from ball to ball.
     c.globalAlpha = 1 - ease(k);
@@ -56,8 +65,10 @@ const tama: Draw = (c, k) => {
 /** Dark square in the light = light square in the shadow. */
 export const DARK = 112;
 const LIGHT = 196;
-const SHADOW = DARK / LIGHT;
-const kage: Draw = (c, k) => {
+const kage: Draw = (c, k, _t, real = 0) => {
+  // With a thinner shadow the light square inside it stays really lighter
+  const SHADOW = DARK / LIGHT + real * 0.15;
+  const inside = LIGHT * SHADOW;
   fill(c, '#dfe3e8');
   // The floor, seen from above at an angle
   const at = (u: number, v: number): [number, number] => {
@@ -117,11 +128,13 @@ const kage: Draw = (c, k) => {
   fill(c, '#dfe3e8');
   c.globalAlpha = 1;
   // The two squares stay as they are
-  for (const [u, v] of [A, B]) quad(u, v, 1, grey(DARK), 0);
+  quad(...A, 1, grey(DARK), 0);
+  quad(...B, 1, grey(inside), 0);
   const [a, b] = [at(A[0] + 0.5, A[1] + 0.5), at(B[0] + 0.5, B[1] + 0.5)];
   if (k > 0.35) {
     c.globalAlpha = Math.min(1, (k - 0.35) / 0.4);
     c.fillStyle = grey(DARK);
+    // The bridge from A to B is of the colour of A
     c.fillRect(Math.min(a[0], b[0]) - 26, a[1], 60, b[1] - a[1]);
     c.globalAlpha = 1;
   }
@@ -133,7 +146,7 @@ const kage: Draw = (c, k) => {
   c.fillText('B', ...b);
 };
 
-const ashi: Draw = (c, k, t) => {
+const ashi: Draw = (c, k, t, real = 0) => {
   fill(c, '#fff');
   const band = 26;
   c.globalAlpha = 1 - ease(k);
@@ -148,13 +161,15 @@ const ashi: Draw = (c, k, t) => {
   const len = band * 4;
   const go = (t * 46) % ((W - len - 80) * 2);
   const x = 40 + (go < W - len - 80 ? go : (W - len - 80) * 2 - go);
+  // Really in turn: each slows down where it only seems to otherwise
+  const step = real * (band / Math.PI) * Math.cos((x / band) * Math.PI);
   c.fillStyle = '#ffe500';
   c.beginPath();
-  c.roundRect(x, 230, len, 62, 8);
+  c.roundRect(x - step, 230, len, 62, 8);
   c.fill();
   c.fillStyle = '#10107a';
   c.beginPath();
-  c.roundRect(x, 458, len, 62, 8);
+  c.roundRect(x + step, 458, len, 62, 8);
   c.fill();
 };
 
@@ -182,22 +197,62 @@ const mawaru: Draw = (c, k, t) => {
   c.globalAlpha = 1;
 };
 
-const kabe: Draw = (c, k) => {
+const WEDGE = 9;
+const kabe: Draw = (c, k, _t, real = 0) => {
   fill(c, '#fff');
   const [rows, tile] = [9, 84];
   const h = H / rows;
   const shift = [0, 0.25, 0.5, 0.25, 0, 0.25, 0.5, 0.25, 0, 0.25];
   c.globalAlpha = 1 - ease(k);
   c.fillStyle = '#0f1014';
-  for (let r = 0; r < rows; r++) for (let i = -2; i * tile * 2 < W; i++) c.fillRect((i * 2 + shift[r]! * 2) * tile, r * h, tile, h);
+  // How far line r goes down from its middle to its right end
+  const lean = (r: number) => (r % rows ? Math.sign(shift[r]! - shift[r - 1]!) * real * WEDGE : 0);
+  const lineAt = (r: number, x: number) => r * h + lean(r) * ((x - W / 2) / (W / 2));
+  for (let r = 0; r < rows; r++) for (let i = -2; i * tile * 2 < W; i++) {
+    const x = (i * 2 + shift[r]! * 2) * tile;
+    c.beginPath();
+    c.moveTo(x, lineAt(r, x));
+    c.lineTo(x + tile, lineAt(r, x + tile));
+    c.lineTo(x + tile, lineAt(r + 1, x + tile));
+    c.lineTo(x, lineAt(r + 1, x));
+    c.fill();
+  }
   c.globalAlpha = 1;
-  c.fillStyle = '#8a8d99';
-  for (let r = 0; r <= rows; r++) c.fillRect(0, r * h - 2.5, W, 5);
+  c.strokeStyle = '#8a8d99';
+  c.lineWidth = 5;
+  for (let r = 0; r <= rows; r++) {
+    c.beginPath();
+    c.moveTo(0, lineAt(r, 0));
+    c.lineTo(W, lineAt(r, W));
+    c.stroke();
+  }
 };
 
-const uzu: Draw = (c, k, t) => {
+/** One line of squares that really winds outwards from the smallest circle to the largest; both of its ends lie close along the next turn. */
+function coil(c: C, k: number, lean: number) {
+  const r = (a: number) => 88 + 52 * Math.min(5, Math.max(0, a / (Math.PI * 2)));
+  const at = (a: number): [number, number] => [500 + Math.cos(a) * r(a), 375 + Math.sin(a) * r(a)];
+  const [from, to] = [-Math.PI, Math.PI * 11];
+  for (let a = from, i = 0; a < to; a += 30 / r(a), i++) {
+    c.save();
+    c.translate(...at(a));
+    c.rotate(a + lean);
+    c.strokeStyle = i % 2 ? '#0f1014' : '#fff';
+    c.lineWidth = 4;
+    c.strokeRect(-10.5, -10.5, 21, 21);
+    c.restore();
+  }
+  if (k <= 0.02) return;
+  c.beginPath();
+  for (let a = from; a < from + (to - from) * Math.min(1, k * 1.05); a += 0.06) c.lineTo(...at(a));
+  c.strokeStyle = '#ffe500';
+  c.lineWidth = 5;
+  c.stroke();
+}
+const uzu: Draw = (c, k, _t, real = 0) => {
   fill(c, '#8a8d99');
   const lean = 0.36 * (1 - ease(k));
+  if (real) return coil(c, k, lean);
   [88, 140, 192, 244, 296, 348].forEach((r) => {
     const n = Math.round((r * Math.PI * 2) / 30);
     const even = n + (n % 2);
@@ -221,7 +276,6 @@ const uzu: Draw = (c, k, t) => {
       c.globalAlpha = 1;
     }
   });
-  void t;
 };
 
 const ugoku: Draw = (c, k) => {
@@ -382,7 +436,7 @@ function cat(c: C, x: number, y: number, s: number, color: string) {
   }
   c.restore();
 }
-const rouka: Draw = (c, k) => {
+const rouka: Draw = (c, k, _t, real = 0) => {
   const e = ease(k);
   fill(c, '#f3f4f6');
   c.globalAlpha = 1 - e;
@@ -413,7 +467,7 @@ const rouka: Draw = (c, k) => {
   const S = 1.25;
   const [x1, y1] = [mix(262, 400, e), mix(700, 480, e)];
   const [x2, y2] = [mix(620, 600, e), mix(312, 480, e)];
-  cat(c, x2, y2, S, '#23262f');
+  cat(c, x2, y2, S * (1 + real * 0.14), '#23262f');
   cat(c, x1, y1, S, '#23262f');
   if (k > 0.5) {
     c.globalAlpha = (k - 0.5) * 2;
@@ -698,9 +752,12 @@ const mari: Draw = (c, k, t) => {
   c.fillRect(172, 371, 44, 8);
   c.fillRect(190, 353, 8, 44);
 };
-const tou: Draw = (c, k) => {
+const tou: Draw = (c, k, _t, real = 0) => {
   fill(c, '#f4f1ea');
   street(c, TOU.x, FONT);
-  street(c, rightAt(k), FONT);
+  // Thin on top, so that what differs shows as two
+  if (real) c.globalAlpha = 1 - 0.5 * ease(k);
+  street(c, rightAt(k), FONT, real * -0.05);
+  c.globalAlpha = 1;
 };
-export const DRAW: Record<string, Draw> = { tako: (c, k) => tako(c, k, FONT), tou, mari, kao, iro, takoyaki, tama, kage, ashi, mawaru, kabe, uzu, ugoku, kieru, tooku, rouka, ten, agari, kuchibue, korogaru, kotatsu, ana };
+export const DRAW: Record<string, Draw> = { tako: (c, k, _t, real) => tako(c, k, FONT, !!real), tou, mari, kao, iro, takoyaki, tama, kage, ashi, mawaru, kabe, uzu, ugoku, kieru, tooku, rouka, ten, agari, kuchibue, korogaru, kotatsu, ana };

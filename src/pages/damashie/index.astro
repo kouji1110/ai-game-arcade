@@ -44,6 +44,7 @@ const at = (i: number) => walls.filter(([, , empty]) => empty > i).map(([c]) => 
     </ol>
     <div class="nw-foot">
       <button type="button" class="btn btn-hi" data-nawa-go aria-pressed="false">定規をあてる</button>
+      <a class="btn nw-try" href={damashiePath(base, 'medameshi')}>目だめし 10枚</a>
     </div>
   </section>
 </BaseLayout>

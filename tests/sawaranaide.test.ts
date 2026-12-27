@@ -48,6 +48,7 @@ describe('さわらないでください: 館長になる', () => {
     for (const [i, j] of JOBS.entries()) {
       expect(finish(j.items, j.want, j.n)?.length, `${i + 1}`).toBe(j.n);
       expect(finish(j.items, j.want, j.n - 1), `${i + 1}`).toBeNull();
+      if (i) expect(j.think, `${i + 1}`).toMatch(/？/); // the first hint is a question, not a place
     }
   });
   it('from the second job on, few ways of pasting do it', () => {

@@ -73,6 +73,28 @@ describe('ひざにねこがいるので', () => {
     haul(g, 130);
     expect(g.over).toBe('done');
   });
+  it('スマホ: a held cord names the pot it runs round, and the thing says when the hand reaches it', () => {
+    const g = start('phone');
+    expect([L.caught(g).length, L.atHand(g)]).toEqual([0, false]);
+    tap(g, 'mago');
+    drag(g, [at(g, 'suzu'), [60, 250]], 20);
+    const seen = new Set<string>();
+    for (let n = 0; n < 8 && !L.atHand(g); n++) {
+      const pts = g.cords[0].pts;
+      const p = pts.findLast((q: any) => (L.under(g, q) as any).cord !== undefined && Math.hypot(q.x - L.SEAT.x, q.y - L.SEAT.y) < 260)!;
+      L.press(g, { ...p });
+      L.move(g, { x: 270, y: 470 });
+      for (let i = 0; i < 40 && !g.over; i++) {
+        L.step(g);
+        for (const f of L.caught(g)) seen.add(f.k);
+        g.stir = 0;
+      }
+      L.lift(g);
+      for (let i = 0; i < 20; i++) L.step(g);
+    }
+    expect(seen.has('pot')).toBe(true);
+    expect(L.atHand(g)).toBe(true);
+  });
   it('新聞: pulled away at once the vase stays, slowly it comes along and falls', () => {
     const quick = start('shinbun');
     drag(quick, [[180, 320], [180, 490]], 1500);
