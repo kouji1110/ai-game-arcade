@@ -1,7 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
+import Yagura from '../../../components/Yagura.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { BOUTS, CALLED, EVENTS, ME, NAME_MAX } from '../../../lib/banzuke';
+import { BOUTS, CALLED, EVENTS, ME, MOST, NAME_MAX } from '../../../lib/banzuke';
 import { joinBase } from '../../../lib/paths';
 import { picAt } from '../../../lib/pic';
 
@@ -18,16 +19,15 @@ const events = Object.fromEntries(EVENTS.map((e) => [e.slug, {
 
 <BaseLayout roomsOn="light" title="うちの番付" description="スマホ1台をまわして、家族や友だちと3番勝負。終わると、しこ名のついた番付表が出ます。" >
   <div class="bz" data-banzuke data-events={JSON.stringify(events)} data-url={joinBase(base, 'games/banzuke/')}>
-    <svg class="bz-yagura" viewBox="0 0 200 420" aria-hidden="true">
-      <path d="M44 420 72 130h56l28 290M58 300h84M50 366h100M68 236l72 60M132 236l-72 60" fill="none" stroke="#6d4a33" stroke-width="7" />
-      <path d="M40 92h120v44H40z" fill="#8b5f40" /><path d="M56 60h88v32H56z" fill="#5b3a28" /><circle cx="100" cy="78" r="19" fill="#e9d6b0" stroke="#3a2419" stroke-width="5" />
-      <path d="M26 60 100 26l74 34z" fill="#3b4654" /><path d="M36 55 100 26l64 29q-14 7-26 0-12 8-26 0-12 8-26 0-12 7-26 0z" fill="#fff" />
-      <path d="M160 30 192-12M156 34l-2 14" stroke="#e8dcc0" stroke-width="4" /><path d="M40 100h120M40 114h120" stroke="#c8281c" stroke-width="6" />
-    </svg>
+    <Yagura />
     <section class="bz-who" data-bz="who">
-      <h1>うちの番付</h1>
-      <p class="bz-lead">スマホ1台をまわして、{BOUTS}番勝負。</p>
-      <ol class="bz-flags" data-bz-flags aria-label="出る人"></ol>
+      <div class="bz-yard">
+        <h1>うちの番付</h1>
+        <p class="bz-lead">スマホ1台をまわして{BOUTS}番勝負。{MOST}人まで。</p>
+        <ol class="bz-flags" data-bz-flags aria-label="出る人"></ol>
+        <Yagura />
+      </div>
+      <p class="sr-only" role="status" data-bz-heard></p>
       <p class="bz-one" data-bz-one hidden></p>
       <button type="button" class="btn btn-hi bz-go" data-bz-start>3番勝負をはじめる</button>
       <div class="bz-add">
@@ -53,6 +53,7 @@ const events = Object.fromEntries(EVENTS.map((e) => [e.slug, {
       <p data-bz-table-say></p>
       <ol class="bz-flags is-result" data-bz-poles></ol>
       <button type="button" class="btn btn-hi bz-go" data-bz-onward></button>
+      <button type="button" class="bz-quit" data-bz-enough>ここまでにして、番付を見る</button>
     </section>
     <section class="bz-end" data-bz="end" hidden>
       <h2 class="sr-only" tabindex="-1">番付が出ました</h2>
@@ -60,7 +61,7 @@ const events = Object.fromEntries(EVENTS.map((e) => [e.slug, {
       <div class="bz-end-side">
         <p class="bz-champ"><b data-bz-champ></b><span data-bz-champ-say></span></p>
         <ol class="bz-why" data-bz-why></ol>
-        <p class="bz-key">○は勝ち、●は負け。3番のあいだに、だれかに勝つたびに○が1つ。灰色は引き分け。</p>
+        <p class="bz-key">○は勝ち、●は負け。だれかに勝つたびに○が1つ。灰色は引き分け。</p>
         <div class="bz-acts">
           <button type="button" class="btn btn-hi" data-bz-send>番付を送る</button>
           <button type="button" class="btn btn-quiet" data-bz-again>同じ人でもう1回</button>

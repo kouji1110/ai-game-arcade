@@ -40,12 +40,13 @@ const page = joinBase(base, 'nanpun/');
     }
   };
   onPage('hen', (signal) => {
-    const link = document.querySelector<HTMLAnchorElement>('[data-hen]');
-    if (!link) return;
+    const links = document.querySelectorAll<HTMLAnchorElement>('[data-hen]');
+    if (!links.length) return;
     const next = nextHen(read());
-    link.href = joinBase(link.dataset.hen!, next);
-    // It counts once it is opened, not once it is offered.
-    link.addEventListener(
+    for (const link of links) {
+      link.href = joinBase(link.dataset.hen!, next);
+      // It counts once it is opened, not once it is offered.
+      link.addEventListener(
       'click',
       () => {
         kept = addHen(read(), next);
@@ -56,6 +57,7 @@ const page = joinBase(base, 'nanpun/');
         }
       },
       { signal },
-    );
+      );
+    }
   });
 </script>

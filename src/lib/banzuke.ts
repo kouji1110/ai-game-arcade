@@ -1,5 +1,5 @@
 /**
- * うちの番付 (/games/banzuke/): two to six people and one phone. Three games of the site, chosen by whoever is last; everybody
+ * うちの番付 (/games/banzuke/): two to eight people and one phone. Three games of the site, chosen by whoever is last; everybody
  * plays each once, from an empty save (src/pages/games/banzuke/[game].html.ts). A round counts as in sumo: one white star for
  * every other person one has beaten. At the end stands a ranking sheet, with a ring name for each from what they did best.
  * Nothing here touches the page or the network: the names stay in this browser.
@@ -43,7 +43,7 @@ export const EVENTS: readonly Event[] = [
 export const eventOf = (slug: string): Event | undefined => EVENTS.find((e) => e.slug === slug);
 
 export const FEWEST = 2;
-export const MOST = 6;
+export const MOST = 8;
 export const BOUTS = 3;
 export const NAME_MAX = 6;
 /** Names to press, as a family calls one another. */
@@ -66,6 +66,8 @@ export interface Contest {
   players: Player[];
   bouts: Bout[];
   seed: number;
+  /** They stopped before the third bout and hung the sheet: with eight people one bout is long enough. */
+  ended?: true;
 }
 
 /** The name without what is no name; numbered when somebody is already called so. */
@@ -165,11 +167,11 @@ export function next(c: Contest): number | null {
   if (!bout) return null;
   return turnOrder({ ...c, bouts: c.bouts.slice(0, -1) }).find((i) => bout.got[i] === undefined) ?? null;
 }
-export const isOver = (c: Contest): boolean => c.bouts.length >= BOUTS && next(c) === null;
+export const isOver = (c: Contest): boolean => (c.bouts.length >= BOUTS || !!c.ended) && c.bouts.length > 0 && next(c) === null;
 
-const RANKS = ['横綱', '大関', '関脇', '小結', '前頭', '前頭'] as const;
+const RANKS = ['横綱', '大関', '関脇', '小結', '前頭', '前頭', '前頭', '前頭'] as const;
 /** One ending for each, so that no two people get the same name. */
-const ENDS = ['富士', '乃海', '錦', '乃山', '乃里', '乃花'] as const;
+const ENDS = ['富士', '乃海', '錦', '乃山', '乃里', '乃花', '乃月', '乃星'] as const;
 export interface Ringed extends Standing {
   name: string;
   rank: string;
@@ -206,7 +208,7 @@ export function parseContest(raw: string | null): Contest | null {
       // JSON has no holes: `false` stands for somebody who has not played yet.
       return { slug: b.slug, got: players.map((_, i) => { const g: unknown = b.got[i]; return g === null || typeof g === 'number' ? g : undefined; }) as (number | null)[] };
     });
-    return { day: c.day, seed: c.seed, players, bouts };
+    return { day: c.day, seed: c.seed, players, bouts, ...(c.ended === true && { ended: true }) };
   } catch {
     return null;
   }

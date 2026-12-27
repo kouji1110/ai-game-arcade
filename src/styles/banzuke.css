@@ -62,11 +62,37 @@ body:has(.bz) .site-header {
 .bz [style*='--n: 3'], .bz [style*='--n:3'] { --cloth: #6a3a96; }
 .bz [style*='--n: 4'], .bz [style*='--n:4'] { --cloth: #a04a12; }
 .bz [style*='--n: 5'], .bz [style*='--n:5'] { --cloth: #9c2660; }
+.bz [style*='--n: 6'], .bz [style*='--n:6'] { --cloth: #2b2b33; }
+.bz [style*='--n: 7'], .bz [style*='--n:7'] { --cloth: #0f6470; }
+
+/* Who is there: the banners and the tower stand on the snow, and what there is to press lies on it. */
+.bz[data-at='who'] {
+  background: #f4f8fa;
+}
+
+.bz-yard {
+  position: relative;
+  margin: -18px calc(50% - 50vw) 0;
+  padding: 18px max(16px, calc(50vw - 600px)) 26px;
+  background: linear-gradient(var(--sky) calc(100% - 40px), #f4f8fa 0);
+}
+
+.bz-yard > p {
+  margin: 6px 0 0;
+  font-weight: 700;
+}
+
+.bz-who .bz-called button,
+.bz-who .bz-add input,
+.bz .bz-who .btn-quiet,
+.bz-who .bz-go:disabled {
+  background: #d3e6ef;
+}
 
 .bz-flags {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(var(--all, 4), minmax(0, 1fr));
+  gap: 6px;
   height: clamp(200px, 32svh, 380px);
   margin: 14px 0 0;
   padding: 0;
@@ -100,8 +126,13 @@ body:has(.bz) .site-header {
   height: 4px;
 }
 
-.bz-flags li.is-free::after {
-  right: 60%;
+.is-free .bz-flag {
+  background: #ffffff;
+  color: #6b7480;
+}
+
+.is-free .bz-flag > span {
+  text-align: center;
 }
 
 .bz-flag {
@@ -308,6 +339,20 @@ button.bz-flag {
 .bz-flags.is-result {
   grid-template-columns: repeat(var(--all, 6), minmax(0, 1fr));
   height: clamp(310px, 48svh, 520px);
+}
+
+/* Seven or eight on a phone: two rows, or 「19.38秒」 ran into the next one. */
+@media (max-width: 759px) {
+  .bz-flags.is-many {
+    height: auto;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: 320px;
+    gap: 14px 8px;
+  }
+
+  .is-result.is-many .bz-flag > span {
+    font-size: 17px;
+  }
 }
 
 .is-result li {
@@ -584,8 +629,19 @@ button.bz-flag {
     width: 300px;
   }
 
-  .bz:not([data-at='who'], [data-at='pick'], [data-at='table']) .bz-yagura {
+  .bz > .bz-yagura {
     display: none;
+  }
+
+  .bz:is([data-at='pick'], [data-at='table']) > .bz-yagura {
+    display: block;
+  }
+
+  /* Its feet in the snow, beside the banners. */
+  .bz-yard .bz-yagura {
+    bottom: 22px;
+    width: auto;
+    height: calc(100% - 40px);
   }
 
   .bz-add {

@@ -56,18 +56,27 @@ export function openBanzuke(signal: AbortSignal): void {
   /* ---------- who ---------- */
   const paintWho = () => {
     const flags = $('flags');
-    flags.replaceChildren(...Array.from({ length: MOST }, (_, i) => {
+    // Everybody's banner, and one of white cloth for whoever comes next: a row of bare poles looked like something missing.
+    const all = Math.min(MOST, players.length + 1);
+    flags.style.setProperty('--all', String(Math.max(4, all)));
+    flags.replaceChildren(...Array.from({ length: all }, (_, i) => {
       const p = players[i];
       const li = make('li', p ? '' : 'is-free');
       li.style.setProperty('--n', String(i));
-      if (!p) return li;
+      if (!p) {
+        const blank = make('div', 'bz-flag');
+        blank.append(make('span', '', 'だれか'));
+        blank.setAttribute('aria-hidden', 'true');
+        li.append(blank);
+        return li;
+      }
       const b = make('button', 'bz-flag');
       b.type = 'button';
       b.append(make('span', '', p.name));
       if (p.small) b.append(make('small', '', '1.5倍'));
       b.setAttribute('aria-label', `${p.name}の設定`);
       b.setAttribute('aria-expanded', String(open === i));
-      b.addEventListener('click', () => { open = open === i ? -1 : i; paintWho(); });
+      b.addEventListener('click', () => { open = open === i ? -1 : i; paintWho(); (flags.children[i]?.firstElementChild as HTMLElement | null)?.focus({ preventScroll: true }); });
       li.append(b);
       return li;
     }));
@@ -77,10 +86,10 @@ export function openBanzuke(signal: AbortSignal): void {
     if (p) {
       const small = make('button', 'btn btn-quiet', p.small ? 'ハンデをやめる' : '小さい子なので1.5倍にする');
       small.type = 'button';
-      small.addEventListener('click', () => { p.small = !p.small; paintWho(); });
-      const off = make('button', 'btn btn-quiet', 'のぼりを下ろす');
+      small.addEventListener('click', () => { p.small = !p.small; paintWho(); one.querySelector('button')?.focus({ preventScroll: true }); });
+      const off = make('button', 'btn btn-quiet', 'この人を外す');
       off.type = 'button';
-      off.addEventListener('click', () => { players.splice(open, 1); open = -1; paintWho(); });
+      off.addEventListener('click', () => { players.splice(open, 1); open = -1; paintWho(); $('start').focus({ preventScroll: true }); });
       one.replaceChildren(make('b', '', p.name), small, off);
     }
     const start = $<HTMLButtonElement>('start');
@@ -96,6 +105,7 @@ export function openBanzuke(signal: AbortSignal): void {
     open = -1;
     paintWho();
     $('flags').children[players.length - 1]?.classList.add('is-new');
+    $('heard').textContent = `${said}が入りました。いま${players.length}人`;
   };
   for (const b of root.querySelectorAll<HTMLElement>('[data-bz-call]')) b.addEventListener('click', () => add(b.dataset.bzCall!));
   $<HTMLFormElement>('form').addEventListener('submit', (event) => {
@@ -103,7 +113,8 @@ export function openBanzuke(signal: AbortSignal): void {
     const field = $<HTMLFormElement>('form').querySelector('input')!;
     add(field.value);
     field.value = '';
-    field.blur();
+    // The keyboard of a phone goes away; with a real one the next name can be typed at once.
+    if (matchMedia('(pointer: coarse)').matches) field.blur();
   });
   const begin = () => {
     contest = { day: jstDayKey(new Date()), players: players.map((p) => ({ ...p })), bouts: [], seed: Math.floor(Math.random() * 2 ** 31) + 1 };
@@ -274,6 +285,7 @@ export function openBanzuke(signal: AbortSignal): void {
     $('table-title').textContent = most && top.length === 1 ? `「${contest.players[top[0]!]!.name}」の勝ち` : '引き分け';
     $('table-say').textContent = most && top.length === 1 ? `決まり手は、${e.move}。` : '行司のカメが、軍配を上げられません。';
     $('poles').style.setProperty('--all', String(Math.max(4, contest.players.length)));
+    $('poles').classList.toggle('is-many', contest.players.length > 6);
     $('poles').replaceChildren(...contest.players.map((p, i) => {
       const li = make('li');
       li.style.setProperty('--n', String(i));
@@ -283,13 +295,15 @@ export function openBanzuke(signal: AbortSignal): void {
       flag.append(make('span', '', p.name));
       const row = table.find((r) => r.i === i)!;
       const under = make('p');
-      under.append(make('b', '', sayGot(bout.got[i], e)), make('span', '', `${row.win}勝${row.lose}敗`), make('span', '', row.even ? `${row.even}分` : ''));
+      under.append(make('b', '', sayGot(bout.got[i], e)), make('span', '', `${row.win}勝${row.lose}敗`), make('span', '', row.even ? `引き分け${row.even}` : ''));
       li.append(flag, under);
       return li;
     }));
     $('onward').textContent = contest.bouts.length < BOUTS ? `${contest.bouts.length === 1 ? '二番め' : 'さいごの一番'}へ` : '番付を見る';
+    $('enough').hidden = contest.bouts.length >= BOUTS;
     show('table');
   };
+  $('enough').addEventListener('click', () => { contest.ended = true; save(); void paintEnd(); });
   $('onward').addEventListener('click', () => (contest.bouts.length < BOUTS ? paintPick() : void paintEnd()));
 
   /* ---------- the sheet ---------- */

@@ -1,0 +1,296 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { jstDay } from '../lib/dates';
+import { HEN } from '../lib/hen';
+import { BY_NUMBER, PARTY, USUAL, isNannin } from '../lib/nannin';
+import { gamePath, joinBase, thumbnailPath } from '../lib/paths';
+import { pic } from '../lib/pic';
+/**
+ * From 28 December to 4 January this stands in the place of 「いま、何分ありますか」 (src/lib/nannin.ts): a number is pressed and
+ * two games for that many people stand below it. The day is looked at again in the browser; all pairs are in the page.
+ */
+interface Props {
+  games: CollectionEntry<'games'>[];
+}
+const { games } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const numbers = Object.keys(BY_NUMBER).map(Number);
+const titleOf = (slug: string) => games.find((g) => g.id === slug)?.data.title ?? 'うちの番付';
+---
+
+<section class="nn" id="nannin" data-nannin aria-labelledby="nn-title" hidden={!isNannin(jstDay(new Date()))}>
+  <h2 id="nn-title"><span class="nw">お正月、</span><span class="nw">何人で遊びますか</span></h2>
+  <div class="nn-numbers" role="group" aria-labelledby="nn-title">
+    {numbers.map((n) => <button type="button" data-nn={n} aria-pressed={n === USUAL ? 'true' : 'false'}><b class="num">{n}</b>人</button>)}
+  </div>
+  <p class="nn-say" role="status"><span data-nn-say>{USUAL}人なら、この2つ。</span>スマホは1台。</p>
+  {numbers.map((n) => (
+    <ul class="nn-two" data-nn-two={n} hidden={n !== USUAL}>
+      {BY_NUMBER[n]!.map((key) => {
+        const p = PARTY[key];
+        return (
+          <li>
+            <a href={p.slug === 'banzuke' ? joinBase(base, 'games/banzuke/') : gamePath(base, p.slug)}>
+              {p.slug === 'banzuke'
+                ? <span class="nn-pic nn-flags" aria-hidden="true"><i>父</i><i>母</i><i>姉</i><i>弟</i></span>
+                : <img class="nn-pic" {...pic(thumbnailPath(base, p.slug, 'poster.jpg'), 170, 230)} alt="" width="900" height="1200" loading="lazy" decoding="async" />}
+              <span class="nn-words"><strong>{titleOf(p.slug)}</strong><span>{p.how}</span><small>1回 約{p.min}分</small></span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  ))}
+  <p class="nn-alone"><span>ひとりのときは</span><a href={joinBase(base, 'nanpun/')}>時間でえらぶ</a><a href={joinBase(base, HEN[0])} data-hen={base}>変なのを1つだけ</a></p>
+</section>
+
+<script>
+  import { jstDay } from '../lib/dates';
+  import { isNannin } from '../lib/nannin';
+  import { onPage } from '../lib/page-life';
+
+  onPage('nannin', (signal) => {
+    const box = document.querySelector<HTMLElement>('[data-nannin]');
+    if (!box) return;
+    // The page may have been built on another day than it is read; /?at=2026-12-31T12:00 as on the road above.
+    const wanted = Date.parse(`${new URLSearchParams(location.search).get('at') ?? ''}:00+09:00`);
+    const on = isNannin(jstDay(new Date(Number.isFinite(wanted) ? wanted : Date.now())));
+    box.hidden = !on;
+    const minutes = document.querySelector<HTMLElement>('.npn-link');
+    if (minutes) minutes.hidden = on;
+    const buttons = [...box.querySelectorAll<HTMLButtonElement>('[data-nn]')];
+    for (const b of buttons) {
+      b.addEventListener('click', () => {
+        for (const x of buttons) x.setAttribute('aria-pressed', String(x === b));
+        for (const two of box.querySelectorAll<HTMLElement>('[data-nn-two]')) two.hidden = two.dataset.nnTwo !== b.dataset.nn;
+        box.querySelector('[data-nn-say]')!.textContent = `${b.dataset.nn}人なら、この2つ。`;
+      }, { signal });
+    }
+  });
+</script>
+
+<style>
+  /* お正月、何人で遊びますか (Nannin.astro): one wall of deep red from edge to edge, the numbers, and two posters on it. */
+  .nn {
+    --wall: #a3221b;
+    margin: 0 calc(50% - 50vw);
+    padding: 30px max(16px, calc(50vw - var(--page) / 2)) 26px;
+    background: var(--wall);
+    color: #ffffff;
+    scroll-margin-top: 70px;
+  }
+
+  .nn[hidden],
+  .nn [hidden],
+  :global(.npn-link[hidden]) {
+    display: none;
+  }
+
+  .nn h2 {
+    margin: 0 0 14px;
+    font-size: clamp(1.9rem, 1.4rem + 2.4vw, 3.2rem);
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+  }
+
+  .nn-numbers {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+    max-width: 620px;
+  }
+
+  .nn-numbers button {
+    min-height: 56px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-md);
+    background: var(--hi);
+    color: var(--on-hi);
+    font: 700 var(--fs-xs) / 1 var(--sans);
+    cursor: pointer;
+  }
+
+  .nn-numbers b {
+    font-size: var(--fs-xl);
+  }
+
+  /* The one that is chosen is no longer something to press. */
+  .nn-numbers [aria-pressed='true'] {
+    background: #ffffff;
+    color: #17181c;
+  }
+
+  .nn :is(a, button):focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 3px;
+  }
+
+  .nn-say {
+    margin: 14px 0 12px;
+    font-weight: 700;
+  }
+
+  .nn-two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nn-two a {
+    display: grid;
+    gap: 10px;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .nn-pic {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+  }
+
+  .nn-flags {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7%;
+    padding: 12% 8% 0 11%;
+    overflow: hidden;
+    background: linear-gradient(#a5d2e6 86%, #f4f8fa 0);
+  }
+
+  /* Four banners, the higher the more were beaten. */
+  .nn-flags i {
+    display: grid;
+    position: relative;
+    place-items: center;
+    height: 56%;
+    background: #cf2f22;
+    color: #ffffff;
+    font: 800 clamp(1.2rem, 6vw, 2.2rem) / 1 var(--display);
+  }
+
+  /* The pole, down into the snow. */
+  .nn-flags i::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: -5px;
+    width: 5px;
+    height: 300%;
+    background: #7a5b2c;
+  }
+
+  .nn-flags i:nth-child(1) { top: 9%; }
+  .nn-flags i:nth-child(2) { background: #1d4f9c; }
+  .nn-flags i:nth-child(3) { top: 28%; background: #186b45; }
+  .nn-flags i:nth-child(4) { top: 18%; background: #6a3a96; }
+
+  .nn-words {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    font-size: var(--fs-sm);
+    line-height: 1.55;
+  }
+
+  .nn-words strong {
+    font-size: var(--fs-md);
+    line-height: 1.35;
+  }
+
+  .nn-words small {
+    font-size: var(--fs-xs);
+    font-weight: 700;
+  }
+
+  .nn-two a:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .nn-alone {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 18px;
+    margin: 12px 0 0;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+  }
+
+  .nn-alone a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: inherit;
+    text-underline-offset: 4px;
+  }
+
+  /* There it stands right under the road: no button that leads to it. */
+  @media (max-width: 899px) {
+    :global(.road-go.is-below) {
+      display: none;
+    }
+  }
+
+  /* A phone: one under the other, the picture beside its words, so that both fit under the numbers. */
+  @media (max-width: 759px) {
+    .nn {
+      padding-block: 22px 12px;
+    }
+
+    .nn-two {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .nn-two a {
+      grid-template-columns: 90px minmax(0, 1fr);
+      gap: 14px;
+      align-items: center;
+    }
+
+    .nn-flags i {
+      font-size: var(--fs-sm);
+    }
+
+    .nn-alone {
+      gap: 0 12px;
+      margin-top: 6px;
+      font-size: var(--fs-xs);
+      white-space: nowrap;
+    }
+  }
+
+  @media (min-width: 760px) {
+    .nn {
+      padding-block: 48px 40px;
+    }
+
+    .nn-two {
+      gap: 40px;
+    }
+
+    .nn-two a {
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: 24px;
+      align-items: center;
+    }
+
+    .nn-words {
+      gap: 8px;
+      align-content: center;
+      font-size: var(--fs-base);
+    }
+
+    .nn-words strong {
+      font-size: var(--fs-xl);
+    }
+  }
+</style>

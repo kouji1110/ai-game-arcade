@@ -166,7 +166,12 @@
   }
 }
 
+/* On a phone every other of those that are left: 「192019401960」 read as one number. */
 @media (max-width: 640px) {
+  .lw-decade.is-between {
+    display: none;
+  }
+
   .lw-hint span {
     display: none;
   }

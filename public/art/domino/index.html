@@ -29,7 +29,7 @@
 <body>
 <canvas id="c" role="img" tabindex="0" aria-label="部屋から部屋へつづくドミノの列が、1秒に3枚ずつ倒れていく。大みそかの0時に、さいごの1枚が鐘を鳴らす"></canvas>
 <div id="sign"><p id="left"></p><p id="right"></p></div>
-<div id="bar"><button type="button" id="now" class="hi" hidden>いま倒れている所へ</button><button type="button" id="mine" hidden></button><span id="hint">立っている1枚を押すと、わたしの1枚に</span><button type="button" id="sound" aria-pressed="false">音を出す</button></div>
+<div id="bar"><button type="button" id="now" class="hi" hidden>いま倒れている所へ</button><button type="button" id="mine" hidden></button><span id="hint">立っている1枚を押すと、わたしの1枚に</span><button type="button" id="sound" aria-pressed="false">音を出す</button><button type="button" id="stop" aria-pressed="false">絵を止める</button></div>
 <script src="line.js"></script>
 <script src="gl.js"></script>
 <script src="rooms.js"></script>
@@ -168,17 +168,23 @@
     $('now').textContent = S.falling ? (low ? 'いまの所へ' : 'いま倒れている所へ') : 'カメのいる所へ';
   }
 
-  function size() { const w = canvas.clientWidth, h = canvas.clientHeight, k = Math.min(devicePixelRatio || 1, 2, 1500 / Math.max(w, h, 1)); const W = Math.max(2, Math.round(w * Math.max(k, Math.min(1, k)))), Hh = Math.max(2, Math.round(h * k)); if (canvas.width !== W || canvas.height !== Hh) { canvas.width = W; canvas.height = Hh; } }
+  function size() { const w = canvas.clientWidth, h = canvas.clientHeight, k = Math.min(devicePixelRatio || 1, still ? 2 : 1.5, 1500 / Math.max(w, h, 1)); const W = Math.max(2, Math.round(w * Math.max(k, Math.min(1, k)))), Hh = Math.max(2, Math.round(h * k)); if (canvas.width !== W || canvas.height !== Hh) { canvas.width = W; canvas.height = Hh; } }
   let seen = true; new IntersectionObserver((es) => { seen = es[0].isIntersecting; }).observe(canvas);
+  // 開いたままにしておく絵なので: さわっていないときは1秒に20枚、2分たったら10枚。止めているあいだは、描かない（時刻の字だけ進む）
+  let halted = false, touched = performance.now();
+  for (const type of ['pointerdown', 'pointermove', 'keydown']) addEventListener(type, () => { touched = performance.now(); }, { passive: true });
+  $('stop').addEventListener('click', () => { halted = !halted; $('stop').textContent = halted ? '絵を動かす' : '絵を止める'; $('stop').setAttribute('aria-pressed', String(halted)); });
+  const pause = (ms) => { const idle = ms - touched; return calm ? 900 : drag || idle < 1500 || Math.abs(speed) > 0.02 ? 30 : idle < 120000 ? 48 : 98; };
   let rung = clock() >= S.end;
   function frame(ms) {
     if (!still) requestAnimationFrame(frame);
-    if (!still && (!seen || document.hidden || ms - last < (calm ? 900 : 30))) return;
+    if (!still && (!seen || document.hidden || ms - last < pause(ms))) return;
     const dt = Math.min(0.2, (ms - last) / 1000), now = clock(); last = ms;
     if (now >= S.next) S = D.season(now); else { S.falling = now < S.end; S.head = (now - S.from) * D.RATE; S.stood = S.falling ? 0 : (now - S.end) / S.slow; }
     if (!rung && !S.falling) { rung = true; gong(); }
     if (view !== null && !drag && Math.abs(speed) > 0.02) { view = Math.max(0, Math.min(D.N - 1, view + speed)); speed *= 0.93; }
     if (audio && S.falling) { const h = Math.floor(S.head); if (h !== knocked) { knocked = h; if (view === null) knock(h); } }
+    if (halted && !drag && ms - touched > 1500) { signs(); return; }
     size(); const focus = Math.min(D.N - 1, view ?? here()), base = Math.floor(focus / D.ROOM), t = given && still ? 1.7 : (now % 86400), cam = camera(focus, base, dt), L = lightAt(view === null ? now : view > S.head && S.falling ? D.timeOf(view, S) : now);
     const m = draw(scene(base, t), cam, { ...L, pool: [cam.reach * 0.36, cam.reach * 1.0, L.dark, cam.at[1] - 0.5] }); matrix = { m, base }; eye = cam.eye; signs(); if (!drag) tell();
   }

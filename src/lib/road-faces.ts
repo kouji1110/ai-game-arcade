@@ -12,7 +12,7 @@ export interface Face {
   /** Added to the address of the tool: `?sugu` sends at once, which on these two days makes a Christmas card. */
   ask?: string;
   /** One more thing that belongs to this very day. */
-  more?: { to: 'kane' | 'hatsuhinode' | 'banzuke'; text: string };
+  more?: { to: 'kane' | 'hatsuhinode' | 'banzuke' | 'nannin'; text: string };
   snow?: true;
   /** The sky of New Year's morning, with the sun in it, as long as it is day. */
   sunrise?: true;
@@ -24,7 +24,7 @@ const NENGA = '歩いてとどく年賀状を出す';
 export const FACES: readonly Face[] = [
   { id: 'eve-xmas', from: '2026-12-24', to: '2026-12-24', chip: 'きょうはクリスマスイブ', ...CARD },
   { id: 'xmas', from: '2026-12-25', to: '2026-12-25', chip: 'メリークリスマス', ...CARD },
-  { id: 'nenga', from: '2026-12-26', to: '2026-12-30', chip: '元日まであと{days}日', line: NENGA },
+  { id: 'nenga', from: '2026-12-26', to: '2026-12-30', chip: '元日まであと{days}日', line: NENGA, more: { to: 'nannin', text: 'みんなで遊ぶ' } },
   { id: 'omisoka', from: '2026-12-31', to: '2026-12-31', chip: 'きょうは大みそか', line: '今夜0時に着く年賀状を出す', more: { to: 'kane', text: '除夜の鐘をつく' } },
   { id: 'ganjitsu', from: '2027-01-01', to: '2027-01-01', chip: 'あけましておめでとう', line: NENGA, more: { to: 'hatsuhinode', text: '初日の出を2回見る' }, sunrise: true },
   // The days on which a family sits together: one phone for all of them.

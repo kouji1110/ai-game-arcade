@@ -10,7 +10,7 @@ import { FACES, chipOf, faceOf } from '../lib/road-faces';
 const base = import.meta.env.BASE_URL;
 const day = jstDay(new Date());
 const now = faceOf(day) ?? FACES[0]!;
-const more = { kane: joinBase(base, 'kane/'), hatsuhinode: toolPath(base, 'hatsuhinode'), banzuke: joinBase(base, 'games/banzuke/') };
+const more = { kane: joinBase(base, 'kane/'), hatsuhinode: toolPath(base, 'hatsuhinode'), banzuke: joinBase(base, 'games/banzuke/'), nannin: '#nannin' };
 ---
 
 <div class="road" data-road={joinBase(base, 'play/rakugaki-aruku/nenga-home.js')}>
@@ -31,7 +31,7 @@ const more = { kane: joinBase(base, 'kane/'), hatsuhinode: toolPath(base, 'hatsu
           <small data-road-chip>{chipOf(f, f === now ? day : f.from)}</small>
           <b>{f.line}</b>
         </a>
-        {f.more && <a class="road-go is-more" href={more[f.more.to]}><b>{f.more.text}</b></a>}
+        {f.more && <a class:list={['road-go is-more', f.more.to === 'nannin' && 'is-below']} href={more[f.more.to]}><b>{f.more.text}</b></a>}
       </p>
     ))}
   </div>
@@ -63,9 +63,13 @@ const more = { kane: joinBase(base, 'kane/'), hatsuhinode: toolPath(base, 'hatsu
     let seen = false;
     let raf = 0;
     let before = 0;
+    let touched = performance.now();
+    for (const type of ['pointerdown', 'scroll', 'keydown'] as const) window.addEventListener(type, () => (touched = performance.now()), { signal, passive: true });
     const frame = (now: number) => {
       raf = 0;
       if (signal.aborted || !seen || !art) return;
+      // Half of the screen's frames, a quarter after a minute untouched: the whole road is painted anew each time, and a phone left open got warm.
+      if (!calm && now - before < (now - touched > 60_000 ? 62 : 30)) return void (raf = requestAnimationFrame(frame));
       art(Math.min(0.05, (now - before) / 1000), now / 1000);
       before = now;
       if (!calm) raf = requestAnimationFrame(frame);

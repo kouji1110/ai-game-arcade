@@ -124,5 +124,4 @@ export function raise(town: HTMLElement, signal: AbortSignal): void {
   town.querySelector<HTMLElement>('[data-town-count]')!.hidden = count < 3;
   // Three houses are enough to go by.
   town.querySelector<HTMLElement>('[data-town-face]')!.hidden = count < 3;
-  town.querySelector<HTMLElement>('[data-town-alone]')!.hidden = count > 0;
 }

@@ -250,7 +250,6 @@
     padding: 0 13px;
   }
 
-  .live-run,
   .ts-label {
     display: none;
   }
@@ -287,12 +286,6 @@
 /* 文字を大きく: the same row with larger letters leaves out what is least needed. */
 html[data-text='large'] .live-next {
   display: none;
-}
-
-@media (max-width: 1240px) {
-  html[data-text='large'] .live-run {
-    display: none;
-  }
 }
 
 @media (min-width: 861px) and (max-width: 1040px) {
@@ -611,7 +604,7 @@ html[data-text='large'] .live-next {
   padding-top: 22px;
 }
 
-/* The minute of the town first, what the houses mean small under it, the way to the map beside both. */
+/* How many houses this visitor has lit, and the way to the map beside it. */
 .town-in {
   width: var(--page);
   margin: 0 auto;
@@ -630,10 +623,6 @@ html[data-text='large'] .live-next {
   margin: 0;
 }
 
-.town-now:not([hidden]) ~ .town-go {
-  grid-row: 1 / span 2;
-}
-
 .town-ground .town-go .btn {
   background: #2b2e37;
 }
@@ -647,49 +636,12 @@ html[data-text='large'] .live-next {
   line-height: 1.6;
 }
 
-.town-say b {
-  display: inline-block;
-}
-
 .town-say span {
   display: inline-block;
   margin-left: 0.8em;
   white-space: nowrap;
   font-size: var(--fs-sm);
   color: #a2a5b1;
-}
-
-/* What happens in the town in this minute. */
-.town-now {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 0.8em;
-  min-height: 44px;
-  color: var(--on-ink);
-  font-weight: 700;
-  line-height: 1.6;
-  text-decoration: none;
-}
-
-.town-now[hidden] {
-  display: none;
-}
-
-.town-now .num {
-  color: var(--hi);
-  font-size: var(--fs-xl);
-}
-
-.town-now b,
-.town-now span:nth-child(3) {
-  color: #a2a5b1;
-  font-size: var(--fs-sm);
-}
-
-.town-now:hover span:last-child {
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
 .town-say .num {
@@ -823,25 +775,8 @@ html[data-text='large'] .live-next {
     margin-left: 0;
   }
 
-  /* Beside the button there is no room for it in one line: it ran on under it. */
-  .town-say [data-town-alone] {
-    white-space: normal;
-  }
-
   .town-in {
     gap: 6px 14px;
-  }
-
-  .town-now:not([hidden]) {
-    grid-column: 1 / -1;
-  }
-
-  .town-now:not([hidden]) ~ .town-go {
-    grid-row: 2;
-  }
-
-  .town-say b {
-    display: inline;
   }
 
   /* More than one button (the home page, somebody's portrait): the words have the whole width, the buttons a row of their own. */

@@ -140,6 +140,10 @@
   margin-top: 7px;
 }
 
+.lw-age {
+  white-space: nowrap;
+}
+
 .lw-name {
   font-size: var(--fs-sm);
   font-weight: 700;

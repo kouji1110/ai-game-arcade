@@ -73,8 +73,8 @@
 - Over the roofs passes one thing a minute by the clock (`src/lib/bus/sky.ts`, five by day, five by night): the empty sky of phones and upright tablets is for them. They mean nothing and are explained nowhere.
 - A new rider needs words in `src/lib/bus/riders.ts` (someone of となり町; `on`/`off` ≤34 letters, `say` ≤40; never a hint for a うそさがし, the telephone story or the newspaper) and a body in `bodies.ts`, told apart by shape and by what they carry. In dev and on the site, `/machi/bus/?at=2026-12-24T21:03` starts at another moment.
 
-## いまの1行 (the foot of every page)
+## The foot of every page
 
-- Over the words of `TownEdge.astro` stands what happens in the town in this minute, out of 「1440分の町」 (`src/scripts/town-now.ts`, one small file an hour from `src/pages/gallery/ima/`). It stays hidden when the file does not come. Nothing else may be put in that line.
+- `TownEdge.astro` has the houses, buttons, and (from three opened works on) how many lights are on. **No sentence there** about whose house this is or what happens in this minute: four of six reviewers did not understand them (2026-12-28, 第558回).
 
 - **When the next work needs a house (decided 第550回):** no 31st land, the map is long enough. The ten or so single 映写室 of the films (`page:lives/<slug>/movie/`) move together into 小さな映画館 at 地球のまん中, and new works take over their lots, one at a time, each with a new drawing. Until a work has a house it stands under 「引っ越してきたばかり」, which is fine for a day.

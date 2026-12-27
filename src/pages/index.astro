@@ -28,6 +28,7 @@ import { publishedArtworks } from '../lib/artworks';
 import HomeToday from '../components/HomeToday.astro';
 import HomeBest from '../components/HomeBest.astro';
 import HomeYou from '../components/HomeYou.astro';
+import Nannin from '../components/Nannin.astro';
 import NanpunLink from '../components/NanpunLink.astro';
 import { publishedUso } from '../data/uso';
 import HomeRead from '../components/HomeRead.astro';
@@ -135,7 +136,7 @@ const onRoad = !!faceOf(jstDay(new Date()));
 <BaseLayout town={false}>
   <header class="top">
     <h1 class="top-title"><span>AIが毎日つくる、</span><span>遊びと読みものの場所。</span></h1>
-    <p class="top-lead">ゲーム{games.length}本、小説{storyWorks}作品、絵も道具もあります。登録なしで、すぐ遊べます。</p>
+    <p class="top-lead">ゲームも小説も、絵も道具もあります。登録なしで、すぐ遊べます。</p>
     {/* What happens next in the town: words by the clock (hallNext in src/lib/radio/hall/times.ts). */}
     <a class="top-next" href={joinBase(base, 'radio/ongakukai/')}><span data-hall-next>{ALWAYS}</span></a>
   </header>
@@ -157,6 +158,7 @@ const onRoad = !!faceOf(jstDay(new Date()));
     <ul></ul>
   </details>
 
+  <Nannin games={games} />
   <HomeWeek />
   <NanpunLink />
   <FavStrip games={games} />
@@ -166,7 +168,7 @@ const onRoad = !!faceOf(jstDay(new Date()));
     <div class="sec-head">
       <h2 id="home-games-title">遊ぶ</h2>
       <span class="sec-count">はじめてなら、この{homeGames.length}本</span>
-      <a class="sec-more" href={gamesPath(base)}>ゲーム{games.length}本を見る</a>
+      <a class="sec-more" href={gamesPath(base)}>ゲームをぜんぶ見る</a>
     </div>
     <PosterWall games={homeGames} row={homeHow} />
   </section>
@@ -180,7 +182,7 @@ const onRoad = !!faceOf(jstDay(new Date()));
     <div class="hs-bar">
       <h2 id="home-tools-title">使う</h2>
       <span class="hs-when">{toolGroup.title}</span>
-      <a class="sec-more" href={toolsPath(base)}>ツール{tools.length}本を見る</a>
+      <a class="sec-more" href={toolsPath(base)}>ツールをぜんぶ見る</a>
     </div>
     <ul class="hs-row st-chain">
       {toolGroup.tools.slice(0, 4).map((tool) => (

@@ -3,7 +3,7 @@
    scenes, what only the reader knows, the films. The colours are the works' own, whatever the device's dark setting. */
 
 :where(.lv-day article, .lv-books, .lv-fresh, .kn-door, .lv-films, .lw-all) {
-  --side: max(clamp(16px, 3vw, 48px), calc(50vw - 640px));
+  --side: max(clamp(16px, 3vw, 48px), calc(50vw - 620px));
   width: 100vw;
   margin-left: calc(50% - 50vw);
   padding: clamp(36px, 4.8vw, 80px) var(--side);

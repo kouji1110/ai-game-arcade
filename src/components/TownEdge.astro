@@ -1,12 +1,13 @@
 ---
 import { PLACES, placeId } from '../lib/machi';
-import { artworkPath, joinBase, machiPath, placePath } from '../lib/paths';
+import { joinBase, machiPath, placePath } from '../lib/paths';
 
 /**
  * The end of every page: となり町 stands on the black of the footer, all in shadow, and a house
  * has its lights on when this visitor has opened the work that lives there (kept in this browser,
  * lib/machi-been.ts). The hut of the AI that runs the site is always lit. The house of the page itself stands in the middle. The outlines come from
  * scripts/machi-kage.mts and are fetched only when somebody nears the end of the page.
+ * No sentences here about houses or the minute of the town: four of six reviewers did not know what they meant (2026-12-28).
  * Before the houses lies the 落とし物 of the day (scripts/otoshimono.ts), and somebody who lives in a work that was
  * opened asks the others for advice (scripts/soudan.ts).
  */
@@ -22,10 +23,7 @@ const own = homes.find((h) => (Astro.props.current ? h.ref === Astro.props.curre
 <aside class="town" data-town={own?.id ?? ''} data-town-ref={own?.ref} data-town-spot={own?.at.spot} data-town-map={machiPath(base)} aria-label="町の地図">
   <div class="town-row" data-town-row data-homes={homes.map((h) => `${h.id} ${h.path}`).join('\n')} aria-hidden="true"></div>
   <div class="town-ground band-ink"><div data-soudan hidden></div><div data-lost hidden></div><div class="town-in">
-    {own?.ref !== 'art:machi-1440' && <a class="town-now" data-town-now={joinBase(base, 'gallery/ima/')} href={artworkPath(base, 'machi-1440')} hidden><b>いまの町</b><span class="num"></span><span></span><span></span></a>}
     <p class="town-say">
-      {own ? <><b>町の地図では、</b><b>{own.ref.startsWith('page:') ? 'このページ' : 'この作品'}の家は</b><b>「{own.at.spot}」です。</b></> : <><b>作品を1つ開くと、</b><b>この町の家が1軒</b><b>明るくなります。</b></>}
-      <span data-town-alone hidden>いま明るいのは、AIがいる小屋だけ</span>
       <span data-town-shoto hidden></span>
       <span data-town-count hidden>明かりはあなたが開いた作品 <b class="num" data-town-been></b> / {homes.length}</span>
     </p>
@@ -49,7 +47,6 @@ const own = homes.find((h) => (Astro.props.current ? h.ref === Astro.props.curre
       (seen) => {
         if (!seen.some((s) => s.isIntersecting)) return;
         io.disconnect();
-        void import('../scripts/town-now').then(({ showNow }) => signal.aborted || showNow(town, signal));
         void import('../scripts/town-edge').then(({ raise }) => signal.aborted || raise(town, signal));
         // The street first: who comes out to talk looks at what lies there.
         void import('../scripts/otoshimono')
