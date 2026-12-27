@@ -1,0 +1,87 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import ToolSheet from '../../components/ToolSheet.astro';
+import { TOOLS } from '../../lib/tools';
+import { toolsPath } from '../../lib/paths';
+import { SAMPLES } from '../../lib/yokokujou/cut';
+import { MARKS, SHEETS, markPath, type MarkId } from '../../lib/yokokujou/draw';
+
+const tool = TOOLS.find((t) => t.slug === 'yokokujou')!;
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title={tool.title} description={tool.summary}>
+  <div class="yk" data-yokoku>
+    <section class="yk-desk">
+      <header class="yk-head">
+        <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
+        <h1>{tool.title}</h1>
+      </header>
+      <div class="yk-see">
+        <canvas width="1000" height="1120" data-yk-sheet role="img" aria-label="予告状"></canvas>
+        <p>字を押すと、べつの切り抜きに</p>
+      </div>
+      <div class="yk-tools">
+        <label for="yk-words">予告状の言葉</label>
+        <textarea id="yk-words" rows="4" maxlength="80" data-yk-words spellcheck="false"></textarea>
+        <div class="yk-row" role="group" aria-label="見本">
+          <span>見本</span>
+          {SAMPLES.map((s, i) => <button type="button" data-yk-sample={i}>{s.name}</button>)}
+        </div>
+        <div class="yk-go">
+          <button type="button" class="yk-save" data-yk-save>画像にする</button>
+          <button type="button" data-yk-again>ぜんぶ切りなおす</button>
+        </div>
+        <p role="status" data-yk-told></p>
+        <div class="yk-row" role="group" aria-label="紙">
+          <span>紙</span>
+          {Object.entries(SHEETS).map(([id, [name]]) => <button type="button" data-yk-sheet-is={id} aria-pressed="false">{name}</button>)}
+        </div>
+        <div class="yk-row" role="group" aria-label="怪盗のしるし">
+          <span>しるし</span>
+          {
+            Object.entries(MARKS).map(([id, name]) => (
+              <button type="button" class="yk-mark" data-yk-mark={id} aria-pressed="false" aria-label={name}>
+                {id === 'nashi' ? name : <svg viewBox="0 0 104 104" aria-hidden="true"><path fill-rule="evenodd" d={markPath(id as MarkId)} /></svg>}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="yk-paper">
+      <div class="yk-words">
+        <h2>切ったあとの新聞</h2>
+        <p data-yk-holes></p>
+        <p>のこっている字を押すと、切って予告状のおわりに貼れます。</p>
+        <button type="button" data-yk-empty>白紙から、1文字ずつ切る</button>
+        <p role="status" data-yk-page-told></p>
+      </div>
+      <canvas width="1000" height="1560" data-yk-page role="img" aria-label="穴のあいた新聞"></canvas>
+    </section>
+
+    <ToolSheet slug="yokokujou" joined>
+      <h2>字は、本当に新聞から切っています</h2>
+      <p>上の新聞は、このツールのために組んだ「となり町日報」の古い1枚です。予告状の字は、その紙面の同じ場所から切り抜いています。同じ字は1回しか使えません。なくなったら、べつの見出しから、それもなければチラシから切ります。</p>
+      <p>「プリン」や「冷蔵庫」のように、見出しにつづけて印刷されている言葉は、1まいの長い切り抜きになります。</p>
+      <p>書いた言葉はどこにも送らず、残しもしません。画像の下には、小さく「あそびの予告状です」と入ります。もらった人が笑える相手に、どうぞ。</p>
+      <p>このツールは{tool.aiTools.join('と')}が作りました。</p>
+    </ToolSheet>
+  </div>
+
+  <NextPicks current="tool:yokokujou" intro />
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { initYokokujou } from '../../scripts/yokokujou';
+
+  onPage('tool-yokokujou', initYokokujou);
+</script>
+
+<style is:global>
+  @import '../../styles/tools.css';
+  @import '../../styles/tools-yokokujou.css';
+</style>

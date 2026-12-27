@@ -1,0 +1,58 @@
+/* ---------- 予告状を作る ----------
+ * 夜の机の上。赤茶の木の板に、予告状と、穴のあいた新聞。色は暗い表示でも同じ。
+ */
+.yk { --desk: #5a2f22; --cream: #f7f3e8; --dark: #1d1b1a; }
+.yk p, .yk h2 { margin: 0; }
+.yk button { min-height: 44px; padding: 0 15px; border: 0; border-radius: var(--r-pill); background: #7b4735; color: var(--cream); font: inherit; font-size: var(--fs-sm); font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.yk button[aria-pressed='true'] { background: var(--cream); color: var(--dark); }
+.yk button:disabled { opacity: 0.5; cursor: default; }
+.yk :is(button, a, textarea):focus-visible { outline: 3px solid #14181a; outline-offset: 0; box-shadow: 0 0 0 6px #fff; }
+.yk canvas { display: block; height: auto; cursor: pointer; }
+
+.yk-desk, .yk-paper {
+  margin-inline: calc(50% - 50vw);
+  padding: 10px 16px 28px;
+  background: repeating-linear-gradient(90deg, #0000 0 158px, #00000026 158px 160px), var(--desk);
+  color: var(--cream);
+}
+.yk-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.yk-head .back a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: var(--r-pill); background: #7b4735; color: inherit; font-size: var(--fs-sm); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.yk-head h1 { margin: 0; font-size: var(--fs-lg); line-height: 1.3; }
+.yk-see canvas { width: min(100%, 50svh, 440px); margin: 6px auto 0; rotate: -1.2deg; filter: drop-shadow(0 10px 14px #0006); }
+.yk-see p { margin-top: 14px; font-size: var(--fs-sm); font-weight: 700; text-align: center; }
+.yk-tools { display: grid; gap: 12px; max-width: 520px; margin: 14px auto 0; }
+.yk-tools > label { font-size: var(--fs-sm); font-weight: 700; }
+.yk-tools > label + textarea { margin-top: -6px; }
+.yk-tools textarea { display: block; width: 100%; padding: 10px 14px; border: 0; border-radius: var(--r-md); background: var(--cream); color: var(--dark); font: inherit; font-weight: 700; line-height: 1.6; resize: none; }
+.yk-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.yk-row > span { min-width: 3.4em; font-size: var(--fs-sm); font-weight: 700; }
+.yk-go { display: flex; gap: 8px; }
+.yk-go button { flex: 1; min-height: 52px; font-size: var(--fs-base); }
+.yk-go .yk-save { background: var(--hi); color: var(--on-hi); }
+.yk [role='status']:empty { display: none; }
+.yk [role='status'] { font-weight: 700; }
+.yk .yk-mark { min-width: 48px; padding: 0 10px; }
+.yk-mark svg { display: block; width: 28px; height: 28px; fill: currentColor; }
+
+.yk-paper { padding-block: 40px 56px; }
+.yk-paper canvas { width: min(100%, 620px); margin: 22px auto 0; rotate: 0.6deg; filter: drop-shadow(0 8px 14px #0006); }
+.yk-words { display: grid; justify-items: start; gap: 12px; max-width: 620px; margin-inline: auto; }
+.yk-words h2 { font-family: var(--display); font-size: var(--fs-2xl); font-weight: 800; line-height: 1.2; }
+
+@media (min-width: 900px) {
+  .yk-desk {
+    display: grid;
+    grid-template: minmax(80px, 0.24fr) 1fr / minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: 56px;
+    min-height: calc(100svh - var(--head-top));
+    padding: 18px max(40px, calc(50vw - 600px)) 32px;
+  }
+  .yk-head { grid-column: 2; align-self: end; margin: 0; }
+  .yk-head h1 { font-size: var(--fs-2xl); }
+  .yk-see { grid-area: 1 / 1 / 3 / 2; align-self: center; }
+  .yk-see canvas { width: min(100%, 74svh, 660px); }
+  .yk-tools { width: 100%; margin: 18px 0 0; align-content: start; }
+  .yk-paper { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 56px; align-items: start; padding-inline: max(40px, calc(50vw - 600px)); }
+  .yk-words { position: sticky; top: 90px; }
+  .yk-paper canvas { width: 100%; margin: 0; }
+}
