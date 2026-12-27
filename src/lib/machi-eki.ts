@@ -13,7 +13,7 @@ import { boot } from './machi-shiwa';
 type Empty = 'kiosk' | 'bench' | 'shashin' | 'kaisatsu' | 'kippu' | 'kasa' | 'stamp';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
   [116, 196, 'kiosk'], [836, 196, 'kaisatsu'], [1288, 196, 'kippu'],
-  [116, 456, 'bench'], [360, 456, 'shashin'], [1288, 456, 'stamp'],
+  [360, 456, 'shashin'], [1288, 456, 'stamp'],
 ];
 
 const ROCK = '#533f42';
@@ -224,6 +224,15 @@ function kurai(x: number, y: number) {
   put(rect(x + 62, y - 52, 20, 34, '#fffaf0', 3) + rect(x + 68, y - 47, 8, 24, INK, 2) + rect(x + 66, y - 32, 12, 9, '#ffd21f', 2));
 }
 
+/** もうない店を、右: a blank wall with a hole in the shape of the shop that stood there; behind it, it is evening. */
+function nukeana(x: number, y: number) {
+  const shop = `M${x - 40} ${y}v-46h-14l19-24h6v-20h12v20h38l19 24h-14v46Z`;
+  put(rect(x - 76, y - 98, 152, 99, '#aebabc', 2) + line(`M${x - 76} ${y - 74}h152M${x - 76} ${y - 49}h152M${x - 76} ${y - 24}h152M${x - 60} ${y - 98}v24M${x + 52} ${y - 98}v24M${x + 62} ${y - 49}v25`, '#96a4a7', 2));
+  put(path(shop, '#c96b63') + rect(x - 24, y - 34, 34, 34, GLOW) + rect(x - 24, y - 34, 34, 12, RED));
+  put(path(`M${x + 24} ${y + 1}l4-22h10l4 22Z`, '#c93a26') + circ(x + 33, y - 27, 7, INK));
+  lights.push(path(shop, '#ffb45c66') + rect(x - 24, y - 22, 34, 22, GLOW));
+}
+
 export function drawFukaeki() {
   land(`<g transform="translate(-720)">${station('wide', 720, 0, 560)}</g><g transform="translate(1440)">${station('wide', 720, 0, 560)}</g>${station('wide', 1440, 0, 560)}`);
   at();
@@ -241,6 +250,9 @@ export function drawFukaeki() {
     at(ref);
     draw(x, y);
   }
+  at();
+  at('game:mou-nai-mise');
+  nukeana(116, 456);
   at();
   for (const [x, y, what] of FREE) EMPTY[what](x, y);
 }

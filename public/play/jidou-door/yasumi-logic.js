@@ -6,6 +6,7 @@ const MID = 180;
 const HALF = 46; // ドアの半分の幅
 const FAST = 150;
 const PAKA = 1.9; // 1回パカッとすると、開いている秒数
+const SHY = 130; // 時計店のドアが、こちらを気にする広さ
 
 const DOORS = [
   { id: 'mart', name: 'すぐそこマート', near: 62 },
@@ -15,6 +16,7 @@ const DOORS = [
   { id: 'yado', name: '旅館ゆのはな', near: 84 },
   { id: 'yubin', name: 'まんなか郵便局', near: 0 },
   { id: 'eki', name: '駅ビル東口', near: 0 },
+  { id: 'tokei', name: 'おくむら時計店', near: 56 },
   { id: 'uchi', name: 'よなかマート', near: 120 },
 ];
 
@@ -54,6 +56,12 @@ const CROWD = {
     [0, () => folk('man', 14, 126, 104, [['wait', 23], ['say', 'せーので、立ちますか'], ['wait', 1e9]])],
   ] },
   eki: { round: 0, list: [] },
+  tokei: { round: 27, list: [
+    [0.3, () => folk('man', 3, -60, 130, [['to', 178, 30, 90], ['wait', 0.8], ['say', '開かないな'], ['wait', 0.6], ['to', 430, 130, 90]])],
+    [1.6, () => folk('kid', 1, 420, 90, [['to', -70, 100, 150]])],
+    [3, () => folk('gran', 2, -60, 150, [['to', 150, 110, 90], ['say', '時計、まだかしら'], ['wait', 1], ['to', 184, 34, 70], ['wait', 1], ['to', -70, 150, 90]])],
+    [5.4, () => folk('man', 13, 420, 130, [['to', -70, 120, 76]])],
+  ] },
   uchi: { round: 0, list: [] },
 };
 
@@ -74,7 +82,7 @@ function newStage(n) {
   const S = {
     n, id: def.id, near: def.near, t: 0, bumps: 0, done: false, over: false,
     me: { x: 74, y: 176, vx: 0, vy: 0, still: 0, open: 0, paka: 0, pakas: 0, pakaAt: -9, hato: null, hit: 0, walk: 0, on: false },
-    door: { open: 0, hold: 0, nod: 0, push: 0, asleep: def.id === 'eki', lamps: 0, lampsLeft: 0 },
+    door: { open: 0, hold: 0, nod: 0, push: 0, asleep: def.id === 'eki', lamps: 0, lampsLeft: 0, peek: false, brave: 0, fear: 0, startled: false },
     folk: [], next: 0, round: 0, deep: 230,
     shift: null, // 駅ビルの、かわりの番 { t, i, through, hit, hato }
     events: [], // 音と言葉のため。読んだら空にする
@@ -116,7 +124,31 @@ function senses(S, dt) {
   if (S.id === 'hon' && all.some((q) => q.y > 0 && nearDoor(S, q) && q.still > 1.7)) d.hold = Math.max(d.hold, 1.5);
   if (S.id === 'hato' && (S.folk.some((f) => f.kind === 'hato' && nearDoor(S, f)) || (S.me.hato && nearDoor(S, S.me)))) d.hold = Math.max(d.hold, 0.6);
   if (S.id === 'uchi' && nearDoor(S, S.me)) d.hold = 1;
+  if (S.id === 'tokei') peep(S, dt);
   d.hold = Math.max(0, d.hold - dt);
+}
+/* 時計店: だれもいなくて、わたしも遠くでじっとしていると、細く開く。近くで急いだりパカッとしたりすると、すぐ閉じる */
+function peep(S, dt) {
+  const d = S.door;
+  const m = S.me;
+  const r = Math.hypot(m.x - MID, m.y);
+  const v = Math.hypot(m.vx, m.vy);
+  d.fear = r < SHY && m.y > 6 && v > 90 ? d.fear + (v - 90) * dt : Math.max(0, d.fear - 30 * dt);
+  const boo = d.fear > 24 || (m.paka > 0 && r < SHY);
+  if (S.folk.length || boo) {
+    if (d.peek && boo) {
+      d.startled = true;
+      S.events.push('shut');
+    }
+    d.peek = false;
+    d.brave = 0;
+  } else if (!d.peek) {
+    d.brave = r > SHY && m.still > 0.2 ? d.brave + dt : 0;
+    if (d.brave > 1.2) {
+      d.peek = true;
+      S.events.push('peek');
+    }
+  }
 }
 
 function stepFolk(S, f, dt) {
@@ -347,6 +379,9 @@ function stepStage(S, dt, want, press) {
       S.events.push('freed');
       S.folk.forEach((f, i) => Object.assign(f, { say: ['え', '手で？', 'うそ', 'なんと', '8分も……'][i], sayLeft: 2.4, steps: [['wait', 1.6 + i * 0.75], ['door']], i: 0, left: null }));
     }
+  } else if (S.id === 'tokei') {
+    const to = !d.peek ? 0 : Math.hypot(S.me.x - MID, S.me.y) < S.near ? 1 : 0.18;
+    d.open += Math.max(-4 * dt, Math.min(1.6 * dt, to - d.open));
   } else d.open = Math.max(0, Math.min(1, d.open + (d.hold > 0 ? 4.6 : -2.6) * dt));
   d.nod = Math.max(0, d.nod - dt);
   if (d.lamps && (d.lampsLeft -= dt) <= 0) d.lamps = 0;

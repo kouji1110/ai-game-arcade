@@ -2139,7 +2139,7 @@ document.getElementById('sound').addEventListener('click', toggleSound);
 document.getElementById('yasumi').addEventListener('click', () => (location.href = 'yasumi.html'));
 {
   const y = load('yasumi', {});
-  if (y.run && y.run.n > 0) document.getElementById('yasumiNote').textContent = `つづき・${y.run.n + 1}軒め`;
+  if (y.run && y.run.n > 0 && !y.run.list?.some((q) => q.id === 'uchi')) document.getElementById('yasumiNote').textContent = `つづき・${y.run.n + 1}軒め`;
   else if (y.times) document.getElementById('yasumiNote').textContent = `いちばん少なくて ${y.best}回ぶつかった`;
 }
 

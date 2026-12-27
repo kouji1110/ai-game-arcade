@@ -1,6 +1,6 @@
 ---
 import LabPage from '../../components/LabPage.astro';
-import { BALLS, FIRST, PEOPLE } from '../../lib/lab/yukidama';
+import { BALLS, FIRST, GAP, PEOPLE } from '../../lib/lab/yukidama';
 ---
 
 <LabPage slug="yukidama">
@@ -20,6 +20,26 @@ import { BALLS, FIRST, PEOPLE } from '../../lib/lab/yukidama';
     <div class="lab-row"><button type="button" class="btn btn-hi" data-throw>投げる</button></div>
   </section>
 
+  <section class="lab-stage yd-turn yd-after" data-turn>
+    <h2>どこで入れかわる？</h2>
+    <p class="lab-note">こんどは、何回も投げたときの平均でくらべます。つまみを動かして、勝つ人が入れかわる所をさがしてください。</p>
+    <div class="lab-knobs">
+      {PEOPLE.map((p, i) => (
+        <label class="lab-knob">
+          <span>{p.name}が近い的に投げる数 <output data-n>{FIRST[i]}</output>球</span>
+          <input type="range" min="0" max={BALLS} step="1" value={FIRST[i]} data-turn-knob />
+        </label>
+      ))}
+    </div>
+    <div class="yd-scale">
+      {PEOPLE.map((p) => (
+        <div class="yd-line"><span>{p.name}</span><span class="yd-track" aria-hidden="true"><i data-ball /></span><b data-mean /></div>
+      ))}
+    </div>
+    <p class="lab-say" role="status" data-turn-say></p>
+    <p class="yd-found" data-found hidden>入れかわりを見つけました。兄が近い的に、妹より{GAP}球以上多く投げると兄が勝ちます。{GAP - 1}球までの差なら、うまい妹の勝ちです。</p>
+  </section>
+
   <Fragment slot="why">
     <p>当たった数は、うでだけでは決まりません。どの的に何球投げたかでも変わります。遠い的に100球投げれば、うまい妹でも当たるのは30球くらい。近い的に100球投げれば、兄でも80球くらい当たります。</p>
     <p>2人が同じ分けかたで投げるなら、当たる数は、平均すればかならず妹のほうが多くなります。つまみを同じ所にそろえると、分かります。</p>
@@ -30,7 +50,7 @@ import { BALLS, FIRST, PEOPLE } from '../../lib/lab/yukidama';
 <script>
   import { onPage } from '../../lib/page-life';
   import { fresh } from '../../lib/lab/rng';
-  import { BALLS, PEOPLE, count, throwAll } from '../../lib/lab/yukidama';
+  import { BALLS, PEOPLE, ahead, count, expected, throwAll } from '../../lib/lab/yukidama';
   import { done, loop, onLook, pen, reduced } from '../../scripts/lab/kit';
 
   onPage('lab-yukidama', (signal) => {
@@ -116,14 +136,98 @@ import { BALLS, FIRST, PEOPLE } from '../../lib/lab/yukidama';
       onLook(s.box, signal, () => draw(s));
     }
     show();
+
+    // ---- Where it turns ----
+    const turn = document.querySelector<HTMLElement>('[data-turn]')!;
+    const knobs = [...turn.querySelectorAll<HTMLInputElement>('[data-turn-knob]')];
+    const seen = new Set<string>();
+    const weigh = () => {
+      const near = knobs.map((k) => Number(k.value)) as [number, number];
+      near.forEach((n, i) => {
+        const mean = expected(PEOPLE[i]!, n);
+        turn.querySelectorAll('[data-n]')[i]!.textContent = String(n);
+        turn.querySelectorAll('[data-mean]')[i]!.textContent = `${mean.toFixed(1)}球`;
+        turn.querySelectorAll<HTMLElement>('[data-ball]')[i]!.style.setProperty('--at', String(mean / BALLS));
+      });
+      const who = ahead(...near);
+      const gap = near[1] - near[0];
+      seen.add(who ?? '');
+      turn.querySelector('[data-turn-say]')!.textContent = `${gap ? `近い的には、${gap > 0 ? '兄' : '妹'}が${Math.abs(gap)}球多く投げています。` : '2人の分けかたは同じです。'}合計は${who === 'ani' ? '兄' : '妹'}の勝ち。`;
+      // The border is told only to somebody who has been on both sides of it.
+      if (seen.has('imo') && seen.has('ani')) turn.querySelector<HTMLElement>('[data-found]')!.hidden = false;
+    };
+    knobs.forEach((k) => k.addEventListener('input', weigh, { signal }));
+    weigh();
   });
 </script>
 
 <style is:global>
   @import '../../styles/lab.css';
   @import '../../styles/lab-why.css';
+
+  /* Until the first throw this would tell the answer. */
+  .lab-wall:has(> .lab-why[hidden]) .yd-after {
+    display: none;
+  }
 </style>
 <style>
+  .yd-turn > * {
+    width: 100%;
+    max-width: 640px;
+    justify-self: center;
+  }
+
+  .yd-line {
+    display: grid;
+    grid-template-columns: 1.5em minmax(0, 1fr) 4.6em;
+    gap: 12px;
+    align-items: center;
+    font-weight: 700;
+  }
+
+  .yd-line b {
+    text-align: right;
+    font-size: var(--fs-lg);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .yd-track {
+    position: relative;
+    height: 44px;
+    margin-inline: 14px;
+  }
+
+  .yd-track::before {
+    content: '';
+    position: absolute;
+    inset: 21px -14px auto;
+    height: 3px;
+    background: var(--text);
+  }
+
+  .yd-track i {
+    position: absolute;
+    top: 8px;
+    left: calc(var(--at, 0) * 100% - 14px);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--text);
+  }
+
+  .yd-found {
+    margin: 0;
+    padding: 14px 16px;
+    border-radius: var(--r-md);
+    background: var(--surface-2);
+    font-weight: 700;
+    line-height: 1.7;
+  }
+
+  .yd-found[hidden] {
+    display: none;
+  }
+
   .yd-two {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));

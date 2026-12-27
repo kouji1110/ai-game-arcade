@@ -51,6 +51,8 @@ const SOUND = {
   coo: () => (beep(420, 0, 0.12), beep(380, 0.14, 0.2)),
   fly: () => [0, 1, 2, 3].forEach((i) => beep(300 + i * 40, i * 0.05, 0.05, 'triangle', 0.04)),
   gata: () => beep(90, 0, 0.12, 'square', 0.06),
+  peek: () => beep(880, 0, 0.3, 'sine', 0.035),
+  shut: () => beep(180, 0, 0.1, 'square', 0.07),
   freed: () => (beep(523, 0, 0.3, 'triangle'), beep(659, 0.1, 0.3, 'triangle'), beep(784, 0.2, 0.5, 'triangle')),
   stand: () => beep(440, 0, 0.3, 'triangle'),
   woke: () => (beep(392, 0, 0.3, 'triangle'), beep(523, 0.2, 0.5, 'triangle')),
@@ -80,8 +82,10 @@ function open(n) {
 }
 function tellHow() {
   const s = S.shift ? '押しているあいだ、わたしが開く' : S.n === 0 && S.t < 9 ? (mouse ? '押した所へ歩く（矢印キーでも）' : '押した所へ歩く') : S.n === 3 && !S.me.hato && S.t < 9 ? '自分をちょんと押すと、パカッと開く' : '';
-  if ($('how').textContent !== s) $('how').textContent = s;
-  $('how').hidden = !s;
+  // 一度ぴしゃっと閉められた人には、そっと歩くやり方を教える
+  const t = !s && S.door.startled ? (mouse ? '押したまま少しずつ動かすとそっと歩く（矢印はちょんちょん）' : '指を少しずつ動かすとそっと歩く') : s;
+  if ($('how').textContent !== t) $('how').textContent = t;
+  $('how').hidden = !t;
   // 消えたボタンの所に「やめる」が来ないように、場所は残す
   $('ask').style.visibility = $('paka').style.visibility = S.shift ? 'hidden' : '';
   $('paka').hidden = S.n < 3;
@@ -207,7 +211,7 @@ function finale() {
   $('diary').hidden = true;
   $('endBumps').textContent = run.bumps;
   $('endList').innerHTML = run.list.map((q) => `<li><b>${DOORS.find((d) => d.id === q.id).name}</b><span>${q.id === 'eki' ? '代わりに立った' : q.bumps ? q.bumps + '回' : 'そのまま'}</span></li>`).join('');
-  $('endWord').textContent = run.bumps === 0 ? '1回もぶつからなかった。人にも、なかなかできません。' : run.bumps < 8 ? 'ガラスについたおでこの跡は、あした、だれかがふきます。' : 'おでこの跡で、どの店に行ったか、ぜんぶ分かります。';
+  $('endWord').textContent = run.bumps === 0 ? '1回もぶつからなかった。人にも、なかなかできません。' : run.bumps < 9 ? 'ガラスについたおでこの跡は、あした、だれかがふきます。' : 'おでこの跡で、どの店に行ったか、ぜんぶ分かります。';
   $('end').hidden = false;
   $('again').focus({ preventScroll: true });
   const text = `「わたしは自動ドア」休みの日\n自動ドアなのに、よその自動ドアに ${run.bumps}回ぶつかった`;
@@ -352,7 +356,8 @@ $('again').addEventListener('click', () => {
   open(0);
 });
 const past = keep('yasumi', {}).run;
-if (past && past.n > 0 && past.n < DOORS.length) run = past;
+// 自分の店まで通った記録は、もう終わり（店が増える前の「つづき」が残っていることがある）
+if (past && past.n > 0 && past.n < DOORS.length && !past.list.some((q) => q.id === 'uchi')) run = past;
 fit();
 open(run.n);
 fit();

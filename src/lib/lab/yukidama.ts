@@ -18,4 +18,11 @@ export const throwAll = (rnd: Rnd, p: Thrower, near: number, all = BALLS): boole
   Array.from({ length: all }, (_, i) => rnd() < (i < near ? p.near : p.far));
 /** What is to be expected of `near` balls at the near target and the rest at the far one. */
 export const expected = (p: Thrower, near: number, all = BALLS): number => near * p.near + (all - near) * p.far;
+/** Told apart in tenths of a ball, so that nothing is lost to rounding: who is to be expected ahead, or `null` when level. */
+export const ahead = (hers: number, his: number): 'imo' | 'ani' | null => {
+  const d = Math.round(10 * (expected(PEOPLE[0], hers) - expected(PEOPLE[1], his)));
+  return d > 0 ? 'imo' : d < 0 ? 'ani' : null;
+};
+/** He is to be expected ahead as soon as he throws this many more balls at the near target than she does. */
+export const GAP = 19;
 export const count = (hits: readonly boolean[]): number => hits.filter(Boolean).length;

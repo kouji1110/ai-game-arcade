@@ -1,0 +1,9 @@
+## 「もうない店を、右」
+
+- 「もうない店を、右」 (`public/play/mou-nai-mise/`, 2026-12-27): a grandmother gives the way by telephone, and every landmark she names is gone. One looks at the town of today for what the old shop left behind (a low window over red tiles, two entrances side by side, a door handle like a loaf). It shares its subject with the story 「たばこ屋のあった角」, not a word or a place.
+- `streets.js` holds all words: a street is what she says (`ask`, `short`, two `more`) and its places from left to right; a place is `now`, `see` (**what one sees; never the name of what it was**, tested), `was` and what she tells (`say`). `plots.js` draws each place twice in the same spot, and **the trace stands at the same coordinates in both pictures**: that is what makes the change readable. Move one, move the other.
+- Every street has one tempting wrong place (the chimney of the pizza shop, はしもと歯科, the bakery of today, the dog that does bark, メゾン・パーシモン). Turning wrong costs nothing but a detour, and she tells a story there: a wrong turn must always be worth it. Nothing counts time or ends the walk.
+- Today is grey noon, what was is evening with the lamps on, sky and all; only the walker, the marks and the one persimmon have colour today. People have no faces. No outlines.
+- The end (the persimmon left for the birds) is told nowhere outside the game: not in the description, the poster, the sent picture or the lists. The sent picture shows only places somebody turned wrongly at, never a right corner.
+- Two cuts of one font: `decol.woff2` (signs, buttons) and `koe.woff2` (letters only her voice needs, fetched when she speaks). After changing a word: `node scripts/game-letters.mjs mou-nai-mise`, then `game-letters-fill.py`.
+- `#talk` has a fixed height, so that the street does not jump while she talks: at 360 to 430 wide her longest words are five lines.

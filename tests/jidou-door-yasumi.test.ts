@@ -40,6 +40,20 @@ function boot() {
       const q = S.folk.filter((f) => Math.hypot(f.x - MID, f.y) < 34);
       return { press: q.some((f) => f.kind !== 'hato' && ['door', 'out'].includes(f.steps[f.i]?.[0])) };
     },
+    // 遠くで待って、開いたら少しずつ近づく
+    tokei: (S) => {
+      const m = S.me;
+      if (!S.door.peek) return Math.hypot(m.x - MID, m.y) > SHY ? {} : to(74, 176);
+      if (S.door.open > 0.9) return { go: IN };
+      const a = Math.hypot(MID - m.x, m.y) || 1;
+      return to(m.x + ((MID - m.x) / a) * 9, m.y - (m.y / a) * 9);
+    },
+    // 開いたのを見て、急ぐ
+    tokeiRush: (S) => (S.door.peek || S.me.y < 160 ? { go: IN } : {}),
+    // 矢印キーを、ちょんちょんと押す
+    tokeiTaps: (S) => (!S.door.peek ? (S.me.y < 160 ? to(74, 176) : {}) : S.door.open > 0.9 ? { go: IN } : S.t % 0.4 < 0.1 ? { go: { x: S.me.x + 60, y: S.me.y - 80, dir: true } } : {}),
+    // ドアの前で待つ
+    tokeiNear: () => to(MID, 70),
     ekiHold: (S) => (S.relieved ? { go: IN } : !S.shift ? to(MID, S.me.y > 60 ? 50 : 0) : { press: true }),
   };`, box);
   return (code: string) => runInContext(code, box);
@@ -56,6 +70,7 @@ describe('わたしは自動ドア: 休みの日', () => {
       if (['yubin', 'uchi'].includes(id)) expect(end.done, id).toBe(true);
       else if (['hato', 'eki'].includes(id)) expect(end.done, id).toBe(false);
       else expect(end.bumps, id).toBeGreaterThan(1); // だれかが開けたすきに入れることはある。おでこは痛い
+      if (id === 'tokei') expect(end.done).toBe(false);
     }
   });
 
@@ -66,6 +81,19 @@ describe('わたしは自動ドア: 休みの日', () => {
       expect(end.done, `${id} ${JSON.stringify(end)}`).toBe(true);
       expect(end.t, id).toBeLessThan(45);
     }
+  });
+
+  it('keeps the shy clock shop shut to whoever hurries, waits close by or claps its doors', () => {
+    const n = ids.indexOf('tokei');
+    for (const hand of ['tokeiRush', 'tokeiNear']) expect((run(`play(${n}, HANDS.${hand}, 90)`) as End).done, hand).toBe(false);
+    expect((run(`play(${n}, HANDS.tokeiTaps, 90)`) as End).done).toBe(true);
+    // 開くのは、だれもいないときだけ
+    expect(
+      run(`(() => { const S = newStage(${n}); let seen = 0, crowded = 0;
+        while (S.t < 40) { stepStage(S, 1 / 60); if (S.door.peek) { seen++; if (S.folk.length) crowded++; } }
+        return [seen > 0, crowded]; })()`),
+    ).toEqual([true, 0]);
+    expect(run(`(() => { const S = newStage(${n}); while (!S.door.peek) stepStage(S, 1 / 60); S.me.x = MID; S.me.y = 80; paka(S); stepStage(S, 1 / 60); return S.door.peek; })()`)).toBe(false);
   });
 
   it('makes the shift at the station a real one: standing open lets the pigeon in', () => {

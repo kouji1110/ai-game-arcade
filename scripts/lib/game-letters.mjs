@@ -108,6 +108,8 @@ export const GAME_LETTERS = [
   { slug: 'wazato-maketa', file: 'suuji', licence: 'potta', font: 'potta-one', part: 'latin', weight: 400, more: '0123456789' },
   { slug: 'wazato-maketa', file: 'potta', font: 'potta-one', weight: 400, more: said('wazato-maketa', ['index.html', 'game.js', 'stages.js', 'faces.js']) + '。、（）「」：' },
   { slug: 'ato-go-miri', file: 'lip', font: 'yusei-magic', weight: 400, more: said('ato-go-miri', ['index.html', 'game.js', 'stages.js']) + '.。、（）「」！' },
+  { slug: 'mou-nai-mise', file: 'decol', font: 'kaisei-decol', weight: 700, more: shopSigns() },
+  { slug: 'mou-nai-mise', file: 'koe', licence: 'decol', font: 'kaisei-decol', weight: 700, more: grannyOnly() },
   { slug: 'super-sniper', file: 'moji', font: 'dela-gothic-one', weight: 400, more: said('super-sniper', ['index.html', 'game.js', 'e-super.js', 'e-zoo.js', 'e-ame.js', 'e-pool.js', 'e-sabaku.js', 'e-uchuu.js']) + '○AI' },
   { slug: 'super-sniper', file: 'kana', licence: 'moji', font: 'zen-kaku-gothic-new', weight: 900, more: said('super-sniper', ['index.html', 'game.js', 'e-super.js', 'e-zoo.js', 'e-ame.js', 'e-pool.js', 'e-sabaku.js', 'e-uchuu.js']) + '○AI' },
   { slug: 'sawaranaide', file: 'hari', font: 'noto-serif-jp', weight: 900, more: museum() },
@@ -134,7 +136,7 @@ export const GAME_LETTERS = [
   { slug: 'jidou-door', file: 'kana', licence: 'title', font: 'dela-gothic-one', weight: 400, more: `${ALL_KANA}ー、。！？…「」0123456789０１２３` },
   // 「えが あるくよ」, the children's version of らくがきが、歩きだす.
   { slug: 'rakugaki-aruku', file: 'kana', licence: 'title', font: 'hachi-maru-pop', weight: 400, more: `${ALL_KANA}ー、。！？「」` },
-  // Its day off (yasumi.html): the signs of the eight shops and the buttons.
+  // Its day off (yasumi.html): the signs of the nine shops and the buttons.
   { slug: 'jidou-door', file: 'yasumi', licence: 'title', font: 'dela-gothic-one', weight: 400, more: said('jidou-door', ['yasumi.html', 'yasumi.js', 'yasumi-logic.js']) + '0123456789Z、。' },
   title('jutai-wo-kesu', 'dela-gothic-one', 400),
   title('kaiyaku', 'mochiy-pop-one', 400),
@@ -203,6 +205,14 @@ function onPapers() {
 function said(/** @type {string} */ slug, /** @type {string[]} */ files) {
   const text = files.map((f) => readFileSync(join('public/play', slug, f), 'utf8').replace(/\/\*[\s\S]*?\*\/|(^|[^:'"])\/\/.*/g, '$1')).join('');
   return [...new Set(`0123456789/ ${(text.match(/[\u3000-\u30ff\u4e00-\u9fff々！？…]/g) ?? []).join('')}`)].sort().join('');
+}
+/** もうない店を、右: the signs of the town and the buttons in one file; the letters only the voice on the phone needs in another, fetched when it speaks. */
+function shopSigns() {
+  return said('mou-nai-mise', ['index.html', 'game.js', 'plots.js']) + 'PIZANGYM♪z';
+}
+function grannyOnly() {
+  const have = shopSigns();
+  return [...said('mou-nai-mise', ['streets.js'])].filter((c) => !have.includes(c)).join('');
 }
 /** 落とし物係 (予測変換しか使えない): the faces are made of letters; names, headings and buttons wear them too. */
 function otoshi() {

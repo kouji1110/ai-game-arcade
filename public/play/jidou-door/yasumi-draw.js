@@ -174,6 +174,13 @@ function shelves(g, x, y, w, h, col) {
   }
 }
 
+/* 丸い時計。(x, y) がまん中。t は針のすすみ */
+function clock(g, x, y, r, t) {
+  oval(g, x, y, r, r, '#4a2f14');
+  oval(g, x, y, r - 3.5, r - 3.5, '#fff8e8');
+  for (const [a, len, w] of [[t * 0.5, r * 0.62, 2.6], [t * 0.04 - 1.2, r * 0.42, 3.4]]) path(g, `M${x} ${y}l${Math.sin(a) * len} ${-Math.cos(a) * len}`, '', INK, w);
+}
+
 /* 店ごとの、窓の中と壁の物 */
 const WINDOWS = {
   mart: (g, x, y, w, h, c) => shelves(g, x, y, w, h, c.shelf),
@@ -224,6 +231,22 @@ const WINDOWS = {
       path(g, `M${cx - 16} ${y + h * 0.3}l16 12l16 -12`, '', '#c9392c', 2.5);
     }
   },
+  tokei(g, x, y, w, h) {
+    // 柱時計と、丸い時計。どれも時間がばらばら
+    for (let i = 0; i * 50 + 34 < w; i++) {
+      const cx = x + 28 + i * 50;
+      if (i % 2) {
+        clock(g, cx, y + h * 0.24, 17, i * 9);
+        clock(g, cx, y + h * 0.66, 21, i * 23);
+      } else {
+        rect(g, cx - 17, y + h * 0.12, 34, h * 0.78, 5, '#7a4a20');
+        clock(g, cx, y + h * 0.3, 15, i * 17 + 4);
+        rect(g, cx - 10, y + h * 0.5, 20, h * 0.32, 2, '#ffe9b8');
+        path(g, `M${cx} ${y + h * 0.5}l4 ${h * 0.2}`, '', INK, 2);
+        oval(g, cx + 4, y + h * 0.72, 6, 6, '#e0a526');
+      }
+    }
+  },
   eki(g, x, y, w, h) {
     rect(g, x, y, w, h, 0, '#c9d2ee');
     path(g, `M${x} ${y + h}L${x + w} ${y + h * 0.3}V${y + h}Z`, '#7f8bb8');
@@ -241,6 +264,13 @@ function drawShop(g, S, L, R, up, font) {
   if (c.night) for (let i = 0; i < 40; i++) rect(g, L + ((Math.sin(i * 12.9) * 43758.5) % 1 + 1) % 1 * (R - L), -up + ((Math.sin(i * 78.2) * 24634.6) % 1 + 1) % 1 * Math.max(1, up + wallTop), 2 + (i % 2), 2 + (i % 2), 0, '#fff1c2');
   else for (let i = 0; i < 9; i++) rect(g, L + i * ((R - L) / 9), wallTop - 26 - ((i * 37) % 60), (R - L) / 9 + 1, 200, 0, 'rgba(20,24,31,.09)');
   rect(g, L, wallTop, R - L, -wallTop, 0, c.wall);
+  if (S.id === 'tokei') {
+    // 板ばりの壁と、屋根の上の大時計
+    for (let x = Math.floor(L / 24) * 24; x < R; x += 24) rect(g, x, wallTop, 3, -wallTop, 0, 'rgba(74,47,20,.28)');
+    rect(g, L, wallTop, R - L, 7, 0, '#4a2f14');
+    path(g, `M-74 ${wallTop + 6}L0 ${wallTop - 40}L74 ${wallTop + 6}Z`, '#8a4a22', '#4a2f14', 5);
+    clock(g, 0, wallTop - 10, 20, S.t);
+  }
   // 看板
   const name = DOORS[S.n].name;
   const bw = Math.min(330, R - L - 24);

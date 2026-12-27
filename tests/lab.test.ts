@@ -17,7 +17,7 @@ import { draw as tickets, expected as bells, meanRecords, records, TICKETS } fro
 import { countDraws, drawShare, fewerWins, inTwoGroups, untilOne, winning } from '../src/lib/lab/janken';
 import { PUPILS, chance as hitsOf, exact as regress, sort as groups, turns as ringTurns } from '../src/lib/lab/shikaru';
 import { hang, weight as dryWeight } from '../src/lib/lab/daikon';
-import { BALLS, FIRST, PEOPLE as THROWERS, expected as hoped } from '../src/lib/lab/yukidama';
+import { BALLS, FIRST, GAP as TURNS, PEOPLE as THROWERS, ahead as leads, expected as hoped } from '../src/lib/lab/yukidama';
 import { DROPS, GAP, LONG, MEASURE, SHAPES as WIRES, bend, crossings, crumpled, drops, expected as onAverage, fall, lengthFrom, lengthOf, places, ring, straight, sum, unbent } from '../src/lib/lab/harigane';
 import { CARDS as WALKED, endOf, other, pack as walkedPack, stepOf, together as bothStop, trick as trickWorks, two, walk as cardWalk } from '../src/lib/lab/kazoe-aruki';
 import { first, firsts, growing, share as benford } from '../src/lib/lab/ichimoji';
@@ -335,6 +335,8 @@ describe('うまい妹と、雪玉110球', () => {
     expect(Math.round(hoped(her, FIRST[0]))).toBe(39);
     expect(Math.round(hoped(him, FIRST[1]))).toBe(82);
     for (let near = 0; near <= BALLS; near += 10) expect(hoped(her, near)).toBeGreaterThan(hoped(him, near));
+    for (let hers = 0; hers <= BALLS; hers += 1)
+      for (let his = 0; his <= BALLS; his += 1) expect(leads(hers, his)).toBe(his - hers >= TURNS ? 'ani' : 'imo');
   });
 });
 
