@@ -7,3 +7,4 @@
 - The shadow is shown in the first place of each delay (駅前, 川の土手, 小さな島) and offered elsewhere after two falls. 
 - Places are kept by number (`genba-no-mori:kiroku`, `asks`): new ones go at the end of `SPOTS`.
 - Drawing: canvas, flat colours, one ground and one sky a place; the reporter is a red raincoat with nothing of a face but a nose. Nobody else in another game is drawn so. Letters: RocknRoll One.
+- 南極 (11th place, 4 seconds): penguins walk behind her and jump where she jumped (`hops`), one more after every hole; when she falls they stop at the edge and look in. They are only drawn, never in the way.

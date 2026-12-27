@@ -85,6 +85,8 @@ export const storySchema = z.object({
   robo: z.boolean().default(false),
   /** A story in the seating plans of a wedding, one plan a draft (`src/lib/seats.ts`). */
   seats: z.boolean().default(false),
+  /** A story in the record of a game of shogi with one move a year (`src/lib/shogi.ts`). */
+  shogi: z.boolean().default(false),
   draft: z.boolean().default(false),
 });
 

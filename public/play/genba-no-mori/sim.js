@@ -40,6 +40,8 @@ function obey(s, k) {
     s.jump = jumpTime(s.spot);
     s.push = s.stop ? 0 : speedAt(s.spot, s.x);
     s.last.jump = { x: s.x, v: s.push };
+    // どこでとんだか。後ろを歩くペンギンが、同じ所でまねをする（later が写しを使うので、足すときは新しいならびに）
+    s.hops = [...(s.hops ?? []), { x: s.x, to: s.x + s.push * s.jump }];
   } else {
     s.duck = DUCK;
     s.last.duck = { x: s.x, v: s.stop ? 0 : speedAt(s.spot, s.x) };

@@ -62,6 +62,7 @@ export const OPENINGS: readonly Opening[] = [
   { id: 'ashi-ga-ugokanai', ground: '#74442f', lines: ['段ボールのうしろで音がしました。', '段ボールが動かないので、そこは掃除していません。'] },
   { id: 'oishikatta-desu', ground: '#ffcf9f', lines: ['室井さんは金曜の夜に来る。', '七時を少しすぎるとチャイムが鳴る。', '「作りすぎたんで」'] },
   { id: 'kido-san-no-seki', ground: '#2f4fb8', lines: ['じゃあ1人足します。営業に木戸さんという人がいます。', '仲がいいの？', 'エレベーターで会う。'] },
+  { id: 'shogatsu-ni-itte', ground: '#0f3d4c', lines: ['きのうの大みそか、航が父と将棋を10番さして10番負けた。', '盤をひっくり返して泣いた。', '歩が1枚、冷蔵庫の下に入った。'] },
 ];
 
 /** 2026-12-24 opens on the first; after the last it begins again. */

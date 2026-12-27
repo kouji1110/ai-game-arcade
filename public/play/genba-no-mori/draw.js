@@ -98,7 +98,15 @@ function backdrop(c, z, spot, cam) {
     return;
   }
   dot(c, W * 0.18, floor * 0.38, u * 0.85, CREAM);
-  if (spot.view === 'hill') {
+  if (spot.view === 'ice') {
+    // 氷山と、遠くの船
+    for (let i = -1; i < 9; i += 1) {
+      const x = i * u * 4.6 - ((cam * 0.35) % (u * 9.2));
+      const k = i % 2 ? 1 : 0.62;
+      poly(c, [[x, floor], [x + u * 0.5, floor - u * 2.3 * k], [x + u * 1.5, floor - u * 3.1 * k], [x + u * 2.3, floor - u * 1.9 * k], [x + u * 3.4, floor - u * 2.2 * k], [x + u * 4.1, floor]], spot.far);
+      poly(c, [[x + u * 0.5, floor - u * 2.3 * k], [x + u * 1.5, floor - u * 3.1 * k], [x + u * 1.2, floor], [x, floor]], '#ffffff');
+    }
+  } else if (spot.view === 'hill') {
     hills(c, z, cam, 0.7, 1.8, far, 0.12);
     for (let i = -1; i < W / (u * 3.4) + 1; i += 1) {
       const x = i * u * 3.4 - mod(cam * 0.35, u * 3.4);
@@ -316,6 +324,7 @@ export function paint(c, z, s, v) {
     const away = Math.max(0, s.x - dog.x - dog.w);
     hound(c, z.left - u * (1.25 + away * 1.6), floor, u, s.t);
   }
+  if (s.spot.birds) penguins(c, z, s);
   if (v.ghost) man(v.ghost, z.left + (v.ghost.x - s.x) * u, true);
   c.save();
   if (s.dead === 'hole') {
@@ -345,6 +354,41 @@ export function paint(c, z, s, v) {
   }
   if (v.said) bubble(c, z, v.said.text, z.left + u * 0.3, s.dead === 'hole' ? floor - u * 0.35 : floor - (s.dead ? 3.45 : 2.5 + Math.max(0.95, lift(s.jump))) * u, RED, '#fff', true);
   c.restore();
+}
+/** 後ろを歩くペンギン。森さんがとんだ所で同じようにとび、穴を1つこえるたびに1羽ふえる。森さんが落ちたら、ふちで止まってのぞく */
+function penguins(c, z, s) {
+  const holes = s.spot.things.filter((o) => o.k === 'hole');
+  const many = Math.min(5, 1 + holes.filter((o) => o.x + o.w < s.x - 0.5).length);
+  for (let i = many - 1; i >= 0; i -= 1) {
+    let x = s.x - 1.15 - i * 0.62;
+    if (x < -2) continue;
+    const edge = s.dead === 'hole' && s.hit ? s.hit.x - 0.3 - i * 0.5 : Infinity;
+    const peek = x >= edge - 0.1 || Boolean(s.dead);
+    x = Math.min(x, edge);
+    const hop = (s.hops ?? []).find((o) => x > o.x && x < o.to);
+    const lift = hop ? Math.sin(((x - hop.x) / (hop.to - hop.x)) * Math.PI) * 0.95 : 0;
+    const sway = peek || s.stop || s.done ? 0 : Math.sin(s.t * 11 + i * 2) * 0.13;
+    c.save();
+    c.translate(z.left + (x - s.x) * z.u, z.floor - lift * z.u);
+    c.scale(z.u, z.u);
+    c.rotate(sway + (peek && !i && s.dead === 'hole' ? 0.42 : 0));
+    poly(c, [[-0.18, 0], [0.02, 0], [-0.04, -0.09]], '#f0932b');
+    poly(c, [[0.04, 0], [0.26, 0], [0.1, -0.09]], '#f0932b');
+    c.beginPath();
+    c.ellipse(0, -0.4, 0.24, 0.36, 0, 0, 7);
+    c.fillStyle = INK;
+    c.fill();
+    c.beginPath();
+    c.ellipse(0.08, -0.35, 0.16, 0.27, 0, 0, 7);
+    c.fillStyle = CREAM;
+    c.fill();
+    dot(c, 0.03, -0.8, 0.17, INK);
+    dot(c, 0.09, -0.79, 0.075, CREAM);
+    dot(c, 0.1, -0.82, 0.026, INK);
+    poly(c, [[0.17, -0.83], [0.36, -0.75], [0.16, -0.72]], '#f0932b');
+    stick(c, [[-0.16, -0.58], lift ? [-0.46, -0.72] : [-0.3, -0.24]], 0.09, INK);
+    c.restore();
+  }
 }
 function hound(c, x, y, u, t) {
   c.save();

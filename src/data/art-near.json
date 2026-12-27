@@ -24,5 +24,6 @@
   "suna-no-niwa": {"seed": 1226, "x": 0.62, "y": 0.6, "side": 0.5},
   "toji-no-kage": {"seed": 42, "x": 0.5, "y": 0.6, "side": 0.45, "more": [{"seed": 88, "x": 0.73, "y": 0.52, "side": 0.32, "still": true}, {"seed": 2026, "x": 0.52, "y": 0.58, "side": 0.34, "still": true}, {"seed": 1, "x": 0.45, "y": 0.52, "side": 0.36, "still": true}]},
   "yama-no-asa": {"seed": 14, "x": 0.62, "y": 0.4, "side": 0.45},
-  "yuki-no-michi": {"seed": 1226, "x": 0.42, "y": 0.43, "side": 0.5}
+  "yuki-no-michi": {"seed": 1226, "x": 0.42, "y": 0.43, "side": 0.5},
+  "awase-kagami": {"seed": 10, "x": 0.43, "y": 0.4, "side": 0.5, "at": 30, "still": true}
 }

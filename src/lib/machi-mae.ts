@@ -11,7 +11,6 @@ import { boot } from './machi-shiwa';
 
 type Empty = 'post' | 'kame' | 'jihanki' | 'shingou' | 'oudan' | 'kuruma';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [122, 456, 'jihanki'], [362, 456, 'shingou'],
 ];
 const SPOTS = [122, 362, 600, 842, 1082, 1320].flatMap((x) => [[x, 196], [x, 456]] as const);
 
@@ -257,11 +256,32 @@ function makura(x: number, y: number) {
   lights.push(rect(x - 70, y - 54, 26, 42, '#ffcf7a55') + rect(x - 4, y - 54, 26, 42, '#ffcf7a55'));
 }
 
+/** 合わせ鏡の床屋: ドアの中に、同じ店がだんだん小さく続いている。赤・白・青の看板 */
+function tokoya(x: number, y: number) {
+  const door = (k: number) => rect(x - 26 - 42 * k * 0.62, y - 8 - 58 * k, 84 * k * 0.62, 58 * k, k > 0.9 ? '#f6e3c6' : k > 0.5 ? '#bcd9d3' : k > 0.3 ? '#8fbfae' : '#4f8a7c', 1);
+  put(path(`M${x - 84} ${y - 72}l10-20h116l10 20Z`, '#c8452f') + rect(x - 78, y - 74, 124, 74, '#e9f0e2') + rect(x - 78, y - 8, 124, 8, '#7a5230') + words(x - 14, y - 77, 'とこや', 13, WHITE));
+  put(rect(x - 56, y - 69, 60, 65, '#7a5230', 2) + door(1) + door(0.7) + door(0.47) + door(0.3) + door(0.17));
+  put(circ(x - 12, y - 25, 7, SKIN[0]) + path(`M${x - 20} ${y - 26}q8-15 16 0Z`, INK) + path(`M${x - 24} ${y - 4}q2-17 12-17t12 17Z`, WHITE));
+  put(rect(x + 14, y - 62, 24, 30, '#9fd3e8') + rect(x + 14, y - 48, 24, 3, '#7a5230'));
+  put(rect(x + 54, y - 78, 20, 6, INK, 2) + rect(x + 56, y - 72, 16, 54, WHITE) + [0, 1, 2].map((i) => path(`M${x + 56} ${y - 58 + i * 18}l16-10v7l-16 10Z`, '#d8472e') + path(`M${x + 56} ${y - 50 + i * 16}l16-10v5l-16 10Z`, '#2456b8')).join('') + rect(x + 54, y - 18, 20, 6, INK, 2) + rect(x + 61, y - 12, 6, 12, INK));
+  lights.push(rect(x + 14, y - 62, 24, 30, '#ffcf7a88') + door(0.17).replace('#4f8a7c', GLOW));
+}
+
+/** 正月に1手だけ: 将棋の駒の形の家が2軒、盤の上で向かいあう。片方の窓に、ほうきを持った母 */
+function itte(x: number, y: number) {
+  put(path(`M${x - 86} ${y - 18}l14-10h144l14 10Z`, '#e2ae5c') + rect(x - 86, y - 18, 172, 10, '#b27d34') + rect(x - 74, y - 8, 12, 8, '#8a5a2a') + rect(x + 62, y - 8, 12, 8, '#8a5a2a') + line(`M${x - 44} ${y - 18}l6-10M${x - 14} ${y - 18}l3-10M${x + 14} ${y - 18}l-3-10M${x + 44} ${y - 18}l-6-10`, '#6b4524', 1.6));
+  const koma = (cx: number, s: number, f: string) => path(`M${cx - 26 * s} ${y - 22}l${5 * s}-${50 * s} ${21 * s}-${14 * s} ${21 * s} ${14 * s} ${5 * s} ${50 * s}Z`, f);
+  put(koma(x - 42, 1.1, '#c99a52') + koma(x - 45, 1.1, '#fff0cd') + words(x - 45, y - 62, '王', 19, INK) + rect(x - 56, y - 44, 22, 22, '#6b3513', 1));
+  put(koma(x + 44, 0.92, '#c99a52') + koma(x + 41, 0.92, '#fff0cd') + words(x + 41, y - 54, '歩', 16, INK) + rect(x + 28, y - 46, 26, 16, '#9fd3e8', 1));
+  put(circ(x + 41, y - 38, 5, SKIN[0]) + path(`M${x + 35} ${y - 39}q6-10 12 0Z`, '#54392c') + line(`M${x + 6} ${y - 24}l8-28`, '#a8763f', 3) + path(`M${x} ${y - 20}l4-12 8 3-1 9Z`, '#d8a94a'));
+  lights.push(rect(x - 56, y - 44, 22, 22, '#ffcf7a99') + rect(x + 28, y - 46, 26, 16, '#ffcf7a77'));
+}
+
 export function drawMae() {
   land(`<g transform="translate(-720)">${dig('wide', 720, 0, 560)}</g><g transform="translate(1440)">${dig('wide', 720, 0, 560)}</g>${dig('wide', 1440, 0, 560)}`);
   at();
   for (const [i, [x, y]] of SPOTS.entries()) trench(x, y, i + 1);
-  for (const [ref, x, y, draw] of [['game:ore-nara-mahjong', 362, 196, mahjong], ['story:kido-san-no-seki', 1082, 196, kido], ['page:lives/sevim-arslan/movie/', 600, 196, sevim], ['page:lives/wagih-nassar/movie/', 842, 196, wagih], ['page:lives/edna-piercey/movie/', 122, 196, edna], ['game:sawaranaide', 1320, 196, sawaranaide], ['game:genba-no-mori', 1320, 456, genba], ['game:super-sniper', 1082, 456, sniper], ['game:suberu-koto-ni', 842, 456, suberu], ['game:makura-nage', 600, 456, makura]] as const) {
+  for (const [ref, x, y, draw] of [['game:ore-nara-mahjong', 362, 196, mahjong], ['story:kido-san-no-seki', 1082, 196, kido], ['page:lives/sevim-arslan/movie/', 600, 196, sevim], ['page:lives/wagih-nassar/movie/', 842, 196, wagih], ['page:lives/edna-piercey/movie/', 122, 196, edna], ['game:sawaranaide', 1320, 196, sawaranaide], ['game:genba-no-mori', 1320, 456, genba], ['game:super-sniper', 1082, 456, sniper], ['game:suberu-koto-ni', 842, 456, suberu], ['game:makura-nage', 600, 456, makura], ['art:awase-kagami', 122, 456, tokoya], ['story:shogatsu-ni-itte', 362, 456, itte]] as const) {
     at(ref);
     draw(x, y);
   }

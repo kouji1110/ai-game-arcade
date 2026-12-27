@@ -127,6 +127,8 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:kono-ashi', min: 4, feel: 'think', say: { hitori: '何本いっしょにくすぐるかをよく考えて。', kodomo: 'はじめの2つは小学生でも。だれが動くか、先に言いあって。', futari: 'どの足にするか、2人で決めます。' } },
   { ref: 'game:tabeta-no-wa', min: 5, feel: 'think', say: { hitori: '家族の話を聞いて、ばれないうそを1つずつ。', futari: 'どの部屋にいたことにするか、2人で相談します。' } },
   { ref: 'art:neko-no-ue', min: 3, feel: 'watch', laugh: true, say: { hitori: '眠るねこの背中の町。10分に1回、町ごととびあがります。', kodomo: 'どの家がだれのとなりになるか、当てっこを。', futari: '好きな家を1つずつえらんで、どこにおりるかを見ます。' } },
+  { ref: 'art:awase-kagami', min: 2, feel: 'watch', say: { hitori: '鏡の奥へ1枚ごとに1年前。いすの人が、泣いている子どもになるまで。', kodomo: '人を押すと、奥の人までじゅんばんに手をふります。', futari: '頭がうすくなりはじめるのは何年か、先に見つけたほうの勝ち。' } },
+  { ref: 'story:shogatsu-ni-itte', min: 7, feel: 'read', laugh: true, say: { hitori: '1年に1手だけの将棋の記録。盤のほうも、よく見て。', futari: '将棋を知っている人と知らない人で。ルールは知らなくても読めます。' } },
   { ref: 'art:mizutamari', min: 3, feel: 'watch', say: { hitori: '生まれた年の番号にして、同じ場所に何があったかを見ます。', kodomo: '水たまりをふむと、別の年に。シカやペンギンもいます。', futari: '2人の生まれた年を見くらべます。' } },
   { ref: 'art:me-wo-tsuburu', min: 3, feel: 'watch', laugh: true, say: { hitori: '見ていると、だれも動きません。目をつぶる絵です。', kodomo: '目をあけたら、だれがどこへ動いたか、さがします。', futari: '1人が押す係、1人が「いま！」と言う係です。' } },
   { ref: 'art:rousoku', min: 5, feel: 'watch', say: { hitori: '5分半で燃えつきる、ろうそくを1本。', futari: '電気を消して、火の前でだまっていられます。' } },

@@ -289,7 +289,7 @@ function home() {
 function notes() {
   const i = nextSpot();
   const all = SPOTS.every((_, k) => kept.asks[k]);
-  $('goNote').textContent = all ? '10か所、ぜんぶ中継ずみ' : `${i + 1}か所め・${SPOTS[i].name}`;
+  $('goNote').textContent = all ? `${SPOTS.length}か所、ぜんぶ中継ずみ` : `${i + 1}か所め・${SPOTS[i].name}`;
   $('liveNote').textContent = kept.best ? `いちばん長くて ${kept.best}m` : '3秒おくれで、どこまで';
 }
 function mute() {
