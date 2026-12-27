@@ -675,3 +675,16 @@
     line-clamp: 2;
   }
 }
+
+/* A computer: the wall begins and ends where the header does. What that gives in width goes between the prints, not into
+   them, so that the rows stay above the ruler. */
+@media (min-width: 1288px) {
+  .lw-in {
+    max-width: max(1240px, (100svh - 476px - var(--rows) * 52px) * 0.75 / var(--rows) * var(--cols) + 194px);
+    padding-inline: 0;
+  }
+
+  .life-wall {
+    column-gap: 27px;
+  }
+}

@@ -1,6 +1,6 @@
 /** 上から消す: one minute on the whole pass. Ring a car behind the red, it leaves room, the red goes out there. */
 import { DT } from './sim.js';
-import { ROADS, calm as still, better, createUe, over, playUe, ring, stepUe, tail, worth } from './ue.js';
+import { ROADS, calm as still, better, createUe, over, playUe, ring, stepUe, tail, won as wonBy, worth } from './ue.js';
 import { LOOK, drawMap, drawRows, layRoad, paintLand } from './ue-map.js';
 
 const $ = (id) => document.getElementById(id);
@@ -13,6 +13,10 @@ const IDLE = 6;
 /** With no call left there is nothing to do but look on. */
 const ALONE = 4;
 const YES = ['はーい、前あけます', 'え、わたし？', 'いそいでないので、いいですよ', '足、はなしました', 'うしろの人、ごめんね', 'ゆっくり行くの、得意です', 'ちょうど歌ってたところ', 'ちょうど休みたかった', 'トイレは平気です', 'まかせて'];
+const SAFE = 'もう安心。みんな峠をこえる';
+const LORRY = ['大きいので、長くあけますよ', 'はい。しばらくゆっくり行きます', 'うしろ、長くなりますけど'];
+/** The nights that bring something new say what it is; the others count. */
+const NEW = { 1: '車に指をおくと、赤の何台うしろか出る。5台くらいがいい', 5: '電話は1本、動物は2回。大きいトラックは、ふつうの車の2倍、長くあけてくれる', 6: '救急車を止めないで。電話は1本だけ。赤は、うしろにしか伝わらない', 7: '救急車を止めないで。動物は3回、電話は1本。トラックがいる' };
 
 /** api: { show, tone, squeal, knock, chime, wake, title, read, write, send, calm } from game.js */
 export function makeUe(api) {
@@ -35,7 +39,7 @@ export function makeUe(api) {
     usual = playUe(ROADS[i]);
     s = { i, run, acc: 0, pick: -1, held: null, pops: [], teach: i === 0 && !Number.isFinite(won[0]) ? 'wait' : '', hint: -1, waves: 0, said: '', until: 0, at: [], end: 0, crossed: 0 };
     api.show('ue');
-    say(s.teach ? '動物が道をわたります。見ていて' : i === 1 ? '車に指をおくと、赤の何台うしろか出る。5台くらいがいい' : `動物は${ROADS[i].animals.length}回、電話は${ROADS[i].calls}本。どの赤に使う？`, 9);
+    say(s.teach ? '動物が道をわたります。見ていて' : NEW[i] ?? `動物は${ROADS[i].animals.length}回、電話は${ROADS[i].calls}本。どの赤に使う？`, 9);
     lay = null;
     size();
     hud();
@@ -61,8 +65,8 @@ export function makeUe(api) {
   function hud() {
     const { run } = s;
     $('ueStood').textContent = `${run.stood}台`;
-    $('ueStood').classList.toggle('over', run.stood > run.road.most);
-    $('ueMost').textContent = `${run.road.most}台まで`;
+    $('ueStood').classList.toggle('over', !wonBy(run));
+    $('ueMost').textContent = run.road.keep < 0 ? `${run.road.most}台まで` : wonBy(run) ? '救急車を止めない' : '救急車が止まった';
     const n = $('ueCalls');
     if (n.dataset.n !== String(run.calls)) {
       n.dataset.n = String(run.calls);
@@ -96,13 +100,17 @@ export function makeUe(api) {
       s.pops.push({ no, text: '何かありました？', u: 0 });
       return say('まだ何も起きていない。動物が見えてからかけよう', 4);
     }
+    if (run.cars[no].keep) {
+      s.pops.push({ no, text: 'いそいでます！', u: 0 });
+      return say('救急車には、たのめない', 4);
+    }
     if (!ring(s.run, no)) {
       if (!s.run.calls) say('もう電話がない。見まもろう', 4);
       return;
     }
-    s.at.push({ no, red });
+    s.at.push({ no, red, from: run.red?.from ?? -1 });
     s.helped = true;
-    s.pops.push({ no, text: YES[(no * 3 + s.i + s.run.rung.length) % YES.length], u: 0 });
+    s.pops.push({ no, text: run.cars[no].lorry ? LORRY[no % LORRY.length] : YES[(no * 3 + s.i + s.run.rung.length) % YES.length], u: 0 });
     api.tone(880, 0.1, 0.07);
     api.tone(1175, 0.14, 0.07, 'sine', 0.12);
     if (s.teach === 'stop') {
@@ -134,6 +142,7 @@ export function makeUe(api) {
       if (e.type !== 'gone') continue;
       if (e.n >= 32 || (e.reached < 2 && !s.helped)) continue;
       say(s.helped ? '赤が消えた！' : '赤が自分で消えた', 3);
+      if (s.helped) s.pops.push({ no: Math.min(e.n + 1, run.cars.length - 1), text: 'ここで赤が消えた', u: 0, dark: true });
       if (!s.helped) continue;
       s.helped = false;
       api.tone(660, 0.3, 0.08);
@@ -145,24 +154,26 @@ export function makeUe(api) {
     if (!s || !lay) return;
     const { run } = s;
     const done = still(run);
-    const lost = run.stood > run.road.most;
+    const lost = !wonBy(run);
+    const keep = run.road.keep >= 0;
     const near = run.red || run.cars.some((c) => c.brake > 0 && c.no) || run.animals.some((a) => a.state !== 'gone' && a.t - run.t < LOOK);
-    const pace = s.held !== null ? SLOW : done ? RUSH : (lost && !run.calls) || !near ? IDLE : run.calls ? PACE : ALONE;
+    const pace = s.held !== null ? SLOW : done ? RUSH : lost && keep ? RUSH : (lost && !run.calls) || !near ? IDLE : run.calls ? PACE : ALONE;
     if (s.teach !== 'stop') {
       s.acc += dt * pace;
       while (s.acc >= DT && !over(run)) {
         s.acc -= DT;
         tick();
       }
-      if (run.t > s.until && s.said && !done) say('', 0);
-      if (done) say(lost ? 'きょうの峠は、だいぶ止まった' : 'もう安心。みんな峠をこえる', 9);
+      if (!done && (run.t > s.until || s.said === SAFE) && s.said) say('', 0);
+      if (done) say(lost ? (keep ? '救急車が止まってしまった' : 'きょうの峠は、だいぶ止まった') : SAFE, 9);
+      else if (lost && keep) say('救急車が止まった。さいごまで早送り', 9);
       else if (lost && !run.calls) say(`${run.road.most}台をこえた。さいごまで早送り`, 9);
     }
     for (const q of s.pops) q.u += dt;
     s.pops = s.pops.filter((q) => q.u < 2.4);
     hud();
     g.setTransform(lay.dpr, 0, 0, lay.dpr, 0, 0);
-    const look = s.pick >= 0 && s.held !== null ? [{ no: s.pick, text: run.red ? (s.pick > run.red.n ? `赤の${s.pick - run.red.n}台うしろ` : '赤はもうすぎた') : 'まだ赤がない', dark: true }] : [];
+    const look = s.pick >= 0 && s.held !== null ? [{ no: s.pick, text: run.cars[s.pick].keep ? '救急車' : run.red ? (s.pick > run.red.n ? `${run.cars[s.pick].lorry ? 'トラック。' : ''}赤の${s.pick - run.red.n}台うしろ` : '赤はもうすぎた') : 'まだ赤がない', dark: true }] : [];
     drawMap(g, lay, land, run, { pick: s.pick, hint: s.hint, now, calm: api.calm, pops: [...s.pops, ...look] });
     if (over(run) && !s.end) finish();
   }
@@ -170,13 +181,15 @@ export function makeUe(api) {
   function finish() {
     s.end = 1;
     const { run, i } = s;
-    const ok = run.stood <= run.road.most;
+    const ok = wonBy(run);
+    const keep = run.road.keep;
+    $('ueNight').textContent = `${i + 1}つめの夜`;
     if (ok) {
       won[i] = Math.min(won[i] ?? 99, run.stood);
       api.write(`${slug}:ue`, won);
     }
-    $('ueHead').textContent = run.stood ? `止まったのは${run.stood}台` : '1台も止まらなかった';
-    $('ueLine').textContent = ok ? (i + 1 < ROADS.length ? 'みんな、夕ごはんに間にあった' : '峠はもう大丈夫。5本とも消した') : `${run.road.most}台までなら、間にあった`;
+    $('ueHead').textContent = keep >= 0 ? (ok ? '救急車は止まらなかった' : '救急車が止まった') : run.stood ? `止まったのは${run.stood}台` : '1台も止まらなかった';
+    $('ueLine').textContent = ok ? (i + 1 < ROADS.length ? (keep < 0 ? 'みんな、夕ごはんに間にあった' : '病院まで、一度も止まらずに着いた') : '峠はもう大丈夫。8つの夜ぜんぶ、走りきった') : keep >= 0 ? '電話は、救急車より前で出た赤に使おう' : `${run.road.most}台までなら、間にあった`;
     const cars = (q) => q.cars.map((c) => c.stood);
     const box = $('ueRows');
     const w = box.clientWidth || Math.min(innerWidth, 560) - 68;
@@ -185,7 +198,7 @@ export function makeUe(api) {
     $('ueTold').replaceChildren(
       ...(saved.length ? saved : [null]).map((n, k) => {
         const li = document.createElement('li');
-        li.textContent = n === null ? '電話を1本もかけなかった' : `${k + 1}本めの電話：${told(run, k, n)}`;
+        li.textContent = n === null ? '電話を1本もかけなかった' : `${run.road.calls > 1 ? `${k + 1}本めの` : ''}電話：${told(run, k, n)}`;
         return li;
       }),
     );
@@ -215,10 +228,10 @@ export function makeUe(api) {
     box.height = 132 * dpr;
     const c = box.getContext('2d');
     c.scale(dpr, dpr);
-    drawRows(c, wide, 132, rows);
+    drawRows(c, wide, 132, rows, keep);
     api.offer(row, row.querySelector('.main'));
     api.chime(ok ? 9 : 0);
-    api.send(`「上から消す」${i + 1}つめの夜\n止まった車は${run.stood}台（電話しなければ${usual.stood}台）`, () => photo(rows));
+    api.send(`「上から消す」${i + 1}つめの夜\n${keep < 0 ? '' : ok ? '救急車は止まらなかった。' : '救急車が止まった。'}止まった車は${run.stood}台（電話しなければ${usual.stood}台）`, () => photo(rows, keep));
   }
   /** What a call did, and when it did little, which car would have been the right one at that very moment. */
   function told(run, k, n) {
@@ -226,11 +239,12 @@ export function makeUe(api) {
     const did = n > 0 ? `${n}台を助けた` : n < 0 ? `かえって${-n}台ふえた` : '変わらなかった';
     if (n > 5) return did;
     if (red < 0) return `${did}。赤が出る前だった`;
+    if (run.road.keep >= 0 && s.at[k].from > run.road.keep) return `${did}。でも、救急車よりうしろの赤だった`;
     const b = better(run, k, red);
     const where = no > red ? `赤の${no - red}台うしろ` : '赤がすぎた車';
-    return b.saved > Math.max(0, n) + 3 ? `${where}で、${did}。${b.behind}台うしろなら${b.saved}台` : n > 0 ? did : `${did}。もっと早くかけよう`;
+    return b.saved > Math.max(0, n) + 3 ? `${where}で、${did}。${b.behind}台うしろ${run.cars[red + b.behind].lorry ? 'のトラック' : ''}なら${b.saved}台` : n > 0 ? did : `${did}。もっと早くかけよう`;
   }
-  function photo(rows) {
+  function photo(rows, keep) {
     const p = Object.assign(document.createElement('canvas'), { width: 1280, height: 800 });
     const c = p.getContext('2d');
     c.fillStyle = '#0c0c14';
@@ -241,7 +255,7 @@ export function makeUe(api) {
     c.fillText($('ueHead').textContent, 80, 130, 1120);
     c.translate(80, 250);
     c.scale(2.6, 3.1);
-    drawRows(c, 430, 150, rows);
+    drawRows(c, 430, 150, rows, keep);
     return p.toDataURL('image/jpeg', 0.86);
   }
 

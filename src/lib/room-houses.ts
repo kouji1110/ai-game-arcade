@@ -51,3 +51,36 @@ export const ROOM_HOUSES: Readonly<Record<string, string>> = {
   // One's own: the door stands open.
   'heya/': 'M3 14L22 1l19 13-1.600 2.200L37 14.500V28H7V14.500l-2.400 1.700z' + box(12, 16, 6.5, 6) + 'M24 15h8v13h-8z',
 };
+
+/**
+ * Light in the evening (17:00 to 23:00, Japan time): yellow behind the house, so that it is seen in the windows alone. Boxes
+ * may be larger than a window, never larger than the wall around it. The bear's den stays dark: somebody sleeps there.
+ */
+export const ROOM_LAMPS: Readonly<Record<string, string>> = {
+  'games/': box(11, 16, 22, 11.8),
+  'kodomo/': box(8.5, 18.5, 7, 9.5),
+  'games/album/': disc(22, 17.5, 7),
+  'lives/': box(11, 6, 22, 14.8),
+  'mysteries/': disc(13.2, 13.5, 2.2) + box(21.7, 14.7, 4.6, 5.1) + box(28.7, 16.7, 4.1, 4.1),
+  'gallery/': disc(22, 8.2, 2.2) + box(6.2, 13.5, 31.6, 10.5),
+  'eiga/': box(18, 6, 9, 9) + box(18.7, 21.7, 6.6, 6.3),
+  'zukan/': box(6.2, 8.7, 3.6, 3.6) + box(13.7, 6.7, 3.6, 9.6) + box(27, 19.7, 3, 3.6),
+  'damashie/': 'M16 13l5 1.300-1.300 4.800-5-1.300zM24.500 17.500l5 1.300L27.300 28h-5.200z',
+  'lab/': disc(18, 22, 2.2) + disc(24.5, 19, 1.7) + disc(27, 24, 1.8),
+  'bangumi/': box(11.3, 11.3, 15.9, 11.4),
+  'radio/': box(5.2, 21.2, 4.6, 3.6),
+  'shinbun/': box(8.7, 18.7, 5.6, 4.6) + box(29.7, 18.7, 5.6, 4.6) + box(18.7, 19.7, 6.6, 8.3),
+  'sagasu/': box(8.7, 18.7, 5.6, 4.6) + box(18.7, 19.7, 5.6, 8.3),
+  'nanpun/': disc(22, 13, 5) + box(6.7, 20.7, 4.6, 4.1) + box(32.7, 20.7, 4.6, 4.1),
+  'heya/': box(11.7, 15.7, 7.1, 6.6) + box(24, 15, 8, 13),
+};
+/** From 23:00 to 6:00 only these: one window of the flats, the tower, the cinema, the experiment, the wireless, the press, your own room. */
+export const ROOM_LAMPS_LATE: Readonly<Record<string, string>> = {
+  'lives/': box(16.9, 11.7, 4.2, 3.6),
+  'mysteries/': disc(13.2, 13.5, 2.2),
+  'eiga/': box(18, 6, 9, 9),
+  'lab/': ROOM_LAMPS['lab/']!,
+  'radio/': ROOM_LAMPS['radio/']!,
+  'shinbun/': box(18.7, 19.7, 6.6, 8.3),
+  'heya/': box(11.7, 15.7, 7.1, 6.6),
+};

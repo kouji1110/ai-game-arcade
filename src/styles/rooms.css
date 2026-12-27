@@ -43,6 +43,17 @@
   transition: opacity 0.15s, translate 0.18s var(--ease);
 }
 
+/* Evening light in the windows (data-lamps on html: BaseLayout.astro). */
+.rooms .lamp {
+  display: none;
+  fill: var(--hi);
+}
+
+[data-lamps='evening'] .rooms .lamp:not(.lamp-late),
+[data-lamps='late'] .rooms .lamp-late {
+  display: inline;
+}
+
 .rooms small {
   display: block;
   margin-top: 2px;

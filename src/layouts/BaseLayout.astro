@@ -6,7 +6,7 @@ import { SITE_NAME } from '../lib/site';
 import { shareLine } from '../lib/share-line';
 import KidsBar from '../components/KidsBar.astro';
 import { ALL_DOORS, DOORS, FIND, doorOf, roomsOn } from '../lib/doors';
-import { ROOM_HOUSES } from '../lib/room-houses';
+import { ROOM_HOUSES, ROOM_LAMPS, ROOM_LAMPS_LATE } from '../lib/room-houses';
 import roomsCss from '../styles/rooms.css?inline';
 import NewMarks from '../components/NewMarks.astro';
 import NanpunBar from '../components/NanpunBar.astro';
@@ -92,8 +92,16 @@ const ogImage = new URL(image ?? joinBase(base, pageCard), Astro.site).href;
         window.__agaTextSwap = true;
         document.addEventListener('astro:before-swap', function (e) {
           if (document.documentElement.dataset.text === 'large') e.newDocument.documentElement.dataset.text = 'large';
+          window.__agaLamps(e.newDocument.documentElement);
         });
       }
+      // The small houses over the pages have light in the evening (17:00 to 5:59 in Japan; from 23:00 only a few of them).
+      window.__agaLamps = function (html) {
+        var h = (new Date().getUTCHours() + 9) % 24;
+        if (h >= 17 || h < 6) html.dataset.lamps = h >= 17 && h < 23 ? 'evening' : 'late';
+        else delete html.dataset.lamps;
+      };
+      window.__agaLamps(document.documentElement);
     </script>
     <ClientRouter />
   </head>
@@ -120,7 +128,7 @@ const ogImage = new URL(image ?? joinBase(base, pageCard), Astro.site).href;
         <nav class:list={['rooms', wall && 'is-over', wall && `on-${wall}`]} aria-label={rooms.label}>
           {rooms.rooms.map((r) => (
             <a href={joinBase(base, r.path)} aria-current={here(r.path)}>
-              <svg viewBox="0 0 44 28" aria-hidden="true"><path fill-rule="evenodd" d={ROOM_HOUSES[r.path]} /></svg>
+              <svg viewBox="0 0 44 28" aria-hidden="true">{ROOM_LAMPS[r.path] && <path class="lamp" d={ROOM_LAMPS[r.path]} />}{ROOM_LAMPS_LATE[r.path] && <path class="lamp lamp-late" d={ROOM_LAMPS_LATE[r.path]} />}<path fill-rule="evenodd" d={ROOM_HOUSES[r.path]} /></svg>
               <span>{r.label}{r.hint && <small>{r.hint}</small>}</span>
             </a>
           ))}

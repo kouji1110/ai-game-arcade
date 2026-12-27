@@ -9,6 +9,8 @@ import { STAND } from './wave.js';
 /** Seconds a car that was rung keeps its foot off, and the time gap it opens meanwhile (seconds to the car ahead). */
 export const EASE = 12;
 const ROOM = 4.5;
+/** A lorry cannot brake fast, so it leaves far more room, and for longer: one call can put out two reds. */
+export const LORRY = { len: 9, ease: 24, room: 5.5, soft: 1 };
 /** How hard a foot off the pedal slows it, m/s²: just under what lights the brake lamps. */
 const SOFT = 1.25;
 const TOP = 16;
@@ -16,7 +18,7 @@ const TOP = 16;
 const PATIENCE = 3;
 
 /**
- * Five evenings. most: so many cars may come to stand. The animals were searched for (2026-12-27): with nobody ringing
+ * Eight evenings. most: so many cars may come to stand. The animals were searched for (2026-12-27): with nobody ringing
  * more than half the queue stands, ringing a few cars behind the red wins, ringing anywhere at any time does not
  * (tests/jutai-ue.test.ts).
  */
@@ -27,23 +29,33 @@ export const ROADS = [
   { seed: 371, calls: 2, most: 6, animals: [['shika', 1027, 14, 2.6], ['tanuki', 1190, 31.5, 2.4], ['kamo', 1197, 41.5, 2.8]] },
   { seed: 248, calls: 2, most: 7, animals: [['kamo', 1018, 11, 2.4], ['shika', 1114, 26.5, 2.6], ['inoshishi', 1135, 43, 2.6]] },
   { seed: 482, calls: 3, most: 9, animals: [['tanuki', 1080, 14, 2.6], ['inoshishi', 1150, 31.5, 2.4], ['kamo', 1183, 45, 2.6], ['shika', 1165, 60.5, 2.6]] },
-].map((r) => ({ ...base, ...r, animals: r.animals.map(([kind, at, t, len]) => ({ kind, at, t, len })) }));
+  // Two reds and one call: only a lorry has room enough for both.
+  { seed: 741, calls: 1, most: 5, lorries: [2, 7, 20], animals: [['shika', 1010, 15.5, 2.8], ['tanuki', 1073, 36.5, 2.8]] },
+  // The ambulance (keep) must not stand. A red only runs backwards: the one that begins behind it is none of its business.
+  { seed: 859, calls: 1, most: 34, keep: 23, animals: [['kamo', 389, 13.5, 2.6], ['shika', 1018, 24, 2.8], ['inoshishi', 418, 37.5, 2.4]] },
+  { seed: 334, calls: 1, most: 34, keep: 21, lorries: [15, 32], animals: [['shika', 456, 15.5, 2.4], ['tanuki', 972, 30.5, 2.8], ['kamo', 1056, 48, 2.8]] },
+].map((r) => ({ ...base, lorries: [], keep: -1, ...r, animals: r.animals.map(([kind, at, t, len]) => ({ kind, at, t, len })) }));
 
 /** road: one of ROADS, in metres and seconds. */
 export function createUe(road) {
   const r = rng(road.seed);
   const cars = [];
-  for (let i = 0; i < road.cars; i++)
-    cars.push({ no: i, x: road.lead - i * (road.gap + CAR), v: road.v, a: 0, head: HEAD * (0.88 + r() * 0.24), lag: 0.5 + r() * 0.8, wait: 0, seen: [], k: 0, stopped: false, brake: 0, ease: 0, stood: false, home: false });
+  let x = road.lead + road.gap + CAR;
+  for (let i = 0; i < road.cars; i++) {
+    const lorry = road.lorries.includes(i);
+    const len = lorry ? LORRY.len : CAR;
+    x -= road.gap + ((cars[i - 1]?.len ?? CAR) + len) / 2;
+    cars.push({ no: i, lorry, len, keep: i === road.keep, x, v: road.v, a: 0, head: HEAD * (0.88 + r() * 0.24), lag: 0.5 + r() * 0.8, wait: 0, seen: [], k: 0, stopped: false, brake: 0, ease: 0, stood: false, home: false });
+  }
   return { road, cars, t: 0, calls: road.calls, stood: 0, rung: [], events: [], red: null, quiet: 0, animals: road.animals.map((a) => ({ ...a, state: 'wait', u: 0 })) };
 }
 
-/** Rings a car. false: nobody answers (no calls left, already easing, or home). */
+/** Rings a car. false: nobody answers (no calls left, already easing, home, or the ambulance). */
 export function ring(run, no) {
   const c = run.cars[no];
-  if (!run.calls || !c || c.home || c.ease > 0) return false;
+  if (!run.calls || !c || c.keep || c.home || c.ease > 0) return false;
   run.calls--;
-  c.ease = EASE;
+  c.ease = c.lorry ? LORRY.ease : EASE;
   run.rung.push([Math.round(run.t / DT), no]);
   return true;
 }
@@ -70,11 +82,12 @@ export function stepUe(run) {
     }
   }
   let lx = Infinity;
+  let ll = CAR;
   let lv = road.v;
   for (const c of cars) {
     const { x, v } = c;
     const block = run.animals.find((a) => a.for === c.no && (a.state === 'look' || a.state === 'cross'));
-    const free = lx - x - CAR;
+    const free = lx - x - (ll + c.len) / 2;
     const seen = c.seen[(c.k = (c.k + 1) % REACT)] ?? [free, lv];
     c.seen[c.k] = [free, lv];
     let a = follow(v, seen[1], seen[0], c.head, TOP);
@@ -82,7 +95,7 @@ export function stepUe(run) {
     if (c.ease > 0) {
       c.ease -= DT;
       // Only the foot comes off: no brake lamps, unless it has to brake anyway.
-      a = Math.min(a, Math.max(-SOFT, v > 3.5 ? follow(v, seen[1], seen[0], ROOM, TOP) : 0.2));
+      a = Math.min(a, Math.max(c.lorry ? -LORRY.soft : -SOFT, v > 3.5 ? follow(v, seen[1], seen[0], c.lorry ? LORRY.room : ROOM, TOP) : 0.2));
     }
     if (v < 0.3 && c.stopped) {
       if (free > 6 && lv > 0.6) c.wait += DT;
@@ -98,6 +111,7 @@ export function stepUe(run) {
     const safe = Math.max(0, (gap - 1.2) * 1.6 + (block ? 0 : lv * 0.4));
     if (v + a * DT > safe) a = Math.max(-9, (safe - v) / DT);
     lx = x;
+    ll = c.len;
     lv = v;
     const nv = Math.max(0, v + a * DT);
     c.x = x + ((v + nv) / 2) * DT;
@@ -131,6 +145,8 @@ export function stepUe(run) {
   run.quiet = cars.every((c) => c.home || (c.brake <= 0 && c.v > 6)) ? run.quiet + DT : 0;
   return run;
 }
+/** The night is won: few enough stood, or the ambulance never did. */
+export const won = (run) => (run.road.keep >= 0 ? !run.cars[run.road.keep].stood : run.stood <= run.road.most);
 export const over = (run) => run.cars.at(-1).home || run.t > 240;
 
 /** Plays a road to its end with these calls: [[tick, car], …]. */

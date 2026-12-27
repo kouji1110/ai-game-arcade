@@ -225,7 +225,7 @@ function title() {
   const cleared = STAGES.filter((s) => best[s.id]).length;
   const next = STAGES.find((s) => !best[s.id]) ?? STAGES[0];
   const night = ue.cleared();
-  label('above', '上から消す', night === ue.roads ? '5つの夜ぜんぶ消した' : night ? `${night + 1}つめの夜から` : '電話で1分');
+  label('above', '上から消す', night === ue.roads ? '8つの夜ぜんぶ消した' : night ? `${night + 1}つめの夜から` : '電話で1分');
   $('above').onclick = () => ue.start(ue.next());
   label('go', '自分で運転する', cleared ? next.name : '');
   $('go').onclick = () => enter(next);

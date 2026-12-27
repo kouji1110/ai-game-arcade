@@ -362,6 +362,17 @@ html:has(.gf:not([hidden])) {
   line-height: 1.1;
 }
 
+/* The narrowest phones: 「登録なしで遊べます」 stays on one line, or the button under it is cut off. */
+@media (max-width: 380px) {
+  .pb-title > div {
+    padding-inline: 6.5cqi;
+  }
+
+  .pb-title p {
+    letter-spacing: -0.02em;
+  }
+}
+
 /* From the wall down to the same games in words (GameIndex.astro). */
 .pb-title .pb-words {
   position: static;
