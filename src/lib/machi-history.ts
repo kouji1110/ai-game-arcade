@@ -121,6 +121,7 @@ const OPENED: Readonly<Record<string, string>> = {
   'page:heya/': 'あなたの部屋',
   'page:lab/yukidama/': 'うまい妹と、雪玉110球',
   'page:tools/hako/': 'あと何cm切れば、安く送れる？',
+  'page:tools/daifugo/': '大富豪のルール、どれでいく？',
   'page:tools/breaker/': 'いま押したらブレーカーは落ちる？',
   'page:lives/nguyen-thi-thu/movie/': 'トゥーの81年',
   'page:lives/toribio-condori/movie/': 'トリビオの78年',

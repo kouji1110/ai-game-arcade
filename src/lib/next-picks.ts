@@ -171,6 +171,7 @@ export const CURATED: Record<Ref, Ref[]> = {
   'tool:yokokujou': ['game:tabeta-no-wa', 'tool:tegami', 'game:sawaranaide'],
   'tool:mukai': ['game:otta-dake', 'tool:tegami', 'game:nagadenwa'],
   'tool:breaker': ['game:kotatsu-kara', 'tool:jikka-shiori', 'story:tonari-no-wifi'],
+  'tool:daifugo': ['game:kinou-no-jibun', 'lab:janken', 'game:imouto-sugoroku'],
   'tool:hako': ['game:oshiire', 'tool:kagu', 'game:cake-wa-buji'],
   'tool:harigami': ['tool:tsumetaku-mienai', 'game:tateyomi', 'story:yoku-aru-goshitsumon'],
   'tool:gyouretsu': ['game:mae-neko-yoko-sakana', 'tool:hatsuhinode', 'story:tonari-no-wifi'],

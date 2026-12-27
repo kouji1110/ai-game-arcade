@@ -1,0 +1,107 @@
+/* 「大富豪のルール、どれでいく？」: twelve cards on a red table, then white paper. The same in the dark. */
+.df { --table: #cf3f2b; --deep: #20325c; --card: #fffaf0; --df-ink: #1d1c2a; --df-red: #b8301e; color: var(--df-ink); }
+.df [hidden] { display: none !important; }
+:where(.df) button { font: inherit; color: inherit; cursor: pointer; }
+.df button:focus-visible { outline: 3px solid #14181a; outline-offset: 0; box-shadow: 0 0 0 6px #fff; }
+.df-kind:focus { outline: none; }
+.df-table, .df-try, .df-paper { margin-inline: calc(50% - 50vw); padding-inline: max(12px, calc(50vw - 590px)); }
+.df-table { display: flex; flex-direction: column; padding-block: 10px 26px; background: var(--table); color: #fff; }
+.df .back { margin: 0 0 8px; }
+.df .back a { color: var(--df-ink); background: var(--card); }
+.df-head h1 { margin: 2px 0 2px; font-family: var(--display); font-weight: 800; font-size: var(--fs-2xl); line-height: 1.2; word-break: auto-phrase; --ph: 1; }
+.df-lead { margin: 0 0 12px; font-weight: 600; }
+
+.df .df-same { min-height: 44px; margin-bottom: 14px; padding: 0 20px; border: 0; border-radius: var(--r-pill); background: #ffe100; color: var(--df-ink); font-weight: 700; }
+.df-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 8px; }
+.df-card { display: grid; justify-items: center; align-content: start; min-width: 0; padding: 0; border: 0; background: none; color: #fff; }
+.df .df-card { color: #fff; }
+.df-flip { display: grid; width: 100%; max-width: 104px; aspect-ratio: 1; perspective: 500px; }
+.df-face, .df-back { grid-area: 1 / 1; border-radius: 9px; backface-visibility: hidden; transition: transform .32s; }
+.df-face { position: relative; display: grid; place-items: center; background: var(--card); color: var(--df-ink); transform: rotateY(180deg); }
+.is-red .df-face { color: var(--df-red); }
+.df-face i { position: absolute; left: 7px; top: 3px; font-family: var(--display); font-style: normal; font-weight: 800; font-size: var(--fs-xl); line-height: 1.1; }
+.df-face em { margin-top: 26%; font-style: normal; font-size: clamp(2rem, 9vw, 3rem); line-height: 1; }
+.df-back { border: 5px solid var(--card); background: var(--deep) repeating-conic-gradient(from 45deg, #3c5288 0 25%, var(--deep) 0 50%) 0 0 / 14px 14px; }
+.df-card[aria-pressed='true'] .df-face { transform: none; }
+.df-card[aria-pressed='true'] .df-back { transform: rotateY(-180deg); }
+.df-card b { margin-top: 5px; font-size: 13px; font-weight: 700; line-height: 1.35; white-space: nowrap; letter-spacing: -.03em; }
+.df-card small { padding: 0 8px; border-radius: var(--r-pill); font-size: 13px; font-weight: 700; line-height: 1.6; white-space: nowrap; }
+.df-card[aria-pressed='true'] small { background: var(--card); color: var(--df-ink); }
+.df-card.is-apart small { background: var(--df-ink); color: #fff; }
+
+.df-tell { order: 1; position: sticky; z-index: 2; bottom: 8px; margin-top: 16px; padding: 12px 16px 14px; border-radius: var(--r-lg); background: var(--card); color: var(--df-ink); line-height: 1.65; }
+.df-tell p { margin: 0; }
+.df-name { font-weight: 700; }
+.df-fact:not(:empty) { margin-top: 6px; font-weight: 600; }
+.df-set { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; }
+.df-set > div { display: flex; flex: 1 1 300px; gap: 4px; }
+.df-set button { flex: 1; min-height: 44px; padding: 0 6px; border: 0; border-radius: var(--r-pill); background: #a52c1b; color: #fff; font-weight: 700; white-space: nowrap; }
+.df .df-set button { color: #fff; }
+.df .df-set button[aria-pressed='true'] { background: var(--card); color: var(--df-ink); }
+
+.df-go { min-height: 54px; padding: 0 26px; border: 0; border-radius: var(--r-pill); background: #ffe100; font-weight: 700; font-size: var(--fs-md); }
+.df-try { padding-block: 30px 34px; background: var(--deep); color: #fff; }
+.df-try h2 { margin: 0 0 14px; font-family: var(--display); font-weight: 800; font-size: var(--fs-xl); line-height: 1.35; word-break: auto-phrase; --ph: 1; }
+.df-try .df-go { color: var(--df-ink); min-width: 15em; font-variant-numeric: tabular-nums; }
+.df-kind { margin: 26px 0 8px; font-family: var(--display); font-weight: 800; font-size: var(--fs-2xl); line-height: 1.25; word-break: auto-phrase; --ph: 1; }
+.df-out figure { margin: 0; }
+.df-out svg { display: block; width: 100%; height: auto; }
+.df-out text { fill: #fff; font-size: 14px; font-weight: 600; }
+.df-out .is-me { font-size: 17px; font-weight: 700; }
+.df-rail { stroke: #ffffff2e; stroke-width: 1.5; }
+.df-line { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-dasharray: 1; animation: df-go 2.4s linear both; }
+.df-line.is-0 { stroke-width: 7; }
+@keyframes df-go { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.is-0:is(.df-line) { stroke: #fff; } .is-0:is(.df-dot) { fill: #fff; }
+.is-1:is(.df-line) { stroke: #f08a76; } .is-1:is(.df-dot) { fill: #f08a76; }
+.is-2:is(.df-line) { stroke: #7fb2d8; } .is-2:is(.df-dot) { fill: #7fb2d8; }
+.is-3:is(.df-line) { stroke: #72c3a0; } .is-3:is(.df-dot) { fill: #72c3a0; }
+.is-4:is(.df-line) { stroke: #c7a5e0; } .is-4:is(.df-dot) { fill: #c7a5e0; }
+.is-5:is(.df-line) { stroke: #d9b27c; } .is-5:is(.df-dot) { fill: #d9b27c; }
+.df-out figcaption { margin-top: 8px; line-height: 1.7; }
+.df-nums { display: grid; gap: 14px; margin: 22px 0 0; }
+.df-nums div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-top: 1px solid #ffffff40; padding-top: 10px; }
+.df-nums dd { margin: 0; text-align: right; white-space: nowrap; }
+.df-nums b { font-family: var(--display); font-weight: 800; font-size: var(--fs-2xl); line-height: 1.1; }
+.df-nums small { display: block; font-size: var(--fs-xs); }
+
+.df-paper { padding-block: 34px 44px; background: #ecd7ab; }
+.df-leaf { padding: 22px 20px 24px; background: var(--card); }
+.df-leaf h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: var(--fs-2xl); line-height: 1.25; }
+.df-who { margin: 4px 0 14px; font-weight: 600; }
+.df-leaf ol { margin: 0; padding: 0; list-style: none; }
+.df-leaf li { padding: 12px 0; border-top: 2px solid var(--df-ink); line-height: 1.6; break-inside: avoid; }
+.df-leaf li b { display: block; font-size: var(--fs-lg); }
+.df-leaf li span, .df-leaf li small { display: block; }
+.df-leaf li small { margin-top: 2px; font-size: var(--fs-sm); color: #55504b; }
+.df-off { margin: 0; padding-top: 12px; border-top: 2px solid var(--df-ink); font-weight: 600; line-height: 1.6; }
+.df-send { margin-top: 20px; }
+.df-send p { margin: 12px 0 0; line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; }
+
+@media (min-width: 700px) {
+  .df-flip { aspect-ratio: 5 / 6; }
+  .df-cards { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px 12px; }
+  .df-face em { font-size: var(--fs-3xl); }
+  .df-card b { font-size: 15px; letter-spacing: 0; }
+  .df-nums { grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .df-nums div { flex-direction: column; justify-content: flex-start; gap: 4px; }
+  .df-nums dd { text-align: left; }
+  .df-leaf { padding: 34px 40px 36px; }
+}
+@media (min-width: 1000px) {
+  .df-table { display: grid; grid-template-columns: minmax(0, 1fr) 350px; grid-template-rows: auto auto 1fr; column-gap: 40px; }
+  .df-head { grid-column: 1 / -1; }
+  .df-cards { grid-row: 2 / 4; align-content: start; }
+  .df-tell { position: static; margin-top: 0; min-height: 14em; font-size: var(--fs-md); }
+  .df-set { order: 2; margin-top: 14px; flex-direction: column; align-content: stretch; }
+  .df-set > div { flex: none; }
+  .df-ask { display: flex; align-items: center; gap: 28px; }
+  .df-ask h2 { margin: 0; }
+  .df-paper { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; align-items: start; }
+  .df-leaf ol { columns: 2; column-gap: 40px; }
+  .df-send { position: sticky; top: 90px; margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .df-line { animation: none; }
+  .df-face, .df-back { transition: none; }
+}

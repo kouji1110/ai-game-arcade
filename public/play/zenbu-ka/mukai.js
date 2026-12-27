@@ -3,7 +3,7 @@
 import { cardSvg } from './art.js';
 import { letters, lengthOf, upperOf } from './logic.js';
 import { CARDS } from './words.js';
-import { newTable, call, press, clear, turn, settledAt, SIDES } from './mukai-logic.js';
+import { newTable, call, press, clear, turn, settledAt, chase, closest, gapText, SIDES } from './mukai-logic.js';
 
 const BY = Object.fromEntries(CARDS.map((c) => [c.id, c]));
 const KEYS = ['UIOPJKL;', 'QWERASDF'];
@@ -27,10 +27,10 @@ export function createMukai({ $, app, palm, slap, calm, readOut, nowT, hush, unl
   const still = () => (timers.forEach(clearTimeout), (timers = []));
   const keys = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  function gate(s, big, small, button) {
+  function gate(s, big, small, button, extra = '') {
     const g = part(s, 'm-gate');
     g.hidden = false;
-    g.innerHTML = `<h2>${big}</h2><p>${small}</p><button class="btn main">${button}</button>`;
+    g.innerHTML = `<h2>${big}</h2><p>${small}</p>${extra}<button class="btn main">${button}</button>`;
     g.querySelector('button').addEventListener('click', () => {
       if (ready[s]) return;
       unlock();
@@ -178,8 +178,10 @@ export function createMukai({ $, app, palm, slap, calm, readOut, nowT, hush, unl
     const id = el?.dataset.card;
     if (!id) return;
     if (phase === 'after' && id === took?.id && s !== took.side) {
-      const late = nowT() - took.at;
-      if (late < 2 && !t.out[s]) note(s, `${Math.max(0.1, late).toFixed(1)}秒おそかった！`);
+      const now = nowT();
+      const late = now - took.at;
+      chase(t, s, id, now);
+      if (late < 2 && !t.out[s]) note(s, `${gapText(late)}秒おそかった！`);
       took = null;
       return;
     }
@@ -230,6 +232,16 @@ export function createMukai({ $, app, palm, slap, calm, readOut, nowT, hush, unl
     paint();
     finish();
   }
+  /** いちばんの接戦。両側に、それぞれの人から見た言い方で出す。 */
+  function recap(s) {
+    const c = closest(t.log);
+    if (!c) return '';
+    const who = root.hasAttribute('data-keys') ? (c.side ? '左の人' : '右の人') : c.side === s ? 'あなた' : '相手';
+    const read = letters(c.id).slice(0, c.k).join('');
+    const tail = c.kind === 'near' ? `${gapText(c.late)}秒の差` : c.kind === 'early' ? `${c.need}文字めで決まる歌` : `たった${c.k}文字`;
+    const head = c.kind === 'near' ? 'いちばんの接戦' : 'だれも追いつけなかった1枚';
+    return `<figure class="m-best">${cardSvg(c.id, 'aria-hidden="true"')}<figcaption><b>${head}</b><span>「${read}」で${who}が取った</span><em>${tail}</em></figcaption></figure>`;
+  }
   function finish() {
     phase = 'end';
     still();
@@ -240,7 +252,7 @@ export function createMukai({ $, app, palm, slap, calm, readOut, nowT, hush, unl
       part(s, 'm-note').classList.remove('is-on');
       const d = t.points[s] - t.points[1 - s];
       const blind = t.log.filter((x) => x.side === s && x.blind).length;
-      gate(s, d > 0 ? `${d}枚差で勝ち` : d < 0 ? `${-d}枚差で負け` : 'ひきわけ', `${t.points[s]}対${t.points[1 - s]}${blind ? `。裏のまま取ったのが${blind}枚` : ''}`, 'もう1回');
+      gate(s, d > 0 ? `${d}枚差で勝ち` : d < 0 ? `${-d}枚差で負け` : 'ひきわけ', `${t.points[s]}対${t.points[1 - s]}${blind ? `。裏のまま取ったのが${blind}枚` : ''}`, 'もう1回', recap(s));
     }
     counts();
     report(a, b);

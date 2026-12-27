@@ -1,4 +1,4 @@
-/* 「落とし物係」の画面。6台のスマホの予測変換を見て、持ち主を当てる。決まりと言葉は otoshi-logic.js。 */
+/* 「落とし物係」の画面。7台のスマホの予測変換を見て、持ち主を当てる。決まりと言葉は otoshi-logic.js。 */
 'use strict';
 function otoshiFace(p) {
   const { b, e, n, m, hair, wear } = p.look;
@@ -19,6 +19,9 @@ function otoshiFace(p) {
     box: body(D) + `<path d="M22 138h76v34H22z" fill="#d9a066"/><path d="M52 138h16v34H52z" fill="${W}"/>`,
     brush: body(K) + `<path d="M96 172L92 76" stroke="${D}" stroke-width="6"/><path d="M92 52l-19 25 19-7 19 7-19-25zM74 60l36 16M110 60L74 76" stroke="${K}" stroke-width="6" fill="none"/>`,
     black: body(K) + `<path d="M34 126c8 12 44 12 52 0l6 8c-14 16-50 16-64 0z" fill="#3b3833"/>`,
+    hato: body(W) + `<path d="M74 124q-4-16 10-18 12-1 13 9l8 3-8 3q0 10-10 12l-22 4z" fill="${D}"/><circle cx="88" cy="114" r="2.4" fill="${W}"/>`,
+    cape: body(R) + `<path d="M46 122l14 14 14-14v50H46z" fill="${W}"/><path d="M60 134l-15-9v18zM60 134l15-9v18z" fill="${K}"/>`,
+    star: body(K) + `<path d="M60 134l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="${W}"/><path d="M32 148l3 6 6 1-5 4 1 6-5-3-6 3 1-6-4-4 6-1zM90 142l3 6 6 1-5 4 1 6-5-3-6 3 1-6-4-4 6-1z" fill="${R}"/>`,
     umbrella: body(W) + `<path d="M22 172v-34c0-10 14-10 14 0M44 172v-30c0-10 14-10 14 0" fill="none" stroke="${R}" stroke-width="6"/><path d="M94 172v-32c0-10-14-10-14 0" fill="none" stroke="${K}" stroke-width="6"/>`,
   };
   const back = {
@@ -44,6 +47,7 @@ function otoshiFace(p) {
 
 const Otoshi = (() => {
   const root = document.getElementById('otoshi');
+  const LAST = OTOSHI.length - 1; // 番号。さいごの1台は、自分のスマホ
   let api = null, at = 0, phone = null, line = [], memo = [], left = 0, pick = -9, gave = [], good = [], mode = 'off', timers = [], best = '', spare = 0;
   const q = (s) => root.querySelector(s);
   const later = (f, ms) => timers.push(setTimeout(f, ms));
@@ -61,10 +65,10 @@ const Otoshi = (() => {
 
   function start(i) {
     stop();
-    at = i; phone = i === 5 ? otoshiLast(gave) : OTOSHI[i];
+    at = i; phone = i === LAST ? otoshiLast(gave) : OTOSHI[i];
     line = []; memo = []; left = phone.power; pick = -9; mode = 'look';
     root.className = i === 0 ? 'is-first' : '';
-    q('.o-n').textContent = `${i + 1}台め / 6台`;
+    q('.o-n').textContent = `${i + 1}台め / ${LAST + 1}台`;
     const hall = q('.o-hall'); hall.textContent = '';
     phone.people.forEach((p, k) => {
       const b = btn('o-man', '', () => choose(k));
@@ -79,7 +83,7 @@ const Otoshi = (() => {
     none.setAttribute('aria-pressed', 'false');
     q('.o-end').hidden = true;
     q('.o-phone').hidden = false;
-    tell(i === 0 ? '3人とも、自分のだと言っています。人を押すと、言い分が聞けます。スマホの黄色い言葉を押すと、持ち主の打ちぐせが分かります。' : i === 2 ? '持ち主が、まだ来ていないこともあります。そのときは「この中にはいない」。' : i === 5 ? 'きょう最後の1台。窓口の台の上に置いてありました。' : '人を押すと、言い分が聞けます。');
+    tell(i === 0 ? '3人とも、自分のだと言っています。人を押すと、言い分が聞けます。スマホの黄色い言葉を押すと、持ち主の打ちぐせが分かります。' : i === 2 ? '持ち主が、まだ来ていないこともあります。そのときは「この中にはいない」。' : i === LAST ? 'きょう最後の1台。窓口の台の上に置いてありました。' : '人を押すと、言い分が聞けます。');
     draw();
   }
   function tell(text, who, buttons) {
@@ -132,7 +136,7 @@ const Otoshi = (() => {
     root.classList.remove('is-first');
     api.tick();
     line.push(w); left--;
-    if (line.join('').length > best.length && at < 5) best = line.join(' ');
+    if (line.join('').length > best.length && at < LAST) best = line.join(' ');
     const ends = !phone.next[w];
     draw(true);
     api.say(line.join(''));
@@ -159,7 +163,7 @@ const Otoshi = (() => {
     const man = men[pick];
     if (man) man.classList.add(ok ? 'is-glad' : 'is-sad');
     if (ok) api.ring(); else api.low();
-    if (at === 5) { last(ok); return; }
+    if (at === LAST) { last(ok); return; }
     if (pick >= 0) tell(ok ? phone.people[pick].yes : phone.people[pick].no, phone.people[pick].name);
     else if (ok) tell(phone.call[0] + phone.call[1], '電話のむこうの人');
     else { tell(phone.people[phone.right].yes, phone.people[phone.right].name + '（帰りかけて）'); men[phone.right].classList.remove('is-off'); }
@@ -179,7 +183,7 @@ const Otoshi = (() => {
     end.append(el('h2', '', ok ? (phone.right < 0 ? '当たり！' : '返せた！') : phone.right >= 0 ? (pick < 0 ? 'いました' : `${phone.people[phone.right].name}のでした`) : '持ち主は、いませんでした'));
     end.append(el('small', '', 'いちばんの決め手'), chain(phone.way), el('p', '', phone.why));
     if (!ok && phone.call) end.append(el('p', 'o-call', `そのとき電話が鳴る。「${phone.call.join('')}」`));
-    const go = btn('o-go', at < 4 ? '次のスマホ' : '最後のスマホ', () => { api.tick(); start(at + 1); });
+    const go = btn('o-go', at < LAST - 1 ? '次のスマホ' : '最後のスマホ', () => { api.tick(); start(at + 1); });
     end.append(go);
     later(() => go.focus({ preventScroll: true }), 50);
   }
@@ -193,7 +197,7 @@ const Otoshi = (() => {
     end.append(two);
   }
   function finish(ok, me) {
-    good[5] = ok && me;
+    good[LAST] = ok && me;
     const n = good.filter(Boolean).length;
     mode = 'end';
     api.ring();
@@ -204,9 +208,9 @@ const Otoshi = (() => {
     hall.append(you);
     tell(me ? 'ポケットをさわる。……ない。' : '電話すると「きのうは休みでしたよ」。……ポケットをさわる。ない。');
     const end = q('.o-end'); end.textContent = '';
-    end.append(el('h2', '', 'わたしの、でした'), el('p', '', `6台のうち${n}台、当たりました。のこした電池は、ぜんぶで${spare}回ぶん。`));
+    end.append(el('h2', '', 'わたしの、でした'), el('p', '', `${LAST + 1}台のうち${n}台、当たりました。のこした電池は、ぜんぶで${spare}回ぶん。`));
     const list = el('ol', 'o-list');
-    ['大学生', '編集者', 'お父さん', 'ねこの人', '来年来る人', 'わたし'].forEach((t, i) => { const li = el('li', good[i] ? 'is-ok' : '', t); li.append(el('small', '', good[i] ? (i === 4 ? 'あずかった' : '返せた') : 'まちがえた')); list.append(li); });
+    ['大学生', '編集者', 'お父さん', 'ねこの人', '星の服の人', '来年来る人', 'わたし'].forEach((t, i) => { const li = el('li', good[i] ? 'is-ok' : '', t); li.append(el('small', '', good[i] ? (i === LAST - 1 ? 'あずかった' : '返せた') : 'まちがえた')); list.append(li); });
     end.append(list);
     const row2 = el('div', 'o-two');
     row2.append(btn('o-go', 'もう一度', () => { gave = []; good = []; spare = 0; start(0); }), btn('o-go', 'はじめの画面へ', close));

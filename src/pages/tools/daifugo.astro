@@ -1,0 +1,110 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import ToolSheet from '../../components/ToolSheet.astro';
+import { TOOLS } from '../../lib/tools';
+import { toolsPath } from '../../lib/paths';
+import { COMMON, HOUSE_RULES } from '../../lib/daifugo-rules';
+
+const tool = TOOLS.find((t) => t.slug === 'daifugo')!;
+const base = import.meta.env.BASE_URL;
+const red = (suit: string) => suit === '♥' || suit === '♦';
+---
+
+<BaseLayout title={tool.title} description={tool.summary}>
+  <div class="df" data-df>
+    <section class="df-table">
+      <header class="df-head">
+        <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
+        <h1>{tool.title}</h1>
+        <p class="df-lead" data-df-lead>うちのルールだけ、表にします。</p>
+        <button type="button" class="df-same" data-df-same hidden>ぜんぶ、むこうに合わせる</button>
+      </header>
+
+      <div class="df-cards">
+        {HOUSE_RULES.map((r) => (
+          <button type="button" class={`df-card${red(r.suit) ? ' is-red' : ''}`} data-df-card={r.id} aria-pressed={COMMON.includes(r.id) ? 'true' : 'false'}>
+            <span class="df-flip" aria-hidden="true">
+              <span class="df-face"><i>{r.mark}</i><em>{r.suit || '…'}</em></span>
+              <span class="df-back"></span>
+            </span>
+            <b>{r.name}</b>
+            <small data-df-state>{COMMON.includes(r.id) ? 'あり' : 'なし'}</small>
+          </button>
+        ))}
+      </div>
+
+      <div class="df-tell" role="status">
+        <p class="df-name" data-df-name>カードを押すと、うらがえります</p>
+        <p data-df-how></p>
+        <p class="df-fact" data-df-fact></p>
+      </div>
+
+      <div class="df-set">
+        <div role="group" aria-label="人数">
+          {[3, 4, 5, 6].map((n) => <button type="button" data-df-n={n} aria-pressed={n === 4 ? 'true' : 'false'}>{n}人</button>)}
+        </div>
+        <div role="group" aria-label="ジョーカーの枚数">
+          {[1, 2].map((n) => <button type="button" data-df-j={n} aria-pressed={n === 2 ? 'true' : 'false'}>ジョーカー{n}枚</button>)}
+        </div>
+      </div>
+    </section>
+
+    <section class="df-try" aria-labelledby="df-try-title">
+      <div class="df-ask">
+        <h2 id="df-try-title">このルールだと、大貧民は抜け出せる？</h2>
+        <button type="button" class="df-go" data-df-run>1000回やってみる</button>
+      </div>
+      <div class="df-out" data-df-out hidden>
+        <p class="df-kind" data-df-kind tabindex="-1"></p>
+        <figure>
+          <svg data-df-chart role="img" aria-label="はじめの何回かの順位"></svg>
+          <figcaption data-df-story></figcaption>
+        </figure>
+        <dl class="df-nums">
+          <div><dt>大貧民が、次の回で抜け出す</dt><dd><b data-df-up></b><small data-df-up-was></small></dd></div>
+          <div><dt>大富豪が、次の回も大富豪</dt><dd><b data-df-keep></b><small data-df-keep-was></small></dd></div>
+          <div><dt>1回に、場へ出す数</dt><dd><b data-df-laid></b><small data-df-laid-was></small></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="df-paper" aria-labelledby="df-paper-title">
+      <div class="df-leaf">
+        <h2 id="df-paper-title">きょうのルール</h2>
+        <p class="df-who" data-df-who></p>
+        <ol data-df-list></ol>
+        <p class="df-off" data-df-off></p>
+      </div>
+      <div class="df-send">
+        <button type="button" class="df-go" data-df-send>このルールを送る</button>
+        <p>配る前に、いっしょに遊ぶ人へ。もらった人は、自分の家とちがう所だけを見くらべられます。</p>
+        <p role="status" data-df-sent></p>
+      </div>
+    </section>
+
+    <ToolSheet slug="daifugo" joined>
+      <h2>どうやって数えたか</h2>
+      <p>押すと、この画面の中で4人（えらんだ人数）が本当にカードを配って、1000回つづけて遊びます。弱いカードから出して、強いカードは少しとっておく、ふつうの出し方です。人間の読み合いはしません。</p>
+      <p>はじめの1枚は、前の回の大貧民から出します。パスした人は、場が流れるまで休みです。</p>
+      <p>カードごとの数字は、4人・ジョーカー2枚・カード交換ありの大富豪に、そのルールを1つだけ足して、16000回ずつくらべたものです。1%くらいは、やるたびに動きます。</p>
+      <h2>大富豪と大貧民は同じ遊び？</h2>
+      <p>同じです。土地や学校で、名前もルールもちがいます。どれが正しいということはないので、始める前に決めておくのがいちばんです。</p>
+      <p>えらんだルールだけをこのブラウザが覚えます。どこにも送りません。このツールは{tool.aiTools.join('と')}が作りました。</p>
+    </ToolSheet>
+  </div>
+
+  <NextPicks current="tool:daifugo" intro />
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { initDaifugo } from '../../scripts/daifugo';
+
+  onPage('tool-daifugo', initDaifugo);
+</script>
+
+<style is:global>
+  @import '../../styles/tools.css';
+  @import '../../styles/tools-daifugo.css';
+</style>

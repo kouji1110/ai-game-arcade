@@ -915,7 +915,7 @@ $('goOtoshi').addEventListener('click', () => {
     done: (n, odd, spare) => {
       if (n > parseInt(lsGet(SLUG + ':otoshi') || '-1', 10)) lsSet(SLUG + ':otoshi', String(n));
       try {
-        if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text: '落とし物のスマホの予測変換だけを見て、持ち主を当てた。\n6台のうち' + n + '台、当たり。のこした電池は' + spare + '回ぶん。' + (odd ? '\nだれかのスマホで打った文「' + odd.slice(0, 40) + '」' : '') }, location.origin);
+        if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text: '落とし物のスマホの予測変換だけを見て、持ち主を当てた。\n7台のうち' + n + '台、当たり。のこした電池は' + spare + '回ぶん。' + (odd ? '\nだれかのスマホで打った文「' + odd.slice(0, 40) + '」' : '') }, location.origin);
       } catch (err) {}
     },
   });

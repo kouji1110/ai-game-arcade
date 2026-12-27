@@ -5,6 +5,7 @@
 - What is still worked with (buttons, fields, a message to copy) stays above, in the tool's own part: scripts look for it there. Before moving a part into the sheet, see which element its script searches in.
 - `fukubukuro` (three works in a link to a friend) has its own notes: `docs/works/tools/fukubukuro.md`.
 - `breaker` (いま押したらブレーカーは落ちる？) has its own notes: `docs/works/tools/breaker.md`.
+- `daifugo` (大富豪のルール、どれでいく？) has its own notes: `docs/works/tools/daifugo.md`.
 - `yokokujou` (予告状を作る, owner's request 33) has its own notes: `docs/works/tools/yokokujou.md`.
 - **Under every sign stand two lines, what somebody puts in and what came out** (`src/lib/tool-examples.ts`, 第468回; at most 18 letters each, `tests/tools.test.ts`): on `/tools/` and in 「使う」 on the home page. A new tool needs its pair. Take the answer from the tool itself, never make one up. On a phone the signs hang from one another on one chain (`ul.st-chain` in `hang.css`), the words beside them: 32 tools in 5.6 screens; two to a row were 7.6.
 - On `/tools/` no board hangs alone on a rod (第477回, `tools-street.css`): where the last row would hold one, the one before it goes down with it. The margins are worked out from the widths of the boards: after changing a width, count the rows at 1020, 1200, 1300, 1440 and 820. From 1430 on five hang from one rod (第512回: 6.4 windows became 5.2).

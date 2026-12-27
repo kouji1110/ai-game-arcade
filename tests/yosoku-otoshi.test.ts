@@ -25,8 +25,8 @@ describe('落とし物係（予測変換しか使えない）', () => {
   });
   it('writes about a phone handed to the wrong person in the last one', () => {
     const right = OTOSHI.map((p) => p.right);
-    expect(otoshiLast(right)).toBe(OTOSHI[5]);
-    const wrong = otoshiLast([1, 2, 1, 1, -1]);
+    expect(otoshiLast(right)).toBe(OTOSHI.at(-1));
+    const wrong = otoshiLast([1, 2, 1, 1, 2, -1]);
     expect(wrong.next['まちがえた']).toContain('高校生に');
     expect(wrong.next['きょうは']).toContain('ねこの人');
   });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { call, clear, DECK, HAND, MOST_DOWN, newTable, press, settledAt, turn } from '../public/play/zenbu-ka/mukai-logic.js';
+import { CATCH, call, chase, clear, closest, DECK, gapText, HAND, MOST_DOWN, newTable, press, settledAt, turn } from '../public/play/zenbu-ka/mukai-logic.js';
 
 const dice = (seed: number) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
 
@@ -56,5 +56,25 @@ describe('むかいあって（ぜんぶ「か」のかるた）', () => {
     clear(t);
     call(t, rnd);
     expect(t.out).toEqual([false, false]);
+  });
+  it('shows the closest hands of the match, and only a gap that was measured', () => {
+    const rnd = dice(5);
+    const t = newTable(rnd);
+    let id = call(t, rnd)!;
+    press(t, 0, id, 3);
+    expect(chase(t, 0, id, 3.1)).toBeNull();
+    expect(chase(t, 1, id, 3 + CATCH + 0.01)).toBeNull();
+    expect(closest(t.log)?.kind).not.toBe('near');
+    clear(t);
+    id = call(t, rnd)!;
+    press(t, 1, id, 2);
+    expect(chase(t, 0, id, 2.25)).toBeCloseTo(0.25);
+    expect(chase(t, 0, id, 2.3)).toBeNull();
+    expect(closest(t.log)).toMatchObject({ kind: 'near', id, side: 1 });
+    expect(closest([{ id: 'a', k: 5, need: 4 }, { id: 'b', k: 3, need: 6 }])).toMatchObject({ kind: 'early', id: 'b' });
+    expect(closest([{ id: 'a', k: 5, need: 4 }, { id: 'b', k: 4, need: 4 }])).toMatchObject({ kind: 'few', id: 'b' });
+    expect(closest([{ id: 'a', k: 1, need: 1 }, { id: 'b', k: 4, need: 4 }])).toMatchObject({ kind: 'few', id: 'b' });
+    expect(closest([])).toBeNull();
+    expect([gapText(0.04), gapText(0.14), gapText(0)]).toEqual(['0.04', '0.1', '0.001']);
   });
 });

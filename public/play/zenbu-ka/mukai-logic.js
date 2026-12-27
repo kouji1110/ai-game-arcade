@@ -1,12 +1,14 @@
 // むかいあって（ふたりで1台）の決まり。画面のことは、ここには何もない。
 // ふたりの手もとに同じ絵がある。だれが押したかは、どちらの手もとかで決まるので、聞かなくていい。
-import { choose, decides, shuffle } from './logic.js';
+import { choose, decides, heard, shuffle } from './logic.js';
 
 export const DECK = 16; // 読まれる歌の数
 export const HAND = 8; // いちどに手もとにならぶ数
 export const SIDES = [0, 1]; // 0 手前（右）、1 むこう（左）
 /** これより多くは裏返さない */
 export const MOST_DOWN = 5;
+/** 取られたあと、相手の手をこの秒数だけ待って、差を記録に残す */
+export const CATCH = 0.7;
 
 export function newTable(rnd = Math.random) {
   const all = choose(DECK, rnd);
@@ -47,9 +49,33 @@ export function press(t, side, id, at) {
   }
   t.points[side]++;
   const blind = t.down[side].has(id);
-  t.log.push({ id, side, at, blind });
+  t.log.push({ id, side, at, blind, k: heard(id, at), need: settledAt(t) });
   return { right: true, blind };
 }
+/** 取られた直後に、相手も当たりの絵を押した。間に合えば、差（秒）を残して返す。 */
+export function chase(t, side, id, at) {
+  const last = t.log.at(-1);
+  if (!last || last.id !== id || id !== t.reading || last.side === side || t.out[side] || last.late !== undefined) return null;
+  const late = at - last.at;
+  if (late > CATCH) return null;
+  return (last.late = late);
+}
+/**
+ * 勝負が終わったら見せる1枚。near: 手の差がいちばん小さかった。どれも相手が間に合わなかったときは、
+ * early: 決まるより何文字も早く取られた、few: いちばん少ない字で取られた。だれも取っていなければ null。
+ */
+export function closest(log) {
+  const least = (list, score) => list.reduce((best, x) => (!best || score(x) < score(best) ? x : best), null);
+  const near = least(log.filter((x) => x.late !== undefined), (x) => x.late);
+  if (near) return { kind: 'near', ...near };
+  const early = least(log.filter((x) => x.k < x.need), (x) => (x.k - x.need) * 100 + x.k);
+  if (early) return { kind: 'early', ...early };
+  // 場に1枚しかなければ1文字で決まる。それは、ほかになければ出す
+  const few = least(log.filter((x) => x.need > 1), (x) => x.k) ?? least(log, (x) => x.k);
+  return few && { kind: 'few', ...few };
+}
+/** 秒の差の書き方。小さい差は、けたをふやして、そのまま出す。 */
+export const gapText = (sec) => (sec < 0.095 ? Math.max(0.001, sec).toFixed(sec < 0.0095 ? 3 : 2) : sec.toFixed(1));
 /** 読んだ歌をかたづけて、あいた所に新しい絵を置く（ふたりの手もとで、置く場所はちがう）。終わりなら false。 */
 export function clear(t) {
   const id = t.reading;
