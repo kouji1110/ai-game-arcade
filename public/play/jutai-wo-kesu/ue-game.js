@@ -200,6 +200,9 @@ export function makeUe(api) {
     $('ueNight').textContent = name;
     if (s.day) {
       // Only the ambulance decides a Sunday, so a night that was won always goes before one that was lost.
+      // What the day before came to, kept aside when a new day begins.
+      const old = api.read(`${slug}:ue-day`, null);
+      if (old?.day < s.day) api.write(`${slug}:ue-before`, old);
       const was = daily();
       if (!was || (ok && !was.ok) || (ok === was.ok && run.stood < was.stood)) api.write(`${slug}:ue-day`, { day: s.day, stood: run.stood, ok });
     } else if (ok) {
@@ -224,6 +227,12 @@ export function makeUe(api) {
       const li = document.createElement('li');
       li.textContent = `電話が${run.calls}本のこっていた`;
       if (!ok) $('ueTold').append(li);
+    }
+    const before = s.day && api.read(`${slug}:ue-before`, null);
+    if (before?.day < s.day && Number.isFinite(before.stood)) {
+      const li = document.createElement('li');
+      li.textContent = eve(before, s.day);
+      $('ueTold').append(li);
     }
     const row = $('ueButtons');
     row.replaceChildren();
@@ -254,6 +263,12 @@ export function makeUe(api) {
     api.offer(row, row.querySelector('.main'));
     api.chime(ok ? 9 : 0);
     api.send(`${s.day ? `渋滞を消す1台 ${name}` : `「上から消す」${name}`}\n${keep < 0 ? '' : ok ? '救急車は止まらなかった。' : '救急車が止まった。'}止まった車は${run.stood}台（電話しなければ${usual.stood}台）`, () => photo(rows, keep));
+  }
+  /** The night before, in one line: another road, so only told, never scored. */
+  function eve(b, day) {
+    const near = Date.parse(day) - Date.parse(b.day) === 864e5;
+    const kind = WEEK[weekOf(b.day)];
+    return `${near ? 'きのう' : `前（${Number(b.day.slice(5, 7))}/${Number(b.day.slice(8))}）`}の${kind.startsWith('救急車') ? (b.ok ? '夜は救急車を通した' : '夜は救急車が止まった') : `夜は${b.stood}台${b.ok ? 'で間にあった' : '止まった'}`}`;
   }
   /** What a call did, and when it did little, which car would have been the right one at that very moment. */
   function told(run, k, n) {

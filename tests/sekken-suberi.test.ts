@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { BAN } from '../public/play/sekken-suberi/ban-data.js';
+import * as ban from '../public/play/sekken-suberi/bandai.js';
 import { BATHS } from '../public/play/sekken-suberi/baths.js';
 import { BEST } from '../public/play/sekken-suberi/best.js';
 import { DAILY } from '../public/play/sekken-suberi/daily.js';
@@ -190,5 +192,56 @@ describe('今日の銭湯', () => {
         expect([who!.x, who!.y]).toEqual(path.at(-1));
       }
     expect(shown).toBeGreaterThan(40);
+  });
+});
+
+describe('番台になる', () => {
+  type Level = { name: string; people: Person[]; move: number[]; from: number[][]; answer: number[][]; keep: number };
+  const levels = BAN as unknown as Level[];
+  const play = ban.drop as unknown as (l: Level, at: number[][]) => World;
+  const won = ban.isWon as unknown as (l: Level, w: World) => boolean;
+  const stand = ban.canStand as unknown as (l: Level, at: number[][], k: number, x: number, y: number) => boolean;
+
+  it('every bath is not done as it stands, and is done by the answer the hints show', () => {
+    for (const l of levels) {
+      expect(won(l, play(l, l.from)), l.name).toBe(false);
+      expect(won(l, play(l, l.answer)), l.name).toBe(true);
+      l.answer.forEach((q, k) => expect(stand(l, l.answer, k, q[0], q[1]), l.name).toBe(true));
+      l.from.forEach((q, k) => expect(stand(l, l.from, k, q[0], q[1]), l.name).toBe(true));
+    }
+  });
+
+  it('is not done by moving people about at random', () => {
+    let seed = 7;
+    const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    const rate = levels.map((l) => {
+      let hits = 0;
+      let n = 0;
+      for (let t = 0; t < 400 && n < 60; t++) {
+        const at = l.from.map((q) => [...q]);
+        at.forEach((_, k) => {
+          const [x, y] = [Math.round(rnd() * 60) * 5, 85 + Math.round(rnd() * 60) * 5];
+          if (stand(l, at, k, x, y)) at[k] = [x, y];
+        });
+        n++;
+        if (won(l, play(l, at))) hits++;
+      }
+      return hits / n;
+    });
+    expect(Math.max(...rate.slice(2)), rate.map((r) => r.toFixed(2)).join(' ')).toBeLessThan(0.25);
+  });
+
+  it('keeps the one with the blue ring on their feet', () => {
+    const kept = levels.filter((l) => l.keep >= 0);
+    expect(kept.length).toBeGreaterThan(1);
+    for (const l of kept) expect(play(l, l.answer).people[l.keep].st, l.name).toBe('stand');
+  });
+
+  it('nobody can be put onto another, into the tub or onto the soap', () => {
+    const l = levels[0];
+    const other = l.people.findIndex((_, i) => !l.move.includes(i));
+    expect(stand(l, l.from, 0, l.people[other].at![0], l.people[other].at![1])).toBe(false);
+    expect(stand(l, l.from, 0, 150, 40)).toBe(false);
+    expect(stand(l, l.from, 0, 150, 420)).toBe(false);
   });
 });

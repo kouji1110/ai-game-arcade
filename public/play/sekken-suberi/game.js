@@ -1,7 +1,9 @@
+import { BAN } from './ban-data.js';
+import { GRID, bathOf, canStand, foretell, got, isUp, isWon, need } from './bandai.js';
 import { BATHS } from './baths.js';
 import { BEST } from './best.js';
 import { DAILY } from './daily.js';
-import { aimLine, at, band, broke, bubble, ghost, room, scene, slideTo, soapShape, word } from './draw.js';
+import { aimLine, at, band, broke, bubble, ghost, ring, room, scene, slideTo, soapShape, soapWay, word } from './draw.js';
 import { dailyNo, make } from './make.js';
 import { DT, L, SOAPS, W, breakOf, canShoot, foresee, goalOf, open, shoot, step, total } from './sim.js';
 import { sfx, sound } from './sound.js';
@@ -29,6 +31,7 @@ const save = (() => {
   return {
     baths: BATHS.map((_, i) => row(d.baths?.[i])),
     day: d.day?.on === ymd() ? { on: d.day.on, ...row(d.day) } : { on: ymd(), ...row(null) },
+    ban: BAN.map((_, i) => num(d.ban?.[i])), // 番台になる: 何個めの石けんで解けたか（いちばん少ない数）
     rules: d.rules === true,
     mute: d.mute === true,
   };
@@ -38,12 +41,13 @@ const hit = (i) => save.baths[i].one >= goalOf(BATHS[i]) || full(i); // 目標�
 const every = (i) => save.baths[i].one >= BATHS[i].people.length; // 1個で全員
 const isOpen = (i) => i === 0 || hit(i - 1) || hit(i) || save.baths[i - 1].tries >= 3;
 const cleared = () => BATHS.filter((_, i) => hit(i)).length;
+const banDone = () => save.ban.filter(Boolean).length;
 const ones = () => BATHS.filter((_, i) => every(i)).length;
 function keep() {
   try {
     localStorage.setItem(KEY, JSON.stringify(save));
-    if (cleared()) {
-      const label = `石けん1個で全員 ${ones()}軒・目標 ${cleared()}/${BATHS.length}軒`;
+    if (cleared() || banDone()) {
+      const label = cleared() ? `石けん1個で全員 ${ones()}軒・目標 ${cleared()}/${BATHS.length}軒` : `番台で ${banDone()}/${BAN.length}軒`;
       localStorage.setItem(`arcade:record:${SLUG}`, JSON.stringify({ label, updatedAt: Date.now() }));
     }
   } catch {
@@ -83,12 +87,14 @@ let pace = 1;
 let quake = 0;
 let wait = 0;
 let lastSoap = null;
+let ban = null; // 番台になる { i, lv, at, n, left, hint, held, pick }
 
 function best(i) {
   return i < 0 ? DAILY[dailyNo(ymd(), DAILY.length)] : BEST[i];
 }
 function begin(i) {
   where = i;
+  ban = null;
   if (i < 0) {
     bath = make(best(-1).seed);
     const [, m, d] = ymd().split('-').map(Number);
@@ -98,7 +104,22 @@ function begin(i) {
   restart();
   layout();
 }
+/** 番台になる: 石けんは決まっていて、立つ所だけを変える。 */
+function beginBan(i) {
+  where = 100 + i;
+  ban = { i, lv: BAN[i] };
+  bath = BAN[i];
+  last = null;
+  app.dataset.screen = 'play';
+  restart();
+  layout();
+}
 function restart() {
+  if (ban) {
+    Object.assign(ban, { at: ban.lv.from.map((q) => [...q]), n: 0, left: [], hint: 0, held: null, pick: 0 });
+    last = null;
+    bath = bathOf(ban.lv, ban.at);
+  }
   w = open(bath);
   goal = goalOf(bath);
   if (last?.bath !== bath.name) last = null;
@@ -115,6 +136,10 @@ function restart() {
   $('where').textContent = bath.name;
   $('of').textContent = `／${total(w)}人`;
   $('goal').textContent = `目標${goal}人`;
+  if (ban) {
+    goal = need(ban.lv);
+    $('of').textContent = `／${goal}人`;
+  }
   say(bath.line || `${total(w)}人が入っている。`);
   hud();
 }
@@ -132,8 +157,19 @@ const say = (t) => {
   if ($('msg').textContent !== t) $('msg').textContent = t;
 };
 const most = () => tries.reduce((a, q) => Math.max(a, q.n), 0);
+/** 数に入る、すべった人（番台のときは、青い輪の人を入れない） */
+const fell = () => (ban ? got(ban.lv, w) : w.fallen);
 function hud() {
-  $('fell').textContent = w.fallen;
+  $('fell').textContent = fell();
+  $('drop').hidden = !ban || !!replay;
+  $('tip').hidden = !ban || !!replay || ban.n < 5 || ban.hint >= ban.at.length;
+  if (ban) {
+    $('drop').disabled = !!rise || !canShoot(w);
+    $('goal').textContent = `石けん${ban.n + (canShoot(w) || w.busy ? 1 : 0)}個め`;
+    $('goal').classList.toggle('ok', isWon(ban.lv, w));
+    $('soaps').hidden = true;
+    return;
+  }
   $('goal').classList.toggle('ok', Math.max(replay ? 0 : most(), w.fallen) >= goal);
   const left = SOAPS - tries.length - (w.shots.length && !tries.some((q) => q.w === w) ? 1 : 0);
   $('soaps').hidden = !!replay;
@@ -265,16 +301,17 @@ function hear(e) {
       const list = CRY[e.by] || CRY.hito;
       shout(e.x, e.y - 40, p.kind === 'sumo' ? 'どすこーい' : pick(list), p.kind === 'sumo' ? 30 : Math.min(25, 15 + e.n * 0.8), e.n > 4 ? '#ffe500' : '#ffffff');
       const f = $('fell');
-      f.textContent = w.fallen;
+      f.textContent = fell();
       f.classList.remove('pop');
       void f.offsetWidth;
       f.classList.add('pop');
       if (p.kind === 'sumo') quake = 1;
-      if (w.fallen === goal && !replay) {
+      if (ban && e.p.id === ban.lv.keep) shout(e.x, e.y + 24, 'あっ', 30, '#ff9d86', 1.4);
+      else if (ban ? isWon(ban.lv, w) : w.fallen === goal && !replay) {
         $('goal').classList.add('ok');
-        if (most() < goal) {
+        if (most() < goal && !replay) {
           sfx.goal();
-          shout(150, 44, `目標の${goal}人！`, 30, '#ffe500', 1.6);
+          shout(150, 44, ban ? '全員！' : `目標の${goal}人！`, 30, '#ffe500', 1.6);
         }
       }
       if (w.fallen === total(w)) {
@@ -330,7 +367,24 @@ let drops = [];
 function splash(x, y, n) {
   for (let i = 0; i < n; i++) drops.push({ x, y, vx: (Math.random() - 0.5) * 120, vy: 20 + Math.random() * 90, z: 0, vz: 60 + Math.random() * 110, r: 1.5 + Math.random() * 3 });
 }
+function banSettled() {
+  const { lv } = ban;
+  const others = { ...w, people: w.people.filter((_, i) => i !== lv.keep) };
+  const cut = breakOf(others);
+  last = { bath: bath.name, path, cut: cut && cut.gap < 90 ? cut : null };
+  ban.left = lv.people.map((_, i) => i).filter((i) => i !== lv.keep && isUp(w.people[i]));
+  if (!replay) ban.n++;
+  hud();
+  if (replay || isWon(lv, w)) {
+    wait = 1;
+    return;
+  }
+  look = 1.7;
+  const kept = lv.keep < 0 || isUp(w.people[lv.keep]);
+  say(!kept ? '青い輪の人までつるっ。立つ所を変えてみよう' : `あと${ban.left.length}人。光っている人の立つ所を変えてみよう`);
+}
 function settled() {
+  if (ban) return banSettled();
   const cut = breakOf(w);
   if (!replay) last = { bath: bath.name, path, cut: cut && cut.gap < 70 ? cut : null };
   if (!replay) tries.push({ n: w.fallen, shot: w.shots[0], turn: tries.length, w, trail, bubbles, cut: last.cut });
@@ -348,6 +402,7 @@ function stand() {
   path = [];
   rise = { t: 0, old: w.people };
   w = open(bath, tries.length);
+  if (ban) hud();
 }
 function rising() {
   const u = Math.min(1, rise.t / 0.8);
@@ -423,9 +478,10 @@ function frame(now) {
     if (look > 0 && (look -= dt) <= 0) stand();
     if (rise && (rise.t += dt) >= 0.8) {
       rise = null;
-      clearFloor();
+      if (!ban) clearFloor(); // 番台は、前のあとを見て考える。つぎの石けんまで残す
       hud();
-      say(tries.length === SOAPS - 1 ? 'さいごの1個' : '2個め');
+      if (ban) say(ban.left.length ? '「まだ」は、さっき立ったままだった人' : '');
+      else say(tries.length === SOAPS - 1 ? 'さいごの1個' : '2個め');
     }
     if (!rise) acc += (dt * pace) / DT;
     let n = 0;
@@ -456,9 +512,10 @@ function paint(c, v, live) {
   const jy = live && !calm.matches && quake > 0 ? Math.cos(clock * 77) * quake * 4 * v.px : 0;
   c.translate(v.ox + jx, v.oy + jy);
   const fade = live && rise ? Math.max(0, 1 - rise.t / 0.6) : 1;
-  c.globalAlpha = 0.5 * fade;
+  const idling = live && ban && !ended && !replay && canShoot(w); // 番台が考えているあいだ
+  c.globalAlpha = 0.5 * (ban ? 1 : fade);
   c.drawImage(v.bands, 0, 0);
-  c.globalAlpha = fade;
+  c.globalAlpha = idling ? 0.25 : fade;
   c.drawImage(v.foams, 0, 0);
   c.globalAlpha = 1;
   c.scale(v.s, v.s);
@@ -466,7 +523,10 @@ function paint(c, v, live) {
   const idle = live && !replay && !ended && last;
   if (idle && !w.shots.length && !rise) ghost(c, v, last, aim ? 0.85 : 0.6);
   water(c, v);
-  if (live && !replay && !ended && !rise && canShoot(w)) {
+  if (idling && !rise) {
+    if (!ban.held || ban.held.ok) soapWay(c, v, banAhead().soap, clock);
+    soapShape(c, ...at(v, ...bath.start), 0, 1.15);
+  } else if (!ban && live && !replay && !ended && !rise && canShoot(w)) {
     if (aim && aim.len >= 12) aimLine(c, v, bath, aim.dx, aim.dy, Math.min(100, aim.len), clock, [...w.people, ...w.piles]);
     else if (!save.baths[0].tries && where === 0 && !tries.length) teach(c, v);
     const [sx, sy] = at(v, bath.start[0], bath.start[1]);
@@ -477,10 +537,21 @@ function paint(c, v, live) {
   }
   // はじめの1人が、どちらへすべるか。その先は、読む
   const first = live && !replay && !ended && !rise && canShoot(w) && aim && aim.len >= 12 && ahead();
+  if (ban && !ended && !rise && live && !replay) rings(c, v);
   scene(c, v, live && rise ? rising() : w, clock, { frac: live ? Math.min(1, acc) : 0, look: w.busy ? lastSoap : null });
   if (first) slideTo(c, v, first);
+  if (idling && !rise && !(ban.held && !ban.held.ok)) {
+    // はじめの3人。3人めの矢印は、すべりはじめだけ
+    const { slides } = banAhead();
+    slides.forEach((q) => q.length > 5 && slideTo(c, v, q, 0.72));
+    slides.forEach((q, i) => {
+      const [x, y] = at(v, ...q[0]);
+      word(c, x + 19, y - 36, String(i + 1), 19, 0, '#ff8fab');
+    });
+    if (!banDone() && !ban.n && !ban.held && !ban.moved) pull(c, v);
+  }
   // どこで切れたか。止まったあとと、終わりの床に
-  const cut = live && !replay && (look > 0 ? last?.cut : ended?.top.cut);
+  const cut = live && !replay && (look > 0 ? last?.cut : ended?.top?.cut);
   if (cut) broke(c, v, cut, look > 0 ? 0.8 + 0.2 * Math.sin(clock * 9) : 0.9, (look > 0 ? w.fallen : ended.top.n) >= goal ? '全員まで、あと少し！' : 'あと少し！');
   c.fillStyle = '#d6f1ff';
   for (const d of drops) {
@@ -499,6 +570,41 @@ function paint(c, v, live) {
       word(c, X, Math.max(16, y - u * 14), q.text, q.size * grow, q.tilt, q.color, u > 0.75 ? (1 - u) * 4 : 1);
     }
   }
+}
+/** 足もとの輪: 黄色＝動かせる人、青＝すべらせない人、白い点線＝さっき立ったままだった人。 */
+function rings(c, v) {
+  const { lv, at: pos, left, hint, held, pick: on } = ban;
+  const idle = canShoot(w);
+  if (idle) for (let k = 0; k < hint; k++) ring(c, v, ...lv.answer[k], 15, 'here', clock);
+  w.people.forEach((p, i) => {
+    if (!isUp(p)) return;
+    const k = lv.move.indexOf(i);
+    if (i === lv.keep) ring(c, v, p.x, p.y, p.r, 'keep', clock);
+    if (k >= 0 && idle) ring(c, v, p.x, p.y, p.r, held?.k === k && !held.ok ? 'no' : 'move', held?.k === k || (key.on && pos.length > 1 && on === k) ? 0 : clock);
+    else if (idle && left.includes(i)) ring(c, v, p.x, p.y, p.r, 'left', clock);
+  });
+}
+/** はじめての人に: 光っている人を、指で引く */
+function pull(c, v) {
+  const u = (clock % 2.2) / 2.2;
+  const go = Math.min(1, Math.max(0, (u - 0.2) / 0.5));
+  const [x, y] = at(v, ...ban.at[0]);
+  c.globalAlpha = u > 0.85 ? (1 - u) / 0.15 : 0.95;
+  c.fillStyle = '#ffffff';
+  c.strokeStyle = '#12312f';
+  c.lineWidth = 2;
+  c.beginPath();
+  c.arc(x - go * 52, y - 14 + go * 30, 12, 0, 7);
+  c.fill();
+  c.stroke();
+  c.globalAlpha = 1;
+  word(c, x - 10, y + 48, '引いて動かす', 17, 0, '#ffe500');
+}
+let banSeen = { key: '', path: null };
+function banAhead() {
+  const id = `${ban.i}:${ban.at}`;
+  if (id !== banSeen.key) banSeen = { key: id, path: foretell(ban.lv, ban.at) };
+  return banSeen.path;
 }
 let seen = { key: '', at: -1, path: null };
 /** ねらいが変わったとき（動く人がいるので、止めていても1秒に10回）だけ、計算しなおす。 */
@@ -578,6 +684,7 @@ function finish() {
     }
     return;
   }
+  if (ban) return banFinish();
   const n = most();
   const all = total(w);
   const top = tries.find((q) => q.n === n);
@@ -601,8 +708,32 @@ function finish() {
   show();
   send();
 }
+function banFinish() {
+  const was = save.ban[ban.i];
+  save.ban[ban.i] = was ? Math.min(was, ban.n) : ban.n;
+  keep();
+  ended = { n: ban.n, all: goal, top: null, was };
+  show();
+  send();
+}
+function banShow() {
+  const { n, was } = ended;
+  $('noren').hidden = true; // 数は見出しに出る。すべった床をかくさない
+  $('head').innerHTML = `石けん<em>${n}個め</em>で全員`;
+  const kept = ban.lv.keep >= 0 ? '青い輪の人だけが、立っている。' : n === 1 ? '番台「……いま、見てた？」' : '番台「そこに立っててって、言っただけ」';
+  $('sub').textContent = `${kept}${was && was < n ? ` これまでは${was}個め。` : ''}`;
+  const next = ban.i + 1 < BAN.length;
+  $('next').hidden = !next;
+  $('next').classList.toggle('main', next);
+  $('again').classList.toggle('main', !next);
+  $('ai').hidden = true;
+  $('done').hidden = false;
+  $('foot').hidden = true;
+}
 function show() {
+  if (ban) return banShow();
   const { n, all, better, line, list, top } = ended;
+  $('noren').hidden = false;
   const row = where < 0 ? save.day : save.baths[where];
   // のれん: 石けん1個に、布が1枚
   $('noren').innerHTML = list.map((k, i) => `<span class="${i === top.turn ? 'top' : ''}"><i></i><b>${k}</b></span>`).join('');
@@ -650,14 +781,14 @@ function photo(plain = false) {
   w.people.forEach((p, i) => (p.va = spun[i]));
   if (plain) return c.toDataURL('image/jpeg', 0.9); // 一覧の絵を作るとき
   g.setTransform(1, 0, 0, 1, 0, 0);
-  word(g, 1050, 640, `${ended.n}人`, 170, -0.06, '#ffe500');
-  word(g, 1040, 748, ended.n === ended.all ? '石けん1個で全員' : `石けん1個で、${ended.all}人のうち`, 36, -0.03, '#ffffff');
+  word(g, 1050, 640, ban ? `${ended.n}個め` : `${ended.n}人`, ban ? 130 : 170, -0.06, '#ffe500');
+  word(g, 1040, 748, ban ? `の石けんで、${ended.all}人ぜんぶ` : ended.n === ended.all ? '石けん1個で全員' : `石けん1個で、${ended.all}人のうち`, 36, -0.03, '#ffffff');
   return c.toDataURL('image/jpeg', 0.86);
 }
 function send() {
   if (parent === window) return;
   const { n, all, line } = ended;
-  const text = `せっけんすべり「${bath.name}」\n${n === all ? `石けん1個で、${all}人ぜんぶ すべった` : `石けん1個で、${all}人のうち${n}人すべった`}\n${line}`;
+  const text = ban ? `せっけんすべり 番台になる「${bath.name}」\n立つ所を変えて、石けん${n}個めで${all}人ぜんぶ すべった` : `せっけんすべり「${bath.name}」\n${n === all ? `石けん1個で、${all}人ぜんぶ すべった` : `石けん1個で、${all}人のうち${n}人すべった`}\n${line}`;
   let image;
   try {
     image = photo();
@@ -673,7 +804,7 @@ function send() {
 
 /* ---- 操作 ---- */
 let from = null;
-const free = () => app.dataset.screen === 'play' && $('sheet').hidden && !replay && !ended && !rise && canShoot(w);
+const free = () => !ban && app.dataset.screen === 'play' && $('sheet').hidden && !replay && !ended && !rise && canShoot(w);
 function pullOf(e) {
   const k = 100 / Math.max(90, Math.min(150, Math.min(innerWidth, innerHeight) * 0.3));
   const x = (e.clientX - from.x) * k;
@@ -686,6 +817,7 @@ function pullOf(e) {
 cv.addEventListener('pointerdown', (e) => {
   sfx.wake();
   if (look > 0) return stand(); // 待たずにつぎの1個へ
+  if (ban) return grab(e);
   if (!free() || from) return;
   from = { id: e.pointerId, x: e.clientX, y: e.clientY };
   aim = { dx: 0, dy: 0, len: 0 };
@@ -696,9 +828,11 @@ cv.addEventListener('pointerdown', (e) => {
   }
 });
 cv.addEventListener('pointermove', (e) => {
+  if (ban?.held && e.pointerId === ban.held.id) return carry(e);
   if (from && e.pointerId === from.id) aim = pullOf(e);
 });
 function let_go(e) {
+  if (ban?.held && e.pointerId === ban.held.id) return putDown();
   if (!from || e.pointerId !== from.id) return;
   const a = pullOf(e);
   from = null;
@@ -707,6 +841,93 @@ function let_go(e) {
 }
 cv.addEventListener('pointerup', let_go);
 cv.addEventListener('pointercancel', let_go);
+/* 番台: 人をつかんで、立つ所を変える */
+const thinking = () => ban && app.dataset.screen === 'play' && $('sheet').hidden && !replay && !ended && !rise && canShoot(w);
+const onFloor = (e) => {
+  const x = (e.clientX * view.px - view.ox) / view.s;
+  const y = (e.clientY * view.px - view.oy) / view.s;
+  return [x, y];
+};
+function grab(e) {
+  if (!thinking() || ban.held) return;
+  const [x, y] = onFloor(e);
+  let best = 46;
+  let k = -1;
+  ban.at.forEach((q, i) => {
+    const [px, py] = at(view, ...q);
+    const d = Math.hypot(px - x, (py - 20 - y) * 0.8); // 絵は足もとから上に立っている
+    if (d < best) [best, k] = [d, i];
+  });
+  if (k < 0) return say('動かせるのは、光っている人だけ');
+  const [px, py] = at(view, ...ban.at[k]);
+  ban.held = { id: e.pointerId, k, ok: true, dx: px - x, dy: py - y };
+  ban.pick = k;
+  ban.moved = true;
+  sfx.tick();
+  try {
+    cv.setPointerCapture(e.pointerId);
+  } catch {
+    /* なくても遊べる */
+  }
+}
+function carry(e) {
+  const { held } = ban;
+  const [x, y] = onFloor(e);
+  const [fx, fy] = view.sw ? [y + held.dy, x + held.dx] : [x + held.dx, y + held.dy];
+  move(held.k, Math.round(fx / GRID) * GRID, Math.round(fy / GRID) * GRID);
+}
+/** 立てる所なら、そこへ。立てない所では、赤い輪で浮いているだけ（はなすと、さっきの所へもどる）。 */
+function move(k, x, y) {
+  const ok = canStand(ban.lv, ban.at, k, x, y);
+  if (ok) ban.at[k] = [x, y];
+  bath = bathOf(ban.lv, ban.at);
+  w = open(bath);
+  if (ban.held) {
+    ban.held.ok = ok;
+    if (!ok) Object.assign(w.people[ban.lv.move[k]], { x: Math.max(8, Math.min(W - 8, x)), y: Math.max(70, Math.min(L - 8, y)) });
+  }
+  return ok;
+}
+function putDown() {
+  const { held } = ban;
+  ban.held = null;
+  if (!held.ok) say('そこには立てないので、手前にもどった');
+  bath = bathOf(ban.lv, ban.at);
+  w = open(bath);
+}
+function dropSoap() {
+  if (look > 0) return stand();
+  if (!thinking()) return;
+  ban.held = null;
+  sfx.wake();
+  clearFloor();
+  path = [];
+  w = open(bath);
+  shoot(w, ...ban.lv.shot);
+  sfx.flick(80);
+  say('');
+  hud();
+}
+$('drop').addEventListener('click', dropSoap);
+$('tip').addEventListener('click', () => {
+  if (!thinking()) return;
+  ban.hint++;
+  say(`点線の「ここ」に、${ban.at.length > 1 ? 'だれか1人が' : ''}立つとうまくいく`);
+  hud();
+});
+function banKey(e, turn, power) {
+  if (!thinking()) return;
+  const n = Number(e.key);
+  if (n >= 1 && n <= ban.at.length) ban.pick = n - 1;
+  else if (turn || power) {
+    const [x, y] = ban.at[ban.pick];
+    const [dx, dy] = view.sw ? [-(power || 0), turn || 0] : [turn || 0, -(power || 0)];
+    const far = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].find((q) => canStand(ban.lv, ban.at, ban.pick, x + dx * GRID * q, y + dy * GRID * q)); // 人やしきりは、とびこえる
+    if (far) move(ban.pick, x + dx * GRID * far, y + dy * GRID * far);
+  } else if ((e.key === ' ' || e.key === 'Enter') && document.activeElement?.tagName !== 'BUTTON') return dropSoap();
+  else return;
+  key.on = true;
+}
 function fire(a) {
   if (!free() || !shoot(w, a.dx, a.dy)) return;
   sfx.flick(a.len);
@@ -726,6 +947,7 @@ addEventListener('keydown', (e) => {
   const turn = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
   const power = { ArrowUp: 1, ArrowDown: -1 }[e.key];
   if (turn || power || (e.key === ' ' && document.activeElement?.tagName !== 'BUTTON')) e.preventDefault();
+  if (ban) return banKey(e, turn, power);
   if (!free()) return;
   if (turn || power) {
     key.on = true;
@@ -757,8 +979,13 @@ function notes() {
   const all = make(best(-1).seed).people.length;
   const d = save.day.on === ymd() ? save.day : { n: 0, tries: 0, one: 0 };
   $('dailyNote').textContent = d.one >= all ? '石けん1個で全員' : d.one ? `${all}人のうち ${d.one}人` : `${all}人。みんな同じ`;
+  $('banNote').textContent = banDone() ? `${banDone()}/${BAN.length}軒` : 'お客の立つ所を変える';
   $('sound').setAttribute('aria-pressed', String(sound.on));
 }
+const banNow = () => {
+  const i = save.ban.findIndex((n) => !n);
+  return i < 0 ? 0 : i;
+};
 let after = null;
 function rules(then) {
   after = then || null;
@@ -790,6 +1017,17 @@ function list() {
   }).join('')}</ul><button class="btn" data-do="ok">とじる</button>`;
   $('sheet').hidden = false;
 }
+function banList() {
+  after = null;
+  $('card').className = 'wide';
+  const now = banDone() === BAN.length ? BAN.length : banNow();
+  $('card').innerHTML = `<h2 id="cardTitle">番台になる</h2><p class="lead">石けんの向きは決まっている。お客さんの立つ所を変えて、1個で全員をすべらせる。</p><ul class="list">${BAN.map((b, i) => {
+    const n = save.ban[i];
+    const openNow = n || i <= now + 1;
+    return `<li><button data-ban="${i}" class="${n ? 'hit' : i === now ? 'full' : ''}" ${openNow ? '' : 'disabled'}><b>${b.name}</b><span>${n ? `${n}個めで全員` : openNow ? `${need(b)}人・動かせるのは${b.move.length}人` : 'まだ'}</span></button></li>`;
+  }).join('')}</ul><button class="btn" data-do="ok">とじる</button>`;
+  $('sheet').hidden = false;
+}
 function closeSheet() {
   $('sheet').hidden = true;
   const f = after;
@@ -801,6 +1039,9 @@ $('sheet').addEventListener('click', (e) => {
   if (b?.dataset.bath) {
     $('sheet').hidden = true;
     play(Number(b.dataset.bath));
+  } else if (b?.dataset.ban) {
+    $('sheet').hidden = true;
+    playBan(Number(b.dataset.ban));
   } else if (b || e.target === $('sheet')) closeSheet();
 });
 function play(i) {
@@ -808,6 +1049,11 @@ function play(i) {
   sfx.tick();
   save.rules = true;
   begin(i);
+}
+function playBan(i) {
+  sfx.wake();
+  sfx.tick();
+  beginBan(i);
 }
 function toggleSound() {
   sound.on = !sound.on;
@@ -819,13 +1065,14 @@ function toggleSound() {
 $('go').addEventListener('click', () => play(current()));
 $('goDaily').addEventListener('click', () => play(-1));
 $('goList').addEventListener('click', list);
+$('goBan').addEventListener('click', () => (banDone() ? banList() : playBan(0)));
 $('goHelp').addEventListener('click', () => rules());
 $('goOld').addEventListener('click', () => location.replace('juugo.html'));
 $('home').addEventListener('click', home);
 $('sound').addEventListener('click', toggleSound);
 $('again').addEventListener('click', restart);
-$('next').addEventListener('click', () => begin(where + 1));
-$('see').addEventListener('click', () => watch(ended.top.shot, ended.top.turn, `いちばん多かった1個。`));
+$('next').addEventListener('click', () => (ban ? beginBan(ban.i + 1) : begin(where + 1)));
+$('see').addEventListener('click', () => ban ? watch({ t: 0, dx: ban.lv.shot[0], dy: ban.lv.shot[1] }, 0, 'うまくいった1個。') : watch(ended.top.shot, ended.top.turn, `いちばん多かった1個。`));
 $('ai').addEventListener('click', () => {
   const b = best(where);
   watch(b, 0, 'AIが見つけた1個。', true);
@@ -837,4 +1084,4 @@ layout();
 requestAnimationFrame(frame);
 
 // 調べるとき用（画面の検査から使う）
-globalThis.sekken = { state: () => ({ w, where, ended, view, tries, rise, look }), begin, shoot: (dx, dy) => fire({ dx, dy, len: 100 }), photo };
+globalThis.sekken = { beginBan, move: (k, x, y) => move(k, x, y), state: () => ({ ban, w, where, ended, view, tries, rise, look }), begin, shoot: (dx, dy) => fire({ dx, dy, len: 100 }), photo };

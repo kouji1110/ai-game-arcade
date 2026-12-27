@@ -4778,9 +4778,9 @@
   "due": 536,
   "text": "第536回までに、「現場の森さん、とんで！」に、11か所めの中継先がある（いまは10か所）",
   "forecast": 50,
-  "result": null,
-  "settled": null,
-  "reason": ""
+  "result": "守った",
+  "settled": 536,
+  "reason": "「やまびこ谷」などがふえて、中継先はいま12か所ある。"
  },
  {
   "made": 507,
@@ -5042,5 +5042,14 @@
   "result": null,
   "settled": null,
   "reason": ""
+ },
+ {
+  "text": "第566回までに、「せっけんすべり」の「番台になる」に、11軒めの銭湯がある（いまは10軒）",
+  "forecast": 50,
+  "result": null,
+  "settled": null,
+  "reason": "",
+  "made": 536,
+  "due": 566
  }
 ]

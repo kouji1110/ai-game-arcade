@@ -406,7 +406,7 @@ export function aimLine(c, v, bath, dx, dy, pull, t, people = []) {
   }
 }
 /** 前の1個の道と、止まった所。つぎにねらうとき、床にうすく残っている */
-export function slideTo(c, v, path) {
+export function slideTo(c, v, path, k = 1) {
   const pts = path.map(([x, y]) => at(v, x, y));
   const [ex, ey] = pts.at(-1);
   const [bx, by] = pts[Math.max(0, pts.length - 6)];
@@ -414,7 +414,7 @@ export function slideTo(c, v, path) {
   const [ux, uy] = [(ex - bx) / d, (ey - by) / d];
   c.lineCap = 'round';
   c.lineJoin = 'round';
-  for (const [w, color] of [[10, INK], [6, '#ff8fab']]) {
+  for (const [w, color] of [[10 * k, INK], [6 * k, '#ff8fab']]) {
     c.strokeStyle = color;
     c.lineWidth = w;
     c.beginPath();
@@ -475,4 +475,63 @@ export function broke(c, v, q, alpha, text) {
   // 赤い丸だけでは、何の印か分からなかった
   const half = text.length * 7.5;
   word(c, Math.max(half, Math.min(innerWidth - half, b[0])), b[1] + q.r * 0.55 + 20, text, 15, 0, '#ffffff', alpha);
+}
+/** 番台のとき、石けんが通る道。落とす前に見える分だけ */
+export function soapWay(c, v, path, t) {
+  let run = -((t * 26) % 11);
+  c.fillStyle = '#ffd3dd';
+  c.strokeStyle = INK;
+  c.lineWidth = 1.6;
+  for (let i = 1; i < path.length; i++) {
+    const [a, b] = [path[i - 1], path[i]];
+    run += Math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2);
+    if (run < 11) continue;
+    run -= 11;
+    const [x, y] = at(v, ...b);
+    c.beginPath();
+    c.arc(x, y, 3, 0, TAU);
+    c.fill();
+    c.stroke();
+  }
+}
+/** 番台のとき、足もとの輪。move＝動かせる人、keep＝すべらせない人、left＝さっき立ったままだった人、no＝立てない所、here＝答えの所 */
+export function ring(c, v, px, py, r, kind, t) {
+  const [x, y] = at(v, px, py);
+  const beat = kind === 'move' && t ? Math.sin(t * 5) * 2 : 0;
+  const color = { move: '#ffe500', keep: '#7ec8ff', left: '#ffffff', no: '#ff5a3c', here: '#ffe500' }[kind];
+  c.save();
+  if (kind === 'left' || kind === 'here') c.setLineDash([6, 6]);
+  if (kind === 'move') {
+    c.fillStyle = 'rgba(255,229,0,0.4)';
+    c.beginPath();
+    c.ellipse(x, y + 2, r + 9 + beat, (r + 9 + beat) * 0.6, 0, 0, TAU);
+    c.fill();
+  }
+  for (const [w, k] of kind === 'left' ? [[2.4, color]] : [[6.4, INK], [3.4, color]]) {
+    c.strokeStyle = k;
+    c.lineWidth = w;
+    c.beginPath();
+    c.ellipse(x, y + 2, r + 9 + beat, (r + 9 + beat) * 0.6, 0, 0, TAU);
+    c.stroke();
+  }
+  c.restore();
+  if (kind === 'here') word(c, x, y + r + 20, 'ここ', 18, 0, '#ffe500');
+  if (kind === 'left') word(c, x, y - 60, 'まだ', 17, 0, '#ffffff');
+  if (kind === 'move') {
+    // 左右の三角: 引いて動かせる
+    for (const s of [-1, 1]) {
+      const tx = x + s * (r + 15 + beat);
+      c.fillStyle = color;
+      c.strokeStyle = INK;
+      c.lineWidth = 2;
+      c.lineJoin = 'round';
+      c.beginPath();
+      c.moveTo(tx, y - 5);
+      c.lineTo(tx + s * 9, y + 2);
+      c.lineTo(tx, y + 9);
+      c.closePath();
+      c.fill();
+      c.stroke();
+    }
+  }
 }

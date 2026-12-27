@@ -110,7 +110,7 @@ const shots: Shot[] = [
     over: (ctx, t, a) => {
       ctx.globalAlpha = a; box(ctx, -322, 196, 124, 70, 4, WOOD); box(ctx, -322, 218, 124, 6, 0, DARKWOOD);
       const throws = during(t, ROLLS.map((s) => s - 0.55), 0.4);
-      person(ctx, { ...LOOKS.father, x: -260, y: 200, h: 390, face: 1, near: [lerp(16, 29, throws), lerp(-100, -88, throws)], far: [20, -62], nod: -0.08, sing: calls(t, 1.4, 7.6, 7), smile: 1, t });
+      person(ctx, { ...LOOKS.father, x: -260, y: 200 - 44 * throws, h: 390, face: 1, near: [lerp(16, 24, throws), lerp(-70, -112, throws)], far: [lerp(20, 30, throws), lerp(-52, -84, throws)], nod: lerp(0.06, -0.2, throws), sing: calls(t, 1.4, 7.6, 7), smile: 1, t });
       for (const [i, s] of ROLLS.entries()) {
         const x = 40 + i * 145; const k = clamp01((t - s + 0.6) / 0.62); const own = [CORAL, '#f6c453', '#d98ab0'][i]!;
         const look = extra([1, 12, 17][i]!); const has = ramp(t, s - 0.2, s + 0.1);
@@ -177,7 +177,8 @@ const shots: Shot[] = [
       ctx.globalAlpha = a; const gives = during(t, [2.3, 3.4, 4.5], 0.35);
       box(ctx, -372, 120, 190, 14, 3, WOOD); for (const x of [-360, -202]) box(ctx, x, 132, 10, 132, 1, DARKWOOD);
       const left = 3 - [2.5, 3.6, 4.7].filter((s) => t > s - 0.35).length;
-      person(ctx, { ...LOOKS.teen, x: -270, y: 262, h: 392, face: 1, near: [lerp(16, 30, gives), lerp(-60, -88, gives)], far: [20, -46], nod: -0.06, sing: calls(t, 1.4, 6.8, 9), smile: 1, t });
+      const bow = during(t, [2.65, 3.75, 4.85], 0.25);
+      person(ctx, { ...LOOKS.teen, x: -270, y: 262, h: 392, face: 1, rise: 1 - 0.35 * bow, lean: 0.55 * bow, near: [lerp(lerp(16, 30, gives), 34, bow), lerp(lerp(-60, -88, gives), -40, bow)], far: [lerp(20, -12, bow), lerp(-46, -40, bow)], nod: lerp(-0.06, 0.2, bow), sing: calls(t, 1.4, 6.8, 9), smile: 1, t });
       for (let i = 0; i < 3 + left; i++) crown(ctx, -340 + i * 26, 118, 58, (rand(i) - 0.5) * 0.3);
       for (const [i, s] of [2.5, 3.6, 4.7].entries()) {
         const x = -30 + i * 165; const h = 380 + [6, -14, 18][i]!; const who = extra([9, 3, 14][i]!); const [cx, cy] = topOf(x, 264, h, 1);
@@ -233,10 +234,14 @@ const shots: Shot[] = [
     },
     over: (ctx, t, a, v) => {
       ctx.globalAlpha = a; if (v.hw > 600) palm(ctx, -720, 260, 560, t, '#2f7a54'); ctx.globalAlpha = a; van(ctx, 400, 210, 0.92);
-      person(ctx, { ...LOOKS.toribio, x: 66, y: 256, h: 372, face: -1, near: [lerp(9, 22, ramp(t, 5.6, 6)), lerp(-40, -56, ramp(t, 5.6, 6))], nod: lerp(0.18, 0, ramp(t, 4.8, 5.4)), smile: 0.1, t });
-      const show = ramp(t, 4.7, 5.1);
-      person(ctx, { ...LOOKS.young, x: -230, y: 268, h: 412, face: 1, near: [lerp(26, 30, show), lerp(-40, -72, show)], far: [22, -64], nod: 0, sing: calls(t, 1.6, 5.4, 9), smile: 1, t });
-      const paper = ramp(t, 5.5, 5.9); if (paper > 0) { ctx.save(); ctx.translate(lerp(-100, -30, paper), lerp(20, 44, paper)); ctx.rotate(0.1); box(ctx, -22, -30, 44, 60, 1, '#fffaf0'); for (let i = 0; i < 4; i++) box(ctx, -15, -20 + i * 12, 22 + (i % 2) * 7, 3, 0, '#8d7f96'); ctx.restore(); }
+      // The one who stays dry sits by himself, and stands up when the sea is his; the seller writes the receipt on his knee.
+      const up = ramp(t, 4.6, 5.3); const sweep = ramp(t, 2.1, 2.5) * (1 - ramp(t, 4.9, 5.3)); const down = ramp(t, 5.3, 5.8) * (1 - ramp(t, 6.8, 7.2)); const gives = ramp(t, 7.1, 7.5); const took = t > 7.6;
+      const paper = (x: number, y: number) => () => { ctx.save(); ctx.translate(x, y); ctx.rotate(0.1); box(ctx, -22, -40, 44, 60, 1, '#fffaf0'); for (let i = 0; i < 4; i++) box(ctx, -15, -30 + i * 12, 22 + (i % 2) * 7, 3, 0, '#8d7f96'); ctx.restore(); };
+      person(ctx, { ...LOOKS.toribio, x: 66, y: 256, h: 372, face: -1, rise: up, near: [lerp(14, 30, took ? 1 : gives), lerp(-24, -50, up)], far: [12, lerp(-22, -44, up)], nod: lerp(0.3, 0, up), smile: lerp(-0.3, 0.5, ramp(t, 5, 5.6)), hold: took ? paper(-50, 70) : undefined, t });
+      const writes = down * (t > 5.7 && t < 6.8 ? Math.sin(t * 16) * 2 : 0);
+      person(ctx, { ...LOOKS.young, x: -230, y: 268, h: 412, face: 1, rise: 1 - 0.75 * down, lean: -0.14 * sweep + 0.25 * down,
+        near: [lerp(lerp(lerp(20, 31, sweep), 24 + writes, down), 30, gives), lerp(lerp(lerp(-50, -88, sweep), -30, down), -50, gives)],
+        far: [lerp(lerp(16, -27, sweep), 16, down), lerp(lerp(-48, -76, sweep), -30, down)], nod: -0.14 * sweep + 0.25 * down, sing: calls(t, 1.6, 5.4, 9), smile: 1, grip: 0.8, hold: t > 5.5 && !took ? paper(-230 + lerp(24 + writes, 30, gives) * 4.12, 268 + lerp(-30, -50, gives) * 4.12) : undefined, t });
     },
   },
   {
@@ -266,10 +271,12 @@ const shots: Shot[] = [
     },
     over: (ctx, t, a) => {
       ctx.globalAlpha = a; const stop = ramp(t, TOLD, TOLD + 0.3);
+      // He jumps with every higher number, and comes down on his heels when he hears the real one.
+      const hop = Math.max(0, ...WEIGHTS.map(([s], i) => Math.sin(Math.PI * clamp01((t - s + 0.15) / 0.6)) * (26 + i * 20))); const sunk = ramp(t, TOLD + 0.1, TOLD + 0.5);
       box(ctx, -430, 158, 230, 16, 4, '#5f9a90'); for (const x of [-416, -224]) box(ctx, x, 172, 10, 90, 1, '#39615a');
       person(ctx, { ...LOOKS.cousin, x: -330, y: 162, h: 398, sit: true, chair: 23, face: 1, near: [19, -11], far: [20, -10], nod: 0.06, smile: -0.1, t });
       const w = during(t, WEIGHTS.map(([s]) => s), 0.35);
-      person(ctx, { ...LOOKS.young, x: -80, y: 266, h: 410, face: t > TOLD - 0.1 ? 1 : -1, turn: Math.abs(lerp(-1, 1, ramp(t, TOLD - 0.3, TOLD + 0.1))), near: [lerp(20, 14, w), lerp(lerp(-74, -102, w), -44, stop)], far: [lerp(16, 8, stop), lerp(-66, -42, stop)], nod: -0.05, sing: stop > 0.4 ? 0.1 : calls(t, 1.7, 4.9, 10), smile: lerp(0.8, 1, ramp(t, 6.4, 6.9)), t });
+      person(ctx, { ...LOOKS.young, x: -80, y: 266 - hop, h: 410, rise: 1 - 0.85 * sunk, lean: 0.3 * sunk, face: t > TOLD - 0.1 ? 1 : -1, turn: Math.abs(lerp(-1, 1, ramp(t, TOLD - 0.3, TOLD + 0.1))), near: [lerp(lerp(20, 14, w), 15, sunk), lerp(lerp(-74, -106, w), -22, sunk)], far: [lerp(16, 12, sunk), lerp(-66, -20, sunk)], nod: lerp(-0.05, 0.3, sunk) - 0.45 * ramp(t, 7.4, 7.9), sing: stop > 0.4 ? 0.1 : calls(t, 1.7, 4.9, 10), smile: lerp(0.8, 1, ramp(t, 6.4, 6.9)), t });
       const go = trip(t, [4.9, 5.7], [380, 285], 380, 12); if (t > 5) person(ctx, { ...LOOKS.nurse, x: go.x, walk: go.walk, going: go.going, y: 262, h: 384, face: -1, near: [15, -52], far: [17, -50], nod: 0.04, sing: calls(t, TOLD, TOLD + 0.8, 7), t });
     },
   },
@@ -285,7 +292,9 @@ const shots: Shot[] = [
     },
     over: (ctx, t, a) => {
       ctx.globalAlpha = a; const ask = t > 2.2 && t < 4.4;
-      person(ctx, { ...LOOKS.young, x: -120, y: 270, h: 330, face: 1, call: true, near: [7, -84], far: [16, -66], nod: -0.08, sing: ask ? calls(t, 2.2, 4.4, 8) : 0, smile: 1, tone: NIGHT, dim: 0.12, t });
+      // He asks standing as large as he can; after his mother's answer he is down on his heels among his trucks. (The change is under her face.)
+      const low = t > 6.5 ? 1 : 0;
+      person(ctx, { ...LOOKS.young, x: -120, y: 270, h: 380, face: 1, call: true, rise: 1 - 0.95 * low, lean: low ? -0.08 : -0.12, near: low ? [7, -53] : [7, -84], far: low ? [20, -24] : [-12, -50], nod: low ? -0.28 : -0.14, sing: ask ? calls(t, 2.2, 4.4, 8) : 0, smile: 1, tone: NIGHT, dim: 0.12, t });
     },
   },
   {
@@ -314,8 +323,11 @@ const shots: Shot[] = [
     under: (ctx, t, a, v) => beach(ctx, t, a, v, { sea: '#4a97a0', far: '#8a8f80', light: '#fff0cd' }),
     over: (ctx, t, a, v) => {
       ctx.globalAlpha = a; if (v.hw > 600) palm(ctx, -720, 260, 560, t, '#3f7a54'); ctx.globalAlpha = a;
-      person(ctx, { ...LOOKS.young, x: -270, y: 266, h: 412, face: 1, near: [lerp(28, 24, ramp(t, 3, 3.4)), lerp(-72, -52, ramp(t, 3, 3.4))], far: [21, -52], nod: 0.14, sing: calls(t, 1.7, 2.9, 8), smile: 0.8, t });
-      if (t > 3) { ctx.save(); ctx.translate(-164, 52); ctx.rotate(-0.1); box(ctx, -24, -32, 48, 64, 1, '#fffaf0'); for (let i = 0; i < 4; i++) box(ctx, -16, -22 + i * 12, 30 - (i % 2) * 8, 3, 0, '#4a4470'); ctx.restore(); }
+      // Down at her height with the letter; then up and after her with a hand out, and no further than his line.
+      const up = t > 4.6 ? 1 : 0; const after = ramp(t, 6.6, 7.2);
+      const hx = lerp(lerp(27, 14, up), 12, after); const hy = lerp(-34, -48, up);
+      person(ctx, { ...LOOKS.young, x: lerp(-270, -215, after), y: 266, h: 412, face: 1, rise: up ? 1 : 0.2, lean: lerp(up ? 0 : 0.2, 0.34, after), near: [hx, hy], far: [lerp(14, 36, after), lerp(-30, -72, after)], nod: lerp(up ? 0.1 : 0.14, -0.12, after), sing: calls(t, 1.7, 2.9, 8) + calls(t, 6.9, 8.6, 9), smile: lerp(0.8, -0.2, after), grip: 0.8,
+        hold: () => { const x = lerp(-270, -215, after) + hx * 4.12; const y = 266 + hy * 4.12; ctx.save(); ctx.translate(x + 8, y - 14); ctx.rotate(-0.1); box(ctx, -24, -32, 48, 64, 1, '#fffaf0'); for (let i = 0; i < 4; i++) box(ctx, -16, -22 + i * 12, 30 - (i % 2) * 8, 3, 0, '#4a4470'); ctx.restore(); }, t });
       const go = trip(t, [5.9, 7], [-90, 40], 236, 12); const dip = ramp(t, 7, 7.4) * (1 - ramp(t, 8.1, 8.5));
       person(ctx, { ...LOOKS.bia5, x: go.x, walk: go.walk, going: go.going, y: lerp(250, 142, ramp(t, 5.9, 7)), h: lerp(236, 204, ramp(t, 5.9, 7)), face: t > 5.8 ? 1 : -1, near: [lerp(16, 21, dip), lerp(-46, -22, dip)], lean: dip * 0.45, nod: t < 5.8 ? -0.3 : 0.1, sing: t > 3.1 && t < 3.6 ? 0.6 : 0, smile: 0.4, t });
       if (t > 6) { const bx = go.x + lerp(34, 44, dip); const by = lerp(lerp(136, 46, ramp(t, 5.9, 7)), 82, dip); ctx.globalAlpha = a * 0.85; box(ctx, bx - 8, by - 26, 16, 36, 5, '#bfe6e2'); box(ctx, bx - 4, by - 36, 8, 12, 2, '#bfe6e2'); if (t > 7.5) box(ctx, bx - 6, by - 14, 12, 22, 3, SEA); ctx.globalAlpha = a; }
@@ -331,7 +343,9 @@ const shots: Shot[] = [
       box(ctx, -214, -160, 428, 252, 10, '#120d1a'); box(ctx, -202, -148, 404, 228, 3, '#3f9a55'); for (let i = 0; i < 6; i += 2) box(ctx, -202 + i * 67, -148, 67, 228, 0, '#48a860'); ctx.strokeStyle = '#eafbe9'; ctx.lineWidth = 4; ctx.strokeRect(116, -92, 86, 116); ctx.strokeRect(164, -62, 38, 56); ctx.beginPath(); ctx.moveTo(0, -148); ctx.lineTo(0, 80); ctx.stroke();
       const last = GOALS.findLast((s) => t > s - 0.3); const k = last === undefined ? 0 : clamp01((t - last + 0.3) / 0.3); disc(ctx, lerp(40, 190, k), lerp(20, -34, k) - Math.sin(k * Math.PI) * 26, 8, '#ffffff');
       for (let i = 0; i < 9; i++) { const x = -150 + ((i * 47 + Math.sin(t * 1.3 + i) * 26) % 330); const y = -110 + (i % 4) * 44 + Math.cos(t + i) * 8; box(ctx, x, y, 10, 20, 4, i % 2 ? '#f7d23e' : '#2b2b33'); disc(ctx, x + 5, y - 5, 5, '#c08a60'); }
-      figure(ctx, String(GOALS.filter((s) => t > s).length), 0, 150, 62, MANGO);
+      figure(ctx, String(GOALS.filter((s) => t > s).length), -154, -96, 66, CREAM);
+      // A pale floor, so that dark trousers can be seen when somebody goes down.
+      box(ctx, -wide(v), 214, wide(v) * 2, 900, 0, '#8d74a4');
     },
     over: (ctx, t, a) => {
       ctx.globalAlpha = a; const sad = ramp(t, 2.8, 3.8);
@@ -342,7 +356,9 @@ const shots: Shot[] = [
         if (i === 0 || i === 3) person(ctx, { ...fan, near: [lerp(12, 5, own), lerp(-60, -90, own)], far: [lerp(14, 8, own), lerp(-60, -92, own)], nod: lerp(-0.1, 0.2, own) });
         else bystander(ctx, t, { ...fan, near: [lerp(12, 8, own), lerp(-60, -46, own)], far: [lerp(14, 6, own), lerp(-60, -46, own)], nod: lerp(-0.1, 0.16, own) }, i === 1 ? [['arms', 3.4, 7.8]] : [['watch', 5.6, 7.8]]);
       }
-      person(ctx, { ...LOOKS.mid, x: -128, y: 270, h: 408, face: 1, near: [12, -46], far: [10, -46], nod: lerp(-0.12, 0.12, ramp(t, 3, 5.8)), smile: -0.8, t });
+      // He starts as high as the price, and goes down one step with every goal, to his heels with his head in his hands.
+      const gone = GOALS.reduce((n, s) => n + ramp(t, s - 0.05, s + 0.15), 0) / GOALS.length; const drop = 32 * 0.95 * gone; const held = ramp(gone, 0.7, 1);
+      person(ctx, { ...LOOKS.mid, x: -128, y: 270, h: 408, face: 1, rise: 1 - 0.95 * gone, lean: lerp(-0.08, 0.34, gone), near: [lerp(lerp(24, 16, gone), 9, held), lerp(lerp(-104, -40 - drop, ramp(gone, 0, 0.6)), -86 + drop, held)], far: [lerp(lerp(22, 12, gone), 2, held), lerp(lerp(-50, -36, gone), -87 + drop, held)], nod: lerp(-0.16, 0.36, gone), sing: calls(t, 1.3, 3.2, 10), smile: lerp(1, -0.9, ramp(gone, 0, 0.35)), t });
     },
   },
   {
@@ -378,13 +394,15 @@ const shots: Shot[] = [
     glow: { x: 0, y: -170, r: 520, colour: '#fff6d6', a: 0.6 },
     line: (t, v) => price(v, -300, [3.6, 4.5, 5.4].map((s, i) => [-10 + i * 160, 38 * jump(t, s)] as const)),
     under: (ctx, t, a, v) => {
-      ctx.globalAlpha = a; ctx.fillStyle = '#4a5a86'; ctx.beginPath(); ctx.ellipse(0, 120, 690, 250, 0, Math.PI, TAU); ctx.fill(); ctx.fillStyle = '#5f709e'; for (let i = -9; i <= 9; i++) box(ctx, i * 66 - 13, -90 + (i * i) * 1.7, 26, 210, 2, '#36446e'); box(ctx, -wide(v), 116, wide(v) * 2, 98, 0, '#3a4670');
+      ctx.globalAlpha = a; ctx.fillStyle = '#4a5a86'; ctx.beginPath(); ctx.ellipse(0, 120, 690, 250, 0, Math.PI, TAU); ctx.fill(); ctx.fillStyle = '#5f709e'; for (let i = -9; i <= 9; i++) box(ctx, i * 66 - 13, -90 + (i * i) * 1.7, 26, 210, 2, '#36446e'); box(ctx, -wide(v), 116, wide(v) * 2, 98, 0, '#3a4670'); box(ctx, -wide(v), 214, wide(v) * 2, 900, 0, '#8791bd');
       const cheer = during(t, [6.2], 0.9); for (const x of [-430, -230, 230, 430]) { box(ctx, x - 5, -300, 10, 240, 0, '#2b3558'); box(ctx, x - 36, -322, 72, 30, 3, cheer > 0.4 ? '#ffffff' : '#ffeeb8'); ctx.fillStyle = clear('#fff3c9', 0.16 + cheer * 0.14); poly(ctx, [[x - 30, -294], [x + 30, -294], [x + 150, 0], [x - 150, 0]], ctx.fillStyle as string); }
     },
     over: (ctx, t, a) => {
       ctx.globalAlpha = a; const ears = ramp(t, 2.9, 3.3) * (1 - ramp(t, 5.7, 6.1));
-      person(ctx, { ...LOOKS.late, hair: '#7d716d', trim: CORAL, x: -270, y: 266, h: 404, face: 1, near: [lerp(20, 6, ears), lerp(-56, -88, ears)], far: [lerp(18, 8, ears), lerp(-50, -88, ears)], nod: 0, sing: calls(t, 1.5, 2.6, 8) + calls(t, 3, 5.6, 9), smile: 0.8, t });
-      const [gx, gy] = topOf(-270, 266, 404, 1); crown(ctx, gx, gy + 13, 74); for (let i = 0; i < 4; i++) crown(ctx, -372 + i * 5, 96 - i * 17, 60, 0.2);
+      // Huddled on his heels beside what nobody buys; then he has it, jumps up and dances it with his hands on his ears.
+      const huddle = 1 - ramp(t, 2.5, 2.9); const hop = ears * Math.abs(Math.sin((t - 2.9) * 5.2)) * 30; const shiver = huddle * Math.sin(t * 34) * 3;
+      person(ctx, { ...LOOKS.late, hair: '#7d716d', trim: CORAL, x: -270 + shiver, y: 266 - hop, h: 404, face: 1, rise: 1 - 0.9 * huddle, lean: 0.3 * huddle + Math.sin((t - 2.9) * 5.2) * 0.12 * ears, near: [lerp(lerp(20, 6, ears), 13, huddle), lerp(lerp(-56, -88, ears), -48, huddle)], far: [lerp(lerp(18, 8, ears), 11, huddle), lerp(lerp(-50, -88, ears), -46, huddle)], nod: 0.28 * huddle, sing: calls(t, 3, 5.6, 9), smile: lerp(0.8, -0.6, huddle), t });
+      const [gx, gy] = topOf(-270 + shiver, 266 - hop, 404, 1); crown(ctx, gx + huddle * 40, gy + 13 + huddle * 125, 74, huddle * 0.3); for (let i = 0; i < 4; i++) crown(ctx, -372 + i * 5, 96 - i * 17, 60, 0.2);
       for (const [i, s] of [3.6, 4.5, 5.4].entries()) {
         const x = -10 + i * 160; const h = 374 + [8, -12, 14][i]!; const who = extra([5, 1, 4][i]!); const cold = 1 - ramp(t, s, s + 0.3); const [cx, cy] = topOf(x, 264, h, -1);
         person(ctx, { ...who, robe: ['#4f8fc0', '#2f5f8a', '#6fa8cf'][i]!, trim: '#eaf3fa', bare: false, cut: 'trousers', legs: '#2a2f45', x, y: 264, h, face: -1, near: [lerp(12, 9, cold), lerp(-46, -62, cold)], far: [lerp(10, 11, cold), lerp(-44, -62, cold)], nod: lerp(-0.04, 0.12, cold), smile: lerp(1, -0.5, cold), t });
@@ -398,14 +416,17 @@ const shots: Shot[] = [
     sky: HALL, ground: '#2b1f38', groundY: 214, ink: MANGO, width: 8,
     // Each time he starts, his step comes up; each time it is knocked flat.
     line: (t, v) => { const up = Math.max(0, ...BANGS.map((s) => ramp(t, s - 0.75, s - 0.05) * (1 - ramp(t, s, s + 0.12)))); return price(v, -240, [[-390, 92 * up], [-190, -92 * up]]); },
-    under: (ctx, _, a, v) => { ctx.globalAlpha = a; hall(ctx, v, 214); saloon(ctx, 20, 182, 0.7, '#d9b04c'); },
+    under: (ctx, _, a, v) => { ctx.globalAlpha = a; hall(ctx, v, 214); saloon(ctx, 20, 182, 0.7, '#d9b04c'); box(ctx, -wide(v), 214, wide(v) * 2, 900, 0, '#8d74a4'); },
     over: (ctx, t, a) => {
       ctx.globalAlpha = a; const bang = during(t, BANGS, 0.12); const tries = Math.max(0, ...BANGS.map((s) => (t > s - 0.75 && t < s ? 1 : 0)));
+      // He comes up off his stool to say it, and the hammer drives him down like a nail.
+      const up = Math.max(0, ...BANGS.map((s) => ramp(t, s - 0.75, s - 0.2) * (1 - ramp(t, s, s + 0.14)))); const drop = 20 * (1 - up);
+      box(ctx, -330, 180, 82, 13, 4, '#8f7aa8'); for (const x of [-322, -264]) box(ctx, x, 192, 9, 76, 2, '#241a30');
       person(ctx, { hold: () => { hammer(ctx, 250, lerp(-190, 2, bang), lerp(-0.9, -1.52, bang), 0.8); }, ...LOOKS.sister, x: 340, y: 184, h: 392, face: -1, near: [lerp(13, 10, bang), lerp(-87, -45, bang)], far: [14, -58], nod: 0.02, smile: bang ? 0.2 : 0, t });
       stand(ctx, 340, 226, -1); 
       if (bang > 0.3) { ctx.strokeStyle = clear(CREAM, bang); ctx.lineWidth = 5; for (let i = 0; i < 5; i++) { const g = -0.35 - i * 0.6; ctx.beginPath(); ctx.moveTo(278 + Math.cos(g) * 66, 24 + Math.sin(g) * 54); ctx.lineTo(278 + Math.cos(g) * 96, 24 + Math.sin(g) * 80); ctx.stroke(); } }
       row(ctx, t, [{ x: -80, i: 6, does: [['yawn', 0.3, 1.9], ['count', 3, 5.2]] }, { x: 60, i: 3, does: [['whisper', 6.4, 8.6]] }, { x: 180, i: 8, does: [['fan', 0.4, 2.1], ['listen', 6.6, 8.6]] }], 246, 1, 336);
-      person(ctx, { ...LOOKS.late, x: -290, y: 268, h: 406, face: 1, near: [lerp(12, 22, tries), lerp(-46, -84, tries)], far: [10, -44], nod: tries ? -0.12 : 0.06, sing: tries ? 0.25 + 0.5 * Math.abs(Math.sin(t * 11)) : 0, smile: tries ? 1 : -0.6, t });
+      person(ctx, { ...LOOKS.late, x: -290, y: 268, h: 406, face: 1, rise: 1 - drop / 32, lean: lerp(0.2, -0.04, up), near: [lerp(18, 26, up), lerp(-24, -100, up)], far: [lerp(14, 20, up), lerp(-22, -52, up)], nod: lerp(0.24, -0.14, up), sing: tries ? 0.25 + 0.5 * Math.abs(Math.sin(t * 11)) : 0, smile: tries ? 1 : -0.6, t });
     },
   },
   {
@@ -450,7 +471,9 @@ const shots: Shot[] = [
       const splash = trip(t, [4.4, 6.6], [330, 400], 190, 11); const wet = ramp(t, 6, 6.8);
       ctx.save(); ctx.beginPath(); ctx.rect(-wide(v), -v.hh - MARGIN, wide(v) * 2, v.hh + MARGIN + lerp(400, 60, wet > 0 ? 1 : 0)); ctx.clip(); person(ctx, { ...LOOKS.granddaughter, x: splash.x, walk: splash.walk, going: splash.going, y: lerp(222, 76, ramp(t, 4.4, 6.6)), h: lerp(186, 150, ramp(t, 4.4, 6.6)), face: 1, near: [17, -62], far: [-6, -62], nod: -0.1, smile: 1, sing: calls(t, 6, 8.2, 5) * 0.7, t }); ctx.restore();
       if (wet > 0) for (let i = 0; i < 9; i++) { const q = (t * 1.3 + rand(i)) % 1; disc(ctx, splash.x + (rand(i + 4) - 0.5) * 110 * (0.4 + q), 58 - Math.sin(q * Math.PI) * 42, 5 * (1 - q) + 1, '#f2ffff'); }
-      person(ctx, { ...LOOKS.old, head: 'hat', cloth: MAUVE, x: go.x + drag * 10, walk: go.walk, going: go.going, y: 262, h: 396, face: 1, near: [12, -44], far: [8, -44], lean: -0.04 * drag, nod: lerp(0.16, -0.02, ramp(t, 5.4, 5.8)), smile: 0.7, t });
+      // The line drawn, he lets himself down on his side of it and watches.
+      const rest = ramp(t, 5.3, 6.3);
+      person(ctx, { ...LOOKS.old, head: 'hat', cloth: MAUVE, x: go.x + drag * 10, walk: go.walk, going: go.going, y: 262, h: 396, face: 1, rise: 1 - 0.96 * rest, near: [lerp(12, 24, rest), lerp(-44, -30, rest)], far: [lerp(8, 18, rest), lerp(-44, -26, rest)], lean: -0.04 * drag - 0.1 * rest, nod: lerp(0.16, -0.02, ramp(t, 5.4, 5.8)), smile: 0.7, t });
     },
   },
   {

@@ -212,6 +212,32 @@ button {
 #soaps i.top {
   color: #ffe500;
 }
+/* 番台になる */
+#ban {
+  grid-area: 1 / 2;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+#ban .btn {
+  min-height: 48px;
+  padding: 4px 16px;
+  font-size: 17px;
+  white-space: nowrap;
+}
+#ban .btn.quiet {
+  padding: 4px 8px;
+  font-size: 14px;
+}
+#drop:disabled {
+  opacity: 0.35;
+}
+#card .lead {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 700;
+}
 @media (max-width: 375px) {
   #foot {
     padding: 0 12px 4px;
@@ -590,7 +616,8 @@ button:focus-visible {
 #app.side #fell {
   font-size: 72px;
 }
-#app.side #soaps {
+#app.side #soaps,
+#app.side #ban {
   grid-area: 3 / 1;
 }
 #app.side #msg {
