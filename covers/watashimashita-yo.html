@@ -1,0 +1,40 @@
+<!-- 渡しましたよ: 黒土のグラウンドのホームベースが、口のあいた茶色い封筒になっている -->
+<style>
+body{background:#40332d}
+canvas{position:absolute;inset:0}
+</style>
+<canvas id="c" width="1200" height="1800" style="width:600px;height:900px"></canvas>
+<script>
+document.fonts.load('100px "Yusei Magic"','渡しましたよ').then(()=>{
+let k=11;const r=()=>(k=(k*16807)%2147483647)/2147483647;
+const c=document.getElementById('c').getContext('2d');c.scale(2,2);
+c.fillStyle='#40332d';c.fillRect(0,0,600,900);
+// とんぼをかけた黒土
+for(let i=0;i<70;i++){c.strokeStyle=`rgba(${r()>.5?'255,225,200':'0,0,0'},${.02+r()*.05})`;c.lineWidth=1+r()*4;const y=r()*900;c.beginPath();c.moveTo(-10,y);c.bezierCurveTo(180,y-40-r()*20,400,y-40-r()*20,610,y+r()*12);c.stroke()}
+for(let i=0;i<9000;i++){c.fillStyle=`rgba(${r()>.55?'214,180,150':'10,6,5'},${.1+r()*.3})`;const s=.5+r()*1.7;c.fillRect(r()*600,r()*900,s,s)}
+// 石灰。layer に描いてから、粒でけずる
+const chalk=(draw,a=.97)=>{const e=document.createElement('canvas');e.width=1200;e.height=1800;const g=e.getContext('2d');g.scale(2,2);g.fillStyle=g.strokeStyle='#fbf6ea';draw(g);g.globalCompositeOperation='destination-out';for(let i=0;i<15000;i++){g.fillStyle=`rgba(0,0,0,${.25+r()*.6})`;const s=.6+r()*2.100;g.fillRect(r()*600,r()*900,s,s)}c.globalAlpha=a;c.drawImage(e,0,0,600,900);c.globalAlpha=1};
+chalk(g=>{g.lineWidth=15;g.lineJoin='miter';
+  g.strokeRect(-150,392,232,600);g.strokeRect(518,392,232,600)});
+chalk(g=>{g.textAlign='center';g.textBaseline='middle';
+  g.font='400 188px "Yusei Magic"';g.fillText('渡し',306,122);
+  g.font='400 142px "Yusei Magic"';[...'ましたよ'].forEach((t,i)=>g.fillText(t,87+i*142,286))});
+// 封筒＝ホームベース。口（ふた）が下の三角
+const P=[[150,424],[450,424],[450,640],[300,800],[150,640]];
+const path=(q,d=0)=>{c.beginPath();q.forEach(([x,y])=>c.lineTo(x+d,y+d));c.closePath()};
+c.fillStyle='rgba(12,6,4,.55)';path(P,11);c.fill();
+c.fillStyle='#d79f5c';path(P);c.fill();
+// 中の暗がりと、内側の紙
+c.fillStyle='#e9bd80';path([[150,640],[450,640],[300,800]]);c.fill();
+c.fillStyle='#5d3516';path([[150,640],[450,640],[432,657],[168,657]]);c.fill();
+c.fillStyle='#d79f5c';path([[150,424],[450,424],[450,640],[300,648],[150,640]]);c.fill();
+c.save();path(P);c.clip();
+for(let i=0;i<1500;i++){c.strokeStyle=`rgba(${r()>.5?'255,226,170':'110,62,20'},${.07+r()*.17})`;c.lineWidth=.7;const x=150+r()*300,y=424+r()*376;c.beginPath();c.moveTo(x,y);c.lineTo(x+3+r()*9,y+(r()-.5)*2);c.stroke()}
+c.fillStyle='rgba(92,48,14,.28)';c.fillRect(292,424,16,220);
+c.strokeStyle='rgba(255,240,205,.7)';c.lineWidth=5;c.beginPath();c.moveTo(185,672);c.lineTo(300,790);c.lineTo(415,672);c.stroke();
+c.restore();
+c.strokeStyle='#7b4a1e';c.lineWidth=2.500;path(P);c.stroke();
+// かかった土
+for(let i=0;i<420;i++){const x=140+r()*320,y=424+Math.pow(r(),2.4)*380;c.fillStyle=`rgba(64,44,34,${.3+r()*.5})`;const s=.8+r()*2.600;c.fillRect(x,y,s,s)}
+});
+</script>

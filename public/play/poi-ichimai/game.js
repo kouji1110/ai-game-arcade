@@ -1,6 +1,6 @@
 import { said } from './diary.js';
 import { BRUSH, INK, P, PAPER, RED, STAMP, SUMI, WATER, arrow, bowl, burst, canvasOf, cracks, fish, newSheet, newWater, outline, poi as drawPoi, poiShade, prepare, tag, water } from './draw.js';
-import { KAMI, N, R, above, fishShare, fits, hint, isBig, kanji, note, open, scoop, seenBy, skin, step, stop, tip, uncle, weak } from './logic.js';
+import { KAMI, N, R, above, fits, hint, isBig, kanji, note, open, scoop, seenBy, skin, step, stop, tip, uncle, weak } from './logic.js';
 import { hush, sfx, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -769,7 +769,7 @@ function finish() {
     if (k === 'washi') save.best = Math.max(save.best, n);
     else save.others[k] = Math.max(save.others[k], n);
     keep();
-    ended = { n, better: better && !first, best: bestOf(k), share: fishShare(g), told: seenBy(g) ?? uncle(n) };
+    ended = { n, better: better && !first, best: bestOf(k), told: seenBy(g) ?? uncle(n) };
     const strip = (label, text, cls = '') => `<p class="${cls}">${label ? `<small>${label}</small>` : ''}${text}</p>`;
     // 夜店の短冊: 数、やぶった回数、おじさんの数、いちばん
     $('end').innerHTML = `<div class="strips">
@@ -858,8 +858,8 @@ function toDiary(kids, paint) {
 }
 function send() {
   if (parent === window) return;
-  const { n, share, told } = ended;
-  const text = `ポイ一枚 ${g.paper.kind === 'washi' ? '紙' : g.paper.kind === 'mushi' ? '虫食いの紙' : KAMI[g.paper.kind].name}1枚で、${n}匹${g.lost ? `（やぶいたのは${g.lost}回）` : '（一度もやぶらず）'}\n${n ? `紙の${share}％が金魚の形にぬれた\n` : ''}おじさん「${told}」`;
+  const { n, told } = ended;
+  const text = `ポイ一枚 ${g.paper.kind === 'washi' ? '紙' : g.paper.kind === 'mushi' ? '虫食いの紙' : KAMI[g.paper.kind].name}1枚で、${n}匹${g.lost ? `（穴を${g.lost}回あけながら）` : '（一度もやぶらず）'}\n金魚すくいのおじさん「${told}」`;
   let image;
   try {
     image = photo();

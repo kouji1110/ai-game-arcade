@@ -119,3 +119,15 @@ button:focus-visible { outline: 3px solid #14181a; outline-offset: 0; box-shadow
   .dish svg { width: 60px; height: 54px; }
 }
 @media (prefers-reduced-motion: reduce) { .flame, .glow, .flake, .steam, .gas { animation: none; } }
+
+/* はがれた砂時計 */
+.pad.is-many { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
+#know.is-hint { box-shadow: 0 0 0 4px var(--lit); }
+#card .if { margin-bottom: -8px; font-weight: 700; }
+#tools [hidden] { display: none; }
+.pick.is-box { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+#stove.is-cases { flex-wrap: wrap; align-content: center; gap: 6px; padding: 8px 10px; }
+#stove.is-cases p { width: 100%; font-size: 13px; text-align: center; }
+#stove.is-cases button { min-width: 44px; min-height: 44px; padding: 0 10px; border-radius: 10px; background: var(--paper); color: var(--ink); font: 400 21px/1 var(--yoru); }
+#stove.is-cases [aria-pressed='true'] { background: #43261a; color: #c9a888; text-decoration: line-through 3px; }
+.pad .is-off { opacity: 0.5; text-decoration: line-through; }

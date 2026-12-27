@@ -9,7 +9,7 @@ describe('うちの番付', () => {
   it('reads the number out of what each game really sends', () => {
     const said: Record<string, [string, number]> = {
       'poi-ichimai': ['ポイ一枚 紙1枚で、12匹（一度もやぶらず）', 12],
-      'juubyou-damatte': ['10秒だけ、だまってて\n6回数えて、ずれは合わせて4.21秒。\nいちばんつられた相手は「校長」（8.20秒）', 4.21],
+      'juubyou-damatte': ['横から話しかけられながら、頭の中で10秒を数えるゲーム。\n6回数えて、ずれは合わせて4.21秒。\nいちばんつられた相手は「校長」（8.20秒）', 4.21],
       'mochi-wo-kaesu': ['もちを返す係「おばあちゃん」\nもちが 44cm のびた（めざすのは 60cm）', 44],
       takoage: ['凧あげ 二日「ひつじ」 71点\n空に書いたら、絵になった', 71],
       'shikisha-kame': ['「指揮者がカメ」きらきら星 歌声88点\n40秒の演奏', 88],

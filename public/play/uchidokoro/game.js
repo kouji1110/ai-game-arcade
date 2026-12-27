@@ -162,10 +162,12 @@ function hitAll() {
 /* ---- 送る ---- */
 async function send() {
   const s = SIGNS[now];
-  const text = `「${s.kana}」に点を1つ打って、読みかたを${s.ways.length}つ見つけました。\n${s.ways.filter((w) => !w.right).slice(-1)[0].read}。\n打ちどころが悪かった貼り紙は、いま${countWrong(log)}枚。`;
+  const wrong = s.ways.filter((w) => !w.right).slice(-1)[0];
+  const rest = s.ways.length - 1;
+  const text = `「${wrong.read}」\n貼り紙の「${s.kana}」に、点を1つ打ったらこうなりました。\n${rest > 1 ? `ほかに${rest}通り読めます。` : '本当は、ちがう読みかたです。'}あなたなら、どこに打つ？`;
   const msg = { type: 'arcade:result', slug: 'uchidokoro', text };
   try {
-    msg.image = await photo(s, s.ways.filter((w) => !w.right).slice(-1)[0]);
+    msg.image = await photo(s, wrong);
   } catch {
     /* 絵が作れなくても、文は送れる */
   }

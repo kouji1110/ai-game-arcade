@@ -681,9 +681,6 @@ function arrive(g) {
 }
 
 /* ---- 終わりのことば ---- */
-export function fishShare(g) {
-  return Math.round((g.got.reduce((s, q) => s + q.cells, 0) / AREA) * 100);
-}
 /** 店のおじさんは、見ている。いちばん目立ったことを1つだけ言う。なければ null */
 export function seenBy(g) {
   const { got, scoops } = g;

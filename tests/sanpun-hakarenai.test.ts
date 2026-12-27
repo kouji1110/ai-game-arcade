@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EXTRA, LEVELS, extra } from '../public/play/sanpun-hakarenai/levels.js';
+import { BOXES, another } from '../public/play/sanpun-hakarenai/boxes.js';
+import { begin, look, plan, split, stay, turnAll } from '../public/play/sanpun-hakarenai/fuda.js';
 import { cold, done, flip, fresh, pass, solve, touch, until } from '../public/play/sanpun-hakarenai/logic.js';
 
 const walk = (lv: any, path: [string, number][]) => {
@@ -32,16 +34,30 @@ describe('3分が、はかれない', () => {
     expect(done(s)).toBe(true);
     expect(s.time).toBe(lv.best);
   });
-  it('tells the two unmarked glasses apart by what falls first', () => {
-    const quiz = LEVELS.find((l: any) => l.quiz)! as any;
-    const first = quiz.quiz.map((x: number) => {
-      let s = fresh({ glasses: [5, 8, x], dishes: [] });
-      for (const i of [0, 1, 2]) s = flip(s, i);
-      s = flip(pass(s, until(s)), 0);
-      s = flip(pass(s, until(s)), 0);
-      return s.u[0].top[0] < s.u[1].top[0];
-    });
-    expect(first).toEqual([true, false]);
+  const boxes = [LEVELS.find((l: any) => l.quiz), ...BOXES] as any[];
+  it.each(boxes.map((q, i) => [i, q] as const))('box %i can be told for sure in `best` waits, never fewer, however it turns out', (_, q) => {
+    expect(plan(q)!.n).toBe(q.best);
+    expect(q.cases.flat()).not.toContain(3);
+    // ヒントのとおりに進むと、どの見え方でも best 回までに1つに決まる
+    const go = (all: any[], waits: number): void => {
+      if (all.length === 1) return expect(waits).toBeLessThanOrEqual(q.best);
+      split(plan(q, all)!.turns.reduce(turnAll, all)).forEach((g: any[]) => go(g, waits + 1));
+    };
+    go(begin(q), 0);
+  });
+  it('keeps as many cases as it can, and all of them have looked the same', () => {
+    const q = BOXES.find((b: any) => b.cases.length === 12)! as any;
+    const all = [0, 1, 2].reduce(turnAll, begin(q));
+    const left = stay(all);
+    expect(left.length).toBe(Math.max(...split(all).map((g: any[]) => g.length)));
+    expect(new Set(left.map((x: any) => look(x.s))).size).toBe(1);
+  });
+  it('finds another box every time, without a glass of 3 minutes', () => {
+    for (let n = 1; n < 40; n++) {
+      const q = another(n, plan) as any;
+      expect(q.best).toBeGreaterThanOrEqual(3);
+      expect([...q.cases.flat(), ...q.glasses.flat()]).not.toContain(3);
+    }
   });
   it('lets a dish go cold only when others are still on', () => {
     const lv = { glasses: [4], together: true, dishes: [{ min: 1 }, { min: 2 }] };

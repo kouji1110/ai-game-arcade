@@ -75,6 +75,7 @@ export const SHELVES: readonly StoryShelf[] = [
       { id: 'ii-soubetsukai', hook: '店は二か月前におさえる、と幹事は言う' },
       { id: 'ashi-ga-ugokanai', hook: '掃除機の地図に、壁の向こうがうつる' },
       { id: 'oishikatta-desu', hook: '食べていない煮物を毎週ほめている' },
+      { id: 'watashimashita-yo', hook: '足りない八千円。うちは、たしかに渡した' },
     ],
   },
   {

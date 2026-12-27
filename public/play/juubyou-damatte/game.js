@@ -222,7 +222,7 @@ function allTruth(time) {
   kept = { ...kept, all: was === null ? d : Math.min(was, d) };
   save(KEY, kept);
   try {
-    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `10秒だけ、だまってて\n10人いっぺんに話しかけられて、${(time / 100).toFixed(2)}秒で押しました。` }, location.origin);
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `頭の中で10秒を数えて押すゲーム。\n10人いっぺんに話しかけられて、${(time / 100).toFixed(2)}秒で押しました。` }, location.origin);
   } catch {
     /* ひとりで開いている */
   }
@@ -284,7 +284,7 @@ function end() {
 }
 async function post(total, worst, theirs) {
   const w = PEOPLE[ids[worst]].name;
-  const text = `10秒だけ、だまってて\n6回数えて、ずれは合わせて${show(total)}秒。${versus ? `友だちは${show(theirs)}秒。` : ''}\nいちばんつられた相手は「${w}」（${(times[worst] / 100).toFixed(2)}秒）`;
+  const text = `横から話しかけられながら、頭の中で10秒を数えるゲーム。\n6回数えて、ずれは合わせて${show(total)}秒。${versus ? `友だちは${show(theirs)}秒。` : ''}\nいちばんつられた相手は「${w}」（${(times[worst] / 100).toFixed(2)}秒）`;
   const msg = { type: 'arcade:result', slug: SLUG, text };
   try {
     msg.image = await photo(ids[worst], times[worst], total);

@@ -280,7 +280,7 @@ function kitchenLoud() {
   const dir = 'public/play/sanpun-hakarenai';
   const names = readFileSync(`${dir}/levels.js`, 'utf8').replace(/\/\*[\s\S]*?\*\/|(?:say|ok): (?:'.*?'|d\.hot.*$)|^export const FROM[\s\S]*?^};/gm, '');
   const heads = readFileSync(`${dir}/game.js`, 'utf8').match(/<h2[\s\S]*?<\/h2>|fail\(.*|say\(.*'(?:, true)?\)|textContent = .*/g).join('');
-  return [...new Set(`3分がはかれない台所へ行くもう1品つづき待つ何分か分かった次の人これのたのみ早い遅いさめちゃう年が明けのびたちがう0123456789、。！？・「」${((names + heads).match(/[\u3041-\u30ff\u4e00-\u9fff々！？]/g) ?? []).join('')}`)].sort().join('');
+  return [...new Set(`3分がはかれない台所へ行くもう1品つづき待つ通りから次砂時計箱残念何分か分かった次の人これのたのみ早い遅いさめちゃう年が明けのびたちがう0123456789、。！？・「」${((names + heads).match(/[\u3041-\u30ff\u4e00-\u9fff々！？]/g) ?? []).join('')}`)].sort().join('');
 }
 /** 10秒だけ、だまってて: what is said aloud, the answers to a press, headings and buttons; reasons and names are in the ordinary type. */
 function loudOnes() {
