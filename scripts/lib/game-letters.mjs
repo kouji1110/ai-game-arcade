@@ -116,6 +116,7 @@ export const GAME_LETTERS = [
   { slug: 'oyayubi', file: 'suuji', licence: 'hon', font: 'zen-antique', part: 'latin', weight: 400, more: '0123456789' },
   { slug: 'terebi', file: 'telop', font: 'rocknroll-one', weight: 400, more: said('terebi', ['index.html', 'game.js', 'words.js', 'draw.js', 'logic.js']) + '0123456789/NEWS。、？！…「」' },
   { slug: 'tape-no-hashi', file: 'hashi', font: 'dela-gothic-one', weight: 400, more: said('tape-no-hashi', ['index.html', 'game.js', 'scene.js']) + '.:+cm' + tapeUsers() },
+  { slug: 'aiaigasa', file: 'kasa', font: 'kaisei-opti', weight: 700, more: said('aiaigasa', ['index.html', 'game.js']) + umbrellaTalk() + '0123456789%。、？！…「」' },
   { slug: 'moto-wa', file: 'label', font: 'yusei-magic', weight: 400, more: tapeLabels() },
   { slug: 'uchidokoro', file: 'fude', font: 'yuji-boku', weight: 400, more: signsWithoutCommas().replace(/[一-龥]/g, '') },
   { slug: 'uchidokoro', file: 'fude-kanji', licence: 'fude', font: 'yuji-boku', weight: 400, more: signsWithoutCommas().replace(/[^一-龥]/g, '') },
@@ -301,6 +302,10 @@ function signsWithoutCommas() {
 function tapeUsers() {
   const js = readFileSync('public/play/tape-no-hashi/rolls.js', 'utf8');
   return [...js.matchAll(/before: '([^']*)'|^export const TIMES.*$|^export const titleOf.*$/gm)].map((m) => m[1] ?? m[0]).join('').replace(/[^\u3001-\u9fff]/g, '');
+}
+/** 左の肩だけ、ぬれている: who they are and what they say aloud; what stands on the card at the end is in the ordinary type. */
+function umbrellaTalk() {
+  return readFileSync('public/play/aiaigasa/walks.js', 'utf8').split('\n').filter((l) => /^    (id|talk|caught|sorry|afterCar|asked|found):/.test(l)).join('').replace(/[^\u3001-\u9fff！？…]/g, '');
 }
 /** もとはといえば: names of rooms and things, who blames whom, what it came from, buttons and headings; clues are in the ordinary type. */
 function tapeLabels() {

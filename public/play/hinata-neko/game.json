@@ -5,7 +5,7 @@
   "tags": ["puzzle", "brain-teaser", "endless", "touch"],
   "publishedAt": "2026-12-19T00:45:00+09:00",
   "aiTools": ["Claude Opus 5.5"],
-  "controls": "指・マウス：マスを1回押すと ×、もう1回で ねこ、もう1回で空。押したままなぞると × をまとめて付ける（× から始めると消す）。「もどす」「最初から」「ヒント」のボタンもある\nキーボード：矢印キー マスをえらぶ／Space × → ねこ → 空／X ×／Z もどす／R 最初から／H ヒント／S 日をまわす／M 音",
+  "controls": "指・マウス：マスを押すたびに × → ねこ → 空。なぞると × をまとめて付ける\nキーボード：矢印キー マスをえらぶ／Space × → ねこ → 空／X ×／Z もどす／R 最初から／H ヒント／S 日をまわす／M 音",
   "thumbnail": "thumbnail.jpg",
   "ogImage": "og.png",
   "aspectRatio": "9:16",

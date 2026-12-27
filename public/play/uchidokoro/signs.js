@@ -106,6 +106,33 @@ export const SIGNS = [
     near: { 2: '鼻と、嫁。となりにならべると、けんかになります。', 6: '花嫁、灰……。えんぎでもない所でした。' },
   },
   {
+    id: 'hanashi', kana: 'ここにはなしがある', from: '体育館のうら', wall: '#a8b46f',
+    ways: [
+      { at: [3], right: true, read: 'ここに、話がある', say: '来たのは、呼んだ人だけでした。', scene: 'hanashi', hint: '貼った人は、まじめな顔', icon: 'kuchi' },
+      { at: [4], read: 'ここには、梨がある', say: '話はありません。あまいです。', scene: 'nashi', hint: '木になる、まるいもの', icon: 'nashiA' },
+      { at: [5], read: 'ここに花、詩がある', say: '字あまりです。', scene: 'hanaShi', hint: '水をやるものと、読むもの', icon: 'hanaA' },
+    ],
+    near: { 6: '「ここには無し」。あるのか、ないのか。', 2: '「ここ」。場所だけは、よく分かりました。', 7: '「ある」。……何が？' },
+  },
+  {
+    id: 'hanete', kana: 'ここではねないでください', from: '旅館の大広間', wall: '#c98f7d',
+    ways: [
+      { at: [3], right: true, read: 'ここで、跳ねないでください', say: '枕が2つ、つぶれました。', scene: 'haneru', hint: '貼った人のつもり。ふとんの上の子ども', icon: 'bane' },
+      { at: [4], read: 'ここでは、寝ないでください', say: 'おこすと「寝てません」と言います。', scene: 'neru', hint: '目をつぶっている人', icon: 'guu' },
+      { at: [8], read: 'ここでは寝ないで、ください', say: '一晩ならんだ人の、注文でした。', scene: 'narabu', hint: 'さいごの4文字は、買う人の言葉', icon: 'saifu' },
+    ],
+    near: { 5: '「ここではね」。ないしょ話が、始まりそうです。', 2: '「ではねないでください」。では、のほうがえらそうです。', 7: '寝ない。言いきりました。' },
+  },
+  {
+    id: 'yasai', kana: 'きょうはにくやさいためます', from: '食堂の入口', wall: '#dfb04f',
+    ways: [
+      { at: [4, 6], right: true, read: '今日は、肉野菜炒めます', say: 'ごはん大盛り、ただです。', scene: 'itame', hint: 'お昼の、おすすめ', icon: 'nabe' },
+      { at: [7], read: '今日は肉屋、サイ炒めます', say: 'サイは、おふろだと思っています。', scene: 'sai', hint: '角のある、大きな生きもの', icon: 'saiA' },
+      { at: [9], read: '今日は肉野菜、貯めます', say: '冬のしたくです。', scene: 'tameru', hint: '食べないで、とっておく', icon: 'tana' },
+    ],
+    near: { 8: '「肉屋さ」。なまっている人がいます。', 3: '「はにくやさい」。はにくという野菜は、ありませんでした。', 11: '「肉野菜ため」。力をためて、終わりました。' },
+  },
+  {
     id: 'kaeshite', kana: 'わたしのとりかえしてください', from: '交番の前', wall: '#d6a06a',
     ways: [
       { at: [4], right: true, read: '私の、取り返してください', say: 'だんごです。相手はさるです。', scene: 'dango', hint: '取られた人が、おこっている', icon: 'dangoA' },

@@ -12,7 +12,7 @@
   "aiTools": [
     "Claude Opus 5.6"
   ],
-  "controls": "指・マウス：下の字を押すと、庭に落ちる（上へ引っぱると、好きな場所に置ける）。庭の字を引っぱって、ほかの字に重ねると、くっつく。庭の字を押すと、読みと「ばらす」「しまう」\nキーボード：下の列は Tab と 左右、Enter で庭へ。庭では 矢印で字をえらび、Enter で持ちあげて動かし、もう1度 Enter で置く。X ばらす／Delete しまう／M 音",
+  "controls": "指・マウス：下の字を押すと庭に落ちる。庭の字は、引っぱって重ねるとくっつく\nキーボード：下の列は Tab と 左右、Enter で庭へ。庭では 矢印で字をえらび、Enter で持ちあげて動かし、もう1度 Enter で置く。X ばらす／Delete しまう／M 音",
   "thumbnail": "thumbnail.jpg",
   "ogImage": "og.png",
   "aspectRatio": "4:3",

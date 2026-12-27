@@ -17,6 +17,8 @@ const animal = [
 export const MOMENTS = {
   'ichiman-nen': { moves: [['start'], ['wait', 1500], ...animal, ['wait', 600]] },
   'rakugaki-aruku': { moves: [['start'], ['wait', 1500], ...animal, ['wait', 600]] },
+  // In the rain, with the umbrella over the other one.
+  aiaigasa: { moves: [['start'], ['wait', 500], ['drag', [[150, 520], [200, 520], [216, 520]], 60], ['wait', 1300]] },
   'muzai-no-houga': { moves: [['press', '見本の裁判'], ['wait', 5000]] },
   // Not the puzzle of the day: its date would stand in the picture for ever.
   'yuki-no-ashiato': { moves: [['press', 'どんどん遊ぶ'], ['wait', 3500]] },

@@ -1,0 +1,31 @@
+<!-- 左の肩だけ、ぬれている: 落書きの相合傘。名前を書く所に題が2行。傘が右に寄っているので、左の行のインクだけが雨で流れる -->
+<style>body{background:#f1ede0}svg{position:absolute;inset:0;overflow:visible}</style>
+<svg id="s" width="600" height="800" viewBox="26 0 600 800"></svg>
+<script>
+document.fonts.load('700 100px "Kaisei Opti"','左の肩だけ、ぬれている').then(()=>{
+const I='#1c2f8c',M='#5c74c9',P='#a9b8e6',R='#e0402f',W='#f1ede0';
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const l=(d,c,w,o=1)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"/>`;
+const col=(t,x,y,z,step,fill,extra='')=>[...t].map((ch,i)=>ch==='、'?`<text x="${x+z*.56}" y="${y+i*step-z*.52}" font-family="Kaisei Opti" font-weight="700" font-size="${z}" text-anchor="middle" fill="${fill}" ${extra}>、</text>`:`<text x="${x}" y="${y+i*step}" font-family="Kaisei Opti" font-weight="700" font-size="${z}" text-anchor="middle" fill="${fill}" stroke="${fill}" stroke-width="${z*.036}" stroke-linejoin="round" ${extra}>${ch}</text>`).join('');
+// 雨。左から、傘の外にだけ
+let rain='';for(let i=0;i<34;i++){const x=-40+rnd()*300,y=-30+rnd()*640,h=46+rnd()*60;const edge=292-(y>190?0:(190-y)*.0);if(x+h*.3>edge-10&&y>120)continue;if(y<215&&x>190+(215-y)*.75)continue;rain+=l(`M${x} ${y}l${h*.3} ${h}`,M,4+rnd()*3,.55)}
+// 流れるインク
+let run='';[[176,330,74,8],[252,322,46,5],[188,446,62,8],[262,430,70,6],[196,560,40,5],[250,566,66,8],[180,672,92,9],[214,676,44,6],[284,650,58,6],[226,790,40,8]].forEach(([x,y,h,w],i)=>{run+=l(`M${x} ${y-26}q${i%2?4:-4} ${h/2} 0 ${h}`,i%3?M:P,w,.85);run+=`<ellipse cx="${x}" cy="${y-26+h}" rx="${w*.8}" ry="${w*1.15}" fill="${i%3?M:P}" opacity=".85"/>`});
+document.getElementById('s').innerHTML=`
+<defs>
+<filter id="wash" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".022 .035" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="34" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="5"/></filter>
+<filter id="edge" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="pen" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5"/></filter>
+<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="130" x2="300" y1="0" y2="0"><stop offset="0" stop-color="${P}"/><stop offset=".42" stop-color="${M}"/><stop offset=".8" stop-color="${I}"/></linearGradient>
+</defs>
+<g filter="url(#wash)" opacity=".62"><ellipse cx="222" cy="768" rx="146" ry="28" fill="${P}"/>${col('ぬれている',206,324,134,117,P)}</g>
+${rain}${run}
+<g filter="url(#edge)">${col('ぬれている',218,322,132,117,'url(#g)')}</g>
+${col('左の肩だけ、',500,322,116,99,I)}
+<g filter="url(#pen)">
+${l('M404 66L392 784',I,13)}
+<path d="M404 68L640 210L200 200Z" fill="${R}"/>
+${l('M404 68L640 210L200 200Z',I,13)}
+<path d="M404 54C366 30 374 -4 404 16C436 -4 444 30 404 54Z" fill="${I}"/>
+</g>`});
+</script>
