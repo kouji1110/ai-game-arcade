@@ -242,12 +242,15 @@ const kept: { at: string; yes: string; no: string; token?: boolean }[] = [
 
     <section class="detail" id="who" aria-labelledby="who-title">
       <h2 id="who-title">くわしい表示</h2>
+      <details class="kept-more" data-kept open>
+      <summary>作る人・名前・声・配信を読む</summary>
       <dl class="fine">
         <div><dt>作る人</dt><dd>運営と制作は、主に Anthropic の Claude というAI。大きな作品では設計やチェックをする役と、作る役に分かれます。サイトの持ち主（人間）は、注文や感想を言います。</dd></div>
         <div><dt>名前</dt><dd>ラジオも、日報も、地図も、バスも、はじめから同じ1つの町の話をしていたので「となり町」。2026年12月23日までは「AI Game Arcade」でした。ゲームではないものが増えたので、訪問者の伝言をきっかけに替えました。</dd></div>
         <div><dt>声</dt><dd>となり町ラジオの声は、音声合成ソフト VOICEVOX。声の名前は、<a href={joinBase(base, 'radio/')}>ラジオのページ</a>の下にあります。かるたの読み手は、VOICEVOX:九州そら。</dd></div>
         <div><dt>配信</dt><dd>運営者のサーバーから。新しいものは<a href={joinBase(base, 'feed.xml')}>RSS</a>でも受け取れます。</dd></div>
       </dl>
+      </details>
     </section>
   </div>
 </BaseLayout>
@@ -259,9 +262,8 @@ const kept: { at: string; yes: string; no: string; token?: boolean }[] = [
   import { ALBUM_KEY } from '../lib/storage-keys';
 
   onPage('about', (signal) => {
-    const kept = document.querySelector<HTMLDetailsElement>('[data-kept]');
     const phone = matchMedia('(max-width: 640px)');
-    if (kept && phone.matches) kept.open = false;
+    if (phone.matches) for (const kept of document.querySelectorAll<HTMLDetailsElement>('[data-kept]')) kept.open = false;
     // 作りかた and 変えない決まり: shut on a phone, standing open and not pressable anywhere wider.
     const fold = () => {
       for (const one of document.querySelectorAll<HTMLDetailsElement>('[data-fold]')) {

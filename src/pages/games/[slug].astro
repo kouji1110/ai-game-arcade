@@ -1,5 +1,5 @@
 ---
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { controlRows, keyPieces } from '../../lib/controls';
 import { OWN_SCREEN, forKeys, sheetIn } from '../../lib/game-sheet';
 import { eventOf } from '../../lib/banzuke';
@@ -45,6 +45,8 @@ const ogImage = shareFile ? thumbnailPath(base, game.id, shareFile) : undefined;
 // og.png has the title printed on it, which the card already shows.
 const cardFile = thumbnail ?? shareFile;
 const poster = pic(thumbnailPath(base, game.id, 'poster.jpg'), 390);
+// The game on a phone, being played (scripts/play-shots.mjs); 585×1080.
+const shot = existsSync(`public/play/${game.id}/play.jpg`) ? pic(thumbnailPath(base, game.id, 'play.jpg'), 150, 250) : undefined;
 const wall = sheetIn(readFileSync(`public/play/${game.id}/index.html`, 'utf8')) ?? OWN_SCREEN[game.id];
 const first = firstSentence(description);
 // 「夜の団地。」 alone says too little to stand large.
@@ -133,6 +135,8 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       <button type="button" id="card-btn" class="card-btn" data-img={cardImage} hidden>画像にする</button>
       <span id="share-note" class="share-note" role="status"></span>
       <span id="share-preview" class="share-preview" hidden></span>
+      {/* Shown on a phone when a round is over and the game was closed. */}
+      <button type="button" id="again-btn" class="again-btn" hidden>つづけて遊ぶ</button>
       <a class="btn btn-quiet" data-to-gougai data-title={title} href={joinBase(base, 'shinbun/gougai/')} hidden>記録を号外にする</a>
       {eventOf(game.id) && <a class="btn btn-quiet" href={joinBase(base, 'games/banzuke/')}>家族とスマホ1台で勝負する</a>}
       <button type="button" id="fullscreen-btn">全画面で遊ぶ</button>
@@ -163,6 +167,11 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       {more && <p>{more}</p>}
     </div>
     <div class="game-how">
+      {shot && (
+        <a class="game-shot" href={src} data-play-shot aria-label="遊ぶ">
+          <img {...shot} alt="" width="585" height="1080" loading="lazy" decoding="async" />
+        </a>
+      )}
       <h2>操作</h2>
       {controlRows(controls).map((row) => (
         <div class:list={['game-row', forKeys(row) && 'is-keys', (row.label === 'キーボード' || row.label === 'その他') && 'has-caps', row.items.some((i) => i.length > 48) && 'is-long']}>
@@ -687,6 +696,8 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       const picks = document.querySelector('.next-picks');
       const head = document.querySelector('.game-head');
       if (picks && head && head.nextElementSibling !== picks) head.after(picks);
+      const again = document.getElementById('again-btn');
+      if (again) again.hidden = !touchMode.matches;
       document.querySelector('.game-title')?.after(...document.querySelectorAll('[data-day-line], [data-day-week], [data-album-line]'));
       if (touchMode.matches && tomo.dare && tomo.root) document.querySelector('.game-title')?.after(tomo.root);
     };
@@ -801,7 +812,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       }
       const label = cover?.querySelector('[data-play-label]');
       if (label) label.textContent = 'つづきを遊ぶ';
-      iframe?.focus({ preventScroll: true });
+      iframe?.contentWindow?.focus();
     };
     // A link that carries something for the game (#…, e.g. a friend's egg): load it now, so that
     // it can say on the cover what came before 「遊ぶ」 is pressed.
@@ -815,6 +826,16 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       event.preventDefault();
       openGame();
     });
+    // The picture of the game being played leads into it: over the screen on a phone, up to the frame on a computer.
+    document.querySelector('[data-play-shot]')?.addEventListener('click', (event) => {
+      event.preventDefault();
+      if (touchMode.matches) openGame();
+      else {
+        scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+        iframe?.contentWindow?.focus();
+      }
+    });
+    document.getElementById('again-btn')?.addEventListener('click', () => openGame());
     document.getElementById('play-close')?.addEventListener('click', () => closeGame());
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && !closeSheet()) closeGame();
@@ -885,7 +906,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       handedOver = true;
       iframe?.contentWindow?.focus();
       // Without preventScroll the browser scrolls the page to the frame it is focusing.
-      iframe?.focus({ preventScroll: true });
+      iframe?.contentWindow?.focus();
     };
     const wireGame = () => {
       const win = iframe?.contentWindow;

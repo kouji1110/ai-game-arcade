@@ -1,0 +1,25 @@
+/**
+ * How to get to the moment of a game that is photographed for its page (scripts/play-shots.mjs has the list of moves).
+ * A game without a line here is started with its largest button and photographed three and a half seconds later: most
+ * games show their first move by themselves then, and that is the picture wanted.
+ * null: no picture (every picture would tell too much).
+ */
+const ring = (x, y, rx, ry, from = 0) => Array.from({ length: 25 }, (_, i) => [x + rx * Math.cos(from + (i * Math.PI) / 12), y + ry * Math.sin(from + (i * Math.PI) / 12)]);
+/** A body on two legs, with an eye and a tail, as somebody draws it. */
+const animal = [
+  ['drag', ring(190, 160, 78, 52), 24],
+  ['drag', [[150, 206], [146, 290], [126, 292]], 120],
+  ['drag', [[226, 206], [232, 290], [212, 292]], 120],
+  ['drag', [[266, 146], [300, 118], [312, 88]], 120],
+  ['drag', ring(150, 142, 5, 5), 12],
+];
+
+export const MOMENTS = {
+  'ichiman-nen': { moves: [['start'], ['wait', 1500], ...animal, ['wait', 600]] },
+  'rakugaki-aruku': { moves: [['start'], ['wait', 1500], ...animal, ['wait', 600]] },
+  'muzai-no-houga': { moves: [['press', '見本の裁判'], ['wait', 5000]] },
+  // Not the puzzle of the day: its date would stand in the picture for ever.
+  'yuki-no-ashiato': { moves: [['press', 'どんどん遊ぶ'], ['wait', 3500]] },
+  // The page itself is the riddle: whoever opens it is to know nothing.
+  tojinaide: null,
+};

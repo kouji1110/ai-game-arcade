@@ -1,6 +1,7 @@
 /** Which pictures of the site are sent small, and in which widths (in pixels). First match wins. Used by scripts/pics.mjs. */
 export const PIC_KINDS = [
   [/^play\/[a-z0-9-]+\/poster\.jpg$/, [160, 240, 480, 800]],
+  [/^play\/[a-z0-9-]+\/play\.jpg$/, [320, 585]],
   [/^play\/[a-z0-9-]+\/thumbnail\.(jpg|png|webp)$/, [240, 480, 800, 1280]],
   [/^lives\/[a-z0-9-]+\.jpg$/, [240, 360, 800]],
   [/^covers\/[a-z0-9-]+\.jpg$/, [160, 240, 480]],

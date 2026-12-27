@@ -46,6 +46,11 @@
     color 0.15s;
 }
 
+.player-actions .again-btn {
+  background: var(--surface);
+  color: var(--text);
+}
+
 .player-actions .fav-btn {
   padding: 0 18px 0 14px;
   background: var(--surface);
@@ -99,8 +104,8 @@
   --muted: var(--text);
   --line: color-mix(in srgb, var(--text) 24%, transparent);
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: 40px clamp(40px, 7vw, 112px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 40px clamp(40px, 6vw, 96px);
   align-items: start;
   margin-inline: calc(50% - 50vw);
   padding: clamp(36px, 5vw, 72px) max(16px, calc(50vw - 50%)) clamp(28px, 3vw, 40px);
@@ -123,6 +128,31 @@
   letter-spacing: -0.02em;
   word-break: auto-phrase;
   --ph: 1;
+}
+
+/* The words flow beside the picture and, when there are many, on under it. */
+.game-how {
+  display: flow-root;
+}
+
+.game-shot {
+  float: left;
+  width: clamp(150px, 20vw, 250px);
+  margin: 0 clamp(18px, 2.4vw, 32px) 14px 0;
+  overflow: hidden;
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.game-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.game-shot:active {
+  scale: 0.98;
 }
 
 .game-how h2 {
@@ -271,6 +301,20 @@
   .game-info {
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;
+  }
+
+  /* What it is in one line, then how it looks and is played; the paragraph afterwards. */
+  .game-what {
+    display: contents;
+  }
+
+  .game-what .game-lead {
+    order: -2;
+    margin: 0;
+  }
+
+  .game-how {
+    order: -1;
   }
 }
 
@@ -424,6 +468,40 @@ html .game-head + .next-picks {
   .game-head :is(.day-line, .day-week, .album-line) {
     order: 0;
   }
+
+  /* Two rows: what goes to a friend, then the small things. */
+  .game-head:has(+ .next-picks) .player-actions :is(button, a.btn) {
+    padding-inline: 13px;
+  }
+
+  .game-head:has(+ .next-picks) .player-actions .card-btn {
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  .game-head:has(+ .next-picks) .player-actions .share-note:not(:empty) {
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .game-head:has(+ .next-picks) .again-btn {
+    margin-left: 0;
+  }
+
+  .game-head:has(+ .next-picks) .fav-btn {
+    width: 44px;
+    padding: 0 !important;
+    justify-content: center;
+  }
+
+  .game-head:has(+ .next-picks) .fav-btn [data-fav-label] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 /* The smallest phones: the star alone, so that 「遊ぶ」 stays on the first screen. The button keeps its name for screen readers. */
@@ -447,6 +525,7 @@ html .game-head + .next-picks {
 /* The record under the title of a game's own page (its look: records.css). */
 .record-detail {
   margin-left: auto;
+  background: var(--surface);
   padding: 8px 16px;
   font-size: var(--fs-sm);
 }

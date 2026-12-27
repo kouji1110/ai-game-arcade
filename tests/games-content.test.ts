@@ -6,6 +6,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
+import { MOMENTS } from '../scripts/lib/play-moments.mjs';
 import { gameSchema, isValidSlug } from '../src/lib/game-schema';
 
 const PLAY_DIR = join(import.meta.dirname, '../public/play');
@@ -39,6 +40,11 @@ describe.each(gameDirs)('game "%s"', (slug) => {
     if (JSON.parse(readFileSync(join(dir, 'game.json'), 'utf8')).draft) return;
     expect(existsSync(join(dir, 'poster.jpg'))).toBe(true);
     expect(existsSync(join(import.meta.dirname, '../posters', `${slug}.html`)), `posters/${slug}.html`).toBe(true);
+  });
+
+  it('has a picture of itself being played, for its page (scripts/play-shots.mjs)', () => {
+    if (JSON.parse(readFileSync(join(dir, 'game.json'), 'utf8')).draft) return;
+    expect(existsSync(join(dir, 'play.jpg'))).toBe((MOMENTS as Record<string, unknown>)[slug] !== null);
   });
 
   it('shows a picture of the game in 次はこれ, not its share card', async () => {
