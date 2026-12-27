@@ -46,5 +46,7 @@ describe('立ち読み', () => {
       for (const piece of pieces.filter((x) => !x.endsWith('、'))) expect(piece.replace(/[\s、。？！「」]/g, '').length, `${piece} in ${line}`).toBeGreaterThan(2);
     }
     expect(columnPieces('うちの寺の除夜の鐘には数える係がいる。').at(-1)).toBe('係がいる。');
+    // Nor may a piece longer than the column spill its last letter or its 」.
+    for (const line of OPENINGS.flatMap((o) => o.lines)) for (const piece of columnPieces(line)) expect(piece.replace(/[、。]$/, '').length, piece).toBeLessThanOrEqual(12);
   });
 });

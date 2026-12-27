@@ -1,0 +1,21 @@
+import { lerp, ramp, type Close } from './engine';
+import { closeup, fill, near, profile } from './closeup';
+import { DAY, DEEP, FERN, LAMP, LEAF, LOOKS, MOSS, SNOW, sparks } from './thu-props';
+import { box } from './kit';
+
+/** The faces of Thu's film: who waits, and what shows in the face meanwhile. */
+export const THU_FACES: Readonly<Record<string, readonly Close[]>> = {
+  // She looks from one to the other, as at a game of table tennis.
+  market: [{ from: 4, to: 6.4, draw: (ctx, t, k, v) => { fill(ctx, v, LEAF); const g = Math.sin((t - 4) * 4.4) > 0 ? 0.9 : -0.9; closeup(ctx, { ...LOOKS.child, x: 0, y: 20, s: near(k, 1.75, 1.88), grown: 0.05, gaze: [g, -0.3], turn: g * 0.12, smile: 0, t }); } }],
+  ask: [{ from: 4.5, to: 6.6, draw: (ctx, t, k, v) => { fill(ctx, v, MOSS); profile(ctx, { ...LOOKS.thu, x: -60, y: 0, s: near(k, 2.05, 2.2), eye: 0.5, tip: 0.2, worry: 0.6, sing: t > 5.7 && t < 6.1 ? 0.16 : 0, t }); sparks(ctx, Math.min(300, v.hw * 0.6), 260, 190, t); } }],
+  // He has already gone down once.
+  factory: [{ from: 6.9, to: 8.7, draw: (ctx, t, k, v) => { fill(ctx, v, FERN); const glance = ramp(t, 7.6, 7.8); profile(ctx, { ...LOOKS.thu, x: -40, y: 0, s: near(k, 2.05, 2.2), eye: lerp(0.7, 0, glance), aside: glance, smile: 0.1 + glance * 0.5, tip: 0.1, t }); } }],
+  crane: [{ from: 4.3, to: 5.9, draw: (ctx, t, k, v) => { fill(ctx, v, LEAF); profile(ctx, { ...LOOKS.paOld, x: -40, y: 20, s: near(k, 2, 2.12), eye: -0.8, tip: -0.5, worry: 0.7, sing: 0.3 + 0.6 * Math.abs(Math.sin(t * 10)), t }); } }],
+  phone: [{ from: 5.2, to: 7.6, draw: (ctx, t, k, v) => { fill(ctx, v, SNOW); closeup(ctx, { ...LOOKS.koga, x: 0, y: 10, s: near(k, 1.85, 2), call: 1, gaze: [lerp(-0.2, -0.7, ramp(t, 6, 6.4)), 0.7], worry: 0.7, tip: 0.2, smile: -0.2, sing: t > 6.9 && t < 7.2 ? 0.14 : 0, t }); } }],
+  // The machine in his ear has told him everything.
+  pay: [{ from: 4.9, to: 7.3, draw: (ctx, t, k, v) => { fill(ctx, v, LEAF); const g = t < 5.6 ? 0 : t < 6.4 ? -0.95 : 0.9; closeup(ctx, { ...LOOKS.koga, x: 0, y: 10, s: near(k, 1.85, 1.98), gaze: [g, t < 5.6 ? 0.4 : 0.1], worry: 0.8, smile: -0.1, t }); box(ctx, 142, 6, 30, 46, 12, DEEP); box(ctx, 150, 14, 13, 13, 6, Math.floor(t * 3) % 2 ? LAMP : LEAF); } }],
+  backs: [{ from: 5.5, to: 7.3, draw: (ctx, t, k, v) => { fill(ctx, v, FERN); const slim = v.hw < v.hh; profile(ctx, { ...LOOKS.kogaOld, x: slim ? 120 : 250, y: slim ? -210 : -30, s: near(k, 1.65, 1.72), shut: t > 6.3 && t < 6.7 ? 0 : 1, eye: 0, aside: 1, worry: 0.6, t }); profile(ctx, { ...LOOKS.maOld, x: slim ? -90 : -250, y: slim ? 150 : 20, s: near(k, 1.8, 1.9), shut: 1, smile: 0.1, sing: t > 6.6 && t < 7 ? 0.2 : 0, t }); } }],
+  low: [{ from: 2.9, to: 4.8, draw: (ctx, t, k, v) => { fill(ctx, v, DAY); profile(ctx, { ...LOOKS.kogaOld, x: -50, y: 20, s: near(k, 1.95, 2.08), eye: -0.8, tip: -0.4, smile: lerp(0.1, 0.8, ramp(t, 4, 4.4)), sing: t < 3.6 ? 0.3 : 0, aside: ramp(t, 4.1, 4.3), t }); } }],
+  aisle: [{ from: 8.8, to: 10.8, draw: (ctx, t, k, v) => { fill(ctx, v, MOSS); closeup(ctx, { ...LOOKS.old, x: 0, y: 10, s: near(k, 1.9, 2.02), gaze: [lerp(0.9, 0, ramp(t, 9.8, 10.1)), lerp(0.5, 0.2, ramp(t, 9.8, 10.1))], turn: 0.2, worry: 0.5, smile: 0.1, t }); } }],
+  end: [{ from: 5.6, to: 7.8, draw: (ctx, t, k, v) => { fill(ctx, v, FERN); closeup(ctx, { ...LOOKS.rin, x: 0, y: 10, s: near(k, 1.85, 1.98), gaze: [Math.sin(t * 6.1) * 0.35 * (1 - k), 0.25], worry: 0.4, smile: k * 0.3, t }); } }],
+};

@@ -156,7 +156,7 @@
 
 .film-card strong {
   font-family: var(--display);
-  font-size: clamp(26px, 8cqh, 76px);
+  font-size: min(clamp(26px, 8cqh, 76px), 8.4cqw);
   font-weight: 800;
   line-height: 1.2;
 }

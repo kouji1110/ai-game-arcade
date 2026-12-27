@@ -75,6 +75,7 @@ export const INKS: Readonly<Record<string, Inks>> = {
   'wagih-nassar': { light: '#cb5a7a', dark: '#6a1f36' },
   'edna-piercey': { light: '#8580d8', dark: '#36346f' },
   // Green as on his cover; the lake, the sheet and the sea are printed from the blue block.
+  'nguyen-thi-thu': { light: '#7d9905', dark: '#3f4d06' },
   'toribio-condori': { light: '#429b3c', dark: '#1f4c8a', warm: 0.14 },
 };
 

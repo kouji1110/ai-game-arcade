@@ -3,6 +3,7 @@ import { clock, filmLength } from './film/engine';
 
 /** What 「映画」 (/eiga/) says of a film: who it is, in one line that somebody who knows nobody can follow. */
 const SAY: Readonly<Record<string, string>> = {
+  'nguyen-thi-thu': '値段を先に言わない人の話。黙って手を動かし、向こうが言うまで待つ。母にならった。',
   'toribio-condori': '「待って」と言われたら、本当に待つ人の話。海のない国で、海を一口だけ買う。',
   'edna-piercey': '家ごと海をわたって、後ろむきに着いた人の話。言葉はほとんど出ません。',
   'wagih-nassar': '映画に顔を出したい人の話。やっと映った顔は、壁にかかった死んだ夫の写真だった。',

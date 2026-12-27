@@ -1,12 +1,13 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { byMinutes } from '../lib/game-index';
-import { gamePath } from '../lib/paths';
+import { gamePath, joinBase } from '../lib/paths';
+import { pic } from '../lib/pic';
 
 /**
- * All games once more without a picture: a title and one sentence each, sorted by how long one round takes. Beside the
- * wall of posters, for whoever would rather read what a game is than guess it (four of six reviewers, 2026-12-27).
- * On a phone one length is open at a time; on a computer all of them stand open.
+ * All games once more in words: a title and one sentence each, sorted by how long one round takes. Beside the wall of
+ * posters, for whoever would rather read what a game is than guess it (four of six reviewers, 2026-12-27). One length
+ * is open at a time: with all five open the page had 3.6 windows of small grey print on a computer.
  */
 interface Props {
   games: CollectionEntry<'games'>[];
@@ -30,11 +31,14 @@ const groups = byMinutes(Astro.props.games.map((g) => ({ id: g.id, title: g.data
             {g.games.map((game) => (
               <li data-gi-game={game.id}>
                 <a href={gamePath(base, game.id)}>
-                  <strong>{game.title}</strong>
-                  <span>
-                    {game.say}
-                    {game.players && <em>{game.players[0]}〜{game.players[1]}人で</em>}
-                  </span>
+                  <img class="gi-pic" {...pic(joinBase(base, `play/${game.id}/poster.jpg`), 54, 54)} alt="" loading="lazy" decoding="async" />
+                  <div>
+                    <strong>{game.title}</strong>
+                    <span>
+                      {game.say}
+                      {game.players && <em>{game.players[0]}〜{game.players[1]}人で</em>}
+                    </span>
+                  </div>
                 </a>
               </li>
             ))}
@@ -48,24 +52,26 @@ const groups = byMinutes(Astro.props.games.map((g) => ({ id: g.id, title: g.data
 <script>
   import { onPage } from '../lib/page-life';
 
-  // On a wide window every length stands open and nothing folds; `name` allows only one, so it goes away there.
+  // One length is open at a time (`name`). On a wide window they stand side by side as large buttons, and one of them is always open.
   onPage('game-index', (signal) => {
     const all = [...document.querySelectorAll<HTMLDetailsElement>('[data-gi]')];
     if (!all.length) return;
     const wide = matchMedia('(min-width: 900px)');
-    const set = () => {
-      for (const d of all) {
-        if (wide.matches) d.removeAttribute('name');
-        else d.setAttribute('name', 'gi');
-        d.open = wide.matches;
-        const head = d.querySelector('summary')!;
-        if (wide.matches) head.tabIndex = -1;
-        else head.removeAttribute('tabindex');
+    const some = () => {
+      if (wide.matches && !all.some((d) => d.open && !d.hidden)) {
+        const first = all.find((d) => !d.hidden);
+        if (first) first.open = true;
       }
     };
-    set();
-    wide.addEventListener('change', set, { signal });
-    for (const d of all) d.querySelector('summary')!.addEventListener('click', (e) => wide.matches && e.preventDefault(), { signal });
+    some();
+    wide.addEventListener('change', some, { signal });
+    // The filter over the wall hides a length that has no game left (GameFilter.astro).
+    const seen = new MutationObserver(some);
+    for (const d of all) {
+      seen.observe(d, { attributes: true, attributeFilter: ['hidden'] });
+      d.querySelector('summary')!.addEventListener('click', (e) => wide.matches && d.open && e.preventDefault(), { signal });
+    }
+    signal.addEventListener('abort', () => seen.disconnect());
   });
 </script>
 
@@ -153,39 +159,76 @@ const groups = byMinutes(Astro.props.games.map((g) => ({ id: g.id, title: g.data
       text-underline-offset: 4px;
     }
   }
-  @media (min-width: 900px) {
-    details {
-      display: grid;
-      grid-template-columns: 190px 1fr;
-      gap: 0 24px;
-      padding-top: 6px;
+  .gi-pic {
+    display: none;
+  }
+  /* A browser that cannot place the inside of a <details> keeps the list that folds. */
+  @supports selector(::details-content) {
+    @media (min-width: 900px) {
+      .gi-groups {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-rows: auto auto;
+        gap: 0 8px;
+      }
+      details {
+        display: contents;
+      }
+      summary {
+        grid-row: 1;
+        flex-direction: column;
+        gap: 0;
+        padding: 18px 20px 16px;
+        border-radius: var(--r-lg);
+        background: var(--surface);
+      }
+      summary b {
+        font-family: var(--display);
+        font-size: var(--fs-2xl);
+        font-weight: 800;
+        line-height: 1.2;
+      }
+      summary::after,
+      details[open] > summary::after {
+        content: none;
+      }
+      details[open] > summary {
+        border-radius: var(--r-lg) var(--r-lg) 0 0;
+        background: var(--surface-2);
+      }
+      details::details-content {
+        grid-row: 2;
+        grid-column: 1 / -1;
+      }
+      details:not([open])::details-content {
+        display: none;
+      }
+      ul {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 4px 24px;
+        padding: 20px;
+        border-radius: 0 0 var(--r-lg) var(--r-lg);
+        background: var(--surface-2);
+      }
+      li a {
+        display: grid;
+        grid-template-columns: 54px 1fr;
+        gap: 14px;
+        align-items: center;
+      }
+      .gi-pic {
+        display: block;
+        width: 54px;
+        height: 72px;
+        border-radius: 6px;
+        object-fit: cover;
+      }
     }
-    details::details-content {
-      display: contents;
-    }
-    summary {
-      flex-direction: column;
-      gap: 0;
-      cursor: default;
-    }
-    summary b {
-      font-family: var(--display);
-      font-size: var(--fs-2xl);
-      font-weight: 800;
-      line-height: 1.2;
-    }
-    summary::after,
-    details[open] > summary::after {
-      content: none;
-    }
-    ul {
-      grid-column: 2;
-      columns: 2;
-      column-gap: 40px;
-      padding: 6px 0 28px;
-    }
-    li {
-      break-inside: avoid;
+    @media (hover: hover) and (min-width: 900px) {
+      summary:hover {
+        background: var(--surface-2);
+      }
     }
   }
 </style>

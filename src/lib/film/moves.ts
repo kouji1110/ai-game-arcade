@@ -254,5 +254,30 @@ export const MINJUN_ENTER: Readonly<Record<string, Pt>> = { born: ABOVE, depths:
 export const EDNA_ENTER: Readonly<Record<string, Pt>> = { cloth: BELOW, vote: ABOVE, rock: BELOW, sack: ABOVE, back: ABOVE, last: BELOW, books: ABOVE, moss: BELOW, turn: STAYS, out: STAYS };
 export const TORIBIO_ENTER: Readonly<Record<string, Pt>> = { play: ABOVE, leave: BELOW, sew: ABOVE, sea: BELOW, seam: ABOVE, corridor: BELOW, again: STAYS, chair: BELOW, waves: BELOW, night: STAYS, end: ABOVE };
 
+/** Thu's: near when somebody waits, far when it is a joke for the whole shop. */
+export const THU_MOVES: Readonly<Record<string, readonly Stop[]>> = {
+  title: [[2, -30, 0, 1.12], [5.6, 0, 0, 1.03]],
+  market: [[2.4, 0, 0, 1.03], [6.6, -20, -10, 1.16], [8.8, 0, 0, 1.03]],
+  fish: [[2, -140, 20, 1.25], [6.4, 0, 0, 1.03]],
+  scale: [[2, 60, 0, 1.12], [5.4, 0, 0, 1.03]],
+  ask: [[2.2, 0, 0, 1.03], [7.8, -40, 0, 1.12]],
+  stall: [[2, 0, 0, 1.03], [6.6, 90, 0, 1.12]],
+  factory: [[2.4, 0, 0, 1.03], [9, 0, 0, 1.14]],
+  keys: [[2.8, -190, 0, 1.3], [5.2, 60, -20, 1.12], [8, 30, -30, 1.03]],
+  boat: [[2, 0, 0, 1.12], [6, 0, 0, 1.03]],
+  crane: [[2, 0, 60, 1.12], [5, 0, -60, 1.04]],
+  phone: [[2.2, -60, 0, 1.12], [4, 30, 0, 1.1], [9.6, 0, 0, 1.03]],
+  pay: [[2, -30, 0, 1.12], [8.4, 0, 0, 1.03]],
+  family: [[2.6, 40, 0, 1.12], [5, 0, 0, 1.03]],
+  backs: [[2.6, -120, -20, 1.2], [6.4, 0, 0, 1.03]],
+  two: [[2, 0, 0, 1.03], [5.4, 0, -10, 1.2]],
+  half: [[3, 0, 0, 1.03], [8.6, -60, 10, 1.14]],
+  low: [[2, -60, -60, 1.1], [6.4, -60, 0, 1.06]],
+  aisle: [[2, 0, 0, 1.03], [8.4, 0, 0, 1.12]],
+  last: [[2.4, 0, 0, 1.03], [6.4, -60, 0, 1.1], [11, -180, -10, 1.3]],
+  end: [[2.4, 0, -20, 1.15], [9.6, 0, 0, 1.03]],
+};
+export const THU_ENTER: Readonly<Record<string, Pt>> = { fish: BELOW, ask: ABOVE, stall: BELOW, keys: STAYS, crane: ABOVE, phone: BELOW, family: ABOVE, half: BELOW, aisle: ABOVE, last: BELOW, end: ABOVE };
+
 export const withMoves = (shots: readonly Shot[], moves: Readonly<Record<string, readonly Stop[]>>, enter: Readonly<Record<string, Pt>> = {}): readonly Shot[] =>
   shots.map((s) => ({ ...s, ...(moves[s.id] ? { cam: (t: number) => camAt(moves[s.id]!, t) } : {}), ...(enter[s.id] ? { enter: enter[s.id]! } : {}) }));

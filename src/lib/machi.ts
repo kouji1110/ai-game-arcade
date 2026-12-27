@@ -407,6 +407,14 @@ export const DISTRICTS: readonly District[] = [
     ],
   },
   {
+    // A station far too deep (machi-eki.ts): places wait for a tenant (FREE).
+    id: 'fukaeki', name: '深すぎる駅', wide: true, sea: true, places: [
+      { ref: 'uso:ebi', spot: '駅そばの見本の窓', x: M - 2, y: UP },
+      { ref: 'page:lives/nguyen-thi-thu/movie/', spot: '針の秤の屋台', x: TILE.w + M, y: 456, label: 'トゥーのムービー', kind: '見る' },
+      { ref: 'page:lives/toribio-condori/movie/', spot: '「待って」の待合室', x: TILE.w + L, y: 456, label: 'トリビオのムービー', kind: '見る' },
+    ],
+  },
+  {
     // The hollow round the hot core (machi-manaka.ts): feet towards the core on either side of it. One free place.
     id: 'manaka', name: '地球のまん中', wide: true, sea: true, places: [
       { ref: 'page:lab/daikon/', spot: '大根のよくかわく軒下', x: L, y: UP, label: '干した大根は何kg？', kind: '見る' },

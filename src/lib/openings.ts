@@ -96,5 +96,12 @@ export function columnPieces(line: string): string[] {
     if (before !== undefined && ((small && before.length + piece.length <= 11) || /-$|[★☆]$/.test(before) && /^[\w★☆]/.test(piece))) out[out.length - 1] = before + piece;
     else out.push(piece);
   }
-  return out;
+  return out.flatMap(halves);
+}
+/** A piece longer than a column (11 letters) would lose its last letter or its 」 to the next one: it turns after が, を, は or に, or before こと, nearest its middle. */
+function halves(piece: string): string[] {
+  if (piece.length <= 11) return [piece];
+  const turns = [...piece].flatMap((c, i) => (('がをはに'.includes(c) || piece.startsWith('こと', i + 1)) && i >= 2 && i + 1 <= 11 && piece.length - i - 1 >= 3 && piece.length - i - 1 <= 11 ? [i + 1] : []));
+  const at = turns.toSorted((a, b) => Math.abs(a - piece.length / 2) - Math.abs(b - piece.length / 2))[0];
+  return at ? [piece.slice(0, at), piece.slice(at)] : [piece];
 }
