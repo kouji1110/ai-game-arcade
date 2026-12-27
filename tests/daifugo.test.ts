@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dice, evening, foul, plays, round, type RuleId } from '../src/lib/daifugo';
+import { bombs, dice, evening, foul, plays, round, type RuleId } from '../src/lib/daifugo';
 import { COMMON, EFFECT, HOUSE_RULES, codeOf, houseOf, kindOf, paperText, places, quarrels } from '../src/lib/daifugo-rules';
 
 const ALL = HOUSE_RULES.map((r) => r.id);
@@ -38,6 +38,31 @@ describe('what may be laid down', () => {
   });
 });
 
+describe('the four later rules', () => {
+  it('lets three 3s go on anything once 砂嵐 is on, and only then', () => {
+    const mine = hand('3s 3h 3d Kc');
+    for (const under of [pile('2s', 12), pile('As Ah', 11), pile('4s 5s 6s 7s', 1, true)]) {
+      expect(plays(mine, under, true, false, rules('storm'))).toContainEqual(expect.objectContaining({ cards: hand('3s 3h 3d') }));
+      expect(plays(mine, under, true, false, rules()).filter((p) => p.size === 3)).toHaveLength(0);
+    }
+  });
+  it('has the bomber name what is probably out there, and keep its own strong cards', () => {
+    const gone = Array<number>(14).fill(0);
+    expect(bombs(hand('4s 4h 5d'), gone, 1, false, rules())).toEqual([12]);
+    expect(bombs(hand('2s 2h 4d'), gone, 3, false, rules())).not.toContain(12);
+    // all of one number: that one, and out
+    expect(bombs(hand('2s 2h'), gone, 1, false, rules())).toEqual([12]);
+    gone[12] = 4;
+    expect(bombs(hand('4d 9c'), gone, 1, false, rules())).not.toContain(12);
+  });
+  it('changes what happens in the same deals', () => {
+    const laid = (...ids: RuleId[]) => evening({ players: 4, jokers: 2, rules: rules(...ids) }, 500, dice(9));
+    const plain = laid('koukan');
+    for (const id of ['reverse', 'ambulance', 'storm'] as const) expect(laid('koukan', id)).not.toEqual(plain);
+    expect(laid('koukan', 'bomber').laid).toBeLessThan(plain.laid * 0.93);
+  });
+});
+
 describe('a deal', () => {
   it('ends with everybody in one place, whatever the rules and the number of people', () => {
     const random = dice(1);
@@ -46,6 +71,16 @@ describe('a deal', () => {
       const some = new Set(ALL.filter(() => random() < 0.5));
       const last = Array.from({ length: players }, (_, p) => p);
       const r = round({ players, jokers: i % 2 ? 1 : 2, rules: some }, i % 3 ? last : null, random);
+      expect(r.order.toSorted()).toEqual(last);
+      if (r.fell) expect(r.order[0]).not.toBe(0);
+    }
+  });
+  it('ends with all sixteen on, also when a bomb empties several hands', () => {
+    const random = dice(11);
+    for (let i = 0; i < 2000; i++) {
+      const players = 3 + (i % 4);
+      const last = Array.from({ length: players }, (_, p) => p);
+      const r = round({ players, jokers: i % 2 ? 1 : 2, rules: new Set(ALL), bold: i % 5 === 0 }, i % 7 ? last : null, random);
       expect(r.order.toSorted()).toEqual(last);
       if (r.fell) expect(r.order[0]).not.toBe(0);
     }
@@ -66,8 +101,11 @@ describe('the house', () => {
   const house = { rules: new Set(COMMON), players: 5, jokers: 1 as const };
   it('goes into an address and comes back, and nothing else does', () => {
     expect(houseOf(codeOf(house))).toEqual(house);
-    expect(houseOf(codeOf({ ...house, rules: new Set(ALL) }))!.rules.size).toBe(12);
-    for (const bad of ['', 'zz.4.2', 'fff.9.2', 'ffff.4.2', 'f.4.3']) expect(houseOf(bad)).toBeNull();
+    expect(houseOf(codeOf({ ...house, rules: new Set(ALL) }))!.rules.size).toBe(16);
+    // a link sent when there were twelve cards
+    expect(houseOf('fff.4.2')!.rules).toEqual(new Set(ALL.slice(0, 12)));
+    expect(ALL.slice(12)).toEqual(['reverse', 'ambulance', 'storm', 'bomber']);
+    for (const bad of ['', 'zz.4.2', 'fff.9.2', '1ffff.4.2', 'f.4.3']) expect(houseOf(bad)).toBeNull();
   });
   it('finds what two houses quarrel about', () => {
     expect(quarrels(rules('hachi', 'ten'), rules('hachi', 'five')).map((r) => r.id)).toEqual(['five', 'ten']);

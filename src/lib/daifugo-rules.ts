@@ -1,5 +1,5 @@
 /**
- * 大富豪のルール、どれでいく？ (/tools/daifugo/): the twelve house rules as cards, what each of them was measured to do,
+ * 大富豪のルール、どれでいく？ (/tools/daifugo/): the sixteen house rules as cards, what each of them was measured to do,
  * and the words of the paper that is sent to the family. Pure; tested in tests/daifugo.test.ts.
  */
 import type { RuleId, Rules, Tally } from './daifugo';
@@ -29,6 +29,10 @@ export const HOUSE_RULES: readonly HouseRule[] = [
   { id: 'five', name: '5飛ばし', mark: '5', suit: '♣', how: '5を出した枚数だけ、次の人の番をとばす。', ask: '2枚なら2人とばす。' },
   { id: 'seven', name: '7渡し', mark: '7', suit: '♥', how: '7を出した枚数だけ、いらないカードを次の人に渡す。', ask: '渡して手が空になったら、上がり。' },
   { id: 'ten', name: '10捨て', mark: '10', suit: '♦', how: '10を出した枚数だけ、いらないカードを捨てられる。', ask: '捨てて手が空になったら、上がり。' },
+  { id: 'reverse', name: '9リバース', mark: '9', suit: '♠', how: '9を出したら、その回が終わるまで回る順番が逆になる。', ask: '2枚なら元のまま。5飛ばしや7渡しも新しい向きで。ジョーカーは9に数えない。' },
+  { id: 'ambulance', name: '救急車', mark: '99', suit: '♥', how: '9を2枚いっぺんに出すと場が流れて、出した人から。', ask: '9とジョーカーの2枚では流れない。9リバースもあるときは、向きは変わらない。' },
+  { id: 'storm', name: '砂嵐', mark: '333', suit: '♣', how: '3を3枚いっぺんに出すと、どんなカードにも勝って場が流れる。', ask: '何枚の場でも階段でも革命中でもよい。ジョーカーは3の代わりにしない。' },
+  { id: 'bomber', name: '12ボンバー', mark: 'Q', suit: '♦', how: 'Qを出した枚数だけ数字を言う。言われた数字のカードは、全員がその場で捨てる。', ask: '言った人も捨てる。捨てて空なら反則なしで上がり。同時ならQを出した人から順に。' },
 ];
 
 export interface Measured {
@@ -57,6 +61,10 @@ export const EFFECT: Readonly<Record<RuleId | 'base', Measured>> = {
   five: { up: 65, keep: 38, laid: 35 },
   seven: { up: 67, keep: 37, laid: 34 },
   ten: { up: 66, keep: 39, laid: 32 },
+  reverse: { up: 65, keep: 40, laid: 35 },
+  ambulance: { up: 65, keep: 39, laid: 35 },
+  storm: { up: 66, keep: 38, laid: 35 },
+  bomber: { up: 69, keep: 38, laid: 30 },
 };
 
 /** What the numbers of one rule say. Only what stayed true when the players were made to play in another way. */
@@ -73,6 +81,10 @@ export const VERDICT: Readonly<Record<RuleId, string>> = {
   five: 'とばされた人がおこるだけ。入れても、順位の動きはほぼ同じでした。',
   seven: '大富豪に少しだけきびしいルール。入れると、大富豪が1番を守れる回が40%から37%にへります。',
   ten: '早く終わるルール。入れると、1回に場へ出す数が35回から32回にへります。',
+  reverse: '順番が入れかわってにぎやかになるルール。入れても、順位の動きはほぼ同じでした。',
+  ambulance: '呼ぶと気持ちいいルール。入れても、順位の動きはほぼ同じでした。',
+  storm: '3が切り札に化けるルール。入れても、順位の動きはほぼ同じでした。',
+  bomber: 'いちばん早く終わるルール。入れると、1回に場へ出す数が35回から30回にへります。',
 };
 
 export const COMMON: readonly RuleId[] = ['koukan', 'kakumei', 'hachi', 'miyako'];
@@ -89,7 +101,7 @@ export function codeOf(house: House): string {
   return `${mask.toString(16)}.${house.players}.${house.jokers}`;
 }
 export function houseOf(code: string): House | null {
-  const m = /^([0-9a-f]{1,3})\.([3-6])\.([12])$/.exec(code);
+  const m = /^([0-9a-f]{1,4})\.([3-6])\.([12])$/.exec(code);
   if (!m) return null;
   const mask = parseInt(m[1]!, 16);
   return { rules: new Set(HOUSE_RULES.filter((_, i) => mask & (1 << i)).map((r) => r.id)), players: Number(m[2]), jokers: m[3] === '1' ? 1 : 2 };

@@ -6,7 +6,7 @@
 import { dice, evening, type RuleId } from '../src/lib/daifugo.ts';
 
 const N = Number(process.env.N ?? 16000);
-const IDS: RuleId[] = ['kakumei', 'hachi', 'jback', 'supe3', 'kaidan', 'shibari', 'miyako', 'hansoku', 'five', 'seven', 'ten'];
+const IDS: RuleId[] = ['kakumei', 'hachi', 'jback', 'supe3', 'kaidan', 'shibari', 'miyako', 'hansoku', 'five', 'seven', 'ten', 'reverse', 'ambulance', 'storm', 'bomber'];
 const measure = (rules: RuleId[]) => {
   const t = evening({ players: 4, jokers: 2, rules: new Set(rules), bold: process.env.BOLD === '1' }, N, dice(2027));
   return `{ up: ${Math.round((t.up / N) * 100)}, keep: ${Math.round((t.keep / N) * 100)}, laid: ${Math.round(t.laid / N)} }`;

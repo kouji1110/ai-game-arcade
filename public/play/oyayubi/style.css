@@ -1,0 +1,604 @@
+@font-face {
+  font-family: 'Hon';
+  src: url('hon.woff2') format('woff2');
+  font-display: block;
+}
+/* 3つに分けてある。縦書きの字送りの表は、どれにも残す */
+@font-face {
+  font-family: 'Hon2';
+  src: url('hon2.woff2') format('woff2');
+  font-display: block;
+}
+@font-face {
+  font-family: 'Suuji';
+  src: url('suuji.woff2') format('woff2');
+  font-display: block;
+}
+:root {
+  --ink: #1d1a20;
+  --red: #c9301d;
+  --paper: #f5ead0;
+  --ground: #4f7f9b;
+  --skin: #b9d2db;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--ink);
+  font-family: 'Hon', 'Hon2', 'Suuji', 'Hiragino Mincho ProN', serif;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+body {
+  word-break: auto-phrase;
+  --ph: 1;
+}
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible {
+  outline: 3px solid #14181a;
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px #fff;
+}
+[hidden] {
+  display: none !important;
+}
+#app,
+#play,
+#title {
+  position: absolute;
+  inset: 0;
+}
+#title.poster {
+  --world: #f5ead0;
+  --world-ink: #1d1a20;
+  --world-soft: #e6d6b2;
+  --btn: #c9301d;
+  --btn-ink: #fffaf0;
+  --btn2: #1d1a20;
+  --btn2-ink: #f5ead0;
+  --btn-r: 4px;
+  --btn-font: 'Hon', 'Hon2', 'Suuji', serif;
+}
+#play {
+  display: none;
+}
+#app[data-screen='play'] #play {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  background: var(--ground);
+  overflow: hidden;
+}
+
+/* 上の案内: つぎの駅まで */
+#bar {
+  flex: none;
+  height: calc(46px + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) 4px 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--ink);
+  color: var(--paper);
+  z-index: 4;
+}
+#where {
+  font-size: 17px;
+  white-space: nowrap;
+}
+.icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.icon svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#sound[aria-pressed='true'] .off,
+#sound[aria-pressed='false'] .on {
+  display: none;
+}
+#stops {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  margin: 0;
+  padding: 0 6px;
+  list-style: none;
+}
+#stops li {
+  width: 16px;
+  height: 7px;
+  border: 1.5px solid var(--paper);
+  overflow: hidden;
+}
+#stops li::before {
+  content: '';
+  display: block;
+  height: 100%;
+  width: calc(var(--k, 0) * 100%);
+  background: var(--paper);
+}
+#stops li:last-child {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border-color: var(--red);
+}
+
+/* となりの人の顔。帯 */
+#face {
+  flex: none;
+  height: var(--face, 120px);
+  background: var(--skin);
+  border-bottom: 5px solid var(--ink);
+  overflow: hidden;
+  z-index: 1;
+}
+#face svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+#face svg g {
+  transform-box: view-box;
+}
+#say {
+  flex: none;
+  height: 38px;
+  margin: 0;
+  padding: 0 14px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: 16px;
+  line-height: 1.15;
+  color: var(--say, #fff);
+  z-index: 2;
+}
+#say b {
+  font-weight: 400;
+  padding: 3px 12px 4px;
+  background: var(--red);
+  color: #fffaf0;
+}
+
+/* 本 */
+#desk {
+  flex: 1 1 0;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  touch-action: none;
+  cursor: pointer;
+  font-size: var(--f, 20px);
+}
+#desk:focus-visible {
+  outline: 0;
+  box-shadow: none;
+}
+#desk:focus-visible #paper {
+  outline: 3px solid #14181a;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 0.28em var(--ink), 0 0 0 calc(0.28em + 5px) #fff;
+}
+#book {
+  position: relative;
+  flex: none;
+  width: 16.4em;
+  height: 18em;
+  transform-origin: 50% 80%;
+  transition: transform 0.35s ease-out;
+}
+#paper {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  box-shadow: 0 0 0 0.28em var(--ink), 0.6em 0.5em 0 0.28em var(--ink);
+  overflow: hidden;
+}
+#paper::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 0.7em;
+  background: #ddcba2;
+}
+.page {
+  position: absolute;
+  inset: 0;
+}
+.page i {
+  position: absolute;
+  top: 1.5em;
+  height: 15em;
+  width: 1.75em;
+  line-height: 1.75em;
+  writing-mode: vertical-rl;
+  white-space: pre;
+  font-style: normal;
+  font-kerning: none;
+  font-feature-settings: normal;
+  text-spacing-trim: space-all;
+  word-break: normal;
+  overflow: visible;
+}
+.page i u {
+  text-decoration: none;
+}
+.page i u.no {
+  color: transparent;
+  background: linear-gradient(#e4d4ac, #e4d4ac) center / 0.86em 0.86em no-repeat;
+}
+.page i u.up {
+  background: #f7b9a4;
+}
+.far {
+  filter: blur(0.27em);
+  opacity: 0.8;
+  transition: opacity 0.2s;
+}
+.near {
+  opacity: 0;
+  transition: opacity 0.16s;
+  -webkit-mask-image: radial-gradient(ellipse 4em 5.6em at var(--x, 50%) var(--y, 50%), #000 66%, transparent);
+  mask-image: radial-gradient(ellipse 4em 5.6em at var(--x, 50%) var(--y, 50%), #000 66%, transparent);
+}
+#desk.look .near {
+  opacity: 1;
+}
+#desk.look .far {
+  opacity: 0.45;
+}
+#desk.open .near {
+  opacity: 1;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+#desk.open .far {
+  display: none;
+}
+#desk.open {
+  cursor: default;
+}
+#no {
+  position: absolute;
+  left: 1.3em;
+  bottom: 0.35em;
+  font: 400 0.8em/1.2 'Hon', 'Hon2', 'Suuji', serif;
+}
+#thumb {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transition: transform 0.38s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+#thumb svg {
+  position: absolute;
+  left: -3em;
+  top: -0.2em;
+  overflow: visible;
+}
+#desk.open #thumb {
+  transform: translate(8em, 60em) !important;
+}
+#desk.away #book {
+  transform: translateX(13%) rotate(7deg) skewY(-9deg) scaleX(0.3);
+}
+#desk.nod #book {
+  transform: translateY(5%) rotate(-7deg);
+}
+#desk.mine #book {
+  transform: none;
+}
+#desk.lend #book {
+  transform: translate(-6%, 2%) rotate(-8deg);
+}
+#desk.flip #paper {
+  animation: flip 0.42s ease-in-out;
+}
+@keyframes flip {
+  45% {
+    transform: perspective(40em) rotateY(-70deg);
+    filter: brightness(0.8);
+  }
+  55% {
+    transform: perspective(40em) rotateY(58deg);
+    filter: brightness(0.8);
+  }
+}
+
+/* つり広告と、えらぶ所 */
+#foot {
+  flex: none;
+  min-height: 86px;
+  padding: 8px 12px max(8px, env(safe-area-inset-bottom, 0px));
+  background: var(--ink);
+  color: var(--paper);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+  touch-action: none;
+}
+.ad {
+  width: 100%;
+  max-width: 400px;
+  margin: 0;
+  padding: 7px 12px 8px;
+  background: #fffaf0;
+  color: var(--ink);
+  text-align: center;
+  font-size: 20px;
+  line-height: 1.25;
+  transition: opacity 0.2s;
+}
+.ad small {
+  display: block;
+  font-size: 14px;
+}
+.look + #foot .ad {
+  opacity: 0.42;
+}
+.turner {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+}
+.turner button {
+  min-width: 96px;
+  min-height: 44px;
+  font-size: 16px;
+}
+.turner button:disabled {
+  opacity: 0.3;
+}
+.picks {
+  width: 100%;
+  max-width: 420px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.picks.one {
+  grid-template-columns: 1fr;
+}
+.pick {
+  min-height: 48px;
+  padding: 6px 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 18px;
+}
+.pick:hover {
+  background: #fff;
+}
+.pick.main {
+  background: var(--red);
+  color: #fffaf0;
+}
+#foot :focus-visible {
+  outline-color: #fff;
+  box-shadow: 0 0 0 6px var(--red);
+}
+
+/* 電車の窓。ホームの人が、さいごのページを見せている */
+#mado {
+  position: absolute;
+  inset: calc(46px + env(safe-area-inset-top, 0px)) 0 0;
+  background: var(--ink);
+  padding: 14px 14px 0;
+  display: flex;
+  flex-direction: column;
+  z-index: 3;
+  font-size: var(--f, 20px);
+}
+#mado p {
+  flex: none;
+  min-height: 72px;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: var(--paper);
+  font-size: 17px;
+  line-height: 1.4;
+}
+#glass {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--ground);
+}
+#home2 {
+  position: absolute;
+  inset: 0;
+}
+#home2 svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#home2 .sheet {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: -9em 0 0 -7.4em;
+  width: 14.8em;
+  height: 18em;
+  background: var(--paper);
+  box-shadow: 0 0 0 0.28em var(--ink);
+}
+#home2 .sheet svg {
+  inset: auto;
+  width: 6em;
+  height: 18em;
+}
+#home2 .page i {
+  margin-right: -0.9em;
+}
+
+/* 結果 */
+#over {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: rgb(29 26 32 / 0.72);
+  display: grid;
+  place-items: center;
+  padding: 12px;
+}
+#card {
+  width: 100%;
+  max-width: 440px;
+  max-height: 100%;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 20px 20px 18px;
+  background: var(--paper);
+  color: var(--ink);
+}
+#card h2 {
+  margin: 0;
+  font-weight: 400;
+  font-size: 38px;
+  line-height: 1.15;
+}
+#card h2.big {
+  color: var(--red);
+  font-size: 52px;
+}
+#card p {
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+}
+#card .quote {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: #fffaf0;
+  line-height: 1.6;
+}
+#card .nums {
+  display: flex;
+  gap: 18px;
+  margin-top: 12px;
+  font-size: 16px;
+}
+#card .nums b {
+  font-weight: 400;
+  font-size: 24px;
+}
+#card .row {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+#card .row.two {
+  grid-template-columns: 1fr 1fr;
+}
+#card .btn {
+  min-height: 50px;
+  padding: 6px 12px;
+  font-size: 18px;
+  background: var(--ink);
+  color: var(--paper);
+}
+#card .btn.main {
+  background: var(--red);
+  color: #fffaf0;
+}
+#card .btn.soft {
+  background: #e6d6b2;
+  color: var(--ink);
+}
+#card .btn small {
+  display: block;
+  font-size: 13px;
+}
+/* 横にしたスマホ: 左に顔と案内、右に本 */
+#app[data-screen='play'] #play.side {
+  display: grid;
+  grid-template: 46px 1fr auto auto / 1fr auto;
+}
+.side #bar {
+  grid-area: 1 / 1 / 2 / 3;
+}
+.side #face {
+  grid-area: 2 / 1;
+  height: auto;
+  min-height: 0;
+}
+.side #say {
+  grid-area: 3 / 1;
+}
+.side #foot {
+  grid-area: 4 / 1;
+  min-height: 72px;
+}
+.side #desk {
+  grid-area: 2 / 2 / 5 / 3;
+  padding: 0.5em 1.4em 0;
+}
+.side #mado {
+  padding-top: 0;
+  font-size: calc(var(--f, 20px) * 0.62);
+}
+.side #mado p {
+  min-height: 52px;
+}
+@media (min-width: 700px) {
+  #say {
+    height: 44px;
+    font-size: 19px;
+  }
+  #card {
+    padding: 28px 30px 26px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #book,
+  #thumb,
+  #desk.flip #paper {
+    transition: none;
+    animation: none;
+  }
+}

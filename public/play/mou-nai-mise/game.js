@@ -1,4 +1,5 @@
 /* もうない店を、右: 画面と進みかた。道と言葉は streets.js、絵は plots.js、まがる決まりは logic.js */
+import { DOODLE, KID, KID_HELLO, KID_LAST, KID_SAY, paper } from './kaeri.js';
 import { ALL, clean, fresh, names, onward, turn, verdict } from './logic.js';
 import { box, circ, line, poly, row } from './pen.js';
 import { ART, PARK } from './plots.js';
@@ -31,10 +32,12 @@ const save = {
   all: Array.isArray(was.all) ? ALL.filter((id) => was.all.includes(id)) : [],
   best: Number.isInteger(was.best) ? was.best : null,
   now: was.now ? clean(was.now) : null,
+  /** 帰り道を、ユイと歩いたことがあるか */
+  kid: was.kid === true,
 };
 sound.on = load(`${SLUG}:muted`) !== true;
 function keep() {
-  for (const id of run.seen) if (!save.all.includes(id)) save.all.push(id);
+  if (!kid) for (const id of run.seen) if (!save.all.includes(id)) save.all.push(id);
   write(`${SLUG}:kiroku`, save);
   if (save.done) write(`arcade:record:${SLUG}`, { label: `昔の町を ${ALL.length}か所のうち ${save.all.length}か所見た`, updatedAt: Date.now() });
 }
@@ -45,6 +48,8 @@ const TOP = 392;
 const FOOT = 62;
 let run = fresh();
 let stroll = false;
+/** 帰り道。道を言うのはユイで、昔のかわりにユイの絵が見える */
+let kid = false;
 /** ならんでいる場所 { id, x, w, el, r } r=むかしが見えている広さ(0..1) */
 let lots = [];
 let wide = 0;
@@ -97,7 +102,7 @@ function build(ids) {
   const sky = `<rect x="-1400" y="-${TOP + 40}" width="${wide + 2800}" height="${TOP + 60}" fill="#e4e8e8"/>${far(-1400, wide + 2800, '#d6dddd', 3)}<rect x="-1400" y="0" width="${wide + 2800}" height="120" fill="#8f9a9e"/><rect x="-1400" y="0" width="${wide + 2800}" height="13" fill="#b4bcbd"/>${side(-1400, -20, 11)}${side(wide + 14, wide + 1300, 29)}`;
   svg.innerHTML = `${defs}${sky}${lots
     .map(
-      (l, i) => `<g class="plot" data-id="${l.id}" tabindex="0" role="button" aria-label="${PLOTS[l.id].now}" transform="translate(${l.x} 0)"><rect y="-${TOP}" width="${l.w}" height="${TOP + 70}" fill="#fff" fill-opacity="0"/><g clip-path="url(#c-${l.id})">${l.w > l.a ? lane(l.a, DAY) : ''}${ART[l.id].now()}<g class="old" clip-path="url(#r-${l.id})" display="none">${dusk(l.w + 1, i + 2)}${l.w > l.a ? lane(l.a, DUSK) : ''}${ART[l.id].old()}</g></g><g class="mark" fill="none" stroke="#c93a26" stroke-width="5" stroke-linecap="round"><path d="M6 24v14h${l.a - 12}v-14"/></g></g>`,
+      (l, i) => `<g class="plot" data-id="${l.id}" tabindex="0" role="button" aria-label="${PLOTS[l.id].now}" transform="translate(${l.x} 0)"><rect y="-${TOP}" width="${l.w}" height="${TOP + 70}" fill="#fff" fill-opacity="0"/><g clip-path="url(#c-${l.id})">${l.w > l.a ? lane(l.a, DAY) : ''}${ART[l.id].now()}<g class="old" clip-path="url(#r-${l.id})" display="none">${kid ? paper(l.w + 1, i) + ART[l.id].now() + (DOODLE[l.id]?.() ?? '') : dusk(l.w + 1, i + 2) + (l.w > l.a ? lane(l.a, DUSK) : '') + ART[l.id].old()}</g></g><g class="mark" fill="none" stroke="#c93a26" stroke-width="5" stroke-linecap="round"><path d="M6 24v14h${l.a - 12}v-14"/></g></g>`,
     )
     .join('')}<g id="me"></g>`;
   for (const l of lots) {
@@ -128,6 +133,8 @@ function bloom(l, to, ms = 1100) {
   requestAnimationFrame(f);
 }
 
+/* うしろからついてくるユイ。黄色い帽子 */
+const child = (s) => `<g transform="translate(-44 2)">${line('#33262b', 7, -4, 24, -4 + 7 * s, 3)}${line('#33262b', 7, 5, 24, 5 - 7 * s, 3)}${poly('#2f7fc4', -13, 18, 14, 18, 9, 50, -8, 50)}${line('#2f7fc4', 7, 8, 46, 20, 56 + 3 * s)}${circ(1, 61, 11, '#f0b98a')}${circ(0, 69, 12, '#f2b824', 7)}${box(0, 64, 18, 4, '#f2b824')}</g>`;
 /* 歩く人。電話を耳にあてている */
 function person() {
   const s = Math.sin(me.step) * (Math.abs(me.to - me.x) > 1 || me.deep ? 1 : 0);
@@ -135,7 +142,7 @@ function person() {
   const k = 1 - me.deep * 0.62;
   $('me').setAttribute('transform', `translate(${me.x.toFixed(1)} ${(34 - me.deep * 78).toFixed(1)}) scale(${(d * k).toFixed(3)} ${k.toFixed(3)})`);
   $('me').setAttribute('opacity', me.deep > 0.86 ? String((1 - me.deep) / 0.14) : '1');
-  $('me').innerHTML = `<ellipse cx="0" cy="1" rx="26" ry="5" fill="#33262b" opacity=".28"/>${line('#33262b', 10, 0, 46, -10 * s, 24, -15 * s, 3)}${line('#4a3a42', 10, 0, 46, 10 * s, 24, 15 * s, 3)}${poly('#c93a26', -17, 38, 17, 38, 12, 86, -12, 86)}${line('#a82c1b', 8, -9, 80, -16, 60 + 3 * s, -10, 46 + 5 * s)}${circ(1, 103, 13, '#f0b98a')}<path fill="#33262b" d="M-13 -99Q-16 -120 1 -119Q15 -118 14 -106Q6 -112 -2 -108Q-6 -104 -5 -95Q-12 -94 -13 -99Z"/>${line('#f3d9a0', 9, -10, 88, 10, 87)}${line('#c93a26', 8, 9, 80, 21, 82, 14, 98)}${box(10, 94, 6, 17, '#14181a')}`;
+  $('me').innerHTML = `<ellipse cx="0" cy="1" rx="26" ry="5" fill="#33262b" opacity=".28"/>${line('#33262b', 10, 0, 46, -10 * s, 24, -15 * s, 3)}${line('#4a3a42', 10, 0, 46, 10 * s, 24, 15 * s, 3)}${poly('#c93a26', -17, 38, 17, 38, 12, 86, -12, 86)}${line('#a82c1b', 8, -9, 80, -16, 60 + 3 * s, -10, 46 + 5 * s)}${circ(1, 103, 13, '#f0b98a')}<path fill="#33262b" d="M-13 -99Q-16 -120 1 -119Q15 -118 14 -106Q6 -112 -2 -108Q-6 -104 -5 -95Q-12 -94 -13 -99Z"/>${line('#f3d9a0', 9, -10, 88, 10, 87)}${kid ? line('#c93a26', 8, 9, 80, 16, 62, 11, 47) : line('#c93a26', 8, 9, 80, 21, 82, 14, 98)}${kid ? '' : box(10, 94, 6, 17, '#14181a')}${kid ? child(s) : ''}`;
 }
 let looping = false;
 let last = 0;
@@ -223,13 +230,13 @@ function buttons(...list) {
     }),
   );
 }
-const street = () => STREETS[run.at];
+const street = () => (kid ? KID : STREETS)[run.at];
 /** まよっているあいだ、言われた道はずっと出しておく */
 const askLine = (on) => {
   $('ask').textContent = on ? `さがしているのは：${street().short}` : '';
 };
 function head() {
-  $('where').textContent = stroll ? `昔の町 ${save.all.length} / ${ALL.length}` : `${street().name}　${run.at + 1} / ${STREETS.length}`;
+  $('where').textContent = stroll ? `昔の町 ${save.all.length} / ${ALL.length}` : `${street().name}　${run.at + 1} / ${(kid ? KID : STREETS).length}`;
 }
 function tools() {
   if (busy) return;
@@ -237,7 +244,7 @@ function tools() {
   const known = l && (stroll ? save.all : run.seen).includes(sel);
   if (stroll) return buttons(known ? [l.r > 0.5 ? 'いまを見る' : '昔を見る', () => flip(l), 'main'] : ['ここは昔、何だった？', remember, 'main', !sel]);
   const ask = ['もう少し聞く', askMore];
-  if (known) buttons(ask, [l.r > 0.5 ? 'いまを見る' : '昔を見る', () => flip(l)]);
+  if (known) buttons(ask, [l.r > 0.5 ? (kid ? 'ふつうに見る' : 'いまを見る') : kid ? 'ユイの絵を見る' : '昔を見る', () => flip(l)]);
   else buttons(ask, [street().goal === 'uchi' ? 'ここがその家' : 'この角をまがる', choose, 'main', !sel]);
 }
 function flip(l) {
@@ -251,11 +258,11 @@ function pick(id, quiet = false) {
   if (!l) return;
   sel = id;
   for (const o of lots) o.el.classList.toggle('on', o === l);
-  me.to = l.x + (id === 'uchi' ? 205 : l.a + 20);
+  me.to = l.x + (id === 'uchi' ? 205 : l.a + (kid ? 60 : 20));
   cam.slow = false;
   cam.to = bound(l.x + l.w / 2);
   const known = (stroll ? save.all : run.seen).includes(id);
-  see(known ? `いまは${PLOTS[id].now}。昔は${PLOTS[id].was}。` : PLOTS[id].see);
+  see(known && !kid ? `いまは${PLOTS[id].now}。昔は${PLOTS[id].was}。` : PLOTS[id].see);
   if (id === 'sanba' && !quiet && l.r < 0.5) {
     l.el.classList.remove('barking');
     void l.el.getBoundingClientRect();
@@ -280,6 +287,7 @@ function choose() {
   busy = true;
   buttons();
   const l = lotOf(sel);
+  if (kid) return chooseKid(l);
   const { ok } = turn(run, sel);
   save.now = run;
   if (ok && sel === 'uchi') return arrive(l);
@@ -308,6 +316,12 @@ function onNext() {
   }, calm ? 0 : 700);
   later(() => svg.classList.add('gone'), 1500);
   later(() => {
+    if (kid) {
+      if (run.at === KID.length - 1) return station();
+      run.at += 1;
+      enter();
+      return hear();
+    }
     onward(run);
     save.now = run;
     keep();
@@ -342,7 +356,7 @@ function enter() {
 }
 function begin(fromStart) {
   sfx.ring();
-  stroll = false;
+  stroll = kid = false;
   run = !fromStart && save.now ? clean(save.now) : fresh();
   save.now = run;
   app.dataset.screen = 'play';
@@ -448,7 +462,7 @@ function finish() {
   h.textContent = r.wrong ? `おつかいは、これでおしまい。より道は ${r.wrong}回。` : 'おつかいは、これでおしまい。1回もまよわなかった。';
   $('lines').append(h);
   see(left ? `この町には、まだ昔の顔を見ていない所が ${left}か所あります。` : '23か所、ぜんぶの昔を見ました。');
-  buttons(['もう1回、駅から', () => begin(true)], ['昔の町を歩く', walk, 'main']);
+  buttons(['昔の町を歩く', walk], ['帰り道', goHome, 'main']);
   photo(r).catch(() => undefined).then((image) => {
     if (app.dataset.screen !== 'play') return;
     try {
@@ -493,10 +507,81 @@ async function photo(r) {
   return c.toDataURL('image/jpeg', 0.86);
 }
 
+/* ---- 帰り道 ---- */
+function goHome() {
+  sfx.wake();
+  stroll = false;
+  kid = true;
+  run = fresh();
+  app.dataset.screen = 'play';
+  enter();
+  busy = true;
+  see('公園にいた子が、ついてきた。');
+  talk(KID_HELLO, () => buttons(['じゃあ、おねがい', () => ((busy = false), hear(), see('ユイの言う所をさがします。気になる所を押してみて。'), tools()), 'main']));
+  buttons();
+}
+function chooseKid(l) {
+  const ok = l.id === street().goal;
+  if (!run.seen.includes(l.id)) {
+    run.seen.push(l.id);
+    if (!ok) run.wrong += 1;
+  }
+  bloom(l, 1);
+  sfx.kid();
+  see(ok ? `ユイには、${PLOTS[l.id].now}がこう見えている。` : `ユイの町では、ここは${PLOTS[l.id].now}ではないらしい。`);
+  askLine(!ok);
+  talk(KID_SAY[l.id], () => {
+    busy = false;
+    if (ok) buttons(['この角を入っていく', onNext, 'main']);
+    else tools();
+  });
+}
+/** 駅に着いた */
+function station() {
+  kid = false;
+  build(['gas']);
+  kid = true;
+  Object.assign(me, { deep: 0, going: false, x: -30, to: 30 });
+  svg.innerHTML = `<rect x="-900" y="-${TOP + 20}" width="2000" height="${TOP + 40}" fill="#e4e8e8"/>${far(-900, 2000, '#d6dddd', 3)}<rect x="-900" y="0" width="2000" height="120" fill="#8f9a9e"/><rect x="-900" y="0" width="2000" height="13" fill="#b4bcbd"/>${box(-110, 0, 390, 172, '#c3cbcb')}${poly('#63727b', -130, 172, -96, 214, 266, 214, 300, 172)}${box(16, 0, 138, 112, '#3e4b54')}${[34, 74, 114].map((x) => box(x, 0, 22, 44, '#a3b9c3')).join('')}${circ(85, 193, 14, '#f0f2ef')}${line('#3e4b54', 3, 85, 193, 85, 202)}${line('#3e4b54', 3, 85, 193, 91, 190)}<text x="85" y="-130" font-size="30" font-weight="700" text-anchor="middle" fill="#3e4b54">駅</text><g id="me"></g>`;
+  lots = [];
+  cam.to = cam.x = 85;
+  svg.classList.remove('gone');
+  $('where').textContent = '駅';
+  askLine(false);
+  see('');
+  buttons();
+  go();
+  talk(KID_LAST.first, () =>
+    buttons(
+      ...KID_LAST.picks.map((p) => [
+        p.say,
+        () => {
+          buttons();
+          talk([p.back, ...KID_LAST.end], () => buttons([KID_LAST.bye, endHome, 'main']));
+        },
+      ]),
+    ),
+  );
+}
+function endHome() {
+  save.kid = true;
+  write(`${SLUG}:kiroku`, save);
+  sfx.done();
+  $('lines').replaceChildren();
+  see(run.wrong ? `ユイは、まだ手をふっている。帰りのより道は ${run.wrong}回。` : 'ユイは、まだ手をふっている。帰りは1回もまよわなかった。');
+  buttons(['はじめの画面へ', title], ['もう1回、駅から', () => begin(true), 'main']);
+  try {
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `「もうない店を、右」帰り道は、6さいの子に教えてもらった\n目印は「${KID[0].short}」\n${verdict(run)}` }, location.origin);
+  } catch {
+    /* 送れない所では、送らない */
+  }
+}
+
 /* ---- 着いたあとの町 ---- */
 function walk() {
   sfx.wake();
   stroll = true;
+  kid = false;
   run = fresh();
   app.dataset.screen = 'play';
   enter();
@@ -585,7 +670,8 @@ function title() {
   $('go').querySelector('b').textContent = mid ? 'つづきから歩く' : '電話に出る';
   $('goNote').textContent = mid ? STREETS[save.now.at].name : save.done ? `昔の町 ${save.all.length} / ${ALL.length}` : '';
   $('goNote').hidden = !$('goNote').textContent;
-  $('goWalk').hidden = !save.done;
+  $('goWalk').hidden = $('goKid').hidden = !save.done;
+  kid = false;
 }
 function help() {
   $('card').innerHTML = `<h2 id="cardTitle">遊び方</h2><p>おばあちゃんが、電話で道を教えてくれます。でも目印は、もうない店ばかり。</p><p>いまの町を見て、昔その店だった所をさがします。低い窓、2つならんだ入口、変わった形の取っ手。どこかに、なにかが残っています。</p><p>まちがえても、だいじょうぶ。そこが昔は何だったかを、話してくれます。</p><button class="btn main" id="shut">とじる</button>`;
@@ -610,6 +696,7 @@ function toggle() {
 }
 $('go').onclick = () => begin(false);
 $('goWalk').onclick = walk;
+$('goKid').onclick = goHome;
 $('goHelp').onclick = help;
 $('titleSound').onclick = toggle;
 $('sound').onclick = toggle;

@@ -110,6 +110,10 @@ export const GAME_LETTERS = [
   { slug: 'ato-go-miri', file: 'lip', font: 'yusei-magic', weight: 400, more: said('ato-go-miri', ['index.html', 'game.js', 'stages.js']) + '.。、（）「」！' },
   { slug: 'mou-nai-mise', file: 'decol', font: 'kaisei-decol', weight: 700, more: shopSigns() },
   { slug: 'mou-nai-mise', file: 'koe', licence: 'decol', font: 'kaisei-decol', weight: 700, more: grannyOnly() },
+  // Three files, because one would be 68KB. Never game-letters-fill.py: it takes out what upright type needs.
+  { slug: 'oyayubi', file: 'hon', font: 'zen-antique', weight: 400, more: peeked(0) },
+  { slug: 'oyayubi', file: 'hon2', licence: 'hon', font: 'zen-antique', weight: 400, more: peeked(1) },
+  { slug: 'oyayubi', file: 'suuji', licence: 'hon', font: 'zen-antique', part: 'latin', weight: 400, more: '0123456789' },
   { slug: 'super-sniper', file: 'moji', font: 'dela-gothic-one', weight: 400, more: said('super-sniper', ['index.html', 'game.js', 'e-super.js', 'e-zoo.js', 'e-ame.js', 'e-pool.js', 'e-sabaku.js', 'e-uchuu.js']) + '○AI' },
   { slug: 'super-sniper', file: 'kana', licence: 'moji', font: 'zen-kaku-gothic-new', weight: 900, more: said('super-sniper', ['index.html', 'game.js', 'e-super.js', 'e-zoo.js', 'e-ame.js', 'e-pool.js', 'e-sabaku.js', 'e-uchuu.js']) + '○AI' },
   { slug: 'sawaranaide', file: 'hari', font: 'noto-serif-jp', weight: 900, more: museum() },
@@ -206,13 +210,19 @@ function said(/** @type {string} */ slug, /** @type {string[]} */ files) {
   const text = files.map((f) => readFileSync(join('public/play', slug, f), 'utf8').replace(/\/\*[\s\S]*?\*\/|(^|[^:'"])\/\/.*/g, '$1')).join('');
   return [...new Set(`0123456789/ ${(text.match(/[\u3000-\u30ff\u4e00-\u9fff々！？…]/g) ?? []).join('')}`)].sort().join('');
 }
+/** 親指で犯人が見えない: kana and marks with the first kanji, then the other kanji. */
+function peeked(half) {
+  const all = [...new Set(said('oyayubi', ['index.html', 'game.js', 'books.js']) + '。、「」（）『』！？・／〇一二三四五六七八九')].filter((c) => /[\u3001-\u30ff\u4e00-\u9fff！？（）・／]/.test(c)).sort();
+  const [kana, kanji] = [all.filter((c) => !/[\u4e00-\u9fff]/.test(c)), all.filter((c) => /[\u4e00-\u9fff]/.test(c))];
+  return (half ? kanji.slice(60) : [...kana, ...kanji.slice(0, 60)]).join('');
+}
 /** もうない店を、右: the signs of the town and the buttons in one file; the letters only the voice on the phone needs in another, fetched when it speaks. */
 function shopSigns() {
   return said('mou-nai-mise', ['index.html', 'game.js', 'plots.js']) + 'PIZANGYM♪z';
 }
 function grannyOnly() {
   const have = shopSigns();
-  return [...said('mou-nai-mise', ['streets.js'])].filter((c) => !have.includes(c)).join('');
+  return [...said('mou-nai-mise', ['streets.js', 'kaeri.js'])].filter((c) => !have.includes(c)).join('');
 }
 /** 落とし物係 (予測変換しか使えない): the faces are made of letters; names, headings and buttons wear them too. */
 function otoshi() {

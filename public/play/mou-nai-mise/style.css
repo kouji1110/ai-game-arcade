@@ -473,3 +473,7 @@ button {
     animation: none;
   }
 }
+
+.kidword {
+  font-family: 'Decol', serif;
+}

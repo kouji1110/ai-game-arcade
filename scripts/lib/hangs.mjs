@@ -53,6 +53,7 @@ export const HANGS = {
   'oriru-eki': { letters: true },
   hatsuyume: { at: 'right', wide: true, letters: true },
   'otta-dake': { walls: false, letters: true },
+  oyayubi: { letters: true, wide: true, sheet: ['#f5ead0', '#0f1014'] },
   oshiire: { at: 'right', walls: true, top: 24, up: 8, ink: '#1f2a66', sheet: ['#1c2a6b', '#ffffff'] },
   'pinto-ga-au-to': { at: 'right', walls: true, letters: true },
   'poi-ichimai': { walls: true, top: 30, up: 6, sheet: ['#29a4da', '#0f1014'] },

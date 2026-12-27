@@ -415,6 +415,7 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'page:tools/breaker/', spot: '1軒だけまっくらな家', x: 568, y: 456, label: 'いま押したらブレーカーは落ちる？', kind: '使う' },
       { ref: 'page:tools/daifugo/', spot: 'トランプで組んだ家', x: TILE.w + R, y: 456, label: '大富豪のルール、どれでいく？', kind: '使う' },
       { ref: 'game:mou-nai-mise', spot: '昔の店の形に穴のあいた壁', x: 116, y: 456 },
+      { ref: 'game:oyayubi', spot: '親指でおさえた本の家', x: 360, y: 456 },
       { ref: 'page:lives/nguyen-thi-thu/movie/', spot: '針の秤の屋台', x: TILE.w + M, y: 456, label: 'トゥーのムービー', kind: '見る' },
       { ref: 'page:lives/toribio-condori/movie/', spot: '「待って」の待合室', x: TILE.w + L, y: 456, label: 'トリビオのムービー', kind: '見る' },
     ],

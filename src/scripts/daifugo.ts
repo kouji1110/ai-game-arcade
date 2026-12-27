@@ -47,7 +47,7 @@ export function initDaifugo(signal: AbortSignal): void {
     $('who').textContent = `${players}人・ジョーカー${jokers}枚`;
     $('list').innerHTML = HOUSE_RULES.filter((r) => rules.has(r.id)).map((r) => `<li><b>${r.name}</b><span>${r.how}</span><small>${r.ask}</small></li>`).join('');
     const off = HOUSE_RULES.filter((r) => !rules.has(r.id));
-    $('off').textContent = off.length === 0 ? '12枚ぜんぶ、ありです。覚えられるかは別の話です。' : rules.size === 0 ? '12枚ぜんぶ、なし。強いカードを出して、先に手が空になった人の勝ちです。' : `なし：${off.map((r) => r.name).join('・')}`;
+    $('off').textContent = off.length === 0 ? `${HOUSE_RULES.length}枚ぜんぶ、ありです。覚えられるかは別の話です。` : rules.size === 0 ? `${HOUSE_RULES.length}枚ぜんぶ、なし。強いカードを出して、先に手が空になった人の勝ちです。` : `なし：${off.map((r) => r.name).join('・')}`;
     $('sent').textContent = '';
   }
 

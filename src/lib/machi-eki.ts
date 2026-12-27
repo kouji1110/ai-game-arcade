@@ -13,7 +13,6 @@ import { boot } from './machi-shiwa';
 type Empty = 'kiosk' | 'bench' | 'shashin' | 'kaisatsu' | 'kippu' | 'kasa' | 'stamp';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
   [116, 196, 'kiosk'], [836, 196, 'kaisatsu'], [1288, 196, 'kippu'],
-  [360, 456, 'shashin'],
 ];
 
 const ROCK = '#533f42';
@@ -232,6 +231,14 @@ function toranpu(x: number, y: number) {
   lights.push(path(`M${x + 26} ${y - 50}l16 21-16 21-16-21Z`, GLOW));
 }
 
+/** 親指で犯人が見えない: a book standing open as a house, and the thumb that holds it shut over one line. */
+function oyayubi(x: number, y: number) {
+  put(rect(x - 66, y - 92, 132, 92, '#1d1a20', 3) + rect(x - 60, y - 87, 58, 81, '#f5ead0') + rect(x + 2, y - 87, 58, 81, '#f5ead0'));
+  put(line([-50, -38, -26, -14, 50, 38].map((d) => `M${x + d} ${y - 78}v62`).join('') + `M${x + 26} ${y - 78}v18M${x + 14} ${y - 78}v18`, '#6d6458', 4));
+  put(path(`M${x + 4} ${y + 1}v-38q0-15 15-15t15 15v38Z`, '#7fb0c8') + line(`M${x + 4} ${y}v-37q0-15 15-15t15 15v37`, '#1d1a20', 3) + rect(x + 11, y - 47, 16, 15, '#fffaf0', 6));
+  lights.push(rect(x - 60, y - 87, 58, 81, GLOW));
+}
+
 /** もうない店を、右: a blank wall with a hole in the shape of the shop that stood there; behind it, it is evening. */
 function nukeana(x: number, y: number) {
   const shop = `M${x - 40} ${y}v-46h-14l19-24h6v-20h12v20h38l19 24h-14v46Z`;
@@ -261,6 +268,8 @@ export function drawFukaeki() {
   at();
   at('game:mou-nai-mise');
   nukeana(116, 456);
+  at('game:oyayubi');
+  oyayubi(360, 456);
   at();
   for (const [x, y, what] of FREE) EMPTY[what](x, y);
 }

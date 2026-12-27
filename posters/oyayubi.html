@@ -1,0 +1,16 @@
+<!-- 親指で犯人が見えない: 本の1ページ。「犯人は」の先が、大きな親指の下 -->
+<style>body{background:#f5ead0}svg{position:absolute;inset:0;overflow:visible}</style>
+<svg id="s" width="600" height="800" viewBox="0 0 600 800"></svg>
+<script type="module">
+await document.fonts.load('400 100px "Zen Antique"','親指で犯人が見えないは');
+const F='font-family="Zen Antique"';
+const col=(t,x,y,s,c,o='')=>[...t].map((ch,i)=>`<text ${F} x="${x}" y="${y+i*s*1.0}" font-size="${s}" text-anchor="middle" fill="${c}" ${o}>${ch}</text>`).join('');
+const say='雪の宿でまんじゅうが消えた広間の皿は空っぽでふちに青いしみが一つついている宿の外はまっ白な雪';
+let blur='';
+for(let i=0;i<16;i++){for(const x of [-70-i*84,684+i*84])blur+=col([...say].slice((i*7)%30,(i*7)%30+13).join(''),x,96,54,'#1d1a20');}
+document.getElementById('s').innerHTML=`<defs><filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter></defs>
+<rect x="-1400" y="-10" width="3400" height="820" fill="#f5ead0"/><g filter="url(#b)" opacity=".55">${blur}</g>
+${col('親指で犯人が',504,124,124,'#1d1a20')}${col('見えない',362,124,124,'#1d1a20')}
+${col('犯人は',150,134,150,'#df3f2a')}
+<g transform="translate(168 452) rotate(7)"><path d="M-120 130C-120 -36 120 -36 120 130V260C124 320 190 350 200 420V600H-200V420C-190 350 -126 320 -120 260Z" fill="#7fb0c8" stroke="#1d1a20" stroke-width="12"/><path d="M-70 128C-70 26 70 26 70 128V176Q0 214 -70 176Z" fill="#fffaf0" stroke="#1d1a20" stroke-width="8"/><path d="M-62 268Q0 296 62 268M-68 304Q0 336 68 304" fill="none" stroke="#1d1a20" stroke-width="8" stroke-linecap="round"/></g>`;
+</script>

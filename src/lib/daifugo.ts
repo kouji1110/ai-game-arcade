@@ -4,7 +4,7 @@
  *
  * A card is `rank * 4 + suit`: rank 0 is a 3, 12 is a 2, suit 0 is spades; 52 and 53 are the jokers.
  */
-export type RuleId = 'kakumei' | 'hachi' | 'jback' | 'supe3' | 'kaidan' | 'shibari' | 'koukan' | 'miyako' | 'hansoku' | 'five' | 'seven' | 'ten';
+export type RuleId = 'kakumei' | 'hachi' | 'jback' | 'supe3' | 'kaidan' | 'shibari' | 'koukan' | 'miyako' | 'hansoku' | 'five' | 'seven' | 'ten' | 'reverse' | 'ambulance' | 'storm' | 'bomber';
 export type Rules = ReadonlySet<RuleId>;
 export interface Table {
   /** 3 to 6. */
@@ -16,7 +16,7 @@ export interface Table {
 }
 
 const JOKER = 13;
-const [R3, R5, R7, R8, R10, RJ, R2] = [0, 2, 4, 5, 7, 8, 12] as const;
+const [R3, R5, R7, R8, R9, R10, RJ, RQ, R2] = [0, 2, 4, 5, 6, 7, 8, 9, 12] as const;
 const rankOf = (c: number) => (c >= 52 ? JOKER : c >> 2);
 
 /** Small and quick, and the same every time for the same seed. */
@@ -68,6 +68,11 @@ export function plays(hand: readonly number[], pile: Pile | null, bound: boolean
     // the one card that beats a joker lying alone
     if (pile && pile.low === JOKER && pile.size === 1 && rules.has('supe3') && hand.includes(0)) out.push({ cards: [0], size: 1, low: JOKER, run: false, suits: 1, joker: false });
   }
+  // 砂嵐: three 3s go on anything, whatever its number of cards (leading, they are an ordinary three)
+  if (pile && rules.has('storm') && by[R3]!.length >= 3) {
+    const cards = by[R3]!.slice(0, 3);
+    out.push({ cards, size: 3, low: R3, run: false, suits: suitsOf(cards), joker: false });
+  }
   if (rules.has('kaidan') && (!pile || pile.run)) {
     for (let s = 0; s < 4; s++) {
       if (pile && bound && !(pile.suits & (1 << s))) continue;
@@ -88,6 +93,26 @@ const worth = (c: number, turned: boolean) => (c >= 52 ? 1.2 : turned ? 1 - (c >
 
 const has = (cards: readonly number[], rank: number) => cards.some((c) => rankOf(c) === rank);
 const count = (cards: readonly number[], rank: number) => cards.filter((c) => rankOf(c) === rank).length;
+
+/** Three real 3s at once. */
+const isStorm = (p: Play, rules: Rules) => rules.has('storm') && !p.run && p.size === 3 && count(p.cards, R3) === 3;
+/** Two real 9s at once. */
+const isAmbulance = (p: Play, rules: Rules) => rules.has('ambulance') && !p.run && p.size === 2 && count(p.cards, R9) === 2;
+
+/**
+ * The numbers a 12ボンバー names, `k` of them. It knows its own hand and how many of each number everybody has seen go
+ * (`gone`), never what the others hold: it goes for strong numbers that are probably out there, and for its own weak ones.
+ */
+export function bombs(hand: readonly number[], gone: readonly number[], k: number, turned: boolean, rules: Rules): number[] {
+  const score = (r: number) => {
+    const own = count(hand, r);
+    if (own > 0 && own === hand.length) return 100;
+    const strong = worth(r * 4, turned);
+    const stuck = foul([r * 4], turned, rules) ? 0.8 : 0;
+    return Math.max(0, 4 - own - gone[r]!) * (0.2 + strong) * 0.6 + own * (0.8 - 1.6 * strong + stuck);
+  };
+  return Array.from({ length: 13 }, (_, r) => r).toSorted((a, b) => score(b) - score(a)).slice(0, k);
+}
 
 /** May nobody go out with these? */
 export function foul(cards: readonly number[], turned: boolean, rules: Rules): boolean {
@@ -117,7 +142,9 @@ function choose(hand: readonly number[], pile: Pile | null, bound: boolean, turn
     let cost = p.cards.reduce((s, c) => s + worth(c, turned), 0) / p.size;
     for (const c of p.cards) if (c < 52 && count(hand, rankOf(c)) > count(p.cards, rankOf(c))) cost += 0.25 / p.size;
     if (p.joker && p.low !== JOKER) cost += 0.4;
-    if (rules.has('hachi') && has(p.cards, R8)) cost -= 0.15;
+    if ((rules.has('hachi') && has(p.cards, R8)) || isAmbulance(p, rules)) cost -= 0.15;
+    // 砂嵐 on a pile is kept until nothing cheaper will do
+    if (pile && isStorm(p, rules)) cost += 0.6;
     if (left === 0) cost += 3;
     if (turns) {
       const rest = hand.filter((c) => !p.cards.includes(c));
@@ -190,7 +217,12 @@ export function round(table: Table, ranks: readonly number[] | null, random: () 
   let left = n;
   const seen: Round = { order: [], laid: 0, turned: 0, fouls: 0, fell: false };
   const leave = (p: number, where: number[]) => { inside[p] = false; left--; where.push(p); hands[p] = []; };
-  const next = (p: number) => { do p = (p + 1) % n; while (!inside[p]); return p; };
+  /** 1, or n - 1 once a 9 has turned the table round. */
+  let step = 1;
+  const next = (p: number) => { do p = (p + step) % n; while (!inside[p]); return p; };
+  /** How many of each number everybody has seen go. */
+  const gone = Array<number>(14).fill(0);
+  const show = (cards: readonly number[]) => { for (const c of cards) gone[rankOf(c)]!++; };
   /** Out with the last card: the place it is worth, and the fall of the 大富豪. */
   const out = (p: number, bad: boolean) => {
     if (bad) seen.fouls++;
@@ -215,6 +247,9 @@ export function round(table: Table, ranks: readonly number[] | null, random: () 
       seen.laid++;
       const { cards } = play;
       hands[turn] = hands[turn]!.filter((c) => !cards.includes(c));
+      show(cards);
+      // before anything is handed on or skipped: an odd number of 9s turns the order round
+      if (rules.has('reverse') && count(cards, R9) % 2 === 1) step = n - step;
       const old: Pile | null = pile;
       if (old && rules.has('shibari') && play.suits === old.suits && bits(play.suits) > 0) bound = true;
       if (rules.has('kakumei') && !play.run && play.size >= 4) { turned = !turned; seen.turned++; }
@@ -226,13 +261,24 @@ export function round(table: Table, ranks: readonly number[] | null, random: () 
       const tens = rules.has('ten') ? count(cards, R10) : 0;
       if (sevens && hands[turn]!.length) give(turn, next(turn), spare(hands[turn]!, turned).slice(0, sevens));
       if (tens && hands[turn]!.length) {
-        const gone = spare(hands[turn]!, turned).slice(0, tens);
-        hands[turn] = hands[turn]!.filter((c) => !gone.includes(c));
+        const thrown = spare(hands[turn]!, turned).slice(0, tens);
+        hands[turn] = hands[turn]!.filter((c) => !thrown.includes(c));
       }
-      const done = hands[turn]!.length === 0;
-      if (done) out(turn, bad);
+      const queens = rules.has('bomber') ? count(cards, RQ) : 0;
+      if (queens) {
+        const named = bombs(hands[turn]!, gone, queens, turned, rules);
+        for (let p = 0; p < n; p++) {
+          if (!inside[p]) continue;
+          show(hands[p]!.filter((c) => named.includes(rankOf(c))));
+          hands[p] = hands[p]!.filter((c) => !named.includes(rankOf(c)));
+        }
+      }
+      // whoever has nothing left is out: the one who laid the cards first, then in the order of turns
+      const seats = [turn];
+      while (seats.length < left) seats.push(next(seats.at(-1)!));
+      for (const p of seats) if (inside[p] && hands[p]!.length === 0) out(p, p === turn && bad);
       if (left <= 1) break;
-      if ((rules.has('hachi') && has(cards, R8)) || (old?.low === JOKER && old.size === 1)) {
+      if ((rules.has('hachi') && has(cards, R8)) || (old?.low === JOKER && old.size === 1) || isStorm(play, rules) || isAmbulance(play, rules)) {
         clear();
         if (inside[turn]) continue;
       } else if (rules.has('five')) {

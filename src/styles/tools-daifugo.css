@@ -1,4 +1,4 @@
-/* 「大富豪のルール、どれでいく？」: twelve cards on a red table, then white paper. The same in the dark. */
+/* 「大富豪のルール、どれでいく？」: sixteen cards on a red table, then white paper. The same in the dark. */
 .df { --table: #cf3f2b; --deep: #20325c; --card: #fffaf0; --df-ink: #1d1c2a; --df-red: #b8301e; color: var(--df-ink); }
 .df [hidden] { display: none !important; }
 :where(.df) button { font: inherit; color: inherit; cursor: pointer; }
@@ -78,15 +78,21 @@
 .df-send { margin-top: 20px; }
 .df-send p { margin: 12px 0 0; line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; }
 
+@media (max-width: 699px) and (max-height: 700px) {
+  .df-tell { padding: 8px 14px 10px; font-size: var(--fs-sm); line-height: 1.55; }
+}
 @media (min-width: 700px) {
   .df-flip { aspect-ratio: 5 / 6; }
-  .df-cards { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px 12px; }
   .df-face em { font-size: var(--fs-3xl); }
   .df-card b { font-size: 15px; letter-spacing: 0; }
   .df-nums { grid-template-columns: repeat(3, 1fr); gap: 24px; }
   .df-nums div { flex-direction: column; justify-content: flex-start; gap: 4px; }
   .df-nums dd { text-align: left; }
   .df-leaf { padding: 34px 40px 36px; }
+}
+/* sixteen lie in two rows of eight where there is room, else four by four */
+@media (min-width: 800px) and (max-width: 999px), (min-width: 1200px) {
+  .df-cards { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 14px 10px; }
 }
 @media (min-width: 1000px) {
   .df-table { display: grid; grid-template-columns: minmax(0, 1fr) 350px; grid-template-rows: auto auto 1fr; column-gap: 40px; }
