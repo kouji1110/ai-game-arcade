@@ -449,6 +449,34 @@
   }
 }
 
+/* On a phone three programmes wait behind one press; with no script all stand. */
+.radio-rest {
+  display: none;
+}
+
+@media (max-width: 640px) and (scripting: enabled) {
+  .radio-shows:not(.is-all) li[data-later]:not(.is-now) {
+    display: none;
+  }
+
+  .radio-rest {
+    display: flex;
+    justify-content: center;
+    margin: 0;
+    padding: 14px 16px 24px;
+  }
+
+  .radio-rest[hidden] {
+    display: none;
+  }
+
+  .radio-shows .radio-rest .btn {
+    margin: 0;
+    background: #ffffff;
+    color: #0f1014;
+  }
+}
+
 /* A phone: the picture at the edge of the screen, its words beside it. */
 @media (max-width: 640px) {
   .radio-shows ul {

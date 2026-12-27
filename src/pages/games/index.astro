@@ -9,6 +9,7 @@ import FavStrip from '../../components/FavStrip.astro';
 import { collectTags, publishedGames } from '../../lib/games';
 import { DAILY_GAMES } from '../../lib/daily';
 import { DAILY_HASH } from '../../lib/quick-start';
+import { FOLD, FOLD_LONG } from '../../lib/poster-board';
 import { kidsPath } from '../../lib/kodomo';
 import { joinBase } from '../../lib/paths';
 
@@ -29,7 +30,7 @@ const others = games.filter((g) => !isDaily(g.id));
   <div class="board" data-board>
     <div class="board-in">
     <section aria-labelledby="games-title">
-      <PosterBoard games={others} end={{ href: joinBase(base, 'nanpun/'), title: '迷ったら', text: '時間と人数から、代わりにえらびます' }}>
+      <PosterBoard games={others} fold={FOLD_LONG} end={{ href: joinBase(base, 'nanpun/'), title: '迷ったら', text: '時間と人数から、代わりにえらびます' }}>
         <Fragment slot="title">
           <h1 id="games-title">ゲーム</h1>
           <p>
@@ -41,7 +42,7 @@ const others = games.filter((g) => !isDaily(g.id));
       </PosterBoard>
     </section>
     <section id="daily" aria-labelledby="games-daily-title">
-      <PosterBoard games={dailies} fold tone="hi" hash={DAILY_HASH} end={{ href: kidsPath(base), title: 'こどもと', text: '大きな字で、負けないゲーム' }}>
+      <PosterBoard games={dailies} fold={FOLD} more="毎日かわるゲームを" tone="hi" hash={DAILY_HASH} end={{ href: kidsPath(base), title: 'こどもと', text: '大きな字で、負けないゲーム' }}>
         <Fragment slot="title">
           <h2 id="games-daily-title">毎日<br />0時に<br />かわる</h2>
           <p><b>{dailies.length}<small>本</small></b></p>
@@ -80,9 +81,11 @@ const others = games.filter((g) => !isDaily(g.id));
       a.loading = 'eager';
       // The large places stay where they are on the wall, whoever hangs in them.
       const places = hung.map((li) => li.getAttribute('style'));
+      const late = hung.map((li) => li.classList.contains('pb-late'));
       large.before(chosen);
       [...large.parentElement!.querySelectorAll('[data-game]')].forEach((li, i) => {
         const at = places[i];
+        li.classList.toggle('pb-late', late[i]);
         if (at) li.setAttribute('style', at);
         else li.removeAttribute('style');
       });

@@ -1,11 +1,12 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import MachiAna from '../../components/MachiAna.astro';
 import MachiHud from '../../components/MachiHud.astro';
 import MachiPass from '../../components/MachiPass.astro';
 import { DISTRICTS, PLACES, TILE, placeId, timeOfDay } from '../../lib/machi';
 import { otherSide } from '../../lib/machi-time';
 import { drawDistrict } from '../../lib/machi-art';
-import { drawGround } from '../../lib/machi-ground';
+import { drawGround, origins } from '../../lib/machi-ground';
 import { FUKU_AT, MOCHI_AT, SG_DEFS, drawShogatsu, sgDay, sgStyle } from '../../lib/machi-shogatsu';
 import { machiWorks } from '../../lib/machi-works';
 import type { MachiName } from '../../lib/machi-search';
@@ -43,6 +44,7 @@ const names: MachiName[] = [
   ...newcomers.map((w) => ({ id: w.id, names: [w.title], near: '引っ越してきたばかり' })),
 ];
 const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(2)}%`;
+const mouth = { wide: pct(origins('wide').at.chika![1], grounds[0]!.h), tall: pct(origins('tall').at.chika![1], grounds[1]!.h) };
 const inside = busInside();
 const spots = Object.fromEntries(districts.flatMap((d) => d.places.map((p) => [p.ref, { id: p.id, spot: p.spot, title: p.title, near: d.name }])));
 /** Light, snow and sun before the first paint: a visitor at night never sees the town by day. Later changes: src/scripts/machi/town.ts. */
@@ -109,6 +111,7 @@ const firstLight = `(function (root) {
             </section>
           ))
         }
+        <MachiAna top={mouth} />
         <a class="machi-bus" data-machi-bus data-to="left" href={joinBase(base, 'machi/bus/')} aria-label="3番バスに乗る" title="3番バスに乗る" hidden>
           <svg data-face="side" viewBox={`0 0 ${BUS.w} ${BUS.h}`} aria-hidden="true" set:html={busBody() + busWheels() + inside.back + inside.front} />
           {(['front', 'back'] as const).map((face) => (
@@ -154,6 +157,7 @@ const firstLight = `(function (root) {
         )
       }
       <p class="machi-foot">夜になると、窓に明かりがつきます（日本時間）。地球のうらがわだけは、昼と夜がさかさまです。黒い名前は棚やコーナーの入口。入った家の名前は黄色になります。このブラウザの中だけの記録です。毎晩22時から30分は町の消灯。入った家だけが光って、星座になります。</p>
+      <p class="machi-foot"><a class="btn btn-quiet" href={joinBase(base, 'machi/dekiru-made/')}>町ができるまでを見る</a></p>
     </div>
     <script type="application/json" data-machi-names set:html={JSON.stringify(names).replace(/</g, '\\u003c')} />
     <script type="application/json" data-machi-spots set:html={JSON.stringify(spots).replace(/</g, '\\u003c')} />
@@ -175,4 +179,5 @@ const firstLight = `(function (root) {
   @import '../../styles/machi-shoto.css';
   @import '../../styles/machi-ura.css';
   @import '../../styles/machi-shogatsu.css';
+  @import '../../styles/machi-ana.css';
 </style>

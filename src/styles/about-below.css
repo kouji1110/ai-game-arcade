@@ -95,8 +95,13 @@
   font-weight: 700;
 }
 
-.ours-say p:not(:first-child) {
+.ours-say p:not(:first-child),
+.ours-say .token p {
   font-size: var(--fs-base);
+}
+
+.plain .ours-say .token summary {
+  font-size: var(--fs-lg);
 }
 
 .ours-say b {
@@ -159,7 +164,15 @@
   .plain section {
     gap: 20px;
     margin-top: 0;
-    padding: 48px 18px;
+    padding: 36px 18px;
+  }
+
+  .plain .detail {
+    padding-bottom: 36px;
+  }
+
+  .detail .fine {
+    margin: 0;
   }
 
   .plain-side svg {

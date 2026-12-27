@@ -377,19 +377,39 @@ html:has(.gf:not([hidden])) {
   translate: 0;
 }
 
-/* The daily wall of a phone: the heading, today's and the next seven; the last sheet hangs the rest. */
+/* A wall of a phone: the heading and the first posters (poster-board.ts, foldAt); the last sheet hangs the rest. */
 .pb .pb-more {
   display: none;
 }
 
 @media (max-width: 600px) {
-  .board-in:not(.is-filtered) .is-short > li:nth-child(n + 10):not(.pb-more, .pb-end) {
+  .board-in:not(.is-filtered) .is-short > .pb-late {
     display: none;
   }
 
   .board-in:not(.is-filtered) .is-short > .pb-end {
     grid-column: 1 / -1;
-    min-height: 0;
+    /* The link in it is laid over it: without a height of its own the whole sheet was gone. */
+    min-height: 88px;
+  }
+
+  .board-in:not(.is-filtered) .is-short > .pb-end a {
+    grid-template: auto auto / 1fr auto;
+    align-content: center;
+    gap: 2px 12px;
+    padding: 0 16px;
+  }
+
+  .board-in:not(.is-filtered) .is-short > .pb-end i {
+    grid-area: 1 / 2 / 3;
+    align-self: center;
+    font-size: var(--fs-2xl);
+  }
+
+  /* On the black wall it is a sheet like the others: the yellow wall begins right under it. */
+  .pb:not(:has(.is-hi)) .pb-more button {
+    background: #ffffff;
+    color: #14161b;
   }
 
   .board-in:not(.is-filtered) .is-short > .pb-more {

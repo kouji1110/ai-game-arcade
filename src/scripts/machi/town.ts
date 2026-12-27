@@ -6,6 +6,7 @@ import { mapAt, mapSize } from '../../lib/bus/on-map';
 import { STOPS, busAt } from '../../lib/bus/route';
 import { otherSide } from '../../lib/machi-time';
 import { MACHI_KEY, jstParts, parseBeen, timeOfDay, tortoiseAt, type Tortoise } from '../../lib/machi';
+import { openAna } from './ana';
 import { openHud } from './hud';
 import { openShogatsu } from './shogatsu';
 import { openShoto } from './shoto';
@@ -28,6 +29,7 @@ export function openTown(signal: AbortSignal): void {
   const opened = Date.now();
   const now = () => (Number.isFinite(fixed) ? fixed : Date.now());
   const hud = openHud(root, { signal, calm });
+  openAna(root, { signal, calm });
   const shogatsu = openShogatsu(root, { signal, calm });
 
   // カメの部長

@@ -8,8 +8,9 @@
 export const BOARD_COLUMNS = [3, 5, 6, 8, 10] as const;
 /** With fewer than seven posters they hang larger, in fewer columns: on a phone, and on anything wider. */
 export const FEW_COLUMNS = [2, 4] as const;
-/** On a phone the daily wall shows this many games until the rest is asked for (games-board.css has the same). */
+/** On a phone the daily wall shows this many games until the rest is asked for, and the long wall about so many. */
 export const FOLD = 8;
+export const FOLD_LONG = 36;
 
 export interface Wall {
   /** Which posters hang four times as large (positions among the games). */
@@ -65,4 +66,11 @@ export function planWall(count: number, columns: number): Wall {
     }
   }
   return { big: [], end: columns - ((count + 1) % columns) || columns };
+}
+
+/** How many posters a phone's folded wall shows: `want` or a few less, so that no sheet is missing above its button. */
+export function foldAt(count: number, want: number): number {
+  const big = new Set(planWall(count, 3).big);
+  for (let n = Math.min(want, count); n > 0; n--) if (full(n, 3, big, 3)) return n;
+  return count;
 }

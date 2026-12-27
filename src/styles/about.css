@@ -184,6 +184,22 @@
   list-style: none;
 }
 
+.fold summary {
+  display: block;
+  min-height: 44px;
+  list-style: none;
+}
+
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (min-width: 641px) {
+  .fold summary {
+    pointer-events: none;
+  }
+}
+
 .how svg {
   display: block;
   width: 100%;
@@ -273,7 +289,7 @@
   }
 
   .marks {
-    padding-block: 48px 0;
+    padding-block: 36px 0;
   }
 
   .how h2,
@@ -282,7 +298,8 @@
   }
 
   .how ol {
-    gap: 30px 18px;
+    gap: 22px 18px;
+    align-items: start;
   }
 
   .how h3 {
@@ -301,34 +318,38 @@
   }
 
   .how-pace {
-    margin-top: 32px;
+    margin: 22px 0 14px;
     font-size: var(--fs-base);
   }
 
   .marks ul {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 22px;
-  }
-
-  .marks li {
-    display: grid;
-    grid-template-columns: 68px minmax(0, 1fr);
-    gap: 16px;
-    align-items: center;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 14px;
+    align-items: start;
   }
 
   .marks svg {
     width: 68px;
     height: 68px;
-    margin: 0;
+    margin: 0 0 8px;
   }
 
   .marks h3 {
     font-size: var(--fs-md);
   }
 
-  .marks li p {
-    margin-top: 2px;
+  /* Picture and name are the thing to press; the mark after the name says there is more. */
+  .fold summary {
+    cursor: pointer;
+  }
+
+  .fold h3::after {
+    content: '＋';
+    margin-left: 0.3em;
+  }
+
+  .fold[open] h3::after {
+    content: '－';
   }
 }
 

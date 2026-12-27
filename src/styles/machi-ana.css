@@ -1,0 +1,184 @@
+/* 穴に落ちる on 町の地図 (MachiAna.astro, src/scripts/machi/ana.ts). */
+.ana-in[hidden],
+.ana-one[hidden],
+.ana-say[hidden],
+.pass-post [data-ana-in][hidden] {
+  display: none;
+}
+
+/* At the mouth of the hole, on the sea floor beside it. */
+.ana-in {
+  position: absolute;
+  z-index: 5;
+  top: var(--wide);
+  left: calc(100% * 296 / 1440);
+  margin-top: 4px;
+}
+
+.is-falling .ana-in {
+  visibility: hidden;
+}
+
+.ana-one {
+  position: absolute;
+  z-index: 7;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.ana-one svg {
+  --s: clamp(66px, 7.4vw, 112px);
+  position: absolute;
+  top: calc(var(--s) * -0.6);
+  left: calc(var(--s) * -0.5);
+  width: var(--s);
+  height: calc(var(--s) * 1.2);
+  max-width: none;
+  overflow: visible;
+  rotate: var(--turn, 0deg);
+}
+
+.ana-one.is-left[data-pose='hold'] svg {
+  transform: scaleX(-1);
+}
+
+.ana-one[data-pose='hold'] .is-up,
+.ana-one:not([data-pose='hold']) .is-hold {
+  display: none;
+}
+
+/* The scarf stands up in the wind, and hangs down once there is none. */
+.ana-scarf {
+  transform-origin: -5px -16px;
+}
+
+.ana-one:not([data-pose='fall']) .ana-scarf {
+  rotate: -160deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ana-one[data-pose='fall'] .ana-scarf {
+    animation: ana-flap 0.22s ease-in-out infinite alternate;
+  }
+
+  .ana-one[data-pose='float'] .ana-body {
+    animation: ana-float 9s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes ana-flap {
+  from { rotate: -9deg; }
+  to { rotate: 12deg; }
+}
+
+@keyframes ana-float {
+  from { transform: rotate(-14deg); }
+  to { transform: rotate(34deg); }
+}
+
+.ana-say {
+  position: absolute;
+  bottom: 34px;
+  left: 40px;
+  width: max-content;
+  max-width: min(230px, 48vw);
+  padding: 8px 12px;
+  border-radius: var(--r-md);
+  background: #0f1014;
+  color: #ffffff;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+/* What the hands could take hold of now. */
+.machi-tile li.is-reach {
+  z-index: 5;
+}
+
+.machi-tile li.is-reach a {
+  border-radius: var(--r-md);
+  outline: 5px solid var(--hi);
+}
+
+/* ---------- the bar ---------- */
+.is-falling :is(.hud-bar, .peek, .hud-star, .hud-next) {
+  display: none;
+}
+
+.hud-ana {
+  box-sizing: border-box;
+  width: min(420px, 100vw - 16px);
+  padding: 10px;
+  border-radius: 26px;
+  background: var(--ink);
+  color: var(--on-ink);
+  outline: 2px solid #ffffff;
+  font-weight: 700;
+  text-align: center;
+}
+
+.hud-ana p {
+  margin: 0 6px 8px;
+  font-size: var(--fs-sm);
+  text-wrap: balance;
+}
+
+.hud-ana div {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-ana div:not([data-ana-when='fall']) {
+  grid-template-columns: 1fr 1fr;
+}
+
+.hud-ana ul {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.hud-ana b {
+  min-width: 5.6em;
+  font-size: var(--fs-md);
+}
+
+.hud-ana :is(button, a) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 52px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--hi);
+  color: var(--on-hi);
+  font-size: var(--fs-md);
+  text-decoration: none;
+  white-space: nowrap;
+  /* Two quick presses are two houses, not a larger page. */
+  touch-action: manipulation;
+}
+
+.hud-ana :is(.is-quiet, .is-none) {
+  background: #2a2c34;
+  color: #ffffff;
+}
+
+@media (max-width: 720px) {
+  .ana-in {
+    top: var(--tall);
+    left: calc(100% * 296 / 720);
+    margin-top: -1px;
+  }
+}

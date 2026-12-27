@@ -74,14 +74,14 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
           <p data-radio-cafe>もう飛ばない飛行機の喫茶店でしずかな曲が続きます。勉強や仕事のそばに。30分のうち24分すすめて、6分やすみます。</p>
           <button type="button" class="btn btn-hi" data-radio-tune="4">喫茶を聞く</button>
         </li>
-        <li>
+        <li data-later>
           <img {...show('kaden')} alt="だれもいない部屋。中が見える冷蔵庫と、赤い電子レンジと、洗濯機" />
           <p class="radio-when"><b>いつでも</b></p>
           <h3>家電の局</h3>
           <p>テレビがつかなくなった家で、冷蔵庫や洗濯機がかわりに始めた放送です。天気も、交通情報も、スポーツ中継もあります。</p>
           <button type="button" class="btn btn-hi" data-radio-tune="5">家電の局を聞く</button>
         </li>
-        <li>
+        <li data-later data-radio-hall-row>
           <img {...show('ongakukai')} alt="公民館の舞台で、水を入れた長ぐつをたたく2人" />
           <p class="radio-when"><b class="num">12:10・20:00</b></p>
           <h3>町の音楽会</h3>
@@ -94,7 +94,7 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
           <h3>カメの<span class="nw">「部長」の</span>実況中継</h3>
           <p>だれかが見ているあいだは動かないカメを、みんなで目をつぶって応援します。<span data-radio-kame></span></p>
         </li>
-        <li>
+        <li data-later>
           <img {...show('hako')} alt="町の見える窓辺の机。箱に積まれたおたよりと、ラジオ" />
           <p class="radio-when"><b class="num">12:20・21:20</b></p>
           <h3>{BOX_TITLE}</h3>
@@ -112,6 +112,7 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
           </li>
         ))}
       </ul>
+      <p class="radio-rest"><button type="button" class="btn" data-radio-rest aria-expanded="false">ほかの番組も見る</button></p>
     </section>
 
     <RadioNeighbours />
@@ -316,6 +317,8 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
       const far = `放送で進んだのは合わせて${cmWords(cm)}。町1周まであと${Math.ceil((LAP - (cm % LAP)) / 100)}メートル。`;
       const hall = hallNews(now)?.words ?? `つぎは${timeOf(nextStart(now).at)}。`;
       if ($('hall').textContent !== hall) $('hall').textContent = hall;
+      // While the hall has something to say, its row is not folded away.
+      $('hall-row').classList.toggle('is-now', !!hallNews(now));
       if ($('kame-at').innerHTML !== when) $('kame-at').innerHTML = when;
       if ($('kame').textContent !== far) $('kame').textContent = far;
     };
@@ -408,6 +411,13 @@ const news = (parseDevlog(devlogSource).at(-1)?.gist ?? []).map((l) => l.replace
     // /radio/?kissa opens at the café and ?kaden at the things of the house, for somebody who keeps that as a bookmark.
     const opened = new URLSearchParams(location.search);
     if (!radio.playing && (opened.has('kissa') || opened.has('kaden'))) radio.tuneTo(opened.has('kaden') ? 5 : 4);
+    const rest = $<HTMLButtonElement>('rest');
+    rest.addEventListener('click', () => {
+      rest.closest('section')!.classList.add('is-all');
+      rest.setAttribute('aria-expanded', 'true');
+      root.querySelector<HTMLElement>('.radio-shows li[data-later] :is(a, button)')?.focus({ preventScroll: true });
+      rest.parentElement!.hidden = true;
+    }, { signal });
     radio.onChange(show, signal);
     neighbours(root.querySelector<HTMLElement>('[data-nb]')!, radio, clock, signal);
 

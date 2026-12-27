@@ -1,6 +1,6 @@
 /**
  * 「変なのを1つだけ」 on the home page (NanpunLink.astro): one press opens one of these ten, chosen by hand as the things
- * seen nowhere else. It stays ten: a stranger one takes the place of the least strange. What was opened is remembered
+ * seen nowhere else (`machi/#ana`: one falls into the hole at once). It stays ten: a stranger one takes the place of the least strange. What was opened is remembered
  * (HEN_KEY), so that none comes twice before the ten have, however often the home page is opened again.
  */
 export const HEN = [
@@ -13,7 +13,7 @@ export const HEN = [
   'games/sumimasen/',
   'games/ichiman-nen/',
   'gallery/hodoite-amu/',
-  'games/wazato-maketa/',
+  'machi/#ana',
 ] as const;
 
 export function parseHen(raw: string | null | undefined): string[] {

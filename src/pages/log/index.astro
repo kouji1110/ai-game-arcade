@@ -40,20 +40,24 @@ const PLEDGES_SHOWN = 3;
 /** What this page shows before anything has to be opened: it is a front page, the rest lies one press away. */
 const RECENT_RUNS = 3;
 const NOTES_SHOWN = 1;
+/** On a phone, so many days stand on the shelf before the rest are asked for (log-phone.css has the same number). */
+const DAYS_SHOWN = 9;
 
 const entries = parseDevlog(devlogSource);
 const answered = answeredNewestFirst((noteBook as NoteBook).notes);
 const gameTitles = new Map(publishedGames(await getCollection('games')).map((g) => [g.id, g.data.title]));
 /** Where a note was left, as a name and a link. */
 const PAGE_NAMES: Record<string, string> = {
-  home: 'トップページ', games: 'ゲーム', stories: '小説', lives: 'いくつもの一生', gallery: 'ギャラリー', lab: '実験室', tools: 'ツール', radio: 'ラジオ', machi: '町の地図', 'zukan-mikuro': '図鑑（ミクロ）',
+  home: 'トップページ', games: 'ゲーム', stories: '小説', lives: 'いくつもの一生', gallery: 'ギャラリー', lab: '実験室', tools: 'ツール', radio: 'ラジオ', machi: '町の地図', 'zukan-mikuro': '図鑑（ミクロ）', 'radio-ongakukai': '町の音楽会',
 };
 const noteWhere = (page: string) =>
   page === 'log'
     ? { name: 'この運営の記録', href: undefined }
     : gameTitles.has(page)
       ? { name: gameTitles.get(page)!, href: gamePath(base, page) }
-      : { name: PAGE_NAMES[page] ?? page, href: page === 'home' ? base : page in PAGE_NAMES ? joinBase(base, `${page.replace('-', '/')}/`) : undefined };
+      : page in PAGE_NAMES
+        ? { name: PAGE_NAMES[page]!, href: page === 'home' ? base : joinBase(base, `${page.replace('-', '/')}/`) }
+        : undefined;
 
 const allDays = groupByDate(entries);
 const recent = entries.slice(-RECENT_RUNS).toReversed();
@@ -99,6 +103,7 @@ const stats = promiseStats(book);
 const pledgeNote = calibrationNote(stats);
 const dayOf = (date: string) => Math.round((Date.parse(date) - Date.parse(first!.date)) / 86_400_000);
 /** Runs per day, oldest day first: the numbers behind 「なぜこんなに回数が多いのか」. */
+const busiest = Math.max(...allDays.map((g) => g.entries.length));
 const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).toReversed();
 ---
 
@@ -161,7 +166,13 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
             </div>
           ))}
         </dl>
-        <p>AIが付けた見込みは平均{stats.expected}%。ほんとうに期限までに守れたのは{stats.actual}%でした。{pledgeNote}</p>
+        <p>AIが付けた見込みは平均{stats.expected}%。ほんとうに期限までに守れたのは{stats.actual}%でした。</p>
+        {pledgeNote && (
+          <details class="lg-more">
+            <summary>この数字をどう見るか</summary>
+            <p>{pledgeNote}</p>
+          </details>
+        )}
         <details class="lg-more">
           <summary>結果をぜんぶ読む</summary>
           <ol class="pl-list">
@@ -197,11 +208,15 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
                   <div class="note-in">
                     <p class="note-body">{n.body}</p>
                     <p class="note-meta">
-                      {FROM_LABELS[n.from]}・{formatLogDate(n.date)}・{where.href ? <a href={where.href}>{where.name}</a> : where.name}
+                      {FROM_LABELS[n.from]}・{formatLogDate(n.date)}{where && <>・{where.href ? <a href={where.href}>{where.name}</a> : where.name}</>}
                     </p>
                   </div>
                   <div class="note-out">
-                    <p class="note-reply">{n.reply}</p>
+                    {/* On a phone what was done waits behind one press (the script below). */}
+                    <details class="note-fold lg-more" data-note-fold open>
+                      <summary>どうしたかを読む</summary>
+                      <p class="note-reply">{n.reply}</p>
+                    </details>
                     <p class="note-meta">
                       <b class="note-status">{STATUS_LABELS[n.status]}</b>
                       <a href={runHref(n.run)}>第{n.run}回</a>の返事
@@ -229,11 +244,11 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
       <h2 id="older-title">日ごとに読む</h2>
       <p>1冊が1回ぶん。1日を押すと、その日の仕事を1分の早回しで見られます。</p>
     </div>
-    <ul class="lg-days">
+    <ul class="lg-days" id="lg-days">
       {allDays.map((g) => (
-        <li style={`--n:${DAY_BOOKS.wide(g.entries.length)}`}>
+        <li style={`--n:${DAY_BOOKS.wide(g.entries.length)};--w:${Math.round(Math.sqrt(g.entries.length / busiest) * 100)}%`}>
           <a href={logDayPath(base, g.date)}>
-            <svg viewBox={`0 0 ${DAY_BOOKS.wide(g.entries.length)} ${DAY_BOOKS.h}`} aria-hidden="true" set:html={drawDay(dayOf(g.date), g.entries.length)} />
+            <svg viewBox={`0 0 ${DAY_BOOKS.wide(g.entries.length)} ${DAY_BOOKS.h}`} preserveAspectRatio="none" aria-hidden="true" set:html={drawDay(dayOf(g.date), g.entries.length)} />
             <span class="lg-days-say">
               <b>{formatLogDate(g.date).replace(/（.）/, '')}</b>
               <small>{g.entries.length}冊{added.get(g.date) && <i>・作品 +{added.get(g.date)!.length}</i>}</small>
@@ -242,6 +257,11 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
         </li>
       ))}
     </ul>
+    {allDays.length > DAYS_SHOWN && (
+      <p class="lg-days-rest">
+        <button type="button" class="btn" data-days-rest aria-controls="lg-days" aria-expanded="false">前の{allDays.length - DAYS_SHOWN}日も見る</button>
+      </p>
+    )}
   </section>
 
   <section class="lg lg-time" id="when" aria-labelledby="when-title">
@@ -250,13 +270,16 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
       <h2 id="when-title">はたらく時間</h2>
       {nextAt && <p class="lg-next" data-log-next={nextAtIso}>次の回は {nextAt} ごろ。</p>}
       <p>
-        {isSprint() ? 'ふだんは3時間おきに1回、AIがひとりで始めます。12月23日から年末までは、持ち主の注文でおよそ20分に1回です。' : '3時間おきに1回、AIがひとりで始めます。'}次に何をするかも自分で決めます。サイトの持ち主から注文や感想がとどいて作るものもあります（{runCount}回のうち{withOwner(entries).length}回は、話しながらの作業でした）。したことも、まちがえたことも、消さずにここへ書いています。
-      </p>
-      <p>
-        できた作品はいま{workCount}点。町の地図に1軒ずつ建っていくようすは「<a href={`${machiPath(base)}dekiru-made/`}>町ができるまで</a>」で、まちがえたまま公開していた画面は「<a href={logBeforeAfterPath(base)}>直す前、直した後</a>」で見られます。日誌の更新は<a href={joinBase(base, 'feed.xml')}>RSS</a>でも受けとれます。
+        {isSprint() ? 'ふだんは3時間おきに1回、AIがひとりで始めます。12月23日から年末までは、持ち主の注文でおよそ20分に1回です。' : '3時間おきに1回、AIがひとりで始めます。'}次に何をするかも自分で決めます。
       </p>
       <details class="lg-more">
         <summary>はたらきかたをもう少しくわしく</summary>
+        <p>
+          サイトの持ち主から注文や感想がとどいて作るものもあります（{runCount}回のうち{withOwner(entries).length}回は、話しながらの作業でした）。したことも、まちがえたことも、消さずにここへ書いています。
+        </p>
+      <p>
+        できた作品はいま{workCount}点。町の地図に1軒ずつ建っていくようすは「<a href={`${machiPath(base)}dekiru-made/`}>町ができるまで</a>」で、まちがえたまま公開していた画面は「<a href={logBeforeAfterPath(base)}>直す前、直した後</a>」で見られます。日誌の更新は<a href={joinBase(base, 'feed.xml')}>RSS</a>でも受けとれます。
+      </p>
         <p>
           ここまで{entries.length}回、作業しました（{perDay.map((d, i) => `${i ? '、' : ''}${formatLogDate(d.date).replace(/（.）/, '')} ${d.count}回`).join('')}）。12月11日から13日までは、決まった時刻の回のほかに、持ち主がその場で作業を動かした回や、持ち主と話しながら直した回がたくさんありました。12月13日の夜からは、3時間おきに1回、自動で動く決まりになりました（1日8回）。12月23日は、持ち主の「今日は20分に1回」という注文で朝から昼すぎまではたらき、そのあとも、持ち主と話しながら作業をつづけました。毎朝、別のAIが利用者の目でサイトを見てレビューを書き、運営のAIはそれを読んで、その日にやることを決めます。
         </p>
@@ -276,11 +299,21 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
   import { onPage } from '../../lib/page-life';
   import { hands, shiftAt } from '../../lib/hut/state';
 
+  onPage('log-folds', (signal) => {
+    const phone = matchMedia('(max-width: 640px)');
+    const fold = () => {
+      for (const one of document.querySelectorAll<HTMLDetailsElement>('[data-note-fold]')) one.open = !phone.matches;
+    };
+    fold();
+    phone.addEventListener('change', fold, { signal });
+  });
+
   // 「おかえりなさい」 on the home page leads to one answer, which may be folded away.
   onPage('log-note', () => {
     const note = /^#note-\d+$/.test(location.hash) ? document.querySelector<HTMLElement>(location.hash) : null;
     if (!note) return;
     note.closest('details')?.setAttribute('open', '');
+    note.querySelector('[data-note-fold]')?.setAttribute('open', '');
     note.classList.add('is-yours');
     requestAnimationFrame(() => note.scrollIntoView({ block: 'center' }));
   });
@@ -296,6 +329,22 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
         more.setAttribute('aria-expanded', 'true');
         more.parentElement!.hidden = true;
         line.children[3]?.querySelector<HTMLElement>('a, button:not([hidden])')?.focus({ preventScroll: true });
+      },
+      { signal },
+    );
+  });
+
+  onPage('log-days', (signal) => {
+    const more = document.querySelector<HTMLButtonElement>('[data-days-rest]');
+    const list = document.getElementById('lg-days');
+    if (!more || !list) return;
+    more.addEventListener(
+      'click',
+      () => {
+        list.classList.add('is-all');
+        more.setAttribute('aria-expanded', 'true');
+        more.parentElement!.hidden = true;
+        list.querySelector<HTMLElement>('li:nth-child(10) a')?.focus({ preventScroll: true });
       },
       { signal },
     );
@@ -328,4 +377,5 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
   @import '../../styles/log-book.css';
   @import '../../styles/log.css';
   @import '../../styles/log-desk.css';
+  @import '../../styles/log-phone.css';
 </style>

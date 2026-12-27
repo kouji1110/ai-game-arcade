@@ -2,7 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { DAILY_GAMES } from '../lib/daily';
 import { cardTags, tagLabel } from '../lib/games';
-import { BOARD_COLUMNS, FEW_COLUMNS, planWall } from '../lib/poster-board';
+import { BOARD_COLUMNS, FEW_COLUMNS, foldAt, planWall } from '../lib/poster-board';
 import { gamePath, joinBase } from '../lib/paths';
 import { pic } from '../lib/pic';
 import RecordBadge from './RecordBadge.astro';
@@ -18,12 +18,14 @@ interface Props {
   tone?: 'ink' | 'hi';
   /** A last sheet that fills the open end of the wall and leads somewhere else. */
   end?: { href: string; title: string; text: string };
-  /** On a phone only the first seven small ones hang until the rest is asked for. */
-  fold?: boolean;
+  /** On a phone only about so many hang until the rest is asked for. */
+  fold?: number;
+  /** What the button for the rest says over its number. */
+  more?: string;
   /** Added to every address: the daily wall opens the day's puzzle itself. */
   hash?: string;
 }
-const { games, tone = 'ink', end, hash = '', fold = false } = Astro.props;
+const { games, tone = 'ink', end, hash = '', fold, more = 'のこりのゲームも' } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const daily = new Map(DAILY_GAMES.map((d) => [d.slug, d]));
 const few = games.length < 7;
@@ -31,10 +33,12 @@ const few = games.length < 7;
 const some = !few && games.length < 12;
 // Which posters hang large and how wide the last sheet is, for each width the wall can have (poster-board.ts).
 const walls = (few ? FEW_COLUMNS : BOARD_COLUMNS).map((c) => [c, planWall(games.length, c)] as const);
+const shown = fold ? foldAt(games.length, fold) : games.length;
+const folded = shown < games.length;
 const bigAt = (i: number) => walls.filter(([, w]) => w.big.includes(i)).map(([c]) => `--b${c}:2`).join(';') || undefined;
 ---
 
-<ul class:list={['pb', { 'is-few': few, 'is-some': some }]} data-game-grid data-fold={fold ? '' : undefined}>
+<ul class:list={['pb', { 'is-few': few, 'is-some': some }]} data-game-grid data-fold={folded ? '' : undefined}>
   <li class:list={['pb-title', `is-${tone}`]}><div><slot name="title" /></div></li>
   {
     games.map((game, i) => {
@@ -42,7 +46,7 @@ const bigAt = (i: number) => walls.filter(([, w]) => w.big.includes(i)).map(([c]
       const large = walls.some(([c, w]) => c >= 6 && w.big.includes(i));
       const kind = daily.get(game.id)?.note ?? cardTags(tags).filter((t) => t !== 'minna').slice(0, 2).map(tagLabel).join('・');
       return (
-        <li style={bigAt(i)} data-game={game.id}>
+        <li style={bigAt(i)} class={i >= shown ? 'pb-late' : undefined} data-game={game.id}>
           <a href={`${gamePath(base, game.id)}${hash}`} data-new-id={`g:${game.id}`}>
             <span class="pb-sheet" style={`view-transition-name: game-${game.id}`}>
               <img
@@ -70,9 +74,9 @@ const bigAt = (i: number) => walls.filter(([, w]) => w.big.includes(i)).map(([c]
     })
   }
   {
-    fold && (
+    folded && (
       <li class="pb-more" hidden data-pb-more>
-        <button type="button"><strong>毎日かわるゲームを</strong><span>ぜんぶ見る（{games.length}本）</span></button>
+        <button type="button"><strong>{more}</strong><span>ぜんぶ見る（{games.length}本）</span></button>
       </li>
     )
   }
@@ -101,7 +105,7 @@ const bigAt = (i: number) => walls.filter(([, w]) => w.big.includes(i)).map(([c]
       more.addEventListener('click', () => {
         wall.classList.remove('is-short');
         more.hidden = true;
-        wall.querySelector<HTMLElement>('li:nth-child(10) a')?.focus({ preventScroll: true });
+        wall.querySelector<HTMLElement>('.pb-late a')?.focus({ preventScroll: true });
       }, { signal });
     }
   });

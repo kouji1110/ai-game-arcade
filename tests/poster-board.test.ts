@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { BOARD_COLUMNS, FEW_COLUMNS, FOLD, planWall } from '../src/lib/poster-board';
+import { BOARD_COLUMNS, FEW_COLUMNS, FOLD, FOLD_LONG, foldAt, planWall } from '../src/lib/poster-board';
 
 /** Pastes the wall as a browser does with `grid-auto-flow: dense` and gives back the rows. */
 function paste(count: number, columns: number): { rows: boolean[][]; endRow: number } {
@@ -36,10 +36,14 @@ describe('the wall of posters', () => {
   });
 
   it('keeps the folded wall of a phone full above its button', () => {
-    for (let count = FOLD + 1; count <= 60; count++) {
-      const cells = 1 + FOLD + planWall(count, 3).big.filter((i) => i < FOLD).length * 3;
-      expect(cells % 3, `${count} games`).toBe(0);
-    }
+    for (const want of [FOLD, FOLD_LONG])
+      for (let count = want + 1; count <= 120; count++) {
+        const n = foldAt(count, want);
+        expect(n, `${count} games`).toBeGreaterThan(want - 6);
+        expect(n, `${count} games`).toBeLessThanOrEqual(want);
+        const big = planWall(count, 3).big.filter((i) => i < n).length;
+        expect((1 + n + big * 3) % 3, `${count} games`).toBe(0);
+      }
   });
 
   it('is as wide in the styles as it is counted here', () => {

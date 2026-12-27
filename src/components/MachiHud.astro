@@ -36,6 +36,23 @@ const others = FIND.rooms.filter((r) => r.label.endsWith('で') && r.path !== 'm
   <div class="hud-lost" id="hud-lost" data-hud-panel="lost" role="group" aria-label="持っている落とし物" hidden></div>
   <p class="hud-next" data-shoto-next role="status" hidden></p>
   <button type="button" class="hud-star" data-shoto-open hidden>星座を見る</button>
+  <div class="hud-ana" data-ana-bar role="group" aria-label="穴に落ちているあいだ" hidden>
+    <p data-ana-words aria-live="polite"></p>
+    <ul data-ana-caught hidden></ul>
+    <div data-ana-when="fall">
+      <button type="button" data-ana-side="left"><span aria-hidden="true">←</span>左の家</button>
+      <b><span class="num" data-ana-depth>0</span>km</b>
+      <button type="button" data-ana-side="right">右の家<span aria-hidden="true">→</span></button>
+    </div>
+    <div data-ana-when="held" hidden>
+      <a href="#" data-ana-open>入る</a>
+      <button type="button" class="is-quiet" data-ana-go>手をはなす</button>
+    </div>
+    <div data-ana-when="end" hidden>
+      <button type="button" data-ana-again>もう1回落ちる</button>
+      <button type="button" class="is-quiet" data-ana-stop>地図の上へもどる</button>
+    </div>
+  </div>
   <div class="hud-bar">
     <button type="button" data-hud-open="go" aria-expanded="false" aria-controls="hud-go">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.500s7-6.6 7-11.700a7 7 0 1 0-14 0c0 5.1 7 11.7 7 11.700Z" /><circle cx="12" cy="9.8" r="2.3" /></svg>行き先

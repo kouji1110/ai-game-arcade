@@ -1,0 +1,32 @@
+---
+import { TILE } from '../lib/machi';
+/**
+ * 穴に落ちる on 町の地図 (src/scripts/machi/ana.ts, src/lib/machi-ana.ts): the button at the mouth of the hole and whoever
+ * falls. It stands inside the map; the bar one holds on with is in MachiHud.astro.
+ */
+interface Props { /** Where 地面の下 begins, as a share of the map: wide, on a phone. */ top: { wide: string; tall: string } }
+const { top } = Astro.props;
+const x = `${(242 / TILE.w) * 100}%`;
+---
+
+<button type="button" class="btn btn-hi ana-in" data-ana-in hidden style={`--wide:${top.wide};--tall:${top.tall}`}>穴に落ちる</button>
+<div class="ana-one" data-ana-one data-pose="fall" hidden aria-hidden="true" style={`--x:${x}`}>
+  <svg viewBox="-50 -60 100 120">
+    <g class="ana-body">
+      <g class="ana-scarf"><path d="M-5-16q-14-10-8-24t-6-20" fill="none" stroke="#d9483b" stroke-width="8" stroke-linecap="round" /></g>
+      <g class="ana-legs">
+        <path d="M-6 14Q-14 26-9 38M6 14Q16 22 13 32" fill="none" stroke="#3a4152" stroke-width="9" stroke-linecap="round" />
+        <path d="M-15 32H-3V46Q1 54-6 54H-19Q-21 47-15 45Z" fill="#ffd21e" /><path d="M-16 31h14v5h-14z" fill="#e0a800" />
+        <path d="M8 30h10v10q8 0 8 6H8Z" fill="#fffaf0" /><path d="M8 33h10" stroke="#d9483b" stroke-width="2.500" />
+      </g>
+      <g class="ana-arms is-up"><path d="M-10-12Q-26-20-24-36M10-12Q28-16 28-34" fill="none" stroke="#2f7d83" stroke-width="8" stroke-linecap="round" /><circle cx="-24" cy="-39" r="5" fill="#f0c8a0" /><circle cx="28" cy="-37" r="5" fill="#f0c8a0" /></g>
+      <g class="ana-arms is-hold"><path d="M-10-12Q-16 0-22 6M10-12Q26-16 42-24" fill="none" stroke="#2f7d83" stroke-width="8" stroke-linecap="round" /><circle cx="-23" cy="8" r="5" fill="#f0c8a0" /><circle cx="45" cy="-25" r="5" fill="#f0c8a0" /></g>
+      <rect x="-13" y="-19" width="26" height="37" rx="9" fill="#2f7d83" />
+      <path d="M-13-2h26M-13 6h26" stroke="#fffaf0" stroke-width="3" />
+      <circle cy="-30" r="12.500" fill="#f0c8a0" />
+      <path d="M-13-29Q-15-40-9-52Q-6-46-3-56Q1-47 6-54Q8-45 13-47Q14-36 12-29Q0-38-13-29Z" fill="#3a2f2a" />
+      <path d="M-11-19Q0-13 11-19" fill="none" stroke="#d9483b" stroke-width="7" stroke-linecap="round" />
+    </g>
+  </svg>
+  <span class="ana-say" data-ana-say hidden></span>
+</div>

@@ -1,0 +1,155 @@
+/* ---------- /log/ on a phone: the same room, things closer together (six screens at most) ---------- */
+/* The button for the older days is a phone's alone. */
+.lg-days-rest {
+  display: none;
+}
+
+@media (max-width: 640px) and (scripting: enabled) {
+  .lg-days:not(.is-all) > li:nth-child(n + 10) {
+    display: none;
+  }
+
+  .lg-days-rest {
+    display: flex;
+    justify-content: center;
+    margin: 20px 0 0;
+  }
+
+  .lg-days-rest[hidden] {
+    display: none;
+  }
+
+  .lg-shelf .lg-days-rest .btn {
+    background: #fff3dc;
+    color: #1d1c2a;
+  }
+}
+
+@media (min-width: 641px) {
+  .note-fold summary {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .lg {
+    padding-block: 36px 40px;
+  }
+
+  .lg-desk {
+    padding-bottom: 52px;
+  }
+
+  .lg-head {
+    margin-bottom: 18px;
+  }
+
+  .lb {
+    gap: 18px;
+  }
+
+  .lg-go {
+    margin-top: 22px;
+  }
+
+  /* The two shut notebooks: the number on a line of its own, the title the whole width. Their pictures and what
+     went wrong come with the opening. */
+  .lb-book:not(.is-spread) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lb-book:not(.is-spread) .lb-left {
+    padding: 10px 14px 0;
+  }
+
+  .lb-book:not(.is-spread) .lb-right > summary {
+    padding-block: 4px 10px;
+  }
+
+  /* 「くわしく」 stands on the line of the number. */
+  .lb-book:not(.is-spread) .lb-foot {
+    position: absolute;
+    top: 2px;
+    right: 14px;
+  }
+
+  .is-spread .lb-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 14px;
+  }
+
+  .is-spread .lb-pics {
+    flex-basis: 100%;
+  }
+
+  .lb-book:not(.is-spread):not(:has([open])) .lb-pics,
+  .lb-book:not(.is-spread) .lb-right:not([open]) :is(.lb-doubt, .lb-oops) {
+    display: none;
+  }
+
+  .lg-line {
+    grid-auto-columns: min(80vw, 300px);
+  }
+
+  .lg-done {
+    margin-top: 36px;
+  }
+
+  /* The box stands beside the heading. */
+  .lg-post .lg-head {
+    min-height: 110px;
+    padding-right: 158px;
+  }
+
+  .lg-box {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin: 0;
+  }
+
+  .note :is(.note-in, .note-out) {
+    padding: 18px 18px 20px;
+  }
+
+  .note-in {
+    margin-right: 6%;
+  }
+
+  .note-out {
+    margin-left: 5%;
+    padding-block: 8px 12px;
+  }
+
+  .notes .note-fold[open] summary {
+    margin: 0 0 4px;
+  }
+
+  /* Three days to a board. How thick a day stands goes by the root of its runs, so the small ones can still be seen. */
+  .lg-days {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 10px;
+  }
+
+  .lg-days a {
+    padding-top: 8px;
+  }
+
+  .lg-days svg {
+    width: var(--w);
+    height: 40px;
+  }
+
+  .lg-days-say {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    min-width: 0;
+    height: 44px;
+    white-space: nowrap;
+  }
+}
