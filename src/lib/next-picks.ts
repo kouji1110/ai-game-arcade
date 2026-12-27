@@ -128,6 +128,7 @@ export const CURATED: Record<Ref, Ref[]> = {
   'tool:tsumetaku-mienai': ['story:yoku-aru-goshitsumon', 'game:kidoku-tsukezu', 'game:yosoku-henkan'],
   'tool:koe-no-jikan': ['story:kanpai-no-mae-ni-sanpun', 'tool:tsumetaku-mienai', 'game:yosoku-henkan'],
   'game:kaiyaku': ['game:hikitsugi-memo', 'tool:tsumetaku-mienai', 'game:yosoku-henkan'],
+  'game:sawaranaide': ['game:hatsuyume', 'story:koko-wa-watashi', 'game:tojinaide'],
   'game:ore-nara-mahjong': ['game:ore-kantoku', 'game:kousui-kakuritsu', 'story:maiku-haittemasu'],
   'game:ore-kantoku': ['game:ore-nara-mahjong', 'game:wazato-maketa', 'story:maiku-haittemasu'],
   'game:ore-nara': ['game:ore-kantoku', 'tool:gyouretsu', 'story:maiku-haittemasu'],

@@ -55,6 +55,7 @@ export const HANGS = {
   'pinto-ga-au-to': { at: 'right', walls: true, letters: true },
   'poi-ichimai': { walls: true, top: 30, up: 6, sheet: ['#29a4da', '#0f1014'] },
   'santa-no-shitami': { at: 'right', letters: true, wide: true },
+  sawaranaide: { at: 'right', letters: true, wide: true, sheet: ['#c9432e', '#ffffff'] },
   sekigae: { walls: true, up: 9 },
   'sekken-suberi': { wide: true, top: 22, up: 11 },
   'self-timer': { at: 'right', letters: true, wide: true },

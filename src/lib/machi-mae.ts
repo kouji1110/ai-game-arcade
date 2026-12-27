@@ -11,7 +11,6 @@ import { boot } from './machi-shiwa';
 
 type Empty = 'post' | 'kame' | 'jihanki' | 'shingou' | 'oudan' | 'kuruma' | 'basutei' | 'sentaku';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [1320, 196, 'kame'],
   [122, 456, 'jihanki'], [362, 456, 'shingou'], [600, 456, 'oudan'], [842, 456, 'kuruma'], [1082, 456, 'basutei'], [1320, 456, 'sentaku'],
 ];
 const SPOTS = [122, 362, 600, 842, 1082, 1320].flatMap((x) => [[x, 196], [x, 456]] as const);
@@ -196,6 +195,18 @@ function wagih(x: number, y: number) {
   lights.push(rect(x - 74, y - 92, 120, 62, '#ffcf7a55'));
 }
 
+/** さわらないでください: 朱色の小さな美術館。屋根に禁止の看板、窓に青い顔の絵とねこ。壁は黒い手形だらけ */
+function sawaranaide(x: number, y: number) {
+  const hand = (cx: number, cy: number) => circ(cx, cy, 4.5, INK) + line([-5, -2, 1.5, 5].map((d) => `M${cx + d * 0.7} ${cy - 3}l${d * 0.5} -7`).join('') + `M${cx + 3} ${cy}l6-3`, INK, 2.4);
+  put(rect(x - 76, y - 62, 152, 62, '#c9432e') + rect(x - 82, y - 68, 164, 8, INK) + rect(x - 76, y - 6, 152, 6, '#33190f'));
+  put(rect(x - 21, y - 100, 42, 34, WHITE, 1) + `<circle cx="${x}" cy="${y - 83}" r="11" fill="none" stroke="#d5281b" stroke-width="4.5"/>` + line(`M${x - 7} ${y - 90}l14 14`, '#d5281b', 4.5));
+  put(rect(x - 66, y - 52, 34, 40, '#c99227') + rect(x - 61, y - 47, 24, 30, '#dfe6dc') + path(`M${x - 60} ${y - 17}q11-15 22 0Z`, '#3f6fae') + circ(x - 49, y - 33, 7.5, '#9fc0dc') + path(`M${x - 57} ${y - 35}q8-13 16 0-8-4-16 0Z`, '#3f6fae') + line(`M${x - 53} ${y - 33}h3M${x - 47} ${y - 33}h3`, '#17324f', 1.8));
+  put(rect(x - 13, y - 44, 26, 44, '#33190f') + circ(x + 8, y - 21, 2, '#f2b52c'));
+  put(rect(x + 26, y - 52, 40, 40, '#fbf0dc') + rect(x + 38, y - 24, 16, 12, '#4b2a20') + path(`M${x + 38} ${y - 24}q-1-14 2-16l1-6 4 3h2l4-3 1 6q3 2 2 16Z`, INK) + circ(x + 43.5, y - 36, 1.7, '#f2d24b') + circ(x + 48.5, y - 36, 1.7, '#f2d24b'));
+  put(hand(x - 23, y - 26) + hand(x + 19, y - 50) + hand(x + 70, y - 30) + hand(x - 70, y - 8));
+  lights.push(rect(x + 26, y - 52, 40, 40, '#ffcf7a55'));
+}
+
 /** エドナの88年: うしろを向いて着いた家。表の戸は岩のほうにある。二階の窓に祖母。煙突から煙。戸と岩の間にバター */
 function edna(x: number, y: number) {
   put(path(`M${x + 34} ${y}l4-62 10-18 30-8 8 88Z`, '#5b5670') + line(`M${x + 50} ${y - 60}l18-10M${x + 46} ${y - 34}l26-14M${x + 52} ${y - 12}l22-10`, '#a49fbd', 3));
@@ -225,7 +236,7 @@ export function drawMae() {
   land(`<g transform="translate(-720)">${dig('wide', 720, 0, 560)}</g><g transform="translate(1440)">${dig('wide', 720, 0, 560)}</g>${dig('wide', 1440, 0, 560)}`);
   at();
   for (const [i, [x, y]] of SPOTS.entries()) trench(x, y, i + 1);
-  for (const [ref, x, y, draw] of [['game:ore-nara-mahjong', 362, 196, mahjong], ['story:kido-san-no-seki', 1082, 196, kido], ['page:lives/sevim-arslan/movie/', 600, 196, sevim], ['page:lives/wagih-nassar/movie/', 842, 196, wagih], ['page:lives/edna-piercey/movie/', 122, 196, edna]] as const) {
+  for (const [ref, x, y, draw] of [['game:ore-nara-mahjong', 362, 196, mahjong], ['story:kido-san-no-seki', 1082, 196, kido], ['page:lives/sevim-arslan/movie/', 600, 196, sevim], ['page:lives/wagih-nassar/movie/', 842, 196, wagih], ['page:lives/edna-piercey/movie/', 122, 196, edna], ['game:sawaranaide', 1320, 196, sawaranaide]] as const) {
     at(ref);
     draw(x, y);
   }

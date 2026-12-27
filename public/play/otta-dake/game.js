@@ -4,7 +4,7 @@ import { MORE } from './toshi.js';
 import { face, nameOf } from './people.js';
 import { lay, print, sheetOf, show } from './sheet.js';
 import { hush, sfx, sound } from './sound.js';
-import { URA } from './ura.js';
+import { URA, mostBack, packUra, split, unpackUra, uraOf } from './ura.js';
 import { table } from './ura-play.js';
 
 const $ = (id) => document.getElementById(id);
@@ -47,7 +47,7 @@ const save = (() => {
     found: STAGES.map((s, i) => (Array.isArray(d.found[i]) ? d.found[i].filter((t) => Object.hasOwn(s.also, t)) : [])),
   };
 })();
-/* ---- 裏紙の8枚（ura.js・ura-play.js）。画面の置き場所は同じで、紙だけがちがう ---- */
+/* ---- 裏紙の12枚（ura.js・ura-play.js）。画面の置き場所は同じで、紙だけがちがう ---- */
 const URA_KEY = `${SLUG}:kiroku-ura`;
 const uraSave = (() => {
   const d = load(URA_KEY);
@@ -189,7 +189,7 @@ function foot() {
 const again = Object.assign(document.createElement('button'), { className: 'btn', id: 'again', textContent: 'もう1度', hidden: true });
 $('next').before(again);
 again.onclick = () => (uraOn() ? ura.again() : begin(no, stage));
-const ura = table({ $, FirstHand, calm, done: uraSave.done, found: uraSave.found, keep, leave: () => (title(), list()) });
+const ura = table({ $, FirstHand, calm, done: uraSave.done, found: uraSave.found, keep, make: (st) => makeUra(st), send: (st) => sendUra(st) });
 
 /* ---- 紙をかく ---- */
 function size() {
@@ -673,8 +673,9 @@ const clean = (t) =>
   t.replaceAll('\r', '').split('\n').map((l) => [...l.replaceAll(' ', '　').trimEnd()].slice(0, ROOM.cols).join('')).slice(0, ROOM.rows);
 function make(text) {
   FirstHand.hide();
-  over(`<h2 id="cardTitle">自分の紙を折る</h2><p>1行10文字、5行まで。書いてから折ると、折る前の紙をリンクで送れます。相手は、折って読みます。</p><textarea id="words" rows="5" maxlength="60" aria-label="紙に書く言葉"></textarea><div class="tries">${TRY.map((t, i) => `<button data-try="${i}">${t}</button>`).join('')}</div><p id="makeSay" role="status"></p><button class="btn main" id="write">この紙を折る</button><button class="btn" data-close>とじる</button>`);
+  over(`<h2 id="cardTitle">自分の紙を折る</h2><button class="btn" id="toUra">裏紙を書く（裏の字が、表に出る紙）</button><p>1行10文字、5行まで。書いてから折ると、折る前の紙をリンクで送れます。相手は、折って読みます。</p><textarea id="words" rows="5" maxlength="60" aria-label="紙に書く言葉"></textarea><div class="tries">${TRY.map((t, i) => `<button data-try="${i}">${t}</button>`).join('')}</div><p id="makeSay" role="status"></p><button class="btn main" id="write">この紙を折る</button><button class="btn" data-close>とじる</button>`);
   $('words').value = text;
+  $('toUra').onclick = () => makeUra();
   $('card').querySelectorAll('[data-try]').forEach((b) => (b.onclick = () => ($('words').value = TRY[Number(b.dataset.try)])));
   $('write').onclick = () => {
     const lines = clean($('words').value);
@@ -683,13 +684,81 @@ function make(text) {
     begin(-2, { who: 'hai', look: 'memo', folds: 4, lines, cells: paper(lines), way: [], also: {}, ok: {}, ask: ['4回まで折れます。', '読ませたい言葉だけ、残してください。'] });
   };
 }
+/* 自分の裏紙: 読ませたい言葉を2つに分けて、うしろを裏のはじめに書いておく。残りの字を、うその文になるように足す */
+const TRY_URA = [['おこってない', 2, 'います。', 'しょの話です'], ['大好き', 1, '物だ', 'のうは']];
+function makeUra(st) {
+  FirstHand.hide();
+  const words = st ? Object.keys(st.ok)[0] : '';
+  let r = st ? st.way[1] : 1;
+  over(`<h2 id="cardTitle">自分の裏紙を書く</h2><p>1. 折ったあとに読ませたい言葉（3〜8文字）</p><input id="uWords" maxlength="16" autocomplete="off" aria-label="読ませたい言葉" /><div class="tries">${TRY_URA.map((t, i) => `<button data-try="${i}">見本${i + 1}</button>`).join('')}</div><div id="uRest" hidden><p>2. どこから裏に書く？ 字を押すと変わります</p><div id="uCut"></div><p>3. つづきを足して、べつの文にする</p><label class="uSide"><small>表</small><b id="uF0"></b><input id="uF" autocomplete="off" aria-label="表のつづき" /></label><small class="uLeft" id="uFn"></small><label class="uSide back"><small>裏</small><b id="uB0"></b><input id="uB" autocomplete="off" aria-label="裏のつづき" /></label><small class="uLeft" id="uBn"></small></div><p id="makeSay" role="status"></p><button class="btn main" id="write">この紙を折ってみる</button><button class="btn" data-close>とじる</button>`);
+  const chars = (id) => [...$(id).value.replaceAll(' ', '　').trim()];
+  const words2 = () => chars('uWords').slice(0, 8);
+  const draw2 = () => {
+    const w = words2();
+    $('uRest').hidden = w.length < 3;
+    if (w.length < 3) return;
+    r = Math.max(1, Math.min(r, mostBack(w.join(''))));
+    const cut = split(w.join(''), r);
+    $('uCut').replaceChildren(
+      ...w.map((ch, i) => {
+        const b = document.createElement('button');
+        b.textContent = ch;
+        b.className = i >= w.length - r ? 'is-back' : '';
+        b.disabled = w.length - i > mostBack(w.join('')) || i === 0;
+        b.setAttribute('aria-label', `「${ch}」から裏に書く`);
+        b.onclick = () => ((r = w.length - i), draw2());
+        return b;
+      }),
+    );
+    $('uF0').textContent = cut.front;
+    $('uB0').textContent = cut.back;
+    for (const [id, room] of [['uF', cut.roomFront], ['uB', cut.roomBack]]) {
+      const left = room - chars(id).length;
+      $(`${id}n`).textContent = left < 0 ? `${-left}文字 多い` : left ? `あと${left}文字まで` : 'ぴったり';
+      $(`${id}n`).classList.toggle('over', left < 0);
+    }
+  };
+  if (st) {
+    const cut = split(words, r);
+    $('uWords').value = words;
+    $('uF').value = [...st.lines[0]].slice([...cut.front].length).join('');
+    $('uB').value = [...st.ura[0]].slice([...cut.back].length).join('');
+  }
+  $('uWords').oninput = $('uF').oninput = $('uB').oninput = draw2;
+  $('card').querySelectorAll('[data-try]').forEach((b) => (b.onclick = () => {
+    const [w, n, f, k] = TRY_URA[Number(b.dataset.try)];
+    r = n;
+    $('uWords').value = w;
+    $('uF').value = f;
+    $('uB').value = k;
+    draw2();
+  }));
+  $('write').onclick = () => {
+    const say = (t) => ($('makeSay').textContent = t);
+    const w = words2();
+    if (w.length < 3) return say('読ませたい言葉を、3文字より長く書いてください。');
+    const cut = split(w.join(''), r);
+    const [f, k] = [chars('uF'), chars('uB')];
+    if (f.length > cut.roomFront || k.length > cut.roomBack) return say('つづきが長すぎます。');
+    if (!f.length || !k.length) return say('表と裏のつづきを書いてください。');
+    const paperNow = uraOf(cut.front + f.join(''), cut.back + k.join(''), r);
+    if (!unpackUra(packUra(paperNow.lines[0], paperNow.ura[0], r)) || !Object.hasOwn(paperNow.ok, w.join(''))) return say('折っても、うまく読めません。表を最後まで書いてみてください。');
+    $('over').hidden = true;
+    startUra(-2, { ...paperNow, ask: ['書けました。まず、折ってみてください。', `右のはしを引いて、『${w.join('')}』。`] });
+  };
+  draw2();
+}
+const sendUra = (st) => handOver(`ura=${packUra(st.lines[0], st.ura[0], st.way[1])}`, '裏に字のある紙を1枚、送ります。右のはしを折って読んでください。', '相手に見えるのは、折る前の表と裏です。答えは出ません。');
 async function send() {
   const t = read(stage.cells, s);
   if (t === read(stage.cells, flat(stage.cells))) return react('字のない所しか折れていません。');
+  handOver(`ori=${pack(stage.lines, s)}`, `紙を1枚、送ります。${s.log.length}回折って読んでください。`, '相手に見えるのは、折る前の紙です。答えは出ません。');
+}
+function handOver(hash, text, note) {
   const base = new URL('../../games/otta-dake/', location.href).href.replace(/[?#].*$/, '');
-  const url = `${base}#ori=${pack(stage.lines, s)}`;
-  const text = `紙を1枚、送ります。${s.log.length}回折って読んでください。`;
-  over('<h2 id="cardTitle">この紙を送る</h2><p id="sendSay">相手に見えるのは、折る前の紙です。答えは出ません。</p><input id="url" readonly aria-label="紙のリンク" /><button class="btn main" id="sendIt">リンクを送る</button><button class="btn" data-close>とじる</button>');
+  const url = `${base}#${hash}`;
+  over('<h2 id="cardTitle">この紙を送る</h2><p id="sendSay"></p><input id="url" readonly aria-label="紙のリンク" /><button class="btn main" id="sendIt">リンクを送る</button><button class="btn" data-close>とじる</button>');
+  $('sendSay').textContent = note;
   $('url').value = url;
   $('sendIt').onclick = async () => {
     try {
@@ -705,14 +774,19 @@ async function send() {
   };
 }
 const came = (() => {
-  const from = (h) => /#ori=([\w-]+)/.exec(h)?.[1];
+  const from = (h) => /#(?:ori|ura)=[\w-]+/.exec(h)?.[0].slice(1);
   let h = from(location.hash);
   try {
     h ??= from(parent.location.hash);
   } catch {
     /* サイトの外 */
   }
-  const got = h ? unpack(h) : null;
+  const [kind, letter] = h ? h.split('=') : [];
+  if (kind === 'ura') {
+    const st = unpackUra(letter);
+    return st && { ...st, isUra: true, ask: ['あなたに、裏紙がとどいています。', `右のはしを折って、${[...Object.keys(st.ok)[0]].length}文字にしてください。`] };
+  }
+  const got = letter ? unpack(letter) : null;
   if (!got) return null;
   const n = [...got.answer.replaceAll('/', '')].length;
   return { ...got, who: 'hai', look: 'memo', way: [], also: {}, ok: { [got.answer]: ['読めました。それが、言いたかったこと。', 'わたしは、運んだだけです。'] }, ask: ['あなたに、紙がとどいています。', `${got.folds}回折って、${n}文字にしてください。`] };
@@ -752,10 +826,10 @@ function list() {
   $('card').querySelectorAll('[data-u]').forEach((b) => (b.onclick = () => startUra(Number(b.dataset.u))));
   $('card').querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => begin(Number(b.dataset.i))));
 }
-function startUra(i) {
+function startUra(i, st) {
   stop();
   sheet = null;
-  ura.begin(i);
+  ura.begin(i, st);
 }
 $('goUra').onclick = () => {
   sfx.wake();
@@ -764,12 +838,12 @@ $('goUra').onclick = () => {
 $('goList').onclick = list;
 $('goMake').onclick = () => make('');
 $('goHelp').onclick = () =>
-  over('<h2 id="cardTitle">遊び方</h2><ul><li>紙の字を指でつまんで、横か縦に引く。引いた分だけ、あいだの字が下にかくれて、紙が折れる。放すとかくれる所は、赤くなる。</li><li>折れるのは、紙の全部。1行めの字をかくすと、下の行の同じ列もかくれる。</li><li>紙のはしをつまめば、はしの字もかくせる。</li><li>折れる回数は、紙ごとに決まっている。何度でもひらいて、やりなおせる。</li><li>「裏紙を折る」は、紙のはしを引く。紙が手前へ折れて、裏の字が表に出る。下の「裏を見る」で、裏だけも読める。</li><li>たのまれたのとはちがう読みかたも、見つけると残る。</li></ul><p>キーボード: 矢印で場所、スペースでつまむ、矢印で引く、もう1度スペースで折る。Z で1つひらく。</p><button class="btn" data-close>とじる</button>');
+  over('<h2 id="cardTitle">遊び方</h2><ul><li>紙の字を指でつまんで、横か縦に引く。引いた分だけ、あいだの字が下にかくれて、紙が折れる。放すとかくれる所は、赤くなる。</li><li>折れるのは、紙の全部。1行めの字をかくすと、下の行の同じ列もかくれる。</li><li>紙のはしをつまめば、はしの字もかくせる。</li><li>折れる回数は、紙ごとに決まっている。何度でもひらいて、やりなおせる。</li><li>「裏紙を折る」は、紙のはしを引く。紙が手前へ折れて、裏の字が表に出る。下の「裏を見る」で、裏だけも読める。裏を上にしたまま折れる紙もある。</li><li>たのまれたのとはちがう読みかたも、見つけると残る。</li></ul><p>キーボード: 矢印で場所、スペースでつまむ、矢印で引く、もう1度スペースで折る。Z で1つひらく。</p><button class="btn" data-close>とじる</button>');
 $('go').onclick = () => {
   sfx.wake();
   if (came && !came.read) {
     came.read = true;
-    return begin(-1, came);
+    return came.isUra ? startUra(-1, came) : begin(-1, came);
   }
   begin(nextUp());
 };
@@ -782,7 +856,7 @@ function title() {
   const n = cleared();
   $('goNote').textContent = came && !came.read ? 'あなたに1枚とどいています' : n === STAGES.length ? `別の読みかた ${odd()}こ` : n ? (nextUp() < TOSHI ? `${nextUp() + 1}枚め` : `年の暮れの${nextUp() - TOSHI + 1}枚め`) : '';
   const u = uraSave.done.filter(Boolean).length;
-  $('uraNote').textContent = u === URA.length ? '8枚とも折れた' : u ? `${uraNext() + 1}枚め` : '裏の字が表に出る';
+  $('uraNote').textContent = u === URA.length ? 'ぜんぶ折れた' : u ? `${uraNext() + 1}枚め` : '裏の字が表に出る';
   $('go').focus({ preventScroll: true });
 }
 $('home').onclick = title;

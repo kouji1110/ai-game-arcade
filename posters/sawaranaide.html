@@ -1,0 +1,13 @@
+<!-- さわらないでください: 朱色の壁に貼り紙が1枚。その上から下まで、黒い手形だらけ -->
+<style>body{background:#c9432e}svg{position:absolute;inset:0;overflow:visible}</style>
+<svg id="s" width="600" height="800" viewBox="0 0 600 800"></svg>
+<script type="module">
+await document.fonts.load('900 100px "Noto Serif JP"','さわらないでください');
+const HAND='M-16 6C-18 -4 -12 -8 0 -8S18 -4 16 8 8 24 0 24 -14 18 -16 6ZM-20 -2C-26 -8 -34 -14 -30 -18S-20 -12 -15 -6ZM-14 -12C-18 -22 -20 -34 -15 -35S-8 -22 -7 -12ZM-4 -12C-6 -26 -5 -40 0 -40S6 -26 5 -12ZM8 -11C9 -24 12 -36 17 -34S17 -20 14 -9ZM17 -5C21 -14 26 -24 30 -21S25 -4 20 1Z';
+const t=(s,x,y,z)=>[...s].map((c,i)=>`<text font-family="Noto Serif JP" font-weight="900" text-anchor="middle" x="${x}" y="${y+i*z*1.02}" font-size="${z}" fill="#1b1210">${c}</text>`).join('');
+const hand=(x,y,r,k,flip=1)=>`<path d="${HAND}" transform="translate(${x} ${y}) rotate(${r}) scale(${k*flip} ${k})" fill="#1b1210"/>`;
+document.getElementById('s').innerHTML=`<g transform="rotate(-2 300 400)"><path d="M74 48H530V752H74Z" fill="#8f2a1a"/><path d="M62 36H518V738H62Z" fill="#fff"/>
+${t('さわらない',372,190,132)}${t('でください',192,190,132)}
+<circle cx="290" cy="88" r="0"/></g>
+${hand(540,140,24,2.5)}${hand(52,250,-24,2.7,-1)}${hand(288,372,8,2.2)}${hand(70,640,-50,2.9,-1)}${hand(478,452,16,2.3)}${hand(548,690,34,3.1)}${hand(290,712,-12,2.1,-1)}${hand(92,64,-30,1.9,-1)}${hand(300,66,6,1.7)}${hand(556,330,48,1.7)}${hand(34,436,-70,1.8,-1)}`;
+</script>

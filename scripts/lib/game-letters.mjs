@@ -108,6 +108,7 @@ export const GAME_LETTERS = [
   { slug: 'wazato-maketa', file: 'suuji', licence: 'potta', font: 'potta-one', part: 'latin', weight: 400, more: '0123456789' },
   { slug: 'wazato-maketa', file: 'potta', font: 'potta-one', weight: 400, more: said('wazato-maketa', ['index.html', 'game.js', 'stages.js', 'faces.js']) + '。、（）「」：' },
   { slug: 'ato-go-miri', file: 'lip', font: 'yusei-magic', weight: 400, more: said('ato-go-miri', ['index.html', 'game.js', 'stages.js']) + '.。、（）「」！' },
+  { slug: 'sawaranaide', file: 'hari', font: 'noto-serif-jp', weight: 900, more: museum() },
   { slug: 'otta-dake', file: 'klee-suuji', licence: 'klee', font: 'klee-one', part: 'latin', weight: 600, more: '0123456789=' },
   { slug: 'hatsuyume', file: 'yume', font: 'kaisei-tokumin', weight: 800, more: onChips() },
   // The letters on the papers: whoever writes one of their own may use any hiragana.
@@ -162,6 +163,15 @@ function title(/** @type {string} */ slug, /** @type {string} */ font, /** @type
   const later = [html, ...files].flatMap((t) => [...t.matchAll(/class="(?:[^"]*\s)?btn[\s"][\s\S]*?<\/button>|<button class="btn[^\n]*|textContent = [^\n]*|(?:add|button)\([^\n]*/g)].map((m) => m[0])).join('');
   const words = [...html.matchAll(/class="poster-btn[^>]*><b[^>]*>(.*?)<\/b>/g)].map((m) => m[1].replace(/<[^>]*>/g, '')).join('');
   return { slug, file: 'title', font, weight, more: [...new Set(`0123456789はじめるつづきからもう一度${words}${LATER[slug] ?? ''}${AFTER[slug] ? AFTER[slug] + (later.match(/[\u3001-\u30ff\u4e00-\u9fff々！？]/g) ?? []).join('') : ''}`)].sort().join('') };
+}
+/** さわらないでください: the signs, the diary, headings and buttons; everything else is in the plain face. */
+function museum() {
+  const read = (/** @type {string} */ f) => readFileSync(join('public/play/sawaranaide', f), 'utf8');
+  const signs = [...(read('logic.js') + read('nights.js')).matchAll(/(?:text: |diary: )('[^']*'|\[[^\]]*\])/g)].map((m) => m[1]).join('');
+  const js = read('game.js');
+  const put = [...js.matchAll(/<(h2|b|button|strong)\b.*?<\/\1>|\$\('count'\).*|sign\('.*|const \[head[\s\S]*?;\n|cleared\(i\) .*|.*firstElementChild.textContent = .*|const sec .*/g)].map((m) => m[0]).join('');
+  const page = read('index.html').replace(/<!--.*?-->|aria-label="[^"]*"|<p>.*?<\/p>/g, '');
+  return [...new Set(`${signs}${put}${page}`.match(/[\u3001-\u30ff\u4e00-\u9fff々！？…]/g))].sort().join('') + '0123456789.—〜〇○';
 }
 /** 初夢は、作れます: names, headings and buttons; what people say is set in the plain face. */
 function onChips() {

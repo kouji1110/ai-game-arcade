@@ -5,7 +5,7 @@
 import { BLANK, isTrue } from './logic.js';
 import { face, nameOf } from './people.js';
 import { sfx } from './sound.js';
-import { URA, fits, most, said, seen } from './ura.js';
+import { URA, asked, fits, most, said, seen } from './ura.js';
 
 const INK = '#1f2a28';
 const RED = '#c8391f';
@@ -24,15 +24,23 @@ const LOOK = {
   magic: { paper: '#3b2a52', ink: '#ffe08a', font: HAND, star: '#6f5896' },
   poem: { paper: '#bfe0ea', ink: '#173f52', font: HAND, rule: '#8dbfcf' },
   table: { paper: '#cfe0b0', ink: '#2f4416', font: HAND, rule: '#a3bd78' },
+  form: { paper: '#f3b9c4', ink: '#5c1a2c', font: PRINT, rule: '#d98a9b' },
 };
 const M = 0.14; // 左右（上下）のはしから、1字めまで
 const LINE = 1.46;
 const SIDE = 0.55; // 折らないほうのふち
 
-export function table({ $, FirstHand, calm, done, found, keep, leave }) {
+/** no が -1 のときは、とどいた紙。-2 は、自分で書いた紙 */
+export function table({ $, FirstHand, calm, done, found, keep, make, send }) {
   const cv = $('uraPaper');
   const pen = cv.getContext('2d');
-  const s = { no: 0, stage: null, f: [0, 0], tries: 0, won: false, back: false };
+  const s = { no: 0, stage: null, leg: 0, f: [0, 0], tries: 0, won: false, back: false };
+  /** いま、たのまれていること */
+  const now2 = () => asked(s.stage, s.leg);
+  /** 裏を上にしたまま、折っている */
+  const under = () => (s.stage.both && s.back ? 1 : 0);
+  const folding = () => [...s.f, under()];
+  const half = () => s.won && !s.leg && !!s.stage.then;
   let sheet = null;
   let drag = null; // { side: 0 | 1, from: 折り目がはしから何目盛りか }
   let soft = null; // 動いているとちゅうの [左, 右]: 折り目がはしから何目盛りか
@@ -126,7 +134,8 @@ export function table({ $, FirstHand, calm, done, found, keep, leave }) {
   let home = null; // 引いているあいだは、紙を動かさない
   function draw() {
     if (!sheet) return;
-    const { L, T, k, front, back } = sheet;
+    const { L, T, k } = sheet;
+    const [front, back] = under() && flip > 0.999 ? [sheet.back, sheet.front] : [sheet.front, sheet.back];
     const up = s.stage.updown;
     pen.setTransform(1, 0, 0, 1, 0, 0);
     pen.clearRect(0, 0, cv.width, cv.height);
@@ -148,7 +157,7 @@ export function table({ $, FirstHand, calm, done, found, keep, leave }) {
       if (up) pen.drawImage(img, 0, from * k, T * k, len * k, x, y, w, h);
       else pen.drawImage(img, from * k, 0, len * k, T * k, x, y, w, h);
     };
-    if (flip > 0) {
+    if (flip > 0 && !(under() && flip > 0.999)) {
       // 紙を、横（縦）に返す
       const t = Math.abs(1 - 2 * flip);
       pen.translate(cv.width / 2, cv.height / 2);
@@ -196,7 +205,7 @@ export function table({ $, FirstHand, calm, done, found, keep, leave }) {
     pen.lineTo(x + dx * c, y - dy * 2);
     pen.lineTo(x - dx * 2, y + dy * c);
     pen.fill();
-    pen.fillStyle = LOOK[s.stage.back].paper;
+    pen.fillStyle = LOOK[under() ? s.stage.look : s.stage.back].paper;
     pen.beginPath();
     pen.moveTo(x + dx * c, y);
     pen.lineTo(x, y + dy * c);
@@ -251,7 +260,7 @@ export function table({ $, FirstHand, calm, done, found, keep, leave }) {
     soft[side] = at;
     const n = near(at, side);
     if (n !== was && n) sfx.tick(n);
-    $('left').textContent = n ? `放すと、裏の字が${n}${s.stage.updown ? '行' : s.stage.front.length > 1 ? '列' : '字'}出る` : s.f[side] ? '放すと、ひらく' : ' ';
+    $('left').textContent = n ? `放すと、${under() ? '表' : '裏'}の字が${n}${s.stage.updown ? '行' : s.stage.front.length > 1 ? '列' : '字'}出る` : s.f[side] ? '放すと、ひらく' : ' ';
     draw();
   }
   function drop(side) {
@@ -295,14 +304,14 @@ export function table({ $, FirstHand, calm, done, found, keep, leave }) {
     react('');
     mood('calm');
     foot();
-    $('live').textContent = `ひらいた。表の字: ${s.stage.lines.join('、')}`;
+    $('live').textContent = `ひらいた。${under() ? '裏' : '表'}の字: ${s.stage[under() ? 'ura' : 'lines'].join('、')}`;
   }
   /** 裏を見る。ひらいて、返す */
   function turn(to = !s.back, quiet = false) {
     clearTimeout(timer);
     if (s.won || drag) return;
     FirstHand.hide();
-    if (to) flatten();
+    if (to || s.stage.both) flatten();
     s.back = to;
     if (!quiet) sfx.open();
     const from = flip;
@@ -330,12 +339,13 @@ export function table({ $, FirstHand, calm, done, found, keep, leave }) {
   function judge() {
     s.tries += 1;
     FirstHand.hide();
-    const t = said(s.stage, s.f);
-    if (fits(s.stage, s.f)) return win(t);
+    const t = said(s.stage, folding());
+    if (fits(now2(), folding())) return win(t);
     mood('huh');
     let line;
     let tag = '';
-    if (s.stage.sums) {
+    if (s.stage.swap && Object.hasOwn(s.stage.swap, t)) line = s.stage.swap[t];
+    else if (s.stage.sums) {
       const n = seen(s.stage, s.f).filter((r) => isTrue(r.join(''))).length;
       line = n ? `${n}つ合った。3つとも合わせたいんです。` : seen(s.stage, s.f).every((r) => /^\d+[+−×]\d+=\d+$/.test(r.join(''))) ? '式にはなった。でも、合ってません。' : '式じゃなくなった。';
     } else if (Object.hasOwn(s.stage.also, t)) {
@@ -346,7 +356,7 @@ export function table({ $, FirstHand, calm, done, found, keep, leave }) {
         sfx.found();
         tag = `別の読みかたを見つけた ${found[s.no].length} / ${Object.keys(s.stage.also).length}`;
       }
-    } else line = t.length > 14 ? '声に出して読めません。' : HUH[huh++ % HUH.length].replace('{t}', t);
+    } else line = t.length > 14 ? '声に出して読めません。' : HUH[huh++ % HUH.length].replace('{t}', t.replaceAll('/', '、'));
     react(line);
     foot();
     if (tag) $('left').textContent = tag;
@@ -357,10 +367,13 @@ export function table({ $, FirstHand, calm, done, found, keep, leave }) {
     ask = null;
     mood('glad');
     $('ask').replaceChildren();
-    react(s.stage.ok[t]);
-    sfx.win();
-    done[s.no] = true;
-    keep();
+    const words = s.no === -1 ? ['読めました。それが、言いたかったこと。', 'わたしは、運んだだけです。'] : s.no === -2 ? [`『${t}』。ちゃんと折れます。`, 'この紙を、とどけましょうか。'] : now2().ok[t];
+    react(words);
+    (half() ? sfx.found : sfx.win)();
+    if (s.no >= 0 && !half()) {
+      done[s.no] = true;
+      keep();
+    }
     foot();
     $('next').disabled = true;
     const { stage } = s;
@@ -369,8 +382,9 @@ export function table({ $, FirstHand, calm, done, found, keep, leave }) {
       $('next').disabled = false;
       if (document.activeElement === cv || document.activeElement === document.body) $('next').focus({ preventScroll: true });
     }, 500);
-    $('live').textContent = `できました。${t.replaceAll('/', '、')}。${nameOf(stage.who)}「${stage.ok[t].join('')}」`;
-    const text = `折っただけです\n裏紙の${s.no + 1}枚め「${nameOf(stage.who)}」の紙を折った${s.tries > stage.folds ? `（${s.tries}回ためした）` : ''}\n裏の字が、表に出てきた`;
+    $('live').textContent = `できました。${t.replaceAll('/', '、')}。${nameOf(stage.who)}「${words.join('')}」`;
+    if (s.no < 0 || half()) return;
+    const text = `折っただけです\n裏紙の${s.no + 1}枚め「${nameOf(stage.who)}」の紙を折った${s.tries > stage.folds * (stage.then ? 2 : 1) ? `（${s.tries}回ためした）` : ''}\n裏の字が、表に出てきた`;
     let image;
     // 折り目に動きがおさまってから撮る
     setTimeout(() => {
@@ -403,17 +417,18 @@ export function table({ $, FirstHand, calm, done, found, keep, leave }) {
     const n = (s.f[0] ? 1 : 0) + (s.f[1] ? 1 : 0);
     const all = Object.keys(s.stage.also).length;
     const ends = s.stage.updown ? '上か下のはし' : '左か右のはし';
-    $('left').textContent = s.won ? (all ? `ほかにも読める折りかた ${found[s.no].length} / ${all}` : '') : s.back ? 'これが裏の字' : s.stage.folds > 1 ? (n ? `${n}つ折った（${s.stage.updown ? '上下' : '左右'}で2つまで）` : `${s.stage.updown ? '上下' : '左右'}のはしを1つずつ引ける`) : n ? 'もう1度引けば、折りなおせる' : `${ends}を引く`;
+    const both = s.stage.both && !n;
+    $('left').textContent = s.won ? (all && !half() ? `ほかにも読める折りかた ${found[s.no].length} / ${all}` : '') : both ? (s.back ? 'この紙は、裏からも折れる' : '表からも、裏からも折れる') : s.back && !under() ? 'これが裏の字' : s.stage.folds > 1 ? (n ? `${n}つ折った（${s.stage.updown ? '上下' : '左右'}で2つまで）` : `${s.stage.updown ? '上下' : '左右'}のはしを1つずつ引ける`) : n ? 'もう1度引けば、折りなおせる' : `${ends}を引く`;
     $('open').hidden = s.won;
     $('open').disabled = false;
-    $('open').textContent = s.back ? '表にもどす' : '裏を見る';
-    $('open').classList.toggle('call', s.back);
+    $('open').textContent = s.stage.both ? (s.back ? '表にする' : '裏にする') : s.back ? '表にもどす' : '裏を見る';
+    $('open').classList.toggle('call', s.back && !under());
     $('hint').hidden = s.won;
     $('hint').disabled = false;
-    $('hint').textContent = 'ヒント';
+    $('hint').textContent = s.no === -2 ? '字を直す' : 'ヒント';
     $('next').hidden = !s.won;
-    $('next').textContent = s.no + 1 < URA.length ? '次の人' : '紙をえらぶ';
-    $('again').hidden = !s.won;
+    $('next').textContent = half() ? s.stage.then.go : s.no === -2 ? '送る' : s.no === -1 ? '裏紙で返事を書く' : s.no + 1 < URA.length ? '次の人' : '自分の裏紙を書く';
+    $('again').hidden = !s.won || half();
   }
 
   /* ---- 指 ---- */
@@ -423,8 +438,8 @@ export function table({ $, FirstHand, calm, done, found, keep, leave }) {
     clearTimeout(timer);
     // 返しているとちゅうでも、裏が見えていても、つまんだら表から: はじめの1引きを、むだにさせない
     cancelAnimationFrame(anim);
-    [anim, flip, soft, home] = [0, 0, null, null];
-    if (s.back) {
+    [anim, flip, soft, home] = [0, under(), null, null];
+    if (s.back && !under()) {
       s.back = false;
       foot();
     }
@@ -480,7 +495,7 @@ export function table({ $, FirstHand, calm, done, found, keep, leave }) {
     const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1 }[e.key];
     if (!step || (e.key === 'ArrowUp' || e.key === 'ArrowDown') !== !!s.stage.updown) return;
     clearTimeout(timer);
-    if (s.back) return turn(false);
+    if (s.back && !under()) return turn(false);
     const side = ask !== null && s.f[ask] ? ask : step < 0 ? 1 : 0;
     if (taken(side)) return refuse();
     ask = side;
@@ -494,12 +509,13 @@ export function table({ $, FirstHand, calm, done, found, keep, leave }) {
   /* ---- 手本 ---- */
   function lead(way, text = '') {
     const side = way[1] ? 1 : 0;
+    const face = way[2] ?? 0;
     FirstHand.show({
-      key: `ura${s.no}${way}`,
+      key: `ura${s.no}${s.leg}${way}`,
       text,
       side: 'down',
       at: () => {
-        if ($('app').dataset.screen !== 'play' || $('app').dataset.mode !== 'ura' || s.won || drag || anim || s.back || !$('over').hidden) return null;
+        if ($('app').dataset.screen !== 'play' || $('app').dataset.mode !== 'ura' || s.won || drag || anim || (s.back ? 1 : 0) !== face || !$('over').hidden) return null;
         const r = cv.getBoundingClientRect();
         const o = origin();
         const { L, T, k, dpr } = sheet;
@@ -513,28 +529,47 @@ export function table({ $, FirstHand, calm, done, found, keep, leave }) {
     });
   }
   function hint() {
+    if (s.no === -2) return make(s.stage);
     if (s.won || drag || anim) return;
-    if (s.back) turn(false, true);
-    const { way } = s.stage;
+    const { way } = now2();
+    const face = way[2] ?? 0;
+    if ((s.back ? 1 : 0) !== face) {
+      turn(!!face, true);
+      react(face ? 'ヒント: 裏にして、ここまで引いてみてください。' : 'ヒント: 表で、ここまで引いてみてください。');
+      mood('calm');
+      return lead(way);
+    }
     const bad = [0, 1].some((i) => s.f[i] && s.f[i] !== way[i]);
     if (bad) flatten();
     const f = bad ? [0, 0] : s.f;
     const side = way[1] && f[1] !== way[1] ? 1 : 0;
     react('ヒント: ここまで引いてみてください。');
     mood('calm');
-    lead(side ? [0, way[1]] : [way[0], 0]);
+    lead(side ? [0, way[1], face] : [way[0], 0, face]);
   }
-  function begin(no) {
+  /** 同じ紙で、もう1度たのまれる */
+  function second() {
+    s.leg = 1;
+    s.won = false;
+    flatten();
+    $('ask').replaceChildren(...now2().ask.map(row));
+    react('');
+    mood('calm');
+    foot();
+    $('open').focus({ preventScroll: true });
+    $('live').textContent = `${nameOf(s.stage.who)}「${now2().ask.join('')}」`;
+  }
+  function begin(no, stage = URA[no]) {
     cancelAnimationFrame(anim);
     anim = 0;
     clearTimeout(timer);
     FirstHand.hide();
-    Object.assign(s, { no, stage: URA[no], f: [0, 0], tries: 0, won: false, back: false });
+    Object.assign(s, { no, stage, leg: 0, f: [0, 0], tries: 0, won: false, back: false });
     [drag, soft, home, ask, flip] = [null, null, null, null, 0];
     $('app').dataset.screen = 'play';
     $('app').dataset.mode = 'ura';
     $('over').hidden = true;
-    $('count').textContent = `裏紙 ${no + 1} / ${URA.length}`;
+    $('count').textContent = no === -1 ? 'とどいた裏紙' : no === -2 ? '自分の裏紙' : `裏紙 ${no + 1} / ${URA.length}`;
     cv.setAttribute('aria-label', `紙。${s.stage.updown ? '上と下' : '左と右'}の矢印ではしを折る。スペースで裏を見る`);
     $('ask').replaceChildren(...s.stage.ask.map(row));
     react('');
@@ -544,10 +579,10 @@ export function table({ $, FirstHand, calm, done, found, keep, leave }) {
     $('live').textContent = `${nameOf(s.stage.who)}「${s.stage.ask.join('')}」表の字: ${s.stage.lines.join('、')}。裏の字: ${s.stage.ura.join('、')}`;
     // 着いた紙は、1度返して裏も見せる
     timer = setTimeout(() => {
-      if (s.stage !== URA[no] || $('app').dataset.screen !== 'play') return;
+      if (s.stage !== stage || $('app').dataset.screen !== 'play') return;
       turn(true, true);
       timer = setTimeout(() => {
-        if (s.stage === URA[no] && s.back) turn(false, true);
+        if (s.stage === stage && s.back) turn(false, true);
         if (no === 0 && !done[0]) lead(s.stage.way, 'はしを引く');
         else if (s.stage.updown && !done[no]) lead([0, 1], '下からも、上からも');
       }, calm ? 1600 : 1500);
@@ -560,8 +595,8 @@ export function table({ $, FirstHand, calm, done, found, keep, leave }) {
     turn: () => turn(),
     flatten,
     hint,
-    again: () => begin(s.no),
-    next: () => (s.no + 1 < URA.length ? begin(s.no + 1) : leave()),
+    again: () => begin(s.no, s.stage),
+    next: () => (half() ? second() : s.no === -2 ? send(s.stage) : s.no >= 0 && s.no + 1 < URA.length ? begin(s.no + 1) : make()),
     stop: () => {
       clearTimeout(timer);
       cancelAnimationFrame(anim);

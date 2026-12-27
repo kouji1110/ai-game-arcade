@@ -306,6 +306,9 @@ button {
 #card .btn.main {
   background: var(--red);
 }
+#card #toUra {
+  margin: 0 0 14px;
+}
 #card .btn + .btn {
   margin-top: 10px;
 }
@@ -357,6 +360,83 @@ button {
   resize: none;
   -webkit-user-select: text;
   user-select: text;
+}
+.uSide,
+#uCut {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#uCut {
+  flex-wrap: wrap;
+  margin: 0 0 14px;
+}
+#uCut button {
+  width: 44px;
+  min-height: 46px;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: #fffef8;
+  font: 600 22px/1 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+}
+#uCut button:disabled {
+  opacity: 1;
+  color: var(--ink);
+  border-style: dotted;
+}
+#uCut button.is-back {
+  background: #f6cf6a;
+}
+.uSide {
+  padding: 4px 10px;
+  border-radius: 3px;
+  background: #fffef8;
+  border: 2px solid var(--ink);
+  font: 600 20px/1.4 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+}
+.uSide.back {
+  background: #f6cf6a;
+}
+.uSide small {
+  font-size: 13px;
+}
+.uSide b {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.uSide input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  border-bottom: 2px dotted var(--ink);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  -webkit-user-select: text;
+  user-select: text;
+}
+#uWords {
+  width: 100%;
+  min-height: 48px;
+  margin: 0 0 8px;
+  padding: 4px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--ink);
+  font: 600 20px/1.4 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.uLeft {
+  display: block;
+  margin: 3px 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.uLeft.over {
+  color: var(--red);
 }
 .tries {
   display: flex;

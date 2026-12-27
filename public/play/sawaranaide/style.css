@@ -1,0 +1,820 @@
+/* 朱色の壁の美術館と、白い貼り紙。人の手は、黒い手形だけ */
+@font-face {
+  font-family: 'Hari';
+  src: url('hari.woff2') format('woff2');
+  font-weight: 900;
+  font-display: swap;
+}
+:root {
+  --ink: #1b1210;
+  --wall: #c9432e;
+  --floor: #33190f;
+  --paper: #ffffff;
+  --mustard: #f2b52c;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--floor);
+  color: var(--ink);
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* 文節で折る。Safari は phrase.js が同じことをする（--ph が 1 の所） */
+body {
+  word-break: auto-phrase;
+  --ph: 1;
+}
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+#app,
+#play,
+#title {
+  position: absolute;
+  inset: 0;
+}
+#title.poster {
+  --world: #c9432e;
+  --world-ink: #ffffff;
+  --world-soft: #8f2a1a;
+  --btn: #ffffff;
+  --btn-ink: #1b1210;
+  --btn2: #1b1210;
+  --btn2-ink: #ffffff;
+  --btn-r: 2px;
+  --btn-font: 'Hari', serif;
+}
+#play {
+  display: none;
+  color: #fff;
+}
+#app[data-screen='play'] #play {
+  display: flex;
+  flex-direction: column;
+}
+#bar,
+#signs,
+#foot {
+  position: relative;
+  z-index: 1;
+  flex: none;
+}
+#bar {
+  min-height: 48px;
+  padding: max(2px, env(safe-area-inset-top, 0px)) 4px 0;
+  display: flex;
+  align-items: center;
+}
+#count {
+  flex: 1;
+  text-align: center;
+  font: 900 17px/1.2 'Hari', serif;
+}
+.icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.icon svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#sound[aria-pressed='true'] .off,
+#sound[aria-pressed='false'] .on {
+  display: none;
+}
+
+/* 貼り紙。スマホでは2枚ずつ */
+#signs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 10px;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 4px 12px 0;
+  pointer-events: none;
+}
+.sign {
+  position: relative;
+  flex: 0 1 calc(50% - 5px);
+  max-width: 230px;
+  min-height: 54px;
+  color: var(--ink);
+  transform: rotate(-1.2deg);
+}
+.sign:nth-child(even) {
+  transform: rotate(1.3deg);
+}
+.sign:nth-child(3n) {
+  transform: rotate(-0.6deg) translateY(2px);
+}
+.sign[data-id='fuda'] {
+  pointer-events: auto;
+}
+.sign span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  background: var(--paper);
+  text-align: center;
+}
+.sign b {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font: 900 14px/1.3 'Hari', serif;
+}
+.n1 .sign,
+.sign.is-note,
+.sign.is-free {
+  flex-basis: 260px;
+  max-width: 300px;
+  min-height: 62px;
+}
+.n1 .sign b,
+.is-free b {
+  font-size: 18px;
+}
+.sign.is-note b,
+#signs.n0 .sign:not(.is-free) b {
+  font-size: 15px;
+}
+.sign .h1 {
+  clip-path: polygon(0 0, 100% 0, 100% 38%, 88% 50%, 76% 40%, 62% 56%, 48% 44%, 34% 60%, 20% 48%, 8% 62%, 0 52%);
+}
+.sign .h2 {
+  clip-path: polygon(0 52%, 8% 62%, 20% 48%, 34% 60%, 48% 44%, 62% 56%, 76% 40%, 88% 50%, 100% 38%, 100% 100%, 0 100%);
+}
+.sign:not(.torn) .h1 {
+  clip-path: none;
+}
+.sign:not(.torn) .h2 {
+  visibility: hidden;
+}
+.sign.torn .h1 {
+  opacity: 0;
+  transform: translate(-14px, 26px) rotate(-18deg);
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.9, 0.6), opacity 0.25s 0.5s;
+}
+.sign.torn .h2 {
+  opacity: 0;
+  transform: translate(18px, 150px) rotate(34deg);
+  transition: transform 0.8s cubic-bezier(0.5, 0, 0.9, 0.6), opacity 0.25s 0.55s;
+}
+/* やぶれたあとに、のりの跡 */
+.sign.torn::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  width: 38px;
+  height: 11px;
+  margin-left: -19px;
+  background: var(--paper);
+  opacity: 0.75;
+  clip-path: polygon(0 0, 100% 0, 92% 70%, 74% 40%, 58% 100%, 40% 50%, 22% 90%, 8% 40%);
+}
+.sign.in {
+  animation: slap 0.22s;
+}
+@keyframes slap {
+  from {
+    transform: scale(1.5) rotate(6deg);
+    opacity: 0;
+  }
+}
+
+/* 部屋 */
+#room {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: manipulation;
+}
+.wall {
+  fill: var(--wall);
+  transition: fill 0.9s;
+}
+.skirt {
+  fill: #9e2f1e;
+}
+.floor {
+  fill: var(--floor);
+}
+.morning .wall {
+  fill: #ee8a5c;
+}
+.hit {
+  fill: transparent;
+}
+.thing {
+  cursor: pointer;
+  outline: none;
+}
+.thing:focus-visible > .hit,
+.thing:focus-visible .walk + .hit {
+  stroke: #fff;
+  stroke-width: 5;
+  fill: rgb(27 18 16 / 0.25);
+}
+#room text {
+  fill: #fbf0dc;
+  font-family: Georgia, serif;
+}
+.dome {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.ring {
+  opacity: 0;
+}
+.r-press .dome {
+  animation: dome 0.5s;
+}
+.r-press .ring {
+  animation: ring 0.8s;
+}
+@keyframes dome {
+  20% {
+    transform: scaleY(0.35);
+  }
+}
+@keyframes ring {
+  0%,
+  40%,
+  80% {
+    opacity: 1;
+  }
+  20%,
+  60%,
+  100% {
+    opacity: 0;
+  }
+}
+.r-thud {
+  animation: thud 0.26s;
+}
+@keyframes thud {
+  30% {
+    transform: translateY(7px);
+  }
+  65% {
+    transform: translateY(-3px);
+  }
+}
+/* ねこ */
+.catman {
+  transform: translate(var(--cx), 400px);
+  transition: transform 0.34s cubic-bezier(0.3, -0.3, 0.6, 1);
+}
+.sit,
+.peek,
+.shards,
+.fallen,
+.puddle,
+.nobody,
+.drops,
+.night,
+.smoke,
+.rain,
+.gust {
+  visibility: hidden;
+}
+[data-cat='up'] .sit,
+[data-cat='stand'] .sit,
+[data-catwet='wet'] .drops {
+  visibility: visible;
+}
+[data-cat='up'] .sleep,
+[data-cat='stand'] .sleep,
+[data-cat='vase'] .sleep {
+  visibility: hidden;
+}
+[data-cat='stand'] .catman {
+  transform: translate(var(--vx), 322px);
+}
+[data-cat='vase'] .catman {
+  transform: translate(var(--vx), 300px);
+}
+[data-cat='vase'] .peek {
+  visibility: visible;
+}
+.zz {
+  animation: zz 2.6s infinite;
+}
+@keyframes zz {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+/* ツボ */
+[data-vase='broken'] .whole {
+  visibility: hidden;
+}
+[data-vase='broken'] [data-k='vase'] {
+  pointer-events: none;
+}
+[data-vase='broken'] .shards {
+  visibility: visible;
+}
+/* 絵 */
+.hang {
+  transform-origin: 0 -183px;
+  transition: transform 0.24s cubic-bezier(0.5, 0, 0.9, 0.6);
+}
+[data-pic='tilt'] .hang {
+  transform: rotate(-9deg);
+}
+[data-pic='down'] .hang {
+  transform: translate(-6px, 176px) rotate(4deg);
+}
+[data-pic='down'] .wire {
+  visibility: hidden;
+}
+[data-pic='down'] [data-k='pic'] {
+  pointer-events: none;
+}
+[data-man='out'] .inman,
+[data-man='melt'] .inman {
+  visibility: hidden;
+}
+[data-man='out'] .nobody,
+[data-man='melt'] .nobody {
+  visibility: visible;
+}
+.man {
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(var(--px), 400px);
+}
+[data-man='out'] .man {
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(var(--mx), 404px);
+  transition: transform 0.5s linear;
+}
+[data-man='out'] .walk {
+  animation: walk 0.25s 2;
+}
+@keyframes walk {
+  50% {
+    transform: translateY(-9px) rotate(4deg);
+  }
+}
+.look {
+  animation: look 5s infinite steps(1);
+}
+@keyframes look {
+  60% {
+    transform: translateX(5px);
+  }
+  80% {
+    transform: translateX(-4px);
+  }
+}
+[data-man='melt'] .puddle {
+  visibility: visible;
+}
+/* 窓 */
+.sash {
+  transition: transform 0.35s;
+}
+.sash.a {
+  transform-origin: -44px 0;
+}
+.sash.b {
+  transform-origin: 44px 0;
+}
+[data-win='open'] .sash.a {
+  transform: scaleX(-0.42) skewY(12deg);
+}
+[data-win='open'] .sash.b {
+  transform: scaleX(-0.42) skewY(-12deg);
+}
+.r-open .gust {
+  visibility: visible;
+}
+.r-open .gust path {
+  stroke-dasharray: 150 700;
+  animation: gust 1.4s linear;
+}
+@keyframes gust {
+  from {
+    stroke-dashoffset: 150;
+  }
+  to {
+    stroke-dashoffset: -500;
+  }
+}
+/* ろうそく */
+.flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: flame 1.7s infinite alternate ease-in-out;
+}
+@keyframes flame {
+  to {
+    transform: scale(0.94, 1.04);
+  }
+}
+[data-fire='off'] .flame {
+  visibility: hidden;
+}
+[data-fire='off'] .smoke,
+[data-fire='off'] .night {
+  visibility: visible;
+}
+.night {
+  pointer-events: none;
+}
+.morning .night {
+  visibility: hidden;
+}
+/* トランプ */
+[data-cards='down'] .tower {
+  visibility: hidden;
+}
+[data-cards='down'] .fallen {
+  visibility: visible;
+}
+/* ふうせんと雨 */
+.up {
+  animation: sway 4s infinite alternate ease-in-out;
+}
+@keyframes sway {
+  from {
+    transform: translateX(-3px);
+  }
+  to {
+    transform: translateX(4px);
+  }
+}
+[data-ball='gone'] .up {
+  animation: none;
+  transform: translateY(-1000px);
+  transition: transform 0.7s cubic-bezier(0.5, 0, 0.8, 0.6);
+}
+[data-ball='gone'] [data-k='ball'] {
+  pointer-events: none;
+}
+.rain path {
+  stroke: #bfe0ee;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.r-rain .rain {
+  visibility: visible;
+}
+.rain,
+.gust,
+.shards,
+.puddle,
+.peek,
+#prints,
+.tag {
+  pointer-events: none;
+}
+.r-rain .rain path {
+  animation: rain 0.5s linear infinite;
+  animation-delay: calc(var(--d) * -1);
+}
+@keyframes rain {
+  from {
+    transform: translate(12px, -80px);
+  }
+  to {
+    transform: translate(-6px, 60px);
+  }
+}
+/* 布 */
+.under .hit,
+.under {
+  pointer-events: none;
+}
+.bare .under .hit {
+  pointer-events: auto;
+}
+.cloth {
+  transition: transform 0.6s cubic-bezier(0.5, 0, 0.8, 0.6), opacity 0.3s 0.4s;
+}
+.under {
+  visibility: hidden;
+}
+.bare .under {
+  visibility: visible;
+}
+.bare [data-k='cloth'] {
+  pointer-events: none;
+}
+.bare .cloth {
+  transform: translate(150px, 40px) rotate(38deg);
+  opacity: 0;
+}
+.bare [data-k='cloth'] > path {
+  visibility: hidden;
+}
+.print {
+  fill: #1b1210;
+  opacity: 0.82;
+  pointer-events: none;
+}
+.catman .print {
+  fill: #fbf0dc;
+}
+.tag > g {
+  animation: slap 0.22s;
+}
+
+#foot {
+  margin-top: auto;
+  padding: 0 12px max(14px, env(safe-area-inset-bottom, 0px));
+  width: 100%;
+  max-width: 560px;
+  align-self: center;
+}
+#left {
+  min-height: 24px;
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 700;
+  text-align: center;
+}
+.row {
+  display: flex;
+  gap: 10px;
+}
+.btn {
+  flex: 1;
+  min-height: 50px;
+  padding: 6px 14px;
+  border-radius: 2px;
+  background: #fff;
+  color: var(--ink);
+  font: 900 17px/1.3 'Hari', serif;
+}
+.btn:disabled {
+  opacity: 0.5;
+}
+.btn.call {
+  background: var(--mustard);
+}
+button:focus-visible {
+  outline: 3px solid #14181a;
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px #fff;
+}
+#live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* 重ねて出す紙 */
+#over {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(27 18 16 / 0.62);
+}
+#card {
+  width: min(100%, 500px);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 22px 20px 20px;
+  background: var(--paper);
+  color: var(--ink);
+}
+#card h2 {
+  margin: 0 0 12px;
+  font: 900 25px/1.3 'Hari', serif;
+}
+#card .day {
+  display: block;
+  margin: 0 0 2px;
+  font-size: 14px;
+  font-weight: 700;
+}
+#card p,
+#card li {
+  margin: 0 0 10px;
+  font-size: 15.5px;
+  line-height: 1.65;
+  font-weight: 600;
+}
+#card ul {
+  margin: 0 0 8px;
+  padding: 0 0 0 1.2em;
+}
+.diary {
+  margin: 0 0 16px;
+  padding: 12px 14px 4px;
+  background: #f4ead6;
+}
+#card .diary p {
+  font: 900 17px/1.6 'Hari', serif;
+}
+#card .score b {
+  margin-right: 0.7em;
+  font: 900 19px/1.4 'Hari', serif;
+}
+#card .fine {
+  font-size: 14px;
+}
+#card .btn {
+  display: block;
+  width: 100%;
+  background: #f0e2cb;
+}
+#card .btn.main {
+  background: var(--wall);
+  color: #fff;
+}
+#card .btn + .btn {
+  margin-top: 10px;
+}
+.bar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 10px;
+  align-items: center;
+  margin: 0 0 14px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.bar i {
+  grid-column: 1 / -1;
+  height: 16px;
+  width: calc(var(--w) * 100%);
+  background: var(--ink);
+}
+.bar:nth-of-type(1) i {
+  background: var(--wall);
+}
+.bar b {
+  grid-area: 1 / 2;
+  font: 900 21px/1.2 'Hari', serif;
+}
+.nights {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.nights button {
+  min-height: 62px;
+  padding: 6px 4px;
+  background: #f0e2cb;
+}
+.nights button:disabled {
+  background: #f6f1e8;
+  color: #6b5d55;
+  cursor: default;
+}
+.nights b {
+  display: block;
+  font: 900 16px/1.3 'Hari', serif;
+}
+.nights small {
+  font-size: 13px;
+  font-weight: 700;
+}
+.nights em {
+  margin-left: 5px;
+  padding: 0 5px;
+  background: var(--wall);
+  color: #fff;
+  font-style: normal;
+}
+#card .book {
+  padding: 0;
+  list-style: none;
+}
+#card .book li {
+  margin: 0 0 6px;
+  padding: 8px 12px;
+  background: #f4ead6;
+  font-size: 14px;
+  line-height: 1.5;
+}
+#card .book b {
+  display: block;
+  font: 900 15.5px/1.4 'Hari', serif;
+}
+#card .book .yet {
+  background: none;
+  box-shadow: inset 0 0 0 2px #e3d6bf;
+  color: #6b5d55;
+}
+#card .made {
+  margin-top: 16px;
+}
+#card .made li {
+  margin: 0 0 2px;
+  font-size: 14px;
+}
+@media (max-width: 374px) {
+  .sign b {
+    font-size: 13px;
+  }
+}
+/* 低いスマホ */
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) {
+  .sign {
+    min-height: 44px;
+  }
+  .sign b {
+    line-height: 1.2;
+  }
+}
+@media (min-width: 700px) {
+  .sign {
+    flex-basis: 210px;
+    min-height: 66px;
+  }
+  .sign b {
+    font-size: 17px;
+  }
+}
+/* 横長で低い */
+@media (min-aspect-ratio: 11/10) and (max-height: 520px) {
+  #bar {
+    min-height: 44px;
+  }
+  .sign,
+  .n1 .sign {
+    flex-basis: 170px;
+    min-height: 42px;
+  }
+  .sign b,
+  .n1 .sign b {
+    font-size: 13px;
+    line-height: 1.2;
+  }
+  #foot {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  #left {
+    margin: 0;
+    flex: 1;
+  }
+  .row {
+    flex: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before {
+    animation-duration: 0.01s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01s !important;
+    transition-delay: 0s !important;
+  }
+}

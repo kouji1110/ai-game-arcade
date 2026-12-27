@@ -1,17 +1,20 @@
 /*
- * 裏紙の8枚。何かの裏に書いた手紙や、はり紙。はしを引くと、紙が手前へ折れて、裏の字が表に出る。
+ * 裏紙の12枚。何かの裏に書いた手紙や、はり紙。はしを引くと、紙が手前へ折れて、裏の字が表に出る。
  * どの行も、同じはばだけ折れる。右を r 字、左を l 字折ると、1行はこう読める（W = 字数）:
  *   裏のおわりの l 字 ＋ 表の 2l 字めから W-2r 字めまで ＋ 裏のはじめの r 字
  * 裏の字は、紙を横に返したときに、ふつうに読める向き。updown の紙は、縦に返す: 上下のはしを、行のまま折る。
  *   lines 表／ ura 裏／ folds 折ってよいはしの数／ way [左か上, 右か下] のお手本／ ok・also・sums は stages.js と同じ
  *   back 裏の紙の見た目（ura-play.js の LOOK）
+ *   both 裏を上にしたままでも折れる紙。折りかたの3つめが 1 なら、裏から（表の字が、裏に出てくる）
+ *   then 同じ紙で、もう1度たのむこと { ask, ok, way, go }／ swap もう片ほうのときに正しい読みかたへの返事
  */
-import { BLANK, isTrue, paper } from './logic.js';
+import { BLANK, ROOM, isTrue, paper } from './logic.js';
 
-/** 折ったあとの行。cells は {front, back}、f は [左か上, 右か下] に折った字数 */
-export function seen(stage, [a, b]) {
+/** 折ったあとの行。cells は {front, back}、f は [左か上, 右か下, 裏からなら 1] に折った字数 */
+export function seen(stage, [a, b, under = 0]) {
   const join = (front, back) => [...(a ? back.slice(-a) : []), ...front.slice(2 * a, front.length - 2 * b), ...back.slice(0, b)];
-  return stage.updown ? join(stage.front, stage.back2) : stage.front.map((r, i) => join(r, stage.back2[i]));
+  const [up, low] = under ? [stage.back2, stage.front] : [stage.front, stage.back2];
+  return stage.updown ? join(up, low) : up.map((r, i) => join(r, low[i]));
 }
 export const said = (stage, f) =>
   seen(stage, f)
@@ -21,11 +24,14 @@ export const said = (stage, f) =>
 export const span = (stage) => (stage.updown ? stage.front.length : stage.front[0].length);
 /** もう片ほうのはしが other 字折れているとき、こちらは何字まで折れるか。2つの折り返しは、重ならない */
 export const most = (stage, other) => Math.floor((span(stage) - 2 * other) / 2);
+/** stage は asked() のもの */
 export const fits = (stage, f) => (stage.sums ? seen(stage, f).every((r) => isTrue(r.join(''))) : Object.hasOwn(stage.ok, said(stage, f)));
+/** いま、たのまれていること。2度めなら then のほう */
+export const asked = (stage, leg) => (leg ? { ...stage, ...stage.then } : stage);
 /** 折りかたを全部 */
 export function ways(stage) {
   const out = [];
-  for (let a = 0; a <= most(stage, 0); a += 1) for (let b = 0; b <= most(stage, a); b += 1) if ((a || b) && (a && b ? 2 : 1) <= stage.folds) out.push([a, b]);
+  for (let a = 0; a <= most(stage, 0); a += 1) for (let b = 0; b <= most(stage, a); b += 1) if ((a || b) && (a && b ? 2 : 1) <= stage.folds) for (const u of stage.both ? [0, 1] : [0]) out.push(u ? [a, b, u] : [a, b]);
   return out;
 }
 
@@ -124,5 +130,112 @@ const list = [
       わないない: '『ないない』。もうしまったの？ その話。',
     },
   },
+  /* ここから、むずかしい4枚 */
+  {
+    who: 'jii', look: 'letter', back: 'kid', folds: 2, way: [1, 2],
+    lines: ['あした来ないでね', '雪でこもっている'], ura: ['いよいよ雪だるま', 'いるかのくもだね'],
+    ask: ['孫へのことわりの紙です。裏は、孫の絵日記。', 'ほんとは、来てほしい。左右のはしを折って。'],
+    ok: { 'また来いよ/ねこもいる': ['『ねこもいる』とは、書いとらんのに。', '……まあ、おるしな。ねこも。'] },
+    also: {
+      'あした来いよ/雪でこもいる': '『来いよ』とは言えた。2行めは、左も折らんと。',
+      'また来ないでね/ねこもっている': 'もっと冷たくなった。……ねこを、もっている？',
+      '雪だるま/くもだね': '孫の字だけになった。……会いたくなるのう。',
+    },
+  },
+  {
+    who: 'tofu', look: 'sign', back: 'kid', folds: 1, way: [0, 2], both: true,
+    lines: ['とうふうりきれ'], ura: ['ありがならんだ'],
+    ask: ['とうふ屋です。紙が、これしかありません。', 'でも、いま、できたてがあるんです。'],
+    ok: { とうふあり: ['はい、できたてです。', '裏は、息子のアリの日記でした。'] },
+    also: {
+      あとうふ: '『あ、とうふ』。気づいてはもらえそう。',
+      とありが: '『とありが』。もう1枚あれば、お礼が言えそう。',
+    },
+    swap: { ありがとう: 'お礼は、売れてから言います。', とうふあり: 'もう、ありません。ぜんぶ売れました。' },
+    then: {
+      go: '夕方になった', way: [0, 2, 1],
+      ask: ['ぜんぶ売れました。店をしめる前に、', '来てくれた人に、ひとこと言いたい。'],
+      ok: { ありがとう: ['アリの日記が、お礼になった。', '息子よ、よくならばせた。'] },
+    },
+  },
+  {
+    who: 'yui', look: 'memo', back: 'form', folds: 1, way: [0, 2], both: true,
+    lines: ['ねこが嫌いです', '宿題が大好きだ'], ura: ['好きなたべもの', '苦手なたべもの'],
+    ask: ['かっこつけて書いた自己紹介。2行とも、うそ。', 'プロフィール帳の裏です。ほんとのことにして。'],
+    ok: { 'ねこが好き/宿題が苦手': ['ほんとのことが、裏にあった。', 'これなら、友だちができそう。'] },
+    also: {
+      'ものいです/もの好きだ': '『もの好きだ』。だれがですか。',
+    },
+    swap: {
+      '好きなねこ/苦手な宿題': 'それは、なにかの題みたい。いまは自己紹介。',
+      'ねこが好き/宿題が苦手': 'それは、もうできた。こんどは題を2つ。',
+    },
+    then: {
+      go: 'もう1つ、たのむ', way: [0, 2, 1],
+      ask: ['次のページに、絵を2まいかくんです。', '「好きな○○」「苦手な○○」と、題がほしい。'],
+      ok: { '好きなねこ/苦手な宿題': ['上には、うちのミケをかく。', '下は……白い紙のままでいいや。'] },
+    },
+  },
+  {
+    who: 'eki', look: 'letter', back: 'poem', folds: 1, way: [0, 2], both: true, updown: true,
+    lines: ['会えてよかった', 'もう泣かない', 'と、言えなかった', '切符を見ていた', '雨がふっていた', 'それきりだった'],
+    ura: ['電車が来た', '手をふった', '知らない人だった', 'はずかしかった', 'ベンチで待った', 'だれも来ない'],
+    ask: ['表は別れた日、裏は待っていた日の日記です。', 'ちゃんと見送ったことに、したいんです。'],
+    ok: { '会えてよかった/もう泣かない/電車が来た/手をふった': ['……うん。見送れた。', 'あの日も、これが言えたらよかった。'] },
+    also: {
+      '会えてよかった/もう泣かない/と、言えなかった/切符を見ていた/電車が来た': 'それが、ほんとうにあったことです。',
+      '電車が来た/手をふった/知らない人だった': 'やりました。まだ耳が赤いです。',
+      '会えてよかった/もう泣かない/と、言えなかった': 'そうなんです。言えなかったんです。',
+      '電車が来た/手をふった/知らない人だった/はずかしかった/会えてよかった': '知らない人に、会えてよかったって……？',
+      '雨がふっていた/それきりだった/ベンチで待った/だれも来ない': 'さびしすぎます。晴れにしてください。',
+      'だれも来ない/と、言えなかった/切符を見ていた/雨がふっていた/それきりだった': 'だれも来ない、って言えなくて、待ってました。',
+    },
+    swap: {
+      '電車が来た/手をふった/会えてよかった/もう泣かない': 'むかえに行く話になった。……それは、まだ早い。',
+      '会えてよかった/もう泣かない/電車が来た/手をふった': 'それは、見送る話。もう見送りました。',
+    },
+    then: {
+      go: '電話が来た', way: [0, 2, 1],
+      ask: ['その人が、あした帰ってくるそうです。', 'こんどは、むかえる話にしてください。'],
+      ok: { '電車が来た/手をふった/会えてよかった/もう泣かない': ['同じ4行です。順番がちがうだけ。', '……あした、早めに駅へ行きます。'] },
+    },
+  },
 ];
-export const URA = list.map((s) => ({ ...s, front: paper(s.lines), back2: paper(s.ura) }));
+/** 表と裏の紙に。短いほうは、うしろをあけて、同じ長さに */
+const both = (s) => {
+  if (s.updown) return { ...s, front: paper(s.lines), back2: paper(s.ura) };
+  const all = paper([...s.lines, ...s.ura]);
+  return { ...s, front: all.slice(0, s.lines.length), back2: all.slice(s.lines.length) };
+};
+export const URA = list.map(both);
+
+/* ---- 自分で書く裏紙。読ませたい言葉のうしろ r 字を、裏のはじめに書く ---- */
+/** 読ませたい言葉と r から、表と裏に決まっている字と、あと何字書けるか */
+export function split(words, r) {
+  const w = [...words];
+  return { front: w.slice(0, -r).join(''), back: w.slice(-r).join(''), roomFront: 2 * r, roomBack: w.length };
+}
+/** r は 1 から。表に1字は残し、紙のはばは ROOM.cols まで */
+export const mostBack = (words) => Math.min([...words].length - 1, ROOM.cols - [...words].length);
+export function uraOf(front, back, r) {
+  const s = both({ who: 'hai', look: 'memo', back: 'kid', folds: 1, way: [0, r], lines: [front], ura: [back], ask: [], ok: {}, also: {} });
+  return { ...s, ok: { [said(s, s.way)]: [] } };
+}
+export function packUra(front, back, r) {
+  const bytes = new TextEncoder().encode(JSON.stringify([front, back, r]));
+  return btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+}
+export function unpackUra(text) {
+  try {
+    const raw = atob(text.replaceAll('-', '+').replaceAll('_', '/'));
+    const [front, back, r] = JSON.parse(new TextDecoder().decode(Uint8Array.from(raw, (c) => c.charCodeAt(0))));
+    const fine = (t) => typeof t === 'string' && !/[\n\r\t]/.test(t) && [...t].length <= ROOM.cols && t.replaceAll(BLANK, '').trim();
+    if (!fine(front) || !fine(back) || !Number.isInteger(r) || r < 1) return null;
+    const s = uraOf(front, back, r);
+    const t = said(s, s.way);
+    // はしを折って、ほかの読みかたと同じになってはいけない
+    return r <= most(s, 0) && t && t !== said(s, [0, 0]) ? s : null;
+  } catch {
+    return null;
+  }
+}

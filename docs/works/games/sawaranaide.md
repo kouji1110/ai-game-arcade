@@ -1,0 +1,10 @@
+## 「さわらないでください」
+
+- 「さわらないでください」 (`public/play/sawaranaide/`, owner's request 32, 「カリギュラ効果ゲーム」, 2026-12-27): a museum at night where every sign that forbids something is torn by doing it. The signs are the instructions: never explain in words what a thing does, let the sign say it by forbidding it.
+- `logic.js` is all of the room: `act(room, thing)` gives what happens, one after another, each with the room as it is then; the ids are also the ids of the signs (`SIGNS`). `best()` finds the fewest touches. `nights.js` says what stands in each night and which signs hang there; `least` is checked by the test.
+- What makes it a puzzle: a cat woken by a hand goes quietly into the vase, a cat woken by a noise jumps on it. So the cat comes before the button, the button before the window. Before changing a rule run `tests/sawaranaide.test.ts`: nights 5, 7 and 9 live on it, and the room of three touches has exactly one way to 16 signs (no page says which).
+- Any number of touches wins the night. Never put a limit on it: the owner asked for being free to do what is forbidden. The fewest number is only told in the morning.
+- Nothing may point at a thing in the first night (no hand, no hint): the seconds until the first touch are measured there and set against the last night, 「ご自由にどうぞ」. Both are kept only once (`t1`, `t2`); going home without touching counts, too (`left`). Say beside it that it is measured only once each.
+- Records hold the nights by number (`sawaranaide:kiroku`): new nights go into another list with another key.
+- Drawing: vermilion wall, cream, black, teal; the only trace of the player is a black hand print. The man in the picture is blue watercolour (so he melts in the rain); no other game draws a person so. State is on the `<svg>` as `data-*`, `style.css` moves things.
+- Letters: signs, diary, headings and buttons are in Noto Serif JP (`museum()` in `scripts/lib/game-letters.mjs`); a new heading must be found by it. Signs are two to a row on a phone, at most 12 letters a line at 360 wide.
