@@ -24,7 +24,7 @@ describe('やかんから、やかんまで', () => {
     expect(Math.min(...pen.ys)).toBeGreaterThan(60);
     expect(Math.max(...pen.ys)).toBeLessThan(840);
   });
-  it('goes from steam to snow to water to electricity', () => {
-    expect([...new Set(STOPS.map(([, , word]) => word))]).toEqual(['電気', '湯気', '雪', '川の水']);
+  it('goes from steam to the sea, snow, river water and electricity', () => {
+    expect([...new Set(STOPS.map(([, , word]) => word))]).toEqual(['電気', '湯気', '海の水', '雪', '川の水']);
   });
 });

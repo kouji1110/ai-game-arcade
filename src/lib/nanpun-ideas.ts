@@ -43,6 +43,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:daiya', min: 10, feel: 'think', say: { hitori: '線路は1本。電車を駅で待たせて、ぶつからない朝にします。' } },
   { ref: 'game:kousui-kakuritsu', min: 5, feel: 'think', say: { hitori: '「50%」は0点です。空を見て、どこまで言い切りますか。', futari: '雨か晴れかで意見が割れたら、あいだの数字にします。', minna: '全員が数字を言ってから、まん中の人の数字にします。' } },
   { ref: 'game:kotei-yukigassen', min: 4, feel: 'action', say: { hitori: 'はずれた雪は相手の壁に。相手が立つのを待って投げます。', futari: '1試合ずつ交代。見ている人は「いま立った！」と教える係です。' } },
+  { ref: 'game:juubyou-damatte', min: 2, feel: 'action', laugh: true, say: { hitori: '10秒を数えるだけ。でも、ばあちゃんが買い物の数を言ってきます。', kodomo: '数えるあいだ、ねこがボタンで寝たり、校長先生がじゃまをしたり。', futari: '1人が数えて、もう1人も横から数字を言ってじゃまします。' } },
   { ref: 'game:uchidokoro', min: 5, feel: 'think', laugh: true, say: { hitori: '貼り紙に「、」を1つ打つと、そのとおりのことが起きます。', futari: '声に出して読みながら、交代で1つずつ打ちます。', kodomo: 'ひらがなだけの貼り紙です。いっしょに声に出して。' } },
   { ref: 'game:tomarenai', min: 5, feel: 'think', say: { hitori: '石けんは何かに当たるまで止まりません。小さくなると、通れる所が変わります。', futari: '1手ずつ交代で。止まる所を先に言ってから、なぞります。' } },
   { ref: 'game:sekken-suberi', min: 4, feel: 'action', laugh: true, say: { hitori: '石けん1個で、銭湯の全員をすべらせます。', futari: '1回ずつ交代で。何人すべるか、先に言ってから。', minna: '交代で1回ずつ。いちばん多くすべらせた人の勝ち。' } },

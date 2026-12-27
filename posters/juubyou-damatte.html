@@ -1,0 +1,22 @@
+<!-- 10秒だけ、だまってて: 立てた指が「1」、とじた口が「0」。しーっ、で「10」 -->
+<style>body{background:#f4b73c}svg{position:absolute;inset:0;overflow:visible}</style>
+<svg id="s" width="600" height="800" viewBox="0 0 600 800"></svg>
+<script>
+document.fonts.load('800 100px "Shippori Mincho B1"','秒だけ、だまってて').then(()=>{
+const K='#1d1a24',C='#fff6e2',R='#dc3a22';
+const p=(d,f,w=0)=>`<path d="${d}" fill="${f}" stroke="${K}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const l=(d,w=9)=>`<path d="${d}" fill="none" stroke="${K}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const t=(s,x,y,z)=>`<text font-family="Shippori Mincho B1" font-weight="800" font-size="${z}" x="${x}" y="${y}" text-anchor="middle" fill="${K}" stroke="${K}" stroke-width="4">${s}</text>`;
+document.getElementById('s').innerHTML=`
+${p('M330 -200C334 -60 262 -40 268 10C274 52 336 60 380 52C424 60 486 52 492 10C498 -40 426 -60 430 -200Z','#e29a22')}
+<ellipse cx="342" cy="24" rx="20" ry="12" fill="${K}" transform="rotate(-14 342 24)"/><ellipse cx="418" cy="24" rx="20" ry="12" fill="${K}" transform="rotate(14 418 24)"/>
+${p('M392 134C366 104 270 116 246 222C232 312 276 458 392 462C508 458 552 312 538 222C514 116 418 104 392 134Z',R,13)}
+<ellipse cx="392" cy="288" rx="72" ry="104" fill="#4a0d20" stroke="${K}" stroke-width="12"/>
+${l('M392 158V170M330 172L340 188M454 172L444 188M392 426V412M330 402L342 384M454 402L442 384M272 262L300 268M512 262L484 268M276 330L304 322M508 330L480 322',8)}
+${l('M330 262Q392 236 454 262',0)}${p('M334 344Q392 300 450 344Q430 392 392 392Q354 392 334 344Z','#ef6a72',0)}
+${p('M96 466V120Q96 58 152 58Q208 58 208 120V466Q208 500 152 500Q96 500 96 466Z',C,13)}
+${p('M116 128Q118 78 152 78Q186 78 188 128L184 160Q152 178 120 160Z',R,9)}
+${l('M118 300Q152 316 186 300M118 322Q152 338 186 322',8)}
+${t('秒だけ、',318,628,134)}${t('だまってて',300,764,116)}
+`});
+</script>

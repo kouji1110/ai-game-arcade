@@ -434,6 +434,7 @@ export const DISTRICTS: readonly District[] = [
       { ref: 'page:lab/nengajo/', spot: '向かい合う2軒', x: L, y: 456, label: '出し忘れた年賀状', kind: '見る' },
       { ref: 'page:lab/kazoe-aruki/', spot: 'カードの階段', x: M, y: 456, label: '数え歩きの2人', kind: '見る' },
       { ref: 'game:uchidokoro', spot: '貼り紙だらけの、点の刺さった家', x: TILE.w + M, y: UP },
+      { ref: 'game:juubyou-damatte', spot: '指が1本立った、大きな口の家', x: TILE.w + M, y: 456 },
       { ref: 'game:tomarenai', spot: 'すりへっていく石けんの家', x: R, y: 456 },
       { ref: 'page:lab/harigane/', spot: '1本の針金の家', x: TILE.w + L, y: 456, label: '曲げた針金', kind: '見る' },
     ],

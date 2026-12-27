@@ -117,6 +117,8 @@ export const GAME_LETTERS = [
   { slug: 'terebi', file: 'telop', font: 'rocknroll-one', weight: 400, more: said('terebi', ['index.html', 'game.js', 'words.js', 'draw.js', 'logic.js']) + '0123456789/NEWS。、？！…「」' },
   { slug: 'uchidokoro', file: 'fude', font: 'yuji-boku', weight: 400, more: signsWithoutCommas().replace(/[一-龥]/g, '') },
   { slug: 'uchidokoro', file: 'fude-kanji', licence: 'fude', font: 'yuji-boku', weight: 400, more: signsWithoutCommas().replace(/[^一-龥]/g, '') },
+  { slug: 'juubyou-damatte', file: 'koe', font: 'shippori-mincho-b1', weight: 800, more: loudOnes() },
+  { slug: 'juubyou-damatte', file: 'suuji', licence: 'koe', font: 'shippori-mincho-b1', part: 'latin', weight: 800, more: '0123456789.' },
   { slug: 'tomarenai', file: 'stamp', font: 'dela-gothic-one', weight: 400, more: said('tomarenai', ['index.html', 'game.js', 'levels.js']) + '0123456789/、。「」' },
   { slug: 'super-sniper', file: 'moji', font: 'dela-gothic-one', weight: 400, more: said('super-sniper', ['index.html', 'game.js', 'e-super.js', 'e-zoo.js', 'e-ame.js', 'e-pool.js', 'e-sabaku.js', 'e-uchuu.js', 'e-hara.js']) + '○AI' },
   { slug: 'super-sniper', file: 'kana', licence: 'moji', font: 'zen-kaku-gothic-new', weight: 900, more: said('super-sniper', ['index.html', 'game.js', 'e-super.js', 'e-zoo.js', 'e-ame.js', 'e-pool.js', 'e-sabaku.js', 'e-uchuu.js', 'e-hara.js']) + '○AI' },
@@ -271,6 +273,13 @@ export function lettersOf({ slug, from = [], more = '', only }) {
   return [...new Set(PLAIN + more + (text.match(/[A-Za-z0-9一-龥々！-～×→＋]/g) ?? []).join(''))].sort().join('');
 }
 
+/** 10秒だけ、だまってて: what is said aloud, the answers to a press, headings and buttons; reasons and names are in the ordinary type. */
+function loudOnes() {
+  const dir = 'public/play/juubyou-damatte';
+  const people = readFileSync(`${dir}/people.js`, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$|^ +(?:name|intro|truth): .*$/gm, '');
+  const rest = ['game.js', 'logic.js'].map((f) => readFileSync(`${dir}/${f}`, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')).join('');
+  return [...new Set(`数えはじめるふつうに遊ぶ受けて立つ0123456789×、。！？…ー「」（）${((people + rest).match(/[\u3041-\u30ff\u4e00-\u9fff々！？…]/g) ?? []).join('')}`)].sort().join('');
+}
 /** 打ちどころが悪い: only what is written with the brush (the sheets, the readings, the words in the pictures, the buttons). */
 function signsWithoutCommas() {
   const dir = 'public/play/uchidokoro';

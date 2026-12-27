@@ -12,7 +12,7 @@ import { boot } from './machi-shiwa';
 import { YU_TIMES } from './yu-hours';
 
 type Empty = 'ahiru' | 'gyunyu' | 'taijuu';
-export const FREE: readonly (readonly [number, number, Empty])[] = [[1082, 456, 'ahiru'], [1320, 456, 'taijuu']];
+export const FREE: readonly (readonly [number, number, Empty])[] = [[1320, 456, 'taijuu']];
 
 const ROCK = '#533f42';
 const WALL = '#9c5661';
@@ -227,6 +227,14 @@ function harigami(x: number, y: number) {
   light(x - 38, y - 22, 16, 22);
 }
 
+/** 10秒だけ、だまってて: a finger for a chimney and a mouth for a door, 「10」. */
+function damatte(x: number, y: number) {
+  put(rect(x - 58, y - 72, 116, 72, '#f4b73c', 10) + path(`M${x - 40} ${y}v-86q0-14 14-14t14 14v86Z`, CREAM) + line(`M${x - 40} ${y}v-86q0-14 14-14t14 14v86M${x - 36} ${y - 44}q10 5 20 0`, INK, 3.4) + path(`M${x - 33} ${y - 76}v-9q0-8 7-8t7 8v9q-7 4-14 0Z`, RED));
+  put(path(`M${x + 24} ${y - 62}q-8-8-20 0q-12 12-8 32q4 26 28 28q24-2 28-28q4-20-8-32q-12-8-20 0Z`, RED));
+  put(path(`M${x + 24} ${y}q-14-2-14-26t14-24t14 24t-14 26Z`, INK));
+  light(x + 17, y - 38, 14, 24);
+}
+
 export function drawYu() {
   land(`<g transform="translate(-720)">${spring('wide', 720, 0, 560)}</g><g transform="translate(1440)">${spring('wide', 720, 0, 560)}</g>${spring('wide', 1440, 0, 560)}`);
   at();
@@ -240,7 +248,7 @@ export function drawYu() {
   }
   for (const [ref, x, y, draw] of [
     ['page:tools/fukubukuro/', 122, 196, fuku], ['story:furigana-wa-boku', 362, 196, gakkou], ['page:damashie/medameshi/', 600, 196, shiryoku], ['page:tools/yokokujou/', 842, 196, shinbunshi], ['page:lab/amidakuji/', 1320, 196, amida],
-    ['page:lab/nengajo/', 122, 456, mukai], ['page:lab/kazoe-aruki/', 362, 456, aruki], ['page:lab/harigane/', 842, 456, harigane], ['game:tomarenai', 600, 456, sekken], ['game:uchidokoro', 1082, 196, harigami],
+    ['page:lab/nengajo/', 122, 456, mukai], ['page:lab/kazoe-aruki/', 362, 456, aruki], ['page:lab/harigane/', 842, 456, harigane], ['game:tomarenai', 600, 456, sekken], ['game:uchidokoro', 1082, 196, harigami], ['game:juubyou-damatte', 1082, 456, damatte],
   ] as const) {
     at(ref);
     draw(x, y);

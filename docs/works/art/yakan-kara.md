@@ -5,3 +5,4 @@
 - One time round is four hours. At one in the morning (hour 2) the room is always the one where somebody sleeps. A version comes back only after three rounds.
 - An eye reached by a line down the cheek looks like a tear, a zigzag at the mouth like teeth: reach the eyes from the nose or as glasses.
 - For pictures: `?seed=7&still&at=heya.0.420` (place, round, how far to the right).
+- The winter sea (`umi`, 第544回) stands between the clouds and the snow. Its lot is drawn after all the others, so that the numbers already sent about keep their journeys: do the same with every place that is added.
