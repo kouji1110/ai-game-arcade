@@ -1,0 +1,258 @@
+---
+import LabPage from '../../components/LabPage.astro';
+import { COUNTS, LINES, RUNGS, chances, fairFrom } from '../../lib/lab/amidakuji';
+
+const TRIES = 1000;
+const columns = Array.from({ length: LINES }, (_, i) => i);
+const now = chances(RUNGS);
+const exact = now.map((p, i) => ({ n: i + 1, high: `height:${(p / now[0]!) * 100}%`, says: (p * 100).toFixed(1) }));
+const percent = (p: number) => Math.round(p * 100);
+const fair = fairFrom(0.01);
+// Eight of the family add one rung each, anywhere.
+const added = percent(chances(RUNGS + LINES)[0]!);
+---
+
+<LabPage slug="amidakuji">
+  <section class="lab-stage am" data-am>
+    <h2>引いて、たどる</h2>
+    <p class="lab-note">上の番号を押すと道をたどります。下の丸を押すと当たりの場所が変わります。</p>
+    <div class="am-count">
+      <span>横線の本数</span>
+      <div class="lab-seg" role="group" aria-label="横線の本数" data-counts>
+        {COUNTS.map((n) => <button type="button" value={n} aria-pressed={n === RUNGS ? 'true' : 'false'}>{n}本</button>)}
+      </div>
+      <button type="button" class="btn" data-new>引きなおす</button>
+    </div>
+    <div class="am-board">
+      <div class="am-tops">
+        {columns.map((i) => <button type="button" data-start={i} aria-pressed="false" aria-label={`${i + 1}番からたどる`}>{i + 1}</button>)}
+      </div>
+      <canvas data-ladder role="img" aria-label="縦線8本のあみだくじ"></canvas>
+      <div class="am-ends">
+        {columns.map((i) => <button type="button" data-end={i} aria-pressed={i ? 'false' : 'true'} aria-label={`当たりを左から${i + 1}番めにする`}><i>{i ? '' : '当'}</i></button>)}
+      </div>
+      <ol class="am-bars" data-tally hidden aria-label="当たりに着いた回数。左から1番">
+        {columns.map(() => <li><span><i /></span><b>0</b></li>)}
+      </ol>
+    </div>
+    <p class="lab-say" role="status" data-say>どこから始めますか。</p>
+    <div class="lab-row">
+      <button type="button" class="btn btn-hi" data-many>{TRIES}回やる</button>
+    </div>
+    <p class="lab-note">{TRIES}回は、毎回ちがう横線を引いて、当たりに着く番号をかぞえます。棒の下の数が回数です。</p>
+    <div data-result></div>
+  </section>
+
+  <section class="lab-stage am am-after" data-fair>
+    <h2>公平にするには何本？</h2>
+    <p class="lab-note">当たりは左はし。こちらは引いてためすのではなく、当たる割合をぴったり計算しています。</p>
+    <label class="lab-knob">
+      <span>横線 <output data-n>{RUNGS}</output>本</span>
+      <input type="range" min="0" max="300" value={RUNGS} data-rungs />
+    </label>
+    <div class="am-board">
+      <ol class="am-bars is-tall" data-exact aria-label="番号ごとの当たる割合（%）。左から1番">
+        {exact.map((e) => <li><span><i style={e.high} /></span><b>{e.says}</b><small>{e.n}番</small></li>)}
+      </ol>
+    </div>
+    <p class="lab-say" role="status" data-say></p>
+    <p class="lab-note">8か所の差が1ポイントより小さくなるには{fair}本いります。</p>
+  </section>
+
+  <section class="lab-stage am-after">
+    <h2>家族のくじで使うなら</h2>
+    <ul class="am-tips">
+      <li><b>当たりはかくしておく</b>当たりの場所をくじで決めて、紙を折ってかくします。こうすると、横線が何本でも、どの番号を選んでも当たりは8回に1回です。</li>
+      <li><b>見えていたら、真上</b>8人が1本ずつ横線を足して{RUNGS + LINES}本にしても、当たりの真上はまだ{added}%くらいです（足す所をでたらめに選んだとき）。</li>
+    </ul>
+  </section>
+
+  <Fragment slot="why">
+    <p>横線を1本通ると、となりの縦線へ1つ動きます。1本で動けるのは、それだけです。</p>
+    <p>横線は7つのすき間に分かれます。10本なら、1つのすき間に平均1.4本です。左はしの線につながる横線は1本か2本で、1本もないことも{percent((6 / 7) ** RUNGS)}%くらいあります。だから、下りる道はあまり横へずれません。</p>
+    <p>いちばん遠いはしから当たりまで行くには、7つのすき間の横線が、右から順に上から下へならんでいないといけません。10本でそうなることは、めったにありません。</p>
+    <p>横線をふやすと、道はだんだん遠くまで散らばります。100本でも真上は{percent(chances(100)[0]!)}%、いちばん遠いはしは{percent(chances(100)[7]!)}%。200本で{(chances(200)[0]! * 100).toFixed(1)}%と{(chances(200)[7]! * 100).toFixed(1)}%、300本でほぼ12.5%ずつになります。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { fresh } from '../../lib/lab/rng';
+  import { LINES, RUNGS, chances, ladder, startFor, trail } from '../../lib/lab/amidakuji';
+  import { drawLadder, lengthOfWay, way } from '../../scripts/lab/amidakuji-draw';
+  import { done, loop, onLook, reduced } from '../../scripts/lab/kit';
+
+  const TRIES = 1000;
+
+  onPage('lab-amidakuji', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-am]');
+    if (!root) return;
+    const rnd = fresh();
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-ladder]')!;
+    const say = root.querySelector<HTMLElement>('[data-say]')!;
+    const tops = [...root.querySelectorAll<HTMLButtonElement>('[data-start]')];
+    const ends = [...root.querySelectorAll<HTMLButtonElement>('[data-end]')];
+    const counts = [...root.querySelectorAll<HTMLButtonElement>('[data-counts] button')];
+    const many = root.querySelector<HTMLButtonElement>('[data-many]')!;
+    const newKey = root.querySelector<HTMLButtonElement>('[data-new]')!;
+    const bars = [...root.querySelectorAll<HTMLElement>('[data-tally] li')];
+    const tally = root.querySelector<HTMLElement>('[data-tally]')!;
+    let rungs = RUNGS;
+    let target = 0;
+    let gaps = ladder(rnd, rungs);
+    let start = -1;
+    /** How far down the way has been traced, 0 to 1. */
+    let gone = 0;
+    let hits = Array<number>(LINES).fill(0);
+    let made = 0;
+
+    const draw = () => drawLadder(canvas, gaps, start < 0 ? null : trail(gaps, start), gone);
+    const bar = () => {
+      const most = Math.max(1, ...hits);
+      bars.forEach((li, i) => {
+        li.querySelector('i')!.style.height = `${(hits[i]! / most) * 100}%`;
+        li.querySelector('b')!.textContent = String(hits[i]);
+      });
+    };
+    const lock = (on: boolean) => [...tops, ...ends, ...counts, many, newKey].forEach((b) => (b.disabled = on));
+    const clear = () => {
+      hits = Array<number>(LINES).fill(0);
+      made = 0;
+      tally.hidden = true;
+      bar();
+    };
+    const untraced = () => {
+      start = -1;
+      gone = 0;
+      tops.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    };
+
+    const arrived = () => {
+      const end = trail(gaps, start).at(-1)!;
+      say.textContent = `${start + 1}番から下りて、左から${end + 1}番めに着きました。${end === target ? '当たり！' : 'はずれ。'}`;
+      lock(false);
+    };
+    let seconds = 2;
+    const walk = loop(signal, (dt) => {
+      gone = Math.min(1, gone + dt / seconds);
+      draw();
+      if (gone < 1) return true;
+      arrived();
+      return false;
+    });
+    tops.forEach((b, i) =>
+      b.addEventListener('click', () => {
+        start = i;
+        tops.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+        lock(true);
+        say.textContent = `${i + 1}番から下ります。`;
+        const long = lengthOfWay(way(canvas, gaps, trail(gaps, i)));
+        seconds = Math.min(5, Math.max(1.8, long / 420));
+        gone = reduced() ? 1 : 0;
+        draw();
+        if (gone === 1) arrived();
+        else walk.start();
+      }),
+    );
+
+    const tell = () => {
+      const exact = chances(rungs, target);
+      const best = hits.indexOf(Math.max(...hits));
+      say.textContent = `${made}回のうち、当たりの真上の${target + 1}番は${hits[target]}回。いちばん多かったのは${best + 1}番でした。計算では、${target + 1}番は${(exact[target]! * 100).toFixed(1)}%です。`;
+    };
+    const finish = () => {
+      lock(false);
+      many.textContent = `もう${TRIES}回やる`;
+      tell();
+      done(root);
+    };
+    let left = 0;
+    const add = (n: number) => {
+      for (let i = 0; i < n; i++) hits[startFor(ladder(rnd, rungs), target)]!++;
+      made += n;
+      left -= n;
+      bar();
+      say.textContent = `${made}回やりました。`;
+    };
+    const pour = loop(signal, (dt) => {
+      add(Math.min(left, Math.max(1, Math.round((dt * TRIES) / 3))));
+      if (left > 0) return true;
+      finish();
+      return false;
+    });
+    many.addEventListener('click', () => {
+      left = TRIES;
+      lock(true);
+      tally.hidden = false;
+      if (reduced()) {
+        add(TRIES);
+        finish();
+      } else {
+        tally.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        pour.start();
+      }
+    });
+
+    newKey.addEventListener('click', () => {
+      gaps = ladder(rnd, rungs);
+      untraced();
+      say.textContent = 'どこから始めますか。';
+      draw();
+    });
+    counts.forEach((b) =>
+      b.addEventListener('click', () => {
+        rungs = Number(b.value);
+        counts.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+        gaps = ladder(rnd, rungs);
+        untraced();
+        clear();
+        many.textContent = `${TRIES}回やる`;
+        say.textContent = `横線を${rungs}本にしました。`;
+        draw();
+      }),
+    );
+    ends.forEach((b, i) =>
+      b.addEventListener('click', () => {
+        target = i;
+        ends.forEach((o, n) => {
+          o.setAttribute('aria-pressed', String(n === i));
+          o.querySelector('i')!.textContent = n === i ? '当' : '';
+        });
+        untraced();
+        clear();
+        many.textContent = `${TRIES}回やる`;
+        say.textContent = `当たりを左から${i + 1}番めにしました。`;
+        draw();
+      }),
+    );
+    clear();
+    onLook(canvas, signal, draw);
+
+    // ---- How many rungs make it fair ----
+    {
+      const box = document.querySelector<HTMLElement>('[data-fair]')!;
+      const input = box.querySelector<HTMLInputElement>('[data-rungs]')!;
+      const line = box.querySelector<HTMLElement>('[data-say]')!;
+      const items = [...box.querySelectorAll<HTMLElement>('[data-exact] li')];
+      const show = () => {
+        const n = Number(input.value);
+        const p = chances(n);
+        const most = Math.max(...p);
+        box.querySelector('[data-n]')!.textContent = String(n);
+        items.forEach((li, i) => {
+          li.querySelector('i')!.style.height = `${(p[i]! / most) * 100}%`;
+          li.querySelector('b')!.textContent = (p[i]! * 100).toFixed(1);
+        });
+        line.textContent = `いちばん当たる番号と当たらない番号の差は${((most - Math.min(...p)) * 100).toFixed(1)}ポイント。`;
+      };
+      input.addEventListener('input', show, { signal });
+      show();
+    }
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/lab.css';
+  @import '../../styles/lab-why.css';
+  @import '../../styles/lab-amidakuji.css';
+</style>

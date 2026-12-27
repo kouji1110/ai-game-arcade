@@ -192,7 +192,7 @@ export const jump = (t) => (t > 0 && t < 1.2 ? Math.abs(Math.sin(t * 7.85)) * 34
  * 町ぜんぶ。g は、y=0 が地面、1で1cm になるようにしておく。v: { x0, x1, top, foot }、hops: もの → 通ってからの秒
  * front は、海のように手前にかぶさるもの（歩く子のあとで呼ぶ）。
  */
-export function town(g, v, t, hops = {}) {
+export function town(g, v, t, hops = {}, whaleAway = false) {
   g.fillStyle = PAPER;
   g.fillRect(v.x0, v.top, v.x1 - v.x0, v.foot - v.top);
   const wide = v.x1 - v.x0;
@@ -207,7 +207,7 @@ export function town(g, v, t, hops = {}) {
     const h = jump(hops[q.id] ?? 0);
     put(g, q.id, q.m * 100 + { hana: 0, neko: 20, posuto: 30, zou: 60 }[q.id], -16 - h, { hana: 0.95, neko: 0.95, posuto: 1, zou: 1 }[q.id], { tall: 1 + Math.sin(t * 3 + q.m) * 0.012 });
   }
-  if (v.x1 > SEA) put(g, 'kujira', SEA + 330 + Math.sin(t * 0.5) * 20, 30 + Math.sin(t * 1.4) * 8 - jump(hops.umi ?? 0), 1);
+  if (v.x1 > SEA && !whaleAway) put(g, 'kujira', SEA + 330 + Math.sin(t * 0.5) * 20, 30 + Math.sin(t * 1.4) * 8 - jump(hops.umi ?? 0), 1);
 }
 export function sea(g, v, t) {
   if (v.x1 < SEA) return;
@@ -220,4 +220,4 @@ export function sea(g, v, t) {
   waves(g, x0, v.x1, 34, -t, '#a9d6f2', 6);
   waves(g, x0, v.x1, 86, t + 2, '#a9d6f2', 6);
 }
-export { PAPER };
+export { PAPER, ball, dot, face, fill, grain, line, wax };

@@ -26,6 +26,13 @@ const radish = (x: number, y: number, turn = 0, k = 1, line = INK, fat = 1) =>
 const aim = (x: number, y: number, r: number) => `<path d="M${x} ${y}V140" stroke="${INK}" stroke-width="6"/><circle cx="${x}" cy="${y}" r="${r}" fill="${WHITE}" ${EDGE}/><circle cx="${x}" cy="${y}" r="${r * 0.45}" fill="${HI}" ${EDGE}/>`;
 /** Somebody with a snowball in the hand, and how many of ten hit. */
 const thrower = (x: number, name: string, n: string) => `<path d="M${x - 15} 140v-24q0-16 15-16t15 16v24z" fill="${name === '妹' ? HI : GREY}" ${EDGE}/><circle cx="${x}" cy="86" r="14" fill="${WHITE}" ${EDGE}/><circle cx="${x + 22}" cy="100" r="7" fill="${WHITE}" stroke="${INK}" stroke-width="3.500"/>${word(x, 28, 20, name)}${word(x, 60, 30, n)}`;
+/** An あみだくじ seen whole: eight uprights from y0 to y1, and the rungs given as [gap, height]. */
+const amida = (y0: number, y1: number, rungs: readonly P[]) =>
+  `<path d="${Array.from({ length: 8 }, (_, i) => `M${22 + i * 28} ${y0}V${y1}`).join('')}${rungs.map(([g, y]) => `M${22 + g * 28} ${y}h28`).join('')}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`;
+const RUNGS_10: readonly P[] = [[3, 34], [0, 43], [5, 52], [2, 61], [6, 70], [1, 79], [4, 88], [0, 97], [3, 106], [5, 115]];
+/** The eight places to start from, one of them chosen. */
+const knobs = (mine: number) => Array.from({ length: 8 }, (_, i) => `<circle cx="${22 + i * 28}" cy="30" r="10" fill="${i === mine ? INK : WHITE}" stroke="${INK}" stroke-width="4"/>`).join('');
+const prize = (y: number) => `<circle cx="22" cy="${y}" r="15" fill="${HI}" ${EDGE}/>${word(22, y + 6, 18, '当')}`;
 const floor = (y = 140) => `<path d="M0 ${y}H240" stroke="${INK}" stroke-width="5"/>`;
 const grid = (n: number, m: number, draw: (col: number, row: number, i: number) => string) => Array.from({ length: n * m }, (_, i) => draw(i % n, Math.floor(i / n), i)).join('');
 const cross = (x: number, y: number, r: number, w = 10) => `<path d="M${x - r} ${y - r}L${x + r} ${y + r}M${x + r} ${y - r}L${x - r} ${y + r}" stroke="${INK}" stroke-width="${w}" stroke-linecap="round"/>`;
@@ -212,6 +219,11 @@ const KOMA: Record<string, readonly string[]> = {
     `<path d="M30 24H210" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>${noodle('M38 100q14-40 34-16t4 30q-6 8 8 8 30-2 28-30t24-18q16 8 6 28t22 22q28-6 38-30')}${word(120, 54, 22, '30cm')}${word(120, 150, 22, '30cm')}`,
     `${boards}<path d="M32 66l58 36" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>${noodle('M148 52q34-12 30 16t-30 22q-10 22 20 22t36-18')}<path d="M44 30v20M62 24v26M156 14v20M176 12v24" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>${word(120, 156, 24, '1000回')}`,
     `${boards}${noodle('M30 104Q60 8 96 58T146 112Q170 122 174 60')}${[[36.3, 88], [115, 88], [173, 88]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="${HI}" stroke="${INK}" stroke-width="4"/>`).join('')}${word(214, 72, 40, '3')}`,
+  ],
+  amidakuji: [
+    `${amida(46, 122, [])}${knobs(-1)}${prize(138)}`,
+    `${amida(16, 130, RUNGS_10)}`,
+    `${amida(46, 146, RUNGS_10.map(([g, y]): P => [g, y + 24]))}${knobs(3)}${prize(142)}`,
   ],
   'kazoe-aruki': [
     `${[0, 1, 2].map((r) => [0, 1, 2, 3, 4].map((c) => card(36 + c * 42, 30 + r * 50, ['7', 'A', 'K', '3', '9', 'Q', '2', '5', 'J', '8', '4', '10', '6', 'A', '3'][r * 5 + c]!, WHITE, 0, 34, 44)).join('')).join('')}`,

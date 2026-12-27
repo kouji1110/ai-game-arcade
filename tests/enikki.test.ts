@@ -19,6 +19,7 @@ import * as door from '../public/play/jidou-door/kids-logic.js';
 import * as doorSaid from '../public/play/jidou-door/diary.js';
 import * as paint from '../public/play/rakugaki-aruku/kids-logic.js';
 import * as paintSaid from '../public/play/rakugaki-aruku/diary.js';
+import * as sled from '../public/play/rakugaki-aruku/kids-sled.js';
 import * as mochi from '../public/play/mochi-wo-kaesu/logic.js';
 import * as mochiSaid from '../public/play/mochi-wo-kaesu/diary.js';
 
@@ -307,6 +308,24 @@ describe('what the games say', () => {
       expect(paint.roundOf(w, 30)).toBe(round);
     }
     for (const m of [-2, 0.5, 1.5, 3, 5.5, 8, 14]) for (const g of [true, false]) fits(paintSaid.said({ m, grown: g }), 'rakugaki-aruku');
+    // The snowy mountain: the same road, and however short the walk, the lift fetches the drawing, so it always sleds.
+    expect(paint.SNOW.map((q) => q.m)).toEqual(paint.MARKS.map((q) => q.m));
+    for (const m of [-2, 0.5, 3, 14]) for (const jumps of [0, 3]) {
+      const s = paintSaid.said({ m, grown: true, to: 'yuki', jumps } as any);
+      fits(s, 'rakugaki-aruku');
+      expect(s).toContain('そり');
+    }
+    for (const name of ['circle', 'snake', 'person']) {
+      const kid = { k: paint.born(DRAWINGS[name]), sim: {} };
+      const quiet = new Proxy({}, { get: () => () => {} });
+      const run: any = sled.openSled({ kid, friends: [kid, kid, kid], actor: () => {}, sfx: quiet, say: () => {} } as any);
+      for (let i = 0; !run.done && i < 2000; i++) {
+        if (i % 20 === 0) sled.hop(run); // a finger that never stops
+        sled.stepSled(run, 1 / 60);
+        expect(run.h).toBeGreaterThanOrEqual(0);
+      }
+      expect(run.done && run.jumps > 0 && run.t < sled.END + 0.1, name).toBe(true);
+    }
   });
 
   it('is sent by every game of the page, with a picture', () => {

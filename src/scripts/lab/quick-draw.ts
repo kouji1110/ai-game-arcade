@@ -192,19 +192,25 @@ export function show(canvas: HTMLCanvasElement, q: Quick, flag: number | null, s
       const sums = new Array<number>(10).fill(0);
       for (let i = 0; i < out; i++) sums[q.falls[i]!]!++;
       const most = Math.max(5, ...sums);
-      const cw = (w - 24) / 9;
-      for (let d = 1; d < 10; d++) {
-        const tall = (sums[d]! / most) * (h - HEAD - 66);
+      const cols = q.cols ?? 9;
+      const cw = (w - 24) / cols;
+      const under = q.foot ? 54 : 34;
+      for (let d = 1; d <= cols; d++) {
+        const tall = (sums[d]! / most) * (h - HEAD - 32 - under);
         const x = 12 + (d - 1) * cw;
         c.fillStyle = t.text;
         c.beginPath();
-        c.roundRect(x + 2, h - 34 - tall, cw - 4, tall, 4);
+        c.roundRect(x + 2, h - under - tall, cw - 4, tall, 4);
         c.fill();
         c.textAlign = 'center';
         c.font = font(20);
-        c.fillText(String(d), x + cw / 2, h - 11);
+        c.fillText(String(d), x + cw / 2, h - under + 23);
         c.font = font(13);
-        if (out) c.fillText(`${Math.round((sums[d]! / out) * 100)}%`, x + cw / 2, h - 41 - tall);
+        if (out) c.fillText(`${Math.round((sums[d]! / out) * 100)}%`, x + cw / 2, h - under - 7 - tall);
+      }
+      if (q.foot) {
+        c.fillStyle = t.muted;
+        within(c, q.foot, w / 2, h - 8, w);
       }
       head(p, q.head);
     } else if (q.kind === 'lines') lines(p, q, s);

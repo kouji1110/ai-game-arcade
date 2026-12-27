@@ -3,6 +3,7 @@
  * tried there and then, some thousand times. Everything is worked out with the same rules as on the experiment's
  * own page; `src/scripts/lab/quick-draw.ts` lets it fall into place, one after another.
  */
+import { LINES as UPRIGHTS, ladder, startFor } from './amidakuji';
 import { Ant } from './ant';
 import { room } from './birthday';
 import { PEOPLE as BOXERS, fill, rings } from './boxes';
@@ -38,8 +39,8 @@ import { FOODS, PRESETS, most, points, runoff } from './vote';
 export interface Split { kind: 'split'; head: string; bins: string[]; falls: number[] }
 /** Every trial is a number and falls onto its place along a line. `end`: what is told about them all. */
 export interface Spread { kind: 'spread'; head: string; unit: string; to: number; step: number; ticks: number[]; falls: number[]; end: 'mean' | 'middle' }
-/** Where each thing falls is a digit from 1 to 9. */
-export interface Digits { kind: 'digits'; head: string; falls: number[] }
+/** Where each thing falls is a number from 1 to `cols` (9: the first digit of a number). `what`: the bar told of, the first. */
+export interface Digits { kind: 'digits'; head: string; falls: number[]; cols?: number; what?: string; foot?: string }
 /** One bar a row, longer with every trial that came true. `full`: the share at the right end. */
 export interface Rows { kind: 'rows'; head: string; rows: { name: string; hits: Uint8Array }[]; full: number; line: number; lineName: string; per: string }
 /** One line or more, drawn from left to right. */
@@ -114,6 +115,7 @@ const RUN: Record<string, (rnd: Rnd, firsts: readonly number[]) => Quick> = {
     const running = (w: Parameters<typeof drops>[1]) => { let n = 0; return [0, ...drops(rnd, w, DROPS).map((k) => (n += k))]; };
     return { kind: 'lines', head: 'またいだ所を足していきます', lines: [{ name: 'まっすぐ', at: running(straight()) }, { name: '曲げた', at: running(crumpled(rnd, WIRE, 9)) }], from: 0, to: 2150, unit: 'か所', left: '1回め', right: '1000回め' };
   },
+  amidakuji: (rnd) => ({ kind: 'digits', head: '1000回、当たりに着いた入口', cols: UPRIGHTS, what: '当たりの真上', foot: '左の1が、当たりの真上', falls: many(1000, () => startFor(ladder(rnd), 0) + 1) }),
   'kazoe-aruki': (rnd) => ({ kind: 'split', head: '1000回、52枚を2人で歩きます', bins: ['同じカードで止まった', 'ちがうカードで止まった'], falls: many(1000, () => { const p = pack(rnd); const [a, b] = two(rnd); return endOf(p, a) === endOf(p, b) ? 0 : 1; }) }),
   tomodachi: (rnd) => {
     const t = grow(rnd, 400, 1);
@@ -180,7 +182,7 @@ export function told(q: Quick): string {
   switch (q.kind) {
     case 'split': return q.bins.map((b, i) => `${b} ${q.falls.filter((f) => f === i).length}`).join('、');
     case 'spread': return q.end === 'mean' ? `平均すると${tidy(mean(q.falls))}${q.unit}` : `まん中の部屋は${middle(q.falls)}${q.unit}`;
-    case 'digits': return `「1」は${Math.round((q.falls.filter((f) => f === 1).length / q.falls.length) * 100)}%`;
+    case 'digits': return `${q.what ?? '「1」'}は${Math.round((q.falls.filter((f) => f === 1).length / q.falls.length) * 100)}%`;
     case 'rows': return q.rows.map((r) => `${r.name} ${tidy(mean(r.hits) * 100)}%`).join('、');
     case 'lines': return q.lines.map((l) => `${l.name} ${Math.round(l.at.at(-1)!)}${q.unit}`).join('、');
     case 'votes': return q.ways.map((w) => `${w.name}なら${q.foods[w.win]}`).join('、');

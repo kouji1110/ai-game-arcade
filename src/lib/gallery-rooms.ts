@@ -27,14 +27,17 @@ const PLACES: Room = {
   name: '行ってみる',
   note: '番号を変えると、ちがう場所に着きます。',
   columns: [
-    { wide: 400, works: [{ id: 'shiranai-teiryujo', ratio: 4 / 3, who: 'yakin', says: '夜勤明けです。ここで待たせてください。', phone: 'wide' }] },
-    { wide: 214, works: [{ id: 'furitsumoru', ratio: 3 / 4, who: 'yukidaruma', says: '雪のことなら、わたしに聞いて。', phone: 'tall' }] },
-    { wide: 214, works: [
+    { wide: 304, works: [
+      { id: 'shiranai-teiryujo', ratio: 4 / 3, who: 'yakin', says: '夜勤明けです。ここで待たせてください。', phone: 'wide' },
+      { id: 'yakan-kara', ratio: 4 / 3, who: 'okami', says: 'お湯、わいてますよ。', phone: 'wide' },
+    ] },
+    { wide: 238, works: [{ id: 'furitsumoru', ratio: 3 / 4, who: 'yukidaruma', says: '雪のことなら、わたしに聞いて。', phone: 'tall' }] },
+    { wide: 238, works: [
       { id: 'mumeito-sokuryozu', ratio: 4 / 3, who: 'sokuryo', says: 'この島、測りに行きたいなあ。' },
       { id: 'toji-no-kage', ratio: 4 / 3, who: 'kansoku', says: '影の長さ、合っています。' },
     ] },
-    { wide: 214, works: [{ id: 'madogawa-no-seki', ratio: 3 / 4, who: 'denwa', says: 'あ、うちの明かりだ。もう切るね。', phone: 'tall' }] },
-    { wide: 214, works: [{ id: 'nakunatta-kuni', ratio: 3 / 4, who: 'kisha', says: 'この国の人に話を聞きたかった。', phone: 'tall' }] },
+    { wide: 238, works: [{ id: 'madogawa-no-seki', ratio: 3 / 4, who: 'denwa', says: 'あ、うちの明かりだ。もう切るね。', phone: 'tall' }] },
+    { wide: 238, works: [{ id: 'nakunatta-kuni', ratio: 3 / 4, who: 'kisha', says: 'この国の人に話を聞きたかった。', phone: 'tall' }] },
   ],
 };
 const HOMES: Room = {

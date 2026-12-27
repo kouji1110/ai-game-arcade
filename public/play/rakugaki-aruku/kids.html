@@ -10,6 +10,10 @@
     <main id="app" data-ph="paper">
       <canvas id="view" tabindex="0" aria-label="えを かく かみ。かいた えが あるきだす"></canvas>
       <p id="say"></p>
+      <div id="choose" role="group" aria-label="どこへ いく？" hidden>
+        <button type="button" data-to="umi"><canvas aria-hidden="true"></canvas><b>うみ</b></button>
+        <button type="button" data-to="yuki"><canvas aria-hidden="true"></canvas><b>ゆきの やま</b></button>
+      </div>
       <div id="desk">
         <div id="crayons" role="group" aria-label="いろ"></div>
         <div id="keys">

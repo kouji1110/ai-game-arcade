@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { WALLS, contrast, onWall } from '../src/lib/lab/walls';
+import { COUNTS, LINES as UPRIGHTS, RUNGS, chances, endOf as downOf, fairFrom, ladder, startFor, trail } from '../src/lib/lab/amidakuji';
 import { Ant, LAWS } from '../src/lib/lab/ant';
 import { room, chance as sameDay, dateOf } from '../src/lib/lab/birthday';
 import { collect, expected as fullSet, pair, waitFor } from '../src/lib/lab/gacha';
@@ -406,6 +407,45 @@ describe('ちがうカードから歩きはじめた2人', () => {
   });
 });
 
+describe('あみだくじ、どこを選ぶ？', () => {
+  it('gets the exact chances: every ladder of five rungs counted one by one', () => {
+    for (const target of [0, 3]) {
+      const hit = Array<number>(UPRIGHTS).fill(0);
+      for (let n = 0; n < 7 ** 5; n++) hit[startFor(Array.from({ length: 5 }, (_, k) => Math.floor(n / 7 ** k) % 7), target)]!++;
+      chances(5, target).forEach((p, i) => expect(p).toBeCloseTo(hit[i]! / 7 ** 5, 12));
+    }
+  });
+  it('is 44 in 100 from above the prize with ten rungs, and under 1 in 10000 from the far side', () => {
+    const p = chances(RUNGS);
+    expect(p.map((v) => Math.round(v * 1000) / 10)).toEqual([43.7, 31.4, 16.4, 6.3, 1.8, 0.4, 0.1, 0]);
+    expect(p[7]).toBeLessThan(0.0001);
+    for (const n of [...COUNTS, 300]) expect(chances(n).reduce((a, b) => a + b)).toBeCloseTo(1, 12);
+  });
+  it('agrees with a hundred thousand ladders drawn by lot', () => {
+    const rnd = random(11);
+    const hit = Array<number>(UPRIGHTS).fill(0);
+    for (let i = 0; i < 100000; i++) hit[startFor(ladder(rnd), 0)]!++;
+    chances(RUNGS).forEach((p, i) => expect(hit[i]! / 100000).toBeCloseTo(p, 2));
+  });
+  it('walks down and back up the same way, and everybody ends somewhere else', () => {
+    const rnd = random(3);
+    for (let i = 0; i < 200; i++) {
+      const gaps = ladder(rnd, 20);
+      const ends = Array.from({ length: UPRIGHTS }, (_, s) => downOf(gaps, s));
+      expect(new Set(ends).size).toBe(UPRIGHTS);
+      ends.forEach((e, s) => (expect(startFor(gaps, e)).toBe(s), expect(trail(gaps, s).at(-1)).toBe(e)));
+    }
+  });
+  it('gives what the page says about fair ladders and a family one', () => {
+    expect(fairFrom(0.01)).toBe(177);
+    expect(chances(100)[0]).toBeCloseTo(0.152, 3);
+    expect(chances(100)[7]).toBeCloseTo(0.098, 3);
+    // Eight people adding a rung each, anywhere.
+    expect(chances(RUNGS + 8)[0]).toBeCloseTo(0.337, 3);
+    expect(chances(RUNGS, 3)[3]).toBeCloseTo(0.238, 3);
+  });
+});
+
 describe('その場でためす', () => {
   /** What a run has to show for the answer in the list to be right, whatever the luck. */
   const holds: Record<string, (q: Quick) => boolean> = {};
@@ -427,6 +467,7 @@ describe('その場でためす', () => {
     yukidama: (q: Quick) => { if (q.kind !== 'rows') return false; const [a, b, c, d, e, f] = q.rows.map((r) => mean(r.hits)); return a! > b! && c! > d! && f! > e! * 2; },
     harigane: (q: Quick) => { if (q.kind !== 'lines') return false; const [a, b] = q.lines.map((l) => l.at.at(-1)!); return a! > 1800 && a! < 2020 && Math.abs(a! - b!) < a! * 0.08; },
     'kazoe-aruki': near(0.76, 0.89),
+    amidakuji: (q: Quick) => q.kind === 'digits' && q.cols === 8 && ((s: number[]) => s[0]! > 380 && s[0]! < 500 && s[0]! > s[1]! && s[1]! > s[2]! && s[7]! < 5)(Array.from({ length: 8 }, (_, i) => q.falls.filter((f) => f === i + 1).length)),
     ari: (q: Quick) => { if (q.kind !== 'ant') return false; for (let i = 0; i < q.steps; i++) q.ant.step(); return q.ant.road !== null; },
     life: (q: Quick) => { if (q.kind !== 'worlds') return false; for (let i = 0; i < q.turns; i++) (q.a.step(), q.b.step()); return differ(q.a, q.b) > 40; },
   });

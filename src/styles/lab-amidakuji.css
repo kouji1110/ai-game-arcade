@@ -1,0 +1,140 @@
+/* あみだくじ: eight columns that line up from the numbers, down the ladder, to the bars. */
+.am-count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-weight: 700;
+}
+.am-board {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  max-width: 640px;
+  justify-self: center;
+}
+/* On a phone the board takes the whole width: eight buttons side by side need it (44px each). */
+@media (max-width: 500px) {
+  .lab-wall > .am {
+    margin-inline: calc(50% - 50vw);
+    padding-inline: 16px;
+    border-inline: 0;
+    border-radius: 0;
+  }
+  .am-board {
+    margin-inline: -16px;
+    width: auto;
+    justify-self: stretch;
+  }
+  .am-count .lab-seg {
+    width: 100%;
+  }
+  .am-count .lab-seg button {
+    flex: 1;
+    padding: 0 4px;
+  }
+}
+.am-bars[hidden] {
+  display: none;
+}
+.am-tops,
+.am-ends,
+.am-bars {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.am-tops button,
+.am-ends button {
+  display: grid;
+  place-items: center;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--on-hi);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.am-tops button {
+  border: 3px solid var(--surface);
+  border-radius: 10px;
+  background: var(--hi);
+  outline-offset: -3px;
+  font-size: var(--fs-lg);
+}
+.am-tops button[aria-pressed='true'] {
+  border-color: var(--text);
+  background: #fff;
+}
+.am-ends i {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 3px solid var(--text);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  font-style: normal;
+  font-size: var(--fs-base);
+}
+.am-ends button[aria-pressed='true'] i {
+  background: var(--text);
+  color: var(--bg);
+}
+.am-board button[disabled] {
+  cursor: default;
+}
+.am canvas[data-ladder] {
+  height: clamp(340px, 52svh, 480px);
+}
+@media (max-width: 500px) {
+  .am canvas[data-ladder] {
+    height: 300px;
+  }
+}
+.am-bars li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.am-bars span {
+  display: flex;
+  align-items: flex-end;
+  width: 70%;
+  height: 90px;
+  border-bottom: 2px solid var(--text);
+}
+.am-bars.is-tall span {
+  height: 160px;
+}
+.am-bars i {
+  width: 100%;
+  background: var(--text);
+}
+.am-bars small {
+  color: var(--muted);
+}
+.am-tips {
+  display: grid;
+  gap: 16px;
+  max-width: 40em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.am-tips b {
+  display: block;
+  font-size: var(--fs-lg);
+}
+
+/* How often each place wins: it waits with the reason until the guess has been tried. */
+.lab-wall:has(> .lab-why[hidden]) .am-after {
+  display: none;
+}

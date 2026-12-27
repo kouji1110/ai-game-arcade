@@ -258,7 +258,15 @@ function walkers(): string {
   const foot = (i: number, up: boolean) => `<circle cx="${24.5 + i * 39}" cy="${up ? 68 : 132}" r="9" fill="${up ? '#fff' : INK}"/>`;
   return `${ground('#5b3fa8')}${cards}${hop(0, 3, true)}${hop(3, 5, true)}${foot(0, true)}${hop(1, 2, false)}${hop(2, 4, false)}${hop(4, 7, false)}${foot(1, false)}`;
 }
+/** Eight uprights, ten rungs and the prize at the bottom left: no way down is traced. */
+function amida(): string {
+  const x = (i: number) => 34 + i * 36;
+  const rungs = [3, 0, 5, 2, 6, 1, 4, 0, 3, 5].map((g, i) => `M${x(g)} ${56 + i * 9.6}h36`).join('');
+  const tops = Array.from({ length: 8 }, (_, i) => `<circle cx="${x(i)}" cy="24" r="12" fill="#fff" stroke="${INK}" stroke-width="5"/>`).join('');
+  return `${ground('#6fc7a0')}<path d="${Array.from({ length: 8 }, (_, i) => `M${x(i)} 40V156`).join('')}${rungs}" stroke="${INK}" stroke-width="6" stroke-linecap="round" fill="none"/>${tops}<circle cx="${x(0)}" cy="173" r="19" fill="${HI}" stroke="${INK}" stroke-width="5"/><text x="${x(0)}" y="181" font-family="sans-serif" font-weight="800" font-size="22" text-anchor="middle" fill="${INK}">当</text>`;
+}
 const ART: Record<string, () => string> = {
+  amidakuji: amida,
   'kazoe-aruki': walkers,
   harigane: wires,
   daikon: eaves,

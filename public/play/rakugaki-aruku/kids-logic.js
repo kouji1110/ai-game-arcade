@@ -17,8 +17,18 @@ export const MARKS = [
   { id: 'zou', m: 7.6, name: 'ぞう' },
   { id: 'umi', m: 11, name: 'うみ' },
 ];
+/** ゆきの やまへの道。長さは、うみと同じ（体の動きも、地面も変わらない） */
+export const SNOW = [
+  { id: 'ouchi', m: 1.2, name: 'おうち' },
+  { id: 'daruma', m: 3, name: 'ゆきだるま' },
+  { id: 'usagi', m: 5, name: 'うさぎ' },
+  { id: 'momi', m: 7.6, name: 'おおきな き' },
+  { id: 'yama', m: 11, name: 'ゆきやま' },
+];
+export const PLACES = ['umi', 'yuki'];
+export const roadOf = (to) => (to === 'yuki' ? SNOW : MARKS);
 /** m すすんだとき、さいごに通りすぎたもの（まだなら null） */
-export const markAt = (m) => MARKS.filter((q) => m >= q.m).at(-1) ?? null;
+export const markAt = (m, to = 'umi') => roadOf(to).filter((q) => m >= q.m).at(-1) ?? null;
 
 const boxOf = (strokes) => {
   const xs = strokes.flatMap((s) => s.pts.map((p) => p[0]));

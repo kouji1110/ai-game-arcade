@@ -141,6 +141,75 @@ button {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* どこへ いく？ の2枚。上には、かいた絵が見えている */
+#choose {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  height: min(70%, 640px);
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+#choose[hidden] {
+  display: none;
+}
+#choose button {
+  position: relative;
+  flex: 1;
+  min-height: 140px;
+  padding: 0;
+  border: 6px solid #1d1b22;
+  border-radius: 30px;
+  overflow: hidden;
+  background: #cfe3f3;
+}
+#choose canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#choose b {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  padding: 2px 16px 4px;
+  border-radius: 999px;
+  background: #fff;
+  font-weight: 400;
+  font-size: clamp(24px, 6.4vmin, 36px);
+  -webkit-text-stroke: 0.9px;
+  white-space: nowrap;
+}
+#choose button.new {
+  border-color: #ffc400;
+  border-width: 10px;
+  animation: nudge 1.4s ease-in-out infinite;
+}
+#choose button:active {
+  transform: scale(0.97);
+}
+#choose button.wiggle {
+  animation: wiggle 0.5s ease-in-out;
+}
+@keyframes nudge {
+  50% {
+    transform: scale(1.025);
+  }
+}
+@keyframes wiggle {
+  25% {
+    transform: rotate(-2.5deg);
+  }
+  75% {
+    transform: rotate(2.5deg);
+  }
+}
+
 /* 大きな おうえんボタン */
 #cheer {
   position: absolute;
@@ -183,6 +252,17 @@ button {
   height: 18px;
   border-radius: 50%;
   box-shadow: inset 0 0 0 3px #fff;
+}
+/* 7つめは、はなまる */
+#dots i:last-child {
+  position: relative;
+}
+#dots i:last-child::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border: 3px dashed #ffe500;
+  border-radius: 50%;
 }
 #dots i.on {
   background: #ffe500;
@@ -252,6 +332,12 @@ button:focus-visible {
   [data-ph='paper'] #say {
     left: 208px;
   }
+  #choose {
+    flex-direction: row;
+    max-width: 1100px;
+    top: clamp(130px, 38%, 360px);
+    height: auto;
+  }
   #cheer {
     height: 84px;
     grid-auto-flow: column;
@@ -285,7 +371,9 @@ button:focus-visible {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #cheer.call {
+  #cheer.call,
+  #choose button.new,
+  #choose button.wiggle {
     animation: none;
   }
 }

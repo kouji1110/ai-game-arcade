@@ -10,9 +10,9 @@ import type { Shape } from './machi-ground';
 import { GLOW, INK, at, circ, land, line, lights, off, path, put, rect, words } from './machi-pen';
 import { boot } from './machi-shiwa';
 
-type Empty = 'kiosk' | 'jihanki' | 'bench' | 'locker' | 'shashin' | 'kaisatsu' | 'kippu' | 'kasa' | 'stamp';
+type Empty = 'kiosk' | 'bench' | 'locker' | 'shashin' | 'kaisatsu' | 'kippu' | 'kasa' | 'stamp';
 export const FREE: readonly (readonly [number, number, Empty])[] = [
-  [116, 196, 'kiosk'], [568, 196, 'jihanki'], [836, 196, 'kaisatsu'], [1080, 196, 'locker'], [1288, 196, 'kippu'],
+  [116, 196, 'kiosk'], [836, 196, 'kaisatsu'], [1080, 196, 'locker'], [1288, 196, 'kippu'],
   [116, 456, 'bench'], [360, 456, 'shashin'], [568, 456, 'kasa'], [1288, 456, 'stamp'],
 ];
 
@@ -124,13 +124,6 @@ const EMPTY: Record<Empty, (x: number, y: number) => void> = {
     put(rect(x - 40, y - 46, 40, 22, '#fffaf0', 2) + words(x - 20, y - 30, '本日分', 11, INK));
     board(x + 56, y);
   },
-  /** Everything sold out but one. */
-  jihanki(x, y) {
-    put(rect(x - 52, y - 92, 68, 93, '#b8453a', 6) + rect(x - 45, y - 84, 54, 42, '#eef4f4', 3) + rect(x - 40, y - 22, 40, 11, INK, 3));
-    for (const [i, f] of ['#3f6fa3', '#3f6fa3', '#d9a441'].entries()) put(rect(x - 40 + i * 17, y - 78, 10, 24, f, 4) + rect(x - 40 + i * 17, y - 50, 11, 6, i === 2 ? '#3fa87e' : RED, 2));
-    lights.push(rect(x - 45, y - 84, 54, 34, '#fff3c466', 3));
-    board(x + 46, y);
-  },
   /** Somebody has been waiting on this bench for a long while, and sleeps. */
   bench(x, y) {
     put(line(`M${x - 66} ${y}v-20M${x + 30} ${y}v-20M${x - 70} ${y - 22}h106M${x - 66} ${y - 22}v-30h96v30`, '#8a5a3c', 7));
@@ -212,6 +205,14 @@ function matsu(x: number, y: number) {
   lights.push(rect(x - 78, y - 90, 152, 58, '#fff3c433', 3));
 }
 
+/** やかんから、やかんまで: the station master's little room. One white line comes in at the wall, is the cat, is the kettle, and leaves as steam. */
+function yakan(x: number, y: number) {
+  put(rect(x - 80, y - 88, 160, 89, '#d9813a', 4) + path(`M${x - 86} ${y - 84}L${x} ${y - 100}l86 16v-10L${x} ${y - 100}l-86 6Z`, '#5b2a2a'));
+  put(path(`M${x - 54} ${y - 2}q-14-28 18-32 14 0 20 6l2-14 9 6h7l9-6 2 16q2 20-14 21Z`, '#7a4a2a') + path(`M${x + 24} ${y - 16}q-10-20 6-34h26q6 4 8 10l12-10 6 6-16 28Z`, '#4f6a78') + rect(x + 22, y - 10, 44, 10, '#d43a22'));
+  put(line(`M${x - 84} ${y - 70}h12v36M${x - 78} ${y - 34}h12v12h-12ZM${x - 72} ${y - 22}q2 20 14 20h4q-14-28 18-32 14 0 20 6l2-14 9 6h7l9-6 2 16q2 20-14 21h30v-9h44v9h-44M${x + 26} ${y - 14}q-12-20 4-36 0-18 13-18t13 18h-26M${x + 56} ${y - 50}q6 4 8 10l12-10 6 6-16 28h-40M${x + 80} ${y - 46}q8-14-4-22t4-18`, '#fff7e6', 3));
+  lights.push(rect(x - 80, y - 84, 160, 84, '#ffcf7a33', 3));
+}
+
 export function drawFukaeki() {
   land(`<g transform="translate(-720)">${station('wide', 720, 0, 560)}</g><g transform="translate(1440)">${station('wide', 720, 0, 560)}</g>${station('wide', 1440, 0, 560)}`);
   at();
@@ -225,7 +226,7 @@ export function drawFukaeki() {
   for (const x of [186, 476, 900, 1192]) lamp(x, 354);
   // Where the train does not move (the map cut in halves) it stands in the second half, clear of the names.
   put(off('wide', `<g transform="translate(1006 ${RUN - 50})">${train()}</g>`));
-  for (const [ref, x, y, draw] of [['uso:ebi', 360, 196, ebi], ['page:lives/nguyen-thi-thu/movie/', 1080, 456, hakari], ['page:lives/toribio-condori/movie/', 842, 456, matsu]] as const) {
+  for (const [ref, x, y, draw] of [['uso:ebi', 360, 196, ebi], ['art:yakan-kara', 568, 196, yakan], ['page:lives/nguyen-thi-thu/movie/', 1080, 456, hakari], ['page:lives/toribio-condori/movie/', 842, 456, matsu]] as const) {
     at(ref);
     draw(x, y);
   }

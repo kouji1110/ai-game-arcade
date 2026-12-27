@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>やかんから、やかんまで</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body { touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  canvas { display: block; width: 100%; height: 100%; object-fit: contain; outline: none; cursor: pointer; }
+  canvas:focus-visible { outline: 4px solid #ffe27a; outline-offset: -4px; }
+  #say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+</head>
+<body>
+<canvas id="c" role="img" tabindex="0" aria-label="1本の線が、やかんの湯気から雲、雪山、川、ダム、電線、町を描いて、同じやかんへ帰ってくる絵"></canvas>
+<p id="say" aria-live="polite"></p>
+<script src="pen.js"></script>
+<script src="land.js"></script>
+<script>
+// 線をのばしながら、線について行く。はじくと、ゆれが線を伝わる
+(() => {
+  'use strict';
+  const { Pen, rng, STOPS } = globalThis.HITOFUDE, W = 1200, H = 900, S = 1.5, G = 720;
+  const q = new URLSearchParams(location.search), n = Number(q.get('seed')), still = q.has('still');
+  const SEED = Number.isInteger(n) && n >= 1 && n <= 9999 ? n : 1 + Math.floor(Math.random() * 9999);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canvas = document.getElementById('c'), say = document.getElementById('say'), ctx = canvas.getContext('2d');
+  canvas.width = W * S; canvas.height = H * S;
+
+  // 1周 = 4時間。空と紙の色が変わる
+  const HOURS = [
+    { t: '夕方5時', sky: '#a8432f', far: '#c4593a', room: '#e08a3c', dim: 0 },
+    { t: '夜の9時', sky: '#1d3a5f', far: '#27507a', room: '#d9772f', dim: 0.1 },
+    { t: '夜中の1時', sky: '#142338', far: '#1c3350', room: '#6d4a52', dim: 0.34 },
+    { t: '朝の5時', sky: '#4a3f73', far: '#6a5591', room: '#b8674a', dim: 0.16 },
+    { t: '朝の9時', sky: '#1f7a8c', far: '#3292a0', room: '#d98a3a', dim: 0 },
+    { t: '昼の1時', sky: '#2d6ea8', far: '#4285bd', room: '#cf7a34', dim: 0 },
+  ];
+  const INK = { roof: '#5b2a2a', futon: '#b83b3b', table: '#7a4a2a', hair: '#7d7f8c', skin: '#c97b5c', wear: '#5a4a8a', mikan: '#f08a1c', cat: '#8a5a34', card: '#5f7fae', child: '#2f8a6a', kettle: '#5e7480', hot: '#d43a22', cloud: '#7f9cb8', moon: '#c99a2e', hill: '#3c5f86', snow: '#8fb0cf', tree: '#1f5a50', red: '#c23b34', water: '#2a78b8', fish: '#b0607a', bear: '#6b4630', dam: '#6f7884', duck: '#7a6a3c', yellow: '#d09a20', tower: '#54647a', bird: '#8a5f3c', field: '#4c7048', blue: '#2f62a0', green: '#2f7d5c', light: '#d99a2c', road: '#3a4658', house: '#8a5648', pole: '#5a5148' };
+  const LINE = '#fff7e6';
+  const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+  const mix = (a, b, t) => { const x = hex(a), y = hex(b); return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join()})`; };
+
+  // 1周ずつ線を作る。前の周の終わりから、つづけて
+  const first = Math.floor(rng(SEED)() * 6), laps = [];
+  const pen = new Pen(-80, 330), marks = [];
+  let edge = 0;
+  function more() {
+    const lap = laps.length, r = rng(SEED * 31 + Math.floor(lap / 3) * 977), hour = HOURS[(first + lap) % 6];
+    const turn = STOPS.map(() => { const o = [0, 1, 2].map((v) => [r(), v]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); return o[lap % 3]; });
+    if ((first + lap) % 6 === 2) turn[0] = 1; else if (turn[0] === 1) turn[0] = lap % 2 ? 0 : 2; // 夜中の1時だけ、みんなねている
+    const from = pen.xs.length, x0 = edge;
+    STOPS.forEach(([name, draw, word], i) => { const at = pen.xs.length; pen.from(edge); const w = draw(pen, turn[i]); marks.push({ name, word, lap, at, end: pen.xs.length, x: edge, w, v: turn[i], steam: name === 'heya' ? pen.steam : 0, lamp: name === 'heya' ? pen.tsuita : 0 }); edge += w; });
+    laps.push({ from, x0, x1: edge, hour });
+  }
+  more(); more();
+  const lapAt = (x) => laps[Math.max(0, laps.findIndex((l) => x < l.x1))] ?? laps[laps.length - 1];
+  const markOf = (i) => marks.find((m) => i < m.end) ?? marks[marks.length - 1];
+
+  // 紙の目
+  const grain = (() => { const c = document.createElement('canvas'), g = c.getContext('2d'), r = rng(5); c.width = c.height = 200; for (let i = 0; i < 6000; i++) { g.fillStyle = r() < 0.5 ? 'rgba(255,250,235,.07)' : 'rgba(10,14,34,.07)'; g.fillRect(r() * 200, r() * 200, 1 + r() * 2.6, 1 + r()); } return ctx.createPattern(c, 'repeat'); })();
+
+  let tip = 0, cam = 0, look = 0, idle = 0, speed = 1; // tip: 線の先（点の番号）。look: 指でずらしたぶん
+  const plucks = []; // {i, t}
+  const at = q.get('at');
+  const LEAD = 0.6;
+  tip = marks[0].steam; // はじめは、やかんの口から
+  if (at) { const [name, lap = 0, dx = 0] = at.split('.'), m = marks.find((x) => x.name === name && x.lap === Number(lap)) ?? marks[0]; tip = m.end; cam = m.x + m.w / 2 - W / 2 + Number(dx); }
+  else cam = pen.xs[tip] - W * LEAD;
+
+  function shape(g, p) {
+    g.beginPath();
+    if (p.disc) return g.arc(p.disc[0] - 5, p.disc[1] + 7, p.disc[2], 0, 7);
+    const v = p.pts, dx = -6, dy = 8, m = v.length;
+    if (!p.round) { for (let i = 0; i < m; i += 2) g.lineTo(v[i] + dx, v[i + 1] + dy); } else {
+      const X = (i) => v[(i * 2) % m] + dx, Y = (i) => v[((i * 2) % m) + 1] + dy, c = m / 2; g.moveTo((X(0) + X(c - 1)) / 2, (Y(0) + Y(c - 1)) / 2);
+      for (let i = 0; i < c; i++) g.quadraticCurveTo(X(i), Y(i), (X(i) + X(i + 1)) / 2, (Y(i) + Y(i + 1)) / 2);
+    }
+    g.closePath();
+  }
+  const box = new Map();
+  const bounds = (p) => { let b = box.get(p); if (!b) { if (p.disc) b = [p.disc[0] - p.disc[2], p.disc[0] + p.disc[2]]; else { b = [Infinity, -Infinity]; for (let i = 0; i < p.pts.length; i += 2) { b[0] = Math.min(b[0], p.pts[i]); b[1] = Math.max(b[1], p.pts[i]); } } box.set(p, b); } return b; };
+  const shown = new Map(); // 紙が出た時刻
+
+  /** 点 i の、いまのゆれ */
+  function shake(i, t) {
+    let d = 0; for (const p of plucks) { const age = t - p.t, far = Math.abs(i - p.i), late = far / 420; if (age < late) continue; const a = age - late; d += Math.sin(a * 21 - far * 0.035) * Math.exp(-a * 1.9) * 20 * Math.exp(-far / 1500); } return d;
+  }
+
+  // 部屋は、電線の電気がコンセントに着くと明るくなる（ダムの小屋は、いつも明るい）
+  const lit = new Map();
+  function roomInk(p, t, x) {
+    const h = lapAt(Math.max(0, x + 700)).hour, m = marks.find((k) => k.name === 'heya' && p.from >= k.at && p.from < k.end); if (!m || still) return h.room;
+    if (tip < m.lamp) { lit.delete(m); return '#4a3a44'; } if (!lit.has(m)) lit.set(m, t); return mix('#4a3a44', h.room, Math.min(1, (t - lit.get(m)) / 0.5));
+  }
+  let zoom = 1;
+  function draw(t) {
+    const g = ctx, x0 = cam - 40, x1 = cam + W + 40, half = pen.xs.length;
+    g.setTransform(S, 0, 0, S, 0, 0);
+    // 空。周のさかい目では、部屋の屋根のむこうで色が変わる
+    const l = lapAt(cam + W * 0.5), k = laps.indexOf(l), nextT = Math.max(0, Math.min(1, (cam + W * 0.5 - (l.x1 - 900)) / 900)), nx = HOURS[(first + k + 1) % 6];
+    const sky = mix(l.hour.sky, nx.sky, nextT), dim = l.hour.dim + (nx.dim - l.hour.dim) * nextT;
+    g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    g.save(); if (zoom > 1.001) { g.translate(W * LEAD, G); g.scale(zoom, zoom); g.translate(-W * LEAD, -G); } g.translate(-cam, 0);
+    for (const p of pen.papers) {
+      const b = bounds(p); if (b[1] < x0 || b[0] > x1 || p.from > tip + 600) continue;
+      const ready = tip + 2 > p.from || still; if (!ready) { shown.delete(p); continue; }
+      let s = shown.get(p); if (s === undefined) shown.set(p, (s = still || calm || p.from < tip - 1500 ? -9 : t));
+      const u = Math.min(1, (t - s) / 0.7); g.globalAlpha = 1 - (1 - u) ** 2; g.fillStyle = p.color === 'room' ? roomInk(p, t, b[0]) : INK[p.color]; const d = plucks.length && b[1] - b[0] < 420 ? shake(p.from, t) * 0.6 : 0; if (d) { g.save(); g.translate(0, d); } shape(g, p); g.fill(); if (d) g.restore();
+    }
+    g.globalAlpha = 1; if (dim > 0.01) { g.fillStyle = `rgba(10,16,44,${dim.toFixed(3)})`; g.fillRect(cam - 50, -50, W + 100, H + 100); }
+    // 線
+    g.strokeStyle = LINE; g.lineWidth = 5.4; g.lineJoin = g.lineCap = 'round'; g.beginPath();
+    const { xs, ys } = pen, live = plucks.length > 0, end = Math.min(half - 1, Math.floor(tip)); let on = false;
+    const from = Math.max(0, marks[Math.max(0, marks.findIndex((m) => m.x + m.w + 400 > x0) - 1)].at);
+    for (let i = from; i <= end; i++) {
+      if (xs[i] < x0 - 200 || xs[i] > x1 + 200) { on = false; continue; }
+      let x = xs[i], y = ys[i];
+      if (live) { const d = shake(i, t); if (Math.abs(d) > 0.05) { const a = Math.max(0, i - 2), b = Math.min(half - 1, i + 2), dx = xs[b] - xs[a], dy = ys[b] - ys[a], len = Math.hypot(dx, dy) || 1; x -= (dy / len) * d; y += (dx / len) * d; } }
+      if (on) g.lineTo(x, y); else { g.moveTo(x, y); on = true; }
+    }
+    g.stroke();
+    // 流れるつぶ。線の先には大きいつぶ
+    if (!calm && !still) for (const m of marks) {
+      if (m.x > x1 || m.x + m.w < x0 || m.at > end) continue;
+      const w = m.word, v = w === '電気' ? 420 : w === '川の水' ? 150 : 60, gap = 420; g.fillStyle = m.word === '電気' ? '#ffd23c' : m.word === '湯気' ? '#ffffff' : '#9fe0ff';
+      for (let i = m.at + ((t * v) % gap); i < Math.min(m.end, end); i += gap) { const j = Math.floor(i); g.beginPath(); g.arc(xs[j], ys[j], 6, 0, 7); g.fill(); }
+    }
+    const me = markOf(end), word = me.name === 'heya' && end >= me.steam ? '湯気' : me.word, tint = word === '電気' ? '#ffd23c' : word === '湯気' ? '#ffffff' : '#9fe0ff';
+    if (!still) { g.fillStyle = tint; g.beginPath(); g.arc(xs[end], ys[end], 13 + (calm ? 0 : Math.sin(t * 9) * 2), 0, 7); g.fill(); }
+    g.restore();
+    g.fillStyle = grain; g.fillRect(0, 0, W, H);
+    // いま、線が何か
+    if (!q.has('bare') && !(still && at)) {
+      const face = '"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif', small = laps[me.lap].hour.t;
+      g.font = `800 46px ${face}`; const w1 = g.measureText(word).width; g.font = `700 30px ${face}`; const w2 = g.measureText(small).width;
+      g.fillStyle = 'rgba(14,20,34,.86)'; g.beginPath(); g.roundRect(26, H - 100, w1 + w2 + 84, 74, 37); g.fill(); g.textBaseline = 'middle';
+      g.fillStyle = tint; g.font = `800 46px ${face}`; g.fillText(word, 52, H - 61); g.fillStyle = '#fff7e6'; g.font = `700 30px ${face}`; g.fillText(small, 52 + w1 + 24, H - 60);
+    }
+  }
+
+  let last = performance.now(), held = null, word = '';
+  const t0 = last, now = () => (performance.now() - t0) / 1000;
+  function frame(ms) {
+    requestAnimationFrame(frame); const dt = Math.min(0.05, (ms - last) / 1000); last = ms; if (document.hidden) return;
+    const t = now(); idle += dt;
+    while (plucks.length && t - plucks[0].t > 7) plucks.shift();
+    // 指で先へなぞると、線はいそいで追いつく
+    if (!held && idle > 3.5) look *= Math.exp(-dt * 1.6);
+    const need = cam + W * 0.8 - pen.xs[Math.floor(tip)], want = look > 60 && need > -200 ? 7 : look < -200 ? 0 : 1;
+    speed += (want - speed) * Math.min(1, dt * 5);
+    if (tip > laps[laps.length - 1].from) more();
+    // 線が1本だけの所はいそぎ、やかんに着く所では寄って、ゆっくり見せる
+    const k = Math.floor(tip), here = markOf(k), from = k - here.at, boil = here.name === 'heya' && k > here.steam - 215 && k < here.end + 25, plain = (here.name === 'densha' && from < 190) || (here.name === 'densen' && here.end - k < 60);
+    tip += speed * dt * 62 * (plain ? 2.6 : boil && k < here.steam ? 0.8 : 1); zoom += ((boil && !held && look > -40 && !calm ? 1.45 : 1) - zoom) * Math.min(1, dt * 1.6);
+    if (here.name === 'heya' && k < here.steam && tip >= here.steam) plucks.push({ i: here.steam, t }); // わいた。やかんがふるえて、ゆれが線を伝わる
+    const goal = pen.xs[Math.floor(tip)] - W * LEAD + look; cam += (goal - cam) * (held ? 0.5 : 1 - Math.exp(-dt * 1.5)); if (cam < -60) { cam = -60; }
+    const m = markOf(Math.floor(tip)), w = `${laps[m.lap].hour.t}。${m.word}`; if (w !== word) { word = w; say.textContent = w; }
+    draw(t);
+  }
+  const place = (e) => { const b = canvas.getBoundingClientRect(), k = Math.min(b.width / W, b.height / H); const x = (e.clientX - b.left - (b.width - W * k) / 2) / k, y = (e.clientY - b.top - (b.height - H * k) / 2) / k; return { x: W * LEAD + (x - W * LEAD) / zoom, y: G + (y - G) / zoom }; };
+  canvas.addEventListener('pointerdown', (e) => { if (e.button) return; const p = place(e); held = { x: p.x, look, moved: false, p }; idle = 0; if (e.pointerType === 'mouse') canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', (e) => { if (!held) return; const d = place(e).x - held.x; if (Math.abs(d) > 14) held.moved = true; if (held.moved) { look = Math.max(-pen.xs[Math.floor(tip)], Math.min(520, held.look - d * 1.5)); idle = 0; } });
+  const up = (e) => {
+    if (!held) return; const h = held; held = null; if (h.moved || e.type === 'pointercancel') return;
+    const x = h.p.x + cam, y = h.p.y; let best = 0, d = Infinity; for (let i = 0; i <= tip; i++) { const f = (pen.xs[i] - x) ** 2 + (pen.ys[i] - y) ** 2; if (f < d) { d = f; best = i; } }
+    plucks.push({ i: best, t: now() }); if (plucks.length > 4) plucks.shift();
+  };
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') look = Math.min(520, look + 260); else if (e.key === 'ArrowLeft') look -= 260; else if (e.key === ' ' || e.key === 'Enter') plucks.push({ i: Math.max(0, Math.floor(tip) - 60), t: now() }); else return; idle = 0; e.preventDefault(); });
+  globalThis.yakan = { more, pen, marks, laps, draw, set: (x) => { cam = x; }, size: () => edge, tipOf: (i) => { tip = i; } };
+  draw(0); if (!still) requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
