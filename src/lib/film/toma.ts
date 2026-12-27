@@ -119,7 +119,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'goal', age: 14, dur: 8.8, caption: '家族で国を出る。ゴールは残していく。\n「次の潮で流れるよ」',
+    id: 'goal', age: 15, dur: 8.8, caption: '家族で国を出る。ゴールは残していく。\n「次の潮で流れるよ」',
     sky: '#f3bd83', ground: SAND, groundY: 84, ink: FOAM, width: 9, glow: { x: 300, y: 40, r: 560, colour: '#fff3c2', a: 0.85 },
     line: (t, v) => across(v, (x) => surface(lerp(84, 196, ramp(t, 2.6, 6.6)), t, 8)(x) + Math.sin(x / 210) * 9),
     under: (ctx, t, a, v) => {

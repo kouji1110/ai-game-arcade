@@ -138,7 +138,7 @@ export function step(s, m) {
     if (covers(p, me.x, me.y) || swapped) {
       out.end = 'bump';
       out.by = p.id;
-    } else if (p.kind === 'hanashi' && Math.abs(p.x - me.x) + Math.abs(p.y - me.y) === 1 && p.y >= me.y) {
+    } else if (!s.met && p.kind === 'hanashi' && Math.abs(p.x - me.x) + Math.abs(p.y - me.y) === 1 && p.y >= me.y) {
       out.end = 'talk';
       out.by = p.id;
     }

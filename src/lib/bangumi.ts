@@ -119,6 +119,7 @@ function talksOf(ymd: string): Show[] {
 /** Everything on `ymd`, in order of time, as it can be printed on `today` (some things are not told beforehand). */
 /** The television of the town: from which hour which programme is on. */
 export const TV_HOURS: readonly (readonly [number, string, string])[] = [
+  [0, 'ひとり浪人、雪の橋', 'テレビを切ると、斬られた人が起き上がる'],
   [5, '町の体操', 'テレビを切ると、体操の人たちが横になる'],
   [10, '三分で肉じゃが', 'テレビを切ると、料理の人が何か食べはじめる'],
   [16, 'あしたの天気', 'テレビを切ると、晴れと雨を決めなおす'],

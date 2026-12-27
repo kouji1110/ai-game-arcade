@@ -10,7 +10,7 @@ type Item = { kind: string; ms: number; i?: number };
 
 describe('テレビを切ると、休む人たち', () => {
   it('has a picture, a word, a sound and an excuse for every rest', () => {
-    expect(TOTAL).toBe(20);
+    expect(TOTAL).toBe(25);
     for (const s of SHOWS as (keyof typeof SHOW)[]) {
       expect(SCENE[s].rest).toHaveLength(EACH);
       expect(SHOW[s].rests).toHaveLength(EACH);
@@ -21,14 +21,14 @@ describe('テレビを切ると、休む人たち', () => {
 
   it('opens on the programme the guide names for the hour', () => {
     for (let h = 0; h < 24; h += 1) {
-      const guide = [...TV_HOURS].reverse().find(([from]) => from <= h) ?? TV_HOURS[3];
+      const guide = [...TV_HOURS].reverse().find(([from]) => from <= h) ?? TV_HOURS[0]!;
       expect(SHOW[firstOf(h) as keyof typeof SHOW].name, `${h}`).toBe(guide[1]);
     }
   });
 
   it('never lets one wait long for the next sound, and brings only what is still to be found', () => {
     const run = fresh(12);
-    for (let nth = 0; nth < 4; nth += 1) {
+    for (let nth = 0; nth < SHOWS.length; nth += 1) {
       run.nth = nth;
       let quiet = 0;
       for (const x of plan(run) as Item[]) {
@@ -39,6 +39,7 @@ describe('テレビを切ると、休む人たち', () => {
     run.nth = 0;
     Object.assign(run, { seen: ['ryouri:0', 'ryouri:2'] });
     expect((plan(run) as Item[]).filter((x) => x.kind === 'rest').map((x) => x.i)).toEqual([1, 3, 4]);
+    expect(WINDOW).toHaveLength(SHOWS.length);
     expect(WINDOW).toEqual([...WINDOW].sort((a, b) => b - a));
   });
 
@@ -58,7 +59,7 @@ describe('テレビを切ると、休む人たち', () => {
       }
     } while (nextShow(run));
     expect(run.seen).toHaveLength(TOTAL);
-    expect(run).toMatchObject({ presses: 40, misses: 20, first: 'news:0' });
+    expect(run).toMatchObject({ presses: 50, misses: 25, first: 'news:0' });
     expect(bests(run)).toHaveLength(4);
   });
 
@@ -69,6 +70,20 @@ describe('テレビを切ると、休む人たち', () => {
     expect(heardAt(items, end + 200)).toMatchObject({ kind: 'rest', i: 0 });
     expect(heardAt(items, end + 500).kind).toBe('gap');
     expect(heardAt(items, 1100).kind).toBe('gap');
+  });
+
+  it('carries on a run saved when there were four programmes', () => {
+    const order = ['news', 'taisou', 'ryouri', 'tenki'];
+    const seen = order.flatMap((s) => [0, 1, 2, 3, 4].map((i) => `${s}:${i}`));
+    expect(clean({ order, seen: seen.slice(0, 7) }, 2)).toMatchObject({ order: [...order, 'jidai'], nth: 1 });
+    expect(clean({ order, seen }, 12)).toMatchObject({ order: [...order, 'jidai'], nth: 4 });
+  });
+
+  it('puts the four quickest of the five programmes in the picture, in their order', () => {
+    const run = fresh(2);
+    run.seen = run.order.map((s) => `${s}:0`) as never[];
+    run.seen.forEach((id, i) => Object.assign(run.quick, { [id]: i === 1 ? 900 : 100 + i }));
+    expect(bests(run)).toEqual(run.seen.filter((_, i) => i !== 1));
   });
 
   it('trusts nothing it reads back', () => {

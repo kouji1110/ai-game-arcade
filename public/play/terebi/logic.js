@@ -1,11 +1,11 @@
 /* 画面のないところ: 切っているあいだに何が起きるか、何を見つけたか */
-export const SHOWS = ['ryouri', 'tenki', 'news', 'taisou'];
+export const SHOWS = ['ryouri', 'tenki', 'news', 'taisou', 'jidai'];
 export const EACH = 5;
 export const TOTAL = SHOWS.length * EACH;
 /** 休んでいる長さ。あとの番組ほど、すぐ仕事にもどる */
-export const WINDOW = [3400, 3000, 2700, 2400];
-/** いまの時刻の番組から始まる。朝は体操、昼は料理、夕方は天気、夜はニュース */
-export const firstOf = (hour) => (hour >= 5 && hour < 10 ? 'taisou' : hour >= 10 && hour < 16 ? 'ryouri' : hour >= 16 && hour < 20 ? 'tenki' : 'news');
+export const WINDOW = [3400, 3000, 2700, 2400, 2300];
+/** いまの時刻の番組から始まる。朝は体操、昼は料理、夕方は天気、夜はニュース、夜中は時代劇の再放送 */
+export const firstOf = (hour) => (hour < 5 ? 'jidai' : hour < 10 ? 'taisou' : hour >= 10 && hour < 16 ? 'ryouri' : hour >= 16 && hour < 20 ? 'tenki' : 'news');
 export function orderFrom(first) {
   const at = Math.max(0, SHOWS.indexOf(first));
   return SHOWS.map((_, i) => SHOWS[(at + i) % SHOWS.length]);
@@ -73,7 +73,11 @@ export function nextShow(run) {
 export function clean(d, hour) {
   const r = fresh(hour);
   if (!d || typeof d !== 'object') return r;
-  if (Array.isArray(d.order) && d.order.length === 4 && SHOWS.every((s) => d.order.includes(s))) r.order = [...d.order];
+  // 番組が4つだったころの続きには、ふえた番組をうしろに足す
+  if (Array.isArray(d.order)) {
+    const order = d.order.length === 4 ? [...d.order, ...SHOWS.filter((s) => !d.order.includes(s))] : d.order;
+    if (order.length === SHOWS.length && SHOWS.every((s) => order.includes(s))) r.order = [...order];
+  }
   const all = SHOWS.flatMap((s) => [0, 1, 2, 3, 4].map((i) => `${s}:${i}`));
   r.seen = Array.isArray(d.seen) ? all.filter((id) => d.seen.includes(id)) : [];
   const n = (v, top) => Math.max(0, Math.min(top, Math.floor(Number(v)) || 0));
@@ -83,11 +87,16 @@ export function clean(d, hour) {
   r.first = r.seen.includes(d.first) ? d.first : (r.seen[0] ?? null);
   for (const id of r.seen) r.quick[id] = n(d.quick?.[id] ?? 9999, 9999);
   // 前の番組が、のこったまま先へは進まない
-  while (r.nth < 3 && showDone(r)) r.nth += 1;
+  while (r.nth < SHOWS.length - 1 && showDone(r)) r.nth += 1;
   return r;
 }
-/** 送る絵にのせる4枚: 番組ごとに、いちばん早く見つけたもの */
-export const bests = (run) => run.order.map((s) => run.seen.filter((id) => id.startsWith(`${s}:`)).sort((a, b) => (run.quick[a] ?? 9999) - (run.quick[b] ?? 9999))[0]).filter(Boolean);
+/** 送る絵にのせる4枚: 番組ごとのいちばん早いもののうち、早い4つ（番組の順） */
+export function bests(run) {
+  const q = (id) => run.quick[id] ?? 9999;
+  const each = run.order.map((s) => run.seen.filter((id) => id.startsWith(`${s}:`)).sort((a, b) => q(a) - q(b))[0]).filter(Boolean);
+  const four = [...each].sort((a, b) => q(a) - q(b)).slice(0, 4);
+  return each.filter((id) => four.includes(id));
+}
 export function verdict({ misses }) {
   if (misses === 0) return '1回もはずさなかった';
   if (misses <= 5) return '耳がいい';

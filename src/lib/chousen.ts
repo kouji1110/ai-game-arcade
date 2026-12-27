@@ -51,7 +51,7 @@ export const CUPS: Readonly<Record<string, Cup>> = {
   'poi-ichimai': { unit: '匹', of: /^ポイ一枚 紙1枚で、(\d+)匹/, ask: (n) => `紙1枚で、${n}より多くすくえますか？` },
   atodashi: { unit: '人', of: /\nかちぬきで (\d+)人に勝った/, where: 'かちぬき', ask: (n) => `あとだしで、${n}より多く勝ちぬけますか？` },
   'kotatsu-kara': { unit: '点', of: /\nわたしは4人中\d番め（(-?\d+)点）/, where: '1人で', ask: (n) => `こたつから出ないで、${n}より上はとれますか？` },
-  terebi: { unit: '回', low: true, of: /\n20の休みを、(\d+)回つけて見つけた/, ask: (n) => `20の休みを、${n}より少なく見つけられますか？` },
+  terebi: { unit: '回', low: true, of: /\n25の休みを、(\d+)回つけて見つけた/, ask: (n) => `25の休みを、${n}より少なく見つけられますか？` },
   'hikitsugi-memo': { unit: '点', of: /^引き継ぎメモ (\d+)点/, ask: (n) => `3時間で忘れる運営で、${n}より上はとれますか？` },
   'oriru-eki': { unit: '駅', of: /\n1週間で(\d+)駅、すわれた/, ask: (n) => `1週間の電車で、${n}より長くすわれますか？` },
   takoage: {

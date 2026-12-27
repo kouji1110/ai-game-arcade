@@ -1,10 +1,21 @@
-import { begin, can, good, solve, step } from './logic.js';
+import * as L from './logic.js';
+import * as A from './aisatsu.js';
 import { MEET, MIRROR, STAGES } from './stages.js';
 import { CH, CW, at, paint, size } from './draw.js';
 import { HELP } from './help.js';
 import { maker } from './make.js';
 import { JAMA, LINK, fits, stageOf, unpack, wayOf } from './jama.js';
 import { hush, sfx, sound } from './sound.js';
+
+/** 「あいさつして帰る」の形（met がある）は、aisatsu.js の決まりで動く */
+const rule = (x) => (x.met ? A : L);
+const { begin } = L;
+const can = (x, m) => rule(x).can(x, m);
+const step = (x, m) => rule(x).step(x, m);
+const good = (x) => rule(x).good(x);
+const solve = (x) => rule(x).solve(x);
+const { BYE, TRAIN } = A;
+const WORD = A.wordOn();
 
 const $ = (id) => document.getElementById(id);
 const SLUG = 'sumimasen';
@@ -36,6 +47,8 @@ const save = (() => {
     best: Object.fromEntries(STAGES.map((s) => [s.id, Number.isInteger(d.best?.[s.id]) && d.best[s.id] > 0 ? d.best[s.id] : 0])),
     met: Array.isArray(d.met) ? d.met.filter((k) => k in MEET) : [],
     washed: d.washed === true,
+    // あいさつして帰る: 廊下ごとの、いちばん少なかった歩数
+    bye: Object.fromEntries(BYE.map((b) => [b.id, Number.isInteger(d.bye?.[b.id]) && d.bye[b.id] >= b.best ? d.bye[b.id] : 0])),
     // じゃまする側: 廊下ごとの、いちばん長かった歩数と、そのときの置き方
     jama: Object.fromEntries(JAMA.flatMap((h) => {
       const put = Array.isArray(d.jama?.[h.id]?.put) ? d.jama[h.id].put : [];
@@ -50,9 +63,13 @@ const done = (n) => save.best[STAGES[n].id] > 0;
 const reached = () => STAGES.filter((_, i) => done(i)).length;
 const isOpen = (n) => n === 0 || done(n) || done(n - 1);
 const shortest = STAGES.map((s) => solve(begin(s)).length);
+const byeDone = () => BYE.filter((b) => save.bye[b.id]).length;
+const byeOpen = (i) => i === 0 || save.bye[BYE[i].id] > 0 || save.bye[BYE[i - 1].id] > 0;
 function keep() {
   write(`${SLUG}:rouka`, save);
-  if (reached()) write(`arcade:record:${SLUG}`, { label: `廊下 ${reached()}本・最短 ${STAGES.filter((s, i) => save.best[s.id] === shortest[i]).length}本`, updatedAt: Date.now() });
+  const home = byeDone();
+  const label = [reached() && `廊下 ${reached()}本・最短 ${STAGES.filter((s, i) => save.best[s.id] === shortest[i]).length}本`, home && `あいさつ ${home}/${BYE.length}`].filter(Boolean).join('・');
+  if (label) write(`arcade:record:${SLUG}`, { label, updatedAt: Date.now() });
 }
 
 /* ---- いまの廊下 ---- */
@@ -67,13 +84,15 @@ let fails = 0;
 let demo = null;
 let mirror = false;
 let extra = null; // 友だちや自分がつくった廊下。{ stage, own?, friend? }
-const here = () => (mirror ? MIRROR : (extra?.stage ?? STAGES[n]));
+let bye = false; // あいさつして帰る
+const here = () => (bye ? BYE[n] : mirror ? MIRROR : (extra?.stage ?? STAGES[n]));
+const lookOf = () => (s.end === 'train' ? TRAIN.look : here().look);
 let nose = 0;
 let first = false;
 let opened = 0;
 let view = { k: 1, x: 0, y: 0, dpr: 1, side: 0 };
 
-const low = () => (mirror || !s ? 0 : Math.max(0, Math.min(1, (6 - s.left) / 4)));
+const low = () => (mirror || !s || s.met ? 0 : Math.max(0, Math.min(1, (6 - s.left) / 4)));
 function layout() {
   const r = $('hall').getBoundingClientRect();
   if (!r.width || !s) return;
@@ -93,27 +112,35 @@ function frame(now) {
     else if (t >= 1 && now - t0 > MOVE + 90 && !demo && past.length && clearWay()) act('u');
     const { k, x, y, dpr, side } = view;
     c.setTransform(k * dpr, 0, 0, k * dpr, x * dpr, y * dpr);
-    const aim = t >= 1 && !s.end && !demo ? [...'ulr'].filter((m) => can(s, m)).map((m) => ({ x: s.me.x + (m === 'l' ? -1 : m === 'r' ? 1 : 0), y: s.me.y + (m === 'u' ? 1 : 0) })) : null;
-    paint(c, was, s, Math.max(0, t), { side, look: mirror ? 'mizu' : here().look, aim, say: t >= 0.5 || still ? words : [], clock: (now - t0 - MOVE) / 380, tight: low(), mirror });
+    const aim = t >= 1 && !s.end && !demo ? [...(s.met ? 'ulrs' : 'ulr')].filter((m) => can(s, m)).map((m) => ({ mark: s.met ? omen(m) : '', own: m === 's', x: s.me.x + (m === 'l' ? -1 : m === 'r' ? 1 : 0), y: s.me.y + (m === 'u' ? 1 : 0) })) : null;
+    paint(c, was, s, Math.max(0, t), { side, look: mirror ? 'mizu' : lookOf(), exit: bye, aim, say: t >= 0.5 || still ? words : [], clock: (now - t0 - MOVE) / 380, tight: low(), mirror });
   }
   if (app.dataset.screen === 'make') jama.frame(now);
   requestAnimationFrame(frame);
 }
 
+/** あいさつして帰る: いまその1歩をふんだら、どうなるか。床に小さく出す */
+function omen(m) {
+  const t = step(s, m);
+  return t.end === 'ok' || (!t.end && !t.now.length) ? '' : t.end ? 'bad' : 'hello';
+}
 /** 前にもうだれもいなくて、ドアの列にいる。あとは歩くだけなので、ひとりでに歩く */
-const clearWay = () => !mirror && !s.end && s.me.x === s.goal && s.left > 0 && !s.people.some((p) => !p.gone && (p.kind === 'ueki' ? p.y > s.me.y && p.x === s.goal : p.y >= s.me.y));
+const clearWay = () => !mirror && !s.end && !(s.met && A.rest(s)) && s.me.x === s.goal && s.left > 0 && !s.people.some((p) => !p.gone && (p.kind === 'ueki' ? p.y > s.me.y && p.x === s.goal : p.y >= s.me.y));
 
-function open(i, { show = false, glass = false, made = null } = {}) {
+function open(i, { show = false, glass = false, made = null, home = false } = {}) {
   FirstHand.hide();
-  if (i !== n || glass !== mirror || made !== extra) fails = 0;
+  if (i !== n || glass !== mirror || made !== extra || home !== bye) fails = 0;
   extra = made;
+  bye = home;
   n = i;
   mirror = glass;
   nose = 0;
   $('sheet').hidden = true;
   app.dataset.screen = 'play';
   const st = here();
-  s = was = begin(st);
+  s = was = bye ? A.begin(st) : begin(st);
+  $('leftWord').textContent = bye ? '人' : '歩';
+  $('hall').dataset.bye = bye ? '1' : '';
   past = [];
   words = [];
   queue = [];
@@ -125,21 +152,22 @@ function open(i, { show = false, glass = false, made = null } = {}) {
   $('pad').hidden = false;
   $('after').hidden = true;
   $('left').hidden = mirror;
-  const fresh = mirror || extra ? null : st.people.map((p) => p.kind).find((k) => !save.met.includes(k));
+  const fresh = mirror || extra || bye ? null : st.people.map((p) => p.kind).find((k) => !save.met.includes(k));
   if (fresh) {
     save.met.push(fresh);
     write(`${SLUG}:rouka`, save);
   }
   // 1本目は、先に言わない。よけてみてから分かる
-  $('line').textContent = mirror ? '帰ります。むこうから、だれか来ます。' : show ? 'お手本です。' : extra ? `いちばん短い道は${st.steps - 2}歩。あと${st.steps}歩のうちに。` : n === 0 ? '' : fresh ? MEET[fresh] : (st.people.some((p) => p.up) && n === 4 ? '後ろ向きの人は、同じほうへ歩いている' : '');
-  first = n === 0 && !extra && !mirror && !done(0) && !show;
+  $('line').textContent = mirror ? '帰ります。むこうから、だれか来ます。' : bye && !show ? st.tip : show ? 'お手本です。' : extra ? `いちばん短い道は${st.steps - 2}歩。あと${st.steps}歩のうちに。` : n === 0 ? '' : fresh ? MEET[fresh] : (st.people.some((p) => p.up) && n === 4 ? '後ろ向きの人は、同じほうへ歩いている' : '');
+  first = n === 0 && !bye && !extra && !mirror && !done(0) && !show;
   layout();
   look();
   cv.focus({ preventScroll: true });
-  $('live').textContent = `${st.name}。${mirror ? '' : `あと${st.steps}歩。`}${$('line').textContent}${tell()}`;
+  $('live').textContent = `${st.name}。${mirror ? '' : left()}${$('line').textContent}${tell()}`;
   if (first) FirstHand.show({ at: () => document.querySelector('[data-m="u"]'), text: 'ドアまで1歩ずつ', side: 'up' });
   if (show) setTimeout(play, 600);
 }
+const left = () => (s.met ? `あいさつは、あと${A.rest(s)}人。` : `あと${s.left}歩。`);
 function play() {
   if (!demo?.length || s.end) return;
   const m = demo.shift();
@@ -155,8 +183,9 @@ function tell() {
   return `自分は${col(s.me.x)}。${near.join('。')}。${s.goal >= 0 ? `ドアは${s.h - s.me.y}段先、${col(s.goal)}。` : ''}`;
 }
 function look() {
-  $('steps').textContent = String(s.left);
-  $('left').dataset.low = s.left <= 4 ? '1' : '';
+  $('steps').textContent = String(s.met ? A.rest(s) : s.left);
+  $('left').dataset.low = !s.met && s.left <= 4 ? '1' : '';
+  $('left').dataset.all = s.met && !A.rest(s) ? '1' : '';
   for (const b of document.querySelectorAll('.way')) b.disabled = !!s.end || (b.dataset.m !== 's' && !(mirror && b.dataset.m === 'u') && !can(s, b.dataset.m));
   $('undo').disabled = !past.length;
   $('again').disabled = !past.length;
@@ -164,6 +193,11 @@ function look() {
 
 /** その1歩で、だれが何を言うか */
 function talk() {
+  if (s.met && s.now.length) {
+    // すぐうしろの人の顔に吹き出しがかかる所では、自分だけが言う（うしろの人が言ったように見えるので）
+    const hides = (id) => s.people.some((p) => !p.gone && p.id !== id && p.y === s.people[id].y + 1 && Math.abs(p.x - s.people[id].x) < 1);
+    return [...s.now.filter((id) => !hides(id)).slice(0, 2).map((id) => ({ id, text: WORD })), { me: true, text: WORD }];
+  }
   const out = [];
   for (const p of s.people) {
     if (p.gone) continue;
@@ -172,7 +206,7 @@ function talk() {
     else if (p.does === 'aside' && Math.abs(p.y - s.me.y) <= 2) out.push({ id: p.id, text: 'どうも' });
     else if (p.does === 'douzo') out.push({ id: p.id, text: 'どうぞ' });
     else if (p.does === 'dance') out.push({ id: p.id, text: (past.length + (p.up ? 1 : 0)) % 2 ? 'あっ' : 'いえ' });
-    else if (p.kind === 'hanashi' && !q.gone && p.y - s.me.y <= 4) out.push({ id: p.id, text: 'ねえねえ' });
+    else if (p.kind === 'hanashi' && !q.gone && !s.met?.includes(p.id) && p.y - s.me.y <= 4) out.push({ id: p.id, text: 'ねえねえ' });
   }
   // 吹き出しで人をかくさない: すぐうしろに人がいる所では、言わない
   const over = (x, y) => s.people.some((p) => !p.gone && p.y === y && (p.x === x || (p.kind === 'daisha' && p.x + 1 === x)));
@@ -190,6 +224,7 @@ function act(m, shown = false) {
     return;
   }
   if (mirror && m === 'u' && s.people[0].y - s.me.y <= 1) return bumpNose();
+  if (bye && s.end) return;
   if (!can(s, m)) {
     sfx.no();
     return;
@@ -206,13 +241,18 @@ function act(m, shown = false) {
   sfx.step();
   if (words.some((w) => w.me)) sfx.ah();
   else if (words.some((w) => w.text === 'どうも')) sfx.thanks();
-  if (past.length === 3 && !first) $('line').textContent = '';
+  if (s.met && s.now.length) sfx.thanks();
+  if (past.length === 3 && !first) $('line').textContent = bye ? here().tip : '';
   if (mirror) $('line').textContent = m === 's' ? 'むこうも、とまりました。' : m === 'u' ? 'むこうも、1歩来ました。' : 'また、同じほうに。';
   else if (first) teach(m);
+  else if (bye && n === 0 && !demo) teachBye(m);
+  else if (s.met && !A.rest(s) && A.rest(was)) $('line').textContent = '全員に言えました。だれにも会わずに、ドアへ。';
   else if (m === 's' && s.people.some((p) => p.kind === 'yoke' && p.does === 'stop' && p.x === s.me.x && p.y > s.me.y && p.y - s.me.y <= 2)) $('line').textContent = '両どなりがふさがっていて、よけてもらえない。';
   else if (s.people.some((p) => p.kind === 'douzo' && p.does === 'walk' && was.people[p.id].does === 'douzo' && p.y < s.me.y)) $('line').textContent = 'となりに並んだので、ゆずる人が歩きだした。';
   else if (s.people.some((p) => p.does === 'dance') && !was.people.some((p) => p.does === 'dance')) $('line').textContent = 'むかいあった2人は、同じほうによけあって進めない。';
-  $('live').textContent = `あと${s.left}歩。${words.map((w) => w.text).join('。')}。${mirror ? $('line').textContent : tell()}`;
+  // もうどう歩いても帰れない形になったら、すぐ言う（言わないと、気づかずに押しつづけて、やめてしまう）
+  if (bye && !demo) stuck();
+  $('live').textContent = `${left()}${words.map((w) => w.text).join('。')}。${mirror ? $('line').textContent : tell()}`;
 }
 /** 1本目だけ。同じほうによけられてから、とまることを教える */
 function teach(m) {
@@ -223,6 +263,24 @@ function teach(m) {
     $('line').textContent = '同じほうによけてきた。';
     if (past.filter((q, i) => i && q.me.x !== past[i - 1].me.x).length + (m !== 'u' ? 1 : 0) >= 2) FirstHand.show({ at: () => $('stay'), text: 'とまってみる', side: 'up' });
   } else if (facing) $('line').textContent = '目の前に人。右か左へよける？';
+}
+function stuck() {
+  if (solve(s)) return;
+  if (solve(was)) fails += 1;
+  $('line').textContent = A.rest(s) ? 'この形からは、もう全員には言えません。「1歩もどる」で、もどれます。' : 'もう一度会わないと、ドアへ行けない形です。「1歩もどる」で、もどれます。';
+  if (fails < 3) return;
+  const b = Object.assign(document.createElement('button'), { className: 'link', textContent: 'お手本を見る' });
+  b.onclick = () => redo(true);
+  $('line').replaceChildren('この形からは帰れません。', b);
+}
+/** あいさつの1本目だけ。言ったあとに、よけるともう一度会うことを教える */
+function teachBye(m) {
+  const p = s.people[0];
+  if (s.now.length) {
+    $('line').textContent = 'あいさつした人のとなりには、もう行けません。どうやってはなれる？';
+    if (fails) FirstHand.show({ at: () => $('stay'), text: 'とまってみる', side: 'up' });
+  } else if (s.met.length && p.does === 'aside') $('line').textContent = 'とまると、赤い三角のほうへよけてくれた。もう会わずに帰れる。';
+  else if (m !== 'u') $('line').textContent = here().tip;
 }
 function bumpNose() {
   nose += 1;
@@ -255,6 +313,20 @@ const WHY = {
   mane: 'ごつん。まねする子も同じだけ動きました。',
   hanashi: '「そういえばさあ」…42分たちました。',
 };
+const AGAIN = {
+  yoke: '「あ……」。言ったばかりの人に、また会いました。',
+  sumaho: '「あ……」。スマホから顔を上げました。',
+  douzo: '「どうぞ」「いえ」「どうぞ」。終わりません。',
+  daisha: '「あ、また」。台車ごと止まりました。',
+  mane: '「2回言ったー」と、まねする子に言われました。',
+  hanashi: '「そういえばさあ」。話が、また始まりました。',
+};
+/** あいさつして帰れなかったわけ */
+function whyBye() {
+  const p = s.people[s.by];
+  if (s.end === 'mata') return p.up ? '「あ、同じほうなんですね」。気まずく並んで歩きました。' : AGAIN[p.kind];
+  return `${NAMES[p.kind]}に言いそびれました。家で、ずっと気になります。`;
+}
 function whyBump() {
   const p = s.people[s.by];
   const q = was.people[s.by];
@@ -280,11 +352,26 @@ function finish() {
   setTimeout(() => {
     $('after').inert = false;
     if (s?.end) $('on').focus({ preventScroll: true });
-  }, 700);
+  }, ok ? 1000 : 700);
   if (ok) $('left').dataset.low = '';
   if (ok && extra) {
     sfx.door();
     arrived(steps);
+  } else if (ok && bye) {
+    sfx.door();
+    if (!demo) {
+      const b = save.bye[st.id];
+      save.bye[st.id] = b ? Math.min(b, steps) : steps;
+      keep();
+    }
+    const last = n === BYE.length - 1;
+    const over = steps - st.best;
+    $('line').textContent = st.after.replace('{w}', WORD);
+    $('on').textContent = last ? '電車に乗る' : `つぎへ（${BYE[n + 1].name}）`;
+    $('on').onclick = () => (last ? train() : open(n + 1, { home: true }));
+    $('other').textContent = demo ? '自分でやる' : over > 0 ? `もう一度（${steps}歩。あと${over}歩へらせる）` : `もう一度（${steps}歩。いちばん短い道）`;
+    $('other').onclick = () => redo();
+    $('model').hidden = true;
   } else if (ok) {
     sfx.door();
     if (n === STAGES.length - 1) sfx.flush();
@@ -302,23 +389,54 @@ function finish() {
     $('model').hidden = true;
   } else {
     fails += 1;
-    if (s.end === 'late') sfx.late();
+    if (s.end === 'mata') words = [{ id: s.by, text: 'あ……' }, { me: true, text: 'あ……' }];
+    if (s.end === 'late' || s.end === 'miss') sfx.late();
     else sfx.bump();
     const g = lastGood();
-    const why = s.end === 'late' ? `……まにあいませんでした。` : whyBump();
-    $('line').textContent = `${why}${g ? `${g}歩めまでは、まにあう道でした。` : ''}`;
-    $('on').textContent = g ? `${g}歩めへもどる` : 'もう一度';
+    const why = bye && s.end !== 'bump' ? whyBye() : s.end === 'late' ? `……まにあいませんでした。` : whyBump();
+    $('line').textContent = `${why}${g && !bye ? `${g}歩めまでは、まにあう道でした。` : ''}`;
+    $('on').textContent = !g ? 'もう一度' : bye ? (past.length - g > 1 ? `${past.length - g}歩まえへもどる` : '1歩まえへもどる') : `${g}歩めへもどる`;
     $('on').onclick = () => (g ? back(g) : redo());
     $('other').textContent = 'はじめから';
     $('other').onclick = redo;
     $('other').hidden = !g;
-    $('model').hidden = fails < 3;
+    // 出る前から場所をあけておく（あとから出ると、ほかのボタンが動いて、押すつもりのないお手本が始まった）
+    $('model').hidden = false;
+    $('model').style.visibility = fails < 3 ? 'hidden' : '';
   }
   if (ok) $('other').hidden = false;
   $('live').textContent = `${ok ? '着きました。' : ''}${$('line').textContent}`;
   layout();
   if (demo) return;
+  if (bye) return post(`あいさつして帰る（${n + 1}つめ・${st.name}）\n${ok ? `${steps}歩で、全員に「${WORD}」を言えました。` : $('line').textContent}`);
   post(extra ? `あっ、すみません（${extra.friend ? '友だちの廊下' : '自分の廊下'}）\n${ok ? `${steps}歩でドアに着きました。` : `${$('line').textContent.split('。')[0]}。`}` : ok ? `あっ、すみません（${n + 1}本目・${st.name}）\n${steps}歩でドアに着きました。\n中は: ${st.after}` : `あっ、すみません（${n + 1}本目・${st.name}）\n${$('line').textContent.split('。')[0]}。`);
+}
+/** 電車の中。見るだけ */
+function train() {
+  s = was = { ...A.begin(TRAIN), me: { x: 1, y: 2 }, met: TRAIN.people.map((_, i) => i), end: 'train' };
+  past = [];
+  t0 = performance.now() - MOVE;
+  words = [];
+  $('place').textContent = TRAIN.name;
+  $('left').hidden = true;
+  $('line').textContent = '電車の中。';
+  $('panel').dataset.end = 'ok';
+  $('on').textContent = '廊下をえらぶ';
+  $('on').onclick = halls;
+  $('other').textContent = 'はじめの画面へ';
+  $('other').onclick = title;
+  $('after').inert = true;
+  layout();
+  setTimeout(() => {
+    if (s.end !== 'train') return;
+    $('line').textContent = '全員、乗っていました。';
+    $('live').textContent = $('line').textContent;
+    words = [{ id: 0, text: 'あ……' }, { id: 7, text: 'あ……' }, { id: 3, text: 'あ' }];
+    sfx.ah();
+    $('after').inert = false;
+    $('on').focus({ preventScroll: true });
+    post(`あいさつして帰る\n会社から駅まで、全員に「${WORD}」と言って帰りました。\n全員、同じ電車に乗っていました。`);
+  }, still ? 300 : 1500);
 }
 function post(text, drawn = null) {
   let image = drawn;
@@ -344,7 +462,7 @@ function photo() {
   const [, my] = at(s, s.me.x, s.me.y);
   const top = Math.max(0, Math.min(z.h - 800 / k, my - 800 / k + 60));
   d.setTransform(k, 0, 0, k, (1280 - z.w * k) / 2, -top * k);
-  paint(d, s, s, 1, { side: 400, look: mirror ? 'mizu' : here().look, say: s.end === 'glass' ? words : s.end === 'ok' ? [] : [{ me: true, text: s.end === 'late' ? '……' : 'あっ、すみません' }], mirror });
+  paint(d, s, s, 1, { side: 400, look: mirror ? 'mizu' : lookOf(), exit: bye, say: s.end === 'glass' || s.met ? words : s.end === 'ok' ? [] : [{ me: true, text: s.end === 'late' ? '……' : 'あっ、すみません' }], mirror });
   return p.toDataURL('image/jpeg', 0.86);
 }
 function back(i) {
@@ -357,17 +475,17 @@ function back(i) {
   $('panel').dataset.end = '';
   $('pad').hidden = false;
   $('after').hidden = true;
-  $('line').textContent = '';
+  $('line').textContent = bye ? here().tip : '';
   look();
   layout();
   cv.focus({ preventScroll: true });
-  $('live').textContent = `もどりました。あと${s.left}歩。${tell()}`;
+  $('live').textContent = `もどりました。${left()}${tell()}`;
 }
 
 /* ---- だれかのつくった廊下 ---- */
 /** いまの廊下を、はじめから */
 function redo(show = false) {
-  open(n, { glass: mirror, made: extra, show });
+  open(n, { glass: mirror, made: extra, show, home: bye });
 }
 function arrived(steps) {
   const least = extra.stage.steps - 2;
@@ -409,6 +527,7 @@ function title() {
   const all = reached() === STAGES.length;
   $('goNote').textContent = reached() ? (all ? `${STAGES.length}本ぜんぶ歩いた` : `${next() + 1}本目・${STAGES[next()].name}から`) : '';
   jama.stop();
+  $('goBye').textContent = byeDone() === BYE.length ? 'あいさつして帰る' : byeDone() ? `あいさつして帰る ${byeDone()}/${BYE.length}` : 'あいさつして帰る';
   $('goJama').hidden = !reached() && !jama.total();
   if (came) {
     $('go').querySelector('b').textContent = '友だちの廊下を歩く';
@@ -426,8 +545,11 @@ function sheet(html) {
   $('shut').focus({ preventScroll: true });
 }
 function halls() {
-  sheet(`<h2 id="cardTitle">廊下をえらぶ</h2><div class="halls">${STAGES.map((st, i) => `<button data-i="${i}" class="${done(i) ? 'done' : ''}" ${isOpen(i) ? '' : 'disabled'}>${i + 1}　${isOpen(i) ? st.name : '？'}<small>${done(i) ? `${save.best[st.id]}歩${save.best[st.id] === shortest[i] ? '（最短）' : ''}` : isOpen(i) ? 'まだ' : ''}</small></button>`).join('')}</div>`);
+  const homes = `<h3>あいさつして帰る</h3><div class="halls">${BYE.map((b, i) => `<button data-b="${i}" class="${save.bye[b.id] ? 'done' : ''}" ${byeOpen(i) ? '' : 'disabled'}>${i + 1}　${byeOpen(i) ? b.name : '？'}<small>${save.bye[b.id] ? `${save.bye[b.id]}歩${save.bye[b.id] === b.best ? '（最短）' : ''}` : byeOpen(i) ? 'まだ' : ''}</small></button>`).join('')}</div>`;
+  const toilets = `<h3>トイレをさがす</h3><div class="halls">${STAGES.map((st, i) => `<button data-i="${i}" class="${done(i) ? 'done' : ''}" ${isOpen(i) ? '' : 'disabled'}>${i + 1}　${isOpen(i) ? st.name : '？'}<small>${done(i) ? `${save.best[st.id]}歩${save.best[st.id] === shortest[i] ? '（最短）' : ''}` : isOpen(i) ? 'まだ' : ''}</small></button>`).join('')}</div>`;
+  sheet(`<h2 id="cardTitle">廊下をえらぶ</h2>${bye ? homes + toilets : toilets + homes}`);
   for (const b of $('card').querySelectorAll('[data-i]')) b.onclick = () => open(Number(b.dataset.i));
+  for (const b of $('card').querySelectorAll('[data-b]')) b.onclick = () => open(Number(b.dataset.b), { home: true });
 }
 const toggle = () => {
   sound.on = !sound.on;
@@ -449,6 +571,10 @@ $('go').onclick = () => {
     /* サイトの外 */
   }
   open(n, { made: { stage: stageOf(hall, put, best + 2), friend: true } });
+};
+$('goBye').onclick = () => {
+  const i = BYE.findIndex((b) => !save.bye[b.id]);
+  open(Math.max(0, i), { home: true });
 };
 $('goList').onclick = halls;
 $('goHelp').onclick = () => sheet(HELP);

@@ -8,6 +8,9 @@ const INK = '#2a1f2d';
 const CREAM = '#fff1cf';
 
 /* ---- 人。1人ずつ、頭の形も鼻もちがう ---- */
+const collar = (c) => l('M-13 -3L6 34M13 -3L-3 18', c, 7);
+/** 浪人のかつら（まげ） */
+const WIG = 'M-23 -28Q-30 -68 -10 -70L-6 -76Q-14 -96 2 -94Q14 -92 6 -76L10 -70Q30 -68 23 -28L18 -52Q8 -62 0 -54Q-8 -62 -18 -52Z';
 const WHO = {
   nabe: { skin: '#eab58a', top: '#fbf4e2', leg: '#5b6c8c', eye: [8, -38], head: (s) => o(0, -36, 20, s, 26) + p('M-20 -52Q-34 -60 -28 -76Q-18 -90 -4 -82Q8 -94 20 -82Q34 -72 20 -52Z', '#fffdf4') + r(-20, -58, 40, 9, '#e9dfc4', 2), nose: p('M-3 -36L5 -30H-4Z', '#cf8f63') + l('M-13 -25Q-6 -30 0 -25Q6 -30 13 -25', '#6a4630', 5) },
   jo: { skin: '#f3c9a0', top: '#e2573d', leg: '#2f5f5b', eye: [10, -33], head: (s) => o(0, -32, 24, s, 21) + p('M-25 -36Q-22 -62 0 -62Q22 -62 25 -36Q0 -50 -25 -36Z', '#f4b62e') + p('M22 -44l15 -5l-2 14Z', '#f4b62e'), nose: o(0, -28, 3, '#d9966a') + o(-15, -25, 1.6, '#d08a5e') + o(-11, -22, 1.6, '#d08a5e') + o(15, -25, 1.6, '#d08a5e') },
@@ -19,8 +22,16 @@ const WHO = {
   ko: { skin: '#f7d2ac', top: '#f2c230', leg: '#f2c230', eye: [7, -26], head: (s) => o(0, -26, 18, s) + p('M-18 -30Q-14 -46 0 -45Q14 -46 18 -30Q0 -38 -18 -30Z', '#7a4a2c') + l('M0 -44Q2 -54 9 -54', '#7a4a2c', 4), nose: o(0, -21, 2, '#dfa077') },
   ani: { skin: '#f7d2ac', top: '#8bb7c9', leg: '#e2573d', eye: [7, -26], head: (s) => o(0, -26, 19, s, 17) + p('M-19 -28Q-18 -46 0 -45Q18 -46 19 -28Q8 -36 -19 -28Z', '#7a4a2c'), nose: o(0, -21, 2.4, '#dfa077') },
   piano: { skin: '#dba27a', top: '#4a3550', leg: '#4a3550', eye: [8, -42], head: (s) => o(0, -42, 21, s, 22) + p('M-22 -40Q-26 -8 0 -4Q26 -8 22 -40Q16 -26 0 -28Q-16 -26 -22 -40Z', '#c9c3c0') + o(-22, -44, 6, '#c9c3c0', 9) + o(22, -44, 6, '#c9c3c0', 9), nose: o(0, -34, 5, '#c07f55', 6) },
+  /* 時代劇の人たち。目の形も自分のもの（look） */
+  ronin: { skin: '#f0c090', top: '#3f8f8a', leg: '#6d3d63', eye: [9, -38], look: (x, y) => l(`M${x - 6} ${y - 2}H${x + 6}`, INK, 3) + o(x, y + 1.5, 2.4, INK), head: (s) => p('M-20 -58H20L17 -26L4 -10H-4L-17 -26Z', s) + p(WIG, '#17131f') + l('M-4 -77H4', '#e2573d', 4), nose: l('M1 -37L5 -26L-1 -25', '#b97a50', 2.6), body: () => collar('#fff1cf') + r(-27, 52, 54, 13, '#2a1f2d', 3) },
+  teki: { skin: '#d8946a', top: '#d9a441', leg: '#452843', eye: [11, -34], look: (x, y) => o(x, y, 4.6, '#fff', 3.4) + o(x, y, 1.8, INK) + l(x < 0 ? `M${x - 8} ${y - 13}L${x + 7} ${y - 6}` : `M${x + 8} ${y - 13}L${x - 7} ${y - 6}`, INK, 4.5), head: (s) => r(-28, -54, 56, 44, s, 13) + p('M-29 -30Q-34 -66 0 -66Q34 -66 29 -30L22 -50Q0 -44 -22 -50Z', '#2a1f2d') + l('M14 -28l9 9M22 -28l-7 9', '#a5543a', 2), nose: p('M-7 -32Q-6 -22 0 -23Q6 -22 7 -32L0 -28Z', '#a86a48'), body: () => collar('#e2573d') + r(-27, 52, 54, 13, '#8c2f2f', 3) },
+  kirare: { skin: '#f3cfae', top: '#8c5a7e', leg: '#30435c', eye: [8, -34], look: (x, y) => o(x, y, 4, INK, 4) + o(x + 1.4, y - 1.4, 1.3, '#fff'), head: (s) => p('M0 -62Q19 -60 21 -34Q22 -8 0 -8Q-22 -8 -21 -34Q-19 -60 0 -62Z', s) + p('M-21 -40Q-22 -66 0 -64Q22 -66 21 -40Q12 -54 6 -50L2 -58L-4 -49Q-14 -54 -21 -40Z', '#4b2f2a') + o(0, -68, 7, '#4b2f2a', 6), nose: o(0, -27, 4.5, '#e58f7a', 3.6), body: () => collar('#f4dcae') },
+  umamae: { skin: '#f3c9a0', top: '#f4dcae', leg: '#a8683a', eye: [9, -36], look: (x, y) => o(x, y, 3, INK, 5), head: (s) => o(0, -34, 23, s, 23) + p('M-26 -16Q-32 -62 0 -62Q32 -62 26 -16L19 -18V-44Q0 -40 -19 -44V-18Z', '#2a1f2d'), nose: l('M-2 -30Q2 -27 4 -31', '#c5865c', 2.6) },
+  umaato: { skin: '#e2ab82', top: '#8bb7c9', leg: '#a8683a', eye: [8, -34], look: (x, y) => l(`M${x - 4} ${y + 1}Q${x} ${y - 4} ${x + 4} ${y + 1}`, INK, 2.8), head: (s) => o(0, -34, 22, s, 27) + o(-21, -40, 6, '#e9e4dd', 11) + o(21, -40, 6, '#e9e4dd', 11) + l('M-6 -58Q0 -68 7 -61', '#e9e4dd', 3), nose: o(0, -27, 6, '#c98a62', 4.5) + l('M-13 -19Q-6 -25 0 -19Q6 -25 13 -19', '#e9e4dd', 5) },
+  yuki: { skin: '#dba27a', top: '#34507c', leg: '#30435c', eye: [10, -30], look: (x, y) => o(x, y, 6, '#fff', 6) + o(x, y + 2, 2.6, INK), head: (s) => p('M-14 -54Q0 -62 14 -54L27 -24Q30 -8 0 -8Q-30 -8 -27 -24Z', s) + p('M-17 -48Q0 -68 17 -48L20 -42H-20Z', '#e2573d') + o(17, -52, 6, '#e2573d'), nose: l('M0 -26v4', '#a86a42', 5), body: () => collar('#fff1cf') },
 };
-function eyes(kind, [dx, y]) {
+function eyes(kind, [dx, y], look) {
+  if (look && (kind === 'air' || kind === 'side' || kind === 'see')) return [-dx, dx].map((x) => (kind === 'see' ? o(x, y, 6.6, '#fff', 7.4) + o(x, y, 2.6, INK, 3) + l(`M${x - 5} ${y - 13}Q${x} ${y - 16} ${x + 5} ${y - 13}`, INK, 2.4) : look(x + (kind === 'side' ? 2 : 0), y))).join('');
   if (kind === 'see') return [-dx, dx].map((x) => o(x, y, 6.6, '#fff', 7.4) + o(x, y, 2.6, INK, 3) + l(`M${x - 5} ${y - 13}Q${x} ${y - 16} ${x + 5} ${y - 13}`, INK, 2.4)).join('');
   if (kind === 'air') return [-dx, dx].map((x) => l(`M${x - 4.5} ${y + 1.5}Q${x} ${y - 6} ${x + 4.5} ${y + 1.5}`, INK, 3)).join('');
   if (kind === 'shut') return [-dx, dx].map((x) => l(`M${x - 4.5} ${y}Q${x} ${y + 4.5} ${x + 4.5} ${y}`, INK, 2.8)).join('');
@@ -37,8 +48,8 @@ export function man(who, x, y, { eye = 'air', mouth = eye === 'see' ? 'oh' : eye
   const arm = (side, [ex, ey, hx, hy]) => l(`M${side * 21} 9L${side * 21 + ex} ${9 + ey}L${side * 21 + hx} ${9 + hy}`, c, 14) + o(side * 21 + hx, 9 + hy, 7.6, w.skin);
   const leg = legs ? [0, 1].map((i) => { const [kx, ky, fx, fy] = legs[i]; const sx = i ? 11 : -11; return l(`M${sx} 70L${sx + kx} ${70 + ky}L${sx + fx} ${70 + fy}`, legC ?? w.leg, 17) + p(`M${sx + fx - 9} ${70 + fy + 9}h${i ? 24 : -8}q0 -13 -13 -14h${i ? -11 : 8}Z`, 'none'); }).join('') : '';
   const cheeks = mouth === 'full' ? o(-15, up - 4, 8, w.skin, 7) + o(15, up - 4, 8, w.skin, 7) + l(`M-3 ${up}Q0 ${up + 3} 3 ${up}`, INK, 2.4) : '';
-  const face = g(0, 0, (who === 'taka' ? '' : r(-7, -16, 14, 20, w.skin)) + w.head(w.skin) + cheeks + w.nose + eyes(eye, w.eye) + (who === 'nabe' && mouth === 'air' ? '' : MOUTH[mouth](up - 2)) + (w.over && who === 'kumo' ? w.over : ''), nod);
-  return g(x, y, leg + p(`M-28 6Q-28 -4 -14 -5H14Q28 -4 28 6L25 ${legs ? 76 : 94}H-25Z`, c) + (who === 'news' ? w.over : '') + (who === 'nabe' ? l('M-6 22v1M-6 40v1M8 22v1M8 40v1', '#c9b98e', 5) : '') + face + arm(-1, L) + arm(1, R) + hold, deg, s);
+  const face = g(0, 0, (who === 'taka' ? '' : r(-7, -16, 14, 20, w.skin)) + w.head(w.skin) + cheeks + w.nose + eyes(eye, w.eye, w.look) + (who === 'nabe' && mouth === 'air' ? '' : MOUTH[mouth](up - 2)) + (w.over && who === 'kumo' ? w.over : ''), nod);
+  return g(x, y, leg + p(`M-28 6Q-28 -4 -14 -5H14Q28 -4 28 6L25 ${legs ? 76 : 94}H-25Z`, c) + (who === 'news' ? w.over : '') + (w.body ? w.body() : '') + (who === 'nabe' ? l('M-6 22v1M-6 40v1M8 22v1M8 40v1', '#c9b98e', 5) : '') + face + arm(-1, L) + arm(1, R) + hold, deg, s);
 }
 const sweat = (x, y) => p(`M${x} ${y}q-6 9 0 12q7 -3 0 -12Z`, '#9fd8ef');
 export const zz = (x, y, k) => `<g fill="none" stroke="${CREAM}" stroke-width="3.4" stroke-linejoin="round" transform="translate(${x} ${y - k * 5})"><path d="M0 0h10l-10 12h10"/><path d="M16 -18h14l-14 16h14"/></g>`;
@@ -147,7 +158,95 @@ const taisou = {
     (k, c) => gym() + grand(346, 214) + g(206, 246, man('piano', 0, 0, { eye: c ? 'see' : 'air', L: [-10, -26, -4, -50], R: [10, -26, 4, -50], legs: [[-40, k && !c ? 10 : 2, -84, k && !c ? 18 : 4], [40, k && !c ? 10 : 2, 84, k && !c ? 18 : 4]], legC: '#4a3550' }), 180, 0.98) + man('hira', 60, 170, { legs: [[-10, 14, -12, 30], [10, 14, 12, 30]], eye: c ? 'see' : 'air', L: [-4, 26, 22, k ? 16 : 20], R: [4, 26, k ? -16 : -8, k ? 16 : 20] }) + man('ko', 338, 190, { legs: [[-10, 14, -12, 28], [10, 14, 12, 28]], eye: c ? 'see' : 'air', s: 0.9, L: [-4, 22, 20, k ? 12 : 16], R: [4, 22, k ? -16 : -8, k ? 12 : 16] }) + (c ? '' : l('M44 160l-8 -8M78 158l6 -10M322 202l-8 -8M354 200l6 -8', '#fff', 4)),
   ],
 };
-export const SCENE = { ryouri, tenki, news, taisou };
+/* ---- ひとり浪人、雪の橋 ---- */
+const SNOW = '#f4f1ff';
+/** 紙の雪。四角い紙きれなので、ひろえる */
+const flake = (x, y, deg = 0, a = 7) => r(x - a / 2, y - a / 2, a, a, SNOW, 1, `transform="rotate(${deg} ${x} ${y})"`);
+const snowfall = (k, n) => Array.from({ length: n }, (_, i) => flake((i * i * 37 + i * 101 + 23) % 400, (i * i * 71 + i * 29 + 11 + (k ? 9 : 0)) % 206, (i * 31) % 90, 6 + (i % 3))).join('');
+function bridge() {
+  const post = (x) => { const t = x / 400; const y = 240 - 160 * t * (1 - t) / 2; return r(x - 6, y - 46, 12, 46, '#c9432e') + o(x, y - 50, 8, '#d9a441', 7) + o(x, y - 56, 7, SNOW, 3); };
+  return r(0, 0, 400, 300, '#16204a') + o(52, 46, 24, '#f7dc8a') + p('M0 168L34 140L70 164L112 132L160 168H0Z', '#22305c') + p('M240 168L288 128L330 160L364 138L400 162V168Z', '#22305c') + p('M34 140l14 9h-28ZM112 132l18 13h-34ZM288 128l18 15h-35ZM364 138l15 10h-29Z', '#8a94c4') + r(0, 168, 400, 132, '#1e2b5a') + l('M20 270h50M300 284h62M150 290h40', '#4d5d82', 4) +
+    l('M-10 194Q200 154 410 194', '#c9432e', 9) + [18, 108, 292, 382].map(post).join('') + p('M-10 236Q200 196 410 236V256Q200 218 -10 256Z', '#c9432e') + l('M-10 236Q200 196 410 236', SNOW, 8) + [60, 330].map((x) => r(x, 244, 18, 60, '#a8321f')).join('');
+}
+const sword = (x, y, deg = 0, len = 74) => g(x, y, r(-4, -2, 8, 24, '#2a1f2d', 3) + p(`M-4 -4Q-5 ${-len * 0.6} 3 ${-len}Q6 ${-len * 0.6} 4 -4Z`, '#e8eef8') + r(-10, -6, 20, 5, '#d9a441', 2), deg);
+/** 馬の着ぐるみの足。中の人の足に、ひづめ */
+const hoofLeg = (d, x, y) => l(d, '#a8683a', 17) + p(`M${x - 11} ${y + 9}L${x - 8} ${y - 4}H${x + 8}L${x + 11} ${y + 9}Z`, '#17131f');
+const horseHead = p('M16 -12Q28 -58 46 -76L72 -54Q52 -38 46 6Z', '#b8763f') + p('M44 -78L46 -98L58 -80Z', '#b8763f') + g(66, -64, o(0, 0, 27, '#b8763f', 17) + o(19, 3, 11, '#e6bd8c', 13) + o(23, 0, 2.4, INK) + o(-4, -5, 6, '#fff') + o(-3, -5, 3, INK), 28) + l('M42 -76Q22 -56 14 -16', '#4b2f2a', 11);
+const horseFront = p('M0 -28H26Q48 -26 46 2Q44 24 22 24H0Z', '#b8763f') + horseHead;
+const horseRear = p('M0 -28H-30Q-54 -26 -52 0Q-50 24 -26 24H0Z', '#b8763f') + l('M-49 -16Q-70 -8 -66 26', '#4b2f2a', 13);
+function horse(x, y, split = false, k = 0) {
+  const d = split ? 15 : 0;
+  const leg = (dx, bend) => hoofLeg(`M${dx} 14L${dx + bend} 36L${dx} 58`, dx, 58);
+  const front = leg(14, 0) + leg(34, 0) + horseFront;
+  const back = leg(-36, split ? (k ? 12 : -10) : 0) + leg(-16, split ? (k ? -10 : 12) : 0) + horseRear;
+  return g(x, y, g(-d, 0, back) + g(d, 0, front) + (split ? '' : r(-3, -28, 6, 52, '#a8683a')) + r(-8, -31, 26, 9, '#e2573d', 3));
+}
+const cup = (x, y, k = 0) => l(`M${x - 3} ${y - 14}q${k ? 6 : -6} -8 0 -15M${x + 6} ${y - 13}q${k ? -5 : 5} -7 0 -12`, '#ffffffcc', 3.4) + p(`M${x - 11} ${y - 10}H${x + 11}L${x + 8} ${y + 8}H${x - 8}Z`, '#fffdf4') + r(x - 10, y - 3, 20, 4, '#3565a8');
+const apple = (x, y, a = 17) => o(x, y, a, '#e2573d', a * 0.95) + p(`M${x - a * 0.9} ${y - 3}Q${x} ${y - a * 0.5} ${x + a * 0.9} ${y - 3}Q${x + a * 0.7} ${y + a * 1.1} ${x} ${y + a * 0.9}Q${x - a * 0.7} ${y + a * 1.1} ${x - a * 0.9} ${y - 3}Z`, '#fbeaae') + l(`M${x} ${y - a + 2}l3 -9`, '#4b2f2a', 3.4);
+const plate = (x, y, full) => o(x, y, 25, '#fffdf4', 7) + o(x, y - 1, 17, '#dfe6f2', 4) + (full ? p(`M${x - 17} ${y - 2}Q${x - 9} ${y - 20} ${x - 1} ${y - 2}Z`, '#fbeaae') + l(`M${x - 17} ${y - 2}Q${x - 9} ${y - 20} ${x - 1} ${y - 2}`, '#e2573d', 3.4) + p(`M${x} ${y - 2}Q${x + 9} ${y - 19} ${x + 18} ${y - 2}Z`, '#fbeaae') + l(`M${x} ${y - 2}Q${x + 9} ${y - 19} ${x + 18} ${y - 2}`, '#e2573d', 3.4) : '');
+const blanket = (d) => p(d, '#3f8f8a');
+const basket = (x, y) => [[-20, -26], [-8, -31], [6, -27], [18, -30], [-2, -23], [12, -22], [-14, -20]].map(([a, b], i) => flake(x + a, y + b, i * 23, 11)).join('') + p(`M${x - 33} ${y - 22}H${x + 33}L${x + 24} ${y + 18}H${x - 24}Z`, '#b9854a') + l(`M${x - 30} ${y - 9}H${x + 30}M${x - 27} ${y + 5}H${x + 27}M${x - 14} ${y - 20}L${x - 10} ${y + 16}M${x + 14} ${y - 20}L${x + 10} ${y + 16}`, '#8a5230', 3) + r(x - 36, y - 26, 72, 7, '#8a5230', 3);
+/** まげの下の頭 */
+const afro = (x, y) => [[0, 0, 46], [-40, 6, 22], [40, 6, 22], [-30, -28, 23], [30, -28, 23], [0, -40, 25], [-42, 30, 16], [42, 30, 16]].map(([a, b, c]) => o(x + a, y + b, c, '#4b2f2a')).join('') + l(`M${x - 34} ${y - 28}q6 -10 14 -6M${x + 8} ${y - 46}q10 -6 16 4M${x + 34} ${y - 4}q10 2 8 12M${x - 48} ${y + 8}q2 -10 12 -10`, '#8a5a44', 3.4);
+const feet = [[0, 32, -2, 62], [0, 32, 2, 62]];
+const apart = [[-8, 30, -16, 60], [8, 30, 16, 60]];
+const jidai = {
+  on(k, seen, idle, blink) {
+    const has = (i) => seen.includes(i);
+    const hero = man('ronin', 194, 114, { eye: idle ? 'side' : blink ? 'shut' : 'air', mouth: idle ? undefined : 'flat', s: 0.94, legs: apart, L: idle ? undefined : [4, 24, 34, 22], R: idle ? [12, 30, 10, 56] : [8, 22, 26, k ? 24 : 28], hold: idle ? sword(31, 63, 165) : sword(47, k ? 33 : 37, 40) }) + (has(4) ? g(194, 114, [[-24, -30, 10], [-29, -16, 9], [25, -31, 11], [30, -17, 8]].map(([a, b, c]) => o(a, b, c, '#4b2f2a')).join('') + l('M-34 -26q2 -10 10 -10M28 -40q8 0 9 8', '#8a5a44', 2.6), 0, 0.94) : '');
+    const foe = man('teki', 324, 112, { eye: idle ? 'side' : 'air', mouth: idle ? undefined : 'flat', s: 0.94, legs: apart, L: idle ? undefined : has(3) ? [-10, 26, -22, 30] : [-10, 20, -30, 20], R: has(3) ? [6, 20, -6, -12] : [8, 22, -2, 30], hold: has(3) ? sword(15, -3, 20, 66) : sword(-9, 29, -42) }) + (has(3) ? plate(284, 163, true) : '');
+    const down = g(262, 236, man('kirare', 0, 0, { eye: idle ? 'side' : 'shut', mouth: idle ? 'flat' : 'oh', L: [-14, 24, -12, 50], R: [14, 20, 20, 44], legs: [[-3, 30, -8, 58], [3, 30, 10, 58]] }), -90, 0.78);
+    return bridge() + snowfall(k, has(1) ? 9 : 34) + g(has(0) ? 79 : 60, 193, horse(0, 0, has(0), k) + (has(0) ? cup(-44, -38, k) : ''), 0, 0.88) + hero + foe + down +
+      (has(2) ? blanket('M262 214Q300 204 366 216L372 252Q310 258 256 250Z') + l('M284 214l-4 40M320 212l2 42M352 216l6 36', '#f4dcae', 5) : '') + (has(1) ? basket(140, 230) : '');
+  },
+  rest: [
+    (k, c) => {
+      const who = (name, x, more) => man(name, x, 128, { eye: c ? 'see' : 'shut', s: 0.9, ...more });
+      /* 脱がずに投げ出した、馬の足。ひづめが手前 */
+      const legs = (x, dir) => [[-6, -6], [6, 14]].map(([a, b]) => { const d = `M${x + a} ${226 + b}L${x + a + dir * 34} ${214 + b}L${x + a + dir * 62} ${232 + b}`; return l(d, '#4b2f2a', 22) + l(d, '#b8763f', 15) + p(`M${x + a + dir * 62 - 12} ${244 + b}l4 -17h16l4 17Z`, '#17131f') + r(x + a + dir * 62 - 9, 222 + b, 18, 6, '#fff1cf', 2); }).join('');
+      const body = (x) => p(`M${x - 40} 180H${x + 40}Q${x + 60} 244 ${x + 22} 244H${x - 22}Q${x - 60} 244 ${x - 40} 180Z`, '#b8763f') + r(x - 42, 175, 84, 10, '#4b2f2a', 5);
+      /* 着ぐるみのつりひも */
+      const straps = (x) => l(`M${x - 17} 126L${x - 24} 180M${x + 17} 126L${x + 24} 180`, '#8a5230', 6);
+      return bridge() + snowfall(k, 14) +
+        g(78, 206, horseHead, -46, 1.04) + who('umamae', 108, { L: [-6, 24, 20, 28], R: [6, 26, -14, 28] }) + straps(108) + body(108) + legs(112, 1) + cup(108, 180, k && !c) +
+        l('M334 196Q392 180 386 250', '#4b2f2a', 20) + who('umaato', 298, { L: [-6, 26, 14, 28], R: [6, 24, -20, 28] }) + straps(298) + body(298) + l('M326 188q14 26 -8 52', '#8a5230', 4) + legs(292, -1) + cup(298, 180, !k && !c) + (c ? sweat(144, 70) + sweat(334, 70) : '');
+    },
+    (k, c) => {
+      const floor = [[30, 226], [52, 240], [74, 221], [128, 214], [150, 226], [46, 212], [344, 222], [366, 236], [322, 234], [222, 232], [388, 224], [12, 238], [286, 238]].map(([x, y], i) => flake(x, y, i * 37, 10)).join('');
+      return bridge() + floor + basket(58, 204) +
+        man('ronin', 292, 106, { eye: c ? 'see' : 'side', nod: c ? 0 : -10, legs: [[-30, 16, -30, 44], [8, 32, 14, 66]], L: [-22, 0, -40, k && !c ? -14 : -8], R: [20, 2, 40, -6] }) +
+        man('yuki', 152, 160, { eye: c ? 'see' : 'air', mouth: 'flat', deg: c ? 0 : 6, legs: [[-30, 4, -14, 38], [30, 4, 14, 38]], L: [-24, 14, -52, 16], R: [22, 16, 36, 30] }) +
+        l(`M209 198L${k && !c ? 246 : 242} ${k && !c ? 214 : 222}M209 190L${k && !c ? 250 : 248} ${k && !c ? 208 : 216}`, '#d9a441', 4) + flake(k && !c ? 249 : 247, k && !c ? 212 : 220, 20, 13) + (c ? sweat(188, 100) : l('M240 196l-6 -9M256 198l2 -11M266 208l9 -7', '#ffd257', 3.4));
+    },
+    (k, c) => {
+      const up = k && !c ? 2 : 0;
+      return bridge() + snowfall(k, 22) +
+        man('kirare', 118 + up, 148, { eye: c ? 'see' : 'air', mouth: c ? 'oh' : 'flat', L: [-4, 26, 16, 34], R: [4, 26, -16, 34] }) +
+        blanket(`M${86 + up} 160Q${96 + up} 142 ${110 + up} 148L${120 + up} 192L${130 + up} 148Q${148 + up} 142 ${152 + up} 162L172 208Q240 204 262 236Q266 250 240 252H62Q44 246 56 224Z`) + l(`M${92 + up} 162L72 250M${148 + up} 162L170 250M208 210L220 250M62 222Q160 206 252 230`, '#f4dcae', 5) + p(`M${106 + up} 149L${120 + up} 194L${134 + up} 149Z`, '#8c5a7e') + l(`M${108 + up} 150L${120 + up} 192L${132 + up} 150`, '#f4dcae', 7) + o(106 + up, 186, 9, WHO.kirare.skin) + o(134 + up, 186, 9, WHO.kirare.skin) +
+        man('ronin', 318, 122, { eye: c ? 'see' : 'shut', nod: c ? 0 : -12, deg: -4, legs: [[-24, 24, 2, 56], [8, 28, 24, 58]], L: [-34, 16, -68, 18], R: [-10, 30, -62, 40] }) +
+        g(224, 164, r(-9, -44, 18, 16, '#e8a0a0', 3) + r(-13, -52, 26, 11, '#d9a441', 3) + r(-28, -32, 56, 66, '#e2573d', 18) + l('M-18 -14q9 -8 18 0t18 0M-18 2q9 -8 18 0t18 0M-18 18q9 -8 18 0t18 0', '#a8321f', 4.5)) + l(`M208 ${k ? 98 : 102}q-8 -9 0 -17M240 ${k ? 100 : 96}q8 -9 0 -17`, '#ffffffcc', 4) +
+        (c ? sweat(158, 80) : l(`M${k ? 74 : 70} 104q-9 8 -2 18M${k ? 62 : 58} 96q-12 14 -3 30M${k ? 160 : 164} 104q9 8 2 18`, '#9fd8ef', 4));
+    },
+    (k, c) => bridge() + snowfall(k, 22) +
+      man('ronin', 128, 110, { eye: c ? 'see' : 'air', mouth: 'flat', nod: c ? 0 : 10, legs: feet, L: [-4, 40, 48, 38], R: [12, 36, 40, k && !c ? 58 : 50] }) +
+      g(169, k && !c ? 176 : 168, p('M-5 -10L-13 -104Q-2 -88 5 -10Z', '#e8eef8') + r(-12, -12, 22, 6, '#d9a441', 2) + r(-5, -7, 9, 30, '#2a1f2d', 3), 28) + apple(197, 152, 23) +
+      l(`M${k && !c ? 214 : 216} 160q20 16 -8 22q-30 8 -2 20q28 10 -4 20q-26 10 2 18q16 8 36 2`, '#e2573d', 9) +
+      man('teki', 324, 148, { eye: c ? 'see' : 'side', mouth: c ? 'oh' : 'air', s: 0.94, legs: [[-30, 2, -22, 30], [30, 2, 22, 30]], L: [-14, 24, -40, 24], R: [6, 30, -26, 34] }) + plate(268, 178, false) + l('M286 184l14 -26', '#d9a441', 3.4) + (c ? sweat(166, 66) : ''),
+    (k, c) => {
+      const up = k && !c ? -5 : 0;
+      return bridge() + snowfall(k, 18) + afro(190, 128) +
+        man('ronin', 190, 170, { eye: c ? 'see' : 'shut', mouth: c ? 'oh' : 'air', legs: [[0, 24, -2, 46], [0, 24, 2, 46]], L: [-52, -40, -16, -124 + up], R: [52, -40, 16, -124 + up] }).replace(WIG_PATH, '') +
+        [[-22, -60, 13], [-7, -65, 14], [9, -64, 14], [23, -59, 12]].map(([a, b, d]) => o(190 + a, 170 + b, d, '#4b2f2a')).join('') +
+        g(190, 96 + up, p(WIG, '#17131f') + l('M-4 -77H4', '#e2573d', 4)) + o(160, 55 + up, 9, WHO.ronin.skin) + o(220, 55 + up, 9, WHO.ronin.skin) +
+        /* 空いているかつら台 */
+        r(304, 232, 62, 11, '#a8683a', 3) + r(329, 188, 12, 46, '#a8683a') + o(335, 176, 23, '#d9a46a', 27) +
+        g(2, 184, horseHead, 0, 0.92) + (c ? sweat(264, 76) : l('M250 40l14 -8M254 62h16M130 40l-14 -8M126 62h-16', '#ffd257', 4));
+    },
+  ],
+};
+/** 浪人の頭から、かつらを外す */
+const WIG_PATH = p(WIG, '#17131f') + l('M-4 -77H4', '#e2573d', 4);
+export const SCENE = { ryouri, tenki, news, taisou, jidai };
 
 /* ---- さいごの番組: むこうがわの居間 ---- */
 export function living(k, talk, eat = true) {

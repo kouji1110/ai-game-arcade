@@ -405,8 +405,14 @@ $('sheet').addEventListener('click', (e) => {
 let from = null;
 const play = $('play');
 play.addEventListener('pointerdown', (e) => {
-  if (e.target.closest('button') || from) return;
-  from = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  if (e.target.closest('button') || (from && !e.isPrimary)) return;
+  // 指の下の絵は、1手ごとに作りなおされて消える。動かない外側で受けとらないと、はなした知らせが届かず、2手めから動かなくなる
+  try {
+    play.setPointerCapture(e.pointerId);
+  } catch {
+    /* もうはなれた指 */
+  }
+  from = { id: e.pointerId, x: e.clientX, y: e.clientY, room: !!e.target.closest('#room') };
 });
 const aim = (dx, dy) => (Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 0 : 1) : dy > 0 ? 2 : 3);
 addEventListener('pointermove', (e) => {
@@ -425,7 +431,7 @@ addEventListener('pointerup', (e) => {
   if (!from || e.pointerId !== from.id) return;
   const f = from;
   from = null;
-  if (f.d !== undefined || !e.target.closest?.('#room')) return;
+  if (f.d !== undefined || !f.room) return;
   // 押しただけのときは、石けんから見て、その向きへ
   const box = $('soap')?.getBoundingClientRect();
   if (!box) return;

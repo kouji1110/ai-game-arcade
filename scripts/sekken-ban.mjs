@@ -2,6 +2,7 @@
  * 「せっけんすべり」の「番台になる」: 問題をさがして ban-data.js に書く。
  *   node scripts/sekken-ban.mjs           全部（4つずつ同時に、およそ1分）
  *   node scripts/sekken-ban.mjs --try     書かずに、見つかるかだけ
+ * ここで作るのは10軒。11軒めからは ban-more.js（sekken-ban-more.mjs）。
  * sim.js か bandai.js を変えたら、もう一度動かす（答えが変わる）。
  * 作り方: 立っている人だけの床で、石けん1個で全員すべる並びを見つけ、つながりの要になっている人を「動かせる人」にして、別の所へどかす。
  * ものさし: 前のあとを見て、切れた所のそばへ人を動かす人が、何個めの石けんで解けるか（まんなかの数）。
@@ -181,4 +182,4 @@ await Promise.all([0, 1, 2, 3].map(async () => {
     });
   }
 }));
-if (!process.argv.includes('--try')) writeFileSync(new URL('../public/play/sekken-suberi/ban-data.js', import.meta.url), `// scripts/sekken-ban.mjs が書く。手で直さない。\nexport const BAN = [\n${out.map((l) => `  ${JSON.stringify(l)},\n`).join('')}];\n`);
+if (!process.argv.includes('--try')) writeFileSync(new URL('../public/play/sekken-suberi/ban-data.js', import.meta.url), `// scripts/sekken-ban.mjs が書く。手で直さない。\nimport { MORE } from './ban-more.js';\n\nexport const BAN = [\n${out.map((l) => `  ${JSON.stringify(l)},\n`).join('')}  ...MORE,\n];\n`);

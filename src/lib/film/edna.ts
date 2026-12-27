@@ -130,7 +130,7 @@ const shots: Shot[] = [
   },
   {
     // Nobody drinks here any more: nothing rises.
-    id: 'sack', age: 25, dur: 8.6, caption: '祖母は、カナダのお金を\n一枚もあけていなかった。', ...IN, line: (_, v) => flat(v, 208),
+    id: 'sack', age: 25, dur: 8.6, caption: '祖母は、カナダから来たお金の封筒を\n一通もあけていなかった。', ...IN, line: (_, v) => flat(v, 208),
     under: (ctx, _, a, v) => { ctx.globalAlpha = a; room(ctx, v, 214, WALL, FLOOR, true); box(ctx, 270, -170, 130, 160, 0, SNOW); box(ctx, 280, -160, 110, 140, 0, '#a9b0d8'); box(ctx, 332, -160, 6, 140, 0, SNOW); poly(ctx, [[-430, -196], [-330, -196], [-300, 0], [-346, -20], [-390, 6], [-446, -14]], INK); disc(ctx, -380, -200, 9, SNOW); },
     over: (ctx, t, a) => {
       ctx.globalAlpha = a; const out = ramp(t, 2.2, 3.4); const x = lerp(-190, -40, out); const spill = clamp01((t - 3.8) / 3.4);

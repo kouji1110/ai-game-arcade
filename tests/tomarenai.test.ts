@@ -63,4 +63,18 @@ describe('石けんは止まれない', () => {
       for (const big of [0, 99]) expect(solve(parse(lv.rows, big))?.len ?? 99).toBeGreaterThan(lv.par);
     }
   });
+
+  it('uses a mat on the shortest way of every level that has one', () => {
+    CHAPTERS.forEach((c) => c.levels.forEach((lv, i) => {
+      if (!lv.rows.join('').includes('m')) return;
+      const L = parse(lv.rows, lv.big);
+      let s = begin(L);
+      const res = solve(L)!.moves.map((d) => {
+        const r = slide(L, s, d)!;
+        s = r.next;
+        return r.res;
+      });
+      expect(res, `${c.name} ${i + 1}`).toContain('mat');
+    }));
+  });
 });

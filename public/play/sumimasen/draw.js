@@ -7,6 +7,7 @@ import { step } from './logic.js';
 export const CW = 80;
 export const CH = 70;
 export const BLUE = '#0b4fae';
+export const MET = '#8b9db6';
 export const RED = '#e2233b';
 export const PAPER = '#f5f4ef';
 const PALE = '#cfdef2';
@@ -154,12 +155,12 @@ export function plant(c) {
   c.fill();
 }
 /** 便器ののった台車。右の列に人、左の列に荷物…ではなく、2列のまん中を押してくる */
-export function cart(c, walk) {
+export function cart(c, walk, color = BLUE) {
   c.save();
   c.translate(CW / 2, 0);
   c.save();
   c.translate(0, -14);
-  person(c, { kind: 'daisha', walk });
+  person(c, { kind: 'daisha', walk, color });
   c.restore();
   c.fillStyle = INK;
   c.beginPath();
@@ -242,10 +243,11 @@ const LOOKS = {
   byouin: ['#cdeee6', '#a9dfd3', '#1c8a7b'],
   hoteru: ['#ead2b0', '#a9713d', '#5b2a1c'],
   fune: ['#dbe9f2', '#3b78a8', '#173a5c'],
+  densha: ['#d5e4c3', '#94bd7a', '#2c6b3f'],
   mizu: ['#cdeff5', '#a8dfea', '#1c7f9c'],
 };
 /** 廊下ぜんぶ。side は左右の壁の幅 */
-function hall(c, s, side, open, look = 'kaisha') {
+function hall(c, s, side, open, look = 'kaisha', exit = false) {
   const [paint1, door, trim] = LOOKS[look];
   const { w, h } = size(s);
   const wall = 1.05 * CH;
@@ -315,7 +317,31 @@ function hall(c, s, side, open, look = 'kaisha') {
     if (open) {
       c.fillStyle = '#ffc928';
       c.fillRect(gx - 26, wall - 63, 52, 63);
+    } else if (exit) {
+      // 出口の標識。全員に言い終わると、緑になる
+      c.fillStyle = s.met?.length === s.people.filter((p) => p.kind !== 'ueki').length ? '#16854c' : '#9aa7b8';
+      c.fillRect(gx - 24, wall - 61, 48, 61);
+      c.save();
+      c.translate(gx, wall - 9);
+      c.rotate(0.12);
+      person(c, { color: '#fff', back: true, kind: 'me', walk: 0.25, small: 0.62 });
+      c.restore();
     } else sign(c, gx, wall - 34, 1.3);
+  } else if (look === 'densha') {
+    // 電車の中: 長いいすと、つり革
+    c.fillStyle = trim;
+    for (const x of [8, w - 24]) c.fillRect(x, wall + 20, 16, h);
+    c.strokeStyle = trim;
+    c.lineWidth = 5;
+    for (let x = 40; x < w; x += CW) {
+      c.beginPath();
+      c.moveTo(x, wall - 60);
+      c.lineTo(x, wall - 34);
+      c.stroke();
+      c.beginPath();
+      c.arc(x, wall - 24, 10, 0, 7);
+      c.stroke();
+    }
   } else {
     // 鏡のふち
     c.fillStyle = '#9fb9d8';
@@ -326,12 +352,13 @@ function hall(c, s, side, open, look = 'kaisha') {
 
 const mix = (a, b, t) => a + (b - a) * t;
 /** was から s へ、t（0〜1）だけ動いたところを描く */
-export function paint(c, was, s, t, { side = 0, say: words = [], aim = null, clock = 0, tight = 0, mirror = false, look, arrows = false, cells = [], pick = null, cursor = null, trail = [] } = {}) {
+export function paint(c, was, s, t, { side = 0, say: words = [], aim = null, clock = 0, tight = 0, mirror = false, look, arrows = false, exit = false, cells = [], pick = null, cursor = null, trail = [] } = {}) {
   const { w } = size(s);
-  hall(c, s, side, s.end === 'ok', look);
+  hall(c, s, side, s.end === 'ok', look, exit);
   if (aim) {
     for (const a of aim) {
       const [x, y] = at(s, a.x, a.y);
+      if (a.own) continue;
       c.strokeStyle = RED;
       c.lineWidth = 4;
       c.setLineDash([9, 8]);
@@ -358,6 +385,8 @@ export function paint(c, was, s, t, { side = 0, say: words = [], aim = null, clo
     c.roundRect(x - CW / 2 + 4, y - CH + 18, CW * (a.wide ?? 1) - 8, CH - 8, 11);
     c.stroke();
   }
+  // あいさつがすんだ人は、うすい色
+  const tone = (p) => (s.met?.includes(p.id) ? MET : BLUE);
   const held = s.end || mirror ? null : step(s, 's');
   const e = t < 1 ? 1 - (1 - t) ** 2 : 1;
   const all = [];
@@ -388,10 +417,10 @@ export function paint(c, was, s, t, { side = 0, say: words = [], aim = null, clo
     const hit = s.end && s.end !== 'ok' && t >= 1;
     if (o.me) person(c, { color: RED, back: true, kind: 'me', walk, lean, cross: s.end ? 0 : tight, shock: hit && s.end !== 'late', bow: hit && s.end === 'late' ? 0.8 : 0 });
     else if (o.p.kind === 'ueki') plant(c);
-    else if (o.p.kind === 'daisha') cart(c, walk);
+    else if (o.p.kind === 'daisha') cart(c, walk, tone(o.p));
     else {
       const bowing = t >= 1 && (o.p.does === 'same' || o.p.does === 'dance') ? Math.max(0, Math.sin(Math.min(1, clock) * Math.PI)) * 0.45 : 0;
-      person(c, { kind: mirror ? 'me' : o.p.kind, color: mirror ? RED : BLUE, back: o.p.up, walk, lean, bow: bowing, small: o.p.kind === 'mane' && !mirror ? 0.78 : 1, shock: hit && s.by === o.p.id && s.end === 'bump' });
+      person(c, { kind: mirror ? 'me' : o.p.kind, color: mirror ? RED : tone(o.p), back: o.p.up, walk, lean, bow: bowing, small: o.p.kind === 'mane' && !mirror ? 0.78 : 1, shock: hit && s.by === o.p.id && s.end === 'bump' });
       // よける人の足もと: いま自分がとまったら、つぎに動くほう（本当に1歩ためして出す。動かないなら出さない）
       const d = o.p.kind !== 'yoke' || t < 1 ? 0 : arrows ? o.p.side : Math.sign((held?.people[o.p.id].x ?? o.p.x) - o.p.x);
       if (d) {
@@ -404,6 +433,31 @@ export function paint(c, was, s, t, { side = 0, say: words = [], aim = null, clo
       }
     }
     c.restore();
+  }
+  // つぎの1歩で起きること: ふきだし＝あいさつできる、×＝もう一度会う・ぶつかる・言いそびれる。自分の足もとは、とまったとき
+  for (const a of aim ?? []) {
+    if (!a.mark) continue;
+    const [x0, y0] = at(s, a.x, a.y);
+    const [x, y] = [x0 + 25, a.own ? y0 - 2 : y0 - CH + 30];
+    c.strokeStyle = '#fff';
+    c.fillStyle = a.mark === 'bad' ? INK : '#16854c';
+    c.lineWidth = 3;
+    c.beginPath();
+    c.arc(x, y, 11, 0, 7);
+    if (a.mark !== 'bad') {
+      c.moveTo(x - 9, y + 4);
+      c.lineTo(x - 13, y + 14);
+      c.lineTo(x, y + 10);
+    }
+    c.stroke();
+    c.fill();
+    if (a.mark === 'bad') {
+      limb(c, [[x - 4, y - 4], [x + 4, y + 4]], 3);
+      limb(c, [[x + 4, y - 4], [x - 4, y + 4]], 3);
+    } else for (const d of [-4.5, 0, 4.5]) {
+      c.fillStyle = '#fff';
+      c.fillRect(x + d - 1.3, y - 1.3, 2.6, 2.6);
+    }
   }
   // 急ぐ人が、そのマスでつかう歩数。1歩だけの所は点
   for (const a of trail) {

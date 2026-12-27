@@ -81,7 +81,7 @@ function begin() {
   cat = { on: false, left: 3, from: 0, spent: null };
   $('intro').textContent = '';
   $('push').classList.add('is-in');
-  $('pushName').textContent = 'いま、10秒！';
+  $('pushName').textContent = '10秒だと思ったら押す';
   $('pushNote').textContent = '';
   sfx.start();
   loop();

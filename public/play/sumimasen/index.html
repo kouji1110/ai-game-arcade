@@ -20,6 +20,7 @@
         <div class="poster-menu">
           <button class="poster-btn main" id="go"><b>トイレをさがす</b><span id="goNote"></span></button>
           <div class="poster-row">
+            <button class="poster-link" id="goBye">あいさつして帰る</button>
             <button class="poster-link" id="goJama" hidden>じゃまする</button>
             <button class="poster-link" id="goList" aria-label="廊下をえらぶ">一覧</button>
             <button class="poster-link" id="goHelp">遊び方</button>
@@ -32,7 +33,7 @@
         <header id="bar">
           <button class="icon" id="home" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
           <p id="place"></p>
-          <p id="left"><span>あと</span><b id="steps"></b><span>歩</span></p>
+          <p id="left"><span>あと</span><b id="steps"></b><span id="leftWord">歩</span></p>
           <button class="icon" id="sound" aria-label="音" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" /><path class="on" d="M15 9.2a4 4 0 0 1 0 5.600M17.600 6.800a7.400 7.400 0 0 1 0 10.400" /><path class="off" d="M15.500 9.500l5 5M20.500 9.500l-5 5" /></svg></button>
         </header>
         <div id="hall"><canvas id="view" tabindex="0" aria-label="上から見た廊下。上・左・右の矢印で1歩、スペースでとまる。"></canvas></div>

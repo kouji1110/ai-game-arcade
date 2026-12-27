@@ -582,6 +582,8 @@ function rings(c, v) {
     if (i === lv.keep) ring(c, v, p.x, p.y, p.r, 'keep', clock);
     if (k >= 0 && idle) ring(c, v, p.x, p.y, p.r, held?.k === k && !held.ok ? 'no' : 'move', held?.k === k || (key.on && pos.length > 1 && on === k) ? 0 : clock);
     else if (idle && left.includes(i)) ring(c, v, p.x, p.y, p.r, 'left', clock);
+    // 動かせて、すべらせない人（関取は壁）: 黄色の内がわに、青も重ねる
+    if (i === lv.keep && k >= 0 && idle) ring(c, v, p.x, p.y, p.r - 6, 'keep', clock);
   });
 }
 /** はじめての人に: 光っている人を、指で引く */

@@ -26,14 +26,15 @@ const write = (k, v) => {
 const hour = () => new Date().getHours();
 const EVERY = SHOWS.flatMap((s) => [0, 1, 2, 3, 4].map((i) => `${s}:${i}`));
 const was = load(`${SLUG}:kiroku`) ?? {};
-const save = { all: EVERY.filter((id) => Array.isArray(was.all) && was.all.includes(id)), best: Number.isInteger(was.best) ? was.best : null, now: was.now ? clean(was.now, hour()) : null };
+const save = { all: EVERY.filter((id) => Array.isArray(was.all) && was.all.includes(id)), best: Number.isInteger(was.best5) ? was.best5 : null, now: was.now ? clean(was.now, hour()) : null };
 sound.on = load(`${SLUG}:muted`) !== true;
 let run = fresh(hour());
 function keep(over = false) {
   for (const id of run.seen) if (!save.all.includes(id)) save.all.push(id);
   save.now = over ? null : run;
-  write(`${SLUG}:kiroku`, save);
-  if (save.all.length) write(`arcade:record:${SLUG}`, { label: save.best === null ? `休みを ${TOTAL}のうち ${save.all.length}見つけた` : `20の休みを ${save.best}回で見つけた`, updatedAt: Date.now() });
+  // best5 は番組が5つになってからの回数。4つのころの best は、くらべられないので持ちこさない
+  write(`${SLUG}:kiroku`, { all: save.all, best5: save.best, now: save.now });
+  if (save.all.length) write(`arcade:record:${SLUG}`, { label: save.best === null ? `休みを ${TOTAL}のうち ${save.all.length}見つけた` : `${TOTAL}の休みを ${save.best}回で見つけた`, updatedAt: Date.now() });
 }
 const restOf = (id) => {
   const [s, i] = id.split(':');
@@ -318,12 +319,12 @@ function result() {
   save.best = save.best === null ? run.presses : Math.min(save.best, run.presses);
   keep(true);
   const best = run.presses === save.best;
-  card(`<h2 id="cardTitle">${verdict(run)}</h2><p class="big">20の休みを、${run.presses}回つけて見つけました。</p><p>はずしたのは${run.misses}回。いちばん長く待ったのは${run.longest}秒。${best ? '' : `いままででいちばん少ないのは${save.best}回。`}</p>`, [
+  card(`<h2 id="cardTitle">${verdict(run)}</h2><p class="big">${TOTAL}の休みを、${run.presses}回つけて見つけました。</p><p>はずしたのは${run.misses}回。いちばん長く待ったのは${run.longest}秒。${best ? '' : `いままででいちばん少ないのは${save.best}回。`}</p>`, [
     ['見つけた休みをながめる', () => album(result2), false],
     ['もう一度、はじめから', () => begin(true), true],
     ['はじめの画面へ', title],
   ]);
-  const text = `「テレビを切ると、休む人たち」\n20の休みを、${run.presses}回つけて見つけた\n${verdict(run)}・いちばん早かったのは「${restOf(bests(run).sort((a, b) => run.quick[a] - run.quick[b])[0]).name}」`;
+  const text = `「テレビを切ると、休む人たち」\n25の休みを、${run.presses}回つけて見つけた\n${verdict(run)}・いちばん早かったのは「${restOf(bests(run).sort((a, b) => run.quick[a] - run.quick[b])[0]).name}」`;
   photo(run).catch(() => null).then((image) => {
     try {
       parent.postMessage({ type: 'arcade:result', slug: SLUG, text, ...(image ? { image } : {}) }, location.origin);
@@ -332,7 +333,7 @@ function result() {
     }
   });
 }
-const result2 = () => card(`<h2 id="cardTitle">${verdict(run)}</h2><p class="big">20の休みを、${run.presses}回つけて見つけました。</p>`, [['見つけた休みをながめる', () => album(result2)], ['もう一度、はじめから', () => begin(true), true], ['はじめの画面へ', title]]);
+const result2 = () => card(`<h2 id="cardTitle">${verdict(run)}</h2><p class="big">${TOTAL}の休みを、${run.presses}回つけて見つけました。</p>`, [['見つけた休みをながめる', () => album(result2)], ['もう一度、はじめから', () => begin(true), true], ['はじめの画面へ', title]]);
 /** 送る絵: 番組ごとに、いちばん早く見つけた4枚。この人の回だけの組み合わせになる */
 async function photo(r) {
   const c = Object.assign(document.createElement('canvas'), { width: 1280, height: 800 });
@@ -386,7 +387,7 @@ function title() {
   $('go').focus({ preventScroll: true });
 }
 function help() {
-  card('<h2 id="cardTitle">遊び方</h2><p>テレビを切っているあいだ、出ている人たちは休んでいます。</p><p>1. テレビを切る。<br>2. まっくらな画面から「もぐもぐ」のような音がする。<br>3. 音がしているうちに、つける。</p><p>音の文字は画面にも出るので、音を消していても遊べます。番組は4つ、休みは5つずつ。はじめの番組は、いまの時刻で決まります。</p><p>キーボードは、スペースで切る・つける、M で音、Esc ではじめの画面。</p>', [['とじる', title, true]]);
+  card('<h2 id="cardTitle">遊び方</h2><p>テレビを切っているあいだ、出ている人たちは休んでいます。</p><p>1. テレビを切る。<br>2. まっくらな画面から「もぐもぐ」のような音がする。<br>3. 音がしているうちに、つける。</p><p>音の文字は画面にも出るので、音を消していても遊べます。番組は5つ、休みは5つずつ。はじめの番組は、いまの時刻で決まります。</p><p>キーボードは、スペースで切る・つける、M で音、Esc ではじめの画面。</p>', [['とじる', title, true]]);
 }
 function mute() {
   hush(sound.on);

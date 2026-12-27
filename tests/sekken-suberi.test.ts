@@ -206,6 +206,8 @@ describe('番台になる', () => {
     for (const l of levels) {
       expect(won(l, play(l, l.from)), l.name).toBe(false);
       expect(won(l, play(l, l.answer)), l.name).toBe(true);
+      // 指でも矢印でも、5きざみにしか立てない
+      for (const q of [...l.answer, ...l.from]) expect(q.map((v) => v % 5), l.name).toEqual([0, 0]);
       l.answer.forEach((q, k) => expect(stand(l, l.answer, k, q[0], q[1]), l.name).toBe(true));
       l.from.forEach((q, k) => expect(stand(l, l.from, k, q[0], q[1]), l.name).toBe(true));
     }
@@ -253,4 +255,47 @@ describe('番台になる', () => {
       expect(see(99).length, l.name).toBe(all - 1);
     }
   });
+
+  it('has twelve baths, the two hand-picked ones at the end', () => {
+    expect(levels).toHaveLength(12);
+    expect(levels.slice(10).map((l) => l.name)).toEqual(['今年のやり残し', '関取は壁']);
+  });
+
+  const up = (p: { st: string }) => ['walk', 'stand', 'sit'].includes(p.st);
+  /** 立ち所を、20きざみで全部ためして、解けた所。 */
+  const wins = (l: Level) => {
+    const out: number[][] = [];
+    for (let x = 10; x <= 290; x += 20)
+      for (let y = 85; y <= 395; y += 20) if (stand(l, l.from, 0, x, y) && won(l, play(l, [[x, y]]))) out.push([x, y]);
+    return out;
+  };
+
+  it('in the eleventh only one is left as it stands, and going to stand by them never works', () => {
+    const l = levels[10];
+    const left = play(l, l.from).people.flatMap((p, i) => (up(p) ? [i] : []));
+    expect(left).toHaveLength(1);
+    expect(l.move).not.toContain(left[0]);
+    const [px, py] = l.people[left[0]].at!;
+    for (const [x, y] of [...wins(l), ...l.answer]) expect(Math.hypot(x - px, y - py)).toBeGreaterThan(110);
+  }, 30000);
+
+  it('in the twelfth the one moved is the sumo who must stay up, and somebody has to bounce off them', () => {
+    const l = levels[11];
+    expect(l.people[l.keep].kind).toBe('sumo');
+    expect(l.move).toEqual([l.keep]);
+    const bounced = (at: number[][]) => {
+      const w = openBath(ban.bathOf(l, at) as never) as unknown as World;
+      shoot(w as never, ...((l as unknown as { shot: [number, number] }).shot));
+      let n = 0;
+      while (w.t < 7200 && !over(w as never)) {
+        step(w as never);
+        n += w.events.filter((e) => e.k === 'biku').length;
+      }
+      return n > 0;
+    };
+    expect(bounced(l.from)).toBe(false);
+    const all = [...wins(l), ...l.answer];
+    expect(all.length).toBeGreaterThan(1);
+    for (const q of all) expect(bounced([q]), String(q)).toBe(true);
+  }, 30000);
 });

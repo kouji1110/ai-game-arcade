@@ -238,7 +238,7 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'ship', age: 57, dur: 8.8, caption: '口をきかない兄弟を会わせる。\n船が汽笛を鳴らした。船をしかった。', enter: [0, 420],
+    id: 'ship', age: 57, dur: 8.8, caption: '口をきかない兄弟を会わせる。\n汽笛を鳴らした船のほうを、しかった。', enter: [0, 420],
     sky: '#b7c6cf', ground: STRAIT, groundY: 90, ink: CHALK, width: 7, glow: { x: -360, y: -60, r: 560, colour: '#ffe0b0', a: 0.7 }, line: (_, v) => row(v, 176),
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; shore(ctx, v, 34, '#7f9a94', 1.1); sea(ctx, v, 30, 160, STRAIT, t, 'rgba(255,236,206,0.45)'); bigShip(ctx, lerp(900, -120, clamp01((t - 2.6) / 7)), 70, 0.84); for (const s of [4, 4.7, 5.4]) { const q = (t - s) / 1; if (q > 0 && q < 1) { ctx.globalAlpha = a * (1 - q); disc(ctx, lerp(900, -120, clamp01((t - 2.6) / 7)) + 352 + q * 40, -300 - q * 90, 24 + q * 46, '#f4efe2'); } } ctx.globalAlpha = a; box(ctx, -wide(v), 184, wide(v) * 2, 1000, 0, '#a08f7c'); },
     over: (ctx, t, a) => {

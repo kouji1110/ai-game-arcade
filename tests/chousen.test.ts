@@ -24,7 +24,7 @@ describe('挑戦状', () => {
   it('finds in each game the words it looks for', () => {
     const source = (slug: string) => readdirSync(`public/play/${slug}`).filter((f) => /\.(js|html)$/.test(f)).map((f) => readFileSync(`public/play/${slug}/${f}`, 'utf8')).join('\n');
     const words: Record<string, string> = {
-      'poi-ichimai': 'ポイ一枚 ${', atodashi: 'かちぬきで ${title}', 'kotatsu-kara': 'わたしは4人中${', terebi: '20の休みを、${run.presses}回つけて見つけた',
+      'poi-ichimai': 'ポイ一枚 ${', atodashi: 'かちぬきで ${title}', 'kotatsu-kara': 'わたしは4人中${', terebi: '25の休みを、${run.presses}回つけて見つけた',
       'hikitsugi-memo': "'引き継ぎメモ ' + total + '点", 'oriru-eki': '1週間で${total}駅、すわれた', 'mochi-wo-kaesu': 'もちを返す係「${g.who.name}」',
       takoage: '凧あげ ${D.name}「${D.work.word}」 ${ended.score}点', yomawari: '夜回り ${dateOf(no)}の夜 ${score}点', 'shikisha-kame': '「指揮者がカメ」${song.name}${now.free',
     };

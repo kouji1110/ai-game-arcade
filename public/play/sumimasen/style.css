@@ -482,3 +482,21 @@ button {
     transform: none;
   }
 }
+#left[data-all='1'] {
+  background: #16854c;
+  color: #fff;
+}
+/* 横に長い画面の左のことば: 「行きたいだけなのに、」を1行に */
+@media (min-aspect-ratio: 8/5) and (min-width: 1240px) {
+  body #title.poster.hung.in-middle .poster-head p {
+    font-size: min(1.85vw, 27px);
+  }
+}
+/* ことばの中の「お手本を見る」: 段をふやさず、よこに並べる */
+#line:has(.link) {
+  grid-auto-flow: column;
+  justify-content: center;
+}
+#line .link {
+  margin: 0;
+}
