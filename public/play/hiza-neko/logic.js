@@ -81,6 +81,8 @@ export function rewind(shots) {
   while (i > 0 && !calm(shots[i])) i--;
   const g = snapshot(shots[i]);
   Object.assign(g, { over: null, why: '', events: [], down: false, hold: null, ending: undefined, petting: undefined, pet: 0, stir: Math.min(g.stir, SOUND) });
+  // The hand (and the stick in it) is back at the lap: it lay on the bell it had just rung.
+  g.tip = { x: SEAT.x + 46, y: SEAT.y - 34 };
   return { g, left: i };
 }
 export const find = (g, id) => g.things.find((q) => q.id === id);
@@ -118,7 +120,12 @@ export const loadOf = (g, q) => q.m + ridersOf(g, q).reduce((s, o) => s + o.m, 0
 function wake(g, by, why) {
   if (g.over) return;
   g.stir += by * g.light;
-  if (g.stir > g.most) g.most = Math.min(1, g.stir);
+  // What woke her a little just now, and what woke her most.
+  if (by > 0) g.by = why;
+  if (g.stir > g.most) {
+    g.most = Math.min(1, g.stir);
+    if (by > 0) g.mostBy = why;
+  }
   if (g.stir >= 1) {
     g.stir = 1;
     g.over = 'awake';

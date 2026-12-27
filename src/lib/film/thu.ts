@@ -46,8 +46,10 @@ const shots: Shot[] = [
   },
   {
     id: 'fish', age: 10, dur: 9, caption: '', silent: '沖に工場ができて、浜に死んだ魚が上がりつづける。父は海に出られず、市場の母の台は空になった', ...OUT, ink: SNOW, line: (_, v) => needle(v, 0, 14, 0, 0, 0),
-    under: (ctx, t, a, v) => { ctx.globalAlpha = a; sky(ctx, v, FERN); works(ctx, 250, 14, 0.82, t); sea(ctx, v, 14, t * 0.4, DEEP); ctx.fillStyle = DAY; ctx.beginPath(); ctx.moveTo(-wide(v), 1300); ctx.lineTo(-wide(v), 118); ctx.quadraticCurveTo(-100, 70 + Math.sin(t * 1.2) * 7, wide(v), 122); ctx.lineTo(wide(v), 1300); ctx.fill(); for (let i = 0; i < 46; i++) { const from = 0.4 + (i / 46) * 6.4; if (t < from) continue; const x = (rand(i) * 2 - 1) * 760; const y = 116 + rand(i + 70) * 150; if (Math.abs(x + 230) < 70 || Math.abs(x + 60) < 56) continue; const k = ramp(t, from, from + 0.8); fish(ctx, x, lerp(70, y, k), 0.5 + (y - 100) / 260, (rand(i + 20) - 0.5) * 0.9, i % 3 ? SNOW : LEAF, true); } },
-    over: (ctx, t, a) => { ctx.globalAlpha = a; person(ctx, { ...LOOKS.pa, side: true, x: -230, y: 230, h: 368, face: 1, near: [6, -40], far: [4, -40], nod: 0.24, smile: -0.8, t }); poly(ctx, [[-214, 90], [-168, 104], [-150, 224], [-246, 236], [-240, 150]], MOSS); for (let i = 0; i < 5; i++) { rod(ctx, [-214 + i * 13, 100 + i * 2], [-238 + i * 20, 230], 3, SNOW); rod(ctx, [-226, 122 + i * 22], [-160, 118 + i * 22], 3, SNOW); } const g = trip(t, [1.4, 3.4], [-560, -60], 236, LEG); person(ctx, { ...LOOKS.girl, side: true, x: g.x, walk: g.walk, going: g.going, y: 238, h: 236, face: 1, near: [8, -42], nod: t > 3.2 ? 0.2 : 0, smile: -0.7, t }); },
+    under: (ctx, t, a, v) => { ctx.globalAlpha = a; sky(ctx, v, FERN); works(ctx, 250, 14, 0.82, t); sea(ctx, v, 14, t * 0.4, DEEP); ctx.fillStyle = DAY; ctx.beginPath(); ctx.moveTo(-wide(v), 1300); ctx.lineTo(-wide(v), 118); ctx.quadraticCurveTo(-100, 70 + Math.sin(t * 1.2) * 7, wide(v), 122); ctx.lineTo(wide(v), 1300); ctx.fill(); for (let i = 0; i < 46; i++) { const from = 0.4 + (i / 46) * 6.4; if (t < from) continue; const x = (rand(i) * 2 - 1) * 760; const y = 116 + rand(i + 70) * 150; if (Math.abs(x + 230) < 70 || Math.abs(x + 60) < 104) continue; const k = ramp(t, from, from + 0.8); fish(ctx, x, lerp(70, y, k), 0.5 + (y - 100) / 260, (rand(i + 20) - 0.5) * 0.9, i % 3 ? SNOW : LEAF, true); } },
+    over: (ctx, t, a) => { ctx.globalAlpha = a; person(ctx, { ...LOOKS.pa, side: true, x: -230, y: 230, h: 368, face: 1, near: [6, -40], far: reach(t, 6.8, 7.4, [4, -40], [11, -86]), nod: 0.24 - 0.14 * during(t, 5.9, 6.7) + 0.16 * ramp(t, 6.8, 7.4), lean: 0.1 * ramp(t, 6.8, 7.6), smile: -0.8, t }); poly(ctx, [[-214, 90], [-168, 104], [-150, 224], [-246, 236], [-240, 150]], MOSS); for (let i = 0; i < 5; i++) { rod(ctx, [-214 + i * 13, 100 + i * 2], [-238 + i * 20, 230], 3, SNOW); rod(ctx, [-226, 122 + i * 22], [-160, 118 + i * 22], 3, SNOW); } const g = trip(t, [1.4, 3.4], [-560, -60], 236, LEG);
+      const turn = ramp(t, 5.4, 5.8); const way = turn > 0.5 ? -1 : 1; const down = during(t, 3.7, 4.6, 0.5); const hand: Pt = [lerp(8, lerp(22, 24, turn), ramp(t, 3.7, 4.2)), lerp(lerp(-42, -12, ramp(t, 3.7, 4.2)), lerp(-46, -74, turn), ramp(t, 4.6, 5.1))];
+      person(ctx, { ...LOOKS.girl, side: true, x: g.x, walk: g.walk, going: g.going, y: 238, h: 236, face: way, turn: Math.abs(1 - 2 * turn), rise: 1 - down, near: hand, grip: t > 4.2 ? 0.8 : 0.3, nod: turn > 0.5 ? -0.16 : t > 3.2 ? 0.2 : 0, smile: -0.7, hold: t > 4.2 ? () => { const [x, y] = at(g.x, 238, 236, way, hand); fish(ctx, x + way * 6, y + 4, 0.62, way * 0.1 + 0.5 * ramp(t, 5, 5.4), SNOW, true); } : undefined, t }); },
   },
   {
     id: 'scale', age: 24, dur: 9.4, caption: '母は新しい秤を買い、\n古い秤はトゥーと日本へ。', ...OUT, sky: MOSS, ink: SNOW,
@@ -68,7 +70,7 @@ const shots: Shot[] = [
     over: (ctx, t, a) => {
       ctx.globalAlpha = a; hub(ctx, 0, -196, 38); const work = t > 2.4 && t < 7.4; person(ctx, { ...LOOKS.thu, side: work || t > 7.6, x: -196, y: 228, h: 356, face: 1, near: work ? [27, -40] : t > 7.6 ? [12, -44] : [10, -42], far: work ? [24, -36] : undefined, nod: work ? 0.24 : -0.05, sing: talk(t, 8.2, 9), smile: t > 9.2 ? 0.5 : 0, t });
       box(ctx, -130, 118, 150, 14, 2, SNOW); box(ctx, -122, 132, 12, 96, 0, INK); box(ctx, 0, 132, 12, 96, 0, INK); if (work) sparks(ctx, -78, 94, 96, t);
-      person(ctx, { ...LOOKS.boss, side: true, x: 214, y: 232, h: 350, face: -1, near: t < 2 ? [20, -58] : t > 8.8 ? [6, -84] : [-8, -46], far: [-10, -44], sing: talk(t, 0.8, 1.8), nod: t > 8.9 ? -0.16 : during(t, 3, 7.6) * 0.1 * Math.sin(t * 2), t });
+      person(ctx, { ...LOOKS.boss, side: true, x: 214, y: 232, h: 350, face: -1, near: t < 2 ? [20, -58] : t > 8.8 ? [6, -84] : t < 5 ? reach(t, 2.4, 2.8, [-8, -46], [3, -86]) : t < 6.8 ? reach(t, 5, 5.4, [3, -86], [17, -34]) : [6, -44], far: t > 5 && t < 6.7 ? [15, -34] : [6, -46], rise: 1 - 0.95 * during(t, 5, 6.4), lean: during(t, 2.4, 4.6) * 0.2 + during(t, 6.9, 8.1, 0.3) * (0.1 + 0.05 * Math.sin(t * 3)), sing: talk(t, 0.8, 1.8) || (t > 7 && t < 8.2 ? 0.35 : 0), shut: during(t, 6.9, 8.2, 0.2), nod: t > 8.9 ? -0.16 : during(t, 5.1, 6.4) * -0.24 + during(t, 6.9, 8.2, 0.2) * 0.42, t });
     },
   },
   {
@@ -91,7 +93,7 @@ const shots: Shot[] = [
     over: (ctx, t, a) => {
       ctx.globalAlpha = a; const rub = t * 5; lathe(ctx, 268, 214, 1.15, 0); const low = ramp(t, 5.9, 6.3) + ramp(t, 8.9, 9.3);
       person(ctx, { ...LOOKS.thu, side: true, x: 96, y: 230, h: 356, face: 1, near: [26 + Math.cos(rub) * 4, -46 + Math.sin(rub) * 3], far: [12, -40], nod: 0.16, smile: t > 9.6 ? 0.4 : 0, hold: () => box(ctx, 96 + (26 + Math.cos(rub) * 4) * 3.56 - 8, 230 - (46 - Math.sin(rub) * 3) * 3.56 - 6, 46, 24, 7, SNOW), t });
-      const b = trip(t, [5, 5.8], [-260, -200], 350, LEG); person(ctx, { ...LOOKS.boss, side: true, x: b.x, walk: b.walk, going: b.going, y: 234, h: 350, face: 1, near: [25, lerp(-104, -48, low / 2)], far: [6, -42], sing: talk(t, 0.9, 2.3) || talk(t, 5.8, 6.7) || talk(t, 8.8, 9.7), nod: during(t, 3, 5.6) * 0.12, lean: 0.03 + low * 0.03, smile: -low * 0.4, t });
+      const b = trip(t, [5, 5.8], [-260, -200], 350, LEG); person(ctx, { ...LOOKS.boss, side: true, x: b.x, walk: b.walk, going: b.going, y: 234, h: 350, face: 1, near: [lerp(20, 24, low / 2), lerp(-106, -20, low / 2)], far: [lerp(6, 17, low / 2), lerp(-42, -30, low / 2)], rise: 1 - 0.46 * low, sing: talk(t, 0.9, 2.3) || talk(t, 5.8, 6.7) || talk(t, 8.8, 9.7), nod: during(t, 3, 5.6) * 0.12 - low * 0.16, lean: 0.03 + low * 0.05, smile: -low * 0.4, t });
     },
   },
   {
@@ -117,12 +119,15 @@ const shots: Shot[] = [
     },
   },
   {
-    id: 'crane', age: 39, dur: 9.4, caption: '舟は海をわたって村へ。\nおろすクレーンに、兄がいた。', ...OUT, width: 11,
+    id: 'crane', age: 39, dur: 9.4, caption: '舟は海をわたって村へ。\nおろすクレーンに、兄がいた。', ...OUT, sky: FERN, width: 11,
     line: (t, v) => needle(v, 60, -330, 0.03 * Math.sin(t * 1.4), 0.1, t),
-    under: (ctx, t, a, v) => { ctx.globalAlpha = a; sky(ctx, v, DAY); works(ctx, -640, 60, 0.7, t); sea(ctx, v, 60, t, MOSS); floor(ctx, v, 168, LEAF); for (const [p, q] of [[330, 390], [470, 410]] as const) rod(ctx, [p, 200], [q, -330], 15, INK); for (let i = 0; i < 5; i++) rod(ctx, [340 + i * 12, 170 - i * 96], [462 - i * 11, 122 - i * 96], 7, INK); box(ctx, 326, -338, 150, 118, 6, INK); box(ctx, 336, -326, 124, 82, 3, SNOW); ctx.save(); ctx.beginPath(); ctx.rect(336, -326, 124, 82); ctx.clip(); person(ctx, { ...LOOKS.quan, x: 398, y: -62, h: 250, face: -1, near: [18, -48], sing: t > 6.6 ? 0.6 : 0, smile: 0.8, t }); ctx.restore(); },
-    over: (ctx, t, a) => {
+    under: (ctx, t, a, v) => { ctx.globalAlpha = a; sky(ctx, v, FERN); works(ctx, -640, 60, 0.7, t); sea(ctx, v, 60, t, MOSS); floor(ctx, v, 168, LEAF); for (const [p, q] of [[330, 390], [470, 410]] as const) rod(ctx, [p, 200], [q, -330], 15, INK); for (let i = 0; i < 5; i++) rod(ctx, [340 + i * 12, 170 - i * 96], [462 - i * 11, 122 - i * 96], 7, INK); box(ctx, 326, -338, 150, 118, 6, INK); box(ctx, 336, -326, 124, 82, 3, SNOW); ctx.save(); ctx.beginPath(); ctx.rect(336, -326, 124, 82); ctx.clip(); person(ctx, { ...LOOKS.quan, x: 398, y: -62, h: 250, face: -1, near: [18, -48], sing: t > 6.6 ? 0.6 : 0, smile: 0.8, t }); ctx.restore(); },
+    over: (ctx, t, a, v) => {
       ctx.globalAlpha = a; const y = t < 5.6 ? lerp(70, -170, ramp(t, 1, 5)) : lerp(-170, -60, ramp(t, 5.6, 8.4)); const s = Math.sin(t * 1.6) * 0.09; const x = 20 + Math.sin(t * 1.6) * 16; rod(ctx, [60, -330], [x, y - 90], 6, INK); ctx.save(); ctx.translate(x, y); ctx.rotate(s); rod(ctx, [0, -92], [-120, -44], 5, INK); rod(ctx, [0, -92], [120, -44], 5, INK); boat(ctx, 0, 0, 0.95, 1); ctx.restore();
-      const cry = t > 3.6; person(ctx, { ...LOOKS.paOld, side: true, x: -290, y: 238, h: 350, face: 1, near: cry ? [20, -92 + Math.sin(t * 11) * 6] : [8, -42], far: cry ? [14, -88 + Math.cos(t * 11) * 6] : [6, -42], nod: -0.24, sing: cry ? talk(t, 3.6, 5.8, 11) : 0, smile: -0.6, t }); person(ctx, { ...LOOKS.maMid, side: true, x: -404, y: 244, h: 330, face: 1, near: [15, -56], far: [13, -52], nod: 0.24, hold: () => paper(ctx, -350, 58, 40, 54), t });
+      const cry = t > 3.4; const up = ramp(t, 3.2, 3.8); const hop = cry ? Math.abs(Math.sin(t * 5.5)) * 7 : 0;
+      for (const y of [150, 196]) rod(ctx, [-wide(v), y], [-196, y], 8, INK); for (let i = 0; i < 7; i++) rod(ctx, [-200 - i * 118, 122], [-200 - i * 118, 240], 11, INK);
+      person(ctx, { ...LOOKS.paOld, side: true, x: -268, y: 238 - up * 42 - hop, h: 350, face: 1, lying: cry, near: cry ? [21, -92 + Math.sin(t * 11) * 6] : [14, -44], far: cry ? [15, -36] : [12, -42], lean: up * 0.16, nod: -0.24, sing: cry ? talk(t, 3.6, 8.2, 11) : 0, smile: -0.6, t });
+      const pull = during(t, 6.2, 8.8, 0.3); person(ctx, { ...LOOKS.maMid, side: true, x: -378, y: 244, h: 330, face: 1, near: reach(t, 6, 6.4, [15, -56], [25 + Math.sin(t * 6) * 1.5, -62]), far: reach(t, 6, 6.4, [13, -52], [24, -58]), nod: 0.24 - 0.3 * ramp(t, 5.9, 6.2), lean: -0.2 * pull * (0.7 + 0.3 * Math.sin(t * 6)), sing: talk(t, 6.3, 7.4), hold: t < 6 ? () => paper(ctx, -324, 58, 40, 54) : undefined, t });
     },
   },
   {
@@ -134,7 +139,7 @@ const shots: Shot[] = [
     over: (ctx, t, a) => {
       ctx.globalAlpha = a; box(ctx, -7, -1200, 14, 2600, 0, INK); const ring = t > 2.6 && t < 3.4 ? 1 : 0; const up = t > 3.4;
       person(ctx, { ...LOOKS.mid, x: -210, y: 232, h: 356, face: 1, near: t > 1.6 ? [8, -84] : [14, -52], far: [10, -44], call: t > 1.6, sing: talk(t, 8.7, 9.4), smile: t > 8.9 ? 0.6 : 0, nod: t > 3.6 && t < 8.6 ? 0.12 : 0, t }); box(ctx, -110, 96, 86, 12, 2, INK); box(ctx, -74, 108, 14, 120, 0, INK); phone(ctx, -68, 96, 0, t, t > 1.6);
-      box(ctx, 40, 110, 106, 12, 2, INK); box(ctx, 86, 122, 14, 108, 0, INK); phone(ctx, 92, 110, ring, t, up); if (ring) noise(ctx, 92, 70, -Math.PI / 2, (t * 2.4) % 1, INK, 5, 0.5, 30); chair(ctx, 220, 230, 92, -1); person(ctx, { ...LOOKS.koga, x: 212, y: 138, h: 372, sit: true, chair: 24, face: -1, near: up ? [8, -47] : reach(t, 2.7, 3.3, [18, -20], [28, -26]), far: [16, -18], call: up, nod: up && t < 8.6 ? 0.18 : 0, sing: talk(t, 9.5, 10.3), smile: t > 9.2 ? 0.6 : -0.3, t });
+      box(ctx, 40, 110, 106, 12, 2, INK); box(ctx, 86, 122, 14, 108, 0, INK); phone(ctx, 92, 110, ring, t, up); if (ring) noise(ctx, 92, 70, -Math.PI / 2, (t * 2.4) % 1, INK, 5, 0.5, 30); chair(ctx, 220, 230, 92, -1); person(ctx, { ...LOOKS.koga, x: 212, y: 138, h: 372, sit: true, chair: 24, face: -1, near: up ? [8, -47] : reach(t, 2.7, 3.3, [18, -20], [28, -26]), far: t < 3.6 ? [16, -18] : t < 9 ? [-18 + Math.sin(t * 3.4) * 5 * (1 - ramp(t, 8.1, 8.5)), -9 + Math.cos(t * 3.4) * 1.5] : reach(t, 9, 9.4, [-18, -9], [16, -18]), call: up, nod: up && t < 8.6 ? 0.18 : 0, sing: talk(t, 9.5, 10.3), smile: t > 9.2 ? 0.6 : -0.3, t });
       basket(ctx, 336, 246);
     },
   },
@@ -143,8 +148,8 @@ const shots: Shot[] = [
     line: (t, v) => needle(v, 0, -118, 0, 0.7 * waits(t, 2.3, 9.2), t),
     under: (ctx, _, a, v) => { ctx.globalAlpha = a; sky(ctx, v, LEAF); box(ctx, -110, -330, 220, 170, 2, INK); box(ctx, -102, -322, 204, 154, 0, DAY); for (let i = 0; i < 4; i++) { box(ctx, -96 + i * 52, -236, 42, 68, 0, FERN); poly(ctx, [[-100 + i * 52, -236], [-75 + i * 52, -262], [-50 + i * 52, -236]], INK); } floor(ctx, v, 190, MOSS); },
     over: (ctx, t, a) => {
-      ctx.globalAlpha = a; person(ctx, { ...LOOKS.thu, x: 8, y: 150, h: 360, sit: true, chair: 22, face: 1, near: [15, -26], far: [-13, -26], nod: t > 2.6 ? -0.12 : 0, smile: t > 2.6 ? -0.3 : 0.2, t }); chair(ctx, -262, 236, 90, 1); chair(ctx, 262, 236, 90, -1);
-      person(ctx, { ...LOOKS.maOld, side: true, x: -254, y: 146, h: 340, sit: true, chair: 24, face: 1, near: t > 1 && t < 2.6 ? [27, -52] : [26, -34], far: [22, -32], lean: 0.12, sing: talk(t, 1, 2.3), nod: 0, smile: 0.2, t }); person(ctx, { ...LOOKS.koga, side: true, x: 254, y: 146, h: 376, sit: true, chair: 24, face: -1, near: t > 4 && t < 8 ? [24, -44] : [24, -32], far: [22, -30], nod: t > 7.4 ? 0.2 : 0, smile: -0.2, t });
+      ctx.globalAlpha = a; person(ctx, { ...LOOKS.thu, x: 8, y: 150, h: 360, sit: true, chair: 22, face: 1, near: bite(t), far: [13, -30], nod: t > 2.6 ? 0.2 - 0.12 * Math.max(0, Math.sin(t * 7)) : 0, sing: t > 2.7 ? 0.12 + 0.3 * Math.max(0, Math.sin(t * 7)) : 0, smile: 0.1, grip: 0.8, hold: () => { const [x, y] = at(8, 150, 360, 1, bite(t)); for (const d of [0, 9]) { rod(ctx, [x + 16, y - 12 + d], [x - 26, y - 6 + d * 0.4], 8, INK); rod(ctx, [x + 14, y - 12 + d], [x - 24, y - 6 + d * 0.4], 3.5, SNOW); } }, t }); chair(ctx, -262, 236, 90, 1); chair(ctx, 262, 236, 90, -1);
+      person(ctx, { ...LOOKS.maOld, side: true, x: -254, y: 146, h: 340, sit: true, chair: 24, face: 1, near: t > 1 && t < 2.6 ? [27, -52] : [26, -34], far: [22, -32], lean: 0.12 + 0.12 * ramp(t, 3, 4), sing: talk(t, 1, 2.3) || talk(t, 7.5, 8.6), nod: during(t, 7.5, 8.6, 0.2) * -0.1, smile: 0.2, t }); person(ctx, { ...LOOKS.koga, side: true, x: 254, y: 146, h: 376, sit: true, chair: 24, face: -1, near: t > 4 && t < 8 ? [24, -44] : [24, -32], far: [22, -30], nod: t > 7.4 ? 0.2 : 0, smile: -0.2, t });
       box(ctx, -170, 60, 340, 18, 6, INK); box(ctx, -160, 63, 320, 8, 3, SNOW); box(ctx, -130, 78, 16, 160, 0, INK); box(ctx, 114, 78, 16, 160, 0, INK); bowl(ctx, 0, 60, 88, 0.4); for (const x of [-104, 108]) { box(ctx, x - 18, 26, 36, 34, 5, INK); box(ctx, x - 14, 30, 28, 8, 2, SNOW); }
     },
   },
@@ -155,7 +160,7 @@ const shots: Shot[] = [
     over: (ctx, t, a) => {
       ctx.globalAlpha = a; const back = t > 7; const g = trip(t, [3.4, 4.8], [-30, -900], 372, LEG); const b = trip(t, [7, 8.2], [-900, -30], 372, LEG); const w = back ? b : g; const go = t > 3.3 && !back; const face = go ? -1 : 1;
       person(ctx, { ...LOOKS.nurse, x: 260, y: 234, h: 346, face: -1, near: t < 3.2 ? [24, -56] : t > 8.6 ? [22, -58] : [10, -42], sing: talk(t, 0.5, 1.4), nod: t > 8.6 ? 0.16 : 0, smile: t > 8.4 ? 0.8 : 0, hold: t < 3.2 ? () => { paper(ctx, 166, 26, 66, 84); box(ctx, 144, 0, 44, 6, 0, INK); box(ctx, 144, 14, 36, 6, 0, INK); box(ctx, 142, 34, 48, 26, 0, INK); box(ctx, 146, 38, 40, 18, 0, SNOW); } : undefined, t }); box(ctx, 300, 96, 300, 150, 4, INK); box(ctx, 292, 88, 320, 16, 3, SNOW);
-      person(ctx, { ...LOOKS.late, side: true, x: w.x - face * 104, walk: w.walk, going: w.going, y: 238, h: 350, face, near: go ? [20, -62] : [14, -48], sing: go ? 0.5 : 0, lean: w.going * 0.12, smile: back ? 0.4 : 0, t }); person(ctx, { ...LOOKS.kogaOld, robe: SNOW, trim: INK, side: true, x: w.x + 30, walk: w.walk, going: w.going, y: 236, h: 372, face, near: back ? reach(t, 8.2, 8.7, [14, -46], [25, -60]) : t < 3.2 ? [16, -56] : [14, -46], lean: w.going * 0.14, sing: talk(t, 1.8, 3), smile: back ? 0.8 : 0.1, hold: back ? () => { const [x, y] = at(w.x + 30, 236, 372, 1, reach(t, 8.2, 8.7, [14, -46], [25, -60])); paper(ctx, x + 20, y - 8, 58, 74); disc(ctx, x + 32, y + 12, 9, MOSS); box(ctx, x, y - 30, 38, 6, 0, INK); } : undefined, t });
+      person(ctx, { ...LOOKS.late, side: true, x: w.x - face * 104, walk: w.walk, going: w.going, y: 238, h: 350, face, near: go ? [22, -54] : [14, -48], sing: go ? 0.5 : 0, lean: w.going * 0.2, smile: back ? 0.4 : 0, t }); person(ctx, { ...LOOKS.kogaOld, robe: SNOW, trim: INK, side: true, x: w.x + 30, walk: w.walk, going: w.going, y: 236, h: 372, face, near: back ? reach(t, 8.2, 8.7, [14, -46], [25, -60]) : t < 3.2 ? [16, -56] : [14, -46], lean: w.going * 0.14, sing: talk(t, 1.8, 3), smile: back ? 0.8 : 0.1, hold: back ? () => { const [x, y] = at(w.x + 30, 236, 372, 1, reach(t, 8.2, 8.7, [14, -46], [25, -60])); paper(ctx, x + 20, y - 8, 58, 74); disc(ctx, x + 32, y + 12, 9, MOSS); box(ctx, x, y - 30, 38, 6, 0, INK); } : undefined, t });
     },
   },
   {
@@ -166,7 +171,7 @@ const shots: Shot[] = [
       box(ctx, -330, -268, 68, 44, 10, INK); disc(ctx, -296, -246, 15, SNOW); disc(ctx, -296 + (t > 2.2 && t < 8.6 ? 6 * Math.sin(t * 3) : 3), -246, 7, INK); },
     over: (ctx, t, a) => {
       ctx.globalAlpha = a; const turned = t > 8.6; const who = [{ l: LOOKS.maOld, x: -112, h: 330, from: -1, turn: 2.4 }, { l: LOOKS.kogaOld, x: -8, h: 370, from: -1, turn: 3 }, { l: { ...extra(4), look: { ...extra(4).look, lines: 1 } }, x: 100, h: 320, from: 3.7, turn: 5 }, { l: extra(2), x: 204, h: 366, from: 5, turn: 6.3 }, { l: extra(3), x: 304, h: 340, from: 5.9, turn: 7.1 }];
-      for (const [i, p] of who.entries()) { if (t < p.from) continue; const w = trip(t, [p.from, p.from + 0.9], [i ? 900 : p.x, p.x], p.h, LEG); const away = t > p.turn && !turned; person(ctx, { ...p.l, side: true, x: p.from < 0 ? p.x : w.x, walk: p.from < 0 ? undefined : w.walk, going: p.from < 0 ? 0 : w.going, y: 234 + (i % 2) * 8, h: p.h, face: away ? 1 : -1, near: i === 0 && t > 7.8 && t < 8.7 ? [14, -96] : i === 0 && t > 1 && t < 2.2 ? [18, -76] : i === 0 ? [10, -44] : [8, -42], nod: away ? 0.16 : t < 2.4 ? -0.1 : -0.12, shut: away && i < 2 ? 1 : 0, sing: turned && t > 9 ? (i === 3 ? 0.9 : 0.5) : 0, smile: i === 3 && t > 9.4 ? 1 : i === 0 && t > 9 ? -0.8 : 0, t }); }
+      for (const [i, p] of who.entries()) { if (t < p.from) continue; const w = trip(t, [p.from, p.from + 0.9], [i ? 900 : p.x, p.x], p.h, LEG); const away = t > p.turn && !turned; person(ctx, { ...p.l, side: true, x: p.from < 0 ? p.x : w.x, walk: p.from < 0 ? undefined : w.walk, going: p.from < 0 ? 0 : w.going, y: 234 + (i % 2) * 8, h: p.h, face: away ? 1 : -1, near: turned ? [21, -98 + Math.sin(t * 9 + i) * 4] : away ? ([[-9, -46], [9, -89], [16, -66], [9, -89], [-9, -46]] as const)[i]! : i === 0 && t > 1 && t < 2.2 ? [18, -76] : [14, -58], far: turned ? [17, -94 + Math.cos(t * 9 + i) * 4] : away && i !== 2 ? [-7, -44] : [8, -42], rise: away ? 1 - [0, 0.14, 0, 0.5, 0.16][i]! : 1, lean: turned ? 0.18 : away ? [0.05, 0.16, 0.2, 0.1, 0.22][i]! : 0.14, nod: away ? (i === 0 && t > 7.6 ? -0.2 : 0.22) : -0.12, shut: away && i < 2 ? 1 : 0, sing: turned && t > 9 ? (i === 3 ? 0.9 : 0.5) : 0, smile: i === 3 && t > 9.4 ? 1 : i === 0 && t > 9 ? -0.8 : 0, t }); }
     },
   },
   {
@@ -183,14 +188,16 @@ const shots: Shot[] = [
   {
     id: 'half', age: 67, dur: 9.8, caption: '母が亡くなる。前の日に、\n台のもう半分を貸していた。', ...OUT, ink: INK,
     line: (_, v) => needle(v, -120, -22, 0, 0, 0),
-    under: (ctx, t, a, v) => { ctx.globalAlpha = a; sky(ctx, v, DAY); sea(ctx, v, 20, t, LEAF); disc(ctx, -330, -60, 40, MOSS); awning(ctx, v, -250); floor(ctx, v, 200, FERN); },
+    under: (ctx, t, a, v) => { ctx.globalAlpha = a; sky(ctx, v, DAY); sea(ctx, v, 20, t, LEAF); disc(ctx, 40, -130, 40, LEAF); awning(ctx, v, -250); floor(ctx, v, 200, FERN); },
     over: (ctx, t, a) => {
-      ctx.globalAlpha = a; const give = during(t, 2.4, 6.6, 0.5); const no = t > 3.6 && t < 7;
+      ctx.globalAlpha = a; const give = during(t, 2.4, 5.8, 0.5); const no = t > 3.6 && t < 7;
       person(ctx, { ...extra(1), robe: SNOW, trim: INK, x: 196, y: 236, h: 346, face: -1, near: no ? [22, -56 + Math.sin(t * 7) * 3] : [14, -48], far: [8, -46], nod: no ? Math.sin(t * 6) * 0.09 : 0, sing: talk(t, 3.6, 5), t });
       stall(ctx, 60, 74, 620, 0); for (let i = 0; i < 3; i++) fish(ctx, 250 + (i % 2) * 74 - i * 20, 50 - i * 15, 0.85, 0.1 * i, i % 2 ? SNOW : LEAF);
       // Her apron on the empty half.
       poly(ctx, [[-214, 66], [-60, 66], [-52, 78], [-66, 172], [-196, 176], [-222, 78]], INK); poly(ctx, [[-206, 72], [-68, 72], [-62, 82], [-74, 164], [-190, 168], [-212, 82]], FERN); for (let i = 0; i < 12; i++) disc(ctx, -190 + (i % 4) * 36, 92 + Math.floor(i / 4) * 27, 5, INK); rod(ctx, [-60, 70], [-20, 104], 7, INK);
-      const q = trip(t, [0.4, 1.8], [-900, -20], 366, LEG); person(ctx, { ...LOOKS.quanOld, side: true, x: q.x, walk: q.walk, going: q.going, y: 250, h: 366, face: 1, near: give > 0 ? [lerp(12, 28, give), -56] : [10, -44], sing: talk(t, 2.4, 3.4), smile: -0.4, hold: give > 0.1 ? () => { const [x, y] = at(q.x, 250, 366, 1, [lerp(12, 28, give), -56]); box(ctx, x - 4, y - 24, 62, 34, 2, INK); box(ctx, x, y - 20, 54, 26, 1, SNOW); } : undefined, t }); const w = trip(t, [0.2, 2.4], [-1000, -330], 346, LEG); person(ctx, { ...LOOKS.late, side: true, x: w.x, walk: w.walk, going: w.going, y: 252, h: 346, face: 1, near: t > 6.8 ? [27, -52] : [10, -44], nod: 0.2, smile: -0.2, t });
+      const over = t > 6.5; const q = over ? trip(t, [6.7, 7.7], [-20, -136], 366, LEG) : trip(t, [0.4, 1.8], [-900, -20], 366, LEG); const w = trip(t, [0.2, 2.4], [-1000, -330], 346, LEG); const bow = ramp(t, 4.8, 6.2);
+      person(ctx, { ...LOOKS.late, side: true, x: w.x, walk: w.walk, going: w.going, y: 252, h: 346, face: 1, near: t > 2.8 ? reach(t, 2.8, 3.5, [10, -44], [28, -52]) : [10, -44], far: t > 4.4 ? [31, -52] : undefined, lean: bow * 0.62, nod: 0.2 + bow * 0.4, shut: bow, smile: -0.2, t });
+      person(ctx, { ...LOOKS.quanOld, side: true, x: q.x, walk: q.walk, going: q.going, y: 250, h: 366, face: over ? -1 : 1, near: over ? reach(t, 7.6, 8.2, [10, -44], [27, -64 + Math.sin(t * 5) * 1.5]) : give > 0 ? [lerp(12, 28, give), -56] : [10, -44], lean: over ? 0.1 * ramp(t, 7.6, 8.2) : 0, nod: over ? 0.2 : 0, sing: talk(t, 2.4, 3.4), smile: -0.4, hold: give > 0.1 && !over ? () => { const [x, y] = at(q.x, 250, 366, 1, [lerp(12, 28, give), -56]); box(ctx, x - 4, y - 24, 62, 34, 2, INK); box(ctx, x, y - 20, 54, 26, 1, SNOW); } : undefined, t });
     },
   },
   {
@@ -199,8 +206,10 @@ const shots: Shot[] = [
     under: (ctx, t, a, v) => { ctx.globalAlpha = a; sky(ctx, v, DAY); box(ctx, 20, -170, 1400, 380, 0, FERN); for (let i = 0; i < 8; i++) poly(ctx, [[20 + i * 150, -170], [20 + i * 150, -230], [170 + i * 150, -170]], INK); for (let i = 0; i < 5; i++) { box(ctx, 90 + i * 170, -90, 110, 110, 2, INK); box(ctx, 98 + i * 170, -82, 94, 94, 0, SNOW); } rod(ctx, [200, -200], [200, -300], 11, INK); poly(ctx, [[206, -302], [136, -344], [136, -250], [206, -286]], INK); box(ctx, 126, -346, 10, 98, 0, MOSS); poly(ctx, [[170, -318], [196, -330], [214, -322], [230, -326], [212, -308], [186, -306]], INK); if (t < 6.4) disc(ctx, 172, -322, 7, INK); floor(ctx, v, 206, LEAF); clockFace(ctx, 330, -258, 38, 12); },
     over: (ctx, t, a) => {
       ctx.globalAlpha = a; const laugh = t > 5; const s = laugh ? Math.abs(Math.sin(t * 9)) * 5 * during(t, 5, 8.8) : 0;
-      person(ctx, { ...LOOKS.rin, side: !laugh, x: -350, y: 240 - s, h: 350, face: 1, near: laugh ? [10, -78] : [8, -42], lean: laugh ? -0.08 : 0, sing: laugh ? 0.8 : 0, smile: laugh ? 1 : 0, nod: laugh ? -0.1 : 0, t }); person(ctx, { ...LOOKS.old, side: !laugh, x: -212, y: 242 - s * 0.7, h: 342, face: laugh ? -1 : 1, near: laugh ? [16, -50] : [8, -42], sing: t > 5.8 ? 0.6 * during(t, 5.8, 8.6) : 0, smile: laugh ? 0.9 : -0.1, nod: t < 5 ? -0.1 : 0, t });
-      person(ctx, { ...LOOKS.kogaOld, side: true, stoop: 0.4, x: -40, y: 238, h: 368, face: t > 6.6 ? -1 : 1, near: [10, -44], far: t > 1.6 && t < 4.6 ? [8, -90] : undefined, nod: t < 5 ? -0.32 : 0, sing: talk(t, 2.6, 3.8, 6), smile: t > 6.8 ? 1 : 0.2, t });
+      const fold = during(t, 5.6, 9.4, 0.5); const c = trip(t, [7, 8], [-40, -84], 368, LEG);
+      person(ctx, { ...LOOKS.rin, side: true, x: -390, y: 240, h: 350, face: 1, rise: 1 - fold * 0.9, near: fold > 0.2 ? [15, -16 - Math.abs(Math.sin(t * 9)) * 16] : laugh ? [12, -84] : [8, -42], far: fold > 0.2 ? [6, -34] : undefined, lean: fold * 0.3 + s * 0.012, sing: laugh ? 0.85 : 0, smile: laugh ? 1 : 0, shut: fold, nod: laugh ? -0.12 : 0, t });
+      person(ctx, { ...LOOKS.old, side: true, x: -250, y: 242, h: 342, face: 1, near: laugh ? [10, -48] : [8, -42], far: laugh ? [-16, -50] : undefined, lean: laugh ? -0.2 * during(t, 5.2, 6.8, 0.4) + 0.4 * during(t, 7, 9.2, 0.4) + s * 0.01 : 0, sing: t > 5.4 ? 0.7 * during(t, 5.4, 9) : 0, shut: during(t, 5.6, 9), smile: laugh ? 0.9 : -0.1, nod: t < 5 ? -0.1 : -0.1 * during(t, 5.2, 6.8, 0.4), t });
+      person(ctx, { ...LOOKS.kogaOld, side: true, stoop: 0.4, x: t > 7 ? c.x : -40, walk: t > 7 ? c.walk : undefined, going: t > 7 ? c.going : 0, y: 238, h: 368, face: t > 6.4 ? -1 : 1, near: t < 1.2 ? [10, -44] : t < 5 ? reach(t, 1.2, 1.8, [10, -44], [25, -98 + Math.sin(t * 5) * 3]) : t > 8 ? [20, -58] : [10, -44], far: t > 1 && t < 4.8 ? [2, -90] : t > 6.4 ? [17, -56] : undefined, nod: t < 5 ? -0.34 : 0, sing: talk(t, 2.6, 3.8, 6), smile: t > 6.8 ? 1 : 0.2, t });
     },
   },
   {
@@ -240,6 +249,8 @@ const shots: Shot[] = [
   },
 ];
 
+/** From the bowl to the mouth, twice a second, once mother has asked. */
+const bite = (t: number): Pt => { const k = t > 2.6 ? Math.max(0, Math.sin(t * 7)) : 0; return [lerp(18, 11, k), lerp(-29, -45, k)]; };
 /** The boat of `boat`: away over the river and round to the left, again and again. */
 function turning(t: number): { x: number; y: number; s: number; way: 1 | -1; lean: number } { const q = Math.max(0, t - 1) * 1.15 - 1.1; const x = 40 + Math.sin(q) * 270; const y = 118 - Math.cos(q) * -34; return { x, y, s: 0.84 + (y - 84) / 340, way: Math.cos(q) >= 0 ? 1 : -1, lean: Math.cos(q) * 0.06 }; }
 

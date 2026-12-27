@@ -2,7 +2,7 @@ import { firstOf, said } from './diary.js';
 import { ALIVE, nameOf } from './alive.js';
 import { ink, press, strokeOf } from './brush.js';
 import { FUDE, PAPER, RED, along, arrows, bands, brush, canvasOf, crow, dart, dog, finger, ground, kite, line, person, seal, sheetOf, sky, wind, word } from './draw.js';
-import { BEAT, BOX, DAYS, DT, INK, WORKS, alike, dayOf, frame as fitIn, handAt, letter, oddities, onLine, place, readOut, rng, shape, slip, stepLetter, windAt } from './logic.js';
+import { BEAT, BOX, DAYS, DT, HALF, INK, WORKS, alike, dayOf, frame as fitIn, handAt, letter, oddities, onLine, place, readOut, rng, shape, slip, stepLetter, windAt } from './logic.js';
 import { STRINGS, hush, pluck, sfx, sound, weather } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -129,7 +129,7 @@ function open(i, seed = Math.floor(Math.random() * 1e6) + 1) {
   bandNow = null;
   app.dataset.screen = 'play';
   app.classList.remove('live');
-  $('where').textContent = `${D.name}${D.wind > 1.2 ? '・強い風' : ''}`;
+  $('where').textContent = `${D.name}${D.wind > 1.2 ? '・強い風' : D.half ? '・はじめだけ' : ''}`;
   spell();
   layout();
   bird = { x: BOX * 0.7, y: 20, vx: 0, vy: 0 };
@@ -228,8 +228,10 @@ function sampleInk() {
   red.c.clearRect(0, 0, V.w, V.h);
   L.traced = 0;
 }
+/** 「とちゅうまで」の日は、お手本をここまでしか見せない（書き終わって直す所があるときは、ぜんぶ）。 */
+const shownTo = () => (D.half && phase !== 'read' ? HALF : 1);
 function trace(u) {
-  const to = Math.min(L.model.length, Math.ceil(L.model.length * u));
+  const to = Math.min(L.model.length, Math.ceil(L.model.length * Math.min(u, shownTo())));
   if (to <= L.traced) return;
   ink(red.c, L.model, box, V.s, { from: L.traced, to, color: RED, dry: false, seed: 3 });
   L.traced = to;
@@ -299,6 +301,7 @@ function land() {
   strokes[n] = thin(dots);
   F = fitIn(D.work, strokes);
   setPhase('read');
+  if (D.half) trace(1);
   cheer = good ? 1 : 0.35;
   sfx.read(good);
   if (score >= 85) sfx.hana();
@@ -512,6 +515,7 @@ function toReady() {
   setPhase('ready');
   if (KIDS) say('さわって、うえと したに');
   else if (n === 1 && !day(D.i).tries && D.i === 0) say('白い風は右へ、青い風は左へ');
+  else if (D.half && n === 0) say('お手本は、はじめだけ。のこりはじぶんで');
   else if (D.fade && n === 0) say('お手本は飛びだすと消える');
 }
 
@@ -754,7 +758,7 @@ function way(c) {
   const run = phase === 'ready' ? (clock * 46) % 46 : 0;
   let went = 0;
   let next = 30 + run;
-  const upto = phase === 'ready' || phase === 'fly' ? p.length : L.traced;
+  const upto = phase === 'ready' || phase === 'fly' ? p.length * shownTo() : L.traced;
   for (let i = 1; i < upto - 4; i++) {
     went += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
     if (went < next) continue;
@@ -762,6 +766,19 @@ function way(c) {
     const q = p[Math.min(p.length - 1, i + 3)];
     const o = p[Math.max(0, i - 3)];
     along(c, ...box(p[i][0], p[i][1]), Math.atan2(-(q[1] - o[1]), q[0] - o[0]), s);
+  }
+  // つづきは自分で。着く所だけ、丸で
+  if (shownTo() < 1) {
+    const [ex, ey] = box(...p[p.length - 1]);
+    c.setLineDash([5 * s, 5 * s]);
+    for (const [color, w] of [['#ffffff', 7], [RED, 3.6]]) {
+      c.beginPath();
+      c.arc(ex, ey, 15 * s, 0, 7);
+      c.strokeStyle = color;
+      c.lineWidth = w * s;
+      c.stroke();
+    }
+    c.setLineDash([]);
   }
   const [x, y] = box(...p[0]);
   c.beginPath();
@@ -1048,7 +1065,7 @@ function help() {
   sheet(`<h2 id="cardTitle">遊び方</h2>
     <canvas id="how" width="680" height="300" aria-hidden="true"></canvas>
     <p class="note">指を上と下に動かすと、たこも動きます。横には動かせません。<b>白い風は右へ、青い風は左へ</b>。高さをえらんで、風にのせて字を書きます。</p>
-    <p class="note">書いた字がぜんぶで1つの絵になります。5つ書くと、風が強くなります。</p>
+    <p class="note">書いた字がぜんぶで1つの絵になります。5つ書くと、お手本がはじめだけになります。</p>
     <p class="note">キーは ↑ と ↓。M で音。</p>
     <button class="btn" data-do="ok">とじる</button>`, 'paper');
   const c = $('how').getContext('2d');

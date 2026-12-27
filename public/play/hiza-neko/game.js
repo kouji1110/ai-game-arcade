@@ -45,6 +45,7 @@ let clock = 0;
 let since = 0;
 let words = [];
 let stuck = false; // コードの引っかかりを、もう言った
+let hooked = false; // いま、その案内を出している
 let near = false; // ほしい物が、手のとどく所に来た
 let wet = [];
 let short = 0;
@@ -66,7 +67,7 @@ function begin(i, small = kitten) {
   g = open(STAGES[i], kitten ? KITTEN : 1);
   since = short = far = left = stirred = 0;
   shots = [];
-  stuck = false;
+  stuck = hooked = false;
   near = atHand(g);
   backs = 0;
   words = [];
@@ -191,6 +192,8 @@ const WHY = {
   robobump: 'そうじ機がぶつかった。',
   pet: 'なですぎた。',
 };
+/** 取れたときも、いちばん起きかけたわけを短く。 */
+const CAUSE = { lean: 'かたむいたひざ', jolt: 'あらい引きかた', fast: 'あらい引きかた', ring: '鈴', clang: 'かんの音', bump: '当たった物', heavy: '重い物', robo: 'そうじ機', robobump: 'そうじ機', pet: 'なですぎ' };
 function ended() {
   FirstHand.hide();
   lift(g);
@@ -208,7 +211,7 @@ function ended() {
     write(`arcade:record:${SLUG}`, { label: k ? `子ねこも乗せて ${k}つ取れた` : n === STAGES.length ? '8つとも取れた' : `8つのうち ${n}つ取れた`, updatedAt: Date.now() });
     sfx.got();
     $('endTitle').textContent = s.cat ? '立てた。' : '取れた。';
-    $('endLine').textContent = `${s.got}\nねこは${sleepOf(g.most)}。${backs ? `\nもどした ${backs}回。` : ''}`;
+    $('endLine').textContent = `${s.got}\nねこは${sleepOf(g.most)}。${g.most >= 0.25 && CAUSE[g.mostBy] ? `\n${CAUSE[g.mostBy]}のせい。` : backs ? `\nもどした ${backs}回。` : ''}`;
   } else {
     tries++;
     if (g.over === 'awake') sfx.meow();
@@ -304,7 +307,11 @@ function frame(now) {
     if (taught && taught(g)) teach();
     if (!stuck && caught(g).length) {
       stuck = true;
+      hooked = true;
       tell('コードが植木に引っかかった。横へずらして引く。');
+    } else if (hooked && !near && g.hold?.cord !== undefined && !caught(g).length) {
+      hooked = false;
+      tell('もう引っかかっていない。そのまま引く。');
     }
     // 手のとどく所まで来たら、1回だけ言う（引く物がまだあると思って、戻してしまう人がいた）
     if (!near && atHand(g)) {
@@ -323,7 +330,7 @@ function frame(now) {
     if (up > 0.1 && clock > twitchAt) {
       twitchAt = clock + 1;
       const k = catOf(g);
-      words.push({ x: k.x, y: k.y - 34, text: g.lean > 0.05 && g.hold && !g.hold.id ? 'ひざが かたむく' : 'ぴくっ', t: 0, loud: g.stir > 0.5 });
+      words.push({ x: k.x, y: k.y - 34, text: g.lean > 0.05 && g.hold && !g.hold.id ? 'ひざが かたむく' : g.by === 'jolt' ? '引きかたが あらい' : 'ぴくっ', t: 0, loud: g.stir > 0.5 });
     }
     stirred = g.stir;
   }
@@ -543,7 +550,7 @@ $('goHelp').onclick = () =>
   card(`<h2 id="cardTitle">遊び方</h2><ul>
     <li>ひざのねこを起こさずに赤い点線の物を手もとまで引きよせます。</li>
     <li>布や紙を引くと、上の物もいっしょに動きます。さっと引きぬくと、上の物は残ります。</li>
-    <li>重い物を急に引く、音を鳴らす、点線のぎりぎりまで手をのばす。どれもねこが起きかけます。</li>
+    <li>重い物を急に引く、音を鳴らす、赤いところまで手をのばす。どれもねこが起きかけます。</li>
     <li>ねこをなでると、また眠ります。なですぎると、おこります。</li>
     <li class="keys">キーボードは矢印で手を動かし、スペースを押しているあいだ、つかみます。Shift でゆっくり、Z でさっと。</li>
   </ul><button class="btn" data-close>とじる</button>`);

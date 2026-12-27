@@ -498,6 +498,17 @@ export function scene(c, g, ui) {
   const all = [...g.fixed.map((q) => ({ ...q, a: 0, z: 50 })), ...g.things.filter((q) => q !== held)].sort((a, b) => (a.flat ? 0 : 1) - (b.flat ? 0 : 1) || a.z - b.z);
   // どこまでとどくか
   if (!away && !g.over) {
+    // その内がわの帯では、体がのびて、ひざがかたむく（失敗するまで分からなかった）
+    c.save();
+    c.beginPath();
+    c.rect(8, 8, W - 16, H - 10);
+    c.clip();
+    c.beginPath();
+    c.arc(SEAT.x, SEAT.y, (ARM + LEAN) / 2 + ui.far, 0, TAU);
+    c.lineWidth = LEAN - ARM;
+    c.strokeStyle = `rgba(194,42,28,${0.13 + Math.min(1, g.lean * 3) * 0.24})`;
+    c.stroke();
+    c.restore();
     c.save();
     c.setLineDash([2, 9]);
     c.lineCap = 'round';

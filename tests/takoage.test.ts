@@ -221,11 +221,12 @@ describe('the finished picture', () => {
 });
 
 describe('the days', () => {
-  it('bring five pictures, then stronger winds, then samples that fade', () => {
+  it('bring five pictures, then half of each sample, then samples that fade, then stronger winds', () => {
     const days = Array.from({ length: DAYS }, (_, i) => dayOf(i));
     expect(new Set(days.slice(0, 5).map((d) => d.work.id)).size).toBe(5);
     expect(days[0]!.wind).toBe(1);
-    expect(days[5]!.wind).toBeGreaterThan(1.2);
+    expect(days.map((d) => d.half)).toEqual(days.map((_, i) => i >= 5 && i < 10));
+    expect(days[15]!.wind).toBeGreaterThan(1.2);
     expect(days[5]!.fade).toBe(false);
     expect(days[10]!.fade).toBe(true);
     expect(new Set(days.map((d) => d.name)).size).toBe(DAYS);

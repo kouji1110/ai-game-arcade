@@ -156,13 +156,15 @@ export function frame(work, strokes) {
   return { k, dx: 150 - ((x0 + x1) / 2) * k, dy: -y0 * k };
 }
 
-const SPEEDS = [1, 1.35, 1.1, 1.5];
+const SPEEDS = [1, 1.12, 1.1, 1.5];
+/** 「お手本は、とちゅうまで」の日に、書いてある所（長さの割合）。 */
+export const HALF = 0.5;
 const KANJI = ['元日', '二日', '三日', '四日', '五日', '六日', '七日', '八日', '九日', '十日', '十一日', '十二日', '十三日', '十四日', '十五日', '十六日', '十七日', '十八日', '十九日', '二十日'];
 export const DAYS = KANJI.length;
-/** 0番は元日。5つの題がひとまわりするたびに、風が強く、お手本が消えやすくなる。 */
+/** 0番は元日。5つの題がひとまわりするたびに、お手本が半分だけになり、飛びだすと消え、さいごは風も強くなる。 */
 export function dayOf(i) {
   const lap = Math.min(3, Math.floor(i / WORKS.length));
-  return { i, name: KANJI[i], work: WORKS[i % WORKS.length], wind: SPEEDS[lap], fade: lap >= 2, lap };
+  return { i, name: KANJI[i], work: WORKS[i % WORKS.length], wind: SPEEDS[lap], half: lap === 1, fade: lap >= 2, lap };
 }
 /** その日、その回の風の強さ（毎回、少しちがう）。 */
 export function rng(seed) {
