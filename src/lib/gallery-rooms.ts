@@ -31,7 +31,10 @@ const PLACES: Room = {
       { id: 'shiranai-teiryujo', ratio: 4 / 3, who: 'yakin', says: '夜勤明けです。ここで待たせてください。', phone: 'wide' },
       { id: 'yakan-kara', ratio: 4 / 3, who: 'okami', says: 'お湯、わいてますよ。', phone: 'wide' },
     ] },
-    { wide: 238, works: [{ id: 'furitsumoru', ratio: 3 / 4, who: 'yukidaruma', says: '雪のことなら、わたしに聞いて。', phone: 'tall' }] },
+    { wide: 238, works: [
+      { id: 'furitsumoru', ratio: 3 / 4, who: 'yukidaruma', says: '雪のことなら、わたしに聞いて。', phone: 'tall' },
+      { id: 'domino', ratio: 4 / 3, who: 'yakin', says: 'さわってないのに、倒れていくんです。', phone: 'wide' },
+    ] },
     { wide: 238, works: [
       { id: 'mumeito-sokuryozu', ratio: 4 / 3, who: 'sokuryo', says: 'この島、測りに行きたいなあ。' },
       { id: 'toji-no-kage', ratio: 4 / 3, who: 'kansoku', says: '影の長さ、合っています。' },

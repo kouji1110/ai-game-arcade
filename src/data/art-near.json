@@ -27,5 +27,6 @@
   "yuki-no-michi": {"seed": 1226, "x": 0.42, "y": 0.43, "side": 0.5},
   "awase-kagami": {"seed": 10, "x": 0.43, "y": 0.4, "side": 0.5, "at": 30, "still": true},
   "yakan-kara": {"seed": 7, "x": 0.52, "y": 0.62, "side": 0.6, "at": "heya.0.420", "still": true},
-  "machi-1440": {"seed": 1443, "x": 0.5, "y": 0.31, "side": 0.72, "still": true}
+  "machi-1440": {"seed": 1443, "x": 0.5, "y": 0.31, "side": 0.72, "still": true},
+  "domino": {"seed": 12, "x": 0.5, "y": 0.55, "side": 0.54, "at": "2026-12-28T00:23:00", "still": true}
 }

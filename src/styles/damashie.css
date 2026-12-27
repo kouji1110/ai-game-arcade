@@ -45,6 +45,13 @@
   --ph: 1;
 }
 
+/* Its first phrase is nine letters long: at the usual size the column beside the picture cut 「かざぐるまは」 in two. */
+@media (min-width: 641px) {
+  .dm[data-dm='kazaguruma'] .dm-side h1 {
+    font-size: var(--fs-2xl);
+  }
+}
+
 .dm-pic {
   position: relative;
   align-self: center;

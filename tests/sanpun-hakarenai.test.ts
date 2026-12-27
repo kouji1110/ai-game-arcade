@@ -51,6 +51,29 @@ describe('3分が、はかれない', () => {
     expect(cold(s, lv)).toBe(true);
     expect(touch(s, 0, lv).s).toBe(s);
   });
+  it('sometimes asks for two dishes together after the first 「もう1品」, and they can be done', () => {
+    let two = 0;
+    for (let n = 1; n < 200; n++) {
+      expect((extra(n, solve) as any).dishes).toHaveLength(1);
+      const lv = extra(n, solve, true) as any;
+      if (lv.dishes.length === 1) continue;
+      two++;
+      expect(lv.together).toBe(true);
+      const r = solve(lv)!;
+      expect(r.time).toBe(lv.best);
+      expect(r.waits).toBeGreaterThanOrEqual(3);
+      expect(r.waits).toBeLessThanOrEqual(5);
+      // ヒントのとおりに1つずつ押しても、最後まで行ける
+      let s = fresh(lv);
+      for (let k = 0; k < 60 && !done(s); k++) {
+        const [kind, i] = solve(lv, s, 34)!.path[0] as [string, number];
+        s = kind === 'flip' ? flip(s, i) : kind === 'wait' ? pass(s, until(s)) : touch(s, i, lv).s;
+      }
+      expect(done(s)).toBe(true);
+    }
+    expect(two / 199).toBeGreaterThan(0.23);
+    expect(two / 199).toBeLessThan(0.43);
+  });
   it('never makes an order that cannot be done, or is plain to see', () => {
     for (let n = 1; n < 120; n++) {
       const lv = extra(n, solve) as any;

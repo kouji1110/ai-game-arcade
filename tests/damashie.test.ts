@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { BALL, DARK, DRAW, PAN_FILE, ROAD, onRoad } from '../src/lib/damashie/draw';
 import { OFF, SIGN, STRINGS } from '../src/lib/damashie/tako';
 import { GRID, coveredAt, slidAt, still } from '../src/lib/damashie/kame';
+import { BLADES, WHEELS, still as stall } from '../src/lib/damashie/kazaguruma';
 import { TOU, rightAt } from '../src/lib/damashie/tou';
 import { MARI, mariAt, stripesAt } from '../src/lib/damashie/mari';
 import { TRICKS, damashiePath, trickOf } from '../src/lib/damashie/list';
@@ -59,6 +60,22 @@ describe('だまし絵', () => {
     expect(a[1]!.x - a[0]!.x).toBe(GRID.slit * GRID.n);
     expect([coveredAt(0), coveredAt(1)]).toEqual([750, 0]);
     expect(bars(1).length).toBeGreaterThan(39);
+  });
+  it('turns every pinwheel by cutting turned poses into strips, two of them the other way round', () => {
+    expect(stall).toHaveLength(1);
+    const turns: number[] = [];
+    const c = new Proxy({} as Record<string, unknown>, { get: (o, key: string) => (key === 'rotate' ? (a: number) => turns.push(a) : (o[key] ?? (() => undefined))), set: () => true });
+    stall(c as unknown as CanvasRenderingContext2D);
+    // Each wheel is turned once to its pose, then once for every blade.
+    const at = turns.filter((_, i) => i % (BLADES + 1) === 0);
+    expect(at).toHaveLength(GRID.n * WHEELS.length);
+    const step = (Math.PI * 2) / BLADES / GRID.n;
+    WHEELS.forEach((w, i) => {
+      for (let f = 1; f < GRID.n; f++) expect(at[f * WHEELS.length + i]! - at[(f - 1) * WHEELS.length + i]!).toBeCloseTo(w.way * step);
+    });
+    expect(WHEELS.filter((w) => w.way < 0)).toHaveLength(2);
+    const bars = (slug: string) => { const { c: p, fills } = paper(); DRAW[slug]!(p, 0, 0.3); return fills.filter((f) => f.color === '#141a1c' && f.h === 750); };
+    expect(bars('kazaguruma')).toEqual(bars('kame'));
   });
   it('runs the string of the boy straight to the red kite, and hides where the other one begins', () => {
     const { red, blue } = STRINGS;

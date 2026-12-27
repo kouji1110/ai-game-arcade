@@ -36,24 +36,31 @@ export const FROM = {
   4: '亀の湯温泉', 5: 'とうふ岬', 7: '霧ヶ沼', 8: '鬼の昼寝岩', 9: '下り坂神社', 11: 'さいはて灯台', 0: '？',
 };
 
-/** 「もう1品」: 種の数から、毎回ちがう注文を作る。waits が 3〜5 のものだけ */
+/** 「もう1品」: 種の数から、毎回ちがう注文を作る。waits が 3〜5 のものだけ
+    again = 「もう1品」のあとの「もう1品」。そのときだけ、3回に1回くらい、2品をいっしょに出す注文になる */
 export const EXTRA = [['なべのしめ', 'pot'], ['ゆでたまご', 'pot'], ['おでん', 'pot'], ['おしるこ', 'pot'], ['紅茶', 'tea'], ['カップめん', 'cup'], ['甘酒', 'pot'], ['かぼちゃ', 'pot']];
 const SETS = [[4, 7], [5, 7], [5, 8], [4, 9], [4, 11], [7, 11], [5, 11], [[4, 7]], [[5, 8]], [[4, 7], 5], [[4, 9], 5]];
-export function extra(seed, solve) {
+export function extra(seed, solve, again = false) {
   let a = (seed * 2654435761) >>> 0;
   const r = (n) => {
     a = (Math.imul(a ^ (a >>> 15), 2246822519) + 0x9e3779b9) >>> 0;
     return (a >>> 8) % n;
   };
-  for (;;) {
-    const glasses = SETS[r(SETS.length)];
+  const two = again && r(3) === 0;
+  const order = (hot) => {
     const [name, kind] = EXTRA[r(EXTRA.length)];
     const min = 1 + r(15);
-    const d = kind === 'cup' ? cup(min) : pot(name, min, { ...(kind === 'tea' ? { kind, put: 'お湯を入れる', take: 'つぐ' } : {}), hot: r(4) === 0 });
-    if (glasses.flat().includes(min)) continue;
-    const lv = { who: ['jii', 'itoko', 'chichi', 'haha', 'imouto', 'baa'][r(6)], glasses, dishes: [d], extra: true };
+    return kind === 'cup' ? cup(min) : pot(name, min, { ...(kind === 'tea' ? { kind, put: 'お湯を入れる', take: 'つぐ' } : {}), hot: hot && r(4) === 0 });
+  };
+  for (;;) {
+    const glasses = SETS[r(SETS.length)];
+    const dishes = two ? [order(false), order(false)] : [order(true)];
+    const [d, e] = dishes;
+    if (dishes.some((x) => glasses.flat().includes(x.min))) continue;
+    if (e && (e.name === d.name || e.min === d.min)) continue;
+    const lv = { who: ['jii', 'itoko', 'chichi', 'haha', 'imouto', 'baa'][r(6)], glasses, dishes, extra: true, ...(e && { together: true }) };
     const ans = solve(lv, undefined, 24);
     if (!ans || ans.waits < 3 || ans.waits > 5) continue;
-    return { ...lv, best: ans.time, say: d.hot ? `${name}、もう火にかけてあるんだ。いまから${min}分で。` : `ねむれない。${name}を${min}分でたのむ。`, ok: 'ありがとう。もう1品、いける？' };
+    return { ...lv, best: ans.time, say: d.hot ? `${d.name}、もう火にかけてあるんだ。いまから${d.min}分で。` : e ? `${d.name}を${d.min}分、${e.name}を${e.min}分。2つ、いっしょにね。` : `ねむれない。${d.name}を${d.min}分でたのむ。`, ok: 'ありがとう。もう1品、いける？' };
   }
 }

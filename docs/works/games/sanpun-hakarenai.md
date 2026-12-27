@@ -8,3 +8,4 @@
 - **People are drawn by light from below**: dark hair and clothes, a dim face, and only chin, cheekbones, the tip of the nose bright. Without the dim oval the first drawing looked like masks.
 - `best` in an order is what `solve` finds; the place in `LEVELS` is the number of the record, so add at the end only (the final countdown would then move: put new ones into `extra` instead).
 - Letters: headings, buttons, names of dishes (`kitchenLoud` in `game-letters.mjs`).
+- 「もう1品」 after a 「もう1品」 is, one time in three, two dishes that come out together (`extra(seed, solve, true)`); the first one after entering the mode is always one dish. Never two of the same minutes, never one with waits under 3 (both boiled at one turn).

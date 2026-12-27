@@ -233,7 +233,7 @@ function hint() {
   if (busy || stuck) return;
   calm();
   if (lv.quiz) return say(s.time ? 'どちらが先に落ちるかで、くらべられます。？が落ちたときに5分を返すと……？' : 'まず、3つともいっしょに返してみましょう。');
-  const r = cold(s, lv) ? null : solve(lv, s, 34);
+  const r = solve(lv, s, 34); // 2つのうち1つを出したあとも、もう1つがちょうどなら出せる
   if (!r) {
     $('undo').classList.add('is-hint');
     return say('ここからだと、ちょうどになりません。いくつかもどしてみてください。');
@@ -305,10 +305,11 @@ function win() {
     : `<h2 id="cardTitle">${lv.quiz ? '当たり！' : `ちょうど${lv.dishes.length > 1 ? '、いっしょ' : `${d.min}分`}！`}</h2><p>${lv.ok}</p>`;
   setTimeout(() => {
     busy = false;
-    if (app.dataset.screen === 'play') card(`${words}${lv.quiz ? '' : chart()}<p>${how}</p><div class="row">${buttons}</div>`, { again: () => (shut(), start()), list, next: () => (last || lv.extra ? more() : open(at + 1)) });
+    if (app.dataset.screen === 'play') card(`${words}${lv.quiz ? '' : chart()}<p>${how}</p><div class="row">${buttons}</div>`, { again: () => (shut(), start()), list, next: () => (last || lv.extra ? more(!!lv.extra) : open(at + 1)) });
   }, still ? 300 : last ? 1800 : 900);
 }
-const more = () => open(-1, extra(1 + Math.floor(Math.random() * 1e6), solve));
+/** again = 「もう1品」を出したあとの、次の「もう1品」 */
+const more = (again = false) => open(-1, extra(1 + Math.floor(Math.random() * 1e6), solve, again));
 function know() {
   if (busy) return;
   card(`<h2 id="cardTitle">この砂時計は、何分？</h2><div class="pad">${[3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => `<button data-do="say" data-n="${n}">${n}</button>`).join('')}</div><div class="row"><button data-do="shut">まだはかる</button></div>`, {
@@ -325,7 +326,7 @@ function know() {
 }
 function list() {
   const n = next();
-  card(`<h2 id="cardTitle">だれのたのみ？</h2><div class="pick">${LEVELS.map((l, i) => `<button data-do="go" data-n="${i}" class="${kept.done[i] ? 'is-done' : ''}"><b>${i + 1} ${l.quiz ? 'これ、何分の？' : l.dishes.map((d) => d.name).join('・')}</b>${kept.done[i] === 2 ? (l.quiz ? '1回で当てた' : 'いちばん早くできた') : kept.done[i] ? 'できた' : i === n ? '次はここ' : '　'}</button>`).join('')}</div><div class="row"><button data-do="more">もう1品（毎回ちがう）</button><button data-do="shut">とじる</button></div>`, { go: (b) => open(Number(b.dataset.n)), more, shut });
+  card(`<h2 id="cardTitle">だれのたのみ？</h2><div class="pick">${LEVELS.map((l, i) => `<button data-do="go" data-n="${i}" class="${kept.done[i] ? 'is-done' : ''}"><b>${i + 1} ${l.quiz ? 'これ、何分の？' : l.dishes.map((d) => d.name).join('・')}</b>${kept.done[i] === 2 ? (l.quiz ? '1回で当てた' : 'いちばん早くできた') : kept.done[i] ? 'できた' : i === n ? '次はここ' : '　'}</button>`).join('')}</div><div class="row"><button data-do="more">もう1品（毎回ちがう）</button><button data-do="shut">とじる</button></div>`, { go: (b) => open(Number(b.dataset.n)), more: () => more(), shut });
 }
 function title() {
   app.dataset.screen = 'title';
@@ -345,7 +346,7 @@ const mute = () => {
 const swap = () => ((kept.mute = !kept.mute), keep(), mute());
 
 $('go').addEventListener('click', () => (next() < 0 ? more() : open(next())));
-$('goMore').addEventListener('click', more);
+$('goMore').addEventListener('click', () => more());
 $('goList').addEventListener('click', list);
 $('titleSound').addEventListener('click', swap);
 $('sound').addEventListener('click', swap);

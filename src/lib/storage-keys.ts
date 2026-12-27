@@ -32,6 +32,8 @@ export const FAV_KEY = 'aga-favs';
 export const PLAYED_KEY = 'aga-played';
 /** Which of 「変なのを1つだけ」 were opened from the home page, so that none comes twice before all have (src/lib/hen.ts). */
 export const HEN_KEY = 'aga-hen';
+/** The domino somebody chose in 「年が明けるまで倒れるドミノ」 (public/art/domino/). */
+export const DOMINO_KEY = 'aga-domino';
 export const TANPEN_KEY = 'aga-tanpen';
 /** The years of lives read that belong to 「あなただけが知っていること」. */
 export const KNOWN_KEY = 'aga-shitteiru';
