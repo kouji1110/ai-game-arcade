@@ -332,3 +332,46 @@ export function reviewWord(ps, r) {
   if (by >= 150) word += r.luck > 0 ? `それでも当たった日があり、運で${by}点ほど得をしました。` : `しるしとは反対の天気になった日があり、運で${by}点ほど損をしました。`;
   return word;
 }
+
+/** 覚え帳に残す、しるしごとの並びの長さ（新しい順ではなく、見た順）。 */
+export const NOTE_KEEP = 24;
+
+/**
+ * 空の覚え帳: しるしを見た夕方の、あくる朝の天気。{ 'baro:0': [見た回数, 降った回数, '1101'] }（1が雨、0が晴れ）。
+ * こわれた値と、もうないしるしは捨てる。
+ */
+export function cleanNotes(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object') return out;
+  for (const sign of SIGNS)
+    sign.states.forEach((_, s) => {
+      const v = raw[`${sign.id}:${s}`];
+      if (!Array.isArray(v) || !/^[01]+$/.test(v[2])) return;
+      const n = Math.max(v[2].length, Math.min(100000, v[0] | 0));
+      const wet = [...v[2]].filter((c) => c === '1').length;
+      const dry = v[2].length - wet;
+      out[`${sign.id}:${s}`] = [n, Math.max(wet, Math.min(n - dry, v[1] | 0)), v[2].slice(-NOTE_KEEP)];
+    });
+  return out;
+}
+
+export function addNotes(notes, obs, rained) {
+  const h = cleanNotes(notes);
+  for (const o of obs) {
+    const k = `${o.id}:${o.s}`;
+    const [n, wet, last] = h[k] ?? [0, 0, ''];
+    h[k] = [n + 1, wet + (rained ? 1 : 0), (last + (rained ? 1 : 0)).slice(-NOTE_KEEP)];
+  }
+  return h;
+}
+
+/** 覚え帳の1行ずつ。まだ見ていないしるしも、n が0のまま入っている。 */
+export function noteRows(notes) {
+  const h = cleanNotes(notes);
+  return SIGNS.flatMap((sign) =>
+    sign.states.map((st, s) => {
+      const [n, wet, last] = h[`${sign.id}:${s}`] ?? [0, 0, ''];
+      return { id: sign.id, s, name: sign.name, text: st.text, n, wet, last };
+    }),
+  );
+}

@@ -78,16 +78,35 @@ export const PEOPLE = [
   },
 ];
 
-export const carries = (person, p) => p >= person.at;
-export const umbrellas = (p) => PEOPLE.filter((x) => carries(x, p)).length;
+/** 放送が2日続けて外れると、当たるまで放送を信じない人。そのあいだは、何%でも傘を持つ。 */
+export const DOUBTER = PEOPLE.find((x) => x.name === '松じい');
+/** 言った側と反対の天気。50%は、当たりでも外れでもない。 */
+const missed = (p, rained) => (rained ? p < 50 : p > 50);
+/** ここまでの放送のあと、松じいは疑っているか。 */
+export function doubts(ps, days) {
+  let run = 0;
+  ps.forEach((p, i) => {
+    if (p !== 50) run = missed(p, days[i].rained) ? run + 1 : 0;
+  });
+  return run >= 2;
+}
+
+export const carries = (person, p, doubt = false) => p >= person.at || (doubt && person === DOUBTER);
+export const umbrellas = (p, doubt = false) => PEOPLE.filter((x) => carries(x, p, doubt)).length;
 
 /** その朝にひとこと言う人。いつも、傘を持つか持たないかの境めにいた人（10%ちがえば、反対だった）。 */
 export function speaker(p, rained) {
   return PEOPLE.find((x) => x.at === (rained ? p + 10 : p)) ?? null;
 }
+/** 松じいの気持ちが変わった朝の言葉。was: 夕方に疑っていたか、is: 朝の答えのあと。変わらなければ空。 */
+export function turnOf(was, is) {
+  if (was === is) return '';
+  return is ? '「2日続けて外れたな。もう信じん。当たるまで、毎日傘を持つ」と、松じい。' : '「当たったな。よし、また信じる」と、松じい。';
+}
 /** nth: この回で、同じ人が同じことを言うのが何度めか（0から）。 */
-export function voiceOf(p, rained, nth = 0) {
+export function voiceOf(p, rained, nth = 0, doubt = false) {
   const s = speaker(p, rained);
+  if (doubt && rained && s === DOUBTER) return '「信じないで持ってきて、正解じゃった」と、松じい。';
   if (!s) return rained ? '10人とも傘の中です。カメの部長まで、さしています。' : 'だれも傘を持たず、だれもぬれませんでした。';
   const list = rained ? s.wet : s.vain;
   return list[nth % list.length];
@@ -98,8 +117,9 @@ export function tally(ps, days) {
   return PEOPLE.map((x) => {
     const r = { name: x.name, wet: 0, vain: 0 };
     ps.forEach((p, i) => {
-      if (days[i].rained && !carries(x, p)) r.wet++;
-      if (!days[i].rained && carries(x, p)) r.vain++;
+      const has = carries(x, p, doubts(ps.slice(0, i), days));
+      if (days[i].rained && !has) r.wet++;
+      if (!days[i].rained && has) r.vain++;
     });
     return r;
   });

@@ -1,57 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { rng } from '../public/play/jutai-wo-kesu/sim.js';
-import { ROADS, better, createUe, over, playUe, ring, stepUe, tail, won, worth } from '../public/play/jutai-wo-kesu/ue.js';
-
-/** Sees an animal step out, and `late` seconds later rings the car so many behind the red. */
-function reader(road: any, behind: number, late: number, only = false) {
-  const run: any = createUe(road);
-  const due: number[] = [];
-  while (!over(run)) {
-    stepUe(run);
-    for (const e of run.events) if (e.type === 'cross' && !(only && e.a.for > road.keep)) due.splice(0, 1, run.t + late);
-    if (due.length && run.t >= due[0]) {
-      due.shift();
-      if (run.red) {
-        // Whoever looks for a car takes a car: neither the lorry nor the ambulance.
-        const no = Math.min(tail(run) + behind, road.cars - 1);
-        ring(run, run.cars[no].lorry || run.cars[no].keep ? no - 1 : no);
-      }
-    }
-  }
-  return run;
-}
+import { ROADS, WEEK, better, createUe, over, playUe, ring, stepUe, tail, won, worth } from '../public/play/jutai-wo-kesu/ue.js';
+import { NIGHTS, nightOf } from '../public/play/jutai-wo-kesu/ue-days.js';
+import { fair, lorry, lucky, reader } from '../scripts/lib/jutai-fair.mjs';
 
 describe('渋滞を消す1台: 上から消す', () => {
   it.each(ROADS.slice(0, 5).map((r: any, i: number) => [i + 1, r]))('night %i: looking wins, nobody ringing and ringing blindly do not', (_n, road: any) => {
     expect(playUe(road).stood).toBeGreaterThan(road.most + 6);
     const wins = [4, 5, 6].flatMap((b) => [1.5, 3].map((l) => reader(road, b, l).stood <= road.most));
     expect(wins.filter(Boolean).length).toBeGreaterThanOrEqual(road === ROADS[4] ? 4 : 5); // the last night forgives less
-    let lucky = 0;
-    for (let k = 1; k <= 20; k++) {
-      const r = rng(k * 7919);
-      const calls = Array.from({ length: road.calls }, () => [Math.floor((4 + r() * 50) * 30), 2 + Math.floor(r() * 28)]).sort((a, b) => a[0] - b[0]);
-      if (playUe(road, calls).stood <= road.most) lucky++;
-    }
-    expect(lucky).toBeLessThanOrEqual(6);
+    expect(lucky(road)).toBeLessThanOrEqual(6);
   });
 
-  /** Rings the next lorry as soon as the red is `behind` cars before it; reds behind the ambulance are left alone. */
-  function lorry(road: any, behind: number) {
-    const run: any = createUe(road);
-    while (!over(run)) {
-      stepUe(run);
-      if (!run.red || !run.calls || (road.keep >= 0 && run.red.from > road.keep)) continue;
-      const next = road.lorries.find((l: number) => l > run.red.n);
-      if (next !== undefined && next - run.red.n <= behind) ring(run, next);
-    }
-    return run;
-  }
   const tries = (road: any, only: boolean) => [4, 5, 6].flatMap((b) => [1.5, 3].map((l) => won(reader(road, b, l, only)))).filter(Boolean).length;
-  const lucky = (road: any) =>
-    Array.from({ length: 20 }, (_, k) => {
-      const r = rng((k + 1) * 7919);
-      return won(playUe(road, [[Math.floor((4 + r() * 50) * 30), 2 + Math.floor(r() * 28)]]));
-    }).filter(Boolean).length;
 
   it('night 6: one call to a lorry puts out both reds, one to a car does not', () => {
     const road = ROADS[5];
@@ -77,6 +37,22 @@ describe('渋滞を消す1台: 上から消す', () => {
     expect(tries(road, false)).toBe(0);
     expect(tries(road, true)).toBeLessThanOrEqual(2);
     expect(lucky(road)).toBeLessThanOrEqual(4);
+  });
+
+  it('今日の夜: a road for every day of 53 weeks, and a fair one', () => {
+    expect(NIGHTS).toHaveLength(371);
+    expect(new Set(NIGHTS).size).toBe(371);
+    // One of each day of the week: 2026-12-27 is a Sunday. The search itself (scripts/jutai-ue-days.mjs) tried them all.
+    for (let i = 0; i < 7; i++) {
+      const day = new Date(Date.UTC(2026, 11, 27 + i * 8)).toISOString().slice(0, 10);
+      const road: any = nightOf(day);
+      const week = new Date(`${day}T00:00:00Z`).getUTCDay();
+      expect(road.keep >= 0, day).toBe(week === 0);
+      expect(road.lorries.length > 0, day).toBe(week === 6);
+      if (week) expect(WEEK[week]).toContain(week === 6 ? 'トラック' : `${road.animals.length}回`);
+      expect(fair(week, road.seed), day).toBe(road.most);
+    }
+    expect(nightOf('2027-12-27')).toEqual(nightOf('2026-12-21'));
   });
 
   it('says what each call was worth, and the same calls end the same', () => {

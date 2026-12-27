@@ -4,7 +4,11 @@ import {
   SIGNS,
   SIGNS_PER_DAY,
   addHist,
+  addNotes,
   cleanHist,
+  cleanNotes,
+  NOTE_KEEP,
+  noteRows,
   dailyRound,
   dayScore,
   effectTag,
@@ -225,5 +229,25 @@ describe('しるしに付ける札', () => {
         expect(effectTag(id, s).dir).toBe(effectWord(id, s).dir);
         expect(effectTag(id, s).word.length).toBeLessThanOrEqual(5);
       });
+  });
+});
+
+describe('空の覚え帳', () => {
+  it('counts what the visitor saw, and the weather of the next morning', () => {
+    let notes = addNotes(null, [{ id: 'baro', s: 0 }, { id: 'cat', s: 1 }], true);
+    notes = addNotes(notes, [{ id: 'baro', s: 0 }], false);
+    expect(notes).toEqual({ 'baro:0': [2, 1, '10'], 'cat:1': [1, 1, '1'] });
+    const rows = noteRows(notes);
+    expect(rows).toHaveLength(SIGNS.reduce((a: number, s: { states: unknown[] }) => a + s.states.length, 0));
+    expect(rows.find((r) => r.id === 'baro' && r.s === 0)).toMatchObject({ n: 2, wet: 1, last: '10', name: '玄関の気圧計' });
+    expect(rows.filter((r) => r.n)).toHaveLength(2);
+  });
+
+  it('keeps the whole count but only the latest marks, and throws broken entries away', () => {
+    let notes: unknown = {};
+    for (let i = 0; i < 40; i++) notes = addNotes(notes, [{ id: 'moon', s: 2 }], i % 4 === 0);
+    expect(cleanNotes(notes)['moon:2'].slice(0, 2)).toEqual([40, 10]);
+    expect(cleanNotes(notes)['moon:2'][2]).toHaveLength(NOTE_KEEP);
+    expect(cleanNotes({ 'baro:9': [1, 1, '1'], 'baro:0': [1, 5, '0'], 'cat:0': 'x', 'tea:0': [3, 1, '1a'] })).toEqual({ 'baro:0': [1, 0, '0'] });
   });
 });

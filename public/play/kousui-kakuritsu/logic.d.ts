@@ -43,3 +43,8 @@ export interface Review {
 }
 export function review(ps: number[], days: { chance: number; rained: boolean }[]): Review;
 export function reviewWord(ps: number[], r: Review): string;
+export type Notes = Record<string, [number, number, string]>;
+export const NOTE_KEEP: number;
+export function cleanNotes(raw: unknown): Notes;
+export function addNotes(notes: unknown, obs: Obs[], rained: boolean): Notes;
+export function noteRows(notes: unknown): { id: string; s: number; name: string; text: string; n: number; wet: number; last: string }[];

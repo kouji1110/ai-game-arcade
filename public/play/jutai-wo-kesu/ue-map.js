@@ -260,7 +260,6 @@ export function drawMap(g, lay, land, run, look) {
       }
     }
     g.restore();
-    if (c.keep) plate(g, p, lay, '救急車', c.stood);
     if (c.no === look.pick || c.no === look.hint) {
       g.lineWidth = 3.5;
       g.strokeStyle = HI;
@@ -269,6 +268,9 @@ export function drawMap(g, lay, land, run, look) {
       g.stroke();
     }
   }
+  // Over all cars: a red one behind it hid the word.
+  const sick = run.cars.find((c) => c.keep && !c.home && c.x <= lay.metres);
+  if (sick) plate(g, lay.at(sick.x), lay, '救急車', sick.stood);
   for (const q of look.pops) {
     const c = run.cars[q.no];
     if (!c || c.x > lay.metres) continue;

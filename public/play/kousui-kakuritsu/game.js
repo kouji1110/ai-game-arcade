@@ -1,11 +1,12 @@
 // 降水確率: 画面の動きと保存。天気の決まりは logic.js。
 import { badge, cloth, days as umbrellaOfDays, dial, icon, rng } from './kasa.js';
 import { photo } from './photo.js';
-import { PEOPLE, carries, crowdSvg, personSvg, tally, tallyWord, umbrellas, voiceOf } from './machi.js';
+import { DOUBTER, PEOPLE, carries, crowdSvg, doubts, personSvg, tally, tallyWord, turnOf, umbrellas, voiceOf } from './machi.js';
 import {
   DAILY_DAYS,
   FREE_DAYS,
   addHist,
+  addNotes,
   dailyRound,
   dayScore,
   effectTag,
@@ -15,6 +16,7 @@ import {
   histRows,
   makeRound,
   minus,
+  noteRows,
   review,
   reviewWord,
   signText,
@@ -94,6 +96,20 @@ function loadBest() {
   return Math.max(oldBest(), n > 0 && n <= FREE_DAYS * 100 ? n : 0);
 }
 const loadHist = () => readJson(SLUG + ':hist');
+const loadNotes = () => readJson(SLUG + ':notes');
+/** 今日の7日のうち、覚え帳に書いた日数。同じ空をもう一度遊んでも、2度は数えない。 */
+function notedDays() {
+  const v = readJson(SLUG + ':noted');
+  if (v && v.date === S.ymd && Number.isInteger(v.n)) return v.n;
+  return loadToday() && S.ymd === jstYmd() ? DAILY_DAYS : 0;
+}
+function note(d) {
+  if (S.mode === 'daily') {
+    if (S.i < notedDays()) return;
+    lsSet(SLUG + ':noted', JSON.stringify({ date: S.ymd, n: S.i + 1 }));
+  }
+  lsSet(SLUG + ':notes', JSON.stringify(addNotes(loadNotes(), d.obs, d.rained)));
+}
 function publishRecord() {
   const today = loadToday();
   const best = loadBest();
@@ -285,6 +301,7 @@ const S = {
   pct: 50,
   phase: 'evening', // 'evening' | 'morning'
   ymd: '',
+  doubt: false, // 松じいが放送を疑っている
   teach: false, // はじめて遊ぶ人の1日目だけ、しるしの意味を先に見せる
 };
 
@@ -361,7 +378,7 @@ function setPct(v, silent) {
   $('ifWet').textContent = signed(dayScore(n, true)) + '点';
   $('ifDry').textContent = signed(dayScore(n, false)) + '点';
   crowd(n);
-  const [has, all] = [umbrellas(n), PEOPLE.length];
+  const [has, all] = [umbrellas(n, S.doubt), PEOPLE.length];
   $('whoWet').textContent = has < all ? `${all - has}人ぬれる` : 'ぬれる人0';
   $('whoDry').textContent = has ? `傘${has}本むだ` : 'むだ0本';
   $('minus').disabled = n <= 0;
@@ -386,9 +403,11 @@ function viewH() {
 function crowd(p) {
   const row = $('scene').querySelector('.crowd');
   if (!row) return;
-  [...row.children].forEach((g, i) => g.classList.toggle('on', carries(PEOPLE[i], p)));
+  [...row.children].forEach((g, i) => g.classList.toggle('on', carries(PEOPLE[i], p, S.doubt)));
   const n = umbrellas(p);
-  $('sceneWord').textContent = n ? `${n}人が傘を持つ　${PEOPLE[n - 1].name}まで` : 'だれも傘を持たない';
+  // 疑っている松じいは、何%でも持つ
+  const own = S.doubt && !carries(DOUBTER, p);
+  $('sceneWord').textContent = own ? `${n + 1}人が傘を持つ　松じいは放送を信じていない` : n ? `${n}人が傘を持つ　${PEOPLE[n - 1].name}まで` : 'だれも傘を持たない';
 }
 /** 窓の絵を入れかえて、下に10人をならべる。 */
 function window10(svg) {
@@ -408,6 +427,23 @@ function tagSigns() {
     em.className = t.dir > 0 ? 'wet' : t.dir < 0 ? 'dry' : '';
     em.textContent = t.word;
     li.appendChild(em);
+  });
+}
+/** 覚え帳の印。青いしずくが雨、金の丸が晴れ。 */
+const marks = (last, n) => `<span class="marks" aria-hidden="true">${[...last.slice(-n)].map((c) => `<i class="${c === '1' ? 'w' : 'd'}"></i>`).join('')}</span>`;
+/** 夕方のカードに、同じしるしを前に見たあくる朝の天気を付ける。答えではなく、自分が見てきたこと。 */
+function noteSigns() {
+  const rows = new Map(noteRows(loadNotes()).map((r) => [r.id + ':' + r.s, r]));
+  [...$('signs').children].forEach((li, i) => {
+    const o = S.days[S.i].obs[i];
+    const r = rows.get(o.id + ':' + o.s);
+    if (!r.n) return;
+    const em = document.createElement('em');
+    em.className = 'memo';
+    em.innerHTML = `${marks(r.last, 5)}${r.n}回で雨${r.wet}回`;
+    em.setAttribute('aria-label', `前に${r.n}回見て、あくる朝の雨は${r.wet}回`);
+    // 1枚めは横に長いので、名前のすぐとなりに
+    (i ? li : li.querySelector('small')).appendChild(em);
   });
 }
 /** 答えの出た朝に、しるしを1つ見るごとに確率がどう動いたかを書きそえる。さいごの数が「計算すると」の%になる。 */
@@ -437,9 +473,8 @@ function renderDay() {
     li.querySelector('b').textContent = t.text;
     ul.appendChild(li);
   });
-  if (S.teach && !S.i) {
-    tagSigns();
-  }
+  if (S.teach && !S.i) tagSigns();
+  else noteSigns();
   const word = !S.teach ? '' : S.i === 0 ? '傘を回して、あしたの雨を%で言う。\nしるしの意味が見えるのは1日目だけ' : S.i === 1 ? 'ここからはヒントなし。天気に関係ないしるしもまじっています' : '';
   lead(word);
   renderStrip();
@@ -454,6 +489,7 @@ function send() {
   S.ps.push(p);
   phase('morning');
   lsSet(SLUG + ':hist', JSON.stringify(addHist(loadHist(), p, d.rained)));
+  note(d);
   const mine = dayScore(p, d.rained);
   const calc = Math.round(d.chance * 100);
   const calcScore = dayScore(calc, d.rained);
@@ -463,7 +499,8 @@ function send() {
   app.dataset.sky = d.rained ? 'wet' : 'dry';
   window10(morningSvg(d.rained, 360, viewH()));
   crowd(p);
-  const [has, none] = [umbrellas(p), PEOPLE.length - umbrellas(p)];
+  const has = umbrellas(p, S.doubt);
+  const none = PEOPLE.length - has;
   $('sceneWord').textContent = d.rained ? (none ? `${none}人がぬれました` : 'だれもぬれませんでした') : has ? `${has}人の傘がむだになりました` : 'だれも傘を持っていません';
   // 降れば傘ぜんぶがぬれ、降らなければぜんぶかわく。言った%と計算した%は、骨で残す
   $('pct').innerHTML = signed(mine) + '<small>点</small>';
@@ -475,10 +512,15 @@ function send() {
   $('calcP').textContent = calc + '%';
   $('calcS').textContent = signed(calcScore) + '点';
   // 同じ人が同じことを2度言わないように、この回で同じ%・同じ天気だった日を数える
-  $('voice').textContent = voiceOf(p, d.rained, S.ps.slice(0, S.i).filter((q, i) => q === p && S.days[i].rained === d.rained).length);
+  $('voice').textContent = voiceOf(p, d.rained, S.ps.slice(0, S.i).filter((q, i) => q === p && S.days[i].rained === d.rained).length, S.doubt);
+  // 2日続けて外れた朝と、当たってまた信じた朝は、松じいが言う
+  const doubt = doubts(S.ps, S.days);
+  if (doubt !== S.doubt) $('voice').textContent = turnOf(S.doubt, doubt);
+  S.doubt = doubt;
   // 点の決まりは、はじめて点が付いたここで言う
   if (S.teach && !S.i) $('voice').textContent = p === 50 ? '50%は何も言わないのと同じで、0点です。言い切るほど、当たれば増え、外すと大きく減ります。' : (d.rained ? p : 100 - p) > 50 ? '当たり。もっと言い切れば、もっと高い点。外すと、大きく減ります。' : 'はずれ。言い切って外すほど大きく減ります。迷う日は、50%の近くへ。';
   $('next').textContent = S.i + 1 >= S.days.length ? '結果を見る' : '次の夕方へ';
+  $('signs').querySelectorAll('.memo').forEach((em) => em.remove());
   if (!$('signs').querySelector('em')) tagSigns();
   stepSigns();
   if (S.teach && S.i === 1) $('voice').textContent = '何も見なければ40%。しるしを1つ見るごとに動いて、さいごが「計算すると」の%です。';
@@ -504,6 +546,7 @@ function start(mode) {
   S.days = mode === 'daily' ? dailyRound(S.ymd) : makeRound((Math.random() * 4294967296) >>> 0, FREE_DAYS);
   S.i = 0;
   S.ps = [];
+  S.doubt = false;
   S.teach = !histRows(loadHist()).length;
   show('play');
   renderDay();
@@ -536,6 +579,18 @@ function honestHtml() {
   return `<p class="note">これまで <b>${n}日</b> 放送しました。白い線が言った%、しずくが本当に降ったわりあい。重なるほど正直です。</p><ul class="honest">${lines}</ul>`;
 }
 
+/** 覚え帳の1行: しるし、見たあくる朝の天気、この町の決まり。 */
+function noteLi(r) {
+  const e = effectWord(r.id, r.s);
+  return `<li class="d${e.dir < 0 ? 'm' + -e.dir : e.dir}"><span>${r.name}が<br /><b>${r.text}</b></span><span class="seen">${r.n ? `${marks(r.last, 12)}<b>${r.n}回で雨${r.wet}回</b>` : ''}</span><em>${r.n ? effectTag(r.id, r.s).word : 'まだ見ていない'}</em></li>`;
+}
+function notesHtml() {
+  const rows = noteRows(loadNotes());
+  const met = rows.filter((r) => r.n);
+  const most = met.reduce((a, r) => Math.max(a, r.n), 0);
+  return `<p class="note">見たしるしは <b>${rows.length}のうち${met.length}</b>。印の1つがしるしを見たあくる朝で、しずくが雨、丸が晴れです。${most < 8 ? '回数が少ないうちは、たまたまもまじります。' : ''}</p><ul class="effects">${[...met, ...rows.filter((r) => !r.n)].map(noteLi).join('')}</ul>`;
+}
+
 function finish() {
   const mine = total();
   const rv = review(S.ps, S.days);
@@ -557,14 +612,10 @@ function finish() {
       if (!seen.has(k)) seen.set(k, o);
     }),
   );
-  const effects = Array.from(seen.values())
-    .map((o) => ({ o, t: signText(o.id, o.s), e: effectWord(o.id, o.s) }))
-    .sort((a, b) => b.e.dir - a.e.dir);
-  const eff = effects
-    .map(
-      (x) =>
-        `<li class="d${x.e.dir < 0 ? 'm' + -x.e.dir : x.e.dir}"><span>${x.t.name}が<br /><b>${x.t.text}</b></span><em>${x.e.word}</em></li>`,
-    )
+  const eff = noteRows(loadNotes())
+    .filter((r) => seen.has(r.id + ':' + r.s))
+    .sort((a, b) => effectWord(b.id, b.s).dir - effectWord(a.id, a.s).dir)
+    .map(noteLi)
     .join('');
   const dayRows = S.days
     .map((d, i) => {
@@ -589,8 +640,8 @@ function finish() {
     ${S.mode === 'daily' ? `<p class="streak">${st >= 2 ? st + '日続けています' : '今日が1日目。あしたは別の空です'}</p>` : ''}
     <h3>放送した日</h3>
     <ol class="days">${dayRows}</ol>
-    <h3>しるしの強さ（今回見たもの）</h3>
-    <p class="note">この町の決まりです。ねこや茶柱には何の関係もありません。</p>
+    <h3>空の覚え帳（今回見たしるし）</h3>
+    <p class="note">印は、そのしるしを見たあくる朝。しずくが雨、丸が晴れで、前に見たぶんも入っています。右はしは、この町の決まりです。</p>
     <ul class="effects">${eff}</ul>
     <h3>言った%と、本当に降ったわりあい</h3>
     ${honestHtml()}
@@ -646,6 +697,7 @@ function toTitle() {
   sl.hidden = !loadDays().length;
   sl.textContent = st >= 2 ? st + '日続けています' : 'いままでに' + loadDays().length + '日';
   $('goHonest').hidden = !histRows(loadHist()).length;
+  $('goNotes').hidden = !noteRows(loadNotes()).some((r) => r.n);
   delete app.dataset.sky;
   show('title');
 }
@@ -675,8 +727,8 @@ function helpHtml() {
   ${[0, 20, 50, 80, 100].map((p) => `<tr><td>${icon(p)}${p}%</td><td>${signed(dayScore(p, true))}点</td><td>${signed(dayScore(p, false))}点</td></tr>`).join('')}
   </tbody></table>
   <p><b>50%はいつも0点</b>。何も言わないのと同じだからです。言い切ると、当たれば増え、外れると大きく減ります。本当にそう思う%をそのまま言うのが、いちばん点が伸びます。</p>
-  <p>町の10人は、1人ずつ「何%と聞いたら傘を持つか」がちがいます。本屋さんは10%で持ち、カメの部長は100%でないと持ちません。70%と言えば、7人が傘を持って出ます。</p>
-  <p>町の空には決まりがあります。効くしるしと、何の関係もないしるしがまじっています。どちらだったかは、あくる朝、しるしのカードで分かります。</p>
+  <p>町の10人は、1人ずつ「何%と聞いたら傘を持つか」がちがいます。本屋さんは10%で持ち、カメの部長は100%でないと持ちません。70%と言えば、7人が傘を持って出ます。放送が2日続けて外れると、松じいは当たるまで信じてくれません。</p>
+  <p>町の空には決まりがあります。効くしるしと、何の関係もないしるしがまじっています。どちらだったかは、あくる朝、しるしのカードで分かります。夕方のカードの「5回で雨4回」は、前に同じしるしを5回見て、あくる朝が4回雨だった、ということです。</p>
   <p>しるしのとおりに言っても、たまたま外れる日はあります。運で大きく動いたときは、終わりにそう言います。</p>
   ${oldBest() ? '<p>点の決まりが変わりました（前は50%が75点）。前の「さいこう」は、いまの点に直してあります。</p>' : ''}
   <p class="small">操作: 傘をなぞって回す。＋−のボタンでも。キーボードは ←→ で10%ずつ、数字キーで 0〜90%、Enter で放送。</p>`;
@@ -725,6 +777,7 @@ $('goDaily').addEventListener('click', () => begin('daily'));
 $('goFree').addEventListener('click', () => begin('free'));
 $('goHelp').addEventListener('click', () => openSheet(helpHtml()));
 $('goHonest').addEventListener('click', () => openSheet('<h2 id="sheetTitle">言った%と、本当に降ったわりあい</h2>' + honestHtml()));
+$('goNotes').addEventListener('click', () => openSheet('<h2 id="sheetTitle">空の覚え帳</h2>' + notesHtml()));
 $('btnHome').addEventListener('click', toTitle);
 $('btnSound').addEventListener('click', () => setSound(!soundOn));
 $('minus').addEventListener('click', () => setPct(S.pct - 10));

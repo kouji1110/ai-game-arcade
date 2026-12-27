@@ -1,6 +1,7 @@
 /** 上から消す: one minute on the whole pass. Ring a car behind the red, it leaves room, the red goes out there. */
 import { DT } from './sim.js';
-import { ROADS, calm as still, better, createUe, over, playUe, ring, stepUe, tail, won as wonBy, worth } from './ue.js';
+import { nightOf } from './ue-days.js';
+import { ROADS, WEEK, calm as still, better, createUe, over, playUe, ring, stepUe, tail, won as wonBy, worth } from './ue.js';
 import { LOOK, drawMap, drawRows, layRoad, paintLand } from './ue-map.js';
 
 const $ = (id) => document.getElementById(id);
@@ -18,6 +19,8 @@ const LORRY = ['大きいので、長くあけますよ', 'はい。しばらく
 /** The nights that bring something new say what it is; the others count. */
 const NEW = { 1: '車に指をおくと、赤の何台うしろか出る。5台くらいがいい', 5: '電話は1本、動物は2回。大きいトラックは、ふつうの車の2倍、長くあけてくれる', 6: '救急車を止めないで。電話は1本だけ。赤は、うしろにしか伝わらない', 7: '救急車を止めないで。動物は3回、電話は1本。トラックがいる' };
 
+const DAILY = ['救急車を止めないで。電話は1本だけ。赤は、うしろにしか伝わらない', '', '', '', '', '', 'トラックは、ふつうの車の2倍、長くあけてくれる。電話は1本だけ'];
+
 /** api: { show, tone, squeal, knock, chime, wake, title, read, write, send, calm } from game.js */
 export function makeUe(api) {
   const cv = $('ueView');
@@ -31,15 +34,23 @@ export function makeUe(api) {
   let usual = null;
 
   const next = () => Math.max(0, ROADS.findIndex((_, i) => !Number.isFinite(won[i])));
+  /** 今日の夜: { day, stood, ok }, the best of the day. */
+  const daily = () => {
+    const d = api.read(`${slug}:ue-day`, null);
+    return d?.day === api.today() && Number.isFinite(d.stood) ? d : null;
+  };
+  const weekOf = (day) => new Date(`${day}T00:00:00Z`).getUTCDay();
   const cleared = () => ROADS.filter((_, i) => Number.isFinite(won[i])).length;
 
-  function start(i) {
+  /** day: 今日の夜 of that date; its land and side go by the day of the week (i). */
+  function start(i, day = '') {
     api.wake();
-    const run = createUe(ROADS[i]);
-    usual = playUe(ROADS[i]);
-    s = { i, run, acc: 0, pick: -1, held: null, pops: [], teach: i === 0 && !Number.isFinite(won[0]) ? 'wait' : '', hint: -1, waves: 0, said: '', until: 0, at: [], end: 0, crossed: 0 };
+    const road = day ? nightOf(day) : ROADS[i];
+    const run = createUe(road);
+    usual = playUe(road);
+    s = { i, day, run, acc: 0, pick: -1, held: null, pops: [], teach: !day && i === 0 && !Number.isFinite(won[0]) ? 'wait' : '', hint: -1, waves: 0, said: '', until: 0, at: [], end: 0, crossed: 0 };
     api.show('ue');
-    say(s.teach ? '動物が道をわたります。見ていて' : NEW[i] ?? `動物は${ROADS[i].animals.length}回、電話は${ROADS[i].calls}本。どの赤に使う？`, 9);
+    say(s.teach ? '動物が道をわたります。見ていて' : day && !cleared() ? '赤が出たら、5台くらいうしろの車に指をおいて、はなすと電話' : ((day ? DAILY : NEW)[i] || `動物は${road.animals.length}回、電話は${road.calls}本。どの赤に使う？`), 9);
     lay = null;
     size();
     hud();
@@ -113,6 +124,8 @@ export function makeUe(api) {
     s.pops.push({ no, text: run.cars[no].lorry ? LORRY[no % LORRY.length] : YES[(no * 3 + s.i + s.run.rung.length) % YES.length], u: 0 });
     api.tone(880, 0.1, 0.07);
     api.tone(1175, 0.14, 0.07, 'sine', 0.12);
+    // Whoever rings before being told how needs no telling.
+    if (s.teach === 'wait') s.teach = 'done';
     if (s.teach === 'stop') {
       s.teach = 'done';
       s.hint = -1;
@@ -183,13 +196,18 @@ export function makeUe(api) {
     const { run, i } = s;
     const ok = wonBy(run);
     const keep = run.road.keep;
-    $('ueNight').textContent = `${i + 1}つめの夜`;
-    if (ok) {
+    const name = s.day ? `今日の夜（${Number(s.day.slice(5, 7))}/${Number(s.day.slice(8))}）` : `${i + 1}つめの夜`;
+    $('ueNight').textContent = name;
+    if (s.day) {
+      // Only the ambulance decides a Sunday, so a night that was won always goes before one that was lost.
+      const was = daily();
+      if (!was || (ok && !was.ok) || (ok === was.ok && run.stood < was.stood)) api.write(`${slug}:ue-day`, { day: s.day, stood: run.stood, ok });
+    } else if (ok) {
       won[i] = Math.min(won[i] ?? 99, run.stood);
       api.write(`${slug}:ue`, won);
     }
     $('ueHead').textContent = keep >= 0 ? (ok ? '救急車は止まらなかった' : '救急車が止まった') : run.stood ? `止まったのは${run.stood}台` : '1台も止まらなかった';
-    $('ueLine').textContent = ok ? (i + 1 < ROADS.length ? (keep < 0 ? 'みんな、夕ごはんに間にあった' : '病院まで、一度も止まらずに着いた') : '峠はもう大丈夫。8つの夜ぜんぶ、走りきった') : keep >= 0 ? '電話は、救急車より前で出た赤に使おう' : `${run.road.most}台までなら、間にあった`;
+    $('ueLine').textContent = ok ? (s.day || i + 1 < ROADS.length ? (keep < 0 ? 'みんな、夕ごはんに間にあった' : '病院まで、一度も止まらずに着いた') : '峠はもう大丈夫。8つの夜ぜんぶ、走りきった') : keep >= 0 ? '電話は、救急車より前で出た赤に使おう' : `${run.road.most}台までなら、間にあった`;
     const cars = (q) => q.cars.map((c) => c.stood);
     const box = $('ueRows');
     const w = box.clientWidth || Math.min(innerWidth, 560) - 68;
@@ -216,9 +234,13 @@ export function makeUe(api) {
       b.onclick = act;
       row.append(b);
     };
-    if (ok && i + 1 < ROADS.length) add('つぎの夜へ', () => start(i + 1), true);
+    const { day } = s;
+    if (day) {
+      if (ok) add(cleared() < ROADS.length ? `${next() + 1}つめの夜へ` : '自分で運転する', () => (cleared() < ROADS.length ? start(next()) : api.drive()), true);
+      else if (!cleared()) add('1つめの夜から', () => start(0));
+    } else if (ok && i + 1 < ROADS.length) add('つぎの夜へ', () => start(i + 1), true);
     else if (ok) add('自分で運転する', () => api.drive(), true);
-    add('もう一度', () => start(i), !ok);
+    add('もう一度', () => start(i, day), !ok);
     add('はじめへ', api.title);
     api.show('ueEnd');
     const rows = [{ name: `あなた：${run.stood}台`, cars: cars(run) }, { name: `電話しない夜：${usual.stood}台`, cars: cars(usual) }];
@@ -231,7 +253,7 @@ export function makeUe(api) {
     drawRows(c, wide, 132, rows, keep);
     api.offer(row, row.querySelector('.main'));
     api.chime(ok ? 9 : 0);
-    api.send(`「上から消す」${i + 1}つめの夜\n${keep < 0 ? '' : ok ? '救急車は止まらなかった。' : '救急車が止まった。'}止まった車は${run.stood}台（電話しなければ${usual.stood}台）`, () => photo(rows, keep));
+    api.send(`${s.day ? `渋滞を消す1台 ${name}` : `「上から消す」${name}`}\n${keep < 0 ? '' : ok ? '救急車は止まらなかった。' : '救急車が止まった。'}止まった車は${run.stood}台（電話しなければ${usual.stood}台）`, () => photo(rows, keep));
   }
   /** What a call did, and when it did little, which car would have been the right one at that very moment. */
   function told(run, k, n) {
@@ -298,5 +320,5 @@ export function makeUe(api) {
   });
   addEventListener('resize', size);
   $('ueQuit').onclick = api.title;
-  return { start, frame, next, cleared, stop: () => (s = null), get state() { return s; }, roads: ROADS.length, best: () => won, call };
+  return { start, today: () => start(weekOf(api.today()), api.today()), daily, kind: () => WEEK[weekOf(api.today())], frame, next, cleared, stop: () => (s = null), get state() { return s; }, roads: ROADS.length, best: () => won, call };
 }

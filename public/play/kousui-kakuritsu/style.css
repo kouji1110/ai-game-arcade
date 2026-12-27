@@ -105,6 +105,13 @@ svg, canvas { display: block; }
 .signs em i { margin-left: 6px; font-style: normal; }
 .signs em.wet { background: var(--wet); color: #fff; }
 .signs em.dry { background: var(--gold); color: var(--night); }
+/* 夕方は、前に見たときの天気（しずくが雨、丸が晴れ） */
+.signs em.memo { padding: 0; background: none; color: #cdd7f7; font-weight: 700; }
+.signs em.memo .marks { margin-right: 6px; }
+.signs small em.memo { position: static; margin-left: 12px; }
+.marks, .signs .marks, .effects .seen .marks { display: inline-flex; flex-flow: row wrap; gap: 3px; }
+.marks i, .signs em .marks i { width: 9px; height: 9px; margin: 0; border-radius: 50%; background: var(--gold); }
+.marks i.w, .signs em .marks i.w { border-radius: 0 50% 50% 50%; background: #7f9ff0; rotate: 45deg; }
 .signs li:has(em) small { padding-right: 0; }
 .signs li:has(em):not(:first-child) { padding-top: 21px; }
 .signs li:has(em):not(:first-child) em { right: auto; left: 34px; }
@@ -202,6 +209,8 @@ h3 { margin: 30px 0 8px; font-family: var(--kaku); font-size: 21px; font-weight:
 .days li.wet em { background: var(--wet); }
 .days li.dry em { background: var(--gold); color: var(--night); }
 .effects li { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; line-height: 1.4; }
+.effects .seen { flex: none; width: 92px; margin-left: auto; font-size: 13px; }
+.effects .seen .marks { display: flex; margin-bottom: 4px; }
 .effects li span { color: var(--sub); font-weight: 600; }
 .effects li b { color: #fff; font-weight: 800; }
 .effects em { flex: none; font-style: normal; font-weight: 800; font-size: 13px; padding: 2px 9px; border-radius: 5px; background: #24346f; }

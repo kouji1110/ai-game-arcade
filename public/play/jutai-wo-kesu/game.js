@@ -1,5 +1,5 @@
 import { DT, GOOD, PUSH, WIDE, coach, createRun, done, gapOf, standing, step } from './sim.js';
-import { STAGES, dailyRoad, dailyStage, plan, record } from './stages.js';
+import { STAGES, dailyRoad, plan, record } from './stages.js';
 import { FONT, HI, drawQueue, drawRoad, layout } from './draw.js';
 import { drawBoard, makeBoard } from './board.js';
 import { STAND, newWave, trackFront, trackWave } from './wave.js';
@@ -231,10 +231,12 @@ function title() {
   $('go').onclick = () => enter(next);
   $('ringGo').onclick = () => startRing(next);
   $('how').onclick = rules;
-  const d = dailyStage(today());
   const rec = read(`${SLUG}:daily`, null);
-  label('daily', '今日の道', rec?.day === today() ? `${rec.saved}秒 早くした` : d.who);
-  $('daily').onclick = () => enter(dailyRoad(today()));
+  const night1 = ue.daily();
+  label('daily', '今日の夜', night1 ? (ue.kind().startsWith('救急車') ? (night1.ok ? '救急車を通した' : '救急車が止まった') : `止まったのは${night1.stood}台`) : ue.kind());
+  $('daily').onclick = ue.today;
+  $('dailyRoad').textContent = rec?.day === today() ? `今日の道 ${rec.saved}秒` : '今日の道';
+  $('dailyRoad').onclick = () => enter(dailyRoad(today()));
   $('roads').replaceChildren(
     ...STAGES.map((s, i) => {
       const b = document.createElement('button');
@@ -891,7 +893,7 @@ $('sound').onclick = () => {
 $('sound').setAttribute('aria-pressed', String(sound));
 
 const ue = makeUe({
-  show, tone, squeal, knock, chime, wake, title, read, write, offer, calm,
+  show, tone, squeal, knock, chime, wake, title, read, write, offer, calm, today,
   drive: () => $('go').onclick(),
   send(text, picture) {
     let image;

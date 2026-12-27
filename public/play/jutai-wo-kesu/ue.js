@@ -23,6 +23,7 @@ const PATIENCE = 3;
  * (tests/jutai-ue.test.ts).
  */
 const base = { cars: 34, gap: 18, v: 11, lead: 790, length: 1500 };
+const whole = (r) => ({ ...base, lorries: [], keep: -1, ...r, animals: r.animals.map(([kind, at, t, len]) => ({ kind, at, t, len })) });
 export const ROADS = [
   { seed: 151, lead: 900, calls: 2, most: 6, animals: [['tanuki', 1000, 16, 2.4]] },
   { seed: 724, calls: 2, most: 6, animals: [['kamo', 1007, 14.5, 2.8], ['tanuki', 1124, 30.5, 2.8]] },
@@ -34,7 +35,33 @@ export const ROADS = [
   // The ambulance (keep) must not stand. A red only runs backwards: the one that begins behind it is none of its business.
   { seed: 859, calls: 1, most: 34, keep: 23, animals: [['kamo', 389, 13.5, 2.6], ['shika', 1018, 24, 2.8], ['inoshishi', 418, 37.5, 2.4]] },
   { seed: 334, calls: 1, most: 34, keep: 21, lorries: [15, 32], animals: [['shika', 456, 15.5, 2.4], ['tanuki', 972, 30.5, 2.8], ['kamo', 1056, 48, 2.8]] },
-].map((r) => ({ ...base, lorries: [], keep: -1, ...r, animals: r.animals.map(([kind, at, t, len]) => ({ kind, at, t, len })) }));
+].map(whole);
+
+/** What a night of the week asks for: 0 is Sunday. Saturdays need a lorry, on Sundays the ambulance is on the road. */
+export const WEEK = ['救急車の夜', '動物2回の夜', '動物3回の夜', '動物3回の夜', '動物3回の夜', '動物4回の夜', 'トラックの夜'];
+const KINDS = ['tanuki', 'kamo', 'shika', 'inoshishi'];
+/**
+ * 今日の夜: a road made out of a number. Most numbers make a night nobody can win, or one that wins itself:
+ * scripts/jutai-ue-days.mjs tries them and writes the fair ones down (ue-days.js).
+ */
+export function dailyUe(week, seed, most) {
+  const r = rng(seed * 31 + week);
+  const n = [3, 2, 3, 3, 3, 4, 2][week];
+  const between = (a, b) => a + r() * (b - a);
+  const kinds = KINDS.map((k) => [r(), k]).sort((a, b) => a[0] - b[0]).map((k) => k[1]);
+  // On Sundays the ambulance gets by all animals but one: the others step out far down the road, behind it.
+  const real = week ? -1 : 1 + Math.floor(r() * 2);
+  let t = between(11, 16.5);
+  const animals = Array.from({ length: n }, (_, i) => {
+    if (i) t += between(12.5, 20);
+    const at = week || i === real ? between(1000, 1060) + (week && i ? between(40, 150) : 0) : between(380, 470);
+    return [kinds[i], Math.round(at), Math.round(t * 2) / 2, Math.round(between(2.3, 2.9) * 10) / 10];
+  });
+  const more = {};
+  if (week === 6) more.lorries = [between(1, 4), between(6, 11), between(16, 24)].map(Math.floor);
+  if (!week) more.keep = Math.floor(between(17, 27));
+  return whole({ seed, calls: week === 0 || week === 6 ? 1 : week === 5 ? 3 : 2, most, animals, ...more });
+}
 
 /** road: one of ROADS, in metres and seconds. */
 export function createUe(road) {
