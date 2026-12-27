@@ -37,6 +37,7 @@ const all = [
   '/machi/bus/',
   '/machi/kanransha/',
   '/games/',
+  // `/games/banzuke/`: scripts/banzuke-og.mjs
   '/kodomo/',
   '/tools/',
   '/gallery/',

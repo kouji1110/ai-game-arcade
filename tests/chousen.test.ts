@@ -75,4 +75,13 @@ describe('挑戦状', () => {
     expect(askOf({ value: 118, hints: 0, stage: 2 }, 'mochi-wo-kaesu')).toContain('「ミオ」のもち');
     expect([plateOf(160, '秒'), plateOf(-14, '点')]).toEqual(['2:40', '−14']);
   });
+
+  it('hands the dare to the copy buttons inside the games', () => {
+    expect(readFileSync('src/pages/games/[slug].astro', 'utf8')).toContain('iframe.dataset.letter = shareText(letterInput())');
+    for (const file of ['mannaka-no-ji/game.js', 'hikitsugi-memo/index.html']) {
+      const source = readFileSync(`public/play/${file}`, 'utf8');
+      expect(source, file).toContain('delete window.frameElement?.dataset.letter');
+      expect(source, file).toContain('window.frameElement?.dataset.letter ||');
+    }
+  });
 });

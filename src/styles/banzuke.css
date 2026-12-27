@@ -1,0 +1,591 @@
+/* うちの番付: banners against a winter sky, a black and white sheet at the end. The same by day and by night. */
+@font-face {
+  font-family: 'Banzuke';
+  src: url('/banzuke/futo.woff2') format('woff2');
+  font-display: swap;
+}
+
+body:has(.bz) {
+  background: #f4f8fa;
+}
+
+body:has(.bz) .site-header {
+  background: var(--bg);
+}
+
+.bz {
+  --sky: #a5d2e6;
+  --night: #14120f;
+  --letters: 'Banzuke', var(--sans);
+  position: relative;
+  min-height: calc(100svh - var(--head-top));
+  margin-inline: calc(50% - 50vw);
+  padding: 18px max(16px, calc(50vw - 600px)) 40px;
+  overflow: hidden;
+  /* Snow on the ground, as far as the houses. */
+  background: linear-gradient(var(--sky) calc(100% - 150px), #f4f8fa 0) border-box;
+  color: var(--night);
+}
+
+.bz h1,
+.bz h2 {
+  margin: 0;
+  font-family: var(--letters);
+  font-weight: 400;
+  line-height: 1.1;
+  outline: none;
+}
+
+.bz h1 {
+  font-size: clamp(2.9rem, 14.5vw, 7.5rem);
+}
+
+.bz h2 {
+  font-size: clamp(2rem, 9vw, 4rem);
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.bz section > p {
+  margin: 6px 0 0;
+  font-weight: 700;
+}
+
+.bz [hidden] {
+  display: none !important;
+}
+
+/* Everybody has a colour of cloth. */
+.bz [style*='--n: 0'], .bz [style*='--n:0'] { --cloth: #cf2f22; }
+.bz [style*='--n: 1'], .bz [style*='--n:1'] { --cloth: #1d4f9c; }
+.bz [style*='--n: 2'], .bz [style*='--n:2'] { --cloth: #186b45; }
+.bz [style*='--n: 3'], .bz [style*='--n:3'] { --cloth: #6a3a96; }
+.bz [style*='--n: 4'], .bz [style*='--n:4'] { --cloth: #a04a12; }
+.bz [style*='--n: 5'], .bz [style*='--n:5'] { --cloth: #9c2660; }
+
+.bz-flags {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  height: clamp(200px, 32svh, 380px);
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bz-flags li {
+  position: relative;
+  padding: 10px 0 0 8px;
+}
+
+/* The bamboo pole, and the one across that holds the cloth open. */
+.bz-flags li::before,
+.bz-flags li::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  background: #7a5b2c;
+}
+
+.bz-flags li::before {
+  inset: 0 auto 0 2px;
+  width: 5px;
+  border-radius: 3px 3px 0 0;
+}
+
+.bz-flags li::after {
+  top: 8px;
+  right: 0;
+  left: 0;
+  height: 4px;
+}
+
+.bz-flags li.is-free::after {
+  right: 60%;
+}
+
+.bz-flag {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: 92%;
+  padding: 16px 0 10px;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(#ffffff 9px, var(--cloth) 0);
+  color: #ffffff;
+  font-family: var(--letters);
+  font-size: clamp(1.4rem, 7vw, 2.9rem);
+  line-height: 1.02;
+  transform-origin: 0 0;
+}
+
+button.bz-flag {
+  cursor: pointer;
+}
+
+.bz-flag > span {
+  flex: 1;
+  min-height: 0;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  white-space: nowrap;
+}
+
+/* A long name has to stay on its cloth. */
+.bz-flag > span {
+  font-size: min(1em, calc(clamp(200px, 32svh, 380px) * 0.92 / 7.2));
+}
+
+.bz-flag small {
+  padding: 1px 4px;
+  background: #ffffff;
+  color: var(--night);
+  font-family: var(--sans);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+}
+
+.bz button:focus-visible {
+  outline: 3px solid var(--night);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bz-flag {
+    animation: bz-wind 3.4s ease-in-out infinite alternate;
+    animation-delay: calc(var(--n) * -0.7s);
+  }
+
+  .is-new .bz-flag {
+    animation: bz-up 0.5s var(--ease), bz-wind 3.4s 0.5s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes bz-wind {
+  from { transform: skewY(-1.2deg); }
+  to { transform: skewY(2.2deg) scaleX(0.96); }
+}
+
+@keyframes bz-up {
+  from { transform: scaleY(0); }
+}
+
+.bz-one {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.bz-add {
+  margin-top: 14px;
+}
+
+.bz-add > p {
+  margin: 0 0 6px;
+  font-weight: 700;
+}
+
+.bz-called {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bz-called button {
+  min-height: 44px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: #ffffff;
+  color: var(--night);
+  font: 700 var(--fs-sm) / 1 var(--sans);
+  cursor: pointer;
+}
+
+.bz-called button:disabled {
+  opacity: 0.5;
+}
+
+.bz-add form {
+  display: flex;
+  gap: 6px;
+  max-width: 420px;
+  margin-top: 8px;
+}
+
+.bz-add input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: #ffffff;
+  color: var(--night);
+  font: 700 var(--fs-md) / 1 var(--sans);
+}
+
+.bz .btn-quiet {
+  background: #ffffff;
+  color: var(--night);
+}
+
+.bz-go {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  min-height: 60px;
+  margin-top: 16px;
+  font-size: var(--fs-lg);
+}
+
+.bz-go:disabled {
+  background: #ffffff;
+  color: #474a55;
+}
+
+.bz .bz-note {
+  font-size: var(--fs-sm);
+  font-weight: 400;
+}
+
+.bz-yagura {
+  display: none;
+}
+
+.bz-quit {
+  display: block;
+  min-height: 44px;
+  margin-top: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 700 var(--fs-sm) / 1 var(--sans);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+/* Three posters, chosen by whoever is last. */
+.bz-posters {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.bz-posters button {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 16px;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: #ffffff;
+  color: var(--night);
+  font: 700 var(--fs-lg) / 1.5 var(--sans);
+  text-align: left;
+  cursor: pointer;
+}
+
+.bz-posters img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bz-posters span {
+  padding-right: 14px;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+/* After a bout: the more one has beaten, the higher the flag. */
+.bz-flags.is-result {
+  grid-template-columns: repeat(var(--all, 6), minmax(0, 1fr));
+  height: clamp(310px, 48svh, 520px);
+}
+
+.is-result li {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.is-result li::before {
+  bottom: 74px;
+  top: calc((1 - var(--up)) * 34% - 6px);
+}
+
+.is-result li::after {
+  top: calc((1 - var(--up)) * 34% + 2px);
+}
+
+.is-result .bz-flag {
+  position: absolute;
+  top: calc((1 - var(--up)) * 34% + 4px);
+  left: 8px;
+  width: calc(100% - 8px);
+  height: calc(66% - 84px);
+}
+
+.is-result .bz-flag > span {
+  font-size: min(1em, calc((clamp(310px, 48svh, 520px) * 0.66 - 110px) / 6.2));
+}
+
+.is-result li p {
+  z-index: 2;
+  height: 70px;
+  margin: 0 -4px 0 -8px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.is-result li p b {
+  display: block;
+  font-size: var(--fs-md);
+  white-space: nowrap;
+}
+
+.is-result li p span {
+  display: block;
+  line-height: 1.25;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* The sheet. */
+.bz-end canvas {
+  display: block;
+  width: 100%;
+  max-width: 620px;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  background: #fdfaf1;
+}
+
+.bz-champ {
+  margin: 18px 0 0;
+}
+
+.bz-champ b {
+  display: block;
+  font: 400 clamp(2.6rem, 12vw, 4.6rem) / 1.1 var(--letters);
+}
+
+.bz-champ span {
+  font-weight: 700;
+}
+
+.bz-why {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bz-why li {
+  display: grid;
+  grid-template-columns: 7.2em 1fr;
+  gap: 10px;
+  padding: 7px 0;
+}
+
+.bz-key {
+  margin: 10px 0 0;
+  font-size: var(--fs-sm);
+}
+
+.bz-why b {
+  font-family: var(--letters);
+  font-weight: 400;
+}
+
+.bz-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+/* Somebody's turn: the whole screen in the colour of their cloth. */
+.bz-open {
+  overflow: hidden;
+}
+
+.bz-layer {
+  position: fixed;
+  z-index: 300;
+  inset: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: var(--cloth);
+  color: #ffffff;
+}
+
+.bz-turn {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.bz-turn p {
+  margin: 0;
+  font-weight: 700;
+}
+
+.bz .bz-turn h2 {
+  margin: 6px 0 26px;
+  /* As large as its letters allow on one line. */
+  font-size: min(9rem, 30vw, calc((100vw - 40px) / var(--len, 3) * 0.96), calc(600px / var(--len, 3)));
+  white-space: nowrap;
+}
+
+.bz-how b {
+  display: block;
+  font: 400 var(--fs-2xl) / 1.3 var(--letters);
+}
+
+.bz-take {
+  min-height: 64px;
+  margin-top: 26px;
+  background: #ffffff;
+  color: var(--night);
+  font-size: var(--fs-xl);
+}
+
+.bz-play {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  height: 100%;
+}
+
+.bz-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 0 14px;
+  font-weight: 700;
+}
+
+.bz-bar button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 700 var(--fs-sm) / 1 var(--sans);
+  cursor: pointer;
+}
+
+.bz-frame {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.bz-frame iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  transform-origin: 0 0;
+}
+
+.bz-got {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 18px;
+  background: var(--cloth);
+}
+
+.bz-got p {
+  margin: 0;
+  line-height: 1.2;
+}
+
+.bz-got b {
+  display: block;
+  font: 400 2.6rem / 1.1 var(--letters);
+  white-space: nowrap;
+}
+
+.bz-got .btn {
+  min-height: 60px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bz-got {
+    animation: bz-in 0.35s var(--ease);
+  }
+}
+
+@keyframes bz-in {
+  from { transform: translateY(100%); }
+}
+
+@media (min-width: 760px) {
+  .bz-posters {
+    grid-template-columns: repeat(3, minmax(0, 260px));
+    gap: 24px;
+  }
+
+  .bz-posters button {
+    grid-template-columns: 1fr;
+    align-content: start;
+    padding-bottom: 16px;
+  }
+
+  .bz-posters span {
+    padding: 0 14px;
+  }
+
+  .bz-flags {
+    max-width: 800px;
+    gap: 18px;
+  }
+
+  .bz-end:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 620px) minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  .bz-end canvas {
+    max-width: min(100%, calc((100svh - 110px) * 0.75));
+  }
+
+  .is-result li p span {
+    font-size: var(--fs-sm);
+  }
+}
+
+@media (min-width: 1100px) {
+  .bz-yagura {
+    display: block;
+    position: absolute;
+    right: max(20px, calc(50vw - 600px));
+    bottom: 60px;
+    width: 300px;
+  }
+
+  .bz:not([data-at='who'], [data-at='pick'], [data-at='table']) .bz-yagura {
+    display: none;
+  }
+
+  .bz-add {
+    max-width: 800px;
+  }
+}

@@ -1916,6 +1916,7 @@
       }
       function finish() {
         run.phase = 'done';
+        delete window.frameElement?.dataset.letter; // the last round's dare
         if (!looking) persist();
         const fan = R.fanLetter(run);
         put('fan', '最終回を読んだ人から「' + fan + '」');
@@ -2156,7 +2157,8 @@
       document.getElementById('copyBtn').addEventListener('click', () => {
         const done = () => toast('コピーしました。');
         try {
-          navigator.clipboard.writeText(resultText).then(done, () => toast('コピーできませんでした。'));
+          // On the game's page, with the dare for a friend (src/lib/chousen.ts); opened alone, the plain text.
+          navigator.clipboard.writeText(window.frameElement?.dataset.letter || resultText).then(done, () => toast('コピーできませんでした。'));
         } catch (e) {
           toast('コピーできませんでした。');
         }

@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { controlRows } from '../../lib/controls';
 import { OWN_SCREEN, forKeys, sheetIn } from '../../lib/game-sheet';
+import { eventOf } from '../../lib/banzuke';
 import type { GetStaticPaths } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -132,6 +133,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       <span id="share-note" class="share-note" role="status"></span>
       <span id="share-preview" class="share-preview" hidden></span>
       <a class="btn btn-quiet" data-to-gougai data-title={title} href={joinBase(base, 'shinbun/gougai/')} hidden>記録を号外にする</a>
+      {eventOf(game.id) && <a class="btn btn-quiet" href={joinBase(base, 'games/banzuke/')}>家族とスマホ1台で勝負する</a>}
       <button type="button" id="fullscreen-btn">全画面で遊ぶ</button>
       <button type="button" class="btn btn-quiet fav-btn" data-fav={game.id} aria-pressed="false" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" /></svg>
@@ -914,6 +916,9 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
       if (verdict) showSolved(verdict.say, true);
       if (playSend) playSend.textContent = verdict ? '返事を送る' : tomo.letter() ? '挑戦状を送る' : '結果を送る';
       refreshShare();
+      // A copy button inside the game reads the dare off its own frame, inside the press (Safari allows no waiting there).
+      if (iframe && tomo.letter()) iframe.dataset.letter = shareText(letterInput()) ?? '';
+      else delete iframe?.dataset.letter;
       keepDay(event.data);
       markPlayed();
       played = true;

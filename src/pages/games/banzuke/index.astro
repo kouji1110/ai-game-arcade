@@ -1,0 +1,100 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { BOUTS, CALLED, EVENTS, ME, NAME_MAX } from '../../../lib/banzuke';
+import { joinBase } from '../../../lib/paths';
+import { picAt } from '../../../lib/pic';
+
+/** うちの番付: one phone goes round the family, three games, and at the end hangs a ranking sheet as in sumo (src/lib/banzuke.ts). */
+const base = import.meta.env.BASE_URL;
+const games = new Map((await getCollection('games')).map((g) => [g.id, g.data]));
+const events = Object.fromEntries(EVENTS.map((e) => [e.slug, {
+  title: games.get(e.slug)!.title,
+  zoom: games.get(e.slug)!.zoom === true,
+  poster: picAt(joinBase(base, `play/${e.slug}/poster.jpg`), 420),
+  src: joinBase(base, `games/banzuke/${e.slug}.html`),
+}]));
+---
+
+<BaseLayout roomsOn="light" title="うちの番付" description="スマホ1台をまわして、家族や友だちと3番勝負。終わると、しこ名のついた番付表が出ます。" >
+  <div class="bz" data-banzuke data-events={JSON.stringify(events)} data-url={joinBase(base, 'games/banzuke/')}>
+    <svg class="bz-yagura" viewBox="0 0 200 420" aria-hidden="true">
+      <path d="M44 420 72 130h56l28 290M58 300h84M50 366h100M68 236l72 60M132 236l-72 60" fill="none" stroke="#6d4a33" stroke-width="7" />
+      <path d="M40 92h120v44H40z" fill="#8b5f40" /><path d="M56 60h88v32H56z" fill="#5b3a28" /><circle cx="100" cy="78" r="19" fill="#e9d6b0" stroke="#3a2419" stroke-width="5" />
+      <path d="M26 60 100 26l74 34z" fill="#3b4654" /><path d="M36 55 100 26l64 29q-14 7-26 0-12 8-26 0-12 8-26 0-12 7-26 0z" fill="#fff" />
+      <path d="M160 30 192-12M156 34l-2 14" stroke="#e8dcc0" stroke-width="4" /><path d="M40 100h120M40 114h120" stroke="#c8281c" stroke-width="6" />
+    </svg>
+    <section class="bz-who" data-bz="who">
+      <h1>うちの番付</h1>
+      <p class="bz-lead">スマホ1台をまわして、{BOUTS}番勝負。</p>
+      <ol class="bz-flags" data-bz-flags aria-label="出る人"></ol>
+      <p class="bz-one" data-bz-one hidden></p>
+      <button type="button" class="btn btn-hi bz-go" data-bz-start>3番勝負をはじめる</button>
+      <div class="bz-add">
+        <p id="bz-add-label">ほかに、だれがいますか</p>
+        <div class="bz-called" role="group" aria-labelledby="bz-add-label">
+          {[ME, ...CALLED].map((c) => <button type="button" data-bz-call={c}>{c}</button>)}
+        </div>
+        <form data-bz-form autocomplete="off">
+          <input type="text" name="name" maxlength={NAME_MAX} placeholder="ほかの名前" aria-label="ほかの名前" enterkeyhint="done" />
+          <button type="submit" class="btn btn-quiet">入れる</button>
+        </form>
+      </div>
+      <p class="bz-note">名前はこのブラウザの中だけに残ります。遊んでも、いつもの記録は変わりません。</p>
+    </section>
+    <section class="bz-pick" data-bz="pick" hidden>
+      <h2 tabindex="-1" data-bz-pick-title></h2>
+      <p data-bz-pick-say></p>
+      <div class="bz-posters" data-bz-posters></div>
+      <button type="button" class="bz-quit" data-bz-reset>はじめからやりなおす</button>
+    </section>
+    <section class="bz-table" data-bz="table" hidden>
+      <h2 tabindex="-1" data-bz-table-title></h2>
+      <p data-bz-table-say></p>
+      <ol class="bz-flags is-result" data-bz-poles></ol>
+      <button type="button" class="btn btn-hi bz-go" data-bz-onward></button>
+    </section>
+    <section class="bz-end" data-bz="end" hidden>
+      <h2 class="sr-only" tabindex="-1">番付が出ました</h2>
+      <canvas data-bz-sheet role="img"></canvas>
+      <div class="bz-end-side">
+        <p class="bz-champ"><b data-bz-champ></b><span data-bz-champ-say></span></p>
+        <ol class="bz-why" data-bz-why></ol>
+        <p class="bz-key">○は勝ち、●は負け。3番のあいだに、だれかに勝つたびに○が1つ。</p>
+        <div class="bz-acts">
+          <button type="button" class="btn btn-hi" data-bz-send>番付を送る</button>
+          <button type="button" class="btn btn-quiet" data-bz-again>同じ人でもう1回</button>
+          <button type="button" class="btn btn-quiet" data-bz-new>人をかえる</button>
+        </div>
+        <p role="status" data-bz-said></p>
+      </div>
+    </section>
+    <div class="bz-layer" data-bz-layer hidden>
+      <div class="bz-turn" data-bz-turn>
+        <p class="bz-hand">スマホを、この人へ</p>
+        <h2 tabindex="-1" data-bz-turn-name></h2>
+        <p class="bz-how"><b data-bz-turn-game></b><span data-bz-turn-how></span></p>
+        <button type="button" class="btn bz-take" data-bz-take>はじめる</button>
+        <button type="button" class="bz-quit" data-bz-back>もどる</button>
+      </div>
+      <div class="bz-play" data-bz-play hidden>
+        <div class="bz-bar"><span data-bz-bar></span><button type="button" data-bz-rest>休みにする</button></div>
+        <div class="bz-frame" data-bz-frame></div>
+        <div class="bz-got" data-bz-got hidden>
+          <p role="status"><span data-bz-got-who></span><b data-bz-got-n></b></p>
+          <button type="button" class="btn btn-hi" data-bz-next></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../../lib/page-life';
+  import { openBanzuke } from '../../../scripts/banzuke';
+  onPage('banzuke', openBanzuke);
+</script>
+
+<style is:global>
+  @import '../../../styles/banzuke.css';
+</style>

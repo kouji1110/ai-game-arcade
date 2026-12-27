@@ -1,5 +1,6 @@
 import { MARGIN, lerp, ramp, type Close, type View } from './engine';
 import { closeup, sideways, fill, near } from './closeup';
+import { SEVIM_TWOS } from './sevim-twos';
 import { box, disc, poly, type Ctx } from './kit';
 import { LOOKS, NIGHT, PENCIL, RED, STRAIT, circled, page, wallClock, wide, write } from './sevim-props';
 
@@ -47,16 +48,12 @@ function pointing(ctx: Ctx, x: number, y: number, turn: number, loose: number, s
   ctx.save(); ctx.translate(18, 58); ctx.rotate(lerp(0.12, -0.3, loose)); box(ctx, -96, -20, 120, 42, 21, '#bd8a6b'); ctx.restore(); ctx.restore();
 }
 
-/** The faces of Sevim's film, by the id of the shot; and shoes, a page, a fist. */
+/** The faces of Sevim's film, by the id of the shot; and shoes, a page, a fist, and the scenes with two people (sevim-twos.ts). */
 export const SEVIM_FACES: Readonly<Record<string, readonly Close[]>> = {
+  ...SEVIM_TWOS,
   enough: [{ from: 4, to: 5.9, draw: (ctx, t, k, v) => {
     fill(ctx, v, '#6d5140'); box(ctx, -wide(v), -330, wide(v) * 2, 300, 0, '#c4d6cd'); box(ctx, 250, top(v), 40, 3000, 0, '#eee3c9');
     closeup(ctx, { ...LOOKS.kid3, grown: 0.04, x: 0, y: 20, s: near(k, 2.6, 2.75), turn: -0.08, tip: -0.35, gaze: [-0.4, -0.35], worry: -0.7, sing: 0.12 + 0.7 * Math.abs(Math.sin((t - 4) * 5)), smile: -0.1, lit: 1, t: 2 });
-  } }],
-  // She whispers; it is what made her sister afraid.
-  white: [{ from: 3.9, to: 5.7, draw: (ctx, t, k, v) => {
-    fill(ctx, v, '#5a566a'); box(ctx, -760, -420, 330, 330, 0, '#efe2c4'); box(ctx, -740, -400, 290, 290, 0, NIGHT);
-    sideways(ctx, { ...LOOKS.gran, x: 0, y: -10, s: near(k, 2.6, 2.8), turn: -0.12, tip: 0.1, gaze: [-0.6, lerp(0.5, 0, ramp(t, 4.7, 4.85))], sing: 0.05 + 0.12 * Math.abs(Math.sin(t * 7)), smile: -0.25, worry: 0.65, tone: NIGHT, dim: 0.16, lit: 1, t: 2 });
   } }],
   fire: [{ from: 5.4, to: 7.4, draw: (ctx, t, k, v) => {
     fill(ctx, v, '#5b4250'); const s = near(k, 2.6, 2.75);

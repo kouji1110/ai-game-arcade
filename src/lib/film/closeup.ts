@@ -318,7 +318,7 @@ const p0 = (turn: number) => -turn * 14;
  * One face as large as the screen, exactly from the side (第498回). Every film cut to the same view, a little turned; two critics saw the same head
  * with other hair. From the side a face is its outline. It looks to the right; `face: -1` turns it round. The eye is at y 0, the chin near y 120.
  */
-export interface Profile extends Omit<Closeup, 'turn' | 'gaze' | 'ears' | 'cup' | 'headphones' | 'call' | 'hacked'> { face?: 1 | -1; /** The eye goes down (positive) or up, -1–1, and back toward us, 0–1. */ eye?: number; aside?: number }
+export interface Profile extends Omit<Closeup, 'turn' | 'gaze' | 'ears' | 'cup' | 'headphones' | 'call' | 'hacked'> { face?: 1 | -1; /** The eye goes down (positive) or up, -1–1, and back toward us, 0–1. */ eye?: number; aside?: number; /** The tail, the puffs or the bob as well: the older faces from the side were drawn without. */ locks?: boolean }
 export function profile(ctx: Ctx, f: Profile): void {
   const look = f.look ?? {};
   const age = look.lines ?? 0;
@@ -343,6 +343,8 @@ export function profile(ctx: Ctx, f: Profile): void {
   brush(ctx, [-60, 214 + br], [-40, 300], [-66, 420], 6, blend(robe, '#120a18', 0.3)); ctx.strokeStyle = col(f.trim); ctx.lineWidth = 9; curve(ctx, [-88 - old, 150 + br], [[-20, 216 + br], [46, 192 + br]]); ctx.stroke(); ctx.restore();
   ctx.translate(-20, 110); ctx.rotate((f.tilt ?? 0) + (f.tip ?? 0) * 0.16 + own.nod * 0.4); ctx.translate(20 + age * 8, -110);
   if (f.head === 'bun') oval(ctx, -122, -34, 38, 38, hair);
+  if (f.locks && f.head === 'tail') { curve(ctx, [-96, -52], [[-176, -44], [-158, 60]], [[-150, 120], [-176, 158]], [[-112, 132], [-112, 50]], [[-112, 0], [-84, -8]]); ctx.closePath(); ctx.fillStyle = hair; ctx.fill(); for (const q of [0, 1]) brush(ctx, [-118 - q * 18, -30 + q * 10], [-140 - q * 10, 30], [-140 - q * 10, 104], 1.8, strand); }
+  if (f.locks && f.head === 'puffs') oval(ctx, -92, -112, 46, 44, hair);
   if (f.head === 'braids' || f.head === 'bowler') for (let i = 0; i < 8; i++) oval(ctx, -84 - Math.sin(i * 0.5) * 10, 50 + i * 26, 18 - i, 16, i % 2 ? hair : strand);
   const lips = 78 * L;
   const face = () => {
@@ -353,7 +355,7 @@ export function profile(ctx: Ctx, f: Profile): void {
   face(); ctx.fillStyle = skin; ctx.fill(); ctx.save(); face(); ctx.clip();
   curve(ctx, [-100, 34], [[-30, 44], [-6, 62 * L]], [[14, 98 * L], [chinX - 6, 106 * L + open]], [[chinX + 8, 109 * L + open], [chinX + 30, 112 * L + open]]); ctx.lineTo(chinX + 30, 170); ctx.lineTo(-140, 160); ctx.closePath(); ctx.fillStyle = shade; ctx.fill();
   oval(ctx, 52, 34 * L, 13, 8, blend(skin, '#ffc48c', 0.1), 0.5);
-  if (look.beard === 'full' || look.beard === 'stubble') { curve(ctx, [-34, 14], [[0, 76], [52, 60 * L]], [[80, 66 * L], [120, 84 * L]]); ctx.lineTo(120, 170); ctx.lineTo(-60, 150); ctx.closePath(); ctx.fillStyle = look.beard === 'full' ? hair : blend(skin, hair, 0.5); ctx.fill(); }
+  if (look.beard === 'full' || look.beard === 'stubble') { curve(ctx, [-34, 14], [[0, 76], [52, 60 * L]], [[80, 66 * L], [120, 84 * L]]); ctx.lineTo(120, 170); ctx.lineTo(f.locks ? 24 : -60, 150); ctx.closePath(); ctx.fillStyle = look.beard === 'full' ? hair : blend(skin, hair, 0.5); ctx.fill(); }
   if (look.beard === 'full' || look.beard === 'moustache') { curve(ctx, [110, ny + 12], [[64, ny + 14], [46, lips + 4]], [[78, lips - 8], [112, lips - 2]]); ctx.closePath(); ctx.fillStyle = hair; ctx.fill(); }
   ctx.restore();
   // A thin edge: skin of the same tone as the wall would lose its outline in print.
@@ -375,7 +377,9 @@ export function profile(ctx: Ctx, f: Profile): void {
   for (let i = 0; i < 6; i++) brush(ctx, [70 - i * 20, -104 - Math.sin(i * 0.6) * 22], [20 - i * 18, -118 + i * 5], [-20 - i * 13, -50 + i * 18], 1.7, strand);
   if (f.head === 'cap' || f.head === 'flat') { curve(ctx, [40, -76], [[100, -84], [136, -50]], [[92, -56], [44, -50]]); ctx.closePath(); ctx.fillStyle = blend(cloth, '#120a18', 0.35); ctx.fill(); }
   if (f.head === 'bowler') { curve(ctx, [-88, -88], [[-96, -224], [84, -224], [78, -88]]); ctx.fillStyle = cloth; ctx.fill(); poly(ctx, [[-90, -110], [79, -110], [78, -90], [-88, -90]], blend(cloth, '#fff3dc', 0.75)); oval(ctx, -4, -84, 124, 11, cloth); }
-  oval(ctx, -12, 16, 17, 27, skin, 0.14); curve(ctx, [-24, 0], [[-14, -18], [2, 2]], [[8, 24], [-10, 40]]); ctx.strokeStyle = deep; ctx.lineWidth = 3.4; ctx.stroke(); curve(ctx, [-14, 6], [[0, 14], [-10, 28]]); ctx.lineWidth = 2.6; ctx.stroke();
+  const bob = f.locks && f.head === 'bob';
+  if (bob) { curve(ctx, [30, -60], [[24, 10], [4, 92]], [[-40, 122], [-104, 104]], [[-140, 30], [-108, -60]]); ctx.closePath(); ctx.fillStyle = hair; ctx.fill(); for (let i = 0; i < 5; i++) brush(ctx, [6 - i * 22, -60], [2 - i * 25, 20], [-10 - i * 21, 92 + (i % 2) * 6], 1.8, strand); }
+  else { oval(ctx, -12, 16, 17, 27, skin, 0.14); curve(ctx, [-24, 0], [[-14, -18], [2, 2]], [[8, 24], [-10, 40]]); ctx.strokeStyle = deep; ctx.lineWidth = 3.4; ctx.stroke(); curve(ctx, [-14, 6], [[0, 14], [-10, 28]]); ctx.lineWidth = 2.6; ctx.stroke(); }
   if (look.glasses) { ctx.strokeStyle = col(look.glasses); ctx.lineWidth = 4.5; ctx.beginPath(); ctx.ellipse(62, 1, 19, 27, 0, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.moveTo(43, -4); ctx.lineTo(-10, 2); ctx.stroke(); }
   ctx.restore();
 }

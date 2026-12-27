@@ -13,6 +13,8 @@ export const ROOM_HOUSES: Readonly<Record<string, string>> = {
   'kodomo/': 'M3 15l9-8 9 8v13H3z' + box(9, 19, 6, 9) + 'M24 6h7v5l12 14v3h-4L31 17v11h-2.5v-3h-2v3H24z' + box(26.5, 13, 2, 3) + box(26.5, 19, 2, 3),
   // A photographer's: the house is the camera.
   'games/album/': 'M5 10h9l3-5h10l3 5h9v18H5z' + disc(22, 17.5, 6.5) + disc(22, 17.5, 3.6) + box(33, 13, 3, 2.5),
+  // The drum tower of a sumo tournament, two banners beside it.
+  'games/banzuke/': 'M10 9l12-8 12 8z' + box(14, 9, 16, 6) + disc(22, 12, 2.2) + 'M16 15h2.6l-3 13h-2.6zM25.400 15H28l3 13h-2.600zM15 20.500h14v2H15z' + box(1, 5, 1.6, 23) + box(3, 6, 5, 15) + box(36, 5, 1.6, 23) + box(38, 6, 5, 15),
   // An open book for a roof.
   'stories/': 'M22 7.500C17 2.500 9 1.500 2 3.500v13C9 14.500 17 15.500 22 20c5-4.500 13-5.500 20-3.500v-13c-7-2-15-1-20 4z' + 'M21.300 9.800v7.400C17 14.400 11 13.300 5 14.100V6.200c6-.8 12.500 0 16.300 3.600z' + 'M7.500 8.500c4-.2 7.500.6 11 2.700v1.800c-3.500-2-7-2.800-11-2.600z' + 'M8 18.200c5.500-.4 10 1 14 4.600 4-3.600 8.500-5 14-4.600V28H25v-5h-6v5H8z',
   // A block of flats, one window after another.

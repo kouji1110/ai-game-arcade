@@ -786,6 +786,7 @@ function showResult(d, again) {
   say(d.m + '月' + d.day + '日の五問、結果。' + d.score + '点。' + d.rows.map((r, i) => i + 1 + '問目、' + r.c + '、' + r.pts + '点' + (r.miss ? '、まちがい' + r.miss + '回' : '')).join('。') + '。');
   focusEl($('rLead'));
   const body = 'まんなかの字 ' + d.m + '/' + d.day + ' ' + d.score + '/20点（' + d.marks + '）' + (streak >= 2 ? '\n' + streakNote(streak) : '');
+  delete window.frameElement?.dataset.letter; // the last round's dare
   postResult(body, d);
   copyText = body + (pageUrl() ? '\n' + pageUrl() : '');
   $('copyMsg').textContent = '';
@@ -793,8 +794,10 @@ function showResult(d, again) {
 function copyResult() {
   sfx('tap');
   const msg = $('copyMsg');
+  // On the game's page, the text with the dare for a friend (src/lib/chousen.ts); opened alone, the plain one.
+  const text = window.frameElement?.dataset.letter || copyText;
   const fallback = () => {
-    msg.textContent = copyText;
+    msg.textContent = text;
     try {
       const r = document.createRange();
       r.selectNodeContents(msg);
@@ -804,7 +807,7 @@ function copyResult() {
     } catch (e) {}
   };
   try {
-    navigator.clipboard.writeText(copyText).then(
+    navigator.clipboard.writeText(text).then(
       () => (msg.textContent = 'コピーしました'),
       fallback,
     );

@@ -71,3 +71,5 @@
 ## いまの1行 (the foot of every page)
 
 - Over the words of `TownEdge.astro` stands what happens in the town in this minute, out of 「1440分の町」 (`src/scripts/town-now.ts`, one small file an hour from `src/pages/gallery/ima/`). It stays hidden when the file does not come. Nothing else may be put in that line.
+
+- **When the next work needs a house (decided 第550回):** no 31st land, the map is long enough. The ten or so single 映写室 of the films (`page:lives/<slug>/movie/`) move together into 小さな映画館 at 地球のまん中, and new works take over their lots, one at a time, each with a new drawing. Until a work has a house it stands under 「引っ越してきたばかり」, which is fine for a day.
