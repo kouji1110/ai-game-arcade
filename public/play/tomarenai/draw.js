@@ -9,6 +9,8 @@ export function soap(big, n = 0) {
   const [w, h, r] = big ? [96, 78, 30] : [52, 34, 16];
   return `<g class="bar"><rect x="${-w / 2}" y="${-h / 2 + 5}" width="${w}" height="${h}" rx="${r}" fill="${INK}" opacity=".35"/><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${r}" fill="#dcc59a"/><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h - 6}" rx="${r - 2}" fill="${IVORY}"/><rect x="${-w / 2 + 7}" y="${-h / 2 + 6}" width="${w - 14}" height="${h - 18}" rx="${Math.max(6, r - 8)}" fill="none" stroke="#e6d0a6" stroke-width="3"/></g>${n ? `<text class="num" x="0" y="11" text-anchor="middle" font-size="38" fill="#b98f4d">${n}</text>` : ''}`;
 }
+/** くっついた石けん: 大きい1つに、ちびたのが貼りついている */
+export const stuck = () => soap(true).replace(/<\/g>$/, `<g transform="translate(5 -9) rotate(-9) scale(1.06)">${soap(false)}</g></g>`);
 const at = (x, y, s) => `<g transform="translate(${x * 100 + 50} ${y * 100 + 50})">${s}</g>`;
 const c = (x, y, r, f, more = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"${more}/>`;
 
@@ -22,7 +24,24 @@ const mat = `<rect x="-42" y="-34" width="84" height="68" rx="8" fill="#ee6a55" 
 const gap = `<rect x="-50" y="-50" width="100" height="100" fill="${INK}"/><path d="M-22-50H22V-22H50V22H22V50H-22V22H-50V-22H-22Z" fill="#7f9fe2"/><path d="M0-44V44M-44 0H44" stroke="#c9d8fb" stroke-width="5" stroke-dasharray="7 9" stroke-linecap="round"/>` + [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => `<rect x="${a < 0 ? -49 : 22}" y="${b < 0 ? -49 : 22}" width="27" height="27" rx="5" fill="#e9eef7"/>`).join('');
 export const foam = c(-12, 8, 17, '#fff') + c(13, 11, 13, '#fff') + c(5, -12, 15, '#fff') + c(-16, -14, 8, '#fff') + c(0, -16, 4, '#bfe0f2') + c(-17, 3, 5, '#bfe0f2');
 /** 石けん置き。泡がのこっているあいだは、ふたがしてある */
-export const dish = (open) => `<rect x="-46" y="-34" width="92" height="74" rx="24" fill="${INK}" opacity=".35"/><rect x="-46" y="-40" width="92" height="76" rx="24" fill="${open ? '#58d3b0' : '#6f86bd'}" stroke="${INK}" stroke-width="4"/>${open ? `<rect x="-34" y="-28" width="68" height="52" rx="16" fill="#2c9c80"/><path d="M-18-20V16M0-20V16M18-20V16" stroke="#58d3b0" stroke-width="7" stroke-linecap="round"/>` : `<g transform="scale(.72) translate(0 -2)" opacity=".95">${foam}</g>`}`;
+export const dish = (open, two = false) => `<rect x="-46" y="-34" width="92" height="74" rx="24" fill="${INK}" opacity=".35"/><rect x="-46" y="-40" width="92" height="76" rx="24" fill="${open ? '#58d3b0' : '#6f86bd'}" stroke="${INK}" stroke-width="4"/>${open ? `<rect x="-34" y="-28" width="68" height="52" rx="18" fill="#2c9c80"/><rect x="-24" y="-18" width="48" height="32" rx="13" fill="none" stroke="#fff3dc" stroke-width="5"/>` : `<g transform="scale(.72) translate(0 -2)" opacity=".95">${two ? '<rect x="-52" y="-30" width="104" height="66" rx="24" fill="none" stroke="#fff" stroke-width="8" stroke-dasharray="16 12"/>' : foam}</g>`}`;
+/** 盤の上の壁: 蛇口と、富士山のペンキ絵。画面が縦に長いときだけ、あいた所に見える。w は盤の幅、high は見える高さ。下のはしが y=0 */
+export function wall(w, high) {
+  const m = w / 2;
+  const k = Math.min(1, Math.max(0.4, (high - 150) / 240)); // 山のてっぺんまで見える大きさ
+  let s = `<rect x="-60" y="-1600" width="${w + 120}" height="1600" fill="#9ad7ea"/>`;
+  s += `<g transform="translate(${m * (1 - k)} ${-96 * (1 - k)}) scale(${k})"><path d="M${m - 330} -96L${m - 62} -318Q${m} -350 ${m + 62} -318L${m + 330} -96Z" fill="#3f6fc0"/><path d="M${m - 128} -263L${m - 62} -318Q${m} -350 ${m + 62} -318L${m + 128} -263L${m + 84} -274 ${m + 52} -238 ${m + 14} -270 ${m - 26} -232 ${m - 62} -270Z" fill="#fff"/></g>`;
+  s += `<path d="M${m - 420} -372q20-34 58-22 26-30 60-6 34-6 40 28ZM${m + 190} -420q16-28 48-18 24-26 50-4 30-4 34 22Z" fill="#fff"/>`;
+  s += `<rect x="-60" y="-128" width="${w + 120}" height="60" fill="#2f86b8"/><path d="M${m - 250} -108h70m60 16h90m70-14h60m50 16h70" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".75"/>`;
+  s += `<path d="M-60 -128V-196q50-30 78 2 40-10 50 24 34 0 38 42ZM${w + 60} -128V-176q-60-26-84 14-36-4-40 34Z" fill="#2c7a5c"/>`;
+  s += `<rect x="-60" y="-76" width="${w + 120}" height="100" fill="#e9eef7"/><path d="M-60 -76H${w + 60}" stroke="${INK}" stroke-width="5"/>`;
+  const n = Math.max(2, Math.round(w / 210));
+  for (let i = 0; i < n; i++) {
+    const x = ((i + 0.5) * w) / n;
+    s += `<path d="M${x - 24} -48v18M${x + 24} -48v18" stroke="#8fa0bf" stroke-width="13" stroke-linecap="round"/><circle cx="${x - 24}" cy="-50" r="13" fill="#ee6a55" stroke="${INK}" stroke-width="4"/><circle cx="${x + 24}" cy="-50" r="13" fill="#4b8fe0" stroke="${INK}" stroke-width="4"/>`;
+  }
+  return s;
+}
 
 /** 動かない物ぜんぶ。plugs: ふさがった排水口 */
 export function board(L, plugs = []) {

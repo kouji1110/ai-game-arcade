@@ -52,12 +52,9 @@
 .df-line { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-dasharray: 1; animation: df-go 2.4s linear both; }
 .df-line.is-0 { stroke-width: 7; }
 @keyframes df-go { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-.is-0:is(.df-line) { stroke: #fff; } .is-0:is(.df-dot) { fill: #fff; }
-.is-1:is(.df-line) { stroke: #f08a76; } .is-1:is(.df-dot) { fill: #f08a76; }
-.is-2:is(.df-line) { stroke: #7fb2d8; } .is-2:is(.df-dot) { fill: #7fb2d8; }
-.is-3:is(.df-line) { stroke: #72c3a0; } .is-3:is(.df-dot) { fill: #72c3a0; }
-.is-4:is(.df-line) { stroke: #c7a5e0; } .is-4:is(.df-dot) { fill: #c7a5e0; }
-.is-5:is(.df-line) { stroke: #d9b27c; } .is-5:is(.df-dot) { fill: #d9b27c; }
+/* One line is followed, one's own; the others are the crowd it moves through (four colours in a knot said nothing, review of 28 December). */
+.df-line { stroke: #ffffff; opacity: 0.24; } .df-dot { fill: #9aa59f; }
+.df-line.is-0 { opacity: 1; } .df-dot.is-0 { fill: #fff; }
 .df-out figcaption { margin-top: 8px; line-height: 1.7; }
 .df-nums { display: grid; gap: 14px; margin: 22px 0 0; }
 .df-nums div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-top: 1px solid #ffffff40; padding-top: 10px; }

@@ -126,36 +126,69 @@
 }
 
 .game-how h2 {
-  margin: 0 0 12px;
+  margin: 0 0 14px;
   font-size: var(--fs-xl);
 }
 
-.game-row {
-  display: grid;
-  grid-template-columns: 6.5em minmax(0, 1fr);
-  gap: 0 12px;
-  padding: 12px 0;
-  border-top: 1px solid var(--line);
-}
-
-.game-row > ul:only-child {
-  grid-column: 1 / -1;
+/* What the finger does is said aloud; the keys are drawn as keys. */
+.game-row + .game-row {
+  margin-top: 26px;
 }
 
 .game-row h3 {
-  margin: 0;
+  margin: 0 0 4px;
   font-family: inherit;
-  font-size: var(--fs-sm);
+  font-size: var(--fs-xs);
   font-weight: 700;
-  line-height: 1.75;
+  line-height: 1.6;
 }
 
 .game-row ul {
   margin: 0;
   padding: 0;
-  font-size: var(--fs-sm);
-  line-height: 1.75;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.6;
   list-style: none;
+}
+
+/* A paragraph is not shouted. */
+.game-row.is-long ul {
+  font-size: var(--fs-md);
+  font-weight: 400;
+  line-height: 1.8;
+}
+
+.game-row li + li {
+  margin-top: 6px;
+}
+
+.game-row.has-caps ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  font-size: var(--fs-sm);
+  font-weight: 400;
+}
+
+.game-row.has-caps li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 0;
+}
+
+.game-row kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0 8px;
+  border: 2px solid var(--text);
+  border-bottom-width: 5px;
+  border-radius: 9px;
+  font: 700 var(--fs-sm) / 1.2 var(--sans);
 }
 
 .game-by {
@@ -204,13 +237,6 @@
 @media (any-hover: none) and (any-pointer: coarse) and (not (any-pointer: fine)) {
   .game-row.is-keys {
     display: none;
-  }
-}
-
-/* A phone: what is pressed, and under it what that does. */
-@media (max-width: 640px) {
-  .game-row {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 

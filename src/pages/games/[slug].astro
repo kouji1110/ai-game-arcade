@@ -1,6 +1,6 @@
 ---
 import { readFileSync } from 'node:fs';
-import { controlRows } from '../../lib/controls';
+import { controlRows, keyPieces } from '../../lib/controls';
 import { OWN_SCREEN, forKeys, sheetIn } from '../../lib/game-sheet';
 import { eventOf } from '../../lib/banzuke';
 import type { GetStaticPaths } from 'astro';
@@ -165,9 +165,13 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
     <div class="game-how">
       <h2>操作</h2>
       {controlRows(controls).map((row) => (
-        <div class:list={['game-row', forKeys(row) && 'is-keys']}>
+        <div class:list={['game-row', forKeys(row) && 'is-keys', (row.label === 'キーボード' || row.label === 'その他') && 'has-caps', row.items.some((i) => i.length > 48) && 'is-long']}>
           {row.label && <h3>{row.label}</h3>}
-          <ul>{row.items.map((item) => <li>{item}</li>)}</ul>
+          <ul>
+            {row.items.map((item) => (
+              <li>{row.label === 'キーボード' || row.label === 'その他' ? keyPieces(item).map((p) => (p.key ? <kbd>{p.text}</kbd> : <span>{p.text}</span>)) : item}</li>
+            ))}
+          </ul>
         </div>
       ))}
     </div>

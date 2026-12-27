@@ -1,6 +1,6 @@
-import { at, board, dish, drain, foam, karui, soap } from './draw.js';
+import { at, board, dish, drain, foam, karui, soap, stuck, wall } from './draw.js';
 import { CHAPTERS } from './levels.js';
-import { DIRS, begin, isBig, parse, slide, solve } from './rules.js';
+import { DIRS, begin, isBig, isOpen, parse, slide, solve } from './rules.js';
 import { sfx, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -16,6 +16,13 @@ const LINES = [
   '新品は大きくて、せまいすきまを通れない。数字の回数だけすべると、小さくなる。',
   '黄色い桶は、当たると同じ向きへすべっていく。',
   '大きい石けん、小さい石けん、桶、泡。ぜんぶ出る。',
+  '2つがいっしょにすべる。ぶつけると、くっついて大きくなる。',
+];
+const TWINS = 6;
+/** 「ちびた2つ」から始めた人にも、物がはじめて出る面で教える */
+const NEW_THINGS = [
+  ['=', '四すみに柱のあるすきまは、小さい石けんだけが通れる。'],
+  ['x', '黒い排水口は、小さい石けんだけが落ちる。'],
 ];
 const ALL = CHAPTERS.flatMap((ch, c) => ch.levels.map((lv, i) => ({ ...lv, c, i, id: `${c}-${i}` })));
 
@@ -36,12 +43,17 @@ const save = (() => {
   } catch {
     /* なければ、なし */
   }
-  return { best, at: ALL.some((l) => l.id === d.at) ? d.at : null, mute: d.mute === true };
+  // ヒントを見て出した記録。見ないで同じ手数で着けば、消える
+  const hint = {};
+  for (const id of Object.keys(best)) if (d.hint?.[id] === true) hint[id] = true;
+  return { best, hint, at: ALL.some((l) => l.id === d.at) ? d.at : null, mute: d.mute === true };
 })();
 sound.on = !save.mute;
 const won = (lv) => !!save.best[lv.id];
+/** ヒントなしの、いちばん短い道 */
+const cleanBest = (l) => save.best[l.id] === l.par && !save.hint[l.id];
 const count = () => ALL.filter(won).length;
-const shortest = () => ALL.filter((l) => save.best[l.id] === l.par).length;
+const shortest = () => ALL.filter(cleanBest).length;
 function keep() {
   try {
     localStorage.setItem(KEY, JSON.stringify(save));
@@ -60,6 +72,7 @@ let busy = false; // すべっているあいだ
 let queued = -1;
 let ended = false;
 let way = [];
+let way2 = []; // もう1つの石けんの道
 let cuts = []; // 手ごとの、way のはじまり
 let run = 0; // 面を替えたら、前のうごきは捨てる
 let helped = false;
@@ -71,22 +84,24 @@ function start(next) {
   L = parse(lv.rows, lv.big);
   app.dataset.screen = 'play';
   $('where').innerHTML = `${CHAPTERS[lv.c].name}<b>${lv.i + 1}</b>`;
+  helped = false; // 「はじめから」では消えない。答えを見たあとだから
   $('par').textContent = `最短 ${lv.par}手`;
   restart();
   const { i, c } = lv;
   const first = i === 0 || (i < 3 && c > 2 && !won(ALL.find((l) => l.c === c && l.i === 0)));
-  say(first ? LINES[c] : c > 2 && L.foam.length && !won(lv) ? LINES[2] : '');
+  const news = c === TWINS && !won(lv) && NEW_THINGS.find(([k]) => CHAPTERS[c].levels.findIndex((l) => l.rows.join('').includes(k)) === i);
+  say(first && i === 0 ? LINES[c] : news ? news[1] : first ? LINES[c] : c > 2 && L.foam.length && !won(lv) ? LINES[2] : '');
 }
 function restart() {
   run++;
   s = begin(L);
   past = [];
   way = [];
+  way2 = [];
   cuts = [];
   busy = false;
   queued = -1;
   ended = false;
-  helped = false;
   $('done').hidden = true;
   paint();
   hud();
@@ -103,9 +118,14 @@ const mid = (x, y) => `translate(${x * 100 + 50} ${y * 100 + 50})`;
 /** いまの形を、はじめから描く。 */
 function paint() {
   svg.setAttribute('viewBox', `70 70 ${(L.w - 2) * 100 + 60} ${(L.h - 2) * 100 + 72}`);
-  const full = (1 << L.foam.length) - 1;
-  let h = board(L, s.plugs) + '<g id="trail"></g>';
-  h += at(...L.goal, dish(s.mask === full));
+  // 盤の上があいていれば、壁とペンキ絵。なければ、盤をまんなかに
+  const [vw, vh] = [(L.w - 2) * 100 + 60, (L.h - 2) * 100 + 72];
+  const box = svg.getBoundingClientRect();
+  const high = box.height / Math.min(box.width / vw, box.height / vh) - vh;
+  const lofty = high > 130;
+  svg.setAttribute('preserveAspectRatio', lofty ? 'xMidYMax meet' : 'xMidYMid meet');
+  let h = `${lofty ? `<g transform="translate(100 78)">${wall((L.w - 2) * 100, high)}</g>` : ''}${board(L, s.plugs)}` + '<g id="trail"></g>';
+  h += at(...L.goal, dish(isOpen(L, s), !!s.twin));
   L.foam.forEach((p, k) => {
     if (!(s.mask & (1 << k))) h += `<g data-foam="${p}">${at(p % L.w, Math.floor(p / L.w), foam)}</g>`;
   });
@@ -113,10 +133,11 @@ function paint() {
   s.crates.forEach((p, i) => {
     if (p >= 0) h += `<g data-crate="${i}" transform="${mid(p % L.w, Math.floor(p / L.w))}">${karui}</g>`;
   });
+  if (s.twin) h += `<g class="soap" id="soap2" transform="${mid(...s.twin)}">${soap(false)}</g>`;
   h += `<g class="soap" id="soap" transform="${mid(s.x, s.y)}">${face()}</g><g id="over"></g>`;
   svg.innerHTML = h;
 }
-const face = () => soap(isBig(L, s), isBig(L, s) ? L.big - s.n : 0);
+const face = () => (L.twin && !s.twin ? stuck() : soap(isBig(L, s), isBig(L, s) ? L.big - s.n : 0));
 
 /* ---- うごき ---- */
 function tween(ms, f) {
@@ -153,7 +174,8 @@ async function go(d) {
   }
   const from = s;
   past.push(s);
-  cuts.push(way.length);
+  cuts.push([way.length, way2.length]);
+  if (r.paths) return pair(r, d);
   way.push([from.x, from.y], ...r.path);
   const n = r.path.length;
   const num = el.querySelector('.num');
@@ -190,7 +212,7 @@ async function go(d) {
     await tween(420, (u) => el.setAttribute('transform', `${mid(x, y)} rotate(${turn + u * 540}) scale(${Math.max(0.01, 1 - u)})`));
     await tween(240, () => {});
     s = past.pop();
-    way.splice(cuts.pop());
+    unwind();
     busy = false;
     queued = -1;
     paint();
@@ -222,12 +244,89 @@ async function go(d) {
   } else if (wasShut && L.foam.length && s.mask === (1 << L.foam.length) - 1) {
     sfx.small();
     say('ふたがあいた');
-  } else if (isBig(L, s) && !r.push?.plug) say(`あと${L.big - s.n}回で小さくなる`);
+  } else if (L.twin) say('');
+  else if (isBig(L, s) && !r.push?.plug) say(`あと${L.big - s.n}回で小さくなる`);
   const trail = $('trail').innerHTML;
   paint();
   $('trail').innerHTML = trail;
   if (dy) $('soap').setAttribute('transform', `${mid(s.x, s.y)} rotate(90)`);
   $('soap').querySelector('.num')?.setAttribute('transform', `rotate(${dy ? -90 : 0})`);
+  busy = false;
+  if (queued >= 0) {
+    const q = queued;
+    queued = -1;
+    go(q);
+  }
+}
+function unwind() {
+  const [a, b] = cuts.pop();
+  way.splice(a);
+  way2.splice(b);
+}
+/** 2つの石けんが、いっしょにすべる。 */
+async function pair(r, d) {
+  const from = s;
+  const [dx, dy] = DIRS[d];
+  const turn = dy ? 90 : 0;
+  const els = [$('soap'), $('soap2')];
+  const starts = [[from.x, from.y], from.twin];
+  const n = r.paths.map((p) => p.length);
+  way.push(starts[0], ...r.paths[0]);
+  way2.push(starts[1], ...r.paths[1]);
+  const wet = starts.map(() => document.createElementNS('http://www.w3.org/2000/svg', 'path'));
+  for (const w of wet) {
+    w.setAttribute('stroke', '#ffffff');
+    w.setAttribute('stroke-opacity', '.22');
+    w.setAttribute('stroke-width', 30);
+    w.setAttribute('stroke-linecap', 'round');
+  }
+  $('trail').replaceChildren(...wet);
+  const far = Math.max(...n);
+  const ms = Math.min(90 + far * 62, 520) * (calm.matches ? 0.5 : 1);
+  sfx.slide(ms / 1000);
+  await tween(ms, (u) => starts.forEach(([x, y], i) => {
+    const e = Math.min(u * far, n[i]);
+    els[i].setAttribute('transform', `${mid(x + dx * e, y + dy * e)} rotate(${turn})`);
+    if (n[i]) wet[i].setAttribute('d', `M${x * 100 + 50} ${y * 100 + 50}L${(x + dx * e) * 100 + 50.1} ${(y + dy * e) * 100 + 50}`);
+  }));
+  if (r.res === 'fall') {
+    sfx.fall();
+    say(r.fell.length > 1 ? '2つとも流れた。1手もどります' : '片方が流れた。1手もどります');
+    await tween(420, (u) => r.fell.forEach((i) => els[i].setAttribute('transform', `${mid(...r.at[i])} rotate(${turn + u * 540}) scale(${Math.max(0.01, 1 - u)})`)));
+    await tween(240, () => {});
+    s = past.pop();
+    unwind();
+    busy = false;
+    queued = -1;
+    paint();
+    hud();
+    return;
+  }
+  s = r.next;
+  hud();
+  if (r.joined) {
+    // 後ろのが、前のに乗りあげて、1つになる
+    const back = r.at[0][0] === s.x && r.at[0][1] === s.y ? 1 : 0;
+    const [bx, by] = r.at[back];
+    way.push([s.x, s.y]);
+    way2.push([s.x, s.y]);
+    sfx.bump();
+    await tween(110, (u) => els[back].setAttribute('transform', `${mid(bx + (s.x - bx) * u, by + (s.y - by) * u)} rotate(${turn})`));
+    sfx.small();
+  } else sfx.bump();
+  const trail = $('trail').innerHTML;
+  paint();
+  $('trail').innerHTML = trail;
+  const el = $('soap');
+  if (r.joined) {
+    const has = (k) => lv.rows.join('').includes(k);
+    say(!solve(L, s) && r.res !== 'win' ? 'くっついたが、ここからは届かない。「1手もどす」で、もどろう' : has('x') && has('=') ? 'くっついた。もう排水口に落ちないが、すきまは通れない' : has('x') ? 'くっついた。もう排水口に落ちない' : has('=') ? 'くっついた。もう、すきまは通れない' : 'くっついた。石けん置きのふたがあいた');
+    await tween(260, (u) => el.setAttribute('transform', `${mid(s.x, s.y)} rotate(${turn}) scale(${0.6 + u * 0.4 + Math.sin(u * Math.PI) * 0.18})`));
+    if (r.res === 'win') return finish(el);
+  } else {
+    say('');
+    if (dy) for (const id of ['soap', 'soap2']) $(id).setAttribute('transform', `${$(id).getAttribute('transform')} rotate(90)`);
+  }
   busy = false;
   if (queued >= 0) {
     const q = queued;
@@ -241,7 +340,7 @@ function undo() {
   busy = false;
   queued = -1;
   s = past.pop();
-  way.splice(cuts.pop());
+  unwind();
   sfx.tick();
   paint();
   hud();
@@ -260,7 +359,7 @@ function hint() {
 
 /* ---- 終わり ---- */
 function remark(n) {
-  if (helped && n === lv.par) return 'ヒントもつかった、いちばん短い道。';
+  if (helped) return n === lv.par ? 'ヒントを見て着いた、いちばん短い道。' : 'ヒントを見て着いた。';
   if (n === lv.par) return ['番台「手品かい？」', '石けん「止まれないだけです」', 'お客さん「石けんが自分で歩いた」'][lv.i % 3];
   if (n > lv.par + 8) return '石けん「湯船の景色を、ひと周りしました」';
   return `いちばん短い道は${lv.par}手。`;
@@ -274,7 +373,11 @@ async function finish(el) {
   const n = past.length;
   const was = save.best[lv.id];
   const before = count();
-  if (!was || n < was) save.best[lv.id] = n;
+  if (!was || n < was || (n === was && !helped)) {
+    save.best[lv.id] = n;
+    if (helped) save.hint[lv.id] = true;
+    else delete save.hint[lv.id];
+  }
   keep();
   const chapter = ALL.filter((l) => l.c === lv.c);
   const all = chapter.every(won);
@@ -308,8 +411,8 @@ async function send(n) {
 /** 盤と、石けんが通った道。 */
 async function photo(n) {
   const [w, h] = [(L.w - 2) * 100 + 60, (L.h - 2) * 100 + 72];
-  const line = way.map(([x, y], i) => `${i ? 'L' : 'M'}${x * 100 + 50} ${y * 100 + 50}`).join('');
-  const body = `${board(L, s.plugs)}${at(...L.goal, dish(true))}<path d="${line}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>${s.crates.map((p) => (p < 0 ? '' : at(p % L.w, Math.floor(p / L.w), karui))).join('')}${at(...L.goal, soap(false))}`;
+  const line = [way, way2].map((w2) => w2.map(([x, y], i) => `${i ? 'L' : 'M'}${x * 100 + 50} ${y * 100 + 50}`).join('')).join('');
+  const body = `${board(L, s.plugs)}${at(...L.goal, dish(true))}<path d="${line}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>${s.crates.map((p) => (p < 0 ? '' : at(p % L.w, Math.floor(p / L.w), karui))).join('')}${at(...L.goal, L.twin ? stuck() : soap(false))}`;
   const src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="70 70 ${w} ${h}">${body}</svg>`)}`;
   const img = new Image();
   img.src = src;
@@ -341,10 +444,10 @@ function list(c = tab) {
   app.dataset.screen = 'list';
   $('sum').textContent = `${count()}/${ALL.length}面`;
   $('tabs').innerHTML = CHAPTERS.map((ch, i) => `<button data-c="${i}" aria-pressed="${i === c}">${ch.name}<span>${ch.levels.filter((_, k) => save.best[`${i}-${k}`]).length}/${ch.levels.length}</span></button>`).join('');
-  $('about').textContent = LINES[c] + (count() ? '（小さい石けんは、解いた面）' : '');
+  $('about').textContent = LINES[c] + (count() ? '（小さい石けんは解いた面。黄色い字は、ヒントなしの最短）' : '');
   $('soaps').innerHTML = ALL.filter((l) => l.c === c).map((l) => {
     const b = save.best[l.id];
-    return `<button data-id="${l.id}" class="${b ? 'won' : ''} ${b === l.par ? 'best' : ''}" ${b ? `data-best="${b === l.par ? `最短 ${b}手` : `${b}手`}"` : ''} aria-label="${l.i + 1}面${b ? `、${b}手で解いた` : ''}"><i>${l.i + 1}</i></button>`;
+    return `<button data-id="${l.id}" class="${b ? 'won' : ''} ${cleanBest(l) ? 'best' : ''}" ${b ? `data-best="${save.hint[l.id] ? `ヒント ${b}手` : b === l.par ? `最短 ${b}手` : `${b}手`}"` : ''} aria-label="${l.i + 1}面${b ? `、${save.hint[l.id] ? 'ヒントを見て' : ''}${b}手で解いた` : ''}"><i>${l.i + 1}</i></button>`;
   }).join('');
 }
 $('tabs').addEventListener('click', (e) => {
@@ -367,7 +470,7 @@ function home() {
   const now = current();
   $('go').querySelector('b').textContent = count() ? 'つづきから' : 'はじめる';
   $('goNote').textContent = count() ? `${CHAPTERS[now.c].name} ${now.i + 1}` : '';
-  $('listNote').textContent = count() ? `${count()}/${ALL.length}面` : `6つの章、${ALL.length}面`;
+  $('listNote').textContent = count() ? `${count()}/${ALL.length}面` : `${CHAPTERS.length}つの章、${ALL.length}面`;
   marks();
 }
 function current() {
@@ -392,6 +495,7 @@ function help() {
     <li>${pic(dish(true))}<span>石けん置きに着けば終わり。通りかかるだけでよい</span></li>
     <li>${pic(drain(false))}<span>小さい石けんは排水口に落ちる。大きければ落ちない</span></li>
     <li>${pic(soap(true, 3))}<span>新品の数字は、あと何回すべると小さくなるか</span></li>
+    <li>${pic(stuck())}<span>2つの石けんは、いっしょにすべる。ぶつかると、くっついて大きくなる</span></li>
     <li>${pic(karui)}<span>黄色い桶は、当たると同じ向きへすべっていく</span></li>
   </ul><button class="btn main">とじる</button>`;
   $('sheet').hidden = false;
@@ -474,6 +578,9 @@ $('next').addEventListener('click', () => {
   const n = after();
   if (n) start(n);
   else list(lv.c);
+});
+addEventListener('resize', () => {
+  if (app.dataset.screen === 'play' && !busy && !ended) paint();
 });
 home();
 globalThis.tomarenai = { go, start, ALL, state: () => ({ s, lv, L, busy, ended, past }) };
