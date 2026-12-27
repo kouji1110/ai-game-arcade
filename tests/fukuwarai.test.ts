@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as L from '../public/play/fukuwarai/logic.js';
+import * as M from '../public/play/fukuwarai/me.js';
 
 type Part = 'el' | 'er' | 'no' | 'mo' | 'bl' | 'br';
 type Put = Record<Part, { x: number; y: number }>;
@@ -83,5 +84,49 @@ describe('そこじゃない福笑い', () => {
     expect(new Set([87, 61, 45, 10].map((pts) => L.plainLine(put, pts))).size).toBe(4);
     put.no = { ...put.er };
     expect(L.plainLine(put, 70)).toBe('右の目は鼻の下で かくれんぼ。');
+  });
+});
+
+/** Somebody blindfolded who goes where the voices say, at a walking pace; `naive` takes every right for their own. */
+function listen(round: number, seed: number, { naive = false, speed = 45 } = {}) {
+  const g = M.beginMe(round, seed);
+  let dir = [0, 0];
+  let slow = 1;
+  for (let k = 0; !g.over && k < 60 * 400; k++) {
+    M.tickMe(g, 1 / 60);
+    M.drag(g, (dir[0]! * speed * slow) / 60, (dir[1]! * speed * slow) / 60);
+    for (const e of g.events.splice(0) as { type: string; id: string; word: string; text: string }[]) {
+      if (e.type !== 'call') continue;
+      if (e.word === 'haha') {
+        dir = [0, 0];
+        continue;
+      }
+      slow = e.text.startsWith('ちょい') ? 0.4 : 1;
+      if (e.word === 'soko') {
+        dir = [0, 0];
+        M.drop(g);
+      } else dir = L.toPaper(words[e.word]!, naive ? 0 : (L.PEOPLE as Record<string, { turn: number }>)[e.id]!.turn);
+    }
+  }
+  return g.over ? (L.score(g.face, g.put as Put) as number) : 0;
+}
+describe('そこじゃない福笑い: あなたが目かくし', () => {
+  it.each([0, 1, 2, 3, 4, 5])('gets a good face in round %i for who thinks of where the voice sits', (round) => {
+    for (let seed = 1; seed < 8; seed++) expect(listen(round, seed, { speed: round === 2 ? 14 : 45 })).toBeGreaterThan(70);
+  });
+  it('never gets there when every right is taken for one\'s own', () => {
+    for (const round of [1, 4]) for (let seed = 1; seed < 6; seed++) expect(listen(round, seed, { naive: true })).toBeLessThan(40);
+  });
+  it('needs patience with the old man, who sees where the hand was', () => {
+    let late = 0;
+    for (let seed = 1; seed < 8; seed++) if (listen(2, seed, { speed: 60 }) < 70) late++;
+    expect(late).toBeGreaterThan(3);
+  });
+  it('says nothing in the family game, where the voices are real', () => {
+    const g = M.beginMe(0, 1, true);
+    for (let k = 0; k < 600; k++) M.tickMe(g, 1 / 60);
+    expect(g.events).toEqual([]);
+    for (const _ of L.PARTS) M.drop(g);
+    expect(g.over).toBe(true);
   });
 });

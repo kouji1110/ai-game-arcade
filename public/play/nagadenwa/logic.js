@@ -157,12 +157,16 @@ export const TOPICS = [
 export const SEASON = [
   { from: 1220, to: 1231, lines: ['大そうじ、もう終わった？|u', 'わたし、きょう畳をあげたらね、', '昭和の新聞が出てきたのよ！|h', '読みはじめたら、日が暮れちゃったわよ！|a', '畳は、まだ立ててあるの。|a'] },
   { from: 1226, to: 1231, lines: ['年賀状、もう書いたでしょ。|u', 'わたしはね、', '自分あてに一枚書いちゃったのよ。|a', 'もったいないから、そのまま出したわ。|u'] },
+  { from: 1231, to: 1231, lines: ['いま、除夜の鐘が聞こえるでしょ。|u', 'わたし、毎年かぞえてるのよ。|u', 'それがね、', 'いま話してるあいだに、忘れちゃったの。|a', 'だから、二十からはじめるわね！|h'] },
+  { from: 1231, to: 1231, lines: ['年越しそば、もう食べた？|u', 'わたし、天ぷらを三つ揚げたらね、', 'ねこが、一つくわえて行ったの！|a', 'しかも、エビのだけよ！|h', 'わたしは、しいたけのを食べたわ。|a'] },
   { from: 101, to: 107, lines: ['お正月に、孫が来たでしょ、', 'お年玉を渡そうとしたらね、', '逆に、わたしがもらっちゃったの！|h', 'もう、働いてるんですって。|h', 'わたし、年を数えまちがえてたのよ。|a'] },
   { from: 101, to: 115, lines: ['お餅、まだ残ってるでしょ。|u', 'うちは、のしたら畳くらいになってね、', '切るのに、三日かかったの。|a', 'でも、まだ半分よ。|a'] },
 ];
 /** 今日（月日の数、12月26日なら 1226）に話せる、その日のころの話。 */
 export const seasonal = (day) => SEASON.map((s, i) => ({ ...s, no: 100 + i })).filter((s) => day >= s.from && day <= s.to);
 export const CLOSING = 'あら、もうこんな時間。長々とごめんなさいね。おやすみなさい。';
+/** 大みそかと三が日は、おわりのあいさつが ちがう。 */
+export const closingOn = (day) => (day === 1231 ? 'あら、もうこんな時間。ことしも、長々とごめんなさいね。よいお年を。おやすみなさい。' : day >= 101 && day <= 103 ? 'あら、もうこんな時間。ことしも、長々と話すと思うわ。よろしくね。おやすみなさい。' : CLOSING);
 export const ANGRY = 'もういいわ。おやすみ。';
 export const TOPICS_PER_CALL = 6;
 
@@ -293,7 +297,7 @@ export function createCall({ first = false, rnd = Math.random, on = () => {}, ta
     go('closing');
     c.shown = 0;
     quiet();
-    put({ text: '', full: CLOSING, who: 'her', closing: true });
+    put({ text: '', full: closingOn(day), who: 'her', closing: true });
   }
 
   /** はじめての電話の返事。ちがっても、点も機嫌も動かない。2回ちがったら、話を先へ進める。 */
@@ -431,7 +435,7 @@ export function createCall({ first = false, rnd = Math.random, on = () => {}, ta
     c.time += dt;
     const p = pace();
     if (c.phase === 'typing' || c.phase === 'closing') {
-      const text = c.phase === 'closing' ? CLOSING : script[c.index].text;
+      const text = c.phase === 'closing' ? closingOn(day) : script[c.index].text;
       const upto = Math.min(text.length, Math.floor(c.time * p.cps));
       if (upto > c.shown) {
         on('babble', upto - c.shown);

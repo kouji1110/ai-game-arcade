@@ -19,8 +19,10 @@
         <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
         <div class="poster-menu">
           <button class="poster-btn main" id="go"><b>はじめる</b><span id="goNote"></span></button>
+          <button class="poster-btn" id="goMe"><b>目かくしする</b><span id="goMeNote"></span></button>
           <div class="poster-row">
             <button class="poster-link" id="goList">だれとやる？</button>
+            <button class="poster-link" id="goFamily">家族と</button>
             <button class="poster-link" id="goBook">ひとこと帳</button>
             <button class="poster-link" id="goHelp">遊び方</button>
             <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
@@ -36,8 +38,10 @@
           <button class="icon" id="sound" aria-label="音" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" /><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" /><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5" /></svg></button>
         </header>
         <p id="reply" aria-hidden="true"></p>
+        <div id="voices" aria-live="off"></div>
         <div id="pad">
           <div id="card0"><canvas id="sample" width="220" height="260" aria-hidden="true"></canvas><b id="part"></b></div>
+          <p id="how"></p>
           <div id="cross">
             <button data-w="up">上</button>
             <button data-w="left">左</button>

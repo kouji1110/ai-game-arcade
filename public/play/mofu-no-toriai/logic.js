@@ -33,6 +33,10 @@ export function catRoute(rand) {
   return route;
 }
 
+/** ねことの夜: 相手はねこ。引かずに、乗る。乗った所はねこの側へ沈んで、つぎに動くまで そこを押さえている。 */
+export function catNight() {
+  return { ...newNight([]), cat: -1, neko: true, roll: [true, false] };
+}
 export function newNight(route) {
   return { pos: Array(ROWS).fill(0), grip: [-1, -1], roll: [true, true], score: [0, 0], t: 0, cat: route[0], route, bells: [] };
 }
@@ -58,10 +62,20 @@ function follow(pos, i, cat) {
 /** The blanket after the move, or the reason it cannot be made: 'cat' | 'grip' | 'end' | 'used' */
 export function tryMove(g, m, who = turnOf(g)) {
   const s = who ? -1 : 1;
+  if (g.neko && who) {
+    if (m === ROLL) return 'used';
+    if (m === g.cat) return 'cat';
+    if (g.grip[0] === m) return 'grip';
+    const pos = g.pos.slice();
+    // 丸くなって寝るので、両どなりも沈む
+    for (let i = Math.max(0, m - 1); i <= Math.min(ROWS - 1, m + 1); i++) pos[i] = Math.max(-REACH, pos[i] - 1);
+    for (const d of [-1, 1]) for (let j = m + 2 * d; j >= 0 && j < ROWS; j += d) pos[j] = clamp(pos[j], pos[j - d] - GIVE, pos[j - d] + GIVE);
+    return pos;
+  }
   if (m === ROLL) {
     if (!g.roll[who]) return 'used';
     const pos = g.pos.map((v, i) => (i === g.cat ? v : clamp(v + s, -REACH, REACH)));
-    for (const d of [-1, 1]) for (let j = g.cat + d; j >= 0 && j < ROWS; j += d) pos[j] = clamp(pos[j], pos[j - d] - GIVE, pos[j - d] + GIVE);
+    if (g.cat >= 0) for (const d of [-1, 1]) for (let j = g.cat + d; j >= 0 && j < ROWS; j += d) pos[j] = clamp(pos[j], pos[j - d] - GIVE, pos[j - d] + GIVE);
     return pos.some((v, i) => v !== g.pos[i]) ? pos : 'end';
   }
   if (m === g.cat) return 'cat';
@@ -100,13 +114,15 @@ export function because(bells, side) {
 function after(g, m, pos) {
   const who = turnOf(g);
   const n = { ...g, pos, grip: g.grip.slice(), roll: g.roll.slice(), score: g.score.slice(), t: g.t + 1 };
-  n.grip[who] = m < ROWS ? m : -1;
+  if (g.neko && who) {
+    if (m !== null && m >= 0) n.cat = m;
+  } else n.grip[who] = m < ROWS ? m : -1;
   if (m === ROLL) n.roll[who] = false;
   if (n.t % PULLS === 0) {
     const p = pointsOf(pos);
     n.score = [n.score[0] + p[0], n.score[1] + p[1]];
     n.bells = [...g.bells, pos];
-    n.cat = g.route[n.t / PULLS] ?? -1;
+    if (!g.neko) n.cat = g.route[n.t / PULLS] ?? -1;
   }
   return n;
 }
@@ -162,6 +178,7 @@ export const RIVALS = [
   { id: 'papa', name: 'お父さん', note: '強いけど、いびきの間は引かない', depth: 3, slip: 0, love: WORTH, snore: 7 },
   { id: 'baba', name: 'おばあちゃん', note: '60年、毛布を取られていない', depth: 3, slip: 0.12, love: WORTH },
   { id: 'bucho', name: 'カメの部長', note: 'いつ引いたのか、だれも見ていない', depth: 5, slip: 0, love: WORTH },
+  { id: 'neko', name: 'ねこ', note: '引かない。のるだけ', depth: 1, slip: 0, love: WORTH },
 ];
 
 /** The move for whoever's turn it is; null when nothing can be pulled or they are snoring. */

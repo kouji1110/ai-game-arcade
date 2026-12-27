@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { HOURS, RIVALS, ROLL, WORTH, because, catRoute, choose, isOver, moves, newNight, play, pointsOf, rng, tryMove, turnAt } from '../public/play/mofu-no-toriai/logic.js';
+import { HOURS, RIVALS, ROLL, WORTH, because, catNight, catRoute, choose, isOver, moves, newNight, play, pointsOf, rng, tryMove, turnAt } from '../public/play/mofu-no-toriai/logic.js';
 
 const night = (route = [6, 0, 3, 1, 5, 2]) => newNight(route);
 
@@ -99,5 +99,34 @@ describe('the first screen and the first night', () => {
     const g = newNight([1, 5, 3, 0, 4, 2]);
     const best = Math.max(...Array.from({ length: 7 }, (_, i) => tryMove(g, i)).filter(Array.isArray).map((p) => pointsOf(p)[0]));
     expect(best).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('a night with the cat', () => {
+  it('sinks where the cat lies down, and nobody moves it there', () => {
+    let g = play(catNight(), 0);
+    expect(tryMove(g, 0)).toBe('grip');
+    g = play(g, 4);
+    expect(g.cat).toBe(4);
+    expect(g.pos).toEqual([2, 1, 0, -1, -1, -1, 0]);
+    expect(tryMove(g, 4, 0)).toBe('cat');
+    expect(tryMove(g, 4, 1)).toBe('cat');
+    expect(tryMove(g, ROLL, 1)).toBe('used');
+  });
+  it('can be won, but not by pulling anywhere', () => {
+    const cat = RIVALS.at(-1)!;
+    const wins = (me: { depth: number; slip: number; love: number[] }) => {
+      let n = 0;
+      for (let k = 0; k < 40; k++) {
+        const rand = rng(k * 97 + 2);
+        let g = catNight();
+        while (!isOver(g)) g = play(g, choose(g, turnAt(g.t) ? cat : me, rand));
+        if (g.score[0] > g.score[1]) n++;
+      }
+      return n;
+    };
+    const [careful, blind] = [wins({ depth: 2, slip: 0.15, love: WORTH }), wins({ depth: 1, slip: 1, love: WORTH })];
+    expect(careful, `${careful} ${blind}`).toBeGreaterThan(14);
+    expect(blind).toBeLessThan(8);
   });
 });

@@ -24,7 +24,7 @@ export const IDEAS: readonly Idea[] = [
   // ---- 考えるもの
   { ref: 'game:imouto-sugoroku', min: 5, feel: 'think', say: { hitori: '人を1人ずつ押して、止まるマスを見くらべます。', kodomo: 'カードを貼る係と、「ふってみる」を押す係で。', futari: '「みんなで」なら、こっそりカードを貼りあって勝負。', minna: '1台で5人まで。じゃまなカードを貼ったのがだれか、ふむと分かります。' } },
   { ref: 'game:monkiri-gata', min: 3, feel: 'think', calm: true, say: { hitori: 'お手本のどこが、たたんだ紙のどこになるか。', kodomo: '「好きに切る」なら、どう切っても模様になります。', futari: '1人が切って、もう1人が開く前に形を当てます。' } },
-  { ref: 'game:fukuwarai', min: 2, feel: 'action', say: { hitori: 'むかいにすわったお母さんの「右」は、こちらの左です。', kodomo: 'へんな顔にすると、顔がひとこと言います。', futari: '声をかける係と、「そこ！」の係に分かれて。' } },
+  { ref: 'game:fukuwarai', min: 2, feel: 'action', say: { hitori: 'むかいにすわったお母さんの「右」は、こちらの左です。', kodomo: 'へんな顔にすると、顔がひとこと言います。', futari: '声をかける係と、「そこ！」の係に分かれて。', minna: 'ひとりがほんとうに目をつぶって、まわりが声で教えます。' } },
   { ref: 'game:kagefumi', min: 2, feel: 'action', say: { hitori: '夕日が低くなるほど、自分の影が長くなってこまります。', kodomo: '走る係と、うしろの影を見はる係に分かれて。', futari: '1日ずつ交代で。鬼だった時間が短いほうの勝ち。' } },
   { ref: 'game:cake-wa-buji', min: 3, feel: 'action', laugh: true, say: { hitori: '箱の中は見えません。鈴が鳴らない速さでうちまで。', kodomo: '歩く係と、箱から聞こえた音を言う係に分かれて。', futari: '1人1箱ずつ。あけるのは相手の役。' } },
   { ref: 'game:ugoitenaimon', min: 4, feel: 'action', laugh: true, say: { hitori: '子ども6人を相手に鬼を1人で。', kodomo: '大人がとなえて、子どもが「うごいた！」と指す係。', futari: 'となえる人と、指す人に分かれて。' } },

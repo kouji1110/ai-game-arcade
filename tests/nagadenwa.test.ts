@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLOSING, GRACE, LESSON, OPENING, SEASON, TOPICS, createCall, lastWord } from '../public/play/nagadenwa/logic.js';
+import { CLOSING, closingOn, GRACE, LESSON, OPENING, SEASON, TOPICS, createCall, lastWord } from '../public/play/nagadenwa/logic.js';
 import { NOTES, TALES, memoryOf, outcome, taleFor } from '../public/play/nagadenwa/tales.js';
 
 type Kind = 'u' | 'h' | 'a';
@@ -37,7 +37,8 @@ describe('相づち長電話', () => {
       if (kind) expect('uha', raw).toContain(kind);
     }
     for (const line of LESSON as any[]) expect(Boolean(line.kind)).toBe(!line.text.endsWith('、'));
-    expect(CLOSING).toMatch(/おやすみなさい。$/);
+    for (const day of [611, 1231, 102]) expect(closingOn(day)).toMatch(/おやすみなさい。$/);
+    expect(closingOn(104)).toBe(CLOSING);
   });
 
   it('is heard to the end by anybody who gives the right word, also three seconds late', () => {

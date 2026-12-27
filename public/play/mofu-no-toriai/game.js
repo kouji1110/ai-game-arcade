@@ -1,4 +1,4 @@
-import { ROWS, PULLS, HOURS, ROLL, PARTS, RIVALS, rng, catRoute, newNight, isOver, hourOf, turnOf, tryMove, play, moves, choose, pointsOf, because } from './logic.js';
+import { ROWS, PULLS, HOURS, ROLL, PARTS, RIVALS, rng, catRoute, newNight, catNight, isOver, hourOf, turnOf, tryMove, play, moves, choose, pointsOf, because } from './logic.js';
 import { LOOKS, TOP, RH, FONT, drawBed, drawBells, face } from './draw.js';
 
 const SLUG = 'mofu-no-toriai';
@@ -176,6 +176,10 @@ function start(r) {
   speed = Array(ROWS).fill(0);
   first = !save.seen;
   if (first) g = newNight([1, 5, 3, 0, 4, 2]);
+  if (r?.id === 'neko') {
+    g = catNight();
+    first = false;
+  }
   catAt = g.cat;
   gains = demo = null;
   aim = null;
@@ -270,11 +274,13 @@ async function apply(m, id, silent = false) {
   const who = turnOf(g);
   const before = g;
   g = play(g, m);
+  const sat = g.neko && who === 1 && m !== null;
+  if (sat) catWalk(before.cat < 0 ? 6.9 : before.cat, id);
   if (m !== null && !silent) {
-    lag = lag.map((_, i) => (m === ROLL ? 0 : Math.abs(i - m) * 0.045));
+    lag = lag.map((_, i) => (m === ROLL ? 0 : Math.abs(i - m) * 0.045 + (sat && !still ? 0.36 : 0)));
     rustle(m === ROLL ? 0.5 : 0.26, m === ROLL ? 0.45 : 0.3, who ? 760 : 980);
   }
-  if (m !== null) say(silent ? '毛布が動いている。' : m === ROLL ? `ごろん！ ${names()[who]}がぜんぶ引いた。` : `${names()[who]}が${PARTS[m]}を引いた。`);
+  if (m !== null) say(sat ? `ねこが${PARTS[m]}にのった。` : silent ? '毛布が動いている。' : m === ROLL ? `ごろん！ ${names()[who]}がぜんぶ引いた。` : `${names()[who]}が${PARTS[m]}を引いた。`);
   panel();
   if (g.t % PULLS === 0) {
     await wait(620);
@@ -301,9 +307,11 @@ async function bell(before, id) {
   $('order').classList.remove('ring');
   if (id !== night) return;
   gains = null;
-  if (g.cat < 0) return;
-  // the cat gets up and lies down somewhere else
-  const from = before.cat;
+  if (g.cat < 0 || g.neko) return;
+  await catWalk(before.cat, id);
+}
+/** the cat gets up and lies down somewhere else */
+async function catWalk(from, id) {
   const steps = still ? 1 : 22;
   for (let i = 1; i <= steps; i++) {
     const t = i / steps;
@@ -322,7 +330,7 @@ function finish() {
   const d = a - b;
   busy = true;
   gains = null;
-  catAt = g.route.at(-1);
+  catAt = g.neko ? g.cat : g.route.at(-1);
   moods = [Math.sign(d), -Math.sign(d)];
   app.classList.add('morning');
   $('clock').textContent = HOUR_NAMES[HOURS];
@@ -332,6 +340,10 @@ function finish() {
   if (d === 0) {
     head = '朝。2人ともくしゃみ。';
     text = '毛布はちょうどまんなかにあった。';
+    if (g.neko) {
+      head = '朝。引き分け。';
+      text = 'ねこは、点のことを知らない。';
+    }
   } else {
     const loser = d > 0 ? n1 : n0;
     head = `「ハクション！」${loser}がかぜをひいた。`;
@@ -343,10 +355,13 @@ function finish() {
         save.won[rival.id] = (save.won[rival.id] || 0) + 1;
         const i = RIVALS.indexOf(rival);
         if (rival.id === 'bucho') text = '部長に毛布で勝った人はあまりいない。';
-        else if (!save.won[RIVALS[i + 1].id]) then = RIVALS[i + 1];
+        if (g.neko) {
+          head = 'あなたの勝ち。ねこが足の上でねている。';
+          text = 'だから、動けない。';
+        } else if (!save.won[RIVALS[i + 1].id]) then = RIVALS[i + 1];
         write(`${SLUG}:save`, save);
         const k = Object.keys(save.won).length;
-        write(`arcade:record:${SLUG}`, { label: k === RIVALS.length ? '家族ぜんいんと部長に勝った' : `${RIVALS.filter((r) => save.won[r.id]).at(-1).name}に勝った（${k}/${RIVALS.length}）`, updatedAt: Date.now() });
+        write(`arcade:record:${SLUG}`, { label: k === RIVALS.length ? '家族と部長とねこに勝った' : `${RIVALS.filter((r) => save.won[r.id]).at(-1).name}に勝った（${k}/${RIVALS.length}）`, updatedAt: Date.now() });
       }
     }
   }
@@ -363,7 +378,7 @@ function finish() {
   $('rAgain').onclick = () => start(then ?? rival);
   $('rText').textContent = text;
   $('rText').hidden = !text;
-  if (d) sneeze();
+  if (d && !(g.neko && d > 0)) sneeze();
   show('result');
   const cv = $('bells');
   if (cv.clientWidth) {

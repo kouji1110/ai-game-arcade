@@ -1,3 +1,4 @@
 ## 「毛布の取り合い」
 
 - 「毛布の取り合い」 (`public/play/mofu-no-toriai/`): everybody sleeps, so nobody can be told by the eyes: each has their own function in `SLEEPER` (`draw.js`) with another head, nose and way of sleeping (bubble, sleep mask, stubble, curlers and one eye a little open). A new sleeper gets a function, not a wig on an old head.
+- A night with ねこ (2026-12-27, `catNight`): the cat never pulls. It lies down on a row; that row and both beside it sink one step to its side, and the row stays held until it moves. `depth: 1` and no slips was measured (40 nights each): 0 wins for who pulls anywhere, 14 for who looks one pull ahead and is careless 3 times in 10, 26 for who looks two ahead, 39 for three. Sinking two steps could not be won at all, one row alone was won by everybody. Its pillow is empty but for a dent and some hairs.

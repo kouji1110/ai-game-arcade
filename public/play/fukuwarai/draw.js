@@ -38,11 +38,12 @@ const WHO = {
   haha: { sleeve: '#2f8f83', hair: '#3a2430', band: '#f2a7a0', skin: '#f3c79d' },
   jii: { sleeve: '#8a6a3f', hair: '#d9d4cb', band: '#7fb2c9', skin: '#e9b78b' },
   chichi: { sleeve: '#2c5fa8', hair: INK, band: '#d8322b', skin: '#f0a98a' },
+  me: { sleeve: '#f7efdc', skin: '#f3c79d' },
   baa: { sleeve: '#c9618a', hair: '#e8e2da', band: '#b9cf4a', skin: '#efc29b' },
 };
-const TURN = { otouto: 0, haha: 2, jii: 0, chichi: 0, baa: 1 };
+const TURN = { otouto: 0, haha: 2, jii: 0, chichi: 0, baa: 1, me: 0 };
 /** 頭の まん中 */
-export const headOf = (id) => [[-104, 246], [-166, 62], [0, -254]][TURN[id]];
+export const headOf = (id) => id === 'me' ? [60, 470] : [[-104, 246], [-166, 62], [0, -254]][TURN[id]];
 const line = (c, w, col) => {
   c.lineWidth = w;
   c.strokeStyle = col;
@@ -271,7 +272,7 @@ export function paint(c, g, v, px, { ground, t, off = 0, talk = 0, wink = 1, lau
   c.drawImage(ground, 0, 0);
   c.setTransform(px * v.s, 0, 0, px * v.s, px * v.x, px * v.y);
   const all = [...new Set(g.turns)];
-  const here = off || g.over ? all : [g.whoId];
+  const here = (off || g.over ? all : [g.whoId]).filter((id) => id !== 'me');
   const bob = (id) => (laugh ? Math.sin(t * 17 + id.length) * 5 * laugh : g.whoId === 'chichi' && id === 'chichi' ? Math.sin(t * 2.7) * 3 : 0);
   // むかいの人は、台紙の むこう。よこの人は、台紙に 身をのりだす
   for (const id of here) if (TURN[id] === 2) head(c, id, off, bob(id));
@@ -312,4 +313,36 @@ export function paint(c, g, v, px, { ground, t, off = 0, talk = 0, wink = 1, lau
   }
   held?.();
   if (show > 0) answer(c, g.face, g.put, far, show);
+}
+
+/** 目かくしの布の織り目。毎回引くと重いので、1枚に描いておく */
+export function weave(W, H, px) {
+  const q = Object.assign(document.createElement('canvas'), { width: Math.round(W * px), height: Math.round(H * px) });
+  const c = q.getContext('2d');
+  c.scale(px, px);
+  c.fillStyle = '#17101c';
+  c.fillRect(0, 0, W, H);
+  c.strokeStyle = '#241a2c';
+  c.lineWidth = 2;
+  c.beginPath();
+  for (let x = -H; x < W; x += 11) {
+    c.moveTo(x, 0);
+    c.lineTo(x + H, H);
+    c.moveTo(x, H);
+    c.lineTo(x + H, 0);
+  }
+  c.stroke();
+  return q;
+}
+/** 目かくしの中: 布の織り目と、自分の手と、持っている紙だけ。台紙も、もう置いた紙も見えない */
+export function dark(c, g, v, px, open = 0) {
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.drawImage(v.weave, 0, 0);
+  if (open) return;
+  const [ox, oy] = v.off;
+  c.setTransform(px * v.s, 0, 0, px * v.s, px * (v.x + ox * v.s), px * (v.y + oy * v.s));
+  const id = PARTS[g.i];
+  const grip = arm(c, 'me', g.x, g.y, g.face, id);
+  piece(c, g.face, id, g.x, g.y, g.lean, 0);
+  thumb(c, 'me', grip);
 }

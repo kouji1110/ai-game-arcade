@@ -17,6 +17,7 @@ export const LOOKS = {
   papa: { skin: '#e8b78d', hair: '#3a3434', wear: '#a9a08d', line: '#8f8672', style: 'thin' },
   baba: { skin: '#f0cbab', hair: '#d9d5cf', wear: '#b59ac4', line: '#9b80ab', style: 'bun' },
   bucho: { skin: '#9cb071', hair: '#5d6b3c', wear: '#7a8a4c', line: '#5d6b3c', style: 'tortoise' },
+  neko: { skin: '#efeade', hair: '#e39a55', wear: '#e39a55', line: '#c97f3c', style: 'neko' },
   other: { skin: '#eec39e', hair: '#4a322a', wear: '#e0b070', line: '#c8954f', style: 'cap' },
 };
 
@@ -42,6 +43,12 @@ function lineAt(pos, y) {
 
 function head(c, x, look, mood, time) {
   const s = look.style;
+  // ねこは、まくらを使わない。へこみと、ぬけた毛だけ
+  if (s === 'neko') {
+    oval(c, x, 19, 7.4, 5.4);
+    fill(c, '#d3ccbd');
+    return thread(c, x, look.hair, 0.5, 'M-4 17q2-1.6 3.4.2M1.6 21q1.8.8 3.2-.6M-2.6 21.6l2 .9M3 16.4l1.6-1.2');
+  }
   if (s === 'tortoise') {
     shape(c, x, look.skin, 'M0 15.6Q6.4 15.6 6.4 23 6 28 2.6 29.6 1 31.4 0 31.6-1 31.4-2.6 29.6-6 28-6.4 23-6.4 15.6 0 15.6Z');
     shape(c, x, '#c9b56a', 'M-2.6 27.6Q0 26.4 2.6 27.6 1.4 30.8 0 31.6-1.4 30.8-2.6 27.6Z');
@@ -214,6 +221,7 @@ const SLEEPER = {
 };
 
 function body(c, x, look) {
+  if (look.style === 'neko') return;
   if (look.style === 'tortoise') {
     c.fillStyle = look.skin;
     for (const [dx, y] of [[-13, 45], [13, 45], [-12, 100], [12, 100]]) {
@@ -594,6 +602,10 @@ export function face(look, size = 96) {
   cv.width = cv.height = size;
   const c = cv.getContext('2d');
   c.scale(size / 28, size / 28);
+  if (look.style === 'neko') {
+    catFace(c, 14, 15.4, 9);
+    return cv.toDataURL();
+  }
   c.translate(14, look.style === 'tortoise' ? -10 : -4);
   if (look.style === 'tortoise') {
     oval(c, 0, 22, 12.6, 13);
