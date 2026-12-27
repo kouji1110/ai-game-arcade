@@ -1,0 +1,44 @@
+<!-- ファウスト: 舞台の幕が、上から下がった二つの大きな手になっている。指のあいだに小さな歌い手 -->
+<style>
+body{--h:oklch(0.6 0.15 216);--d:oklch(0.36 0.09 216);background:#f3efe3;color:#14181a}
+h1{position:absolute;left:30px;bottom:26px;font:900 84px/1 "Zen Kaku Gothic New";color:#f3efe3;margin:0;letter-spacing:-.04em}
+p{position:absolute;right:30px;bottom:30px;margin:0;text-align:right;font:900 19px/1.5 "Zen Kaku Gothic New";color:#f3efe3}
+</style>
+<svg width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <filter id="cut" x="-.05" y="-.05" width="1.1" height="1.1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6"/></filter>
+    <filter id="ink" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 1.6 -.92"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <filter id="wood" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".3 .006" numOctaves="2" seed="12"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .94  0 0 0 0 .89  0 0 0 4 -2.200"/></filter>
+  </defs>
+  <g filter="url(#cut)"><g id="all"></g></g>
+  <rect width="600" height="800" filter="url(#wood)" opacity=".12"/>
+  <rect width="600" height="800" fill="#f3efe3" filter="url(#ink)" opacity=".3"/>
+</svg>
+<h1>ファウスト</h1><p>1919年<br>イタリア</p>
+<script>
+const I='#14181a',P='#f3efe3',H='var(--h)',D='var(--d)';
+let h=`<rect x="-20" y="-20" width="640" height="840" fill="${I}"/><rect x="-20" y="60" width="640" height="560" fill="${D}"/>`;
+// 舞台の明かり
+h+=`<path d="M300 90L150 600H450z" fill="${P}"/>`;
+for(let i=0;i<9;i++)h+=`<path d="M${300+(i-4)*7} ${190+i%2*30}L${300+(i-4)*27} 560" stroke="${H}" stroke-width="3"/>`;
+// 床
+h+=`<path d="M-20 596H620V690H-20z" fill="${H}" stroke="${I}" stroke-width="8"/>`;
+for(let i=-9;i<10;i++)h+=`<path d="M${300+i*34} 600L${300+i*58} 688" stroke="${I}" stroke-width="4"/>`;
+h+=`<ellipse cx="300" cy="630" rx="84" ry="17" fill="${P}"/>`;
+// 歌い手
+h+=`<path d="M300 512C276 520 270 560 258 630H342C330 560 324 520 300 512z" fill="${I}"/><circle cx="300" cy="494" r="17" fill="${I}"/><path d="M288 530L250 500M312 530L350 500" stroke="${I}" stroke-width="10" stroke-linecap="round"/>`;
+// 手 = 幕。左をかいて、右は鏡
+let g=`<path d="M-30 40H232C226 150 236 230 214 300L-30 330z" fill="${H}"/>`;
+const F=[[-22,60,560],[42,60,606],[105,60,618],[167,54,570]];
+for(const [x,w,b] of F)g+=`<path d="M${x} 270V${b-w/2}a${w/2} ${w/2} 0 0 0 ${w} 0V270z" fill="${H}" stroke="${I}" stroke-width="9"/><path d="M${x+13} ${b-40}q${w/2-13} -20 ${w-26} 0v14a${w/2-13} 20 0 0 1 ${-(w-26)} 0z" fill="${P}" stroke="${I}" stroke-width="5"/>`+[0,1,2].map(k=>`<path d="M${x+14} ${b-128+k*11}q${w/2-14} 9 ${w-28} 0" stroke="${I}" stroke-width="5" fill="none"/>`).join('')+[0,1].map(k=>`<path d="M${x+18+k*18} ${b-150}V${b-240+k*20}" stroke="${D}" stroke-width="6" stroke-linecap="round"/>`).join('');
+// 親指
+g+=`<path d="M218 150C262 196 284 262 272 330C264 362 232 352 232 326C232 290 224 270 200 250z" fill="${H}" stroke="${I}" stroke-width="9"/><path d="M247 306q14 -10 20 4q2 28 -12 32q-12 -8 -8 -36z" fill="${P}" stroke="${I}" stroke-width="4"/>`;
+g+=`<rect x="-30" y="60" width="256" height="232" fill="${H}"/>`;
+// 幕のひだ = 手の甲の筋
+for(const [a,b,c] of [[10,14,8],[66,72,70],[122,134,132],[170,186,190]])g+=`<path d="M${a} 78C${a+14} 150 ${b} 200 ${c} 288" stroke="${I}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M${a+20} 78C${a+30} 130 ${b+18} 170 ${c+16} 226" stroke="${D}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+h+=`<g>${g}</g><g transform="translate(600 0) scale(-1 1)">${g}</g>`;
+// 上の飾り幕
+h+=`<path d="M-20 -20H620V70`;for(let i=0;i<8;i++)h+=`q-40 46 -80 0`;h+=`z" fill="${P}" stroke="${I}" stroke-width="8"/>`;
+for(let i=0;i<8;i++)h+=`<path d="M${20+i*80} -10V66" stroke="${I}" stroke-width="5"/>`;
+all.innerHTML=h;
+</script>
