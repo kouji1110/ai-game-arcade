@@ -26,6 +26,7 @@ const pic = joinBase(base, `damashie/${trick.slug}.jpg`);
         <img {...small(pic, 390, 1100)} alt={trick.solid ? trick.see : ''} width="960" height="720" />
         {!trick.solid && <canvas data-canvas role="img" aria-label={trick.see}></canvas>}
         {trick.solid && trick.moves && <button type="button" class="btn btn-hi dm-go" data-go hidden>動かす</button>}
+        {trick.slug === 'genkan' && <p class="dm-tag" data-genkan-tag role="status" hidden />}
         {!trick.solid && trick.moves && <button type="button" class="btn btn-hi dm-go" data-run hidden>動かす</button>}
       </div>
       <p class="back"><a href={damashiePath(base)}>← だまし絵</a></p>
@@ -72,6 +73,7 @@ const pic = joinBase(base, `damashie/${trick.slug}.jpg`);
 
 <script>
   import { onPage } from '../../lib/page-life';
+  import { room } from '../../scripts/damashie/genkan';
   import { show } from '../../scripts/damashie/show';
   import { solid } from '../../scripts/damashie/solid';
   import { sound } from '../../scripts/damashie/sound';
@@ -91,11 +93,12 @@ const pic = joinBase(base, `damashie/${trick.slug}.jpg`);
     // With two answers to choose from, the yellow button that tells comes only after one is pressed.
     const pick = root.querySelector<HTMLElement>('[data-pick]');
     let verdict = '';
+    let host: ReturnType<typeof room> | null = null;
     if (pick) tell.hidden = true;
     const words = () => {
       const open = Number(slider.value) > 70;
       if (open && pick) [pick.hidden, tell.hidden] = [true, false];
-      const line = open ? verdict + say.dataset.truth! : say.dataset.see!;
+      const line = open ? verdict + say.dataset.truth! : (host?.says(Number(slider.value)) ?? say.dataset.see!);
       if (say.textContent !== line) say.textContent = line;
       say.classList.toggle('is-true', open);
       tell.textContent = open ? 'もう一度だまされる' : 'しかけを見る';
@@ -130,7 +133,7 @@ const pic = joinBase(base, `damashie/${trick.slug}.jpg`);
     })));
     const live = thing ? null : show(root.querySelector<HTMLCanvasElement>('[data-canvas]')!, slug, signal, !!root.dataset.moves, () => ear?.now() ?? null);
     const set = thing ? thing.set : live!;
-    if (!thing) root.classList.add('is-live');
+    if (!thing && slug !== 'genkan') root.classList.add('is-live');
     // Somebody whose device asks for less motion gets the first picture standing still, and starts it when they like.
     const run = root.querySelector<HTMLButtonElement>('[data-run]');
     let runs = !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -152,8 +155,14 @@ const pic = joinBase(base, `damashie/${trick.slug}.jpg`);
       const v = Number(slider.value);
       set(v / 100);
       ear?.knob(v / 100);
+      host?.hush();
       words();
     };
+    if (slug === 'genkan') host = room(root, slider, signal, () => set(Number(slider.value) / 100), (to) => {
+      cancelAnimationFrame(id);
+      slider.value = String(to);
+      turn();
+    });
     /** Runs already, or can be started; false: there are only the two finished pictures. */
     const ready = () => (thing ? thing.view.start() : Promise.resolve(true));
     slider.addEventListener('input', () => {
@@ -179,7 +188,7 @@ const pic = joinBase(base, `damashie/${trick.slug}.jpg`);
       }
       const start = performance.now();
       const step = (now: number) => {
-        const f = Math.min(1, Math.max(0, now - start) / 1600);
+        const f = Math.min(1, Math.max(0, now - start) / (host ? 4200 : 1600));
         slider.value = String(from + (to - from) * f);
         turn();
         if (f < 1) id = requestAnimationFrame(step);

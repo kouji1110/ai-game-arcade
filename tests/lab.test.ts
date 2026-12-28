@@ -41,6 +41,7 @@ import { komaOf } from '../src/lib/lab/koma';
 import { EXPERIMENTS, askedOn, experimentOf } from '../src/lib/lab/list';
 import { guessAt, hasQuick, mean, middle as median, quick, told, type Quick } from '../src/lib/lab/quick';
 import { ADDS, BALLS as ROUND_ONE, EARTH, GUESTS as UNDER, TALL, beside, gap as lifted, largest, long as rope, peak, short as addOf } from '../src/lib/lab/himo';
+import { GROW, SPEEDS, START, arrival, lengthAt, shareAt, size as mochiSize, span, timeAt } from '../src/lib/lab/nobiru-mochi';
 import { Reader, coin, longestRun, middle, turns } from '../src/lib/lab/mind';
 import { type Host, chance, round, wins } from '../src/lib/lab/monty';
 import { chanceB, crowd, gain } from '../src/lib/lab/parrondo';
@@ -529,6 +530,32 @@ describe('地球をひと回りするひも', () => {
   });
 });
 
+describe('のびるもちの上を歩くカメ', () => {
+  it('arrives when the known formula says, at every speed of the knob', () => {
+    expect(Math.round(arrival(GROW))).toBe(295);
+    expect(span(arrival())).toBe('4分55秒');
+    expect(mochiSize(lengthAt(arrival()))).toBe('14.8m');
+    for (let v = SPEEDS.min; v <= SPEEDS.max; v++) {
+      expect(arrival(v)).toBeCloseTo((START / v) * (Math.exp(v) - 1), 6);
+      expect(shareAt(arrival(v), v)).toBeCloseTo(1, 9);
+      expect(shareAt(timeAt(0.5, v), v)).toBeCloseTo(0.5, 9);
+    }
+    expect([span(arrival(1)), span(arrival(8)), mochiSize(27), mochiSize(29_800)]).toEqual(['17秒', '1時間2分', '27cm', '298m']);
+  });
+  it('agrees with walking it in small steps, and never loses a share of the way', () => {
+    const dt = 0.001;
+    let [at, last] = [0, 0];
+    for (let t = 0; at < lengthAt(t); t += dt) {
+      at = ((at + dt) * lengthAt(t + dt)) / lengthAt(t);
+      const share = at / lengthAt(t + dt);
+      expect(share >= last).toBe(true);
+      last = share;
+      if (t > 400) break;
+    }
+    expect(last).toBeGreaterThanOrEqual(1);
+  });
+});
+
 describe('毎日じゃんけんの逆転', () => {
   it('counts a change only when the lead passes to the other', () => {
     expect(turnsOf([0, 1, 0, 1, 0, -1, 0, -1, 0, 1])).toEqual([5, 9]);
@@ -587,6 +614,7 @@ describe('その場でためす', () => {
     yukidama: (q: Quick) => { if (q.kind !== 'rows') return false; const [a, b, c, d, e, f] = q.rows.map((r) => mean(r.hits)); return a! > b! && c! > d! && f! > e! * 2; },
     harigane: (q: Quick) => { if (q.kind !== 'lines') return false; const [a, b] = q.lines.map((l) => l.at.at(-1)!); return a! > 1800 && a! < 2020 && Math.abs(a! - b!) < a! * 0.08; },
     'kazoe-aruki': near(0.76, 0.89),
+    'nobiru-mochi': (q: Quick) => q.kind === 'mochi' && shareAt(arrival(q.grow), q.grow) === 1,
     himo: (q: Quick) => q.kind === 'rope' && largest(lifted(q.more))!.id === 'neko',
     nengajo: (q: Quick) => q.kind === 'years' && q.rows.slice(1).every((y, i, a) => y.sent[0] !== y.sent[1] && (!i || y.sent[0] !== a[i - 1]!.sent[0])),
     amidakuji: (q: Quick) => q.kind === 'digits' && q.cols === 8 && ((s: number[]) => s[0]! > 380 && s[0]! < 500 && s[0]! > s[1]! && s[1]! > s[2]! && s[7]! < 5)(Array.from({ length: 8 }, (_, i) => q.falls.filter((f) => f === i + 1).length)),

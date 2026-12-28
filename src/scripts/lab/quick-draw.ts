@@ -2,6 +2,8 @@
 import { mean, middle, type Quick, type Rows, type Split, type Spread } from '../../lib/lab/quick';
 import { GUESTS, gap } from '../../lib/lab/himo';
 import { GUEST, cord } from './himo-draw';
+import { span, timeAt } from '../../lib/lab/nobiru-mochi';
+import { mochiScene } from './mochi-draw';
 import { font, hiLine, loop, onLook, pen, reduced, type Tones } from './kit';
 
 type Pen = ReturnType<typeof pen>;
@@ -240,19 +242,27 @@ function rope(p: Pen, q: Extract<Quick, { kind: 'rope' }>, s: number) {
   if (cm > 10) within(c, `${cm.toFixed(1)}cm`, at.mikan, low - cm * u + 24, w);
 }
 
+/** The share of the way goes evenly, so the clock runs faster and faster. */
+function walk(p: Pen, q: Extract<Quick, { kind: 'mochi' }>, s: number) {
+  const time = timeAt(s, q.grow);
+  mochiScene(p.c, p.t, p.w, p.h, HEAD, time, q.grow, true);
+  head(p, q.head, span(time));
+}
+
 /** Runs `q`, and calls `end` once when everything has come down. Pressing the picture goes straight there. */
 export function show(canvas: HTMLCanvasElement, q: Quick, flag: number | null, signal: AbortSignal, end: () => void): void {
   let s = 0;
   let over = false;
   let done = 0;
   const when = 'falls' in q ? whenOf(q.falls.length) : [];
-  const long = q.kind === 'ant' ? 6.5 : q.kind === 'worlds' ? 6 : q.kind === 'votes' ? 3.2 : LONG;
+  const long = q.kind === 'ant' ? 6.5 : q.kind === 'worlds' ? 6 : q.kind === 'votes' ? 3.2 : q.kind === 'mochi' ? 8 : LONG;
   const draw = () => {
     if (!canvas.clientWidth) return;
     const p = pen(canvas);
     const { c, w, h, t } = p;
     if (q.kind === 'split') split(p, q, when, s);
     else if (q.kind === 'rope') rope(p, q, s);
+    else if (q.kind === 'mochi') walk(p, q, s);
     else if (q.kind === 'years') years(p, q, s);
     else if (q.kind === 'spread') spread(p, q, when, s, flag);
     else if (q.kind === 'rows') rows(p, q, s);

@@ -1,6 +1,7 @@
 import { ana } from './ana.ts';
 import { kame } from './kame.ts';
 import { kao } from './kao.ts';
+import { genkan } from './genkan.ts';
 import { kawaru } from './kawaru.ts';
 import { kazaguruma } from './kazaguruma.ts';
 import { kotatsu } from './kotatsu.ts';
@@ -763,4 +764,4 @@ const tou: Draw = (c, k, _t, real = 0) => {
   street(c, rightAt(k), FONT, real * -0.05);
   c.globalAlpha = 1;
 };
-export const DRAW: Record<string, Draw> = { kawaru, kazaguruma, kame, tako: (c, k, _t, real) => tako(c, k, FONT, !!real), tou, mari, kao, iro, takoyaki, tama, kage, ashi, mawaru, kabe, uzu, ugoku, kieru, tooku, rouka, ten, agari, kuchibue, korogaru, kotatsu, ana };
+export const DRAW: Record<string, Draw> = { genkan, kawaru, kazaguruma, kame, tako: (c, k, _t, real) => tako(c, k, FONT, !!real), tou, mari, kao, iro, takoyaki, tama, kage, ashi, mawaru, kabe, uzu, ugoku, kieru, tooku, rouka, ten, agari, kuchibue, korogaru, kotatsu, ana };

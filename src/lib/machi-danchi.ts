@@ -135,6 +135,16 @@ export const ROOMS: Readonly<Record<PlaceRef, Room>> = {
     art: body(48, 150, '#d8432f', '#33303a', { arms: 'M62 94l32 6M34 94l-6 22' }) + rect(84, 104, 140, 46, '#7a4a33', 3) + rect(84, 104, 140, 8, '#95603f', 3) + path('M112 104l8-8h64l8 8Z', '#141116') + path('M120 102l5-5h54l5 5Z', '#ffffff')
       + path('M134 100l-5-44h46l-5 44Z', '#e6f4fa') + path('M134 100l-3-28h42l-3 28Z', '#6fb3d6') + line('M129 56h46', '#ffffff', 3),
   },
+  'page:damashie/genkan/': {
+    spot: '玄関からだけ見る部屋', label: 'この部屋は片づいている？', kind: '見る', day: '2026-12-28', wall: '#e4d9c0',
+    art: rect(0, 128, 240, 22, '#c9c48a') + rect(18, 24, 70, 62, '#fff6dc', 2) + line('M18 24h70v62h-70ZM53 24v62M18 55h70', '#7a5534', 4) + rect(108, 18, 32, 62, '#3e5a4c', 2) + rect(113, 28, 22, 40, '#f3ead3') + circ(126, 40, 6, '#c8372b')
+      + rect(52, 112, 76, 8, '#8a5730', 2) + line('M62 120v24M118 120v24', '#8a5730', 5) + oval(90, 106, 16, 7, '#ffffff') + oval(90, 95, 11, 6, '#ffffff') + circ(90, 86, 5, '#f07d12') + body(190, 150, '#8e2f3a', '#33303a', { arms: 'M174 92l-26-10M206 92l26-10' }),
+  },
+  'story:tonari-no-shinseki': {
+    spot: 'カニをむいてくれる部屋', wall: '#f0d9b5',
+    art: body(48, 150, '#b7655f', '#8d8d8d') + body(190, 150, '#35506e', '#33303a') + rect(74, 112, 92, 9, '#8a5730', 3) + line('M84 118v32M156 118v32', '#8a5730', 6)
+      + line('M96 104l-14-8M100 108l-18 2M144 104l14-8M140 108l18 2', '#b92a1c', 5) + oval(120, 101, 25, 13, '#d8402a') + line('M112 90v-8M128 90v-8', '#7a2016', 3) + circ(112, 80, 3.5, INK) + circ(128, 80, 3.5, INK) + rect(96, 16, 48, 34, '#33303a', 4) + rect(100, 20, 40, 26, '#9ac8d8', 2) + path('M100 46l18-18 22 18Z', '#6b7f8c'),
+  },
 };
 
 export interface Resident { ref: PlaceRef; title: string; kind: PlaceKind; href: string; day: string }

@@ -5,6 +5,7 @@
  */
 import { capPerson, catPerson } from './nengajo-people';
 import { SHAPES } from './janken';
+import { bucho } from './mochi-kame';
 
 const INK = '#0f1014';
 const HI = '#ffe500';
@@ -100,6 +101,11 @@ const fist = (x: number, y: number, h: number, f: string, k = 1) => `<g transfor
 const nengaPeople = `<g transform="translate(6 80) scale(1.4)">${catPerson()}</g><g transform="translate(167 80) scale(1.4)">${capPerson()}</g>`;
 const hagaki = (x: number, y: number, gone = false) =>
   gone ? `<rect x="${x}" y="${y}" width="34" height="48" rx="4" fill="none" stroke="${INK}" stroke-width="4" stroke-dasharray="8 7"/>` : `${box(x, y, 34, 48, WHITE, 4)}<rect x="${x + 6}" y="${y + 6}" width="8" height="10" fill="${INK}"/><path d="M${x + 23} ${y + 10}v28" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`;
+/** 部長 walking to the right, feet at (x, y). */
+const kame = (x: number, y: number, k = 1) => `<g transform="translate(${x} ${y}) scale(${-k} ${k}) translate(31 0)">${bucho}</g>`;
+/** A mochi from x to x + w with its top on y. */
+const mochiAt = (x: number, y: number, w: number) => `<path d="M${x + 14} ${y}Q${x + w / 2} ${y + 6} ${x + w - 14} ${y}a14 14 0 0 1 0 28Q${x + w / 2} ${y + 22} ${x + 14} ${y + 28}a14 14 0 0 1 0-28Z" fill="${WHITE}" ${EDGE}/>`;
+
 const KOMA: Record<string, readonly string[]> = {
   nengajo: [
     `${nengaPeople}${hagaki(58, 14)}${hagaki(148, 14)}${arrow('M98 30H136', [139, 30], 0, 5)}${arrow('M142 54H104', [101, 54], 180, 5)}${word(120, 154, 22, '毎年')}`,
@@ -235,6 +241,11 @@ const KOMA: Record<string, readonly string[]> = {
     `${[0, 1, 2, 3, 4].map((i) => slip(52 + i * 34, 104, i === 2, 1.1)).join('')}${word(120, 142, 24, '5回に1回')}`,
     `${floor()}${man(40, 140, WHITE, 1.05, [24, -8])}${slip(92, 100, false)}${slip(124, 100, false)}${slip(156, 100, false)}${slip(196, 108, true, 1.2)}${arrow('M84 118H146', [150, 118], 0, 5)}`,
     `${ropeAt('M0 36Q120 56 240 36')}${[34, 77, 120, 163, 206].map((x, i) => slip(x, [101, 108, 111, 108, 101][i]!, i === 3, 1, i % 2 ? 5 : -5)).join('')}${word(120, 146, 28, '？')}`,
+  ],
+  'nobiru-mochi': [
+    `${mochiAt(46, 92, 148)}${kame(80, 92, 0.95)}<path d="M46 134v16M194 134v16M46 142H194" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>${word(120, 40, 34, '10cm')}`,
+    `${mochiAt(30, 74, 156)}<path d="M20 52V130" stroke="${INK}" stroke-width="11" stroke-linecap="round"/>${arrow('M192 88H222', [226, 88], 0, 8)}${word(122, 48, 25, '1秒に5cm')}`,
+    `${mochiAt(8, 102, 224)}${kame(62, 102, 1)}${arrow('M100 82H134', [138, 82], 0, 6)}<path d="M216 102V58" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M214 58l-30 12 30 12z" fill="${HI}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>${word(100, 46, 25, '1秒に1cm')}`,
   ],
   himo: [
     `${globe(66, 82, 48)}${ropeAt('M18 82a48 48 0 1 1 96 0a48 48 0 1 1-96 0')}${word(180, 78, 29, '4万km')}${word(180, 106, 19, 'ひと回り')}`,

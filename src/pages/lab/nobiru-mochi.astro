@@ -1,0 +1,129 @@
+---
+import LabPage from '../../components/LabPage.astro';
+import { GROW, SPEEDS, START, WALK, arrival, lengthAt, size, span } from '../../lib/lab/nobiru-mochi';
+
+const end = arrival();
+---
+
+<LabPage slug="nobiru-mochi">
+  <section class="lab-stage" data-nm>
+    <h2>歩かせてみる</h2>
+    <canvas class="nm-view" data-view role="img" aria-label="長さ10cmのもちの左の端にいるカメ"></canvas>
+    <div class="lab-row"><button type="button" class="btn btn-hi" data-go>歩かせる</button></div>
+    <label class="lab-knob" data-knob hidden><span>もちが1秒にのびる長さ <b data-speed>{GROW}cm</b></span><input type="range" min={SPEEDS.min} max={SPEEDS.max} step="1" value={GROW} data-grow /></label>
+    <dl class="nm-num">
+      <div><dt>時間</dt><dd data-time>0秒</dd></div>
+      <div><dt>もちの長さ</dt><dd data-long>{START}cm</dd></div>
+    </dl>
+    <p class="lab-say" role="status" data-say>カメは1秒に{WALK}cm歩きます。</p>
+    <p class="lab-note">早回しです。長くかかる終わりのほうほど、時計を速く回しています。</p>
+    <div data-result></div>
+  </section>
+
+  <Fragment slot="why">
+    <p>もちがのびるとき、カメの足もとのもちものびます。カメより左がのびたぶん、カメは歩かなくても右へ運ばれます。</p>
+    <p>だから「もち全体の何%の所にいるか」は、のびるだけでは変わりません。歩いたぶんだけふえて、へることはありません。</p>
+    <p>歩いた{WALK}cmは、もちが{START}cmのときは全体の10分の1、1mのときは100分の1です。ふえ方はだんだん小さくなります。それでも{GROW}cmずつのびるもちなら、足していくといつか100%になります。</p>
+    <p>着くまでの時間は、({START}÷{GROW})×(eを{GROW / WALK}回かけた数−1)で出ます。eは約2.718で、答えは{span(end)}。そのときもちは{size(lengthAt(end))}です。</p>
+    <p>のびるのが少し速くなるだけで、時間はとても長くなります。上のつまみで1秒に8cmにすると、着くまで{span(arrival(SPEEDS.max))}です。</p>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { GROW, arrival, lengthAt, shareAt, size, span, timeAt } from '../../lib/lab/nobiru-mochi';
+  import { done, loop, onLook, pen, reduced } from '../../scripts/lab/kit';
+  import { mochiScene } from '../../scripts/lab/mochi-draw';
+
+  /** How many seconds it takes to watch. */
+  const WATCH = 9;
+
+  onPage('lab-nobiru-mochi', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-nm]');
+    if (!root) return;
+    const $ = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-${name}]`)!;
+    const view = $<HTMLCanvasElement>('view');
+    const go = $<HTMLButtonElement>('go');
+    const knob = $<HTMLInputElement>('grow');
+    let grow = GROW;
+    /** The share of the way behind him: it goes evenly, so the clock runs faster and faster. */
+    let s = 0;
+    let walking = false;
+
+    const draw = () => {
+      const { c, w, h, t } = pen(view);
+      if (!w) return;
+      const time = timeAt(s, grow);
+      mochiScene(c, t, w, h, 0, time, grow, walking);
+      $('time').textContent = span(time);
+      $('long').textContent = size(lengthAt(time, grow));
+    };
+    const arrive = () => {
+      const time = arrival(grow);
+      const long = size(lengthAt(time, grow));
+      $('say').textContent = `1秒に${grow}cmのびるもちでは、${span(time)}で右の端に着きました。もちは${long}です。カメのうしろのもちものびて、カメを右へ運んでくれます。だから「あと何%」は、ふえることがありません。`;
+      view.setAttribute('aria-label', `右の端に着いたカメ。${span(time)}かかり、もちは${long}。進んだ割合は${Math.round(shareAt(time, grow) * 100)}%`);
+      go.disabled = false;
+      go.textContent = 'もう一度歩かせる';
+      $('knob').hidden = false;
+      done(root);
+    };
+    const run = loop(signal, (dt) => {
+      s = Math.min(1, s + dt / WATCH);
+      draw();
+      if (s < 1) return true;
+      arrive();
+      return false;
+    });
+    go.addEventListener('click', () => {
+      walking = true;
+      go.disabled = true;
+      $('say').textContent = '歩いています。';
+      if (reduced()) return (s = 1), draw(), arrive();
+      s = 0;
+      run.start();
+      if (view.getBoundingClientRect().top < 60) view.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    });
+    knob.addEventListener('input', () => {
+      run.stop();
+      grow = Number(knob.value);
+      s = 0;
+      walking = false;
+      go.disabled = false;
+      go.textContent = '歩かせる';
+      $('speed').textContent = `${grow}cm`;
+      $('say').textContent = `もちは1秒に${grow}cmずつのびます。`;
+      draw();
+    }, { signal });
+    onLook(view, signal, draw);
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/lab.css';
+  @import '../../styles/lab-why.css';
+</style>
+<style>
+  .nm-view {
+    height: clamp(300px, 36vw, 380px);
+  }
+
+  .nm-num {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 220px));
+    gap: 8px 20px;
+    margin: 0;
+  }
+
+  .nm-num dt {
+    font-size: var(--fs-sm);
+    font-weight: 700;
+  }
+
+  .nm-num dd {
+    margin: 0;
+    font-size: var(--fs-xl);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+</style>

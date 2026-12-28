@@ -69,6 +69,7 @@ export const OPENINGS: readonly Opening[] = [
   { id: 'haha-chigau-hito', ground: '#2b1b52', lines: ['急ぎのときは二回続けて鳴らして、と私は頼んだ。', '分かった、と母は言って、次の日に一回だけ鳴らした。'] },
   { id: 'shimarimasen', ground: '#2f7fc4', lines: ['忘年会の終わりに社長が立って、「それでは一本締めで」と言った。', '時計は八時五十五分だった。'] },
   { id: 'tokuni-nashi-2', ground: '#33594c', lines: ['ゆず湯。ゆずは2個', '3個です。1個は 夫が せなかで つぶしました。'] },
+  { id: 'tonari-no-shinseki', ground: '#f3e7d0', lines: ['松のかざりはどの家にもあった。', '「よく来たねえ、寒かったでしょう。上がって上がって」'] },
 ];
 
 /**

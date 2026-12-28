@@ -17,6 +17,7 @@ import { KINDS, collect } from './gacha';
 import { pack, two, endOf } from './kazoe-aruki';
 import { settle } from './hakushu';
 import { gap } from './himo';
+import { GROW, arrival, lengthAt, size } from './nobiru-mochi';
 import { throwHands, winning } from './janken';
 import { RAIN, start, walk } from './kasa';
 import { town } from './kensa';
@@ -57,7 +58,9 @@ export interface Worlds { kind: 'worlds'; head: string; a: World; b: World; at: 
 export interface Years { kind: 'years'; head: string; names: [string, string]; rows: Year[] }
 /** The rope round the earth gets longer from nothing to `more` metres. */
 export interface Rope { kind: 'rope'; head: string; more: number }
-export type Quick = Rope | Years | Split | Spread | Digits | Rows | Lines | Votes | AntRun | Worlds;
+/** The mochi grows by `grow` cm a second and the tortoise walks it to the end. */
+export interface Mochi { kind: 'mochi'; head: string; grow: number }
+export type Quick = Mochi | Rope | Years | Split | Spread | Digits | Rows | Lines | Votes | AntRun | Worlds;
 
 const many = <T>(n: number, one: (i: number) => T): T[] => Array.from({ length: n }, (_, i) => one(i));
 const hits = (n: number, one: (i: number) => boolean) => Uint8Array.from({ length: n }, (_, i) => (one(i) ? 1 : 0));
@@ -111,6 +114,7 @@ const RUN: Record<string, (rnd: Rnd, firsts: readonly number[]) => Quick> = {
   gyakuten: (rnd) => ({ kind: 'spread', head: '1000軒で1年ずつじゃんけん', unit: '回', to: 50, step: 1, ticks: [10, 20, 30, 40], falls: many(1000, () => turnsOf(year(rnd)).length), end: 'mean' }),
   omikuji: (rnd) => ({ kind: 'split', head: '300人が引いて、全部をなわに結びます', bins: ['大吉', 'ほかのくじ'], falls: tied(worshippers(rnd, 300)).map((lucky) => (lucky ? 0 : 1)) }),
   himo: () => ({ kind: 'rope', head: '4万kmのひもに、1m足します', more: 1 }),
+  'nobiru-mochi': () => ({ kind: 'mochi', head: 'カメが歩きます（早回し）', grow: GROW }),
   daikon: () => {
     const days = hang();
     // Even steps along the share of water, not along the kilos: that is what the question is about.
@@ -198,6 +202,7 @@ const tidy = (n: number) => (n < 20 ? n.toFixed(1).replace(/\.0$/, '') : String(
 /** What came out, in one line and in numbers. */
 export function told(q: Quick): string {
   switch (q.kind) {
+    case 'mochi': return `${Math.round(arrival(q.grow))}秒で右の端に着きました。もちは${size(lengthAt(arrival(q.grow), q.grow))}です`;
     case 'rope': return `ひもは地球のどこでも${Math.round(gap(q.more) * 100)}cm浮きました`;
     case 'years': return q.rows.slice(1).every((y) => y.sent[0] !== y.sent[1]) ? '2年めからずっと、1人だけが出しました' : '元に戻りました';
     case 'split': return q.bins.map((b, i) => `${b} ${q.falls.filter((f) => f === i).length}`).join('、');

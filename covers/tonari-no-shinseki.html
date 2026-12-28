@@ -1,0 +1,43 @@
+<!-- となりの親戚: 正月のカニが、そのまま一軒の家になっている。こうらが屋根、おなかが明かりのついた座敷 -->
+<style>
+body{background:#f3e7d0}
+svg{position:absolute;inset:0;width:600px;height:900px}
+.t{font-family:"Dela Gothic One";fill:#26201d}
+</style>
+<svg viewBox="0 0 600 900" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<clipPath id="roof"><path d="M96 566C104 410 200 338 300 338s196 72 204 228c-40 22-70 8-102 4-34-4-68-4-102-4s-68 0-102 4c-32 4-62 18-102-4Z"/></clipPath>
+<pattern id="snow" width="37" height="41" patternUnits="userSpaceOnUse"><circle cx="9" cy="12" r="1.500" fill="#dcccab"/><circle cx="28" cy="33" r="1.100" fill="#dcccab"/></pattern>
+</defs>
+<rect x="-400" width="1400" height="900" fill="#f3e7d0"/><rect x="-400" width="1400" height="900" fill="url(#snow)"/>
+<path d="M-400 792H1000V900H-400Z" fill="#fffaf0"/>
+<g fill="none" stroke="#b92a1c" stroke-width="27" stroke-linecap="round" stroke-linejoin="round">
+<path d="M128 588L46 612 22 788M146 622L82 668 70 796M168 646L122 706 124 806"/>
+<path d="M472 588L554 612 640 760M454 622L518 668 530 796M432 646L478 706 476 806"/>
+</g>
+<g fill="none" stroke="#e8533b" stroke-width="8" stroke-linecap="round"><path d="M128 582L48 605M146 616L84 660M472 582L552 605M454 616L516 660"/></g>
+<g fill="none" stroke="#b92a1c" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"><path d="M130 490L62 446 74 372M470 490L538 446 526 372"/></g>
+<g fill="#d8402a"><path id="cl" d="M44 380C18 330 26 268 66 240c-4 34 4 52 16 62 8-14 10-34 4-58 38 30 46 92 16 136-14 20-46 18-58 0Z"/><use href="#cl" transform="translate(600 0) scale(-1 1)"/></g>
+<g fill="none" stroke="#f3795e" stroke-width="7" stroke-linecap="round"><path d="M46 346C38 320 42 294 54 276"/><path d="M554 346C562 320 558 294 546 276"/></g>
+<!-- 座敷 -->
+<path d="M150 552H450V792H150Z" fill="#fff6df"/>
+<path d="M150 552H450V590H150Z" fill="#7a2016"/>
+<g><rect x="166" y="612" width="268" height="172" fill="#ffc83d"/>
+<g fill="#5b2a1a"><path d="M196 784v-58c0-14 8-20 18-22-9-5-12-12-12-20a18 18 0 0 1 36 0c0 8-3 15-12 20 10 2 18 8 18 22v58ZM262 784v-46c0-12 6-17 14-19-7-4-10-10-10-17a15 15 0 0 1 30 0c0 7-3 13-10 17 8 2 14 7 14 19v46ZM352 784v-62c0-14 8-20 18-22-9-5-12-12-12-20a18 18 0 0 1 36 0c0 8-3 15-12 20 10 2 18 8 18 22v62Z"/></g>
+<path d="M176 748H424V762H176Z" fill="#7a2016"/>
+<g stroke="#7a2016" stroke-width="9" fill="none"><path d="M166 612H434V784M166 612V784M300 612V784"/></g><path d="M166 656H434M233 612V784M367 612V784" stroke="#7a2016" stroke-width="3.500" opacity=".75"/></g>
+<rect x="138" y="784" width="324" height="18" rx="4" fill="#7a2016"/>
+<!-- こうら＝屋根 -->
+<path d="M96 566C104 410 200 338 300 338s196 72 204 228c-40 22-70 8-102 4-34-4-68-4-102-4s-68 0-102 4c-32 4-62 18-102-4Z" fill="#d8402a"/>
+<g clip-path="url(#roof)" id="tiles"></g>
+<path d="M96 566C104 410 200 338 300 338s196 72 204 228" fill="none" stroke="#7a2016" stroke-width="7"/>
+<path d="M88 570c40 26 78 8 110 4 34-4 68-4 102-4s68 0 102 4c32 4 70 22 110-4" fill="none" stroke="#7a2016" stroke-width="13" stroke-linecap="round"/>
+<path d="M232 344h136" stroke="#7a2016" stroke-width="20" stroke-linecap="round"/>
+<!-- 目 -->
+<path d="M262 338V300M338 338V300" stroke="#7a2016" stroke-width="12"/><circle cx="262" cy="290" r="21" fill="#26201d"/><circle cx="338" cy="290" r="21" fill="#26201d"/><circle cx="269" cy="283" r="6.500" fill="#fff"/><circle cx="345" cy="283" r="6.500" fill="#fff"/>
+<text class="t" x="300" y="112" font-size="86" text-anchor="middle">となりの</text><text class="t" x="300" y="222" font-size="104" text-anchor="middle">親戚</text>
+</svg>
+<script>
+let h='';for(let r=0;r<8;r++){const y=352+r*31;for(let i=-9;i<=9;i++){const s=26+r*2.600,x=300+(i+(r%2)/2)*s;h+=`<path d="M${x-s/2} ${y}a${s/2} ${s*.52} 0 0 0 ${s} 0" fill="${(i*7+r*3)%5===0?'#c23320':'none'}" stroke="#8f2315" stroke-width="4"/>`}}
+document.getElementById('tiles').innerHTML=h;
+</script>

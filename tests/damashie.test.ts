@@ -6,6 +6,7 @@ import { GRID, coveredAt, slidAt, still } from '../src/lib/damashie/kame';
 import { BLADES, WHEELS, still as stall } from '../src/lib/damashie/kazaguruma';
 import { TOU, rightAt } from '../src/lib/damashie/tou';
 import { BLINK, DROP, HALF, blinkAt, phaseAt, town } from '../src/lib/damashie/kawaru';
+import { HOST, MAP, STEPS, THINGS, dotOf, hostAt, nearest, order } from '../src/lib/damashie/genkan';
 import { MARI, mariAt, stripesAt } from '../src/lib/damashie/mari';
 import { TRICKS, damashiePath, trickOf } from '../src/lib/damashie/list';
 import { HOLES, LOUD, OCTAVE, ROUND, holeAt, lead, pickLead, voices, whistle } from '../src/lib/damashie/oto';
@@ -117,6 +118,15 @@ describe('だまし絵', () => {
       // Never three within a second.
       for (let i = 2; i < blinks.length; i++) expect(blinks[i]! - blinks[i - 2]!).toBeGreaterThan(1);
     }
+  });
+  it('walks round the room in 31 pictures, both ends first, and knows every thing in it', () => {
+    expect(order().slice(0, 3)).toEqual([0, 30, 15]);
+    expect(order().toSorted((a, b) => a - b)).toEqual(Array.from({ length: STEPS }, (_, i) => i));
+    for (let i = 0; i < STEPS; i++) for (const size of ['l', 's']) expect(existsSync(`public/damashie/genkan/${size}-${String(i).padStart(2, '0')}.avif`)).toBe(true);
+    expect([nearest(12, [0, 30, 15]), nearest(3, [])]).toEqual([15, undefined]);
+    expect(dotOf(STEPS - 1, 1, 1)).toEqual([MAP.w * 7 - 1, MAP.h * 4 - 1]);
+    expect(THINGS).toHaveLength(24);
+    expect([hostAt(0), hostAt(30)]).toEqual([undefined, HOST[1]![1]]);
   });
   it('has a picture and a drawing for every trick', () => {
     expect(TRICKS.map((t) => t.slug).toSorted()).toEqual([...Object.keys(DRAW), ...Object.keys(SOLIDS)].toSorted());

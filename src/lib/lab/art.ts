@@ -4,6 +4,7 @@ import { fill, rings } from './boxes';
 import { SEEDS, World } from './life';
 import { grow, isLess } from './friends';
 import { SHAPES } from './janken';
+import { bucho } from './mochi-kame';
 import { random } from './rng';
 
 /** The picture on each card, on a dark ground in both themes. Where it can be, it is a real result. */
@@ -294,9 +295,16 @@ function fridge(): string {
   const tally = (x: number, y: number, n: number) => Array.from({ length: n }, (_, i) => `<path d="M${x + i * 11} ${y}v26" stroke="${INK}" stroke-width="4.500" stroke-linecap="round"/>`).join('');
   return `${ground('#0b6e75')}<rect x="62" y="18" width="196" height="164" rx="6" fill="#fff" stroke="${INK}" stroke-width="6"/><circle cx="160" cy="20" r="11" fill="${HI}" stroke="${INK}" stroke-width="5"/><path d="M160 38V166M76 78H244" stroke="${INK}" stroke-width="5"/><g font-size="30" font-weight="800" text-anchor="middle" fill="${INK}"><text x="112" y="68">兄</text><text x="208" y="68">妹</text></g>${tally(92, 94, 4)}${tally(92, 132, 3)}${tally(188, 94, 4)}${tally(188, 132, 2)}`;
 }
+/** The tortoise at one end of a mochi that is being pulled, the flag at the other. Nothing of how far he gets. */
+function longMochi(): string {
+  const mochi = `<path d="M38 128Q160 144 270 128a20 20 0 0 1 0 40Q160 152 38 168a20 20 0 0 1 0-40Z" fill="#fff" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+  const pull = `<path d="M180 46h106M268 28l22 18-22 18" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `${ground('#4a6b1f')}${mochi}<g transform="translate(78 130) scale(-1.9 1.9) translate(31 0)">${bucho}</g><path d="M266 130V82" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M264 82l-36 14 36 14z" fill="${HI}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>${pull}<path d="M20 100v96" stroke="${INK}" stroke-width="12" stroke-linecap="round"/>`;
+}
 const ART: Record<string, () => string> = {
   gyakuten: fridge,
   omikuji: shrineRope,
+  'nobiru-mochi': longMochi,
   himo: earthCord,
   nengajo: nengaCards,
   amidakuji: amida,
