@@ -1,104 +1,131 @@
 import { describe, expect, it } from 'vitest';
-import { ACC, DEC, GENTLE, LAST_WORDS, MARK, NEAR_ROUND, RIDERS, ROUND, VMAX, advance, apart, newTurn, slide, step, tally, wake, type Turn } from '../src/lib/kanransha-mawasu';
+import {
+  BUCHOU, MORE, RIDER_IDS, SEARCHES, atPlatform, begin, board, canBoard, canTurn, GUESSES, goalOf, known, limitOf, memory, placeOf, readRiddle, riddleHash, riddles, stand, step, unboard, type Evening, type Wheel,
+} from '../src/lib/kanransha-mawasu';
 
 const DT = 1 / 60;
-type Hand = (t: Turn) => boolean;
-/** Plays one rider with a rule for the finger, at most 60 seconds. */
-function play(rider: number, hand: Hand): { t: Turn; sec: number } {
-  let t = newTurn(rider);
-  let sec = 0;
-  while (!t.done && sec < 60) {
-    t = advance(t, hand(t), DT);
-    sec += DT;
+/** Holds for `sec`, lets go, and waits until it stands. */
+function press(from: number, sec: number): { w: Wheel; took: number } {
+  let w: Wheel = { at: from, v: 0, goal: null };
+  let took = 0;
+  for (; took < sec; took += DT) w = step(w, true, DT);
+  while ((w.v > 0 || w.goal !== null) && took < 60) {
+    w = step(w, false, DT);
+    took += DT;
   }
-  return { t, sec };
+  return { w, took };
 }
-/** Holds until letting go brings the gondola to `place`, then never again until the wish is judged. */
-const stopAt = (place: number): Hand => {
-  let let_go = false;
-  return (t) => {
-    if (t.grade !== null) return true;
-    if (t.turn + slide(t.v) >= place) let_go = true;
-    return !let_go;
-  };
-};
-let down = false;
-const gentle: Hand = (t) => (down = t.v < 0.025 ? true : t.v > GENTLE - 0.004 ? false : down);
 
 describe('the wheel', () => {
-  it('speeds up while held and slides between one and two seconds', () => {
-    let w = { turn: 0, v: 0 };
-    for (let i = 0; i < 300; i++) w = step(w, true, DT);
-    expect(w.v).toBeCloseTo(VMAX);
-    const from = w.turn;
-    let sec = 0;
-    for (; w.v > 0; sec += DT) w = step(w, false, DT);
-    expect(sec).toBeGreaterThan(1);
-    expect(sec).toBeLessThan(2);
-    expect(w.turn - from).toBeCloseTo(slide(VMAX), 3);
-    expect(slide(VMAX)).toBeCloseTo((VMAX * VMAX) / (2 * DEC));
-    expect(ACC).toBeLessThan(DEC);
+  it('always comes to stand at a whole step, one on for a short press', () => {
+    for (let sec = 0.05; sec < 9; sec += 0.21) {
+      const { w, took } = press(2, sec);
+      expect(Number.isInteger(w.at)).toBe(true);
+      expect(w.at).toBeGreaterThan(2);
+      expect(took - sec).toBeLessThan(3);
+    }
+    expect(press(0, 0.05).w.at).toBe(1);
+  });
+  it('stands where goalOf said when the button was let go', () => {
+    let w: Wheel = { at: 0, v: 0, goal: null };
+    for (let i = 0; i < 200; i++) w = step(w, true, DT);
+    const goal = goalOf(w);
+    while (w.v > 0) w = step(w, false, DT);
+    expect(w.at).toBe(goal);
   });
 });
 
-describe('six riders', () => {
-  it('each has a way to go well, within 40 seconds', () => {
-    [stopAt(0.5), stopAt(1), gentle, stopAt(MARK)].forEach((hand, i) => {
-      const { t, sec } = play(i, hand);
-      expect([t.done, t.grade], RIDERS[i]!.name).toEqual([true, 0]);
-      expect(sec, RIDERS[i]!.name).toBeLessThan(40);
-    });
-    expect(tally([stopAt(0.5), stopAt(1), gentle, stopAt(MARK)].map((hand, i) => play(i, hand).t))).toEqual({ ok: 4, off: 0, far: 0 });
-  });
+const go = (e: Evening, steps: number) => stand(e, e.at + steps);
 
-  it('gives the watchmaker 30 seconds only when the round is held up somewhere', () => {
-    // Stops at the top, waits until `sec`, goes on.
-    const waitTill = (sec: number): Hand => {
-      const up = stopAt(0.5);
-      return (t) => (t.clock > sec ? true : up(t));
-    };
-    const { t } = play(4, waitTill(21));
-    expect([t.done, t.grade]).toEqual([true, 0]);
-    expect(Math.abs(t.clock - ROUND)).toBeLessThanOrEqual(NEAR_ROUND.ok);
-    expect(play(4, waitTill(26)).t.grade).toBe(1);
-    expect(play(4, () => true).t.grade).toBe(2);
-    // Resting close to the platform is not getting out yet.
-    expect(play(4, stopAt(0.96)).t.done).toBe(false);
+describe('an evening', () => {
+  it('lets somebody in only at an empty platform, and out again before the wheel turns', () => {
+    let e = begin(0);
+    expect(canTurn(e)).toBe(false);
+    e = board(e, 'pan');
+    expect(atPlatform(e)).toBe('pan');
+    expect(canBoard(e, 'yubin')).toBe(false);
+    expect(board(unboard(e, 'pan'), 'yubin').seats).toHaveLength(1);
+    e = go(e, 1);
+    expect(unboard(e, 'pan').seats).toHaveLength(1);
+    expect(canBoard(e, 'yubin')).toBe(true);
+    // Round once: out at the platform.
+    expect(go(e, 5).seats).toHaveLength(0);
   });
-
-  it('judges a little off and far off', () => {
-    expect(play(0, stopAt(0.42)).t.grade).toBe(1);
-    expect(play(0, () => true).t.grade).toBe(2);
-    // Let go once on the way.
-    let sec = 0;
-    const home = stopAt(1);
-    expect(play(1, (t) => { sec += DT; return (sec < 6 || sec > 9) && home(t); }).t.grade).toBe(1);
-    expect(play(1, () => true).t.grade).toBe(1);
-    sec = 0;
-    expect(play(1, () => { sec += DT; return sec % 7 < 4; }).t.grade).toBe(2);
-    expect(play(2, () => true).t.grade).toBe(2);
-    sec = 0;
-    expect(play(2, (t) => { sec += DT; return sec < 4 ? true : gentle(t); }).t.grade).toBe(1);
-    expect(play(3, stopAt(0.38)).t.grade).toBe(1);
-    expect(play(3, () => true).t.grade).toBe(2);
+  it('finds what stands still with one look at the right place, and tells something of its own at every wrong one', () => {
+    for (const i of [0, 1]) {
+      const s = SEARCHES[i]!;
+      for (let place = 1; place <= 5; place++) {
+        const e = go(board(begin(i), 'seeker'), place);
+        expect(e.found).toBe(place === s.at);
+        expect(e.now[0]!.text.length).toBeGreaterThan(5);
+        expect(e.seats).toHaveLength(0);
+      }
+    }
   });
-
-  it('always lets the rider out, whatever the finger does', () => {
-    for (let i = 0; i < 5; i++) expect(play(i, () => true).t.done, RIDERS[i]!.name).toBe(true);
+  it('lets the father walk against the wheel, one place a stop, and be met there', () => {
+    let e = begin(2);
+    const seen: number[] = [];
+    for (let i = 0; i < 5; i++) {
+      e = go(board(e, i ? 'pan' : 'yubin'), 1);
+      seen.push(e.lost);
+    }
+    expect(seen).toEqual([4, 3, 2, 1, 5]);
+    // At every moment there is a place at which the next stop finds him.
+    for (let place = 1; place <= 5; place++) expect(go(board({ ...e, seats: [] }, 'seeker'), place).found).toBe(place === 4);
+    const met = go(board(begin(2), 'pan'), 4);
+    expect(met.now[0]!.text).toContain('フランスパン');
   });
-
-  it('lets 部長 out when spoken to at the platform, by how often he went round', () => {
-    expect(wake(newTurn(5)).grade).toBe(0);
-    let t = newTurn(5);
-    const hand = stopAt(1);
-    while (t.turn < 0.9 || t.v > 0) t = advance(t, hand(t), DT);
-    expect(apart(t.turn, 0)).toBeLessThan(0.06);
-    expect(wake(t).grade).toBe(1);
-    expect(wake({ ...newTurn(5), turn: 0.5 }).done).toBe(false);
+  it('gives more stops after a look in vain, and in the dark takes only the one who looks', () => {
+    let e = begin(0);
+    for (let i = 0; i < SEARCHES[0]!.stops; i++) e = go(board(e, 'pan'), 1);
+    expect(e.left).toBe(0);
+    expect(canTurn({ ...e, seats: [{ who: 'yubin', from: e.at }] })).toBe(false);
+    e = { ...e, seats: [] };
+    expect(canBoard(e, 'pan')).toBe(false);
+    expect(canBoard(e, 'seeker')).toBe(true);
+    e = go(board(e, 'seeker'), 1);
+    expect([e.found, e.left, e.tries]).toEqual([false, MORE, 1]);
   });
+});
 
-  it('tells short stories and keeps the secret of the うそさがし', () => {
-    for (const r of RIDERS) for (const line of r.told) expect([...line].length, line).toBeLessThanOrEqual(60);
-    expect(JSON.stringify(RIDERS) + LAST_WORDS).not.toMatch(/園長|久保|素手|赤い|手ぶくろ/);
+describe('the ride', () => {
+  it('asks only what nobody has told, and from words about the thing itself', () => {
+    const tried = go(board(begin(0), 'seeker'), 1);
+    expect(known(tried.notes, 1)).toBe(true);
+    expect(known(go(board(begin(0), 'pan'), 1).notes, 1)).toBe(false);
+    // The socks hang beside the octopus and are no words about it.
+    expect(memory(go(board(begin(1), 'pan'), 1).notes, 1)).toEqual([]);
+    for (const g of GUESSES) expect(new Set(g.choices).size).toBe(3);
+  });
+  it('does not carry whoever looks past the last place, and says whether it was still light', () => {
+    const e = board(begin(0), 'seeker');
+    expect(limitOf(e)).toBe(5);
+    expect(limitOf(board(begin(0), 'pan'))).toBeNull();
+    expect(go(e, 4).light).toBe(true);
+    expect(go(board({ ...begin(0), left: 0, stops: 5 }, 'seeker'), 4).light).toBe(false);
+  });
+});
+
+describe('the words', () => {
+  const all = SEARCHES.flatMap((s) => [...RIDER_IDS.flatMap((r) => [...(s.told[r] ?? []), ...(s.met?.[r] ?? [])]), ...s.wrong.filter((x) => x !== null), s.found, s.after, ...s.ask]);
+  it('are there for every rider and place, short enough for the phone, and never the same twice', () => {
+    for (const s of SEARCHES) for (const r of s.riders) expect(s.told[r]).toHaveLength(5);
+    for (const line of all) expect([...line].length, line).toBeLessThanOrEqual(58);
+    expect(new Set(all).size).toBe(all.length);
+  });
+  it('keep the secret of the うそさがし', () => {
+    expect(JSON.stringify([SEARCHES, BUCHOU])).not.toMatch(/園長|久保|素手|手ぶくろ/);
+  });
+  it('come back at the end, two people a place at most, and one goes to a friend', () => {
+    let e = board(begin(0), 'pan');
+    e = go(e, 1);
+    e = go(board(e, 'yubin'), 1);
+    e = go(e, 1);
+    expect(memory(e.notes, 1).map((n) => n.who)).toEqual(['pan', 'yubin']);
+    const list = riddles(e.notes);
+    expect(list[0]!.text).toContain('メロンパン');
+    for (const n of list) expect(readRiddle(riddleHash(n))!.text).toBe(n.text);
+    expect([riddles([]), readRiddle(''), readRiddle('#nazo=0-haha-3'), readRiddle('#nazo=1-pan-1')]).toEqual([[], null, null, null]);
+    expect(placeOf(4, 3)).toBe(5);
   });
 });

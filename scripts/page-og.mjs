@@ -36,6 +36,7 @@ const all = [
   '/machi/dekiru-made/',
   '/machi/bus/',
   '/machi/kanransha/',
+  '/machi/kanransha/mawasu/',
   '/games/',
   // `/games/banzuke/`: scripts/banzuke-og.mjs
   '/kodomo/',

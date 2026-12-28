@@ -1,214 +1,427 @@
-/** 観覧車を回す: the button, the wheel and the six. How it moves and is judged: src/lib/kanransha-mawasu.ts. */
+/** 観覧車を回す: the button, the wheel, the notes and the ride at the end. Who sees what, and every word: src/lib/kanransha-mawasu.ts. */
+import { BAGUETTE, BREADS, FACES, SEEKERS, type FaceId } from '../../lib/kanransha-faces';
 import {
-  COUNT, GENTLE, LAST_WORDS, NEAR_ROUND, RIDERS, ROUND, SHIP_AT, VMAX, advance, apart, canWake, newTurn, tally, wake, type Turn,
+  BUCHOU, NAMES, PLACES, SEARCHES, STEPS, atPlatform, begin, board, canBoard, canTurn, goalOf, guessOf, isAboard, known, limitOf, memory, placeOf, readRiddle, riddleHash, riddles, stand, step, unboard,
+  type Aboard, type Evening, type Told, type Wheel,
 } from '../../lib/kanransha-mawasu';
 
-const WHEEL = { x: 200, y: 188, r: 156 };
+const WHEEL = { x: 200, y: 178, r: 130 };
+type Mode = 'play' | 'found' | 'ask' | 'ride' | 'over';
 
 export function openBooth(signal: AbortSignal): void {
   const root = document.querySelector<HTMLElement>('[data-mw]');
   if (!root) return;
   const el = <T extends Element = HTMLElement>(name: string) => root.querySelector<T>(`[data-mw-${name}]`)!;
-  const [play, end, push, latch, next, meter] = [el('play'), el('end'), el<HTMLButtonElement>('push'), el<HTMLButtonElement>('latch'), el<HTMLButtonElement>('next'), el('meter')];
-  const [say, label, speed, ship] = [el('say'), el('label'), el('speed'), el<SVGGElement>('ship')];
-  const spokes = el<SVGGElement>('spokes');
-  const gondolas = [...root.querySelectorAll<SVGGElement>('[data-mw-gon]')];
-  const figures = [...root.querySelectorAll<SVGSVGElement>('[data-mw-figure]')];
+  const all = <T extends Element>(name: string) => [...root.querySelectorAll<T>(`[data-mw-${name}]`)];
+  const [play, end, talk, hint, hands] = [el('play'), el('end'), el('talk'), el('hint'), el('hands')];
+  const [push, latch, next, label, leftLabel] = [el<HTMLButtonElement>('push'), el<HTMLButtonElement>('latch'), el<HTMLButtonElement>('next'), el('label'), el('left')];
+  const [spokes, night, sky, town] = [el<SVGGElement>('spokes'), el<SVGGElement>('night'), el('sky'), el<SVGSVGElement>('town')];
+  const gondolas = all<SVGGElement>('gon');
+  const places = all<SVGGElement>('place');
+  const choices = all<HTMLButtonElement>('choice');
+  const people = all<HTMLButtonElement>('board');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  let t: Turn = newTurn(0);
-  let finished: Turn[] = [];
-  /** The finger, or the key, is down; or the button stays down by itself. */
+  let mode: Mode = 'play';
+  let e: Evening = begin(0);
+  let done: Evening[] = [];
+  let w: Wheel = { at: 0, v: 0, goal: null };
+  let open: number | null = null;
   let finger = false;
   let key = false;
   let latched = false;
+  /** The step it is going to by itself. */
+  let auto: number | null = null;
   let swing = 0;
   let spin = 0;
   let frame = 0;
   let before = 0;
-  /** When the last words of 部長 have been said after what he saw. */
-  let after = 0;
-  /** Whoever uses keys is led on by the focus; a finger is not, or a ring would stay round what it pressed. */
+  let seat = 0;
   let byKeys = false;
+  /** 部長 has asked whether the visitor would like to go up. */
+  let asked = false;
+  /** Somebody looked in vain, and there are more stops than before. */
+  let brighter = false;
+  /** Guesses made on the ride, and how many were right. */
+  let guesses = 0;
+  let right = 0;
+  /** What a friend sent: this one riddle comes before everything else. */
+  let sent: Told | null = readRiddle(location.hash);
+  /** Which of the riddles is on the paper at the end. */
+  let paper = 0;
 
-  const rider = () => RIDERS[t.rider]!;
-  const held = () => !t.done && (latch.getAttribute('aria-pressed') === 'true' ? latched : finger || key);
-
-  const draw = () => {
-    spokes.setAttribute('transform', `rotate(${-t.turn * 360} ${WHEEL.x} ${WHEEL.y})`);
-    gondolas.forEach((g, i) => {
-      const a = (t.turn + Number(g.dataset.place)) * Math.PI * 2;
-      g.setAttribute('transform', `translate(${(WHEEL.x + Math.sin(a) * WHEEL.r).toFixed(2)} ${(WHEEL.y + Math.cos(a) * WHEEL.r).toFixed(2)})`);
-      (g.firstElementChild as SVGGElement).setAttribute('transform', `rotate(${(i ? swing * 0.7 : swing).toFixed(2)})`);
-    });
-    const passing = rider().ask === 'ship' && t.clock >= 0 && !t.done;
-    ship.setAttribute('display', rider().ask === 'ship' && !t.done ? 'inline' : 'none');
-    ship.setAttribute('transform', `translate(${passing ? 200 + (t.clock - SHIP_AT) * 15 : 6} 0)`);
-    speed.style.width = `${Math.round((t.v / VMAX) * 100)}%`;
-    meter.classList.toggle('is-over', t.v > GENTLE);
+  const search = () => SEARCHES[e.search]!;
+  const latching = () => latch.getAttribute('aria-pressed') === 'true';
+  const moving = () => w.v > 0 || w.goal !== null;
+  const held = () => mode === 'play' && canTurn(e) && (auto !== null || (latching() ? latched : finger || key));
+  /** Where the wheel goes at one press when a place has been chosen: there with whoever got in last. */
+  const chosen = (): number | null => {
+    const last = e.seats.at(-1);
+    return open !== null && last && canTurn(e) && last.from + open > e.at ? last.from + open : null;
   };
+  const faceOf = (who: Aboard): FaceId => (who === 'seeker' ? SEEKERS[e.search]! : who);
+  const nameOf = (who: Aboard) => (who === 'seeker' ? search().who : NAMES[who]);
 
-  const words = (): string => {
-    const r = rider();
-    if (t.done) return r.told[t.grade ?? 2];
-    if (r.ask === 'top') {
-      if (t.grade !== null) return t.turn < 1 && t.rest >= COUNT ? 'はい、3つ数えました。下まで回してください。' : '上を通りすぎました。このまま下まで回してください。';
-      if (t.turn > 0.72) return '上を通りすぎました。このまま下まで回してください。';
-      if (t.rest > 0.25 && t.turn < 1 && apart(t.turn, 0.5) <= 0.22) return ['いち。', 'いち、に。', 'いち、に、さん。'][Math.min(2, Math.floor(t.rest))]!;
-      if (t.rest > 1 && t.turn > 0.05 && t.turn < 0.5) return 'まだ低いです。もう少し押して、上まで。';
+  /* ---------- the picture ---------- */
+  const draw = () => {
+    spokes.setAttribute('transform', `rotate(${(-w.at / STEPS) * 360} ${WHEEL.x} ${WHEEL.y})`);
+    gondolas.forEach((g, i) => {
+      const a = ((w.at + i) / STEPS) * Math.PI * 2;
+      g.setAttribute('transform', `translate(${(WHEEL.x + Math.sin(a) * WHEEL.r).toFixed(2)} ${(WHEEL.y + Math.cos(a) * WHEEL.r).toFixed(2)})`);
+      g.firstElementChild!.setAttribute('transform', `rotate(${swing.toFixed(2)})`);
+    });
+  };
+  /** Gondola i hangs at the platform when (at + i) is a whole round. */
+  const seats = () => gondolas.forEach((g, i) => {
+    const s = e.seats.find((x) => (((x.from + i) % STEPS) + STEPS) % STEPS === 0);
+    const inside = g.querySelector('[data-mw-in]')!;
+    const id = s ? faceOf(s.who) : '';
+    if (inside.getAttribute('data-id') === id) return;
+    inside.setAttribute('data-id', id);
+    inside.innerHTML = id ? FACES[id as FaceId] : '';
+    g.querySelector('[data-mw-window]')!.setAttribute('fill', id ? '#ffd98a' : '#4a5078');
+  });
+
+  /* ---------- the words ---------- */
+  const voice = (face: FaceId, name: string, text: string, big = false) => {
+    const p = document.createElement('p');
+    p.className = big ? 'mw-voice is-big' : 'mw-voice';
+    p.innerHTML = `<svg viewBox="0 0 60 60" aria-hidden="true">${FACES[face]}</svg>`;
+    const span = document.createElement('span');
+    // On a low phone with many voices the face alone says who it is (the name before the dot is left out by the style).
+    const [who, where] = name.split('・');
+    const b = document.createElement('b');
+    if (where) b.className = 'has-place';
+    b.append(Object.assign(document.createElement('i'), { textContent: where ? `${who}・` : who }), where ?? '');
+    span.append(b, text);
+    p.append(span);
+    return p;
+  };
+  /** What パン屋 says comes with what he takes it for. */
+  const withBread = (p: HTMLElement, n: Told) => {
+    if (n.who !== 'pan') return p;
+    const met = SEARCHES[n.search]!.met?.pan?.includes(n.text);
+    p.classList.add('has-bread');
+    p.insertAdjacentHTML('beforeend', `<svg class="mw-bread" viewBox="0 0 60 60" aria-hidden="true">${met ? BAGUETTE : BREADS[n.search]![n.place - 1]}</svg>`);
+    return p;
+  };
+  const row = (n: Told, more: string) => withBread(voice(faceOf(n.who), `${nameOf(n.who)}・${more}`, n.text, n.who === 'seeker'), n);
+  const head = (text: string) => Object.assign(document.createElement('p'), { className: 'mw-head', textContent: text });
+
+  const speak = () => {
+    const s = search();
+    if (mode === 'found') {
+      talk.replaceChildren(...e.now.filter((n) => n.who === 'seeker').map((n) => row(n, PLACES[n.place]!)), head(s.after));
+      return;
     }
-    if (r.ask === 'nonstop' && t.stops > 0) return t.v > 0 ? 'もう見ました。いまは目をつぶっています。下まで止めずにお願いします。' : 'と、止まりました！ 見てしまいました。早く動かしてください。';
-    if (r.ask === 'gentle') {
-      if (t.over > 5) return '起きました。もう泣いているので、速くても同じです。';
-      if (t.v > GENTLE) return 'ふえ……。いったん、はなしてください！';
-      if (t.clock >= 0) return t.v < GENTLE / 3 ? 'しーっ。ちょんちょんと押すくらいで。' : 'しーっ。そのくらいで。';
+    if (open !== null) {
+      const heard = e.notes.filter((n) => n.place === open).slice(-4);
+      talk.replaceChildren(head(`${PLACES[open]}で聞いた話`), ...(heard.length ? heard.map((n) => withBread(voice(faceOf(n.who), s.walks ? `${nameOf(n.who)}・${n.stop}回めに止めたとき` : nameOf(n.who), n.text), n)) : [head('まだ、ありません。')]));
+      return;
     }
-    if (r.ask === 'ship') {
-      if (t.grade !== null) return t.grade === 0 ? '見えました！ 下まで回してください。' : '印とずれているうちに船が行ってしまいました。下まで回してください。';
-      if (t.clock > SHIP_AT - 6) return 'もうすぐ下を通ります！';
-      if (t.clock >= 0) return '船が来ました。右の印で止めて待ってください。';
+    if (!e.stops) {
+      talk.replaceChildren(voice(SEEKERS[e.search]!, s.who, s.ask.join('')), head(s.hello));
+      return;
     }
-    if (r.ask === 'clock' && t.clock >= 0) {
-      if (t.clock > ROUND + NEAR_ROUND.off) return '30秒は、だいぶ前にすぎた気がします。';
-      if (t.v === 0) return '止まっていても、時間は進んでいます。いま、ふたを開けたところです。';
-      return 'カチ、カチ、カチ。いまのは口で言いました。';
-    }
-    if (r.ask === 'free') {
-      if (t.v > 0) return 'むにゃ……続けたまえ。';
-      if (t.turn > 0.01 && !canWake(t)) return 'まだかね。（下まで回すと降りられます）';
-    }
-    return r.request;
+    if (e.now.length) talk.replaceChildren(...e.now.map((n) => row(n, PLACES[n.place]!)));
+    else talk.replaceChildren(head('だれも上にいないので、声は聞こえません。'));
   };
 
   const tell = () => {
-    const text = words();
-    if (say.textContent !== text) say.textContent = text;
-    const free = rider().ask === 'free';
-    next.hidden = !(t.done || canWake(t));
-    next.textContent = !t.done ? '部長に声をかける' : !free ? 'つぎの人' : after ? '6人の話を読む' : 'つぎへ';
-    push.disabled = t.done;
-    label.textContent = t.done ? '降りました' : latch.getAttribute('aria-pressed') === 'true' ? (latched ? '押すと止まる' : '押すと回る') : held() ? '回っています' : '押して回す';
+    const s = search();
+    root.dataset.mode = mode;
+    hands.hidden = mode !== 'play';
+    next.hidden = mode === 'play' || mode === 'over' || mode === 'ask';
+    el('choices').hidden = mode !== 'ask';
+    hint.hidden = mode === 'ride' || mode === 'ask';
+    leftLabel.textContent = mode === 'play' ? (e.left ? `暗くなるまで\nあと${e.left}回止められる` : '暗くなりました') : '';
+    night.setAttribute('opacity', String(mode === 'play' ? 1 - e.left / s.stops : 0));
+    if (mode === 'ride' || mode === 'ask') return;
+    seats();
+    for (const p of places) {
+      const i = Number(p.dataset.mwPlace);
+      const n = e.notes.filter((x) => x.place === i).length;
+      p.classList.toggle('has', n > 0);
+      p.setAttribute('aria-pressed', String(open === i));
+      const dot = p.querySelector('[data-mw-dot]')!;
+      dot.setAttribute('display', n ? 'inline' : 'none');
+      dot.querySelector('text')!.textContent = `話${n}`;
+    }
+    if (mode === 'found' && asked) {
+      hint.textContent = '';
+      next.textContent = '乗る';
+      return;
+    }
+    if (mode === 'found') {
+      hint.textContent = `${e.tries === 1 ? '1回で、' : `${e.tries}回めで、`}${e.light ? '明るいうちに' : '暗くなってからですが、'}見つけました。止めたのは${e.stops}回です。`;
+      next.textContent = e.search + 1 < SEARCHES.length ? 'つぎに来た人の話を聞く' : 'カメの部長が来ました';
+      return;
+    }
+    const here = moving() ? null : atPlatform(e);
+    for (const b of people) {
+      const who = b.dataset.mwBoard as Aboard;
+      const seeker = who === 'seeker';
+      b.hidden = !seeker && !s.riders.includes(who);
+      const inIt = isAboard(e, who);
+      b.classList.toggle('is-up', inIt && here !== who);
+      b.setAttribute('aria-pressed', String(here === who));
+      b.disabled = moving() || !(here === who || canBoard(e, who) || (here !== null && !inIt && canBoard({ ...e, seats: e.seats.filter((x) => x.who !== here) }, who)));
+      if (seeker) {
+        b.querySelector('span')!.textContent = here === who ? '乗りました' : inIt ? 'さがしています' : `${s.who}を乗せる`;
+        b.querySelector('svg')!.innerHTML = FACES[SEEKERS[e.search]!];
+      }
+    }
+    const can = canTurn(e);
+    push.disabled = !can;
     push.classList.toggle('is-down', held());
+    // With several aboard, the words are about whoever got in last: that is the one being aimed.
+    const last = e.seats.at(-1);
+    const to = moving() || held() ? null : chosen();
+    label.textContent = to !== null ? `${PLACES[open!]}まで` : held() && last ? auto !== null ? '回っています' : (latching() ? '押すと' : 'はなすと') : latching() && can ? '押すと回る' : '押して回す';
+    push.dataset.aim = to !== null ? '回す' : held() && last && auto === null ? PLACES[placeOf(last.from, goalOf(w))]! : '';
+    const aim = to !== null ? open! : auto !== null && last ? placeOf(last.from, auto) : held() && last ? placeOf(last.from, goalOf(w)) : 0;
+    for (const p of places) p.classList.toggle('is-aim', aim === Number(p.dataset.mwPlace));
+    hint.textContent = moving() || held()
+      ? ''
+      : brighter && !isAboard(e, 'seeker')
+        ? `雲が切れて、また明るくなりました。あと${e.left}回止められます`
+      : isAboard(e, 'seeker')
+        ? open !== null ? `${PLACES[open]}で止めるなら、黄色いボタン` : `${s.lost}はどこ？ 止める場所を、輪の中から押してください`
+        : !e.seats.length
+          ? e.left ? (e.stops ? 'だれを乗せますか' : 'まず、パン屋か郵便屋を乗せてください') : `いままでの話をたよりに、${s.who}を乗せてください`
+          : !can ? `暗くなりました。乗れるのは${s.who}だけです`
+            : e.stops === 0 && e.search === 0 ? '黄色いボタンを軽く押すと、1つ進みます。長く押すと、その先へ'
+              : e.left === 1 && !isAboard(e, 'seeker') ? `あと1回止まると暗くなります。${s.who}は、暗くなってからでも乗れます`
+              : here === null && e.stops < 3 && e.search === 0 ? 'もう1人乗せても、このまま回しても' : e.stops >= 2 && e.search === 0 ? '「右の下」などを押すと、そこで聞いた話が読めます' : '';
   };
 
-  /** Whether anything still moves or counts; otherwise nothing is drawn again until the next press. */
-  const busy = () => {
-    if (held() || t.v > 0 || Math.abs(swing) > 0.05 || Math.abs(spin) > 0.2) return true;
-    if (t.done) return false;
-    if (rider().ask === 'ship') return t.clock >= 0 && t.grade === null;
-    if (rider().ask === 'clock') return t.clock >= 0;
-    return rider().ask === 'top' && t.grade === null && t.turn < 1 && apart(t.turn, 0.5) <= 0.22 && t.rest < COUNT + 1;
+  /* ---------- the wheel ---------- */
+  const busy = () => held() || moving() || Math.abs(swing) > 0.05 || Math.abs(spin) > 0.2;
+  const stopped = () => {
+    finger = key = latched = false;
+    auto = null;
+    const had = e.left;
+    e = stand(e, Math.round(w.at));
+    open = null;
+    brighter = !e.found && e.left > had;
+    if (e.found) {
+      done.push(e);
+      mode = 'found';
+      if (byKeys) requestAnimationFrame(() => next.focus({ preventScroll: true }));
+    }
+    speak();
   };
   const loop = (now: number) => {
     frame = 0;
     const dt = Math.min(0.1, Math.max(0, (now - before) / 1000));
     before = now;
-    const was = t;
-    for (let left = dt; left > 0; left -= 1 / 60) t = advance(t, held(), Math.min(left, 1 / 60));
-    // The gondolas hang: they swing when the wheel starts or stops.
-    if (!still && dt > 0) {
-      const push = (t.v - was.v) / dt;
-      spin += (-30 * swing - 2.4 * spin - push * 4200) * dt;
-      swing += spin * dt;
-      if (rider().ask === 'gentle' && t.v > GENTLE) swing += Math.sin(now / 90) * 1.4;
-      swing = Math.max(-18, Math.min(18, swing));
+    const [was, went] = [w.v, moving()];
+    // Whoever looks is not carried past the last place: the wheel lets go by itself.
+    const limit = limitOf(e);
+    for (let left = dt; left > 0; left -= 1 / 60) {
+      if (limit !== null && held() && goalOf(w) >= limit) finger = key = latched = false;
+      if (auto !== null && goalOf(w) >= auto) {
+        auto = null;
+        finger = key = latched = false;
+      }
+      w = step(w, held(), Math.min(left, 1 / 60));
     }
-    if (t.done && !was.done) got();
+    if (!still && dt > 0) {
+      spin += (-30 * swing - 2.4 * spin - ((w.v - was) / dt) * 110) * dt;
+      swing = Math.max(-14, Math.min(14, swing + spin * dt));
+    }
+    if (went && !moving() && !held()) stopped();
+    if (!busy()) swing = spin = 0;
     draw();
     tell();
     if (busy()) frame = requestAnimationFrame(loop);
-    else {
-      swing = spin = 0;
-      draw();
-    }
   };
   const wakeUp = () => {
     if (frame) return;
     before = performance.now();
     frame = requestAnimationFrame(loop);
   };
-  const release = () => {
+  const letGo = () => {
     if (!finger && !key && !latched) return;
     finger = key = latched = false;
-    tell();
     wakeUp();
   };
-  const got = () => {
-    finger = key = latched = false;
-    finished.push(t);
-    // The button can do nothing now; whoever uses keys goes on from the next one.
-    if (byKeys) requestAnimationFrame(() => next.focus({ preventScroll: true }));
+  const start = (how: 'finger' | 'key' | 'latch') => {
+    if (mode !== 'play' || !canTurn(e) || (w.goal !== null)) return;
+    auto = chosen();
+    if (auto !== null) finger = key = latched = false;
+    else if (how === 'latch') latched = !latched;
+    else if (how === 'key') key = true;
+    else finger = true;
+    // A tap shorter than one picture of the screen still moves the wheel by one place.
+    if (held() && w.v === 0) w = { ...w, v: 0.05 };
+    if (open !== null) {
+      open = null;
+      speak();
+    }
+    wakeUp();
   };
 
-  const board = (n: number) => {
-    t = newTurn(n);
-    finger = key = latched = false;
-    swing = spin = after = 0;
-    el('name').textContent = rider().name;
-    el('nth').textContent = `${n + 1}人目`;
-    el('face').innerHTML = figures[n]!.innerHTML;
-    const waiting = figures[n + 1];
-    el('queue').querySelector('g')!.innerHTML = waiting?.innerHTML ?? '';
-    el<SVGElement>('queue').style.visibility = waiting ? '' : 'hidden';
-    el('waiting').textContent = waiting ? 'つぎの人' : 'これで最後';
-    meter.hidden = rider().ask !== 'gentle';
-    el<SVGGElement>('head').querySelector('circle')!.setAttribute('fill', rider().ask === 'free' ? '#9fc089' : '#f0c29a');
-    for (const mark of root.querySelectorAll<SVGGElement>('[data-mw-mark]')) mark.setAttribute('display', mark.dataset.mwMark === rider().ask ? 'inline' : 'none');
+  /* ---------- one after another ---------- */
+  const open_search = (n: number) => {
+    mode = 'play';
+    e = begin(n);
+    w = { at: 0, v: 0, goal: null };
+    open = null;
+    auto = null;
+    latch.setAttribute('aria-pressed', 'false');
+    brighter = false;
+    swing = spin = 0;
+    sky.hidden = true;
+    speak();
     draw();
     tell();
   };
 
+  /** The ride: the camera goes from place to place; on the way what was told, at the place what it was. */
+  let camera = 0;
+  const look = (x: number, y: number, size: number) => {
+    // A low, wide window must not show the next place at its edge.
+    town.setAttribute('preserveAspectRatio', sky.clientWidth > sky.clientHeight * 1.35 ? 'xMidYMid slice' : 'xMidYMid meet');
+    town.setAttribute('viewBox', `${(x - size / 2).toFixed(1)} ${(y - size / 2).toFixed(1)} ${size.toFixed(1)} ${size.toFixed(1)}`);
+  };
+  const allNotes = () => done.flatMap((d) => d.notes);
+  const quote = (n: Told) => withBread(voice(n.who as FaceId, NAMES[n.who as keyof typeof NAMES], n.text), n);
+  const heardAt = (place: number) => (sent ? [sent] : memory(allNotes(), place));
+  const from = (place: number) => (place === 1 ? -250 : place * 500 - 750);
+  /** Before a place is shown one says what it is, if one has heard of it and nobody has told. */
+  const goTo = (place: number) => {
+    const guess = guessOf(place);
+    const heard = heardAt(place);
+    if (!guess || !heard.length || (!sent && known(allNotes(), place))) return rideTo(place, -1);
+    seat = place;
+    mode = 'ask';
+    sky.hidden = !!sent;
+    if (sent) {
+      // Whoever comes by a friend's riddle sees the wheel, and up there the one who says it.
+      e = { ...e, seats: [{ who: sent.who, from: -place }] };
+      seats();
+    }
+    choices.forEach((b, i) => { b.textContent = guess.choices[i]!; });
+    talk.replaceChildren(...heard.map(quote), head(sent ? '観覧車の上から、こう言っています。本当は何でしょう' : `つぎは${PLACES[place]}です。本当は何だと思いますか`));
+    tell();
+    // After the buttons have taken their room: the window is lower now.
+    if (!sent) look(from(place), 200, 400);
+    if (byKeys) choices[0]!.focus({ preventScroll: true });
+  };
+  const rideTo = (place: number, picked: number) => {
+    seat = place;
+    mode = 'ride';
+    sky.hidden = false;
+    tell();
+    const heard = heardAt(place);
+    const guess = guessOf(place);
+    if (guess && picked >= 0) {
+      guesses += 1;
+      right += Number(picked === guess.right);
+    }
+    const answer = guess && picked >= 0 ? [head(picked === guess.right ? `「${guess.choices[picked]}」、当たりです` : `あなたの答えは「${guess.choices[picked]}」でした`)] : [];
+    const quotes = () => heard.map(quote);
+    talk.replaceChildren(head(`${PLACES[place]}へ`), ...(heard.length ? quotes() : [head('ここの話は、だれからも聞いていません。')]));
+    next.disabled = true;
+    next.textContent = '部長が押しています';
+    const [x0, to] = [from(place), place * 500 - 250];
+    const long = still ? 400 : 2600;
+    const t0 = performance.now();
+    const go = (now: number) => {
+      const t = Math.min(1, Math.max(0, (now - t0) / long));
+      const s = still ? 1 : t * t * (3 - 2 * t);
+      look(x0 + (to - x0) * s, 200 - Math.sin(s * Math.PI) * 150, 400 + Math.sin(s * Math.PI) * 160);
+      if (t < 1) {
+        camera = requestAnimationFrame(go);
+        return;
+      }
+      talk.replaceChildren(voice('buchou', 'カメの部長', BUCHOU[place - 1]!, true), ...answer, ...quotes());
+      next.disabled = false;
+      next.textContent = sent ? 'ほかの話も聞く' : place < 5 ? `部長、つぎは${PLACES[place + 1]}まで` : '降りる';
+      if (byKeys) next.focus({ preventScroll: true });
+    };
+    look(x0, 200, 400);
+    camera = requestAnimationFrame(go);
+  };
+
+  /** The riddle on the paper; the button beside it takes the next one. */
+  const write = () => {
+    const list = riddles(allNotes());
+    const r = list[paper % Math.max(1, list.length)];
+    el('riddle').hidden = !r;
+    el('other').hidden = list.length < 2;
+    el('sent').textContent = '';
+    if (!r) return;
+    el('quote').textContent = `となり町の観覧車で、上から${NAMES[r.who as keyof typeof NAMES]}が「${r.text}」と言っています。本当は何が見えているでしょう。`;
+    el('quote').dataset.hash = riddleHash(r);
+  };
   const finish = () => {
-    const n = tally(finished);
-    el('count').textContent = `うまくいった ${n.ok}人・ずれた ${n.off}人・大きくずれた ${n.far}人`;
-    el('told').replaceChildren(...finished.map((done) => {
-      const r = RIDERS[done.rider]!;
+    mode = 'over';
+    el('told').replaceChildren(...done.map((d) => {
       const li = document.createElement('li');
-      const how = r.ask === 'free' ? `${Math.round(done.turn)}周` : ['うまくいった', 'ずれた', '大きくずれた'][done.grade ?? 2]!;
-      const miss = r.ask === 'clock' ? `（${Math.round(done.clock)}秒）` : done.miss === null || done.miss === 0 ? '' : `（${r.ask === 'top' ? 'てっぺん' : '印'}まで${done.miss}度）`;
-      li.append(
-        Object.assign(document.createElement('b'), { textContent: r.name }),
-        Object.assign(document.createElement('small'), { textContent: how + miss }),
-        Object.assign(document.createElement('p'), { textContent: r.told[done.grade ?? 2] }),
-      );
+      const s = SEARCHES[d.search]!;
+      li.innerHTML = `<svg viewBox="0 0 60 60" aria-hidden="true">${FACES[SEEKERS[d.search]!]}</svg>`;
+      li.append(Object.assign(document.createElement('b'), { textContent: `${s.who}の${s.lost}` }), Object.assign(document.createElement('span'), { textContent: `${d.tries === 1 ? '1回で見つけた' : `${d.tries}回めで見つけた`}・${d.light ? '明るいうち' : '暗くなってから'}` }));
       return li;
     }));
+    if (guesses) {
+      const li = document.createElement('li');
+      li.innerHTML = `<svg viewBox="0 0 60 60" aria-hidden="true">${FACES.buchou}</svg>`;
+      li.append(Object.assign(document.createElement('b'), { textContent: '話の正体' }), Object.assign(document.createElement('span'), { textContent: `見る前に${guesses}つのうち${right}つ当てた` }));
+      el('told').append(li);
+    }
+    paper = 0;
+    write();
     play.hidden = true;
     end.hidden = false;
-    el('sent').textContent = '';
     end.querySelector<HTMLElement>('h2')!.focus({ preventScroll: true });
     window.scrollTo({ top: 0 });
   };
 
-  next.addEventListener('click', (e) => {
-    byKeys = e.detail === 0;
-    if (!t.done) {
-      t = wake(t);
-      if (t.done) got();
-      draw();
-      tell();
-    } else if (rider().ask !== 'free') {
-      board(t.rider + 1);
-      if (byKeys) push.focus({ preventScroll: true });
-    } else if (!after) {
-      after = 1;
-      say.textContent = LAST_WORDS;
-      next.textContent = '6人の話を読む';
-    } else finish();
+  next.addEventListener('click', (ev) => {
+    byKeys = ev.detail === 0;
+    if (mode === 'found' && e.search + 1 < SEARCHES.length) {
+      open_search(e.search + 1);
+      if (byKeys) people.find((b) => !b.hidden && !b.disabled)?.focus({ preventScroll: true });
+    } else if (mode === 'found') {
+      // First 部長 asks; then up.
+      if (asked) {
+        asked = false;
+        guesses = right = 0;
+        goTo(1);
+      } else {
+        asked = true;
+        talk.replaceChildren(voice('buchou', 'カメの部長', 'きみは1日じゅう下にいて、町を見ていないそうだね。乗りたまえ。わたしが押そう。', true));
+        tell();
+      }
+    } else if (mode === 'ride') {
+      if (sent) {
+        sent = null;
+        history.replaceState(history.state, '', location.pathname);
+        open_search(0);
+      } else if (seat < 5) goTo(seat + 1);
+      else finish();
+    }
   }, { signal });
-  el('again').addEventListener('click', (e) => {
-    finished = [];
+  el('again').addEventListener('click', () => {
+    done = [];
     end.hidden = true;
     play.hidden = false;
-    board(0);
+    open_search(0);
     window.scrollTo({ top: 0 });
-    if (e.detail === 0) push.focus({ preventScroll: true });
   }, { signal });
+  el('other').addEventListener('click', () => {
+    paper += 1;
+    write();
+  }, { signal });
+  choices.forEach((b, i) => b.addEventListener('click', (ev) => {
+    byKeys = ev.detail === 0;
+    if (mode === 'ask') rideTo(seat, i);
+  }, { signal }));
   el('send').addEventListener('click', async () => {
-    const url = `${location.origin}${location.pathname}`;
-    const n = tally(finished);
-    const first = finished[0];
-    const text = `観覧車を回す係をしました。うまくいった${n.ok}人、ずれた${n.off + n.far}人。\n降りてきた人「${first ? RIDERS[first.rider]!.told[first.grade ?? 2] : ''}」`;
+    const url = `${location.origin}${location.pathname}${el('quote').dataset.hash ?? ''}`;
+    const text = el('quote').textContent ?? '';
     const told = el('sent');
     try {
       if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ text, url });
@@ -221,72 +434,77 @@ export function openBooth(signal: AbortSignal): void {
     }
   }, { signal });
 
-  /* ---------- the button ---------- */
-  const latching = () => latch.getAttribute('aria-pressed') === 'true';
-  const toggle = () => {
-    latched = !latched;
+  for (const b of people) b.addEventListener('click', () => {
+    if (mode !== 'play' || moving()) return;
+    const who = b.dataset.mwBoard as Aboard;
+    const here = atPlatform(e);
+    if (here) e = unboard(e, here);
+    if (here !== who) e = board(e, who);
     tell();
-    wakeUp();
-  };
-  push.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || t.done) return;
-    e.preventDefault();
-    byKeys = false;
-    if (latching()) return toggle();
-    try { push.setPointerCapture(e.pointerId); } catch { /* the pointer is gone already */ }
-    finger = true;
-    tell();
-    wakeUp();
   }, { signal });
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
-    push.addEventListener(type, () => {
-      if (!finger) return;
-      finger = false;
+  for (const p of places) {
+    const toggle = () => {
+      if (mode !== 'play' || moving() || held()) return;
+      const i = Number(p.dataset.mwPlace);
+      open = open === i ? null : i;
+      speak();
       tell();
-      wakeUp();
+    };
+    p.addEventListener('click', toggle, { signal });
+    p.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      toggle();
     }, { signal });
   }
-  // A press that comes with no finger and no key, as from a screen reader: it stays down until the next one.
-  push.addEventListener('click', (e) => {
-    if (e.detail !== 0 || t.done) return;
-    if (!latching()) latch.setAttribute('aria-pressed', 'true');
-    toggle();
+
+  /* ---------- the button ---------- */
+  push.addEventListener('pointerdown', (ev) => {
+    if (ev.button !== 0) return;
+    ev.preventDefault();
+    byKeys = false;
+    if (latching()) return start('latch');
+    try { push.setPointerCapture(ev.pointerId); } catch { /* the pointer is gone already */ }
+    start('finger');
   }, { signal });
-  push.addEventListener('contextmenu', (e) => e.preventDefault(), { signal });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) push.addEventListener(type, () => { if (finger) letGo(); }, { signal });
+  // A press that comes with no finger and no key, as from a screen reader: it stays down until the next one.
+  push.addEventListener('click', (ev) => {
+    if (ev.detail !== 0) return;
+    if (!latching()) latch.setAttribute('aria-pressed', 'true');
+    start('latch');
+  }, { signal });
+  push.addEventListener('contextmenu', (ev) => ev.preventDefault(), { signal });
   latch.addEventListener('click', () => {
     latch.setAttribute('aria-pressed', String(!latching()));
-    finger = key = latched = false;
+    letGo();
     tell();
-    wakeUp();
   }, { signal });
 
-  const forWheel = (e: KeyboardEvent) =>
-    (e.code === 'Space' || e.key === 'Enter') && !play.hidden && !e.altKey && !e.ctrlKey && !e.metaKey &&
-    // Anywhere but on another thing that a key presses (after a change of page the focus may rest on <main>).
-    (e.target === push || !(e.target as Element).closest('a, button, input, textarea, select, summary'));
-  document.addEventListener('keydown', (e) => {
-    if (!forWheel(e)) return;
-    e.preventDefault();
+  const forWheel = (ev: KeyboardEvent) =>
+    (ev.code === 'Space' || ev.key === 'Enter') && mode === 'play' && !ev.altKey && !ev.ctrlKey && !ev.metaKey &&
+    (ev.target === push || !(ev.target as Element).closest('a, button, input, textarea, select, summary, [role=button]'));
+  document.addEventListener('keydown', (ev) => {
+    if (!forWheel(ev)) return;
+    ev.preventDefault();
     byKeys = true;
-    if (e.repeat || t.done) return;
-    if (latching()) return toggle();
-    key = true;
-    tell();
-    wakeUp();
+    if (!ev.repeat) start(latching() ? 'latch' : 'key');
   }, { signal });
-  document.addEventListener('keyup', (e) => {
-    if (e.code !== 'Space' && e.key !== 'Enter') return;
-    if (forWheel(e)) e.preventDefault();
-    if (!key) return;
-    key = false;
-    tell();
-    wakeUp();
+  document.addEventListener('keyup', (ev) => {
+    if (ev.code !== 'Space' && ev.key !== 'Enter') return;
+    if (forWheel(ev)) ev.preventDefault();
+    if (key) letGo();
   }, { signal });
-  window.addEventListener('blur', release, { signal });
-  window.addEventListener('pagehide', release, { signal });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) release(); }, { signal });
-  signal.addEventListener('abort', () => cancelAnimationFrame(frame));
+  window.addEventListener('blur', letGo, { signal });
+  window.addEventListener('pagehide', letGo, { signal });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); }, { signal });
+  signal.addEventListener('abort', () => {
+    cancelAnimationFrame(frame);
+    cancelAnimationFrame(camera);
+  });
 
-  board(0);
+  open_search(0);
+  if (sent) goTo(sent.place);
   root.dataset.ready = '';
 }

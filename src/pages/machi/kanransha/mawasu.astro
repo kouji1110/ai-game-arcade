@@ -1,126 +1,107 @@
 ---
+import MawasuTown from '../../../components/MawasuTown.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { MARK, PAINTS, RIDERS } from '../../../lib/kanransha-mawasu';
+import { FACES } from '../../../lib/kanransha-faces';
+import { NAMES, PLACES, RIDER_IDS, SEARCHES } from '../../../lib/kanransha-mawasu';
 import { joinBase } from '../../../lib/paths';
 
-const base = import.meta.env.BASE_URL;
-const ride = joinBase(base, 'machi/kanransha/');
+const ride = joinBase(import.meta.env.BASE_URL, 'machi/kanransha/');
 
 /** The wheel of the picture, in the units of the viewBox. The script turns it (scripts/machi/kanransha-mawasu.ts). */
-const WHEEL = { x: 200, y: 188, r: 156 };
-const at = (turn: number) => ({ x: WHEEL.x + Math.sin(turn * Math.PI * 2) * WHEEL.r, y: WHEEL.y + Math.cos(turn * Math.PI * 2) * WHEEL.r });
-const gondolas = PAINTS.map((colour, i) => ({ colour, place: i / PAINTS.length, ...at(i / PAINTS.length) }));
-const top = at(0.5);
-const mark = at(MARK);
-
-/* The six, as they stand under the wheel: a head, a body and the one thing each is known by. */
-const skin = '#f0c29a';
-const person = (coat: string, hair: string, more = '') =>
-  `<path d="M8 60q0-24 22-24t22 24z" fill="${coat}"/><circle cx="30" cy="22" r="14" fill="${skin}"/><path d="M16 22a14 14 0 0 1 28 0q-14-8-28 0z" fill="${hair}"/><path d="M25 25h.1M35 25h.1" stroke="#15161a" stroke-width="3.5" stroke-linecap="round"/>${more}`;
-const faces = [
-  person('#fffdf6', '#5b3e2b', '<path d="M17 13q-5-9 5-10 3-4 8-1 6-3 9 1 9 1 4 10z" fill="#fffdf6" stroke="#c3cad4" stroke-width="1.5"/>'),
-  person('#c8352a', '#2b1a1c', '<path d="M15 14q15-16 30 0l4 3H11z" fill="#c8352a"/><path d="M14 42l22 18" stroke="#6b4f3a" stroke-width="5"/>'),
-  person('#8a56c2', '#3a2a22', '<ellipse cx="34" cy="49" rx="17" ry="11" fill="#fffdf6"/><circle cx="23" cy="46" r="8" fill="#f7cfae"/><path d="M19 46h5M25 46h3" stroke="#15161a" stroke-width="1.6"/>'),
-  person('#3f7fb5', '#8a8f98', '<circle cx="47" cy="47" r="7" fill="#f08a2c"/><path d="M47 40v-4" stroke="#3f9a6d" stroke-width="2.5"/>'),
-  person('#5b4636', '#c9ccd2', '<circle cx="36" cy="22" r="6" fill="#ffe2a0" stroke="#15161a" stroke-width="2.5"/><path d="M42 22h3" stroke="#15161a" stroke-width="2"/><circle cx="30" cy="49" r="8" fill="#fffdf6" stroke="#d9a441" stroke-width="3"/><path d="M30 44v5h4" stroke="#15161a" stroke-width="1.8" fill="none"/>'),
-  '<path d="M6 60q0-32 25-32t25 32z" fill="#4f7a5d"/><path d="M14 50l17-16 17 16M31 34v26" stroke="#2f5540" stroke-width="2.5" fill="none"/><ellipse cx="30" cy="22" rx="13" ry="14" fill="#9fc089"/><path d="M24 20h5M33 20h5" stroke="#15161a" stroke-width="2.5"/><path d="M25 29q5 2 11 0" stroke="#15161a" stroke-width="2" fill="none"/><path d="M26 40h10l-2 4 3 16h-12l3-16z" fill="#c8352a"/>',
-];
+const WHEEL = { x: 200, y: 178, r: 130 };
+const at = (place: number, r = WHEEL.r) => ({ x: WHEEL.x + Math.sin((place / 6) * Math.PI * 2) * r, y: WHEEL.y + Math.cos((place / 6) * Math.PI * 2) * r });
+const paints = ['#e5352b', '#ffd21e', '#3f9a6d', '#3f7fb5', '#8a56c2', '#f08a2c'];
+const stars = [[30, 40], [92, 14], [150, 52], [262, 30], [330, 60], [380, 22], [-60, 30], [460, 48], [-140, 70], [540, 20], [-220, 24], [620, 66]];
 ---
 
-<BaseLayout title="観覧車を回す" description="きょうのあなたは観覧車の係。ボタンを押しているあいだだけ回ります。上の景色は、降りてきた6人が話してくれます。" town="page:machi/kanransha/">
+<BaseLayout title="観覧車を回す" description="上から見た町を、パン屋は何でもパンだと言います。話だけをたよりに、まいごのいる所で観覧車を止めるゲーム。さいごに、話の正体を見に行きます。" town="page:machi/kanransha/">
   <div class="mw" data-mw>
     <div class="mw-play" data-mw-play>
       <div class="mw-stage">
-        <svg viewBox="-12 0 424 420" preserveAspectRatio="xMidYMax meet" role="img" aria-label="夕方の海べの遊園地。大きな観覧車。明かりがついているのは、人が乗っているかごだけ">
-          <g>
-            <rect x="-2000" y="-2000" width="4400" height="4000" fill="#46528f" />
-            <rect x="-2000" y="150" width="4400" height="200" fill="#7486bd" />
-            <rect x="-2000" y="232" width="4400" height="120" fill="#c58fa6" />
-            <rect x="-2000" y="282" width="4400" height="60" fill="#f9b98c" />
-            <path d="M22 318a30 30 0 0 1 60 0z" fill="#ffe2a0" />
-            <rect x="-2000" y="318" width="4400" height="2000" fill="#3f5f8f" />
-            <path d="M20 328h64M34 340h36M290 334h50M120 356h40M330 362h60M-60 350h44M460 344h40" stroke="#8fb0d0" stroke-width="3" stroke-linecap="round" />
-            <path d="M30 322h44M40 334h24" stroke="#f9b98c" stroke-width="2.5" stroke-linecap="round" />
-          </g>
-          <g data-mw-ship display="none">
-            <path d="M-44 310h88l-12 16h-64z" fill="#15161a" /><path d="M-22 296h40v14h-40z" fill="#e9e2d2" /><path d="M-6 280h12v16h-12z" fill="#c8352a" />
-            <path d="M-16 303h5M-4 303h5M8 303h5" stroke="#46528f" stroke-width="4" />
-          </g>
-          <rect x="-2000" y="392" width="4400" height="2000" fill="#2b2f4a" />
-          <path d={`M${WHEEL.x} ${WHEEL.y}L${WHEEL.x - 96} 394M${WHEEL.x} ${WHEEL.y}L${WHEEL.x + 96} 394M${WHEEL.x - 55} 308H${WHEEL.x + 55}`} stroke="#5d6470" stroke-width="9" fill="none" />
+        <svg viewBox="0 0 400 396" preserveAspectRatio="xMidYMax meet" data-mw-wheel role="group" aria-label="夕方の海べの観覧車。かごは6つ">
+          <rect x="-2000" y="-2000" width="4400" height="4000" fill="#46528f" />
+          <rect x="-2000" y="140" width="4400" height="200" fill="#7486bd" />
+          <rect x="-2000" y="222" width="4400" height="120" fill="#c58fa6" />
+          <rect x="-2000" y="272" width="4400" height="60" fill="#f9b98c" />
+          <path d="M12 308a30 30 0 0 1 60 0z" fill="#ffe2a0" />
+          <rect x="-2000" y="308" width="4400" height="2000" fill="#3f5f8f" />
+          <path d="M10 318h64M24 330h36M290 324h50M120 346h40M330 352h60M-60 340h44M460 334h40" stroke="#8fb0d0" stroke-width="3" stroke-linecap="round" />
+          <g data-mw-night opacity="0"><rect x="-2000" y="-2000" width="4400" height="4000" fill="#14172e" opacity=".8" /><path d={stars.map(([x, y]) => `M${x} ${y}h.1`).join('')} stroke="#fffdf6" stroke-width="4" stroke-linecap="round" /></g>
+          <rect x="-2000" y="378" width="4400" height="2000" fill="#2b2f4a" />
+          <path d={`M${WHEEL.x} ${WHEEL.y}L${WHEEL.x - 84} 380M${WHEEL.x} ${WHEEL.y}L${WHEEL.x + 84} 380`} stroke="#5d6470" stroke-width="9" fill="none" />
           <g data-mw-spokes>
-            {gondolas.map((g) => <path d={`M${WHEEL.x} ${WHEEL.y}L${g.x.toFixed(1)} ${g.y.toFixed(1)}`} stroke="#aeb7c2" stroke-width="2.5" />)}
+            {paints.map((_, i) => { const p = at(i); return <path d={`M${WHEEL.x} ${WHEEL.y}L${p.x.toFixed(1)} ${p.y.toFixed(1)}`} stroke="#aeb7c2" stroke-width="3" />; })}
             <circle cx={WHEEL.x} cy={WHEEL.y} r={WHEEL.r} fill="none" stroke="#e9edf2" stroke-width="6" />
-            <circle cx={WHEEL.x} cy={WHEEL.y} r={WHEEL.r - 18} fill="none" stroke="#c3cad4" stroke-width="3" />
           </g>
-          <circle cx={WHEEL.x} cy={WHEEL.y} r="13" fill="#c8352a" /><circle cx={WHEEL.x} cy={WHEEL.y} r="5" fill="#fffdf6" />
-          {gondolas.map((g, i) => (
-            <g data-mw-gon data-place={g.place} transform={`translate(${g.x.toFixed(1)} ${g.y.toFixed(1)})`}>
+          <circle cx={WHEEL.x} cy={WHEEL.y} r="11" fill="#c8352a" /><circle cx={WHEEL.x} cy={WHEEL.y} r="4" fill="#fffdf6" />
+          <path d="M146 374h108v9h-108z" fill="#8d8792" />
+          {paints.map((colour, i) => { const p = at(i); return (
+            <g class="mw-gon" data-mw-gon={i} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`}>
               <g>
-                <path d="M0 0v8" stroke="#5d6470" stroke-width="4" />
-                <rect x="-21" y="7" width="42" height="37" rx="10" fill={g.colour} />
-                <rect x="-15" y="14" width="30" height="17" rx="4" fill={i ? '#4a5078' : '#ffd98a'} />
-                {i === 0 && <g data-mw-head><circle cx="0" cy="24" r="6.5" fill={skin} /><path d="M-9 31q9-9 18 0z" fill="#2b2f4a" /></g>}
-                <circle cx="0" cy="0" r="4" fill="#5d6470" />
+                <path d="M0 0v9" stroke="#5d6470" stroke-width="5" />
+                <rect x="-28" y="8" width="56" height="50" rx="13" fill={colour} />
+                <rect x="-22" y="14" width="44" height="29" rx="6" fill="#4a5078" data-mw-window />
+                <svg x="-19" y="10" width="38" height="33" viewBox="0 0 60 52" data-mw-in />
+                <circle cx="0" cy="0" r="5" fill="#5d6470" />
               </g>
             </g>
-          ))}
-          <g data-mw-mark="top" display="none" fill="none" stroke="#fffdf6" stroke-width="2.5">
-            <rect x={top.x - 27} y={top.y + 1} width="54" height="49" rx="13" stroke-dasharray="7 6" />
-            <rect x={top.x - 24} y={top.y + 56} width="48" height="24" rx="12" fill="#15161a" stroke="none" />
-            <text x={top.x} y={top.y + 74} fill="#ffffff" stroke="none" text-anchor="middle" font-size="16" font-weight="700">ここ</text>
-          </g>
-          <g data-mw-mark="ship" display="none" fill="none" stroke="#fffdf6" stroke-width="2.5">
-            <rect x={mark.x - 27} y={mark.y + 1} width="54" height="49" rx="13" stroke-dasharray="7 6" />
-            <path d={`M${mark.x - 32} ${mark.y + 26}h-22`} stroke-dasharray="5 5" />
-            <rect x={mark.x - 104} y={mark.y + 14} width="48" height="24" rx="12" fill="#15161a" stroke="none" />
-            <text x={mark.x - 80} y={mark.y + 32} fill="#ffffff" stroke="none" text-anchor="middle" font-size="16" font-weight="700">ここ</text>
-          </g>
-          <path d="M150 392h100v10h-100z" fill="#8d8792" />
-          <path d="M-4 394v-44h58v44z" fill="#8a3a44" /><path d="M-12 352l37-22 37 22z" fill="#c8352a" /><path d="M8 362h34v18h-34z" fill="#ffd98a" />
-          <path d="M366 394l20-52 20 52zM396 394l16-40 16 40z" fill="#26402f" />
+          ); })}
+          {PLACES.map((name, i) => {
+            if (!i) return null;
+            const [p, l] = [at(i), at(i, i === 3 ? 62 : 56)];
+            return (
+              <g class="mw-place" data-mw-place={i} role="button" tabindex="0" aria-pressed="false" aria-label={`${name}で聞いた話`}>
+                <rect x={p.x - 40} y={p.y - 10} width="80" height="78" fill="transparent" />
+                <rect class="mw-slot" x={p.x - 33} y={p.y + 3} width="66" height="59" rx="16" fill="none" stroke="#fffdf6" stroke-width="2.5" stroke-dasharray="7 6" />
+                <rect class="mw-pill" x={l.x - 37} y={l.y - 15} width="74" height="30" rx="15" />
+                <text x={l.x} y={l.y + 6.5} text-anchor="middle" font-size="17" font-weight="700">{name}</text>
+                <g class="mw-dot" data-mw-dot display="none"><rect x={l.x + (l.x < 200 ? -34 : 34) - 19} y={l.y - 26} width="38" height="21" rx="10" fill="#fffdf6" /><text x={l.x + (l.x < 200 ? -34 : 34)} y={l.y - 10} text-anchor="middle" font-size="15" font-weight="700" /></g>
+              </g>
+            );
+          })}
+          <path d="M-14 380v-44h58v44z" fill="#8a3a44" /><path d="M-22 338l37-22 37 22z" fill="#c8352a" /><path d="M-2 348h34v18h-34z" fill="#ffd98a" />
         </svg>
+        <div class="mw-sky" data-mw-sky hidden><MawasuTown /></div>
         <p class="back mw-back"><a href={ride}>← 観覧車</a></p>
-        <h1>観覧車を回す</h1>
+        <div class="mw-title"><h1>観覧車を回す</h1></div>
+        <p class="mw-left" data-mw-left></p>
       </div>
 
       <div class="mw-desk">
-        <div class="mw-talk">
-          <svg class="mw-face" viewBox="0 0 60 60" aria-hidden="true" data-mw-face set:html={faces[0]} />
-          <div class="mw-bubble">
-            <p class="mw-name"><b data-mw-name>{RIDERS[0]!.name}</b><span data-mw-nth>1人目</span></p>
-            <p class="mw-say" data-mw-say aria-live="polite">{RIDERS[0]!.request}</p>
+        <div class="mw-talk" data-mw-talk aria-live="polite">
+          <p class="mw-voice"><svg viewBox="0 0 60 60" aria-hidden="true" set:html={FACES.boy} /><span><b>{SEARCHES[0]!.who}</b>{SEARCHES[0]!.ask.join('')}</span></p>
+        </div>
+        <p class="mw-hint" data-mw-hint></p>
+        <div class="mw-hands" data-mw-hands>
+          <div class="mw-people" role="group" aria-label="乗り場にいる人">
+            {RIDER_IDS.map((id) => (
+              <button type="button" class="mw-person" data-mw-board={id} aria-pressed="false" aria-label={`${NAMES[id]}を乗せる`}>
+                <svg viewBox="0 0 60 60" aria-hidden="true" set:html={FACES[id]} />
+              </button>
+            ))}
+            <button type="button" class="mw-person mw-seeker" data-mw-board="seeker" aria-pressed="false">
+              <svg viewBox="0 0 60 60" aria-hidden="true" set:html={FACES.boy} /><span></span>
+            </button>
+          </div>
+          <div class="mw-pushing">
+            <button type="button" class="mw-push" data-mw-push><span data-mw-label>押して回す</span></button>
+            <button type="button" class="mw-latch" data-mw-latch aria-pressed="false">押したままにする</button>
           </div>
         </div>
-        <div class="mw-row">
-          <p class="mw-meter" data-mw-meter hidden><span>速さ</span><i><b data-mw-speed></b></i><em>起きる</em></p>
-          <button type="button" class="btn mw-next" data-mw-next hidden>つぎの人</button>
-        </div>
-        <div class="mw-hands">
-          <button type="button" class="mw-latch" data-mw-latch aria-pressed="false">押した<wbr />ままに<wbr />する</button>
-          <button type="button" class="mw-push" data-mw-push aria-label="観覧車を回すボタン。押しているあいだ回る"><span data-mw-label>押して回す</span></button>
-          <div class="mw-queue" aria-hidden="true">
-            <svg viewBox="0 0 76 60" data-mw-queue><g set:html={faces[1]} /><path d="M46 40l26-6 3 13-26 6z" fill="#fffdf6" /><path d="M51 39l3 13" stroke="#c8352a" stroke-width="3" /></svg>
-            <span data-mw-waiting>つぎの人</span>
-          </div>
-        </div>
+        <div class="mw-choices" data-mw-choices hidden>{[0, 1, 2].map(() => <button type="button" class="btn" data-mw-choice />)}</div>
+        <button type="button" class="btn mw-next" data-mw-next hidden>つぎへ</button>
       </div>
     </div>
 
     <section class="mw-end" data-mw-end aria-labelledby="mw-end-title" hidden>
-      <h2 id="mw-end-title" tabindex="-1">上で見えたもの</h2>
-      <p class="mw-count" data-mw-count></p>
+      <h2 id="mw-end-title" tabindex="-1">きょうの係は、終わりです</h2>
       <ol data-mw-told></ol>
-      <p class="mw-last"><b>カメの部長</b>「つぎはあなたが乗る番です。押しててあげます。」</p>
+      <div class="mw-riddle" data-mw-riddle><p>友だちにも当ててもらえます。開くと、この1問から始まります。</p><blockquote data-mw-quote></blockquote><div class="mw-sends"><button type="button" class="btn btn-hi" data-mw-send>この1問を送る</button><button type="button" class="btn" data-mw-other>ほかの話にする</button></div><p class="mw-sent" data-mw-sent aria-live="polite"></p></div>
       <div class="mw-after">
-        <a class="btn btn-hi" href={ride}>観覧車に乗る</a>
         <button type="button" class="btn" data-mw-again>もう一度</button>
-        <button type="button" class="btn" data-mw-send>友だちに送る</button>
+        <a class="btn" href={ride}>本物の町を見る</a>
       </div>
-      <p class="mw-sent" data-mw-sent aria-live="polite"></p>
     </section>
-
-    <div hidden>{faces.map((f) => <svg viewBox="0 0 60 60" data-mw-figure set:html={f} />)}</div>
     <noscript><p class="mw-noscript">観覧車を回すには、JavaScript が必要です。</p></noscript>
   </div>
 </BaseLayout>

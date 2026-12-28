@@ -69,7 +69,9 @@
 
 ## 観覧車を回す (`/machi/kanransha/mawasu/`)
 
-- The other end of 観覧車に乗る: the wheel turns while the round button is held and slides on for up to 1.6s; six riders ask one thing each. Sums, riders and words are in `src/lib/kanransha-mawasu.ts` (test: every wish can come true within 40s). Nobody is punished: a miss is just another story (≤60 letters, concrete and a little odd, no lesson). The attendant never sees the view; only the riders tell it. No word on what happened in 「まっくらな観覧車が回った」. 時計屋さん (第590回) wants one round in 30 seconds: the page never shows the time before he is out; a round at full speed takes 15, so one has to wait somewhere. 部長 stays last.
+- Made again in 第601回 (before: six people with one request each; fun 6, clear 5). The visitor holds the button and never sees the town. Riders tell what they see at the five places, each as their trade makes them see it (パン屋: everything is bread; 郵便屋: eyes shut in the upper three, sounds only; 時計屋: measures; 赤ちゃんを抱いた人: everybody is a baby). Two people's words for one thing tell what it is. Whoever has lost something goes up, and the first stop is the answer. Three searches: a balloon (against an octopus), a cat (against everything white), a father who walks one place against the wheel at every stop. Then 部長 pushes and the visitor sees the five places.
+- Sums and every word are in `src/lib/kanransha-mawasu.ts`, people in `kanransha-faces.ts`, the town in `MawasuTown.astro`. **Nobody lies**: what a rider says must be true of the picture. A new line means a look at the picture, and a new thing in the picture means nothing may contradict it. Nothing before the ride may show the town (what パン屋 takes it for hangs beside his words: `BREADS`, one drawing a line). Lines ≤58 letters (four voices must fit at 360×640).
+- The wheel always comes to stand at a whole step, so there is no aiming by the finger; the button says where it would stand. No line about what happened in 「まっくらな観覧車が回った」 (test).
 - Nothing is drawn while nothing moves. The button alone has `touch-action: none` (`tests/touch-scroll.test.ts`).
 
 ## 3番バス (`/machi/bus/`)
