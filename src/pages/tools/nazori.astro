@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import ToolSheet from '../../components/ToolSheet.astro';
+import { TOOLS } from '../../lib/tools';
+import { toolsPath } from '../../lib/paths';
+import { KINDS } from '../../lib/nazori';
+
+const tool = TOOLS.find((t) => t.slug === 'nazori')!;
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title={tool.title} description={tool.summary}>
+  <section class="nz" data-nz data-kind="hashi" data-way="tate" data-glow="moji" data-pen="fude">
+    <header class="nz-head">
+      <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
+      <h1><span class="nw">紙をのせると</span><span class="nw">字が光る</span></h1>
+      <p>スマホの上に紙を置いて、すけて見える字を筆ペンでなぞります。字に自信がなくても書けます。</p>
+    </header>
+
+    <div class="nz-desk" aria-hidden="true">
+      <div class="nz-phone"><i></i></div>
+      <div class="nz-paper">
+        <div class="nz-lamp"></div>
+        <div class="nz-words" data-nz-words></div>
+      </div>
+    </div>
+
+    <div class="nz-side">
+      <div class="nz-kinds" role="group" aria-label="何に書く？">
+        {KINDS.map((k, i) => (
+          <button type="button" data-nz-kind={k.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+            <svg viewBox="0 0 40 40" aria-hidden="true"><rect x={20 - (k.w * 36) / 410} y={20 - (k.h * 36) / 410} width={(k.w * 36) / 205} height={(k.h * 36) / 205} rx="1" /></svg>
+            <span>{k.name}</span>
+          </button>
+        ))}
+      </div>
+      <label class="nz-field">
+        <span>書く言葉</span>
+        <textarea rows="3" data-nz-text spellcheck="false" autocomplete="off" placeholder={KINDS[0]!.sample}></textarea>
+      </label>
+      <p class="nz-hint" data-nz-hint>{KINDS[0]!.hint}</p>
+      <div class="nz-how">
+        <div role="group" aria-label="字の形">
+          <button type="button" data-nz-pen="fude" aria-pressed="true">筆の字</button><button type="button" data-nz-pen="pen" aria-pressed="false">ペンの字</button>
+        </div>
+        <div role="group" aria-label="字の向き">
+          <button type="button" data-nz-way="tate" aria-pressed="true">たて</button><button type="button" data-nz-way="yoko" aria-pressed="false">よこ</button>
+        </div>
+        <div role="group" aria-label="字の大きさ" class="nz-size">
+          <button type="button" data-nz-step="-1" aria-label="字を小さく">−</button><output>字の大きさ <b data-nz-mm>13mm</b></output><button type="button" data-nz-step="1" aria-label="字を大きく">＋</button>
+        </div>
+        <div role="group" aria-label="光らせ方">
+          <button type="button" data-nz-glow="moji" aria-pressed="true">字が光る</button><button type="button" data-nz-glow="mawari" aria-pressed="false">まわりが光る</button>
+        </div>
+      </div>
+      <button type="button" class="btn btn-hi nz-go" data-nz-open>画面を光らせる</button>
+      <p class="nz-care">紙とスマホのあいだに透明なファイルかラップを1枚はさむと、インクで画面がよごれません。</p>
+      <button type="button" class="nz-print-go" data-nz-print>紙に印刷して窓でなぞる</button>
+      <p class="nz-told" role="status" data-nz-told></p>
+      <noscript><p>このツールは、JavaScriptを使える状態で開いてください。</p></noscript>
+    </div>
+  </section>
+
+  <ToolSheet slug="nazori" joined>
+    <h2>きれいに写すには</h2>
+    <p>スマホの明るさをいちばん上にして、部屋の明かりを少し落とします。紙をのせたら、はしをマスキングテープでとめると、ずれません。</p>
+    <ul>
+      <li><b>紙とスマホのあいだに透明なファイルかラップを1枚。</b><span>インクがしみても画面がよごれません。</span></li>
+      <li><b>筆ペンかサインペンでかるく。</b><span>ボールペンで強く押すと、画面に傷がつくことがあります。</span></li>
+      <li><b>袋は中を空にしておきます。</b><span>紙が2枚重なるぶん暗くなります。のし袋は字を書く細い紙（短冊）だけを外してのせると、よく見えます。</span></li>
+      <li><b>はがきや厚い封筒はむずかしいです。</b><span>光がほとんど通りません。先にいらない紙で試してください。</span></li>
+    </ul>
+    <h2>字は消えていきます</h2>
+    <p>「字が光る」では、まわりがまっくらになって、字だけが光ります。黒い筆でなぞると、書いた所から光が消えていくので、どこまで書いたかが分かります。紙がどこにあるか見えにくいときは「まわりが光る」にしてください。</p>
+    <p>祝い箸の袋には、大みそかのうちに家族の名前を書いておく習わしがあります。元日の朝、だれの箸かがすぐに分かります。</p>
+    <p>字の大きさは、本物の紙の上でのおおよその長さです。スマホによって1割ほどちがうので、のせてみて合わせてください。書いた言葉は、この画面の中だけで使います。どこにも送らず、残しもしません。字の形は、だれでも使えるように公開されている書体「Yuji Syuku」と「Klee One」です。</p>
+  </ToolSheet>
+
+  <NextPicks current="tool:nazori" />
+
+  <div class="nz-lit" data-nz-lit role="dialog" aria-modal="true" aria-label="紙をのせてなぞる画面" tabindex="-1" hidden>
+    <i class="nz-edge" data-nz-edge></i>
+    <p class="nz-line" data-nz-line></p>
+    <div class="nz-ends">
+      <button type="button" data-nz-close><span>とじる</span><small>長く押す</small></button>
+      <p data-nz-count></p>
+      <button type="button" data-nz-next><span data-nz-next-name></span><small>長く押す</small></button>
+    </div>
+    <p class="nz-lie" data-nz-lie>この上に紙をのせてください。手がふれても字は動きません。</p>
+  </div>
+  <div class="nz-print" data-nz-sheet hidden></div>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { startNazori } from '../../scripts/nazori';
+
+  onPage('tool-nazori', startNazori);
+</script>
+
+<style is:global>
+  @import '../../styles/tools.css';
+  @import '../../styles/tools-nazori.css';
+</style>

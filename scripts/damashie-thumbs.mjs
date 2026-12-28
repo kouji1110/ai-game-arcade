@@ -61,7 +61,8 @@ await Promise.all(TRICKS.filter((t) => !t.solid).filter((t) => !wanted.length ||
   const page = await browser.newPage({ viewport: { width: 1200, height: 1000 }, deviceScaleFactor: 1.5 });
   page.on('pageerror', (e) => console.log(slug, e.message));
   // 点は何をしている？: held at its first frame (the widest step), the one the page starts from.
-  if (slug === 'ten') await page.addInitScript(() => { window.requestAnimationFrame = () => 0; });
+  // 町のどこが変わっている？ too: held on the first of its two pictures, not on the grey between them.
+  if (slug === 'ten' || slug === 'kawaru') await page.addInitScript(() => { window.requestAnimationFrame = () => 0; });
   await page.goto(`${site}/damashie/${slug}/`);
   await page.waitForLoadState('networkidle');
   await page.waitForTimeout(1500);

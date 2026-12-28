@@ -68,7 +68,7 @@ const TEXT = `
 どあ|ドア|なってしまう>games/jidou-door; 替えるか、替えないか>lab/monty-hall
 とけい|時計|3分進んでいたのに、ひと晩だけ合う>mysteries/uso/tokei; 百あまりがいっせいに鳴る>mysteries/saigo-no-juji; サビを0時に合わせる>tools/reiji|砂時計
 どみの|ドミノ|4日かけてたおれる>gallery/domino
-なまえ|名前|放送で言えない>stories/otsuresama; Wi-Fiにつけて文句を言う>stories/tonari-no-wifi; 1字入れかえて別の品物にする>games/ichijiya
+なまえ|名前|放送で言えない>stories/otsuresama; Wi-Fiにつけて文句を言う>stories/tonari-no-wifi; 1字入れかえて別の品物にする>games/ichijiya; スマホの光で、紙になぞって書く>tools/nazori
 にゅうす|ニュース|机の下に寝まきをはいている>games/terebi
 ねこ|ねこ|ひざで寝ているので立てない>games/hiza-neko; 背中に町がある>gallery/neko-no-ue; ひなたに1匹ずつ寝かせる>games/hinata-neko; 砂の庭に穴をほる>gallery/suna-no-niwa; ずっとこっちを見る>damashie/neko; 起こさないでくださいと書いてある>games/sawaranaide
 ねる|寝る|ふりをする>games/futon-made; 毛布を取り合う>games/mofu-no-toriai; 何人ならべるか>tools/futon; 目をつぶると棚の物が動く>gallery/me-wo-tsuburu
@@ -108,6 +108,7 @@ const TEXT = `
 たんじょうび|誕生日|同じ人が何人目で出るか>lab/tanjobi; 次のキリのいい日まで走る>tools/kiriban
 たこ|凧|空に「へのへのもへじ」を書く>games/takoage; 糸の先をたどる>damashie/tako
 おちる|落ちる|12分かかる>zukan/miranda; まっすぐ落ちているか見る>damashie/mari
+まち|町|どこか1か所が変わりつづける>damashie/kawaru
 からおけ|カラオケ|だれも歌っていないのに点が出る>lives/romel-cagas#age-4
 らくだ|ラクダ|持ち主が結婚を申しこむ>lives/mulu-wolde#age-51
 まどをたたく|窓をたたく|人を起こしてお金をもらう>lives/harold-clegg#age-19|窓

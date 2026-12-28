@@ -5,6 +5,7 @@ import { OFF, SIGN, STRINGS } from '../src/lib/damashie/tako';
 import { GRID, coveredAt, slidAt, still } from '../src/lib/damashie/kame';
 import { BLADES, WHEELS, still as stall } from '../src/lib/damashie/kazaguruma';
 import { TOU, rightAt } from '../src/lib/damashie/tou';
+import { BLINK, DROP, HALF, blinkAt, phaseAt, town } from '../src/lib/damashie/kawaru';
 import { MARI, mariAt, stripesAt } from '../src/lib/damashie/mari';
 import { TRICKS, damashiePath, trickOf } from '../src/lib/damashie/list';
 import { HOLES, LOUD, OCTAVE, ROUND, holeAt, lead, pickLead, voices, whistle } from '../src/lib/damashie/oto';
@@ -84,6 +85,38 @@ describe('だまし絵', () => {
     expect(blue[0][0]).toBeGreaterThan(SIGN.left);
     expect(blue[0][0]).toBeLessThan(SIGN.right);
     expect(red[0][0]).toBeLessThan(SIGN.left);
+  });
+  it('takes turns between two pictures of the town that differ only in how low the mountain stands', () => {
+    const drawn = (paint: (c: CanvasRenderingContext2D) => void) => {
+      const calls: string[] = [];
+      const c = new Proxy({} as Record<string, unknown>, { get: (_, key: string) => (...a: unknown[]) => calls.push(key + JSON.stringify(a)), set: (_, key: string, v) => (calls.push(`${key}=${String(v)}`), true) });
+      paint(c as unknown as CanvasRenderingContext2D);
+      return calls;
+    };
+    const [a, b] = [false, true].map((second) => drawn((c) => town(c, second)));
+    expect(b).toHaveLength(a!.length);
+    const apart = a!.flatMap((call, i) => (call === b![i] ? [] : [[call, b![i]]]));
+    expect(apart).toEqual([['translate[0,0]', `translate[0,${DROP}]`]]);
+    // Whatever the knob says, a frame is one of those two or the plain grey between them.
+    const grey = drawn((c) => DRAW.kawaru!(c, 0, HALF - BLINK / 2));
+    expect(grey).toHaveLength(2);
+    for (const k of [0, 0.4, 1]) for (let t = 0; t < 3; t += 0.09) expect([a, b, grey]).toContainEqual(drawn((c) => DRAW.kawaru!(c, k, t)));
+  });
+  it('blinks less than twice a second, also while the knob is being turned', () => {
+    expect([blinkAt(0), blinkAt(1)]).toEqual([BLINK, 0]);
+    // 60 frames a second: the knob still, or run by 「しかけを見る」 (1.6 s from one end to the other) either way.
+    const moves = [...Array.from({ length: 21 }, (_, i) => () => i / 20), (t: number) => Math.min(1, t / 1.6), (t: number) => Math.max(0, 1 - t / 1.6)];
+    for (const knob of moves) for (const from of [0, 0.5, 97.3]) {
+      const blinks: number[] = [];
+      let was = '';
+      for (let t = 0; t < 6; t += 1 / 60) {
+        const now = phaseAt(knob(t), from + t);
+        if (now === 'blank' && was !== 'blank') blinks.push(t);
+        was = now;
+      }
+      // Never three within a second.
+      for (let i = 2; i < blinks.length; i++) expect(blinks[i]! - blinks[i - 2]!).toBeGreaterThan(1);
+    }
   });
   it('has a picture and a drawing for every trick', () => {
     expect(TRICKS.map((t) => t.slug).toSorted()).toEqual([...Object.keys(DRAW), ...Object.keys(SOLIDS)].toSorted());

@@ -115,6 +115,11 @@ export const ROOMS: Readonly<Record<PlaceRef, Room>> = {
     art: circ(92, 62, 48, '#fffaf0') + Array.from({ length: 12 }, (_, i) => turn(i * 30, 92, 62, line('M92 20v6', INK, i % 3 ? 2 : 4))).join('') + line('M92 62l-2-24', INK, 6) + line('M92 62l-5-36', INK, 4) + line('M92 70l-9-46', '#d8392b', 2.5) + circ(92, 62, 5, INK)
       + body(166, 150, '#2f4a78', '#33303a', { arms: 'M152 92l-26-22M180 92l8 22' }) + rect(196, 128, 32, 22, '#7a4a33', 3) + circ(212, 122, 8, '#f08a2c'),
   },
+  'page:tools/nazori/': {
+    spot: '机の上のスマホだけが明るい部屋', label: '紙をのせると字が光る', kind: '使う', day: '2026-12-28', wall: '#2f2a4d',
+    art: path('M150 112L96 6h112Z', '#f6d68a40') + body(70, 150, '#cf3f2b', '#33303a', { arms: 'M84 94l34 8M56 94l-6 20' }) + rect(98, 116, 118, 34, '#7a4a33', 3) + rect(98, 116, 118, 7, '#95603f', 3) + rect(128, 108, 50, 8, '#141116', 3) + rect(132, 105, 42, 5, '#fff3c4', 1)
+      + line('M121 101l22-44', '#141116', 5) + line('M121 101l-4 7', '#fff3dc', 4) + rect(22, 18, 42, 60, '#fff3dc', 2) + line('M43 26v14M34 34h18M43 48v20', '#141116', 5),
+  },
 };
 
 export interface Resident { ref: PlaceRef; title: string; kind: PlaceKind; href: string; day: string }

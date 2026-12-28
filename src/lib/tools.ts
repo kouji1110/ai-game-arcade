@@ -319,6 +319,14 @@ export const TOOLS: Tool[] = [
     draft: false,
     aiTools: ['Claude Opus 5.6'],
   },
+  {
+    slug: 'nazori',
+    title: '紙をのせると字が光る',
+    summary: 'スマホの上に紙を置くと、すけて見える字をなぞって書けます。祝い箸の袋やぽち袋に、家族の名前を筆の字で。',
+    publishedAt: '2026-12-28T13:20:00+09:00',
+    draft: false,
+    aiTools: ['Claude Opus 5.6'],
+  },
 ];
 
 /** 下書きをのぞき、新しい順（同じ日はタイトル順）。新しい配列を返す。 */
@@ -340,7 +348,7 @@ export interface ToolGroup {
 }
 /** どんなときに使うか。新しいツールは、ここにも足す（忘れても「ほかの道具」に出る）。 */
 const GROUPS: readonly { title: string; slugs: readonly string[]; newYear?: boolean }[] = [
-  { title: '年末年始に', slugs: ['mieru-dake', 'jikka-shiori', 'reiji', 'breaker', 'daifugo', 'fukubukuro', 'aruku-nenga', 'shinnen', 'gyouretsu', 'shinseki', 'calendar', 'otoshidama', 'pochibukuro', 'kakizome', 'hatsuhinode', 'nenga', 'futon', 'shugo-shashin', 'tenohira'], newYear: true },
+  { title: '年末年始に', slugs: ['mieru-dake', 'nazori', 'jikka-shiori', 'reiji', 'breaker', 'daifugo', 'fukubukuro', 'aruku-nenga', 'shinnen', 'gyouretsu', 'shinseki', 'calendar', 'otoshidama', 'pochibukuro', 'kakizome', 'hatsuhinode', 'nenga', 'futon', 'shugo-shashin', 'tenohira'], newYear: true },
   { title: '切る・包む・運ぶ前に', slugs: ['cake', 'tsutsumi', 'hako', 'kagu', 'katagami'] },
   { title: 'だれかとのことに', slugs: ['mukai', 'yokokujou', 'stamp', 'atete', 'warikan', 'kuji', 'tegami', 'tsumetaku-mienai'] },
   { title: '出かける前と、時間のことに', slugs: ['kagi', 'riseki', 'harigami', 'gyakusan', 'koe-no-jikan', 'kiriban'] },
@@ -409,6 +417,7 @@ const FOR_WHOM: Readonly<Record<string, string>> = {
   shinnen: '海の向こうに知り合いがいる人に',
   gyouretsu: '行列にならんでいる人に',
   shinseki: '親せきが集まる前の人に',
+  nazori: '字に自信がない人に',
 };
 
 /** この日（月-日）のあいだは、決まった道具を出す。 */
@@ -416,7 +425,8 @@ const SEASON: readonly { from: string; to: string; slug: string }[] = [
   { from: '12-01', to: '12-23', slug: 'tsutsumi' },
   { from: '12-24', to: '12-25', slug: 'cake' },
   { from: '12-26', to: '12-27', slug: 'jikka-shiori' },
-  { from: '12-28', to: '12-29', slug: 'mieru-dake' },
+  { from: '12-28', to: '12-28', slug: 'mieru-dake' },
+  { from: '12-29', to: '12-29', slug: 'nazori' },
   { from: '12-30', to: '12-30', slug: 'futon' },
   { from: '12-31', to: '12-31', slug: 'reiji' },
   { from: '01-01', to: '01-01', slug: 'hatsuhinode' },

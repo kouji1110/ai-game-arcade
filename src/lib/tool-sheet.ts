@@ -12,7 +12,7 @@ export interface ToolGround {
   stands: boolean;
 }
 
-const FILLS: ReadonlySet<string> = new Set(['gyakusan', 'kuji', 'nenga', 'riseki', 'stamp', 'tenohira']);
+const FILLS: ReadonlySet<string> = new Set(['nazori', 'gyakusan', 'kuji', 'nenga', 'riseki', 'stamp', 'tenohira']);
 const STANDS: ReadonlySet<string> = new Set(['hako', 'kagu']);
 
 const part = (hex: string, at: number) => {
