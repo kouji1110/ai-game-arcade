@@ -46,6 +46,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:juubyou-damatte', min: 2, feel: 'action', laugh: true, say: { hitori: '10秒を数えるだけ。でも、ばあちゃんが買い物の数を言ってきます。', kodomo: '数えるあいだ、ねこがボタンで寝たり、校長先生がじゃまをしたり。', futari: '1人が数えて、もう1人も横から数字を言ってじゃまします。' } },
   { ref: 'game:sanpun-hakarenai', min: 5, feel: 'think', say: { hitori: '3分の砂時計だけがありません。4分と7分で、カップめんを作ります。', futari: '「ここで返す」を、1回ずつ交代で決めます。', kodomo: '砂時計を押すと、くるっと返ります。砂が落ちるのを見ているだけでも。' } },
   { ref: 'game:aiaigasa', min: 5, feel: 'action', say: { hitori: '小さい傘で、相手をぬらさずに送ります。自分の肩は、ないしょで。', futari: '1人が傘を動かし、もう1人が「いま見る！」と教えます。', kodomo: '指でなぞって傘を動かすだけ。犬もカメも入ります。' } },
+  { ref: 'game:tsukkomi', min: 3, feel: 'read', laugh: true, say: { hitori: '漫才の相方に1回だけつっこみます。1本1分。待つほど話がおかしくなります。', futari: '同じネタを順番に。どこでつっこむかが、人によってちがいます。' } },
   { ref: 'game:kabe-don', min: 15, feel: 'think', laugh: true, say: { hitori: 'となりの人と、かべをたたく音だけで話します。返事しだいで大根がとどきます。', futari: '聞こえた音の意味を、先に1人ずつ言ってから返事をします。' } },
   { ref: 'game:tape-no-hashi', min: 5, feel: 'touch', laugh: true, say: { hitori: 'テープのはしを探して、起こして、引く。前に使った人が、毎回ちがいます。', futari: '使ったあとのテープをそのまま相手にわたす。はしを折ってあげるかは自由です。', kodomo: '回して、こすって、引くだけ。ビリッとさけても怒られません。' } },
   { ref: 'game:moto-wa', min: 5, feel: 'think', laugh: true, say: { hitori: '散らかった部屋を、最後に起きたことから巻きもどします。もとは、だれのせい？', futari: '先に1人ずつ、あやしいものを言ってから。近かったほうの勝ち。', kodomo: 'カメやねこのしたことが、つぎつぎにつながります。字は読んであげてください。' } },

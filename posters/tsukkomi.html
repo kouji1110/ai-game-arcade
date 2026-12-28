@@ -1,0 +1,25 @@
+<!-- つっこみは1回だけ: 役所のかべの非常用の箱。中に入っているのは、消火器ではなくハリセン -->
+<style>body{background:#a9c7b3}svg{position:absolute;inset:0;overflow:visible}</style>
+<svg id="s" width="600" height="800" viewBox="0 0 600 800"></svg>
+<script>
+Promise.all([document.fonts.load('400 100px "Dela Gothic One"','つっこみは1回だけ')]).then(()=>{
+const K='#1d1a18',R='#d8301f',D='#a51f12',W='#fff4da';
+let q=5;const r=()=>(q=q*16807%2147483647)/2147483647;
+let speck='';for(let i=0;i<700;i++){const x=-1230+r()*3060,y=r()*560;speck+=`M${x.toFixed(0)} ${y.toFixed(0)}h${(2+r()*4).toFixed(1)}`}
+let low='';for(let i=0;i<300;i++){const x=-1230+r()*3060,y=600+r()*200;low+=`M${x.toFixed(0)} ${y.toFixed(0)}h${(2+r()*4).toFixed(1)}`}
+const at=(a,R)=>`${(Math.sin(a*Math.PI/180)*R).toFixed(1)} ${(-Math.cos(a*Math.PI/180)*R).toFixed(1)}`;
+let fan='';for(let k=0;k<11;k++){const a=-27+k*4.91,b=a+4.91;fan+=`<path d="M${at(a,60)}L${at(a,318+(k%2?0:9))}L${at(b,318+(k%2?9:0))}L${at(b,60)}Z" fill="${k%2?'#d3c9b0':'#fffdf4'}"/>`}
+const fanAll=`${fan}<path d="M-30 -66H30L20 8L24 92H-24L-20 8Z" fill="${K}"/><path d="M-24 -40H24M-21 -16H21M-20 10H20M-22 36H22M-23 64H23" stroke="#6b625a" stroke-width="6"/>`;
+document.getElementById('s').innerHTML=`
+<rect x="-1500" width="3600" height="800" fill="#a9c7b3"/><path d="${speck}" stroke="#bcd6c5" stroke-width="3"/>
+<rect x="-1500" y="590" width="3600" height="210" fill="#5f8574"/><rect x="-1500" y="576" width="3600" height="16" fill="#3f5f52"/><path d="${low}" stroke="#6d9482" stroke-width="3"/>
+<path d="M66 74H574V772H66Z" fill="#1f3a30" opacity=".28"/>
+<rect x="46" y="44" width="508" height="706" rx="20" fill="${R}"/><path d="M534 44Q554 44 554 64V730Q554 750 534 750H66Q56 750 51 744L528 738V44Z" fill="${D}"/>
+<text x="300" y="164" text-anchor="middle" font-family="Dela Gothic One" font-size="92" fill="${W}" textLength="452" lengthAdjust="spacingAndGlyphs">つっこみは</text>
+<rect x="82" y="196" width="432" height="400" fill="#4d0d07"/>
+<path d="M190 548H410" stroke="#8d8d88" stroke-width="18" stroke-linecap="round"/><path d="M190 548H410" stroke="#c9c9c2" stroke-width="5" stroke-linecap="round" transform="translate(0 -4)"/>
+<g transform="translate(300 520)">${fanAll}</g>
+<rect x="82" y="196" width="432" height="400" fill="#c6ece6" opacity=".16"/><path d="M118 196H214L82 398V252ZM262 196H292L82 520V474Z" fill="#fff" opacity=".34"/>
+<text x="300" y="712" text-anchor="middle" font-family="Dela Gothic One" font-size="112" fill="${W}" textLength="440" lengthAdjust="spacingAndGlyphs">1回だけ</text>
+`});
+</script>

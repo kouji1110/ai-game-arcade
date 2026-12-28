@@ -145,6 +145,11 @@ export const ROOMS: Readonly<Record<PlaceRef, Room>> = {
     art: body(48, 150, '#b7655f', '#8d8d8d') + body(190, 150, '#35506e', '#33303a') + rect(74, 112, 92, 9, '#8a5730', 3) + line('M84 118v32M156 118v32', '#8a5730', 6)
       + line('M96 104l-14-8M100 108l-18 2M144 104l14-8M140 108l18 2', '#b92a1c', 5) + oval(120, 101, 25, 13, '#d8402a') + line('M112 90v-8M128 90v-8', '#7a2016', 3) + circ(112, 80, 3.5, INK) + circ(128, 80, 3.5, INK) + rect(96, 16, 48, 34, '#33303a', 4) + rect(100, 20, 40, 26, '#9ac8d8', 2) + path('M100 46l18-18 22 18Z', '#6b7f8c'),
   },
+  'game:tsukkomi': {
+    spot: '舞台のある部屋', wall: '#a9c7b3',
+    art: rect(0, 128, 240, 22, '#b9793d') + body(70, 130, '#e0a92e', '#33303a', { arms: 'M84 76l22-12M56 76l-8 22' }) + body(168, 130, '#38507a', '#4a3428', { arms: 'M154 76l-22-22M180 76l8 22' }) + line('M120 130V84', '#1d1a18', 4) + rect(113, 72, 14, 18, '#8d8d88', 5)
+      + path('M134 56l-34-22 6-10 8-2 6-6 10 0 8-2Z', '#fffdf4') + line('M134 56l5 5', '#1d1a18', 6),
+  },
 };
 
 export interface Resident { ref: PlaceRef; title: string; kind: PlaceKind; href: string; day: string }

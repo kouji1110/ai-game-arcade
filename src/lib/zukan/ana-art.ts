@@ -1,4 +1,4 @@
-/** The fifteen grounds of 図鑑「穴」. Every one is a square from -800 to 800 round a hole of radius 100, drawn to the scale of its hole (`unitsOf`). */
+/** The sixteen grounds of 図鑑「穴」. Every one is a square from -800 to 800 round a hole of radius 100, drawn to the scale of its hole (`unitsOf`). */
 import { HOLES, KOME, unitsOf } from './ana';
 
 const R = 100;
@@ -92,6 +92,15 @@ function cd(): string {
   return all('#2c2c39') + circ(20, 30, out, '#121218') + circ(0, 0, out, '#c9ced8') + circ(0, 0, out - 8, '#aeb5c2') + fan(-1.25, 0.62) + fan(1.9, 0.62) + fan(0.1, 0.24) + fan(3.24, 0.24)
     + many(9, (i) => ring(inner + 46 + i * 56, 2, '#ffffff', ' opacity=".5"')).join('') + circ(0, 0, inner, '#e4e8ee') + circ(0, 0, u * 19, '#3a3a48') + circ(0, 0, u * 17.4, '#dfe4ea') + ring(u * 13, 5, '#b7bec9') + ring(R + 6, 12, '#ffffff');
 }
+function roll(): string {
+  const u = unitsOf({ mm: 38 }, 1);
+  const out = u * 60;
+  // Tiles, the roll on the wall, and the end of the paper hanging down in front of them.
+  const tiles = many(9, (i) => many(9, (k) => rect(-800 + i * 190 - 60, -800 + k * 190 - 40, 182, 182, (i * 3 + k * 5) % 11 === 0 ? '#58a3c2' : '#7dbcd6', 8)).join('')).join('');
+  const turns = many(15, (i) => ring(R + 30 + i * ((out - R - 40) / 15), 2.6, i % 4 === 1 ? '#c9c1b0' : '#e0d9ca')).join('');
+  return all('#5c9db9') + tiles + circ(26, 34, out, '#3f7f9c') + rect(out - 34 + 26, 34, 40, 800, '#3f7f9c') + rect(out - 40, 0, 40, 800, '#efe9dc') + many(5, (i) => line(`M${f(out - 38)} ${150 + i * 150}h36`, '#c9c1b0', 4, ' stroke-dasharray="4 8"')).join('')
+    + circ(0, 0, out, '#f8f4ea') + turns + ring(R + 12, 24, '#b98a5a') + line(`M${p(-2.6, R + 14)}A${R + 14} ${R + 14} 0 0 1 ${p(-1.3, R + 14)}`, '#d9ae7d', 7) + ring(R + 2, 5, '#8a6138');
+}
 function golf(): string {
   const ball = unitsOf({ mm: 108 }, 42.7) / 2;
   const rnd = seeded(21);
@@ -176,7 +185,7 @@ function hitomi(): string {
     + `<g clip-path="url(#ana-e)"><rect class="an-lid" x="-800" y="-960" width="1600" height="640" fill="#e9b492"/><rect class="an-lid is-low" x="-800" y="320" width="1600" height="640" fill="#e9b492"/></g>` + `<g class="an-lash">${lashes(true)}</g>` + lashes(false) + line(eye, '#a5633f', 9);
 }
 
-const ART: Readonly<Record<string, () => string>> = { mado, cap, goen, punch, renkon, cd, golf, kora, manhole, koori, darvaza, umi, mir, m87, hitomi };
+const ART: Readonly<Record<string, () => string>> = { mado, cap, goen, punch, renkon, cd, roll, golf, kora, manhole, koori, darvaza, umi, mir, m87, hitomi };
 /** One ground with its hole. */
 export function drawHole(id: string): string {
   const art = ART[id];

@@ -150,6 +150,8 @@ const TEXT = `
 えいが|映画|画面を言葉だけで伝える>stories/kikoeru-eiga; 4分おきに次の1本が始まる>eiga
 ひきだし|引き出し|知らない人のを、上から取り出す>gallery/dareka-no-hikidashi
 けいと|毛糸|好きな言葉を編みこむ>gallery/hodoite-amu
+まんざい|漫才|相方の話に、1回だけつっこむ>games/tsukkomi
+といれっとぺえぱあ|トイレットペーパー|まん中の穴だけを見る>zukan/ana
 みずたまり|水たまり|もうない町がうつる>gallery/mizutamari
 しま|島|放したらくがきが1万年くらす>games/ichiman-nen; 海図にないのに測る>gallery/mumeito-sokuryozu
 やま|山|上のほうだけ、先に朝になる>gallery/yama-no-asa|山びこ
