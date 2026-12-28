@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CASES, SAMPLE } from '../public/play/muzai-no-houga/cases.js';
-import { KEY, TURN, fromHash, heard, toCode } from '../public/play/muzai-no-houga/hanareta-code.js';
+import { KEY, TURN, fromHash, heard, looked, toCode } from '../public/play/muzai-no-houga/hanareta-code.js';
 import { askerOf, dealLap, defendantOf, pickCase, points, ranking, verdict } from '../public/play/muzai-no-houga/logic.js';
 import { SCENE_IDS, scene } from '../public/play/muzai-no-houga/scenes.js';
 
@@ -60,8 +60,19 @@ describe('無罪のほうが、はずかしい', () => {
     for (const no of CASES.keys()) for (const did of [true, false]) for (const vote of [null, 'yuzai', 'muzai'] as const) for (const salt of [0, 77, 1295]) {
       const code = toCode({ no, did, vote, salt });
       expect(code).toMatch(/^[0-9a-z]{6}$/);
-      expect(fromHash(KEY + code, CASES.length)).toEqual({ no, did, vote, salt });
+      expect(fromHash(KEY + code, CASES.length)).toEqual({ no, did, vote, salt, eyes: null });
+      if (!vote) continue;
+      // 裁判官がどの証拠であやしんだかは、うしろの2文字
+      for (let n = 0; n < 8; n++) {
+        const eyes = [1, 2, 4].map((b) => (n & b) > 0);
+        const long = toCode({ no, did, vote, salt, eyes });
+        expect(long).toMatch(new RegExp(`^${code}[0-9a-z]{2}$`));
+        expect(fromHash(KEY + long, CASES.length)).toEqual({ no, did, vote, salt, eyes });
+        expect(looked(eyes, vote)).toBeTruthy();
+      }
     }
+    // 判決のないリンクに顔だけは付かない
+    expect(fromHash(`${KEY}${toCode({ no: 0, did: true, salt: 77 })}00`, CASES.length)).toBeNull();
     expect(fromHash(KEY + TURN, CASES.length)).toEqual({ turn: true });
     for (const bad of ['', '#', KEY, `${KEY}zzzzzz`, `${KEY}02i1gy`, '#tomo=1234']) expect(fromHash(bad, CASES.length), bad).toBeNull();
     expect(heard('yuzai', true, 'おじぎをすること。').tail).toMatch(/^刑: おじぎをすること。/);

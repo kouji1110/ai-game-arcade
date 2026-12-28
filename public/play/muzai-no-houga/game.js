@@ -321,5 +321,5 @@ function seen(id) {
   if (id && !list.includes(id)) write('used', [...list, id]);
   return list;
 }
-const far = hanareta({ show, go, esc, shoji, scene, bearer, seat, svg, picture, gavel, home, proofs, slide, seen, start: (t) => { game = { far: t }; }, open: openDoors, count: oneMore });
+const far = hanareta({ show, go, esc, shoji, scene, bearer, seat, judge, svg, picture, gavel, home, proofs, slide, seen, start: (t) => { game = { far: t }; }, open: openDoors, count: oneMore });
 $('far').addEventListener('click', () => far.accused());

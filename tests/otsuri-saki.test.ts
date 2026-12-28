@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { parseResultHash } from '../src/lib/share';
 import { good, orders } from '../scripts/otsuri-saki-free.mjs';
 
 type Pay = { ok: boolean; reason?: string; after: number[]; change: number[]; out?: number[]; sum: number };
@@ -7,13 +8,14 @@ type Stop = { name: string; price: number; take?: number[]; back?: number[] | nu
 type Day = { date: string; free?: boolean; best?: number; wallet: number[]; stops: Stop[] };
 let L: any;
 let S: { PIECES: number; pay(p: Stop, w: number[], o: number[]): Pay; ways(p: Stop, w: number[]): Pay[]; solve(s: Stop[], w: number[], at?: number): { best: number; path: number[][] } | null; stuck(p: Stop, w: number[]): boolean };
+let T: { encode(h: number[], c: number): string; decode(t: string | undefined, n: number): { halts: number[]; coins: number } | null; story(h: number[], n: string[]): string };
 let all: Day[];
 let days: Day[];
 let free: Day[];
 
 beforeAll(async () => {
-  for (const f of ['logic', 'saki', 'saki-days']) await import(`../public/play/otsuri/${f}.js`);
-  ({ OtsuriLogic: L, OtsuriSaki: S, OtsuriDays: all } = globalThis as any);
+  for (const f of ['logic', 'saki', 'saki-days', 'saki-tomo']) await import(`../public/play/otsuri/${f}.js`);
+  ({ OtsuriLogic: L, OtsuriSaki: S, OtsuriDays: all, OtsuriTomo: T } = globalThis as any);
   days = all.filter((d) => !d.free);
   free = all.filter((d) => d.free);
 });
@@ -79,6 +81,18 @@ describe('財布ひとつで年を越す', () => {
   it('the count of days on the title is the count there is', () => {
     expect(readFileSync('public/play/otsuri/main.js', 'utf8')).toContain(`SAKI_DAYS = ${all.length};`);
     expect(readFileSync('public/play/otsuri/store.js', 'utf8')).toContain(`'/${all.length}日'`);
+  });
+  it('carries where a friend got stuck behind the day, in figures the page lets through', () => {
+    for (const d of all) {
+      const halts = d.stops.map((_, k) => (k === 1 ? 14 : k === 2 ? 3 : 0));
+      const text = T.encode(halts, 7);
+      expect(parseResultHash({ hash: `#saifu-hitotsu-de=1231-${text}` })).not.toBe('');
+      expect(T.decode(text, d.stops.length)).toEqual({ halts: halts.map((n) => Math.min(n, 9)), coins: 7 });
+      expect(T.decode(`${text}0`, d.stops.length)).toBeNull();
+    }
+    expect(T.decode(undefined, 4)).toBeNull();
+    expect(T.story([0, 1, 0, 3], ['天ぷら屋', 'バス', 'そば屋', '神社'])).toBe('神社の前で3回、バスの前で1回止まって');
+    expect(T.story([0, 0], ['花屋', '駅'])).toBe('1回も止まらずに');
   });
   it('refuses what a place does not take', () => {
     const one = (i: number, n = 1) => L.DENOMS.map((_: number, k: number) => (k === i ? n : 0));

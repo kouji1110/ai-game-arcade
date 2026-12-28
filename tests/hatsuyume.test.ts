@@ -80,6 +80,17 @@ describe('わたしが寝る', () => {
     expect(W.decode('0167')).toEqual(['musubi', 'neko', 'mado']);
     for (const bad of ['', '12', '1167', '0011', '123456789', 'abcd']) expect(W.decode(bad), bad).toBeNull();
   });
+  it('has one night with a turn of my own, which takes the cat and the water away at once', () => {
+    const { way, tools } = W.MINE.at(-1)!;
+    expect(way).toContain(W.SELF);
+    const seen = W.dreams(way);
+    // どかしたのがねこだけ・手だけなら、ちがう夢になる
+    for (const t of ['neko', 'mizu']) expect(W.check(way.map((x: string) => (x === W.SELF ? t : x)), seen)).not.toBeNull();
+    expect(W.lying(way, way.indexOf(W.SELF) + 1)).toEqual(['mado']);
+    expect(W.confess(way).at(-1)).toMatchObject({ tool: 'neko', on: true });
+    expect(W.decode(W.code(way))).toEqual(way);
+    expect(W.toolsFor(way)).toEqual(tools);
+  });
   it('knows what was put there and what was taken away', () => {
     expect(W.confess(['neko', 'neko', 'kutsu']).map((c: { on: boolean }) => c.on)).toEqual([true, false, true]);
   });

@@ -1,8 +1,8 @@
-import { ALL, DREAMS, PLAIN, SMELLS, TOOLS } from './logic.js';
+import { ALL, DREAMS, PLAIN, SMELLS } from './logic.js';
 import { picture } from './dreams.js';
 import { PEOPLE, face, icon, room } from './room.js';
 import { sfx } from './sound.js';
-import { DID, MINE, OFF, TRIES, WHY, another, check, code, confess, dreams, isOn, lying, run } from './wake.js';
+import { DID, MINE, NAME, OFF, SELF, TRIES, WHY, another, check, code, confess, dreams, isOn, lying, run, times, toolsFor } from './wake.js';
 
 const $ = (id) => document.getElementById(id);
 const label = (id) => (DREAMS[id] ?? PLAIN[id])[0];
@@ -20,9 +20,9 @@ export function makeNeru(env) {
     g = { ...night, seen, put: seen.map(() => null), at: 0, tries: TRIES, index, kind, bad: -1 };
     $('app').dataset.screen = 'neru';
     $('nCount').textContent = kind === 'friend' ? '友だちにさわられた夜' : index < 0 ? `わたしの夜　${seen.length}回` : `わたしの${index + 1}夜め`;
-    $('nSay').textContent = kind === 'friend' ? `友だちに${seen.length}回さわられました。何をされた？` : (night.say ?? `${seen.length}回さわられました。何をされた？`);
+    $('nSay').textContent = kind === 'friend' ? `友だちに見せられた夢です。${times(night.way)}ました。何をされた？` : (night.say ?? `${times(night.way)}ました。何をされた？`);
     $('nTools').dataset.n = String(g.tools.length);
-    $('nTools').innerHTML = g.tools.map((t, k) => `<button class="tool" data-tool="${t}" aria-keyshortcuts="${k + 1}">${icon[t]('me')}<b>${TOOLS[t].name.replace('蚊取り', '蚊取り<wbr>')}</b></button>`).join('');
+    $('nTools').innerHTML = g.tools.map((t, k) => `<button class="tool" data-tool="${t}" aria-keyshortcuts="${k + 1}">${icon[t]('me')}<b>${NAME[t].replace('蚊取り', '蚊取り<wbr>')}</b></button>`).join('');
     sleep();
   }
   /** 夢だけが、つぎつぎに見える */
@@ -81,7 +81,7 @@ export function makeNeru(env) {
   }
   const word = (i) => {
     const t = g.put[i];
-    return !t || SMELLS.includes(t) ? '' : DID[t][isOn(g.put, i) ? 0 : 1];
+    return !DID[t] ? '' : DID[t][isOn(g.put, i) ? 0 : 1];
   };
   function show() {
     const done = g.put.every(Boolean);
@@ -96,14 +96,14 @@ export function makeNeru(env) {
       b.classList.toggle('now', i === g.at);
       b.classList.toggle('bad', i === g.bad);
       b.setAttribute('aria-pressed', String(i === g.at));
-      b.setAttribute('aria-label', `${i + 1}回め。夢は${label(g.seen[i])}。${t ? `答えは${TOOLS[t].name}${word(i) ? `、${word(i)}` : ''}` : 'まだ答えていません'}`);
+      b.setAttribute('aria-label', `${i + 1}回め。夢は${label(g.seen[i])}。${t ? `答えは${NAME[t]}${word(i) ? `、${word(i)}` : ''}` : 'まだ答えていません'}`);
       b.firstElementChild.innerHTML = t ? `${icon[t]('me')}${word(i) ? `<i>${word(i)}</i>` : ''}` : '<b>？</b>';
     });
     const there = lying(g.put, g.at);
     for (const b of $('nTools').children) {
       const off = there.includes(b.dataset.tool);
       b.classList.toggle('off', off);
-      b.lastElementChild.innerHTML = off ? OFF[b.dataset.tool] : TOOLS[b.dataset.tool].name.replace('蚊取り', '蚊取り<wbr>');
+      b.lastElementChild.innerHTML = off ? OFF[b.dataset.tool] : NAME[b.dataset.tool].replace('蚊取り', '蚊取り<wbr>');
     }
     $('nTry').innerHTML = done ? `<b>答え合わせ</b><small>あと${g.tries}回</small>` : '<b>答え合わせ</b>';
     $('nTry').disabled = !done;
@@ -112,10 +112,11 @@ export function makeNeru(env) {
     if ($('neru').classList.contains('asleep') || !g.tools.includes(t)) return;
     const held = g.put.slice(0, g.at).filter((x) => SMELLS.includes(x)).at(-1);
     if (held === t) {
-      say(`${TOOLS[t].name}は、もう鼻の前にあります。`);
+      say(`${NAME[t]}は、もう鼻の前にあります。`);
       return;
     }
     if (SMELLS.includes(t)) sfx.smell();
+    else if (t === SELF) sfx.turn();
     else sfx[t]();
     g.put[g.at] = t;
     g.bad = -1;
@@ -139,7 +140,7 @@ export function makeNeru(env) {
     if (!g.tries) return lost();
     pick(wrong.at);
     const saw = label(g.seen[wrong.at]);
-    say(wrong.got ? `それだと、${wrong.at + 1}回めの夢は「${wrong.got === 'none' ? '真っ暗' : label(wrong.got)}」。見たのは「${saw}」です。${wrong.at ? 'まちがいは、その前かもしれません。' : ''}` : `${wrong.at + 1}回めの${TOOLS[g.put[wrong.at]].name}は、もう鼻の前にありました。`);
+    say(wrong.got ? `それだと、${wrong.at + 1}回めの夢は「${wrong.got === 'none' ? '真っ暗' : label(wrong.got)}」。見たのは「${saw}」です。${wrong.at ? 'まちがいは、その前かもしれません。' : ''}` : `${wrong.at + 1}回めの${NAME[g.put[wrong.at]]}は、もう鼻の前にありました。`);
   }
   function lost() {
     env.card(`<h2 id="cardTitle">ごまかされました</h2><p>みんな知らん顔で、おもちを食べています。</p><button class="btn main" data-first data-n="retry">もう1度、寝る</button><button class="btn" data-n="tell">こたえを聞く</button><button class="btn" data-n="title">はじめの画面へ</button>`);
@@ -160,8 +161,8 @@ export function makeNeru(env) {
     env.card(
       `<div class="caught">${room('me').replace('<svg ', `<svg class="${has}" `)}</div>
       <h2 id="cardTitle">${gift ? 'お返しでした' : found ? `${way.length}回とも、ばれました` : 'こうでした'}</h2>
-      ${g.kind === 'friend' ? '<p>友だちが夜中にしたことです。言いわけは家族がします。</p>' : ''}
-      <ol class="told">${confess(way).map((c) => `<li>${face(c.who)}<div><b>${PEOPLE[c.who].name}<small>${c.who === 'neko' ? '' : TOOLS[c.tool].name}${SMELLS.includes(c.tool) ? '' : `${c.who === 'neko' ? '' : '　'}${DID[c.tool][c.on ? 0 : 1]}`}</small></b><p>${c.line}</p></div>${icon[c.tool]('me')}</li>`).join('')}</ol>
+      ${g.kind === 'friend' && !way.includes(SELF) ? '<p>友だちが夜中にしたことです。言いわけは家族がします。</p>' : ''}
+      <ol class="told">${confess(way).map((c) => `<li>${face(c.who)}<div><b>${PEOPLE[c.who].name}<small>${c.who === 'neko' ? '' : NAME[c.tool]}${!DID[c.tool] ? '' : `${c.who === 'neko' ? '' : '　'}${DID[c.tool][c.on ? 0 : 1]}`}</small></b><p>${c.line}</p></div>${icon[c.tool]('me')}</li>`).join('')}</ol>
       ${gift ? '<p class="gift">富士山と、鷹と、なすび。<br />いつも見せてもらっているから、今夜はみんなで見せたそうです。</p>' : ''}
       ${more ? `<button class="btn main" data-first data-n="${found ? 'on' : 'retry'}">${found ? `わたしの${g.index + 2}夜め` : 'もう1度、寝る'}</button>` : `<button class="btn main" data-first data-n="another">もう1晩、寝る</button>`}
       <button class="btn" data-n="send">友だちにも、この夢を見せる</button>
@@ -172,7 +173,7 @@ export function makeNeru(env) {
   }
   async function post(way) {
     const names = g.seen.map((d) => (d === 'none' ? '真っ暗' : label(d))).join('、');
-    const text = `寝ているあいだに${way.length}回さわられて、こんな夢を見ました。\n${names}。\n何をされたか、分かりますか？`;
+    const text = `寝ているあいだに${times(way).replace('起き', '起きて').replace('さわられ', 'さわられて')}、こんな夢を見ました。\n${names}。\n何をされたか、分かりますか？`;
     let image;
     try {
       image = await env.photo(g.seen);
@@ -218,7 +219,7 @@ export function makeNeru(env) {
   $('nSkip').addEventListener('click', wake);
   $('nHome').addEventListener('click', ACTS.title);
   $('nWhy').addEventListener('click', () =>
-    env.card(`<h2 id="cardTitle">夢の決まり</h2><p>体に起きたことが、夢ではこうなります。</p><ul class="why">${WHY.map(([t, w]) => `<li>${icon[t]('me')}<span>${w}</span></li>`).join('')}</ul><button class="btn main" data-first data-do="shut">もどる</button>`),
+    env.card(`<h2 id="cardTitle">夢の決まり</h2><p>体に起きたことが、夢ではこうなります。</p><ul class="why">${[...WHY, ...(g.tools.includes(SELF) ? [[SELF, '寝がえり → ねこも洗面器も、いっぺんにどく']] : [])].map(([t, w]) => `<li>${icon[t]('me')}<span>${w}</span></li>`).join('')}</ul><button class="btn main" data-first data-do="shut">もどる</button>`),
   );
   window.addEventListener('keydown', (e) => {
     if ($('app').dataset.screen !== 'neru' || !$('over').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -233,5 +234,5 @@ export function makeNeru(env) {
       $('nStrip').querySelectorAll('.cell')[g.at].focus({ preventScroll: true });
     }
   });
-  return { go: () => (save.mine >= MINE.length ? free() : start(save.mine)), friend: (way) => open({ way, tools: ALL }, -1, 'friend') };
+  return { go: () => (save.mine >= MINE.length ? free() : start(save.mine)), friend: (way) => open({ way, tools: toolsFor(way) }, -1, 'friend') };
 }

@@ -5,3 +5,4 @@
 - `#hanareta-saiban=` and the six letters never change, or trials already sent break; new cases (20 since 第562回) go **at the end** of `CASES` (a test holds the order). `#hanareta-saiban=hikoku` makes whoever opens it the accused.
 - The message that carries the verdict does not say it: the accused has to open it.
 - After new words in headings or buttons: add their kanji in `scripts/lib/game-letters.mjs`, then `node scripts/game-letters.mjs muzai-no-houga` and `python3 scripts/game-letters-fill.py muzai-no-houga` (the file must stay under 42KB).
+- **The judge's face at each proof travels home** (第593回): the far judge answers 「あやしい」 or 「合っている」 to every proof; two more letters behind the six of a verdict carry the three answers (`eyes`), and the accused sees the tortoise nod or tilt its head before the verdict (`looked` puts faces and verdict into one line). Verdicts with six letters only still open, straight to the verdict.

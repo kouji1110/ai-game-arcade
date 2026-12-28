@@ -7,6 +7,7 @@
   const Snd = root.OtsuriSound;
   const Store = root.OtsuriStore;
   const DAYS = root.OtsuriDays;
+  const T = root.OtsuriTomo;
   const D = L.DENOMS;
   const N = D.length;
   const FC = L.FIRST_COIN;
@@ -20,7 +21,7 @@
   const save = () => Store.save('saki', { best: rec.best, stuck: rec.stuck });
 
   const piles = [];
-  const st = { day: 0, at: 0, cur: 0, done: [], wallet: [], past: [], order: [], phase: 'pick', backs: 0, hint: 0, token: 0 };
+  const st = { day: 0, at: 0, cur: 0, done: [], wallet: [], past: [], order: [], phase: 'pick', hint: 0, token: 0, halts: [], friend: null };
   let toastTimer = 0;
 
   const day = () => DAYS[st.day];
@@ -91,7 +92,15 @@
         if (d.free && st.done[k]) row.append(V.el('i', '', st.done[k]));
         const tag = tagOf(p);
         if (p.last) tag.textContent = 'おつりなし・さいごに';
-        row.append(V.el('b', '', p.name), tag, V.el('span', '', p.price ? yen(p.price) + '円' : ''));
+        row.append(V.el('b', '', p.name));
+        // 友だちが止まった回数だけ、赤えんぴつの×
+        const n = st.friend ? st.friend.halts[k] : 0;
+        if (n) {
+          const x = V.el('em', '', n > 3 ? '×' + n : '×'.repeat(n));
+          x.setAttribute('aria-label', '友だちは' + n + '回止まった');
+          row.append(x);
+        }
+        row.append(tag, V.el('span', '', p.price ? yen(p.price) + '円' : ''));
         return li;
       })
     );
@@ -160,6 +169,7 @@
     b.addEventListener('click', () => remove(idx));
     return b;
   }
+  const friendWord = () => (T.total(st.friend.halts) ? '赤い×は、友だちが止まった所' : '友だちは1回も止まらずに帰った');
   function renderTray() {
     const t = $('tray');
     t.textContent = '';
@@ -170,9 +180,10 @@
       t.replaceChildren(box);
       return;
     }
-    if (!st.order.length && st.day === 0 && st.at === 0 && !solved(0)) {
+    const first = st.day === 0 && !solved(0);
+    if (!st.order.length && st.at === 0 && (first || st.friend)) {
       const tip = V.el('span', 'tip');
-      tip.appendChild(V.el('span', '', '財布のお金を押して、ここにのせる'));
+      tip.appendChild(V.el('span', '', first ? '財布のお金を押して、ここにのせる' : friendWord()));
       t.appendChild(tip);
     }
   }
@@ -326,22 +337,23 @@
     if (!p) {
       const names = canGo().map((k) => day().stops[k].name);
       names.forEach((n) => (rec.stuck[n] = (rec.stuck[n] || 0) + 1));
+      canGo().forEach((k) => st.halts[k]++);
       save();
       Snd.miss();
-      return panel('どこへ行っても払えない', ['残りは、' + names.join('と') + '。回る順番か、払い方をかえると？'], ['朝から', () => start(st.day)], ['1つ前へ', back]);
+      return panel('どこへ行っても払えない', ['残りは、' + names.join('と') + '。回る順番か、払い方をかえると？', ...(st.friend ? [T.total(st.friend.halts) ? '友だちが止まったのは' + T.total(st.friend.halts) + '回。' : '友だちは1回も止まっていません。'] : [])], ['朝から', () => start(st.day, true)], ['1つ前へ', back]);
     }
     rec.stuck[p.name] = (rec.stuck[p.name] || 0) + 1;
+    st.halts[st.cur]++;
     save();
     Snd.miss();
     const have = p.only ? st.wallet[p.only[0]] : 0;
     const head = p.only ? V.name(p.only[0]) + 'が' + (have ? 'あと' + (p.only[1] - have) + '枚' : 'ない') : L.total(st.wallet) < p.price ? 'お金が足りない' : 'ぴったり払えない';
     const why = p.only || L.total(st.wallet) < p.price ? '' : 'おつりが出ないので、いまの財布では' + yen(p.price) + '円ちょうどにならない。';
-    panel(head, [why + p.name + 'の前で止まりました。前の店でちがう払い方をすると？'], ['朝から', () => start(st.day)], ['1つ前へ', back]);
+    panel(head, [why + p.name + 'の前で止まりました。前の店でちがう払い方をすると？', ...(st.friend ? [T.here(st.friend.halts[st.cur])] : [])], ['朝から', () => start(st.day, true)], ['1つ前へ', back]);
   }
   function back() {
     if (st.phase === 'busy' || !st.past.length) return;
     st.token++;
-    st.backs++;
     const was = st.past.pop();
     st.wallet = was.wallet;
     st.done = was.done;
@@ -367,14 +379,15 @@
     const last = st.day === DAYS.length - 1;
     panel(
       n ? '小銭' + n + '枚で帰ってきた' : '小銭が1枚もない！',
-      [top ? 'この日はこれがいちばん少ない。' : '1日分の用事がぜんぶすんだ。うまくすれば、小銭は' + best + '枚まで減る。'],
-      ['もう一度', () => start(st.day)],
+      [top ? 'この日はこれがいちばん少ない。' : '1日分の用事がぜんぶすんだ。うまくすれば、小銭は' + best + '枚まで減る。', ...(st.friend ? [T.both(st.halts, n, st.friend)] : [])],
+      ['もう一度', () => start(st.day, false, st.friend)],
       last ? ['来年へのメモ', lastMemo] : ['次の日', () => start(st.day + 1)]
     );
     Store.publishRecord();
-    const how = st.backs ? st.backs + '回もどって、' : '1回ももどらずに、';
-    const text = ['おつりぴったり「財布ひとつで年を越す」', d.date + '「' + d.title + '」', how + '小銭' + n + '枚で帰ってきた' + (top ? '（いちばん少ない）' : ''), d.free ? '朝の財布は同じです。あなたなら、どこから回りますか？' : '朝の財布は同じです。あなたは帰ってこられますか？'].join('\n');
-    Store.postResult(text, { memo: { date: d.date, stops: d.stops.map((p) => p.name), n } }, '#saifu-hitotsu-de=' + dayCode(d));
+    const names = d.stops.map((p) => p.name);
+    const how = T.story(st.halts, names) + '、小銭' + n + '枚で帰ってきた' + (top ? '（いちばん少ない）' : '');
+    const text = ['「財布ひとつで年を越す」' + d.date, how, ...(st.friend ? ['あなたが止まったのは' + T.total(st.friend.halts) + '回、小銭' + st.friend.coins + '枚でした。'] : []), st.friend ? 'もう一度、同じ朝から出かけますか？' : d.free ? '朝の財布は同じです。あなたなら、どこから回りますか？' : '朝の財布は同じです。あなたは帰ってこられますか？'].join('\n');
+    Store.postResult(text, { memo: { date: d.date, stops: names, n, halts: st.halts } }, '#saifu-hitotsu-de=' + dayCode(d) + '-' + T.encode(st.halts, n));
   }
 
   function hintFree(dones) {
@@ -444,13 +457,17 @@
     sheet('来年へのメモ', [box]);
   }
 
-  function start(k) {
+  /** again: 止まって、朝からやりなおすとき（止まった回数は消えない）。friend: 送ってくれた人の回数 */
+  function start(k, again, friend) {
     st.day = k;
+    if (!again) {
+      st.halts = DAYS[k].stops.map(() => 0);
+      st.friend = friend || null;
+    }
     st.at = 0;
     st.done = DAYS[k].stops.map(() => 0);
     st.wallet = DAYS[k].wallet.slice();
     st.past = [];
-    st.backs = 0;
     st.token++;
     hush();
     arrive();
@@ -516,7 +533,12 @@
   });
   soundIcon();
   // 友だちが送ってきた日があれば、そこから
-  const sent = DAYS.findIndex((d) => '#' + dayCode(d) === root.location.hash);
+  const [code, marks] = root.location.hash.slice(1).split('-');
+  const sent = DAYS.findIndex((d) => dayCode(d) === code);
   const next = DAYS.findIndex((_, k) => !solved(k));
-  start(sent >= 0 ? sent : next < 0 ? 0 : next);
+  if (sent < 0) start(next < 0 ? 0 : next);
+  else {
+    start(sent, false, T.decode(marks, DAYS[sent].stops.length));
+    if (st.friend) say(friendWord());
+  }
 })(window);

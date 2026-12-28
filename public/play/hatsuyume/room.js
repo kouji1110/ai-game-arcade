@@ -46,6 +46,7 @@ export function room(who) {
 export const face = (who) => `<svg viewBox="-70 -70 140 90" aria-hidden="true">${PEOPLE[who].draw()}</svg>`;
 /** ボタンの絵 */
 export const icon = {
+  negaeri: () => '<svg viewBox="0 0 80 64" aria-hidden="true"><path d="M10 52Q10 34 34 34H56Q72 34 72 52Z" fill="#e4402e"/><circle cx="20" cy="34" r="11" fill="#f6b48c"/><path d="M9 33Q10 21 21 22Q30 23 31 32Q20 26 9 33Z" fill="#1a1c3a"/><path d="M30 20Q44 4 62 16" fill="none" stroke="#1a1c3a" stroke-width="5" stroke-linecap="round"/><path d="M66 6L66 22L51 20Z" fill="#1a1c3a"/></svg>',
   ...Object.fromEntries(Object.entries(THINGS).map(([k, f]) => [k, () => `<svg viewBox="-124 -124 248 248" aria-hidden="true">${f()}</svg>`])),
   neko: (who) => `<svg viewBox="-68 -46 136 80" aria-hidden="true">${who === 'neko' ? kameIn() : nekoIn()}</svg>`,
   mado: () => '<svg viewBox="0 0 80 64" aria-hidden="true"><path d="M6 4H74V60H6Z" fill="#bfe6fb"/><circle cx="52" cy="18" r="4" fill="#fff"/><circle cx="62" cy="36" r="5" fill="#fff"/><circle cx="48" cy="46" r="4" fill="#fff"/><path d="M6 4H36V60H6ZM21 4V60M6 32H36" fill="#5b7fd0" stroke="#fff" stroke-width="4"/><path d="M6 4H74V60H6Z" fill="none" stroke="#fff" stroke-width="5"/></svg>',

@@ -100,7 +100,17 @@
     o.stops.forEach((name, k) => {
       const y = 232 + k * 80;
       c.fillText(name, 120, y);
-      c.fillRect(110, y - 3, c.measureText(name).width + 20, 6);
+      const w = c.measureText(name).width;
+      c.fillRect(110, y - 3, w + 20, 6);
+      // 止まった回数だけ、赤えんぴつの×
+      const n = (o.halts || [])[k];
+      if (n) {
+        c.save();
+        c.fillStyle = '#d0230f';
+        c.font = '58px ' + FONT;
+        c.fillText(n > 3 ? '×' + n : '×'.repeat(n), w + 160, y);
+        c.restore();
+      }
     });
     coin(c, 965, 400, 270, 'ag', 0.6, (ink) => {
       ink('小銭', 965, 262, 70);

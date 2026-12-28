@@ -163,7 +163,12 @@ export function touch(s, tool) {
   const n = { ...s, on: { ...s.on }, moves: s.moves + 1, light: Math.max(0, s.light - 1), turned: false, shock: false };
   if (s.night.no === tool) return { ...n, awake: true, shock: true, hit: false };
   if (SMELLS.includes(tool)) n.smell = tool;
-  else {
+  else if (tool === 'negaeri') {
+    // 「わたしが寝る」の9夜めだけ: 寝がえりで、ねこも洗面器も、いっぺんにどく
+    n.turned = true;
+    if (n.on.neko) n.light = 2;
+    n.on.neko = n.on.mizu = false;
+  } else {
     n.on[tool] = !s.on[tool];
     // ねこがどくと、体が軽くなる。その回と、つぎの1回だけ
     if (tool === 'neko') n.light = n.on.neko ? 0 : 2;

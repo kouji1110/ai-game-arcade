@@ -102,6 +102,12 @@ p, h2, li { word-break: auto-phrase; --ph: 1; text-wrap: pretty; }
 .mallet { transform-origin: 30px 92px; }
 .knock .mallet { animation: knock 1.7s both; }
 @keyframes knock { 0%, 100% { transform: rotate(0); } 70% { transform: rotate(-46deg); } 80% { transform: rotate(24deg); } }
+.neck { transform-origin: 160px 88px; }
+.nod .neck { animation: nod 1.5s 0.35s both; }
+.huh { font-family: var(--fude); fill: var(--red); animation: come 0.3s 0.9s both; }
+.odd .neck { animation: tilt 0.7s 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+@keyframes nod { 0%, 45%, 100% { transform: none; } 20%, 68% { transform: rotate(17deg) translateY(5px); } }
+@keyframes tilt { from { transform: none; } to { transform: rotate(-24deg); } }
 .bubble { position: absolute; left: 3%; bottom: 4%; max-width: 94%; padding: 6px 13px; border-radius: 3px; background: var(--washi); outline: 2.5px solid var(--ink); font-size: 17px; font-weight: 800; line-height: 1.4; animation: come 0.4s 0.9s both; }
 
 @container (max-height: 170px) {
@@ -128,6 +134,11 @@ b.nb { font-weight: 800; white-space: nowrap; }
 .iiwake:focus { outline: 3px solid var(--ink); }
 .hand { font-size: 16px; }
 .ask { margin-top: 8px; min-height: 44px; padding: 8px 14px; border-radius: 3px; background: var(--deep); font-size: 15px; font-weight: 700; text-align: left; }
+.eyes { margin-top: 8px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; list-style: none; font-size: 13px; line-height: 1.35; text-align: center; }
+.eyes li { padding: 4px 2px; background: var(--washi); }
+.eyes b { display: block; font: 400 18px/1.3 var(--fude); white-space: nowrap; }
+.eyes .odd b { color: var(--red); }
+.eyes + p { margin-top: 8px; }
 .pts { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; list-style: none; font-size: 15px; font-weight: 700; }
 .pts li { padding: 3px 10px; border-radius: 3px; background: var(--washi); }
 .foot { flex: none; display: grid; gap: 8px; }

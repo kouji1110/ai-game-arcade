@@ -285,11 +285,12 @@ export const coatOf = (who) => PAJAMA[who % PAJAMA.length];
 export const SCENE_IDS = Object.keys(SCENES);
 
 /** 裁判長の、カメの部長。木づちは up で上がる。 */
-export function judge() {
-  return `<svg class="judge" viewBox="0 0 200 120" aria-hidden="true">
+/** mood: 証拠を聞いたときの顔。nod うなずく / odd 首をかしげる */
+export function judge(mood = '') {
+  return `<svg class="judge ${mood}" viewBox="0 0 200 120" aria-hidden="true">
     <path d="M36 96C36 50 66 28 100 28S164 50 164 96Z" fill="#4f8f5c"/><path d="M62 88 74 58H98L104 88ZM112 88 106 58H128L144 88Z" fill="#3a7046"/>
-    <path d="M150 90C160 74 160 58 172 50C188 42 200 54 197 68C194 80 182 80 176 92Z" fill="#b9c77a"/><circle cx="184" cy="60" r="3" fill="#1d1822"/><path d="M184 72q6 1 9-3" stroke="#1d1822" stroke-width="2.500" fill="none" stroke-linecap="round"/>
-    <path d="M168 44q8-10 20-4l2 8q-10-5-20 2Z" fill="#1d1822"/>
+    <g class="neck"><path d="M150 90C160 74 160 58 172 50C188 42 200 54 197 68C194 80 182 80 176 92Z" fill="#b9c77a"/><circle cx="184" cy="60" r="3" fill="#1d1822"/><path d="M184 72q6 1 9-3" stroke="#1d1822" stroke-width="2.500" fill="none" stroke-linecap="round"/>
+    <path d="M168 44q8-10 20-4l2 8q-10-5-20 2Z" fill="#1d1822"/></g>${mood === 'odd' ? '<text class="huh" x="160" y="36" font-size="34">？</text>' : ''}
     <rect x="0" y="94" width="200" height="26" fill="#7a4a2c"/><rect x="0" y="94" width="200" height="6" fill="#96603c"/>
     <g class="mallet"><path d="M30 92 58 62" stroke="#c9975a" stroke-width="6" stroke-linecap="round"/><rect x="44" y="42" width="34" height="20" rx="4" fill="#96603c" transform="rotate(45 61 52)"/></g></svg>`;
 }

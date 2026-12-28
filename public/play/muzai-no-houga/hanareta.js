@@ -1,16 +1,16 @@
 // はなれた人と裁判: 被告人が事件を見て、いいわけを書いて送る → 受けとった人が証拠を見て裁く → 判決がリンクで帰ってくる。
 import { CASES, QUESTIONS } from './cases.js';
-import { KEY, TURN, fromHash, heard, toCode } from './hanareta-code.js';
+import { KEY, TURN, fromHash, heard, looked, toCode } from './hanareta-code.js';
 import { ending, pickCase, shuffle } from './logic.js';
 
-export function hanareta({ show, go, esc, shoji, scene, bearer, seat, svg, picture, gavel, home, start, seen, proofs, slide, open, count }) {
+export function hanareta({ show, go, esc, shoji, scene, bearer, seat, judge, svg, picture, gavel, home, start, seen, proofs, slide, open, count }) {
   /** はなれているので、刑は見せてもらう */
   const FILM = '動画で送ってもらいましょう。';
   const KAZU = ['一', '二', '三'];
   let t = null; // { case, no, did, salt, who }
   let words = '';
   const link = (code) => new URL('../../games/muzai-no-houga/', location.href).href.replace(/[?#].*$/, '') + KEY + code;
-  const setUp = ({ no, did, salt }) => { t = { case: CASES[no], no, did, salt, who: salt % 8 }; start(t); };
+  const setUp = ({ no, did, salt }) => { t = { case: CASES[no], no, did, salt, who: salt % 8, eyes: null }; start(t); };
 
   /** スマホでは送る画面、パソコンではコピー。どちらもだめなら、文を出して選べるようにする */
   async function send(text, code, done) {
@@ -91,6 +91,7 @@ export function hanareta({ show, go, esc, shoji, scene, bearer, seat, svg, pictu
   /* ---------- 裁判官 ---------- */
   function arrived() {
     const { case: c } = t;
+    t.eyes = [];
     seen(c.id);
     show({
       bar: 'とどいた裁判',
@@ -108,10 +109,16 @@ export function hanareta({ show, go, esc, shoji, scene, bearer, seat, svg, pictu
     show({
       bar: 'とどいた裁判',
       stage: last ? shoji({ shadow: scene(c.id, 'shadow', who), label: c.proof[2], fresh: true }) : bearer(forJudge(c.proof[i]).replace(/。$/, ''), { seal: `証拠${KAZU[i]}` }),
-      words: last ? `<span class="tag">証拠三　障子の影</span><h2>${esc(c.proof[2])}</h2>` : `<h2 class="sr">${esc(forJudge(c.proof[i]))}</h2><p class="do">とどいたいいわけと合っていますか。</p>`,
-      foot: go('next', last ? '判決へ' : `${i + 2}つ目の証拠`),
-      on: { next: () => (last ? decide() : proof(i + 1)) },
+      words: `${last ? `<span class="tag">証拠三　障子の影</span><h2>${esc(c.proof[2])}</h2>` : `<h2 class="sr">${esc(forJudge(c.proof[i]))}</h2>`}<p class="do">とどいたいいわけと合っていますか。</p>`,
+      foot: go('odd', 'あやしい', 'sub') + go('ok', '合っている', 'sub'), two: true,
+      on: { odd: () => mark(i, true), ok: () => mark(i, false) },
     });
+  }
+  /** 1つずつの顔も、判決といっしょに帰る */
+  function mark(i, odd) {
+    t.eyes[i] = odd;
+    if (i === 2) decide();
+    else proof(i + 1);
   }
   function decide() {
     const { case: c, who } = t;
@@ -119,7 +126,7 @@ export function hanareta({ show, go, esc, shoji, scene, bearer, seat, svg, pictu
     show({
       bar: 'とどいた裁判',
       stage: shoji({ shadow: scene(c.id, 'shadow', who), label: c.proof[2] }),
-      words: `<h2>やったのか、<br />やっていないのか</h2><p>あやしければ、決める前に聞いてみる。返事を待つあいだは閉じてもだいじょうぶ。同じリンクからまた開けます。</p><button class="ask" data-act="ask">質問を1つ送る</button>${HAND}`,
+      words: `<h2>やったのか、<br />やっていないのか</h2><ul class="eyes">${t.eyes.map((e, i) => `<li class="${e ? 'odd' : ''}">証拠${KAZU[i]}<b>${e ? 'あやしい' : '合っている'}</b></li>`).join('')}</ul><p>あやしければ、決める前に聞いてみる。待つあいだに閉じても、同じリンクからまた開けます。この3つの答えも、判決といっしょに帰ります。</p><button class="ask" data-act="ask">質問を1つ送る</button>${HAND}`,
       foot: go('y', '有罪', 'sub') + go('m', '無罪', 'sub'), two: true,
       on: {
         ask: (b) => {
@@ -147,7 +154,7 @@ export function hanareta({ show, go, esc, shoji, scene, bearer, seat, svg, pictu
       words: `<h2>${e.head}</h2><p>${esc(did ? c.guilty : `${c.innocent}${c.really}`)}</p><p class="do"><b>${esc(e.tail)}${vote === 'yuzai' && did ? FILM : ''}</b></p>${HAND}`,
       foot: go('send', '判決を送る') + go('me', 'こんどは自分が被告人', 'sub'),
       on: {
-        send: () => send(`「${c.crime}」の判決が出ました。被告人は開いてください。`, toCode(t), (how) => { document.querySelector('#view [data-act="send"]').textContent = how; }),
+        send: () => send(`「${c.crime}」の判決が出ました。被告人は開いてください。`, toCode(t), (how) => { document.querySelector('#view [data-act="send"]').textContent = how === '送りました' ? how : `${how}。貼って送る`; }),
         me: accused,
       },
     });
@@ -156,19 +163,29 @@ export function hanareta({ show, go, esc, shoji, scene, bearer, seat, svg, pictu
   }
 
   /* ---------- 帰ってきた判決 ---------- */
+  const listen = () => {
+    const h = heard(t.vote, t.did, t.case.sentence);
+    t.over = true;
+    gavel(t.vote, h.head, `${t.eyes ? looked(t.eyes, t.vote) : ''}${h.tail}`, 'こんどは相手を被告人にする', () => send('【裁判】こんどは、あなたが被告人です。自分がやったのかを見て、いいわけを送ってください。', TURN, (how) => { document.querySelector('#view .go').textContent = how; }), HAND);
+  };
+  /** 判決の前に、裁判官がどんな顔で証拠を見ていたかを、1つずつ */
+  function look(i) {
+    const odd = t.eyes[i];
+    show({
+      bar: '帰ってきた判決',
+      stage: shoji({ extra: judge(odd ? 'odd' : 'nod') }),
+      words: `<span class="tag">証拠${KAZU[i]}</span><h2 role="status">裁判官は、${odd ? '首をかしげた' : 'うなずいた'}</h2><p>${esc(t.case.proof[i])}</p>`,
+      foot: go('next', i === 2 ? '判決を聞く' : `${i + 2}つ目の証拠`),
+      on: { next: () => (i === 2 ? listen() : look(i + 1)) },
+    });
+  }
   function verdictCame() {
     show({
       bar: '帰ってきた判決',
       stage: shoji({ extra: svg(seat(t.who), 'sitting') }),
-      words: `<span class="tag">${esc(t.case.crime)}</span><h2>判決が出ました</h2><p>被告人はこれを開いているあなたです。</p>`,
-      foot: go('next', '判決を聞く'),
-      on: {
-        next: () => {
-          const h = heard(t.vote, t.did, t.case.sentence);
-          t.over = true;
-          gavel(t.vote, h.head, h.tail, 'こんどは相手を被告人にする', () => send('【裁判】こんどは、あなたが被告人です。自分がやったのかを見て、いいわけを送ってください。', TURN, (how) => { document.querySelector('#view .go').textContent = how; }), HAND);
-        },
-      },
+      words: `<span class="tag">${esc(t.case.crime)}</span><h2>判決が出ました</h2><p>被告人はこれを開いているあなたです。${t.eyes ? '判決の前に、カメの裁判官があなたの話をどんな顔で聞いていたかを見せます。' : ''}</p>`,
+      foot: go('next', t.eyes ? '裁判官の顔を見る' : '判決を聞く'),
+      on: { next: () => (t.eyes ? look(0) : listen()) },
     });
   }
 
@@ -178,6 +195,7 @@ export function hanareta({ show, go, esc, shoji, scene, bearer, seat, svg, pictu
   else if (got) {
     setUp(got);
     t.vote = got.vote;
+    t.eyes = got.eyes;
     (got.vote ? verdictCame : arrived)();
   }
   return { accused };

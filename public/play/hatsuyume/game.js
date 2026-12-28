@@ -457,7 +457,7 @@ const came = (() => {
 })();
 if (came) open(save.night, false, '', askedNight(came));
 const night = (() => {
-  const from = (h) => /#neteiru-aida-ni-nani-shita=([0-9]+)/.exec(h)?.[1];
+  const from = (h) => /#neteiru-aida-ni-nani-shita=([0-9a]+)/.exec(h)?.[1];
   let n = from(location.hash);
   try {
     n ??= from(parent.location.hash);
