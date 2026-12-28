@@ -737,9 +737,30 @@ button:focus-visible {
   .laid .big b {
     font-size: 24px;
   }
+  /* 相手の札の数は、ふきだしのかげにならない（かわりに顔が小さくなる） */
   .bubble {
-    padding: 4px 12px 6px;
-    font-size: 15px;
+    top: 0;
+    padding: 2px 12px 3px;
+    font-size: 14px;
+  }
+  .who:not(.two *) .mini {
+    width: 30px;
+    height: 34px;
+    gap: 0;
+  }
+  .who:not(.two *) .mini b {
+    font-size: 17px;
+  }
+  .who:not(.two *) .mini svg {
+    width: 14px;
+    height: 14px;
+  }
+  .held {
+    min-height: 34px;
+  }
+  .habit {
+    min-height: 0;
+    padding-block: 4px;
   }
 }
 @media (max-height: 499px) {
