@@ -1,7 +1,6 @@
 /* ---------- Stories: reader ---------- */
 
 /* Everything around the text shares the width of the reading column. */
-.reader-bar,
 .hour-guide,
 .after-read,
 .story-nav,
@@ -9,23 +8,6 @@
 .story-credits {
   max-width: var(--read-col);
   margin-inline: auto;
-}
-
-.reader-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
-  margin-top: 20px;
-}
-
-.reader-bar .back {
-  margin: 0;
-}
-
-.reader-bar .back a {
-  min-height: 44px;
 }
 
 .reader-tools {
@@ -474,10 +456,6 @@ body:has(.paper) .site-header {
 
   .story-body li {
     grid-template-columns: 1fr;
-  }
-
-  .reader-bar {
-    margin-top: 12px;
   }
 }
 

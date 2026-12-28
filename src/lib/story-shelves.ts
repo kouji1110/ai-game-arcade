@@ -101,3 +101,7 @@ export const unshelved = (ids: readonly string[]): string[] => {
   const placed = new Set(SHELVES.flatMap((s) => s.books.map((b) => b.id)));
   return ids.filter((id) => !placed.has(id));
 };
+
+/** What stands under the title on a story's own page: its line on the shelf, or else the first sentence of what it is about. */
+export const hookOf = (id: string, description = ''): string =>
+  SHELVES.flatMap((s) => s.books).find((b) => b.id === id)?.hook ?? description.match(/^[^。]{1,48}。/)?.[0] ?? '';

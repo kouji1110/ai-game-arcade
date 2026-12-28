@@ -2,16 +2,18 @@ import { MARGIN, lerp, ramp, type Close } from './engine';
 import { closeup, sideways, fill, near } from './closeup';
 import { box, disc, poly } from './kit';
 import { CHALK, LOOKS, ORANGE } from './ravi-props';
+import { RAVI_TWOS } from './ravi-twos';
 
 /**
  * The faces of Ravi's film, seen close, one for each time the picture comes down to what somebody sees, hears or
- * understands. By the id of the shot. What is behind a face is out of the eye's reach: large plain pieces only.
+ * understands. Two people in one picture are in ravi-twos.ts. By the id of the shot. What is behind a face is out of the eye's reach: large plain pieces only.
  */
 
 /** When the light under the rule goes out (the pluck in the score is at 6.6). */
 const OUT = 6.6;
 
 export const RAVI_FACES: Readonly<Record<string, readonly Close[]>> = {
+  ...RAVI_TWOS,
   // The light through the gap lies across his eyes. When the iron is flat it is gone.
   file: [{ from: 5, to: 8, draw: (ctx, t, k, v) => {
     const face = (dim: number) => closeup(ctx, { ...LOOKS.young, x: 0, y: -30, s: near(k, 3, 3.25), turn: 0.05, tip: 0.2, gaze: [0, t < OUT ? 0.15 : lerp(0.15, -0.35, ramp(t, 7, 7.3))], shut: t < OUT ? 0.22 : 0, smile: lerp(-0.2, 1, ramp(t, 7, 7.5)), tone: '#141d20', dim, lit: 1, t: 2 });
@@ -55,7 +57,7 @@ export const RAVI_FACES: Readonly<Record<string, readonly Close[]>> = {
     ctx.fillStyle = '#cdbf9f'; ctx.beginPath(); ctx.ellipse(-10 + b, 70, 270, 330, -0.5, 0, Math.PI * 2); ctx.fill();
     const wake = ramp(t, 5.86, 5.96);
     closeup(ctx, { ...LOOKS.mina19, x: 120 + b, y: 10, s: near(k, 2.7, 2.95), tilt: -0.5, turn: -0.12, shut: 1 - wake * (1 - ramp(t, 6.95, 7.1)), gaze: t < 6.36 ? [0, 0] : [-0.2, 0.5], worry: wake * (1 - ramp(t, 6.4, 6.9)), smile: lerp(0, 0.5, ramp(t, 6.5, 7)), lit: 1, t: 2 });
-  } }],
+  } }, ...RAVI_TWOS.heart!],
   // The hand has said: put it down, go up. She has understood before she stands.
   fifth: [{ from: 5.2, to: 7, draw: (ctx, t, k, v) => {
     fill(ctx, v, '#26464b');

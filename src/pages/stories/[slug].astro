@@ -32,6 +32,7 @@ import { needsFirstIndent } from '../../lib/story-indent';
 import { BANDS, bandRange } from '../../lib/hourly';
 import { pic } from '../../lib/pic';
 import { OPENINGS, inkOn } from '../../lib/openings';
+import { hookOf } from '../../lib/story-shelves';
 
 export const getStaticPaths = (async () => {
   const stories = publishedStories(await getCollection('stories'));
@@ -60,6 +61,8 @@ const seriesDone = seriesEpisodes.some((s) => s.data.final);
 const coverOf = seriesEpisodes.find((s) => (s.data.episode ?? 1) === 1)?.id ?? story.id;
 /** The wall behind the book has the colour of its cover. */
 const ground = OPENINGS.find((o) => o.id === coverOf)?.ground ?? '#d9dbe2';
+/** What is odd about it, in one line, for whoever was sent here by a friend and has not seen the shelf. */
+const hook = hookOf(story.id, description);
 /** Plain running text, which can be set upright on pages (src/scripts/book.ts); all others have a form of their own. */
 const own = pictures || shrink || stairs || pillar || pad || guide || cross || plans || onair || below;
 const asBook = !own && !hourly && !/^<(?:div|section|table|dl)/m.test(story.body ?? '');
@@ -68,8 +71,8 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
 ---
 
 <BaseLayout town={`story:${coverOf}`} title={title} description={description} image={storyOgPath(base, story.id)}>
-  <header class={`bw ss-${inkOn(ground)}`} style={`--g: ${ground}; --p: ${pages}`}>
-    <p class="back"><a href={storiesPath(base)}>&larr; 小説</a></p>
+  <header class={`bw is-story ss-${inkOn(ground)}`} style={`--g: ${ground}; --p: ${pages}`}>
+    <p class="back"><a href={storiesPath(base)}>&larr;<span> 小説</span></a></p>
     <div class="story-head">
       <div class="bw-book"><img class="story-cover" {...pic(coverPath(base, coverOf), 210, 400, 0)} alt="" width="400" height="600" /></div>
       <div class="story-names">
@@ -87,14 +90,26 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
           )}
         </p>
         <h1 class="story-title">{titleParts(title).map((part) => <span style="display:inline-block">{part}</span>)}</h1>
+        {hook && <p class="story-hook">{hook}</p>}
         <p class="story-meta">
           {relay ? relayOver ? <>全<span class="num">{amount}</span>・元日の0時に終わりました</> : <>いま <span class="num">{amount}</span>・元日の0時まで</> : <><span class="num">{minutes}</span>分で読めます・{amount}</>}
         </p>
         {asBook && <button type="button" class="btn btn-hi bw-open" data-book data-end={endMark(story.data)} hidden>本をひらく</button>}
+        {!asBook && <a class="btn btn-hi bw-start" href="#hajime" data-start>{pictures ? '見はじめる' : '読みはじめる'}</a>}
         <p class="shiori-text" data-shiori hidden>
           <span data-shiori-pct></span>まで{pictures ? '見ました' : '読みました'}。<button type="button" data-shiori-go>{asBook ? '本をひらかずに続きから' : '続きから読む'}</button>
         </p>
-        {!pictures && <div class="story-head-row"><ListenWhile /><TakeHome id={story.id} title={title} /></div>}
+        {!pictures && <div class="story-head-row"><ListenWhile /><TakeHome id={story.id} title={title} />{!pictures && (
+            <div class="reader-tools" role="group" aria-label="表示の設定">
+              {!stairs && !below && <button type="button" data-toggle="night" aria-pressed="false" aria-label="暗い背景（黒っぽい背景に明るい文字）">暗い背景</button>}
+              {!asBook && (!own || shrink) && <button type="button" data-toggle="vertical" aria-pressed="false">縦書き</button>}
+              <span class="tools-size">
+                <span class="tools-label" aria-hidden="true">文字</span>
+                <button type="button" data-size="-1" aria-label="文字を小さく">小</button>
+                <button type="button" data-size="1" aria-label="文字を大きく">大</button>
+              </span>
+            </div>
+          )}</div>}
       </div>
     </div>
   </header>
@@ -120,16 +135,8 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
     )
   }
 
+  <div id="hajime"></div>
   <article class:list={['paper', { 'is-pictures': pictures, 'is-stairs': stairs, 'is-pillar': pillar || pad || guide || cross || plans || onair || below }]} id="paper" data-story-id={story.id} data-hourly={hourly ? '' : undefined} data-own-place={shrink || stairs || cross || below ? '' : undefined} style={`--g: ${ground}`}>
-    {!pictures && <div class="reader-bar"><div class="reader-tools" role="group" aria-label="表示の設定">
-      {!stairs && !below && <button type="button" data-toggle="night" aria-pressed="false" aria-label="暗い背景（黒っぽい背景に明るい文字）">暗い背景</button>}
-      {!asBook && (!own || shrink) && <button type="button" data-toggle="vertical" aria-pressed="false">縦書き</button>}
-      <span class="tools-size">
-        <span class="tools-label" aria-hidden="true">文字</span>
-        <button type="button" data-size="-1" aria-label="文字を小さく">小</button>
-        <button type="button" data-size="1" aria-label="文字を大きく">大</button>
-      </span>
-    </div></div>}
     <div class="paper-scroll" id="paper-scroll">
       {pictures ? (
         <ol class="story-pictures">
@@ -531,6 +538,10 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
     }
 
     pressCover(document, paper, signal);
+    document.querySelector('[data-start]')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById('hajime')?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }, { signal });
 
     // ---- 本をひらく: the same words, upright on pages (src/scripts/book.ts) ----
     const opener = document.querySelector<HTMLButtonElement>('[data-book]');

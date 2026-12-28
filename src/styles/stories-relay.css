@@ -1,7 +1,7 @@
 /* A story that comes line by line while somebody walks (RelayStory.astro). */
 .relay {
   position: relative;
-  margin: 28px calc(50% - 50vw) 0;
+  margin: 0 calc(50% - 50vw);
   overflow: clip;
 }
 

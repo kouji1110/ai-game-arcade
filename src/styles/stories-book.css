@@ -2,7 +2,7 @@
 
 .bw {
   --c: #0f1014;
-  --c-soft: rgb(15 16 20 / 0.72);
+  --c-soft: rgb(15 16 20 / 0.84);
   /* How thick the book is: --p, its pages. */
   --thick: calc(4px + min(var(--p, 10), 60) * 0.4px);
   position: relative;
@@ -180,6 +180,133 @@
   }
 }
 
+/* The page of a story: the first window is the book, and nothing stands between its wall and the words. The wall is a
+   little darker than the cover (lighter under dark words), so that the book lies on it instead of melting into it. */
+.bw.is-story {
+  display: flex;
+  flex-direction: column;
+  background: color-mix(in oklab, var(--g) 82%, #000);
+}
+
+.bw.is-story.ss-dark {
+  background: color-mix(in oklab, var(--g) 86%, #fff);
+}
+
+.bw.is-story .story-head {
+  flex: 1;
+}
+
+.bw.is-story .bw-book {
+  width: min(42vw, 72svh * 2 / 3, 520px);
+}
+
+.bw .story-hook {
+  margin: 0 0 12px;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: 1.6;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.bw-start {
+  width: fit-content;
+  margin-top: 22px;
+}
+
+/* 曲・PDF・暗い背景・文字: one row, one distance. */
+.bw.is-story .story-head-row {
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.bw.is-story .story-head-row > * {
+  margin: 0;
+}
+
+/* How the page looks is nobody's first question: words without a pill, below what one came for. */
+.bw .reader-tools {
+  flex-basis: 100%;
+  gap: 0 18px;
+}
+
+.bw .reader-tools button,
+.bw .tools-size {
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-weight: 600;
+}
+
+.bw .reader-tools > button {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.bw .tools-label {
+  color: inherit;
+}
+
+.bw .reader-tools > button[aria-pressed='true'] {
+  padding: 0 16px;
+  text-decoration: none;
+  background: var(--c);
+  color: var(--g);
+}
+
+@media (min-width: 721px) {
+  .bw.is-story {
+    /* The first words look in at the foot of the window. */
+    min-height: min(100svh - var(--head-top) - 56px, 92vw);
+  }
+
+  .bw.is-story .story-title {
+    font-size: clamp(2.25rem, 1.2rem + 2.4vw, 3.5rem);
+  }
+
+  .bw.is-story .story-head {
+    margin-top: -30px;
+  }
+}
+
+@media (max-width: 720px) {
+  .bw.is-story .bw-book {
+    width: min(54vw, 40svh * 2 / 3);
+  }
+
+  .bw .story-hook {
+    margin-bottom: 6px;
+    font-size: var(--fs-md);
+  }
+
+  .bw-start {
+    width: 100%;
+    margin-top: 14px;
+  }
+
+  .bw .reader-tools {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 1199px) {
+  /* An arrow alone: with its word it lay under the book. */
+  .bw.is-story .back a {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .bw.is-story .back span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+
+.bw.is-story .back span {
+  margin-left: 0.4em;
+}
+
 /* The paper: a breath of the cover's colour, from edge to edge. */
 .paper {
   --paper: color-mix(in oklab, var(--g, #888) 7%, var(--bg));
@@ -188,39 +315,13 @@
   border-radius: 0;
 }
 
-.paper .reader-bar {
-  justify-content: flex-end;
-  max-width: calc(var(--read-col) + 32px);
-  margin-top: 0;
-  padding: 14px 16px 0;
-  font-family: var(--sans);
-  line-height: 1.4;
-}
-
-/* A story that stands under the sheet leaves only the tools on it. */
+/* A story that stands under the sheet leaves nothing on it. */
 .paper-scroll:not(:has(*)) {
   display: none;
 }
 
-.paper:has(> .paper-scroll:not(:has(*))) .reader-bar {
-  padding-bottom: 14px;
-}
-
-.paper .reader-tools button,
-.paper .tools-size {
-  background: color-mix(in srgb, currentColor 8%, transparent);
-}
-
-.paper .reader-tools .tools-size button {
-  background: none;
-}
-
-.paper .reader-tools button[aria-pressed='true'] {
-  background: var(--text);
-}
-
-.bw + .paper > .paper-scroll {
-  padding-top: clamp(24px, 4vw, 44px);
+.bw ~ .paper > .paper-scroll {
+  padding-top: clamp(40px, 6vw, 76px);
 }
 
 /* The town at the foot of the page goes with 暗い背景. */

@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { SHELVES, groundOf, unshelved } from '../src/lib/story-shelves';
+import { SHELVES, groundOf, hookOf, unshelved } from '../src/lib/story-shelves';
 
 const dir = 'src/content/stories/';
 const shorts = readdirSync(dir)
@@ -24,5 +24,10 @@ describe('the shelves of the short stories', () => {
   it('never stand two of one colour under each other', () => {
     const grounds = SHELVES.map((s) => groundOf(s.books[0]!.id));
     expect(new Set(grounds).size).toBe(grounds.length);
+  });
+  it('lend their line to the page of the story; an episode has its first sentence', () => {
+    expect(hookOf('teiin-9mei', 'べつの文。')).toBe('文字なし。真上から見た絵だけ');
+    expect(hookOf('nai', '電車の中で、止められた。そのあとは言わない。')).toBe('電車の中で、止められた。');
+    expect(hookOf('nai', `${'あ'.repeat(60)}。`)).toBe('');
   });
 });
