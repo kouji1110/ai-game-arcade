@@ -4,7 +4,7 @@
   position: sticky;
   z-index: 20;
   bottom: calc(14px + env(safe-area-inset-bottom));
-  grid-area: 1 / 1 / 3;
+  grid-area: 1 / 1 / 4;
   align-self: end;
   justify-self: center;
   /* It comes to rest below the map, so that it never lies over the last row of houses. */

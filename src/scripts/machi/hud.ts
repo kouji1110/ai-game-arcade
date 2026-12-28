@@ -243,6 +243,6 @@ export function openHud(root: HTMLElement, { signal, calm }: { signal: AbortSign
       }
     },
     away() { peek.kame.hidden = peek.bus.hidden = true; stood.clear(); last = ''; },
-    mark(id) { const li = document.getElementById(id); if (li?.matches('[data-place]')) frame(li); },
+    mark(id) { const li = document.getElementById(id); if (li?.matches('[data-place], [data-room]')) frame(li); },
   };
 }

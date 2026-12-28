@@ -2,9 +2,11 @@ import { MARGIN, clamp01, lerp, ramp, type Close } from './engine';
 import { closeup, sideways, fill, near } from './closeup';
 import { box, disc, poly } from './kit';
 import { HALL, LOOKS, NIGHT, SAND, SEA, TEAL, fridge } from './gilson-props';
+import { GILSON_TWOS } from './gilson-twos';
 
-/** The faces of Gilson's film, by the id of the shot; and once, instead of a face, the door of a refrigerator. */
+/** The faces of Gilson's film, by the id of the shot; and once, instead of a face, the door of a refrigerator. Two people in one picture are in gilson-twos.ts. */
 export const GILSON_FACES: Readonly<Record<string, readonly Close[]>> = {
+  ...GILSON_TWOS,
   // In the dark under the board, only his eyes go with the shoes.
   shoes: [{ from: 3.5, to: 5.6, draw: (ctx, t, k, v) => {
     fill(ctx, v, '#3a1f26'); box(ctx, 330, -v.hh - MARGIN, 900, 3000, 0, '#f3c57c'); box(ctx, -v.hw - MARGIN, -v.hh - MARGIN, 3000, v.hh + MARGIN - 330, 0, '#5a3527');

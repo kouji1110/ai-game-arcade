@@ -1,10 +1,12 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import MachiAna from '../../components/MachiAna.astro';
+import MachiDanchi from '../../components/MachiDanchi.astro';
 import MachiHud from '../../components/MachiHud.astro';
 import MachiPass from '../../components/MachiPass.astro';
 import { DISTRICTS, PLACES, TILE, placeId, timeOfDay } from '../../lib/machi';
 import { otherSide } from '../../lib/machi-time';
+import { residents } from '../../lib/machi-danchi';
 import { drawDistrict } from '../../lib/machi-art';
 import { EKI_STYLE, train } from '../../lib/machi-eki';
 import { YU_STYLE } from '../../lib/machi-yu';
@@ -40,12 +42,12 @@ const sgCss = sgStyle();
 /** Under the earth, where the lamps burn all day. */
 const UNDER = ['chika', 'shiwa', 'mae', 'fukaeki', 'yu', 'manaka'];
 const grounds = (['wide', 'tall'] as const).map((shape) => ({ shape, ...drawGround(shape) }));
-const count = districts.reduce((n, d) => n + d.places.length, 0);
 const housed = new Set(PLACES.map((p) => p.ref));
-const newcomers = [...works].filter(([ref]) => !housed.has(ref)).map(([ref, w]) => ({ ...w, id: placeId(ref) }));
+const newcomers = residents(works, housed, (path) => joinBase(base, path));
+const count = districts.reduce((n, d) => n + d.places.length, 0) + newcomers.length;
 const names: MachiName[] = [
   ...districts.flatMap((d) => d.places.map((p) => ({ id: p.id, names: p.also ? [p.title, p.also] : [p.title], near: d.name }))),
-  ...newcomers.map((w) => ({ id: w.id, names: [w.title], near: '引っ越してきたばかり' })),
+  ...newcomers.map((w) => ({ id: placeId(w.ref), names: [w.title], near: '雲の上のマンション' })),
 ];
 const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(2)}%`;
 const mouth = { wide: pct(origins('wide').at.chika![1], grounds[0]!.h), tall: pct(origins('tall').at.chika![1], grounds[1]!.h) };
@@ -149,20 +151,10 @@ const firstLight = `(function (root) {
           <span class="kame-say" data-kame-bubble hidden></span>
         </button>
       </div>
+      <MachiDanchi people={newcomers} />
     </div>
 
     <div class="machi-after">
-      {
-        newcomers.length > 0 && (
-          <section class="machi-new" aria-labelledby="machi-new-title">
-            <h2 id="machi-new-title">引っ越してきたばかり</h2>
-            <p>まだ家が決まっていない、新しい作品です。</p>
-            <ul>
-              {newcomers.map((w) => <li id={w.id}><a href={w.href}><span class="chip">{w.kind}</span>{w.title}</a></li>)}
-            </ul>
-          </section>
-        )
-      }
       <p class="machi-foot">夜になると、窓に明かりがつきます（日本時間）。地球のうらがわだけは、昼と夜がさかさまです。黒い名前は棚やコーナーの入口。入った家の名前は黄色になります。このブラウザの中だけの記録です。毎晩22時から30分は町の消灯。入った家だけが光って、星座になります。</p>
       <p class="machi-foot"><a class="btn btn-quiet" href={joinBase(base, 'machi/dekiru-made/')}>町ができるまでを見る</a></p>
     </div>

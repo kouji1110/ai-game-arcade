@@ -256,37 +256,6 @@ div.machi-dusk {
   bottom: calc(100% + 6px);
 }
 
-.machi-new {
-  margin-top: 40px;
-}
-.machi-new h2 {
-  margin: 0;
-}
-.machi-new p {
-  margin: 4px 0 12px;
-  color: var(--muted);
-}
-.machi-new ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.machi-new a {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 0 18px 0 10px;
-  border-radius: var(--r-pill);
-  background: var(--surface);
-  color: var(--text);
-  font-weight: 700;
-  text-decoration: none;
-}
-
 /* How large the names may be was measured: two sizes up, two names run over the edge at 390 (第566回). */
 @media (max-width: 1500px) {
   .machi-name {

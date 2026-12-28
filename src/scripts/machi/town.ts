@@ -115,10 +115,11 @@ export function openTown(signal: AbortSignal): void {
   try { been = new Set(parseBeen(localStorage.getItem(MACHI_KEY))); } catch { /* storage unavailable */ }
   let n = 0;
   const homes = new Map<string, string>();
-  for (const li of root.querySelectorAll<HTMLElement>('[data-place]')) {
+  for (const li of root.querySelectorAll<HTMLElement>('[data-place], [data-room]')) {
     if (!been.has(new URL(li.querySelector('a')!.href).pathname)) continue;
     li.classList.add('is-been');
-    homes.set(new URL(li.querySelector('a')!.href).pathname, li.dataset.place!);
+    // The stars of 消灯 are houses: a room on the cloud is none.
+    if (li.dataset.place) homes.set(new URL(li.querySelector('a')!.href).pathname, li.dataset.place);
     n++;
   }
   if (n) {

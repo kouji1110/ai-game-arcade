@@ -1,0 +1,116 @@
+/**
+ * 雲の上のマンション: what 町の地図 does now that its thirty districts are full (第535回). It stands on a cloud under
+ * 地球のうらがわ, upside down like everything there, so its top floor is the foot of the page: it can grow for ever.
+ * Every work without a house of its own (machi.ts) moves in by itself, in the order of its day, behind boxes nobody has opened;
+ * a drawing in ROOMS unpacks them. A page (a question of 実験室, a tool) is no work of machi-works.ts and needs its line in ROOMS.
+ */
+import { INK, circ, line, path, rect } from './machi-pen';
+import type { PlaceKind, PlaceRef } from './machi';
+
+export interface Room {
+  /** The room as the town calls it. */
+  spot: string;
+  /** Needed for `page:`. */
+  label?: string;
+  kind?: PlaceKind;
+  /** The day it moved in; needed for `page:`. */
+  day?: string;
+  wall: string;
+  /** Inside 240 × 150, its feet on y = 150, drawn the right way up. */
+  art: string;
+}
+export const ROOM = { w: 240, h: 150 } as const;
+
+const SKIN = '#e4b48c';
+const oval = (x: number, y: number, rx: number, ry: number, f: string) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}"/>`;
+const turn = (deg: number, x: number, y: number, s: string) => `<g transform="rotate(${deg} ${x} ${y})">${s}</g>`;
+/** Somebody standing, about 88 high. `hair` alone: seen from behind. */
+function body(x: number, y: number, coat: string, hair: string, { back = false, arms = '', legs = '#3a3c47', skin = SKIN }: { back?: boolean; arms?: string; legs?: string; skin?: string } = {}) {
+  return line(`M${x - 7} ${y - 3}v-26M${x + 7} ${y - 3}v-26`, legs, 10) + path(`M${x - 18} ${y - 24}q-1-34 6-38 12-5 24 0 7 4 6 38Z`, coat)
+    + (arms ? line(arms, coat, 9) : '') + circ(x, y - 74, 13, back ? hair : skin)
+    + (back ? '' : path(`M${x - 13} ${y - 74}q0-15 13-15t13 15q-6-8-13-7t-13 7Z`, hair) + circ(x - 5, y - 71, 1.7, INK) + circ(x + 5, y - 71, 1.7, INK));
+}
+const boxes = rect(26, 96, 66, 54, '#c99a63', 3) + rect(26, 96, 66, 9, '#dcb27d', 3) + rect(54, 96, 10, 54, '#efe2c4') + rect(34, 58, 48, 38, '#d8ab74', 3) + rect(53, 58, 9, 38, '#efe2c4')
+  + rect(150, 84, 72, 66, '#c99a63', 3) + rect(150, 84, 72, 9, '#dcb27d', 3) + rect(181, 84, 10, 66, '#efe2c4');
+
+/** Somebody has just moved in: boxes, a bare bulb, and the end of a tail. */
+export const UNOPENED: Omit<Room, 'spot'> = {
+  wall: '#e9dfc8',
+  art: line('M120 0v30', '#6b6f78', 3) + circ(120, 38, 9, '#ffd45c') + boxes + line('M222 100q14-2 10-16t6-16', '#3a3c47', 6),
+};
+
+const domino = (x: number, lean: number, f: string) => turn(lean, x + 9, 150, rect(x, 104, 10, 46, f, 2) + circ(x + 5, 116, 1.8, '#ffffff') + circ(x + 5, 138, 1.8, '#ffffff'));
+
+export const ROOMS: Readonly<Record<PlaceRef, Room>> = {
+  'game:moto-wa': {
+    spot: '散らかったままの部屋', wall: '#8fb9a8',
+    // The shelf hangs by one screw, and everything that stood on it is on its way down.
+    art: line('M24 0v18', '#5d7f73', 3) + turn(17, 34, 44, rect(26, 40, 120, 8, '#7a5230', 2)) + path('M150 88a17 17 0 1 0 1 0Z', '#d8432f') + oval(151, 104, 10, 8, '#fff3df') + line('M146 103h1M155 103h1', INK, 3)
+      + turn(-68, 190, 138, rect(180, 112, 20, 32, '#cfe7ee', 4) + rect(180, 126, 20, 18, '#a8672c', 4)) + path('M120 150q8-9 30-7 20-7 34 0 10-2 14 7Z', '#a8672c')
+      + path('M44 28q-3-14 6-16l6 6h10l6-6q8 4 5 17-4 9-16 9t-17-10Z', '#2f3038') + circ(56, 27, 2, '#ffd45c') + circ(67, 27, 2, '#ffd45c') + rect(20, 128, 60, 22, '#f0e3c0', 2) + turn(-14, 60, 126, rect(38, 116, 50, 12, '#4f79a8', 2)),
+  },
+  'art:domino': {
+    spot: 'となりの部屋へたおれていくドミノの部屋', wall: '#24305c',
+    art: circ(196, 36, 17, '#fff0bd') + circ(203, 31, 15, '#24305c') + [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => domino(8 + i * 26, Math.max(0, 64 - i * 13), ['#e8553d', '#f2c14e', '#6fb7a4'][i % 3]!)).join(''),
+  },
+  'story:tokuni-nashi': {
+    spot: '血圧計が1つの部屋', wall: '#efe6d0',
+    art: rect(156, 14, 58, 40, '#ffffff', 3) + line('M164 26h42M164 34h42M164 42h24', '#b9b2a0', 2.5)
+      + body(56, 150, '#5d7391', '#d9d9d9') + body(196, 150, '#b7655f', '#ececec') + rect(84, 104, 88, 8, '#8a6242', 3) + line('M94 112v38M162 112v38', '#8a6242', 6)
+      + line('M70 104q12-10 24-8', '#5d7391', 9) + rect(82, 88, 18, 14, '#6fb7a4', 4) + line('M100 96q10-8 18 0', INK, 2.5) + rect(116, 82, 32, 22, '#ffffff', 4) + `<text x="132" y="97" font-size="11" font-weight="800" text-anchor="middle" fill="${INK}">138</text>`,
+  },
+  'story:watashimashita-yo': {
+    spot: '封筒の落ちている部屋', wall: '#8a9c55',
+    art: rect(150, 26, 60, 124, '#5f6e38', 3) + circ(160, 92, 4, '#ffd45c') + body(66, 150, '#2f4a78', '#33303a', { arms: 'M78 94l18 12M54 94l-10 26' }) + path('M52 77q0-17 14-17t14 17l12 2q-2 4-14 2Z', '#d8432f')
+      + turn(-9, 184, 146, rect(110, 130, 52, 17, '#c9a06a', 2) + line('M110 131l26 9 26-9', '#8f6b3d', 2.5)) + path('M96 150q0-10 14-12h34q14 2 14 12Z', '#77884699'),
+  },
+  'game:tape-no-hashi': {
+    spot: '大きなテープの部屋', wall: '#f0c9b8',
+    art: circ(140, 88, 60, '#d9b45a') + circ(140, 88, 53, '#ecd083') + circ(140, 88, 45, '#d9b45a') + circ(140, 88, 38, '#ecd083') + circ(140, 88, 27, '#a87a3a') + circ(140, 88, 20, '#f0c9b8') + line('M98 62q8-16 24-25', '#fff6d8', 5)
+      + body(46, 150, '#3f7f6b', '#4a3428', { back: true, arms: 'M58 90l28-8M36 90l-8 24' }) + turn(8, 210, 140, rect(196, 112, 30, 38, '#c99a63', 2)),
+  },
+  'game:aiaigasa': {
+    spot: '部屋の中でも、かさを1本さしている2人の部屋', wall: '#5d86a6',
+    art: [20, 48, 176, 200, 224].map((x, i) => line(`M${x} ${8 + (i % 3) * 14}l-5 18M${x - 6} ${62 + (i % 2) * 18}l-5 18`, '#c5dfec', 3)).join('') + body(96, 150, '#3c4f6e', '#33303a', { back: true }) + body(136, 150, '#e0a24e', '#6b4a34', { back: true })
+      + path('M80 92q4-6 10-4l-2 26q-8-2-10-8Z', '#22324c') + line('M118 104V34', '#3a3c47', 4) + path('M82 50q8-34 46-34t48 34q-8-7-16 0-8-7-16 0-8-7-16 0-8-7-16 0-8-7-15 0-7-7-15 0Z', '#d8432f') + path('M70 150q16-9 40 0Z', '#c5dfec'),
+  },
+  'uso:kanransha': {
+    spot: '観覧車がやっと入った部屋', wall: '#2b2f45',
+    art: line('M120 74L92 150M120 74l28 76', '#c5cad8', 6) + `<circle cx="120" cy="74" r="50" fill="none" stroke="#c5cad8" stroke-width="4"/>` + [0, 1, 2, 3].map((i) => turn(i * 45, 120, 74, line('M70 74h100', '#7f87a0', 2.5))).join('')
+      + [0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = (i * Math.PI) / 4; const [x, y] = [120 + Math.cos(a) * 50, 74 + Math.sin(a) * 50].map(Math.round) as [number, number]; return rect(x - 9, y - 4, 18, 16, ['#e8553d', '#f2c14e', '#6fb7a4', '#8a9ed8'][i % 4]!, 5); }).join('') + circ(120, 74, 7, '#ffd45c') + rect(196, 104, 26, 46, '#454b68', 3) + circ(209, 118, 5, '#d8432f'),
+  },
+  'page:lab/gyakuten/': {
+    spot: '勝った日と負けた日を、壁に線でかいた部屋', label: '毎日じゃんけん、逆転は何回？', kind: '見る', day: '2026-12-28', wall: '#f4ecd8',
+    art: line('M14 46h212', '#cbbf9f', 2.5) + line('M16 46l12-10 12 8 12-16 14 8 12-14 14 10 12-6 14 18 12 12 14-6 12 12 14-8 12 14 14-10 12 6 14-12', '#d8432f', 4)
+      + body(76, 150, '#3f6fa3', '#33303a', { arms: 'M90 92l20 2M62 92l-6 22' }) + body(166, 150, '#e0a24e', '#4a3428', { arms: 'M152 92l-20 2M180 92l6 22' }) + circ(113, 94, 7, SKIN) + line('M129 93l-10-7M129 95l-10 6', SKIN, 5),
+  },
+};
+
+export interface Resident { ref: PlaceRef; title: string; kind: PlaceKind; href: string; day: string }
+/** Who lives there, in the order they came: works without a house, and the pages that have a room here. */
+export function residents(works: ReadonlyMap<string, Omit<Resident, 'ref'>>, housed: ReadonlySet<string>, hrefOf: (path: string) => string): Resident[] {
+  const order = Object.keys(ROOMS);
+  const rank = (ref: string) => (order.indexOf(ref) + 1 || order.length + 1);
+  return [
+    ...[...works].filter(([ref]) => !housed.has(ref)).map(([ref, w]) => ({ ref, title: w.title, kind: w.kind, href: w.href, day: w.day })),
+    ...Object.entries(ROOMS).filter(([ref]) => ref.startsWith('page:') && !housed.has(ref)).map(([ref, r]) => ({ ref, title: r.label!, kind: r.kind!, href: hrefOf(ref.slice('page:'.length)), day: r.day! })),
+  ].sort((a, b) => a.day.localeCompare(b.day) || rank(a.ref) - rank(b.ref) || a.ref.localeCompare(b.ref));
+}
+/** The picture of one room, on its head. */
+export function drawRoom(ref: PlaceRef): string {
+  const r = ROOMS[ref] ?? UNOPENED;
+  return `<g transform="rotate(180 ${ROOM.w / 2} ${ROOM.h / 2})">${rect(0, 0, ROOM.w, ROOM.h, r.wall)}${rect(0, 140, ROOM.w, 10, '#00000018')}${r.art}</g>`;
+}
+/** Floors that are still beams and air: a floor is four rooms on wide screens, two on a phone. */
+export const gaps = (n: number, across: number) => (across - (n % across)) % across;
+
+/** The crane on the roof, and the man who will go on building: seen on his head, so the foot of the page is up. */
+export const CRANE = `<g transform="rotate(180 280 95)">${
+  rect(40, 176, 480, 14, '#8d99a8') + [70, 190, 310, 430].map((x) => rect(x, 130, 9, 46, '#b9c2cc')).join('') + rect(66, 126, 380, 8, '#b9c2cc')
+  + line('M330 176V20M352 176V20M330 176l22-26-22-26 22-26-22-26 22-26-22-26', '#e0912b', 5) + line('M190 22h270M200 22l141-20 110 20', '#e0912b', 5) + rect(432, 20, 30, 30, '#6b6f78', 3) + rect(322, 24, 36, 28, '#f7f4ea', 4) + rect(328, 29, 16, 14, '#7f9db0', 2)
+  + line('M214 22v46', INK, 2.5) + rect(176, 68, 76, 40, '#e9dfc8', 2) + rect(188, 78, 18, 18, '#7f9db0', 2) + rect(218, 78, 18, 18, '#7f9db0', 2)
+  + `<g transform="translate(60 53) scale(.85)">${body(76, 86, '#ffd21e', '#33303a', { arms: 'M90 28l22-18M62 28l-8 22', legs: '#3f5f7a' })}${path('M61 10q0-16 15-16t15 16h6v4H55v-4Z', '#ffffff')}</g>`
+}</g>`;
+
+/** The cloud all of it stands on. */
+export const CLOUD = `<g fill="#ffffff">${rect(60, 22, 1080, 56, '#ffffff', 28)}${[[90, 50, 70, 30], [210, 30, 110, 26], [360, 26, 120, 24], [520, 22, 130, 21], [690, 26, 130, 24], [850, 24, 120, 22], [1000, 32, 110, 26], [1110, 50, 72, 30], [250, 76, 130, 20], [470, 80, 130, 18], [700, 78, 140, 20], [930, 76, 130, 20]].map(([x, y, rx, ry]) => oval(x!, y!, rx!, ry!, '#ffffff')).join('')}</g>`;
